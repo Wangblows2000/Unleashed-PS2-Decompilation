@@ -390,8 +390,8 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   mid-frame flush while the display target was open (fixed in a0ecf67f1) and lasted as long as frames flushed. Flycast
   samples the picture from before the scene: one step of the repeat, or none. `pvrtest_strm` case 20. One route is left
   since 0adb24c09: the same copy with no VRAM for a capture (Limits: `scn_dst` then takes the buffer the copy samples).
-  Merged tree 7687e9e1b, Arid Sands from the title to 0'00"7 (emulator, one run): `no VRAM for a capture` 0 taken, 0 lost,
-  0 PVR-GUARD lines, no TA pool flush, one VRAM flush. Other stages not run on the merged tree: read the counter there too.
+  Merged tree 7687e9e1b, Arid Sands from the title to 0'00"7 (emulator, one run): `no VRAM for a capture` 0 taken (all kinds), 0 lost,
+  0 PVR-GUARD lines, no TA pool flush, one VRAM flush. Other stages not run on the merged tree: read the counters there too (last item).
 - Black boxes around leaves and hedges: punch-through headers with blend ONE / ZERO (table above). `pvrtest_strm` case 21 (the header only).
   CONSOLE CHECK PENDING: the cause is inferred. Wanted: photos of Arid Sands at "1" and just after "GO!" with clean leaves,
   and the PVR time at the same moments (the cost of the fuller leaves and fences below is not measured).
@@ -404,7 +404,10 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   48 -> 73 % opaque).
 - Not a fault: the near-black vertical bands between the house fronts of Rooftop Run (photo 23). The emulator shows them at the
   same moment, and the original model has them: side walls of the houses with baked vertex colours of (17, 19, 35) of 128.
-- Dev builds report both: `PVR-GUARD: scene samples its own target`, `PVR-GUARD: punch-through blend`.
+- Dev builds report both: `PVR-GUARD: scene samples its own target`, `PVR-GUARD: punch-through blend`. PVR-GUARD checks only
+  one in 7 normal scenes and one in 3 streamed scenes: a single bad scene can pass without a line. The `no VRAM for a capture`
+  counters see every scene: a stage check reads `into one it samples / another target's` and `scenes lost` (both must be 0)
+  as well as the guard lines. `in place (own source)` is harmless.
 
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
@@ -416,20 +419,24 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   (alpha 0 or ZTST ALWAYS, with Z write: fade quads at the nearest Z, window masks) go along into the next scene
   (`ta_zkeep`, 96 entries, not when the pool is short). A full clear in one sprite that writes Z, the first draw after
   the flush, drops them and is a clear in the OP list; a clear in columns is a partial reset to `emit_sprite`: it goes
-  behind the masks in the TR list, and opaque geometry drawn after it in the same frame would be covered (the game clears
-  FBP 0 in columns, but for the next frame, which has no masks). Replaying the earlier geometry needs
+  behind the masks in the TR list, and opaque geometry drawn after it in the same frame would be covered. The game clears
+  FBP 0 in columns, for the next frame but before the DISPFB write, so still in the old one: after a flush in that frame
+  the clear can meet kept masks. It is then promoted: a background copy, a full-screen TR layer and a capture, and the next
+  frame starts from a copy of it. The picture stays right; it is rare (no pool or scene-table cut in the night and shards logs). Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. The hardware route is multi-pass (`TA_LIST_CONT`, region-array
   entries without Z clear), which keeps depth across passes of one render but still needs every pass in the vertex
   buffer; KOS has no multi-pass tile matrix (not implemented).
-- No VRAM for a capture (`no VRAM for a capture: one in use taken / scenes lost` on the report line): the scene is
+- No VRAM for a capture (`no VRAM for a capture: rendered in place (own source) / into one it samples / another target's / scenes lost` on the report line): the scene is
   rendered into the capture it started from (1:1 copy, right on the console too), else into one it samples, else into one
   nothing open reads; its former owner's picture is gone. Limit: a scene that samples that same buffer scaled (512 -> 640
   columns) or at another place reads tiles it has just written on a console: the picture repeats, as in photos 16 and 22 (Flycast does not show
   it); one cut while it samples it goes on from its own picture. Such a draw is NOT exempt from `PVR-GUARD: scene samples its own target`, although
   `scn_dst` takes the buffer knowingly: the guard reports what a console shows wrong. Exempt is only a draw that fetches every texel at its own
-  pixel (background copy, 1:1 copy in place), right on both; `pvrtest_strm` cases 16 (counted) and 22 (silent). A safe scaled copy needs a
+  pixel (background copy, 1:1 copy in place), right on both; `pvrtest_strm` cases 16 (counted) and 23 (silent). A safe scaled copy needs a
   second buffer, which is what is missing: the KOS framebuffers are in the 32-bit VRAM area and cannot be sampled. A scene is lost only when there are
   fewer buffers than pictures still to be read; the displayed target's is then the last to go.
+  A flush seals scenes in the order they were begun (one that samples a picture before the one that goes on from it, which may
+  render over it); only when the displayed target's scene finds no buffer is it sealed after the others (pvrtest_strm 17, 22).
 - List streaming streams one list per scene (the TA takes each list once per scene). The other lists of the scene
   must fit in the TA pool until the scene is sealed: on stg061 1x the PT + TR lists (0.96 MB per frame) cause the
   remaining flushes at any vertex buffer size.

@@ -157,7 +157,6 @@ static struct {
              spills, strm_scenes, strm_kib, present,   /* list streaming (list_spill) */
              zq_wait, zq_force,   /* deferred-free queue full: waited for the PVR / freed the oldest early */
              flush_vram,          /* VRAM short, deferred frees of this frame: everything rendered mid-frame (vram_drain) */
-             cap_used, cap_lost,  /* no VRAM for a capture: rendered into one still in use (scn_dst) / scene lost */
              fskip,               /* skipped game frames (skip_flip: nothing rendered, presented or aged) */
              vram_short, vram_kos; /* allocations given up (not enough VRAM in all after every release) / allocator refusals */
     unsigned cut_kib;     /* frames cut by the TA pool: most KiB of one (stored for its streamed scenes, input of the rest) */
@@ -1779,8 +1778,8 @@ static int strm = -1, strm_l = -1;   /* scene whose list strm_l streams to the T
  *    one more buffer; the target then has none (it never shows another target's picture).
  * The texture of the current state, whose header is sent again after a flush, is among these: a screen target never samples
  * itself (gfx_class drops that draw), and another target's picture is its newest one until a draw into it, a new state.
- * No VRAM: a buffer in use, not one an open scene still reads or the displayed target's picture (batch_flush seals its
- * scene last, so it gets one if there is any). First the capture the scene starts from: right, the PVR writes a tile after
+ * No VRAM: a buffer in use, not one an open scene still reads or the displayed target's picture (its scene, when
+ * nothing is left for it, is sealed after the others: batch_flush). First the capture the scene starts from: right, the PVR writes a tile after
  * shading it, and the background copy reads each pixel at its own place. Then one the scene samples: its owner's picture
  * is lost, but drawn into this scene already; a console also reads back tiles it has just written where the draw does not
  * fetch each texel at its own pixel (scaled or moved): a wrong picture, so PVR-GUARD "scene samples its own target" counts
@@ -1811,7 +1810,7 @@ static int scn_dst(int si) {
             const uint32_t m[3] = { s->src >= 0 ? ~open & 1u << s->src : 0, ~open & s->reads, ~open };
             for (int q = 0; q < 3 && k < 0; q++) for (int j = SCR_N - 1; j >= 0; j--) if ((m[q] >> j & 1) && scr_buf[j]) k = j;
             if (k < 0) return 0;
-            S.cap_used++;
+            if (k == s->src) gs_pvr_stats.cap_own++; else gs_pvr_stats.cap_other++;
         }
         for (int i = 0; i < TGT_MAX; i++) if (i != s->tgt && tg[i].screen) {
             if (tg[i].latest == k) tg[i].latest = -1;
@@ -1912,23 +1911,28 @@ static void cut_stat(void) {             /* end of a frame, before ta_frame_end 
 }
 #endif
 static void strm_close(void);
-static void scene_seal(int si, int to_fb) {
+/* retry: no buffer for its capture (scn_dst): the scene stays open and 0 is returned, instead of a lost scene */
+static int scene_seal(int si, int to_fb, int retry) {
     scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
     if (cur_seg >= 0 && seg_scn[cur_seg] == si) seg_close();
     s->order = ++seal_ctr;
     T->open = -1;
     if (si == strm) to_fb = 0;   /* rendering into its capture already (dc_gs_pvr_flip presents it) */
-    if (to_fb) { s->to_fb = 1; T->latest = -1; T->flat = 0; return; }
+    if (to_fb) { s->to_fb = 1; T->latest = -1; T->flat = 0; return 1; }
     if (si != strm && !s->cov_bad && s->clr_n && s->cov_x >= tgt_wext(T) - 0.5f && scn_entries(si) == s->clr_n + s->bg_n) {
         /* clear-only scene (the game clears a target it draws next frame): its content is one colour; not rendered,
          * the next scene of the target starts with a flat quad of that colour instead of a copy of a capture */
         s->drop = 1; T->latest = -1; T->flat = 1; T->flat_col = s->clr_col; S.clear_only++;
         if (s->bg_kind == 1) S.bgcopy--; else if (s->bg_kind == 2) S.flat_bg--;   /* counters: backgrounds rendered */
-        return;
+        return 1;
     }
-    if (si != strm && !scn_dst(si)) { s->drop = 1; S.cap_lost++; return; }
+    if (si != strm && !scn_dst(si)) {
+        if (retry) { s->order = 0; T->open = (int8_t)si; return 0; }
+        s->drop = 1; gs_pvr_stats.cap_lost++; return 1;
+    }
     T->latest = s->dst; T->flat = 0; T->sampled = 0; *tgt_stampp(T, s->dst) = frame_no;
     if (si == strm) strm_close();
+    return 1;
 }
 static void emit_bg(int si);
 static void emit_flat(int si, uint32_t argb);
@@ -2266,10 +2270,10 @@ static void build_full(void) {
 #ifndef DC_NOSTATS
             if (T->screen && TT->screen && TT != T && TT->open < 0 && !TT->nscenes) uc.dsp_old++;   /* present copy of a picture drawn in an earlier frame */
 #endif
-            if (TT->open >= 0) scene_seal(TT->open, 0);
-            if (TT->latest < 0 && TT->flat) { seg_ensure(si, 0); seg_close(); if (TT->open >= 0) scene_seal(TT->open, 0); }   /* flat: capture it */
+            if (TT->open >= 0) scene_seal(TT->open, 0, 0);
+            if (TT->latest < 0 && TT->flat) { seg_ensure(si, 0); seg_close(); if (TT->open >= 0) scene_seal(TT->open, 0, 0); }   /* flat: capture it */
             if (strm >= 0 && T->open == strm)   /* the streamed scene samples content not rendered yet: end it first */
-                for (int k = 0; k < nscn; k++) if (scn[k].tgt == si && scn[k].order > 0 && !scn[k].sent && !scn[k].drop) { scene_seal(strm, 0); break; }
+                for (int k = 0; k < nscn; k++) if (scn[k].tgt == si && scn[k].order > 0 && !scn[k].sent && !scn[k].drop) { scene_seal(strm, 0, 0); break; }
             if (TT->latest < 0) { warn_once(27, "sampled render target has no content (previous frame / dropped)"); S.no_tex++; cur.ok = 0; return; }
             TT->sampled = 1; *tgt_stampp(TT, TT->latest) = frame_no;
             if (TT->screen) cur.reads = 1u << TT->latest;
@@ -3692,7 +3696,7 @@ void dc_gs_pvr_report(void) {
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
-           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (and %u between scenes; split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, no VRAM for a capture: one in use taken %u scenes lost %u, largest cut frame %u KiB, pack %u us | "
+           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (and %u between scenes; split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, no VRAM for a capture: rendered in place (own source) %u, into one it samples / another target's %u, scenes lost %u, largest cut frame %u KiB, pack %u us | "
            "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, skipped %u, local->local %u | "
            "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u us repl %u fp memo %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
@@ -3706,7 +3710,7 @@ void dc_gs_pvr_report(void) {
            U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail),
            U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
-           S.flush_scn, S.flush_pool, S.flush_done, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, S.cap_used, S.cap_lost, S.cut_kib, U_(S.pack_ns / 1000),
+           S.flush_scn, S.flush_pool, S.flush_done, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, U_(gs_pvr_stats.cap_own), U_(gs_pvr_stats.cap_other), U_(gs_pvr_stats.cap_lost), S.cut_kib, U_(S.pack_ns / 1000),
            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.fskip, S.l2l,
            U_(upl_live), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
            U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
@@ -3779,8 +3783,13 @@ static void batch_flush(int why) {   /* why: 0 scene / segment table full, 1 TA 
     flushing = 1;
     strip_end(); vq_sync();
     seg_close();
-    for (int last = 0; last < 2; last++)   /* the displayed target's scene last, as at the flip (scn_dst: no VRAM) */
-        for (int si = 0; si < nscn; si++) if (scn[si].order == 0 && (tg[scn[si].tgt].fbp == gs.disp_fbp) == last) scene_seal(si, 0);
+    /* In the order they were begun: a scene that samples a picture goes before the one that goes on from it, which may
+     * then render over it. No buffer for the displayed target's scene (no VRAM): it stays open and gets one after the
+     * others are sealed, if there is any. */
+    int late = -1;
+    for (int si = 0; si < nscn; si++)
+        if (scn[si].order == 0 && !scene_seal(si, 0, tg[scn[si].tgt].fbp == gs.disp_fbp)) late = si;
+    if (late >= 0) scene_seal(late, 0, 0);
     batch_submit();
     ta_flush();
     batch_reset();
@@ -4091,7 +4100,7 @@ extern int dc_fskip_flip(int busy) __attribute__((weak));
 static void skip_flip(void) {
     seg_close();
     int keep = -1;
-    if (strm >= 0) { keep = scn[strm].tgt; scene_seal(strm, 0); }
+    if (strm >= 0) { keep = scn[strm].tgt; scene_seal(strm, 0, 0); }
     for (int si = 0; si < nscn; si++) {
         if (!scn[si].drop && !scn[si].sent) { if (scn[si].bg_kind == 1) S.bgcopy--; else if (scn[si].bg_kind == 2) S.flat_bg--; }   /* counters: backgrounds rendered */
         scn[si].drop = 1;
@@ -4141,15 +4150,15 @@ void dc_gs_pvr_flip(void) {
     for (int i = 0; i < TGT_MAX; i++) if (tg[i].used && tg[i].fbp == gs.disp_fbp && (tg[i].open >= 0 || tg[i].nscenes)) disp = i;
     if (disp < 0) for (int i = 0; i < TGT_MAX; i++)
         if (tg[i].used && tg[i].screen && (tg[i].open >= 0 || tg[i].nscenes) && (disp < 0 || tg[i].lastdraw > tg[disp].lastdraw)) disp = i;
-    for (int si = 0; si < nscn; si++) if (scn[si].order == 0 && scn[si].tgt != disp) scene_seal(si, 0);
+    for (int si = 0; si < nscn; si++) if (scn[si].order == 0 && scn[si].tgt != disp) scene_seal(si, 0, 0);
     if (disp >= 0) {
         tgt_t *D = &tg[disp];
-        if (D->open >= 0 && D->open == strm) { scene_seal(strm, 0); S.present++; }   /* streamed: rendered into its capture */
+        if (D->open >= 0 && D->open == strm) { scene_seal(strm, 0, 0); S.present++; }   /* streamed: rendered into its capture */
         if (D->open < 0 && (D->latest >= 0 || D->flat)) { seg_ensure(disp, 0); seg_close(); }   /* content only in the capture / flat */
 #ifndef DC_NOSTATS
         if (D->open >= 0) { const uint32_t n = scn_entries(D->open); uc.dsp++; uc.dsp_n += n; if (n > uc.dsp_max) uc.dsp_max = n; }
 #endif
-        if (D->open >= 0) scene_seal(D->open, 1);
+        if (D->open >= 0) scene_seal(D->open, 1, 0);
     }
     gs_pvr_stats.entries[0] = ta_cnt[0]; gs_pvr_stats.entries[1] = ta_cnt[1]; gs_pvr_stats.entries[2] = ta_cnt[2];
     int on_screen = batch_submit();
