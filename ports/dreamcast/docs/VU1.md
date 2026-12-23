@@ -1883,13 +1883,15 @@ nor dual issue.
   coming in once as it is approached (3 in play); none leaves and comes back. By view depth the same rule changes 16 times.
   Cool Edge: none at all. At 200 + 1 r one Cool Edge model (radius 209) goes out and comes back 2 updates later: that value
   would need a hysteresis band.
+- Pop-in can be seen: the 3 Dragon Road models that come in during play do so with a bounding sphere of about 90 px radius (two, model radius 126,
+  at 578 units) and 120 px (radius 371, at 1313 units) on the 640 x 480 picture; the model is smaller than its sphere.
 - Share of the drawn mesh vertices cut (offline, from per-draw dumps):
 
   | stage | 200 + 2 r | 200 + 1 r | 100 + 1 r | per mesh set by depth: 200 + 2 r / 100 + 1 r |
   |---|---|---|---|---|
-  | Dragon Road | 15.8 % | 28.9 % | 31.7 % | 23.5 / 42.7 % |
+  | Dragon Road | 18.5 % | 29.1 % | 29.6 % | 23.5 / 42.7 % |
   | Windmill Isle | 1.9 % | 3.3 % | 5.8 % | 4.4 / 11.4 % |
-  | Cool Edge | 0 | 2.5 % | 6.2 % | 7.2 / 15.0 % |
+  | Cool Edge | 0 | 5.7 % | 8.5 % | 7.2 / 15.0 % |
   | Arid Sands | 0 | 0 | 0 | 0 / 1.1 % |
   | boss 0x16 | 2.8 % | 6.5 % | 9.6 % | - |
 
