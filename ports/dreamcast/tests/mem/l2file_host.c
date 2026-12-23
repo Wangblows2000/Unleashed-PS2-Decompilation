@@ -387,10 +387,14 @@ static void ahead(void) {
 static void ranks(void) {
     const uint32_t play = 50, next = next_pg, warm = next_pg + next_n, old = 58, fa = FK_BASE + 1, fl = FK_BASE + 2;
     memset(play_pi, 0, sizeof play_pi); memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(cd_gen, 0, sizeof cd_gen);
-    fk_now = 7; fk_gen[1] = fk_gen[2] = 7; fk_pl[1] = 1; fk_pl[2] = 0; play_pi[play] = 1; vu_n = 0;
+    fk_now = 7; fk_gen[1] = fk_gen[2] = 7; fk_pl[1] = 1; fk_pl[2] = 0; fk_npl = 1; play_pi[play] = 1; vu_n = 0;
     play_on = 1;                                          /* file page this play asked for, code it ran, next tier, other file pages of the load, head, warm */
     const uint32_t p[] = { fa, play, next, fl, 0, warm, old };
     for (uint32_t i = 0; i + 1 < sizeof p / sizeof *p; i++) if (l2_due(p[i]) >= l2_due(p[i + 1])) FAIL("ranks: in play page %u not before %u", p[i], p[i + 1]);
+    fk_npl = FK_MANY;                                     /* a stage that comes back for its file pages: all of them before the next tier */
+    if (l2_due(play) >= l2_due(fl) || l2_due(fl) >= l2_due(next)) FAIL("ranks: the load's file pages in a play that asks for them");
+    fk_npl = 0; l2_per[warm] = 400; l2_last[warm] = (uint16_t)(l2_fc + 1u); l2_phase();
+    if (l2_due(warm) != 0x8000u) FAIL("ranks: a period of the load counts in play");
     play_on = 0;                                          /* the load: its file pages, next tier, then warm and head alike */
     if (l2_due(fl) >= l2_due(next) || l2_due(next) >= l2_due(warm) || l2_due(warm) != l2_due(0) || l2_due(0) >= l2_due(old)) FAIL("ranks: in the load");
 }

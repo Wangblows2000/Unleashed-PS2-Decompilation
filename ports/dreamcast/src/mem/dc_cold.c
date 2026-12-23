@@ -127,6 +127,8 @@ static uint16_t l2_per[FK_BASE + FK_N];                 /* page-ins between its 
 static uint32_t l2_refused;                  /* evictions not filed: the slots hold pages due sooner */
 static uint8_t fk_gen[FK_N], fk_now;         /* stage / scene load (warm_load) a file page was last filed or asked for in */
 static uint8_t fk_pl[FK_N];                  /* asked for since the play start */
+static uint32_t fk_npl;                      /* pages asked for in this play */
+#define FK_MANY 4u                           /* so many: this stage does come back for the file pages of its load */
 static uint8_t cd_gen[FK_BASE];              /* the same of a .cold / overlay page's last page-in */
 static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are serialised: pager) */
     uint32_t c = ++l2_fc;
@@ -145,13 +147,17 @@ static volatile uint32_t play_on;
  * a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play asked for it (night
  * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code this play has used; the next tier (in the load
  * too: its last update runs some of it); in play, the other file pages of the load; then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
- * the rest of their class is on the same pages of the rare tier). The warm tier is the code of loads and talk scenes: with those outside
+ * the rest of their class is on the same pages of the rare tier). Once a play has asked for FK_MANY file pages, the others go before the next
+ * tier: no stage is known to do both. A period counts within a load or a play only (l2_phase). The warm tier is the code of loads and talk scenes: with those outside
  * play, behind them in play (0x8000). */
+/* a load or a play begins: the periods measured so far say nothing about it (load code comes back once a stage: a period of ~300 page-ins, and the
+ * clock hardly moves in play, so it held its slot for the whole play in front of the file pages) */
+static void l2_phase(void) { memset(l2_last, 0, sizeof l2_last); memset(l2_per, 0, sizeof l2_per); }
 static uint32_t l2_due(uint32_t pg) {
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
-        if (pg >= FK_BASE) return fk_gen[pg - FK_BASE] != fk_now ? ~0u : !play_on ? 0x7FFBu : fk_pl[pg - FK_BASE] ? 0x7FFBu : 0x7FFEu;
-        if (play_on && play_pi[pg]) return 0x7FFCu;
+        if (pg >= FK_BASE) return fk_gen[pg - FK_BASE] != fk_now ? ~0u : !play_on || fk_pl[pg - FK_BASE] ? 0x7FFAu : fk_npl >= FK_MANY ? 0x7FFCu : 0x7FFEu;
+        if (play_on && play_pi[pg]) return 0x7FFBu;
         if (pg - next_pg < next_n) return 0x7FFDu;
         if (pg < L2_HEAD || pg - vu_pg < vu_n) return 0x7FFFu;
         if (pg - warm_pg < warm_n) return play_on ? 0x8000u : 0x7FFFu;
@@ -501,11 +507,20 @@ static uint32_t fk_find(uint32_t sa, uint32_t eo) {      /* key index or FK_N; I
     while (k < FK_N && !(fkey[k].sa == sa && fkey[k].eo == eo)) k++;
     return k;
 }
+static uint32_t fk_key(uint32_t sa, uint32_t eo) {        /* the page's key, else one no slot holds, oldest first (<= L2_MAX - L2_HEAD are held); IRQs off */
+    uint32_t k = fk_find(sa, eo);
+    for (uint32_t n = 0; k == FK_N && n < FK_N; n++) {
+        uint32_t c = fk_hand; fk_hand = fk_hand + 1 == FK_N ? 0 : fk_hand + 1;
+        if (l2_of[FK_BASE + c] || fk_busy[c]) continue;
+        k = c; fkey[k].sa = sa; fkey[k].eo = eo; fk_pl[k] = 0; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
+    }
+    return k;
+}
 int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) {
     if (!l2s[0] || !sa) return -1;
     int old = irq_disable();
-    uint32_t k = fk_find(sa, eo), rc = 1;
-    if (k < FK_N) { fk_busy[k]++; fk_gen[k] = fk_now; if (play_on) fk_pl[k] = 1; }
+    uint32_t k = fk_key(sa, eo), rc = 1;                  /* a miss too: the page is remembered as asked for */
+    if (k < FK_N) { fk_busy[k]++; fk_gen[k] = fk_now; if (play_on && !fk_pl[k]) { fk_pl[k] = 1; fk_npl++; } }
     irq_restore(old);
     if (k < FK_N) {
         l2_note(FK_BASE + k);
@@ -518,12 +533,7 @@ int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) {
 void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
     if (!l2s[0] || !sa) return;
     int old = irq_disable();
-    uint32_t k = fk_find(sa, eo);
-    for (uint32_t n = 0; k == FK_N && n < FK_N; n++) {   /* a key no slot holds, oldest first (<= L2_MAX - L2_HEAD are held) */
-        uint32_t c = fk_hand; fk_hand = fk_hand + 1 == FK_N ? 0 : fk_hand + 1;
-        if (l2_of[FK_BASE + c] || fk_busy[c]) continue;
-        k = c; fkey[k].sa = sa; fkey[k].eo = eo; fk_pl[k] = 0; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
-    }
+    uint32_t k = fk_key(sa, eo);
     if (k < FK_N) fk_in[k] = 0;                           /* dropped (or read as the base of a delta): the slot is the only copy */
     if (k == FK_N || fk_busy[k]) { irq_restore(old); return; }   /* busy: the interrupted thread is copying this page */
     fk_busy[k]++; fk_gen[k] = fk_now;
@@ -1034,7 +1044,7 @@ static int warm_still(uint32_t m) {
     return ok && ms && ms < MS_PLAY;
 }
 static void warm_load(uint32_t m) {                           /* m: the mode word */
-    fk_now++;                                                 /* the file pages of the last stage are ordinary slots now */
+    l2_phase(); fk_now++;                                     /* the file pages of the last stage are ordinary slots now */
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
     for (uint32_t k = 0; k < warm_n && warm_still(m); k++) n += warm_touch(warm_pg + k);
@@ -1132,7 +1142,7 @@ static void play_watch(void) {
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0; warm_key = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
-        memset(fk_pl, 0, sizeof fk_pl);
+        memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0; l2_phase();
         ph_n = 0; play_on = 1;
         ph_unlent = 0; memset(next_try, 0, sizeof next_try);
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
