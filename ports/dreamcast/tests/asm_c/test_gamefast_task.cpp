@@ -691,7 +691,7 @@ extern "C" {
 float dc_vu0_vf[32][4] __attribute__((aligned(16))), dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4];
 u32 dc_vu0_vi[32];
 u32 Matrix4_Multiply(u32, u32, u32);
-u32 __wrap_Matrix4_Multiply(u32, u32, u32);
+u32 mat4_ref(u32, u32, u32);   /* tests/asm_c/mat4_ref.c */
 }
 #define M4_LO 0x00E00000u
 static float m4_val(u32 h) {
@@ -729,7 +729,7 @@ int test_m4(void) {
         u32 rv[2];
         for (int v = 0; v < 2; v++) {
             memcpy((void *)(uintptr_t)M4_LO, sv, 0x200); memcpy(dc_vu0_vf, svf, sizeof svf); memcpy(dc_vu0_acc, sacc, 16); h_sp = 0;
-            rv[v] = v ? __wrap_Matrix4_Multiply(a0, a1, a2) : Matrix4_Multiply(a0, a1, a2);
+            rv[v] = v ? mat4_ref(a0, a1, a2) : Matrix4_Multiply(a0, a1, a2);
             memcpy(mem[v], (void *)(uintptr_t)M4_LO, 0x200); memcpy(vs[v], dc_vu0_vf, sizeof dc_vu0_vf); memcpy(vs[v] + sizeof dc_vu0_vf, dc_vu0_acc, 16);
         }
         n_++;

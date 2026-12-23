@@ -73,6 +73,7 @@ void __wrap_func_0028A8B0(uint32_t self) {
 typedef struct { volatile uint32_t key; void *volatile fn; } gf_ic_t;   /* = mips2c's dc_ic_t (wide_ind.c) */
 void *dc_ic_miss(gf_ic_t *ic, uint32_t addr);
 void *dc_ic_miss_w(gf_ic_t *ic, uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3);
+extern float dc_vu0_vf[32][4], dc_vu0_acc[4];
 extern volatile uint32_t dc_mips_argsp;
 typedef uint32_t (*gf_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                           float, float, float, float, float, float, float, float);
@@ -598,45 +599,6 @@ uint32_t __wrap_func_00289BA0(GF_ARGS) {   /* stack arguments: flags at caller s
     const uint32_t sp = dc_mips_argsp;
     return gf_csd_tree(a0, a1, a2, a3, t0, t1, t2, t3, S32(sp), S32(sp + 8), GF_FREST);
 }
-
-/* Matrix4_Multiply (dst, a, b) = func_005184C0, VU0 macro code (src/gameplay/Matrix4_Multiply_005184C0.cpp): vf1-vf4 =
- * a's rows, vf5-vf8 = b's rows (lqc2: 16-byte aligned), row j of dst = vf1 * b[j].x + vf2 * b[j].y + vf3 * b[j].z +
- * vf4 * b[j].w through ACC (each product rounded, then added: fp-contract off, as the game objects), vf10-vf13 = the
- * rows, stored with sqc2 after all loads. As the translation: the same float operations in the same order, and the VU0
- * register file it leaves (vf1-vf8, ACC after the last MADDA, vf10-vf13) written back. Callers reach it under both
- * names (syms.ld aliases func_005184C0 to it, so both are wrapped). g67 DR PROF: 0.32 ms/frame. */
-extern float dc_vu0_vf[32][4], dc_vu0_acc[4];
-__attribute__((optimize("fp-contract=off"))) uint32_t __wrap_Matrix4_Multiply(uint32_t a0, uint32_t a1, uint32_t a2) {
-    /* vf1-vf8 = the a / b rows first (every input read before dst is written: dst may be a or b), then each row from
-     * those copies straight into vf10-vf13 and dst (b105 DR PROF: 2.28 ms/frame for the loop version) */
-    typedef uint32_t gf_m4w __attribute__((may_alias));
-    const gf_m4w *A = (const gf_m4w *)(uintptr_t)(a1 & ~15u), *B = (const gf_m4w *)(uintptr_t)(a2 & ~15u);
-    gf_m4w *VA = (gf_m4w *)&dc_vu0_vf[1][0], *VB = (gf_m4w *)&dc_vu0_vf[5][0];
-    float *D = (float *)(uintptr_t)(a0 & ~15u);
-#define GF_M4_CP(k) VA[k] = A[k], VB[k] = B[k]
-    GF_M4_CP(0); GF_M4_CP(1); GF_M4_CP(2); GF_M4_CP(3); GF_M4_CP(4); GF_M4_CP(5); GF_M4_CP(6); GF_M4_CP(7);
-    GF_M4_CP(8); GF_M4_CP(9); GF_M4_CP(10); GF_M4_CP(11); GF_M4_CP(12); GF_M4_CP(13); GF_M4_CP(14); GF_M4_CP(15);
-#undef GF_M4_CP
-    {   /* restrict in this block only: nothing here writes the copies; dst never points into the VU0 file */
-    const float *__restrict V = &dc_vu0_vf[0][0];
-    float *__restrict R = &dc_vu0_vf[10][0];
-    /* two output columns at a time: their 8 a-elements stay in registers while the 4 b rows stream past */
-#define GF_M4_EL(j, l) { float a = m0##l * b0; a = a + m1##l * b1; a = a + m2##l * b2; \
-                         if ((j) == 3) dc_vu0_acc[l] = a; \
-                         const float r = a + m3##l * b3; R[4 * (j) + (l)] = r; D[4 * (j) + (l)] = r; }
-#define GF_M4_ROW(j, l, k) { const float b0 = V[20 + 4 * (j)], b1 = V[21 + 4 * (j)], b2 = V[22 + 4 * (j)], b3 = V[23 + 4 * (j)]; \
-                             GF_M4_EL(j, l) GF_M4_EL(j, k) }
-#define GF_M4_COLS(l, k) { const float m0##l = V[4 + (l)], m1##l = V[8 + (l)], m2##l = V[12 + (l)], m3##l = V[16 + (l)], \
-                                       m0##k = V[4 + (k)], m1##k = V[8 + (k)], m2##k = V[12 + (k)], m3##k = V[16 + (k)]; \
-                           GF_M4_ROW(0, l, k) GF_M4_ROW(1, l, k) GF_M4_ROW(2, l, k) GF_M4_ROW(3, l, k) }
-    GF_M4_COLS(0, 1) GF_M4_COLS(2, 3)
-    }
-#undef GF_M4_COLS
-#undef GF_M4_ROW
-#undef GF_M4_EL
-    return 0;
-}
-uint32_t __wrap_func_005184C0(uint32_t a0, uint32_t a1, uint32_t a2) { return __wrap_Matrix4_Multiply(a0, a1, a2); }
 
 /* func_001F7B00 (obj): per-task switch-state step (called by the task walk for many tasks; src/asm/asm_func_001F7B00.cpp),
  * with its leaf callees inlined: on the s8 state block o = obj+0xA8 (+0xC enable, +0xD current, +0xE previous, +4 / +8

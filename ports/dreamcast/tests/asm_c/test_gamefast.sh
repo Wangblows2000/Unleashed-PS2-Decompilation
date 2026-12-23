@@ -40,6 +40,7 @@ s/S32(node + 0x140) = S32(node + 0x140) | 1;/S32(node + 0x140) = 1;/
 EOS
 sed -f $T/csd.sed src/platform/dc_gamefast.c > $T/exact.c
 [ "$(diff src/platform/dc_gamefast.c $T/exact.c | grep -c '^>')" = 4 ] || { echo "test_gamefast: the CSD rule is no longer where csd.sed takes it out"; exit 1; }
+cat tests/asm_c/mat4_ref.c >> $T/exact.c   # Matrix4_Multiply in C, the reference of tests/mem/mat4_eq.c
 $CXX -o $T/t $H $T/exact.c
 $T/t
 neg() {   # neg NAME TEST SED-EXPR: the mutant must fail (GF_ONLY=TEST runs only that function's test) (a hung mutant times out: caught)
