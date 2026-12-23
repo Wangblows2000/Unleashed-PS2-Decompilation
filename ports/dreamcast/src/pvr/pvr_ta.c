@@ -298,15 +298,18 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
             if (ay > ck.ymax) ck.ymax = ay;
             if (z > ck.zmax) ck.zmax = z;
             if (ck.nv == 0) { ck.ux0 = ck.ux1 = x; ck.uy0 = ck.uy1 = y; ck.vbytes += 12; }
-            else chk_box(x, y);
+            else {
+                if (ck.unit_tris >= ck.unit_max) {               /* the unit is full and the strip goes on: the next one repeats 2 vertices */
+                    chk_unit_close(l);
+                    ck.ux0 = ck.ux1 = ck.px[0]; ck.uy0 = ck.uy1 = ck.py[0]; chk_box(ck.px[1], ck.py[1]);
+                    ck.vbytes += 12 + 2 * ck.vsize;
+                }
+                chk_box(x, y);
+            }
             if (ck.nv >= 2) {
                 float det = (ck.px[1] - ck.px[0]) * (y - ck.py[0]) - (ck.py[1] - ck.py[0]) * (x - ck.px[0]);
                 if (!(det > TA_CULL_DET || det < -TA_CULL_DET)) ck.degen++;
-                if (++ck.unit_tris >= ck.unit_max) {                 /* a full unit: the next one repeats the last 2 vertices */
-                    chk_unit_close(l);
-                    ck.ux0 = ck.ux1 = x; ck.uy0 = ck.uy1 = y; chk_box(ck.px[1], ck.py[1]);
-                    ck.vbytes += 12 + 2 * ck.vsize;
-                }
+                ck.unit_tris++;
             }
             ck.vbytes += ck.vsize;
             ck.px[0] = ck.px[1]; ck.py[0] = ck.py[1]; ck.px[1] = x; ck.py[1] = y;
