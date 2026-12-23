@@ -255,6 +255,14 @@ memfast: $(B)/memfast_eq.elf $(B)/memfast_pred
 	$(B)/memfast_pred
 .PHONY: memfast
 
+# Matrix4_Multiply in SH-4 assembly (src/platform/dc_mat4.c) against its C form: mat4_eq on the SH-4 (Flycast:
+# OUT=build-mem/run_mat4 tools/run_flycast.sh build-mem/mat4_eq.elf 3000 "MAT4_EQ DONE").
+$(B)/mat4_eq.elf: mat4_eq.c ../asm_c/mat4_ref.c memfast_probe.s $(PORT)/src/platform/dc_mat4.c
+	@mkdir -p $(B)
+	kos-cc $(CFLAGS_T) -o $@ mat4_eq.c memfast_probe.s $(PORT)/src/platform/dc_mat4.c
+mat4_eq: $(B)/mat4_eq.elf
+.PHONY: mat4_eq
+
 # strcmp (src/platform/dc_strfast.c, the link's only strcmp): strfast_eq on the SH-4 against a byte-loop reference
 # (Flycast: OUT=build-mem/run_strfast tools/run_flycast.sh build-mem/strfast_eq.elf 3000 "STRFAST_EQ DONE"),
 # strfast_host on the host (the algorithm in C, strings against PROT_NONE guard pages).

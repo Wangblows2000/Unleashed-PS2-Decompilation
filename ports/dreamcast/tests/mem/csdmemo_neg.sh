@@ -16,3 +16,5 @@ neg "scene key count check dropped" 's/x->tree == tree \&\& x->cnt == cnt) {/x->
 neg "scene key frees ignored" 's/^    pk_freed(lo, hi);$/    (void)pk_freed;/'
 neg "scene key found test on upper" 's/    if (lb != ub) CsdmRCPtr_Assign(ret, lb + 0x10u);/    if (lb != ub) CsdmRCPtr_Assign(ret, ub + 0x10u);/'
 neg "CSD arena not memoised" 's/    if (a - CA_VA < CA_SIZE) return CA_SIZE - (a - CA_VA);/    (void)0;/'
+neg "free filter: last piece of the range" 's/        for (; g <= e; g++) if (cg/        for (; g < e; g++) if (cg/'
+neg "free filter: piece map not filled" 's/ cg\[p >> 5\] |= 1u << (p \& 31u); }/ }/'

@@ -152,7 +152,7 @@ GAME_WRAPS += arch_abort arch_reboot
 GAME_WRAPS += mmu_set_sq_addr   # store-queue retarget from P2 with the MMU on (src/platform/dc_sqmmu.c: KOS writes the UTLB from P1)
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
-GAME_WRAPS += DisplayerBase_vfunc01
+GAME_WRAPS += DisplayerBase_vfunc01 func_000D2E10   # and the displayer list walk around it (host test th-displist)
 # and the skinned mesh draws 0x52F570 / 0x522F20, skipped for the character silhouette render state (0x10000)
 GAME_WRAPS += func_0052F570 func_00522F20
 # and the draw distance: far x 0.75 at the NN perspective matrix 0x521160, the NN clip/cull far 0x5290F0 and the camera fog 0xF62A0
@@ -195,7 +195,8 @@ GAME_WRAPS += func_00167170
 GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
-GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0
+# and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
+GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
 # ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078
 GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078
@@ -222,11 +223,11 @@ GAME_WRAPS += func_006B1360 func_006B13D0 func_006B16B8 func_006B0F48 func_006B1
 GAME_WRAPS += func_006A4168 func_006B09C0
 # native exact replacements of hot small game functions (src/platform/dc_gamefast.c, host test th-gamefast):
 # 0x1FF820 bitset<128>x2 map comparator (with its per-bit test 0x1FF940), 0x28A8B0 CSD vertex colour tint
-GAME_WRAPS += func_001FF820 func_0028A8B0
+GAME_WRAPS += func_001FF820 func_0028A8B0 func_0028A380
 # 0xE48A0 task-tree walk (WATCH= builds wrap the original with the tree check instead: WATCH_WRAPS, dc_watchsw.c)
 GAME_WRAPS += $(if $(WATCH),,func_000E48A0)
-# 0x1FF1D0 KeyTable pair test (bitset AND any), 0x1EF830 the pair filter on it
-GAME_WRAPS += func_001FF1D0 func_001EF830
+# 0x1FF1D0 KeyTable pair test (bitset AND any), 0x1EF830 the pair filter on it, 0x1F3260 the collision filter virtual around that
+GAME_WRAPS += func_001FF1D0 func_001EF830 func_001F3260
 # 0x60C890 broadphase endpoint pair insert, 0x60CB60 its record index fix-up
 GAME_WRAPS += func_0060C890 func_0060CB60
 # 0x60A860 broadphase update of moved handles (3-axis insertion sort, pair add / remove calls)
@@ -244,7 +245,7 @@ GAME_WRAPS += func_001F7B00
 # 0x109E00 timer-owner tree update with 0xFEA60 / 0x10BBE0 and the no-expiry case of 0x10C0E0 inlined
 GAME_WRAPS += func_00109E00
 # 0x509500 / 0x5096A0 texture-swap list lookups (paged, 10 / 16 callers)
-GAME_WRAPS += func_00509500 func_005096A0
+GAME_WRAPS += func_00509500 func_005096A0 func_0050A020 func_0050A0E0 func_0050A170   # erase / insert: the lookup memo is dropped
 # 0x5465C0 / 0x5469F0 / 0x547380 Havok wavelet block decode / dequantise / inverse transform (night; bin2asm units)
 GAME_WRAPS += func_005465C0 func_005469F0 func_00547380
 # 0x28C0A0 CSD scene update walk with 0x28C150 / 0x28C200 inlined; 0x28C810 texlist getter fast path (all paged)
@@ -278,8 +279,9 @@ GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_00516
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
 GAME_WRAPS += func_00536110 func_00537210 func_00537220 func_00536980
-# 0x53FD00 wavelet block decode: hkaChunkCache sizing statistics (src/platform/dc_hkachunk.c, "hkachunk:" line)
-GAME_WRAPS += func_0053FD00
+# 0x540010 / 0x53FE40 wavelet animation sampling with decoded blocks kept between updates (src/platform/dc_hkachunk.c,
+# host test th-hkachunk)
+GAME_WRAPS += func_00540010 func_0053FE40
 GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_005339B0   # dc_meshcull.c: NN rigid mesh-set cull (docs/VU1.md "Mesh-set cull")
 GAME_WRAPS += func_0052C660
 GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
@@ -497,6 +499,9 @@ test-host: th-gspacket
 # CSD native exact replacements (src/platform/dc_csdfast.c) == the translated originals (bin2asm + mips2c, game masks)
 th-csdfast:
 	sh tests/asm_c/test_csdfast.sh
+th-csdscene:   # what the CSD natives leave out (redraws that change nothing): whole scenes, drawn data against the original
+	sh tests/asm_c/test_csdscene.sh
+test-host: th-csdscene
 test-host: th-csdfast
 # CSD per-node transform native (src/game/asm_c/csd_node_0028A380.cpp) == the decomp units it folds into one
 th-csd-node: ; sh tests/asm_c/test_csd_node.sh
@@ -511,6 +516,17 @@ test-host: th-cridtr
 th-nnmat:
 	sh tests/asm_c/test_nnmat.sh
 test-host: th-nnmat
+# decoded wavelet blocks kept between updates (src/platform/dc_hkachunk.c): sampled tracks == the original without a cache
+th-hkachunk: ; sh tests/asm_c/test_hkachunk.sh
+test-host: th-hkachunk
+# displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
+th-displist: ; sh tests/asm_c/test_displist.sh
+test-host: th-displist
+# CSD cast draw 0028A380 (src/platform/dc_csdfast.c) == the translated original
+th-csdplace: ; sh tests/asm_c/test_csdplace.sh
+test-host: th-csdplace
+th-bits: ; mkdir -p build && cc -O2 -o build/bits_host tests/mem/bits_host.c && build/bits_host   # src/platform/dc_bits.c
+test-host: th-bits
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c) == the translated original
 th-hkasample:
 	sh tests/asm_c/test_hkasample.sh

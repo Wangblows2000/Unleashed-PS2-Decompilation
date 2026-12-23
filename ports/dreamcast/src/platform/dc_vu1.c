@@ -940,12 +940,14 @@ extern __typeof__(dc_skin_run) dc_skin_run __attribute__((weak));
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
     if (&dc_sd_nprogs)
-        for (unsigned k = 0; k < dc_sd_nprogs && k < 16; k++) if (dc_sd_progs[k].key == dc_vu1_progs[s].key) {
+        for (unsigned k = 0; k < dc_sd_nprogs; k++) if (dc_sd_progs[k].key == dc_vu1_progs[s].key) {
             sd_fn[s] = dc_sd_progs[k].fn;
             sd_tb[s] = dc_sd_progs[k].key == 0x6acba9e3u || dc_sd_progs[k].key == 0xc515657bu;   /* dc_sd.c sd_nc */
             sd_ms[s] = sd_tb[s] || dc_sd_progs[k].key == 0xc7a466dau || dc_sd_progs[k].key == 0xd8dd38e2u;   /* sd_nc, sd_fast */
             sd_rn[s] = !dc_strip_run ? 0 : dc_sd_progs[k].key == 0x6acba9e3u ? DC_STRIP_NC : dc_sd_progs[k].key == 0xc7a466dau ? DC_STRIP_CLIP
                        : dc_sd_progs[k].key == 0x51e3322au ? DC_STRIP_SKIN2 : dc_sd_progs[k].key == 0x3c86d23cu ? DC_STRIP_SKIN1
+                       : dc_sd_progs[k].key == 0x404d6534u || dc_sd_progs[k].key == 0x641dc91du ? DC_STRIP_SKIN2 | DC_STRIP_ENV
+                       : dc_sd_progs[k].key == 0x4428160bu || dc_sd_progs[k].key == 0x44c00b88u ? DC_STRIP_SKIN1 | DC_STRIP_ENV
                        : dc_sd_progs[k].key == 0xdb955cfau ? DC_STRIP_LIT | DC_STRIP_NC : dc_sd_progs[k].key == 0xfa46111fu ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_ITOF
                        : dc_sd_progs[k].key == 0x41493c4eu ? DC_STRIP_LIT | DC_STRIP_CLIP : dc_sd_progs[k].key == 0x5914e443u ? DC_STRIP_LIT | DC_STRIP_CLIP | DC_STRIP_ITOF
                        : dc_sd_progs[k].key == 0x7b747471u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP
@@ -1360,6 +1362,11 @@ static void nm_skin_codes(const dc_nm1_sk_t *r, const uint32_t n, const uint32_t
     *d++ = 0x17000000u;
     dc_vu1_vif1_run(c, (uint32_t)(d - c), x->vifcnt, x->ubytes, x->mbytes, x->cl, x->wl);
 }
+/* the skinned programs with a second layer are in two parts, a batch resumes in the second: s is that one or the first, which is loaded too */
+static int nm_two(const uint32_t s, const uint32_t one) {
+    const uint32_t f = seg_at[2];
+    return sd_rn[s] == (DC_STRIP_ENV | (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == (one ? 0x4428160bu : 0x404d6534u);
+}
 static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     const uint32_t *const ns = (const uint32_t *)(h + 1), nb = h->nb, one = h->fmt & DC_NM1_BONE1;
@@ -1369,7 +1376,7 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
     for (uint32_t i = 0; i < nb;) {
         sd_m_t m;
         const uint32_t s = nm_prog(&m), top = vif.tops_cur;
-        if (ask & (uint32_t)(m.fn != 0) && sd_rn[s] == (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
+        if (ask & (uint32_t)(m.fn != 0) && (sd_rn[s] == (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2) || nm_two(s, one)) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
             const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
             uint32_t c = 0;
             if ((dc_vu1_tail != 0) & !sd_tb[s]) tail_run();

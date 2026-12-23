@@ -18,7 +18,7 @@ SLACK = 12                      # one free line behind every 12th item: a functi
 COVER = (0.97, 0.97, 0.99)      # native, game, .bss
 # functions without a .text.NAME section of their own (libgcc / libsupc++ and assembler sources): the linker script cannot place
 # them, and one listed name that places nothing shifts every item behind it
-FIXED = re.compile(r'__(?!wrap_)\w*(si|di)[234]\w*$|__udiv_qrnnd_16$|_Znwj$|_ZdlPv$|__wrap_mem(set|cpy)$|str(cmp|len|cpy)$|mem(cpy|set)$')
+FIXED = re.compile(r'__(?!wrap_|ctzsi2)\w*(si|di)[234]\w*$|__udiv_qrnnd_16$|_Znwj$|_ZdlPv$|__wrap_memset$|str(cmp|len|cpy)$|mem(cpy|set)$')
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.join(HERE, '../..')
 
 
