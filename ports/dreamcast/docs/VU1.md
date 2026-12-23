@@ -1814,7 +1814,7 @@ nor dual issue.
   func_00522D90`, inert without):
   - Not at the reset. The render state is only final after the material setup (D_0089C934 |= D_0089C938), and state
     0x10000 selects the silhouette programs, which push vertices along the light direction: outside the bones' hull.
-    (dc_gfx_policy.c already skips those leaves in 0x522F20, which is why that leaf cannot be wrapped a second time.)
+    (That pass is not built since hw-sil2, but the test costs nothing and keeps the cull right without that rule.)
   - At the return of the material setup instead (func_00522D50 in 0x5233A0, func_00522D90 in 0x52C2E0): its result 0
     is the game's own "skip this mesh set" path. For a culled set the wrap does the light matrix reload the loop
     would do next (D_0089C698: 0x523300 / 0x52BAA0) and returns 0, so the iteration runs complete except for the
