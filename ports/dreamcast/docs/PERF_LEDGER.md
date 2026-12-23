@@ -173,3 +173,16 @@ Merged with hw-thrash 2e2bff317 and coldload.py applied (experiment, not on a br
 Harness (cachesim, stub gs_pvr), cycles per TA entry: 6acba9e3 168, c7a466da 152, skinned lit 225; camera inside the meshes (dr_in: cuts) 530.
 0cf7ec3a7 measured 5 ms less in Dragon Road and 2 at night, but drew the tutorial's ground wrong and sent vertices beyond the GS range: not valid.
 Not run on a console.
+
+## Native strips on top of build 14's streams (hw-strip2 6d0c39c90 against hw-b14 371f9251a; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | hw-b14 | hw-strip2 | change | compared |
+|---|---|---|---|---|
+| Dragon Road, run | 131.8 | 96.4 | -35.4 +- 1.9 (game thread -34.2 +- 1.4) | 226 pairs of equal game state |
+| tutorial, run | 112.3 | 72.5 | -39.8 | medians, states never equal: not paired |
+| night 0x3C, run | 137.1 | 104.3 | -32.8 | medians, not paired |
+
+The window cut (71e04f27f) costs 2.3 +- 1.5 ms of it in Dragon Road (291 pairs against 4a3bf6005). text_order.txt regenerated from these runs: I-misses -13 % in the
+layout model, no change in the I-cache time of that pair (+0.15 +- 0.17 ms).
+Largest rest in Dragon Road, by self time: gs_pvr 29.5 ms (streamed list 5.8, state 3.3, uploads 3.0), VIF1 / packet walk 9.8, the lit no-clip and environment
+kernels without strips about 7 (db955cfa 2.5, 61ab6261 with dc_em_k3_I 3.7, fa46111f 0.5; night under 0.1), their conversion about 3.
+Memory: KOS low-water 45 -> 95 KiB, ANON pool -64 KiB (one grain), l2 VRAM equal. Not run on a console.
