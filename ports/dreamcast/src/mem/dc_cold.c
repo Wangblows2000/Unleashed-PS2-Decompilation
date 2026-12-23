@@ -931,7 +931,7 @@ static uint32_t core_pinned, core_pages, core_night;
  * since the last two flushes; ~25 flushes/s while pages cycle), or in 1-2 of them when the hot page comes in 6 / 24
  * times a second. Until hw-page only a page with no load at all for 2 s was given up: at night 23 pins held secondary
  * code run about once a second while 8 per-frame pages cycled through the 6 free frames (45-110 L2 copies/s, no trade
- * in 34 s). Only a head page is given up, and its head slot holds it afterwards: its
+ * in 34 s). Only a head page (or idle VU1 microcode, ph_trade) is given up, and its head slot holds it afterwards: its
  * eviction files nothing and it returns with one VRAM copy, never from the disc.
  *  - slot not lent: the pin moves, and the page leaves lend_pg (l2_lend / l2_reclaim treat it as unpinned);
  *  - slot lent to the compressed ANON store (l2_lend, from PH_LEND: nearly every pinned head page): the page is copied
@@ -951,12 +951,13 @@ static uint32_t core_pinned, core_pages, core_night;
  * its slot is lent (lend_pg), so the slot's copy is unused from the pin on. */
 #define PH_LEND   1u
 static uint32_t ph_va[PH_MAX], ph_n, ph_swaps, ph_unlent, ph_noroom;
-static uint32_t ph_idle(int lent, unsigned cool) {            /* a pinned head page to give up (lent: its slot is), 0 = none */
+static uint32_t ph_idle(int lent, unsigned cool) {            /* a pinned head page to give up (lent 1: its slot is; 2: a page of VU1 microcode), 0 = none */
     for (unsigned skip = 0; skip < 64; skip++) {
         uint32_t v = dc_vm_pin_cool(cool, skip);              /* used least in this window, in at most `cool` of its 8 samples */
         if (!v) return 0;
         if (v < cold_lo || v >= cold_hi) continue;            /* an overlay's hot page */
         uint32_t pg = (v - cold_lo) / DC_VM_FRAME;
+        if (lent == 2) { if (pg - vu_pg < vu_n) return v; continue; }
         if (pg >= l2_head || pg >= 32) continue;
         if (!lent ? l2_of[pg] == pg + 1 && !(l2_lent >> pg & 1u) : (l2_lent >> pg & 1u) && (lend_pg >> pg & 1u) && !l2_busy[pg]) return v;
     }
@@ -966,14 +967,16 @@ static int ph_trade(uint32_t va, uint32_t n) {                /* at the pin limi
     unsigned cool = n >= 4 * PH_HOT ? 2 : n >= PH_HOT ? 1 : 0;
     int lent = 0;
     uint32_t idle = ph_idle(0, cool);
+    /* then microcode this stage does not run (page 82 of 81-83 runs in the tutorial only): no head slot, so filed in a victim slot first */
+    if (!idle && (idle = ph_idle(2, cool)) != 0) { if (l2_file((idle - cold_lo) / DC_VM_FRAME, (const void *)(uintptr_t)idle)) lent = 2; else idle = 0; }
     if (!idle && (idle = ph_idle(1, cool)) != 0) lent = 1;
     if (!idle || idle == va) return 0;
     uint32_t pg = (idle - cold_lo) / DC_VM_FRAME;
-    if (lent && !l2_file(pg, (const void *)(uintptr_t)idle)) {   /* still pinned, the frame is the only copy: into a victim slot, */
+    if (lent == 1 && !l2_file(pg, (const void *)(uintptr_t)idle)) {   /* still pinned, the frame is the only copy: into a victim slot, */
         if (ph_unlent >= PH_UNLEND || !l2_unlend(pg, 1)) { ph_noroom++; return 0; }   /* else its own slot back from the store */
         ph_unlent++;
     }
-    lend_pg &= ~(1u << pg);                                   /* not lent later, not copied back as a pinned page */
+    if (pg < 32) lend_pg &= ~(1u << pg);                      /* not lent later, not copied back as a pinned page */
     dc_vm_pin(idle, 1, 0);
     if (dc_vm_pin(va, 1, 1)) { ph_swaps++; return 1; }
     if (dc_vm_pin(idle, 1, 1) && !lent) lend_pg |= 1u << pg;  /* va left meanwhile: as before (a slot taken back stays) */
