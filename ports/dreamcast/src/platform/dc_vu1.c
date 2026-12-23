@@ -951,7 +951,9 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
                        : dc_sd_progs[k].key == 0xdb955cfau ? DC_STRIP_LIT | DC_STRIP_NC : dc_sd_progs[k].key == 0xfa46111fu ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_ITOF
                        : dc_sd_progs[k].key == 0x41493c4eu ? DC_STRIP_LIT | DC_STRIP_CLIP : dc_sd_progs[k].key == 0x5914e443u ? DC_STRIP_LIT | DC_STRIP_CLIP | DC_STRIP_ITOF
                        : dc_sd_progs[k].key == 0x7b747471u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP
-                       : dc_sd_progs[k].key == 0x61ab6261u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP | DC_STRIP_ITOF : 0;
+                       : dc_sd_progs[k].key == 0x61ab6261u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x3948d9adu ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC
+                       : dc_sd_progs[k].key == 0x45920168u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC | DC_STRIP_ITOF : 0;
             break;
         }
     return sd_fn[s];
@@ -1355,9 +1357,9 @@ static void nm_skin_codes(const dc_nm1_sk_t *r, const uint32_t n, const uint32_t
         float *const f = (float *)d;
         const uint32_t b = r->b >> 4, a = r->a >> 4;
         f[0] = r->p[0]; f[1] = r->p[1]; f[2] = r->p[2]; f[3] = (float)r->w * (1.0f / 65535.0f);
-        f[4] = (float)r->n[0] * (1.0f / 32767.0f); f[5] = (float)r->n[1] * (1.0f / 32767.0f); f[6] = (float)r->n[2] * (1.0f / 32767.0f); f[7] = 0.0f;
+        f[4] = (float)r->n[0] * (1.0f / 32767.0f); f[5] = (float)r->n[1] * (1.0f / 32767.0f); f[6] = (float)r->n[2] * (1.0f / 32767.0f); f[7] = 1.0f;
         f[8] = (float)r->uv[0] * (1.0f / 2048.0f); f[9] = (float)r->uv[1] * (1.0f / 2048.0f); d[10] = b; d[11] = a;
-        if (one) { d[3] = b; d[10] = 0; f[11] = 1.0f; }
+        if (one) { d[3] = b; f[10] = 1.0f; f[11] = 1.0f; }   /* uv 1 1 (a653623f, 4428160b: 1 / w = Q x the first 1) */
     }
     *d++ = 0x17000000u;
     dc_vu1_vif1_run(c, (uint32_t)(d - c), x->vifcnt, x->ubytes, x->mbytes, x->cl, x->wl);

@@ -356,3 +356,17 @@ Night 0x4E (Jungle Joyride), the battle: 20 updates from 1300 fields after bench
 From update 5009 on both builds page code between RAM and the VRAM store (l2_get + l2_write, 23.6 ms per update in the new window, which holds 18 such updates; the base's holds 3).
 Left there: 755c86fc (silhouettes, untextured) 7.4, near_batch 4.5. Before the battle the stage never runs these programs. Dragon Road (control, does not run them):
 -3.2 +- 2.4 busy, median of 55 pairs, with the build whose new path was still refused; code placement, not a gain of this change. Not run on a console.
+
+## Strips: orthographic, untextured, environment map without clip (hw-strip3 2026-12-23 against hw-c16 with hw-lit; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | before | after | issue + latency | I | D |
+|---|---|---|---|---|---|
+| night 0x3C, run | 74.75 | 70.19 | -2.8 | -0.6 | -1.1 |
+| tutorial 0x06, run | 61.93 | 58.98 | -1.5 | -0.1 | -1.4 |
+
+Medians of 148 updates each, no pair of updates in the same state; vertices per update 12,540 / 12,536 and 10,011 / 10,009; the old text_order.txt in both.
+Night: about 20 orthographic c7a466da batches (414 vertices, the Werehog radar) and 10 untextured ones (159) an update went batch handler -> refusal -> GIF parser; dc_sd_p2_PIv 1.03 ms,
+sd_c7a466da 0.43, ta_run 0.38, sd_iv_gif 0.23 are gone, pf_3_2_1_0_1_4_2 0.76 -> 0.21; dc_strip_run +0.48, zdep 0.19. Tutorial: vu1c_45920168 1.91 ms gone.
+Stats build, vis_chip_tut and night 0x3C: PASS, PVR-GUARD / FAULT / HANG 0; strip runs ended by state 8,387 -> 0, by rows 18,942 -> 0, near plane 400 (skinned batches 51e3322a 280, 3c86d23c 120).
+The silhouette programs 8a6fabee / ea11290f draw nothing: 72,800 of 72,800 batches (1,116,752 vertices, tutorial) and 46,550 of 46,550 (night) are off-target (alpha test NEVER), yet each
+is still unpacked to VIF codes and VU memory; the rigid one, 755c86fc (translated, 7.3 ms an update in 0x4E's battle before hw-sean's build), the same: 16,940 of 16,940 vertices off-target in 0x4E.
+Measured before the merge of hw-game, hw-pool, hw-sean; the merged tree: night 0x4E stats run PASS, guard / fault / hang 0, state 0, rows 0, near 20; not timed. Not run on a console.

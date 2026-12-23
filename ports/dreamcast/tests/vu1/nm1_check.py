@@ -94,6 +94,7 @@ def skin_check(a, b, one):
         for v, r in zip(s, t):
             f = struct.unpack('<12f', v); w = struct.unpack('<12I', v); rb, ra, x, y, z, u0, u1, n0, n1, n2, wt = struct.unpack('<2H3f2h3hH', r)
             assert (x, y, z) == f[:3] and abs(u0 / 2048 - f[8]) <= 1 / 4096 and abs(u1 / 2048 - f[9]) <= 1 / 4096, 'position / uv'
+            assert f[7] == 1 and (not one or f[10:] == (1, 1)), 'the 1s dc_nnmesh_run puts back'
             l = math.sqrt(sum(k * k for k in f[4:7])); assert all(abs(p / 32767 - k / l) < 2e-5 for p, k in zip((n0, n1, n2), f[4:7])), 'normal'
             W = collections.Counter(); X = collections.Counter()
             W[rb // 16] += wt / 65535; W[ra // 16] += 1 - wt / 65535

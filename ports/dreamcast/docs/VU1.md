@@ -2047,20 +2047,28 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 - Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
   vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
   bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.
-- Rigid, lit (hw-lit 2026-12-23): db955cfa / fa46111f no clip, 41493c4e / 5914e443 near clip, 7b747471 / 61ab6261 environment map (render state 0x10;
+- Rigid, lit (hw-lit 2026-12-23): db955cfa / fa46111f no clip, 41493c4e / 5914e443 near clip, 7b747471 / 61ab6261 environment map, 3948d9ad / 45920168 the same without clip (render state 0x10;
   each pair: float / ITOF12 normals, flags 5 / 9). DC_NM1_LIT records of 24 bytes {s16 uv / 4096 (DC_NM1_UV11: / 2048), x y z, s16 normal, 0}; every
   packet of the disc with flags 5 or 9 (762 distinct, 154,916 vertices) takes the form: the float normals are unit vectors (/ 32767), |uv| < 16.
   Loop `dc_lit_f` / `_n` (position, uv, fog), then `dc_lit_l` (light sums by one matrix) or `dc_lit_e` (and the environment map's u v: u is the 4th
   row of the same matrix, v one FIPR), then the skinned path's `dc_skin_c`. One alpha per mesh (the light program's), no word of it per vertex.
   E = mem[1008..1011] must give q = 1 for every normal (row 2 = 0 0 0 1; else the kernels: "strips:" line, "environment").
   The near-plane cut lights first and cuts the colours and u v, as the VU library does.
+  3948d9ad / 45920168 (hw-strip3) have no batch handler: what the strips refuse goes to the translated program. They read E at the first batch
+  after an init only (VF28-31), the clipping ones at each batch.
+- Orthographic (w row 0 0 0 1; the night stages' c7a466da, about 20 batches an update; hw-strip3): 1 / w is 1 on every vertex, the depth is in the GS Z. `zdep`
+  writes it after the loop as gs_pvr.c's parser converts it (depth fit solved and textured, or untextured: (Z - a) / b; no fit yet: 1). No samples go to the
+  depth fit; a batch past the near limit or the window goes to the kernels. The parser's clamp to a 16-bit Z format is not done.
+- Untextured (`k->flat`): u v are not used, the depth is 1 / w as for a textured mesh (the parser maps Z by the depth fit, which approximates it).
+  Textured with GS UV registers stays refused.
 - Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
   (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_env` draws all batches of the first layer, then all of the second, by the same loops;
   x y and 1 / w of the two are the same words.  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
-  only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane.  A batch of which only the first
+  only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
+  test or no depth write (`gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  `layer` writes VF1-4, 9-12, 16-18, so it moves dc_vu1_kgen (`dc_vu1n_init_same`).  A batch of which only the first
   layer was taken is drawn again whole by the program.  The rest of the family (3644da0e, 82b9cf29: uv from the position / from uv) is not done.
-  Stripbench corpus: `mesh_corpus.py --state 3`; per vertex, both layers: about 500 cycles.
+  Stripbench corpus: `mesh_corpus.py --state 3` (the second layer's alpha cap bites, the first one's does not; `stripbreak.sh cap2`); per vertex, both layers: about 500 cycles.
 - Runner `dc_strip_run` / `dc_skin_run` (called by dc_nnmesh_run / nm_skin for a program's second and later runs): the rows, uv, fog, lights are
   rebuilt when dc_vu1_kgen changes. Rigid batches: 7 sphere tests by FIPR (4 window edges, depth range near / far, size). gs_pvr is asked
   (gs_pvr_vu_fuse_done) only for a lower alpha minimum or a depth outside the known range; the first / last depth samples are the
@@ -2112,7 +2120,8 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   ta_iv_run / ta_iv_fuse, net 0, +2 KB; ta_run's re-scan is mostly the near-plane fans (lib_emit) and the silhouettes. Constant loads
   whose UNPACK is in the DMA tag (0x536980) done from tag1_slow without staging, and mpg comparing a program's words once per transfer
   (dc_dma_chain_serial): exact (walkeq), VIF + DMA walk + MPG 5.43 -> 4.97 ms, ms per update not lower.
-- A constant w (orthographic) stays on the old path: its depth is in the GS Z (gs_pvr.c VU_ORTHO).
+- One-bone skinned packets as VIF codes: words 2 and 3 of the uv qword are 1.0. 1 / w is Q times word 2 in a653623f and 4428160b; `nm_skin_codes` wrote 0 there from
+  2026-12-22 (depth 0, u v infinite: the part vanished behind anything) until hw-strip3 (nm1_check.py checks it).
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
