@@ -109,6 +109,7 @@ extern uint32_t ta_set_waits, ta_set_wait_us;            /* large scenes that ha
 uint32_t ta_wait_idle(void);                             /* until the PVR has drawn every closed scene; returns us */
 void ta_peak_report(void);                               /* PVR-PEAK line (not with DC_NOSTATS) */
 extern uint32_t ta_guard_n;                              /* PVR-GUARD events (tests) */
+void ta_guard_bg(uint32_t what);                         /* dev builds: a scene began without its first strip (2) or its background (0 no capture, 1 copy, 3 flat) */
 extern uint32_t ta_guard_own;                            /* those of a scene that samples its own target (dev builds) */
 /* Object pointers the TA will need for entries [s, e) of list l, from one run of `run` entries per chunk (TA_OPB_RUN: an
  * estimate; TA_CHUNK: all entries); also added tile by tile to ta_opb_pool[l]. */

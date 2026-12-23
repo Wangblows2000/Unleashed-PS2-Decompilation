@@ -2014,6 +2014,8 @@ static int seg_ensure(int ti, int clear) {
     tgt_t *T = &tg[ti];
     if (cur_seg >= 0 && T->open >= 0 && seg_scn[cur_seg] == T->open) return 1;
     if ((T->open < 0 && nscn >= SCN_MAX) || nseg >= SEG_MAX) batch_flush(0);   /* tables full: submit, go on */
+    if (T->open < 0 && nscn && !ta_avail(TA_OP, 10)) batch_flush(1);   /* no room for emit_none and a background: a new scene that no
+                                                        * draw asked for (list_ready asks for more): the copy to the display, a flat capture */
     seg_close();
     int si = T->open, created = 0;
     if (si < 0) {
@@ -2057,7 +2059,7 @@ static void hdr_compile(pvr_poly_hdr_t *h, const pvr_poly_cxt_t *cx) { pvr_poly_
 static void emit_bg(int si) {
     scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
     pvr_ptr_t src = *tgt_bufp(T, s->src);
-    if (!src || !ta_avail(TA_OP, 5)) return;              /* header + 4 vertices, never a partial strip */
+    if (!src || !ta_avail(TA_OP, 5)) { DC_STAT(ta_guard_bg(src != NULL)); return; }   /* header + 4 vertices, never a partial strip */
     pvr_poly_cxt_t cx; pvr_poly_hdr_t h;
     pvr_poly_cxt_txr(&cx, PVR_LIST_OP_POLY, tgt_txfmt(T), T->tw, T->th, src, PVR_FILTER_NEAREST);
     cx.gen.culling = PVR_CULLING_NONE;
@@ -2085,7 +2087,7 @@ static void emit_bg(int si) {
  * not sorted by the PVR ("Drawing" III). */
 static void emit_none(scn_t *s) {        /* every tile of the matrix is drawn, whatever the target's size: all of them */
     pvr_poly_cxt_t cx; pvr_poly_hdr_t h;
-    if (!ta_avail(TA_OP, 5)) return;
+    if (!ta_avail(TA_OP, 5)) { DC_STAT(ta_guard_bg(2)); return; }
     pvr_poly_cxt_col(&cx, PVR_LIST_OP_POLY);
     cx.gen.culling = PVR_CULLING_NONE;
     cx.depth.comparison = PVR_DEPTHCMP_NEVER; cx.depth.write = PVR_DEPTHWRITE_DISABLE;
@@ -2103,7 +2105,7 @@ static void emit_none(scn_t *s) {        /* every tile of the matrix is drawn, w
  * write; replaces the copy of a capture (no render of the clear, no texture fetch). */
 static void emit_flat(int si, uint32_t argb) {
     scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
-    if (!ta_avail(TA_OP, 5)) return;
+    if (!ta_avail(TA_OP, 5)) { DC_STAT(ta_guard_bg(3)); return; }
     tgt_geometry(T);
     pvr_poly_cxt_t cx; pvr_poly_hdr_t h;
     pvr_poly_cxt_col(&cx, PVR_LIST_OP_POLY);
@@ -3937,7 +3939,7 @@ static void batch_flush(int why) {   /* why: 0 scene / segment table full, 1 TA 
     batch_submit();
     ta_flush();
     batch_reset();
-    zcarry = 1;
+    if (why != 3) zcarry = 1;   /* (3: no scene cut, none goes on) */
     flushing = 0;
 }
 /* A texture does not fit in VRAM and deferred frees would make room, but they wait for frames to retire (frame

@@ -105,6 +105,9 @@ static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uin
     ta_guard_n++;
     if (n <= 8 || !(n & 63)) printf("PVR-GUARD: %s #%lu (%lu %lu %lu)\n", what, (unsigned long)n, (unsigned long)a, (unsigned long)b, (unsigned long)c);
 }
+#ifndef DC_NOSTATS
+void ta_guard_bg(uint32_t what) { static uint32_t n; guard_line(++n, "scene begun without its background", what, ta_room(TA_OP), ta_free_chunks()); }
+#endif
 volatile int ta_yuv_busy;                   /* a movie frame is being converted (ta_yuv_begin .. ta_yuv_end) */
 static kthread_t *volatile yuv_thd;
 static uint32_t g_tmo;
