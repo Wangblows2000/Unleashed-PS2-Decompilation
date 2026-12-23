@@ -48,7 +48,7 @@ static struct {
     float W[4], n, e, lo, hi;           /* w in grid units, its length, the float slack; batches with lo < w < hi are drawn whole */
     float win[4], qlo, qhi;
     float g[4], gn[2], gk;              /* the clipper's window in TA pixels x0 x1 y0 y1; its planes' lengths; w0 > gk r: a sphere on the screen is inside it */
-    uint32_t gen, fam, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
+    uint32_t gen, fam, gz, gw, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
     void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 } S = { .gen = ~0u, .tgen = ~0u };
 #define SLACK 0x1p-17f
@@ -83,13 +83,16 @@ NI int lights(const dc_vu1_t *v) {
     SL.a = a > 0.0f ? (uint32_t)(int32_t)a : 0;
     return !bad && SL.a < 256;
 }
+/* rows' result is for another program or for constants that changed since: the generation (dc_vu1.c: UNPACKs to 218-220, 730-731, 1008-1023, an init with new
+ * inputs), and the guard band qword, which the programs' later batches read from memory with no init */
+#define STALE(v, k) (((S.gen ^ dc_vu1_kgen) | (S.fam ^ (k)) | (S.gz ^ (v)->mem[506].u[2]) | (S.gw ^ (v)->mem[506].u[3])) != 0)
 /* the VU constants of the program: rows, uv, fog, near limit; 0 = not a state this path draws */
 NI int rows(const dc_vu1_t *v, const uint32_t key, const uint32_t pc) {
     const uint32_t fam = key & 0xFF, lit = fam & DC_STRIP_LIT, env = fam & DC_STRIP_ENV;
     const float us = lit && (key >> 8 & DC_NM1_UV11) ? 1.0f / 2048.0f : 1.0f / 4096.0f;
     const dc_vq_t *const m = v->mem;
     const float *const f1 = v->vf[1];
-    S.gen = dc_vu1_kgen; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
+    S.gen = dc_vu1_kgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
     if ((fam & 7) == DC_STRIP_NC) {
         for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) S.R[i][j] = f1[4 * j + i];
         S.uv[0] = S.uv[2] = us; S.uv[1] = S.uv[3] = 0.0f;
@@ -423,7 +426,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     const uint32_t pc = v->tpc & 0x7FF;
     int st = 0;                                                   /* != 0: no strip batch open yet */
     if (__builtin_expect(((pc != first) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0), 0)) { ST(dc_strip_stats.r_state++); return 0; }
-    if (((S.gen ^ dc_vu1_kgen) | (S.fam ^ key)) != 0 && !rows(v, key, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
+    if (STALE(v, key) && !rows(v, key, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
     const uint32_t la = lit ? SL.a : 0;                           /* (an entry's z is 0 there) */
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
@@ -611,7 +614,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     const uint32_t pc = v->tpc & 0x7FF, cont = fam == DC_STRIP_SKIN2 ? 196 : 170;
     int st = 0;
     if (((pc != 33) & (pc != cont)) | (dc_vu1_ta_on == 0)) { ST(dc_strip_stats.r_state++); return 0; }
-    if (((S.gen ^ dc_vu1_kgen) | (S.fam ^ fam)) != 0 && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
+    if (STALE(v, fam) && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
     if (dc_vu1_ta_sopen && dc_vu1n_run_room(rt) < ROOM) dc_vu1_ta_close();   /* no room, the chunk just full, another tag's batch: a new one

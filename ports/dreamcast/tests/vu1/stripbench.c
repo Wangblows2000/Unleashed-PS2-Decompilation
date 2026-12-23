@@ -38,7 +38,7 @@ void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
             c.f = ((float)(w[8] & 0xFFFF) - k.ofx) * k.kx; r[1] = c.u; c.f = ((float)(w[9] & 0xFFFF) - k.ofy) * k.ky; r[2] = c.u; c.f = q; r[3] = c.u;
             c.f = ((const float *)w)[0] / q; r[4] = c.u; c.f = ((const float *)w)[1] / q; r[5] = c.u;
             r[6] = (uint32_t)k.c8[w[7] & 255] << 24 | (uint32_t)k.c8[w[4] & 255] << 16 | (uint32_t)k.c8[w[5] & 255] << 8 | k.c8[w[6] & 255];
-            r[7] = (w[11] >> 4 & 255) << 24;
+            r[7] = (255 - (w[11] >> 4 & 255)) << 24 & k.fogmask;
             if (i < 2) continue;
             if (!(w[11] >> 15 & 1)) {       /* a triangle of its own (odd ones with the first vertex twice: the winding) */
                 const uint32_t odd = ty == 4 && (i & 1);
@@ -63,10 +63,16 @@ static float fa(uint32_t a, uint32_t b, int rel) {
 /* both pools drawn into a 160 x 120 depth buffer (nearest 1 / w wins): pixels that differ by more than 1/64 in 1 / w */
 #define RW 160
 #define RH 120
-static float zb[2][RW * RH], ab[2][RW * RH], ub[2][RW * RH];   /* depth; alpha and u there, perspective correct as the PVR draws them */
+enum { PA, PU, PV, PR, PG, PB, PF, NAT };                      /* alpha, u, v, red, green, blue, fog */
+static float zb[2][RW * RH], at[2][RW * RH][NAT];              /* depth; the rest there, perspective correct as the PVR draws them */
+static uint8_t tie[2][RW * RH];
+static inline void attr(const uint32_t *e, float *o) {
+    const uint32_t c = e[6]; o[PA] = (float)(c >> 24); o[PR] = (float)(c >> 16 & 255); o[PG] = (float)(c >> 8 & 255); o[PB] = (float)(c & 255);
+    o[PU] = ((const float *)e)[4]; o[PV] = ((const float *)e)[5]; o[PF] = (float)(e[7] >> 24);
+}
 extern uint32_t ta_stub_cull;
 static void draw(const uint32_t *p, uint32_t n, int to, uint32_t cull) {   /* cull: PVR_CULLING_* (2: negative, 3: positive ones dropped) */
-    float *const z = zb[to], *const al = ab[to], *const tu = ub[to];
+    float *const z = zb[to];
     memset(z, 0, 4 * RW * RH);
     for (uint32_t i = 0, r = 0; i < n; r = p[8 * i] == 0xF0000000u ? 0 : r + 1, i++) {
         if (r < 2) continue;
@@ -78,20 +84,23 @@ static void draw(const uint32_t *p, uint32_t n, int to, uint32_t cull) {   /* cu
         x0 = cx < x0 ? cx : x0; x1 = cx > x1 ? cx : x1; y0 = cy < y0 ? cy : y0; y1 = cy > y1 ? cy : y1;
         x0 = x0 < 0 ? 0 : x0; y0 = y0 < 0 ? 0 : y0; x1 = x1 > RW - 1 ? RW - 1 : x1; y1 = y1 > RH - 1 ? RH - 1 : y1;
         if (x0 > x1 || y0 > y1) continue;
+        float t0[NAT], t1[NAT], t2[NAT]; attr(p + 8 * i - 16, t0); attr(p + 8 * i - 8, t1); attr(p + 8 * i, t2);
         for (int y = (int)y0; y <= (int)y1; y++) for (int x = (int)x0; x <= (int)x1; x++) {
             const float X = (float)x + 0.5f, Y = (float)y + 0.5f;
             const float u = ((bx - X) * (cy - Y) - (cx - X) * (by - Y)) / ar, w = ((cx - X) * (ay - Y) - (ax - X) * (cy - Y)) / ar, t = 1.0f - u - w;
             if (u < 0 || w < 0 || t < 0) continue;
             const float q = u * a[3] + w * b[3] + t * c[3];
-            if (!(q > z[y * RW + x])) continue;
+            const float was = z[y * RW + x], tol = q * 0x1p-10f;      /* two surfaces at one depth: either may win (no culling: the back of a sheet) */
+            if (was > q + tol) continue;
+            tie[to][y * RW + x] = was >= q - tol;
+            if (!(q > was)) continue;
             const float qa = u * a[3] / q, qb = w * b[3] / q, qc = t * c[3] / q;
-            z[y * RW + x] = q; tu[y * RW + x] = qa * a[4] + qb * b[4] + qc * c[4];
-            al[y * RW + x] = qa * (float)(p[8 * i - 10] >> 24) + qb * (float)(p[8 * i - 2] >> 24) + qc * (float)(p[8 * i + 6] >> 24);
+            z[y * RW + x] = q; for (int k = 0; k < NAT; k++) at[to][y * RW + x][k] = qa * t0[k] + qb * t1[k] + qc * t2[k];
         }
     }
 }
 static void compare(vmc_t *v) {
-    vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t px = 0, bad = 0, ca = 0, cu = 0, ramp = 0, far = 0;
+    vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t px = 0, bad = 0, cd[NAT] = { 0 }, ramp = 0, far = 0, nt = 0;
     uint32_t zs[3] = { 0, 0, 0 }; int32_t zu = 0, zd = 0;   /* depth words: equal, farther, nearer than the kernels'; the most, in float steps */
     if (vmc_open(&o, sd_corpus2, (uint32_t)(sd_corpus2_end - sd_corpus2)) || o.h->nmesh != v->h->nmesh) { printf("STRIPCMP: corpora differ\n"); return; }
     for (uint32_t i = 0; i < v->h->nmesh; i++) {
@@ -103,7 +112,8 @@ static void compare(vmc_t *v) {
         draw(other, a, 0, 0); draw(p, b, 1, ta_stub_cull);
         uint32_t w = 0;
         for (uint32_t j = 0; j < RW * RH; j++) { const float x = zb[0][j], y = zb[1][j], m = x > y ? x : y; px += m > 0; w += __builtin_fabsf(x - y) > m * (1.0f / 64.0f);
-            if (m > 0 && __builtin_fabsf(x - y) <= m * 0x1p-10f) { ca += __builtin_fabsf(ab[0][j] - ab[1][j]) > 3.0f; cu += __builtin_fabsf(ub[0][j] - ub[1][j]) > 0.02f; ramp += ab[0][j] > 3.0f && ab[0][j] < 252.0f; } }
+            if (m > 0 && (tie[0][j] | tie[1][j])) nt++;
+            else if (m > 0 && __builtin_fabsf(x - y) <= m * 0x1p-10f) { for (int k = 0; k < NAT; k++) cd[k] += __builtin_fabsf(at[0][j][k] - at[1][j][k]) > (k == PU || k == PV ? 0.02f : 3.0f); ramp += at[0][j][PA] > 3.0f && at[0][j][PA] < 252.0f; } }
         bad += w;
         if (w > 8) for (uint32_t j = 0, o = 0; j < RW * RH && o < 3; j++) if (zb[0][j] != zb[1][j] && __builtin_fabsf(zb[0][j] - zb[1][j]) > zb[0][j] / 64) { o++;
             printf("STRIPCMP:  x %lu y %lu: kernels %08lx entries %08lx\n", (unsigned long)(j % RW), (unsigned long)(j / RW), (unsigned long)((uint32_t *)zb[0])[j], (unsigned long)((uint32_t *)zb[1])[j]); }
@@ -122,8 +132,8 @@ static void compare(vmc_t *v) {
     printf("STRIPCMP: %lu entries, %lu compared, %lu meshes with another count; command words %lu, x y %d/1000 px (+ 1/1000 of it), 1/w %d * 2^-30, u v %d/1000000, colour / fog %lu\n",
            (unsigned long)nm, (unsigned long)same, (unsigned long)nc, (unsigned long)eol, (int)(mx * 1000.0f), (int)(mq * 0x1p30f), (int)(mu * 1e6f), (unsigned long)dc);
     printf("STRIPCMP: 1/w: %lu equal, %lu farther (%ld steps at most), %lu nearer (%ld)\n", (unsigned long)zs[0], (unsigned long)zs[1], (long)-zd, (unsigned long)zs[2], (long)zu);
-    printf("STRIPCMP: pixels drawn %lu, differing %lu; same depth: another alpha %lu (alpha between the ends: %lu), another u %lu; vertices beyond the GS range %lu\n",
-           (unsigned long)px, (unsigned long)bad, (unsigned long)ca, (unsigned long)ramp, (unsigned long)cu, (unsigned long)far);
+    printf("STRIPCMP: pixels drawn %lu, differing %lu; same depth: another alpha %lu (alpha between the ends: %lu), u %lu, v %lu, red %lu, green %lu, blue %lu, fog %lu (not compared, two surfaces there: %lu); vertices beyond the GS range %lu\n",
+           (unsigned long)px, (unsigned long)bad, (unsigned long)cd[PA], (unsigned long)ramp, (unsigned long)cd[PU], (unsigned long)cd[PV], (unsigned long)cd[PR], (unsigned long)cd[PG], (unsigned long)cd[PB], (unsigned long)cd[PF], (unsigned long)nt, (unsigned long)far);
     dc_strip_report();
 }
 #endif

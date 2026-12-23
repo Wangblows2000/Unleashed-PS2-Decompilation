@@ -386,7 +386,7 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
 - `dma_chain1` gives a tag's data to `dc_vu1_packet` first: a packet that is one constant block (STCYCL 4/4 and an UNPACK V4-32 to an absolute address),
   BASE / OFFSET / MSCAL 0 or STMASK is done whole. A ref tag whose second code is the UNPACK of its data goes to `dc_vu1_tag_unpack`. Everything else
   goes to `dc_vu1_vif1_run` as before. A whole A+D packet is written at the head of `dc_gs_gif_stream`, before the GIF parser's frame is built.
-- `put_const` changes `dc_vu1_kgen` only when a value changed (218-219, 730-731, 1008-1023: since hw-lit the environment map at 1008-1011 counts, an init no longer renews what `dc_strip.c` keeps of it). MSCAL 0 with the inputs of the last init (496-499, 506-511, 220.x; `dc_vu1n_init_same`)
+- `put_const` changes `dc_vu1_kgen` only when a value changed (218-220, 730-731, 1008-1023: since hw-lit the environment map at 1008-1011 counts, an init no longer renews what `dc_strip.c` keeps of it). MSCAL 0 with the inputs of the last init (496-499, 506-511, 220.x; `dc_vu1n_init_same`)
   keeps the generation, and with it what the kernels and strips derived from the constants. VF16-18 and VF24-27 are loaded every time.
 - tests/dma/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
 
@@ -2090,6 +2090,13 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   | 61ab6261 / 7b747471 (the same; many of the kernels' batches go on to the translated VU library here; Dragon Road before: about 950) | 3599 | 569 | 34 + 39 + 34 |
 - Lit and environment, stripbench SBCMP, nine lit corpora: x y <= 0.033 px, 1 / w 2 float steps, uv 0, colours 1 of 255; pixels 13-23 of 53,000-129,000. A double-sided
   mesh without culling has another environment u where its two sides tie in depth (either side may win there with the kernels too).
+- Constants that change without an init: `STALE` rebuilds the rows when the generation moved (UNPACKs to 218-220, 730-731, 1008-1023; an init with new inputs) or
+  the guard band qword 506 differs from the one they were made with (the programs' later batches read it from memory). Host: `make -f tests/vu1/sd.mk kgenwatch`,
+  every UNPACK path against every kept qword. The kernels' caches (`kc`, `nk`, `sk`) hold registers an init sets and the watched qwords only; 506 they read per batch.
+- stripbench's picture check covers depth, alpha, u, v, red, green, blue and fog of every pixel but those where two surfaces have one depth. Corpora `*_ml`
+  (`vmc_light.py`): three lights, colour matrix, alpha and environment matrix of each mesh's own; a mesh again after an environment matrix or a cull sign alone.
+  `vmc_cat.py` puts corpora into one run. `stripbreak.sh` makes broken copies: attributes off, 1008-1015 not watched, 506 not seen; each check shows its fault.
+  Pixels that differ, 14 lit corpora (1,093 meshes, 1,658,712 pixels): depth 334, alpha 0, u 534, v 239, red 36, green 21, blue 29, fog 0 (172,760 with two surfaces left out).
 - Checks: nm1_check.py (every model, all record forms), nntest.sh (old path on the undone records), stripbench.sh SBCMP (in the emulator, through tools/input/run_script.py).
 - hw-direct's runner of the kernels (dc_vu1n_nc_run, dc_sd_ncr_PI / PI0: exact, 6acba9e3 only) is replaced by this one and gone, tests
   included; a batch the strips refuse goes to the batch handlers. Of hw-direct stay nc_init (tests/vu1/ncinit_eq.c), the function

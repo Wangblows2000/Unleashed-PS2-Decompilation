@@ -595,11 +595,11 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
     uint32_t nelem = vn + 1, bits = (32u >> vl) * nelem;
     if (vl == 3) { nelem = 4; bits = 16; }
     if (flg) addr = (addr + vs->tops_cur) & amask;
-    if (mem == dc_vu1.mem) {                      /* native-kernel constant cache: qwords 218-219, 730-731, 1008-1019 */
+    if (mem == dc_vu1.mem) {                      /* native-kernel constant cache: qwords 218-220, 730-731, 1008-1023 */
         /* last qword written: addr + (n1 / wl) * cl + n1 % wl (CL > WL) <= addr + n1 * cl; else addr + n1 (no division;
-         * a wrap past 1023 counts as reaching 1008-1019) */
+         * a wrap past 1023 counts as reaching 1008) */
         const uint32_t n1 = (num ? num : 256) - 1, last = addr + (cl > wl ? n1 * cl : n1);
-        if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
+        if (last >= 218 && (addr <= 220 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
     }
     if (!num) num = 256;
     DC_STAT(dc_vu1_stats.unpack++);
@@ -766,7 +766,7 @@ static inline __attribute__((always_inline)) void unpack_fast(const uint32_t imm
                                                              const uint32_t vn, const uint32_t addr, const uint32_t st, const uint32_t last) {
     PROF_T0();
     SP_T(t12);
-    if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
+    if (last >= 218 && (addr <= 220 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
     DC_STAT(dc_vu1_stats.unpack++);
     uint32_t *q = dc_vu1.mem[addr].u;
     const uint32_t *w = data, sw = 4 * st;
@@ -1492,7 +1492,7 @@ static inline __attribute__((always_inline)) void put_const(const uint32_t addr,
         s += 4; d += 4;
     } while (s != e);
     const uint32_t last = addr + n - 1;
-    if (x && last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
+    if (x && last >= 218 && (addr <= 220 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
 }
 uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
     const uint32_t a = w[0], b = w[1], c = w[2], d = w[3];
