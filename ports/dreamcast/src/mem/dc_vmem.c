@@ -114,6 +114,9 @@ static void anon_used_update(void) {
  * put back after the re-read. */
 static dc_vm_refill_fn refill_fn;
 static mutex_t refill_mtx = MUTEX_INITIALIZER;
+static semaphore_t ra_sem;                    /* a re-read left its frames to ra_pass */
+static mutex_t ra_mtx;                        /* which page is being read ahead (ra.on, sa, eo) */
+static condvar_t ra_cv;                       /* .. none, or another one */
 static struct { uint32_t drops, rereads, rr_fail, rr_bad, forgot, prefill, hashmiss, ddrops, drr, dbig, rr_wait, rr_retry, vrr; uint64_t rr_ns, rr_max; } fs;
 #define DELTA_MAX 8u                    /* changed 4 KiB sub-blocks of a delta drop (32 KiB: the compress scratch) */
 #define FCOLD_MS 10000u                 /* a re-read page (FR_RR) the codec refuses is dropped again only after this long unseen:
@@ -2445,6 +2448,7 @@ int dc_vm_anon_pool(void *p, uint32_t bytes, int grain) {
             zs.win_ns = timer_ns_gettime64();
             printf("zram: enabled, %u frames tracked, scratch %08lx\n", zn, (unsigned long)(uintptr_t)zscratch);
             static kthread_attr_t at = { .create_detached = true, .stack_size = 6144, .prio = PRIO_DEFAULT, .label = "anonrate" };
+            sem_init(&ra_sem, 0); mutex_init(&ra_mtx, MUTEX_TYPE_NORMAL); cond_init(&ra_cv);
             thd_create_ex(&at, anon_rate, NULL);
             static kthread_attr_t ae = { .create_detached = true, .stack_size = 6144, .prio = PRIO_MAX, .label = "anonevict" };
             bg_thd = thd_create_ex(&ae, anon_evict, NULL);
@@ -2992,15 +2996,78 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
     rf_us += timer_us_gettime64() - t0;
     return rc;
 }
+/* ---- reading on (hw-spike 2026-12-23) ----
+ * Pages dropped together come back together: after a re-read from the disc in play the drive stands where the entry's next page begins,
+ * and a fault on that page a moment later cost a seek of its own (70-200 ms). The re-read leaves its two temp frames, with the sectors
+ * it read last, to the anon thread (ra_pass), which reads on into a VRAM slot nobody needs while nobody else wants the drive
+ * (dc_disc_read_on), page after page while the next one is dropped too. A fault that comes first takes the frames back; one on
+ * the page being read waits for it. */
+extern int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2) __attribute__((weak));   /* src/platform/cri_adxf_dc.c */
+extern int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* src/mem/dc_cold.c */
+extern int dc_cold_playing(void) __attribute__((weak));
+volatile uint32_t dc_vm_ahead_asked;                     /* the game waits for the page being read ahead */
+static struct { region_t *r; uint32_t pg, t1, t2; volatile uint32_t on, sa, eo; uint32_t n, stop, wait; } ra;   /* t1: the frames are left (IRQs off) */
+static void ra_set(uint32_t on, uint32_t sa, uint32_t eo) {
+    mutex_lock(&ra_mtx);
+    ra.on = on; ra.sa = sa; ra.eo = eo; dc_vm_ahead_asked = 0;
+    if (!on) cond_broadcast(&ra_cv);
+    mutex_unlock(&ra_mtx);
+}
+static int ra_next(const region_t *r, uint32_t pg) {     /* page pg + 1 is the file's next and dropped (IRQs off) */
+    return r->kind == K_ANON && r->fsa && pg + 1 < r->size >> 16 && r->fsa[pg] && r->fsa[pg + 1] == r->fsa[pg] && r->fsb[pg + 1] == r->fsb[pg]
+           && r->feo[pg + 1] == r->feo[pg] + DC_VM_FRAME && fdropped(r, pg + 1);
+}
+static void ra_give(void) {                              /* the frames left, back to the pool (IRQs off) */
+    if (!ra.t1) return;
+    afree[nafree++] = ra.t1 | 0x80000000u; afree[nafree++] = ra.t2 | 0x80000000u;
+    ra.t1 = ra.t2 = 0;
+}
+static void ra_pass(void) {                              /* anon thread */
+    int o = irq_disable();
+    region_t *r = ra.r;
+    uint32_t pg = ra.pg, t1 = ra.t1, t2 = ra.t2, f = 0;
+    ra.t1 = ra.t2 = 0;
+    while (t1 && ra_next(r, pg)) {
+        const uint32_t sa = r->fsa[++pg], sb = r->fsb[pg], eo = r->feo[pg], h = r->fhs[pg];
+        if (!f && frames_free() > 1) f = anon_frame_raw();   /* no page leaves its frame for this */
+        if (!f) break;
+        fown[fidx(f)] = NOWN;
+        anon_used_update();
+        irq_restore(o);
+        int rc = -1;
+        if (dc_cold_file_ahead(sa, eo, NULL)) {
+            ra_set(1, sa, eo);
+            rc = adxf_dc_refill_on((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2);
+            if (rc || fhash(f) != h) { rc = -1; ra.stop++; }
+            else if (dc_cold_file_ahead(sa, eo, (const void *)(uintptr_t)f)) ra.n++;
+            else if (dc_vm_ahead_asked) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* the slot went meanwhile: the game's page, by its rank */
+            else rc = -1;
+            ra_set(0, 0, 0);
+        }
+        o = irq_disable();
+        if (rc) break;
+    }
+    if (f) afree[nafree++] = f | 0x80000000u;
+    if (t1) { afree[nafree++] = t1 | 0x80000000u; afree[nafree++] = t2 | 0x80000000u; }
+    anon_used_update();
+    irq_restore(o);
+}
 static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
     int rc = 0;
+    if (ra.on) {                                         /* this page is being read ahead: its end is nearer than that of a new read */
+        const uint32_t sa = r->fsa[pg], eo = r->feo[pg];
+        mutex_lock(&ra_mtx);
+        while (ra.on && ra.sa == sa && ra.eo == eo) { if (!dc_vm_ahead_asked) ra.wait++; dc_vm_ahead_asked = 1; cond_wait(&ra_cv, &ra_mtx); }
+        mutex_unlock(&ra_mtx);
+    }
     tcg_t tg; tcg_save(&tg);
     mutex_lock(&refill_mtx);
     uint32_t f, t1, t2, waited = 0;
     int o;
     for (;;) {
         o = irq_disable();
-        if (!fdropped(r, pg)) { irq_restore(o); mutex_unlock(&refill_mtx); tcg_restore(&tg); return 0; }
+        ra_give();
+        if (!fdropped(r, pg)) { anon_used_update(); irq_restore(o); mutex_unlock(&refill_mtx); tcg_restore(&tg); return 0; }
         f = anon_frame(); t1 = f ? anon_frame() : 0; t2 = t1 ? anon_frame() : 0;
         if (t2 || waited >= RF_WAIT_MS) break;
         if (t1) afree[nafree++] = t1 | 0x80000000u;      /* short: back to the pool while this thread waits */
@@ -3028,6 +3095,7 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
     uint32_t hv = rc ? 0 : fhash(f);
     if (!rc && !vr && hv == r->fhs[pg] && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* it came back once */
     if (!rc) dcache_wback_range(f, DC_VM_FRAME);          /* DMA readers of the page (dc_dma wbacks too) */
+    int on = !rc && !vr && adxf_dc_refill_on && dc_cold_file_ahead && dc_cold_playing && dc_cold_playing() && dc_cold_file_ahead(sa, eo + DC_VM_FRAME, NULL);
     uint64_t d = timer_ns_gettime64() - t0;
     o = irq_disable();
     if (!rc && fdropped(r, pg) && r->fsa[pg] == sa && r->feo[pg] == eo && (r->czh ? r->czh[pg] : 0) == dh) {
@@ -3036,6 +3104,7 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
             unsigned slot = r->fsi[pg] - 1u;
             uint32_t m = sdm[slot], q = 0;
             if (m & SDM_AD) {                            /* page = file + AD, word by word (t1: the inflated AD) */
+                on = 0;                                  /* t1 no longer holds the sectors */
                 uint32_t *pw = (uint32_t *)(uintptr_t)f;
                 const uint32_t *dw = (const uint32_t *)(uintptr_t)t1;
                 int zb;
@@ -3084,10 +3153,13 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
                    (unsigned long)dc_zr_frames(), (unsigned long)zs.squeeze, (unsigned long)zs.squeezed);
         }
     }
+    if (on && !ra.t1 && ra_next(r, pg)) { ra.r = r; ra.pg = pg; ra.t1 = t1; ra.t2 = t2; t1 = t2 = 0; }
+    else on = 0;
     if (t2) afree[nafree++] = t2 | 0x80000000u;
     if (t1) afree[nafree++] = t1 | 0x80000000u;
     anon_used_update();
     irq_restore(o);
+    if (on) sem_signal(&ra_sem);
     mutex_unlock(&refill_mtx);
     tcg_restore(&tg);
     return rc;
@@ -3426,7 +3498,8 @@ static void *anon_rate(void *a) {
     uint32_t l_st = 0, l_rs = 0, l_dr = 0, l_rr = 0, l_ma = 0, l_mv = 0;
     uint64_t l_cpu = 0, l_rns = 0, t0 = timer_ms_gettime64();
     for (;;) {
-        thd_sleep(2000);
+        for (uint64_t due = timer_ms_gettime64() + 2000, now; (now = timer_ms_gettime64()) < due; )
+            if (!sem_wait_timed(&ra_sem, (int)(due - now))) ra_pass();
         ad_pass();
         uint64_t t1 = timer_ms_gettime64(), cpu = zs.cns + zs.rns + zs.dns, rns = fs.rr_ns;
         uint32_t st = zs.stored, rs = zs.restored, dr = fs.drops, rr = fs.rereads, ms = (uint32_t)(t1 - t0), ma = dc_vm_stats.miss_anon, mv = dc_vm_fast.hits;
@@ -3455,6 +3528,7 @@ static void *anon_rate(void *a) {
             if (fprot) printf("anon: prot %lu frames protected (of %u), admitted %lu swapped %lu rejected %lu went cold %lu, returns left by the evictor %lu\n",
                               (unsigned long)prs.np, zn, (unsigned long)prs.adm, (unsigned long)prs.swap, (unsigned long)prs.rej, (unsigned long)prs.cold,
                               (unsigned long)prs.ret);
+            if (ra.n || ra.stop) printf("anon: read on: %lu pages, given up %lu, the game waited for %lu\n", (unsigned long)ra.n, (unsigned long)ra.stop, (unsigned long)ra.wait);
             if (nrt || rts.st) {                         /* raw tier: slots, pages in them, copies out and back */
                 printf("anon: raw %u VRAM slots, %lu pages held (hw %lu) | stores %lu (%lu us each), restores %lu (%lu us each) ahead %lu,"
                        " moved back %lu (failed %lu), slots added %lu given back %lu, grow failed %lu, taken from the code cache %lu\n",

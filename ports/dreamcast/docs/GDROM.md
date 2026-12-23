@@ -397,6 +397,16 @@ the raw tier full Dragon Road play made 8 arithmetic deltas in 31 s, 1.9 s in al
 VRAM); closed below. Chip talk scene (tutorial, not stage
 play): L2 copies/s ~1,100 before, ~530 hp3, ~360 hp6, ~490 hp8: still a cycle of more pages than frames.
 
+**Reading on after a file page (hw-spike, 2026-12-23).** Pages dropped together come back together, one fault and one seek (70-200 ms)
+each. After a file page came from the disc in play, the anon thread reads the entry's next dropped pages (`ra_pass`, dc_vmem.c) into
+VRAM L2 slots. Rules: only while the drive stands exactly there and nobody else has or wants it (`dc_disc_read_on`), 8 sectors a
+command, so whoever comes meanwhile waits for one command (10-16 ms) and at most one page's decode (5.5 ms); only into an empty slot or
+over a spare copy, and the slot stays free for anybody else until the game asks for the page (`dc_cold_file_ahead`, `fk_ah`); it does
+not count as an ask. A page's streams start in the last sector of the page before, which is still in the temp frame the fault leaves
+to the thread (no new buffer): asked for again it would be a seek. A fault on the page being read waits for it. Counters:
+"anon: read on", "file pages: .. read ahead N used M". Host tests: `tests/gdrom/host_rf.c` (same bytes, never a seek),
+`tests/mem/l2file_host.c` (slots). Effect on the console model: not measured yet.
+
 **Arithmetic deltas in play (hw-adstall, 2026-12-22).** The stall was the drive, not `refill_mtx` (no file re-read waited in the gap) and
 not the IRQ-off part (4-5 ms): an AD reads its file page with 2 commands (216-591 ms in Flycast, 230-370 ms projected on the
 console), and a code page-in queued behind it waits that long too. In play an AD is now made only from file bytes in VRAM; the ways
