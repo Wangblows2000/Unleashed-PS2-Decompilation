@@ -2087,7 +2087,7 @@ __asm__(
     "	movt	r0\n"
     "	or	r0,r8\n"
     "	! hi = TOP + 1 + 3n (the last input qword) <= 1023 and clear of the cached constants: not (hi >= 218 and\n"
-    "	! (TOP <= 219 or (TOP <= 731 and hi >= 730) or hi >= 1016))\n"
+    "	! (TOP <= 219 or (TOP <= 731 and hi >= 730) or hi >= 1008))\n"
     "	mov	r9,r14\n"
     "	add	r14,r14\n"
     "	add	r9,r14\n"
@@ -2112,7 +2112,7 @@ __asm__(
     "	movt	r10\n"
     "	and	r10,r0\n"
     "	or	r0,r7\n"
-    "	mov.w	.Lpm_1016,r2\n"
+    "	mov.w	.Lpm_1008,r2\n"
     "	cmp/hs	r2,r1\n"
     "	movt	r0\n"
     "	or	r0,r7\n"
@@ -2292,6 +2292,6 @@ __asm__(
     ".Lpm_7f:	.long	0x7F000000\n"
     ".Lpm_218:	.word	218\n"
     ".Lpm_730:	.word	730\n"
-    ".Lpm_1016:	.word	1016\n"
+    ".Lpm_1008:	.word	1008\n"
 );
 #endif

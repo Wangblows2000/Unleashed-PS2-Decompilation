@@ -42,6 +42,12 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *d, uint32_t avail) { return re
 int dc_vu0_vifcode(uint32_t code, const uint32_t *d, uint32_t avail) { return rec(0, code, d, avail); }
 void dc_vu1_init(void) {}
 void dc_vu1_report(void) {}
+/* every packet by its codes (the whole-packet forms: tests/dma/walk_eq.c, against the real dc_vu1.c) */
+uint32_t dc_vu1_packet(const uint32_t *w, uint32_t qwc, uint32_t *c, uint32_t *l) { (void)w; (void)qwc; (void)c; (void)l; return 0; }
+uint32_t dc_vu1_tag_unpack(uint32_t code, const uint32_t *w, uint32_t qwc) { (void)code; (void)w; (void)qwc; return 0; }
+uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *a, unsigned *b, unsigned *d, uint32_t *c, uint32_t *l) {   /* no native mesh packets here */
+    (void)w; (void)a; (void)b; (void)d; (void)c; (void)l; return nwords;
+}
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
                          uint32_t *c, uint32_t *l) {
     uint32_t left = nwords;

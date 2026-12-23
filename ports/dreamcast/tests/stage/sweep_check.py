@@ -7,12 +7,12 @@ Verdicts (first that applies): FAULT (FAULT: / GAME: abort, null call, PS2 instr
 after the stage loaded, or a dc_hwwatch HANG report, also while loading: a console paints it over the picture; load note with the longest
 unchanged-picture gap), NOLOAD (no bench:loaded mark: the load never reached
 MActionSonic state 8), BLACK (>= 75 % of post-load periodic PNGs near-black or flat), NOMISSION (mission unit qN: the mission word
-+0xC8 was not N when the stage loaded), FROZEN (< 3 changed pictures in
-the run window), INCOMPLETE (script did not reach its end), PASS. Also: ms/update over the run window from the PROF
++0xC8 was not N when the stage loaded), FROZEN (the game's picture stands
+still in the run window: bench.picture_life), INCOMPLETE (script did not reach its end), PASS. Also: ms/update over the run window from the PROF
 build's `BENCH u= t=` lines (emulated SH-4 ms per game update), load fields, pvr_mem refusals, mode changes."""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bench import memtrace, serial, symbolizer, HZ
+from bench import memtrace, picture_life, serial, symbolizer, HZ
 
 
 def frames(d):   # bench.frames, tolerant of a run still writing its last line
@@ -98,7 +98,7 @@ def check(d, elf=None):
         r['missing'] = ['@%s %s' % (f, s[:150]) for f, s in miss[:3]]
         r['heap'] = ['@%s %s' % (f, s[:150]) for f, s in heap[:2]]
         if hang: r['hang_report'] = ['@%s %s' % (f, s[:150]) for f, s in hang[:2]]
-        if hang and l1 is not None and all(f < l1 for f, x in hang): r['load_busy'] = len(hang)   # main thread >= 6 s in one load step
+        if hang and l1 is not None and all(f < l1 for f, x in hang): r['load_busy'] = len(hang)   # main thread >= 60 s in one load step
         if l1 is not None:   # longest stretch without a changed picture while loading (loading screen animation)
             ch = [f for f, pr, c, *_ in fr if p0 <= f <= l1 and c]
             r['load_pic_gap'] = max(b - a for a, b in zip([p0] + ch, ch + [l1]))
@@ -132,6 +132,7 @@ def check(d, elf=None):
                     r['ms_per_update'] = round(1000.0 * (wb - a) / HZ / (u1[-1] - u0[-1]), 1); r['ms_src'] = 'trace'
             win = [x for x in fr if a <= x[0] < wb]
             r['pictures_changed'] = sum(x[2] for x in win); r['run_fields'] = len(win)
+            r['life'] = picture_life(fr, tr, a, wb)
         if l1 is not None:
             hi = b if b is not None else stop
             pn = sorted(q for q in os.listdir(d) if re.match(r'field_(\d+)\.png$', q) and l1 + 300 <= int(q[6:12]) <= hi)
@@ -146,7 +147,7 @@ def check(d, elf=None):
         elif hang or r.get('max_update_stall', 0) >= 600: v = 'HANG'
         elif l1 is None: v = 'NOLOAD'
         elif r.get('pngs') and r['pngs_black_or_flat'] * 4 >= r['pngs'] * 3: v = 'BLACK'
-        elif a is not None and r.get('pictures_changed', 0) < 3: v = 'FROZEN'
+        elif a is not None and r['life']['frozen']: v = 'FROZEN'
         elif r.get('mission_ok') is False: v = 'NOMISSION'
         elif b is None: v = 'INCOMPLETE'
         else: v = 'PASS'
@@ -169,9 +170,10 @@ def main(argv):
             r['unit'], r['verdict'], r.get('load_fields'), r.get('ms_per_update'), r.get('max_update_stall'), r.get('stall_at'),
             r.get('pictures_changed'), r.get('run_fields'), r.get('pngs_black_or_flat'), r.get('pngs'), r['pvr_mem'], r.get('ms_state_last'),
             ' '.join(r.get('bgm') or [])))
-        if r.get('load_busy'): print('  load: %d dc_hwwatch report(s) while loading (game main loop >= 6 s in one step); longest unchanged picture %s f' % (r['load_busy'], r.get('load_pic_gap')))
+        if r.get('load_busy'): print('  load: %d dc_hwwatch report(s) while loading (game main loop >= 60 s in one step); longest unchanged picture %s f' % (r['load_busy'], r.get('load_pic_gap')))
         for k in ('faults', 'missing', 'heap', 'hang_report'):
             for s in r.get(k) or []: print('  %s: %s' % (k, s))
+        if r['verdict'] == 'FROZEN': print('  frozen:', r['life']['frozen'])
         if r.get('wd_late') and r['verdict'] != 'PASS': print('  wd_late:', r['wd_late'])
         if len(r.get('modes') or []) > 1: print('  modes:', r['modes'][:8])
         if r.get('bad_pngs'): print('  bad pngs:', r['bad_pngs'])

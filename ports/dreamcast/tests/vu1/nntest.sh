@@ -23,7 +23,7 @@ gcc $C -DSD_TA tests/vu1/sdcmp.c tests/vu1/vmc.c tests/vu1/ta_stub.c $O $D/n2s.o
 gcc $C -DSD_TA tests/vu1/sdcmp.c tests/vu1/vmc.c tests/vu1/ta_stub.c $O $D/n2.o -lm -o $D/cmp_tas
 rc=0
 ck() { if out=$("$@" 2>&1); then echo "nntest $c $w: ok, $(echo "$out" | tail -1 | cut -c1-200)"; else echo "nntest $c $w: DIFF"; echo "$out" | tail -6; rc=1; fi; }
-for f in $B/meshes/*.vmc; do c=$(basename $f .vmc)
+for f in ${NNC:-$B/meshes/*.vmc}; do c=$(basename $f .vmc)
   python3 tests/vu1/vmc_nm1.py $f $D/ref.vmc --capped >/dev/null; r=$D/ref.vmc
   NM1_GROUP=0 python3 tests/vu1/vmc_nm1.py $f $D/one.vmc --rigid >/dev/null; python3 tests/vu1/vmc_nm1.py $f $D/st.vmc --rigid
   for v in "" -P; do $D/cmp $r $D/a $v >/dev/null 2>&1; $D/cmp $D/one.vmc $D/b $v >/dev/null 2>&1; w="single, GIF $v"; ck $D/cmp -c $D/a $D/b; done
@@ -34,5 +34,5 @@ for f in $B/meshes/*.vmc; do c=$(basename $f .vmc)
     w="stitched, culls on $v"; ck $D/cmp_ta -t $D/ta $D/tb -x${v#-}; grep -o "small (.*" $D/st.txt; done
 done
 rm -f $D/ref.vmc $D/a $D/b $D/ta $D/tb $D/tc $D/one.vmc $D/st.vmc
-[ $rc = 0 ] && echo "nntest: native mesh packets == VIF1 packets on $(ls $B/meshes/*.vmc | wc -l) corpora"
+[ $rc = 0 ] && echo "nntest: native mesh packets == VIF1 packets on $(ls ${NNC:-$B/meshes/*.vmc} | wc -l) corpora"
 exit $rc

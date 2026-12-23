@@ -80,11 +80,10 @@ static int cold_read(uint32_t pg, void *buf) {
  *    without pressure, one slot per 16: at 1-3 updates a second the cache stood at its floor for minutes beside free VRAM
  *    while the pages of every update came from the disc, which kept the stage at 1-3 updates a second (night 0x54, 0x4E). The movie player takes any slot
  *    (dc_cold_l2_release, src/movie/dc_movie.c).
- * A page-in of a page held in L2 is a VRAM -> frame copy: no disc access. VRAM is written with fmov.d only (one
- * 64-bit bus access per 8 bytes in the 64-bit area; no store queues, so no interplay with TA submission) and read in
- * cache-line bursts (dc_vramrd.h), interrupts masked per 256-byte block while FPSCR.SZ = 1. Slot bookkeeping is done with interrupts masked (page-ins come from
- * several threads, the release from the texture backend); a slot being copied is busy and is neither reused nor
- * freed. */
+ * A page-in of a page held in L2 is a VRAM -> frame copy: no disc access. VRAM is written and read in 32-byte cache-line
+ * bursts (dc_vramrd.h; no store queues, so no interplay with TA submission), interrupts masked per 256-byte block while
+ * FPSCR.SZ = 1. Slot bookkeeping is done with interrupts masked (page-ins come from several threads, the release from
+ * the texture backend); a slot being copied is busy and is neither reused nor freed. */
 #define L2_HEAD  22u                         /* pinned head pages: the gameplay tiers, menu loops and stage loads (i15: 21, the
                                               * g67 fault functions; i16: 22, the g75 L2-hit functions + DR PROF set) */
 #define L2_MAX   128u                        /* slot table (8 MiB: never the limit) */
@@ -216,14 +215,13 @@ static void play_pages(void) {
 }
 
 /* Page copies VRAM <-> frame, 64 KiB, both 32-aligned, in 256-byte blocks with interrupts masked (FPSCR.SZ = 1 inside).
- * Per 32-byte line four 64-bit loads, then the four stores descending with pre-decrement (no pointer add between stores).
- * Frame -> VRAM (vram_put): VRAM is uncached, plain stores. VRAM -> P1 frame (l2_copy_sum, L2 hits): dc_vramrd.h. */
+ * Both ways one 32-byte burst per line (dc_vramrd.h). */
 _Static_assert(DC_VM_FRAME % 256 == 0, "L2 page copies: whole 256-byte blocks");
 static uint32_t l2_sum[L2_MAX];               /* checksum of each slot's page as written (verified on every read back) */
 static uint32_t l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
 #include "dc_coldsum.h"                       /* sum64k */
 static void vram_put(void *dst, const void *src);
-static void vram_move(void *dst, const void *src);
+static uint32_t vram_move(void *dst, const void *src);
 /* page pg into slot s. No VRAM read-back (b189: 64 KiB of slow VRAM reads per slot write): the read side checks every
  * copy out of the slot against l2_sum. A .cold page's sum is its COLDSUM.BIN sum: the frame was checked against it when
  * the page came in (disc: cold_fill; L2: l2_get against a slot sum that is this same value), so hashing the frame again
@@ -254,39 +252,24 @@ static uint32_t l2_copy_sum(void *dst, const void *src) {
     return a ^ (b * 2654435761u);
 }
 static void vram_put_n(uint8_t *d, const uint8_t *s, uint32_t n) {   /* n x 256 bytes */
-    for (; n; n--) {
-        uint32_t k = 256 / 32;
+    for (; n; n--, d += 256, s += 256) {
         int old = irq_disable();
-        d += 32;                                /* end of the first line: the stores pre-decrement */
-        __asm__ volatile(
-            "fschg\n"
-            "1:\n\t"
-            "fmov.d @%1+,dr0\n\t"
-            "fmov.d @%1+,dr2\n\t"
-            "fmov.d @%1+,dr4\n\t"
-            "fmov.d @%1+,dr6\n\t"
-            "fmov.d dr6,@-%0\n\t"
-            "fmov.d dr4,@-%0\n\t"
-            "fmov.d dr2,@-%0\n\t"
-            "fmov.d dr0,@-%0\n\t"
-            "dt %2\n\t"
-            "bf/s 1b\n\t"
-            "add #64,%0\n\t"
-            "fschg\n"
-            : "+r"(d), "+r"(s), "+r"(k) :: "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
-        d -= 32;
+        dc_vram_wr_lines(d, s, 256 / 32);
         irq_restore(old);
     }
 }
 static void vram_put(void *dst, const void *src) { vram_put_n(dst, src, DC_VM_FRAME / 256); }
-static void vram_move(void *dst, const void *src) {       /* slot -> slot, through 256 bytes of cache */
+static uint32_t vram_move(void *dst, const void *src) {   /* slot -> slot, through 256 bytes of cache; the sum of what was read */
     uint8_t b[256] __attribute__((aligned(32)));
+    uint32_t x = 0, y = 0;
     for (uint32_t o = 0; o < DC_VM_FRAME; o += 256) {
         int old = irq_disable();
         dc_vram_rd_lines(b, (const uint8_t *)src + o, 256 / 32);
         irq_restore(old);
+        sum_run(&x, &y, b, 256);
         vram_put_n((uint8_t *)dst + o, b, 1);
     }
+    return sum_fin(x, y);
 }
 static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv > l2_nv_max) l2_nv_max = l2_nv; }
 /* slot s loses its page (IRQs masked). A page can have two slots for a while (l2_done): only the slot l2_of names clears
@@ -395,11 +378,16 @@ static int l2_move(uint32_t s, const uint8_t *skip) {
     if (t == ~0u || t == s || l2_due(pg) >= far) { irq_restore(old); return 0; }
     l2_drop(t); l2_busy[s]++; l2_busy[t]++;
     irq_restore(old);
-    vram_move(l2s[t], l2s[s]);
+    uint32_t got = vram_move(l2s[t], l2s[s]);
+    if (got != l2_sum[s]) {                               /* misread, or the slot is damaged (as l2_get) */
+        got = vram_move(l2s[t], l2s[s]);
+        dc_perf_vf[got == l2_sum[s] ? DCV_L2RD : DCV_L2]++;
+    }
     old = irq_disable();
     l2_busy[s]--; l2_busy[t]--;
     ok = l2_page[s] == pg && l2_of[pg] == s + 1;          /* not dropped meanwhile (l2_get: a bad copy) */
-    if (ok) {
+    if (ok && got != l2_sum[s]) { l2_bad_r++; l2_drop(s); ok = 0; }   /* damaged: the page comes from the disc */
+    else if (ok) {
         l2_page[s] = 0xFFFF; l2_page[t] = (uint16_t)pg; l2_of[pg] = (uint8_t)(t + 1);
         l2_sum[t] = l2_sum[s]; l2_use[t] = l2_use[s]; l2_fl[t] = l2_fl[s]; l2_moved++;
     }
@@ -447,6 +435,9 @@ static int l2_file(uint32_t pg, const void *src) {
     l2_victims++; l2_vict_ns += DC_STAT_NS() - t0;
     return 1;
 }
+#ifndef DC_NOSTATS
+volatile uint32_t dc_l2_poke;                 /* test pads: the next L2 hit finds 1 a damaged slot, 2 a misread */
+#endif
 /* L2 hit: copy page pg from its slot into dst (0), or -1 when L2 does not hold it */
 static int l2_get(uint32_t pg, void *dst) {
     if (pg >= sizeof l2_of) return -1;
@@ -457,7 +448,14 @@ static int l2_get(uint32_t pg, void *dst) {
     irq_restore(old);
     uint64_t t0 = DC_STAT_NS();
     uint32_t got = l2_copy_sum(dst, l2s[s]);
-    if (got != l2_sum[s]) {                      /* corrupt copy (row F): drop the slot, the page comes from the disc */
+#ifndef DC_NOSTATS
+    if (dc_l2_poke) { if (dc_l2_poke == 1) *(volatile uint32_t *)l2s[s] ^= 0x100u; got ^= 1u; dc_l2_poke = 0; }
+#endif
+    if (got != l2_sum[s]) {                      /* wrong copy: read again. Right now: only the read failed; else the slot is damaged */
+        got = l2_copy_sum(dst, l2s[s]);
+        dc_perf_vf[got == l2_sum[s] ? DCV_L2RD : DCV_L2]++;
+    }
+    if (got != l2_sum[s]) {                      /* damaged slot (row F): drop it, the page comes from the disc */
         l2_bad_r++; DC_CRUMB(CR_L2R, 0x10000000u | s << 16 | pg, l2_bad_r);
         old = irq_disable();
         l2_drop(s); l2_busy[s]--;
@@ -1054,23 +1052,35 @@ static void tiers_init(void) {
     tier_pages(__cold_vu1_play, __cold_vu1_play_end, &vu_pg, &vu_n);
 }
 /* In play, once the stage list is pinned: a page of the next tier that neither a frame nor L2 holds (the load's own code or its textures
- * took the slot after warm_load) is read again on this thread, one per tick, while L2 has a slot for it that holds nothing worth as much.
- * The read is not urgent and holds no pager lock: a page-in of the game goes on beside it, its disc read goes first. */
-static uint8_t next_try[32];                              /* reads of this play per page: again only into a spare slot (textures took the slot and
-                                                           * gave it back; at night the file pages have it, and keep it), 4 at most */
+ * took the slot after warm_load) is read again, one at a time, while L2 has a slot for it that holds nothing worth as much. Nothing waits
+ * for the read (120-600 ms): it is queued here and filed by a later tick (next_poll), so play_watch stays on time. It is not urgent and
+ * holds no pager lock: a page-in of the game goes on beside it, its disc read goes first (of the same page too: that is read twice). */
+static uint8_t next_try[32];                              /* frames taken for a page in this play: again only into a spare slot (textures took the
+                                                           * slot and gave it back; at night the file pages have it, and keep it), 4 at most */
+static dc_disc_req next_rq;
+static void *next_f;                                      /* the frame being read into; NULL: no read under way */
+static uint32_t next_rd, next_t0;                         /* its page, start (ms) */
+static void next_poll(void) {                             /* every tick, in play or not */
+    if (!next_f || (next_rq.state != DC_DISC_REQ_OK && next_rq.state != DC_DISC_REQ_ERR)) return;
+    const uint32_t pg = next_rd;
+    int ok = next_rq.state == DC_DISC_REQ_OK && dc_lzp_page_finish(pg, next_f) >= 0 && (!pg_sum || pg >= pg_nsum || sum64k(next_f) == pg_sum[pg]);
+    if (ok) ok = l2_file(pg, next_f);
+    dc_vm_frame_give(next_f); next_f = NULL;
+    printf("cold: next tier: page %lu read ahead in %lu ms%s\n", (unsigned long)pg, (unsigned long)((uint32_t)timer_ms_gettime64() - next_t0), ok ? "" : ", not kept");
+}
 static void next_keep(void) {
+    if (next_f) return;
     for (uint32_t pg = next_pg; pg < next_pg + next_n; pg++) {
         uint8_t *t = &next_try[(pg - next_pg) & 31];
         if (*t >= 4 || l2_of[pg] || dc_vm_resident(cold_lo + pg * DC_VM_FRAME)) continue;
-        if (!l2_room(pg, *t > 0)) continue;
+        const int spare = *t > 0;
+        if (!l2_room(pg, spare)) continue;
         void *f = dc_vm_frame_take(l2_victim);
         if (!f) return;
         ++*t;
-        uint64_t t0 = timer_ms_gettime64();
-        int ok = dc_lzp_read_page(&cold_file, pg, f, 0) >= 0 && (!pg_sum || pg >= pg_nsum || sum64k(f) == pg_sum[pg]);
-        if (ok) ok = l2_file(pg, f);
-        dc_vm_frame_give(f);
-        printf("cold: next tier: page %lu read ahead in %lu ms%s\n", (unsigned long)pg, (unsigned long)(timer_ms_gettime64() - t0), ok ? "" : ", not kept");
+        /* asked again: the page this frame held was filed just now and may have that slot */
+        if (!l2_room(pg, spare) || dc_lzp_page_submit(&cold_file, pg, f, &next_rq) != 0) { dc_vm_frame_give(f); return; }
+        next_rd = pg; next_t0 = (uint32_t)timer_ms_gettime64(); next_f = f;
         return;
     }
 }
@@ -1173,6 +1183,7 @@ static void *rate_reporter(void *a) {
 #endif
     for (;;) {
         thd_sleep(250);
+        next_poll();
         play_watch();
         if (play_on && !((tick + 1) & 63)) play_pages();   /* every 16 s of stage play */
         if (++tick & 7) continue;

@@ -30,16 +30,27 @@ CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000
 mkdir -p $T/o
 for f in tests/asm_c/test_gamefast.cpp tests/asm_c/test_gamefast_task.cpp $T/m_*.cpp; do b=${f##*/}; $CXX -c -o $T/o/${b%.cpp}.o $f; done
 H="$T/o/*.o -x c"
-$CXX -o $T/t $H src/platform/dc_gamefast.c
+# CSD cast walk: the native skips redraws that change nothing (tests/asm_c/test_csdscene.sh proves that rule on what is
+# drawn); this exact test runs it with the rule taken out, so that everything else equals the original
+cat > $T/csd.sed <<'EOS'
+s/(!(S32(a0 + 0x140) \& CSD_PLACED) || /(1 || /
+s/if (!s7 \&\& (gf_csd_vcol(a0) || !(S32(a0 + 0x140) \& CSD_TINTED)))$/if (!s7) v0 = func_0028A7D0(a0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); if (!s7)/
+s/^        S32(a0 + 0x140) = S32(a0 + 0x140) | (v1 >> 17 .*$//
+s/S32(node + 0x140) = S32(node + 0x140) | 1;/S32(node + 0x140) = 1;/
+EOS
+sed -f $T/csd.sed src/platform/dc_gamefast.c > $T/exact.c
+[ "$(diff src/platform/dc_gamefast.c $T/exact.c | grep -c '^>')" = 4 ] || { echo "test_gamefast: the CSD rule is no longer where csd.sed takes it out"; exit 1; }
+cat tests/asm_c/mat4_ref.c >> $T/exact.c   # Matrix4_Multiply in C, the reference of tests/mem/mat4_eq.c
+$CXX -o $T/t $H $T/exact.c
 $T/t
 neg() {   # neg NAME TEST SED-EXPR: the mutant must fail (GF_ONLY=TEST runs only that function's test) (a hung mutant times out: caught)
-  sed "$3" src/platform/dc_gamefast.c > $T/mut.c
+  sed "$3" $T/exact.c > $T/mut.c
   if $CXX -o $T/m $H $T/mut.c && ! GF_ONLY=$2 timeout 300 $T/m > $T/mut.out; then echo "test_gamefast: negative control ($1) FAILs as required"
   else echo "test_gamefast: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 pos() {   # pos NAME TEST SED-EXPR: the variant must still pass (an internal limit made tiny exercises its rare path)
-  sed "$3" src/platform/dc_gamefast.c > $T/pos.c
-  if ! cmp -s $T/pos.c src/platform/dc_gamefast.c && $CXX -o $T/p $H $T/pos.c && GF_ONLY=$2 timeout 300 $T/p > $T/pos.out; then echo "test_gamefast: variant ($1) passes"
+  sed "$3" $T/exact.c > $T/pos.c
+  if ! cmp -s $T/pos.c $T/exact.c && $CXX -o $T/p $H $T/pos.c && GF_ONLY=$2 timeout 300 $T/p > $T/pos.out; then echo "test_gamefast: variant ($1) passes"
   else echo "test_gamefast: variant ($1) FAILED"; cat $T/pos.out 2>/dev/null | tail -3; exit 1; fi
 }
 pos "broadphase pending pair calls flushed every 2" a860 's/#define SAP_PEND 64u/#define SAP_PEND 2u/'
@@ -47,10 +58,18 @@ pos "float broadphase pending pair calls flushed every 1" 93c0 's/#define SAP_PE
 neg "comparator reads b" 1ff820 's/return (a\[\([0-3]\)\] & (x\([0-3]\) & -x[0-3])) != 0;/return (b[\1] \& (x\2 \& -x\2)) != 0;/'
 neg "tint lane rounding" 28a8b0 's/0x00010001u/0x00000001u/'
 neg "tint unrolled quad: destination stride 12" 28a8b0 '0,/for (int j = 0; j < 4; j++, s += st, d += st) \*(uint32_t \*)d = gf_tint/s/d += st) \*(uint32_t \*)d = gf_tint/d += 12) *(uint32_t *)d = gf_tint/'
+neg "task walk: switch state in place, previous byte" task 's/^            SW8(s1 + 0xB6) = cur;$//'
+neg "task walk: switch state in place, second input" task 's/ || \*(volatile uint8_t \*)(uintptr_t)GF_W32(s1 + 0xB0) == 1;/;/'
+neg "task walk: switch state in place, enable byte" task 's/        if (SW8(s1 + 0xB4)) {/        if (1) {/'
+neg "task walk: linked address of the switch-state step" task 's/GF_IS(jt, func_001F7B00, 0x001F7B00u)/jt == 0x001F7B00u/'
+neg "task walk: linked address of the constant answer" task 's/GF_IS(jt, func_000D51A0, 0x000D51A0u)/jt == 0x000D51A0u/'
+neg "ray filter: linked address of the thunk" rc 's/GF_IS(jt, func_001F3360, 0x001F3360u)/jt == 0x001F3360u/'
 neg "task walk ignores 0x20" task 's/if (!(fl \& 0x20) \&\& s1) {/if (s1) {/'
 neg "task walk: inline childless recursion keeps v0" task 's/__wrap_func_000E48A0(s1, a1, GF_REST) : 0;/__wrap_func_000E48A0(s1, a1, GF_REST) : v0;/'
 neg "task walk: childless test reads the sibling" task 's/v0 = (GF_W32(s1 + 0x14) || !GF_W32(TASK_MAIN))/v0 = (GF_W32(s1 + 0xC) || !GF_W32(TASK_MAIN))/'
-neg "pair filter one-way" ktable 's/if (__wrap_func_001FF1D0(a, b)) return 1;/return __wrap_func_001FF1D0(a, b);/'
+neg "pair filter one-way" ktable 's/ | (q\[4\] & p\[0\])//'
+neg "pair filter out of range" ktable 's/if (a >= n || b >= n) return __wrap_func_001FF1D0(a, b) ? 1 : __wrap_func_001FF1D0(b, a);/if (a > n || b > n) return 0;/'
+neg "collidable filter key" ktable 's/GF_U32(a3 + 0x1C));/GF_U32(a3 + 0x18));/'
 neg "endpoint insert on equal keys" sap 's/while (lo < GF_W16(p));/while (lo <= GF_W16(p));/'
 neg "record fix-up threshold" sap 's/GF_ADJ(2, y1, y3);/GF_ADJ(2, x0, y3);/'
 neg "broadphase packed overlap as 16-bit lanes" a860 's/return x | (x << 16); }/return x << 16; }/'
@@ -80,6 +99,8 @@ neg "texture-swap search lane order" tx 's/return s0 ? n : s1 ? n1 : s2 ? n2 : n
 neg "texture-swap search lane-3 match taken as the end" tx 's/return s0 ? n : s1 ? n1 : s2 ? n2 : n3;/return s0 ? n : s1 ? n1 : s2 ? n2 : e;/'
 neg "texture-swap search lane-2 key word" tx 's/k2 = S32(n2 + 0x10)/k2 = S32(n2 + 0xC)/'
 neg "texture-swap value lookup past the end" tx 's/return n == e ? 0 : S32(n + 0x1C);/return S32(n + 0x1C);/'
+neg "texture-swap memo kept over a list change" tx 's/{ gf_tx_list = 0; return __real/{ return __real/'
+neg "texture-swap memo key check" tx 's/if (n \&\& S32(n + 0x10) == key) return n;/if (n) return n;/'
 neg "texture-swap cached pair" tx 's/S32(a0 + 0x10) == a2) return 1;/S32(a0 + 0x10) != a2) return 1;/'
 neg "wavelet decode 16-bit fill byte order" hk1 's/            if (U8M(mp) \& m) { U8M(a2) = (uint8_t)lo; U8M(a2 + 1) = (uint8_t)hi; a2 += 2; }/            if (U8M(mp) \& m) { U8M(a2) = (uint8_t)hi; U8M(a2 + 1) = (uint8_t)lo; a2 += 2; }/'
 neg "wavelet decode bit-count wrap" hk1 's/                t0 = (s0 + U8M(a1)) \& 0xFF;/                t0 = (s0 + U8M(a1)) \& 0x7F;/'

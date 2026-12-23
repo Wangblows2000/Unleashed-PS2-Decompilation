@@ -1,5 +1,5 @@
 /* dc_hud: the always-on perf line (diagnostics disc; replaces the old L+R+Y toggled HUD). Top left of the picture:
- *   U33.4/61 29.9/s F4.1 P120 D15 A3 C40 T0 H250
+ *   U33.4/61 29.9/s F4.1 P120 D15 A3 C40 X0 H250
  *   U  ms per game update over the last second: average / worst (dc_fskip_flip: time between game updates)
  *   /s game updates per second
  *   F  new pictures shown per second (displayed buffer changes). Frame Skip Auto runs several updates per picture, so U
@@ -8,8 +8,14 @@
  *   D  ms per second the GD-ROM drive was busy (dc_disc_stats.busy_us; includes the reads of code page-ins)
  *   A  ms per second on AICA / G2: G2 DMA waits + CPU copies to sound RAM (G2 FIFO)
  *   C  ms per second in .cold code page-ins (L2 VRAM copy or disc read + decode, dc_cold.c cold_fill)
- *   T  PVR render timeouts since boot (pvr_wait_ready gave up; the 20th paints the hang report)
+ *   T  PVR render timeouts since boot, once there was one (pvr_wait_ready gave up; the 20th paints the hang report)
  *   H  us this line itself costs per drawn frame (text rebuild + framebuffer writes, last window; 330 = 1% of 33 ms)
+ *   X  VRAM faults since boot. X0 = none, and the boot self-test proved that the read-back sees a damaged line; X? = it did
+ *      not run, X! = it failed (a missing count proves nothing then). Else a letter and a count per kind, in place of A and H:
+ *      a textures wrong right after upload, b textures changed later, c L2 pages (code, overlay, file) damaged in VRAM, d L2
+ *      pages misread, e PVR DMAs that ended wrong; game memory kept in VRAM: f lines that arrived damaged (written again),
+ *      g pages that came back damaged (no good copy), h misread, i lines no rewrite repaired (the page went elsewhere)
+ *   Q  CPU bursts to the TA / texture port that found its FIFO not empty and waited, since boot (dc_dma.c), once there was one
  * The window is one second, stretched (up to 5 s) until it holds a game update, so a 1 fps run still shows U.
  * Cost: the counters are added at existing wait points only (src/platform/dc_hwwatch.h). This vblank handler reads the
  * timer every 15th vblank, rebuilds the text and its 1-bit bitmap once per window, and otherwise only copies that bitmap
@@ -34,7 +40,7 @@ extern uint16_t dc_hw_gly[95][16];
 #define X0   32                                 /* top left on screen (inside a TV's safe area) */
 #define Y0   24
 
-static char txt[80];                            /* NCH columns drawn */
+static char txt[128];                            /* NCH columns drawn */
 static uint32_t bm[BH][BWW], bw;                /* 1-bit rows, MSB = left; bw = width px (even) */
 /* What draw() writes: only the pixel pairs of the glyphs and their 1-row drop shadow (~half of the box, so ~half the
  * VRAM writes of a filled box). Entry = pair index << 2 | left lit << 0 | right lit << 1; row y is [first[y], first[y+1]). */
@@ -74,10 +80,17 @@ static void build(uint32_t now) {
     *p++ = ' '; *p++ = 'F'; p = put_d1(p, (uint32_t)((uint64_t)pics * 10000u / dt)); pics = 0;
     *p++ = ' '; *p++ = 'P'; p = put_u(p, (pv[DCP_PVR] - p0[DCP_PVR]) / dt);
     *p++ = ' '; *p++ = 'D'; p = put_u(p, (uint32_t)(busy - busy0) / dt);
-    *p++ = ' '; *p++ = 'A'; p = put_u(p, (pv[DCP_AICA] - p0[DCP_AICA]) / dt);
+    uint32_t vf = 0;
+    for (int k = 0; k < DCV_N; k++) vf |= dc_perf_vf[k];
+    if (!vf) { *p++ = ' '; *p++ = 'A'; p = put_u(p, (pv[DCP_AICA] - p0[DCP_AICA]) / dt); }
     *p++ = ' '; *p++ = 'C'; p = put_u(p, (pv[DCP_COLD] - p0[DCP_COLD]) / dt);
-    *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo);
-    *p++ = ' '; *p++ = 'H'; if (self_n) p = put_u(p, self_us / self_n); else *p++ = '-';
+    if (dc_perf_rtmo) { *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo); }
+    *p++ = ' '; *p++ = 'X';
+    if (dc_perf_vtest != 1) *p++ = dc_perf_vtest ? '!' : '?';
+    else if (!vf) *p++ = '0';
+    for (int k = 0; k < DCV_N; k++) if (dc_perf_vf[k]) { *p++ = (char)('a' + k); p = put_u(p, dc_perf_vf[k]); }
+    if (dc_perf_fifo) { *p++ = ' '; *p++ = 'Q'; p = put_u(p, dc_perf_fifo); }
+    if (!vf) { *p++ = ' '; *p++ = 'H'; if (self_n) p = put_u(p, self_us / self_n); else *p++ = '-'; }
     self_us = self_n = 0;
     *p = 0;
     t0_ms = now; n0 += n; s0 += s; busy0 = busy;

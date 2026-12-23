@@ -26,10 +26,9 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 
 #ifndef TA_POOL_ENTRIES
 #define TA_POOL_ENTRIES 4096    /* 128 KiB for all lists (stock 16 MiB memory plan item 3; was 256 KiB). One list streams to
-                                   * the TA (gs_pvr.c list_spill); the others wait here until their scene is sealed. Peak
-                                   * 76 KiB at Dragon Road gameplay ("TA pool ... peak"); stress stg061 at draw distance E/3
-                                   * had PT + TR 229 KB per frame (0.2 flushes per frame at 224 KiB). A batch needing more is
-                                   * flushed mid-frame (batch_flush, "flush scn / pool" counters), not dropped */
+                                   * the TA (gs_pvr.c list_spill); the others wait here. Full of waiting entries: OP is ended, TR
+                                   * streams and takes the opaque draws still to come (strm_next, late_tr). Punch-through entries
+                                   * alone filling it: flushed mid-frame (batch_flush, "flush scn / pool" counters), not dropped */
 #endif
 #ifndef TA_CHUNK_SHIFT
 #define TA_CHUNK_SHIFT 7                                /* tests: smaller chunks (tests/pvr pvrtest_flush) */
@@ -40,20 +39,37 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 /* PVR buffers (gs_pvr.c dc_gs_pvr_init_params -> KOS pvr_init; also the TA stream check in pvr_ta.c).
  * Object pointer bins, words per tile and list (KOS PVR_BINSIZE_*): when a tile's block is full the TA links a new block
  * of the same size from the overflow area (TA_NEXT_OPB_INIT .. TA_OL_LIMIT = TA_OPB_OVF x the bins of all tiles).
- * Layout (KOS pvr_buffers.c, per buffer set): OP bins 300 x 16 words, TR 300 x 16, PT 300 x 8 = 12,000 words, then the
- * shared overflow area, 24,000 words (TA_ALLOC_CTRL bit 20 = 0: it grows up). A block holds B - 1 pointers and, in its
+ * Per buffer set: OP bins 300 x 16 words, TR 300 x 16, PT 300 x 8 = 12,000 words, then the shared overflow area
+ * (TA_ALLOC_CTRL bit 20 = 0: it grows up). A block holds B - 1 pointers and, in its
  * last word, the link to the next block or the end of list. At TA_OL_LIMIT the TA raises an interrupt and stops storing
  * pointers: a tile whose block is full loses every later object, i.e. what is sent last (HUD, map). */
 #define TA_OPB_OP 16
 #define TA_OPB_PT 8
 #define TA_OPB_TR 16
-#define TA_OPB_OVF 2   /* Dragon Road's start (572 KB of TA input): 10,112 of the 24,000 words (TA stream check) */
-#ifndef DC_GS_PVR_VBUF   /* tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
-#define DC_GS_PVR_VBUF (640u * 1024u)
+/* Two sets of unequal size (pvr_ta.c ta_sets). KOS renders one set while the TA fills the other, and gives both the same
+ * size; but a frame is one large scene (the game's picture) and one small one (its copy to the display, usually 81 entries), so the
+ * large scene always met the same set and the other half of the memory was nearly empty. Now set 0 takes any scene, set 1 only
+ * scenes of up to TA_SET1_MAX pool entries; both framebuffers lie in set 1's bank. In the frame's usual order the sets still
+ * alternate and nothing waits; a large scene whose turn is set 1 waits for the render that uses set 0 (ta_set0).
+ * Set 0's two limits are chosen to be reached together: Eggmanland's largest frames are 941 KiB of TA input, about 794 KiB
+ * stored, and some 45,000 words with opb_ok's reserve (with 1,136 KiB and 36,000 words 18 frames were still cut, at 740 KiB).
+ * Set 1's overflow area: 128 entries are at most 42 objects, so at most 32 words more a tile in OP and TR and 40 in PT:
+ * 12,000 words hold them wherever they lie. */
+#define TA_OPB_OVF 5                                     /* set 0: 60,000 words */
+#define TA_OPB_OVF1 1
+#define TA_SET1_MAX 128u
+#define TA_SET1_VBUF (32u * 1024u)
+#ifndef DC_GS_PVR_VBUF   /* set 0. Tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
+#define DC_GS_PVR_VBUF (1040u * 1024u)
 #endif
 #define TA_VBUF_BYTES DC_GS_PVR_VBUF
+#define TA_FB_BYTES (640u * 480u * 2u)
+#define TA_BINS_BYTES ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * 4u)
+/* pvr_init's vertex buffer size, so that KOS's halves are as large as the larger of: set 1 and two framebuffers; set 0 */
+#define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 512u + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
+    ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 512u + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
 #define TA_TILES 300u                                    /* 640 x 480 */
-#define TA_OPB_CAP ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * TA_OPB_OVF)   /* words of the overflow area */
+#define TA_OPB_CAP ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * TA_OPB_OVF)   /* words of set 0's overflow area */
 /* Strip length of a polygon header (PCW bits 19-18, group enable bit 23): the TA cuts a strip into objects of at most
  * 1 / 2 / 4 / 6 triangles; each object costs one pointer per tile of its box, 12 bytes and its own copy of the shared
  * vertices. KOS headers (PVR_CMD_POLYHDR) say 2: up to 3x the pointers and 1.94 bytes stored per byte sent, more than
@@ -67,23 +83,31 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
  * zero areas; a GS triangle of < 1/16 px^2 covers a pixel centre with probability < 1/16. */
 #define TA_CULL_DET 0.125f
 
-typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS]; } ta_seg_t;   /* entry ranges [s,e) per list */
+typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS], ls[TA_NLISTS], le[TA_NLISTS]; } ta_seg_t;   /* entry ranges [s,e) per list; ta_less there */
 
 extern uint8_t ta_pool[];
 extern uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 extern uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS];   /* next free slot / end of the list's current chunk */
 extern uint32_t ta_cnt[TA_NLISTS];                       /* entries of each list this frame */
+/* Parameter bytes the entries of list l in the pool certainly store less than TA_VRAM_NUM / TA_VRAM_DEN of their input: added by
+ * the writers that know (headers and clips store nothing; dc_strip.c: its strips' lengths), never too much. */
+extern uint32_t ta_less[TA_NLISTS];
 extern uint32_t ta_used, ta_peak;                        /* chunks handed out this frame / most in one frame */
 extern uint32_t ta_nfree;                                /* released chunks (ta_release) available for reuse */
 extern uint32_t ta_ovf;
 extern int ta_mode;
 extern int ta_is_open;                                   /* between ta_open and ta_close */
+extern uint32_t ta_set_waits, ta_set_wait_us;            /* large scenes that had to wait for set 0 */
+uint32_t ta_wait_idle(void);                             /* until the PVR has drawn every closed scene; returns us */
+void ta_peak_report(void);                               /* PVR-PEAK line (not with DC_NOSTATS) */
 extern uint32_t ta_guard_n;                              /* PVR-GUARD events (tests) */
 extern uint32_t ta_guard_own;                            /* those of a scene that samples its own target (dev builds) */
 /* Object pointers the TA will need for entries [s, e) of list l, from one run of `run` entries per chunk (TA_OPB_RUN: an
  * estimate; TA_CHUNK: all entries); also added tile by tile to ta_opb_pool[l]. */
 #define TA_OPB_RUN 12u
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run);
+extern uint32_t ta_opb_draw[TA_NLISTS];                   /* += vertices of those entries in objects on the target (same sample) */
+extern uint32_t ta_opb_i[TA_NLISTS];                      /* entries of list l counted in ta_opb_pool (gs_pvr.c opb_scan); 0 with its chunks */
 extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];   /* quarter pointers per tile: sent of the
                                                           * streamed scene / of its pool entries (gs_pvr.c opb_ok) */
 /* Overflow words, the larger of (ta_opb_tile + ta_opb_pool) x k / 256 and ta_opb_tile + ta_opb_pool x kp / 256;
@@ -158,13 +182,16 @@ void ta_scene(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stri
  * end-of-list; the store queues are released, transfers finished) so a later ta_send_list of the same list continues
  * it; the list's ranges may then be released. Returns the bytes sent. */
 /* 1: scene open; 0: not kicked (kick guard, pvr_ta.c: bad render target, reported) - send nothing, no ta_close. */
-int ta_open(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride_px);
+int ta_open(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride_px, int small);   /* small: at most TA_SET1_MAX entries in all */
 /* Movie YUV converter (src/movie/dc_movie.c): ta_yuv_begin before a frame's first macroblock row (the PVR is idle
  * until ta_yuv_end: no render start can reset the converter mid-frame), ta_yuv_end(complete) after it; complete 0
  * (frame short of its macroblock count) is reported by the kick guard. */
 void ta_yuv_begin(void);
 void ta_yuv_end(int complete);
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open);
+/* The pass over a list's entries that ta_send_list makes first (ta_pass.h), once per list. Called alone (keep_open 0) for a
+ * complete list that will go to the TA after a later one, so that the later one is compared with its depths. */
+void ta_depths(int l, const ta_seg_t *seg, int nseg, int keep_open);
 void ta_close(void);
 /* Depth-only TR entries (clip, header, strips) of the scene last rendered into this capture: *e, returns the count
  * (ta_pass.h "depth kept over a mid-frame flush"). */
@@ -176,4 +203,7 @@ void ta_release(int l);
 void ta_frame_end(void);
 /* Mid-frame batch flush (gs_pvr.c batch_flush, after its scenes were submitted): reset the pool, keep the frame stats. */
 void ta_flush(void);
+/* texture check, stats builds (ta_texchk.h) */
+void dc_texchk_upload(const void *blk, const void *dst, const void *src, uint32_t n);
+void dc_texchk_report(void);
 #endif

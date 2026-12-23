@@ -126,7 +126,7 @@ AI int rx_on(const dc_vq_t *m) {
 }
 #endif
 
-AI int kc_hit(const uint32_t lo, const uint32_t hi) { return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1016)); }
+AI int kc_hit(const uint32_t lo, const uint32_t hi) { return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1008)); }
 static uint32_t sd_iv[8 * SD_NV] __attribute__((aligned(32)));   /* the compact packet (dc_vu1.h) */
 #if DC_VU1_TA
 AI uint32_t le0(const float d) { const uint32_t u = vu_f2u(d); return (u >> 31) | (((u >> 23) & 255) == 0); }   /* MAC S | Z */
@@ -964,10 +964,14 @@ static int sd_7b747471(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b,
 static int sd_41493c4e(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_lit(v, b, 0); }
 static int sd_5914e443(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_lit(v, b, 1); }
 
+static int sd_none(dc_vu1_t *v, const dc_sd_batch_t *b) { (void)v; (void)b; return 0; }   /* native packets only: dc_strip.c skin_env */
+
 const dc_sd_prog_t dc_sd_progs[] = { { 0xc7a466dau, sd_c7a466da }, { 0xd8dd38e2u, sd_d8dd38e2 }, { 0x51e3322au, sd_51e3322a },
                                      { 0x3c86d23cu, sd_3c86d23c }, { 0x41493c4eu, sd_41493c4e }, { 0x5914e443u, sd_5914e443 },
                                      { 0x6acba9e3u, sd_6acba9e3 }, { 0xdb955cfau, sd_db955cfa }, { 0xfa46111fu, sd_fa46111f },
-                                     { 0x61ab6261u, sd_61ab6261 }, { 0xc515657bu, sd_c515657b }, { 0x7b747471u, sd_7b747471 } };
+                                     { 0x61ab6261u, sd_61ab6261 }, { 0xc515657bu, sd_c515657b }, { 0x7b747471u, sd_7b747471 },
+                                     { 0x404d6534u, sd_none }, { 0x641dc91du, sd_none },
+                                     { 0x4428160bu, sd_none }, { 0x44c00b88u, sd_none } };   /* (each pair one program in two parts: resumed in the second) */
 const unsigned dc_sd_nprogs = sizeof dc_sd_progs / sizeof dc_sd_progs[0];
 
 void dc_sd_report(void) {

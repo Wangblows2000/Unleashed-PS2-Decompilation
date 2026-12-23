@@ -1,0 +1,18 @@
+#!/bin/bash
+# tests/vu1/stripbreak.sh NAME : a deliberately broken copy of src/platform in build-vu1/sb/src_NAME, for the tests that must show it
+#   attr   the strips' v, red, green, blue and fog each off       SBSRC=... SBCMP=... tests/vu1/stripbench.sh: a count for each
+#   watch  UNPACKs to 1008-1015 not watched                       make -f tests/vu1/sd.mk kgenwatch VU1_SRC=... FAIL; stripbench on *_em_ml: u, v
+#   guard  a guard band qword changed without an init not seen    stripbench on *_ml: pixels (back faces drawn)
+set -e
+cd "$(dirname "$0")/../.."
+D=build-vu1/sb/src_$1; rm -rf $D; mkdir -p $D; cp src/platform/*.[chS] $D/ 2>/dev/null || cp src/platform/*.[ch] $D/
+e() { local n=$1; shift; local c=$(md5sum < $D/$n); sed -i "$@" $D/$n; [ "$c" != "$(md5sum < $D/$n)" ] || { echo "stripbreak: $n: nothing to break"; exit 1; }; }
+case $1 in
+attr) e dc_strip.c 's/c->vb = S.uv\[3\] \* k->va + k->vb;/c->vb = S.uv[3] * k->va + k->vb + 0.05f;/'
+      e dc_strip.c 's/S.fog\[0\]) \* 16777216.0f - 4096.0f;/S.fog[0] - 20.0f) * 16777216.0f - 4096.0f;/'
+      e dc_strip.c 's/(j < 3 ? 0x1p23f : 0x1p24f);/(j < 3 ? 0x1p23f : 0x1p24f) * (i == 0 ? 0.9f : i == 1 ? 0.8f : i == 2 ? 0.7f : 1.0f);/' ;;
+watch) e dc_vu1.c 's/last >= 1008)/last >= 1016)/' ;;
+guard) e dc_strip.c 's/ | (S.gz ^ (v)->mem\[506\].u\[2\]) | (S.gw ^ (v)->mem\[506\].u\[3\])//' ;;
+*) echo "stripbreak: attr, watch or guard"; exit 1 ;;
+esac
+echo $D

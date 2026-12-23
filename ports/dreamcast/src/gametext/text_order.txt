@@ -1,712 +1,692 @@
 # Written by tools/prof/order_text.py: hot resident functions and .bss objects in cache placement order (read by
 # tests/mem/coldsplit.py --textorder). FILE.o:NAME = a static of that object,
 # @ = offset in the section (kept while the items in front fit), + = small function that fills the gap in front of the next item. Regenerate: docs/SH4_PERF.md "Cache simulator".
-gs_pvr.o:conv_vertex @100
+aica_sd.o:chan_monitor_us @100
 +vmu_fs_init
-gs_pvr.o:fk_build @4a0
-+__sfp_lock_release
-gs_pvr.o:gs_write @700
-+mmu_enabled
-dc_prof.o:stk_cb @b80
-+__wrap_func_002843D0
-dc_ps2libc.o:dc_dcache_range @ce0
-+IMP_libsd_5
-gs_pvr.o:gif_layout @d80
-+dc_ps2_dcache_wbinv
-gs_pvr.o:park_put @ea0
-__wrap_func_00509500 @1000
-+_ZN15CD_std_ios_baseD2Ev
-gs_pvr.o:pf_generic @1100
-+dc_sceDmaReset
-__wrap_func_005165D0 @19a0
-+IMP_libsd_4
-dc_nnmat.o:nm_send @1b00
-dc_vu1_run @1b60
-dc_vu1_native.o:ta_iv_run @1de0
-+syscall_dcload_detected
-dc_ps2k_thread.o:sched_locked0 @2080
-+__wrap_func_000D56E0
-gs_pvr.o:xfer_start @25c0
-+__cxa_guard_release
-dc_meshcull.o:mc_decide @2ae0
+mutex_lock_timed @2a0
 +dc_mips_longjmp
-dc_vu1.o:qcopy @2c60
-+IMP_timrman_4
-__wrap_func_00536980 @2ce0
-+maple_dma_stop
-dc_vu1_xgkick @2d40
+dc_vu1.o:vif1_one @540
++dc_sceDmaReset
+dc_sprintf.o:sp_do @e00
+dc_cri_sj_lock_o1 @f20
 +IMP_sifcmd_19
-__wrap_func_005157C0 @2e20
-+__newlib_lock_close_recursive
-dc_sprintf.o:sp_do @3140
-gs_pvr.o:upl_release @3260
-+aica_ast_hdr
-gs_pvr.o:us_overlap_k.constprop.0 @3420
-+arch_tls_init
-dc_ps2k_intc.o:intc_thread @34c0
-+close
-ta_opb_est @39c0
-+sip_init
-gs_pvr.o:gif_front @3ce0
-+dc_vm_tcg_self
-gs_pvr_vu_open @3f60
-+fputs
-__wrap_func_005160C0 @4140
+dc_strip.o:rows @fa0
 +aica_mv_state
-dc_strip.o:planes @4360
-+dcload_lseek
-__wrap_func_0039BAD0 @46c0
-+cond_init
-__wrap_func_0028A8B0 @52e0
-+genwait_wake_cnt
-dc_vu1_vif1_run @5520
-+dc_zr_vblocks
-__wrap_func_00537220 @5ee0
-+__gettzinfo
-dc_meshcull.o:mc_planes @5f60
-+_ZN11CD_001F33D0D1Ev
-__wrap_func_00109E00 @6180
-+syscall_gdrom_send_command
-dc_meshcull.o:mc_census @6280
-+vmufs_init
-gs_pvr_upl_run @6340
+maple_driver_foreach @1280
 +IMP_intrman_18
-dc_gamefast.o:gf_csd_tree @6a40
-+IMP_sifman_8
-dc_vu1.o:nm_skin @6d40
-sndfi_gen.o:F_0ffdc.isra.0 @71c0
-+cdrom_reinit
-dc_vm_peek @7720
-+dc_dma_last
-gs_pvr.o:rc_put @7980
-+_Bfree
-gs_pvr.o:lrdw @7a00
-+finitef
-dc_gamefast.o:gf_cb_q4 @7aa0
+gs_pvr.o:vu_consts @1300
++maple_dma_stop
+gs_pvr_vu_next @1420
++IMP_libsd_5
+__wrap_func_0028A380 @1660
 +IMP_libsd_19
-dc_ic_miss_w @7b00
-+g2_fifo_wait
-__wrap_func_006C4380 @7c00
+dc_vm_peek @17a0
++dc_ps2_dcache_wbinv
+dc_gs_gif_stream @1a00
++dc_zr_vblocks
+gs_pvr.o:pf_3_2_1_0_1_4_2 @1a60
++vmufs_init
+dc_heapshadow.o:hs_ready @1ea0
 +thd_get_pwd
-dc_vu1_native2.o:nk_build @7e00
-+dc_sq_copy
-gs_pvr_vu_end @8100
-+ps2_cop0_status
-gs_pvr_vu_window @8340
-+mm_init
-gs_pvr_vu_fuse_done @84a0
-+thd_choose_new
-dc_vu1_native.o:ta_iv_fn @8580
-__wrap_func_00525A30 @8620
-+genwait_shutdown
-dc_gamefast.o:sap_maxdn_2.isra.0 @89c0
-+aligned_alloc
-maple_enum_dev @8aa0
-+maple_dev_valid
-mutex_unlock @8b00
+iop_env.o:ticks_due @20e0
+__wrap_func_006C5078 @22c0
++IMP_timrman_4
+dc_vu1_native.o:kc_build @2420
++__cxa_guard_release
+dc_vu1n_run_open @2820
++kbd_init
+__wrap_func_00516C70 @28e0
++sip_init
+dc_vu1.o:mpg @29c0
++aica_ast_hdr
+__wrap_func_00543FF0 @2e20
++IMP_libsd_4
+dc_gamefast.o:sap_maxup_1.isra.0 @36c0
++syscall_dcload_detected
+dc_gamefast.o:gf_mr_leaf @37a0
++cond_init
+dc_sprintf.o:sp_run.constprop.0 @3ac0
++syscall_gdrom_send_command
+gs_pvr_upl_run @4820
++cdrom_reinit
+dc_skin_run @50a0
++mmu_enabled
+dc_vu1n_run_room @5a40
 +vmu_shutdown
-gs_pvr_vu_cull @8bc0
-+fs_dev_init
-genwait_check_timeouts @8c40
-+__sfp_lock_acquire
-dc_strip_run @8d40
-dc_gamefast.o:sap_minup_1.isra.0 @9740
-+puts
-dc_gamefast.o:sap_maxdn_1.isra.0 @9840
-+thd_get_cpu_time
-__wrap_func_005182E0 @9920
-+explicit_bzero
-dc_vu1n_kick @9940
-+IMP_timrman_20
-pvr_ta.o:send_range @9a20
+genwait_check_timeouts @5c20
++__math_uflowf
+dc_gamefast.o:sap_maxdn_2.isra.0 @5d20
++__wrap_func_000D56E0
+gs_pvr.o:view_get @5e00
 +__newlib_lock_release
-gs_pvr.o:upl_ghosts @9b60
-+putchar
-sndfi_gen.o:n_status_clear @9e80
-dc_strip.o:consts.constprop.0 @9f00
-+__wrap_func_0051CD00
-dc_gamefast.o:gf_csd_push @a0c0
-+_tzset_unlocked
-__wrap_func_005380D0 @a1a0
-+__wrap_func_005371B0
-__wrap_func_00547380 @a260
-+ps2_cpcond0
-__wrap_func_00537B60 @a580
-+aica_mv_stats
-dc_gamefast.o:sap_maxup_1.isra.0 @a660
-+__wrap_func_00518850
-dc_gamefast.o:sap_maxup_2.isra.0 @a740
-+maple_frame_trylock
-__wrap_func_0028C0A0 @a820
+dc_strip.o:bones @6640
++thd_choose_new
+dc_prof.o:prof_isr @6800
++fs_dev_init
+dc_ps2k_thread.o:cri_unlock_rest @6a80
++__wrap_func_002843D0
+dc_ps2hw.o:dma_chain1 @73e0
++genwait_shutdown
+gs_pvr_vu_state @7800
++_ZN15CD_std_ios_baseD2Ev
+__wrap_func_0028C810 @78a0
+dc_ps2k_intc.o:intc_thread @78c0
++close
+sndfi_gen.o:F_0ffdc.isra.0 @7dc0
 +dreameye_shutdown
-gs_pvr.o:strm_send @a940
+dc_vu1_native.o:ta_run @8320
 +fs_iso9660_shutdown
-__wrap_func_0052AF30 @b560
-+dc_ps2k_cur_thread
-dc_ps2k_thread.o:async_kick @be80
-+_ZN15CD_GimSonicReelD2Ev
-gs_pvr.o:run_diff @bfe0
-+dc_sprintf_report
-dc_gamefast.o:sap_mindn_2 @c180
-+__verify_newlib_patch
-__wrap_func_0028A0A0 @c260
-+dc_prof_stk_report
-dc_nnmesh_run @c580
+dc_vu1_native.o:init_k.isra.0 @8840
++aica_mv_stats
+dc_sd.o:sd_d8dd38e2 @9220
 +__cxa_guard_acquire
-mips_resolve_w @ce60
-+_ZN20CO_003058B0_00305810D1Ev
-dc_rna_setdma @cec0
-+dc_rpc_cdvd.o:ready
-__wrap_func_001FF820 @d8e0
-+dc_vm_pin_window
-dc_vu1.o:sd_try_miss @d980
-+irq.o:irq_def_fpu
-dc_vu1n_db955cfa @db80
-+IMP_sifcmd_25
-__wrap_func_001F7B00 @ebc0
+dc_vu1_vif1_run @98c0
++ps2_cpcond0
+dc_vu1_run @a280
+dc_ps2k_thread.o:async_kick @a500
++genwait_wake_cnt
+dc_hw_r32 @a660
 +purupuru_shutdown
-gs_pvr.o:vh_unlink @ed40
-+maple_bus_disable
-dc_strip.o:ptab @edc0
-+dc_sceSifRebootIop
-memmove @ee00
-+__math_oflow
-dc_vu1.o:sd_match_s @ef60
-+syscall_gdrom_init
-dc_gamefast.o:sap_mindn_1 @f160
-__wrap_func_00167170 @f240
-+dcload_read_buffer
-IMP_thbase_40 @f320
-+thd_get_errno
-dc_drawsub.o:ds_quat @f400
-+cont_shutdown
-dc_csdmemo.o:pk_scene @f800
+thd_add_to_runnable @a860
+__wrap_func_006BF8B8 @a8e0
++dc_vm_tcg_self
+cri_adxlock_dc.o:adx_step_rest @abc0
+gs_pvr.o:view_valloc @ad00
++pvr_set_zclip
+dc_vu1_native.o:sd_drop_iv_rest @ae60
 +dc_mmucheck.o:probe_read
-__wrap_func_006C5078 @fbc0
-+kos_get_banner
-gs_pvr_vu_grow @fd20
-+malloc_irq_safe
-gs_pvr.o:tgt_lookup_tex_any @fdc0
-+iop_rpc_ready
-dc_vu1_native2.o:nc_init.isra.0 @ff40
-+dc_cold_l2_release
-__wrap_func_005D46C0 @10140
+dc_hud.o:vbl @b100
++fputs
+func_0051D070__gcc @bcc0
++__verify_newlib_patch
+dc_gamefast.o:__wrap_func_001EF830.part.0 @bd80
+__wrap_func_005157C0 @be20
++IMP_sifcmd_25
+dc_meshcull_skin_test @c120
++maple_frame_trylock
+ta_opb_words @c240
++__gettzinfo
+genwait_wait @c3e0
++arch_tls_init
+gs_pvr.o:pf_2_1_0_0_1_4_0 @c5c0
++dc_prof_stk_report
+dc_vu1_tag_unpack @c980
++dc_sceSifRebootIop
+dc_vu1_native.o:ta_iv_fn @cac0
+dc_csdmemo_freed @cb60
 +dc_sceGsResetPath
-dc_drawsub.o:ds_trans @10f80
+dc_vu1_xgkick @d0c0
 +scif_init_fake
-dc_drawsub.o:ds_node @111e0
+dc_ps2k_sys @d1a0
++_ZN11CD_001F33D0D1Ev
+dc_vu0_vifcode @da80
++_Bfree
+dc_cri_sj_unlock_o1 @dec0
++dc_dma_last
+gs_pvr.o:us_run_replace.constprop.0 @df00
++irq.o:irq_def_fpu
+dc_vu1_packet @e020
++thd_get_cpu_time
+IMP_thbase_40 @e220
++thd_get_errno
+__wrap_func_00681890 @e300
++explicit_bzero
+gs_pvr_vu_end @e380
++dc_dcache_purge_all
+__wrap_func_000D2E10 @e5c0
++dc_ps2k_cur_thread
+ta_release @e760
+__wrap_Heap_Alloc @e860
++dc_rpc_cdvd.o:ready
+asic.o:handler_irq9 @ea00
++_ZN15CD_GimSonicReelD2Ev
+gs_pvr.o:fk_build @ea80
++__tz_lock
+dc_memfast.o:fast_cpy @ece0
++_ZN20CO_003058B0_00305810D1Ev
+dc_gamefast.o:sap_minup_2.isra.0 @efe0
++cont_shutdown
+__wrap_func_00537210 @f0e0
+__wrap_func_006C3450 @f140
++finitef
+dc_cold_contains @f3e0
 +dc_mwPlySetCbFunc
-dc_ps2k_mutex_unlocked @113e0
-+dc_mwPlySetAudioCh
-dc_cri_adx_step @11640
+__wrap_func_00522D90 @f400
++lightgun_init
+dc_ic_miss_w @f480
++g2_fifo_wait
+gs_pvr.o:off_run @f580
 +fs_init
 +fs_iso9660_init
-__wrap_func_00681890 @11780
-+_close_r
-dc_gamefast.o:gf_cb_exp @11800
-+dcload_assignwrkmem
-thd_schedule @11940
-+dc_vm_zv_yield_at
-IMP_thbase_24 @11cc0
-+aica_ast_underruns
-gs_pvr_vu_state @11ee0
-+_strtoul_r
-gs_pvr.o:xfer_begin @11f80
-dc_gamefast.o:gf_mr_leaf @12360
+gs_pvr_vu_fuse2 @f940
++__tz_unlock
+__wrap_func_006093C0 @fa40
++dc_sq_copy
+dc_prof.o:idle_cb @fca0
+dc_strip.o:ptab @ff20
++__wrap_func_00536B00
+dc_ic_miss @ff60
+gs_pvr_vu_off @10040
++maple_bus_disable
+dc_rpc_pad.o:pad_thread @10140
+dc_gamefast.o:gf_csd_cast.part.0 @10580
++aligned_alloc
+dc_vu1_caller_fp @10860
++ps2_cop0_status
+dc_nnmesh_run @108c0
 +__seofread
 +dc_InitTimer
-__wrap_DisplayerBase_vfunc01 @12680
+gs_pvr.o:dc_gs_gif_stream.part.0 @111a0
++dc_cold_l2_release
+gs_pvr.o:pf_3_2_1_0_1_4_1 @11380
++mm_init
+__wrap_func_0028C0A0 @11780
++kbd_shutdown
+gs_pvr.o:tgt_overlaps_range @118a0
 +arch_stk_setup
-genwait.o:genwait_wake_thd_cnt @127a0
 +IMP_sifcmd_24
-+scif_detected
-dc_vu1.o:sd_try @128e0
-+dcload_syscall_set
-gs_pvr.o:rs_move @12de0
-+_ZN11CD_0033F6C0D2Ev
-dc_ps2hw.o:vif_dispatch @12f60
+__wrap_func_0052BEB0 @11960
++vmufs_shutdown
+dc_vm_vraw_grow @119c0
++puts
+dc_gamefast.o:sap_maxup_2.isra.0 @11d40
++malloc_irq_safe
+__wrap_func_005182E0 @11e40
++_close_r
+dc_vu1_native.o:ta_iv_run @11e80
++putchar
+ta_send_list @12120
++iop_rpc_ready
+dc_vu1_native.o:n_8a6fabee @12d20
 +IMP_thbase_5
-dc_sd.o:sd_vm @13040
-+cont_init
-genwait_wait @130e0
-+dc_zr_fits
-iop_mem @132c0
-+arch_irq_set_context
-dc_ps2k_ee_cri_unlock @13340
-+__wrap_sqrtf
-ta_grow @13440
 +IMP_thbase_10
-gs_pvr.o:us_add_at @134e0
+dc_gamefast.o:sap_mindn_1 @13fe0
+IMP_thbase_24 @140c0
++aica_ast_underruns
+gs_pvr.o:build_state @142e0
++_tzset_unlocked
+__wrap_func_00537220 @157a0
++_strtoul_r
+sndfi_gen.o:n_chan_status @15800
++dcload_syscall_set
+gs_pvr.o:conv_vertex @15a20
++maple_dev_valid
+dc_cri_adxps2_unlock @15dc0
 +IMP_loadcore_6
-__wrap_func_0028C620 @135a0
-gs_pvr_vu_next @136a0
-+pvr_txr_load
-dc_memfast.o:fast_set @138e0
-dc_vu1_native2.o:nc_small @13960
-dc_rpc_pad.o:pad_thread @13b80
-dc_vu1.o:vif1_one @13fc0
 +dma_init
-IMP_sifman_7 @148a0
-dc_vu1_native.o:ta_iv_seq @14ac0
-+dc_kputs
-dc_vu1_native.o:ta_conv_fb @14b60
-+__wrap_func_0051CD90
-dc_vu1.o:mpg @14d40
-func_0051D070__gcc @15140
+gs_pvr_vu_room @15e80
++dc_sprintf_report
+dc_strip.o:near_batch.constprop.0 @15f40
++_ZN11CD_0033F6C0D2Ev
+dc_vm_anon_peek @16280
 +dc_sceCdInit
-__wrap_func_000E48A0 @15200
-+atexit
-dc_drawsub.o:ds_copy @15840
-+__math_uflow
-dc_vu1_caller_fp @158e0
-+aica_mv_set_db
-gs_pvr.o:list_ready @15940
-+fs_getwd
-dc_drawsub.o:ds_scale @15c60
 +dc_sceSifLoadFileInit
+dc_strip.o:inwin.isra.0 @16300
++__wrap_func_005371B0
+__wrap_func_0028C620 @163e0
+gs_pvr.o:upl_sleep @164e0
++__math_oflow
+__wrap_func_0062F5E0 @16600
 +IMP_sifcmd_14
-dc_vu1n_run_room @15e20
-+syscall_gdrom_abort_command
-dc_ps2hw.o:vif_stream @16000
+irq_handle_exception @17320
++__wrap_func_00518850
+dc_gamefast.o:gf_ee_divf @17480
++dcload_read_buffer
+dc_ps2k_mutex_unlocked @174e0
++kos_get_banner
+dc_sd.o:sd_iv_gif @17740
++IMP_loadcore_7
 +dc_sceCdMmode
-gs_pvr.o:view_valloc @16420
-+_strtoull_r
-__wrap_func_006BF8B8 @16580
-+gettimeofday
-dc_cri_sj_lock_o1 @16840
+iop_mem @17880
++arch_irq_set_context
+dc_vu1n_sd_drop_ta_iv @178e0
++dc_mwPlySetAudioCh
+__wrap_memcpy @17f20
 +dc_mwPlyFinishSfdFx
-cri_adxlock_dc.o:adx_step_rest @168c0
-dc_vu1n_run_open @16a00
-+dc_mips_cache_line
-gs_pvr.o:upl_sleep @16ac0
-+vmu_init
-dc_drawsub.o:ds_tree @16be0
-+IMP_libsd_6
-__wrap_func_002896A0 @16fa0
-+__env_unlock
-__wrap_func_00537D40 @172c0
-gs_pvr.o:pf_3_2_1_0_1_4_0 @17360
-+dcload_opendir
-pvr_ta.o:tv_run.part.0 @17720
-+__cxa_atexit
-gs_pvr.o:gif_stream_full @17a80
-dc_ps2k_ee_cri_idle @18f40
-+aica_ast_set_loop
-gs_pvr.o:upl_free_lo @19040
 +dc_mwPlyInitSfdFx
+CSDLIB_RCPtrAbs_Construct @17f80
++dc_vm_pin_window
+gs_pvr.o:gif_stream_full @17fc0
++sndfi_entry
+dc_vu1.o:nm_skin @194c0
 +dc_sceSifSyncIop
-dc_vu1_native.o:n_8a6fabee @190c0
 +sem_count
+dc_gs_pvr_flip @19940
++cont_init
+gs_pvr.o:ul_link @1a260
++dc_kputs
+sem_wait_timed @1a320
++syscall_gdrom_init
+gs_pvr.o:us_overlap_k.constprop.0 @1a400
++dc_vu1n_init_new
+dc_drawsub.o:ds_tree @1a4a0
++dc_vm_zv_yield_at
+dc_ps2k_ee_cri_idle @1a860
++dcload_assignwrkmem
+gs_pvr_vu_open @1a960
++gettimeofday
+dc_meshcull_test @1ab40
 +_getpid_r
-gs_pvr.o:build_state @1a380
-+__wrap_func_0051D6D0
-dc_cri_sj_unlock_o1 @1ce60
-+__wrap_func_005188A0
-sndfi_gen.o:n_chan_status @1cea0
-+dc_psheap_end
-__wrap_func_00611EC0 @1d0c0
-+dc_vu1_sync
-gs_pvr.o:us_run_replace.constprop.0 @1da40
-+m1v_mem_size
-dc_vu1_native.o:kc_build @1db80
-+fb_console.o:fb_flush
-+fb_console.o:fb_set_irq_usage
-gs_pvr_vu_off @1df80
-+dc_zr_excl
-__wrap_func_00587280 @1e080
-+fb_console.o:fb_shutdown
-+fb_console.o:fb_detected
-dc_gs_gif_stream @1e380
-+dc_rpc_pad.o:pad_rpc1
-gs_pvr.o:park_take @1e5e0
-+syscall_gdrom_exec_server
-cri_adxlock_dc.o:dc_cri_sj_unlock.part.0 @1e700
-+fs_dcload.o:never_detected
-dc_ps2hw.o:tag1_slow @1e820
-+_ZN11CD_004A3D40D1Ev
-__dreamcast_get_ticks @1f0a0
-+__stack_chk_init
-dc_ps2hw.o:dma_chain1 @1f120
-gs_pvr.o:rec_fpm @1f480
-+dbgio_disable
-dc_vu0_vifcode @1fa00
-+vmu_fs_shutdown
-__wrap_func_0067B5B0 @1fe40
-pvr_poly_cxt_txr @20380
-+arch_exit
-__wrap_func_001F9760 @20400
-+purupuru_init
-mips_resolve @20440
-+maple_dma_start
-dc_gamefast.o:sap_minup_0.constprop.0 @20540
 +dbgio.o:null_flush
-gs_pvr.o:vu_off_hist @205e0
+__wrap_func_006C4380 @1ac40
++dc_psheap_end
+pvr_ta.o:tv_run.part.0 @1ae40
++syscall_gdrom_sector_mode
+dc_vu1_native.o:ta_iv_fuse @1b1a0
 +dbgio.o:null_shutdown
-dc_strip.o:cut @20660
 +dbgio.o:null_write_buffer
-__wrap_Matrix4_Multiply @207a0
-dc_strip.o:bones @20b40
-+maple_frame_lock
-gs_pvr_vu_end_iv @20d00
-+_read_r
-gs_pvr.o:park_del @20f20
-+cond_destroy
-gs_pvr.o:pf_2_1_0_0_1_4_0 @21060
-+aica_chan_pos
-dc_sd.o:sd_c7a466da @21420
-+_ZN18CD_GimTriggerPlaneD2Ev
-ta_release @21ac0
-+gmtime
-dc_dma.o:submit @21bc0
-+_kill_r
-__wrap_func_005469F0 @21f80
-+lock_bfont
-gs_pvr.o:xfer_feed @222c0
-dc_vm_anon_peek @23820
+__wrap_func_00537B60 @1b840
 +dbgio.o:null_set_irq_usage
 +dbgio.o:null_init
-mutex_lock_timed @238a0
-+ADXF_DcIsOpenDone
-dc_vu1_native.o:nb_d8dd38e2 @23b40
-+syscall_gdrom_check_drive
-dc_skin_run @243c0
-+nanf
-dc_gamefast.o:sap_minup_2.isra.0 @24b40
-+iswspace_l
-maple_driver_foreach @24c20
+dc_drawsub.o:ds_node @1b920
 +dbgio.o:null_detected
-dc_dcache_purge_range @24ca0
-gs_pvr_vu_fuse2 @24ce0
-+__sclose
-__wrap_func_005096A0 @24de0
-pvr_poly_compile @24e60
-gs_pvr.o:pf_3_2_1_0_1_4_2 @250c0
-+spu_memload_sq
-__wrap_func_0062F5E0 @25500
-gs_pvr.o:vh_link @26240
-+nan
-dc_gamefast.o:sap_maxup_0.constprop.0 @262e0
-gs_pvr.o:view_pick.constprop.0 @26380
-gs_pvr.o:run_learn @265a0
-gs_pvr.o:tgt_geometry @26a00
-dc_vu1_native.o:ta_run @26cc0
-dc_vu1n_sd_drop_ta_iv @271e0
-+ta_flush
-aica_sd.o:chan_monitor_us @27840
-+_getenv_r
-dc_vu1n_sd_lit @279e0
-+IMP_libsd_7
-dc_vu1n_fa46111f @28be0
+gs_pvr.o:pf_3_2_1_0_1_4_0 @1bb00
++IMP_libsd_6
+ta_grow @1bec0
++fb_console.o:fb_flush
+mips_resolve_w @1bf60
++_strtoull_r
+__wrap_func_0028A8B0 @1bfc0
++_ZN11CD_004A3D40D1Ev
+dc_memfast.o:fast_set @1c200
+dc_gamefast.o:sap_move @1c280
++dc_vu1_sync
+dc_drawsub.o:ds_trans @1cda0
++fb_console.o:fb_set_irq_usage
+dc_gfx_policy.o:skip_owner @1d000
++dcload_opendir
+gs_pvr.o:pf_generic @1d100
++fb_console.o:fb_detected
+dc_vu1n_fa46111f @1d9a0
++dbgio_disable
+__ctzsi2 @1eac0
++arch_exit
+gs_pvr.o:clut_upl @1eb00
++fs_dcload.o:never_detected
++dc_rpc_pad.o:pad_rpc1
+__wrap_func_00630FE0 @1ebc0
++__wrap_func_0051D6D0
+dc_gamefast.o:gf_cb_q4 @1f420
+ps2_syscall @1f480
++m1v_mem_size
+__wrap_func_000E48A0 @1f540
+cri_adxlock_dc.o:dc_cri_sj_unlock.part.0 @1fc20
+dc_gamefast.o:sap_maxdn_0.constprop.0 @1fd40
++dc_zr_fits
+__wrap_func_00587280 @1fe00
+dc_gfx_policy.o:disp_base @200e0
+dc_strip_run @201a0
++pvr_txr_load
+__wrap_func_0039BAD0 @20dc0
+gs_pvr.o:us_add_at @219e0
+pvr_ta.o:send_range @21aa0
+__wrap_Matrix4_Multiply @21be0
++__wrap_func_005188A0
+dc_csdmemo.o:pk_scene @21d40
++maple_frame_lock
+gs_pvr.o:vh_link @221c0
++_strtod_r
+__wrap_func_005165D0 @22260
++syscall_gdrom_exec_server
+dc_meshcull.o:mc_object_skipped @22460
+dc_ps2k_thread @22580
++_ZN18CD_GimTriggerPlaneD2Ev
+__wrap_func_005160C0 @22700
++gmtime
+dc_ps2libc.o:dc_dcache_range @22840
++__wrap_func_0051CD90
+dc_vu1_native2.o:nc_init.isra.0 @228e0
++_memalign_r
+dc_vu1_native.o:fb_end @22b60
+dc_strip.o:cut @22ec0
++aica_chan_pos
+__wrap_func_00509500 @23660
++nanf
+gs_pvr.o:view_pick.constprop.0 @237a0
+dc_prof.o:stk_cb @239c0
 +aica_ast_set_avail
-__wrap_func_00536110 @29d00
-gs_pvr.o:vu_consts @29e20
-gs_pvr.o:ul_link @29f00
-+hardware_sys_mode
-dc_memfast.o:fast_cpy @29fc0
-+dma_map_src
-dc_vu1.o:gif_out @2a2c0
+dc_ps2k_thread.o:sched_locked0 @23b20
++IMP_libsd_7
+dc_rna_setdma @24060
+gs_pvr_vu_window @24a80
++__math_uflow
+sndfi_gen.o:SW @24be0
++aica_mv_set_db
+dc_heapshadow_free @24c20
++syscall_gdrom_abort_command
+__wrap_func_00167170 @24f00
++dc_mips_cache_line
+IMP_sifman_7 @24fe0
+__wrap_func_001F9760 @25200
++vmu_init
+gs_pvr.o:vh_unlink @25240
++aica_ast_set_loop
+dc_heaprel.o:free_block @252c0
 +strdup
-dc_meshcull.o:mc_object_skipped @2a320
-gs_pvr.o:ta_shift @2a440
-+_ZN20CO_00286410_00286430D2Ev
-gs_pvr.o:off_run @2a500
-dc_heapshadow.o:hs_alloc @2a8c0
-+_ZN20CD_GimSonicDamagableD2Ev
-iop_env.o:ticks_due @2abc0
-gs_pvr.o:stub_block @2ada0
+dc_gamefast.o:gf_sw_next @25540
++__wrap_func_0028D5D0
+dc_vu1.o:gif_out @25580
 +__assert
-dc_hw_r32 @2b140
-+dreameye_init
-gs_pvr.o:seg_ensure.isra.0 @2b360
-+_ZN18CD_GimTriggerSolidD2Ev
-dc_vu1_vifcode @2b920
-+aica_ast_set_layer_db
-__wrap_func_001EF830 @2c040
-__wrap_func_00630FE0 @2c080
+dc_gamefast.o:sap_minup_1.isra.0 @25600
 +dbgio_dev_get
-sndfi_call @2c8e0
-+IMP_intrman_17
-dc_sprintf.o:sp_run.constprop.0 @2e600
-+maple_bus_enable
-dc_vu1_native.o:fb_end @2f360
-asic.o:handler_irq9 @2f6c0
-+_free_r
-dc_strip.o:near_batch.constprop.0 @2f740
+sndfi_gen.o:n_status_clear @256e0
+dc_dbgio.o:txi_irq @25760
 +dcload_read
-dc_vm_vraw_grow @2fca0
+dc_ps2k_ee_cri_unlock @257c0
++dma_map_src
+__wrap_func_00363200 @258e0
+maple_enum_dev @25b00
++fs_getwd
+__wrap_func_00537D40 @25b40
+gs_pvr_vu_cull @25be0
++lock_bfont
+dc_drawsub.o:ds_scale @25c60
+gs_pvr.o:strm_send @25e20
 +IMP_libsd_17
-__wrap_func_00363200 @30000
-dc_vu1n_61ab6261 @30220
-__wrap_func_0028C810 @32460
-dc_gamefast.o:sap_mindn_0.constprop.0 @32480
-ta_send_list @32540
-+dc_cold_l2_release_idle
-gs_pvr.o:tgt_overlaps_range @33020
-gs_pvr.o:view_get @330e0
-+vmu.o:vmu_block_write_callback
-dc_heapshadow_free @33940
-+sip.o:sip_periodic
-gs_pvr_vu_begin @33c20
-dc_gamefast.o:gf_sw_next @34260
+sndfi_call @26b20
++_ZN20CO_00286410_00286430D2Ev
+dc_drawsub.o:ds_quat @28860
++ADXF_DcIsOpenDone
+gs_pvr.o:gif_layout @28c60
 +dcload_open
-ps2_syscall @342a0
-+pvr_sync_view
-__wrap_func_00538210 @34360
-+strtoul
-dc_sd.o:sd_gather @34400
-+biosfont.o:bfont_lock
-dc_sd.o:sd_iv_gif @34ba0
-dc_gamefast.o:sap_move @34ce0
-+dc_hw_report
-dc_ps2k_sys @357e0
-+dc_vu1n_ta_drop
-dc_csdmemo_freed @360c0
+__wrap_func_0028A0A0 @28d80
++iswspace_l
+__wrap_func_00611EC0 @290a0
++spu_memload_sq
+__wrap_func_00538210 @29a20
++vmu_fs_shutdown
+__wrap_func_00525A30 @29ac0
+gs_pvr.o:seg_ensure.isra.0 @29e60
+dc_gamefast.o:sap_mindn_0.constprop.0 @2a360
+dc_dma.o:submit @2a420
++cond_destroy
+gs_pvr.o:vertex_kick @2a7e0
++_ZN20CD_GimSonicDamagableD2Ev
+dc_strip.o:consts.constprop.0 @2bc60
++_ZN18CD_GimTriggerSolidD2Ev
+mips_resolve @2be60
++dc_zr_excl
+gs_pvr.o:geo_build @2bf60
+gs_pvr.o:gs_write @2c560
+dc_meshcull.o:mc_planes @2cda0
++IMP_intrman_17
+mutex_unlock @2cfc0
++purupuru_init
+dc_gamefast.o:gf_csd_push @2d080
++__wrap_func_0050A170
+dc_nncull.o:nc_sphere @2d160
++_kill_r
+dc_ps2k_prof_ee @2d340
+memcmp @2d400
++dc_mwPlyGetAudioCh
+dc_heapshadow.o:hs_alloc @2d480
++_free_r
+gs_pvr_vu_grow @2d780
++hardware_sys_mode
+dc_gamefast.o:sap_maxdn_1.isra.0 @2d820
++dc_cold_l2_release_idle
+ta_opb_est @2d900
+dc_vu1n_ta_iv @2dc60
+dc_gamefast.o:sap_minup_0.constprop.0 @2dd00
+gs_pvr.o:upl_ghosts @2dda0
++__wrap_func_0050A020
+dc_vm_anon_release @2e0c0
++aica_ast_set_layer_db
+dc_dcache_purge_range @2e620
+gs_pvr.o:run_diff @2e660
++__wrap_func_001EF830
+dc_strip.o:planes @2e800
 +_realloc_r
-dc_vu1_native.o:sd_drop_iv_test.constprop.0 @364a0
-dc_drawsub.o:ds_mul @36600
-dc_vu1_native.o:init_k.isra.0 @36680
-memcmp @36ec0
-+dc_cold_contains
-dc_meshcull_test @36f40
-+_ZN14CD_CEntityUnitD2Ev
-dc_mips_rt.o:resolve_slow @37080
-dc_ps2k_thread.o:cri_unlock_rest @37500
-+_ZN18CD_ObjectGeneratorD2Ev
-dc_ps2k_ee_cri_lock @37e60
-+findfp.o:stdio_exit_handler
-dc_gamefast.o:gf_csd_cast.part.0 @37f60
-+_ZN17CD_GimCommonFloorD2Ev
-__wrap_func_00543FF0 @38160
+gs_pvr.o:vu_off_hist @2ec80
+__wrap_func_00536980 @2ed00
++maple_dma_start
+dc_ps2k_ee_cri_lock @2ed60
++pvr_sync_view
+gs_pvr_vu_begin @2ee60
+dc_drawsub.o:ds_copy @2f4a0
++ta_flush
+__dreamcast_get_ticks @2f540
++_getenv_r
+dc_gamefast.o:gf_cb_exp @2f5a0
++__math_oflowf
+__wrap_func_001FF820 @2f6e0
 +dcload_unlink
-dc_meshcull_skin_test @38a00
+dc_vu1n_init_same @2f780
++_ZN14CD_CEntityUnitD2Ev
+gs_pvr_vu_fuse_done @2f860
++dc_hw_report
+__wrap_func_005D46C0 @2f940
+dc_cri_adxps2_lock @30780
++_read_r
+__wrap_func_0067B5B0 @30840
+dc_vu1_native.o:ta_conv_fb @30d80
++strtoul
+__wrap_func_00109E00 @30f40
++syscall_gdrom_check_drive
+memmove @31040
++biosfont.o:bfont_lock
+gs_pvr.o:us_del @311a0
++fb_console.o:fb_read_buffer
+dc_meshcull.o:mc_census @312c0
++findfp.o:stdio_exit_handler
+dc_gamefast.o:gf_csd_tree @31380
+dc_meshcull.o:mc_decide @31680
+dc_gamefast.o:sap_mindn_2 @317e0
+dc_vu1.o:sd_try @318c0
 +wide_ind.o:W_func_0017A780
-dc_gamefast.o:gf_ee_divf @38b20
-+iswspace
-dc_vu1n_sd_nc @38b80
-dc_cri_adxps2_lock @3a340
-+cdrom_read_sectors
-dc_cri_adxps2_unlock @3a400
-__wrap_func_00537210 @3a4c0
-dc_vu1n_sph_out @3a500
+__wrap_func_005CABB0 @31dc0
++_ZN18CD_ObjectGeneratorD2Ev
+dc_mips_rt.o:resolve_slow @32e00
+dc_sd.o:sd_c7a466da @33280
++_ZN17CD_GimCommonFloorD2Ev
+__wrap_func_00636AB0 @33920
+dc_heapshadow.o:hs_hdel @346a0
++wide_ind.o:W_func_001C4F40
+dc_vu1_native.o:nb_d8dd38e2 @347a0
++genwait_wake_one
+dc_drawsub.o:ds_mul @35020
+dc_gamefast.o:sap_maxup_0.constprop.0 @350a0
+__wrap_func_005380D0 @35140
 +dcload_readdir
-dc_vu1n_ta_iv @3a600
-gs_pvr.o:vertex_kick @3a6a0
-+wide_ind.o:W_func_001612C0
-__wrap_func_005465C0 @3bb60
-__wrap_func_006C3450 @3bdc0
-+fs_dcload.o:fs_dcload_tell
-dc_vu1n_sd_skin @3c060
-dc_sd.o:sd_near @3d900
-dc_gamefast.o:sap_maxdn_0.constprop.0 @3e8c0
-+fs_dcload.o:fs_dcload_rewinddir
-dc_strip.o:rows @3e980
-dc_vu1_native.o:ta_iv_fuse @3ec60
-__wrap_func_005CABB0 @3f300
-+__newlib_lock_init_recursive
-dc_vu1_native.o:lib_emit @40340
-+nmmgr_get_list
-__wrap_func_00636AB0 @41aa0
-gs_pvr.o:clut_upl @42820
-irq_handle_exception @428e0
+thd_schedule @35200
 +__wrap_func_005290F0
-dc_vu1_native.o:lib_clip @42a40
-+timer_primary_set_callback
-dc_prof.o:prof_isr @442a0
-+maple_queue.o:maple_wait_frame_lock
-__wrap_func_001FF1D0 @44500
-dc_hud.o:vbl @44560
+dc_cri_adx_step @35560
+gs_pvr.o:list_ready @356a0
++iswspace
+genwait.o:genwait_wake_thd_cnt @359a0
+dc_nnmat.o:nm_send @35b00
+gs_pvr_vu_end_iv @35b60
++sq_set16
+__wrap_func_0052AF30 @35d80
++cdrom_read_sectors
+dc_memfast_cpy @366a0
 +dcload_rewinddir
-__wrap_func_00516C70 @45100
-+_malloc_r
-dc_ps2k_thread.o:thread_slow.isra.0 @451e0
+dc_ps2k_thread.o:thread_slow.isra.0 @36780
 +dcload_link
-func_00659128 @46c00
-func_006B87A0 @46ce0
-func_00286560 @46e60
-func_0067AFC8 @46ea0
-func_006A81F0 @46f60
-func_00688AB0 @47100
-CsdmRCPtr_Assign @472c0
-func_00688B18 @47320
-func_00537E30 @474c0
-func_006B00C0 @47540
-func_006AB9A8 @47620
-func_00286520 @476c0
-func_00217440 @47700
-func_006B8430 @477e0
-func_00677BB0 @47ce0
-func_006B47D0 @47f80
-func_006A9DB8 @48020
-func_006B95A8 @480a0
-func_006B0140 @48140
-func_006B5988 @484c0
-func_006B4888 @485c0
-func_00516E20 @48740
-func_006A4AF8 @487a0
-func_00517DF0 @488a0
-func_00658C98 @488e0
-func_006B7B48 @48960
-func_0067EBC0 @48a80
-func_00688A58 @48bc0
-func_006B2690 @48d40
-func_00688D68 @494c0
-func_006AD1C8 @49680
-func_006C42E0 @49880
-func_005189D0 @49960
-func_0065B0C0 @49a20
-func_00517F30 @49b00
-func_006A27A0 @49b80
-func_006A8550 @49c00
-func_002865A0 @49da0
-func_0054A4D0 @49ee0
-func_006A2778 @49f20
-func_0066E350 @49fc0
-func_001ED7D0 @4a7a0
-func_00686360 @4a7e0
-func_00679C78 @4a840
-func_006BDF60 @4a900
-func_006B8F98 @4a940
-func_00504B30 @4ab80
-func_006B01D8 @4acc0
-func_00658B58 @4ad60
-func_006A9D90 @4ade0
-func_006A9A98 @4aea0
-func_006BD128 @4b300
-func_002862A0 @4b3a0
-func_006C5400 @4b720
-func_006B0208 @4b860
-func_006C0CD0 @4ba60
-func_006A9230 @4bcc0
-func_006A3520 @4bd00
-func_006A34F8 @4be60
-func_006B9378 @4bf20
-func_006B2BA0 @4bfa0
-func_000FEA60 @4c040
-func_006C0E90 @4c080
-func_006624F0 @4c1c0
-func_0065B188 @4c200
-func_006BD0C8 @4c2a0
-func_006624A0 @4c360
-func_00689188 @4c3c0
-func_00688688 @4c440
-func_002864C0 @4c4a0
-func_001FA490 @4c4c0
-func_00518310 @4c4e0
-func_006A5430 @4c940
-func_006B0878 @4c9e0
-func_006A9F30 @4ca80
-func_00683A68 @4cb20
-func_006AD1A0 @4ee20
-func_006B2BC8 @4eec0
-func_00679308 @4f060
-func_006A61B8 @4f120
-func_00677F48 @4f2e0
-bss:gs_pvr.o:dtm @5000
-bss:dc_heapshadow.o:hp @5040
-bss:dc_strip.o:SL @5160
-bss:gs_pvr.o:rcu @5200
-bss:gs_pvr.o:scn @5220
-bss:gs_pvr.o:ub0 @5520
-bss:dc_vu1.o:vif @5760
-bss:gs_pvr.o:gif @57c0
-bss:gs_pvr.o:c8lut @5800
-bss:pvr_ta.o:ta_freec @5900
-bss:pvr_ta.o:zk_c @5940
-bss:gs_pvr.o:seg_scn @5980
-bss:gs_pvr.o:us @59e0
-bss:gs_pvr.o:cur @5c40
-bss:gs_pvr.o:ictx @5d20
-bss:gs_pvr.o:park_hd @5d60
-bss:dc_meshcull.o:mc_rep @5da0
-bss:gs_pvr.o:fk @5de0
-bss:gs_pvr.o:vb @5e40
-bss:gs_pvr.o:S @5e80
-bss:dc_vu1.o:nm_tmp @5f80
-bss:dc_vu1n_fb_last @6320
-bss:gs_pvr.o:lw @6360
-bss:dc_vu1n_fb_k @6480
-bss:dc_vu1.o:sd_pm @6560
-bss:dc_vu1 @65a0
-bss:gs_pvr.o:uo @a820
-bss:iop_env.o:reg @aa60
-bss:pvr_ta.o:tv @ab20
-bss:dc_vmem.o:reg @abe0
-bss:dc_rna.o:obj @bae0
-bss:gs_pvr.o:dbh @bee0
-bss:dc_vu1_native2.o:em_hist @c0e0
-bss:dc_ps2k_sys.o:buffer.8 @c2a0
-bss:dc_vu1_native.o:fb_pv @102a0
-bss:gs_pvr.o:vq @102e0
-bss:dc_vu1_stats @10340
-bss:dc_vu1_native.o:wc @103c0
-bss:gs_pvr.o:bm @10400
-bss:gs_pvr.o:uhv @10440
-bss:gs_pvr.o:ib @10560
-bss:wide_ind.o:dc_wmemo @119a0
-bss:gs_pvr.o:vh @121a0
-bss:gs_pvr.o:vfm @122a0
-bss:dc_vmem.o:xw @122e0
-bss:dc_overlay.o:res @132e0
-bss:gs_pvr_tex_stats @134e0
-bss:gs_pvr.o:uset @144a0
-bss:dc_vu1.o:seg_at0 @145c0
-bss:gs_pvr.o:uz @149c0
-bss:maple_state @14a00
-bss:dc_ps2k_thread.o:lz @14aa0
-bss:pvr_state @14ae0
-bss:ta_opb_tile @14d00
-bss:gs_pvr.o:zc @15420
-bss:dc_ps2hw.o:st @15460
-bss:gs_pvr.o:tg @158c0
-bss:dc_prof.o:stp @15ba0
-bss:dc_vu1_native.o:sph @16020
-bss:dc_vmem.o:xs @16300
-bss:irq.o:irq_handlers @16340
-bss:dc_rmemo @16540
-bss:dc_sd.o:lbuf @18540
-bss:dc_vmem.o:xm @18a40
-bss:gs_pvr.o:ub1 @1aa40
-bss:ta_opb_pool @1ac80
-bss:dc_ps2k_thread.o:thr @1b3a0
-bss:gs_pvr.o:upl @1d7a0
-bss:gs_pvr.o:park @228a0
-bss:gs_pvr.o:rcp @240a0
-bss:dc_vu1.o:mpg_cw @260a0
-bss:dc_strip.o:l.0 @2a0a0
-bss:iop_dm @2a1e0
-bss:gs_pvr.o:views @2a6a0
-bss:dc_meshcull_st @32aa0
-bss:dc_strip.o:V.5 @32ae0
-bss:dc_strip.o:mb.2 @32fc0
-bss:dc_vu1_native2.o:nc_iv @336c0
-bss:gs_pvr.o:rc_s @33b20
-bss:genwait.o:slpque @33b60
-bss:gs_pvr.o:alut_p @33f60
-bss:gs_pvr.o:bme @34060
-bss:gs_pvr.o:uu @35860
-bss:dc_vu1_prog_calls @358a0
-bss:gs_pvr.o:pb @360a0
-bss:dc_prof.o:scs @366a0
-bss:dc_sd.o:sd_iv @36ac0
-bss:dc_vu1_native2.o:em_a @36e00
-bss:dc_vu1_native.o:bk_rec @36ea0
-bss:ta_pool @37200
-bss:dc_dma.o:eng @57200
-bss:gs_pvr.o:segs @58240
-bss:dc_vu1_native.o:bk_h @58b40
-bss:dc_vu1.o:sd_sm @58b60
-bss:ta_chunk @58b80
-bss:dc_hud.o:ent @58c40
-bss:gs_pvr.o:rcx @5ac40
-bss:dc_vu1n_ivb @5c440
-bss:dc_vu1.o:seg_at @5eee0
-bss:dc_csdmemo.o:cs @5fee0
-bss:dc_gamefast.o:cam.0 @5ff20
-bss:dc_vu1_native.o:bk_p2 @5ff40
-bss:gs_pvr.o:park_nx @5ff80
-bss:gs_pvr.o:rs @60020
-bss:dc_sd.o:nbuf @622a0
-bss:dc_vu1.o:sd_fn @63da0
-bss:dc_meshcull_census @645c0
-bss:dc_strip.o:lb.1 @64740
-bss:dc_rna.o:rmt @64e40
+__wrap_func_002896A0 @38180
++nan
+dc_dbgio.o:pump @384e0
++dcmv_audio_clock_us
+dc_vu1_native.o:lib_clip @38580
++nmmgr_get_list
+func_006C0E90 @39e00
+func_00286520 @39f40
+func_006BD128 @39f60
+func_00517F30 @3a000
+func_006A81F0 @3a080
+func_006A2778 @3a220
+func_006B7B48 @3a2c0
+func_005189D0 @3a3e0
+func_00504B30 @3a4a0
+func_006B01D8 @3a5c0
+func_006A4AF8 @3a660
+func_006B0140 @3a780
+func_006AD1C8 @3ab00
+func_00679308 @3ad00
+func_006B2690 @3adc0
+func_006AD1A0 @3b540
+func_006C42E0 @3b5e0
+func_00217440 @3b6c0
+func_006BDCB0 @3b780
+func_0054A4D0 @3b900
+func_002865A0 @3b940
+func_00683A68 @3baa0
+func_0059DF30 @3dda0
+func_00688AB0 @3de20
+func_006A61B8 @3dfe0
+func_0066E350 @3e1a0
+func_00659128 @3e980
+func_006B4888 @3ea60
+func_006624A0 @3ebe0
+func_00689188 @3ec40
+func_006B95A8 @3ecc0
+CsdmRCPtr_Assign @3ed60
+func_002864C0 @3edc0
+func_006B87A0 @3ee00
+func_006A3520 @3ef80
+func_006624F0 @3f0e0
+func_00686360 @3f120
+func_0067EBC0 @3f160
+func_006C0CD0 @3f2c0
+func_00677F48 @3f520
+func_006A9F30 @3f600
+func_006A8550 @3f6a0
+func_006A5430 @3f840
+func_006A9230 @3f8e0
+func_006B8F98 @3f920
+func_006B0208 @3fb60
+func_0065B188 @3fd60
+func_006B00C0 @3fe00
+func_000FEA60 @3ff00
+func_006A9D90 @3ff40
+func_00517DF0 @3ffe0
+func_00537E30 @40020
+func_001ED7D0 @400a0
+func_006BDF60 @400e0
+func_006A9DB8 @40120
+func_00677BB0 @401a0
+func_006C5400 @40440
+func_006B47D0 @40580
+func_006BD0C8 @40620
+func_00658B58 @406e0
+func_006A34F8 @40760
+func_006B2BC8 @40800
+func_006A9A98 @409a0
+func_0065B0C0 @40e00
+func_00688FB8 @40ee0
+func_006B9378 @41000
+func_00658C98 @41080
+func_006AB9A8 @41100
+func_00688688 @411a0
+func_00679C78 @41200
+func_00286560 @412a0
+func_0067AFC8 @412e0
+func_00518310 @413a0
+func_002862A0 @41800
+func_006B8430 @41b80
+func_00688B18 @42080
+func_00516E20 @42220
+func_00688D68 @42280
+func_001FA490 @42460
+func_00688A58 @42480
+func_006B5988 @42600
+func_006A27A0 @42700
+bss:dc_heapshadow.o:hp @5000
+bss:gs_pvr.o:ictx @5120
+bss:gs_pvr.o:dbh @5140
+bss:dc_strip.o:SL @5340
+bss:dc_vmem.o:xs @53e0
+bss:dc_meshcull_st @5420
+bss:dc_vu1_native.o:sph @5440
+bss:gs_pvr.o:uu @54e0
+bss:dc_vmem.o:reg @5520
+bss:gs_pvr.o:gif @6420
+bss:genwait.o:slpque @6460
+bss:dc_vu1n_fb_last @6860
+bss:pvr_ta.o:zk_c @68a0
+bss:gs_pvr.o:vfm @68e0
+bss:pvr_state @6920
+bss:gs_pvr.o:ub1 @6b60
+bss:pvr_ta.o:tv @6e20
+bss:dc_meshcull.o:mc_rep @6ee0
+bss:gs_pvr.o:fk @6f20
+bss:dc_vu1 @6fa0
+bss:dc_vu1.o:mpg_c @b220
+bss:gs_pvr.o:ub0 @b2e0
+bss:dc_overlay.o:res @b5a0
+bss:dc_dma.o:eng @b7a0
+bss:gs_pvr.o:vq @c7e0
+bss:gs_pvr.o:segs @c840
+bss:dc_strip.o:l.0 @da40
+bss:gs_pvr.o:dtm @db80
+bss:dc_vu1_native.o:bk_p2 @dbc0
+bss:gs_pvr.o:pb @dc00
+bss:gs_pvr.o:alut_p @e200
+bss:gs_pvr.o:vb @e320
+bss:dc_strip.o:mb.2 @e360
+bss:dc_sd.o:sd_iv @ea80
+bss:dc_vu1.o:seg_at @edc0
+bss:dc_vu1.o:seg_at0 @fdc0
+bss:dc_ps2hw.o:st @101c0
+bss:dc_csdfast.o:cs_fr @10620
+bss:maple_state @10740
+bss:dc_prof.o:stp @107e0
+bss:dc_hud.o:bm @10c60
+bss:dc_vu1n_fb_k @110a0
+bss:dc_strip.o:V.5 @11180
+bss:gs_pvr.o:c8lut @116e0
+bss:dc_vu1_native.o:wc @117e0
+bss:gs_pvr.o:cur @11820
+bss:gs_pvr.o:scn @11900
+bss:gs_pvr.o:uo @11c00
+bss:gs_pvr.o:zc @11ec0
+bss:ta_opb_tile @11f00
+bss:dc_vu1.o:vif @12620
+bss:dc_vu1.o:nm_tmp @12680
+bss:irq.o:irq_handlers @12ba0
+bss:gs_pvr.o:S @12da0
+bss:gs_pvr.o:us @12ea0
+bss:dc_strip.o:lb.1 @13160
+bss:dc_rna.o:obj @13860
+bss:ta_pool @13c60
+bss:gs_pvr.o:tg @33c60
+bss:dc_vu1_native.o:off_guess @33f40
+bss:dc_vu1_stats @33f80
+bss:dc_vu1n_ivb @33fe0
+bss:dc_ps2k_sys.o:buffer.8 @36a80
+bss:gs_pvr.o:uset @3aa80
+bss:dc_vu1_prog_calls @3abe0
+bss:dc_meshcull_census @3b3e0
+bss:dc_hud.o:row_all.1 @3b560
+bss:cri_adxt_dc.o:g_slot @3b7c0
+bss:dc_vu1.o:sd_fn @3c0e0
+bss:ta_cur @3c8e0
+bss:gs_pvr.o:vh @3c940
+bss:ta_chunk @3ca40
+bss:ta_opb_pool @3cb00
+bss:dc_rna.o:rmt @3d220
+bss:gs_pvr.o:seg_scn @416c0
+bss:pvr_ta.o:ta_freec @41720
+bss:gs_pvr.o:rs @41760
+bss:dc_heapshadow.o:hs @45960
+bss:dc_prof.o:scs @459a0
+bss:dc_hud.o:ent @45da0
+bss:dc_csdmemo.o:cs @47dc0
+bss:dc_ps2k_thread.o:thr @47e00
+bss:gs_pvr.o:rc_s @4a200
+bss:gs_pvr.o:upl @4a240
+bss:dc_vu1.o:mpg_cw @50540
+bss:wide_ind.o:dc_wmemo @54540
+bss:gs_pvr.o:rcp @54d40
+bss:iop_dm @57d40
+bss:dc_ps2k_thread.o:lz @58200
+bss:dc_gamefast.o:cam.0 @58240
+bss:gs_pvr_tex_stats @58260
+bss:gs_pvr.o:uz @582e0
+bss:iop_env.o:reg @58340
+bss:gs_pvr.o:views @58400
+bss:dc_vu1.o:c.0 @60800
+bss:gs_pvr.o:uhv @60ba0
+bss:dc_rmemo @60d00
+bss:gs_pvr.o:geo @62d00
+bss:dc_vmem.o:xm @62d40

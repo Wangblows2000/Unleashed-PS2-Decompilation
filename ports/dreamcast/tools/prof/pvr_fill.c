@@ -1,9 +1,11 @@
 /* pvr_fill.c: estimated PVR2 (CLX2) render time of one captured picture, per scene and per list. Host tool.
- *   cc -O2 -o build-input/pvr_fill tools/prof/pvr_fill.c -lm && build-input/pvr_fill [-t N] [-p PREFIX] FILE.tad...
+ *   cc -O2 -o build-input/pvr_fill tools/prof/pvr_fill.c -lm && build-input/pvr_fill [-t N] [-p PREFIX] [-c 0|1] FILE.tad...
  * Input: NAME.tad of a Flycast core with tools/flycast/0007-ta-dump.patch (pads: tests/pvr/fill_pads.sh): the TA data and
  * PVR registers of every scene of a picture + VRAM. No emulator time is used: every tile is rasterised here and counted.
  * -p writes PREFIX<scene>.ppm, each scene as this tool sees it (nearest texel, no fog): a check that the TA data was understood.
  * (A scene that samples a render target is black: the core keeps those outside VRAM.)
+ * -c 0 / -c 1: a scene that starts with a copy of the target (a mid-frame cut, gs_pvr.c batch_flush) goes on from the colours of
+ * the scene before it; -c 1 also from its depth, as on the GS. Pixels that differ between the two PPMs are the cut's fault.
  *
  * Constants. [D] documented, [V] vendor / press figure, [G] guess (no public measurement found); "worst" uses the 2nd value.
  *  clock        100 MHz [D: Dreamcast system architecture, KOS dc/pvr.h]. VRAM 64 bit x 100 MHz = 8 bytes/clock peak [D].
@@ -38,7 +40,8 @@ static uint8_t *vram; static uint32_t vram_n;
 static const uint32_t *reg;
 static uint32_t R(uint32_t a) { return reg[a >> 2]; }
 static draw_t *dr; static int nd, cd; static tri_t *tr; static int nt, ct; static obj_t *ob; static int no, co;
-static int topn = 10; static const char *ppm;
+static int topn = 10, carry = -1; static const char *ppm;
+static float kz[640 * 512]; static uint32_t kc[640 * 512];   /* -c: depth and colour the last scene left */
 
 static uint32_t vr32(uint32_t a) {   /* 32-bit area address -> the capture's 64-bit area layout (the two 4 MiB banks interleave) */
     const uint32_t bank = a >> 22 & 1, o = (a & 0x3FFFFC) * 2 + bank * 4; uint32_t v; memcpy(&v, vram + (o & (vram_n - 1)), 4); return v;
@@ -213,6 +216,8 @@ static scn_t scene(int si, const char *name) {
     const int TW = gw / 32, TH = gh / 32, presort = R(0x7C) >> 21 & 1 ? vr32((R(0x2C) & 0x7FFFFC) + 24) >> 29 & 1 /* 6-word entries; the first is KOS's dummy tile */ : R(0x98) & 1; float zb[1024]; int own[1024]; uint32_t col[1024];
     uint32_t *fb = ppm ? calloc((size_t)(gw * gh), 4) : NULL; setup_t *su = malloc(sizeof *su * (size_t)(nt + 1)); int *tl = malloc(sizeof(int) * (size_t)(nt + 1));
     for (int i = 0; i < nt; i++) su[i] = setup(&tr[i]);
+    /* the copy (gs_pvr.c emit_bg): first draw, opaque, depth always, not written, stride texture */
+    const int go = carry >= 0 && si && nd && gw <= 640 && gh <= 512 && dr[0].list == 0 && dr[0].isp >> 29 == 7 && dr[0].isp >> 26 & 1 && dr[0].pcw & 8 && dr[0].tcw >> 25 & 1;
     for (int i = 0; i < nd; i++) { S.draws[LI(dr[i].list)]++; S.tri[LI(dr[i].list)] += dr[i].ntri; }
     for (int ty = 0; ty < TH; ty++) for (int tx = 0; tx < TW; tx++) {
         const int X0 = tx * 32, Y0 = ty * 32; double li[3][2] = { { 0 } }, lt[3][2] = { { 0 } };
@@ -227,9 +232,9 @@ static scn_t scene(int si, const char *name) {
             tl[n++] = i;
             const double r = fmin(ceil(tr[i].y1), Y0 + 32) - fmax(floor(tr[i].y0), Y0), c = fmax(SETUP, r); li[LI(d->list)][0] += c; li[LI(d->list)][1] += SETUP + 32; d->ispc += c;
         }
-        for (int i = 0; i < 1024; i++) { zb[i] = 0; own[i] = -1; col[i] = 0xFF000000u; }
+        for (int i = 0; i < 1024; i++) { const int g = (Y0 + (i >> 5)) * gw + X0 + (i & 31); zb[i] = go && carry ? kz[g] : 0; own[i] = -1; col[i] = go ? kc[g] : 0xFF000000u; }
         /* opaque: depth of all, then one shade per pixel */
-        for (int k = 0; k < n; k++) { const tri_t *t = &tr[tl[k]]; draw_t *d = &dr[t->d]; if (LI(d->list) != 0) continue;
+        for (int k = 0; k < n; k++) { const tri_t *t = &tr[tl[k]]; draw_t *d = &dr[t->d]; if (LI(d->list) != 0 || (go && !t->d)) continue;
             for (int y = 0; y < 32; y++) { if (t->y1 < Y0 + y || t->y0 > Y0 + y + 1) continue;
                 for (uint32_t m = mask_row(t, X0, Y0 + y + .5); m; m &= m - 1) { const int x = __builtin_ctz(m), q = y * 32 + x; const float z = (float)EV(su[tl[k]].z, X0 + x + .5, Y0 + y + .5);
                     d->cov++; S.cov[0]++; if (zpass(d->isp >> 29, z, zb[q])) { if (!(d->isp >> 26 & 1)) zb[q] = z; own[q] = tl[k]; } } } }
@@ -260,11 +265,12 @@ static scn_t scene(int si, const char *name) {
         double a = 0, b = 0, c = 0, e = 0;
         for (int l = 0; l < 3; l++) { a += li[l][0]; b += lt[l][0]; c += li[l][1]; e += lt[l][1]; S.l[l][0] += fmax(li[l][0], lt[l][0]) / MHZ; S.l[l][1] += (li[l][1] + lt[l][1]) / MHZ; }
         S.est += (fmax(a, b) + TILEOVH + 256) / MHZ; S.worst += (c + e + TILEOVH + 256) / MHZ; S.tile += (TILEOVH + 256) / MHZ;
+        if (carry >= 0 && gw <= 640 && gh <= 512) for (int q = 0; q < 1024; q++) { const int g = (Y0 + (q >> 5)) * gw + X0 + (q & 31); kz[g] = zb[q]; kc[g] = col[q]; }
         if (fb) for (int q = 0; q < 1024; q++) fb[(Y0 + (q >> 5)) * gw + X0 + (q & 31)] = col[q];
     }
     printf("%-14s %2d %s %3dx%-3d | est %6.2f worst %6.2f ms | OP %5.2f/%5.2f PT %5.2f/%5.2f TR %5.2f/%5.2f tile %4.2f | tris %ld/%ld/%ld objs*tiles %ld | shaded px / screen %.2f/%.2f/%.2f depth-tested %.2f/%.2f/%.2f, deepest TR %d%s\n",
            name, si, rtt ? "rtt" : "fb ", W, H, S.est, S.worst, S.l[0][0], S.l[0][1], S.l[1][0], S.l[1][1], S.l[2][0], S.l[2][1], S.tile, S.tri[0], S.tri[1], S.tri[2], S.objt,
-           S.px[0] / (double)(W * H), S.px[1] / (double)(W * H), S.px[2] / (double)(W * H), S.cov[0] / (double)(W * H), S.cov[1] / (double)(W * H), S.cov[2] / (double)(W * H), S.maxl, presort ? "" : " AUTOSORT");
+           S.px[0] / (double)(W * H), S.px[1] / (double)(W * H), S.px[2] / (double)(W * H), S.cov[0] / (double)(W * H), S.cov[1] / (double)(W * H), S.cov[2] / (double)(W * H), S.maxl, presort ? go ? " CUT" : "" : " AUTOSORT");
     if (fb) { char pn[512]; snprintf(pn, sizeof pn, "%s%d.ppm", ppm, si); FILE *f = fopen(pn, "wb"); if (!f) { perror(pn); exit(1); } fprintf(f, "P6\n%d %d\n255\n", gw, gh); for (int i = 0; i < gw * gh; i++) { fputc(fb[i] >> 16, f); fputc(fb[i] >> 8, f); fputc(fb[i], f); } fclose(f); free(fb); }
     free(su); free(tl);
     return S;
@@ -289,7 +295,7 @@ static void top(void) {
 }
 int main(int argc, char **argv) {
     int a = 1;
-    for (; a < argc && argv[a][0] == '-'; a += 2) { if (!strcmp(argv[a], "-t")) topn = atoi(argv[a + 1]); else if (!strcmp(argv[a], "-p")) ppm = argv[a + 1]; else { fprintf(stderr, "usage: pvr_fill [-t N] [-p PREFIX] FILE.tad...\n"); return 2; } }
+    for (; a < argc && argv[a][0] == '-'; a += 2) { if (!strcmp(argv[a], "-t")) topn = atoi(argv[a + 1]); else if (!strcmp(argv[a], "-p")) ppm = argv[a + 1]; else if (!strcmp(argv[a], "-c")) carry = atoi(argv[a + 1]); else { fprintf(stderr, "usage: pvr_fill [-t N] [-p PREFIX] [-c 0|1] FILE.tad...\n"); return 2; } }
     tc[0].n = 32; tc[0].pen = 6; tc[1].n = 8; tc[1].pen = 8;
     for (; a < argc; a++) {
         FILE *f = fopen(argv[a], "rb"); if (!f) { perror(argv[a]); return 1; }

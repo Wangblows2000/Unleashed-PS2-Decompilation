@@ -8,6 +8,7 @@
 #include "dc_stats.h"
 #include "dc_gfx_policy.h"
 #include "../platform/dc_hwwatch.h"
+#include "../platform/dc_resolve_memo.h"
 
 /* ---- game draw dispatch: DisplayerBase_vfunc01 (0x000D28B0) ----
  * The displayer lists (DisplayerList_vfunc02 0x000D2EB0) call every registered displayer's v1 once per drawn frame;
@@ -121,8 +122,22 @@ static int skip_owner(uint32_t disp, int *hi) {
 #define DC_GFX_ARGS uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, \
     float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19
 #define DC_GFX_PASS a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19
-/* func_000D28B0 is an alias of DisplayerBase_vfunc01 in build/game/syms.ld: wrapping the name covers both */
-extern uint32_t __real_DisplayerBase_vfunc01(DC_GFX_ARGS);
+/* DisplayerBase's v1 itself (func_000D28B0, an alias of the name in build/game/syms.ld: wrapping the name covers both;
+ * decomp src/families/w15_pmf_call_target_unless_flags.cpp): the owner at +0x28, unless it is 0 or its u16 flags at +4 have 1 or
+ * 0x10, gets the MW member pointer at +0x1C {this delta, vtable offset (< 0: plain function), function or vptr offset}
+ * called with the displayer. */
+extern void *mips_resolve(uint32_t);
+typedef uint32_t (*disp_fn)(DC_GFX_ARGS);
+#define DISP_CALL(fn, x, y) (fn)(x, y, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)
+static inline disp_fn disp_resolve(uint32_t a) { void *f = a ? dc_rmemo_get(a) : 0; return (disp_fn)(f ? f : mips_resolve(a)); }
+static inline uint32_t disp_base(uint32_t d) {
+    const uint32_t own = rd32(d + 0x28);
+    if (!own || (*(volatile uint16_t *)(uintptr_t)(own + 4) & 0x11)) return 0;
+    const uint32_t self = own + rd32(d + 0x1C), vo = rd32(d + 0x20);
+    uint32_t f = rd32(d + 0x24);
+    if ((int32_t)vo >= 0) f = rd32(rd32(self + f) + vo);
+    return DISP_CALL(disp_resolve(f), self, d);
+}
 static uint32_t tdep; static uint64_t tsub[8];   /* nested draws: elapsed time of the children per open level */
 
 /* ---- frame skip (options menu "Frame Skip") ----
@@ -191,25 +206,49 @@ int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its
     return r;
 }
 
-uint32_t __wrap_DisplayerBase_vfunc01(DC_GFX_ARGS) {
+static inline __attribute__((always_inline)) uint32_t disp_draw(uint32_t a0) {
     int hi;
     fs_calls++;
     if (fs_now) return 0;
     const uint32_t outer = dc_nncull_chip;
     if (skip_owner(a0, &hi)) { dc_nncull_chip = outer; return 0; }
     if (!timing || hi < 0 || tdep >= 8) {
-        const uint32_t v = __real_DisplayerBase_vfunc01(DC_GFX_PASS);
+        const uint32_t v = disp_base(a0);
         dc_nncull_chip = outer;
         return v;
     }
     const uint64_t ts = timer_ns_gettime64();
     tsub[tdep++] = 0;
-    const uint32_t r = __real_DisplayerBase_vfunc01(DC_GFX_PASS);
+    const uint32_t r = disp_base(a0);
     dc_nncull_chip = outer;
     const uint64_t el = timer_ns_gettime64() - ts;
     hist[hi].ns += el - tsub[--tdep];
     if (tdep) tsub[tdep - 1] += el;
     return r;
+}
+uint32_t __wrap_DisplayerBase_vfunc01(uint32_t a0) { return disp_draw(a0); }
+/* func_000D2E10 (list): the walk that calls them (11 lists, 124-140 displayers an update; decomp
+ * src/gameplay/DisplayerList_vfunc01_000D2E10.cpp): unless the list's flag bit 0 (+4) is set, for every node from
+ * +0x1C on (next +0x10) without flag bit 0 (+4): D_00872C68 = how many nodes with the same key (+8) came just before,
+ * then its v1 (vptr +0x18, slot +0xC); a DisplayerBase one is run in place instead of through two resolved calls. v0: the last call's. */
+#define D_LIST_RUN 0x00872C68u
+/* the slot word is the linked address (tools/make_psdata.py --fnptr; --wrap resolves this reference and that one alike);
+ * the PS2 address stays only in words outside the link's list */
+#define DISP_BASE_V1 0x000D28B0u
+extern uint32_t DisplayerBase_vfunc01(uint32_t);
+uint32_t __wrap_func_000D2E10(uint32_t a0) {
+    uint32_t n = rd32(a0 + 0x1C), last = ~0u, v0 = 0;
+    *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = 0;
+    if (rd32(a0 + 4) & 1) return 0;
+    for (; n; n = rd32(n + 0x10)) {
+        if (rd32(n + 4) & 1) continue;
+        const uint32_t k = rd32(n + 8);
+        *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = k != last ? 0 : rd32(D_LIST_RUN) + 1;
+        last = k;
+        const uint32_t f = rd32(rd32(n + 0x18) + 0xC);
+        v0 = f == (uint32_t)(uintptr_t)DisplayerBase_vfunc01 || f == DISP_BASE_V1 ? disp_draw(n) : DISP_CALL(disp_resolve(f), n, 0);
+    }
+    return v0;
 }
 
 /* ---- character shadow pass: skinned silhouette draws (render state 0x10000) ----
