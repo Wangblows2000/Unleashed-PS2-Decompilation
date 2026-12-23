@@ -891,9 +891,12 @@ stages; Cool Edge day 17, the others 0-5. Two causes:
 - l2_due in play: file pages this play has asked for, code used in this play, the next tier, the other file pages of the load, then head /
   microcode / rare pages run since the load, the warm tier. File pages filed in a load filled 30 of 32 slots of Cool Edge and were asked for 0-3
   times a play in 9 of 11 stages (night 0x4E 13-52, one play of Arid Sands 28); with all of them in front, the next tier was lost before the first update.
-- l2_move: a slot the textures take first hands its page to the slot of a page worth less (two VRAM copies, serial `moved`).
-- next_keep: once the stage list is pinned, the cold-rate thread reads a missing next page back into L2, one per 250 ms, a page a second time only into a spare slot, not urgent and without the
-  pager lock (dc_vmem.c dc_vm_frame_take / _give: one code frame is lent meanwhile). Serial `cold: next tier: page N read ahead`.
+- l2_move: a slot the textures take first hands its page to the slot of a page worth less (serial `moved`). The move checks
+  the page's sum, reads once more on a difference and drops a damaged slot.
+- next_keep / next_poll: once the stage list is pinned, the cold-rate thread queues the read of a missing next page, one at a time, and a later tick files it in L2: play_watch
+  (unpins, stage-end load, dc_cold_in_play) never waits for the disc. A page a second time only into a spare slot. It takes a code frame meanwhile (dc_vmem.c
+  dc_vm_frame_take / _give) and asks for a slot again after that, since the page of that frame is filed first. Not urgent, no pager lock: a page-in of the game goes first; of the
+  same page it is a second read. Serial `cold: next tier: page N read ahead`.
 
 **Replay** (17 loads and plays of 10 block logs, 25 frames, 26 slots, coldreplay.py): load 1135 copies / 107 disc -> 1080 / 108, play 1586 / 5 -> 995 / 3.
 Held out: an order made without the sweep's own page-in lines puts 29 of its 36 play page-ins into next or a pinned tier (Cool Edge 14 of 17; an earlier run of that route was in the input).
