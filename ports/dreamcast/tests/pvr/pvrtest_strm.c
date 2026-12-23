@@ -55,7 +55,9 @@
  * and none is rendered into a buffer it samples or over another target's picture (Flycast shows that one right, a console
  * does not): the displayed target's scene has to be sealed first here, where 17 has it last.
  * 31, 32: windows that change in every list, over three passes and over a cut: the picture, and no clip change behind a drawn strip.
- * 33: a streamed scene leaves the pool full, 5 to 9 entries of the opaque list's chunk but for: its copy to the display must have its background.
+ * 33: a streamed scene leaves the pool full, 5 to 9 entries of the opaque list's chunk but for: its copy to the display must have its background,
+ * and its depth masks must not reach the next frame (the ground's colour changes every frame). 34: the same room when a target that was only
+ * cleared is sampled by an open scene with masks: the sample shows, between the masks only (that scene is cut and keeps them).
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
@@ -498,11 +500,12 @@ static int case31(int c) {
     return bad;
 }
 static int left33;                       /* opaque entries left at the flip; -1: the pool was not full */
-static void frame33(void) {
+static void frame33(int odd) {
     ad1(FRAME_1, 10ull << 16); ad1(ZBUF_1, 280);
     ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); window(0, 639);
     ad1(PRMODECONT, 1); ad1(ALPHA_1, 0x44); test(ZGE);
-    strip(4, 0x80800000, 0, 0, 0, 640, 448, 2000);                                           /* blue ground */
+    strip(4, odd ? 0x80800000 : 0x80800080, 0, 0, 0, 640, 448, 2000);                        /* blue ground, magenta in every other frame */
+    strip(4, 0, 1, 440, 0, 640, 448, 60000);                                                 /* a mask */
     strip(4, 0x80008000, 0, 0, 100, 640, 300, 3000);                                         /* green */
     for (int i = 0; i < 400 && !ta_is_open; i++) strip(100, 0x800000FF, 0, 0, 0, 640, 56, 1000);   /* hidden, until the list streams */
     while (ta_room(TA_OP) < 40) strip(20, 0x800000FF, 0, 0, 0, 640, 56, 1000);
@@ -513,11 +516,42 @@ static void frame33(void) {
 }
 static int case33(void) {
     const uint32_t g0 = ta_guard_n; int set = 0;
-    for (int i = 0; i < 12; i++) { frame33(); set += left33 >= 5 && left33 < 10; vid_waitvbl(); }
+    for (int i = 0; i < 12; i++) { frame33(i & 1); set += left33 >= 5 && left33 < 10; vid_waitvbl(); }
     pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
-    const uint32_t a = px(320, L(50)), b = px(320, L(200)), c = px(320, L(400));
-    const int ok = set == 12 && near565(a, 0x80800000) && near565(b, 0x80008000) && near565(c, 0x80800000) && ta_guard_n == g0 && ta_last.flushes == 1;
-    printf("PVRSTRM: case 33 picture %04x %04x %04x entries left %d (%d of 12 frames) guard %u flushes %u: %s\n", (unsigned)a, (unsigned)b, (unsigned)c, left33, set,
+    const uint32_t a = px(320, L(50)), b = px(320, L(200)), c = px(320, L(400)), d = px(540, L(400));
+    const int ok = set == 12 && near565(d, 0x80800000) && near565(a, 0x80800000) && near565(b, 0x80008000) && near565(c, 0x80800000) && ta_guard_n == g0 && ta_last.flushes == 1;
+    printf("PVRSTRM: case 33 picture %04x %04x %04x %04x entries left %d (%d of 12 frames) guard %u flushes %u: %s\n", (unsigned)a, (unsigned)b, (unsigned)c, (unsigned)d, left33, set,
+           (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
+static void frame34(void) {
+    begin3(); target(t_fbp[1], 8);
+    giftag(2, 6, 2, 0x51);                                                                   /* the other target: cleared, nothing else */
+    for (int j = 0; j < 2; j++) { qw(0x80ull | (0x80ull << 32), 0x80ull << 32); qw((uint64_t)(2048 + j * 512) * 16 | ((uint64_t)(2048 + j * 448) * 16 << 32), 0); }
+    flush();
+    target(t_fbp[0], 10); test(ZGE);
+    strip(4, 0x80800000, 0, 0, 0, 640, 448, 2000);                                           /* blue ground */
+    strip(4, 0, 1, 0, 0, 200, 448, 60000); strip(4, 0, 1, 440, 0, 640, 448, 60000);          /* masks: window x 200-440 */
+    while (ta_room(TA_OP) < 40) strip(20, 0x800000FF, 0, 0, 0, 640, 56, 1000);
+    for (int i = 0; i < 2000 && ta_free_chunks(); i++) strip(100, 0x00FFFFFF, 1, 0, 0, 640, 56, 1000);
+    strip((int)ta_room(TA_OP) - 1 - 7, 0x800000FF, 0, 0, 0, 640, 56, 1000);
+    left33 = !ta_free_chunks() && !ta_cur.flushes ? (int)ta_room(TA_OP) : -1;
+    ad1(TEX0_1, (t_fbp[1] * 32ull) | (8ull << 14) | (10ull << 26) | (9ull << 30));
+    giftag(2, 6 | (1 << 4) | ABE | (1 << 8), 3, 0x531);                                       /* (translucent list: behind the masks) */
+    for (int i = 0; i < 2; i++) {
+        qw(0x80ull | (0x80ull << 32), 0x80ull | (0x80ull << 32)); qw((uint64_t)(i * 512 * 16) | ((uint64_t)(i * 64 * 16) << 32), 0);
+        qw((uint64_t)(2048 + i * 512) * 16 | ((uint64_t)(2048 + 100 + i * 64) * 16 << 32), 50000);
+    }
+    flush(); flip3();
+}
+static int case34(void) {
+    const uint32_t g0 = ta_guard_n; int set = 0;
+    for (int i = 0; i < 12; i++) { frame34(); set += left33 >= 5 && left33 < 10; vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    const uint32_t in = px(320, L(132)), out = px(100, L(132)), low = px(320, L(400));
+    const int ok = set == 12 && near565(in, 0x80008080) && near565(out, 0x80800000) && near565(low, 0x80800000) && ta_guard_n == g0 && ta_last.flushes == 1;
+    printf("PVRSTRM: case 34 sample %04x masked %04x ground %04x entries left %d (%d of 12 frames) guard %u flushes %u: %s\n", (unsigned)in, (unsigned)out, (unsigned)low, left33, set,
            (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
     dc_gs_pvr_report();
     return !ok;
@@ -562,7 +596,7 @@ int main(int argc, char **argv) {
     for (int c = 11; c < 15; c++) bad += case3(c);
     bad += case24();
     bad += case25(25, 0) + case25(25, 1) + case25(26, 1) + case25(27, 1);
-    bad += case28(28) + case28(29) + case28(30) + case31(31) + case31(32) + case33();
+    bad += case28(28) + case28(29) + case28(30) + case31(31) + case31(32) + case33() + case34();
     bad += case5(0) + case5(1);
     printf("PVRSTRM: %s\nPVRSTRM: done\n", bad ? "FAIL" : "PASS");
     for (;;) thd_sleep(100);

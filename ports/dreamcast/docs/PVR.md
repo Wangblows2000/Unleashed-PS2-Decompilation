@@ -513,10 +513,11 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
 - After a cut for want of room the next two scenes are read whole (`strm_last` ~0): a frame that fits when read is not cut twice.
 - A closed streamed scene keeps its pool entries until the batch is sent. A new scene that no draw asked for (the copy to the display at
   the flip, a flat capture) could then find 0 free chunks and lose its first strip and background: the display picture empty for a
-  frame. `seg_ensure` sends the batch first when fewer than 10 OP entries are left (nothing is cut: no scene is open, no depth masks are
-  carried). `PVR-GUARD: scene begun without its background`; `pvrtest_strm` case 33.
+  frame. `seg_ensure` sends the batch first when fewer than 10 OP entries are left (at the flip nothing is cut, and no depth masks go
+  into the copy or the next frame; another target's open scene is cut and takes its masks along). `PVR-GUARD: scene begun without its
+  background`; `pvrtest_strm` cases 33, 34.
 - Tests: `ta_pack.sh` (random scenes: header types, depth steps, depth pass; case 5: the room kept, frames after a cut), `pvrtest_strm`
-  cases 1, 24 to 27, 33. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
+  cases 1, 24 to 27, 33, 34. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
   room rule off, no depth step, step for one list only, `late_end` off, VU1 list not read again.
 
 Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):

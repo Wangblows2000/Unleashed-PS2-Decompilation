@@ -2014,8 +2014,13 @@ static int seg_ensure(int ti, int clear) {
     tgt_t *T = &tg[ti];
     if (cur_seg >= 0 && T->open >= 0 && seg_scn[cur_seg] == T->open) return 1;
     if ((T->open < 0 && nscn >= SCN_MAX) || nseg >= SEG_MAX) batch_flush(0);   /* tables full: submit, go on */
-    if (T->open < 0 && nscn && !ta_avail(TA_OP, 10)) batch_flush(1);   /* no room for emit_none and a background: a new scene that no
-                                                        * draw asked for (list_ready asks for more): the copy to the display, a flat capture */
+    if (T->open < 0 && nscn && !ta_avail(TA_OP, 10)) {   /* no room for emit_none and a background: a new scene that no draw asked for
+                                                        * (list_ready asks for more): the copy to the display, a flat capture */
+        int cut = zcarry;
+        for (int i = 0; i < nscn; i++) cut |= scn[i].order == 0;   /* another target's scene is open: cut, it takes its masks along */
+        batch_flush(1);
+        zcarry = cut;                                  /* none (the flip): no masks into the copy, nor into the next frame */
+    }
     seg_close();
     int si = T->open, created = 0;
     if (si < 0) {
@@ -3939,7 +3944,7 @@ static void batch_flush(int why) {   /* why: 0 scene / segment table full, 1 TA 
     batch_submit();
     ta_flush();
     batch_reset();
-    if (why != 3) zcarry = 1;   /* (3: no scene cut, none goes on) */
+    zcarry = 1;
     flushing = 0;
 }
 /* A texture does not fit in VRAM and deferred frees would make room, but they wait for frames to retire (frame
