@@ -3175,7 +3175,7 @@ static __attribute__((noinline)) void vu_consts(dc_vu1_ta_t *k) {   /* the state
     { const float ua = fk.ua, ub = fk.ub, va = fk.va, vb = fk.vb, uf = fk.uf, vf = fk.vf; const uint32_t u = gs.u, v = gs.v;
       k->fu0 = ua * ((float)(int32_t)u * uf) + ub; k->fv0 = va * ((float)(int32_t)v * vf) + vb; }   /* as PF_BODY mode 0 */
     k->zsub = fk.zsub; k->zmul = fk.zmul; k->zadd = fk.zadd;
-    k->fogmask = fk.fogmask; k->rgbor = fk.rgbor; k->alut = fk.alut; k->c8 = c8lut; k->mode = (uint32_t)fk.mode;
+    k->fogmask = fk.fogmask; k->rgbor = fk.rgbor; k->alut = fk.alut; k->c8 = c8lut; k->mode = (uint32_t)fk.mode; k->flat = !cur.textured;
     k->less = &ta_less[cur.list]; { const uint32_t c = cur.hdr.cmd; k->vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4); }   /* as ta_pack */
 }
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
@@ -3233,6 +3233,10 @@ int gs_pvr_vu_state(const uint32_t *tag) {
     const int ds = dirty;
     if (ds) { strip_end(); build_state(); }
     return cur.ok ? 1 + (ds != 0) : 0;
+}
+int gs_pvr_vu_depth(void) {                              /* dc_vu1_ta.h; the kernels' tags select context 1 */
+    const uint32_t te = (uint32_t)gs.test[0];
+    return (te >> 16 & 1) & (te >> 18 & 1) & ~(uint32_t)(gs.zbuf[0] >> 32) & 1;    /* ZTE, ZTST GEQUAL or GREATER, ZMSK 0 */
 }
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     int l = cur.list;

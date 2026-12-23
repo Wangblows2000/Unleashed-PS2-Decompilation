@@ -228,6 +228,47 @@ Rooftop Run, Arid Sands, Cool Edge play, a7 order -> now: 4513 -> 10, 4978 -> 9,
 16-28 ms of code copies an update with the old order. **No console run of this order yet.**
 Not run: the 14-stage sweep, story flow with results, bosses, water levels.
 
+## hw-playcode (2026-12-23): code pages read from the disc in stage play
+Bench discs (BENCH=1 PROF=0), Deck, Flycast with the GD-ROM latency model, one run each: emulator values, no console run, no ab.py pair.
+Before = 44f06b435 (pc0b, 4 stages) and the 14-stage sweep of 15a; after = pc2b (4 stages) and pc3b (stopped after Dragon Road). Page-ins, updates
+over 200 ms, their code page-in time and the worst update are of play from the countdown on; copies = code pages from VRAM over the stage. Load = `BENCH|` load s; freeze = last
+`slow:` line before `cold: play start`.
+
+| stage | code pages from disc | worst update ms | code page-in ms in updates > 200 ms | copies from VRAM | load s | freeze ms |
+|---|---|---|---|---|---|---|
+| Cool Edge day 0x0C | 17, 16 -> 4, 5 | 947, 1113 -> 605, 594 | 1862, 1840 -> 503, 634 | 2690, 2472 -> 324, 258 | 13.3, 15.0 -> 14.4, 14.6 | 1703, 3493 -> 2253, 2801 |
+| Windmill Isle day 0x06 | 5, 1 -> 0, 0 | 850, 223 -> 130, 132 | 773, 150 -> 0, 0 | 215, 263 -> 166, 118 | 11.5, 12.0 -> 11.2, 11.3 | 263, 1938 -> 263, 1961 |
+| Rooftop Run day 0x12 | 2 -> 1 | 280 -> 276 | 294 -> 147 | 131 -> 115 | 15.0 -> 14.7 | - |
+| Dragon Road 0x18 | 1, 2 -> 0, 0 | 428, 580 -> 439, 652 | 158, 294 -> 0, 0 | 124, 137 -> 134, 164 | 14.9, 15.6 -> 14.2, 16.1 | - |
+| night 0x4E | 2, 2 -> 0 | 733, 757 -> 756 | 290, 474 -> 0 | 193, 177 -> 242 | 15.6, 17.7 -> 18.2 | - |
+
+**Final state (1748f489f, pc6b: Cool Edge, Windmill Isle, night 0x4E in this order; the chain differs, so load and freeze do not compare one to one):**
+
+| stage | code pages from disc | worst update ms | code page-in ms in updates > 200 ms | copies from VRAM | load s | freeze ms |
+|---|---|---|---|---|---|---|
+| Cool Edge day 0x0C | 17, 16 -> 1 | 947, 1113 -> 302 | 1862, 1840 -> 135 | 2690, 2472 -> 192 | 13.3, 15.0 -> 13.0 | 1703, 3493 -> 2567 |
+| Windmill Isle day 0x06 | 5, 1 -> 0 | 850, 223 -> 126 | 773, 150 -> 0 | 215, 263 -> 213 | 11.5, 12.0 -> 13.4 | 263, 1938 -> 1230 |
+| night 0x4E | 2, 2 -> 0 | 733, 757 -> 762 | 290, 474 -> 0 | 193, 177 -> 181 | 15.6, 17.7 -> 17.5 | 2945, 3799 -> **5795** |
+
+**The 5.8 s freeze of night 0x4E** needs the stages before it (Cool Edge, Windmill Isle: pc6b); the same code going straight there takes 3.7 s. Like for like (one disc each side, 0x4E first, then Dragon Road 0x18, Deck, GD-ROM latency
+model, one run each, 44f06b435 -> ba2d7d86f):
+
+| | freeze ms | drive ms, commands | file re-reads ms | first long update of the load ms | load s |
+|---|---|---|---|---|---|
+| 0x4E | 3452 -> 3679 | 2368, 22 -> 2577, 23 | 0 -> 0 | - | 15.5 -> 15.5 |
+| 0x18 after it | 3944 -> 4771 | 2147, 15 -> 2904, 20 | 741 -> 1719 | 6835 -> 5730 | 21.0 -> 19.9 (serial times) |
+
+The reads of that update (ADXFTRACE=1): at 0x4E 20 of them are pages of the enemy overlay `BIN/ENM_NIGH.SH4`, on both sides, 13 pages, 7 of them read twice within the update
+(probably because l2_due gives an overlay page no rank in a load, so L2 refuses or drops it first); two are the jingle, one (new) a page of the next tier, 131 ms. At 0x18: dropped file pages
+of the heap, enemy overlay pages and music refills in turn, a seek each; more file pages were refused by a full L2 in the new run (21 against 11 since boot). No read-ahead ran in a load. **Open:** keep the
+overlay pages of the running load in L2 (about 1 s of the 0x4E freeze). 
+
+What is left in the worst updates of Dragon Road and night 0x4E is file pages read again (no code). Load times of one build vary by 1-2 s between
+runs: no change shown either way. A first order (pc1b) that placed the whole rare tier by address made the load 1.5-2.9 s longer (its listed
+front is boot and load code) and night 0x4E re-read twice as many file pages when next-tier code went before them in L2: both taken back.
+Cool Edge: the 4 pages left in pc2b and pc3b were first uses of the bobsleigh take-on (now in the next tier). pc5b then read 3 next-tier pages again:
+file pages of the load held 30 of 32 slots, hence their rank in l2_due.
+Its route was in the input of the order: Cool Edge measures the fix, not how well unseen stages do (docs/MEMORY_FIT.md 20.8 has the held-out count).
 
 ## Packet walk, draw state, streamed list (hw-walk 8a2dc8bfd on hw-strip2 + hw-uplid; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | base 05ffb4e61 | hw-walk | change | compared |
@@ -315,3 +356,17 @@ Night 0x4E (Jungle Joyride), the battle: 20 updates from 1300 fields after bench
 From update 5009 on both builds page code between RAM and the VRAM store (l2_get + l2_write, 23.6 ms per update in the new window, which holds 18 such updates; the base's holds 3).
 Left there: 755c86fc (silhouettes, untextured) 7.4, near_batch 4.5. Before the battle the stage never runs these programs. Dragon Road (control, does not run them):
 -3.2 +- 2.4 busy, median of 55 pairs, with the build whose new path was still refused; code placement, not a gain of this change. Not run on a console.
+
+## Strips: orthographic, untextured, environment map without clip (hw-strip3 2026-12-23 against hw-c16 with hw-lit; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | before | after | issue + latency | I | D |
+|---|---|---|---|---|---|
+| night 0x3C, run | 74.75 | 70.19 | -2.8 | -0.6 | -1.1 |
+| tutorial 0x06, run | 61.93 | 58.98 | -1.5 | -0.1 | -1.4 |
+
+Medians of 148 updates each, no pair of updates in the same state; vertices per update 12,540 / 12,536 and 10,011 / 10,009; the old text_order.txt in both.
+Night: about 20 orthographic c7a466da batches (414 vertices, the Werehog radar) and 10 untextured ones (159) an update went batch handler -> refusal -> GIF parser; dc_sd_p2_PIv 1.03 ms,
+sd_c7a466da 0.43, ta_run 0.38, sd_iv_gif 0.23 are gone, pf_3_2_1_0_1_4_2 0.76 -> 0.21; dc_strip_run +0.48, zdep 0.19. Tutorial: vu1c_45920168 1.91 ms gone.
+Stats build, vis_chip_tut and night 0x3C: PASS, PVR-GUARD / FAULT / HANG 0; strip runs ended by state 8,387 -> 0, by rows 18,942 -> 0, near plane 400 (skinned batches 51e3322a 280, 3c86d23c 120).
+The silhouette programs 8a6fabee / ea11290f draw nothing: 72,800 of 72,800 batches (1,116,752 vertices, tutorial) and 46,550 of 46,550 (night) are off-target (alpha test NEVER), yet each
+is still unpacked to VIF codes and VU memory; the rigid one, 755c86fc (translated, 7.3 ms an update in 0x4E's battle before hw-sean's build), the same: 16,940 of 16,940 vertices off-target in 0x4E.
+Measured before the merge of hw-game, hw-pool, hw-sean; the merged tree: night 0x4E stats run PASS, guard / fault / hang 0, state 0, rows 0, near 20; not timed. Not run on a console.

@@ -962,9 +962,9 @@ AI void ta_drop_gif(const uint32_t *tag, const dc_vq_t *o0, const uint32_t n) { 
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
 /* the converter choice is the batch's (fb_k's tables are begin's, as ta_iv_fuse): asked once per batch */
 static uint32_t fb_fgen = ~0u, fb_fok;
-/* STQ vertices, colours doubled; any alpha table (dc_strip.c applies the punch-through list's).  Layers over the same triangles pass
+/* STQ vertices or no texture, colours doubled; any alpha table (dc_strip.c applies the punch-through list's).  Layers over the same triangles pass
  * the PVR's depth test on equal depth only when one path converts them all: no table may send one layer to the kernels */
-AI int run_ok(const dc_vu1_ta_t *k) { return k->mode != 0 && (k->c8 == ta_c8ok || (ta_iv_fn(k), k->c8 == ta_c8ok)); }
+AI int run_ok(const dc_vu1_ta_t *k) { return (k->mode | k->flat) != 0 && (k->c8 == ta_c8ok || (ta_iv_fn(k), k->c8 == ta_c8ok)); }
 #endif
 uint32_t dc_vu1n_run_room(const uint32_t *tag) {   /* dc_vu1.h */
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
@@ -2769,7 +2769,7 @@ int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const ui
  * 507); 2: 51e3322a / 3c86d23c (skinned: as 1 with VI1 kept and 221.x = VI0).  The constant cache is rebuilt after it
  * (dc_vu1_kgen, as after a translated run). */
 /* The registers an init sets are still there when it ran last with these inputs and nothing changed them since: the generation
- * covers translated runs, the other inits and the constants at 218-219, 730-731, 1008-1023; the rest is compared here.  Then
+ * covers translated runs, the other inits, dc_strip.c layer() (whoever writes VF1-12 or 16-18 moves it) and the constants at 218-219, 730-731, 1008-1023; the rest is compared here.  Then
  * no new generation: what the kernels derived from the constants holds (a mesh's materials differ in nothing here). */
 static struct { uint32_t gen; int kind; uint32_t z, a[40], clip; } im __attribute__((aligned(32))) = { .kind = -1 };
 void dc_vu1n_init_new(void) { im.gen = ++dc_vu1_kgen; }
@@ -2997,6 +2997,7 @@ extern int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
 extern int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
 extern int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
 extern int dc_vu1n_c515657b(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_emnc(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
 extern int dc_vu1n_7b747471(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
 /* for those kernels: the batch's GIF packet (tag at qword tagqw + n PACKED ST / RGBAQ / XYZF2 vertices) to the direct TA
  * path or XGKICK; any other packet: XGKICK after the open strip batch */
@@ -3014,7 +3015,7 @@ int dc_vu1n_kick_relaxed(dc_vu1_t *v, uint32_t tagqw, uint32_t n) {
 }
 
 const dc_vu1n_t dc_vu1_natives[] = {   /* sorted by key */
-    { 0x3c86d23cu, n_3c86d23c }, { 0x41493c4eu, n_41493c4e }, { 0x51e3322au, n_51e3322a },
+    { 0x3948d9adu, dc_vu1n_emnc }, { 0x3c86d23cu, n_3c86d23c }, { 0x41493c4eu, n_41493c4e }, { 0x45920168u, dc_vu1n_emnc }, { 0x51e3322au, n_51e3322a },
     { 0x5914e443u, n_5914e443 }, { 0x61ab6261u, dc_vu1n_61ab6261 }, { 0x6acba9e3u, dc_vu1n_6acba9e3 },
     { 0x7b747471u, dc_vu1n_7b747471 }, { 0x8a6fabeeu, n_8a6fabee }, { 0xc515657bu, dc_vu1n_c515657b },
     { 0xc7a466dau, n_c7a466da }, { 0xd8dd38e2u, n_d8dd38e2 },

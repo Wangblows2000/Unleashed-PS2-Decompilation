@@ -20,6 +20,7 @@ static void pvr_mem_free(void *p) { freed[nfreed++] = p; }
 static void l2_count(void) {}
 static uint32_t pressed;
 static void l2_pressed(uint32_t got) { pressed += got; }
+static int l2_move(uint32_t s, const uint8_t *skip) { (void)s; (void)skip; return 0; }   /* tests/mem/l2file_host.c tests the moves */
 #include "l2span_body.inc"
 #define P 65600u                                    /* block pitch */
 static uint8_t *const V = (uint8_t *)0x1000000;
