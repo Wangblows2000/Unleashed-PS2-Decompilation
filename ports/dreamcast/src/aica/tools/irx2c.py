@@ -35,7 +35,8 @@ STATUS = dict(img='0d50362e4181e029d6ad53ccf6877b8166192f624143191df24945fae2aaa
               quiet={0xC8F4}, native={0xA900: (0xAB14, 'n_status_clear();'), 0xB61C: (0xB834, 'n_chan_status();')})
 # 0x698 (key on) with the tone pointer 0: the game plays ids of the class 0x..a9 (sequences) as tones too; no bank has them, the
 # lookup 0x268 returns -1 and leaves the slot as it was, and the key on of a slot that no sound used yet reads the attributes
-# of tone 0 (low IOP RAM on the PS2, a TLB miss here: night 0x4E, id 0x41ca9 in slot 4) before it returns -1 for the unset slot.
+# of tone 0 (low IOP RAM on the PS2, a TLB miss here: night 0x4E, id 0x41ca9 in slot 4) before it returns -3 for the unset slot.
+# The guard returns -1: the caller turns either into -2.
 KEYON = 0x698
 NATIVE_C = '''
 /* The sound thread's three clear loops: flag bytes of 256 channels, 48 and 48 state bytes. */
