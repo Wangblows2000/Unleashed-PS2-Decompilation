@@ -486,7 +486,7 @@ cut covers what was in front of it. Flycast shows the same (same pads, same disc
 - Jungle Joyride: the TA pool was full of the lists that wait; the rule above ends that.
 - Eggmanland: one scene needs more than a buffer set held (up to 579 of 640 KiB and 97 % of the 24,000 pointer words when it was
   cut). KOS makes two equal sets, one filled while the other is rendered. But a frame is one large scene and one small one (the copy
-  to the display, 5 entries), so the second set held a quad.
+  to the display, usually 81 entries), so the second set was nearly empty.
 
 `ta_sets` (`pvr_ta.c`) divides the same memory again after `pvr_init`; KOS is not changed, only its addresses (`pvr_state`):
 
@@ -497,10 +497,15 @@ cut covers what was in front of it. Flycast shows the same (same pads, same disc
 
 - Set 0 takes any scene, set 1 only scenes of at most 128 entries (`TA_SET1_MAX`: they fit wherever they lie). The usual order
   large, small, large alternates as before: no wait. A large scene whose turn is set 1 (two large ones in a row: a cut frame, a
-  frame without a copy) waits until set 0 is rendered (`ta_set0`); counted on the PVR-PEAK line.
+  frame without a copy) waits until set 0 is rendered (`ta_set0`), also past the 100 ms after which KOS's waits give up (each such timeout: HUD `T`,
+  `PVR-GUARD: render timeout`, hang report at the 20th; the same loop now guards every place that writes or frees what the PVR reads); number and time on the PVR-PEAK line (printed with every GS-PVR line).
 - Each half is 55 KiB smaller than before: 110 KiB more texture memory.
 - `ta_pack` reads less: more scenes fit by the bound.
-- Flycast has neither limit, nor the register: what the sets hold on a console is computed (`PVR-GUARD` checks both caps per set).
+- Pointers sent come from the TA's register (`TA_NEXT_OPB`). Its unit is not documented for certain, so it is read off before each scene:
+  the register then holds the start address just written, in words or in bytes (serial: `PVR-TA: pointer register`); anything else = the
+  estimate alone, now with a fifth on top (sampled runs cut strips short: up to a fifth of the pointers missing).
+- Flycast has neither limit, and its register does not advance: what the sets hold on a console is computed (`PVR-GUARD` checks both caps per set).
+- `tests/pvr/ta_sets.sh`: the VRAM map and tile matrices with KOS's own allocation code; scenes in all orders with slow renders; the register's units.
 
 Flycast, stage start, countdown and 480 fields of running (cumulative counters at the end; before = hw-c16):
 
@@ -511,9 +516,12 @@ Flycast, stage start, countdown and 480 fields of running (cumulative counters a
 | Dragon Road start (shards.pad; with 1,136 KiB and 36,000 words) | 0 | 0 | |
 
 The planks lie under Sonic in Jungle Joyride, also 300 fields into the run, where the old build shows water only; the lava floor no longer covers him.
-Frames that were not cut before have the same pixels. No large scene waited for its set in play, as far as the PVR-PEAK lines go.
-`pvrtest_strm` 25 cases, `ta_pack.sh` pass (with the TA's register at most 53,600 of 60,000 words; by the estimate alone, which only Flycast
-uses, 51 of 5,944 synthetic scenes pass the cap by up to a tenth). Not run on a console.
+Frames that were not cut before have the same pixels. Waits for set 0 in
+Eggmanland play (Flycast, f_egb.pad, last 9.8 s up to the last PVR-PEAK line, 30 pictures drawn): 6 large scenes, 71 ms in all, 12 ms
+each, all in the first 4.6 s, none in the 5.2 s after. They come when a picture needs more than one large scene. A console's times
+are not measured: Flycast's render times are not the hardware's.
+`pvrtest_strm` 25 cases, `ta_pack.sh` pass (most pointer words of 60,000: 53,600 with the TA's register, 54,496 by the
+estimate alone). Not run on a console.
 
 ### TA checker counted one unit too many (2026-12-23)
 The bench sweep before 15a printed `vertex buffer overflow` three times on night 0x36 (641 of 640 KiB). `pvr_ta.c` opened a new unit as soon as
