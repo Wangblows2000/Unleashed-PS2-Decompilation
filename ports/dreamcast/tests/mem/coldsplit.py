@@ -193,6 +193,9 @@ def main():
         key = {f: min((rank[n] for n, _ in defs.get(f, []) if n in rank), default=big) for f in cold_files}
         cold_files.sort(key=lambda f: key[f])      # stable: unlisted objects keep the objs.list order
         print('coldsplit: --order %s: %d of %d cold objects placed by co-access order' % (order_f, sum(1 for f in cold_files if key[f] != big), len(cold_files)))
+        have = {n for d in defs.values() for n, _ in d} | {'_' + x[6:] for _, x in cold_secs} | {x[6:] for _, x in cold_secs}
+        stale = [n for n in rank if n not in have]     # an order made from another tree: its functions are placed nowhere
+        if stale: print('coldsplit: --order %s: %d of %d names are in no object: %s%s' % (order_f, len(stale), len(rank), ' '.join(stale[:5]), ' ..' if len(stale) > 5 else ''))
     cold_secs = []
     for f in fs_files:
         for sec, sz in text_sections(f):

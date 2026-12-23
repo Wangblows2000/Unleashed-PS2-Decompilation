@@ -151,13 +151,6 @@ Before = a0ecf67f1. Flycast ms per streamed scene, pack + pointer estimate; one 
 | night 0x3C | 5.7 + 0.8 | 0.9 + 0.7 |
 | day act 1 chain, 7 stages (pack only) | 3.7 | 0.60 |
 | night act 1 chain, 7 stages (pack only) | 3.2 | 0.38 |
-| Dragon Road 30 s, frame skip off, ms/update | 120.1 (116.0 before hw-shards, scene cut) | Controls: Dragon Road `@700;updates=60` busy +0.10 +- 0.53 ms (51 of 51 pairs). `@300;updates=60`, just after the play start: mean +11.5 +- 7.3, median +0.94 +- 4.4
-(55 pairs); the difference is file pages read back from L2 and the compressed store (lz_seg_sh4, l2_get, fhash_ab) in the first 15 updates of the new run; code page-ins of
-that play fell from 18 to 12. One run each: not shown to be chance. Night 0x3C `@1850` (no fight on that route): median 85.4 -> 86.0 ms, no pairs.
-Stats build: night 0x4E (3900 fields), Dragon Road, night 0x3C RESULT PASS, no PVR-GUARD, FAULT or MISSING; `play pages` of 0x4E at most 5 for any page (base: 53). |
-
-Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
-Scene cuts: Dragon Road 2 (2), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
 | Dragon Road 30 s, frame skip off, ms/update | 124.1 (242 updates) | 120.6 (249) |
 
 Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
@@ -295,9 +288,7 @@ Controls: Dragon Road `@700;updates=60` busy +0.10 +- 0.53 ms (51 of 51 pairs). 
 that play fell from 18 to 12. One run each: not shown to be chance. Night 0x3C `@1850` (no fight on that route): median 85.4 -> 86.0 ms, no pairs.
 Stats build: night 0x4E (3900 fields), Dragon Road, night 0x3C RESULT PASS, no PVR-GUARD, FAULT or MISSING; `play pages` of 0x4E at most 5 for any page (base: 53).
 
-### Second round: every night stage (hw-l2night f813b3a06 against hw-c16 843787c2e, both NOnight 0x4E, Dragon Road, night 0x3C and mission 60 RESULT PASS; the chain of missions 36, 73, 61, 80, 99, 98 ran its first five units, the sixth was not waited for; no PVR-GUARD, FAULT, FATAL or MISSING, no bad page sum.
-Open: outside a fight, mission 98 (0x54) still sends 10 pages round (31, 49, 55, 58, 9, 23, 7, 32, 19, 64: 33-74 page-ins each in ~9.5 s of play) and mission 61 (0x36)
-eight (30-60 each): stage objects no input held. Names: the `cold: pl` lines in MAINSTORAGE/dcport/l2night-lists/v2/rg_g6_cold.gz., cache simulator with latencies, `updates=20` / DR 60)
+### Second round: every night stage (hw-l2night f813b3a06 against hw-c16 843787c2e, both NOSTATS, cache simulator with latencies, `updates=20` / DR 60)
 | scene | hw-c16 elapsed (busy) | hw-l2night | page copies ms (l2_copy_sum + l2_write) | compared |
 |---|---|---|---|---|
 | night 0x37 fight, mission 60 `@900` | 276.1 (259.5) | 125.9 (125.9) | 61.6 + 36.6 -> 0 + 0 | means, no equal states |
