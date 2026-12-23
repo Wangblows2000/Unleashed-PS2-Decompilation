@@ -242,7 +242,11 @@ static void vfree(pvr_ptr_t p, uint32_t bytes, uint32_t stamp) {
     }
     zq[nzq].p = p; zq[nzq].bytes = bytes; zq[nzq].stamp = stamp; nzq++; vram_zq += bytes;
 }
-void gs_pvr_vfree(pvr_ptr_t p, uint32_t bytes) { vfree(p, bytes, frame_no); }   /* another module's block, drawn up to now (movie) */
+#ifndef DC_NOSTATS
+static kthread_t *draw_thd;                 /* the free queue and the batch belong to it (dc_gs_pvr_flip) */
+static void vthd(void) { static uint32_t n; if (draw_thd && thd_get_current() != draw_thd && n++ < 8) { ta_guard_n++; printf("PVR-GUARD: VRAM freed by thread %s, which does not draw\n", thd_get_label(thd_get_current())); } }
+#endif
+void gs_pvr_vfree(pvr_ptr_t p, uint32_t bytes) { DC_STAT(vthd()); vfree(p, bytes, frame_no); }   /* another module's block, drawn up to now (movie) */
 
 /* ---------------- prepared vertex / draw state ---------------- */
 typedef struct { float x, y, z, u, v; uint32_t argb, oargb; } pv_t;
@@ -3965,7 +3969,7 @@ static int vram_drain(void) {
     nzq = 0; vram_zq = 0;
     return 1;
 }
-int gs_pvr_vdrain(void) { return vram_drain(); }
+int gs_pvr_vdrain(void) { DC_STAT(vthd()); return vram_drain(); }
 
 /* ---------------- list streaming ----------------
  * TA pool short: instead of a mid-frame flush (capture + background copy, depth lost), the open scene that owns the
@@ -4625,6 +4629,7 @@ static void skip_flip(void) {
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
 }
 void dc_gs_pvr_flip(void) {
+    DC_STAT(draw_thd = thd_get_current());
     { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; DC_CRUMB(CR_FLIP, dc_hw_beat, 0); }   /* hang reporter (dc_hwwatch.c) */
     VU_SCLOSE();
 #ifdef DC_FPU_DETECT

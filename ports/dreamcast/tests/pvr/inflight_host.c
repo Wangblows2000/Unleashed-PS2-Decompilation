@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#define DC_STAT(x) ((void)0)
 static int bad;
 #define CHECK(c, ...) do { if (!(c)) { if (bad++ < 8) { printf("inflight: "); printf(__VA_ARGS__); printf("\n"); } } } while (0)
 /* ---- the chip: frames up to drawn are rendered; frame_no - 1 is the last one handed over ---- */
