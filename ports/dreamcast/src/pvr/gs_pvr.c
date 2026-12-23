@@ -242,6 +242,7 @@ static void vfree(pvr_ptr_t p, uint32_t bytes, uint32_t stamp) {
     }
     zq[nzq].p = p; zq[nzq].bytes = bytes; zq[nzq].stamp = stamp; nzq++; vram_zq += bytes;
 }
+void gs_pvr_vfree(pvr_ptr_t p, uint32_t bytes) { vfree(p, bytes, frame_no); }   /* another module's block, drawn up to now (movie) */
 
 /* ---------------- prepared vertex / draw state ---------------- */
 typedef struct { float x, y, z, u, v; uint32_t argb, oargb; } pv_t;
@@ -3964,6 +3965,7 @@ static int vram_drain(void) {
     nzq = 0; vram_zq = 0;
     return 1;
 }
+int gs_pvr_vdrain(void) { return vram_drain(); }
 
 /* ---------------- list streaming ----------------
  * TA pool short: instead of a mid-frame flush (capture + background copy, depth lost), the open scene that owns the

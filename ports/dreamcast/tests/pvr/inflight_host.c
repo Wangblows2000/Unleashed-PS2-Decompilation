@@ -17,11 +17,11 @@ static struct { unsigned pal_full, pal_steal, clut_hit; } TS;
 static struct { pvr_ptr_t p; uint32_t bytes, stamp; } zq[ZQ_MAX];
 static int nzq; static uint32_t vram_zq, live;
 static uint32_t blk[1 << 16];   /* block -> last frame that reads it, 0 free */
-static int movie;               /* the movie's textures are read by frame `movie` */
+static int movie, mfree;        /* the movie's textures are read by frame `movie` */
 static void pvr_mem_free(pvr_ptr_t p) {
     const uint32_t b = (uint32_t)(uintptr_t)p, f = b == 0xFFFFF ? (uint32_t)movie : blk[b];
     CHECK(f, "block %u freed twice", b); CHECK(f <= drawn || (f == frame_no && S.zq_force), "block of frame %u freed, drawn %u (frame %u)", f, drawn, frame_no);
-    if (b != 0xFFFFF) { blk[b] = 0; live--; }
+    if (b != 0xFFFFF) { blk[b] = 0; live--; } else mfree++;
 }
 #include "vfree.h"
 /* ---- palette ---- */
@@ -57,7 +57,7 @@ static void enqueue(int e, uint32_t pa, uint32_t dst, uint32_t n, int kind, int 
 }
 #include "submit.h"
 /* ---- movie ---- */
-typedef struct { pvr_ptr_t tex[2]; } dcmv;
+typedef struct { pvr_ptr_t tex[2]; int texw, mbh; } dcmv;
 static void dcmv_stop(dcmv *m) { (void)m; }
 #include "destroy.h"
 int main(void) {
@@ -79,8 +79,10 @@ int main(void) {
         const size_t o = (size_t)(rand() % 0x2000) * 32, n = (size_t)(1 + rand() % 0x1FFF) * 32; sent = 0;
         CHECK(submit(DC_DMA_PVR, src_ + o, 0, n, DC_DMA_VRAM64, 0, NULL, NULL) && sent == n, "submit %zu: %u sent", n, sent);
     }
-    movie = (int)frame_no - 1; drawn = frame_no - 3;
-    dcmv m = { { (void *)0xFFFFF, (void *)0xFFFFF } }; dcmv_destroy(&m); CHECK(!m.tex[0] && !m.tex[1], "movie textures kept");
+    /* a quad of the frame being built (in the pool, or sent to a scene that streams) reads the movie's textures: freed later, and freed */
+    movie = (int)frame_no; drawn = frame_no - 3;
+    dcmv m = { { (void *)0xFFFFF, (void *)0xFFFFF }, 640, 30 }; dcmv_destroy(&m); CHECK(!m.tex[0] && !m.tex[1], "movie textures kept");
+    CHECK(!mfree, "movie textures freed while their frame is built"); frame_no += 4; drawn = frame_no - 1; zq_reap(); CHECK(mfree == 2, "movie textures freed %d times", mfree);
     printf("inflight: queue waits %u, palette short %u (full %u), waits %u: %s\n", S.zq_wait, TS.pal_steal, TS.pal_full, waits, bad ? "FAIL" : "PASS");
     return !!bad;
 }
