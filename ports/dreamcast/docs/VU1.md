@@ -2065,9 +2065,10 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
   (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_env` draws all batches of the first layer, then all of the second, by the same loops;
   x y and 1 / w of the two are the same words.  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
-  only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane.  A batch of which only the first
+  only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
+  test or no depth write (`gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  `layer` writes VF1-4, 9-12, 16-18, so it moves dc_vu1_kgen (`dc_vu1n_init_same`).  A batch of which only the first
   layer was taken is drawn again whole by the program.  The rest of the family (3644da0e, 82b9cf29: uv from the position / from uv) is not done.
-  Stripbench corpus: `mesh_corpus.py --state 3`; per vertex, both layers: about 500 cycles.
+  Stripbench corpus: `mesh_corpus.py --state 3` (the second layer's alpha cap bites, the first one's does not; `stripbreak.sh cap2`); per vertex, both layers: about 500 cycles.
 - Runner `dc_strip_run` / `dc_skin_run` (called by dc_nnmesh_run / nm_skin for a program's second and later runs): the rows, uv, fog, lights are
   rebuilt when dc_vu1_kgen changes. Rigid batches: 7 sphere tests by FIPR (4 window edges, depth range near / far, size). gs_pvr is asked
   (gs_pvr_vu_fuse_done) only for a lower alpha minimum or a depth outside the known range; the first / last depth samples are the

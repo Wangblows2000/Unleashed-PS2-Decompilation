@@ -174,6 +174,7 @@ void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec);
  *                              state is built; _CCW / _CW: small ones and those of that winding).  Back to SMALL, the batch ended,
  *                              before anything else draws */
 int gs_pvr_vu_state(const uint32_t *tag);
+int gs_pvr_vu_depth(void);           /* 1 = these packets are depth-tested and write the depth: the batches' order does not show (but behind translucent texels) */
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st);
 void gs_pvr_vu_cancel(void);
 int gs_pvr_vu_low(uint32_t n);

@@ -127,16 +127,16 @@ static void compare(vmc_t *v) {
         ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
         ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
         if (v->m[i].chunk == 0x404d6534u || v->m[i].chunk == 0x4428160bu) {
-            uint32_t na, nb, d = 0, n = 0, eu = 0, eg = 0;
+            uint32_t na, nb, d = 0, n = 0, eu = 0, eg = 0, ea = 0;
             const uint32_t x = layers(other, a, &na), y = layers((uint32_t *)p, b, &nb);
-            draw(other + 8 * na, a - na, 0, 0); draw(p + 8 * nb, b - nb, 1, ta_stub_cull);   /* the second layers alone: u + 2 v and green */
+            draw(other + 8 * na, a - na, 0, 0); draw(p + 8 * nb, b - nb, 1, ta_stub_cull);   /* the second layers alone: u + 2 v, green and alpha */
             for (uint32_t j = 0; j < RW * RH; j++) {
                 const float g = zb[0][j], h = zb[1][j], m = g > h ? g : h; n += m > 0;
                 if (__builtin_fabsf(g - h) > m * (1.0f / 64.0f)) d++;
-                else if (m > 0) { const float *e = at[0][j], *f = at[1][j]; eu += __builtin_fabsf(e[PU] + 2.0f * e[PV] - f[PU] - 2.0f * f[PV]) > 0.004f; eg += __builtin_fabsf(e[PG] - f[PG]) > 2.0f; }
+                else if (m > 0) { const float *e = at[0][j], *f = at[1][j]; eu += __builtin_fabsf(e[PU] + 2.0f * e[PV] - f[PU] - 2.0f * f[PV]) > 0.004f; eg += __builtin_fabsf(e[PG] - f[PG]) > 2.0f; ea += __builtin_fabsf(e[PA] - f[PA]) > 2.0f; }
             }
-            printf("STRIPCMP: mesh %lu: strips with one layer: kernels %lu, entries %lu; second layer: pixels %lu, differing %lu, another u %lu, green %lu\n",
-                   (unsigned long)i, (unsigned long)x, (unsigned long)y, (unsigned long)n, (unsigned long)d, (unsigned long)eu, (unsigned long)eg);
+            printf("STRIPCMP: mesh %lu: strips with one layer: kernels %lu, entries %lu; second layer: pixels %lu, differing %lu, another u %lu, green %lu, alpha %lu\n",
+                   (unsigned long)i, (unsigned long)x, (unsigned long)y, (unsigned long)n, (unsigned long)d, (unsigned long)eu, (unsigned long)eg, (unsigned long)ea);
         }
         nm += b;
         for (uint32_t j = 0; j < b; j++) { const float *e = (const float *)p + 8 * j; far += !(__builtin_fabsf(e[1]) < 2400.0f && __builtin_fabsf(e[2]) < 2560.0f); }

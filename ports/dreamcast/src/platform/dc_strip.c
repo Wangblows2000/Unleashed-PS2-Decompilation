@@ -777,14 +777,15 @@ NI void layer(dc_vu1_t *v, const int two) {
     for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) v->vf[9 + j][i] = m[1020 + j].f[i] * (j < 3 ? a : b)[i];
     if (two) { m[222] = m[504]; m[223] = m[505]; m[223].u[0] = m[505].u[1]; }
     else m[221].u[0] = 0;
+    dc_vu1_kgen++;                                                /* VF1-4, 9-12, 16-18 are no longer the init's: dc_vu1n_init_same */
     dc_vu1n_xgkick(v, two ? 222 : 504);
 }
 NI uint32_t skin_env(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec) {
     static uint32_t no = ~0u;                                     /* the second layer refused under these constants: not asked again for every batch */
     const dc_vq_t *const m = v->mem;
     const uint32_t pc = v->tpc;
-    if ((dc_vu1_ta_on == 0) | (no == dc_vu1_kgen) | ((m[504].u[0] & 0x7FFF) != 1) | (m[504].u[2] != 0xE) | (m[505].u[2] != 0x1B)
-        | (m[505].u[0] >> 6 & (uint32_t)!((m[1023].f[3] * m[497].f[3] >= 128.0f) & (m[499].f[2] >= 128.0f)))) {   /* one A+D, PRMODE; ABE with an alpha under 1 */
+    if ((dc_vu1_ta_on == 0) | (no == dc_vu1_kgen) | (gs_pvr_vu_depth() == 0) | ((m[504].u[0] & 0x7FFF) != 1) | (m[504].u[2] != 0xE) | (m[505].u[2] != 0x1B)
+        | (m[505].u[0] >> 6 & (uint32_t)!((m[1023].f[3] * m[497].f[3] >= 128.0f) & (m[499].f[2] >= 128.0f)))) {   /* one A+D, PRMODE; ABE with an alpha under 1; no depth test or write: the last one drawn is seen, so the order is the program's */
         ST(dc_strip_stats.r_state++); return 0;
     }
     layer(v, 0);

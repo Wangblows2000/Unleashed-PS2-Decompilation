@@ -2769,7 +2769,7 @@ int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const ui
  * 507); 2: 51e3322a / 3c86d23c (skinned: as 1 with VI1 kept and 221.x = VI0).  The constant cache is rebuilt after it
  * (dc_vu1_kgen, as after a translated run). */
 /* The registers an init sets are still there when it ran last with these inputs and nothing changed them since: the generation
- * covers translated runs, the other inits and the constants at 218-219, 730-731, 1008-1023; the rest is compared here.  Then
+ * covers translated runs, the other inits, dc_strip.c layer() (whoever writes VF1-12 or 16-18 moves it) and the constants at 218-219, 730-731, 1008-1023; the rest is compared here.  Then
  * no new generation: what the kernels derived from the constants holds (a mesh's materials differ in nothing here). */
 static struct { uint32_t gen; int kind; uint32_t z, a[40], clip; } im __attribute__((aligned(32))) = { .kind = -1 };
 void dc_vu1n_init_new(void) { im.gen = ++dc_vu1_kgen; }

@@ -3214,6 +3214,10 @@ int gs_pvr_vu_state(const uint32_t *tag) {
     if (ds) { strip_end(); build_state(); }
     return cur.ok ? 1 + (ds != 0) : 0;
 }
+int gs_pvr_vu_depth(void) {                              /* dc_vu1_ta.h; the kernels' tags select context 1 */
+    const uint32_t te = (uint32_t)gs.test[0];
+    return (te >> 16 & 1) & (te >> 18 & 1) & ~(uint32_t)(gs.zbuf[0] >> 32) & 1;    /* ZTE, ZTST GEQUAL or GREATER, ZMSK 0 */
+}
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     int l = cur.list;
 #ifdef GS_PVR_PROFILE
