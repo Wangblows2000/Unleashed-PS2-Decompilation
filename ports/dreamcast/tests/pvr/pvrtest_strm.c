@@ -53,7 +53,7 @@
  * and none is rendered into a buffer it samples or over another target's picture (Flycast shows that one right, a console
  * does not): the displayed target's scene has to be sealed first here, where 17 has it last.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
- *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 2400 'PVRSTRM: done'
+ *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
 #include <kos.h>
 #include <stdio.h>

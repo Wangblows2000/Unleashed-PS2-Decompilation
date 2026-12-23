@@ -491,7 +491,7 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
   before it, and a translucent layer or opaque draw that follows at its depth is moved as far and still passes. If only the punch-through
   draw moved, such a layer would be hidden. The step is above the PVR's plane error (2^-20 to 2^-17); runs tested with GREATER stay.
   In the recorded order of 9 stages (682 frames, every fifth with an event) only Adabat day reaches it: 44 of 89 frames, once a frame, some 290
-  punch-through entries after it (652 at most). Nothing is read or changed in other scenes. Counter: `punch-through behind them N times`.
+  punch-through entries after it (652 at most), some 8,000 entries moved in all: about 1.2 ms in such a frame (estimate, 30 cycles an entry). Nothing is read or changed in other scenes. Counter: `punch-through behind them N times`.
 - As ever while nothing is streamed: an opaque draw after a punch-through one at equal depth is drawn before it (OP list) and loses.
 - Left as it was: translucent parts sent before the scene closes get no 2D tie fix (`ta_pass.h`: a run may be set to ALWAYS only when nothing
   nearer can still come, and punch-through draws may come until the close, also when there were none so far). 2D layers of one depth in

@@ -4242,8 +4242,10 @@ static void strm_order(void) {           /* list_ready, before the state's heade
 static void strm_raise(int l, const ta_seg_t *sg, uint32_t ns) {
     int up = 1; uint32_t k = 0; float f = 1.0f;
     for (uint32_t j = 0; j < ns; j++) {
-        for (uint32_t i = sg[j].s[l] > rs_at[0][l] ? sg[j].s[l] : rs_at[0][l]; i < sg[j].e[l]; i++) {
-            uint32_t *const p = ta_entry(l, i);
+        uint32_t *p = NULL, i = sg[j].s[l] > rs_at[0][l] ? sg[j].s[l] : rs_at[0][l];
+        for (; i < sg[j].e[l]; i++, p += 8) {
+            if (!p || !(i & (TA_CHUNK - 1))) p = ta_entry(l, i);
+            __builtin_prefetch(p + 16);
             while (k < rs_n && rs_at[k][l] <= i) { k++; f += 1.0f / 32768.0f; }
             if (p[0] >> 29 == 4) up = p[1] >> 29 != PVR_DEPTHCMP_GREATER;
             else if (p[0] >> 29 == 7 && up) ((float *)p)[3] *= f;
