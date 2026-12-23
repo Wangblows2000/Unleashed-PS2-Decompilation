@@ -519,6 +519,8 @@ test-host: th-nnmat
 # decoded wavelet blocks kept between updates (src/platform/dc_hkachunk.c): sampled tracks == the original without a cache
 th-hkachunk: ; sh tests/asm_c/test_hkachunk.sh
 test-host: th-hkachunk
+th-bits: ; mkdir -p build && cc -O2 -o build/bits_host tests/mem/bits_host.c && build/bits_host   # src/platform/dc_bits.c
+test-host: th-bits
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c) == the translated original
 th-hkasample:
 	sh tests/asm_c/test_hkasample.sh
