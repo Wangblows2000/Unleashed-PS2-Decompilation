@@ -3,8 +3,8 @@
 # build-*/ saturated the laptop's HDD and froze the desktop app (2026-12-13).
 /build
 /build-*
-/assets/extracted/
-/assets/converted/
+/assets/extracted
+/assets/converted
 /assets/manifest.csv
 /snap44/
 /.deck-jobs/

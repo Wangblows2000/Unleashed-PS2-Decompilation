@@ -51,6 +51,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | gen_wide_ind.py (wide_ind.c: mips_resolve_w, dc_ic_miss[_w]), hot_indirect.txt | test_resolve_w.sh; run_m2cdiff.sh on re-listed units |
 | dc_dbgio.c | test_dbgio.sh; dbgio/run.sh (IRQ / abort paths) |
 | DMA: src/dma/** | dmatest.elf; DR |
+| src/pvr/gs_pvr_run.h, gs_pvr_set.h, upload functions of gs_pvr.c | tests/pvr/us_shift_eq.c; `make -f tests/vu1/sd.mk walkeq`; a build with `#define GS_PVR_RUN_CHECK 1` on line 1 of gs_pvr.c over vis_chip_tut (+ pause menu), stage 0x3C, Dragon Road: `GS-PVR SETCHK ... 0 differences`, `other form 0` |
 | dc_ps2hw.c | viftest_new.elf; vifbench (`make -C tests/dma vifbench PS2HW_OLD=<previous dc_ps2hw.c>`: hash + HW lines equal, ns/tag); bss_trim_check.py |
 | dc_disc.c, cri_adxf_dc.c, dc_inflate.c | `make test`, gdrom host, test_sebank (all test-host); `make -f tests/gdrom/Makefile runbench` (GDB_P0 + verify) |
 | assets/tools/build_dc_afs.py, AFS plugins | afs_rt.py; audit afsone; ram_delta.py; test_afs_plugin.py; check_btn_pvn.py |

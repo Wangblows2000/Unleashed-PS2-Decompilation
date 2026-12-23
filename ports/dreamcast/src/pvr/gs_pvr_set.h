@@ -12,14 +12,16 @@ typedef struct { uint32_t bb, rr, src; uint16_t nl, slot; } rst_t;   /* one tran
 typedef struct {
     uint32_t stub, check, span; int32_t blk;   /* the asset's stub: address, contents */
     uint32_t bytes;                            /* of all transfers */
-    uint8_t n, nz, tick, nrec, next, xpos;     /* transfers (0: free entry), asleep, park_tick of the newest sleeper; ictx.nrec / .next
-                                                * after the packet; xpos: the packet writes TRXPOS */
+    uint8_t n, nz, tick, nrec, next, xpos, nx; /* transfers (0: free entry), asleep, park_tick of the newest sleeper; ictx.nrec / .next
+                                                * after the packet; xpos: transfers that write TRXPOS (bits); nx: see sh */
     rst_t t[RS_T];
-} rset_t;
+} __attribute__((aligned(32))) rset_t;
 static rset_t rs[RS_N];
-static struct { uint32_t run, xfer, wake, made, lost, steal, no, nz, nz_peak, move, find; } rc_s;   /* packets / transfers taken from a set, uploads woken; sets
-                                                * made, ended; ended for another upload of a record; upload packets that had none; sets
-                                                * moved to another address, found by content */
+#define SH_H(a) (((a) >> 5 ^ (a) >> 10 ^ (a) >> 16) & 255)
+static uint8_t sh[256];                         /* sets by the source of their first transfer: 1 + the first, then rset_t.nx */
+/* packets / transfers taken from a set, uploads woken; sets made, ended, ended for another upload of a record; upload packets
+ * learned, of a form not known; uploads asleep now, at most; sets moved to another address */
+static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move; } rc_s;
 #ifdef GS_PVR_RUN_CHECK   /* the upload table without sets (gs_pvr_runchk.h) */
 static struct { uint32_t b0, b1, hhi, hlo; } cm[UPL_MAX];
 static int ncm;
@@ -75,6 +77,9 @@ static void rs_free(unsigned s, int why) {
     rset_t *S1 = &rs[s];
     const unsigned n = S1->n;
     S1->n = 0; rc_s.lost++;
+    uint8_t *h = &sh[SH_H(S1->stub)];
+    while (*h != s + 1) h = &rs[*h - 1].nx;
+    *h = S1->nx;
     for (unsigned k = 0; k < n; k++) uset[S1->t[k].slot] = 0;
     for (unsigned k = 0; k < n && S1->nz; k++) {
         const int i = S1->t[k].slot;

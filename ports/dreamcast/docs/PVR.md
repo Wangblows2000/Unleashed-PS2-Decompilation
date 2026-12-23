@@ -150,8 +150,22 @@ pack. Residency, identity, disc and RAM follow from that.
   2578 loads of the night run and 1215 of 1567 of Dragon Road were `table full`; view table, VRAM budget, CLUTs and
   PVR waits caused none. `PARK_MAX` 128, per drawn update: night 29.9 loads / 67 KB / 2.95 ms -> 0.1 / 0.1 KB / 0.03 ms,
   Dragon Road 14.5 / 76 KB / 1.62 ms -> 0 (Flycast times; DMA is instant there). Watch `peak N of 128`.
-- What an upload costs now: identification only. Cache simulator, Dragon Road start: about 5.5 ms of 73.6 ms per
-  update for ~550 uploads (xfer_feed, upl_release, dc_vm_peek, xfer_start, xfer_begin), mostly instruction-cache misses.
+- Upload sets (hw-uplid 2026-12-22; `gs_pvr_run.h`, `gs_pvr_set.h`): the game writes one called sub-chain per texture (one or
+  two transfers: CLUT, image) and calls it again for every use. The VIF1 walker offers each call to `gs_pvr_upl_run`; a packet
+  whose uploads are held by a set is taken in one step, without GIF parsing or identification of its transfers.
+  - Taken only if: every word of the packet with a meaning equals the set's (addresses, formats, sizes, sources); the
+    asset's stub (magic, check, block offset, span) read now is the one the set was made from; no DT binding; no render
+    target over the blocks. Everything else goes transfer by transfer as before (`run_learn` then makes a set).
+  - Why the source can not have changed: leaf data is written once by the asset load, before its address reaches the game;
+    other data there has another stub or none; pages that move or are compressed keep address and bytes; CLUTs the game
+    animates have another source address, or overwrite the stub.
+  - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`, its views become ghosts, slot and VRAM stay.
+    The packet's return wakes it. VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
+    GS addresses: a set asleep as a whole is moved to the address the packet names (`rs_move`).
+  - Sets are found by the source address of their first transfer (`sh`). Tables: `RS_N` 96 sets, `UPL_MAX` 288 slots, `RC_MAX` 192 records.
+  - Line `GS-PVR SET:`; `by transfer` = learned, `other form` = a call that looks like an upload but is not one the set code knows (0 expected).
+  - Test build: `#define GS_PVR_RUN_CHECK 1` at the top of gs_pvr.c (not a make switch) runs the old identification beside every packet taken
+    (`gs_pvr_runchk.h`) and compares upload, CLUT, texture bytes and the whole upload table: `GS-PVR SETCHK: ... 0 differences`.
 - Multi-pack API kept for packs outside the AFS (tests, development): `gs_pvr_attach_pack` (up to 8),
   `gs_pvr_detach_pack` (releases uploads identified from it). Hashing runs only while a pack is attached (release).
 - VQ gate per class (`pvrtex.VQ_GATE`, class from the inventory path: AFS entry name, then container/file names such
