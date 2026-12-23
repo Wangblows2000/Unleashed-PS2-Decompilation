@@ -49,7 +49,6 @@ static struct {
     float win[4], qlo, qhi;
     float g[4], gn[2], gk;              /* the clipper's window in TA pixels x0 x1 y0 y1; its planes' lengths; w0 > gk r: a sphere on the screen is inside it */
     uint32_t gen, fam, gz, gw, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
-    uint32_t ef;                                 /* the environment matrix came from VF28-31, not from memory */
     uint32_t orth, od, oq; float zs, zm, za;    /* w = 1 on every vertex: orth; od: the depth is the GS Z, mapped as gs_pvr.c does (zdep) */
     void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 } S = { .gen = ~0u, .tgen = ~0u };
@@ -69,8 +68,12 @@ AI float root(const float x) { return __builtin_sqrtf(x); }
 /* the lit programs' light matrix (columns, lane 3: 0 0 0 1) and colour matrix, as dc_skin_n / dc_skin_c want them; 0 = other ones.
  * N, V: a rigid mesh's (dc_lit_l, dc_lit_e): L for the records' normals, the environment map's u in lane 3 and v */
 static struct { float L[16], C[16], N[16], V[4]; uint32_t a; } SL __attribute__((aligned(32)));
-NI int lights(const dc_vu1_t *v) {
-    const float *const L = v->mem[1016].f, *const C = v->vf[9], cap = v->vf[18][1], capa = v->vf[18][2];
+NI int lights(const dc_vu1_t *v, const int two) {           /* two: the second layer's factors and caps */
+    const dc_vq_t *const m = v->mem;
+    const float *const L = m[1016].f, *const c0 = m[1020].f, *const fc = m[two ? 500 : 496].f, *const fa = m[two ? 501 : 497].f;
+    const float cap = m[two ? 503 : 499].f[1], capa = m[two ? 503 : 499].f[2];
+    float C[16];
+    for (int i = 0; i < 16; i++) C[i] = c0[i] * (i < 12 ? fc : fa)[i & 3];
     uint32_t bad = (uint32_t)!(cap >= 128.0f) | (fu(L[15]) ^ 0x3F800000u);   /* (a byte over 127 is 255 on the PVR) */
     for (int j = 0; j < 4; j++) {
         if (j < 3) bad |= (fu(L[4 * j + 3]) | fu(C[4 * j + 3])) << 1;
@@ -88,50 +91,38 @@ NI int lights(const dc_vu1_t *v) {
 /* rows' result is for another program or for constants that changed since: the generation (dc_vu1.c: UNPACKs to 218-220, 730-731, 1008-1023, an init with new
  * inputs), and the guard band qword, which the programs' later batches read from memory with no init */
 #define STALE(v, k) (((S.gen ^ dc_vu1_kgen) | (S.fam ^ (k)) | (S.gz ^ (v)->mem[506].u[2]) | (S.gw ^ (v)->mem[506].u[3])) != 0)
-/* the VU constants of the program: rows, uv, fog, near limit; 0 = not a state this path draws */
-NI int rows(const dc_vu1_t *v, const uint32_t key, const uint32_t pc) {
-    const uint32_t fam = key & 0xFF, lit = fam & DC_STRIP_LIT, env = fam & DC_STRIP_ENV;
+/* the constants of the program, from VU memory (the registers its init makes of them may not be there: dc_vu1.h dc_vu1_noted): rows, uv, fog, near
+ * limit; 0 = not a state this path draws */
+NI int rows(const dc_vu1_t *v, const uint32_t key) {
+    const uint32_t fam = key & 0xFF, lit = fam & DC_STRIP_LIT, env = fam & DC_STRIP_ENV, skin = (fam & 7) >= DC_STRIP_SKIN2, nc = (fam & 7) == DC_STRIP_NC;
     const float us = lit && (key >> 8 & DC_NM1_UV11) ? 1.0f / 2048.0f : 1.0f / 4096.0f;
     const dc_vq_t *const m = v->mem;
-    const float *const f1 = v->vf[1];
-    S.gen = dc_vu1_kgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.ef = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
-    if ((fam & 7) == DC_STRIP_NC) {
-        for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) S.R[i][j] = f1[4 * j + i];
+    const float *const f1 = m[508].f, *const f24 = m[218].f, *const f25 = m[219].f, *const f26 = m[730].f, *const f27 = m[731].f;
+    S.gen = dc_vu1_kgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
+    if (dc_vu1_cnew && !(skin && env)) return 0;                  /* (two layers: the program loads them for each batch) */
+    for (int j = 0; j < 4; j++) {
+        const float w = f1[4 * j + 3];
+        S.R[0][j] = f1[4 * j] * f26[0] + f27[0] * w; S.R[1][j] = f1[4 * j + 1] * f26[1] + f27[1] * w;
+        S.R[2][j] = f1[4 * j + 2] * f26[2] + f27[2] * w; S.R[3][j] = w;
+    }
+    S.fog[0] = f24[3]; S.fog[1] = f25[3];
+    if (nc) {
         S.uv[0] = S.uv[2] = us; S.uv[1] = S.uv[3] = 0.0f;
-        S.fog[0] = v->vf[15][3]; S.fog[1] = v->vf[24][3];
         S.lo = 1.0e-6f; S.hi = 3.0e38f;
     } else {
-        const int skin = (fam & 7) != DC_STRIP_CLIP, mem = skin | (env != 0);   /* (the skinned and environment programs read them from memory) */
-        const uint32_t first = skin ? 33 : lit ? 34 : 24;
-        const float *const f24 = mem ? m[218].f : v->vf[24], *const f25 = mem ? m[219].f : v->vf[25];
-        const float *const f26 = mem ? m[730].f : v->vf[26], *const f27 = mem ? m[731].f : v->vf[27];
-        const uint32_t *const g = m[506].u;
-        /* the guard band and back-face sign of the next batch (VF16) and of the later ones the same, the relaxed clip on */
-        const uint32_t *const f16 = pc == first ? (const u32a *)v->vf[16] : g;
-        if (g[2] << 1) {                /* the program drops a strip's first triangle when its cross product times -VF16.z is positive */
-            if (g[2] != f16[2]) { ST(dc_strip_stats.r_cull++); return 0; }
-            S.cull = g[2] >> 31 ? PVR_CULLING_CW : PVR_CULLING_CCW;
-        } else if (f16[2] << 1) { ST(dc_strip_stats.r_cull++); return 0; }
-        if ((f16[3] ^ g[3]) | (fu(f26[3]) ^ 0x3F800000u) | (uint32_t)(!skin & ((m[220].u[0] & m[221].u[0] & 0xFFFF) == 0))) return 0;
-        for (int j = 0; j < 4; j++) {
-            const float w = f1[4 * j + 3];
-            S.R[0][j] = f1[4 * j] * f26[0] + f27[0] * w; S.R[1][j] = f1[4 * j + 1] * f26[1] + f27[1] * w;
-            S.R[2][j] = f1[4 * j + 2] * f26[2] + f27[2] * w; S.R[3][j] = w;
-        }
+        if (S.gz << 1) S.cull = S.gz >> 31 ? PVR_CULLING_CW : PVR_CULLING_CCW;   /* the program drops a strip's first triangle when its cross product times -VF16.z is positive */
+        if ((fu(f26[3]) ^ 0x3F800000u) | (uint32_t)(!skin & ((m[220].u[0] & m[221].u[0] & 0xFFFF) == 0))) return 0;
         S.uv[0] = f25[0] * us; S.uv[1] = f24[0]; S.uv[2] = f25[1] * us; S.uv[3] = f24[1];
-        S.fog[0] = f24[3]; S.fog[1] = f25[3];
-        S.lo = m[506].f[3]; S.hi = v->vf[17][3];
+        S.lo = m[506].f[3]; S.hi = m[507].f[3];
         if (!((S.lo > 1.0e-6f) & (S.hi > S.lo))) return 0;
-        if (skin && !lights(v)) return 0;
+        if (skin && !lights(v, fam & DC_STRIP_LAYER2)) return 0;
     }
     if (lit) {
-        if (!lights(v)) return 0;
+        if (!lights(v, 0)) return 0;
         const float ns = fam & DC_STRIP_ITOF ? 1.0f / 4096.0f : 1.0f / 32767.0f;
         for (int i = 0; i < 16; i++) SL.N[i] = i < 12 ? SL.L[i] * ns : SL.L[i];
         if (env) {                      /* s = E0 (n, 1), t = E1 (n, 1); q = 1 for every normal or it is no plain uv */
-            /* read by each batch; the no-clip programs load it at their first batch only (VF28-31) */
-            S.ef = (fam & 7) == DC_STRIP_NC && pc != 47;
-            const u32a *const E = S.ef ? (const u32a *)v->vf[28] : m[1008].u; const f32a *const e = (const f32a *)E;
+            const uint32_t *const E = m[1008].u; const float *const e = m[1008].f;
             if (((E[2] | E[6] | E[10]) << 1) | (E[14] ^ 0x3F800000u)) { ST(dc_strip_stats.r_env++); return 0; }
             for (int j = 0; j < 4; j++) { const float x = j < 3 ? ns : 1.0f; S.E[0][j] = e[4 * j] * x; S.E[1][j] = e[4 * j + 1] * x; }
         }
@@ -468,7 +459,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     const uint32_t pc = v->tpc & 0x7FF;
     int st = 0;                                                   /* != 0: no strip batch open yet */
     if (__builtin_expect(((pc != first) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0), 0)) { ST(dc_strip_stats.r_state++); return 0; }
-    if ((STALE(v, key) || (S.ef && pc == first)) && !rows(v, key, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
+    if (STALE(v, key) && !rows(v, key)) { ST(dc_strip_stats.r_rows++); return 0; }
     const uint32_t la = lit ? SL.a : 0;                           /* (an entry's z is 0 there) */
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
@@ -603,8 +594,8 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     *pp = p;
     v->tops = top[(c - 1) & 1];
     v->tpc = cont;
-    if ((fam & DC_STRIP_ENV) && nc && pc == first) memcpy(v->vf[28], &v->mem[1008], 64);
-    if (!nc) {
+    if ((fam & DC_STRIP_ENV) && nc && pc == first) memcpy(v->vf[28], &v->mem[1008], 64);   /* (loaded by the first batch) */
+    if (!nc && !dc_vu1_noted) {
         const float *const g = v->mem[506].f;
         v->vf[16][0] = g[0]; v->vf[16][1] = g[1]; v->vf[16][2] = g[2]; v->vf[16][3] = g[3];
         v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF; v->i = 255.0f;
@@ -679,7 +670,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     const uint32_t pc = v->tpc & 0x7FF, two = fam & DC_STRIP_ENV, first = two ? 2 : 33, one = (fam & 7) == DC_STRIP_SKIN1, cont = two ? (one ? 271 : 297) : one ? 170 : 196;
     int st = 0;
     if (((pc != first) & (pc != cont)) | (dc_vu1_ta_on == 0)) { ST(dc_strip_stats.r_state++); return 0; }
-    if ((two || STALE(v, fam)) && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }   /* (two layers: skin_env's constants) */
+    if ((two || STALE(v, fam)) && !rows(v, fam)) { ST(dc_strip_stats.r_rows++); return 0; }   /* (two layers: skin_env's constants) */
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
     if (dc_vu1_ta_sopen && dc_vu1n_run_room(rt) < ROOM) dc_vu1_ta_close();   /* no room, the chunk just full, another tag's batch: a new one
@@ -789,16 +780,8 @@ NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
  * factors and caps (mem[500], [501], [503] for [496], [497], [499]), each packet after its PRMODE (mem[504..505]; the second one's value is the
  * upper half of the first's).  Here all batches of the first layer, then all of the second: the first layer's vertex alpha is 1 (else not taken), so this
  * differs only behind translucent texels of a nearer batch, which show the first layer of the batch behind them without its second.  A batch only the first layer took is drawn again by the program, over the same pixels.  It reads every constant from memory for each batch */
-NI void layer_regs(dc_vu1_t *v, const int two) {
-    dc_vq_t *const m = v->mem;
-    const float *const a = m[two ? 500 : 496].f, *const b = m[two ? 501 : 497].f;
-    memcpy(v->vf[1], &m[508], 64); memcpy(v->vf[16], &m[506], 32); memcpy(v->vf[18], &m[two ? 503 : 499], 16);
-    for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) v->vf[9 + j][i] = m[1020 + j].f[i] * (j < 3 ? a : b)[i];
-    dc_vu1_kgen++;                                                /* VF1-4, 9-12, 16-18 are no longer the init's: dc_vu1n_init_same */
-}
 NI void layer(dc_vu1_t *v, const int two) {
     dc_vq_t *const m = v->mem;
-    layer_regs(v, two);
     if (two) { m[222] = m[504]; m[223] = m[505]; m[223].u[0] = m[505].u[1]; }
     else m[221].u[0] = 0;
     dc_vu1n_xgkick(v, two ? 222 : 504);
@@ -812,8 +795,7 @@ NI uint32_t skin_env(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     }
     /* what can refuse the second layer alone (q of E not 1, its lights) is asked before the first one is drawn: the program draws both again.  The geometry,
      * the target and the depth range are the first one's */
-    layer_regs(v, 1);
-    if (((m[1012].u[2] | m[1013].u[2] | m[1014].u[2]) << 1) | (m[1015].u[2] ^ 0x3F800000u) | (uint32_t)!lights(v)) { ST(dc_strip_stats.r_env++); return 0; }
+    if (((m[1012].u[2] | m[1013].u[2] | m[1014].u[2]) << 1) | (m[1015].u[2] ^ 0x3F800000u) | (uint32_t)!lights(v, 1)) { ST(dc_strip_stats.r_env++); return 0; }
     layer(v, 0);
     const uint32_t c = skin_all(v, fam, ns, nb, set, rec);
     if (!c) return 0;
@@ -829,6 +811,7 @@ uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     if (c) {
         const float *const g = v->mem[506].f;
         v->tops = top[(c - 1) & 1];
+        if (dc_vu1_noted) return c;
         v->vf[16][0] = g[0]; v->vf[16][1] = g[1]; v->vf[16][2] = g[2]; v->vf[16][3] = g[3];
         v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF; v->i = 255.0f;
     }

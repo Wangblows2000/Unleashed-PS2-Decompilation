@@ -2771,6 +2771,7 @@ int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const ui
 /* The registers an init sets are still there when it ran last with these inputs and nothing changed them since: the generation
  * covers translated runs, the other inits, dc_strip.c layer() (whoever writes VF1-12 or 16-18 moves it) and the constants at 218-219, 730-731, 1008-1023; the rest is compared here.  Then
  * no new generation: what the kernels derived from the constants holds (a mesh's materials differ in nothing here). */
+int dc_vu1n_nokick;
 static struct { uint32_t gen; int kind; uint32_t z, a[40], clip; } im __attribute__((aligned(32))) = { .kind = -1 };
 void dc_vu1n_init_new(void) { im.gen = ++dc_vu1_kgen; }
 int dc_vu1n_init_same(const dc_vq_t *const m, const int kind, const uint32_t z) {   /* 1: as the last init; 0: the inputs are noted */
@@ -2819,9 +2820,24 @@ static __attribute__((noinline)) int init_k(dc_vu1_t *v, const int kind, const u
     vi[3] = (z + 504) & 0xFFFF;
     m[vi[9] & 0x3FF].u[0] = kind == 2 ? z : vi[1];
     if (!same) dc_vu1n_init_new();
-    dc_vu1_xgkick(v, vi[3] & 0x3FF);
+    if (!dc_vu1n_nokick) dc_vu1_xgkick(v, vi[3] & 0x3FF);
     v->tpc = tpc;
     return -1;
+}
+int dc_vu1n_init_kind(const uint32_t key) {
+    switch (key) {
+    case 0xd8dd38e2u: case 0xc7a466dau: return 0;
+    case 0x41493c4eu: case 0x5914e443u: return 1;
+    case 0x51e3322au: case 0x3c86d23cu: return 2;
+    case 0x6acba9e3u: case 0xc515657bu: case 0xdb955cfau: case 0xfa46111fu: case 0x3948d9adu: case 0x45920168u: return dc_vu1n_nc_init ? 3 : -1;
+    default: return -1;
+    }
+}
+void dc_vu1n_init_regs(dc_vu1_t *v, const int kind) {
+    static const uint8_t pc[3] = { 24, 34, 33 };
+    dc_vu1n_nokick = 1;
+    if (kind == 3) dc_vu1n_nc_init(v); else init_k(v, kind, pc[kind]);
+    dc_vu1n_nokick = 0;
 }
 /* program entries: the init (pc 0) and the batch (first / cont; its frame is built only then: b84 n_c7a466da, ~50 of
  * 488 samples were calls at other pcs); any other pc: the translated program */
