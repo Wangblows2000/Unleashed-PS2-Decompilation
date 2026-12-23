@@ -570,6 +570,7 @@ Measured (emulator, one run each; base = 56b662c54):
 | Eggmanland day 0x2A (a4bd6f1a0) | 0 | 0 | 45, 518 ms | 74.5 |
 | Dragon Road, base / a4bd6f1a0 | 0 / 0 | 0 | 0 / 1 | 75.1 / 75.5 |
 | 0x4E battle with back faces taken off (25f1ee37a, two equal runs) | 2, both for the vertex buffer | 282 | 16, 133 ms | 171.6 |
+| 0x4E battle after the review, hw-c16 859a18670 merged (64c4096a7) | 2, both for the vertex buffer | 270 | 82, 772 ms | 165.9 |
 | Eggmanland night 0x54 (25f1ee37a) | 0 | 0 | 8, 73 ms | 35.7 |
 
 The two cuts left are single frames at the limit (1,007 and 1,011 KiB counted, room 996). Part of the count is the bound for entries sent unread, as the frames
