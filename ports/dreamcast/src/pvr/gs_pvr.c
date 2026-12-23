@@ -2723,7 +2723,8 @@ static void gs_write(unsigned reg, uint64_t v) {
     case 0x1A: SETR(gs.prmodecont, v & 1); break;
     case 0x1B: SETR(gs.prmode, v & 0x7FF); break;
     case 0x3B: gs.texa = v; break;
-    case 0x3D: gs.fogcol = v; PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(v & 0xFFFFFF)); break;
+    case 0x3D: if (gs.fogcol == v) break;   /* (the register: also set per batch_submit) */
+               gs.fogcol = v; PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(v & 0xFFFFFF)); break;
     case 0x40: case 0x41: SETR(gs.scissor[reg - 0x40], v); break;
     case 0x42: case 0x43: SETR(gs.alpha[reg - 0x42], v); break;
     case 0x47: case 0x48: SETR(gs.test[reg - 0x47], v); break;
@@ -3625,45 +3626,31 @@ static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc)
 #endif
     if (qwc) gif_stream_full(p, qwc);
 }
-/* The upload header (per texture transfer: an A+D tag of exactly BITBLTBUF, TRXPOS, TRXREG, TRXDIR, no PRE, between
- * tags, whole inside the packet; then usually the IMAGE tag as the packet's last quadword): gif_front's steps for
- * these two tags without its frame, the register table and gs_write's switch (b194p Dragon Road: ~3,000 uploads per
- * second through gif_front, 1.7 us each). gs_write_ad stores the first three registers plainly (gw_reg GWP) and calls
- * gs_write for TRXDIR (gs_trxdir); an IMAGE tag with no data in the packet only sets the parser (layout, left).
- * The same for the data packet that follows: the rest of an IMAGE tag's data goes to xfer_feed from here.
- * Anything else, and whatever follows, goes on as before. */
+/* First the commonest packet: an A+D tag without PRE, whole inside the packet and mostly all of it (a material's registers, the fog
+ * colour, TEXFLUSH; an upload's header): gif_front's step for it without its frame. The rest of an IMAGE tag's data
+ * goes to xfer_feed from here too. Anything else, and whatever follows, goes on as before. */
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     VU_SCLOSE();
-    if (gif.left) {
-        if (gif.flg == 2 && qwc) {   /* the rest of an IMAGE tag's data (gif_front's first step); what follows: its tag loop */
-            const uint32_t left = gif.left, n = left < qwc ? left : qwc;
-            xfer_feed(p, n * 16);
-            gif.left = left - n;
-            if (n == qwc) return;
-            gif_front(p + 2 * n, qwc - n);
-            return;
-        }
-    } else if (qwc >= 5) {
+    if (!qwc) return;
+    if (!gif.left) {
         const uint32_t *w = (const uint32_t *)p;
-        if ((w[0] & 0x7FFF) == 4 && (w[1] & 0xFC004000u) == 0x10000000u && (w[2] & 15) == 0xE &&
-            (w[6] & 0xFF) == 0x50 && (w[10] & 0xFF) == 0x51 && (w[14] & 0xFF) == 0x52 && (w[18] & 0xFF) == 0x53) {
-            gs.bitbltbuf = p[2]; gs.trxpos = p[4]; gs.trxreg = p[6];
-            gs_trxdir(p[8]);
+        uint32_t n = w[0] & 0x7FFF;
+        if ((((w[1] & 0xFC004000u) ^ 0x10000000u) | ((w[2] & 15) ^ 0xE)) == 0 && n - 1 < qwc - 1) {   /* 0 < n < qwc */
+            qwc -= n + 1;
+            do { p += 2; gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]); } while (--n);
             gif.ri = 0;
-            p += 10; qwc -= 5;
             if (!qwc) return;
-            w += 20;
-            if (qwc == 1 && (w[0] & 0x7FFF) && ((w[1] >> 26) & 3) == 2) {   /* the IMAGE tag, its data in the next packet */
-                const uint64_t t1 = p[1];
-                uint32_t nreg = w[1] >> 28;
-                if (!nreg) nreg = 16;
-                if (t1 != gif.regs || gif.flg != 2 || nreg != gif.nreg) gif_layout(t1, 2, nreg);
-                gif.left = w[0] & 0x7FFF;
-                return;
-            }
+            p += 2;
         }
+    } else if (gif.flg == 2) {   /* the rest of an IMAGE tag's data (gif_front's first step); what follows: its tag loop */
+        const uint32_t left = gif.left, n = left < qwc ? left : qwc;
+        xfer_feed(p, n * 16);
+        gif.left = left - n;
+        if (n == qwc) return;
+        gif_front(p + 2 * n, qwc - n);
+        return;
     }
-    if (qwc && gif_front_ok(p, qwc)) gif_front(p, qwc); else gif_stream_full(p, qwc);
+    if (gif_front_ok(p, qwc)) gif_front(p, qwc); else gif_stream_full(p, qwc);
 }
 #include "gs_pvr_run.h"
 #ifdef GS_PVR_RUN_CHECK
@@ -3820,6 +3807,7 @@ static int batch_submit(void) {
     int ord[SCN_MAX], n = 0, on_screen = 0;
     PVR_SET(PVR_TEXTURE_MODULO, SCR_STRIDE / 32);   /* captures' stride (every frame: a PVR re-init by another user resets it) */
     { const float cv = TA_CULL_DET; uint32_t u; memcpy(&u, &cv, 4); PVR_SET(PVR_OBJECT_CLIP, u); }   /* FPU_CULL_VAL, same reason */
+    PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(gs.fogcol & 0xFFFFFF));
     for (int si = 0; si < nscn; si++) if (!scn[si].drop && scn[si].order > 0 && !scn[si].sent) ord[n++] = si;
     qsort(ord, n, sizeof ord[0], scene_cmp_order);
     for (int k = 0; k < n; k++) {
