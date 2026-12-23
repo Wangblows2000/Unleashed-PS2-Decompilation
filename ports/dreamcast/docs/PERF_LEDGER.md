@@ -151,7 +151,10 @@ Before = a0ecf67f1. Flycast ms per streamed scene, pack + pointer estimate; one 
 | night 0x3C | 5.7 + 0.8 | 0.9 + 0.7 |
 | day act 1 chain, 7 stages (pack only) | 3.7 | 0.60 |
 | night act 1 chain, 7 stages (pack only) | 3.2 | 0.38 |
-| Dragon Road 30 s, frame skip off, ms/update | 120.1 (116.0 before hw-shards, scene cut) | @DR@ |
+| Dragon Road 30 s, frame skip off, ms/update | 120.1 (116.0 before hw-shards, scene cut) | Controls: Dragon Road `@700;updates=60` busy +0.10 +- 0.53 ms (51 of 51 pairs). `@300;updates=60`, just after the play start: mean +11.5 +- 7.3, median +0.94 +- 4.4
+(55 pairs); the difference is file pages read back from L2 and the compressed store (lz_seg_sh4, l2_get, fhash_ab) in the first 15 updates of the new run; code page-ins of
+that play fell from 18 to 12. One run each: not shown to be chance. Night 0x3C `@1850` (no fight on that route): median 85.4 -> 86.0 ms, no pairs.
+Stats build: night 0x4E (3900 fields), Dragon Road, night 0x3C RESULT PASS, no PVR-GUARD, FAULT or MISSING; `play pages` of 0x4E at most 5 for any page (base: 53). |
 
 Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
 Scene cuts: Dragon Road 2 (2), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
@@ -262,3 +265,21 @@ front is boot and load code) and night 0x4E re-read twice as many file pages whe
 Cool Edge: the 4 pages left in pc2b and pc3b were first uses of the bobsleigh take-on (now in the next tier). pc5b then read 3 next-tier pages again:
 file pages of the load held 30 of 32 slots, hence their rank in l2_due.
 Its route was in the input of the order: Cool Edge measures the fix, not how well unseen stages do (docs/MEMORY_FIT.md 20.8 has the held-out count).
+
+## hw-l2night: code pages of a night fight (2026-12-23)
+Cache simulator, night 0x4E, `updrun.sh`, window `bench:run_start@1850;updates=20`, NOSTATS, base = hw-playcode ba2d7d86f. The two runs never hold the same random state
+(ab.py finds no pair), but the same fight goes on (MsgGetPosition 3.95 / 4.05 calls per update): means.
+
+| | base | hw-l2night |
+|---|---|---|
+| elapsed ms/update | 301.9 | 284.4 |
+| l2_get + l2_write ms | 13.12 + 1.21 | 0 + 0 |
+| copies out of VRAM per update | 7.7 | 0 |
+| uncached stall ms | 3.0 | 1.0 |
+| 64 KiB code pages run (in every update) | 27 (27) | 21 (15) |
+
+(hw-sean's figure of 23.6 ms was measured on hw-lit, without the `next` tier: there every page also had to be written to VRAM again.)
+Controls: Dragon Road `@700;updates=60` busy +0.10 +- 0.53 ms (51 of 51 pairs). `@300;updates=60`, just after the play start: mean +11.5 +- 7.3, median +0.94 +- 4.4
+(55 pairs); the difference is file pages read back from L2 and the compressed store (lz_seg_sh4, l2_get, fhash_ab) in the first 15 updates of the new run; code page-ins of
+that play fell from 18 to 12. One run each: not shown to be chance. Night 0x3C `@1850` (no fight on that route): median 85.4 -> 86.0 ms, no pairs.
+Stats build: night 0x4E (3900 fields), Dragon Road, night 0x3C RESULT PASS, no PVR-GUARD, FAULT or MISSING; `play pages` of 0x4E at most 5 for any page (base: 53).

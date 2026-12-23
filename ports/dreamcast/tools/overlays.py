@@ -435,7 +435,8 @@ def crossing(elf, va, end):
     return sorted(out)
 
 def hot_closure(o, funcs, seeds):
-    """seeds + every overlay function they reach by direct calls (jal inside the overlay), sorted by address"""
+    """seeds, then every other overlay function they reach by direct calls (jal inside the overlay), both by address: what a
+    log saw run stands together, a callee no log saw does not spread it over another page"""
     out, work = set(), [a for a in seeds if a in funcs]
     while work:
         a = work.pop()
@@ -446,7 +447,7 @@ def hot_closure(o, funcs, seeds):
             if w >> 26 == 3:
                 t = ((x + 4) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
                 if t in funcs and t not in out: work.append(t)
-    return sorted(out)
+    return sorted(out, key=lambda a: (a not in seeds, a))
 # Paged windows (src/platform/dc_overlay.h DC_OVL_VA / DC_OVL_VSIZE / DC_OVL_MAXPG): each image is linked at its own
 # window, so its SH-4 addresses never change and a page of it is its file's bytes. ENM_* 2 MiB, bosses 512 KiB.
 OVL_VA, OVL_VSIZE, OVL_MAXPG, PAGE = 0x60000000, 0x01000000, 32, 0x10000
