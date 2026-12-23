@@ -427,6 +427,20 @@ The silhouette programs 8a6fabee / ea11290f draw nothing: 72,800 of 72,800 batch
 is still unpacked to VIF codes and VU memory; the rigid one, 755c86fc (translated, 7.3 ms an update in 0x4E's battle before hw-sean's build), the same: 16,940 of 16,940 vertices off-target in 0x4E.
 Measured before the merge of hw-game, hw-pool, hw-sean; the merged tree: night 0x4E stats run PASS, guard / fault / hang 0, state 0, rows 0, near 20; not timed. Not run on a console.
 
+## Character shadow pass not built (hw-sil2 2026-12-23 on hw-c16; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+func_00508660 with casters empties its list instead of building the shadow volumes (docs/PVR.md, Character shadows). One ELF, the pass on / off by a poke;
+"on" already has hw-sil's packet skip, so this is what was left.
+| scene | pass on | pass off | compared |
+|---|---|---|---|
+| Dragon Road, run | 86.03 (mean) | 83.35 (mean) | median **-0.97 +- 0.17**, game thread -0.97 +- 0.01; 296 of 296 pairs of equal game state at shift -2, 263 with bit-equal vertices (mean -2.68 +- 2.23: code paging) |
+| night 0x3C, run | 68.07 (mean) | 67.10 (mean) | median **-0.93 +- 0.16**, game thread -0.87 +- 0.02; 147 of 148 pairs of equal game state with bit-equal vertices (switched at run_start) |
+| night 0x4E, the battle | 167.9 (median) | 154.4 (median) | 40 updates each, no pairs; 9.7 of the 20 ms between the means is paging and code reads that differ between any two runs |
+
+0x4E by function: vu1c_755c86fc (the rigid volumes) 1.23 -> 0, vif1_run 1.02 -> 0.64, dma_chain1 2.42 -> 2.09, dc_vu1_packet 1.23 -> 1.03, gs_gif_stream 1.41 -> 1.23; the rest of the drop is not
+assigned. The packet buffers are allocated once at the stage start, so no memory is freed; the bytes the pass put in them were not measured. Text -10.6 KB, bss -0.4 KB.
+Picture at one paused instant, pass on against off: 0 of 307,200 pixels differ (0x3C at action time 400 / 700 / 1000 / 1300, 0x4E at 500 / 1300 / 1700; perf text rows masked).
+Merged tree 4cc0496b7 (default build): vis_chip_tut and night 0x4E pads PASS, PVR-GUARD / FAULT / HANG 0, passes skipped 104 and 263. Not run on a console.
+
 ## Texture swaps (hw-upload3 9310fdde6 on hw-c16 cd63c799f; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | base | hw-upload3 | change (median) | compared |
 |---|---|---|---|---|

@@ -2234,7 +2234,7 @@ void dc_gfx_report(void) {
 #ifndef DC_NOSTATS
     const dc_gfx_stats_t *g = &dc_gfx_stats;
     printf("GFX: GS states: shadow drop %u blob %u, postfx drop %u | "
-           "displayer draws %u: particles drawn %u skipped %u, decor skipped %u | silhouette mesh draws cut %u\n",
+           "displayer draws %u: particles drawn %u skipped %u, decor skipped %u | character shadow passes skipped %u\n",
            (unsigned)(g->shadow_drop), (unsigned)(g->shadow_blob),
            (unsigned)(g->postfx_drop), (unsigned)(g->disp), (unsigned)(g->part_drawn), (unsigned)(g->part_skip), (unsigned)(g->decor_skip),
            (unsigned)(g->shadow_cut));
