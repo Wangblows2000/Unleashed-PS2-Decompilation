@@ -119,7 +119,8 @@ static uint32_t vu_fser;
 #define VIEW_MAX 384
 #define REPORT_FRAMES 120
 #define TGT_MAX 8
-/* PVR vertex buffer: one per KOS buffer set (at VRAM 0 and 0x400000), each holds one scene's parameter data. The TA
+/* PVR vertex buffer: one per KOS buffer set (at VRAM 0 and 0x400000), each holds one scene's parameter data; this is the large
+ * scene's, set 0 (pvr_ta.h TA_OPB_OVF; what set 1 takes always fits). The TA
  * stops storing at its end (TA_VERTBUF_END: that scene loses geometry), so the backend never sends a scene that could
  * pass it. Bound for entries not looked at: TA input bytes times TA_VRAM_NUM / TA_VRAM_DEN (5 / 4): the TA stores a
  * strip as units of <= 6 triangles (pvr_ta.h TA_PCW_STRIP6), each a 12-byte ISP/TSP/TCW header and its vertices (20-28 B
@@ -134,11 +135,12 @@ static uint32_t vu_fser;
  *    cut covers nearer geometry drawn before it).
  * Size: Dragon Road's start, the arch and bridge in view, stores 804 KB as sent by the game and 576 KB without the
  * strips that draw nothing (2026-12-22; it was cut at 396 KB of input: the courtyard floor lost under the lake and the
- * rocks below it); the 0x3C night street sends about 410 KiB, stores less. 640 KiB + 2 x OPB overflow a set (was 512 KiB + 3 x). */
+ * rocks below it); the 0x3C night street sends about 410 KiB, stores less. 640 KiB a set until 2026-12-23: Eggmanland stored up to
+ * 579 KiB before it was cut (its floor drawn over Sonic, black holes in it); now 1,136 KiB for set 0, in the same memory. */
 /* DC_GS_PVR_VBUF: pvr_ta.h */
-/* the compressed ANON store's VRAM (src/mem/dc_zvram.c): what the two sets leave of 2 x 1 MiB + 3 x OPB overflow, 13
+/* the compressed ANON store's VRAM (src/mem/dc_zvram.c): what two sets of 1 MiB + 3 x OPB overflow took more, 13
  * zframes (it yields them to textures and captures) */
-#define DC_GS_PVR_ZVRAM (DC_GS_PVR_VBUF < (1024u << 10) ? 864u << 10 : 0u)
+#define DC_GS_PVR_ZVRAM (DC_GS_PVR_VBUF <= (1136u << 10) ? 864u << 10 : 0u)
 #define TA_VRAM_NUM 5u
 #define TA_VRAM_DEN 4u
 #define TA_ENTRY_VRAM (32u * TA_VRAM_NUM / TA_VRAM_DEN)   /* per entry not looked at; less where the writer said so (ta_less) */
@@ -4178,7 +4180,7 @@ static int opb_fits(int si) {
         for (;;) {
             uint32_t sent;
             const uint32_t w = ta_opb_words(256u + e / ns, 256u + e / np, &sent);
-            if ((reg ? reg : sent) + (w - sent) <= cap) return 1;
+            if ((reg ? reg : sent + sent / 16u) + (w - sent) <= cap) return 1;   /* no register (emulator): the samples' error adds up */
             if (all_read) break;
             opb_scan(si, TA_CHUNK); all_read = 1;
         }
@@ -4263,7 +4265,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
 #ifndef DC_NOSTATS
         ta_strm_open = 1;
 #endif
-        if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T))) return 0;   /* not kicked: batch_flush instead */
+        if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T), 0)) return 0;   /* not kicked: batch_flush instead */
         strm = si; strm_l = l; strm_bytes = strm_vram = strm_in = strm_draw = 0; strm_done = 0; strm_ptr = 0; S.strm_scenes++;
     }
     strm_send(si, l, sg, ns, 1);
@@ -4534,9 +4536,9 @@ void dc_gs_pvr_init_params(pvr_init_params_t *p) {
     memset(p, 0, sizeof *p);
     p->opb_sizes[0] = TA_OPB_OP; p->opb_sizes[1] = PVR_BINSIZE_0; p->opb_sizes[2] = TA_OPB_TR;
     p->opb_sizes[3] = PVR_BINSIZE_0; p->opb_sizes[4] = TA_OPB_PT;   /* KOS PVR_BINSIZE_n = n words */
-    p->vertex_buf_size = DC_GS_PVR_VBUF;
+    p->vertex_buf_size = TA_KOS_VBUF;  /* what KOS shares out; ta_init divides it anew (pvr_ta.c ta_sets) */
     p->autosort_disabled = 1;          /* keep GS submission order for translucent polys */
-    p->opb_overflow_count = TA_OPB_OVF;
+    p->opb_overflow_count = TA_OPB_OVF1;
 }
 int dc_gs_pvr_init(void) {
     pvr_init_params_t p; dc_gs_pvr_init_params(&p);

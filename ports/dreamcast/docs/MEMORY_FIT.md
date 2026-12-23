@@ -551,7 +551,8 @@ play_ad_base_gone, play_flag_small / _queue / _ad / _mode0 / _iwrite (called dir
 
 ## 20. Compressed store in VRAM (2026-12-13; src/mem/dc_zvram.c)
 
-**Since hw-shards (2026-12-22):** `DC_GS_PVR_VBUF` 640 KiB per set and 13 VRAM zframes (`DC_GS_PVR_ZVRAM` 864 KiB). The
+**Since hw-floor (2026-12-23):** the two buffer sets are unequal (1,136 and 32 KiB of vertices, docs/PVR.md "Two buffer sets of unequal size"); still 13 zframes,
+110 KiB more for textures. **Since hw-shards (2026-12-22):** `DC_GS_PVR_VBUF` 640 KiB per set and 13 VRAM zframes (`DC_GS_PVR_ZVRAM` 864 KiB). The
 512 KiB, 16 zframes, 3/2 bound and 202 KiB cap below are the first version. Now: 5/4 of the input, or the bytes counted by
 `ta_pack` (docs/PVR.md "Budget of a streamed scene").
 

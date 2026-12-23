@@ -3,16 +3,16 @@
  * (alpha 0, Z write) leaves a window open, more translucent geometry than the pool holds follows, then a quad behind
  * the mask covers everything: it may show in the window only. A mid-frame flush between them loses the mask.
  * (Both lists together stay under VB_ROOM, the vertex buffer budget of one scene: past that a flush is the only way.)
- * The strips are bands of a fifth (an eighth) of the screen: the scene stays under the object pointer limit too (43 % of
- * TA_OPB_CAP; a quarter needs 46 %, but is past it with the full next pool and the reserve that opb_ok adds).
+ * The strips are bands of a fifth (an eighth) of the screen: the scene stays under the object pointer limit too (29 % of
+ * TA_OPB_CAP).
  * Case 1 draws one more opaque quad at the end: the OP list has ended, it goes on in the translucent list, no flush. Case 24 has
  * 2,900 punch-through entries too, which wait in the pool to the end, and opaque quads after the end of the OP list: red as in
  * case 1, with translucent geometry behind it drawn later (hidden); one behind the mask (it shows in the window only); 24 small
  * ones, each with its own state. One scene, no flush.
- * Case 2 has strips of the full height: more pointers than one scene may take (232 % of the cap in one scene, a console
+ * Case 2 has strips of the full height: more pointers than one scene may take (155 % of the cap in one scene, a console
  * drops the last objects), so the backend must end scenes early: everything still drawn, the mask kept (ta_zkeep).
  * Case 3 sends 407 KiB, the size of a drawn frame of stage 0x3C: one scene, no flush. Case 4 stores more than the vertex
- * buffer holds (fogged strips of 480 vertices, about 690 KiB stored; few object pointers): a flush after the mask, the
+ * buffer holds (fogged strips of 480 vertices, about 1.08 times its size stored; few object pointers): a flush after the mask, the
  * mask kept.
  * Case 5: the same with a full-screen alpha 0 quad (ZTST ALWAYS, nearest Z) after the mask: the map is hidden everywhere (the
  * night stage: the game's fade quad hides the whole radar).
@@ -387,7 +387,7 @@ int main(int argc, char **argv) {
     for (int c = 0; c < 16; c++) {
         if (c == 11) c = 15;
         const uint32_t g0 = ta_guard_n; vu_ref = 0;
-        band = c == 2 ? 1 : c < 3 ? 5 : 8; nlast = c < 3 ? 45 : c == 3 ? 69 : 40; nv = c == 4 || c == 5 ? 480 : 100; cover = c == 5;
+        band = c == 2 ? 1 : c < 3 ? 5 : 8; nlast = c < 3 ? 45 : c == 3 ? 69 : (int)(40 * (DC_GS_PVR_VBUF >> 10) / 640); nv = c == 4 || c == 5 ? 480 : 100; cover = c == 5;
         for (int i = 0; i < 12; i++) { if (c < 6) frame(c == 1); else frame2(c); vid_waitvbl(); }
         pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
         const uint32_t in = px(320, 210), out = px(c == 10 ? 16 : 100, 210), out2 = px(540, 210), op = px(320, 420);
