@@ -56,8 +56,11 @@ extern "C" {
 static u32 v_member(FA) { L(0x11); L(M32(RUN)); L(a0); L(a1); act(a1); return a0 ^ 0x5555; }     /* (owner->*pmf)(displayer) */
 static u32 v_member2(FA) { L(0x22); L(M32(RUN)); L(a0); L(a1); act(a1); return a0; }
 static u32 v_other(FA) { L(0x33); L(M32(RUN)); L(a0); act(a0); return a0; }                   /* v1 of another class */
-static u32 v_base(FA) { return pass_ ? __wrap_DisplayerBase_vfunc01(a0) : func_000D28B0(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19); }
+u32 DisplayerBase_vfunc01(u32);
+static long base_calls[2];   /* DisplayerBase's v1 reached through a resolved call: none in the native walk */
+static u32 v_base(FA) { base_calls[pass_]++; return pass_ ? __wrap_DisplayerBase_vfunc01(a0) : func_000D28B0(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19); }
 void *mips_resolve(u32 a) {
+    if (a == (u32)(uintptr_t)DisplayerBase_vfunc01) a = 0x000D28B0;   /* the word of a disc: tools/make_psdata.py --fnptr */
     switch (a) {
     case 0x000D28B0: return (void *)v_base; case 0x00100011: return (void *)v_member;
     case 0x00100022: return (void *)v_member2; case 0x00100033: return (void *)v_other;
@@ -75,7 +78,7 @@ int main(void) {
     for (u32 seed = 1; seed <= 20000; seed++) {
         rs = seed * 0x9E3779B97F4A7C15ull; seed_ = seed;
         memset((void *)(uintptr_t)LO, 0, SZ);
-        M32(VT_BASE + 0xC) = 0x000D28B0; M32(VT_OTHER + 0xC) = 0x00100033;
+        M32(VT_BASE + 0xC) = seed & 3 ? (u32)(uintptr_t)DisplayerBase_vfunc01 : 0x000D28B0; M32(VT_OTHER + 0xC) = 0x00100033;
         M32(VT_OWN + 0x10) = 0x00100011; M32(VT_OWN + 0x14) = 0x00100022;
         for (u32 i = 0; i < NN; i++) {
             const u32 n = NODE(i), o = OWN(i);
@@ -107,6 +110,7 @@ int main(void) {
         calls += nl[0];
         if ((nl[0] != nl[1] || memcmp(lg[0], lg[1], nl[0] * 4) || memcmp(s1, (void *)(uintptr_t)LO, SZ)) && bad++ < 5) printf("test_displist: seed %u DIFFERENT (log %u / %u)\n", seed, nl[0], nl[1]);
     }
-    printf("test_displist: 20000 list sets, %ld log words, %ld different: %s\n", calls, bad, bad ? "FAIL" : "PASS");
+    if (base_calls[1] || base_calls[0] < 1000) bad++;
+    printf("test_displist: 20000 list sets, %ld log words, DisplayerBase v1 calls %ld -> %ld, %ld different: %s\n", calls, base_calls[0], base_calls[1], bad, bad ? "FAIL" : "PASS");
     return bad != 0;
 }

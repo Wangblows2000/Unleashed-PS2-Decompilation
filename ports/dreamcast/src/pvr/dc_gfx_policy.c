@@ -232,7 +232,10 @@ uint32_t __wrap_DisplayerBase_vfunc01(uint32_t a0) { return disp_draw(a0); }
  * +0x1C on (next +0x10) without flag bit 0 (+4): D_00872C68 = how many nodes with the same key (+8) came just before,
  * then its v1 (vptr +0x18, slot +0xC); a DisplayerBase one is run in place instead of through two resolved calls. v0: the last call's. */
 #define D_LIST_RUN 0x00872C68u
+/* the slot word is the linked address (tools/make_psdata.py --fnptr; --wrap resolves this reference and that one alike);
+ * the PS2 address stays only in words outside the link's list */
 #define DISP_BASE_V1 0x000D28B0u
+extern uint32_t DisplayerBase_vfunc01(uint32_t);
 uint32_t __wrap_func_000D2E10(uint32_t a0) {
     uint32_t n = rd32(a0 + 0x1C), last = ~0u, v0 = 0;
     *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = 0;
@@ -243,7 +246,7 @@ uint32_t __wrap_func_000D2E10(uint32_t a0) {
         *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = k != last ? 0 : rd32(D_LIST_RUN) + 1;
         last = k;
         const uint32_t f = rd32(rd32(n + 0x18) + 0xC);
-        v0 = f == DISP_BASE_V1 ? disp_draw(n) : DISP_CALL(disp_resolve(f), n, 0);
+        v0 = f == (uint32_t)(uintptr_t)DisplayerBase_vfunc01 || f == DISP_BASE_V1 ? disp_draw(n) : DISP_CALL(disp_resolve(f), n, 0);
     }
     return v0;
 }

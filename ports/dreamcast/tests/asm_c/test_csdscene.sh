@@ -27,19 +27,19 @@ for f in $T/a_*.cpp; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -ffp-contract=off"
+CXX="g++ -O1 -w -frounding-math -fno-pie -no-pie -fno-strict-aliasing -ffp-contract=off"
 W=""; for f in 0028A0A0 002896A0 00289BA0 00289F10 0028D560 0028D5D0 0028A8B0 0028A380 00287DA0 00287E30 00287EE0 00287F60; do W="$W -Wl,--wrap=func_$f"; done
 mkdir -p $T/o; for f in $T/m_*.cpp; do b=${f##*/}; $CXX -c -o $T/o/${b%.cpp}.o $f; done
 # the natives under nat_*, section by section; symbols of dc_gamefast.c's other natives that this program lacks become traps
 nat() { for f in dc_gamefast dc_csdfast; do $CXX -x c -c -ffunction-sections -fdata-sections -o $T/n_$f.o ${1:-src/platform}/$f.c; objcopy $(for s in $(nm $T/n_$f.o | sed -n 's/.* T __wrap_//p'); do echo "--redefine-sym __wrap_$s=nat_$s"; done) $T/n_$f.o; done; }
 link() { $CXX -Wl,-Ttext-segment=0x58000000 $W -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all -o $1 $T/h.o $T/o/*.o $T/n_dc_gamefast.o $T/n_dc_csdfast.o; }
 $CXX -I$T -c -o $T/h.o tests/asm_c/test_csdscene.cpp
-nat; link $T/t; $T/t
-neg() {   # neg NAME FILE SED-EXPR
+nat; link $T/t; $T/t; for s in 0 1 2 3; do $T/t 1500 tz $s; done
+neg() {   # neg NAME FILE SED-EXPR [ARGS of the test]
   mkdir -p $T/mut; cp src/platform/dc_gamefast.c src/platform/dc_csdfast.c $T/mut/; sed "$3" src/platform/$2 > $T/mut/$2
   if cmp -s src/platform/$2 $T/mut/$2; then echo "test_csdscene: negative control ($1) did not apply"; exit 1; fi
   nat $T/mut; link $T/m
-  if ! timeout 300 $T/m > $T/mut.out; then echo "test_csdscene: negative control ($1) FAILs as required"
+  if ! timeout 300 $T/m $4 > $T/mut.out; then echo "test_csdscene: negative control ($1) FAILs as required"
   else echo "test_csdscene: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 neg "transform change" dc_gamefast.c 's/(p2 ^ S32(a0 + 0x34))/0/'
@@ -52,3 +52,5 @@ neg "new parent" dc_csdfast.c 's/(CS_R32(s5 + 0x14) != s2 || CS_R32(s2 + 0x84)) 
 neg "setter compare" dc_csdfast.c 's/if (CS_R32(n + off) == v \&\& /if (/'
 neg "setter done bit" dc_csdfast.c 's/\& ~(bits | 0x80000u);/\& ~0x80000u;/'
 neg "position units" dc_csdfast.c 's/x = x - CS_F32(0x008813D0u);//'
+neg "transform change, round toward zero" dc_gamefast.c 's/(p2 ^ S32(a0 + 0x34))/0/' "1500 tz"
+neg "position units, round toward zero" dc_csdfast.c 's/x = x - CS_F32(0x008813D0u);//' "1500 tz"

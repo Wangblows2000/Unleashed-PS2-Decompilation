@@ -111,12 +111,17 @@ static inline __attribute__((always_inline)) gf_fn gf_rm(uint32_t a) {
     if (k1 == a && k2 == a && a != 0) return (gf_fn)f;
     return (gf_fn)mips_resolve(a);
 }
+/* A code pointer read from game data (vtable slot, callback word) is the linked address of its function: tools/make_psdata.py
+ * --fnptr writes it at build time (--wrap resolved, as in these references). The PS2 address stays only in words of functions
+ * outside the link's list. */
+#define GF_IS(word, fn, ps2) ((word) == (uint32_t)(uintptr_t)(fn) || (word) == (ps2))
+extern uint32_t func_001F7B00(GF_ARGS), func_000D51A0(GF_ARGS), func_001F3360(GF_ARGS);
 /* "may update" answered in place for the two functions nearly every task has there (~500 calls an update, 16 arguments
  * each): func_000D51A0 = 1, and func_001F7B00 (below) while the task's switch state stays as it is (enable byte +0xB4
  * clear: 1; else previous = current = (an input byte is 1)). 0: not answered, nothing written. */
 static inline __attribute__((always_inline)) int gf_may_update(uint32_t s1, uint32_t jt, uint32_t *v0) {
 #define SW8(a) (*(volatile int8_t *)(uintptr_t)(a))
-    if (jt == 0x001F7B00u) {
+    if (GF_IS(jt, func_001F7B00, 0x001F7B00u)) {
         if (SW8(s1 + 0xB4)) {
             const int8_t cur = SW8(s1 + 0xB5);
             const int8_t in = *(volatile uint8_t *)(uintptr_t)GF_W32(s1 + 0xAC) == 1 || *(volatile uint8_t *)(uintptr_t)GF_W32(s1 + 0xB0) == 1;
@@ -126,7 +131,7 @@ static inline __attribute__((always_inline)) int gf_may_update(uint32_t s1, uint
         } else *v0 = 1;
         return 1;
     }
-    if (jt == 0x000D51A0u) { *v0 = 1; return 1; }
+    if (GF_IS(jt, func_000D51A0, 0x000D51A0u)) { *v0 = 1; return 1; }
     return 0;
 }
 uint32_t __wrap_func_000E48A0(GF_ARGS) {
@@ -1219,7 +1224,6 @@ void __wrap_func_001F9760(uint32_t d, uint32_t s) {
  * with every product and sum rounded (EE MUL / ADDA / MADD as the translation), +0x2C / +0x3C = 0, +0x40 = in[0x24];
  * then shape vtable +0x18 (shape, this + 0x20, c, o) computed. Returns o[1] read after the calls. t0-t3 / f12-f19
  * pass through as the translation's. g67: 587280 0.15 DR / 0.27 night ms/frame + 1F3360 / 1F3260 thunks 0.07-0.1. */
-#define GF_FILTER_THUNK 0x001F3360u
 static gf_ic_t gf_ic_rf, gf_ic_rc;
 static volatile uint8_t gf_rc_ret[16] __attribute__((aligned(16)));   /* the filter's hkBool (translated filters) */
 __attribute__((optimize("fp-contract=off")))
@@ -1240,7 +1244,7 @@ float __wrap_func_00587280(GF_ARGS) {
         const uint32_t flt = S32(a0 + 8), in = S32(a0 + 4) + a2 * 48, jt = S32(S32(flt) + 0xC);
         uint32_t frame[4] = { 0, 0, 0, 0 };
         int8_t hit;
-        if (jt == GF_FILTER_THUNK) {
+        if (GF_IS(jt, func_001F3360, 0x001F3360u)) {
             hit = (int8_t)(uint8_t)__wrap_func_001EF830(flt - 0x14, S32(in + 0x24), S32(c + 0x1C));
         } else {
             dc_mips_argsp = (uint32_t)(uintptr_t)frame;

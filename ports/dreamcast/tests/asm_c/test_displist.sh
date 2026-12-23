@@ -28,7 +28,7 @@ echo '#include "dc_gfx_policy.h"
 dc_gfx_stats_t dc_gfx_stats;' > $T/st.c; $CC -c -o $T/st.o $T/st.c
 build() {   # build SOURCE OUT
   $CC -ffunction-sections -c -o $T/pol.o $1 -I src/pvr -I src/platform
-  $CXX -Wl,--gc-sections -o $2 $T/h.o $T/m_*.o $T/ptmf.o $T/st.o $T/pol.o
+  $CXX -Wl,--gc-sections -Wl,--wrap=DisplayerBase_vfunc01 -o $2 $T/h.o $T/m_*.o $T/ptmf.o $T/st.o $T/pol.o
 }
 sed 's|"\.\./platform/|"|' src/pvr/dc_gfx_policy.c > $T/pol.c   # includes found by -I
 build $T/pol.c $T/t
@@ -39,6 +39,7 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   if build $T/mut.c $T/m && ! $T/m > $T/mut.out; then echo "test_displist: negative control ($1) FAILs as required"
   else echo "test_displist: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
+neg "linked address of DisplayerBase_vfunc01" 's/f == (uint32_t)(uintptr_t)DisplayerBase_vfunc01 || //'
 neg "list flag" 's/    if (rd32(a0 + 4) & 1) return 0;//'
 neg "node flag" 's/        if (rd32(n + 4) & 1) continue;//'
 neg "run counter of a new key" 's/k != last ? 0 : rd32(D_LIST_RUN) + 1/rd32(D_LIST_RUN) + 1/'

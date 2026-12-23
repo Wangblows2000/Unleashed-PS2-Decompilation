@@ -8,6 +8,8 @@
  * stepped values, "still animated" until a random time), setters with mostly equal values, text rebuilds, layout globals
  * changing, time running / standing / jumping back, updates left out. */
 #include <initializer_list>
+#include <fenv.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +24,7 @@ typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f3
 #define GSZ 0x00012000u
 #define HEAP 0x00900000u
 #define HSZ 0x00020000u
+#define TOL 0.001f
 #define FA u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19
 #define PA a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19
 #define Z8 0, 0, 0, 0, 0, 0, 0, 0
@@ -183,8 +186,8 @@ static void apply(const Op &o) {
     case 13: if (M32(c + 4) == 2) { M32(c + 0xF4) = o.v % 7; func_0028E420(n, c, 0, 0, 0, 0, 0, 0, Z8); func_0028ED40(n, 0, 0, 0, 0, 0, 0, 0, Z8); } break;
     }
 }
-static u32 out[2][8192], lab[8192], cur; static int nout[2];
-static void put(u32 v) { if (nout[nat] >= 8192) abort(); lab[nout[nat]] = cur; out[nat][nout[nat]++] = v; }
+static u32 out[2][8192], lab[8192], cur; static int nout[2]; static f32 big[8192], bign;   /* largest coordinate of the cast a word belongs to */
+static void put(u32 v) { if (nout[nat] >= 8192) abort(); lab[nout[nat]] = cur; big[nout[nat]] = bign; out[nat][nout[nat]++] = v; }
 #define LAB(w, k) cur = (u32)(s * 10000000 + e * 1000000 + i * 100000 + (w) * 10000 + (k))   /* scene, entry, node, part, offset */
 static void look(void) {   /* what is drawn */
     nout[nat] = 0;
@@ -199,8 +202,10 @@ static void look(void) {   /* what is drawn */
                 for (u32 k = 0; k < 0x18; k += 4) { LAB(3, k); put(M32(n + k)); put(M32(M32(n + 0x18) + k)); put(M32(M32(n + 0x1C) + k)); }
                 if (!M32(n + 0x140) || !M32(cd[s][e][i] + 8)) continue;   /* never drawn */
                 const u32 q = M32(n + 0x88), st = M32(n + 0x94) ? 20 : 12;
+                for (u32 v = 0; v < q * 4 * st; v += st) for (u32 k = 0; k < 8; k += 4) bign = fmaxf(bign, fabsf(MF(M32(n + 0x90) + v + k)));
                 for (u32 k = 0; k < q * 4 * st; k += 4) { LAB(4, k); put(M32(M32(n + 0x90) + k)); put(M32(M32(n + 0x8C) + k)); }
                 if (M32(n + 0x94)) for (u32 k = 0; k < q; k++) LAB(5, k), put(M32(M32(n + 0x94) + 4 * k));
+                bign = 0;
             }
         }
     }
@@ -208,11 +213,27 @@ static void look(void) {   /* what is drawn */
 static u8 mem[2][GSZ + HSZ]; static u32 pl[2];
 static void save(int p) { memcpy(mem[p], (void *)(uintptr_t)GLO, GSZ); memcpy(mem[p] + GSZ, (void *)(uintptr_t)HEAP, HSZ); pl[p] = pool; }
 static void load(int p) { memcpy((void *)(uintptr_t)GLO, mem[p], GSZ); memcpy((void *)(uintptr_t)HEAP, mem[p] + GSZ, HSZ); pool = pl[p]; }
+/* Second mode ("tz" [seed]): the rounding of the console (FPSCR.RM toward zero) and the game's aspect 1.3333. There the original's
+ * redraws of an unchanged cast move its y by about one last-place unit each (y = y / aspect * aspect on the stored value,
+ * 0028AA10), which the native, drawing once, does not repeat: floats may differ by TOL. One unit of y is 2.7e-5 pixels on the
+ * screen, but the random scales here stack up to 4096 pixels per unit of y: 0.00024 a redraw, a few of them pass 0.001. So the
+ * tolerance grows with the cast's largest coordinate beyond 512. Words that are no plain number (colours, counts, flags) stay exact. */
+static f32 maxd;
+static int tzsame(u32 a, u32 b, f32 m) {
+    if (a == b) return 1;
+    f32 x, y; memcpy(&x, &a, 4); memcpy(&y, &b, 4);
+    const f32 ax = fabsf(x), ay = fabsf(y);
+    if (!(ax < 1e6f && ay < 1e6f) || (a && ax < 1e-12f) || (b && ay < 1e-12f)) return 0;
+    const f32 d = fabsf(x - y);
+    if (d > maxd) maxd = d;
+    return d <= TOL * (m > 512.0f ? m / 512.0f : 1.0f);
+}
 int main(int argc, char **argv) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)(uintptr_t)WLO) { printf("test_csdscene: no window\n"); return 1; }
-    const int runs = argc > 1 ? atoi(argv[1]) : 1500; long bad = 0, ups = 0;
+    const int runs = argc > 1 ? atoi(argv[1]) : 1500, tz = argc > 2;
+    if (argc > 3) rs ^= (u64)atoi(argv[3]) * 0x1234567ull; long bad = 0, ups = 0;
     for (int r = 0; r < runs && bad < 5; r++) {
-        nat = 0; build(); save(0); save(1);
+        nat = 0; build(); if (tz) MF(0x00870058) = 1.3333f; save(0); save(1);
         f32 t[NS] = { 0, 0, 0 }; u32 id[NS] = { 1, 1, 1 }, lnk = rnd() % NN; int own2 = rnd() & 1;
         const u32 pal = rnd();
         for (int f = 0; f < 60; f++) {
@@ -223,6 +244,7 @@ int main(int argc, char **argv) {
             for (int s = 0; s < NS; s++) { dorun[s] = rnd() % 6 != 0; dt[s] = rnd() % 3 ? (f32)(rnd() % 3) : 0; if (dorun[s]) { t[s] += dt[s]; if (rnd() % 40 == 0) t[s] = 0; if (rnd() % 60 == 0) id[s] ^= 3; } upd |= dorun[s]; }
             if (rnd() % 30 == 0) own2 ^= 1; if (rnd() % 40 == 0) lnk = rnd() % NN;
             const int first2 = rnd() & 1;
+            if (tz) fesetround(FE_TOWARDZERO);
             for (nat = 0; nat < 2; nat++) {
                 load(nat); h_sp = 0; dc_mips_argsp = 0;
                 for (int k = 0; k < nop; k++) apply(op[k]);
@@ -247,13 +269,14 @@ int main(int argc, char **argv) {
                 }
                 look(); save(nat);
             }
+            fesetround(FE_TONEAREST);
             ups++;
-            if (nout[0] != nout[1] || memcmp(out[0], out[1], 4 * nout[0])) {
-                int k = 0; while (k < nout[0] && out[0][k] == out[1][k]) k++;
+            int k = 0; while (k < nout[0] && (tz ? tzsame(out[0][k], out[1][k], big[k]) : out[0][k] == out[1][k])) k++;
+            if (nout[0] != nout[1] || k < nout[0]) {
                 printf("run %d update %d: scene/entry/node/part/offset %08d (of %d / %d words): original %08x native %08x\n", r, f, lab[k], nout[0], nout[1], out[0][k], out[1][k]); bad++; break;
             }
         }
     }
-    printf("test_csdscene: %ld updates of 3 scenes, %ld different; cast redraws %ld -> %ld, tints %ld -> %ld, quads %ld -> %ld\n", ups, bad, casts[0], casts[1], tints[0], tints[1], quads[0], quads[1]);
+    printf("test_csdscene%s: %ld updates of 3 scenes, %ld different; cast redraws %ld -> %ld, tints %ld -> %ld, quads %ld -> %ld, largest difference %g\n", tz ? " (round toward zero, aspect 1.3333)" : "", ups, bad, casts[0], casts[1], tints[0], tints[1], quads[0], quads[1], maxd);
     return bad != 0 || casts[1] >= casts[0];
 }
