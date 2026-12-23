@@ -400,12 +400,15 @@ play): L2 copies/s ~1,100 before, ~530 hp3, ~360 hp6, ~490 hp8: still a cycle of
 **Reading on after a file page (hw-spike, 2026-12-23).** Pages dropped together come back together, one fault and one seek (70-200 ms)
 each. After a file page came from the disc in play, the anon thread reads the entry's next dropped pages (`ra_pass`, dc_vmem.c) into
 VRAM L2 slots. Rules: only while the drive stands exactly there and nobody else has or wants it (`dc_disc_read_on`), 8 sectors a
-command, so whoever comes meanwhile waits for one command (10-16 ms) and at most one page's decode (5.5 ms); only into an empty slot or
-over a spare copy, and the slot stays free for anybody else until the game asks for the page (`dc_cold_file_ahead`, `fk_ah`); it does
-not count as an ask. A page's streams start in the last sector of the page before, which is still in the temp frame the fault leaves
-to the thread (no new buffer): asked for again it would be a seek. A fault on the page being read waits for it. Counters:
+command, so whoever comes meanwhile waits for one command (10-16 ms); only into an empty slot or over a spare copy, never over a page read
+ahead in the same stage (the run ends there), and the slot stays free for anybody else until the game asks for the page
+(`dc_cold_file_ahead`, `fk_ah`); it does not count as an ask. The thread runs at PRIO_MAX and looks before every 2 KiB of input (~0.3 ms)
+whether another thread is READY (`dc_vm_ahead_pause`): KOS gives every READY thread a turn at each tick, so priority alone would take time
+from the game. A run ends and gives its frames back when memory is short (`zr_squeeze`, a re-read without frames) or the game reads
+another file page (`dc_vm_ahead_stop`). A page's streams start in the last sector of the page before, which is still in the temp frame the fault leaves
+to the thread (no new buffer): asked for again it would be a seek. A fault on the page being read waits for it and raises the thread above the game's. Counters:
 "anon: read on", "file pages: .. read ahead N used M". Host tests: `tests/gdrom/host_rf.c` (same bytes, never a seek),
-`tests/mem/l2file_host.c` (slots). Effect on the console model: not measured yet.
+`tests/mem/l2file_host.c` (slots); on the target `tests/mem/deltatest.c` "ahead_*" (hand-off, frames, pauses). Effect on the console model: not measured yet.
 
 **Arithmetic deltas in play (hw-adstall, 2026-12-22).** The stall was the drive, not `refill_mtx` (no file re-read waited in the gap) and
 not the IRQ-off part (4-5 ms): an AD reads its file page with 2 commands (216-591 ms in Flycast, 230-370 ms projected on the

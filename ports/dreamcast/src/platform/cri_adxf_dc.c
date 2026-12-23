@@ -188,7 +188,7 @@ static uint32_t rd32(const unsigned char *b) {
 #define RF_TCR  64u                                      /* rows per entry (16 B each; 8 KiB in all; i24: 32 rows left
                                                           * 18 of g62 DR's 32 re-reads as index misses) */
 typedef char rf_ctx_fits[sizeof(dc_inflate_ctx) <= RF_OV - RF_CTX ? 1 : -1];
-typedef struct { uint8_t *buf; const uint8_t *mem; uint32_t mem_n, lba, skip, left; int err; } RFIN;   /* stream: mem_n
+typedef struct { uint8_t *buf; const uint8_t *mem; uint32_t mem_n, mem_o, lba, skip, left; int err; } RFIN;   /* stream: mem_n
                                               * bytes in memory, then (or only) at absolute LBA + first-sector skip */
 static struct { uint32_t n, sct, cmds, una, segs, tmiss; uint64_t disc_us, inf_us, out; } rfs;
 /* rows {out_off, raw_len, src (AFS byte offset), zlen} of entry (sa, sb) in table order, covering entry bytes [lo, hi);
@@ -200,8 +200,9 @@ static uint32_t rtc_clock;
  * last sector of this one's, so a read-on (below) takes that sector from here: asked for again it would cost a seek. */
 static struct { uint32_t lba, n; uint8_t *buf; } rf_last;
 static int rf_on;                                        /* a read-on runs (g_rtc_mtx held) */
-static volatile uint32_t rf_want;                        /* a re-read the game waits for stands at g_rtc_mtx */
-extern volatile uint32_t dc_vm_ahead_asked;              /* src/mem/dc_vmem.c: the game waits for the page being read ahead */
+extern volatile uint32_t dc_vm_ahead_asked, dc_vm_ahead_stop;   /* src/mem/dc_vmem.c: the game waits for the page being read ahead; the run ends now */
+extern int dc_vm_ahead_pause(void);                      /* until nobody else wants the CPU; 1 = the run ends */
+#define RF_ON_DEC 2048u                                  /* input decoded between two looks at the other threads: ~0.3 ms */
 #define RF_ON_SCT 8u                                     /* sectors per command of a read-on: 10-16 ms, what anybody else may wait */
 static int rf_read_on(uint32_t lba, uint32_t n, uint8_t *buf) {
     const uint32_t end = rf_last.lba + rf_last.n;
@@ -214,8 +215,8 @@ static int rf_read_on(uint32_t lba, uint32_t n, uint8_t *buf) {
     } else { rf_last.lba = lba; rf_last.n = 0; rf_last.buf = buf; }
     for (; k < n; k += m) {
         m = n - k < RF_ON_SCT ? n - k : RF_ON_SCT;
-        if (rf_want || dc_disc_read_on(lba + k, m, buf + k * ADXF_SCT_SIZE)) {
-            if (rf_want || !dc_vm_ahead_asked) return -1;
+        if (dc_vm_ahead_stop || dc_disc_read_on(lba + k, m, buf + k * ADXF_SCT_SIZE)) {
+            if (dc_vm_ahead_stop || !dc_vm_ahead_asked) return -1;
             m = n - k;                                   /* the game waits for this page: as an ordinary re-read */
             if (dc_disc_read_lba(lba + k, m, buf + k * ADXF_SCT_SIZE)) return -1;
         }
@@ -239,8 +240,13 @@ static int rf_refill(void *user, const uint8_t **p, size_t *n) {
     uint32_t want, nsct, len;
     if (z->err || !z->left) return 1;
     if (z->mem) {
-        len = z->mem_n < z->left ? z->mem_n : z->left;
-        *p = z->mem; *n = len; z->mem = 0; z->left -= len;
+        len = z->mem_n - z->mem_o < z->left ? z->mem_n - z->mem_o : z->left;
+        if (rf_on) {                                     /* in pieces: the decode takes only time nobody else wants */
+            if (dc_vm_ahead_pause()) { z->err = 1; return 1; }
+            if (len > RF_ON_DEC) len = RF_ON_DEC;
+        }
+        *p = z->mem + z->mem_o; *n = len; z->left -= len;
+        if ((z->mem_o += len) >= z->mem_n) z->mem = 0;
         return 0;
     }
     want = z->skip + z->left; nsct = (want + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
@@ -372,9 +378,9 @@ static int adxf_refill(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void
                (unsigned long)(rfs.inf_us / 1000));
         rf_top();
     }
-    rf_want = 1;
+    dc_vm_ahead_stop = 1;                                /* a read-on that holds the mutex ends */
     mutex_lock(&g_rtc_mtx);
-    rf_want = 0; rf_last.n = 0;
+    rf_last.n = 0;
     int rc = refill_page(dstv, sa, sb, eoff, t1v, t2v);
     mutex_unlock(&g_rtc_mtx);
     rf_note(sa, sb >> 30, eoff, (uint32_t)(now_us() - t0));

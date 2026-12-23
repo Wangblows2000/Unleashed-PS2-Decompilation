@@ -114,9 +114,15 @@ static void anon_used_update(void) {
  * put back after the re-read. */
 static dc_vm_refill_fn refill_fn;
 static mutex_t refill_mtx = MUTEX_INITIALIZER;
-static semaphore_t ra_sem;                    /* a re-read left its frames to ra_pass */
+/* reading on after a file page (ra_pass, at file_refill): */
+static semaphore_t ra_sem;                    /* a re-read left its frames */
 static mutex_t ra_mtx;                        /* which page is being read ahead (ra.on, sa, eo) */
 static condvar_t ra_cv;                       /* .. none, or another one */
+static kthread_t *ra_thd;
+static struct { region_t *r; uint32_t pg, t1, t2; volatile uint32_t on, sa, eo; uint32_t n, stop, wait; } ra;   /* t1: the frames are left (IRQs off) */
+volatile uint32_t dc_vm_ahead_asked;          /* the game waits for the page being read ahead */
+volatile uint32_t dc_vm_ahead_stop;           /* memory is short or the game reads elsewhere: the run ends, its frames go back */
+static int ra_give(void);
 static struct { uint32_t drops, rereads, rr_fail, rr_bad, forgot, prefill, hashmiss, ddrops, drr, dbig, rr_wait, rr_retry, vrr; uint64_t rr_ns, rr_max; } fs;
 #define DELTA_MAX 8u                    /* changed 4 KiB sub-blocks of a delta drop (32 KiB: the compress scratch) */
 #define FCOLD_MS 10000u                 /* a re-read page (FR_RR) the codec refuses is dropped again only after this long unseen:
@@ -580,6 +586,7 @@ static uint32_t anon_frame_opt(void) {                  /* a frame for optional 
 }
 static uint32_t anon_frame(void) {                      /* a frame for a fault or a re-read: + the caches, any CLEAN file page */
     uint32_t f = anon_frame_opt();
+    if (!f && ra_give()) f = anon_frame_raw();
     if (!f && fown) f = zr_squeeze();
     return f;
 }
@@ -1720,6 +1727,7 @@ static uint32_t zr_squeeze(void) {
     int o = irq_disable();
     uint32_t f, now = now_ms(), kb = zs.kbytes, adb = ad.bytes, zf0 = dc_zr_frames(), nd = 0;
     zs.squeeze++;
+    dc_vm_ahead_stop = 1;
     for (unsigned i = 0; i < zn; i++) {
         uint32_t own = fown[i];
         if (own == NOWN) continue;
@@ -2449,7 +2457,7 @@ int dc_vm_anon_pool(void *p, uint32_t bytes, int grain) {
             printf("zram: enabled, %u frames tracked, scratch %08lx\n", zn, (unsigned long)(uintptr_t)zscratch);
             static kthread_attr_t at = { .create_detached = true, .stack_size = 6144, .prio = PRIO_DEFAULT, .label = "anonrate" };
             sem_init(&ra_sem, 0); mutex_init(&ra_mtx, MUTEX_TYPE_NORMAL); cond_init(&ra_cv);
-            thd_create_ex(&at, anon_rate, NULL);
+            ra_thd = thd_create_ex(&at, anon_rate, NULL);
             static kthread_attr_t ae = { .create_detached = true, .stack_size = 6144, .prio = PRIO_MAX, .label = "anonevict" };
             bg_thd = thd_create_ex(&ae, anon_evict, NULL);
         }
@@ -3005,11 +3013,10 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
 extern int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2) __attribute__((weak));   /* src/platform/cri_adxf_dc.c */
 extern int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* src/mem/dc_cold.c */
 extern int dc_cold_playing(void) __attribute__((weak));
-volatile uint32_t dc_vm_ahead_asked;                     /* the game waits for the page being read ahead */
-static struct { region_t *r; uint32_t pg, t1, t2; volatile uint32_t on, sa, eo; uint32_t n, stop, wait; } ra;   /* t1: the frames are left (IRQs off) */
 static void ra_set(uint32_t on, uint32_t sa, uint32_t eo) {
     mutex_lock(&ra_mtx);
     ra.on = on; ra.sa = sa; ra.eo = eo; dc_vm_ahead_asked = 0;
+    thd_set_prio(ra_thd, PRIO_MAX);                      /* a fault that waited had raised it */
     if (!on) cond_broadcast(&ra_cv);
     mutex_unlock(&ra_mtx);
 }
@@ -3017,17 +3024,32 @@ static int ra_next(const region_t *r, uint32_t pg) {     /* page pg + 1 is the f
     return r->kind == K_ANON && r->fsa && pg + 1 < r->size >> 16 && r->fsa[pg] && r->fsa[pg + 1] == r->fsa[pg] && r->fsb[pg + 1] == r->fsb[pg]
            && r->feo[pg + 1] == r->feo[pg] + DC_VM_FRAME && fdropped(r, pg + 1);
 }
-static void ra_give(void) {                              /* the frames left, back to the pool (IRQs off) */
-    if (!ra.t1) return;
+static int ra_give(void) {                               /* the frames left, back to the pool (IRQs off): 1 = there were some */
+    if (!ra.t1) return 0;
     afree[nafree++] = ra.t1 | 0x80000000u; afree[nafree++] = ra.t2 | 0x80000000u;
     ra.t1 = ra.t2 = 0;
+    return 1;
+}
+/* A run takes only the time nobody else wants, as anon_evict: KOS gives a READY thread a turn at every tick whatever its priority, so it
+ * also looks before each piece of work (2 KiB of input, ~0.3 ms). Not while the game waits for this very page. 1 = the run ends */
+int dc_vm_ahead_pause(void) {
+    for (;;) {
+        if (dc_vm_ahead_stop) return 1;
+        if (dc_vm_ahead_asked) return 0;
+        int o = irq_disable(), busy = thd_each(ready_cb, NULL);
+        irq_restore(o);
+        if (!busy) return 0;
+        thd_sleep(2);
+    }
 }
 static void ra_pass(void) {                              /* anon thread */
+    thd_set_prio(ra_thd, PRIO_MAX);
     int o = irq_disable();
+    dc_vm_ahead_stop = 0;                                /* what was asked before these frames were left does not count */
     region_t *r = ra.r;
     uint32_t pg = ra.pg, t1 = ra.t1, t2 = ra.t2, f = 0;
     ra.t1 = ra.t2 = 0;
-    while (t1 && ra_next(r, pg)) {
+    while (t1 && !dc_vm_ahead_stop && ra_next(r, pg)) {
         const uint32_t sa = r->fsa[++pg], sb = r->fsb[pg], eo = r->feo[pg], h = r->fhs[pg];
         if (!f && frames_free() > 1) f = anon_frame_raw();   /* no page leaves its frame for this */
         if (!f) break;
@@ -3038,7 +3060,7 @@ static void ra_pass(void) {                              /* anon thread */
         if (dc_cold_file_ahead(sa, eo, NULL)) {
             ra_set(1, sa, eo);
             rc = adxf_dc_refill_on((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2);
-            if (rc || fhash(f) != h) { rc = -1; ra.stop++; }
+            if (rc || dc_vm_ahead_pause() || fhash(f) != h) { rc = -1; ra.stop++; }
             else if (dc_cold_file_ahead(sa, eo, (const void *)(uintptr_t)f)) ra.n++;
             else if (dc_vm_ahead_asked) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* the slot went meanwhile: the game's page, by its rank */
             else rc = -1;
@@ -3051,16 +3073,22 @@ static void ra_pass(void) {                              /* anon thread */
     if (t1) { afree[nafree++] = t1 | 0x80000000u; afree[nafree++] = t2 | 0x80000000u; }
     anon_used_update();
     irq_restore(o);
+    thd_set_prio(ra_thd, PRIO_DEFAULT);
 }
 static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
     int rc = 0;
+    tcg_t tg; tcg_save(&tg);                             /* before the first native wait or unlock: another EE thread may run there */
     if (ra.on) {                                         /* this page is being read ahead: its end is nearer than that of a new read */
         const uint32_t sa = r->fsa[pg], eo = r->feo[pg];
         mutex_lock(&ra_mtx);
-        while (ra.on && ra.sa == sa && ra.eo == eo) { if (!dc_vm_ahead_asked) ra.wait++; dc_vm_ahead_asked = 1; cond_wait(&ra_cv, &ra_mtx); }
+        while (ra.on && ra.sa == sa && ra.eo == eo) {
+            if (!dc_vm_ahead_asked) ra.wait++;
+            dc_vm_ahead_asked = 1;
+            thd_set_prio(ra_thd, PRIO_DEFAULT - 1);      /* no pauses now, and before the other game threads */
+            cond_wait(&ra_cv, &ra_mtx);
+        }
         mutex_unlock(&ra_mtx);
     }
-    tcg_t tg; tcg_save(&tg);
     mutex_lock(&refill_mtx);
     uint32_t f, t1, t2, waited = 0;
     int o;
@@ -3072,6 +3100,7 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
         if (t2 || waited >= RF_WAIT_MS) break;
         if (t1) afree[nafree++] = t1 | 0x80000000u;      /* short: back to the pool while this thread waits */
         if (f) afree[nafree++] = f | 0x80000000u;
+        dc_vm_ahead_stop = 1;                            /* a run holds three frames */
         irq_restore(o);
         mutex_unlock(&refill_mtx);
         thd_sleep(10); waited += 10; fs.rr_wait++;

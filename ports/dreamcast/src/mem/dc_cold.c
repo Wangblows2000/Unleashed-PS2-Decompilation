@@ -424,7 +424,17 @@ static void l2_victim(void *dst) {
     l2_file(pg, dst);
 }
 /* page `pg` (its bytes at src) into an L2 slot unless L2 has it or every slot's page is due sooner: 1 = in L2 now */
+/* the slots of this stage's pages read ahead (IRQs masked): not for the next one, the game wants the first of them first */
+static void l2_ahead(uint8_t skip[L2_MAX / 8]) {
+    memset(skip, 0, L2_MAX / 8);
+    for (uint32_t k = 0; k < FK_N; k++) {
+        const uint32_t s = l2_of[FK_BASE + k];
+        if (s && fk_ah[k] && fk_gen[k] == fk_now) skip[(s - 1) >> 3] |= (uint8_t)(1u << ((s - 1) & 7));
+    }
+}
 static int l2_file(uint32_t pg, const void *src) {
+    uint8_t skip[L2_MAX / 8];
+    const int ah = pg >= FK_BASE && fk_ah[pg - FK_BASE];
     uint8_t inf[sizeof l2_of / 8];                        /* pages some frame holds now: their slots are spare copies, taken before
                                                            * any only copy (their next eviction files them again, 0.4 ms; a page
                                                            * refused here comes back from the disc, 130-370 ms) */
@@ -437,9 +447,10 @@ static int l2_file(uint32_t pg, const void *src) {
                                                           * also out of a victim slot (ph_trade), which texture pressure may free */
     else if (was) { irq_restore(old); return 1; }
     else {
-        s = l2_cheapest(inf, NULL, &far, &dup);
+        if (ah) l2_ahead(skip);
+        s = l2_cheapest(inf, ah ? skip : NULL, &far, &dup);
         uint32_t d = l2_due(pg);                          /* nothing known: it ran a moment ago, so before those but the file pages */
-        if (pg >= FK_BASE && fk_ah[pg - FK_BASE]) d = ~0u - 1u;   /* read ahead: an empty slot or a spare copy's, else none */
+        if (ah) d = ~0u - 1u;   /* read ahead: an empty slot or a spare copy's, else none */
         else if (d > 0x7FFEu) d = 0x7FFEu;
         if (s != ~0u && l2_page[s] != 0xFFFF && d >= far) { s = ~0u; l2_refused++; }   /* not sooner */
         else if (s != ~0u && l2_page[s] != 0xFFFF && dup) l2_dupt++;
@@ -570,7 +581,7 @@ void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
 }
 /* a page nobody asked for yet (dc_vmem.c ra_pass). src NULL: is it worth a read, 1 = not held, and a slot that costs nothing is there. Else its bytes: 1 = filed */
 int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
-    if (!l2s[0] || !sa || !l2_room(0, 1)) return 0;
+    if (!l2s[0] || !sa || !l2_room(0, 2)) return 0;
     int old = irq_disable();
     uint32_t k = src ? fk_key(sa, eo) : fk_find(sa, eo);
     if (!src) { const int r = k == FK_N || !l2_of[FK_BASE + k]; irq_restore(old); return r; }
@@ -746,13 +757,15 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
     l2_count();
     return 1;
 }
-/* would page pg, not in L2, get a slot, and not that of a page worth as much; spare: only an empty slot or a spare copy's */
+/* would page pg, not in L2, get a slot, and not that of a page worth as much; spare: only an empty slot or a spare copy's (2: nor that of a page
+ * read ahead) */
 static int l2_room(uint32_t pg, int spare) {
-    uint8_t inf[sizeof l2_of / 8];
+    uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8];
     uint32_t far; int dup;
     l2_held(inf);
     int old = irq_disable();
-    const uint32_t s = l2_cheapest(inf, NULL, &far, &dup);
+    if (spare == 2) l2_ahead(skip);
+    const uint32_t s = l2_cheapest(inf, spare == 2 ? skip : NULL, &far, &dup);
     const int ok = s != ~0u && (spare ? far == ~0u : l2_due(pg) < far);
     irq_restore(old);
     return ok;

@@ -441,7 +441,10 @@ static void readahead(void) {
     play_pi[50] = 1; ftg[0] = PTAG(50); l2_file(50, cp); ftg[0] = PTAG(58); l2_file(58, cp);   /* code: of this play, and rare, nothing known about it */
     dc_cold_file_held(102, 0, 1);                         /* 102 is in a frame: a spare copy */
     if (!AHEAD(200) || !AHEAD(201)) FAIL("ahead: no page into the empty slot or over the spare copy");
-    if (!AHEAD(202) || HELD(200) || !HELD(201)) FAIL("ahead: the oldest page read ahead does not go first");
+    if (dc_cold_file_ahead(202, 0, NULL) || AHEAD(202) || !HELD(200) || !HELD(201)) FAIL("ahead: the third page takes the slot of the first, which the game needs next");
+    { const uint32_t k = fk_key(202, 0); fk_ah[k] = 1; file_src = FTAG(202); if (l2_file(FK_BASE + k, &file_src) || !HELD(200) || !HELD(201)) FAIL("ahead: filed over a page read ahead"); fk_ah[k] = 0; }
+    fk_gen[fk_find(200, 0)]--;                            /* 200 was read ahead in an earlier load: its slot is a spare one */
+    if (!AHEAD(202) || HELD(200) || !HELD(201)) FAIL("ahead: a page of an earlier load keeps its slot");
     if (!HELD(100) || !HELD(101) || !l2_of[50] || !l2_of[58]) FAIL("ahead: a page that was asked for went");
     if (dc_cold_file_ahead(202, 0, NULL)) FAIL("ahead: a page a slot holds is read again");
     if (fk_npl) FAIL("ahead: counts as asked for");
