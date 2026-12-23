@@ -31,7 +31,8 @@ for f in $T/a_*.cpp; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
+# --gc-sections: the cast draw 0028A380 in the same file has its own test (test_csdplace.sh)
+CXX="g++ -O1 -w -ffunction-sections -Wl,--gc-sections -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 H="tests/asm_c/test_csdfast.cpp $T/m_*.cpp -x c"
 # the parent-link redraw rule of 002896A0 (whole scenes: tests/asm_c/test_csdscene.sh) taken out: the rest is exact
 sed 's/^    const uint32_t all = .*/    const uint32_t all = 0;/' src/platform/dc_csdfast.c > $T/exact.c
