@@ -230,3 +230,20 @@ Replay of a 0x4E log the order was not made from (but page faults of earlier run
 Rooftop Run, Arid Sands, Cool Edge play, a7 order -> now: 4513 -> 10, 4978 -> 9, 630 -> 3 copies: these are the stages whose console photos showed 60 and
 16-28 ms of code copies an update with the old order. **No console run of this order yet.**
 Not run: the 14-stage sweep, story flow with results, bosses, water levels.
+
+
+## Packet walk, draw state, streamed list (hw-walk 8a2dc8bfd on hw-strip2 + hw-uplid; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | base 05ffb4e61 | hw-walk | change | compared |
+|---|---|---|---|---|
+| Dragon Road, run | 114.3 | 96.3 | -17.0 +- 0.7 | 282 pairs of equal game state, median; mean -15.3 +- 2.1 |
+| tutorial 0x06, run | 95.8 | 81.9 | -13.5 +- 0.5 | 141 pairs, median |
+| night 0x3C, run | 99.4 | 82.9 | -16.1 +- 3.1 | states never equal: medians of 149 updates, not paired; means 98.5 -> 82.5 |
+
+The change holds hw-strip2 788b608b6 and b42043b91 too, merged after the base. The three steps alone (0363e6d9f): Dragon Road -10.1 +- 0.8 (288 pairs), night
+-9.3 +- 3.7 (not paired); tutorial not measured apart. By function there, Dragon Road / night: streamed list (strm_send, ta_shift, ta_opb_est) 6.2 -> 2.7 /
+2.4 -> 0.5, VIF1 and GIF walk with init and constants 9.6 -> 7.5 / 11.8 -> 9.1, state build and list_ready 3.3 -> 2.2 / 4.9 -> 2.9, uploads unchanged (5.2 -> 5.5 / 7.5 -> 7.4).
+The emulator was ended by its 1400 MiB memory limit after the tutorial's window was written, in both builds: the pad's end was not reached.
+Memory: KOS low-water 96 -> 95 KiB. pvrtest_strm PASS (25 cases). Not run on a console.
+More entries reach the TA, since strips that draw nothing are left in where the scene fits: Dragon Road 11,679 -> 14,687 an update, tutorial +1,383. By the console
+calibration (0.3 us an entry) that is about 0.9 / 0.4 ms of TA wait, which busy ms leave out.
+Largest rest of this part, Dragon Road / night (w6 profile): uploads 5.3 / 7.3 (gs_pvr_upl_run 2.1 / 2.5), ta_send_list 2.3 / 2.0, strm_send 1.7 / 0.1, build_state 1.4 / 1.9, dma_chain1 1.3 / 1.5.

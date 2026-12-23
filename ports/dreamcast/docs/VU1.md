@@ -382,6 +382,14 @@ loop with the counters summed locally, every other code through `vif1_one` (the 
 9.1 ms per frame in this function, ~60 % of it per-code overhead (~10,700 codes per frame: NOP x2.3, STCYCL x2, UNPACK
 x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (200,000 lines equal to b73).
 
+### Packets between the meshes, and an init with the same inputs (hw-walk 2026-12-23; exact)
+- `dma_chain1` gives a tag's data to `dc_vu1_packet` first: a packet that is one constant block (STCYCL 4/4 and an UNPACK V4-32 to an absolute address),
+  BASE / OFFSET / MSCAL 0 or STMASK is done whole. A ref tag whose second code is the UNPACK of its data goes to `dc_vu1_tag_unpack`. Everything else
+  goes to `dc_vu1_vif1_run` as before. A whole A+D packet is written at the head of `dc_gs_gif_stream`, before the GIF parser's frame is built.
+- `put_const` changes `dc_vu1_kgen` only when a value changed. MSCAL 0 with the inputs of the last init (496-499, 506-511, 220.x; `dc_vu1n_init_same`)
+  keeps the generation, and with it what the kernels and strips derived from the constants. VF16-18 and VF24-27 are loaded every time.
+- tests/dma/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
+
 ### VIF1 packet path and VU1 dispatch (2026-12-14, i19, after i12; all exact)
 g75 DR (b75, PROF windows 10-11, 161 frames at 117.5 ms): VIF1 interpreter + VU1 dispatch 22.9 ms/f (dc_vu1_vif1_run
 14.0 with its UNPACK copies, dc_vu1_run 2.2, vif_stream 1.7, the chain walker in dc_hw_w32 1.5, vif_cyc 0.7, mpg 0.6,

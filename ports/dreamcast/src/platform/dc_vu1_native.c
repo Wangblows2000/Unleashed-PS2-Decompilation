@@ -2768,16 +2768,35 @@ int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const ui
  * 5914e443 (lit: the light colours VF9-12 times VF16 / VF17 as loaded from 496 / 497, then VF16 / VF17 from 506 /
  * 507); 2: 51e3322a / 3c86d23c (skinned: as 1 with VI1 kept and 221.x = VI0).  The constant cache is rebuilt after it
  * (dc_vu1_kgen, as after a translated run). */
+/* The registers an init sets are still there when it ran last with these inputs and nothing changed them since: the generation
+ * covers translated runs, the other inits and the constants at 218-219, 730-731, 1016-1023; the rest is compared here.  Then
+ * no new generation: what the kernels derived from the constants holds (a mesh's materials differ in nothing here). */
+static struct { uint32_t gen; int kind; uint32_t z, a[40], clip; } im __attribute__((aligned(32))) = { .kind = -1 };
+void dc_vu1n_init_new(void) { im.gen = ++dc_vu1_kgen; }
+int dc_vu1n_init_same(const dc_vq_t *const m, const int kind, const uint32_t z) {   /* 1: as the last init; 0: the inputs are noted */
+    static const uint16_t at[3] = { 496, 506, 508 }, n[3] = { 16, 8, 16 };
+    uint32_t x = (im.gen ^ dc_vu1_kgen) | (uint32_t)(im.kind ^ kind) | (im.z ^ z) | (im.clip ^ m[220].u[0]), *d = im.a;
+    for (int i = 0; i < 3; i++) {
+        const uint32_t *s = m[at[i]].u, *const e = s + n[i];
+        do { const uint32_t a = s[0], b = s[1]; x |= (d[0] ^ a) | (d[1] ^ b); d[0] = a; d[1] = b; s += 2; d += 2; } while (s != e);
+    }
+    im.kind = kind; im.z = z; im.clip = m[220].u[0];              /* (220: read by dc_strip.c rows) */
+    return x == 0 && z == 0;
+}
 static __attribute__((noinline)) int init_k(dc_vu1_t *v, const int kind, const uint32_t tpc) {
     dc_vq_t *const m = v->mem;
     uint32_t *const vi = v->vi;
     float (*const f)[4] = v->vf;
     const uint32_t z = vi[0];
+    const int same = dc_vu1n_init_same(m, kind, z);
 #define IA(k) ((z + (k)) & 0xFFFF)
 #define LQ(r, a) vld(f[r], &m[(a) & 0x3FF])
     vi[3] = IA(496); vi[4] = IA(508);
     vi[5] = IA(1016); vi[6] = IA(506); vi[7] = IA(730); vi[8] = IA(218); vi[9] = IA(221);
-    if (kind == 0) {
+    if (same) {                                                   /* (the batches change these) */
+        LQ(18, vi[3] + 3); LQ(16, vi[6]); LQ(17, vi[6] + 1); LQ(24, vi[8]); LQ(25, vi[8] + 1); LQ(26, vi[7]); LQ(27, vi[7] + 1);
+        if (kind != 2) vi[1] = 1;
+    } else if (kind == 0) {
         LQ(18, vi[3] + 3);
         LQ(1, vi[4]); LQ(2, vi[4] + 1); LQ(3, vi[4] + 2); LQ(4, vi[4] + 3);
         LQ(16, vi[6]); LQ(17, vi[6] + 1); LQ(24, vi[8]); LQ(25, vi[8] + 1);
@@ -2799,7 +2818,7 @@ static __attribute__((noinline)) int init_k(dc_vu1_t *v, const int kind, const u
 #undef LQ
     vi[3] = (z + 504) & 0xFFFF;
     m[vi[9] & 0x3FF].u[0] = kind == 2 ? z : vi[1];
-    dc_vu1_kgen++;
+    if (!same) dc_vu1n_init_new();
     dc_vu1_xgkick(v, vi[3] & 0x3FF);
     v->tpc = tpc;
     return -1;
