@@ -480,7 +480,8 @@ measured with a list of the SNW and EUC windows only (CHN was not in it):
 | EUC day | 29.3 s | 19.2 s | 139 -> 78 |
 | CHN day | 31.1 s | 20.7 s | 139 -> 84 |
 Code reads from the disc in the whole run, play included: 362 -> 226.
-Next: `anonrate` reads dropped heap pages back during the teardown (up to 18 far reads, 1.4-3.3 s of waits in EUC and CHN): the teardown
+Done in hw-rays (`left` in dc_cold.c): no disc read for an AD between the end of a stage and the next load. Before it:
+`anonrate` reads dropped heap pages back during the teardown (up to 18 far reads, 1.4-3.3 s of waits in EUC and CHN): the teardown
 is about to free them.
 
 Night, and with the code cache of branch hw-thrash (2e2bff317: L2 growth 4c31d0258, its cold order + `coldload.py apply`: 65-66 -> 37-38 pages), s from
@@ -495,3 +496,12 @@ Night, and with the code cache of branch hw-thrash (2e2bff317: L2 growth 4c31d02
 This branch ALONE is slower on the last night load(s) of the chain: the L2 grow margin (hysteresis, here up to 1920 KiB) had less time to
 fall between two stages, the victim slots stayed at 8-9 and the teardown and load read their code pages 3-4 times (code commands 144-150 -> 252).
 4c31d0258 removes that margin: merge it with or before this branch.
+
+### The update that ends a stage (hw-rays)
+MActionSonic_vfunc02 (0xE7DC0) tears the stage down, and the next mode's constructor and state 0 run in the same update, on the PS2 too. 80-95 % of
+it was drive time: 10-14 code pages of the next and warm tiers, a seek each; and the enemy overlay, detached and attached again although the same
+one was resident (34-45 commands, most of one sector: header, function table, two pointer tables).
+- The teardown is wrapped (`func_000E7DC0`): the missing pages are read first, in disc order, as far as L2 has slots worth less (`cold: stage left`).
+  While the result or game over screen is up (state 9, 10) play_watch reads one per tick, so that a normal stage end finds them there.
+- dc_overlay.c `attach`: the overlay that is resident already keeps its image, function table and main-data pointers; only the words of its own
+  data, which the file read just rewrote, are set again. `stream` reads whole sectors, up to 16 KiB per command.
