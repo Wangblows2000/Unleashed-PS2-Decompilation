@@ -597,7 +597,8 @@ game scene measured is 118,496 B of TA input (DR, b53); the title peaks at 100,1
     - A handle wholly in the victim zframe moves whole.
     - In a chain that also has blocks elsewhere, only the victim's blocks move, so a source block is always main RAM.
     - Every copy is one `zb_put`.
-- Access is CPU only, 64-bit fmov.d with interrupts masked per 256 B, as the L2 slots do. It never uses the store
+- Access is CPU only, in 32-byte cache-line bursts (src/mem/dc_vramrd.h; until hw-texfix 2026-12-23 64-bit fmov.d) with
+  interrupts masked per 256 B, as the L2 slots do. Every line written is read back and rewritten if it differs. It never uses the store
   queues (TA submission owns them) and never DMA: the store runs with interrupts off, in the TLB-miss handler, and the
   ch2 queue is shared with TA and texture transfers and completes by interrupt.
 - Emulator cost: 267 / 272 us per 64 KiB write / read (the L2 victim / hit copies), so ~60 us per page copy, against

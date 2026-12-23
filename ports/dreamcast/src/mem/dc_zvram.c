@@ -16,6 +16,7 @@ extern uint32_t zv_host_ms;
 #define ZV_NOW_MS() zv_host_ms
 #else
 #include <kos.h>
+#include "../platform/dc_hwwatch.h"   /* dc_perf_vf */
 #include "dc_pvrmem.h"      /* zframes from the top of VRAM (DC_PVRMEM_TOP), with the other tenants */
 #define ZV_NOW_MS() ((uint32_t)timer_ms_gettime64())
 #endif
@@ -139,7 +140,30 @@ unsigned dc_zvram_grow(uint32_t vram_free) {
 
 /* 32-byte steps in cache-line bursts (dc_vramrd.h), at most 8 steps (256 B) per interrupt-masked stretch. The VRAM side is
  * 32-byte aligned (dc_zvram_read / _write bring it there with 32-bit accesses), the RAM side 8-byte aligned: a read into
- * RAM off a line boundary goes through one line on the stack. No 8-byte access to VRAM. */
+ * RAM off a line boundary goes through one line on the stack. No 8-byte access to VRAM.
+ * Every line written is read back and written again when it differs (wr_check). These are the only copies of game memory
+ * (ANON pages, whole or compressed): unlike a code page (dc_cold.c: checksum, then the disc) nothing noticed a bad one,
+ * and one wrong byte in a compressed page garbles the rest of it, textures the game keeps there included. The console
+ * does damage such writes (44 code pages in one session). ~0.4 us a line on the console, against 7-30 ms to compress a page. */
+#ifndef DC_ZV_HOST
+volatile uint32_t dc_zv_poke;                            /* test pads: the next line written arrives damaged */
+static void wr_check(uint8_t *d, const uint8_t *s, uint32_t lines) {
+    uint32_t ln[8] __attribute__((aligned(32)));
+    for (; lines; lines--, d += 32, s += 32) {
+        const uint32_t *w = (const uint32_t *)(const void *)s;
+        if (dc_zv_poke) { dc_zv_poke = 0; *(volatile uint32_t *)(void *)d ^= 0x100u; }
+        for (int t = 0; ; t++) {
+            uint32_t x = 0;
+            dc_vram_rd_lines(ln, d, 1);
+            for (int i = 0; i < 8; i++) x |= ln[i] ^ w[i];
+            if (!x) break;
+            dc_perf_vf[DCV_ANON]++;                      /* perf line field X, last number */
+            if (t == 3) break;
+            dc_vram_wr_lines(d, s, 1);
+        }
+    }
+}
+#endif
 static void copy64(uint8_t *d, const uint8_t *s, uint32_t steps, int to_ram) {
     while (steps) {
         uint32_t k = steps < 8 ? steps : 8;
@@ -149,7 +173,7 @@ static void copy64(uint8_t *d, const uint8_t *s, uint32_t steps, int to_ram) {
         if (((uintptr_t)(to_ram ? s : d) & 31) || (((uintptr_t)d | (uintptr_t)s) & 7)) { printf("FAIL: copy64 alignment\n"); exit(1); }
         memcpy(d, s, k * 32u);
 #else
-        if (!to_ram) dc_vram_wr_lines(d, s, k);
+        if (!to_ram) { dc_vram_wr_lines(d, s, k); wr_check(d, s, k); }
         else if (!((uintptr_t)d & 31)) dc_vram_rd_lines(d, s, k);
         else for (uint32_t i = 0; i < k; i++) {
             uint64_t ln[4] __attribute__((aligned(32)));

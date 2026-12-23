@@ -79,7 +79,7 @@ void dc_dma_poll(void);                         /* deferred frees + restarts a q
 typedef struct {
     uint32_t reqs[DC_DMA_NENGINES], chunks[DC_DMA_NENGINES], bytes[DC_DMA_NENGINES], rejected, start_fail, waits;
     uint64_t wait_ns, wback_ns;
-    uint32_t sq4, sq4_wait, sq4_model[2];       /* dc_dma_sq4: calls, waited, a DMA at 250 MB/s would still run (texture, TA) */
+    uint32_t sq4, sq4_wait, sq4_model[2];       /* dc_dma_sq4: calls, waited, nobody waited and a DMA at 250 MB/s would still run (texture, TA) */
     uint32_t end_bad, end_sar, end_tcr, end_len;   /* PVR DMAs whose SAR2 / TCR2 did not end at the request's end; the last one: SAR2 - start, TCR2, bytes */
 } dc_dma_stats_t;
 extern dc_dma_stats_t dc_dma_stats;

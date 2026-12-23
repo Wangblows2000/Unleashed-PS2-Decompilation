@@ -19,7 +19,7 @@ Values cover the last second (longer, up to 5 s, if no game update landed in it)
 | C | ms per second in code page-ins (includes their disc reads, also counted in D) |
 | T | PVR render timeouts since boot (should be 0) |
 | H | microseconds the line itself costs per drawn frame (330 = 1% of 33 ms) |
-| X a.b.c.d.e | only after a VRAM fault, in place of A, H and a zero T; counts since boot. a: textures wrong right after their upload; b: textures right at first, changed later; c: code pages damaged in VRAM; d: code pages only misread; e: PVR DMAs that ended at the wrong place |
+| X a.b.c.d.e.f | only after a VRAM fault, in place of A, H and a zero T; counts since boot. a: textures wrong right after their upload; b: textures right at first, changed later; c: code pages damaged in VRAM; d: code pages only misread; e: PVR DMAs that ended at the wrong place; f: 32-byte lines of game memory pages that arrived damaged in VRAM (written again at once) |
 
 X absent means none seen (textures are checked by samples: 8 lines each, once after the upload, then one older texture per
 drawn frame). **When textures look broken, photograph the perf line too**: a = transfer, b = something writes over

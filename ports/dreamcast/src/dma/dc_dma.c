@@ -128,6 +128,9 @@ typedef struct {
     dc_dma_ticket issued_seq;
 } engine_t;
 static engine_t eng[DC_DMA_NENGINES];
+#ifndef DC_NOSTATS
+static uint64_t model_end;                      /* when the PVR queue would be empty at 4 ns per byte (Flycast: at once); 0: waited for */
+#endif
 static void *volatile freeq[QN];
 static volatile uint32_t free_head, free_tail;
 static int inited;
@@ -239,9 +242,6 @@ static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind,
     }
 }
 
-#ifndef DC_NOSTATS
-static uint64_t model_end;                      /* when the PVR queue would be empty at 4 ns per byte (Flycast: at once) */
-#endif
 int dc_dma_busy(int e) { return eng[e].head != eng[e].tail; }
 static void engine_idle(int e) {                /* thread context: until nothing is queued or running */
     engine_t *E = &eng[e];
@@ -256,7 +256,7 @@ static void engine_idle(int e) {                /* thread context: until nothing
 }
 void dc_dma_sq4(int ta) {
     (void)ta;
-    DC_STAT(dc_dma_stats.sq4++; if (model_end && timer_ns_gettime64() < model_end) dc_dma_stats.sq4_model[ta != 0]++);
+    DC_STAT(dc_dma_stats.sq4++; if (model_end && timer_ns_gettime64() < model_end) dc_dma_stats.sq4_model[ta != 0]++; model_end = 0);
     if (!dc_dma_busy(DC_DMA_PVR) || irq_inside_int()) return;
     dc_dma_stats.sq4_wait++;
     engine_idle(DC_DMA_PVR);
@@ -325,6 +325,7 @@ int dc_dma_done(int e, dc_dma_ticket t) { return (int32_t)(eng[e].done_seq - t) 
 dc_dma_ticket dc_dma_last(int e) { return eng[e].issued_seq; }
 
 void dc_dma_wait(int e, dc_dma_ticket t) {
+    DC_STAT(if (e == DC_DMA_PVR && t && t == eng[e].issued_seq) model_end = 0);   /* (t 0: no wait) */
     if (!t || dc_dma_done(e, t)) { run_deferred(); return; }
     uint64_t t0 = timer_ns_gettime64();
     dc_dma_stats.waits++;

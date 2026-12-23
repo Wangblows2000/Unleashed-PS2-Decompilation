@@ -10,8 +10,9 @@
  *   C  ms per second in .cold code page-ins (L2 VRAM copy or disc read + decode, dc_cold.c cold_fill)
  *   T  PVR render timeouts since boot (pvr_wait_ready gave up; the 20th paints the hang report)
  *   H  us this line itself costs per drawn frame (text rebuild + framebuffer writes, last window; 330 = 1% of 33 ms)
- *   X  only once a VRAM fault was seen, in place of A, H and a zero T: a.b.c.d.e since boot = textures wrong right after
- *      upload . textures changed later . L2 code pages damaged in VRAM . L2 pages misread . PVR DMAs that ended wrong
+ *   X  only once a VRAM fault was seen, in place of A, H and a zero T: a.b.c.d.e.f since boot = textures wrong right after
+ *      upload . textures changed later . L2 code pages damaged in VRAM . L2 pages misread . PVR DMAs that ended wrong .
+ *      lines of game memory pages that arrived damaged in VRAM (written again)
  * The window is one second, stretched (up to 5 s) until it holds a game update, so a 1 fps run still shows U.
  * Cost: the counters are added at existing wait points only (src/platform/dc_hwwatch.h). This vblank handler reads the
  * timer every 15th vblank, rebuilds the text and its 1-bit bitmap once per window, and otherwise only copies that bitmap

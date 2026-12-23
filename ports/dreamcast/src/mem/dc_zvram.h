@@ -8,7 +8,7 @@
  * dc_zvram_release after its own texture LRU and the raw tier, before any L2 code slot that costs a disc read
  * (dc_cold_l2_release_keep). A released zframe's blocks move to free blocks elsewhere, pool frames added as needed
  * (src/mem/dc_vmem.c dc_vm_zv_yield). dc_zvram_grow takes them back once per flip, before the raw tier and L2 grow.
- * Access is CPU only, 64-bit (fmov.d, 32 B per step, interrupts masked per 256 B as src/mem/dc_cold.c), never the
+ * Access is CPU only, in 32-byte bursts (dc_vramrd.h; writes read back; interrupts masked per 256 B as src/mem/dc_cold.c), never the
  * store queues (TA submission uses them) and never DMA (the store runs with interrupts off, in the TLB-miss handler,
  * and the ch2 queue of src/dma is shared with TA / texture transfers and completes by interrupt). */
 #ifndef DC_ZVRAM_H
@@ -38,7 +38,7 @@ unsigned dc_zvram_grow(uint32_t vram_free);
  * once freed (one chunk), the run with the fewest blocks in use; returns the bytes freed (0: no such run). Same thread. */
 #define DC_ZV_RUN_MIN (256u << 10)
 uint32_t dc_zvram_release_run(uint32_t bytes);
-/* RAM -> VRAM / VRAM -> RAM copies of n bytes. Any alignment; 8-aligned pairs take the 64-bit path. */
+/* RAM -> VRAM / VRAM -> RAM copies of n bytes. Any alignment; 8-aligned pairs take the 32-byte burst path. */
 void dc_zvram_write(void *vdst, const void *src, uint32_t n);
 void dc_zvram_read(void *dst, const void *vsrc, uint32_t n);
 #ifdef __cplusplus
