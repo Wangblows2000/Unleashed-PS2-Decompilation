@@ -104,6 +104,10 @@ each), then shows the table and stops. Photograph it. About 20 minutes if loads 
 stage 5 minutes after the request. Serial has, per stage, the countdown (updates, seconds) and the run (updates, ms), and
 the mode / state when `!` was set.
 
+First line under the header, `fpu/10 mul6 A div B +mul6 C sqrt D +mul6 E`: CPU cycles x 10 of a loop round with six FMUL, one FDIV, both, one
+FSQRT, both. C about B and E about D: other FPU instructions run beside FDIV / FSQRT, as the manual says (they hold stage F3 only). C about
+B + 60: they wait for it. Emulators count neither; only a console's line means anything.
+
 Older bench discs (before this layout): a 1000 in avg / p90 / wst means "at least 1000 ms" (each update was clamped), and
 their countdown gave up after 30 s (slower than 200 ms per update: measured inside the countdown, not marked).
 
