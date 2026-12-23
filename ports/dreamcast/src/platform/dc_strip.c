@@ -398,23 +398,45 @@ NI uint32_t near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, const u
     if (lit) { light(r, le, n); dc_strip_xm(S.M); }
     const uint32_t *const d0 = d;
     const float lo = S.lo;
-    uint32_t fr = 0, in = 0;                                      /* in front of the near plane; and inside the window */
-    for (uint32_t i = 0; i < n; i++, r += sw) {
+    /* the drawn area (2 pixels more; not known: the clipper's window) in XMTRX's units: a triangle with all three vertices beyond one of its
+     * edges shows nothing, also one across the near plane (the edge's plane goes through the eye: no division) */
+    const float kx = (S.g[1] - S.g[0]) * (0.5f / GSW), ky = (S.g[3] - S.g[2]) * (0.5f / GSW), ox = S.g[0] - (GSC - GSW) * kx, oy = S.g[2] - (GSC - GSW) * ky;
+    const float x0 = S.wk ? (S.win[0] - 2.0f) * kx + ox : S.g[0], x1 = S.wk ? (S.win[1] + 2.0f) * kx + ox : S.g[1];
+    const float y0 = S.wk ? (S.win[2] - 2.0f) * ky + oy : S.g[2], y1 = S.wk ? (S.win[3] + 2.0f) * ky + oy : S.g[3];
+    uint32_t ft = 0, l = 0, g = 0, t = 0, b = 0;                  /* bit i: vertex i in front of the near plane; beyond the left, right, top, bottom edge */
+    const uint32_t *q = r + sw * n;
+    for (uint32_t i = n; i--;) {
         cv_t *const o = &V[i];
-        const f32a *const p = (const f32a *)r;
+        q -= sw;
+        const f32a *const p = (const f32a *)q;
         register float x __asm__("fr0") = p[1], y __asm__("fr1") = p[2], z __asm__("fr2") = p[3], w __asm__("fr3") = 1.0f;
         __asm__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
         o->x = x; o->y = y; o->w = w;
+        ft = ft + ft + (uint32_t)(w > lo);
+        l = l + l + (uint32_t)(x0 * w > x); g = g + g + (uint32_t)(x > x1 * w);
+        t = t + t + (uint32_t)(y0 * w > y); b = b + b + (uint32_t)(y > y1 * w);
+    }
+#define ALL3(m) ((m) & (m) >> 1 & (m) >> 2)
+    uint32_t dr = ~(ALL3(l) | ALL3(g) | ALL3(t) | ALL3(b)) & (ft | ft >> 1 | ft >> 2) & ((1u << (n - 2)) - 1u);     /* the triangles to draw, by first vertex */
+#undef ALL3
+    dr &= ~(starts >> 1 | starts >> 2);                           /* (over a strip start: none) */
+    if (!dr) return 0;
+    uint32_t in = 0;                                              /* in front and inside the clipper's window */
+    for (uint32_t m = dr | dr << 1 | dr << 2, i = 0; m; m >>= 1, i++, r += sw) {
+        if (!(m & 1)) continue;
+        cv_t *const o = &V[i];
         o->u = (float)(int16_t)r[0] * S.k.ua + S.k.ub; o->v = (float)((int32_t)r[0] >> 16) * S.k.va + S.k.vb; o->c = r[4];
         if (lit) o->c = le[8 * i + 6];
         if (env) { const f32a *const e = (const f32a *)&le[8 * i]; o->u = e[4]; o->v = e[5]; }
-        if (w > lo) { fr |= 1u << i; entry(o); in |= (uint32_t)!o->o << i; }
+        if (ft >> i & 1) { entry(o); in |= (uint32_t)!o->o << i; }
     }
+    dr |= dr << 1 & dr >> 1 & (in & in >> 1 & in >> 2);           /* one left out between two drawn ones: the strip goes on */
     const uint32_t odd = S.cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
     uint32_t open = 0, s0 = 0;                                    /* vertices i, i + 1 are the open strip's last two; s0: the strip's first */
     for (uint32_t i = 0; i + 2 < n; i++) {
         if (starts >> (i + 1) & 3) { if (open) d[-8] = EOL; open = 0; s0 = starts >> (i + 1) & 1 ? i + 1 : i + 2; continue; }
-        const uint32_t f = fr >> i & 7, swp = odd & (i - s0);
+        const uint32_t f = ft >> i & 7, swp = odd & (i - s0);
+        if (!(dr >> i & 1)) { if (open) d[-8] = EOL; open = 0; continue; }
         if ((in >> i & 7) == 7) {
             if (!open) { if (swp) d = put(d, &V[i]); d = put(put(d, &V[i]), &V[i + 1]); open = 1; }
             d = put(d, &V[i + 2]);
@@ -422,7 +444,6 @@ NI uint32_t near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, const u
         }
         if (open) d[-8] = EOL;
         open = 0;
-        if (!f) continue;
         d = cut(d, &V[i], f, swp & 1);
     }
     if (open) d[-8] = EOL;
