@@ -4254,15 +4254,18 @@ static int opb_ok(int si) {
 static int strm_ends;                    /* strm_end for a further pass (pass_next): it has raised the lists itself */
 static int strm_cut;                     /* the scene ends for want of room in the vertex buffer (pool_short) */
 static uint32_t strm_in, strm_last[2];   /* entries of the streamed scene so far, before packing; of the last two */
+static uint32_t strm_need = ~0u;         /* entries the last scene cut for want of room had sent by then */
 #define POOL_VRAM (TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM)   /* a full pool by the bound */
 /* Bytes to keep for the entries that follow in the scene: by the larger of the last two scenes, a sixteenth more; a full pool by
  * the bound at least, for that is what strm_lim allows the lists that wait: with less the pool shrinks, and they fill it. A
  * small target's scene (a hundred entries) says nothing about the next: all of the buffer. A scene cut for want of room does
  * not tell the size of the whole either (its parts would pass for small scenes, sent unread, and the next frame is cut again):
- * all of the buffer too (strm_close: ~0), so a frame that fits when all of it is read is not cut twice. */
+ * all of the buffer too (strm_close: ~0), so a frame that fits when all of it is read is not cut twice. And while the scenes are not
+ * a sixteenth smaller than what that one had sent when it was cut, all is read: VB_PACKED may be too little for them, and once two whole
+ * scenes had passed the next was cut again, every few pictures (the battle of 0x4E paused: a flicker). */
 static uint32_t strm_rest(void) {
     uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
-    if (m <= TA_POOL_ENTRIES || m == ~0u) return VB_ROOM;
+    if (m <= TA_POOL_ENTRIES || m >= strm_need - strm_need / 16) return VB_ROOM;   /* (~0 too) */
     m += m / 16;
     m = m > strm_in ? (m - strm_in) * VB_PACKED : 0;
     return m > POOL_VRAM ? m : POOL_VRAM;
@@ -4486,6 +4489,7 @@ static void strm_flush(void) {
 #endif
     }
     strm_cut = strm >= 0 && strm_vram + POOL_VRAM > VB_ROOM;
+    if (strm_cut) strm_need = strm_in;
     DC_STAT(S.flush_vb += (unsigned)strm_cut);
     batch_flush(1);
     opb_short = 0;

@@ -573,7 +573,17 @@ Measured (emulator, one run each; base = 56b662c54):
 | Eggmanland night 0x54 (25f1ee37a) | 0 | 0 | 8, 73 ms | 35.7 |
 
 The two cuts left are single frames at the limit (1,007 and 1,011 KiB counted, room 996). Part of the count is the bound for entries sent unread, as the frames
-before had been smaller; whether they would fit if read from the start was not examined.
+before had been smaller.
+
+The same picture with and without the cut (test disc: 4fc53a0e7 plus a switch, 0x4E battle, game paused by pad after 20 s of running, so every picture shows
+the same frame; five rounds of: passes / cut as before / a further pass forced early, 120 fields each, PNGs of the emulator, rows 40 to 479, difference >= 8 of 255):
+- cut against passes: 38.2 % of the pixels. That is what the cut spoiled in this frame.
+- passes split at two different places: 0.10 % (some 290 pixels, one group). Within a pass the PVR draws OP, PT, TR in this order, not the GS's; which of the two
+  is right there was not examined.
+- cut and early-pass pictures were the same in all five rounds, the passes' in three of five: the other two were cut frames. The frame counts 981 of
+  996 KiB when all is read; after two whole scenes `strm_rest` trusted `VB_PACKED` again, sent the first entries unread, and the next was cut: a
+  flicker every few pictures. Now all is read while the scenes are about as large as the one that was cut (`strm_need`; `ta_pack.sh`, equal frames of 81
+  sizes: 6 were cut now and then, now none).
 0 guard lines, 0 faults. Flycast's render times are not a console's, so the waits it saves there are not measured.
 
 ### Two buffer sets of unequal size (hw-floor, 2026-12-23)
