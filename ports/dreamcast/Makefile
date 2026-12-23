@@ -178,8 +178,8 @@ GAME_WRAPS += mm_sbrk
 # CSD library blocks bound for TEMP -> a never-paged 576 KiB arena (DIRECT, carved from the ANON pool) on a 13th heap
 # descriptor with TEMP's lifetime: the HUD's per-frame project / scene / cast reads stop faulting (src/mem/dc_csdarena.c)
 GAME_WRAPS += func_00222D40
-# the end of a stage: the code pages of the teardown and the next load, read in disc order first (src/mem/dc_cold.c)
-GAME_WRAPS += MActionSonic_vfunc02
+# the end of a stage (MActionSonic_vfunc02, called through its vtable): the code pages of the teardown and the next load, read in disc order first (src/mem/dc_cold.c)
+GAME_WRAPS += func_000E7DC0
 # game behaviour policy (src/platform/dc_gamecut.c, host test th-gamecut; not exact, docs/ROADMAP_30FPS.md): HUD update
 # CsdDisp_vfunc03 0x3B5FA0 every 2nd steady-play frame with the dt carried (HUD still drawn every frame; vfunc02 starts
 # the full-rate run-in, an outside node rebuild 0x28E420 forces the next update); Havok pool GC 0x1F0DB0 1 in 16

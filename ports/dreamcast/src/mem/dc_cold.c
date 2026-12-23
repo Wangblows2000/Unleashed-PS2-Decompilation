@@ -1082,14 +1082,14 @@ static void next_keep(void) {
 /* The stage is left (goal, game over, quit): the update that tears it down also builds the next mode and loads its enemy overlay, in the
  * original too, and ran 10-14 pages of the next and warm tiers, one seek each. Read here first, in disc order: one seek. What has no slot
  * worth less stays away (a page-in as before). play_watch does the same a page per tick while the result or game over screen is up. */
-extern uint32_t __real_MActionSonic_vfunc02(uint32_t);
-uint32_t __wrap_MActionSonic_vfunc02(uint32_t self) {
+extern uint32_t __real_func_000E7DC0(uint32_t);
+uint32_t __wrap_func_000E7DC0(uint32_t self) {               /* MActionSonic_vfunc02 */
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
     left = 1; play_on = 0;                                    /* play_watch unpins at its next tick */
     for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) if (page_away(pg) && l2_room(pg, 0)) n += page_ahead(pg, 1);
     printf("cold: stage left: %u of %lu pages read ahead in %lu ms\n", n, (unsigned long)warm_n, (unsigned long)(timer_ms_gettime64() - t0));
-    return __real_MActionSonic_vfunc02(self);
+    return __real_func_000E7DC0(self);
 }
 static void left_keep(void) {                                 /* result / game over screen: one page a tick */
     for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) {
