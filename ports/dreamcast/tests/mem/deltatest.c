@@ -940,6 +940,8 @@ int main(int argc, char **argv) {
         irq_restore(o);
         /* pressure rounds, slots added as a flip would (other refused pages of earlier tests lost their file records) */
         #define RPRESS(c) for (nr = 0; nr < 80 && (c); nr++) { pressure(1); dc_vm_vraw_grow((uint32_t)pvr_mem_available()); }
+        /* pressure pages still stored in parts since the SP block take no frames (which ones is a matter of timing): whole again */
+        for (uint32_t p = 16; p < NPG; p++) for (uint32_t k = 0; k < NSUBB; k++) (void)rdw(VA + p * PGB + (k << 12));
         unsigned nr;
         RPRESS(reg[rid].apt[1] || reg[rid].apt[2]);
         int out3 = s0 && !reg[rid].apt[0] && !reg[rid].apt[1] && !reg[rid].apt[2] && reg[rid].rti[0] && reg[rid].rti[1] && reg[rid].rti[2];
