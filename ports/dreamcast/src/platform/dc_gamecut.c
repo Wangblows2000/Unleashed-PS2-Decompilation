@@ -14,7 +14,7 @@
  *   - no dt override: *(f32 *)(D_00872F48 + 8) == 0 (3A8590 replaces dt with it: those frames run at full rate),
  *   - this is the task CsdDisp_vfunc02 (start) last ran for, and >= 360 dt units (dt is in 60 Hz frames: 6 s) have
  *     passed since: the Ready / Go countdown runs at full rate,
- *   - no node rebuild since the last update: func_0028E420, the only function that clears node+0x140, ran outside
+ *   - no node rebuild since the last update: func_0028E420 or func_0028E300 (they clear node+0x140) ran outside
  *     the HUD update (ring level-up, HUD events, item count text) -> the next call runs, so no element blinks.
  *   Never two skips in a row. Any other call delivers carry + dt (a busy / h4 frame drops it, as the original drops
  *   its own dt). Game state is untouched: the HUD reads game state only through queries and writes HUD / CSD memory.
@@ -76,15 +76,20 @@ uint32_t __wrap_func_003B5FA0(GC_ARGS) {
     hud_in = 0;
     return v;
 }
-void __real_CsdDisp_vfunc02(uint32_t self);
-void __wrap_CsdDisp_vfunc02(uint32_t self) {   /* task start: a new HUD, full rate for HUD_RUNIN */
-    __real_CsdDisp_vfunc02(self);
+void __real_func_003A8470(uint32_t self);
+void __wrap_func_003A8470(uint32_t self) {   /* CsdDisp_vfunc02 (called through its vtable), task start: a new HUD, full rate for HUD_RUNIN */
+    __real_func_003A8470(self);
     hud_obj = self; hud_since = 0.0f; hud_acc = 0.0f; hud_skipped = 0; hud_dirty = 0;
 }
 uint32_t __real_func_0028E420(GC_ARGS);
 uint32_t __wrap_func_0028E420(GC_ARGS) {   /* node (re)build: clears node+0x140 until the next cast walk */
     if (!hud_in) hud_dirty = 1;
     return __real_func_0028E420(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
+uint32_t __real_func_0028E300(GC_ARGS);
+uint32_t __wrap_func_0028E300(GC_ARGS) {   /* the same for the cast types 0 and 1 */
+    if (!hud_in) hud_dirty = 1;
+    return __real_func_0028E300(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
 }
 
 /* ---- Havok pool GC ---- */

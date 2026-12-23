@@ -122,7 +122,7 @@ static void fb_text(int row, const char *s) {
 extern int __real_genwait_wait(void *, const char *, unsigned int) __attribute__((weak));
 extern int __wrap_genwait_wait(void *, const char *, unsigned int) __attribute__((weak));
 extern int dc_cold_contains(uint32_t addr) __attribute__((weak));
-extern int dc_cold_in_play(void) __attribute__((weak));   /* stage play; reads a flag, no game memory (that could page) */
+extern int dc_cold_playing(void) __attribute__((weak));   /* stage play; reads a flag, no game memory (that could page) */
 extern int dc_vm_resident(uint32_t va) __attribute__((weak));
 extern uint32_t dc_vm_phys(uint32_t va, uint32_t *run) __attribute__((weak));
 /* KOS wait primitives and the port's genwait wrapper: their frames say nothing about the caller (sizes from the
@@ -452,6 +452,8 @@ static void report_test(void) {
     while (timer_ms_gettime64() - t < 5000) ;
     dc_hw_reported = 0;                         /* a test report: the perf line resumes */
 }
+/* seconds without a frame before the report: a load from a slow disc, the update that ends a stage too, may hold one for long */
+int dc_hw_limit(void) { return dc_hw_beat && dc_cold_playing && dc_cold_playing() ? 10 : 60; }
 static void *watch(void *arg) {
     (void)arg;
     uint32_t last = 0;
@@ -470,7 +472,7 @@ static void *watch(void *arg) {
             if (dc_hw_reported && FB_SOF1 != rep_sof) dc_hw_reported = 0;
             last = b; still = 0; continue;
         }
-        int trig = b && dc_cold_in_play && dc_cold_in_play() ? 10 : 60;   /* a load from a slow disc may hold one frame for long */
+        int trig = dc_hw_limit();
         if (++still >= trig && (still - trig) % 10 == 0) paint(NULL, 0, b);
     }
     return NULL;

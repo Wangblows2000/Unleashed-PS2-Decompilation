@@ -447,3 +447,28 @@ moved and packets learned are the base's again; in the game the count did not ch
 Open, base too: nearly every dc_vm_peek miss is "no room" with 24-54 of the 576 snapshot lines in use: a page whose wanted lines do not fit in one piece is
 paged in at its next read after every eviction (100-190 times a run).
 Memory: .bss -5.6 KB. Not run on a console.
+
+## hw-rays (2026-12-23): the update that ends a stage; HUD half rate
+Bench disc (BENCH=1 PROF=0, stages 0x12 -> 0x18 -> 0x48 -> 0x54, stage end forced by the pad), Flycast with the GD-ROM latency model, one run each: emulator
+values. Not on a console: the "5.7 s update at the end of a stage" is an emulator figure too (docs/MEMORY_FIT.md), no console photo shows one.
+Before = 4e5a2b446 (hrbase), overlay = 41209981c (hrA: overlay kept, no AD disc read), all = 4da9b7c63 (hrB: also the pages read first). hrA ran on the laptop, the others on the Deck.
+
+| stage end | update that ends it, ms (before / overlay / all) | its drive time, ms | overlay commands | all updates of 1 s or more up to the next stage, ms (before -> all) |
+|---|---|---|---|---|
+| 0x12 -> 0x18 (day, same overlay) | 3748 / 3162 / 3054 | 3130 / 2788 / 2590 | 41 / 6 / 5 | 8930 -> 6912 |
+| 0x18 -> 0x48 (day to night) | 4452 / 4212 / 3037 | 3776 / 3633 / 2361 | 45 / 14 / 14 | 9746 -> 8057 |
+| 0x48 -> 0x54 (night, same overlay) | 3081 / 1947 / 2126 | 2717 / 1651 / 1626 | 45 / 4 / 6 | 4649 -> 3686 |
+
+Load s of the four stages: 14.6, 16.0, 18.4, 14.0 -> 14.3, 14.7, 17.6, 13.0. No PVR-GUARD, FAULT, HANG or checksum line.
+What is left is drive time: first uses of code pages L2 had no room for (3-5 of 17 were read ahead), the music stream, the overlay file itself.
+Ray casts and collision after the filter fix (profiles of hgw3, Dragon Road / night 0x3C / tutorial, ms per update): all physics 6.4 / 3.6 / 7.8, ray casts
+together 1.4 / 0.9 / 1.6, sweep and prune 1.2 / 0.3 / 1.2; largest single function castRay 0x611EC0 0.60 / 0.43 / 0.54. No single saving of 2 ms: not pursued.
+
+HUD half rate back on (dc_gamecut.c; it had not run since 257d847e8, 2026-12-20). Dragon Road run, PROF=1 NOSTATS=1, console cost model, 300 updates, same tree
+without / with the fix, ab.py --state, 293 pairs of equal state: game thread -0.98 +- 0.46 ms per update (mean), median -0.82 +- 0.42; busy 98.0 -> 97.4
+(-0.60 +- 1.41 mean, median -0.60 +- 0.40). HUD updates in the window 300 -> 174 (the first 6 s after a HUD start run at full rate). Night and tutorial not measured.
+Merged with hw-c16 843787c2e (a85e8abc5, default build, Deck): story_tutorial_clear_b.pad (7 stage ends through the result screen, longest update in that part of the run
+1550 ms; no before run), Dragon Road and night 0x3C pads: PASS, no PVR-GUARD, FAULT or HANG. The bench chain was not repeated on the merged tree. No console run.
+After the review (ecef84f9b; GD-ROM latency model, one run each, Deck, against hw-c16 843787c2e): the watchdog's limit in the teardown update is 60 s (printed with
+`cold: stage left`). Stage ends, updates of 1 s or more: 0x1E -> 0x24 3403 + 2166 -> 3102 + 2200 ms, 0x24 -> 0x2A 2262 + 1972 -> 1765 + 2142. Two misses with respawn on 0x24:
+play after the first respawn read 3 -> 1 code pages from the disc, 4 -> 4 file pages, no overlay page in either; no read-ahead while the miss is on screen.

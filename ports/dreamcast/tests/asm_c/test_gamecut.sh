@@ -17,6 +17,7 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
 neg "HUD always skips" 's/if (!hud_skipped \&\& !hud_dirty) {/if (1) {/'
 neg "HUD carry dropped" 's/const float dt = hud_skipped ? hud_acc + f12 : f12;/const float dt = f12;/'
 neg "HUD outside node rebuild ignored" 's/if (!hud_in) hud_dirty = 1;/(void)hud_in;/'
+neg "HUD outside node rebuild 28E300 ignored" '/__wrap_func_0028E300(GC_ARGS) {/{n;d}'
 neg "HUD inside node rebuild forces" 's/if (!hud_in) hud_dirty = 1;/hud_dirty = 1;/'
 neg "HUD busy guard" 's/steady = p50 \&\& !GC_W8(p50 + 0xA40) \&\& dto/steady = p50 \&\& dto/'
 neg "HUD dt override guard" 's/ \&\& GC_F32(dto + 8) == 0.0f;/;/'

@@ -387,7 +387,7 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
 
 **Measured:** not yet in game. It ships in the batch build (b52) and is gated there. Expected: about 15-19 cold refused TEMP frames become evictable, against a compressible working set that exceeds the evictable frames by only a few.
 
-**Stage play (hw-adstall, 2026-12-22): no disc for an AD, and no page can get stuck.** In stage play (`dc_cold_in_play`) `ad_pass` makes a
+**Stage play (hw-adstall, 2026-12-22): no disc for an AD, and no page can get stuck.** In stage play (`dc_cold_in_play`, which since hw-rays holds until the next load starts: the heap pages of a stage that is torn down were read back only to be freed) `ad_pass` makes a
 delta only from file bytes that an L2 slot in VRAM holds. The frame of a page in every state leaves like this:
 | state | way out in play |
 |---|---|
@@ -869,7 +869,8 @@ What no log and no fault line saw is still placed blind (story menus, results, b
 Load freeze with 25 (th11): 3484 / 3705 / 4256 ms on 0x3C / 0x54 / 0x4E, 25-52 copies. Replay of 16 plays: 840 copies from VRAM with 25, 223 with 29
 (not seen that clearly in runs: 0x4E 445-2500 against 439-2038). Largest free hole smaller than before hw-thrash (0x4E 233 -> 69 KiB, tutorial 160 ->
 76). Sound RAM as a further store: not tried. HANG margin: a freeze part of 1.0-2.3 s is not drive time; a console that needs 1.6 x that passes the
-6 s of the report on Rooftop Run (2.3 x Dragon Road); the stage-end update of the chain took 5700 ms.
+6 s of the report on Rooftop Run (2.3 x Dragon Road); the stage-end update of the chain took 5700 ms
+(emulator, stage end forced by the pad; no console figure). hw-rays shortens it: docs/PERF_LEDGER.md.
 
 **Two crashes met on the way** (fixed in 2e2bff317): dc_vm_anon_carve stored an ownerless frame when the clock, making room in a full store,
 took the frame being carved (the stage music's open: tutorial and Chip talk pads faulted, pass since; no unit test); SNDFI key on of a slot no sound had used (irx2c.py KEYON).
