@@ -35,6 +35,7 @@ static uint32_t other, opeak, fms;                    /* bytes of everything els
 static void use(uint32_t n) { other = n; if (n > opeak) opeak = n; }
 static uint32_t dc_pvrmem_other_peak(uint32_t *now) { uint32_t p = opeak > other ? opeak : other; opeak = *now = other; return p; }
 static uint64_t timer_ms_gettime64(void) { return fms; }
+static int l2_move(uint32_t s, const uint8_t *skip) { (void)s; (void)skip; return 0; }   /* tests/mem/l2file_host.c tests the moves */
 #include "l2policy_body.inc"
 static int fails;
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)

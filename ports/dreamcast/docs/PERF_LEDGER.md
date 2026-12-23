@@ -276,3 +276,34 @@ same scenes; other stages were not measured.
 Calls an update, Dragon Road / night / tutorial: func_001F7B00 633 / 460 / 240 -> 0.1 / 0 / 0, func_000D51A0 130 / 102 / 65 -> 0, DisplayerBase_vfunc01
 205 / 213 / 104 -> 0, func_001F3360 (ray filter thunk) 142 / 328 / 155 -> 0. The gain of the shortcuts alone was not measured apart.
 Memory: KOS low water 81 -> 78 KiB. Default dev build (PROF=0) pads Dragon Road, night 0x3C, tutorial: PASS, no PVR-GUARD, FAULT or HANG. Not run on a console.
+## hw-playcode (2026-12-23): code pages read from the disc in stage play
+Bench discs (BENCH=1 PROF=0), Deck, Flycast with the GD-ROM latency model, one run each: emulator values, no console run, no ab.py pair.
+Before = 44f06b435 (pc0b, 4 stages) and the 14-stage sweep of 15a; after = pc2b (4 stages) and pc3b (stopped after Dragon Road). Page-ins, updates
+over 200 ms, their code page-in time and the worst update are of play from the countdown on; copies = code pages from VRAM over the stage. Load = `BENCH|` load s; freeze = last
+`slow:` line before `cold: play start`.
+
+| stage | code pages from disc | worst update ms | code page-in ms in updates > 200 ms | copies from VRAM | load s | freeze ms |
+|---|---|---|---|---|---|---|
+| Cool Edge day 0x0C | 17, 16 -> 4, 5 | 947, 1113 -> 605, 594 | 1862, 1840 -> 503, 634 | 2690, 2472 -> 324, 258 | 13.3, 15.0 -> 14.4, 14.6 | 1703, 3493 -> 2253, 2801 |
+| Windmill Isle day 0x06 | 5, 1 -> 0, 0 | 850, 223 -> 130, 132 | 773, 150 -> 0, 0 | 215, 263 -> 166, 118 | 11.5, 12.0 -> 11.2, 11.3 | 263, 1938 -> 263, 1961 |
+| Rooftop Run day 0x12 | 2 -> 1 | 280 -> 276 | 294 -> 147 | 131 -> 115 | 15.0 -> 14.7 | - |
+| Dragon Road 0x18 | 1, 2 -> 0, 0 | 428, 580 -> 439, 652 | 158, 294 -> 0, 0 | 124, 137 -> 134, 164 | 14.9, 15.6 -> 14.2, 16.1 | - |
+| night 0x4E | 2, 2 -> 0 | 733, 757 -> 756 | 290, 474 -> 0 | 193, 177 -> 242 | 15.6, 17.7 -> 18.2 | - |
+
+**Final state (1748f489f, pc6b: Cool Edge, Windmill Isle, night 0x4E in this order; the chain differs, so load and freeze do not compare one to one):**
+
+| stage | code pages from disc | worst update ms | code page-in ms in updates > 200 ms | copies from VRAM | load s | freeze ms |
+|---|---|---|---|---|---|---|
+| Cool Edge day 0x0C | 17, 16 -> 1 | 947, 1113 -> 302 | 1862, 1840 -> 135 | 2690, 2472 -> 192 | 13.3, 15.0 -> 13.0 | 1703, 3493 -> 2567 |
+| Windmill Isle day 0x06 | 5, 1 -> 0 | 850, 223 -> 126 | 773, 150 -> 0 | 215, 263 -> 213 | 11.5, 12.0 -> 13.4 | 263, 1938 -> 1230 |
+| night 0x4E | 2, 2 -> 0 | 733, 757 -> 762 | 290, 474 -> 0 | 193, 177 -> 181 | 15.6, 17.7 -> 17.5 | 2945, 3799 -> **5795** |
+
+**Open:** the freeze of night 0x4E: 5.8 s, 4.3 s of it drive, near the 6 s of the `HANG` report. One run, after another stage than before; 15a had 5371 ms
+on another stage of its chain. Not explained; the next full sweep must look at it. Dragon Road was last run with pc3b, not with the final state.
+
+What is left in the worst updates of Dragon Road and night 0x4E is file pages read again (no code). Load times of one build vary by 1-2 s between
+runs: no change shown either way. A first order (pc1b) that placed the whole rare tier by address made the load 1.5-2.9 s longer (its listed
+front is boot and load code) and night 0x4E re-read twice as many file pages when next-tier code went before them in L2: both taken back.
+Cool Edge: the 4 pages left in pc2b and pc3b were first uses of the bobsleigh take-on (now in the next tier). pc5b then read 3 next-tier pages again:
+file pages of the load held 30 of 32 slots, hence their rank in l2_due.
+Its route was in the input of the order: Cool Edge measures the fix, not how well unseen stages do (docs/MEMORY_FIT.md 20.8 has the held-out count).
