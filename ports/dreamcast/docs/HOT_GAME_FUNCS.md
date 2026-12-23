@@ -172,7 +172,9 @@ measurement. The on-screen perf line (dc_hud.c vbl, 0.4 ms) was filed under soun
 | D | 0x363200's 128-id loop: a group of 32 ids with no bit and no hit is skipped | 0.05-0.16 | 0.04-0.13 | done |
 | E | perf line: uncached 32-bit VRAM writes, ~2075 a picture (store queues are not free in an interrupt) | 0.4 | 0.15 | open |
 | F | AICA position reads: 25 us settle after another channel's ENVX poll. Parking the monitor on the stream would make every ENVX poll a fresh select, which real hardware may answer late (voices never freed) | 0.25 | 0.2 | not done: hardware risk |
-| G | convex / GSK cluster (0x61EFE0, 0x6220A0, 0x59AC20, 0x59F660, 0x55C830, 0x5826C0 ...) as one native | 0.9, tutorial 2.6 | 0.3-0.4, tutorial ~1.2 | open, large |
+| G | 0x61EFE0, closest feature of two convex shapes (13 / 9 / 6 / 33 calls): 6.2 KB of translated code with every address in a stack frame, three quarters of the code cache per call; the native (dc_gskfeat.c) is 3.4 KB | 0.22, tutorial 0.64 | 0.1, tutorial 0.3 (estimate) | done, not timed |
+| G2 | the rest of that cluster (0x6220A0, 0x59AC20, 0x59F660, 0x55C830, 0x5826C0, 0x568BE0 ...) | 0.7, tutorial 1.9 | 0.05-0.1 each at most | open |
+| I | particles 0x1054A0: ~20 data lines missed per particle, 82 particles | Eggmanland 0.54, elsewhere 0.05-0.12 | Eggmanland ~0.2 | open |
 | H | the player's ray casts and proxy steps: all distinct calls, nothing is done twice | - | 0 | checked |
 
 ## Method notes / caveats
