@@ -118,6 +118,34 @@ static uint32_t rs_evict(int why) {
     rs_free((unsigned)b, why);
     return got ? got : 1;
 }
+/* The slot of a new IMAGE upload over [dbp, n1), *kl = us_lt(n1): the uploads it overlaps fall asleep or are released, and it
+ * takes their place in us[] (*kl = -1), or *kl is where us_add_at puts it. -1: the table is full of live uploads.
+ * Host test: tests/pvr/upl_full.c. */
+static int upl_take(uint32_t dbp, uint32_t n1, int *kl) {
+    const int no = us_overlap_k(*kl, dbp, uo);  /* replace same base, free overlapped older uploads */
+    const int k0 = *kl - no;                 /* they are the run us[k0 .. k0 + no) */
+    int slot = upl_free_lo();                /* lowest slot free or freed here, as the scan took it */
+    us_keep = 1;                             /* their us_del: one run replace below */
+    for (int k = 0; k < no; k++)
+        if (uset[uo[k]]) upl_sleep(uo[k]); else { upl_release(uo[k]); if (slot < 0 || uo[k] < slot) slot = uo[k]; }
+    us_keep = 0;
+    if (slot < 0 && upl_hi < UPL_MAX) slot = upl_hi;   /* lowest free slot: all from upl_hi up are free */
+    if (__builtin_expect(slot < 0, 0)) {     /* sets end until there is one; the overlapped ones, all asleep, may be among them: */
+        if (no) us_run_drop(k0, no, uo);     /* they leave us[] first (rs_free clears their ub0, by which us_del searches) */
+        *kl = k0;
+        while (slot < 0 && rs_evict(PF_FULL)) {
+            slot = upl_free_lo();
+            if (slot < 0 && upl_hi < UPL_MAX) slot = upl_hi;   /* the freed slots were the highest: rs_free lowered upl_hi */
+        }
+        return slot;
+    }
+    if (no) {
+        ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
+        us_run_replace(k0, no, uo, slot); us_repl++;
+        *kl = -1;
+    }
+    return slot;
+}
 /* An upload of record R (fingerprint fp) outside its set, whose VRAM a sleeper holds: that set ends, its texture is parked.
  * Only asked when the park has none (else the data would be loaded again). */
 static int rs_steal(const pvtx_rec_t *R, uint32_t fp) {

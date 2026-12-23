@@ -1273,21 +1273,7 @@ static void xfer_start(int kl) {   /* the begin of an IMAGE upload: overlapped u
     const uint32_t dbp = xfer.b0, n1 = xfer.b1, bytes = xfer.bytes;
     xfer.u = -1; xfer.same = 0;
     if (kl < 0) kl = us_lt(n1);
-    const int no = us_overlap_k(kl, dbp, uo);  /* replace same base, free overlapped older uploads */
-    const int k0 = kl - no;                  /* they are the run us[k0 .. k0 + no) */
-    int slot = upl_free_lo();                /* lowest slot free or freed here, as the scan took it */
-    us_keep = 1;                             /* their us_del: one run replace below */
-    for (int k = 0; k < no; k++)
-        if (uset[uo[k]]) upl_sleep(uo[k]); else { upl_release(uo[k]); if (slot < 0 || uo[k] < slot) slot = uo[k]; }
-    us_keep = 0;
-    if (slot < 0 && upl_hi < UPL_MAX) slot = upl_hi;   /* lowest free slot: all from upl_hi up are free */
-    while (slot < 0 && rs_evict(PF_FULL)) slot = upl_free_lo();
-    if (no && slot < 0) for (int k = 0; k < no; k++) us_del(uo[k]);
-    else
-    if (no) {                                /* slot >= 0 here */
-        ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
-        us_run_replace(k0, no, uo, slot); us_repl++;
-    }
+    const int slot = upl_take(dbp, n1, &kl);
     if (dt_any()) DT_EACH(k)               /* DT bindings overwritten by an IMAGE upload */
         if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) view_free(&views[k]);
     tgt_invalidate_range(dbp, n1);
@@ -1296,7 +1282,7 @@ static void xfer_start(int kl) {   /* the begin of an IMAGE upload: overlapped u
     upl[slot].bytes = bytes; upl[slot].dbp = dbp; upl[slot].seq = ++upl_seq;
     upl[slot].rrw = (uint16_t)xfer.rrw; upl[slot].rrh = (uint16_t)xfer.rrh; upl[slot].psm = (uint8_t)xfer.psm;
     ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
-    if (!no) us_add_at(slot, kl);            /* kl = us_le(dbp): nothing overlapped (gs_pvr_us.h us_overlap_k) */
+    if (kl >= 0) us_add_at(slot, kl);        /* not in the place of overlapped ones (upl_take) */
     dbh[DBH(dbp)] = (uint16_t)(slot + 1);
     if (slot >= upl_hi) upl_hi = slot + 1;
     if (++upl_live > upl_peak) upl_peak = upl_live;
