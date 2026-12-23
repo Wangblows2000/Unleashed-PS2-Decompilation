@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """One cold code order for all stages: each stage, mission and boss gets the code of its updates on few 64 KiB pages.
 
-usage: coldall.py ELF ORDER_IN ORDER_OUT --objs TABLE LOG.blk [OTHER.elf:LOG.blk ..] [--extra NAMES.tsv ..] [--core SHARE] [--lead PAGES] [--leave UNIT[,UNIT]] [--hot DIR]
+usage: coldall.py --files OUT DISC.gdi:RUN_DIR ..          the loaded-file pages of every stage in the order a play asks for them (files(), below)
+       coldall.py ELF ORDER_IN ORDER_OUT --objs TABLE LOG.blk [OTHER.elf:LOG.blk ..] [--extra NAMES.tsv ..] [--core SHARE] [--lead PAGES] [--leave UNIT[,UNIT]] [--hot DIR]
   ELF, TABLE, LOG.blk   as for coldreplay.py (the log's run directory LOG/ gives the play stretches; steps of 100 ms)
   --extra   NAME=day|night:FILE, one function name per line: a scene without a block log (cache simulator window), only its every-update set
   --core    share of the stages of a kind that must need a function before it goes to a pinned tier (default 0.2)
@@ -55,8 +56,68 @@ def seriate(groups, size, units):
             if c < low - 1e-9: best, low, moved = r[:j] + [g] + r[j:], c, True
     return best
 
+def afs(gdi):
+    """{absolute LBA of the first sector: 'partition:index'} of the disc's AFS archive (partition 0)"""
+    t = [l.split() for l in open(gdi).read().splitlines()[1:] if l.strip()][-1]; base = int(t[1]); f = open(os.path.join(os.path.dirname(gdi), t[4]), 'rb')
+    def rd(lba, n): f.seek((lba - base) * 2048); return f.read(n)
+    u = lambda b, o: int.from_bytes(b[o:o + 4], 'little'); r = rd(base + 16, 2048)[156:190]; d = rd(u(r, 2), u(r, 10)); o = 0
+    while o < len(d):
+        if not d[o]: o = (o // 2048 + 1) * 2048; continue
+        if d[o + 33:o + 33 + d[o + 32]].split(b';')[0] == b'ONEPS2.AFS': break
+        o += d[o]
+    else: sys.exit('%s: no ONEPS2.AFS in the root directory' % gdi)
+    lba = u(d, o + 2); h = rd(lba, 8); n = u(h, 4); tab = rd(lba, 8 + 8 * n)
+    if h[:4] != b'AFS\0': sys.exit('%s: ONEPS2.AFS has no AFS header' % gdi)
+    out = {}
+    for k in range(n):
+        if u(tab, 12 + 8 * k): out.setdefault(lba + u(tab, 8 + 8 * k) // 2048, '0:%d' % k)
+    return out
+
+def files(dst, runs):
+    """src/mem/file_order.txt from the serial lines "fp: STAGE SECTOR:OFFSET .." (decimal; every file page a play read from the disc, in order; OFFSET = unpacked
+    byte of the entry at which the 64 KiB page starts). A page is cut by the heap address, so two runs may cut an entry elsewhere: pages of one entry
+    less than half a page apart are the same page. Table: "#stage 0xNN", then "ENTRY OFFSET", every page some run asked for, by the median of its
+    place in the runs that did. Printed: with two runs or more of a stage, what a table made without a run holds of that run, and in which order."""
+    import statistics as st
+    seq, lost, tabs = collections.defaultdict(list), collections.Counter(), {}
+    for r in runs:
+        gdi, _, run = r.rpartition(':'); tab = tabs.get(gdi) or tabs.setdefault(gdi, afs(gdi)); one = collections.OrderedDict()
+        for l in open(os.path.join(run, 'serial_fields.txt'), errors='replace'):
+            w = l.partition('\t')[2].split()
+            if len(w) < 3 or w[0] != 'fp:': continue
+            for x in w[2:]:
+                s, ok, o = x.partition(':')
+                if not (ok and s.isdigit() and o.isdigit()): continue
+                if int(s) in tab: one.setdefault(int(w[1], 0), []).append((tab[int(s)], int(o)))
+                else: lost[run] += 1                              # not in the archive (a named file), or another disc than the run's
+        for s, l in one.items(): seq[s].append(l)
+    def table(ls):
+        pages, at = collections.defaultdict(list), {}
+        for k, l in enumerate(ls):
+            seen = {}
+            for e, o in l:
+                q = min((abs(p - o), p) for p in pages[e])[1] if pages[e] else None
+                if q is None or abs(q - o) >= PG // 2: q = o; pages[e].append(o)
+                seen.setdefault((e, q), len(seen))
+            for p, i in seen.items(): at.setdefault(p, []).append(i)
+        return sorted(at, key=lambda p: (st.median(at[p]), p))
+    with open(dst, 'w') as f:
+        f.write('# loaded-file pages by first demand in play: ENTRY (partition:index) OFFSET (unpacked byte of the page start); tests/mem/coldall.py --files\n')
+        for s in sorted(seq):
+            t = table(seq[s]); f.write('#stage 0x%02X\n' % s + ''.join('%s %d\n' % p for p in t)); msg = ''
+            for k in range(len(seq[s]) if len(seq[s]) > 1 else 0):
+                rest = table(seq[s][:k] + seq[s][k + 1:]); mine = table([seq[s][k]]); pos = []
+                for e, o in mine:
+                    c = [(abs(p - o), i) for i, (x, p) in enumerate(rest) if x == e]
+                    if c and min(c)[0] < PG // 2: pos.append(min(c)[1])
+                pairs = len(pos) * (len(pos) - 1) // 2; good = sum(pos[i] < pos[j] for i in range(len(pos)) for j in range(i + 1, len(pos)))
+                msg += ' | left out run %d: holds %d of %d, %.0f %% of the pairs in order' % (k, len(pos), len(mine), 100 * good / max(1, pairs))
+            print('stage 0x%02X: %d runs, %d pages%s' % (s, len(seq[s]), len(t), msg))
+    for r, n in lost.items(): print('%s: %d pages of no archive entry' % (r, n))
+
 def main():
     a = sys.argv[1:]
+    if a[:1] == ['--files']: return files(a[1], a[2:])
     def opt(n, d=None):
         if n not in a: return d
         i = a.index(n); v = a[i + 1]; del a[i:i + 2]; return v
