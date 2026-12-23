@@ -940,7 +940,11 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
             sd_tb[s] = dc_sd_progs[k].key == 0x6acba9e3u || dc_sd_progs[k].key == 0xc515657bu;   /* dc_sd.c sd_nc */
             sd_ms[s] = sd_tb[s] || dc_sd_progs[k].key == 0xc7a466dau || dc_sd_progs[k].key == 0xd8dd38e2u;   /* sd_nc, sd_fast */
             sd_rn[s] = !dc_strip_run ? 0 : dc_sd_progs[k].key == 0x6acba9e3u ? DC_STRIP_NC : dc_sd_progs[k].key == 0xc7a466dau ? DC_STRIP_CLIP
-                       : dc_sd_progs[k].key == 0x51e3322au ? DC_STRIP_SKIN2 : dc_sd_progs[k].key == 0x3c86d23cu ? DC_STRIP_SKIN1 : 0;
+                       : dc_sd_progs[k].key == 0x51e3322au ? DC_STRIP_SKIN2 : dc_sd_progs[k].key == 0x3c86d23cu ? DC_STRIP_SKIN1
+                       : dc_sd_progs[k].key == 0xdb955cfau ? DC_STRIP_LIT | DC_STRIP_NC : dc_sd_progs[k].key == 0xfa46111fu ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x41493c4eu ? DC_STRIP_LIT | DC_STRIP_CLIP : dc_sd_progs[k].key == 0x5914e443u ? DC_STRIP_LIT | DC_STRIP_CLIP | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x7b747471u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP
+                       : dc_sd_progs[k].key == 0x61ab6261u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP | DC_STRIP_ITOF : 0;
             break;
         }
     return sd_fn[s];
@@ -1306,8 +1310,14 @@ static inline __attribute__((always_inline)) uint32_t nm_prog(sd_m_t *const m) {
     if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))) && dc_vu1_prog_calls[s]) { m->fn = f; m->s = s; }
     return s;
 }
-/* the batch m->b (n vertices, its strip starts) one strip at a time, a strip its handler declines as VIF codes */
-static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t starts, const nm_ctx_t *const x) {
+/* n DC_NM1_LIT records as b's streams, in nm_tmp */
+static void nm_lit(dc_sd_batch_t *const b, const uint32_t *const rec, const uint32_t n, const uint32_t lf) {
+    dc_nnmesh_raw_lit(nm_tmp, rec, n, lf);
+    b->pos = nm_tmp; b->col = nm_tmp + 3 * n; b->uv = b->col + nm_colw(n, lf);
+}
+/* the batch m->b (n vertices, its strip starts) one strip at a time, a strip its handler declines as VIF codes; lit: its DC_NM1_LIT records
+ * (format lf) or NULL, m->b's streams in nm_tmp written again for each strip */
+static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t starts, const uint32_t *const lit, const uint32_t lf, const nm_ctx_t *const x) {
     const dc_sd_batch_t b = m->b;
     const dc_nnmesh_pk_t *const t = dc_sd_bound.t;
     const uint32_t uw = (b.fmt & DC_SD_UV16) ? 1 : 2;
@@ -1317,7 +1327,8 @@ static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t s
         const uint32_t n = st ? 1u + (uint32_t)__builtin_ctz(st) : b.n - i;
         const uint32_t *const h = nm_ht[n];
         m->b.hdr = h; m->b.tag = h + 4; m->b.n = n; m->b.top = vif.tops_cur;
-        m->b.pos = b.pos + 3 * i; m->b.col = b.col + i; m->b.uv = b.uv + uw * i;          /* (shape L: one strip a batch, i 0) */
+        if (lit) nm_lit(&m->b, lit + 6 * i, n, lf);
+        else { m->b.pos = b.pos + 3 * i; m->b.col = b.col + i; m->b.uv = b.uv + uw * i; }
         const uint32_t hi = m->b.top + 1 + 3 * n;
         int r = 0;
         nm_prog(m);
@@ -1386,7 +1397,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     if (h->fmt & DC_NM1_SKIN) { const nm_ctx_t y = { vifcnt, ubytes, mbytes, cl, wl }; return nm_skin(w, nwords, &y); }
     const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const te = t + h->nb;
     const uint32_t *p = (const uint32_t *)te;
-    const uint32_t rec = h->fmt & DC_NM1_TA, fmt = h->fmt ^ rec, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
+    const uint32_t rec = h->fmt & (DC_NM1_TA | DC_NM1_LIT), lit = h->fmt & DC_NM1_LIT, fmt = h->fmt & DC_NM1_FMT, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
     const nm_ctx_t x = { vifcnt, ubytes, mbytes, cl, wl };
     sd_m_t m;
     uint32_t *const raw = nm_tmp;              /* a batch's records as streams, for the handlers */
@@ -1394,7 +1405,8 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     dc_sd_bound.grid = h->grid;
     m.fn = 0; m.s = 0; m.b.fmt = fmt;
-    const uint32_t rfmt = on & (uint32_t)(fmt == (DC_SD_UV16 | DC_SD_COL_USN));
+    const uint32_t rfmt = on & (uint32_t)((fmt == (DC_SD_UV16 | DC_SD_COL_USN)) | (lit != 0));
+    const uint32_t fam = !lit ? 0 : fmt & DC_SD_N16 ? DC_STRIP_LIT | DC_STRIP_ITOF : DC_STRIP_LIT;   /* the programs for these records (dc_strip.h) */
     uint32_t ask = 1;
     /* the taken batches' VU1 counters once per packet, dc_vu1_prog_calls before anything that may read it */
 #define NM_TCOUNT() do { dc_vu1_prog_calls[m.s] += nt - nc; nc = nt; } while (0)
@@ -1404,12 +1416,13 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         const uint32_t fp = sd_fpscr(), fpv = fp | 1u | (1u << 18);
         const uint32_t cond = (uint32_t)(hi <= 1023) & !sd_kc(top, hi) & on;
         if (__builtin_expect((uint32_t)(s != ls) & rfmt, 0)) { NM_TCOUNT(); m.s = 0; ls = nm_prog(&m); sm = sd_ms[m.s] ? 0 : ~0u; }   /* (as below) */
+        if (__builtin_expect((lit != 0) & (uint32_t)(dc_vu1_tail != 0) & !sd_tb[m.s], 0)) tail_run();
         const uint32_t pre = (uint32_t)((dc_vu1_tail == 0) | sd_tb[m.s]) & (uint32_t)(fp == fpv);   /* (m.s: s when s == ls, m.fn) */
-        if (ask & rfmt & (uint32_t)(rec != 0) & (uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & (uint32_t)(sd_rn[m.s] != 0) & pre) {
+        if (ask & rfmt & (uint32_t)(rec != 0) & (uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & (uint32_t)((sd_rn[m.s] != 0) & ((sd_rn[m.s] & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam)) & pre) {
             const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
             uint32_t c = 0;
             ask = 0; dc_vu1_cur_prog = (uint16_t)s;
-            if (tb[0] == top && (c = dc_strip_run(&dc_vu1, sd_rn[m.s], t, (uint32_t)(te - t), h->grid, &p, tb))) {
+            if (tb[0] == top && (c = dc_strip_run(&dc_vu1, sd_rn[m.s], h, t, (uint32_t)(te - t), &p, tb))) {
                 dc_vu1.itop = vif.itops;
                 vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
                 vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;     /* as sd_run_fp after a batch */
@@ -1419,8 +1432,10 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         }
         ask = 1;
         m.b.hdr = hd; m.b.tag = hd + 4; m.b.pos = p; m.b.col = p + 3 * n; m.b.uv = p + 3 * n + cw; m.b.n = n; m.b.top = top;
+        const uint32_t *const lr = lit ? p : NULL;
         p = m.b.uv + uw * n;
-        if (rec) { dc_nnmesh_raw(raw, m.b.pos, n); m.b.pos = raw; m.b.col = raw + 3 * n; m.b.uv = raw + 4 * n; }
+        if (lit) { p = lr + 6 * n; nm_lit(&m.b, lr, n, h->fmt); }
+        else if (rec) { dc_nnmesh_raw(raw, m.b.pos, n); m.b.pos = raw; m.b.col = raw + 3 * n; m.b.uv = raw + 4 * n; }
         dc_sd_bound.t = t; dc_sd_bound.starts = starts;
         if (__builtin_expect(!((uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & cond & pre & (uint32_t)((starts & sm) == 0)), 0)) {
             if (s != ls) { NM_TCOUNT(); m.s = 0; ls = nm_prog(&m); sm = sd_ms[m.s] ? 0 : ~0u; }   /* TPC's program changed: its handler */
@@ -1432,13 +1447,14 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         if (!starts) { nm_codes(&m.b, &x); ls = ~0u; continue; }          /* declined: not asked again */
     split:
         NM_TCOUNT();
-        if (on) nm_split(&m, starts, &x);
+        if (on) nm_split(&m, starts, lr, h->fmt, &x);
         else {                                                            /* natives off, MODE set: every strip as codes */
             const dc_sd_batch_t b = m.b;
             for (uint32_t i = 0; i < b.n; i += m.b.n) {
                 const uint32_t c = starts >> i >> 1;
                 m.b.n = c ? 1u + (uint32_t)__builtin_ctz(c) : b.n - i;
                 m.b.hdr = nm_ht[m.b.n]; m.b.tag = m.b.hdr + 4; m.b.pos = b.pos + 3 * i; m.b.col = b.col + i; m.b.uv = b.uv + uw * i;
+                if (lit) nm_lit(&m.b, lr + 6 * i, m.b.n, h->fmt);
                 nm_codes(&m.b, &x);
             }
         }

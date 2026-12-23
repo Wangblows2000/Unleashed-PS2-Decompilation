@@ -10,7 +10,7 @@ built once, at build time, and takes the place of the codes:
         u16 centre x y z on the grid, u16 radius, u16 largest radius of one of its strips, u16 smallest alpha
     the batches' streams, one batch after another: positions, colours (or normals), uvs, copied bit for bit; in the format most
     stage meshes have (V2-16 uvs, no alpha above 0x80; a brighter colour is 255 on the PVR either way) one 20-byte record a vertex instead, in the order the TA loop reads
-    it, the colour as the PVR's (records)
+    it, the colour as the PVR's (records); a lit or environment-mapped mesh (normals, no colours) 24 bytes a vertex (lit)
 Strips are stitched into batches of up to 26 vertices (groups; tiny strips apart from large ones): the strips' vertices one after another, none added,
 none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC bit on its first two vertices), so the
 same triangles are drawn in the same order.
@@ -22,7 +22,7 @@ tests/vu1/nm1_check.py proves every model: the same strips with the same vertex 
 import math, os, struct
 
 MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
-TA, SKIN, BONE1 = 0x80, 0x40, 4                    # src/platform/dc_nnmesh.h DC_NM1_TA, _SKIN, _BONE1
+TA, SKIN, BONE1, LIT, UV11 = 0x80, 0x40, 4, 0x100, 0x200   # src/platform/dc_nnmesh.h DC_NM1_TA, _SKIN, _BONE1, _LIT, _UV11
 VMAX = 26                                          # vertices of a VU1 batch (the kernels' limit)
 B = 0x20                                           # NSIF data base
 COL_USN, UV16, SHAPE_L, N16 = 1, 2, 16, 32         # src/platform/dc_sd.h DC_SD_*
@@ -66,13 +66,12 @@ def dist(P, c): return math.sqrt(max((p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (
 GROUP = int(os.environ.get('NM1_GROUP', VMAX))         # (tests: 0 = one strip per batch)
 BATCH, SEEN = 4.0, 0.25                                # groups: a batch's fixed cost in vertices; 1 / the radius always drawn
 def groups(strips, fmt, radius):
-    """strips -> batches: consecutive strips together, at most VMAX vertices.  Position / colour lists only: their
-    handlers take the strip starts (dc_vu1.c sd_ms); a lit strip (shape L) is a batch of its own.  The packet is one
+    """strips -> batches: consecutive strips together, at most VMAX vertices.  The packet is one
     material, format, program and draw order, and the strips stay in it.  The runtime drops a batch when each of its
     strips is under a pixel on the screen, so tiny strips are kept apart from large ones where that is worth a batch:
     the cut with the least BATCH + vertices * (share of the view distances at which the largest strip is drawn), that
     share min(1, SEEN * radius) (SEEN: the share of Dragon Road's strips under a pixel in play, 18 %)"""
-    if fmt & SHAPE_L or not GROUP: return [[s] for s in strips]
+    if not GROUP: return [[s] for s in strips]
     best, cut = [0.0], [0]
     for i in range(1, len(strips) + 1):
         n, big, b, c = 0, 0.0, math.inf, 0
@@ -93,6 +92,19 @@ def records(p, c, t):
     for i in range(len(c) // 4):
         r, g, b, a = (min(255, 2 * x) for x in c[4 * i:4 * i + 4])
         o += [t[4 * i:4 * i + 4], p[12 * i:12 * i + 12], bytes((b, g, r, a))]
+    return b''.join(o)
+
+def lit(p, c, t, fmt):
+    """streams (positions, normals, uvs) -> DC_NM1_LIT records: s16 uv / 4096 (UV11: / 2048), position, s16 normal / 32767, 0.  V3-16 normals and
+    V2-16 uvs (N16 UV16: the program divides both by 4096) stay as they are"""
+    o = []
+    for i in range(len(p) // 12):
+        if fmt & N16: n, u = c[6 * i:6 * i + 6], t[4 * i:4 * i + 4]
+        else:
+            k = 2048 if fmt & UV11 else 4096
+            n = struct.pack('<3h', *(int(math.floor(min(1.0, max(-1.0, x)) * 32767 + 0.5)) for x in struct.unpack_from('<3f', c, 12 * i)))
+            u = struct.pack('<2h', *(int(math.floor(x * k + 0.5)) for x in struct.unpack_from('<2f', t, 8 * i)))
+        o += [u, p[12 * i:12 * i + 12], n, bytes(2)]
     return b''.join(o)
 
 def skin(data, bone1):
@@ -149,8 +161,14 @@ def packet(data, flags=0):
     if not all(math.isfinite(x) for s in strips for p in pos(s) for x in p): return None
     gs = groups(strips, fmt, [dist(p, box(p)[0]) for p in map(pos, strips)])
     if len(gs) > 0xFFFF: return None
-    col = lambda s: data[4 * s[2]:4 * (s[3] - 1)]
+    col = lambda s: data[4 * s[2]:4 * s[2] + (6 * s[0] if fmt & N16 else 4 * (s[3] - 1 - s[2]))]   # (without V3-16's padding)
     if fmt == COL_USN | UV16 and max(max(col(s)[3::4]) for s in strips) <= 0x80: fmt |= TA
+    if fmt == SHAPE_L | N16 | UV16: fmt |= LIT
+    elif fmt == SHAPE_L:                                   # unit normals (the exporter's), uvs within +-16
+        nrm = [struct.unpack_from('<3f', data, 4 * (s[2] + 3 * i)) for s in strips for i in range(s[0])]
+        big = max(abs(x) for s in strips for x in struct.unpack_from('<%df' % (2 * s[0]), data, 4 * s[3]))
+        if big < 15.99 and all(abs(x * x + y * y + z * z - 1) < 1e-4 for x, y, z in nrm): fmt |= LIT | (UV11 if big >= 7.99 else 0)
+    if fmt & SHAPE_L and not fmt & LIT: return None         # (none on the disc)
     P = [[pos(s) for s in g] for g in gs]; Q = [[p for s in g for p in s] for g in P]
     # the grid holds the boxes' centres; one step is coarse enough for the radii as well (<= half a box's side sum)
     C = [box(q) for q in Q]
@@ -171,7 +189,7 @@ def packet(data, flags=0):
         out.append(struct.pack('<I6H', n << 26 | starts, *qc, r, rs, min(b''.join(col(s) for s in g)[3::4]) if fmt & COL_USN else 0))
     for g in gs:
         st = [b''.join(x) for x in zip(*((data[4 * s[1]:4 * (s[2] - 1)], col(s), data[4 * s[3]:4 * (s[3] + s[0] * (1 if fmt & UV16 else 2))]) for s in g))]
-        out += [records(*st)] if fmt & TA else st
+        out += [records(*st)] if fmt & TA else [lit(*st, fmt)] if fmt & LIT else st
     b = bytearray(b''.join(out)); b += bytes(-len(b) % 16)
     struct.pack_into('<I', b, 4, len(b) // 4)
     return bytes(b)
@@ -198,11 +216,11 @@ def convert(b, name=''):
         qwc, pk = u(vl + 4), u(vl + 8) + B
         r = packet(b[pk:pk + 16 * qwc], u(vl))
         if r is None: continue
-        if len(r) >= 16 * qwc or pk < op + 8 or pk + 16 * qwc > op + 8 + on or pk & 15: raise ValueError('nm1: %s: packet %d' % (name, i))
+        if pk < op + 8 or pk + 16 * qwc > op + 8 + on or pk & 15: raise ValueError('nm1: %s: packet %d' % (name, i))
         rep.append((pk, 16 * qwc, r, vl))
     if not rep: return None
     rep.sort()
-    cuts = []                                             # (end of the old packet, bytes removed up to it)
+    cuts = []                                             # (end of the old packet, bytes removed up to it; a single long lit strip grows)
     tot = 0
     for pk, sz, r, vl in rep: tot += sz - len(r); cuts.append((pk + sz, tot))
     ends = [c[0] for c in cuts]
@@ -227,4 +245,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v6', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v7', convert)}

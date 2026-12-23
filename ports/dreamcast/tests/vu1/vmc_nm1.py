@@ -16,12 +16,22 @@ base = min(s[0] for s in st); out = bytearray(b[:base]); conv = 0
 for i, (off, qwc, kind, key) in enumerate(st):
     d = b[off:off + 16 * qwc]
     if kind == 3:
-        if '--capped' in sys.argv:      # the packets as they are; colours over 0x80 of those that become records cut to 0x80 (the PVR's 255 either way)
+        if '--capped' in sys.argv:      # the packets as they are; colours over 0x80 of those that become records cut to 0x80 (the PVR's 255 either way),
+            # lit ones with the records' rounding
             r = plug.packet(d, fl.get(i, 0))
             if r is not None and r[10] & plug.TA:
                 d = bytearray(d)
                 for s in plug.parse(struct.unpack('<%dI' % (len(d) // 4), d))[1]:
                     for j in range(4 * s[2], 4 * (s[3] - 1)): d[j] = min(d[j], 0x80)
+                d = bytes(d); conv += 1
+            elif r is not None and struct.unpack_from('<H', r, 10)[0] & (plug.LIT | plug.N16) == plug.LIT:   # float normals and uvs as the records round them
+                f = plug.parse(struct.unpack('<%dI' % (len(d) // 4), d))[1]; us = 2048 if struct.unpack_from('<H', r, 10)[0] & plug.UV11 else 4096
+                d = bytearray(d); g = struct.Struct('<f')
+                for n, p, c, t in f:
+                    q = plug.lit(bytes(12 * n), d[4 * c:4 * c + 12 * n], d[4 * t:4 * t + 8 * n], plug.SHAPE_L | (plug.UV11 if us == 2048 else 0))
+                    for j in range(n):
+                        for k in range(3): g.pack_into(d, 4 * c + 12 * j + 4 * k, g.unpack(g.pack(struct.unpack_from('<h', q, 24 * j + 16 + 2 * k)[0] * g.unpack(g.pack(1 / 32767))[0]))[0])
+                        for k in range(2): g.pack_into(d, 4 * t + 8 * j + 4 * k, struct.unpack_from('<h', q, 24 * j + 2 * k)[0] / us)
                 d = bytes(d); conv += 1
             r = None
         else: r = None if fl.get(i, 0) in (0x11, 0x31) and '--rigid' in sys.argv else plug.packet(d, fl.get(i, 0))

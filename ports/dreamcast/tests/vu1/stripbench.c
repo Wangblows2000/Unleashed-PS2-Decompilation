@@ -17,7 +17,41 @@ extern uint8_t sd_corpus[], sd_corpus_end[];
 void dc_vu1_ta_close(void); void ta_stub_reset(void); uint32_t ta_stub_hash(uint32_t *nent); uint32_t ta_stub_pool_hash(void);
 const uint32_t *ta_stub_pool(uint32_t *nent);
 volatile uint32_t sb_upd;
+#ifdef SB_CMP
+/* packets the VU library sends as GIF data (the environment programs at the near plane): their entries in the pool too, while comparing */
+#include "dc_vu1_ta.h"
+static int gifon;
+void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
+    extern volatile uint32_t dc_vu1_ta_sopen;
+    const uint32_t *w = (const uint32_t *)p, *const e = w + 4 * qwc;
+    while (gifon && w < e) {
+        const uint32_t n = w[0] & 0x7FFF, ty = w[1] >> 15 & 7, nr = w[1] >> 28; uint32_t rec[3][8]; dc_vu1_ta_t k; int st;
+        if ((w[1] >> 26 & 3) || nr != 3 || (w[2] & 0xFFF) != 0x412 || (ty != 4 && ty != 5)) { w += 4 + 4 * n * (nr ? nr : 16); continue; }
+        if (dc_vu1_ta_sopen) dc_vu1_ta_close();
+        const uint32_t tag[4] = { 0x8000u | (n < 3 ? 3 : n), w[1], w[2], w[3] }; w += 4;
+        memset(&k, 0, sizeof k);
+        if (!(st = gs_pvr_vu_state(tag)) || !gs_pvr_vu_open(tag, &k, st)) { printf("STRIPCMP: GIF packet lost\n"); w += 12 * n; continue; }
+        const uint32_t *const w0 = w;
+        for (uint32_t i = 0; i < n; i++, w += 12) {
+            const float q = ((const float *)w)[2]; union { float f; uint32_t u; } c; uint32_t *const r = rec[i < 2 ? i : 2];
+            r[0] = 0xE0000000u;
+            c.f = ((float)(w[8] & 0xFFFF) - k.ofx) * k.kx; r[1] = c.u; c.f = ((float)(w[9] & 0xFFFF) - k.ofy) * k.ky; r[2] = c.u; c.f = q; r[3] = c.u;
+            c.f = ((const float *)w)[0] / q; r[4] = c.u; c.f = ((const float *)w)[1] / q; r[5] = c.u;
+            r[6] = (uint32_t)k.c8[w[7] & 255] << 24 | (uint32_t)k.c8[w[4] & 255] << 16 | (uint32_t)k.c8[w[5] & 255] << 8 | k.c8[w[6] & 255];
+            r[7] = (w[11] >> 4 & 255) << 24;
+            if (i < 2) continue;
+            if (!(w[11] >> 15 & 1)) {       /* a triangle of its own (odd ones with the first vertex twice: the winding) */
+                const uint32_t odd = ty == 4 && (i & 1);
+                for (int j = odd ? -1 : 0; j < 3; j++) { if (k.d >= k.dend) gs_pvr_vu_grow(&k); memcpy(k.d, rec[j < 0 ? 0 : j], 32); if (j == 2) k.d[0] = 0xF0000000u; k.d += 8; }
+            }
+            memcpy(ty == 4 ? rec[0] : rec[1], ty == 4 ? rec[1] : rec[2], 32); if (ty == 4) memcpy(rec[1], rec[2], 32);
+        }
+        k.pre = 0; k.last = NULL; gs_pvr_vu_end(&k, w0, n ? n : 1);
+    }
+}
+#else
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) { (void)p; (void)qwc; }
+#endif
 #ifdef SB_CMP                       /* a second native corpus of the same meshes by the kernels (vmc_nm1.py without PVR colours): entries compared */
 #include "dc_strip.h"
 extern uint8_t sd_corpus2[], sd_corpus2_end[];
@@ -107,7 +141,7 @@ int main(int argc, char **argv) {
     }
     dc_vu1_report();
 #ifdef SB_CMP
-    compare(&v);
+    gifon = 1; compare(&v); gifon = 0;
 #endif
     printf("STRIPBENCH: meshes %lu vertices %lu strips %lu entries %lu\n", (unsigned long)v.h->nmesh, (unsigned long)nv, (unsigned long)nb, (unsigned long)ne);
     for (;;) {
