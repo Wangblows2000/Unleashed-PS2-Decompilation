@@ -76,9 +76,9 @@ uint32_t __wrap_func_003B5FA0(GC_ARGS) {
     hud_in = 0;
     return v;
 }
-void __real_CsdDisp_vfunc02(uint32_t self);
-void __wrap_CsdDisp_vfunc02(uint32_t self) {   /* task start: a new HUD, full rate for HUD_RUNIN */
-    __real_CsdDisp_vfunc02(self);
+void __real_func_003A8470(uint32_t self);
+void __wrap_func_003A8470(uint32_t self) {   /* CsdDisp_vfunc02 (called through its vtable), task start: a new HUD, full rate for HUD_RUNIN */
+    __real_func_003A8470(self);
     hud_obj = self; hud_since = 0.0f; hud_acc = 0.0f; hud_skipped = 0; hud_dirty = 0;
 }
 uint32_t __real_func_0028E420(GC_ARGS);

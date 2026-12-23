@@ -184,7 +184,7 @@ GAME_WRAPS += func_000E7DC0
 # CsdDisp_vfunc03 0x3B5FA0 every 2nd steady-play frame with the dt carried (HUD still drawn every frame; vfunc02 starts
 # the full-rate run-in, an outside node rebuild 0x28E420 forces the next update); Havok pool GC 0x1F0DB0 1 in 16
 # steady-play frames (page growth >= 2 forces a run)
-GAME_WRAPS += func_003B5FA0 CsdDisp_vfunc02 func_0028E420 func_001F0DB0
+GAME_WRAPS += func_003B5FA0 func_003A8470 func_0028E420 func_001F0DB0   # 3A8470 = CsdDisp_vfunc02
 # EE newlib sprintf 0x681230 / snprintf 0x681140: native exact integer path (c d i o u x X s %, flags, widths,
 # precisions, h; arguments in registers), the rest to the originals (src/platform/dc_sprintf.c, host test th-sprintf)
 GAME_WRAPS += func_00681230 func_00681140
@@ -387,6 +387,8 @@ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list buil
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
 	python3 tools/cold_head_check.py $@ || { rm -f $@; false; }   # play..load tiers inside the pinned VRAM head (dc_cold.c L2_HEAD)
+	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \
+	  [ ! -s build/wraps.miss ] || { echo "GAME_WRAPS nothing calls (vtable-only functions are named func_XXXXXXXX in fnptr.c):" `cat build/wraps.miss`; rm -f $@; false; }
 	python3 tools/weak_undef.py $@ || { rm -f $@; false; }   # no unreviewed weak-undefined symbol (address 0) in the game ELF
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
