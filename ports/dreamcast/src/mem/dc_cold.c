@@ -1090,6 +1090,8 @@ static void next_keep(void) {
         return;
     }
 }
+#define PW_MAX 24u   /* pages listed at stage entry: core first, then the rest of the gameplay cluster (pinned up to the
+                      * pin limit, frames - DC_VM_PIN_SPARE; past it they are only copied in and the clock keeps them) */
 /* The stage is left (goal, game over, quit): the update that tears it down also builds the next mode and loads its enemy overlay, in the
  * original too, and ran 10-14 pages of the next and warm tiers, one seek each. Read here first, in disc order: one seek. What has no slot
  * worth less stays away (a page-in as before). play_watch does the same a page per tick while the result or game over screen is up. */
@@ -1121,8 +1123,6 @@ static void left_keep(void) {                                 /* result / game o
         return;
     }
 }
-#define PW_MAX 24u   /* pages listed at stage entry: core first, then the rest of the gameplay cluster (pinned up to the
-                      * pin limit, frames - DC_VM_PIN_SPARE; past it they are only copied in and the clock keeps them) */
 static void play_watch(void) {
     static uint32_t other, next, tries, active, hot_tick, lend_tick, pg[PW_MAX];
     static uint32_t warm_key;                                 /* mode (+ stage load) the warm tier was loaded for; 0 in play */
