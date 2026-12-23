@@ -903,6 +903,49 @@ stages; Cool Edge day 17, the others 0-5. Two causes:
 Held out: an order made without the sweep's own page-in lines puts 29 of its 36 play page-ins into next or a pinned tier (Cool Edge 14 of 17; an earlier run of that route was in the input).
 Code no log saw still comes from the disc at its first use.
 
+### 20.9 Night battle: more code pages per update than frames (2026-12-23, hw-l2night)
+
+**What cycled** (night 0x4E on ba2d7d86f, updates ~4930-4985 of the pad, `cold: pl` lines and the page list of a simulator dump of updates 4938-4957):
+an enemy fight ran code on 27 pages in every update: play / night / play2 pages 0-6, 10-17 and 9, next tier 20-23, VU1 81 and 83, ENM_NIGH
+pages 0, 1, 2, 14, 15. There are 25 frames, 19 of them pinned (one, VU1 page 82, for code this fight does not run). The rest went round the 6
+free frames: 7.7 copies out of VRAM per update. The next tier does not cure it: it keeps pages from the disc, it does not save a frame.
+Cause: placement. No input of the order had seen a fight. 1.0 KiB of it lay on 4 next-tier pages, 40 KiB on six play2 pages (at most every few updates
+in the logs so far), and 49 of the 69 overlay functions outside the hot block of the overlay.
+
+**Changes (order only, no new code in the pager).**
+- `src/mem/cold_order.txt`: what a fight runs in every update moved to the night tier (94 names), or to play when a day stage runs it too (34 names):
+  the rule of coldexec.py, applied with coldpromote.py --files to the dumps at hand (night 0x4E, 0x3C; Dragon Road, tutorial, Cool Edge).
+- `src/platform/dc_overlay_hot.txt`: the overlay functions of the same dumps (`tools/overlays.py hot`).
+- `tools/overlays.py`: the hot block has the functions a log saw run first, then their direct callees no log saw.
+
+**Result** (updates 4954-4973 of the same fight): 21 pages, 15 of them in every update (.cold 0-6, 10-16, 20-22, 81, 83; ENM_NIGH 0 and 1),
+no copy to or from VRAM; docs/PERF_LEDGER.md "hw-l2night".
+
+**All night stages (second round).** Each stage's fight ran code the 0x4E dumps do not hold: at 0x37 (mission 60) 98 ms per update went into page copies.
+Input now: block logs (tests/mem/flycast_blocklog.patch, 500 ms) of the fights below, each function by the share of 1.5 s windows with >= 26 ENM_NIGH functions in
+which it ran; >= 50% counts as "every update". Rule: night tier unless a day dump runs it every update too, then play (a rare call by day does not
+take room in the play tier: day starts at page 6.44, was 6.39).
+
+| stage | fight in the input | enemy types that fought |
+|---|---|---|
+| 0x30 | act start, ~35 s forward | Nightmare |
+| 0x36 / 0x37 | mission 60 | Nightmare, Spooky |
+| 0x3C | mission 36 | DarkFloatCannon |
+| 0x42 / 0x43 | mission 42 | Nightmare |
+| 0x48 | mission 73 | Nightmare |
+| 0x4E / 0x4F | act (pad z4e), mission 79 | ReckLess, Nightmare |
+| 0x54 / 0x55 | none reached (act 70 s, missions 98-100 20 s each) | rests on the others |
+
+Set data (`set_stageNNN`, object type 0x200000xx, type -> class from the factory checks in ENM_NIGH.BIN): 12 Nightmare, 14 KillerBee, 15 DarkFloatNormal,
+16 DarkFloatCannon, 17 ThunderFloat, 18 BigMother, 19 Titan, 1a CureMaster, 1b FireMaster, 1c SpookyMaster, 1d ThunderMaster, 1e ReckLess, 1f Spooky,
+21 EggTyphoonNight, 22 EggFlameNight, 23 EggBlizzardNight (13: not found). Night 0x54 uses 12-15, 17-19, 1b-1e. Its two most common types (12, 1e) are in the input.
+No log holds a fight with 13-15, 17-1d or 21-23: their own code lies outside the hot block.
+VU1 microcode: the programs seen to run come first in the order, so they lie on two pages (81, 82) instead of three; play_hot gives up the pin of a
+microcode page that is not run when a hot page needs a frame (dc_cold.c ph_trade).
+The overlay's pinned size ends at the last function a log saw run: ENM_NIGH 2 pages (173 functions, 96 KiB); with the unseen callees it was 3.
+A fight whose code no dump holds can go round again: `cold: pl` lines that name the same pages 4 times a second show it; add a dump of it
+(lists and logs: MAINSTORAGE/dcport/l2night-lists/v2).
+
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.
 - **Store.** A page evicted after it has come back at least once (aes set, no file record, spx 0) is stored as an SP blob.
