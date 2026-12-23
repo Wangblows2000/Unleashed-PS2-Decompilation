@@ -1076,6 +1076,7 @@ static unsigned slot_get(unsigned c) {                  /* a free slot of colour
 static uint32_t sp_flat(region_t *r, uint32_t page, int purge) {   /* the SP page in one frame again: blob + resident parts */
     uint32_t f = anon_frame(), ab[2 * NSUBB], own = ((uint32_t)(r - reg) << 16) | page;
     if (!f) return 0;
+    xc_free(r, page);                                    /* backed again: also straight from sp_fault with every descriptor in use */
     pev_add(r, page, PE_SPFLAT, 0);
     unsigned d = r->spi[page];
     uint16_t h = r->czh[page];
