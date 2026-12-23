@@ -9,7 +9,9 @@ sed -n '/^\/\* Total number of OPBs/,/^extern volatile pvr_state_t/p' $K/pvr_int
 { sed -n '/^#define BYTES_TO_WORDS/,/^#define PVR_TILE_MATRIX_HEADER/p;/^static void pvr_init_tile_matrix(/,/^}/p;/^void pvr_init_tile_matrices/,/^}/p;/^void pvr_allocate_buffers/,/^}/p' $K/pvr_buffers.c | sed 's/(uint32_t \*)PVR_RAM_BASE/vram/'
   sed -n '/^void pvr_sync_view/,/^}/p;/^void pvr_sync_reg_buffer/,/^}/p' $K/pvr_misc.c; } > "$d/buf.inc"
 sed -n '/^#define TA_OPB_OP /,/^#define TA_OPB_CAP/p' $P/pvr_ta.h > "$d/ta.inc"
-{ sed -n '/^static void ta_sets(void)/,/^}/p; /^static uint32_t g_tmo;/p; /^static void render_tmo(/,/^}/p; /^static int wait_ready(/,/^}/p; /^uint32_t ta_wait_idle(/,/^}/p' $P/pvr_ta.c
+sed -n 's/^#define TA_OPB_CAPP/&/p' $P/pvr_ta.h >> "$d/ta.inc"
+{ sed -n '/^static uint32_t ta_multi,/,/^}/p; /^static uint32_t g_tmo;/p; /^static void render_tmo(/,/^}/p; /^static int wait_ready(/,/^}/p; /^uint32_t ta_wait_idle(/,/^}/p' $P/pvr_ta.c
   sed -n '/^uint32_t ta_set_waits/,/^}/p; /^static int opb_sh/p; /^static void opb_unit(/,/^}/p; /^uint32_t ta_opb_sent(/,/^}/p' $P/pvr_ta.c
+  sed -n '/^#define TA_LISTS/,/^\/\* 1: scene open/p' $P/pvr_ta.c | sed '$d; s/(PVR_RAM_BASE + ta_multi)/((uintptr_t)vram + ta_multi)/; s/while ((pvr_state/while ((list_irq(), pvr_state/'
   sed -n '/^int ta_open(/,/^}/p; /^void ta_scene(/,/^}/p' $P/pvr_ta.c; } > "$d/sets.inc"
 gcc -O1 -Wall -Wno-unused -I"$d" -o "$d/t" tests/pvr/ta_sets_host.c && "$d/t"

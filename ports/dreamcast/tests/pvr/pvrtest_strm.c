@@ -14,6 +14,8 @@
  * with a small pool, but for the opaque quad: in the opaque list it is drawn before the punch-through one and loses to it (GS: it
  * wins; a limit of the PVR's list order, as ever). Case 26: the scene is cut while an opaque state draws in the translucent list: it draws in the opaque list again
  * (late_end), so the punch-through quad on it shows. Case 27: a VU1 packet is the first opaque draw after that list's end.
+ * Cases 28 to 30: punch-through draws again and again after their list's end, every list larger than the pool: 1 and 3 further passes,
+ * no flush, what lies behind drawn later stays hidden; 30: more passes than there are (TA_PASS_MAX), a flush.
  * Case 2 has strips of the full height: more pointers than one scene may take (over twice the cap in one scene, a console
  * drops the last objects), so the backend must end scenes early: everything still drawn, the mask kept (ta_zkeep).
  * Case 3 sends 407 KiB, the size of a drawn frame of stage 0x3C: one scene, no flush. Case 4 stores more than the vertex
@@ -425,6 +427,40 @@ static int case25(int c, int full) {
     dc_gs_pvr_report();
     return bad;
 }
+/* Every list larger than the pool, and punch-through and opaque draws again after their lists' ends: further passes (gs_pvr.c pass_next) */
+static void frame28(int rounds) {
+    ad1(FRAME_1, 10ull << 16); ad1(ZBUF_1, 280);
+    ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(SCISSOR_1, (639ull << 16) | (447ull << 48));
+    ad1(PRMODECONT, 1); ad1(ALPHA_1, 0x44); test(ZGE);
+    strip(4, 0x80400000, 0, 0, 0, 640, 448, 1000);                                           /* blue ground */
+    strip(4, 0x800000FF, 0, 0, 0, 200, 340, 60000);                                          /* red, near */
+    for (int r = 0; r < rounds; r++) {
+        pstrips(43);                                                                         /* more than the pool: it streams */
+        layer(43, 100, 0x00FFFFFF, 1, 2000);                                                 /* the pool full again: its list ends, this one streams */
+        strip(4, 0x80008000, 0, 0, 0, 640, 340, 50000);                                      /* green behind the red, opaque */
+        pt_strip(0x8000FF00, 100, 600, 50000 + (uint32_t)r);                                 /* a new pass (or a cut) */
+    }
+    strip(4, 0x80008080, 0, 0, 0, 640, 340, 40000);                                          /* yellow behind both: hidden, the depth is kept */
+    strip(4, 0x80FFFFFF, 1, 0, 0, 640, 340, 30000);                                          /* a layer behind: hidden */
+    strip(4, 0x80FF00FF, 1, 420, 0, 640, 340, 55000);                                        /* a layer before the green: magenta */
+    pt_strip(0x800000FF, 300, 600, 51000);                                                   /* red on the last green one */
+    dc_gs_pvr_flip();
+}
+static int case28(int c) {
+    const uint32_t g0 = ta_guard_n;
+    band = 8;
+    for (int i = 0; i < 12; i++) { frame28(c == 28 ? 1 : c == 29 ? 3 : 5); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    static const uint32_t want[5] = { 0x80000080, 0x80008000, 0x80800080, 0x80008000, 0x80000080 };   /* (near565: 0x80 = full) */
+    static const int at[5][2] = { { 100, 200 }, { 300, 200 }, { 520, 200 }, { 200, 400 }, { 450, 400 } };
+    int bad = ta_guard_n != g0 || (c < 30 ? ta_last.flushes || (int)ta_last.passes != (c == 28 ? 1 : 3) : !ta_last.flushes || ta_last.passes < 3);
+    uint32_t p[5];
+    for (int i = 0; i < 5; i++) { p[i] = px(at[i][0], L(at[i][1])); if (c < 30 || i > 1) bad |= !near565(p[i], want[i]); }   /* (after a cut the yellow covers the red and the green) */
+    printf("PVRSTRM: case %d red %04x green %04x magenta %04x punch-through %04x %04x guard %u passes %u flushes %u: %s\n", c, (unsigned)p[0], (unsigned)p[1], (unsigned)p[2], (unsigned)p[3],
+           (unsigned)p[4], (unsigned)(ta_guard_n - g0), (unsigned)ta_last.passes, (unsigned)ta_last.flushes, bad ? "FAIL" : "ok");
+    dc_gs_pvr_report();
+    return bad;
+}
 static pvr_ptr_t hog_vram(void) {   /* leaves 400 KiB: no room for one more capture (600 KiB) */
     pvr_wait_ready(); pvr_wait_render_done();
     const uint32_t n = pvr_mem_available();
@@ -465,6 +501,7 @@ int main(int argc, char **argv) {
     for (int c = 11; c < 15; c++) bad += case3(c);
     bad += case24();
     bad += case25(25, 0) + case25(25, 1) + case25(26, 1) + case25(27, 1);
+    bad += case28(28) + case28(29) + case28(30);
     bad += case5(0) + case5(1);
     printf("PVRSTRM: %s\nPVRSTRM: done\n", bad ? "FAIL" : "PASS");
     for (;;) thd_sleep(100);

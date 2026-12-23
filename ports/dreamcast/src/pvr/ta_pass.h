@@ -11,7 +11,8 @@
  * one constant depth at or above (strictly above) everything written before them in the scene gets the test ALWAYS: nothing
  * stored can fail it, so the picture is the GS one, without a tie left to the hardware. Written so far: the background
  * plane (0) and the Z-writing strips in the PVR's order OP, PT, TR (punch-through always writes depth). A list sent
- * before an earlier one is complete (a streamed PT / TR list) stays as it is.
+ * before an earlier one is complete (a streamed PT / TR list) stays as it is. Several passes (pvr_ta.h TA_PASS_MAX): the lists of
+ * each in that order, over the depth of the passes before.
  * Depths are compared as integers: the order of non-negative floats (a NaN counts as the largest: nothing passes it).
  * A strip of varying depth (3D: z = Q, not taken from the GS Z) counts TZ_ULP float steps lower: near-plane vertices round
  * to a step above the 2D depth of the same GS Z (seen: 0x40D55556 / 0x40D55555), at a vertex or edge only.
@@ -197,11 +198,12 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
         }
     }
     tz_run(h, keep_open ? 0 : q, ties);     /* (the last run of a streamed part may go on in the next part) */
-    if (th && !keep_open) { tv_run(th, aor, xy, nv, rz, rd); for (int i = 0; i < tv.n; i++) tv_never(tv.p[i]); }
+    if (th && !keep_open) { tv_run(th, aor, xy, nv, rz, rd); for (int i = 0; i < tv.n && !ta_more; i++) tv_never(tv.p[i]); }   /* (ta_more: the next pass may depend on their depth) */
     if (!first && w && zm > max) max = zm;
     tz_max = max; tz_w[l] = (uint8_t)w;
     if (!keep_open) tz_done |= 1u << l;
 }
+static void tz_pass_end(void) { tz_done = 0; memset(tz_w, 0, sizeof tz_w); }   /* new lists in the same scene: tz_max goes on, the depth buffer is kept */
 static void tz_scene_end(void) {
     if (tz_hold) tz_hold--;
     tz_max = 0; tz_done = 0; memset(tz_w, 0, sizeof tz_w);

@@ -60,16 +60,24 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 #define TA_SET1_MAX 128u
 #define TA_SET1_VBUF (32u * 1024u)
 #ifndef DC_GS_PVR_VBUF   /* set 0. Tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
-#define DC_GS_PVR_VBUF (1040u * 1024u)
+#define DC_GS_PVR_VBUF (1012u * 1024u)
 #endif
 #define TA_VBUF_BYTES DC_GS_PVR_VBUF
 #define TA_FB_BYTES (640u * 480u * 2u)
 #define TA_BINS_BYTES ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * 4u)
+/* Passes. A scene whose waiting lists fill the pool goes on with a second set of the three lists (gs_pvr.c pass_next): the PVR draws
+ * pass after pass, each OP, PT, TR, into the same tile, the depth buffer kept, so the picture is that of one scene. The TA
+ * continues (TA_LIST_CONT): vertices and overflow blocks follow those of the pass before; only the bins, one block per tile
+ * and list, are new. They come off the end of set 0's overflow area, pass by pass (ta_pass_begin), so scenes of one pass keep all
+ * of it. ta_multi: a tile matrix with TA_PASS_MAX entries a tile, in set 0's half too. */
+#define TA_PASS_MAX 4u
+#define TA_MULTI_BYTES (24u * (1u + TA_TILES * TA_PASS_MAX))
 /* pvr_init's vertex buffer size, so that KOS's halves are as large as the larger of: set 1 and two framebuffers; set 0 */
-#define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 512u + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
-    ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 512u + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
+#define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 512u + TA_MULTI_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
+    ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 512u + TA_MULTI_BYTES + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
 #define TA_TILES 300u                                    /* 640 x 480 */
 #define TA_OPB_CAP ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * TA_OPB_OVF)   /* words of set 0's overflow area */
+#define TA_OPB_CAPP(p) (TA_OPB_CAP - (p) * (TA_BINS_BYTES / 4u + 8u))   /* the same after p further passes (32 bytes at the limit: the TA uses them when it is passed) */
 /* Strip length of a polygon header (PCW bits 19-18, group enable bit 23): the TA cuts a strip into objects of at most
  * 1 / 2 / 4 / 6 triangles; each object costs one pointer per tile of its box, 12 bytes and its own copy of the shared
  * vertices. KOS headers (PVR_CMD_POLYHDR) say 2: up to 3x the pointers and 1.94 bytes stored per byte sent, more than
@@ -115,6 +123,11 @@ extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILE
 uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent);
 /* Overflow words the TA has used for the open scene (TA_NEXT_OPB); 0 when the register is not modelled (Flycast). */
 uint32_t ta_opb_sent(void);
+void ta_strm_begin(void);                                /* after ta_open: more passes may come, the render waits for ta_strm_last */
+void ta_pass_begin(void);                                /* the three lists have ended (ta_send_list): the scene goes on with new ones */
+void ta_strm_last(void);                                 /* before the last pass's first list end: rendered when its lists are in */
+extern uint32_t ta_pass;                                 /* pass of the open scene, 0 first */
+extern int ta_more;                                      /* the lists being ended are not the scene's last pass (ta_pass.h) */
 #ifndef DC_NOSTATS
 extern uint32_t ta_strm_open, ta_strm_est;               /* TA check: the next ta_open is a streamed scene; its estimate */
 extern uint32_t ta_strm_ref;                             /* streamed scenes ended for the pointer bound */
@@ -166,7 +179,7 @@ typedef struct {
     uint64_t wait_ns, submit_ns, scene_ns;   /* last frame: pvr_wait_ready, list submission, whole ta_scene calls */
     uint64_t dmawait_ns;                     /* last frame: waits for queued TA DMA before CPU writes to the TA */
     uint32_t bytes, xfers, scenes, dma_xfers; /* last frame */
-    uint32_t chunks, flushes;                /* last frame: most pool chunks used by one batch, mid-frame flushes */
+    uint32_t chunks, flushes, passes;        /* last frame: most pool chunks used by one batch, mid-frame flushes, further passes (ta_pass_begin) */
     uint32_t lbytes[TA_NLISTS], scene_peak;  /* last frame: bytes sent per list; most bytes of one scene (vertex buffer) */
 #define TA_STATS_LISTS 1
 } ta_frame_stats_t;
