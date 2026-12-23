@@ -20,10 +20,6 @@ static uint32_t *ta_entry(int l, uint32_t i) { (void)l; return base + 8 * i; }
 #include "../../src/pvr/dc_stats.h"
 #include "../../src/pvr/ta_pass.h"
 static uint32_t L[8 * 512];
-static void link_runs(uint32_t *b, uint32_t s, uint32_t e) {   /* pvr_ta.h ta_put32: a header's last longword, the entry that ends its run */
-    uint32_t *h = NULL;
-    for (uint32_t i = s; i < e; i++) { uint32_t *p = b + 8 * i; const uint32_t k = p[0] >> 29; if (k == 7) continue; if (h) h[7] = i; h = NULL; if (k == 4) { p[7] = 0; h = p; } }
-}
 static float fz(int k) { static const float z[8] = { 0.5f, 1.0f, 1.0001f, 2.0f, 3.0f, 3.0000005f, 6.0f, 6.67f }; return z[k & 7]; }
 static void draw(const uint32_t *b, uint32_t n, uint64_t *pic, int more) {   /* GS / PVR presort order; a layer that changes nothing leaves pic */
     static float zb[300]; uint32_t h[8] = { 0 }, clip[4] = { 0, 0, 19, 14 }; 
@@ -76,7 +72,7 @@ static int flushed(void) {
             const uint32_t nz = k ? ta_zkeep(&cap[!(k & 1)], &z) : 0;
             memcpy(N, z, 32 * nz); memcpy(N + 8 * nz, L + 8 * s, 32 * m);
             draw(L + 8 * s, m, d, k);           /* without the masks */
-            base = N; link_runs(N, 0, nz + m); scene(); zk_open(&cap[k & 1]);
+            base = N; scene(); zk_open(&cap[k & 1]);
             ta_seg_t g; memset(&g, 0, sizeof g); const uint32_t part = nz + (rand() % 3 ? 0 : m);
             if (part && part == nz) { g.e[TA_TR] = nz; tz_pass(TA_TR, &g, 1, 1); g.s[TA_TR] = nz; }   /* the masks spilled on their own */
             g.e[TA_TR] = nz + m; tz_pass(TA_TR, &g, 1, 0); draw(N, nz + m, b, k);
@@ -92,7 +88,7 @@ static int self(void) {
     long bad = 0, drops = 0, waits = 0, cases = 400000; srand(1);
     for (long c = 0; c < cases; c++) {
         static uint64_t a[300], b[300]; uint32_t at[9]; const int runs = 2 + rand() % 7; const uint32_t n = gen(runs, at, 0), cut = at[runs / 2]; base = L;
-        draw(L, n, a, 0); link_runs(L, 0, n); scene();
+        draw(L, n, a, 0); scene();
         ta_seg_t g; memset(&g, 0, sizeof g); const uint32_t d0 = tv_drop, w0 = tv_wait;
         if (rand() % 4 == 0) { g.e[TA_TR] = cut; tz_pass(TA_TR, &g, 1, 1); g.s[TA_TR] = cut; }
         g.e[TA_TR] = n; tz_pass(TA_TR, &g, 1, 0); drops += tv_drop - d0; waits += tv_wait - w0;
@@ -113,7 +109,7 @@ int main(int argc, char **argv) {
         for (uint32_t i = 0; i < ne; i++) {
             const uint32_t c = base[8 * i];
             if (c >> 29 == 4 && l < 0) { const int t = (int)(c >> 24 & 7); l = t == 4 ? TA_PT : t == 2 ? TA_TR : TA_OP; }
-            if (c >> 29 == 0) { if (l >= 0) { ta_seg_t g; memset(&g, 0, sizeof g); g.s[l] = s; g.e[l] = i; link_runs(base, s, i); tz_pass(l, &g, 1, 0); } s = i + 1; l = -1; }
+            if (c >> 29 == 0) { if (l >= 0) { ta_seg_t g; memset(&g, 0, sizeof g); g.s[l] = s; g.e[l] = i; tz_pass(l, &g, 1, 0); } s = i + 1; l = -1; }
         }
         tz_scene_end(); sc++; o += 8 + 0x2000 + (long)k;
     }

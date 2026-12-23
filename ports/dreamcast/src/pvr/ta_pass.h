@@ -15,8 +15,7 @@
  * Depths are compared as integers: the order of non-negative floats (a NaN counts as the largest: nothing passes it).
  * A strip of varying depth (3D: z = Q, not taken from the GS Z) counts TZ_ULP float steps lower: near-plane vertices round
  * to a step above the 2D depth of the same GS Z (seen: 0x40D55556 / 0x40D55555), at a vertex or edge only.
- * Cost: the TR entries are read (about 35 cycles each, estimate), of a run that writes no depth only until nothing more in it can
- * matter (3D: its first visible strip of varying depth), then its header names the next one (pvr_ta.h ta_run); an OP / PT list over TZ_SMALL entries (3D) only while
+ * Cost: every TR entry is read (about 35 cycles each, estimate); an OP / PT list over TZ_SMALL entries (3D) only while
  * depth-writing 2D strips were seen in the last TZ_HOLD scenes, else its depth counts as unknown and nothing changes (the
  * first frame of a box over a 3D scene is left to the hardware). */
 #ifndef TZ_SMALL
@@ -144,7 +143,6 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     if (l == TA_TR) tv.n = tv.cov = 0;      /* (a rectangle of a part sent before stays) */
     int32_t gt = 0, w = l == TA_PT || tz_w[l], z0 = 0, zm = 0, dz = 0, max = tz_max;
     uint32_t col = 0, st = 0;               /* the strip: OR of its colours, first entry */
-    const uint32_t *rh = NULL;              /* the run's header when it is in this part */
     for (int i = 0; i < nseg; i++) {
         uint32_t s = seg[i].s[l], e = seg[i].e[l];
         while (s < e) {
@@ -182,14 +180,8 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                         if (w && zm > max) max = zm;
                         if (l == TA_TR && zk_on && (zk_on == 2 || !(col >> 24))) zk_strip(st, s - n + 1);
                         first = 1;
-                        if (rh && !(w | q) && (!th || (rd && aor >> 24))) {   /* no depth written, no tie rule, drawn whatever follows: to the next run */
-                            uint32_t t = rh[7];
-                            if (!t || t > e) t = e;
-                            if (t > s - n + 1) { s = t; break; }
-                        }
                     }
                 } else if (c >> 29 == 4) {
-                    rh = p;
                     tz_run(h, q, ties);
                     if (l == TA_TR) { if (th) tv_run(th, aor, xy, nv, rz, rd); th = p; aor = nv = 0; rd = 0; }
                     const uint32_t f = p[1] >> 29;
@@ -199,7 +191,6 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                     if (l == TA_TR) zk_header(p, f, w);
                 } else if (c >> 29 == 1 && l == TA_TR) {   /* user clip of the headers from here on: ends the run */
                     if (th) { tz_run(h, q, ties); h = NULL; ties = 0; tv_run(th, aor, xy, nv, rz, rd); th = NULL; }
-                    rh = NULL;
                     memcpy(tv.clip, &p[4], sizeof tv.clip); memcpy(zk_c, p, 32);
                 }
             }

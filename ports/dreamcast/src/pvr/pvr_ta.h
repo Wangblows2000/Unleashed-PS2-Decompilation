@@ -134,20 +134,12 @@ static inline void ta_movca(uint32_t *d, uint32_t w0) {
     d[0] = w0;
 #endif
 }
-/* Runs of a list: every header and user clip goes in through ta_put32, and a header's last longword (the TA does not read it) holds
- * the index of the header or clip that ends its run, 0: none yet, the run goes to the end of the list (ta_pass.h skips by it).
- * ta_run[l]: the header of list l's last run while its chunk is the list's, else NULL. */
-extern uint32_t *ta_run[TA_NLISTS];
 /* Copy one 32-byte parameter (header/vertex) into list l. Returns 0 on overflow. */
 static inline int ta_put32(int l, const uint32_t *src) {
     uint32_t *d = ta_alloc(l);
     if (!d) return 0;
-    const uint32_t c = src[0], k = c >> 29;
-    ta_movca(d, c);
-    d[1] = src[1]; d[2] = src[2]; d[3] = src[3]; d[4] = src[4]; d[5] = src[5]; d[6] = src[6];
-    if (k == 7) { d[7] = src[7]; return 1; }
-    if (ta_run[l]) ta_run[l][7] = ta_cnt[l] - 1;
-    if (k == 4) { d[7] = 0; ta_run[l] = d; } else { d[7] = src[7]; ta_run[l] = NULL; }   /* (a clip's last longword is its bottom edge) */
+    ta_movca(d, src[0]);
+    d[1] = src[1]; d[2] = src[2]; d[3] = src[3]; d[4] = src[4]; d[5] = src[5]; d[6] = src[6]; d[7] = src[7];
     return 1;
 }
 
