@@ -121,9 +121,11 @@ build|run)
   tag=${1:?TAG}; shift
   if [ "$cmd" = build ]; then [ $# = 0 ] && set -- gdi; line="make -j\${DECK_JOBS:-\$(nproc)} $*"; lock=build
   else [ "${1:-}" = -- ] && shift; line="$*"; lock=run.$tag; fi
-  # job slots: runs 0-5 (most only wait for an emulator, which emu_slots.py gates by memory), builds 0-9, so waiting runs
-  # never block a compile. A job that compiles belongs in `build`, not in `run`. deck_clean.sh holds all ten.
-  if [ $lock = build ]; then slots='6 7 8 9 0 1 2 3 4 5'; else slots='0 1 2 3 4 5'; fi
+  # job slots: runs 0-11, builds 12-15 first. A slot is taken by whoever polls first, so runs get enough of them to reach
+  # the emulator queue at once: that one is first come, first served, and emu_slots.py gates it by memory (with 6 slots a
+  # run waited 64 min while newer ones passed it). A job that compiles belongs in `build`, not in `run`.
+  # deck_clean.sh holds all 16.
+  if [ $lock = build ]; then slots='12 13 14 15 0 1 2 3 4 5 6 7 8 9 10 11'; else slots='0 1 2 3 4 5 6 7 8 9 10 11'; fi
   # builds go first: a waiting build keeps a fresh ~/.deck-want.TAG marker and runs back off while one exists (user 2026-12-20)
   if [ $lock = build ]; then wpre='touch $HOME/.deck-want.'$tag';'; wchk=$wpre; wpost='rm -f $HOME/.deck-want.'$tag';'
   else wpre=; wchk='find $HOME -maxdepth 1 -name ".deck-want.*" -mmin -5 | grep -q . && { sleep 10; continue; };'; wpost=; fi

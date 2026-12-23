@@ -20,7 +20,7 @@ in_use() { local l; for l in /proc/[0-9]*/cwd; do case "$(readlink "$l" 2>/dev/n
 
 hold() {   # take the free job slots until C: recovers: running jobs go on, new ones queue
   local k
-  for k in 0 1 2 3 4 5 6 7 8 9; do
+  for k in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
     ( exec 8>"$HOME/.deck-build-slot.$k"; flock -n 8 || exit 0
       while [ "$(free_gb)" -lt "$HOLD_GB" ]; do sleep 60; done ) </dev/null >/dev/null 2>&1 &
   done
