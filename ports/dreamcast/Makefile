@@ -145,6 +145,7 @@ GAME_WRAPS += memcpy memset   # exact SH4ZAM block copy/fill dispatch: src/platf
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
 GAME_WRAPS += func_0047DB50 func_0047DB40 func_00453DA0   # options 'Frame Skip' (vibration byte 0/1/N -> dc_fskip_mode, Left/Right cycle): src/platform/dc_fskip_menu.c
 GAME_WRAPS += func_0040E680 CPadInfo_SqDispatch0031C860   # cutscene skip on Start (movie first viewing; talk fast-forward): src/platform/dc_cutskip.c
+GAME_WRAPS += func_001F5A30 SquirrelObject_CompileScript   # script object left unwritten by a failed script: null object (func_001F5920 is a link-script alias): src/platform/dc_sqresult.c
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
 # stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
@@ -459,6 +460,7 @@ th-movie:
 th-rules:
 	python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
 	python3 tests/translator/test_inarg_copy.py
+	python3 tests/translator/test_sq_result.py
 	mkdir -p build && g++ -O2 -o build/ti_assign_eq tests/translator/ti_assign_eq.cpp && build/ti_assign_eq
 th-eesched:
 	python3 tests/audit/eesched/run.py --quick
