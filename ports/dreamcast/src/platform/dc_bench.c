@@ -51,12 +51,18 @@ void dc_bench_upd(uint32_t us) {                    /* game thread (dc_perf_upda
 static char rows[NSTAGE + 3][56];
 static int nrows = 1;                               /* row 0 = header, row 1 = the FPU line */
 static void add_row(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+/* Below the finished table, two stages a line: the P column by cause (dc_hwwatch.h DCW_*), ms per game update */
+static char split[(NSTAGE + 1) / 2][52];
+static int nsplit;
 static char note[56];
 volatile int dc_bench_final;
 const char *dc_bench_row(int i) {
     if (!rows[0][0]) return NULL;
     if (i < nrows) return rows[i];
-    return i == nrows && note[0] ? note : NULL;
+    if (i == nrows && note[0]) return note;
+    if (!dc_bench_final || !nsplit || (i -= nrows + 1) > (nsplit + 1) / 2) return NULL;
+    if (!i) return "P ms   TA rend flip  upl  P ms   TA rend flip  upl";
+    return split[i - 1];
 }
 
 /* ---------------- FPU overlap: does another FPU instruction run beside FDIV / FSQRT? ----------------
@@ -160,7 +166,7 @@ static void add_row(const char *fmt, ...) {
 void dc_bench_tick(void) {
     static int st = ST_BOOT, k;
     static run_t run;
-    static uint32_t t_stage, t_state, load_ms, u0, p0[DCP_N], t_start;
+    static uint32_t t_stage, t_state, load_ms, u0, p0[DCP_N], w0[DCW_N], t_start;
     static uint64_t busy0, win_us;
     static char m_count, m_play;                    /* row marks: countdown cap hit, left normal play in the window */
     if (st == ST_DONE) return;
@@ -217,6 +223,7 @@ void dc_bench_tick(void) {
         printf("BENCH: %s countdown %lu updates in %lu.%lu s%s\n", s->name, (unsigned long)cu, (unsigned long)(cms / 1000),
                (unsigned long)(cms / 100 % 10), m_count == 'c' ? " (cap)" : "");
         for (int i = 0; i < DCP_N; i++) p0[i] = dc_perf_us[i];
+        for (int i = 0; i < DCW_N; i++) w0[i] = dc_perf_pw[i];
         busy0 = dc_disc_stats.busy_us;
         int o = irq_disable();
         bs_reset(&upd);
@@ -256,6 +263,15 @@ void dc_bench_tick(void) {
         else add_row("%-4s%c%c%4lu.%lu  no update  %6lu%4lu%4lu%4lu%4lu", s->name, m_count, m_play, (unsigned long)(l10 / 10),
                      (unsigned long)(l10 % 10), (unsigned long)wst, (unsigned long)P, (unsigned long)D, (unsigned long)A,
                      (unsigned long)C);
+        if (n) {
+            uint32_t w[DCW_N];                      /* tenths of a ms per update */
+            for (int i = 0; i < DCW_N; i++) w[i] = upto((dc_perf_pw[i] - w0[i]) / n / 100, 999);
+            char *const b = split[nsplit / 2] + (nsplit & 1 ? 26 : 0);
+            snprintf(b, 27, nsplit & 1 ? "%-4s%3lu.%lu%3lu.%lu%3lu.%lu%3lu.%lu" : "%-4s%3lu.%lu%3lu.%lu%3lu.%lu%3lu.%lu  ", s->name, (unsigned long)(w[0] / 10), (unsigned long)(w[0] % 10),
+                     (unsigned long)(w[1] / 10), (unsigned long)(w[1] % 10), (unsigned long)(w[2] / 10), (unsigned long)(w[2] % 10), (unsigned long)(w[3] / 10), (unsigned long)(w[3] % 10));
+            printf("BENCH| P ms/update TA, render, flip, upload: %s\n", b);
+            nsplit++;
+        }
         goto next; }
     }
     return;
