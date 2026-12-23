@@ -653,6 +653,10 @@ The tutorial prompt has two states of the game, by timing alone: Sonic stands in
 (a windmill solid or fading, one ground strip culled). The base draws either, by `FLYCAST_GDLAT` 1 or 0. Pair only runs in the same state. A poke of the
 random state (0x0077F518, 0x0077F51C) at the window's mark lets runs of the night stage pair at all.
 
+How far to trust it: only Dragon Road is proven on bit-equal updates. The tutorial figure rests on 6 near pairs against a base run at another disc
+speed. All of it is simulator time, none from a console. The night figure was taken with the record table overflowing (RC_MAX 192, RS_N 96); the
+tables have been larger since, not timed again.
+
 ### Model of the disc seen on a console 2026-12-22 (hw-model)
 Build f88a662d (7 commits after the disc's 623e9018). ms per game update at 200 MHz; PVR = pvr_fill estimate (worst case), docs/PVR.md.
 

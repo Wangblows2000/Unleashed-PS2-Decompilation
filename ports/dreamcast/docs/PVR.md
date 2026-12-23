@@ -162,7 +162,7 @@ pack. Residency, identity, disc and RAM follow from that.
   - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`, its views become ghosts, slot and VRAM stay.
     The packet's return wakes it. VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
     GS addresses: a set asleep as a whole is moved to the address the packet names (`rs_move`).
-  - Sets are found by the source address of their first transfer (`sh`). Tables: `RS_N` 96 sets, `UPL_MAX` 288 slots, `RC_MAX` 192 records.
+  - Sets are found by the source address of their first transfer (`sh`). Tables: `RS_N` 176 sets, `UPL_MAX` 352 slots, `RC_MAX` 384 records (peaks with larger tables: 138 / 279 / 279 over stg061 -> stg174 -> stg031, 117 / 235 / 235 in night 0x3C; with 96 / 288 / 192 night 0x3C kept ~27 packets a frame on the old path, records on the heap). A full table ends sets (`upl_take`, host test tests/pvr/upl_full.c).
   - Line `GS-PVR SET:`; `by transfer` = learned, `other form` = a call that looks like an upload but is not one the set code knows (0 expected).
   - Test build: `#define GS_PVR_RUN_CHECK 1` at the top of gs_pvr.c (not a make switch) runs the old identification beside every packet taken
     (`gs_pvr_runchk.h`) and compares upload, CLUT, texture bytes and the whole upload table: `GS-PVR SETCHK: ... 0 differences`.

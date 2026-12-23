@@ -113,9 +113,9 @@ static uint32_t vu_fser;
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
 
-#define UPL_MAX 288   /* GS uploads (textures + CLUTs in GS memory), live or asleep (gs_pvr_set.h; those give way); a table full of
-                       live ones leaves new uploads unidentified (their textures undrawn): stress stg174 / stg031 after
-                       stg061 needed > 192 */
+#define UPL_MAX 352   /* GS uploads (textures + CLUTs in GS memory), live or asleep (gs_pvr_set.h; those give way); a table full of
+                       live ones leaves new uploads unidentified (their textures undrawn). Peak 279 slots (stg061 -> stg174 -> stg031;
+                       142 live), 235 in night 0x3C */
 #define VIEW_MAX 384
 #define REPORT_FRAMES 120
 #define TGT_MAX 8
@@ -351,7 +351,7 @@ static uint32_t rc_ovf, us_repl;   /* us_repl: IMAGE uploads that replaced overl
 /* rcp: the record copies of native-leaf uploads (upl[].r0 of an inl upload: 1 record, or 2 in an even place and the next), out
  * of the upload table: first free place by bit mask; more uploads, live or asleep (gs_pvr_set.h), than RC_MAX take a malloc'd
  * copy (rc ovf). */
-#define RC_MAX 192
+#define RC_MAX 384   /* peak 279 records (that chain), 235 (night 0x3C); a pair takes two places */
 static pvtx_rec_t rcp[RC_MAX];
 static uint32_t rcu[RC_MAX / 32];
 /* rcx: where the copy's upload came from (inl_attach): the transfer's source address, its asset's stub (address,
@@ -400,7 +400,7 @@ static uint32_t uu[UPL_MAX / 32];
 /* Upload sets (gs_pvr_set.h): uset: 1 + the set an upload slot belongs to (0: none); uhv: the slot's upl_t holds VRAM or
  * views (0: a set member whose upl_t needs no look when it leaves or comes back: mip levels, CLUTs); uz: slots asleep: out of
  * us[] and of every lookup like a released upload, but the slot, its records, CLUT copy and VRAM are kept for its set */
-#define RS_N 96u    /* sets: measured peaks 60 (night), 35 (tutorial) */
+#define RS_N 176u   /* sets: peaks 138 (stg061 -> stg174 -> stg031), 117 (night 0x3C); below 255 (uset, sh, rset_t.nx) */
 #define RS_T 4u     /* transfers of a set: the game sends 1 or 2; a longer packet goes transfer by transfer */
 static uint8_t uset[UPL_MAX], uhv[UPL_MAX];
 static uint32_t uz[UPL_MAX / 32];
