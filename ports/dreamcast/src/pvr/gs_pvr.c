@@ -95,7 +95,7 @@ __attribute__((weak)) void dc_vu1_ta_close(void) { }
  * The kernels (dc_vu1_native.c ta_direct / ta_iv_run / ta_iv_fuse, dc_vu1_native2.c nc_fuse: the only callers) end
  * every begin that returned 1 at once or through dc_vu1_ta_close with dc_vu1_ta_sopen set, and call next / fuse only
  * with it set; nothing here depends on that. */
-/* The word lives in the low 3 bits of gs_pvr_vu_fgen (bit 2: the open batch is a strip batch with fk.mode != 0, what
+/* The word lives in the low 3 bits of gs_pvr_vu_fgen (bit 2: the open batch is a strip batch, STQ or untextured (VU_STQ), what
  * gs_pvr_vu_fuse needs besides bits 0-1), so an external entry clears the gate and moves the generation with ONE store.
  * gs_pvr_vu_fgen (dc_vu1_ta.h): a value that changes at every point where gs_pvr_vu_fuse's answer can change other
  * than by the kernel's own next (fast join) / fuse / fuse_done calls and entry writes.  Bits 3-31: a serial, new at
@@ -2323,6 +2323,15 @@ static __attribute__((noinline)) int tex_target(tgt_t *T, const int gk, const in
     cur.va = (float)(1u << th) * TT->sy / TT->th; cur.vb = oy * TT->sy / TT->th;
     return 1;
 }
+/* alpha test NEVER with AFAIL FB_ONLY 1 / ZB_ONLY 2 / RGB_ONLY 3: the GS writes that part, this backend nothing; each state is reported (the first 8) */
+static __attribute__((noinline)) void never_state(const uint32_t te, const uint64_t fr, const uint64_t zb, const uint32_t pa) {
+    static struct { uint32_t te; uint64_t fr; } seen[8]; static uint32_t n;
+    for (uint32_t i = 0; i < n; i++) if (seen[i].te == te && seen[i].fr == fr) return;
+    if (n == 8) return;
+    seen[n].te = te; seen[n++].fr = fr;
+    printf("GS-PVR: alpha test NEVER with AFAIL %lu not drawn: TEST %05lx FBP %lx PSM %lx FBMSK %08lx ZMSK %lu PRIM %03lx\n", (unsigned long)(te >> 12 & 3), (unsigned long)te,
+           (unsigned long)(fr & 0x1FF), (unsigned long)(fr >> 24 & 0x3F), (unsigned long)(fr >> 32), (unsigned long)(zb >> 32 & 1), (unsigned long)(pa & 0x7FF));
+}
 static void build_full(void) {
     const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode);
     const int c = ((uint32_t)gs.prim >> 9) & 1, tme = (pa >> 4) & 1, fge = (pa >> 5) & 1, abe = (pa >> 6) & 1, fst = (pa >> 8) & 1;
@@ -2330,7 +2339,10 @@ static void build_full(void) {
     const uint32_t te = (uint32_t)gs.test[c];
     dirty = 0; cur.ok = 1; cur.serial = ++serial_ctr; cur.promoted = 0; cur.avmin = 0; cur.pt_need = 0; cur.rtt = 0; cur.reads = 0; cur.late = 0;
     unsigned atst = (te >> 1) & 7, ate = te & 1, ztst = (te >> 17) & 3, zte = (te >> 16) & 1;
-    if (ate && atst == 0) { cur.ok = 0; return; }                      /* alpha test NEVER */
+    if (ate && atst == 0) {                      /* alpha test NEVER: with AFAIL KEEP nothing is written; the others still write colour or depth */
+        if ((te >> 12) & 3) never_state(te, fr, zb, pa);
+        cur.ok = 0; return;
+    }
     if (__builtin_expect(!geo.ok || (geo.fr ^ fr) | (geo.zb ^ zb) | (geo.sc ^ gs.scissor[c]) | (geo.xy ^ gs.xyoff[c]), 0)
         && !geo_build(fr, zb, gs.scissor[c], gs.xyoff[c])) { cur.ok = 0; return; }
     const int ti = cur.tgt;
@@ -3146,16 +3158,19 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
     r[2] = y0 - 2.0f; r[3] = y0 + (float)T->ph / T->sy + 2.0f;
     return 1;
 }
+/* a kernel's packet carries Q = 1 / w: textured by STQ, or no texture (u v then unused).  The depth of both is Q: layers over the same triangles, textured or
+ * not, by a kernel or by dc_strip.c, get equal depths.  (No depth fit yet: an untextured vertex keeps the Z rule, fk_z's, as orthographic ones need it) */
+#define VU_STQ (fk.mode || !cur.textured)
 /* the word for the state as it is now (after begin's / next's own list_ready, which may have flushed the batch) */
 #define VB_GATE_NOW(l) (dirty || gif.left || !cur.ok ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u) \
-                                                           | (!vb.fan && fk.mode ? 4u : 0u))
+                                                           | (!vb.fan && VU_STQ ? 4u : 0u))
 static __attribute__((noinline)) void vu_consts(dc_vu1_ta_t *k) {   /* the state's conversion constants */
     k->kx = fk.kx; k->ky = fk.ky; k->ofx = fk.ofx; k->ofy = fk.ofy;
     k->ua = fk.ua; k->ub = fk.ub; k->va = fk.va; k->vb = fk.vb;
     { const float ua = fk.ua, ub = fk.ub, va = fk.va, vb = fk.vb, uf = fk.uf, vf = fk.vf; const uint32_t u = gs.u, v = gs.v;
       k->fu0 = ua * ((float)(int32_t)u * uf) + ub; k->fv0 = va * ((float)(int32_t)v * vf) + vb; }   /* as PF_BODY mode 0 */
     k->zsub = fk.zsub; k->zmul = fk.zmul; k->zadd = fk.zadd;
-    k->fogmask = fk.fogmask; k->rgbor = fk.rgbor; k->alut = fk.alut; k->c8 = c8lut; k->mode = (uint32_t)fk.mode; k->flat = !cur.textured;
+    k->fogmask = fk.fogmask; k->rgbor = fk.rgbor; k->alut = fk.alut; k->c8 = c8lut; k->flat = !cur.textured; k->mode = (uint32_t)fk.mode | (k->flat & (uint32_t)(zc.ok != 0));
     k->less = &ta_less[cur.list]; { const uint32_t c = cur.hdr.cmd; k->vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4); }   /* as ta_pack */
 }
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
@@ -3359,8 +3374,8 @@ static __attribute__((noinline)) uint32_t *vu_fuse_full(const uint32_t *tag, dc_
     const uint32_t g = gs_pvr_vu_fgen;
     if (n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3) return NULL;
     const int l = cur.list;
-    if (__builtin_expect((g & 7) != 7, 0)) {   /* gate 7: a strip batch with fk.mode, and the four tests below, are known */
-        if (vb.fan || !fk.mode) return NULL;
+    if (__builtin_expect((g & 7) != 7, 0)) {   /* gate 7: a strip batch with VU_STQ, and the four tests below, are known */
+        if (vb.fan || !VU_STQ) return NULL;
         if ((g & 3) != 3 && (!vb.on || dirty || gif.left || !cur.ok
                              || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial))) return NULL;
     }

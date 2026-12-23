@@ -357,6 +357,18 @@ From update 5009 on both builds page code between RAM and the VRAM store (l2_get
 Left there: 755c86fc (silhouettes, untextured) 7.4, near_batch 4.5. Before the battle the stage never runs these programs. Dragon Road (control, does not run them):
 -3.2 +- 2.4 busy, median of 55 pairs, with the build whose new path was still refused; code placement, not a gain of this change. Not run on a console.
 
+## Off-target silhouette packets skipped whole; cut only what is in the drawn area (hw-sil 2026-12-23 on hw-strip3; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | skip off | skip on | median of equal states | issue + latency | I | D |
+|---|---|---|---|---|---|---|
+| night 0x3C, run | 70.53 | 68.43 | -2.40 +- 0.15 | -1.5 | -0.45 | -0.49 |
+| tutorial 0x06, run | 57.92 | 55.05 | -2.58 +- 0.25 | -1.6 | -0.48 | -0.51 |
+
+One ELF, the skip off by pokes to sd_rn; `ab.py --state`, 147 pairs each. Tutorial by function: nm_skin 0.78 -> 0.04, dc_vu1_vif1_run 0.75 -> 0.23, n_8a6fabee 0.51 -> 0, dc_vu1_run 0.34 -> 0.23.
+Not in the table (against hw-strip3's profile of the same scenes): `near_batch` + `cut` 0x3C 1.67 -> 1.06, tutorial 3.68 -> 2.83.
+Off-target silhouette strips skipped: tutorial run 77,300, 0x4E's battle 20,273. Both stats runs PASS, PVR-GUARD / FAULT / HANG 0.
+Same picture: Dragon Road run, 12 shots at equal action time, skip on against off: 0 pixels differ outside the timing line and a hex panel that both runs show at times; 0x3C: 147 of 148 updates send bit-equal x y z.
+Open: the game still builds and sends these packets (bone upload, list entries): leaving them out at func_0052CD10 / 0x0052CF60 / 0x00523060 would decide from the render state.
+
 ## Strips: orthographic, untextured, environment map without clip (hw-strip3 2026-12-23 against hw-c16 with hw-lit; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | before | after | issue + latency | I | D |
 |---|---|---|---|---|---|
@@ -367,6 +379,6 @@ Medians of 148 updates each, no pair of updates in the same state; vertices per 
 Night: about 20 orthographic c7a466da batches (414 vertices, the Werehog radar) and 10 untextured ones (159) an update went batch handler -> refusal -> GIF parser; dc_sd_p2_PIv 1.03 ms,
 sd_c7a466da 0.43, ta_run 0.38, sd_iv_gif 0.23 are gone, pf_3_2_1_0_1_4_2 0.76 -> 0.21; dc_strip_run +0.48, zdep 0.19. Tutorial: vu1c_45920168 1.91 ms gone.
 Stats build, vis_chip_tut and night 0x3C: PASS, PVR-GUARD / FAULT / HANG 0; strip runs ended by state 8,387 -> 0, by rows 18,942 -> 0, near plane 400 (skinned batches 51e3322a 280, 3c86d23c 120).
-The silhouette programs 8a6fabee / ea11290f draw nothing: 72,800 of 72,800 batches (1,116,752 vertices, tutorial) and 46,550 of 46,550 (night) are off-target (alpha test NEVER), yet each
+The silhouette programs 8a6fabee / ea11290f draw nothing: 72,800 of 72,800 batches (1,116,752 vertices, tutorial) and 46,550 of 46,550 (night) are off-target (alpha test NEVER; AFAIL FB_ONLY, which this backend does not draw), yet each
 is still unpacked to VIF codes and VU memory; the rigid one, 755c86fc (translated, 7.3 ms an update in 0x4E's battle before hw-sean's build), the same: 16,940 of 16,940 vertices off-target in 0x4E.
 Measured before the merge of hw-game, hw-pool, hw-sean; the merged tree: night 0x4E stats run PASS, guard / fault / hang 0, state 0, rows 0, near 20; not timed. Not run on a console.
