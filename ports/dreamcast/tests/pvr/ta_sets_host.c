@@ -4,6 +4,8 @@
  *  2. Scenes through ta_scene, KOS's hand-over (pvr_irq.c pvr_render_lists) and its waits, which give up after 100 ms, played with
  *     a clock: the TA is never started on, and never writes, the set being rendered or the one waiting to be; a scene over
  *     TA_SET1_MAX goes to set 0; usual order: no wait; renders of 250 ms and 2.5 s: each timeout counted, one hang report at the 20th.
+ *  4. A scene of 1 to TA_PASS_MAX passes: the registers at each TA_LIST_CONT, written only after the three lists have ended; the
+ *     bins of the passes apart from each other, the limit below them; the tile matrix the render gets; KOS starts it after the last pass.
  *  3. The pointer register in words, in bytes, not advancing (Flycast), and with something else in it at the start. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,13 +24,16 @@ enum { PVR_BINSIZE_0 = 0, PVR_BINSIZE_8 = 8, PVR_BINSIZE_16 = 16, PVR_BINSIZE_32
 static struct { int width, height, pm; } vm0 = { 640, 480, 0 }, *vid_mode = &vm0; static int vid_pmode_bpp[1] = { 2 };
 #include "st.inc"
 volatile pvr_state_t pvr_state; static uint32_t vram[2 << 20], view;
-enum { PVR_TA_OPB_START, PVR_TA_OPB_INIT, PVR_TA_OPB_END, PVR_TA_VERTBUF_START, PVR_TA_VERTBUF_END, PVR_TILEMAT_CFG, PVR_OPB_CFG, PVR_TA_INIT, PVR_TA_OPB_POS, NR };
+enum { PVR_TA_OPB_START, PVR_TA_OPB_INIT, PVR_TA_OPB_END, PVR_TA_VERTBUF_START, PVR_TA_VERTBUF_END, PVR_TILEMAT_CFG, PVR_OPB_CFG, PVR_TA_INIT, PVR_TA_OPB_POS, PVR_TA_LIST_CONT, PVR_TA_VERTBUF_POS, NR };
+enum { PVR_LIST_OP_POLY = 0, PVR_LIST_TR_POLY = 2, PVR_LIST_PT_POLY = 4 };
+static int n_cont;
 static uint32_t rg[NR]; static int bad, reading = -1, pos_mode;
 #define PVR_TA_INIT_GO 0x80000000u
 #define BAD(...) do { bad++; printf("FAIL " __VA_ARGS__); putchar('\n'); } while (0)
 static int reg_set(void) { return rg[PVR_TA_OPB_START] == pvr_state.ta_buffers[1].opb; }
 static void PVR_SET(int r, uint32_t v) {
     rg[r] = v;
+    if (r == PVR_TA_LIST_CONT) { n_cont++; if (v != 0x80000000u) BAD("TA_LIST_CONT %08x", v); }
     if (r != PVR_TA_INIT) return;
     if (reg_set() == reading) BAD("the TA restarts on set %d while it is rendered", reading);
     rg[PVR_TA_OPB_POS] = pos_mode == 0 ? rg[PVR_TA_OPB_INIT] >> 2 : pos_mode == 1 ? rg[PVR_TA_OPB_INIT] : pos_mode == 2 ? 0 : 0x12345;
@@ -60,7 +65,8 @@ static void pvr_scene_begin(void) {}
 /* ---- the parts of pvr_ta.c around it */
 #define TA_NLISTS 3
 typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS], ls[TA_NLISTS], le[TA_NLISTS]; } ta_seg_t;
-static struct { uint32_t lbytes[3], bytes; } ta_last, ta_cur;
+static struct { uint32_t lbytes[3], bytes, passes; } ta_last, ta_cur;
+static uint32_t ta_pass, dc_perf_passes, dc_perf_pass_waits, dc_perf_pass_us;
 enum { DCP_PVR, CR_TA }; static void dc_perf_add(int a, uint32_t b) {}
 static uint32_t dc_perf_rtmo, g_bad, g_hold, open_b0, last_rtt, lw, lh, ls; static uint64_t open_t0, open_t1; static int ta_is_open, ta_yuv_busy, hangs, n_lines; static kthread_t *yuv_thd;
 static void guard_line(uint32_t n, const char *w, uint32_t a, uint32_t b, uint32_t c) { n_lines++; }
@@ -70,6 +76,8 @@ static void hang(const char *const *l, int n) { hangs++; } static void (*dc_hw_r
 #define chk_open(a, b, c) ((void)0)
 #define zk_open(a) ((void)0)
 static kthread_t *thd_get_current(void) { return NULL; } static void thd_pass(void) {}
+static int n_wait, slow; static void list_irq(void) { n_wait++; now += slow; if (slow && n_wait % 13) return; if (!slow && n_wait == 1) return; static const int l[3] = { 0, 4, 2 }; pvr_state.lists_transferred |= 1u << l[slow ? n_wait / 13 - 1 : n_wait - 2]; }   /* the ends of the lists, one by one */
+static void tz_pass_end(void) {} static void chk_pass(void) {}
 static uint32_t cur_n;
 static uint32_t ta_send_list(int l, const ta_seg_t *g, int n, int keep) {
     if (l) return 0;
@@ -100,11 +108,13 @@ static void layout(void) {
         /* set 1: TA_SET1_MAX entries are at most 42 objects, 40 words more a tile, wherever they lie */
         if (b->vertex_size < (i ? TA_SET1_VBUF : TA_VBUF_BYTES) || b->opb_overflow_count * b->opb_size / 4 < (i ? 40 * TA_TILES : TA_OPB_CAP)) BAD("set %d smaller than the renderer counts on", i);
         add(nm[i][0], b->vertex, b->vertex_size); add(nm[i][1], b->opb, b->opb_size); add(nm[i][2], b->opb + b->opb_size, b->opb_size * b->opb_overflow_count);
+        if (i) { if (b->opb + b->opb_size * (1 + b->opb_overflow_count) + 32 > b->tile_matrix) BAD("set 1: the TA's limit in the tile matrix"); }   /* in KOS's unused header */
+        else add("limit 0", b->opb + b->opb_size * (1 + b->opb_overflow_count), 32);                                                       /* the TA may store there */
         add(nm[i][3], b->tile_matrix - 0x48, 0x48); add(nm[i][4], b->tile_matrix, b->tile_matrix_size); add(nm[i][5], pvr_state.frame_buffers[i].frame, TA_FB_BYTES);
         pvr_state.ta_target = i; pvr_sync_reg_buffer();
         if ((rg[0] | rg[1] | rg[2] | rg[4]) & 31 || rg[3] & 0xFFFFF || b->tile_matrix & 3 || rg[1] != rg[0] + TA_BINS_BYTES || rg[2] != rg[1] + b->opb_overflow_count * TA_BINS_BYTES || rg[4] != rg[3] + b->vertex_size)
             BAD("set %d registers", i);
-        const uint32_t *v = vram + b->tile_matrix / 4 + 6; int wrong = 0;
+        const uint32_t *v = vram + b->tile_matrix / 4 + 6; int wrong = v[-6] != 0x30000000u;   /* the empty entry: not drawn, pre-sorted as the others */
         for (uint32_t x = 0; x < 20; x++) for (uint32_t y = 0; y < 15; y++, v += 6) {
             const uint32_t t = y * 20 + x, cw = y << 8 | x << 2 | 1u << 29 | (x == 19 && y == 14 ? 1u << 31 : 0);
             wrong += v[0] != cw || v[1] != b->opb + 4 * TA_OPB_OP * t || v[2] != 0x80000000u || v[3] != b->opb + 4 * TA_OPB_OP * TA_TILES + 4 * TA_OPB_TR * t ||
@@ -112,6 +122,7 @@ static void layout(void) {
         }
         if (wrong) BAD("set %d: %d tile matrix entries", i, wrong);
     }
+    add("matrix, passes", ta_multi, TA_MULTI_BYTES);
     pvr_state.ta_target = 0; pvr_sync_reg_buffer();
     add("textures (bank 0)", H, 0x400000 - H); add("textures (bank 1)", 0x400000 + H, 0x400000 - H); add("end", 0x800000, 0);
     qsort(r, (size_t)nr, sizeof *r, cmp);
@@ -138,6 +149,45 @@ static void reg(int mode, int sh, uint32_t adv, uint32_t want) {   /* adv: words
     rg[PVR_TA_OPB_POS] += adv * (mode ? 4 : 1);
     if (opb_sh != sh || ta_opb_sent() != want) BAD("pointer register, mode %d: shift %d, %u words, expected %d, %u", mode, opb_sh, ta_opb_sent(), sh, want);
 }
+/* ---- 4 */
+static void passes(uint32_t n) {
+    volatile pvr_ta_buffers_t *const b = &pvr_state.ta_buffers[0];
+    const uint32_t all = pvr_state.lists_enabled, lim0 = b->opb + b->opb_size * (1 + TA_OPB_OVF);
+    uint32_t bins[TA_PASS_MAX]; const int c0 = n_cont;
+    pvr_state.ta_target = 0; pvr_state.ta_busy = pvr_state.render_busy = 0; reading = -1; pvr_sync_reg_buffer();
+    if (!ta_open(NULL, 0, 0, 0, 0)) BAD("ta_open");
+    const uint32_t t0 = dc_perf_rtmo, w0 = dc_perf_pass_waits, np0 = dc_perf_passes; dc_perf_pass_us = 0;
+    if (b->tile_matrix != ta_single) BAD("a scene begins with the matrix of several passes");
+    ta_strm_begin();
+    bins[0] = rg[PVR_TA_OPB_START];
+    for (uint32_t p = 1; p < n; p++) {
+        if (pvr_state.lists_enabled == all) BAD("pass %u: the render would start after three lists", p);
+        pvr_state.lists_transferred = 0; pvr_state.lists_closed = 0x15; n_wait = 0;
+        const uint32_t nl = (b->opb + b->opb_size * (1 + TA_OPB_OVF) - p * TA_BINS_BYTES - 32) / 4, pos = rg[PVR_TA_OPB_POS]; uint32_t r0[NR];
+        pvr_state.lists_transferred = 0x15; rg[PVR_TA_OPB_POS] = nl + 8; memcpy(r0, rg, sizeof rg);   /* the TA has used the next pass's bins: refused, nothing changed */
+        if (ta_pass_begin() || ta_pass != p - 1 || memcmp(r0, rg, sizeof rg) || pvr_state.lists_transferred != 0x15 || pvr_state.lists_closed != 0x15) BAD("pass %u: goes on over its own pointers", p);
+        pvr_state.lists_transferred = 0; rg[PVR_TA_OPB_POS] = p == n - 1 ? nl : pos;                    /* up to the limit it may */
+        if (!ta_pass_begin()) BAD("pass %u: refused", p);
+        if (n_wait != (slow ? 39 : 4) || pvr_state.lists_transferred || pvr_state.lists_closed) BAD("pass %u: %d lists waited for", p, n_wait);
+        bins[p] = rg[PVR_TA_OPB_START];
+        const uint32_t lim = rg[PVR_TA_OPB_END];
+        if (lim + 32 != bins[p] || bins[p] + TA_BINS_BYTES > (p > 1 ? bins[p - 1] : lim0) || bins[p] & 31) BAD("pass %u: bins %06x limit %06x", p, bins[p], lim);
+        if ((lim - rg[PVR_TA_OPB_INIT]) / 4 < TA_OPB_CAPP(p)) BAD("pass %u: %u overflow words, cap %u", p, (lim - rg[PVR_TA_OPB_INIT]) / 4, TA_OPB_CAPP(p));
+    }
+    if (dc_perf_rtmo - t0 != (slow ? 3 * (n - 1) : 0) || dc_perf_pass_waits - w0 != n - 1 || dc_perf_passes - np0 != n - 1 || dc_perf_pass_us != (n > 1 ? 39000u * (uint32_t)slow : 0)) BAD("%u passes: %u timeouts, %u waits, longest %u us", n, dc_perf_rtmo - t0, dc_perf_pass_waits - w0, dc_perf_pass_us);
+    ta_strm_last();
+    if (pvr_state.lists_enabled != all || n_cont - c0 != (int)n - 1) BAD("%u passes: lists %x, %d continuations", n, pvr_state.lists_enabled, n_cont - c0);
+    const uint32_t *v = vram + b->tile_matrix / 4 + 6; int wrong = v[-6] != 0x30000000u;
+    for (uint32_t x = 0; x < 20; x++) for (uint32_t y = 0; y < 15; y++) for (uint32_t p = 0; p < n; p++, v += 6) {
+        const uint32_t t = y * 20 + x, cw = y << 8 | x << 2 | 1u << 29 | (p ? 1u << 30 : 0) | (p + 1 < n ? 1u << 28 : 0) | (x == 19 && y == 14 && p + 1 == n ? 1u << 31 : 0);
+        wrong += v[0] != cw || v[1] != bins[p] + 4 * TA_OPB_OP * t || v[2] != 0x80000000u || v[3] != bins[p] + 4 * TA_OPB_OP * TA_TILES + 4 * TA_OPB_TR * t ||
+                 v[4] != 0x80000000u || v[5] != bins[p] + 4 * (TA_OPB_OP + TA_OPB_TR) * TA_TILES + 4 * TA_OPB_PT * t;
+    }
+    if (wrong) BAD("%u passes: %d tile matrix entries", n, wrong);
+    if (v > vram + (n > 1 ? ta_multi + TA_MULTI_BYTES : ta_single + b->tile_matrix_size) / 4) BAD("%u passes: the matrix is too long", n);
+    ta_close(); until_done();
+    printf("%u passes: ok\n", n);
+}
 int main(void) {
     const pvr_init_params_t p = { { TA_OPB_OP, 0, TA_OPB_TR, 0, TA_OPB_PT }, TA_KOS_VBUF, 0, 0, 1, TA_OPB_OVF1, 0 };
     pvr_state.vbuf_doublebuf = 1; pvr_allocate_buffers(&p); pvr_init_tile_matrices(true); pvr_state.valid = 1;
@@ -152,6 +202,9 @@ int main(void) {
     scenes("LL", 2500, 1, 24, 24, 1);
     reg(0, 2, 0, 0); reg(0, 2, 1600, 1600); reg(0, 2, TA_OPB_CAP, TA_OPB_CAP);
     reg(1, 0, 0, 0); reg(1, 0, 1600, 1600); reg(2, -1, 1600, 0); reg(3, -1, 0, 0);
+    pos_mode = 0;
+    for (uint32_t k = 0; k < 9; k++) passes(k % 5 % TA_PASS_MAX + 1);
+    slow = 10; passes(3); slow = 0;            /* the ends of the lists take 390 ms: waited for, three timeouts reported a pass */
     puts(bad ? "FAIL" : "PASS");
     return bad != 0;
 }

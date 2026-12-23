@@ -1,6 +1,7 @@
 /* Host test of src/pvr/ta_pass.h (tz_pass) on captured TA data (tools/prof/pvr_fill.c, tests/pvr/fill_pads.sh).
  *   test_ta_pass self : random TR lists of tile-aligned rectangles (blend, alpha, depth test / write, user clip, one or two
- *   depths per run, streamed in parts or whole) drawn by an exact model before and after: every tile must show the same layers.
+ *   depths per run, streamed in parts, in two passes or whole) drawn by an exact model before and after: every tile must show the same layers.
+ *   That gs_pvr.c sets ta_keepz wherever a pass may follow a list's end is checked by ta_pack_host.c.
  *   Then the same with lists whose depth writes are all of the kind ta_pass.h keeps over a mid-frame flush, cut in two or three
  *   scenes, each begun with the kept masks as gs_pvr.c seg_ensure does: together they must show the layers of the uncut list.
  *   test_ta_pass IN.tad OUT.tad : every scene's lists through tz_pass as ta_send_list sends them; the pictures must not change:
@@ -17,6 +18,7 @@ typedef void *pvr_ptr_t;
 typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS]; } ta_seg_t;
 static uint32_t *base;
 static uint32_t *ta_entry(int l, uint32_t i) { (void)l; return base + 8 * i; }
+static int ta_keepz;
 #include "../../src/pvr/dc_stats.h"
 #include "../../src/pvr/ta_pass.h"
 static uint32_t L[8 * 512];
@@ -90,7 +92,9 @@ static int self(void) {
         static uint64_t a[300], b[300]; uint32_t at[9]; const int runs = 2 + rand() % 7; const uint32_t n = gen(runs, at, 0), cut = at[runs / 2]; base = L;
         draw(L, n, a, 0); scene();
         ta_seg_t g; memset(&g, 0, sizeof g); const uint32_t d0 = tv_drop, w0 = tv_wait;
-        if (rand() % 4 == 0) { g.e[TA_TR] = cut; tz_pass(TA_TR, &g, 1, 1); g.s[TA_TR] = cut; }
+        const int how = rand() % 4;                                 /* 0: streamed in two parts; 1: in two passes, one depth buffer */
+        if (how < 2) { g.e[TA_TR] = cut; ta_keepz = how; tz_pass(TA_TR, &g, 1, !how); ta_keepz = 0; g.s[TA_TR] = cut; }
+        if (how == 1) { tz_pass_end(); tz_done = 1u << TA_OP | 1u << TA_PT; }
         g.e[TA_TR] = n; tz_pass(TA_TR, &g, 1, 0); drops += tv_drop - d0; waits += tv_wait - w0;
         draw(L, n, b, 0); if (memcmp(a, b, sizeof a)) { if (!bad) printf("first difference: case %ld (%d runs)\n", c, runs); bad++; }
     }
