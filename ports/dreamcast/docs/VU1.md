@@ -2054,7 +2054,7 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 ### Native strips (hw-strip 2026-12-22; src/platform/dc_strip.c, dc_strip_sh4.c, dc_skin_sh4.c; not bit-exact)
 Three mesh families go from the disc's records to TA vertex entries in one step: no VIF codes, no VU memory, no GIF vertices, no conversion pass.
 - Rigid, vertex colours (6acba9e3 no clip, c7a466da near clip): packets with V2-16 uvs and no alpha above 0x80 are stored as DC_NM1_TA
-  records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 28 issue cycles.
+  records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 29 / 27 cycles in the timing model.
 - Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
   vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
   bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.
@@ -2094,6 +2094,9 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   with a negative colour or a cap under 128.
 - `near_batch` first leaves out the triangles whose three vertices lie beyond one edge of the drawn area + 2 pixels (hw-sil; x < edge * w, also across
   the near plane, no division); only the vertices of the others get their entry. One such triangle between two drawn ones stays, for the strip.
+  hw-zam (2026-12-23): the tests are one loop (`dc_near_m`: a bit per vertex and edge), the entries come from the batch's own vertex loop (`S.fn`, then `light`) for
+  the range of vertices needed, and go straight into the list's chunk (`shz_memcpy32_1`, `shz_dcache_alloc_line`); only a triangle that may not fit goes through
+  `aside`. Entries as before but for the fog's rounding (one step in 6 of 96,404 entries). Test old against new: `tests/vu1/near_eq.sh`.
 - Cuts (`near_batch`, `cut`): as the game's clipper (dc_vu1_native.c c_near_isect, c_xy_isect).  First the near plane, uv and colour linear in
   space; then its window (2048 +- 2040 GS pixels) with s/w, t/w, 1/w and the colour linear on the screen; sent as its fan.  Both parts are needed:
   the GS shades linearly on the screen, the PVR in perspective, so without the window cut a ramp towards a vertex at the near plane covers the

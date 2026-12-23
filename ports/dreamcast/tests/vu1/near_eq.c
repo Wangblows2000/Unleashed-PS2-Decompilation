@@ -1,0 +1,214 @@
+/* dc_strip.c near_batch (dc_near_m, the batch's own vertex loop, entries straight into the list) against the C it replaces (near_ref.h).  TEST ONLY.
+ * Random perspective matrices, windows, batches of 3-26 vertices with strip starts, all record forms, chunk ends anywhere, alpha table, back faces.
+ * Equal: the number of entries, their order, command, x, y, 1 / w (bits), colour of the vertices in front; u v within 2^-21 of the largest
+ * term, fog within 1 of 255 (the vertex loop's rounding, which the uncut batches of the same mesh have).  A cut vertex: 1 / w 2^-20, x y 0.01, colour 1.
+ * Then all again under a 10 kHz interrupt that uses both FP banks, SZ = 1 and writes the operand cache back (movca.l lines in the making).
+ *   tests/vu1/near_eq.sh */
+#include <kos.h>
+#include <stdio.h>
+#include <string.h>
+#ifndef STRIP_C
+#define STRIP_C "../../src/platform/dc_strip.c"
+#endif
+#include STRIP_C
+#include "near_ref.h"
+#define CH 128
+static uint32_t pool[64 * CH * 8] __attribute__((aligned(32)));
+static uint32_t refb[(NEAR_MAX + DC_NM1_VMAX) * 8] __attribute__((aligned(32)));
+static uint32_t nextc;
+uint32_t dc_vu1n_ivb[8 * DC_VU1N_IVMAX] __attribute__((aligned(32)));
+uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
+    if (k->d != k->dend) printf("NEAR_EQ grow before the chunk's end\n");
+    nextc += 2; k->d = pool + 8 * CH * nextc; k->dend = k->d + 8 * CH; return k->d;      /* every second chunk: a write past the end shows */
+}
+uint32_t dc_vu1_kgen; volatile uint32_t dc_vu1_ta_sopen; int dc_vu1_ta_on; uint32_t dc_vu1n_fb_gen, dc_vu1n_fb_last[12]; const uint32_t *dc_vu1n_fb_g; uint32_t dc_vu1n_fb_n; dc_vu1_ta_t dc_vu1n_fb_k;
+int dc_vu1n_run_open(const uint32_t *t, int s) { (void)t; (void)s; return 0; } uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; return 0; }
+void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_ta_close(void) {} void gs_pvr_vu_cancel(void) {} void gs_pvr_vu_cull(uint32_t c) { (void)c; }
+int gs_pvr_vu_depth(void) { return 0; } int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)k; (void)n; return 0; } int gs_pvr_vu_low(uint32_t n) { (void)n; return 0; }
+int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; } int gs_pvr_vu_state(const uint32_t *t) { (void)t; return 0; } int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; (void)r; return 0; }
+static uint32_t sd = 0x1234567;
+static uint32_t rnd(void) { sd ^= sd << 13; sd ^= sd >> 17; sd ^= sd << 5; return sd; }
+static float rf(float a, float b) { return a + (b - a) * (float)(int32_t)(rnd() & 0xFFFFF) * 0x1p-20f; }
+static uint8_t at[256];
+static uint32_t rec[6 * (DC_NM1_VMAX + 4)] __attribute__((aligned(32)));
+static volatile uint32_t irqs; static uint32_t purge = 1;
+#define TMU_TSTR  (*(volatile uint8_t  *)0xFFD80004u)
+#define TMU_TCOR1 (*(volatile uint32_t *)0xFFD80014u)
+#define TMU_TCNT1 (*(volatile uint32_t *)0xFFD80018u)
+#define TMU_TCR1  (*(volatile uint16_t *)0xFFD8001Cu)
+static void isr(irq_t src, irq_context_t *cx, void *data) {
+    (void)src; (void)cx; (void)data;
+    static float m[16] __attribute__((aligned(32))) = { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3 };
+    TMU_TCR1 = 0x0020u; irqs++;
+    dc_strip_xm(m);
+    register float x __asm__("fr0") = 1, y __asm__("fr1") = 2, z __asm__("fr2") = 3, w __asm__("fr3") = 4;
+    __asm__ volatile("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
+    m[15] = x * 1e-9f + 3;
+    if (purge && !(irqs & 15)) dcache_purge_all();
+}
+static uint32_t ul(const float f) { const int32_t i = (int32_t)fu(f); return (uint32_t)(i < 0 ? (int32_t)0x80000000 - i : i); }
+static uint32_t dist(const uint32_t a, const uint32_t b) { union { uint32_t u; float f; } x = { a }, y = { b }; const int32_t d = (int32_t)(ul(x.f) - ul(y.f)); return (uint32_t)(d < 0 ? -d : d); }
+static float ff(const uint32_t a) { union { uint32_t u; float f; } x = { a }; return x.f; }
+static uint32_t wd[8], bad, cnt, ents, cases, none, spl; static uint32_t mu, mq; static float mxy;
+static uint64_t tr, tn;
+static void one(void) {
+    const uint32_t form = rnd() % 5, lit = form >= 3, env = form == 4, n = 3 + rnd() % 24, sw = lit ? 6 : 5;
+    S.fam = lit ? DC_STRIP_CLIP | DC_STRIP_LIT | (env ? DC_STRIP_ENV : 0) : DC_STRIP_CLIP;
+    const float kx = rf(0.8f, 1.3f), ky = rf(0.9f, 1.1f), ox = -rf(1700, 1740) * kx, oy = -rf(1800, 1840) * ky;
+    S.g[0] = 8 * kx + ox; S.g[1] = 4088 * kx + ox; S.g[2] = 8 * ky + oy; S.g[3] = 4088 * ky + oy;
+    S.wk = (rnd() & 7) != 0; S.win[0] = 1728; S.win[1] = 2368; S.win[2] = 1824; S.win[3] = 2272;
+    S.lo = rf(0.5f, 3.0f); S.hi = 1e5f;
+    /* rows: a camera at a random turn; x = (centre w + f p) */
+    float R[3][3]; for (int i = 0; i < 3; i++) { float l = 0; for (int j = 0; j < 3; j++) { R[i][j] = rf(-1, 1); l += R[i][j] * R[i][j]; } l = 1 / root(l + 1e-6f); for (int j = 0; j < 3; j++) R[i][j] *= l; }
+    const float cx = 2048 * kx + ox, cy = 2048 * ky + oy, fx = rf(200, 900), fy = rf(200, 900), t[3] = { rf(-20, 20), rf(-20, 20), rf(-10, 25) };
+    for (int j = 0; j < 4; j++) {
+        const float a = j < 3 ? R[0][j] : t[0], b = j < 3 ? R[1][j] : t[1], c = j < 3 ? R[2][j] : t[2];
+        S.M[4 * j] = fx * a + cx * c; S.M[4 * j + 1] = fy * b + cy * c; S.M[4 * j + 2] = c * 0.5f; S.M[4 * j + 3] = c;
+    }
+    S.k.ua = rf(-1, 1) / 2048; S.k.ub = rf(-2, 2); S.k.va = rf(-1, 1) / 2048; S.k.vb = rf(-2, 2);
+    S.fog[0] = rf(-50, 300); S.fog[1] = rf(-500, 500);
+    S.k.fa = (128.0f - S.fog[0]) * 16777216.0f - 4096.0f; S.k.fb = S.fog[1] * -16777216.0f; S.k.x80 = 0x80000000u;
+    S.k.fogmask = rnd() & 1 ? 0xFF000000u : 0;
+    S.at = NULL; S.k.cm = ~0u; S.k.co = rnd() & 3 ? 0 : 0xFFFFFFu;
+    if (lit || (rnd() & 3) == 0) { S.k.cm = 0xFFFFFFu; S.k.co |= (rnd() & 255) << 24; } else if (rnd() & 1) S.at = at;
+    S.fn = lit ? (S.k.fogmask ? dc_lit_f : dc_lit_n) : S.k.fogmask ? dc_strip_f : dc_strip_n;
+    S.cull = rnd() & 1 ? PVR_CULLING_SMALL : PVR_CULLING_CW;
+    for (int i = 0; i < 16; i++) { SL.N[i] = rf(-1, 1) * (i < 12 ? 1.0f / 32767 : 1.0f); SL.C[i] = rf(0, 40) * 0x1p23f; }
+    SL.N[3] = rf(-1, 1) * 1e-4f; SL.N[7] = rf(-1, 1) * 1e-4f; SL.N[11] = rf(-1, 1) * 1e-4f; SL.N[15] = rf(-1, 1);
+    for (int i = 0; i < 4; i++) SL.V[i] = rf(-1, 1) * (i < 3 ? 1e-4f : 1.0f);
+    const float sz = rf(0.5f, 60);
+    float p[3] = { rf(-30, 30), rf(-30, 30), rf(-30, 30) };
+    for (uint32_t i = 0; i < n; i++) {
+        uint32_t *const r = rec + sw * i; f32a *const q = (f32a *)r;
+        r[0] = rnd(); for (int j = 0; j < 3; j++) { p[j] += rf(-sz, sz); q[1 + j] = p[j]; }
+        r[4] = rnd(); if (lit) r[5] = rnd() & 0xFFFF;
+    }
+    uint32_t st = 0;
+    if (rnd() & 1) for (uint32_t i = 3; i + 3 <= n; i++) if (!(rnd() % 5)) { st |= 1u << i; i += 2; }
+    dc_strip_xm(S.M);
+    uint64_t t0 = timer_ns_gettime64();
+    const uint32_t a = ref_near_batch(refb, rec, n, st);
+    if (S.at && a) ptab(refb, a);
+    uint64_t t1 = timer_ns_gettime64();
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    nextc = 0; const uint32_t o0 = rnd() % (CH + 1);
+    k->d = pool + 8 * o0; k->dend = pool + 8 * CH;
+    for (uint32_t i = 0; i < 8; i++) pool[8 * CH + i] = 0xDEADBEEF;
+    uint32_t *d = k->d;
+    dc_strip_xm(S.M);
+    uint64_t t2 = timer_ns_gettime64();
+    const uint32_t b = near_batch(k, &d, rec, n, st);
+    uint64_t t3 = timer_ns_gettime64();
+    tr += t1 - t0; tn += t3 - t2;
+    cases++; ents += a; none += !a; spl += nextc != 0;
+    if (pool[8 * CH] != 0xDEADBEEF) { bad++; printf("NEAR_EQ case %lu: a write past the chunk\n", (unsigned long)cases); }
+    if (a != b) { cnt++; if (cnt < 6) printf("NEAR_EQ case %lu form %lu n %lu: %lu entries, reference %lu\n", (unsigned long)cases, (unsigned long)form, (unsigned long)n, (unsigned long)b, (unsigned long)a); return; }
+    uint32_t c = 0, i = o0; int w = -1;
+    for (uint32_t j = 0; j < a; j++, i++) {
+        if (i == CH) { i = 0; c += 2; }
+        const uint32_t *const x = pool + 8 * (CH * c + i), *const y = refb + 8 * j;
+        uint32_t q = dist(x[3], y[3]), f = 0; for (int z = 0; z < 8; z++) wd[z] += x[z] != y[z]; const float ex = fabsf(ff(x[1]) - ff(y[1])) / (1 + 1e-3f * fabsf(ff(y[1]))), ey = fabsf(ff(x[2]) - ff(y[2])) / (1 + 1e-3f * fabsf(ff(y[2])));
+        f |= x[0] != y[0]; if (q > mq) mq = q; f |= (uint32_t)(q > 8) << 1;
+        if (ex > mxy) mxy = ex; if (ey > mxy) mxy = ey;
+        f |= (uint32_t)!(ex < 0.01f && ey < 0.01f) << 2;
+        for (int z = 4; z < 6; z++) { const float e = fabsf(ff(x[z]) - ff(y[z])) * 1e7f / (4.0f + fabsf(ff(y[z]))); const uint32_t u = e < 4e9f ? (uint32_t)e : ~0u; if (u > mu) mu = u; f |= (uint32_t)(u > 40) << 3; }
+        for (int s = 0; s < 32; s += 8) { const int e = (int)(x[6] >> s & 255) - (int)(y[6] >> s & 255), g = (int)(x[7] >> s & 255) - (int)(y[7] >> s & 255); f |= (uint32_t)(e < -1 || e > 1) << 4 | (uint32_t)(g < -1 || g > 1) << 5; }
+        if (f && w < 0) { w = (int)j; bad++; if (bad < 12) { printf("NEAR_EQ case %lu form %lu entry %lu of %lu faults %lx\n", (unsigned long)cases, (unsigned long)form, (unsigned long)j, (unsigned long)a, (unsigned long)f);
+            for (int z = 0; z < 8; z++) printf(" %08lx/%08lx", (unsigned long)x[z], (unsigned long)y[z]); printf("\n"); } }
+    }
+}
+NI uint32_t new_tests(const dc_nnmesh_pk_t *const t) { return tests(t); }
+static void spheres(void) {             /* the seven sphere tests: the same bits; planes near the sphere, zero, huge and with NaN */
+    uint32_t diff = 0, set = 0; uint64_t to = 0, tm = 0; static float q[7][5];
+    for (int c = 0; c < 40000; c++) {
+        dc_nnmesh_pk_t t; for (int i = 0; i < 3; i++) t.q[i] = (uint16_t)rnd(); t.r = (uint16_t)(rnd() >> (rnd() & 15)); t.rs = (uint16_t)(rnd() % (t.r + 1u));
+        for (int i = 0; i < 7; i++) {
+            float d = 0; for (int j = 0; j < 3; j++) { q[i][j] = rf(-1, 1); d += q[i][j] * (float)t.q[j]; } q[i][3] = rf(-2, 2);
+            q[i][4] = rnd() & 1 ? -d - q[i][3] * (float)(i == 6 ? t.rs : t.r) + rf(-1, 1) * (rnd() & 1 ? 100.0f : 0.01f) : rf(-60000, 60000);
+            if (!(rnd() & 63)) { union { uint32_t u; float f; } x = { 0x7F800000u }; q[i][rnd() % 5] = rnd() & 1 ? 0.0f : rnd() & 1 ? 3.0e38f : x.f; }
+            for (int j = 0; j < 5; j++) S.p[i][j] = j < 4 ? q[i][j] : -q[i][j];
+        }
+        const uint64_t t0 = timer_ns_gettime64(); const uint32_t a = ref_tests(&t, q); const uint64_t t1 = timer_ns_gettime64(); const uint32_t b = new_tests(&t);
+        tm += timer_ns_gettime64() - t1; to += t1 - t0;
+        if (a != b && diff++ < 5) printf("NEAR_EQ spheres %d: %02lx, reference %02lx\n", c, (unsigned long)b, (unsigned long)a);
+        set += (uint32_t)__builtin_popcount(a);
+    }
+    printf("NEAR_EQ spheres: 40000 cases, %lu bits set, %lu differ; ns %lu -> %lu\n", (unsigned long)set, (unsigned long)diff, (unsigned long)(to / 40000), (unsigned long)(tm / 40000));
+}
+/* dc_skin_p, dc_skin_c against the loops before their reordering (near_eq.sh renames them): every word the same, nothing else written */
+uint32_t ref_dc_skin_p(const dc_skin_k_t *k, const dc_nm1_sk_t *rec, uint32_t *d, uint32_t n, uint32_t eol);
+void ref_dc_skin_c(const float *C, const float *l, uint32_t *d, uint32_t n, uint32_t or_);
+static void skin(void) {
+    static float mb[8 * 16] __attribute__((aligned(32))), l[3 * (DC_NM1_VMAX + 4)]; static dc_nm1_sk_t rc[DC_NM1_VMAX + 2];
+    static uint32_t A[8 * (DC_NM1_VMAX + 3)] __attribute__((aligned(32))), B[8 * (DC_NM1_VMAX + 3)] __attribute__((aligned(32)));
+    uint32_t diff = 0, blend = 0, vs = 0; uint64_t tp[2] = { 0, 0 }, tc[2] = { 0, 0 };
+    for (int c = 0; c < 8000; c++) {
+        const uint32_t n = 1 + rnd() % DC_NM1_VMAX, eol = rnd() & 0x3FFFFFF, o = rnd(), chg = rnd() & 7;
+        dc_skin_k_t K; f32a *const kf = (f32a *)&K;
+        for (uint32_t i = 0; i < sizeof K / 4; i++) kf[i] = rf(-3, 3);
+        kf[0] = rf(-1e9f, 1e9f); kf[1] = rf(-1e9f, 1e9f); kf[6] = rf(0, 0.1f); kf[7] = rf(0, 0.1f); K.mb = mb; ((uint32_t *)&K)[8] = 0xFF000000u; ((uint32_t *)&K)[9] = 0x80000000u; kf[11] = 0x1p-16f;
+        if (!(c & 15)) for (int i = 0; i < 128; i++) mb[i] = rf(-2, 2) * (i % 4 == 3 ? 0.1f : 100.0f) + (i % 16 == 15 ? 20.0f : 0.0f);
+        uint16_t b = 0;
+        for (uint32_t i = 0; i < n + 1; i++) {
+            if (!i || (rnd() & 7) < chg) b = (uint16_t)(64 * (rnd() & 7));
+            rc[i].b = b; rc[i].a = rnd() % 5 ? b : (uint16_t)(64 * (rnd() & 7)); blend += rc[i].a != b;
+            for (int j = 0; j < 3; j++) { rc[i].p[j] = rf(-10, 10); rc[i].n[j] = (int16_t)rnd(); }
+            rc[i].uv[0] = (int16_t)rnd(); rc[i].uv[1] = (int16_t)rnd(); rc[i].w = (uint16_t)rnd();
+        }
+        for (uint32_t i = 0; i < 3 * (n + 3); i++) l[i] = rnd() & 31 ? rf(0, 4) : rf(-1e6f, 1e6f);
+        for (uint32_t i = 0; i < 8 * (DC_NM1_VMAX + 3); i++) A[i] = B[i] = rnd();
+        const uint64_t t0 = timer_ns_gettime64(); const uint32_t x = ref_dc_skin_p(&K, rc, A + 8, n, eol); const uint64_t t1 = timer_ns_gettime64(); const uint32_t y = dc_skin_p(&K, rc, B + 8, n, eol);
+        const uint64_t t2 = timer_ns_gettime64(); ref_dc_skin_c(SL.C, l, A + 8, n, o & 0xFF000000u); const uint64_t t3 = timer_ns_gettime64(); dc_skin_c(SL.C, l, B + 8, n, o & 0xFF000000u); const uint64_t t4 = timer_ns_gettime64();
+        tp[0] += t1 - t0; tp[1] += t2 - t1; tc[0] += t3 - t2; tc[1] += t4 - t3; vs += n;
+        if ((x != y || memcmp(A, B, sizeof A)) && diff++ < 5) {
+            uint32_t w = 0; while (w < sizeof A / 4 - 1 && A[w] == B[w]) w++;
+            printf("NEAR_EQ skin case %d n %lu: masks %lx %lx, first word %ld: %08lx, reference %08lx\n", c, (unsigned long)n, (unsigned long)y, (unsigned long)x, (long)w - 8, (unsigned long)B[w], (unsigned long)A[w]);
+        }
+    }
+    printf("NEAR_EQ skin: 8000 batches, %lu vertices, %lu of two bones, %lu differ; ns a vertex p %lu -> %lu, c %lu -> %lu\n", (unsigned long)vs, (unsigned long)blend, (unsigned long)diff,
+           (unsigned long)(tp[0] / vs), (unsigned long)(tp[1] / vs), (unsigned long)(tc[0] / vs), (unsigned long)(tc[1] / vs));
+}
+/* dc_strip_f / _n, dc_lit_f / _n: the same */
+typedef void (*vloop_t)(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
+void ref_dc_strip_f(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t); void ref_dc_strip_n(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
+void ref_dc_lit_f(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t); void ref_dc_lit_n(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
+static void vloops(void) {
+    static const vloop_t F[4][2] = { { ref_dc_strip_f, dc_strip_f }, { ref_dc_strip_n, dc_strip_n }, { ref_dc_lit_f, dc_lit_f }, { ref_dc_lit_n, dc_lit_n } };
+    static uint32_t A[8 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32))), B[8 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));
+    uint32_t diff = 0, vs = 0;
+    for (int c = 0; c < 20000; c++) {
+        const uint32_t v = rnd() & 3, n = 1 + rnd() % DC_NM1_VMAX, eol = (rnd() & rnd() & ((1u << n) - 1u)) | 1u << n;
+        dc_strip_k_t K = S.k; f32a *const kf = (f32a *)&K;
+        for (int i = 0; i < 6; i++) kf[i] = rf(-3, 3);
+        kf[0] = rf(-1e9f, 1e9f); kf[1] = rf(-1e9f, 1e9f); K.cm = rnd(); K.co = rnd(); K.fogmask = v & 1 ? 0 : 0xFF000000u; K.x80 = 0x80000000u;
+        if (!(c & 15)) { for (int i = 0; i < 16; i++) S.M[i] = rf(-2, 2) * (i % 4 == 3 ? 0.1f : 100.0f) + (i == 15 ? 20.0f : 0.0f); }
+        for (uint32_t i = 0; i < 6 * (DC_NM1_VMAX + 4); i++) rec[i] = rnd();
+        for (uint32_t i = 0; i < n; i++) for (int j = 1; j < 4; j++) ((f32a *)rec)[(v < 2 ? 5 : 6) * i + (uint32_t)j] = rf(-10, 10);
+        for (uint32_t i = 0; i < 8 * (DC_NM1_VMAX + 2); i++) A[i] = B[i] = rnd();
+        dc_strip_xm(S.M); F[v][0](&K, rec, A + 8, eol); dc_strip_xm(S.M); F[v][1](&K, rec, B + 8, eol); vs += n;
+        if (v > 1) for (uint32_t i = 1; i <= n; i++) A[8 * i + 6] = B[8 * i + 6] = 0;   /* the lit ones leave the colour word: whatever MOVCA.L had there */
+        if (memcmp(A, B, sizeof A) && diff++ < 5) {
+            uint32_t w = 0; while (w < sizeof A / 4 - 1 && A[w] == B[w]) w++;
+            printf("NEAR_EQ loop %lu n %lu: first word %ld: %08lx, reference %08lx\n", (unsigned long)v, (unsigned long)n, (long)w - 8, (unsigned long)B[w], (unsigned long)A[w]);
+        }
+    }
+    printf("NEAR_EQ vertex loops: 20000 batches, %lu vertices, %lu differ\n", (unsigned long)vs, (unsigned long)diff);
+}
+int main(int argc, char **argv) {
+    (void)argc; (void)argv;
+    for (int rm = 1; rm >= 0; rm--) for (int on = 0; on < 2; on++) {       /* the game's rounding (toward zero), then to nearest */
+        __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | (uint32_t)rm | 1u << 18);
+        for (int i = 0; i < 256; i++) at[i] = (uint8_t)(255 - i);
+        if (on) { irq_set_handler(EXC_TMU1_TUNI1, isr, NULL); TMU_TCOR1 = TMU_TCNT1 = 50000000u / (4u * 10000u); TMU_TCR1 = 0x0020u; irq_set_priority(IRQ_SRC_TMU1, 15); TMU_TSTR = TMU_TSTR | 2u; }
+        bad = cnt = ents = cases = none = spl = mu = mq = 0; mxy = 0; tr = tn = 0; sd = 0x1234567u + (uint32_t)on;
+        for (int i = 0; i < 20000; i++) one();
+        spheres(); skin(); vloops();
+        if (on) { TMU_TSTR = TMU_TSTR & ~2u; TMU_TCR1 = 0; irq_set_priority(IRQ_SRC_TMU1, 0); }
+        printf("NEAR_EQ words not the same bits: command %lu, x %lu, y %lu, 1/w %lu, u %lu, v %lu, colour %lu, fog %lu\n", (unsigned long)wd[0], (unsigned long)wd[1], (unsigned long)wd[2], (unsigned long)wd[3], (unsigned long)wd[4], (unsigned long)wd[5], (unsigned long)wd[6], (unsigned long)wd[7]);
+        memset(wd, 0, sizeof wd);
+        printf("NEAR_EQ rounding %d interrupts %lu: %lu cases (%lu empty, %lu over a chunk's end), %lu entries; another count %lu, bad %lu; most: 1/w %lu steps, x y %d/10^6, u v %lu/10^7; ns per case %lu -> %lu\n", rm, (unsigned long)irqs,
+               (unsigned long)cases, (unsigned long)none, (unsigned long)spl, (unsigned long)ents, (unsigned long)cnt, (unsigned long)bad, (unsigned long)mq, (int)(mxy * 1e6f), (unsigned long)mu, (unsigned long)(tr / cases), (unsigned long)(tn / cases));
+    }
+    printf("NEAR_EQ DONE\n");
+    for (;;) thd_sleep(100);
+}

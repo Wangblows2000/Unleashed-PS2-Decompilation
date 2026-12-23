@@ -472,3 +472,10 @@ Merged with hw-c16 843787c2e (a85e8abc5, default build, Deck): story_tutorial_cl
 After the review (ecef84f9b; GD-ROM latency model, one run each, Deck, against hw-c16 843787c2e): the watchdog's limit in the teardown update is 60 s (printed with
 `cold: stage left`). Stage ends, updates of 1 s or more: 0x1E -> 0x24 3403 + 2166 -> 3102 + 2200 ms, 0x24 -> 0x2A 2262 + 1972 -> 1765 + 2142. Two misses with respawn on 0x24:
 play after the first respawn read 3 -> 1 code pages from the disc, 4 -> 4 file pages, no overlay page in either; no read-ahead while the miss is on screen.
+
+Timing model, FPU stages corrected (2026-12-23; second plugin ~/src/flycast-cachesim-f3, in use from the final tree on; figures up to then are the old model's).
+SH-4 core architecture manual (ADCS 7182230F) table 76: no. 186 FDIV.S holds stage F3 for 10 cycles and F1 for one at its end, no. 191 FSQRT.S 9 and one, no. 187
+FLOAT FPUL,FRn F1 for 2; the old model stopped every FPU instruction for the 10 / 9 cycles and had no lock for FLOAT. The recorded instruction traces of hw-top's ht0
+runs (2-3 updates a scene) through both models, i.e. the same instructions; ms an update at 200 MHz, issue + latency, old -> new: DR 49.33 -> 49.18, EGB 47.76 -> 47.81,
+CHN 46.87 -> 46.82, TUT 32.35 -> 32.31. By function: dc_skin_p -0.03..-0.09, cut -0.02..-0.03, dc_strip_n / _f +0.04..+0.17 (two FLOATs a vertex). Not on a console yet:
+the bench disc's line `fpu/10` (docs/HW_DIAG.md) tests the FDIV / FSQRT half.

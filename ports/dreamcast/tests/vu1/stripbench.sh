@@ -9,7 +9,7 @@ set -e
 cd "$(dirname "$0")/../.."
 C=$1; T=${2:-$(basename $C .vmc)}; O=build-vu1/sb/$T; rm -rf $O; mkdir -p $O/system/dc build-vu1/sb/obj
 S=${SBSRC:-src/platform}
-F="$KOS_CFLAGS -g0 -O2 -DDC_VU1_NO_TRACE -DDC_NOSTATS -I$S -Isrc -Isrc/pvr -Itests/vu1 $SBFLAGS"
+F="$KOS_CFLAGS -g0 -O2 -DDC_VU1_NO_TRACE -DDC_NOSTATS -I$S -Isrc -Isrc/pvr -Itests/vu1 -isystem third_party/sh4zam/include -DNDEBUG $SBFLAGS"
 for f in dc_vu1 dc_vu1_native dc_vu1_native2 dc_vu1_native_sh4 dc_sd dc_sd_sh4 $(ls $S/dc_strip*.c $S/dc_skin*.c 2>/dev/null | xargs -rn1 basename -s .c); do
   kos-cc $F -ffp-contract=off -c $S/$f.c -o $O/$f.o; done
 kos-cc $F -DVMC_VIF1RUN -c tests/vu1/vmc.c -o $O/vmc.o; kos-cc $F ${SBCMP:+-DSB_CMP} -c tests/vu1/stripbench.c -o $O/sb.o
