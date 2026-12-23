@@ -432,8 +432,8 @@ func_00508660 with casters empties its list instead of building the shadow volum
 "on" already has hw-sil's packet skip, so this is what was left.
 | scene | pass on | pass off | compared |
 |---|---|---|---|
-| Dragon Road, run | 86.03 (mean) | 83.35 (mean) | median **-0.97 +- 0.17**, game thread -0.97 +- 0.01; 296 of 296 pairs of equal game state at shift -2 (mean -2.68 +- 2.23: code paging) |
-@N3@
+| Dragon Road, run | 86.03 (mean) | 83.35 (mean) | median **-0.97 +- 0.17**, game thread -0.97 +- 0.01; 296 of 296 pairs of equal game state at shift -2, 263 with bit-equal vertices (mean -2.68 +- 2.23: code paging) |
+| night 0x3C, run | 68.07 (mean) | 67.10 (mean) | median **-0.93 +- 0.16**, game thread -0.87 +- 0.02; 147 of 148 pairs of equal game state with bit-equal vertices (switched at run_start) |
 | night 0x4E, the battle | 167.9 (median) | 154.4 (median) | 40 updates each, no pairs; 9.7 of the 20 ms between the means is paging and code reads that differ between any two runs |
 
 0x4E by function: vu1c_755c86fc (the rigid volumes) 1.23 -> 0, vif1_run 1.02 -> 0.64, dma_chain1 2.42 -> 2.09, dc_vu1_packet 1.23 -> 1.03, gs_gif_stream 1.41 -> 1.23; the rest of the drop is not
