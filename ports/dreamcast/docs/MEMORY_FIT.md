@@ -830,6 +830,45 @@ play ends, released over 1-8 ticks.
 - (b) Then retry the day skip of pages wholly inside the night tier: 1-2 day pins freed for play_hot.
 - (c) Night speed belongs to the render / VU1 workstreams.
 
+### 20.7 Code pages in stage play: why a page was in neither RAM nor VRAM (2026-12-22, hw-thrash)
+
+**Cause** (night 0x4E and 0x54 at 345-1000 ms an update in the bench sweep; the other stages lost 130-280 ms per read):
+1. The VRAM code cache did not come back after a texture burst: its grow margin was the sum of all pressure of the stage (20.4). 0x4E kept
+   24 slots to the end of the run.
+2. The code of one update (290-460 KiB) lay on 20-26 pages plus 3-4 overlay pages, against 23 pins. 283 of 461 disc page-ins of play were
+   functions in no tier: the order came from samples and page-in logs, which miss what runs rarely.
+
+**Changes.** Growth by the peak use of the other VRAM owners in the last 1-2 s (20.4). `cold_order.txt` from the code whole stages execute
+(docs/SH4_PERF.md "Which code a stage runs"; cache simulator windows of all 14 stages, block logs of 8: 0x12 0x18 0x1E 0x3C 0x42 0x48 0x4E
+0x54), with a `day` tier next to `night`; play_watch pins the common tier, the stage type's own tier, then pt / play2.
+
+**Scenes without pins (2026-12-23).** The first order looked at pinned play only and spread the rest: the load freeze before `cold: play start`
+runs 700-1100 KiB of functions, on 35-42 pages a second against 25 frames, all copied round from VRAM (0x3C: 2717 copies; freeze 6266 ms before
+hw-thrash, 8550 with that order: `HANG` painted), and the Chip talk loop went from ~500 to ~870 copies/s. Now the code of one scene (day load,
+night load, talk, stage end to next load, functions that faulted in play) stands side by side inside every tier (`coldexec.py --keep --scene
+--fault`), and `tests/mem/coldreplay.py` replays an order against loads, plays and scenes before a build. Block logs: 14 stages, one talk scene.
+What no log and no fault line saw is still placed blind (story menus, results, bosses, water).
+
+**Memory: 29 code frames stay.** 25 was tried (2026-12-22) as "256 KiB for ANON" and taken back. It is a trade: ANON gets 256 KiB of RAM frames,
+but with 25 frames 19 pages are pinned, not 23, so 15 head slots are lent to the compressed ANON store, not 19 (960 KiB, 1216 with 29): in stage
+play ANON loses 256 KiB of VRAM store. No gain beyond the spread between runs of one setting (stage play, all hw-thrash runs, ms of ANON codec per s):
+
+| stage | 25 frames: runs, range, mean | 29 frames: runs, range, mean |
+|---|---|---|
+| night 0x3C | 4, 10-46, 20 | 4, 31-64, 52 |
+| night 0x54 | 6, 11-39, 22 | 5, 12-35, 25 |
+| night 0x4E | 6, 28-75, 44 | 5, 31-93, 51 |
+
+The ranges overlap; 0x3C leans to 25, and more runs could show a gain there. The time in updates > 200 ms is the same (0x4E 25.2-25.4 s with 25,
+23.6-26.1 with 29; 0x3C 1.8-3.7 and 2.5-2.8). Copies from VRAM in play, replay of 16 plays: 840 with 25, 223 with 29. The VRAM cache takes free VRAM
+only. KOS heap: no change. Largest free hole smaller than before hw-thrash (0x4E 233 -> 69 KiB, tutorial 160 -> 76; measured with 25 frames).
+Sound RAM as a further store: not tried.
+
+**Two crashes met on the way** (fixed in 2e2bff317): dc_vm_anon_carve stored an ownerless frame when the clock, making room in a full store,
+took the frame being carved (the stage music's open: tutorial and Chip talk pads faulted, pass since; no unit test); SNDFI key on of a slot no sound had used (irx2c.py KEYON).
+
+Results: docs/PERF_LEDGER.md "hw-thrash".
+
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.
 - **Store.** A page evicted after it has come back at least once (aes set, no file record, spx 0) is stored as an SP blob.

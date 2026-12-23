@@ -565,13 +565,26 @@ writes the instruction and data traces of the first N updates (.trc / .dtr). Dec
 Page-in logs and PROF samples name only code that faulted first or was sampled; 283 of 461 disc page-ins of stage play were functions in
 no tier of `src/mem/cold_order.txt`. Two complete sources instead: the `P` lines of the simulator above (short windows, entries per
 update) and, for whole stages, `tests/mem/flycast_blocklog.patch` (Flycast fork, core/hw/sh4/dyna/driver.cpp): `FLYCAST_BLOCKLOG=FILE.blk`
-empties the block cache every emulated second and writes each block compiled again (u32 address, u32 emulated ms).
+empties the block cache every emulated second (`FLYCAST_BLOCKLOG_MS=N`: every N ms) and writes each block compiled again (u32 address,
+u32 emulated ms).
 
     FLYCAST_DIR=<patched core> FLYCAST_BLOCKLOG=$PWD/OUT.blk python3 tools/input/run_script.py PAD GDI --out OUT
     python3 tests/mem/coldexec.py ELF OLD_ORDER NEW_ORDER --day 18=W0.txt,OTHER.elf:OUT.blk ... --night 4E=... --head 20.2 --fault SERIAL...
 
 `OTHER.elf:` matches a dump of another build by function name. `--head` is below the 22 pages of dc_cold.c L2_HEAD because
 coldsplit.py ranks whole objects: the linked tiers end 1.4-1.7 pages later than the estimate; tools/cold_head_check.py checks it.
+
+Pinned play is not all: a stage load and a talk scene run without pins, and their code goes round between VRAM and RAM when it lies on
+more pages than there are frames. `--keep` leaves the tiers as they are and only puts the code of one scene (day load, night load, each
+`--scene 'NAME:A..B=FILE.blk'` between two pad marks) side by side inside them:
+
+    python3 tests/mem/coldexec.py ELF ORDER NEW --keep --night 3C=OTHER.elf:3C.blk ... --day 18=... --scene 'talk:Chip talk..first stage=TUT.blk'
+    python3 tests/mem/coldreplay.py --table build/game/objs.list OBJS
+    python3 tests/mem/coldreplay.py ELF ORDER,NEW OTHER.elf:3C.blk ... --objs OBJS --frames 25,29 --stages
+
+coldreplay.py places an order as coldsplit.py does and replays the log through the frame clock, the pins and the VRAM slots: copies and
+disc reads per stage load and play. **Replay every order against the loads and the plays before a build.** Load of 0x3C: 2717 copies
+measured, 2453 replayed from a log of 20 ms steps, 1351 from 1 s steps (enough to compare orders, not a forecast).
 
 ### Placement of the hot functions and .bss objects
 `src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss objects they touch in

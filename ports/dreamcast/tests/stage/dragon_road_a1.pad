@@ -31,6 +31,7 @@ expect_absent /^GAME: PS2 instruction/
 expect_absent /^FAULT:/
 expect_absent "UNLEASHED-DC: exit -> halted"
 expect_absent /^AICA MISS stream/
+expect_absent /^HANG/
 expect "MMU check ok"
 expect /VMU: close +-> 0,/
 # memtrace.csv: game mode word, game update counter (inst+0x24, +1 per mode update), action time (inst+0x20)
