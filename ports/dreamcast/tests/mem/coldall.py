@@ -12,7 +12,8 @@ A stage needs a function when some 5 s stretch of its play runs it in 8 of 10 wi
 Tiers: needed in both kinds of stage, in enough of them (--core)  -> play; in enough stages of one kind -> day / night;
 needed in fewer stages (bosses, mission objects, one stage's own objects) -> stage groups at the front of play2: the functions with the same
 stages side by side, groups ordered so that every stage touches the fewest pages. VU1 microcode likewise (its groups lead the next tier,
-which puts them right after the pinned microcode); everything else keeps its place. What of play2 then
+which puts them right after the pinned microcode); what ran in a play at all but lies in warm / rare goes to the end
+of next (a boss phase began with 8 pages from the disc, 1.6 s); everything else keeps its place. What of play2 then
 does not fit in the VRAM head goes to the front of the next tier. A function already in play, day or night only moves when the other kind needs it."""
 import sys, os, collections
 import numpy as np
@@ -97,7 +98,9 @@ def main():
     size = {f: every[f][1] + 3 & ~3 for f in range(len(every))}
     seq = [f for k in seriate(groups, size, U) for f in sorted(groups[k], key=lambda f: every[f][0])]
     vseq = [f for k in seriate(vgroups, size, U) for f in sorted(vgroups[k], key=lambda f: every[f][0])]
-    gone = {x for f in list(move) + seq + vseq for x in name(f)}
+    ran = collections.Counter(f for u in U for f in u[3] if 0 <= f < ng and tof(f) in ('warm', 'rare', None))
+    once = [f for f, _ in sorted(ran.items(), key=lambda x: (-x[1], every[x[0]][0])) if f not in move and f not in seq and not any(x in SKIP for x in name(f))]
+    gone = {x for f in list(move) + seq + vseq + once for x in name(f)}
     new = collections.OrderedDict((t, [x for x in ns if x not in gone]) for t, ns in old if t)
     for t in ('play', 'day', 'night'): new[t] += [x for f in move if move[f] == t for x in name(f)]
     by = {x: f for f in range(ng) for x in name(f)}; b = lambda ns: sum(size[f] for f in {by[x] for x in ns if x in by})
@@ -108,11 +111,12 @@ def main():
     while k < len(new['play2']) and z + b([new['play2'][k]]) <= room: z += b([new['play2'][k]]); k += 1
     new['next'] = new['play2'][k:] + new['next']; new['play2'] = new['play2'][:k]
     new['next'] = [x for f in vseq for x in name(f)] + new['next']
+    new['next'] += [x for f in once for x in name(f)]
     with open(dst, 'w') as o:
         for t, ns in new.items(): o.write('#tier %s\n' % t + ''.join(x + '\n' for x in dict.fromkeys(ns)))
-    print('%d day and %d night stretches; to play / day / night: %s; stage groups %d, %d functions, %.0f KiB; VU1 groups %d, %.0f KiB; from play2 to next %.0f KiB' % (len(D), len(N),
+    print('%d day and %d night stretches; to play / day / night: %s; stage groups %d, %d functions, %.0f KiB; VU1 groups %d, %.0f KiB; seldom in a play, from warm / rare to next %d (%.0f KiB)' % (len(D), len(N),
           ' / '.join('%d (%.0f KiB)' % (sum(t == x for t in move.values()), sum(size[f] for f in move if move[f] == x) / 1024) for x in ('play', 'day', 'night')),
-          len(groups), len(seq), sum(size[f] for f in seq) / 1024, len(vgroups), sum(size[f] for f in vseq) / 1024, b(new['next'][:1]) and (sum(b([x]) for x in new['next']) - sum(b([x]) for t, ns in old if t == 'next' for x in ns)) / 1024))
+          len(groups), len(seq), sum(size[f] for f in seq) / 1024, len(vgroups), sum(size[f] for f in vseq) / 1024, len(once), sum(size[f] for f in once) / 1024))
     if hot:
         os.makedirs(hot, exist_ok=True)
         for p in logs:
