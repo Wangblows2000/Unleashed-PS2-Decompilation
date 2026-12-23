@@ -185,7 +185,7 @@ int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its
     fs_calls = 0;
     const int was = fs_now, r = fs_pend;
     fs_pend = was;
-    const uint64_t t = timer_us_gettime64();
+    const uint64_t t = dc_perf_clock();
     if (fs_t0) {
         uint32_t dt = (uint32_t)(t - fs_t0); if (dt > 1000000u) dt = 1000000u;
         if (r) fs_ts = fs_ts ? (fs_ts * 7 + dt) / 8 : dt; else fs_td = fs_td ? (fs_td * 7 + dt) / 8 : dt;

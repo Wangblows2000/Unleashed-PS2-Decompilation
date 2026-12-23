@@ -40,7 +40,7 @@ With `X?` or `X!` a missing count proves nothing. Otherwise a letter and a count
 | g | the same memory: came back damaged, no good copy left. The game goes on with bad data: expect broken textures or a crash |
 | h | the same memory: only misread, right the second time |
 | i | the same memory: lines that three rewrites did not repair; the data went elsewhere |
-| j | large scenes of which the graphics chip stored less than was sent: triangles are missing. One scene in 61 is compared (BENCH=1), one in 3 (stats builds), none in a release |
+| j | large scenes of which the graphics chip stored less than was sent: triangles are missing. One scene in 61 is compared (BENCH=1), one in 3 (stats builds), none in a release. The check takes about 5 ms of that picture (estimate), left out of the update times (U, avg, p90, wst). **Stats builds are not for timing**: this and the other checks of dev builds slow them (cache, waits), also where their time is left out |
 
 Textures are checked by samples: 8 lines each, once after the upload, then one older texture per drawn frame. **When textures
 look broken, photograph the perf line too**: a = transfer, b = something writes over textures, f / g / i = the game's own

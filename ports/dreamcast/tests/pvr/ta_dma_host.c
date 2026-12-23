@@ -121,14 +121,17 @@ static engine_t eng[2]; static void *volatile freeq[QN]; static volatile uint32_
 static struct { uint32_t end_bad, end_start, end_sar, end_tcr, end_len; } dc_dma_stats;
 enum { DCV_DMA, DCV_TASHORT }; static uint32_t dc_perf_vf[2];
 #define DC_CRUMB(a, b, c) ((void)0)
-static void engine_start(int e) { eng[e].busy = 1; }
+static int ch2_on;                          /* CHCR2: DE 1, TE 0 */
+enum { DMA_CHANNEL_2 = 2 }; static void dma_transfer_abort(int c) { CHECK(c == 2 && dc_dma_stats.end_tcr, "abort before the registers are saved"); ch2_on = 0; }
+static int nstart; static void engine_start(int e) { CHECK(!ch2_on, "KOS waits for ever: channel 2 is still on"); nstart++; eng[e].busy = 1; }
 static int genwait_wake_cnt(void *o, int n, int e) { return 0; } static void thd_schedule(int f) {}
 #include "irq.inc"
 static int end1(int kind, uint32_t tcr, uint32_t sar) {      /* one request ends so; 1: the queue went on */
     engine_t *E = &eng[0]; req_t *r = &E->q[E->tail++ % QN];
     memset(r, 0, sizeof *r); r->src_pa = 0x0C100000; r->len = 4096; r->kind = (uint8_t)kind; r->last = 1; r->seq = ++E->issued_seq; E->busy = 1;
-    R_SAR = r->src_pa + sar; R_TCR = tcr;
+    R_SAR = r->src_pa + sar; R_TCR = tcr; ch2_on = tcr != 0; dc_dma_stats.end_tcr = 0;
     irq_done((void *)0);
+    CHECK(!ch2_on, "channel 2 left on: the next transfer from a thread sleeps for ever");
     return E->done_seq == r->seq && E->head == E->tail && !E->busy;
 }
 static void ends(void) {
@@ -136,11 +139,21 @@ static void ends(void) {
     for (int i = 0; i < 300; i++) CHECK(end1(i & 1, 0, 0), "Flycast's end");   /* SAR2 never moves */
     CHECK(dc_dma_stats.end_bad == 1, "SAR2 at the start counted as wrong");
     CHECK(end1(DC_DMA_TA, 5, 4096 - 160) && dc_dma_stats.end_bad == 2 && dc_dma_stats.end_tcr == 5 && dc_dma_stats.end_sar == 4096 - 160, "short after 300 good ones: counted, goes on");
-    CHECK(end1(DC_DMA_VRAM64, 0, 4096) && dc_dma_stats.end_bad == 302 && dc_perf_vf[DCV_DMA] == 302, "SAR2 moves after all: those at the start count (%u)", dc_dma_stats.end_bad);
+    {   /* short, and one more is queued: it starts, on a channel that is off */
+        engine_t *E = &eng[0]; E->q[(E->tail + 1) % QN] = (req_t){ .src_pa = 0x0C200000, .len = 4096, .last = 1 };
+        req_t *r = &E->q[E->tail % QN]; *r = (req_t){ .src_pa = 0x0C100000, .len = 4096, .last = 1, .seq = ++E->issued_seq }; E->q[(E->tail + 1) % QN].seq = ++E->issued_seq;
+        E->tail += 2; E->busy = 1; R_SAR = r->src_pa + 64; R_TCR = 126; ch2_on = 1; dc_dma_stats.end_tcr = 0; nstart = 0;
+        irq_done((void *)0);
+        CHECK(nstart == 1 && E->busy && E->tail - E->head == 1 && dc_dma_stats.end_tcr == 126 && dc_dma_stats.end_sar == 64, "short with one queued: the next does not start");
+        R_SAR = 0x0C200000; R_TCR = 0; ch2_on = 0; irq_done((void *)0);
+        CHECK(E->head == E->tail && !E->busy && E->done_seq == E->issued_seq, "the queued one ends");
+    }
+    CHECK(end1(DC_DMA_VRAM64, 0, 4096) && dc_dma_stats.end_bad == 304 && dc_perf_vf[DCV_DMA] == 304, "SAR2 moves after all: those at the start count (%u)", dc_dma_stats.end_bad);
 }
 /* ---- ta_itp.h: a scene's strips against the bytes a TA stores for them, some of them lost ---- */
 static struct { size_t vtx_buf_used; } pvr_state;
 #undef ITP_ENTRIES
+static uint32_t dc_perf_chk_us; static uint64_t timer_us_gettime64(void) { return 0; }
 #include "ta_itp.h"
 #if defined(DC_BENCH) || !defined(DC_NOSTATS)
 static uint32_t E8[8 * 4000];

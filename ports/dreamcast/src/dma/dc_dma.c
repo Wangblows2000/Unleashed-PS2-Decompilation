@@ -7,6 +7,7 @@
 #include <kos.h>
 #include <arch/timer.h>
 #include <arch/cache.h>
+#include <arch/dmac.h>
 #include <kos/genwait.h>
 #include <dc/pvr.h>
 #include <dc/sq.h>
@@ -167,6 +168,9 @@ static void irq_done(void *data) {                    /* interrupt context */
         else {
             dc_dma_stats.end_bad++; dc_perf_vf[DCV_DMA]++;   /* (no printf in the interrupt: ta_texchk.h prints it) */
             dc_dma_stats.end_sar = sar - r->src_pa; dc_dma_stats.end_tcr = tcr; dc_dma_stats.end_len = r->len;
+            /* Units left: the channel is still on (CHCR2 DE 1, TE 0), and KOS's next dma_transfer would wait for its end, for ever: in this
+             * interrupt with interrupts off, in a thread asleep. */
+            if (tcr) dma_transfer_abort(DMA_CHANNEL_2);
         }
     }
     if (r->last) {

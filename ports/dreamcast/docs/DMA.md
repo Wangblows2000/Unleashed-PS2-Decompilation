@@ -67,7 +67,8 @@ Dreamcast/Dev.Box System Architecture, 99/09/03. The same prohibitions stand aft
 | G2 (AICA), G1 (GD-ROM), Maple DMA | KOS, dc_disc.c | free, slower | SA 2.6.1: ch2 and all root bus DMAs may run at once |
 
 **A transfer that loses data is counted, nothing more.** One that never ends: whoever needs it waits, without a limit, and the hang report comes after
-10 s with DMAOR, CHCR2, TCR2, C2DST, the queue, SB_ISTERR. The queue goes on after every end, right or wrong. Counted (perf line field X, hang report):
+10 s with DMAOR, CHCR2, TCR2, C2DST, the queue, SB_ISTERR. The queue goes on after every end, right or wrong. After one with units left (TCR2 not 0) the channel is still on, and
+KOS's next `dma_transfer` would wait for it for ever: `irq_done` turns it off (`dma_transfer_abort`) once SAR2 / TCR2 are saved. Counted (perf line field X, hang report):
 - `e`: SAR2 / TCR2 not at the request's end (`end_bad`), and the TA's errors: input FIFO overflow (data lost), illegal parameter (a strip without its end:
   one bad strip is enough, a lost line gives one too). KOS reads and clears *all* of SB_ISTERR at every Holly interrupt, so nobody else may look for these bits
   there: `ta_err` is KOS's handler for both events. They are not enabled and cause no interrupt; the count is that of interrupts that found the bit.

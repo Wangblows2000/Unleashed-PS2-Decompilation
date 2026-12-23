@@ -3,7 +3,8 @@
  * at least: per object (<= the header's strip length in triangles) 12 bytes and its vertices, two of them repeated after the first
  * object of a strip. Only objects count of which a triangle's box lies on the target and inside the user clip; the TA drops others,
  * their bytes are `maybe`. Less stored than that: data was lost on its way, or the vertex memory was full (perf line, X letter j).
- * Reads every entry of the scene (about 5 ms on a console, estimate): one large scene (buffer set 0) in ITP_EVERY. Flycast's position never
+ * Reads every entry of the scene (about 5 ms on a console, estimate): one large scene (buffer set 0) in ITP_EVERY, its time left out of the
+ * update's (dc_perf_clock). Flycast's position never
  * moves: no reading there, nothing is counted. */
 #if defined(DC_BENCH) || !defined(DC_NOSTATS)
 #ifdef DC_NOSTATS
@@ -74,7 +75,7 @@ static void itp_open(uint32_t w, uint32_t h, int large) {    /* the scene before
     ip.w = w ? (float)w : 640.0f; ip.h = h ? (float)h : 480.0f;
     pvr_state.vtx_buf_used = 0;                             /* a scene whose lists did not end so leaves no reading */
 }
-#define ITP_ENTRIES(p, n) do { if (ip.on) itp_entries((const uint32_t *)(const void *)(p), (n)); } while (0)
+#define ITP_ENTRIES(p, n) do { if (ip.on) { const uint64_t t_ = timer_us_gettime64(); itp_entries((const uint32_t *)(const void *)(p), (n)); dc_perf_chk_us += (uint32_t)(timer_us_gettime64() - t_); } } while (0)
 #else
 #define itp_open(w, h, s) ((void)0)
 #define ITP_ENTRIES(p, n) ((void)0)
