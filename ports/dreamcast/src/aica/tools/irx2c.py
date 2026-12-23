@@ -45,7 +45,7 @@ NATIVE_C = '''
 /* The sound thread's three clear loops: flag bytes of 256 channels, 48 and 48 state bytes. */
 static __attribute__((noinline)) void n_status_clear(void) {
     u8 *s = (u8 *)(uintptr_t)(DLO + 11277u);
-    for (u32 k = 0; k < 256; k += 8, s += 32) { s[0] = 0; s[4] = 0; s[8] = 0; s[12] = 0; s[16] = 0; s[20] = 0; s[24] = 0; s[28] = 0; }
+    for (u32 k = 0; k < 256; k += 8, s += 32) { __builtin_prefetch(s + 64); s[0] = 0; s[4] = 0; s[8] = 0; s[12] = 0; s[16] = 0; s[20] = 0; s[24] = 0; s[28] = 0; }
     s = (u8 *)(uintptr_t)(DLO + 12300u);
     for (u32 k = 0; k < 0x40; k += 4) *(u32a *)(s + k) = 0;      /* 12316..12363 and 12300..12347: one run of 64 bytes */
     for (u32 k = 11277u >> 5; k <= 12363u >> 5; k++) iop_dm[k] = 1;
