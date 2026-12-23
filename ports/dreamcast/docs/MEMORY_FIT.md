@@ -884,7 +884,9 @@ stages; Cool Edge day 17, the others 0-5. Two causes:
 - `tests/mem/coldnext.py` splits the warm tier: `next` = every function outside the pinned tiers that a block log or a page-in line saw in stage
   play (236 KiB: 0.65 page inside the VRAM head and 3 past it), `warm` = the rest (loads, talk, hubs). The rare tier now follows the PS2
   image, i.e. source file by source file. warm_load reads both tiers as before: the same pages in the load.
-- l2_due in play: file pages of this load, code used in this play, the next tier, then head / microcode / rare pages run since the load, warm tier.
+- l2_due in play: file pages this play has asked for, code used in this play, the next tier, the other file pages of the load, then head /
+  microcode / rare pages run since the load, the warm tier. File pages filed in a load filled 30 of 32 slots of Cool Edge and were asked for 0-3
+  times a play in 9 of 11 stages (night 0x4E 13-52, one play of Arid Sands 28); with all of them in front, the next tier was lost before the first update.
 - l2_move: a slot the textures take first hands its page to the slot of a page worth less (two VRAM copies, serial `moved`).
 - next_keep: once the stage list is pinned, the cold-rate thread reads a missing next page back into L2, one per 250 ms, a page a second time only into a spare slot, not urgent and without the
   pager lock (dc_vmem.c dc_vm_frame_take / _give: one code frame is lent meanwhile). Serial `cold: next tier: page N read ahead`.

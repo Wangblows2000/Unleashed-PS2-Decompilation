@@ -127,6 +127,7 @@ static uint16_t l2_last[FK_BASE + FK_N];                /* low 16 bits of the fa
 static uint16_t l2_per[FK_BASE + FK_N];                 /* page-ins between its last two page-ins (0 = unknown) */
 static uint32_t l2_refused;                  /* evictions not filed: the slots hold pages due sooner */
 static uint8_t fk_gen[FK_N], fk_now;         /* stage / scene load (warm_load) a file page was last filed or asked for in */
+static uint8_t fk_pl[FK_N];                  /* asked for since the play start */
 static uint8_t cd_gen[FK_BASE];              /* the same of a .cold / overlay page's last page-in */
 static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are serialised: pager) */
     uint32_t c = ++l2_fc;
@@ -142,16 +143,17 @@ static uint32_t next_pg, next_n;             /* pages of the next tier past the 
 static uint8_t play_pi[FK_BASE];             /* page-ins since the play start (play_count) */
 static volatile uint32_t play_on;
 /* page-ins until pg's expected next page-in; ~0 = unknown or overdue. The pages without a period, first the one whose loss costs most:
- * a file page dropped since this load (its return is 2-3 drive commands, a code page's one); in play, code this play has used; then the
- * next tier (a guess: it must not cost night stages their file pages; in the load too, its last update runs some of it); then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
+ * a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play asked for it (night
+ * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code this play has used; the next tier (in the load
+ * too: its last update runs some of it); in play, the other file pages of the load; then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
  * the rest of their class is on the same pages of the rare tier). The warm tier is the code of loads and talk scenes: with those outside
  * play, behind them in play (0x8000). */
 static uint32_t l2_due(uint32_t pg) {
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
-        if (pg >= FK_BASE) return fk_gen[pg - FK_BASE] == fk_now ? 0x7FFCu : ~0u;
-        if (play_on && play_pi[pg]) return 0x7FFDu;
-        if (pg - next_pg < next_n) return 0x7FFEu;
+        if (pg >= FK_BASE) return fk_gen[pg - FK_BASE] != fk_now ? ~0u : !play_on ? 0x7FFBu : fk_pl[pg - FK_BASE] ? 0x7FFBu : 0x7FFEu;
+        if (play_on && play_pi[pg]) return 0x7FFCu;
+        if (pg - next_pg < next_n) return 0x7FFDu;
         if (pg < L2_HEAD || pg - vu_pg < vu_n) return 0x7FFFu;
         if (pg - warm_pg < warm_n) return play_on ? 0x8000u : 0x7FFFu;
         return play_on && cd_gen[pg] == fk_now ? 0x7FFFu : ~0u;
@@ -505,7 +507,7 @@ int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) {
     if (!l2s[0] || !sa) return -1;
     int old = irq_disable();
     uint32_t k = fk_find(sa, eo), rc = 1;
-    if (k < FK_N) { fk_busy[k]++; fk_gen[k] = fk_now; }
+    if (k < FK_N) { fk_busy[k]++; fk_gen[k] = fk_now; if (play_on) fk_pl[k] = 1; }
     irq_restore(old);
     if (k < FK_N) {
         l2_note(FK_BASE + k);
@@ -522,7 +524,7 @@ void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
     for (uint32_t n = 0; k == FK_N && n < FK_N; n++) {   /* a key no slot holds, oldest first (<= L2_MAX - L2_HEAD are held) */
         uint32_t c = fk_hand; fk_hand = fk_hand + 1 == FK_N ? 0 : fk_hand + 1;
         if (l2_of[FK_BASE + c] || fk_busy[c]) continue;
-        k = c; fkey[k].sa = sa; fkey[k].eo = eo; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
+        k = c; fkey[k].sa = sa; fkey[k].eo = eo; fk_pl[k] = 0; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
     }
     if (k < FK_N) fk_in[k] = 0;                           /* dropped (or read as the base of a delta): the slot is the only copy */
     if (k == FK_N || fk_busy[k]) { irq_restore(old); return; }   /* busy: the interrupted thread is copying this page */
@@ -1120,6 +1122,7 @@ static void play_watch(void) {
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0; warm_key = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
+        memset(fk_pl, 0, sizeof fk_pl);
         ph_n = 0; play_on = 1;
         ph_unlent = 0; memset(next_try, 0, sizeof next_try);
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
