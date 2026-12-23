@@ -8,7 +8,7 @@
 #   ~/.deck-keep      disc folder names that are never deleted, one per line
 #   ~/.deck-retired   worktree names whose stream is finished: the whole Deck tree goes (the laptop has the source)
 # Set DRY=1 to print what would be deleted.
-HOLD_GB=${HOLD_GB:-7}; KEEP_DISCS=${KEEP_DISCS:-4}; RUN_AGE_MIN=${RUN_AGE_MIN:-360}
+HOLD_GB=${HOLD_GB:-6}; KEEP_DISCS=${KEEP_DISCS:-4}; RUN_AGE_MIN=${RUN_AGE_MIN:-360}
 DESK=/mnt/c/Users/wobbles/Desktop
 REPO=$HOME/Desktop/unleashedps2/repo; WT=$REPO/.claude/worktrees
 LOG=$HOME/deck_clean.log
@@ -20,7 +20,7 @@ in_use() { local l; for l in /proc/[0-9]*/cwd; do case "$(readlink "$l" 2>/dev/n
 
 hold() {   # take the free job slots until C: recovers: running jobs go on, new ones queue
   local k
-  for k in 0 1 2 3 4 5; do
+  for k in 0 1 2 3 4 5 6 7 8 9; do
     ( exec 8>"$HOME/.deck-build-slot.$k"; flock -n 8 || exit 0
       while [ "$(free_gb)" -lt "$HOLD_GB" ]; do sleep 60; done ) </dev/null >/dev/null 2>&1 &
   done
