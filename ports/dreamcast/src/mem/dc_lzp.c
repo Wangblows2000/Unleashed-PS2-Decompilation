@@ -121,22 +121,29 @@ static int decode(uint32_t p, uint8_t *frame, const uint8_t *in, uint8_t *side) 
     return 0;
 }
 
-int dc_lzp_read_page(const dc_disc_file *f, uint32_t page, void *frame, int urgent) {
+/* where a page's sectors go: a plain page straight into place, a compressed one at the frame's end */
+static uint8_t *page_dst(uint32_t page, uint8_t *fr) { return page_raw(page) ? fr : fr + DC_LZP_PAGE - page_nsct(page) * 2048; }
+int dc_lzp_page_finish(uint32_t page, void *frame) {
     uint8_t *fr = frame;
-    if (page >= npg) return -1;
-    uint32_t len = page_len(page), nsct = page_nsct(page);
+    uint32_t len = page_len(page), nsct = page_nsct(page), end = len;
     dc_lzp_stats.sct += nsct; dc_lzp_stats.plain_sct += (len + 2047) / 2048;
-    if (page_raw(page)) {   /* plain: the page's sectors straight into the frame */
-        if (rd(f, page_sct(page), nsct, fr, urgent) != 0) return -1;
-        if (nsct * 2048 < DC_LZP_PAGE) memset(fr + nsct * 2048, 0, DC_LZP_PAGE - nsct * 2048);
-        dc_lzp_stats.raw++;
-        return (int)nsct;
+    if (page_raw(page)) { dc_lzp_stats.raw++; end = nsct * 2048; }
+    else {
+        uint8_t side[DC_LZP_SIDE] __attribute__((aligned(4)));
+        if (decode(page, fr, fr + DC_LZP_PAGE - idx[page].info, side) != 0) return -1;
     }
-    uint8_t side[DC_LZP_SIDE] __attribute__((aligned(4)));
-    if (rd(f, page_sct(page), nsct, fr + DC_LZP_PAGE - nsct * 2048, urgent) != 0
-        || decode(page, fr, fr + DC_LZP_PAGE - idx[page].info, side) != 0) return -1;
-    if (len < DC_LZP_PAGE) memset(fr + len, 0, DC_LZP_PAGE - len);
+    if (end < DC_LZP_PAGE) memset(fr + end, 0, DC_LZP_PAGE - end);
     return (int)nsct;
+}
+int dc_lzp_page_submit(const dc_disc_file *f, uint32_t page, void *frame, dc_disc_req *r) {
+    if (page >= npg) return -1;
+    memset(r, 0, sizeof *r);
+    r->lba = f->lba + page_sct(page); r->nsct = page_nsct(page); r->buf = page_dst(page, frame);
+    return dc_disc_submit(r, 0);
+}
+int dc_lzp_read_page(const dc_disc_file *f, uint32_t page, void *frame, int urgent) {
+    if (page >= npg || rd(f, page_sct(page), page_nsct(page), page_dst(page, frame), urgent) != 0) return -1;
+    return dc_lzp_page_finish(page, frame);
 }
 
 uint32_t dc_lzp_read_pages(const dc_disc_file *f, uint32_t first, uint32_t n, uint8_t *stage, uint32_t stage_size,

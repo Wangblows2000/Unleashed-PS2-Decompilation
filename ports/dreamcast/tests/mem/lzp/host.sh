@@ -54,9 +54,9 @@ mut() {
   if run $1; then echo "mutant $1: NOT DETECTED"; r=1; else echo "mutant $1: detected"; fi
 }
 mut noside      src/mem/dc_lzp.c   's/const uint8_t \*stop = side \&\& ilen > DC_LZP_SIDE ? iend - DC_LZP_SIDE : NULL;/const uint8_t *stop = NULL; side = NULL;/'
-mut frontread   src/mem/dc_lzp.c   's/rd(f, page_sct(page), nsct, fr + DC_LZP_PAGE - nsct \* 2048, urgent)/rd(f, page_sct(page), nsct, fr, urgent)/'
+mut frontread   src/mem/dc_lzp.c   's/return page_raw(page) ? fr : fr + DC_LZP_PAGE - page_nsct(page) \* 2048;/return fr;/'
 mut memcpymatch src/mem/dc_lzp.c   's/else if (off >= 2) cpy2(op, m, M);/else if (off >= 2) memcpy(op, m, M);/'
-mut notail      src/mem/dc_lzp.c   's/    if (len < DC_LZP_PAGE) memset(fr + len, 0, DC_LZP_PAGE - len);/    ;/'
+mut notail      src/mem/dc_lzp.c   's/    if (end < DC_LZP_PAGE) memset(fr + end, 0, DC_LZP_PAGE - end);/    ;/'
 mut noindexchk  src/mem/dc_lzp.c   's/if (idx\[p\].sct != s || !cs/if (!cs/'
 mut stageoff    src/mem/dc_lzp.c   's/b += pn \* 2048; continue; }/continue; }/'
 mut noinplace   src/mem/tools/coldlz.c 's/ok = inplace_ok(cbuf, cs, len) \&\& /ok = 1 || /'

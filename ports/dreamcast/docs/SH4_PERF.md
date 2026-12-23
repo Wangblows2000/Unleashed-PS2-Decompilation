@@ -586,6 +586,11 @@ coldreplay.py places an order as coldsplit.py does and replays the log through t
 disc reads per stage load and play. **Replay every order against the loads and the plays before a build.** Load of 0x3C: 2717 copies
 measured, 2453 replayed from a log of 20 ms steps, 1351 from 1 s steps (enough to compare orders, not a forecast).
 
+Last step after coldexec.py / coldload.py: `tests/mem/coldnext.py` puts the stage play code outside the pinned tiers into the `next` tier and
+sorts the rare tier by source file (docs/MEMORY_FIT.md 20.8). Give it every block log and the serial of every run at hand:
+
+    python3 tests/mem/coldnext.py ELF build/game/objs.list build/psdata.bin ORDER NEW --log OTHER.elf:3C.blk ... --fault OTHER.elf:SERIAL ...
+
 ### Placement of the hot functions and .bss objects
 `src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss objects they touch in
 the order that gives the fewest simulated misses; `tests/mem/coldsplit.py --textorder` puts them in front of .text / .bss, each
