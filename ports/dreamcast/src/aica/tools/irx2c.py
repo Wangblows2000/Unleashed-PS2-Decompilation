@@ -33,6 +33,10 @@ import hashlib, struct, sys
 # everything once at its return) and the three byte-clear loops / the channel loop of the sound thread 0xa8c8.
 STATUS = dict(img='0d50362e4181e029d6ad53ccf6877b8166192f624143191df24945fae2aaa841', s=0x1318C, n=0x3080, g=0x179E0, chan=6024, nchan=512, end=0x179E0 + 6024 + 512 * 28,
               quiet={0xC8F4}, native={0xA900: (0xAB14, 'n_status_clear();'), 0xB61C: (0xB834, 'n_chan_status();')})
+# 0x698 (key on) with the tone pointer 0: the game plays ids of the class 0x..a9 (sequences) as tones too; no bank has them, the
+# lookup 0x268 returns -1 and leaves the slot as it was, and the key on of a slot that no sound used yet reads the attributes
+# of tone 0 (low IOP RAM on the PS2, a TLB miss here: night 0x4E, id 0x41ca9 in slot 4) before it returns -1 for the unset slot.
+KEYON = 0x698
 NATIVE_C = '''
 /* The sound thread's three clear loops: flag bytes of 256 channels, 48 and 48 state bytes. */
 static __attribute__((noinline)) void n_status_clear(void) {
@@ -452,6 +456,8 @@ class Tr:
 
     def call(s, t):
         if t in s.imp: return f'R2 = {s.imp[t]}(R4, R5, R6, R7, R29); R3 = iop_v1;' + (' gchk();' if s.check and s.gvar else '')
+        if t == KEYON:   # a slot without a tone: the return for a slot that is not set, see KEYON
+            return f'if (R4) {{ R2 = F_{t:05x}(R4, R5, R6, R7, R29); R3 = iop_v1; }} else R2 = 0xffffffffu;'
         return f'R2 = F_{t:05x}(R4, R5, R6, R7, R29); R3 = iop_v1;'
 
     def cond(s, i):
