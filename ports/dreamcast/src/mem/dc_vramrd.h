@@ -9,8 +9,8 @@
  * the fill and the ocbi. Every fill starts at the line's first quadword (src 32-aligned): no wraparound burst.
  * Destination: movca.l allocates the line without reading RAM; the four stores overwrite all 32 bytes.
  * Writes (dc_vram_wr_lines): the same way round. The line is built in the cache and ocbp sends it as one 32-byte burst
- * (P1 is copy-back: KOS CCR_CB). They were 8-byte P2 stores, a size Table 2-1 does not list for this area; code pages
- * copied that way failed their checksum on the console (44 in one session, 2026-12-23) and never on the emulator. */
+ * (P1 is copy-back: KOS CCR_CB). They were 8-byte P2 stores, a size Table 2-1 does not list for this area; L2
+ * pages copied that way failed their checksum on the console (44 in one session, 2026-12-23) and never on the emulator. */
 #ifndef DC_VRAMRD_H
 #define DC_VRAMRD_H
 #include <stdint.h>

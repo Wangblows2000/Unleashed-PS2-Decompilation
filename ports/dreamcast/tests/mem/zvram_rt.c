@@ -27,7 +27,12 @@
  *   6. A large request (a 600 KiB screen capture buffer refused for fragmentation): dc_zvram_release_run yields the run of
  *      adjacent zframes with the fewest blocks in use (the highest of equals), exactly those; a run longer than the
  *      zframes held changes nothing; every entry reads back; the zframes grow back and compaction refills them.
+ *   7. Faults injected with dc_zv_poke, and by hand: a damaged line is written again (any length and alignment, 28 B too), a
+ *      block that stays wrong is left for another one, a misread is read again, damage is reported (dc_zr_data *bad), also
+ *      when the entry moved to RAM since; each counted once, in its own counter. dc_lz_decompress_bad: the fast decoder's
+ *      output on good input, no byte outside the destination on random damage.
  * Exit 0 = all checks passed. */
+#include "platform/dc_hwwatch.h"
 #include "mem/dc_zram.h"
 #include "mem/dc_zvram.h"
 #include <stdio.h>
@@ -348,8 +353,75 @@ static void test_compact_chain(void) {
     vu = dc_zr_vblocks(&vt);
     CHECK(vu == 0 && dc_zr_frames() == 0, "chain: store not empty after (VRAM %u, frames %u)", vu, dc_zr_frames());
 }
+extern volatile uint32_t dc_zv_poke;
+static int counts(uint32_t rewr, uint32_t bad, uint32_t rd, uint32_t stuck) {   /* since the last call */
+    static uint32_t l[4];
+    const uint32_t c[4] = { dc_perf_vf[DCV_ANON], dc_perf_vf[DCV_ANBAD], dc_perf_vf[DCV_ANRD], dc_perf_vf[DCV_ANSTUCK] };
+    const int ok = c[0] - l[0] == rewr && c[1] - l[1] == bad && c[2] - l[2] == rd && c[3] - l[3] == stuck && !dc_zv_poke;
+    if (!ok) printf("counts +%u +%u +%u +%u poke %u\n", c[0] - l[0], c[1] - l[1], c[2] - l[2], c[3] - l[3], dc_zv_poke);
+    memcpy(l, c, sizeof l); dc_zv_poke = 0;
+    return ok;
+}
+static int data_ok(uint16_t h, int want_bad) {
+    int bad = -1;
+    const uint8_t *p = dc_zr_data(h, got, &bad);
+    return bad == want_bad && !memcmp(p, refd[h], refn[h]) == !want_bad;
+}
+static uint8_t *vfind(const uint8_t *d, uint32_t n) { for (uint8_t *p = vlo; p + n <= vhi; p += 32) if (!memcmp(p, d, n)) return p; return NULL; }
+static void test_faults(void) {
+    static const uint32_t ln[] = { 28, 32, 60, 2048, 5000, 16 * 2048 - 4 };
+    uint32_t vt, vu0 = dc_zr_vblocks(&vt);
+    counts(0, 0, 0, 0);
+    for (unsigned k = 0; k < sizeof ln / sizeof ln[0]; k++) {
+        dc_zv_poke = 1;
+        uint16_t h = put_ref(ln[k]);
+        CHECK(counts(1, 0, 0, 0) && data_ok(h, 0) && counts(0, 0, 0, 0), "faults: damaged line, %u B", ln[k]);
+        dc_zv_poke = 2;
+        uint16_t g = put_ref(ln[k]);
+        CHECK(counts(1, 0, 0, 1) && data_ok(g, 0) && data_ok(h, 0) && dc_zr_vblocks(&vt) == vu0 + 2 * ((ln[k] + 2047) / 2048),
+              "faults: block that stays wrong, %u B", ln[k]);
+        if (ln[k] >= 32) { dc_zv_poke = 3; CHECK(data_ok(h, 0) && counts(0, 0, 1, 0), "faults: misread, %u B", ln[k]); }
+        uint8_t *v = vfind(refd[h], ln[k] < 2048 ? ln[k] : 2048);
+        CHECK(v != NULL, "faults: entry not found in VRAM");
+        if (v) { v[ln[k] < 2048 ? ln[k] / 2 : 1500] ^= 4; CHECK(data_ok(h, 1) && counts(0, 1, 0, 0), "faults: damage after the write, %u B", ln[k]); }
+        CHECK(dc_zvram_release(NVF * DC_ZV_FRAME) == NVF * DC_ZV_FRAME, "faults: release");   /* both now in RAM */
+        CHECK(data_ok(g, 0) && counts(0, 0, 0, 0) && data_ok(h, 1) && counts(0, 1, 0, 0), "faults: damage after a move to RAM, %u B", ln[k]);
+        for (int j = 0; j < 8; j++) { zv_host_ms += DC_ZV_CALM_MS; dc_zvram_grow(8u << 20); }
+        dc_zv_poke = 1;
+        for (int j = 0; j < 64 && dc_zr_compact(); j++) reap_all();                          /* and in VRAM again */
+        CHECK(data_ok(g, 0) && counts(1, 0, 0, 0), "faults: damaged line in a move, %u B", ln[k]);
+        dc_zv_poke = 3;
+        if (ln[k] >= 32) { dc_zvram_release(NVF * DC_ZV_FRAME); CHECK(data_ok(g, 0) && counts(0, 0, 1, 0), "faults: misread in a move, %u B", ln[k]);
+            for (int j = 0; j < 8; j++) { zv_host_ms += DC_ZV_CALM_MS; dc_zvram_grow(8u << 20); }
+            for (int j = 0; j < 64 && dc_zr_compact(); j++) reap_all(); }
+        dc_zv_poke = 0;
+        free_ref(h); free_ref(g); reap_all();
+    }
+    static uint32_t pg[16384 + 2], o1[16384 + 16], o2[16384 + 16];
+    static uint8_t z[DC_ZR_MAXLEN + 64], zb[DC_ZR_MAXLEN + 64];
+    for (uint32_t i = 0; i < 16384; ) {              /* runs copied from before, new words between them */
+        uint32_t c = 1 + rnd() % 40, off = 1 + rnd() % 900;
+        if (off <= i && rnd() % 4) while (c-- && i < 16384) { pg[i] = pg[i - off]; i++; } else pg[i++] = rnd();
+    }
+    uint32_t n = dc_lz_compress((const uint8_t *)pg, z, DC_ZR_MAXLEN), bad = 0;
+    CHECK(n, "bad decoder: test page not compressed");
+    if (!n) return;
+    memset(o2, 0xC3, sizeof o2);
+    dc_lz_decompress(z, n, (uint8_t *)o1); dc_lz_decompress_bad(z, n, (uint8_t *)(o2 + 8), DC_ZR_PAGE);
+    CHECK(!memcmp(o1, pg, DC_ZR_PAGE) && !memcmp(o2 + 8, pg, DC_ZR_PAGE), "bad decoder: good input");
+    for (int t = 0; t < 3000; t++) {
+        memcpy(zb, z, n);
+        for (uint32_t k = 1 + rnd() % 40; k; k--) zb[t & 1 ? n - 1 - rnd() % (n / 8) : rnd() % n] = (uint8_t)rnd();
+        memset(o2, 0xC3, sizeof o2);
+        dc_lz_decompress_bad(zb, n - (t % 5) * 4, (uint8_t *)(o2 + 8), DC_ZR_PAGE);
+        for (int k = 0; k < 8; k++) bad += o2[k] != 0xC3C3C3C3u || o2[8 + 16384 + k] != 0xC3C3C3C3u;
+    }
+    CHECK(!bad, "bad decoder: wrote outside its destination");
+    CHECK(inuse() == 0, "faults: store not empty after");
+}
 int main(void) {
     if (dc_zvram_init(NVF * DC_ZV_FRAME) != NVF) { printf("FAIL: dc_zvram_init\n"); return 1; }
+    CHECK(dc_perf_vtest == 1 && !dc_perf_vf[DCV_ANON], "boot self-test");
     test_copies();
     static uint8_t meta[DC_ZR_PAGE - DC_ZR_MAXLEN];
     if (dc_zr_init(meta, sizeof meta)) { printf("FAIL: dc_zr_init\n"); return 1; }
@@ -358,6 +430,8 @@ int main(void) {
     for (unsigned k = 0; k < 64; k++) pool[npool++] = frame32();
     test_compact_chain();
     unsigned long chain_fails = fails;
+    test_faults();
+    printf("zvram_rt: injected faults: %s\n", fails == chain_fails ? "ok" : "FAIL");
     test_yield();
     test_lend();
     test_run();
