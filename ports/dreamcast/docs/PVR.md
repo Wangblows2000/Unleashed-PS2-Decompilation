@@ -401,6 +401,9 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
 ### State to header, and the depth pass's skip (hw-walk 2026-12-23)
 - `geo_build`: target, transform and clip are kept while FRAME, ZBUF, SCISSOR and XYOFFSET stay the same on a screen target; forgotten at a flip and a
   DISPLAY write. `hdr_words` makes the header's words directly; tests/pvr/hdr_words.sh compares them with `pvr_poly_compile`: 0 of 4,000,000 differ.
+- The pointer forecast's scene density counts entries that draw (`strm_draw`: what `ta_pack` left, of a part sent unread what `ta_opb_est`'s sample finds on
+  the target): undrawn strips sent unread made it too low. Case 4 of ta_pack_host.c, 40 other seeds, 8,960 frames, past the cap with the estimate alone /
+  the TA register: hw-strip2 2 / 0, without this 5 / 1, now 1 / 0; cuts 1,860 / 2,024, 1,694 / 1,845, 1,900 / 2,052.
 - A header's last longword (not read by the TA) holds the index of the entry that ends its run (`ta_run`, set by `ta_put32`, renewed by `ta_pack`, which
   moves entries). `tz_pass` leaves a run at the end of a strip when it writes no depth, waits for no tie and is certainly visible.
   tests/pvr/ta_pack_host.c checks every link as the lists are sent; test_ta_pass.c self and 60,000 random scenes against the old pass: equal.

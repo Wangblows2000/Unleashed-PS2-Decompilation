@@ -87,6 +87,7 @@ extern uint32_t ta_guard_own;                            /* those of a scene tha
  * estimate; TA_CHUNK: all entries); also added tile by tile to ta_opb_pool[l]. */
 #define TA_OPB_RUN 12u
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run);
+extern uint32_t ta_opb_draw[TA_NLISTS];                   /* += vertices of those entries in objects on the target (same sample) */
 extern uint32_t ta_opb_i[TA_NLISTS];                      /* entries of list l counted in ta_opb_pool (gs_pvr.c opb_scan); 0 with its chunks */
 extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];   /* quarter pointers per tile: sent of the
                                                           * streamed scene / of its pool entries (gs_pvr.c opb_ok) */
@@ -146,7 +147,7 @@ static inline int ta_put32(int l, const uint32_t *src) {
     d[1] = src[1]; d[2] = src[2]; d[3] = src[3]; d[4] = src[4]; d[5] = src[5]; d[6] = src[6];
     if (k == 7) { d[7] = src[7]; return 1; }
     if (ta_run[l]) ta_run[l][7] = ta_cnt[l] - 1;
-    d[7] = 0; ta_run[l] = k == 4 ? d : NULL;
+    if (k == 4) { d[7] = 0; ta_run[l] = d; } else { d[7] = src[7]; ta_run[l] = NULL; }   /* (a clip's last longword is its bottom edge) */
     return 1;
 }
 

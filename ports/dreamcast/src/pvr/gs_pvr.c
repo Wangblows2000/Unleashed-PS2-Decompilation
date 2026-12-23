@@ -1934,6 +1934,7 @@ static uint32_t scn_entries(int si) {
     for (int j = 0; j < nseg; j++) if (seg_scn[j] == si) for (int l = 0; l < TA_NLISTS; l++) n += segs[j].e[l] - segs[j].s[l];
     return n;
 }
+static uint32_t strm_draw;               /* its entries sent that draw something: counted by ta_pack, of unread ones the sample's (ta_opb_draw) */
 static uint32_t strm_bytes, strm_vram;   /* streamed scene: TA input bytes sent, parameter bytes the TA stored for them */
 static uint32_t strm_done;               /* its lists already ended in the TA (bit = list) */
 #ifndef DC_NOSTATS
@@ -4158,7 +4159,7 @@ static uint32_t opb_scan(int si, uint32_t run) {
     for (int l = 0; l < TA_NLISTS; l++) {
         const uint32_t i = again ? 0 : ta_opb_i[l];
         uint32_t s = i, e = i;
-        if (!i) { opb_p[l] = 0; memset(ta_opb_pool[l], 0, sizeof ta_opb_pool[l]); }
+        if (!i) { opb_p[l] = ta_opb_draw[l] = 0; memset(ta_opb_pool[l], 0, sizeof ta_opb_pool[l]); }
         for (int j = 0; j < nseg; j++) {
             if (seg_scn[j] != si || segs[j].e[l] <= segs[j].s[l]) continue;
             n += segs[j].e[l] - segs[j].s[l];
@@ -4174,7 +4175,7 @@ static uint32_t opb_scan(int si, uint32_t run) {
 static int opb_fits(int si) {
     if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile);
     const uint32_t n = opb_scan(si, TA_OPB_RUN), p = opb_p[0] + opb_p[1] + opb_p[2];
-    const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_bytes / 32u : 0) + n;
+    const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_draw : 0) + n;
     const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, cap = TA_OPB_CAP - TA_OPB_OP * TA_TILES;
     const uint32_t held = (ta_used - ta_nfree) * TA_CHUNK;                   /* pool entries, whosever */
     const uint32_t ns = all > TA_POOL_ENTRIES ? all : TA_POOL_ENTRIES, np = (n > held ? n : held) + 64u;
@@ -4230,10 +4231,13 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     }
     if (strm < 0) strm_done |= 1u << l;
     strm_in += n;
-    if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_ROOM) strm_vram += b;
-    else { strm_vram += ta_pack(l, sg, ns, T->pw, T->ph); DC_STAT(S.pack_n += n); }
+    if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_ROOM) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
+    else {
+        strm_vram += ta_pack(l, sg, ns, T->pw, T->ph); DC_STAT(S.pack_n += n);
+        for (uint32_t j = 0; j < ns; j++) strm_draw += sg[j].e[l] - sg[j].s[l];
+    }
     DC_STAT(S.pack_ns += DC_STAT_NS() - t0);
-    strm_ptr += opb_p[l]; opb_p[l] = 0; ta_opb_i[l] = 0;
+    strm_ptr += opb_p[l]; opb_p[l] = ta_opb_draw[l] = 0; ta_opb_i[l] = 0;
     if (strm >= 0) for (uint32_t t = 0; t < TA_TILES; t++) ta_opb_tile[l][t] += ta_opb_pool[l][t];   /* < 0: closing */
     strm_bytes += ta_send_list(l, sg, ns, keep_open);
 }
@@ -4270,7 +4274,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
         ta_strm_open = 1;
 #endif
         if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T))) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_l = l; strm_bytes = strm_vram = strm_in = 0; strm_done = 0; strm_ptr = 0; S.strm_scenes++;
+        strm = si; strm_l = l; strm_bytes = strm_vram = strm_in = strm_draw = 0; strm_done = 0; strm_ptr = 0; S.strm_scenes++;
     }
     strm_send(si, l, sg, ns, 1);
     ta_release(l);

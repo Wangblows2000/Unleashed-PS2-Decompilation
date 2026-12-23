@@ -33,7 +33,7 @@ static struct { int tgt; } cur;
 static uint64_t t_ns; static uint32_t strm_less;
 #define DC_STAT_NS() t_ns
 #define DC_STAT(...) __VA_ARGS__
-static int strm = -1, strm_l = -1; static uint32_t strm_bytes, strm_vram, strm_done;
+static int strm = -1, strm_l = -1; static uint32_t strm_bytes, strm_draw, strm_vram, strm_done;
 static pvr_ptr_t bufp;
 static uint32_t vb_packed;
 static void strip_end(void) {}
@@ -101,7 +101,7 @@ static uint32_t gen(uint32_t *e, int hdr, int first) {
 #define NEW() (memset(e + 8 * w, 0, 32), e + 8 * w++)
     if (hdr) {
         uint32_t *p;
-        if (!first && rand() % 8 == 0) { p = NEW(); p[0] = 0x20000000; p[4] = (uint32_t)rand(); }
+        if (!first && rand() % 8 == 0) { p = NEW(); p[0] = 0x20000000; p[4] = (uint32_t)rand(); p[7] = p[4] | 1; }
         p = NEW(); p[0] = 0x808C0000u | (rand() & 0xD); p[4] = (uint32_t)rand();
     }
     const int n = shorts && rand() % 16 == 0 ? 1 + rand() % 2 : 3 + rand() % (rand() % 3 ? 3 : 18);
@@ -190,7 +190,10 @@ static void put(int l) {                                        /* list_ready an
     }
     const uint32_t n = gen(e, !lserial[l] || rand() % 3 == 0, 0);
     lserial[l] = 1;
-    for (uint32_t i = 0; i < n; i++) if (!ta_put32(l, e + 8 * i)) DIE("pool full");
+    for (uint32_t i = 0; i < n; i++) {
+        if (!ta_put32(l, e + 8 * i)) DIE("pool full");
+        if (memcmp(ta_wp[l] - 8, e + 8 * i, e[8 * i] >> 29 == 4 ? 28 : 32)) DIE("list %d: entry %u changed in the pool", l, i);
+    }
     {   /* what the writers tell: of half the strips the bytes they store, of each header and clip that it stores none */
         uint32_t k = 0; const uint32_t *h = e;
         while (e[8 * k] >> 29 != 7) { h = e + 8 * k++; ta_less[l] += TA_ENTRY_VRAM; }

@@ -111,6 +111,7 @@ uint32_t ta_opb_sent(void) {
  * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
  * is not applied (too high there). */
 uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
+uint32_t ta_opb_draw[TA_NLISTS];
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
     uint32_t sum = 0;
     while (s < e) {
@@ -119,7 +120,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
         const uint32_t m = n < run ? n : run;
         const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
         const uint16_t k = (uint16_t)(4u * n / m);                  /* quarter pointers a sampled one stands for */
-        uint32_t t = 0, nv = 0;
+        uint32_t t = 0, nv = 0, dv = 0, rep = 0;                    /* dv: vertices of the objects on the target */
         int x0 = 0, y0 = 0, x1 = 0, y1 = 0, x, y, px = 0, py = 0;   /* tiles + 1 (0: before the first): box, vertex, previous */
         do {
             const uint32_t w = p[0];
@@ -139,6 +140,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 if (++nv < 8 && !end && p != pe) { px = x; py = y; continue; }
             } else x = y = 0;
             if (nv >= 3 && x1 > 0 && y1 > 0 && x0 <= 20 && y0 <= 15) {
+                dv += nv - rep;
                 const uint32_t a = x0 > 0 ? (uint32_t)x0 - 1 : 0, c = (x1 < 20 ? (uint32_t)x1 : 20) - a;
                 uint32_t r = y0 > 0 ? (uint32_t)y0 - 1 : 0;
                 uint16_t *h = &ta_opb_pool[l][20 * r + a];
@@ -151,12 +153,13 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 } while (--r);
             }
             if (nv == 8 && !end) {                                  /* the next object repeats the last two vertices */
-                nv = 2;
+                nv = rep = 2;
                 x0 = x < px ? x : px; x1 = x < px ? px : x; y0 = y < py ? y : py; y1 = y < py ? py : y;
-            } else nv = 0;
+            } else nv = rep = 0;
             px = x; py = y;
         } while (p != pe);
         sum += m == n ? t : t * n / m;
+        ta_opb_draw[l] += m == n ? dv : dv * n / m;
         s += n;
     }
     return sum;
