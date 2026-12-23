@@ -37,7 +37,7 @@ static int pal_new(uint64_t id, unsigned ncol) {
     return best;
 }
 /* ---- DMA source pages ---- */
-enum { DC_DMA_PVR, DC_DMA_AICA }; enum { DC_DMA_TA, DC_DMA_VRAM64, DC_DMA_VRAM32, DC_DMA_YUV }; enum { DC_DMA_FREE_SRC = 1 };
+enum { DC_DMA_PVR, DC_DMA_AICA }; enum { DC_DMA_TA, DC_DMA_VRAM64, DC_DMA_VRAM32, DC_DMA_YUV }; enum { DC_DMA_FREE_SRC = 1, DC_DMA_CLEAN = 2 };
 typedef uint32_t dc_dma_ticket; typedef void (*dc_dma_cb)(void *);
 static struct { uint32_t issued_seq, done_seq; } eng[2]; static int inited = 1;
 static struct { uint32_t rejected, reqs[2]; uint64_t wback_ns, bytes[2]; } dc_dma_stats;

@@ -130,8 +130,23 @@ typedef struct {
 } engine_t;
 static engine_t eng[DC_DMA_NENGINES];
 #ifndef DC_NOSTATS
-static uint64_t model_end;                      /* when the PVR queue would be empty at 4 ns per byte (Flycast: at once); 0: waited for */
+/* Flycast ends a PVR DMA in its start write: no wait for one shows there. The model gives each 5 ns a byte (200 MB/s) on a clock
+ * that every modelled wait moves on; on a console, where the real wait has passed when this is asked, it adds next to nothing. */
+static uint64_t model_end, model_off, model_t[64];
+static void model_wait(dc_dma_ticket t) {
+    if (!t || eng[DC_DMA_PVR].issued_seq - t >= 64u) return;
+    const uint64_t now = timer_ns_gettime64() + model_off, e = model_t[t & 63];
+    if (e > now) { model_off += e - now; dc_dma_stats.model_us += (uint32_t)(e - now) / 1000u; }
+}
 #endif
+/* A transfer that lost data is not passed over: the queue stops, with its registers kept (dc_dma_diag), whoever waits for it waits, and
+ * the hang report comes. Only on a machine that has ended STOP_AFTER of them as the manual says (TCR2 0, no TA error): a console
+ * that reads otherwise than documented is counted, not stopped. */
+#define STOP_AFTER 256u
+#define ISTERR (*(volatile uint32_t *)0xA05F6908u)   /* writing a bit clears it */
+#define TA_ERR 0x30u                        /* TA: FIFO overflow, illegal parameter */
+static uint32_t dma_clean;
+static volatile uint8_t dma_stop;
 static void *volatile freeq[QN];
 static volatile uint32_t free_head, free_tail;
 static int inited;
@@ -147,12 +162,15 @@ static void irq_done(void *data) {                    /* interrupt context */
          * moved it, those before included. */
         static uint8_t moves;
         const uint32_t sar = *(volatile uint32_t *)0xFFA00020u & 0x1FFFFFFFu, tcr = *(volatile uint32_t *)0xFFA00028u;
-        if (!tcr && sar == r->src_pa + r->len) {
+        const uint32_t err = r->kind == DC_DMA_TA ? ISTERR & TA_ERR : 0;
+        if (!tcr && !err && dma_clean < STOP_AFTER) dma_clean++;
+        if (!tcr && !err && sar == r->src_pa + r->len) {
             if (!moves) { moves = 1; dc_dma_stats.end_bad += dc_dma_stats.end_start; dc_perf_vf[DCV_DMA] += dc_dma_stats.end_start; }
-        } else if (!tcr && sar == r->src_pa && !moves) dc_dma_stats.end_start++;
+        } else if (!tcr && !err && sar == r->src_pa && !moves) dc_dma_stats.end_start++;
         else {
             dc_dma_stats.end_bad++; dc_perf_vf[DCV_DMA]++;   /* (no printf in the interrupt: ta_texchk.h prints it) */
-            dc_dma_stats.end_sar = sar - r->src_pa; dc_dma_stats.end_tcr = tcr; dc_dma_stats.end_len = r->len;
+            dc_dma_stats.end_sar = sar - r->src_pa; dc_dma_stats.end_tcr = tcr; dc_dma_stats.end_len = r->len; dc_dma_stats.end_err = err;
+            if ((tcr || err) && dma_clean >= STOP_AFTER) { dma_stop = 1; return; }
         }
     }
     if (r->last) {
@@ -179,6 +197,7 @@ static void engine_start(int e) {
     req_t *r = &E->q[E->head % QN];
     int rc;
     DC_CRUMB(e == DC_DMA_PVR ? CR_PVRDMA : CR_AICADMA, r->src_pa | (uint32_t)r->kind << 29, r->dst ^ r->len << 20);
+    if (e == DC_DMA_PVR && r->kind == DC_DMA_TA) { const uint32_t x = ISTERR & TA_ERR; if (x) { if (x & ~dc_dma_stats.err_out) dc_perf_vf[DCV_DMA]++; dc_dma_stats.err_out |= x; ISTERR = x; } }
     if (e == DC_DMA_PVR)
         rc = pvr_dma_transfer((const void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, pvr_kind[r->kind],
                               false, irq_done, (void *)(uintptr_t)e);
@@ -196,6 +215,8 @@ int dc_dma_diag(char *b, int n) {
         o += snprintf(b + o, (size_t)(n - o), "%sdma%c b%d q%lu s%d", e ? " " : "", e ? 'A' : 'P', E->busy,
                       (unsigned long)(E->tail - E->head), E->stalled);
     }
+    if (o < n && (dma_stop || dc_dma_stats.err_out)) o += snprintf(b + o, (size_t)(n - o), " %s%lx/%lx/%lx/%lx", dma_stop ? "STOP" : "e", (unsigned long)dc_dma_stats.end_sar,
+                      (unsigned long)dc_dma_stats.end_tcr, (unsigned long)dc_dma_stats.end_err, (unsigned long)dc_dma_stats.err_out);
     return o;
 }
 
@@ -263,6 +284,14 @@ static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind,
 }
 
 int dc_dma_busy(int e) { return eng[e].head != eng[e].tail; }
+int dc_dma_ta_busy(void) {
+    const engine_t *E = &eng[DC_DMA_PVR];
+    int r = 0;
+    const irq_mask_t m = irq_disable();
+    for (uint32_t i = E->head; i != E->tail; i++) r |= E->q[i % QN].kind == DC_DMA_TA;
+    irq_restore(m);
+    return r;
+}
 /* perf line (dc_hud.c); k: cause of a wait for the PVR engine, the request it began with */
 static int wait_kind(const engine_t *E) { const uint8_t k = E->q[E->head % QN].kind; return k == DC_DMA_TA ? DCW_TA : DCW_UPL; }
 static void wait_add(int e, int k, uint64_t ns) {
@@ -292,12 +321,12 @@ void dc_dma_fifo(void) {
     while (TA_FREE < 8u || (FIFO_STATUS & FIFO_SH4)) if (timer_ns_gettime64() - t0 > 1000000u) { dc_dma_stats.sq4_fifo_stuck++; break; }
 }
 void dc_dma_sq(uint32_t pa) {
-    const int ta = !(pa & 0x01000000u), port = (pa & 0x1C000000u) == 0x10000000u;
+    const int port = (pa & 0x1C000000u) == 0x10000000u;
     if (!irq_inside_int()) { sq_port = (uint8_t)port; sq_thd = thd_get_current(); }   /* before the look at the queue */
     if (!port) return;
-    (void)ta;
-    DC_STAT(dc_dma_stats.sq4++; if (model_end && timer_ns_gettime64() < model_end) dc_dma_stats.sq4_model[ta != 0]++; model_end = 0);
+    DC_STAT(dc_dma_stats.sq4++);
     if (dc_dma_busy(DC_DMA_PVR) && !irq_inside_int()) { dc_dma_stats.sq4_wait++; engine_idle(DC_DMA_PVR); }
+    DC_STAT(if (!irq_inside_int()) model_wait(eng[DC_DMA_PVR].issued_seq));
     dc_dma_fifo();
 }
 
@@ -308,7 +337,7 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
     uint64_t t0 = timer_ns_gettime64();
     for (size_t o = 0, c; o < len; o += c) if (dc_dma_phys((const uint8_t *)src + o, &c) == 0xFFFFFFFFu || !c) break;   /* pinned first: a page
                                                  * that left and came back after the write-back would have dirty lines again */
-    dc_dma_wback(src, len);
+    if (!(flags & DC_DMA_CLEAN)) dc_dma_wback(src, len);
     dc_dma_stats.wback_ns += timer_ns_gettime64() - t0;
     dc_dma_ticket seq = ++eng[e].issued_seq;
     if (!seq) seq = ++eng[e].issued_seq;        /* 0 is reserved */
@@ -334,7 +363,7 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
     }
     dc_dma_stats.reqs[e]++; dc_dma_stats.bytes[e] += (uint32_t)len;
 #ifndef DC_NOSTATS
-    if (e == DC_DMA_PVR) { const uint64_t now = timer_ns_gettime64(); model_end = (model_end > now ? model_end : now) + len * 4ull; }
+    if (e == DC_DMA_PVR) { const uint64_t now = timer_ns_gettime64() + model_off; model_end = (model_end > now ? model_end : now) + len * 5ull; model_t[seq & 63] = model_end; }
 #endif
     return seq;
 }
@@ -366,8 +395,7 @@ int dc_dma_done(int e, dc_dma_ticket t) { return (int32_t)(eng[e].done_seq - t) 
 dc_dma_ticket dc_dma_last(int e) { return eng[e].issued_seq; }
 
 void dc_dma_wait(int e, dc_dma_ticket t) {
-    DC_STAT(if (e == DC_DMA_PVR && t && t == eng[e].issued_seq) model_end = 0);   /* (t 0: no wait) */
-    if (!t || dc_dma_done(e, t)) { run_deferred(); return; }
+    if (!t || dc_dma_done(e, t)) { DC_STAT(if (e == DC_DMA_PVR) model_wait(t)); run_deferred(); return; }
     const int k = wait_kind(&eng[e]);
     uint64_t t0 = timer_ns_gettime64();
     dc_dma_stats.waits++;
@@ -381,6 +409,7 @@ void dc_dma_wait(int e, dc_dma_ticket t) {
         dc_dma_stats.wait_ns += w;
         wait_add(e, k, w);
     }
+    DC_STAT(if (e == DC_DMA_PVR) model_wait(t));
     run_deferred();
 }
 void dc_dma_wait_all(void) { for (int e = 0; e < DC_DMA_NENGINES; e++) dc_dma_wait(e, eng[e].issued_seq); }

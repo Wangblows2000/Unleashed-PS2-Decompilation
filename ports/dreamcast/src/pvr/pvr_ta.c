@@ -68,11 +68,31 @@ static void ta_sets(void) {
 void ta_init(void) {
     ta_sets();
     dc_dma_init();
+#ifdef __sh__
+    if ((uintptr_t)ta_pool >> 29 != 4) { printf("PVR-TA: the pool is not in P1 (%p): the DMA needs memory that stays\n", (void *)ta_pool); arch_abort(); }
+#endif
     pool_reset();
     ta_ovf = 0;
     printf("PVR-TA: chip revision %lx, system bus %lx\n", (unsigned long)(PVR_GET(PVR_REVISION) & 0xFFFF), (unsigned long)(*(volatile uint32_t *)0xA05F689Cu & 0xFF));   /* (also in the hang report) */
 }
 uint32_t ta_lim = TA_NCHUNKS;
+/* The CPU goes on while the TA DMA of a spill runs; a released chunk may still be its source. ta_grow, the only place that hands out a
+ * chunk, waits for the last transfer that reads it: ta_tk[] (0: none). Whose turn a chunk is, is decided as if the transfer were over
+ * (ta_release), so the pictures do not depend on its speed. */
+static dc_dma_ticket ta_tk[TA_NCHUNKS];
+#ifndef DC_NOSTATS
+static uint32_t ck_sum[TA_NCHUNKS], ck_n;   /* a few lines of each chunk of a spill as sent: until it is handed out again nobody may write it */
+static uint8_t ck_on[TA_NCHUNKS];
+static uint32_t ck_lines(uint32_t c) {
+    const uint32_t *p = (const uint32_t *)(const void *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5))) + 8u * (c * 7u % (TA_CHUNK / 4));
+    uint32_t h = 0;
+    for (uint32_t i = 0; i < 4; i++, p += 8 * (TA_CHUNK / 4)) for (int k = 0; k < 8; k++) h = (h << 5 | h >> 27) + p[k];
+    return h;
+}
+#endif
+static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c);
+static void bus_free(const char *what);
+static void ta_sync(void);
 uint32_t *ta_grow(int l) {
     uint32_t c;
     if (ta_used - ta_nfree >= ta_lim) return NULL;          /* the streamed scene's budget (ta_free_chunks) */
@@ -82,6 +102,11 @@ uint32_t *ta_grow(int l) {
     ta_chunk[l][ta_cnt[l] >> TA_CHUNK_SHIFT] = (uint16_t)c;     /* ta_cnt[l] is a multiple of TA_CHUNK here */
     uint32_t *p = (uint32_t *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5)));
     ta_wp[l] = p; ta_we[l] = p + 8 * TA_CHUNK;
+    if (ta_tk[c]) {
+        dc_dma_wait(DC_DMA_PVR, ta_tk[c]);
+        DC_STAT(if (ck_on[c] && ck_lines(c) != ck_sum[c]) guard_line(++ck_n, "pool chunk written while the DMA reads it", c, (uint32_t)l, ta_tk[c]));
+        ta_tk[c] = 0;
+    }
     return p;
 }
 
@@ -170,6 +195,7 @@ static void ta_set0(uint32_t rtt, uint32_t rw, uint32_t rh) {
 #else
     (void)rtt; (void)rw; (void)rh;
 #endif
+    bus_free("TA registers written beside its DMA");
     const int o = irq_disable();
     pvr_state.ta_target = 0;
     pvr_sync_reg_buffer();
@@ -209,6 +235,7 @@ static void opb_unit(void) {                /* ta_open, for every scene */
 }
 uint32_t ta_opb_sent(void) {
     if (opb_sh < 0) return 0;
+    ta_sync();                              /* what is still on its way is not in the register: the bound would be too low */
     const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << opb_sh;
     return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
 }
@@ -479,8 +506,8 @@ static void chk_open(uint32_t rt, uint32_t bytes, uint32_t pitch) {   /* render 
     ck.nv = 0; ck.vbytes = 0; ck.sprite = 0; ck.unit_tris = 0; ck.ovf = ck.ptrs = 0;
 }
 static void chk_list_end(int l, int keep_open) {
-    if (ck.on) { const uint32_t r = ta_opb_sent(); if (r > ck.reg) ck.reg = r; }   /* list still open: this scene's */
     if (!ck.on || keep_open) return;
+    { const uint32_t r = ta_opb_sent(); if (r > ck.reg) ck.reg = r; }   /* list still open: this scene's */
     if (ck.nv) { guard_line(++gc_strip, "list ends inside a strip", (uint32_t)ck.nv, (uint32_t)l, 0); chk_unit_close(l); ck.nv = 0; }
 }
 static void chk_pass(void) {                          /* a pass has ended: its overflow words and object pointers */
@@ -551,31 +578,58 @@ static void chk_frame(void) {
 
 /* TA ranges >= TA_DMA_MIN bytes go through the shared DMA queue (src/dma: SH-4 DMAC ch2, FIFO with texture uploads);
  * smaller ones by store queues. Queued TA transfers reach the TA in submission order, so consecutive DMA ranges are
- * not waited for; anything written to the TA by the CPU (SQ range, pvr_list_finish) first waits for the last one. */
+ * not waited for; anything written to the TA by the CPU (SQ range, pvr_list_finish) first waits for the last one.
+ * A list that stays open (ta_send_list keep_open: a spill) is not waited for at all: the chunks are (ta_grow), and the next
+ * pvr_list_begin (dc_dma_sq). Its rest under TA_DMA_MIN then goes by DMA too, up to TA_TAILS times a call (an interrupt each). The pool's
+ * lines are written back before the first transfer of a run starts. A long run goes in parts, the first of TA_PART chunks: they are the
+ * first to be handed out again (ta_release sorts them), so what comes next need not wait for the whole run. */
 #define TA_DMA_MIN 4096u
+#define TA_TAILS 4u
+#define TA_PART 2u                          /* chunks; then 4 times as many, then the rest */
 static dc_dma_ticket ta_pending;
+static uint32_t ta_tails;                   /* small transfers this call may still send by DMA */
+static void bus_free(const char *what) {    /* dev builds: is a TA DMA running where none may? */
+#ifndef DC_NOSTATS
+    static uint32_t n;
+    if (dc_dma_ta_busy()) guard_line(++n, what, (uint32_t)ta_pending, dc_dma_last(DC_DMA_PVR), 0);
+#else
+    (void)what;
+#endif
+}
 static void ta_sync(void) {
     if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); dc_dma_fifo(); ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
+    bus_free("TA written beside its DMA");
 }
-static void send_bytes(const uint8_t *src, uint32_t bytes) {
-    ta_cur.bytes += bytes; ta_cur.xfers++;
-    if (ta_mode == TA_SUBMIT_DMA && bytes >= TA_DMA_MIN) {
-        dc_dma_ticket t = dc_dma_pvr(src, 0, bytes, DC_DMA_TA, 0, NULL, NULL);   /* writes the range back from cache */
-        if (t) { ta_pending = t; ta_cur.dma_xfers++; return; }
-        /* rejected: store queues keep the frame complete */
+/* n entries from entry `off` of pool chunk c on, chunks that follow each other */
+static void send_run(uint32_t c, uint32_t off, uint32_t n, int open) {
+    const uint8_t *src = ta_pool + (c << (TA_CHUNK_SHIFT + 5)) + (off << 5);
+    uint32_t a = 0, part = TA_PART;
+    ta_cur.bytes += 32 * n; ta_cur.xfers++;
+    if (ta_mode == TA_SUBMIT_DMA && (32 * n >= TA_DMA_MIN || (open && ta_pending && ta_tails && ta_tails--))) {
+        dc_dma_wback(src, 32 * n);
+        while (a < n) {
+            uint32_t e = part * TA_CHUNK - off;
+            if (!open || e > n || part > 5 * TA_PART) e = n;
+            const dc_dma_ticket t = dc_dma_pvr(src + 32 * a, 0, 32 * (e - a), DC_DMA_TA, DC_DMA_CLEAN, NULL, NULL);
+            if (!t) break;                  /* rejected: store queues keep the frame complete */
+            for (uint32_t k = (off + a) >> TA_CHUNK_SHIFT; k <= (off + e - 1) >> TA_CHUNK_SHIFT; k++) { ta_tk[c + k] = t; DC_STAT(if ((ck_on[c + k] = (uint8_t)open)) ck_sum[c + k] = ck_lines(c + k)); }
+            ta_pending = t; ta_cur.dma_xfers++;
+            a = e; part *= 5;
+        }
+        if (a == n) return;
     }
     ta_sync();
-    pvr_prim(src, bytes);
+    pvr_prim(src + 32 * a, 32 * (n - a));
 }
 /* Entries [s,e) of list l: one transfer per run of chunks that follow each other in the pool. */
-static void send_range(int l, uint32_t s, uint32_t e) {
+static void send_range(int l, uint32_t s, uint32_t e, int open) {
     while (s < e) {
-        uint32_t c = ta_chunk[l][s >> TA_CHUNK_SHIFT], n = TA_CHUNK - (s & (TA_CHUNK - 1));
-        const uint8_t *src = ta_pool + (c << (TA_CHUNK_SHIFT + 5)) + ((s & (TA_CHUNK - 1)) << 5);
+        const uint32_t c0 = ta_chunk[l][s >> TA_CHUNK_SHIFT], off = s & (TA_CHUNK - 1);
+        uint32_t c = c0, n = TA_CHUNK - off;
         while (s + n < e && ta_chunk[l][(s + n) >> TA_CHUNK_SHIFT] == ++c) n += TA_CHUNK;
         if (n > e - s) n = e - s;
-        CHK_ENTRIES(l, src, n);
-        send_bytes(src, 32 * n);
+        CHK_ENTRIES(l, ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
+        send_run(c0, off, n, open);
         s += n;
     }
 }
@@ -624,6 +678,7 @@ int ta_pass_begin(void) {
     }
     const uint32_t lim = pass_bins(ta_pass + 1) - 32u, pos = PVR_GET(PVR_TA_OPB_POS), vpos = PVR_GET(PVR_TA_VERTBUF_POS);
     if (opb_sh >= 0 && pos << opb_sh > lim) { guard_line(++g_over, "object pointers reach the next pass's bins", pos << opb_sh, lim, ta_pass); return 0; }
+    bus_free("TA registers written beside its DMA");
     ta_pass++; ta_cur.passes++;
     pvr_state.lists_transferred = 0; pvr_state.lists_closed = 0;
     PVR_SET(PVR_TA_OPB_END, lim);
@@ -696,18 +751,19 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     ta_cur.lbytes[l] -= b0;
     ta_depths(l, seg, nseg, keep_open);     /* before any byte of the list goes, and before the store queues are locked */
     pvr_list_begin(list_id[l]);             /* same list still open: continues it (store queues locked again) */
+    ta_tails = TA_TAILS;
     uint32_t rs = 0, re = 0; int open = 0;
     for (int i = 0; i < nseg; i++) {
         uint32_t s = seg[i].s[l], e = seg[i].e[l];
         if (e <= s) continue;
         if (open && s == re) { re = e; continue; }     /* adjacent: one transfer */
-        if (open) send_range(l, rs, re);
+        if (open) send_range(l, rs, re, keep_open);
         rs = s; re = e; open = 1;
     }
-    if (open) send_range(l, rs, re);
-    ta_sync();
+    if (open) send_range(l, rs, re, keep_open);
+    if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
-    if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again */
+    if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */
     else pvr_list_finish();                 /* blank header if empty + end-of-list */
     if (keep_open) ta_cur.submit_ns += DC_STAT_NS() - t0;   /* outside ta_open..ta_close timing */
     ta_cur.lbytes[l] += ta_cur.bytes;

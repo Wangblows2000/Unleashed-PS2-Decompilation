@@ -30,7 +30,7 @@ destination it returns once the queue and the FIFO (SB_TFREM, SB_FFST) are empty
 first when another thread set the queues to that port last, so no DMA starts inside its burst (`sq4_hold`). Before, a
 texture pack record under 4 KiB could go out by store queues behind larger records still on their way by DMA (0 cases in a
 Spagonia day load and run, so not the cause of the 23 December photos). Flycast finishes a
-DMA in its start write, so only the "TEXCHK:" line's model (nobody waited, 250 MB/s) shows there what the old code overlapped. A refused request (unmapped page)
+DMA in its start write, so waits for one never show there; the "TEXCHK:" line gives them as if a DMA took 5 ns a byte (`model_wait`). A refused request (unmapped page)
 waits for its queued part and completes its ticket. irq_done compares SAR2 / TCR2 with the request's end (`end_bad`). Flycast never
 moves SAR2: "still at the start" is counted apart (`end_start`) until one DMA has moved it, and as wrong from then on, those before included.
 Test: tests/mem/vramtest.c.
@@ -46,6 +46,33 @@ KOS facts found while building this (relevant to every agent):
   physical address as `addr & 0x1FFFFFFF`. For PS2-original addresses (P0, UTLB-mapped by dc_psmem) that is wrong:
   translate with `dc_dma_phys()` and pass the P2 alias `0xA0000000 | phys`.
 - `cdrom_read_sectors()` is PIO (`cdrom_read_sectors_ex(.., false)`).
+
+## What the CPU may do while channel 2 runs (hw-pwait 2026-12-23)
+Since then the CPU writes on while the lists of a spill go to the TA (docs/PVR.md, "The CPU does not wait for a spill"). Sources: *SA* =
+Dreamcast/Dev.Box System Architecture, 99/09/03. The same prohibitions stand after each kind of ch2 transfer (texture, YUV, display list).
+
+| Access | Where | Rule | Source, how it is kept |
+|---|---|---|---|
+| CPU burst (store queue) to 0x10000000-0x13FFFFE0: TA, YUV, texture port | `pvr_prim`, `pvr_list_begin / finish`, `pvr_sq_set32` (KOS pvr_scene.c, pvr_dma.c), `pvr_txr_load` (gs_pvr.c `rec_vram`, blob texture; dc_tex.c), `sq_set32` / `dc_sq_copy` (dc_movie.c) | **forbidden**, waits | SA 2.2 TA FIFO; "could result in the loss of some data". One place: `__wrap_mmu_set_sq_addr` -> `dc_dma_sq` (queue and FIFO empty). Inside one `sq_lock`: `ta_sync` before the only burst (`send_run`) and before a list ends |
+| Another ch2 transfer; writes to SAR2, DMATCR2, CHCR2, SB_C2DSTAT / LEN / ST, SB_LMMODE | dc_dma.c `engine_start` | **forbidden**, waits | SA, same list. One queue, started by the end interrupt; no other user of the channel in the link; LMMODE written at init only |
+| TA registers (TA_LIST_INIT / CONT, OL_BASE, limits) during a TA transfer | pvr_ta.c `ta_pass_begin`, `ta_set0`; KOS `pvr_sync_reg_buffer` (render start in the list interrupt) | **forbidden**, waits | used by the transfer. All come after the lists have ended, and a list ends only after `ta_sync`. Dev builds check (`bus_free`) |
+| *Reading* the TA's position (TA_NEXT_OPB) in an open list | pvr_ta.c `ta_opb_sent` | waits | not forbidden, but it lags behind what was sent, and the pointer bound (`opb_ok`) would come out too low: lost triangles. `ta_sync` first; by then the transfer is long over |
+| RAM the transfer reads: TA pool chunks | every writer of the pool, `movca.l` ones too | **forbidden**, waits | DMA does not see the cache. `ta_grow` alone hands out chunks and waits for the chunk's ticket. A line belongs to one entry, a chunk is 4 KiB: none is shared. Written back before the first transfer of the run starts. A `movca.l` in a chunk not handed out is an error even if nothing is stored: the line is dirty and will be written back |
+| RAM the transfer reads: texture sources | `rec_vram` | waits or pinned | as before: `sync`, or pages pinned for 3 s (ANON); the TA pool is resident .bss in P1 and has no pages (checked at boot) |
+| VRAM by CPU, 0x04 / 0x05 / 0xA4 / 0xA5: L2 code pages (dc_cold.c), dc_zvram.c, dc_zram.c, tile matrix (`multi_write`), perf line and event rows (dc_hud.c in the vblank interrupt, dc_crumb.c), hang report (dc_hwwatch.c), texture check | | free, slower | SA 2.6.1: with all DMAs running "the CPU can still freely access those areas which it is normally permitted to access"; it shares the bus. 32-byte bursts as Table 2-1 wants (dc_vramrd.h); the overlays write 1 to 4 bytes through the 32-bit area, as before. What the *render* reads is another matter (retirement clock) |
+| PVR registers that no transfer uses: palette RAM, fog colour, stride, clip value, FB_R / SPG, STARTRENDER | gs_pvr.c, KOS `pvr_irq` / `vid` | free | SA 2.6.1; palette units: by the retirement clock |
+| Store queues to other areas (sound RAM: `spu_memload_sq`, `snd_stream`) | aica_*.c, dc_rna.c, KOS | free | the prohibited range is 0x10-0x13; the DMAC does not use the store queues |
+| Sound registers and RAM by CPU (KOS `g2_lock`) | aica_*.c, KOS spu / sound | free, may wait | KOS spins there, interrupts off, until SB_FFST shows the SH-4 side's FIFO empty. Whether that bit is set while a ch2 transfer passes is not documented: at worst the call waits for the transfer that runs (0.8 ms), as the sound threads could before. No deadlock: the transfer ends without the CPU. With a dead TA it would hold off the hang report too: open, as before |
+| G2 (AICA), G1 (GD-ROM), Maple DMA | KOS, dc_disc.c | free, slower | SA 2.6.1: ch2 and all root bus DMAs may run at once |
+
+**A transfer that loses data ends in the hang report.** One that never ends: whoever needs it waits, without a limit, and the report comes after
+10 s with DMAOR, CHCR2, TCR2, C2DST, the queue, SB_ISTERR. One that ends with TCR2 not 0, or with a TA error raised while it ran (SB_ISTERR 0x20 FIFO
+overflow, 0x10 illegal parameter): the queue stops there on purpose, its line in the report reads `STOP<SAR2 - start>/<TCR2>/<TA error>/<TA errors
+outside a DMA>` (the TA may raise one just after a transfer's end: it comes there, and once into field X `e`). Only on a machine that has ended 256 transfers in a row the documented way before; until then it is counted (field X `e`). SB_ISTERR 0x04 / 0x08
+(vertex or pointer memory full) are not the transfer's and stay in the report's E. Test: tests/pvr/ta_dma.sh.
+
+**Bus.** SB_C2DMAXL stays at its default (bursts of 128 bytes, the CPU goes between them). 800 KB are 6,400 bursts of about 28 bus clocks: 1.8 ms of a
+33 ms update in which a cache miss waits its turn. Estimate: 0.7 to 1.8 ms of the 3 to 8 ms no longer waited come back as a slower CPU.
 
 ## Emulator model (why some numbers below are not hardware numbers)
 flycast (`~/src/flycast`, core/hw/sh4/sh4_cycles.cpp, sh4/modules/dmac.cpp, aica/aica_if.cpp):
