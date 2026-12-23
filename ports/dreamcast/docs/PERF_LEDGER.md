@@ -94,3 +94,15 @@ gdi PROF=1 NOSTATS=1 (no dev TA checker), dragon_road_a1.pad, stock 16 MiB, GD-R
 |---|---|---|---|
 | before, f88a662d (dir0) | 113.1 (260) | no-clip kernels 5.74, TA conversion + batch glue 8.93 | |
 | A1: 6acba9e3 batches of a native packet run together, native MSCAL 0 of the no-clip programs (dir1) | 103.5 (275) | 5.58, 8.04: about -1.0 ms | sdviewrun_dr_nc_n3 / corpus_nc_n3 (SH-4, Flycast): TA entries, registers, last batch in VU memory, GIF: 0 of 285 / 114 meshes differ from batch by batch; harness 1748 -> 1077 ns/vertex; ncinit_eq: 20,000 inits, 0 differ |
+
+## Native strips (hw-strip 71e04f27f against a6bed73e9; PROF=1 NOSTATS=1, console cost model, busy ms per update)
+| scene | base | native | change | compared |
+|---|---|---|---|---|
+| Dragon Road, run (>= 15,000 vertices) | 196.0 | 144.1 | -51.8 +- 2.1 | 132 pairs of equal game state |
+| Dragon Road, rest (start, standing) | 65.8 | 44.1 | -20.0 +- 0.3 | 84 pairs |
+| tutorial, run | 118 | 76 | -40.8 +- 0.8 | medians of 87 updates; states never equal: not paired |
+| night 0x3C | 134 | 102 | -33.4 +- 0.6 | medians of 148 updates; not paired |
+
+Harness (cachesim, stub gs_pvr), cycles per TA entry: 6acba9e3 168, c7a466da 152, skinned lit 225; camera inside the meshes (dr_in: cuts) 530.
+0cf7ec3a7 measured 5 ms less in Dragon Road and 2 at night, but drew the tutorial's ground wrong and sent vertices beyond the GS range: not valid.
+Not run on a console.
