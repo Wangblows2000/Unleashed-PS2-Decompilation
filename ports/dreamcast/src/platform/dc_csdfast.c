@@ -27,6 +27,16 @@
  *   +0xC, +0x3C, +0x40, +0x10 (dt != 0), +0x14, clears +0x38; runs the tracks (func_00289B00 per anim+0x24 entry,
  *   inside func_0028D560 / 0028D5D0 with parent+0x7C saved and restored) when bit 4, or bit 2 without bit 1, or +0x8
  *   clear; +0x8 = 1, cleared by any track whose +0x8 comes back 0. v0 as the translation (getters keep v0).
+ *   Not the original (hw-game): a parent that is a cast of another scene keeps its dirty bits forever in the original
+ *   (a finished cast is skipped with the bits of its last draw), so a scene under it is redrawn on every pass; gf_csd_cast
+ *   no longer sets bits for a redraw that changes nothing, so that case and a new parent are asked for here: +0x84 of
+ *   the parent (a cast's back pointer to its entry; the scene's own pattern node, 00280F70, has none) -> bit 4 and 0x78000.
+ * func_00287DA0 (scene, u32) hide word +0x28, func_00287E30 (scene; f12, f13) position +0x2C / +0x30, func_00287EE0
+ *   (scene; f12, f13) scale +0x38 / +0x3C, func_00287F60 (scene, u32 *) colour +0x44: setters of the scene's pattern node
+ *   (CsdmScene_GetOrCreateMotionPattern: scene+0xAC, made on first use) that clear the channel's done bit and 0x80000 in
+ *   +0x7C, on which 00280F70 recomputes the node and marks it dirty: every cast of the scene is drawn again. The HUD sets
+ *   its alpha every update. Here an equal value is no change (the done bit stays as it is), so the scene
+ *   stays as drawn.
  * b105 DR PROF (windows 10-12, self): 0028A0A0 0.19 ms/frame, 002896A0 0.16, 0028C620 0.09. */
 #include <stdint.h>
 #include <string.h>
@@ -164,7 +174,9 @@ uint32_t __wrap_func_002896A0(CS_ARGS) {
         CS_PAIR(xb, yb, 0x28, t_)
         (void)t_;
     }
-    if (CS_R32(s5 + 0x14) != s2 || (s2 && (CS_R32(s2 + 0x7C) & 0x8000))) s1 |= 4;
+    /* parent link: a cast of another scene (+0x84 = its entry) or a new parent = everything below is redrawn */
+    const uint32_t all = s2 && (CS_R32(s5 + 0x14) != s2 || CS_R32(s2 + 0x84)) ? 0x78000u : 0;
+    if (CS_R32(s5 + 0x14) != s2 || all || (s2 && (CS_R32(s2 + 0x7C) & 0x8000))) s1 |= 4;
     if (f20 * CS_F32(s5 + 0x10) < 0.0f) s1 |= 2;
     memcpy(&u, &f21, 4); CS_R32(s5 + 0xC) = u;
     CS_R32(s5 + 0x3C) = s3;
@@ -176,7 +188,7 @@ uint32_t __wrap_func_002896A0(CS_ARGS) {
         if (!(s1 & 2) && CS_R32(s5 + 8)) return v0;
     }
     uint32_t saved = 0;
-    if (s2) { saved = CS_R32(s2 + 0x7C); v0 = func_0028D560(s2); }
+    if (s2) { saved = CS_R32(s2 + 0x7C); v0 = func_0028D560(s2); if (all) CS_R32(s2 + 0x7C) = CS_R32(s2 + 0x7C) | all; }
     CS_R32(s5 + 8) = 1;
     for (int32_t s0 = 0; s0 < (int32_t)CS_R32(s4 + 0x24); s0++) {
         const uint32_t o16 = (uint32_t)s0 << 4;
@@ -188,4 +200,31 @@ uint32_t __wrap_func_002896A0(CS_ARGS) {
     }
     if (s2) { CS_R32(s2 + 0x7C) = saved; func_0028D5D0(); v0 = saved; }
     return v0;
+}
+
+uint32_t CsdmScene_GetOrCreateMotionPattern(uint32_t);
+static inline uint32_t cs_pattern(uint32_t scene) {
+    const uint32_t r = CS_R32(scene + 0xAC);
+    return r ? r : CsdmScene_GetOrCreateMotionPattern(scene);
+}
+static inline uint32_t cs_bits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+static inline uint32_t cs_put(uint32_t r, uint32_t off, uint32_t v, uint32_t off2, uint32_t v2, uint32_t bits) {
+    const uint32_t n = CS_R32(r + 0xC);
+    if (CS_R32(n + off) == v && CS_R32(n + off2) == v2) return r;
+    CS_R32(n + off) = v; CS_R32(n + off2) = v2;
+    CS_R32(n + 0x7C) = CS_R32(n + 0x7C) & ~(bits | 0x80000u);
+    return r;
+}
+uint32_t __wrap_func_00287DA0(uint32_t a0, uint32_t a1) { return cs_put(cs_pattern(a0), 0x28, a1, 0x28, a1, 1u); }
+uint32_t __wrap_func_00287F60(uint32_t a0, uint32_t a1) {
+    const uint32_t r = cs_pattern(a0), v = CS_R32(a1);
+    return cs_put(r, 0x44, v, 0x44, v, 0x80u);
+}
+uint32_t __wrap_func_00287EE0(uint32_t a0, float x, float y) {
+    return cs_put(cs_pattern(a0), 0x38, cs_bits(x), 0x3C, cs_bits(y), 0x30u);
+}
+uint32_t __wrap_func_00287E30(uint32_t a0, float x, float y) {   /* func_0028F5D0: layout units, minus the origin */
+    x = x * CS_F32(0x008813C8u); y = y * CS_F32(0x008813CCu);
+    x = x - CS_F32(0x008813D0u); y = y - CS_F32(0x008813D4u);
+    return cs_put(cs_pattern(a0), 0x2C, cs_bits(x), 0x30, cs_bits(y), 6u);
 }

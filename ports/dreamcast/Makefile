@@ -195,7 +195,8 @@ GAME_WRAPS += func_00167170
 GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
-GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0
+# and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
+GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
 # ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078
 GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078
@@ -497,6 +498,9 @@ test-host: th-gspacket
 # CSD native exact replacements (src/platform/dc_csdfast.c) == the translated originals (bin2asm + mips2c, game masks)
 th-csdfast:
 	sh tests/asm_c/test_csdfast.sh
+th-csdscene:   # what the CSD natives leave out (redraws that change nothing): whole scenes, drawn data against the original
+	sh tests/asm_c/test_csdscene.sh
+test-host: th-csdscene
 test-host: th-csdfast
 # CSD per-node transform native (src/game/asm_c/csd_node_0028A380.cpp) == the decomp units it folds into one
 th-csd-node: ; sh tests/asm_c/test_csd_node.sh

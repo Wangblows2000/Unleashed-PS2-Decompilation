@@ -424,6 +424,11 @@ uint32_t __wrap_func_006093C0(GF_ARGS) {
  *   and !(+0x7C & 0x80000): func_0028A0A0 (all arguments, t0 = a7), dirty bits 0x18000 / 0x28000 / 0x48000 for changed
  *   +0x28 / +0x44 / +0x40, func_0028ACE0 on a +0x40 change, func_0028A7D0 + 0x48000 unless the colour bits 0xF00 are all
  *   set; then func_0028A380 (node, anim, parent, a7) when +0x7C & 0x8000.
+ *   Not the original (draw data only, hw-game): the original marks 0x18000 / 0x48000 on every pass of a node whose
+ *   transform / vertex colour channels are still animated, and a mark redraws the node's whole subtree. Here a mark is
+ *   set only when a channel really changed, or the node was not drawn since its buffers were made (node +0x140 bits 1 /
+ *   2, cleared with the word by the rebuilds 0028E300 / 0028E420; 0028ACE0 carries positions and colours over to its new
+ *   buffers): the skipped redraw would have stored what is there.
  * Same loads / stores / calls in the same order as the translations; the callees get the arguments their argument masks
  * read (build/game/argmask_eff.txt: 0028E290 4, 0028A0A0 8+8, 0028ACE0 3 (+ f14-f19 at this
  * site), 0028A7D0 1, 0028A380 4). Native, the recursion takes flags / depth as plain arguments (no 64 B stack-argument
@@ -464,6 +469,20 @@ static uint32_t gf_csd_push(uint32_t node) {
 uint32_t __wrap_func_0028D560(uint32_t a0) { return gf_csd_push(a0); }
 static void gf_csd_pop(void) { const uint32_t vec = S32(CSD_STK); S32(vec + 4) = S32(vec + 4) - 1; }
 uint32_t __wrap_func_0028D5D0(void) { gf_csd_pop(); return 0; }
+/* func_0028A7D0 (node): the four vertex colours +0x48 into every source quad; here only words that differ are stored.
+ * Returns whether one did. */
+static int gf_csd_vcol(uint32_t n) {
+    const uint32_t st = S32(n + 0x94) ? 20u : 12u;
+    uint32_t s = S32(n + 0x8C) + 8u, d = 0;
+    for (int32_t i = (int32_t)S32(n + 0x88); i > 0; i--)
+        for (uint32_t j = 0; j < 4; j++, s += st) {
+            const uint32_t c = S32(n + 0x48 + 4 * j), x = S32(s) ^ c;
+            if (x) { d |= x; S32(s) = c; }
+        }
+    return d != 0;
+}
+#define CSD_TINTED 2u   /* node +0x140: the drawn colours are current (bit 0 = the original's ready flag) */
+#define CSD_PLACED 4u   /* node +0x140: matrix and drawn positions are current */
 static uint32_t gf_csd_cast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
                             uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19) {
     uint32_t v0 = 0, v1;
@@ -474,22 +493,26 @@ static uint32_t gf_csd_cast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, 
         const uint32_t s2 = S32(a0 + 0x7C);
         if (!(s2 & 0x80000)) {
             const uint32_t s1 = S32(a0 + 0x28), s0 = S32(a0 + 0x44);
+            const uint32_t p0 = S32(a0 + 0x2C), p1 = S32(a0 + 0x30), p2 = S32(a0 + 0x34), p3 = S32(a0 + 0x38), p4 = S32(a0 + 0x3C);
             const float f20 = *(volatile float *)(uintptr_t)(a0 + 0x40);
             const int s7 = (s2 & 0xF00) == 0xF00;
             v0 = func_0028A0A0(a0, a1, a2, a3, t1, t1, t2, t3, GF_FREST);
-            if (!(s2 & 0x200000)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x18000;
+            if (!(s2 & 0x200000) && (!(S32(a0 + 0x140) & CSD_PLACED) || ((p0 ^ S32(a0 + 0x2C)) | (p1 ^ S32(a0 + 0x30)) |
+                    (p2 ^ S32(a0 + 0x34)) | (p3 ^ S32(a0 + 0x38)) | (p4 ^ S32(a0 + 0x3C)))))
+                S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x18000;
             if (s1 != S32(a0 + 0x28)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x28000;
             if (s0 != S32(a0 + 0x44)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x48000;
             const float f0 = *(volatile float *)(uintptr_t)(a0 + 0x40);
             if (!(f20 == f0)) v0 = func_0028ACE0(a0, a1, t1, 0, 0, 0, 0, 0, 0, 0, f14, f15, f16, f17, f18, f19);
-            if (!s7) {
-                v0 = func_0028A7D0(a0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (!s7 && (gf_csd_vcol(a0) || !(S32(a0 + 0x140) & CSD_TINTED)))
                 S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x48000;
-            }
         }
         v1 = S32(a0 + 0x7C);
     }
-    if (v1 & 0x8000) v0 = func_0028A380(a0, a1, t0, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (v1 & 0x8000) {
+        v0 = func_0028A380(a0, a1, t0, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        S32(a0 + 0x140) = S32(a0 + 0x140) | (v1 >> 17 & CSD_TINTED) | (v1 >> 14 & CSD_PLACED);
+    }
     return v0;
 }
 uint32_t __wrap_func_00289F10(GF_ARGS) { return gf_csd_cast(a0, a1, a2, a3, t0, t1, t2, t3, GF_FREST); }
@@ -541,7 +564,7 @@ static uint32_t gf_csd_tree(uint32_t ctx, uint32_t i, uint32_t s, uint32_t s3, u
     }
     const int32_t c2 = (int32_t)S32(S32(s + 0xC) + (i << 3) + 4);
     if (c2 >= 0) v0 = gf_csd_tree(ctx, (uint32_t)c2, s, s3, s4, a5, parent, a7, flags, depth, GF_FREST);
-    S32(node + 0x140) = 1;
+    S32(node + 0x140) = S32(node + 0x140) | 1;
     return v0;
 }
 uint32_t __wrap_func_00289BA0(GF_ARGS) {   /* stack arguments: flags at caller sp+0, depth at sp+8 */

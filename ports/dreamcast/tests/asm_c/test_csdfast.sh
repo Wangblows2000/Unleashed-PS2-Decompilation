@@ -33,11 +33,14 @@ for f in $T/a_*.cpp; do
 done
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 H="tests/asm_c/test_csdfast.cpp $T/m_*.cpp -x c"
-$CXX -o $T/t $H src/platform/dc_csdfast.c
+# the parent-link redraw rule of 002896A0 (whole scenes: tests/asm_c/test_csdscene.sh) taken out: the rest is exact
+sed 's/^    const uint32_t all = .*/    const uint32_t all = 0;/' src/platform/dc_csdfast.c > $T/exact.c
+if cmp -s $T/exact.c src/platform/dc_csdfast.c; then echo "test_csdfast: the parent-link rule is no longer where it is taken out"; exit 1; fi
+$CXX -o $T/t $H $T/exact.c
 $T/t
 neg() {   # neg NAME SED-EXPR: the mutant must fail
-  sed "$2" src/platform/dc_csdfast.c > $T/mut.c
-  if cmp -s src/platform/dc_csdfast.c $T/mut.c; then echo "test_csdfast: negative control ($1) did not apply"; exit 1; fi
+  sed "$2" $T/exact.c > $T/mut.c
+  if cmp -s $T/exact.c $T/mut.c; then echo "test_csdfast: negative control ($1) did not apply"; exit 1; fi
   if $CXX -o $T/m $H $T/mut.c && ! $T/m > $T/mut.out; then echo "test_csdfast: negative control ($1) FAILs as required"
   else echo "test_csdfast: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }

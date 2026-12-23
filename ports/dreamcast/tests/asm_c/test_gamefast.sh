@@ -30,16 +30,26 @@ CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000
 mkdir -p $T/o
 for f in tests/asm_c/test_gamefast.cpp tests/asm_c/test_gamefast_task.cpp $T/m_*.cpp; do b=${f##*/}; $CXX -c -o $T/o/${b%.cpp}.o $f; done
 H="$T/o/*.o -x c"
-$CXX -o $T/t $H src/platform/dc_gamefast.c
+# CSD cast walk: the native skips redraws that change nothing (tests/asm_c/test_csdscene.sh proves that rule on what is
+# drawn); this exact test runs it with the rule taken out, so that everything else equals the original
+cat > $T/csd.sed <<'EOS'
+s/(!(S32(a0 + 0x140) \& CSD_PLACED) || /(1 || /
+s/if (!s7 \&\& (gf_csd_vcol(a0) || !(S32(a0 + 0x140) \& CSD_TINTED)))$/if (!s7) v0 = func_0028A7D0(a0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); if (!s7)/
+s/^        S32(a0 + 0x140) = S32(a0 + 0x140) | (v1 >> 17 .*$//
+s/S32(node + 0x140) = S32(node + 0x140) | 1;/S32(node + 0x140) = 1;/
+EOS
+sed -f $T/csd.sed src/platform/dc_gamefast.c > $T/exact.c
+[ "$(diff src/platform/dc_gamefast.c $T/exact.c | grep -c '^>')" = 4 ] || { echo "test_gamefast: the CSD rule is no longer where csd.sed takes it out"; exit 1; }
+$CXX -o $T/t $H $T/exact.c
 $T/t
 neg() {   # neg NAME TEST SED-EXPR: the mutant must fail (GF_ONLY=TEST runs only that function's test) (a hung mutant times out: caught)
-  sed "$3" src/platform/dc_gamefast.c > $T/mut.c
+  sed "$3" $T/exact.c > $T/mut.c
   if $CXX -o $T/m $H $T/mut.c && ! GF_ONLY=$2 timeout 300 $T/m > $T/mut.out; then echo "test_gamefast: negative control ($1) FAILs as required"
   else echo "test_gamefast: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 pos() {   # pos NAME TEST SED-EXPR: the variant must still pass (an internal limit made tiny exercises its rare path)
-  sed "$3" src/platform/dc_gamefast.c > $T/pos.c
-  if ! cmp -s $T/pos.c src/platform/dc_gamefast.c && $CXX -o $T/p $H $T/pos.c && GF_ONLY=$2 timeout 300 $T/p > $T/pos.out; then echo "test_gamefast: variant ($1) passes"
+  sed "$3" $T/exact.c > $T/pos.c
+  if ! cmp -s $T/pos.c $T/exact.c && $CXX -o $T/p $H $T/pos.c && GF_ONLY=$2 timeout 300 $T/p > $T/pos.out; then echo "test_gamefast: variant ($1) passes"
   else echo "test_gamefast: variant ($1) FAILED"; cat $T/pos.out 2>/dev/null | tail -3; exit 1; fi
 }
 pos "broadphase pending pair calls flushed every 2" a860 's/#define SAP_PEND 64u/#define SAP_PEND 2u/'
