@@ -116,35 +116,45 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
         uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
         if (n > e - s) n = e - s;
         const uint32_t m = n < run ? n : run;
-        const uint32_t *p = ta_entry(l, s + (n - m) / 2);
+        const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
         const uint16_t k = (uint16_t)(4u * n / m);                  /* quarter pointers a sampled one stands for */
-        uint32_t t = 0; int nv = 0;
-        float x0 = 0, y0 = 0, x1 = 0, y1 = 0, qx = 0, qy = 0;       /* box; previous vertex */
-        for (uint32_t i = 0; i < m; i++, p += 8) {
+        uint32_t t = 0, nv = 0;
+        int x0 = 0, y0 = 0, x1 = 0, y1 = 0, x, y, px = 0, py = 0;   /* tiles + 1 (0: before the first): box, vertex, previous */
+        do {
             const uint32_t w = p[0];
-            const int vtx = (w >> 29) == 7;
+            const float *const v = (const float *)(const void *)p;
+            const int vtx = w >> 29 == 7, end = vtx && (w & (1u << 28));
+            p += 8;
             if (vtx) {
-                const float x = ((const float *)p)[1], y = ((const float *)p)[2];
+                __builtin_prefetch(p);
+                x = (int)(v[1] * (1 / 32.0f) + 1.0f); y = (int)(v[2] * (1 / 32.0f) + 1.0f);
                 if (!nv) { x0 = x1 = x; y0 = y1 = y; }
-                else { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-                nv++;
-            }
-            const int full = nv == 8;
-            if (nv >= 3 && (full || !vtx || (w & (1u << 28)) || i + 1 == m)) {
-                if (x1 >= 0 && y1 >= 0 && x0 < 640.0f && y0 < 480.0f) {
-                    const int a = x0 > 0 ? (int)x0 >> 5 : 0, b = y0 > 0 ? (int)y0 >> 5 : 0;
-                    const int c = x1 < 639.0f ? (int)x1 >> 5 : 19, d = y1 < 479.0f ? (int)y1 >> 5 : 14;
-                    t += (uint32_t)((c - a + 1) * (d - b + 1));
-                    for (int v = b; v <= d; v++) { uint16_t *h = &ta_opb_pool[l][20 * v]; for (int u = a; u <= c; u++) h[u] += k; }
+                else {
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                    if (y < y0) y0 = y;
+                    if (y > y1) y1 = y;
                 }
-                if (full && !(w & (1u << 28))) {                    /* the next object repeats the last two vertices */
-                    const float x = ((const float *)p)[1], y = ((const float *)p)[2];
-                    nv = 2; x0 = x < qx ? x : qx; x1 = x < qx ? qx : x; y0 = y < qy ? y : qy; y1 = y < qy ? qy : y;
-                } else nv = 0;
+                if (++nv < 8 && !end && p != pe) { px = x; py = y; continue; }
+            } else x = y = 0;
+            if (nv >= 3 && x1 > 0 && y1 > 0 && x0 <= 20 && y0 <= 15) {
+                const uint32_t a = x0 > 0 ? (uint32_t)x0 - 1 : 0, c = (x1 < 20 ? (uint32_t)x1 : 20) - a;
+                uint32_t r = y0 > 0 ? (uint32_t)y0 - 1 : 0;
+                uint16_t *h = &ta_opb_pool[l][20 * r + a];
+                r = (y1 < 15 ? (uint32_t)y1 : 15) - r;
+                do {
+                    uint32_t u = c;
+                    t += c;
+                    do *h++ += k; while (--u);
+                    h += 20 - c;
+                } while (--r);
             }
-            if (!vtx || (w & (1u << 28))) nv = 0;
-            else { qx = ((const float *)p)[1]; qy = ((const float *)p)[2]; }
-        }
+            if (nv == 8 && !end) {                                  /* the next object repeats the last two vertices */
+                nv = 2;
+                x0 = x < px ? x : px; x1 = x < px ? px : x; y0 = y < py ? y : py; y1 = y < py ? py : y;
+            } else nv = 0;
+            px = x; py = y;
+        } while (p != pe);
         sum += m == n ? t : t * n / m;
         s += n;
     }

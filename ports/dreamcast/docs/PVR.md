@@ -408,6 +408,38 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   one in 7 normal scenes and one in 3 streamed scenes: a single bad scene can pass without a line. The `no VRAM for a capture`
   counters see every scene: a stage check reads `into one it samples / another target's` and `scenes lost` (both must be 0)
   as well as the guard lines. `in place (own source)` is harmless.
+### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
+The room is 640 KiB less 16 (`VB_ROOM`). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
+- by the bound, 40 bytes an entry (5 / 4), without reading them: at the close of a scene if all that is left fits that way;
+  before that up to 192 KiB (`VB_LOOSE`), if the larger of the last two streamed scenes is over 4,096 entries and would have
+  fitted unread (`strm_loose`);
+- else counted by `ta_pack`, which reads the list and takes out what draws nothing: strips outside one edge or without a
+  pixel centre, and such triangles at both ends (an even number at the front: winding kept). Most strips are decided by two
+  or three vertices.
+
+Sent + 5 / 4 of the pool stays <= `VB_ROOM` in every case (`strm_lim`, `strm_room`).
+
+| | entries per scene | read before -> after | pack + pointers, Flycast ms per scene | cache simulator, estimate for pack |
+|---|---|---|---|---|
+| Dragon Road start (shards.pad, 80 scenes) | 18,200 | all -> 15,300 | 11.9 + 1.8 -> 7.3 + 1.6 | 10.3 -> 5.2 ms |
+| night 0x3C (63 scenes) | 7,800 | all -> 2,080 | 5.7 + 0.8 -> 0.9 + 0.7 | 4.4 -> 0.7 ms |
+| tutorial 0x06 (147 scenes) | | 3,540 after | 1.4 + 0.6 after | 1.2 ms after |
+| seven day acts (639 scenes) | | 1,510 after | 3.7 (pack) -> 0.60 + 0.34 | |
+| seven night acts (792 scenes) | | 1,025 after | 3.2 (pack) -> 0.38 + 0.53 | |
+
+Per entry read (tests/pvr/packbench.sh, OP lists of seven Dragon Road pools, 21,608 entries): `ta_pack` 113 -> 68 cycles (issue
+27, misses 17, latency 24; 0.29 read misses, before 0.09: the prefetches cover less of a shorter loop), stored bytes 462 -> 475
+KB; `ta_opb_est` 9.8 -> 7.5 cycles per pool entry (12 of 128 read).
+
+Tried: reading only what the previous scene's size asks for (Dragon Road still reads 80 to 98 %); whole strips only (63 cycles,
+501 KB: too close to the room in Dragon Road); 192 KiB unread in every scene (32 scenes cut in Dragon Road instead of 2). Counting
+in the producers gives no gain: two thirds of the saving are strips outside the screen, which are cheapest never written (the
+VU1 kernels), and then the scene fits by the bound and nothing is read. Left in where nothing is read: the PVR's set-up of the
+undrawn triangles, about 14 clocks each at 100 MHz (1,500 of them, a quarter of a 10,000-entry scene: 0.2 ms; an estimate),
+and their TA transfer.
+
+Scenes still cut without a full vertex buffer: the pool full of PT + TR entries while OP streams (night 0x36 at the end of
+the run: 2,135 + 1,905 entries; the same with every entry packed). See the list streaming point below.
 
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
