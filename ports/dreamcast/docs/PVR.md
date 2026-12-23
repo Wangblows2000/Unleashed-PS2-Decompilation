@@ -398,30 +398,6 @@ the rule, and the masks kept over a flush, on random lists against an exact dept
 
 OP / PT / TR: the game scenes only; picture: with the present copy and tile overhead.
 
-### Faults a console shows and Flycast hides (hw-order, 2026-12-22, photos of the bench disc b3ae3c91)
-- Picture repeated to the right, copies at 1.25 x: a present copy (512 -> 640) rendered into the buffer it samples. The PVR
-  writes each tile back before the next one, tile columns left to right, so later tiles read new pixels. It came from a
-  mid-frame flush while the display target was open (fixed in a0ecf67f1) and lasted as long as frames flushed. Flycast
-  samples the picture from before the scene: one step of the repeat, or none. `pvrtest_strm` case 20. One route is left
-  since 0adb24c09: the same copy with no VRAM for a capture (Limits: `scn_dst` then takes the buffer the copy samples).
-  Merged tree 7687e9e1b, Arid Sands from the title to 0'00"7 (emulator, one run): `no VRAM for a capture` 0 taken (all kinds), 0 lost,
-  0 PVR-GUARD lines, no TA pool flush, one VRAM flush. Other stages not run on the merged tree: read the counters there too (last item).
-- Black boxes around leaves and hedges: punch-through headers with blend ONE / ZERO (table above). `pvrtest_strm` case 21 (the header only).
-  CONSOLE CHECK PENDING: the cause is inferred. Wanted: photos of Arid Sands at "1" and just after "GO!" with clean leaves,
-  and the PVR time at the same moments (the cost of the fuller leaves and fences below is not measured).
-- The boxes hid a second fault, visible in both: leaves and thin bars lost by the texture diet. The game tests at GREATER 127
-  with a linear filter, so only full alpha passes. 7 stray texels (of 16,384) made a palm texture graded, and bars thinner than
-  a reduced texel fell under half coverage. `pvrtex.py` box_down / cut_level (build time, sizes unchanged): area passing the
-  test, original / before / now: palm crown 28.4 / 4.9 / 27.3 %, `pet_mu_saku` 24 / 8 / 23 %, `pet_nm_fence_01` 27.6 / 19.5 /
-  30.1 %; mean error over all 309 cut-out textures 5.5 -> 2.6 points (the shipped rule, recomputed in the review). The rule
-  assumes GREATER 127 (logged in one Arid Sands run): a texture blended or tested more loosely looks fatter (`eu_st_gate01`
-  48 -> 73 % opaque).
-- Not a fault: the near-black vertical bands between the house fronts of Rooftop Run (photo 23). The emulator shows them at the
-  same moment, and the original model has them: side walls of the houses with baked vertex colours of (17, 19, 35) of 128.
-- Dev builds report both: `PVR-GUARD: scene samples its own target`, `PVR-GUARD: punch-through blend`. PVR-GUARD checks only
-  one in 7 normal scenes and one in 3 streamed scenes: a single bad scene can pass without a line. The `no VRAM for a capture`
-  counters see every scene: a stage check reads `into one it samples / another target's` and `scenes lost` (both must be 0)
-  as well as the guard lines. `in place (own source)` is harmless.
 ### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
 The room is 640 KiB less 16 (`VB_ROOM`). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
 - by the bound, 40 bytes an entry (5 / 4), without reading them: at the close of a scene if all that is left fits that way;
@@ -475,6 +451,12 @@ cap in 2 x 2,240 frames, 728 on a0ecf67f1.
 
 Scenes still cut without a full vertex buffer: the pool full of PT + TR entries while OP streams (night 0x36 at the end of
 the run: 2,135 + 1,905 entries; the same with every entry packed). See the list streaming point below.
+### TA checker counted one unit too many (2026-12-23)
+The bench sweep before 15a printed `vertex buffer overflow` three times on night 0x36 (641 of 640 KiB). `pvr_ta.c` opened a new unit as soon as
+one was full (6 triangles), also when the strip ended there: 68 bytes too many per such strip. Counted right, a later run of the same stage peaks
+at 611 KiB, below VB_ROOM (624), without a line. Another run, not the same scenes, and one streamed scene in three is checked. The `vbuf`
+figures of older logs are too high for the same reason. Release builds hold no checker.
+
 ### Faults a console shows and Flycast hides (hw-order, 2026-12-22, photos of the bench disc b3ae3c91)
 - Picture repeated to the right, copies at 1.25 x: a present copy (512 -> 640) rendered into the buffer it samples. The PVR
   writes each tile back before the next one, tile columns left to right, so later tiles read new pixels. It came from a
