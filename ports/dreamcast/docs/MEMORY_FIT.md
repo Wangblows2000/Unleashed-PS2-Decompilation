@@ -1327,7 +1327,9 @@ no tier: one or two functions on each of 15-25 rare-tier pages. The same for VU1
 A stage needs a function when some 5 s stretch of its play runs it in 8 of 10 windows of 500 ms: over the whole play a boss phase would not count.
 Needed in >= 20 % of the stages of a kind (at least 2) -> play / day / night; needed in fewer -> stage groups at the front of play2: functions with the same stages side
 by side, the groups in the order that touches the fewest pages. VU1 microcode likewise, its groups right after the pinned microcode; overlay functions
-through `tools/overlays.py hot`. The tiers hardly grow, so no order per stage group is needed: play 6.8, day 4.3, night 3.3 pages, pin limit 19, head 21.8 of 22.
+through `tools/overlays.py hot`. The tiers hardly grow, so no order per stage group is needed: play 6.8, day 4.1, night 3.4 pages, pin limit 19, head 21.94 of 22.
+What a play ran at all but lay in warm / rare (360 functions, 71 KiB on ~40 pages) lies at the end of the next tier: a new phase in mission 102 had begun with 8 pages from
+the disc, one update of 1.6 s.
 
 **What it cannot do.** A stage that no log holds gains less (leave-one-out table in docs/PERF_LEDGER.md "hw-l2all"): its own code stays where it was. Enemy classes no input
 reached (KillerBee, DarkFloatNormal, ThunderFloat, BigMother, Titan, the masters): their object updates did run (the objects exist, asleep) and are in the
