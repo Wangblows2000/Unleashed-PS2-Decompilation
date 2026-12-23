@@ -2,20 +2,23 @@
  * A set = the native-leaf uploads one upload packet of the game made: one texture asset (CLUT, level 0, mip levels) at one
  * GS address.  The game cycles its textures through a few GS addresses, so the same packets come back several times per
  * frame and each one overwrites the uploads of the one before (b196p Dragon Road: ~570 uploads a frame, under 1 % of them over
- * themselves).  An overwritten upload that belongs to a set falls asleep instead of being released: it leaves us[] and
- * every lookup and its views end as a released upload's do, but its slot, records, CLUT copy and VRAM stay; when
- * its packet comes again (gs_pvr_run.h) it is put back.
+ * themselves).  An overwritten upload that belongs to a set falls asleep instead of being released: it leaves us[] and with
+ * that every lookup, but its slot, records, CLUT copy, VRAM and views stay as they are; when its packet comes again
+ * (gs_pvr_run.h) it is put back.  So a texture swap changes us[] and two bits per upload, nothing else (rs_wake).
  * Lifetime = the park's: asleep for PARK_TICKS presented frames, or VRAM / a slot / the same record elsewhere is needed,
- * and the set ends (rs_free): its sleeping uploads are freed or parked, its live ones are ordinary uploads again. */
+ * and the set ends (rs_free): its sleeping uploads are freed or parked (their views freed, or ghosts of the parked copy), its
+ * live ones are ordinary uploads again. */
 typedef struct { uint32_t bb, rr, src; uint16_t nl, slot; } rst_t;   /* one transfer: BITBLTBUF high word, TRXREG (RRW | RRH << 16),
                                                                      * source, quadwords; its upload slot */
 typedef struct {
     uint32_t stub, check, span; int32_t blk;   /* the asset's stub: address, contents */
     uint32_t bytes;                            /* of all transfers */
+    uint32_t ser;                              /* dc_dma_chain_serial when the stub was last read and found in place */
     uint8_t n, nz, tick, nrec, next, xpos, nx; /* transfers (0: free entry), asleep, park_tick of the newest sleeper; ictx.nrec / .next
                                                 * after the packet; xpos: transfers that write TRXPOS (bits); nx: see sh */
     rst_t t[RS_T];
 } __attribute__((aligned(32))) rset_t;
+_Static_assert(sizeof(rset_t) == 64, "rset_t: two cache lines");
 static rset_t rs[RS_N];
 #define SH_H(a) (((a) >> 5 ^ (a) >> 10 ^ (a) >> 16) & 255)
 static uint8_t sh[256];                         /* sets by the source of their first transfer: 1 + the first, then rset_t.nx */
@@ -42,34 +45,64 @@ static void upl_sleep(int i) {   /* a live set member overwritten (the caller ke
     rset_t *S1 = &rs[uset[i] - 1u];
     bs_epoch++;
     us_del(i);
-    uz[i / 32] |= 1u << (i % 32); upl_live--;
+    uz[i / 32] |= 1u << (i % 32);
     S1->nz++; S1->tick = (uint8_t)park_tick;
-    if (++rc_s.nz > rc_s.nz_peak) rc_s.nz_peak = rc_s.nz;
-    if (!uhv[i]) return;
-    upl_t *U = &upl[i];
-    if (U->vhead) U->vhead = upl_ghosts(U, &U->vstamp, 3);
-    if (U->vram) { gs_pvr_tex_stats.inl_vram -= U->vbytes; gs_pvr_tex_stats.inl_park += U->vbytes; }
+    DC_STAT(if (++rc_s.nz > rc_s.nz_peak) rc_s.nz_peak = rc_s.nz;
+            if (uhv[i] && upl[i].vram) { gs_pvr_tex_stats.inl_vram -= upl[i].vbytes; gs_pvr_tex_stats.inl_park += upl[i].vbytes; });
 }
-static void upl_wake(int i) {   /* back at its GS address (the caller puts it into us[]): what inl_attach makes of the parked copy */
+static inline void upl_wake(int i) {   /* back at its GS address (the caller puts it into us[]) */
     uz[i / 32] &= ~(1u << (i % 32));
-    if (++upl_live > upl_peak) upl_peak = upl_live;
-    rc_s.nz--;
-    if (!uhv[i]) return;
-    upl_t *U = &upl[i];
-    if (U->vram) {
-        gs_pvr_tex_stats.inl_park -= U->vbytes; gs_pvr_tex_stats.inl_vram += U->vbytes;
-        gs_pvr_tex_stats.inl_reuse++; gs_pvr_tex_stats.inl_reuse_bytes += U->vbytes;
-#ifndef DC_NOSTATS
-        uc.swap++;
-#endif
+    DC_STAT(rc_s.nz--;
+            if (uhv[i] && upl[i].vram) {
+                gs_pvr_tex_stats.inl_park -= upl[i].vbytes; gs_pvr_tex_stats.inl_vram += upl[i].vbytes;
+                gs_pvr_tex_stats.inl_reuse++; gs_pvr_tex_stats.inl_reuse_bytes += upl[i].vbytes; uc.swap++;
+            });
+}
+/* the uploads uo[0..n) make room: us[] and uu are the caller's */
+static void upl_leave(int n) {
+    us_keep = 1;
+    for (int j = 0; j < n; j++) if (uset[uo[j]]) upl_sleep(uo[j]); else upl_release(uo[j]);
+    us_keep = 0;
+}
+/* the uploads s[] of S1, one by one: part of it is live, or an upload lies between its two */
+static __attribute__((noinline)) void rs_wake_each(const uint16_t *s, int n) {
+    for (int k = 0; k < n; k++) {
+        const int i = s[k];
+        if (!upl_asleep(i)) continue;
+        const int kl = us_lt(ub1[i]), no = us_overlap_k(kl, ub0[i], uo);
+        upl_leave(no);
+        us_run_replace(kl - no, no, uo, i);
+        upl_wake(i);
     }
-    uint16_t g = U->vhead;
-    U->vhead = 0;
-    while (g) {   /* its ghosts: attached (view_get) */
-        view_t *v = &views[g - 1];
-        g = v->unext;
-        v->ghost = 2; vh_link(v); ul_link(v);
+}
+/* The uploads of S1 that are asleep go back to their addresses, over what lies there. A set asleep as a whole goes in one step:
+ * one place in us[] for the uploads it covers. */
+static void rs_wake(rset_t *S1) {
+    const int n = S1->n;
+    uint16_t s[RS_T];
+    int a = 0;
+    _Static_assert(RS_T == 2, "rs_wake: two uploads at most");
+    if (n == 2 && ub0[S1->t[1].slot] < ub0[S1->t[0].slot]) a = 1;
+    s[0] = S1->t[a].slot; s[1] = S1->t[n - 1 - a].slot;      /* by address; n = 1: the same */
+    if (S1->nz == n) {
+        const uint32_t m0 = ub1[s[0]], m1 = ub0[s[1]], e = ub1[s[1]];
+        const int k0 = us_from(ub0[s[0]]);
+        int k = k0;
+        for (; k < nus && ub0[us[k]] < e; k++) {
+            const uint16_t i = us[k];
+            if (ub0[i] >= m0 && ub1[i] <= m1) break;         /* between the two: it stays */
+            uo[k - k0] = i;
+        }
+        if (k == nus || ub0[us[k]] >= e) {
+            upl_leave(k - k0);
+            us_run_put(k0, k - k0, uo, s, n);
+            for (k = 0; k < n; k++) upl_wake(s[k]);
+            S1->nz = 0;
+            return;
+        }
     }
+    rs_wake_each(s, n);
+    S1->nz = 0;
 }
 /* the set ends. why: PF_PARK: its sleepers' textures go to the park (the record may come by another way), else freed as
  * park_free does */
@@ -85,15 +118,14 @@ static void rs_free(unsigned s, int why) {
         const int i = S1->t[k].slot;
         if (!upl_asleep(i)) continue;
         upl_t *U = &upl[i];
-        S1->nz--; rc_s.nz--;
-        uint16_t vg = U->vhead;
+        S1->nz--; DC_STAT(rc_s.nz--);
+        bs_epoch++;
+        const uint16_t vg = upl_ghosts(U, &U->vstamp);
         if (U->vram) {
             gs_pvr_tex_stats.inl_park -= U->vbytes;
-            for (uint16_t g = vg; g; g = views[g - 1].unext) { views[g - 1].ghost = 1; views[g - 1].upl = -1; }
-            U->vhead = 0;
             park_put(U, U->vstamp, vg);
             if (why >= 0) park_free(npark - 1, why);
-        } else while (U->vhead) ghost_kill(&views[U->vhead - 1]);
+        }
         if (U->cdat) { const pvtx_rec_t *C = &U->r0[U->cn >> 12]; cdat_put(U->cdat, U->cn & 0x1FF, C->hhi, C->hlo, U->cfp); }
         rc_put(U->r0, U->nr);
         uz[i / 32] &= ~(1u << (i % 32));

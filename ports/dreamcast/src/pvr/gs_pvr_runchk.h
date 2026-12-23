@@ -49,7 +49,7 @@ static void run_chk(const rset_t *S1, const uint32_t *q, const void *ic) {
                 if (!U->vram || U->vk != c || rec_fp(&U->r0[c], d) != U->vfp) ck_bad("fingerprint", S1->t[k].src, dbp, c);
                 else { const uint32_t e = ck_vram(U, &U->r0[c], d, !(rr++ & 15)); ck.data++; if (e) ck_bad("VRAM", S1->t[k].src, dbp, e); }
                 int g = 0;
-                for (uint16_t x = U->vhead; x; x = views[x - 1].unext) g += views[x - 1].upl == u && views[x - 1].ghost != 3 && views[x - 1].ghost != 1 && (views[x - 1].ghost != 2 || views[x - 1].tbp0 == dbp);
+                for (uint16_t x = U->vhead; x; x = views[x - 1].unext) g += views[x - 1].upl == u && views[x - 1].ghost != 1 && (views[x - 1].state != 1 || views[x - 1].vram == U->vram);
                 if (U->vhead && !g) ck_bad("views", S1->t[k].src, dbp, g);
             } else if (R[c].kind == PVTX_CLUT && !clut && R[c].fmt && R[c].fmt <= 256) {
                 uint32_t e[64], bad = 0;
