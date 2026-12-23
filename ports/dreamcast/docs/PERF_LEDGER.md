@@ -258,3 +258,17 @@ from the regenerated text_order.txt; the base would gain part of that from a new
 The strips with the old order: Dragon Road -7.3 +- 0.5 (260 pairs), tutorial +2.0 +- 0.4, night +3.4 (medians): dma_chain1 had moved onto dc_vu1_vif1_run's cache lines.
 So run order_text.py after a merge of this branch; its new sizes shift the functions behind them.
 Memory: .text +2,944, .bss +1,504 bytes before the new order; KOS low-water 77 -> 79 KiB. Models -1.6 MB unpacked, ONEPS2.AFS -1.3 MB. Not run on a console.
+
+## Lit strips on the packet walk (hw-lit b768d50d0 against hw-c16 de0042ae3; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | hw-c16 | hw-lit | paired median | of it issue + latency | compared |
+|---|---|---|---|---|---|
+| Dragon Road, whole window | 102.7 | 84.9 | -16.4 +- 0.7 | -7.5 | 202 pairs (35 bit-equal) |
+| tutorial 0x06, run | 65.1 | 61.9 | -2.4 +- 0.5 | +0.7 | 78 pairs, none bit-equal |
+| night 0x3C, run | 80.1 | 74.8 | -4.1 +- 1.3 | +0.3 | 29 pairs, 3 bit-equal |
+| Cool Edge 0x0C, run (the order was not made from it) | 72.6 | 60.4 | -2.2 +- 0.5 | +0.1 | 40 pairs, 37 bit-equal, all from the light part of the window (41.6 ms); the medians compare unequal states |
+
+Columns 2 and 3 are medians of each window. hw-lit has the text_order.txt made from the merged code, hw-c16 its own: outside Dragon Road the gain is caches, that is the order.
+Picture, Dragon Road at equal state, strips on against off on one disc (sd_rn words set to 0 at action_time 848 and 988): 700 (both on) 0 pixels differ; 860 and 1000: 38-43 pixels
+at far edges, at 860 also the last column (x = 639); the perf line differs by its own numbers. One of six shots at 1000 fell into another update.
+Stats build: vis_chip_tut, Dragon Road, night PASS; PVR-GUARD, FAULT, HANG, strips ended for no room, PVR memory refusals all 0. Night: 8,387 strip runs ended by state and
+18,942 by rows, 400 by the near plane (the kernels draw those; hw-strip2 had such counts too), Dragon Road 12 near. Not run on a console.
