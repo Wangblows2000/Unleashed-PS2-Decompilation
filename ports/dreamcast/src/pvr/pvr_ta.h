@@ -86,8 +86,9 @@ extern uint32_t ta_guard_own;                            /* those of a scene tha
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run);
 extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];   /* quarter pointers per tile: sent of the
                                                           * streamed scene / of its pool entries (gs_pvr.c opb_ok) */
-/* Overflow words of ta_opb_tile + ta_opb_pool scaled by k / 256; *sent: of ta_opb_tile alone. */
-uint32_t ta_opb_words(uint32_t k, uint32_t *sent);
+/* Overflow words, the larger of (ta_opb_tile + ta_opb_pool) x k / 256 and ta_opb_tile + ta_opb_pool x kp / 256;
+ * *sent: of ta_opb_tile alone. */
+uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent);
 /* Overflow words the TA has used for the open scene (TA_NEXT_OPB); 0 when the register is not modelled (Flycast). */
 uint32_t ta_opb_sent(void);
 #ifndef DC_NOSTATS

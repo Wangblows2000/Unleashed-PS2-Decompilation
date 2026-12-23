@@ -3977,6 +3977,7 @@ static inline uint32_t strip_look(const uint32_t *p, uint32_t m, float fw, float
     *drop = 0;
     __builtin_prefetch(p + 16);
     if (m < 3) goto end;
+    if ((p[0] | p[8]) >> 28 & 1) goto end;                       /* one or two vertices: ta_pack takes it out */
     if (x0 > 0.0f && x0 < fw && y0 > 0.0f && y0 < fh) {
         __builtin_prefetch(p + 24);
         const float x1 = V(p, 9), y1 = V(p, 10), x2 = V(p, 17), y2 = V(p, 18);
@@ -4112,9 +4113,12 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
 #undef MOVE
     return b + vs * sv + 12 * un;
 }
-static void strm_lim(void) {   /* the pool's chunk limit for the streamed scene's budget (none streaming: the pool) */
+#define OPB_LIM_MIN (TA_NCHUNKS / 4u)
+static uint32_t opb_lim;   /* chunks that may be filled before the next opb_ok (opb_fits) */
+static void strm_lim(void) {   /* the pool's chunk limit for the streamed scene's budgets (none streaming: the pool) */
     const uint32_t c = strm < 0 ? TA_NCHUNKS : strm_vram >= VB_ROOM ? 0 : (VB_ROOM - strm_vram) / TA_VRAM_NUM * TA_VRAM_DEN / (32u * TA_CHUNK);
     ta_lim = c < TA_NCHUNKS ? c : TA_NCHUNKS;
+    if (strm >= 0 && ta_used - ta_nfree + opb_lim < ta_lim) ta_lim = ta_used - ta_nfree + opb_lim;
 }
 static uint32_t seg_ranges(int si, ta_seg_t *sg) {   /* segments of scene si */
     uint32_t ns = 0;
@@ -4134,16 +4138,20 @@ static int spill_owner(int l) {   /* the one open scene owning list l's live poo
     if (si < 0 || scn[si].drop || (strm >= 0 && si != strm)) return -1;
     return si;
 }
-/* May the streamed scene (or scene si, about to stream) go on? Overflow words it can reach before the next decision:
- * sent (the TA's register; the estimate where it is not modelled) + the scene's pool entries + the next pool, at most
- * ta_lim chunks, at the scene's mean density + a block per tile (sampling error, and the next pool may lie elsewhere).
+/* May the streamed scene (or scene si, about to stream) go on? Overflow words it can reach before the next decision: sent
+ * (the TA's register; the estimate where it is not modelled) + the scene's pool entries + twice what the entries up to the
+ * next decision take at the scene's mean density or the pool's, the larger, + a block per tile (sampling error, and they
+ * may lie elsewhere). The scene's mean alone says little: what it has sent may be undrawn. Twice, because a scene can turn
+ * dense inside a pool; where that does not fit, the next decision comes after a half or a
+ * quarter of a pool (opb_lim, strm_lim) instead of a cut here.
  * A scene of less than a pool so far (the pool is another scene's) counts as one pool: a few large sprites say nothing
  * about the next 4096 entries, and what it has sent leaves room for a dense pool.
- * Two bounds: from a sample of the pool, every pointer taking B / (B - 1) words (cheap; too high by what the tiles' first
- * blocks hold, 11,100 pointers, and one sampled full-screen strip counts for ten). Only if that is past the cap, all
- * entries of the pool are read and the words summed over the tiles (ta_opb_words).
+ * Three bounds, each only if the one before is past the cap: from a sample of the pool, every pointer taking B / (B - 1)
+ * words (too high by what the tiles' first blocks hold, 11,100 pointers, and one sampled full-screen strip counts for ten);
+ * the same sample, the words summed over the tiles (ta_opb_words); all entries of the pool read, and summed that way.
  * Past TA_OPB_CAP the scene ends here (batch_flush): everything is still drawn, only the depth is not carried over;
- * on the console the TA would drop the last objects of the frame (HUD, radar map) from the full tiles instead. */
+ * on the console the TA would drop the last objects of the frame (HUD, radar map) from the full tiles instead.
+ * Not bounded: one pool that needs more than the cap by itself (its flush is one scene; > 5 tiles an entry). */
 static int opb_short;   /* opb_ok refused (pool_short) */
 static uint32_t opb_p[TA_NLISTS], strm_ptr;   /* pointers: the scene's pool entries per list (last opb_scan); sent */
 static uint32_t opb_scan(int si, uint32_t run) {   /* reads run entries of each chunk -> pool entries of the scene */
@@ -4164,14 +4172,23 @@ static int opb_fits(int si) {
     if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile);
     const uint32_t n = opb_scan(si, TA_OPB_RUN), p = opb_p[0] + opb_p[1] + opb_p[2];
     const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_bytes / 32u : 0) + n;
-    const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, next = ta_lim * TA_CHUNK, spare = TA_OPB_OP * TA_TILES;
-    const uint32_t base = all > TA_POOL_ENTRIES ? all : TA_POOL_ENTRIES;
-    const uint32_t q = p + (sp + p) / (base / 64u) * (next / 64u);           /* pool and next pool */
-    if ((reg ? reg : sp + sp / 7u) + q + q / 7u + spare <= TA_OPB_CAP) return 1;
-    opb_scan(si, TA_CHUNK);
-    uint32_t sent;
-    const uint32_t end = ta_opb_words(256u + 256u * next / base, &sent);
-    if ((reg ? reg : sent) + (end - sent) + spare <= TA_OPB_CAP) return 1;
+    const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, cap = TA_OPB_CAP - TA_OPB_OP * TA_TILES;
+    const uint32_t held = (ta_used - ta_nfree) * TA_CHUNK;                   /* pool entries, whosever */
+    const uint32_t ns = all > TA_POOL_ENTRIES ? all : TA_POOL_ENTRIES, np = (n > held ? n : held) + 64u;
+    const uint32_t ds = (sp + p) / (ns / 64u), dp = p / (np / 64u), d = ds > dp ? ds : dp;   /* pointers per 64 entries */
+    const uint32_t q = p + 2u * d * (TA_POOL_ENTRIES / 64u);
+    opb_lim = TA_NCHUNKS;
+    if ((reg ? reg : sp + sp / 7u) + q + q / 7u <= cap) return 1;
+    for (int all_read = 0; opb_lim >= OPB_LIM_MIN; opb_lim /= 2) {
+        const uint32_t e = 512u * opb_lim * TA_CHUNK;
+        for (;;) {
+            uint32_t sent;
+            const uint32_t w = ta_opb_words(256u + e / ns, 256u + e / np, &sent);
+            if ((reg ? reg : sent) + (w - sent) <= cap) return 1;
+            if (all_read) break;
+            opb_scan(si, TA_CHUNK); all_read = 1;
+        }
+    }
     return 0;
 }
 static int opb_ok(int si) {
@@ -4292,7 +4309,11 @@ static void strm_close(void) {   /* the streamed scene is sealed: rest of its st
 /* Pool cannot take `need` entries of list l: stream a list if that makes room, else flush the batch. */
 static void pool_short(int l, uint32_t need) {
     opb_short = 0;
-    if (list_spill(1) && ta_avail(l, need)) return;
+    if (strm >= 0 && !ta_cnt[strm_l] && opb_lim < TA_NCHUNKS) {   /* only lists that wait have grown up to opb_lim: decide again */
+        strip_end(); vq_sync(); seg_close();
+        if (opb_ok(strm)) { strm_lim(); if (ta_avail(l, need)) return; }
+    }
+    if (!opb_short && list_spill(1) && ta_avail(l, need)) return;
     while (!opb_short && strm_next(l)) if (ta_avail(l, need)) return;
     if (opb_short) {
         S.flush_opb++;
