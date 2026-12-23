@@ -26,10 +26,9 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 
 #ifndef TA_POOL_ENTRIES
 #define TA_POOL_ENTRIES 4096    /* 128 KiB for all lists (stock 16 MiB memory plan item 3; was 256 KiB). One list streams to
-                                   * the TA (gs_pvr.c list_spill); the others wait here until their scene is sealed. Peak
-                                   * 76 KiB at Dragon Road gameplay ("TA pool ... peak"); stress stg061 at draw distance E/3
-                                   * had PT + TR 229 KB per frame (0.2 flushes per frame at 224 KiB). A batch needing more is
-                                   * flushed mid-frame (batch_flush, "flush scn / pool" counters), not dropped */
+                                   * the TA (gs_pvr.c list_spill); the others wait here. Full of waiting entries: OP is ended, TR
+                                   * streams and takes the opaque draws still to come (strm_next, late_tr). Punch-through entries
+                                   * alone filling it: flushed mid-frame (batch_flush, "flush scn / pool" counters), not dropped */
 #endif
 #ifndef TA_CHUNK_SHIFT
 #define TA_CHUNK_SHIFT 7                                /* tests: smaller chunks (tests/pvr pvrtest_flush) */
@@ -165,6 +164,9 @@ int ta_open(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride
 void ta_yuv_begin(void);
 void ta_yuv_end(int complete);
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open);
+/* The pass over a list's entries that ta_send_list makes first (ta_pass.h), once per list. Called alone (keep_open 0) for a
+ * complete list that will go to the TA after a later one, so that the later one is compared with its depths. */
+void ta_depths(int l, const ta_seg_t *seg, int nseg, int keep_open);
 void ta_close(void);
 /* Depth-only TR entries (clip, header, strips) of the scene last rendered into this capture: *e, returns the count
  * (ta_pass.h "depth kept over a mid-frame flush"). */

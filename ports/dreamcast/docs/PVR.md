@@ -449,8 +449,26 @@ Left, also before: a single pool that needs more than the cap by itself (over 5 
 it is full, and its flush is one scene. With the test's largest strips doubled (radius 180 to 320 px): 352 scenes past the
 cap in 2 x 2,240 frames, 728 on a0ecf67f1.
 
-Scenes still cut without a full vertex buffer: the pool full of PT + TR entries while OP streams (night 0x36 at the end of
-the run: 2,135 + 1,905 entries; the same with every entry packed). See the list streaming point below.
+### Pool full of the lists that wait (hw-pool, 2026-12-23)
+The three lists share 4,096 entries (128 KiB); one streams, the other two wait. Before, with OP streaming and PT + TR filling the pool,
+the scene was cut: at once if the next draw was opaque, else at the first opaque draw after the OP list had been ended. Such cuts,
+counted from sweep logs (`flush scn / pool` less the pointer cuts, `flush vram N opb N`):
+
+@@TABLE@@
+
+Now one rule for every scene (gs_pvr.c `strm_next`, `late_tr`): the streamed OP list is ended, the TR list streams next, and opaque
+draws that come later go on in the TR list. The PVR draws that list last and in the order sent (no autosort), with each header's own
+depth test and Z write, so the picture is the GS one. No memory, no copy, no wait. A PT draw cannot move (a TR polygon writes the depth of
+the pixels its texture leaves out; one whose alpha is known to pass can, `cur.force_a`), so PT streams last.
+- Cost: hidden pixels of late opaque strips are shaded (the PVR defers shading only in the OP list), and `ta_pass.h` reads each TR
+  entry. Counter: `opaque after its list's end N states`.
+- `strm_close` reads the depths of a waiting OP / PT list before it sends the last TR part (`ta_depths`), so the 2D tie rule still
+  holds when TR reaches the TA first.
+- Still cut: PT alone fills the pool; the vertex buffer; the object pointers.
+- Tests: `ta_pack.sh` (random scenes), `pvrtest_strm` cases 1 and 24.
+
+@@RESULT@@
+
 ### Faults a console shows and Flycast hides (hw-order, 2026-12-22, photos of the bench disc b3ae3c91)
 - Picture repeated to the right, copies at 1.25 x: a present copy (512 -> 640) rendered into the buffer it samples. The PVR
   writes each tile back before the next one, tile columns left to right, so later tiles read new pixels. It came from a
@@ -504,9 +522,9 @@ the run: 2,135 + 1,905 entries; the same with every entry packed). See the list 
   fewer buffers than pictures still to be read; the displayed target's is then the last to go.
   A flush seals scenes in the order they were begun (one that samples a picture before the one that goes on from it, which may
   render over it); only when the displayed target's scene finds no buffer is it sealed after the others (pvrtest_strm 17, 22).
-- List streaming streams one list per scene (the TA takes each list once per scene). The other lists of the scene
-  must fit in the TA pool until the scene is sealed: on stg061 1x the PT + TR lists (0.96 MB per frame) cause the
-  remaining flushes at any vertex buffer size.
+- List streaming streams one list at a time (the TA takes each list once per scene). OP goes first, then TR with the opaque draws
+  still to come; PT entries wait in the TA pool until the scene is sealed, and a scene with more than about 4,000 of them after
+  its OP list has ended is cut ("Pool full of the lists that wait").
 - KOS `pvr_init` allocates two vertex buffers, OPB sets and tile matrices (`pvr_buffers.c`, also with
   `vbuf_doublebuf_disabled`), so `DC_GS_PVR_VBUF` costs twice its size in texture RAM.
 - CT16 alpha levels (`FL_AMIN`) assume the backend draws CT16 alpha as converted (bit 15 -> 255 / 0), as the converter

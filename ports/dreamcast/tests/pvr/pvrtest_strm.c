@@ -5,7 +5,10 @@
  * (Both lists together stay under VB_ROOM, the vertex buffer budget of one scene: past that a flush is the only way.)
  * The strips are bands of a fifth (an eighth) of the screen: the scene stays under the object pointer limit too (43 % of
  * TA_OPB_CAP; a quarter needs 46 %, but is past it with the full next pool and the reserve that opb_ok adds).
- * Case 1 draws one more opaque quad at the end (the OP list has ended: a new scene, everything still drawn).
+ * Case 1 draws one more opaque quad at the end: the OP list has ended, it goes on in the translucent list, no flush. Case 24 has
+ * 2,900 punch-through entries too, which wait in the pool to the end, and opaque quads after the end of the OP list: red as in
+ * case 1, with translucent geometry behind it drawn later (hidden); one behind the mask (it shows in the window only); 24 small
+ * ones, each with its own state. One scene, no flush.
  * Case 2 has strips of the full height: more pointers than one scene may take (232 % of the cap in one scene, a console
  * drops the last objects), so the backend must end scenes early: everything still drawn, the mask kept (ta_zkeep).
  * Case 3 sends 407 KiB, the size of a drawn frame of stage 0x3C: one scene, no flush. Case 4 stores more than the vertex
@@ -88,11 +91,24 @@ static void layer(int n, int v, uint32_t rgba, int abe, uint32_t z) {
     for (int i = 0; i < n; i++) { const int h = 448 / band, y = i % band * h; strip(v, rgba, abe, 0, y, 640, y + h, z); }
 }
 static int nlast = 45, cover;   /* layers after the mask; 1: the full-screen depth quad */
+static void pstrips(int n) {   /* alpha test GEQUAL 0x40, one vertex below it: the punch-through list; white, lines 440-448 */
+    ad1(TEST_1, 1ull | (5ull << 1) | (0x40ull << 4) | (1ull << 16) | (2ull << 17)); flush();
+    for (int k = 0; k < n; k++) {
+        giftag(100, 4, 2, 0x51);
+        for (int i = 0; i < 100; i++) {
+            qw(0x80ull | (0x80ull << 32), 0x80ull | ((i ? 0x80ull : 0) << 32));
+            qw((uint64_t)(2048 + 640 * (i / 2) / 49) * 16 | ((uint64_t)(2048 + (i & 1 ? 448 : 440)) * 16 << 32), 62000);
+        }
+        flush();
+    }
+    ad1(TEST_1, (1ull << 16) | (2ull << 17)); flush();
+}
 static void frame(int last_op) {
     ad1(FRAME_1, 10ull << 16); ad1(ZBUF_1, 280);
     ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(SCISSOR_1, (639ull << 16) | (447ull << 48));
     ad1(PRMODECONT, 1); ad1(TEST_1, (1ull << 16) | (2ull << 17)); ad1(ALPHA_1, 0x44); flush();
     layer(50, 100, 0x80400000, 0, 1000);                                                          /* blue: > the pool, streams */
+    if (last_op > 1) pstrips(29);
     layer(10, 100, 0x00FFFFFF, 1, 2000);                                                          /* some TR below the mask */
     strip(4, 0, 1, 0, 0, 200, 448, 60000); strip(4, 0, 1, 440, 0, 640, 448, 60000);          /* the mask: window x 200-440 */
     if (cover) {   /* ZTST ALWAYS, Z write, alpha 0 */
@@ -103,6 +119,12 @@ static void frame(int last_op) {
     layer(nlast, nv, 0x00FFFFFF, nv > 100 ? 2 : 1, 2000);                                                       /* > the pool */
     strip(4, 0x80008000, 1, 0, 100, 640, 300, 50000);                                        /* the map: green */
     if (last_op) strip(4, 0x800000FF, 0, 0, 350, 640, 440, 65000);                           /* red, opaque, in front */
+    if (last_op > 1) {
+        strip(4, 0x80008000, 1, 0, 350, 640, 440, 64000);                                    /* green behind the red */
+        strip(4, 0x80008080, 0, 0, 20, 640, 60, 50000);                                      /* yellow behind the mask */
+        for (int i = 0; i < 24; i++) { ad1(TEST_1, (1ull << 16) | ((i & 1 ? 2ull : 3ull) << 17)); flush(); strip(4, 0x80800080, 0, 210 + 8 * i, 70, 214 + 8 * i, 90, 61000); }
+        ad1(TEST_1, (1ull << 16) | (2ull << 17)); flush();
+    }
     dc_gs_pvr_flip();
 }
 static int vu_took, vu_null, vu_ref;     /* begin's answer; entries the pool had no place for; packets not taken (or not at the chunks wanted) */
@@ -326,6 +348,20 @@ static int case22(void) {
     dc_gs_pvr_report();
     return !ok;
 }
+static int case24(void) {
+    const uint32_t g0 = ta_guard_n;
+    band = 8; nlast = 40; nv = 100; cover = 0;
+    for (int i = 0; i < 12; i++) { frame(2); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    int small = 0; for (int i = 0; i < 24; i++) small += near565(px(212 + 8 * i, L(80)), 0x80800080);
+    const uint32_t red = px(320, L(400)), y_in = px(320, L(40)), y_out = px(100, L(40)), pt = px(320, L(444)), g = px(320, L(200)), o = px(100, L(200));
+    const int ok = (red >> 11) > 20 && (red >> 5 & 63) < 8 && near565(y_in, 0x80008080) && !(y_out >> 11) && pt == 0xFFFF && small == 24 && (g >> 5 & 63) > 20 && (o >> 5 & 63) < 20 &&
+                   ta_guard_n == g0 && !ta_last.flushes;
+    printf("PVRSTRM: case 24 red %04x yellow %04x outside %04x punch-through %04x small %d window %04x outside %04x guard %u flushes %u: %s\n", (unsigned)red, (unsigned)y_in, (unsigned)y_out,
+           (unsigned)pt, small, (unsigned)g, (unsigned)o, (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
 static pvr_ptr_t hog_vram(void) {   /* leaves 400 KiB: no room for one more capture (600 KiB) */
     pvr_wait_ready(); pvr_wait_render_done();
     const uint32_t n = pvr_mem_available();
@@ -355,15 +391,16 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 12; i++) { if (c < 6) frame(c == 1); else frame2(c); vid_waitvbl(); }
         pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
         const uint32_t in = px(320, 210), out = px(c == 10 ? 16 : 100, 210), out2 = px(540, 210), op = px(320, 420);
-        /* in the window green, outside it the blue ground (case 1: the scene begun by the last quad starts from a copy) */
+        /* in the window green, outside it the blue ground */
         const int g_in = (in >> 5 & 63) > 20, g_out = (out >> 5 & 63) > 20 || (out2 >> 5 & 63) > 20, red = (op >> 11) > 20;
         const uint32_t guard = ta_guard_n - g0, fl = ta_last.flushes;   /* mid-frame flushes of the last frame */
-        const int ok = c >= 6 ? g_in && (c < 8 || (out >> 5 & 63) > 20) && !guard && !vu_ref && fl == (c == 8 ? 2 : 1) : g_in == (c != 5) && !g_out && red == (c == 1) && !guard && (c == 0 || c == 3) == !fl;
+        const int ok = c >= 6 ? g_in && (c < 8 || (out >> 5 & 63) > 20) && !guard && !vu_ref && fl == (c == 8 ? 2 : 1) : g_in == (c != 5) && !g_out && red == (c == 1) && !guard && (c == 0 || c == 1 || c == 3) == !fl;
         bad += !ok;
         printf("PVRSTRM: case %d window %04x outside %04x %04x low %04x guard %u VU1 packets refused %d flushes %u: %s\n", c, (unsigned)in, (unsigned)out, (unsigned)out2, (unsigned)op, (unsigned)guard, vu_ref, (unsigned)fl, ok ? "ok" : "FAIL");
         dc_gs_pvr_report();
     }
     for (int c = 11; c < 15; c++) bad += case3(c);
+    bad += case24();
     bad += case5(0) + case5(1);
     printf("PVRSTRM: %s\nPVRSTRM: done\n", bad ? "FAIL" : "PASS");
     for (;;) thd_sleep(100);
