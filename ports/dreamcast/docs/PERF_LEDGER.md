@@ -399,7 +399,8 @@ sample 2 on 106d1decc (0x18, 0x48, 0x4E). Re-reads, drive and worst are ms in th
 | night 0x48 | 2 | 44 -> 44 | 358 -> 173 | 339 -> 166 | 222 -> 209 | 0 -> 0 |
 
 The page lost in Dragon Road is one the second rule (FK_MANY: after 4 file pages asked for, the load's file pages before the next tier) ranks lower. The first rule alone (l2_phase: periods
-cleared at a load and at a play start) was not measured apart. 0 PVR-GUARD, FAULT, HANG. Not run on a console.
+cleared at a load and at a play start) was not measured apart. Both rows are the version before the review: there a first miss already ranked as asked for, which costs the
+next tier its slots too (MEMORY_FIT.md 20.8); the corrected version is host tested only. 0 PVR-GUARD, FAULT, HANG. Not run on a console.
 
 ## Skinned environment-map layer (hw-sean against hw-lit f6a66e8df; NOSTATS=1, cache simulator, console cost model, frame skip off, ms per update)
 Night 0x4E (Jungle Joyride), the battle: 20 updates from 1300 fields after bench:run_start (updates 4992-5011 / 5007-5026: other game states, ab.py finds no pairs, so medians).

@@ -196,7 +196,7 @@ static void file_op(void) {
     if (corrupt_on && rnd(200) == 0) misread = 1 + (int)rnd(2);
     if (rnd(4) == 0) dc_cold_file_held(sa, 0, (int)rnd(3) - 1);
     if (rnd(2)) { file_src = FTAG(sa); dc_cold_file_put(sa, 0, &file_src); }
-    else { file_src = 0; if (!dc_cold_file_get(sa, 0, &file_src) && file_src != FTAG(sa)) FAIL("file page %u delivered %08x", sa, file_src); }
+    else { file_src = 0; if (!dc_cold_file_get(sa, 0, &file_src, 1) && file_src != FTAG(sa)) FAIL("file page %u delivered %08x", sa, file_src); }
     in_file = 0;
 }
 static void tex_op(void) {
@@ -393,12 +393,15 @@ static void ahead(void) {
 static void ranks(void) {
     const uint32_t play = 50, next = next_pg, warm = next_pg + next_n, old = 58, fa = FK_BASE + 1, fl = FK_BASE + 2;
     memset(play_pi, 0, sizeof play_pi); memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(cd_gen, 0, sizeof cd_gen);
-    fk_now = 7; fk_gen[1] = fk_gen[2] = 7; fk_pl[1] = 1; fk_pl[2] = 0; fk_npl = 1; play_pi[play] = 1; vu_n = 0;
+    fk_now = 7; fk_gen[1] = fk_gen[2] = 7; fk_pl[1] = 2; fk_pl[2] = 0; fk_npl = 1; play_pi[play] = 1; vu_n = 0;
     play_on = 1;                                          /* file page this play asked for, code it ran, next tier, other file pages of the load, head, warm */
     const uint32_t p[] = { fa, play, next, fl, 0, warm, old };
     for (uint32_t i = 0; i + 1 < sizeof p / sizeof *p; i++) if (l2_due(p[i]) >= l2_due(p[i + 1])) FAIL("ranks: in play page %u not before %u", p[i], p[i + 1]);
     fk_npl = FK_MANY;                                     /* a stage that comes back for its file pages: all of them before the next tier */
     if (l2_due(play) >= l2_due(fl) || l2_due(fl) >= l2_due(next)) FAIL("ranks: the load's file pages in a play that asks for them");
+    fk_pl[2] = 1;                                         /* asked for once, no slot held it: nothing says it comes back */
+    if (l2_due(fl) <= l2_due(next) || l2_due(fl) >= l2_due(0)) FAIL("ranks: a file page missed once");
+    fk_pl[2] = 0;
     fk_npl = 0; l2_per[warm] = 400; l2_last[warm] = (uint16_t)(l2_fc - 1u);
     if (l2_due(warm) >= 0x7FFAu) FAIL("ranks: a known period does not count");
     l2_phase();
@@ -412,11 +415,44 @@ static void ranks(void) {
     if (l2_due(ov) != l2_due(warm) || l2_due(ovo) != ~0u || l2_due(old) != ~0u) FAIL("ranks: stage left");
     left = 0; cd_gen[ov] = cd_gen[old] = 0;
 }
-/* a play counts every file page it asks for once, the ones no slot holds too (dc_cold_file_get's misses) */
+/* a play counts every file page the game asks for once: the ones no slot holds too, not the bases of deltas, not a page twice whose key was given away */
 static void asked(void) {
     play_on = 1; fk_npl = 0; memset(fkey, 0, sizeof fkey); memset(fk_pl, 0, sizeof fk_pl);
-    for (uint32_t i = 0; i < 6; i++) { file_src = 0; dc_cold_file_get(900 + i % 3, 0, &file_src); }
+    for (uint32_t i = 0; i < 6; i++) { file_src = 0; dc_cold_file_get(900 + i, 0, &file_src, 0); }
+    if (fk_npl || fk_find(900, 0) != FK_N) FAIL("asked: the base of a delta counts (%u)", fk_npl);
+    for (uint32_t i = 0; i < 6; i++) { file_src = 0; dc_cold_file_get(900 + i % 3, 0, &file_src, 1); }
     if (fk_npl != 3) FAIL("asked: %u pages counted for 3", fk_npl);
+    memset(fkey, 0, sizeof fkey); memset(fk_pl, 0, sizeof fk_pl); file_src = 0; dc_cold_file_get(901, 0, &file_src, 1);
+    if (fk_npl != 3) FAIL("asked: a page counted again after its key was given away");
+}
+/* 12 victim slots hold the next tier and code this play ran once; 24 file pages of the load are asked for once each: none of those goes, before or
+ * after FK_MANY; a page that comes back takes a slot */
+static void oneshot(void) {
+    run(1); started = 0;
+    for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
+    memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(fkey, 0, sizeof fkey); memset(fk_in, 0, sizeof fk_in); memset(l2_of, 0, sizeof l2_of);
+    memset(play_pi, 0, sizeof play_pi); vu_n = 0; play_on = 1; l2_play_start();
+    for (uint32_t s = L2_HEAD; s < L2_HEAD + 12; s++) { l2s[s] = vm_alloc(); l2_page[s] = 0xFFFF; l2_nv++; }
+    for (uint32_t k = 0; k < NFR; k++) ftag[k] = 0xFFFF;
+    const void *cp = (const void *)(uintptr_t)FBASE;
+    for (uint32_t i = 0; i < 5; i++) { ftg[0] = PTAG(next_pg + i); l2_file(next_pg + i, cp); }
+    for (uint32_t p = 50; p < 54; p++) { play_pi[p] = 1; ftg[0] = PTAG(p); l2_file(p, cp); }
+    for (uint32_t i = 0; i < 24; i++) { file_src = 0; dc_cold_file_get(300 + i, 0, &file_src, 1); file_src = FTAG(300 + i); dc_cold_file_put(300 + i, 0, &file_src); }
+    for (uint32_t i = 0; i < 5; i++) if (!l2_of[next_pg + i]) FAIL("oneshot: next page %u lost", next_pg + i);
+    for (uint32_t p = 50; p < 54; p++) if (!l2_of[p]) FAIL("oneshot: play code page %u lost", p);
+    for (uint32_t i = 0; i < 2; i++) { file_src = 0; dc_cold_file_get(323, 0, &file_src, 1); file_src = FTAG(323); dc_cold_file_put(323, 0, &file_src); }
+    if (!dc_cold_file_held(323, 0, -1) || l2_due(FK_BASE + fk_find(323, 0)) >= l2_due(50)) FAIL("oneshot: a page asked for again has no slot or a low rank");
+    for (uint32_t i = 0; i < 2; i++) dc_cold_file_get(500, 0, &file_src, 1);   /* never held: the second ask counts */
+    if (fk_pl[fk_find(500, 0)] != 2) FAIL("oneshot: a second ask not noted");
+    fk_pl[fk_find(323, 0)] = 0; file_src = 0; dc_cold_file_get(323, 0, &file_src, 1);   /* held: one hit is enough */
+    if (fk_pl[fk_find(323, 0)] != 2) FAIL("oneshot: a hit not noted");
+    /* back in play without a load: the periods stay; after a load they go */
+    l2_per[50] = 400; l2_last[50] = (uint16_t)(l2_fc - 1u); l2_play_start();
+    if (l2_per[50] != 400 || fk_npl) FAIL("play start without a load: period %u, %u pages asked for", l2_per[50], fk_npl);
+    fk_now++; l2_play_start();
+    if (l2_per[50] || l2_last[50]) FAIL("play start after a load: the period stays");
+    for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
+    play_on = 0; memset(play_pi, 0, sizeof play_pi);
 }
 /* which slot l2_file takes: 6 victim slots, the frames hold pages 30..45 */
 static void policy(void) {
@@ -463,7 +499,7 @@ static void policy(void) {
 int main(int argc, char **argv) {
     uint32_t n = argc > 1 ? (uint32_t)atoi(argv[1]) : 300;
     for (uint32_t s = 1; s <= n && !fails; s++) run(s);
-    if (!fails) policy();
+    if (!fails) { oneshot(); policy(); }
     printf("l2file_host: %u steps, %u stages, %u trades (%u of microcode pages), %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, moved %u, read ahead %u of %u (%u not kept): %s\n",
            n_step, stage_n, n_trade, n_vu, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, l2_moved, n_next, n_read, n_lost, fails || !n_vu ? "FAILED" : "all pass");
     return fails != 0;
