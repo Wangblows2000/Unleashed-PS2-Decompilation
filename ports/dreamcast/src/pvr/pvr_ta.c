@@ -35,16 +35,19 @@ static void pool_reset(void) {
 }
 /* The two buffer sets (pvr_ta.h TA_OPB_OVF) in the memory pvr_init gave KOS's two equal ones: the first H bytes of each 4 MiB
  * bank, H = texture_base / 2; texture memory starts behind them as before.
- *   bank 0: vertices, bins and overflow, tile matrix for several passes (ta_multi), tile matrix of set 0
+ *   bank 0: vertices, bins and overflow, 128 bytes unused, tile matrix for several passes (ta_multi), tile matrix of set 0
  *   bank 1: vertices of set 1, framebuffer 0 (both in what KOS took for vertices), then as KOS has it: bins and overflow, tile matrix,
  *           framebuffer 1
+ * TA_OL_LIMIT is the end of the overflow area, and the TA may store there too (register notes: no other data at that address): 128
+ * unused bytes in bank 0, KOS's unused header of 72 bytes before the tile matrix in bank 1.
  * Nothing is drawn yet: only addresses change, then KOS's own code writes the tile matrices and the registers. */
+#define TA_ENTRY0 (1u << 28 | 1u << 29)   /* the empty first entry: KOS's, but pre-sorted as all others: the PVR may hang where the sort mode changes between tiles */
 static uint32_t ta_multi, ta_multi_n, ta_single;   /* tile matrix for several passes, passes it is written for; set 0's own */
 static void ta_sets(void) {
     if (!pvr_state.valid) return;                           /* host-side tests without a PVR */
     volatile pvr_ta_buffers_t *const a = &pvr_state.ta_buffers[0], *const b = &pvr_state.ta_buffers[1];
     const uint32_t H = pvr_state.texture_base / 2, bins = a->opb_size;
-    const uint32_t tm = (H - a->tile_matrix_size) & ~127u, mu = (tm - 128u - TA_MULTI_BYTES) & ~127u, opb = (mu - bins * (1u + TA_OPB_OVF)) & ~127u;
+    const uint32_t tm = (H - a->tile_matrix_size) & ~127u, mu = (tm - 128u - TA_MULTI_BYTES) & ~127u, opb = (mu - 128u - bins * (1u + TA_OPB_OVF)) & ~127u;
     if (bins != TA_BINS_BYTES || b->vertex_size < TA_SET1_VBUF + TA_FB_BYTES || opb > tm || opb < DC_GS_PVR_VBUF) {
         printf("PVR-TA: buffer sets not as planned (half %lu KiB, bins %lu)\n", (unsigned long)(H >> 10), (unsigned long)bins);
         arch_abort();
@@ -56,6 +59,7 @@ static void ta_sets(void) {
     b->vertex_size = TA_SET1_VBUF;
     pvr_state.frame_buffers[0].frame = b->vertex + TA_SET1_VBUF;
     pvr_init_tile_matrices(true);                           /* true: no autosort, as dc_gs_pvr_init_params */
+    for (int i = 0; i < 2; i++) *(volatile uint32_t *)(PVR_RAM_BASE + pvr_state.ta_buffers[i].tile_matrix) = TA_ENTRY0;
     pvr_sync_view();
     pvr_sync_reg_buffer();
     irq_restore(o);
@@ -475,10 +479,12 @@ static void chk_close(void) {
 void ta_peak_report(void) {              /* with every GS-PVR line: the last one of a run says how it ended */
     if (!pk.any) return;
     printf("PVR-PEAK: stage 0x%02lX OPB overflow %lu%% (words %lu, TA reg %lu, cap %u) streamed max pointers %lu est %lu, "
-           "vbuf %lu of %u KiB, streamed checked %lu, ended by pointer bound %lu; large scenes that waited for their buffer set %lu, %lu us\n", (unsigned long)pk.stage,
+           "vbuf %lu of %u KiB, streamed checked %lu, ended by pointer bound %lu; large scenes that waited for their buffer set %lu, %lu us; "
+           "passes since boot %lu, waits for the TA before one %lu, longest %lu us\n", (unsigned long)pk.stage,
            (unsigned long)(pk.ovf * 100u / TA_OPB_CAP), (unsigned long)pk.ovf, (unsigned long)pk.reg, (unsigned)TA_OPB_CAP,
            (unsigned long)pk.sptr, (unsigned long)pk.sest, (unsigned long)(pk.vb >> 10), (unsigned)(TA_VBUF_BYTES >> 10),
-           (unsigned long)pk.ns, (unsigned long)(ta_strm_ref - pk_ref0), (unsigned long)(ta_set_waits - pk_sw0), (unsigned long)(ta_set_wait_us - pk_su0));
+           (unsigned long)pk.ns, (unsigned long)(ta_strm_ref - pk_ref0), (unsigned long)(ta_set_waits - pk_sw0), (unsigned long)(ta_set_wait_us - pk_su0),
+           (unsigned long)dc_perf_passes, (unsigned long)dc_perf_pass_waits, (unsigned long)dc_perf_pass_us);
 }
 static void chk_frame(void) {
     const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
@@ -539,13 +545,15 @@ static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
 static uint32_t last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
 /* Hang report line (dc_hwwatch.c): render timeouts, the scene whose render was last awaited (render target WxH /
- * stride, or the framebuffer), TA bytes per list (opaque / punch-through / translucent) of the last frame. */
+ * stride, or the framebuffer), its pass / the lists the TA has finished in it (bits: 1 opaque, 4 translucent, 10 punch-through),
+ * TA KiB per list (opaque / punch-through / translucent) of the last frame. At most 53 characters. */
+uint32_t ta_pass;
 int dc_pvr_diag(char *b, int n) {
-    int o = snprintf(b, (size_t)n, "pvr tmo%lu ", (unsigned long)g_tmo);
+    int o = snprintf(b, (size_t)n, "pvr tmo%lu p%lu/%lx ", (unsigned long)g_tmo, (unsigned long)ta_pass, (unsigned long)pvr_state.lists_transferred);
     if (last_rtt) o += snprintf(b + o, (size_t)(n - o), "rtt%lux%lu/%lu", (unsigned long)lw, (unsigned long)lh, (unsigned long)ls);
     else o += snprintf(b + o, (size_t)(n - o), "fb");
-    return o + snprintf(b + o, (size_t)(n - o), " TA op%lu pt%lu tr%lu", (unsigned long)ta_last.lbytes[0],
-                        (unsigned long)ta_last.lbytes[1], (unsigned long)ta_last.lbytes[2]);
+    return o + snprintf(b + o, (size_t)(n - o), " op%luK pt%luK tr%luK", (unsigned long)(ta_last.lbytes[0] >> 10),
+                        (unsigned long)(ta_last.lbytes[1] >> 10), (unsigned long)(ta_last.lbytes[2] >> 10));
 }
 #include "ta_pass.h"   /* tz_pass: edits of a list before it is sent (depth ties, invisible translucent layers); ta_zkeep: depth kept over a flush */
 /* ---------------- passes (pvr_ta.h TA_PASS_MAX) ----------------
@@ -553,33 +561,48 @@ int dc_pvr_diag(char *b, int n) {
  * from doing so between two passes. */
 #define TA_LISTS (1 << PVR_LIST_OP_POLY | 1 << PVR_LIST_PT_POLY | 1 << PVR_LIST_TR_POLY)
 #define TA_HOLD (1 << 7)
-uint32_t ta_pass;
-int ta_more;
+int ta_keepz;
 static uint32_t pass_bins(uint32_t p) {     /* address of pass p's bins */
     volatile pvr_ta_buffers_t *const a = &pvr_state.ta_buffers[0];
     return p ? a->opb + a->opb_size * (1u + TA_OPB_OVF) - p * a->opb_size : a->opb;
 }
 void ta_strm_begin(void) { pvr_state.lists_enabled |= TA_HOLD; }
 /* The registers may change only while the TA does nothing: the ends of the three lists are its last input, and their interrupts
- * come when it has worked them off (some microseconds: not worth a thread switch, which may take a time slice). TA_LIST_CONT leaves its positions (TA_NEXT_OPB, TA_ITP_CURRENT) and
- * writes the new bins at TA_OL_BASE; the read makes sure the writes are done before data comes on the other path. */
-void ta_pass_begin(void) {
-    while ((pvr_state.lists_transferred & TA_LISTS) != TA_LISTS) ;
+ * come when it has worked them off (some microseconds: not worth a thread switch, which may take a time slice). It waits however
+ * long that takes, every 100 ms reported like any other wait for the PVR (render_tmo). TA_LIST_CONT leaves its positions
+ * (TA_NEXT_OPB, TA_ITP_CURRENT) and writes the new bins at TA_OL_BASE; the read makes sure the writes are done before data comes
+ * on the other path. Now that the TA is idle its pointer position is exact: 0, and nothing changed, if it has passed the limit
+ * the next pass would have (opb_ok's bound was wrong: reported). The scene can only be closed then. */
+static uint32_t g_over;
+int ta_pass_begin(void) {
+    if ((pvr_state.lists_transferred & TA_LISTS) != TA_LISTS) {
+        const uint32_t t0 = (uint32_t)timer_us_gettime64(); uint32_t t = 0, due = 100000u;
+        while ((pvr_state.lists_transferred & TA_LISTS) != TA_LISTS)
+            if ((t = (uint32_t)timer_us_gettime64() - t0) >= due) { due += 100000u; DC_CRUMB(CR_TA, 0xB0 + ta_pass, pvr_state.lists_transferred); render_tmo(); }
+        t = (uint32_t)timer_us_gettime64() - t0;
+        dc_perf_pass_waits++; if (t > dc_perf_pass_us) dc_perf_pass_us = t;
+        dc_perf_add(DCP_PVR, t);
+    }
+    const uint32_t lim = pass_bins(ta_pass + 1) - 32u, pos = PVR_GET(PVR_TA_OPB_POS), vpos = PVR_GET(PVR_TA_VERTBUF_POS);
+    if (opb_sh >= 0 && pos << opb_sh > lim) { guard_line(++g_over, "object pointers reach the next pass's bins", pos << opb_sh, lim, ta_pass); return 0; }
     ta_pass++; ta_cur.passes++;
     pvr_state.lists_transferred = 0; pvr_state.lists_closed = 0;
-    PVR_SET(PVR_TA_OPB_END, pass_bins(ta_pass) - 32u);
+    PVR_SET(PVR_TA_OPB_END, lim);
     PVR_SET(PVR_TA_OPB_START, pass_bins(ta_pass));
     PVR_SET(PVR_TA_LIST_CONT, 0x80000000u);
     (void)PVR_GET(PVR_TA_LIST_CONT);
+    if (!dc_perf_passes++) printf("PVR-TA: first continuation: pointer position %lx -> %lx, vertex position %lx -> %lx (kept: right)\n", (unsigned long)pos,
+                                  (unsigned long)PVR_GET(PVR_TA_OPB_POS), (unsigned long)vpos, (unsigned long)PVR_GET(PVR_TA_VERTBUF_POS));
     tz_pass_end();
     chk_pass();
+    return 1;
 }
 /* n entries a tile, one after the other: only the first clears the depth buffer (bit 30: keep), only the last writes the tile
  * to the frame buffer (bit 28: do not). The render that used the matrix last is over: set 0 is the TA's. */
 static void multi_write(uint32_t n) {
     volatile pvr_ta_buffers_t *const a = &pvr_state.ta_buffers[0];
     volatile uint32_t *v = (volatile uint32_t *)(PVR_RAM_BASE + ta_multi);
-    *v++ = 0x10000000u;                     /* as KOS: an empty entry first */
+    *v++ = TA_ENTRY0;
     for (int i = 1; i < 6; i++) *v++ = 0x80000000u;
     for (uint32_t x = 0; x < 20; x++) for (uint32_t y = 0; y < 15; y++) for (uint32_t p = 0; p < n; p++) {
         const uint32_t t = 20 * y + x, b = pass_bins(p) - a->opb;
@@ -597,7 +620,7 @@ void ta_strm_last(void) {
         if (ta_multi_n != ta_pass + 1) multi_write(ta_pass + 1);
         pvr_state.ta_buffers[0].tile_matrix = ta_multi;
     }
-    pvr_state.lists_enabled &= ~TA_HOLD;    /* (at least one list has not ended: the render cannot be due yet) */
+    pvr_state.lists_enabled &= ~TA_HOLD;    /* the end of the last list starts the render; all have ended (ta_pass_begin gave 0): the next PVR interrupt, a vblank at the latest */
 }
 /* 1: scene open (send its lists, then ta_close); 0: not kicked (bad target, reported): send nothing. */
 int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, int small) {

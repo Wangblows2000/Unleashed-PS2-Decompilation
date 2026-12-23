@@ -73,8 +73,8 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 #define TA_PASS_MAX 4u
 #define TA_MULTI_BYTES (24u * (1u + TA_TILES * TA_PASS_MAX))
 /* pvr_init's vertex buffer size, so that KOS's halves are as large as the larger of: set 1 and two framebuffers; set 0 */
-#define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 512u + TA_MULTI_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
-    ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 512u + TA_MULTI_BYTES + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
+#define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 768u + TA_MULTI_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
+    ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 768u + TA_MULTI_BYTES + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
 #define TA_TILES 300u                                    /* 640 x 480 */
 #define TA_OPB_CAP ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * TA_OPB_OVF)   /* words of set 0's overflow area */
 #define TA_OPB_CAPP(p) (TA_OPB_CAP - (p) * (TA_BINS_BYTES / 4u + 8u))   /* the same after p further passes (32 bytes at the limit: the TA uses them when it is passed) */
@@ -124,10 +124,10 @@ uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent);
 /* Overflow words the TA has used for the open scene (TA_NEXT_OPB); 0 when the register is not modelled (Flycast). */
 uint32_t ta_opb_sent(void);
 void ta_strm_begin(void);                                /* after ta_open: more passes may come, the render waits for ta_strm_last */
-void ta_pass_begin(void);                                /* the three lists have ended (ta_send_list): the scene goes on with new ones */
+int ta_pass_begin(void);                                 /* the three lists have ended (ta_send_list): the scene goes on with new ones; 0: it cannot, close it */
 void ta_strm_last(void);                                 /* before the last pass's first list end: rendered when its lists are in */
 extern uint32_t ta_pass;                                 /* pass of the open scene, 0 first */
-extern int ta_more;                                      /* the lists being ended are not the scene's last pass (ta_pass.h) */
+extern int ta_keepz;                                     /* the scene may go on with a further pass after the list being ended: what it writes to the depth buffer counts (ta_pass.h) */
 #ifndef DC_NOSTATS
 extern uint32_t ta_strm_open, ta_strm_est;               /* TA check: the next ta_open is a streamed scene; its estimate */
 extern uint32_t ta_strm_ref;                             /* streamed scenes ended for the pointer bound */

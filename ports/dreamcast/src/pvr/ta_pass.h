@@ -198,7 +198,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
         }
     }
     tz_run(h, keep_open ? 0 : q, ties);     /* (the last run of a streamed part may go on in the next part) */
-    if (th && !keep_open) { tv_run(th, aor, xy, nv, rz, rd); for (int i = 0; i < tv.n && !ta_more; i++) tv_never(tv.p[i]); }   /* (ta_more: the next pass may depend on their depth) */
+    if (th && !keep_open) { tv_run(th, aor, xy, nv, rz, rd); for (int i = 0; i < tv.n && !ta_keepz; i++) tv_never(tv.p[i]); }   /* (ta_keepz: the next pass may depend on their depth) */
     if (!first && w && zm > max) max = zm;
     tz_max = max; tz_w[l] = (uint8_t)w;
     if (!keep_open) tz_done |= 1u << l;

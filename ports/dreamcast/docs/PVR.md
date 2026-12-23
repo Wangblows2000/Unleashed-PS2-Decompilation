@@ -528,19 +528,30 @@ Only the first clears the depth buffer, only the last writes the tile out. So de
 Dev.Box System Architecture 3.7.3.4.1 and 3.7.7, Holly register notes (TA_LIST_CONT, TA_OL_BASE, region array).
 
 `pass_next` (gs_pvr.c), for every scene, instead of a cut: the three lists end with what the pool holds, `ta_pass_begin` (pvr_ta.c) waits for the
-TA's three end-of-list interrupts (its registers may not change while it works; the FIFO drains, some microseconds), sets the new bins and
-continues. The GS order holds between passes whatever the list, so a PT draw in a new pass needs no depth step.
+TA's three end-of-list interrupts (its registers may not change while it works; the FIFO drains, some microseconds; however long it takes, every
+100 ms reported as a render timeout), sets the new bins and continues. The TA is idle then and its pointer position (`TA_NEXT_OPB`) exact: if it is
+past the next pass's limit, which the estimate should prevent, a guard line is printed, no register changes, the scene is closed with the passes it
+has, and cut. The GS order holds between passes whatever the list, so a PT draw in a new pass needs no depth step.
 - Up to 4 passes (`TA_PASS_MAX`). Then, or with no room for vertices or pointers, the scene is cut as before.
 - Vertices and overflow words go on behind those of the pass before. The bins of a further pass (48,000 bytes) come off the end of the overflow area
   only when it begins: 48,000, 36,000, 24,000 words are left (less 8 each). The matrix for several passes takes 28 KiB of set 0's vertices: 1,012 KiB, 794 used at most so far.
   Texture memory is unchanged, main memory +0.
 - KOS starts the render when all enabled lists have ended. A list bit that never ends (`TA_HOLD`) keeps it from that until the last pass (`ta_strm_last`).
-- Each further pass starts with an opaque strip over the whole target that never passes the depth test (`emit_none`): Sega asks for one below
-  translucent polygons that the PVR does not sort, and Flycast ends its pass list at a tile entry without an opaque list.
-- `ta_pass.h`: a list that ends for a further pass keeps its invisible depth-writing runs (what comes may depend on them).
+- Each further pass starts with an opaque strip that never passes the depth test (`emit_none`): Sega asks for one below
+  translucent polygons that the PVR does not sort, and Flycast ends its pass list at a tile entry without an opaque list. It covers 640 x 480 whatever
+  the target's size: the tile matrix always has 300 tiles. It is sent again before a user clip that follows it (Dev.Box bug list: the clip
+  changes one strip too early).
+- The empty first entry of every tile matrix is pre-sorted like the others (0x30000000; KOS writes 0x10000000): the bug list says drawing may hang where the
+  sort mode changes between tiles.
+- `TA_OL_LIMIT` is an address the TA may store at, so it must be no other area's (register notes). 128 unused bytes lie behind set 0's overflow area; in
+  set 1 it is KOS's unused header before the tile matrix.
+- `ta_pass.h`: a list that ends while a further pass is possible (`ta_keepz`: by `pass_next`, or before it by `strm_next`) keeps its invisible depth-writing
+  runs: what comes may depend on them. Until the review of aa80d1cbd those of a list ended by `strm_next` were dropped.
+- For the console: serial line `PVR-TA: first continuation` (TA_NEXT_OPB and TA_ITP_CURRENT before and after, once per boot; both must be unchanged); `L passes / longest
+  wait in us` in the perf line; `passes since boot, waits, longest` in the PVR-PEAK line; pass and finished lists in the hang report (`pN/L`).
 - Counters: `new lists in the scene N times` (GS-PVR line), `ta_last.passes`.
 - Tests: `ta_sets.sh` (registers, bins and limits apart, tile matrix of 1 to 4 passes, the render not started between), `ta_pack.sh` (random scenes, each pass
-  compared by itself; frames near the buffer's size: 24 cuts -> 0), `pvrtest_strm` 28 to 30 (1 and 3 passes: depth kept, no flush; more than there are: a flush).
+  compared by itself, passes refused by the TA; frames near the buffer's size: 24 cuts -> 0), `pvrtest_strm` 28 to 30 (1 and 3 passes: depth kept, no flush; more than there are: a flush).
 - Not proven on a console. Flycast draws the passes but ignores the region array's Z clear bit (without it all 32 cases pass too): only `ta_sets.sh` checks the bit.
   `tools/flycast/0007-ta-dump.patch` writes the first pass only.
 
