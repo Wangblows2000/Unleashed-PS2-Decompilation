@@ -4046,7 +4046,7 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
     uint32_t b = 0, vs = 28, un = 0, sv = 0;                     /* units, stored vertices under the header */
     for (uint32_t j = 0; j < ns; j++) {
         const uint32_t e = sg[j].e[l];
-        uint32_t i = sg[j].s[l], w = i, hdr = 0, a = i;          /* read / write index; the last entry kept is a header; */
+        uint32_t i = sg[j].s[l], w = i, hdr = 0, a = i, r = ~0u; /* r: where the open run's header went; read / write index; the last entry kept is a header; */
         while (i < e) {                                          /* [a, i): kept, still to move to w */
             uint32_t *p = ta_at(l, i);
             uint32_t m = TA_CHUNK - (i & (TA_CHUNK - 1));
@@ -4076,12 +4076,15 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
                 } else if (c >> 29 == 4) {
                     b += vs * sv; sv = 0;
                     vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4);
-                    if (hdr) {                                   /* every strip of the header before was undrawn */
-                        MOVE(i); a = i;
-                        w--;
-                    }
-                    hdr = 1;
-                } else hdr = 0;
+                    MOVE(i); a = i;
+                    if (hdr) w--;                                /* every strip of the header before was undrawn */
+                    else if (r != ~0u) ta_at(l, r)[7] = w;       /* the runs' links (pvr_ta.h ta_run) to the new places */
+                    p[7] = 0; r = w; hdr = 1;
+                } else {
+                    MOVE(i); a = i;
+                    if (r != ~0u) ta_at(l, r)[7] = w;
+                    r = ~0u; hdr = 0;
+                }
                 if (drop > 0) {
                     MOVE(i); a = i + n;
                 }

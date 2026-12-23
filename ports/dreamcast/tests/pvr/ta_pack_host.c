@@ -14,7 +14,7 @@
 static int W = 64, H = 48;           /* target */
 uint8_t ta_pool[TA_POOL_ENTRIES * 32] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
-uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS], ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_used, ta_peak, ta_nfree, ta_ovf;
+uint32_t *ta_run[TA_NLISTS], *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS], ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_used, ta_peak, ta_nfree, ta_ovf;
 ta_frame_stats_t ta_last, ta_cur;
 uint32_t ta_strm_open, ta_strm_est, ta_strm_ref;
 #include "pool.inc"
@@ -113,12 +113,21 @@ static uint32_t gen(uint32_t *e, int hdr, int first) {
 #define LOG 65536
 static uint32_t rec[TA_NLISTS][8 * LOG], got[TA_NLISTS][8 * LOG], nrec[TA_NLISTS], ngot[TA_NLISTS];
 static int ended[TA_NLISTS], ta_isopen;
-static uint32_t n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
+static uint32_t n_link, n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
 int ta_open(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p) { (void)t; (void)p; if (ta_isopen || w != W || h != H) DIE("ta_open"); ta_isopen = 1; return 1; }
 uint32_t ta_send_list(int l, const ta_seg_t *g, int ns, int keep) {
     uint32_t n = 0;
     if (!ta_isopen || ended[l]) DIE("list %d sent after its end", l);
     for (int c = 0; c < TA_NLISTS; c++) if (c != l && ngot[c] && !ended[c]) DIE("list %d sent while %d is open", l, c);
+    for (int j = 0; j < ns; j++) {                              /* a header's link: the next header or clip of the range, none: 0 or past it */
+        uint32_t nx = 0;
+        for (uint32_t i = g[j].e[l]; i-- > g[j].s[l]; ) {
+            const uint32_t *p = ta_entry(l, i), k = p[0] >> 29;
+            if (k == 4 && (nx ? p[7] != nx : p[7] && p[7] < g[j].e[l])) DIE("list %d: header %u links %u, not %u", l, i, p[7], nx);
+            if (k == 4) n_link++;
+            if (k != 7) nx = i;
+        }
+    }
     for (int j = 0; j < ns; j++) for (uint32_t i = g[j].s[l]; i < g[j].e[l]; i++, n++) memcpy(got[l] + 8 * ngot[l]++, ta_entry(l, i), 32);
     if (!keep) { ended[l] = 1; if (strm >= 0) n_next++; }
     return 32 * n;
@@ -229,6 +238,7 @@ int main(void) {
     }
     printf("pointer limit: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
     if (!n_opb || wmax < TA_OPB_CAP / 10 * 7) DIE("pointer limit not exercised, or scenes cut far below it");
+    printf("%u header links as the lists were sent\n", n_link);
     puts("PASS");
     return 0;
 }
