@@ -137,40 +137,28 @@ unsigned dc_zvram_grow(uint32_t vram_free) {
     return n;
 }
 
-/* 32-byte steps (FPSCR.SZ = 1 inside; KOS runs handlers and threads with SZ = 0), at most 8 steps (256 B) per
- * interrupt-masked stretch. d and s 8-byte aligned. to_ram with both 32-byte aligned (whole blocks, raw-tier pages):
- * cache-line bursts (dc_vramrd.h); else single 64-bit bus accesses. */
+/* 32-byte steps in cache-line bursts (dc_vramrd.h), at most 8 steps (256 B) per interrupt-masked stretch. The VRAM side is
+ * 32-byte aligned (dc_zvram_read / _write bring it there with 32-bit accesses), the RAM side 8-byte aligned: a read into
+ * RAM off a line boundary goes through one line on the stack. No 8-byte access to VRAM. */
 static void copy64(uint8_t *d, const uint8_t *s, uint32_t steps, int to_ram) {
     while (steps) {
         uint32_t k = steps < 8 ? steps : 8;
         steps -= k;
         int old = irq_disable();
 #ifdef DC_ZV_HOST
-        memcpy(d, s, k * 32u); d += k * 32u; s += k * 32u; (void)to_ram;
+        if (((uintptr_t)(to_ram ? s : d) & 31) || (((uintptr_t)d | (uintptr_t)s) & 7)) { printf("FAIL: copy64 alignment\n"); exit(1); }
+        memcpy(d, s, k * 32u);
 #else
-        if (to_ram && !(((uintptr_t)d | (uintptr_t)s) & 31)) {
-            dc_vram_rd_lines(d, s, k); d += k * 32u; s += k * 32u;
-        } else {
-            d += 32;                                     /* the stores pre-decrement from the end of the step */
-            __asm__ volatile(
-                "fschg\n"
-                "1:\n\t"
-                "fmov.d @%1+,dr0\n\t"
-                "fmov.d @%1+,dr2\n\t"
-                "fmov.d @%1+,dr4\n\t"
-                "fmov.d @%1+,dr6\n\t"
-                "fmov.d dr6,@-%0\n\t"
-                "fmov.d dr4,@-%0\n\t"
-                "fmov.d dr2,@-%0\n\t"
-                "fmov.d dr0,@-%0\n\t"
-                "dt %2\n\t"
-                "bf/s 1b\n\t"
-                "add #64,%0\n\t"
-                "fschg\n"
-                : "+r"(d), "+r"(s), "+r"(k) :: "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
-            d -= 32;
+        if (!to_ram) dc_vram_wr_lines(d, s, k);
+        else if (!((uintptr_t)d & 31)) dc_vram_rd_lines(d, s, k);
+        else for (uint32_t i = 0; i < k; i++) {
+            uint64_t ln[4] __attribute__((aligned(32)));
+            dc_vram_rd_lines(ln, s + i * 32u, 1);
+            uint64_t *q = (uint64_t *)(d + i * 32u);
+            q[0] = ln[0]; q[1] = ln[1]; q[2] = ln[2]; q[3] = ln[3];
         }
 #endif
+        d += k * 32u; s += k * 32u;
         irq_restore(old);
     }
 }
@@ -186,7 +174,8 @@ void dc_zvram_write(void *vdst, const void *src, uint32_t n) {
         w = (w & ~(0xFFu << sh)) | (uint32_t)*s++ << sh;
         vwr32(d & ~(uintptr_t)3, w); d++; n--;
     }
-    if (!((d | (uintptr_t)s) & 7) && n >= 32) {
+    if (!((uintptr_t)s & 3)) for (; n >= 4 && (d & 31); n -= 4, d += 4, s += 4) vwr32(d, *(const uint32_t *)s);   /* up to a line */
+    if (!(d & 31) && !((uintptr_t)s & 7) && n >= 32) {
         copy64((uint8_t *)d, s, n >> 5, 0);
         d += n & ~31u; s += n & ~31u; n &= 31u;
     }
@@ -202,7 +191,8 @@ void dc_zvram_read(void *dst, const void *vsrc, uint32_t n) {
     uint8_t *d = dst;
     uintptr_t s = (uintptr_t)vsrc;
     while (n && (s & 3)) { *d++ = (uint8_t)(vrd32(s & ~(uintptr_t)3) >> ((s & 3) * 8)); s++; n--; }
-    if (!(((uintptr_t)d | s) & 7) && n >= 32) {
+    if (!((uintptr_t)d & 3)) for (; n >= 4 && (s & 31); n -= 4, d += 4, s += 4) *(uint32_t *)d = vrd32(s);   /* up to a line */
+    if (!(s & 31) && !((uintptr_t)d & 7) && n >= 32) {
         copy64(d, (const uint8_t *)s, n >> 5, 1);
         d += n & ~31u; s += n & ~31u; n &= 31u;
     }

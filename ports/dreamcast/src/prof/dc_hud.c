@@ -10,6 +10,8 @@
  *   C  ms per second in .cold code page-ins (L2 VRAM copy or disc read + decode, dc_cold.c cold_fill)
  *   T  PVR render timeouts since boot (pvr_wait_ready gave up; the 20th paints the hang report)
  *   H  us this line itself costs per drawn frame (text rebuild + framebuffer writes, last window; 330 = 1% of 33 ms)
+ *   X  only once a VRAM fault was seen, in place of A, H and a zero T: a.b.c.d.e since boot = textures wrong right after
+ *      upload . textures changed later . L2 code pages damaged in VRAM . L2 pages misread . PVR DMAs that ended wrong
  * The window is one second, stretched (up to 5 s) until it holds a game update, so a 1 fps run still shows U.
  * Cost: the counters are added at existing wait points only (src/platform/dc_hwwatch.h). This vblank handler reads the
  * timer every 15th vblank, rebuilds the text and its 1-bit bitmap once per window, and otherwise only copies that bitmap
@@ -34,7 +36,7 @@ extern uint16_t dc_hw_gly[95][16];
 #define X0   32                                 /* top left on screen (inside a TV's safe area) */
 #define Y0   24
 
-static char txt[80];                            /* NCH columns drawn */
+static char txt[128];                            /* NCH columns drawn */
 static uint32_t bm[BH][BWW], bw;                /* 1-bit rows, MSB = left; bw = width px (even) */
 /* What draw() writes: only the pixel pairs of the glyphs and their 1-row drop shadow (~half of the box, so ~half the
  * VRAM writes of a filled box). Entry = pair index << 2 | left lit << 0 | right lit << 1; row y is [first[y], first[y+1]). */
@@ -74,10 +76,13 @@ static void build(uint32_t now) {
     *p++ = ' '; *p++ = 'F'; p = put_d1(p, (uint32_t)((uint64_t)pics * 10000u / dt)); pics = 0;
     *p++ = ' '; *p++ = 'P'; p = put_u(p, (pv[DCP_PVR] - p0[DCP_PVR]) / dt);
     *p++ = ' '; *p++ = 'D'; p = put_u(p, (uint32_t)(busy - busy0) / dt);
-    *p++ = ' '; *p++ = 'A'; p = put_u(p, (pv[DCP_AICA] - p0[DCP_AICA]) / dt);
+    uint32_t vf = 0;
+    for (int k = 0; k < DCV_N; k++) vf |= dc_perf_vf[k];
+    if (!vf) { *p++ = ' '; *p++ = 'A'; p = put_u(p, (pv[DCP_AICA] - p0[DCP_AICA]) / dt); }
     *p++ = ' '; *p++ = 'C'; p = put_u(p, (pv[DCP_COLD] - p0[DCP_COLD]) / dt);
-    *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo);
-    *p++ = ' '; *p++ = 'H'; if (self_n) p = put_u(p, self_us / self_n); else *p++ = '-';
+    if (!vf || dc_perf_rtmo) { *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo); }
+    if (vf) { *p++ = ' '; *p++ = 'X'; for (int k = 0; k < DCV_N; k++) { if (k) *p++ = '.'; p = put_u(p, dc_perf_vf[k]); } }
+    else { *p++ = ' '; *p++ = 'H'; if (self_n) p = put_u(p, self_us / self_n); else *p++ = '-'; }
     self_us = self_n = 0;
     *p = 0;
     t0_ms = now; n0 += n; s0 += s; busy0 = busy;

@@ -458,6 +458,7 @@ static void send_range(int l, uint32_t s, uint32_t e) {
     }
 }
 
+#include "ta_texchk.h"   /* are the textures in VRAM what was uploaded? (stats builds) */
 static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
 static uint32_t tmo, last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
@@ -565,6 +566,7 @@ void ta_release(int l) {
 void ta_frame_end(void) {
     zk_n = 0;                               /* (depth is kept within a frame only) */
     chk_frame();
+    tk_frame();
     pool_reset();
     ta_last = ta_cur;
     memset(&ta_cur, 0, sizeof ta_cur);

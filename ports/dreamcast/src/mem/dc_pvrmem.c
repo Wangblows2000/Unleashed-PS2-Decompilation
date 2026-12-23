@@ -143,11 +143,13 @@ uint32_t dc_pvrmem_other_peak(uint32_t *now) {
     *now = u;
     return p;
 }
+extern void dc_texchk_free(uint32_t blk) __attribute__((weak));   /* src/pvr/ta_texchk.h (stats builds) */
 void pvr_mem_free(pvr_ptr_t p) {
     const uint32_t a = (uint32_t)(uintptr_t)p;
     if (!a) return;
     const int o = irq_disable();
     const uint32_t v = h_take(a);
+    if (dc_texchk_free) dc_texchk_free(a);
     if (v) {
         const uint32_t n = v & ~PM_FL;
         pm.used -= n; if (v & PM_HI) pm.used_hi -= n;

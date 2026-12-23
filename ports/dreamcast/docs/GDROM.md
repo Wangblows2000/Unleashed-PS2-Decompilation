@@ -360,7 +360,10 @@ From the Dreamcast/Dev.Box System Architecture document, not measured:
   (`src/mem/dc_vramrd.h`): 2,048 operand cache line fills through P1, ~400 ns each = **~0.8 ms** (estimate). Flycast models
   neither, so an emulator run shows no difference.
 - Coherency: each line is dropped (`ocbi`, clean) right after its four loads with interrupts masked, so no cached VRAM line
-  outlives its read; VRAM is written through P2 and DMA only.
+  outlives its read. Writes (hw-texfix 2026-12-23): `movca.l` + four stores + `ocbp` per line through P1, 2,048 bursts of 32
+  bytes; before, 8,192 8-byte P2 stores, a size Table 2-1 does not list. The console had 44 bad L2 pages in one session
+  (17 on b174-b180), the emulator none in 4,241 hits. Whether the 8-byte writes caused them is not proven: a bad sum is now
+  read twice, so field X of the perf line tells a damaged slot from a misread.
 - Not used: PVR-DMA channel 0 with SB_PDDIR = 1 (VRAM -> system memory) crosses the same root bus, has no KOS driver and
   adds a DMA to arbitrate; ch2-DMA has no texture -> system direction; running code in place from VRAM needs wraparound
   bursts, which the PVR I/F documentation does not promise.

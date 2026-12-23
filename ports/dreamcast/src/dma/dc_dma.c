@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include "dc_dma.h"
 #include "../platform/dc_hwwatch.h"
+#include "../pvr/dc_stats.h"
 
 dc_dma_stats_t dc_dma_stats;
 
@@ -137,6 +138,13 @@ static void irq_done(void *data) {                    /* interrupt context */
     engine_t *E = &eng[e];
     req_t *r = &E->q[E->head % QN];
     DC_CRUMB(CR_DMAIRQ, (uint32_t)e << 28 | (E->head & 0xFFFFFFF), r->src_pa);
+    if (e == DC_DMA_PVR) {   /* did the DMAC send this request, all of it? (Flycast leaves SAR2 at the start) */
+        const uint32_t sar = *(volatile uint32_t *)0xFFA00020u & 0x1FFFFFFFu, tcr = *(volatile uint32_t *)0xFFA00028u;
+        if (tcr || (sar != r->src_pa + r->len && sar != r->src_pa)) {
+            dc_dma_stats.end_bad++; dc_perf_vf[DCV_DMA]++;   /* (no printf in the interrupt: ta_texchk.h prints it) */
+            dc_dma_stats.end_sar = sar - r->src_pa; dc_dma_stats.end_tcr = tcr; dc_dma_stats.end_len = r->len;
+        }
+    }
     if (r->last) {
         E->done_seq = r->seq;
         if (r->to_free && free_tail - free_head < QN) freeq[free_tail++ % QN] = r->to_free;
@@ -231,6 +239,29 @@ static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind,
     }
 }
 
+#ifndef DC_NOSTATS
+static uint64_t model_end;                      /* when the PVR queue would be empty at 4 ns per byte (Flycast: at once) */
+#endif
+int dc_dma_busy(int e) { return eng[e].head != eng[e].tail; }
+static void engine_idle(int e) {                /* thread context: until nothing is queued or running */
+    engine_t *E = &eng[e];
+    uint64_t t0 = timer_ns_gettime64();
+    while (E->head != E->tail) {
+        if (E->stalled) kick(e);
+        irq_mask_t m = irq_disable();
+        if (E->head != E->tail && E->busy) genwait_wait((void *)E, "dc_dma idle", 10);   /* every request wakes E (irq_done) */
+        irq_restore(m);
+    }
+    dc_perf_add(e == DC_DMA_PVR ? DCP_PVR : DCP_AICA, (uint32_t)((timer_ns_gettime64() - t0) / 1000u));
+}
+void dc_dma_sq4(int ta) {
+    (void)ta;
+    DC_STAT(dc_dma_stats.sq4++; if (model_end && timer_ns_gettime64() < model_end) dc_dma_stats.sq4_model[ta != 0]++);
+    if (!dc_dma_busy(DC_DMA_PVR) || irq_inside_int()) return;
+    dc_dma_stats.sq4_wait++;
+    engine_idle(DC_DMA_PVR);
+}
+
 static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, int kind, unsigned flags, dc_dma_cb cb, void *arg) {
     if (!inited) dc_dma_init();
     run_deferred();
@@ -245,7 +276,13 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
     while (left) {
         size_t contig;
         uint32_t pa = dc_dma_phys(p, &contig);
-        if (pa == 0xFFFFFFFFu) { dc_dma_stats.rejected++; return 0; }
+        if (pa == 0xFFFFFFFFu) {                 /* refused half way: what is queued ends first (the caller copies the whole range
+                                                  * itself now), and the ticket is done: dc_dma_last must not wait for it */
+            engine_idle(e);
+            eng[e].done_seq = seq;
+            dc_dma_stats.rejected++;
+            return 0;
+        }
         size_t n = left < contig ? left : contig;
         n &= ~(size_t)31;                        /* physical pages are >= 1 KiB: n stays > 0 */
         if (n == 0) n = left;
@@ -255,6 +292,9 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
         p += n; left -= n;
     }
     dc_dma_stats.reqs[e]++; dc_dma_stats.bytes[e] += (uint32_t)len;
+#ifndef DC_NOSTATS
+    if (e == DC_DMA_PVR) { const uint64_t now = timer_ns_gettime64(); model_end = (model_end > now ? model_end : now) + len * 4ull; }
+#endif
     return seq;
 }
 

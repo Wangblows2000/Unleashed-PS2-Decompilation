@@ -69,11 +69,18 @@ int  dc_dma_done(int engine, dc_dma_ticket t);  /* nonzero when t (and everythin
 void dc_dma_wait(int engine, dc_dma_ticket t);  /* thread context only */
 dc_dma_ticket dc_dma_last(int engine);          /* last ticket issued (0 if none) */
 void dc_dma_wait_all(void);
+int  dc_dma_busy(int engine);                   /* requests queued or running */
+/* Store queues and the TA / texture port (0x10000000-0x13FFFFFF): no CPU burst may go there while a PVR DMA runs (the DMA
+ * loses data; System Architecture, ch2-DMA). __wrap_mmu_set_sq_addr (src/platform/dc_sqmmu.c), which every sq_lock passes,
+ * calls this for such a destination: returns once the PVR queue is empty. ta: the destination is the TA. */
+void dc_dma_sq4(int ta);
 void dc_dma_poll(void);                         /* deferred frees + restarts a queue stalled by a foreign user */
 
 typedef struct {
     uint32_t reqs[DC_DMA_NENGINES], chunks[DC_DMA_NENGINES], bytes[DC_DMA_NENGINES], rejected, start_fail, waits;
     uint64_t wait_ns, wback_ns;
+    uint32_t sq4, sq4_wait, sq4_model[2];       /* dc_dma_sq4: calls, waited, a DMA at 250 MB/s would still run (texture, TA) */
+    uint32_t end_bad, end_sar, end_tcr, end_len;   /* PVR DMAs whose SAR2 / TCR2 did not end at the request's end; the last one: SAR2 - start, TCR2, bytes */
 } dc_dma_stats_t;
 extern dc_dma_stats_t dc_dma_stats;
 

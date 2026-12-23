@@ -27,6 +27,10 @@ enum { DCP_PVR,     /* pvr_wait_ready / render done (pvr_ta.c) + dc_dma_wait on 
 __attribute__((weak)) volatile uint32_t dc_perf_us[DCP_N];
 __attribute__((weak)) volatile uint32_t dc_perf_upd_n, dc_perf_upd_us, dc_perf_upd_max;   /* game updates, sum / worst us */
 __attribute__((weak)) volatile uint32_t dc_perf_rtmo;                                      /* PVR render timeouts since boot */
+/* VRAM faults since boot (perf line field X): texture wrong right after its upload / changed later (src/pvr/ta_texchk.h),
+ * L2 code page damaged in VRAM / only misread (dc_cold.c l2_get), PVR DMA that ended at the wrong place (dc_dma.c) */
+enum { DCV_UPL, DCV_LATE, DCV_L2, DCV_L2RD, DCV_DMA, DCV_N };
+__attribute__((weak)) volatile uint32_t dc_perf_vf[DCV_N];
 static inline void dc_perf_add(int k, uint32_t us) { dc_perf_us[k] += us; }
 #ifdef DC_BENCH
 void dc_bench_upd(uint32_t us);   /* BENCH=1: dc_bench.c */

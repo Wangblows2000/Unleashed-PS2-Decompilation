@@ -904,9 +904,11 @@ static int rec_vram(const pvtx_rec_t *R, const uint8_t *src, int sync, pvr_ptr_t
         toff = (int32_t)pre;
     }
     uint8_t *dst = (uint8_t *)v + toff;
+    /* small: store queues, which wait for a DMA still running (no CPU burst to the texture port meanwhile: dc_sqmmu.c) */
     dc_dma_ticket t = bytes >= 4096 ? dc_dma_pvr(src, (uint32_t)(uintptr_t)dst, bytes, DC_DMA_VRAM64, 0, NULL, NULL) : 0;
     if (t) { TS.dma++; if (sync) dc_dma_wait(DC_DMA_PVR, t); }
     else { pvr_txr_load(src, dst, bytes); TS.sq++; }
+    DC_STAT(dc_texchk_upload(v, dst, src, bytes));
     if (dc_vm_note_consumed) dc_vm_note_consumed((uint32_t)(uintptr_t)src, bytes);   /* census: the source bytes are dead after the upload (docs/MEMORY_FIT.md 17); weak: backend harnesses link without dc_vmem */
     TS.upload_bytes += bytes;
     *pv = v; *pbytes = alloc; *ptoff = toff - (int32_t)pre;
@@ -3739,6 +3741,7 @@ static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_
 void dc_gs_pvr_report(void) {
     VU_SCLOSE();
 #ifndef DC_NOSTATS
+    dc_texchk_report();
     pvr_stats_t st; pvr_get_stats(&st);
     printf("GS-PVR: frames %u prims %u verts %u (fast %u, %u us) | entries op %u pt %u tr %u ovf %u | scenes %u (rtt %u, bgcopy %u, flat bg %u, clear-only %u) promoted %u zfit %u | "
            "drop off-target %u no-tex %u | upl %u (%u B) baked %u hits %u pal new %u hit %u | "

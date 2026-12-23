@@ -23,6 +23,12 @@ must complete before anything else is written to the TA (`pvr_list_finish`, SQ);
 the scene that samples it is rendered; **every user of SH-4 DMAC ch2 / G2 DMA ch0 must go through this queue** (a
 direct KOS `pvr_dma_*`/`spu_dma_transfer` call while a queued request runs gets EINPROGRESS; a queue start that finds
 the channel busy is retried from thread context: `dc_dma_stats.start_fail`).
+**Store queues to the TA / texture port (0x10000000-0x13FFFFFF) never overlap a PVR DMA** (System Architecture, ch2-DMA: a CPU
+burst there loses DMA data; hw-texfix 2026-12-23): every `sq_lock` goes through `__wrap_mmu_set_sq_addr`
+(src/platform/dc_sqmmu.c), which calls `dc_dma_sq4` for such a destination and returns once the queue is empty. Before, a
+texture pack record under 4 KiB went out by store queues behind larger records still on their way by DMA. Flycast finishes a
+DMA in its start write, so only the "TEXCHK:" line's 250 MB/s model shows the overlaps there. A refused request (unmapped page)
+waits for its queued part and completes its ticket. irq_done compares SAR2 / TCR2 with the request's end (`end_bad`).
 Requests are split where the physical backing of the source is discontiguous (e.g. PS2 window page boundaries).
 
 KOS facts found while building this (relevant to every agent):

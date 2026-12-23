@@ -181,4 +181,7 @@ void ta_release(int l);
 void ta_frame_end(void);
 /* Mid-frame batch flush (gs_pvr.c batch_flush, after its scenes were submitted): reset the pool, keep the frame stats. */
 void ta_flush(void);
+/* texture check, stats builds (ta_texchk.h) */
+void dc_texchk_upload(const void *blk, const void *dst, const void *src, uint32_t n);
+void dc_texchk_report(void);
 #endif
