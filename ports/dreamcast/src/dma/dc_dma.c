@@ -263,8 +263,15 @@ static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind,
 }
 
 int dc_dma_busy(int e) { return eng[e].head != eng[e].tail; }
+/* perf line (dc_hud.c); k: cause of a wait for the PVR engine, the request it began with */
+static int wait_kind(const engine_t *E) { const uint8_t k = E->q[E->head % QN].kind; return k == DC_DMA_TA ? DCW_TA : DCW_UPL; }
+static void wait_add(int e, int k, uint64_t ns) {
+    const uint32_t us = ns >> 32 ? 0xFFFFFFFFu / 1000u : (uint32_t)ns / 1000u;
+    if (e == DC_DMA_PVR) dc_perf_pvr(k, us); else dc_perf_add(DCP_AICA, us);
+}
 static void engine_idle(int e) {                /* thread context: until nothing is queued or running */
     engine_t *E = &eng[e];
+    const int k = wait_kind(E);
     uint64_t t0 = timer_ns_gettime64();
     while (E->head != E->tail) {
         if (E->stalled) kick(e);
@@ -272,7 +279,7 @@ static void engine_idle(int e) {                /* thread context: until nothing
         if (E->head != E->tail && E->busy) genwait_wait((void *)E, "dc_dma idle", 10);   /* every request wakes E (irq_done) */
         irq_restore(m);
     }
-    dc_perf_add(e == DC_DMA_PVR ? DCP_PVR : DCP_AICA, (uint32_t)((timer_ns_gettime64() - t0) / 1000u));
+    wait_add(e, k, timer_ns_gettime64() - t0);
 }
 /* The TA / texture port's FIFO: SB_TFREM (free 32-byte entries; 8 = empty) and the SH-4 side's write buffer (FIFO_SH4). A
  * DMA's end interrupt says the last bytes left the DMAC, not that they left the FIFO. Bounded, and given up after 8 such
@@ -361,6 +368,7 @@ dc_dma_ticket dc_dma_last(int e) { return eng[e].issued_seq; }
 void dc_dma_wait(int e, dc_dma_ticket t) {
     DC_STAT(if (e == DC_DMA_PVR && t && t == eng[e].issued_seq) model_end = 0);   /* (t 0: no wait) */
     if (!t || dc_dma_done(e, t)) { run_deferred(); return; }
+    const int k = wait_kind(&eng[e]);
     uint64_t t0 = timer_ns_gettime64();
     dc_dma_stats.waits++;
     while (!dc_dma_done(e, t)) {
@@ -371,7 +379,7 @@ void dc_dma_wait(int e, dc_dma_ticket t) {
     }
     {   uint64_t w = timer_ns_gettime64() - t0;
         dc_dma_stats.wait_ns += w;
-        dc_perf_add(e == DC_DMA_PVR ? DCP_PVR : DCP_AICA, (w >> 32 ? 0xFFFFFFFFu : (uint32_t)w) / 1000u);   /* perf line (dc_hud.c) */
+        wait_add(e, k, w);
     }
     run_deferred();
 }
