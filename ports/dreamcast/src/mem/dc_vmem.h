@@ -115,6 +115,8 @@ int dc_vm_resident(uint32_t va);                       /* PAGED page of va is re
  * (dc_cold_prealloc), not from ANON: a pin costs no RAM, only one of the frames the clock rotates. */
 #define DC_VM_PIN_SPARE 6u
 int dc_vm_pin(uint32_t va, uint32_t size, int on);
+void *dc_vm_frame_take(void (*out)(void *frame));      /* a frame of the pool for the caller's own work, its page shown to out() first; NULL: none */
+void dc_vm_frame_give(void *frame);
 /* Adaptive pins (src/mem/dc_cold.c play_hot, b190). dc_vm_pin_sample: counts, for every pinned PAGED page, the samples in
  * which its code ran in the last few frames (UTLB load since the last two flushes); dc_vm_pin_window: counts to 0.
  * dc_vm_pin_cool: VA of the pinned page with the fewest such samples, at most `max`, skipping the first `skip`; 0 = none. */

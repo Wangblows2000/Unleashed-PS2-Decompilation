@@ -2862,6 +2862,21 @@ int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     irq_restore(o);
     return n;
 }
+/* A frame of the PAGED pool for work of the caller (dc_cold.c next_keep: a page read ahead into VRAM): its page is unmapped and shown to
+ * out() first; until dc_vm_frame_give the clock skips it (busy 1, as a frame being filled). No lock is held in between, so page-ins go on
+ * with one frame less. NULL = every frame is busy. Threads only. */
+void *dc_vm_frame_take(void (*out)(void *frame)) {
+    mutex_lock(&pager_mtx);
+    int o = irq_disable();
+    unsigned i = pick_victim();
+    if (i < nfr) { evict(i); fr[i].busy = 1; }
+    irq_restore(o);
+    void *f = i < nfr ? pool + i * DC_VM_FRAME : NULL;
+    if (f) out(f);
+    mutex_unlock(&pager_mtx);
+    return f;
+}
+void dc_vm_frame_give(void *frame) { fr[((uint8_t *)frame - (uint8_t *)pool) / DC_VM_FRAME].busy = 0; }   /* holds no page: the next victim */
 /* Use of the pinned code frames: a sample every 250 ms (dc_cold.c play_watch) counts the frames whose translation was
  * loaded after one of the last two flushes, i.e. code run in the last few frames (a flush empties the UTLB, every page of
  * the current frame loads again). 8 samples = one window of play_hot. */

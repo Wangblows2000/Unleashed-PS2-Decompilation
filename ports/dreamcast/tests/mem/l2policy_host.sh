@@ -9,6 +9,7 @@ cd "$(dirname "$0")/../.."
 mkdir -p build-mem
 C=${DC_COLD:-src/mem/dc_cold.c}
 { awk '/^static inline void l2_drop\(/{f=1} f{print} f&&/^}/{exit}' "$C"
+  awk '/^static void l2_held\(/{f=1} f{print} f&&/^}/{exit}' "$C"
   awk '/^static uint32_t l2_gfail_free, l2_gfail_flip;/{f=1} f{print} f&&/^uint32_t dc_cold_l2_release_keep/{exit}' "$C"; } > build-mem/l2policy_body.inc
 grep -q 'l2_pressed(got)' build-mem/l2policy_body.inc
 { awk '/^#define L2_HEAD /{f=1} /^\/\* Stage play page-ins per page/{exit} f{print}' "$C"

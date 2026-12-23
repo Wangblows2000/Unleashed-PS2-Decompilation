@@ -72,6 +72,14 @@ static void vram_put(void *dst, const void *src) {
     if (src_tag(src) != t) FAIL("the source changed during the copy");
     vtag[b] = t;
 }
+static void vram_move(void *dst, const void *src) {       /* slot -> slot (l2_move) */
+    uint32_t b = blk(src), t = vtag[b], d = blk(dst);
+    vtag[d] = 0xBAD00000u;
+    preempt();
+    if (!vused[b] || vlent[b] || vtag[b] != t) FAIL("the slot changed during its move");
+    if (!vused[d] || vlent[d]) FAIL("move into a slot freed / lent");
+    vtag[d] = t;
+}
 static uint32_t sum64k(const void *p) { return src_tag(p); }
 static uint32_t *pg_sum, pg_nsum;
 static uint32_t l2_copy_sum(void *dst, const void *src) {
@@ -106,7 +114,7 @@ static int qprintf(const char *f, ...) { (void)f; return 0; }
 #include "l2file_body.inc"
 #undef printf
 static uint16_t ftag_s[NFR];
-static int in_pager, in_rep, in_tex, in_file, playing, corrupt_on;
+static int in_pager, in_rep, in_tex, in_file, in_next, playing, corrupt_on;
 static uint32_t n_yield, n_step, n_home, n_trade, n_corrupt, n_spare, n_vic;
 #define PTAG(pg) (0x1000u + (pg))
 #define FTAG(sa) (0x700000u + (sa))
@@ -220,8 +228,34 @@ static void rep_op(void) {                                /* play_watch */
     }
     in_rep = 0;
 }
+/* next_keep: a page of the next tier read into a frame no thread maps, then filed */
+static uint32_t n_next;
+static void next_op(void) {
+    if (in_next || in_pager) return;
+    in_next = 1;
+    for (uint32_t pg = next_pg; pg < next_pg + next_n; pg++) {
+        uint32_t k = 0;
+        while (k < NFR && fpg[k] != pg) k++;
+        if (l2_of[pg] || k < NFR) continue;
+        if (!l2_room(pg)) break;
+        for (k = 0; k < NFR && (fpinned[k] || fpg[k] == 0xFFFFFFFFu); k++);
+        if (k == NFR) break;
+        in_pager = 1;                                     /* dc_vm_frame_take: under the pager lock */
+        void *dst = (void *)(uintptr_t)(FBASE + k * DC_VM_FRAME);
+        fpg[k] = 0xFFFFFFFFu; l2_victim(dst);
+        in_pager = 0;
+        fpinned[k] = 1;                                   /* busy: no page-in takes it */
+        ftg[k] = PTAG(pg); preempt();
+        if (l2_file(pg, dst)) n_next++;
+        fpinned[k] = 0;
+        break;
+    }
+    in_next = 0;
+}
 static void one(void) {
-    switch (rnd(12)) {
+    play_on = (uint32_t)playing;
+    switch (rnd(13)) {
+    case 12: next_op(); break;
     case 0: case 1: rep_op(); break;
     case 2: case 3: tex_op(); break;
     case 4: case 5: file_op(); break;
@@ -238,7 +272,8 @@ static void preempt(void) {
 }
 static void run(uint32_t seed) {
     rng = seed * 2654435761u | 1u; started = 0; irq_off = 0; depth = 0;
-    in_pager = in_rep = in_tex = in_file = playing = 0; corrupt_on = seed & 1;
+    in_pager = in_rep = in_tex = in_file = in_next = playing = 0; next_pg = 24; next_n = 5; warm_pg = 24; warm_n = 15; play_on = 0;
+    memset(play_pi, 0, sizeof play_pi); memset(cd_gen, 0, sizeof cd_gen); for (uint32_t i = 0; i < 6; i++) play_pi[rnd(NPG)] = 1; corrupt_on = seed & 1;
     memset(l2s, 0, sizeof l2s); memset(l2_of, 0, sizeof l2_of); memset(l2_busy, 0, sizeof l2_busy); memset(l2_last, 0, sizeof l2_last);
     memset(l2_per, 0, sizeof l2_per); memset(fkey, 0, sizeof fkey); memset(fk_busy, 0, sizeof fk_busy); memset(fk_in, 0, sizeof fk_in);
     memset(vused, 0, sizeof vused); memset(vlent, 0, sizeof vlent); memset(fpinned, 0, sizeof fpinned);
@@ -282,6 +317,24 @@ static void policy(void) {
     if (!l2_file(51, cp) || l2_of[50] || !dc_cold_file_held(5, 0, -1)) FAIL("policy: 51 did not take the slot of code page 50 (nothing known about it)");
     ftag[1] = 51; ftg[0] = PTAG(52);                      /* 51 in a frame: its slot goes first, though it was used last */
     if (!l2_file(52, cp) || l2_of[51]) FAIL("policy: the slot of code page 51 (in a frame) was not taken");
+    /* texture pressure takes the slot at the lowest address; the next tier's page in it moves into the slot of a page worth less */
+    play_on = 1; memset(play_pi, 0, sizeof play_pi); memset(l2_per, 0, sizeof l2_per); fk_now++;
+    for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) l2_drop(s);
+    for (uint32_t k = 0; k < NFR; k++) ftag[k] = 0xFFFF;
+    uint32_t low = L2_HEAD;
+    for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) if (l2s[s] < l2s[low]) low = s;
+    for (uint32_t s = L2_HEAD, p = 50; s < L2_HEAD + 6; s++) { const uint32_t pg = s == low ? 25 : p++; vtag[blk(l2s[s])] = l2_sum[s] = PTAG(pg); l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); }
+    if (!l2_room(24)) FAIL("policy: no room for a next page beside five unknown ones");
+    const uint32_t nv0 = l2_nv; l2_nv += L2_FLOOR;        /* above the floor */
+    dc_cold_l2_release_keep(DC_VM_FRAME);
+    l2_nv -= L2_FLOOR;
+    if (l2_nv != nv0 - 1 || l2s[low]) FAIL("policy: the slot at the lowest address was not released");
+    if (!l2_of[25] || vtag[blk(l2s[l2_of[25] - 1])] != PTAG(25)) FAIL("policy: the next page left L2 with its slot");
+    for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) if (l2s[s] && l2_page[s] != 0xFFFF && l2_page[s] != 25) { l2_drop(s); l2_page[s] = (uint16_t)(24 + s - L2_HEAD + (24 + s - L2_HEAD >= 25)); l2_of[l2_page[s]] = (uint8_t)(s + 1); }
+    next_n = 8;
+    if (l2_room(31)) FAIL("policy: a next page asks for the slot of another one");
+    play_on = 0; next_n = 5;
+    for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (!l2s[s]) { l2s[s] = vm_alloc(); l2_page[s] = 0xFFFF; l2_nv++; break; }
     uint32_t n = 0;
     while (dc_cold_l2_yield()) n++;
     if (n != 6 || l2_nv) FAIL("policy: %u slots yielded, %u left", n, l2_nv);
@@ -290,7 +343,7 @@ int main(int argc, char **argv) {
     uint32_t n = argc > 1 ? (uint32_t)atoi(argv[1]) : 300;
     for (uint32_t s = 1; s <= n && !fails; s++) run(s);
     if (!fails) policy();
-    printf("l2file_host: %u steps, %u stages, %u trades, %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u: %s\n",
-           n_step, stage_n, n_trade, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, fails ? "FAILED" : "all pass");
+    printf("l2file_host: %u steps, %u stages, %u trades, %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, moved %u, read ahead %u: %s\n",
+           n_step, stage_n, n_trade, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, l2_moved, n_next, fails ? "FAILED" : "all pass");
     return fails != 0;
 }
