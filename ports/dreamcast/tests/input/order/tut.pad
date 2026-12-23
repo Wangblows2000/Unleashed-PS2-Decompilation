@@ -1,0 +1,42 @@
+include ../game/common/boot_to_title.pad
+poke &dc_fskip_mode 0
+trace 0x0087099C mode
+trace 0x00874524 updates
+mark hwm:title
+wait 500
+png title
+press_until START mode savemain every 60 timeout 1200
+wait 600
+press A
+wait 90
+press_until A mode movie every 90 timeout 3600
+press_until START mode adventure every 120 timeout 7200
+mark scene: Chip talk (mode 6)
+wait_serial /AICA-ADXT: ADXT .*MYK_DAY\.ADX go/ 1800
+wait 900
+poke &dc_fskip_mode 0
+mark hwm:chip
+wait 400
+png chip
+repeat 6 press A 20 70
+press_until A mode actionsonic every 90 timeout 7200
+mark scene: first stage (mode 4)
+wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
+mark tutorial: stage BGM
+wait 600
+press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
+wait 180
+poke &dc_fskip_mode 0
+mark hwm:prompt
+wait 500
+png prompt
+press A 20 160
+press A 20 160
+press A 20 10
+wait 150
+mark hwm:run
+stick 0 -128
+wait 700
+png run
+release
+end
