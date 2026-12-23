@@ -46,7 +46,7 @@ static inline int dc_nnmesh_is(const uint32_t *w, const uint32_t nwords) {
 /* the packet run with dc_vu1_vif1_run's contract; always takes all of it (returns nwords) */
 uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
                        uint32_t *cl, uint32_t *wl);
-typedef struct { uint32_t packets, batches, strips, split, codes; } dc_nnmesh_stats_t;   /* split: batches run strip by strip;
+typedef struct { uint32_t packets, batches, strips, split, codes, silent; } dc_nnmesh_stats_t;   /* split: batches run strip by strip;
                                                                                             * codes: strips run as VIF codes */
 extern dc_nnmesh_stats_t dc_nnmesh_stats;
 void dc_nnmesh_report(void) __attribute__((weak));

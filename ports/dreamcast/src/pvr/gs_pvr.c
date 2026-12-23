@@ -2330,7 +2330,10 @@ static void build_full(void) {
     const uint32_t te = (uint32_t)gs.test[c];
     dirty = 0; cur.ok = 1; cur.serial = ++serial_ctr; cur.promoted = 0; cur.avmin = 0; cur.pt_need = 0; cur.rtt = 0; cur.reads = 0; cur.late = 0;
     unsigned atst = (te >> 1) & 7, ate = te & 1, ztst = (te >> 17) & 3, zte = (te >> 16) & 1;
-    if (ate && atst == 0) { cur.ok = 0; return; }                      /* alpha test NEVER */
+    if (ate && atst == 0) {                      /* alpha test NEVER: with AFAIL KEEP nothing is written; the others still write colour or depth */
+        if ((te >> 12) & 3) warn_once(31, "alpha test NEVER with AFAIL FB_ONLY / ZB_ONLY / RGB_ONLY: not drawn");
+        cur.ok = 0; return;
+    }
     if (__builtin_expect(!geo.ok || (geo.fr ^ fr) | (geo.zb ^ zb) | (geo.sc ^ gs.scissor[c]) | (geo.xy ^ gs.xyoff[c]), 0)
         && !geo_build(fr, zb, gs.scissor[c], gs.xyoff[c])) { cur.ok = 0; return; }
     const int ti = cur.tgt;

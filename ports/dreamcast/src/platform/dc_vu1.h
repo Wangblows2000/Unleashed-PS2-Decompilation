@@ -123,6 +123,12 @@ int dc_vu1n_sd_lit(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int itof);
  * the packet at TOP+112; libcull: lib_emit's drop test (cq: clip x y per vertex, oc: 16 = behind) */
 int dc_vu1n_sd_guess(int fl, uint32_t top);
 int dc_vu1n_sd_off(const uint32_t *tag);
+/* the silhouette programs (dc_vu1.c nm_sil): the first batch's PRMODE packet and the off-target query with a tag of all the
+ * vertices (1: consumed); ok: 8a6fabee (two) / ea11290f would run the strips natively (first and last strip's TOP); end:
+ * its registers after the last one (n vertices, bone: its last vertex's second bone) */
+int dc_vu1n_sil_off(dc_vu1_t *v, const uint32_t *tag);
+int dc_vu1n_sil_ok(const dc_vu1_t *v, int two, uint32_t top, uint32_t last);
+void dc_vu1n_sil_end(dc_vu1_t *v, int two, uint32_t k, uint32_t top, uint32_t n, uint32_t bone);
 /* dc_sd.c's no-clip prelit batch (6acba9e3 itof 1 / c515657b 0; dc_vu1_native2.c): vif 1 (SH-4) from its VIF
  * streams, the input written to VU memory in the same pass, else from VU memory at TOP (the caller gathered); as
  * dc_vu1n_6acba9e3, with the compact packet when the direct TA path can take it */
