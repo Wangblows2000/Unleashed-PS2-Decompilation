@@ -398,6 +398,13 @@ the rule, and the masks kept over a flush, on random lists against an exact dept
 
 OP / PT / TR: the game scenes only; picture: with the present copy and tile overhead.
 
+### State to header, and the depth pass's skip (hw-walk 2026-12-23)
+- `geo_build`: target, transform and clip are kept while FRAME, ZBUF, SCISSOR and XYOFFSET stay the same on a screen target; forgotten at a flip and a
+  DISPLAY write. `hdr_words` makes the header's words directly; tests/pvr/hdr_words.sh compares them with `pvr_poly_compile`: 0 of 4,000,000 differ.
+- A header's last longword (not read by the TA) holds the index of the entry that ends its run (`ta_run`, set by `ta_put32`, renewed by `ta_pack`, which
+  moves entries). `tz_pass` leaves a run at the end of a strip when it writes no depth, waits for no tie and is certainly visible.
+  tests/pvr/ta_pack_host.c checks every link as the lists are sent; test_ta_pass.c self and 60,000 random scenes against the old pass: equal.
+
 ### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
 The room is 640 KiB less 16 (`VB_ROOM`). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
 - by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
