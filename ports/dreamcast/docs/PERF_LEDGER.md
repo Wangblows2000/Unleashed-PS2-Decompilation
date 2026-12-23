@@ -159,3 +159,15 @@ Scene cuts: Dragon Road 2 (2), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with th
 
 Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
 Scene cuts: Dragon Road start 2 (2), its 30 s run 3 (3 in the hw-shards report), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
+
+## Native strips (hw-strip 71e04f27f against a6bed73e9; PROF=1 NOSTATS=1, console cost model, busy ms per update)
+| scene | base | native | change | compared |
+|---|---|---|---|---|
+| Dragon Road, run (>= 15,000 vertices) | 196.0 | 144.1 | -51.8 +- 2.1 | 132 pairs of equal game state |
+| Dragon Road, rest (start, standing) | 65.8 | 44.1 | -20.0 +- 0.3 | 84 pairs |
+| tutorial, run | 118 | 76 | -40.8 +- 0.8 | medians of 87 updates; states never equal: not paired |
+| night 0x3C | 134 | 102 | -33.4 +- 0.6 | medians of 148 updates; not paired |
+
+Harness (cachesim, stub gs_pvr), cycles per TA entry: 6acba9e3 168, c7a466da 152, skinned lit 225; camera inside the meshes (dr_in: cuts) 530.
+0cf7ec3a7 measured 5 ms less in Dragon Road and 2 at night, but drew the tutorial's ground wrong and sent vertices beyond the GS range: not valid.
+Not run on a console.

@@ -637,6 +637,9 @@ With another disc speed (`FLYCAST_GDLAT=0`), which moves everything by 52 update
 decompression are up to 100 ms apart: they widen the mean, not the median. In the full run scene (24,000 vertices, two runs of
 f88a662d 115 updates apart) 22 of 22 pairs are bit-equal: busy +0.03 +-0.77 ms, game thread -0.03 +-0.20 ms. In the Chip talk (18 page-ins an update) the median is
 only good to +-2.9 ms. A build is a different code layout: caches move by some tenths of a ms for that alone.
+`--state` pairs builds that send other vertices by design (back faces left to the PVR): the shift with the most equal random states. It is
+only sharp when the scene draws random numbers often: Dragon Road with `FLYCAST_GDLAT=0`, 210 of 213 pairs at one shift, about 100 beside it.
+Night 0x3C never repeats a state between two runs: compare the runs' medians (the base against itself there: -0.5 +-0.6 ms).
 Two builds must have different md5 sums: `DECK_REF=... deck.sh build` stamps the sources with the commit's time, so make can take the
 older build's objects for new ones (happened here: "0.00 ms" between two copies of one ELF). `touch` the changed files, then build.
 

@@ -1994,19 +1994,25 @@ Two mesh families go from the disc's records to TA vertex entries in one step: n
 - The old path keeps (dc_nnmesh_raw / nm_skin_codes give it its input back): a program's first run, natives off, MODE / MASK, no room or a state gs_pvr
   refuses, flags 5 6 9, 0x12 / 0x32, silhouettes, environment maps, a skinned batch across the near plane, light set-ups
   with a negative colour or a cap under 128.
-- Layers over the same triangles (grass over the path, shade over a wall) pass the PVR's depth test (GEQUAL) only on equal depth. The kernels
-  round after every product and cut x y to 1/16 px, the loop here does neither (FTRV): 1 / w is up to 7 float steps off, mostly to one side (28 % of Dragon Road's vertices nearer, 0.3 % farther). A
-  layer on the kernels' path under or over one on this path disappears (seen: the grass of the tutorial's path, a punch-through layer).
-  So no property that differs between layers may choose the path: the punch-through alpha table (`ptab`) and colours above 0x80 are done
-  here too. Left: a layer with flags 5 6 9 or MODE / MASK set over one of these meshes; none known.
+- Cuts (`near_batch`, `cut`): as the game's clipper (dc_vu1_native.c c_near_isect, c_xy_isect).  First the near plane, uv and colour linear in
+  space; then its window (2048 +- 2040 GS pixels) with s/w, t/w, 1/w and the colour linear on the screen; sent as its fan.  Both parts are needed:
+  the GS shades linearly on the screen, the PVR in perspective, so without the window cut a ramp towards a vertex at the near plane covers the
+  screen with that vertex's colour (tutorial ground: dirt at alpha 238 over the grass; old path 64); and a vertex beyond the GS range must not
+  reach the CLX2 (`g_gs_out`; 556 at the tutorial's prompt, up to 5.5e6 px).  A batch is cut when its sphere may pass the window (`S.gk`, `inwin`);
+  a skinned batch with a vertex over 2048 px goes to the library.  Test with ramps and the camera inside: `mesh_corpus.py --eye`, stripbench's
+  "another alpha" and "beyond the GS range" (uncut 10,032 and 303; now 0 and 0).
+- Layers over the same triangles pass the PVR's depth test (GEQUAL) only on equal depth. The kernels round after every product and cut x y to
+  1/16 px, the loop here does neither (FTRV): 1 / w is up to 7 float steps off, mostly to one side (28 % of Dragon Road's vertices nearer, 0.3 %
+  farther). So no property that differs between layers should choose the path: the punch-through alpha table (`ptab`) and colours above 0x80 are
+  done here too. A precaution from the numbers; the fault was not seen in the game. Left: flags 5 6 9 or MODE / MASK over one of these meshes.
 - Differences to the kernels, whole corpora (tests/vu1/stripbench.sh with SBCMP): x y <= 0.03 px, 1 / w 2e-6, uv 0 (skinned 1/4096), colours 0 (skinned 1 of
   255); covered pixels of a 160 x 120 depth buffer: only rows an edge falls on exactly.
 - Cycles per TA entry, cache simulator, set-up and stub gs_pvr included (285 Dragon Road meshes, 139 vertices each; sonic.sno with 28 turned bones):
   | | kernels + conversion | native | loop alone |
   |---|---|---|---|
-  | 6acba9e3 | 373 | 162 | 34 |
-  | c7a466da, back faces on or off (a vertex transformed; on: all entries are sent, 1.6 x the kernels') | 563 | 149 | 33 |
-  | 51e3322a / 3c86d23c | 873 | 214, back faces on 221 | 52 + 34 + 28 |
+  | 6acba9e3 | 373 | 170 | 34 |
+  | c7a466da, back faces on or off (a vertex transformed; on: all entries are sent, 1.6 x the kernels') | 563 | 153 | 36 |
+  | 51e3322a / 3c86d23c | 873 | 225 (11: the 2048-pixel check) | 52 + 34 + 28 |
 - Checks: nm1_check.py (every model, both record forms), nntest.sh (old path on the undone records), stripbench.sh SBCMP (in the emulator, through tools/input/run_script.py).
 - hw-direct's runner of the kernels (dc_vu1n_nc_run, dc_sd_ncr_PI / PI0: exact, 6acba9e3 only) is replaced by this one and gone, tests
   included; a batch the strips refuse goes to the batch handlers. Of hw-direct stay nc_init (tests/vu1/ncinit_eq.c), the function
