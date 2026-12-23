@@ -186,3 +186,17 @@ layout model, no change in the I-cache time of that pair (+0.15 +- 0.17 ms).
 Largest rest in Dragon Road, by self time: gs_pvr 29.5 ms (streamed list 5.8, state 3.3, uploads 3.0), VIF1 / packet walk 9.8, the lit no-clip and environment
 kernels without strips about 7 (db955cfa 2.5, 61ab6261 with dc_em_k3_I 3.7, fa46111f 0.5; night under 0.1), their conversion about 3.
 Memory: KOS low-water 45 -> 95 KiB, ANON pool -64 KiB (one grain), l2 VRAM equal. Not run on a console.
+
+## Lit and environment strips (hw-lit 9a8e61b05 against hw-uplid2 44b08a12b; PROF=1 NOSTATS=1, console cost model, frame skip off, ms per update)
+| scene | base busy | hw-lit busy | busy, median | game thread, median | compared |
+|---|---|---|---|---|---|
+| Dragon Road, whole window | 96.1 | 82.3 | -13.1 +- 0.5 | -11.9 +- 0.1 | 261 pairs of the same random state (ab.py --near 3) |
+| of it the run, over 15,000 vertices | 123.7 | 102.8 | -14.9 +- 3.8 | -12.6 +- 3.2 | 42 pairs |
+| tutorial, run | 68.0 | 66.4 | -1.6 +- 0.5 | -1.3 +- 0.4 | 99 pairs, none bit-equal |
+| night 0x3C, run | 88.5 | 86.4 | -2.1 | -1.4 | medians of 148 updates, no pairs |
+
+Two causes. The strips: issue and latency, which the placement of code cannot change: Dragon Road -7.0, tutorial +0.2, night +0.2. The rest is caches,
+from the regenerated text_order.txt; the base would gain part of that from a new order too (not measured).
+The strips with the old order: Dragon Road -7.3 +- 0.5 (260 pairs), tutorial +2.0 +- 0.4, night +3.4 (medians): dma_chain1 had moved onto dc_vu1_vif1_run's cache lines.
+So run order_text.py after a merge of this branch; its new sizes shift the functions behind them.
+Memory: .text +2,944, .bss +1,504 bytes before the new order; KOS low-water 77 -> 79 KiB. Models -1.6 MB unpacked, ONEPS2.AFS -1.3 MB. Not run on a console.
