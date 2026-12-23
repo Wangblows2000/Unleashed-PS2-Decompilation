@@ -261,6 +261,8 @@ u32 func_001FF1D0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f3
 u32 func_001EF830(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 u32 __wrap_func_001FF1D0(u32 a, u32 b);
 u32 __wrap_func_001EF830(u32 self, u32 a, u32 b);
+u32 func_001F3260(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_001F3260(u32 out, u32 self, u32 a, u32 b);
 u32 __real_func_001FF1D0(u32 a, u32 b) { return func_001FF1D0(a, b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 }
 #define KT_TABLE 0x00872F90u
@@ -291,6 +293,11 @@ int test_ktable(void) {
                 const u32 e1 = __wrap_func_001EF830(0x1234u, aa, bb);
                 const int t4 = h_trap;
                 n_ += 2;
+                /* the collidable filter's virtual around it: result byte (its neighbours kept) and v0 */
+                M32(0x00873124u) = aa; M32(0x0087315Cu) = bb;
+                M32(0x00873180u) = 0xA5A5A5A5u; const u32 f0 = func_001F3260(0x00873181u, 0x1234u, 0x00873100u, 0x00873140u, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), m0 = M32(0x00873180u);
+                M32(0x00873180u) = 0xA5A5A5A5u; const u32 f1 = __wrap_func_001F3260(0x00873181u, 0x1234u, 0x00873100u, 0x00873140u), m1 = M32(0x00873180u);
+                if ((f0 != f1 || m0 != m1) && bad++ < 6) printf("1F3260 MISMATCH seed %u a %08x b %08x: %u/%u %08x/%08x\n", seed, aa, bb, f0, f1, m0, m1);
                 if ((r0 != r1 || e0 != e1 || t1 - t0 != t2 - t1 || t3 - t2 != t4 - t3) && bad++ < 6)
                     printf("1FF1D0/1EF830 MISMATCH seed %u a %08x b %08x: pair %u/%u filter %u/%u traps %d/%d %d/%d\n", seed,
                            aa, bb, r0, r1, e0, e1, t1 - t0, t2 - t1, t3 - t2, t4 - t3);

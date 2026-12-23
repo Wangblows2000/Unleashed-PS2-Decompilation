@@ -199,8 +199,17 @@ uint32_t __wrap_func_001FF1D0(uint32_t a, uint32_t b) {
 uint32_t __wrap_func_001EF830(uint32_t self, uint32_t a, uint32_t b) {
     (void)self;
     if (a == 1 || b == 1) return 0;
-    if (__wrap_func_001FF1D0(a, b)) return 1;
-    return __wrap_func_001FF1D0(b, a);
+    const uint32_t t = GF_U32(KT_TABLE), n = GF_U32(t + 4), d = GF_U32(t + 8);
+    if (a >= n || b >= n) return __wrap_func_001FF1D0(a, b) ? 1 : __wrap_func_001FF1D0(b, a);
+    /* both directions at once: an entry is one cache line, the tests are pure */
+    const uint32_t *p = (const uint32_t *)(uintptr_t)(d + (a << 5)), *q = (const uint32_t *)(uintptr_t)(d + (b << 5));
+    return ((p[4] & q[0]) | (p[5] & q[1]) | (p[6] & q[2]) | (p[7] & q[3]) | (q[4] & p[0]) | (q[5] & p[1]) | (q[6] & p[2]) | (q[7] & p[3])) != 0;
+}
+/* func_001F3260 (out, filter, a, b): the collidable filter's virtual on it: *out = pair filter (a+0x24, b+0x1C) */
+uint32_t __wrap_func_001F3260(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    const uint32_t v = __wrap_func_001EF830(a1, GF_U32(a2 + 0x24), GF_U32(a3 + 0x1C));
+    *(volatile uint8_t *)(uintptr_t)a0 = (uint8_t)v;
+    return v;
 }
 
 /* Broadphase sweep-and-prune endpoint lists (bin2asm; caller func_0060D270): a list is {data, s32 n, cap (low 30

@@ -226,8 +226,8 @@ GAME_WRAPS += func_006A4168 func_006B09C0
 GAME_WRAPS += func_001FF820 func_0028A8B0 func_0028A380
 # 0xE48A0 task-tree walk (WATCH= builds wrap the original with the tree check instead: WATCH_WRAPS, dc_watchsw.c)
 GAME_WRAPS += $(if $(WATCH),,func_000E48A0)
-# 0x1FF1D0 KeyTable pair test (bitset AND any), 0x1EF830 the pair filter on it
-GAME_WRAPS += func_001FF1D0 func_001EF830
+# 0x1FF1D0 KeyTable pair test (bitset AND any), 0x1EF830 the pair filter on it, 0x1F3260 the collision filter virtual around that
+GAME_WRAPS += func_001FF1D0 func_001EF830 func_001F3260
 # 0x60C890 broadphase endpoint pair insert, 0x60CB60 its record index fix-up
 GAME_WRAPS += func_0060C890 func_0060CB60
 # 0x60A860 broadphase update of moved handles (3-axis insertion sort, pair add / remove calls)
