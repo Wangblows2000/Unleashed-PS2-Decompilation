@@ -44,7 +44,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | src/game/force_bin.txt, sdk_map.txt | audit sigshort, xargs, fwd |
 | toolchain, compile flags, mips2c float PRELUDE | tests/asm_c/abi_prefix_check.py; audit fpsem |
 | scheduler: dc_ps2k_thread.c, dc_ps2kernel.c, dc_ps2k*.c, dc_sifrpc* | eesched/run.py --quick (test-host); test_ps2k_thread.sh (A/B); eitest_old; gate |
-| memory / paging: src/mem/**, dc_psmem.c | heaprel_host, zram_rt (test-host); `make -C tests/mem` vmtest / anon / coldtest(+fatal); test_coldpack.py (coldpack.py); `stage_pad.py 0x3C --load-only`; pagein_guard.py (hot.txt, cold_order.txt); tier 1 |
+| memory / paging: src/mem/**, dc_psmem.c | heaprel_host, zram_rt, peekwant_host (dc_vm_peek want sets) (test-host); `make -C tests/mem` vmtest / anon / coldtest(+fatal); test_coldpack.py (coldpack.py); `stage_pad.py 0x3C --load-only`; pagein_guard.py (hot.txt, cold_order.txt); tier 1 |
 | dc_stackguard.c | test_stackguard.sh; tests/mem htoptest.elf |
 | dc_ps2timer.c | test_ps2timer.c |
 | dc_resolve_memo.h, mips_resolve | test_resolve_memo.sh |
