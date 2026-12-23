@@ -294,6 +294,26 @@ Controls: Dragon Road `@700;updates=60` busy +0.10 +- 0.53 ms (51 of 51 pairs). 
 (55 pairs); the difference is file pages read back from L2 and the compressed store (lz_seg_sh4, l2_get, fhash_ab) in the first 15 updates of the new run; code page-ins of
 that play fell from 18 to 12. One run each: not shown to be chance. Night 0x3C `@1850` (no fight on that route): median 85.4 -> 86.0 ms, no pairs.
 Stats build: night 0x4E (3900 fields), Dragon Road, night 0x3C RESULT PASS, no PVR-GUARD, FAULT or MISSING; `play pages` of 0x4E at most 5 for any page (base: 53).
+
+### Second round: every night stage (hw-l2night f813b3a06 against hw-c16 843787c2e, both NOnight 0x4E, Dragon Road, night 0x3C and mission 60 RESULT PASS; the chain of missions 36, 73, 61, 80, 99, 98 ran its first five units, the sixth was not waited for; no PVR-GUARD, FAULT, FATAL or MISSING, no bad page sum.
+Open: outside a fight, mission 98 (0x54) still sends 10 pages round (31, 49, 55, 58, 9, 23, 7, 32, 19, 64: 33-74 page-ins each in ~9.5 s of play) and mission 61 (0x36)
+eight (30-60 each): stage objects no input held. Names: the `cold: pl` lines in MAINSTORAGE/dcport/l2night-lists/v2/rg_g6_cold.gz., cache simulator with latencies, `updates=20` / DR 60)
+| scene | hw-c16 elapsed (busy) | hw-l2night | page copies ms (l2_copy_sum + l2_write) | compared |
+|---|---|---|---|---|
+| night 0x37 fight, mission 60 `@900` | 276.1 (259.5) | 125.9 (125.9) | 61.6 + 36.6 -> 0 + 0 | means, no equal states |
+| night 0x4E fight, z4e `@1850` | 153.5 (142.9) | 149.3 (146.1) | 3.3 + 1.3 -> 0 + 0 | means, no equal states |
+| Dragon Road `@300`, disc latency model on | 89.7 | 91.6 | | +1.86 +- 3.98, median +0.26 +- 1.10, 56 of 56 pairs |
+| Dragon Road `@300`, off | 82.1 | 81.8 | | -0.30 +- 0.31, median -0.38 +- 0.23, 58 of 58 pairs |
+
+The +11.5 +- 7.3 ms at `@300` of the first round does not come back.
+In the 0x4E window the game thread went from 129.4 to 126.6 ms; the ANON evictor ran 5.4 ms per update in the new window and 0.1 in the base window. Its work comes in
+bursts in this fight (0-33 stores/s in the stats run), so one window each does not show whether the total fell.
+f813b3a06 pins two hot pages of ENM_NIGH; the build before it pinned three (0x37 fight 129.3, 0x4E fight 141.8 ms).
+Pages (.cold) run in every update, the same logs on the layout before (22b86ca50) and after; these logs are the input of the order, so this is no independent test:
+0x30 31 -> 13, 0x37 36 -> 13, 0x3C 27 -> 13, 0x43 23 -> 11, 0x48 32 -> 14, 0x4F 32 -> 13; Dragon Road 12 -> 12, Cool Edge 13 -> 13, tutorial 13 -> 12.
+Stats build of f813b3a06: night 0x4E, Dragon Road, night 0x3C and mission 60 RESULT PASS; the chain of missions 36, 73, 61, 80, 99, 98 ran its first five units, the sixth was not waited for; no PVR-GUARD, FAULT, FATAL or MISSING, no bad page sum.
+Open: outside a fight, mission 98 (0x54) still sends 10 pages round (31, 49, 55, 58, 9, 23, 7, 32, 19, 64: 33-74 page-ins each in ~9.5 s of play) and mission 61 (0x36)
+eight (30-60 each): stage objects no input held. Names: the `cold: pl` lines in MAINSTORAGE/dcport/l2night-lists/v2/rg_g6_cold.gz.
 ## Packet walk, draw state, streamed list (hw-walk 8a2dc8bfd on hw-strip2 + hw-uplid; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | base 05ffb4e61 | hw-walk | change | compared |
 |---|---|---|---|---|
