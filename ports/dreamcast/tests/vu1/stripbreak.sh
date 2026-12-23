@@ -3,7 +3,7 @@
 #   attr   the strips' v, red, green, blue and fog each off       SBSRC=... SBCMP=... tests/vu1/stripbench.sh: a count for each
 #   watch  UNPACKs to 1008-1015 not watched                       make -f tests/vu1/sd.mk kgenwatch VU1_SRC=... FAIL; stripbench on *_em_ml: u, v
 #   guard  a guard band qword changed without an init not seen    stripbench on *_ml: pixels (back faces drawn)
-#   cap2   the second layer (404d6534) with the first one's caps    stripbench on mesh_corpus.py --state 3: another alpha in the second layer
+#   cap2   the second layer (404d6534) with the first one's caps and light colours    stripbench on mesh_corpus.py --state 3: another alpha and green in the second layer
 set -e
 cd "$(dirname "$0")/../.."
 D=build-vu1/sb/src_$1; rm -rf $D; mkdir -p $D; cp src/platform/*.[chS] $D/ 2>/dev/null || cp src/platform/*.[ch] $D/
@@ -14,7 +14,8 @@ attr) e dc_strip.c 's/c->vb = S.uv\[3\] \* k->va + k->vb;/c->vb = S.uv[3] * k->v
       e dc_strip.c 's/(j < 3 ? 0x1p23f : 0x1p24f);/(j < 3 ? 0x1p23f : 0x1p24f) * (i == 0 ? 0.9f : i == 1 ? 0.8f : i == 2 ? 0.7f : 1.0f);/' ;;
 watch) e dc_vu1.c 's/last >= 1008)/last >= 1016)/' ;;
 guard) e dc_strip.c 's/ | (S.gz ^ (v)->mem\[506\].u\[2\]) | (S.gw ^ (v)->mem\[506\].u\[3\])//' ;;
-cap2) e dc_strip.c 's/m\[two ? 503 : 499\]/m[499]/' ;;
+cap2) e dc_strip.c 's/m\[two ? 503 : 499\]/m[499]/'
+      e dc_strip.c 's/m\[two ? 500 : 496\]/m[496]/' ;;
 *) echo "stripbreak: attr, watch, guard or cap2"; exit 1 ;;
 esac
 echo $D

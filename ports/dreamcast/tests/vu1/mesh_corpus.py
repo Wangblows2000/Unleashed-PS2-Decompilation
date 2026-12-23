@@ -202,7 +202,7 @@ def const_stream(slus, mat, nmtx, mvp, light_local, state=0, extrude=0.0, rng=No
     if nmtx: s += unpack(0x180, b''.join(qw_cols(bone(rng) if rng else ident()) for _ in range(nmtx)))
     s += unpack(0x1F0, struct.pack('<16I', *mat[0:16]))                # material colours (func_00536390)
     two = state & 7                                                    # a second layer (404d6534 family): its colours, caps (an alpha cap that bites, the first layer's does not), environment map, PRMODE (blended)
-    s += unpack(0x1F4, struct.pack('<16f', 0.5, 0.6, 0.7, 0, 1, 1, 1, 0.8, 0, 0, 0, 0, 0, 255, 60, 0) if two else bytes(64))
+    s += unpack(0x1F4, struct.pack('<16f', 64, 77, 90, 0, 128, 128, 128, 102, 0, 0, 0, 0, 0, 255, 60, 0) if two else bytes(64))
     prmode = mat[17] | (0x40 if two else 0)
     s += struct.pack('<I', 0x6C020000 | 0x1F8)
     prmode_word = len(s) // 4 + 4
