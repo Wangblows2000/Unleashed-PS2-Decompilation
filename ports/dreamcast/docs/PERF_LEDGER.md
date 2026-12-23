@@ -88,21 +88,44 @@ ms/update over the pads' run windows did not move in the emulator (Dragon Road 5
 Size: .text +6.8 KiB, .bss +1.2 KiB; .got stays below the same 16 KiB boundary.
 
 ## hw-thrash (2026-12-22): code pages re-read in stage play
-Before = 3673da8f7 (as7), after = 2e2bff317 (th10; also holds hw-sys and the later hw-adstall commits), PROF=0 dev builds, one emulator run each,
-the same pads (forward and attacks for 2400 fields; tutorial.pad). Before ran on the laptop, after on the Deck. Page-in counts are of stage play.
-Emulator times; no console run.
+Before = 3673da8f7 (as7), after = 2e2bff317 (th10), PROF=0 dev builds, one emulator run each, the same pads (forward and attacks for
+2400 fields; tutorial.pad). Page-in counts are of stage play. Emulator times; no console run.
+**The pair is not clean.** After also holds hw-sys and the later hw-adstall commits (b0d17e3ad, 5fb2f3152), and before ran on the laptop,
+after on the Deck. Headline = the pair on one host (night 0x4E, laptop, as7 -> th8): code pages from disc 103 -> 36, updates > 200 ms
+72 -> 72, > 500 ms 28 -> 12, code page-in time in the updates > 200 ms 21.6 -> 6.0 s. The frames of the run and the updates > 500 ms
+are not from this work alone: ANON file pages bouncing were the second cost there (3258 re-reads with this work alone, 101 with
+b0d17e3ad).
 
-| pad | code pages from disc (overlay) | code pages from VRAM (overlay) | updates > 200 ms | > 500 ms | code page-in time in the updates > 200 ms | GS frames of the run | load ms | KOS low KiB | bad |
-|---|---|---|---|---|---|---|---|---|---|
-| night 0x4E (Deck; laptop) | 103 (33) -> 20 (4); 36 (7) | 4770 (1578) -> 1749 (726); 585 (250) | 72 -> 80; 72 | 28 -> 5 | 21.6 -> 4.0 s | 309 -> 731 | 24835 -> 26255 | 92 -> 90 | 0 |
-| night 0x54 | 19 (8) -> 6 (9) | 5428 (2289) -> 13 (22) | 45 -> 7 | 3 -> 2 | 3.9 -> 0.7 s | 713 -> 853 | 22312 -> 24432 | 55 -> 54 | 0 |
-| Dragon Road 0x18 | 9 (2) -> 1 (2) | 403 (206) -> 155 (18) | 8 -> 13 | 2 -> 3 | 1.1 -> 0.2 s | 491 -> 757 | 10671 -> 8161 | 92 -> 90 | 0 |
-| night 0x3C | 12 (5) -> 5 (7) | 65 (32) -> 5 (25) | 9 -> 4 | 2 -> 2 | 2.8 -> 1.2 s | 1194 -> 1248 | 20638 -> 15685 | 92 -> 90 | 0 |
-| tutorial | 22 (3) -> 9 (0) | 156 (2) -> 113 (0) | 11 -> 7 | 3 -> 0 | 2.9 -> 1.1 s | 1007 -> 1080 | 7157 -> 8347 | 92 -> 90 | 0 |
+| pad (laptop -> Deck) | code pages from disc (overlay) | code pages from VRAM (overlay) | updates > 200 ms | > 500 ms | code page-in time in the updates > 200 ms | load ms | KOS low KiB | bad |
+|---|---|---|---|---|---|---|---|---|
+| night 0x4E | 103 (33) -> 20 (4) | 4770 (1578) -> 1749 (726) | 72 -> 80 | 28 -> 5 | 21.6 -> 4.0 s | 24835 -> 26255 | 92 -> 90 | 0 |
+| night 0x54 | 19 (8) -> 6 (9) | 5428 (2289) -> 13 (22) | 45 -> 7 | 3 -> 2 | 3.9 -> 0.7 s | 22312 -> 24432 | 55 -> 54 | 0 |
+| Dragon Road 0x18 | 9 (2) -> 1 (2) | 403 (206) -> 155 (18) | 8 -> 13 | 2 -> 3 | 1.1 -> 0.2 s | 10671 -> 8161 | 92 -> 90 | 0 |
+| night 0x3C | 12 (5) -> 5 (7) | 65 (32) -> 5 (25) | 9 -> 4 | 2 -> 2 | 2.8 -> 1.2 s | 20638 -> 15685 | 92 -> 90 | 0 |
+| tutorial | 22 (3) -> 9 (0) | 156 (2) -> 113 (0) | 11 -> 7 | 3 -> 0 | 2.9 -> 1.1 s | 7157 -> 8347 | 92 -> 90 | 0 |
 
-0x4E varies between runs of the same build (two shown). Its updates over 200 ms did not get fewer: more
-updates run in the same time and what is left in them is mostly not code paging (25.4 s in all, 4.0 s of it code). File pages of ANON memory
-bouncing were the second cost there (3258 re-reads with this work alone, 101 with hw-adstall's b0d17e3ad). KOS low-water: 1.2 KiB of the 2 is iop_dm (hw-sys).
-Cache simulator, busy ms/update in three windows, before -> cold order o5 (model): 0x4E 158.6 / 118.8 / 122.8 -> 63.4 / 65.2 / 80.7,
-0x1E 71.6 / 66.0 / 87.1 -> 40.3 / 49.8 / 53.5, 0x2A 37.9 / 41.2 / 88.8 -> 36.4 / 41.3 / 56.0.
-Not run: the 14-stage bench sweep (0x4E after 12 stages in one boot), stages other than these five on the final build, a console.
+0x4E varies between runs of one build. What is left in its updates over 200 ms is mostly not code paging (25.4 s in all, 4.0 s of it
+code). KOS low-water: 1.2 KiB of the 2 is iop_dm (hw-sys).
+
+**Load freeze and scenes (2026-12-23).** The order of the table above (2e2bff317) made the load freeze before `cold: play start` longer and Chip's talk
+scene slower; the order of this round (scenes side by side, 29 code frames) takes both back. One run each; a7 and th8 on the laptop, th10 and
+th15 on the Deck (emulated time, PROF=0). Copies = code page-ins of the freeze update, `slow:` line.
+
+| last update before the play start | a7 (3673da8f7) | 2e2bff317 | now (th15) | HANG reports a7 / 2e2bff317 / now |
+|---|---|---|---|---|
+| night 0x3C | 6266 ms, 3177 | 8607 ms, 4844 | 3458 ms, 5 | 0 / 1 / 0 |
+| night 0x54 | 7838 ms, 4595 | 9477 ms, 5380 | 3961 ms, 13 | 1 / 1 / 0 |
+| night 0x4E | 9745 ms, 5769 | 10657 ms, 6094 | 4071 ms, 16 | 1 / 1 / 0 |
+| Dragon Road 0x18 | - | 5298 ms, 1402 | 3909 ms, 5 | - / 0 / 0 |
+| tutorial | - | 3565 ms, 1170 | 2432 ms, 4 | - / 0 / 0 |
+| chain: Rooftop Run 0x12 | - | 5727 ms, 1190 | 4533 ms, 5 | - / 3 in the chain / 0 |
+| chain: Arid Sands 0x1E | - | 3715 ms, 815 | 2858 ms, 5 | |
+| chain: Cool Edge 0x0C | - | 7585 ms, 4766 | 2104 ms, 4 | |
+
+What is left of a freeze is the drive (1.7-3.1 s) and work. In play, 2e2bff317 -> now: 0x4E code pages from disc 17 -> 6 and copies from VRAM 63 -> 36
+per s; chain stages disc 5 / 8 / 6 -> 0 / 0 / 0, copies 1.0-2.5 -> 0.7-1.5 per s (about 1 ms per s). Chip talk 870 -> at most 13 copies/s (whole pad
+22782 -> 231). Stage end to next load (forced by the pad): a `HANG` report before, none now.
+Replay of a 0x4E log the order was not made from, 29 frames: a7 order load 448 copies / 62 disc, play 9040 / 115; now 47 / 13 and 134 / 3. Replay of
+Rooftop Run, Arid Sands, Cool Edge play, a7 order -> now: 4513 -> 10, 4978 -> 9, 630 -> 3 copies: these are the stages whose console photos showed 60 and
+16-28 ms of code copies an update with the old order. **No console run of this order yet.**
+Not run: the 14-stage sweep, story flow with results, bosses, water levels.
