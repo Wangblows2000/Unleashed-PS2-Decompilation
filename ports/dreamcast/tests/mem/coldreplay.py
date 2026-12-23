@@ -98,7 +98,7 @@ def load_log(path, lay, scene=None):
 
 class Replay:
     def __init__(s, page, at, frames, slots, spare=6):
-        s.page = np.array(page); s.at = at; s.n = frames; s.slots = slots; s.spare = spare
+        s.page = np.array(page); s.at = {'day': at.get('night'), **at}; s.n = frames; s.slots = slots; s.spare = spare
         s.fr = [None] * frames; s.pin = [0] * frames; s.ref = [0] * frames; s.ld = [-1] * frames; s.hand = s.gen = 0
         s.where = {}; s.vic = collections.OrderedDict(); s.count()
     def count(s):
