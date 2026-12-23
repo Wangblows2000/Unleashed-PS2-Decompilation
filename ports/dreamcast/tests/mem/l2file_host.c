@@ -393,10 +393,18 @@ static void ranks(void) {
     for (uint32_t i = 0; i + 1 < sizeof p / sizeof *p; i++) if (l2_due(p[i]) >= l2_due(p[i + 1])) FAIL("ranks: in play page %u not before %u", p[i], p[i + 1]);
     fk_npl = FK_MANY;                                     /* a stage that comes back for its file pages: all of them before the next tier */
     if (l2_due(play) >= l2_due(fl) || l2_due(fl) >= l2_due(next)) FAIL("ranks: the load's file pages in a play that asks for them");
-    fk_npl = 0; l2_per[warm] = 400; l2_last[warm] = (uint16_t)(l2_fc + 1u); l2_phase();
+    fk_npl = 0; l2_per[warm] = 400; l2_last[warm] = (uint16_t)(l2_fc - 1u);
+    if (l2_due(warm) >= 0x7FFAu) FAIL("ranks: a known period does not count");
+    l2_phase();
     if (l2_due(warm) != 0x8000u) FAIL("ranks: a period of the load counts in play");
     play_on = 0;                                          /* the load: its file pages, next tier, then warm and head alike */
     if (l2_due(fl) >= l2_due(next) || l2_due(next) >= l2_due(warm) || l2_due(warm) != l2_due(0) || l2_due(0) >= l2_due(old)) FAIL("ranks: in the load");
+}
+/* a play counts every file page it asks for once, the ones no slot holds too (dc_cold_file_get's misses) */
+static void asked(void) {
+    play_on = 1; fk_npl = 0; memset(fkey, 0, sizeof fkey); memset(fk_pl, 0, sizeof fk_pl);
+    for (uint32_t i = 0; i < 6; i++) { file_src = 0; dc_cold_file_get(900 + i % 3, 0, &file_src); }
+    if (fk_npl != 3) FAIL("asked: %u pages counted for 3", fk_npl);
 }
 /* which slot l2_file takes: 6 victim slots, the frames hold pages 30..45 */
 static void policy(void) {
@@ -434,7 +442,7 @@ static void policy(void) {
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) if (l2s[s] && l2_page[s] != 0xFFFF && l2_page[s] != 25) { l2_drop(s); l2_page[s] = (uint16_t)(24 + s - L2_HEAD + (24 + s - L2_HEAD >= 25)); l2_of[l2_page[s]] = (uint8_t)(s + 1); }
     next_n = 8;
     if (l2_room(31, 0)) FAIL("policy: a next page asks for the slot of another one");
-    next_n = 5; moves(); ranks(); ahead(); six(50, 51);
+    next_n = 5; moves(); ranks(); asked(); ahead(); six(50, 51);
     play_on = 0; next_n = 5;
     uint32_t n = 0;
     while (dc_cold_l2_yield()) n++;
