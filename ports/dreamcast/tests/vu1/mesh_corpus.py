@@ -201,11 +201,12 @@ def const_stream(slus, mat, nmtx, mvp, light_local, state=0, extrude=0.0, rng=No
     s = struct.pack('<I', 0x01000404)                                  # STCYCL 4/4
     if nmtx: s += unpack(0x180, b''.join(qw_cols(bone(rng) if rng else ident()) for _ in range(nmtx)))
     s += unpack(0x1F0, struct.pack('<16I', *mat[0:16]))                # material colours (func_00536390)
-    s += unpack(0x1F4, bytes(64))
-    prmode = mat[17]
+    two = state & 7                                                    # a second layer (404d6534 family): its colours, caps, environment map, PRMODE (blended)
+    s += unpack(0x1F4, struct.pack('<16f', 0.5, 0.6, 0.7, 0, 1, 1, 1, 0.8, 0, 0, 0, 0, 0, 255, 128, 0) if two else bytes(64))
+    prmode = mat[17] | (0x40 if two else 0)
     s += struct.pack('<I', 0x6C020000 | 0x1F8)
     prmode_word = len(s) // 4 + 4
-    s += struct.pack('<4I', 1 | 0x8000, 0x10000000, 0xE, 0) + struct.pack('<4I', prmode, 0, 0x1B, 0)
+    s += struct.pack('<4I', 1 | 0x8000, 0x10000000, 0xE, 0) + struct.pack('<4I', prmode, prmode | 0x240 if two else 0, 0x1B, 0)
     s += unpack(0x1FA, slus.rd(0x76BA10, 32))                          # guard band (func_00536460, data defaults)
     mvp_word = len(s) // 4 + 1
     s += unpack(0x1FC, qw_cols(mvp))
@@ -223,6 +224,7 @@ def const_stream(slus, mat, nmtx, mvp, light_local, state=0, extrude=0.0, rng=No
     s += unpack(0x3F8, b''.join(f32(x) for q in L for x in q))
     if state & 0x10:                                                   # environment map (0x51E4E0): column j = {s, t, q} of normal component j
         s += unpack(0x3F0, b''.join(f32(x) for q in ([0.4, -0.18, 0, 0], [0, -0.4, 0, 0], [0.3, 0.24, 0, 0], [0.5, 0.5, 1, 0]) for x in q))
+    if two: s += unpack(0x3F4, b''.join(f32(x) for q in ([0.4, -0.18, 0, 0], [0, -0.4, 0, 0], [0.3, 0.24, 0, 0], [0.5, 0.5, 1, 0]) for x in q))
     s += unpack(0x3FC, b''.join(f32(x) for x in (0.7, 0.7, 0.7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.45, 0.45, 0.45, 1.0)))
     s += struct.pack('<4I', 0x03000000, 0x02000200, 0x14000000, 0)     # BASE 0, OFFSET 0x200, MSCAL 0 (func_00537EA0)
     while len(s) % 16: s += bytes(4)

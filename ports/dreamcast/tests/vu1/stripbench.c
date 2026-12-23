@@ -99,6 +99,24 @@ static void draw(const uint32_t *p, uint32_t n, int to, uint32_t cull) {   /* cu
         }
     }
 }
+/* 404d6534 and 4428160b draw every strip twice, natively all first layers of a run before the second ones: here first layers in order, then second ones, a
+ * second one = the words 1..3 of an earlier unpaired strip.  Returns the strips without a second layer */
+static uint32_t layers(uint32_t *const p, const uint32_t n, uint32_t *const n1) {
+    static uint32_t t[8 * 16384]; static uint16_t at[8192], ln[8192]; static uint8_t two[8192];   /* 0 unpaired, 1 paired first, 2 second */
+    uint32_t c = 0, o = 0, un = 0;
+    for (uint32_t i = 0, b = 0; i < n; i++) if (p[8 * i] == 0xF0000000u) {
+        at[c] = (uint16_t)b; ln[c] = (uint16_t)(i + 1 - b); two[c] = 0;
+        for (uint32_t s = 0; s < c && !two[c]; s++) if (!two[s] && ln[s] == ln[c]) {
+            uint32_t d = 0;
+            for (uint32_t j = 0; j < ln[c]; j++) for (int k = 1; k < 4; k++) d |= p[8 * (at[s] + j) + k] ^ p[8 * (b + j) + k];
+            if (!d) { two[s] = 1; two[c] = 2; }
+        }
+        c++; b = i + 1;
+    }
+    for (int l = 0; l < 2; *n1 = l++ ? *n1 : o) for (uint32_t s = 0; s < c; s++) if ((two[s] == 2) == l) { memcpy(t + 8 * o, p + 8 * at[s], 32u * ln[s]); o += ln[s]; un += !two[s]; }
+    memcpy(p, t, 32 * o);
+    return un;
+}
 static void compare(vmc_t *v) {
     vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t px = 0, bad = 0, cd[NAT] = { 0 }, ramp = 0, far = 0, nt = 0;
     uint32_t zs[3] = { 0, 0, 0 }; int32_t zu = 0, zd = 0;   /* depth words: equal, farther, nearer than the kernels'; the most, in float steps */
@@ -107,6 +125,18 @@ static void compare(vmc_t *v) {
         uint32_t a, b; const uint32_t *p;
         ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
         ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
+        if (v->m[i].chunk == 0x404d6534u || v->m[i].chunk == 0x4428160bu) {
+            uint32_t na, nb, d = 0, n = 0, eu = 0, eg = 0;
+            const uint32_t x = layers(other, a, &na), y = layers((uint32_t *)p, b, &nb);
+            draw(other + 8 * na, a - na, 0, 0); draw(p + 8 * nb, b - nb, 1, ta_stub_cull);   /* the second layers alone: u + 2 v and green */
+            for (uint32_t j = 0; j < RW * RH; j++) {
+                const float g = zb[0][j], h = zb[1][j], m = g > h ? g : h; n += m > 0;
+                if (__builtin_fabsf(g - h) > m * (1.0f / 64.0f)) d++;
+                else if (m > 0) { const float *e = at[0][j], *f = at[1][j]; eu += __builtin_fabsf(e[PU] + 2.0f * e[PV] - f[PU] - 2.0f * f[PV]) > 0.004f; eg += __builtin_fabsf(e[PG] - f[PG]) > 2.0f; }
+            }
+            printf("STRIPCMP: mesh %lu: strips with one layer: kernels %lu, entries %lu; second layer: pixels %lu, differing %lu, another u %lu, green %lu\n",
+                   (unsigned long)i, (unsigned long)x, (unsigned long)y, (unsigned long)n, (unsigned long)d, (unsigned long)eu, (unsigned long)eg);
+        }
         nm += b;
         for (uint32_t j = 0; j < b; j++) { const float *e = (const float *)p + 8 * j; far += !(__builtin_fabsf(e[1]) < 2400.0f && __builtin_fabsf(e[2]) < 2560.0f); }
         draw(other, a, 0, 0); draw(p, b, 1, ta_stub_cull);
