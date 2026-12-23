@@ -550,6 +550,20 @@ TR 356 to 376), so it is also at the limit of the vertex buffer. Its bytes: noth
 units of six triangles repeat vertices for 101 to 107 KiB (the PVR's longest unit). What can go exactly: back faces the header culls by winding
 (3,500 to 4,400 of some 9,000 triangles under such headers in the frame): `ta_pack` now takes them off both ends of a strip, 62 to 87 KiB a picture.
 
+Measured (emulator, one run each; base = 56b662c54):
+
+| 1,800 fields of running | cuts | further passes | waits for set 0, whole run | ms per update |
+|---|---|---|---|---|
+| 0x4E battle, base | 331 | | 522, 1,534 ms | 174.6 |
+| the same, passes only (a4bd6f1a0) | 3, all for the vertex buffer | 370 | 20, 179 ms | 176.6 |
+| Eggmanland day 0x2A (a4bd6f1a0) | 0 | 0 | 45, 518 ms | 74.5 |
+| Dragon Road, base / a4bd6f1a0 | 0 / 0 | 0 | 0 / 1 | 75.1 / 75.5 |
+| 0x4E battle with back faces taken off (25f1ee37a, two equal runs) | 2, both for the vertex buffer | 282 | 16, 133 ms | 171.6 |
+| Eggmanland night 0x54 (25f1ee37a) | 0 | 0 | 8, 73 ms | 35.7 |
+
+The two cuts left are single frames at the limit (1,007 and 1,011 KiB counted, room 996). Part of the count is the bound for entries sent unread, as the frames
+before had been smaller; whether they would fit if read from the start was not examined.0 guard lines, 0 faults. Flycast's render times are not a console's, so the waits it saves there are not measured.
+
 ### Two buffer sets of unequal size (hw-floor, 2026-12-23)
 Console photos of 2026-12-23: Jungle Joyride's pier without planks (water in their place), Eggmanland's lava floor over Sonic and
 through other floors, a black hole in it. All are the mid-frame cut: colour goes on, depth does not, so what is drawn after the
