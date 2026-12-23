@@ -335,7 +335,10 @@ static void mm_freed(uint32_t lo, uint32_t hi) {
 }
 /* Heap memory [lo, hi) was freed (or laid out again): entries whose table starts inside it die; scene map entries
  * whose tree header or returned node lies inside it die. The filter first; a scan rebuilds it from the entries left. */
+extern uint32_t dc_hkachunk_live __attribute__((weak));   /* decoded animation blocks (src/platform/dc_hkachunk.c) */
+extern void dc_hkachunk_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
 void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
+    if (&dc_hkachunk_live && dc_hkachunk_live) dc_hkachunk_freed(lo, hi);
     if ((cm_state <= 0 && mm_state <= 0 && pk_state <= 0) || hi <= lo) return;
     cs.frees++;
     uint32_t p0 = lo >> CF_SH, p1 = (hi - 1u) >> CF_SH;
