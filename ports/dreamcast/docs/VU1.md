@@ -388,7 +388,7 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
   goes to `dc_vu1_vif1_run` as before. A whole A+D packet is written at the head of `dc_gs_gif_stream`, before the GIF parser's frame is built.
 - `put_const` changes `dc_vu1_kgen` only when a value changed. MSCAL 0 with the inputs of the last init (496-499, 506-511, 220.x; `dc_vu1n_init_same`)
   keeps the generation, and with it what the kernels and strips derived from the constants. VF16-18 and VF24-27 are loaded every time.
-- tests/vu1/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
+- tests/dma/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
 
 ### VIF1 packet path and VU1 dispatch (2026-12-14, i19, after i12; all exact)
 g75 DR (b75, PROF windows 10-11, 161 frames at 117.5 ms): VIF1 interpreter + VU1 dispatch 22.9 ms/f (dc_vu1_vif1_run
