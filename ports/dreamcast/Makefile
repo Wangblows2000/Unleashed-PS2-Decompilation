@@ -152,7 +152,7 @@ GAME_WRAPS += arch_abort arch_reboot
 GAME_WRAPS += mmu_set_sq_addr   # store-queue retarget from P2 with the MMU on (src/platform/dc_sqmmu.c: KOS writes the UTLB from P1)
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
-GAME_WRAPS += DisplayerBase_vfunc01
+GAME_WRAPS += DisplayerBase_vfunc01 func_000D2E10   # and the displayer list walk around it (host test th-displist)
 # and the skinned mesh draws 0x52F570 / 0x522F20, skipped for the character silhouette render state (0x10000)
 GAME_WRAPS += func_0052F570 func_00522F20
 # and the draw distance: far x 0.75 at the NN perspective matrix 0x521160, the NN clip/cull far 0x5290F0 and the camera fog 0xF62A0
@@ -519,6 +519,9 @@ test-host: th-nnmat
 # decoded wavelet blocks kept between updates (src/platform/dc_hkachunk.c): sampled tracks == the original without a cache
 th-hkachunk: ; sh tests/asm_c/test_hkachunk.sh
 test-host: th-hkachunk
+# displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
+th-displist: ; sh tests/asm_c/test_displist.sh
+test-host: th-displist
 th-bits: ; mkdir -p build && cc -O2 -o build/bits_host tests/mem/bits_host.c && build/bits_host   # src/platform/dc_bits.c
 test-host: th-bits
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c) == the translated original
