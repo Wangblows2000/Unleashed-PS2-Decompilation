@@ -237,7 +237,9 @@ void __wrap_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { m
  * layouts drop entries as for the bound memo above; 1 hit in 64 (DIAG: every hit) walks both bounds again and a
  * mismatch turns this memo off for good. The RCPtr calls are the decomp's, in its order. Trees outside the heap block
  * and the arena, null names, names of CSDM_ML or more bytes, and everything once off: the original function. */
-#define CSDM_PN 64u            /* entries: 32 sets x 2 ways */
+#define CSDM_PN 128u           /* entries: 32 sets x 4 ways (a night update makes ~94 lookups; with 2 ways one in
+                                * three missed, 97,832 of 300,001) */
+#define CSDM_PW 4u
 typedef struct { uint32_t tree, kp, cnt, lb, ub, use; uint8_t valid, pad[3]; char key[CSDM_ML]; } pk_ent;
 static pk_ent *pk;
 static int pk_state;           /* 0 not yet, 1 on, -1 off */
@@ -267,10 +269,10 @@ static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
         if (!pk) { __real_CsdmProject_GetSceneByKey(ret, m, key); return; }
     }
     const char *k = (const char *)(uintptr_t)key;
-    const uint32_t cnt = RD(tree), set = (((tree * 0x9E3779B1u) ^ (key * 0x85EBCA77u)) >> 27) * 2u;
+    const uint32_t cnt = RD(tree), set = (((tree * 0x9E3779B1u) ^ (key * 0x85EBCA77u)) >> 27) * CSDM_PW;
     uint32_t lb, ub;
     pk_ent *e = 0;
-    for (uint32_t w = 0; w < 2 && !e; w++) {
+    for (uint32_t w = 0; w < CSDM_PW && !e; w++) {
         pk_ent *x = &pk[set + w];
         if (x->valid && x->kp == key && x->tree == tree && x->cnt == cnt) {
             uint32_t i = 0;
@@ -302,7 +304,9 @@ static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
         pk_walk(tree, key, &lb, &ub);
         while (len < CSDM_ML && k[len]) len++;
         if (len < CSDM_ML) {
-            e = &pk[set + (pk[set].valid && (!pk[set + 1].valid || pk[set + 1].use < pk[set].use))];
+            e = &pk[set];   /* a free way, else the one used longest ago */
+            for (uint32_t w = 1; w < CSDM_PW && e->valid; w++)
+                if (!pk[set + w].valid || pk[set + w].use < e->use) e = &pk[set + w];
             e->tree = tree; e->kp = key; e->cnt = cnt; e->lb = lb; e->ub = ub; e->use = ++pk_clock;
             memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
             cf_set(tree); cf_set(lb); cf_set(ub);
