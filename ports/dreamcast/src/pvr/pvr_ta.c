@@ -120,10 +120,28 @@ static void render_tmo(void) {              /* a wait for the PVR gave up after 
         dc_hw_report(l, 1);
     }
 }
+/* One of KOS's two waits, counted by cause: until the render before has ended (KOS keeps its start and length), then until that
+ * picture is shown (KOS starts no render to the display before the flip), else until the TA has worked off the lists. */
+static int kos_wait(int rend) {
+    const int o = irq_disable();
+    const int busy = pvr_state.render_busy, flip = !pvr_state.curr_to_texture && (busy ? !pvr_state.was_to_texture : pvr_state.render_completed);
+    const uint64_t s = pvr_state.rnd_start_time;
+    irq_restore(o);
+    const uint64_t t0 = timer_ns_gettime64();
+    const int r = rend ? pvr_wait_render_done() : pvr_wait_ready();
+    const uint64_t t1 = timer_ns_gettime64();
+    uint64_t d = t0;                        /* the render's end */
+    if (busy) {
+        d = pvr_state.render_busy && pvr_state.rnd_start_time == s ? t1 : s + pvr_state.rnd_last_len;
+        if (d < t0) d = t0; else if (d > t1) d = t1;
+    }
+    const uint32_t all = (uint32_t)((t1 - t0) / 1000u), a = (uint32_t)((d - t0) / 1000u);
+    dc_perf_pvr(DCW_REND, a);               /* perf line (src/prof/dc_hud.c) */
+    dc_perf_pvr(flip ? DCW_FLIP : DCW_TA, all - a);
+    return r;
+}
 static int wait_ready(void) {               /* pvr_wait_ready with the timeout reported */
-    uint32_t t0 = (uint32_t)timer_us_gettime64();
-    int r = pvr_wait_ready();
-    dc_perf_add(DCP_PVR, (uint32_t)timer_us_gettime64() - t0);   /* perf line (src/prof/dc_hud.c) */
+    const int r = kos_wait(0);
     if (r >= 0) return 0;
     render_tmo();
     return -1;
@@ -133,10 +151,8 @@ static int wait_ready(void) {               /* pvr_wait_ready with the timeout r
 uint32_t ta_wait_idle(void) {               /* returns us */
     const uint32_t t0 = (uint32_t)timer_us_gettime64();
     while (pvr_state.render_busy || (!ta_is_open && pvr_state.ta_busy))
-        if ((pvr_state.render_busy ? pvr_wait_render_done() : pvr_wait_ready()) < 0) render_tmo();
-    const uint32_t t = (uint32_t)timer_us_gettime64() - t0;
-    dc_perf_add(DCP_PVR, t);
-    return t;
+        if (kos_wait(pvr_state.render_busy) < 0) render_tmo();
+    return (uint32_t)timer_us_gettime64() - t0;
 }
 /* A large scene needs set 0. Called with the last scene's render started (ta_open: the TA is idle), so if set 1 is next, set 0 is
  * the one being rendered; when that is done the TA can have it again. */
@@ -604,7 +620,7 @@ int ta_pass_begin(void) {
             if ((t = (uint32_t)timer_us_gettime64() - t0) >= due) { due += 100000u; DC_CRUMB(CR_TA, 0xB0 + ta_pass, pvr_state.lists_transferred); render_tmo(); }
         t = (uint32_t)timer_us_gettime64() - t0;
         dc_perf_pass_waits++; if (t > dc_perf_pass_us) dc_perf_pass_us = t;
-        dc_perf_add(DCP_PVR, t);
+        dc_perf_pvr(DCW_TA, t);
     }
     const uint32_t lim = pass_bins(ta_pass + 1) - 32u, pos = PVR_GET(PVR_TA_OPB_POS), vpos = PVR_GET(PVR_TA_VERTBUF_POS);
     if (opb_sh >= 0 && pos << opb_sh > lim) { guard_line(++g_over, "object pointers reach the next pass's bins", pos << opb_sh, lim, ta_pass); return 0; }

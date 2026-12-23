@@ -714,17 +714,17 @@ changes. Sources: Dev.Box System Architecture (section / table), KOS. "About a s
 | bug 28: "texture data flickers (VQ is obvious) ... may even be damaged", no fix | table 9-4, Holly 2.2, 2.3, in part 2.4 | cannot tell: field R of the overlay names the chip | yes |
 | palette unit rewritten while an earlier frame is drawn with it | the PVR reads palette RAM as it draws; Flycast takes it at STARTRENDER | was broken (`pal_steal`; 0 in the logs looked at), now waits | no: one frame |
 | VRAM block freed while drawn: queue of 384 full | same for texels | was broken while a scene streams (`zq_force`; 0 so far), now waits | one frame |
-| movie textures freed under the last picture | same | was broken (`dcmv_destroy`), now waits | one frame |
+| movie textures freed under the last picture | same | was broken (`dcmv_destroy`): now freed by the frame clock (`gs_pvr_vfree`), also for a quad still in the pool or in a streaming scene | one frame |
 | DMA source page leaves and comes back between write-back and translation: dirty lines | SH-4: DMA does not see the cache | a window of microseconds, closed: pages pinned first (`submit`) | yes, rare |
 | texture lost for want of VRAM / palette units | - | counted: field N of the overlay | until loaded: holes |
 | block reuse against the render end, passes and copies | - | holds: 3 flips, `vram_drain` waits | |
-| upload complete before STARTRENDER | - | holds: `ta_close` waits for the last DMA; bursts share the FIFO with the lists | |
+| upload complete before STARTRENDER | - | holds by order alone: an upload enters the DMA queue (or the FIFO) before the lists that use it, and one queue serves both. KOS may start the render from the interrupt of the last list's end, so the wait in `ta_close` proves nothing. **This order must stay**: no list data may overtake a queued upload | |
 | write-back before DMA | - | holds (`dc_dma_wback`; whole-cache purge from 64 KiB) | |
 | LMMODE (64-bit path), TEXT_CONTROL stride 640, SPAN_SORT_CFG | registers | hold: written at init only, no 32-bit DMA user | |
 | VQ codebook, twiddled and 32-byte addresses | - | hold | |
 | ANON store, raw pages, L2 copies in VRAM against texture blocks | - | hold: one allocator, copies by the CPU under `l2_busy` or with IRQs off | |
 | GD-ROM DMA into cached pages | - | holds: purged before the read | |
-| bugs 2, 3, 6, 23 of table 9-4 | fixed by 2.4 at the latest | 23 (two pixels at an edge) is all a 2.2 / 2.3 shows | |
+| bugs 2, 3, 6, 19, 21, 23 of table 9-4 | fixed by 2.4 at the latest | on 2.2 and 2.3 still there: 21 (misshapen or missing tiles) and 23 (two pixels at an edge); on 2.2 also 19 (the drawing can stop). Not handled; field R tells | no |
 
 Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of the chip; each older version fails it. Not run on a console.
 

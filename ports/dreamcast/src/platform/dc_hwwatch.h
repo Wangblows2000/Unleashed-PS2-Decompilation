@@ -39,6 +39,10 @@ __attribute__((weak)) volatile uint32_t dc_perf_vtest;   /* stats builds: read-b
 __attribute__((weak)) volatile uint32_t dc_perf_fifo;    /* CPU bursts to the TA / texture port that found its FIFO not empty (dc_dma.c) */
 __attribute__((weak)) volatile uint32_t dc_perf_lost;    /* draws that lost their texture for want of VRAM or palette units, blocks freed early (gs_pvr.c) */
 static inline void dc_perf_add(int k, uint32_t us) { dc_perf_us[k] += us; }
+/* DCP_PVR by cause (bench table): the TA (its DMA, lists it has not worked off), the render before, the flip before, uploads */
+enum { DCW_TA, DCW_REND, DCW_FLIP, DCW_UPL, DCW_N };
+__attribute__((weak)) volatile uint32_t dc_perf_pw[DCW_N];
+static inline void dc_perf_pvr(int w, uint32_t us) { dc_perf_us[DCP_PVR] += us; dc_perf_pw[w] += us; }
 #ifdef DC_BENCH
 void dc_bench_upd(uint32_t us);   /* BENCH=1: dc_bench.c */
 #endif

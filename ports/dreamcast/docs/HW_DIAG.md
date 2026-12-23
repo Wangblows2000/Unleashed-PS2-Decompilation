@@ -97,6 +97,7 @@ each), then shows the table and stops. Photograph it. About 20 minutes if loads 
 | p90 | 9 of 10 completed updates were at most this (10 ms steps above 1000; 9990 = that or more) |
 | wst | the longest update, including the one still running when the 30 s ended |
 | P D A C | ms per second waiting, as on the perf line (capped at 999 = the whole second) |
+| `P ms` (block under the finished table, two stages a line) | the P column by cause, in ms per game update: **TA** = the lists' DMA and the TA working them off, **rend** = the picture before is still drawn, **flip** = it waits for the vertical blank, **upl** = texture uploads. Also on serial after each stage |
 | skip | frame skip the measured updates really ran with: must read `off` (every update drawn); `auto` / N / `mix` = numbers not comparable |
 
 `no update` in place of avg / p90: no update completed in the run; wst is how long it had been open. `NOLOAD`: not in the
