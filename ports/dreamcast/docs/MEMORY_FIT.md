@@ -849,20 +849,22 @@ night load, talk, stage end to next load, functions that faulted in play) stands
 --fault`), and `tests/mem/coldreplay.py` replays an order against loads, plays and scenes before a build. Block logs: 14 stages, one talk scene.
 What no log and no fault line saw is still placed blind (story menus, results, bosses, water).
 
-**Memory: 29 code frames stay.** 25 was tried (2026-12-22) as "256 KiB for ANON" and taken back. It is a trade: ANON gets 256 KiB of RAM frames,
-but with 25 frames 19 pages are pinned, not 23, so 15 head slots are lent to the compressed ANON store, not 19 (960 KiB, 1216 with 29): in stage
-play ANON loses 256 KiB of VRAM store. No gain beyond the spread between runs of one setting (stage play, all hw-thrash runs, ms of ANON codec per s):
+**Memory: 25 code frames** (29 until 2026-12-23; the first comparison counted the th12 runs, a 29-frame build, as 25). The 4 frames go to ANON
+(256 KiB). With 29, the ANON store in VRAM is larger at first (1856 KiB), but the stage's 600 KiB capture buffer then empties 10 adjacent zframes
+(gs_pvr.c vram_alloc asks `dc_zvram_release_run` before `dc_cold_l2_release_span`; serial "zvram: 10 adjacent zframes") and the store stays at
+1216 KiB in 0x3C / 0x4E; with 25 the buffer takes code slots (35 -> 21) and the store keeps 1536 KiB. ANON codec, ms per whole play, all runs:
 
-| stage | 25 frames: runs, range, mean | 29 frames: runs, range, mean |
+| stage | 25 frames | 29 frames |
 |---|---|---|
-| night 0x3C | 4, 10-46, 20 | 4, 31-64, 52 |
-| night 0x54 | 6, 11-39, 22 | 5, 12-35, 25 |
-| night 0x4E | 6, 28-75, 44 | 5, 31-93, 51 |
+| night 0x3C | 132-243 | 503-742 |
+| day 0x18 | 511-642 | 891-1281 |
+| night 0x4E | 1278-1655 | 1484-4852 (medians 1.5 / 3.1 s) |
+| night 0x54 | 414-616 | 511-693 |
 
-The ranges overlap; 0x3C leans to 25, and more runs could show a gain there. The time in updates > 200 ms is the same (0x4E 25.2-25.4 s with 25,
-23.6-26.1 with 29; 0x3C 1.8-3.7 and 2.5-2.8). Copies from VRAM in play, replay of 16 plays: 840 with 25, 223 with 29. The VRAM cache takes free VRAM
-only. KOS heap: no change. Largest free hole smaller than before hw-thrash (0x4E 233 -> 69 KiB, tutorial 160 -> 76; measured with 25 frames).
-Sound RAM as a further store: not tried.
+Load freeze with 25 (th11): 3484 / 3705 / 4256 ms on 0x3C / 0x54 / 0x4E, 25-52 copies. Replay of 16 plays: 840 copies from VRAM with 25, 223 with 29
+(not seen that clearly in runs: 0x4E 445-2500 against 439-2038). Largest free hole smaller than before hw-thrash (0x4E 233 -> 69 KiB, tutorial 160 ->
+76). Sound RAM as a further store: not tried. HANG margin: a freeze part of 1.0-2.3 s is not drive time; a console that needs 1.6 x that passes the
+6 s of the report on Rooftop Run (2.3 x Dragon Road); the stage-end update of the chain took 5700 ms.
 
 **Two crashes met on the way** (fixed in 2e2bff317): dc_vm_anon_carve stored an ownerless frame when the clock, making room in a full store,
 took the frame being carved (the stage music's open: tutorial and Chip talk pads faulted, pass since; no unit test); SNDFI key on of a slot no sound had used (irx2c.py KEYON).

@@ -19,15 +19,16 @@ extern "C" {
 
 int dc_cold_init(const char *path, unsigned nframes);   /* 0 ok / no cold section; -1 error (printed) */
 #ifndef DC_COLD_FRAMES
-#define DC_COLD_FRAMES 29u                               /* 64 KiB frames passed to dc_cold_init by main.c (i12: 16 -> 32,
+#define DC_COLD_FRAMES 25u                               /* 64 KiB frames passed to dc_cold_init by main.c (i12: 16 -> 32,
                                                           the gameplay cluster pinned + the rest; carve pays the 1 MiB;
                                                           i18: 29, 3 frames to the ANON pool: dc_cold_prealloc runs before
                                                           psmem sizes ANON, so its pool grows by 192 KiB; g84 steady DR
                                                           ANON ran 2-3 frames short, zram ping-pong ~60 ms/s, while code
                                                           paging was down to ~38 L2 copies/s at night in g88);
-                                                          25 tried 2026-12-22, back: 4 pins less, so ANON loses in VRAM
-                                                          store what it gets in RAM, no gain beyond the spread between
-                                                          runs, 3-4x the copies from VRAM (MEMORY_FIT.md 20.7) */
+                                                          25: +256 KiB ANON; with 29 a 600 KiB capture
+                                                          buffer empties 10 zvram zframes early in play, with 25 it takes
+                                                          code slots; ANON codec per play 0x3C 132-243 vs 503-742 ms, 0x4E
+                                                          median 1.5 vs 3.1 s, 0x54 the same (MEMORY_FIT.md 20.7) */
 #endif
 int dc_cold_prealloc(unsigned nframes);                  /* frame pool before dc_psmem sizes the heap (0 ok / no .cold) */
 int dc_cold_contains(uint32_t addr);                     /* addr inside the linked .cold range */
