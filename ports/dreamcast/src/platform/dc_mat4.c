@@ -4,7 +4,8 @@
  * vf2 * b[j].y + vf3 * b[j].z + vf4 * b[j].w: every product rounded, then added in that order (no FTRV or FMAC, whose
  * results differ), and the VU0 register file the original leaves: vf1-vf8, ACC (the last row before its fourth product)
  * and vf10-vf13. All inputs are read before dst is written: dst may overlap a and b. Returns 0.
- * Callers use both names (syms.ld aliases func_005184C0 to it, so both are wrapped).
+ * Callers use both names (syms.ld aliases func_005184C0 to it, so both are wrapped); only the first has a size: tools/prof/order_text.py
+ * must take the name of the section.
  * FMOV.D moves bits only; FPSCR.SZ is set inside and clear again at return, PR and SZ are 0 on entry (all game code).
  * tests/mem/mat4_eq.c (SH-4) against the C form in tests/asm_c/mat4_ref.c, which th-gamefast (m4) compares with the
  * translated original. */
@@ -136,6 +137,5 @@ __asm__(
 "2:\t.long\t_dc_vu0_vf\n"
 "3:\t.long\t_dc_vu0_acc\n"
 "	.size ___wrap_Matrix4_Multiply,.-___wrap_Matrix4_Multiply\n"
-"	.size ___wrap_func_005184C0,.-___wrap_func_005184C0\n"
 "	.purgem M4ROW\n"
 "	.previous\n");
