@@ -144,6 +144,9 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
         s1 = s2;
         uint32_t fl = GF_W16(s1 + 4);
         s2 = GF_W32(s1 + 0xC);
+        /* the next task's two lines (links / flags, switch state) come in while this one runs: ~790 tasks an update, a
+         * miss on each was a third of the walk (pref: no exception, no effect on an unmapped address) */
+        __builtin_prefetch((const void *)(uintptr_t)s2);
         if (!(fl & 0x80)) {
             const uint32_t jt = GF_VT(s1, 0x10);
             dc_mips_argsp = ap; v0 = ((gf_fn)mips_resolve_w(jt, (uint32_t)((int32_t)a1 >> 31), 0u, 0u))(s1, a1, GF_REST);
@@ -175,6 +178,7 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
         }
         if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
             uint32_t jt = GF_VT(s1, 0x1C);
+            __builtin_prefetch((const void *)(uintptr_t)(s2 + 0xB4));
             if (!gf_may_update(s1, jt, &v0)) { dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
             if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
         }
@@ -646,22 +650,29 @@ uint32_t __wrap_func_001F7B00(GF_ARGS) {
  * 0010BBE0 0.05 (00109E00 / 0010C0E0 paged code). */
 uint32_t func_0010C0E0(GF_ARGS);
 #define GF_F32(a) (*(volatile float *)(uintptr_t)(a))
+static inline __attribute__((always_inline)) uint32_t gf_tree_next(uint32_t i) {   /* func_000FEA60 */
+    uint32_t r = S32(i + 4), l;
+    if (r) { while ((l = S32(r))) r = l; return r; }
+    while (r = S32(i + 8) & ~1u, i != S32(r)) i = r;
+    return r;
+}
 uint32_t __wrap_func_00109E00(GF_ARGS) {
     if (!S32(a0)) return 0;
     const uint32_t e = a0 + 4;
-    uint32_t i = S32(a0 + 0xC);
-    while (i != e) {
+    for (uint32_t i = S32(a0 + 0xC), nx; i != e; i = nx) {
         const uint32_t o = S32(i + 0x10);
+        nx = gf_tree_next(i);   /* before the owner's work, so that the next owner's line comes in meanwhile */
+        if (nx != e) __builtin_prefetch((const void *)(uintptr_t)S32(nx + 0x10));
         if (!*(volatile uint8_t *)(uintptr_t)o && S32(o + 0x1C)) {
             const uint32_t le = o + 0x20;
             uint32_t n = S32(o + 0x24);
             while (n != le && !(GF_F32(n + 8) - f12 <= 0.0f)) n = S32(n + 4);
-            if (n != le) func_0010C0E0(o, 0, 0, 0, 0, 0, 0, 0, f12, 0, 0, 0, 0, 0, 0, 0);
+            if (n != le) {   /* its virtual may change the tree: the successor as the original finds it, after the call */
+                func_0010C0E0(o, 0, 0, 0, 0, 0, 0, 0, f12, 0, 0, 0, 0, 0, 0, 0);
+                nx = gf_tree_next(i);
+            }
             else for (n = S32(o + 0x24); n != le; n = S32(n + 4)) GF_F32(n + 8) = GF_F32(n + 8) - f12;
         }
-        uint32_t r = S32(i + 4);
-        if (r) { uint32_t l; while ((l = S32(r))) r = l; i = r; }
-        else { uint32_t p; while (p = S32(i + 8) & ~1u, i != S32(p)) i = p; i = p; }
     }
     return 0;
 }
@@ -994,6 +1005,7 @@ uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
         const uint32_t l = S32(a0 + 0x28) + 16 * i, m = S32(a3 + 4) + 16 * i;
         for (int32_t j = 0; j < (int32_t)S32(l); j++) {
             const uint32_t cast = S32(S32(l + 4) + 4 * j), node = S32(m + 4) + 0x144 * j;
+            __builtin_prefetch((const void *)(uintptr_t)(node + 0x144 + 0x20));   /* the next node: ~650 an update, most idle */
             if (!S32(cast + 8) || S32(node + 0x20) || !S32(node + 0x140)) continue;
             const uint32_t kind = S32(cast + 4);
             if (kind == 2) func_0028C400(a0, cast, a1, a2, node);
@@ -1157,12 +1169,14 @@ void CIdPostOffice_NotifySwitchId(uint32_t, int32_t, int32_t);
 void func_00363490(uint32_t);
 __attribute__((optimize("fp-contract=off")))
 int32_t __wrap_func_00363200(uint32_t t, uint32_t a, uint32_t b) {
-    int8_t cnt[0x80];
-    memset(cnt, 0, sizeof cnt);
+    union { int8_t b[0x80]; uint32_t w[0x20]; } cu;
+    int8_t *const cnt = cu.b;
+    memset(&cu, 0, sizeof cu);
     uint32_t e = S32(t + 8), q = S32(t + 0x1C);
     int32_t r = 0;
     for (int32_t i = 0; i < (int32_t)S32(S32(t + 4) + 8); i++, e += 0x68, q += 8) {
         int32_t v = 0;
+        __builtin_prefetch((const void *)(uintptr_t)(e + 0x68 + 8));   /* next box: most fail the sphere test at once */
         const float dx = F32M(e + 8) - F32M(a), dy = F32M(e + 0xC) - F32M(a + 4), dz = F32M(e + 0x10) - F32M(a + 8);
         if (!(dx * dx + dy * dy + dz * dz > F32M(e + 0x14))) {
             float l[3];
@@ -1189,6 +1203,10 @@ int32_t __wrap_func_00363200(uint32_t t, uint32_t a, uint32_t b) {
     }
     for (int32_t i = 0; i < 0x80; i++) {
         const uint32_t w = t + 0xC + 4 * (i >> 5), m = 1u << (i & 31);
+        if (!(i & 31) && !S32(w)) {   /* 32 ids with no bit set and no hit: nothing to do for any of them */
+            const uint32_t *c = cu.w + (i >> 2);
+            if (!(c[0] | c[1] | c[2] | c[3] | c[4] | c[5] | c[6] | c[7])) { i += 31; continue; }
+        }
         const int st = (S32(w) & m) != 0;
         if (cnt[i] > 0) {
             if (st == 0) {

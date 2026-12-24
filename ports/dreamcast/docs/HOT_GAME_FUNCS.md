@@ -155,6 +155,28 @@ Not worth it: dropping the dead VU0 register stores (0.06 ms).
 Largest rest: ray casts (func_00587470 tree 2.1 / 2.6 / 4.7 ms, native walks inside), sweep and prune 0.8 (3.3 in the tutorial, native), packet builders
 0x537B60 / 0x537D40 / 0x538210 0.75, func_0061EFE0 1.0 in the tutorial (translated), 64-bit timer divisions 0.3, I-misses of the translated code ~4.
 
+## Physics, other game logic, sound + kernel: what can be saved (hw-logic 2026-12-23)
+
+From the hw-top run (PROF=1 disc; ms per update, Dragon Road / Eggmanland day / Chun-nan night / tutorial). The blocks are
+flat: physics is 713 functions, other logic 2614, none above 0.7 ms. About half of the cost is cache lines, not instructions.
+
+Not on a console disc: the profiler itself (prof_isr, pump, serial output, add_hex: ~1.2 ms) and most of the 360 exceptions
+an update (176 serial, 85 profiler timer: ~0.7 ms). So ~1.7-2 ms of the table's "diagnostics" and "KOS + interrupts" are the
+measurement. The on-screen perf line (dc_hud.c vbl, 0.4 ms) was filed under sound.
+
+| # | What | Cost now | Estimated saving | State |
+|---|---|---|---|---|
+| A | CRI server: DTX exchange 0x6B8F98 (20 x), its cache purges and set-DMA layers; GetChunk's lock pair inside the held lock (162 x) | 0.68 | 0.35-0.45 | done |
+| B | data lines missed one by one in walks over ~500-800 objects: tasks 0xE48A0, timer owners 0x109E00, CSD nodes 0x28C0A0, 48 voices x 2 in the IOP sound thread, switch boxes 0x363200: the next line is fetched meanwhile | 0.55 of misses | 0.2-0.35 | done |
+| C | CRI server tick 0x6B4888: 32 handle steps (162 x) whose lock pairs are pure: one | 0.23 | 0.17 | done |
+| D | 0x363200's 128-id loop: a group of 32 ids with no bit and no hit is skipped | 0.05-0.16 | 0.04-0.13 | done |
+| E | perf line: uncached 32-bit VRAM writes, ~2075 a picture (store queues are not free in an interrupt) | 0.4 | 0.15 | open |
+| F | AICA position reads: 25 us settle after another channel's ENVX poll. Parking the monitor on the stream would make every ENVX poll a fresh select, which real hardware may answer late (voices never freed) | 0.25 | 0.2 | not done: hardware risk |
+| G | 0x61EFE0, closest feature of two convex shapes (13 / 9 / 6 / 33 calls): 6.2 KB of translated code with every address in a stack frame, three quarters of the code cache per call; the native (dc_gskfeat.c) is 3.4 KB | 0.22, tutorial 0.64 | 0.1, tutorial 0.3 (estimate) | done, not timed |
+| G2 | the rest of that cluster (0x6220A0, 0x59AC20, 0x59F660, 0x55C830, 0x5826C0, 0x568BE0 ...) | 0.7, tutorial 1.9 | 0.05-0.1 each at most | open |
+| I | particles 0x1054A0: ~20 data lines missed per particle, 82 particles | Eggmanland 0.54, elsewhere 0.05-0.12 | Eggmanland ~0.2 | open |
+| H | the player's ray casts and proxy steps: all distinct calls, nothing is done twice | - | 0 | checked |
+
 ## Method notes / caveats
 - Self time only. Inclusive cost of a caller chain (e.g. the HUD update path, 3.4 ms/f DR after the b97+ natives per
   build-plan/nonrender_plan_b94.md) is larger than the sum of its leaves; the PR-based caller table is exact only for leaves.

@@ -112,3 +112,4 @@
 # CRI server handle step (bin2asm 0x006B47A0, 44 bytes: jal 0x6B07E8 (j 0x6C48F8, SJ lock owner 1); jal 0x6B47D0 (a0 =
 # the handle); j 0x6B0800 (j 0x6C4910, SJ unlock owner 1)) -> cri_adxlock_dc.c: idle handles' pairs in one scheduler step.
 0x006B47A0 dc_cri_adx_step            # SJ lock o1; func_006B47D0(a0); SJ unlock o1 (returned)
+0x006B4888 dc_cri_adx_server          # bin2asm: callback *0x78F094; 8 x the step over 4 handles; callback *0x78F09C
