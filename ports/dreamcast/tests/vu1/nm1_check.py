@@ -126,6 +126,8 @@ def check(fn):
         ca, la, na, ea = lists(a); cb, lb, nb, eb = lists(b)
         assert ea == len(a) - 0 or True
         assert len(la) == len(lb) and len(na) == len(nb) and list(ca) == list(cb)
+        # dc_skin_sh4.c, dc_strip_sh4.c read up to 26 bytes behind a packet: the file must go on there
+        assert eb <= len(b) and all(pb + sb + 32 <= eb for _, _, sb, pb in lb), 'no 32 bytes of the file behind a packet'
         ma, mb = bytearray(a), bytearray(b)                # the rest: pointers and sizes zeroed, packets removed
         for (va, fa, sa, pa), (vb, fb, sb, pb) in zip(la, lb):
             assert fa == fb

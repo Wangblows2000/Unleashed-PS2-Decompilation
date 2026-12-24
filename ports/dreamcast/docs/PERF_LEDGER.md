@@ -642,3 +642,21 @@ A picture fix, not a speed-up. Dragon Road, cache model, one run each, 294 updat
 Of the busy median issue is +0.09, latency +0.04, I-cache +0.63, D-cache +0.36. 1ST_READ grew in `gs_pvr.c` (`build_state` +120 bytes), so the code behind it moved 224 bytes against the
 order of `text_order.txt`; that this is the I-cache part is likely, not shown (the build before it, c374b14d0, moved otherwise: game thread +0.22). Regenerate the order after the merge.
 PVR estimate (`pvr_fill`) of the 0x4E battle, both scenes of the dump at field 1450, not the same moment of play: 16.1 ms base, 15.9 ms new.
+
+## hw-near (2026-12-24): near-plane path, sphere planes, skinned normals (on hw-c17 4b0f4e0f0; PROF=1 NOSTATS=1, model core flycast-model-keep2, one run each)
+
+Per update Dragon Road / Eggmanland: 120 / 150 batches and 2,630 / 3,420 vertices enter `near_batch`, `cut` gets 66 / 190 triangles, of which 54 / 170 cross the near plane; `planes` 151 / 140 calls.
+
+| ms per update (cycles x 1.14) | DR before | after | EGB before | after |
+|---|---|---|---|---|
+| near_batch | 1.08 | 0.61 | 1.51 | 0.85 |
+| dc_near_m | 0.67 | 0.56 | 0.86 | 0.74 |
+| cut | 0.47 | 0.44 | 1.38 | 1.37 |
+| planes + dc_near_p | 1.01 | 0.70 | 0.94 | 0.66 |
+| inwin | 0.20 | 0.17 | 0.28 | 0.25 |
+| dc_skin_n | 1.18 | 0.79 | 1.08 | 0.76 |
+| sum | 4.61 | 3.27 | 6.05 | 4.63 |
+
+ab.py, busy: DR mean -3.45 +- 2.02, median -2.00; EGB mean -2.44 +- 2.18, median -2.77. Only -1.3 / -1.4 is in the functions changed; the rest has not been traced
+(dc_strip_run, not changed, is 0.4-0.5 lower, mostly D-cache: placement, not a gain to count on). These runs had a rewritten `cut` that gained nothing: taken out again after the review (only the copy of an original
+vertex's entry stayed), and `dc_near_m` got its loads at the loop's top (no read past the batch). Not timed again in a scene.
