@@ -14,7 +14,9 @@
 #include <stdlib.h>
 #include <dc/fs_dcload.h>
 
-KOS_INIT_FLAGS(INIT_DEFAULT);
+/* Maple: only the drivers the game has a use for. Each driver with a periodic hook (keyboard, mouse, microphone too) looks through all 24
+ * units at every vblank, interrupts masked. */
+KOS_INIT_FLAGS(INIT_IRQ | INIT_FS_ALL | INIT_CDROM | INIT_CONTROLLER | INIT_VMU | INIT_PURUPURU);
 
 /* No loader to return to (docs/ABI_AUDIT.md section 19). A KOS exit returns to the boot loader (ARCH_EXIT_RETURN);
  * without dcload the boot ROM re-enters 1ST_READ.BIN with .data as this run left it. KOS re-initialises, one-shot

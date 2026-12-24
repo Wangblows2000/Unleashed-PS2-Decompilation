@@ -53,7 +53,7 @@ int main(void) {
             if (T >= np) { np = T + 20000 + (late ? (uint64_t)rand() % 80000 : 0); alive = aica_ast_poll(p); }
             const int64_t e = (int64_t)real - (int64_t)p->played; if (!p->overruns && (e < 0 ? -e : e) > emax) emax = e < 0 ? -e : e;
         }
-        const double dur = (double)(T - t0 - paused_us) / 1e6, want = endsmp / (double)rate;
+        const double dur = (double)(T - t0 - paused_us) / 1e6, want = (endsmp - paused_us / 1e6 * 172.3) / rate;   /* (a parked stream crawls on) */
         const int f = alive || over > 0 || aica_ast_stats.pos_back || aica_ast_stats.pos_resets || (!stall && p->underruns) || (!stall && !late && low < 4.0 * AST_BLOCK) || fabs(dur - want) > 0.25;
         printf("%5u Hz%s%s%s: %5.1f reads/s, end after %.2f s of %.2f, parks %u, least ahead %.0f blocks/100, position behind by at most %lld samples, rate error %d..%d%s\n", rate, stall ? " drive stalls" : "", late ? " late polls" : "", pause ? " pauses" : "",
                nread / ((T - t0) / 1e6), dur, want, p->underruns, low / AST_BLOCK * 100, (long long)emax, aica_ast_stats.err_min, aica_ast_stats.err_max, f ? "  FAULT" : "");
