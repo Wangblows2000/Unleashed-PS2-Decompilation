@@ -793,10 +793,10 @@ NI uint32_t bones(const float *const m, const float *b, float *o, uint32_t set, 
     return ok;
 }
 /* the second layer: E (n, 1) of the unit normals n for dc_skin_n, which gives 2 max(x, 0): lifted above 0, B takes it off again.  0 = a bone that scales unevenly */
-static struct { float E[16], L[16], b[16 * 28], su, sv, ou, ov; } SE __attribute__((aligned(32)));
-NI uint32_t env_rows(const dc_vu1_t *v, const dc_vu1_ta_t *const k, const float *const rb, const uint32_t set) {
+static struct { float E[16], L[16], b[16 * 28], up[2]; } SE __attribute__((aligned(32)));
+NI uint32_t env_rows(const dc_vu1_t *v, const float *const rb, const uint32_t set) {
     const dc_vq_t *const E = &v->mem[1012];
-    float up[2];
+    float *const up = SE.up;
     for (int i = 0; i < 2; i++) {
         const float l = root((E[0].f[i] * E[0].f[i] + E[1].f[i] * E[1].f[i]) + E[2].f[i] * E[2].f[i]) * 1.01f - E[3].f[i];
         up[i] = l > 0.0f ? l : 0.0f;
@@ -806,7 +806,6 @@ NI uint32_t env_rows(const dc_vu1_t *v, const dc_vu1_ta_t *const k, const float 
         SE.L[4 * j + 2] = 0.0f; SE.L[4 * j + 3] = j == 3 ? 1.0f : 0.0f;
         for (int i = 0; i < 4; i++) SE.E[4 * j + i] = SE.L[4 * j + i] * (j < 3 ? 1.0f / 32767.0f : 1.0f);
     }
-    SE.su = 0.5f * k->ua; SE.ou = k->ub - up[0] * k->ua; SE.sv = 0.5f * k->va; SE.ov = k->vb - up[1] * k->va;
     return bones(SE.E, rb, SE.b, set, 1);
 }
 /* the resume address of the programs with two layers: 641dc91d, 44c00b88 (environment map), 7600187b, e06fa48a (uv matrix) */
@@ -927,16 +926,22 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), l[3 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));
     const uint32_t pc = v->tpc & 0x7FF, cont = SKIN_CONT(fam), env = fam & DC_STRIP_ENV;
     if ((pc != 2) & (pc != cont)) { ST(dc_strip_stats.r_state++); return 0; }
-    if (!two_ok(v, !env)) return 0;                               /* (leaves the second one's colour matrix) */
-    float C2[16] __attribute__((aligned(8))), m2[6] = { 0 };      /* m2: its uv matrix */
-    for (int i = 0; i < 16; i++) C2[i] = SL.C[i];
-    const uint32_t a2 = SL.a;
-    if (!env) {
-        if (!rows(v, fam | DC_STRIP_LAYER2)) { ST(dc_strip_stats.r_rows++); return 0; }
-        for (int i = 0; i < 4; i++) m2[i] = S.uv[i];
-        m2[4] = S.xu; m2[5] = S.xv;
+    /* the second layer's colour matrix, uv matrix, alpha; which bones scale evenly.  kept: the last slice of the same mesh made these, S, SL, SE.b, mb and lb (skin_all: nothing came between) */
+    static float C2[16] __attribute__((aligned(32))), M2[6];
+    static uint32_t a2, even, kept;
+    const uint32_t had = kept;
+    kept = 0;
+    if (!had) {
+        if (!two_ok(v, !env)) return 0;                           /* (leaves the second one's colour matrix) */
+        for (int i = 0; i < 16; i++) C2[i] = SL.C[i];
+        a2 = SL.a;
+        if (!env) {
+            if (!rows(v, fam | DC_STRIP_LAYER2)) { ST(dc_strip_stats.r_rows++); return 0; }
+            for (int i = 0; i < 4; i++) M2[i] = S.uv[i];
+            M2[4] = S.xu; M2[5] = S.xv;
+        }
+        if (!rows(v, fam)) { ST(dc_strip_stats.r_rows++); return 0; }
     }
-    if (!rows(v, fam)) { ST(dc_strip_stats.r_rows++); return 0; }
     uint32_t nv = 0;
     for (uint32_t i = 0; i < nb; i++) {
         if (nv + (ns[i] >> 26) > MOST) { nb = i; again = 1; break; }
@@ -981,19 +986,21 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     consts(&k1);
     S.tgen = ~0u;                                                 /* (the open batch is the second state's) */
     dc_skin_k_t K = { S.k.fa, S.k.fb, 2.0f * S.k.ua, S.k.ub, 2.0f * S.k.va, S.k.vb, 0.0f, 0.0f, S.k.fogmask, S.k.x80, mb, 1.0f / 65535.0f, lb, v->mem[384].f, SL.L };
-    bones(S.M, K.rb, mb, set, 0);
-    {
+    if (!had) {
         float L[16] __attribute__((aligned(8)));
+        bones(S.M, K.rb, mb, set, 0);
         for (int i = 0; i < 16; i++) L[i] = i < 12 ? SL.L[i] * (1.0f / 32767.0f) : SL.L[i];
-        if (!bones(L, K.rb, lb, set, 1)) K.lb = NULL;
+        even = bones(L, K.rb, lb, set, 1);
+        if (env) even |= env_rows(v, K.rb, set) << 1;
     }
+    if (!(even & 1)) K.lb = NULL;
     dc_skin_k_t KE = K;
-    float uv[4] = { 1.0f, 0.0f, 1.0f, 0.0f };
+    float uv[4] = { 1.0f, 0.0f, 1.0f, 0.0f }, m2[6] = { 0 };
     if (env) {
-        KE.lb = env_rows(v, k, K.rb, set) ? SE.b : NULL; KE.L = SE.L;
-        uv[0] = SE.su; uv[1] = SE.ou; uv[2] = SE.sv; uv[3] = SE.ov;
+        KE.lb = even & 2 ? SE.b : NULL; KE.L = SE.L;
+        uv[0] = 0.5f * k->ua; uv[1] = k->ub - SE.up[0] * k->ua; uv[2] = 0.5f * k->va; uv[3] = k->vb - SE.up[1] * k->va;
     } else {                                                      /* as consts, over the second state's texture */
-        m2[0] *= 2.0f * k->ua; m2[1] = m2[1] * k->ua + k->ub; m2[2] *= 2.0f * k->va; m2[3] = m2[3] * k->va + k->vb; m2[4] *= k->ua; m2[5] *= k->va;
+        m2[0] = M2[0] * (2.0f * k->ua); m2[1] = M2[1] * k->ua + k->ub; m2[2] = M2[2] * (2.0f * k->va); m2[3] = M2[3] * k->va + k->vb; m2[4] = M2[4] * k->ua; m2[5] = M2[5] * k->va;
     }
     const float lo = 1.0f / S.hi, hi = 1.0f / S.lo;
     const uint32_t c1 = k1.rgbor | (uint32_t)k1.alut[SL.a] << 24, c2 = k->rgbor | (uint32_t)k->alut[a2] << 24;
@@ -1071,6 +1078,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     }
     dc_vu1_ta_sopen = 1;
     v->tpc = cont;
+    kept = (uint32_t)again;                                       /* (cut at MOST: skin_all asks for the rest at once) */
     ST(dc_skin_stats.skruns += 2; dc_skin_stats.skbatches += 2 * i; dc_skin_stats.skverts += 2 * ne);
     return i;
 no:

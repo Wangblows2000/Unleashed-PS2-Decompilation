@@ -10,7 +10,7 @@
 #          (its registers after a native batch: with the first layer's uv matrix left in VF28-31 another u in the second layer)
 #   depth  a second layer must write the depth: stripbench on mesh_corpus.py --state 1 with DarkGaia1 / 2: batches refused, FAIL
 #   slice  slices of at most 60 vertices (dc_strip.c SLICE_V): stripbench on every two-layer corpus must PASS
-#   early  every run of a skinned two-layer mesh ends after two batches (as at the near plane): stripbench on mesh_corpus.py --state 3 must PASS
+#   early  every run of a skinned two-layer mesh ends after two batches (as at the near plane): stripbench on mesh_corpus.py --state 3 must PASS with SBFLAGS=-DSB_REFUSED
 set -e
 cd "$(dirname "$0")/../.."
 D=build-vu1/sb/src_$1; rm -rf $D; mkdir -p $D; cp src/platform/*.[chS] $D/ 2>/dev/null || cp src/platform/*.[ch] $D/
