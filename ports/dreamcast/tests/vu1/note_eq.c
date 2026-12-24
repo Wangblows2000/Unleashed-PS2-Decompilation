@@ -68,7 +68,8 @@ static int eq(const float *a, const float *b, size_t n) { for (; n--; a++, b++) 
 /* rows() asked first, with the init noted; then the registers */
 static void rows_check(const uint32_t key) {
     uint32_t fam = key == 0x6acba9e3u ? 1 : key == 0xc7a466dau ? 2 : key == 0x51e3322au ? 3 | 8 : key == 0x3c86d23cu ? 4 | 8 : key == 0xdb955cfau ? 1 | 8 : key == 0xfa46111fu ? 1 | 8 | 32
-        : key == 0x41493c4eu ? 2 | 8 : key == 0x5914e443u ? 2 | 8 | 32 : key == 0x3948d9adu ? 1 | 8 | 16 : key == 0x45920168u ? 1 | 8 | 16 | 32 : 0;
+        : key == 0x41493c4eu ? 2 | 8 : key == 0x5914e443u ? 2 | 8 | 32 : key == 0x3948d9adu ? 1 | 8 | 16 : key == 0x45920168u ? 1 | 8 | 16 | 32
+        : key == 0x7b747471u ? 2 | 8 | 16 : key == 0x61ab6261u ? 2 | 8 | 16 | 32 : 0;
     if (!fam) { dc_vu1_sync(); return; }
     if ((fam & 7) >= DC_STRIP_SKIN2) fam &= ~8u;
     if (!STALE(&dc_vu1, fam)) { dc_vu1_sync(); return; }                       /* (as dc_strip_run: the rows there are taken) */
@@ -86,7 +87,7 @@ static void rows_check(const uint32_t key) {
     memcpy(&S, &S1, sizeof S); memcpy(&SL, &SL1, sizeof SL);
 }
 static const struct { uint32_t key, cont; } conts[] = { { 0xc7a466dau, 96 }, { 0xd8dd38e2u, 96 }, { 0x41493c4eu, 110 }, { 0x5914e443u, 112 }, { 0x51e3322au, 196 }, { 0x3c86d23cu, 170 },
-    { 0x6acba9e3u, 93 }, { 0xc515657bu, 93 }, { 0xdb955cfau, 96 }, { 0xfa46111fu, 98 }, { 0x3948d9adu, 107 }, { 0x45920168u, 110 } };
+    { 0x6acba9e3u, 93 }, { 0xc515657bu, 93 }, { 0xdb955cfau, 96 }, { 0xfa46111fu, 98 }, { 0x3948d9adu, 107 }, { 0x45920168u, 110 }, { 0x7b747471u, 120 }, { 0x61ab6261u, 120 } };
 /* what is left where the strips took a batch (dc_nnmesh_run, dc_strip_run) */
 static void strips_took(const uint32_t key) {
     uint32_t ct = 0; for (size_t i = 0; i < sizeof conts / sizeof conts[0]; i++) if (conts[i].key == key) ct = conts[i].cont;
@@ -117,10 +118,10 @@ static void sd_batch(const int note, const int lit) {
 }
 static uint32_t out[1 << 20], nout;
 /* the registers the init of `kind` sets (another program's leftovers in the others are nobody's): the words equal after it from two different states */
-static uint8_t sets[4][offsetof(dc_vu1_t, mem) / 4];
+static uint8_t sets[5][offsetof(dc_vu1_t, mem) / 4];
 static void sets_find(void) {
     static dc_vu1_t t[2];
-    for (int k = 0; k < 4; k++) {
+    for (int k = 0; k < 5; k++) {
         for (int j = 0; j < 2; j++) {
             for (size_t i = 0; i < sizeof t[j] / 4; i++) ((float *)&t[j])[i] = i < offsetof(dc_vu1_t, mem) / 4 ? 3.0f + i + 100000.0f * j : 1.0f + i % 977;
             memset(t[j].vf[0], 0, 16); t[j].vf[0][3] = 1.0f; t[j].vi[0] = 0; dc_vu1_kgen++;
@@ -169,7 +170,8 @@ static uint32_t live1(const uint32_t *const p, const uint32_t seed, const int j,
     for (int k = 1; k < 32; k++) for (int c = 0; c < 4; c++) dc_vu1.vf[k][c] = 1.0f + 0.25f * (float)((k * 4 + c) * (j && !(same && k >= 9 && k <= 12) ? 7 : 3) % 113);
     for (int k = 1; k < 16; k++) dc_vu1.vi[k] = (uint32_t)(300 + k * (j ? 13 : 5));
     for (int c = 0; c < 4; c++) dc_vu1.acc[c] = 2.0f + (float)(j * 9 + c);
-    if (j) { for (size_t k = 0; k < sizeof sets[0]; k++) if (!(sets[0][k] | sets[1][k] | sets[2][k] | sets[3][k])) ((uint32_t *)&dc_vu1)[k] = keep[k]; }   /* (only what a noted init would have set) */
+    const size_t fog28 = offsetof(dc_vu1_t, vf) / 4 + 4 * 28;     /* (kind 4's VF28 / VF29: loaded when it is noted) */
+    if (j) { for (size_t k = 0; k < sizeof sets[0]; k++) if (!(sets[0][k] | sets[1][k] | sets[2][k] | sets[3][k] | (sets[4][k] && (k < fog28 || k >= fog28 + 8)))) ((uint32_t *)&dc_vu1)[k] = keep[k]; }   /* (only what a noted init would have set) */
     else memcpy(keep, &dc_vu1, sizeof keep);
     dc_vu1.vf[0][0] = dc_vu1.vf[0][1] = dc_vu1.vf[0][2] = 0.0f; dc_vu1.vf[0][3] = 1.0f; dc_vu1.vi[0] = 0;
     dc_vq_t *const m = dc_vu1.mem;
@@ -250,12 +252,37 @@ static void pass(const int note, const uint32_t seed) {
             }
             if (note && late && took) rows_check(key);  /* rows asked for after the change: none, or the old constants' */
             if (kind == 2 || q == 3) { dc_vu1_sync(); snap(); continue; }   /* (skinned: a batch needs its bones; the registers say it) */
-            if (q == 4) for (uint32_t b = 0; b < nb; b++) sd_batch(note, key == 0x41493c4eu || key == 0x5914e443u || key == 0x3948d9adu || key == 0x45920168u);
+            if (q == 4) for (uint32_t b = 0; b < nb; b++) sd_batch(note, key == 0x41493c4eu || key == 0x5914e443u || key == 0x3948d9adu || key == 0x45920168u || kind == 4);
             else for (uint32_t b = 0; b < nb; b++) { batch_mem(); dc_vu1_vifcode(0x17000000u, NULL, 0); }
             n_batch += (uint32_t)note; if (took) n_after += (uint32_t)note;
             dc_vu1_sync(); copy_clear(); hw(dc_vu1.mem, sizeof dc_vu1.mem); hw(&dc_vu1.tpc, 4); hw(&prm, 4); out[nout++] = h;
         }
     }
+}
+/* the native init of every kind == the translated program's: every register, VU memory, TPC, PRMODE; from random registers, twice (the second with the same inputs) */
+static uint32_t init_eq(void) {
+    static dc_vu1_t a, b; uint32_t n = 0, bad = 0;
+    for (uint32_t i = 0; i < np; i++) {
+        dc_vu1_init(); walk(pr[i], 1);
+        if ((pr[i][7] & 0x7FF) || prog_at(0) == SEG_NONE || dc_vu1n_init_kind(dc_vu1_progs[prog_at(0)].key) < 0) continue;
+        const uint32_t key = dc_vu1_progs[prog_at(0)].key; memset(note_k, 1, sizeof note_k);
+        for (uint32_t s = 0; s < 200; s++) {
+            rs = s * 977 + i;
+            if (!(s & 1)) for (size_t k = 0; k < sizeof dc_vu1 / 4; k++) ((float *)&dc_vu1)[k] = rf();
+            else for (int k = 13; k < 32; k++) for (int c = 0; c < 4; c++) dc_vu1.vf[k][c] = rf();
+            for (int k = 0; k < 16; k++) dc_vu1.vi[k] = k ? rn() & 0xFFFF : 0;
+            dc_vu1.vf[0][0] = dc_vu1.vf[0][1] = dc_vu1.vf[0][2] = 0.0f; dc_vu1.vf[0][3] = 1.0f; dc_vu1.clip = 0; if (!(s & 1)) dc_vu1_kgen++;
+            dc_vq_t *const m = dc_vu1.mem; m[504].u[0] = 0x8001; m[504].u[1] = 0x10000000u; m[504].u[2] = 0xE; m[504].u[3] = 0; m[505].u[0] = rn() & 0x7FF; m[505].u[1] = 0; m[505].u[2] = 0x1B; m[505].u[3] = 0;
+            memcpy(&a, &dc_vu1, sizeof a); const uint32_t g = dc_vu1_kgen;
+            dc_vu1_native_on = 0; prm = 0; start_program(0); dc_vu1_sync(); const uint32_t p0 = prm; memcpy(&b, &dc_vu1, sizeof b);
+            memcpy(&dc_vu1, &a, sizeof a); dc_vu1_kgen = g; dc_vu1_native_on = 1; prm = 0; start_program(0); dc_vu1_sync(); n++;
+            uint32_t x = p0 != prm; size_t w = 0;
+            for (size_t k = 0; k < sizeof b / 4; k++) if (!eq((float *)&b + k, (float *)&dc_vu1 + k, 1)) { if (!x) w = k; x++; }
+            if (x && bad++ < 5) printf("init %08lx case %u: %u words, first %lu (memory from %lu): %08lx, translated %08lx\n", (unsigned long)key, s, x, (unsigned long)w, (unsigned long)(offsetof(dc_vu1_t, mem) / 4), (unsigned long)((uint32_t *)&dc_vu1)[w], (unsigned long)((uint32_t *)&b)[w]);
+        }
+    }
+    printf("init_eq: %u native inits against the translated ones, %u differing\n", n, bad);
+    return bad | !n;
 }
 int main(int c, char **v) {
     FILE *f = fopen(v[1], "rb"); if (!f) return 2;
@@ -268,7 +295,7 @@ int main(int c, char **v) {
     }
     for (uint32_t a = 0x6FF200; a < 0x818000 && nmp < 64; a += 16) { const uint32_t *p = (const uint32_t *)(uintptr_t)a; if (p[7] >> 24 == 0x4A && walk(p, 0) > 1) mp[nmp++] = p; }
     sets_find();
-    for (int k = 0; k < 4; k++) { unsigned q = 0; for (size_t i = 0; i < sizeof sets[k]; i++) q += sets[k][i]; printf("init %d sets %u register words\n", k, q); }
+    for (int k = 0; k < 5; k++) { unsigned q = 0; for (size_t i = 0; i < sizeof sets[k]; i++) q += sets[k][i]; printf("init %d sets %u register words\n", k, q); }
     static uint32_t o2[1 << 20]; uint32_t bad = 0, n = 0;
     for (uint32_t s = 1; s <= 8; s++) {
         pass(0, s * 7919); memcpy(o2, out, sizeof out[0] * nout); const uint32_t n1 = nout;
@@ -280,6 +307,6 @@ int main(int c, char **v) {
     printf("  batches behind an init %u, after strips %u, constants changed in between %u (asked for %u), other inits %u; rows() %u, differing %u, declined %u\n", n_batch, n_after, n_late, note_lost, n_other,
            n_rows, n_rowbad, n_rowno);
     printf("  constants by a plain UNPACK %u; batches for a handler %u, for programs without one %u\n", n_plain, n_sd, n_sdno);
-    const uint32_t dep = c > 2 ? 0 : live();
+    const uint32_t dep = init_eq() + (c > 2 ? 0 : live());
     return (bad | bad_map | n_rowbad | dep) != 0 || !n_noted || !n_rows || !n_late || !n_other || !n_plain || !n_sd;
 }
