@@ -34,5 +34,5 @@ neg "matrix rows" dc_strip.c 's/f1\[4 \* j + 1\] \* f26\[1\]/f1[4 * j + 1] * f26
 neg "far limit" dc_strip.c 's/S.hi = m\[507\].f\[3\]/S.hi = m[506].f[3] * 2/'
 neg "colour factors" dc_strip.c 's/(i < 12 ? fc : fa)/(i < 8 ? fc : fa)/'
 neg "alpha cap" dc_strip.c 's/capa = m\[two ? 503 : 499\].f\[2\]/capa = m[499].f[3]/'
-neg "rows of changed constants" dc_strip.c 's/if (dc_vu1_cnew \&\& !(skin \&\& env)) return 0;//'
+neg "rows of changed constants" dc_strip.c 's/if (dc_vu1_cnew \&\& !(skin \&\& (fam .*TWO)))) return 0;//'
 exit $N

@@ -57,7 +57,7 @@ void dc_gif_stream(const uint64_t *p, uint32_t qwc) { (void)p; (void)qwc; }
 #ifdef SB_CMP                       /* a second native corpus of the same meshes by the kernels (vmc_nm1.py without PVR colours): entries compared */
 #include "dc_strip.h"
 extern uint8_t sd_corpus2[], sd_corpus2_end[];
-static uint32_t other[8 * 16384];
+static uint32_t other[8 * 32768];
 static float fa(uint32_t a, uint32_t b, int rel) {
     union { uint32_t u; float f; } x, y; x.u = a; y.u = b;
     const float d = __builtin_fabsf(x.f - y.f), m = __builtin_fabsf(y.f); return !rel ? d : m > 0.0f ? d / m : d;
@@ -141,7 +141,7 @@ static uint32_t moved(const uint32_t *p, uint32_t n, uint32_t x, uint32_t y, con
 /* 404d6534, 4428160b, 95a108bb and bca5ca92 draw every strip twice, natively all first layers of a run before the second ones: here first layers in order, then second ones, a
  * second one = the words 1..3 of an earlier unpaired strip.  Returns the strips without a second layer */
 static uint32_t layers(uint32_t *const p, const uint32_t n, uint32_t *const n1) {
-    static uint32_t t[8 * 16384]; static uint16_t at[8192], ln[8192]; static uint8_t two[8192];   /* 0 unpaired, 1 paired first, 2 second */
+    static uint32_t t[8 * 32768]; static uint16_t at[16384], ln[16384]; static uint8_t two[16384];   /* 0 unpaired, 1 paired first, 2 second */
     uint32_t c = 0, o = 0, un = 0;
     for (uint32_t i = 0, b = 0; i < n; i++) if (p[8 * i] == 0xF0000000u) {
         at[c] = (uint16_t)b; ln[c] = (uint16_t)(i + 1 - b); two[c] = 0;
@@ -164,7 +164,8 @@ static void compare(vmc_t *v) {
         uint32_t a, b; const uint32_t *p;
         ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
         ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
-        if (v->m[i].chunk == 0x404d6534u || v->m[i].chunk == 0x4428160bu || v->m[i].chunk == 0x95a108bbu || v->m[i].chunk == 0xbca5ca92u) {
+        if (v->m[i].chunk == 0x404d6534u || v->m[i].chunk == 0x4428160bu || v->m[i].chunk == 0x95a108bbu || v->m[i].chunk == 0xbca5ca92u
+            || v->m[i].chunk == 0x03863a48u || v->m[i].chunk == 0x1ff34e24u || v->m[i].chunk == 0x82b9cf29u || v->m[i].chunk == 0xdc3bcfb6u) {
             uint32_t na, nb, d = 0, n = 0, eu = 0, eg = 0, ea = 0;
             uint32_t x, y;
             x = layers(other, a, &na); y = layers((uint32_t *)p, b, &nb);
