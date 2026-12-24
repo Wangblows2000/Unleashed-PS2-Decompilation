@@ -387,6 +387,16 @@ Calls an update, Dragon Road / night / tutorial: func_001F7B00 633 / 460 / 240 -
 205 / 213 / 104 -> 0, func_001F3360 (ray filter thunk) 142 / 328 / 155 -> 0. The gain of the shortcuts alone was not measured apart.
 Memory: KOS low water 81 -> 78 KiB. Default dev build (PROF=0) pads Dragon Road, night 0x3C, tutorial: PASS, no PVR-GUARD, FAULT or HANG. Not run on a console.
 
+## Function order of the merged tree (hw-order-c16 on hw-c16 843787c2e; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | old order (median) | new order (median) | change | compared |
+|---|---|---|---|---|
+| Dragon Road, run | 84.6 | 79.9 | **-4.81 +- 0.39** (I-cache -2.59, D-cache -2.18) | median of 294 pairs of equal game state |
+| night 0x3C, run | 74.8 | 69.1 | **-5.7** | medians of 148 updates, not paired (no equal states) |
+| tutorial, run | 60.7 | 57.3 | **-3.58 +- 0.61** (I-cache -1.83, D-cache -1.53) | median of 114 pairs of equal state |
+
+One run per side; the order was searched on these same three scenes, other stages were not measured. In the simulator all windows together have 1,317,120 -> 1,112,310
+instruction misses. cold_head_check passes (page 20.35 of 22), no PVR-GUARD, FAULT or HANG. Repeat after a merge: `tools/prof/reorder.sh TAG` (docs/SH4_PERF.md). Not run on a console.
+
 ## Skinned environment-map layer (hw-sean against hw-lit f6a66e8df; NOSTATS=1, cache simulator, console cost model, frame skip off, ms per update)
 Night 0x4E (Jungle Joyride), the battle: 20 updates from 1300 fields after bench:run_start (updates 4992-5011 / 5007-5026: other game states, ab.py finds no pairs, so medians).
 | | base | new |
