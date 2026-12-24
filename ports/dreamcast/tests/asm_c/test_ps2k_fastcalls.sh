@@ -65,10 +65,10 @@ mut 16 'if (!sus && (chg ? np : vp) == lz.op) {' 'if ((chg ? np : vp) == lz.op) 
 # the repeat unlock's own entry (integration18): without the same saved priority; without the same server
 mut 17 'if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp && (int)srv == lz.srv' 'if (lz.on == 1 && lz.pairs && (int)srv == lz.srv'
 mut 18 'if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp && (int)srv == lz.srv' 'if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp'
-# the whole pair in one step (integration20, pseudo-call 0xC4): without the pair count; without the same lock priority;
+# the whole pair in one step (integration20, pseudo-call 0xC4): one pair counted for a row of them; without the same lock priority;
 # without the same server (its test of the saved priority the lock stores against the pair's is kept as in the unlock's
 # repeat entry, though a pure pair whose saved priority differs repeats with the same net state)
-mut 19 '        lz.pairs++; st_lzu++;                          /* the unlock' '        st_lzu++;                          /* the unlock'
+mut 19 '        lz.pairs += n; st_lzu += n;                       /* the unlock' '        lz.pairs++; st_lzu += n;                       /* the unlock'
 mut 20 'if (lz.on == 2 && (int)lprio == lz.np && (int)srv == lz.srv && lz.pairs && lz.op == lz.svp' 'if (lz.on == 2 && (int)srv == lz.srv && lz.pairs && lz.op == lz.svp'
 mut 21 'if (lz.on == 2 && (int)lprio == lz.np && (int)srv == lz.srv && lz.pairs && lz.op == lz.svp' 'if (lz.on == 2 && (int)lprio == lz.np && lz.pairs && lz.op == lz.svp'
 for m in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21; do

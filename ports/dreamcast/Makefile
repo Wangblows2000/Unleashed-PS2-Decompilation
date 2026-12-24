@@ -69,14 +69,15 @@ build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GS
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
 # native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
-build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off
-build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off
+build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee   # flags of the translated units
-build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off
-build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off
+build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
-build/obj/platform/dc_gamefast.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno
+build/obj/platform/dc_gamefast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee -fno-math-errno
 $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 	rm -rf build/third_party/sh4zam
 	kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -201,8 +202,9 @@ GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_00518
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
 GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
-# ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078
-GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078
+# ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078,
+# DTX exchange 0x6B8F98
+GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8F98
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30
@@ -259,6 +261,8 @@ GAME_WRAPS += func_00537B60
 GAME_WRAPS += func_00525A30
 # 0x363200 CIdPostOffice switch-box update (decomp, helpers inlined); 0x1F9760 vec3 copy (decomp: movmem call)
 GAME_WRAPS += func_00363200 func_001F9760
+# GSK closest feature (src/platform/dc_gskfeat.c, host test tests/asm_c/test_gskfeat.sh)
+GAME_WRAPS += func_0061EFE0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
