@@ -14,6 +14,11 @@
  * func_005165D0 (flags, nodes, n, m, opts, scale): node n's cull word flags[n]; func_00516800 (n, bits): ORs bits into
  *   the words of n, its following siblings and all their children (0x873C10 flags, 0x873C14 nodes of 0x90 bytes).
  *
+ * func_005169E0 (object, m): the whole object's sphere, its own transform (+0x30: skip flags 1 / 2 / 8, translate, rotate,
+ *   matrix) applied to m first; func_005325B0 (flags, object, m, opts): every node's cull word (0x5165D0), the node's
+ *   matrix from its flags (8: m itself, 0x40: moved to its centre, 0x80, else the inverse of its bind matrix). m is not
+ *   copied when nothing is applied to it; the copies are float like every reader here.
+ *
  * ---- Draw distance of the course and its scenery (user 2026-12-22: "the draw distance should be cut") ----
  * One addition to the game's rules: while a CStageChip draws (dc_nncull_chip, set by the displayer dispatch in
  * dc_gfx_policy.c), the sphere test of its model (0x5169E0 / 0x516B50 -> 0x5160C0) also answers "outside" when the
@@ -220,6 +225,68 @@ uint32_t __wrap_func_005165D0(uint32_t flags, uint32_t nodes, uint32_t n, uint32
     if (opts & 8) {
         const int32_t child = NC_S16(nd + 8);
         if (child != -1) __wrap_func_00516800((uint32_t)child, c);
+    }
+    return 0;
+}
+
+uint32_t func_005184C0(uint32_t d, uint32_t a, uint32_t b);
+uint32_t func_0051A0B0(uint32_t m, float x, float y, float z);
+uint32_t func_00519A10(uint32_t m, uint32_t x, uint32_t y, uint32_t z), func_00519BD0(uint32_t m, uint32_t x, uint32_t y, uint32_t z);
+uint32_t func_00519D90(uint32_t m, uint32_t x, uint32_t y, uint32_t z);
+uint32_t func_00518450(uint32_t d, uint32_t s), func_00518310(uint32_t d, uint32_t s);
+#ifdef __sh__
+#define NC_AUTO
+#else
+#define NC_AUTO static   /* host test: an address below 4 GB */
+#endif
+
+uint32_t __wrap_func_005169E0(uint32_t a0, uint32_t a1) {
+    NC_AUTO float buf[16] __attribute__((aligned(16)));
+    const uint32_t t = NC_W(a0 + 0x30);
+    uint32_t m = a1 & ~15u;
+    if ((NC_W(t) & 0xB) != 0xB) {
+        for (int i = 0; i < 16; i++) buf[i] = NC_F(m + 4 * i);
+        m = (uint32_t)(uintptr_t)buf;
+        if (!(NC_W(t) & 1)) func_0051A0B0(m, NC_F(t + 0xC), NC_F(t + 0x10), NC_F(t + 0x14));
+        if (!(NC_W(t) & 2)) {
+            const uint32_t k = NC_W(t) & 0xF00, x = NC_W(t + 0x18), y = NC_W(t + 0x1C), z = NC_W(t + 0x20);
+            if (k == 0x100) func_00519BD0(m, x, y, z);
+            else if (k == 0x400) func_00519D90(m, x, y, z);
+            else func_00519A10(m, x, y, z);
+        }
+        if (!(NC_W(t) & 8)) func_005184C0(m, m, t + 0x30);
+    }
+    const float sc = NC_F(a0 + 0xC);
+    if (0.0f == sc) return 0;
+    const uint32_t r = __wrap_func_005160C0(a0, m, sc * __wrap_func_00516C70(m));
+    return (r & 0x10 ? r | 1 : r) & 3;
+}
+
+uint32_t __wrap_func_005325B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    NC_AUTO float buf[16] __attribute__((aligned(16)));
+    const uint32_t b = (uint32_t)(uintptr_t)buf, nodes = NC_W(a1 + 0x30);
+    float scale = 1.0f;
+    uint32_t nd = nodes;
+    for (int32_t i = 0; i < (int32_t)NC_W(a1 + 0x28); i++, nd += 0x90) {
+        const uint32_t f = NC_W(nd);
+        uint32_t m = b;
+        if (f & 8) m = a2 & ~15u;
+        else if (f & 0x40) {
+            const float x = NC_F(nd + 0x60), y = NC_F(nd + 0x64), z = NC_F(nd + 0x68);
+            const float *s = NC_P(a2);
+            float *d = buf;
+            for (int k = 0; k < 3; k++) {
+                const float sx = s[k], sy = s[4 + k], sz = s[8 + k];
+                d[k] = sx; d[4 + k] = sy; d[8 + k] = sz;
+                d[12 + k] = s[12 + k] - (sy * y + sx * x + sz * z);
+            }
+            buf[3] = 0.0f; buf[7] = 0.0f; buf[11] = 0.0f; buf[15] = 1.0f;
+        } else {
+            if (f & 0x80) func_00518450(b, nd + 0x30); else func_00518310(b, nd + 0x30);
+            func_005184C0(b, a2, b);
+        }
+        if (!i && a3) scale = __wrap_func_00516C70(m);
+        __wrap_func_005165D0(a0, nodes, (uint32_t)i, m, a3, scale);
     }
     return 0;
 }

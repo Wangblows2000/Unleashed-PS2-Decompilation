@@ -1766,6 +1766,10 @@ nor dual issue.
   per mesh set). Radius x Gershgorin bound of the matrix stretch x 1.02 + 1e-4 (|x| + |y| + |z|).
 - Fallback to the uncut original: see the file header (projection form, orthographic, radius, primitive lists, repeat
   pass, state mismatch). Skinned 0x5233A0 / 0x52C2E0: "Skinned cull" below.
+- Since hw-prep (2026-12-24) the four rigid loops 0x523640 / 0x5327C0 / 0x532C40 / 0x52C660 are native as a whole (`mc_next`: hidden and
+  culled sets, one sphere test each, nothing written; `mc_draw`: a drawn set), the loop starts at the set the whole-object test stopped at, the
+  camera words are compared once per loop, the wraps of 0x523900 / 0x52BEB0 and the census (`mc_census`, `mc_count`) are gone, and the instanced
+  cull (0x533680 / 0x533220, below) is in GAME_WRAPS for the first time.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
   frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,
