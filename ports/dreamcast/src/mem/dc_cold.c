@@ -159,7 +159,7 @@ static void l2_play_start(void) {
 }
 /* page-ins until pg's expected next page-in; ~0 = unknown or overdue. The pages without a period, first the one whose loss costs most:
  * a page of the stage's list (dc_fileorder.h) the play has not asked for yet: in the load before all others, so that it is still in VRAM when
- * the play asks, in play after the code this play runs; a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play hit it or asked twice (night
+ * the play asks, in play after the code this play runs (one read ahead in play: after the next tier); a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play hit it or asked twice (night
  * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code this play has used; the next tier (in the load
  * too: its last update runs some of it); in play, the other file pages of the load; then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
  * the rest of their class is on the same pages of the rare tier). Once a play has asked for FK_MANY file pages, the ones it has not asked for go before the next
@@ -169,7 +169,7 @@ static void l2_play_start(void) {
 static uint32_t l2_due(uint32_t pg) {
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
-        if (pg >= FK_BASE) { const uint32_t k = pg - FK_BASE; return fk_ah[k] || fk_gen[k] != fk_now ? ~0u : fk_ls[k] && !fk_pl[k] ? (play_on ? 0x7FFCu : 0x7FF9u) : !play_on || fk_pl[k] > 1 ? 0x7FFAu : !fk_pl[k] && fk_npl >= FK_MANY ? 0x7FFCu : 0x7FFEu; }
+        if (pg >= FK_BASE) { const uint32_t k = pg - FK_BASE; return fk_gen[k] != fk_now ? ~0u : fk_ls[k] && !fk_pl[k] ? (!play_on ? 0x7FF9u : fk_ah[k] ? 0x7FFEu : 0x7FFCu) : fk_ah[k] ? ~0u : !play_on || fk_pl[k] > 1 ? 0x7FFAu : !fk_pl[k] && fk_npl >= FK_MANY ? 0x7FFCu : 0x7FFEu; }
         if (play_on && play_pi[pg]) return 0x7FFBu;
         if (pg - next_pg < next_n) return 0x7FFDu;
         if (pg < L2_HEAD || pg - vu_pg < vu_n) return 0x7FFFu;
@@ -395,11 +395,11 @@ static void l2_reclaim(int pinned) {          /* pinned: lend_pg pages are still
 }
 static int l2_file(uint32_t pg, const void *src);
 #define L2_BIT(m, i) ((m)[(i) >> 3] >> ((i) & 7) & 1)
-/* pages whose slots cost nothing: a frame holds them now (racy: a stale bit costs a page-in), or read ahead and not asked for: whoever needs a
+/* pages whose slots cost nothing: a frame holds them now (racy: a stale bit costs a page-in), or read ahead, not of the stage's list and not asked for: whoever needs a
  * slot takes those before any page that was asked for */
 static void l2_held(uint8_t inf[sizeof l2_of / 8]) {
     memset(inf, 0, sizeof l2_of / 8);
-    for (uint32_t k = 0; k < FK_N; k++) if (fk_ah[k]) inf[(FK_BASE + k) >> 3] |= (uint8_t)(1u << ((FK_BASE + k) & 7));
+    for (uint32_t k = 0; k < FK_N; k++) if (fk_ah[k] && !(fk_ls[k] && !fk_pl[k] && fk_gen[k] == fk_now)) inf[(FK_BASE + k) >> 3] |= (uint8_t)(1u << ((FK_BASE + k) & 7));
     if (ftag) for (uint32_t k = 0; k < nfpool; k++) { const uint32_t pg = ftag[k]; if (pg < sizeof l2_of) inf[pg >> 3] |= (uint8_t)(1u << (pg & 7)); }
 }
 /* the victim slot whose loss costs least (IRQs masked; ~0 = none): empty, a spare copy (a frame holds the page too), else the page
@@ -460,11 +460,15 @@ static void l2_victim(void *dst) {
 }
 /* page `pg` (its bytes at src) into an L2 slot unless L2 has it or every slot's page is due sooner: 1 = in L2 now */
 /* the slots of this stage's pages read ahead (IRQs masked): not for the next one, the game wants the first of them first */
-static void l2_ahead(uint8_t skip[L2_MAX / 8]) {
+static void l2_ahead(const uint8_t *inf, uint8_t skip[L2_MAX / 8]) {
     memset(skip, 0, L2_MAX / 8);
     for (uint32_t k = 0; k < FK_N; k++) {
         const uint32_t s = l2_of[FK_BASE + k];
         if (s && fk_ah[k] && fk_gen[k] == fk_now) skip[(s - 1) >> 3] |= (uint8_t)(1u << ((s - 1) & 7));
+    }
+    for (uint32_t p = 0; p < L2_HEAD + vu_n; p++) {      /* only copies of the head and the microcode stay, too */
+        const uint32_t q = p < L2_HEAD ? p : vu_pg + p - L2_HEAD, s = l2_of[q];
+        if (s && !L2_BIT(inf, q)) skip[(s - 1) >> 3] |= (uint8_t)(1u << ((s - 1) & 7));
     }
 }
 static int l2_file(uint32_t pg, const void *src) {
@@ -482,10 +486,11 @@ static int l2_file(uint32_t pg, const void *src) {
                                                           * also out of a victim slot (ph_trade), which texture pressure may free */
     else if (was) { irq_restore(old); return 1; }
     else {
-        if (ah) l2_ahead(skip);
+        if (ah) l2_ahead(inf, skip);
         s = l2_cheapest(inf, ah ? skip : NULL, &far, &dup);
         uint32_t d = l2_due(pg);                          /* nothing known: it ran a moment ago, so before those but the file pages */
-        if (ah) d = ~0u - 1u;   /* read ahead: an empty slot or a spare copy's, else none */
+        if (ah) d = fk_ls[pg - FK_BASE] && !fk_pl[pg - FK_BASE] ? 0x7FFDu : ~0u - 1u;   /* read ahead: an empty slot or a spare copy's, else none; a page of
+                                                           * the stage's list: also that of a page behind the next tier (l2_ahead) */
         else if (d > 0x7FFEu) d = 0x7FFEu;
         if (s != ~0u && l2_page[s] != 0xFFFF && d >= far) { s = ~0u; l2_refused++; }   /* not sooner */
         else if (s != ~0u && l2_page[s] != 0xFFFF && dup) l2_dupt++;
@@ -614,9 +619,9 @@ void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
     if (l2_file(FK_BASE + k, src)) fk_puts++; else fk_ref++;
     old = irq_disable(); fk_busy[k]--; irq_restore(old);
 }
-/* a page nobody asked for yet (dc_vmem.c ra_pass). src NULL: is it worth a read, 1 = not held, and a slot that costs nothing is there. Else its bytes: 1 = filed */
+/* a page nobody asked for yet (dc_vmem.c ra_pass). src NULL: is it worth a read, 1 = not held, and a slot that costs nothing (for a page of the stage's list: or little) is there. Else its bytes: 1 = filed */
 int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
-    if (!l2s[0] || !sa || !l2_room(0, 2)) return 0;
+    if (!l2s[0] || !sa || !l2_room(0, fo_find(sa, eo) >= 0 ? 3 : 2)) return 0;
     int old = irq_disable();
     uint32_t k = src ? fk_key(sa, eo) : fk_find(sa, eo);
     if (!src) { const int r = k == FK_N || !l2_of[FK_BASE + k]; irq_restore(old); return r; }
@@ -782,15 +787,15 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
     return 1;
 }
 /* would page pg, not in L2, get a slot, and not that of a page worth as much; spare: only an empty slot or a spare copy's (2: nor that of a page
- * read ahead) */
+ * read ahead; 3: for a page of the stage's list, as l2_file takes one) */
 static int l2_room(uint32_t pg, int spare) {
     uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8];
     uint32_t far; int dup;
     l2_held(inf);
     int old = irq_disable();
-    if (spare == 2) l2_ahead(skip);
-    const uint32_t s = l2_cheapest(inf, spare == 2 ? skip : NULL, &far, &dup);
-    const int ok = s != ~0u && (spare ? far == ~0u : l2_due(pg) < far);
+    if (spare >= 2) l2_ahead(inf, skip);
+    const uint32_t s = l2_cheapest(inf, spare >= 2 ? skip : NULL, &far, &dup);
+    const int ok = s != ~0u && (spare == 3 ? far > 0x7FFDu : spare ? far == ~0u : l2_due(pg) < far);
     irq_restore(old);
     return ok;
 }

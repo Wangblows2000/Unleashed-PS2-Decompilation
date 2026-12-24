@@ -489,6 +489,22 @@ static void readahead(void) {
     if (!AHEAD(205)) FAIL("ahead: the empty slot again");
     PUT(205); if (fk_ah[fk_find(205, 0)]) FAIL("ahead: a page the game dropped is still one read ahead");
     if (dc_cold_file_ahead(206, 0, NULL)) FAIL("ahead: the slot of a dropped page offered");
+    /* pages of the stage's list, no slot empty or spare: they take those of code and file pages not used in this play, not the play's code, the next tier or each other's */
+    for (uint32_t s = L2_HEAD, n = 0; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); if (++n > 5) { pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; } }
+    memset(fkey, 0, sizeof fkey); memset(fk_ah, 0, sizeof fk_ah); memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0;
+    { const uint32_t np = next_pg, nn = next_n;
+    next_pg = 60; next_n = 1;
+    ftg[0] = PTAG(50); l2_file(50, cp); ftg[0] = PTAG(60); l2_file(60, cp); ftg[0] = PTAG(58); l2_file(58, cp); PUT(100); ftg[0] = PTAG(51); l2_file(51, cp);
+    if (!l2_of[50] || !l2_of[51] || !l2_of[58] || !l2_of[60] || !HELD(100)) FAIL("list: five pages in five slots");
+    if (AHEAD(399)) FAIL("list: a page not of the list took a slot in use");
+    listed = 400; if (!AHEAD(400) || l2_of[58]) FAIL("list: rare code keeps its slot");
+    listed = 401; if (!AHEAD(401) || HELD(100) || !HELD(400)) FAIL("list: a file page nobody asked for keeps its slot");
+    listed = 402; if (dc_cold_file_ahead(402, 0, NULL) || AHEAD(402) || !HELD(400) || !HELD(401) || !l2_of[50] || !l2_of[51] || !l2_of[60]) FAIL("list: a third one found a slot");
+    listed = 0;
+    if (dc_cold_l2_release_idle(DC_VM_FRAME)) FAIL("list: its slot counts as idle");
+    play_pi[52] = 1; ftg[0] = PTAG(52); if (!l2_file(52, cp) || !l2_of[60] || HELD(400) + HELD(401) != 1) FAIL("list: the play's code takes the next tier's slot, or none");
+    listed = HELD(400) ? 400 : 401; if (!GET(listed) || fk_ah[fk_find(listed, 0)]) FAIL("list: the ask"); listed = 0;
+    next_pg = np; next_n = nn; }
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     play_on = 0; memset(play_pi, 0, sizeof play_pi); memset(fk_ah, 0, sizeof fk_ah);
 }

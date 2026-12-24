@@ -13,7 +13,7 @@
 #define FK_BASE 512u                                     /* file pages: keys 512 + k */
 #define FK_N 96u
 #define L2_IDLE_FLIPS 64u
-static uint8_t *l2s[L2_MAX], l2_of[FK_BASE + FK_N], l2_busy[L2_MAX], fk_ah[FK_N];
+static uint8_t *l2s[L2_MAX], l2_of[FK_BASE + FK_N], l2_busy[L2_MAX], fk_ah[FK_N], fk_ls[FK_N], fk_pl[FK_N], fk_gen[FK_N], fk_now;
 static uint16_t l2_page[L2_MAX], *ftag, ftag_[64];
 static uint32_t l2_use[L2_MAX], l2_nv, l2_released, l2_span, l2_floor_hits, nfpool;
 static int irq_disable(void) { return 0; }

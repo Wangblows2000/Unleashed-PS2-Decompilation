@@ -419,8 +419,10 @@ address: offsets less than 32 KiB apart are the same page. Two uses: (1) a liste
 after the code in use until the play has asked for it (`l2_due`, `fk_ls`), which needs no read at all; (2) from the play start (the countdown) on the
 anon thread reads the listed pages that are neither in RAM nor in VRAM, from the one asked for last on, by the rules above except that it may
 seek: a game read that comes meanwhile waits for one command, seek included. It needs three free frames (the evictor's reserve) and evicts
-nothing for them. A request for more than 64 KiB of VRAM takes one run of slots, not every spare one (`vram_alloc`,
-tests/mem/l2span_host.c): pages read ahead count as spare. A stage without a list reads on in the entry as above. Counters: "file pages: .. read ahead N used M", "cold: free slots".
+nothing for them. Its slot: an empty or spare one, else that of a page of code or file nobody used in this play and that is not of the next
+tier, the head or the microcode (bench26: 0+0 to 2+5 empty and spare slots at the play start); once filed it stands behind the next tier. A request for more than 64 KiB of VRAM takes one run of slots, not every spare one (`vram_alloc`,
+tests/mem/l2span_host.c). The slots themselves went to the 2nd and 3rd screen capture buffer (0x0C: 43 -> 18): a scene that goes on from its
+own capture now stays in it (PVR.md). A stage without a list reads on in the entry as above. Counters: "file pages: .. read ahead N used M", "cold: free slots".
 Tests: `tests/mem/fileorder_host.sh` (list of one sweep, misses of another: 35 and 62 % of the waits spared with 8 slots), `host_rf.c`, `deltatest.c` "list_*".
 
 **Arithmetic deltas in play (hw-adstall, 2026-12-22).** The stall was the drive, not `refill_mtx` (no file re-read waited in the gap) and

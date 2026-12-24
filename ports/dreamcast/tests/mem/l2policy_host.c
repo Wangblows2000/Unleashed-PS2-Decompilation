@@ -20,7 +20,7 @@ typedef void *pvr_ptr_t;
 #define L2_FLOOR 8u
 #define FK_BASE 512u
 #define FK_N 96u
-static uint8_t *l2s[L2_MAX], l2_of[FK_BASE + FK_N], l2_busy[L2_MAX], fk_ah[FK_N];
+static uint8_t *l2s[L2_MAX], l2_of[FK_BASE + FK_N], l2_busy[L2_MAX], fk_ah[FK_N], fk_ls[FK_N], fk_pl[FK_N], fk_gen[FK_N], fk_now;
 static uint16_t l2_page[L2_MAX], *ftag;
 static uint32_t l2_use[L2_MAX], l2_fl[L2_MAX], l2_flip, l2_nv, nfpool;
 static uint32_t l2_grown, l2_released, l2_released_idle, l2_released_dup, l2_floor_hits;
