@@ -1026,3 +1026,10 @@ Listed functions have the same size in PROF=1 and release builds with NOSTATS=1 
 ## hw-vc + hw-gif + hw-quad, 0x2E pair (2026-12-24): c18q (0b029e3fa) -> c18r, 55 pairs of equal state (ab.py --state)
 Busy 140.97 -> 128.50 ms, median -12.38 +- 2.44 (game thread -11.3 +- 0.6). Functions x 1.14: eb12b6d1 6.62 -> 0.19, 1a472631 1.45 -> 0.05 (coloured skins as strips, 0 batches refused), dc_vu1 runner about -2,
 particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carry the checking code (no NOSTATS=1): the level is 12-17 ms too high, the difference is not.
+
+## hw-opb2 (2026-12-24, base hw-c19 2cdfc4890): fewer entries read by tz_pass; opb check and HUD looked at
+| Item | Result |
+|---|---|
+| Far entries of a strip run up to the near batch and behind it (`far_to`) | far_eq, 20,000 random runs with 2,902,687 entries: marked 1,264,154 -> 2,664,773 of 2,732,047 possible, 0 wrong; the broken copy 18,937 wrong. The game's gain is NOT measured (tz_pass is 1.07 ms in DR, 1.50 in EGB: the upper limit) |
+| `ta_opb_est` 0.6-1.6 ms | stays. Mostly the emulator: its TA_NEXT_OPB stands still, so everything is read; with a register that advances 0.13-0.14 in EGB (hw-opbest, which also shows that the bound without reading fails) |
+| HUD "2.0-2.4 ms" (c18 table) | measured before 7e23cf8a4; that commit's own figure is 1.84 in DR with the GIF side. Of 31 scenes an update 27 leave at once, 4.5 are evaluated, 1.3 of them because their time runs backwards against the last step (`dt * last < 0`), which evaluates all 15 channels of every cast again. Which scenes: open (counters on hw-opb2-dv ff3a7861a) |
