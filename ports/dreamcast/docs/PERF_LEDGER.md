@@ -1001,5 +1001,7 @@ Results (base 8c2772151 built in the same tree, model core flycast-model-keep2, 
 
 102: the updates of 690 and 790 ms of disc bt4 do not come up in this base any more, so the gain here is about 3 ms and not the 32 ms the copies cost there.
 105: the second base run of the same disc is bit for bit the first, so it shows no spread. Against that alone the worst update (133.9 against 121.4) misses the line. The pair at another disc speed was added after that figure was known; there the base's own worst update is 133.9.
+Decision (coordinator, 2026-12-24): GO after a review. The line for 105 set beforehand was missed (133.9 against 121.4). Accepted all the same: the base reaches the same 133.9 at the other disc speed,
+page copies fall by 17 and 34 %, the busy mean by 4 and 11 ms, and every gain without a large regression is taken. The second pair was chosen after the first result was known.
 0x2E: 40 updates, 0 copies, 5 swaps, PASS. story_pause (new game, stage, restart, quit to the title): 13 swaps, PASS. Stage change 0x2E to 0x0A (sweep_pad.py 0x2E,0x0A --play-fields 2400): 20 swaps, PASS. No fault and no guard line in any run.
 The hub was not run: no test reaches it (docs/STORY_PATH.md, docs/STAGE_SWEEP.md "Hubs": the start `town:1` shows the opening movie).
