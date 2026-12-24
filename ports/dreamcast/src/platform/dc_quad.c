@@ -1,7 +1,9 @@
 /* One textured quad straight to four TA vertex entries: the packet of an effect particle (dc_particle.c pt_draw: matrix, program start, 4 vertices, MSCNT in one
  * DMA tag; dc_vu1.c quad_packet), program d8dd38e2 (colour in the vertices, clipped at VF16.w).  Through the kernels each of them cost an init, the
  * constants' build and a batch: ~10,000 cycles.  The words are those of dc_vu1_native.c pass2_c and ta_vert (x y cut to 1/16, fog to a byte, back
- * faces by the sign of VF16.z), but for the last bits of u v.  Host test tests/vu1/quad_eq.sh. */
+ * faces by the sign of VF16.z), but for the last bits of u v, on the host: tests/vu1/quad_eq.sh.  The SH-4 build contracts to fmac, so there x y can
+ * be 1/16 GS pixel off the kernels'. */
+#include <stdio.h>
 #include <string.h>
 #include "dc_vu1.h"
 #include "dc_vu1_ta.h"
@@ -114,4 +116,9 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
 done:
     v->tpc = 96;
     return 1;
+}
+void dc_quad_report(void) {                                       /* (counted in NOSTATS builds too) */
+    const dc_quad_stats_t *const s = &dc_quad_stats;
+    printf("quads: drawn %lu, outside %lu, state draws nothing %lu; to the kernels: near plane / window %lu, state %lu, other %lu\n", (unsigned long)s->drawn,
+           (unsigned long)s->out, (unsigned long)s->undrawn, (unsigned long)s->near, (unsigned long)s->state, (unsigned long)s->other);
 }
