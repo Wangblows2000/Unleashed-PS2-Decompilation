@@ -1106,3 +1106,19 @@ function that writes the lists drops them (dc_sw_key; PX_EDIT in dc_proxy.c, fun
 (DR: 44k of the function's 116k instructions). 2 KB .bss; more than 2,016 objects, own axis lists or a cast out of a collector take the old way.
 Expected from the instruction counts: 0.2-0.4 ms (DR), 0.1-0.3 ms (TUT). Tests: test_gamefast axs (120,000 casts, half on kept marks), test_proxy (600 worlds).
 On / off on one disc: hold `sw_last.busy` (+8) at 1.
+## hw-sys3 (2026-12-24): interrupts, PVR DMA, sound thread, pad thread. NOT run in the emulator or on a console yet
+
+Estimates are the cache model's (t18, Dragon Road, x 1.14). The KOS, sound / IOP and memcpy groups together were 6.4 / 7.2 / 4.3 ms an update (DR / EGB / TUT), of which ~0.7 ms profiler
+interrupts and serial and ~0.4 ms the overlay of PROF discs: neither is on a game disc.
+| What | Where | DR ms an update |
+|---|---|---|
+| Holly interrupt: one status read, set bits only; uptime clock with one counter and one flag read | src/platform/dc_kosfast.c | -0.15 |
+| PVR DMA (~48 an update) started and ended here, same registers, values and order as KOS; an end event without a DMA is dropped (KOS would read through NULL) | src/dma/dc_dma.c | -0.25 |
+| SNDFI sound thread passes idle voices and channels in two small loops | src/aica/tools/irx2c.py | -0.17 |
+| "Is ENVX 0?" (15-23 an update) answered without the channel monitor while a voice cannot have ended; no wait shortened | src/aica/aica_sd.c `aica_sd_sounding` | -0.1 |
+| Pad frame written at the game's read in steady play; the vblank wakes no thread | src/platform/dc_rpc_pad.c, dc_padread.c | -0.07 |
+| Stream worker: no lock for an empty slot | src/aica/cri_adxt_dc.c | -0.01 |
+Host tests: tests/aica/host_sounding.c (540,000 polls, 0 differ, 70 % without a read, 3 broken copies fail), tests/aica/host_idle.py (400,000 states, 0 differ, broken copy fails). The first two and the
+pad change are checked by reading only. A motor command can now start up to one update later than before (it is looked at with the pad read).
+Open: CRI lock pairs (85-106 an update, ~0.4 ms) are mostly the server ticks that hw-critick leaves out: profile again on a disc with it before touching. The rest of the IOP path (SetDma both ways, ~0.24 ms)
+is spread over hundreds of instructions, no lump.
