@@ -14,9 +14,9 @@ run $PWD/src/platform/dc_vu1.c
 neg() {    # neg NAME FILE SED
   sed "$3" src/platform/$2 > $T/$2
   if cmp -s src/platform/$2 $T/$2; then echo "note_eq: control '$1' did not apply"; exit 1; fi
-  V=$PWD/src/platform/dc_vu1.c; case $2 in dc_strip.c) part $T/dc_strip.c;; *) V=$PWD/$T/$2;; esac
+  V=$PWD/src/platform/dc_vu1.c; case $2 in dc_strip.c) part $T/dc_strip.c;; dc_vu1_native.c) $F -c $T/$2 -o $T/dc_vu1_native.o;; *) V=$PWD/$T/$2;; esac
   if run $V x > $T/log 2>&1; then echo "note_eq: control '$1' passes: the test does not see it"; tail -3 $T/log; N=1; else echo "note_eq: control '$1' fails as it must"; fi
-  part src/platform/dc_strip.c; }
+  $F -c src/platform/dc_vu1_native.c -o $T/dc_vu1_native.o; part src/platform/dc_strip.c; }
 N=0
 neg "a change of a constant not marked" dc_vu1.c 's/dc_vu1_kgen++; dc_vu1_cnew = 1;/dc_vu1_kgen++;/;s/dc_vu1_cnew |= g;//'
 neg "506-511 not watched" dc_vu1.c 's/(addr <= 511 \&\& last >= 496 \&\& !(addr >= 504 \&\& last <= 505))/(addr <= 503 \&\& last >= 496)/;s/HIT(506, 511)/0/'
@@ -29,6 +29,7 @@ neg "registers after strips" dc_vu1.c 's/if (pc != note_pc\[k\] \&\& k != 3)/if 
 neg "no registers before a handler" dc_vu1.c '/^static.* int sd_run_fp/,/^}/s/^    NOTE_SYNC();//'
 neg "no registers before a plain UNPACK" dc_vu1.c 's/if (kc_hit(addr, last)) NOTE_SYNC();/;/'
 neg "221 not watched" dc_vu1.c 's/(addr <= 221 ||/(addr <= 220 ||/;s/HIT(218, 221)/HIT(218, 220)/'
+neg "the environment map's fog registers" dc_vu1_native.c 's/fog = kind == 4 ? 28 : 24/fog = 24/'
 neg "matrix rows" dc_strip.c 's/f1\[4 \* j + 1\] \* f26\[1\]/f1[4 * j + 1] * f26[0]/'
 neg "far limit" dc_strip.c 's/S.hi = m\[507\].f\[3\]/S.hi = m[506].f[3] * 2/'
 neg "colour factors" dc_strip.c 's/(i < 12 ? fc : fa)/(i < 8 ? fc : fa)/'

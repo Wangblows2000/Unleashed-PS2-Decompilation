@@ -1570,7 +1570,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     dc_vu1_kgen += g; dc_vu1_cnew |= g;
 }
 #if DC_VU1_NATIVE
-static const uint8_t note_pc[4] = { 24, 34, 33, 47 };  /* the kinds' batch entries (TPC after the init) */
+static const uint8_t note_pc[5] = { 24, 34, 33, 47, 34 };  /* the kinds' batch entries (TPC after the init) */
 static uint8_t note_k[DC_VU1_MAXPROG];                /* 0: not looked up; 1: its init runs; kind + 2 */
 static struct { uint32_t gen, kind; } ng;             /* the generation the last noted init of `kind` stands for */
 static __attribute__((noinline)) uint32_t note_find(const uint32_t s) {
@@ -1591,6 +1591,7 @@ static uint32_t note_init(void) {
     DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.xgkick++);
     dc_vu1_prog_calls[s]++; dc_vu1_cur_prog = (uint16_t)s;
     if (kind != 3) m[221].u[0] = kind != 2;
+    if (kind == 4) memcpy(dc_vu1.vf[28], &m[218], 32);            /* at once: other programs read VF28 / VF29 from before their init (note_eq.c live) */
     dc_vu1.tpc = note_pc[kind];          /* what is read of it without its registers */
     if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
     dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; nu.n = 0;
