@@ -56,6 +56,7 @@ typedef struct { uint32_t magic, version, nrec, rec_off, data_off, data_size, nt
 #define PVN_MAGIC 0x314E5650u       /* 'PVN1' */
 #define PVN_MAX_REC 64u
 typedef struct { uint32_t magic, check; int32_t blk; uint32_t span; } pvn_stub_t;
+_Static_assert(sizeof(pvn_stub_t) == 16, "run_stub (gs_pvr_run.h) compares its four words");
 typedef struct { uint32_t nrec, data_off, svr_id, rsv; } pvn_blk_t;
 typedef struct {
     uint32_t hhi, hlo, usize;

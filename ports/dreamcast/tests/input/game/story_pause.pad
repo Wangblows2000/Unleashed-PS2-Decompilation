@@ -1,8 +1,18 @@
-# Pause menu in a stage (stg011): Start opens it; Up/Down move the cursor (PauseMenu_UpdateCursorInput 0x003B8550,
-# cursor at +0xD1C); A confirms (PauseMenu_ConfirmSelection 0x003B8840): 0 = continue (close, game resumes), 1 = restart
-# (the stage reloads: its BGM is requested again), 2 = quit (the stage is left: mode != 4). docs/STORY_PATH.md.
+# Pause menu in a stage (stg011, first play): START opens it, UP / DOWN move the cursor, A confirms. Every step waits for the
+# menu's own state and every button is pressed ONCE: a press the menu does not take is a fault, not a matter of timing
+# (HUD half rate, src/platform/dc_gamecut.c: the menu lost all presses in about half of the openings). docs/STORY_PATH.md.
+#   HUD object H = [[0x875ED0]+0x50]: +0xD1C cursor (0 Continue, 1 Restart, 2 Quit); +0xD24 answer (1 No, 0 Yes);
+#   +0xD2C bytes: item decided, answer decided, window up. [H+0x874]: its scenes; root = cp_so_pause_mf (motion 1 = idle:
+#   the menu takes buttons); [H+0x3A8]: the window's scenes; root = ctrl_info_00 (No), motion 2 = selected.
+# Restart and Quit ask Yes / No, No first. A new game's first stage has no Quit (func_003B7E30: town flag [0][0] of the save
+# is 0, so_pause_index03 hidden, the cursor wraps at 2): the pad sets the flag for the last part.
 #   python3 tools/input/run_script.py tests/input/game/story_pause.pad GDI --out build-story/run_pause --wall 7200
 include common/new_game_to_stage1.pad
+trace 0x00875ED0,0x50,0xD1C cursor
+trace 0x00875ED0,0x50,0xD24 answer
+trace 0x00875ED0,0x50,0xD2C decided
+trace 0x00873338 pauseflags
+trace 0x00874F00,0,8 padnew
 press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
 mark story: first Chip prompt
 wait 300
@@ -11,38 +21,118 @@ press A 20 160
 stick 0 -128
 wait 600
 release
-mark pause: open (continue)
+# Continue, four openings an odd number of fields apart: the presses fall on either of two updates
+mark pause: open (continue 1)
 press START 20 0
-wait 240
+wait_mem 0x00873338 & 4 120
+wait_mem 0x00875ED0,0x50,0x874,0,0x14,0x14,0,0xCC == 1 900
+wait 10
+wait 60
 png pause_open
-press DOWN 20 60
-press UP 20 60
-png pause_cursor0
+press DOWN 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 1 60
+wait 60
+png pause_cursor1
+press UP 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 0 60
+wait 60
 press A 20 0
-wait 240
+wait_mem 0x00873338 !& 4 600
+wait 120
 png pause_continued
-stick 0 -128
-wait 600
-release
+wait 121
+mark pause: open (continue 2)
+press START 20 0
+wait_mem 0x00873338 & 4 120
+wait_mem 0x00875ED0,0x50,0x874,0,0x14,0x14,0,0xCC == 1 900
+wait 10
+press DOWN 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 1 60
+wait 60
+press UP 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 0 60
+wait 60
+press A 20 0
+wait_mem 0x00873338 !& 4 600
+wait 123
+mark pause: open (continue 3)
+press START 20 0
+wait_mem 0x00873338 & 4 120
+wait_mem 0x00875ED0,0x50,0x874,0,0x14,0x14,0,0xCC == 1 900
+wait 10
+press DOWN 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 1 60
+wait 60
+press UP 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 0 60
+wait 60
+press A 20 0
+wait_mem 0x00873338 !& 4 600
+wait 125
+mark pause: open (continue 4)
+press START 20 0
+wait_mem 0x00873338 & 4 120
+wait_mem 0x00875ED0,0x50,0x874,0,0x14,0x14,0,0xCC == 1 900
+wait 10
+press DOWN 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 1 60
+wait 60
+press UP 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 0 60
+wait 60
+press A 20 0
+wait_mem 0x00873338 !& 4 600
+wait 127
 mark pause: open (restart)
 press START 20 0
-wait 240
-press DOWN 20 60
-png pause_cursor1
+wait_mem 0x00873338 & 4 120
+wait_mem 0x00875ED0,0x50,0x874,0,0x14,0x14,0,0xCC == 1 900
+wait 10
+press DOWN 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 1 60
+wait 60
+press A 20 0
+wait_mem 0x00875ED0,0x50,0xD2C & 0x10000 300
+wait_mem 0x00875ED0,0x50,0x3A8,0x14,0x14,0,0xCC == 2 600
+wait 120
+png pause_restart_ask
+press RIGHT 20 0
+wait_mem 0x00875ED0,0x50,0xD24 == 0 60
+wait 60
+png pause_restart_yes
 press A 20 0
 wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
 mark pause: stage restarted (BGM requested again)
+wait_mem 0x00872CAC,0x1C == 8 3600
 wait 600
 png pause_restarted
 press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
 wait 300
 press A 20 160
+press A 20 160
+# town flag [0][0] of the save (func_00420340 + 0x34C4): Quit is offered
+poke 0x008957B4 1
 mark pause: open (quit)
 press START 20 0
-wait 240
-press DOWN 20 60
-press DOWN 20 60
+wait_mem 0x00873338 & 4 120
+wait_mem 0x00875ED0,0x50,0x874,0,0x14,0x14,0,0xCC == 1 900
+wait 10
+press DOWN 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 1 60
+wait 60
+press DOWN 20 0
+wait_mem 0x00875ED0,0x50,0xD1C == 2 60
+wait 60
 png pause_cursor2
+press A 20 0
+wait_mem 0x00875ED0,0x50,0xD2C & 0x10000 300
+wait_mem 0x00875ED0,0x50,0x3A8,0x14,0x14,0,0xCC == 2 600
+wait 120
+png pause_quit_ask
+press RIGHT 20 0
+wait_mem 0x00875ED0,0x50,0xD24 == 0 60
+wait 60
+png pause_quit_yes
 press A 20 0
 wait_mem 0x0087099C != 4 3600
 mark pause: stage left

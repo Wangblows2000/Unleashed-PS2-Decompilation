@@ -263,7 +263,7 @@ static struct {
     float scx0, scy0, scx1, scy1;   /* scissor in PVR pixels */
     float kx, ky, ofx, ofy, ufac, vfac, zscale, ua, ub, va, vb;
     uint32_t zmax;                  /* largest Z the Z buffer format stores (ZBUF.PSM): the GS clamps vertex Z to it */
-    uint32_t fixalpha; int use_fix, force_a;
+    uint32_t fixalpha; int use_fix, force_a, ctx;   /* ctx: register context (CTXT of PRIM, or of PRMODE) */
     uint32_t late; int late_l;     /* late_tr: header list type + 1 and list of the state while it draws in the translucent list */
     uint32_t serial;
     uint32_t avmin;                 /* alpha test moved to OP: lowest GS vertex alpha that keeps it unfailable (0: none) */
@@ -545,6 +545,7 @@ static uint32_t rec_word(const pvtx_rec_t *R) { uint32_t w; memcpy(&w, &R->kind,
  * the paged working set (docs/MEMORY_FIT.md 19.5). Same bytes as reading them in place; without a copy (first read,
  * snapshot dropped) they are read in place (pages in) and registered. Weak: backend harnesses link without dc_vmem. */
 extern int dc_vm_peek(uint32_t va, void *dst, uint32_t n) __attribute__((weak));
+extern const volatile uint32_t *dc_vm_apt(uint32_t va) __attribute__((weak));   /* src/mem/dc_vmem.h */
 static void lrd(void *dst, const void *p, uint32_t n) {
     int rc = dc_vm_peek ? dc_vm_peek((uint32_t)(uintptr_t)p, dst, n) : -1;
     if (!rc) return;
@@ -1474,7 +1475,7 @@ static int view_from_rec(view_t *V, const pvtx_rec_t *R) {
 }
 /* The record of upload U (done) a view with this key binds: 0 and *Rp, -3: none, a T4 record baked at build time
  * (bound through its CLUT pairing), -1: none. */
-static int view_pick(const upl_t *U, int at0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa,
+static int view_pick(const upl_t *U, int at0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp,
                      uint32_t cpsm, const pvtx_rec_t **Rp) {
     const pvtx_rec_t *R = NULL;
     const uint8_t twth = (uint8_t)(tw | (th << 4));
@@ -1482,8 +1483,9 @@ static int view_pick(const upl_t *U, int at0, unsigned psm, unsigned tw, unsigne
         for (uint32_t k = 0; k < U->nr && !R; k++) {
             const pvtx_rec_t *c = &U->r0[k];
             if (c->kind != PVTX_TEX || c->psm != psm || c->twth != twth) continue;
-            if (c->flags & PVTX_FL_BAKED) {   /* colour applied at build time: the bound CLUT must be the paired one */
-                if (!baked || csa) continue;
+            if (c->flags & PVTX_FL_BAKED) {   /* colour applied at build time: the CLUT at CBP must be the paired one.  CSA is only where the GS puts it in
+                                               * its CLUT buffer: a second layer's texture (context 2) goes beside the first one's */
+                if (!baked) continue;
                 int ci = clut_upl(cbp, cpsm);
                 if (ci < 0 || (uint32_t)upl[ci].id != c->aux) continue;
             } else if (baked && c->psm != 0x13) continue;   /* T8 view: baked record, or PAL8 (CLUT bound at draw) */
@@ -1520,7 +1522,7 @@ static int view_load(view_t *V) {
     const pvtx_rec_t *R = NULL;
     if (!U->done) return -1;
     for (uint32_t k = 0; U->r0 && k < U->nr; k++) if (U->r0[k].kind == PVTX_TEX && (U->r0[k].flags & PVTX_FL_BANDS)) V->band = 1;
-    const int rc = view_pick(U, !V->px && !V->py, V->psm, V->tw, V->th, V->baked, V->cbp, V->csa, V->cpsm, &R);
+    const int rc = view_pick(U, !V->px && !V->py, V->psm, V->tw, V->th, V->baked, V->cbp, V->cpsm, &R);
     if (R) return view_from_rec(V, R);
     if (rc == -3) return -3;
     if (U->r0) TS.miss_view++;
@@ -1566,7 +1568,7 @@ static __attribute__((noinline)) view_t *view_get_new(int ui, uint32_t ofs, view
     if (v) {
         if (v->band && (v->state == 1 || v->state == 2)) {   /* its other bands may have gone or come since: ask again */
             const pvtx_rec_t *R;
-            view_pick(&upl[ui], !v->px && !v->py, psm, tw, th, baked, cbp, csa, cpsm, &R);
+            view_pick(&upl[ui], !v->px && !v->py, psm, tw, th, baked, cbp, cpsm, &R);
             if (!R) return NULL;
             if (v->state == 2) v->state = 0;                 /* all there now: loaded below */
         }
@@ -1579,7 +1581,7 @@ static __attribute__((noinline)) view_t *view_get_new(int ui, uint32_t ofs, view
                       * below, if the record selection gives what it holds */
         const upl_t *U = &upl[ui];
         const pvtx_rec_t *R = NULL;
-        const int rc = view_pick(U, 1, psm, tw, th, baked, cbp, csa, cpsm, &R);
+        const int rc = view_pick(U, 1, psm, tw, th, baked, cbp, cpsm, &R);
         if (rc == (g->state == 4 ? -3 : 0) && (rc || (R == &U->r0[U->vk] && U->vram))) {
             if (g->ghost) {
                 const int k = view_valloc();
@@ -2155,18 +2157,27 @@ static int map_k(int c1, int cC, int *out) {
     if (c1 == 1 && cC == -1) { *out = PVR_BLEND_INVSRCALPHA; return 1; }
     return 0;
 }
+/* al: ALPHA's selectors; C = 3 (reserved on the GS): a factor of exactly 1 (blend_sel) */
 static __attribute__((noinline)) void blend_solve(uint64_t al, int *src, int *dst, int *fix) {
     int A = al & 3, B = (al >> 2) & 3, C = (al >> 4) & 3, D = (al >> 6) & 3;
     int s1 = 0, sC = 0, d1 = 0, dC = 0;
     if (A == 0) sC++; else if (A == 1) dC++;
     if (B == 0) sC--; else if (B == 1) dC--;
     if (D == 0) s1++; else if (D == 1) d1++;
-    if (C == 1) { s1 += sC; d1 += dC; sC = dC = 0; }       /* Ad treated as 1 */
+    if (C == 3) { s1 += sC; d1 += dC; sC = dC = 0; }
     *fix = C == 2;
     if (!map_k(s1, sC, src) | !map_k(d1, dC, dst)) {
         warn_once(14, "unsupported GS ALPHA combination (subtractive/other): SRCALPHA,INVSRCALPHA used");
         *src = PVR_BLEND_SRCALPHA; *dst = PVR_BLEND_INVSRCALPHA;
+    } else if (C == 1) {                                   /* the tile buffer's alpha */
+        if (sC) *src = sC > 0 ? PVR_BLEND_DESTALPHA : PVR_BLEND_INVDESTALPHA;
+        if (dC) *dst = dC > 0 ? PVR_BLEND_DESTALPHA : PVR_BLEND_INVDESTALPHA;
     }
+}
+/* ALPHA's selectors with C = 3 for a factor that is 1 whatever is drawn: FIX 0x80, or Ad of a target without alpha (PSMCT24) */
+static inline uint32_t blend_sel(const uint64_t al, const uint64_t fr) {
+    const uint32_t a = (uint32_t)al & 255, C = a >> 4 & 3;
+    return (C == 2 && (uint32_t)(al >> 32 & 255) == 0x80) || (C == 1 && (fr >> 24 & 0x3F) == 1) ? a | 0x30 : a;
 }
 
 /* ---------------- depth calibration ---------------- */
@@ -2416,7 +2427,8 @@ static __attribute__((noinline)) void never_state(const uint32_t te, const uint6
 }
 static void build_full(void) {
     const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode);
-    const int c = ((uint32_t)gs.prim >> 9) & 1, tme = (pa >> 4) & 1, fge = (pa >> 5) & 1, abe = (pa >> 6) & 1, fst = (pa >> 8) & 1;
+    /* with PRMODECONT 0 the attributes are PRMODE's, CTXT among them: a two-layer material's second layer (NN 0x800) has registers of its own */
+    const int c = cur.ctx = (pa >> 9) & 1, tme = (pa >> 4) & 1, fge = (pa >> 5) & 1, abe = (pa >> 6) & 1, fst = (pa >> 8) & 1;
     const uint64_t fr = gs.frame[c], zb = gs.zbuf[c], t0 = gs.tex0[c];
     const uint32_t te = (uint32_t)gs.test[c];
     dirty = 0; cur.ok = 1; cur.serial = ++serial_ctr; cur.promoted = 0; cur.avmin = 0; cur.pt_need = 0; cur.rtt = 0; cur.reads = 0; cur.late = 0;
@@ -2497,7 +2509,7 @@ static void build_full(void) {
     /* blend / list */
     int src = PVR_BLEND_ONE, dst = PVR_BLEND_ZERO, fix = 0, list = TA_OP;
     const int rgb_masked = ((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF;
-    const uint32_t zmsk = (uint32_t)(zb >> 32) & 1, al = (uint32_t)gs.alpha[c];
+    const uint32_t zmsk = (uint32_t)(zb >> 32) & 1;
     int pt = 0;
     uint32_t pt_need = 0;
     /* ord: the state cannot occlude through depth (no depth test, or ZBUF.ZMSK: no depth write), so only the GS
@@ -2523,7 +2535,13 @@ static void build_full(void) {
     }
     else if (ate && atst >= 2 && atst <= 4) warn_once(17, "alpha test LESS/LEQUAL/EQUAL ignored");
     if (rgb_masked) { list = TA_TR; src = PVR_BLEND_ZERO; dst = PVR_BLEND_ONE; }
-    else if (abe) { const uint32_t b = blend_of(al); src = b & 7; dst = b >> 3 & 7; fix = b >> 6 & 1; if (src == PVR_BLEND_ONE && dst == PVR_BLEND_ZERO) list = pt ? TA_PT : TA_OP; else list = TA_TR; }
+    else if (abe) {
+        /* FIX 0x80 (a two-layer material's first layer): opaque, but in its place in the translucent list and with its own alpha, which stays in
+         * the tile buffer: the next layer's Ad, whatever was drawn there before */
+        const uint64_t a = gs.alpha[c]; const uint32_t b = blend_of(blend_sel(a, fr));
+        src = b & 7; dst = b >> 3 & 7; fix = b >> 6 & 1;
+        list = src == PVR_BLEND_ONE && dst == PVR_BLEND_ZERO && ((uint32_t)a >> 4 & 3) != 2 ? (pt ? TA_PT : TA_OP) : TA_TR;
+    }
     else if (pt) list = TA_PT;
     if (gk == GK_BLOB) { list = TA_TR; src = PVR_BLEND_SRCALPHA; dst = PVR_BLEND_INVSRCALPHA; fix = 1; }
     /* order preservation for primitives that cannot occlude through depth (2D layering; depth-tested UI / overlays
@@ -2595,7 +2613,7 @@ static void conv_vertex(pv_t *o, uint32_t X, uint32_t Y, uint32_t Z, uint32_t F)
         float z = zc.ok ? (zd - zc.a) * zc.inv_b : 1e-6f + zd * cur.zscale;
         o->z = z > ZMIN ? z : ZMIN;
     }
-    if (cur.textured && cur.decal) { r = g = b = 255; if (((gs.tex0[(gs.prim >> 9) & 1] >> 34) & 1)) a = 255; }
+    if (cur.textured && cur.decal) { r = g = b = 255; if (((gs.tex0[cur.ctx] >> 34) & 1)) a = 255; }
     o->argb = (a << 24) | (r << 16) | (g << 8) | b;
     o->oargb = cur.fge ? ((255u - (F & 255)) << 24) : 0;
 }
@@ -2670,7 +2688,7 @@ static void emit_sprite(const pv_t *a, const pv_t *b) {
     int clear = piece && xl <= 0.5f && xh >= wext - 0.5f;
     /* a clear that writes Z (ZTST ALWAYS) as the first draw after a flush: the masks carried over hide nothing any more;
      * without them it goes to the OP list, a clear as any other (no background copy, later opaque geometry shows) */
-    const int c = (gs.prim >> 9) & 1;
+    const int c = cur.ctx;
     if (clear && cur.promoted == 2 && T->open < 0 && (gs.test[c] >> 16 & 7) == 3 && !(gs.zbuf[c] >> 32 & 1)) {
         if (T->latest >= 0) ta_zdrop(*tgt_bufp(T, T->latest));
         DC_STAT(S.promoted--); dirty = 1; build_state();
@@ -3005,7 +3023,7 @@ static uint32_t fix_a(uint32_t a) {   /* vertex alpha with FIX / forced-opaque /
     uint32_t ca = c8lut[a & 255];
     if (cur.use_fix) ca = c8lut[cur.fixalpha & 255];
     if (cur.force_a) ca = 255;
-    if (cur.textured && cur.decal && ((gs.tex0[(gs.prim >> 9) & 1] >> 34) & 1)) ca = 255;
+    if (cur.textured && cur.decal && ((gs.tex0[cur.ctx] >> 34) & 1)) ca = 255;
     return ca;
 }
 static uint8_t alut_k[256]; static int alut_kv = -1;   /* constant alpha table for the override cases of fix_a */
@@ -3314,9 +3332,9 @@ int gs_pvr_vu_state(const uint32_t *tag) {
     if (ds) { strip_end(); build_state(); }
     return cur.ok ? 1 + (ds != 0) : 0;
 }
-int gs_pvr_vu_depth(void) {                              /* dc_vu1_ta.h; the kernels' tags select context 1 */
-    const uint32_t te = (uint32_t)gs.test[0];
-    return (te >> 16 & 1) & (te >> 18 & 1) & ~(uint32_t)(gs.zbuf[0] >> 32) & 1;    /* ZTE, ZTST GEQUAL or GREATER, ZMSK 0 */
+int gs_pvr_vu_depth(void) {                              /* dc_vu1_ta.h; both contexts, a layer each */
+    const uint32_t te = (uint32_t)gs.test[0] & (uint32_t)gs.test[1];
+    return (te >> 16 & 1) & (te >> 18 & 1) & ~(uint32_t)((gs.zbuf[0] | gs.zbuf[1]) >> 32) & 1;    /* ZTE, ZTST GEQUAL or GREATER, ZMSK 0 */
 }
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     int l = cur.list;

@@ -40,7 +40,7 @@ static void view_chk(const view_t *v, uint32_t tbp0, unsigned psm, unsigned tw, 
         if (r->kind != PVTX_TEX || r->psm != psm || (r->twth & 15) != tw || r->twth >> 4 != th) continue;
         if (r->flags & PVTX_FL_BAKED) {
             if (!baked) { t4 = psm == 0x14; continue; }
-            if (csa || !C || (uint32_t)C->id != r->aux) continue;
+            if (!C || (uint32_t)C->id != r->aux) continue;
         } else if (baked && psm != 0x13) continue;
         uint32_t nb = (r->flags & PVTX_FL_BANDS) >> 4, have = 0;
         for (uint32_t b = 1; b <= nb; b++) {
