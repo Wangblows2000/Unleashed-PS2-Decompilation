@@ -776,3 +776,25 @@ stripbench, both layers, cost per mesh included: 95a108bb 888, bca5ca92 931 cycl
 
 Who uses the family (all 8,362 .sno of the disc, copies counted): state 1 rigid EggDragoon, EggLancerA, EggRaybird, EggRaybirdA (42 mesh sets) and nine stg075 models (ITOF12 normals, 11 sets);
 state 1 skinned Dark Gaia 1 / 2, Dark Phoenix (15); state 3 rigid EggBeetle, EggDragoon, EggRaybird, msts_wand (9); state 3 skinned, native since hw-sean, 14 night enemies and bosses (210).
+## hw-snd3 (2026-12-24): sound + KOS + threads + interrupts by layer, analysis only
+
+Dragon Road, disc hw-prep-n5 (NOSTATS), laptop cache model, 300 updates of 3.19 fields; ms per update, own code of each layer.
+
+| Layer | ms |
+|---|---|
+| KOS switches, exceptions, locks, every user of them (43 thd_schedule, 99 exceptions) | 1.06 |
+| CRI: libraries 0.56, SJ / ADX locks 0.12, DTX / RNA exchange 0.10 | 0.78 |
+| EE thread layer 0.49, vblank / intc / syscalls 0.12 | 0.61 |
+| SNDFI driver (sequencer, voices; 200 Hz) 0.47, its IOP kernel and status copies 0.22 | 0.69 |
+| on-screen perf line (dc_hud.c vbl, development only) | 0.32 |
+| AICA registers over G2 | 0.14 |
+| pad and maple | 0.10 |
+| ADPCM stream player | 0.05 |
+| PVR interrupts, SIF RPC | 0.03 |
+| sum | 3.78 |
+
+By thread (own code + switches): IOP 1.00, the two CRI threads 0.70 + 0.42, vblank thread 0.25, stream worker 0.14, pad 0.08.
+- No ADX decode and no PCM mixing on the SH-4 in play: streams are build-time ADPCM, one 4 KiB DMA per block.
+- The CRI server still makes a whole tick every field for streams the native player owns. One tick an update: at most ~0.9 here
+  (estimate: 1.37 x 2.19 / 3.19), ~0.4 at two fields an update. Not done: below the 1.5 ms asked for, and pause / stop / file states depend on it.
+- The cost is per second (~7 % of the time), so it shrinks with the update. No single change reaches 1.5 ms.
