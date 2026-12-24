@@ -708,7 +708,7 @@ NI void layer(dc_vu1_t *v, const int two) {
     dc_vu1n_xgkick(v, two ? 222 : 504);
 }
 /* what can refuse the second layer alone is asked before the first one is drawn (the program draws both again): one A+D, PRMODE; ABE with an alpha under 1; no
- * depth test or write: the last one drawn is seen, so the order is the program's; q of the second uv not 1 (plain: they are M (s, t, 1, 1), not E (n, 1)), its lights.
+ * depth test or no depth written by the first: the last one drawn is seen, so the order is the program's; q of the second uv not 1 (plain: they are M (s, t, 1, 1), not E (n, 1)), its lights.
  * The geometry, the target and the depth range are the first one's */
 NI int two_ok(const dc_vu1_t *v, const uint32_t plain) {
     const dc_vq_t *const m = v->mem;
@@ -718,31 +718,42 @@ NI int two_ok(const dc_vu1_t *v, const uint32_t plain) {
     if (((m[1012].u[2] | m[1013].u[2] | (plain ? 0 : m[1014].u[2])) << 1) | (fu(m[1014].f[2] + m[1015].f[2]) ^ 0x3F800000u) | (uint32_t)!lights(v, 1)) { ST(dc_strip_stats.r_env++); return 0; }
     return 1;
 }
-AI uint32_t pair_of(const uint32_t n) {                          /* (three quarters of the pool: a longer run takes its chance) */
-    const uint32_t e = 2 * n + 2 * 128 + 3 * DC_NM1_VMAX;
-    return e < 3072 ? e : 0;
+/* The batches at ns (one word each step) drawn as one slice, first layer then second: as many as get the room of both layers at once, or a cut of the pool could fall between
+ * them (no destination alpha, no depth of the first layer).  At most three quarters of the pool */
+enum { SLICE_V = (3072 - 2 * 128 - 3 * DC_NM1_VMAX) / 2 };       /* vertices */
+NI uint32_t slice(const uint32_t *ns, const uint32_t step, const uint32_t nb) {
+    uint32_t n = 0, c = 0;
+    for (; c < nb && n + (*ns >> 26) <= SLICE_V; c++, ns += step) n += *ns >> 26;
+    pair = 2 * n + 2 * 128 + 3 * DC_NM1_VMAX;
+    return c;
 }
 /* 95a108bb / bca5ca92, 03863a48 / 1ff34e24 (rigid, lit, no near-plane clip) send each batch twice: as db955cfa does, then with other colour factors and caps and uv = M (s, t, 1, 1) / E (n, 1),
- * M, E = mem[1012..1015].  As skin_env: all batches of the first layer, then all of the second, one GS state each */
+ * M, E = mem[1012..1015].  As skin_env: per slice all batches of the first layer, then all of the second, one GS state each */
 NI uint32_t strip_two(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *const t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
-    const uint32_t env = fam & DC_STRIP_ENV, one = fam ^ env, *const p = *pp, pc = v->tpc;
+    const uint32_t env = fam & DC_STRIP_ENV, one = fam ^ env;
     if (dc_vu1_cnew) { ST(dc_strip_stats.r_rows++); return 0; }   /* its matrix and fog are the init's: other ones in memory by now */
     if (!two_ok(v, env == 0)) return 0;
-    uint32_t n = 0;
-    for (uint32_t i = 0; i < nt; i++) n += t[i].ns >> 26;
-    pair = pair_of(n); drew = 0;
-    layer(v, 0);
-    const uint32_t c = runs(v, one, h, t, nt, pp, top);
-    pair = 0;
-    if (!c) return 0;
-    if ((pc & 0x7FF) == 36) memcpy(v->vf[28], &v->mem[1012], 64);     /* (loaded by the first batch) */
-    if (!drew) return c;                                          /* (outside or small, every one) */
-    v->tpc = pc; *pp = p;
-    layer(v, 1);
-    uint32_t c2 = runs(v, fam | DC_STRIP_LAYER2, h, t, c, pp, top);
-    ST(dc_strip_stats.half += c - c2);
-    if (!c2) v->tpc = pc;                                         /* (a layer that draws nothing took all its batches) */
-    return c2;
+    uint32_t done = 0, nb, c;
+    do {
+        const uint32_t *const p = *pp, pc = v->tpc, tops = v->tops, tb[2] = { top[done & 1], top[~done & 1] };
+        const dc_nnmesh_pk_t *const b = t + done;
+        nb = slice(&b->ns, sizeof *b / 4, nt - done); drew = 0;
+        layer(v, 0);
+        c = runs(v, one, h, b, nb, pp, tb);
+        pair = 0;
+        if (!c) break;
+        if ((pc & 0x7FF) == 36) memcpy(v->vf[28], &v->mem[1012], 64);     /* (loaded by the first batch) */
+        if (drew) {                                               /* (else outside or small, every one) */
+            const uint32_t c1 = c;
+            v->tpc = pc; *pp = p;
+            layer(v, 1);
+            c = runs(v, fam | DC_STRIP_LAYER2, h, b, c1, pp, tb);
+            ST(dc_strip_stats.half += c1 - c);
+            if (!c) { v->tpc = pc; v->tops = tops; }              /* (a layer that draws nothing took all its batches) */
+        }
+        done += c;
+    } while (c == nb && done < nt);
+    return done;
 }
 uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
     return fam & DC_STRIP_TWO ? strip_two(v, fam, h, t, nt, pp, top) : runs(v, fam, h, t, nt, pp, top);
@@ -926,25 +937,29 @@ NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     return c;
 }
 /* 404d6534 / 4428160b (skinned, two / one bone, render state 3) send each batch twice: as 51e3322a / 3c86d23c do, then with uv = E (n, 1), E = mem[1012..1015], and other colour
- * factors and caps (mem[500], [501], [503] for [496], [497], [499]), each packet after its PRMODE.  82b9cf29 / dc3bcfb6: uv = M (s, t, 1, 1), M there too.  Here all batches of the first layer, then all of the second: the first layer's vertex alpha is 1 (else not taken), so this
+ * factors and caps (mem[500], [501], [503] for [496], [497], [499]), each packet after its PRMODE.  82b9cf29 / dc3bcfb6: uv = M (s, t, 1, 1), M there too.  Here, per slice, all batches of the first layer, then all of the second: the first layer's vertex alpha is 1 (else not taken), so this
  * differs only where the first layer itself is blended by its texels' alpha (the game's are opaque), behind translucent texels of a nearer batch.  A batch only the first layer took is drawn again by the program, over the same pixels.  It reads every constant from memory for each batch */
-NI uint32_t skin_env(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec) {
-    const uint32_t pc = v->tpc;
+NI uint32_t skin_env(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nbs, const uint32_t set, const dc_nm1_sk_t *rec) {
     if (!two_ok(v, !(fam & DC_STRIP_ENV))) return 0;
-    uint32_t n = 0;
-    for (uint32_t i = 0; i < nb; i++) n += ns[i] >> 26;
-    pair = pair_of(n);
+    uint32_t done = 0, nb, c;
     v->mem[221].u[0] = 0;
-    layer(v, 0);
-    const uint32_t c = skin_all(v, fam, ns, nb, set, rec);
-    pair = 0;
-    if (!c) return 0;
-    v->tpc = pc;
-    layer(v, 1);
-    const uint32_t c2 = skin_all(v, fam | DC_STRIP_LAYER2, ns, c, set, rec);
-    ST(dc_strip_stats.half += c - c2);
-    if (!c2) v->tpc = pc;                                          /* (a layer that draws nothing took all its batches) */
-    return c2;
+    do {
+        const uint32_t pc = v->tpc;
+        nb = slice(ns, 1, nbs - done);
+        layer(v, 0);
+        c = skin_all(v, fam, ns, nb, set, rec);
+        pair = 0;
+        if (!c) break;
+        const uint32_t c1 = c;
+        v->tpc = pc;
+        layer(v, 1);
+        c = skin_all(v, fam | DC_STRIP_LAYER2, ns, c1, set, rec);
+        ST(dc_strip_stats.half += c1 - c);
+        if (!c) v->tpc = pc;                                      /* (a layer that draws nothing took all its batches) */
+        done += c;
+        for (uint32_t i = c; i; i--) rec += *ns++ >> 26;
+    } while (c == nb && done < nbs);
+    return done;
 }
 uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {
     const uint32_t c = fam & (DC_STRIP_ENV | DC_STRIP_TWO) ? skin_env(v, fam, ns, nb, set, rec) : skin_all(v, fam, ns, nb, set, rec);

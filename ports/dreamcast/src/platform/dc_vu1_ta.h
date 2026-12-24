@@ -175,7 +175,15 @@ void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec);
  *                              state is built; _CCW / _CW: small ones and those of that winding).  Back to SMALL, the batch ended,
  *                              before anything else draws */
 int gs_pvr_vu_state(const uint32_t *tag);
-int gs_pvr_vu_depth(void);           /* 1 = these packets are depth-tested and write the depth: the batches' order does not show (but behind translucent texels) */
+/* gs_pvr_vu_depth's rule, on TEST_1/2 and ZBUF_1/2 (a layer each); tests/vu1/ta_stub.c asks it of the corpus' materials.  ZTE, ZTST GEQUAL or GREATER in both; ZMSK 0 in the
+ * first.  The second layer may have ZMSK 1 (Dark Gaia's: it only tests): its z are the first one's words, so it passes GEQUAL just where the first layer's pixel is still the nearest,
+ * and a nearer batch's first layer covers what it blended before: all first layers and then all second ones give the same picture.  Only where the first layer's own texel fails its
+ * alpha test may the order show, as it may with ZMSK 0 */
+static inline int dc_vu1_ta_depth2(const uint64_t *test, const uint64_t *zbuf) {
+    const uint32_t te = (uint32_t)test[0] & (uint32_t)test[1];
+    return (te >> 16 & 1) & (te >> 18 & 1) & ~(uint32_t)(zbuf[0] >> 32) & 1;
+}
+int gs_pvr_vu_depth(void);           /* 1 = both layers are depth-tested and the first writes the depth: the batches' order does not show (but behind translucent texels) */
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st);
 void gs_pvr_vu_cancel(void);
 int gs_pvr_vu_low(uint32_t n);
