@@ -1,6 +1,6 @@
 #!/bin/sh
 # Host check of the GS / VIF packet builder native exact replacements (src/platform/dc_gspacket.c) against the original binary:
-# 0x537960, 0x5371A0/B0, 0x538210, 0x537D40, 0x536B00, 0x5380D0, 0x536110, 0x537210/20, 0x536980 and callees = tools/bin2asm.py + tools/mips2c.py of SLUS_218.46
+# all functions of its GAME_WRAPS and callees = tools/bin2asm.py + tools/mips2c.py of SLUS_218.46
 # (needs ../../orig and the rabbitizer venv, as gamelink), run side by side with the native code (test_gspacket.cpp).
 # Negative controls must FAIL.  usage (from ports/dreamcast): sh tests/asm_c/test_gspacket.sh   (KEEP=1 keeps the dir)
 set -e
@@ -11,7 +11,7 @@ mkdir -p build; T=$(mktemp -d build/test_gspacket.XXXXXX); [ -n "$KEEP" ] || tra
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]
-todo = '00537960 005371A0 005371B0 00538210 00537D40 00536B00 005380D0 00536110 00537210 00537220 00536980'.split(); seen = {'00537AE0'}
+todo = '00537960 005371A0 005371B0 00538210 00537D40 00536B00 005380D0 00536110 00537210 00537220 00536980 00536960 00536390 005363A0 005363C0 005363D0 00536410 00536420 00536940 00536CE0 00536A60 00537EA0 005371F0 00523B80 00523060 0052CF60 00527CE0 00536460'.split(); seen = {'00537AE0', '00529FC0', '00529DB0', '00529C50'}
 while todo:
     a = todo.pop()
     if a in seen: continue
@@ -27,20 +27,32 @@ for f in $T/a_*.cpp; do
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
-H="tests/asm_c/test_gspacket.cpp $T/m_*.cpp -x c"
+for f in $T/m_*.cpp tests/asm_c/test_gspacket.cpp; do o=${f##*/}; $CXX -c -o $T/${o%.cpp}.o $f; done
 # the native packet close, alone out of dc_gamefast.c
 { sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t);'
   sed -n '/^uint32_t __wrap_func_00537B60/,/^}/p' src/platform/dc_gamefast.c; } > $T/gf.c
 gcc -O1 -w -fno-pie -fno-strict-aliasing -c -o $T/gf.o $T/gf.c
-$CXX -o $T/t $H src/platform/dc_gspacket.c -x none $T/gf.o
+H="$T/test_gspacket.o $T/m_*.o $T/gf.o -x c"
+$CXX -o $T/t $H src/platform/dc_gspacket.c
 $T/t
 neg() {   # neg NAME SED-EXPR: the mutant must fail
   sed "$2" src/platform/dc_gspacket.c > $T/mut.c
   if cmp -s src/platform/dc_gspacket.c $T/mut.c; then echo "test_gspacket: negative control ($1) did not apply"; exit 1; fi
-  if $CXX -o $T/m $H $T/mut.c -x none $T/gf.o && ! CASES=110000 $T/m > $T/mut.out; then echo "test_gspacket: negative control ($1) FAILs as required"
+  if $CXX -o $T/m $H $T/mut.c && ! CASES=260000 $T/m > $T/mut.out; then echo "test_gspacket: negative control ($1) FAILs as required"
   else echo "test_gspacket: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 neg "packet start" 's/GP_W(c + 0x30) = v;/GP_W(c + 0x30) = v + 16;/'
+neg "cursor after a packet" 's/sz = (n \* 16 + 63) \& ~63u/sz = n * 16/'
+neg "tag of a register packet" 's/GP_W(t + 0xC) = n | 0x51000000u;/GP_W(t + 0xC) = 0;/'
+neg "pending VIFcode in the tag" 's/GP_W(t + 8) = GP_W(c + 0x48);/GP_W(t + 8) = 0;/'
+neg "packet not on 64 bytes" 's/0xF000003Fu), 1)/0xF000000Fu), 1)/'
+neg "kept data address" 's/GP_W(g + 0x14) = d + 16;/;/'
+neg "mesh bits of the key" 's/(n0 \& 8) << 28;/0;/'
+neg "program kept" 's/GP_W(0x0089C954u) = k;/;/'
+neg "fog flag" 's/GP_W(0x0089C934u) = k |= 0x2000u;/k |= 0x2000u;/'
+neg "other draw modes" 's/GP_W(0x0089C924u) \& 0xFC, 0)/0, 0)/'
+neg "fog colour" 's/y << 8 | z << 16/z << 8 | y << 16/'
+neg "Z write constant" 's/GP_W(0x0076BA18u) = GP_W(0x0076BA30u + 4 \* (i \& 0xFF));/;/'
 neg "uncached accelerated alias" 's/| 0x30000000u;/;/'
 neg "copy count" 's/\& 0x7FFF) + 1/\& 0x7FFF)/'
 neg "unaligned source" 's/(uintptr_t)(s \& ~15u)/(uintptr_t)s/'
