@@ -60,7 +60,7 @@ def records(elf):
     return out
 
 
-def executed(elf, runs):
+def executed(elf, runs, share=0.0):
     """addresses of all instructions the runs executed"""
     sec = sections(elf); img = {}
     with open(elf, 'rb') as f:
@@ -82,19 +82,22 @@ def executed(elf, runs):
                 if t[-1] == 'bench:run_start' and not f0: f0 = int(t[1])
                 if t[-1] == 'bench:run_end': f1 = int(t[1])
             if not f0: print('blocks: %s: no bench:run_start, left out' % r); continue
-            d = open(r, 'rb').read(); st = {a for a, ms in struct.iter_unpack('<II', d[:len(d) & ~7]) if f0 * 16.6833 <= ms < (f1 or 1 << 30) * 16.6833}
+            d = open(r, 'rb').read(); sec = collections.defaultdict(set)
+            for a, ms in struct.iter_unpack('<II', d[:len(d) & ~7]):
+                if f0 * 16.6833 <= ms < (f1 or 1 << 30) * 16.6833: sec[a].add(ms // 1000)
+            n = len(set().union(*sec.values())) if sec else 0; st = {a for a, v in sec.items() if len(v) >= share * n}; anyway = set(sec)
             for a in st:                                            # a block of the emulator ends at the first branch, its delay slot included
                 while (w := op(a)) is not None:
                     ex.add(a); a += 2; h = w >> 8
                     if h in (0x89, 0x8B, 0xC3) or w in (0xFFFD,): break
                     if h in (0x8D, 0x8F) or w >> 12 in (0xA, 0xB) or w & 0xF0FF in (0x0003, 0x0023, 0x400B, 0x402B) or w in (0x000B, 0x002B): ex.add(a); break
-                    if a in st: break
+                    if a in anyway: break
         print('blocks: %-60s %7d instructions, %6d new' % (r, len(ex), len(ex) - n0))
     return ex
 
 
-def make(elf, runs):
-    ex = executed(elf, runs); at = sorted(ex); fs = {a: z for a, z, _ in functions(elf)}; bits = {}; tot = [0, 0, 0]; have = set()
+def make(elf, runs, share):
+    ex = executed(elf, runs, share); at = sorted(ex); fs = {a: z for a, z, _ in functions(elf)}; bits = {}; tot = [0, 0, 0]; have = set()
     for fn, crc, n, name, bl in records(elf):
         have.add(fn); end = fs.get(fn, 0)
         if not end or bisect.bisect_left(at, fn) == bisect.bisect_left(at, fn + end): continue
@@ -112,8 +115,9 @@ def make(elf, runs):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('elf'); ap.add_argument('runs', nargs='*')
-    ap.add_argument('--open', action='store_true'); ap.add_argument('-o', default=os.path.join(PORT, 'src/mem/blocks.txt')); a = ap.parse_args()
-    l = open_list(a.elf) if a.open else make(a.elf, a.runs)
+    ap.add_argument('--open', action='store_true'); ap.add_argument('--share', type=float, default=0.0, help='of a block log: only what ran in this share of its seconds')
+    ap.add_argument('-o', default=os.path.join(PORT, 'src/mem/blocks.txt')); a = ap.parse_args()
+    l = open_list(a.elf) if a.open else make(a.elf, a.runs, a.share)
     with open(a.o, 'w') as f: f.write(HEAD + '\n'.join(l) + '\n')
     print('blocks: %d lines -> %s' % (len(l), a.o))
 
