@@ -591,6 +591,13 @@ sorts the rare tier by source file (docs/MEMORY_FIT.md 20.8). Give it every bloc
 
     python3 tests/mem/coldnext.py ELF build/game/objs.list build/psdata.bin ORDER NEW --log OTHER.elf:3C.blk ... --fault OTHER.elf:SERIAL ...
 
+**All stages at once** (hw-l2all): `tests/mem/coldall.py` puts what only some stages need in every update (bosses, mission objects) side by side, stage by stage, and
+moves what many need to play / day / night. Input: block logs with steps of 100 ms; the first run of each function per step is enough (30 KiB per second of play).
+
+    python3 tests/mem/coldall.py ELF ORDER NEW --objs OBJS OTHER.elf:BOSS.blk ... --extra f4e=night:NAMES --hot DIR
+    ~/src/venv/bin/python tools/overlays.py hot --out DIR_WITH_img DIR/ovl_*.txt      # images of the build that made the logs
+    python3 tests/mem/coldall.py ... --leave 'BOSS#0'                                 # what a stage without a log gets
+
 ### Placement of the hot functions and .bss objects
 `src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss objects they touch in
 the order that gives the fewest simulated misses; `tests/mem/coldsplit.py --textorder` puts them in front of .text / .bss, each
@@ -634,9 +641,13 @@ the same items in an ELF linked with the order file, so everything else stays wh
     python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300          # items changed a lot
     python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300 --keep   # after the relink
 
-All of it in one go on the Deck (build, three traces, both searches, relinks, the same runs again, ab.py), pads in tests/input/order:
+All of it on the Deck (build, three traces, search, link and check; pads in tests/input/order), started on the laptop in the port root of the tree:
 
-    tools/prof/reorder.sh TAG          # on the laptop, in the port root of the tree; tools/prof/reorder.sh TAG 3 goes on at step 3
+    tools/prof/reorder.sh TAG                 # the new text_order.txt is there at "ORDER READY" (build-order/TAG.log); TAG 3 goes on at step 3
+    tools/prof/reorder.sh TAG 1 OLDTAG tut    # the tutorial's trace from an earlier TAG, moved by symbol name; the other two are run
+    tools/prof/reorder.sh TAG 5               # the --keep pass and another link; TAG 6: the paired runs of old and new order
+
+A trace run stops behind its 3 traced updates; the paired runs need the whole pads. Traces and the ELF's symbols stay in ~/order-traces/TAG on the Deck.
 
 Left (Dragon Road, per update): 30k write misses on `dc_vu1` and 19k on the stack page. dc_sd_nc_PIv writes whole
 32-byte lines of VU memory in order: `movca.l` for the full lines would save the read of each line.

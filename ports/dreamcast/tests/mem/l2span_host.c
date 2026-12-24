@@ -10,13 +10,21 @@
 #define L2_HEAD 22u
 #define L2_MAX 128u
 #define L2_FLOOR 8u
-static uint8_t *l2s[L2_MAX], l2_of[512], l2_busy[L2_MAX];
+#define FK_BASE 512u                                     /* file pages: keys 512 + k */
+#define FK_N 96u
+#define L2_IDLE_FLIPS 64u
+static uint8_t *l2s[L2_MAX], l2_of[FK_BASE + FK_N], l2_busy[L2_MAX], fk_ah[FK_N], fk_ls[FK_N], fk_pl[FK_N], fk_gen[FK_N], fk_now, fk_in[FK_N];
+#ifndef L2_BIT
+#define L2_BIT(m, i) ((m)[(i) >> 3] >> ((i) & 7) & 1)
+#endif
 static uint16_t l2_page[L2_MAX], *ftag, ftag_[64];
 static uint32_t l2_use[L2_MAX], l2_nv, l2_released, l2_span, l2_floor_hits, nfpool;
 static int irq_disable(void) { return 0; }
 static void irq_restore(int o) { (void)o; }
 static uint8_t *freed[L2_MAX]; static uint32_t nfreed;
-static void pvr_mem_free(void *p) { freed[nfreed++] = p; }
+static uint32_t l2_flip, l2_fl[L2_MAX], l2_released_idle, l2_released_dup;
+static void fx_add(uint32_t a);
+static void pvr_mem_free(void *p) { freed[nfreed++] = p; fx_add((uint32_t)(uintptr_t)p); }
 static void l2_count(void) {}
 static uint32_t pressed;
 static void l2_pressed(uint32_t got) { pressed += got; }
@@ -24,8 +32,31 @@ static int l2_move(uint32_t s, const uint8_t *skip) { (void)s; (void)skip; retur
 #include "l2span_body.inc"
 #define P 65536u
 static uint8_t *const V = (uint8_t *)0x1000000;
+static int holes;                                         /* freed slots are holes for the next request */
+static void fx_add(uint32_t a) { if (holes) { fxa[nfx] = a; fxn[nfx++] = P; } }
+/* vram_alloc's second pass (src/pvr/gs_pvr.c) for a request no hole is large enough for; nothing but L2 to take from */
+typedef void *pvr_ptr_t;
+#define ZV_RUN_MIN (256u << 10)
+static uint32_t pvr_mem_available(void) { return nfreed * P; }
+static pvr_ptr_t vram_try(uint32_t bytes) {               /* adjacent freed slots */
+    for (unsigned k = 0; k < nfreed; k++) {
+        uint32_t n = 0;
+        for (int more = 1; more; ) { more = 0; for (unsigned j = 0; j < nfreed; j++) if (freed[j] == freed[k] + n) { n += P; more = 1; } }
+        if (n >= bytes) return freed[k];
+    }
+    return NULL;
+}
+static int tex_evict(uint32_t b) { (void)b; return 0; }
+static uint32_t none(uint32_t b) { (void)b; return 0; }
+static pvr_ptr_t second_pass(uint32_t bytes, int is_tex) {
+    uint32_t (*dc_zvram_release_run)(uint32_t) = none, (*dc_vm_vraw_release)(uint32_t) = none;
+    pvr_ptr_t p = NULL;
+#include "l2span_alloc.inc"
+    return p;
+}
 static void reset(void) {
     memset(l2s, 0, sizeof l2s); memset(l2_of, 0, sizeof l2_of); memset(l2_busy, 0, sizeof l2_busy); memset(l2_use, 0, sizeof l2_use);
+    memset(fk_ah, 0, sizeof fk_ah); memset(l2_fl, 0, sizeof l2_fl); l2_flip = 0; holes = 0;
     for (unsigned i = 0; i < L2_MAX; i++) l2_page[i] = 0xFFFF;
     l2s[0] = V - (1u << 22); l2_nv = 0; nfreed = 0; ftag = ftag_; nfpool = 0; l2_floor_hits = 0; nfx = 0;
 }
@@ -92,6 +123,27 @@ int main(void) {
     reset();
     for (unsigned i = 0; i < 12; i++) { slot(30 + i, 2 * i, i == 9 ? 0xFFFF : 100 + i, i < 3 ? 1 : 50 + i); if (i != 1) { fxa[nfx] = (uint32_t)(uintptr_t)V + (2 * i + 1) * P; fxn[nfx++] = P; } }
     CHECK(dc_cold_l2_release_span(5 * 65536, 1) == 1); CHECK(nfreed == 2 && was_freed(18) && (was_freed(16) || was_freed(20)));
+    /* a 600 KiB target, 30 neighbouring slots: every third holds a code page, 8 of the others file pages read ahead (free for the taking, but a
+     * disc read each), the rest is empty. One run goes, not every slot that holds nothing unique (30 -> 10 slots, no page read ahead left) */
+    reset(); holes = 1;
+    for (unsigned i = 0, a = 0; i < 30; i++) {
+        const int ah = i % 3 && i >= 18 && a < 8;
+        slot(30 + i, i, i % 3 == 0 ? 100 + i : ah ? FK_BASE + a : 0xFFFF, 10 + i);
+        if (ah) fk_ah[a++] = 1;
+    }
+    { uint32_t left = 0; const int ok = second_pass(600u << 10, 0) != NULL;
+      for (unsigned i = 0; i < 8; i++) left += l2_of[FK_BASE + i] != 0;
+      printf("l2span_host: 600 KiB target: 30 -> %u slots, %u of 8 pages read ahead left\n", (unsigned)l2_nv, (unsigned)left);
+      CHECK(ok && l2_nv == 20 && left == 8); }
+    /* one slot's worth: an empty one, no code */
+    reset(); holes = 1;
+    for (unsigned i = 0; i < 12; i++) slot(30 + i, i, i == 5 ? 0xFFFF : 100 + i, 10 + i);
+    CHECK(second_pass(P, 1) && nfreed == 1 && was_freed(5));
+    /* a file page that a frame holds too is a spare copy: that run goes before older code pages, also with code 0 */
+    reset();
+    for (unsigned i = 0; i < 12; i++) slot(30 + i, i, i == 5 || i == 6 ? FK_BASE + i : 100 + i, i == 5 || i == 6 ? 90 : 1 + i);
+    fk_in[5] = fk_in[6] = 1;
+    CHECK(dc_cold_l2_release_span(65536 + 64, 0) == 1); CHECK(nfreed == 2 && was_freed(5) && was_freed(6)); fk_in[5] = fk_in[6] = 0;
     /* too few slots / no L2 */
     reset(); slot(30, 0, 100, 1); slot(31, 1, 101, 1);
     CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 0);
