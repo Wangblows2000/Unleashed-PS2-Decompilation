@@ -25,7 +25,7 @@ neg "no old values kept" dc_vu1.c 's/if (dc_vu1_noted \&\& kc_hit(addr, last))/i
 neg "old values out of order" dc_vu1.c 's/for (uint32_t i = un; i--;) {/for (uint32_t i = 0; i < un; i++) {/'
 neg "no registers before MSCNT" dc_vu1.c 's/if (pc) NOTE_SYNC();/if (0) NOTE_SYNC();/;s/if (pc) NOTE_SYNC(); else/if (pc) dc_vu1_noted = 0; else/'
 neg "a note survives another init" dc_vu1.c 's/else dc_vu1_noted = dc_vu1_cnew = 0;/else dc_vu1_cnew = 0;/'
-neg "registers after strips" dc_vu1.c 's/if (pc != note_pc\[k\] \&\& k != 3)/if (0)/'
+neg "registers after strips" dc_vu1.c 's/if (pc != note_pc\[k\] \&\& k != 3 \&\& k != 5)/if (0)/'
 neg "no registers before a handler" dc_vu1.c '/^static.* int sd_run_fp/,/^}/s/^    NOTE_SYNC();//'
 neg "no registers before a plain UNPACK" dc_vu1.c 's/if (kc_hit(addr, last)) NOTE_SYNC();/;/'
 neg "221 not watched" dc_vu1.c 's/(addr <= 221 ||/(addr <= 220 ||/'

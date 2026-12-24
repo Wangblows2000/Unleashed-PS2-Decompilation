@@ -17,6 +17,7 @@ extern uint8_t sd_corpus[], sd_corpus_end[];
 void dc_vu1_ta_close(void); void ta_stub_reset(void); uint32_t ta_stub_hash(uint32_t *nent); uint32_t ta_stub_pool_hash(void);
 const uint32_t *ta_stub_pool(uint32_t *nent);
 volatile uint32_t sb_upd;
+int gs_pvr_prmode(uint32_t v) { (void)v; return 1; }           /* (dc_vu1.c notes the inits only with it) */
 #ifdef SB_CMP
 /* packets the VU library sends as GIF data (the environment programs at the near plane): their entries in the pool too, while comparing */
 #include "dc_vu1_ta.h"
