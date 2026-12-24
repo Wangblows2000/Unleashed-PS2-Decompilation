@@ -591,7 +591,9 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
   For all meshes: `SBFIELDS=6000 SBWALL=3400`; coloured skins: `mesh_corpus.py --flags 0x12,0x32 --bones-seed 7`. `quad_eq.sh`: the quads behind eight steps too.
   Broken copies they show: `own` ignored (347,842 of 505,006 entries off), `own` set for quads, `skin_two` without the factor (11,786 off), its kept matrices
   after a change (46 of 46 cuts in two-layer skins wrong, slices of at most 60 vertices). Not shown by any test: `skin_two` when its two layers get different factors
-  (it gives up, the program draws; read only). There the attempt and the program each take a step, so the eight are gone sooner.
+  (it gives up, the program draws; read only).
+  Depth steps (RS_MAX 8): no two-layer mesh on the disc has a punch-through second layer (96 meshes, 32 of 2,906 models, all second layers ABE = TR),
+  so a two-layer mesh cannot use up the steps batch by batch.
 
 Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):
 - Dragon Road, 300 updates, against hw-c16: cuts 117 -> 2; ms per update -1.6 +- 2.4 (`ab.py`, 108 pairs with equal vertices): no loss shown.
