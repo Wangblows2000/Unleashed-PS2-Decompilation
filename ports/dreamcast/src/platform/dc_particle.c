@@ -10,9 +10,9 @@
  *   A quad model (func_000FFD20 -> NeParticle_Model_vfunc05: model+0x10 0, +0x18 vertices, +0x14 layout 1..4 = position and
  *   texture / position and colour / position, texture, offset / position, colour, offset) is done here: matrix packet (func_00525F00),
  *   program start (func_005371F0), vertex packet (func_00537F00).
- * Matrices given to dc_ds_mul are 16 byte aligned.
+ * Matrices given to Matrix4_Multiply are 16 byte aligned.
  * Left out: the matrix stack's memory above its top (a push writes it whole before anything reads it) and the VU0
- * registers (each macro routine of the game loads what it reads: Matrix4_Multiply left vf1-vf8, vf10-vf13 here).
+ * registers (each macro routine of the game loads what it reads: tools/vu0_live.py).
  * No packet for a quad of size 0 (its corners fall on one line) and for one with all corners at or behind the eye's plane (w <= 0: the
  *   clipper cuts at a positive near distance and drops it whole).  Egg Base, running: 7 of 8 quads are behind the camera.
  * func_001054A0 (effect, a1, a2, updates a second): one step of all of an effect's particle nodes (linear motion with acceleration, the key
@@ -47,7 +47,7 @@ typedef uint32_t (*pt_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint
 extern uint32_t func_00104E30(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float);
 extern uint32_t func_00102DC0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float);
 #define REST 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0   /* a2.. of the 16 argument call */
-void dc_ds_mul(uint32_t d, uint32_t a, uint32_t b);   /* dc_drawsub.c: Matrix4_Multiply without the VU0 file, d apart from a and b */
+uint32_t Matrix4_Multiply(uint32_t d, uint32_t a, uint32_t b);   /* dc_mat4.c */
 
 static inline uint32_t pt_open(uint32_t c, uint32_t g, uint32_t kind) {   /* func_00537960 */
     const uint32_t v = W(c + 0x2C);
@@ -79,7 +79,7 @@ static void pt_draw(uint32_t model, const float *col, float du, float dv, const 
     uint32_t d = pt_open(c, g, 1);                       /* matrix to VU address 0x1FC */
     W(d) = 0x01000404u; W(d + 4) = 0; W(d + 8) = 0; W(d + 0xC) = 0x6C0401FCu;
     W(g + 0x14) = d + 16;
-    dc_ds_mul(d + 16, PROJ, (uint32_t)(uintptr_t)m);
+    Matrix4_Multiply(d + 16, PROJ, (uint32_t)(uintptr_t)m);
     const uint32_t type = W(model + 0x14), three = type >= 3, one = type == 4;   /* one: dc_quad.c's packet, all three in one tag */
     d += 80;
     if (!one) { __wrap_func_00537B60(g, d); d = pt_open(c, g, 9); }                        /* func_00537EA0 */
@@ -140,7 +140,7 @@ uint32_t __wrap_func_00101890(uint32_t a0, uint32_t node, uint32_t model, uint32
     const float sx = pt_len(S), sy = pt_len(S + 4), size = F(W(node + 0x64)), tx = P[8], ty = P[9], tz = P[10];
     const float turn = F(W(node + 0x74) + 8), zero = 0.0f;
     const uint32_t type = W(model + 0x14);
-    float room[19], *const m = (float *)(((uintptr_t)room + 15) & ~(uintptr_t)15);   /* dc_ds_mul rounds its addresses down to 16, the SH-4 stack is less aligned */
+    float room[19], *const m = (float *)(((uintptr_t)room + 15) & ~(uintptr_t)15);   /* Matrix4_Multiply rounds its addresses down to 16, the SH-4 stack is less aligned */
     m[8] = m[9] = 0.0f; m[10] = 1.0f;
     for (int32_t i = 0; i < n; i++, e += 0xC0) {
         const float *E = (const float *)(uintptr_t)e;
