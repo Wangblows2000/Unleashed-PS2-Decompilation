@@ -617,7 +617,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
             {   /* the mesh packet's units are the strips' (assets/tools/sno/afs_plugin.py) */
                 static uint32_t bad;
                 const uint32_t u = t->z >> 8 & 15, a = 40 * n - (k->vs * (n + 2 * (t->z >> 12)) + 12 * u), b = less(ss, n, k->vs);
-                if (a != b && ++bad <= 4) printf("PVR-GUARD mesh packet's strip units #%lu: %04x, strips %08lx\n", (unsigned long)bad, t->z, (unsigned long)ns);
+                if (u && a != b && ++bad <= 4) printf("PVR-GUARD mesh packet's strip units #%lu: %04x, strips %08lx\n", (unsigned long)bad, t->z, (unsigned long)ns);
             }
 #endif
         }
@@ -635,7 +635,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         uint32_t *const f = dc_vu1n_fb_last;                      /* the GS vertex registers at the batch's end */
         k->last = d - 8; k->pre = 3; k->nput += ne; k->ntri += nv - 2 * nd;
         if (!nf) ta_far(k->less, d, ne);
-        *k->less += 40 * (nv - ncut) - (k->vs * (nv - ncut + 2 * lb) + 12 * lu);   /* (less(), summed: the packet has each batch's units) */
+        if (lu) *k->less += 40 * (nv - ncut) - (k->vs * (nv - ncut + 2 * lb) + 12 * lu);   /* (less(), summed: the packet has each batch's units; an older converter's has none: nothing is taken off) */
         const uint32_t cl = lc ? *lc : e[6];
         f[0] = e[4]; f[1] = e[5]; f[2] = S.orth ? 0x3F800000u : e[3]; f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = lit ? la : cl >> 25;
         f[8] = f[9] = f[10] = f[11] = 0;
