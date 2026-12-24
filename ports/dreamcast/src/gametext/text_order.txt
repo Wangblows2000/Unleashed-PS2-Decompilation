@@ -372,7 +372,7 @@ __wrap_func_0028C0A0 @26580
 dc_meshcull_skin_test @266a0
 dc_gskfeat.o:gk_feature @26a40
 __wrap_func_0028A380 @26ce0
-dc_drawsub.o:ds_mul @26e20
+dc_ds_mul @26e20
 sndfi_gen.o:n_status_clear @26ea0
 +aica_ast_set_layer_db
 maple_driver_foreach @26f40

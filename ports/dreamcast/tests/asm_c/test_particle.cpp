@@ -1,0 +1,144 @@
+/* Host part of tests/asm_c/test_particle.sh: src/platform/dc_particle.c against the translated originals 00101890 / 00101120 with their
+ * call trees, at their own addresses (PS2 window 0x00700000-0x01100000, packet alias 0x30700000 on the same pages).  Random nodes, particles,
+ * quad models of the four layouts, matrices, stacks near capacity, pending packets, and mesh models / lit drawing / other classes that
+ * the native hands back.  Compared: all memory but the matrix stack above its top.  Particles of size 0: the native with them ==
+ * the original without them. */
+#include <initializer_list>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <unistd.h>
+typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f32;
+#define M32(a) (*(volatile u32 *)(uintptr_t)(a))
+#define MF(a) (*(volatile f32 *)(uintptr_t)(a))
+#define WLO 0x00700000u
+#define WSZ 0x00A00000u
+extern "C" {
+volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i; u32 dc_ee_sa;
+f32 dc_vu0_vf[32][4] __attribute__((aligned(16))), dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4]; u32 dc_vu0_vi[32];
+static u8 h_stack[1 << 16] __attribute__((aligned(16))); u32 h_sp;
+u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_stack) abort(); return h_stack + sizeof h_stack - h_sp; }
+void mips_bad_jump(const char *f, u32 t) { printf("bad jump %s %08x\n", f, t); abort(); }
+void mips_trap_insn(const char *i, const char *f) { printf("trap %s %s\n", i, f); abort(); }
+void dc_mips_cache_line(u32) {}
+u32 func_00101890(u32, u32, u32, u32); u32 __wrap_func_00101890(u32, u32, u32, u32);
+u32 func_00101120(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 __wrap_func_00101120(u32, u32, u32, u32, u32, u32, u32, u32);
+u32 func_000FFD20(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 func_000FF6E0(u32, u32, u32, u32);
+u32 func_00537B60(u32, u32); u32 Matrix4_Multiply(u32, u32, u32);
+u32 func_005184C0(u32 a, u32 b, u32 c) { return Matrix4_Multiply(a, b, c); }
+static long back, other;
+u32 __real_func_00101890(u32 a, u32 b, u32 c, u32 d) { back++; return func_00101890(a, b, c, d); }
+u32 __real_func_00101120(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h) { back++; return func_00101120(a, b, c, d, e, f, g, h, 0, 0, 0, 0, 0, 0, 0, 0); }
+u32 NeParticle_Model_vfunc05(u32 a, u32 b, u32 c, u32 d) { return func_000FF6E0(a, b, c, d); }
+u32 __wrap_func_00537B60(u32 a, u32 b) { return func_00537B60(a, b); }
+void dc_ds_mul(u32 d, u32 a, u32 b) { alignas(16) f32 v[32][4], c[4]; memcpy(v, dc_vu0_vf, sizeof v); memcpy(c, dc_vu0_acc, 16); Matrix4_Multiply(d, a, b); memcpy(dc_vu0_vf, v, sizeof v); memcpy(dc_vu0_acc, c, 16); }
+#define ST(n) u32 n(u32 a, u32 b) { other++; M32(0x00C17000u + 4 * (other & 63)) = 1; return 0; }
+/* another class' draw, and callees only it reaches */
+ST(func_0051E4E0) ST(func_00536840) ST(func_00526050) ST(func_005265A0) ST(func_005267A0) ST(func_00527EB0) ST(func_00527F50) ST(func_00528130) ST(func_00525660) ST(func_00525EF0) ST(func_00537AE0)
+u32 mesh_draw(u32 a, u32 b, u32 c, u32 d) { other++; for (int k = 0; k < 16; k++) M32(0x00C16000u + 4 * k) = M32(d + 4 * k); return 0; }
+void *mips_resolve(u32 t) {
+    switch (t) { case 0x000FFD20: return (void *)func_000FFD20; case 0x000FF6E0: return (void *)func_000FF6E0; case 0x000FFB30: return (void *)mesh_draw; }
+    return (void *)(uintptr_t)t;
+}
+void *mips_resolve_w(u32 t, u32, u32, u32) { return mips_resolve(t); }
+}
+static u64 rs;
+static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
+static f32 rf(void) {
+    switch (rnd() & 15) { case 0: return 0.0f; case 1: return -0.0f; case 2: return 1.0f; case 3: return -1.0f; }
+    const u32 u = (rnd() & 0x807FFFFFu) | (118 + rnd() % 18) << 23; f32 f; memcpy(&f, &u, 4); return f;
+}
+static f32 r01(void) { return rnd() % 5 ? (f32)(rnd() % 1001) * 0.001f : rf(); }
+#define NODE 0x00C00000u
+#define ARR 0x00C01000u
+#define MODEL 0x00C08000u
+#define VERT 0x00C08100u
+#define UV 0x00C08300u
+#define VTAB 0x00C08400u
+#define STKO 0x00C09000u
+#define SBUF 0x00C0A000u
+#define SMAX 16
+#define SIZEV 0x00C0B000u
+#define TURNV 0x00C0B100u
+#define GCTX 0x00C0C000u
+#define TAGS 0x00C10000u
+#define PKT 0x00C12000u
+#define RLO 0x00C00000u
+#define RSZ 0x00018000u
+static void mat(u32 a) { for (int k = 0; k < 16; k++) MF(a + 4 * k) = rf(); if (rnd() & 1) { MF(a + 12) = MF(a + 28) = MF(a + 44) = 0.0f; MF(a + 60) = 1.0f; } }
+static u8 s0[RSZ], s1[RSZ], g0[0x2000], g1[0x2000];
+static void save(u8 *r, u8 *g) { memcpy(r, (void *)(uintptr_t)RLO, RSZ); memcpy(g, (void *)(uintptr_t)0x00872000u, 0x2000); }
+static void load(const u8 *r, const u8 *g) { memcpy((void *)(uintptr_t)RLO, r, RSZ); memcpy((void *)(uintptr_t)0x00872000u, g, 0x2000); }
+/* the native's matrix lives on the host's 64-bit stack: main runs on a stack below 4 GiB */
+static int run(int argc, char **argv) {
+    char nm[] = "/tmp/tpXXXXXX"; int fd = mkstemp(nm); unlink(nm); if (ftruncate(fd, WSZ)) return 2;
+    if (mmap((void *)(uintptr_t)WLO, WSZ, 3, MAP_SHARED | MAP_FIXED_NOREPLACE, fd, 0) != (void *)(uintptr_t)WLO || mmap((void *)(uintptr_t)(0x30000000u + WLO), WSZ, 3, MAP_SHARED | MAP_FIXED_NOREPLACE, fd, 0) != (void *)(uintptr_t)(0x30000000u + WLO)) { printf("map\n"); return 2; }
+    for (int i = 0; i < 1026; i++) MF(0x00816C10u + 4 * i) = sinf(i * (3.14159265f / 2048.0f));
+    for (int i = 0; i < 16; i++) MF(0x00768BB0u + 4 * i) = i / 16.0f;
+    dc_vu0_vf[0][3] = 1.0f;
+    long bad = 0, parts = 0, zero = 0, single = 0; static u8 e1[RSZ], eg[0x2000];
+    const u32 N = argc > 1 ? atoi(argv[1]) : 60000;
+    for (u32 seed = 1; seed <= N; seed++) {
+        rs = seed * 0x9E3779B97F4A7C15ull; h_sp = 0;
+        memset((void *)(uintptr_t)RLO, 0, 0xD000); memset((void *)(uintptr_t)0x00872000u, 0, 0x2000);
+        memset((void *)(uintptr_t)TAGS, 0x5A, 0x800); memset((void *)(uintptr_t)PKT, 0xA5, 0x2000); memset((void *)(uintptr_t)0x00C16000u, 0, 0x2000);
+        const u32 n = rnd() % 6, type = 1 + rnd() % 4, odd = rnd() % 16; const int zeros = !(rnd() & 3);
+        for (u32 k = 0; k < 0x140; k += 4) MF(NODE + k) = rf();
+        M32(NODE + 0x64) = SIZEV; MF(SIZEV) = rf(); M32(NODE + 0x74) = TURNV; MF(TURNV + 8) = (f32)(int)(rnd() % 400000) - 200000 + 0.5f * (rnd() & 1);
+        M32(NODE + 0x84) = rnd() % 5; M32(NODE + 0x88) = rnd() & 31; for (int k = 0; k < 4; k++) MF(NODE + 0x90 + 4 * k) = r01();
+        M32(NODE + 0x128) = n; M32(NODE + 0x12C) = ARR;
+        u32 z = 0;
+        for (u32 i = 0; i < n; i++) {
+            const u32 e = ARR + 0xC0 * i;
+            mat(e); for (u32 k = 0x40; k < 0xC0; k += 4) MF(e + k) = rf();
+            for (u32 k = 0x70; k < 0x90; k += 4) MF(e + k) = r01();
+            M32(e + 0x60) = rnd() & 1 ? rnd() : rnd() & 0xFFFF0u;
+            if (zeros && (rnd() & 1)) { MF(e + 0x40) = 0.0f; MF(e + 0x50) = 0.0f; }
+            if (MF(e + 0x50) + MF(SIZEV) * MF(e + 0x40) == 0.0f) z |= 1u << i;
+        }
+        M32(MODEL + 0x10) = odd == 1 ? 1 : 0; M32(MODEL + 0x14) = odd == 2 ? 5 : type; M32(MODEL + 0x18) = odd == 3 ? 0 : VERT; M32(MODEL + 0x1C) = UV; M32(MODEL + 0x24) = VTAB;
+        for (u32 k = 0; k < 0x80; k += 4) MF(VERT + k) = rf(); for (u32 k = 0; k < 0x20; k += 4) MF(UV + k) = r01();
+        M32(VTAB + 0x18) = 0x000FFB30u; M32(VTAB + 0x1C) = 0x000FF6E0u; M32(VTAB + 0x28) = 0x000FFD20u;
+        const u32 cap = 2 + rnd() % (SMAX - 2), cnt = rnd() % 8 ? rnd() % cap : cap;
+        M32(0x00872D78u) = STKO; M32(STKO) = cap; M32(STKO + 4) = cnt; M32(STKO + 12) = SBUF + 0x40 * cnt;
+        for (u32 i = 0; i <= cnt; i++) mat(SBUF + 0x40 * i);
+        static u8 fixed; if (!fixed) { fixed = 1; } mat(0x0087F750u); mat(0x0089C6E0u);
+        M32(0x00873F48u) = GCTX; M32(GCTX) = 0; *(volatile uint16_t *)(uintptr_t)(GCTX + 4) = rnd() % 3;
+        const u32 ch = GCTX + (*(volatile uint16_t *)(uintptr_t)(GCTX + 4) << 6);
+        M32(ch + 0x24) = TAGS; M32(ch + 0x2C) = PKT; M32(ch + 0x3C) = rnd() & 63; M32(ch + 0x44) = rnd() & 1; M32(ch + 0x48) = rnd() & 1 ? 0x11000000u : 0;
+        M32(0x00873DC0u) = odd == 4 ? 1 : odd == 5 ? 3 : (rnd() & 1) * 2; M32(0x00873DA0u) = rnd() & 1; M32(0x0089C960u) = rnd() & 1;
+        if (!(rnd() & 3)) { M32(ch + 0x30) = PKT; M32(GCTX + 0x10) = rnd() & 3; M32(0x00873DCCu) = 0x30000000u | (PKT + 16 * (rnd() % 4) + 4 * (rnd() & 3)); }
+        const int one = !(rnd() & 3); const u32 col = NODE + 0x400, ofs = NODE + 0x420;
+        if (one) for (u32 k = 0; k < 0x40; k += 4) MF(col + k) = rnd() & 1 ? r01() : rf();
+        const int handed = odd >= 1 && odd <= 5;
+        save(s0, g0);
+        if (!one && z && !handed && cnt < cap) {   /* the original without the particles of size 0 */
+            u32 m = 0; for (u32 i = 0; i < n; i++) if (!(z >> i & 1)) { if (m != i) memmove((void *)(uintptr_t)(ARR + 0xC0 * m), (void *)(uintptr_t)(ARR + 0xC0 * i), 0xC0); m++; }
+            M32(NODE + 0x128) = m;
+            if (!m || (z & 1)) { if (M32(0x00873DCCu)) { func_00537B60(GCTX, M32(0x00873DCCu)); M32(0x00873DCCu) = 0; } M32(0x00873DC8u) = 1; }
+            zero++;
+        }
+        other = 0;
+        if (one) func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), single++; else func_00101890(1, NODE, MODEL, 0), parts += n;
+        save(s1, g1); load(s0, g0); other = 0;
+        if (one) __wrap_func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0); else __wrap_func_00101890(1, NODE, MODEL, 0);
+        save(e1, eg);
+        /* not compared: the stack above the top, the particle list (closed up above) */
+        for (u8 *r : { s1, e1 }) { memset(r + (SBUF - RLO) + 0x40 * (cnt + 1), 0, 0x40); memset(r + (ARR - RLO), 0, 0xC0 * 8); memset(r + (NODE - RLO) + 0x128, 0, 4); }
+        if (memcmp(s1, e1, RSZ) || memcmp(g1, eg, 0x2000)) {
+            if (bad++ < 5) { u32 k = 0; while (k < RSZ && s1[k] == e1[k]) k++; if (bad == 1) for (u32 j = k & ~15u, q = 0; j < RSZ && q < 24; j += 4) if (*(u32 *)(s1 + j) != *(u32 *)(e1 + j)) printf("  %x: %08x %08x\n", RLO + j, *(u32 *)(s1 + j), *(u32 *)(e1 + j)), q++; printf("seed %u one %d n %u type %u odd %u zero %x: first difference %x (globals %d)\n", seed, one, n, type, odd, z, k < RSZ ? RLO + (k & ~3u) : 0, memcmp(g1, eg, 0x2000)); }
+        }
+    }
+    printf("test_particle: %s, %u cases (%ld particles, %ld single draws, %ld lists with size 0), %ld handed to the original, %ld differ\n", bad ? "FAIL" : "OK", N, parts, single, zero, back, bad);
+    return bad != 0;
+}
+#include <ucontext.h>
+static ucontext_t uc0, uc1; static int gc, rc; static char **gv;
+static void entry(void) { rc = run(gc, gv); }
+int main(int argc, char **argv) {
+    void *st = mmap(0, 1 << 20, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0); gc = argc; gv = argv;
+    getcontext(&uc1); uc1.uc_stack.ss_sp = st; uc1.uc_stack.ss_size = 1 << 20; uc1.uc_link = &uc0; makecontext(&uc1, entry, 0); swapcontext(&uc0, &uc1); return rc;
+}

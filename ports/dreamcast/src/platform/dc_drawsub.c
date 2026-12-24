@@ -267,7 +267,7 @@ static void ds_node(uint32_t d, uint32_t s, uint32_t trs) {
 }
 /* Matrix4_Multiply (d, a, b) without the VU0 file; d apart from a and b. Two columns of a at a time. */
 __attribute__((optimize("fp-contract=off")))
-static void ds_mul(uint32_t d, uint32_t a, uint32_t b) {
+void dc_ds_mul(uint32_t d, uint32_t a, uint32_t b) {   /* also dc_particle.c */
     const float *A = (const float *)(uintptr_t)(a & ~15u), *B = (const float *)(uintptr_t)(b & ~15u);
     float *D = (float *)(uintptr_t)(d & ~15u);
 #ifdef __sh__
@@ -357,7 +357,7 @@ static void ds_tree(uint32_t n, int32_t follow) {
             const uint32_t d = DS_W32(NN_PAL) + ((uint32_t)pal << 6), m = nd + 0x30;
             if (DS_W32(nd) & 8) ds_copy(d, top);
             else if (keep || !ds_apart(d, top) || !ds_apart(d, m)) Matrix4_Multiply(d, top, m);
-            else ds_mul(d, top, m);
+            else dc_ds_mul(d, top, m);
         }
         if (DS_W32(NN_CBOBJ)) {
             if (!n && DS_W32(NN_CBARG)) DS_F32(NN_SCALE) = func_00516C70(top);
