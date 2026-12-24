@@ -1576,6 +1576,7 @@ int test_rc(void) {
 extern "C" {
 u32 func_00611EC0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 u32 __wrap_func_00611EC0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern u32 dc_sw_key;
 }
 #define SWT_LO 0x00F00000u
 #define SWT_SZ 0x00040000u
@@ -1595,7 +1596,7 @@ static u32 s_sfr(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32, f32, f32, f3
 static u8 axS[SWT_SZ], axA[SWT_SZ];
 static void sw_put(u32 a, f32 f) { memcpy((void *)(uintptr_t)a, &f, 4); }
 int test_sw3(void) {
-    long bad = 0, n_ = 0, calls = 0;
+    long bad = 0, n_ = 0, calls = 0, kept = 0; f32 lastf[3] = { 0, 0, 0 };
     for (u32 seed = 1; seed <= 30000; seed++) {
         seedv = seed * 0xD6E8FEB86659FD93ull;
         memset((void *)(uintptr_t)SWT_LO, 0, SWT_SZ);
@@ -1625,8 +1626,13 @@ int test_sw3(void) {
             M32(sw + 0xAC + 12 * k) = d; M32(sw + 0xAC + 12 * k + 4) = n;
             M32(lists + 0x1000 + 12 * k) = d; M32(lists + 0x1000 + 12 * k + 4) = n;
         }
+        dc_sw_key = 0;   /* new lists */
+        for (u32 cast = 0; cast < 4; cast++) {   /* the later ones on the same lists: the start marks kept from the last cast */
+        const u32 wseed = seed; const u32 seed = wseed + cast * 1000003u;
         const u32 nr = hsh(seed, 10) % 4;
         for (int k = 0; k < 4; k++) sw_put(in + 4 * k, (hsh(seed, 11) % 7 == 0) ? 700.0f * (f32)(int32_t)(hsh(seed, 12 + k) % 3) - 20.0f : (f32)(hsh(seed, 16 + k) % 65000) / sc);
+        if (cast && (hsh(seed, 24) & 3)) for (int k = 0; k < 3; k++) sw_put(in + 4 * k, lastf[k] + ((f32)(hsh(seed, 25 + k) % 4001) - 2000.0f) / sc);   /* near the last one */
+        for (int k = 0; k < 3; k++) lastf[k] = *(f32 *)(uintptr_t)(in + 4 * k);
         M32(in + 0x10) = nr; M32(in + 0x14) = SWT_LO + 0x400 + 4 * (hsh(seed, 20) % 4); M32(in + 0x18) = 32;
         M32(in + 0x1C) = (hsh(seed, 21) & 3) ? 0 : lists + 0x1000;
         for (u32 r = 0; r < nr; r++)
@@ -1646,19 +1652,25 @@ int test_sw3(void) {
         for (int v = 0; v < 2; v++) {
             memcpy((void *)(uintptr_t)SWT_LO, axS, SWT_SZ);
             ntr = 0; ncall = 0; h_sp = 0;
+            if (v && dc_sw_key == sw && !M32(in + 0x1C)) kept++;
             rv[v] = (v ? __wrap_func_00611EC0 : func_00611EC0)(sw, in, cols, cst, 0x5555u, 0x6666u, 0x7777u, 0x8888u, 1.5f, 2, 3, 4, 5, 6, 7, -8.5f);
             if (!v) { memcpy(axA, (void *)(uintptr_t)SWT_LO, SWT_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
         }
         n_++; calls += ncall;
+        if (!M32(in + 0x1C)) {   /* the popped block of the object bytes: the native keeps them elsewhere */
+            const u32 sz = (A + 0x20) & ~15u, at = g == 0 && sz > 0x20 ? 0x39000u : 0x31000u;
+            memset(axA + at, 0, sz); memset((void *)(uintptr_t)(SWT_LO + at), 0, sz);
+        }
         if ((rv[0] != rv[1] || memcmp(axA, (void *)(uintptr_t)SWT_LO, SWT_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
             u32 o = 0; while (o < SWT_SZ && axA[o] == ((u8 *)(uintptr_t)SWT_LO)[o]) o++;
             u32 k = 0; while (k < ntr && k < ntrA && trA[k] == tr[k]) k++;
             printf("611EC0 MISMATCH seed %u (N %u rays %u): v0 %08x/%08x trace %u/%u (first diff %u: %08x/%08x), mem diff at %08x\n", seed, N, nr, rv[0], rv[1],
                    ntrA, ntr, k, k < ntrA ? trA[k] : 0, k < ntr ? tr[k] : 0, SWT_LO + o);
         }
+        }
     }
-    printf("func_00611EC0: %ld casts (%ld stub calls), %ld mismatches\n", n_, calls, bad);
-    return bad != 0;
+    printf("func_00611EC0: %ld casts (%ld on kept marks, %ld stub calls), %ld mismatches\n", n_, kept, calls, bad);
+    return bad != 0 || kept < 1000;
 }
 
 /* ---- func_0039BAD0 NNOptMotionObject pose sample (translated, channel helpers and key decoders included) vs native:
