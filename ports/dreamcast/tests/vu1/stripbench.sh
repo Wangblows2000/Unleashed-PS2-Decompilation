@@ -2,6 +2,7 @@
 # tests/vu1/stripbench.sh CORPUS.vmc [TAG] : builds stripbench with the work tree's src/platform and runs it in the cache simulator
 # SBCMP=OTHER.vmc: the entries against those of the same meshes drawn by the kernels first.
 # SBSTEP=1: every mesh also behind eight depth steps, against itself without, and with the scene cut between its slices (two "STRIPSTEP: ... PASS", else exit 1).
+#   A corpus with the camera inside (mesh_corpus.py --dist 0.6): with SBFLAGS=-DSB_NEAR (limits for 1 / w of small w; stripbench.c).
 # SBSRC=DIR: another src/platform (tests/vu1/stripbreak.sh: broken copies, which SBCMP must show).
 # SBWALL=N: seconds before the run is given up (380).
 # Exit 1: with SBCMP no "STRIPCMP: PASS" (stripbench.c compare: pixels, attributes, layers over its limits), without it no figures.

@@ -912,7 +912,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     const uint32_t co = col ? 0 : k->rgbor | (uint32_t)k->alut[SL.a] << 24;   /* (col: S.k.co; SL is another mesh's, or refused lights) */
     uint32_t lc = 0;                                              /* col: the last vertex's colour */
     uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
-    uint32_t i = 0, ne = 0, nv = 0, ask = 1, nf = 0, am = 256;            /* nf: as in strip_run; am: the smallest alpha accepted */
+    uint32_t i = 0, ne = 0, nt = 0, ask = 1, nf = 0, am = 256;            /* nf: as in strip_run; am: the smallest alpha accepted */
     float far = hi < TA_FAR_Q ? hi : TA_FAR_Q;
     for (; i < nb; i++) {
         const uint32_t n = ns[i] >> 26, cross = d + 8 * n > dend, z = col ? (uint16_t)r->n[2] : SL.a;
@@ -966,7 +966,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             dc_skin_c(SL.C, nl, o, n, co);
         }
         if (__builtin_expect(some, 0)) m = skin_keep(o, dr, ns[i] & 0x3FFFFFFu, &ss);
-        r += n; nv += n; ne += m;
+        r += n; nt += n - 2; ne += m;
         if (__builtin_expect(cross, 0)) {
             const uint32_t w = (uint32_t)(dend - d);
             if (8 * m > w) {
@@ -989,7 +989,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         k->d = d;
         const uint32_t *const e = d - 8;
         uint32_t *const f = dc_vu1n_fb_last;
-        k->last = d - 8; k->pre = 3; k->nput += ne; k->ntri += nv - 2 * i;
+        k->last = d - 8; k->pre = 3; k->nput += ne; k->ntri += nt;
         if (!nf) ta_far(k->less, d, ne);
         f[0] = e[4]; f[1] = e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; const uint32_t cl = col ? lc : e[6];
         f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = col ? cl >> 25 : SL.a;
@@ -1096,7 +1096,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         float w[6] __attribute__((aligned(8)));
         if (gs_pvr_vu_window(rt, w)) { ql = w[4]; qh = w[5]; }
     }
-    uint32_t i = 0, ne = 0, nd = 0, ask = 1, nf = 0;                      /* nf: as in strip_run */
+    uint32_t i = 0, ne = 0, nt = 0, ask = 1, nf = 0;                      /* nf: as in strip_run */
     for (; i < nb; i++) {
         const uint32_t n = ns[i] >> 26, x1 = s1 < 0 || A.d + 8 * n > A.dend, x2 = k->d + 8 * n > k->dend;
         uint32_t *const o1 = x1 ? aside : A.d, *const o2 = x2 ? aside + 8 * (DC_NM1_VMAX + 2) : k->d;
@@ -1162,7 +1162,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             memcpy(k->d, o2, 4 * w); k->d += w;
             if (w < 8 * m) { gs_pvr_vu_grow(k); memcpy(k->d, o2 + w, 4 * (8 * m - w)); k->d += 8 * m - w; }
         } else k->d += 8 * m;
-        r += n; nd += n; ne += m;
+        r += n; nt += n - 2; ne += m;
     }
     if (s1 > 0) gs_pvr_vu_two_end(&A, k, !nf);
     if (i < nb) again = 0;
@@ -1171,7 +1171,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     if (ne) {
         const uint32_t *const e = k->d - 8;
         uint32_t *const f = dc_vu1n_fb_last;
-        k->last = k->d - 8; k->pre = 3; k->nput += ne; k->ntri += nd - 2 * i;
+        k->last = k->d - 8; k->pre = 3; k->nput += ne; k->ntri += nt;
         if (!nf) ta_far(k->less, k->d, ne);
         f[0] = e[4]; f[1] = e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = e[6] >> 17 & 127; f[5] = e[6] >> 9 & 127; f[6] = e[6] >> 1 & 127; f[7] = a2;
         f[8] = f[9] = f[10] = f[11] = 0;
