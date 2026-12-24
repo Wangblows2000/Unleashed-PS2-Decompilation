@@ -768,4 +768,4 @@ Built with the function order of the base, which was tuned to the old function s
 Measured without a new function order it gains nothing that counts. Whether it gains with a new order was not tested: only the simulator's estimate exists (order + blocks -3.9 / -1.8 / -2.6 ms at
 Dragon Road / 0x3C / tutorial, the order alone -1.8 / -0.4 / -1.1). The packed code takes 3 KiB more of the pinned head (28 KiB free, 31 before).
 blkcheck.py (symbolic comparison of old and new code) left 117 of the 1,915 functions with notes; they are off the list, which now holds 1,798. That list was built, but neither checked again nor timed.
-Not run: the 0x3C pair, deltatest with the plugin. The tutorial pair was still running when this was written.
+Not run: the 0x3C pair, deltatest with the plugin. The tutorial pair ran, but its 148 updates never hold the same random state in both runs: nothing to compare.
