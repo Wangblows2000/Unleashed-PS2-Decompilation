@@ -1,6 +1,6 @@
 # Console diagnostics disc: reading a photo
 
-Base: cc29e8dd (last console-good build). This disc only adds reporting. Photograph the whole screen, sharp and straight.
+Written for disc cc29e8dd (2026-12-21); the perf line and the hang report are in every later disc, also in `NOSTATS=1` builds. Console discs are built with `NOSTATS=1` (discs without it cost 8 to 20 ms an update). Photograph the whole screen, sharp and straight.
 
 ## Perf line (top left, always on)
 
@@ -85,7 +85,7 @@ Test: `tests/input/game/fatal_{fault,trap,unhandled,abort}.pad` poke `dc_hw_repo
 
 Addresses: type the rows into a text file and run `tools/hang_symbolize.py` with the `build/unleashed.elf` of this disc.
 
-## Bench disc (`make BENCH=1`)
+## Bench disc (`make BENCH=1 NOSTATS=1 gdi`)
 
 Boot it and leave the controller alone: it drives itself through act 1 of the 7 areas by day, then by night (14 stages, 30 s run
 each), then shows the table and stops. Photograph it. About 20 minutes if loads stay near a minute.

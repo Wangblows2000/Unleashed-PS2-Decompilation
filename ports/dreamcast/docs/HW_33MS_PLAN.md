@@ -2,7 +2,7 @@
 
 **Goal:** every stage runs at 30 fps on a stock, real Dreamcast with clean audio. That means at most 33.3 ms per game update, with frame skip off.
 
-**Where we are:** the console disc cc29e8dd reaches the tutorial stage. There it runs at about 1 fps, then hangs after GO!.
+**Where we are (2026-12-24):** stages play on the console. The photos of disc f8850b7ef read 41 to 111 ms an update, with about 8 to 20 ms of test checks in them (tables below). Console discs are now built with `NOSTATS=1`. The calibration factor of the cache model is **x 1.22** (traces of `NOSTATS=1` builds); older x 1.14 and x 1.19 figures are low. (The first console disc, cc29e8dd of 2026-12-21, ran the tutorial at about 1 fps and hung after GO!.)
 
 ## Ground truth is the console, not Flycast
 
@@ -69,7 +69,7 @@ Flycast milliseconds are therefore good only for regression checks and for relat
 - Generate mipmaps and VQ at build time, for texture-cache hits and bandwidth.
 - Tune object-pointer-buffer sizes.
 - Set a polygon and draw-distance budget per stage class. It must be a broad rule, not a per-level patch.
-  Draw distance done (hw-drawdist, docs/VU1.md "Draw distance"): course and scenery models within 200 units + 2 radii. Model, ms per update: Dragon Road -19, Windmill Isle -4 (200 + 1 radius: -23 / -10; 100 + 1: -24 / -13); Rooftop Run, Arid Sands and night 0x3C draw nothing past 250 units.
+  Draw distance, parked 2026-12-24 (much visual loss for a small gain; hw-drawdist, docs/VU1.md "Draw distance"): course and scenery models within 200 units + 2 radii. Model, ms per update: Dragon Road -19, Windmill Isle -4 (200 + 1 radius: -23 / -10; 100 + 1: -24 / -13); Rooftop Run, Arid Sands and night 0x3C draw nothing past 250 units.
 
 **L5. Audio on hardware.**
 - Stream AICA-native ADPCM, with no SH-4 decode.
@@ -120,6 +120,8 @@ counters, timer reads and prints 6 +- 1.5 % of the update, from the pairs hi3 / 
 
 ### Cache model against these photos (hw-calib, 2026-12-24)
 
+*Superseded factor: this fit compared photos with test checks against model runs that also had the parameter check. Use x 1.22 (section above). The raw figures and ratios stay.*
+
 **Result: the model is evenly about 16 % too cheap: x 1.19 (was x 1.14), no cost group stands out, the ranking of table-c18.txt stays.**
 Runs: game disc of the same commit (ws-xfer-c18ngame), frame skip poked off, stick forward and X / A as in the bench play, OVERHEAD 4, 200 MHz. Model = the updates that end at the
 photo's race clock, as many as the overlay's updates/s. Console CPU = U - P - C (C is 0-3 ms an update except Arid Sands GO, 10.8); D is not taken out (it overlaps).
@@ -154,7 +156,6 @@ fixed +12 ms (4.9 %) | old x 1.14 (5.3 %, 4 % low on average). The shares of the
 
 **Ranking of table-c18.txt:** all figures + 4 % (sums DR 68, EGB 79, CHNn 70, M60 53, TUT 50). With each variant above in place of the uniform factor the first seven groups keep their order (strips, GS state / TA lists, game other, draw prep, physics, VU1 kernels, DMA chain);
 only the 8th and 9th (animation, KOS / interrupts) change places with I x 1.85. No group moves by more than 1 ms.
-The budget at the end of this file still uses x 1.14: read it as + 4 % (Dragon Road busy 71, Eggmanland 78).
 
 **Error:** one photo is one second, played by hand, not paired: single photos -6 to +4 % after the fit; the factor 1.19 +-0.03 (2 standard errors of 7 photos), +-0.05 with the scene match. Clock to update number is good to about 4 updates; shifting the window by up to a second moves the model by 0-3 ms, at Arid Sands GO by up to 8.
 **To settle which group:** a console timing of its own (a loop of RAM line fills, one of cached FPU code, one of cached integer code, each against the model); more play photos will not do it.
