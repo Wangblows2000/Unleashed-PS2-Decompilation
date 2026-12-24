@@ -186,7 +186,7 @@ In a scene (Deck, 780beb498 against ac97e71be, tools/prof/ab.py --state, timing 
 - Strip units of a batch (TA storage bound) come from the converter (upper byte of the packet's `z`), not from less() a batch.
 - ta_opb_est: an object's box in pixels, four conversions an object for two a vertex; the loop in assembly: 41 -> 17 cycles a vertex.  It reads two entries ahead.  Same results on all finite coordinates.
 - The room for a batch is asked of gs_pvr.c only when the last answer less the chunks taken since is below ROOM.
-- dc_strip.c at -Os, range() and light() once, entries from a table: dc_strip_run 4444 -> 3036 bytes.
+- dc_strip.c at -Os, range() and light() once, entries from a table: dc_strip_run 4444 -> 3036 bytes.  Code lines run per mesh, Egg Base: 82.8 -> 75.7.
 - Not taken: the command word by SUBC without FSRRA (27 -> 27, 29 -> 28 cycles: the divide sets the pace); FSRRA in dc_skin_p (32 -> 28 cycles a vertex, 0.07 ms an update).  Earlier PREF of the vertex records
   (strip_run) and of the entry's line before MOVCA.L in the vertex loop: 517.7 -> 517.7 and 704.1 -> 704.1 cycles an entry on two corpora.
 - A FSRRA of a console may differ from Flycast's in the last step: compare the picture of layered meshes (decals, two-pass glass) there.
