@@ -287,7 +287,7 @@ GAME_WRAPS += func_005D46C0
 GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
 # scale, sphere and box against the view volume, per-node cull word; seven leaves inlined
-GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0
+GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0
 # GS / VIF packet builder leaves of every draw set-up (src/platform/dc_gspacket.c, host test th-gspacket): open / close,
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0

@@ -33,6 +33,7 @@
  * it runs before a sky model is moved to the camera, and "outside" there keeps it from being moved. */
 #include <stdint.h>
 #include <math.h>
+#include <string.h>
 
 #define NC_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define NC_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
@@ -116,8 +117,9 @@ static uint32_t nc_sphere(nc_v3 p, float r) {
 }
 
 #define NC_PROJ11 0x0089C6F4u   /* the projection matrix D_0089C6E0, [1][1]: 1 / tan(half the vertical angle) */
-#define NC_DIST_A 200.0f
-#define NC_DIST_B 2.0f
+float dc_lod[6] = { 200.0f, 2.0f, 3.0f, 1.5f, 1.2f, 0.0f };   /* TRIAL VALUES, poked by the pads: chip a, b; object px, ring px, back-in factor; chip px */
+#define NC_DIST_A dc_lod[0]
+#define NC_DIST_B dc_lod[1]
 #define NC_DIST_P11 1.74f
 uint32_t dc_nncull_chip;   /* the CStageChip whose draw runs, 0: another class */
 uint32_t dc_nncull_dist;   /* models not drawn for the draw distance (report) */
@@ -127,6 +129,39 @@ NC_INLINE int nc_past(nc_v3 p, float r) {
     if (p11 > NC_DIST_P11) lim *= p11 * (1.0f / NC_DIST_P11);
     return p.x * p.x + p.y * p.y + p.z * p.z > lim * lim;
 }
+/* ---- Small objects ----
+ * Enemies and gimmicks (owner class Enm* / Gim* / StaticGim*, by its RTTI name) in play (mode 4, day and night) are not drawn while the
+ * whole object's sphere is under NC_OBJ_PX pixels in radius on the 640 x 480 picture (rings NC_RING_PX): the game's own object test says
+ * "outside", as it does for one beside the picture, so nothing of it is set up. Back in at NC_PX_IN times that: a bit per object. Characters,
+ * bosses, the HUD's models, every other class and every other mode: untouched. */
+#define NC_OBJ_PX  dc_lod[2]
+#define NC_RING_PX dc_lod[3]
+#define NC_PX_IN   dc_lod[4]
+#define NC_GMODE   0x0087099Cu
+uint32_t dc_nncull_own;       /* the owner whose displayer draw runs */
+uint32_t dc_nncull_small;     /* objects not drawn for their size (report) */
+static uint32_t nc_scope;     /* the object under test in 0x5169E0 / 0x516B50 */
+static uint32_t nc_out[32];   /* hashed: not drawn at its last test */
+static int nc_small_class(uint32_t own) {
+    if (NC_W(NC_GMODE) != 4 || own < 0x00100000u || own >= 0x02000000u) return 0;
+    const uint32_t vt = NC_W(own + 0x1C);
+    if (vt < 0x006FF200u || vt >= 0x02000000u || (vt & 3)) return 0;
+    const uint32_t ti = NC_W(vt);
+    if (ti < 0x006FF200u || ti >= 0x02000000u || (ti & 3)) return 0;
+    const char *s = (const char *)(uintptr_t)NC_W(ti);
+    if ((uint32_t)(uintptr_t)s - 0x006FF200u >= 0x01900E00u) return 0;
+    if (!strncmp(s, "Static", 6)) s += 6;
+    return (!strncmp(s, "Enm", 3) && strncmp(s + 3, "DarkGaia", 8)) || !strncmp(s, "Gim", 3);
+}
+/* p: the sphere's centre in view space, r its radius; key: the object */
+static int nc_small(nc_v3 p, float r, float px, uint32_t key) {
+    const float d2 = p.x * p.x + p.y * p.y + p.z * p.z, k = r * NC_F(NC_PROJ11) * 240.0f, in = px * NC_PX_IN;
+    uint32_t h = key * 2654435761u >> 22;
+    uint32_t *const w = &nc_out[h >> 5]; h = 1u << (h & 31);
+    const int out = k * k < (*w & h ? in * in : px * px) * d2;
+    if (out) { *w |= h; dc_nncull_small++; } else *w &= ~h;
+    return out;
+}
 uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) {
     const nc_v3 p = nc_centre(NC_P(a0), NC_P(a1));
     const uint32_t v = nc_sphere(p, r);
@@ -134,6 +169,8 @@ uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) {
         dc_nncull_dist++;
         return 0x10;
     }
+    if (nc_scope == a0 && !dc_nncull_chip && v != 0x10 && NC_W(NC_MODE) != 1 && nc_small_class(dc_nncull_own)
+        && nc_small(p, r, NC_OBJ_PX, dc_nncull_own ^ a0)) return 0x10;
     return v;
 }
 
@@ -258,7 +295,9 @@ uint32_t __wrap_func_005169E0(uint32_t a0, uint32_t a1) {
     }
     const float sc = NC_F(a0 + 0xC);
     if (0.0f == sc) return 0;
+    nc_scope = a0;
     const uint32_t r = __wrap_func_005160C0(a0, m, sc * __wrap_func_00516C70(m));
+    nc_scope = 0;
     return (r & 0x10 ? r | 1 : r) & 3;
 }
 
@@ -289,4 +328,30 @@ uint32_t __wrap_func_005325B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
         __wrap_func_005165D0(a0, nodes, (uint32_t)i, m, a3, scale);
     }
     return 0;
+}
+
+extern uint32_t __real_func_00516B50(uint32_t, uint32_t, uint32_t, float) __attribute__((weak));
+uint32_t __wrap_func_00516B50(uint32_t a0, uint32_t a1, uint32_t a2, float f12) {
+    nc_scope = a0;
+    const uint32_t r = __real_func_00516B50(a0, a1, a2, f12);
+    nc_scope = 0;
+    return r;
+}
+
+/* func_005339B0 (object, matrix pointers, node status, mask, flags, count, repeat): every mesh set of the object once per instance; its only
+ * caller is StaticGimRing's draw. The rings under NC_RING_PX leave the list; the others keep their order. */
+extern uint32_t __real_func_005339B0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) __attribute__((weak));
+uint32_t __wrap_func_005339B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2) {
+    if (a2 || (int32_t)t1 <= 0 || t1 > 512 || NC_W(NC_GMODE) != 4 || NC_W(NC_MODE) == 1) return __real_func_005339B0(a0, a1, a2, a3, t0, t1, t2);
+#ifdef __sh__
+    uint32_t l[t1];
+#else
+    static uint32_t l[512];   /* host test: an address below 4 GB */
+#endif
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < t1; i++) {
+        const uint32_t m = NC_W(a1 + 4 * i);
+        if (!nc_small(nc_centre(NC_P(a0), NC_P(m)), NC_F(a0 + 0xC) * __wrap_func_00516C70(m), NC_RING_PX, m)) l[n++] = m;
+    }
+    return n ? __real_func_005339B0(a0, (uint32_t)(uintptr_t)l, 0, a3, t0, n, t2) : 0;
 }
