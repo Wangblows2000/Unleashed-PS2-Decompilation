@@ -3,6 +3,7 @@
 # SBCMP=OTHER.vmc: the entries against those of the same meshes drawn by the kernels first.
 # SBSTEP=1: every mesh also behind eight depth steps, against itself without, and with the scene cut between its slices (two "STRIPSTEP: ... PASS", else exit 1).
 # SBSRC=DIR: another src/platform (tests/vu1/stripbreak.sh: broken copies, which SBCMP must show).
+# SBWALL=N: seconds before the run is given up (380).
 # Exit 1: with SBCMP no "STRIPCMP: PASS" (stripbench.c compare: pixels, attributes, layers over its limits), without it no figures.
 # A batch of a two-layer program that no strip took is a failure too (each program's count is printed); SBFLAGS=-DSB_REFUSED: only counted (stripbreak.sh part, q).
 # (FLYCAST_SIM: directory with the hw-model core; tools/input/run_script.py: it waits for an emulator slot).  Needs build-vu1/sh4/O2 (tests/vu1/sh4.mk), env.sh.

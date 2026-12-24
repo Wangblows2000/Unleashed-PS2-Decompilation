@@ -586,7 +586,12 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
 - Tests: `ta_pack.sh` (random scenes: header types, depth steps, depth pass; case 5: the room kept, frames after a cut), `pvrtest_strm`
   cases 1, 24 to 27, 33, 34. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
   room rule off, no depth step, step for one list only, `late_end` off, VU1 list not read again.
-  Case 38: seven ways to write a vertex at one depth behind two steps, each over the one before (picture sum as with the read-back); `stripbench.sh` with `SBSTEP=1`: every corpus mesh with and without eight steps. Broken copies it shows: `own` ignored (347,842 of 505,006 entries off), `skin_two` without the factor (11,786). Not shown by any test: `skin_two`'s kept matrices when the factor changes between two slices of a mesh (a scene cut there).
+  Case 38: eight ways to write a vertex at one depth behind two steps (dc_quad.c's quad among them), each over the one before.
+  `stripbench.sh` with `SBSTEP=1`: every corpus mesh with and without eight steps, then with the factor changed between two of its slices (as a scene cut there does).
+  For all meshes: `SBFIELDS=6000 SBWALL=3400`; coloured skins: `mesh_corpus.py --flags 0x12,0x32 --bones-seed 7`. `quad_eq.sh`: the quads behind eight steps too.
+  Broken copies they show: `own` ignored (347,842 of 505,006 entries off), `own` set for quads, `skin_two` without the factor (11,786 off), its kept matrices
+  after a change (46 of 46 cuts in two-layer skins wrong, slices of at most 60 vertices). Not shown by any test: `skin_two` when its two layers get different factors
+  (it gives up, the program draws; read only). There the attempt and the program each take a step, so the eight are gone sooner.
 
 Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):
 - Dragon Road, 300 updates, against hw-c16: cuts 117 -> 2; ms per update -1.6 +- 2.4 (`ab.py`, 108 pairs with equal vertices): no loss shown.
