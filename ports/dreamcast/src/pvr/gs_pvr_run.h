@@ -196,6 +196,19 @@ static __attribute__((noinline)) void rl_put(void) {
 }
 static __attribute__((noinline)) int run_stub(rset_t *S1) {   /* is the asset still the set's? */
     pvn_stub_t st;
+    /* 155 looks an update at Dragon Road, 3 us each by dc_vm_peek: in a resident page the four words are compared where they are. The
+     * page's address is read again after them: a page that left meanwhile (another thread) is asked for the long way */
+    const volatile uint32_t *const e = dc_vm_apt && !(S1->stub & 15) ? dc_vm_apt(S1->stub) : NULL;
+    const uint32_t f = e ? *e : 0;
+    if (f) {
+        const volatile uint32_t *const w = (const volatile uint32_t *)(uintptr_t)((f | 0x80000000u) + (S1->stub & 0xFFFFu));
+        const uint32_t d = (w[0] ^ PVN_MAGIC) | (w[1] ^ S1->check) | (w[2] ^ (uint32_t)S1->blk) | (w[3] ^ S1->span);
+        if (*e == f) {
+            if (d) return 0;
+            if (&dc_dma_chain_serial) S1->ser = dc_dma_chain_serial;
+            return 1;
+        }
+    }
     lrd(&st, (const void *)(uintptr_t)S1->stub, sizeof st);
     if (st.magic != PVN_MAGIC || st.check != S1->check || st.blk != S1->blk || st.span != S1->span) return 0;
     if (&dc_dma_chain_serial) S1->ser = dc_dma_chain_serial;

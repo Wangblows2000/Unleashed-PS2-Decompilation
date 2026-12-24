@@ -83,6 +83,8 @@ static void pvr_txr_load(const void *s, void *d, uint32_t n){ memcpy(d,s,n); }
 #define SCN_MAX_ 1
 volatile uint32_t dc_dma_chain_serial;
 int dc_vm_peek(uint32_t a,void*d,uint32_t n){ memcpy(d,(void*)(uintptr_t)a,n); return 0; }
+/* the assets' pages: seen at P1 too (0x88000000); one look in four finds the page away */
+static uint32_t apt_w[2],apt_n; const volatile uint32_t *dc_vm_apt(uint32_t a){ apt_n=apt_n*1103515245u+12345u; const uint32_t r=apt_n>>16; if(!(r&31)) return NULL; apt_w[0]=r&3?(a&~0xFFFFu):0; return apt_w; }
 void *__real_func_005041B0(void*k,int32_t s,void*n){return 0;}
 int dc_gs_pvr_bind_dt_uv(uint32_t,uint32_t,const dc_tex*,float,float); void dc_gs_pvr_unbind(uint32_t);
 #include "upl_view_tex.inc"
@@ -193,7 +195,7 @@ static void inv(void){
   uint32_t vt=0; for(int i=0;i<UPL_MAX;i++) vt+=upl[i].vbytes; for(int j=0;j<npark;j++) vt+=park[j].b32*32; if(vt!=vram_tex) die("vram_tex"); if(vt+vram_zq!=VRAMSZ-vfreeb) {printf("vt %u zq %u used %u nzq %d\n",vt,vram_zq,VRAMSZ-vfreeb,nzq);die("vram leak");}; }
 static void flip(void){ flips+=rnd(4)?1:rnd(3); fc_snap[frame_no&7]=flips; frame_no++; park_age(); zq_reap(); uint32_t r=retired(); int n=0; for(int i=0;i<nfl;i++) if(fl[i].fr>r) fl[n++]=fl[i]; nfl=n; }
 int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; int nbase=10, ids=80;
-  lo=mmap((void*)0x08000000,1<<21,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0); vram=mmap(0,VRAMSZ+65536,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_32BIT,-1,0); if(lo==MAP_FAILED||vram==MAP_FAILED) return 9;
+  lo=mmap((void*)0x08000000,1<<21,3,MAP_SHARED|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0); if(lo!=MAP_FAILED&&mremap(lo,0,1<<21,MREMAP_MAYMOVE|MREMAP_FIXED,(void*)0x88000000ul)==MAP_FAILED) return 9; vram=mmap(0,VRAMSZ+65536,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_32BIT,-1,0); if(lo==MAP_FAILED||vram==MAP_FAILED) return 9;
   static uint32_t pb_[NA][8][80] __attribute__((aligned(16))); for(int i=0;i<VIEW_MAX;i++) views[i].upl=-1;
   for(int a=0;a<NA;a++){ A[a].leaf=lo+a*16384; for(int i=0;i<8192;i++) A[a].leaf[8192+i]=(uint8_t)(i*7+(i>>8)*31+a*13+0x55); mk(a,1+rnd(ids)); for(int p=0;p<8;p++) A[a].pkt[p]=pb_[a][p]; }
   uint32_t base[32]; for(int i=0;i<32;i++) base[i]=0x1000+i*24;
@@ -206,7 +208,9 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
     else if(w<92) dc_dma_chain_serial++;
     else if(w<93) { dc_dma_chain_serial++; if(rnd(3)) patch(rnd(NA),rnd(8)); else reword((win+rnd(24))%NA,rnd(2)); }
     else if(w<97) { dc_dma_chain_serial++; flip(); if(!rnd(6)) win=rnd(NA); }
-    else if(w==97){ dc_dma_chain_serial++; int a=rnd(NA); mk(a,1+rnd(ids)); SETP(a) lists(a); }           /* leaf freed, another loaded there */
+    else if(w==97){ dc_dma_chain_serial++; int same=rnd(2), a=same?(win+rnd(24))%NA:rnd(NA); const asset O=A[a];   /* leaf freed, another loaded there */
+      int t=0; do mk(a,1+rnd(ids)); while(same&&t++<200&&(A[a].id==O.id||A[a].kind!=O.kind||A[a].ntr!=O.ntr||memcmp(A[a].rrw,O.rrw,sizeof O.rrw)||memcmp(A[a].rrh,O.rrh,sizeof O.rrh)||memcmp(A[a].off,O.off,sizeof O.off)));
+      if(!same||t>200) { SETP(a) lists(a); } }                                                 /* of the same shape: its packets fit the new one */
     else if(w==98){ uint32_t b0=base[rnd(nbase)]+rnd(8),b1=b0+1+rnd(20); int no=0; for(int k=us_lt(b0),e=us_lt(b1);k<e;k++) no=us_put(uo,no,us[k]); for(int k=0;k<no;k++) if(ub[uo[k]].set) upl_sleep(uo[k]); else upl_release(uo[k]); CM(cm_cut(b0,b1)); m_cut(b0,b1,1); }
     else { if(bound){ dc_gs_pvr_unbind(bound); bound=dt_on=0; } else if(!rnd(3)){ bound=0x1000+24*rnd(nbase); if(dc_gs_pvr_bind_dt(bound,40,&dt)) bound=0;
            else { dt_at=bound; dt_on=1; int m=m_at(bound); asset*X=m>=0?&M[m].snap:NULL; draw(bound,X&&X->psmt!=0x13?X->psmt:0,X?X->tw:9,X?X->th:9,bound,0); } } if(rnd(3)==0){ tg0=0x1000+rnd(200); tg1=tg0+rnd(30);} else tg0=tg1=0; }

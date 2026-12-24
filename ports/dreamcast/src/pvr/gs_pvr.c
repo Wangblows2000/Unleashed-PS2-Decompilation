@@ -545,6 +545,7 @@ static uint32_t rec_word(const pvtx_rec_t *R) { uint32_t w; memcpy(&w, &R->kind,
  * the paged working set (docs/MEMORY_FIT.md 19.5). Same bytes as reading them in place; without a copy (first read,
  * snapshot dropped) they are read in place (pages in) and registered. Weak: backend harnesses link without dc_vmem. */
 extern int dc_vm_peek(uint32_t va, void *dst, uint32_t n) __attribute__((weak));
+extern const volatile uint32_t *dc_vm_apt(uint32_t va) __attribute__((weak));   /* src/mem/dc_vmem.h */
 static void lrd(void *dst, const void *p, uint32_t n) {
     int rc = dc_vm_peek ? dc_vm_peek((uint32_t)(uintptr_t)p, dst, n) : -1;
     if (!rc) return;
