@@ -36,12 +36,21 @@ typedef struct dc_nm1 {
 #define DC_NM1_SKIN  0x40u                  /* fmt: a skinned mesh, below; DC_NM1_BONE1: its vertex list's flags are 0x31, not 0x11 */
 #define DC_NM1_BONE1 0x04u
 typedef struct dc_nnmesh_pk { uint32_t ns; uint16_t q[3], r, rs, z; } dc_nnmesh_pk_t;
-/* DC_NM1_SKIN: the header's grid[0] is the set of bones used (bit b), then a word ns per batch, then the vertices: */
-typedef struct dc_nm1_sk { uint16_t b, a; float p[3]; int16_t uv[2], n[3]; uint16_t w; } dc_nm1_sk_t;   /* position = (1 - w / 65535) M[a] p + w / 65535 M[b] p; a, b: 64 x bone (the same:
-                                                                                             * one bone); uv / 2048; n: a unit normal x 32767 */
-/* with DC_NM1_TA (flags 0x12, 0x32: vertex colours, no light): n[0..1] = the colour as DC_NM1_TA's, n[2] = the smallest GS alpha byte of the batch */
+/* DC_NM1_SKIN: a vertex that several strips have is there once.  The header's grid[0] is the set of bones used (bit b), grid[1] the number of parts; then the parts, each
+ *   dc_nm1_part_t; a word ns a batch; the runs (vertices of one bone, a = b, before those of two); with DC_NM1_TA a u16 a batch, its smallest GS alpha byte, and up to 4 bytes;
+ *   the vertices; the batches' strips, dc_nm1_ev_t, and one of zeros (dc_skin_e reads one ahead); up to 4 bytes. */
+#define DC_NM1_UMAX 256u                    /* vertices of a part */
+typedef struct dc_nm1_part { uint16_t nb, nu, nr, words; } dc_nm1_part_t;   /* batches, vertices, runs; words of the part, these two too */
+typedef struct { uint8_t a, b; uint16_t n; } dc_nm1_run_t;
+typedef struct { float p[3]; int16_t n[3]; uint16_t w; } dc_nm1_sk_t;   /* position = (1 - w / 65535) M[a] p + w / 65535 M[b] p; n: a unit normal x 32767, with DC_NM1_TA
+                                                                         * (flags 0x12, 0x32: vertex colours, no light) the colour as its records' in n[0..1] */
+typedef struct dc_nm1_ev { uint16_t o; int16_t uv[2]; } dc_nm1_ev_t;   /* 24 x the vertex's number, uv / 2048 */
+static inline const dc_nm1_run_t *dc_nm1_runs(const dc_nm1_part_t *const p) { return (const dc_nm1_run_t *)((const uint32_t *)(p + 1) + p->nb); }
+static inline const dc_nm1_sk_t *dc_nm1_verts(const dc_nm1_part_t *const p, const uint32_t color) {
+    return (const dc_nm1_sk_t *)((const uint32_t *)(dc_nm1_runs(p) + p->nr) + (color ? (p->nb + 1u) >> 1 : 0));
+}
 static inline uint32_t dc_nm1_sk_col(const dc_nm1_sk_t *const r) { return (uint16_t)r->n[0] | (uint32_t)(uint16_t)r->n[1] << 16; }
-typedef char dc_nm1_sizes[sizeof(dc_nm1_sk_t) == 28 && sizeof(dc_nm1_t) == 32 && sizeof(dc_nnmesh_pk_t) == 16 ? 1 : -1];
+typedef char dc_nm1_sizes[sizeof(dc_nm1_sk_t) == 20 && sizeof(dc_nm1_ev_t) == 6 && sizeof(dc_nm1_t) == 32 && sizeof(dc_nnmesh_pk_t) == 16 ? 1 : -1];
 
 static inline int dc_nnmesh_is(const uint32_t *w, const uint32_t nwords) {
     return w[0] == DC_NM1_MAGIC && nwords >= 12 && w[1] == nwords;
