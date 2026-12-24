@@ -1016,5 +1016,7 @@ in an update nor from one to the next: keeping results gains nothing. Five rays 
 Idea: one box query around the first ray (broadphase + the native MOPP box walk 0x630FE0); if nothing that passes the filter is in it, later rays inside the box miss at once, as long as dc_sw_key
 says that the lists have not changed. To prove: the box walk never leaves out a triangle that the ray walk finds; a body that moves always clears dc_sw_key; same filter word.
 A ray's instructions (trace tutt_hs5, before hw-sweep, 25.2k): func_00611EC0 6.9k, func_0062F5E0 (MOPP ray walk, native, 0.40 ms DR / 0.52 ms TUT) 6.4k, func_00587280 2.0k.
-Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck); the same recording for DR (`run8.sh rdr`, tools in dcport/runs/hw-proxy/tools.tgz).
+DR, 58 updates right after the start (he stands for part of them, so 5.4 rays an update repeat the update before): 12.5 rays, 19.1k cycles each; 621 of 745 miss, 185k cycles = 0.92 ms an
+update; the same five and three in a row always miss. Not recorded: DR at full speed, night stages.
+Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck). Recordings and tools: dcport/runs/hw-proxy (rays_dr.log, rays_tut.log, tools.tgz, build-px-scripts.tgz).
 
