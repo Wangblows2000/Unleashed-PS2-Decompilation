@@ -363,6 +363,10 @@ The 1192 ms in 101 are pages of loaded files read again (file re-reads 1113 ms),
 Fights do not repeat the same state, so the ms columns hold the spread between runs too; the page counts are the measure. Replay over all nine (copies / disc pages): 5366 / 178 -> 2251 / 37;
 102 and 103 on an order made without their own new log: 2601 / 57 -> 2051 / 34, so most of the gain needs the log of the phase itself. The older logs' plays pay up to 5 copies/s more
 (mission 90: 5.7 -> 11.0).
+Dragon Road, same two builds: no regression seen, no gain proven (29 pairs with equal vertices: median -4.7 ms, 95 % -11.3..-1.7, but the issue time differs too, so the work was not the
+same; copies in play 0.2 per update in both). Its load copies more code (451 against 102 ms) in the same total time (6.09 / 6.08 s).
+Branch head 1521b8e30 (hw-c17 dd73bd695 + this order + the file list), 105 and 101 again: longest update 312 / 498 ms, file re-reads in 101 1113 -> 156 ms. 101 got further into its fight than
+in the log and asked for 4 more code pages from the disc (200-500 ms each): open, needs a log of that phase.
 
 **Replay of the block logs** (tests/mem/coldreplay.py, 12 victim slots, copies/s; final order; "left out" = the order made without that stage's log):
 
