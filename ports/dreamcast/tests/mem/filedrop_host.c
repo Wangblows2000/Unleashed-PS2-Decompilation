@@ -36,7 +36,7 @@ static uint8_t zscratch[16];
 static uint32_t f_word[ZN + 1], clk = 100000, play = 1, sdm[4], sdh[4], adv[4]; static uint16_t adh[4]; static uint8_t adq[4]; static uint32_t fhot[FHOT_N], fhotn;
 static struct { uint32_t stored, nzref, nzskip, full, pcur, zcur, bytes, refused, squeeze, squeezed, dcur, dbytes; uint64_t max_recl; } zs;
 static struct { uint32_t kept, add; } fh; static struct { uint32_t cold, ret; } prs; static struct { uint32_t cur, bytes; } ad;
-static struct { uint32_t drops, rereads, rr_bad, rr_fail, rr_wait, rr_retry, vrr, drr, warm; uint64_t rr_ns, rr_max; } fs;
+static struct { uint32_t drops, rereads, rr_bad, rr_fail, rr_wait, rr_retry, vrr, drr, own, warm; uint64_t rr_ns, rr_max; } fs;
 static struct { uint32_t anon_pages; } dc_vm_stats;
 static struct { uint32_t va, pc; int tid; } rre[16]; static uint32_t rren;
 static struct { region_t *r; uint32_t pg, t1, t2, on, sa, eo, wait; } ra; static uint32_t dc_vm_ahead_asked, dc_vm_ahead_stop; static mutex_t ra_mtx, refill_mtx; static condvar_t ra_cv; static semaphore_t ra_sem;
@@ -68,6 +68,7 @@ static int fdropped(const region_t *r, uint32_t p) { (void)r; return v_sa[p] && 
 static uint32_t slot[NPG]; static int lie, dmg, disc;    /* the page's bytes are in VRAM; the next look lies; the next copy is damaged */
 static int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { (void)eo; (void)in; return slot[sa - 100] || lie; }
 static int base_held(const region_t *r, uint32_t p, int in) { return dc_cold_file_held(r->fsa[p], 0, in); }
+static int raw_delta(const region_t *r, uint32_t p) { (void)r; (void)p; return 0; } static int own_held(const region_t *r, uint32_t p, int in) { (void)r; (void)p; (void)in; return 0; }   /* (deltatest.c play_own) */
 static int dc_cold_file_get(uint32_t sa, uint32_t eo, void *d, int g) { (void)eo; (void)g; if (irq) CHECK(0, "a copy with the interrupts masked"); if (!slot[sa - 100]) return -1; f_word[fidx((uint32_t)(uintptr_t)d)] = v_hs[sa - 100] + (uint32_t)dmg; dmg = 0; return 0; }
 static void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *s) { (void)eo; (void)s; slot[sa - 100] = 1; } static void dc_cold_file_missed(uint32_t a, uint32_t b) { (void)a; (void)b; }
 static int asked; static void dc_fo_asked(uint32_t a, uint32_t b) { (void)a; (void)b; asked++; } static uint32_t fo_count(void) { return 0; }
