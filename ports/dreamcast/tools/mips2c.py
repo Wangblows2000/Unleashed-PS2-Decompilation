@@ -780,6 +780,24 @@ def vdst(op, lane):
     return f'{VF}[{r}][{lane}]' if r != 0 else f'dc_vu0_sink[{lane}]'
 def vfield(op):   # 'vf3x' -> (vf index expr, lane)
     r, bc = vreg(op); return r, 'xyzw'.index(bc or 'x')
+FMAC = re.compile(r'v(?:add|sub|mul|madd|msub|opmsub|opmula)a?[xyzwqi]?(?:\.[xyzw]+)?')   # the VU0 operations that set the MAC flags
+def mac_marks(body):
+    """`cfc2 rt, vi17` reads the MAC flags of the last FMAC operation (four instructions earlier or more in every reader: its result is
+    out of the pipeline). Marks that operation ('F' after its lanes): only it computes the flags. Not in one straight line: refused."""
+    body = list(body)
+    for i, b in enumerate(body):
+        if b[0] != 'ins' or not b[1].startswith('cfc2') or b[2][1].strip().lstrip('$') != 'vi17': continue
+        j = i - 1
+        while j >= 0 and body[j][0] == 'ins' and not FMAC.fullmatch(body[j][1].rstrip('F')):
+            if body[j][1][0] in 'bj' or body[j][1].startswith('vcallms'): raise Unsupported('MAC flags read: ' + body[j][1])
+            j -= 1
+        if j < 0 or body[j][0] != 'ins': raise Unsupported('MAC flags read: no operation before it')
+        n = body[j][1]
+        if not n.endswith('F'): body[j] = (body[j][0], n + ('F' if '.' in n else '.xyzwF')) + tuple(body[j][2:])
+    return body
+def mac_flags(lanes):   # t0..t3 of the lanes written; zero: exponent 0 (denormals are flushed); the other lanes give 0
+    return ('{ u32 m_ = 0, u_; ' + ' '.join(f'memcpy(&u_, &t{l}, 4); m_ |= (u_ >> 31) << {7 - l} | (u32)!(u_ & 0x7F800000u) << {3 - l};' for l in lanes)
+            + ' dc_vu0_vi[17] = m_; }')
 def vu0(mn, o):
     if mn == 'vnop' or mn == 'vwaitq': return ''
     # VU0 micro call: runs the translated microprogram to completion (dc_vu1.c); macro ops interlock on real HW
@@ -810,11 +828,12 @@ def vu0(mn, o):
         return f'dc_vu0_q = dc_ee_rsqrtf({VF}[{a}][{la}], {VF}[{b}][{lb}]);'
     base, _, dest = mn.partition('.')
     dest = dest or 'xyzw'
+    mac = dest.endswith('F'); dest = dest.rstrip('F')
     lanes = ['xyzw'.index(c) for c in dest]
     def emit(expr_of):   # expr_of(lane) -> C float expression; computed into temporaries first (aliasing)
         t = ' '.join(f'f32 t{l} = {expr_of(l)};' for l in lanes)
         a = ' '.join(f'{vdst(o[0], l)} = t{l};' for l in lanes)
-        return f'{{ {t} {a} }}'
+        return f'{{ {t} {a} {mac_flags(lanes) if mac else ""}}}'
     m = re.fullmatch(r'v(add|sub|mul|madd|msub|max|mini)(a?)([xyzwqi]?)', base)
     if m:
         op, acc, bc = m.groups()
@@ -832,7 +851,7 @@ def vu0(mn, o):
             return f'({a} < {b} ? {a} : {b})'
         if dst_is_acc:
             t = ' '.join(f'f32 t{l} = {e(l)};' for l in lanes)
-            return f'{{ {t} ' + ' '.join(f'dc_vu0_acc[{l}] = t{l};' for l in lanes) + ' }'
+            return f'{{ {t} ' + ' '.join(f'dc_vu0_acc[{l}] = t{l};' for l in lanes) + (mac_flags(lanes) if mac else '') + ' }'
         return emit(e)
     if base == 'vmove': return emit(lambda l: vsrc(o[1], l))
     if base == 'vmr32': return emit(lambda l: vsrc(o[1], (l + 1) & 3))
@@ -845,6 +864,7 @@ def vu0(mn, o):
     if mm:
         sc = 1 << int(mm.group(1))
         return emit(lambda l: f'({{ s32 i_; memcpy(&i_, &{vsrc(o[1], l)}, 4); (f32)i_ / {sc}.0f; }})')
+    if mac and base == 'vopmula': raise Unsupported('MAC flags of vopmula')
     if base == 'vopmula':   # ACC.xyz = fs.yzx * ft.zxy (outer product, first half)
         a, b = vreg(o[1])[0], vreg(o[2])[0]
         return (f'{{ f32 x_ = {VF}[{a}][1]*{VF}[{b}][2], y_ = {VF}[{a}][2]*{VF}[{b}][0], z_ = {VF}[{a}][0]*{VF}[{b}][1]; '
@@ -1529,6 +1549,7 @@ def poll_loads(body):
 
 def translate_func(name, body, decls, ret_float):
     global SX_NOW, VOL_NOW
+    body = mac_marks(body)
     POLL = poll_loads(body)
     # computed jumps (jump tables): any instruction may be a target -> label every instruction address
     m0 = re.fullmatch(r'func_([0-9A-F]{8})', name) or (SRC_ADDR and re.fullmatch(r'([0-9A-F]{8})', SRC_ADDR))
