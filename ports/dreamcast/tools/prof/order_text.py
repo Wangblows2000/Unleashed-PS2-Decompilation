@@ -67,7 +67,17 @@ def translate(win, frm, to, td):
     return out
 
 
-def fill(order, elf, only=None):
+def sized(secs_f):
+    """names (NAME, FILE.o:NAME) of the native functions with a .text.NAME section in tools/place.py secs: anything else is a cold game function or
+    has no section of its own, coldsplit.py knows no size for it and it is not listed"""
+    r = set()
+    for l in open(secs_f):
+        o, x = l[4 if l.startswith('lib:') else 0:].split('\t')[:2]
+        if x.startswith('.text.'): r |= {x[6:], o + ':' + x[6:]}
+    return r
+
+
+def fill(order, elf, only=None, known=()):
     """"+NAME" lines: small native functions that are not listed, into the alignment gaps behind the native items"""
     lines = [l for l in open(order).read().splitlines() if l[:1] != '+' or l[:5] == '+bss:']; at = symbols(elf); lo, hi = sections(elf)['.text']
     key = lambda n, st: (st + '.o:' if st else '') + n
@@ -77,7 +87,7 @@ def fill(order, elf, only=None):
         if not lo + 0xE0 <= s < hi or gb <= s < ge: continue
         for z, n, st in v: size[key(n, st)] = z
         z, n, st = max(v)
-        if 0 < z <= 28 and (only is not None or len(v) == 1 and s & 15) and key(n, st) not in listed and not FIXED.match(n) and not PROF(n, st) and (only is None or key(n, st) in only): small.setdefault((z + 3) & ~3, []).append(key(n, st))
+        if 0 < z <= 28 and (only is not None or len(v) == 1 and s & 15) and key(n, st) not in listed and not FIXED.match(n) and not PROF(n, st) and key(n, st) in known and (only is None or key(n, st) in only): small.setdefault((z + 3) & ~3, []).append(key(n, st))
     out = []; used = 0
     for l in lines:
         out.append(l); n = l.split()[0] if l.strip() and l[0] != '#' else ''
@@ -214,14 +224,16 @@ def main():
     listed = {l.split()[0] for l in open(a.o) if l.strip()} if os.path.exists(a.o) else set()
     al = [not s & 31 for s, v in at.items() for _, n, st in v if (st + '.o:' if st else '') + n in listed]
     if a.check or a.keep or sum(al) < 0.8 * len(al) or not al: listed = set()                     # this ELF was not linked with the order file
-    units = []
+    units = []; known = sized(a.sections); cold = []
     for s in ex:
         z, n, st = max(at[s], key=lambda t: (t[0], bool(re.match(r'func_|__wrap_', t[1])), t[1]))
         g = 2 if isb(s) else 1 if gb <= s < ge else 0
         name = {0: '', 1: '', 2: 'bss:'}[g] + (st + '.o:' if st and g != 1 else '') + n
         if g == 0 and FIXED.match(n) or PROF(n, st): continue
+        if g == 0 and name not in known: cold.append((ex[s], name)); continue
         if name in listed and s & 31: print('order_text: %s is in the order file but was not placed: left out' % name); continue
         if g != 2 or 32 <= z and n != 'text_page_data' and n[:3] != 'spr': units.append((s, z, name, g))      # small .bss variables stay packed with their object's others
+    if cold and not a.check: print('order_text: %d functions without a size (cold game functions) not listed, %.2f %% of the references: %s' % (len(cold), 100 * sum(c for c, _ in cold) / sum(ex.values()), ' '.join(n for _, n in sorted(cold, reverse=True)[:12])))
     units.sort(key=lambda u: (u[3], -ex[u[0]] / u[1]))
     # every placed item costs ~16 bytes of alignment: only those behind COVER of their group's references
     keep = []
@@ -272,7 +284,7 @@ def main():
             k, n, x = l.split()
             if k == '3': dl[int(n)] = int(x, 16) - 0x8c000000
             else: f.write('%s @%x\n' % (n, int(x, 16) - (blo if k == '2' else lo)) + ''.join('+%s\n' % data_name(o) for o in (small[n][0][1:] if n in small else [])))
-    if not a.data: fill(a.o, a.elf, was)
+    if not a.data: fill(a.o, a.elf, was, known)
     with open(a.o, 'a') as f:
         for i in sorted(dl, key=lambda i: dl[i]): f.write('%s @%x\n' % (data_name(packs[i][0]), dl[i]) + ''.join('+%s\n' % data_name(o) for o in packs[i][1:]))
     print('order_text: %s written; all windows, all slices:' % a.o, flush=True)
