@@ -981,3 +981,10 @@ Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 eac
 - Release build: `_end` 8c292b30 (c18q, 0b029e3fa) -> 8c283530 (69b45587f with this branch, so with hw-gif's 5.4 KB more code). story_pause: rc 0, KOS low-water 18 (c18q) -> 82 KiB, ANON pool 11,456 KiB in both.
 - Order searched again with four groups on the or1 traces (dr + n3): modelled misses 540,951 I / 584,832 D in the ELF before -> 460,409 / 518,346 at the list's offsets. Small .bss variables packed into
   shared lines gave 23,000 of the D part (541,116 without). Times not measured yet: the pair n3 / DR is open.
+
+## Order list for the frozen disc (hw-order2, 2026-12-24, traces of b8999956d, PROF=1 NOSTATS=1)
+
+Searched on Dragon Road and night only; mission 60 and Egg Base show whether it carries over. Modelled misses of three updates in the two linked programs, old list -> new (I-cache misses; D = misses + half the write-backs):
+Dragon Road 349,181 -> 309,647, D 478,508 -> 470,618; night 0x3C 469,929 -> 416,044, D 512,746 -> 491,923; mission 60 438,217 -> 406,054, D 596,580 -> 586,287; Egg Base 360,540 -> 318,286, D 477,545 -> 471,646. Times not measured.
+Link: 738 items at their place, 2 behind the list (0x688B18, 0x688D68: the search did not count the static function in front of them, corrected since); empty slots 21,732 -> 372 bytes; cold head 21.51 of 22 pages; `_end` 8c276ee0 -> 8c277050.
+Listed functions have the same size in PROF=1 and release builds with NOSTATS=1 (compared with a release tree: one of them differs, by that branch's own change). A stats build is another matter: more of them outgrow their slots.
