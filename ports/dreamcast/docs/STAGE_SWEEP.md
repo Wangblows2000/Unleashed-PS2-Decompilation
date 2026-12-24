@@ -61,7 +61,7 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
 
 ### Findings (newest first; each reported to main when found)
 
-- **Sweep of the 31 stages without a log** (hw-uv, disc c18p = hw-c18 22823d85f, Deck, 6 boots, 2,400 fields of play each, running forward; 2026-12-24): 29 load and play,
+- **Sweep of 33 stages, those without a log and the bosses / wand stages** (hw-uv, disc c18p = hw-c18 22823d85f, Deck, 6 boots, 2,400 fields of play each, running forward; 2026-12-24): 31 load and play,
   0 FAULT / HANG / PVR-GUARD. The other two, 0x1B (stg044) and 0x31 (stg112), fault at load (`func_00115810+0x2A`, called from `func_000EB260`): no stages of the game (below), leave them out of chains.
   ms = emulated time per update; translated = VU1 program runs per update no native kernel took; lib = runs of the PS2 clipper library. a93be28a / e3417525 never ran.
   0x57's lib runs are the float-uv scenery that hw-uv took to the strips afterwards. 0x58 and 0x46 are the only two with translated runs that count.
