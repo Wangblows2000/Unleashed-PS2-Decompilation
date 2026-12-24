@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blocks
 RTS, RTE = 0x000B, 0x002B
 R = ['r%d' % i for i in range(16)]; FR = ['f%d' % i for i in range(16)]
-ALL = R + FR + ['T', 'S', 'MH', 'ML', 'PR', 'GBR', 'FPUL', 'FPSCR', 'XF', 'SYS', 'SZ', 'KT', 'KF', 'TT', 'TF']       # SZ: the bit of FPSCR that makes fmov move pairs, as a constant; KT, KF: the last conditions found true and false; TT, TF: the last that T still held behind the branch
+ALL = R + FR + ['T', 'S', 'MH', 'ML', 'PR', 'GBR', 'FPUL', 'FPSCR', 'XF', 'SYS', 'QM', 'SZ', 'KT', 'KF', 'TT', 'TF']       # SZ: the bit of FPSCR that makes fmov move pairs, as a constant; KT, KF: the last conditions found true and false; TT, TF: the last that T still held behind the branch
 
 # pattern: reads > writes. n, m: general registers; N, M: float registers; 0: r0; V, W: float vectors of n, m; ld, st: memory
 TABLE = '''
@@ -26,10 +26,10 @@ TABLE = '''
 10001000iiiiiiii 0>T | 0100nnnn00010001 n>T | 0100nnnn00010101 n>T | 0100nnnn00010000 n>n T | 0000nnnn00101001 T>n | 0000000000001000 >T | 0000000000011000 >T
 0100nnnn00000000 n>n T | 0100nnnn00000001 n>n T | 0100nnnn00100000 n>n T | 0100nnnn00100001 n>n T | 0100nnnn00000100 n>n T | 0100nnnn00000101 n>n T
 0100nnnn00100100 n T>n T | 0100nnnn00100101 n T>n T | 0100nnnn00001000 n>n | 0100nnnn00011000 n>n | 0100nnnn00101000 n>n | 0100nnnn00001001 n>n | 0100nnnn00011001 n>n
-0100nnnn00101001 n>n | 0100nnnnmmmm1100 n m>n | 0100nnnnmmmm1101 n m>n | 0010nnnnmmmm0111 n m>T SYS | 0000000000011001 >T SYS | 0011nnnnmmmm0100 n m T SYS>n T SYS
+0100nnnn00101001 n>n | 0100nnnnmmmm1100 n m>n | 0100nnnnmmmm1101 n m>n | 0010nnnnmmmm0111 n m>T QM | 0000000000011001 >T QM | 0011nnnnmmmm0100 n m T QM>n T QM
 0000nnnnmmmm0111 n m>ML | 0010nnnnmmmm1110 n m>ML | 0010nnnnmmmm1111 n m>ML | 0011nnnnmmmm1101 n m>MH ML | 0011nnnnmmmm0101 n m>MH ML | 0000nnnn00001010 MH>n | 0000nnnn00011010 ML>n
 0000nnnn00101010 PR>n | 0000nnnn01011010 FPUL>n | 0000nnnn01101010 FPSCR>n | 0000nnnn00010010 GBR>n | 0100mmmm00001010 m>MH | 0100mmmm00011010 m>ML | 0100mmmm00101010 m>PR
-0100mmmm01011010 m>FPUL | 0100mmmm01101010 m>FPSCR | 0100mmmm01100110 m ld>FPSCR m | 0000000000111000 SYS st> | 1111001111111101 >FPSCR | 0100mmmm00001110 m>SYS T S | 0000nnnn00000010 SYS T S>n | 0100nnnn00011011 n ld st>T | 0100mmmm00011110 m>GBR | 0000000000101000 >MH ML
+0100mmmm01011010 m>FPUL | 0100mmmm01101010 m>FPSCR | 0100mmmm01100110 m ld>FPSCR m | 0000000000111000 SYS st> | 1111001111111101 >FPSCR | 0100mmmm00001110 m>SYS T S | 0000nnnn00000010 SYS S>n | 0100nnnn00011011 n ld st>T | 0100mmmm00011110 m>GBR | 0000000000101000 >MH ML
 0110nnnnmmmm0000 m ld>n | 0110nnnnmmmm0001 m ld>n | 0110nnnnmmmm0010 m ld>n | 0110nnnnmmmm0100 m ld>n m | 0110nnnnmmmm0101 m ld>n m | 0110nnnnmmmm0110 m ld>n m
 10000100mmmmiiii m ld>0 | 10000101mmmmiiii m ld>0 | 0101nnnnmmmmiiii m ld>n | 0000nnnnmmmm1100 0 m ld>n | 0000nnnnmmmm1101 0 m ld>n | 0000nnnnmmmm1110 0 m ld>n
 11000100iiiiiiii GBR ld>0 | 11000101iiiiiiii GBR ld>0 | 11000110iiiiiiii GBR ld>0 | 11000000iiiiiiii GBR 0 st> | 11000001iiiiiiii GBR 0 st> | 11000010iiiiiiii GBR 0 st>
@@ -84,7 +84,7 @@ class Elf:
                 if a and s not in ('.bss', '.sbss', '.stack'): f.seek(o); self.img.append((a, f.read(z), s))
         self.fn = collections.defaultdict(list); self.at = {}; every = blocks.functions(path)
         for a, z, n in every: self.fn[n].append((a, z)); self.at.setdefault(a, n)
-        self.size = {}; self.where = {}
+        self.size = {}; self.where = {}; self.a_dead = {}
         for l in subprocess.run(['sh-elf-nm', '-S', path], capture_output=True, text=True).stdout.splitlines():
             p = l.split()
             if len(p) < 3: continue
@@ -130,7 +130,7 @@ class Side:
     def __init__(self, e, a, z):
         import bisect
         i = bisect.bisect_right(e.sorted, a); n = e.sorted[i] if i < len(e.sorted) else a + z
-        self.e, self.a, self.z = e, a, z if n < a + z or n > a + z + 256 else n - a; self.code = set(); self.data = set(); self.table = 0
+        self.e, self.a, self.z = e, a, z if n < a + z or n > a + z + 256 else n - a; self.code = set(); self.data = set(); self.table = 0; self.called = set(); self.calls = []; self.behind = []
     def op(self, pc):
         if not self.a <= pc < self.a + self.z: raise Bad('leaves the function at %#x' % pc)
         self.code.add(pc); return self.e.rd(pc, 2)
@@ -206,13 +206,13 @@ class Side:
                 if pc in seen: return ('loop',)
                 seen.add(pc); continue
             if w >> 12 == 0xB or w & 0xF0FF in (0x400B, 0x0003):
-                to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else mk('jsr', w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); self.call(st, to); pc += 4; k = TERM[to]
+                to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else mk('jsr', w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); self.call(st, to); pc += 4; self.behind.append(pc); k = TERM[to]
                 if k[0] == 'jsr': k = TERM[k[2]]
-                if pc >= self.a + self.z and k[0] == 'lit': NORETURN.add(k)     # nothing behind the call: it never comes back, wherever it is called
+                if k[0] == 'lit' and k[1][0] == 'sym': self.called.add(k)
                 if k in NORETURN: return ('stop', 'a call that does not come back')
                 continue
-            if w in (RTS, RTE): self.plain(st, pc + 2, True); return ('stop', 'rts')
-            if w & 0xF0FF == 0x402B: to = st[R[w >> 8 & 15]]; self.plain(st, pc + 2, True); return ('stop', to)
+            if w in (RTS, RTE): self.plain(st, pc + 2, True); return ('stop', 'rts' if w == RTS else 'rte')
+            if w & 0xF0FF == 0x402B: to = st[R[w >> 8 & 15]]; self.plain(st, pc + 2, True); self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS'])); return ('stop', to)
             if w & 0xF0FF == 0x0023:
                 b = st[R[w >> 8 & 15]]; self.plain(st, pc + 2, True); t = TERM[b]
                 if t[0] != 'lit' or not isinstance(t[1], int): return ('table', pc + 4, b)
@@ -235,12 +235,13 @@ class Side:
         return pc + 8 + v & 0xFFFFFFFF if isinstance(v, int) else 0
     def call(self, st, to):
         """arguments that differ are noted; what a call may change is new and the same on both sides"""
-        self.calls.append((to, st['mem'], tuple(st[r] for r in R[4:8] + FR[4:12] + ['r15', 'FPSCR'])))
+        self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS']))
         v = mk('call', len(self.calls), to, st['mem'], st['r15'])
         for r in R[:8] + FR[:12] + ['T', 'MH', 'ML', 'PR', 'FPUL', 'XF', 'mem']: st[r] = mk('of', r, v)
 
 
-MEMO = {}; TERM = []; NORETURN = set()
+GIVEN = ['_arch_abort', '_abort', '_exit', '__exit', '_arch_exit']      # declared so by KallistiOS and newlib
+MEMO = {}; TERM = []; NORETURN = {('lit', ('sym', n, *k)) for n in GIVEN for k in ((), (0,))}; START = set(NORETURN)
 def mk(*t):      # equal terms have equal numbers
     if t not in MEMO: MEMO[t] = len(TERM); TERM.append(t)
     return MEMO[t]
@@ -363,21 +364,91 @@ def cases(x, base):
 
 
 SWAP = {0x300C, 0x2009, 0x200A, 0x200B, 0x2008, 0x3000, 0x0007, 0x200E, 0x200F, 0x300D, 0x3005}     # both operands alike
-SAVED = R[8:16] + FR[12:16] + ['FPSCR', 'mem']
+SAVED = R[8:16] + FR[12:16] + ['FPSCR', 'SYS', 'GBR', 'SZ', 'mem']
+
+
+def ran_out(e): return 'leaves the function' in str(e) or 'literal outside' in str(e)
 
 
 def compare(x, y):
     """first with what all ways into a place have in common; where that is too little, every way for itself"""
     e0 = None
-    for deep, paths in ((5, 0), (5, 0), (3, 3000), (1, 6000)):        # twice: the first walk may find calls that do not come back
+    for deep, paths in ((5, 0), (3, 3000), (1, 6000)):
         try: return walk(x, y, deep, paths)
-        except Bad as e:
-            e0 = e0 or e
-            for s in (x, y):
-                if ('leaves the function' in str(e) or 'literal outside' in str(e)) and s.calls:
-                    k = TERM[s.calls[-1][0]]; k = TERM[k[2]] if k[0] == 'jsr' else k
-                    if k[0] == 'lit': NORETURN.add(k)                                      # ran into the constants behind a call: the same
+        except Bad as e: e0 = e0 or e
+        while deep == 5 and learn(y):
+            try: return walk(x, y, deep, paths)
+            except Bad as e: e0 = e
     raise e0
+
+
+ARGS = R[4:8] + FR[4:12] + ['r15', 'FPSCR']; READS = {}
+def reads(e, a, z, r, level=0):
+    """does the function at a read register r before it writes it? 0 no, 1 yes, 2 not known"""
+    if r not in R[4:8] + FR[4:12]: return 1
+    if (e, a, r) in READS: return READS[e, a, r]
+    READS[e, a, r] = 2; two = {r, FR[FR.index(r) ^ 1]} if r in FR else {r}; s = Side(e, a, z); todo, seen, res = [a], set(), 0
+    def step(pc):                                                        # 1 read, 2 not known, 3 written, 0 neither
+        w = s.op(pc)
+        if w >> 12 in (9, 13, 14): return 3 if R[w >> 8 & 15] == r else 0
+        if w >> 8 == 0xC7 or w == 9: return 0
+        d = decode(w)
+        if d is None: return 2 if r in FR or w >> 12 != 15 else 0
+        return 1 if r in d[2] else 2 if two & set(d[2]) else 3 if d[3] == [r] or r in R and r in d[3] else 0
+    try:
+        while todo and res != 1:
+            pc = todo.pop()
+            while pc not in seen:
+                seen.add(pc); w = s.op(pc); h = w >> 8; slot = h in (0x8D, 0x8F) or h >> 4 in (0xA, 0xB) or w & 0xF0FF in (0x400B, 0x402B, 0x0003, 0x0023) or w in (RTS, RTE)
+                k = step(pc + 2) if slot else 0
+                if w & 0xF0FF in (0x400B, 0x402B, 0x0003, 0x0023) and R[w >> 8 & 15] == r: k = 1
+                if not slot and h not in (0x89, 0x8B): k = step(pc)
+                if k == 3: break
+                if k: res = 1 if k == 1 else res or 2; break
+                if h in (0x89, 0x8B, 0x8D, 0x8F): todo.append(pc + 4 + s8(w & 255) * 2); pc += 4 if slot else 2; continue
+                if h >> 4 == 0xA: pc += 4 + s12(w & 4095) * 2; continue
+                if w in (RTS, RTE): break
+                if slot: res = res or 2; break                           # a call or a computed jump: what comes there may read it
+                pc += 2
+    except Bad: res = res or 2
+    READS[e, a, r] = res; return res
+
+
+def learn(y):
+    """calls that do not come back: in the old function constants lie right behind them, or the called function has no way back"""
+    z = Side(y.e, y.a, y.z); k = len(NORETURN); target = lambda c: TERM[TERM[c][2]] if TERM[c][0] == 'jsr' else TERM[c]
+    try: walk(z, Side(y.e, y.a, y.z), 5, 0)
+    except Bad: pass
+    todo = y.called | z.called
+    for c, pc in zip(z.calls, z.behind):
+        t = target(c[0])
+        if t[0] == 'lit' and (pc in z.data or pc == z.a + z.z): NORETURN.add(t); break
+    for t in todo:
+        f = y.e.fn.get(t[1][1], []) if t[0] == 'lit' and t[1][0] == 'sym' and t[1][2:] in ((), (0,)) else []
+        if t in NORETURN or len(f) != 1: continue
+        q = y.e.a_dead.get(t)
+        if q is None: q = y.e.a_dead[t] = no_way_back(Side(y.e, *f[0]))
+        if q: NORETURN.add(t)
+    return len(NORETURN) > k
+
+
+def no_way_back(z, level=0):
+    todo, seen = [z.a], set(); z.sz = z.pairs = False
+    while todo:
+        pc = todo.pop()
+        if pc in seen: continue
+        seen.add(pc); MEMO.clear(); TERM.clear(); z.calls = []; z.behind = []
+        try: r = z.segment(pc, dict({r: mk('entry', r) for r in ALL + ['mem']}, SZ=mk('lit', 0)))
+        except Bad as e:                                                 # ran into its constants: behind a call that has no way back either?
+            if not ran_out(e) or not z.calls or level > 3: return False
+            t = TERM[z.calls[-1][0]]; t = TERM[t[2]] if t[0] == 'jsr' else t
+            if t in NORETURN: continue
+            f = z.e.fn.get(t[1][1], []) if t[0] == 'lit' and t[1][0] == 'sym' else []
+            if len(f) != 1 or not no_way_back(Side(z.e, *f[0]), level + 1): return False
+            continue
+        if r[0] == 'cond': todo += r[1:3]
+        elif r[0] != 'loop' and r[1] != 'rte' and not str(r[1]).startswith('a call'): return False      # rte: on to another thread
+    return True
 
 
 def walk(x, y, deep, paths):
@@ -391,11 +462,18 @@ def walk(x, y, deep, paths):
         steps += 1
         if steps > (paths or 3000): raise Bad('too many ways through it')
         if not paths and met.get(p, c) != c: continue                          # a later join is in the list too
-        k = len(ALL) + 1; sx, sy = ({r: back(v) for r, v in zip(ALL + ['mem'], c[i:i + k])} for i in (0, k)); x.calls, y.calls = [], []; a, b = x.segment(p[0], sx), y.segment(p[1], sy); at = ' from %#x / %#x' % p[:2]
+        k = len(ALL) + 1; sx, sy = ({r: back(v) for r, v in zip(ALL + ['mem'], c[i:i + k])} for i in (0, k)); x.calls, y.calls, x.behind, y.behind = [], [], [], []; a = x.segment(p[0], sx); b = y.segment(p[1], sy); at = ' from %#x / %#x' % p[:2]
         if len(x.calls) != len(y.calls): raise Bad('%d and %d calls' % (len(x.calls), len(y.calls)) + at)
         for c, d in zip(x.calls, y.calls):
+            if c[3] != d[3]: raise Bad('another SR at a call' + at)
             if c[:2] != d[:2]: raise Bad('another call or other stores before it' + at)
-            if c[2] != d[2]: notes.add('an argument register differs at a call (unused there?)')
+            for r, u, v in zip(ARGS, c[2], d[2]):
+                if u == v: continue
+                t = TERM[c[0]]; t = TERM[t[2]] if t[0] == 'jsr' else t; f = y.e.fn.get(t[1][1], []) if t[0] == 'lit' and t[1][0] == 'sym' and t[1][2:] in ((), (0,)) else []
+                k = reads(y.e, *f[0], r) if len(f) == 1 else 2
+                if k == 1: raise Bad('another argument %s for %s' % (r, t[1][1]) + at)
+                if k: notes.add('an argument register differs at a call that may read it')
+        if sx['SYS'] != sy['SYS']: raise Bad('another SR' + at)
         if a[0] != b[0]: raise Bad('other end: %s / %s' % (a[0], b[0]) + at)
         if a[0] in ('loop', 'stop') and sx['mem'] != sy['mem']: raise Bad('other stores' + at)
         if a[0] == 'loop': continue
@@ -446,6 +524,7 @@ def main():
             res[('NOT SHOWN TO BE THE SAME' if e else 'the same program') if moved else 'bytes unchanged'] += 1; soft += [(n, x) for x in t if moved]
     for k, c in sorted(res.items()): print('blkcheck: %6d %s' % (c, k))
     for k, c in collections.Counter(x for _, x in soft).items(): print('blkcheck: %6d of them: %s: %s' % (c, k, ' '.join(n for n, x in soft if x == k)[:200 if not v else None]))
+    never -= set(GIVEN)
     print('blkcheck: taken as calls that do not come back:', ' '.join(sorted(never)))
     for n, e in sorted(bad): print('blkcheck: %s: %s' % (n, e))
     sys.exit(bool(bad))
