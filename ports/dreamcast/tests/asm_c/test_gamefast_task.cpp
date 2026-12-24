@@ -1359,6 +1359,8 @@ int test_gp(void) {
 extern "C" {
 u32 func_00363200(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 int32_t __wrap_func_00363200(u32, u32, u32);
+u32 __wrap_func_00363030(u32, u32, u32);
+u32 __real_func_00363030(u32, u32, u32) { return 0; }   /* the setup itself: the harness writes the table */
 u32 func_001F9760(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 void __wrap_func_001F9760(u32, u32);
 }
@@ -1419,6 +1421,75 @@ static void po_box(u32 seed, u32 e, u32 k, u32 pos, int degen) {
         else M32(e + 0x58) = 0x7FC00000u;
     }
 }
+/* a point that walks through a stage's boxes, two tables over one box array as in the stage display: every call against the original on its own copy
+ * of the memory. Steps of 0 to 12, jumps, both tables at one point or at two, t+0x20 changed, the pairs cleared as 0x3631C0 does, boxes exchanged by
+ * a new setup, boxes close together (too many for the list), NaN and infinite points */
+static u8 poB[PO_SZ];
+static long test_po_walk(long *calls, long *hits) {
+    long bad = 0;
+    for (u32 seed = 1; seed <= 250; seed++) {
+        const u32 T0 = PO_LO, H = PO_LO + 0x50, pos = PO_LO + 0x80, E = PO_LO + 0x100, Q0 = PO_LO + 0x8000, b = PO_LO + 0xF000;
+        static const int32_t ns[4] = { 6, 60, 150, 300 };
+        const int32_t n = ns[hsh(seed, 1) & 3];
+        const int dense = (hsh(seed, 2) & 7) == 0;
+        seedv = seed * 0xA0761D6478BD642Full;
+        memset((void *)(uintptr_t)PO_LO, 0, PO_SZ);
+        f32 p[3] = { -500.0f, 0, 0 };
+        auto boxes = [&](u32 g) {
+            for (int32_t k = 0; k < n; k++) {
+                const u32 e = E + 0x68 * k; const f32 sc = dense ? 30.0f : 60.0f, rad = 11.0f + 9.0f * po_u(hsh(g, 100 + k));
+                const f32 c[3] = { dense ? p[0] + sc * po_u(hsh(g, 400 + k)) : 600.0f * po_u(hsh(g, 400 + k)), sc * 0.3f * po_u(hsh(g, 800 + k)), sc * 0.3f * po_u(hsh(g, 1200 + k)) };
+                memset((void *)(uintptr_t)e, 0, 0x68);
+                *(volatile uint16_t *)(uintptr_t)(e + 2) = (uint16_t)(hsh(g, 1600 + k) & 0x3F);
+                po_put(e + 0x14, (hsh(g, 1700 + k) & 31) == 0 ? -1.0f : rad * rad);
+                for (int r = 0; r < 3; r++) { po_put(e + 8 + 4 * r, c[r]); po_put(e + 0x28 + 0x14 * r, 1.0f); po_put(e + 0x58 + 4 * r, -c[r]); po_put(e + 0x18 + 4 * r, rad * 0.8f); }
+            }
+        };
+        boxes(seed);
+        for (u32 j = 0; j < 2; j++) { M32(T0 + 0x24 * j + 4) = H; M32(T0 + 0x24 * j + 8) = E; M32(T0 + 0x24 * j + 0x1C) = Q0 + 0x1000 * j; }
+        M32(H + 8) = (u32)n;
+        __wrap_func_00363030(T0, H, 0);
+        memcpy(poA, (void *)(uintptr_t)PO_LO, PO_SZ); memcpy(poB, poA, PO_SZ);
+        for (u32 st = 0; st < 120; st++) {
+            const u32 g = hsh(seed * 131 + 7, st), op = g % 100, j = (g >> 8) & 1, t = T0 + 0x24 * j;
+            const f32 step = (f32)((g >> 12) & 15) * 0.8f;
+            p[0] += step; p[1] = p[1] * 0.9f + 3.0f * po_u(hsh(g, 1)); p[2] = p[2] * 0.9f + 3.0f * po_u(hsh(g, 2));
+            if (op < 3) p[0] = 600.0f * po_u(hsh(g, 3));
+            f32 at[3] = { p[0], p[1], p[2] };
+            if (op >= 3 && op < 13) at[1] += 40.0f * po_u(hsh(g, 4));
+            if (op == 14) { const u32 w = (g >> 20) & 1 ? 0x7FC00000u : 0x7F800000u; memcpy(&at[(g >> 21) % 3], &w, 4); }
+            const u32 mode = op == 15 || op == 16 ? hsh(g, 5) % 3 : 99, clr = op >= 20 && op < 30, neu = op == 31;
+            u32 rv[2];
+            po_t = t;
+            for (int v = 0; v < 2; v++) {
+                u8 *const img = v ? poB : poA;
+                memcpy((void *)(uintptr_t)PO_LO, img, PO_SZ);
+                if (neu) { boxes(g); if (v) __wrap_func_00363030(t, H, 0); }
+                for (int c = 0; c < 3; c++) po_put(pos + 4 * c, at[c]);
+                if (mode != 99) M32(t + 0x20) = mode;
+                if (clr) for (int32_t k = 0; k < n; k++) M32(Q0 + 0x1000 * j + 8 * k) = 0;
+                ntr = 0; ncall = 0; h_sp = 0;
+                rv[v] = v ? (u32)__wrap_func_00363200(t, pos, b) : func_00363200(t, pos, b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                memcpy(img, (void *)(uintptr_t)PO_LO, PO_SZ);
+                if (!v) { memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+            }
+            ++*calls;
+            if (at[0] != at[0] || at[1] != at[1] || at[2] != at[2]) {      /* NaN: the decomp build's compare, box by box; the list stays for the next calls */
+                long d = 0;
+                if (M32(t + 0x20) == 0) for (int32_t k = 0; k < n; k++) d += M32(Q0 + 0x1000 * j + 8 * k) != (u32)po_ref_box(E + 0x68 * k, pos, PO_LO + 0xF800);
+                if (d) { if (bad++ < 6) printf("363200 WALK MISMATCH seed %u call %u: NaN point, %ld boxes\n", seed, st, d); break; }
+                memcpy(poA, poB, PO_SZ);
+                continue;
+            }
+            *hits += rv[0];
+            if (rv[0] != rv[1] || memcmp(poA, poB, PO_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) {
+                if (bad++ < 6) printf("363200 WALK MISMATCH seed %u call %u (n %d, op %u): r %u/%u trace %u/%u\n", seed, st, n, op, rv[0], rv[1], ntrA, ntr);
+                break;
+            }
+        }
+    }
+    return bad;
+}
 int test_po(void) {
     long bad = 0, n_ = 0, hits = 0, calls = 0;
     for (u32 seed = 1; seed <= 40000; seed++) {
@@ -1442,6 +1513,7 @@ int test_po(void) {
         for (int v = 0; v < 2; v++) {
             memcpy((void *)(uintptr_t)PO_LO, poS, PO_SZ);
             ntr = 0; ncall = 0; h_sp = 0;
+            if (v) __wrap_func_00363030(t, H, 0);
             rv[v] = v ? (u32)__wrap_func_00363200(t, pos, b) : func_00363200(t, pos, b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             if (!v) { memcpy(poA, (void *)(uintptr_t)PO_LO, PO_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
         }
@@ -1467,6 +1539,7 @@ int test_po(void) {
         M32(Q) = 0x55555555u; M32(Q + 4) = 0x66666666u;
         const u32 ex = (u32)po_ref_box(E, pos, PO_LO + 0x300), exq = M32(PO_LO + 0x300);
         ntr = 0; ncall = 0; po_t = t;
+        __wrap_func_00363030(t, H, 0);
         __wrap_func_00363200(t, pos, 0);
         dg += ex;
         if ((M32(Q) != ex || M32(Q + 4) != (ex ? exq : 0x66666666u)) && bad++ < 12)
@@ -1486,6 +1559,8 @@ int test_po(void) {
         cp++;
         if (memcmp(poA, (void *)(uintptr_t)PO_LO, 0x40) && bad++ < 12) printf("1F9760 MISMATCH seed %u (d - s %d)\n", seed, (int)(d - s));
     }
+    long wc = 0, wh = 0, wb = test_po_walk(&wc, &wh); bad += wb;
+    printf("func_00363200 walk: %ld calls (%ld switches on), %ld mismatches\n", wc, wh, wb);
     printf("func_00363200: %ld updates (%ld switches on, %ld notifies), %ld degenerate (%ld hits); func_001F9760: %ld copies; %ld mismatches\n", n_, hits,
            calls, 20000L, dg, cp, bad);
     return bad != 0;
@@ -1576,6 +1651,7 @@ int test_rc(void) {
 extern "C" {
 u32 func_00611EC0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 u32 __wrap_func_00611EC0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern u32 dc_sw_key;
 }
 #define SWT_LO 0x00F00000u
 #define SWT_SZ 0x00040000u
@@ -1595,7 +1671,7 @@ static u32 s_sfr(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32, f32, f32, f3
 static u8 axS[SWT_SZ], axA[SWT_SZ];
 static void sw_put(u32 a, f32 f) { memcpy((void *)(uintptr_t)a, &f, 4); }
 int test_sw3(void) {
-    long bad = 0, n_ = 0, calls = 0;
+    long bad = 0, n_ = 0, calls = 0, kept = 0; f32 lastf[3] = { 0, 0, 0 };
     for (u32 seed = 1; seed <= 30000; seed++) {
         seedv = seed * 0xD6E8FEB86659FD93ull;
         memset((void *)(uintptr_t)SWT_LO, 0, SWT_SZ);
@@ -1625,8 +1701,13 @@ int test_sw3(void) {
             M32(sw + 0xAC + 12 * k) = d; M32(sw + 0xAC + 12 * k + 4) = n;
             M32(lists + 0x1000 + 12 * k) = d; M32(lists + 0x1000 + 12 * k + 4) = n;
         }
+        dc_sw_key = 0;   /* new lists */
+        for (u32 cast = 0; cast < 4; cast++) {   /* the later ones on the same lists: the start marks kept from the last cast */
+        const u32 wseed = seed; const u32 seed = wseed + cast * 1000003u;
         const u32 nr = hsh(seed, 10) % 4;
         for (int k = 0; k < 4; k++) sw_put(in + 4 * k, (hsh(seed, 11) % 7 == 0) ? 700.0f * (f32)(int32_t)(hsh(seed, 12 + k) % 3) - 20.0f : (f32)(hsh(seed, 16 + k) % 65000) / sc);
+        if (cast && (hsh(seed, 24) & 3)) for (int k = 0; k < 3; k++) sw_put(in + 4 * k, lastf[k] + ((f32)(hsh(seed, 25 + k) % 4001) - 2000.0f) / sc);   /* near the last one */
+        for (int k = 0; k < 3; k++) lastf[k] = *(f32 *)(uintptr_t)(in + 4 * k);
         M32(in + 0x10) = nr; M32(in + 0x14) = SWT_LO + 0x400 + 4 * (hsh(seed, 20) % 4); M32(in + 0x18) = 32;
         M32(in + 0x1C) = (hsh(seed, 21) & 3) ? 0 : lists + 0x1000;
         for (u32 r = 0; r < nr; r++)
@@ -1646,19 +1727,25 @@ int test_sw3(void) {
         for (int v = 0; v < 2; v++) {
             memcpy((void *)(uintptr_t)SWT_LO, axS, SWT_SZ);
             ntr = 0; ncall = 0; h_sp = 0;
+            if (v && dc_sw_key == sw && !M32(in + 0x1C)) kept++;
             rv[v] = (v ? __wrap_func_00611EC0 : func_00611EC0)(sw, in, cols, cst, 0x5555u, 0x6666u, 0x7777u, 0x8888u, 1.5f, 2, 3, 4, 5, 6, 7, -8.5f);
             if (!v) { memcpy(axA, (void *)(uintptr_t)SWT_LO, SWT_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
         }
         n_++; calls += ncall;
+        if (!M32(in + 0x1C)) {   /* the popped block of the object bytes: the native keeps them elsewhere */
+            const u32 sz = (A + 0x20) & ~15u, at = g == 0 && sz > 0x20 ? 0x39000u : 0x31000u;
+            memset(axA + at, 0, sz); memset((void *)(uintptr_t)(SWT_LO + at), 0, sz);
+        }
         if ((rv[0] != rv[1] || memcmp(axA, (void *)(uintptr_t)SWT_LO, SWT_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
             u32 o = 0; while (o < SWT_SZ && axA[o] == ((u8 *)(uintptr_t)SWT_LO)[o]) o++;
             u32 k = 0; while (k < ntr && k < ntrA && trA[k] == tr[k]) k++;
             printf("611EC0 MISMATCH seed %u (N %u rays %u): v0 %08x/%08x trace %u/%u (first diff %u: %08x/%08x), mem diff at %08x\n", seed, N, nr, rv[0], rv[1],
                    ntrA, ntr, k, k < ntrA ? trA[k] : 0, k < ntr ? tr[k] : 0, SWT_LO + o);
         }
+        }
     }
-    printf("func_00611EC0: %ld casts (%ld stub calls), %ld mismatches\n", n_, calls, bad);
-    return bad != 0;
+    printf("func_00611EC0: %ld casts (%ld on kept marks, %ld stub calls), %ld mismatches\n", n_, kept, calls, bad);
+    return bad != 0 || kept < 1000;
 }
 
 /* ---- func_0039BAD0 NNOptMotionObject pose sample (translated, channel helpers and key decoders included) vs native:

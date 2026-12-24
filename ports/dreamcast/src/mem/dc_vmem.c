@@ -2930,6 +2930,18 @@ void dc_vm_pin_sample(void) {
 }
 uint32_t dc_vm_tlb_gen(void) { return tlb_gen; }
 void dc_vm_pin_window(void) { memset(pin_use, 0, sizeof pin_use); }
+uint32_t dc_vm_pin_old(uint32_t gen, unsigned skip) {
+    uint32_t va = 0;
+    int o = irq_disable();
+    for (unsigned i = 0; i < nfr && !va; i++) {
+        if (fr[i].busy != 2 || fr[i].region < 0 || fr[i].ld >= gen) continue;
+        unsigned k = 0;                                     /* its rank: pinned pages loaded longer ago */
+        for (unsigned j = 0; j < nfr; j++) k += fr[j].busy == 2 && fr[j].region >= 0 && (fr[j].ld < fr[i].ld || (fr[j].ld == fr[i].ld && j < i));
+        if (k == skip) va = reg[fr[i].region].va + fr[i].page * DC_VM_FRAME;
+    }
+    irq_restore(o);
+    return va;
+}
 uint32_t dc_vm_pin_cool(unsigned max, unsigned skip) {
     uint32_t va = 0;
     int o = irq_disable();

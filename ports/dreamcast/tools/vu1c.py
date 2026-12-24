@@ -118,7 +118,7 @@ class Gen:
         s.macsrc = {}; s.macw = set()
         rd = s.readers(lambda p: p['lo']['op'] in MACR)
         if rd:
-            s.macsrc = s.F.sources(lambda p: 4 if writes_mac(p) else 0, 4, rd)
+            s.macsrc = s.F.mac_sources(rd)
             for k, v in s.macsrc.items():
                 if len(v) != 1: s.errors.append('mac reader %s sources %s' % (k, sorted(v)))
                 s.macw |= {x for x in v if x >= 0}

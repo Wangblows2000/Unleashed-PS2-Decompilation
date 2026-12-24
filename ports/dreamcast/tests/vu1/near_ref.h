@@ -4,8 +4,9 @@ typedef struct { float x, y, q, s, t; uint32_t c; } ref_pv_t;            /* on t
 AI uint32_t ref_beyond(const float x, const float y) {
     return (uint32_t)(x < S.g[0]) | (uint32_t)(x > S.g[1]) << 1 | (uint32_t)(y < S.g[2]) << 2 | (uint32_t)(y > S.g[3]) << 3;
 }
+static float ref_fog[2];
 AI uint32_t ref_fogc(const float q) {
-    float g = S.fog[0] + S.fog[1] * q;
+    float g = ref_fog[0] + ref_fog[1] * q;
     g = g < 0.0f ? 0.0f : g > 255.0f ? 255.0f : g;
     return (255u - (uint32_t)(int32_t)g) << 24 & S.k.fogmask;
 }

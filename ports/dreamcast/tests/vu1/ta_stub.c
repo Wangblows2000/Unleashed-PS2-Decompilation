@@ -175,6 +175,10 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st) {
 uint32_t ta_stub_cull;                                         /* the last culling asked for but SMALL */
 void gs_pvr_vu_cull(uint32_t mode) { gs_pvr_vu_fgen++; if (mode != 1) ta_stub_cull = mode; }
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen++; open_ = 0; }
+/* dc_strip_s.h: every run by the calls above and below (gs_pvr_vu_run's own: tests/pvr/run_eq.sh, with the real backend) */
+int gs_pvr_vu_run(uint32_t prim, void *s, int need) { (void)prim; (void)s; (void)need; return 0; }
+void gs_pvr_vu_run_open(dc_vu1_ta_t *k, void *s) { (void)k; (void)s; }
+void gs_pvr_vu_cull_end(void) { extern volatile uint32_t dc_vu1_ta_sopen; extern void dc_vu1_ta_close(void); if (dc_vu1_ta_sopen) dc_vu1_ta_close(); gs_pvr_vu_cull(1); }
 int gs_pvr_vu_low(uint32_t n) { return used + n + 16 > POOL; }
 uint64_t ta_stub_test[2] = { 0x5000D, 0x5000D }, ta_stub_zbuf[2];   /* the GS registers, a test with a corpus that has them writes them (stripbench.c dc_gif_stream) */
 int gs_pvr_vu_depth(void) { return dc_vu1_ta_depth2(ta_stub_test, ta_stub_zbuf); }

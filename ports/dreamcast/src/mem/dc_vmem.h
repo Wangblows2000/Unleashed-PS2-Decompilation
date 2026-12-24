@@ -128,6 +128,8 @@ uint32_t dc_vm_tlb_gen(void);            /* count of dynamic-translation flushes
 void dc_vm_pin_sample(void);
 void dc_vm_pin_window(void);
 uint32_t dc_vm_pin_cool(unsigned max, unsigned skip);
+/* VA of the pinned page whose last UTLB load lies furthest back (dc_vm_tlb_gen count), before `gen`, skipping the first `skip`; 0 = none */
+uint32_t dc_vm_pin_old(uint32_t gen, unsigned skip);
 /* Lent VRAM (plan item A, src/mem/dc_cold.c): an L2-head slot (64 KiB, 32-byte aligned) of a code page pinned for stage
  * play joins the compressed store (lend, 1 = ok); migrate: up to max RAM zframes move into free VRAM, their frames back
  * to ANON (returns how many); reclaim: the slot leaves the store again, 1 = done, 0 = no room now (no compress). Threads. */

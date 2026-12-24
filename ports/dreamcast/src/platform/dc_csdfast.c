@@ -104,9 +104,11 @@ uint32_t __wrap_func_0028A0A0(CS_ARGS) {
                 CS_R32(ks) = F[F_D4];
             }
             const int k1 = s2 == 1;
-            v0 = func_0028B990(CS_FA(k1 ? F_D0 : F_CC), s2, CS_FA(F_C0), s4 + 0x60, ct0, ct1, t2, t3,
-                               CS_F32(ks), CS_F32(s4 + (k1 ? 0x68 : 0x6C)));
-            CS_R32(ks) = F[k1 ? F_D0 : F_CC];
+            if ((int32_t)CS_R32(s4) >= 2) {   /* else 0028B990 hands the value through (nearly every call) */
+                v0 = func_0028B990(CS_FA(k1 ? F_D0 : F_CC), s2, CS_FA(F_C0), s4 + 0x60, ct0, ct1, t2, t3,
+                                   CS_F32(ks), CS_F32(s4 + (k1 ? 0x68 : 0x6C)));
+                CS_R32(ks) = F[k1 ? F_D0 : F_CC];
+            }
             CS_R32(s5 + 0x7C) = CS_R32(s5 + 0x7C) | s0;
         }
         v1 = CS_R32(s5 + 0x7C);

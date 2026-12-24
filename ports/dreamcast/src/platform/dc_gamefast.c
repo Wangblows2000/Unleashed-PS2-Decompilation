@@ -410,13 +410,14 @@ static __attribute__((noinline)) uint32_t sap_move(const uint32_t a0, const uint
     return sap_axis(2, sap_fn2, a0, a0 + 0xC4, 2, 6, hb, h, id, nk[2], nk[5], t0, t1, v0);
 }
 /* noted moves of the player's proxy (dc_proxy.c): made first when this update or ray could see where it is */
-extern uint32_t dc_px_on;
+extern uint32_t dc_px_on, dc_sw_key;
 void dc_px_moved(uint32_t sap, uint32_t ids, uint32_t n);
 void dc_px_tie(uint32_t sap, const uint32_t *nk);
 void dc_px_ray(uint32_t sap, uint32_t in, uint32_t col);
 uint32_t __wrap_func_0060A860(GF_ARGS) {
     uint32_t v0 = 0;
     if (dc_px_on) dc_px_moved(a0, a1, a3);
+    dc_sw_key = 0;   /* the lists change: func_00611EC0's kept marks */
     const uint32_t end = a1 + (a3 << 2);
     for (uint32_t ip = a1, b = a2; ip < end; ip += 4, b += 0x20) {
         const uint32_t nk[6] = { (S32(b) >> 15) & 0xFFFEu, (S32(b + 4) >> 15) & 0xFFFEu, (S32(b + 8) >> 15) & 0xFFFEu,
@@ -448,6 +449,7 @@ static inline uint32_t sap_q(uint32_t bound, uint32_t off, uint32_t sc, uint32_t
 uint32_t __wrap_func_006093C0(GF_ARGS) {
     uint32_t v0 = 0;
     if (dc_px_on) dc_px_moved(a0, a1, a3);
+    dc_sw_key = 0;   /* the lists change: func_00611EC0's kept marks */
     const uint32_t end = a1 + (a3 << 2);
     for (uint32_t ip = a1, b = a2; ip < end; ip += 4, b += 0x20) {
         const uint32_t nk[6] = { sap_q(b, a0 + 0x40, a0 + 0x60, 0) & 0xFFFEu, sap_q(b, a0 + 0x40, a0 + 0x60, 4) & 0xFFFEu,
@@ -1179,40 +1181,92 @@ uint32_t __wrap_func_00525A30(uint32_t a0, uint32_t a1, uint32_t a2, float f12) 
  * helpers 0.16 at night. */
 void CIdPostOffice_NotifySwitchId(uint32_t, int32_t, int32_t);
 void func_00363490(uint32_t);
+/* Boxes near the point. The stage display has two such tables (+0x84C, +0x870) over one box file, which nobody writes (setup 0x363030, two calls in
+ * 0x10E680, wrapped below: a new file starts from nothing). A scan lists the boxes for which d^2 > 2 (r + M^2) is false; the others lie farther
+ * than sqrt(r) + M, so none of them passes the sphere test before the point has moved by M: until then only the listed ones are tested. More than
+ * PO_MAX listed: M = 32 instead of 128, then the plain loop for a while. The pairs' first words (written when t+0x20 is 0) are 0 but for the last
+ * such call's hits, which po.t[] keeps for each table (0x3631C0 only writes 0 there). */
+enum { PO_MAX = 32, PO_HIT = 6 };
+static struct {
+    uint32_t e, n, near, rest;
+    float p[3], m2;
+    uint16_t id[PO_MAX];
+    struct { uint32_t t, q, nh; uint16_t h[PO_HIT]; } t[2];
+} po;
+static __attribute__((noinline, optimize("fp-contract=off"))) int po_scan(uint32_t e0, uint32_t n, uint32_t a) {
+    const float x = F32M(a), y = F32M(a + 4), z = F32M(a + 8);
+    po.e = 0;
+    if (po.rest) { po.rest--; return 0; }
+    for (float m2 = 16384.0f; m2 > 1000.0f; m2 *= 0.0625f) {
+        uint32_t k = 0, i = 0, e = e0;
+        for (; i < n; i++, e += 0x68) {
+            __builtin_prefetch((const void *)(uintptr_t)(e + 0x68 + 8));
+            const float dx = F32M(e + 8) - x, dy = F32M(e + 0xC) - y, dz = F32M(e + 0x10) - z;
+            if (dx * dx + dy * dy + dz * dz > 2.0001f * (F32M(e + 0x14) + m2)) continue;
+            if (k == PO_MAX) break;
+            po.id[k++] = (uint16_t)i;
+        }
+        if (i < n) continue;
+        po.e = e0; po.n = n; po.near = k; po.m2 = m2 * 0.9999f;
+        po.p[0] = x; po.p[1] = y; po.p[2] = z;
+        return 1;
+    }
+    po.rest = 16;
+    return 0;
+}
+uint32_t __real_func_00363030(uint32_t t, uint32_t a, uint32_t n);
+uint32_t __wrap_func_00363030(uint32_t t, uint32_t a, uint32_t n) {
+    memset(&po, 0, sizeof po);
+    return __real_func_00363030(t, a, n);
+}
+/* one box: 0x363560 with 0x3636C0 */
+__attribute__((optimize("fp-contract=off")))
+static inline uint32_t po_box(uint32_t e, uint32_t q, uint32_t a) {
+    const float dx = F32M(e + 8) - F32M(a), dy = F32M(e + 0xC) - F32M(a + 4), dz = F32M(e + 0x10) - F32M(a + 8);
+    if (dx * dx + dy * dy + dz * dz > F32M(e + 0x14)) return 0;
+    float l[3];
+    for (int k = 0; k < 3; k++)
+        l[k] = F32M(e + 0x58 + 4 * k) + (F32M(e + 0x28 + 4 * k) * F32M(a) + F32M(e + 0x38 + 4 * k) * F32M(a + 4) +
+                                         F32M(e + 0x48 + 4 * k) * F32M(a + 8));
+    const float hx = F32M(e + 0x18), hy = F32M(e + 0x1C), hz = F32M(e + 0x20);
+    if (l[0] < -hx || hx < l[0] || l[1] < -hy || hy < l[1] || l[2] < -hz || hz < l[2]) return 0;
+    const float tt = (l[0] + hx) / (2.0f * hx);
+    F32M(q + 4) = tt;
+    if (tt < 0.0f) F32M(q + 4) = 0.0f;
+    else if (tt > 1.0f) F32M(q + 4) = 1.0f;
+    return 1;
+}
 __attribute__((optimize("fp-contract=off")))
 int32_t __wrap_func_00363200(uint32_t t, uint32_t a, uint32_t b) {
     union { int8_t b[0x80]; uint32_t w[0x20]; } cu;
     int8_t *const cnt = cu.b;
     memset(&cu, 0, sizeof cu);
-    uint32_t e = S32(t + 8), q = S32(t + 0x1C);
+    const uint32_t e = S32(t + 8), q = S32(t + 0x1C), n = S32(S32(t + 4) + 8), wr = S32(t + 0x20) == 0;
     int32_t r = 0;
-    for (int32_t i = 0; i < (int32_t)S32(S32(t + 4) + 8); i++, e += 0x68, q += 8) {
-        int32_t v = 0;
-        __builtin_prefetch((const void *)(uintptr_t)(e + 0x68 + 8));   /* next box: most fail the sphere test at once */
-        const float dx = F32M(e + 8) - F32M(a), dy = F32M(e + 0xC) - F32M(a + 4), dz = F32M(e + 0x10) - F32M(a + 8);
-        if (!(dx * dx + dy * dy + dz * dz > F32M(e + 0x14))) {
-            float l[3];
-            for (int k = 0; k < 3; k++)
-                l[k] = F32M(e + 0x58 + 4 * k) + (F32M(e + 0x28 + 4 * k) * F32M(a) + F32M(e + 0x38 + 4 * k) * F32M(a + 4) +
-                                                 F32M(e + 0x48 + 4 * k) * F32M(a + 8));
-            const float hx = F32M(e + 0x18);
-            if (!(l[0] < -hx || hx < l[0])) {
-                const float hy = F32M(e + 0x1C);
-                if (!(l[1] < -hy || hy < l[1])) {
-                    const float hz = F32M(e + 0x20);
-                    if (!(l[2] < -hz || hz < l[2])) {
-                        const float tt = (l[0] + hx) / (2.0f * hx);
-                        F32M(q + 4) = tt;
-                        if (tt < 0.0f) F32M(q + 4) = 0.0f;
-                        else if (tt > 1.0f) F32M(q + 4) = 1.0f;
-                        v = 1;
-                    }
-                }
-            }
+    const float mx = F32M(a) - po.p[0], my = F32M(a + 4) - po.p[1], mz = F32M(a + 8) - po.p[2];
+    const int s = po.t[0].t == t ? 0 : po.t[1].t == t ? 1 : -1;
+    int use = (int32_t)n > 0 && n < 0x10000u && (!wr || (s >= 0 && po.t[s].q == q && po.t[s].nh <= PO_HIT));
+    if (use && !(po.e == e && po.n == n && mx * mx + my * my + mz * mz < po.m2)) use = po_scan(e, n, a);
+    const int d = s >= 0 ? s : po.t[0].t != 0;
+    uint32_t nh = 0;
+    if (use) {
+        if (wr) for (uint32_t k = 0; k < po.t[d].nh; k++) S32(q + 8 * po.t[d].h[k]) = 0;
+        for (uint32_t k = 0; k < po.near; k++) {
+            const uint32_t i = po.id[k], ei = e + 0x68 * i, qi = q + 8 * i;
+            if (!po_box(ei, qi, a)) continue;
+            cnt[(int16_t)S16(ei + 2)]++;
+            if (wr) { S32(qi) = 1; if (nh < PO_HIT) po.t[d].h[nh] = (uint16_t)i; nh++; }
         }
-        if (v) cnt[(int16_t)S16(e + 2)]++;
-        if (S32(t + 0x20) == 0) S32(q) = (uint32_t)v;
+    } else {
+        for (int32_t i = 0; i < (int32_t)n; i++) {
+            const uint32_t ei = e + 0x68 * (uint32_t)i, qi = q + 8 * (uint32_t)i;
+            __builtin_prefetch((const void *)(uintptr_t)(ei + 0x68 + 8));   /* next box: most fail the sphere test at once */
+            const uint32_t v = po_box(ei, qi, a);
+            if (v) cnt[(int16_t)S16(ei + 2)]++;
+            if (wr) { S32(qi) = v; if (v) { if (nh < PO_HIT) po.t[d].h[nh] = (uint16_t)i; nh++; } }
+        }
     }
+    if (wr) { po.t[d].t = t; po.t[d].q = q; po.t[d].nh = nh; }
     for (int32_t i = 0; i < 0x80; i++) {
         const uint32_t w = t + 0xC + 4 * (i >> 5), m = 1u << (i & 31);
         if (!(i & 31) && !S32(w)) {   /* 32 ids with no bit set and no hit: nothing to do for any of them */
@@ -1307,8 +1361,8 @@ float __wrap_func_00587280(GF_ARGS) {
  * Then per ray (fraction f20): a 3D DDA over the endpoint lists (per axis: step 1 / (scale dir) by EE division, or a
  * parallel axis: step 0, offset -2), toggling the high nibble mask 1 << (axis + 4) at each crossed endpoint and
  * calling the collector for objects whose byte reaches 0x70+ (object 0 = the list end: that axis stops at t 2.0),
- * keeping the smaller fraction; between rays each byte's high nibble is reset from its low one (8 B steps, as the
- * translation, past the last object byte within the allocation). The arrays are popped back to the frame allocator
+ * keeping the smaller fraction; between rays each byte's high nibble is reset from its low one (here: only the bytes
+ * the ray toggled). The arrays are popped back to the frame allocator
  * (vtable +0x20 when a block empties). Same loads / stores / calls in the same order as the translation, float
  * operations as its plain C (fp-contract off, EE division); a3 / t0-t3 at the collector calls (loop temporaries and
  * frame addresses there) are passed as 0: a collector reads (collector, handle, ray). v0: the last allocator call's. */
@@ -1355,6 +1409,15 @@ static __attribute__((noinline)) uint32_t gf_sw_next(uint32_t s0, const uint32_t
     while (s0 < end && !((S32(s0) + k) & m)) s0 += 4;
     return s0;
 }
+/* The start point's object bytes are kept from cast to cast: 11-13 casts an update come in a row, from points close
+ * together, with no change of the endpoint lists between them. A cast walks only the endpoints between the last start
+ * point and its own (each object has two endpoints an axis, so the bytes are the same from either end). dc_sw_key = the
+ * sweep they belong to; every function that writes the lists clears it (func_006093C0, func_0060A860, and dc_proxy.c
+ * PX_EDIT: the rest of the broadphase's vtable and its constructor). */
+#define SW_KEEP 2048
+uint32_t dc_sw_key;
+static struct { uint32_t n, d, busy, q[3], ep[3]; } sw_last;
+static uint8_t sw_bytes[SW_KEEP] __attribute__((aligned(32)));
 __attribute__((optimize("fp-contract=off")))
 uint32_t __wrap_func_00611EC0(GF_ARGS) {
     const uint32_t sw = a0, in = a1, cstride = a3;
@@ -1369,13 +1432,27 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
     uint32_t qi[4];
     for (int k = 0; k < 4; k++) qi[k] = (gf_fbits(q[k]) >> 7) & 0xFFFFu;
     /* object bytes */
-    const uint32_t bytes = gf_sw_alloc((S32(sw + 0xA4) + 0x20) & ~0xFu, &v0);
-    for (int32_t n = (int32_t)S32(sw + 0xA4) >> 4, p = 0; n >= 0; n--, p += 16) {
-        S32(bytes + p) = 0; S32(bytes + p + 4) = 0; S32(bytes + p + 8) = 0; S32(bytes + p + 12) = 0;
-    }
+    const uint32_t nobj = S32(sw + 0xA4), mem = gf_sw_alloc((nobj + 0x20) & ~0xFu, &v0);
     uint32_t ax = S32(in + 0x1C);
+    const uint32_t keep = !ax && !sw_last.busy && nobj <= SW_KEEP - 0x20;   /* (busy: a cast out of a collector) */
+    const uint32_t bytes = keep ? (uint32_t)(uintptr_t)sw_bytes : mem;
     if (!ax) ax = sw + 0xAC;
     uint32_t ep[3];
+    if (keep && dc_sw_key == sw && sw_last.n == nobj && sw_last.d == S32(ax)) {
+        for (uint32_t k = 0, mb = 0x11; k < 3; k++, mb <<= 1) {
+            const uint32_t qv = qi[k], oq = sw_last.q[k];
+            uint32_t e = sw_last.ep[k];
+            if (qv > oq) {
+                for (uint32_t w; !(qv < ((w = S32(e)) & 0xFFFFu)); e += 4) U8M(bytes + (w >> 16)) ^= (uint8_t)mb;
+            } else if (qv < oq) {
+                for (uint32_t w; qv < ((w = S32(e - 4)) & 0xFFFFu); e -= 4) U8M(bytes + (w >> 16)) ^= (uint8_t)mb;
+            }
+            ep[k] = e;
+        }
+    } else {
+    for (int32_t n = (int32_t)nobj >> 4, p = 0; n >= 0; n--, p += 16) {
+        S32(bytes + p) = 0; S32(bytes + p + 4) = 0; S32(bytes + p + 8) = 0; S32(bytes + p + 12) = 0;
+    }
     for (uint32_t k = 0, m = 0x11; k < 3; k++, m <<= 1, ax += 12) {
         const uint32_t n = S32(ax + 4), d = S32(ax), qv = qi[k], mb = m & 0xFF;
         uint32_t t1;
@@ -1409,6 +1486,11 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
         }
         ep[k] = t1;
     }
+    }
+    if (keep) {
+        dc_sw_key = sw; sw_last.n = nobj; sw_last.d = S32(sw + 0xAC); sw_last.busy = 1;
+        for (uint32_t k = 0; k < 3; k++) { sw_last.q[k] = qi[k]; sw_last.ep[k] = ep[k]; }
+    }
     /* per-ray fractions */
     const uint32_t fr = gf_sw_alloc(((S32(in + 0x10) << 2) + 0x10) & ~0xFu, &v0);
     for (int32_t r = 0; r < (int32_t)S32(in + 0x10); r++) S32(fr + 4 * r) = 0x3F800000u;
@@ -1431,11 +1513,11 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
         }
     }
     U8M(bytes) = 0x88;
-    const uint32_t nib = S32(sw + 0xA4) & ~3u;
     for (int32_t r = 0; r < (int32_t)S32(in + 0x10); r++, col += cstride) {
         float f20 = F32M(fr + 4 * r);
-        uint32_t cur[3] = { ep[0], ep[1], ep[2] };
-        int32_t stp[3];
+        uint32_t cur[3] = { ep[0], ep[1], ep[2] }, from[3];
+        int32_t stp[3] = { 0, 0, 0 };
+        U8M(bytes) = 0x88;
         float step[3], off[3], tn[3], to[4], dir[4];
         const uint32_t tp = (S32(in + 0x14) + S32(in + 0x18) * (uint32_t)r) & ~15u;
         for (int k = 0; k < 4; k++) memcpy(&to[k], (const void *)(uintptr_t)(tp + 4 * k), 4);
@@ -1452,7 +1534,7 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
             step[k] = inv;
             off[k] = (sf - F32M(sw + 0xDC)) * inv;
         }
-        for (int k = 0; k < 3; k++) tn[k] = (float)(int32_t)S16(cur[k]) * step[k] - off[k];
+        for (int k = 0; k < 3; k++) { from[k] = cur[k]; tn[k] = (float)(int32_t)S16(cur[k]) * step[k] - off[k]; }
         for (;;) {
             const float t2 = tn[2], t1 = tn[1], t0 = tn[0];
             float m12 = t1 < t2 ? t1 : t2, mn = t0 < t1 ? t0 : t1;
@@ -1488,24 +1570,15 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
             tn[a] = (float)(int32_t)S16(e) * step[a] - off[a];
         next:;
         }
-        if (r < (int32_t)S32(in + 0x10) - 1) {   /* high nibbles from the low ones for the next ray */
-            uint32_t p = bytes;
-            const uint32_t e = bytes + nib + 4;
-            if (p < e) {
-                if ((int32_t)(e - p + 7) >> 3 >= 9)
-                    do {
-                        for (uint32_t j = 0; j < 64; j += 4) { const uint32_t w = S32(p + j) & 0x0F0F0F0Fu; S32(p + j) = w | (w << 4); }
-                        p += 64;
-                    } while (p < e - 64);
-                while (p < e) {
-                    for (uint32_t j = 0; j < 8; j += 4) { const uint32_t w = S32(p + j) & 0x0F0F0F0Fu; S32(p + j) = w | (w << 4); }
-                    p += 8;
-                }
-            }
-        }
+        /* the crossed objects' high nibbles from the low ones, for the next ray or cast (the original: all bytes, for
+         * the next ray only); an axis ends at object 0, whose byte is set before each ray */
+        if (keep || r < (int32_t)S32(in + 0x10) - 1)
+            for (int k = 0; k < 3; k++)
+                for (uint32_t e = from[k]; e != cur[k]; e += (uint32_t)stp[k]) { const uint32_t b = bytes + S16(e + 2); U8M(b) = (uint8_t)((U8M(b) & 15u) * 0x11u); }
     }
+    if (keep) sw_last.busy = 0;
     gf_sw_free(fr, &v0);
-    gf_sw_free(bytes, &v0);
+    gf_sw_free(mem, &v0);
     return v0;
 }
 
