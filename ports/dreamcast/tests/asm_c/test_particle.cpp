@@ -116,7 +116,7 @@ static int run(int argc, char **argv) {
     for (int i = 0; i < 16; i++) MF(0x00768BB0u + 4 * i) = i / 16.0f;
     dc_vu0_vf[0][3] = 1.0f;
     long bad = 0, parts = 0, zero = 0, single = 0; static u8 e1[RSZ], eg[0x2000];
-    const u32 N = argc > 1 ? atoi(argv[1]) : 60000; long behind = 0, caps = 0;
+    const u32 N = argc > 1 ? atoi(argv[1]) : 60000; long behind = 0, caps = 0, joined = 0;
     static cap *cp = 0; u32 ncap = 0;
     if (argc > 2) { FILE *f = fopen(argv[2], "rb"); if (!f) { printf("no capture\n"); return 2; } cp = (cap *)malloc(1 << 20); ncap = fread(cp, sizeof(cap), (1 << 20) / sizeof(cap), f); fclose(f); }
     for (u32 seed = 1; seed <= N + ncap; seed++) {
@@ -190,11 +190,30 @@ static int run(int argc, char **argv) {
         save(e1, eg);
         /* not compared: the stack above the top, the particle list (closed up above) */
         for (u8 *r : { s1, e1 }) { memset(r + (SBUF - RLO) + 0x40 * (cnt + 1), 0, 0x40); memset(r + (ARR - RLO), 0, 0xC0 * 8); memset(r + (NODE - RLO) + 0x128, 0, 4); }
+        /* layout 4: the native's one DMA tag a quad against the original's three: the same codes in a row, then the rest of memory without tags, packets and their counters */
+        if (!handed && M32(MODEL + 0x14) == 4) {
+            static u8 q[2][0x2000]; u32 qn[2] = { 0, 0 }, tn[2] = { 0, 0 }, fl[2], mx[2];   /* fl: the last tag's VIF code; mx: ctx+0x14, the last matrix in its packet */
+            for (int k = 0; k < 2; k++) {
+                u8 *const r = k ? e1 : s1; fl[k] = 0; mx[k] = *(u32 *)(r + (GCTX - RLO) + 0x14); *(u32 *)(r + (GCTX - RLO) + 0x14) = 0;
+                if (mx[k] >> 28 == 3) { const u32 at = (mx[k] & 0x0FFFFFFFu) - RLO; mx[k] = 0; for (int j = 0; j < 16; j++) mx[k] = mx[k] * 31 + *(u32 *)(r + at + 4 * j); }
+                for (u8 *t = r + (TAGS - RLO); t < r + (TAGS - RLO) + 0x800 && *(u32 *)t != 0x5A5A5A5Au; t += 16, tn[k]++) {
+                    const u32 n = 16 * (*(u32 *)t & 0xFFFF), at = (((u32 *)t)[1] & 0x0FFFFFFFu) - RLO;
+                    if (qn[k] + n > sizeof q[0] || at + n > RSZ) { printf("test_particle: tag\n"); return 2; }
+                    memcpy(q[k] + qn[k], r + at, n); qn[k] += n; fl[k] = ((u32 *)t)[2];
+                }
+            }
+            if (qn[0] != qn[1] || memcmp(q[0], q[1], qn[0]) || fl[0] != fl[1] || mx[0] != mx[1] || (tn[0] != tn[1] && !(tn[0] > tn[1] && (tn[0] - tn[1]) % 2 == 0))) { if (bad++ < 5) printf("seed %u: packets of layout 4: %u %u bytes, %u %u tags\n", seed, qn[0], qn[1], tn[0], tn[1]); continue; }
+            joined += (tn[0] - tn[1]) / 2;
+            for (u8 *r : { s1, e1 }) {
+                memset(r + (TAGS - RLO), 0, 0x800); memset(r + (PKT - RLO), 0, 0x2000);
+                for (u32 o : { 0x24u, 0x2Cu, 0x30u, 0x3Cu, 0x40u }) *(u32 *)(r + (ch - RLO) + o) = 0;
+            }
+        }
         if (memcmp(s1, e1, RSZ) || memcmp(g1, eg, 0x2000)) {
             if (bad++ < 5) { u32 k = 0; while (k < RSZ && s1[k] == e1[k]) k++; if (bad == 1) for (u32 j = k & ~15u, q = 0; j < RSZ && q < 24; j += 4) if (*(u32 *)(s1 + j) != *(u32 *)(e1 + j)) printf("  %x: %08x %08x\n", RLO + j, *(u32 *)(s1 + j), *(u32 *)(e1 + j)), q++; printf("seed %u one %d n %u type %u odd %u zero %x: first difference %x (globals %d)\n", seed, one, n, type, odd, z, k < RSZ ? RLO + (k & ~3u) : 0, memcmp(g1, eg, 0x2000)); }
         }
     }
-    printf("test_particle: %s, %u cases (%ld particles, %ld single draws, %ld lists shortened, %ld quads behind the eye, %ld captured nodes), %ld handed to the original, %ld differ\n", bad ? "FAIL" : "OK", N, parts, single, zero, behind, caps, back, bad);
+    printf("test_particle: %s, %u cases (%ld particles, %ld single draws, %ld lists shortened, %ld quads behind the eye, %ld captured nodes, %ld quads in one packet), %ld handed to the original, %ld differ\n", bad ? "FAIL" : "OK", N, parts, single, zero, behind, caps, joined, back, bad);
     return bad != 0;
 }
 #ifdef __sh__

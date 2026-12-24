@@ -54,7 +54,7 @@ void dc_vu1_init(void);                  /* FBRST reset: clears VIF1 state, micr
 int  dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
 /* The small packets the game writes between its meshes, taken whole with dc_vu1_vif1_run's effect (dc_ps2hw.c dma_chain1). w: the qwc
  * quadwords; returns what it was, DC_PKT_NO: another packet, nothing done. The caller counts. */
-enum { DC_PKT_NO, DC_PKT_CONST, DC_PKT_INIT, DC_PKT_MASK };
+enum { DC_PKT_NO, DC_PKT_CONST, DC_PKT_INIT, DC_PKT_MASK, DC_PKT_QUAD };   /* QUAD: dc_quad.h, 22 quadwords */
 uint32_t dc_vu1_packet(const uint32_t *w, uint32_t qwc, uint32_t *cl, uint32_t *wl);
 /* The packet that is a program's upload: taken by its address once it is known; 0: another packet, nothing done */
 uint32_t dc_vu1_prog(const uint32_t *w, uint32_t qwc);

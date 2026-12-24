@@ -919,10 +919,10 @@ stick is pushed, one run each. Updates paired by their number since the end of t
 | stage | pairs | before | after | difference | vertices before / after |
 |---|---|---|---|---|---|
 | 171 (0x54) | 53 | 66.8 | 63.8 | -3.0 +-1.0 | 16,282 / 16,281 |
-| 174 (0x57, Egg Dragoon) | 35 | 292.0 | 162.7 | -129 +-7 (single pairs -89 to -174) | 19,423 / 14,843 |
+| 174 (0x57, Egg Dragoon) | 36 | 290.7 | 164.1 | -127 +-6.5 (single pairs -82 to -163) | 19,402 / 14,850 |
 
-174 is not a like-for-like pair: the stick was pushed 17 updates apart. Per 1,000 vertices it is 14.9 -> 10.9 ms (-78 ms at 19,400 vertices), the cautious end, since strips leave out
-parts outside the view. Most of it is not the kernel but the clipping of strips that cross the near plane, which the kernels hand on one by one (sd_near 299 -> 7 calls an update,
+174: no stick in either run, measured from update 4,602 / 4,626 on; in all 36 pairs the two state words of the cache simulator's update log are equal. The strips leave out parts
+outside the view, so fewer vertices reach the PVR (a first pair with the stick pushed 17 updates apart gave -129). Most of it is not the kernel but the clipping of strips that cross the near plane, which the kernels hand on one by one (sd_near 299 -> 7 calls an update,
 lib_path 21.5 -> 0.7 ms, sd_d8dd38e2 1,012 -> 109 calls); a cost estimate from vertices x kernel cycles (-32 ms) misses it. Disc data: AFS 206,440,448 -> 206,376,960 bytes.
 154 (0x4B) not measured: that stage does not finish loading on the disc before either.
 
@@ -945,3 +945,27 @@ Quads with all corners at w <= 0 get no packet: 8 of 47 an update at EGB. Size 0
 (0x102DC0, 1.0 ms at EGB in the op1 trace, 3.7 calls an update).
 Fault on the way: `float m[16]` on the stack handed to dc_ds_mul, which rounds addresses down to 16 (as lqc2 does); the SH-4 stack is not aligned to 16, the host's was: host tests passed, quads
 were misplaced on the console. Locals for such routines need alignment by hand or aligned(16); `SH4=1 tests/asm_c/test_particle.sh` runs the comparison on the SH-4.
+
+## hw-quad (2026-12-24): a particle's quad as one packet, drawn without the VU1 kernels (dc_quad.c). NOT measured on a build yet
+Trace replay (EGB window hs5, f1745fb99: instructions + 19 x I-misses, no data misses), VIF side of one single-quad packet, start of its batch to the next one's: 10,400 cycles (median of 165),
+some 55 an update then, 39 since hw-gif drops those behind the eye. Its colours and uv come as V4-32, which the stream handlers do not take: every quad ran its noted init, built the
+kernel constants and went through the general batch.
+Now pt_draw (layout 4) sends matrix, program start and vertices in one DMA tag; dc_vu1.c quad_packet knows it by its codes, dc_quad_draw writes the four entries. Near plane, beyond the clipper's window, back
+faces, other states: the same codes through the kernels, as before. Expected -1.5 ms at Egg Base (estimate, no run).
+Host: tests/vu1/quad_eq.sh (153,000 quads: entry words equal, u v within 5e-7), tests/asm_c/test_particle.sh (the one packet = the original's three in a row).
+
+## hw-pgo (2026-12-24): never-run blocks moved to the end of their function, not merged
+GCC plugin tools/gccplugin/blkpack.cc, list src/mem/blocks.txt; how it works: docs/BUILD_PERF.md "Rare blocks". Base ea37a7c31, PROF=1 NOSTATS=1, console cost model, frame skip off, one run each.
+Built with the function order of the base, which was tuned to the old function sizes. Dragon Road, `bench:run_start@0;updates=300`, 293 bit-equal pairs, ms per update:
+
+| base -> 1,915 functions packed | mean | median |
+|---|---|---|
+| busy (55.66 -> 54.06) | -1.60 +- 1.05 | -0.40 +- 0.27 |
+| game thread | -0.38 | -0.10 +- 0.08 |
+| I-cache stall | -0.03 | +0.04 |
+
+5 updates in which the two runs did different amounts of work make 0.87 ms of the mean; the 57 pairs with nearly equal instruction counts are 0.26 +- 0.11 ms slower.
+Measured without a new function order it gains nothing that counts. Whether it gains with a new order was not tested: only the simulator's estimate exists (order + blocks -3.9 / -1.8 / -2.6 ms at
+Dragon Road / 0x3C / tutorial, the order alone -1.8 / -0.4 / -1.1). The packed code takes 3 KiB more of the pinned head (28 KiB free, 31 before).
+blkcheck.py (symbolic comparison of old and new code) left 117 of the 1,915 functions with notes; they are off the list, which now holds 1,798. That list was built, but neither checked again nor timed.
+Not run: the 0x3C pair, deltatest with the plugin. The tutorial pair was still running when this was written.

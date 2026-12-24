@@ -91,6 +91,7 @@ $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 SHZ_CFLAGS = -isystem third_party/sh4zam/include -DNDEBUG
 build/obj/platform/dc_memfast.o: KOS_CFLAGS += $(SHZ_CFLAGS) -fno-builtin -fno-tree-loop-distribute-patterns
 build/obj/platform/dc_ee_math.o build/obj/platform/dc_strip.o: KOS_CFLAGS += $(SHZ_CFLAGS)
+build/obj/platform/dc_quad.o: KOS_CFLAGS += -Os -Isrc/pvr   # as dc_strip.o: 2.2 KB, not 2.7
 build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
 build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
 build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
@@ -166,7 +167,7 @@ GAME_WRAPS += func_00508660
 # and the Werehog radar: its full-screen window mask and its parts scissored to the window (src/platform/dc_gspacket.c)
 GAME_WRAPS += func_004E4930 func_004E5E40
 # and the draw distance: far x 0.75 at the NN perspective matrix 0x521160, the NN clip/cull far 0x5290F0 and the camera fog 0xF62A0
-GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0
+GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0 func_0029DF20
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
 # game heap best-fit search + frees against a native free-list shadow (no header reads in the walk), heap inits drop
 # it: src/mem/dc_heapshadow.c (the frees go through dc_heaprel.c's wraps above)
@@ -550,6 +551,9 @@ test-host: th-drawsub
 # particle draw preparation and update (src/platform/dc_particle.c) == the translated originals
 th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh
 test-host: th-particle
+# its quad packet drawn without the VU1 kernels (src/platform/dc_quad.c) == the kernels' TA entries; needs the host objects of tests/vu1/Makefile
+th-quad: ; if ls build-vu1/obj/vu1_gen_*.o >/dev/null 2>&1; then sh tests/vu1/quad_eq.sh; else echo "quad_eq: SKIP (no build-vu1/obj)"; fi
+test-host: th-quad
 # NN view culling native exact replacements (src/platform/dc_nncull.c) == the translated originals
 th-nncull:
 	sh tests/asm_c/test_nncull.sh

@@ -124,10 +124,11 @@ def lit(p, c, t, fmt):
         o += [u, p[12 * i:12 * i + 12], n, bytes(2)]
     return b''.join(o)
 
-def skin(data, bone1):
+def skin(data, bone1, color=0):
     """skinned mesh packet (vertex list flags 0x11: two bones, 0x31: one) -> packet of DC_NM1_SKIN records, None = not one:
     header (the grid's first word: the bones used, bit by bit), a word per batch (vertices, strip starts), 28 bytes a vertex: u16 byte offsets
-    64 b of bones B and A (the same: one bone), position, s16 uv / 2048, s16 unit normal / 32767, u16 weight of B / 65535"""
+    64 b of bones B and A (the same: one bone), position, s16 uv / 2048, s16 unit normal / 32767, u16 weight of B / 65535
+    color (flags 0x12, 0x32; format + TA): in the normal's place the colour as in DC_NM1_TA records and a u16, the smallest GS alpha of the batch"""
     w = struct.unpack('<%dI' % (len(data) // 4), data); p, st, bones, top = 0, [], 0, 0x200
     while any(w[p:]):
         while w[p] == 0: p += 1
@@ -142,12 +143,21 @@ def skin(data, bone1):
         for i in range(n):
             q = p + 12 * i; f = struct.unpack_from('<10f', data, 4 * q)
             wt, b, a = (1.0, w[q + 3], w[q + 3]) if bone1 else (f[3], w[q + 10], w[q + 11])
-            if (a | b) & 3 or max(a, b) > 108 or not 0 <= wt <= 1 or not all(map(math.isfinite, f[:3] + f[4:7] + f[8:])): return None
+            if (a | b) & 3 or max(a, b) > 108 or not 0 <= wt <= 1 or not all(map(math.isfinite, f[:3] + f[8:])): return None
             wt = int(wt * 65535 + 0.5); a = b if wt == 65535 else a; b = a if wt == 0 else b
-            l = math.sqrt(sum(x * x for x in f[4:7])); uv = [int(math.floor(x * 2048 + 0.5)) for x in f[8:10]]
-            if l < 1e-6 or max(map(abs, uv)) > 32767: return None
+            uv = [int(math.floor(x * 2048 + 0.5)) for x in f[8:10]]
+            if max(map(abs, uv)) > 32767: return None
+            if color:
+                c = w[q + 4:q + 8]                          # integers R G B A, the GIF packet's: a byte of each
+                if max(c) > 255 or c[3] > 0x80: return None
+                n6 = bytes(min(255, 2 * c[k]) for k in (2, 1, 0, 3)) + bytes((c[3], 0))
+            else:
+                if not all(map(math.isfinite, f[4:7])): return None
+                l = math.sqrt(sum(x * x for x in f[4:7]))
+                if l < 1e-6: return None
+                n6 = struct.pack('<3h', *[int(math.floor(x / l * 32767 + 0.5)) for x in f[4:7]])
             bones |= 1 << a // 4 | 1 << b // 4
-            r.append(struct.pack('<2H3f2h3hH', 16 * b, 16 * a, *f[:3], *uv, *[int(math.floor(x / l * 32767 + 0.5)) for x in f[4:7]], wt))
+            r.append(struct.pack('<2H3f2h', 16 * b, 16 * a, *f[:3], *uv) + n6 + struct.pack('<H', wt))
         p += 12 * n; top ^= 0x200
         while w[p] == 0: p += 1
         if w[p] != 0x17000000: return None
@@ -160,9 +170,12 @@ def skin(data, bone1):
     out = []
     for x in g:
         n = starts = 0
+        if color:
+            z = bytes((min(v[24] for r in x for v in r), 0))
+            for r in x: r[:] = [v[:24] + z + v[26:] for v in r]
         for r in x: starts |= (1 << n) if n else 0; n += len(r)
         out.append(struct.pack('<I', n << 26 | starts))
-    b = bytearray(struct.pack('<8I', MAGIC, 0, len(g) | (SKIN | (BONE1 if bone1 else 0)) << 16, sum(map(len, st)), bones, 0, 0, 0))
+    b = bytearray(struct.pack('<8I', MAGIC, 0, len(g) | (SKIN | (BONE1 if bone1 else 0) | (TA if color else 0)) << 16, sum(map(len, st)), bones, 0, 0, 0))
     b += b''.join(out) + b''.join(v for r in st for v in r); b += bytes(-len(b) % 16)
     struct.pack_into('<I', b, 4, len(b) // 4)
     return bytes(b)
@@ -170,7 +183,7 @@ def skin(data, bone1):
 def packet(data, flags=0, repeat=False):
     """VIF1 mesh packet of a vertex list with these flags -> NM1 packet (bytes), None = not one.  A flags 6 list whose packet comes back with DC_NM1_TA
     is a flags 0xA list from then on"""
-    if flags in (0x11, 0x31): return skin(data, flags == 0x31)
+    if flags in (0x11, 0x31, 0x12, 0x32): return skin(data, flags & 0x20, flags & 2)
     w = struct.unpack('<%dI' % (len(data) // 4), data)
     r = parse(w)
     if r is None: return None
@@ -276,4 +289,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v9', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v11', convert)}

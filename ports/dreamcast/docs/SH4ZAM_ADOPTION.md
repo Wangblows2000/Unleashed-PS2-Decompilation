@@ -202,6 +202,20 @@ In a scene (Deck, 780beb498 against ac97e71be, tools/prof/ab.py --state, timing 
   kept for the second one (177 against 185, for 6 KB of .bss).
 - The boss programs with a uv matrix (82b9cf29, dc3bcfb6) go the same way: 184 -> 106 cycles an entry, the same words (--state 1; pool 23c9a630 both).
   stripbench's `total` does not show this: a translated program of the corpus moves by 35 - 60 cycles between the two (the window is 2.8 rounds, not whole ones), and the stub's memmove adds 15.
+- Final state (slices of 184 vertices a layer, matrices and constants kept between the slices of a mesh, all four skinned programs), 3caf59d24 against hw-c18 95d94d08f:
+
+| scene | game thread, median | busy, median | pairs |
+|---|---|---|---|
+| stage 0x2E | -15.9 +-0.65 ms | 213.5 -> 195.2 (window) | 33 |
+| boss mission 105 | -10.0 +-1.33 ms | 63.3 -> 51.4 (window) | 74, none bit-equal, 44 updates apart |
+| Dragon Road | -0.05 +-0.02 ms | -0.21 +-0.09 | 296 bit-equal |
+| Egg Base | +0.19 +-0.02 ms (I-cache -0.38, D-cache +0.50) | +0.01 +-0.14 | 146 bit-equal |
+| night fight 0x37 | no comparable pairs | | |
+
+  The base already had the environment-map programs in one pass (skin_env).  Egg Base's +0.19 was not traced (runs +0.22, dc_strip_n +0.18, D-cache).  4d628250f (matrices made again when the target's scale or offset
+  changed) came after these discs: tests only, no run of the game.
+- Read on 2026-12-24, no go below 1 ms in total: dc_skin_n 25 -> 21, dc_skin_p by FSRRA 32 -> 28, planes by FIPR + FSRRA, mc_next / nc_sphere: together about 0.3 ms
+  at Dragon Road / Egg Base, 0.9 at 0x4E (estimates).
 
 Rejected: Matrix4_Multiply 0.1 (game state, exact only); mc_planes 0.15; memcpy size floors 0.05; the P0 guard of dc_memfast.h stays (PREF
 on a UTLB miss does nothing, so the copy would only lose its prefetch, but MOVCA.L does fault); FIPR / FTRV / FSRRA / FSCA in physics,

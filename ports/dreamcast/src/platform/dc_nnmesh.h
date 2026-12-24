@@ -39,6 +39,8 @@ typedef struct dc_nnmesh_pk { uint32_t ns; uint16_t q[3], r, rs, z; } dc_nnmesh_
 /* DC_NM1_SKIN: the header's grid[0] is the set of bones used (bit b), then a word ns per batch, then the vertices: */
 typedef struct dc_nm1_sk { uint16_t b, a; float p[3]; int16_t uv[2], n[3]; uint16_t w; } dc_nm1_sk_t;   /* position = (1 - w / 65535) M[a] p + w / 65535 M[b] p; a, b: 64 x bone (the same:
                                                                                              * one bone); uv / 2048; n: a unit normal x 32767 */
+/* with DC_NM1_TA (flags 0x12, 0x32: vertex colours, no light): n[0..1] = the colour as DC_NM1_TA's, n[2] = the smallest GS alpha byte of the batch */
+static inline uint32_t dc_nm1_sk_col(const dc_nm1_sk_t *const r) { return (uint16_t)r->n[0] | (uint32_t)(uint16_t)r->n[1] << 16; }
 typedef char dc_nm1_sizes[sizeof(dc_nm1_sk_t) == 28 && sizeof(dc_nm1_t) == 32 && sizeof(dc_nnmesh_pk_t) == 16 ? 1 : -1];
 
 static inline int dc_nnmesh_is(const uint32_t *w, const uint32_t nwords) {
