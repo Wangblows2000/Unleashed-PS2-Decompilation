@@ -1,6 +1,6 @@
 """CFG + pipeline-source resolution for one VU1 chunk (used by vu1c.py).
 
-Model: one instruction pair issues per cycle, no stall modelling.  Flag/Q/P results become visible 'lat' cycles after the
+Model: one instruction pair issues per cycle; mac_sources also counts the waits for a VF result, sources does not.  Flag/Q/P results become visible 'lat' cycles after the
 issuing pair.  A reader sees the most recent writer that completed on each path; a path reaching the chunk start
 yields ENTRY (state carried in from the previous microprogram run)."""
 from vu1dec import *
@@ -19,6 +19,29 @@ ENTRY = -1
 
 def writes_mac(p):
     return p['up']['op'] in MACW
+
+
+def vf_lanes(p):
+    """-> (read, written) sets of (VF register, lane) of a pair; VF0 never waits."""
+    R = set(); W = set(); u = p['up']; l = p['lo']; op = u['op']
+    L = lambda d: [c for c in range(4) if d['dest'] & (8 >> c)]
+    if op in ('itof', 'ftoi', 'abs'): R |= {(u['fs'], c) for c in L(u)}; W |= {(u['ft'], c) for c in L(u)}
+    elif op == 'clip': R |= {(u['fs'], c) for c in range(3)} | {(u['ft'], 3)}
+    elif op not in ('nop', '?'):
+        R |= {(u['fs'], c) for c in L(u)}
+        if u['src2'] == 'ft': R |= {(u['ft'], c) for c in L(u)}
+        elif u['src2'].startswith('bc'): R.add((u['ft'], 'xyzw'.index(u['src2'][2])))
+        if not u.get('acc'): W |= {(u['fd'], c) for c in L(u)}
+    op = l['op']
+    if op == 'move': R |= {(l['fs'], c) for c in L(l)}
+    elif op == 'mr32': R |= {(l['fs'], (c + 1) & 3) for c in L(l)}
+    elif op in ('sq', 'sqi', 'sqd'): R |= {(l['fs'], c) for c in L(l)}
+    elif op in ('mtir', 'esqrt', 'ersqrt', 'ercpr', 'esin', 'eatan', 'eexp'): R.add((l['fs'], l['fsf']))
+    elif op in ('esadd', 'ersadd', 'eleng', 'erleng', 'eatanxy', 'eatanxz', 'esum'): R |= {(l['fs'], c) for c in range(4 if op == 'esum' else 3)}
+    if op in ('div', 'rsqrt'): R.add((l['fs'], l['fsf']))
+    if op in ('div', 'rsqrt', 'sqrt'): R.add((l['ft'], l['ftf']))
+    if op in ('move', 'mr32', 'lq', 'lqi', 'lqd', 'mfir', 'mfp'): W |= {(l['ft'], c) for c in L(l)}
+    return {x for x in R if x[0]}, {x for x in W if x[0]}
 
 
 def target(i, p):
@@ -74,3 +97,28 @@ class Flow:
                     elif (p, dd) in S: new |= S[(p, dd)]
                 if len(new) != len(cur): S[(n, d)] = new; ch = True
         return {r: S[(r, 0)] for r in readers if (r, 0) in S}
+
+    def mac_sources(s, readers, back=10):
+        """sources() for the MAC flags with the waits for VF results counted (result + 4 cycles, per lane): a pair that waits issues
+        later and sees a newer flag. The VU0 program relies on it (`add.x vf0, vf4, vf4` before a flag test only waits)."""
+        rw = {}; out = {}
+        old = s.sources(lambda p: 4 if writes_mac(p) else 0, 4, [n for n in s.succ if n[0] < len(s.P)])
+        def one(path):   # path: nodes, oldest first, the reader last
+            ready = {}; t = -1; T = []
+            for n in path:
+                if n[0] not in rw: rw[n[0]] = vf_lanes(s.P[n[0]])
+                R, W = rw[n[0]]; t = max([t + 1] + [ready.get(x, 0) for x in R]); T.append(t)
+                for x in W: ready[x] = t + 4
+            for k in range(len(path) - 2, -1, -1):
+                if writes_mac(s.P[path[k][0]]) and T[k] + 4 <= t: return {path[k][0]}
+            return None
+        for r in readers:
+            if r not in old: continue
+            res = set(); st = [[r]]
+            while st:
+                path = st.pop(); ps = s.pred.get(path[0], [])
+                if path[0] == (0, -2) or not ps or len(path) > back:
+                    res |= one(path) or (old[r] if len(path) > back else {ENTRY} if path[0] == (0, -2) else set())   # no way in: nothing
+                if len(path) <= back: st += [[p] + path for p in ps]
+            out[r] = res
+        return out

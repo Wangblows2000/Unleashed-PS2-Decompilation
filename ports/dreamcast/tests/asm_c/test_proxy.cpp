@@ -346,6 +346,11 @@ static void world(u32 seed, int steps) {
 if (B[i].in) vcall(SAP, 0x24, B[i].e + 0x24, vecs[1]);
                 else { const u32 bx = al(32); boxof(B[i], bx); vcall(SAP, 0x1C, B[i].e + 0x24, bx, vecs[0]); }
                 B[i].in = !B[i].in; dispatch();
+                if (!B[i].in && rnd() % 2) {   /* ... or is put elsewhere at once: as many objects as before when the next ray comes */
+                    near3(pos, 6, B[i].c); setpos(B[i].e, B[i]); newvecs();
+                    const u32 bx = al(32); boxof(B[i], bx); vcall(SAP, 0x1C, B[i].e + 0x24, bx, vecs[0]);
+                    B[i].in = true; dispatch(); near3(pos, 5.0f, q); near3(q, 20.0f, to); ray(q, to, L_RAY);
+                }
             }
         }
     }

@@ -159,7 +159,7 @@ pack. Residency, identity, disc and RAM follow from that.
   - Why the source can not have changed: leaf data is written once by the asset load, before its address reaches the game;
     other data there has another stub or none; pages that move or are compressed keep address and bytes; CLUTs the game
     animates have another source address, or overwrite the stub.
-  - A packet found once is known by its address (hw-upl 2026-12-24; `pk`, 256 entries of 8 bytes) and not compared again. The game writes a
+  - A packet found once is known by its address (hw-upl 2026-12-24; `pk`, 1024 entries of 8 bytes) and not compared again. The game writes a
     texture's packet once, when it makes the texture list, and calls the same memory every update; later only `func_00539180` changes
     it, and only the destination addresses. Read every time: the tag, both BITBLTBUF words, the first source address. An entry ends when
     the packet is written again (`func_00534AB0`, `func_00535080`: ld --wrap, `src/platform/dc_uplpk.c`), when its memory is freed or its heap laid

@@ -21,7 +21,7 @@ D=build-vu1/sb/src_$1; rm -rf $D; mkdir -p $D; cp src/platform/*.[chS] $D/ 2>/de
 e() { local n=$1; shift; local c=$(md5sum < $D/$n); sed -i "$@" $D/$n; [ "$c" != "$(md5sum < $D/$n)" ] || { echo "stripbreak: $n: nothing to break"; exit 1; }; }
 case $1 in
 attr) e dc_strip.c 's/c->vb = S.uv\[3\] \* k->va + k->vb;/c->vb = S.uv[3] * k->va + k->vb + 0.05f;/'
-      e dc_strip.c 's/S.fog\[0\]) \* 16777216.0f - 4096.0f;/S.fog[0] - 20.0f) * 16777216.0f - 4096.0f;/'
+      e dc_strip.c 's/f24\[3\]) \* 16777216.0f - 4096.0f;/f24[3] - 20.0f) * 16777216.0f - 4096.0f;/'
       e dc_strip.c 's/(j < 3 ? 0x1p23f : 0x1p24f);/(j < 3 ? 0x1p23f : 0x1p24f) * (i == 0 ? 0.9f : i == 1 ? 0.8f : i == 2 ? 0.7f : 1.0f);/' ;;
 watch) e dc_vu1.c 's/last >= 1008)/last >= 1016)/' ;;
 guard) e dc_strip.c 's/ | (S.gz ^ (v)->mem\[506\].u\[2\]) | (S.gw ^ (v)->mem\[506\].u\[3\])//'
