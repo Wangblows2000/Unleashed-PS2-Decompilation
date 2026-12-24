@@ -149,6 +149,7 @@ GAME_WRAPS += func_0047DB50 func_0047DB40 func_00453DA0   # options 'Frame Skip'
 GAME_WRAPS += func_0040E680 CPadInfo_SqDispatch0031C860   # cutscene skip on Start (movie first viewing; talk fast-forward): src/platform/dc_cutskip.c
 GAME_WRAPS += func_0066E500   # scePadRead: tells the pad server what the game has seen (button latch): src/platform/dc_padread.c, dc_padlatch.h
 GAME_WRAPS += func_001F5A30 SquirrelObject_CompileScript   # script object left unwritten by a failed script: null object (func_001F5920 is a link-script alias): src/platform/dc_sqresult.c
+GAME_WRAPS += func_00500E10   # the game's vblank wait, unchanged: timed for Auto frame skip (src/pvr/dc_gfx_policy.c)
 GAME_WRAPS += func_00534AB0 func_00535080   # texture upload packet written: no longer known by its address: src/platform/dc_uplpk.c
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
@@ -499,6 +500,9 @@ test-host: th-padlatch
 # Options 'Frame Skip' row (src/platform/dc_fskip_menu.c): one step per Left / Right tap, however short
 th-fskiptap: ; sh tests/input/test_fskip_tap.sh
 test-host: th-fskiptap
+# Auto frame skip (src/pvr/dc_gfx_policy.c): the game's vblank wait is not work
+th-fskipauto: ; sh tests/pvr/test_fskip_auto.sh
+test-host: th-fskipauto
 # CRI ring chunk queue (src/platform/dc_rna.c): full queue, no chunk lost
 th-rnafull: ; sh tests/aica/host_rna_full.sh
 test-host: th-rnafull
