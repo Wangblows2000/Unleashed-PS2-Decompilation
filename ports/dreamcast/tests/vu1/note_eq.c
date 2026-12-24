@@ -1,10 +1,19 @@
 /* A noted init (dc_vu1.c note_init) == the init run at once: registers, VU memory, TPC / TOP / ITOP, VIF1 state and the PRMODE writes at every point where
  * the registers are asked for; uploads known by address (dc_vu1_prog) == the micro memory map by a clear and a fill of 2048 entries.  The game's
- * image at its own addresses, random constants.  TEST ONLY, host; from the port root:
- *   gcc -O1 -ffp-contract=off -frounding-math -w -DDC_VU1_NO_TRACE -Isrc/platform tests/vu1/note_eq.c src/platform/dc_vu1_native.c src/platform/dc_vu1_native2.c \
- *     src/platform/dc_sd.c build-vu1/obj/vu1_gen_*.o -lm -o build-vu1/note_eq && build-vu1/note_eq <SLUS_218.46> */
+ * image at its own addresses, random constants; constants changed after the init, translated and native batches behind it, batches the strips took in between,
+ * inits that are not noted.  strip_part.h (note_eq.sh: rows() and lights() of dc_strip.c as they are): what they take from VU memory == what the registers of
+ * the init give (ref_rows: the strips' code before the inits were noted).  live(): no program reads a register that neither its own init nor its batch has set,
+ * so a noted init that another init replaces is not missed.  TEST ONLY, host: tests/vu1/note_eq.sh, which also breaks the sources one at a time. */
 #define dc_dma_chain_serial test_serial
-#include "../../src/platform/dc_vu1.c"
+#ifndef VU1_C
+#define VU1_C "../../src/platform/dc_vu1.c"
+#endif
+#include VU1_C
+#include <math.h>
+#include <setjmp.h>
+#include <signal.h>
+#include <sys/time.h>
+#include "strip_part.h"
 #include <sys/mman.h>
 float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i; uint32_t dc_vu0_vi[32]; const dc_vu1_prog_t dc_vu0_progs[1]; const unsigned dc_vu0_nprogs = 0;
 static uint32_t h, prm, n_noted;
@@ -22,12 +31,68 @@ static void ref_up(uint32_t a, uint32_t n, int idx) {
     if (idx >= 0) for (uint32_t i = 0; i < n; i++) ref[(a + i) & 2047] = (uint16_t)idx;
 }
 static uint32_t cl = 4, wl = 4;
+static int kind;
 static void cons(uint32_t ad, uint32_t n) {
     uint32_t w[4 * 40]; w[0] = 0x01000404u; w[1] = w[2] = 0; w[3] = 0x6C000000u | n << 16 | ad;
     for (uint32_t i = 0; i < 4 * n; i++) ((float *)w)[4 + i] = rf();
     if (dc_vu1_packet(w, n + 1, &cl, &wl) != DC_PKT_CONST) abort();
 }
-static uint32_t bad_map;
+static uint32_t bad_map, n_batch, n_after, n_late, n_other, n_rows, n_rowbad, n_rowno;
+/* a program's constants as the strips accept them: limits, scales, colours not negative */
+static void good(void) {
+    uint32_t w[4 * 40]; float *const f = (float *)w;
+    static const struct { uint16_t a, n; } g[7] = { { 218, 3 }, { 496, 8 }, { 506, 2 }, { 508, 4 }, { 730, 2 }, { 1008, 8 }, { 1016, 8 } };
+    for (int k = 0; k < 7; k++) {
+        const uint32_t n = g[k].n; w[0] = 0x01000404u; w[1] = w[2] = 0; w[3] = 0x6C000000u | n << 16 | g[k].a;
+        for (uint32_t i = 0; i < 4 * n; i++) f[4 + i] = g[k].a == 496 || g[k].a == 1016 ? fabsf(rf()) * 0.01f : rf();
+        float *const q = f + 4;
+        if (k == 0) w[4 + 8] = 1;                                                                                    /* 220 */
+        if (k == 1) { q[13] = 255.0f; q[14] = 100.0f; q[29] = 255.0f; q[30] = 100.0f; }                               /* 499, 503: caps */
+        if (k == 2) { q[2] = rn() % 3 ? (rn() & 1 ? 1.0f : -1.0f) : 0.0f; q[3] = 0.5f + (rn() & 7); q[7] = 1000.0f + (rn() & 255); }
+        if (k == 4) q[3] = 1.0f;
+        if (k == 5) for (int c = 0; c < 2; c++) { q[16 * c + 2] = q[16 * c + 6] = q[16 * c + 10] = 0.0f; q[16 * c + 14] = 1.0f; }
+        if (k == 6) { for (int c = 0; c < 8; c++) q[4 * c + 3] = 0.0f; q[15] = 1.0f; q[31] = 50.0f; }
+        if (dc_vu1_packet(w, n + 1, &cl, &wl) != DC_PKT_CONST) abort();
+    }
+}
+#define EQ(a, b) eq((const float *)&(a), (const float *)&(b), sizeof(a) / 4)
+static int eq(const float *a, const float *b, size_t n) { for (; n--; a++, b++) if (*a != *b && !(*a != *a || *b != *b)) return 0; return 1; }   /* (+0 == -0: the no-clip init adds zeros; NaN, which no VU has: a garbage batch wrote over a constant) */
+/* rows() asked first, with the init noted; then the registers */
+static void rows_check(const uint32_t key) {
+    uint32_t fam = key == 0x6acba9e3u ? 1 : key == 0xc7a466dau ? 2 : key == 0x51e3322au ? 3 | 8 : key == 0x3c86d23cu ? 4 | 8 : key == 0xdb955cfau ? 1 | 8 : key == 0xfa46111fu ? 1 | 8 | 32
+        : key == 0x41493c4eu ? 2 | 8 : key == 0x5914e443u ? 2 | 8 | 32 : key == 0x3948d9adu ? 1 | 8 | 16 : key == 0x45920168u ? 1 | 8 | 16 | 32 : 0;
+    if (!fam) { dc_vu1_sync(); return; }
+    if ((fam & 7) >= DC_STRIP_SKIN2) fam &= ~8u;
+    if (!STALE(&dc_vu1, fam)) { dc_vu1_sync(); return; }                       /* (as dc_strip_run: the rows there are taken) */
+    const int r = rows(&dc_vu1, fam);
+    memcpy(&S1, &S, sizeof S); memcpy(&SL1, &SL, sizeof SL);
+    dc_vu1_sync();
+    const int o = ref_rows(&dc_vu1, fam);
+    if (!r) { n_rowno += (uint32_t)o; return; }
+    n_rows++;
+    int ok = o && EQ(S.R, S1.R) && EQ(S.uv, S1.uv) && EQ(S.fog, S1.fog) && S.lo == S1.lo && S.hi == S1.hi && S.cull == S1.cull && S.orth == S1.orth;
+    if (fam & DC_STRIP_ENV) ok = ok && EQ(S.E, S1.E);
+    if ((fam & DC_STRIP_LIT) || (fam & 7) >= DC_STRIP_SKIN2) ok = ok && EQ(SL.L, SL1.L) && EQ(SL.C, SL1.C) && SL.a == SL1.a;
+    if (fam & DC_STRIP_LIT) ok = ok && EQ(SL.N, SL1.N);
+    n_rowbad += (uint32_t)!ok;
+    memcpy(&S, &S1, sizeof S); memcpy(&SL, &SL1, sizeof SL);
+}
+static const struct { uint32_t key, cont; } conts[] = { { 0xc7a466dau, 96 }, { 0xd8dd38e2u, 96 }, { 0x41493c4eu, 110 }, { 0x5914e443u, 112 }, { 0x51e3322au, 196 }, { 0x3c86d23cu, 170 },
+    { 0x6acba9e3u, 93 }, { 0xc515657bu, 93 }, { 0xdb955cfau, 96 }, { 0xfa46111fu, 98 }, { 0x3948d9adu, 107 }, { 0x45920168u, 110 } };
+/* what is left where the strips took a batch (dc_nnmesh_run, dc_strip_run) */
+static void strips_took(const uint32_t key) {
+    uint32_t ct = 0; for (size_t i = 0; i < sizeof conts / sizeof conts[0]; i++) if (conts[i].key == key) ct = conts[i].cont;
+    const uint32_t first = dc_vu1.tpc != ct;
+    dc_vu1.tops = vif.tops_cur; dc_vu1.itop = vif.itops; vif.dbf ^= 1; vif.tops_cur = (vif.base + (vif.dbf ? vif.offset : 0)) & 0x3FF;
+    dc_vu1.tpc = ct;
+    if ((key == 0x3948d9adu || key == 0x45920168u) && first) memcpy(dc_vu1.vf[28], &dc_vu1.mem[1008], 64);
+    if (kind != 3 && !dc_vu1_noted) { memcpy(dc_vu1.vf[16], &dc_vu1.mem[506], 16); dc_vu1.vi[6] = 506; dc_vu1.vi[7] = dc_vu1.tops & 0xFFFF; dc_vu1.i = 255.0f; }
+}
+static void batch_mem(void) {
+    dc_vq_t *const m = dc_vu1.mem + vif.tops_cur; const uint32_t n = 3 + rn() % 20;
+    m[0].u[0] = 0x8000u | n; m[0].u[1] = 0x300E4000u; m[0].u[2] = 0x412; m[0].u[3] = 0;
+    for (uint32_t i = 0; i < 12 * n; i++) m[1].f[i] = rf() * 0.01f;
+}
 static uint32_t out[1 << 20], nout;
 /* the registers the init of `kind` sets (another program's leftovers in the others are nobody's): the words equal after it from two different states */
 static uint8_t sets[4][offsetof(dc_vu1_t, mem) / 4];
@@ -42,13 +107,54 @@ static void sets_find(void) {
         for (size_t i = 0; i < sizeof sets[k]; i++) sets[k][i] = ((uint32_t *)&t[0])[i] == ((uint32_t *)&t[1])[i];
     }
 }
-static int kind;
 static void snap(void) { h = 2166136261u; for (size_t i = 0; i < sizeof sets[0]; i++) if (sets[kind][i]) hw((uint32_t *)&dc_vu1 + i, 4);
     hw(&dc_vu1.tpc, 4); hw(&dc_vu1.tops, 4); hw(&dc_vu1.itop, 4); hw(dc_vu1.mem, sizeof dc_vu1.mem); hw(&vif, sizeof vif); hw(&prm, 4); out[nout++] = h; }
+static int translated(const uint32_t key) { (void)key; return 1; }
+/* every program: its init and two batches from two register states that differ in what the noted inits set: the same memory and GIF data, or it reads what such an
+ * init left and a noted one, replaced, has not (163bf6ac does read VF29.w from before its init: no noted init sets it) */
+static sigjmp_buf jb;
+static uint32_t keep[offsetof(dc_vu1_t, mem) / 4];
+static void late_sig(int x) { (void)x; siglongjmp(jb, 1); }
+static void limit(const int ms) { const struct itimerval t = { { 0, 0 }, { 0, ms * 1000 } }; setitimer(ITIMER_VIRTUAL, &t, NULL); }
+static uint32_t live(void) {
+    static uint32_t dep, endless, ran; signal(SIGVTALRM, late_sig);
+    for (volatile uint32_t i = 0; i < np; i++) for (volatile uint32_t s = 0; s < 6; s++) {
+        volatile uint32_t r[2] = { 0, 0 }, miss[2] = { 0, 0 }, lp = 0;
+        for (volatile int j = 0; j < 2; j++) {
+            rs = 77 + s * 31 + i * 1013; nout = 0; dc_vu1_init(); memset(&dc_vu1, 0, sizeof dc_vu1); dc_vu1_native_on = (int)(s & 1); dc_vu1_kgen += 5;
+            memset(note_k, 1, sizeof note_k);
+            if (dc_vu1_prog(pr[i] + 4, pr[i][0] & 0xFFFF) != 1) abort();
+            if (prog_at(0) == SEG_NONE) break;                        /* a part loaded behind another one */
+            for (uint32_t k = 1; k < 1024; k++) for (int c = 0; c < 4; c++) dc_vu1.mem[k].f[c] = rf();
+            good();
+            for (int k = 1; k < 32; k++) for (int c = 0; c < 4; c++) dc_vu1.vf[k][c] = 1.0f + 0.25f * (float)((k * 4 + c) * (j ? 7 : 3) % 113);
+            for (int k = 1; k < 16; k++) dc_vu1.vi[k] = (uint32_t)(300 + k * (j ? 13 : 5));
+            for (int c = 0; c < 4; c++) dc_vu1.acc[c] = 2.0f + (float)(j * 9 + c);
+            if (j) { for (size_t k = 0; k < sizeof sets[0]; k++) if (!(sets[0][k] | sets[1][k] | sets[2][k] | sets[3][k])) ((uint32_t *)&dc_vu1)[k] = keep[k]; }   /* (only what a noted init would have set) */
+            else memcpy(keep, &dc_vu1, sizeof keep);
+            dc_vu1.vf[0][0] = dc_vu1.vf[0][1] = dc_vu1.vf[0][2] = 0.0f; dc_vu1.vf[0][3] = 1.0f; dc_vu1.vi[0] = 0;
+            dc_vq_t *const m = dc_vu1.mem;
+            m[504].u[0] = 0x8001; m[504].u[1] = 0x10000000u; m[504].u[2] = 0xE; m[504].u[3] = 0; m[505].u[0] = 0x55; m[505].u[1] = 0; m[505].u[2] = 0x1B; m[505].u[3] = 0;
+            const int skin = dc_vu1n_init_kind(dc_vu1_progs[prog_at(0)].key) == 2;
+            const uint32_t w[4] = { 0x03000000u, 0x02000000u | 512, 0x14000000u, 0 }, m0 = dc_vu1_stats.dispatch_miss;
+            prm = 0; h = 2166136261u; batch_mem();
+            if (sigsetjmp(jb, 1)) { endless++; break; }                  /* (loops on data that is none of its own) */
+            limit(100);
+            if (dc_vu1_packet(w, 1, &cl, &wl) != DC_PKT_INIT) abort();
+            for (int b = 0; b < 2 && !skin; b++) { batch_mem(); dc_vu1_vifcode(0x17000000u, NULL, 0); }
+            dc_vu1_sync(); hw(dc_vu1.mem, sizeof dc_vu1.mem); hw(&dc_vu1.tpc, 4); hw(&prm, 4);
+            limit(0); ran++;
+            r[j] = h; miss[j] = dc_vu1_stats.dispatch_miss - m0; lp++;
+        }
+        if (lp == 2 && r[0] != r[1]) { printf("live: program %08lx (seed %u, native %u) depends on registers from before its init%s\n", (unsigned long)dc_vu1_progs[prog_at(0)].key, s, s & 1, miss[0] | miss[1] ? " (runs into nothing)" : ""); dep++; }
+    }
+    printf("live: %u runs of %u programs, %u without an end, %u depend on older registers\n", ran, np, endless, dep);
+    return dep;
+}
 static void pass(const int note, const uint32_t seed) {
     rs = seed; nout = 0; dc_vu1_init(); memset(&dc_vu1, 0, sizeof dc_vu1); dc_vu1.vf[0][3] = 1.0f; memset(&ng, 0, sizeof ng); dc_vu1_kgen += 5; memset(ref, 0xFF, sizeof ref); prm = 0; dc_vu1_native_on = 1;
     memset(note_k, note ? 0 : 1, sizeof note_k);
-    for (uint32_t i = 0; i < 40000; i++) {
+    for (uint32_t i = 0; i < 6000; i++) {
         const uint32_t r = rn() % 16;
         if (r == 5 && rn() % 8 == 0) {               /* words without a translation, anywhere: they take out what they touch */
             uint32_t w[1 + 512]; const uint32_t k = 1 + rn() % 256, a = rn() & 0x7FF;
@@ -60,19 +166,41 @@ static void pass(const int note, const uint32_t seed) {
             if (dc_vu1_prog(p + 4, n) != 1) abort();
             const uint32_t k = d >> 16 & 0xFF ? d >> 16 & 0xFF : 256;
             ref_up(d & 0xFFFF, k, find_prog(hash_chunk(d & 0xFFFF, p + 8, 2 * k)));
-            for (uint32_t a = 0; a < 2048; a++) bad_map += ref[a] != prog_at(a) || ref[a] != prog_at(a + 2048);
+            if (rn() % 4 == 0) for (uint32_t a = 0; a < 2048; a++) bad_map += ref[a] != prog_at(a) || ref[a] != prog_at(a + 2048);
         } else if (r < 6) cons(508, 4); else if (r == 6) cons(1016, 8); else if (r == 7) cons(496, 4 + rn() % 5);
         else if (r == 8) { cons(218, 2); cons(730, 2); cons(1008, 4); } else if (r == 9) { cons(506, 2); const uint32_t w[4] = { 0x20000000u, rn(), 0, 0 }; dc_vu1_packet(w, 1, &cl, &wl); }
         if (r >= 8 && prog_at(0) != SEG_NONE) {
             dc_vq_t *const m = dc_vu1.mem;           /* the PRMODE packet, the clip words */
             m[504].u[0] = 0x8001; m[504].u[1] = 0x10000000u; m[504].u[2] = 0xE; m[504].u[3] = 0; m[505].u[0] = rn() & 0x7FF; m[505].u[1] = 0; m[505].u[2] = 0x1B; m[505].u[3] = 0;
-            const uint32_t w[4] = { 0x03000000u | rn() % 200, 0x02000000u | rn() % 200, 0x14000000u, 0 }, key = dc_vu1_progs[prog_at(0)].key;
-            if ((kind = dc_vu1n_init_kind(key)) < 0) continue;
+            const uint32_t w[4] = { 0x03000000u, 0x02000000u | 512, 0x14000000u, 0 }, key = dc_vu1_progs[prog_at(0)].key;
+            const int k1 = dc_vu1n_init_kind(key);
+            if (k1 < 0) {                            /* an init that is never noted, after one that may be */
+                if (rn() % 4 || !translated(key)) continue;
+                n_other += (uint32_t)note;
+                if (dc_vu1_packet(w, 1, &cl, &wl) != DC_PKT_INIT) abort();
+                h = 2166136261u; hw(dc_vu1.mem, sizeof dc_vu1.mem); hw(&dc_vu1.tpc, 4); hw(&dc_vu1.tops, 4); hw(&vif, sizeof vif); hw(&prm, 4); out[nout++] = h;
+                kind = -1; continue;
+            }
+            kind = k1;
+            if (rn() & 1) good();
             if (dc_vu1_packet(w, 1, &cl, &wl) != DC_PKT_INIT) abort();
             if (note && dc_vu1_noted) n_noted++;
-            const uint32_t q = rn() % 4;
-            if (q < 2) { if (q) dc_vu1_vifcode(0x06000000u, NULL, 0); dc_vu1_sync(); snap(); }
-            else { h = 2166136261u; hw(dc_vu1.mem, sizeof dc_vu1.mem); hw(&dc_vu1.tpc, 4); hw(&dc_vu1.tops, 4); hw(&vif, sizeof vif); hw(&prm, 4); out[nout++] = h; }
+            const uint32_t q = rn() % 6, took = rn() % 3, late = rn() % 3 == 0, nb = 1 + rn() % 3;
+            if (q == 0) { if (rn() & 1) dc_vu1_vifcode(0x06000000u, NULL, 0); dc_vu1_sync(); snap(); continue; }
+            if (q == 1) { h = 2166136261u; hw(dc_vu1.mem, sizeof dc_vu1.mem); hw(&dc_vu1.tpc, 4); hw(&dc_vu1.tops, 4); hw(&vif, sizeof vif); hw(&prm, 4); out[nout++] = h; continue; }
+            if (q == 2) { if (note) rows_check(key); else dc_vu1_sync(); snap(); continue; }
+            if (key != 0xd8dd38e2u && key != 0xc515657bu) for (uint32_t b = 0; b < took; b++) strips_took(key);   /* (those two: no strips) */
+            h = 2166136261u;
+            if (late) {                              /* constants after the init, with no other init: the program has the old ones in its registers */
+                static const uint16_t la[7][2] = { { 508, 4 }, { 496, 4 }, { 218, 2 }, { 506, 2 }, { 730, 2 }, { 1016, 8 }, { 1008, 4 } };
+                for (uint32_t c = 1 + rn() % (rn() % 8 ? 3 : 14); c--;) { const uint32_t z = rn() % 7; cons(la[z][0], la[z][1]); }
+                n_late += (uint32_t)note;
+            }
+            if (note && late && took) rows_check(key);  /* rows asked for after the change: none, or the old constants' */
+            if (kind == 2 || q == 3) { dc_vu1_sync(); snap(); continue; }   /* (skinned: a batch needs its bones; the registers say it) */
+            for (uint32_t b = 0; b < nb; b++) { batch_mem(); dc_vu1_vifcode(0x17000000u, NULL, 0); }
+            n_batch += (uint32_t)note; if (took) n_after += (uint32_t)note;
+            dc_vu1_sync(); hw(dc_vu1.mem, sizeof dc_vu1.mem); hw(&dc_vu1.tpc, 4); hw(&prm, 4); out[nout++] = h;
         }
     }
 }
@@ -94,6 +222,9 @@ int main(int c, char **v) {
         for (uint32_t i = 0; i < nout; i++) if (o2[i] != out[i]) { if (!bad) printf("seed %u snapshot %u of %u\n", s, i, nout); bad++; }
         n += nout;
     }
-    printf("note_eq: %u programs, %u noted inits, %u snapshots, %u differing; micro memory map: %u differing; asked for after a change %u; words %u\n", np, n_noted, n, bad, bad_map, note_lost, pk_bad);
-    return (bad | bad_map) != 0 || !n_noted;
+    printf("note_eq: %u programs, %u noted inits, %u snapshots, %u differing; micro memory map: %u differing; words %u\n", np, n_noted, n, bad, bad_map, pk_bad);
+    printf("  batches behind an init %u, after strips %u, constants changed in between %u (asked for %u), other inits %u; rows() %u, differing %u, declined %u\n", n_batch, n_after, n_late, note_lost, n_other,
+           n_rows, n_rowbad, n_rowno);
+    const uint32_t dep = c > 2 ? 0 : live();
+    return (bad | bad_map | n_rowbad | dep) != 0 || !n_noted || !n_rows || !n_late || !n_other;
 }

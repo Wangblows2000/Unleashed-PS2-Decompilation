@@ -48,17 +48,28 @@ static void tail_run(void);
  * dc_vu1_noted: its kind + 1 (dc_vu1_native.c dc_vu1n_init_regs).  Whoever reads registers calls note_run first.  dc_vu1_cnew: a constant changed since the
  * last init: memory no longer has what the registers have (dc_strip.c rows). */
 uint32_t dc_vu1_noted, dc_vu1_cnew;
-static uint32_t note_lost;                             /* asked for after its constants had changed, with no new init: not what the program had */
+static uint32_t note_lost;                             /* asked for after its constants had changed, with no new init */
+/* the constants a noted init read and that were written since: old values, oldest first (put_const); note_run runs the init on them */
+#define NOTE_UNDO 32
+static struct { uint32_t n, a[NOTE_UNDO]; dc_vq_t q[NOTE_UNDO]; } nu;
 static void note_run(void);
 #define NOTE_SYNC() do { if (__builtin_expect(dc_vu1_noted != 0, 0)) note_run(); } while (0)
 /* what an UNPACK to [addr, last] renews: 218-220, 506-511, 730-731, 1008-: constants of every program; 496-503: the material's colours, which only the lit
  * strips read (and the inits, dc_vu1n_init_same): a generation of their own.  (504-505: the PRMODE packet) */
 uint32_t dc_vu1_mgen;
 static inline __attribute__((always_inline)) void const_new(void) { dc_vu1_kgen++; dc_vu1_cnew = 1; }
-static inline __attribute__((always_inline)) void kc_new(const uint32_t addr, const uint32_t last) {
+static inline __attribute__((always_inline)) uint32_t kc_hit(const uint32_t addr, const uint32_t last) {
+    return last >= 218 && (addr <= 220 || (addr <= 511 && last >= 496) || (addr <= 731 && last >= 730) || last >= 1008);
+}
+static inline __attribute__((always_inline)) void kc_gen(const uint32_t addr, const uint32_t last) {
     if (last < 218) return;
     if (addr <= 220 || (addr <= 511 && last >= 506) || (addr <= 731 && last >= 730) || last >= 1008) const_new();
     if (addr <= 503 && last >= 496) { dc_vu1_mgen++; dc_vu1_cnew = 1; }
+}
+/* before an UNPACK's writes: a noted init has read what they replace */
+static inline __attribute__((always_inline)) void kc_new(const uint32_t addr, const uint32_t last) {
+    if (kc_hit(addr, last)) NOTE_SYNC();
+    kc_gen(addr, last);
 }
 void dc_vu1_sync(void) { TAIL_SYNC(); NOTE_SYNC(); }
 uint32_t *dc_vu_ee_ptr(uint32_t ea) {
@@ -1533,20 +1544,43 @@ void dc_nnmesh_report(void) {
            (unsigned long)s->batches, (unsigned long)s->split, (unsigned long)s->codes, (unsigned long)dc_sd_try_calls);
 }
 #endif
-/* n quadwords to VU memory from addr, inside it: unpack_fast's V4-32 with STCYCL n/n; the constants' generation only when a
- * value changed (the game sends a mesh its light, fog and matrix again for every material) */
+/* n quadwords to VU memory from addr, inside it: unpack_fast's V4-32 with STCYCL n/n; written, and the constants' generation, only when a
+ * value changed (the game sends a mesh its light, fog and matrix again for every material); what a noted init read is kept (nu) */
 static inline __attribute__((always_inline)) void put_const(const uint32_t addr, const uint32_t *s, const uint32_t n) {
     uint32_t *d = dc_vu1.mem[addr].u, x = 0;
-    const uint32_t *const e = s + 4 * n;
+    const uint32_t *const s0 = s, *const e = s + 4 * n;
     DC_STAT(dc_vu1_stats.unpack++);
     do {
         const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
         x |= ((d[0] ^ a) | (d[1] ^ b)) | ((d[2] ^ c) | (d[3] ^ f));
+        s += 4; d += 4;
+    } while (s != e);
+    if (!x) return;
+    const uint32_t last = addr + n - 1;
+    s = s0; d = dc_vu1.mem[addr].u;
+    if (dc_vu1_noted && kc_hit(addr, last)) {
+        if (nu.n + n > NOTE_UNDO) note_run();
+        else {
+            uint32_t i = nu.n, ad = addr;
+            nu.n = i + n;
+            do {
+                nu.a[i] = ad++;
+                const uint32_t a = d[0], b = d[1], c = d[2], f = d[3];
+                uint32_t *const o = nu.q[i++].u;
+                o[0] = a; o[1] = b; o[2] = c; o[3] = f;
+                d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3];
+                s += 4; d += 4;
+            } while (s != e);
+            kc_gen(addr, last);
+            return;
+        }
+    }
+    do {
+        const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
         d[0] = a; d[1] = b; d[2] = c; d[3] = f;
         s += 4; d += 4;
     } while (s != e);
-    const uint32_t last = addr + n - 1;
-    if (x) kc_new(addr, last);
+    kc_gen(addr, last);
 }
 #if DC_VU1_NATIVE
 static const uint8_t note_pc[4] = { 24, 34, 33, 47 };  /* the kinds' batch entries (TPC after the init) */
@@ -1572,13 +1606,16 @@ static uint32_t note_init(void) {
     if (kind != 3) m[221].u[0] = kind != 2;
     dc_vu1.tpc = note_pc[kind];          /* what is read of it without its registers */
     if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
-    dc_vu1_noted = kind + 1; dc_vu1_cnew = 0;
+    dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; nu.n = 0;
     return 1;
 }
 static __attribute__((noinline)) void note_run(void) {
     const uint32_t k = dc_vu1_noted - 1, pc = dc_vu1.tpc;
+    const uint32_t un = nu.n;
     note_lost += dc_vu1_cnew;
-    dc_vu1_noted = 0;
+    dc_vu1_noted = 0; nu.n = 0;
+    for (uint32_t i = un; i--;) { const dc_vq_t t = dc_vu1.mem[nu.a[i]]; dc_vu1.mem[nu.a[i]] = nu.q[i]; nu.q[i] = t; }   /* (newest first: the oldest value stays) */
+    if (un) dc_vu1_kgen++;                                        /* (nothing kept from the present constants is taken for these, or the other way round) */
     const uint32_t fp = fpscr_enter();
     dc_vu1n_init_regs(&dc_vu1, (int)k);
     fpscr_leave(fp);
@@ -1587,6 +1624,8 @@ static __attribute__((noinline)) void note_run(void) {
         memcpy(dc_vu1.vf[16], &dc_vu1.mem[506], 16);
         dc_vu1.vi[6] = 506; dc_vu1.vi[7] = dc_vu1.tops & 0xFFFF; dc_vu1.i = 255.0f;
     }
+    for (uint32_t i = 0; i < un; i++) dc_vu1.mem[nu.a[i]] = nu.q[i];     /* the present ones again */
+    if (un) dc_vu1_kgen++;
 }
 #else
 static inline uint32_t note_init(void) { return 0; }

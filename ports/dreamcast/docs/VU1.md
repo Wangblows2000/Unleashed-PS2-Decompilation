@@ -376,8 +376,11 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
   must stay 0). The loaded chunks are a list of at most 32 (`pm`), an upload takes out whole every chunk it touches. The 16 KiB word cache and the 2048-entry map are gone.
 - MSCAL 0 of a program the strips draw is noted (`note_init`): TOP, ITOP, TPC, mem[221] and the PRMODE write are done, the registers are not. PRMODE unchanged leaves an open
   strip batch open. The strips take their constants from VU memory (`rows`, `lights`); a batch handler, a translated program or an EE read of VU memory first runs the init
-  (`note_run`). A constant changed since the last init sets `dc_vu1_cnew`: the strips decline, and registers asked for then are counted ("registers asked for after a constant
-  had changed", must stay 0). tests/vu1/note_eq.c: registers, memory, VIF1 state and PRMODE equal to an init run at once, the chunk list equal to a 2048-entry map.
+  (`note_run`). A constant changed since the last init sets `dc_vu1_cnew`: the strips decline, and the
+  init, when its registers are asked for then, runs on the old values (`nu`: `put_const` keeps what it overwrites, 32 quadwords, more: the init runs first; every other
+  writer runs it first). So a program drawn on without a new init has what the PS2 had. tests/vu1/note_eq.sh (host): registers, memory, VIF1 state, PRMODE and batches equal
+  to an init run at once, also with constants changed in between and inits that are not noted; `rows` / `lights` equal to the registers' values; the chunk list equal to a
+  2048-entry map; no program reads a register of an init before its own (all 184, their batches on random data; skinned ones: the init only); 13 broken copies, each caught.
 - tests/dma/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
 
 ### VIF1 packet path and VU1 dispatch (2026-12-14, i19, after i12; all exact)
