@@ -23,7 +23,7 @@ kos-cc -o $O/t.elf ${SBCMP:+-Wl,--wrap=dc_strip_run,--wrap=dc_skin_run} $O/*.o b
 A=$(sh-elf-nm $O/t.elf | awk '$3=="_sb_upd"{print $1}')
 printf 'mark go\nwait %s\nend\n' ${SBFIELDS:-900} > $O/sb.pad
 FLYCAST_DIR=${FLYCAST_SIM:-$HOME/src/flycast-cachesim/build-lr} FLYCAST_CACHESIM="mark=go@${SBWAIT:-200};updates=${SBN:-3};updaddr=$A" \
-  ${SBRUN:-ionice -c3 nice -n 10 python3 tools/input/run_script.py} $O/sb.pad $O/t.elf --out $O/run --wall 380 > $O/run.txt 2>&1 || true
+  ${SBRUN:-ionice -c3 nice -n 10 python3 tools/input/run_script.py} $O/sb.pad $O/t.elf --out $O/run --wall ${SBWALL:-380} > $O/run.txt 2>&1 || true
 mv $O/run/serial.txt $O/run/stdout.txt $O/run/cachesim_0.txt $O/ 2>/dev/null || true
 grep -ah "STRIPCMP\|STRIPSTEP\|strips:\|skinned:" $O/serial.txt $O/stdout.txt || true
 grep -h "STRIPBENCH\|VU1" $O/serial.txt $O/stdout.txt | sort -u | head; head -1 $O/cachesim_0.txt
