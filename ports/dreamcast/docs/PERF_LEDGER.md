@@ -1036,3 +1036,10 @@ particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carr
 No measurable cost: the radar was drawn and sent before as well, only hidden by depth. Pairs by equal random state (`ab.py --state`, shift 0); no update has bit-equal vertices, as the clear quad's depth changed; vertex counts are equal in every
 Dragon Road update. PVR fill of the now visible radar (about 11,000 pixels) is not in these figures and not measured. The same ELF run twice gives 0.00 ms in all 148 pairs, so one run a side is enough. A first pair was void: make in a Deck tree that
 goes back to an older commit keeps the newer objects (the source comes back with its old time). Compare the md5 of the two ELFs before the runs.
+
+## hw-prep4 (2026-12-24): packets written and closed in one step, matrix wrappers in place, no VU0 register file but vf10
+What the functions cost before, ms an update by the cache model (DR = hw-prep-n7 | EGB = hw-top egb_w0_lod4h), calls an update in brackets:
+Matrix4_Multiply .42 (223) | .59 (346); packet close 0x537B60 .26 (633) | .44 (907); UNPACK packet 0x537D40 .15 | .28; GS packet 0x538210 .13 | .26; matrix copy .13 | .25; dma_chain1 .78 | 1.39 (not touched; now hw-tight's).
+- A packet of known length no longer goes through open, copy and close: 0x537960 / 0x537B60 are left for packets others fill. The copy on the SH-4 (Flycast, gspacket_sh4.sh): 5 qwords 626 -> 310 ns, 12 qwords 1,328 -> 581 ns.
+- Matrix4_Multiply writes no VU0 register but vf10: 175 cycles a call (mat4_eq). Who reads what: tools/vu0_live.py (lists 29 functions and exits 1; it is a list to judge, not a gate).
+- Closed: mips_resolve (.10 | .14, 784 calls at EGB, about 36 cycles each).
