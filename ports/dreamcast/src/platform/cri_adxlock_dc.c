@@ -189,8 +189,8 @@ SJ_THUNK(dc_cri_sj_unlock_o4, dc_cri_sj_unlock, 4u) /* 0x006C49D0 */
  *   a1.. as at entry); returns the unlock's result.
  * Its caller 0x6B4888 runs it 8 times over each of 4 handles (0x78F0A8 + k * 0x32C) every server tick: 32 of the ~54 SJ
  * lock / unlock pairs per vsync in Dragon Road (g84 DR: the pairs cost ~7 us each, ~22 ms/s for all), and the handles
- * there are idle (byte 0 != 1: 0x6B47D0 reads it and returns, no store; 0x6B4070 / 4258 / 46A0 took no sample in g84
- * windows 9-12). With both SJ callbacks native, both nests 0, an idle handle and the scheduler's repeated pure pair
+ * there are quiet (0x6B47D0 only reads them, adx_quiet below; 0x6B4070 / 4258 / 46A0 took no sample in g84
+ * windows 9-12). With both SJ callbacks native, both nests 0, a quiet handle and the scheduler's repeated pure pair
  * pending (dc_ps2k_ee_cri_idle), the pair is made in one step and only its net stores are written: SVPRIO / SVTID (the
  * lock's), SJ owner 0 (set 1 by the lock, cleared by the unlock); both nests end where they were (0). Then, as the
  * unlock: a pending interrupt is polled after those stores and the ADX nest is read (clamped at 0) after the poll for
@@ -199,7 +199,7 @@ SJ_THUNK(dc_cri_sj_unlock_o4, dc_cri_sj_unlock, 4u) /* 0x006C49D0 */
  * Exactness against the translation: tests/asm_c/test_cri_adxlock.sh (op 6). */
 extern volatile int dc_ps2k_pending;   /* dc_ps2k.h */
 void dc_ps2k_thread_poll(void);
-int dc_ps2k_ee_cri_idle(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio, volatile int32_t *sv_tid);
+int dc_ps2k_ee_cri_idle(uint32_t lprio, uint32_t srv, uint32_t n, volatile int32_t *sv_prio, volatile int32_t *sv_tid);
 uint32_t func_006B47D0(uint32_t a0);   /* translated (Makefile GAME_ROOTS) */
 /* the original sequence (out of line: the whole-pair path saves none of the argument registers) */
 static __attribute__((noinline)) uint32_t adx_step_rest(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0,
@@ -211,18 +211,57 @@ static __attribute__((noinline)) uint32_t adx_step_rest(uint32_t a0, uint32_t a1
     dc_mips_argsp = in;   /* as the translation leaves it before its tail call */
     return dc_cri_sj_unlock(1u, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
 }
+/* func_006B47D0(h) would only read h: byte 0 != 1 (not in use), or byte 1 neither 1 (-> 0x6B4070) nor 2, or byte 3 set, or
+ * word 0x320 neither 0 (-> 0x6B4258) nor 1 (-> 0x6B46A0). b-hw-top: no handle of any of the four scenes called one. */
+static inline __attribute__((always_inline)) int adx_quiet(uint32_t h) {
+    const volatile int8_t *p = (const volatile int8_t *)(uintptr_t)h;
+    if (p[0] != 1) return 1;
+    const int8_t st = p[1];
+    if (st == 1) return 0;
+    return st != 2 || p[3] || (uint32_t)W(h + 0x320) > 1;
+}
+/* n quiet steps in one: their SJ lock / unlock pairs as one masked step; 0: nothing done */
+static inline __attribute__((always_inline)) int adx_idle(uint32_t n) {
+    if (!((uint32_t)W(SJL_FN) == (uint32_t)(uintptr_t)&dc_cri_adxps2_lock
+        && (uint32_t)W(SJU_FN) == (uint32_t)(uintptr_t)&dc_cri_adxps2_unlock && !W(SJ_NEST) && !W(NEST)
+        && dc_ps2k_ee_cri_idle((uint32_t)W(LPRIO), (uint32_t)W(SRVTID), n, &W(SVPRIO), &W(SVTID)))) return 0;
+    W(SJ_OWNER) = 0;   /* set 1 by the lock, cleared by the unlock */
+    if (dc_ps2k_pending) dc_ps2k_thread_poll();
+    return 1;
+}
 uint32_t dc_cri_adx_step(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
                          uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18,
                          float f19) {   /* 0x006B47A0 */
-    if ((uint32_t)W(SJL_FN) == (uint32_t)(uintptr_t)&dc_cri_adxps2_lock
-        && (uint32_t)W(SJU_FN) == (uint32_t)(uintptr_t)&dc_cri_adxps2_unlock && !W(SJ_NEST) && !W(NEST)
-        && *(const int8_t *)(uintptr_t)a0 != 1
-        && dc_ps2k_ee_cri_idle((uint32_t)W(LPRIO), (uint32_t)W(SRVTID), &W(SVPRIO), &W(SVTID))) {
-        W(SJ_OWNER) = 0;   /* set 1 by the lock, cleared by the unlock */
-        if (dc_ps2k_pending) dc_ps2k_thread_poll();
+    if (adx_quiet(a0) && adx_idle(1)) {
         int32_t n = W(NEST);
         if (n < 0) W(NEST) = 0;
         return (uint32_t)n;
     }
     return adx_step_rest(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
+
+/* CRI ADXT server tick (bin2asm 0x006B4888): callback {*0x78F094, *0x78F098} if set, the step above 8 times over each of
+ * the 4 handles, callback {*0x78F09C, *0x78F0A0} if set (its result returned, else 0x790000, the address left in v0).
+ * With all four handles quiet the steps left are lock / unlock pairs around reads: made as one (dc_ps2k_ee_cri_idle).
+ * The first step of a tick usually makes its pair itself (it leaves the pure pair the others repeat). An interrupt that
+ * comes meanwhile is polled after the group instead of after the pair it fell into (the group is shorter than one
+ * translated pair was). Exactness: tests/asm_c/test_cri_adxlock.sh (op 7). */
+#define ADX_H0 0x0078F0A8u
+uint32_t dc_cri_adx_server(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
+                           uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18,
+                           float f19) {   /* 0x006B4888 */
+    uint32_t fn = (uint32_t)W(0x0078F094u);
+    (void)a0;
+    if (fn) sj_call_mips(fn, (uint32_t)W(0x0078F098u), a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+    for (uint32_t i = 0; i < 32; i++) {
+        if (adx_quiet(ADX_H0) && adx_quiet(ADX_H0 + 0x32Cu) && adx_quiet(ADX_H0 + 2 * 0x32Cu)
+            && adx_quiet(ADX_H0 + 3 * 0x32Cu) && adx_idle(32 - i)) {
+            if (W(NEST) < 0) W(NEST) = 0;
+            break;
+        }
+        dc_cri_adx_step(ADX_H0 + (i & 3) * 0x32Cu, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+    }
+    fn = (uint32_t)W(0x0078F09Cu);
+    if (!fn) return 0x00790000u;
+    return sj_call_mips(fn, (uint32_t)W(0x0078F0A0u), a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
 }

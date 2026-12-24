@@ -92,12 +92,14 @@ static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2
     f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) { return stub(S, a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19); }
 STUB(0x08) STUB(0x10) STUB(0x14) STUB(0x1C) STUB(0x64)
 /* test_tt: the timer owner's expiry virtual (decomp func_0010C0E0 passes (owner, value) only): may flip the owner's
- * first byte or rewrite the head timer of another owner's list (seen by the walk later) */
+ * first byte, cut a tree node's right subtree or rewrite the head timer of another owner's list (seen by the walk
+ * later) */
 static u32 tt_own[32], tt_nown;
 static u32 s_tv(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
     T(0xCA110070u); T(a0); T(a1);
     const u32 h = hsh(++ncall, a0 ^ a1);
     if ((h & 3) == 0) *(volatile u8 *)(uintptr_t)a0 ^= 1;
+    if ((h & 0x30) == 0x10) M32(0x00E40100u + 0x20 * ((h >> 12) % 41) + 4) = 0;   /* a node's right subtree gone */
     if ((h & 0xC) == 0 && tt_nown) {
         const u32 o = tt_own[(h >> 8) % tt_nown], n = M32(o + 0x24);
         if (n != o + 0x20) *(volatile f32 *)(uintptr_t)(n + 8) = (f32)((int32_t)(h >> 16) % 5) * 0.25f;
@@ -1415,7 +1417,7 @@ int test_po(void) {
         const int big = (hsh(seed, 2) % 50) == 0;
         const int32_t n = big ? 260 : (int32_t)(hsh(seed, 3) % 43) - 2;
         M32(t + 4) = H; M32(t + 8) = E; M32(t + 0x1C) = Q; M32(H + 8) = (u32)n;
-        for (u32 w = 0; w < 16; w += 4) M32(t + 0xC + w) = hsh(seed, 4 + w);
+        for (u32 w = 0; w < 16; w += 4) M32(t + 0xC + w) = hsh(seed, 60 + w) & 1 ? 0 : hsh(seed, 4 + w);   /* half the groups clear, as in the game */
         M32(t + 0x20) = hsh(seed, 30) % 3;
         for (int c = 0; c < 3; c++) po_put(pos + 4 * c, 4.0f * po_u(hsh(seed, 40 + c)));
         for (int32_t k = 0; k < n; k++) {

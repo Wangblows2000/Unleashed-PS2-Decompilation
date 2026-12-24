@@ -24,10 +24,11 @@ every scene: for a program that reads the PVR's framebuffer back, or to check th
 is 1 once per new picture, as in a full run; it compares what the pictures are made of and, while they stand still, their
 pixels (a change that shows nothing may count within 60 fields of real ones: 0-3 in 1000 on fades and black screens).
 The core writes the PNGs; last.png is read-only.
-FLYCAST_CODECACHE=32 (MB; default 10): faster again, but it shifts emulated time slightly (block cycle counts depend on
-the order of compilation): not for comparing timings with runs of the default size.
+Core: ~/Downloads/saturncast-linux-x64/flycast-keep, else flycast. Same emulated time and output, bit for bit, but finished
+blocks stay when the recompiler's 10 MB are full (98 % of all compiles made the same block again): 3-8 times faster in play,
+390 MB a run (flycast: 330). Cache model: FLYCAST_DIR=.../flycast-model-keep in place of flycast-model, 380 MB (1,600).
 
-Save states (tools/input/state.c): a run from a state equals the full run bit for bit: serial output with its fields, game
+Save states (tools/input/state.c), OFF at the moment (a mission end was not equal; STATE_TEST=1 to work on them): a run from a state equals the full run bit for bit: serial output with its fields, game
 memory, PNGs, sound, frames.csv, cache model (2026-12-23, plain and model core, two stages). A state is taken only with the
 same core file, disc (path, size, date), program, ELF, core options, controller and FLYCAST_GDLAT / FULLMMU / ..; else the
 run stops with the reason (--fast makes another state). It needs the cores flycast-state / flycast-model-state (--fast takes
@@ -363,19 +364,21 @@ def gpu_env():
     if drv in ('i915', 'xe', 'amdgpu') and os.access('/dev/dri/renderD128', os.R_OK | os.W_OK): return {'LIBGL_ALWAYS_SOFTWARE': '0'}
     return {'LIBGL_ALWAYS_SOFTWARE': '1'}
 
-def emu_mem_ok(need=1250, keep=600):
-    """Room for one more emulator (MiB): it grows to about 1.2 GB over minutes, so the growth still to come of the ones
+def emu_mem_ok(core='', keep=600):
+    """Room for one more emulator (MiB): it grows to about 1.2 GB over minutes (-keep cores: 0.4 GB, 0.6 reserved), so the growth still to come of the ones
     running is reserved too. With none running the answer is always yes. (Six at once took the Deck down, 2026-12-22.)"""
+    full = lambda c: 600 if '-keep/' in c else 1250
     late = n = 0
     for p in os.listdir('/proc'):
         if not p.isdigit(): continue
         try:
             if not open('/proc/%s/comm' % p).read().startswith('flycast-headles'): continue
+            need = full(open('/proc/%s/cmdline' % p).read())
             kb = sum(int(l.split()[1]) for l in open('/proc/%s/status' % p) if l.startswith(('VmRSS', 'VmSwap')))
         except (OSError, ValueError): continue
         n += 1; late += max(0, need - kb // 1024)
     avail = next(int(l.split()[1]) for l in open('/proc/meminfo') if l.startswith('MemAvailable')) // 1024
-    return n == 0 or avail - late >= need + keep
+    return n == 0 or avail - late >= full(core) + keep
 
 
 def main(argv):
@@ -396,6 +399,9 @@ def main(argv):
         elif a in opt: opt[a] = argv[i + 1]; i += 1
         else: print('unknown option', a); return 2
         i += 1
+    if (opt['--fast'] or opt['--save-state'] or opt['--load-state']) and not os.environ.get('STATE_TEST'):
+        print('run_script: save states (--fast, --save-state, --load-state) are off: a mission end ran a few us off after a restore (2026-12-24). '
+              'Run without the option; the default core flycast-keep makes full runs fast', file=sys.stderr); return 2
     comp = Compiler()
     try: comp.file(script)
     except (ScriptError, OSError, re.error) as e: print('script error:', e); return 2
@@ -407,7 +413,7 @@ def main(argv):
     try: comp.out = resolve_symbols(comp.out, content)
     except (ScriptError, OSError) as e: print('script error:', e); return 2
     fe = os.environ.get('FLYCAST_INPUT_FE') or os.path.join(PORT, 'build-input', 'flycast-headless-state')
-    fdir = os.environ.get('FLYCAST_DIR', os.path.expanduser('~/Downloads/saturncast-linux-x64/flycast'))
+    std = os.path.expanduser('~/Downloads/saturncast-linux-x64/flycast'); fdir = os.environ.get('FLYCAST_DIR') or std + '-keep' * os.path.isdir(std + '-keep')
     if opt['--fast'] and os.path.exists(fdir.rstrip('/') + '-state/flycast_libretro.so'): fdir = fdir.rstrip('/') + '-state'
     here = os.path.dirname(os.path.abspath(__file__))
     srcs = [os.path.join(here, f) for f in ('mkfrontend.py', 'input_engine.c', 'state.c')]
@@ -494,7 +500,7 @@ def main(argv):
             except (ProcessLookupError, ValueError):
                 try: os.remove(os.path.join(qd, f))
                 except OSError: pass
-        if head is not None and head.rsplit('.', 1)[1] == str(os.getpid()) and emu_mem_ok():   # by pid: entries may be renamed
+        if head is not None and head.rsplit('.', 1)[1] == str(os.getpid()) and emu_mem_ok(fdir + '/'):   # by pid: entries may be renamed
             for k in range(slots if me[0] == '0' or slots < 2 else slots - 1):
                 f = open('%s/dcport-flycast.%d' % (lockdir, k), 'w')
                 try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); fd = f; break

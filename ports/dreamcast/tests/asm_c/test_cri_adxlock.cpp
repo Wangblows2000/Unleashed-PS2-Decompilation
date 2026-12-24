@@ -20,7 +20,8 @@
 // Also the CRI server handle step (func_006B47A0 vs dc_cri_adx_step, op 6) on a handle at its original address, with
 // the translated func_006B47D0 and recording stubs for what it calls (0x6B4070 / 4258 / 46A0): the native step's
 // whole-pair path (dc_ps2k_ee_cri_idle, here the model's lock then unlock syscall sequences; pass 1 only, chosen per call
-// by the PRNG) against the translated lock / test / unlock.
+// by the PRNG) against the translated lock / test / unlock. Op 7: the whole server tick (func_006B4888 vs
+// dc_cri_adx_server) over four handles, whose stubs change handle states.
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -47,14 +48,14 @@ u32 dc_cri_sj_lock(u32, u32, u32, u32, u32, u32, u32, u32, float, float, float, 
 SJT(func_006C48F8) SJT(func_006C4928) SJT(func_006C4958) SJT(func_006C4910) SJT(func_006C49A0) SJT(func_006C49D0)
 SJT(dc_cri_sj_lock_o1) SJT(dc_cri_sj_lock_o2) SJT(dc_cri_sj_lock_o4) SJT(dc_cri_sj_unlock_o1) SJT(dc_cri_sj_unlock_o2) SJT(dc_cri_sj_unlock_o4)
 u32 dc_cri_sj_unlock(u32, u32, u32, u32, u32, u32, u32, u32, float, float, float, float, float, float, float, float);
-SJT(func_006B47A0) SJT(dc_cri_adx_step)
+SJT(func_006B47A0) SJT(dc_cri_adx_step) SJT(func_006B4888) SJT(dc_cri_adx_server)
 volatile u32 dc_mips_argsp;
 }
 
 // NEST LPRIO SRVTID SVPRIO SVTID | SJ lock fn, arg, unlock fn, arg, SJ nest, owner
 enum { NG = 11 };
 static const u32 G[NG] = { 0x784D20, 0x784CF0, 0x784D78, 0x78C610, 0x78C614, 0x8BC8C0, 0x8BC8C4, 0x8BC8C8, 0x8BC8CC, 0x7A2320, 0x7A2324 };
-enum : u32 { TOK_LOCK = 0x00A40000u, TOK_UNLOCK = 0x00A40100u, TOK_OTHER = 0x00A40200u };
+enum : u32 { TOK_LOCK = 0x00A40000u, TOK_UNLOCK = 0x00A40100u, TOK_OTHER = 0x00A40200u, TOK_SRV = 0x00A40300u };
 #define NAT_L ((u32)(uintptr_t)&dc_cri_adxps2_lock)     /* the native callbacks, as cri_adxlock_dc.c compares them */
 #define NAT_U ((u32)(uintptr_t)&dc_cri_adxps2_unlock)
 static int32_t gval(int i, uint64_t v) {   // a plausible value for global i
@@ -146,14 +147,15 @@ extern "C" int dc_ps2k_ee_cri_unlock(u32 srv, u32 svprio) {
 // the whole pair (dc_ps2k_thread.c): the lock's and then the unlock's sequence, the unlock with the priority the lock
 // stored; or nothing (0). Only where nothing else runs (pass 1).
 static unsigned long npair;   // whole pairs made
-extern "C" int dc_ps2k_ee_cri_idle(u32 lprio, u32 srv, volatile int32_t *svp, volatile int32_t *svt) {
+extern "C" int dc_ps2k_ee_cri_idle(u32 lprio, u32 srv, u32 n, volatile int32_t *svp, volatile int32_t *svt) {
     if (!pass || nxt(crng) % 2) return 0;
-    npair++;
-    u32 id = sysc(0x2F, 0, 0), op = sysc(0x29, id, lprio);
-    *svp = (int32_t)op; *svt = (int32_t)id;
-    if (srv) { int32_t s = srvst(srv); if (s == 8 || s == 0xC) sysc(0x39, srv, 0); }
-    if (srv) { int32_t s = srvst(srv); if (s != 8 && s != 0xC) sysc(0x37, srv, 0); }
-    sysc(0x29, sysc(0x2F, 0, 0), (u32)*svp);
+    for (npair += n; n; n--) {
+        u32 id = sysc(0x2F, 0, 0), op = sysc(0x29, id, lprio);
+        *svp = (int32_t)op; *svt = (int32_t)id;
+        if (srv) { int32_t s = srvst(srv); if (s == 8 || s == 0xC) sysc(0x39, srv, 0); }
+        if (srv) { int32_t s = srvst(srv); if (s != 8 && s != 0xC) sysc(0x37, srv, 0); }
+        sysc(0x29, sysc(0x2F, 0, 0), (u32)*svp);
+    }
     return 1;
 }
 extern "C" { volatile int dc_ps2k_pending; }
@@ -161,11 +163,15 @@ extern "C" void dc_ps2k_thread_poll(void) { tr(" poll"); }
 
 // ---- the server step's callees: 0x6B47D0 translated; what it calls, recording stubs ----
 static unsigned stubn;   // stub calls so far (state: both variants see the same results)
+enum : u32 { HBASE = 0x78F0A8u, HSIZE = 0x32Cu, HPRE = 0x14u };   // HPRE: the tick's callback words before them
+static void hpoke(void) {   // the handle work may change any handle's state (both variants: the same change)
+    u32 v = stubn * 0x9E3779B1u; volatile uint8_t *h = (volatile uint8_t *)(uintptr_t)(HBASE + HSIZE * (v >> 8 & 3));
+    if (v >> 28 < 6) h[v >> 27 & 1 ? 1 : 3] = (uint8_t)(v >> 12 & 3);
+}
 #define STUB(name, tag) extern "C" u32 name(u32 a0, u32 a1) { \
-    u32 r = (stubn * 2654435761u >> 7) % 3 == 0 ? 0xFFFFFFFFu : 0x40u + stubn; stubn++; \
+    u32 r = (stubn * 2654435761u >> 7) % 3 == 0 ? 0xFFFFFFFFu : 0x40u + stubn; stubn++; hpoke(); \
     tr(" " tag "(%x,%x)=%x", a0, a1, r); return r; }
 STUB(func_006B4070, "S4070") STUB(func_006B4258, "S4258") STUB(func_006B46A0, "S46A0")
-enum : u32 { HBASE = 0x78F0A8u, HSIZE = 0x32Cu };
 
 // ---- SJ wrapper callbacks ----
 static int op_native;
@@ -178,6 +184,8 @@ u32 j5 = 0xDEAD0000u;
 ADP(cbL, { u32 r = op_native ? (u32)dc_cri_adxps2_lock() : func_006A4CF0(j5, j5, j5, j5, j5); tr("=%d", (int)r); return r; })
 ADP(cbU, { u32 r = op_native ? (u32)dc_cri_adxps2_unlock() : func_006A4D78(j5, j5, j5, j5, j5); tr("=%d", (int)r); return r; })
 ADP(cbO, { return 0x5555u + a0; })
+// the server tick's second callback: the translation passes it a0 only
+static u32 cbS(u32 a0, u32, u32, u32, u32, u32, u32, u32, float, float, float, float, float, float, float, float) { tr(" cbS(%x)", a0); return 0x6666u + a0; }
 // a slot holding a native callback: the translation resolves it (no trace: the native code calls it directly)
 static u32 qL(u32, u32, u32, u32, u32, u32, u32, u32, float, float, float, float, float, float, float, float) { return func_006A4CF0(j5, j5, j5, j5, j5); }
 static u32 qU(u32, u32, u32, u32, u32, u32, u32, u32, float, float, float, float, float, float, float, float) { return func_006A4D78(j5, j5, j5, j5, j5); }
@@ -188,6 +196,7 @@ extern "C" void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) {
     if (addr == TOK_LOCK) return (void *)cbL;
     if (addr == TOK_UNLOCK) return (void *)cbU;
     if (addr == TOK_OTHER) return (void *)cbO;
+    if (addr == TOK_SRV) return (void *)cbS;
     fprintf(stderr, "resolve of %x\n", addr); exit(2);
 }
 extern "C" u32 func_006C4A28(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, float f12, float f13, float f14,
@@ -205,6 +214,9 @@ static void op_entry(void) {
     if (op_kind == 6) {   // server step on handle op_w[0]
         const u32 *w = op_w; const float *f = op_f;
         op_ret = (int32_t)(op_native ? dc_cri_adx_step : func_006B47A0)(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
+    } else if (op_kind == 7) {   // server tick over the four handles
+        const u32 *w = op_w; const float *f = op_f;
+        op_ret = (int32_t)(op_native ? dc_cri_adx_server : func_006B4888)(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
     } else if (op_kind >= 4 && op_thunk) {   // owner thunk 1 / 2 / 3 (= owner 1, 2, 4)
         static const sjfn mips[2][3] = { { func_006C48F8, func_006C4928, func_006C4958 }, { func_006C4910, func_006C49A0, func_006C49D0 } };
         static const sjfn nat[2][3] = { { dc_cri_sj_lock_o1, dc_cri_sj_lock_o2, dc_cri_sj_lock_o4 }, { dc_cri_sj_unlock_o1, dc_cri_sj_unlock_o2, dc_cri_sj_unlock_o4 } };
@@ -235,9 +247,9 @@ static void run_op(int kind, int native, int32_t arg) {
     swapcontext(&main_ctx, &op_ctx);
 }
 
-struct State { int cur, prio[NT], status[NT]; int32_t gl[NG]; unsigned ncall, stubn; uint8_t hd[4 * HSIZE]; };
-static void save(State &s) { s.cur = cur; memcpy(s.prio, prio, sizeof prio); memcpy(s.status, status, sizeof status); for (int i = 0; i < NG; i++) s.gl[i] = g(i); s.ncall = ncall; s.stubn = stubn; memcpy(s.hd, (void *)(uintptr_t)HBASE, sizeof s.hd); }
-static void load(const State &s) { cur = s.cur; memcpy(prio, s.prio, sizeof prio); memcpy(status, s.status, sizeof status); for (int i = 0; i < NG; i++) g(i) = s.gl[i]; ncall = s.ncall; stubn = s.stubn; memcpy((void *)(uintptr_t)HBASE, s.hd, sizeof s.hd); }
+struct State { int cur, prio[NT], status[NT]; int32_t gl[NG]; unsigned ncall, stubn; uint8_t hd[HPRE + 4 * HSIZE]; };
+static void save(State &s) { s.cur = cur; memcpy(s.prio, prio, sizeof prio); memcpy(s.status, status, sizeof status); for (int i = 0; i < NG; i++) s.gl[i] = g(i); s.ncall = ncall; s.stubn = stubn; memcpy(s.hd, (void *)(uintptr_t)(HBASE - HPRE), sizeof s.hd); }
+static void load(const State &s) { cur = s.cur; memcpy(prio, s.prio, sizeof prio); memcpy(status, s.status, sizeof status); for (int i = 0; i < NG; i++) g(i) = s.gl[i]; ncall = s.ncall; stubn = s.stubn; memcpy((void *)(uintptr_t)(HBASE - HPRE), s.hd, sizeof s.hd); }
 
 int main(int argc, char **argv) {
     unsigned scenarios = argc > 1 ? (unsigned)atoi(argv[1]) : 20000, steps = argc > 2 ? (unsigned)atoi(argv[2]) : 40;
@@ -260,7 +272,7 @@ int main(int argc, char **argv) {
         for (int i = 5; i < NG; i++) s0.gl[i] = gval(i, nxt(rng));
         State a = s0, b = s0;
         for (unsigned k = 0; k < steps; k++) {
-            int kind = (int)(nxt(rng) % 20); kind = kind < 4 ? 0 : kind < 8 ? 1 : kind == 8 ? 2 : kind == 9 ? 3 : kind < 13 ? 4 : kind < 16 ? 5 : 6;
+            int kind = (int)(nxt(rng) % 20); kind = kind < 4 ? 0 : kind < 8 ? 1 : kind == 8 ? 2 : kind == 9 ? 3 : kind < 13 ? 4 : kind < 16 ? 5 : kind < 19 ? 6 : 7;
             int32_t arg = (int32_t)(nxt(rng) % (NT + 1)) - 1;
             op_thunk = kind >= 4 ? (int)(nxt(rng) % 4) : 0;   // SJ ops: direct, or through an owner thunk
             for (int i = 0; i < 8; i++) { uint64_t v = nxt(rng); op_w[i] = v % 4 == 0 ? (u32)(v >> 40) % 4 : (u32)(v >> 16); op_f[i] = (float)(int32_t)(v >> 32) / 64.0f; }
@@ -270,10 +282,22 @@ int main(int argc, char **argv) {
                 u32 w320 = (v >> 32) % 3 == 0 ? 0 : (v >> 32) % 3 == 1 ? 1 : 2;
                 State *sts[2] = { &a, &b };
                 for (State *st : sts) {
-                    st->hd[o] = b0[(v >> 8) % 6]; st->hd[o + 1] = b1[(v >> 16) % 6]; st->hd[o + 3] = (uint8_t)((v >> 24) % 3 == 0);
-                    memcpy(st->hd + o + 0x320, &w320, 4);
+                    st->hd[HPRE + o] = b0[(v >> 8) % 6]; st->hd[HPRE + o + 1] = b1[(v >> 16) % 6]; st->hd[HPRE + o + 3] = (uint8_t)((v >> 24) % 3 == 0);
+                    memcpy(st->hd + HPRE + o + 0x320, &w320, 4);
                 }
                 op_w[0] = HBASE + o;
+            }
+            if (kind == 7) {   // four handles (all quiet half the time) and the two callbacks
+                uint64_t v = nxt(rng); const bool q = v & 1; State *sts[2] = { &a, &b };
+                u32 cb[4] = { (v >> 1) % 4 ? 0 : (u32)TOK_OTHER, 0x1111, (v >> 4) % 4 ? 0 : (u32)TOK_SRV, 0x2222 };
+                for (u32 k2 = 0; k2 < 4; k2++) {
+                    v = nxt(rng); const u32 o = HPRE + HSIZE * k2, w320 = (v >> 32) % 4;
+                    for (State *st : sts) {
+                        st->hd[o] = (v >> 8) % 3 != 0; st->hd[o + 1] = q ? 2 + (v >> 16) % 2 : 1 + (v >> 16) % 3;
+                        st->hd[o + 3] = q || (v >> 24) % 2; memcpy(st->hd + o + 0x320, &w320, 4);
+                    }
+                }
+                for (State *st : sts) memcpy(st->hd, cb, 16);
             }
             unsigned c0 = a.ncall; load(a); tlen = 0; run_op(kind, 0, arg); int32_t ra = op_ret; memcpy(tA, trace, tlen); unsigned la = tlen; save(a); calls += a.ncall - c0;
             load(b); tlen = 0; run_op(kind, 1, arg); int32_t rb = op_ret; memcpy(tB, trace, tlen); unsigned lb = tlen; save(b);
@@ -287,7 +311,7 @@ int main(int argc, char **argv) {
             }
         }
     }
-    printf("cri_adxlock: identical (2 x %u scenarios x %u ops, %lu ops, %lu syscalls compared; %lu server steps as one pair)\n",
+    printf("cri_adxlock: identical (2 x %u scenarios x %u ops, %lu ops, %lu syscalls compared; %lu server step pairs made whole)\n",
            scenarios, steps, checks, calls, npair);
     return 0;
 }
