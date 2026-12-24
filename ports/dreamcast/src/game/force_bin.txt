@@ -675,6 +675,8 @@
 004FE310  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/PS2Skeleton_vfunc01_004FE310.cpp)
 0053C430  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/p5_func_0053C430.cpp)
 003D32F0  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/s12c_func_003D32F0.cpp) [b197p link]
+002430A0  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/v05_func_002430A0.cpp) [hw-prep2 link; NepsTask's draw, by member pointer: DisplayerList 000D2E10 does not read v0, precaution]
+00441BB0  void-ret C: no call left before rts; address in data (indirect callers) (gameplay/GimSonicFerrisWheel_TryStartExternalTakeOn_00441BB0.cpp) [hw-prep2 link; member pointer in 00441AF0, v0 not read there, precaution]
 # 64-bit integer argument widths (tools/abiwidth.py; gamelink widens argmask rows for native callees and fails a
 # link on a decomp declaration whose widths differ from the linked definition):
 001FF660  128-bit NOT helper defined `u64 m` (MW: one register; GCC: r5:r6), declared `s32` by its callers (family w2_tail_call_arg_zero [2] 0x2A6520, 0x2A63F0) and argmask row a1 not wide: r6 = leftover -> mask applied to the D_008731A0 flag keys (ABI audit 2026-12-20 F1-u64-mask-1FF660; tools/abiwidth.py)
