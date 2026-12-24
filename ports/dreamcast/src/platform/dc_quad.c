@@ -72,6 +72,7 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
     if (!k->mode) { if (st) gs_pvr_vu_cancel(); dc_quad_stats.state++; return 0; }
     uint32_t am = 255;
     for (int i = 0; i < 4; i++) { const uint32_t a = in[15 + 12 * i] & 255; if (a < am) am = a; }
+    /* (k->own is 0 here: gs_pvr.c puts the depth steps into the entries when it takes them, as for the kernels) */
     k->npos = 4; k->ndraw = 2; k->amin = am; k->qlo = ql; k->qhi = qh;
 #define ZF(i) ((float)(int32_t)(((uint32_t)(int32_t)((zz(M, (const float *)in + 8 + 12 * (i)) * A[2] * q[i] + B[2]) * 16.0f) >> 4 & 0xFFFFFF) >> 1) * 2.0f)
 #define zz(M, p) (((M[2] * (p)[0] + M[6] * (p)[1]) + M[10] * (p)[2]) + M[14])

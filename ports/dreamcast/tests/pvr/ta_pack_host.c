@@ -44,7 +44,7 @@ static uint64_t t_ns; static uint32_t strm_less;
 #define DC_STAT(...) __VA_ARGS__
 static int strm = -1, strm_l = -1; static uint32_t strm_bytes, strm_draw, strm_vram, strm_done;
 static pvr_ptr_t bufp;
-static uint32_t vb_packed;
+static uint32_t vb_packed, rs_n; static float rs_z = 1;
 static void strip_end(void) {}
 static void vq_sync(void) {}
 static void seg_close(void) { if (cur_seg >= 0) for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].e[l] = ta_cnt[l]; segs[cur_seg].le[l] = ta_less[l]; } cur_seg = -1; }
@@ -251,7 +251,7 @@ static void emit_none(scn_t *s) {                               /* the first str
     if (s->cm[0] | s->cm[1] | s->cm[2] | s->cr[0] | s->cr[1] | s->cr[2]) DIE("a pass begins with the clips of the one before");
     for (int i = 0; i < 5; i++) {
         uint32_t d[8] = { i ? i == 4 ? 0xF0000000u : 0xE0000000u : 0x808C0000u, 0, 0, 0, 0, !i }; const float v[3] = { i == 2 || i == 4 ? 640 : 0, i > 2 ? 480 : 0, 1 };
-        if (i) { memcpy(d + 1, v, 12); d[6] = serial; step[serial++ % SER] = (uint8_t)o_n; }
+        if (i) { memcpy(d + 1, v, 12); d[6] = serial; step[serial++ % SER] = 0; }
         ta_put32(TA_OP, d); memcpy(rec[TA_OP] + 8 * nrec[TA_OP]++, d, 32);
     }
     lserial[TA_OP] = 0; s->cm[TA_OP] = 1;
@@ -276,7 +276,6 @@ static void put(int l) {                                        /* list_ready an
     if (l != l0 && (l != TA_TR || (l0 == TA_PT && !cur.force_a))) DIE("list %d goes on in list %d", l0, l);
     seg_ensure(0, 0);
     if (strm_done) {
-        strm_order();
         if (l != l0) o_late = 1; else if (l == TA_PT && o_late) { o_late = 0; if (o_n < RS_MAX) o_n++; n_step++; }
     }
     static uint32_t clip[8] = { 0x20000000 }; static int in;
@@ -292,9 +291,12 @@ static void put(int l) {                                        /* list_ready an
     const uint32_t n = gen(e, hdr, 1);
     if (hdr) { e[0] = (e[0] & ~(3u << 16)) | (in ? 2u << 16 : 0); e[5] = in ? CLIP_OF(clip) : 0; }
     lserial[l] = 1;
-    {   /* the run's test: GREATER stays */
+    {   /* the run's test: GREATER stays; list_ready's part of the depth, then the writer's */
         static int gt[TA_NLISTS];
         for (uint32_t i = 0; i < n; i++) if (e[8 * i] >> 29 == 4) gt[l] = e[8 * i + 1] >> 29 == PVR_DEPTHCMP_GREATER; else if (e[8 * i] >> 29 == 7) step[e[8 * i + 6] % SER] = gt[l] ? 0 : (uint8_t)o_n;
+        cur.hdr[1] = (uint32_t)(gt[l] ? PVR_DEPTHCMP_GREATER : 6) << 29;
+        if (strm_done | rs_n) strm_order();
+        for (uint32_t i = 0; i < n; i++) if (e[8 * i] >> 29 == 7) ((float *)(void *)e)[8 * i + 3] *= rs_z;
     }
     for (uint32_t i = 0; i < n; i++) {
         if (!ta_put32(l, e + 8 * i)) DIE("pool full");
