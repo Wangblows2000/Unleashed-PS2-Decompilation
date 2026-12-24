@@ -761,6 +761,13 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   frame starts from a copy of it. The picture stays right; it is rare (no pool or scene-table cut in the night and shards logs). Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. Several passes ("Several passes in one scene") avoid the
   split where the pool or the list order is the cause; every pass still has to fit the vertex buffer.
+- TV flicker filter (hw-spike, 2026-12-24): on an interlaced cable KOS sets the vertical scaler to 0x401 (`pvr_init`), a 3-line filter on
+  everything the PVR writes, a render to a texture included, so a capture lost sharpness once more with every background copy. Renders to a
+  texture now run with 0x400, the screen with KOS's value; written in the PVR interrupt right before a render starts and only when it changes
+  (`pvr_ta.c __wrap_pvr_begin_queued_render`). VGA has 0x400 already: nothing is written. `pvrtest_strm` case 35 (1-pixel lines and checker, cut
+  and continued in place 8 times) is for the console; Flycast does not show the filter.
+  In Flycast (TV and VGA alike) most black pixels there (600 of 960) end at (72, 36, 72) after 8 copies and the display: one RGB565 step a render, the
+  dither of each render; whether a console does the same is open.
 - A scene that goes on from a capture is rendered into that same capture (`captures in place (own source)` on the report line; each pixel reads only itself; the RGB565 dither may move it a step; not looked at on a console yet),
   unless an open scene still reads it or the scene samples it elsewhere. No VRAM for another one (`no VRAM: into one it samples / another target's / scenes lost`): into one it samples, else into one
   nothing open reads; its former owner's picture is gone. Limit: a scene that samples that same buffer scaled (512 -> 640
