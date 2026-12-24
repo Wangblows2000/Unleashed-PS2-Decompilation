@@ -844,3 +844,7 @@ CHNn's base is the same disc with `gs_pvr_ce_wary` poked to 1000000 (old close p
 and 0x4E with the pause menu. The two DR windows cover different parts of the run (fewer standing updates in the second): compare the medians. The phase estimate (render time R, first spill at 14 % of
 the update) for a console at some 135 ms busy: 0 ms at R 13 to 20, 2.5 ms at R 24 from the late close; what the full pool cost there is not known (photos of disc 15a
 have P in one sum, 6 to 18 ms an update, TA DMA waits included). At 45 ms busy: 8 to 19 ms. Not measured on a console.
+
+## game: other, split by subsystem (2026-12-24): closed, no broad saving
+
+Estimates from the t18 recordings (older than hw-prep2), nothing built. Without the misfiled CRI sound and HUD helpers the group is 6.2 / 7.4 / 5.5 ms (DR / EGB / TUT): player 1.0 in 666 functions, effects 0.5 / 1.7 / 0.5, soft float and maths 0.6, task walk and messages 0.5 / 0.4 / 0.3, gimmicks 0.5 in 524 functions, NN motion wrappers 0.5; the rest is flat. Exact savings add up to about 0.5 ms in DR and 0.9 in EGB (bar: 1.5 in both). Best single ones: a distance bound for the switch boxes (func_00363200, 0.06 / 0.17), the player parameter lookup (func_00167170, 0.08 / 0.08). Player, gimmick and NN code was not read function by function.
