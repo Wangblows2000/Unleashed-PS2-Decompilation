@@ -82,6 +82,24 @@ Flycast milliseconds are therefore good only for regression checks and for relat
 - Lock to 30 Hz at the vblank.
 - A render-done wait above 0 means the PVR is the bottleneck, so go to L4.
 
+## Console figures of 2026-12-24 (user's photos, bench disc f8850b7ef by its figures; frame skip off)
+
+ms an update, average / p90 of the second in the photo. The 15a figures (2026-12-23) are the nearest moments of the same stage, not paired.
+
+| day stage | 15a | f8850b7ef |
+|---|---|---|
+| Eggmanland, run | 161 | 99.7 / 123 |
+| Adabat, run | 146 | 81.6 / 96, 77.1 / 94 |
+| Dragon Road, run | 143 | 82.7 / 108, on the water about 95 / 125 |
+| Arid Sands, run | 131 | 110.9 / 147 at GO (85 ms/s of code page-ins, 56 of GD-ROM), 75.9 / 84 at 8 s |
+| Rooftop Run, run | ? | 91.6 / 111 |
+| Cool Edge, run | 101 | 50.3 / 59, 43.7 / 58, 41.5 / 53 |
+| Windmill Isle, run | 134 | 67.4 / 83, with Chip's text 78.6 / 94 |
+
+- PVR waits are 2 to 21 ms a second in play (were 20 to 129): hw-wait holds on the chip.
+- No night stage and no PASS2 row photographed yet.
+- The title runs 32.9 updates/s and the opening caution screen up to 40 (user). No fault: the game's own wait (func_00500E10, rate at 0x87C32C) asks for 60 Hz on the title and file select, by reading on the caution screen too, and for 30 Hz in play. The user decided on 2026-12-24 that these screens keep the PS2's 60; no 30 Hz lock there.
+
 ## Waits for the PVR (hw-pwait, 2026-12-23; estimates, console photos of disc 15a)
 
 About 8.4 ms an update in play (Dragon Road, Eggmanland day), on top of the CPU time. The bench table now splits them (TA, rend, flip, upl).

@@ -125,7 +125,7 @@ build|run)
   # the emulator queue at once: that one is first come, first served, and emu_slots.py gates it by memory (with 6 slots a
   # run waited 64 min while newer ones passed it). A job that compiles belongs in `build`, not in `run`.
   # deck_clean.sh holds all 16.
-  if [ $lock = build ]; then slots='12 13 14 15 0 1 2 3 4 5 6 7 8 9 10 11'; else slots='0 1 2 3 4 5 6 7 8 9 10 11'; case $line in *FLYCAST_PRIO=0*) slots="$slots 15 14 13 12";; esac; fi   # a lead run: any slot
+  if [ $lock = build ]; then slots='12 13 14 15'; else slots='0 1 2 3 4 5 6 7 8 9 10 11'; case $line in *FLYCAST_PRIO=0*) slots="$slots 15 14 13 12";; esac; fi   # a lead run: any slot
   # builds go first: a waiting build keeps a fresh ~/.deck-want.TAG marker and runs back off while one exists (user 2026-12-20)
   if [ $lock = build ]; then wpre='touch $HOME/.deck-want.'$tag';'; wchk=$wpre; wpost='rm -f $HOME/.deck-want.'$tag';'
   else wpre=; wchk='find $HOME -maxdepth 1 -name ".deck-want.*" -mmin -5 ! -newermt "10 seconds" | grep -q . && { sleep 10; continue; };'; wpost=; fi
