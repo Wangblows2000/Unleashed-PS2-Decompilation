@@ -144,13 +144,13 @@ static void draw_distance(void) {
     if (n[0] < 1000 || n[1] < 1000 || dc_nncull_dist != (u32)n[1]) { printf("test_nncull: draw distance: kept %ld, cut %ld, counted %u\n", n[0], n[1], dc_nncull_dist); fails++; }
 }
 /* small objects (no original): the whole object's sphere under 3 pixels in radius (rings 1.5), of an enemy / gimmick class, in mode 4;
- * back in at 1.2 times that; every other class, mode and the node / mesh-set tests as before; the ring list keeps its order */
+ * back in at 1.2 times that and always within 116 units; every other class, mode and the node / mesh-set tests as before; the ring list keeps its order */
 extern "C" { extern u32 dc_nncull_own, dc_nncull_small; u32 __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
 static u32 rl[600], rn, rcalls; u32 __real_func_005339B0(u32, u32 l, u32 st, u32 a3, u32, u32 n, u32) { rcalls++; rn = n; if (st || a3 != 0x105) rn = ~0u; for (u32 i = 0; i < n; i++) rl[i] = M32(l + 4 * i); return 7; } }
 static void small_objects(void) {
     static const char *const nm[] = { "EnmSpinner", "GimSonicSpring", "StaticGimRing", "CSonic", "BossPhoenix", "EnmDarkGaiaEye", "StaticX", "CEnm" };
     const u32 own = HEAP + 0x3400u, vt = HEAP + 0x3500u, ti = HEAP + 0x3510u, str = HEAP + 0x3520u, ob = HEAP + 0x3600u, tr = HEAP + 0x3640u;
-    long n[2] = {0, 0}, held = 0;
+    long n[2] = {0, 0}, held = 0, near_[2] = {0, 0};
     M32(own + 0x1C) = vt; M32(vt) = ti; M32(ti) = str; M32(ob + 0x30) = tr; M32(tr) = 0xB; M32(ob + 0x28) = 0;
     dc_nncull_small = 0; u32 want = 0;
     for (int i = 0; i < 200000; i++) {
@@ -161,28 +161,29 @@ static void small_objects(void) {
         const f32 dir[3] = {un(), un(), un()}; const double l = sqrt((double)dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]); if (l < 0.05) continue;
         const u32 par = M32(0x00873CD0u) == 1; const int cls = c < 3 && mode == 4 && !par; int was = 0;
         for (int step = 0; step < 6; step++) {
-            const double px = 3.0 * (0.6 + 0.8 * (rnd() % 1000) / 1000.0), d = r * p11 * 240.0 / px;
-            if (fabs(px / 3.0 - 1) < 2e-3 || fabs(px / 3.6 - 1) < 2e-3) continue;
+            const double fin = r * p11 * 240.0 / 3.6, in = fin > 116.0 ? fin : 116.0, d = in * (0.7 + 0.8 * (rnd() % 1000) / 1000.0), px = r * p11 * 240.0 / d;
+            if (fabs(d / in - 1) < 2e-3 || fabs(d / in - 1.2) < 2e-3) continue;
             for (int k = 0; k < 3; k++) MF(ob + 4 * k) = (f32)(dir[k] / l * d);
             dc_nncull_own = 0; const u32 off = __wrap_func_005169E0(ob, MTX);
             dc_nncull_own = own; const u32 set = __wrap_func_005160C0(ob, MTX, (f32)r), raw = (dc_nncull_own = 0, __wrap_func_005160C0(ob, MTX, (f32)r));
             if (step == 0) { MF(ob + 0xC) = 1e4f; dc_nncull_own = own; __wrap_func_005169E0(ob, MTX); MF(ob + 0xC) = (f32)r; }   /* large: its bit is clear */
             dc_nncull_own = own; const u32 on = __wrap_func_005169E0(ob, MTX); dc_nncull_own = 0;
             if (off == 1) continue;
-            const int cut = cls && px < (was ? 3.6 : 3.0); cases++;
-            if (cut && px > 3.0) held++;
+            const int cut = cls && d > (was ? in : 1.2 * in); cases++;
+            if (cut && d < 1.2 * in) held++;
+            near_[cls && fin < 116.0]++;
             if (on != (cut ? 1u : off) || set != raw) if (fails++ < 10) printf("test_nncull: small objects: %x / %x, set %x / %x, %s mode %d, %g px, was %d\n", off, on, set, raw, nm[c], mode, px, was);
             if (cls) was = cut; if (cls) n[cut]++; want += cut;
         }
     }
-    if (n[0] < 1000 || n[1] < 1000 || held < 1000) { printf("test_nncull: small objects: kept %ld, cut %ld, held %ld\n", n[0], n[1], held); fails++; }
+    if (n[0] < 1000 || n[1] < 1000 || held < 1000 || near_[1] < 1000) { printf("test_nncull: small objects: kept %ld, cut %ld, held %ld\n", n[0], n[1], held); fails++; }
     /* rings */
     M32(0x0087099Cu) = 4; M32(0x00873CD0u) = 0; MF(0x0089C6F4u) = 1.7f; MF(ob + 0xC) = 0.4f; for (int k = 0; k < 3; k++) MF(ob + 4 * k) = 0;
     for (int i = 0; i < 20000; i++) {
         const u32 L = HEAP + 0x1000u, m = 1 + rnd() % 20; u32 w[20], wn = 0;
         for (u32 k = 0; k < m; k++) {
             const u32 a = NODES + 0x40u * k; for (int q = 0; q < 16; q++) MF(a + 4 * q) = q % 5 ? 0.0f : 1.0f;
-            const double px = rnd() & 1 ? 1.0 : 3.0; MF(a + 56) = (f32)(-0.4 * 1.7 * 240.0 / px); M32(L + 4 * k) = a; if (px > 2) w[wn++] = a;
+            const int far_ = rnd() & 1; MF(a + 56) = far_ ? -150.0f : -114.0f; M32(L + 4 * k) = a; if (!far_) w[wn++] = a;
         }
         rcalls = 0; const u32 v = __wrap_func_005339B0(ob, L, 0, 0x105, 0, m, 0); cases++;
         if (rcalls != (wn != 0) || (wn && (rn != wn || memcmp(rl, w, 4 * wn) || v != 7))) if (fails++ < 10) printf("test_nncull: rings: %u of %u kept, %u expected\n", rn, m, wn);

@@ -1883,7 +1883,7 @@ nor dual issue.
   version (2026-12-22) decided per mesh set by view depth; it left half models (roofs without walls) and changed when the
   camera turned. Draw only: activation, collision and logic as before.
 - CStageChip (vptr 0x0084B070; dc_gfx_policy.c sets dc_nncull_chip around its displayer draw) owns course, terrain, scenery,
-  sky and water. Rings, springs, dash panels, goal ring, hub gates, enemies and characters have their own classes: never cut.
+  sky and water. Rings, springs, dash panels, goal ring, hub gates, enemies and characters have their own classes: next section.
   Grind rails have no class: they are parts of 28 course models (radius 36-602), so they are in the rule and come into view
   at least 272 units ahead, about 3.5 s at boost speed (77 units/s), 7 s at a run. Sky models (radius 1,000 and more): always in.
 - A longer lens than the play camera's (cutscenes) sees farther by the same factor; the boost's wider one does not count.
@@ -1929,6 +1929,16 @@ nor dual issue.
 - th-nncull: 400,000 cases of the rule (distance, radius, lens, another owner class, the chip's own test), 6 more negative
   controls. Release disc (hw-b14 fbbb96fe5 merged): vis_chip_tut.pad and a Dragon Road run with 33 pictures PASS, no
   mid-frame cut in play; no picture-to-picture jump and return at the horizon. Not run on a console.
+
+### Small objects (hw-lod; src/platform/dc_nncull.c nc_small)
+- Rule: an enemy or a gimmick (owner's RTTI name Enm* but EnmDarkGaia*, Gim*, StaticGim*), in game mode 4, is not drawn while its whole
+  sphere is under 3 px in radius (rings 1.5 px) and it is farther than 116 units: 1.5 s at boost speed. Back in at 1 / 1.2 of the distance
+  it left at. Characters, Boss*, HUD models, menus, cutscene models, effects: never cut.
+- Where: the answer "outside" of the game's own object test, 0x5169E0 / 0x516B50 -> 0x5160C0. Its callers are the draw functions
+  (0xD9580, 0xD9650, 0xD9720, 0xD9740, 0xD9B00, 0xD98A0, 0xD9CF0, 0xD9DD0, 0x16B270), which return at once, as for an object beside the
+  picture: node status, view palette, blend and mesh sets are not computed. Rings are one instanced draw (0x5339B0, only caller 0x41C2F0): the small
+  ones leave its matrix list, the order stays; their matrices are still multiplied.
+- Test: tests/asm_c/test_nncull.sh (classes, modes, both limits, the hold, ring order; negative controls).
 
 ### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
 - A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain

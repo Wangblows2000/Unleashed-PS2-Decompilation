@@ -27,8 +27,8 @@
  * So a model is drawn whole or not at all, small ones go first, and nothing of a cut one is set up. Distance in a
  * straight line: it does not change when the camera turns. A lens longer than the play camera's (cutscenes, p11 >
  * NC_DIST_P11) sees farther by the same factor; a wider one (boost) changes nothing. One rule for every stage.
- * CStageChip owns course, scenery and sky; enemies, rings, springs, gates, characters and effects have classes of
- * their own and are never cut. Grind rails are part of course models: in the rule, in view from 200 units + 2 radii
+ * CStageChip owns course, scenery and sky; enemies, rings, springs and gates have classes of their own: "Small
+ * objects" below; characters and effects are never cut. Grind rails are part of course models: in the rule, in view from 200 units + 2 radii
  * on. Not touched: the node walk below, and the chip's own test 0x1139B0 (sphere at chip + 0x160):
  * it runs before a sky model is moved to the camera, and "outside" there keeps it from being moved. */
 #include <stdint.h>
@@ -117,7 +117,7 @@ static uint32_t nc_sphere(nc_v3 p, float r) {
 }
 
 #define NC_PROJ11 0x0089C6F4u   /* the projection matrix D_0089C6E0, [1][1]: 1 / tan(half the vertical angle) */
-float dc_lod[6] = { 200.0f, 2.0f, 3.0f, 1.5f, 1.2f, 0.0f };   /* TRIAL VALUES, poked by the pads: chip a, b; object px, ring px, back-in factor; chip px */
+float dc_lod[2] = { 200.0f, 2.0f };   /* TRIAL VALUES, poked by the pads: chip a, b */
 #define NC_DIST_A dc_lod[0]
 #define NC_DIST_B dc_lod[1]
 #define NC_DIST_P11 1.74f
@@ -132,11 +132,13 @@ NC_INLINE int nc_past(nc_v3 p, float r) {
 /* ---- Small objects ----
  * Enemies and gimmicks (owner class Enm* / Gim* / StaticGim*, by its RTTI name) in play (mode 4, day and night) are not drawn while the
  * whole object's sphere is under NC_OBJ_PX pixels in radius on the 640 x 480 picture (rings NC_RING_PX): the game's own object test says
- * "outside", as it does for one beside the picture, so nothing of it is set up. Back in at NC_PX_IN times that: a bit per object. Characters,
- * bosses, the HUD's models, every other class and every other mode: untouched. */
-#define NC_OBJ_PX  dc_lod[2]
-#define NC_RING_PX dc_lod[3]
-#define NC_PX_IN   dc_lod[4]
+ * "outside", as it does for one beside the picture, so nothing of it is set up. Never cut nearer than NC_NEAR units (1.5 s ahead at boost
+ * speed, 77 units/s): what the player has to see in time is there whatever its size. Back in at 1 / NC_IN of the distance it left at
+ * (a bit per object), so that nothing flickers. Characters, bosses, the HUD's models, every other class and every other mode: untouched. */
+#define NC_OBJ_PX  3.0f
+#define NC_RING_PX 1.5f
+#define NC_IN      1.2f
+#define NC_NEAR    116.0f
 #define NC_GMODE   0x0087099Cu
 uint32_t dc_nncull_own;       /* the owner whose displayer draw runs */
 uint32_t dc_nncull_small;     /* objects not drawn for their size (report) */
@@ -155,10 +157,13 @@ static int nc_small_class(uint32_t own) {
 }
 /* p: the sphere's centre in view space, r its radius; key: the object */
 static int nc_small(nc_v3 p, float r, float px, uint32_t key) {
-    const float d2 = p.x * p.x + p.y * p.y + p.z * p.z, k = r * NC_F(NC_PROJ11) * 240.0f, in = px * NC_PX_IN;
+    const float d2 = p.x * p.x + p.y * p.y + p.z * p.z;
+    float in = r * NC_F(NC_PROJ11) * 240.0f / (px * NC_IN);   /* back in at this distance */
+    if (in < NC_NEAR) in = NC_NEAR;
     uint32_t h = key * 2654435761u >> 22;
     uint32_t *const w = &nc_out[h >> 5]; h = 1u << (h & 31);
-    const int out = k * k < (*w & h ? in * in : px * px) * d2;
+    if (!(*w & h)) in *= NC_IN;
+    const int out = d2 > in * in;
     if (out) { *w |= h; dc_nncull_small++; } else *w &= ~h;
     return out;
 }
