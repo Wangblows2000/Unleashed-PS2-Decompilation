@@ -1054,6 +1054,11 @@ Searched on Dragon Road and night only; mission 60 and Egg Base show whether it 
 Dragon Road 349,181 -> 309,647, D 478,508 -> 470,618; night 0x3C 469,929 -> 416,044, D 512,746 -> 491,923; mission 60 438,217 -> 406,054, D 596,580 -> 586,287; Egg Base 360,540 -> 318,286, D 477,545 -> 471,646. Times not measured.
 Link: 738 items at their place, 2 behind the list (0x688B18, 0x688D68: the search did not count the static function in front of them, corrected since); empty slots 21,732 -> 372 bytes; cold head 21.51 of 22 pages; `_end` 8c276ee0 -> 8c277050.
 Listed functions have the same size in PROF=1 and release builds with NOSTATS=1 (compared with a release tree: one of them differs, by that branch's own change). A stats build is another matter: more of them outgrow their slots.
+
+Traces of an older ELF (order_text.py OTHER_ELF:PREFIX): moved by instruction now, not by offset, because rare blocks go behind the others (src/mem/blocks.txt). Dragon Road trace of
+b8999956d on hw-icache's ELF: opcodes that do not fit 13 % by offset, 3 % by instruction. Assembler functions (dc_near_m, ...) have no size in the ELF and stayed at their old address
+(11 % of the references); they move too. An order made from old traces is still an estimate where the source changed.
+
 ## hw-vc + hw-gif + hw-quad, 0x2E pair (2026-12-24): c18q (0b029e3fa) -> c18r, 55 pairs of equal state (ab.py --state)
 Busy 140.97 -> 128.50 ms, median -12.38 +- 2.44 (game thread -11.3 +- 0.6). Functions x 1.14: eb12b6d1 6.62 -> 0.19, 1a472631 1.45 -> 0.05 (coloured skins as strips, 0 batches refused), dc_vu1 runner about -2,
 particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carry the checking code (no NOSTATS=1): the level is 12-17 ms too high, the difference is not.
