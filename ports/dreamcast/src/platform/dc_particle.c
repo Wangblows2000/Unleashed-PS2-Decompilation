@@ -10,6 +10,7 @@
  *   A quad model (func_000FFD20 -> NeParticle_Model_vfunc05: model+0x10 0, +0x18 vertices, +0x14 layout 1..4 = position and
  *   texture / position and colour / position, texture, offset / position, colour, offset) is done here: matrix packet (func_00525F00),
  *   program start (func_005371F0), vertex packet (func_00537F00).
+ * Matrices given to dc_ds_mul are 16 byte aligned.
  * Left out: the matrix stack's memory above its top (a push writes it whole before anything reads it) and the VU0
  * registers (each macro routine of the game loads what it reads: Matrix4_Multiply left vf1-vf8, vf10-vf13 here).
  * No packet for a quad of size 0 (its corners fall on one line) and for one with all corners at or behind the eye's plane (w <= 0: the
@@ -139,7 +140,7 @@ uint32_t __wrap_func_00101890(uint32_t a0, uint32_t node, uint32_t model, uint32
     const float sx = pt_len(S), sy = pt_len(S + 4), size = F(W(node + 0x64)), tx = P[8], ty = P[9], tz = P[10];
     const float turn = F(W(node + 0x74) + 8), zero = 0.0f;
     const uint32_t type = W(model + 0x14);
-    float m[16];
+    float room[19], *const m = (float *)(((uintptr_t)room + 15) & ~(uintptr_t)15);   /* dc_ds_mul rounds its addresses down to 16, the SH-4 stack is less aligned */
     m[8] = m[9] = 0.0f; m[10] = 1.0f;
     for (int32_t i = 0; i < n; i++, e += 0xC0) {
         const float *E = (const float *)(uintptr_t)e;
