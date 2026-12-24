@@ -1474,7 +1474,7 @@ static int view_from_rec(view_t *V, const pvtx_rec_t *R) {
 }
 /* The record of upload U (done) a view with this key binds: 0 and *Rp, -3: none, a T4 record baked at build time
  * (bound through its CLUT pairing), -1: none. */
-static int view_pick(const upl_t *U, int at0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa,
+static int view_pick(const upl_t *U, int at0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp,
                      uint32_t cpsm, const pvtx_rec_t **Rp) {
     const pvtx_rec_t *R = NULL;
     const uint8_t twth = (uint8_t)(tw | (th << 4));
@@ -1482,8 +1482,9 @@ static int view_pick(const upl_t *U, int at0, unsigned psm, unsigned tw, unsigne
         for (uint32_t k = 0; k < U->nr && !R; k++) {
             const pvtx_rec_t *c = &U->r0[k];
             if (c->kind != PVTX_TEX || c->psm != psm || c->twth != twth) continue;
-            if (c->flags & PVTX_FL_BAKED) {   /* colour applied at build time: the bound CLUT must be the paired one */
-                if (!baked || csa) continue;
+            if (c->flags & PVTX_FL_BAKED) {   /* colour applied at build time: the CLUT at CBP must be the paired one.  CSA is only where the GS puts it in
+                                               * its CLUT buffer: a second layer's texture (context 2) goes beside the first one's */
+                if (!baked) continue;
                 int ci = clut_upl(cbp, cpsm);
                 if (ci < 0 || (uint32_t)upl[ci].id != c->aux) continue;
             } else if (baked && c->psm != 0x13) continue;   /* T8 view: baked record, or PAL8 (CLUT bound at draw) */
@@ -1520,7 +1521,7 @@ static int view_load(view_t *V) {
     const pvtx_rec_t *R = NULL;
     if (!U->done) return -1;
     for (uint32_t k = 0; U->r0 && k < U->nr; k++) if (U->r0[k].kind == PVTX_TEX && (U->r0[k].flags & PVTX_FL_BANDS)) V->band = 1;
-    const int rc = view_pick(U, !V->px && !V->py, V->psm, V->tw, V->th, V->baked, V->cbp, V->csa, V->cpsm, &R);
+    const int rc = view_pick(U, !V->px && !V->py, V->psm, V->tw, V->th, V->baked, V->cbp, V->cpsm, &R);
     if (R) return view_from_rec(V, R);
     if (rc == -3) return -3;
     if (U->r0) TS.miss_view++;
@@ -1566,7 +1567,7 @@ static __attribute__((noinline)) view_t *view_get_new(int ui, uint32_t ofs, view
     if (v) {
         if (v->band && (v->state == 1 || v->state == 2)) {   /* its other bands may have gone or come since: ask again */
             const pvtx_rec_t *R;
-            view_pick(&upl[ui], !v->px && !v->py, psm, tw, th, baked, cbp, csa, cpsm, &R);
+            view_pick(&upl[ui], !v->px && !v->py, psm, tw, th, baked, cbp, cpsm, &R);
             if (!R) return NULL;
             if (v->state == 2) v->state = 0;                 /* all there now: loaded below */
         }
@@ -1579,7 +1580,7 @@ static __attribute__((noinline)) view_t *view_get_new(int ui, uint32_t ofs, view
                       * below, if the record selection gives what it holds */
         const upl_t *U = &upl[ui];
         const pvtx_rec_t *R = NULL;
-        const int rc = view_pick(U, 1, psm, tw, th, baked, cbp, csa, cpsm, &R);
+        const int rc = view_pick(U, 1, psm, tw, th, baked, cbp, cpsm, &R);
         if (rc == (g->state == 4 ? -3 : 0) && (rc || (R == &U->r0[U->vk] && U->vram))) {
             if (g->ghost) {
                 const int k = view_valloc();

@@ -832,7 +832,11 @@ NI uint32_t skin_env(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     layer(v, 1);
     const uint32_t c2 = skin_all(v, fam | DC_STRIP_LAYER2, ns, c, set, rec);
     ST(dc_strip_stats.half += c - c2);
-    if (!c2) v->tpc = pc;
+    if (!c2) {
+        static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
+        if (!gs_pvr_vu_state(rt)) { v->tpc = (fam & 7) == DC_STRIP_SKIN1 ? 271 : 297; return c; }   /* nothing of this layer is drawn (its texture has no place), by the program neither */
+        v->tpc = pc;
+    }
     return c2;
 }
 uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {

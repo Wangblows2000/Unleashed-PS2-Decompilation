@@ -274,6 +274,9 @@ In the disc's 2,994 distinct models 47 distinct material states are of this kind
   texture alpha on, so the tile buffer holds Ad, and layer 2 INVDESTALPHA / DESTALPHA at the same depth (GEQUAL), both in the TR list in GS order (no autosort). Not in the OP
   list, though opaque: a translucent draw sent before the enemy and in front of it would then come between the two layers and change Ad.
 - 23: a second layer added or blended by its own alpha (As).
+The second layer's texture has its CLUT elsewhere in the GS's CLUT buffer (TEX0_2.CSA is not 0). CSA does not say which CLUT it is: a texture baked with its CLUT (T8, and the T4 of
+`t4_plan.tsv`) is bound by the CLUT upload at CBP alone (`view_pick`). With CSA in the test such a second layer had no view (`PVRTEX MISS view`) and was not drawn at all; the native strips then
+sent the first layer again for every batch. A second layer that has no view is now passed over with its first one (`skin_env`).
 A first layer with FIX other than 0x80 (no such material on the disc) would leave FIX as Ad: not exact. A mid-frame cut between the layers would lose Ad (the copied
 background has alpha 1: the diffuse shows): `dc_strip.c` `skin_env` asks for the pool room of both layers before the first, so a cut falls before the pair (one batch drawn by
 the VU1 program instead can still be cut; cuts at all: 2 in 1,800 fields of the 0x4E battle, 0 in the other stages measured). Console check pending: destination alpha blending (pvrtest, right edge of cell (1,1)).
