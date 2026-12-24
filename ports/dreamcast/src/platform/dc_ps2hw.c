@@ -420,10 +420,11 @@ static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
             DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++);
             const uint32_t pa = ((id == 3) | (id == 4)) ? a1 : next;
             if (id == 5 && !qwc && cs.asp < 2) {   /* a call: a texture's upload packet is taken whole (gs_pvr_run.h) */
-                uint32_t qw;
-                const uint32_t k = gs_pvr_upl_run((const uint32_t *)dma_ptr_v(a1), &qw);
+                const uint32_t *const up = (const uint32_t *)dma_ptr_v(a1), k = gs_pvr_upl_run(up);
                 if (k) {   /* its tags: k cnt + k ref with NOP + DIRECTHL, ret with two NOPs */
                     DC_STAT(st.tags += 2 * k + 1; st.tag_id[1] += k; st.tag_id[3] += k; st.tag_id[6]++; st.vif[0] += 2 * k + 2; st.vif[0x51] += 2 * k;
+                            uint32_t qw = 0;
+                            for (const uint32_t *t = up; t[0] >> 28 != 6; t += t[0] >> 28 == 1 ? 4 + 4 * (t[0] & 0xFFFF) : 4) qw += t[0] & 0xFFFF;
                             st.bytes[1] += qw * 16; st.direct_qw += qw);
                     tadr = next;
                     continue;

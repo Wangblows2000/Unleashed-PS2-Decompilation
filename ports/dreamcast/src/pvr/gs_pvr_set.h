@@ -12,7 +12,7 @@ typedef struct { uint32_t bb, rr, src; uint16_t nl, slot; } rst_t;   /* one tran
                                                                      * source, quadwords; its upload slot */
 typedef struct {
     uint32_t stub, check, span; int32_t blk;   /* the asset's stub: address, contents */
-    uint32_t bytes;                            /* of all transfers */
+    uint32_t uid;                              /* this making of the set (pk of gs_pvr_run.h): entry number | count << 8, never 0; ended: 0 */
     uint32_t ser;                              /* dc_dma_chain_serial when the stub was last read and found in place */
     uint8_t n, nz, tick, nrec, next, xpos, nx; /* transfers (0: free entry), asleep, park_tick of the newest sleeper; ictx.nrec / .next
                                                 * after the packet; xpos: transfers that write TRXPOS (bits); nx: see sh */
@@ -23,8 +23,9 @@ static rset_t rs[RS_N];
 #define SH_H(a) (((a) >> 5 ^ (a) >> 10 ^ (a) >> 16) & 255)
 static uint8_t sh[256];                         /* sets by the source of their first transfer: 1 + the first, then rset_t.nx */
 /* packets / transfers taken from a set, uploads woken; sets made, ended, ended for another upload of a record; upload packets
- * learned, of a form not known; uploads asleep now, at most; sets moved to another address */
-static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move; } rc_s;
+ * learned, of a form not known; uploads asleep now, at most; sets moved to another address; packets known by address, dropped
+ * from that table by a write or free, compared all the same, different (0) */
+static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move, known, kdrop, kcmp, kbad; } rc_s;
 #ifdef GS_PVR_RUN_CHECK   /* the upload table without sets (gs_pvr_runchk.h) */
 static struct { uint32_t b0, b1, hhi, hlo; } cm[UPL_MAX];
 static int ncm;
@@ -40,28 +41,37 @@ static void cm_cut(uint32_t b0, uint32_t b1) { int n = 0; for (int k = 0; k < nc
 #else
 #define CM(x) ((void)0)
 #endif
-static inline int upl_asleep(int i) { return (uz[i / 32] >> (i % 32)) & 1; }
-static void upl_sleep(int i) {   /* a live set member overwritten (the caller keeps us[] with us_keep, as for upl_release) */
-    rset_t *S1 = &rs[uset[i] - 1u];
-    bs_epoch++;
-    us_del(i);
-    uz[i / 32] |= 1u << (i % 32);
-    S1->nz++; S1->tick = (uint8_t)park_tick;
-    DC_STAT(if (++rc_s.nz > rc_s.nz_peak) rc_s.nz_peak = rc_s.nz;
-            if (uhv[i] && upl[i].vram) { gs_pvr_tex_stats.inl_vram -= upl[i].vbytes; gs_pvr_tex_stats.inl_park += upl[i].vbytes; });
+/* the last upload packet taken whole: what it left in the transfer registers, not in place yet (rl_put, gs_pvr_run.h) */
+static struct { const rset_t *set; uint32_t sbp; uint8_t xpos; } rl PVR_HOT = { NULL, 0, 0 };   /* sbp: BITBLTBUF's low word; xpos: a packet since rl_put wrote TRXPOS (0) */
+static void rl_put(void);
+static inline void rl_sync(void) { if (__builtin_expect(rl.set != NULL, 0)) rl_put(); }
+static inline int upl_asleep(int i) { return ub[i].st == US_ASLEEP; }
+#ifndef DC_NOSTATS
+static void sleep_stat(int i) {
+    if (++rc_s.nz > rc_s.nz_peak) rc_s.nz_peak = rc_s.nz;
+    if (ub[i].hv && upl[i].vram) { gs_pvr_tex_stats.inl_vram -= upl[i].vbytes; gs_pvr_tex_stats.inl_park += upl[i].vbytes; }
 }
-static inline void upl_wake(int i) {   /* back at its GS address (the caller puts it into us[]) */
-    uz[i / 32] &= ~(1u << (i % 32));
+#endif
+static void upl_sleep(int i) {   /* a live set member overwritten (the caller keeps us[] with us_keep, as for upl_release) */
+    rset_t *S1 = &rs[ub[i].set - 1u];
+    bs_epoch++;
+    ub[i].st = US_ASLEEP;
+    us_del(i);
+    S1->nz++; S1->tick = (uint8_t)park_tick;
+    DC_STAT(sleep_stat(i));
+}
+static inline void upl_wake(int i) {   /* back at its GS address: put into us[] by the caller, which makes it US_LIVE */
+    (void)i;
     DC_STAT(rc_s.nz--;
-            if (uhv[i] && upl[i].vram) {
+            if (ub[i].hv && upl[i].vram) {
                 gs_pvr_tex_stats.inl_park -= upl[i].vbytes; gs_pvr_tex_stats.inl_vram += upl[i].vbytes;
                 gs_pvr_tex_stats.inl_reuse++; gs_pvr_tex_stats.inl_reuse_bytes += upl[i].vbytes; uc.swap++;
             });
 }
-/* the uploads uo[0..n) make room: us[] and uu are the caller's */
+/* the uploads uo[0..n) make room: us[] is the caller's */
 static void upl_leave(int n) {
     us_keep = 1;
-    for (int j = 0; j < n; j++) if (uset[uo[j]]) upl_sleep(uo[j]); else upl_release(uo[j]);
+    for (int j = 0; j < n; j++) if (ub[uo[j]].set) upl_sleep(uo[j]); else upl_release(uo[j]);
     us_keep = 0;
 }
 /* the uploads s[] of S1, one by one: part of it is live, or an upload lies between its two */
@@ -69,39 +79,50 @@ static __attribute__((noinline)) void rs_wake_each(const uint16_t *s, int n) {
     for (int k = 0; k < n; k++) {
         const int i = s[k];
         if (!upl_asleep(i)) continue;
-        const int kl = us_lt(ub1[i]), no = us_overlap_k(kl, ub0[i], uo);
+        const int kl = us_lt(ub[i].b1), no = us_overlap_k(kl, ub[i].b0, uo);
         upl_leave(no);
         us_run_replace(kl - no, no, uo, i);
         upl_wake(i);
     }
 }
-/* The uploads of S1 that are asleep go back to their addresses, over what lies there. A set asleep as a whole goes in one step:
- * one place in us[] for the uploads it covers. */
+/* The uploads of S1 that are asleep go back to their addresses, over what lies there. A set asleep as a whole over nothing but
+ * set members (nearly every packet) goes in one step: they fall asleep (upl_sleep), it wakes (upl_wake) in their place in us[]
+ * (us_run_put), written out here so that a packet runs through one short piece of code. */
+static __attribute__((noinline)) void rs_wake_slow(rset_t *S1) {
+    const int a = S1->n == 2 && ub[S1->t[1].slot].b0 < ub[S1->t[0].slot].b0;
+    const uint16_t s[RS_T] = { S1->t[a].slot, S1->t[S1->n - 1 - a].slot };
+    rs_wake_each(s, S1->n);
+    S1->nz = 0;
+}
 static void rs_wake(rset_t *S1) {
-    const int n = S1->n;
-    uint16_t s[RS_T];
-    int a = 0;
     _Static_assert(RS_T == 2, "rs_wake: two uploads at most");
-    if (n == 2 && ub0[S1->t[1].slot] < ub0[S1->t[0].slot]) a = 1;
-    s[0] = S1->t[a].slot; s[1] = S1->t[n - 1 - a].slot;      /* by address; n = 1: the same */
-    if (S1->nz == n) {
-        const uint32_t m0 = ub1[s[0]], m1 = ub0[s[1]], e = ub1[s[1]];
-        const int k0 = us_from(ub0[s[0]]);
-        int k = k0;
-        for (; k < nus && ub0[us[k]] < e; k++) {
-            const uint16_t i = us[k];
-            if (ub0[i] >= m0 && ub1[i] <= m1) break;         /* between the two: it stays */
-            uo[k - k0] = i;
-        }
-        if (k == nus || ub0[us[k]] >= e) {
-            upl_leave(k - k0);
-            us_run_put(k0, k - k0, uo, s, n);
-            for (k = 0; k < n; k++) upl_wake(s[k]);
-            S1->nz = 0;
-            return;
-        }
+    const uint32_t n = S1->n;
+    if (S1->nz != n) { rs_wake_slow(S1); return; }
+    uint32_t s0 = S1->t[0].slot, s1 = S1->t[n - 1].slot;     /* by address; n = 1: the same */
+    if (ub[s1].b0 < ub[s0].b0) { const uint32_t x = s0; s0 = s1; s1 = x; }
+    const uint32_t b0 = ub[s0].b0, m0 = ub[s0].b1, m1 = ub[s1].b0, e = ub[s1].b1;
+    const uint32_t k0 = (uint32_t)us_from(b0);
+    uint32_t k = k0;
+    for (; k < (uint32_t)nus && ub[us[k]].b0 < e; k++) {
+        const uint32_t i = us[k];
+        if (!ub[i].set || (ub[i].b0 >= m0 && ub[i].b1 <= m1)) { rs_wake_slow(S1); return; }   /* released, or between the two: it stays */
     }
-    rs_wake_each(s, n);
+    for (uint32_t j = k0; j < k; j++) {
+        const uint32_t i = us[j];
+        rset_t *L = &rs[ub[i].set - 1u];
+        ub[i].st = US_ASLEEP;
+        L->nz++; L->tick = (uint8_t)park_tick;
+        DC_STAT(sleep_stat((int)i));
+    }
+    bs_epoch += k != k0;
+    if (k - k0 != n) us_shift((int)k, (int)(n - (k - k0)));
+    us_gen++;
+    for (uint32_t j = 0; j < n; j++) {
+        const uint32_t i = j ? s1 : s0;
+        us[k0 + j] = (uint16_t)i; ub[i].st = US_LIVE;
+        ubh[DBH(j ? m1 : b0)].slot = (uint16_t)(i + 1);
+        upl_wake((int)i);
+    }
     S1->nz = 0;
 }
 /* the set ends. why: PF_PARK: its sleepers' textures go to the park (the record may come by another way), else freed as
@@ -109,11 +130,12 @@ static void rs_wake(rset_t *S1) {
 static void rs_free(unsigned s, int why) {
     rset_t *S1 = &rs[s];
     const unsigned n = S1->n;
-    S1->n = 0; rc_s.lost++;
+    if (rl.set == S1) rl_put();
+    S1->n = 0; S1->uid = 0; rc_s.lost++;
     uint8_t *h = &sh[SH_H(S1->stub)];
     while (*h != s + 1) h = &rs[*h - 1].nx;
     *h = S1->nx;
-    for (unsigned k = 0; k < n; k++) uset[S1->t[k].slot] = 0;
+    for (unsigned k = 0; k < n; k++) ub[S1->t[k].slot].set = 0;
     for (unsigned k = 0; k < n && S1->nz; k++) {
         const int i = S1->t[k].slot;
         if (!upl_asleep(i)) continue;
@@ -128,11 +150,11 @@ static void rs_free(unsigned s, int why) {
         }
         if (U->cdat) { const pvtx_rec_t *C = &U->r0[U->cn >> 12]; cdat_put(U->cdat, U->cn & 0x1FF, C->hhi, C->hlo, U->cfp); }
         rc_put(U->r0, U->nr);
-        uz[i / 32] &= ~(1u << (i % 32));
-        memset(U, 0, sizeof *U); ub0[i] = ub1[i] = 0; uhv[i] = 0;
+        ub[i].st = US_FREE; uu[i / 32] &= ~(1u << (i % 32));
+        memset(U, 0, sizeof *U); ub[i].b0 = ub[i].b1 = 0; ub[i].hv = 0;
     }
     S1->nz = 0;
-    while (upl_hi && !ub1[upl_hi - 1]) upl_hi--;
+    while (upl_hi && !ub[upl_hi - 1].b1) upl_hi--;
 }
 static void rs_age(void) {   /* once per flip, after the park's */
     for (unsigned s = 0; s < RS_N; s++) if (rs[s].n && rs[s].nz && (uint8_t)(park_tick - rs[s].tick) >= PARK_TICKS) rs_free(s, PF_AGE);
@@ -159,11 +181,11 @@ static int upl_take(uint32_t dbp, uint32_t n1, int *kl) {
     int slot = upl_free_lo();                /* lowest slot free or freed here, as the scan took it */
     us_keep = 1;                             /* their us_del: one run replace below */
     for (int k = 0; k < no; k++)
-        if (uset[uo[k]]) upl_sleep(uo[k]); else { upl_release(uo[k]); if (slot < 0 || uo[k] < slot) slot = uo[k]; }
+        if (ub[uo[k]].set) upl_sleep(uo[k]); else { upl_release(uo[k]); if (slot < 0 || uo[k] < slot) slot = uo[k]; }
     us_keep = 0;
     if (slot < 0 && upl_hi < UPL_MAX) slot = upl_hi;   /* lowest free slot: all from upl_hi up are free */
     if (__builtin_expect(slot < 0, 0)) {     /* sets end until there is one; the overlapped ones, all asleep, may be among them: */
-        if (no) us_run_drop(k0, no, uo);     /* they leave us[] first (rs_free clears their ub0, by which us_del searches) */
+        if (no) us_run_drop(k0, no, uo);     /* they leave us[] first (rs_free clears their b0, by which us_del searches) */
         *kl = k0;
         while (slot < 0 && rs_evict(PF_FULL)) {
             slot = upl_free_lo();
@@ -172,7 +194,7 @@ static int upl_take(uint32_t dbp, uint32_t n1, int *kl) {
         return slot;
     }
     if (no) {
-        ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
+        ub[slot].b0 = (uint16_t)dbp; ub[slot].b1 = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
         us_run_replace(k0, no, uo, slot); us_repl++;
         *kl = -1;
     }
@@ -186,7 +208,7 @@ static int rs_steal(const pvtx_rec_t *R, uint32_t fp) {
         for (unsigned k = 0; k < rs[s].n; k++) {
             const int i = rs[s].t[k].slot;
             const upl_t *U = &upl[i];
-            if (upl_asleep(i) && uhv[i] && U->vram && U->vfp == fp && U->r0[U->vk].hlo == R->hlo) { rs_free(s, PF_PARK); rc_s.steal++; return 1; }
+            if (upl_asleep(i) && ub[i].hv && U->vram && U->vfp == fp && U->r0[U->vk].hlo == R->hlo) { rs_free(s, PF_PARK); rc_s.steal++; return 1; }
         }
     }
     return 0;

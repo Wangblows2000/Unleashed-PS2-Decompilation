@@ -159,9 +159,22 @@ pack. Residency, identity, disc and RAM follow from that.
   - Why the source can not have changed: leaf data is written once by the asset load, before its address reaches the game;
     other data there has another stub or none; pages that move or are compressed keep address and bytes; CLUTs the game
     animates have another source address, or overwrite the stub.
+  - A packet found once is known by its address (hw-upl 2026-12-24; `pk`, 256 entries of 8 bytes) and not compared again. The game writes a
+    texture's packet once, when it makes the texture list, and calls the same memory every update; later only `func_00539180` changes
+    it, and only the destination addresses. Read every time: the tag, both BITBLTBUF words, the first source address. An entry ends when
+    the packet is written again (`func_00534AB0`, `func_00535080`: ld --wrap, `src/platform/dc_uplpk.c`), when its memory is freed or its heap laid
+    out anew (`dc_csdmemo_freed`, called for every free of the game's heaps -> `gs_pvr_upl_forget`), or when its set ends (`uid`: VRAM taken
+    back, age, record wanted elsewhere). What covers the uploads in between (2D, movies, transfers sent another way) is seen as before:
+    a covered member is asleep or its set is gone; stub, targets and bindings are asked at every packet. New code that writes or moves
+    packets must call `gs_pvr_upl_forget`. Stats builds compare one known packet in 61 whole: `known packets differ` must be 0
+    (GS_PVR_RUN_CHECK: every one).
+  - The transfer registers, the open transfer and the asset sequence a packet leaves behind are only noted (`rl`) and put in place when a
+    transfer sent another way needs them (`rl_sync`: a write of BITBLTBUF / TRXPOS / TRXREG / TRXDIR, image data, the set's end). The GIF
+    parser's tag layout is not touched: the packet's tags are complete.
   - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`; slot, records, CLUT copy, VRAM and views stay
-    as they are. The packet's return wakes it (`rs_wake`): one place in `us[]` for the whole set, two bits per upload, nothing else
-    (hw-upload3 2026-12-23). VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
+    as they are. The packet's return wakes it (`rs_wake`): one place in `us[]` for the whole set, the state byte of each upload, nothing else
+    (hw-upload3 2026-12-23); over set members only, i.e. nearly always, in one piece of code (hw-upl). What a swap asks of a slot (block range, set, live or asleep) is one 8-byte
+    record, `ub[]`; the words every packet and draw touch lie together (`PVR_HOT`). VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
     GS addresses: a set asleep as a whole is moved to the address the packet names (`rs_move`).
   - Views have no TBP0 hash: `view_get` finds the live upload at TBP0 (`us_base`: hash of the slot last put at a block; else the search of
     `us[]`), then the view in that upload's chain (`view_t.blk` = block offset in it). So a sleeping upload's views need no change to be out
