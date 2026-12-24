@@ -13,7 +13,8 @@
  *  2. Completion callbacks run in interrupt context: no blocking, no malloc/free, no printf, no SQ/mutex use.
  *     Set DC_DMA_FREE_SRC to have the module free() a malloc/memalign source in thread context after completion
  *     (deferred to the next dc_dma_* call from a thread, or dc_dma_poll()).
- *  3. TA: a TA transfer must be complete before anything else is written to the TA (pvr_list_finish(),
+ *  3. TA (all that may not happen beside a ch2 DMA: docs/DMA.md "What the CPU may do while channel 2 runs"):
+ *     a TA transfer must be complete before anything else is written to the TA (pvr_list_finish(),
  *     pvr_prim(), SQ writes, the next list): dc_dma_wait(DC_DMA_PVR, ticket) first.
  *  4. Texture: a VRAM upload must be complete before a scene that samples it is rendered (dc_dma_wait before
  *     pvr_scene_finish() of that scene, or wait on dc_dma_last(DC_DMA_PVR)).
@@ -36,7 +37,7 @@ extern "C" {
 
 enum { DC_DMA_PVR = 0, DC_DMA_AICA = 1, DC_DMA_NENGINES = 2 };
 enum dc_dma_pvr_dst { DC_DMA_TA = 0, DC_DMA_VRAM64 = 1, DC_DMA_VRAM32 = 2, DC_DMA_YUV = 3 };
-enum { DC_DMA_FREE_SRC = 1 };
+enum { DC_DMA_FREE_SRC = 1, DC_DMA_CLEAN = 2 };   /* CLEAN: the caller has written the range back (dc_dma_wback) and not touched it since */
 
 typedef uint32_t dc_dma_ticket;                 /* per-engine sequence number, 0 = rejected */
 typedef void (*dc_dma_cb)(void *arg);           /* interrupt context (rule 2) */
@@ -70,6 +71,7 @@ void dc_dma_wait(int engine, dc_dma_ticket t);  /* thread context only */
 dc_dma_ticket dc_dma_last(int engine);          /* last ticket issued (0 if none) */
 void dc_dma_wait_all(void);
 int  dc_dma_busy(int engine);                   /* requests queued or running */
+int  dc_dma_ta_busy(void);                      /* one of them for the TA (dev checks) */
 /* Store queues and the TA / texture port (0x10000000-0x13FFFFFF): no CPU burst may go there while a PVR DMA runs (the DMA
  * loses data; System Architecture, ch2-DMA), nor before the port's FIFO is empty (same document, SH-4 access table).
  * __wrap_mmu_set_sq_addr (src/platform/dc_sqmmu.c), which every sq_lock passes with KOS's store queue mutex held, calls
@@ -85,8 +87,9 @@ typedef struct {
     uint64_t wait_ns, wback_ns;
     uint32_t sq4_fifo, sq4_fifo_stuck, sq4_hold;   /* bursts that found the FIFO not empty; still not after 1 ms (sent anyway); requests held for another thread's burst */
     uint32_t end_start;                         /* PVR DMAs that ended with SAR2 at the start, while no DMA has ever moved it (Flycast: all) */
-    uint32_t sq4, sq4_wait, sq4_model[2];       /* dc_dma_sq to that port: calls, waited, nobody waited and a DMA at 250 MB/s would still run (texture, TA) */
+    uint32_t sq4, sq4_wait, model_us;           /* dc_dma_sq to that port: calls, waited; all waits for PVR DMAs if they took 5 ns a byte (dc_dma.c model_wait) */
     uint32_t end_bad, end_sar, end_tcr, end_len;   /* PVR DMAs whose SAR2 / TCR2 did not end at the request's end; the last one: SAR2 - start, TCR2, bytes */
+    uint32_t ta_err[2];                         /* interrupts that found the TA's input FIFO overflow [0], illegal parameter [1] raised (dc_dma.c ta_err) */
 } dc_dma_stats_t;
 extern dc_dma_stats_t dc_dma_stats;
 

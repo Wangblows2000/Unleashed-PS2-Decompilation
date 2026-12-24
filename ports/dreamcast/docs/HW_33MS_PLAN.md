@@ -82,6 +82,20 @@ Flycast milliseconds are therefore good only for regression checks and for relat
 - Lock to 30 Hz at the vblank.
 - A render-done wait above 0 means the PVR is the bottleneck, so go to L4.
 
+## Waits for the PVR (hw-pwait, 2026-12-23; estimates, console photos of disc 15a)
+
+About 8.4 ms an update in play (Dragon Road, Eggmanland day), on top of the CPU time. The bench table now splits them (TA, rend, flip, upl).
+
+| what | cost | state |
+|---|---|---|
+| TA DMA of the spills, waited for only for order | 3 to 8 ms | the CPU goes on (docs/PVR.md); 0.7 to 1.8 ms of it come back as bus time |
+| **copy of the finished picture to the display** (a second scene) | 4 ms of PVR time a picture, 11 at worst | open, next candidate: draw the last scene straight into the display buffer where nothing reads the capture |
+| end of the render before | about 0 today, real once the CPU is near 33 ms: only buffer set 0 holds a large scene | open |
+| vertical blank | affects the copy only | open |
+
+**Fill, once the CPU is there** (`tools/prof/pvr_fill.c` x 1.25, ms of PVR time a picture): tutorial 16, Dragon Road 13 to 24, night 0x3C 15, **title 40, 0x4E battle 53 (with
+cuts)**. The last two are over 33 ms on the PVR alone, whatever the CPU does.
+
 ## Process rules (time and tokens)
 
 - **Builds and runs:** all on the Steam Deck (tools/deck/deck.sh). The laptop only does light work.

@@ -256,7 +256,7 @@ Central, fixed draw decisions (no run-time or build switches; the original paths
 | Category | Decision point | Rule | Mode |
 |---|---|---|---|
 | Shadow | `gs_pvr.c` `gfx_class` (build_full) | offscreen target (not screen-class) whose first non-clear draw is untextured geometry = SHADOW (silhouette pass; a blur of it stays SHADOW). Its draws are not recorded (no scene, no RTT); a draw that samples it (the ground projection) gets a 64x64 ARGB4444 radial blob over the target's extent, with the game's geometry, UVs, depth test and order, TR SRCALPHA/INVSRCALPHA, alpha `blob_alpha` (0x50), no depth write | fixed |
-| Silhouettes | game skinned mesh draws func_0052F570 / func_00522F20 (`ld --wrap`, `dc_gfx_policy.c`) | render state D_0089C934 & 0x1C000 == 0x10000 (extruded-silhouette programs 8a6fabee / ea11290f; shadow volumes: alpha test NEVER with AFAIL FB_ONLY, on the GS colour without depth; the backend draws no NEVER state, whatever AFAIL. The whole pass in 0x4E: TEST 31011 on FBP 0x108 and FBP 0 with FBMSK ffff00ff, the volumes 71001, two copies through CT16, 3d011 with destination alpha: all missing, the blob stands in. The PVR's modifier volumes could draw it, not done): the mesh draw is not built (no packets, UNPACK, VU1 runs). The leaves drawn without that entry (func_0052CD10, the rigid 0x0052CF60 / 0x00523060) still send theirs: skipped per packet when off-target (docs/VU1.md, hw-sil). The shadow target keeps its clear-only scene; output unchanged. Counter `silhouette mesh draws cut` on the GFX line | fixed |
+| Character shadows | game `func_00508660` (`ld --wrap`, `dc_gfx_policy.c`; hw-sil2) | the game's stencil shadow-volume pass, one function with one caller (0x111F30). TEST 31011 on FBP 0x108 and FBP 0 with FBMSK ffff00ff (counter clear), the volumes 71001 (alpha test NEVER, AFAIL FB_ONLY, untextured), two copies through CT16, 3d011 with destination alpha: the backend draws none of it. Its caster list (+0x210) is emptied as the pass does at its end and nothing is built: no ground rays, matrices, packets, DMA tags, VU1 runs; an empty list is the game's own case. The backend's own rows (Shadow above) never fired for it (`shadow drop 0 blob 0` in every run looked at): the port shows no character shadow. The PVR's modifier volumes, or a blob quad from the caster list, could; not done. Counter `character shadow passes skipped` on the GFX line | fixed |
 | Post-processing | same | offscreen target fed from a render target = POSTFX (reduction / blur / glare buffers); draws into it, draws sampling it, and a screen target sampled into itself are dropped. The present copy (screen target -> another screen target, the game's FBP 0 -> FBP 0x70 copy) is never touched | fixed |
 | Particles | game draw dispatch `DisplayerBase_vfunc01` 0x000D28B0 (`ld --wrap`, `dc_gfx_policy.c`) | owner (displayer +0x28) with vptr (+0x1C) NepsTask 0x00850EF0: THIN draws every effect while the previous frame drew at most `part_keep_below` (4) of them (lone hit / ring / damage cues), else 1 in `part_keep_1_in` (3) by a stable per-instance hash; simulation (NepsTask_vfunc03) runs unchanged. Spawn: the game's own live-effect cap `D_008714B4` (200; read only by the spawn func_002AF480, never written by the game) is set once per presented frame to `part_cap` (64) under THIN, 0 under OFF, the game's value under FULL; at the cap the game kills its oldest killable effect (node flag b2 == 1) or refuses the spawn with -1, its own heap-low path | fixed |
 | Decoration | same dispatch | owner vptr in the decor table (GimCommonDecoration 0x00859CD0): draw skipped; its update and the collision it sets up (func_00461570) run unchanged | fixed |
@@ -703,6 +703,23 @@ figures of older logs are too high for the same reason. Release builds hold no c
   one in 7 normal scenes and one in 3 streamed scenes: a single bad scene can pass without a line. The `no VRAM for a capture`
   counters see every scene: a stage check reads `into one it samples / another target's` and `scenes lost` (both must be 0)
   as well as the guard lines. `in place (own source)` is harmless.
+
+### The CPU does not wait for a spill (hw-pwait, 2026-12-23)
+A list that outgrows the pool goes to the TA in parts (about 10 a picture in Dragon Road, 80 to 128 KB each). Until now the CPU stood still through each
+transfer: 3 to 8 ms an update on a console (estimate from the 15a photos and 100 to 250 MB/s), for order alone, and nothing in Flycast, whose DMA takes no time.
+Now it goes on; three things wait, each in one place:
+- a pool chunk that is handed out again (`ta_grow`, a DMA ticket per chunk). A long run goes in parts of 2 chunks, 8, and the rest, and chunks are handed out in
+  the order they were sent, so the wait is for the first 8 KB. Which chunk is free is decided as if the transfer were over: same cuts, same pictures;
+- the next store-queue burst to the TA (`dc_dma_sq`): the next part, a list's end. A part's rest under 4 KB therefore goes by DMA too (4 a part at most);
+- the read of the TA's pointer position (`ta_opb_sent`): it lags while data is on its way, and the bound would be too low.
+
+The ends of the three lists are still waited for (the end-of-list goes by store queue). What may run beside the transfer, and why: docs/DMA.md, "What the CPU may
+do while channel 2 runs". Threads that used to run in those waits (background eviction, sound) now get that time elsewhere.
+Checks: `sh tests/pvr/ta_dma.sh`, a DMA of 10 to 530 MB/s that reads RAM behind the cache: 200 MB/s, 2.49 ms of transfers a scene, 0.77 waited (four spills a scene);
+seven broken copies fail. Stats builds: `PVR-GUARD: pool chunk written while the DMA reads it`, `TA written / registers written beside its DMA`, and in the TEXCHK
+line the waits as if a DMA took 5 ns a byte. Dragon Road, stats disc, Deck, 138 pictures with 5.3 spills each: 0.25 ms an update waited of about 3 ms of transfers
+(200 MB/s; the emulated update takes far longer than 33 ms, so a fast console waits more), no guard line, PASS. On a console: column TA of the bench table, and
+field X `e` / `j` for lost data (docs/DMA.md). Not run there.
 
 ### Wrong or stale texels on a console only: audit (hw-tex2, 2026-12-23)
 Seen on disc 15a (1b8ca4d2f): textures striped, repeated or missing for about a second, then right. 15a has none of the hw-texfix

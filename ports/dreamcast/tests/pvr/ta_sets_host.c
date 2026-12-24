@@ -72,7 +72,8 @@ static struct { uint32_t lbytes[3], bytes, passes; } ta_last, ta_cur;
 static uint32_t ta_pass, dc_perf_passes, dc_perf_pass_waits, dc_perf_pass_us;
 enum { CR_TA }; enum { DCW_TA, DCW_REND, DCW_FLIP, DCW_UPL, DCW_N }; static uint32_t pw[DCW_N]; static void dc_perf_pvr(int w, uint32_t us) { pw[w] += us; }
 static uint32_t dc_perf_rtmo, g_bad, g_hold, open_b0; static uint64_t open_t0, open_t1; static int ta_is_open, ta_yuv_busy, hangs, n_lines; static kthread_t *yuv_thd;
-static void guard_line(uint32_t n, const char *w, uint32_t a, uint32_t b, uint32_t c) { n_lines++; }
+static void guard_line(uint32_t n, const char *w, uint32_t a, uint32_t b, uint32_t c) { n_lines++; } static void bus_free(const char *w) {} static void ta_sync(void) {}
+#define itp_open(w, h, l) ((void)0)
 static void hang(const char *const *l, int n) { hangs++; } static void (*dc_hw_report)(const char *const *, int) = hang;
 #define DC_STAT_NS() 0
 #define DC_CRUMB(a, b, c) ((void)0)

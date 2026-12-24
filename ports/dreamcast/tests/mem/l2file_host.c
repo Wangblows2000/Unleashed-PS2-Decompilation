@@ -37,7 +37,7 @@ static void irq_restore(int o) { irq_off = o; if (!o && on_unmask) { void (*f)(v
 /* fake addresses, never dereferenced: VRAM blocks, the frame pool, the .cold window */
 #define NBLK 160u
 #define VBASE 0x05000000u
-#define VPITCH (DC_VM_FRAME + 64u)
+#define VPITCH DC_VM_FRAME
 #define FBASE 0x0C000000u
 #define NFR 16u
 #define PINMAX 11u
@@ -55,6 +55,16 @@ static pvr_ptr_t vm_alloc(void) {
 }
 static uint32_t blk(const void *p) { uint32_t a = (uint32_t)(uintptr_t)p - VBASE; if (a % VPITCH || a / VPITCH >= NBLK) { FAIL("bad VRAM address %p", p); return 0; } return a / VPITCH; }
 static void pvr_mem_free(void *p) { uint32_t b = blk(p); if (!vused[b]) FAIL("double free"); vused[b] = 0; vtag[b] = 0xF4EE0000u; nblk_used--; }
+/* the real dc_pvrmem_span on the holes between the blocks in use */
+static uint32_t fxa[NBLK], fxn[NBLK]; static unsigned nfx;
+#define dc_pvrmem_span pvrspan
+#include "pvrspan_body.inc"
+#undef dc_pvrmem_span
+static unsigned dc_pvrmem_span(uint32_t bytes, uint32_t size, const uint32_t *at, const uint32_t *use, unsigned n, unsigned *first) {
+    nfx = 0;
+    for (uint32_t i = 0; i < NBLK; i++) if (!vused[i]) { if (i && !vused[i - 1]) fxn[nfx - 1] += VPITCH; else { fxa[nfx] = VBASE + i * VPITCH; fxn[nfx++] = VPITCH; } }
+    return pvrspan(bytes, size, at, use, n, first);
+}
 static uint32_t src_tag(const void *p) {
     uintptr_t a = (uintptr_t)p;
     if (p == &file_src) return file_src;
@@ -377,7 +387,11 @@ static void moves(void) {                                 /* policy() has set pl
         const uint32_t s = o[i], q = i == 1 ? 25 : pg++;
         vtag[blk(l2s[s])] = l2_sum[s] = PTAG(q); l2_page[s] = (uint16_t)q; l2_of[q] = (uint8_t)(s + 1); l2_use[s] = 1 + i;
     }
-    if (!dc_cold_l2_release_span(DC_VM_FRAME + 64, 1) || l2s[o[0]] || l2s[o[1]]) FAIL("moves: span not released");
+    uint8_t was[NBLK];                                    /* no free hole beside the slots: two of them must go */
+    memcpy(was, vused, sizeof was); memset(vused, 1, sizeof vused);
+    const int spn = dc_cold_l2_release_span(DC_VM_FRAME + 64, 1);
+    for (uint32_t i = 0; i < NBLK; i++) vused[i] &= was[i];
+    if (!spn || l2s[o[0]] || l2s[o[1]]) FAIL("moves: span not released");
     if (!l2_of[25] || !l2s[l2_of[25] - 1] || vtag[blk(l2s[l2_of[25] - 1])] != PTAG(25)) FAIL("moves: the next page left L2 with the span");
     for (uint32_t s = L2_HEAD + 6; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     six(50, 51);

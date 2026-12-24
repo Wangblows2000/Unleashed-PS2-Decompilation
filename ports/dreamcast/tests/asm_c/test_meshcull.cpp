@@ -26,7 +26,7 @@
  * F. skinned loops. The translated func_005233A0 / func_0052C2E0 with the real resets and the real leaves
  *    func_00522F20 / func_0052CD10 (0x522DF0) over recording stubs (bone upload, program select, MSCAL, packet REF).
  *    Run W = wrapped loop; run R = the ORIGINAL loop with the leaf call suppressed (a --wrap of the leaves in this
- *    harness, as src/pvr/dc_gfx_policy.c wraps 0x522F20 in the game) for exactly the material-setup calls the cull
+ *    harness only) for exactly the material-setup calls the cull
  *    takes. Which those are is decided here, in the material stub, from the live loop state: result non-zero, no
  *    repeat pass, render state 0, no 0x2000, D_0089C924 & 0xFE == 0, vertex flags 0x11 / 0x31, no primitive list,
  *    own object, dc_meshcull_skin_test > 0. Compared: call logs, the globals pages (with the program key cache

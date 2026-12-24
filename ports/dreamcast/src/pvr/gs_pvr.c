@@ -242,7 +242,11 @@ static void vfree(pvr_ptr_t p, uint32_t bytes, uint32_t stamp) {
     }
     zq[nzq].p = p; zq[nzq].bytes = bytes; zq[nzq].stamp = stamp; nzq++; vram_zq += bytes;
 }
-void gs_pvr_vfree(pvr_ptr_t p, uint32_t bytes) { vfree(p, bytes, frame_no); }   /* another module's block, drawn up to now (movie) */
+#ifndef DC_NOSTATS
+static kthread_t *draw_thd;                 /* the free queue and the batch belong to it (dc_gs_pvr_flip) */
+static void vthd(void) { static uint32_t n; if (draw_thd && thd_get_current() != draw_thd && n++ < 8) { ta_guard_n++; printf("PVR-GUARD: VRAM freed by thread %s, which does not draw\n", thd_get_label(thd_get_current())); } }
+#endif
+void gs_pvr_vfree(pvr_ptr_t p, uint32_t bytes) { DC_STAT(vthd()); vfree(p, bytes, frame_no); }   /* another module's block, drawn up to now (movie) */
 
 /* ---------------- prepared vertex / draw state ---------------- */
 typedef struct { float x, y, z, u, v; uint32_t argb, oargb; } pv_t;
@@ -786,7 +790,9 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
      * frame: 131 KiB textures, 450 KiB free in tenant-sized pieces); a run holding code pages only after the texture
      * evictions (textures come back from RAM, code pages from the disc). L2 keeps its floor (src/mem/dc_cold.c). */
     if (!p && bytes > (64u << 10) && dc_cold_l2_release_span && dc_cold_l2_release_span(bytes + 64, 0)) p = vram_try(bytes);
-    while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_try(bytes);
+    /* one slot at a time only when one slot can be enough: a larger request emptied every spare one down to the floor, file pages read ahead
+     * included (a disc read each), and still found no hole; it takes one run with code pages below (tests/mem/l2span_host.c) */
+    while (!p && bytes <= (64u << 10) && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_try(bytes);
     /* a large target (screen capture buffer, 600 KiB) needs one contiguous hole: scattered 64 KiB L2 slots, textures and
      * raw pages seldom make it (g105 DR: 25 L2 slots and the raw tier went for nothing, then 10 zvram zframes did), a run
      * of adjacent zvram zframes does by itself (src/mem/dc_zvram.c) */
@@ -2234,7 +2240,7 @@ void dc_gfx_report(void) {
 #ifndef DC_NOSTATS
     const dc_gfx_stats_t *g = &dc_gfx_stats;
     printf("GFX: GS states: shadow drop %u blob %u, postfx drop %u | "
-           "displayer draws %u: particles drawn %u skipped %u, decor skipped %u | silhouette mesh draws cut %u\n",
+           "displayer draws %u: particles drawn %u skipped %u, decor skipped %u | character shadow passes skipped %u\n",
            (unsigned)(g->shadow_drop), (unsigned)(g->shadow_blob),
            (unsigned)(g->postfx_drop), (unsigned)(g->disp), (unsigned)(g->part_drawn), (unsigned)(g->part_skip), (unsigned)(g->decor_skip),
            (unsigned)(g->shadow_cut));
@@ -3711,6 +3717,14 @@ static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc)
 /* First the commonest packet: an A+D tag without PRE, whole inside the packet and mostly all of it (a material's registers, the fog
  * colour, TEXFLUSH; an upload's header): gif_front's step for it without its frame. The rest of an IMAGE tag's data
  * goes to xfer_feed from here too. Anything else, and whatever follows, goes on as before. */
+/* A PRMODE write alone (dc_vu1.c note_init), as a packet of it: the same value again changes nothing, and an open strip batch goes on.  0: inside a GIF tag */
+int gs_pvr_prmode(const uint32_t v) {
+    if (gif.left) return 0;
+    if (gs.prmode == (v & 0x7FF)) return 1;
+    VU_SCLOSE();
+    SETR(gs.prmode, v & 0x7FF); gif.ri = 0;
+    return 1;
+}
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     VU_SCLOSE();
     if (!qwc) return;
@@ -3965,7 +3979,7 @@ static int vram_drain(void) {
     nzq = 0; vram_zq = 0;
     return 1;
 }
-int gs_pvr_vdrain(void) { return vram_drain(); }
+int gs_pvr_vdrain(void) { DC_STAT(vthd()); return vram_drain(); }
 
 /* ---------------- list streaming ----------------
  * TA pool short: instead of a mid-frame flush (capture + background copy, depth lost), the open scene that owns the
@@ -4625,6 +4639,7 @@ static void skip_flip(void) {
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
 }
 void dc_gs_pvr_flip(void) {
+    DC_STAT(draw_thd = thd_get_current());
     { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; DC_CRUMB(CR_FLIP, dc_hw_beat, 0); }   /* hang reporter (dc_hwwatch.c) */
     VU_SCLOSE();
 #ifdef DC_FPU_DETECT

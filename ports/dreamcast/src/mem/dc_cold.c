@@ -90,7 +90,8 @@ static int cold_read(uint32_t pg, void *buf) {
 #define L2_MAX   128u                        /* slot table (8 MiB: never the limit) */
 #define L2_KEEP  (256u << 10)                /* least free VRAM the victims leave to the texture allocators */
 #define L2_WIN    8u                         /* a bucket of the demand peak (two are kept): at least this many flips ... */
-#define L2_WIN_MS 1000u                      /* ... and this long. A need that comes back later costs some slots given back once per bucket */
+#define L2_WIN_MS 1000u                      /* ... and this long, or four times as long. A need that comes back later costs some slots given back once
+                                              * per bucket. (8 flips alone were 19 s in the boss of mission 103: 8 slots, pages from the disc, beside 1.5 MiB free) */
 #define L2_BLK   (DC_VM_FRAME + 64u)         /* VRAM taken per victim slot, with the pvr_mem chunk overhead */
 static uint8_t *l2s[L2_MAX];                 /* slot -> VRAM (NULL = no block); [0, l2_head) = head block */
 static uint32_t l2_head, l2_nv;              /* head slots filled, victim slots held */
@@ -657,7 +658,7 @@ static uint32_t l2_window(void) {                         /* once per flip: sets
     if (l2_keep > l2_keep_max) l2_keep_max = l2_keep;
     const uint32_t cap = l2_cap[0] < l2_cap[1] ? l2_cap[0] : l2_cap[1];
     const uint32_t ms = (uint32_t)timer_ms_gettime64();
-    if (l2_flip - l2_win_flip >= L2_WIN && ms - l2_win_ms >= L2_WIN_MS) {
+    if ((l2_flip - l2_win_flip >= L2_WIN && ms - l2_win_ms >= L2_WIN_MS) || ms - l2_win_ms >= 4 * L2_WIN_MS) {
         l2_pk[1] = l2_pk[0]; l2_pk[0] = now; l2_cap[1] = l2_cap[0]; l2_cap[0] = ~0u; l2_win_flip = l2_flip; l2_win_ms = ms;
     }
     return cap;
@@ -736,43 +737,32 @@ uint32_t dc_cold_l2_release_idle(uint32_t bytes) { return l2_release(bytes, 1); 
 uint32_t dc_cold_l2_release_keep(uint32_t bytes) { return l2_release(bytes, 2); }
 /* A contiguous run of victim slots freed at once (the texture allocator: a request larger than one slot that pvr_mem
  * refuses while the free VRAM is in 64 KiB pieces between slots; releasing slots one by one by class freed scattered
- * pieces -- title, first frame: 35 -> 8 slots for one 131 KiB texture).  Slots are single pvr_mem blocks; two are
- * neighbours when their addresses differ by the block pitch, the smallest distance between any two slots (nothing fits
- * between such blocks).  Among the runs of ceil((bytes + 96) / 64 KiB) neighbours without a busy slot, the one whose
- * most recently used slot is the oldest (empty slots and pages a frame also holds count as never used) is freed, unless
- * that would leave fewer than L2_FLOOR victim slots (l2_release's rule).  code 0: only runs whose slots hold nothing
- * unique (asked before the texture evictions); code 1: runs with code pages too (after them: textures go before code
- * pages).  1 = freed (at least bytes contiguous, plus whatever free VRAM borders the run; caps the slots as
- * l2_release does); 0 = no such run, nothing changed. */
+ * pieces -- title, first frame: 35 -> 8 slots for one 131 KiB texture).  dc_pvrmem_span finds the run: free holes between the slots
+ * count, so slots freed one by one just before do not break it (they did until hw-l2all: boss of mission 103, one 600 KiB screen
+ * capture took 34 slots, 2.1 MiB). It takes the run with the fewest pages that are nowhere else, then the least recently used one,
+ * without busy slots, unless that would leave fewer than L2_FLOOR victim slots (l2_release's rule).  code 0: only runs whose slots hold
+ * nothing unique (asked before the texture evictions); code 1: runs with code pages too (after them: textures go before code
+ * pages).  1 = freed (at least bytes contiguous; caps the slots as l2_release does); 0 = no such run, nothing changed. */
 int dc_cold_l2_release_span(uint32_t bytes, int code) {
-    const uint32_t need = (bytes + 96u + DC_VM_FRAME - 1) / DC_VM_FRAME;
     uint8_t idx[L2_MAX]; uint32_t n = 0;
-    if (!need || !l2s[0]) return 0;
+    if (!bytes || !l2s[0] || !dc_pvrmem_span) return 0;
     for (uint32_t i = L2_HEAD; i < L2_MAX; i++) if (l2s[i]) idx[n++] = (uint8_t)i;
-    if (n < need) return 0;
     for (uint32_t i = 1; i < n; i++) {                    /* by address (the table changes only under the pager / here) */
         const uint8_t v = idx[i]; uint32_t j = i;
         for (; j && l2s[idx[j - 1]] > l2s[v]; j--) idx[j] = idx[j - 1];
         idx[j] = v;
     }
-    uint32_t pitch = ~0u;
-    for (uint32_t i = 1; i < n; i++) { const uint32_t d = (uint32_t)(l2s[idx[i]] - l2s[idx[i - 1]]); if (d < pitch) pitch = d; }
-    if (need > 1 && (pitch < DC_VM_FRAME || pitch > DC_VM_FRAME + 256u)) return 0;   /* no two slots are neighbours */
     uint8_t inf[sizeof l2_of / 8];
+    uint32_t at[L2_MAX], use[L2_MAX]; unsigned best = 0;
     l2_held(inf);
-    if (n - need < L2_FLOOR) { l2_floor_hits++; return 0; }
-    uint32_t best = ~0u, best_use = ~0u;
-    for (uint32_t a = 0; a + need <= n; a++) {
-        uint32_t ok = 1, use = 0, u = 0;
-        for (uint32_t k = 0; k < need && ok; k++) {
-            const uint32_t sl = idx[a + k], pg = l2_page[sl];
-            if (l2_busy[sl] || (k && (uint32_t)(l2s[sl] - l2s[idx[a + k - 1]]) != pitch)) { ok = 0; break; }
-            if (pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1)) { u++; if (l2_use[sl] > use) use = l2_use[sl]; }
-        }
-        if (!ok || (u && !code)) continue;
-        if (best == ~0u || use < best_use) { best = a; best_use = use; }
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t sl = idx[i], pg = l2_page[sl], uniq = pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1);
+        at[i] = (uint32_t)(uintptr_t)l2s[sl];
+        use[i] = l2_busy[sl] || (uniq && !code) ? ~0u : !uniq ? 0 : l2_use[sl] ? l2_use[sl] : 1;
     }
-    if (best == ~0u) return 0;
+    const uint32_t need = dc_pvrmem_span(bytes, DC_VM_FRAME, at, use, n, &best);
+    if (!need) return 0;
+    if (n - need < L2_FLOOR) { l2_floor_hits++; return 0; }
     uint8_t skip[L2_MAX / 8] = { 0 };
     for (uint32_t k = 0; k < need; k++) skip[idx[best + k] >> 3] |= (uint8_t)(1u << (idx[best + k] & 7));
     for (uint32_t k = 0; k < need; k++) l2_move(idx[best + k], skip);
@@ -1067,8 +1057,9 @@ static int ph_trade(uint32_t va, uint32_t n) {                /* at the pin limi
     unsigned cool = n >= 4 * PH_HOT ? 2 : n >= PH_HOT ? 1 : 0;
     int lent = 0;
     uint32_t idle = ph_idle(0, cool);
-    /* then microcode this stage does not run (of the 2-3 pages a stage runs 1-2): no head slot, so filed in a victim slot first */
-    if (!idle && (idle = ph_idle(2, cool)) != 0) { if (l2_file((idle - cold_lo) / DC_VM_FRAME, (const void *)(uintptr_t)idle)) lent = 2; else idle = 0; }
+    /* then microcode this stage does not run (of the 2-3 pages a stage runs 1-2; in none of the 8 samples: with 1-2 of 8 it is needed
+     * and comes back at once, rg_g6 mission 98: 5 copies in 2 s): no head slot, so filed in a victim slot first */
+    if (!idle && (idle = ph_idle(2, 0)) != 0) { if (l2_file((idle - cold_lo) / DC_VM_FRAME, (const void *)(uintptr_t)idle)) lent = 2; else idle = 0; }
     if (!idle && (idle = ph_idle(1, cool)) != 0) lent = 1;
     if (!idle || idle == va) return 0;
     uint32_t pg = (idle - cold_lo) / DC_VM_FRAME;

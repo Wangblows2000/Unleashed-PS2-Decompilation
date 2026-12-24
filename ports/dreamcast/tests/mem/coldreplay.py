@@ -70,9 +70,17 @@ class Layout:
                 i = q[j]; del q[j]
                 for k in s.obj[i]: page[k] = pos // PG
                 pos += s.size[i] + 3 & ~3
-        d = pos - s.elf['game_end']
-        for k in ('game_end', 'vu1_play', 'vu1_play_end'): at[k] = s.elf[k] + d
-        return page + [(a - LO + d) // PG for a, _ in s.vu], at
+        at['game_end'] = at['vu1_play'] = pos; menu = next((r for r, t in start if t == 'menu'), 1 << 30)    # then the VU1 microcode: that of the tiers before menu first
+        key = [min((rank[n] for n in s.names[a] if n in rank), default=1 << 30) for a, _ in s.vu]; page += [0] * len(s.vu); g = len(s.game)
+        for part in (0, 1):
+            q = collections.deque(i for i in sorted(range(len(key)), key=key.__getitem__) if (key[i] >= menu) == part)
+            while q:
+                fit = lambda i: (pos + 3 & ~3) % PG + s.vu[i][1] <= PG
+                j = next((j for j in range(min(len(q), 512)) if fit(q[j])), None)
+                if j is None: pos = (pos + PG - 1) // PG * PG; j = 0
+                i = q[j]; del q[j]; pos = pos + 3 & ~3; page[g + i] = pos // PG; pos += s.vu[i][1]
+            if not part: at['vu1_play_end'] = pos
+        return page, at
 
 def load_log(path, lay, scene=None):
     """[(night, load, play)], a segment = (step number, unit) of every first run in a step; overlay window page k = unit -1-k"""
@@ -89,7 +97,7 @@ def load_log(path, lay, scene=None):
         b = a[(a[:, 1] >= t0) & (a[:, 1] < t1)]
         i = np.maximum(np.searchsorted(ad, b[:, 0], 'right') - 1, 0)
         u = np.where((b[:, 0] >= LO) & (b[:, 0] < ad[i] + sz[i]), num[i], 1 << 20)
-        u = np.where((b[:, 0] >= OVL) & (b[:, 0] < OVL + 0x400000), -1 - (b[:, 0] - OVL >> 16), u)
+        u = np.where((b[:, 0] >= OVL) & (b[:, 0] < OVL + 0x1000000), -1 - (b[:, 0] - OVL >> 16), u)
         ok = u != 1 << 20
         return b[ok, 1], u[ok]
     if scene: return [(None, cut(*w), None) for w in between(blk[:-4], scene.partition(':')[2])]
