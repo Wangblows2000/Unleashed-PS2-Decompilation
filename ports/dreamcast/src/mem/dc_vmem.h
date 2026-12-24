@@ -96,6 +96,10 @@ int dc_vm_anon_peek(uint32_t va, uint32_t *pa);        /* diagnostics that scan 
                                                         * ANON (read it directly), 0 = ANON page not backed (all zero),
                                                         * 1 = backed, *pa = physical address of va */
 void dc_vm_flush(void);                                /* drop all dynamic UTLB entries (not the wired ones) */
+const volatile uint32_t *dc_vm_apt(uint32_t va);       /* the word that holds the physical address of va's ANON 64 KiB page, 0 while it
+                                                        * is not resident: for a repeated look at a few words already read by
+                                                        * dc_vm_peek (read the word, the data through P1, the word again); NULL:
+                                                        * dc_vm_peek has not read this region yet. Not a use for the clock */
 int dc_vm_peek(uint32_t va, void *dst, uint32_t n);    /* copy [va, va+n) without paging: ANON 64 KiB pages that are resident
                                                         * (read through P1: not a use for the clock) or evicted with a snapshot
                                                         * of the lines (kept for lines read here while resident). 0 = copied,

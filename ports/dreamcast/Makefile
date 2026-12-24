@@ -89,6 +89,7 @@ $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 SHZ_CFLAGS = -isystem third_party/sh4zam/include -DNDEBUG
 build/obj/platform/dc_memfast.o: KOS_CFLAGS += $(SHZ_CFLAGS) -fno-builtin -fno-tree-loop-distribute-patterns
 build/obj/platform/dc_ee_math.o build/obj/platform/dc_strip.o: KOS_CFLAGS += $(SHZ_CFLAGS)
+build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
 build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
 build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
 	@mkdir -p $(dir $@)
@@ -146,6 +147,7 @@ GAME_WRAPS += memcpy memset   # exact SH4ZAM block copy/fill dispatch: src/platf
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
 GAME_WRAPS += func_0047DB50 func_0047DB40 func_00453DA0   # options 'Frame Skip' (vibration byte 0/1/N -> dc_fskip_mode, Left/Right cycle): src/platform/dc_fskip_menu.c
 GAME_WRAPS += func_0040E680 CPadInfo_SqDispatch0031C860   # cutscene skip on Start (movie first viewing; talk fast-forward): src/platform/dc_cutskip.c
+GAME_WRAPS += func_0066E500   # scePadRead: tells the pad server what the game has seen (button latch): src/platform/dc_padread.c, dc_padlatch.h
 GAME_WRAPS += func_001F5A30 SquirrelObject_CompileScript   # script object left unwritten by a failed script: null object (func_001F5920 is a link-script alias): src/platform/dc_sqresult.c
 GAME_WRAPS += func_00534AB0 func_00535080   # texture upload packet written: no longer known by its address: src/platform/dc_uplpk.c
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
@@ -469,6 +471,8 @@ th-vif1:
 	cmp build-vu1/vif1run_eq.0 build-vu1/vif1run_eq.1 && echo "th-vif1: OK"
 th-mem:
 	$(MAKE) -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt coldsum_host nowms_host peekmemo_host peekwant_host
+	sh tests/mem/bgevict_host.sh
+	sh tests/mem/filedrop_host.sh
 th-vmu:
 	$(MAKE) -f tests/vmu/Makefile host
 th-gdrom:
@@ -488,6 +492,16 @@ th-eesched:
 # native game-function replacements (src/platform/dc_gamefast.c) == the translated originals (bin2asm + mips2c)
 th-gamefast:
 	sh tests/asm_c/test_gamefast.sh
+# pad button latch (src/platform/dc_padlatch.h): no tap between two reads is lost; negative controls
+th-padlatch:
+	sh tests/input/test_padlatch.sh
+test-host: th-padlatch
+# Options 'Frame Skip' row (src/platform/dc_fskip_menu.c): one step per Left / Right tap, however short
+th-fskiptap: ; sh tests/input/test_fskip_tap.sh
+test-host: th-fskiptap
+# CRI ring chunk queue (src/platform/dc_rna.c): full queue, no chunk lost
+th-rnafull: ; sh tests/aica/host_rna_full.sh
+test-host: th-rnafull
 # game behaviour policy (src/platform/dc_gamecut.c) against stub originals, with negative controls
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
