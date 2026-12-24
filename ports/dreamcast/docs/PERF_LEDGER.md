@@ -975,3 +975,17 @@ Model x 1.14, PROF=1 NOSTATS=1, one run each, not the same moments: only the fun
 0x4E, 80 updates in the fight: `strm_raise` 2.83 -> 0; new or dearer: vu_fuse_full +0.17, vu_consts +0.17, list_ready +0.07, vu_steps +0.02, gs_pvr_vu_fuse2 -0.22. Net about -2.5 ms (range -2.4 to -2.8).
 DR, 300 updates (against hw-c18 cbbee24da + hw-lod): 64.95 -> 64.97, no loss shown; no step there (vu_steps never runs). 0 guards, both runs PASS.
 Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 each), 3.2 of them for models the sphere test drops: 0.23 ms. Palettes come after that test in the draw functions read. `bones` (1,632) is the strips' matrix set-up of drawn batches.
+
+## hw-pins (2026-12-24): pins swapped when code pages cycle (dd67fd4b0 on hw-c18 8c2772151): NOT MEASURED YET
+What it does: comment at play_storm, src/mem/dc_cold.c. Cause it is meant to cure: mission 102, two updates of 690 and 790 ms with about 300 page copies each (2.06 ms a copy in the model).
+Lines set by the coordinator before any run (both builds PROF=0 NOSTATS=1, same tree, only the pin code differs):
+
+| scene | passes when |
+|---|---|
+| 102 | no update above 200 ms from code page-ins, and the mean is lower |
+| 105 | game thread mean not slower beyond its error; page-ins per update and the worst update no higher than the spread of two base runs. Fails: no merge as it stands, no exception per mission |
+| Dragon Road, a quiet stretch | the extra UTLB flush (at most one per 4 updates) does not show beyond the error |
+| 0x2E, hub, a stage change, a restart | one run each: swap counter read, 0 guards and faults |
+
+Then a review by another agent. Replay of 26 stage plays (coldreplay.py --storm, 100 ms block logs, settings chosen on the same logs): 3006 -> 2603 page-ins, with every step run three times 5989 -> 4816.
+Above today's spread there: mission 105 log 416 -> 465 (1171 -> 1203), one play of la_lc 348 -> 378 (three times only).
