@@ -1,5 +1,5 @@
 /* Native, exact replacements of the effect particles' draw preparation (ld --wrap, Makefile GAME_WRAPS): the same packets and the
- * same drawing state as the translated originals.  Host test tests/asm_c/test_particle.sh.  Plain C, no KOS headers.
+ * same drawing state as the translated originals.  Host tests tests/asm_c/test_particle.sh, test_partupd.sh.  Plain C, no KOS headers.
  *
  * func_00101890 (ctx, node, model, material): every particle e = node+0x12C [0xC0 B], node+0x128 of them, as a quad that faces the
  *   camera: M = push (top) * e's matrix, moved by node+0x20, the camera's rotation 0x87F750 * that, its 3x3 then replaced by
@@ -13,6 +13,9 @@
  * Left out: the matrix stack's memory above its top (a push writes it whole before anything reads it) and the VU0
  * registers (each macro routine of the game loads what it reads: Matrix4_Multiply left vf1-vf8, vf10-vf13 here).
  * A particle of size 0 makes no packet: its corners fall on one line, nothing is drawn.
+ * func_001054A0 (effect, a1, a2, updates a second): one step of all of an effect's particle nodes (linear motion with acceleration, the key
+ *   frame tracks of size, turn, colour and texture offset, matrices of layout 2, age and removal), then the new nodes of its emitters.
+ *   The game's own functions make a node (00104DB0, 00104E30, 00102DC0: random numbers in the same order) and delete it.
  * Anything else (mesh model, another class, full stack, lit drawing 0x873DC0 1 / 3) goes to the original. */
 #include <stdint.h>
 #include <string.h>
@@ -34,6 +37,14 @@ uint32_t NeParticle_Model_vfunc05(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t __wrap_func_00537B60(uint32_t, uint32_t);
 uint32_t __real_func_00101890(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t __real_func_00101120(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_000D6BD0(uint32_t), func_000D6C10(uint32_t), func_00104DB0(uint32_t), func_001053F0(uint32_t, uint32_t);
+uint32_t func_005187D0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t), __wrap_func_00518850(uint32_t, uint32_t, float, float, float);
+float func_0067B090(float);   /* floor */
+void *mips_resolve(uint32_t);
+typedef uint32_t (*pt_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float);
+extern uint32_t func_00104E30(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float);
+extern uint32_t func_00102DC0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float);
+#define REST 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0   /* a2.. of the 16 argument call */
 void dc_ds_mul(uint32_t d, uint32_t a, uint32_t b);   /* dc_drawsub.c: Matrix4_Multiply without the VU0 file, d apart from a and b */
 
 static inline uint32_t pt_open(uint32_t c, uint32_t g, uint32_t kind) {   /* func_00537960 */
@@ -152,4 +163,141 @@ uint32_t __wrap_func_00101890(uint32_t a0, uint32_t node, uint32_t model, uint32
         pt_draw(model, c, du, dv, m);
     }
     return 0;
+}
+
+/* ---- update ---- */
+#define SI(a) (*(volatile int32_t *)(uintptr_t)(a))
+#define FP(a) ((float *)(uintptr_t)(a))
+static inline float pt_div(float a, float b) {   /* EE: a zero divisor gives the largest number (dc_ee_divf) */
+    if (__builtin_expect(b == 0.0f, 0)) return __builtin_signbit(a) != __builtin_signbit(b) ? -__FLT_MAX__ : __FLT_MAX__;
+    return a / b;
+}
+static inline void pt_delete(uint32_t n) { ((pt_fn)mips_resolve(W(W(n) + 8)))(n, 1, REST); }
+/* a track of keys {time, -, -, -, value V4, step V4, step of the step V4}; k = the current key */
+static inline const float *pt_key(uint32_t keys, uint32_t k) { return FP(keys + (k << 6)); }
+
+static void pt_step(uint32_t n) {
+    float *p = FP(n);
+    const int32_t age = SI(n + 0xC), parts = SI(n + 0x11C);
+    p[8] += p[12]; p[9] += p[13]; p[10] += p[14];
+    p[12] += p[16]; p[13] += p[17];
+    const float vz = p[14] + p[18];
+    p[14] = vz;
+    if (vz < 0.0f) { p[14] = 0.0f; p[16] = p[20]; p[17] = p[21]; p[18] = p[22]; }
+    if (parts > 0) {
+        float *size = FP(W(n + 0x64)), *dsize = FP(W(n + 0x68)), *rot = FP(W(n + 0x74)), *drot = FP(W(n + 0x78));
+        uint32_t *si = (uint32_t *)(uintptr_t)W(n + 0x6C), *ri = (uint32_t *)(uintptr_t)W(n + 0x7C);
+        const uint32_t *sk = (const uint32_t *)(uintptr_t)W(n + 0x70), *rk = (const uint32_t *)(uintptr_t)W(n + 0x80);
+        for (int32_t i = 0; i < parts; i++, size += 4, dsize += 4, rot += 4, drot += 4) {
+            const float *k = pt_key(sk[i], si[i]);
+            if (age < *(const int32_t *)k) for (int c = 0; c < 4; c++) { size[c] += dsize[c]; dsize[c] += k[12 + c]; }
+            else { si[i]++; k += 16; for (int c = 0; c < 4; c++) { size[c] = k[4 + c]; dsize[c] = k[8 + c]; } }
+            k = pt_key(rk[i], ri[i]);
+            if (!(age < *(const int32_t *)k)) { ri[i]++; k += 16; }
+            for (int c = 0; c < 3; c++) { rot[c] += drot[c]; drot[c] += k[12 + c]; }
+        }
+    }
+    const int two = W(n + 4) == 2;
+    if (two || FP(W(n + 0x124))[0] != 1.0f) {
+        for (int32_t i = 0; i < (two ? parts : 1); i++) {
+            const uint32_t m = W(n + 0x124) + 64 * i;
+            float *f = FP(m);
+            for (int c = 0; c < 16; c++) f[c] = c % 5 ? 0.0f : 1.0f;
+            if (!two) break;
+            const float *r = FP(W(n + 0x74) + 16 * i), *s = FP(W(n + 0x64) + 16 * i);
+            const uint32_t fl = W(n + 0x60);
+            func_005187D0(m, m, (uint32_t)(int32_t)r[0], (uint32_t)(int32_t)r[1], (uint32_t)(int32_t)r[2]);
+            __wrap_func_00518850(m, m, s[fl & 1 ? 0 : 1], s[fl & 2 ? 0 : 2], s[fl & 4 ? 0 : 3]);
+        }
+    }
+    const float *k = pt_key(W(n + 0xB4), W(n + 0xB0));
+    if (age < *(const int32_t *)k) for (int c = 0; c < 4; c++) { p[0x24 + c] += p[0x28 + c]; p[0x28 + c] += k[12 + c]; }
+    else { W(n + 0xB0) = W(n + 0xB0) + 1; k += 16; for (int c = 0; c < 4; c++) { p[0x24 + c] = k[4 + c]; p[0x28 + c] = k[8 + c]; } }
+    if (W(n + 0x114)) {   /* texture frames: floor of a running phase */
+        for (int c = 0; c < 3; c++) p[0x40 + c] += p[0x34 + c];
+        p[0x30] = p[0x3C] * func_0067B090(p[0x40] * p[0x38]);
+        p[0x31] = p[0x3D] * func_0067B090(p[0x41] * p[0x39]);
+    } else {
+        k = pt_key(W(n + 0x110), W(n + 0x118));
+        if (!(age < *(const int32_t *)k)) { W(n + 0x118) = W(n + 0x118) + 1; k += 16; p[0x34] = k[8]; p[0x35] = k[9]; }
+        for (int c = 0; c < 3; c++) { p[0x30 + c] += p[0x34 + c]; p[0x34 + c] += k[12 + c]; }
+    }
+}
+
+uint32_t __wrap_func_001054A0(uint32_t fx, uint32_t a1, uint32_t a2, uint32_t rate) {
+    int32_t count = 0;
+    uint32_t alive = 0, active = 0;
+    const float r = (float)(int32_t)rate;
+    W(0x00870A24u) = rate; F(0x00870A28u) = r; F(0x00870A2Cu) = pt_div(1.0f, r);
+    for (uint32_t n = W(fx + 0x14), next; n; n = next, count++) {
+        const int32_t life = SI(n + 0x10);
+        next = W(n + 0x13C);
+        if (life) pt_step(n);
+        const int32_t age = SI(n + 0xC) + 1;
+        SI(n + 0xC) = age;
+        if (age < life) continue;
+        const uint32_t heads = W(fx + 0x18), prev = W(n + 0x140), nx = W(n + 0x13C);   /* out of the list and of its emitter's head */
+        if (heads) {
+            const uint32_t e = W(n + 0x144), h = heads + 4 * e;
+            if (W(h) == n) W(h) = prev && W(prev + 0x144) == e ? prev : 0;
+        }
+        if (nx) W(nx + 0x140) = prev;
+        if (prev) W(prev + 0x13C) = W(n + 0x13C); else W(fx + 0x14) = nx;
+        pt_delete(n);
+    }
+    if (!(W(fx + 0x1C) & 8)) for (int32_t i = 0; i < SI(fx + 0xC); i++) {
+        const uint32_t off = (uint32_t)i * 0xBE0u;
+        uint32_t e = W(fx + 0x10);
+        if (!e) break;
+        e += off;
+        const int32_t t = SI(fx + 4), end = SI(e + 0x10), start = SI(e + 0xC);
+        if (t < end) alive = 1;
+        if ((t < start || t >= end) && SI(fx + 8) >= 0) continue;
+        active = 1;
+        float f = F(e + 0x264);
+        const int32_t keys = SI(e + 0x18), per = SI(e + 0x14);
+        if (keys > 0) {
+            int32_t u = per ? (t - start) % per : t - start;
+            for (int32_t k = 0; k < keys; k++) {
+                const uint32_t q = e + 16 * k;
+                const int32_t len = SI(q + 0x1C);
+                if (u < len) {
+                    const float a = (float)u, b = (float)(int32_t)((uint32_t)u * (uint32_t)(u + 1));
+                    f = f * (((0.0f + F(q + 0x20)) + a * F(q + 0x24)) + 0.5f * (F(q + 0x28) * b));
+                    break;
+                }
+                u -= len;
+            }
+        }
+        const int32_t whole = (int32_t)f;
+        int32_t born = (int32_t)pt_div(f, (float)(int32_t)rate);
+        if (!born && whole > 0) { const int32_t q = (int32_t)rate / whole; if ((q ? t % q : t) == 0) born = 1; }
+        if (!born && !(W(fx + 0x1C) & 0x80)) born = 1;
+        int32_t have = 0;
+        for (uint32_t n = W(fx + 0x14), id = W(e); n; n = W(n + 0x13C)) have += W(n + 0x130) == id;
+        int32_t left = SI(e + 0x274) - have;
+        if (left <= 0) continue;
+        for (int32_t k = 0; k < born; k++) {
+            uint32_t n = func_000D6BD0(0x150);
+            if (n) n = func_00104DB0(n);
+            if (!n) continue;
+            func_00104E30(n, W(fx + 0x10) + off, REST);
+            if (!W(n + 0x148)) { pt_delete(n); continue; }
+            W(fx + 0x1C) = W(fx + 0x1C) | 0x80;
+            W(n + 0x130) = W(W(fx + 0x10) + off);
+            func_00102DC0(n, W(fx + 0x10) + off, a1, a2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            W(n + 0x144) = i;
+            func_001053F0(fx, n);
+            count++;
+            if (--left <= 0) break;
+        }
+    }
+    const int32_t t = SI(fx + 4) + 1, last = SI(fx + 8);
+    SI(fx + 4) = t;
+    if (last >= 0 && t >= last) {
+        if (W(fx + 0x10)) func_000D6C10(W(fx + 0x10));
+        if (W(fx + 0x18)) func_000D6C10(W(fx + 0x18));
+        W(fx + 0x10) = 0; W(fx + 0x18) = 0; W(fx + 0xC) = 0;
+    }
+    return alive || active || count > 0;
 }

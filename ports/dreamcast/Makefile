@@ -203,8 +203,8 @@ GAME_WRAPS += func_00167170
 # 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
 # scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
 GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
-# effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, model draw 0x101120
-GAME_WRAPS += func_00101890 func_00101120
+# effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, model draw 0x101120, particle update 0x1054A0
+GAME_WRAPS += func_00101890 func_00101120 func_001054A0
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
@@ -530,8 +530,8 @@ test-host: th-gamefast-gc
 th-drawsub:
 	sh tests/asm_c/test_drawsub.sh
 test-host: th-drawsub
-# particle draw preparation (src/platform/dc_particle.c) == the translated originals
-th-particle: ; sh tests/asm_c/test_particle.sh
+# particle draw preparation and update (src/platform/dc_particle.c) == the translated originals
+th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh
 test-host: th-particle
 # NN view culling native exact replacements (src/platform/dc_nncull.c) == the translated originals
 th-nncull:

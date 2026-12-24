@@ -1,7 +1,7 @@
 #!/bin/sh
 # Host check of the native particle draw preparation (src/platform/dc_particle.c) against bin2asm + mips2c of the originals
 # 00101890 / 00101120 and all they call (tests/asm_c/test_particle.cpp).  Negative controls must FAIL.
-# usage (from ports/dreamcast): sh tests/asm_c/test_particle.sh [CAPTURE.ram...]   (KEEP=1 keeps the build dir)
+# usage (from ports/dreamcast): sh tests/asm_c/test_particle.sh   (KEEP=1 keeps the build dir)
 set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
