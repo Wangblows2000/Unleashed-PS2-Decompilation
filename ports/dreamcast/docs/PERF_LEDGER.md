@@ -774,5 +774,5 @@ Dragon Road, disc hw-prep-n5 (NOSTATS), laptop cache model, 300 updates of 3.19 
 By thread (own code + switches): IOP 1.00, the two CRI threads 0.70 + 0.42, vblank thread 0.25, stream worker 0.14, pad 0.08.
 - No ADX decode and no PCM mixing on the SH-4 in play: streams are build-time ADPCM, one 4 KiB DMA per block.
 - The CRI server still makes a whole tick every field for streams the native player owns. One tick an update: at most ~0.9 here
-  (estimate: 1.37 x 2.19 / 3.19), ~0.7 at two fields an update. Not done: below the 1.5 ms asked for, and pause / stop / file states depend on it.
+  (estimate: 1.37 x 2.19 / 3.19), ~0.4 at two fields an update. Not done: below the 1.5 ms asked for, and pause / stop / file states depend on it.
 - The cost is per second (~7 % of the time), so it shrinks with the update. No single change reaches 1.5 ms.
