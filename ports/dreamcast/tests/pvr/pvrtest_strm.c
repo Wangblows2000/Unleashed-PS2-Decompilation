@@ -55,7 +55,7 @@
  * and none is rendered into a buffer it samples or over another target's picture (Flycast shows that one right, a console
  * does not): the displayed target's scene has to be sealed first here, where 17 has it last.
  * 31, 32: windows that change in every list, over three passes and over a cut: the picture, and no clip change behind a drawn strip.
- * 33: a streamed scene leaves the pool full, 5 to 9 entries of the opaque list's chunk but for: its copy to the display must have its background,
+ * 33: a streamed scene leaves the pool full, 5 to 9 entries of the opaque list's chunk but for: its copy to the display must have its background (no flush: the chunks have gone back),
  * and its depth masks must not reach the next frame (the ground's colour changes every frame). 34: the same room when a target that was only
  * cleared is sampled by an open scene with masks: the sample shows, between the masks only (that scene is cut and keeps them).
  * Case 35, for the console: a picture of 1-pixel lines (left) and a 1-pixel checker (right) in the back buffer is cut 8 times and goes on in its
@@ -616,7 +616,7 @@ static int case33(void) {
     for (int i = 0; i < 12; i++) { frame33(i & 1); set += left33 >= 5 && left33 < 10; vid_waitvbl(); }
     pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
     const uint32_t a = px(320, L(50)), b = px(320, L(200)), c = px(320, L(400)), d = px(540, L(400));
-    const int ok = set == 12 && near565(d, 0x80800000) && near565(a, 0x80800000) && near565(b, 0x80008000) && near565(c, 0x80800000) && ta_guard_n == g0 && ta_last.flushes == 1;
+    const int ok = set == 12 && near565(d, 0x80800000) && near565(a, 0x80800000) && near565(b, 0x80008000) && near565(c, 0x80800000) && ta_guard_n == g0 && !ta_last.flushes;
     printf("PVRSTRM: case 33 picture %04x %04x %04x %04x entries left %d (%d of 12 frames) guard %u flushes %u: %s\n", (unsigned)a, (unsigned)b, (unsigned)c, (unsigned)d, left33, set,
            (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
     dc_gs_pvr_report();
@@ -663,6 +663,7 @@ static int frame37(int more) {   /* returns 1 when the picture was closed at the
     const int shut = open && !ta_is_open;
     if (more) { target(0, 8); strip(4, 0x80008000, 0, 0, 132, 512, 164, 5000); strip(4, 0x80008080, 0, 0, 100, 512, 112, 2000); }   /* green, 132-163; yellow behind the red one, 100-111 */
     target(0x70, 10); sample(0, 8, 100, 300);
+    target(0, 8); ad1(TEST_1, (1ull << 16) | (1ull << 17)); strip(4, 0x80000000, 0, 0, 0, 512, 448, 0); flush();   /* the copy packet's clear for the next picture: no late draw */
     dc_gs_pvr_chain_end();
     flip3();
     return shut;
