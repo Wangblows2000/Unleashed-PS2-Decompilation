@@ -2832,12 +2832,18 @@ int dc_vu1n_init_kind(const uint32_t key) {
     case 0x51e3322au: case 0x3c86d23cu: return 2;
     case 0x6acba9e3u: case 0xc515657bu: case 0xdb955cfau: case 0xfa46111fu: case 0x3948d9adu: case 0x45920168u: return dc_vu1n_nc_init ? 3 : -1;
     case 0x61ab6261u: case 0x7b747471u: return 4;
+    case 0x95a108bbu: case 0xbca5ca92u: case 0x03863a48u: case 0x1ff34e24u: return 5;
     default: return -1;
     }
 }
 int dc_vu1n_em_init(dc_vu1_t *v) { return init_k(v, 4, 34); }
 void dc_vu1n_init_regs(dc_vu1_t *v, const int kind) {
     static const uint8_t pc[5] = { 24, 34, 33, 0, 34 };
+    if (kind == 5) {                                              /* the four have one init; seldom asked for: the translated one */
+        for (unsigned i = 0; i < dc_vu1_nprogs; i++) if (dc_vu1_progs[i].key == 0x95a108bbu) dc_vu1_progs[i].fn(v, 0);
+        dc_vu1_kgen++;                                            /* (its registers are not the last native init's) */
+        return;
+    }
     dc_vu1n_nokick = 1;
     if (kind == 3) dc_vu1n_nc_init(v); else init_k(v, kind, pc[kind]);
     dc_vu1n_nokick = 0;

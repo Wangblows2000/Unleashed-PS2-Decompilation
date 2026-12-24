@@ -753,3 +753,26 @@ So a new order should take back part of the +0.85, not all; not built or timed. 
 0x37 has no timing (its states never pair).
 What did it: next tag's packet and next tag row prefetched, packet lines allocated without a fill, one put_const, PRIM without gs_write's frame, only the
 game's four tag forms in the loop, eight ocbwb a turn. No gain from the first rewrite of the loop (one test chain, 840404e6e): latency took what issue gave.
+
+## hw-boss (2026-12-24): rigid two-layer meshes as native strips (b89d01ffb against 69e1377fa; laptop, model core flycast-model-keep, one run each)
+
+Both builds have the dev checks of the TA stream (no NOSTATS): `chk_*`, `itp_*`, `send_range` cost 9-10 ms per update in both, which a release does not spend.
+Mission 102 (EggBeetle), 40 updates from field 1500 of the fight; the two fights are not the same moment of play (ab.py finds no equal states), spread between such runs about 8 ms.
+
+| per update | before | after |
+|---|---|---|
+| busy | 213.1 ms | 99.0 ms |
+| instructions | 25,240k | 12,999k |
+| vertices | 22.5k | 21.5k |
+| listed functions | 140.7 ms | 50.2 ms |
+
+Second pair, field 700: busy 147.8 -> 94.9 ms, instructions 18,325k -> 12,592k (translated 95a108bb -25.3 ms, of the strips' functions the largest is `runs`, +4.6).
+Picture, field 1476, one save state, the strips on and (the two programs' entries poked to 0) off: three updates that both runs show differ in 30-66 pixels of 307,200 by more than 8 of 255,
+all on the boss's body; afterwards the two runs are at different updates.
+
+Largest parts: translated 95a108bb -33.9, l2_copy_sum -15.0, gif_stream_full -8.0, build_state -7.1, page faults -6.5, dc_vu1_vif1_run -4.6 ms.
+Mission 103 (field 600): no change outside the spread (game thread -1.2 +- 5.4 ms); its boss has 414 two-layer vertices of 9,748.
+stripbench, both layers, cost per mesh included: 95a108bb 888, bca5ca92 931 cycles per vertex.
+
+Who uses the family (all 8,362 .sno of the disc, copies counted): state 1 rigid EggDragoon, EggLancerA, EggRaybird, EggRaybirdA (42 mesh sets) and nine stg075 models (ITOF12 normals, 11 sets);
+state 1 skinned Dark Gaia 1 / 2, Dark Phoenix (15); state 3 rigid EggBeetle, EggDragoon, EggRaybird, msts_wand (9); state 3 skinned, native since hw-sean, 14 night enemies and bosses (210).

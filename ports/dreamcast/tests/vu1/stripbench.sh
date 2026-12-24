@@ -13,7 +13,7 @@ F="$KOS_CFLAGS -g0 -O2 -DDC_VU1_NO_TRACE -DDC_NOSTATS -I$S -Isrc -Isrc/pvr -Ites
 for f in dc_vu1 dc_vu1_native dc_vu1_native2 dc_vu1_native_sh4 dc_sd dc_sd_sh4 $(ls $S/dc_strip*.c $S/dc_skin*.c 2>/dev/null | xargs -rn1 basename -s .c); do
   kos-cc $F -ffp-contract=off -c $S/$f.c -o $O/$f.o; done
 kos-cc $F -DVMC_VIF1RUN -c tests/vu1/vmc.c -o $O/vmc.o; kos-cc $F ${SBCMP:+-DSB_CMP} -c tests/vu1/stripbench.c -o $O/sb.o
-kos-cc $F -DTA_STUB_POOL=16384 -DTA_STUB_CH=128 ${SBCMP:+-DTA_STUB_ORTH} -c tests/vu1/ta_stub.c -o $O/stub.o
+kos-cc $F -DTA_STUB_POOL=32768 -DTA_STUB_CH=128 ${SBCMP:+-DTA_STUB_ORTH} -c tests/vu1/ta_stub.c -o $O/stub.o
 printf '\t.section .data\n\t.balign 32\n\t.global _sd_corpus, _sd_corpus_end\n_sd_corpus:\n\t.incbin "%s"\n_sd_corpus_end:\n' $C > $O/c.S
 [ -z "$SBCMP" ] || printf '\t.balign 32\n\t.global _sd_corpus2, _sd_corpus2_end\n_sd_corpus2:\n\t.incbin "%s"\n_sd_corpus2_end:\n' $SBCMP >> $O/c.S
  kos-cc -c $O/c.S -o $O/c.o

@@ -2094,8 +2094,14 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
   test or no depth write (`gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  All that is asked before the first layer is drawn (hw-sil; a second layer refused
   later had its first one drawn twice; "first layers without a second" on the strips: line must stay 0; `stripbreak.sh q` / `late`).  A batch of which only the first
-  layer was taken is drawn again whole by the program.  The rest of the family (3644da0e, 82b9cf29: uv from the position / from uv) is not done.
+  layer was taken is drawn again whole by the program.  82b9cf29 + 7600187b
+  and dc3bcfb6 + e06fa48a (render state 1: Dark Gaia, Dark Phoenix) take the same way with uv = M (s, t, 1, 1), M = mem[1012..1015]; 3644da0e (uv from the position) is not done.
   Stripbench corpus: `mesh_corpus.py --state 3` (the second layer's alpha cap bites, the first one's does not; `stripbreak.sh cap2`); per vertex, both layers: about 500 cycles.
+- Rigid, lit, with a second layer (`strip_two`): 95a108bb / 03863a48 (render state 0x2001: uv = M (s, t, 1, 1)), bca5ca92 / 1ff34e24 (0x2003: uv = E (n, 1); each pair float / ITOF12
+  normals).  Each batch goes out twice as above; here all batches of the first layer, then all of the second, with one GS state for each.  M may turn (the cross terms are added by
+  `turn` after the loop, only if there are any).  The same questions as for the skinned ones come first (`two_ok`), room for both layers with them.  A run whose matrix or fog constants
+  changed since the init stays with the program: it loads them at the init only.  The init is noted (kind 5).  The programs with near-plane clip (a93be28a, e3417525) are not done.
+  Corpora: `mesh_corpus.py --state 0x2001` / `0x2003`, then `vmc_nm1.py --rigid`; skinned `--state 1`.
 - Runner `dc_strip_run` / `dc_skin_run` (called by dc_nnmesh_run / nm_skin for a program's second and later runs): the rows, uv, fog, lights are
   rebuilt when dc_vu1_kgen changes. Rigid batches: 7 sphere tests by FIPR (4 window edges, depth range near / far, size). gs_pvr is asked
   (gs_pvr_vu_fuse_done) only for a lower alpha minimum or a depth outside the known range; the first / last depth samples are the
