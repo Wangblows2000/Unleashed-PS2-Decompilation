@@ -1593,7 +1593,7 @@ static int fdrop_(unsigned i, int mode) {
 }
 #define FCOLD64 ((uint16_t)((uint64_t)FCOLD_MS * 1000000u >> 26))
 /* In stage play a file page seen in the last FWARM_MS is dropped only when the clock has found no page in no use (4 sweeps, as for a
- * re-read one), and by the evictor, which only wants a reserve, not at all. The passes of FAGE_DROP are all made in one call when frames
+ * re-read one), and by the evictor not at all while a frame is free: it only wants a reserve then (nor any other page in use). The passes of FAGE_DROP are all made in one call when frames
  * are short, so they say nothing about use. bench29c, night Eggmanland: the bytes of these pages were in VRAM (no FR_RR at their return),
  * the pool one or two frames short of the pages in use + the reserve; one was dropped, its return took three frames (file_refill_: one
  * now), the third by a drop of the next one, 20-45 a second for as long as the stage ran. */
@@ -1670,9 +1670,11 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
                                                                  * not stored ahead by anon_evict (the faults' clock takes it) */
         if (fref[i] & (FR_REF | FR_AGE)) {                       /* touched since the last pass: one more use (GCLOCK) */
             uint8_t c = fref[i] & FR_CNT;
+            if (fref[i] & FR_REF) fseen[i] = n64;
             if ((fref[i] & FR_REF) && c != FR_CNT) c += FR_CNT1;
             fref[i] = (fref[i] & FR_RR) | c; cleared = 1; continue;
         }
+        if (bgv && play && (uint16_t)(n64 - fseen[i]) < FWARM64) { fs.warm++; continue; }   /* in use: not for a reserve */
         if ((fref[i] & FR_CNT) && k < zn * 4) {                  /* after 4 sweeps without a victim (count 3 + 1): counts ignored */
             if (bgv && (fref[i] & FR_CNT) == FR_CNT) continue;   /* anon_evict: hot pages are neither taken nor aged (the faults' clock ages them) */
             fref[i] -= FR_CNT1; continue;
@@ -3180,6 +3182,7 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
     uint32_t f, t1, t2, waited = 0;
     int o, one, disc = 0;                                /* one: VRAM holds the bytes, no temp frames (a third frame pushed another page out) */
 again:
+    waited = 0;
     for (;;) {
         o = irq_disable();
         ra_give();

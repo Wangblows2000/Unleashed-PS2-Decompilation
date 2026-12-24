@@ -1144,8 +1144,8 @@ A fight whose code no dump holds can go round again: `cold: pl` lines that name 
 - **File pages in a circle** (2026-12-24, bench29c night Eggmanland 127 -> 156 ms: 20-45 drops and returns a second, bench26c 1-3).
   Since the file pages keep their VRAM slots (hw-fkrank, hw-spike) they return from VRAM, without FR_RR, and were the clock's first
   victims again, in use or not; each return asked for three frames (two only a disc read needs), so it pushed the next one out.
-  Now a return from VRAM takes one frame; in stage play a file page seen in the last FWARM_MS (1 s) is dropped only after 4 sweeps, by the
-  evictor never ("in use passed over" in the "anon: rate" line). Host test: `sh tests/mem/filedrop_host.sh` (old code: 17 drops an update).
+  Now a return from VRAM takes one frame; in stage play a file page seen in the last FWARM_MS (1 s) is dropped only after 4 sweeps, and the
+  evictor takes no page in use, with or without a file, while a frame is free ("in use passed over" in the "anon: rate" line). Host test: `sh tests/mem/filedrop_host.sh` (old code: 17 drops an update).
 - **anon_evict at night** (g67 n3c PROF windows 9-11, 99.5 ms/frame, 16.5% idle):
   - The anonevict thread is 1.6% of the samples (1.6 ms/frame), and anon_evict's own samples are 0.6 ms/frame.
   - Of those own samples: 40% are the IRQs-off pick (clock sweep plus victim hash), 25% idle checks (thd_each, the reserve test), and 15% the IRQs-off cheap stores. lz_compress_n is 0.77 ms/frame, fault path included.

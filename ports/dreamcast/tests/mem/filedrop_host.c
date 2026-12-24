@@ -85,7 +85,7 @@ static void rd_note(region_t *r, uint32_t p, uint32_t n) { (void)r; (void)p; (vo
 #include "filedrop_body.inc"
 static void reset(uint32_t nfile, uint32_t nanon) {      /* pages 0.. with a file, then ANON ones, all resident */
     memset(v_apt, 0, sizeof v_apt); memset(fref, 0, sizeof fref); memset(dropped, 0, sizeof dropped); memset(stored, 0, sizeof stored); memset(v_czh, 0, sizeof v_czh);
-    nafree = 0; zhand = 0; memset(&fs, 0, sizeof fs); disc = asked = lie = dmg = 0; taken = 0;
+    nafree = 0; zhand = 0; memset(&fs, 0, sizeof fs); disc = asked = lie = dmg = 0; taken = 0; zs.stored = 0;
     for (unsigned p = 0; p < NPG; p++) { v_sa[p] = p < nfile ? 100 + p : 0; v_hs[p] = 7000 + p; v_pst[p] = p < nfile ? PST_CLEAN : PST_NONE; slot[p] = p < nfile; }
     for (unsigned i = 0; i < ZN; i++) { fown[i] = i < nfile + nanon ? i : NOWN; if (fown[i] == NOWN) afree[nafree++] = F(i) | 0x80000000u; else { v_apt[i] = F(i); fseen[i] = now64(); f_word[i] = 7000 + i; } }
 }
@@ -94,7 +94,7 @@ static void touch(uint32_t p) {
         if (v_sa[p]) file_refill_(reg, p, 0);
         else { const uint32_t f = anon_frame(); CHECK(f, "no frame"); if (!f) return; v_apt[p] = f & 0x1FFFFFFFu; fown[fidx(f)] = p; fref[fidx(f)] = 0; }
     }
-    for (unsigned i = 0; i < ZN; i++) if (fown[i] == p) fref[i] |= v_sa[p] ? FR_REF : FR_REF | FR_CNT;   /* the ANON ones: used often (GCLOCK count) */
+    for (unsigned i = 0; i < ZN; i++) if (fown[i] == p) fref[i] |= p & 1 || v_sa[p] ? FR_REF : FR_REF | FR_CNT;   /* half of the ANON ones: used often (GCLOCK count) */
 }
 static uint32_t sum(const uint32_t *a, unsigned n) { uint32_t s = 0; while (n--) s += a[n]; return s; }
 int main(void) {
@@ -105,10 +105,10 @@ int main(void) {
         clk += 100;
         for (uint32_t p = 0; p < 31; p++) touch(p);
         if (nafree && nafree < 3 && (f = zr_reclaim_(&v, &h))) afree[nafree++] = f;
-        CHECK(v == ~0u || v < ZN, "victim %u", v);
+        if (v != ~0u) { fref[v] = 0; zr_store(v, 1); }   /* its compress is committed */
     }
     printf("filedrop_host: all pages in use: %u file pages dropped in 100 updates, %d disc reads\n", (unsigned)fs.drops, disc);
-    CHECK(fs.drops <= 3 && !disc, "%u file pages in use dropped", (unsigned)fs.drops);
+    CHECK(fs.drops <= 3 && zs.stored <= 3 && !disc, "%u file pages in use dropped, %u ANON pages in use stored", (unsigned)fs.drops, (unsigned)zs.stored);
     /* 8 ANON pages no longer used: they leave, for a fault too */
     reset(20, 12);
     for (int u = 0; u < 100; u++) {
