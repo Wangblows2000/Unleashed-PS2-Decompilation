@@ -9,8 +9,8 @@ Plan: docs/HW_33MS_PLAN.md. Not reached: console photos read 41 to 111 ms with t
   hw-quad, hw-far2d.
 - `hw-c19` = the next batch, on top of hw-c18. The final discs of tonight are built from it; which commit and which disc
   was delivered: end of the log.
-- Parked: hw-lod2 (shorter draw distance: far enough to show the SEA headland cliff, nothing beyond), hw-setup gate 2
-  result and hw-occ (small gains). The log says which were taken up again.
+- Parked: hw-lod2 (shorter draw distance: far enough to show the SEA headland cliff, nothing beyond), hw-occ
+  (small gain). The log says which parked work was taken up again.
 
 ## Log
 `/media/wobbles/MAINSTORAGE/dcport/coord_state.md` (merged, parked, rejected, who runs what). Ledger: docs/PERF_LEDGER.md.
@@ -39,7 +39,7 @@ DECK_NOSYNC=1 tools/deck/deck.sh build NAMEgame MOVIES=1 NOSTATS=1 gdi    # game
 - Console results for tonight's discs (the disc README lists what to photograph): bench table with its `PASS2` row, perf
   line in tutorial / Dragon Road / Eggmanland, night radar, VMU save and load, any HANG or FATAL screen.
 - No night stage and no `PASS2` row has been photographed yet.
-- Repack of thin code pages (tests/mem/coldfit.py, needs block logs of all stages).
+- Repack of thin code pages (planned tool `tests/mem/coldfit.py`, not on hw-c19 yet; needs block logs of all stages).
 - hw-sys3 (IRQ dispatcher, PVR DMA start) needs a real-hardware review before any merge: hangs there do not show in Flycast.
 - Running streams on 2026-12-24 (hw-tight, hw-sys, hw-skin2, hw-tex2, hw-opb2 and others): state in the log.
 
