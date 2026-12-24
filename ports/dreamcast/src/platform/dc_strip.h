@@ -22,7 +22,7 @@ uint32_t dc_strip_run(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const s
 uint32_t dc_skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb, uint32_t bones, const struct dc_nm1_sk *rec, const uint32_t top[2]);
 typedef struct { uint32_t skruns, skbatches, skverts; } dc_skin_stats_t;
 extern dc_skin_stats_t dc_skin_stats;
-typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, half, lruns, lbatches, lverts; }   /* half: first layers without a second; l*: the lit programs' part */ dc_strip_stats_t;
+typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, half, lruns, lbatches, lverts, undrawn; }   /* half: first layers without a second; undrawn: batches of a state that can write no pixel; l*: the lit programs' part */ dc_strip_stats_t;
 extern dc_strip_stats_t dc_strip_stats;
 void dc_strip_report(void) __attribute__((weak));
 #endif
