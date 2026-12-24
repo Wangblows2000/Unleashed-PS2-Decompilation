@@ -61,6 +61,7 @@
  * Case 35, for the console: a picture of 1-pixel lines (left) and a 1-pixel checker (right) in the back buffer is cut 8 times and goes on in its
  * own capture each time, then the displayed target shows 80 x 24 of its pixels 8 x 16 times enlarged: black and white, no grey: not
  * one RGB565 step off after the 8 copies, but for the one step the screen's own dither may add. The TV's 3-line filter (scaler 0x401) and the dither must not reach the captures; on a TV the scaler is written twice a frame at least, on VGA never.
+ * Case 36: the segment table is full while an opaque state draws in the translucent list (case36).
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
@@ -486,6 +487,44 @@ static int case25(int c, int full) {
     dc_gs_pvr_report();
     return bad;
 }
+/* 36: the segment table fills (draws into two targets in turn) while an opaque state draws in the translucent list: where that draw
+ * finds the table full, seg_ensure cuts the scene, and it must go to the opaque list again with its header (boss stages, 2026-12-24:
+ * the header went to the translucent list as its first one, whose end the TA then signals as the opaque list's: the render never
+ * starts). More translucent layers in some frames (a spill, a segment more), so that the cut falls on either target's draw; late: on the screen's. */
+static void small_strip(uint64_t fbp) {
+    ad1(FRAME_1, fbp | (4ull << 16)); ad1(SCISSOR_1, (255ull << 16) | (255ull << 48));
+    ad1(PRMODECONT, 1); strip(4, 0x80404040, 0, 0, 0, 256, 64, 1000);
+}
+static void red_strip(void) { screen_on(1); strip(4, 0x800000FF, 0, 0, 350, 640, 440, 50000); }
+static int case36(void) {
+    const uint32_t g0 = ta_guard_n; int cut = 0, late = 0;
+    band = 8;
+    for (int f = 0; f < 12; f++) {
+        ad1(ZBUF_1, 280); screen_on(1);
+        ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32));
+        ad1(PRMODECONT, 1); ad1(ALPHA_1, 0x44); test(ZGE);
+        layer(50, 100, 0x80400000, 0, 1000);
+        layer(50 + 13 * (f & 3), 100, f < 4 ? 0x00FFFFFF : 0x10400000, 1, 2000);              /* f < 4: depth masks, which the new scene takes along: they begin its
+                                                                                               * translucent list, and only the strip is lost. Else the list begins with it */
+        red_strip();
+        const uint32_t f0 = ta_cur.flushes;
+        for (int i = 0; i < 200 && ta_cur.flushes == f0; i++) {
+            small_strip(0x8C);
+            const uint32_t f1 = ta_cur.flushes;
+            red_strip();
+            late += ta_cur.flushes != f1;
+        }
+        cut += ta_cur.flushes == f0 + 1;
+        strip(4, 0x80008000, 0, 0, 100, 640, 300, 50000);                                    /* green, opaque */
+        dc_gs_pvr_flip(); vid_waitvbl();
+    }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    const uint32_t r = px(320, 400), g = px(320, 210), b = px(320, 40);
+    const int ok = cut == 12 && late && ta_guard_n == g0 && (r >> 11) > 20 && (r >> 5 & 63) < 20 && (g >> 5 & 63) > 20 && (g >> 11) < 8 && (b & 31) > 8 && (b >> 11) < 8;
+    printf("PVRSTRM: case 36 red %04x green %04x blue %04x cut %d (%d at the screen's draw) guard %u: %s\n", (unsigned)r, (unsigned)g, (unsigned)b, cut, late, (unsigned)(ta_guard_n - g0), ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
 /* Every list larger than the pool, and punch-through and opaque draws again after their lists' ends: further passes (gs_pvr.c pass_next) */
 static void frame28(int rounds) {
     ad1(FRAME_1, 10ull << 16); ad1(ZBUF_1, 280);
@@ -652,6 +691,7 @@ int main(int argc, char **argv) {
     for (int c = 11; c < 15; c++) bad += case3(c);
     bad += case24();
     bad += case25(25, 0) + case25(25, 1) + case25(26, 1) + case25(27, 1);
+    bad += case36();
     bad += case28(28) + case28(29) + case28(30) + case31(31) + case31(32) + case33() + case34();
     bad += case5(0) + case5(1);
     bad += case35();

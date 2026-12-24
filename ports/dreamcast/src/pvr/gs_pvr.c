@@ -2034,6 +2034,13 @@ static int zcarry;   /* a mid-frame flush in this frame: a scene that goes on ta
 static int seg_ensure(int ti, int clear) {
     tgt_t *T = &tg[ti];
     if (cur_seg >= 0 && T->open >= 0 && seg_scn[cur_seg] == T->open) return 1;
+    if (nseg && T->open >= 0 && seg_scn[nseg - 1] == T->open) {   /* the last segment is this scene's and nothing came behind it (a list was spilled): it goes on. A new one each
+                                                                   * time filled the table in boss stages: a cut in every frame for a while, each with the depth lost and a copy */
+        const ta_seg_t *const g = &segs[nseg - 1];
+        uint32_t x = 0;
+        for (int l = 0; l < TA_NLISTS; l++) x |= (g->e[l] ^ ta_cnt[l]) | (g->le[l] ^ ta_less[l]);
+        if (!x) { cur_seg = nseg - 1; memset(lserial, 0, sizeof lserial); T->lastdraw = ++draw_ctr; return 1; }
+    }
     if ((T->open < 0 && nscn >= SCN_MAX) || nseg >= SEG_MAX) batch_flush(0);   /* tables full: submit, go on */
     if (T->open < 0 && nscn && !ta_avail(TA_OP, 10)) {   /* no room for emit_none and a background: a new scene that no draw asked for
                                                         * (list_ready asks for more): the copy to the display, a flat capture */
@@ -2642,6 +2649,7 @@ static int list_ready(int clear) {   /* scene segment, room for a small primitiv
     if (__builtin_expect(strm_done >> cur.list & 1, 0) && tg[cur.tgt].open == strm && !pass_next()) strm_flush();   /* list ended: new lists, else a new scene */
     if (!seg_ensure(cur.tgt, clear)) return 0;
     const int l = cur.list;                            /* read last: each of these may cut the scene (seg_ensure: table full), and late_end changes the list and its header then */
+    DC_STAT(ta_guard_type(l, cur.hdr.cmd));
     if (!ta_avail(l, LIST_ROOM - 3)) { ta_ovf++; return 0; }
     if (__builtin_expect(strm_done, 0) && seg_scn[cur_seg] == strm) strm_order();
     scn_t *s = &scn[seg_scn[cur_seg]];
