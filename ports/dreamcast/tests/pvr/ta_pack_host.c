@@ -7,6 +7,7 @@
  *     with every entry packed until the scene closes (VB_PACKED: all of the buffer), once as the game does: hardly more cuts, less read.
  *  3. The same with large strips on a 640 x 448 target (pixels not compared): the overflow words the TA needs (counted
  *     exactly) stay under TA_OPB_CAP, and scenes that use most of it are not cut.
+ *     A scene of several passes stays below their tile matrix (VB_PASS); one of a single pass that goes over it says so (ta_multi_n).
  *  4. The same with strips beside the target first (sent unread: they say nothing about what follows), then 500 to 2000
  *     large ones; with the TA's pointer register (console) and with the estimate alone (Flycast).
  *  5. The room kept for the lists that wait (strm_rest) and the frames after a cut one (strm_cut): no cut.
@@ -140,7 +141,7 @@ static int o_late, o_n; static uint32_t n_step;                 /* the order as 
 #define LOG 131072
 #define BIG(n) ((int)((n) * (uint64_t)VB_ROOM / (624u << 10)))    /* strip counts chosen for a buffer of 640 KiB */
 #define BIGP(n) ((int)((n) * (uint64_t)TA_OPB_CAP / 24000u))     /* and for 24,000 overflow words */
-uint32_t ta_pass; int ta_keepz; static int refuse, refused, n_ref;   /* every 3rd pass refused by the TA's position; the scene must be closed */
+uint32_t ta_pass, ta_multi_n; static uint32_t n_full; int ta_keepz; static int refuse, refused, n_ref;   /* every 3rd pass refused by the TA's position; the scene must be closed */
 static uint32_t rec[TA_NLISTS][8 * LOG], got[TA_NLISTS][8 * LOG], nrec[TA_NLISTS], ngot[TA_NLISTS];
 static int ended[TA_NLISTS], ta_isopen; static uint32_t endc[TA_NLISTS];
 static uint32_t n_shut, n_pass, n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
@@ -210,7 +211,7 @@ static void pass_end(void) {                                    /* what was reco
     memset(nrec, 0, sizeof nrec); memset(ngot, 0, sizeof ngot); memset(ended, 0, sizeof ended); memset(dread, 0, sizeof dread); o_late = 0; memset(reg_at, 0, sizeof reg_at);
 }
 void ta_strm_begin(void) { if (!ta_isopen) DIE("ta_strm_begin"); hold = 1; }
-void ta_strm_last(void) { if (!hold || (ended[0] && ended[1] && ended[2]) != refused) DIE("the render could start before the last pass ends"); hold = 0; }
+void ta_strm_last(void) { if (!hold || (ended[0] && ended[1] && ended[2]) != refused) DIE("the render could start before the last pass ends"); hold = 0; if (ta_pass) ta_multi_n = ta_pass + 1; }
 int ta_pass_begin(void) {
     if (!hold || ta_pass + 1 >= TA_PASS_MAX) DIE("pass %u", ta_pass + 1);
     if (refuse && refuse++ % 3 == 0) { if (!(ended[0] && ended[1] && ended[2])) DIE("refused before its lists have ended"); refused = 1; n_ref++; return 0; }
@@ -222,7 +223,10 @@ void ta_close(void) {
     if (hold) DIE("closed while more passes may come");
     ta_isopen = refused = 0; n_scene++; pass_end();
     if (sto > strm_vram || strm_vram > sent * 40) DIE("scene %u counted %u, stored %u, sent %u", n_scene, strm_vram, sto, sent);
-    if (strm_vram > VB_ROOM) DIE("scene %u counts %u of %u", n_scene, strm_vram, VB_ROOM);
+    if (strm_vram > VB_NOW) DIE("scene %u, %u passes, counts %u of %u", n_scene, ta_pass + 1, strm_vram, VB_NOW);
+    if (sto > DC_GS_PVR_VBUF - TA_MULTI_ROOM && ta_multi_n) DIE("scene %u, %u bytes: over the matrix for %u passes, not noted", n_scene, sto, ta_multi_n);
+    if (ta_pass && ta_multi_n != ta_pass + 1) DIE("scene %u: its own matrix of %u passes given up", n_scene, ta_pass + 1);
+    if (strm_vram > VB_PASS) n_full++;                      /* (one pass: the room behind it is used) */
     if (strm_vram > vmax) vmax = strm_vram;
     if (words > wmax) wmax = words;
     est += ta_strm_est;
@@ -490,7 +494,7 @@ int main(int argc, char **argv) {
     printf("streaming, %u bytes an entry to come: %u scenes, %u spills, %u list switches (%u with entries), %u cut (%u by pointers), entries %u -> %u, read %u, most counted %u of %u, "
            "pointers %llu estimated %llu, %u strips opaque after their list's end, %u draws for an ended list, %u further passes, %u depth steps\n", vb_packed, n_scene, S.spills, n_next, n_mid, n_cut, n_opb, n_in, n_out, S.pack_n, vmax, VB_ROOM, (unsigned long long)ptrs, (unsigned long long)est, S.late, n_shut, n_pass, n_step);
     if (!S.late || (pass < 2 && !n_step)) DIE("no opaque draw after its list's end, or no punch-through one after that");
-    if (n_next < 20 || (pass < 2 && vmax < VB_ROOM / 10 * 9)) DIE("no list switch or no full buffer exercised");
+    if (n_next < 20 || !n_full || (pass < 2 && vmax < VB_ROOM / 10 * 9)) DIE("no list switch or no full buffer exercised");
     if (est + est / 7 < ptrs) DIE("pointer estimate and opb_fits' seventh below what was sent");
     if (!n_mid && pass < 2) DIE("no list ended with entries in the pool");
     if ((pass & 1) && n_cut > cut0 + (pass == 1 ? 6 : 0)) DIE("more scenes cut than with every entry packed");

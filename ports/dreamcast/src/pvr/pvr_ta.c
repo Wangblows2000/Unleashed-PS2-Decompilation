@@ -36,7 +36,7 @@ static void pool_reset(void) {
 }
 /* The two buffer sets (pvr_ta.h TA_OPB_OVF) in the memory pvr_init gave KOS's two equal ones: the first H bytes of each 4 MiB
  * bank, H = texture_base / 2; texture memory starts behind them as before.
- *   bank 0: vertices, bins and overflow, 128 bytes unused, tile matrix for several passes (ta_multi), tile matrix of set 0
+ *   bank 0: vertices (in their end the tile matrix for several passes, ta_multi), bins and overflow, 128 bytes unused, tile matrix of set 0
  *   bank 1: vertices of set 1, framebuffer 0 (both in what KOS took for vertices), then as KOS has it: bins and overflow, tile matrix,
  *           framebuffer 1
  * TA_OL_LIMIT is the end of the overflow area, and the TA may store there too (register notes: no other data at that address): 128
@@ -44,12 +44,13 @@ static void pool_reset(void) {
  * TA_ISP_LIMIT likewise: 128 bytes before the end of either set's vertices, so not set 0's bins nor framebuffer 0.
  * Nothing is drawn yet: only addresses change, then KOS's own code writes the tile matrices and the registers. */
 #define TA_ENTRY0 (1u << 28 | 1u << 29)   /* the empty first entry: KOS's, but pre-sorted as all others: the PVR may hang where the sort mode changes between tiles */
-static uint32_t ta_multi, ta_multi_n, ta_single;   /* tile matrix for several passes, passes it is written for; set 0's own */
+uint32_t ta_multi_n;
+static uint32_t ta_multi, ta_single;                   /* tile matrix for several passes; set 0's own */
 static void ta_sets(void) {
     if (!pvr_state.valid) return;                           /* host-side tests without a PVR */
     volatile pvr_ta_buffers_t *const a = &pvr_state.ta_buffers[0], *const b = &pvr_state.ta_buffers[1];
     const uint32_t H = pvr_state.texture_base / 2, bins = a->opb_size;
-    const uint32_t tm = (H - a->tile_matrix_size) & ~127u, mu = (tm - 128u - TA_MULTI_BYTES) & ~127u, opb = (mu - 128u - bins * (1u + TA_OPB_OVF)) & ~127u;
+    const uint32_t tm = (H - a->tile_matrix_size) & ~127u, opb = (tm - 128u - bins * (1u + TA_OPB_OVF)) & ~127u;
     if (bins != TA_BINS_BYTES || b->vertex_size < TA_SET1_VBUF + TA_FB_BYTES || opb > tm || opb < DC_GS_PVR_VBUF + 128u) {
         printf("PVR-TA: buffer sets not as planned (half %lu KiB, bins %lu)\n", (unsigned long)(H >> 10), (unsigned long)bins);
         arch_abort();
@@ -57,7 +58,7 @@ static void ta_sets(void) {
     const int o = irq_disable();
     for (int j = 0; j < PVR_OPB_COUNT; j++) a->opb_addresses[j] += opb - a->opb;
     a->opb = opb; a->vertex_size = opb - 128u; a->opb_overflow_count = TA_OPB_OVF; a->tile_matrix = tm;
-    ta_single = tm; ta_multi = mu; ta_multi_n = 0;
+    ta_single = tm; ta_multi = opb - 128u - TA_MULTI_ROOM; ta_multi_n = 0;
     b->vertex_size = TA_SET1_VBUF - 128u;
     pvr_state.frame_buffers[0].frame = b->vertex + TA_SET1_VBUF;
     pvr_init_tile_matrices(true);                           /* true: no autosort, as dc_gs_pvr_init_params */
@@ -574,7 +575,7 @@ static void chk_close(void) {
     if (!ck.on) return;
     chk_pass();
     const uint32_t ovf = ck.ovf, ptrs = ck.ptrs;
-    const uint32_t vcap = ck.set ? TA_SET1_VBUF - 128u : TA_VBUF_BYTES, cap = ck.set ? TA_OPB_CAP / TA_OPB_OVF * TA_OPB_OVF1 : TA_OPB_CAPP(ta_pass);
+    const uint32_t vcap = ck.set ? TA_SET1_VBUF - 128u : TA_VBUF_BYTES - (ta_pass ? TA_MULTI_ROOM : 0u), cap = ck.set ? TA_OPB_CAP / TA_OPB_OVF * TA_OPB_OVF1 : TA_OPB_CAPP(ta_pass);
     const uint32_t pct = (uint32_t)((uint64_t)ovf * 100u / cap);   /* of the set the scene went to */
     if (pct > ck.opb_peak) ck.opb_peak = pct;
     if (ptrs > ck.ptrs_peak) ck.ptrs_peak = ptrs;
