@@ -1038,6 +1038,7 @@ uint32_t __wrap_func_00537B60(uint32_t a0, uint32_t a1) {
         S32(v1 + 0x28) = 0;
     }
     S32(v1 + 4) = tg + 16;
+    __builtin_prefetch((const void *)(uintptr_t)(tg + 32));   /* the tags are written in rows */
     S32(v1 + 0x1C) = S32(v1 + 0x1C) + 1;
     const uint32_t cur = S32(v1 + 0xC), al = (cur + (n << 4) + 0x3F) & ~0x3Fu, sz = al - cur;
     S32(v1 + 0xC) = al;

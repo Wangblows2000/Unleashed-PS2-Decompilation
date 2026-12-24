@@ -49,6 +49,7 @@ GP_INLINE void gp_copy(uint32_t d, uint32_t s, uint32_t n) {   /* n qwords, n ==
 /* the tag at the channel's tag pointer: ID / QWC word, address, two VIFcodes */
 GP_INLINE void gp_tag(uint32_t c, uint32_t id, uint32_t qwc, uint32_t adr, uint32_t v0, uint32_t v1) {
     const uint32_t t = GP_W(c + 0x24);
+    __builtin_prefetch((const void *)(uintptr_t)(t + 32));
     GP_W(t) = id << 16 | (qwc & 0xFFFF);
     GP_W(t + 4) = adr; GP_W(t + 8) = v0; GP_W(t + 0xC) = v1;
 }
