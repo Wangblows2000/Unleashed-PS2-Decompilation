@@ -1077,6 +1077,8 @@ extern int dc_overlay_contains(uint32_t a) __attribute__((weak));
 #define NIGHT_VA    0x0087F7C4u
 #define MS_PTR_VA   0x00872CACu                               /* action mode object; +0x1C = its state word */
 #define MS_PLAY     8u
+#define MS_INIT     7u                         /* the last load state; its step word (+0x20) is 7 while the stage is set up (~2 s, code of all kinds goes round),
+                                              * 8 from then to the play (0.4-1.2 s) */
 #define MS_RESULT 9u                         /* the result screen (func_000EE6E0); 10 = miss or game over, 11 = leave */
 static uint32_t core_pinned, core_pages, core_night;
 /* Stage play pages the stage list does not name but that keep paging (g84 night: ENM_NIGH window pages 34 / 37, past
@@ -1205,7 +1207,7 @@ static void play_storm(void) {
  * pinned tiers that a log or a fault line ever saw run in stage play, warm = the code of stage loads, talk scenes and hubs. Read once per
  * stage load / scene entry on this thread, in disc order: one seek, then consecutive sectors, while the loading screen is up, so first
  * uses do not each cost a seek (~160 ms on the faulting game thread). A page already in a frame or in L2 is skipped; its later evictions
- * go to L2 (l2_due). For a stage also the gameplay VU1 microcode pages, which the stage list touches at the play start. Never while a
+ * go to L2 (l2_due). Never while a
  * movie owns the drive (its modes are not in the list). The next tier starts inside the VRAM head when the head has room. */
 extern char __cold_tier_next[] __asm__("__cold_tier_next") __attribute__((weak));
 extern char __cold_tier_warm[] __asm__("__cold_tier_warm") __attribute__((weak));
@@ -1249,7 +1251,6 @@ static void warm_load(uint32_t m) {                           /* m: the mode wor
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
     for (uint32_t k = 0; k < warm_n && warm_still(m); k++) n += warm_touch(warm_pg + k);
-    if (m == MODE_ACTION) for (uint32_t k = 0; k < vu_n && warm_still(m); k++) n += warm_touch(vu_pg + k);
     if (n) printf("cold: warm tier: %u of %lu pages from the disc in %lu ms\n", n, (unsigned long)warm_n, (unsigned long)(timer_ms_gettime64() - t0));
 }
 static void tier_pages(const char *a, const char *b, uint32_t *pg, uint32_t *n) {   /* pages of [a, b) past the head */
@@ -1373,6 +1374,15 @@ static void sl_tick(void) {                              /* reporter thread, in 
     if (timer_ms_gettime64() - sl.go >= 10000) sl_print();
 }
 #endif
+/* What every play runs first and no load does: the resident overlays' hot blocks (ENM_NIGH at night: ovl_fill refilled its hot page at every
+ * eviction), then the gameplay VU1 microcode (run every frame; placed past the game code, outside the cluster): <= 3 pages */
+static uint32_t first_pages(uint32_t *pg) {
+    uint32_t n = dc_overlay_hot_pages ? dc_overlay_hot_pages(pg, PW_MAX / 4) : 0;
+    if (__cold_vu1_play && __cold_vu1_play_end)
+        for (uint32_t va = (uint32_t)(uintptr_t)__cold_vu1_play & ~(DC_VM_FRAME - 1), k = 0;
+             va < (uint32_t)(uintptr_t)__cold_vu1_play_end && k < 3 && n < PW_MAX; va += DC_VM_FRAME, k++) pg[n++] = va;
+    return n;
+}
 static void play_watch(void) {
     static uint32_t other, next, tries, active, hot_tick, lend_tick, pg[PW_MAX];
     static uint32_t warm_key;                                 /* mode (+ stage load) the warm tier was loaded for; 0 in play */
@@ -1385,6 +1395,17 @@ static void play_watch(void) {
     if (e < n1) e = n1;
     uint32_t ms = 0, mp = m == MODE_ACTION ? game_word(MS_PTR_VA, &ok) : 0;
     if (mp && ok) ms = game_word(mp + 0x1C, &ok);
+    if (mp && ok && ms == MS_INIT && other && !active && game_word(mp + 0x20, &ok) == 8u && ok) {
+        /* The stage is set up: what the play runs first comes now, pinned, while the game still loads. Read at the play start it was a drive
+         * command each in the first two updates (300-480 ms); kept in VRAM through the load it cost the slots of the stage's file pages. */
+        if (!core_pinned && !core_pages) {
+            core_pages = first_pages(pg);
+            for (uint32_t k = 0; k < core_pages; k++) { (void)*(volatile uint32_t *)(uintptr_t)pg[k]; core_pinned += (uint32_t)dc_vm_pin(pg[k], 1, 1); }
+            printf("cold: before the play: %lu of %lu pages pinned\n", (unsigned long)core_pinned, (unsigned long)core_pages);
+        }
+        return;
+    }
+    ok = 1;
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
         uint32_t key = m == MODE_ACTION ? (ok && ms && ms < MS_PLAY ? 0x100u : 0u) : m == 6 || m == 14 || m == 15 ? m : 0;   /* adventure, world, scenario */
         int warm = key && key != warm_key && (other || m != MODE_ACTION);
@@ -1414,7 +1435,7 @@ static void play_watch(void) {
         if (active) { fp_flush(); sl_print(); }               /* play left within the 10 s */
 #endif
         if (active) { left = 1; memset(next_try, 0, sizeof next_try); pl_flush(); play_pages(); printf("cold: play end (%u pinned head pages held: slots still lent)\n", (unsigned)__builtin_popcount(keep)); }   /* tests/mem/faultphase.py: stage play spans */
-        core_pinned = 0; active = 0; play_on = 0; ps_ok = 0; lend_pg = keep; lend_tick = 0;
+        core_pinned = 0; core_pages = 0; active = 0; play_on = 0; ps_ok = 0; lend_pg = keep; lend_tick = 0;
         if (key || m != MODE_ACTION) left = 0;
         else if (left && ms == MS_RESULT) left_keep();            /* not in state 10: a miss goes back to play without a load */
         if (warm) warm_load(m);
@@ -1437,12 +1458,8 @@ static void play_watch(void) {
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
         pl_flush();
         printf("cold: play start%s\n", core_night ? " (night)" : "");
-        /* the resident overlays' hot blocks first (ENM_NIGH at night: ovl_fill refilled its hot page at every eviction) */
-        if (dc_overlay_hot_pages) core_pages = dc_overlay_hot_pages(pg, PW_MAX / 4);
-        /* then the gameplay VU1 microcode (run every frame; placed past the game code, outside the cluster): <= 3 pages */
-        if (__cold_vu1_play && __cold_vu1_play_end)
-            for (uint32_t va = (uint32_t)(uintptr_t)__cold_vu1_play & ~(DC_VM_FRAME - 1), k = 0;
-                 va < (uint32_t)(uintptr_t)__cold_vu1_play_end && k < 3 && core_pages < PW_MAX; va += DC_VM_FRAME, k++) pg[core_pages++] = va;
+        core_pages = first_pages(pg);                         /* pinned in the load: the flush makes the touches below count as uses in this play */
+        dc_vm_flush();
         /* the common core, the core of this stage type, pt + play2, and last the pages only the other type runs */
         uint32_t s1 = (uint32_t)(uintptr_t)(__cold_tier_day ? __cold_tier_day : __cold_tier_night), s2 = (uint32_t)(uintptr_t)__cold_tier_night;
         const uint32_t part[4][2] = { { d0, s1 }, { core_night ? s2 : s1, core_night ? n1 : s2 }, { n1, e }, { d0, e } };

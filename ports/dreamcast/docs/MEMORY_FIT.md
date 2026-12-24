@@ -1378,6 +1378,11 @@ after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against
 - **Overlay pages touched, same logs, old -> new order.** Enemy fights: day 4-5 -> 2-3 a play; bosses 1-3 -> 1-2, mission 107 (Moray, night enemies) 7 -> 4; act loads 15 -> 4
   (night), 10-11 -> 3 (day), boss loads 4-9 -> 2-6. The two pages of 0x4E are now in the pinned block's second page.
 - A class no log saw fight still costs a page or two at its first spawn.
+- **First updates of a play.** Dragon Road read 4 pages in its first two updates, one drive command each: the second page of ENM_DAY's hot block and the three
+  microcode pages. `warm_load` had read the microcode at the start of the load, and the code of the load had pushed it out again.
+  Keeping these pages in VRAM through the load (211a73163, not merged) was worse: every slot is in use at the play start, so file pages of the stage went
+  (longest update in play of 0x4E 316 -> 615 ms, DR 551 -> 1418 ms by the update counter; one run each).
+  Now `play_watch` reads and pins them in the last step of the load (action object +0x1C = 7, +0x20 = 8: the stage is set up, the game still loads), the same rule for every stage.
 
 ### 19.27 Changed file pages come back from VRAM (2026-12-24, hw-deltaslot)
 - **Problem.** Mission 60 (0x37) stopped for 320-380 ms in the first fight. RAM dump: the page at 0x01090000 (entry offset 330176) had been in RAM
@@ -1388,7 +1393,7 @@ after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against
   offset + 1, the rank that of a clean file page (`l2_due`). At the return the copy must have the hash the page had when it was dropped; then
   nothing is read or merged. Slot lost or copy damaged: the disc and the delta, as before. Each drop writes the slot anew.
 - "changed pages back from VRAM N" at the end of the "anon: rate" line. Tests: `deltatest.c` play_own (4 cases), `l2file_host.c` (filed again).
-- The "slow:" line names the disc page-ins of the overlays, the "OVL: rate" line their pages (one bit a page, enemy and boss region).
+- The "slow:" line names the time of the disc page-ins of the overlays, a line "OVL: pi PAGE ADDRESS disc" each of them (`overlays.py hot` reads it).
 
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
