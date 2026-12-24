@@ -738,6 +738,7 @@ int ta_pass_begin(void) {
 /* n entries a tile, one after the other: only the first clears the depth buffer (bit 30: keep), only the last writes the tile
  * to the frame buffer (bit 28: do not). The render that used the matrix last is over: set 0 is the TA's. */
 static void multi_write(uint32_t n) {
+    ta_sync();                              /* a spill's DMA may still run: no CPU write into VRAM beside it */
     volatile pvr_ta_buffers_t *const a = &pvr_state.ta_buffers[0];
     volatile uint32_t *v = (volatile uint32_t *)(PVR_RAM_BASE + ta_multi);
     *v++ = TA_ENTRY0;
