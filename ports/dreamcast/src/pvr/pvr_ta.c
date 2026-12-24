@@ -261,13 +261,14 @@ uint32_t ta_opb_sent(void) {
 uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
 uint32_t ta_opb_draw[TA_NLISTS];
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
-    uint32_t sum = 0;
+    uint32_t sum = 0, qn = 0, q = 256;                               /* q: n / m, 1/256, rounded up; divided again only for another n (most chunks are full) */
     while (s < e) {
         uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
         if (n > e - s) n = e - s;
         const uint32_t m = n < run ? n : run;
         const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
-        const uint16_t k = (uint16_t)(4u * n / m);                  /* quarter pointers a sampled one stands for */
+        if (m == n) q = 256, qn = 0; else if (n != qn) { qn = n; q = (256u * n + m - 1) / m; }
+        const uint16_t k = (uint16_t)(q >> 6);                      /* quarter pointers a sampled one stands for */
         uint32_t t = 0, nv = 0, dv = 0, rep = 0;                    /* dv: vertices of the objects on the target */
         int x0 = 0, y0 = 0, x1 = 0, y1 = 0, x, y, px = 0, py = 0;   /* tiles + 1 (0: before the first): box, vertex, previous */
         do {
@@ -306,8 +307,8 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
             } else nv = rep = 0;
             px = x; py = y;
         } while (p != pe);
-        sum += m == n ? t : t * n / m;
-        ta_opb_draw[l] += m == n ? dv : dv * n / m;
+        sum += t * q >> 8;
+        ta_opb_draw[l] += dv * q >> 8;
         s += n;
     }
     return sum;
