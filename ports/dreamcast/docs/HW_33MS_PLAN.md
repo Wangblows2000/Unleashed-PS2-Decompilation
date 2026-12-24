@@ -138,3 +138,19 @@ Bench disc, read off the photos (U avg / worst ms per update; P, D, C = ms per s
 - Code paging (C / updates per second): Rooftop Run about 68 ms per update, Arid Sands 15 to 26, the Chip prompt most of its second.
 - Dragon Road is 16 to 39 % slower than the cost model's 187 ms.
 - Sideways repeat: each copy is 1.25 x the one before = 640 / 512: the 512 wide back buffer read back from its own capture. Same buffer mix-up as a0ecf67f1 (hw-upload2); to be proved.
+
+## Budget, 2026-12-24 (estimates, about +-10 %; model fitted to console photos of 12-22, not a console measurement)
+
+ms an update, frame skip off:
+
+| | Dragon Road | Eggmanland | Chun-nan | night fight | tutorial |
+|---|---|---|---|---|---|
+| busy now | 68.5 | 75.0 | 64.4 | ~91 | 48 |
+| after all pending streams | 61 | 63 | 58 | ~84 | 43 |
+| plus shorter draw distance (80 + 0.8 r), no particles | ~56 | ~54 | - | - | - |
+
+- About 25 ms in Dragon Road and Eggmanland is not drawing (game logic, physics, HUD, sound, system, paging). Those groups were searched
+  and closed as flat tails (docs/PERF_LEDGER.md: hw-snd3, hw-prep3; hw-other: 743-779 functions, the top 15 are 2-3 ms).
+- No list of known cuts reaches 33 ms in Dragon Road or Eggmanland. The tutorial is the only scene of the five within reach.
+- hw-wait removes 16-18 ms of waiting in the model on top of this table; the console's own waits were 6-18 ms an update (bench 15a).
+- Next check: console photos of the first bench disc with hw-wait.
