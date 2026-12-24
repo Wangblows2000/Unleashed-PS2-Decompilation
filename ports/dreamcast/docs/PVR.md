@@ -161,7 +161,7 @@ pack. Residency, identity, disc and RAM follow from that.
     animates have another source address, or overwrite the stub.
   - A packet found once is known by a mark in itself (hw-tex2 2026-12-24) and not compared again: the ADDR word of its first tag, a cnt tag, which the DMA does not read, holds the
     `uid` of its set. The game writes a texture's packet once, when it makes the texture list, and calls the same memory every update. The mark ends when the packet is written again
-    (`func_00538C00` / `func_00538ED0` store the whole tag, ADDR 0) and with its set (`uid`: VRAM taken back, age, record wanted elsewhere, another distance between its uploads); who frees or
+    (`func_00538C00` / `func_00538ED0` store the whole tag, ADDR 0) and with its set (`uid`: VRAM taken back, age, record wanted elsewhere, another distance between its uploads, given to the other copy of its asset: `run_twin`); who frees or
     reuses the memory does not matter, and nobody has to tell. `func_00539180` adds one difference to all destinations of a packet: the first is read every time, the others follow (`rs_shift`).
     What covers the uploads in between (2D, movies, transfers sent another way) is seen as before: a covered member is asleep or its set is gone; stub, targets and bindings are asked
     at every packet. New code that changes a packet in place in any other way must clear that word. Stats builds compare one known packet in 61 whole: `known packets differ` must be 0

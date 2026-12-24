@@ -974,6 +974,8 @@ Built with the function order of the base, which was tuned to the old function s
 Measured without a new function order it gains nothing that counts. Whether it gains with a new order was not tested: only the simulator's estimate exists (order + blocks -3.9 / -1.8 / -2.6 ms at
 Dragon Road / 0x3C / tutorial, the order alone -1.8 / -0.4 / -1.1). The packed code takes 3 KiB more of the pinned head (28 KiB free, 31 before).
 blkcheck.py (symbolic comparison of old and new code) left 117 of the 1,915 functions with notes; they are off the list, which now holds 1,798. That list was built, but neither checked again nor timed.
+Second check, on hw-c18 145a6f8cf (branch hw-pgo2, PROF=0 NOSTATS=1, packed against the open list): 1,764 functions the same program, 227 with unchanged bytes, 12 not in both, 5 not shown to be the same (`func_00688FB8`, four statics named `report`): off the list, 1795 lines left.
+The functions whose blocks really move hold 125-144 KB of the 314-378 KB of code run once per update or more in six windows (34-40 %) and 34-54 % of their I-cache misses (traces of bt4 / bo0). The gain with an order searched for it is still an estimate only.
 Not run: the 0x3C pair, deltatest with the plugin. The tutorial pair ran, but its 148 updates never hold the same random state in both runs: nothing to compare.
 
 ## hw-raise (2026-12-24): depth steps in the vertices as they are written (docs/PVR.md `strm_order`), no `strm_raise`
@@ -981,6 +983,37 @@ Model x 1.14, PROF=1 NOSTATS=1, one run each, not the same moments: only the fun
 0x4E, 80 updates in the fight: `strm_raise` 2.83 -> 0; new or dearer: vu_fuse_full +0.17, vu_consts +0.17, list_ready +0.07, vu_steps +0.02, gs_pvr_vu_fuse2 -0.22. Net about -2.5 ms (range -2.4 to -2.8).
 DR, 300 updates (against hw-c18 cbbee24da + hw-lod): 64.95 -> 64.97, no loss shown; no step there (vu_steps never runs). 0 guards, both runs PASS.
 Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 each), 3.2 of them for models the sphere test drops: 0.23 ms. Palettes come after that test in the draw functions read. `bones` (1,632) is the strips' matrix set-up of drawn batches.
+
+## hw-pins (2026-12-24): pins swapped when code pages cycle (dd67fd4b0 on hw-c18 8c2772151)
+What it does: comment at play_storm, src/mem/dc_cold.c. Cause it is meant to cure: mission 102, two updates of 690 and 790 ms with about 300 page copies each (2.06 ms a copy in the model).
+Lines set by the coordinator before any run (both builds PROF=0 NOSTATS=1, same tree, only the pin code differs):
+
+| scene | passes when |
+|---|---|
+| 102 | no update above 200 ms from code page-ins, and the mean is lower |
+| 105 | game thread mean not slower beyond its error; page-ins per update and the worst update no higher than the spread of two base runs. Fails: no merge as it stands, no exception per mission |
+| Dragon Road, a quiet stretch | the extra UTLB flush (at most one per 4 updates) does not show beyond the error |
+| 0x2E, hub, a stage change, a restart | one run each: swap counter read, 0 guards and faults |
+
+Reviewed by the hw-preplay agent (no fault left at 3aa25e4fd). The rows below are dd67fd4b0; 3aa25e4fd lets a storm take pins past the twelfth and is only host tested: pins_host, l2policy_host, l2file_host pass.
+Then a review by another agent. Replay of 26 stage plays (coldreplay.py --storm, 100 ms block logs, settings chosen on the same logs): 3006 -> 2603 page-ins, with every step run three times 5989 -> 4816.
+Above today's spread there: mission 105 log 416 -> 465 (1171 -> 1203), one play of la_lc 348 -> 378 (three times only).
+
+Results (base 8c2772151 built in the same tree, model core flycast-model-keep2, frame skip off; copies = calls of `l2_copy_sum`):
+
+| scene | base | pins | |
+|---|---|---|---|
+| 102, 40 updates | 56 copies, worst update 174 ms | 7 copies, worst 142 | paired (30 equal states): busy -3.34 +- 2.13, game thread mean -2.90 +- 2.03, median -0.90 +- 2.15 |
+| 105, 40 updates | 346 copies, busy mean 109.7, worst 121.4 | 287, 105.2, worst 133.9 | other moments of play, no pairs |
+| 105, other disc speed (FLYCAST_GDLAT=0) | 402, 111.4, worst 133.9 | 264, 100.4, worst 112.6 | same |
+| Dragon Road, 300 updates | 92 copies | 95 copies | 298 bit-equal pairs: game thread median -0.18 +- 0.02, mean -0.19 +- 0.13; busy mean +0.40 +- 0.70 |
+
+102: the updates of 690 and 790 ms of disc bt4 do not come up in this base any more, so the gain here is about 3 ms and not the 32 ms the copies cost there.
+105: the second base run of the same disc is bit for bit the first, so it shows no spread. Against that alone the worst update (133.9 against 121.4) misses the line. The pair at another disc speed was added after that figure was known; there the base's own worst update is 133.9.
+Decision (coordinator, 2026-12-24): GO after a review. The line for 105 set beforehand was missed (133.9 against 121.4). Accepted all the same: the base reaches the same 133.9 at the other disc speed,
+page copies fall by 17 and 34 %, the busy mean by 4 and 11 ms, and every gain without a large regression is taken. The second pair was chosen after the first result was known.
+0x2E: 40 updates, 0 copies, 5 swaps, PASS. story_pause (new game, stage, restart, quit to the title): 13 swaps, PASS. Stage change 0x2E to 0x0A (sweep_pad.py 0x2E,0x0A --play-fields 2400): 20 swaps, PASS. No fault and no guard line in any run.
+The hub was not run: no test reaches it (docs/STORY_PATH.md, docs/STAGE_SWEEP.md "Hubs": the start `town:1` shows the opening movie).
 
 ## hw-pin (2026-12-24): cache indexes of data and listed code fixed at the link, image 62 KB smaller
 - Dummy link: 5,120 bytes of extra .text moved none of 456 placed functions and objects (.text, .bss, .data / .rodata); `_end` grew by 5,120 bytes, not by 16 KiB.
@@ -1024,3 +1057,21 @@ Listed functions have the same size in PROF=1 and release builds with NOSTATS=1 
 ## hw-vc + hw-gif + hw-quad, 0x2E pair (2026-12-24): c18q (0b029e3fa) -> c18r, 55 pairs of equal state (ab.py --state)
 Busy 140.97 -> 128.50 ms, median -12.38 +- 2.44 (game thread -11.3 +- 0.6). Functions x 1.14: eb12b6d1 6.62 -> 0.19, 1a472631 1.45 -> 0.05 (coloured skins as strips, 0 batches refused), dc_vu1 runner about -2,
 particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carry the checking code (no NOSTATS=1): the level is 12-17 ms too high, the difference is not.
+## hw-far2d (2026-12-24): the Werehog radar visible again, CPU cost (af716adbb against 0b029e3fa; Deck, PROF=0 NOSTATS=1, console cost model, one run each)
+
+| scene | pairs | busy before -> after, ms per update | mean +- 2 s.e. | median (95 %) | game thread, mean |
+|---|---|---|---|---|---|
+| 0x42 CHN night | 148 of 148 | 50.74 -> 50.81 | +0.07 +- 0.23 | -0.07 +- 0.06 | -0.06 +- 0.11 |
+| 0x18 Dragon Road day | 298 of 298 | 55.01 -> 54.94 | -0.07 +- 0.16 | +0.04 +- 0.07 | -0.09 +- 0.11 |
+
+No measurable cost: the radar was drawn and sent before as well, only hidden by depth. Pairs by equal random state (`ab.py --state`, shift 0); no update has bit-equal vertices, as the clear quad's depth changed; vertex counts are equal in every
+Dragon Road update. PVR fill of the now visible radar (about 11,000 pixels) is not in these figures and not measured. The same ELF run twice gives 0.00 ms in all 148 pairs, so one run a side is enough. A first pair was void: make in a Deck tree that
+goes back to an older commit keeps the newer objects (the source comes back with its old time). Compare the md5 of the two ELFs before the runs.
+
+## Small exact savings (hw-small, from 2026-12-24)
+
+Switch boxes, func_00363200: the boxes near the point are listed once and tested alone until the point has moved by 128 (32 with many boxes); before, all 312 / 735 box tests an update (DR / EGB) went through the sphere test. Estimate from the t18 recordings 0.06 / 0.17 ms, not measured. Exact: tests/asm_c/test_gamefast.sh "po", 30,000 calls of a walking point on two tables against the original, 0 mismatches; six controls for the list fail as they must.
+Parameter lookup, func_00167170 (0.08 / 0.08): left. It keeps nothing between calls that proves the maps unchanged; a memo needs every writer of the two maps wrapped.
+
+Texture packets, traces of b8999956d (three updates, misses counted): of 216 / 159 packets an update (Dragon Road / Egg Base) 95 / 39 were not found by address, their entries in the table of 256 taken by others; with 1024 entries (6 KiB more) 15 / 7. What such a packet cost (run_new, run_find, run_diff): estimate 0.35 / 0.15 ms an update, not measured.
+Two copies of one texture in memory: each packet ended the other's set and was learned again, two times 12,000 instructions an update in Dragon Road, about 0.16 ms; the set is now given to the other copy (run_twin). Host test tests/pvr/upl_view.c: seeds 1 to 4, self-check, 12 sets, 32 views: equal, 98 to 331 sets given a run. Broken copies of run_twin not finished.

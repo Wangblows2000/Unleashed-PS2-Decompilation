@@ -25,8 +25,9 @@ static rset_t rs[RS_N];
 static uint8_t sh[256];                         /* sets by the source of their first transfer: 1 + the first, then rset_t.nx */
 /* packets / transfers taken from a set, uploads woken; sets made, ended, ended for another upload of a record; upload packets
  * learned, of a form not known; uploads asleep now, at most; sets moved to another address; packets known by their mark,
- * compared all the same, different (0); views found by their set's note (tex_view) */
-static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move, known, kcmp, kbad, tv; } rc_s;
+ * compared all the same, different (0); views found by their set's note (tex_view); sets given to the
+ * other copy of their asset */
+static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move, known, kcmp, kbad, tv, twin; } rc_s;
 #ifdef GS_PVR_RUN_CHECK   /* the upload table without sets (gs_pvr_runchk.h) */
 static struct { uint32_t b0, b1, hhi, hlo; } cm[UPL_MAX];
 static int ncm;
@@ -203,13 +204,14 @@ static int upl_take(uint32_t dbp, uint32_t n1, int *kl) {
 }
 /* An upload of record R (fingerprint fp) outside its set, whose VRAM a sleeper holds: that set ends, its texture is parked.
  * Only asked when the park has none (else the data would be loaded again). */
+static uint32_t rs_stolen;                      /* source of the set rs_steal ended last (run_learn, run_twin) */
 static int rs_steal(const pvtx_rec_t *R, uint32_t fp) {
     for (unsigned s = 0; s < RS_N; s++) {
         if (!rs[s].n || !rs[s].nz) continue;
         for (unsigned k = 0; k < rs[s].n; k++) {
             const int i = rs[s].t[k].slot;
             const upl_t *U = &upl[i];
-            if (upl_asleep(i) && ub[i].hv && U->vram && U->vfp == fp && U->r0[U->vk].hlo == R->hlo) { rs_free(s, PF_PARK); rc_s.steal++; return 1; }
+            if (upl_asleep(i) && ub[i].hv && U->vram && U->vfp == fp && U->r0[U->vk].hlo == R->hlo) { rs_stolen = rs[s].t[0].src; rs_free(s, PF_PARK); rc_s.steal++; return 1; }
         }
     }
     return 0;

@@ -26,7 +26,7 @@
  *  - func_00539180 moves a packet: it adds one difference to the low 14 bits of all its BITBLTBUFs.  The first one is read every time,
  *    the second transfer goes along by the same difference (rs_shift);
  *  - the set: its uid is gone when the set ends (VRAM taken, aged, the record wanted elsewhere) or its uploads get another distance
- *    (rs_move);
+ *    (rs_move), or it is given to the other copy of its asset (run_twin);
  *  - what lies at the addresses, the stub, targets and bindings are asked as for a compared packet.
  * New code that changes a packet in place, but for one difference to all destinations, must clear that word.  Stats builds compare one
  * known packet in 61 whole ("known packets differ", 0), GS_PVR_RUN_CHECK all of them. */
@@ -82,6 +82,8 @@ static inline __attribute__((always_inline)) uint32_t rs_shift(rset_t *S1, const
 }
 /* the set of packet q, by the source of its first transfer and its address; else one asleep is moved to the packet's addresses.
  * The packet is compared with the one set these two name (Dragon Road: 1.7 comparisons a packet over all sets of the source). */
+static rset_t *run_twin(const uint32_t *q);
+static int run_stub(rset_t *S1);
 static rset_t *run_find(const uint32_t *q) {
     const uint32_t src = q[25 + ((q[0] & 2) << 1)], bb = q[9];
     rset_t *M = NULL;
@@ -99,7 +101,38 @@ static rset_t *run_find(const uint32_t *q) {
             if (S1->t[0].src == src && S1->nz == S1->n && run_diff(q, S1) == RD_DBP) M = S1;
         }
     }
-    return M && rs_move(M, q) ? M : NULL;
+    return M ? (rs_move(M, q) ? M : NULL) : run_twin(q);
+}
+/* Two copies of one asset in memory, a packet for each: the uploads share the record's VRAM, so each packet, learned, ended the set of the
+ * other (rs_steal), every time (Dragon Road: two packets of 12,000 instructions an update). run_learn notes the two sources; the set of
+ * one, asleep as a whole, is then given to the other: same stub contents (check = hash of the asset's block), same place of the second transfer in it. */
+static struct { uint32_t a, b; } tw[4];
+static uint8_t tw_n;
+static __attribute__((noinline)) rset_t *run_twin(const uint32_t *q) {
+    const uint32_t x = (q[0] & 2) << 1, src = q[25 + x];
+    if (src & 0xF000000Fu) return NULL;
+    for (unsigned k = 0; k < 4; k++) {
+        const uint32_t o = tw[k].a == src ? tw[k].b : tw[k].b == src ? tw[k].a : 0;
+        if (!o) continue;
+        for (unsigned s = sh[SH_H(o)]; s; s = rs[s - 1].nx) {
+            rset_t *S1 = &rs[s - 1];
+            if (S1->t[0].src != o || S1->nz != S1->n) continue;
+            rset_t T = *S1;
+            T.stub = T.t[0].src = src;
+            if (T.n == 2) T.t[1].src += src - o;
+            if (run_diff(q, &T) == RD_NO || !run_stub(&T)) continue;
+            if (rl.set == S1) rl_put();
+            uint8_t *h = &sh[SH_H(o)];
+            while (*h != s) h = &rs[*h - 1].nx;
+            *h = S1->nx;
+            T.nx = sh[SH_H(src)]; sh[SH_H(src)] = (uint8_t)s;
+            T.uid = uid_new(s - 1);   /* the other copy's packet knows the set no longer: its source is not this one */
+            *S1 = T;
+            rc_s.twin++;
+            return S1->t[0].bb == q[9] && !run_diff(q, S1) ? S1 : rs_move(S1, q) ? S1 : NULL;
+        }
+    }
+    return NULL;
 }
 #ifdef GS_PVR_RUN_CHECK
 static void run_chk(const rset_t *S1, const uint32_t *q, const void *ic);
@@ -123,7 +156,7 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         N.n++; p = r + 4;
     }
     if (!N.n || run_diff(q, &N)) { rc_s.other++; return 0; }
-    N.nz = 0; N.stub = N.t[0].src;
+    N.nz = 0; N.stub = N.t[0].src; rs_stolen = 0;
     for (uint32_t k = 0; k < N.n; k++) {
         dc_gs_gif_stream((const uint64_t *)hd[k], 5 + ((N.xpos >> k) & 1));
         dc_gs_gif_stream((const uint64_t *)(uintptr_t)N.t[k].src, N.t[k].nl);
@@ -156,6 +189,7 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
             const int i = N.t[k].slot;
             ub[i].set = (uint8_t)s0; ub[i].hv = upl[i].vram || upl[i].vhead;
         }
+        if (rs_stolen && rs_stolen != N.stub) { tw[tw_n & 3].a = rs_stolen; tw[tw_n++ & 3].b = N.stub; }
     }
     return N.n;
 }
