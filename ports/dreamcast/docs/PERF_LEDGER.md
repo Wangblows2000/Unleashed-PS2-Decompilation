@@ -806,10 +806,16 @@ Whether a console refuses them is not known. With slices of 1,369 it was 0.85.
 Busy per update, median / mean: 102 84.8 / 125.1 ms (two updates of 690 and 790 ms: code paged in, `l2_copy_sum`), 103 91.7 / 95.0, 105 123.3 / 121.8.
 105 is no faster than hw-c17 (110-111 / 115-118, other updates): `bones` +5.3, `l2_copy_sum` +8.3 ms.
 
+0x58 (two-layer 82b9cf29 / 7600187b at run start), disc bt4, strips off (`two_ok` poked to refuse) against on, updates 2-12 of each run, mean busy: **430.6 -> 104.3 ms**. Not bit-equal: `ab.py --state`
+finds no pair of updates with the same random state, so this is two runs over the same stretch, not a paired figure. On, first 60 updates: 102.6 ms (median 101.5, max 129), 119 of 119 batches taken, 35.8 slices
+and 71.6 layers an update, 0 cuts. Off: 0 slices, 0 layers, 282.9 batches refused an update. The 391 ms reported before was a disc without the depth rule (e3e9095fa), which refused the strips.
+Dragon Road control, bt4, 50 updates from field 300: 52.4 ms busy (median 49.3), PASS. No update draws what bo0 / bo1 draw and those were stats builds, so it shows no regression and no gain either.
+
 ## Occlusion at run time: ceiling (hw-boss census, 2026-12-24), nothing built
 
 21 TA pictures (3 a stage, running forward from the start; census disc, Deck). A mesh counts as hidden when its box lies wholly behind the picture's own depth.
 ms = estimate 0.08 ms/mesh + 1.4 us/vertex (hw-visset's, not checked here), mean of the pictures, BEFORE the cost of the test.
+**Correction (hw-occ, same day): these ms are about twice too high.** Dragon Road's own functions give some 0.11 ms a mesh + 0.3 us a vertex; hw-visset's estimates used the same dear vertices.
 "512 / 128": depth made of that many largest triangles only, smallest 1/w of each 8 x 8 block. 3D box: a mesh's box in view space, as build-time boxes would give.
 
 | | 0 px drawn, stage + objects | 3D box, full depth | 512 | 128 |
