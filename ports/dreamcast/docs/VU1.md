@@ -1931,14 +1931,18 @@ nor dual issue.
   mid-frame cut in play; no picture-to-picture jump and return at the horizon. Not run on a console.
 
 ### Small objects (hw-lod; src/platform/dc_nncull.c nc_small)
-- Rule: an enemy or a gimmick (owner's RTTI name Enm* but EnmDarkGaia*, Gim*, StaticGim*), in game mode 4, is not drawn while its whole
-  sphere is under 3 px in radius (rings 1.5 px) and it is farther than 116 units: 1.5 s at boost speed. Back in at 1 / 1.2 of the distance
-  it left at. Characters, Boss*, HUD models, menus, cutscene models, effects: never cut.
+- Rule: an enemy or a gimmick (owner's RTTI name Enm* but EnmDarkGaia*, Gim*, StaticGim*), in game mode 4, is not drawn while the whole
+  owner is under 3 px in radius and farther than 116 units, 1.5 s at boost speed. Whole owner: the sphere around all models it tested in the last
+  picture, at the distance of the nearest one, so ropes, wheels and columns of many small models stay whole. Back in at 1 / 1.2 of the
+  distance it left at; an owner without a last picture is drawn. Characters, Boss*, HUD models, menus, cutscene models, effects: never cut.
+- Rings: each one under 1.5 px and farther than 116 units; one limit, no hold (0x41D8B0 / 0x41CD90 list only the rings in view, so a matrix slot is another
+  ring in the next picture). At the play camera the 116 units decide.
 - Where: the answer "outside" of the game's own object test, 0x5169E0 / 0x516B50 -> 0x5160C0. Its callers are the draw functions
   (0xD9580, 0xD9650, 0xD9720, 0xD9740, 0xD9B00, 0xD98A0, 0xD9CF0, 0xD9DD0, 0x16B270), which return at once, as for an object beside the
-  picture: node status, view palette, blend and mesh sets are not computed. Rings are one instanced draw (0x5339B0, only caller 0x41C2F0): the small
+  picture: node status, blend and mesh sets are not computed. Characters drawn by 0x16B380 get their palette before that test, and 0x16B0A0 makes it for
+  whoever asks first, so effects at their bones are as before; the gimmick functions make it after the test, as for one beside the picture. Rings are one instanced draw (0x5339B0, only caller 0x41C2F0): the small
   ones leave its matrix list, the order stays; their matrices are still multiplied.
-- Test: tests/asm_c/test_nncull.sh (classes, modes, both limits, the hold, ring order; negative controls).
+- Test: tests/asm_c/test_nncull.sh (classes, modes, both limits, the hold, several models, gaps, rings that change slots; negative controls).
 
 ### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
 - A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain
