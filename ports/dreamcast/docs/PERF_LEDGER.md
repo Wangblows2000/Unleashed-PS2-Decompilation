@@ -777,15 +777,52 @@ stripbench, both layers, cost per mesh included: 95a108bb 888, bca5ca92 931 cycl
 Who uses the family (all 8,362 .sno of the disc, copies counted): state 1 rigid EggDragoon, EggLancerA, EggRaybird, EggRaybirdA (42 mesh sets) and nine stg075 models (ITOF12 normals, 11 sets);
 state 1 skinned Dark Gaia 1 / 2, Dark Phoenix (15); state 3 rigid EggBeetle, EggDragoon, EggRaybird, msts_wand (9); state 3 skinned, native since hw-sean, 14 night enemies and bosses (210).
 
-Stage 0x2E (Dark Gaia), 40 updates from bench:run_start@60, laptop cache model, NOSTATS, base 84f5aa05a (ac0b8dbb8 before; its strips were refused there, all 510 tries per update):
+Dark Gaia (82b9cf29, dc3bcfb6) and the gates of 02b77810e (disc bt4, NOSTATS, laptop cache model, core flycast-model-keep; every run RESULT PASS, 0 guards).
+Up to ac0b8dbb8 these strips were refused in the game (510 tries per update at 0x2E: the second layer does not write the depth); e3e9095fa takes them.
 
-| per update | ac0b8dbb8 | + depth rule, slices |
+Stage 0x2E, the same disc with the strips off (`poke &two_ok 0xE000000B` at the title: 0 slices, 0 layers) and on, 22 equal updates paired by ab.py --state:
+
+| per update | off | on | difference |
+|---|---|---|---|
+| busy | 738.4 ms | 214.9 ms | -523.4 +- 2.8 |
+| game thread | 708.4 ms | 203.1 ms | -505.3 +- 2.8 |
+| vertices sent | 32.2-32.4k | 33.2-33.6k | +3-4 % |
+
+Slices of 193 vertices against 1,369: +19.2 +- 3.3 ms here (36 equal updates; upper bound, the base is newer too), most of it work done again per slice (`bones` 203k -> 1,155k instructions).
+hw-zam's skin_two makes the matrices once a mesh. At 102 (rigid) the same step costs nothing outside the spread (game thread +1.0 +- 1.3 ms, 20 equal updates).
+
+Scene cuts (batch_flush calls per update, 40 updates; NOSTATS, counted from the calls in the cache model's log):
+
+| | before | bt4 |
 |---|---|---|
-| elapsed / busy | 766.9 / 766.8 ms | 200.2 / 194.3 ms |
-| instructions | 96,157k | 27,831k |
-| skinned two-layer batches by the strips / refused | 0 / all | 516 (8 runs, 12 slices) / 0 |
+| 0x2E | 0 (strips off) | 0.28: open, with hw-opb |
+| 102, field 700 | 0 | 0 |
+| 103, field 600 | 0.80-0.88 (hw-opb not in) | 0 |
+| 105, field 1700 | not counted | 0 |
 
-82b9cf29 -308.7, 7600187b -51.8, dc_vu1_run -31.1, build_state -25.6, gif_stream_full -25.1 ms; the strips' functions +25.5. The two windows are not the same moment of play.
+0x2E: 23 updates with equal states have 4 cuts with the strips on, 0 off. All of them in the pointer estimate (opb_fits without the TA's register, +20 %), with less than a full pool of vertex room left as well.
+Whether a console refuses them is not known. With slices of 1,369 it was 0.85.
+
+Busy per update, median / mean: 102 84.8 / 125.1 ms (two updates of 690 and 790 ms: code paged in, `l2_copy_sum`), 103 91.7 / 95.0, 105 123.3 / 121.8.
+105 is no faster than hw-c17 (110-111 / 115-118, other updates): `bones` +5.3, `l2_copy_sum` +8.3 ms.
+
+## Occlusion at run time: ceiling (hw-boss census, 2026-12-24), nothing built
+
+21 TA pictures (3 a stage, running forward from the start; census disc, Deck). A mesh counts as hidden when its box lies wholly behind the picture's own depth.
+ms = estimate 0.08 ms/mesh + 1.4 us/vertex (hw-visset's, not checked here), mean of the pictures, BEFORE the cost of the test.
+"512 / 128": depth made of that many largest triangles only, smallest 1/w of each 8 x 8 block. 3D box: a mesh's box in view space, as build-time boxes would give.
+
+| | 0 px drawn, stage + objects | 3D box, full depth | 512 | 128 |
+|---|---|---|---|---|
+| CHN night (one place, 2 pictures) | 17.3 + 12.6 | 22.4 | 18.9 | 14.2 |
+| EUC day | 12.2 + 3.3 | 10.9 | 7.7 | 5.5 |
+| EGB day (16.7 / 3.5 / 2.3 at 512) | 16.8 + 2.6 | 9.8 | 7.5 | 1.4 |
+| DR | 6.1 + 4.1 | 4.8 | 3.3 | 2.9 |
+| boss 105 | 9.4 + 5.8 | 5.9 | 2.1 | 1.9 |
+| PTR day | 3.3 + 0.8 | 1.1 | 0.5 | 0.2 |
+| SEA day | 5.1 + 2.3 | 0.6 | 0.2 | 0.2 |
+
+Data per cell made at build time stays closed (branch hw-visset: the safe test hides 0 ms, a sampled set drops visible meshes). The recorded bounding spheres are too large to hide anything.
 
 ## hw-snd3 (2026-12-24): sound + KOS + threads + interrupts by layer, analysis only
 
