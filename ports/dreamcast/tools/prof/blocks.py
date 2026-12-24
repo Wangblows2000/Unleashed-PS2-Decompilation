@@ -3,13 +3,17 @@
 
 usage: blocks.py --open ELF [-o src/mem/blocks.txt]
        blocks.py ELF RUN [RUN...] [-o src/mem/blocks.txt]
+       blocks.py ELF --fit PACKED.elf [-o src/mem/blocks.txt]
 
 --open: every function of ELF that is resident or in a tier of src/mem/cold_order.txt before "rare" gets the line "name 0 0 0".
 A build with that list has GCC's own block order and carries the block addresses in .debug_blk (never loaded). Second form: ELF is
 such a build and each RUN one of its runs:
   PREFIX      PREFIX.trc of a cache simulator window (FLYCAST_CACHESIM trace=N): every instruction run
   FILE.blk    block log of a whole run (FLYCAST_BLOCKLOG, docs/SH4_PERF.md), between bench:run_start and bench:run_end of FILE/input.log
-A function no run entered gets no line and keeps GCC's order."""
+A function no run entered gets no line and keeps GCC's order.
+--fit: PACKED.elf is the build with the list, ELF the open one of the same sources. Lines come out of the list again where the moved
+blocks save no cache line, or make the function longer (branches out of reach) by more than an eighth of the bytes of the lines they
+save: the play tiers lie in the pinned VRAM head, which has no room to give."""
 import argparse, bisect, collections, os, re, struct, subprocess, sys
 PORT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
 HEAD = '''# Blocks run in play, per function: name in nm, blocks, crc of the flow graph, bitmap (hex, bit n = block n of GCC's last block order).
@@ -113,11 +117,31 @@ def make(elf, runs, share):
     return ['%s %d %08x %x' % (n, k, c, m) for (n, k, c), m in sorted(bits.items())]
 
 
+def fit(elf, packed, lines):
+    """the lines that pay for the room they take"""
+    old = {}
+    for fn, crc, n, name, bl in records(elf): old.setdefault((name, n, crc), []).append((fn, bl))
+    fs = {a: z for a, z, _ in functions(elf)}; new = collections.defaultdict(list); out = []; tot = collections.Counter()
+    for a, z, n in functions(packed): new[n].append((a, z))
+    for l in lines:
+        p = l.split(); k = p[0], int(p[1]), int(p[2], 16); o, q = old.get(k, []), new.get(p[0], [])
+        if len(o) != 1 or len(q) != 1: out.append(l); tot['not compared'] += 1; continue
+        fn, bl = o[0]; at = [x for x, _ in bl] + [fs[fn]]; m = int(p[3], 16); hot = 0; ln = set()
+        for i, (x, b) in enumerate(bl):
+            if m >> b & 1 and at[i + 1] > x: hot += at[i + 1] - x; ln.update(range((fn + x) // 32, (fn + at[i + 1] - 1) // 32 + 1))
+        grow = q[0][1] - fs[fn]; save = len(ln) - ((q[0][0] + max(hot, 1) - 1) // 32 - q[0][0] // 32 + 1); ok = save > 0 and save * 4 >= grow
+        for w in ('all', 'kept' if ok else 'taken out'): tot[w] += 1; tot[w + ', bytes longer'] += grow; tot[w + ', lines saved'] += save
+        if ok: out.append(l)
+    for k in ('all', 'kept', 'taken out'): print('blocks: %-10s %5d functions, %6d bytes longer, %6d cache lines saved' % (k, tot[k], tot[k + ', bytes longer'], tot[k + ', lines saved']))
+    print('blocks: %d not compared (kept)' % tot['not compared'])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('elf'); ap.add_argument('runs', nargs='*')
     ap.add_argument('--open', action='store_true'); ap.add_argument('--share', type=float, default=0.0, help='of a block log: only what ran in this share of its seconds')
-    ap.add_argument('-o', default=os.path.join(PORT, 'src/mem/blocks.txt')); a = ap.parse_args()
-    l = open_list(a.elf) if a.open else make(a.elf, a.runs, a.share)
+    ap.add_argument('--fit', metavar='PACKED.elf'); ap.add_argument('-o', default=os.path.join(PORT, 'src/mem/blocks.txt')); a = ap.parse_args()
+    l = open_list(a.elf) if a.open else fit(a.elf, a.fit, [x.rstrip('\n') for x in open(a.o) if x[0] != '#']) if a.fit else make(a.elf, a.runs, a.share)
     with open(a.o, 'w') as f: f.write(HEAD + '\n'.join(l) + '\n')
     print('blocks: %d lines -> %s' % (len(l), a.o))
 
