@@ -422,6 +422,16 @@ The page lost in Dragon Road is one the second rule (FK_MANY: after 4 file pages
 cleared at a load and at a play start) was not measured apart. Both rows are the version before the review: there a first miss already ranked as asked for, which costs the
 next tier its slots too (MEMORY_FIT.md 20.8); the corrected version is host tested only. 0 PVR-GUARD, FAULT, HANG. Not run on a console.
 
+## Function order for hw-c17 (hw-order-d17 4b4fcf705 on 4b0f4e0f0; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | old order (median) | new order (median) | change, median | change, mean | pairs of equal game state |
+|---|---|---|---|---|---|
+| Dragon Road, run | 67.6 | 63.7 | **-3.28 +- 0.38** (I-cache -2.50, D-cache -1.09) | -3.16 +- 2.06 | 294, shift 4 |
+| night 0x3C, run | 52.3 | 49.3 | **-3.06 +- 0.26** (I-cache -2.19, D-cache -0.99) | -1.41 +- 0.59 (other threads +1.14) | 146, shift -2 |
+| tutorial, run | 45.8 | 42.1 | **-3.14 +- 0.40** (I-cache -1.98, D-cache -0.97) | -4.16 +- 0.64 | 118, shift 2 |
+
+One run per side, searched on these same scenes; one search, no second pass. Simulator, all windows, relinked program: 1,134,135 -> 910,599 instruction misses, D cost
+1,229,508 -> 1,154,474. cold_head_check: page 21.39 of 22 (39 KiB free). 0 PVR-GUARD, FAULT, HANG. Not run on a console.
+
 ## Function order for the console disc tree (hw-order-d16 on hw-c16 45c730a86; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | old order (median) | new order (median) | change | compared |
 |---|---|---|---|---|
