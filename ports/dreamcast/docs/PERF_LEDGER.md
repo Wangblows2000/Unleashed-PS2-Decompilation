@@ -632,3 +632,19 @@ A picture fix, not a speed-up. Dragon Road, cache model, one run each, 294 updat
 Of the busy median issue is +0.09, latency +0.04, I-cache +0.63, D-cache +0.36. 1ST_READ grew in `gs_pvr.c` (`build_state` +120 bytes), so the code behind it moved 224 bytes against the
 order of `text_order.txt`; that this is the I-cache part is likely, not shown (the build before it, c374b14d0, moved otherwise: game thread +0.22). Regenerate the order after the merge.
 PVR estimate (`pvr_fill`) of the 0x4E battle, both scenes of the dump at field 1450, not the same moment of play: 16.1 ms base, 15.9 ms new.
+
+FIX 0x80 to the opaque list unless an Ad layer follows (2ef27955a against 3016272b9), Dragon Road, 295 pairs: game thread median +0.09 +- 0.02, busy +0.21 +- 0.26: no gain there, no such draw in Dragon Road
+or Egg Base (3 TA dumps each).
+
+## Texture packets known by address (hw-upl 2026-12-24, table of 256 x 1, on 780beb498; PROF=0 NOSTATS=1, console cost model, frame skip off)
+| scene | busy, median ms an update | game thread | compared |
+|---|---|---|---|
+| Dragon Road, run | -1.74 +- 0.15 (mean 75.2 -> 72.8) | -1.58 +- 0.07 | 298 pairs, bit-equal vertices |
+| Egg Base, run | -1.18 +- 0.21 (mean 76.3 -> 75.0) | -1.32 +- 0.03 | 147 pairs, bit-equal vertices |
+| night 0x3C, run | no figure | | 2 pairs of equal state only |
+
+Functions of the upload path and the view look-up, self time an update: Dragon Road 4.05 -> 2.63 ms, Egg Base 3.43 -> 2.28, night 4.16 -> 2.67, tutorial 1.72 -> 1.17.
+**Two places per address (256 x 2, same 2 KB; branch hw-upl17, not merged):** packets not known fall from 124 to 25 an update in Dragon Road and from 71 to 32 in Egg Base, but every known packet costs more
+(gs_pvr_upl_run 314 -> 404 cycles a call in Dragon Road) and a set's end walks the table (0.09 ms an update). Upload path -0.25 ms in Dragon Road, -0.02 in Egg Base; whole game thread, median, against 2ef27955a:
+Dragon Road +0.05 +- 0.04 (294 pairs), Egg Base +0.45 +- 0.02 (148 pairs, cache misses). Full self-check without a difference in Dragon Road, night and tutorial. Not worth it.
+What is left around it: build_state 1.9 ms an update (136-155 calls of 2,400-2,800 cycles, half of it instruction-cache misses).
