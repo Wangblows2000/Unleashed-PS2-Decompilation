@@ -117,9 +117,8 @@ static uint32_t nc_sphere(nc_v3 p, float r) {
 }
 
 #define NC_PROJ11 0x0089C6F4u   /* the projection matrix D_0089C6E0, [1][1]: 1 / tan(half the vertical angle) */
-float dc_lod[2] = { 200.0f, 2.0f };   /* TRIAL VALUES, poked by the pads: chip a, b */
-#define NC_DIST_A dc_lod[0]
-#define NC_DIST_B dc_lod[1]
+#define NC_DIST_A 200.0f
+#define NC_DIST_B 2.0f
 #define NC_DIST_P11 1.74f
 uint32_t dc_nncull_chip;   /* the CStageChip whose draw runs, 0: another class */
 uint32_t dc_nncull_dist;   /* models not drawn for the draw distance (report) */
