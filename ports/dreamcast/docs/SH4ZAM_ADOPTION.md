@@ -142,7 +142,19 @@ Results, items 1, 4, 5 and the vertex loops dc_strip_f / _n put in order for the
 | before | 599 | 559 | 747 | 424 | 334 | 240 |
 | after | 527 | 485 * | 682 | 346 | 295 | 234 |
 
-(* before the last fix of the vertex loops.)  A run holds a broken number of rounds: +- 3 %.  In a scene: not measured yet (the A/B decides what stays).
+(* before the last fix of the vertex loops.)  A run holds a broken number of rounds: +- 3 %.
+
+In a scene (Deck, 780beb498 against ac97e71be, tools/prof/ab.py --state, timing model with the old FPU stages; ms an update, median of the pairs):
+
+| scene | pairs | game thread | busy | issue | latency | I-cache | D-cache |
+|---|---|---|---|---|---|---|---|
+| Dragon Road | 278 of 279 | -3.03 +-0.07 (mean -1.93 +-0.74) | -2.98 | -0.33 | -0.40 | -0.78 | -1.55 |
+| EGB | 146 of 146 | -3.03 +-0.03 (mean -3.07 +-0.18) | -3.31 | -0.28 | -0.57 | -0.95 | -1.53 |
+
+- Count on 1.7 - 2.1 ms of it: dc_strip*, dc_skin*, near_batch, cut and dc_near_m together 11.50 -> 9.44 (Dragon Road) and 13.84 -> 12.19 (EGB, both means of the run).  The
+  rest is code nobody changed (-2.7 / -1.7): another layout, which the next text order can take back; only the chunk copy that is gone (shz_memcpy128 -0.16 / -0.25) is real.
+- near_batch + dc_near_m + putp: 3.17 -> 1.92 in EGB.  Part of that work went to the vertex loops, which near_batch now calls: 16,541 -> 18,540 vertices an update.
+- The old model has no FLOAT lock, so it shows the reordered vertex loops 3 cycles a vertex slower where the manual gives 2 - 3 less.
 - Item 1: near_batch + cut + dc_near_m 154 -> ~105 cycles an entry (g0).  The entry loop now writes to the chunk, so its cache misses count there, not in the copy.
 - Item 4: dc_skin_p 45 -> 32 and dc_skin_c 25 -> 13.5 cycles a vertex in the pipeline alone; with the cache 52 -> 48 and 28 -> 23: latency
   -12 and -10, but cache stalls +7 and +5.  dc_skin_n: 25 -> 21 possible, 0.07 ms, not done.
