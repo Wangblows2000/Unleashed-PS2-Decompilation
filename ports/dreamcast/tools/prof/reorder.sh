@@ -39,7 +39,7 @@ order() {   # order TAG ELF PREFIX_OF_WINDOWS ARGS...: the search, then $CHECK w
   DECK_NOSYNC=1 go run $t -- "cp $O build-order-$T.txt && $E" python3 tools/prof/order_text.py $e $w "$@" -o build-order-$T.txt "$c"; job $t; r "cat .deck-jobs/$t.log"; }
 get() { r "cat build-order-$T.txt" > build-order/$T.txt; grep -q '@' build-order/$T.txt; cp build-order/$T.txt $O; echo "$(date +%T) ORDER READY: $O, $(grep -c '@' $O) items"; }
 link() {    # the present order file linked; its misses against the layout before
-  go build ${T}2 build/unleashed.elf $Q; job ${T}2; r "grep -hE 'order_check:|cold_head_check:' .deck-jobs/${T}2.log" || { echo "no order_check: line in the link's log"; exit 1; }
+  go build ${T}2 build/unleashed.elf $Q; job ${T}2; r "grep -h order_check: .deck-jobs/${T}2.log | tail -n 1 | grep . && { grep -h cold_head_check: .deck-jobs/${T}2.log | tail -n 1; true; }" || { echo "no order_check: line in the link's log"; exit 1; }
   local c="$E python3 tools/prof/order_text.py build/unleashed.elf $(wins $B/unleashed.elf:) --check"; [ -z "$CHECK" ] || c="$c && echo '== $CHECK, not searched' && $E python3 tools/prof/order_text.py build/unleashed.elf $(wins $B/unleashed.elf: $CHECK) --check"
   DECK_NOSYNC=1 go run ${T}c -- "$c"; job ${T}c; r "cat .deck-jobs/${T}c.log"; }
 B=build-snap/${T}0
