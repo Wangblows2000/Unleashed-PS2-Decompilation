@@ -792,11 +792,11 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     }
     if (open) send_range(l, rs, re, keep_open);
     if (ta_lead) {
-        if (tl.gap) { ta_sync(); CHK_ENTRIES(l, tz_gap, 4); ITP_ENTRIES(tz_gap, 4); ta_cur.bytes += sizeof tz_gap; pvr_prim(tz_gap, sizeof tz_gap); }
+        send_none(l, ta_end_clip[l]);
         send_range(TA_TR, tl.s, tl.s + tl.n, 0);
+        if (tl.end) send_none(l, tl.end);
         ta_lead = 0;
-    }
-    if (!keep_open && ta_end_clip[l]) send_none(l, ta_end_clip[l]);
+    } else if (!keep_open && ta_end_clip[l]) send_none(l, ta_end_clip[l]);
     if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
     if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */

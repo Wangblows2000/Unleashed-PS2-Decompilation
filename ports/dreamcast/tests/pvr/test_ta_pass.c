@@ -155,6 +155,7 @@ static int lead(void) {
         }
         if (m) {                                                                            /* clip: as in the one list */
             uint32_t w[32], g2[32], r = 0, r2 = 0; const int nw = lead_clips(A, 0, n, &r, w, 0); int k = lead_clips(L, 0, m, &r2, g2, 0);
+            b |= tl.end != (g2[k - 1] ? 1u << 31 | g2[k - 1] : 0);                         /* the strip behind it has its last one's clip */
             tz_rest(&g); r2 = 0; k = lead_clips(L, g.s[TA_TR], n, &r2, g2, k);              /* a new list: no rectangle */
             b |= k != nw || memcmp(w, g2, 4 * (size_t)nw);
         }
@@ -184,7 +185,7 @@ int main(int argc, char **argv) {
             }
             const uint32_t m = more || ta_keepz || pv ? 0 : tz_lead(&g, 1);
             if (m) {
-                /* (no room for tz_gap or a second clip entry: the strip before is a whole one and pvr_fill has no bug 18; the TR list's clip stays in force) */
+                /* (without ta_none's strips and tz_rest's clip entry: pvr_fill has no bug 18, and the rectangle stays in force) */
                 uint32_t *q = malloc(32 * m); memcpy(q, base + 8 * g.s[TA_TR], 32 * m);
                 memmove(base + 8 * (g.e[TA_OP] + m), base + 8 * g.e[TA_OP], 32 * (g.s[TA_TR] - g.e[TA_OP]));
                 memcpy(base + 8 * g.e[TA_OP], q, 32 * m); free(q); lead += m;

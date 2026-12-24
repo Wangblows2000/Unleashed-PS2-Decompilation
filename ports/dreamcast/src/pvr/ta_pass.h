@@ -223,8 +223,9 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
  * blend with every vertex alpha 255 and no texture alpha - with test ALWAYS and no depth write, before anything else in the TR list,
  * give the same picture at the end of the opaque list, where only the top one of a pixel is shaded. Only without punch-through
  * entries (drawn between the two lists) and with whole lists at hand (ta_scene). The headers are changed here. All of it is in segment
- * si: entries [s, s + n); gap: the opaque list needs tz_gap before it; clip: the user clip the rest of the TR list goes on with. */
-static struct { uint32_t s, n, clip[8]; int si, gap, clipped; } tl;
+ * si: entries [s, s + n), sent between two invisible strips where the clip may change (ta_send_list); end: clip state of its last strip;
+ * clip: the user clip the rest of the TR list goes on with. */
+static struct { uint32_t s, n, end, clip[8]; int si, clipped; } tl;
 static int tz_copies(const uint32_t *h) {   /* 2: this header's strips copy their pixels or draw nothing, 1: if all vertex alphas are 255, 0: neither */
     const uint32_t t = h[2], b = t >> 26, f = h[1] >> 29;
     if (f == PVR_DEPTHCMP_NEVER) return 2;
@@ -233,21 +234,9 @@ static int tz_copies(const uint32_t *h) {   /* 2: this header's strips copy thei
     if (b != (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA)) return 0;
     return !(h[0] & 8) || ((t >> 19 & 1) && (t >> 6 & 1));     /* textured: MODULATE or MODULATEALPHA, texture alpha off */
 }
-/* An invisible strip of the unclipped state, in one tile: the TA applies a change of the clip mode one strip early (gs_pvr.c clip_to). */
-static const uint32_t tz_gap[4][8] __attribute__((aligned(32))) = {
-    { 4u << 29 | 1u << 23 | 3u << 18, 1u << 26, (uint32_t)(PVR_BLEND_ONE << 3 | PVR_BLEND_ZERO) << 26 | 2u << 22 },
-    { 7u << 29, 0x3E800000u, 0x3E800000u, 0x37800000u }, { 7u << 29, 0x40100000u, 0x3E800000u, 0x37800000u }, { 7u << 29 | 1u << 28, 0x3E800000u, 0x40100000u, 0x37800000u } };
-static int tz_op_mode(const ta_seg_t *seg, int nseg) {      /* clip mode the opaque list ends with (-1: no header) */
-    for (int i = nseg; i--;)
-        for (uint32_t j = seg[i].e[TA_OP]; j-- > seg[i].s[TA_OP];) {
-            const uint32_t *const p = ta_entry(TA_OP, j);
-            if (p[0] >> 29 == 4) return (int)(p[0] >> 16 & 3);
-        }
-    return -1;
-}
 static uint32_t tz_lead(const ta_seg_t *seg, int nseg) {
     int k = -1;
-    tl.n = 0; tl.clipped = tl.gap = 0;
+    tl.n = tl.end = 0; tl.clipped = 0;
     for (int i = 0; i < nseg; i++) {
         if (seg[i].e[TA_PT] > seg[i].s[TA_PT]) return 0;
         if (k < 0 && seg[i].e[TA_TR] > seg[i].s[TA_TR]) k = i;
@@ -262,12 +251,10 @@ static uint32_t tz_lead(const ta_seg_t *seg, int nseg) {
         if (!how) break;
         for (; i < e; i++) { const uint32_t *const p = ta_entry(TA_TR, i); if (p[0] >> 29 != 7) break; a &= p[6]; }
         if (how == 1 && (h[2] >> 20 & 1) && a >> 24 != 255) break;
-        if (!tl.n) {
-            const int m = tz_op_mode(seg, nseg);
-            if (m > 0) break;               /* (its rectangle is not known here) */
-            tl.gap = !m && (h[0] >> 16 & 3);
-        }
+        const int in = (h[0] >> 16 & 3) != 0;
+        if (in && !c && !tl.clipped) break; /* (no rectangle yet: clip_to always sends one first) */
         if (c) { memcpy(tl.clip, u, 32); tl.clipped = 1; }
+        tl.end = in ? 1u << 31 | tl.clip[4] << 15 | tl.clip[5] << 10 | tl.clip[6] << 5 | tl.clip[7] : 0;
         h[0] &= ~(7u << 24);
         h[2] = (h[2] & 0x03EFFFFFu) | (uint32_t)(PVR_BLEND_ONE << 3 | PVR_BLEND_ZERO) << 26;
         s = i; tl.n = s - tl.s;
