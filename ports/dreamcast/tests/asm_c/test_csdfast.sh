@@ -45,6 +45,7 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   if $CXX -o $T/m $H $T/mut.c && ! $T/m > $T/mut.out; then echo "test_csdfast: negative control ($1) FAILs as required"
   else echo "test_csdfast: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
+neg "0028A0A0 value handed through too often" 's/if ((int32_t)CS_R32(s4) >= 2) {/if ((int32_t)CS_R32(s4) >= 3) {/'
 neg "0028A0A0 early exit" 's/if (s7 == (v1 \& 0x7FFF \& s7)) break;/if (0) break;/'
 neg "0028A0A0 flag 0 keeps the channel open" 's/if (!F\[F_DC\]) CS_R32/if (F[F_DC]) CS_R32/'
 neg "0028A0A0 frame {t0, anim}" 's/F\[F_C4\] = s4;/F[F_C4] = 0;/'
