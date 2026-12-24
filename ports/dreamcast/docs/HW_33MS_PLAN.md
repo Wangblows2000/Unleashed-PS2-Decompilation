@@ -98,7 +98,7 @@ ms an update, average / p90 of the second in the photo. The 15a figures (2026-12
 
 - PVR waits are 2 to 21 ms a second in play (were 20 to 129): hw-wait holds on the chip.
 - No night stage and no PASS2 row photographed yet.
-- The title runs 32.9 updates/s and the opening caution screen up to 40 (user): the 30 Hz lock is missing (hw-lock30).
+- The title runs 32.9 updates/s and the opening caution screen up to 40 (user). No fault: the game's own wait (func_00500E10, rate at 0x87C32C) asks for 60 Hz on the title and file select, by reading on the caution screen too, and for 30 Hz in play. The user decided on 2026-12-24 that these screens keep the PS2's 60; no 30 Hz lock there.
 
 ## Waits for the PVR (hw-pwait, 2026-12-23; estimates, console photos of disc 15a)
 
