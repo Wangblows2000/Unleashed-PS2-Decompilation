@@ -91,6 +91,8 @@ buffer read by the newer counter, and the scePadSetActDirect buffer. It prints e
   | 128 | on | 56 |
   | 255 | on | ff |
   | R 200 | on (R1) | b5 |
+  | R 200, then 63 | still on (released below 48) | 01 |
+  | R 47 | off | 0 |
 
 - Z/C/D never appear: the stock pad masks them, which is checked.
 

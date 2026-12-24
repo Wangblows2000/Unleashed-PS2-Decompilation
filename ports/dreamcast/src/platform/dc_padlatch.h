@@ -30,4 +30,13 @@ static inline void dc_padlatch_read(dc_padlatch_t *l, uint16_t got) {
     l->told = got;
     l->age = 0;
 }
+/* Analog trigger (0..255) as the button L1 / R1, with hysteresis: pressed from PL_TRIG_ON, released below PL_TRIG_OFF. With one
+ * threshold a trigger resting on it moves at every vblank, and the latch reports each movement: a press per update. */
+#define PL_TRIG_ON  0x40
+#define PL_TRIG_OFF 0x30
+static inline int dc_padtrig(int was, uint8_t v) { return v >= (was ? PL_TRIG_OFF : PL_TRIG_ON); }
+/* pressure of a pressed trigger: 1..255, never 0 (DualShock 2: 0 = released) */
+static inline uint8_t dc_padtrig_press(uint8_t v) {
+    return v < PL_TRIG_ON ? 1 : (uint8_t)(1 + (v - PL_TRIG_ON) * 254 / (255 - PL_TRIG_ON));
+}
 #endif
