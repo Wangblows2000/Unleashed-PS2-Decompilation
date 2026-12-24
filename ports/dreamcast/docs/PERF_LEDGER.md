@@ -894,3 +894,17 @@ lib_path 21.5 -> 0.7 ms, sd_d8dd38e2 1,012 -> 109 calls); a cost estimate from v
 By reading and tables, nothing built (the 0x4E table is an older guard build). Possible, of the cost now: dc_skin_n 25 -> 21 cycles a vertex 0.10 / 0.10 / 0.24; dc_skin_p with FSRRA for the divide 0.08 / 0.08 / 0.19; `planes` with FIPR and FSRRA 0.05 / 0.04 / 0.3; sphere culling 0.09 / 0.08 / 0.13. Game code (65 functions with FP work, 4.1 / 3.9 / 6.5 ms) must stay bit-equal: FTRV, FIPR, FMAC, FSRRA and FSCA round differently, so only paired moves, order and FSQRT are allowed, a guess of 0.25 / 0.25 / 0.4 spread thin.
 
 hw-zam at stage 105: busy 63.3 -> 51.4 ms (74 pairs by random state, none bit-equal; the base holds the bones-per-slice loss).
+
+## hw-gif (2026-12-24): effect particles, draw preparation and update native (dc_particle.c: 0x101890, 0x101120, 0x1054A0)
+Cache simulator, PROF=1 NOSTATS=1, base 1aec4e06e against d6857d3cf, 150 updates each, `ab.py --state` (B - A, median +- 95 %):
+
+| | game thread | all threads | particle functions (pf sum) | pairs with bit-equal TA vertices |
+|---|---|---|---|---|
+| EGB, running | -0.78 +- 0.12 ms | -1.48 +- 0.49 | 2.65 -> 1.98 | 145 of 145 |
+| 0x3C night, 4 quads an update | +0.43 +- 0.05 | +0.59 +- 0.20 | 0.73 -> 0.65 | 147 of 147 |
+
+The night's plus is in functions this change does not touch, nearly all D-cache (+0.41); cause not found. DR not measured. Expected had been -1.5 to -1.8 at EGB.
+Quads with all corners at w <= 0 get no packet: 8 of 47 an update at EGB. Size 0: none, alpha 0: 2 of 226 captured quads, so no test for them. The update's rest is in the start of new nodes
+(0x102DC0, 1.0 ms at EGB in the op1 trace, 3.7 calls an update).
+Fault on the way: `float m[16]` on the stack handed to dc_ds_mul, which rounds addresses down to 16 (as lqc2 does); the SH-4 stack is not aligned to 16, the host's was: host tests passed, quads
+were misplaced on the console. Locals for such routines need alignment by hand or aligned(16); `SH4=1 tests/asm_c/test_particle.sh` runs the comparison on the SH-4.
