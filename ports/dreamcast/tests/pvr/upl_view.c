@@ -138,6 +138,9 @@ static void m_cut(uint32_t a,uint32_t b,int start){ int n=0; for(int i=0;i<nm;i+
 static struct { uint8_t *p; uint32_t n,fr; } fl[4096]; static int nfl; static unsigned early;
 static void inflight_free(uint8_t *p,uint32_t n){ uint32_t r=retired(); for(int i=0;i<nfl;i++) if(fl[i].fr>r&&fl[i].p<p+n&&p<fl[i].p+fl[i].n){ if(!S.zq_force) die("VRAM of a frame in flight freed"); early++; } }
 static int m_at(uint32_t b){ for(int i=0;i<nm;i++) if(M[i].b0<=b&&b<M[i].b1) return i; return -1; }
+#ifndef NOFREE   /* -DNOFREE=1: the free of a leaf is not told: must fail (stubs known, gs_pvr_run.h SV_OK) */
+#define NOFREE 0
+#endif
 #ifndef FORGET   /* -D'FORGET(a,b)=': the table is not told: must fail (reword) */
 #define FORGET(a,b) do { const uint32_t p2=rnd(2)<<31; gs_pvr_upl_forget((a)|p2,(b)|p2); } while(0)   /* by P0 or P1 address */
 #endif
@@ -206,7 +209,10 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
     else if(w<92) dc_dma_chain_serial++;
     else if(w<93) { dc_dma_chain_serial++; if(rnd(3)) patch(rnd(NA),rnd(8)); else reword((win+rnd(24))%NA,rnd(2)); }
     else if(w<97) { dc_dma_chain_serial++; flip(); if(!rnd(6)) win=rnd(NA); }
-    else if(w==97){ dc_dma_chain_serial++; int a=rnd(NA); mk(a,1+rnd(ids)); SETP(a) lists(a); }           /* leaf freed, another loaded there */
+    else if(w==97){ dc_dma_chain_serial++; int same=rnd(2), a=same?(win+rnd(24))%NA:rnd(NA); const asset O=A[a];   /* leaf freed, another loaded there */
+      if(!NOFREE) FORGET((uint32_t)(uintptr_t)A[a].leaf,(uint32_t)(uintptr_t)A[a].leaf+8192);
+      int t=0; do mk(a,1+rnd(ids)); while(same&&t++<200&&(A[a].id==O.id||A[a].kind!=O.kind||A[a].ntr!=O.ntr||memcmp(A[a].rrw,O.rrw,sizeof O.rrw)||memcmp(A[a].rrh,O.rrh,sizeof O.rrh)||memcmp(A[a].off,O.off,sizeof O.off)));
+      if(!same||t>200) { SETP(a) lists(a); } }                                                 /* of the same shape: its packets fit the new one */
     else if(w==98){ uint32_t b0=base[rnd(nbase)]+rnd(8),b1=b0+1+rnd(20); int no=0; for(int k=us_lt(b0),e=us_lt(b1);k<e;k++) no=us_put(uo,no,us[k]); for(int k=0;k<no;k++) if(ub[uo[k]].set) upl_sleep(uo[k]); else upl_release(uo[k]); CM(cm_cut(b0,b1)); m_cut(b0,b1,1); }
     else { if(bound){ dc_gs_pvr_unbind(bound); bound=dt_on=0; } else if(!rnd(3)){ bound=0x1000+24*rnd(nbase); if(dc_gs_pvr_bind_dt(bound,40,&dt)) bound=0;
            else { dt_at=bound; dt_on=1; int m=m_at(bound); asset*X=m>=0?&M[m].snap:NULL; draw(bound,X&&X->psmt!=0x13?X->psmt:0,X?X->tw:9,X?X->th:9,bound,0); } } if(rnd(3)==0){ tg0=0x1000+rnd(200); tg1=tg0+rnd(30);} else tg0=tg1=0; }

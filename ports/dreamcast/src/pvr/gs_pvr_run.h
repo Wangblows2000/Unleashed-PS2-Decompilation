@@ -37,6 +37,23 @@ static struct { uint32_t q, uid; } pk[PK_N];   /* direct mapped by address: the 
 #else
 #define PK_CHECK(k) ((k) % 61 == 0)
 #endif
+/* The stub of a set is read again only when its memory may hold something else: a free or a file read over its 4 KiB (gs_pvr_upl_forget)
+ * takes the set's mark away, and a mark lasts SV_N presented frames.  A chain start read them all before: 155 times an update at
+ * Dragon Road, 0.48 ms (each a dc_vm_peek and a cache miss). vt: 0 = not known, else 1 + park_tick of the last look, 7 bits.
+ * Marked set => its bit in sv_b. */
+#define SV_N 16u
+#define SV_OK(S) ((S)->vt && ((park_tick - ((S)->vt - 1u)) & 127u) < SV_N)
+static uint32_t sv_b[256];                     /* 4 KiB blocks (address bits 12-24) with a marked set's stub */
+static __attribute__((noinline)) void sv_drop(uint32_t lo, uint32_t hi) {   /* chain addresses */
+    const uint32_t b0 = lo >> 12, b1 = (hi - 1) >> 12;
+    uint32_t hit = b1 - b0 >= 8192;
+    for (uint32_t b = b0; b <= b1 && !hit; b++) hit = sv_b[b >> 5 & 255] >> (b & 31) & 1;
+    if (!hit) return;
+    if (b1 - b0 >= 8192) memset(sv_b, 0, sizeof sv_b);
+    else for (uint32_t b = b0; b <= b1; b++) sv_b[b >> 5 & 255] &= ~(1u << (b & 31));
+    for (uint32_t s = 0; s < RS_N; s++)        /* all with their stub in these blocks: their bits are gone */
+        if (rs[s].vt && (b1 - b0 >= 8192 || (((rs[s].stub >> 12) - b0) & 8191) <= b1 - b0)) { rs[s].vt = 0; DC_STAT(rc_s.sdrop++); }
+}
 static uint32_t pk_lo = ~0u, pk_hi;            /* all known addresses lie in [pk_lo, pk_hi) */
 static __attribute__((noinline)) void pk_put(uint32_t q, uint32_t uid) {
     pk[PK_H(q)].q = q; pk[PK_H(q)].uid = uid;
@@ -49,6 +66,7 @@ void gs_pvr_upl_forget(uint32_t lo, uint32_t hi) {
     if (hi <= lo) return;
     if (hi - lo >= 0x10000000u) { lo = 0; hi = ~0u; }
     else { hi -= lo; lo &= 0x0FFFFFFFu; hi += lo; }
+    sv_drop(lo, hi);
     if (hi <= pk_lo || lo >= pk_hi) return;
     lo &= ~31u;                                /* packets are quadword aligned; two in one 32 bytes share the entry */
     if (hi - lo <= 32 * PK_N / 4) {
@@ -159,7 +177,7 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         N.blk = rcx[x].blk; N.span = rcx[x].span; N.check = rcx[x].check; N.nrec = rcx[x].nrec;
         if (!k) s0 = ub[i].set; else if (ub[i].set != s0) s0 = 0;
     }
-    N.next = (uint8_t)ictx.next; N.tick = 0; N.ser = &dc_dma_chain_serial ? dc_dma_chain_serial : 0;
+    N.next = (uint8_t)ictx.next; N.tick = 0; N.vt = 0; N.ser = &dc_dma_chain_serial ? dc_dma_chain_serial : 0;
     if (s0 && (rs[s0 - 1].n != N.n || rs[s0 - 1].nz || rs[s0 - 1].xpos != N.xpos || memcmp(rs[s0 - 1].t, N.t, N.n * sizeof N.t[0]))) s0 = 0;
     if (!s0) {
         for (uint32_t k = 0; k < N.n; k++) if (ub[N.t[k].slot].set) rs_free(ub[N.t[k].slot].set - 1u, PF_PARK);
@@ -197,7 +215,13 @@ static __attribute__((noinline)) void rl_put(void) {
 static __attribute__((noinline)) int run_stub(rset_t *S1) {   /* is the asset still the set's? */
     pvn_stub_t st;
     lrd(&st, (const void *)(uintptr_t)S1->stub, sizeof st);
-    if (st.magic != PVN_MAGIC || st.check != S1->check || st.blk != S1->blk || st.span != S1->span) return 0;
+    DC_STAT(rc_s.stub++);
+    if (st.magic != PVN_MAGIC || st.check != S1->check || st.blk != S1->blk || st.span != S1->span) {
+        DC_STAT(if (S1->vt && !rc_s.sbad++) printf("GS-PVR SET: asset %08x changed unseen\n", (unsigned)S1->stub));
+        return 0;
+    }
+    S1->vt = (uint8_t)(1u + (park_tick & 127u));
+    sv_b[S1->stub >> 17 & 255] |= 1u << (S1->stub >> 12 & 31);
     if (&dc_dma_chain_serial) S1->ser = dc_dma_chain_serial;
     return 1;
 }
@@ -209,7 +233,7 @@ static __attribute__((noinline)) int run_tgt(const rset_t *S1) {   /* a render t
  * (Calls for what is not done for every packet: inlined they cost this path its registers.) */
 static inline __attribute__((always_inline)) uint32_t run_take(rset_t *S1, const uint32_t *q) {
     const uint32_t n = S1->n;
-    if ((!&dc_dma_chain_serial || S1->ser != dc_dma_chain_serial) && !run_stub(S1)) return 0;   /* once a chain: nothing wrote game memory since */
+    if (!SV_OK(S1) && !run_stub(S1)) return 0;   /* the asset in place? */
     {   /* no target near (the span of all of them): nearly every packet */
         const uint32_t i = S1->t[0].slot, j = S1->t[n - 1].slot;
         const uint32_t lo = ub[i].b0 < ub[j].b0 ? ub[i].b0 : ub[j].b0, hi = ub[i].b1 > ub[j].b1 ? ub[i].b1 : ub[j].b1;

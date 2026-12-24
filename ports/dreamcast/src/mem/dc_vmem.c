@@ -2501,7 +2501,9 @@ int dc_vm_anon_release(uint32_t va, uint32_t size) {
     hi &= ~0xFFFFu;
     int n = 0, spr = 0, o = irq_disable();
     for (uint32_t off = lo; off < hi; off += DC_VM_FRAME) {
-        uint32_t f = r->apt[off >> 16];
+        uint32_t f = r->apt[off >> 16], pg = off >> 16;
+        if (!f && !(r->czh && r->czh[pg]) && !(r->fsa && r->fsa[pg]) && !(r->spi && r->spi[pg]) && !(r->rti && r->rti[pg]) && !(r->xwi && r->xwi[pg]))
+            continue;                                    /* nothing there: a free in a heap that is nearly empty names all its pages each time */
         xc_unwant(r, off >> 16);
         pev_add(r, off >> 16, PE_RELEASE, 0);
         fforget(r, off >> 16);                           /* free game memory: a DROPPED page reads as zero again */
