@@ -200,7 +200,12 @@ static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
         printf("DISC C %u %u %u %u\n", (unsigned)(t0 / 1000), (unsigned)(timer_us_gettime64() - t0), (unsigned)lba, (unsigned)n);
 #endif
         DC_CRUMB(CR_DISC_END, lba, (uint32_t)r);
-        if (r == ERR_OK) return 0;
+        if (r == ERR_OK) {
+            /* KOS drops a P1 buffer's lines before the DMA only: one that a prefetch past the end of the memory before it loaded
+             * while the DMA ran would stay, with the old bytes (raw_read does it for P0 destinations) */
+            if (dma && (uintptr_t)buf >> 29 == 4 && dc_dma_purge) dc_dma_purge(buf, n * 2048u);
+            return 0;
+        }
         dc_disc_stats.retries++;
         printf("DISC: read lba %u x%u %s failed (%d), try %d\n", (unsigned)lba, (unsigned)n, dma ? "dma" : "pio", r, tries + 1);
         if (r == ERR_DISC_CHG || r == ERR_NO_DISC || r == ERR_TIMEOUT) cdrom_reinit();
@@ -231,6 +236,7 @@ static int raw_read(uint32_t lba, uint32_t n, void *buf) {
             if (k) {
                 dc_dma_purge(d, k * 2048u);          /* no dirty line may land on the DMA'd data later */
                 r = cmd_read(lba, k, (void *)(uintptr_t)(0xA0000000u | pa), 1);
+                dc_dma_purge(d, k * 2048u);          /* nor a line that a prefetch loaded while the DMA ran stay */
                 dc_disc_stats.p0_sectors += k;
             } else {                                 /* physical page break inside this sector */
                 k = 1;

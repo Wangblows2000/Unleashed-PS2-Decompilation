@@ -38,6 +38,20 @@ int main(void) {
         for (int i = 0; i < 200; i++) o = dc_padlatch_tick(&l, i > 100 ? 4 : 0);
         CHK(o == 4, "a tap long before the read is reported");
     }
+    {   /* triggers: one press from 0x40, held down to 0x30, released below; noise on either threshold is no movement */
+        dc_padlatch_t l = {0}; int on = 0, edges = 0;
+        for (int v = 0; v < 256; v++) CHK(dc_padtrig(0, (uint8_t)v) == (v >= 0x40) && dc_padtrig(1, (uint8_t)v) == (v >= 0x30), "trigger thresholds");
+        for (int i = 0; i < 4000; i++) {
+            const int rest = i < 1000 ? 0 : i < 2000 ? 0x40 : i < 3000 ? 0x37 : 0x20;   /* rests there, +-3 of noise */
+            const int v = rest + (rest ? rand() % 7 - 3 : 0), was = l.told;
+            on = dc_padtrig(on, (uint8_t)v);
+            if (on) CHK(dc_padtrig_press((uint8_t)v) >= 1, "pressed with pressure 0");
+            const uint16_t out = dc_padlatch_tick(&l, (uint16_t)on);
+            if (i % 3 == 2) { dc_padlatch_read(&l, out); edges += l.told != was; }
+        }
+        CHK(edges == 2, "a trigger resting on the threshold presses again and again");
+        CHK(dc_padtrig_press(0x40) == 1 && dc_padtrig_press(128) == 0x56 && dc_padtrig_press(255) == 255, "trigger pressure");
+    }
     printf("test_padlatch: PASS\n");
     return 0;
 }

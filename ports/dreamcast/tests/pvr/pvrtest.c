@@ -11,6 +11,7 @@
 #include <dc/sq.h>
 #include "dc_gs_pvr.h"
 #include "gs_pvr_ext.h"
+#include "dc_vu1_ta.h"
 #include "pvr_ta.h"
 #include "pvrtex.h"
 #ifdef HAVE_SVR
@@ -102,10 +103,11 @@ static void sprite_col(float x0, float y0, float x1, float y1, uint32_t r, uint3
     giftag(1, 0, 1, prim(P_SPRITE, 0, 0, 0, 0), 0, 4, 0x5151);
     v_rgba(r, g, b, a); v_xyz(x0, y0, z); v_rgba(r, g, b, a); v_xyz(x1, y1, z);
 }
+static uint32_t uv_z;                      /* Z of sprite_uv */
 static void sprite_uv(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, int abe, uint32_t a) {
     giftag(1, 0, 1, prim(P_SPRITE, 0, 1, abe, 1), 0, 6, 0x531531);
-    v_rgba(128, 128, 128, a); v_uv(u0, v0); v_xyz(x0, y0, 0);
-    v_rgba(128, 128, 128, a); v_uv(u1, v1); v_xyz(x1, y1, 0);
+    v_rgba(128, 128, 128, a); v_uv(u0, v0); v_xyz(x0, y0, uv_z);
+    v_rgba(128, 128, 128, a); v_uv(u1, v1); v_xyz(x1, y1, uv_z);
 }
 
 /* ---------------- test scene ---------------- */
@@ -196,13 +198,17 @@ static void draw_scene(int frame) {
     flush();
     /* (1,1) right edge: two layers, each with the registers of its context (CTXT from PRMODE, PRMODECONT 0; the tags' PRIM says context 1).
      * Layer 1: the disc texture, Cs * FIX 0x80, whose alpha (1 in the disc, 0 around it) goes to the frame buffer. Layer 2: red, Cs (1 - Ad) + Cd Ad:
-     * a green disc in red. Drawn at x + 142 alone, at x + 142, y + 104 over a translucent white sprite (its alpha must not count). */
+     * a green disc in red. Drawn at x + 142 with the game's depth state (GEQUAL, Z written, both layers at one Z), at x + 142, y + 104 without a depth
+     * test over a translucent white sprite (its alpha must not count). Between them, y + 56, as the first but layer 2 is red by its own alpha
+     * (Cs - Cd) As + Cd, As 0x40: no Ad, so layer 1 goes to the opaque list, magenta corners and all: half red over it. */
     ad_begin(); ad(PRMODECONT, 0); ad(TEX0_1, tex0(T_ALPHA, 1, 0, 5, 5, 1, 0, 0, 0)); ad(ALPHA_1, alpha(0, 2, 2, 2, 128));
     ad(FRAME_1 + 1, fbp | (10ull << 16)); ad(ZBUF_1 + 1, ZBP | (1ull << 24)); ad(XYOFFSET_1 + 1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32));
     ad(SCISSOR_1 + 1, (639ull << 16) | (447ull << 48)); ad(TEST_1 + 1, test(0, 0, 0, ZT_ALWAYS)); ad(ALPHA_1 + 1, alpha(1, 0, 1, 0, 0)); ad_end();
-    for (int k = 0; k < 2; k++) {
-        const float y0 = y + (k ? 104 : 8), y1 = y0 + 40;
-        if (k) {
+    for (int k = 0; k < 3; k++) {
+        const float y0 = y + 8 + 48 * k, y1 = y0 + 40; const uint32_t z = k < 2 ? 4000000 : 0; const uint64_t te = test(0, 0, 0, k < 2 ? ZT_GEQUAL : ZT_ALWAYS);
+        uv_z = z;
+        ad_begin(); ad(TEST_1, te); ad(TEST_1 + 1, te); ad(ALPHA_1 + 1, k == 1 ? alpha(0, 1, 0, 1, 0) : alpha(1, 0, 1, 0, 0)); ad_end();
+        if (k == 2) {
             ad_begin(); ad(ALPHA_1, alpha(0, 1, 0, 1, 0)); ad(PRMODE, prim(0, 0, 0, 1, 0)); ad_end();
             giftag(1, 0, 1, prim(P_SPRITE, 0, 0, 1, 0), 0, 4, 0x5151);
             v_rgba(255, 255, 255, 64); v_xyz(x + 142, y0, 0); v_rgba(255, 255, 255, 64); v_xyz(x + 158, y1, 0);
@@ -212,8 +218,9 @@ static void draw_scene(int frame) {
         sprite_uv(x + 142, y0, x + 158, y1, 0, 0, 32, 32, 1, 128);
         ad_begin(); ad(PRMODE, prim(0, 0, 0, 1, 0) | 1 << 9); ad_end();
         giftag(1, 0, 1, prim(P_SPRITE, 0, 0, 1, 0), 0, 4, 0x5151);
-        v_rgba(255, 0, 0, 128); v_xyz(x + 142, y0, 0); v_rgba(255, 0, 0, 128); v_xyz(x + 158, y1, 0);
+        v_rgba(255, 0, 0, k == 1 ? 64 : 128); v_xyz(x + 142, y0, z); v_rgba(255, 0, 0, k == 1 ? 64 : 128); v_xyz(x + 158, y1, z);
     }
+    uv_z = 0;
     ad_begin(); ad(PRMODECONT, 1); ad_end();
     flush();
     /* (2,1) alpha test GEQUAL 0x40 (punch-through) over a blue background */
@@ -223,6 +230,22 @@ static void draw_scene(int frame) {
     sprite_uv(x + 20, y + 10, x + 140, y + CH - 10, 0, 0, 32, 32, 0, 128);
     ad_begin(); ad(TEST_1, test(0, 0, 0, ZT_ALWAYS)); ad_end();
     flush();
+    /* on the blue left of it, red in states that can write no pixel: depth test NEVER, alpha test NEVER with AFAIL KEEP, colour and depth masked, empty scissor.  The
+     * VU1 paths' two questions must refuse each (else red with the test back on) */
+    for (int k = 0; k < 4; k++) {
+        static const uint32_t tag[4] __attribute__((aligned(16))) = { 0x8000u | 32, 0x300E4000u, 0x412u, 0 };
+        const float y0 = y + 10 + 32 * k;
+        ad_begin(); ad(TEST_1, k == 0 ? test(0, 0, 0, 0) : k == 1 ? test(1, 0, 0, ZT_ALWAYS) : test(0, 0, 0, ZT_ALWAYS));
+        if (k == 2) { ad(FRAME_1, fbp | (10ull << 16) | 0xFFFFFFFFull << 32); ad(ZBUF_1, ZBP | (1ull << 24) | 1ull << 32); }
+        if (k == 3) ad(SCISSOR_1, 400ull | (300ull << 16) | (447ull << 48));
+        ad_end();
+        sprite_col(x + 6, y0, x + 18, y0 + 20, 255, 0, 0, 128, 0);
+        flush();
+        const int off = gs_pvr_vu_off(tag) == 1 && gs_pvr_vu_state(tag) == -1;
+        ad_begin(); ctx(fbp, 10, 640, 448); ad(TEST_1, test(0, 0, 0, ZT_ALWAYS)); ad_end();
+        if (!off) sprite_col(x + 6, y0, x + 18, y0 + 20, 255, 0, 0, 128, 0);
+        flush();
+    }
     /* (3,1) depth calibration: STQ plane A (Q 1 -> 0.25 left to right) vs non-STQ plane B (Q 0.25 -> 1), GEQUAL.
      * GS Z = 1000 + 8e6 * Q (projective). Correct result: A on the left half, B (orange) on the right half. */
     cell_xy(3, 1, &x, &y);

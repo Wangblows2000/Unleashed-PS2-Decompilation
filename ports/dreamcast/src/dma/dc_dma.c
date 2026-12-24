@@ -97,17 +97,23 @@ extern void dc_dcache_purge_all(void) __attribute__((weak));
  * as a P0 virtual address it is unmapped here (dc_psmem/dc_vmem map the PS2 space), nothing matches and NO line is
  * written back: the DMA engine read stale RAM for up to 16 KiB of the range (TA lists, textures, sound RAM uploads
  * >= DC_DMA_WBACK_ALL_MIN). Flycast models no operand cache, so only the console showed it. */
+/* every line of [p, p + n): eight per turn, `ocbwb` + `add` go as a pair (was 5 cycles a line, 12,800 lines an update in Dragon Road) */
+#define DC_LINES(OP, p, n) do {                                                                                        \
+        uintptr_t a_ = (uintptr_t)(p) & ~31u; size_t k_ = ((uintptr_t)(p) + (n) - a_ + 31) >> 5;                       \
+        for (; k_ >= 8; k_ -= 8)                                                                                       \
+            __asm__ __volatile__(OP " @%0\n\tadd #32,%0\n\t" OP " @%0\n\tadd #32,%0\n\t" OP " @%0\n\tadd #32,%0\n\t" OP " @%0\n\tadd #32,%0\n\t" \
+                                 OP " @%0\n\tadd #32,%0\n\t" OP " @%0\n\tadd #32,%0\n\t" OP " @%0\n\tadd #32,%0\n\t" OP " @%0\n\tadd #32,%0" : "+r"(a_) : : "memory"); \
+        for (; k_; k_--, a_ += 32) __asm__ __volatile__(OP " @%0" : : "r"(a_) : "memory");                             \
+    } while (0)
 void dc_dma_wback(const void *p, size_t n) {
     if (!n) return;
     if (n >= DC_DMA_WBACK_ALL_MIN && dc_dcache_purge_all) { dc_dcache_purge_all(); return; }
-    uintptr_t a = (uintptr_t)p & ~31u, e = (uintptr_t)p + n;
-    for (; a < e; a += 32) __asm__ __volatile__("ocbwb @%0" : : "r"(a) : "memory");
+    DC_LINES("ocbwb", p, n);
 }
 void dc_dma_purge(const void *p, size_t n) {
     if (!n) return;
     if (n >= DC_DMA_PURGE_ALL_MIN && dc_dcache_purge_all) { dc_dcache_purge_all(); return; }
-    uintptr_t a = (uintptr_t)p & ~31u, e = (uintptr_t)p + n;
-    for (; a < e; a += 32) __asm__ __volatile__("ocbp @%0" : : "r"(a) : "memory");
+    DC_LINES("ocbp", p, n);
 }
 
 /* ================================================================ CPU copies */

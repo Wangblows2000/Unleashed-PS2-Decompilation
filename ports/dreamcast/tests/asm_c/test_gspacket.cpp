@@ -76,7 +76,11 @@ int main(void) {
         M32(g + 0x10) = rnd() % 16;
         M32(0x00873F48u) = g;
         u32 a[4] = { rnd(), rnd(), rnd(), rnd() };
-        const u32 src = rnd() % 4 ? SRC + 16 * (rnd() % 256) + (rnd() % 8 == 0 ? rnd() % 16 & ~3u : 0) : BUF + 16 * (rnd() % 300);
+        u32 src = rnd() % 4 ? SRC + 16 * (rnd() % 256) + (rnd() % 8 == 0 ? rnd() % 16 & ~3u : 0) : BUF + 16 * (rnd() % 300);
+        if (f >= 3 && f <= 5) {   /* a source in the very line the copy takes without a fill (movca.l): left out, it would be destroyed */
+            const u32 dd = (M32(c + 0x2C) & 0x0FFFFFF0u) + (f == 3 ? 0 : 16), e = (src & ~15u) - dd;
+            if (e == 0 || e == (u32)-16) src += 64;
+        }
         switch (f) {
         case 0: a[0] = g; break;
         case 2: a[0] = M32(c + 0x30) + 4 * (rnd() % 200); if (rnd() % 2) a[0] |= 0x30000000u; break;

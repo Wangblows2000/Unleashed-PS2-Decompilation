@@ -18,17 +18,17 @@ neg() {    # neg NAME FILE SED
   if run $V x > $T/log 2>&1; then echo "note_eq: control '$1' passes: the test does not see it"; tail -3 $T/log; N=1; else echo "note_eq: control '$1' fails as it must"; fi
   $F -c src/platform/dc_vu1_native.c -o $T/dc_vu1_native.o; part src/platform/dc_strip.c; }
 N=0
-neg "a change of a constant not marked" dc_vu1.c 's/dc_vu1_kgen++; dc_vu1_cnew = 1;/dc_vu1_kgen++;/'
-neg "506-511 not watched" dc_vu1.c 's/(addr <= 511 \&\& last >= 496 \&\& !(addr >= 504 \&\& last <= 505))/(addr <= 503 \&\& last >= 496)/'
-neg "496-503 not watched" dc_vu1.c 's/(addr <= 511 \&\& last >= 496 \&\& !(addr >= 504 \&\& last <= 505))/(addr <= 511 \&\& last >= 506)/'
-neg "no old values kept" dc_vu1.c 's/if (dc_vu1_noted \&\& kc_hit(addr, last))/if (0)/'
+neg "a change of a constant not marked" dc_vu1.c 's/dc_vu1_kgen++; dc_vu1_cnew = 1;/dc_vu1_kgen++;/;s/dc_vu1_cnew |= g;//'
+neg "506-511 not watched" dc_vu1.c 's/(addr <= 511 \&\& last >= 496 \&\& !(addr >= 504 \&\& last <= 505))/(addr <= 503 \&\& last >= 496)/;s/HIT(506, 511)/0/'
+neg "496-503 not watched" dc_vu1.c 's/(addr <= 511 \&\& last >= 496 \&\& !(addr >= 504 \&\& last <= 505))/(addr <= 511 \&\& last >= 506)/;s/HIT(496, 503)/0/'
+neg "no old values kept" dc_vu1.c 's/if ((dc_vu1_noted != 0) & g)/if (0)/'
 neg "old values out of order" dc_vu1.c 's/for (uint32_t i = un; i--;) {/for (uint32_t i = 0; i < un; i++) {/'
 neg "no registers before MSCNT" dc_vu1.c 's/if (pc) NOTE_SYNC();/if (0) NOTE_SYNC();/;s/if (pc) NOTE_SYNC(); else/if (pc) dc_vu1_noted = 0; else/'
 neg "a note survives another init" dc_vu1.c 's/else dc_vu1_noted = dc_vu1_cnew = 0;/else dc_vu1_cnew = 0;/'
 neg "registers after strips" dc_vu1.c 's/if (pc != note_pc\[k\] \&\& k != 3 \&\& k != 5)/if (0)/'
 neg "no registers before a handler" dc_vu1.c '/^static.* int sd_run_fp/,/^}/s/^    NOTE_SYNC();//'
 neg "no registers before a plain UNPACK" dc_vu1.c 's/if (kc_hit(addr, last)) NOTE_SYNC();/;/'
-neg "221 not watched" dc_vu1.c 's/(addr <= 221 ||/(addr <= 220 ||/'
+neg "221 not watched" dc_vu1.c 's/(addr <= 221 ||/(addr <= 220 ||/;s/HIT(218, 221)/HIT(218, 220)/'
 neg "the environment map's fog registers" dc_vu1_native.c 's/fog = kind == 4 ? 28 : 24/fog = 24/'
 neg "matrix rows" dc_strip.c 's/f1\[4 \* j + 1\] \* f26\[1\]/f1[4 * j + 1] * f26[0]/'
 neg "far limit" dc_strip.c 's/S.hi = m\[507\].f\[3\]/S.hi = m[506].f[3] * 2/'

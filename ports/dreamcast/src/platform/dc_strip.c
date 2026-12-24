@@ -507,6 +507,17 @@ NI float zf(const float q) {
 static uint32_t pair;                   /* pool entries of a run's two layers and what they may leave in chunks: asked for before the first, so that no cut falls between them (its alpha would be lost) */
 static uint32_t drew;                   /* a run drew something */
 static int again;                       /* a run ended because its batch takes no more (after at least one packet): asked again for the others */
+/* what the program leaves behind after a batch: base of the last buffer, its next entry, the registers a following program may read */
+AI void ran(dc_vu1_t *const v, const uint32_t fam, const uint32_t nc, const uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t tops) {
+    v->tops = tops;
+    v->tpc = cont;
+    if ((fam & DC_STRIP_ENV) && !(fam & DC_STRIP_LAYER2) && nc && pc == first) memcpy(v->vf[28], &v->mem[1008], 64);   /* (loaded by the first batch; a second layer: strip_two) */
+    if (!nc && !dc_vu1_noted) {
+        const float *const g = v->mem[506].f;
+        v->vf[16][0] = g[0]; v->vf[16][1] = g[1]; v->vf[16][2] = g[2]; v->vf[16][3] = g[3];
+        v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF; v->i = 255.0f;
+    }
+}
 AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2], const uint32_t c0) {
     const float *const grid = h->grid;
     const uint32_t lit = fam & DC_STRIP_LIT, nc = (fam & 7) == DC_STRIP_NC, key = lit ? fam | (uint32_t)h->fmt << 8 : fam, sw = lit ? 6 : 5;
@@ -522,6 +533,16 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     const uint32_t pc = v->tpc & 0x7FF;
     int st = 0;                                                   /* != 0: no strip batch open yet */
     if (__builtin_expect(((pc != first) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0), 0)) { ST(dc_strip_stats.r_state++); return 0; }
+    if (!dc_vu1_ta_sopen && __builtin_expect((st = gs_pvr_vu_state(rt)) <= 0, 0)) {
+        if (!st) { ST(dc_strip_stats.r_state++); return 0; }
+        const uint32_t *p = *pp;                                  /* nothing of this state is drawn: all batches done, before matrices, strips, room */
+        for (uint32_t i = 0; i < nt; i++) p += sw * (t[i].ns >> 26);
+        *pp = p;
+        ran(v, fam, nc, pc, first, cont, top[(c0 + nt - 1) & 1]);
+        ST(dc_strip_stats.undrawn += nt);
+        drew = 1;                                                 /* (strip_two: the second layer may) */
+        return nt;
+    }
     if (STALE(v, key) && !rows(v, key)) { ST(dc_strip_stats.r_rows++); return 0; }
     const uint32_t la = lit ? SL.a : 0;                           /* (an entry's z is 0 there) */
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
@@ -530,7 +551,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     if (dc_vu1_ta_sopen && (fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM) { dc_vu1_ta_close(); fr = 0; }   /* no room, the chunk just full, another tag's batch: a new one
                                                                    * below, never the kernels (layers share a path) */
     if (!dc_vu1_ta_sopen) {
-        if (!(st = gs_pvr_vu_state(rt))) { ST(dc_strip_stats.r_state++); return 0; }
+        if (!st && (st = gs_pvr_vu_state(rt)) <= 0) { ST(dc_strip_stats.r_state++); return 0; }   /* (a batch was open: the same state) */
         if (gs_pvr_vu_room(pair > ROOM ? pair : ROOM)) ST(dc_strip_stats.room++);
         pair = 0;
     }
@@ -662,14 +683,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     }
     if (!c) return 0;
     *pp = p;
-    v->tops = top[(c0 + c - 1) & 1];
-    v->tpc = cont;
-    if ((fam & DC_STRIP_ENV) && !(fam & DC_STRIP_LAYER2) && nc && pc == first) memcpy(v->vf[28], &v->mem[1008], 64);   /* (loaded by the first batch; a second layer: strip_two) */
-    if (!nc && !dc_vu1_noted) {
-        const float *const g = v->mem[506].f;
-        v->vf[16][0] = g[0]; v->vf[16][1] = g[1]; v->vf[16][2] = g[2]; v->vf[16][3] = g[3];
-        v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF; v->i = 255.0f;
-    }
+    ran(v, fam, nc, pc, first, cont, top[(c0 + c - 1) & 1]);
     ST(dc_strip_stats.runs++; dc_strip_stats.batches += c; dc_strip_stats.verts += nv; dc_strip_stats.entries += ne;
        if (lit) { dc_strip_stats.lruns++; dc_strip_stats.lbatches += c; dc_strip_stats.lverts += nv; });
     return c;
@@ -719,16 +733,11 @@ NI uint32_t strip_two(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     if (!c) return 0;
     if ((pc & 0x7FF) == 36) memcpy(v->vf[28], &v->mem[1012], 64);     /* (loaded by the first batch) */
     if (!drew) return c;                                          /* (outside or small, every one) */
-    const uint32_t *const e = *pp;
     v->tpc = pc; *pp = p;
     layer(v, 1);
     uint32_t c2 = runs(v, fam | DC_STRIP_LAYER2, h, t, c, pp, top);
     ST(dc_strip_stats.half += c - c2);
-    if (!c2) {
-        static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
-        if (gs_pvr_vu_state(rt)) { v->tpc = pc; return 0; }
-        v->tops = top[(c - 1) & 1]; v->tpc = 187; *pp = e; c2 = c;   /* nothing of this layer is drawn (its texture has no place), by the program neither */
-    }
+    if (!c2) v->tpc = pc;                                         /* (a layer that draws nothing took all its batches) */
     return c2;
 }
 uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
@@ -790,6 +799,12 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     const uint32_t pc = v->tpc & 0x7FF, two = fam & DC_STRIP_ENV, first = two ? 2 : 33, one = (fam & 7) == DC_STRIP_SKIN1, cont = two ? (one ? 271 : 297) : one ? 170 : 196;
     int st = 0;
     if (((pc != first) & (pc != cont)) | (dc_vu1_ta_on == 0)) { ST(dc_strip_stats.r_state++); return 0; }
+    if (!dc_vu1_ta_sopen && __builtin_expect((st = gs_pvr_vu_state(rt)) <= 0, 0)) {
+        if (!st) { ST(dc_strip_stats.r_state++); return 0; }
+        v->tpc = cont;                                            /* as strip_run */
+        ST(dc_strip_stats.undrawn += nb);
+        return nb;
+    }
     if ((two || STALE(v, fam)) && !rows(v, fam)) { ST(dc_strip_stats.r_rows++); return 0; }   /* (two layers: skin_env's constants) */
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
@@ -797,7 +812,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     if (dc_vu1_ta_sopen && (fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM) { dc_vu1_ta_close(); fr = 0; }   /* no room, the chunk just full, another tag's batch: a new one
                                                                    * below, never the kernels (layers share a path) */
     if (!dc_vu1_ta_sopen) {
-        if (!(st = gs_pvr_vu_state(rt))) { ST(dc_strip_stats.r_state++); return 0; }
+        if (!st && (st = gs_pvr_vu_state(rt)) <= 0) { ST(dc_strip_stats.r_state++); return 0; }
         if (gs_pvr_vu_room(pair > ROOM ? pair : ROOM)) ST(dc_strip_stats.room++);
         pair = 0;
     }
@@ -921,11 +936,7 @@ NI uint32_t skin_env(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     layer(v, 1);
     const uint32_t c2 = skin_all(v, fam | DC_STRIP_LAYER2, ns, c, set, rec);
     ST(dc_strip_stats.half += c - c2);
-    if (!c2) {
-        static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
-        if (!gs_pvr_vu_state(rt)) { v->tpc = (fam & 7) == DC_STRIP_SKIN1 ? 271 : 297; return c; }   /* nothing of this layer is drawn (its texture has no place), by the program neither */
-        v->tpc = pc;
-    }
+    if (!c2) v->tpc = pc;                                          /* (a layer that draws nothing took all its batches) */
     return c2;
 }
 uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {
@@ -943,10 +954,10 @@ uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
 void dc_strip_report(void) {
     const dc_strip_stats_t *const s = &dc_strip_stats;
     printf("strips: runs %lu, batches %lu, vertices %lu, entries %lu; not drawn: outside %lu, small %lu, behind %lu; near plane %lu; room made %lu; ended by: no room %lu, state %lu, "
-           "rows %lu (back faces %lu, environment %lu), depth fit / alpha %lu, near %lu, far %lu; first layers without a second %lu\n", (unsigned long)s->runs, (unsigned long)s->batches,
+           "rows %lu (back faces %lu, environment %lu), depth fit / alpha %lu, near %lu, far %lu; first layers without a second %lu; state draws nothing %lu\n", (unsigned long)s->runs, (unsigned long)s->batches,
            (unsigned long)s->verts, (unsigned long)s->entries, (unsigned long)s->out, (unsigned long)s->small, (unsigned long)s->behind,
            (unsigned long)s->near, (unsigned long)s->room, (unsigned long)s->r_room, (unsigned long)s->r_state, (unsigned long)s->r_rows, (unsigned long)s->r_cull, (unsigned long)s->r_env, (unsigned long)s->r_done,
-           (unsigned long)s->r_near, (unsigned long)s->r_far, (unsigned long)s->half);
+           (unsigned long)s->r_near, (unsigned long)s->r_far, (unsigned long)s->half, (unsigned long)s->undrawn);
     printf("lit strips: runs %lu, batches %lu, vertices %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts);
     printf("skinned: runs %lu, batches %lu, vertices %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts);
 }

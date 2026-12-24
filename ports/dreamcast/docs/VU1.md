@@ -560,6 +560,9 @@ take the exact paths (host scene: 375,040 runs, 0 mismatching):
   `gs_pvr_vu_off(tag)` (PRIM write, state build) and skips the whole batch when it is off-target (registers as the
   direct path; VF28 / VF29 / Q, read only by the next batch's first two backface tests, which draw nothing, are not
   computed).
+- States that can write no pixel count as off-target too (gs_pvr.c build_full, one rule; hw-never 2026-12-24): depth test NEVER, alpha test NEVER,
+  colour and depth both masked, empty scissor. Native strips and skinned runs (dc_strip.c) ask `gs_pvr_vu_state` first: -1 = nothing of the state is drawn,
+  and all batches are done before matrices, strips and room; the registers a following program reads are left as after a run. Report: "state draws nothing".
 Scene corpus (host count, the exact library's classification): 52,396 library batches, 4,529 with every w inside,
 18,462 all behind; triangles 259,610 inside, 546,508 all behind, 116,094 crossing the w plane, 99,233 clipped only
 at x / y (46 % of the clipped).
