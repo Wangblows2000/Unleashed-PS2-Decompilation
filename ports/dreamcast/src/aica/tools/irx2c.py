@@ -35,7 +35,13 @@ STATUS = dict(img='0d50362e4181e029d6ad53ccf6877b8166192f624143191df24945fae2aaa
               quiet={0xC8F4}, native={0xA900: (0xAB14, 'n_status_clear();'), 0xB61C: (0xB834, 'n_chan_status();')},
               # the thread's two loops over 48 voices (44 / 48 bytes apart) miss the cache on nearly every voice: the line
               # of a voice ahead comes in meanwhile
-              pref={0xAB1C: 'G_130c8 + R6 + 8972 + 88', 0xABA8: 'G_130c0 + R17 + 20424 + 48'})
+              pref={0xAB1C: 'G_130c8 + R6 + 8972 + 88', 0xABA8: 'G_130c0 + R17 + 20424 + 48'},
+              # the sound thread's walks over 48 voices and 48 slots, 200 times a second: idle entries in a small loop, with every register
+              # left as the last idle turn of the original leaves it. {loop top: (address behind the loop, C at the top; X = that address)}
+              idle={0xAB1C: (0xABA0, '{ u32 p = G_130c8 + R6 + 8972; while (!MB(p)) { __builtin_prefetch((const void *)(uintptr_t)(p + 132)); R4++; R6 += 44; p += 44; '
+                                     'if (R4 >= 0x30u) { R1 = 0x10000u + B; R2 = 0; T = 0; R5 = p - 44 - 8972; goto X; } } }'),
+                    0xABA8: (0xAD04, '{ u32 p = G_130c0 + R17 + 20380; while (MB(p) == 0xffu && !MB(p + 40)) { __builtin_prefetch((const void *)(uintptr_t)(p + 140)); R16++; R17 += 48; p += 48; '
+                                     'if (R16 >= 0x30u) { R1 = 0x10000u + B; R2 = 0; T = 0; R3 = 0xffu; R4 = p - 48 - 20380; goto X; } } }')})
 # 0x698 (key on) with the tone pointer 0: the game plays ids of the class 0x..a9 (sequences) as tones too; no bank has them, the
 # lookup 0x268 returns -1 and leaves the slot as it was, and the key on of a slot that no sound used yet reads the attributes
 # of tone 0 (low IOP RAM on the PS2, a TLB miss here: night 0x4E, id 0x41ca9 in slot 4) before it returns -3 for the unset slot.
@@ -500,9 +506,15 @@ class Tr:
                     q = Ins(x, s.word(x))
                     if kind(q) in ('br', 'j') and a < (btarget(q) if kind(q) == 'br' else q.tgt) < end: raise SystemExit(f'jump into the native loop at {x:#x}')
                 skip.update(run); out.append(f'L_{a:05x}:;\n    {c}'); continue
+            for top, (end, _) in STATUS['idle'].items():
+                if a == end:
+                    q = Ins(end - 8, s.word(end - 8))
+                    if kind(q) != 'br' or btarget(q) != top: raise SystemExit(f'idle loop {top:#x}: no loop end at {end:#x}')
+                    out.append(f'X_{top:05x}:;')
             if a in L:
                 p = STATUS['pref'].get(a)
                 out.append(f'L_{a:05x}:;' + (f' __builtin_prefetch((const void *)(uintptr_t)({p}));' if p else ''))
+                if a in STATUS['idle']: out.append('    ' + STATUS['idle'][a][1].replace('goto X;', f'goto X_{a:05x};'))
             elif n and body[n - 1] != a - 4 and a != f:
                 # unreachable-by-fallthrough start that is not a branch target cannot happen
                 raise SystemExit(f'orphan block at {a:#x} in {f:#x}')
