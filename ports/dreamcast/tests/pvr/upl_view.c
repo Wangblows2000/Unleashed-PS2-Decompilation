@@ -174,7 +174,7 @@ static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp
   int m=m_at(tbp0), c=m_at(cbp); const asset *X=m>=0&&M[m].b0==tbp0?&M[m].snap:NULL; if(X&&(M[m].k!=(X->ntr==2&&X->kind!=K_BAND?1:0))) X=NULL;
   const asset*C=c>=0&&M[c].b0==cbp&&M[c].k==0&&M[c].snap.cn&&(M[c].snap.kind<=K_T4B)?&M[c].snap:NULL;
   if(X&&(X->psmt!=psm||X->tw!=tw||X->th!=th)) X=NULL;
-  if(X) switch(X->kind){ case K_T8B: case K_T4B: if(!C||C->clutid!=X->T.aux||csa) X=NULL; break; case K_PAL8: case K_T4P: if(!C) X=NULL; break; case K_T8NC: X=NULL; break;
+  if(X) switch(X->kind){ case K_T8B: case K_T4B: if(!C||C->clutid!=X->T.aux) X=NULL; break; case K_PAL8: case K_T4P: if(!C) X=NULL; break; case K_T8NC: X=NULL; break;
      case K_BAND: { int b=m_at(tbp0+X->blocks[0]); if(b<0||M[b].b0!=tbp0+X->blocks[0]||M[b].k!=1||M[b].snap.kind!=K_BAND||M[b].snap.id!=X->id) X=NULL; } }
   if(V&&!X){ wrong("drawn, nothing expected",tbp0); return; }
   if(!V&&X){ nmiss++; if(unit!=-1&&S.vram_fail==vf0&&S.vram_short==vs0&&view_live<VIEW_MAX) wrong("not drawn",tbp0); return; }   /* else: a table or VRAM full of this frame's */

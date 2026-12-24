@@ -683,6 +683,7 @@ NI uint32_t env_rows(const dc_vu1_t *v, const dc_vu1_ta_t *const k, const float 
     SE.su = 0.5f * k->ua; SE.ou = k->ub - up[0] * k->ua; SE.sv = 0.5f * k->va; SE.ov = k->vb - up[1] * k->va;
     return bones(SE.E, rb, SE.b, set, 1);
 }
+static uint32_t pair;                   /* pool entries of a run's two layers and what they may leave in chunks: asked for before the first, so that no cut falls between them (its alpha would be lost) */
 AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *r) {
     enum { ROOM = 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
@@ -697,7 +698,8 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
                                                                    * below, never the kernels (layers share a path) */
     if (!dc_vu1_ta_sopen) {
         if (!(st = gs_pvr_vu_state(rt))) { ST(dc_strip_stats.r_state++); return 0; }
-        if (gs_pvr_vu_room(ROOM)) ST(dc_strip_stats.room++);
+        if (gs_pvr_vu_room(pair > ROOM ? pair : ROOM)) ST(dc_strip_stats.room++);
+        pair = 0;
     }
     if (cull) gs_pvr_vu_cull(S.cull);
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
@@ -802,7 +804,7 @@ NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
 /* 404d6534 / 4428160b (skinned, two / one bone, render state 3) send each batch twice: as 51e3322a / 3c86d23c do, then with uv = E (n, 1), E = mem[1012..1015], and other colour
  * factors and caps (mem[500], [501], [503] for [496], [497], [499]), each packet after its PRMODE (mem[504..505]; the second one's value is the
  * upper half of the first's).  Here all batches of the first layer, then all of the second: the first layer's vertex alpha is 1 (else not taken), so this
- * differs only behind translucent texels of a nearer batch, which show the first layer of the batch behind them without its second.  A batch only the first layer took is drawn again by the program, over the same pixels.  It reads every constant from memory for each batch */
+ * differs only where the first layer itself is blended by its texels' alpha (the game's are opaque), behind translucent texels of a nearer batch.  A batch only the first layer took is drawn again by the program, over the same pixels.  It reads every constant from memory for each batch */
 NI void layer(dc_vu1_t *v, const int two) {
     dc_vq_t *const m = v->mem;
     if (two) { m[222] = m[504]; m[223] = m[505]; m[223].u[0] = m[505].u[1]; }
@@ -819,14 +821,22 @@ NI uint32_t skin_env(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     /* what can refuse the second layer alone (q of E not 1, its lights) is asked before the first one is drawn: the program draws both again.  The geometry,
      * the target and the depth range are the first one's */
     if (((m[1012].u[2] | m[1013].u[2] | m[1014].u[2]) << 1) | (m[1015].u[2] ^ 0x3F800000u) | (uint32_t)!lights(v, 1)) { ST(dc_strip_stats.r_env++); return 0; }
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < nb; i++) n += ns[i] >> 26;
+    pair = 2 * n + 2 * 128 + 3 * DC_NM1_VMAX < 3072 ? 2 * n + 2 * 128 + 3 * DC_NM1_VMAX : 0;   /* (three quarters of the pool: a longer run takes its chance) */
     layer(v, 0);
     const uint32_t c = skin_all(v, fam, ns, nb, set, rec);
+    pair = 0;
     if (!c) return 0;
     v->tpc = pc;
     layer(v, 1);
     const uint32_t c2 = skin_all(v, fam | DC_STRIP_LAYER2, ns, c, set, rec);
     ST(dc_strip_stats.half += c - c2);
-    if (!c2) v->tpc = pc;
+    if (!c2) {
+        static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
+        if (!gs_pvr_vu_state(rt)) { v->tpc = (fam & 7) == DC_STRIP_SKIN1 ? 271 : 297; return c; }   /* nothing of this layer is drawn (its texture has no place), by the program neither */
+        v->tpc = pc;
+    }
     return c2;
 }
 uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {

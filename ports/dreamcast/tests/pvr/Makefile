@@ -7,7 +7,7 @@
 #   pvrtest_pressure.elf same + 24 KiB texture budget (LRU eviction / re-upload every frame) + CLUT copies
 #   pvrtest_flush.elf    release backend with a 48-entry TA pool of 8-entry chunks and a 1-scene table: every frame
 #                        of the test scene is submitted in several mid-frame batches (batch_flush on both limits),
-#                        strips cross pool chunks; no benchmarks. Same check.py probes:
+#                        strips cross pool chunks; no benchmarks. Same check.py probes (check.py last.png flush):
 #   OUT=build-pvr/run_flush WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_flush.elf 300 'PVRTEST: never'
 #   pvrtest_inl.elf      native leaves (PVN1): synthetic SVRs (mk_leaves.py) uploaded from the original bytes (pack),
 #                        from native leaves, from an overwritten staging copy and from the game's payload cache copy
