@@ -277,6 +277,12 @@ In the disc's 2,994 distinct models 47 distinct material states are of this kind
 The second layer's texture has its CLUT elsewhere in the GS's CLUT buffer (TEX0_2.CSA is not 0). CSA does not say which CLUT it is: a texture baked with its CLUT (T8, and the T4 of
 `t4_plan.tsv`) is bound by the CLUT upload at CBP alone (`view_pick`). With CSA in the test such a second layer had no view (`PVRTEX MISS view`) and was not drawn at all; the native strips then
 sent the first layer again for every batch. A second layer that has no view is now passed over with its first one (`skin_env`).
+TEX0_2.CSA is 31 in the 0x4E battle, TEX0_1.CSA 0 (RAM dump).
+Emulator: Flycast renders a 565 target to a texture without alpha, so Ad reads 1 and the enemies stay cyan in its pictures, whatever we send. The PVR's tile buffer has alpha
+for every output format. Judge these materials with a core that has `tools/flycast/0008-rtt-tile-alpha.patch`, by a TA dump (`tools/prof/pvr_fill.c -p`) or on a console;
+pvrtest draws to the screen buffer, where every core keeps the alpha.
+Checked in the 0x4E battle (3016272b9), cyan / crimson pixels at field 1450: base dump 5,147 / 1,015, new dump 612 / 2,926, emulator with 0008 (another run) 513 / 2,921. The new dump against the GS
+equations over the disc's own textures: mean difference 10 to 14 of 255 on the enemies' pixels in three dumps (the disc's build reduces the textures). The cyan that is left is the diffuse's own (alpha 1).
 A first layer with FIX other than 0x80 (no such material on the disc) would leave FIX as Ad: not exact. A mid-frame cut between the layers would lose Ad (the copied
 background has alpha 1: the diffuse shows): `dc_strip.c` `skin_env` asks for the pool room of both layers before the first, so a cut falls before the pair (one batch drawn by
 the VU1 program instead can still be cut; cuts at all: 2 in 1,800 fields of the 0x4E battle, 0 in the other stages measured). Console check pending: destination alpha blending (pvrtest, right edge of cell (1,1)).
