@@ -147,6 +147,8 @@ static void iv_left(uint32_t lo, uint32_t hi) { for (uint32_t q = lo; q < hi && 
 #define TACAP 16384                   /* entries */
 static uint32_t ta_cap[8 * TACAP] __attribute__((aligned(32)));
 static uint32_t ta_ncap[3];
+static int ta_flat; static uint32_t ta_nz;   /* untextured half: vertex depth words that differ, not in ndiff (a kernel's packet has Q = 1 / w, the parser
+                                              * (Z - a) / b, gs_pvr.c VU_STQ) */
 static uint32_t ta_grab(uint32_t *dst, int cmp, uint32_t *ndiff, int32_t *first) {   /* pool words of lists 0..2 */
     uint32_t pos = 0;
     for (int l = 0; l < 3; l++) {
@@ -155,7 +157,10 @@ static uint32_t ta_grab(uint32_t *dst, int cmp, uint32_t *ndiff, int32_t *first)
         for (uint32_t j = 0; j < ta_cnt[l] && pos < TACAP; j++, pos++) {
             const uint32_t *e = ta_entry(l, j);
             if (!cmp) memcpy(dst + 8 * pos, e, 32);
-            else for (int k = 0; k < 8; k++) if (dst[8 * pos + k] != e[k]) { (*ndiff)++; if (*first < 0) *first = (int32_t)pos; }
+            else for (int k = 0; k < 8; k++) if (dst[8 * pos + k] != e[k]) {
+                if (ta_flat && k == 3 && (e[0] >> 29) == 7) { ta_nz++; continue; }
+                (*ndiff)++; if (*first < 0) *first = (int32_t)pos;
+            }
         }
     }
     return pos;
@@ -332,9 +337,10 @@ int main(int argc, char **argv) {
         if (&dc_sd_iv_hook) dc_sd_iv_hook = iv_left;
         uint32_t tot_diff = 0, tot_ent = 0, tot_dir = 0, tot_kick = 0, bad = 0;
         sink = 0;
-        for (int tex = 0; tex < 2; tex++)
+        for (int tex = 1; tex >= 0; tex--)              /* textured first: its depth fit is there for the untextured half */
             for (uint32_t i = 0; i < v.h->nmesh; i++) {
                 const uint32_t o = ta_patch_prmode(&v, i, tex);
+                ta_flat = !tex;
                 uint32_t nd = 0, ne = 0, dir = 0, kick = 0; int32_t first = -1; float za[2], zb[2]; int zok[2]; int vdiff = 0;
                 dc_vu1_sync();
                 memcpy(&snap0, &dc_vu1, sizeof snap0);
@@ -390,8 +396,8 @@ int main(int argc, char **argv) {
                            zd ? "DIFF" : "same", vdiff ? "DIFF" : "same");
                 vmc_stream(&v, v.m[i].s_const, NULL)[v.m[i].prmode_word] = o;
             }
-        printf("MESHVIEW: ta total: %u meshes x 2, %u entries, direct packets %u of %u kicks, differing words %u, meshes differing %u\n",
-               (unsigned)v.h->nmesh, (unsigned)tot_ent, (unsigned)tot_dir, (unsigned)tot_kick, (unsigned)tot_diff, (unsigned)bad);
+        printf("MESHVIEW: ta total: %u meshes x 2, %u entries, direct packets %u of %u kicks, differing words %u, meshes differing %u; untextured depth words not compared %u\n",
+               (unsigned)v.h->nmesh, (unsigned)tot_ent, (unsigned)tot_dir, (unsigned)tot_kick, (unsigned)tot_diff, (unsigned)bad, (unsigned)ta_nz);
     }
 #endif
 

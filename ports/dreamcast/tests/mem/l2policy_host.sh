@@ -23,5 +23,6 @@ grep -q 'l2_pressed(got)' build-mem/l2policy_body.inc
 grep -q '^static int ph_trade' build-mem/l2file_body.inc && grep -q '^static int l2_get' build-mem/l2file_body.inc && grep -q '^static void next_keep' build-mem/l2file_body.inc
 gcc -O1 -Wall -Werror -Ibuild-mem tests/mem/l2policy_host.c -o build-mem/l2policy_host
 build-mem/l2policy_host
-gcc -O1 -g -Wall -Wno-unused -Wno-misleading-indentation -fsanitize=address,undefined -Ibuild-mem tests/mem/l2file_host.c -o build-mem/l2file_host
+awk '/^unsigned dc_pvrmem_span\(/{f=1} f{print} f&&/^}/{exit}' src/mem/dc_pvrmem.c > build-mem/pvrspan_body.inc
+gcc -O1 -g -Wall -Wno-address -Wno-unused -Wno-misleading-indentation -fsanitize=address,undefined -Ibuild-mem tests/mem/l2file_host.c -o build-mem/l2file_host
 build-mem/l2file_host ${L2SEEDS:-300}

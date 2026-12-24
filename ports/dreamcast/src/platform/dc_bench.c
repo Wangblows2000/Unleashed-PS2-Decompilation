@@ -42,7 +42,7 @@ void dc_bench_upd(uint32_t us) {                    /* game thread (dc_perf_upda
     if (measuring) {
         int m = dc_fskip_mode;                      /* dc_fskip_flip picks the next frame's skip from it right after this */
         if (!upd.first) fs_seen = m; else if (fs_seen != m) fs_seen = 99;
-        bs_flip(&upd, timer_us_gettime64());
+        bs_flip(&upd, dc_perf_clock());
     }
     irq_restore(o);
 }
@@ -228,7 +228,7 @@ void dc_bench_tick(void) {
         int o = irq_disable();
         bs_reset(&upd);
         fs_seen = 0;
-        win_us = timer_us_gettime64();
+        win_us = dc_perf_clock();
         measuring = 1;
         irq_restore(o);
         memset(&run, 0, sizeof run);
@@ -250,7 +250,7 @@ void dc_bench_tick(void) {
         }
         int o = irq_disable();
         measuring = 0;
-        uint64_t end_us = timer_us_gettime64();
+        uint64_t end_us = dc_perf_clock();
         irq_restore(o);
         uint32_t P = upto((dc_perf_us[DCP_PVR] - p0[DCP_PVR]) / el, 999), A = upto((dc_perf_us[DCP_AICA] - p0[DCP_AICA]) / el, 999),
                  C = upto((dc_perf_us[DCP_COLD] - p0[DCP_COLD]) / el, 999),

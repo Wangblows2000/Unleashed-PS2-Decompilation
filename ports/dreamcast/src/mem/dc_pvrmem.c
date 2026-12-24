@@ -172,6 +172,26 @@ uint32_t dc_pvrmem_largest(void) {
     irq_restore(o);
     return b;
 }
+/* The run of blocks among blk[0..n) (addresses ascending, all of size bytes) whose release leaves one hole of at least `bytes`, free
+ * holes before, between and behind them counted: the run with the fewest blocks of use != 0, then the one whose highest use is lowest.
+ * use ~0: a block that must stay. Returns the number of blocks (0: no such run), *first = the first one. */
+unsigned dc_pvrmem_span(uint32_t bytes, uint32_t size, const uint32_t *blk, const uint32_t *use, unsigned n, unsigned *first) {
+    unsigned bc = 0, bu = ~0u; uint32_t bm = ~0u;
+    const int o = irq_disable();
+    for (unsigned a = 0, h = 0; a < n; a++) {
+        while (h < nfx && fxa[h] + fxn[h] < blk[a]) h++;
+        unsigned j = h, u = 0; uint32_t m = 0, from = blk[a], end = blk[a];
+        if (j < nfx && fxa[j] + fxn[j] == from) from = fxa[j++];
+        for (unsigned k = a; k < n && blk[k] == end && use[k] != ~0u; k++) {
+            if (use[k]) { u++; if (use[k] > m) m = use[k]; }
+            end += size;
+            if (j < nfx && fxa[j] == end) end += fxn[j++];
+            if (end - from >= bytes) { if (u < bu || (u == bu && m < bm)) { bu = u; bm = m; bc = k - a + 1; *first = a; } break; }
+        }
+    }
+    irq_restore(o);
+    return bc;
+}
 void dc_pvrmem_report(void) {
     const int o = irq_disable();
     const uint32_t big = largest_(), used = pm.used, hi = pm.used_hi, wp = pm.wpeak, wpl = pm.wpeak_lo;

@@ -111,7 +111,12 @@ The names come from CRI error strings in the function bodies and callees (`build
   - The PVR YUV422 conversion is full-range: R = Y + 11/8 V'.
   - The converter maps BT.601 limited range at build time: Y' = (Y-16)*255/219, U'/V' gains 1.1735/1.161 (patch hunk 3).
   - Without this mapping, black shows as grey 16.
-- **Threading:** none. Everything runs in the caller's thread, once per displayed frame, from the wrapper's status/update calls.
+- **Threading:** none. Everything runs in the caller's thread, once per displayed frame, from the wrapper's status/update calls. Create and Destroy are on
+  the thread that draws too, and have to be (they free through the PVR backend's queue, `gs_pvr_vfree` / `gs_pvr_vdrain`): of the game's
+  threads one is the sound library's RPC server (created in 0x0068D110, entry 0x0068D0A8) and three are CRI's (0x006A5710 / 5798 / 5820,
+  set up in 0x006A59C0); none reaches the wrapper, whose create 0x00240650 is called by 0x0023B9F0 alone and destroy 0x00240990 by it and
+  0x0023BC40, both from game modules (tasks, their destructors, script calls) on the main thread. Dev builds report a call from another
+  thread (`PVR-GUARD`).
 
 ## Licence
 - The decoder, player, and shim are original code written for this port. No third-party decoder code is used.

@@ -151,13 +151,6 @@ Before = a0ecf67f1. Flycast ms per streamed scene, pack + pointer estimate; one 
 | night 0x3C | 5.7 + 0.8 | 0.9 + 0.7 |
 | day act 1 chain, 7 stages (pack only) | 3.7 | 0.60 |
 | night act 1 chain, 7 stages (pack only) | 3.2 | 0.38 |
-| Dragon Road 30 s, frame skip off, ms/update | 120.1 (116.0 before hw-shards, scene cut) | Controls: Dragon Road `@700;updates=60` busy +0.10 +- 0.53 ms (51 of 51 pairs). `@300;updates=60`, just after the play start: mean +11.5 +- 7.3, median +0.94 +- 4.4
-(55 pairs); the difference is file pages read back from L2 and the compressed store (lz_seg_sh4, l2_get, fhash_ab) in the first 15 updates of the new run; code page-ins of
-that play fell from 18 to 12. One run each: not shown to be chance. Night 0x3C `@1850` (no fight on that route): median 85.4 -> 86.0 ms, no pairs.
-Stats build: night 0x4E (3900 fields), Dragon Road, night 0x3C RESULT PASS, no PVR-GUARD, FAULT or MISSING; `play pages` of 0x4E at most 5 for any page (base: 53). |
-
-Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
-Scene cuts: Dragon Road 2 (2), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
 | Dragon Road 30 s, frame skip off, ms/update | 124.1 (242 updates) | 120.6 (249) |
 
 Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
@@ -295,9 +288,7 @@ Controls: Dragon Road `@700;updates=60` busy +0.10 +- 0.53 ms (51 of 51 pairs). 
 that play fell from 18 to 12. One run each: not shown to be chance. Night 0x3C `@1850` (no fight on that route): median 85.4 -> 86.0 ms, no pairs.
 Stats build: night 0x4E (3900 fields), Dragon Road, night 0x3C RESULT PASS, no PVR-GUARD, FAULT or MISSING; `play pages` of 0x4E at most 5 for any page (base: 53).
 
-### Second round: every night stage (hw-l2night f813b3a06 against hw-c16 843787c2e, both NOnight 0x4E, Dragon Road, night 0x3C and mission 60 RESULT PASS; the chain of missions 36, 73, 61, 80, 99, 98 ran its first five units, the sixth was not waited for; no PVR-GUARD, FAULT, FATAL or MISSING, no bad page sum.
-Open: outside a fight, mission 98 (0x54) still sends 10 pages round (31, 49, 55, 58, 9, 23, 7, 32, 19, 64: 33-74 page-ins each in ~9.5 s of play) and mission 61 (0x36)
-eight (30-60 each): stage objects no input held. Names: the `cold: pl` lines in MAINSTORAGE/dcport/l2night-lists/v2/rg_g6_cold.gz., cache simulator with latencies, `updates=20` / DR 60)
+### Second round: every night stage (hw-l2night f813b3a06 against hw-c16 843787c2e, both NOSTATS, cache simulator with latencies, `updates=20` / DR 60)
 | scene | hw-c16 elapsed (busy) | hw-l2night | page copies ms (l2_copy_sum + l2_write) | compared |
 |---|---|---|---|---|
 | night 0x37 fight, mission 60 `@900` | 276.1 (259.5) | 125.9 (125.9) | 61.6 + 36.6 -> 0 + 0 | means, no equal states |
@@ -387,6 +378,16 @@ Calls an update, Dragon Road / night / tutorial: func_001F7B00 633 / 460 / 240 -
 205 / 213 / 104 -> 0, func_001F3360 (ray filter thunk) 142 / 328 / 155 -> 0. The gain of the shortcuts alone was not measured apart.
 Memory: KOS low water 81 -> 78 KiB. Default dev build (PROF=0) pads Dragon Road, night 0x3C, tutorial: PASS, no PVR-GUARD, FAULT or HANG. Not run on a console.
 
+## Function order of the merged tree (hw-order-c16 on hw-c16 843787c2e; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | old order (median) | new order (median) | change | compared |
+|---|---|---|---|---|
+| Dragon Road, run | 84.6 | 79.9 | **-4.81 +- 0.39** (I-cache -2.59, D-cache -2.18) | median of 294 pairs of equal game state |
+| night 0x3C, run | 74.8 | 69.1 | **-5.7** | medians of 148 updates, not paired (no equal states) |
+| tutorial, run | 60.7 | 57.3 | **-3.58 +- 0.61** (I-cache -1.83, D-cache -1.53) | median of 114 pairs of equal state |
+
+One run per side; the order was searched on these same three scenes, other stages were not measured. In the simulator all windows together have 1,317,120 -> 1,112,310
+instruction misses. cold_head_check passes (page 20.35 of 22), no PVR-GUARD, FAULT or HANG. Repeat after a merge: `tools/prof/reorder.sh TAG` (docs/SH4_PERF.md). Not run on a console.
+
 ## Skinned environment-map layer (hw-sean against hw-lit f6a66e8df; NOSTATS=1, cache simulator, console cost model, frame skip off, ms per update)
 Night 0x4E (Jungle Joyride), the battle: 20 updates from 1300 fields after bench:run_start (updates 4992-5011 / 5007-5026: other game states, ab.py finds no pairs, so medians).
 | | base | new |
@@ -400,6 +401,32 @@ Night 0x4E (Jungle Joyride), the battle: 20 updates from 1300 fields after bench
 From update 5009 on both builds page code between RAM and the VRAM store (l2_get + l2_write, 23.6 ms per update in the new window, which holds 18 such updates; the base's holds 3).
 Left there: 755c86fc (silhouettes, untextured) 7.4, near_batch 4.5. Before the battle the stage never runs these programs. Dragon Road (control, does not run them):
 -3.2 +- 2.4 busy, median of 55 pairs, with the build whose new path was still refused; code placement, not a gain of this change. Not run on a console.
+
+## hw-rays (2026-12-23): the update that ends a stage; HUD half rate
+Bench disc (BENCH=1 PROF=0, stages 0x12 -> 0x18 -> 0x48 -> 0x54, stage end forced by the pad), Flycast with the GD-ROM latency model, one run each: emulator
+values. Not on a console: the "5.7 s update at the end of a stage" is an emulator figure too (docs/MEMORY_FIT.md), no console photo shows one.
+Before = 4e5a2b446 (hrbase), overlay = 41209981c (hrA: overlay kept, no AD disc read), all = 4da9b7c63 (hrB: also the pages read first). hrA ran on the laptop, the others on the Deck.
+
+| stage end | update that ends it, ms (before / overlay / all) | its drive time, ms | overlay commands | all updates of 1 s or more up to the next stage, ms (before -> all) |
+|---|---|---|---|---|
+| 0x12 -> 0x18 (day, same overlay) | 3748 / 3162 / 3054 | 3130 / 2788 / 2590 | 41 / 6 / 5 | 8930 -> 6912 |
+| 0x18 -> 0x48 (day to night) | 4452 / 4212 / 3037 | 3776 / 3633 / 2361 | 45 / 14 / 14 | 9746 -> 8057 |
+| 0x48 -> 0x54 (night, same overlay) | 3081 / 1947 / 2126 | 2717 / 1651 / 1626 | 45 / 4 / 6 | 4649 -> 3686 |
+
+Load s of the four stages: 14.6, 16.0, 18.4, 14.0 -> 14.3, 14.7, 17.6, 13.0. No PVR-GUARD, FAULT, HANG or checksum line.
+What is left is drive time: first uses of code pages L2 had no room for (3-5 of 17 were read ahead), the music stream, the overlay file itself.
+Ray casts and collision after the filter fix (profiles of hgw3, Dragon Road / night 0x3C / tutorial, ms per update): all physics 6.4 / 3.6 / 7.8, ray casts
+together 1.4 / 0.9 / 1.6, sweep and prune 1.2 / 0.3 / 1.2; largest single function castRay 0x611EC0 0.60 / 0.43 / 0.54. No single saving of 2 ms: not pursued.
+
+HUD half rate back on (dc_gamecut.c; it had not run since 257d847e8, 2026-12-20). Dragon Road run, PROF=1 NOSTATS=1, console cost model, 300 updates, same tree
+without / with the fix, ab.py --state, 293 pairs of equal state: game thread -0.98 +- 0.46 ms per update (mean), median -0.82 +- 0.42; busy 98.0 -> 97.4
+(-0.60 +- 1.41 mean, median -0.60 +- 0.40). HUD updates in the window 300 -> 174 (the first 6 s after a HUD start run at full rate). Night and tutorial not measured.
+Merged with hw-c16 843787c2e (a85e8abc5, default build, Deck): story_tutorial_clear_b.pad (7 stage ends through the result screen, longest update in that part of the run
+1550 ms; no before run), Dragon Road and night 0x3C pads: PASS, no PVR-GUARD, FAULT or HANG. The bench chain was not repeated on the merged tree. No console run.
+After the review (ecef84f9b; GD-ROM latency model, one run each, Deck, against hw-c16 843787c2e): the watchdog's limit in the teardown update is 60 s (printed with
+`cold: stage left`). Stage ends, updates of 1 s or more: 0x1E -> 0x24 3403 + 2166 -> 3102 + 2200 ms, 0x24 -> 0x2A 2262 + 1972 -> 1765 + 2142. Two misses with respawn on 0x24:
+play after the first respawn read 3 -> 1 code pages from the disc, 4 -> 4 file pages, no overlay page in either; no read-ahead while the miss is on screen.
+
 
 ## Off-target silhouette packets skipped whole; cut only what is in the drawn area (hw-sil 2026-12-23 on hw-strip3; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | skip off | skip on | median of equal states | issue + latency | I | D |
@@ -427,6 +454,20 @@ The silhouette programs 8a6fabee / ea11290f draw nothing: 72,800 of 72,800 batch
 is still unpacked to VIF codes and VU memory; the rigid one, 755c86fc (translated, 7.3 ms an update in 0x4E's battle before hw-sean's build), the same: 16,940 of 16,940 vertices off-target in 0x4E.
 Measured before the merge of hw-game, hw-pool, hw-sean; the merged tree: night 0x4E stats run PASS, guard / fault / hang 0, state 0, rows 0, near 20; not timed. Not run on a console.
 
+## Character shadow pass not built (hw-sil2 2026-12-23 on hw-c16; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+func_00508660 with casters empties its list instead of building the shadow volumes (docs/PVR.md, Character shadows). One ELF, the pass on / off by a poke;
+"on" already has hw-sil's packet skip, so this is what was left.
+| scene | pass on | pass off | compared |
+|---|---|---|---|
+| Dragon Road, run | 86.03 (mean) | 83.35 (mean) | median **-0.97 +- 0.17**, game thread -0.97 +- 0.01; 296 of 296 pairs of equal game state at shift -2, 263 with bit-equal vertices (mean -2.68 +- 2.23: code paging) |
+| night 0x3C, run | 68.07 (mean) | 67.10 (mean) | median **-0.93 +- 0.16**, game thread -0.87 +- 0.02; 147 of 148 pairs of equal game state with bit-equal vertices (switched at run_start) |
+| night 0x4E, the battle | 167.9 (median) | 154.4 (median) | 40 updates each, no pairs; 9.7 of the 20 ms between the means is paging and code reads that differ between any two runs |
+
+0x4E by function: vu1c_755c86fc (the rigid volumes) 1.23 -> 0, vif1_run 1.02 -> 0.64, dma_chain1 2.42 -> 2.09, dc_vu1_packet 1.23 -> 1.03, gs_gif_stream 1.41 -> 1.23; the rest of the drop is not
+assigned. The packet buffers are allocated once at the stage start, so no memory is freed; the bytes the pass put in them were not measured. Text -10.6 KB, bss -0.4 KB.
+Picture at one paused instant, pass on against off: 0 of 307,200 pixels differ (0x3C at action time 400 / 700 / 1000 / 1300, 0x4E at 500 / 1300 / 1700; perf text rows masked).
+Merged tree 4cc0496b7 (default build): vis_chip_tut and night 0x4E pads PASS, PVR-GUARD / FAULT / HANG 0, passes skipped 104 and 263. Not run on a console.
+
 ## Texture swaps (hw-upload3 9310fdde6 on hw-c16 cd63c799f; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | base | hw-upload3 | change (median) | compared |
 |---|---|---|---|---|
@@ -446,6 +487,7 @@ Between the two commits: a packet was compared with the last sleeping set of its
 moved and packets learned are the base's again; in the game the count did not change (999 / 1,019 learned in Dragon Road), so it is not what moved the paging.
 Nearly every dc_vm_peek miss, base too, was "no room": see hw-peek below.
 Memory: .bss -5.6 KB. Not run on a console.
+
 
 ## hw-rays (2026-12-23): the update that ends a stage; HUD half rate
 Bench disc (BENCH=1 PROF=0, stages 0x12 -> 0x18 -> 0x48 -> 0x54, stage end forced by the pad), Flycast with the GD-ROM latency model, one run each: emulator

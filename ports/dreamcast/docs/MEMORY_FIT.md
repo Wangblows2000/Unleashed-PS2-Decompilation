@@ -1335,7 +1335,7 @@ evictions after a promote).
 | KOS main stack (top) | 64 | 1 | fixed |
 
 - 2026-12-21 (ws-kern): dc_vu1.c `mpg_cw` +16 KiB .bss (the MPG re-upload key cache, docs/VU1.md): the ANON pool
-  is 16 KiB (0.25 frame) smaller than the table's census.
+  is 16 KiB (0.25 frame) smaller than the table's census. Gone since hw-top 2026-12-23 (uploads known by address: 1.8 KiB; `seg_at` 4 KiB gone too).
 
 **KOS heap after psmem init (from the reserve).**
 - Known consumers, KiB:
