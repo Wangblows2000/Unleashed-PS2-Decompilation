@@ -16,7 +16,7 @@ b near_eq $PWD/$C $K
 x() { local n=$1 f=$2; shift 2; sed "$@" $f > $O/$n.c; ! cmp -s $f $O/$n.c || { echo "near_eq: $n: nothing to break"; exit 1; }; }
 x bk_start $C 's/~(starts >> 1 | starts >> 2);/~(starts >> 2);/'; b bk_start $O/bk_start.c $K                  # a triangle over a strip start
 x bk_swap $C 's/if (odd) {/if (0) {/'; b bk_swap $O/bk_swap.c $K               # winding
-x bk_lo $C 's/q = 1.0f \/ S.lo;/q = 1.0005f \/ S.lo;/'; b bk_lo $O/bk_lo.c $K                                    # cut vertices
+x bk_lo $C 's/q = 1.0f \/ S.ln;/q = 1.0005f \/ S.ln;/'; b bk_lo $O/bk_lo.c $K                                    # cut vertices
 x bk_room $C 's/if (d + 8 \* 4 > dend) w = aside;//'; b bk_room $O/bk_room.c $K                    # a chunk's end
 x bk_left $C 's/if (__builtin_expect(c > left, 0)) return d;//'; b bk_left $O/bk_left.c $K                                       # the batch's room
 x bk_max $C 's/CUT_PTS = 19/CUT_PTS = 9/'; b bk_max $O/bk_max.c $K                                                       # no more than 9 points

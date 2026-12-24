@@ -28,7 +28,7 @@ void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_t
 int gs_pvr_vu_depth(void) { return 0; } int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)k; (void)n; return 0; } int gs_pvr_vu_low(uint32_t n) { (void)n; return 0; }
 int gs_pvr_vu_mark(dc_vu1_mark_t *m, uint32_t a) { (void)m; (void)a; return 0; } int gs_pvr_vu_two(dc_vu1_out_t *o, const dc_vu1_mark_t *m, dc_vu1_ta_t *k, uint32_t a, uint32_t n) { (void)o; (void)m; (void)k; (void)a; (void)n; return 0; }
 void gs_pvr_vu_two_grow(dc_vu1_out_t *o) { (void)o; } void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int f) { (void)o; (void)k; (void)f; }
-int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; } int gs_pvr_vu_state(const uint32_t *t) { (void)t; return 0; } int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; (void)r; return 0; }
+void gs_pvr_vu_steps(const dc_vu1_ta_t *k) { (void)k; } int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; } int gs_pvr_vu_state(const uint32_t *t) { (void)t; return 0; } int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; (void)r; return 0; }
 static uint32_t sd = 0x1234567;
 static uint32_t rnd(void) { sd ^= sd << 13; sd ^= sd >> 17; sd ^= sd << 5; return sd; }
 static float rf(float a, float b) { return a + (b - a) * (float)(int32_t)(rnd() & 0xFFFFF) * 0x1p-20f; }
@@ -71,7 +71,7 @@ static void corner_tri(uint32_t *const r, const uint32_t sw, const uint32_t *con
     for (int i = 0; i < 16; i++) S.M[i] = 0;
     S.M[0] = S.M[5] = S.M[11] = 1; S.M[10] = 0.5f;                /* x y w = the record's x y z */
     for (int i = 0; i < 4; i++) S.g[i] = ff(t[i]);
-    S.lo = ff(t[4]); S.wk = 0;
+    S.lo = S.ln = ff(t[4]); S.wk = 0;
     for (uint32_t i = 0; i < 9; i++) r[sw * (i / 3) + 1 + i % 3] = t[5 + i];
 }
 /* more points than cut()'s arrays hold: said here, not called (it would write over the stack) */
@@ -86,7 +86,7 @@ static void one(const uint32_t *const corner) {
     const float kx = rf(0.8f, 1.3f), ky = rf(0.9f, 1.1f), ox = -rf(1700, 1740) * kx, oy = -rf(1800, 1840) * ky;
     S.g[0] = 8 * kx + ox; S.g[1] = 4088 * kx + ox; S.g[2] = 8 * ky + oy; S.g[3] = 4088 * ky + oy;
     S.wk = (rnd() & 7) != 0; S.win[0] = 1728; S.win[1] = 2368; S.win[2] = 1824; S.win[3] = 2272;
-    S.lo = rf(0.5f, 3.0f); S.hi = 1e5f;
+    S.lo = S.ln = rf(0.5f, 3.0f); S.hi = 1e5f;
     /* rows: a camera at a random turn; x = (centre w + f p) */
     float R[3][3]; for (int i = 0; i < 3; i++) { float l = 0; for (int j = 0; j < 3; j++) { R[i][j] = rf(-1, 1); l += R[i][j] * R[i][j]; } l = 1 / root(l + 1e-6f); for (int j = 0; j < 3; j++) R[i][j] *= l; }
     const float cx = 2048 * kx + ox, cy = 2048 * ky + oy, fx = rf(200, 900), fy = rf(200, 900), t[3] = { rf(-20, 20), rf(-20, 20), rf(-10, 25) };

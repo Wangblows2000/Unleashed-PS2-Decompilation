@@ -15,6 +15,7 @@ neg() {    # neg NAME FILE SED
   if cmp -s src/platform/$2 $T/$2; then echo "quad_eq: control '$1' did not apply"; exit 1; fi
   V=$PWD/src/platform/dc_vu1.c; Q=src/platform/dc_quad.c; case $2 in dc_quad.c) Q=$T/$2;; *) V=$PWD/$T/$2;; esac
   if run $V $Q 1500 > $T/log 2>&1; then echo "quad_eq: control '$1' passes: the test does not see it"; N=1; else echo "quad_eq: control '$1' fails as it must"; fi; }
+neg "the depth step taken for written" dc_quad.c 's/k->npos = 4; k->ndraw = 2;/k->own = 1; &/'
 neg "cut to 1/16" dc_quad.c 's/(float)(int32_t)(x\[i\] \* 16.0f)/(x[i] * 16.0f)/'
 neg "fog" dc_quad.c 's/f24\[3\] + f25\[3\] \* q\[i\]/f24[3]/'
 neg "texture offset" dc_quad.c 's/s \* f25\[0\] + f24\[0\]/s * f25[0]/'
