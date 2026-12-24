@@ -134,27 +134,6 @@ static inline __attribute__((always_inline)) int gf_may_update(uint32_t s1, uint
     if (GF_IS(jt, func_000D51A0, 0x000D51A0u)) { *v0 = 1; return 1; }
     return 0;
 }
-/* The run of tasks at rest from s1 on: flags 0x80 and none of 0x1F, not paused, "may update" is func_001F7B00 with the
- * switch off and unchanged (both input bytes and the current state 0), no child to walk. Such a task only copies its
- * state to the previous one, and the walk's v0 is 0 after it. ~600 of ~760 tasks an update. -> the first other task. */
-static __attribute__((noinline)) uint32_t gf_task_rest(uint32_t s1, const uint32_t s0) {
-    while (s1) {
-        const uint32_t fl = GF_W16(s1 + 4), nx = GF_W32(s1 + 0xC);
-        uint32_t q = s1 + 0xAC;
-        __asm__("" : "+r"(q));   /* one base register for the switch words */
-        __builtin_prefetch((const void *)(uintptr_t)nx);   /* its two lines come in while this one is checked */
-        if ((fl & 0x9F) != 0x80 || (GF_W16(s1 + 0x1A) & s0)) break;
-        const uint32_t jt = GF_VT(s1, 0x1C);
-        if (!GF_IS(jt, func_001F7B00, 0x001F7B00u) || !SW8(q + 8) || SW8(q + 9)) break;
-        if (*(volatile uint8_t *)(uintptr_t)GF_W32(q) == 1) break;
-        __builtin_prefetch((const void *)(uintptr_t)(nx + 0xB4));
-        if (*(volatile uint8_t *)(uintptr_t)GF_W32(q + 4) == 1) break;
-        if ((int16_t)fl >= 0 && (GF_W32(s1 + 0x14) || !GF_W32(TASK_MAIN))) break;
-        SW8(q + 10) = 0;
-        s1 = nx;
-    }
-    return s1;
-}
 uint32_t __wrap_func_000E48A0(GF_ARGS) {
     if (!GF_W32(TASK_MAIN)) return __real_func_000E48A0(a0, a1, GF_REST);
     uint32_t frame[2] = { 0, 0 }, v0 = 0;
@@ -162,8 +141,7 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
     const uint32_t s0 = GF_W16(main + 0x20);
     GF_W32(TASK_DEPTH) = d + 1;
     for (uint32_t s1, s2 = GF_W32(a0 + 0x14); s2;) {
-        s1 = gf_task_rest(s2, s0);
-        if (s1 != s2) { v0 = 0; if (!s1) break; }
+        s1 = s2;
         uint32_t fl = GF_W16(s1 + 4);
         s2 = GF_W32(s1 + 0xC);
         /* the next task's two lines (links / flags, switch state) come in while this one runs: ~790 tasks an update, a
