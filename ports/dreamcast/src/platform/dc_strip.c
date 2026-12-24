@@ -719,8 +719,9 @@ NI int two_ok(const dc_vu1_t *v, const uint32_t plain) {
     return 1;
 }
 /* The batches at ns (one word each step) drawn as one slice, first layer then second: as many as get the room of both layers at once, or a cut of the pool could fall between
- * them (no destination alpha, no depth of the first layer).  At most three quarters of the pool */
-enum { SLICE_X = 2 * 128 + NEAR_MAX + 3 * DC_NM1_VMAX, SLICE_V = (3072 - SLICE_X) / 2 };       /* entries: what may stay unused in chunks, strip_run's ROOM (or its second layer asks again); vertices */
+ * them (no destination alpha, no depth of the first layer).  8 chunks with gs_pvr_vu_room's 16 entries, as the largest packet: the streamed scene's budget (ta_lim) can be under the 25 that
+ * three quarters of the pool ask for, and then no spill and no new lists make the room: a cut in every update (stage 0x2E) */
+enum { SLICE_X = 2 * 128 + NEAR_MAX + 3 * DC_NM1_VMAX, SLICE_V = (8 * 128 - 16 - SLICE_X) / 2 };       /* entries: what may stay unused in chunks, strip_run's ROOM (or its second layer asks again); vertices */
 NI uint32_t slice(const uint32_t *ns, const uint32_t step, const uint32_t nb) {
     uint32_t n = 0, c = 0;
     for (; c < nb && n + (*ns >> 26) <= SLICE_V; c++, ns += step) n += *ns >> 26;
@@ -921,7 +922,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
  * layer's vertex alpha is 1 (else not taken), so this differs only where the first layer itself is blended by its texels' alpha (the game's are opaque), behind translucent texels of a
  * nearer batch.  It reads every constant from memory for each batch */
 NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32_t nb, const uint32_t set, const dc_nm1_sk_t *r) {
-    enum { MOST = 1400 };                                         /* entries of a layer in one go: with its other half three quarters of the pool */
+    enum { MOST = 184 };                                          /* entries of a layer in one go: with the other one's and what stays unused 8 chunks (SLICE_V's reason) */
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
     static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), l[3 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));
     const uint32_t pc = v->tpc & 0x7FF, cont = SKIN_CONT(fam), env = fam & DC_STRIP_ENV;

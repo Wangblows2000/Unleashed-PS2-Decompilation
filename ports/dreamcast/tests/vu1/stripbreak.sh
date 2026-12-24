@@ -30,8 +30,8 @@ part) e dc_strip.c 's/^    if (!two_ok(v, env == 0)) return 0;$/    if ((v->tpc 
         e dc_strip.c 's/nb = slice(&b->ns, sizeof \*b \/ 4, nt - done);/nb = 1;/'
       e dc_strip.c 's/^    } while (c == nb \&\& done < nt);$/    } while (0);/' ;;
 depth) e dc_vu1_ta.h 's/~(uint32_t)(zbuf\[0\] >> 32)/~(uint32_t)((zbuf[0] | zbuf[1]) >> 32)/' ;;
-slice) e dc_strip.c 's/SLICE_V = (3072 - SLICE_X) \/ 2/SLICE_V = 60/'
-       e dc_strip.c 's/enum { MOST = 1400 };/enum { MOST = 60 };/' ;;
+slice) e dc_strip.c 's/SLICE_V = (8 \* 128 - 16 - SLICE_X) \/ 2/SLICE_V = 60/'
+       e dc_strip.c 's/enum { MOST = 184 };/enum { MOST = 60 };/' ;;
 early) e dc_strip.c '/^NI uint32_t skin_two/,/^}/s/^        const uint32_t n = ns\[i\] >> 26, x1 = /        if (i == 2) break;\n&/' ;;
 *) echo "stripbreak: attr, watch, guard, cap2, q, late, part, slice, depth or early"; exit 1 ;;
 esac
