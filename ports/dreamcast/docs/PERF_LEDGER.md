@@ -626,3 +626,20 @@ f18ff530f against 106d1decc, both PROF=0 NOSTATS=1, cache simulator, 150 updates
 
 The -0.56 has no error of its own (one run each, sums not pairs). Estimate before the build: 0.8-1.1. 1ST_READ.BIN +1536 bytes.
 Night and tutorial not timed. 0x61EFE0 (dc_gskfeat.c) came later and is not in these numbers.
+
+## hw-near (2026-12-24): near-plane path, sphere planes, skinned normals (on hw-c17 4b0f4e0f0; PROF=1 NOSTATS=1, model core flycast-model-keep2, one run each)
+
+Per update Dragon Road / Eggmanland: 120 / 150 batches and 2,630 / 3,420 vertices enter `near_batch`, `cut` gets 66 / 190 triangles, of which 54 / 170 cross the near plane; `planes` 151 / 140 calls.
+
+| ms per update (cycles x 1.14) | DR before | after | EGB before | after |
+|---|---|---|---|---|
+| near_batch | 1.08 | 0.61 | 1.51 | 0.85 |
+| dc_near_m | 0.67 | 0.56 | 0.86 | 0.74 |
+| cut | 0.47 | 0.44 | 1.38 | 1.37 |
+| planes + dc_near_p | 1.01 | 0.70 | 0.94 | 0.66 |
+| inwin | 0.20 | 0.17 | 0.28 | 0.25 |
+| dc_skin_n | 1.18 | 0.79 | 1.08 | 0.76 |
+| sum | 4.61 | 3.27 | 6.05 | 4.63 |
+
+ab.py, busy: DR mean -3.45 +- 2.02, median -2.00; EGB mean -2.44 +- 2.18, median -2.77. Only -1.3 / -1.4 is in the functions changed; the rest has not been traced
+(dc_strip_run, not changed, is 0.4-0.5 lower, mostly D-cache: placement, not a gain to count on). The rewrite of `cut` gained nothing in the scenes.
