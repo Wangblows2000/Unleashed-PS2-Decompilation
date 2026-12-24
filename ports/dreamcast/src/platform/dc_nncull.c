@@ -27,12 +27,13 @@
  * So a model is drawn whole or not at all, small ones go first, and nothing of a cut one is set up. Distance in a
  * straight line: it does not change when the camera turns. A lens longer than the play camera's (cutscenes, p11 >
  * NC_DIST_P11) sees farther by the same factor; a wider one (boost) changes nothing. One rule for every stage.
- * CStageChip owns course, scenery and sky; enemies, rings, springs, gates, characters and effects have classes of
- * their own and are never cut. Grind rails are part of course models: in the rule, in view from 200 units + 2 radii
+ * CStageChip owns course, scenery and sky; enemies, rings, springs and gates have classes of their own: "Small
+ * objects" below; characters and effects are never cut. Grind rails are part of course models: in the rule, in view from 200 units + 2 radii
  * on. Not touched: the node walk below, and the chip's own test 0x1139B0 (sphere at chip + 0x160):
  * it runs before a sky model is moved to the camera, and "outside" there keeps it from being moved. */
 #include <stdint.h>
 #include <math.h>
+#include <string.h>
 
 #define NC_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define NC_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
@@ -127,11 +128,70 @@ NC_INLINE int nc_past(nc_v3 p, float r) {
     if (p11 > NC_DIST_P11) lim *= p11 * (1.0f / NC_DIST_P11);
     return p.x * p.x + p.y * p.y + p.z * p.z > lim * lim;
 }
+/* ---- Small objects ----
+ * Enemies and gimmicks (owner class Enm* / Gim* / StaticGim*, by its RTTI name) in play (mode 4, day and night) are not drawn while the
+ * whole owner is under NC_OBJ_PX pixels in radius on the 640 x 480 picture (rings NC_RING_PX): the game's own object test says
+ * "outside", as it does for one beside the picture, so nothing of it is set up. Never cut nearer than NC_SEEN units (1.5 s ahead at boost
+ * speed, 77 units/s): what the player has to see in time is there whatever its size. The whole owner: the sphere around all models it
+ * tested in the last picture (in the view or not; a wheel's cabins, a rope's links), at the distance of the nearest one, so it is drawn whole or not at all.
+ * An owner without a last picture is drawn. Back in at 1 / NC_IN of the distance it left at, so that nothing flickers; rings have no
+ * identity from one picture to the next (their matrices are listed anew, those in view only): one limit, no hold. Characters, bosses,
+ * the HUD's models, every other class and every other mode: untouched. */
+#define NC_OBJ_PX  3.0f
+#define NC_RING_PX 1.5f
+#define NC_IN      1.2f
+#define NC_SEEN    116.0f
+#define NC_GMODE   0x0087099Cu
+uint32_t dc_nncull_own;       /* the owner whose displayer draw runs */
+uint32_t dc_nncull_small;     /* objects not drawn for their size (report) */
+static uint32_t nc_scope;     /* the object under test in 0x5169E0 / 0x516B50 */
+uint32_t dc_nncull_pic;       /* counts pictures (dc_gfx_policy.c frame_tick) */
+typedef struct { uint32_t own, pic, out; nc_v3 p; float r, d2; } nc_own_t;   /* p: its first model in this picture; r: sphere around p; d2: nearest */
+static nc_own_t nc_owns[128];   /* hashed: two owners in one place are both drawn */
+static int nc_small_class(uint32_t own) {
+    if (NC_W(NC_GMODE) != 4 || own < 0x00100000u || own >= 0x02000000u) return 0;
+    const uint32_t vt = NC_W(own + 0x1C);
+    if (vt < 0x006FF200u || vt >= 0x02000000u || (vt & 3)) return 0;
+    const uint32_t ti = NC_W(vt);
+    if (ti < 0x006FF200u || ti >= 0x02000000u || (ti & 3)) return 0;
+    const char *s = (const char *)(uintptr_t)NC_W(ti);
+    if ((uint32_t)(uintptr_t)s - 0x006FF200u >= 0x01900E00u) return 0;
+    if (!strncmp(s, "Static", 6)) s += 6;
+    return (!strncmp(s, "Enm", 3) && strncmp(s + 3, "DarkGaia", 8)) || !strncmp(s, "Gim", 3);
+}
+/* the distance from which a sphere of radius r is under px pixels in radius, not below NC_SEEN */
+NC_INLINE float nc_small_at(float r, float px) {
+    const float d = r * NC_F(NC_PROJ11) * 240.0f / px;
+    return d < NC_SEEN ? NC_SEEN : d;
+}
+/* a model of dc_nncull_own, its sphere p, r in view space: 1 = the owner is not drawn in this picture */
+static int nc_small(nc_v3 p, float r) {
+    nc_own_t *const e = &nc_owns[dc_nncull_own * 2654435761u >> 25];
+    const float d2 = p.x * p.x + p.y * p.y + p.z * p.z;
+    const uint32_t age = dc_nncull_pic - e->pic;
+    if (e->own == dc_nncull_own && age == 0) {
+        const float x = p.x - e->p.x, y = p.y - e->p.y, z = p.z - e->p.z, s = sqrtf(x * x + y * y + z * z) + r;
+        if (s > e->r) e->r = s;
+        if (d2 < e->d2) e->d2 = d2;
+        return (int)e->out;
+    }
+    if (e->own == dc_nncull_own && age == 1) {
+        const float in = nc_small_at(e->r, NC_OBJ_PX * NC_IN), lim = e->out ? in : in * NC_IN;
+        e->out = e->d2 > lim * lim;
+    } else e->out = 0;
+    e->own = dc_nncull_own; e->pic = dc_nncull_pic; e->p = p; e->r = r; e->d2 = d2;
+    return (int)e->out;
+}
 uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) {
     const nc_v3 p = nc_centre(NC_P(a0), NC_P(a1));
     const uint32_t v = nc_sphere(p, r);
     if (dc_nncull_chip && v != 0x10 && a0 != dc_nncull_chip + 0x160u && NC_W(NC_MODE) != 1 && nc_past(p, r)) {
         dc_nncull_dist++;
+        return 0x10;
+    }
+    if (nc_scope == a0 && !dc_nncull_chip && NC_W(NC_MODE) != 1 && nc_small_class(dc_nncull_own)
+        && nc_small(p, r) && v != 0x10) {
+        dc_nncull_small++;
         return 0x10;
     }
     return v;
@@ -258,7 +318,9 @@ uint32_t __wrap_func_005169E0(uint32_t a0, uint32_t a1) {
     }
     const float sc = NC_F(a0 + 0xC);
     if (0.0f == sc) return 0;
+    nc_scope = a0;
     const uint32_t r = __wrap_func_005160C0(a0, m, sc * __wrap_func_00516C70(m));
+    nc_scope = 0;
     return (r & 0x10 ? r | 1 : r) & 3;
 }
 
@@ -289,4 +351,33 @@ uint32_t __wrap_func_005325B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
         __wrap_func_005165D0(a0, nodes, (uint32_t)i, m, a3, scale);
     }
     return 0;
+}
+
+extern uint32_t __real_func_00516B50(uint32_t, uint32_t, uint32_t, float) __attribute__((weak));
+uint32_t __wrap_func_00516B50(uint32_t a0, uint32_t a1, uint32_t a2, float f12) {
+    nc_scope = a0;
+    const uint32_t r = __real_func_00516B50(a0, a1, a2, f12);
+    nc_scope = 0;
+    return r;
+}
+
+/* func_005339B0 (object, matrix pointers, node status, mask, flags, count, repeat): every mesh set of the object once per instance; its only
+ * caller is StaticGimRing's draw. The rings too small to see leave the list; the others keep their order. */
+extern uint32_t __real_func_005339B0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) __attribute__((weak));
+uint32_t __wrap_func_005339B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2) {
+    if (a2 || (int32_t)t1 <= 0 || t1 > 512 || NC_W(NC_GMODE) != 4 || NC_W(NC_MODE) == 1) return __real_func_005339B0(a0, a1, a2, a3, t0, t1, t2);
+#ifdef __sh__
+    uint32_t l[t1];
+#else
+    static uint32_t l[512];   /* host test: an address below 4 GB */
+#endif
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < t1; i++) {
+        const uint32_t m = NC_W(a1 + 4 * i);
+        const nc_v3 p = nc_centre(NC_P(a0), NC_P(m));
+        const float lim = nc_small_at(NC_F(a0 + 0xC) * __wrap_func_00516C70(m), NC_RING_PX);
+        if (p.x * p.x + p.y * p.y + p.z * p.z > lim * lim) dc_nncull_small++;
+        else l[n++] = m;
+    }
+    return n ? __real_func_005339B0(a0, (uint32_t)(uintptr_t)l, 0, a3, t0, n, t2) : 0;
 }
