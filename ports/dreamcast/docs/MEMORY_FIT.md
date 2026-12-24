@@ -1750,3 +1750,14 @@ after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against
 - CPU-cached access to VRAM, if VRAM-backed heap pages are pursued.
 - CPU 64-bit read / write cost of VRAM for the compressed store (section 20; emulator ~270 us per 64 KiB), and its
   contention with PVR rendering.
+
+## KOS heap low point and image size (hw-pin, 2026-12-24)
+- The ANON pool takes whole 64 KiB frames of what is free above PSHEAP_RESERVE_ANON at psmem init. So the KOS low-water is
+  reserve - demand + (free before - reserve) mod 64 KiB: with every change of the image it jumps within 64 KiB, and says
+  nothing about a saving. c18q: "free before 11968, pool 11456, reserve 512", remainder 0: 43 KiB, 18 in story_pause.
+- Reserve 512 -> 560 KiB: at least 66 KiB in story_pause, the largest demand known (494 KiB), whatever the image does.
+- What the image grows by comes out of the pool, one frame when a 64 KiB step is crossed. END_LIMIT (Makefile, checked by
+  tools/place.py after each release link) is the highest _end that keeps the pool at 11,456 KiB with this reserve.
+- Image, release profile, same sources: _end 8c296b50 (69b45587f) -> 8c283530: listed functions' empty slots filled, .bss
+  alignment padding used (.holebss), KOS romdisk / ramdisk / urandom / vmu file systems and fs_pty out (they alone linked
+  newlib's sscanf, strtod, localtime), scratch of skin_run and skin_two shared (docs/SH4_PERF.md "Placement").

@@ -396,14 +396,14 @@ build/obj/mem/dc_fileorder.o: build/file_order.inc
 
 # sizes of the native functions and objects for text_order.txt's fixed slots; written only when one changed, so an edit that
 # keeps them does not make the split again
-build/native_secs.txt: $(OBJS) $(VU1_OBJS) $(VU0_OBJS) tools/place.py
+build/native_secs.txt: $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/wide_ind.o tools/place.py
 	python3 tools/place.py secs $@ $(filter %.o %.a,$^) $(KOS_BASE)/lib/dreamcast/libkallisti.a $(wildcard $(shell sh-elf-gcc -m4-single -ml -print-file-name=libc.a))
 build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
 comma := ,
 # highest _end of a release-profile game ELF: a merge that passes it fails here instead of in play (docs/MEMORY_FIT.md "KOS heap"); other profiles only print it
-END_LIMIT = 8c290000
+END_LIMIT = 8c287000
 PLACECHECK = python3 tools/place.py check $@ build/cold.placed $(1) $(if $(filter 1,$(PROF) $(DIAG) $(BENCH)),,$(END_LIMIT))
 # cold.hot.ld (.hotdata: the placed .data / .rodata objects) as the script in front, the KOS script with .cold as the default one
 COLD_LDF = KOS_LDFLAGS="$(subst -T$(KOS_BASE)/utils/ldscripts/shlelf.xc,-Wl$(comma)-dT$(comma)$(abspath build/cold.ld) -Wl$(comma)-T$(comma)$(abspath build/cold.hot.ld),$(KOS_LDFLAGS))"
