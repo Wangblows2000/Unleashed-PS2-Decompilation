@@ -656,14 +656,40 @@ static inline __attribute__((always_inline)) uint32_t gf_tree_next(uint32_t i) {
     while (r = S32(i + 8) & ~1u, i != S32(r)) i = r;
     return r;
 }
+/* dc_gf_timers: 0 when no owner of the tree has a timer; the walk (~680 owners) then reads and changes nothing that
+ * matters. A timer gets into a list only in func_0010BFA0 (one list insert, func_0010C9A0, one caller), an owner into the
+ * tree only in func_00109F00 (main code, and code overlays: tools/overlays.py links their calls to the wrap): both set
+ * it. The walk clears it first and sets it again for every list it finds in use.
+ * Set after the insert as well as before: a walk on another thread between the first store and the insert finds the
+ * list still empty and clears it. */
+volatile uint32_t dc_gf_timers = 1;
+#ifdef __sh__
+uint32_t __real_func_0010BFA0(GF_ARGS);
+uint32_t __wrap_func_0010BFA0(GF_ARGS) {
+    dc_gf_timers = 1;
+    const uint32_t r = __real_func_0010BFA0(a0, a1, GF_REST);
+    dc_gf_timers = 1;
+    return r;
+}
+uint32_t __real_func_00109F00(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_00109F00(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    dc_gf_timers = 1;
+    const uint32_t r = __real_func_00109F00(a0, a1, a2, a3);
+    dc_gf_timers = 1;
+    return r;
+}
+#endif
 uint32_t __wrap_func_00109E00(GF_ARGS) {
-    if (!S32(a0)) return 0;
+    if (!S32(a0) || !dc_gf_timers) return 0;
+    dc_gf_timers = 0;
     const uint32_t e = a0 + 4;
     for (uint32_t i = S32(a0 + 0xC), nx; i != e; i = nx) {
         const uint32_t o = S32(i + 0x10);
         nx = gf_tree_next(i);   /* before the owner's work, so that the next owner's line comes in meanwhile */
         if (nx != e) __builtin_prefetch((const void *)(uintptr_t)S32(nx + 0x10));
-        if (!*(volatile uint8_t *)(uintptr_t)o && S32(o + 0x1C)) {
+        if (!S32(o + 0x1C)) continue;
+        dc_gf_timers = 1;
+        if (!*(volatile uint8_t *)(uintptr_t)o) {
             const uint32_t le = o + 0x20;
             uint32_t n = S32(o + 0x24);
             while (n != le && !(GF_F32(n + 8) - f12 <= 0.0f)) n = S32(n + 4);
@@ -1004,9 +1030,11 @@ uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     for (int32_t i = 0; i < (int32_t)S32(a0 + 0x24); i++) {
         const uint32_t l = S32(a0 + 0x28) + 16 * i, m = S32(a3 + 4) + 16 * i;
         for (int32_t j = 0; j < (int32_t)S32(l); j++) {
-            const uint32_t cast = S32(S32(l + 4) + 4 * j), node = S32(m + 4) + 0x144 * j;
+            const uint32_t node = S32(m + 4) + 0x144 * j;
             __builtin_prefetch((const void *)(uintptr_t)(node + 0x144 + 0x20));   /* the next node: ~650 an update, most idle */
-            if (!S32(cast + 8) || S32(node + 0x20) || !S32(node + 0x140)) continue;
+            if (S32(node + 0x20)) continue;   /* the node's own words first: 6 of 7 end here, its cast is another miss */
+            const uint32_t cast = S32(S32(l + 4) + 4 * j);
+            if (!S32(cast + 8) || !S32(node + 0x140)) continue;
             const uint32_t kind = S32(cast + 4);
             if (kind == 2) func_0028C400(a0, cast, a1, a2, node);
             else if (kind == 1) func_0028C2D0(a0, cast, a1, node);
@@ -1113,12 +1141,14 @@ uint32_t __wrap_func_00525A30(uint32_t a0, uint32_t a1, uint32_t a2, float f12) 
         *(volatile uint64_t *)(uintptr_t)tg = nl | (0x4000ull << 32) | (prim << 47) | (0x30000000ull << 32);
         *(volatile uint64_t *)(uintptr_t)(tg + 8) = 0x412;
         for (int32_t i = 0; i < (int32_t)a2; i++, a1 += 20, t0 += 48) {
+            __builtin_prefetch((const void *)(uintptr_t)(t0 + 48));   /* the two lines the next point is written to */
             const uint32_t c = S32(a1 + 8), s = S32(a1 + 12), t = S32(a1 + 16);
             if (c != last) {
                 last = c;
                 c0 = ((c >> 24) + 1) >> 1; c1 = (((c >> 16) & 0xFF) + 1) >> 1; c2 = (((c >> 8) & 0xFF) + 1) >> 1; c3 = ((c & 0xFF) + 1) >> 1;
             }
             const uint32_t x = gf_cvt_u(ox + F32M(a1) * sx), y = gf_cvt_u(oy + F32M(a1 + 4) * sy);
+            __builtin_prefetch((const void *)(uintptr_t)(t0 + 80));
             S32(t0) = s; S32(t0 + 4) = t; S32(t0 + 8) = 0x3F800000u;
             S32(t0 + 16) = c0; S32(t0 + 20) = c1; S32(t0 + 24) = c2; S32(t0 + 28) = c3;
             S32(t0 + 32) = x; S32(t0 + 36) = y; S32(t0 + 40) = z; S32(t0 + 44) = 0;
