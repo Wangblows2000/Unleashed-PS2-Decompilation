@@ -39,9 +39,9 @@ def rd(f):
 (a, x), (b, y) = rd(sys.argv[1]), rd(sys.argv[2]); N = 'less clip cull cullser table lowest range window seen reads close last regs orth turn prim fog scene list room'.split(); bad = not x
 for i, n in enumerate(N):
     f = [sum(p != q for p, q in zip(a.get(k, []), b.get(k, []))) + abs(len(a.get(k, [])) - len(b.get(k, []))) for k in range(16 * i, 16 * i + 16)]
-    ok = sum(f[:12]) > 0 and not sum(f[14:]); bad |= not ok
+    ok = sum(f[:12]) > 0 and (not sum(f[14:]) or (n == 'room' and not y)); bad |= not ok
     print('run_eq: %-8s %5d lines differ, as it was again: %d: %s' % (n, sum(f[:12]), sum(f[14:]), 'fails as it must' if ok else 'NOT SHOWN' if not sum(f[:12]) else 'STAYS'))
-if not y: print('run_eq: the broken run did not end')
+if not y: end = max(b, default=0) < 16 * (len(N) - 1); bad |= end; print('run_eq: the broken run ended in frame %d%s' % (max(b, default=0), '' if end else ': lists over the pool (room), as it must'))
 sys.exit(bad)
 P
   ;;

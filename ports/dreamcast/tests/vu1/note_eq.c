@@ -10,9 +10,6 @@
 #endif
 #include VU1_C
 #include <math.h>
-#include <setjmp.h>
-#include <signal.h>
-#include <sys/time.h>
 #include "strip_part.h"
 #include <sys/mman.h>
 float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i; uint32_t dc_vu0_vi[32]; const dc_vu1_prog_t dc_vu0_progs[1]; const unsigned dc_vu0_nprogs = 0;
@@ -65,13 +62,15 @@ static void good(void) {
 }
 #define EQ(a, b) eq((const float *)&(a), (const float *)&(b), sizeof(a) / 4)
 static int eq(const float *a, const float *b, size_t n) { for (; n--; a++, b++) if (*a != *b && !(*a != *a || *b != *b)) return 0; return 1; }   /* (+0 == -0: the no-clip init adds zeros; NaN, which no VU has: a garbage batch wrote over a constant) */
+/* the skinned programs without the clip library (dc_strip.h DC_STRIP_SKNC) */
+static uint32_t SKNC(const uint32_t key) { return key == 0x9e9caa29u ? DC_STRIP_SKIN2 | DC_STRIP_SKNC : key == 0xa653623fu ? DC_STRIP_SKIN1 | DC_STRIP_SKNC : key == 0x45490daeu ? DC_STRIP_SKINC2 | DC_STRIP_SKNC : key == 0x6d14ad84u ? DC_STRIP_SKINC1 | DC_STRIP_SKNC : 0; }
 /* rows() asked first, with the init noted; then the registers */
 static void rows_check(const uint32_t key) {
     uint32_t fam = key == 0x6acba9e3u ? 1 : key == 0xc7a466dau ? 2 : key == 0x51e3322au ? 3 | 8 : key == 0x3c86d23cu ? 4 | 8 : key == 0xdb955cfau ? 1 | 8 : key == 0xfa46111fu ? 1 | 8 | 32
         : key == 0x41493c4eu ? 2 | 8 : key == 0x5914e443u ? 2 | 8 | 32 : key == 0x3948d9adu ? 1 | 8 | 16 : key == 0x45920168u ? 1 | 8 | 16 | 32
-        : key == 0x7b747471u ? 2 | 8 | 16 : key == 0x61ab6261u ? 2 | 8 | 16 | 32 : 0;
+        : key == 0x7b747471u ? 2 | 8 | 16 : key == 0x61ab6261u ? 2 | 8 | 16 | 32 : SKNC(key);
     if (!fam) { dc_vu1_sync(); return; }
-    if ((fam & 7) >= DC_STRIP_SKIN2) fam &= ~8u;
+    if ((fam & 7) >= DC_STRIP_SKIN2) fam &= ~(uint32_t)DC_STRIP_LIT;
     if (!STALE(&dc_vu1, fam)) { dc_vu1_sync(); return; }                       /* (as dc_strip_run: the rows there are taken) */
     const int r = rows(&dc_vu1, fam);
     memcpy(&S1, &S, sizeof S); memcpy(&SL1, &SL, sizeof SL);
@@ -81,12 +80,12 @@ static void rows_check(const uint32_t key) {
     n_rows++;
     int ok = o && EQ(S.R, S1.R) && EQ(S.uv, S1.uv) && EQ(S.k.fa, S1.k.fa) && EQ(S.fb, S1.fb) && S.lo == S1.lo && S.hi == S1.hi && S.cull == S1.cull && S.orth == S1.orth;
     if (fam & DC_STRIP_ENV) ok = ok && EQ(S.E, S1.E);
-    if ((fam & DC_STRIP_LIT) || (fam & 7) >= DC_STRIP_SKIN2) ok = ok && EQ(SL.L, SL1.L) && EQ(SL.C, SL1.C) && SL.a == SL1.a;
+    if ((fam & DC_STRIP_LIT) || (fam & 7) == DC_STRIP_SKIN2 || (fam & 7) == DC_STRIP_SKIN1) ok = ok && EQ(SL.L, SL1.L) && EQ(SL.C, SL1.C) && SL.a == SL1.a;
     if (fam & DC_STRIP_LIT) ok = ok && EQ(SL.N, SL1.N);
     n_rowbad += (uint32_t)!ok;
     memcpy(&S, &S1, sizeof S); memcpy(&SL, &SL1, sizeof SL);
 }
-static const struct { uint32_t key, cont; } conts[] = { { 0xc7a466dau, 96 }, { 0xd8dd38e2u, 96 }, { 0x41493c4eu, 110 }, { 0x5914e443u, 112 }, { 0x51e3322au, 196 }, { 0x3c86d23cu, 170 },
+static const struct { uint32_t key, cont; } conts[] = { { 0x9e9caa29u, 146 }, { 0xa653623fu, 124 }, { 0x45490daeu, 136 }, { 0x6d14ad84u, 115 }, { 0xc7a466dau, 96 }, { 0xd8dd38e2u, 96 }, { 0x41493c4eu, 110 }, { 0x5914e443u, 112 }, { 0x51e3322au, 196 }, { 0x3c86d23cu, 170 },
     { 0x6acba9e3u, 93 }, { 0xc515657bu, 93 }, { 0xdb955cfau, 96 }, { 0xfa46111fu, 98 }, { 0x3948d9adu, 107 }, { 0x45920168u, 110 }, { 0x95a108bbu, 187 }, { 0xbca5ca92u, 187 }, { 0x03863a48u, 191 }, { 0x1ff34e24u, 191 }, { 0x7b747471u, 120 }, { 0x61ab6261u, 120 } };
 /* what is left where the strips took a batch (dc_nnmesh_run, dc_strip_run) */
 static void strips_took(const uint32_t key) {
@@ -156,11 +155,8 @@ static uint32_t walk(const uint32_t *p, const int load) {   /* number of MPG cod
     return c;
 }
 #define CLIP_LIB ((const uint32_t *)0x702700)
-static sigjmp_buf jb;
 static uint32_t keep[offsetof(dc_vu1_t, mem) / 4];
-static void late_sig(int x) { (void)x; siglongjmp(jb, 1); }
-static void limit(const int ms) { const struct itimerval t = { { 0, 0 }, { 0, ms * 1000 } }; setitimer(ITIMER_VIRTUAL, &t, NULL); }
-/* the hash of one run (0: no end); j: the register state; same: VF9-12 equal in both */
+/* the hash of one run (every program ends, whatever its data: no time limit, which would make the result depend on the load of the machine); j: the register state; same: VF9-12 equal in both */
 static uint32_t live1(const uint32_t *const p, const uint32_t seed, const int j, const int same) {
     rs = seed; nout = 0; dc_vu1_init(); memset(&dc_vu1, 0, sizeof dc_vu1); dc_vu1_native_on = (int)(seed & 1); dc_vu1_kgen += 5;
     memset(note_k, 1, sizeof note_k);
@@ -179,31 +175,27 @@ static uint32_t live1(const uint32_t *const p, const uint32_t seed, const int j,
     m[504].u[0] = 0x8001; m[504].u[1] = 0x10000000u; m[504].u[2] = 0xE; m[504].u[3] = 0; m[505].u[0] = 0x55; m[505].u[1] = 0; m[505].u[2] = 0x1B; m[505].u[3] = 0;
     const uint32_t w[4] = { 0x03000000u, 0x02000000u | 512, 0x14000000u, 0 };
     prm = 0; h = 2166136261u; batch_mem();
-    if (sigsetjmp(jb, 1)) return 0;                               /* (loops on data that is none of its own) */
-    limit(100);
     if (dc_vu1_packet(w, 1, &cl, &wl) != DC_PKT_INIT) abort();
     for (int b = 0; b < 2; b++) { batch_mem(); dc_vu1_vifcode(0x17000000u, NULL, 0); }
     dc_vu1_sync(); hw(dc_vu1.mem, sizeof dc_vu1.mem); hw(&dc_vu1.tpc, 4); hw(&prm, 4);
-    limit(0);
-    return h ? h : 1;
+    return h;
 }
+static uint32_t live_seed = 78;
 static uint32_t live(void) {
-    uint32_t dep = 0, endless = 0, ran = 0, saved = 0, never = 0; signal(SIGVTALRM, late_sig);
+    uint32_t dep = 0, ran = 0, saved = 0;
     for (uint32_t i = 0; i < np + nmp; i++) {
-        const uint32_t *const p = i < np ? pr[i] : mp[i - np]; uint32_t ok = 0;
+        const uint32_t *const p = i < np ? pr[i] : mp[i - np];
         if (p[7] & 0x7FF) continue;                               /* a later part or the library */
         for (uint32_t s = 0; s < 6; s++) {
-            const uint32_t seed = 78 + s * 31 + i * 1014, a = live1(p, seed, 0, 0), b = a ? live1(p, seed, 1, 0) : 0;
-            if (!a || !b) { endless++; continue; }
-            ran++; ok++;
+            const uint32_t seed = live_seed + s * 31 + i * 1014, a = live1(p, seed, 0, 0), b = live1(p, seed, 1, 0);
+            ran++;
             if (a == b) continue;
             if (live1(p, seed, 1, 1) == a) { saved++; continue; }
             printf("live: program %08lx (seed %u) depends on registers from before its init\n", (unsigned long)dc_vu1_progs[prog_at(0)].key, s); dep++;
         }
-        if (!ok) { never++; printf("live: program %08lx: no run ended\n", (unsigned long)hash_chunk(0, p + 8, 2 * (p[7] >> 16 & 0xFF ? p[7] >> 16 & 0xFF : 256))); }
     }
-    printf("live: %u programs of one part, %u of more; %u pairs of runs, %u without an end; %u depend on older registers, %u more in the clip library's copy of VF9-12 only; %u programs never ended\n",
-           np, nmp, ran, endless, dep, saved, never);
+    printf("live: %u programs of one part, %u of more; %u pairs of runs; %u depend on older registers, %u more in the clip library's copy of VF9-12 only\n",
+           np, nmp, ran, dep, saved);
     return dep;
 }
 static void pass(const int note, const uint32_t seed) {
@@ -252,7 +244,7 @@ static void pass(const int note, const uint32_t seed) {
                 n_late += (uint32_t)note;
             }
             if (note && late && took) rows_check(key);  /* rows asked for after the change: none, or the old constants' */
-            if (kind == 2 || q == 3) { dc_vu1_sync(); snap(); continue; }   /* (skinned: a batch needs its bones; the registers say it) */
+            if (kind == 2 || SKNC(key) || q == 3) { dc_vu1_sync(); snap(); continue; }   /* (skinned: a batch needs its bones; the registers say it) */
             if (q == 4) for (uint32_t b = 0; b < nb; b++) sd_batch(note, key == 0x41493c4eu || key == 0x5914e443u || key == 0x3948d9adu || key == 0x45920168u || kind >= 4);
             else for (uint32_t b = 0; b < nb; b++) { batch_mem(); dc_vu1_vifcode(0x17000000u, NULL, 0); }
             n_batch += (uint32_t)note; if (took) n_after += (uint32_t)note;
@@ -296,6 +288,7 @@ int main(int c, char **v) {
     }
     for (uint32_t a = 0x6FF200; a < 0x818000 && nmp < 64; a += 16) { const uint32_t *p = (const uint32_t *)(uintptr_t)a; if (p[7] >> 24 == 0x4A && walk(p, 0) > 1) mp[nmp++] = p; }
     sets_find();
+    if (c > 3) { live_seed = strtoul(v[3], NULL, 0); return live() != 0; }     /* note_eq IMAGE live SEED: that part alone */
     for (int k = 0; k < 6; k++) { unsigned q = 0; for (size_t i = 0; i < sizeof sets[k]; i++) q += sets[k][i]; printf("init %d sets %u register words\n", k, q); }
     static uint32_t o2[1 << 20]; uint32_t bad = 0, n = 0;
     for (uint32_t s = 1; s <= 8; s++) {

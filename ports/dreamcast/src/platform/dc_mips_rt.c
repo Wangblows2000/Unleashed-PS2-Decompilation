@@ -344,6 +344,7 @@ void dc_watchdog_start(void) {
 volatile uint32_t dc_trace[32];
 volatile uint32_t dc_trace_i;
 uint32_t dc_ee_sa;   /* EE SA register (mtsab/mtsah/mtsa, read by qfsrv; mips2c) */
+uint64_t dc_mips_qarg[2];          /* the 128-bit register argument of a call (tools/mips2c.py QARG) */
 volatile uint32_t dc_mips_argsp;   /* caller sp at the last translated call: EE stack arguments 9+ (mips2c) */
 static irq_cb_t dc_prev_fault[0x200 / 0x20];
 /* Diagnostics are emitted as one complete line: IRQ/exception context -> dbgio (lock-free there),

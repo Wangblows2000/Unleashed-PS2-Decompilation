@@ -157,7 +157,7 @@ class UnitCC:
             self.connecting = False; self.cv.notify_all()
     def extra_threads(self): return self.max_remote if self.deck else 0   # workers that wait on Deck slots
     def _flags(self, cmd):   # PCH flags: the unit's without -c and -D (no system header reads FAMILY_INSTANCE; GCC
-        return [c for c in cmd[1:-3] if c != '-c' and not c.startswith('-D')]   # rejects a PCH a -D macro would change)
+        return [c for c in cmd[1:-3] if c != '-c' and not c.startswith(('-D', '-fplugin'))]   # rejects a PCH a -D macro would change; blkpack.so acts on RTL only)
     def _pch_key(self, flags): return hashlib.sha1(('\0'.join([self.cc] + flags) + '\0' + self.hdr).encode()).hexdigest()[:16]
     def _local_pch(self, flags):
         """-> header path whose .gch matches these flags, or None (built once per run per flag set)."""
@@ -213,7 +213,7 @@ class UnitCC:
             else: where.free += 1
             self.cv.notify_all()
     def compile(self, cmd, txt):
-        ok = self.eligible(cmd, txt); where = self._take(ok)
+        ok = self.eligible(cmd, txt); where = self._take(ok and not any(c.startswith('-fplugin') for c in cmd))   # no plugins on the Deck side
         if where != 'local':
             try: r = self._deck(where, cmd, txt)
             finally: self._give(where)

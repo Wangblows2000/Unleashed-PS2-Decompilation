@@ -12,6 +12,9 @@
 #   slice  slices of at most 60 vertices (dc_strip.c SLICE_V): stripbench on every two-layer corpus must PASS
 #   early  every run of a skinned two-layer mesh ends after two batches (as at the near plane): stripbench on mesh_corpus.py --state 3 must PASS with SBFLAGS=-DSB_REFUSED
 #   vcol   a skinned mesh's vertex colours (flags 0x12, 0x32) with 8 / 255 of green changed    stripbench on mesh_corpus.py --flags 0x12,0x32: green
+#   nlayer a skinned batch at the near plane: another triangle dropped in the second layer      stripbench on mesh_corpus.py --state 1 --bones-seed 7 --dist 0.6: strips with one layer
+#   nstart the same: its strips' starts forgotten                stripbench on mesh_corpus.py --flags 0x11,0x31 --bones-seed 7 --dist 0.6: pixels
+#   nturn  the same: its odd triangles not turned                the same corpus through vmc_cull.py: pixels
 set -e
 cd "$(dirname "$0")/../.."
 D=build-vu1/sb/src_$1; rm -rf $D; mkdir -p $D; cp src/platform/*.[chS] $D/ 2>/dev/null || cp src/platform/*.[ch] $D/
@@ -35,6 +38,9 @@ slice) e dc_strip.c 's/SLICE_V = (8 \* 128 - 16 - SLICE_X) \/ 2/SLICE_V = 60/'
        e dc_strip.c 's/enum { MOST = 184 };/enum { MOST = 60 };/' ;;
 early) e dc_strip.c '/^NI uint32_t skin_two/,/^}/s/^        const uint32_t n = ns\[i\] >> 26, x1 = /        if (i == 2) break;\n&/' ;;
 vcol) e dc_strip.c 's/\*q = (dc_nm1_sk_col(s) & cm) | cc;/*q = ((dc_nm1_sk_col(s) \& cm) | cc) ^ 0x800;/' ;;
-*) echo "stripbreak: attr, watch, guard, cap2, q, late, part, slice, depth, early or vcol"; exit 1 ;;
+nlayer) e dc_strip.c 's/m = skin_keep(o2, dr, /m = skin_keep(o2, dr \& (dr - 1) ? dr \& (dr - 1) : dr, /' ;;
+nstart) e dc_strip.c 's/ & ~(starts >> 1 | starts >> 2);       \/\* (n <= 26/;       \/* (n <= 26/' ;;
+nturn) e dc_strip.c 's/t = odd & (i - /t = 0 \& (i - /' ;;
+*) echo "stripbreak: attr, watch, guard, cap2, q, late, part, slice, depth, early, vcol, nlayer, nstart or nturn"; exit 1 ;;
 esac
 echo $D

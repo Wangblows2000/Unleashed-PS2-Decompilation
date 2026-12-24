@@ -6,6 +6,7 @@
  * This file holds gs_pvr.c, for its statics. */
 #ifdef RUN_BREAK        /* tests/pvr/run_break.sh: RUN_BREAK parts broken one after the other, 12 frames each, then 4 as they are */
 static int brk;
+#define READS (brk == 10 ? 3 : 0)
 #define RUN_FRAMES (16 * RUN_BREAK)
 #endif
 #include "gs_pvr.c"
@@ -29,6 +30,9 @@ static void flush(void) { if (pq) dc_gs_gif_stream(gp, pq); pq = 0; }
 static void ad1(uint32_t reg, uint64_t v) { qw(1 | (1ull << 60), 0xE); qw(v, reg); }
 static uint32_t rr, rs2;
 static uint32_t rn(uint32_t n) { rr ^= rr << 13; rr ^= rr >> 17; rr ^= rr << 5; return rr % n; }
+#ifndef READS
+#define READS 0
+#endif
 #define N_(p) ((p)[0] >> 29 == 4 ? 4 : 8)   /* (a header's words 4 to 7 are not the PVR's: an address of the program's) */
 #define FNV(h, x) (((h) ^ (uint32_t)(x)) * 16777619u)
 
@@ -91,7 +95,7 @@ static void state(void) {
     case 0: { static const uint64_t A[4] = { 0x44, 0x48, 0x64 | 0x60ull << 32, 0x68 | 0x20ull << 32 }; ad1(0x42, A[rn(4)]); } break;
     case 1: { static const uint8_t R[5] = { 0, 1, 64, 128, 200 }; const uint32_t zt = 1 + rn(3), a = rn(3);       /* off, GEQUAL (its reference), GREATER */
               ad1(0x47, (a ? 1u | (4u + a) << 1 | (uint32_t)R[rn(5)] << 4 : 0u) | 1ull << 16 | (uint64_t)zt << 17); } break;
-    case 2: if (rn(5) == 0) { ad1(0x06, (rn(3) ? 4480ull : 0ull) | (10ull << 14) | (10ull << 26) | (9ull << 30) | (uint64_t)rn(2) << 34); break; }   /* the other target's picture, or its own */
+    case 2: if (rn(5 - READS) == 0) { ad1(0x06, (rn(3) ? 4480ull : 0ull) | (10ull << 14) | (10ull << 26) | (9ull << 30) | (uint64_t)rn(2) << 34); break; }   /* the other target's picture, or its own */
             ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | (uint64_t)(rn(4) != 0) << 34 | (uint64_t)(rn(4) == 0) << 35); break;
     case 3: { const uint32_t x = 32 * rn(10), y = 32 * rn(7), f = rn(2); ad1(0x40, f ? (639ull << 16) | (447ull << 48) : x | (uint64_t)(x + 200) << 16 | (uint64_t)y << 32 | (uint64_t)(y + 150) << 48); } break;
     case 4: ad1(0x4E, 280 | (1ull << 24) | (uint64_t)(rn(3) == 0) << 32); break;
@@ -136,7 +140,7 @@ static void line(int f, uint32_t i, uint32_t key) {
         if (l == 0 && f * 1000 + (int)i <= RUN_DUMP) printf("RD vn %d open %d last %08lx on %d end %lu list %d\n", vn, strip_open, strip_open ? (unsigned long)strip_last[0] : 0ul, vb.on, (unsigned long)vq_end, vq_list);
 #endif
         if (wsent == nsent && ta_cnt[l] >= was[l]) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = ta_entry(l, j); if (again(hd[l], p)) { if (twice[l] < 2048) tw[l][twice[l]++] = (uint16_t)j; ntwice++; continue; } e++; for (int x = 0; x < N_(p); x++) h = FNV(h, p[x]); }
-        if (wsent != nsent) memset(hd[l], 0, 16);
+        if (wsent != nsent) { memset(hd[l], 0, 16); if (ta_cnt[l] < was[l]) twice[l] = 0; }   /* (a new list) */
         was[l] = ta_cnt[l]; s = FNV(FNV(s, ta_cnt[l] - twice[l]), ta_less[l] - twice[l] * TA_ENTRY_VRAM);
         uint32_t to = ~0u;
         for (uint32_t j = 0; j < ta_farn[l]; j++) { const uint32_t b = at_(l, ta_farr[l][j][0]); if (b != to) s = FNV(FNV(s, to), b); to = at_(l, ta_farr[l][j][1]); }

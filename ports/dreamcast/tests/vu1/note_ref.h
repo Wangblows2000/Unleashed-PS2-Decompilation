@@ -23,11 +23,13 @@ NI int ref_rows(const dc_vu1_t *v, const uint32_t key) {
     const uint32_t pc = v->tpc;
     const float *const f1 = v->vf[1];
     S.gen = dc_vu1_kgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
-    if ((fam & 7) == DC_STRIP_NC) {
+    const int sknc = (fam & 7) >= DC_STRIP_SKIN2 && (fam & DC_STRIP_SKNC);
+    if ((fam & 7) == DC_STRIP_NC || sknc) {
         for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) S.R[i][j] = f1[4 * j + i];
         S.uv[0] = S.uv[2] = us; S.uv[1] = S.uv[3] = 0.0f;
         S.k.fa = (128.0f - v->vf[15][3]) * 16777216.0f - 4096.0f; S.fb = v->vf[24][3] * -16777216.0f;
         S.lo = 1.0e-6f; S.hi = 3.0e38f;
+        if (sknc && (fam & 7) < DC_STRIP_SKINC2 && !ref_lights(v)) return 0;
     } else {
         const int skin = (fam & 7) != DC_STRIP_CLIP, mem = skin | (env != 0);   /* (the skinned and environment programs read them from memory) */
         const uint32_t first = skin ? 33 : lit ? 34 : 24;
@@ -66,7 +68,7 @@ NI int ref_rows(const dc_vu1_t *v, const uint32_t key) {
     }
     S.orth = !((fu(S.R[3][0]) | fu(S.R[3][1]) | fu(S.R[3][2])) << 1);        /* w constant: the depth is in Z, not in 1 / w (gs_pvr.c VU_ORTHO) */
     if (S.orth) {
-        if ((S.R[3][3] != 1.0f) | !(S.hi > 1.0f) | !(S.lo < 1.0f) | ((fam & 7) == DC_STRIP_SKIN1) | ((fam & 7) == DC_STRIP_SKIN2)) return 0;
+        if ((S.R[3][3] != 1.0f) | !(S.hi > 1.0f) | !(S.lo < 1.0f) | ((fam & 7) >= DC_STRIP_SKIN2)) return 0;
         S.lo = 0.5f; S.hi = 2.0f;       /* (the program's limits are a hair off the 1) */
     }
     S.fam = key;
