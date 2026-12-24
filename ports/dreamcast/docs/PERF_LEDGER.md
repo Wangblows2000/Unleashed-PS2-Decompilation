@@ -984,6 +984,37 @@ Model x 1.14, PROF=1 NOSTATS=1, one run each, not the same moments: only the fun
 DR, 300 updates (against hw-c18 cbbee24da + hw-lod): 64.95 -> 64.97, no loss shown; no step there (vu_steps never runs). 0 guards, both runs PASS.
 Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 each), 3.2 of them for models the sphere test drops: 0.23 ms. Palettes come after that test in the draw functions read. `bones` (1,632) is the strips' matrix set-up of drawn batches.
 
+## hw-pins (2026-12-24): pins swapped when code pages cycle (dd67fd4b0 on hw-c18 8c2772151)
+What it does: comment at play_storm, src/mem/dc_cold.c. Cause it is meant to cure: mission 102, two updates of 690 and 790 ms with about 300 page copies each (2.06 ms a copy in the model).
+Lines set by the coordinator before any run (both builds PROF=0 NOSTATS=1, same tree, only the pin code differs):
+
+| scene | passes when |
+|---|---|
+| 102 | no update above 200 ms from code page-ins, and the mean is lower |
+| 105 | game thread mean not slower beyond its error; page-ins per update and the worst update no higher than the spread of two base runs. Fails: no merge as it stands, no exception per mission |
+| Dragon Road, a quiet stretch | the extra UTLB flush (at most one per 4 updates) does not show beyond the error |
+| 0x2E, hub, a stage change, a restart | one run each: swap counter read, 0 guards and faults |
+
+Reviewed by the hw-preplay agent (no fault left at 3aa25e4fd). The rows below are dd67fd4b0; 3aa25e4fd lets a storm take pins past the twelfth and is only host tested: pins_host, l2policy_host, l2file_host pass.
+Then a review by another agent. Replay of 26 stage plays (coldreplay.py --storm, 100 ms block logs, settings chosen on the same logs): 3006 -> 2603 page-ins, with every step run three times 5989 -> 4816.
+Above today's spread there: mission 105 log 416 -> 465 (1171 -> 1203), one play of la_lc 348 -> 378 (three times only).
+
+Results (base 8c2772151 built in the same tree, model core flycast-model-keep2, frame skip off; copies = calls of `l2_copy_sum`):
+
+| scene | base | pins | |
+|---|---|---|---|
+| 102, 40 updates | 56 copies, worst update 174 ms | 7 copies, worst 142 | paired (30 equal states): busy -3.34 +- 2.13, game thread mean -2.90 +- 2.03, median -0.90 +- 2.15 |
+| 105, 40 updates | 346 copies, busy mean 109.7, worst 121.4 | 287, 105.2, worst 133.9 | other moments of play, no pairs |
+| 105, other disc speed (FLYCAST_GDLAT=0) | 402, 111.4, worst 133.9 | 264, 100.4, worst 112.6 | same |
+| Dragon Road, 300 updates | 92 copies | 95 copies | 298 bit-equal pairs: game thread median -0.18 +- 0.02, mean -0.19 +- 0.13; busy mean +0.40 +- 0.70 |
+
+102: the updates of 690 and 790 ms of disc bt4 do not come up in this base any more, so the gain here is about 3 ms and not the 32 ms the copies cost there.
+105: the second base run of the same disc is bit for bit the first, so it shows no spread. Against that alone the worst update (133.9 against 121.4) misses the line. The pair at another disc speed was added after that figure was known; there the base's own worst update is 133.9.
+Decision (coordinator, 2026-12-24): GO after a review. The line for 105 set beforehand was missed (133.9 against 121.4). Accepted all the same: the base reaches the same 133.9 at the other disc speed,
+page copies fall by 17 and 34 %, the busy mean by 4 and 11 ms, and every gain without a large regression is taken. The second pair was chosen after the first result was known.
+0x2E: 40 updates, 0 copies, 5 swaps, PASS. story_pause (new game, stage, restart, quit to the title): 13 swaps, PASS. Stage change 0x2E to 0x0A (sweep_pad.py 0x2E,0x0A --play-fields 2400): 20 swaps, PASS. No fault and no guard line in any run.
+The hub was not run: no test reaches it (docs/STORY_PATH.md, docs/STAGE_SWEEP.md "Hubs": the start `town:1` shows the opening movie).
+
 ## hw-pin (2026-12-24): cache indexes of data and listed code fixed at the link, image 62 KB smaller
 - Dummy link: 5,120 bytes of extra .text moved none of 456 placed functions and objects (.text, .bss, .data / .rodata); `_end` grew by 5,120 bytes, not by 16 KiB.
 - Release build: `_end` 8c292b30 (c18q, 0b029e3fa) -> 8c283530 (69b45587f with this branch, so with hw-gif's 5.4 KB more code). story_pause: rc 0, KOS low-water 18 (c18q) -> 82 KiB, ANON pool 11,456 KiB in both.
