@@ -134,6 +134,23 @@ static inline __attribute__((always_inline)) int gf_may_update(uint32_t s1, uint
     if (GF_IS(jt, func_000D51A0, 0x000D51A0u)) { *v0 = 1; return 1; }
     return 0;
 }
+/* The run of tasks at rest from s1 on: flags 0x80 and none of 0x1F, not paused, "may update" is func_001F7B00 with the
+ * switch off and unchanged (both input bytes and the current state 0), no child to walk. Such a task only copies its
+ * state to the previous one, and the walk's v0 is 0 after it. ~600 of ~760 tasks an update. -> the first other task. */
+static __attribute__((noinline)) uint32_t gf_task_rest(uint32_t s1, const uint32_t s0) {
+    while (s1) {
+        const uint32_t fl = GF_W16(s1 + 4), q = s1 + 0xAC;
+        if ((fl & 0x9F) != 0x80 || (GF_W16(s1 + 0x1A) & s0)) break;
+        const uint32_t jt = GF_VT(s1, 0x1C);
+        if (!GF_IS(jt, func_001F7B00, 0x001F7B00u) || !SW8(q + 8) || SW8(q + 9)) break;
+        if (*(volatile uint8_t *)(uintptr_t)GF_W32(q) == 1 || *(volatile uint8_t *)(uintptr_t)GF_W32(q + 4) == 1) break;
+        if (!(fl & 0x8000) && (GF_W32(s1 + 0x14) || !GF_W32(TASK_MAIN))) break;
+        SW8(q + 10) = 0;
+        s1 = GF_W32(s1 + 0xC);
+        __builtin_prefetch((const void *)(uintptr_t)(s1 + 0xB4));
+    }
+    return s1;
+}
 uint32_t __wrap_func_000E48A0(GF_ARGS) {
     if (!GF_W32(TASK_MAIN)) return __real_func_000E48A0(a0, a1, GF_REST);
     uint32_t frame[2] = { 0, 0 }, v0 = 0;
@@ -141,7 +158,8 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
     const uint32_t s0 = GF_W16(main + 0x20);
     GF_W32(TASK_DEPTH) = d + 1;
     for (uint32_t s1, s2 = GF_W32(a0 + 0x14); s2;) {
-        s1 = s2;
+        s1 = gf_task_rest(s2, s0);
+        if (s1 != s2) { v0 = 0; if (!s1) break; }
         uint32_t fl = GF_W16(s1 + 4);
         s2 = GF_W32(s1 + 0xC);
         /* the next task's two lines (links / flags, switch state) come in while this one runs: ~790 tasks an update, a
@@ -656,14 +674,28 @@ static inline __attribute__((always_inline)) uint32_t gf_tree_next(uint32_t i) {
     while (r = S32(i + 8) & ~1u, i != S32(r)) i = r;
     return r;
 }
+/* dc_gf_timers: 0 when no owner of the tree has a timer; the walk (~680 owners) then reads and changes nothing that
+ * matters. A timer gets into a list only in func_0010BFA0 (one list insert, func_0010C9A0, one caller), an owner into the
+ * tree only in func_00109F00: both set it. The walk clears it first and sets it again for every list it finds in use. */
+uint32_t dc_gf_timers = 1;
+#ifdef __sh__
+#define GF_TIMER_SET(f) __asm__("\t.section .text.__wrap_" #f ",\"ax\",@progbits\n\t.align 5\n\t.global ___wrap_" #f "\n" \
+    "\t.type ___wrap_" #f ",@function\n___wrap_" #f ":\n\tmov.l 1f,r1\n\tmov #1,r0\n\tmov.l r0,@r1\n\tmov.l 2f,r0\n\tjmp @r0\n\tnop\n" \
+    "\t.align 2\n1:\t.long _dc_gf_timers\n2:\t.long ___real_" #f "\n\t.size ___wrap_" #f ",.-___wrap_" #f "\n\t.previous\n");
+GF_TIMER_SET(func_0010BFA0)   /* all argument registers and the stack as they came */
+GF_TIMER_SET(func_00109F00)
+#endif
 uint32_t __wrap_func_00109E00(GF_ARGS) {
-    if (!S32(a0)) return 0;
+    if (!S32(a0) || !dc_gf_timers) return 0;
+    dc_gf_timers = 0;
     const uint32_t e = a0 + 4;
     for (uint32_t i = S32(a0 + 0xC), nx; i != e; i = nx) {
         const uint32_t o = S32(i + 0x10);
         nx = gf_tree_next(i);   /* before the owner's work, so that the next owner's line comes in meanwhile */
         if (nx != e) __builtin_prefetch((const void *)(uintptr_t)S32(nx + 0x10));
-        if (!*(volatile uint8_t *)(uintptr_t)o && S32(o + 0x1C)) {
+        if (!S32(o + 0x1C)) continue;
+        dc_gf_timers = 1;
+        if (!*(volatile uint8_t *)(uintptr_t)o) {
             const uint32_t le = o + 0x20;
             uint32_t n = S32(o + 0x24);
             while (n != le && !(GF_F32(n + 8) - f12 <= 0.0f)) n = S32(n + 4);
@@ -1004,9 +1036,11 @@ uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     for (int32_t i = 0; i < (int32_t)S32(a0 + 0x24); i++) {
         const uint32_t l = S32(a0 + 0x28) + 16 * i, m = S32(a3 + 4) + 16 * i;
         for (int32_t j = 0; j < (int32_t)S32(l); j++) {
-            const uint32_t cast = S32(S32(l + 4) + 4 * j), node = S32(m + 4) + 0x144 * j;
+            const uint32_t node = S32(m + 4) + 0x144 * j;
             __builtin_prefetch((const void *)(uintptr_t)(node + 0x144 + 0x20));   /* the next node: ~650 an update, most idle */
-            if (!S32(cast + 8) || S32(node + 0x20) || !S32(node + 0x140)) continue;
+            if (S32(node + 0x20)) continue;   /* the node's own words first: 6 of 7 end here, its cast is another miss */
+            const uint32_t cast = S32(S32(l + 4) + 4 * j);
+            if (!S32(cast + 8) || !S32(node + 0x140)) continue;
             const uint32_t kind = S32(cast + 4);
             if (kind == 2) func_0028C400(a0, cast, a1, a2, node);
             else if (kind == 1) func_0028C2D0(a0, cast, a1, node);
