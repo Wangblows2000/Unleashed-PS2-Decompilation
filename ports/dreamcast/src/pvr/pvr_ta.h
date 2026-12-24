@@ -120,7 +120,7 @@ extern uint32_t ta_cnt[TA_NLISTS];                       /* entries of each list
  * the writers that know (headers and clips store nothing; dc_strip.c: its strips' lengths), never too much. */
 extern uint32_t ta_less[TA_NLISTS];
 /* Entries of list l whose writer knows that they are vertices of whole strips with a depth below TA_FAR_Q, as ascending ranges [s, e) (ta_pass.h
- * tz_pass need not read them). Below 1 also after gs_pvr.c strm_raise (8 steps of 2^-15). Full: the rest is read. */
+ * tz_pass need not read them). Below 1 also after gs_pvr.c rs_z (8 steps of 2^-15). Full: the rest is read. */
 #define TA_FAR_MAX 128u
 #define TA_FAR_W 1.002f                                  /* w above it: depth certainly below TA_FAR_Q */
 #define TA_FAR_Q 0.9985f

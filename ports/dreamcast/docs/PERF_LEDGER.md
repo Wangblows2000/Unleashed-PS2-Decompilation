@@ -969,3 +969,9 @@ Measured without a new function order it gains nothing that counts. Whether it g
 Dragon Road / 0x3C / tutorial, the order alone -1.8 / -0.4 / -1.1). The packed code takes 3 KiB more of the pinned head (28 KiB free, 31 before).
 blkcheck.py (symbolic comparison of old and new code) left 117 of the 1,915 functions with notes; they are off the list, which now holds 1,798. That list was built, but neither checked again nor timed.
 Not run: the 0x3C pair, deltatest with the plugin. The tutorial pair was still running when this was written.
+
+## hw-raise (2026-12-24): depth steps in the vertices as they are written (docs/PVR.md `strm_order`), no `strm_raise`
+Model x 1.14, PROF=1 NOSTATS=1, one run each, not the same moments: only the functions touched are compared, not the sums (0x4E 99.3 -> 91.2 has 20 % fewer strips in it, and hw-c18's merges).
+0x4E, 80 updates in the fight: `strm_raise` 2.83 -> 0; new or dearer: vu_fuse_full +0.17, vu_consts +0.17, list_ready +0.07, vu_steps +0.02, gs_pvr_vu_fuse2 -0.22. Net about -2.5 ms (range -2.4 to -2.8).
+DR, 300 updates (against hw-c18 cbbee24da + hw-lod): 64.95 -> 64.97, no loss shown; no step there (vu_steps never runs). 0 guards, both runs PASS.
+Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 each), 3.2 of them for models the sphere test drops: 0.23 ms. Palettes come after that test in the draw functions read. `bones` (1,632) is the strips' matrix set-up of drawn batches.

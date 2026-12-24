@@ -13,7 +13,7 @@ float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i; uint32_t dc_vu0_vi[32
 void dc_gif_stream(const uint64_t *p, uint32_t q) { (void)p; (void)q; gifs++; }
 int gs_pvr_prmode(uint32_t v) { (void)v; return 1; }
 void ta_stub_reset(void); const uint32_t *ta_stub_pool(uint32_t *n); void ta_stub_eol(void);
-extern float ta_stub_win[6]; extern int ta_stub_off;
+extern float ta_stub_win[6], ta_stub_zf; extern int ta_stub_off;
 /* dc_strip.c's part of the init note: only its presence is asked */
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *h, const struct dc_nnmesh_pk *t, uint32_t n, const uint32_t **p, const uint32_t top[2]) { abort(); }
 /* the kernels' run helpers are SH-4 only: the same over the stub */
@@ -55,7 +55,7 @@ static void quad(uint32_t *w, int kind) {      /* kind: 0 on the screen, 1 anywh
     }
     w[84] = 0x17000000u;
 }
-static uint32_t A[8 * 4096], B[8 * 4096];
+static uint32_t A[8 * 4096], B[8 * 4096], C[8 * 4096];
 static uint32_t run(const uint32_t *q, int n, int one, uint32_t *out, uint32_t *state) {
     ta_stub_reset(); gifs = 0;
     for (int i = 0; i < n; i++, q += 88) {
@@ -86,7 +86,7 @@ static uint32_t seen(uint32_t *p, uint32_t n) {
     return o + (n - a) * 100000;                                  /* (an open strip at the end: an error) */
 }
 int main(int c, char **v) {
-    static uint32_t q[88 * 60], S0[64], S1[64]; const int N = c > 1 ? atoi(v[1]) : 3000; long quads = 0, bad = 0, ent = 0; float du = 0;
+    static uint32_t q[88 * 60], S0[64], S1[64]; const int N = c > 1 ? atoi(v[1]) : 3000; long quads = 0, bad = 0, ent = 0, stepbad = 0; float du = 0;
     dc_vu1_init(); dc_vu1.vf[0][3] = 1.0f; dc_vu1_ta_on = 1;
     for (unsigned i = 0; i < dc_vu1_nprogs; i++) if (dc_vu1_progs[i].key == 0xd8dd38e2u) {
         pm[0].a = (uint16_t)dc_vu1_progs[i].addr; pm[0].n = (uint16_t)dc_vu1_progs[i].num; pm[0].idx = (uint16_t)i; pm_n = 1; dc_vu1_prog_calls[i] = 1;
@@ -100,6 +100,11 @@ int main(int c, char **v) {
         material(r, cull); const uint32_t b = seen(B, run(q, n, 1, B, S1));
         quads += n; ent += a;
         int e = a != b || memcmp(S0, S1, sizeof S0);
+        /* behind eight depth steps (gs_pvr.c rs_z): the same but for 1 / w, once their factor (the kernels' first quad of a batch and the direct ones alike) */
+        ta_stub_zf = 1.0f + 8.0f / 32768.0f; material(r, cull); const uint32_t c = seen(C, run(q, n, 1, C, S1)); ta_stub_zf = 1.0f;
+        int es = b != c || memcmp(S0, S1, sizeof S0);
+        for (uint32_t i = 0; !es && i < 8 * b; i++) { float y; memcpy(&y, &B[i], 4); y *= 1.0f + 8.0f / 32768.0f; es = (i & 7) == 3 ? memcmp(&C[i], &y, 4) : C[i] != B[i]; }
+        if (es && stepbad++ < 3) printf("round %d: entries %u %u behind the steps differ\n", r, b, c);
         for (uint32_t i = 0; !e && i < a; i++) for (int j = 0; j < 8; j++) {
             if (j != 4 && j != 5) e |= A[8 * i + j] != B[8 * i + j];
             else { const float x = ((float *)A)[8 * i + j], y = ((float *)B)[8 * i + j], d = fabsf(x - y); if (d > du) du = d; e |= !(d <= 2e-6f * (1 + fabsf(x))); }
@@ -111,5 +116,6 @@ int main(int c, char **v) {
     const dc_quad_stats_t *s = &dc_quad_stats;
     printf("quad_eq: %s: %d rounds, %ld quads, %ld entries, largest u v difference %g; direct %u, outside %u, undrawn %u; to the kernels: near %u, state %u, other %u\n", bad ? "FAIL" : "PASS", N, quads, ent, du,
            s->drawn, s->out, s->undrawn, s->near, s->state, s->other);
-    return bad != 0 || !s->drawn || !s->out || !s->near;
+    printf("quad_eq: behind depth steps: %ld rounds differ\n", stepbad);
+    return bad != 0 || stepbad || !s->drawn || !s->out || !s->near;
 }

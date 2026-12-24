@@ -554,11 +554,16 @@ depth test and Z write, so the picture is the GS one (one exception, next item).
 the pixels its texture leaves out; one whose alpha is known to pass can, `cur.force_a`).
 - A punch-through draw after a late opaque one is drawn before it by the PVR (OP, PT, TR), and at equal depth (a decal on its ground)
   the opaque one would cover it, or not, depending on how full the pool was. So everything drawn from there on, in both lists, is moved
-  nearer by 2^-15 of its depth as it is sent (`strm_order`, `strm_raise`): the punch-through draw lies in front of what came
+  nearer by 2^-15 of its depth (`strm_order`): the punch-through draw lies in front of what came
   before it, and a translucent layer or opaque draw that follows at its depth is moved as far and still passes. If only the punch-through
   draw moved, such a layer would be hidden. The step is above the PVR's plane error (2^-20 to 2^-17); runs tested with GREATER stay.
   In the recorded order of 9 stages (682 frames, every fifth with an event) only Adabat day reaches it: 44 of 89 frames, once a frame, some 290
-  punch-through entries after it (652 at most), some 8,000 entries moved in all: about 1.2 ms in such a frame (estimate, 30 cycles an entry). Nothing is read or changed in other scenes. Counter: `punch-through behind them N times`.
+  punch-through entries after it (652 at most), some 8,000 entries moved in all. Counter: `punch-through behind them N times`.
+  The factor (`rs_z`, 1 + steps / 2^15, per state: `list_ready` sets it) is in the entries when they are written (hw-raise 2026-12-24; before, every list was read again
+  before it was sent, `strm_raise`: 12,000 entries and 2.8 ms an update in the battle of 0x4E): the strips' matrix `S.M` divided by it (all four rows: x y stay, 1 / w takes it; sphere
+  tests, near and far limits, depth-fit samples and fog keep the program's units, `S.zi` / `S.ln`), the generic writers' z times it, the VU1 kernels' entries in the cache when gs_pvr.c takes them
+  (`vu_commit`; `own`: dc_strip.c's have it). The strip history for the generic path is without it (`vq_sync`). While it is not 1 the batch gate stays shut, so without a step
+  no fast join asks. A step cannot fall into an open batch: only a punch-through state's own header makes one. Two layers in one pass (`skin_two`) need one factor for both states, else the program draws them.
 - As ever while nothing is streamed: an opaque draw after a punch-through one at equal depth is drawn before it (OP list) and loses.
 - Left as it was: translucent parts sent before the scene closes get no 2D tie fix (`ta_pass.h`: a run may be set to ALWAYS only when nothing
   nearer can still come, and punch-through draws may come until the close, also when there were none so far). 2D layers of one depth in
@@ -581,6 +586,15 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
 - Tests: `ta_pack.sh` (random scenes: header types, depth steps, depth pass; case 5: the room kept, frames after a cut), `pvrtest_strm`
   cases 1, 24 to 27, 33, 34. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
   room rule off, no depth step, step for one list only, `late_end` off, VU1 list not read again.
+  Case 38: eight ways to write a vertex at one depth behind two steps (dc_quad.c's quad among them), each over the one before.
+  `stripbench.sh` with `SBSTEP=1`: every corpus mesh with and without eight steps, then with the factor changed between two of its slices (as a scene cut there does).
+  For all meshes: `SBFIELDS=6000 SBWALL=3400`; coloured skins: `mesh_corpus.py --flags 0x12,0x32 --bones-seed 7`. `quad_eq.sh`: the quads behind eight steps too.
+  Broken copies they show: `own` ignored (347,842 of 505,006 entries off), `own` set for quads, `skin_two` without the factor (11,786 off), its kept matrices
+  after a change (46 of 46 cuts in two-layer skins wrong, slices of at most 60 vertices),
+  the near plane without the factor (2,738 of 512,545). Not shown by any test: `skin_two` when its two layers get different factors
+  (it gives up, the program draws; read only).
+  Depth steps (RS_MAX 8): no two-layer mesh on the disc has a punch-through second layer (96 meshes, 32 of 2,906 models, all second layers ABE = TR),
+  so a two-layer mesh cannot use up the steps batch by batch.
 
 Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):
 - Dragon Road, 300 updates, against hw-c16: cuts 117 -> 2; ms per update -1.6 +- 2.4 (`ab.py`, 108 pairs with equal vertices): no loss shown.
