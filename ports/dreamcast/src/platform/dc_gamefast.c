@@ -409,12 +409,19 @@ static __attribute__((noinline)) uint32_t sap_move(const uint32_t a0, const uint
     v0 = sap_axis(1, sap_fn1, a0, a0 + 0xB8, 0, 4, hb, h, id, nk[1], nk[4], t0, t1, v0);
     return sap_axis(2, sap_fn2, a0, a0 + 0xC4, 2, 6, hb, h, id, nk[2], nk[5], t0, t1, v0);
 }
+/* noted moves of the player's proxy (dc_proxy.c): made first when this update or ray could see where it is */
+extern uint32_t dc_px_on;
+void dc_px_moved(uint32_t sap, uint32_t ids, uint32_t n);
+void dc_px_tie(uint32_t sap, const uint32_t *nk);
+void dc_px_ray(uint32_t sap, uint32_t in, uint32_t col);
 uint32_t __wrap_func_0060A860(GF_ARGS) {
     uint32_t v0 = 0;
+    if (dc_px_on) dc_px_moved(a0, a1, a3);
     const uint32_t end = a1 + (a3 << 2);
     for (uint32_t ip = a1, b = a2; ip < end; ip += 4, b += 0x20) {
         const uint32_t nk[6] = { (S32(b) >> 15) & 0xFFFEu, (S32(b + 4) >> 15) & 0xFFFEu, (S32(b + 8) >> 15) & 0xFFFEu,
                                  (S32(b + 0x10) >> 15) | 1u, (S32(b + 0x14) >> 15) | 1u, (S32(b + 0x18) >> 15) | 1u };
+        if (dc_px_on) dc_px_tie(a0, nk);
         v0 = sap_move(a0, S32(S32(ip)), nk, t0, t1, v0);
     }
     return v0;
@@ -440,11 +447,13 @@ static inline uint32_t sap_q(uint32_t bound, uint32_t off, uint32_t sc, uint32_t
 }
 uint32_t __wrap_func_006093C0(GF_ARGS) {
     uint32_t v0 = 0;
+    if (dc_px_on) dc_px_moved(a0, a1, a3);
     const uint32_t end = a1 + (a3 << 2);
     for (uint32_t ip = a1, b = a2; ip < end; ip += 4, b += 0x20) {
         const uint32_t nk[6] = { sap_q(b, a0 + 0x40, a0 + 0x60, 0) & 0xFFFEu, sap_q(b, a0 + 0x40, a0 + 0x60, 4) & 0xFFFEu,
                                  sap_q(b, a0 + 0x40, a0 + 0x60, 8) & 0xFFFEu, sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 0) | 1u,
                                  sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 4) | 1u, sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 8) | 1u };
+        if (dc_px_on) dc_px_tie(a0, nk);
         v0 = sap_move(a0, S32(S32(ip)), nk, t0, t1, v0);
     }
     return v0;
@@ -1351,6 +1360,7 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
     const uint32_t sw = a0, in = a1, cstride = a3;
     uint32_t col = a2, v0 = 0;
     float q[4];
+    if (dc_px_on) dc_px_ray(a0, a1, a2);
     for (int k = 0; k < 4; k++) q[k] = F32M(in + 4 * k) + F32M(sw + 0x40 + 4 * k);
     for (int k = 0; k < 4; k++) q[k] = q[k] * F32M(sw + 0x60 + 4 * k);
     for (int k = 0; k < 4; k++) { const float c = F32M(0x007792A0u + 4 * k); q[k] = q[k] < c ? q[k] : c; }

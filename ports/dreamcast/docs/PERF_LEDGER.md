@@ -981,3 +981,20 @@ Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 eac
 - Release build: `_end` 8c292b30 (c18q, 0b029e3fa) -> 8c283530 (69b45587f with this branch, so with hw-gif's 5.4 KB more code). story_pause: rc 0, KOS low-water 18 (c18q) -> 82 KiB, ANON pool 11,456 KiB in both.
 - Order searched again with four groups on the or1 traces (dr + n3): modelled misses 540,951 I / 584,832 D in the ELF before -> 460,409 / 518,346 at the list's offsets. Small .bss variables packed into
   shared lines gave 23,000 of the D part (541,116 without). Times not measured yet: the pair n3 / DR is open.
+
+## hw-proxy (2026-12-24): the player's proxy phantom is not sent to the world origin and back
+
+The game hands the proxy's shape offset to setPosition as a place, so the phantom goes to (0, 0.1, 0) and back twice an update, each way through the broadphase's three edge lists.
+`src/platform/dc_proxy.c` notes such moves and makes them only for an access that could see them; also left out: a fixed body's set-transform with the pose it has (DR 2 of 7 calls).
+Cache simulator (flycast-model-keep2), one disc, one save state before the stage, rule on against off (off: the class word in `px_can` and the motion class in `func_005D1680`
+poked to 0 before the stage loads), ms per update, game thread, median with 95 %:
+
+| window | off (mean) | on (mean) | median on - off | pairs |
+|---|---|---|---|---|
+| DR running, 298 updates | 68.99 | 68.46 | -0.79 +- 0.07 | 298 of 298 draw bit-equal vertices from the same random state |
+| TUT, 148 updates | 45.54 | 44.63 | -1.12 +- 0.26 | 94 of 147 (a button press was read an update apart) |
+
+Positions, rule on against off: DR (fixed code) equal in all 1,479 updates in which the traced word held a place, random state in 1,750 of 1,751, a fall and restart included; TUT 2,014 of 2,014 (disc before the
+layer fix), 1,714 of 1,714 on the fixed one (standing mostly). Chain DR, 0x3C, DR: PASS. The figures above are from the disc before the layer fix.
+Night stages: no trips to the origin (Werehog), no gain. Host tests th-proxy (900 worlds, 18 controls), th-setpose (400 seeds, 6 controls).
+Two discs cannot be compared position by position: loading takes another number of updates. Same disc, same state, inputs keyed to the stage clock (0x00874520, +2 an update).
