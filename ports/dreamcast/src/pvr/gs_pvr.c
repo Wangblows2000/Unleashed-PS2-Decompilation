@@ -3743,7 +3743,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
         uint32_t n = w[0] & 0x7FFF;
         if ((((w[1] & 0xFC004000u) ^ 0x10000000u) | ((w[2] & 15) ^ 0xE)) == 0 && n - 1 < qwc - 1) {   /* 0 < n < qwc */
             qwc -= n + 1;
-            do { p += 2; gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]); } while (--n);
+            do { p += 2; __builtin_prefetch(p + 4); gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]); } while (--n);
             gif.ri = 0;
             if (!qwc) return;
             p += 2;

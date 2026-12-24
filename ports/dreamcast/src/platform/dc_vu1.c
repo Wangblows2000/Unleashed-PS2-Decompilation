@@ -1634,6 +1634,7 @@ static void note_run(void) { dc_vu1_noted = 0; }
 uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
     const uint32_t a = w[0], b = w[1], c = w[2], d = w[3];
     if (a == 0x01000404u) {                           /* STCYCL 4/4, NOP, NOP, UNPACK V4-32 of the rest */
+        __builtin_prefetch(w + 8);                    /* a matrix lies in three lines; the walk has asked for the first */
         const uint32_t n = qwc - 1, ad = d & 0x7FFF;
         if ((b | c | ((d & 0xFFFF8000u) ^ (0x6C000000u | n << 16))) | (n - 1 > 254) | vif.mode | (ad + n > 1024)) return DC_PKT_NO;
         TAIL_SYNC();
