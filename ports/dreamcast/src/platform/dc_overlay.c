@@ -39,8 +39,9 @@ void dc_trace_dump(void);
 static struct { dc_ovl_hdr h; dc_disc_file f; const dc_ovl_fn *fn; uint32_t tlo, thi; volatile int on; } res[2];
 #define REGION(a) ((a) >= 0x00983B00u)
 static uint8_t *tab;                     /* DC_OVL_TAB bytes: region 0 table | region 1 table | stream buffer */
-static uint32_t pageins, l2ins, fill_err, rep_n, rep_l2;
+static uint32_t pageins, l2ins, fill_err, rep_n, rep_l2, rep_pg[2];   /* rep_pg: the pages read from the disc, per region */
 static uint64_t fill_ns, rep_ns, rep_t;
+uint32_t dc_overlay_us(void) { return (uint32_t)(fill_ns / 1000u); }   /* time in disc page-ins (src/prof/dc_hud.c) */
 
 static void *find(const dc_ovl_fn *t, unsigned n, uint32_t a) {
     unsigned lo = 0, hi = n;
@@ -153,12 +154,12 @@ static void report(void) {
     if (!rep_t) rep_t = now;
     if (now - rep_t < 2000000000ull) return;
     uint32_t ms = (uint32_t)((now - rep_t) / 1000000u), n = rep_n + rep_l2;
-    printf("OVL: rate %lu.%lu pi/s (%lu disc + %lu l2 in %lu ms; total disc %lu l2 %lu, fill %lu ms, %lu us each) | released text pages touched %u/%u\n",
+    printf("OVL: rate %lu.%lu pi/s (%lu disc + %lu l2 in %lu ms; total disc %lu l2 %lu, fill %lu ms, %lu us each) | released text pages touched %u/%u | from the disc %05lx %05lx\n",
            (unsigned long)(n * 1000 / ms), (unsigned long)(n * 10000 / ms % 10), (unsigned long)rep_n, (unsigned long)rep_l2,
            (unsigned long)ms, (unsigned long)pageins, (unsigned long)l2ins, (unsigned long)(fill_ns / 1000000u),
            (unsigned long)(rep_n ? rep_ns / 1000u / rep_n : 0), text_touched(0) + text_touched(1),
-           (unsigned)((res[0].thi - res[0].tlo + res[1].thi - res[1].tlo) / DC_VM_FRAME));
-    rep_t = now; rep_n = 0; rep_l2 = 0; rep_ns = 0;
+           (unsigned)((res[0].thi - res[0].tlo + res[1].thi - res[1].tlo) / DC_VM_FRAME), (unsigned long)rep_pg[0], (unsigned long)rep_pg[1]);
+    rep_pg[0] = rep_pg[1] = 0; rep_t = now; rep_n = 0; rep_l2 = 0; rep_ns = 0;
 }
 static int ovl_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     (void)arg;
@@ -181,7 +182,7 @@ static int ovl_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
             return -1;
         }
         if (len == DC_VM_FRAME) dc_cold_frame_put(dst, key);
-        pageins++; fill_ns += d; rep_n++; rep_ns += d;
+        rep_pg[r] |= 1u << pg; pageins++; fill_ns += d; rep_n++; rep_ns += d;
         report();
         return 0;
     }
