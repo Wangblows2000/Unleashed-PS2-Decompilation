@@ -89,6 +89,7 @@ $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 SHZ_CFLAGS = -isystem third_party/sh4zam/include -DNDEBUG
 build/obj/platform/dc_memfast.o: KOS_CFLAGS += $(SHZ_CFLAGS) -fno-builtin -fno-tree-loop-distribute-patterns
 build/obj/platform/dc_ee_math.o build/obj/platform/dc_strip.o: KOS_CFLAGS += $(SHZ_CFLAGS)
+build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
 build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
 build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
 	@mkdir -p $(dir $@)

@@ -30,7 +30,8 @@ typedef struct dc_nm1 {
  * radius of one of its strips about the strip's own centre (r for a single strip).  The batches' streams follow the
  * last entry in order: positions (3 words a vertex), V4-8 colours (1) or V3-32 / V3-16 normals (3 / 1.5, rounded up),
  * V2-16 / V2-32 uvs (1 / 2).
- * DC_NM1_TA: instead 5 words a vertex: uv, position (3), colour as PVR ARGB, every byte min(255, 2 x).  z: the smallest GS alpha byte of a colour batch. */
+ * DC_NM1_TA: instead 5 words a vertex: uv, position (3), colour as PVR ARGB, every byte min(255, 2 x).  z: the smallest GS alpha byte of a colour batch;
+ * its upper byte (every format): u | (u - strips) << 4, u = the batch's strips cut into pieces of <= 6 triangles as the TA stores them (dc_strip.c less). */
 /* DC_NM1_LIT: 6 words a vertex: s16 uv[2], position (3), s16 normal[3] (x 4096 with N16: the exporter's bits, else x 32767), 0 */
 #define DC_NM1_SKIN  0x40u                  /* fmt: a skinned mesh, below; DC_NM1_BONE1: its vertex list's flags are 0x31, not 0x11 */
 #define DC_NM1_BONE1 0x04u

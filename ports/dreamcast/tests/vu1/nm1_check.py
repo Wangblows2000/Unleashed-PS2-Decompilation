@@ -59,7 +59,9 @@ def nm1_strips(d):
             assert all(x == 255 or not x & 1 for r5 in R5 for x in r5[16:]), 'record colour'
             V = [(x[4:16], bytes((h(x[18]), h(x[17]), h(x[16]), h(x[19]))), x[:4]) for x in R5]
         else: V = [(d[q + 12 * k:q + 12 * k + 12], d[q + 12 * n + cs * k:q + 12 * n + cs * k + cs], d[q + 12 * n + cb + us * k:q + 12 * n + cb + us * k + us]) for k in range(n)]
-        assert z == (min(v[1][3] for v in V) if fmt & 1 else 0), 'smallest alpha'
+        e = [0] + [k for k in range(n) if st >> k & 1] + [n]; u = [(y - x + 3) // 6 for x, y in zip(e, e[1:])]
+        assert z & 255 == (min(v[1][3] for v in V) if fmt & 1 else 0), 'smallest alpha'
+        assert z >> 8 == sum(u) | sum(x - 1 for x in u) << 4 and sum(u) < 16, 'strip units'
         q += 12 * n + cb + us * n; tv += n
         P = [struct.unpack('<3f', v[0]) for v in V]
         c = [f32(g[j] + f32((qx, qy, qz)[j] * g[3])) for j in range(3)]; R = r * g[3]
