@@ -143,51 +143,63 @@ static void draw_distance(void) {
     }
     if (n[0] < 1000 || n[1] < 1000 || dc_nncull_dist != (u32)n[1]) { printf("test_nncull: draw distance: kept %ld, cut %ld, counted %u\n", n[0], n[1], dc_nncull_dist); fails++; }
 }
-/* small objects (no original): the whole object's sphere under 3 pixels in radius (rings 1.5), of an enemy / gimmick class, in mode 4;
- * back in at 1.2 times that and always within 116 units; every other class, mode and the node / mesh-set tests as before; the ring list keeps its order */
-extern "C" { extern u32 dc_nncull_own, dc_nncull_small; u32 __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
+/* small objects (no original), an own model of the rule in double: enemy / gimmick classes in mode 4; the owner's sphere (all its models of
+ * the last picture) at its nearest one, 3 pixels, never within 116 units, back in at 1 / 1.2; whole or not at all; the ring list keeps its order */
+extern "C" { extern u32 dc_nncull_own, dc_nncull_pic, dc_nncull_small; u32 __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
 static u32 rl[600], rn, rcalls; u32 __real_func_005339B0(u32, u32 l, u32 st, u32 a3, u32, u32 n, u32) { rcalls++; rn = n; if (st || a3 != 0x105) rn = ~0u; for (u32 i = 0; i < n; i++) rl[i] = M32(l + 4 * i); return 7; } }
 static void small_objects(void) {
     static const char *const nm[] = { "EnmSpinner", "GimSonicSpring", "StaticGimRing", "CSonic", "BossPhoenix", "EnmDarkGaiaEye", "StaticX", "CEnm" };
     const u32 own = HEAP + 0x3400u, vt = HEAP + 0x3500u, ti = HEAP + 0x3510u, str = HEAP + 0x3520u, ob = HEAP + 0x3600u, tr = HEAP + 0x3640u;
-    long n[2] = {0, 0}, held = 0, near_[2] = {0, 0};
+    long n[2] = {0, 0}, held = 0, seen = 0, multi = 0, gaps = 0; u32 want = 0;
     M32(own + 0x1C) = vt; M32(vt) = ti; M32(ti) = str; M32(ob + 0x30) = tr; M32(tr) = 0xB; M32(ob + 0x28) = 0;
-    dc_nncull_small = 0; u32 want = 0;
-    for (int i = 0; i < 200000; i++) {
-        const int c = rnd() % 8, mode = rnd() % 6 ? 4 : 6; strcpy((char *)(uintptr_t)str, nm[c]); M32(0x0087099Cu) = mode;
+    dc_nncull_small = 0;
+    for (int i = 0; i < 100000; i++) {
+        const int c = rnd() % 3 ? rnd() % 3 : rnd() % 8, mode = rnd() % 6 ? 4 : 6, parts = rnd() & 1 ? 1 : 2 + rnd() % 3; strcpy((char *)(uintptr_t)str, nm[c]); M32(0x0087099Cu) = mode;
         matrix(MTX, 2); view(); MF(0x0089C794u) = 1.0f; MF(0x0089C790u) = 6000.0f;
         for (int k = 0; k < 3; k++) MF(MTX + 48 + 4 * k) = 0;
-        const double p11 = 1.2 + 2.0 * (rnd() % 1000) / 1000.0, r = exp(un() * 2); MF(0x0089C6F4u) = (f32)p11; MF(ob + 0xC) = (f32)r;
-        const f32 dir[3] = {un(), un(), un()}; const double l = sqrt((double)dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]); if (l < 0.05) continue;
-        const u32 par = M32(0x00873CD0u) == 1; const int cls = c < 3 && mode == 4 && !par; int was = 0;
-        for (int step = 0; step < 6; step++) {
-            const double fin = r * p11 * 240.0 / 3.6, in = fin > 116.0 ? fin : 116.0, d = in * (0.7 + 0.8 * (rnd() % 1000) / 1000.0), px = r * p11 * 240.0 / d;
-            if (fabs(d / in - 1) < 2e-3 || fabs(d / in - 1.2) < 2e-3) continue;
-            for (int k = 0; k < 3; k++) MF(ob + 4 * k) = (f32)(dir[k] / l * d);
-            dc_nncull_own = 0; const u32 off = __wrap_func_005169E0(ob, MTX);
-            dc_nncull_own = own; const u32 set = __wrap_func_005160C0(ob, MTX, (f32)r), raw = (dc_nncull_own = 0, __wrap_func_005160C0(ob, MTX, (f32)r));
-            if (step == 0) { MF(ob + 0xC) = 1e4f; dc_nncull_own = own; __wrap_func_005169E0(ob, MTX); MF(ob + 0xC) = (f32)r; }   /* large: its bit is clear */
-            dc_nncull_own = own; const u32 on = __wrap_func_005169E0(ob, MTX); dc_nncull_own = 0;
-            if (off == 1) continue;
-            const int cut = cls && d > (was ? in : 1.2 * in); cases++;
-            if (cut && d < 1.2 * in) held++;
-            near_[cls && fin < 116.0]++;
-            if (on != (cut ? 1u : off) || set != raw) if (fails++ < 10) printf("test_nncull: small objects: %x / %x, set %x / %x, %s mode %d, %g px, was %d\n", off, on, set, raw, nm[c], mode, px, was);
-            if (cls) was = cut; if (cls) n[cut]++; want += cut;
+        const double p11 = 1.2 + 2.0 * (rnd() % 1000) / 1000.0, r = exp(un() * 2), wide = parts > 1 ? exp(un() * 2) : 0; MF(0x0089C6F4u) = (f32)p11; MF(ob + 0xC) = (f32)r;
+        f32 dir[3] = {un(), un(), un()}; const double l = sqrt((double)dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]); if (l < 0.05) continue;
+        double off3[4][3], R = r; for (int q = 0; q < parts; q++) { double e = 0; for (int k = 0; k < 3; k++) { off3[q][k] = q ? un() * wide : 0; e += off3[q][k] * off3[q][k]; } if (sqrt(e) + r > R) R = sqrt(e) + r; }
+        const u32 par = M32(0x00873CD0u) == 1; const int cls = c < 3 && mode == 4 && !par;
+        const double fin = R * p11 * 240.0 / 3.6, in = fin > 116.0 ? fin : 116.0;
+        int have = 0, out = 0, tie = 0; double near_ = 0;
+        dc_nncull_pic += 5;   /* no last picture */
+        for (int step = 0; step < 7; step++) {
+            dc_nncull_pic++;
+            if (step == 5) { dc_nncull_pic++; have = 0; gaps++; }   /* not tested in one picture */
+            if (have) out = near_ > (out ? in : 1.2 * in); else out = 0;
+            const double d = in * (0.7 + 0.8 * (rnd() % 1000) / 1000.0); double nn = 1e30;
+            for (int q = 0; q < parts; q++) {
+                double pos[3], e = 0; for (int k = 0; k < 3; k++) { pos[k] = dir[k] / l * d + off3[q][k]; MF(ob + 4 * k) = (f32)pos[k]; e += pos[k] * pos[k]; } e = sqrt(e); if (e < nn) nn = e;
+                dc_nncull_own = 0; const u32 off = __wrap_func_005169E0(ob, MTX), raw = __wrap_func_005160C0(ob, MTX, (f32)r);
+                dc_nncull_own = own; const u32 set = __wrap_func_005160C0(ob, MTX, (f32)r), on = __wrap_func_005169E0(ob, MTX); dc_nncull_own = 0;
+                const int cut = cls && out; cases++;
+                if (on != (cut ? 1u : off) || set != raw) if (!tie && fails++ < 10) printf("test_nncull: small objects: %x / %x, set %x / %x, %s mode %d, part %d of %d, was at %g, limit %g, step %d\n", off, on, set, raw, nm[c], mode, q, parts, near_, in, step);
+                if (cls && off != 1) { n[cut]++; want += cut; multi += cut && parts > 1; }
+                if (cut && near_ < 1.2 * in) held++; seen += cls && fin < 116.0;
+            }
+            near_ = nn; have = 1;
+            if (fabs(near_ / in - 1) < 3e-3 || fabs(near_ / in - 1.2) < 3e-3) break;   /* a tie: the next answer is open */
         }
     }
-    if (n[0] < 1000 || n[1] < 1000 || held < 1000 || near_[1] < 1000) { printf("test_nncull: small objects: kept %ld, cut %ld, held %ld\n", n[0], n[1], held); fails++; }
-    /* rings */
-    M32(0x0087099Cu) = 4; M32(0x00873CD0u) = 0; MF(0x0089C6F4u) = 1.7f; MF(ob + 0xC) = 0.4f; for (int k = 0; k < 3; k++) MF(ob + 4 * k) = 0;
+    if (n[0] < 1000 || n[1] < 1000 || held < 1000 || seen < 1000 || multi < 1000 || !gaps || dc_nncull_small != want) { printf("test_nncull: small objects: kept %ld, cut %ld (%u counted, %u expected), held %ld, near %ld, of several models %ld\n", n[0], n[1], dc_nncull_small, want, held, seen, multi); fails++; }
+    /* rings: the same places in other matrix slots from call to call */
+    M32(0x0087099Cu) = 4; M32(0x00873CD0u) = 0; MF(ob + 0xC) = 0.4f; for (int k = 0; k < 3; k++) MF(ob + 4 * k) = 0;
+    long rk[2] = {0, 0};
     for (int i = 0; i < 20000; i++) {
-        const u32 L = HEAP + 0x1000u, m = 1 + rnd() % 20; u32 w[20], wn = 0;
-        for (u32 k = 0; k < m; k++) {
-            const u32 a = NODES + 0x40u * k; for (int q = 0; q < 16; q++) MF(a + 4 * q) = q % 5 ? 0.0f : 1.0f;
-            const int far_ = rnd() & 1; MF(a + 56) = far_ ? -150.0f : -114.0f; M32(L + 4 * k) = a; if (!far_) w[wn++] = a;
+        const double p11 = rnd() & 1 ? 1.7 : 3.0; MF(0x0089C6F4u) = (f32)p11; const double fin = 0.4 * p11 * 240.0 / 1.5, lim = fin > 116.0 ? fin : 116.0;
+        const u32 L = HEAP + 0x1000u, m = 1 + rnd() % 20; double z[20]; for (u32 k = 0; k < m; k++) do z[k] = lim * (0.6 + 0.8 * (rnd() % 1000) / 1000.0); while (fabs(z[k] / lim - 1) < 1e-3);
+        for (int call = 0; call < 3; call++) {
+            u32 w[20], wn = 0; const u32 rot = rnd() % m;
+            for (u32 k = 0; k < m; k++) {
+                const u32 a = NODES + 0x40u * ((k + rot) % m); for (int q = 0; q < 16; q++) MF(a + 4 * q) = q % 5 ? 0.0f : 1.0f;
+                MF(a + 56) = (f32)-z[k]; M32(L + 4 * k) = a; if (z[k] < lim) w[wn++] = a; rk[z[k] < lim]++;
+            }
+            rcalls = 0; const u32 v = __wrap_func_005339B0(ob, L, 0, 0x105, 0, m, 0); cases++;
+            if (rcalls != (wn != 0) || (wn && (rn != wn || memcmp(rl, w, 4 * wn) || v != 7))) if (fails++ < 10) printf("test_nncull: rings: %u of %u kept, %u expected\n", rn, m, wn);
         }
-        rcalls = 0; const u32 v = __wrap_func_005339B0(ob, L, 0, 0x105, 0, m, 0); cases++;
-        if (rcalls != (wn != 0) || (wn && (rn != wn || memcmp(rl, w, 4 * wn) || v != 7))) if (fails++ < 10) printf("test_nncull: rings: %u of %u kept, %u expected\n", rn, m, wn);
     }
+    if (rk[0] < 1000 || rk[1] < 1000) { printf("test_nncull: rings %ld %ld\n", rk[0], rk[1]); fails++; }
 }
 int main(void) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) { perror("mmap"); return 2; }

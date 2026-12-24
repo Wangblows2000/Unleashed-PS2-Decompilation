@@ -80,6 +80,7 @@ static void part_heap_sample(void) {
     ph.samples++;
 }
 
+extern uint32_t dc_nncull_own, dc_nncull_pic;   /* dc_nncull.c: small objects, by the class of the owner; a picture count */
 static void frame_tick(void) {   /* first displayer dispatch of each presented frame */
 #ifndef DC_NOSTATS
     timing = dc_gfx_stats.frames % DC_GFX_TIME_1_IN == 0;
@@ -88,9 +89,9 @@ static void frame_tick(void) {   /* first displayer dispatch of each presented f
     if (!cap_game) { uint32_t v = rd32(D_PART_CAP); cap_game = v && v <= 1024 ? v : 200; }
     if (rd32(D_PART_CAP) != DC_GFX_PART_CAP) *(volatile uint32_t *)(uintptr_t)D_PART_CAP = DC_GFX_PART_CAP;
     part_heap_sample();
+    dc_nncull_pic++;
 }
 
-extern uint32_t dc_nncull_own;    /* dc_nncull.c: small objects, by the class of the owner */
 extern uint32_t dc_nncull_chip;   /* dc_nncull.c: the draw distance is for the models of a CStageChip */
 #define VT_CSTAGECHIP 0x0084B070u
 static int skip_owner(uint32_t disp, int *hi) {
