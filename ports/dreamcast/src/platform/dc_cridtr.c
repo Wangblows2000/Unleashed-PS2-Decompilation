@@ -26,6 +26,18 @@
  * func_006C5078 (srv, ...): server callbacks: the 6 {fn, arg, _} of table 0x8BC640 + 72 srv, each set fn called
  *   fn(arg, a1-t3, f12-f19) with the flag 0x7A2348 + 4 srv = 1 around it, results OR-ed (returned); then the counter
  *   0x7A2328 + 4 srv += 1.
+ * func_006B8F98 (h): DTX exchange of handle h (0x44 bytes, table 0x790650), run twice per server tick for both handles:
+ *   counter 0x790648 += 1; busy (byte 1 == 1) and seq +8 < (signed) the reply's trailer word +0x3C (trailer at +0x14):
+ *   receive callback +0x20 (+0x24, buffer +0xC, length +0x10), busy = 0, seq = the trailer word; then, not busy and
+ *   enabled (byte 2 == 1) and 0x79063C == 1: send callback +0x28 (+0x2C, buffer, length), seq + 1 -> +8 and the trailer,
+ *   DMA descriptor {buffer & 0x0FFFFFFF, +0x18, +0x1C, 0} at +0x30, sceSifSetDma until it gives an id (-> +0x40),
+ *   busy = 1. The original also writes back / invalidates the buffer's cache lines (0x658B58 / 0x658C98): the IOP side is
+ *   native code reading and writing the same cached addresses (dc_rna.c, synchronous inside the set-DMA call; the
+ *   0x20000000 views share the cache set), so there is nothing to purge. 0x65B188 / 0x65B0C0 (library descriptor
+ *   {0x82B640, *0x8A5C60, 0x10, 0x44} added while *0x77BF78 is set) inline, the syscall's body called directly. v0 is
+ *   unused by the only caller 0x6B9378 (0 here).
+ * 6C4380 with the native SJ lock / unlock installed and held calls GetChunk 0x6C3450 inline without its own lock pair:
+ *   nested in the held lock that pair only adds 1 to both nests and takes it away again.
  * b105 DR PROF (windows 10-12, self ms/frame): 6C4380 0.23, 6C34B0 0.17, 6BF8B8 0.14, 6C3450 0.09, 6C5078 0.07. */
 #include <stdint.h>
 #include <string.h>
@@ -63,6 +75,12 @@ uint32_t func_006C48F8(CD_ARGS);   /* SJ lock, owner 1 (src/platform/cri_adxlock
 uint32_t func_006C4910(CD_ARGS);   /* SJ unlock, owner 1 (dc_cri_sj_unlock_o1) */
 uint32_t func_006C2DC8(CD_ARGS);   /* CRI error report (translated) */
 uint32_t func_006C3BA8(uint32_t, uint32_t, uint32_t, uint32_t);   /* chunk split (translated) */
+uint32_t func_006C3450(CD_ARGS);   /* SJ GetChunk: the linked address game vtables hold */
+int32_t dc_cri_adxps2_lock(void);     /* cri_adxlock_dc.c: the SJ lock / unlock callbacks (0x8BC8C0 / 0x8BC8C8) */
+int32_t dc_cri_adxps2_unlock(void);
+uint32_t dc_ps2k_sif_setdma(const uint32_t *d, uint32_t n);   /* dc_ps2k_sys.c */
+extern volatile int dc_ps2k_pending;                          /* dc_ps2k.h */
+void dc_ps2k_thread_poll(void);
 
 /* ---- 0x6BF8B8 ---- */
 #define BF_H 0x0079AD40u
@@ -204,6 +222,9 @@ uint32_t __wrap_func_006C4380(CD_ARGS) {
     uint32_t s2 = 0, s3 = 0, ra0 = a0, ra1 = a1, ra2 = a2, ra3 = a3;
     dc_mips_argsp = CD_A(fr);
     func_006C48F8(a0, a1, a2, a3, t0, t1, t2, t3, CD_F);
+    /* the lock is the native one and held (both nests > 0): GetChunk's own pair would only nest in it */
+    const int held = CD_W(0x008BC8C0u) == CD_A(&dc_cri_adxps2_lock) && CD_W(0x008BC8C8u) == CD_A(&dc_cri_adxps2_unlock)
+        && (int32_t)CD_W(0x007A2320u) > 0 && (int32_t)CD_W(0x00784D20u) > 0;
     for (uint32_t s1 = 0x007A17C0u;; s1 += 20) {
         if (CD_S8(s1) == 1) {
             uint32_t s0 = s5 + (s2 << 4);
@@ -211,6 +232,22 @@ uint32_t __wrap_func_006C4380(CD_ARGS) {
                 if (s2 == 0x80) { ra2 = 0x7FFF0000u; goto out; }
                 ra0 = CD_W(s1 + 4); ra1 = CD_W(s1 + 0xC); ra2 = 0x7FFFFFFFu; ra3 = CD_A(fr);
                 const uint32_t fn = CD_W(CD_W(ra0) + 0x18);
+                if (held && fn == CD_A(&func_006C3450) && ra1 < 4 && ra0 && CD_S8(ra0 + 4)) {
+                    const uint32_t head = ra0 + (ra1 << 2) + 0x18, node = CD_W(head);
+                    if (!node) { ((volatile uint32_t *)fr)[0] = 0; ((volatile uint32_t *)fr)[1] = 0; break; }
+                    if (!(node & 3)) {   /* no chunk is above 0x7FFFFFFF bytes: never split */
+                        const uint32_t ptr = CD_W(node + 8), len = CD_W(node + 12), next = CD_W(node);
+                        CD_W(head) = next;
+                        CD_W(node) = CD_W(ra0 + 0x14);
+                        CD_W(ra0 + 0x14) = node;
+                        ((volatile uint32_t *)fr)[0] = ptr; ((volatile uint32_t *)fr)[1] = len;   /* a closed SJ later leaves it */
+                        if (!len) break;
+                        CD_U8(s0) = 0; CD_U8(s0 + 1) = CD_U8(s1 + 0xC); CD_U16(s0 + 2) = CD_U16(s1 + 2);
+                        CD_W(s0 + 4) = CD_W(s1 + 0x10); CD_W(s0 + 8) = ptr; CD_W(s0 + 12) = len;
+                        s2++; s0 += 16;
+                        continue;
+                    }
+                }
                 dc_mips_argsp = CD_A(fr);
                 ((cd_fn4)cd_ic(&cd_ic_4380, fn))(ra0, ra1, ra2, ra3);
                 if (!((volatile uint32_t *)fr)[1]) break;
@@ -255,4 +292,42 @@ uint32_t __wrap_func_006C5078(CD_ARGS) {
     const uint32_t c = 0x007A2328u + s4;
     CD_W(c) = CD_W(c) + 1;
     return s3;
+}
+
+/* ---- 0x6B8F98 ---- */
+static cd_ic_t cd_ic_8f98r, cd_ic_8f98s;
+uint32_t __wrap_func_006B8F98(CD_ARGS) {
+    uint32_t fr[8] __attribute__((aligned(8)));
+    const uint32_t h = a0;
+    CD_W(0x00790648u) = CD_W(0x00790648u) + 1;
+    if (CD_S8(h + 1) == 1) {
+        if ((int32_t)CD_W(h + 8) >= (int32_t)CD_W(CD_W(h + 0x14) + 0x3C)) return 0;   /* no reply yet: still busy */
+        const uint32_t fn = CD_W(h + 0x20), len = CD_W(h + 0x10);
+        dc_mips_argsp = CD_A(fr);
+        ((cd_fn16)cd_ic_w(&cd_ic_8f98r, fn, 0, CD_HI(len), 0))(CD_W(h + 0x24), CD_W(h + 0xC), len, a3, t0, t1, t2, t3, CD_F);
+        const uint32_t seq = CD_W(CD_W(h + 0x14) + 0x3C);
+        CD_U8(h + 1) = 0;
+        CD_W(h + 8) = seq;
+    }
+    if ((CD_W(h) & 0x00FFFF00u) != 0x00010000u || CD_W(0x0079063Cu) != 1) return 0;
+    dc_mips_argsp = CD_A(fr);
+    ((cd_fn16)cd_ic(&cd_ic_8f98s, CD_W(h + 0x28)))(CD_W(h + 0x2C), CD_W(h + 0xC), CD_W(h + 0x10), a3, t0, t1, t2, t3, CD_F);
+    const uint32_t seq = CD_W(h + 8) + 1, tail = CD_W(h + 0x14);
+    CD_W(h + 8) = seq;
+    CD_W(tail + 0x3C) = seq;
+    CD_W(h + 0x30) = CD_W(h + 0xC) & 0x0FFFFFFFu;
+    CD_W(h + 0x34) = CD_W(h + 0x18);
+    CD_W(h + 0x38) = CD_W(h + 0x1C);
+    CD_W(h + 0x3C) = 0;
+    uint32_t id;
+    do {
+        uint32_t n = 1;
+        for (uint32_t k = 0; k < 4; k++) fr[k] = CD_W(h + 0x30 + 4 * k);
+        if (CD_W(0x0077BF78u)) { fr[4] = 0x0082B640u; fr[5] = CD_W(0x008A5C60u); fr[6] = 0x10; fr[7] = 0x44; n = 2; }
+        id = dc_ps2k_sif_setdma(fr, n);
+        if (dc_ps2k_pending) dc_ps2k_thread_poll();   /* as ps2_syscall after every service */
+        CD_W(h + 0x40) = id;
+    } while (!id);
+    CD_U8(h + 1) = 1;
+    return 0;
 }

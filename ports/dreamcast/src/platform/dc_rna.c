@@ -327,7 +327,11 @@ static void zero32(void *p, uint32_t n) {
 /* one SIF DMA descriptor; returns 1 if it addressed the sound IOP side */
 static int dma_one(uint32_t src, uint32_t dst, uint32_t size) {
     uint32_t off;
-    int r = rmt_of_dest(dst, &off);
+    int k = 0, r = -1;
+    /* a DTX packet (its IOP buffer's own address: most transfers) first: the ring scan reads a line per remote. The IOP
+     * buffers are separate allocations, so no address is both. */
+    while (k < MAXDTX && !(dtx[k].used && dst == dtx[k].iopwk)) k++;
+    if (k == MAXDTX) r = rmt_of_dest(dst, &off);
     if (r >= 0) {                                      /* DTR: PCM into a ring */
         rmt_t *R = &rmt[r];
         if (!R->aica) return 1;
@@ -341,9 +345,8 @@ static int dma_one(uint32_t src, uint32_t dst, uint32_t size) {
         }
         return 1;
     }
-    for (int i = 0; i < MAXDTX; i++) {
-        dtx_t *D = &dtx[i];
-        if (!D->used || dst != D->iopwk) continue;
+    if (k < MAXDTX) {
+        dtx_t *D = &dtx[k];
         static uint8_t pk[0x880] __attribute__((aligned(32)));
         uint32_t wl = D->wklen > sizeof pk ? sizeof pk : D->wklen, dl = wl - 0x40;
         uint8_t *ee = ee_ptr(D->eewk);

@@ -545,3 +545,22 @@ Gain, ab.py --state, Dragon Road, pairs of equal state, busy ms per update:
   (dc_strip_run, planes, rows, near_batch), code this change does not touch: placement, not a gain to count on. Paging and peeks: about -0.6 ms (l2_copy_sum -0.5, fhash_ab -0.3,
   peeks +0.12, decompression up).
 0x4E: no equal states; mean 168 -> 158 ms on e969c5dda, but another run of the old code gave 237: not a measured gain.
+
+## hw-logic (2026-12-23): sound + kernel layer and list walks, Dragon Road only
+f18ff530f against 106d1decc, both PROF=0 NOSTATS=1, cache simulator, 150 updates from bench:run_start, one run each. Items: docs/HOT_GAME_FUNCS.md A-D.
+
+| ab.py --state, 145 pairs, bit-equal vertices | ms per update |
+|---|---|
+| busy, median | -4.53 +- 0.27 (42.8 -> 38.3) |
+| game thread / other threads, median | -2.82 +- 0.28 / -1.80 +- 0.22 |
+
+**Do not count on -4.5.** By function (window sums, total -5.31):
+
+| | base | new | |
+|---|---|---|---|
+| functions this work changes or no longer calls | 2.26 | 1.69 | **-0.56** |
+| paging and decompression (l2_copy_sum, fhash_ab, zr_reclaim, lz_seg_sh4 ...) | 4.13 | 0.46 | -3.67: the base paged in this window, the new build did not; chance or placement, not this work |
+| everything else | 37.28 | 36.20 | -1.08, spread over code not touched |
+
+The -0.56 has no error of its own (one run each, sums not pairs). Estimate before the build: 0.8-1.1. 1ST_READ.BIN +1536 bytes.
+Night and tutorial not timed. 0x61EFE0 (dc_gskfeat.c) came later and is not in these numbers.
