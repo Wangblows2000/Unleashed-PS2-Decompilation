@@ -858,3 +858,19 @@ Chain + GIF / glue by trigger, DR / EGB / CHNn: rigid meshes 0.93+1.33 / 1.27+1.
 ## Texture uploads left out or put off (2026-12-24): closed before a build
 
 Uploads from call to return, hw-upl included (op1 traces, x 1.14): 2.38 / 2.51 / 2.75 ms (DR / EGB / CHNn), plus at most 0.2 in the walk; this holds most of table-c18's "texture upload, views". Known by address 156 / 146 / 180 calls, found by content 97 / 53 / 108, new 3 each. The rest is the swap itself: nearly every packet covers another texture's address. func_00528A10 binds a model's whole list before the meshes are culled, so a hook cannot know what is used. Waking each texture only when a draw looks it up: about 1.2 / 1.1 / 1.2 ms net (estimate; bar 1.5) and it needs exact order against 2D uploads and render targets.
+
+## hw-night3 (2026-12-24): HUD draw, and two ideas for the night fight closed (base 903ea960f; Deck, model core flycast-model-keep2, PROF=1, one run each)
+The CSD cast draw 0x28C2D0 / 0x28C400 / 0x28CA20 / 0x525760 is native C (dc_csddraw.c); the quads that follow each other in its packets, each under a tag of its own, are
+sent in one pass (gs_pvr.c quad_run). The packet is not kept: it is built every update, so no copy, no dirty tracking, nothing to go stale when the HUD updates out of turn.
+
+| ms/update, B - A | median | mean | pairs |
+|---|---|---|---|
+| DR, busy | -0.79 +-0.19 | -1.40 +-0.69 | 283 of 283 overlapping updates, state and vertices bit-equal |
+| DR, game thread | -0.54 +-0.09 | -0.78 +-0.39 | |
+| 0x37 fight, whole update | not comparable: no two updates in the same state. Busy 85.7 -> 88.7 with 4.6 % more vertices and 1.05 more code paging; single runs | | 0 |
+
+Self time of the functions of the HUD path (cast draw, GIF side of its quads): DR 2.41 -> 1.84, fight 3.46 -> 2.48. This part does not depend on pairs, but on how much HUD the fight showed.
+Placement matters as much as the code: with the new functions put in the place of longer ones, some 50 hot functions behind them moved by 0x80 to 0x134 and DR gained only
+-0.42 +-0.15. text_order.txt now fills the hole of 0x525A30 to the line; put_const, skin_all and near_batch still cost some 0.1 each more than in the base.
+Closed, enemies at rest (reuse of the character proxy 0x20F470): a counter on 0x2106B0 found the position bit-equal to the last update in 0 of 1283 enemy calls of the fight.
+Closed, Werehog ray memo: estimate 0.2 in the fight, up to 0.9 on 0x3C, under 1 ms; not built.
