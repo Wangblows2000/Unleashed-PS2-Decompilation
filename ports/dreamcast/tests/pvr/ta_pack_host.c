@@ -53,7 +53,7 @@ static int scn_dst(int si) { (void)si; return 1; }
 static pvr_ptr_t *tgt_bufp(tgt_t *T, int b) { (void)T; (void)b; return &bufp; }
 static uint32_t tgt_pitch(const tgt_t *T) { return (uint32_t)T->pw; }
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }
-void ta_scene(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p, const ta_seg_t *g, int n) { (void)t; (void)w; (void)h; (void)p; (void)g; (void)n; abort(); }
+void ta_scene(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p, ta_seg_t *g, int n) { (void)t; (void)w; (void)h; (void)p; (void)g; (void)n; abort(); }
 uint32_t ta_opb_sent(void);
 static void batch_flush(int why);
 static int seg_ensure(int ti, int clear);

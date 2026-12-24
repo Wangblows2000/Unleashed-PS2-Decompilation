@@ -71,6 +71,7 @@ static void ta_depths(int l, const ta_seg_t *s, int n, int k) {}
 #define ITP_ENTRIES(p, n) ((void)0)
 static void bus_free(const char *what); static void ta_sync(void);
 static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c) { guards++; }
+static struct { uint32_t s, n; int gap; } tl; static const uint32_t tz_gap[4][8];   /* ta_pass.h: no lead here */
 #include "ta.inc"
 /* ---- the game: strips into three lists; a list goes when the pool is full ---- */
 static uint32_t val = 1, base[3];

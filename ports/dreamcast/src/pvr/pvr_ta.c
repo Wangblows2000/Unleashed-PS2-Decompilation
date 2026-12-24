@@ -624,6 +624,7 @@ static void send_run(uint32_t c, uint32_t off, uint32_t n, int open) {
     ta_sync();
     pvr_prim(src + 32 * a, 32 * (n - a));
 }
+static int ta_lead;                         /* the opaque list is being sent, with the head of the translucent one at its end (ta_pass.h tz_lead) */
 /* Entries [s,e) of list l: one transfer per run of chunks that follow each other in the pool. */
 static void send_range(int l, uint32_t s, uint32_t e, int open) {
     while (s < e) {
@@ -631,7 +632,7 @@ static void send_range(int l, uint32_t s, uint32_t e, int open) {
         uint32_t c = c0, n = TA_CHUNK - off;
         while (s + n < e && ta_chunk[l][(s + n) >> TA_CHUNK_SHIFT] == ++c) n += TA_CHUNK;
         if (n > e - s) n = e - s;
-        CHK_ENTRIES(l, ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
+        CHK_ENTRIES(ta_lead ? TA_OP : l, ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
         ITP_ENTRIES(ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
         send_run(c0, off, n, open);
         s += n;
@@ -766,6 +767,11 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
         rs = s; re = e; open = 1;
     }
     if (open) send_range(l, rs, re, keep_open);
+    if (ta_lead) {
+        if (tl.gap) { ta_sync(); CHK_ENTRIES(l, tz_gap, 4); ITP_ENTRIES(tz_gap, 4); ta_cur.bytes += sizeof tz_gap; pvr_prim(tz_gap, sizeof tz_gap); }
+        send_range(TA_TR, tl.s, tl.s + tl.n, 0);
+        ta_lead = 0;
+    }
     if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
     if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */
@@ -789,12 +795,16 @@ void ta_close(void) {
     if (ta_cur.bytes - open_b0 > ta_cur.scene_peak) ta_cur.scene_peak = ta_cur.bytes - open_b0;
     tz_scene_end();
 }
-void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, const ta_seg_t *seg, int nseg) {
+void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, ta_seg_t *seg, int nseg) {
     uint32_t n = 0;
     for (int i = 0; i < nseg; i++) for (int l = 0; l < TA_NLISTS; l++) n += seg[i].e[l] - seg[i].s[l];
     open_n = n;
     if (!ta_open(rtt, rw, rh, stride, n <= TA_SET1_MAX)) return;   /* not kicked (guard line printed) */
-    for (int l = 0; l < TA_NLISTS; l++) ta_send_list(l, seg, nseg, 0);
+    ta_lead = tz_lead(seg, nseg) != 0;
+    for (int l = 0; l < TA_NLISTS; l++) {
+        ta_send_list(l, seg, nseg, 0);
+        if (l == TA_OP && tl.n) tz_rest(seg);
+    }
     ta_close();
 }
 /* Released chunks (list streaming) are handed out again in ascending pool order (free list kept sorted descending,

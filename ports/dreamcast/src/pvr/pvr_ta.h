@@ -191,7 +191,7 @@ void ta_init(void);
  * stride_px pixels per row, 16-bit). seg[0..nseg): entry ranges, sent in order per list (adjacent ranges and pool-contiguous chunks merged).
  * = ta_open + ta_send_list per list + ta_close. */
 void ta_scene(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride_px,
-              const ta_seg_t *seg, int nseg);
+              ta_seg_t *seg, int nseg);   /* (seg[].s[TA_TR] may move on: ta_pass.h tz_lead) */
 /* Scene in steps (one scene at the TA at a time). ta_send_list(keep_open = 1): the list stays open at the TA (no
  * end-of-list; the store queues are released) so a later ta_send_list of the same list continues it; the list's ranges may
  * then be released, although the DMA may still read them: ta_grow waits before it hands such a chunk out. Returns the bytes sent. */
