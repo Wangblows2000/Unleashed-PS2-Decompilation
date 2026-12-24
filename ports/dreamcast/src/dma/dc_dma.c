@@ -7,6 +7,7 @@
 #include <kos.h>
 #include <arch/timer.h>
 #include <arch/cache.h>
+#include <arch/dmac.h>
 #include <kos/genwait.h>
 #include <dc/pvr.h>
 #include <dc/sq.h>
@@ -130,8 +131,22 @@ typedef struct {
 } engine_t;
 static engine_t eng[DC_DMA_NENGINES];
 #ifndef DC_NOSTATS
-static uint64_t model_end;                      /* when the PVR queue would be empty at 4 ns per byte (Flycast: at once); 0: waited for */
+/* Flycast ends a PVR DMA in its start write: no wait for one shows there. The model gives each 5 ns a byte (200 MB/s) on a clock
+ * that every modelled wait moves on; on a console, where the real wait has passed when this is asked, it adds next to nothing. */
+static uint64_t model_end, model_off, model_t[64];
+static void model_wait(dc_dma_ticket t) {
+    if (!t || eng[DC_DMA_PVR].issued_seq - t >= 64u) return;
+    const uint64_t now = timer_ns_gettime64() + model_off, e = model_t[t & 63];
+    if (e > now) { model_off += e - now; dc_dma_stats.model_us += (uint32_t)(e - now) / 1000u; }
+}
 #endif
+/* The TA's error events: input FIFO overflow (data lost), illegal parameter (a strip without its end). Counted, nothing else. KOS reads and
+ * clears all of SB_ISTERR at every Holly interrupt and calls the handler of each bit it finds; the events themselves are not enabled, so
+ * they cause no interrupt: a count is an interrupt that found the bit. */
+static void ta_err(uint32_t code, void *data) {
+    (void)data;
+    dc_dma_stats.ta_err[code == ASIC_EVT_PVR_TA_INPUT_ERR]++; dc_perf_vf[DCV_DMA]++;
+}
 static void *volatile freeq[QN];
 static volatile uint32_t free_head, free_tail;
 static int inited;
@@ -153,6 +168,9 @@ static void irq_done(void *data) {                    /* interrupt context */
         else {
             dc_dma_stats.end_bad++; dc_perf_vf[DCV_DMA]++;   /* (no printf in the interrupt: ta_texchk.h prints it) */
             dc_dma_stats.end_sar = sar - r->src_pa; dc_dma_stats.end_tcr = tcr; dc_dma_stats.end_len = r->len;
+            /* Units left: the channel is still on (CHCR2 DE 1, TE 0), and KOS's next dma_transfer would wait for its end, for ever: in this
+             * interrupt with interrupts off, in a thread asleep. */
+            if (tcr) dma_transfer_abort(DMA_CHANNEL_2);
         }
     }
     if (r->last) {
@@ -196,6 +214,9 @@ int dc_dma_diag(char *b, int n) {
         o += snprintf(b + o, (size_t)(n - o), "%sdma%c b%d q%lu s%d", e ? " " : "", e ? 'A' : 'P', E->busy,
                       (unsigned long)(E->tail - E->head), E->stalled);
     }
+    const dc_dma_stats_t *const s = &dc_dma_stats;
+    if (o < n && (s->end_bad || s->ta_err[0] || s->ta_err[1])) o += snprintf(b + o, (size_t)(n - o), " e%lu:%lx/%lx o%lu i%lu", (unsigned long)s->end_bad,
+                      (unsigned long)s->end_sar, (unsigned long)s->end_tcr, (unsigned long)s->ta_err[0], (unsigned long)s->ta_err[1]);
     return o;
 }
 
@@ -223,6 +244,7 @@ int dc_dma_init(void) {
     if (inited) return 0;
     g2_dma_init();                              /* idempotent in KOS; pvr_dma_init() is part of pvr_init() */
     memset(eng, 0, sizeof eng);
+    asic_evt_set_handler(ASIC_EVT_PVR_TA_INPUT_OVERFLOW, ta_err, NULL); asic_evt_set_handler(ASIC_EVT_PVR_TA_INPUT_ERR, ta_err, NULL);
     inited = 1;
     DC_HW_NAME(&eng[DC_DMA_PVR], "dmaP"); DC_HW_NAME(&eng[DC_DMA_AICA], "dmaA");
     return 0;
@@ -263,8 +285,23 @@ static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind,
 }
 
 int dc_dma_busy(int e) { return eng[e].head != eng[e].tail; }
+int dc_dma_ta_busy(void) {
+    const engine_t *E = &eng[DC_DMA_PVR];
+    int r = 0;
+    const irq_mask_t m = irq_disable();
+    for (uint32_t i = E->head; i != E->tail; i++) r |= E->q[i % QN].kind == DC_DMA_TA;
+    irq_restore(m);
+    return r;
+}
+/* perf line (dc_hud.c); k: cause of a wait for the PVR engine, the request it began with */
+static int wait_kind(const engine_t *E) { const uint8_t k = E->q[E->head % QN].kind; return k == DC_DMA_TA ? DCW_TA : DCW_UPL; }
+static void wait_add(int e, int k, uint64_t ns) {
+    const uint32_t us = ns >> 32 ? 0xFFFFFFFFu / 1000u : (uint32_t)ns / 1000u;
+    if (e == DC_DMA_PVR) dc_perf_pvr(k, us); else dc_perf_add(DCP_AICA, us);
+}
 static void engine_idle(int e) {                /* thread context: until nothing is queued or running */
     engine_t *E = &eng[e];
+    const int k = wait_kind(E);
     uint64_t t0 = timer_ns_gettime64();
     while (E->head != E->tail) {
         if (E->stalled) kick(e);
@@ -272,7 +309,7 @@ static void engine_idle(int e) {                /* thread context: until nothing
         if (E->head != E->tail && E->busy) genwait_wait((void *)E, "dc_dma idle", 10);   /* every request wakes E (irq_done) */
         irq_restore(m);
     }
-    dc_perf_add(e == DC_DMA_PVR ? DCP_PVR : DCP_AICA, (uint32_t)((timer_ns_gettime64() - t0) / 1000u));
+    wait_add(e, k, timer_ns_gettime64() - t0);
 }
 /* The TA / texture port's FIFO: SB_TFREM (free 32-byte entries; 8 = empty) and the SH-4 side's write buffer (FIFO_SH4). A
  * DMA's end interrupt says the last bytes left the DMAC, not that they left the FIFO. Bounded, and given up after 8 such
@@ -285,12 +322,12 @@ void dc_dma_fifo(void) {
     while (TA_FREE < 8u || (FIFO_STATUS & FIFO_SH4)) if (timer_ns_gettime64() - t0 > 1000000u) { dc_dma_stats.sq4_fifo_stuck++; break; }
 }
 void dc_dma_sq(uint32_t pa) {
-    const int ta = !(pa & 0x01000000u), port = (pa & 0x1C000000u) == 0x10000000u;
+    const int port = (pa & 0x1C000000u) == 0x10000000u;
     if (!irq_inside_int()) { sq_port = (uint8_t)port; sq_thd = thd_get_current(); }   /* before the look at the queue */
     if (!port) return;
-    (void)ta;
-    DC_STAT(dc_dma_stats.sq4++; if (model_end && timer_ns_gettime64() < model_end) dc_dma_stats.sq4_model[ta != 0]++; model_end = 0);
+    DC_STAT(dc_dma_stats.sq4++);
     if (dc_dma_busy(DC_DMA_PVR) && !irq_inside_int()) { dc_dma_stats.sq4_wait++; engine_idle(DC_DMA_PVR); }
+    DC_STAT(if (!irq_inside_int()) model_wait(eng[DC_DMA_PVR].issued_seq));
     dc_dma_fifo();
 }
 
@@ -299,7 +336,9 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
     run_deferred();
     if (!len || ((uintptr_t)src & 31u) || (e == DC_DMA_PVR && (len & 31u))) { dc_dma_stats.rejected++; return 0; }
     uint64_t t0 = timer_ns_gettime64();
-    dc_dma_wback(src, len);
+    for (size_t o = 0, c; o < len; o += c) if (dc_dma_phys((const uint8_t *)src + o, &c) == 0xFFFFFFFFu || !c) break;   /* pinned first: a page
+                                                 * that left and came back after the write-back would have dirty lines again */
+    if (!(flags & DC_DMA_CLEAN)) dc_dma_wback(src, len);
     dc_dma_stats.wback_ns += timer_ns_gettime64() - t0;
     dc_dma_ticket seq = ++eng[e].issued_seq;
     if (!seq) seq = ++eng[e].issued_seq;        /* 0 is reserved */
@@ -325,7 +364,7 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
     }
     dc_dma_stats.reqs[e]++; dc_dma_stats.bytes[e] += (uint32_t)len;
 #ifndef DC_NOSTATS
-    if (e == DC_DMA_PVR) { const uint64_t now = timer_ns_gettime64(); model_end = (model_end > now ? model_end : now) + len * 4ull; }
+    if (e == DC_DMA_PVR) { const uint64_t now = timer_ns_gettime64() + model_off; model_end = (model_end > now ? model_end : now) + len * 5ull; model_t[seq & 63] = model_end; }
 #endif
     return seq;
 }
@@ -357,8 +396,8 @@ int dc_dma_done(int e, dc_dma_ticket t) { return (int32_t)(eng[e].done_seq - t) 
 dc_dma_ticket dc_dma_last(int e) { return eng[e].issued_seq; }
 
 void dc_dma_wait(int e, dc_dma_ticket t) {
-    DC_STAT(if (e == DC_DMA_PVR && t && t == eng[e].issued_seq) model_end = 0);   /* (t 0: no wait) */
-    if (!t || dc_dma_done(e, t)) { run_deferred(); return; }
+    if (!t || dc_dma_done(e, t)) { DC_STAT(if (e == DC_DMA_PVR) model_wait(t)); run_deferred(); return; }
+    const int k = wait_kind(&eng[e]);
     uint64_t t0 = timer_ns_gettime64();
     dc_dma_stats.waits++;
     while (!dc_dma_done(e, t)) {
@@ -369,8 +408,9 @@ void dc_dma_wait(int e, dc_dma_ticket t) {
     }
     {   uint64_t w = timer_ns_gettime64() - t0;
         dc_dma_stats.wait_ns += w;
-        dc_perf_add(e == DC_DMA_PVR ? DCP_PVR : DCP_AICA, (w >> 32 ? 0xFFFFFFFFu : (uint32_t)w) / 1000u);   /* perf line (dc_hud.c) */
+        wait_add(e, k, w);
     }
+    DC_STAT(if (e == DC_DMA_PVR) model_wait(t));
     run_deferred();
 }
 void dc_dma_wait_all(void) { for (int e = 0; e < DC_DMA_NENGINES; e++) dc_dma_wait(e, eng[e].issued_seq); }

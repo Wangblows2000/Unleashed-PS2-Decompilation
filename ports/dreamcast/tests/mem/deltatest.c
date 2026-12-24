@@ -304,32 +304,40 @@ int main(int argc, char **argv) {
         if (yid >= 0) dc_vm_anon_release(VA10, NP * PGB);
         #undef YV
     }
-    {   /* dc_vm_peek want sets: line ranges (xw_add / xc_line), merged at the smallest gap past XWR */
-        static xw_t w;
-        static uint8_t in[2048];
-        int okw = 1;
-        memset(&w, 0, sizeof w);
-        for (unsigned t = 0; t < 300; t++) {
-            unsigned a = xr() % 2048, n = 1 + xr() % (t & 1 ? 3 : 40), b = a + n - 1 < 2047 ? a + n - 1 : 2047;
-            xw_add(&w, a, b);
+    {   /* dc_vm_peek want sets (dc_vmpeek.h) on the real tables and pool: one page read in ~95 ranges, a chain of pieces without gaps */
+        static uint8_t in[2048], wslot;
+        uint8_t *pgb = memalign(32, PGB);
+        uint32_t dropped = 0, lines0 = 0, lines1 = 0, held;
+        unsigned nw = 0, np = 0, nr = 0, fail = 0, got = 0;
+        int o = irq_disable(), e = pgb && xln ? xw_new(&wslot, &dropped) : -1, okw = e >= 0;
+        for (unsigned k = 0; k < NXL; k++) lines0 += xused[k >> 5] >> (k & 31) & 1u;
+        for (uint32_t k = 0; okw && k < PGB; k++) pgb[k] = (uint8_t)xr();
+        for (unsigned t = 0; t < 100 && okw; t++) {
+            unsigned a = xr() % 2048, n = 1 + xr() % 3, b = a + n - 1 < 2047 ? a + n - 1 : 2047;
+            xw_put(&xw[e], a, b);
             for (unsigned l = a; l <= b; l++) in[l] = 1;
-            unsigned tot = 0;
-            for (unsigned k = 0; k < w.nr; k++) {
-                tot += w.rn[k];
-                if (!w.rn[k] || (k && (unsigned)w.rs[k - 1] + w.rn[k - 1] >= w.rs[k])) okw = 0;   /* sorted, disjoint, not adjacent */
-            }
-            w.n = (uint16_t)tot; w.base = 7;
-            int last = -1;
-            for (unsigned l = 0; l < 2048 && okw; l++) {
-                int q = xc_line(&w, l);
-                if (in[l] && q < 0) okw = 0;             /* every wanted line is in the snapshot */
-                if (q >= 0) { if (last < 0 ? q != 7 : q != last + 1) okw = 0; last = q; }   /* ranks dense, ascending */
-            }
-            if (okw && last != 7 + (int)tot - 1) okw = 0;
-            w.n = 0;
-            if (!okw) { printf("INFO want set t %u: nr %u tot %u\n", t, w.nr, tot); break; }
         }
-        CHECK("want_ranges", okw && w.nr <= XWR, "nr %u", w.nr);
+        for (unsigned l = 0; l < 2048; l++) nw += in[l];
+        if (okw) got = xw_save(&xw[e], pgb, &fail);
+        int last = -1;
+        for (const xw_t *w = okw ? &xw[e] : NULL; w; w = xw_next(w)) {   /* sorted and disjoint over the whole chain, one owner */
+            np++; nr += w->nr;
+            if (w->slot != &wslot || !w->nr || w->nr > XWR) okw = 0;
+            for (unsigned k = 0; k < w->nr; k++) { if (!w->rn[k] || (int)w->rs[k] <= last) okw = 0; last = w->rs[k] + w->rn[k] - 1; }
+        }
+        for (unsigned l = 0; l < 2048 && okw; l++) {     /* exactly the lines read, with their bytes, by both lookups */
+            int q = xw_line(&xw[e], l);
+            const uint8_t *s = xw_at(&xw[e], l * XL + 4, 24);
+            if ((q >= 0) != in[l] || (s != NULL) != in[l] || (q >= 0 && (memcmp(xln[q], pgb + l * XL, XL) || s != xln[q] + 4))) okw = 0;
+        }
+        held = e >= 0 ? xw_held(&xw[e]) : 0;
+        if (e >= 0) { xw_unsnap(&xw[e]); xw_drop(&xw[e]); }
+        for (unsigned k = 0; k < NXL; k++) lines1 += xused[k >> 5] >> (k & 31) & 1u;
+        irq_restore(o);
+        free(pgb);
+        CHECK("want_ranges", okw && !fail && np > 1 && got == nw && held == nw && !wslot && lines0 == lines1,
+              "ok %d: %u lines read in %u ranges, %u pieces, %u saved, %u without room; pool lines %lu -> %lu, sets dropped %lu", okw, nw, nr, np, got, fail,
+              (unsigned long)lines0, (unsigned long)lines1, (unsigned long)dropped);
     }
     dc_vm_set_refill(refill);
     /* the loader read: file bytes into pages 0..FPG-1, then noted */

@@ -42,21 +42,47 @@ void dc_bench_upd(uint32_t us) {                    /* game thread (dc_perf_upda
     if (measuring) {
         int m = dc_fskip_mode;                      /* dc_fskip_flip picks the next frame's skip from it right after this */
         if (!upd.first) fs_seen = m; else if (fs_seen != m) fs_seen = 99;
-        bs_flip(&upd, timer_us_gettime64());
+        bs_flip(&upd, dc_perf_clock());
     }
     irq_restore(o);
 }
 
 /* ---------------- table ---------------- */
-static char rows[NSTAGE + 2][56];
-static int nrows = 1;                               /* row 0 = header */
+static char rows[NSTAGE + 3][56];
+static int nrows = 1;                               /* row 0 = header, row 1 = the FPU line */
+static void add_row(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+/* Below the finished table, two stages a line: the P column by cause (dc_hwwatch.h DCW_*), ms per game update */
+static char split[(NSTAGE + 1) / 2][52];
+static int nsplit;
 static char note[56];
 volatile int dc_bench_final;
 const char *dc_bench_row(int i) {
     if (!rows[0][0]) return NULL;
     if (i < nrows) return rows[i];
-    return i == nrows && note[0] ? note : NULL;
+    if (i == nrows && note[0]) return note;
+    if (!dc_bench_final || !nsplit || (i -= nrows + 1) > (nsplit + 1) / 2) return NULL;
+    if (!i) return "P ms   TA rend flip  upl  P ms   TA rend flip  upl";
+    return split[i - 1];
 }
+
+/* ---------------- FPU overlap: does another FPU instruction run beside FDIV / FSQRT? ----------------
+ * CPU cycles x 10 of a loop round with six independent FMUL, FDIV alone, both, FSQRT alone, both.  SH-4 core architecture manual, table 76:
+ * FDIV / FSQRT hold stage F3 only, so `both` = the FDIV alone; a core that locked the FPU for them would show the sum (about + 6).
+ * Once, in the first tick (about 0.6 ms); the cache simulator's latency model rests on it (docs/HW_DIAG.md "Bench disc"). */
+#define FPU_LOOP(name, div) __attribute__((noinline, aligned(32))) static uint32_t name(void) { \
+    uint32_t n = 1000; const int o = irq_disable(); uint64_t t0 = 0; \
+    for (int pass = 0; pass < 2; pass++) {          /* the first one fills the cache */ \
+        n = 1000; t0 = timer_ns_gettime64(); \
+        __asm__ volatile("fldi1 fr0\n\tfldi1 fr1\n\tfldi1 fr2\n\t.balign 32\n1:\t" div "\n\tdt %0\n\tbf 1b" : "+r"(n) : : \
+                         "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "t"); \
+    } \
+    const uint32_t ns = (uint32_t)(timer_ns_gettime64() - t0); irq_restore(o); return (ns + 250) / 500; }   /* 1000 rounds, 5 ns a cycle: cycles x 10 */
+#define SIXMUL "fmul fr0,fr3\n\tfmul fr0,fr4\n\tfmul fr0,fr5\n\tfmul fr0,fr6\n\tfmul fr0,fr7\n\tfmul fr0,fr8"
+FPU_LOOP(fl_mul, SIXMUL)
+FPU_LOOP(fl_div, "fdiv fr0,fr1")
+FPU_LOOP(fl_divmul, "fdiv fr0,fr1\n\t" SIXMUL)
+FPU_LOOP(fl_sqrt, "fsqrt fr2")
+FPU_LOOP(fl_sqrtmul, "fsqrt fr2\n\t" SIXMUL)
 
 /* ---------------- pad ---------------- */
 static uint32_t p_btn;
@@ -130,7 +156,6 @@ static const char *fs_name(void) {
 }
 enum { ST_BOOT, ST_POKE, ST_CLEAR, ST_LOAD, ST_COUNT, ST_RUN, ST_DONE };
 static uint32_t upto(uint32_t v, uint32_t max) { return v < max ? v : max; }
-static void add_row(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void add_row(const char *fmt, ...) {
     va_list ap; va_start(ap, fmt);
     vsnprintf(rows[nrows], sizeof rows[0], fmt, ap);
@@ -141,7 +166,7 @@ static void add_row(const char *fmt, ...) {
 void dc_bench_tick(void) {
     static int st = ST_BOOT, k;
     static run_t run;
-    static uint32_t t_stage, t_state, load_ms, u0, p0[DCP_N], t_start;
+    static uint32_t t_stage, t_state, load_ms, u0, p0[DCP_N], w0[DCW_N], t_start;
     static uint64_t busy0, win_us;
     static char m_count, m_play;                    /* row marks: countdown cap hit, left normal play in the window */
     if (st == ST_DONE) return;
@@ -151,6 +176,8 @@ void dc_bench_tick(void) {
         snprintf(rows[0], sizeof rows[0], "%-6s%6s%6s%5s%6s%4s%4s%4s%4s%5s",   /* the columns of the rows below */
                  "BENCH", "load s", "avg", "p90", "wst", "P", "D", "A", "C", "skip");
         printf("BENCH| %s\n", rows[0]);
+        const unsigned long c[5] = { fl_mul(), fl_div(), fl_divmul(), fl_sqrt(), fl_sqrtmul() };
+        add_row("fpu/10 mul6 %lu div %lu +mul6 %lu sqrt %lu +mul6 %lu", c[0], c[1], c[2], c[3], c[4]);
     }
     const bstage_t *s = &bench_stages[k];
     switch (st) {
@@ -196,11 +223,12 @@ void dc_bench_tick(void) {
         printf("BENCH: %s countdown %lu updates in %lu.%lu s%s\n", s->name, (unsigned long)cu, (unsigned long)(cms / 1000),
                (unsigned long)(cms / 100 % 10), m_count == 'c' ? " (cap)" : "");
         for (int i = 0; i < DCP_N; i++) p0[i] = dc_perf_us[i];
+        for (int i = 0; i < DCW_N; i++) w0[i] = dc_perf_pw[i];
         busy0 = dc_disc_stats.busy_us;
         int o = irq_disable();
         bs_reset(&upd);
         fs_seen = 0;
-        win_us = timer_us_gettime64();
+        win_us = dc_perf_clock();
         measuring = 1;
         irq_restore(o);
         memset(&run, 0, sizeof run);
@@ -222,7 +250,7 @@ void dc_bench_tick(void) {
         }
         int o = irq_disable();
         measuring = 0;
-        uint64_t end_us = timer_us_gettime64();
+        uint64_t end_us = dc_perf_clock();
         irq_restore(o);
         uint32_t P = upto((dc_perf_us[DCP_PVR] - p0[DCP_PVR]) / el, 999), A = upto((dc_perf_us[DCP_AICA] - p0[DCP_AICA]) / el, 999),
                  C = upto((dc_perf_us[DCP_COLD] - p0[DCP_COLD]) / el, 999),
@@ -235,6 +263,15 @@ void dc_bench_tick(void) {
         else add_row("%-4s%c%c%4lu.%lu  no update  %6lu%4lu%4lu%4lu%4lu", s->name, m_count, m_play, (unsigned long)(l10 / 10),
                      (unsigned long)(l10 % 10), (unsigned long)wst, (unsigned long)P, (unsigned long)D, (unsigned long)A,
                      (unsigned long)C);
+        if (n) {
+            uint32_t w[DCW_N];                      /* tenths of a ms per update */
+            for (int i = 0; i < DCW_N; i++) w[i] = upto((dc_perf_pw[i] - w0[i]) / n / 100, 999);
+            char *const b = split[nsplit / 2] + (nsplit & 1 ? 26 : 0);
+            snprintf(b, 27, nsplit & 1 ? "%-4s%3lu.%lu%3lu.%lu%3lu.%lu%3lu.%lu" : "%-4s%3lu.%lu%3lu.%lu%3lu.%lu%3lu.%lu  ", s->name, (unsigned long)(w[0] / 10), (unsigned long)(w[0] % 10),
+                     (unsigned long)(w[1] / 10), (unsigned long)(w[1] % 10), (unsigned long)(w[2] / 10), (unsigned long)(w[2] % 10), (unsigned long)(w[3] / 10), (unsigned long)(w[3] % 10));
+            printf("BENCH| P ms/update TA, render, flip, upload: %s\n", b);
+            nsplit++;
+        }
         goto next; }
     }
     return;

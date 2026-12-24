@@ -56,6 +56,8 @@ int  dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
  * quadwords; returns what it was, DC_PKT_NO: another packet, nothing done. The caller counts. */
 enum { DC_PKT_NO, DC_PKT_CONST, DC_PKT_INIT, DC_PKT_MASK };
 uint32_t dc_vu1_packet(const uint32_t *w, uint32_t qwc, uint32_t *cl, uint32_t *wl);
+/* The packet that is a program's upload: taken by its address once it is known; 0: another packet, nothing done */
+uint32_t dc_vu1_prog(const uint32_t *w, uint32_t qwc);
 /* The data of an UNPACK V4-32 of qwc quadwords whose code ended the DMA tag; 0: not taken (MODE set, STCYCL, past the memory's end) */
 uint32_t dc_vu1_tag_unpack(uint32_t code, const uint32_t *w, uint32_t qwc);
 /* VIF1: every complete code (+ payload) of w[0..nwords) as vif_stream's per-code path would handle it; returns the words
@@ -123,12 +125,6 @@ int dc_vu1n_sd_lit(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int itof);
  * the packet at TOP+112; libcull: lib_emit's drop test (cq: clip x y per vertex, oc: 16 = behind) */
 int dc_vu1n_sd_guess(int fl, uint32_t top);
 int dc_vu1n_sd_off(const uint32_t *tag);
-/* the silhouette programs (dc_vu1.c nm_sil): the first batch's PRMODE packet and the off-target query with a tag of all the
- * vertices (1: consumed); ok: 8a6fabee (two) / ea11290f would run the strips natively (first and last strip's TOP); end:
- * its registers after the last one (n vertices, bone: its last vertex's second bone) */
-int dc_vu1n_sil_off(dc_vu1_t *v, const uint32_t *tag);
-int dc_vu1n_sil_ok(const dc_vu1_t *v, int two, uint32_t top, uint32_t last);
-void dc_vu1n_sil_end(dc_vu1_t *v, int two, uint32_t k, uint32_t top, uint32_t n, uint32_t bone);
 /* dc_sd.c's no-clip prelit batch (6acba9e3 itof 1 / c515657b 0; dc_vu1_native2.c): vif 1 (SH-4) from its VIF
  * streams, the input written to VU memory in the same pass, else from VU memory at TOP (the caller gathered); as
  * dc_vu1n_6acba9e3, with the compact packet when the direct TA path can take it */
@@ -216,6 +212,14 @@ extern uint32_t dc_vu1_kgen;
 /* dc_vu1_native.c: 1: the init `kind` ran last with these inputs and what it set is untouched; init_new: it has run (new generation) */
 int dc_vu1n_init_same(const dc_vq_t *m, int kind, uint32_t z);
 void dc_vu1n_init_new(void);
+/* Inits that may be noted (dc_vu1.c note_init): the kind of this program's init, -1: not one; init_regs: its registers from the constants as they are, no XGKICK */
+int dc_vu1n_init_kind(uint32_t key) __attribute__((weak));
+void dc_vu1n_init_regs(dc_vu1_t *v, int kind) __attribute__((weak));
+int dc_vu1n_nc_init(dc_vu1_t *v) __attribute__((weak));
+extern int dc_vu1n_nokick;
+extern uint32_t dc_vu1_noted;            /* != 0: the running program's init is noted, its registers are not set: take the constants */
+extern uint32_t dc_vu1_mgen;             /* bumped when 496-503 (material colours) change: not in dc_vu1_kgen */
+extern uint32_t dc_vu1_cnew;             /* != 0: a constant changed since the last init: the registers have the old one */
 /* Lazy register tail: a native kernel may leave the registers its batch ends with (never TPC) unwritten and set
  * dc_vu1_tail to the function that writes them from state it kept plus VU memory.  dc_vu1_sync() runs and clears it
  * (in the VU FPSCR); dc_vu1.c calls it before anything else can read or write VU1 registers or VU memory

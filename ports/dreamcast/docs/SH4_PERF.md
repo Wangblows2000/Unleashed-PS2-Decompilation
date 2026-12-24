@@ -641,6 +641,10 @@ the same items in an ELF linked with the order file, so everything else stays wh
     python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300          # items changed a lot
     python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300 --keep   # after the relink
 
+All of it in one go on the Deck (build, three traces, both searches, relinks, the same runs again, ab.py), pads in tests/input/order:
+
+    tools/prof/reorder.sh TAG          # on the laptop, in the port root of the tree; tools/prof/reorder.sh TAG 3 goes on at step 3
+
 Left (Dragon Road, per update): 30k write misses on `dc_vu1` and 19k on the stack page. dc_sd_nc_PIv writes whole
 32-byte lines of VU memory in order: `movca.l` for the full lines would save the read of each line.
 Page-in of a 64 KiB cold page from the VRAM L2: 3.5 ms of uncached reads (0.43 us per 8 bytes) + 0.4 ms of instructions; as 32-byte

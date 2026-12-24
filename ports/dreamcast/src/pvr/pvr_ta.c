@@ -40,6 +40,7 @@ static void pool_reset(void) {
  *           framebuffer 1
  * TA_OL_LIMIT is the end of the overflow area, and the TA may store there too (register notes: no other data at that address): 128
  * unused bytes in bank 0, KOS's unused header of 72 bytes before the tile matrix in bank 1.
+ * TA_ISP_LIMIT likewise: 128 bytes before the end of either set's vertices, so not set 0's bins nor framebuffer 0.
  * Nothing is drawn yet: only addresses change, then KOS's own code writes the tile matrices and the registers. */
 #define TA_ENTRY0 (1u << 28 | 1u << 29)   /* the empty first entry: KOS's, but pre-sorted as all others: the PVR may hang where the sort mode changes between tiles */
 static uint32_t ta_multi, ta_multi_n, ta_single;   /* tile matrix for several passes, passes it is written for; set 0's own */
@@ -48,15 +49,15 @@ static void ta_sets(void) {
     volatile pvr_ta_buffers_t *const a = &pvr_state.ta_buffers[0], *const b = &pvr_state.ta_buffers[1];
     const uint32_t H = pvr_state.texture_base / 2, bins = a->opb_size;
     const uint32_t tm = (H - a->tile_matrix_size) & ~127u, mu = (tm - 128u - TA_MULTI_BYTES) & ~127u, opb = (mu - 128u - bins * (1u + TA_OPB_OVF)) & ~127u;
-    if (bins != TA_BINS_BYTES || b->vertex_size < TA_SET1_VBUF + TA_FB_BYTES || opb > tm || opb < DC_GS_PVR_VBUF) {
+    if (bins != TA_BINS_BYTES || b->vertex_size < TA_SET1_VBUF + TA_FB_BYTES || opb > tm || opb < DC_GS_PVR_VBUF + 128u) {
         printf("PVR-TA: buffer sets not as planned (half %lu KiB, bins %lu)\n", (unsigned long)(H >> 10), (unsigned long)bins);
         arch_abort();
     }
     const int o = irq_disable();
     for (int j = 0; j < PVR_OPB_COUNT; j++) a->opb_addresses[j] += opb - a->opb;
-    a->opb = opb; a->vertex_size = opb; a->opb_overflow_count = TA_OPB_OVF; a->tile_matrix = tm;
+    a->opb = opb; a->vertex_size = opb - 128u; a->opb_overflow_count = TA_OPB_OVF; a->tile_matrix = tm;
     ta_single = tm; ta_multi = mu; ta_multi_n = 0;
-    b->vertex_size = TA_SET1_VBUF;
+    b->vertex_size = TA_SET1_VBUF - 128u;
     pvr_state.frame_buffers[0].frame = b->vertex + TA_SET1_VBUF;
     pvr_init_tile_matrices(true);                           /* true: no autosort, as dc_gs_pvr_init_params */
     for (int i = 0; i < 2; i++) *(volatile uint32_t *)(PVR_RAM_BASE + pvr_state.ta_buffers[i].tile_matrix) = TA_ENTRY0;
@@ -67,10 +68,31 @@ static void ta_sets(void) {
 void ta_init(void) {
     ta_sets();
     dc_dma_init();
+#ifdef __sh__
+    if ((uintptr_t)ta_pool >> 29 != 4) { printf("PVR-TA: the pool is not in P1 (%p): the DMA needs memory that stays\n", (void *)ta_pool); arch_abort(); }
+#endif
     pool_reset();
     ta_ovf = 0;
+    printf("PVR-TA: chip revision %lx, system bus %lx\n", (unsigned long)(PVR_GET(PVR_REVISION) & 0xFFFF), (unsigned long)(*(volatile uint32_t *)0xA05F689Cu & 0xFF));   /* (also in the hang report) */
 }
 uint32_t ta_lim = TA_NCHUNKS;
+/* The CPU goes on while the TA DMA of a spill runs; a released chunk may still be its source. ta_grow, the only place that hands out a
+ * chunk, waits for the last transfer that reads it: ta_tk[] (0: none). Whose turn a chunk is, is decided as if the transfer were over
+ * (ta_release), so the pictures do not depend on its speed. */
+static dc_dma_ticket ta_tk[TA_NCHUNKS];
+#ifndef DC_NOSTATS
+static uint32_t ck_sum[TA_NCHUNKS], ck_n;   /* a few lines of each chunk of a spill as sent: until it is handed out again nobody may write it */
+static uint8_t ck_on[TA_NCHUNKS];
+static uint32_t ck_lines(uint32_t c) {
+    const uint32_t *p = (const uint32_t *)(const void *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5))) + 8u * (c * 7u % (TA_CHUNK / 4));
+    uint32_t h = 0;
+    for (uint32_t i = 0; i < 4; i++, p += 8 * (TA_CHUNK / 4)) for (int k = 0; k < 8; k++) h = (h << 5 | h >> 27) + p[k];
+    return h;
+}
+#endif
+static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c);
+static void bus_free(const char *what);
+static void ta_sync(void);
 uint32_t *ta_grow(int l) {
     uint32_t c;
     if (ta_used - ta_nfree >= ta_lim) return NULL;          /* the streamed scene's budget (ta_free_chunks) */
@@ -80,6 +102,11 @@ uint32_t *ta_grow(int l) {
     ta_chunk[l][ta_cnt[l] >> TA_CHUNK_SHIFT] = (uint16_t)c;     /* ta_cnt[l] is a multiple of TA_CHUNK here */
     uint32_t *p = (uint32_t *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5)));
     ta_wp[l] = p; ta_we[l] = p + 8 * TA_CHUNK;
+    if (ta_tk[c]) {
+        dc_dma_wait(DC_DMA_PVR, ta_tk[c]);
+        DC_STAT(if (ck_on[c] && ck_lines(c) != ck_sum[c]) guard_line(++ck_n, "pool chunk written while the DMA reads it", c, (uint32_t)l, ta_tk[c]));
+        ta_tk[c] = 0;
+    }
     return p;
 }
 
@@ -103,6 +130,9 @@ static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uin
     ta_guard_n++;
     if (n <= 8 || !(n & 63)) printf("PVR-GUARD: %s #%lu (%lu %lu %lu)\n", what, (unsigned long)n, (unsigned long)a, (unsigned long)b, (unsigned long)c);
 }
+#ifndef DC_NOSTATS
+void ta_guard_bg(uint32_t what) { static uint32_t n; guard_line(++n, "scene begun without its background", what, ta_room(TA_OP), ta_free_chunks()); }
+#endif
 volatile int ta_yuv_busy;                   /* a movie frame is being converted (ta_yuv_begin .. ta_yuv_end) */
 static kthread_t *volatile yuv_thd;
 static uint32_t g_tmo;
@@ -115,10 +145,28 @@ static void render_tmo(void) {              /* a wait for the PVR gave up after 
         dc_hw_report(l, 1);
     }
 }
+/* One of KOS's two waits, counted by cause: until the render before has ended (KOS keeps its start and length), then until that
+ * picture is shown (KOS starts no render to the display before the flip), else until the TA has worked off the lists. */
+static int kos_wait(int rend) {
+    const int o = irq_disable();
+    const int busy = pvr_state.render_busy, flip = !pvr_state.curr_to_texture && (busy ? !pvr_state.was_to_texture : pvr_state.render_completed);
+    const uint64_t s = pvr_state.rnd_start_time;
+    irq_restore(o);
+    const uint64_t t0 = timer_ns_gettime64();
+    const int r = rend ? pvr_wait_render_done() : pvr_wait_ready();
+    const uint64_t t1 = timer_ns_gettime64();
+    uint64_t d = t0;                        /* the render's end */
+    if (busy) {
+        d = pvr_state.render_busy && pvr_state.rnd_start_time == s ? t1 : s + pvr_state.rnd_last_len;
+        if (d < t0) d = t0; else if (d > t1) d = t1;
+    }
+    const uint32_t all = (uint32_t)((t1 - t0) / 1000u), a = (uint32_t)((d - t0) / 1000u);
+    dc_perf_pvr(DCW_REND, a);               /* perf line (src/prof/dc_hud.c) */
+    dc_perf_pvr(flip ? DCW_FLIP : DCW_TA, all - a);
+    return r;
+}
 static int wait_ready(void) {               /* pvr_wait_ready with the timeout reported */
-    uint32_t t0 = (uint32_t)timer_us_gettime64();
-    int r = pvr_wait_ready();
-    dc_perf_add(DCP_PVR, (uint32_t)timer_us_gettime64() - t0);   /* perf line (src/prof/dc_hud.c) */
+    const int r = kos_wait(0);
     if (r >= 0) return 0;
     render_tmo();
     return -1;
@@ -128,17 +176,26 @@ static int wait_ready(void) {               /* pvr_wait_ready with the timeout r
 uint32_t ta_wait_idle(void) {               /* returns us */
     const uint32_t t0 = (uint32_t)timer_us_gettime64();
     while (pvr_state.render_busy || (!ta_is_open && pvr_state.ta_busy))
-        if ((pvr_state.render_busy ? pvr_wait_render_done() : pvr_wait_ready()) < 0) render_tmo();
-    const uint32_t t = (uint32_t)timer_us_gettime64() - t0;
-    dc_perf_add(DCP_PVR, t);
-    return t;
+        if (kos_wait(pvr_state.render_busy) < 0) render_tmo();
+    return (uint32_t)timer_us_gettime64() - t0;
 }
 /* A large scene needs set 0. Called with the last scene's render started (ta_open: the TA is idle), so if set 1 is next, set 0 is
  * the one being rendered; when that is done the TA can have it again. */
+static uint32_t last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
+static uint32_t last_n, open_n;        /* its pool entries, those of the scene to open (0: streamed, not known yet) */
 uint32_t ta_set_waits, ta_set_wait_us;
-static void ta_set0(void) {
+static void ta_set0(uint32_t rtt, uint32_t rw, uint32_t rh) {
     if (!pvr_state.ta_target) return;
-    ta_set_wait_us += ta_wait_idle();
+    const uint32_t t = ta_wait_idle();
+    ta_set_wait_us += t;
+#ifndef DC_NOSTATS
+    if (ta_set_waits < 4 || !(ta_set_waits & 63))
+        printf("PVR-NOTE: wait for set 0 #%lu, %lu us: %s %lux%lu, %lu entries, behind %s %lux%lu, %lu entries (0: streamed)\n", (unsigned long)ta_set_waits + 1, (unsigned long)t,
+               rtt ? "target" : "display", (unsigned long)rw, (unsigned long)rh, (unsigned long)open_n, last_rtt ? "target" : "display", (unsigned long)lw, (unsigned long)lh, (unsigned long)last_n);
+#else
+    (void)rtt; (void)rw; (void)rh;
+#endif
+    bus_free("TA registers written beside its DMA");
     const int o = irq_disable();
     pvr_state.ta_target = 0;
     pvr_sync_reg_buffer();
@@ -154,6 +211,7 @@ void ta_yuv_begin(void) {
     yuv_thd = thd_get_current();
     ta_yuv_busy = 1;
     ta_wait_idle();
+    dc_dma_wait(DC_DMA_PVR, dc_dma_last(DC_DMA_PVR));   /* channel 2 too: the converter's registers must not change while it runs (docs/DMA.md) */
 }
 void ta_yuv_end(int complete) {
     ta_yuv_busy = 0; yuv_thd = NULL;
@@ -178,6 +236,7 @@ static void opb_unit(void) {                /* ta_open, for every scene */
 }
 uint32_t ta_opb_sent(void) {
     if (opb_sh < 0) return 0;
+    ta_sync();                              /* what is still on its way is not in the register: the bound would be too low */
     const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << opb_sh;
     return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
 }
@@ -320,6 +379,7 @@ static struct {
     float ownw, ownh;                         /* the current header samples it: texture size (0: it does not) */
     uint32_t owna;
     int set;                                  /* TA buffer set of the scene (ta_sets) */
+    int never, nev, lm, full;                 /* the current header's test is NEVER; the list's last strip has it (or: none yet), its clip mode; opaque strip over all tiles */
     int strm; uint32_t nstrm, reg;            /* a streamed scene; streamed scenes seen; TA_NEXT_OPB use of this scene */
 } ck;
 static struct { uint32_t stage, ovf, reg, vb, sptr, sest, ns, any; } pk = { .stage = ~0u };   /* PVR-PEAK */
@@ -327,7 +387,7 @@ uint32_t ta_guard_own;                        /* guard lines "scene samples its 
 uint32_t ta_strm_open, ta_strm_est, ta_strm_ref;
 static uint32_t pk_ref0, pk_sw0, pk_su0;
 extern uint32_t dc_game_stage(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
-static uint32_t gc_vtx, gc_strip, gc_hdr, gc_list, gc_tex, gc_opb, gc_vb, gc_far, gc_pt;
+static uint32_t gc_vtx, gc_strip, gc_hdr, gc_list, gc_tex, gc_opb, gc_vb, gc_far, gc_pt, gc_clip, gc_none;
 /* No GS vertex lies beyond: X / Y are 16-bit 12.4 words (0..4096 px) less XYOFFSET, times the screen scale (<= 2) */
 #define TA_XY_LIM 16384.0f
 static int chk_finite(float f) { uint32_t u; memcpy(&u, &f, 4); return ((u >> 23) & 0xFF) != 0xFF; }
@@ -356,6 +416,7 @@ static void chk_box(float x, float y) {
     if (y > ck.uy1) ck.uy1 = y;
 }
 static const char own_msg[] = "scene samples its own target (texture target list)";
+static const char clip_msg[] = "clip change right behind a drawn strip (list, word; 1: rectangle)";   /* gs_pvr.c clip_to */
 static void chk_entries(int l, const uint32_t *e, uint32_t n) {
     for (; n; n--, e += 8) {
         const uint32_t pcw = e[0], type = pcw >> 29;
@@ -395,6 +456,8 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
             ck.nv++;
             if (pcw & (1u << 28)) {                        /* end of strip */
                 if (ck.nv < 3) guard_line(++gc_strip, "strip < 3 vertices", (uint32_t)ck.nv, (uint32_t)l, 0);
+                ck.nev = ck.never; ck.lm = ck.clip;
+                if (l == TA_OP && ck.never && ck.ux0 <= 0 && ck.uy0 <= 0 && ck.ux1 >= 640 && ck.uy1 >= 480) ck.full = 1;
                 chk_unit_close(l);
                 ck.nv = 0;
             }
@@ -404,7 +467,9 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
                 guard_line(++gc_list, "list type of the first header", (pcw >> 24) & 7, (uint32_t)l, pcw);
             if (l == TA_PT && e[2] >> 26 != (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA)) guard_line(++gc_pt, "punch-through blend (tsp)", e[2], pcw, 0);
             ck.sprite = type == 5;
-            ck.clip = (pcw >> 16) & 3;
+            ck.clip = (pcw >> 16) & 3; ck.never = !(e[1] >> 29);
+            if (ck.hdr_seen[l] == 1) ck.nev = 1;           /* (counted above: the list's first) */
+            if (!ck.nev && ck.clip != ck.lm) guard_line(++gc_clip, clip_msg, (uint32_t)l, pcw, 0);
             { static const uint8_t sl[4] = { 1, 2, 4, 6 }; ck.unit_max = sl[(pcw >> 18) & 3]; }
             ck.ownw = 0;
             const int tex = (pcw >> 3) & 1, off = (pcw >> 2) & 1, uv16 = pcw & 1;
@@ -427,6 +492,7 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
                 }
             }
         } else if (type == 1) {                            /* user tile clip */
+            if (ck.hdr_seen[l] && !ck.nev) guard_line(++gc_clip, clip_msg, (uint32_t)l, pcw, 1);
             ck.cx0 = (int)(e[4] & 63); ck.cy0 = (int)(e[5] & 31); ck.cx1 = (int)(e[6] & 63); ck.cy1 = (int)(e[7] & 31);
         }
     }
@@ -441,12 +507,14 @@ static void chk_open(uint32_t rt, uint32_t bytes, uint32_t pitch) {   /* render 
     ck.nv = 0; ck.vbytes = 0; ck.sprite = 0; ck.unit_tris = 0; ck.ovf = ck.ptrs = 0;
 }
 static void chk_list_end(int l, int keep_open) {
-    if (ck.on) { const uint32_t r = ta_opb_sent(); if (r > ck.reg) ck.reg = r; }   /* list still open: this scene's */
     if (!ck.on || keep_open) return;
+    { const uint32_t r = ta_opb_sent(); if (r > ck.reg) ck.reg = r; }   /* list still open: this scene's */
     if (ck.nv) { guard_line(++gc_strip, "list ends inside a strip", (uint32_t)ck.nv, (uint32_t)l, 0); chk_unit_close(l); ck.nv = 0; }
 }
 static void chk_pass(void) {                          /* a pass has ended: its overflow words and object pointers */
     if (!ck.on) return;
+    if (!ck.full) guard_line(++gc_none, "no opaque strip over the screen (pass)", ta_pass, last_rtt, 0);   /* gs_pvr.c emit_none */
+    ck.full = 0;
     for (int l = 0; l < TA_NLISTS; l++) {
         const uint32_t B = chk_bin[l];
         for (int t = 0; t < TA_TW * TA_TH; t++) {
@@ -462,7 +530,7 @@ static void chk_close(void) {
     if (!ck.on) return;
     chk_pass();
     const uint32_t ovf = ck.ovf, ptrs = ck.ptrs;
-    const uint32_t vcap = ck.set ? TA_SET1_VBUF : TA_VBUF_BYTES, cap = ck.set ? TA_OPB_CAP / TA_OPB_OVF * TA_OPB_OVF1 : TA_OPB_CAPP(ta_pass);
+    const uint32_t vcap = ck.set ? TA_SET1_VBUF - 128u : TA_VBUF_BYTES, cap = ck.set ? TA_OPB_CAP / TA_OPB_OVF * TA_OPB_OVF1 : TA_OPB_CAPP(ta_pass);
     const uint32_t pct = (uint32_t)((uint64_t)ovf * 100u / cap);   /* of the set the scene went to */
     if (pct > ck.opb_peak) ck.opb_peak = pct;
     if (ptrs > ck.ptrs_peak) ck.ptrs_peak = ptrs;
@@ -509,33 +577,63 @@ static void chk_frame(void) {
 #define chk_frame() ((void)0)
 #endif
 
+#include "ta_itp.h"      /* did all of a scene arrive at the TA? (stats and bench builds) */
+
 /* TA ranges >= TA_DMA_MIN bytes go through the shared DMA queue (src/dma: SH-4 DMAC ch2, FIFO with texture uploads);
  * smaller ones by store queues. Queued TA transfers reach the TA in submission order, so consecutive DMA ranges are
- * not waited for; anything written to the TA by the CPU (SQ range, pvr_list_finish) first waits for the last one. */
+ * not waited for; anything written to the TA by the CPU (SQ range, pvr_list_finish) first waits for the last one.
+ * A list that stays open (ta_send_list keep_open: a spill) is not waited for at all: the chunks are (ta_grow), and the next
+ * pvr_list_begin (dc_dma_sq). Its rest under TA_DMA_MIN then goes by DMA too, up to TA_TAILS times a call (an interrupt each). The pool's
+ * lines are written back before the first transfer of a run starts. A long run goes in parts, the first of TA_PART chunks: they are the
+ * first to be handed out again (ta_release sorts them), so what comes next need not wait for the whole run. */
 #define TA_DMA_MIN 4096u
+#define TA_TAILS 4u
+#define TA_PART 2u                          /* chunks; then 4 times as many, then the rest */
 static dc_dma_ticket ta_pending;
+static uint32_t ta_tails;                   /* small transfers this call may still send by DMA */
+static void bus_free(const char *what) {    /* dev builds: is a TA DMA running where none may? */
+#ifndef DC_NOSTATS
+    static uint32_t n;
+    if (dc_dma_ta_busy()) guard_line(++n, what, (uint32_t)ta_pending, dc_dma_last(DC_DMA_PVR), 0);
+#else
+    (void)what;
+#endif
+}
 static void ta_sync(void) {
     if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); dc_dma_fifo(); ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
+    bus_free("TA written beside its DMA");
 }
-static void send_bytes(const uint8_t *src, uint32_t bytes) {
-    ta_cur.bytes += bytes; ta_cur.xfers++;
-    if (ta_mode == TA_SUBMIT_DMA && bytes >= TA_DMA_MIN) {
-        dc_dma_ticket t = dc_dma_pvr(src, 0, bytes, DC_DMA_TA, 0, NULL, NULL);   /* writes the range back from cache */
-        if (t) { ta_pending = t; ta_cur.dma_xfers++; return; }
-        /* rejected: store queues keep the frame complete */
+/* n entries from entry `off` of pool chunk c on, chunks that follow each other */
+static void send_run(uint32_t c, uint32_t off, uint32_t n, int open) {
+    const uint8_t *src = ta_pool + (c << (TA_CHUNK_SHIFT + 5)) + (off << 5);
+    uint32_t a = 0, part = TA_PART;
+    ta_cur.bytes += 32 * n; ta_cur.xfers++;
+    if (ta_mode == TA_SUBMIT_DMA && (32 * n >= TA_DMA_MIN || (open && ta_pending && ta_tails && ta_tails--))) {
+        dc_dma_wback(src, 32 * n);
+        while (a < n) {
+            uint32_t e = part * TA_CHUNK - off;
+            if (!open || e > n || part > 5 * TA_PART) e = n;
+            const dc_dma_ticket t = dc_dma_pvr(src + 32 * a, 0, 32 * (e - a), DC_DMA_TA, DC_DMA_CLEAN, NULL, NULL);
+            if (!t) break;                  /* rejected: store queues keep the frame complete */
+            for (uint32_t k = (off + a) >> TA_CHUNK_SHIFT; k <= (off + e - 1) >> TA_CHUNK_SHIFT; k++) { ta_tk[c + k] = t; DC_STAT(if ((ck_on[c + k] = (uint8_t)open)) ck_sum[c + k] = ck_lines(c + k)); }
+            ta_pending = t; ta_cur.dma_xfers++;
+            a = e; part *= 5;
+        }
+        if (a == n) return;
     }
     ta_sync();
-    pvr_prim(src, bytes);
+    pvr_prim(src + 32 * a, 32 * (n - a));
 }
 /* Entries [s,e) of list l: one transfer per run of chunks that follow each other in the pool. */
-static void send_range(int l, uint32_t s, uint32_t e) {
+static void send_range(int l, uint32_t s, uint32_t e, int open) {
     while (s < e) {
-        uint32_t c = ta_chunk[l][s >> TA_CHUNK_SHIFT], n = TA_CHUNK - (s & (TA_CHUNK - 1));
-        const uint8_t *src = ta_pool + (c << (TA_CHUNK_SHIFT + 5)) + ((s & (TA_CHUNK - 1)) << 5);
+        const uint32_t c0 = ta_chunk[l][s >> TA_CHUNK_SHIFT], off = s & (TA_CHUNK - 1);
+        uint32_t c = c0, n = TA_CHUNK - off;
         while (s + n < e && ta_chunk[l][(s + n) >> TA_CHUNK_SHIFT] == ++c) n += TA_CHUNK;
         if (n > e - s) n = e - s;
-        CHK_ENTRIES(l, src, n);
-        send_bytes(src, 32 * n);
+        CHK_ENTRIES(l, ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
+        ITP_ENTRIES(ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
+        send_run(c0, off, n, open);
         s += n;
     }
 }
@@ -543,7 +641,6 @@ static void send_range(int l, uint32_t s, uint32_t e) {
 #include "ta_texchk.h"   /* are the textures in VRAM what was uploaded? (stats builds) */
 static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
-static uint32_t last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
 /* Hang report line (dc_hwwatch.c): render timeouts, the scene whose render was last awaited (render target WxH /
  * stride, or the framebuffer), its pass / the lists the TA has finished in it (bits: 1 opaque, 4 translucent, 10 punch-through),
  * TA KiB per list (opaque / punch-through / translucent) of the last frame. At most 53 characters. */
@@ -581,10 +678,11 @@ int ta_pass_begin(void) {
             if ((t = (uint32_t)timer_us_gettime64() - t0) >= due) { due += 100000u; DC_CRUMB(CR_TA, 0xB0 + ta_pass, pvr_state.lists_transferred); render_tmo(); }
         t = (uint32_t)timer_us_gettime64() - t0;
         dc_perf_pass_waits++; if (t > dc_perf_pass_us) dc_perf_pass_us = t;
-        dc_perf_add(DCP_PVR, t);
+        dc_perf_pvr(DCW_TA, t);
     }
     const uint32_t lim = pass_bins(ta_pass + 1) - 32u, pos = PVR_GET(PVR_TA_OPB_POS), vpos = PVR_GET(PVR_TA_VERTBUF_POS);
     if (opb_sh >= 0 && pos << opb_sh > lim) { guard_line(++g_over, "object pointers reach the next pass's bins", pos << opb_sh, lim, ta_pass); return 0; }
+    bus_free("TA registers written beside its DMA");
     ta_pass++; ta_cur.passes++;
     pvr_state.lists_transferred = 0; pvr_state.lists_closed = 0;
     PVR_SET(PVR_TA_OPB_END, lim);
@@ -635,11 +733,12 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, int small)
     open_t0 = DC_STAT_NS(); open_b0 = ta_cur.bytes;
     DC_CRUMB(CR_TA, 0xA, (uint32_t)(uintptr_t)rtt);
     while (wait_ready() < 0) ;              /* previous scene's TA data handed to the renderer: until then its set is not free */
-    if (!small) ta_set0();
+    itp_open(rw, rh, !small);
+    if (!small) ta_set0(rtt != 0, rw, rh);
     ta_pass = 0;
     if (!pvr_state.ta_target) pvr_state.ta_buffers[0].tile_matrix = ta_single;   /* (its last render has read the register) */
     opb_unit();
-    last_rtt = rtt != 0; lw = rw; lh = rh; ls = stride;
+    last_rtt = rtt != 0; lw = rw; lh = rh; ls = stride; last_n = open_n; open_n = 0;
     chk_open((uint32_t)(uintptr_t)rtt & 0x7FFFFFu, rtt ? stride * rh * 2u : 0, stride);
     open_t1 = DC_STAT_NS();
     if (rtt ? pvr_scene_begin_rtt(rtt, rw, rh, stride) < 0 : (pvr_scene_begin(), 0)) {   /* (checked above: not reached) */
@@ -657,18 +756,19 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     ta_cur.lbytes[l] -= b0;
     ta_depths(l, seg, nseg, keep_open);     /* before any byte of the list goes, and before the store queues are locked */
     pvr_list_begin(list_id[l]);             /* same list still open: continues it (store queues locked again) */
+    ta_tails = TA_TAILS;
     uint32_t rs = 0, re = 0; int open = 0;
     for (int i = 0; i < nseg; i++) {
         uint32_t s = seg[i].s[l], e = seg[i].e[l];
         if (e <= s) continue;
         if (open && s == re) { re = e; continue; }     /* adjacent: one transfer */
-        if (open) send_range(l, rs, re);
+        if (open) send_range(l, rs, re, keep_open);
         rs = s; re = e; open = 1;
     }
-    if (open) send_range(l, rs, re);
-    ta_sync();
+    if (open) send_range(l, rs, re, keep_open);
+    if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
-    if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again */
+    if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */
     else pvr_list_finish();                 /* blank header if empty + end-of-list */
     if (keep_open) ta_cur.submit_ns += DC_STAT_NS() - t0;   /* outside ta_open..ta_close timing */
     ta_cur.lbytes[l] += ta_cur.bytes;
@@ -692,6 +792,7 @@ void ta_close(void) {
 void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, const ta_seg_t *seg, int nseg) {
     uint32_t n = 0;
     for (int i = 0; i < nseg; i++) for (int l = 0; l < TA_NLISTS; l++) n += seg[i].e[l] - seg[i].s[l];
+    open_n = n;
     if (!ta_open(rtt, rw, rh, stride, n <= TA_SET1_MAX)) return;   /* not kicked (guard line printed) */
     for (int l = 0; l < TA_NLISTS; l++) ta_send_list(l, seg, nseg, 0);
     ta_close();

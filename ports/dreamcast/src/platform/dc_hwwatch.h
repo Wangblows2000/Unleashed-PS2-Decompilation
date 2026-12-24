@@ -32,12 +32,21 @@ __attribute__((weak)) volatile uint32_t dc_perf_passes, dc_perf_pass_waits, dc_p
  * L2 page (code, overlay or dropped file page) damaged in VRAM / only misread (dc_cold.c l2_get), PVR DMA that ended at
  * the wrong place (dc_dma.c). Game memory kept in VRAM: line wrong right after its write, written again (dc_zvram.c
  * wr_check); page or part that came back damaged, no good copy left / only misread (dc_zram.c dc_zr_data, dc_vmem.c);
- * line still wrong after 3 rewrites, the page went elsewhere */
-enum { DCV_UPL, DCV_LATE, DCV_L2, DCV_L2RD, DCV_DMA, DCV_ANON, DCV_ANBAD, DCV_ANRD, DCV_ANSTUCK, DCV_N };
+ * line still wrong after 3 rewrites, the page went elsewhere. Scene of which the TA stored less than was sent (src/pvr/ta_itp.h) */
+enum { DCV_UPL, DCV_LATE, DCV_L2, DCV_L2RD, DCV_DMA, DCV_ANON, DCV_ANBAD, DCV_ANRD, DCV_ANSTUCK, DCV_TASHORT, DCV_N };
 __attribute__((weak)) volatile uint32_t dc_perf_vf[DCV_N];
 __attribute__((weak)) volatile uint32_t dc_perf_vtest;   /* stats builds: read-back self-test at boot (dc_zvram.c): 0 not run, 1 ok, 2 failed */
 __attribute__((weak)) volatile uint32_t dc_perf_fifo;    /* CPU bursts to the TA / texture port that found its FIFO not empty (dc_dma.c) */
+__attribute__((weak)) volatile uint32_t dc_perf_lost;    /* draws that lost their texture for want of VRAM or palette units, blocks freed early (gs_pvr.c) */
+/* Microseconds spent in checks that look at a few scenes only (src/pvr/ta_itp.h: about 5 ms each, never in a release): not part of an update's
+ * time. The clock updates are timed with stands still meanwhile. */
+__attribute__((weak)) volatile uint32_t dc_perf_chk_us;
+#define dc_perf_clock() (timer_us_gettime64() - dc_perf_chk_us)
 static inline void dc_perf_add(int k, uint32_t us) { dc_perf_us[k] += us; }
+/* DCP_PVR by cause (bench table): the TA (its DMA, lists it has not worked off), the render before, the flip before, uploads */
+enum { DCW_TA, DCW_REND, DCW_FLIP, DCW_UPL, DCW_N };
+__attribute__((weak)) volatile uint32_t dc_perf_pw[DCW_N];
+static inline void dc_perf_pvr(int w, uint32_t us) { dc_perf_us[DCP_PVR] += us; dc_perf_pw[w] += us; }
 #ifdef DC_BENCH
 void dc_bench_upd(uint32_t us);   /* BENCH=1: dc_bench.c */
 #endif

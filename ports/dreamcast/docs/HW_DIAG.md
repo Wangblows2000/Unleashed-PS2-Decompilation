@@ -4,7 +4,7 @@ Base: cc29e8dd (last console-good build). This disc only adds reporting. Photogr
 
 ## Perf line (top left, always on)
 
-    U33.4/61 29.9/s F4.1 P120 D15 A3 C40 X0 H250
+    U33.4/61 29.9/s F4.1 P120 D15 A3 C40 R11 X0 H250
 
 Values cover the last second (longer, up to 5 s, if no game update landed in it).
 
@@ -18,8 +18,10 @@ Values cover the last second (longer, up to 5 s, if no game update landed in it)
 | A | ms per second on AICA / G2 (sound RAM copies and DMA waits) |
 | C | ms per second in code page-ins (includes their disc reads, also counted in D) |
 | T | PVR render timeouts since boot; only shown once there was one |
+| R | revision of the console's system bus chip (Holly), always the same on one console: 8 = 2.2, 9 = 2.3, 10 = 2.4 / 2.41, 11 = 2.42. **8 or 9 (10 in part): the chip itself can show and even store wrong texture data** (its maker's bug list, no. 28; VQ textures most), no program can prevent it. 11: ruled out |
 | X | faults in video memory (VRAM) since boot, see below |
 | Q | store-queue bursts to the graphics chip that found its FIFO not empty and waited, since boot; only shown once there was one. Not a fault |
+| N | textures lost since boot for want of VRAM or palette units (the draw is left out: a hole), and blocks freed too early; only shown once there was one |
 | H | microseconds the line itself costs per drawn frame (330 = 1% of 33 ms) |
 
 ### Field X
@@ -33,15 +35,16 @@ With `X?` or `X!` a missing count proves nothing. Otherwise a letter and a count
 | b | textures right at first, changed later |
 | c | L2 pages (code, overlay or game file data kept in VRAM) damaged there; they are read from the disc again |
 | d | L2 pages only misread, right the second time |
-| e | PVR DMAs that ended at the wrong place |
+| e | PVR DMAs that ended at the wrong place, or errors the TA raised (input FIFO overflow, illegal parameter); the hang report's `dmaP` line tells them apart |
 | f | game memory kept in VRAM: 32-byte lines that arrived damaged and were written again |
 | g | the same memory: came back damaged, no good copy left. The game goes on with bad data: expect broken textures or a crash |
 | h | the same memory: only misread, right the second time |
 | i | the same memory: lines that three rewrites did not repair; the data went elsewhere |
+| j | large scenes of which the graphics chip stored less than was sent: triangles are missing. One scene in 61 is compared (BENCH=1), one in 3 (stats builds), none in a release. The check takes about 5 ms of that picture (estimate), left out of the update times (U, avg, p90, wst). **Stats builds are not for timing**: this and the other checks of dev builds slow them (cache, waits), also where their time is left out |
 
 Textures are checked by samples: 8 lines each, once after the upload, then one older texture per drawn frame. **When textures
 look broken, photograph the perf line too**: a = transfer, b = something writes over textures, f / g / i = the game's own
-memory in VRAM, X0 = the VRAM is right where it was looked at and the fault is in the palette, the binding or the source data.
+memory in VRAM, N = no room for the texture, R 8 to 10 = perhaps the chip, X0 = the VRAM is right where it was looked at and the fault is in the palette, the binding or the source data.
 
 P, D, A, C near 1000 means that wait is the whole second. All low with a high U means CPU-bound.
 
@@ -55,8 +58,8 @@ A load of over 60 s without a frame paints it too. That may not be a hang: wait 
 |---|---|
 | `HANG#n b.. ..s ee cur.. pd do di mw ml` | n: repaint count; b: frames shown (same on two photos: stuck); uptime; game scheduler state |
 | `DMAOR.. C2 chcr/tcr C2D AD GD MD` | SH-4 DMAC and DMA start bits (TA ch2, AICA, GD-ROM, maple); 1 = still running |
-| `IST N.. E.. X..` | pending Holly interrupts: normal, error, external. E non-zero is a hardware error |
-| `dmaP b q s / dmaA b q s` | port DMA queues (PVR, AICA): busy, queued, stalled |
+| `IST N.. E.. X.. revP/S` | pending Holly interrupts: normal, error, external. E non-zero is a hardware error. Chip revisions: PVR (0x005F8004) and system bus (0x005F689C); also on the serial line at boot. PVR 1 or 2 has TA bug 17 (docs/PVR.md) |
+| `dmaP b q s / dmaA b q s` | port DMA queues (PVR, AICA): busy, queued, stalled. Then, only after a fault: ` e<transfers ended wrong>:<SAR2 - start>/<TCR2 left> o<TA FIFO overflows> i<illegal parameters>`. Photograph it |
 | `disc ph cmd ms lba x q done` | disc reader: phase, age of the running command, sector and count, queue, completed |
 | `pvr tmo.. pN/L rtt WxH/S or fb, op pt tr K` | timeouts, TA pass / lists finished in it (hex bits 1 OP, 4 TR, 10 PT, 80 never), scene last awaited, TA KiB per list |
 | `perf ...` | last perf line |
@@ -95,11 +98,16 @@ each), then shows the table and stops. Photograph it. About 20 minutes if loads 
 | p90 | 9 of 10 completed updates were at most this (10 ms steps above 1000; 9990 = that or more) |
 | wst | the longest update, including the one still running when the 30 s ended |
 | P D A C | ms per second waiting, as on the perf line (capped at 999 = the whole second) |
+| `P ms` (block under the finished table, two stages a line) | the P column by cause, in ms per game update: **TA** = the lists' DMA and the TA working them off, **rend** = the picture before is still drawn, **flip** = it waits for the vertical blank, **upl** = texture uploads. Also on serial after each stage |
 | skip | frame skip the measured updates really ran with: must read `off` (every update drawn); `auto` / N / `mix` = numbers not comparable |
 
 `no update` in place of avg / p90: no update completed in the run; wst is how long it had been open. `NOLOAD`: not in the
 stage 5 minutes after the request. Serial has, per stage, the countdown (updates, seconds) and the run (updates, ms), and
 the mode / state when `!` was set.
+
+First line under the header, `fpu/10 mul6 A div B +mul6 C sqrt D +mul6 E`: CPU cycles x 10 of a loop round with six FMUL, one FDIV, both, one
+FSQRT, both. C about B and E about D: other FPU instructions run beside FDIV / FSQRT, as the manual says (they hold stage F3 only). C about
+B + 60: they wait for it. Emulators count neither; only a console's line means anything.
 
 Older bench discs (before this layout): a 1000 in avg / p90 / wst means "at least 1000 ms" (each update was clamped), and
 their countdown gave up after 30 s (slower than 200 ms per update: measured inside the countdown, not marked).

@@ -1,0 +1,89 @@
+/* see inflight.sh */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define DC_STAT(x) ((void)0)
+static int bad;
+#define CHECK(c, ...) do { if (!(c)) { if (bad++ < 8) { printf("inflight: "); printf(__VA_ARGS__); printf("\n"); } } } while (0)
+/* ---- the chip: frames up to drawn are rendered; frame_no - 1 is the last one handed over ---- */
+typedef void *pvr_ptr_t;
+static uint32_t frame_no = 1, drawn, dc_perf_lost, waits;
+static uint32_t retired(void) { return drawn > 2 ? drawn - 2 : 0; }   /* (flip margin) */
+static uint32_t ta_wait_idle(void) { waits++; drawn = frame_no - 1; return 0; }
+static int ta_is_open;
+#define ZQ_MAX 384
+static struct { unsigned zq_wait, zq_force, pal_new; } S;
+static struct { unsigned pal_full, pal_steal, clut_hit; } TS;
+static struct { pvr_ptr_t p; uint32_t bytes, stamp; } zq[ZQ_MAX];
+static int nzq; static uint32_t vram_zq, live;
+static uint32_t blk[1 << 16];   /* block -> last frame that reads it, 0 free */
+static int movie, mfree;        /* the movie's textures are read by frame `movie` */
+static void pvr_mem_free(pvr_ptr_t p) {
+    const uint32_t b = (uint32_t)(uintptr_t)p, f = b == 0xFFFFF ? (uint32_t)movie : blk[b];
+    CHECK(f, "block %u freed twice", b); CHECK(f <= drawn || (f == frame_no && S.zq_force), "block of frame %u freed, drawn %u (frame %u)", f, drawn, frame_no);
+    if (b != 0xFFFFF) { blk[b] = 0; live--; } else mfree++;
+}
+#include "vfree.h"
+/* ---- palette ---- */
+static uint32_t unit_last[64], used_by[64];
+static struct { uint64_t id; uint32_t csa, ncol; int valid; uint16_t ge1, ge80; } pb[64];
+static uint8_t pbm[4096];
+static void pvr_set_pal_entry(unsigned i, uint32_t v) { (void)v; CHECK(used_by[i / 16] <= drawn, "palette unit %u written, frame %u of %u not drawn", i / 16, used_by[i / 16], frame_no); }
+static int pal_new(uint64_t id, unsigned ncol) {
+    static const struct { uint32_t fmt; } C_ = { 256 }, *C = &C_; static const uint32_t cd[256]; const uint32_t csa = 0; const int nunit = ncol == 256 ? 16 : 1; const unsigned ms = (unsigned)id & 4095;
+    const uint32_t r = retired();
+#include "pal.h"
+    return best;
+}
+/* ---- DMA source pages ---- */
+enum { DC_DMA_PVR, DC_DMA_AICA }; enum { DC_DMA_TA, DC_DMA_VRAM64, DC_DMA_VRAM32, DC_DMA_YUV }; enum { DC_DMA_FREE_SRC = 1, DC_DMA_CLEAN = 2 };
+typedef uint32_t dc_dma_ticket; typedef void (*dc_dma_cb)(void *);
+static struct { uint32_t issued_seq, done_seq; } eng[2]; static int inited = 1;
+static struct { uint32_t rejected, reqs[2]; uint64_t wback_ns, bytes[2]; } dc_dma_stats;
+static void dc_dma_init(void) {} static void run_deferred(void) {} static void engine_idle(int e) { (void)e; }
+static uint64_t timer_ns_gettime64(void) { return 0; }
+#define PG 65536u
+static uint8_t src_[8 * PG] __attribute__((aligned(65536)));
+static struct { int pinned, dirty; } pg[8];
+static uint32_t sent;
+static void other_thread(void) { for (int i = 0; i < 8; i++) if (!pg[i].pinned) pg[i].dirty = 1; }   /* evicts and touches again whatever may leave */
+static uint32_t dc_dma_phys(const void *p, size_t *c) {
+    const size_t o = (size_t)((const uint8_t *)p - src_); other_thread(); pg[o / PG].pinned = 1; *c = PG - o % PG; return (uint32_t)o;
+}
+static void dc_dma_wback(const void *p, size_t n) { for (size_t o = (size_t)((const uint8_t *)p - src_), e = o + n; o < e; o += 32) pg[o / PG].dirty = 0; }
+static void enqueue(int e, uint32_t pa, uint32_t dst, uint32_t n, int kind, int last, uint32_t seq, dc_dma_cb cb, void *arg, void *fr) {
+    for (uint32_t o = pa; o < pa + n; o += 32) CHECK(!pg[o / PG].dirty, "page %u sent with dirty lines", o / PG);
+    sent += n;
+}
+#include "submit.h"
+/* ---- movie ---- */
+typedef struct { pvr_ptr_t tex[2]; int texw, mbh; } dcmv;
+static void dcmv_stop(dcmv *m) { (void)m; }
+#include "destroy.h"
+int main(void) {
+    srand(5);
+    static uint32_t nb = 1;
+    for (int f = 0; f < 400; f++, frame_no++) {   /* the PVR two frames behind at most; bursts of frees overflow the queue */
+        if (frame_no > 3 && drawn < frame_no - 3) drawn = frame_no - 3;
+        ta_is_open = rand() & 1;
+        const int n = f % 7 ? rand() % 60 : rand() % 300;
+        for (int i = 0; i < n; i++) { const uint32_t b = nb++ & 0xFFFF; if (!b || blk[b]) continue; blk[b] = frame_no - (uint32_t)(rand() % 3 && frame_no > 2); live++; vfree((void *)(uintptr_t)b, 32, blk[b]); }
+        CHECK((uint32_t)nzq <= live, "queue %d, blocks %u", nzq, live);
+        const int np = f % 5 ? 12 : 40;
+        for (int i = 0; i < np; i++) { const unsigned nc = rand() % 12 ? 16 : 256; const int u = pal_new((uint64_t)rand(), nc); if (u >= 0) for (int k = 0; k < (nc == 256 ? 16 : 1); k++) used_by[u + k] = frame_no; }
+    }
+    CHECK(S.zq_wait && !S.zq_force, "queue: waits %u, freed early %u", S.zq_wait, S.zq_force);
+    CHECK(TS.pal_steal, "no palette unit was short");
+    for (int i = 0; i < 200; i++) {
+        memset(pg, 0, sizeof pg); for (int k = 0; k < 8; k++) pg[k].dirty = 1;
+        const size_t o = (size_t)(rand() % 0x2000) * 32, n = (size_t)(1 + rand() % 0x1FFF) * 32; sent = 0;
+        CHECK(submit(DC_DMA_PVR, src_ + o, 0, n, DC_DMA_VRAM64, 0, NULL, NULL) && sent == n, "submit %zu: %u sent", n, sent);
+    }
+    /* a quad of the frame being built (in the pool, or sent to a scene that streams) reads the movie's textures: freed later, and freed */
+    movie = (int)frame_no; drawn = frame_no - 3;
+    dcmv m = { { (void *)0xFFFFF, (void *)0xFFFFF }, 640, 30 }; dcmv_destroy(&m); CHECK(!m.tex[0] && !m.tex[1], "movie textures kept");
+    CHECK(!mfree, "movie textures freed while their frame is built"); frame_no += 4; drawn = frame_no - 1; zq_reap(); CHECK(mfree == 2, "movie textures freed %d times", mfree);
+    printf("inflight: queue waits %u, palette short %u (full %u), waits %u: %s\n", S.zq_wait, TS.pal_steal, TS.pal_full, waits, bad ? "FAIL" : "PASS");
+    return !!bad;
+}

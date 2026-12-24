@@ -14,6 +14,8 @@
 /* PVR kick guard (src/pvr/pvr_ta.c): the PVR idle around each converted frame. Weak: tests/movie links no backend. */
 extern void ta_yuv_begin(void) __attribute__((weak));
 extern void ta_yuv_end(int complete) __attribute__((weak));
+extern void gs_pvr_vfree(pvr_ptr_t p, uint32_t bytes) __attribute__((weak));   /* gs_pvr.c: freed once no frame reads it */
+extern int gs_pvr_vdrain(void) __attribute__((weak));
 static int yuv_open;   /* a frame's conversion is running (ta_yuv_begin done, ta_yuv_end due) */
 static void yuv_close(int complete) { if (yuv_open) { yuv_open = 0; if (ta_yuv_end) ta_yuv_end(complete); } }
 static inline uint64_t now_us(void) { return timer_us_gettime64(); }
@@ -30,6 +32,7 @@ static void fill_black_mb(uint8_t *p, int n) {
     for (i = 0; i < n; i++, p += MB_BYTES) { memset(p, 128, 128); memset(p + 128, 16, 256); }
 }
 
+static uint32_t tex_bytes(const dcmv *m) { return (uint32_t)m->texw * (uint32_t)(m->mbh * 16 + 16) * 2; }
 int dcmv_create(dcmv *m, int w, int h, void *work, size_t worksz, int flags) {
     uint8_t *p = (uint8_t *)(((uintptr_t)work + 31) & ~(uintptr_t)31);
     int k;
@@ -48,11 +51,13 @@ int dcmv_create(dcmv *m, int w, int h, void *work, size_t worksz, int flags) {
         fill_black_mb(m->rowbuf[k], m->texw / 16);   /* real MBs overwrite slots [0, mbw); padding stays black */
     }
     for (k = 0; k < 2; k++) {
-        size_t sz = (size_t)m->texw * (m->mbh * 16 + 16) * 2;
+        size_t sz = tex_bytes(m);
         size_t av = pvr_mem_available();
         if (av < sz + 65536) dc_cold_l2_release((uint32_t)(sz + 65536 - av));   /* code-page cache in VRAM first */
         while (!DC_PVRMEM_FITS(sz) && dc_cold_l2_release((uint32_t)sz)) ;   /* no hole of sz yet: more slots (lowest first) */
         m->tex[k] = DC_PVRMEM_FITS(sz) ? pvr_mem_malloc(sz) : NULL;        /* asked only when it is served */
+        if (!m->tex[k] && gs_pvr_vdrain && gs_pvr_vdrain())     /* the movie before this one: freed, but not drawn to the end yet */
+            m->tex[k] = DC_PVRMEM_FITS(sz) ? pvr_mem_malloc(sz) : NULL;
         if (!m->tex[k]) { dcmv_destroy(m); return -1; }
         sq_set32(m->tex[k], 0x10801080u, sz);           /* black: U 128, Y 16, V 128, Y 16 */
     }
@@ -65,7 +70,8 @@ int dcmv_create(dcmv *m, int w, int h, void *work, size_t worksz, int flags) {
 void dcmv_destroy(dcmv *m) {
     int k;
     dcmv_stop(m);
-    for (k = 0; k < 2; k++) if (m->tex[k]) { pvr_mem_free(m->tex[k]); m->tex[k] = NULL; }
+    /* the last picture may still be drawn from them, or its quad wait in the TA pool or in a scene that streams */
+    for (k = 0; k < 2; k++) if (m->tex[k]) { if (gs_pvr_vfree) gs_pvr_vfree(m->tex[k], tex_bytes(m)); else pvr_mem_free(m->tex[k]); m->tex[k] = NULL; }
 }
 
 /* ---------------- YUV converter output ---------------- */
