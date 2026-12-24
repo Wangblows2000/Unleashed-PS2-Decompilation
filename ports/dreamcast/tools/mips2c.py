@@ -1641,6 +1641,9 @@ def translate_func(name, body, decls, ret_float):
             FWD.append(1); return 'dc_mips_argsp = (u32)r_sp == sp0_ ? argsp_in_ : (u32)r_sp; '
         return 'dc_mips_argsp = (u32)r_sp; '
     def call(tgt, i, indirect=False, devirt=False):
+        c = call_(tgt, i, indirect, devirt); q = None if indirect else QARG.get(tgt)
+        return f'dc_mips_qarg[0] = r_{q}; dc_mips_qarg[1] = q_{q}; {c}' if q else c
+    def call_(tgt, i, indirect, devirt):
         PUBAT[:] = [i, None if indirect else tgt]
         # f0 result: read after the call, or handed back by an f32 function (tail `j`, `jal .. jr ra` with f0 intact)
         tail = body[i][1] == 'j'
@@ -1730,7 +1733,7 @@ def translate_func(name, body, decls, ret_float):
     jt = jt_target_labels(body, addr_of) if addr_of is not None else None
     XDROP, XREST = x_saves(body, jt) if XSAVE else (set(), {})
     NARROW = []
-    sxs = sx_states(body, SX_ALL & ~sum(sx_bit(r) for r in WIDE.get(name, ())), call_v0, XREST, NARROW) if CMP32 \
+    sxs = sx_states(body, SX_ALL & ~sum(sx_bit(r) for r in {*WIDE.get(name, ()), *([QARG[name]] if name in QARG else [])}), call_v0, XREST, NARROW) if CMP32 \
         else [0] * len(body)
     NARROW = NARROW[0] if NARROW else 0
     if name in WRET: NARROW &= ~sx_bit('v0')   # a tail call (`j G`, computed `jr`) returns G's u64 v0 through r_v0
@@ -1749,7 +1752,7 @@ def translate_func(name, body, decls, ret_float):
     # GCC no longer keeps that copy live across the body (a callee-saved register, its push / pop). Reads inside a
     # loop keep the local. The entry copy is dropped only when the finished body never reads r_tN at all.
     ni0 = MASKS[name][0] if name in MASKS else 8; wset0 = WIDE.get(name, set())
-    LZP = {r: f'LZM_{r}_' for r in ARGI[4:ni0] if r not in wset0} if LAZYP else {}   # marker, resolved at the end
+    LZP = {r: f'LZM_{r}_' for r in ARGI[4:ni0] if r not in wset0 and r != QARG.get(name)} if LAZYP else {}   # marker, resolved at the end
     LZIN, LZDF, LZCYC = x_lazy(body, jt, sum(ABIT[r] for r in LZP)) if LZP else ([0] * len(body), [0] * len(body), set())
     def lz(t, m, df=0, i=None):
         """substitute entry-valued t-param reads (mask m) in the C text t of instruction i (defs df). Inside a loop
@@ -1867,7 +1870,8 @@ def translate_func(name, body, decls, ret_float):
         VOL_NOW = i in POLL; st_ = xsimple(i, mn, ops); VOL_NOW = False
         out.append(lz(st_, LZIN[i], LZDF[i], i)); i += 1
     for lb in bz_end.values(): out.append(f'{lb}:;')
-    for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
+    for m in re.finditer(r'\bq_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
+    if name in QARG: used_q.add(QARG[name])
     ret = 'f0' if ret_float else 'r_v0' if name in WRET else '(u32)r_v0'
     rtype = 'f32' if ret_float else 'u64' if name in WRET else 'u32'
     regs = ', '.join(['r_' + r for r in REGS[1:] if not NARROW >> REGS.index(r) & 1] + ['r_jt'])
@@ -1919,7 +1923,7 @@ def translate_func(name, body, decls, ret_float):
             '  ' + ' '.join(f'r_{r}=' + ((f'(u64){r}_lo | ((u64){r}_hi << 32);' if r in wset else f'(u64)(s64)(s32){r}_;')
                                          if k < ni and r not in LZDROP else '0;') for k, r in enumerate(ARGI)),
             f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - inarg});' + inarg_copy,
-            ] + (['  const u32 sp0_ = (u32)r_sp, argsp_in_ = dc_mips_argsp;   /* caller\'s area for tail calls (B56-S) */'] if FWD else []) + ([f'  dc_trace[dc_trace_i++ & 31] = 0x{(int(m0.group(1), 16) if m0 else 0):08X}u;'] if TRACE else [])
+            ] + ([f'  r_{QARG[name]} = dc_mips_qarg[0]; q_{QARG[name]} = dc_mips_qarg[1];'] if name in QARG else []) + (['  const u32 sp0_ = (u32)r_sp, argsp_in_ = dc_mips_argsp;   /* caller\'s area for tail calls (B56-S) */'] if FWD else []) + ([f'  dc_trace[dc_trace_i++ & 31] = 0x{(int(m0.group(1), 16) if m0 else 0):08X}u;'] if TRACE else [])
     # callee half of the selective dc_mips_argsp contract: a body that copies incoming stack args while its own row says
     # column 4 = 0 would read a stale area (its callers skip the store): fail the unit loudly instead
     if uses_inargs and inarg > INARG_RMAX:   # i27: callers' partial copies assume a callee reads at most this far
@@ -2009,6 +2013,7 @@ static inline __attribute__((always_inline)) void dc_vu0_sq(u32 ea, const f32 *s
 extern "C" void dc_hw_w8(u32, u64); extern "C" void dc_hw_w16(u32, u64); extern "C" void dc_hw_w32(u32, u64); extern "C" void dc_hw_w64(u32, u64);
 extern "C" void dc_hw_w128(u32, u64, u64); extern "C" u32 dc_hw_r8(u32); extern "C" u32 dc_hw_r16(u32); extern "C" u32 dc_hw_r32(u32);
 extern "C" u64 dc_hw_r64(u32); extern "C" u64 dc_hw_r128(u32, u64 *);   /* PS2 hardware registers (dc_ps2hw.c) */
+extern "C" u64 dc_mips_qarg[2];   /* a 128-bit argument (QARG) */
 extern "C" volatile u32 dc_mips_argsp;   /* caller sp at the last translated call (stack args, dc_mips_rt.c) */
 extern "C" volatile u32 dc_trace[32]; extern "C" volatile u32 dc_trace_i;   /* debug entry trace */   /* PS2 code address -> SH-4 function (dc_mips_rt.c) */
 /* ldl (little-endian EE): memory [ea & ~7 .. ea] -> the n + 1 most-significant bytes of r, the 7 - n low bytes kept (PCSX2
@@ -2024,6 +2029,10 @@ FUNCS = set()
 ARGI = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3']
 MASKS = {}   # func -> (n_int, n_float, reads stack args) from tools/argmask.py (env MIPS2C_MASKS)
 WIDE = {}    # func -> set of 64-bit int argument registers (argmask.py column 5); also keyed by config/symbols.txt name
+# Callee -> the argument register it reads as a 128-bit vector: a call passes one 32-bit slot per register, so the caller stores the
+# whole register in dc_mips_qarg (dc_mips_rt.c) and the callee takes it from there. A scan of the sourceless functions for reads of
+# the upper half of an argument register found this one only (a vector added to the three floats at t2; 005B2E90, 005B3F70).
+QARG = {'func_005B6DE8': 't0'}
 # Indirect-call targets whose linked signature is not the universal one-u32-slot-per-register form
 # (src/game/wide_indirect.txt, generated by tools/audit/jalr_wide.py; docs/ABI_AUDIT.md class 2). A jalr / computed
 # tail call whose vtable slot can reach one resolves through mips_resolve_w(addr, hi(a1), hi(a2), hi(a3)): for those
