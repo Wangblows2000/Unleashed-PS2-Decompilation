@@ -141,7 +141,7 @@ NI int rows(const dc_vu1_t *v, const uint32_t key) {
     S.fam = key;
     return 1;
 }
-AI void range(void) {                   /* planes 4, 5: from the depth range known so far */
+NI void range(void) {                   /* planes 4, 5: from the depth range known so far */
     const float a = S.orth ? 0.0f : S.qhi > 1.0f / TA_FAR_W ? TA_FAR_W : S.qhi > 0.0f ? 1.0f / S.qhi : 3.0e38f, b = S.qlo < 1.0e38f ? 1.0f / S.qlo : 0.0f;
     const float lo = a > S.lo ? a : S.lo, hi = b < S.hi ? b : S.hi;
     S.p[4][4] = -(lo - S.W[3] + S.e); S.p[5][4] = -(S.W[3] - hi + S.e);
