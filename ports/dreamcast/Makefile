@@ -403,6 +403,7 @@ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list buil
 	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \
 	  [ ! -s build/wraps.miss ] || { echo "GAME_WRAPS nothing calls (vtable-only functions are named func_XXXXXXXX in fnptr.c):" `cat build/wraps.miss`; rm -f $@; false; }
 	python3 tools/weak_undef.py $@ || { rm -f $@; false; }   # no unreviewed weak-undefined symbol (address 0) in the game ELF
+	python3 tools/audit/argslots.py $(filter build/obj/%.o,$(OBJS)) || { rm -f $@; false; }   # no native writes into its caller's stack (more arguments declared than translated callers store)
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
 	if [ -f build/COLD.plain ]; then build/coldlz build/COLD.plain $(DISC)/COLD.BIN && python3 tools/coldsum.py build/COLD.plain $(DISC)/COLDSUM.BIN; else rm -f $(DISC)/COLD.BIN $(DISC)/COLDSUM.BIN; fi || { rm -f $@; false; }
