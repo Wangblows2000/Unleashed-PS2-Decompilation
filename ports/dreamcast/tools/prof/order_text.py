@@ -20,6 +20,8 @@ DCOVER = 0.998                  # .data / .rodata
 # functions without a .text.NAME section of their own (libgcc / libsupc++ and assembler sources): the linker script cannot place
 # them, and one listed name that places nothing shifts every item behind it
 FIXED = re.compile(r'__(?!wrap_|ctzsi2)\w*(si|di)[234]\w*$|__udiv_qrnnd_16$|_Znwj$|_ZdlPv$|__wrap_memset$|str(cmp|len|cpy)$|mem(cpy|set)$')
+# the profiler (PROF=1, the windows' ELF) is in no release: its functions and objects are not listed
+PROF = lambda n, st: st == 'dc_prof' or n.startswith('dc_prof') or n == '__wrap_func_00681890'
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.join(HERE, '../..')
 
 
@@ -67,7 +69,7 @@ def translate(win, frm, to, td):
 
 def fill(order, elf, only=None):
     """"+NAME" lines: small native functions that are not listed, into the alignment gaps behind the native items"""
-    lines = [l for l in open(order).read().splitlines() if l[:1] != '+']; at = symbols(elf); lo, hi = sections(elf)['.text']
+    lines = [l for l in open(order).read().splitlines() if l[:1] != '+' or l[:5] == '+bss:']; at = symbols(elf); lo, hi = sections(elf)['.text']
     key = lambda n, st: (st + '.o:' if st else '') + n
     gb = next(s for s, v in at.items() if any(n == 'dc_gametext_begin' for _, n, _ in v)); ge = next(s for s, v in at.items() if any(n == 'dc_gametext_end' for _, n, _ in v))
     size = {}; small = {}; listed = {l.split()[0] for l in lines if l.strip()}
@@ -75,7 +77,7 @@ def fill(order, elf, only=None):
         if not lo + 0xE0 <= s < hi or gb <= s < ge: continue
         for z, n, st in v: size[key(n, st)] = z
         z, n, st = max(v)
-        if 0 < z <= 28 and (only is not None or len(v) == 1 and s & 15) and key(n, st) not in listed and not FIXED.match(n) and (only is None or key(n, st) in only): small.setdefault((z + 3) & ~3, []).append(key(n, st))
+        if 0 < z <= 28 and (only is not None or len(v) == 1 and s & 15) and key(n, st) not in listed and not FIXED.match(n) and not PROF(n, st) and (only is None or key(n, st) in only): small.setdefault((z + 3) & ~3, []).append(key(n, st))
     out = []; used = 0
     for l in lines:
         out.append(l); n = l.split()[0] if l.strip() and l[0] != '#' else ''
@@ -90,29 +92,32 @@ def fill(order, elf, only=None):
 
 # ---- .data / .rodata objects ("data:" lines, .hotdata right below .bss; "@" = operand cache index) ----
 DMAX = 0x2100                   # a larger table (sound program, entry table) fills the cache anyway
+DATA = ('.data.', '.rodata.', '.data.rel.ro.local.', '.data.rel.ro.'); BSS = ('.bss.',)
 VIRT = 0x90000000               # the traces' references to the placed data are moved here, packs in one piece
 
 
-def data_packs(elf, at, sec, secs_f, wins):
-    """the objects to place: [(size, align, name)] packs, the hottest first; what is smaller than a line shares lines, by file"""
+def data_packs(at, rng, pre, zmax, cover, secs_f, wins):
+    """the objects in the address ranges rng to place: packs of (address, size, name, object, alignment, section prefix), the hottest first;
+    what is smaller than a line shares lines, by file"""
     import numpy as np
     own = {tuple(l[4 if l.startswith('lib:') else 0:].split('\t')[:2]) for l in open(secs_f)}
-    pre = ('.data.', '.rodata.', '.data.rel.ro.local.', '.data.rel.ro.'); lay = {}
+    lay = {}
     for l in open(secs_f): o, x, z, al = l[4 if l.startswith('lib:') else 0:].split('\t'); lay[o, x] = (int(z, 16), int(al))
-    rng = [sec[x] for x in ('.rodata', '.data', '.hotdata') if x in sec]
     objs = []
     for s, v in at.items():
         if not any(lo <= s < hi for lo, hi in rng): continue
         z, n, st = max(v)
+        if PROF(n, st): continue
         c = [(o, p) for p in pre for o in ([st + '.o'] if st else []) if (o, p + n) in own] or [(o, x[:-len(n)]) for o, x in own if x.endswith('.' + n) and x[:-len(n)] in pre and not st]
-        if len(c) == 1 and z <= DMAX: objs.append((s, max(z, lay[c[0][0], c[0][1] + n][0]), n, c[0][0], lay[c[0][0], c[0][1] + n][1]))
+        if len(c) == 1 and z <= zmax: objs.append((s, max(z, lay[c[0][0], c[0][1] + n][0]), n, c[0][0], lay[c[0][0], c[0][1] + n][1], 'bss:' if pre == BSS else 'data:'))
+    if not objs: return []
     objs.sort(); A = np.array([o[0] for o in objs]); Z = np.array([o[1] for o in objs]); refs = np.zeros(len(objs), np.int64)
     for w in wins:
         x = np.fromfile(w + '.dtr', np.uint32).astype(np.int64) & ~3; i = np.searchsorted(A, x, 'right') - 1
         refs += np.bincount(i[(i >= 0) & (x < A[i] + Z[i])], minlength=len(objs))
     hot = sorted((k for k in range(len(objs)) if refs[k]), key=lambda k: -refs[k]); tot = refs.sum(); c = 0; keep = []
     for k in hot:
-        if c >= tot * DCOVER: break
+        if c >= tot * cover: break
         c += refs[k]; keep.append(k)
     byfile = collections.Counter()
     for k in keep: byfile[objs[k][3]] += refs[k]
@@ -137,7 +142,7 @@ def data_move(packs, wins, td):
     t = []; v = VIRT; olds = []
     for p in packs:
         x = 0; olds.append(v)
-        for a, z, n, o, al in p: x = -(-x // al) * al; t.append((a, z, v + x)); x += z
+        for a, z, n, o, al, _ in p: x = -(-x // al) * al; t.append((a, z, v + x)); x += z
         v += (x + 63) & ~31
     t.sort(); A, Z, D = (np.array([y[k] for y in t], np.int64) for k in range(3)); out = []
     for w in wins:
@@ -147,24 +152,26 @@ def data_move(packs, wins, td):
 
 
 def data_file(order, at):
-    """packs and indexes of the order file's "data:" lines"""
+    """packs and offsets of the order file's "data:" lines and of its "bss:" lines of variables smaller than a line"""
     by = {}
     for s, v in at.items():
         for z, n, st in v: by.setdefault(n, []).append((s, z, st))
     packs, off = [], []
     for l in open(order):
         l = l.split('#')[0].strip()
-        if not l.lstrip('+').startswith('data:'): continue
-        o, _, n = l.lstrip('+')[5:].split()[0].rpartition('.o:'); m = re.match(r'(.+)\.\d+$', n)
+        pre = next((p for p in ('data:', 'bss:') if l.lstrip('+').startswith(p)), None)
+        if not pre: continue
+        o, _, n = l.lstrip('+')[len(pre):].split()[0].rpartition('.o:'); m = re.match(r'(.+)\.\d+$', n)
         c = [(s, z) for s, z, st in by.get(n, []) if not st or st == o] or [(s, z) for k, v in by.items() if m and re.match(re.escape(m.group(1)) + r'\.\d+$', k) for s, z, st in v if st == o]
+        if pre == 'bss:' and l[0] != '+' and (len(c) != 1 or c[0][1] >= 32): continue
         if len(c) != 1: print('order_text: %s: %d objects in the ELF' % (l, len(c))); continue
-        x = (c[0][0], c[0][1], n, o + '.o', min(4, c[0][0] & -c[0][0]))
+        x = (c[0][0], c[0][1], n, o + '.o', min(4, c[0][0] & -c[0][0]), pre)
         if l[0] == '+': packs[-1].append(x)
         else: packs.append([x]); off.append(int(l.split('@')[1], 16))
     return packs, off
 
 
-def data_name(o): return 'data:%s:%s' % (o[3], o[2])
+def data_name(o): return '%s%s:%s' % (o[5], o[3], o[2])
 
 
 def main():
@@ -181,8 +188,14 @@ def main():
     at = symbols(a.elf); sec = sections(a.elf); lo, hi = sec['.text']; blo, bhi = sec['.bss']; plo, phi = sec.get('.holebss', (blo, blo))     # .holebss: unlisted .bss objects in front of .hotdata (coldsplit.py)
     isb = lambda s: blo <= s < bhi or plo <= s < phi
     if a.check or a.keep: packs, doff = data_file(a.o, at)
-    else: packs, doff = data_packs(a.elf, at, sec, a.sections, a.win), None
+    else:
+        packs = data_packs(at, [sec[x] for x in ('.rodata', '.data', '.hotdata') if x in sec], DATA, DMAX, DCOVER, a.sections, a.win); doff = None
+        if not a.data: packs += data_packs(at, [(blo, bhi), (plo, phi)], BSS, 31, COVER[2], a.sections, a.win)      # variables smaller than a line
+    dold = []
     if packs: a.win, dold = data_move(packs, a.win, tw)
+    small = {data_name(p[0]): (p, dold[i], doff and doff[i]) for i, p in enumerate(packs) if p[0][5] == 'bss:'}      # a pack of small .bss variables is one unit of that group
+    if doff: doff = [o for o, p in zip(doff, packs) if p[0][5] == 'data:']
+    dold = [o for o, p in zip(dold, packs) if p[0][5] == 'data:']; packs = [p for p in packs if p[0][5] == 'data:']
     gb = next(s for s, v in at.items() if any(n == 'dc_gametext_begin' for _, n, _ in v)); ge = next(s for s, v in at.items() if any(n == 'dc_gametext_end' for _, n, _ in v))
     starts = sorted(s for s in at if lo <= s < hi or isb(s))
     count = collections.Counter()
@@ -206,7 +219,7 @@ def main():
         z, n, st = max(at[s], key=lambda t: (t[0], bool(re.match(r'func_|__wrap_', t[1])), t[1]))
         g = 2 if isb(s) else 1 if gb <= s < ge else 0
         name = {0: '', 1: '', 2: 'bss:'}[g] + (st + '.o:' if st and g != 1 else '') + n
-        if g == 0 and FIXED.match(n): continue
+        if g == 0 and FIXED.match(n) or PROF(n, st): continue
         if name in listed and s & 31: print('order_text: %s is in the order file but was not placed: left out' % name); continue
         if g != 2 or 32 <= z and n != 'text_page_data' and n[:3] != 'spr': units.append((s, z, name, g))      # small .bss variables stay packed with their object's others
     units.sort(key=lambda u: (u[3], -ex[u[0]] / u[1]))
@@ -223,7 +236,8 @@ def main():
         off = {l.split()[0]: int(l.split('@')[1], 16) for l in open(a.o) if ' @' in l and l[0] not in '#+'}
         units = sorted((s, max(z for z, _, _ in v), nm, 2 if isb(s) else 1 if gb <= s < ge else 0) for s, v in at.items() if lo <= s < hi or isb(s)
                        for nm in [next((k for k in (p + (st + '.o:' if st else '') + n for _, n, st in v for p in (('bss:',) if isb(s) else ('',))) if k in off), None)] if nm)
-        units.sort(key=lambda u: (u[3], off[u[2]]))
+        units = [u for u in units if u[2] not in small] + [(o, sum_(p), n, 2) for n, (p, o, _) in small.items()]; units.sort(key=lambda u: (u[3], off[u[2]]))
+    else: units += [(o, sum_(p), n, 2) for n, (p, o, _) in small.items()]
     if a.data: units = []
     r = []; x = lo + 0x100; g = 0                      # behind the startup object (0xE0 bytes)
     for i, (s, sz, n, k) in enumerate(units):
@@ -257,7 +271,7 @@ def main():
         for l in best[1].splitlines():
             k, n, x = l.split()
             if k == '3': dl[int(n)] = int(x, 16) - 0x8c000000
-            else: f.write('%s @%x\n' % (n, int(x, 16) - (blo if k == '2' else lo)))
+            else: f.write('%s @%x\n' % (n, int(x, 16) - (blo if k == '2' else lo)) + ''.join('+%s\n' % data_name(o) for o in (small[n][0][1:] if n in small else [])))
     if not a.data: fill(a.o, a.elf, was)
     with open(a.o, 'a') as f:
         for i in sorted(dl, key=lambda i: dl[i]): f.write('%s @%x\n' % (data_name(packs[i][0]), dl[i]) + ''.join('+%s\n' % data_name(o) for o in packs[i][1:]))

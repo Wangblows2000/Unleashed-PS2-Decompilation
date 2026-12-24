@@ -635,7 +635,7 @@ moves what many need to play / day / night. Input: block logs with steps of 100 
 the order that gives the fewest simulated misses; `tests/mem/coldsplit.py --textorder` puts them in front of .text / .bss, each
 on a 32-byte line (~5 KiB of padding in total; `.sub0-9`'s empty 8 KiB alignment behind .text is dropped in exchange).
 Items keep their section offset (`@`) whatever happens to the ones in front: one that outgrew its slot (`build/native_secs.txt`, sizes of
-all native objects) goes behind the list and nothing else moves; every 12th has a free line behind it. Before (until 2026-12-24) it pushed all that followed: 359 of
+all native objects) goes behind the list and nothing else moves (it, or unlisted functions, fill the empty slot: 54-71 KB otherwise); every 12th has a free line behind it. Before (until 2026-12-24) it pushed all that followed: 359 of
 457 items were off by up to 4.5 KiB after two weeks of merges. An unlisted function never moves a listed one.
 **Initialised data** (`data:FILE.o:NAME @INDEX`): the hot .data / .rodata objects (VU0 registers, `vifs`, GS state, small variables packed into shared lines with `+`)
 lie in `.hotdata`, an output section that ends where `.bss` starts, on 16 KiB. `@` is the operand cache index, so no change of .text, .rodata or .data moves
