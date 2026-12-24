@@ -664,7 +664,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     *pp = p;
     v->tops = top[(c0 + c - 1) & 1];
     v->tpc = cont;
-    if ((fam & DC_STRIP_ENV) && nc && pc == first) memcpy(v->vf[28], &v->mem[1008], 64);   /* (loaded by the first batch) */
+    if ((fam & DC_STRIP_ENV) && !(fam & DC_STRIP_LAYER2) && nc && pc == first) memcpy(v->vf[28], &v->mem[1008], 64);   /* (loaded by the first batch; a second layer: strip_two) */
     if (!nc && !dc_vu1_noted) {
         const float *const g = v->mem[506].f;
         v->vf[16][0] = g[0]; v->vf[16][1] = g[1]; v->vf[16][2] = g[2]; v->vf[16][3] = g[3];
