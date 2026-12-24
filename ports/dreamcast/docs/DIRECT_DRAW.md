@@ -114,7 +114,7 @@ under ~180 lines (5.8 KB), with records next to each other in the list. Then the
 - Changing the order of meshes (not planned): the extra layers of 0x52F940 at equal depth; draws without depth test or depth write after translucent ones (`tr_before`); translucent draws among each other.
   Opaque and punch-through draws with depth test and write could move, but for equal depth.
 - One batch across meshes: only a header change. Today also `gs_pvr_vu_cull` (147 changes an update): culling becomes part of the prepared header.
-- Skipping VU memory: only declined strips, `skin_env` and translated programs; they get the constants written first.
+- Skipping VU memory: only declined strips, `skin_two` and translated programs; they get the constants written first.
 
 **Layout, so that nothing is written twice.** One structure (mesh, matrix, light block, material, program family, each with its id) and one draw function are written in step 1. Step 1 fills the structure from the
 packets while the chain is walked; step 2 replaces only that filler by the record the game side writes; step 3 replaces only the header source. Rows, planes, batch loop and ids stay.
@@ -123,7 +123,7 @@ packets while the chain is walked; step 2 replaces only that filler by the recor
 at 32 bytes a material.
 
 **Who else reads packets or VU memory:** the batch handlers and translated programs (declined strips, layers, effects), the game's VU1 memory window (dc_vu1.c), the silhouette
-skip (PRMODE and tag at 504), `skin_env` (504, 505, 1012-1015), `gs_pvr_upl_run` (texture upload calls between material and mesh), `dc_meshcull.c` (skips the call, no packet).
+skip (PRMODE and tag at 504), `skin_two` (504, 505, 1012-1015), `gs_pvr_upl_run` (texture upload calls between material and mesh), `dc_meshcull.c` (skips the call, no packet).
 
 **Risks.** An init that never runs is only correct if the next draw brings its own (every leaf above does: 0x5371F0 before the ref). Counted, not assumed: a program state asked for after its
 constants were replaced prints in the report. Not bit-exact at vertex level in (c); game state is untouched (nothing here is read by the game).

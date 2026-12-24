@@ -125,6 +125,12 @@ uint32_t *ta_grow(int l) {
     }
     return p;
 }
+void ta_cut(int l, uint32_t n) {
+    const uint32_t have = (ta_cnt[l] + ta_room(l)) >> TA_CHUNK_SHIFT, c = (n - 1) >> TA_CHUNK_SHIFT;
+    for (uint32_t i = have; i-- > c + 1;) ta_freec[ta_nfree++] = ta_chunk[l][i];   /* (the lowest on top, as ta_release) */
+    ta_we[l] = ta_entry(l, c << TA_CHUNK_SHIFT) + 8 * TA_CHUNK;
+    ta_wp[l] = ta_we[l] - 8 * (((c + 1) << TA_CHUNK_SHIFT) - n); ta_cnt[l] = n;
+}
 
 /* ---------------- kick guard ----------------
  * Every PVR render this backend starts goes through ta_open .. ta_close. The guard checks the kick against what the

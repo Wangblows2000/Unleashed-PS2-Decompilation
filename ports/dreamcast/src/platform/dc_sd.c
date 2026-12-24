@@ -964,7 +964,7 @@ static int sd_7b747471(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b,
 static int sd_41493c4e(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_lit(v, b, 0); }
 static int sd_5914e443(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_lit(v, b, 1); }
 
-static int sd_none(dc_vu1_t *v, const dc_sd_batch_t *b) { (void)v; (void)b; return 0; }   /* native packets only (dc_strip.c strip_run, skin_env), else the program */
+static int sd_none(dc_vu1_t *v, const dc_sd_batch_t *b) { (void)v; (void)b; return 0; }   /* native packets only (dc_strip.c strip_run, skin_two), else the program */
 
 const dc_sd_prog_t dc_sd_progs[] = { { 0xc7a466dau, sd_c7a466da }, { 0xd8dd38e2u, sd_d8dd38e2 }, { 0x51e3322au, sd_51e3322a },
                                      { 0x3c86d23cu, sd_3c86d23c }, { 0x41493c4eu, sd_41493c4e }, { 0x5914e443u, sd_5914e443 },

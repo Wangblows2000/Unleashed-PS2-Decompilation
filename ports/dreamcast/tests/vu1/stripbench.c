@@ -274,16 +274,16 @@ int main(int argc, char **argv) {
     vmc_t v;
     if (vmc_open(&v, sd_corpus, (uint32_t)(sd_corpus_end - sd_corpus))) { printf("STRIPBENCH: corpus rejected\n"); return 1; }
     dc_vu1_ta_on = 1; dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
-    uint32_t nv = 0, ne = 0, nb = 0;
+    uint32_t nv = 0, ne = 0, nb = 0, ph = 0;
     for (uint32_t i = 0; i < v.h->nmesh; i++) {
-        uint32_t e; ta_stub_reset(); vmc_kick(&v, i, VMC_PATH_VIF); dc_vu1_ta_close(); ta_stub_pool(&e); ne += e;
+        uint32_t e; ta_stub_reset(); vmc_kick(&v, i, VMC_PATH_VIF); dc_vu1_ta_close(); ta_stub_pool(&e); ne += e; ph = (ph ^ ta_stub_pool_hash()) * 16777619u;
         nv += v.m[i].nvert; nb += v.m[i].nbatch;
     }
     dc_vu1_report();
 #ifdef SB_CMP
     gifon = 1; compare(&v); gifon = 0;
 #endif
-    printf("STRIPBENCH: meshes %lu vertices %lu strips %lu entries %lu\n", (unsigned long)v.h->nmesh, (unsigned long)nv, (unsigned long)nb, (unsigned long)ne);
+    printf("STRIPBENCH: meshes %lu vertices %lu strips %lu entries %lu, pool %08lx\n", (unsigned long)v.h->nmesh, (unsigned long)nv, (unsigned long)nb, (unsigned long)ne, (unsigned long)ph);
     for (;;) {
         for (uint32_t i = 0; i < v.h->nmesh; i++) {
             ta_stub_reset(); vmc_kick(&v, i, VMC_PATH_VIF); dc_vu1_ta_close();
