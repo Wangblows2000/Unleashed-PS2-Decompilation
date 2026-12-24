@@ -37,12 +37,15 @@ static uint32_t tz_fix, tz_left, tz_scn;
  * ONE / INVSRCALPHA and all vertex alphas 0) gets the depth test NEVER: the ISP drops it, nothing is shaded. One that also
  * writes depth waits in tv.p[] until the end of the list and is dropped if no later drawn run depends on that depth: each has
  * the test ALWAYS (after the tie rule below) or lies, at one constant depth, behind the last rectangle over the whole clip
- * area (tv.cov: hidden with or without the waiting runs, so NEVER too). Any other later test keeps the waiting runs. */
+ * area (tv.cov: hidden with or without the waiting runs, so NEVER too). Any other later test keeps the waiting runs.
+ * Particles fade one by one inside a visible run: a strip of vertex alpha 0 in a run that blends so and writes no depth is moved beside
+ * the target (TV_ASIDE), where the TA drops it: no pixels, no depth compare, no parameters. */
+#define TV_ASIDE (-64.0f)
 #define TV_MAX 32
 #define TV_NEAR 8192                        /* float steps (2^-10 relative): "below" beyond the PVR's plane error */
 static struct { uint32_t *p[TV_MAX], clip[4], cclip[4]; int n, cov; int32_t cz; } tv;   /* cclip, cz: tiles of the last rectangle, least depth left there */
 #ifndef DC_NOSTATS
-static uint32_t tv_drop, tv_wait;
+static uint32_t tv_drop, tv_wait, tv_strips;
 #endif
 static inline void tv_never(uint32_t *h) { h[1] &= ~(7u << 29); DC_STAT(tv_drop++); }
 static int tv_rect(const float *q, const uint32_t *c) {   /* the 4-vertex strip q (x, y pairs) covers the pixel centres of the tiles c (x0 y0 x1 y1) */
@@ -52,13 +55,23 @@ static int tv_rect(const float *q, const uint32_t *c) {   /* the 4-vertex strip 
     const float m = 0.25f;                  /* scaled GS coordinates: 511.9999 */
     return x0 <= (float)(c[0] * 32) + m && y0 <= (float)(c[1] * 32) + m && x1 >= (float)(c[2] * 32 + 32) - m && y1 >= (float)(c[3] * 32 + 32) - m;
 }
+static inline int tv_fades(const uint32_t *h) {        /* a fragment of a strip whose vertex alphas are all 0 leaves the picture as it is */
+    const uint32_t t = h[2], s = t >> 29, d = t >> 26 & 7;
+    return s == 4 && (d == 5 || d == 1) && (t >> 20 & 1) && (!(h[0] & 8) || (t >> 6 & 3) == 3);
+}
+static uint8_t tv_inv;                      /* the TR list's current run: tv_fades, no depth write */
+static __attribute__((noinline)) void tv_aside(uint32_t s, uint32_t e) {   /* TR entries [s, e): one strip */
+    const float x = TV_ASIDE;
+    for (; s < e; s++) memcpy(&ta_entry(TA_TR, s)[1], &x, 4);
+    DC_STAT(tv_strips++);
+}
 /* A complete TR run: h its header, aor the OR of its vertex colours, q / nv its first vertices and their number, z0 its depth
  * when dz is 0. */
 static void tv_run(uint32_t *h, uint32_t aor, const float *q, uint32_t nv, int32_t z0, int32_t dz) {
     static const uint32_t full[4] = { 0, 0, 19, 14 };
     if (!nv) return;
     const uint32_t t = h[2], s = t >> 29, d = t >> 26 & 7, *c = (h[0] >> 16 & 3) == 2 ? tv.clip : full;
-    const int none = (s == 0 && d == 1) || (s == 4 && (d == 5 || d == 1) && !(aor >> 24) && (t >> 20 & 1) && (!(h[0] & 8) || (t >> 6 & 3) == 3));
+    const int none = (s == 0 && d == 1) || (!(aor >> 24) && tv_fades(h));
     const int zw = !(h[1] >> 26 & 1), f = (int)(h[1] >> 29);
     if (none && !zw) { tv_never(h); return; }
     if (f == PVR_DEPTHCMP_NEVER) return;
@@ -180,6 +193,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                         else if (w && h && l == TA_TR) tz_hold = TZ_HOLD;
                         if (w && zm > max) max = zm;
                         if (l == TA_TR && zk_on && (zk_on == 2 || !(col >> 24))) zk_strip(st, s - n + 1);
+                        if (l == TA_TR && tv_inv && !(col >> 24)) tv_aside(st, s - n + 1);
                         first = 1;
                     }
                 } else if (c >> 29 == 4) {
@@ -189,7 +203,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                     h = !track && (f == PVR_DEPTHCMP_GEQUAL || f == PVR_DEPTHCMP_GREATER) ? p : NULL;
                     q = h != NULL; gt = f == PVR_DEPTHCMP_GREATER; ties = 0;
                     w = l == TA_PT || !((p[1] >> 26) & 1);
-                    if (l == TA_TR) zk_header(p, f, w);
+                    if (l == TA_TR) { zk_header(p, f, w); tv_inv = !w && f != PVR_DEPTHCMP_NEVER && tv_fades(p); }
                 } else if (c >> 29 == 1 && l == TA_TR) {   /* user clip of the headers from here on: ends the run */
                     if (th) { tz_run(h, q, ties); h = NULL; ties = 0; tv_run(th, aor, xy, nv, rz, rd); th = NULL; }
                     memcpy(tv.clip, &p[4], sizeof tv.clip); memcpy(zk_c, p, 32);
@@ -203,6 +217,57 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     tz_max = max; tz_w[l] = (uint8_t)w;
     if (!keep_open) tz_done |= 1u << l;
 }
+/* ---------------- opaque layers at the head of the translucent list ----------------
+ * 2D code blends every layer (SRCALPHA, INVSRCALPHA), also pictures without alpha drawn at full vertex alpha: a title or menu background
+ * of several full-screen layers is shaded layer by layer (title: 7 layers, 32 ms, estimate). Runs that copy their pixels - ONE,ZERO, or that
+ * blend with every vertex alpha 255 and no texture alpha - with test ALWAYS and no depth write, before anything else in the TR list,
+ * give the same picture at the end of the opaque list, where only the top one of a pixel is shaded. Only without punch-through
+ * entries (drawn between the two lists) and with whole lists at hand (ta_scene). The headers are changed here. All of it is in segment
+ * si: entries [s, s + n), sent between two invisible strips where the clip may change (ta_send_list); end: clip state of its last strip;
+ * clip: the user clip the rest of the TR list goes on with. */
+static struct { uint32_t s, n, end, clip[8]; int si, clipped; } tl;
+static int tz_copies(const uint32_t *h) {   /* 2: this header's strips copy their pixels or draw nothing, 1: if all vertex alphas are 255, 0: neither */
+    const uint32_t t = h[2], b = t >> 26, f = h[1] >> 29;
+    if (f == PVR_DEPTHCMP_NEVER) return 2;
+    if (f != PVR_DEPTHCMP_ALWAYS || !(h[1] >> 26 & 1)) return 0;
+    if (b == (PVR_BLEND_ONE << 3 | PVR_BLEND_ZERO)) return 2;
+    if (b != (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA)) return 0;
+    return !(h[0] & 8) || ((t >> 19 & 1) && (t >> 6 & 1));     /* textured: MODULATE or MODULATEALPHA, texture alpha off */
+}
+static uint32_t tz_lead(const ta_seg_t *seg, int nseg) {
+    int k = -1;
+    tl.n = tl.end = 0; tl.clipped = 0;
+    for (int i = 0; i < nseg; i++) {
+        if (seg[i].e[TA_PT] > seg[i].s[TA_PT]) return 0;
+        if (k < 0 && seg[i].e[TA_TR] > seg[i].s[TA_TR]) k = i;
+    }
+    if (k < 0) return 0;
+    tl.si = k; tl.s = seg[k].s[TA_TR];
+    const uint32_t e = seg[k].e[TA_TR];
+    for (uint32_t s = tl.s; s < e;) {       /* a run: its clip rectangle, if it changes, and header, then vertices */
+        const uint32_t *const u = ta_entry(TA_TR, s); const uint32_t c = u[0] >> 29 == 1, i0 = s + c;
+        uint32_t *const h = ta_entry(TA_TR, i0 < e ? i0 : s), i = i0 + 1, a = ~0u;
+        const int how = h[0] >> 29 == 4 ? tz_copies(h) : 0;
+        if (!how) break;
+        for (; i < e; i++) { const uint32_t *const p = ta_entry(TA_TR, i); if (p[0] >> 29 != 7) break; a &= p[6]; }
+        if (how == 1 && (h[2] >> 20 & 1) && a >> 24 != 255) break;
+        const int in = (h[0] >> 16 & 3) != 0;
+        if (in && !c && !tl.clipped) break; /* (no rectangle yet: clip_to always sends one first) */
+        if (c) { memcpy(tl.clip, u, 32); tl.clipped = 1; }
+        tl.end = in ? 1u << 31 | tl.clip[4] << 15 | tl.clip[5] << 10 | tl.clip[6] << 5 | tl.clip[7] : 0;
+        h[0] &= ~(7u << 24);
+        h[2] = (h[2] & 0x03EFFFFFu) | (uint32_t)(PVR_BLEND_ONE << 3 | PVR_BLEND_ZERO) << 26;
+        s = i; tl.n = s - tl.s;
+    }
+    return tl.n;
+}
+/* The opaque list has gone: the TR list starts behind the lead, with its clip rectangle. */
+static void tz_rest(ta_seg_t *seg) {
+    uint32_t s = tl.s + tl.n;
+    if (tl.clipped) memcpy(ta_entry(TA_TR, --s), tl.clip, 32);
+    seg[tl.si].s[TA_TR] = s;
+    tl.n = 0;
+}
 static void tz_pass_end(void) { tz_done = 0; memset(tz_w, 0, sizeof tz_w); }   /* new lists in the same scene: tz_max goes on, the depth buffer is kept */
 static void tz_scene_end(void) {
     if (tz_hold) tz_hold--;
@@ -210,7 +275,7 @@ static void tz_scene_end(void) {
     zk_new = 1; zk_on = 0; zk_hd = 0;
 #ifndef DC_NOSTATS
     if (!(++tz_scn & 1023)) { printf("PVR-NOTE: depth ties: %lu runs sent with ALWAYS, %lu strips left to the PVR; invisible layers: %lu runs dropped, "
-                                      "%lu wrote depth (1024 scenes)\n", (unsigned long)tz_fix, (unsigned long)tz_left, (unsigned long)tv_drop, (unsigned long)tv_wait); tz_fix = tz_left = tv_drop = tv_wait = 0; }
+                                      "%lu wrote depth, %lu strips of alpha 0 (1024 scenes)\n", (unsigned long)tz_fix, (unsigned long)tz_left, (unsigned long)tv_drop, (unsigned long)tv_wait, (unsigned long)tv_strips); tz_fix = tz_left = tv_drop = tv_wait = tv_strips = 0; }
 #endif
 }
 

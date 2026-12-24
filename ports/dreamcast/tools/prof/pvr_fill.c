@@ -7,6 +7,10 @@
  * -c 0 / -c 1: a scene that starts with a copy of the target (a mid-frame cut, gs_pvr.c batch_flush) goes on from the colours of
  * the scene before it; -c 1 also from its depth, as on the GS. Pixels that differ between the two PPMs are the cut's fault.
  *
+ * Under a picture: ms, pixels and layers by kind of draw. A tile's time goes to the side (ISP or TSP) that is the longer one there, by each
+ * draw's part of it. "covered": pixels shaded that a later draw of the scene replaces; "no change": blended pixels that leave the RGB565 colour as it was.
+ * "PAS1" in a file: a further pass of the scene (TA_LIST_CONT), over the same depth and colours; the tile is written out once.
+ *
  * Constants. [D] documented, [V] vendor / press figure, [G] guess (no public measurement found); "worst" uses the 2nd value.
  *  clock        100 MHz [D: Dreamcast system architecture, KOS dc/pvr.h]. VRAM 64 bit x 100 MHz = 8 bytes/clock peak [D].
  *  ISP          32 depths (one tile row) per clock [D/V]; 14 clocks of set-up per triangle [V: "14 cycles/polygon",
@@ -33,7 +37,7 @@
 #define OBJLAT 10
 #define TILEOVH 48
 typedef struct { float x, y, z, u, v; uint32_t c, o; } vtx_t;
-typedef struct { uint32_t pcw, isp, tsp, tcw; int list, clip[4], ntri; double ispc, tspc, tspw; long px, cov, a0, a255, amid, npass; long noeff; } draw_t;
+typedef struct { uint32_t pcw, isp, tsp, tcw; int kind; int list, clip[4], ntri; double ispc, tspc, tspw; long px, cov, a0, a255, amid, npass; long noeff; } draw_t;
 typedef struct { int d, obj; vtx_t v[3]; float x0, y0, x1, y1; } tri_t;
 typedef struct { int d, n; float x0, y0, x1, y1; } obj_t;
 static uint8_t *vram; static uint32_t vram_n;
@@ -41,6 +45,9 @@ static const uint32_t *reg;
 static uint32_t R(uint32_t a) { return reg[a >> 2]; }
 static draw_t *dr; static int nd, cd; static tri_t *tr; static int nt, ct; static obj_t *ob; static int no, co;
 static int topn = 10, carry = -1; static const char *ppm;
+enum { K_BG, K_OP, K_PT, K_FULL, K_LATE, K_TR, K_COPY, K_TILE, K_N };
+static const char *const kname[K_N] = { "background", "opaque", "punch-through", "full-screen quads", "opaque in TR", "translucent", "display copy", "tile overhead" };
+static struct { double ms, isp, tsp; long px, cov, gone, ne; } kd[K_N]; static double kI[K_N], kT[K_N];
 static float kz[640 * 512]; static uint32_t kc[640 * 512];   /* -c: depth and colour the last scene left */
 
 static uint32_t vr32(uint32_t a) {   /* 32-bit area address -> the capture's 64-bit area layout (the two 4 MiB banks interleave) */
@@ -203,13 +210,13 @@ static uint32_t shade(const draw_t *d, const tri_t *t, const setup_t *s, double 
     return (uint32_t)(c[3] + .5) << 24 | (uint32_t)(c[2] + .5) << 16 | (uint32_t)(c[1] + .5) << 8 | (uint32_t)(c[0] + .5);
 }
 static void run_end(draw_t *d, double *te, double *tw) {
-    const double e = fmax(fmax(run_px, run_f[0]), TSPSET), w = run_px + run_f[1] + TSPSET; d->tspc += e; d->tspw += w; *te += e; *tw += w; run_px = run_f[0] = run_f[1] = 0;
+    const double e = fmax(fmax(run_px, run_f[0]), TSPSET), w = run_px + run_f[1] + TSPSET; d->tspc += e; d->tspw += w; kT[d->kind] += e; *te += e; *tw += w; run_px = run_f[0] = run_f[1] = 0;
 }
 static double bf(uint32_t m, double s, double d, double sa, double da, int src) { switch (m) { case 0: return 0; case 1: return 1; case 2: return src ? d : s; case 3: return 1 - (src ? d : s); case 4: return sa; case 5: return 1 - sa; case 6: return da; } return 1 - da; }
 typedef struct { double l[3][2], tile; double est, worst; long px[3], cov[3], tri[3], objt; int draws[3]; int maxl; } scn_t;
 
 static int LI(int l) { return l == 4 ? 1 : l == 2 ? 2 : 0; }
-static scn_t scene(int si, const char *name) {
+static scn_t scene(int si, const char *name, int pas, int more) {   /* pas: a further pass over the last one; more: another follows */
     scn_t S; memset(&S, 0, sizeof S);
     const int rtt = R(0x60) >> 24 & 1; int W = (int)(R(0x68) >> 16 & 0x7FF) + 1, H = (int)(R(0x6C) >> 16 & 0x3FF) + 1;
     const int gw = ((int)(R(0x13C) & 63) + 1) * 32, gh = ((int)(R(0x13C) >> 16 & 15) + 1) * 32; if (W > gw) W = gw; if (H > gh) H = gh;
@@ -217,23 +224,29 @@ static scn_t scene(int si, const char *name) {
     uint32_t *fb = ppm ? calloc((size_t)(gw * gh), 4) : NULL; setup_t *su = malloc(sizeof *su * (size_t)(nt + 1)); int *tl = malloc(sizeof(int) * (size_t)(nt + 1));
     for (int i = 0; i < nt; i++) su[i] = setup(&tr[i]);
     /* the copy (gs_pvr.c emit_bg): first draw of the opaque list (which another list may precede), depth always, not written, stride texture */
-    int bg = 0; while (bg < nd && LI(dr[bg].list) != 0) bg++;
-    const int go = carry >= 0 && si && bg < nd && gw <= 640 && gh <= 512 && dr[bg].isp >> 29 == 7 && dr[bg].isp >> 26 & 1 && dr[bg].pcw & 8 && dr[bg].tcw >> 25 & 1;
+    int bg = 0; while (bg < nd && (LI(dr[bg].list) != 0 || !dr[bg].ntri || dr[bg].isp >> 29 == 0)) bg++;   /* (emit_none's strip has the test NEVER) */
+    const int go = !pas && carry >= 0 && si && bg < nd && gw <= 640 && gh <= 512 && dr[bg].isp >> 29 == 7 && dr[bg].isp >> 26 & 1 && dr[bg].pcw & 8 && dr[bg].tcw >> 25 & 1;
     for (int i = 0; i < nd; i++) { S.draws[LI(dr[i].list)]++; S.tri[LI(dr[i].list)] += dr[i].ntri; }
+    float *ar = calloc((size_t)nd + 1, sizeof *ar);
+    for (int i = 0; i < nt; i++) { const vtx_t *v = tr[i].v; ar[tr[i].d] += fabsf((v[1].x - v[0].x) * (v[2].y - v[0].y) - (v[1].y - v[0].y) * (v[2].x - v[0].x)) / 2; }
+    for (int i = 0; i < nd; i++) { const int l = LI(dr[i].list), rep = dr[i].tsp >> 26 == (1 << 3 | 0);
+        dr[i].kind = !rtt ? K_COPY : l == 0 ? (!pas && i == bg && dr[i].isp >> 29 == 7 ? K_BG : K_OP) : l == 1 ? K_PT : dr[i].ntri <= 40 && ar[i] >= .5f * (float)(W * H) ? K_FULL : rep ? K_LATE : K_TR; }
+    free(ar);
     for (int ty = 0; ty < TH; ty++) for (int tx = 0; tx < TW; tx++) {
+        static unsigned short kc_[1024][K_N]; memset(kc_, 0, sizeof kc_); memset(kI, 0, sizeof kI); memset(kT, 0, sizeof kT);
         const int X0 = tx * 32, Y0 = ty * 32; double li[3][2] = { { 0 } }, lt[3][2] = { { 0 } };
 #define HIT(o) ((o)->x1 >= X0 && (o)->x0 < X0 + 32 && (o)->y1 >= Y0 && (o)->y0 < Y0 + 32)
         for (int i = 0; i < no; i++) if (HIT(&ob[i])) {
             draw_t *d = &dr[ob[i].d]; if (X0 < d->clip[0] || Y0 < d->clip[1] || X0 >= d->clip[2] || Y0 >= d->clip[3]) continue;
-            const double c = OBJLAT + (12 + (ob[i].n + 2) * 28) / 8.; li[LI(d->list)][0] += c; li[LI(d->list)][1] += c; d->ispc += c; S.objt++;
+            const double c = OBJLAT + (12 + (ob[i].n + 2) * 28) / 8.; li[LI(d->list)][0] += c; li[LI(d->list)][1] += c; d->ispc += c; kI[d->kind] += c; S.objt++;
         }
         int n = 0;
         for (int i = 0; i < nt; i++) if (HIT(&tr[i])) {
             draw_t *d = &dr[tr[i].d]; if (X0 < d->clip[0] || Y0 < d->clip[1] || X0 >= d->clip[2] || Y0 >= d->clip[3]) continue;
             tl[n++] = i;
-            const double r = fmin(ceil(tr[i].y1), Y0 + 32) - fmax(floor(tr[i].y0), Y0), c = fmax(SETUP, r); li[LI(d->list)][0] += c; li[LI(d->list)][1] += SETUP + 32; d->ispc += c;
+            const double r = fmin(ceil(tr[i].y1), Y0 + 32) - fmax(floor(tr[i].y0), Y0), c = fmax(SETUP, r); li[LI(d->list)][0] += c; li[LI(d->list)][1] += SETUP + 32; d->ispc += c; kI[d->kind] += c;
         }
-        for (int i = 0; i < 1024; i++) { const int g = (Y0 + (i >> 5)) * gw + X0 + (i & 31); zb[i] = go && carry ? kz[g] : 0; own[i] = -1; col[i] = go ? kc[g] : 0xFF000000u; }
+        for (int i = 0; i < 1024; i++) { const int g = (Y0 + (i >> 5)) * gw + X0 + (i & 31); zb[i] = pas || (go && carry) ? kz[g] : 0; own[i] = -1; col[i] = go || pas ? kc[g] : 0xFF000000u; }
         /* opaque: depth of all, then one shade per pixel */
         for (int k = 0; k < n; k++) { const tri_t *t = &tr[tl[k]]; draw_t *d = &dr[t->d]; if (LI(d->list) != 0 || (go && t->d == bg)) continue;
             for (int y = 0; y < 32; y++) { if (t->y1 < Y0 + y || t->y0 > Y0 + y + 1) continue;
@@ -241,13 +254,13 @@ static scn_t scene(int si, const char *name) {
                     d->cov++; S.cov[0]++; if (zpass(d->isp >> 29, z, zb[q])) { if (!(d->isp >> 26 & 1)) zb[q] = z; own[q] = tl[k]; } } } }
         for (int k = 0; k < n; k++) { const tri_t *t = &tr[tl[k]]; draw_t *d = &dr[t->d]; if (LI(d->list) != 0) continue; int any = 0;
             for (int q = 0; q < 1024; q++) if (own[q] == tl[k]) { if (X0 + (q & 31) >= W || Y0 + (q >> 5) >= H) { /* still shaded: whole tiles */ }
-                col[q] = shade(d, t, &su[tl[k]], X0 + (q & 31) + .5, Y0 + (q >> 5) + .5, 1) | 0xFF000000u; d->px++; S.px[0]++; any = 1; }
+                col[q] = shade(d, t, &su[tl[k]], X0 + (q & 31) + .5, Y0 + (q >> 5) + .5, 1) | 0xFF000000u; d->px++; S.px[0]++; any = 1; kd[d->kind].px++; kc_[q][d->kind]++; }
             if (any) run_end(d, &lt[0][0], &lt[0][1]); }
         /* punch-through: front to back per pixel until the texel passes; approximated in list order with the depth test */
         for (int k = 0; k < n; k++) { const tri_t *t = &tr[tl[k]]; draw_t *d = &dr[t->d]; if (LI(d->list) != 1) continue; int any = 0;
             for (int y = 0; y < 32; y++) for (uint32_t m = mask_row(t, X0, Y0 + y + .5); m; m &= m - 1) { const int x = __builtin_ctz(m), q = y * 32 + x; const float z = (float)EV(su[tl[k]].z, X0 + x + .5, Y0 + y + .5);
                 d->cov++; S.cov[1]++; if (!zpass(d->isp >> 29, z, zb[q])) continue;
-                const uint32_t c = shade(d, t, &su[tl[k]], X0 + x + .5, Y0 + y + .5, 1); d->px++; S.px[1]++; any = 1; if (c >> 24 >= (R(0x11C) & 255)) { zb[q] = z; col[q] = c | 0xFF000000u; d->a255++; } else d->a0++; }
+                const uint32_t c = shade(d, t, &su[tl[k]], X0 + x + .5, Y0 + y + .5, 1); d->px++; S.px[1]++; any = 1; kd[d->kind].px++; if (c >> 24 >= (R(0x11C) & 255)) for (int g = 0; g < K_N; g++) { kd[g].gone += kc_[q][g]; kc_[q][g] = 0; } kc_[q][d->kind]++; if (c >> 24 >= (R(0x11C) & 255)) { zb[q] = z; col[q] = c | 0xFF000000u; d->a255++; } else d->a0++; }
             if (any) run_end(d, &lt[1][0], &lt[1][1]); }
         /* translucent: every layer */
         int lay[1024] = { 0 }, deep = 0;
@@ -258,20 +271,25 @@ static scn_t scene(int si, const char *name) {
                 if (c >> 24 == 0) d->a0++; else if (c >> 24 >= 254) d->a255++; else d->amid++;
                 for (int h = 0; h < 32; h += 8) { const double s = (c >> h & 255) / 255., e = (o >> h & 255) / 255., sa = (c >> 24) / 255., da = (o >> 24) / 255.;
                     double f = s * bf(sb, s, e, sa, da, 1) + e * bf(db, s, e, sa, da, 0); r |= (uint32_t)((f > 1 ? 1 : f) * 255 + .5) << h; }
-                if (((r ^ o) & 0xF8FCF8) == 0) d->noeff++;
+                kd[d->kind].px++;
+                if ((sb == 1 || (sb == 4 && c >> 24 == 255)) && (db == 0 || (db == 5 && c >> 24 == 255))) for (int g = 0; g < K_N; g++) { kd[g].gone += kc_[q][g]; kc_[q][g] = 0; }
+                kc_[q][d->kind]++;
+                if (((r ^ o) & 0xF8FCF8) == 0) { d->noeff++; kd[d->kind].ne++; }
                 col[q] = r; }
             if (any) run_end(d, &lt[2][0], &lt[2][1]); }
         if (deep > S.maxl) S.maxl = deep;
         if (!presort && deep > 1) for (int k = 0; k < 2; k++) li[2][k] *= deep;
         double a = 0, b = 0, c = 0, e = 0;
         for (int l = 0; l < 3; l++) { a += li[l][0]; b += lt[l][0]; c += li[l][1]; e += lt[l][1]; S.l[l][0] += fmax(li[l][0], lt[l][0]) / MHZ; S.l[l][1] += (li[l][1] + lt[l][1]) / MHZ; }
-        S.est += (fmax(a, b) + TILEOVH + 256) / MHZ; S.worst += (c + e + TILEOVH + 256) / MHZ; S.tile += (TILEOVH + 256) / MHZ;
-        if (carry >= 0 && gw <= 640 && gh <= 512) for (int q = 0; q < 1024; q++) { const int g = (Y0 + (q >> 5)) * gw + X0 + (q & 31); kz[g] = zb[q]; kc[g] = col[q]; }
+        const double ov = TILEOVH + (more ? 0 : 256);
+        S.est += (fmax(a, b) + ov) / MHZ; S.worst += (c + e + ov) / MHZ; S.tile += ov / MHZ; kd[K_TILE].ms += ov / MHZ;
+        for (int g = 0; g < K_N; g++) { kd[g].ms += (a >= b ? kI[g] : kT[g]) / MHZ; kd[g].isp += kI[g] / MHZ; kd[g].tsp += kT[g] / MHZ; }
+        if ((more || carry >= 0) && gw <= 640 && gh <= 512) for (int q = 0; q < 1024; q++) { const int g = (Y0 + (q >> 5)) * gw + X0 + (q & 31); kz[g] = zb[q]; kc[g] = col[q]; }
         if (fb) for (int q = 0; q < 1024; q++) fb[(Y0 + (q >> 5)) * gw + X0 + (q & 31)] = col[q];
     }
     printf("%-14s %2d %s %3dx%-3d | est %6.2f worst %6.2f ms | OP %5.2f/%5.2f PT %5.2f/%5.2f TR %5.2f/%5.2f tile %4.2f | tris %ld/%ld/%ld objs*tiles %ld | shaded px / screen %.2f/%.2f/%.2f depth-tested %.2f/%.2f/%.2f, deepest TR %d%s\n",
            name, si, rtt ? "rtt" : "fb ", W, H, S.est, S.worst, S.l[0][0], S.l[0][1], S.l[1][0], S.l[1][1], S.l[2][0], S.l[2][1], S.tile, S.tri[0], S.tri[1], S.tri[2], S.objt,
-           S.px[0] / (double)(W * H), S.px[1] / (double)(W * H), S.px[2] / (double)(W * H), S.cov[0] / (double)(W * H), S.cov[1] / (double)(W * H), S.cov[2] / (double)(W * H), S.maxl, presort ? go ? " CUT" : "" : " AUTOSORT");
+           S.px[0] / (double)(W * H), S.px[1] / (double)(W * H), S.px[2] / (double)(W * H), S.cov[0] / (double)(W * H), S.cov[1] / (double)(W * H), S.cov[2] / (double)(W * H), S.maxl, pas ? " (further pass)" : presort ? go ? " CUT" : "" : " AUTOSORT");
     if (fb) { char pn[512]; snprintf(pn, sizeof pn, "%s%d.ppm", ppm, si); FILE *f = fopen(pn, "wb"); if (!f) { perror(pn); exit(1); } fprintf(f, "P6\n%d %d\n255\n", gw, gh); for (int i = 0; i < gw * gh; i++) { fputc(fb[i] >> 16, f); fputc(fb[i] >> 8, f); fputc(fb[i], f); } fclose(f); free(fb); }
     free(su); free(tl);
     return S;
@@ -302,14 +320,20 @@ int main(int argc, char **argv) {
         FILE *f = fopen(argv[a], "rb"); if (!f) { perror(argv[a]); return 1; }
         fseek(f, 0, SEEK_END); long n = ftell(f); rewind(f); uint8_t *b = malloc((size_t)n + 32); if (fread(b, 1, (size_t)n, f) != (size_t)n) return 1; fclose(f);
         long o = 0; vram = NULL; uint32_t k;
-        while (o + 8 <= n) { memcpy(&k, b + o + 4, 4); if (!memcmp(b + o, "VRAM", 4)) { vram = b + o + 8; vram_n = k; break; } o += 8 + 0x2000 + k; }
+        while (o + 8 <= n) { memcpy(&k, b + o + 4, 4); if (!memcmp(b + o, "VRAM", 4)) { vram = b + o + 8; vram_n = k; break; } o += 8 + (b[o] == 'S' ? 0x2000 : 0) + k; }
         if (!vram || o + 8 + (long)vram_n > n) { fprintf(stderr, "%s: truncated\n", argv[a]); free(b); continue; }
         const char *nm = strrchr(argv[a], '/'); nm = nm ? nm + 1 : argv[a]; double te = 0, tw = 0; int si = 0;
-        for (o = 0; !memcmp(b + o, "SCN1", 4); o += 8 + 0x2000 + k) {
-            memcpy(&k, b + o + 4, 4); reg = (const uint32_t *)(b + o + 8); parse((const uint32_t *)(b + o + 8 + 0x2000), k);
-            scn_t S = scene(si++, nm); te += S.est; tw += S.worst; if (topn) top();
+        memset(kd, 0, sizeof kd);
+        for (o = 0; memcmp(b + o, "VRAM", 4);) {
+            const int pas = b[o] == 'P', hd = pas ? 8 : 8 + 0x2000; memcpy(&k, b + o + 4, 4); if (!pas) reg = (const uint32_t *)(b + o + 8);
+            parse((const uint32_t *)(b + o + hd), k); o += hd + k;
+            scn_t S = scene(si, nm, pas, b[o] == 'P'); if (b[o] != 'P') si++;
+            te += S.est; tw += S.worst; if (topn) top();
         }
-        printf("%-14s picture: %d scenes, est %.2f ms, worst %.2f ms\n\n", nm, si, te, tw); free(b);
+        printf("%-14s picture: %d scenes, est %.2f ms, worst %.2f ms\n", nm, si, te, tw); 
+        for (int g = 0; g < K_N; g++) if (kd[g].ms > 0) printf("   %-18s %6.2f ms (isp %5.2f tsp %5.2f) | %5.2f layers | covered later %5.2f, no change %5.2f\n",
+            kname[g], kd[g].ms, kd[g].isp, kd[g].tsp, kd[g].px / 307200., kd[g].gone / 307200., kd[g].ne / 307200.);
+        putchar('\n'); free(b);
     }
     return 0;
 }

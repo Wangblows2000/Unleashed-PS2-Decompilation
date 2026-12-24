@@ -37,6 +37,24 @@ void dc_mips_cache_line(u32) {}
 f32 func_00516C70(IA, FA); u32 func_005160C0(IA, FA), func_005157C0(IA, FA), func_00516800(IA, FA), func_005165D0(IA, FA), func_00518230(IA, FA);
 f32 __wrap_func_00516C70(u32); u32 __wrap_func_005160C0(u32, u32, f32); u32 __wrap_func_005157C0(u32, u32, f32, f32, f32);
 u32 __wrap_func_00516800(u32, u32); u32 __wrap_func_005165D0(u32, u32, u32, u32, u32, f32);
+u32 func_005169E0(IA, FA), func_005325B0(IA, FA); u32 __wrap_func_005169E0(u32, u32); u32 __wrap_func_005325B0(u32, u32, u32, u32);
+/* 0x5169E0 / 0x5325B0: the transforms they call, as recording stubs that change the matrix by their arguments */
+static u32 tlog[2][512], tn[2], tp;
+static void tl(u32 v) { if (tn[tp] < 512) tlog[tp][tn[tp]] = v; tn[tp]++; }
+static u32 tw(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
+static void tmul(u32 m, u32 id, f32 a, f32 b, f32 c) { tl(id); tl(tw(a)); tl(tw(b)); tl(tw(c)); for (int k = 0; k < 16; k++) tl(M32(m + 4 * k)); for (int k = 0; k < 3; k++) { MF(m + 48 + 4 * k) += a; MF(m + 4 * k) *= 1.0f + b * 0.01f; MF(m + 16 + 4 * k) += c * 0.001f; } }
+u32 func_0051A0B0(u32 m, f32 x, f32 y, f32 z) { tmul(m, 1, x, y, z); return 0; }
+u32 func_00519A10(u32 m, u32 x, u32 y, u32 z) { tmul(m, 2, (f32)(s16)x, (f32)(s16)y, (f32)(s16)z); return 0; }
+u32 func_00519BD0(u32 m, u32 x, u32 y, u32 z) { tmul(m, 3, (f32)(s16)x, (f32)(s16)y, (f32)(s16)z); return 0; }
+u32 func_00519D90(u32 m, u32 x, u32 y, u32 z) { tmul(m, 4, (f32)(s16)x, (f32)(s16)y, (f32)(s16)z); return 0; }
+u32 func_00518450(u32 d, u32 s) { tl(5); tl(s); for (int k = 0; k < 16; k++) M32(d + 4 * k) = M32(s + 4 * k); return 0; }
+u32 func_00518310(u32 d, u32 s) { tl(6); tl(s); for (int k = 0; k < 16; k++) MF(d + 4 * k) = MF(s + 4 * (k ^ 1)); return 0; }
+u32 func_005184C0(u32 d, u32 a, u32 b) {
+    f32 t[16]; tl(7);
+    for (int c = 0; c < 4; c++) for (int r = 0; r < 4; r++) t[4 * c + r] = MF(a + 4 * r) * MF(b + 16 * c) + MF(a + 16 + 4 * r) * MF(b + 16 * c + 4) + MF(a + 32 + 4 * r) * MF(b + 16 * c + 8) + MF(a + 48 + 4 * r) * MF(b + 16 * c + 12);
+    for (int k = 0; k < 16; k++) MF(d + 4 * k) = t[k];
+    return d;
+}
 extern u32 dc_nncull_chip, dc_nncull_dist;
 }
 static u64 rs = 0x9E3779B97F4A7C15ull;
@@ -188,6 +206,55 @@ int main(void) {
         load(a0, g0); __wrap_func_00516800(n, b); save(h[1], g[1]);
         chk("516800", 0, 0, memcmp(h[0], h[1], HSZ) || memcmp(g[0], g[1], 0x1400));
     }
+    /* 0x5169E0, then 0x5325B0 on the same matrix (sometimes another one at the same address) */
+    long obj[4] = {0, 0, 0, 0};
+    for (long i = 0; i < N / 10; i++) {
+        const u32 nn = 1 + rnd() % 12, ob = HEAP + 0x3400u, tr = HEAP + 0x3500u, ni = HEAP + 0x1000u;
+        matrix(MTX, 1 + (int)(rnd() % 2)); view();
+        for (u32 k = 0; k < nn; k++) {
+            const u32 nd = NODES + k * 0x90;
+            for (u32 b = 0; b < 0x90; b += 4) M32(nd + b) = rnd();
+            M32(nd) = (rnd() & 0xFF9FFF07u) | (rnd() % 8 == 0 ? 0x10 : 0) | (rnd() % 8 == 0 ? 0x20 : 0) | (rnd() % 2 ? 0x200000 : 0) | (rnd() % 2 ? 8 : 0) |
+                      (rnd() % 3 == 0 ? 0x40 : 0) | (rnd() % 2 ? 0x80 : 0);
+            M16(nd + 4) = rnd() % 3 ? (s16)(rnd() % 30) : -1; M16(nd + 8) = k + 1 < nn && rnd() % 3 == 0 ? (s16)(k + 1) : -1; M16(nd + 0xA) = -1;
+            matrix(nd + 0x30, 1);
+            for (int b = 0; b < 3; b++) { MF(nd + 0x60 + 4 * b) = un() * 30; MF(nd + 0x70 + 4 * b) = un() * 45; MF(nd + 0x84 + 4 * b) = fabsf(un()) * 12; }
+            MF(nd + 0x7C) = rnd() % 5 ? fabsf(un()) * 20 : 0.0f;
+            M32(FLG + 4 * k) = rnd() % 4 ? rnd() & ~0x411u : rnd();
+        }
+        (void)ni;
+        M32(tr) = rnd() % 2 ? rnd() | 0xB : rnd() & (rnd() % 2 ? ~0xA00u : ~0u);
+        for (int k = 0; k < 3; k++) { MF(tr + 0xC + 4 * k) = un() * 20; M32(tr + 0x18 + 4 * k) = rnd(); }
+        matrix(tr + 0x30, 1);
+        for (int k = 0; k < 3; k++) MF(ob + 4 * k) = un() * 45;
+        MF(ob + 0xC) = rnd() % 8 ? fabsf(un()) * 20 : rnd() & 1 ? 0.0f : -0.0f;
+        M32(ob + 0x28) = rnd() % 20 ? nn : 0; M32(ob + 0x30) = tr;
+        u32 opts = rnd() % 8 ? rnd() & 0x3F : 0; const int same = rnd() % 4 != 0;
+        if (i % 4 == 0) {   /* a tie: node 0 moved to its centre, its sphere touches a side plane exactly (one ulp shows) */
+            matrix(MTX, 2); M32(0x00873CD0u) = 0; MF(0x0089C794u) = -1e6f; MF(0x0089C790u) = 1e6f; opts = (opts & ~0x30u) | 1;
+            for (int k = 0; k < 8; k++) { MF(0x0089C0A0u + 8 * k) = k & 1 ? -1.0f : 1.0f; MF(0x0089C0A4u + 8 * k) = 0.0f; }
+            M32(NODES) = (M32(NODES) & ~0x600038u) | 0x40; M16(NODES + 4) = 1; M32(FLG) &= ~0x411u;
+            for (int k = 0; k < 3; k++) MF(NODES + 0x70 + 4 * k) = 0.0f;
+            const int ax = rnd() & 1;
+            volatile f32 q = MF(MTX + 16 + 4 * ax) * MF(NODES + 0x64), q1 = MF(MTX + 4 * ax) * MF(NODES + 0x60), q2 = MF(MTX + 32 + 4 * ax) * MF(NODES + 0x68);
+            q = q + q1; q = q + q2; q = MF(MTX + 48 + 4 * ax) - q;
+            MF(NODES + 0x7C) = fabsf(q);
+        }
+        u8 h[2][HSZ], g[2][0x1800]; u32 v[2];
+        save(a0, g0);
+        for (tp = 0; tp < 2; tp++) {
+            load(a0, g0); tn[tp] = 0; h_sp = 0; rs = 0x1234567 + i;
+            v[tp] = tp ? __wrap_func_005169E0(ob, MTX) : func_005169E0(ob, MTX, Z8, Z8, 1, 1, P, P, P, P, P, P, P, P);
+            M32(ob + 0x30) = NODES;
+            if (!same) matrix(MTX, 1);
+            if (tp) __wrap_func_005325B0(FLG, ob, MTX, opts); else { h_sp = 0; func_005325B0(FLG, ob, MTX, opts, Z8, 1, 1, P, P, P, P, P, P, P, P); }
+            save(h[tp], g[tp]);
+        }
+        tp = 0; rs ^= (u64)i * 0x9E3779B97F4A7C15ull; if (!rs) rs = 1;
+        obj[v[0] & 3]++;
+        chk("5169E0 + 5325B0", v[0], v[1], tn[0] != tn[1] || memcmp(tlog[0], tlog[1], sizeof(u32) * (tn[0] < 512 ? tn[0] : 512)) || memcmp(h[0], h[1], HSZ) || memcmp(g[0], g[1], 0x1400));
+    }
+    if (!obj[0] || !obj[1] || !obj[2]) { printf("test_nncull: object results %ld %ld %ld %ld\n", obj[0], obj[1], obj[2], obj[3]); fails++; }
     draw_distance();
     printf("test_nncull: %ld checks, %ld mismatches; results perspective / parallel: 0 %ld/%ld 2 %ld/%ld 4 %ld/%ld 8 %ld/%ld C %ld/%ld 10 %ld/%ld 20 %ld/%ld; scale 1.0 %ld of %ld; node word changed %ld of %ld\n",
            cases, fails, hist[0][0], hist[1][0], hist[0][2], hist[1][2], hist[0][4], hist[1][4], hist[0][8], hist[1][8], hist[0][12], hist[1][12],
