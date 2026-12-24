@@ -92,8 +92,12 @@ u32 func_00288E60(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, 
     M32(a0) = prnd();
     return prnd();
 }
-u32 func_0028B990(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32 t2, u32 t3, f32 f12, f32 f13, f32, f32, f32, f32, f32,
-                  f32) {
+/* The calls the native code leaves out (the value comes back as it is) run the translation (tr_, test_csdfast.sh), unlogged: node and v0 must agree */
+u32 tr_0028B990(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+static long same_n;
+u32 func_0028B990(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18,
+                  f32 f19) {
+    if ((a1 != 1 && a1 != 2) || (int)M32(M32(a2 + 4)) < 2) { same_n++; return tr_0028B990(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19); }
     logc(4, a1, M32(a2), M32(a2 + 4), a3, t2, t3, fb(f12), fb(f13), 0);
     M32(a0) = prnd();
     return prnd();
@@ -173,6 +177,7 @@ static void fill(void) {
     M32(TBLP) = TBL;
     anim_id = rnd() % 100;
     M32(ANIM + 0x2C) = anim_id;
+    M32(ANIM) = rnd() % 5 - 1;   /* the cast's kind */
     M32(ANIM + 0x30) = AV;
     /* 0028C620 */
     static const u32 vals[4] = { 0, 1, 2, 3 };
@@ -213,6 +218,8 @@ int main(void) {
         fill();
         run(seed % 3, seed);
     }
+    printf("test_csdfast: %ld calls of 0028B990 that change nothing\n", same_n);
+    if (!same_n) fails++;
     printf("test_csdfast: 0028A0A0 %ld nodes (%ld callee calls), 0028C620 %ld nodes (%ld calls), 002896A0 %ld scenes (%ld "
            "calls), %s (%ld mismatches)\n", cases[0], calls[0], cases[1], calls[1], cases[2], calls[2],
            fails ? "FAIL" : "PASS", fails);

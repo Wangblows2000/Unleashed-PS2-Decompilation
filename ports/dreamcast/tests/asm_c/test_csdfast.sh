@@ -31,6 +31,12 @@ for f in $T/a_*.cpp; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
+# 0028B990 itself, for the calls the native code leaves out: as tr_, its callees never run there
+$PY tools/bin2asm.py 0028B990 > $T/b990.cpp
+MIPS2C_TRACE=0 MIPS2C_MASKS=$T/masks.txt python3 tools/mips2c.py $T/b990.cpp $T/m_0028B990.cpp
+sed -i -e 's/\bfunc_\([0-9A-F]\{8\}\)\b/tr_\1/g' -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
+       -e '1i extern "C" unsigned char *h_frame(unsigned);' $T/m_0028B990.cpp
+{ echo '#include <stdlib.h>'; grep -o '\btr_[0-9A-F]\{8\}\b' $T/m_0028B990.cpp | sort -u | grep -v tr_0028B990 | sed 's/.*/extern "C" void &(void) { abort(); }/'; } > $T/m_tr_stub.cpp
 # --gc-sections: the cast draw 0028A380 in the same file has its own test (test_csdplace.sh)
 CXX="g++ -O1 -w -ffunction-sections -Wl,--gc-sections -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 H="tests/asm_c/test_csdfast.cpp $T/m_*.cpp -x c"
@@ -49,8 +55,11 @@ neg "0028A0A0 early exit" 's/if (s7 == (v1 \& 0x7FFF \& s7)) break;/if (0) break
 neg "0028A0A0 flag 0 keeps the channel open" 's/if (!F\[F_DC\]) CS_R32/if (F[F_DC]) CS_R32/'
 neg "0028A0A0 frame {t0, anim}" 's/F\[F_C4\] = s4;/F[F_C4] = 0;/'
 neg "0028A0A0 track stride" 's/s3 \* 12u/s3 * 16u/'
-neg "0028A0A0 channel 1 scale word" 's/(k1 ? 0x68 : 0x6C)/(k1 ? 0x6C : 0x68)/'
+neg "0028A0A0 channel 1 scale word" 's/0x64 + (s2 << 2)/0x68 + (s2 << 2)/'
 neg "0028A0A0 override index" 's/                if (!(CS_R32(s6) \& s0)) { v1 = CS_R32(s5 + 0x7C); goto chk; }/                if (!(CS_R32(s6) \& s0)) { v1 = CS_R32(s5 + 0x7C); s3++; goto chk; }/'
+neg "0028A0A0 channel 2 of a text cast" 's/(s0 & 6)/(s0 \& 2)/'
+neg "0028A0A0 kind" 's/(int32_t)CS_R32(s4) >= 2/(int32_t)CS_R32(s4) >= 3/'
+neg "0028A0A0 v0 of a value kept" 's/            v0 = 0;/            ;/'
 neg "0028A0A0 all-done bit" 's/w2 | 0x80000/w2 | 0x40000/'
 neg "0028A0A0 v0" 's/    return v0;/    return 0;/'
 neg "0028C620 byte 0 == 1" 's/if (m == 1) cs_set(func_0028C810(), 0x24, 0);/if (m == 1) cs_set(func_0028C810(), 0x24, 1);/'

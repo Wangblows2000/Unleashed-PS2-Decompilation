@@ -9,7 +9,8 @@
  *   track index s3 advances; else with mask & b and not done: func_0028B220 (out, tracks + 12 s3, tbl ? (*tbl)[s3] : 0,
  *   k, &flag = 1, &{t0, anim}, t2, t3, t, dt, f14-f19) -> value, done unless the flag came back 0, s3 + 1; else not
  *   done: id anim+0x2C == func_00288DA0 () ? (anim+0x30)[k] : func_00288E60 (out, k, id, anim+0x30), then
- *   func_0028B990 (out, k, &{t0, anim}, anim+0x60; value, anim+0x68 (k 1) / +0x6C), done. The loop stops once every
+ *   func_0028B990 (out, k, &{t0, anim}, anim+0x60; value, anim+0x68 (k 1) / +0x6C), done; it changes the value only of k 1 / 2 of a
+ *   text or picture cast (anim+0 >= 2): not called for the others (hw-opb2). The loop stops once every
  *   channel left is done; then bits 1-5 all done -> 0x200000, bits 0-14 all done -> 0x80000. The callees get pointers
  *   into a frame laid out as the original's sp+0xBC..0xDF ({tbl, t0, anim} at +0xBC: 0028B990 / 0028BCA0 read
  *   {t0, anim} through the pointer). v0: the last callee's (0 if none ran).
@@ -103,10 +104,11 @@ uint32_t __wrap_func_0028A0A0(CS_ARGS) {
                 v0 = func_00288E60(CS_FA(F_D4), s2, id, CS_R32(s4 + 0x30));
                 CS_R32(ks) = F[F_D4];
             }
-            const int k1 = s2 == 1;
-            v0 = func_0028B990(CS_FA(k1 ? F_D0 : F_CC), s2, CS_FA(F_C0), s4 + 0x60, ct0, ct1, t2, t3,
-                               CS_F32(ks), CS_F32(s4 + (k1 ? 0x68 : 0x6C)));
-            CS_R32(ks) = F[k1 ? F_D0 : F_CC];
+            v0 = 0;
+            if ((s0 & 6) && (int32_t)CS_R32(s4) >= 2) {   /* else 0028B990 gives the value back as it is */
+                v0 = func_0028B990(CS_FA(F_CC), s2, CS_FA(F_C0), s4 + 0x60, ct0, ct1, t2, t3, CS_F32(ks), CS_F32(s4 + 0x64 + (s2 << 2)));
+                CS_R32(ks) = F[F_CC];
+            }
             CS_R32(s5 + 0x7C) = CS_R32(s5 + 0x7C) | s0;
         }
         v1 = CS_R32(s5 + 0x7C);
