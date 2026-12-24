@@ -2291,7 +2291,7 @@ static pvr_ptr_t blob_get(void) {
 
 /* The state the FRAME, ZBUF, SCISSOR and XYOFFSET registers give (target, transform, user clip): kept for a screen target while
  * these registers are the same; ok is cleared by a flip and by a display change (tgt_geometry reads it). */
-static struct { uint64_t fr, sc, zb, xy; int ok; } geo;
+static struct { uint64_t fr, sc, zb, xy; int ok, none; } geo;   /* none: the scissor holds no pixel */
 static void build_full(void);
 /* 1: the next draw into T comes after translucent ones (2D order promotion): the open scene's, or the depth masks a new scene
  * after a mid-frame flush starts with (seg_ensure): an opaque depth reset in the OP list would come before them */
@@ -2360,6 +2360,7 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
         if (gh > T->gh) { T->gh = gh; tgr_chg = 1; }
     }
     tgt_geometry(T);
+    geo.none = x1 <= x0 || y1 <= y0;
     cur.tgt = ti; T->dxy = xy; T->dsc = sc;
     cur.kx = T->sx / 16.0f; cur.ky = T->sy / 16.0f;
     cur.ofx = (float)(xy & 0xFFFF);
@@ -2457,6 +2458,11 @@ static void build_full(void) {
         if (gk == GK_DROP_SHADOW) dc_gfx_stats.shadow_drop++; else dc_gfx_stats.postfx_drop++;
         cur.ok = 0; return;
     }
+    const int rgb_masked = ((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF;
+    const uint32_t zmsk = (uint32_t)(zb >> 32) & 1;
+    /* no pixel can be written: depth test NEVER, colour and depth both masked, empty scissor.  Not drawn, as alpha test NEVER above: the VU1 paths ask before they compute
+     * a packet (gs_pvr_vu_off, gs_pvr_vu_state), and no scene, header, texture or list order comes from it */
+    if (__builtin_expect((gk == GK_KEEP) & ((int)(zte & (ztst == 0)) | (rgb_masked & (int)(zmsk | !zte)) | geo.none), 0)) { cur.ok = 0; return; }
     T->dstates++;
     cur.ztest = zte && ztst >= 2;
     /* texture */
@@ -2515,8 +2521,6 @@ static void build_full(void) {
     }
     /* blend / list */
     int src = PVR_BLEND_ONE, dst = PVR_BLEND_ZERO, fix = 0, list = TA_OP;
-    const int rgb_masked = ((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF;
-    const uint32_t zmsk = (uint32_t)(zb >> 32) & 1;
     int pt = 0;
     uint32_t pt_need = 0;
     /* ord: the state cannot occlude through depth (no depth test, or ZBUF.ZMSK: no depth write), so only the GS
@@ -3347,7 +3351,8 @@ int gs_pvr_vu_state(const uint32_t *tag) {
     gs_prim((tag[1] >> 15) & 0x7FF);
     const int ds = dirty;
     if (ds) { strip_end(); build_state(); }
-    return cur.ok ? 1 + (ds != 0) : 0;
+    if (!cur.ok) { VSC(r_off); vu_off_hist(tag[0] & 0x7FFF); return -1; }
+    return 1 + (ds != 0);
 }
 int gs_pvr_vu_depth(void) {                              /* dc_vu1_ta.h; both contexts, a layer each */
     const uint32_t te = (uint32_t)gs.test[0] & (uint32_t)gs.test[1];

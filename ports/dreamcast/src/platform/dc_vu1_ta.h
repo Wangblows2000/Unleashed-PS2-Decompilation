@@ -160,8 +160,9 @@ void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec);
  * continues the strip without a tag PRIM write (every kernel packet has PRE).  The depth fit is not touched: the
  * caller guarantees the window rule.  Other packets (fan, NLOOP < 3, mid-tag): nothing but the open batch's end. */
 /* A run of strip packets (dc_strip.c) whose batch is opened before its first packet is converted:
- *   gs_pvr_vu_state(tag)       no batch open: the tag's PRIM write and the state build, as begin: 0 = not for this path (off-target,
- *                              mid-tag: begin decides, both steps are no-ops for it), 1 = the state was clean, 2 = built;
+ *   gs_pvr_vu_state(tag)       no batch open: the tag's PRIM write and the state build, as begin: 0 = not for this path (mid-tag:
+ *                              begin decides, both steps are no-ops for it), -1 = nothing of this state is drawn (cur.ok 0: off-target, no
+ *                              pixel can be written; the packets are done, as after gs_pvr_vu_off), 1 = the state was clean, 2 = built;
  *   gs_pvr_vu_open(tag, k, st) then: begin for a packet of the tag's NLOOP vertices or fewer without its scan (at least one
  *                              vertex drawn): list header, room, k's conversion constants, no vertex counted.  0 = no room;
  *   gs_pvr_vu_fuse_done        makes begin's tests on the scan (alpha minimum, depth-fit hazard) when that packet's entries
