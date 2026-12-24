@@ -974,6 +974,8 @@ Built with the function order of the base, which was tuned to the old function s
 Measured without a new function order it gains nothing that counts. Whether it gains with a new order was not tested: only the simulator's estimate exists (order + blocks -3.9 / -1.8 / -2.6 ms at
 Dragon Road / 0x3C / tutorial, the order alone -1.8 / -0.4 / -1.1). The packed code takes 3 KiB more of the pinned head (28 KiB free, 31 before).
 blkcheck.py (symbolic comparison of old and new code) left 117 of the 1,915 functions with notes; they are off the list, which now holds 1,798. That list was built, but neither checked again nor timed.
+Second check, on hw-c18 145a6f8cf (branch hw-pgo2, PROF=0 NOSTATS=1, packed against the open list): 1,764 functions the same program, 227 with unchanged bytes, 12 not in both, 5 not shown to be the same (`func_00688FB8`, four statics named `report`): off the list, 1795 lines left.
+The functions whose blocks really move hold 125-144 KB of the 314-378 KB of code run once per update or more in six windows (34-40 %) and 34-54 % of their I-cache misses (traces of bt4 / bo0). The gain with an order searched for it is still an estimate only.
 Not run: the 0x3C pair, deltatest with the plugin. The tutorial pair ran, but its 148 updates never hold the same random state in both runs: nothing to compare.
 
 ## hw-raise (2026-12-24): depth steps in the vertices as they are written (docs/PVR.md `strm_order`), no `strm_raise`

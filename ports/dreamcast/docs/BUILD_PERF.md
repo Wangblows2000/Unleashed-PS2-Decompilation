@@ -615,3 +615,11 @@ On b8 it passes:
 - 4783 ids: 1586 DCZ1, 422 DCZ2, 2570 language aliases, 205 duplicate aliases;
 - 176 leaf-share groups (the same count build_dc_afs.py reports), 2110 shared streams;
 - coverage 17716/173036 leaves (.svr 17192, .nep 514, .fco 10), leaf bytes 912.0 to 692.7 MB.
+
+## Rare blocks (2026-12-24)
+`src/mem/text_order.txt` and `src/mem/cold_order.txt` place whole functions. Inside them, blocks that play never runs sit between the ones it runs and share their cache lines. `tools/gccplugin/blkpack.cc`, a GCC plugin pass after `sched2`, puts those blocks behind the others, inside the same function. It changes the order of blocks and nothing else: no unrolling, no value profile, no floating-point change.
+- **List:** `src/mem/blocks.txt`, one line per function: name, number of blocks, checksum of its flow graph, bitmap of the blocks that run. A function whose checksum no longer fits keeps GCC's order, so an old list is safe. A run of rare blocks under 8 bytes stays where it is.
+- **Make the list:** build with the list of `tools/prof/blocks.py --open ELF` (order unchanged, block addresses kept in a section that is never loaded), record play, then `blocks.py ELF RUN... -o src/mem/blocks.txt`. A block seen in any run counts as warm.
+- **Toolchain:** `build/blkpack.so` is built from the plugin headers of the SH GCC. Without them the build prints one message and goes on in GCC's order.
+- **Proof:** `tools/prof/blkcheck.py NEW.elf OPEN.elf` (same sources, OPEN built with the open list) walks both versions of each function on symbols and compares stores, calls, conditions and returns. A differing argument or result register, or an address outside its section, counts as not proven; the calls it takes as never coming back are printed. Functions it does not prove go off the list. Displacements out of range stop the assembler.
+- **Order inside code pages:** `tools/prof/order_text.py --pages src/mem/cold_order.txt` keeps every function in its page and searches the order inside it. Run it after the page list is final.
