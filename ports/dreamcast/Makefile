@@ -95,12 +95,16 @@ build/obj/platform/dc_ee_math.o build/obj/platform/dc_strip.o: KOS_CFLAGS += $(S
 build/obj/platform/dc_quad.o: KOS_CFLAGS += -Os -Isrc/pvr   # as dc_strip.o: 2.2 KB, not 2.7
 build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
 build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
+# Blocks no traced frame ran go behind the others of their function (src/mem/blocks.txt, tools/gccplugin/blkpack.cc,
+# docs/BUILD_PERF.md "Rare blocks"). Not in KOS_CFLAGS: that is exported to gamelink, which decides per game unit.
+# build/blkpack.so is empty where the plugin does not compile: the build goes on in GCC's own order.
+BLKPACK = $(if $(shell test -s build/blkpack.so && echo 1),-fplugin=$(CURDIR)/build/blkpack.so -fplugin-arg-blkpack-list=$(CURDIR)/src/mem/blocks.txt)
 build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -Isrc/platform -MMD -c $< -o $@
-build/obj/%.o: src/%.c build/config.stamp
+build/obj/%.o: src/%.c build/config.stamp build/blkpack.so src/mem/blocks.txt
 	@mkdir -p $(dir $@)
-	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
+	kos-cc $(KOS_CFLAGS) $(BLKPACK) -MMD -c $< -o $@
 build/obj/platform/dc_bench.o: KOS_CFLAGS += -Ibuild/bench
 build/obj/platform/dc_bench.o: build/bench/bench_tab.h
 build/bench/bench_tab.h: tools/bench/gen_bench.py tools/input/run_script.py tests/stage/stage_pad.py tests/input/game/common/boot_to_title.pad tests/input/bench/play.pad build/config.stamp
@@ -329,8 +333,12 @@ GCC_PLUGIN_DIR = $(shell sh-elf-g++ -print-file-name=plugin)
 build/mwret.so: tools/gccplugin/mwret.cc
 	@mkdir -p build
 	g++ -shared -fPIC -fno-rtti -O2 -I$(GCC_PLUGIN_DIR)/include $(if $(wildcard $(HOME)/src/gmpdev/root/usr/include),-I$(HOME)/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$(HOME)/src/gmpdev/root/usr/include) -o $@ $<   # gmp.h: local dev headers (no sudo)
+build/blkpack.so: tools/gccplugin/blkpack.cc
+	@mkdir -p build
+	g++ -shared -fPIC -fno-rtti -O2 -I$(GCC_PLUGIN_DIR)/include $(if $(wildcard $(HOME)/src/gmpdev/root/usr/include),-I$(HOME)/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$(HOME)/src/gmpdev/root/usr/include) -o $@ $<   || \
+	  { echo 'blkpack: the plugin does not compile here: functions keep the block order of GCC'; : > $@; }
 
-build/game/objs.list: build/psdata.bin build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt src/game/hot_indirect.txt src/game/unit_order.txt src/mem/hot.txt src/mem/demote.txt $(wildcard src/game/asm_c/*) build/game.stamp
+build/game/objs.list: build/psdata.bin build/mwret.so build/blkpack.so src/mem/blocks.txt tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt src/game/hot_indirect.txt src/game/unit_order.txt src/mem/hot.txt src/mem/demote.txt $(wildcard src/game/asm_c/*) build/game.stamp
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platform/dc_resolve_memo.h
 	kos-cc -c build/game/stubs.c -o $@
@@ -362,16 +370,16 @@ build/stamps/vu0: tools/vu0_extract.py tools/vu1_extract.py tools/vu1c.py tools/
 # product; a contracted FMAC may not), i.e. bit-identical to the host-verified translation (docs/VU1.md, tests/vu1).
 # Objects also depend on the runtime headers (dc_vu1_rt.h holds the inline VU ops).
 VU_CFLAGS = $(KOS_CFLAGS) -O2 -ffp-contract=off -Isrc/platform
-build/obj/vu0/%.o: build/stamps/vu0 src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
+build/obj/vu0/%.o: build/stamps/vu0 src/platform/dc_vu1_rt.h src/platform/dc_vu1.h build/blkpack.so src/mem/blocks.txt
 	@mkdir -p build/obj/vu0
-	kos-cc $(VU_CFLAGS) -c build/vu0/gen/$*.c -o $@
+	kos-cc $(VU_CFLAGS) $(BLKPACK) -c build/vu0/gen/$*.c -o $@
 # tools/vu1c.py rewrites a generated file only when its content changes: objects depend on the file itself
 # A missing generated unit (deleted by hand or by a tool) re-runs the vu1 stage: the pattern rule below has no recipe.
 $(if $(strip $(foreach u,$(VU1_UNITS),$(if $(wildcard build/vu1/gen/$(u).c),,$(u)))),$(shell rm -f build/stamps/vu1))
 build/vu1/gen/%.c: build/stamps/vu1 ;
-build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
+build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h build/blkpack.so src/mem/blocks.txt
 	@mkdir -p $(dir $@)
-	kos-cc $(VU_CFLAGS) -c $< -o $@
+	kos-cc $(VU_CFLAGS) $(BLKPACK) -c $< -o $@
 
 # .cold paging (16 MiB, docs/MEMORY_FIT.md): game objects outside the measured hot set (src/mem/hot.txt, from
 # tests/mem/covreport.py --hot) and the never-paged set (src/mem/pinned.txt, tests/mem/pinned.py: interrupt
