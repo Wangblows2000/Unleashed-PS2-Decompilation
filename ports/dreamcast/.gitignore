@@ -8,3 +8,5 @@
 /assets/manifest.csv
 /snap44/
 /.deck-jobs/
+# made on the Deck by tools/prof/reorder.sh; ignored = not deleted by deck.sh sync while a queued run needs them
+/tests/input/order/*_trace.pad

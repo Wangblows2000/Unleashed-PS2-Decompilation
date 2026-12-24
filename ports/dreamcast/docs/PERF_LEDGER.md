@@ -1015,3 +1015,9 @@ Two discs cannot be compared position by position: loading takes another number 
 | 005246B0, 00523BC0 (and 00523C60, 005381A0, 005363E0 inlined) | second material set-up (dc_nnmat.c), state update asm_c unit | ~260 / 240 / 330 / 180 | ~130 / 120 / 170 / 90 |
 | 00392320 | corners of a flat object without the software doubles, asm_c unit; 7 calls | ~110 / 110 / 0 / 30 | ~75 / 75 / 0 / 20 |
 Host tests against the translated originals: tests/asm_c/test_hot.sh, test_nnmat.sh, test_csdfast.sh, each with negative controls.
+## Order list for the frozen disc (hw-order2, 2026-12-24, traces of b8999956d, PROF=1 NOSTATS=1)
+
+Searched on Dragon Road and night only; mission 60 and Egg Base show whether it carries over. Modelled misses of three updates in the two linked programs, old list -> new (I-cache misses; D = misses + half the write-backs):
+Dragon Road 349,181 -> 309,647, D 478,508 -> 470,618; night 0x3C 469,929 -> 416,044, D 512,746 -> 491,923; mission 60 438,217 -> 406,054, D 596,580 -> 586,287; Egg Base 360,540 -> 318,286, D 477,545 -> 471,646. Times not measured.
+Link: 738 items at their place, 2 behind the list (0x688B18, 0x688D68: the search did not count the static function in front of them, corrected since); empty slots 21,732 -> 372 bytes; cold head 21.51 of 22 pages; `_end` 8c276ee0 -> 8c277050.
+Listed functions have the same size in PROF=1 and release builds with NOSTATS=1 (compared with a release tree: one of them differs, by that branch's own change). A stats build is another matter: more of them outgrow their slots.
