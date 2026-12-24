@@ -335,8 +335,16 @@ No FAULT, MISSING or PVR-GUARD, no bad copy.
 
 Code pages from the disc in these three missions: 16 -> 0. Dragon Road against 17f6a925e: median -5.0 +- 3.1 ms (50 pairs of equal random state, --state: the
 renderers differ), most likely hw-c17's.
-Bosses 102 and 105 take 5-6 ms more per update on the head than on 17f6a925e. In the window of 10 updates of 105 both take 71.7 ms; there the head has no page copies either and less
-I-cache stall (12.2 against 12.6 ms), and send_range takes 1.3 ms more. So nothing points to the order; which change of hw-c17 it is was not measured.
+Corrected 2026-12-24: the 5-6 ms that bosses 102 and 105 seemed to take more on the head than on 17f6a925e are the spread between runs; no change is at fault. The same code
+(17f6a925e) run twice with the same pad (103, 102, 105): 105 77.6 and 80.6 ms (updates 0-335), 102 110.5 and 118.3 (0-261); hw-c17 8576bd38a with the head's order: 80.6 and 110-117.
+One run per build cannot show less than about 8 ms on 102 and 4 ms on 105 by whole plays; compare equal random states (ab.py --state) instead. Windows of 100 updates, pad 105, 102:
+
+| ab.py --state, busy ms per update, median | 105 | 102 |
+|---|---|---|
+| 17f6a925e -> hw-c17 8576bd38a with 17f6a925e's order | -3.78 +- 0.89 (92 pairs) | -2.00 +- 0.88 (93) |
+| that -> the same code with the head's order (b126d60b6) | -0.79 +- 0.63 (98) | -0.42 +- 1.03 (95) |
+
+In both the D-cache stall falls (-2.7 / -2.6 ms) and the latency grows (+2.2 / +1.1). send_range takes 1.5-2.2 ms more (direct draw), and what it replaces falls by more.
 Open: a late phase of bosses 102 and 103, in no log (they end after 1200 fields), still begins with 4-7 pages from the disc (one update of 1.1-1.4 s; was 1.6 s in 102). In mission 102
 both screen capture buffers (1.2 MiB) stay in VRAM in the head's run, one in the run of 17f6a925e: 22 victim slots instead of 32.
 
