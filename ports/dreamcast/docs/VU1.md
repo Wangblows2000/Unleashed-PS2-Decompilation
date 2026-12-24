@@ -2065,6 +2065,10 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 Three mesh families go from the disc's records to TA vertex entries in one step: no VIF codes, no VU memory, no GIF vertices, no conversion pass.
 - Rigid, vertex colours (6acba9e3 no clip, c7a466da near clip): packets with V2-16 uvs and no alpha above 0x80 are stored as DC_NM1_TA
   records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 25 / 22 cycles in the timing model (29 / 27 until 1 / w became FSRRA(w * w)).
+  Float uvs (vertex lists with flags 6: d8dd38e2 / c515657b, 149 models, 81,302 vertices; hw-uv 2026-12-24): the converter writes these lists as flags 0xA with uv / 4096
+  (`short_uv`), so the game's own program table picks c7a466da / 6acba9e3; no runtime code.  Error <= 1/8192 uv, 0.0616 texel at most (512 x 256 textures of stg174_o_S01);
+  a strip beyond +-8 moves by whole textures if the texture repeats.  Four sets of stg174_o_S01 (1,253 vertices, a strip over 16 textures long) stay with the kernels.
+  Tests: `nm1_check.py`, `uv16_test.py` (the programs' output before and after).
 - Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
   vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
   bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.
@@ -2089,13 +2093,20 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   Textured with GS UV registers stays refused.
 - Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
-  (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_env` draws all batches of the first layer, then all of the second, by the same loops;
-  x y and 1 / w of the two are the same words.  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
+  (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_two` (hw-zam 2026-12-24) goes over the batches once and writes both layers' entries, the
+  second one's from the first one's while they are in the cache (`dc_skin_2`, then its own uv and colours); position and lights are made once.  In the lists all batches of the first layer come before
+  those of the second, as two runs: `gs_pvr_vu_two` keeps the first one's place before the second one's header, or in its own list; a run that ends early is closed up
+  (at most 184 vertices of a layer at a time: room for both, 8 chunks, is asked first; tests/pvr/pvrtest_two.c: the same entries as one state after the other).  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
   only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
-  test or no depth write (`gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  All that is asked before the first layer is drawn (hw-sil; a second layer refused
+  test or a first layer that does not write the depth (the second may not: Dark Gaia's; `gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  All that is asked before the first layer is drawn (hw-sil; a second layer refused
   later had its first one drawn twice; "first layers without a second" on the strips: line must stay 0; `stripbreak.sh q` / `late`).  A batch of which only the first
   layer was taken is drawn again whole by the program.  82b9cf29 + 7600187b
   and dc3bcfb6 + e06fa48a (render state 1: Dark Gaia, Dark Phoenix) take the same way with uv = M (s, t, 1, 1), M = mem[1012..1015]; 3644da0e (uv from the position) is not done.
+  A second layer that only tests (ZMSK 1; of all models only DarkGaia1 / 2's bodies, 6 sets) may be drawn after all first ones: its z are the first layer's words, so GEQUAL
+  passes just where that pixel is still the nearest.  A first-layer texel rejected by the alpha test would let the order show (nothing holds the nearer depth); their textures have no
+  such texel (dg_body_dif, dg_eye_dif: alpha 255 throughout).  Batches the first layer did not take are drawn whole by the program, both layers.
+  The test asks the same rule (`dc_vu1_ta_depth2`) of the material's TEST and ZBUF, which mesh_corpus.py puts into the corpus, and fails when a batch of a two-layer program is
+  refused (`stripbreak.sh depth`: 563 of 853); before, its stub always said yes, and Dark Gaia's strips passed without the game ever taking them.
   Stripbench corpus: `mesh_corpus.py --state 3` (the second layer's alpha cap bites, the first one's does not; `stripbreak.sh cap2`); per vertex, both layers: about 500 cycles.
 - Rigid, lit, with a second layer (`strip_two`): 95a108bb / 03863a48 (render state 0x2001: uv = M (s, t, 1, 1)), bca5ca92 / 1ff34e24 (0x2003: uv = E (n, 1); each pair float / ITOF12
   normals).  Each batch goes out twice as above; here all batches of the first layer, then all of the second, with one GS state for each.  M may turn (the cross terms are added by

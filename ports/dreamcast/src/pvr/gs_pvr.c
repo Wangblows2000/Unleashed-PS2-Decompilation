@@ -3216,6 +3216,63 @@ static uint32_t packed_fast(const uint64_t *p, uint32_t ngroups) {
     return done;
 }
 
+/* 2D quads (HUD, menus, subtitles: func_00525A30 sends each under a tag of its own: NLOOP 4, PRE, strip, ST RGBAQ XYZF2;
+ * Q = 1, one depth): the quad at w and those that follow it in the packet under the same tag, each with what the tag
+ * (gs_prim, same PRIM: the strip ends, a new one starts), fast_ready and packed_fast do for it.  tag: the one before w;
+ * called after fast_ready said 1 for the first.  Stops before a quad that is not the plain case, which goes the general
+ * way: ADC, Q other than 1, a depth that counts as a sample of the depth fit, fewer than 8 entries left in the chunk
+ * (a new strip's checks in fast_ready).  Returns the number of quads: 13 n - 1 qwords. */
+#define QUAD_KEY (0x12u | 3u << 12 | 1u << 16)
+static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t qwc) {
+    const uint32_t t0 = w[-4], t1 = w[-3], t2 = w[-2], t3 = w[-1];
+    if ((t0 & 0x7FFF) != 4 || !(t1 >> 14 & 1) || cur.avmin || !fk.mode || !fk.zok) return 0;
+    const int l = cur.list;
+    const float kx = fk.kx, ky = fk.ky, ofx = fk.ofx, ofy = fk.ofy, ua = fk.ua, ub = fk.ub, va = fk.va, vb_ = fk.vb;
+    const float rq = recip_q(1.0f);
+    const uint32_t fogmask = fk.fogmask, rgbor = fk.rgbor, nmax = ta_room(l) >= 8 ? (ta_room(l) - 4) / 4 : 0;
+    const uint8_t *const alut = fk.alut;
+    uint32_t *d = ta_wp[l], n = 0, col = 0, c0 = ~0u, c1 = 0, c2 = 0, c3 = 0, zw = ~0u, fog = 0;
+    float z = 0.0f;
+    while (n < nmax && !((w[11] | w[23] | w[35] | w[47]) >> 15 & 1)
+           && !((w[2] ^ 0x3F800000u) | (w[14] ^ 0x3F800000u) | (w[26] ^ 0x3F800000u) | (w[38] ^ 0x3F800000u)
+                | (w[10] ^ w[22]) | (w[10] ^ w[34]) | (w[10] ^ w[46]))) {
+        if (w[10] != zw) {
+            const uint32_t zr = (w[10] >> 4) & 0xFFFFFF;
+            const float zq = ((float)(int32_t)((zr > fk.zmax ? fk.zmax : zr) >> 1) * 2.0f - fk.zsub) * fk.zmul;
+            if (zq > 0.99f && zq < 1.01f) break;
+            z = zq > ZMIN ? zq : ZMIN;
+            zw = w[10];
+        }
+        for (const uint32_t *e = w + 48; w != e; w += 12, d += 8) {
+            __builtin_prefetch(w + 24);
+            if ((w[4] ^ c0) | (w[5] ^ c1) | (w[6] ^ c2) | (w[7] ^ c3)) {
+                c0 = w[4]; c1 = w[5]; c2 = w[6]; c3 = w[7];
+                col = ((uint32_t)alut[c3 & 255] << 24) | rgbor | ((uint32_t)c8lut[c0 & 255] << 16) | ((uint32_t)c8lut[c1 & 255] << 8) | c8lut[c2 & 255];
+            }
+            const float fx = ((float)(int32_t)(w[8] & 0xFFFF) - ofx) * kx, fy = ((float)(int32_t)(w[9] & 0xFFFF) - ofy) * ky;
+            const float fu = ua * (u2f(w[0]) * rq) + ub, fv = va * (u2f(w[1]) * rq) + vb_;
+            fog = (w[11] >> 4) & 255;
+            ta_movca(d, PVR_CMD_VERTEX);
+            ((float *)d)[1] = fx; ((float *)d)[2] = fy; ((float *)d)[3] = z; ((float *)d)[4] = fu; ((float *)d)[5] = fv;
+            d[6] = col; d[7] = ((255u - fog) << 24) & fogmask;
+        }
+        n++;
+        qwc -= 12;
+        if (qwc < 13 || ((w[0] ^ t0) | (w[1] ^ t1) | (w[2] ^ t2) | (w[3] ^ t3))) { w += 4; break; }
+        qwc--; w += 4;
+        d[-8] = PVR_CMD_VERTEX_EOL;     /* the next tag's PRIM ends this strip; taken back below when that quad is not taken */
+    }
+    if (!n) return 0;
+    const uint32_t *v = w - 16;         /* the last quad's last vertex: the GS registers and the strip's history */
+    d[-8] = PVR_CMD_VERTEX;
+    gs.s = u2f(v[0]); gs.t = u2f(v[1]); gs.q = 1.0f;
+    gs.r = v[4] & 255; gs.g = v[5] & 255; gs.b = v[6] & 255; gs.a = v[7] & 255; gs.fog = fog;
+    ta_commit(l, 4 * n);
+    S.verts += 4 * n; S.fastv += 4 * n; S.prims += 2 * n; frame_prims += 2 * n;
+    vn = 3; vq_end = ta_cnt[l]; vq_list = l; strip_open = 1; strip_last = d - 8;
+    return n;
+}
+
 /* ---------------- VU1 direct TA path (dc_vu1_ta.h, docs/VU1.md "Direct TA path") ----------------
  * A native VU1 kernel's GIF packet converted by the kernel straight into the TA pool.  begin does what
  * dc_gs_gif_stream does at the tag and before the first vertex; the kernel writes the entries the parser would
@@ -3362,10 +3419,7 @@ int gs_pvr_vu_state(const uint32_t *tag) {
     if (!cur.ok) { VSC(r_off); vu_off_hist(tag[0] & 0x7FFF); return -1; }
     return 1 + (ds != 0);
 }
-int gs_pvr_vu_depth(void) {                              /* dc_vu1_ta.h; both contexts, a layer each */
-    const uint32_t te = (uint32_t)gs.test[0] & (uint32_t)gs.test[1];
-    return (te >> 16 & 1) & (te >> 18 & 1) & ~(uint32_t)((gs.zbuf[0] | gs.zbuf[1]) >> 32) & 1;    /* ZTE, ZTST GEQUAL or GREATER, ZMSK 0 */
-}
+int gs_pvr_vu_depth(void) { return dc_vu1_ta_depth2(gs.test, gs.zbuf); }    /* dc_vu1_ta.h */
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     int l = cur.list;
 #ifdef GS_PVR_PROFILE
@@ -3396,6 +3450,49 @@ void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other
     if (*w == m) return;
     strip_end();
     *w = m; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
+}
+/* dc_vu1_ta.h: two states at once */
+static uint32_t cur_clip(void) { return cur.clip_en ? 1u << 31 | cur.clip[4] << 15 | cur.clip[5] << 10 | cur.clip[6] << 5 | cur.clip[7] : 0; }   /* as clip_to */
+int gs_pvr_vu_mark(dc_vu1_mark_t *const m, const uint32_t a) {
+    const int l = cur.list;
+    m->serial = cur.serial; m->cnt = ta_cnt[l]; m->clip = cur_clip(); m->l = l; m->draw = draw_ctr;
+    return a >= cur.avmin && lserial[l] == cur.serial;
+}
+int gs_pvr_vu_two(dc_vu1_out_t *const o, const dc_vu1_mark_t *const m, dc_vu1_ta_t *const k, const uint32_t a, const uint32_t n) {
+    const int l = cur.list, f = m->l;
+    if (a < cur.avmin || lserial[l] != cur.serial || m->draw != draw_ctr || ta_free_chunks() * TA_CHUNK < 2 * (n + TA_CHUNK)) return 0;   /* (draw_ctr: a segment opened or resumed) */
+    o->l = f; o->s = m->cnt; o->n = 0;
+    if (f != l) {
+        if (lserial[f] != m->serial || ta_cnt[f] != m->cnt) return 0;
+        o->d = ta_wp[f]; o->dend = ta_we[f]; o->i = m->cnt + ta_room(f);
+        return 1;
+    }
+    if (m->clip != cur_clip() || ta_cnt[l] != m->cnt + 1) return 0;   /* (just the second one's header came; it moves behind the first one's entries) */
+    const uint32_t e = m->cnt + n + 1;
+    o->n = n; o->i = (m->cnt & ~(TA_CHUNK - 1)) + TA_CHUNK;
+    o->d = ta_entry(l, m->cnt); o->dend = o->d + 8 * (o->i - m->cnt);
+    while (ta_cnt[l] + ta_room(l) < e) { k->d = k->dend; gs_pvr_vu_grow(k); }
+    k->d = ta_wp[l] + 8 * (e - ta_cnt[l]);
+    { uint32_t *const h = ta_entry(l, e - 1); const uint32_t *const w = (const uint32_t *)&cur.hdr; ta_movca(h, w[0]); for (int i = 1; i < 8; i++) h[i] = w[i]; }
+    return 1;
+}
+void gs_pvr_vu_two_grow(dc_vu1_out_t *const o) {
+    if (o->n) o->d = ta_entry(o->l, o->i);
+    else { ta_commit(o->l, ta_room(o->l)); o->d = ta_grow(o->l); }   /* not NULL: gs_pvr_vu_two checked the room */
+    o->dend = o->d + 8 * TA_CHUNK; o->i += TA_CHUNK;
+}
+void gs_pvr_vu_two_end(dc_vu1_out_t *const o, dc_vu1_ta_t *const k, const int far) {
+    const int l = o->l;
+    const uint32_t e = o->i - ((uint32_t)(o->dend - o->d) >> 3), c = e - o->s;
+    if (!o->n) ta_commit(l, (uint32_t)(o->d - ta_wp[l]) >> 3);
+    else if (c < o->n) {                              /* the run ended early: the second header and its entries move up */
+        const uint32_t up = o->n - c, t = ta_cnt[l] + ((uint32_t)(k->d - ta_wp[l]) >> 3);
+        for (uint32_t i = e; i + up < t; i++) memcpy(ta_entry(l, i), ta_entry(l, i + up), 32);
+        ta_cut(l, t - up);
+        k->d = ta_wp[l]; k->dend = ta_we[l];
+        VU_FGEN(vb_gate);
+    }
+    if (far && c) ta_far_add(l, o->s, e);
 }
 /* The next packet of a VU1 batch (fans, or strips with the same tag), after begin (or next) returned 1 and before end:
  * the kernel has overwritten k's per-packet scan fields (npos, qlo, zlo, qhi, zhi, amin, ndraw) with this packet's;
@@ -3811,6 +3908,7 @@ static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_
     uint64_t t0 = DC_STAT_NS();
 #endif
     uint32_t left = gif.left, ri = gif.ri;
+    const uint64_t *vt = NULL;                  /* the data of the last tag read here */
     while (qwc) {
         if (!left) {
             const uint64_t t1 = p[1];
@@ -3839,6 +3937,7 @@ static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_
             if (flg == 0) left = nloop * nreg;
             else if (flg == 1) { gif.words = nloop * nreg; left = (gif.words + 1) / 2; }
             else left = nloop;
+            vt = p;
             continue;
         }
         const uint32_t flg = gif.flg;
@@ -3853,6 +3952,10 @@ static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_
                     int fr;
                     if (avail && (fr = fast_ready(p, avail))) {
                         if (fr > 0) {
+                            if (gif.key == QUAD_KEY && p == vt && qwc >= 12 && (gs.prim & 7) == 4) {
+                                const uint32_t nq = 13 * quad_run((const uint32_t *)p, qwc);
+                                if (nq) { p += 2 * (nq - 1); qwc -= nq - 1; left = 0; continue; }
+                            }
 #ifdef GS_PVR_PROFILE
                             uint64_t tf0 = timer_ns_gettime64();
 #endif

@@ -61,6 +61,29 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
 
 ### Findings (newest first; each reported to main when found)
 
+- c18m stg154 0x4B: "Now loading" for ever (MActionSonic state 1, load step 4, 1.25 s an update). **Not a stage of the game: skipped, nothing to fix.** By reading:
+  (a) the loader has no case for stage number 154 in any of its three archive switches (`func_000E8DB0` step 2, `func_000E9260` steps 2 and 4),
+  so it loads the default AFS 2894 (`stage_model_A.one`, 3,976 bytes) as the stage's model archive, and `func_000EAF10` walks that wrong layout;
+  (b) no way in: the world map (`func_0036C110`, `func_0036BF40`), the entrances (table 0x760A00) and the mission table never give 0x4B.
+  Its archives (AFS 3500 `effect_stage154_A.one`, 3508 on) are on the disc, but no code names them. stg044 0x1B: no case in `func_000E9260` and
+  no way in either (same as stg043 / stg045 below; not run). stg112 and stg152 have no way in, but the loader knows them.
+- Seven stages run on the game disc c18n (f8850b7ef, laptop, two chains, 1,200 fields of play each; 2026-12-24): all load, 0 FAULT / HANG / PVR-GUARD.
+  Load = fields from the request; ms = emulated time per update over the first 60 updates of play (console cost model).
+
+  | unit | what | load f | ms/update | picture in play (mean of 0-255) |
+  |---|---|---|---|---|
+  | 0x25 | stg062 SEA day | 680 | 58.7 | 127, later dark: Sonic died twice (state 10), fade |
+  | 0x58 | stg175, last boss | 742 | 391 | 27-66 |
+  | 0x59 | stg176 EGB entrance | 1107 | 52.8 | 35-41 |
+  | 0x0D | stg022 SNW day | 702 | 33.6 | **3-5: black but for the HUD** |
+  | 0x19 | stg042 CHN day | 627 | 73.7 | 60-71 |
+  | 0x24 | stg061 SEA day | 724 | 42.3 | 98-115 |
+  | 0x55 | stg172 EGB night | 706 | 48.1 | 27-48 |
+
+  0x0D has no way in from the story either (world map, missions, entrances as above), and its archives hold next to nothing (stg022.one 360 bytes, both
+  stage models 456 bytes): nothing to draw. 0x58: the VU1 program 82b9cf29 (skinned, two layers) runs translated, 139 of 361 ms an update; branch hw-boss
+  makes the strips take it. Loading 0x59 after 0x58 has one update of 5.8 s (4.4 s of it drive); the HANG report comes at 60 s in a load (10 s in play).
+
 - b199p stg043 0x1A / stg045 0x1C: FAULT at load (MActionSonic state 2): pc func_00115810+0x2A pr func_000EB260+0x8A, tea
   0x01FC00x0; func_00115810 parses entry 1 of entry 5 of the stage archive as a 0xA0-record table, gets a nested
   `one.` (havok plane_collision) container, count word "plan" -> runs off memory. **Original data, unreachable: skipped.**

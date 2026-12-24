@@ -353,7 +353,8 @@ CLUT_DROPPED = 0xFFFFFFFE   # aux of a KNOWN record standing for a CLUT transfer
 # sizes the PVR texture from the record (pvrtex.h PVTX_FMT_NS), so a reduced texture maps exactly like the original.
 # Filter: box, colour weighted by alpha (premultiplied average: no dark fringes); binary-alpha sources stay binary, so
 # alpha-tested cut-outs keep their 1555 / PT form; a texel is kept from half coverage, or less where thin parts would
-# fail the game's alpha test (cut_level; hw-order 2026-12-22: palm crowns kept 5% of their texture, 28% on the PS2). Mip levels > 0 carry
+# fail the game's alpha test (cut_level; hw-order 2026-12-22: palm crowns kept 5% of their texture, 28% on the PS2). A cut-out whose
+# pattern would be lost (nets, grilles) is reduced less, as far as the pattern stays (cut_shift; hw-water 2026-12-24: 23 of 383). Mip levels > 0 carry
 # no data (the backend samples level 0), so the chain stays consistent.
 # Formats at the reduced size: direct and baked views -> 16-bit or VQ (class gate VQ_GATE, also for direct CT32 /
 # CT16 / CT24 views, which are 16-bit otherwise; a full-size VQ form that is smaller wins); PAL4 stays PAL4 (indices
@@ -388,11 +389,7 @@ CUT_STRAY = 0.01                          # share of texels with a graded alpha 
 def _pass_area(a, W, H):
     '''share of a W x H grid over the texture (alpha plane a) where the bilinear alpha is full: what the game's alpha test
     (GREATER 127, linear filter) keeps'''
-    h, w = a.shape; y = (np.arange(H) + .5) / H * h - .5; x = (np.arange(W) + .5) / W * w - .5
-    y0, x0 = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = (y - y0)[:, None], (x - x0)[None]
-    g = lambda i, j: a[i % h][:, j % w]
-    v = (g(y0, x0) * (1 - fx) + g(y0, x0 + 1) * fx) * (1 - fy) + (g(y0 + 1, x0) * (1 - fx) + g(y0 + 1, x0 + 1) * fx) * fy
-    return (v >= 254.5).mean()
+    return _pass_mask(a, W, H).mean()
 def cut_level(a, am, w, h):
     '''box alpha from which a reduced cut-out texel is opaque: half, or lower where that keeps under 90% of the area the
     original keeps in the alpha test (bars and leaves thinner than a reduced texel): the level that comes closest'''
@@ -400,6 +397,27 @@ def cut_level(a, am, w, h):
     err = lambda t: abs(_pass_area(np.where(am >= t, 255.0, 0.0), 2 * w, 2 * h) - want)
     if err(127.5) <= 0.1 * want or _pass_area(np.where(am >= 127.5, 255.0, 0.0), 2 * w, 2 * h) > want: return 127.5
     return min((127.5, 112, 96, 80, 64, 48), key=err)
+
+CUT_KEEP, CUT_AREA = 0.4, 0.05
+def _pass_mask(a, W, H):
+    '''the W x H grid of _pass_area as a mask'''
+    h, w = a.shape; y = (np.arange(H) + .5) / H * h - .5; x = (np.arange(W) + .5) / W * w - .5
+    y0, x0 = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = (y - y0)[:, None], (x - x0)[None]
+    g = lambda i, j: a[i % h][:, j % w]
+    v = (g(y0, x0) * (1 - fx) + g(y0, x0 + 1) * fx) * (1 - fy) + (g(y0 + 1, x0) * (1 - fx) + g(y0 + 1, x0 + 1) * fx) * fy
+    return v >= 254.5
+def cut_shift(argb, w, h, s):
+    '''the shifts up to s at which a cut-out texture keeps its pattern: a net or a grille whose holes are smaller than a reduced
+    texel closes to solid blocks with a few square holes whatever the level.  Kept: the drawn and the original mask agree
+    clearly better than two unrelated masks of the same areas (Cohen's kappa >= CUT_KEEP), or differ on <= CUT_AREA of the texture'''
+    al = (argb >> 24) & 255
+    if ((al > 0) & (al < 255)).mean() > CUT_STRAY or not (al < 128).any(): return tuple(s)
+    a = al.reshape(h, w).astype(np.float64); m0 = _pass_mask(a, 2 * w, 2 * h); p0 = m0.mean()
+    for k in range(max(s), 0, -1):
+        t = min(s[0], k), min(s[1], k); r = (box_down(argb, w, h, t) >> 24).reshape(h >> t[1], w >> t[0]).astype(np.float64)
+        m = _pass_mask(r, 2 * w, 2 * h); p, same = m.mean(), (m == m0).mean(); rnd = p0 * p + (1 - p0) * (1 - p)
+        if 1 - same <= CUT_AREA or same - rnd >= CUT_KEEP * (1 - rnd): return t
+    return 0, 0
 
 def box_down(argb, w, h, s):
     '''ARGB8888 raster (w, h) -> (w >> su, h >> sv): alpha-weighted box filter; binary alpha (but for a few stray texels)
@@ -436,6 +454,7 @@ def diet_direct(argb, w, h, s, vq_cache, vq_psnr, baked):
     '''ARGB raster (w, h) -> (fmt, flags, data, note) at the diet size: 16-bit by alpha content, or VQ when it passes the
     gate and is smaller (fmt carries the shifts in FMT_NS). A 1/8 step (shift 3) falls back to 1/4 when that form is
     smaller (VQ needs >= 64x64 texels, so a 256x256 at 1/8 is a 2 KiB 16-bit 32x32 against a 1.4 KiB VQ 64x64)'''
+    s = cut_shift(argb, w, h, s)
     r = _direct(argb, w, h, s, vq_cache, vq_psnr, baked)
     if max(s) > 2:
         r2 = _direct(argb, w, h, (min(s[0], 2), min(s[1], 2)), vq_cache, vq_psnr, baked)
@@ -448,7 +467,7 @@ def diet_pal4(nat, w, h, s, clut_raw, clut_dpsm):
     p = np.frombuffer(nat, np.uint8); t = np.empty(w * h, np.uint8); t[0::2] = p & 15; t[1::2] = p >> 4
     idx = t[twid(w, h)]
     pal = np.frombuffer(clut_entries(clut_raw, clut_dpsm, 16), '<u4').astype(np.uint32)
-    argb = pal[idx]
+    argb = pal[idx]; s = cut_shift(argb, w, h, s)
     avg = box_down(argb, w, h, s)
     pc = np.stack([(pal >> 24) & 255, (pal >> 16) & 255, (pal >> 8) & 255, pal & 255], -1).astype(np.int64)
     ac = np.stack([(avg >> 24) & 255, (avg >> 16) & 255, (avg >> 8) & 255, avg & 255], -1).astype(np.int64)

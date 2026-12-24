@@ -403,15 +403,18 @@ SECTIONS {
 }
 """
 # Hot overlay functions (src/platform/dc_overlay_hot.txt, `overlays.py hot`): PROF samples of gameplay runs (pc / pr in
-# a window -> function of the image ELF); the image link places them and their direct callees inside the overlay
-# (static MIPS jal closure) at the start of the window.
+# a window -> function of the image ELF); the image link places them at the start of the window, then what plays run now and
+# then, what only loads run, and the direct callees of all these inside the overlay (static MIPS jal closure) no log saw. The
+# number says which: N > 0 samples of code that runs all the time, -N seen in N plays but not all the time (a class's first
+# spawn, a battle's start), 0 seen only outside the plays. The hot block (pinned frames) ends with the first kind; the others
+# only have to share few pages: each page is a read from the disc (150 ms and more) at its first use.
 HOT = os.path.join(PORT, 'src', 'platform', 'dc_overlay_hot.txt')
 def read_hot():
     out = {}
     if os.path.exists(HOT):
         for l in open(HOT):
             f = l.split('#')[0].split()
-            if len(f) >= 2: out.setdefault(f[0], set()).add(int(f[1], 16))
+            if len(f) >= 2: out.setdefault(f[0], {})[int(f[1], 16)] = int(f[2]) if len(f) > 2 else 1
     return out
 def fn_sections(objs):
     """function sections (.text.<name>, -ffunction-sections) of the overlay objects, in link order"""
@@ -435,8 +438,8 @@ def crossing(elf, va, end):
     return sorted(out)
 
 def hot_closure(o, funcs, seeds):
-    """seeds, then every other overlay function they reach by direct calls (jal inside the overlay), both by address: what a
-    log saw run stands together, a callee no log saw does not spread it over another page"""
+    """seeds (read_hot: all the time by address, now and then with the most plays first, loads only), then every other overlay
+    function they reach by direct calls (jal inside the overlay): a callee no log saw does not spread them over another page"""
     out, work = set(), [a for a in seeds if a in funcs]
     while work:
         a = work.pop()
@@ -447,7 +450,8 @@ def hot_closure(o, funcs, seeds):
             if w >> 26 == 3:
                 t = ((x + 4) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
                 if t in funcs and t not in out: work.append(t)
-    return sorted(out, key=lambda a: (a not in seeds, a))
+    kind = lambda n: (3, 0) if n is None else (0, 0) if n > 0 else (1, n) if n < 0 else (2, 0)
+    return sorted(out, key=lambda a: (kind(seeds.get(a)), a))
 # Paged windows (src/platform/dc_overlay.h DC_OVL_VA / DC_OVL_VSIZE / DC_OVL_MAXPG): each image is linked at its own
 # window, so its SH-4 addresses never change and a page of it is its file's bytes. ENM_* 2 MiB, bosses 512 KiB.
 OVL_VA, OVL_VSIZE, OVL_MAXPG, PAGE = 0x60000000, 0x01000000, 32, 0x10000
@@ -672,7 +676,7 @@ def run_image(args):
             with open(os.path.join(img, f'main_{n}.ld'), 'a') as f: f.write(f'_dc_ovl_missing = 0x{main["_dc_ovl_missing"]:08X};\n')
         gone = sorted(a for a in hotl.get(n, ()) if a not in funcs)   # a list made from another image: placed nowhere
         if gone: print(f'overlays: {n}: {len(gone)} of {len(hotl[n])} hot names are no function of the image: ' + ' '.join(f'{a:08X}' for a in gone[:5]) + (' ..' if len(gone) > 5 else ''))
-        hot = hot_closure(o, funcs, hotl.get(n, ()))
+        hot = hot_closure(o, funcs, hotl.get(n, {}))
         hs = [f'.text.{o.sym(a)}' for a in hot]; hset = set(hs)
         items = ([(x, f'    KEEP(*({x}))\n') for x in hs] + [('LIBGCC', '    *libgcc.a:(.text .text.*)\n')]
                  + [(x, f'    KEEP(*({x}))\n') for x in fn_sections(objs) if x not in hset]
@@ -719,8 +723,9 @@ def run_image(args):
         code = b + bytes(-len(b) % 2048)
         fn_off = DCO_HDR; own_off = fn_off + 8 * len(fn); main_off = own_off + 8 * len(own)
         code_off = (main_off + 12 * len(mainp) + 2047) & ~2047   # the tables lie before the code: an attach reads one run of sectors
-        # hot block end (checked below): the last function a log saw run; the callees behind it no log saw are not worth a pinned frame
-        he = max(sy[f'_{o.sym(a)}'] + fsz[f'_{o.sym(a)}'] for a in hot if a in hotl[n]) if hot else va
+        # hot block end (checked below): the last function that runs all the time; those behind it are not worth a pinned frame
+        end = lambda least: max((sy[f'_{o.sym(a)}'] + fsz[f'_{o.sym(a)}'] for a in hot if hotl[n].get(a, least - 1) >= least), default=va)
+        he = end(1)
         hdr = struct.pack('<20I16s', DCO3, m['id'], m['load'], va, len(b), npg, o.cstart, o.cend, o.fend, len(fn), fn_off,
                           len(own), own_off, len(mainp), main_off, unres, main['_dc_ovl_missing'], gcount, he - va, code_off, n.encode())
         hdr += struct.pack(f'<{OVL_MAXPG}I', *(sums + [0] * (OVL_MAXPG - npg)))
@@ -734,7 +739,8 @@ def run_image(args):
         if hot:   # the hot block must be the start of the window (the link placed it first)
             if min(sy[f'_{o.sym(a)}'] for a in hot) != va: raise SystemExit(f'overlays: {n}: hot block not at the window start')
             rep[n]['hot'] = dict(functions=len(hot), bytes=he - va, pages=(he - va + PAGE - 1) // PAGE)
-            print(f'overlay {n}: hot block {len(hot)} functions ({len(hotl.get(n, ()))} profiled = {he - va} B, + direct callees) = '
+            print(f'overlay {n}: hot block {len(hot)} functions ({sum(c > 0 for c in hotl[n].values())} that run all the time = {he - va} B; '
+                  f'all a log saw {max(end(1), end(0), end(-1 << 30)) - va} B; + direct callees) = '
                   f'{(he - va + PAGE - 1) // PAGE} page(s) at the window start')
         rep[n]['page_aligned'] = brk
         print(f'overlay {n}: {len(brk)} function(s) moved to a page start (no function spans two 64 KiB pages)')
@@ -754,20 +760,28 @@ def run_image(args):
                          + '; '.join(f'{n}: {", ".join(t[:6])}' for n, t in traps.items()))
 
 def run_hot(args):
-    """PROF serials (tools/prof: 'PROF R pc pr n ...' triples) or cache simulator dumps (cachesim_K.txt) -> HOT: every overlay function a sample's pc or pr falls in,
-    by the image ELFs of --out (img/<NAME>.elf, linked at the run-time windows), merged into the file (sample counts add up)."""
+    """PROF serials (tools/prof: 'PROF R pc pr n ...' triples), cache simulator dumps (cachesim_K.txt) or lists of tests/mem/coldall.py --hot ('P pc 1', 'S pc' now and
+    then in a play, 'L pc' outside the plays only) -> HOT: every overlay function a sample's pc or pr falls in, by the image ELFs of --out (img/<NAME>.elf, linked at the run-time windows), merged into the file (sample counts add up)."""
     img = os.path.join(args.out, 'img'); syms = []
     for n in NAMES:
         e = os.path.join(img, f'{n}.elf')
         if not os.path.exists(e): continue
         for f in nm_syms(e, '-S'):
             if len(f) == 4 and f[2] in 'Tt' and re.fullmatch(r'_func_[0-9A-F]{8}', f[3]): syms.append((int(f[0], 16), int(f[1], 16), n, int(f[3][6:], 16)))
-    syms.sort(); starts = [x[0] for x in syms]; hits = {}
+    syms.sort(); starts = [x[0] for x in syms]; hits = {}; seen = {}
     for path in args.serial:
+        upd = 0
         for l in open(path, errors='replace'):
+            if l.startswith('H updates '): upd = int(l.split()[2])
             if l.startswith('P ') and l.split()[2] != '0':   # cache simulator dump (docs/SH4_PERF.md): each function run in the window, once
                 v = int(l.split()[1], 16); i = bisect.bisect_right(starts, v) - 1
-                if OVL_VA <= v < OVL_VA + OVL_VSIZE and i >= 0 and v == starts[i]: hits.setdefault(syms[i][2], {})[syms[i][3]] = 1
+                if OVL_VA <= v < OVL_VA + OVL_VSIZE and i >= 0 and v == starts[i]:
+                    if 2 * int(l.split()[2]) < upd: k = (syms[i][2], syms[i][3]); seen[k] = seen.get(k, 0) - 1   # not in every update
+                    else: hits.setdefault(syms[i][2], {})[syms[i][3]] = 1
+                continue
+            if l[:2] in ('S ', 'L '):
+                v = int(l.split()[1], 16); i = bisect.bisect_right(starts, v) - 1
+                if i >= 0 and v == starts[i]: k = (syms[i][2], syms[i][3]); seen[k] = seen.get(k, 0) - (l[0] == 'S')
                 continue
             if not l.startswith('PROF R '): continue
             w = l.split()[2:]
@@ -785,9 +799,12 @@ def run_hot(args):
         f = l.split()
         if len(f) >= 3 and not l.startswith('#'): tot[(f[0], int(f[1], 16))] = int(f[2])
     for n, h in hits.items():
-        for a, c in h.items(): tot[(n, a)] = tot.get((n, a), 0) + c
+        for a, c in h.items(): tot[(n, a)] = max(tot.get((n, a), 0), 0) + c
+    for k, c in seen.items():
+        if tot.get(k, 0) <= 0: tot[k] = tot.get(k, 0) + c
     if not head: head = ['# hot overlay functions (tools/overlays.py hot, from PROF samples of gameplay runs): NAME PS2-address samples',
-                         '# the image link puts them + their direct callees first in the window (fewer pages per game update)']
+                         '# (-N: in N plays, not all the time; 0: only outside the plays); the image link puts them in this order',
+                         '# + their direct callees first in the window (fewer pages per game update and per load)']
     open(HOT, 'w').write('\n'.join(head + [f'{n} {a:08X} {c}' for (n, a), c in sorted(tot.items())]) + '\n')
     for n in sorted(hits): print(f'hot: {n}: {len(hits[n])} functions, {sum(hits[n].values())} samples')
 

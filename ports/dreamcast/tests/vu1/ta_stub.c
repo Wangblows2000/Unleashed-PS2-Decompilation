@@ -166,8 +166,8 @@ uint32_t ta_stub_cull;                                         /* the last culli
 void gs_pvr_vu_cull(uint32_t mode) { gs_pvr_vu_fgen++; if (mode != 1) ta_stub_cull = mode; }
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen++; open_ = 0; }
 int gs_pvr_vu_low(uint32_t n) { return used + n + 16 > POOL; }
-int ta_stub_depth = 1;
-int gs_pvr_vu_depth(void) { return ta_stub_depth; }
+uint64_t ta_stub_test[2] = { 0x5000D, 0x5000D }, ta_stub_zbuf[2];   /* the GS registers, a test with a corpus that has them writes them (stripbench.c dc_gif_stream) */
+int gs_pvr_vu_depth(void) { return dc_vu1_ta_depth2(ta_stub_test, ta_stub_zbuf); }
 int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; }        /* (no spill here: open refuses) */
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;
@@ -176,6 +176,36 @@ uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     k->d = pool + 8 * used; k->dend = k->d + 8 * CH;
     used = (uint32_t)(k->d - pool) / 8;
     return k->d;
+}
+/* two states at once: the first one's entries before the second one's, without a header; TA_STUB_TWO: in a pool of their own until the end (another list) */
+#ifdef TA_STUB_TWO
+static uint32_t pool2[POOL / 4 * 8] __attribute__((aligned(32)));
+#endif
+int gs_pvr_vu_mark(dc_vu1_mark_t *m, uint32_t a) { (void)a; m->cnt = used; return 1; }
+int gs_pvr_vu_two(dc_vu1_out_t *o, const dc_vu1_mark_t *m, dc_vu1_ta_t *k, uint32_t a, uint32_t n) {
+    (void)a;
+    if (used != m->cnt || used + 2 * n + 2 * CH > POOL) return 0;
+    o->l = 0; o->s = used; o->n = n;
+#ifdef TA_STUB_TWO
+    o->d = pool2 + 8 * (used % CH); o->i = CH; o->dend = pool2 + 8 * CH;
+#else
+    o->d = k->d; o->dend = chunk_end(k->d); o->i = (uint32_t)(o->dend - pool) / 8;
+    used += n; k->d = pool + 8 * used; k->dend = chunk_end(k->d);
+#endif
+    return 1;
+}
+void gs_pvr_vu_two_grow(dc_vu1_out_t *o) { ta_stub_calls[4]++; o->d = o->dend; o->dend += 8 * CH; o->i += CH; }
+void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int far) {
+    (void)far;
+    uint32_t t = (uint32_t)(k->d - pool) / 8;
+#ifdef TA_STUB_TWO
+    const uint32_t c = (uint32_t)(o->d - pool2) / 8 - o->s % CH;
+    memmove(pool + 8 * (o->s + c), pool + 8 * o->s, 32 * (t - o->s)); memcpy(pool + 8 * o->s, pool2 + 8 * (o->s % CH), 32 * c); t += c;
+#else
+    const uint32_t c = (uint32_t)(o->d - pool) / 8 - o->s;
+    memmove(pool + 8 * (o->s + c), pool + 8 * (o->s + o->n), 32 * (t - o->s - o->n)); t -= o->n - c;
+#endif
+    used = t; k->d = pool + 8 * t; k->dend = chunk_end(k->d);
 }
 /* a record (T Q S Z X Y C F) as the GIF words seq_last reads */
 static void rec_gif(const uint32_t *r, uint32_t *w) {

@@ -132,7 +132,8 @@ def check(fn):
         assert eb <= len(b) and all(pb + sb + 32 <= eb for _, _, sb, pb in lb), 'no 32 bytes of the file behind a packet'
         ma, mb = bytearray(a), bytearray(b)                # the rest: pointers and sizes zeroed, packets removed
         for (va, fa, sa, pa), (vb, fb, sb, pb) in zip(la, lb):
-            assert fa == fb
+            assert fa == fb or (fa, fb) == (6, 0xA) and U(b, pb) == 0x004E4D31 and U(b, pb + 8) >> 16 == 0x83, 'flags'
+            assert fa != 6 or fa != fb or U(b, pb) != 0x004E4D31 or not U(b, pb + 8) >> 16 & 0x80, 'flags 6 with s16 uvs'
             if U(b, pb) == 0x004E4D31 and fa in (0x11, 0x31):
                 x, k, y = skin_check(a[pa:pa + sa], b[pb:pb + sb], fa == 0x31); f = 'f%x_' % fa
                 C[f + 'packets'] += 1; C[f + 'strips'] += x; C[f + 'batches'] += k; C[f + 'vertices'] += y; C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
@@ -148,11 +149,18 @@ def check(fn):
                         C['lit_uv'] = max(C['lit_uv'], *(int(1e7 * abs(k - l)) for k, l in zip(struct.unpack('<2f', v[2]), r[2])))
                     assert C['lit_n'] <= 400 and C['lit_uv'] <= 2442, 'normal / uv'
                     del C['lit_n'], C['lit_uv']
+                elif fa != fb:                               # float uvs as s16 / 4096, a strip moved by whole textures
+                    assert [[v[:2] for v in s] for s in x] == [[v[:2] for v in s] for s in y], 'strips differ'
+                    for s, t in zip(x, y):
+                        d = [[k - l / 4096 for k, l in zip(struct.unpack('<2f', v[2]), struct.unpack('<2h', r[2]))] for v, r in zip(s, t)]
+                        m = [round(k) for k in d[0]]; e = max(abs(k - l) for v in d for k, l in zip(v, m)); C['uv_moved'] += len(s) * any(m)
+                        assert e <= 1 / 8192, 'uv'
                 else: assert x == y, 'strips differ'
                 f = 'f%x_' % fa; C[f + 'packets'] += 1; C[f + 'strips'] += len(x); C[f + 'batches'] += k; C[f + 'vertices'] += sum(map(len, x))
                 C[f + 'tris'] += sum(len(s) - 2 for s in x); C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
             else: assert a[pa:pa + sa] == b[pb:pb + sb]; C['f%x_kept' % fa] += 1
             ma[va + 4:va + 8] = mb[vb + 4:vb + 8] = bytes(4)
+            if fa != fb: C['f6_to_fa'] += 1; ma[va:va + 4] = mb[vb:vb + 4] = bytes(4)
         # map old -> new offsets by walking both files' packets in address order
         cut = sorted((pa, sa, pb, sb) for (_, _, sa, pa), (_, _, sb, pb) in zip(la, lb))
         def mp(o):
