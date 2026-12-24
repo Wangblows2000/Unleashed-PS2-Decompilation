@@ -22,6 +22,11 @@ typedef uint32_t u32;
 #define GM_MODE 0x0087099Cu
 #define GM_MS   0x00872CACu
 #define HK_POOL 0x00872F64u
+#define GM_PAUSE 0x00873338u
+#define PAD_MGR 0x00872CC0u
+#define PADM 0x00906000u
+#define PADA 0x00906400u
+#define PAD0 0x00906500u
 #define MGR  0x00900000u
 #define DTO  0x00900100u
 #define HUD  0x00900200u   /* CsdDisp task; +0x50 -> P50 */
@@ -72,6 +77,7 @@ void __real_func_001F0DB0(void) { gc_calls++; if (gc_shrink && M32(M32(HK_POOL) 
 static void hud_steady(u32 self) {
     M32(HUD_MGR) = MGR; M32(MGR + 0x28) = 4; M16(self + 4) = 0; M32(self + 0x50) = P50; M8(P50 + 0xA40) = 0;
     M32(HUD_DTO) = DTO; MF(DTO + 8) = 0.0f;
+    M16(GM_PAUSE) = 0xFFFBu; M32(PAD_MGR) = PADM; M32(PADM + 0x2C0) = PADA; M32(PADA) = PAD0; M32(PAD0 + 8) = 0; M32(PAD0 + 4) = 0xFFFFu;
 }
 static float rdt(void) { return (float)(8 + rnd() % 56) / 16.0f; }   /* 0.5 .. 3.9375: dyadic, sums exact */
 static int hud(u32 self, float dt, int *ran) {   /* 1 = delivered to the original */
@@ -135,7 +141,24 @@ static void g_nomgr(void) { M32(HUD_MGR) = 0; }          static void c_nomgr(voi
 static void g_h4(void) { M16(HUD + 4) = 4; }             static void c_h4(void) { M16(HUD + 4) = 0x10; }
 static void g_busy(void) { M8(P50 + 0xA40) = 1; }        static void c_busy(void) { M8(P50 + 0xA40) = 0; }
 static void g_ovr(void) { MF(DTO + 8) = 0.5f; }          static void c_ovr(void) { MF(DTO + 8) = 0.0f; }
+static void g_pause(void) { M16(GM_PAUSE) = 4; }         static void c_pause(void) { M16(GM_PAUSE) = 0; }
+static void g_edge(void) { M32(PAD0 + 8) = 0x20; }       static void c_edge(void) { M32(PAD0 + 8) = 0; }
 static void test_hud_guards(void) {
+    guard("paused", g_pause, c_pause);
+    guard("pad press", g_edge, c_edge);
+    /* a press one update long is seen on either of the two updates; no pad manager: half rate as before */
+    for (int k = 0; k < 2; k++) {
+        int r; run_in_done(HUD);
+        for (int i = 0; i < k; i++) hud(HUD, 1.0f, &r);
+        M32(PAD0 + 8) = 1; hud(HUD, 1.0f, &r); M32(PAD0 + 8) = 0;
+        CHECK(r, "one-update press lost (phase %d)", k);
+    }
+    for (int k = 0; k < 3; k++) {
+        int r, sk = 0; run_in_done(HUD);
+        if (k == 0) M32(PAD_MGR) = 0; else if (k == 1) M32(PADM + 0x2C0) = 0; else M32(PADA) = 0;
+        for (int i = 0; i < 8; i++) { hud(HUD, 1.0f, &r); sk += !r; }
+        CHECK(sk == 4, "no pad state %d: %d skips of 8", k, sk);
+    }
     guard("mode != 4", g_mode, c_mode);
     guard("no mode manager", g_nomgr, c_nomgr);
     guard("h4 & 4", g_h4, c_h4);
@@ -205,6 +228,6 @@ int main(void) {
     test_hud_guards();
     test_gc();
     if (fails) { printf("test_gamecut: %d FAILURES\n", fails); return 1; }
-    printf("test_gamecut: PASS (HUD half rate: 1000 random sequences + 6 guards; Havok GC throttle)\n");
+    printf("test_gamecut: PASS (HUD half rate: 1000 random sequences + 8 guards; Havok GC throttle)\n");
     return 0;
 }
