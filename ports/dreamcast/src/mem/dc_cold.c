@@ -663,7 +663,7 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
     uint32_t at[L2_MAX], use[L2_MAX]; unsigned best = 0;
     l2_held(inf);
     for (uint32_t i = 0; i < n; i++) {
-        const uint32_t sl = idx[i], pg = l2_page[sl], uniq = pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1);
+        const uint32_t sl = idx[i], pg = l2_page[sl], uniq = pg != 0xFFFF && !L2_BIT(inf, pg) && !(pg >= FK_BASE && fk_in[pg - FK_BASE]);
         at[i] = (uint32_t)(uintptr_t)l2s[sl];
         use[i] = l2_busy[sl] || (uniq && !code) ? ~0u : !uniq ? 0 : l2_use[sl] ? l2_use[sl] : 1;
     }

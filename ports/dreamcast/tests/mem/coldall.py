@@ -168,7 +168,7 @@ def main():
     top, z = 0, 0
     while top < len(new['play2']) and z < lead * PG: z += b([new['play2'][top]]); top += 1
     grp = [x for f in seq for x in name(f)]; new['play2'] = new['play2'][:top] + grp + new['play2'][top:]
-    fixed = sum(b(new[t]) for t in ('play', 'day', 'night', 'pt', 'menu', 'load')); room = int((HEAD - 0.2) * PG) - fixed; k = z = 0
+    fixed = sum(b(new[t]) for t in ('play', 'day', 'night', 'pt', 'menu', 'load')); room = int((HEAD - 0.8) * PG) - fixed; k = z = 0
     while k < len(new['play2']) and z + b([new['play2'][k]]) <= room: z += b([new['play2'][k]]); k += 1
     new['next'] = new['play2'][k:] + new['next']; new['play2'] = new['play2'][:k]
     new['next'] = [x for f in vseq for x in name(f)] + new['next']
