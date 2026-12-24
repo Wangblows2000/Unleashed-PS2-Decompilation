@@ -193,8 +193,8 @@ void ta_init(void);
 void ta_scene(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride_px,
               const ta_seg_t *seg, int nseg);
 /* Scene in steps (one scene at the TA at a time). ta_send_list(keep_open = 1): the list stays open at the TA (no
- * end-of-list; the store queues are released, transfers finished) so a later ta_send_list of the same list continues
- * it; the list's ranges may then be released. Returns the bytes sent. */
+ * end-of-list; the store queues are released) so a later ta_send_list of the same list continues it; the list's ranges may
+ * then be released, although the DMA may still read them: ta_grow waits before it hands such a chunk out. Returns the bytes sent. */
 /* 1: scene open; 0: not kicked (kick guard, pvr_ta.c: bad render target, reported) - send nothing, no ta_close. */
 int ta_open(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride_px, int small);   /* small: at most TA_SET1_MAX entries in all */
 /* Movie YUV converter (src/movie/dc_movie.c): ta_yuv_begin before a frame's first macroblock row (the PVR is idle
