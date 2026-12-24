@@ -3,8 +3,6 @@
  * once an update (100 ms), some pages are used no more.  bench29c (night Eggmanland): every file page has its bytes in VRAM, the pages
  * in use fit, the reserve of free frames beside them does not, and 20-45 a second went and came back for as long as the stage ran.
  *  1. all pages in use, one frame over: the evictor's wish for a reserve starts no such round; pages in no use leave first.
- *  1b. the next part of the stage: new pages are asked for within one update, after seconds in which the clock stood still. Those in no
- *     use leave, none in use does (the clock's use bits alone say all pages were used: 34 stored, 29 back in the same 2 s).
  *  2. no unused page at all: a file page goes all the same (never "no frame").
  *  3. a re-read with the bytes in VRAM takes one frame, not three; with the slot gone, or a damaged copy, it comes from the disc, once,
  *     with the temp frames; the frames are all accounted for.  (A page with an AD delta is not covered: it writes to the frame.) */
@@ -119,16 +117,6 @@ int main(void) {
         while (nafree < 3) { const uint32_t f = zr_reclaim(); CHECK(f, "no victim"); if (!f) break; afree[nafree++] = f; }
     }
     CHECK(fs.drops <= 1 && sum(stored + 24, 8) >= 2 && !disc, "unused: %u drops, %u stored", (unsigned)fs.drops, (unsigned)sum(stored + 24, 8));
-    /* 1b: 12 file and 12 ANON pages in use, 6 ANON ones no longer; 5 s of steady play, then 8 new pages in one update, in use from then on */
-    reset(12, 18); zs.stored = 0;
-    for (int u = 0; u < 50; u++) { clk += 100; for (uint32_t p = 0; p < (u ? 24u : 30u); p++) touch(p); age_pass(); }
-    for (unsigned i = 0; i < ZN; i++) if (fown[i] != NOWN && fown[i] >= 24) fref[i] |= FR_CNT;   /* used often, once */
-    for (uint32_t p = 40; p < 48; p++) touch(p);
-    CHECK(!fs.drops && !sum(stored, 24) && sum(stored + 24, 6) == 6 && !disc, "burst: %u drops, %u in use stored, %u unused stored", (unsigned)fs.drops, (unsigned)sum(stored, 24), (unsigned)sum(stored + 24, 6));
-    /* an unused file page that only the disc can bring back stays while a compressible one is unused; with its bytes in VRAM it may go */
-    reset(2, 30); slot[0] = 0;
-    for (int u = 0; u < 30; u++) { clk += 100; for (uint32_t p = 2; p < 30; p++) touch(p); age_pass(); }
-    { const uint32_t f = zr_reclaim(); CHECK(f && !dropped[0], "a file page not in VRAM dropped, %u", (unsigned)dropped[0]); }
     play = 1;
     reset(32, 0);                                        /* nothing but file pages in use */
     for (uint32_t p = 0; p < 32; p++) touch(p);

@@ -1057,23 +1057,18 @@ uint32_t __wrap_func_00537B60(uint32_t a0, uint32_t a1) {
     const uint32_t c = a0 + ((uint32_t)S16(a0 + 4) << 6), t0f = S32(a0 + 0x10), t1 = S32(c + 0x30);
     uint32_t n = ((a1 & 0x0FFFFFFFu) - t1) >> 4;
     if (!n) return 0;
-    const uint32_t v1 = c + 0x20;
+    const uint32_t v1 = c + 0x20, tg = S32(v1 + 4);
     if (t0f & 1) {
         if (t0f & 2) { n++; S32(a1) = 0x17000000u; S32(a1 + 4) = 0; S32(a1 + 8) = 0; S32(a1 + 0xC) = 0; }
-        const uint32_t w = S32(v1 + 0x10), tg = S32(v1 + 4);
-        S16(tg + 2) = 0x3000; S16(tg) = (uint16_t)n; S32(tg + 4) = w; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = 0;
+        S32(tg) = 0x30000000u | (n & 0xFFFF); S32(tg + 4) = t1; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = 0;
     } else {
-        const uint32_t tg = S32(v1 + 4);
-        S16(tg + 2) = 0x3000; S16(tg) = (uint16_t)n; S32(tg + 4) = t1; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = n | 0x51000000u;
+        S32(tg) = 0x30000000u | (n & 0xFFFF); S32(tg + 4) = t1; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = n | 0x51000000u;
         S32(v1 + 0x28) = 0;
     }
-    const uint32_t nt = S32(v1 + 4) + 16;
-    S32(v1 + 4) = nt;
-    __builtin_prefetch((const void *)(uintptr_t)(nt + 16));   /* the tag after the next one: every second tag starts a cache line */
+    S32(v1 + 4) = tg + 16;
+    __builtin_prefetch((const void *)(uintptr_t)(tg + 32));   /* the tags are written in rows */
     S32(v1 + 0x1C) = S32(v1 + 0x1C) + 1;
-    const uint32_t cur = S32(v1 + 0xC), e = cur + (n << 4);
-    S32(v1 + 0xC) = e;
-    const uint32_t al = (e + 0x3F) & ~0x3Fu, sz = al - cur;
+    const uint32_t cur = S32(v1 + 0xC), al = (cur + (n << 4) + 0x3F) & ~0x3Fu, sz = al - cur;
     S32(v1 + 0xC) = al;
     const uint32_t tot = S32(v1 + 0x20) + sz;
     S32(v1 + 0x20) = tot;

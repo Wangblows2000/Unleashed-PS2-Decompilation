@@ -1224,6 +1224,11 @@ reproduce a lost write on b76 code. The next ng67b serial names the page's last 
 dc_vm_vraw_grow does not retry until vram_free is 64 KiB above the lowest value seen since the failure, or 64 grow calls
 have passed. "anon: raw ... grow failed N".
 
+- **Texture stubs without a call (2026-12-24).** `run_stub` (gs_pvr_run.h, 155 looks an update at Dragon Road) compares the stub's four words in the
+  resident page: `dc_vm_apt` gives the word that holds the page's address, read again after them. A page that is away goes through `dc_vm_peek`.
+  The look does not renew the use of the page's want set; 29-34 of the 64 pieces were in use in three stages, none dropped for lack of room.
+- `dc_vm_anon_release` skips pages with nothing in them (a free in the nearly empty PARTICLE heap named all its 13 pages each time).
+
 ### 19.24 Kept copies age out (2026-12-14, i18)
 
 **Steady-play ANON CPU** (g84 DR, 2 s windows f9300-10830): about 63 ms/s, made of:

@@ -737,3 +737,19 @@ Functions of the upload path and the view look-up, self time an update: Dragon R
 (gs_pvr_upl_run 314 -> 404 cycles a call in Dragon Road) and a set's end walks the table (0.09 ms an update). Upload path -0.25 ms in Dragon Road, -0.02 in Egg Base; whole game thread, median, against 2ef27955a:
 Dragon Road +0.05 +- 0.04 (294 pairs), Egg Base +0.45 +- 0.02 (148 pairs, cache misses). Full self-check without a difference in Dragon Road, night and tutorial. Not worth it.
 What is left around it: build_state 1.9 ms an update (136-155 calls of 2,400-2,800 cycles, half of it instruction-cache misses).
+
+## hw-chain (2026-12-24): VIF1 chain walk, packet builders
+Cache model, Dragon Road from run start, 204f4d028 -> c509951e9, `ab.py`: 135 pairs at equal state, one run each, ms per game update at 200 MHz.
+
+| | median | 95 % | mean | +- |
+|---|---|---|---|---|
+| busy | -0.93 | 0.44 | +0.84 | 1.37 |
+| issue / latency / D-cache | -0.82 / -0.68 / -0.28 | 0.17 / 0.12 / 0.13 | -0.15 / -0.21 / +0.27 | 0.52 / 0.35 / 0.44 |
+| I-cache | +0.85 | 0.06 | +0.92 | 0.11 |
+
+The means hold pager bursts that fall on other updates in each run. Both builds were linked with the order file searched for older code.
+One traced window of each (390 and 387 meshes), order searched anew on both: I-misses 378,223 -> 388,967, D cost 463,065 -> 452,838.
+So a new order should take back part of the +0.85, not all; not built or timed. Code lines a mesh in the walk: 70.3 -> 63.5.
+0x37 has no timing (its states never pair).
+What did it: next tag's packet and next tag row prefetched, packet lines allocated without a fill, one put_const, PRIM without gs_write's frame, only the
+game's four tag forms in the loop, eight ocbwb a turn. No gain from the first rewrite of the loop (one test chain, 840404e6e): latency took what issue gave.
