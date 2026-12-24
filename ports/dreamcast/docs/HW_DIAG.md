@@ -113,7 +113,8 @@ Last row, `PASS2 ok` or `PASS2 2:AC .. BAD` (src/pvr/ta_passtest.h, drawn once a
 console draw a scene of 1, 2, 3, 4 passes as one? Number of passes : wrong tiles. A depth is not kept from pass to pass (region array bit 30), B opaque of the last
 pass over the first, C translucent of the last pass over the first (bit 28), D first pass lost (TA_LIST_CONT), E last pass not drawn, F / G punch-through before /
 behind the first pass's layer, H overflow pointer blocks, ? scene refused, ! pass refused. Only `1:` wrong: the test itself. No row and a HANG report under
-`PASS2 running`: the chip hung in it. Flycast ignores bits 28 and 30, so A, C, F, G are proven on a console only.
+`PASS2 running`: the chip hung in it. `PASS2 no answer: no picture written to VRAM`: not even one pass was; says nothing about passes (Flycast without
+`reicast_enable_rttb`; bench_wait.pad switches it on. `2:0`: only the scenes of two passes wrote nothing. Flycast ignores bits 28 and 30, so A, C, F, G are proven on a console only.
 
 Older bench discs (before this layout): a 1000 in avg / p90 / wst means "at least 1000 ms" (each update was clamped), and
 their countdown gave up after 30 s (slower than 200 ms per update: measured inside the countdown, not marked).
