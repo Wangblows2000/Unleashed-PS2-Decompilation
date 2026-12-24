@@ -203,6 +203,9 @@ def main():
     srank = lambda fs: min(rank.get('_' + fs[1][6:], 1 << 30), rank.get(fs[1][6:], 1 << 30)) if order_f else 1 << 30
     if order_f:   # function sections (VU1) in co-access order too; they stay after __cold_game_end
         cold_secs.sort(key=srank)
+        have = {n for d in defs.values() for n, _ in d} | {'_' + x[6:] for _, x in cold_secs} | {x[6:] for _, x in cold_secs}
+        stale = [n for n in rank if n not in have]     # an order made from another tree: its functions are placed nowhere
+        if stale: print('coldsplit: --order %s: %d of %d names are in no object (link aliases, functions now native, or an old list): %s%s' % (order_f, len(stale), len(rank), ' '.join(stale[:5]), ' ..' if len(stale) > 5 else ''))
     q = lambda s: '"' + s + '"'
     info = text_info(cold_files + sorted({f for f, _ in cold_secs}))
     pos, pads, pad_b, moved = VMA, 0, 0, 0
