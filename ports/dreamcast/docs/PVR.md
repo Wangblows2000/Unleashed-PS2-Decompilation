@@ -417,7 +417,7 @@ night 0x37 22 / 56, Dragon Road +600 fields 14.7 / 32, +1200 21.9 / 42. The pres
   in its header; stops at the first run that blends, so the order against translucent layers stays. Title 32.4 -> 25.1 (worst 94 -> 79); stages have
   only the present copy there: no gain, one header read.
 - Werehog radar (`dc_gspacket.c` `__wrap_func_004E4930`): the game cuts the radar out with a full-screen mask of alpha 0 that writes depth. A GS scissor of
-  the window's box from the mask to the radar's end makes that 16 tiles. Six night captures with that clip put in: pixels equal, -1.6 to -2.4 ms (worst -3.6 to -4.2). What the game draws later
+  the window's box from the mask to the radar's end makes that 16 tiles. Only where the radar shows (0x37, 0x4E battles; not at the start of 0x3C). Six such captures with that clip put in: pixels equal, -1.6 to -2.4 ms (worst -3.6 to -4.2). What the game draws later
   tests ALWAYS or lies in front of the mask.
 
 ### State to header (hw-walk 2026-12-23)
