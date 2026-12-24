@@ -173,7 +173,7 @@ NI void consts(const dc_vu1_ta_t *const k) {
     S.tgen = dc_vu1n_fb_gen;
 }
 /* n DC_NM1_LIT records' colours (and the environment map's u v) into the entries at d */
-AI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
+NI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
     static float l[3 * DC_NM1_VMAX] __attribute__((aligned(32)));
     dc_strip_xm(SL.N);
     if (S.fam & DC_STRIP_ENV) dc_lit_e(rec + 4, l, n, d, SL.V); else dc_lit_l(rec + 4, l, n);
@@ -481,11 +481,14 @@ NI float zf(const float q) {
 #define ROOM_CHK(fr) ((void)0)
 #endif
 static int again;                       /* a run ended because its batch takes no more (after at least one packet): asked again for the others */
-AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
+AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2], const uint32_t c0) {
     const float *const grid = h->grid;
     const uint32_t lit = fam & DC_STRIP_LIT, nc = (fam & 7) == DC_STRIP_NC, key = lit ? fam | (uint32_t)h->fmt << 8 : fam, sw = lit ? 6 : 5;
-    /* the programs' entries for the first batch and the later ones */
-    const uint32_t first = nc ? 47 : lit ? 34 : 24, cont = !lit ? nc ? 93 : 96 : fam & DC_STRIP_ENV ? nc ? fam & DC_STRIP_ITOF ? 110 : 107 : 120 : (nc ? 96 : 110) + (fam & DC_STRIP_ITOF ? 2 : 0);
+    /* the programs' entries for the first batch and the later ones: [NC, ITOF, ENV, LIT] */
+    static const uint8_t PC[16][2] = { { 24, 96 }, { 34, 110 }, { 0, 0 }, { 34, 120 }, { 0, 0 }, { 34, 112 }, { 0, 0 }, { 34, 120 },
+                                       { 47, 93 }, { 47, 96 }, { 0, 0 }, { 47, 107 }, { 0, 0 }, { 47, 98 }, { 0, 0 }, { 47, 110 } };
+    const uint8_t *const pcs = PC[(fam >> 3 & 7) | nc << 3];
+    const uint32_t first = pcs[0], cont = pcs[1];
     /* the packet's GIF tags (dc_vu1.c nm_ht); the opening one's NLOOP asks for ROOM entries */
     enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
@@ -508,8 +511,9 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     {
         float r[6] __attribute__((aligned(8)));
         const int w = gs_pvr_vu_window(rt, r);
+        const u32a *const R = (const u32a *)r, *const Q = (const u32a *)S.win;
         if (__builtin_expect((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != w)
-            | (w && ((r[0] != S.win[0]) | (r[1] != S.win[1]) | (r[2] != S.win[2]) | (r[3] != S.win[3]))), 0)) planes(grid, w ? r : NULL);
+            | (w ? (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3]) : 0), 0)) planes(grid, w ? r : NULL);
         S.qlo = 3.0e38f; S.qhi = -3.0e38f;
         if (w) { S.qlo = r[4]; S.qhi = r[5]; }
         if (S.orth) { S.qlo = 1.0e-30f; S.qhi = 3.0e38f; }        /* (no samples for the depth fit) */
@@ -518,10 +522,10 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     const dc_nnmesh_pk_t *const t0 = t, *const te = t + nt;
     const uint32_t *p = *pp;
     uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
-    uint32_t nd = 0, ne = 0, nv = 0, am = 256, xm = 0, nf = S.orth, lu = 0, lb = 0, ncut = 0;   /* am: the smallest alpha accepted; xm: XMTRX is ours; nf: a depth of 1 or nearer is possible (ta_far); lu, lb: units, units - strips drawn whole; ncut: vertices of the cut batches */
+    uint32_t nd = 0, ne = 0, nv = 0, am = 256, xm = 0, nf = S.orth, lu = 0, lb = 0, ncut = 0;   /* am: the smallest alpha accepted; xm: XMTRX stays ours; nf: a depth of 1 or nearer is possible (ta_far); lu, lb: units, units - strips drawn whole; ncut: vertices of the cut batches */
     const uint32_t *lc = NULL;                                    /* the last drawn vertex's colour */
     for (; t < te; t++) {
-        const uint32_t ns = t->ns, n = ns >> 26, z = (uint8_t)t->z | la, *const pos = p;
+        const uint32_t ns = t->ns, n = ns >> 26, z = (uint8_t)t->z | la, *const pos = p, *const pn = p + sw * n;
         uint32_t near = 0, behind = 0;                            /* near: to be cut (near plane, clipper's window) */
         float w0 = 0.0f, w1 = 0.0f;                               /* (a: the sphere's nearest and farthest w) */
         const uint32_t o = tests(t), a = o & 6;
@@ -533,13 +537,13 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 behind = !(w0 > S.lo);
                 if (behind) {
                     if (nc) { ST(dc_strip_stats.r_near++); break; }
-                    if (w1 < S.lo) { p += sw * n; ST(dc_strip_stats.behind++); continue; }
+                    if (w1 < S.lo) { p = pn; ST(dc_strip_stats.behind++); continue; }
                 }
-                if (o >> 3) { p += sw * n; ST(dc_strip_stats.out++); continue; }
+                if (o >> 3) { p = pn; ST(dc_strip_stats.out++); continue; }
                 near = behind | (uint32_t)(w0 < S.gk * (float)t->r && !inwin(t, grid));
-            } else if (o >> 3) { p += sw * n; ST(dc_strip_stats.out++); continue; }
+            } else if (o >> 3) { p = pn; ST(dc_strip_stats.out++); continue; }
             if (__builtin_expect(near & S.orth, 0)) { ST(dc_strip_stats.r_near++); break; }   /* (cut has the depth from w only) */
-            if (!(o & 1) && !near && small(t, grid)) { p += sw * n; ST(dc_strip_stats.small++); continue; }
+            if (!(o & 1) && !near && small(t, grid)) { p = pn; ST(dc_strip_stats.small++); continue; }
         }
         if (__builtin_expect(st | (int)(S.tgen ^ dc_vu1n_fb_gen), 0)) {
             if (st) {
@@ -563,9 +567,9 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         }
         if (last) last[0] = EOL;                                  /* (the strip the old path left open) */
         last = NULL;
-        p += sw * n;
+        p = pn;
         nd++; nv += n;
-        if (!xm | (lit != 0)) { xm = 1; dc_strip_xm(S.M); }
+        if (xm == 0) { xm = lit ^ DC_STRIP_LIT; dc_strip_xm(S.M); }
         if (__builtin_expect(near, 0)) {
             ST(dc_strip_stats.near++);
             const uint32_t e = near_batch(k, &d, pos, n, ns & 0x3FFFFFFu);
@@ -629,7 +633,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     }
     if (!c) return 0;
     *pp = p;
-    v->tops = top[(c - 1) & 1];
+    v->tops = top[(c0 + c - 1) & 1];
     v->tpc = cont;
     if ((fam & DC_STRIP_ENV) && nc && pc == first) memcpy(v->vf[28], &v->mem[1008], 64);   /* (loaded by the first batch) */
     if (!nc && !dc_vu1_noted) {
@@ -644,9 +648,8 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
 uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
     uint32_t c = 0;
     do {
-        const uint32_t tb[2] = { top[c & 1], top[~c & 1] };
         again = 0;
-        c += strip_run(v, fam, h, t + c, nt - c, pp, tb);
+        c += strip_run(v, fam, h, t + c, nt - c, pp, top, c);
         if (S.cull != PVR_CULLING_SMALL) { dc_vu1_ta_close(); gs_pvr_vu_cull(PVR_CULLING_SMALL); }
     } while (__builtin_expect((again != 0) & (uint32_t)(c < nt), 0));
     return c;
