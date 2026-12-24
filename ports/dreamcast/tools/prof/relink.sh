@@ -29,7 +29,7 @@ snap)
   cp -a build/obj "$D/obj"
   cp -a build/game/obj "$D/game/obj"
   cp -a build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld "$D/game/"
-  cp -a build/cold.ld "$D/" 2>/dev/null || true
+  cp -a build/cold.ld build/cold.hot.ld build/cold.placed "$D/" 2>/dev/null || true
   # cold.ld places cold game objects through the link farm build/cold.lnk (coldsplit.py); the link step rebuilds it
   # against the snapshot's objects
   [ -f build/cold.objs ] && cp -a build/cold.objs build/cold.lnk "$D/"
@@ -77,7 +77,9 @@ link)
     # changed hot list) instead of the snapshot's cold.ld
     sed "s#\"$P/build/game/obj/#\"$P/$D/game/obj/#; s#\"build/obj/vu1/#\"$D/obj/vu1/#" "${RELINK_COLD_LD:-$D/cold.ld}" > "$T/cold.ld"
     if grep -q "\"$P/build/\|\"build/" "$T/cold.ld"; then echo "relink: cold.ld rewrite incomplete" >&2; exit 1; fi
-    LDF=$(echo "$LDF" | sed "s#$KOS_BASE/utils/ldscripts/shlelf.xc#$T/cold.ld#")
+    HL=${RELINK_COLD_LD:-$D/cold.ld}; HL=${HL%.ld}.hot.ld      # .hotdata, a script in front (Makefile COLD_LDF); a snapshot before 2026-12-24 has none
+    if [ -f "$HL" ]; then cp "$HL" "$T/cold.hot.ld"; LDF=$(echo "$LDF" | sed "s#-T$KOS_BASE/utils/ldscripts/shlelf.xc#-Wl,-dT,$T/cold.ld -Wl,-T,$T/cold.hot.ld#")
+    else LDF=$(echo "$LDF" | sed "s#$KOS_BASE/utils/ldscripts/shlelf.xc#$T/cold.ld#"); fi
   fi
   # game objects: OVERRIDE_DIR/game/obj/<path>.o replaces the snapshot's game/obj/<path>.o (objs list and cold.ld).
   # Farm cold.ld (coldsplit.py: SORT_BY_NAME over <ld>.lnk/<segment>/*): the link list is <ld>.objs and the farm is

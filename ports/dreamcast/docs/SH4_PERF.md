@@ -630,18 +630,25 @@ moves what many need to play / day / night. Input: block logs with steps of 100 
     ~/src/venv/bin/python tools/overlays.py hot --out DIR_WITH_img DIR/ovl_*.txt      # images of the build that made the logs (each log with its own; also cache simulator dumps)
     python3 tests/mem/coldall.py ... --leave 'BOSS#0'                                 # what a stage without a log gets
 
-### Placement of the hot functions and .bss objects
-`src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss objects they touch in
+### Placement of the hot functions, .bss and .data objects
+`src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss, .data and .rodata objects they touch in
 the order that gives the fewest simulated misses; `tests/mem/coldsplit.py --textorder` puts them in front of .text / .bss, each
 on a 32-byte line (~5 KiB of padding in total; `.sub0-9`'s empty 8 KiB alignment behind .text is dropped in exchange).
-`.bss` is 16 KiB aligned: check after the link that `.got` still ends below the same 16 KiB boundary as before, or the heap
-loses 16 KiB. Items keep their section offset (`@`) while the ones in front fit; every 12th has a free line behind it, so a
-function that grew by a line shifts only its neighbours. Without the offsets a handful of size changes and 8 names the
-linker could not place undid almost the whole gain. Regenerate after a merge that changes many hot functions. Input: windows of the same release-flag ELF, one or more pads; ~8 minutes:
+Items keep their section offset (`@`) whatever happens to the ones in front: one that outgrew its slot (`build/native_secs.txt`, sizes of
+all native objects) goes behind the list and nothing else moves; every 12th has a free line behind it. Before (until 2026-12-24) it pushed all that followed: 359 of
+457 items were off by up to 4.5 KiB after two weeks of merges. An unlisted function never moves a listed one.
+**Initialised data** (`data:FILE.o:NAME @INDEX`): the hot .data / .rodata objects (VU0 registers, `vifs`, GS state, small variables packed into shared lines with `+`)
+lie in `.hotdata`, an output section that ends where `.bss` starts, on 16 KiB. `@` is the operand cache index, so no change of .text, .rodata or .data moves
+them; before, 16 bytes of new code gave all of them other neighbours in the cache. `.hotdata` is a second linker script (`build/cold.hot.ld`, `-T`, with the KOS script as `-dT`).
+**Padding of .bss** (`.holebss`): what the 16 KiB alignment would waste in front of `.hotdata` takes cold .bss objects, as zeroes in the image; `tools/place.py check`
+measures it after the link and, when more than 2 KiB are free, has the split and the link done once more (`build/hole.txt`). So the end of RAM use follows the sizes byte
+by byte, not in steps of 16 KiB. The same check fails the link when an item is not at its place, and when `_end` passes `END_LIMIT` (Makefile); its line in the log:
+`order_check: N items at their place ..., M behind the list: NAME size/room, ...; _end X: N KiB of RAM behind it`. Regenerate after a merge that changes many hot functions. Input: windows of the same release-flag ELF, one or more pads; ~8 minutes:
 
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 OUT_TUT/cachesim_0 OUT_TUT/cachesim_1 --seconds 600 --seeds 3
     ... OTHER_ELF:OUT/cachesim_0        # a window of another ELF of the same sources, moved by symbol name
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 ... --check     # ELF's own layout against the order file
+    python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 ... --data --seconds 120      # only the "data:" lines again (needs build/native_secs.txt of the tree)
 
 ### Code lines a mesh (hw-state 2026-12-24)
 An ordinary mesh runs ~330 lines of code (32 bytes each) against 256 in the instruction cache, so nearly every line is missed again at the next mesh. Count **lines a mesh**, not instructions:

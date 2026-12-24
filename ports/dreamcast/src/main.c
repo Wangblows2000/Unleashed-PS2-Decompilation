@@ -14,7 +14,9 @@
 #include <stdlib.h>
 #include <dc/fs_dcload.h>
 
-KOS_INIT_FLAGS(INIT_DEFAULT);
+/* Of KOS's file systems: the console descriptors (INIT_FS_PTY: src/platform/dc_console.c) and /dev/null. Nothing opens /rd, /ram or
+ * /dev/urandom. All maple drivers stay (dc_maple_quiet says why) */
+KOS_INIT_FLAGS((INIT_DEFAULT & ~INIT_FS_ALL) | INIT_FS_PTY | INIT_FS_NULL);
 
 /* No loader to return to (docs/ABI_AUDIT.md section 19). A KOS exit returns to the boot loader (ARCH_EXIT_RETURN);
  * without dcload the boot ROM re-enters 1ST_READ.BIN with .data as this run left it. KOS re-initialises, one-shot
