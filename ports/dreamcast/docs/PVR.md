@@ -248,6 +248,11 @@ buffers (ANON paging) and VRAM load CPU. Policy (`pvrtex.DIET`, power-of-two PVR
   (`PVTX_FMT_NS`) change. gs_pvr.c normalizes UVs by TW/TH and sizes the PVR texture from the record (no runtime change
   was needed: shifts up to 3 per axis were already supported). Filter: box, alpha-weighted colour; binary alpha stays
   binary (coverage >= 0.5). Mip levels > 0 carry no data (backend samples level 0).
+- Cut-outs keep their pattern (`cut_shift`, hw-water 2026-12-24): a net or grille with holes smaller than a reduced texel closed to solid blocks with a few square
+  holes (console photos of Adabat day: `sea_na_net00`, the safety net on both sides of the pier, 256x128 at 1/8: grey blocks over the water; alpha coverage 0.51 -> 0.76).
+  A cut-out is now reduced only as far as the drawn mask agrees with the original's beyond chance (Cohen's kappa >= 0.4, `CUT_KEEP`) or differs on at most 5 % of the texture. In 383 reduced
+  cut-outs 13 leaves change (nets, fences, gates, grilles; +27.6 KB in all, at most +13.3 KB in one AFS entry; the net 1/2 per side, 1,184 -> 2,848 B). Not a depth or list fault: in a TA dump the net's draw owns
+  11,483 of the 15,669 grey pixels, and the same scene with the new texture has 7,077, with the full-size one 5,192.
 - UI class from the SOURCE CONTAINERS (`pvrtex.path_class`): entry extension (.sncp CSD projects, .fco/.fte font
   sheets, .gif/.snm UI packages), any entry / nested container whose name has a UI token (ui, csd, *cp sets such as
   sonic_ncp / evil_bcp / common_ecp / cp_so_result, cnv / tbg town screens, exbg / gallery / movie / edtxt extras,
