@@ -154,7 +154,7 @@ static int fo_find(uint32_t sa, uint32_t eo) { (void)eo; return sa && sa == list
 #undef printf
 static uint16_t ftag_s[NFR];
 static int in_rep, in_tex, in_file, in_next, playing, corrupt_on;
-static uint32_t n_yield, n_step, n_home, n_trade, n_corrupt, n_spare, n_vic;
+static uint32_t n_give, n_yield, n_step, n_home, n_trade, n_corrupt, n_spare, n_vic;
 #define PTAG(pg) (0x1000u + (pg))
 #define FTAG(sa) (0x700000u + (sa))
 static void check(const char *w) {
@@ -223,7 +223,12 @@ static void file_op(void) {
 static void tex_op(void) {
     if (in_tex) return;
     in_tex = 1;
-    switch (rnd(8)) {
+    switch (rnd(9)) {
+    case 8: if (rnd(4) == 0) {                            /* a slot in the compressed store's range (dc_zvram.c), back to VRAM at once here */
+            const uint32_t lo = VBASE + rnd(NBLK - 24) * VPITCH, hi = lo + 24 * VPITCH, nv = l2_nv, a = dc_cold_l2_give(lo, hi);
+            if (!a) break;
+            if (a < lo || a >= hi || l2_nv < L2_FLOOR || nv <= L2_FLOOR) FAIL("give: %x of %x..%x, slots %u -> %u", a, lo, hi, nv, l2_nv);
+            n_give++; pvr_mem_free((void *)(uintptr_t)a); } break;
     case 0: dc_cold_l2_release_idle(rnd(4) * DC_VM_FRAME); break;
     case 1: dc_cold_l2_release_keep(rnd(4) * DC_VM_FRAME); break;
     case 2: if (rnd(6) == 0) dc_cold_l2_release((1 + rnd(12)) * DC_VM_FRAME); break;
@@ -613,7 +618,7 @@ int main(int argc, char **argv) {
     for (uint32_t s = 1; s <= n && !fails; s++) run(s);
     if (!fails) { readahead(); oneshot(); policy(); }
     if (!fails && !n_ahead) FAIL("no page was read ahead");
-    printf("l2file_host: %u steps, %u stages, %u trades (%u of microcode pages), %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, moved %u, read ahead %u of %u (%u not kept): %s\n",
-           n_step, stage_n, n_trade, n_vu, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, l2_moved, n_next, n_read, n_lost, fails || !n_vu ? "FAILED" : "all pass");
+    printf("l2file_host: %u steps, %u stages, %u trades (%u of microcode pages), %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, given %u, moved %u, read ahead %u of %u (%u not kept): %s\n",
+           n_step, stage_n, n_trade, n_vu, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, n_give, l2_moved, n_next, n_read, n_lost, fails || !n_vu || !n_give ? "FAILED" : "all pass");
     return fails != 0;
 }

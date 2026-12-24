@@ -827,6 +827,42 @@ uint32_t dc_cold_l2_yield(void) {
     if (a && dc_pvrmem_not_code) dc_pvrmem_not_code((void *)(uintptr_t)a);
     return a;
 }
+/* The compressed ANON store wants a VRAM zframe back and code slots stand where it was (dc_zvram_grow: they grow into it as soon as a
+ * texture pressure is over, the store waits 2 s): one victim slot with its block in [lo, hi) leaves L2, the block goes to the caller.
+ * L2 pays with its cheapest page (l2_cheapest), and only with one that costs little: an empty slot, a spare copy, a page unused for
+ * L2_IDLE_FLIPS flips, never one read ahead for this stage; the page that stands in the range moves there. 0 = no such slot.
+ * Texture backend thread. */
+uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) {
+    uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8];
+    uint32_t s = ~0u, su = 0, far, a = 0; int dup;
+    if (!l2s[0] || l2_nv <= L2_FLOOR) return 0;
+    l2_held(inf);
+    int old = irq_disable();
+    l2_ahead(inf, skip);
+    const uint32_t t = l2_cheapest(inf, skip, &far, &dup);
+    if (t != ~0u && (far == ~0u || l2_flip - l2_fl[t] >= L2_IDLE_FLIPS))
+        for (uint32_t i = L2_HEAD; i < L2_MAX; i++) {
+            const uint32_t at = (uint32_t)(uintptr_t)l2s[i];
+            if (!at || at < lo || at >= hi) continue;
+            if (!l2_busy[i] && !L2_BIT(skip, i)) {
+                const uint32_t u = i == t || l2_page[i] == 0xFFFF ? 0 : l2_use[i] ? l2_use[i] : 1;
+                if (s == ~0u || u < su) { s = i; su = u; }
+            }
+            skip[i >> 3] |= (uint8_t)(1u << (i & 7));    /* no page moves to a slot of the range */
+        }
+    const uint32_t pg = s != ~0u ? l2_page[s] : 0xFFFF;
+    irq_restore(old);
+    if (s == ~0u) return 0;
+    if (s != t) l2_move(s, skip);                        /* not moved: a frame holds it too, or every other page is due sooner */
+    old = irq_disable();
+    if (l2s[s] && !l2_busy[s] && (l2_page[s] == pg || l2_page[s] == 0xFFFF)) {
+        a = (uint32_t)(uintptr_t)l2s[s];
+        l2_drop(s); l2s[s] = NULL; l2_nv--; l2_released++; l2_count();
+    }
+    irq_restore(old);
+    if (a && dc_pvrmem_not_code) dc_pvrmem_not_code((void *)(uintptr_t)a);
+    return a;
+}
 /* dc_cold_init, before the region is added (no page mapped, the pool is free): head pages -> VRAM, read straight into
  * the pool (as many pages per disc command as the pool holds) and copied to VRAM; then the victim slots */
 static pvr_ptr_t l2_head_vram;

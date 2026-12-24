@@ -1136,6 +1136,11 @@ A fight whose code no dump holds can go round again: `cold: pl` lines that name 
 - **TLB-flush check (i15, in b65+).** g67 census "TLB flushes":
   - DR, end of run: code evictions flushed 244, saved 2916 (92%); evictor commits saved 97.
   - Night (n3c), end of run: code evictions flushed 325, saved 3701 (92%); evictor commits saved 125.
+- **Work thrown away** (2026-12-24, bench29b night SNW). One pick of anon_evict sweeps the clock until it finds a victim, so with a pool
+  in use all over it took pages the game wanted back at once: 2 frames free, no fault asking for one, up to 15 compresses thrown away in 2 s,
+  a TLB flush each. A touched page now ends its compress at the next poll (bg_yield), and after BG_WASTE (2) compresses thrown away
+  (raced, refused, yielded) the evictor waits until the number of free frames changes ("waited" in the "bg evict" line). The last
+  free frame is still used: with it in the evictor's hand no thread makes it yield. Host test: `sh tests/mem/bgevict_host.sh`.
 - **anon_evict at night** (g67 n3c PROF windows 9-11, 99.5 ms/frame, 16.5% idle):
   - The anonevict thread is 1.6% of the samples (1.6 ms/frame), and anon_evict's own samples are 0.6 ms/frame.
   - Of those own samples: 40% are the IRQs-off pick (clock sweep plus victim hash), 25% idle checks (thd_each, the reserve test), and 15% the IRQs-off cheap stores. lz_compress_n is 0.77 ms/frame, fault path included.
@@ -1663,6 +1668,12 @@ after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against
     - only above DC_ZV_KEEP (256 KiB) + 64 KiB of free VRAM;
     - at most 4 per flip;
     - only once 2 s have passed since the last release.
+    - only blocks inside the boot range (zframes never scatter through texture space).
+  - The code slots stand in that range when they grew during those 2 s. Then `dc_cold_l2_give` (dc_cold.c) hands over one slot of the
+    range a flip, if the store has zframes in main RAM and its VRAM is full. L2 pays with its cheapest page: an empty slot, a spare
+    copy, or a page unused for L2_IDLE_FLIPS flips, never one read ahead for this stage; the page in the way moves there.
+    Without this the store stayed without its 832 KiB for the rest of the session (bench29b, from 17f6a925e on: "yielded 13, back 0",
+    code slots 49; bench26b had 7 back by luck of the order): 6-9 zframes in main RAM in night SNW, the pool short by as many frames.
 - dc_vm_zv_yield (dc_vmem.c), with IRQs off:
   - dc_zr_vyield (dc_zram.c) picks the VRAM zframe with the fewest blocks in use and excludes it from new blocks.
   - If the other zframes have room, it empties that zframe into them, other VRAM zframes first, and unregisters it.

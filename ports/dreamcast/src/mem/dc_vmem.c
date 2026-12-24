@@ -349,7 +349,7 @@ static void trk_end(unsigned fi, region_t *r, uint32_t page) {
     if (r->atm) r->atm[page] |= (uint16_t)ftrk[fi];
     ftrk[fi] = 0;
 }
-static struct { uint32_t ev, cheap, sync, raced, nz, compact, zfill, yield; uint64_t ns; } bg;   /* anon_evict census (+ zero-fill backings) */
+static struct { uint32_t ev, cheap, sync, raced, nz, compact, zfill, yield, held; uint64_t ns; } bg;   /* anon_evict census (+ zero-fill backings) */
 static kthread_t *bg_thd;                /* anon_evict: its CPU time (KOS, ms) -- bg.ns is wall time, preemption included */
 static void pf_event(region_t *r, uint32_t page) {     /* IRQs off */
     uint32_t own = ((uint32_t)(r - reg) << 16) | page;
@@ -1797,12 +1797,26 @@ static int kept_frame(void) {
     return 1;
 }
 static int ready_cb(kthread_t *t, void *d) { (void)d; return t != thd_current && t->state == STATE_READY && t->prio < PRIO_MAX; }
-static int bg_yield(void) {                     /* dc_lz_yield during anon_evict's compress: another thread wants the CPU and a
-                                                 * frame is still free (with none, finishing beats a fault-path store) */
+static int bg_yield(void) {                     /* dc_lz_yield during anon_evict's compress: the page was touched (its commit would be
+                                                 * refused), or another thread wants the CPU and a frame is still free (with none,
+                                                 * finishing beats a fault-path store) */
     if (thd_current != bg_thd) return 0;        /* a fault-path compress that preempted the evictor's: never aborted */
+    if (bg_touched) return 1;
     int o = irq_disable(), y = frames_free() && thd_each(ready_cb, NULL);
     irq_restore(o);
     return y;
+}
+/* Compresses thrown away (page touched meanwhile, refused, another thread READY) since a frame came or went. One pick sweeps the clock
+ * until it finds a victim, so with a pool in use all over it takes a page the game wants back at once, again and again (bench29b, night
+ * SNW: 2-3 frames free and nobody asking for one, 23 TLB flushes and up to 0.8 s of compresses thrown away in 2 s). After BG_WASTE of
+ * them the evictor waits until the number of free frames changes: the ones left serve the next fault, which starts it again. */
+#define BG_WASTE 2u
+static uint32_t bg_wn, bg_wff;
+static int bg_wait(uint32_t ff) {                /* IRQs off, ff frames free (not 0) */
+    if (ff != bg_wff) { bg_wff = ff; bg_wn = 0; }
+    if (bg_wn < BG_WASTE) return 0;
+    bg.held++;
+    return 1;
 }
 static void *anon_evict(void *a) {
     (void)a;
@@ -1850,6 +1864,7 @@ static void *anon_evict(void *a) {
                 if (!x) break;
                 continue;
             }
+            if (bg_wait(ff)) { irq_restore(o); break; }
             if ((x = zr_reclaim_(&v, &h1))) { afree[nafree++] = x | 0x80000000u; bg.cheap++; irq_restore(o); continue; }
             if (v != ~0u && kept_frame()) { irq_restore(o); continue; }   /* a full compress next: aged retained copies first */
             uint32_t own = v != ~0u ? fown[v] : NOWN, f = (uint32_t)(uintptr_t)apool + (v << 16), sf = own != NOWN ? anon_frame_raw() : 0;
@@ -1864,8 +1879,9 @@ static void *anon_evict(void *a) {
             if (!len && !dc_lz_aborted) { spv = 0; len = dc_lz_compress((const uint8_t *)(uintptr_t)f, (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN - ZT_AB); }
             dc_lz_yield = NULL;
             bg.ns += timer_ns_gettime64() - t0;
-            if (dc_lz_aborted) {                         /* a thread became READY: the frame back, the victim is picked again later */
-                o = irq_disable(); bg_v = ~0u; afree[nafree++] = sf | 0x80000000u; bg.yield++; irq_restore(o);
+            if (dc_lz_aborted) {                         /* touched, or a thread became READY: the frame back, the victim is picked again later */
+                o = irq_disable(); if (bg_touched) bg.raced++; else bg.yield++;
+                bg_v = ~0u; afree[nafree++] = sf | 0x80000000u; bg_wn++; irq_restore(o);
                 break;
             }
             if (bg_mid) bg_mid(v);
@@ -1874,12 +1890,12 @@ static void *anon_evict(void *a) {
                 int st = zr_store_p(v, 1, (uint8_t *)(uintptr_t)sf, len, ab, spv);
                 if (st > 0) { bg.ev++; pev_add(&reg[own >> 16], own & 0xFFFFu, PE_BGCOMMIT, 0); }
                 else if (!st) {
-                    fref[v] = FR_REF | FR_NZ | (fref[v] & FR_RR); fseen[v] = now64(); bg.nz++;
+                    fref[v] = FR_REF | FR_NZ | (fref[v] & FR_RR); fseen[v] = now64(); bg.nz++; bg_wn++;
                     if (fnzw) fnzw[v] = dc_lz_why == 1 ? 1u : (uint8_t)(dc_lz_est > 253u ? 255u : 2u + dc_lz_est);
                 }
                 else fref[v] = FR_REF | (fref[v] & FR_RR);
                 if (agrain != DC_VM_FRAME) tlb_flush_dyn(); else tfs.bg++;   /* !bg_touched: no load of v since the pick's flush */
-            } else bg.raced++;
+            } else { bg.raced++; bg_wn++; }
             bg_v = ~0u;
             afree[nafree++] = sf | 0x80000000u;
             irq_restore(o);
@@ -3676,10 +3692,10 @@ static void *anon_rate(void *a) {
             }
             if (pfs.pf) printf("anon: prefetch %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)pfs.pf, (unsigned long)(pfs.ns / 1000000u),
                                (unsigned long)pfs.hit, (unsigned long)pfs.waste);
-            if (bg.ev | bg.cheap | bg.sync) printf("anon: bg evict: compressed %lu (%lu ms wall, IRQs on; thread cpu %lu ms) cheap %lu sync %lu raced %lu refused %lu yielded %lu, free frames %lu"
+            if (bg.ev | bg.cheap | bg.sync) printf("anon: bg evict: compressed %lu (%lu ms wall, IRQs on; thread cpu %lu ms) cheap %lu sync %lu raced %lu refused %lu yielded %lu waited %lu, free frames %lu"
                                                    " | zframes %lu compacted %lu, free blocks %lu, lent %lu (migrated %lu, back %lu, no room %lu) | zero-fill backings %lu | TLB flushes: code evictions %lu (saved %lu), commits saved %lu\n",
                                                    (unsigned long)bg.ev, (unsigned long)(bg.ns / 1000000u), (unsigned long)(bg_thd ? thd_get_cpu_time(bg_thd) : 0), (unsigned long)bg.cheap, (unsigned long)bg.sync,
-                                                   (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)bg.yield, (unsigned long)frames_free(), (unsigned long)dc_zr_frames(),
+                                                   (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)bg.yield, (unsigned long)bg.held, (unsigned long)frames_free(), (unsigned long)dc_zr_frames(),
                                                    (unsigned long)bg.compact, (unsigned long)dc_zr_free_blocks(), (unsigned long)dc_zr_vlent(), (unsigned long)zls.migr, (unsigned long)zls.take,
                                                    (unsigned long)zls.nroom, (unsigned long)bg.zfill, (unsigned long)tfs.done, (unsigned long)tfs.skip, (unsigned long)tfs.bg);
             if (ad.q) printf("anon: ad queued %lu made %lu refused %lu nofit %lu raced %lu | held %lu (%lu KiB) drops %lu | %lu ms, passes skipped (squeeze) %lu\n", (unsigned long)ad.q,
