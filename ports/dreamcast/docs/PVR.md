@@ -428,7 +428,7 @@ night 0x37 22 / 56, Dragon Road +600 fields 14.7 / 32, +1200 21.9 / 42. The pres
   -0.1. CPU: one test a strip, at most 1,400 strips a picture = some 40 us; no second walk over the vertices.
 - Opaque layers at the head of the TR list (`tz_lead`): sent at the end of the opaque list, where only the top one of a pixel is shaded. Conditions
   in its header; stops at the first run that blends, so the order against translucent layers stays. Title 32.4 -> 25.1 (worst 94 -> 79); stages have
-  only the present copy there: no gain, one header read.
+  only the present copy there: no gain, one header read. It goes between two `ta_none` strips, as its clip state may differ from the opaque list's and from the closing header's.
 - Werehog radar (`dc_gspacket.c` `__wrap_func_004E4930`): the game cuts the radar out with a full-screen mask of alpha 0 that writes depth. A GS scissor of
   the window's box from the mask to the radar's end makes that 16 tiles. Only where the radar shows (0x37, 0x4E battles; not at the start of 0x3C). Six such captures with that clip put in: pixels equal, -1.6 to -2.4 ms (worst -3.6 to -4.2). What the game draws later
   tests ALWAYS or lies in front of the mask.
@@ -631,7 +631,7 @@ Dev.Box System Architecture, section 9, table 9-4. Flycast has none of these fau
 
 | rule | chips | what is sent |
 |---|---|---|
-| 18: a change of user clip rectangle, or of the clip mode in the header, acts one strip early | all | `clip_to`, the only writer of clips: before a change, one strip of the old state in one tile, depth test NEVER (header and 3 vertices). Per scene, pass and list; also in the replay of the depth masks (`masks_put`). A rectangle already in force is not sent again |
+| 18: a change of user clip rectangle, or of the clip mode in the header, acts one strip early | all | `clip_to`, the only writer of clips: before a change, one strip of the old state in one tile, depth test NEVER (header and 3 vertices). Per scene, pass and list; also in the replay of the depth masks (`masks_put`). A rectangle already in force is not sent again. The same strip (`ta_none`) ends every list whose last strip is clipped, because KOS closes a list with a header without clip |
 | 22: drawing may hang where the sort mode changes between tiles | 2.2 to 2.42 | pre-sort bit in every tile entry, the empty first one too; `emit_none`, an invisible opaque strip over all 300 tiles, first in every pass of every scene, targets included |
 | `TA_ISP_LIMIT` / `TA_OL_LIMIT` are addresses the TA may store at | all | 128 unused bytes before the end of both sets' vertices (they were set 0's bins and framebuffer 0), as already behind the pointers |
 | 17: a clip rectangle may hang the TA unless strips hold one triangle | PVR revision 0x01 / 0x02 | nothing: no retail console should have it. The revision is on the serial line at boot (`PVR-TA: chip revision`) and in the hang report (`rev`) |
