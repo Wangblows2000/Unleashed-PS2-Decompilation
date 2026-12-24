@@ -894,3 +894,9 @@ lib_path 21.5 -> 0.7 ms, sd_d8dd38e2 1,012 -> 109 calls); a cost estimate from v
 By reading and tables, nothing built (the 0x4E table is an older guard build). Possible, of the cost now: dc_skin_n 25 -> 21 cycles a vertex 0.10 / 0.10 / 0.24; dc_skin_p with FSRRA for the divide 0.08 / 0.08 / 0.19; `planes` with FIPR and FSRRA 0.05 / 0.04 / 0.3; sphere culling 0.09 / 0.08 / 0.13. Game code (65 functions with FP work, 4.1 / 3.9 / 6.5 ms) must stay bit-equal: FTRV, FIPR, FMAC, FSRRA and FSCA round differently, so only paired moves, order and FSQRT are allowed, a guess of 0.25 / 0.25 / 0.4 spread thin.
 
 hw-zam at stage 105: busy 63.3 -> 51.4 ms (74 pairs by random state, none bit-equal; the base holds the bones-per-slice loss).
+
+## hw-raise (2026-12-24): depth steps in the vertices as they are written (docs/PVR.md `strm_order`), no `strm_raise`
+Model x 1.14, PROF=1 NOSTATS=1, one run each, not the same moments: only the functions touched are compared, not the sums (0x4E 99.3 -> 91.2 has 20 % fewer strips in it, and hw-c18's merges).
+0x4E, 80 updates in the fight: `strm_raise` 2.83 -> 0; new or dearer: vu_fuse_full +0.17, vu_consts +0.17, list_ready +0.07, vu_steps +0.02, gs_pvr_vu_fuse2 -0.22. Net about -2.5 ms (range -2.4 to -2.8).
+DR, 300 updates (against hw-c18 cbbee24da + hw-lod): 64.95 -> 64.97, no loss shown; no step there (vu_steps never runs). 0 guards, both runs PASS.
+Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 each), 3.2 of them for models the sphere test drops: 0.23 ms. Palettes come after that test in the draw functions read. `bones` (1,632) is the strips' matrix set-up of drawn batches.
