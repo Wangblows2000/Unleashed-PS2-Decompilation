@@ -848,3 +848,18 @@ have P in one sum, 6 to 18 ms an update, TA DMA waits included). At 45 ms busy: 
 ## game: other, split by subsystem (2026-12-24): closed, no broad saving
 
 Estimates from the t18 recordings (older than hw-prep2), nothing built. Without the misfiled CRI sound and HUD helpers the group is 6.2 / 7.4 / 5.5 ms (DR / EGB / TUT): player 1.0 in 666 functions, effects 0.5 / 1.7 / 0.5, soft float and maths 0.6, task walk and messages 0.5 / 0.4 / 0.3, gimmicks 0.5 in 524 functions, NN motion wrappers 0.5; the rest is flat. Exact savings add up to about 0.5 ms in DR and 0.9 in EGB (bar: 1.5 in both). Best single ones: a distance bound for the switch boxes (func_00363200, 0.06 / 0.17), the player parameter lookup (func_00167170, 0.08 / 0.08). Player, gimmick and NN code was not read function by function.
+
+## hw-proxy (2026-12-24): the player's proxy phantom is not sent to the world origin and back
+
+The game hands the proxy's shape offset to setPosition as a place, so the phantom goes to (0, 0.1, 0) and back twice an update, each way through the broadphase's three edge lists.
+`src/platform/dc_proxy.c` notes such moves and makes them only for an access that could see them; also left out: a fixed body's set-transform with the pose it has (DR 2 of 7 calls).
+Cache simulator (flycast-model-keep2), one disc, one save state before the stage, rule on against off (off: the class word in `px_can` and the motion class in `func_005D1680`
+poked to 0 before the stage loads), ms per update, game thread, median with 95 %:
+
+| window | off (mean) | on (mean) | median on - off | pairs |
+|---|---|---|---|---|
+| DR running, 298 updates | 68.99 | 68.46 | -0.79 +- 0.07 | 298 of 298 draw bit-equal vertices from the same random state |
+| TUT, 148 updates | 45.54 | 44.63 | -1.12 +- 0.26 | 94 of 147 (a button press was read an update apart) |
+
+Night stages: no trips to the origin (Werehog), no gain. Host tests th-proxy (900 worlds, 18 controls), th-setpose (400 seeds, 6 controls).
+Two discs cannot be compared position by position: loading takes another number of updates. Same disc, same state, inputs keyed to the stage clock (0x00874520, +2 an update).
