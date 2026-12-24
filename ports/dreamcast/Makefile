@@ -69,15 +69,15 @@ build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GS
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
 # native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
-build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off
-build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off
+build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee   # flags of the translated units
-build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off
-build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off
+build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
-build/obj/platform/dc_gamefast.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno
+build/obj/platform/dc_gamefast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee -fno-math-errno
 $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 	rm -rf build/third_party/sh4zam
 	kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DCMAKE_BUILD_TYPE=Release > /dev/null
