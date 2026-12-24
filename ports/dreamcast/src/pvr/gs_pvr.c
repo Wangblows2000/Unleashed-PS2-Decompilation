@@ -790,7 +790,9 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
      * frame: 131 KiB textures, 450 KiB free in tenant-sized pieces); a run holding code pages only after the texture
      * evictions (textures come back from RAM, code pages from the disc). L2 keeps its floor (src/mem/dc_cold.c). */
     if (!p && bytes > (64u << 10) && dc_cold_l2_release_span && dc_cold_l2_release_span(bytes + 64, 0)) p = vram_try(bytes);
-    while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_try(bytes);
+    /* one slot at a time only when one slot can be enough: a larger request emptied every spare one down to the floor, file pages read ahead
+     * included (a disc read each), and still found no hole; it takes one run with code pages below (tests/mem/l2span_host.c) */
+    while (!p && bytes <= (64u << 10) && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_try(bytes);
     /* a large target (screen capture buffer, 600 KiB) needs one contiguous hole: scattered 64 KiB L2 slots, textures and
      * raw pages seldom make it (g105 DR: 25 L2 slots and the raw tier went for nothing, then 10 zvram zframes did), a run
      * of adjacent zvram zframes does by itself (src/mem/dc_zvram.c) */
@@ -1679,7 +1681,7 @@ typedef struct {
 /* clear tracking: clr_n = TA entries written by clear pieces (opaque untextured sprites without depth test, full
  * target height, one colour clr_col, left to right without gaps up to cov_x), bg_n = entries before what is drawn: the strip every
  * scene starts with (emit_none), background copy / flat quad, cov_bad = anything else drawn (sprites; other primitives show up as extra entries at the seal) */
-typedef struct { int8_t tgt, src, dst; uint8_t tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; uint16_t reads; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; uint32_t cr[TA_NLISTS]; uint8_t cm[TA_NLISTS]; } scn_t;   /* cr, cm: clip_to; sent: at the TA already (streamed); reads: screen capture buffers it samples (bits) */
+typedef struct { int8_t tgt, src, dst; uint8_t self, tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; uint16_t reads; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; uint32_t cr[TA_NLISTS]; uint8_t cm[TA_NLISTS]; } scn_t;   /* cr, cm: clip_to; sent: at the TA already (streamed); reads: screen capture buffers it samples (bits) */
 static tgt_t tg[TGT_MAX];
 /* Committed content state per target: where its content lives (latest capture / flat colour) as of the last rendered
  * flip. A skipped game frame (frame skip, src/pvr/dc_gfx_policy.c) builds scenes that are dropped, so the latest /
@@ -1805,16 +1807,18 @@ static int tgt_buf(tgt_t *T, int k) {
 static int strm = -1, strm_l = -1;   /* scene whose list strm_l streams to the TA (list_spill), -1 none */
 /* The buffer scene si renders into, taken when it is sealed or its list starts to stream: 0 none (VRAM). Offscreen
  * targets: s->dst of their own pair (seg_ensure). Screen targets: a buffer without anything still to be read, that is not
- *  - one an open scene samples or starts from (reads; its own too), nor the one an open streamed scene renders into. Sealed
+ *  - one an open scene samples or starts from (reads), nor the one an open streamed scene renders into. Sealed
  *    scenes are rendered in the order they were sealed, all before this one: what they read may go;
  *  - the newest content of another target without an open scene (with one, it is in reads, or the scene began with a
  *    clear and nothing needs it). Content neither drawn nor sampled since the last frame goes before VRAM is taken for
  *    one more buffer; the target then has none (it never shows another target's picture).
  * The texture of the current state, whose header is sent again after a flush, is among these: a screen target never samples
  * itself (gfx_class drops that draw), and another target's picture is its newest one until a draw into it, a new state.
+ * First the one it goes on from, if nothing else still reads that and it samples it nowhere but in its background copy (self): the
+ * PVR writes a tile after shading it and the copy reads each pixel at its own place. A buffer of its own for each such copy took a
+ * 2nd and a 3rd 600 KiB from the code slots (0x0C: 43 -> 18 slots for 3 to 13 copies in 120 frames).
  * No VRAM: a buffer in use, not one an open scene still reads or the displayed target's picture (its scene, when
- * nothing is left for it, is sealed after the others: batch_flush). First the capture the scene starts from: right, the PVR writes a tile after
- * shading it, and the background copy reads each pixel at its own place. Then one the scene samples: its owner's picture
+ * nothing is left for it, is sealed after the others: batch_flush). First one the scene samples: its owner's picture
  * is lost, but drawn into this scene already; a console also reads back tiles it has just written where the draw does not
  * fetch each texel at its own pixel (scaled or moved): a wrong picture, so PVR-GUARD "scene samples its own target" counts
  * it (pvr_ta.c). No small way to make that right: it takes a second buffer, which is what is missing (the framebuffers
@@ -1835,16 +1839,17 @@ static int scn_dst(int si) {
             else need |= 1u << U->latest;
         }
         const uint32_t busy = need | open | s->reads;
-        k = -1;
-        for (int j = SCR_N - 1; j >= 0; j--) if (!((busy | old) >> j & 1) && scr_buf[j]) k = j;
+        k = s->src >= 0 && !s->self && scr_buf[s->src] && !((need | open) >> s->src & 1) ? s->src : -1;
+        if (k >= 0) gs_pvr_stats.cap_own++;
+        if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!((busy | old) >> j & 1) && scr_buf[j]) k = j;
         if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!(busy >> j & 1) && scr_buf[j]) k = j;
         if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!(busy >> j & 1) && !scr_buf[j]) k = j;
         if (k >= 0 && !tgt_buf(T, k)) k = -1;
         if (k < 0) {
-            const uint32_t m[3] = { s->src >= 0 ? ~open & 1u << s->src : 0, ~open & s->reads, ~open };
-            for (int q = 0; q < 3 && k < 0; q++) for (int j = SCR_N - 1; j >= 0; j--) if ((m[q] >> j & 1) && scr_buf[j]) k = j;
+            const uint32_t m[2] = { ~open & s->reads, ~open };
+            for (int q = 0; q < 2 && k < 0; q++) for (int j = SCR_N - 1; j >= 0; j--) if ((m[q] >> j & 1) && scr_buf[j]) k = j;
             if (k < 0) return 0;
-            if (k == s->src) gs_pvr_stats.cap_own++; else gs_pvr_stats.cap_other++;
+            gs_pvr_stats.cap_other++;
         }
         for (int i = 0; i < TGT_MAX; i++) if (i != s->tgt && tg[i].screen) {
             if (tg[i].latest == k) tg[i].latest = -1;
@@ -2617,7 +2622,7 @@ static int list_ready(int clear) {   /* scene segment, room for a small primitiv
     if (lserial[l] != cur.serial) {
         clip_to(s, l, cur.clip, cur.clip_en);
         ta_put32(l, (const uint32_t *)&cur.hdr); ta_less[l] += TA_ENTRY_VRAM;
-        s->reads |= (uint16_t)cur.reads;
+        s->reads |= (uint16_t)cur.reads; s->self |= s->src >= 0 && (cur.reads >> s->src & 1);
         lserial[l] = cur.serial;
     }
     return 1;
@@ -3856,7 +3861,7 @@ void dc_gs_pvr_report(void) {
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
-           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (and %u between scenes; split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, no VRAM for a capture: rendered in place (own source) %u, into one it samples / another target's %u, scenes lost %u, largest cut frame %u KiB, pack %u us (%u entries), pointers %u us, opaque after its list's end %u states (punch-through behind them %u times), strips before a clip change %u, new lists in the scene %u times, cuts for the vertex buffer %u | "
+           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (and %u between scenes; split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, captures in place (own source) %u, no VRAM: into one it samples / another target's %u, scenes lost %u, largest cut frame %u KiB, pack %u us (%u entries), pointers %u us, opaque after its list's end %u states (punch-through behind them %u times), strips before a clip change %u, new lists in the scene %u times, cuts for the vertex buffer %u | "
            "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, skipped %u, local->local %u | "
            "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u us repl %u fp memo %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),

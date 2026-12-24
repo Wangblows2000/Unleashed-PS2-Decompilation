@@ -184,6 +184,7 @@ static void io_account(uint32_t lba, uint32_t n, uint64_t emu_us) {
     io_tick(now);
 }
 
+static volatile uint32_t g_at = ~0u;        /* the sector after the last command: where the drive stands (~0 unknown) */
 static volatile uint32_t g_cmd_t0, g_cmd_lba, g_cmd_n;   /* hang report: running drive command, start us | 1 (0 = none) */
 static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
     int r = -1, tries;
@@ -193,6 +194,7 @@ static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
         g_cmd_lba = lba; g_cmd_n = n; g_cmd_t0 = (uint32_t)t0 | 1u;
         r = dma ? cdrom_read_sectors_ex(buf, lba + 150, n, true) : cdrom_read_sectors(buf, lba + 150, n);  /* FAD = LBA + 150 */
         g_cmd_t0 = 0;
+        g_at = r == ERR_OK ? lba + n : ~0u;
         io_account(lba, n, timer_us_gettime64() - t0);
 #ifdef DC_ADXF_TRACE   /* ADXFTRACE=1: every drive command (tests/gdrom/load_phases.py) */
         printf("DISC C %u %u %u %u\n", (unsigned)(t0 / 1000), (unsigned)(timer_us_gettime64() - t0), (unsigned)lba, (unsigned)n);
@@ -274,6 +276,7 @@ static volatile uint32_t g_done_seq;
 static volatile int g_phase;
 static volatile uint32_t g_cur_lba, g_cur_n;
 static dc_disc_req *volatile g_cur;
+static int g_run;                           /* a request is with the reader (g_q) */
 
 static void *reader(void *arg) {
     (void)arg;
@@ -284,7 +287,7 @@ static void *reader(void *arg) {
         if (sem_wait_timed(&g_qsem, 250) < 0) { io_tick(timer_ms_gettime64()); continue; }   /* idle: burst end, [io] */
         mutex_lock(&g_q);
         r = g_head;
-        if (r) { g_head = r->next; if (!g_head) g_tail = 0; r->next = 0; }
+        if (r) { g_head = r->next; if (!g_head) g_tail = 0; r->next = 0; g_run = 1; }
         mutex_unlock(&g_q);
         if (!r) continue;
         g_cur = r; g_cur_lba = r->lba; g_cur_n = r->nsct; g_phase = 2;
@@ -299,6 +302,7 @@ static void *reader(void *arg) {
             mutex_lock(&g_q);
             r->state = st;
         }
+        g_run = 0;
         g_done_seq++;
         g_phase = 4;
         cond_broadcast(&g_cv);
@@ -394,6 +398,22 @@ int dc_disc_read_lba(uint32_t lba, uint32_t nsct, void *buf) {
     memset(&r, 0, sizeof r);
     r.lba = lba; r.nsct = nsct; r.buf = buf;
     if (dc_disc_submit(&r, 1)) return -1;
+    return dc_disc_wait(&r);
+}
+
+/* Optional read (a read-ahead): only while nobody else has or waits for the drive and, without `seek`, it stands at lba: then nobody is
+ * behind it for longer than these sectors (the caller asks for few), with it for a seek more. 0 = read, 1 = not now, nothing read, -1 = error. */
+int dc_disc_read_on(uint32_t lba, uint32_t nsct, void *buf, int seek) {
+    dc_disc_req r;
+    if (!g_reader || thd_get_current() == g_reader) return -1;
+    memset(&r, 0, sizeof r);
+    r.lba = lba; r.nsct = nsct; r.buf = buf;
+    mutex_lock(&g_q);
+    if (g_head || g_run || (!seek && g_at != lba)) { mutex_unlock(&g_q); return 1; }
+    r.state = DC_DISC_REQ_QUEUED;
+    g_head = g_tail = &r;
+    mutex_unlock(&g_q);
+    sem_signal(&g_qsem);
     return dc_disc_wait(&r);
 }
 

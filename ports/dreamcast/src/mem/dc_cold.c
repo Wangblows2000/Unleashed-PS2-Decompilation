@@ -4,6 +4,7 @@
 #include "../pvr/dc_stats.h"
 #include "dc_vmem.h"
 #include "../platform/dc_disc.h"
+#include "dc_fileorder.h"
 #include "../platform/dc_hwwatch.h"
 #include "dc_lzp.h"
 #include "dc_vramrd.h"   /* VRAM -> RAM in cache-line bursts */
@@ -52,10 +53,13 @@ static struct { uint32_t va, n; } flog[1024];
 #endif
 /* page pg into the frame: its CLZ1 sectors (or the plain image's) at the front of the dc_disc queue, decoded in place
  * (src/mem/dc_lzp.c); sectors read or -1 */
+extern volatile uint32_t dc_vm_ahead_stop;               /* src/mem/dc_vmem.c */
+static volatile uint32_t play_on;                        /* below */
 static int cold_read(uint32_t pg, void *buf) {
 #ifdef DC_COLD_DEBUG
     printf("cold: read page %lu buf %p\n", (unsigned long)pg, buf);
 #endif
+    if (play_on) dc_vm_ahead_stop = 1;                    /* a run of read-aheads (dc_vmem.c ra_pass) does not go on behind it with another seek */
     return dc_lzp_read_page(&cold_file, pg, buf, 1);
 }
 /* ---- L2: spare PVR texture RAM as a second-level page cache (docs/MEMORY_FIT.md sections 18, 19) ----
@@ -127,7 +131,12 @@ static uint16_t l2_last[FK_BASE + FK_N];                /* low 16 bits of the fa
 static uint16_t l2_per[FK_BASE + FK_N];                 /* page-ins between its last two page-ins (0 = unknown) */
 static uint32_t l2_refused;                  /* evictions not filed: the slots hold pages due sooner */
 static uint8_t fk_gen[FK_N], fk_now;         /* stage / scene load (warm_load) a file page was last filed or asked for in */
-static uint8_t fk_pl[FK_N];                  /* asked for since the play start */
+static uint8_t fk_pl[FK_N];                  /* the game's asks since the play start: 1 = one, no slot held it (it may never come back); 2 = a hit or a second one */
+#define FK_MANY 4u                           /* so many different pages asked for in a play: this stage does come back for the file pages of its load */
+static struct { uint32_t sa, eo; } fk_ask[FK_MANY];   /* the first of them (by name: a key can be given away and come back) */
+static uint32_t fk_npl;                      /* entries of fk_ask */
+static uint8_t fk_ls[FK_N];                  /* in the stage's list of pages a play asks for (dc_fileorder.h) */
+static uint8_t fk_ah[FK_N];                  /* read ahead, the game has not asked for it: its slot counts as free (l2_held) */
 static uint8_t cd_gen[FK_BASE];              /* the same of a .cold / overlay page's last page-in */
 static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are serialised: pager) */
     uint32_t c = ++l2_fc;
@@ -143,18 +152,29 @@ static uint32_t next_pg, next_n;             /* pages of the next tier past the 
 static uint8_t play_pi[FK_BASE];             /* page-ins since the play start (play_count) */
 static volatile uint32_t play_on;
 static volatile uint32_t left;                /* a stage was played and nothing is loaded since (its heaps are about to be freed) */
+/* a load or a play begins: the periods measured so far say nothing about it (load code comes back once a stage: a period of ~300 page-ins, and the
+ * clock hardly moves in play, so it held its slot for the whole play in front of the file pages) */
+static void l2_phase(void) { memset(l2_last, 0, sizeof l2_last); memset(l2_per, 0, sizeof l2_per); }
+static void l2_play_start(void) {
+    static uint32_t gen = ~0u;
+    memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0;
+    if (gen != fk_now) { gen = fk_now; l2_phase(); }          /* not after a miss: back in play without a load, the stage's periods are still right */
+}
 /* page-ins until pg's expected next page-in; ~0 = unknown or overdue. The pages without a period, first the one whose loss costs most:
- * a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play asked for it (night
- * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code this play has used; the next tier (in the load
+ * a page of the stage's list (dc_fileorder.h) the play has not asked for yet: in the load before all others, so that it is still in VRAM when
+ * the play asks, in play after the code paged in since it began (one read ahead in play: after the next tier); a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play hit it or asked twice (night
+ * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code paged in since the play began (play_pi; a page in use that never left its
+ * frame does not count until it comes back once); the next tier (in the load
  * too: its last update runs some of it); in play, the other file pages of the load; then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
- * the rest of their class is on the same pages of the rare tier). The warm tier is the code of loads and talk scenes: with those outside
+ * the rest of their class is on the same pages of the rare tier). Once a play has asked for FK_MANY file pages, the ones it has not asked for go before the next
+ * tier: no stage is known to do both. A period counts within a load or a play only (l2_phase). The warm tier is the code of loads and talk scenes: with those outside
  * play, behind them in play (0x8000). Between a stage and the next load the enemy overlay's pages keep their rank: most stage changes load the
  * same overlay again. */
 static uint32_t l2_due(uint32_t pg) {
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
-        if (pg >= FK_BASE) return fk_gen[pg - FK_BASE] != fk_now ? ~0u : !play_on ? 0x7FFBu : fk_pl[pg - FK_BASE] ? 0x7FFBu : 0x7FFEu;
-        if (play_on && play_pi[pg]) return 0x7FFCu;
+        if (pg >= FK_BASE) { const uint32_t k = pg - FK_BASE; return fk_gen[k] != fk_now ? ~0u : fk_ls[k] && !fk_pl[k] ? (!play_on ? 0x7FF9u : fk_ah[k] ? 0x7FFEu : 0x7FFCu) : fk_ah[k] ? ~0u : !play_on || fk_pl[k] > 1 ? 0x7FFAu : !fk_pl[k] && fk_npl >= FK_MANY ? 0x7FFCu : 0x7FFEu; }
+        if (play_on && play_pi[pg]) return 0x7FFBu;
         if (pg - next_pg < next_n) return 0x7FFDu;
         if (pg < L2_HEAD || pg - vu_pg < vu_n) return 0x7FFFu;
         if (pg - warm_pg < warm_n) return play_on ? 0x8000u : 0x7FFFu;
@@ -379,8 +399,11 @@ static void l2_reclaim(int pinned) {          /* pinned: lend_pg pages are still
 }
 static int l2_file(uint32_t pg, const void *src);
 #define L2_BIT(m, i) ((m)[(i) >> 3] >> ((i) & 7) & 1)
-static void l2_held(uint8_t inf[sizeof l2_of / 8]) {       /* pages a frame holds now (racy: a stale bit costs a page-in) */
+/* pages whose slots cost nothing: a frame holds them now (racy: a stale bit costs a page-in), or read ahead, not of the stage's list and not asked for: whoever needs a
+ * slot takes those before any page that was asked for */
+static void l2_held(uint8_t inf[sizeof l2_of / 8]) {
     memset(inf, 0, sizeof l2_of / 8);
+    for (uint32_t k = 0; k < FK_N; k++) if (fk_ah[k] && !(fk_ls[k] && !fk_pl[k] && fk_gen[k] == fk_now)) inf[(FK_BASE + k) >> 3] |= (uint8_t)(1u << ((FK_BASE + k) & 7));
     if (ftag) for (uint32_t k = 0; k < nfpool; k++) { const uint32_t pg = ftag[k]; if (pg < sizeof l2_of) inf[pg >> 3] |= (uint8_t)(1u << (pg & 7)); }
 }
 /* the victim slot whose loss costs least (IRQs masked; ~0 = none): empty, a spare copy (a frame holds the page too), else the page
@@ -402,11 +425,20 @@ static uint32_t l2_cheapest(const uint8_t *inf, const uint8_t *skip, uint32_t *f
 /* slot s is about to be given back to the textures, which take slots by their address: its page, if it is an only copy, moves into the
  * slot of a page that is worth less (1 ms; its return from the disc costs the game 100-200 ms). 1 = moved, s is empty */
 static uint32_t l2_moved;
-static int l2_move(uint32_t s, const uint8_t *skip) {
-    uint8_t inf[sizeof l2_of / 8];
+/* the slots with the only copy of a page of the head or the microcode (IRQs masked): no other page takes them by a move or a read ahead */
+static void l2_only(const uint8_t *inf, uint8_t skip[L2_MAX / 8]) {
+    for (uint32_t p = 0; p < L2_HEAD + vu_n; p++) {
+        const uint32_t q = p < L2_HEAD ? p : vu_pg + p - L2_HEAD, s = l2_of[q];
+        if (s && !L2_BIT(inf, q)) skip[(s - 1) >> 3] |= (uint8_t)(1u << ((s - 1) & 7));
+    }
+}
+static int l2_move(uint32_t s, const uint8_t *skip0) {
+    uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8];
     uint32_t far; int dup, ok;
+    if (skip0) memcpy(skip, skip0, sizeof skip); else memset(skip, 0, sizeof skip);
     l2_held(inf);
     int old = irq_disable();
+    l2_only(inf, skip);
     const uint32_t pg = l2_page[s];
     uint32_t t = ~0u;
     if (l2s[s] && !l2_busy[s] && pg != 0xFFFF && !L2_BIT(inf, pg) && !(pg >= FK_BASE && fk_in[pg - FK_BASE])) t = l2_cheapest(inf, skip, &far, &dup);
@@ -439,8 +471,19 @@ static void l2_victim(void *dst) {
     if (pg == 0xFFFF || pg >= sizeof l2_of) return;
     l2_file(pg, dst);
 }
+/* the slots of this stage's pages read ahead, and l2_only (IRQs masked): not for the next one, the game wants the first of them first */
+static void l2_ahead(const uint8_t *inf, uint8_t skip[L2_MAX / 8]) {
+    memset(skip, 0, L2_MAX / 8);
+    for (uint32_t k = 0; k < FK_N; k++) {
+        const uint32_t s = l2_of[FK_BASE + k];
+        if (s && fk_ah[k] && fk_gen[k] == fk_now) skip[(s - 1) >> 3] |= (uint8_t)(1u << ((s - 1) & 7));
+    }
+    l2_only(inf, skip);
+}
 /* page `pg` (its bytes at src) into an L2 slot unless L2 has it or every slot's page is due sooner: 1 = in L2 now */
 static int l2_file(uint32_t pg, const void *src) {
+    uint8_t skip[L2_MAX / 8];
+    const int ah = pg >= FK_BASE && fk_ah[pg - FK_BASE];
     uint8_t inf[sizeof l2_of / 8];                        /* pages some frame holds now: their slots are spare copies, taken before
                                                            * any only copy (their next eviction files them again, 0.4 ms; a page
                                                            * refused here comes back from the disc, 130-370 ms) */
@@ -453,9 +496,13 @@ static int l2_file(uint32_t pg, const void *src) {
                                                           * also out of a victim slot (ph_trade), which texture pressure may free */
     else if (was) { irq_restore(old); return 1; }
     else {
-        s = l2_cheapest(inf, NULL, &far, &dup);
+        if (ah) l2_ahead(inf, skip);
+        s = l2_cheapest(inf, ah ? skip : NULL, &far, &dup);
         uint32_t d = l2_due(pg);                          /* nothing known: it ran a moment ago, so before those but the file pages */
-        if (s != ~0u && l2_page[s] != 0xFFFF && (d < 0x7FFEu ? d : 0x7FFEu) >= far) { s = ~0u; l2_refused++; }   /* not sooner */
+        if (ah) d = fk_ls[pg - FK_BASE] && !fk_pl[pg - FK_BASE] ? 0x7FFDu : ~0u - 1u;   /* read ahead: an empty slot or a spare copy's, else none; a page of
+                                                           * the stage's list: also that of a page behind the next tier (l2_ahead) */
+        else if (d > 0x7FFEu) d = 0x7FFEu;
+        if (s != ~0u && l2_page[s] != 0xFFFF && d >= far) { s = ~0u; l2_refused++; }   /* not sooner */
         else if (s != ~0u && l2_page[s] != 0xFFFF && dup) l2_dupt++;
     }
     if (s == ~0u) { irq_restore(old); return 0; }
@@ -530,17 +577,37 @@ void dc_cold_frame_put(void *dst, uint32_t key) {
  * A key's identity changes only while no slot holds it and no copy of it is running (fk_busy). */
 static struct { uint32_t sa, eo; } fkey[FK_N];
 static uint8_t fk_busy[FK_N];
-static uint32_t fk_hand, fk_hits, fk_miss, fk_puts, fk_ref;
+static uint32_t fk_hand, fk_hits, fk_miss, fk_puts, fk_ref, fk_nah, fk_uah;   /* .. read ahead, of these asked for later */
 static uint32_t fk_find(uint32_t sa, uint32_t eo) {      /* key index or FK_N; IRQs off */
     uint32_t k = 0;
     while (k < FK_N && !(fkey[k].sa == sa && fkey[k].eo == eo)) k++;
     return k;
 }
-int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) {
+static uint32_t fk_key(uint32_t sa, uint32_t eo) {        /* the page's key, else one no slot holds, oldest first (<= L2_MAX - L2_HEAD are held); IRQs off */
+    uint32_t k = fk_find(sa, eo);
+    for (uint32_t n = 0; k == FK_N && n < FK_N; n++) {
+        uint32_t c = fk_hand; fk_hand = fk_hand + 1 == FK_N ? 0 : fk_hand + 1;
+        if (l2_of[FK_BASE + c] || fk_busy[c]) continue;
+        k = c; fkey[k].sa = sa; fkey[k].eo = eo; fk_pl[k] = fk_ah[k] = 0; fk_ls[k] = fo_find(sa, eo) >= 0; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
+    }
+    return k;
+}
+/* game: 1 = the game touched the page, 0 = dc_vmem.c wants its bytes (the base of a delta) */
+int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst, int game) {
     if (!l2s[0] || !sa) return -1;
     int old = irq_disable();
-    uint32_t k = fk_find(sa, eo), rc = 1;
-    if (k < FK_N) { fk_busy[k]++; fk_gen[k] = fk_now; if (play_on) fk_pl[k] = 1; }
+    uint32_t k = game && play_on ? fk_key(sa, eo) : fk_find(sa, eo), rc = 1;   /* asked for in play: known from its first miss on */
+    if (k < FK_N) { fk_busy[k]++; fk_gen[k] = fk_now; }
+    if (game && play_on) {
+        uint32_t a = 0;
+        if (k < FK_N) {
+            const int ah = fk_ah[k] && l2_of[FK_BASE + k];
+            fk_pl[k] = fk_pl[k] || (l2_of[FK_BASE + k] && !ah) ? 2 : 1;   /* read ahead: this is the first ask, as if from the disc */
+            fk_ah[k] = 0; fk_uah += (uint32_t)ah;
+        }
+        while (a < fk_npl && !(fk_ask[a].sa == sa && fk_ask[a].eo == eo)) a++;
+        if (a == fk_npl && a < FK_MANY) { fk_ask[a].sa = sa; fk_ask[a].eo = eo; fk_npl++; }
+    }
     irq_restore(old);
     if (k < FK_N) {
         l2_note(FK_BASE + k);
@@ -550,21 +617,31 @@ int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) {
     if (rc) fk_miss++; else fk_hits++;
     return rc ? -1 : 0;
 }
+static int l2_room(uint32_t pg, int spare);
 void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
     if (!l2s[0] || !sa) return;
     int old = irq_disable();
-    uint32_t k = fk_find(sa, eo);
-    for (uint32_t n = 0; k == FK_N && n < FK_N; n++) {   /* a key no slot holds, oldest first (<= L2_MAX - L2_HEAD are held) */
-        uint32_t c = fk_hand; fk_hand = fk_hand + 1 == FK_N ? 0 : fk_hand + 1;
-        if (l2_of[FK_BASE + c] || fk_busy[c]) continue;
-        k = c; fkey[k].sa = sa; fkey[k].eo = eo; fk_pl[k] = 0; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
-    }
-    if (k < FK_N) fk_in[k] = 0;                           /* dropped (or read as the base of a delta): the slot is the only copy */
+    uint32_t k = fk_key(sa, eo);
+    if (k < FK_N) fk_in[k] = fk_ah[k] = 0;                /* dropped (or read as the base of a delta): the slot is the only copy */
     if (k == FK_N || fk_busy[k]) { irq_restore(old); return; }   /* busy: the interrupted thread is copying this page */
     fk_busy[k]++; fk_gen[k] = fk_now;
     irq_restore(old);
     if (l2_file(FK_BASE + k, src)) fk_puts++; else fk_ref++;
     old = irq_disable(); fk_busy[k]--; irq_restore(old);
+}
+/* a page nobody asked for yet (dc_vmem.c ra_pass). src NULL: is it worth a read, 1 = not held, and a slot that costs nothing (for a page of the stage's list: or little) is there. Else its bytes: 1 = filed */
+int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
+    if (!l2s[0] || !sa || !l2_room(0, fo_find(sa, eo) >= 0 ? 3 : 2)) return 0;
+    int old = irq_disable();
+    uint32_t k = src ? fk_key(sa, eo) : fk_find(sa, eo);
+    if (!src) { const int r = k == FK_N || !l2_of[FK_BASE + k]; irq_restore(old); return r; }
+    if (k == FK_N || fk_busy[k] || l2_of[FK_BASE + k]) { irq_restore(old); return 0; }
+    fk_busy[k]++; fk_gen[k] = fk_now; fk_in[k] = 0; fk_ah[k] = 1;
+    irq_restore(old);
+    const int ok = l2_file(FK_BASE + k, src);
+    old = irq_disable(); fk_busy[k]--; if (!ok) fk_ah[k] = 0; irq_restore(old);
+    fk_nah += (uint32_t)ok;
+    return ok;
 }
 /* does a slot hold the file page (1), so that its return needs no disc? in: 1 = an ANON frame holds its bytes now, 0 = none
  * does, -1 = no news (only asked) */
@@ -719,14 +796,16 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
     l2_count();
     return 1;
 }
-/* would page pg, not in L2, get a slot, and not that of a page worth as much; spare: only an empty slot or a spare copy's */
+/* would page pg, not in L2, get a slot, and not that of a page worth as much; spare: only an empty slot or a spare copy's (2: nor that of a page
+ * read ahead; 3: for a page of the stage's list, as l2_file takes one) */
 static int l2_room(uint32_t pg, int spare) {
-    uint8_t inf[sizeof l2_of / 8];
+    uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8];
     uint32_t far; int dup;
     l2_held(inf);
     int old = irq_disable();
-    const uint32_t s = l2_cheapest(inf, NULL, &far, &dup);
-    const int ok = s != ~0u && (spare ? far == ~0u : l2_due(pg) < far);
+    if (spare >= 2) l2_ahead(inf, skip);
+    const uint32_t s = l2_cheapest(inf, spare >= 2 ? skip : NULL, &far, &dup);
+    const int ok = s != ~0u && (spare == 3 ? far > 0x7FFDu : spare ? far == ~0u : l2_due(pg) < far);
     irq_restore(old);
     return ok;
 }
@@ -941,6 +1020,7 @@ extern unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max) __attribute__((
 extern int dc_overlay_contains(uint32_t a) __attribute__((weak));
 #define MODE_VA     0x0087099Cu
 #define MODE_ACTION 4u
+#define STAGE_VA    0x0087F7B0u
 #define NIGHT_VA    0x0087F7C4u
 #define MS_PTR_VA   0x00872CACu                               /* action mode object; +0x1C = its state word */
 #define MS_PLAY     8u
@@ -1062,8 +1142,19 @@ static int warm_still(uint32_t m) {
     uint32_t mp = game_word(MS_PTR_VA, &ok), ms = mp && ok ? game_word(mp + 0x1C, &ok) : 0;
     return ok && ms && ms < MS_PLAY;
 }
+static uint32_t fo_id = ~0u;                              /* the stage whose list is in place */
+static void list_stage(void) {
+    int ok;
+    const uint32_t id = game_word(STAGE_VA, &ok);
+    fo_id = ok ? id : ~0u;
+    if (dc_fo_stage) dc_fo_stage(fo_id);
+    int old = irq_disable();
+    for (uint32_t k = 0; k < FK_N; k++) fk_ls[k] = fo_find(fkey[k].sa, fkey[k].eo) >= 0;
+    irq_restore(old);
+}
 static void warm_load(uint32_t m) {                           /* m: the mode word */
-    fk_now++;                                                 /* the file pages of the last stage are ordinary slots now */
+    l2_phase(); fk_now++;                                     /* the file pages of the last stage are ordinary slots now */
+    if (m == MODE_ACTION) list_stage();
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
     for (uint32_t k = 0; k < warm_n && warm_still(m); k++) n += warm_touch(warm_pg + k);
@@ -1242,7 +1333,8 @@ static void play_watch(void) {
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0; warm_key = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
-        memset(fk_pl, 0, sizeof fk_pl);
+        list_stage();                                         /* the load's asks do not count */
+        l2_play_start();
 #ifndef DC_NOSTATS
         fp_stage = game_word(NIGHT_VA - 0x14, &ok);           /* CGameSetting: the stage id */
         sl.u0 = game_word(SL_UPD_VA, &ok); sl.on = 1;
@@ -1311,7 +1403,7 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu, over spare copies %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, moved %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu | sum bad l2 %lu disc %lu\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu, over spare copies %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, moved %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu, read ahead %lu used %lu | sum bad l2 %lu disc %lu\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_victims,
@@ -1319,7 +1411,7 @@ static void *rate_reporter(void *a) {
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
                    (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_span, (unsigned long)l2_floor_hits, (unsigned long)l2_moved,
                    (unsigned long)(l2_keep >> 10), (unsigned long)(l2_keep_max >> 10), (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",
-                   (unsigned long)fk_hits, (unsigned long)fk_miss, (unsigned long)fk_puts, (unsigned long)fk_ref, (unsigned long)l2_bad_r, (unsigned long)pg_bad);
+                   (unsigned long)fk_hits, (unsigned long)fk_miss, (unsigned long)fk_puts, (unsigned long)fk_ref, (unsigned long)fk_nah, (unsigned long)fk_uah, (unsigned long)l2_bad_r, (unsigned long)pg_bad);
             l2_nv_min = l2_nv_max = l2_nv; l2_keep_max = l2_keep;
             last = n;
         }
