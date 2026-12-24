@@ -387,6 +387,17 @@ Calls an update, Dragon Road / night / tutorial: func_001F7B00 633 / 460 / 240 -
 205 / 213 / 104 -> 0, func_001F3360 (ray filter thunk) 142 / 328 / 155 -> 0. The gain of the shortcuts alone was not measured apart.
 Memory: KOS low water 81 -> 78 KiB. Default dev build (PROF=0) pads Dragon Road, night 0x3C, tutorial: PASS, no PVR-GUARD, FAULT or HANG. Not run on a console.
 
+## Function order for the console disc tree (hw-order-d16 on hw-c16 45c730a86; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | old order (median) | new order (median) | change | compared |
+|---|---|---|---|---|
+| Dragon Road, run | 74.9 | 72.0 | **-4.17 +- 1.27** (mean -3.40 +- 1.78; I-cache -2.84, D-cache -2.27) | median of 285 pairs of equal game state, shift 13 |
+| night 0x3C, run | 61.4 | 55.6 | **-5.61 +- 0.44** (I-cache -2.68, D-cache -2.65) | median of 58 pairs of equal state |
+| tutorial, run | 52.2 | 48.2 | **-4.0** | medians of 148 updates, not paired (no equal states) |
+
+One run per side, searched on these same scenes. Simulator, all windows: 1,142,452 -> 945,412 instruction misses. The second search (step 5) took I misses + D cost of the
+relinked program from 2,361,366 to 2,295,020 (-2.8 %), about 1 ms of a Dragon Road update by the share of cache misses in it (estimate). cold_head_check: page 20.64 of 22.
+0 PVR-GUARD, FAULT, HANG. Not run on a console.
+
 ## Function order of the merged tree (hw-order-c16 on hw-c16 843787c2e; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | old order (median) | new order (median) | change | compared |
 |---|---|---|---|---|
