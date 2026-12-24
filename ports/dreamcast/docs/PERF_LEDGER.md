@@ -844,3 +844,53 @@ CHNn's base is the same disc with `gs_pvr_ce_wary` poked to 1000000 (old close p
 and 0x4E with the pause menu. The two DR windows cover different parts of the run (fewer standing updates in the second): compare the medians. The phase estimate (render time R, first spill at 14 % of
 the update) for a console at some 135 ms busy: 0 ms at R 13 to 20, 2.5 ms at R 24 from the late close; what the full pool cost there is not known (photos of disc 15a
 have P in one sum, 6 to 18 ms an update, TA DMA waits included). At 45 ms busy: 8 to 19 ms. Not measured on a console.
+
+## game: other, split by subsystem (2026-12-24): closed, no broad saving
+
+Estimates from the t18 recordings (older than hw-prep2), nothing built. Without the misfiled CRI sound and HUD helpers the group is 6.2 / 7.4 / 5.5 ms (DR / EGB / TUT): player 1.0 in 666 functions, effects 0.5 / 1.7 / 0.5, soft float and maths 0.6, task walk and messages 0.5 / 0.4 / 0.3, gimmicks 0.5 in 524 functions, NN motion wrappers 0.5; the rest is flat. Exact savings add up to about 0.5 ms in DR and 0.9 in EGB (bar: 1.5 in both). Best single ones: a distance bound for the switch boxes (func_00363200, 0.06 / 0.17), the player parameter lookup (func_00167170, 0.08 / 0.08). Player, gimmick and NN code was not read function by function.
+
+## Ready strip lists for static packets (2026-12-24): closed before a build
+
+Idea: records made at build time replace the DMA walk, the GIF parse and the VU1 glue of rigid meshes. From the op1 traces (3 updates, x 1.14; approximate, booked to the next draw or upload), with all of that free: 2.3 / 2.9 / 3.5 ms (DR / EGB / CHNn), below the 3 ms asked for in DR and EGB before the new path costs anything. With header build and strip set-up replaced as well, hw-onepath's replay model needs at most 130 lines of code a mesh and 80 % hits; hw-onepath reached 188 and 74.5 %, and its two largest named misses (alpha-table punch-through, short of TA chunks) are not learning problems.
+
+Chain + GIF / glue by trigger, DR / EGB / CHNn: rigid meshes 0.93+1.33 / 1.27+1.65 / 1.62+1.86; stretches that end at a texture upload (257 / 202 / 291 an update; mostly 2D vertices and GIF work before it, not the uploads themselves, see below) 1.25+0.30 / 0.88+0.35 / 0.95+0.35; 2D and HUD 0.88+0.07 / 0.61+0.36 / 0.70+0.23; effects 0.10+0.19 / 0.50+3.43 / 0.17+0.36 (EGB: translated programs and kernel batches, the ground of hw-gif). Not measured: the share of packets whose words stay equal.
+
+## Texture uploads left out or put off (2026-12-24): closed before a build
+
+Uploads from call to return, hw-upl included (op1 traces, x 1.14): 2.38 / 2.51 / 2.75 ms (DR / EGB / CHNn), plus at most 0.2 in the walk; this holds most of table-c18's "texture upload, views". Known by address 156 / 146 / 180 calls, found by content 97 / 53 / 108, new 3 each. The rest is the swap itself: nearly every packet covers another texture's address. func_00528A10 binds a model's whole list before the meshes are culled, so a hook cannot know what is used. Waking each texture only when a draw looks it up: about 1.2 / 1.1 / 1.2 ms net (estimate; bar 1.5) and it needs exact order against 2D uploads and render targets.
+
+## hw-night3 (2026-12-24): HUD draw, and two ideas for the night fight closed (base 903ea960f; Deck, model core flycast-model-keep2, PROF=1, one run each)
+The CSD cast draw 0x28C2D0 / 0x28C400 / 0x28CA20 / 0x525760 is native C (dc_csddraw.c); the quads that follow each other in its packets, each under a tag of its own, are
+sent in one pass (gs_pvr.c quad_run). The packet is not kept: it is built every update, so no copy, no dirty tracking, nothing to go stale when the HUD updates out of turn.
+
+| ms/update, B - A | median | mean | pairs |
+|---|---|---|---|
+| DR, busy | -0.79 +-0.19 | -1.40 +-0.69 | 283 of 283 overlapping updates, state and vertices bit-equal |
+| DR, game thread | -0.54 +-0.09 | -0.78 +-0.39 | |
+| 0x37 fight, whole update | not comparable: no two updates in the same state. Busy 85.7 -> 88.7 with 4.6 % more vertices and 1.05 more code paging; single runs | | 0 |
+
+Self time of the functions of the HUD path (cast draw, GIF side of its quads): DR 2.41 -> 1.84, fight 3.46 -> 2.48. This part does not depend on pairs, but on how much HUD the fight showed.
+Placement matters as much as the code: with the new functions put in the place of longer ones, some 50 hot functions behind them moved by 0x80 to 0x134 and DR gained only
+-0.42 +-0.15. text_order.txt now fills the hole of 0x525A30 to the line; put_const, skin_all and near_batch still cost some 0.1 each more than in the base.
+Closed, enemies at rest (reuse of the character proxy 0x20F470): a counter on 0x2106B0 found the position bit-equal to the last update in 0 of 1283 enemy calls of the fight.
+Closed, Werehog ray memo: estimate 0.2 in the fight, up to 0.9 on 0x3C, under 1 ms; not built.
+
+## hw-uv (2026-12-24): float-uv scenery as native strips (converter only; docs/VU1.md "Native strips")
+Discs PROF=0 with the same ELF (hw-c18 ea37a7c31), only ONEPS2.AFS differs (sno-nm1-v8 / v9); core flycast-model-keep2, frame skip off, 60 updates from 200 fields after the
+stick is pushed, one run each. Updates paired by their number since the end of the load. ms per update:
+
+| stage | pairs | before | after | difference | vertices before / after |
+|---|---|---|---|---|---|
+| 171 (0x54) | 53 | 66.8 | 63.8 | -3.0 +-1.0 | 16,282 / 16,281 |
+| 174 (0x57, Egg Dragoon) | 35 | 292.0 | 162.7 | -129 +-7 (single pairs -89 to -174) | 19,423 / 14,843 |
+
+174 is not a like-for-like pair: the stick was pushed 17 updates apart. Per 1,000 vertices it is 14.9 -> 10.9 ms (-78 ms at 19,400 vertices), the cautious end, since strips leave out
+parts outside the view. Most of it is not the kernel but the clipping of strips that cross the near plane, which the kernels hand on one by one (sd_near 299 -> 7 calls an update,
+lib_path 21.5 -> 0.7 ms, sd_d8dd38e2 1,012 -> 109 calls); a cost estimate from vertices x kernel cycles (-32 ms) misses it. Disc data: AFS 206,440,448 -> 206,376,960 bytes.
+154 (0x4B) not measured: that stage does not finish loading on the disc before either.
+
+## More SH4ZAM-style vector code (2026-12-24): closed, about 0.3 / 0.3 / 0.9 ms (DR / EGB / 0x4E)
+
+By reading and tables, nothing built (the 0x4E table is an older guard build). Possible, of the cost now: dc_skin_n 25 -> 21 cycles a vertex 0.10 / 0.10 / 0.24; dc_skin_p with FSRRA for the divide 0.08 / 0.08 / 0.19; `planes` with FIPR and FSRRA 0.05 / 0.04 / 0.3; sphere culling 0.09 / 0.08 / 0.13. Game code (65 functions with FP work, 4.1 / 3.9 / 6.5 ms) must stay bit-equal: FTRV, FIPR, FMAC, FSRRA and FSCA round differently, so only paired moves, order and FSQRT are allowed, a guess of 0.25 / 0.25 / 0.4 spread thin.
+
+hw-zam at stage 105: busy 63.3 -> 51.4 ms (74 pairs by random state, none bit-equal; the base holds the bones-per-slice loss).

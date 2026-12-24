@@ -14,6 +14,8 @@ built once, at build time, and takes the place of the codes:
 Strips are stitched into batches of up to 26 vertices (groups; tiny strips apart from large ones): the strips' vertices one after another, none added,
 none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC bit on its first two vertices), so the
 same triangles are drawn in the same order.
+Prelit vertex lists with float uvs (flags 6) become flags 0xA lists, the form of all other stage meshes, where every strip fits s16 uv / 4096 (short_uv): the
+game's own table then picks c7a466da / 6acba9e3, the same programs but for that division, in place of d8dd38e2 / c515657b.
 A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  The model file is
 compacted (packets are 16-byte aligned, nothing else moves relative to its neighbours) and every pointer in its NOF0
 list, the chunk sizes and the header offsets follow, so the original loader and draw code read it unchanged.
@@ -94,6 +96,21 @@ def records(p, c, t):
         o += [t[4 * i:4 * i + 4], p[12 * i:12 * i + 12], bytes((b, g, r, a))]
     return b''.join(o)
 
+def short_uv(data, strips, repeat):
+    """V2-32 uvs -> (data with their V2-16 form behind it, strips that point there); None: a strip that does not fit.  Error <= 1 / 8192.
+    repeat: the texture repeats both ways, so a strip may move by whole textures"""
+    o = []; e = len(data) // 4; r = []
+    for n, p, c, t in strips:
+        uv = struct.unpack_from('<%df' % (2 * n), data, 4 * t); q = [0] * (2 * n)
+        for k in (0, 1):
+            x = uv[k::2]
+            if not all(map(math.isfinite, x)): return None
+            d = math.floor((min(x) + max(x)) / 2 + 0.5) if max(map(abs, x)) > 7.99 and repeat else 0
+            q[k::2] = [int(math.floor((y - d) * 4096 + 0.5)) for y in x]
+        if min(q) < -32768 or max(q) > 32767: return None
+        o.append(struct.pack('<%dh' % (2 * n), *q)); r.append((n, p, c, e)); e += n
+    return data + b''.join(o), r
+
 def lit(p, c, t, fmt):
     """streams (positions, normals, uvs) -> DC_NM1_LIT records: s16 uv / 4096 (UV11: / 2048), position, s16 normal / 32767, 0.  V3-16 normals and
     V2-16 uvs (N16 UV16: the program divides both by 4096) stay as they are"""
@@ -163,18 +180,22 @@ def skin(data, bone1, color=0):
     struct.pack_into('<I', b, 4, len(b) // 4)
     return bytes(b)
 
-def packet(data, flags=0):
-    """VIF1 mesh packet of a vertex list with these flags -> NM1 packet (bytes), None = not one"""
+def packet(data, flags=0, repeat=False):
+    """VIF1 mesh packet of a vertex list with these flags -> NM1 packet (bytes), None = not one.  A flags 6 list whose packet comes back with DC_NM1_TA
+    is a flags 0xA list from then on"""
     if flags in (0x11, 0x31, 0x12, 0x32): return skin(data, flags & 0x20, flags & 2)
     w = struct.unpack('<%dI' % (len(data) // 4), data)
     r = parse(w)
     if r is None: return None
     fmt, strips = r
+    col = lambda s: data[4 * s[2]:4 * s[2] + (6 * s[0] if fmt & N16 else 4 * s[0] if fmt & COL_USN else 12 * s[0])]   # (without V3-16's padding)
+    if flags == 6 and fmt == COL_USN and max(max(col(s)[3::4]) for s in strips) <= 0x80:
+        r = short_uv(data, strips, repeat)
+        if r: (data, strips), fmt = r, COL_USN | UV16
     pos = lambda s: [struct.unpack_from('<3f', data, 4 * (s[1] + 3 * i)) for i in range(s[0])]
     if not all(math.isfinite(x) for s in strips for p in pos(s) for x in p): return None
     gs = groups(strips, fmt, [dist(p, box(p)[0]) for p in map(pos, strips)])
     if len(gs) > 0xFFFF: return None
-    col = lambda s: data[4 * s[2]:4 * s[2] + (6 * s[0] if fmt & N16 else 4 * (s[3] - 1 - s[2]))]   # (without V3-16's padding)
     if fmt == COL_USN | UV16 and max(max(col(s)[3::4]) for s in strips) <= 0x80: fmt |= TA
     if fmt == SHAPE_L | N16 | UV16: fmt |= LIT
     elif fmt == SHAPE_L:                                   # unit normals (the exporter's), uvs within +-16
@@ -225,11 +246,17 @@ def convert(b, name=''):
     op, on = ch[b'NSOB']; np_, nn = ch[b'NOF0']
     obj = u(op + 8) + B
     nvtx, pvtx = u(obj + 24), u(obj + 28)
+    clamped = set()                                       # vertex lists drawn with a texture that does not repeat (material + 0x54), or with two
+    for i in range(u(obj + 56)):
+        ss = u(obj + 60) + B + 20 * i
+        for k in range(u(ss + 4)):
+            ms = u(ss + 8) + B + 36 * k; mt = u(obj + 20) + B + 8 * u(ms + 24)
+            if u(mt) & 0x800 or u(u(mt + 4) + B + 0x54) & 0xFFFF: clamped.add(u(ms + 28))
     rep = []                                              # (file offset, old bytes, new packet, vertex list)
     for i in range(nvtx):
         vl = u(pvtx + B + 8 * i + 4) + B
         qwc, pk = u(vl + 4), u(vl + 8) + B
-        r = packet(b[pk:pk + 16 * qwc], u(vl))
+        r = packet(b[pk:pk + 16 * qwc], u(vl), i not in clamped)
         if r is None: continue
         if pk < op + 8 or pk + 16 * qwc > op + 8 + on or pk & 15: raise ValueError('nm1: %s: packet %d' % (name, i))
         rep.append((pk, 16 * qwc, r, vl))
@@ -245,7 +272,9 @@ def convert(b, name=''):
         if k < len(rep) and rep[k][0] < o: raise ValueError('nm1: %s: pointer into a mesh packet' % name)
         return o - d
     s = bytearray(b)
-    for pk, sz, r, vl in rep: struct.pack_into('<I', s, vl + 4, len(r) // 16)
+    for pk, sz, r, vl in rep:
+        struct.pack_into('<I', s, vl + 4, len(r) // 16)
+        if u(vl) == 6 and struct.unpack_from('<I', r, 8)[0] >> 16 & TA: struct.pack_into('<I', s, vl, 0xA)
     cnt = u(np_ + 8); ofs = struct.unpack_from('<%dI' % cnt, b, np_ + 16)
     for k, o in enumerate(ofs):
         t = u(o + B)

@@ -71,6 +71,7 @@ build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_
 # native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
 build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee   # flags of the translated units
 build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
@@ -149,6 +150,7 @@ GAME_WRAPS += func_0047DB50 func_0047DB40 func_00453DA0   # options 'Frame Skip'
 GAME_WRAPS += func_0040E680 CPadInfo_SqDispatch0031C860   # cutscene skip on Start (movie first viewing; talk fast-forward): src/platform/dc_cutskip.c
 GAME_WRAPS += func_0066E500   # scePadRead: tells the pad server what the game has seen (button latch): src/platform/dc_padread.c, dc_padlatch.h
 GAME_WRAPS += func_001F5A30 SquirrelObject_CompileScript   # script object left unwritten by a failed script: null object (func_001F5920 is a link-script alias): src/platform/dc_sqresult.c
+GAME_WRAPS += func_00500E10   # the game's vblank wait, unchanged: timed for Auto frame skip (src/pvr/dc_gfx_policy.c)
 GAME_WRAPS += func_00534AB0 func_00535080   # texture upload packet written: no longer known by its address: src/platform/dc_uplpk.c
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
@@ -205,6 +207,8 @@ GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_00518
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
+# the cast draw below the walk 0x28C0A0 (src/platform/dc_csddraw.c, host test th-csddraw): texlist state, batch change, quads
+GAME_WRAPS += func_0028C2D0 func_0028C400 func_0028CA20 func_00525760
 GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
 # ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078,
@@ -499,6 +503,9 @@ test-host: th-padlatch
 # Options 'Frame Skip' row (src/platform/dc_fskip_menu.c): one step per Left / Right tap, however short
 th-fskiptap: ; sh tests/input/test_fskip_tap.sh
 test-host: th-fskiptap
+# Auto frame skip (src/pvr/dc_gfx_policy.c): the game's vblank wait is not work
+th-fskipauto: ; sh tests/pvr/test_fskip_auto.sh
+test-host: th-fskipauto
 # CRI ring chunk queue (src/platform/dc_rna.c): full queue, no chunk lost
 th-rnafull: ; sh tests/aica/host_rna_full.sh
 test-host: th-rnafull
@@ -567,6 +574,12 @@ test-host: th-displist
 # CSD cast draw 0028A380 (src/platform/dc_csdfast.c) == the translated original
 th-csdplace: ; sh tests/asm_c/test_csdplace.sh
 test-host: th-csdplace
+# CSD cast draw 0028C2D0 / 0028C400 / 0028CA20 / 00525760 (src/platform/dc_csddraw.c) == the translated walk 0028C0A0
+th-csddraw: ; sh tests/asm_c/test_csddraw.sh
+test-host: th-csddraw
+# 2D quads of the GIF parser (src/pvr/gs_pvr.c quad_run) == packed_fast, quad by quad
+th-quadrun: ; sh tests/pvr/quad_run.sh
+test-host: th-quadrun
 th-bits: ; mkdir -p build && cc -O2 -o build/bits_host tests/mem/bits_host.c && build/bits_host   # src/platform/dc_bits.c
 test-host: th-bits
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c) == the translated original

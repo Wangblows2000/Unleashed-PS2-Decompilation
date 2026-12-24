@@ -160,7 +160,7 @@ static uint32_t tdep; static uint64_t tsub[8];   /* nested draws: elapsed time o
  * once (fs_pend cleared); an empty one (the second DISPFB write) changes nothing.
  * Auto: the smallest N (1..FS_AUTO_MAX) whose predicted mean update time (drawn + (N-1) skipped) / N is <=
  * FS_AUTO_TARGET_US, from running means of the window times by the content they carry (one window per cycle runs the
- * drawn frame's GS work: fs_td; the others fs_ts). */
+ * drawn frame's GS work: fs_td; the others fs_ts), less the time in the game's vblank wait. */
 #define FS_AUTO_MAX 8               /* b189: 6 -> 8 */
 #define FS_AUTO_TARGET_US 33000u    /* b189: aim the game update rate at 30 Hz (was 70 ms): skip rendering more often */
 int dc_fskip_mode = -1;
@@ -173,10 +173,20 @@ static int fs_now;                       /* the frame being built is skipped */
 static int fs_pend;                      /* the last counted frame was skipped: its packets run in the next window */
 static uint32_t fs_calls, fs_phase, fs_n = 1, fs_td, fs_ts;   /* fs_td/fs_ts: mean drawn / skipped frame time, us */
 static uint64_t fs_t0;
+static uint32_t fs_held;                 /* us of this window spent in the game's vblank wait */
 static uint32_t fs_auto_n(void) {
     uint32_t td = fs_td, ts = fs_ts ? fs_ts : fs_td / 3;
     for (uint32_t n = 1; n < FS_AUTO_MAX; n++) if (td + (n - 1) * ts <= n * FS_AUTO_TARGET_US) return n;
     return FS_AUTO_MAX;
+}
+/* The game's own vblank wait (once an update, before the flip): until 60 / hz fields have passed since the last update, two in play
+ * (hz 30), one on the title and in menus. Not work: with it in the means an update held to two fields (33.4 ms) missed the 33.0 ms
+ * target however short it was, and so did every skipped one: Auto drew one picture in FS_AUTO_MAX where all of them fit. */
+extern void __real_func_00500E10(uint32_t self);
+void __wrap_func_00500E10(uint32_t self) {
+    const uint64_t t = dc_perf_clock();
+    __real_func_00500E10(self);
+    fs_held += (uint32_t)(dc_perf_clock() - t);
 }
 extern void dc_perf_slow(uint64_t t) __attribute__((weak));   /* src/prof/dc_hud.c: what a slow update waited for (dev builds) */
 int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its GS work is a skipped frame's (dropped) */
@@ -191,10 +201,11 @@ int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its
     const uint64_t t = dc_perf_clock();
     if (fs_t0) {
         uint32_t dt = (uint32_t)(t - fs_t0); if (dt > 1000000u) dt = 1000000u;
-        if (r) fs_ts = fs_ts ? (fs_ts * 7 + dt) / 8 : dt; else fs_td = fs_td ? (fs_td * 7 + dt) / 8 : dt;
+        const uint32_t w = dt > fs_held ? dt - fs_held : 1;   /* its work */
+        if (r) fs_ts = fs_ts ? (fs_ts * 7 + w) / 8 : w; else fs_td = fs_td ? (fs_td * 7 + w) / 8 : w;
         dc_perf_update(dt);                  /* perf line: ms per game update (src/prof/dc_hud.c) */
     }
-    fs_t0 = t;
+    fs_t0 = t; fs_held = 0;
     if (dc_perf_slow) dc_perf_slow(t);
     if (dc_prof_stk_report) {            /* PROF builds: update counter for tools/prof/bench.py (u = game updates since boot; the tool rebases to the countdown end) */
         static uint32_t bu;
