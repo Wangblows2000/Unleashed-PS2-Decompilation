@@ -561,6 +561,19 @@ Translated + decomp: issue 3.30, latency 1.34, I 3.49, D 2.60 (Dragon Road). Nat
 
 No kind that can be built reaches 1 ms. fmac / fipr / ftrv change results (rounding) and are not counted.
 
+**Same code run together** (replay of the op1 traces through an 8 KiB direct-mapped I-cache, 3 updates, raw ms of I-stall an update, Dragon Road / Egg Base; call tree rebuilt
+from the trace, 3 % of the runs could not be placed). All misses 13.7 / 19.3; every line missed once an update: 1.1 / 1.3. Game code 5.6 / 7.1, once: 0.8 / 0.9.
+
+| order | draw walk 0xDEB10 (1.32 / 2.52 now) | task walk 0xE48A0 (3.59 / 4.04 now) |
+|---|---|---|
+| objects sorted by class | -0.08 / -0.11 | -0.26 / -0.21 |
+| phases over all objects, split at the first call level | -0.14 / -0.15 | -0.34 / -0.31 |
+| the same, three levels deep | -0.48 / -0.53 | -0.61 / -0.80 |
+| every function once for all objects (not possible, bound) | -1.18 / -2.34 | -2.97 / -3.40 |
+
+The misses are made inside one object's own calls, so another order of objects or coarse phases does not remove them. Renderer: all `build_state` calls together -1.42 / -1.45,
+which is what the kept states of hw-onepath aim at; do not count it twice.
+
 ## Cache simulator (hw-icache 2026-12-22)
 Flycast charges nothing for cache misses, uncached reads or bus occupancy, so its milliseconds hide most of a console frame.
 The fork branch `hw-cachesim` (clone `~/src/flycast-cachesim`, `core/hw/sh4/cachesim.cpp`) runs short windows in the
