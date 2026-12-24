@@ -894,3 +894,14 @@ lib_path 21.5 -> 0.7 ms, sd_d8dd38e2 1,012 -> 109 calls); a cost estimate from v
 By reading and tables, nothing built (the 0x4E table is an older guard build). Possible, of the cost now: dc_skin_n 25 -> 21 cycles a vertex 0.10 / 0.10 / 0.24; dc_skin_p with FSRRA for the divide 0.08 / 0.08 / 0.19; `planes` with FIPR and FSRRA 0.05 / 0.04 / 0.3; sphere culling 0.09 / 0.08 / 0.13. Game code (65 functions with FP work, 4.1 / 3.9 / 6.5 ms) must stay bit-equal: FTRV, FIPR, FMAC, FSRRA and FSCA round differently, so only paired moves, order and FSQRT are allowed, a guess of 0.25 / 0.25 / 0.4 spread thin.
 
 hw-zam at stage 105: busy 63.3 -> 51.4 ms (74 pairs by random state, none bit-equal; the base holds the bones-per-slice loss).
+
+## hw-far2d (2026-12-24): the Werehog radar visible again, CPU cost (af716adbb against 0b029e3fa; Deck, PROF=0 NOSTATS=1, console cost model, one run each)
+
+| scene | pairs | busy before -> after, ms per update | mean +- 2 s.e. | median (95 %) | game thread, mean |
+|---|---|---|---|---|---|
+| 0x42 CHN night | 148 of 148 | 50.74 -> 50.81 | +0.07 +- 0.23 | -0.07 +- 0.06 | -0.06 +- 0.11 |
+| 0x18 Dragon Road day | 298 of 298 | 55.01 -> 54.94 | -0.07 +- 0.16 | +0.04 +- 0.07 | -0.09 +- 0.11 |
+
+No measurable cost: the radar was drawn and sent before as well, only hidden by depth. Pairs by equal random state (`ab.py --state`, shift 0); no update has bit-equal vertices, as the clear quad's depth changed; vertex counts are equal in every
+Dragon Road update. PVR fill of the now visible radar (about 11,000 pixels) is not in these figures and not measured. The same ELF run twice gives 0.00 ms in all 148 pairs, so one run a side is enough. A first pair was void: make in a Deck tree that
+goes back to an older commit keeps the newer objects (the source comes back with its old time). Compare the md5 of the two ELFs before the runs.
