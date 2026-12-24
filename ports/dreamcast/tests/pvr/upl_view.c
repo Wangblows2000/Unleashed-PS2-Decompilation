@@ -6,7 +6,7 @@
  *     grep -v '^#define \(UPL_MAX\|VIEW_MAX\|RS_N\|ZMIN\) \|^_Static_assert(sizeof(upl_t)' > build-rh/upl_view_tex.inc
  *   sed -n '/^static void gif_layout/,/^}/p' src/pvr/gs_pvr.c > build-rh/upl_view_gif.inc
  *   cc -O2 -w -no-pie -fno-strict-aliasing -Ibuild-rh -Isrc/pvr -Isrc/platform tests/pvr/upl_view.c -o build-rh/upl_view && build-rh/upl_view [seed] [ops]
- * Exit 0: all as expected. Run it also with -DVIEW_MAX=32 and 64 (view table full), -DGS_PVR_RUN_CHECK=1 (the self-check of
+ * Exit 0: all as expected. Run it also with -DCALM=1, -DVIEW_MAX=32 and 64 (view table full), -DGS_PVR_RUN_CHECK=1 (the self-check of
  * gs_pvr_runchk.h must agree with the oracle). */
 #define _GNU_SOURCE
 #include <stdint.h>
@@ -26,6 +26,9 @@
 #endif
 #ifndef RS_N
 #define RS_N 176u
+#endif
+#ifndef CALM   /* 1: fewer flips, loads and bases: most packets known, most textures found by tex_view's note */
+#define CALM 0
 #endif
 #define ZMIN 1e-8f
 #define TA_NCHUNKS 4
@@ -166,8 +169,7 @@ static void packet(int a,int p){ asset*X=&A[a]; if(!(X->built>>p&1)) build(X,a,p
   for(int i=0;i<X->ntr;i++){ uint32_t b=X->pd[p][i]; if(dt_on&&b<dt_at+40&&dt_at<b+X->blocks[i]) dt_on=0; m_cut(b,b+X->blocks[i],0); M[nm].b0=b;M[nm].b1=b+X->blocks[i];M[nm].a=a;M[nm].k=i;M[nm].snap=*X;if(i&&X->other>>p&1)M[nm].snap.kind=K_T8NC;nm++; } }
 static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp,unsigned csa){
   view_t *V; unsigned cpsm=0; ndraw++; int unit=-3; uint32_t vf0=S.vram_fail, vs0=S.vram_short;
-  if(psm==0x13){ int ci=clut_upl(cbp,cpsm); V=ci<0?NULL:view_get(tbp0,psm,tw,th,1,cbp,csa,cpsm,upl[ci].seq); }
-  else { V=view_get(tbp0,psm,tw,th,0,0,0,0,0); if(!V&&view_t4baked){ int ci=clut_upl(cbp,cpsm); V=ci<0?NULL:view_get(tbp0,psm,tw,th,1,cbp,csa,cpsm,upl[ci].seq); } }
+  V=tex_view(tbp0|(uint64_t)psm<<20|(uint64_t)tw<<26|(uint64_t)th<<30|(uint64_t)cbp<<37|(uint64_t)cpsm<<51|(uint64_t)csa<<56|(uint64_t)!rnd(8)<<34);
   if(V&&V->pal){ unit=pal_bind(cbp,csa,cpsm,V->pal==8?256:16); if(unit<0) V=NULL; else { V->alpha=1; V->fmt=unit; } }
   if(dt_on&&tbp0==dt_at&&psm!=0x13){ if(!V||!V->dt) wrong("movie not drawn",tbp0); return; }
   if(V&&V->dt){ wrong("movie drawn",tbp0); return; }
@@ -195,7 +197,7 @@ static void inv(void){
   if(lv!=view_live) die("view_live"); if(nus!=nm&&!(warned[0]&16)) die("table size");
   uint32_t vt=0; for(int i=0;i<UPL_MAX;i++) vt+=upl[i].vbytes; for(int j=0;j<npark;j++) vt+=park[j].b32*32; if(vt!=vram_tex) die("vram_tex"); if(vt+vram_zq!=VRAMSZ-vfreeb) {printf("vt %u zq %u used %u nzq %d\n",vt,vram_zq,VRAMSZ-vfreeb,nzq);die("vram leak");}; }
 static void flip(void){ flips+=rnd(4)?1:rnd(3); fc_snap[frame_no&7]=flips; frame_no++; park_age(); zq_reap(); uint32_t r=retired(); int n=0; for(int i=0;i<nfl;i++) if(fl[i].fr>r) fl[n++]=fl[i]; nfl=n; }
-int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; int nbase=10, ids=80;
+int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; int nbase=CALM?5:10, ids=80;
   lo=mmap((void*)0x08000000,1<<21,3,MAP_SHARED|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0); if(lo!=MAP_FAILED&&mremap(lo,0,1<<21,MREMAP_MAYMOVE|MREMAP_FIXED,(void*)0x88000000ul)==MAP_FAILED) return 9; vram=mmap(0,VRAMSZ+65536,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_32BIT,-1,0); if(lo==MAP_FAILED||vram==MAP_FAILED) return 9;
   static uint32_t pb_[NA][8][80] __attribute__((aligned(16))); for(int i=0;i<VIEW_MAX;i++) views[i].upl=-1;
   for(int a=0;a<NA;a++){ A[a].leaf=lo+a*16384; for(int i=0;i<8192;i++) A[a].leaf[8192+i]=(uint8_t)(i*7+(i>>8)*31+a*13+0x55); mk(a,1+rnd(ids)); for(int p=0;p<8;p++) A[a].pkt[p]=pb_[a][p]; }
@@ -204,12 +206,12 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
   for(int a=0;a<NA;a++) SETP(a)
   int win=0; static dc_tex dt={(void*)64,3u<<27,512,256,0,0}; int bound=0;
   for(long o=0;o<ops;o++){ uint32_t w=rnd(100);
-    if(w<45){ int a=(win+rnd(24))%NA; packet(a,rnd(rnd(3)?2:8)); if(rnd(3)){ int m=nm-1; if(m>=0){ asset*X=&M[m].snap; int t=X->ntr==2&&X->kind!=K_BAND; uint32_t tb=M[m].b0, cb=tb; if(X->kind==K_BAND) tb=M[m-1].b0; else if(t) cb=M[m-1].b0; draw(tb,X->psmt,X->tw,X->th,cb,X->kind==K_PAL8&&!rnd(4)?rnd(3):0); } } }
+    if(w<45){ int a=(win+rnd(CALM?12:24))%NA; packet(a,rnd(rnd(3)?2:8)); if(rnd(3)){ int m=nm-1; if(m>=0){ asset*X=&M[m].snap; int t=X->ntr==2&&X->kind!=K_BAND; uint32_t tb=M[m].b0, cb=tb; if(X->kind==K_BAND) tb=M[m-1].b0; else if(t) cb=M[m-1].b0; draw(tb,X->psmt,X->tw,X->th,cb,X->kind==K_PAL8&&!rnd(4)?rnd(3):0); } } }
     else if(w<85){ if(nm){ int m=rnd(nm),k=rnd(nm); asset*X=&M[m].snap; draw(rnd(20)?M[m].b0:M[m].b0+rnd(4),rnd(20)?X->psmt:0x13,X->tw-(rnd(20)==0),X->th,M[k].b0,rnd(8)?0:rnd(4)); } }
     else if(w<92) dc_dma_chain_serial++;
     else if(w<93) { dc_dma_chain_serial++; if(rnd(3)) patch(rnd(NA),rnd(8)); else reword((win+rnd(24))%NA,rnd(2)); }
-    else if(w<97) { dc_dma_chain_serial++; flip(); if(!rnd(6)) win=rnd(NA); }
-    else if(w==97){ dc_dma_chain_serial++; int same=rnd(2), a=same?(win+rnd(24))%NA:rnd(NA); const asset O=A[a];   /* leaf freed, another loaded there */
+    else if(w<97) { dc_dma_chain_serial++; if(CALM&&rnd(8)) continue; flip(); if(!rnd(6)) win=rnd(NA); }
+    else if(w==97){ dc_dma_chain_serial++; if(CALM&&rnd(4)) continue; int same=rnd(2), a=same?(win+rnd(24))%NA:rnd(NA); const asset O=A[a];   /* leaf freed, another loaded there */
       int t=0; do mk(a,1+rnd(ids)); while(same&&t++<200&&(A[a].id==O.id||A[a].kind!=O.kind||A[a].ntr!=O.ntr||memcmp(A[a].rrw,O.rrw,sizeof O.rrw)||memcmp(A[a].rrh,O.rrh,sizeof O.rrh)||memcmp(A[a].off,O.off,sizeof O.off)));
       if(!same||t>200) { SETP(a) lists(a); } }                                                 /* of the same shape: its packets fit the new one */
     else if(w==98){ uint32_t b0=base[rnd(nbase)]+rnd(8),b1=b0+1+rnd(20); int no=0; for(int k=us_lt(b0),e=us_lt(b1);k<e;k++) no=us_put(uo,no,us[k]); for(int k=0;k<no;k++) if(ub[uo[k]].set) upl_sleep(uo[k]); else upl_release(uo[k]); CM(cm_cut(b0,b1)); m_cut(b0,b1,1); }
@@ -219,5 +221,5 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
 #ifdef GS_PVR_RUN_CHECK
   printf("self-check: %u packets, %u views, %u differences | ",ck.run,ck.view,ck.bad); if(ck.bad) nwrong++;
 #endif
-  printf("%d draws: %d as expected, %d with nothing to draw, %d short of a table | %d packets, %d whole, %u known (%u differ), %u moved, %u woken, %u learned | views peak %u: %s\n",
-         ndraw,nok,nneg,nmiss,npk_,nrun,rc_s.known,rc_s.kbad,rc_s.move,rc_s.wake,rc_s.no,view_peak,nwrong||rc_s.kbad?"WRONG":"equal"); return nwrong||rc_s.kbad; }
+  printf("%d draws: %d as expected, %d with nothing to draw, %d short of a table | %d packets, %d whole, %u known (%u differ), %u views by note, %u moved, %u woken, %u learned | views peak %u: %s\n",
+         ndraw,nok,nneg,nmiss,npk_,nrun,rc_s.known,rc_s.kbad,rc_s.tv,rc_s.move,rc_s.wake,rc_s.no,view_peak,nwrong||rc_s.kbad?"WRONG":"equal"); return nwrong||rc_s.kbad; }

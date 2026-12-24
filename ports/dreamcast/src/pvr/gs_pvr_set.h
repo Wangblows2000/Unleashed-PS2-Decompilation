@@ -14,8 +14,9 @@ typedef struct {
     uint32_t stub, check, span; int32_t blk;   /* the asset's stub: address, contents */
     uint32_t uid;                              /* this making of the set, the mark in the packets that name it (gs_pvr_run.h): entry number | count << 8, never 0; ended: 0 */
     uint32_t ser;                              /* dc_dma_chain_serial when the stub was last read and found in place */
-    uint8_t n, nz, tick, nrec, next, xpos, nx; /* transfers (0: free entry), asleep, park_tick of the newest sleeper; ictx.nrec / .next
-                                                * after the packet; xpos: transfers that write TRXPOS (bits); nx: see sh */
+    uint8_t n, nz, tick, nrec, next, xpos, nx, mv; /* transfers (0: free entry), asleep, park_tick of the newest sleeper; ictx.nrec / .next
+                                                * after the packet; xpos: transfers that write TRXPOS (bits); nx: see sh;
+                                                * mv: 1 + the place of the view last drawn with (tex_view), 0: none */
     rst_t t[RS_T];
 } __attribute__((aligned(32))) rset_t;
 _Static_assert(sizeof(rset_t) == 64, "rset_t: two cache lines");
@@ -24,8 +25,8 @@ static rset_t rs[RS_N];
 static uint8_t sh[256];                         /* sets by the source of their first transfer: 1 + the first, then rset_t.nx */
 /* packets / transfers taken from a set, uploads woken; sets made, ended, ended for another upload of a record; upload packets
  * learned, of a form not known; uploads asleep now, at most; sets moved to another address; packets known by their mark,
- * compared all the same, different (0) */
-static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move, known, kcmp, kbad; } rc_s;
+ * compared all the same, different (0); views found by their set's note (tex_view) */
+static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move, known, kcmp, kbad, tv; } rc_s;
 #ifdef GS_PVR_RUN_CHECK   /* the upload table without sets (gs_pvr_runchk.h) */
 static struct { uint32_t b0, b1, hhi, hlo; } cm[UPL_MAX];
 static int ncm;

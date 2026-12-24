@@ -64,7 +64,7 @@ static __attribute__((noinline)) uint32_t rs_move(rset_t *S1, const uint32_t *q)
     if (S1->n == 2) {
         const uint32_t j = S1->t[1].slot, b1 = q[28 + ((S1->xpos & 1) << 2) + 9] & 0x3FFF, e1 = b1 + ub[j].b1 - ub[j].b0;
         if (e1 >= 0xFFFF || (b0 < e1 && b1 < e0)) return 0;
-        if (((q[9] - S1->t[0].bb) ^ (b1 - S1->t[1].bb)) & 0x3FFF) S1->uid = uid_new((uint32_t)(S1 - rs));
+        if (((q[9] - S1->t[0].bb) ^ (b1 - S1->t[1].bb)) & 0x3FFF) { S1->uid = uid_new((uint32_t)(S1 - rs)); S1->mv = 0; }
         S1->t[1].bb = (S1->t[1].bb & ~0x3FFFu) | b1; ub[j].b0 = (uint16_t)b1; ub[j].b1 = (uint16_t)e1;
     }
     S1->t[0].bb = (S1->t[0].bb & ~0x3FFFu) | b0; ub[i].b0 = (uint16_t)b0; ub[i].b1 = (uint16_t)e0;
@@ -110,7 +110,7 @@ static uint8_t chk_ic[sizeof ictx + sizeof(blkcopy_t)];
 static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
     rset_t N;
     const uint32_t *hd[RS_T];
-    N.n = 0; N.xpos = 0;
+    N.n = 0; N.xpos = 0; N.mv = 0;
     for (const uint32_t *p = q; p[0] != 0x60000000u; ) {
         const uint32_t x = p[0] - 0x10000005u, *r = p + (x ? 28 : 24);
         if (x > 1) return 0;
