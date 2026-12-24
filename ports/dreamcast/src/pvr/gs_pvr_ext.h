@@ -11,7 +11,7 @@ typedef struct {
     uint64_t gif_ns;         /* last frame: time spent in dc_gs_gif_stream (parse + convert + arena writes) */
     uint64_t build_mark;
     /* since init, captures (scn_dst): rendered in place over the picture the scene starts from (each pixel reads
-     * only itself; the RGB565 dither may move it a step) / no VRAM: into one it samples or another target's picture / scene lost */
+     * only itself, captures have no dither) / no VRAM: into one it samples or another target's picture / scene lost */
     uint32_t cap_own, cap_other, cap_lost;
 } gs_pvr_stats_t;
 extern gs_pvr_stats_t gs_pvr_stats;

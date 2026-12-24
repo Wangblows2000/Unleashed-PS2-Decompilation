@@ -67,18 +67,21 @@ static void ta_sets(void) {
 }
 /* On an interlaced TV mode KOS sets the vertical scaler to 0x401 (pvr_init), a 3-line filter against flicker. It works on what the PVR writes,
  * renders to a texture too: a capture blurred, and once more each time a scene went on from it. Those render at 1:1 (0x400), the
- * screen with KOS's own value. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. VGA has 0x400: no write. */
-static uint32_t scl_kos, scl_now;
+ * screen with KOS's own value. Dither (FB_W_CTRL bit 3) likewise for the screen only: each copy of a capture moved its colours one more RGB565 step;
+ * without it a copy gives back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. VGA has 0x400: no write of the scaler. */
+static uint32_t scl_kos, scl_now, fbw_kos, fbw_now;
 uint32_t ta_scl_n;                                       /* writes of the scaler (tests) */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
 void __wrap_pvr_begin_queued_render(void) {
     const uint32_t v = pvr_state.curr_to_texture ? (scl_kos & ~0xFFFFu) | 0x400u : scl_kos;
+    const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
+    if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
     if (v != scl_now) { PVR_SET(PVR_SCALER_CFG, v); scl_now = v; ta_scl_n++; }
     __real_pvr_begin_queued_render();
 }
 void ta_init(void) {
     ta_sets();
-    scl_kos = scl_now = PVR_GET(PVR_SCALER_CFG);
+    scl_kos = scl_now = PVR_GET(PVR_SCALER_CFG); fbw_kos = fbw_now = PVR_GET(PVR_FB_CFG_2);
     dc_dma_init();
 #ifdef __sh__
     if ((uintptr_t)ta_pool >> 29 != 4) { printf("PVR-TA: the pool is not in P1 (%p): the DMA needs memory that stays\n", (void *)ta_pool); arch_abort(); }
