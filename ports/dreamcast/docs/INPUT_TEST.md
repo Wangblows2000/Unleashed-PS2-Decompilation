@@ -9,8 +9,8 @@ padman), then the game's unchanged libpad `scePadRead`. No game code changes.
 | file | role |
 |---|---|
 | `tools/input/input_engine.c` | step engine, compiled into a private flycast frontend copy. It answers the libretro input queries, logs vibration, reads emulated RAM and writes PNGs |
-| `tools/input/mkfrontend.py` | patches the stock `frontend.c` into `build-input/flycast-headless-input`. Adds `--input`, the rumble interface and runtime option changes. Attaches A1 VMU and A2 Puru Puru: ports 1-3 are set to NONE, so flycast's defaults apply |
-| `tools/input/run_script.py` | compiles a script, runs one emulator and checks the result. Exit status: 0 pass, 1 fail, 2 error |
+| `tools/input/mkfrontend.py` | patches the stock `frontend.c` into `build-input/flycast-headless-state`. Adds `--input`, the rumble interface and runtime option changes. Attaches A1 VMU and A2 Puru Puru: ports 1-3 are set to NONE, so flycast's defaults apply |
+| `tools/input/run_script.py` | compiles a script, runs one emulator and checks the result. Save states (`--fast`, `state.c`, `fastpads.sh`) are off until they are exact again. Exit status: 0 pass, 1 fail, 2 error |
 | `tests/input/padtest.c` + `padtest.pad`, `padtest_full.pad` | DS2 semantics proof on a test ELF: stock pad, and full controller for Z/C/D (below) |
 | `tests/input/game/*.pad` | original game flow scripts |
 

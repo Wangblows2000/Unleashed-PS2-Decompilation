@@ -704,6 +704,23 @@ figures of older logs are too high for the same reason. Release builds hold no c
   counters see every scene: a stage check reads `into one it samples / another target's` and `scenes lost` (both must be 0)
   as well as the guard lines. `in place (own source)` is harmless.
 
+### The CPU does not wait for a spill (hw-pwait, 2026-12-23)
+A list that outgrows the pool goes to the TA in parts (about 10 a picture in Dragon Road, 80 to 128 KB each). Until now the CPU stood still through each
+transfer: 3 to 8 ms an update on a console (estimate from the 15a photos and 100 to 250 MB/s), for order alone, and nothing in Flycast, whose DMA takes no time.
+Now it goes on; three things wait, each in one place:
+- a pool chunk that is handed out again (`ta_grow`, a DMA ticket per chunk). A long run goes in parts of 2 chunks, 8, and the rest, and chunks are handed out in
+  the order they were sent, so the wait is for the first 8 KB. Which chunk is free is decided as if the transfer were over: same cuts, same pictures;
+- the next store-queue burst to the TA (`dc_dma_sq`): the next part, a list's end. A part's rest under 4 KB therefore goes by DMA too (4 a part at most);
+- the read of the TA's pointer position (`ta_opb_sent`): it lags while data is on its way, and the bound would be too low.
+
+The ends of the three lists are still waited for (the end-of-list goes by store queue). What may run beside the transfer, and why: docs/DMA.md, "What the CPU may
+do while channel 2 runs". Threads that used to run in those waits (background eviction, sound) now get that time elsewhere.
+Checks: `sh tests/pvr/ta_dma.sh`, a DMA of 10 to 530 MB/s that reads RAM behind the cache: 200 MB/s, 2.49 ms of transfers a scene, 0.77 waited (four spills a scene);
+seven broken copies fail. Stats builds: `PVR-GUARD: pool chunk written while the DMA reads it`, `TA written / registers written beside its DMA`, and in the TEXCHK
+line the waits as if a DMA took 5 ns a byte. Dragon Road, stats disc, Deck, 138 pictures with 5.3 spills each: 0.25 ms an update waited of about 3 ms of transfers
+(200 MB/s; the emulated update takes far longer than 33 ms, so a fast console waits more), no guard line, PASS. On a console: column TA of the bench table, and
+field X `e` / `j` for lost data (docs/DMA.md). Not run there.
+
 ### Wrong or stale texels on a console only: audit (hw-tex2, 2026-12-23)
 Seen on disc 15a (1b8ca4d2f): textures striped, repeated or missing for about a second, then right. 15a has none of the hw-texfix
 changes. Sources: Dev.Box System Architecture (section / table), KOS. "About a second": a damaged upload stays until the texture is loaded again.

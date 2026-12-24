@@ -118,6 +118,9 @@ def text_order(src, order_f, gametext, resident, defs, q):
             continue
         dst, sec = (bss, '.bss.') if n.startswith('bss:') else (native, '.text.')
         o, _, n = (n[4:] if dst is bss else n).rpartition('.o:')
+        # listed behind the first game object and none itself: a translated function since replaced by a native one. Its
+        # offset lies among the game objects; kept, it would leave everything in between empty (17 KiB in one case)
+        if dst is native and game: off = '' if off else off
         dst.append((off, '    *%s(%s%s)' % (o + '.o' if o else '', sec, n)))      # a static: only in the object of that name
     out = ['    /* coldsplit.py --textorder: %d native functions, %d game objects */' % (len(native), len(game)),
            '    *_kos_startup.o(.text .text.*)']                        # _start: 1ST_READ.BIN is entered at its first byte
@@ -203,6 +206,9 @@ def main():
     srank = lambda fs: min(rank.get('_' + fs[1][6:], 1 << 30), rank.get(fs[1][6:], 1 << 30)) if order_f else 1 << 30
     if order_f:   # function sections (VU1) in co-access order too; they stay after __cold_game_end
         cold_secs.sort(key=srank)
+        have = {n for d in defs.values() for n, _ in d} | {'_' + x[6:] for _, x in cold_secs} | {x[6:] for _, x in cold_secs}
+        stale = [n for n in rank if n not in have]     # an order made from another tree: its functions are placed nowhere
+        if stale: print('coldsplit: --order %s: %d of %d names are in no object (link aliases, functions now native, or an old list): %s%s' % (order_f, len(stale), len(rank), ' '.join(stale[:5]), ' ..' if len(stale) > 5 else ''))
     q = lambda s: '"' + s + '"'
     info = text_info(cold_files + sorted({f for f, _ in cold_secs}))
     pos, pads, pad_b, moved = VMA, 0, 0, 0

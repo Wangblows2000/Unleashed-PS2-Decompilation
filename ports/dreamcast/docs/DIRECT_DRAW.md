@@ -1,0 +1,99 @@
+# Direct mesh draw: from the game's draw call to the TA strips (hw-top, 2026-12-23; design, nothing built yet)
+
+What a mesh takes today: the game writes 5-6 packets (material GIF packet, matrices, light, program call, init, mesh ref), the VIF1 chain is walked, codes are parsed
+into VU memory, the program's init runs into VF registers, GS registers become a PVR header, `dc_strip_run` turns VF registers back into rows. The strips themselves are
+already prepared at build time in the layout the loops read ("Native strips", docs/VU1.md): no new vertex data is needed.
+
+**Cost today** (tree 36676af9e, cache model x 1.14, +-10 %; ms per update DR / EGB / CHN / tutorial; `runs/hw-top/detour_calls.txt`)
+
+| part | today | target (estimate) | step |
+|---|---|---|---|
+| program upload `mpg`, `dc_vu1_run`, init kernels, its XGKICK | 2.9 / 2.9 / 2.9 / 1.8 | 0.4 | 1 |
+| strip set-up: `rows`, `planes`, `consts`, `dc_nnmesh_run`, half of `dc_strip_run` | 5.2 / 5.1 / 5.5 / 2.3 | 3 | 1 |
+| DMA walk, VIF parse, constants | 3.4 / 3.7 / 3.5 / 2.4 | 1 | 2 |
+| GIF parse of the material | 1.6 / 1.6 / 2.1 / 1.4 | 0.6 | 2 |
+| packet builders in the game's draw code | 2.4 / 2.4 / 2.3 / 1.5 | 1.4 | 2 |
+| GS state to header (`build_state`, `view_get`, `clut_upl`, `fk_build`) | 3.7 / 3.7 / 3.5 / 2.0 | 1.2 | 3 |
+| a TA batch opened per mesh | 2.1 / 2.4 / 2.1 / 1.2 | 1.2 | 3 |
+
+All: 21 / 22 / 22 / 13 -> about 9 (tutorial 6) by repairing today's functions, 5-6 plus the packets that are no meshes as one new path (below). Step 1 -3 to -4, step 2 -3 to -5, step 3 -2 to -4: all estimates.
+
+**Draw functions.** Leaves 0x52CF60, 0x523060 (rigid), 0x522F20 (skinned), 0x52CD10 (silhouette). Rigid leaves: 160 / 139 / 134 / 58 calls an update of the
+169 / 149 / 143 / 67 mesh packets drawn (95 / 93 / 94 / 87 %); skinned and silhouette 9 in every scene. Vertices by leaf, and rigid with vertex colours against lit:
+OPEN, from the chain dump. The extra layers 0x52F940, the point / sprite / HUD packets and the declined strips keep the packets.
+
+**Not at the call itself.** The list is built one update and kicked later, shared with packets that stay, and GS state and render target change along it. So the call
+leaves one record in the list where the mesh ref is now, and the record is drawn when the chain gets there. Order against all other packets is the game's, by construction.
+
+**Steps** (each a default, the old way deleted where nothing needs it; judged by `ab.py --state` before the next)
+1. Chain side only, rigid course models first. (a) A program packet is known by its address (program data of the game's image, never written): no word is read again; the
+   16 KiB word cache goes. (b) Program and init are noted, not run; the init's one GS effect (PRMODE) is put through at once. (c) The strips take rows, planes and
+   constants from the constants themselves in one pass. A consumer of the program state (batch handler, translated program, VU memory read) runs what was noted first.
+2. Record instead of packets: mesh, matrix, material registers and program in one 64-byte aligned piece, written by the native material and packet builders. Whatever else
+   goes into the list first writes the state it relies on, as today's packets.
+3. Header words per material and texture view, prepared: from the `.sno` at build time what the material decides (list, blend, depth, clamp, filter), the texture address at
+   the upload. In gs_pvr.c, so after hw-ta.
+Then lit and skinned meshes by the same record.
+
+**Where 120 us a mesh go** (Dragon Road, all of the block over 169 mesh packets, packets of other draws included; `runs/hw-top/miss.txt`; a missed line costs ~21-25 cycles for code, ~27-32 for data
+in the model)
+
+| cycles a mesh | hits (issue + latency) | code lines missed | data lines missed | all |
+|---|---|---|---|---|
+| program, init | 2,200 | 43 | 49 | 4,600 |
+| strip set-up, batch loop | 4,000 | 138 | 69 | 8,600 |
+| DMA walk, VIF | 2,100 | 38 | 43 | 4,000 |
+| GIF | 900 | 17 | 24 | 1,900 |
+| GS state to header | 1,300 | 84 | 43 | 4,300 |
+| TA batch | 800 | 40 | 29 | 2,600 |
+| packet builders | 1,200 | 39 | 31 | 2,700 |
+| sum | 12,600 | 399 | 287 | 28,700 |
+
+Half of it is misses. The block's code run at least every third mesh is 660 lines (21 KB) against 256 lines of instruction cache: every mesh loads all of it again.
+
+**What has to stay per mesh** (estimate, about 5 batches a mesh)
+
+| part | hits | code / data lines | why |
+|---|---|---|---|
+| game side: material choice, one record of 2-3 lines | 350 | 40 / 8 | the game decides material, matrix and state here |
+| read the record, compare ids | 60 | 5 / 3 | |
+| matrix to rows, only when the matrix id changes (124 matrices for 160 rigid meshes) | 160 | 10 / 2 | screen scale times the game's matrix |
+| the six sphere planes in the mesh's grid | 300 | 20 / 2 | the grid (origin, step) is the mesh's own |
+| header: 32 prepared bytes, the texture's present address | 60 | 5 / 3 | textures move in VRAM |
+| room in the list, write pointer, depth range | 80 | 10 / 2 | list chunks end anywhere |
+| head and end of the run | 300 | 35 / 5 | |
+| batch loop: 7 sphere tests, call of the vertex loop | 900 | 40 / in the strips' own | culling per batch |
+| sum | 2,200 | 165 / 25 | about 6,500 cycles, 33 us: 5.5 ms for 169 meshes |
+
+The 9 ms above (11-13 with what is declined) counted steps 1-3 as repairs of today's functions. As one new path it is 5-6 ms for the meshes, plus the packets that are not meshes: their part of the
+28,700 is unknown until the dump, guess 2 ms. **5 ms or less for everything needs the code to stay in the cache from mesh to mesh**: draw function, batch loop and vertex loop in one block of
+under ~180 lines (5.8 KB), with records next to each other in the list. Then the code misses go and a mesh is about 3,000 cycles, 15 us: 2.5 ms for the meshes. That is worth more than joining meshes.
+
+**The four proposals**
+- Matrix and light once per object: yes, by id. It saves little by itself (matrices 124 of 160 differ, light constants 57 of 160 inits were new).
+- State by record id, not by value: yes. The writer numbers matrix, light block and material when it writes them; the reader compares numbers. Removes the 160 comparisons of 40 words and the constants' own.
+- Joining neighbours of equal state: small. 143 headers are built for 169 mesh packets, so at most 15 % of the meshes follow one of equal GS state, fewer with an equal matrix too. Not built unless the dump
+  shows more. One header per run of equal state comes by itself with ids.
+- No TA batch per mesh: yes. What a batch holds (screen scale, texture scale, list pointer) belongs to the target, the header and the list; the depth range is a running minimum and maximum.
+
+**What forbids what, by name**
+- Drawing at the call: `gs_pvr_upl_run` (texture upload calls stand in the list between material and mesh), target changes (FRAME / ZBUF packets), and the kick of the list one step later.
+- Changing the order of meshes (not planned): the extra layers of 0x52F940 at equal depth; draws without depth test or depth write after translucent ones (`tr_before`); translucent draws among each other.
+  Opaque and punch-through draws with depth test and write could move, but for equal depth.
+- One batch across meshes: only a header change. Today also `gs_pvr_vu_cull` (147 changes an update): culling becomes part of the prepared header.
+- Skipping VU memory: only declined strips, `skin_env` and translated programs; they get the constants written first.
+
+**Layout, so that nothing is written twice.** One structure (mesh, matrix, light block, material, program family, each with its id) and one draw function are written in step 1. Step 1 fills the structure from the
+packets while the chain is walked; step 2 replaces only that filler by the record the game side writes; step 3 replaces only the header source. Rows, planes, batch loop and ids stay.
+
+**The dump must show:** packets a mesh by kind; how many tags, GIF packets and headers belong to no mesh; runs of equal material, matrix and both; share of vertices per leaf and per record kind; whether every
+mesh has its own init and upload call.
+
+**Memory.** Step 1: -16 KiB .bss, + ~1 KiB. Step 2: list data shrinks (six 64-byte aligned packets to one). Step 3: 32 bytes a material; count per stage OPEN. Disc: step 3 only, far under 1 MiB
+at 32 bytes a material.
+
+**Who else reads packets or VU memory:** the batch handlers and translated programs (declined strips, layers, effects), the game's VU1 memory window (dc_vu1.c), the silhouette
+skip (PRMODE and tag at 504), `skin_env` (504, 505, 1012-1015), `gs_pvr_upl_run` (texture upload calls between material and mesh), `dc_meshcull.c` (skips the call, no packet).
+
+**Risks.** An init that never runs is only correct if the next draw brings its own (every leaf above does: 0x5371F0 before the ref). Counted, not assumed: a program state asked for after its
+constants were replaced prints in the report. Not bit-exact at vertex level in (c); game state is untouched (nothing here is read by the game).

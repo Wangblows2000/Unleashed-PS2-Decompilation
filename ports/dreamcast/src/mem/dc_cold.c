@@ -89,7 +89,8 @@ static int cold_read(uint32_t pg, void *buf) {
 #define L2_MAX   128u                        /* slot table (8 MiB: never the limit) */
 #define L2_KEEP  (256u << 10)                /* least free VRAM the victims leave to the texture allocators */
 #define L2_WIN    8u                         /* a bucket of the demand peak (two are kept): at least this many flips ... */
-#define L2_WIN_MS 1000u                      /* ... and this long. A need that comes back later costs some slots given back once per bucket */
+#define L2_WIN_MS 1000u                      /* ... and this long, or four times as long. A need that comes back later costs some slots given back once
+                                              * per bucket. (8 flips alone were 19 s in the boss of mission 103: 8 slots, pages from the disc, beside 1.5 MiB free) */
 #define L2_BLK   (DC_VM_FRAME + 64u)         /* VRAM taken per victim slot, with the pvr_mem chunk overhead */
 static uint8_t *l2s[L2_MAX];                 /* slot -> VRAM (NULL = no block); [0, l2_head) = head block */
 static uint32_t l2_head, l2_nv;              /* head slots filled, victim slots held */
@@ -196,6 +197,37 @@ static void pl_flush(void) {   /* reporter thread */
     }
     if (k > 8) printf("%s\n", line);
 }
+#ifndef DC_NOSTATS
+/* "fp: STAGE SECTOR:OFFSET ..": the file pages the game waited for the disc for, in order, from "cold: play start" on (countdown too; repeats
+ * stay): start sector of the AFS entry, offset of the page in its unpacked bytes. Input of coldall.py --files. Decimal, stage as 0xNN. */
+#define FP_N 32u
+static struct { uint32_t sa, eo; } fp_q[FP_N];
+static uint32_t fp_n, fp_lost, fp_stage;
+void dc_cold_file_missed(uint32_t sa, uint32_t eo) {     /* dc_vmem.c, before the read */
+    if (!play_on) return;
+    int old = irq_disable();
+    if (fp_n < FP_N) { fp_q[fp_n].sa = sa; fp_q[fp_n].eo = eo; fp_n++; } else fp_lost++;
+    irq_restore(old);
+}
+static void fp_flush(void) {   /* reporter thread */
+    static uint32_t t[FP_N][2];
+    if (!fp_n) return;
+    int old = irq_disable();
+    const uint32_t n = fp_n, lost = fp_lost;
+    memcpy(t, fp_q, n * sizeof t[0]); fp_n = fp_lost = 0;
+    irq_restore(old);
+    char line[176];
+    int k = 0;
+    for (uint32_t i = 0; i < n; i++) {
+        if (!k) k = snprintf(line, sizeof line, "fp: 0x%02lx", (unsigned long)fp_stage);
+        k += snprintf(line + k, sizeof line - (size_t)k, " %lu:%lu", (unsigned long)t[i][0], (unsigned long)t[i][1]);
+        if (k > 150 || i == n - 1) { printf("%s\n", line); k = 0; }
+    }
+    if (lost) printf("cold: fp 0x%02lx lost %lu\n", (unsigned long)fp_stage, (unsigned long)lost);
+}
+#else
+static inline void fp_flush(void) { }
+#endif
 static uint8_t play_win[512];                /* the same, since play_hot last looked (2 s) */
 int dc_cold_in_play(void) { return play_on || left; }
 int dc_cold_playing(void) { return (int)play_on; }
@@ -564,7 +596,7 @@ static uint32_t l2_window(void) {                         /* once per flip: sets
     if (l2_keep > l2_keep_max) l2_keep_max = l2_keep;
     const uint32_t cap = l2_cap[0] < l2_cap[1] ? l2_cap[0] : l2_cap[1];
     const uint32_t ms = (uint32_t)timer_ms_gettime64();
-    if (l2_flip - l2_win_flip >= L2_WIN && ms - l2_win_ms >= L2_WIN_MS) {
+    if ((l2_flip - l2_win_flip >= L2_WIN && ms - l2_win_ms >= L2_WIN_MS) || ms - l2_win_ms >= 4 * L2_WIN_MS) {
         l2_pk[1] = l2_pk[0]; l2_pk[0] = now; l2_cap[1] = l2_cap[0]; l2_cap[0] = ~0u; l2_win_flip = l2_flip; l2_win_ms = ms;
     }
     return cap;
@@ -643,43 +675,32 @@ uint32_t dc_cold_l2_release_idle(uint32_t bytes) { return l2_release(bytes, 1); 
 uint32_t dc_cold_l2_release_keep(uint32_t bytes) { return l2_release(bytes, 2); }
 /* A contiguous run of victim slots freed at once (the texture allocator: a request larger than one slot that pvr_mem
  * refuses while the free VRAM is in 64 KiB pieces between slots; releasing slots one by one by class freed scattered
- * pieces -- title, first frame: 35 -> 8 slots for one 131 KiB texture).  Slots are single pvr_mem blocks; two are
- * neighbours when their addresses differ by the block pitch, the smallest distance between any two slots (nothing fits
- * between such blocks).  Among the runs of ceil((bytes + 96) / 64 KiB) neighbours without a busy slot, the one whose
- * most recently used slot is the oldest (empty slots and pages a frame also holds count as never used) is freed, unless
- * that would leave fewer than L2_FLOOR victim slots (l2_release's rule).  code 0: only runs whose slots hold nothing
- * unique (asked before the texture evictions); code 1: runs with code pages too (after them: textures go before code
- * pages).  1 = freed (at least bytes contiguous, plus whatever free VRAM borders the run; caps the slots as
- * l2_release does); 0 = no such run, nothing changed. */
+ * pieces -- title, first frame: 35 -> 8 slots for one 131 KiB texture).  dc_pvrmem_span finds the run: free holes between the slots
+ * count, so slots freed one by one just before do not break it (they did until hw-l2all: boss of mission 103, one 600 KiB screen
+ * capture took 34 slots, 2.1 MiB). It takes the run with the fewest pages that are nowhere else, then the least recently used one,
+ * without busy slots, unless that would leave fewer than L2_FLOOR victim slots (l2_release's rule).  code 0: only runs whose slots hold
+ * nothing unique (asked before the texture evictions); code 1: runs with code pages too (after them: textures go before code
+ * pages).  1 = freed (at least bytes contiguous; caps the slots as l2_release does); 0 = no such run, nothing changed. */
 int dc_cold_l2_release_span(uint32_t bytes, int code) {
-    const uint32_t need = (bytes + 96u + DC_VM_FRAME - 1) / DC_VM_FRAME;
     uint8_t idx[L2_MAX]; uint32_t n = 0;
-    if (!need || !l2s[0]) return 0;
+    if (!bytes || !l2s[0] || !dc_pvrmem_span) return 0;
     for (uint32_t i = L2_HEAD; i < L2_MAX; i++) if (l2s[i]) idx[n++] = (uint8_t)i;
-    if (n < need) return 0;
     for (uint32_t i = 1; i < n; i++) {                    /* by address (the table changes only under the pager / here) */
         const uint8_t v = idx[i]; uint32_t j = i;
         for (; j && l2s[idx[j - 1]] > l2s[v]; j--) idx[j] = idx[j - 1];
         idx[j] = v;
     }
-    uint32_t pitch = ~0u;
-    for (uint32_t i = 1; i < n; i++) { const uint32_t d = (uint32_t)(l2s[idx[i]] - l2s[idx[i - 1]]); if (d < pitch) pitch = d; }
-    if (need > 1 && (pitch < DC_VM_FRAME || pitch > DC_VM_FRAME + 256u)) return 0;   /* no two slots are neighbours */
     uint8_t inf[sizeof l2_of / 8];
+    uint32_t at[L2_MAX], use[L2_MAX]; unsigned best = 0;
     l2_held(inf);
-    if (n - need < L2_FLOOR) { l2_floor_hits++; return 0; }
-    uint32_t best = ~0u, best_use = ~0u;
-    for (uint32_t a = 0; a + need <= n; a++) {
-        uint32_t ok = 1, use = 0, u = 0;
-        for (uint32_t k = 0; k < need && ok; k++) {
-            const uint32_t sl = idx[a + k], pg = l2_page[sl];
-            if (l2_busy[sl] || (k && (uint32_t)(l2s[sl] - l2s[idx[a + k - 1]]) != pitch)) { ok = 0; break; }
-            if (pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1)) { u++; if (l2_use[sl] > use) use = l2_use[sl]; }
-        }
-        if (!ok || (u && !code)) continue;
-        if (best == ~0u || use < best_use) { best = a; best_use = use; }
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t sl = idx[i], pg = l2_page[sl], uniq = pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1);
+        at[i] = (uint32_t)(uintptr_t)l2s[sl];
+        use[i] = l2_busy[sl] || (uniq && !code) ? ~0u : !uniq ? 0 : l2_use[sl] ? l2_use[sl] : 1;
     }
-    if (best == ~0u) return 0;
+    const uint32_t need = dc_pvrmem_span(bytes, DC_VM_FRAME, at, use, n, &best);
+    if (!need) return 0;
+    if (n - need < L2_FLOOR) { l2_floor_hits++; return 0; }
     uint8_t skip[L2_MAX / 8] = { 0 };
     for (uint32_t k = 0; k < need; k++) skip[idx[best + k] >> 3] |= (uint8_t)(1u << (idx[best + k] & 7));
     for (uint32_t k = 0; k < need; k++) l2_move(idx[best + k], skip);
@@ -971,8 +992,9 @@ static int ph_trade(uint32_t va, uint32_t n) {                /* at the pin limi
     unsigned cool = n >= 4 * PH_HOT ? 2 : n >= PH_HOT ? 1 : 0;
     int lent = 0;
     uint32_t idle = ph_idle(0, cool);
-    /* then microcode this stage does not run (of the 2-3 pages a stage runs 1-2): no head slot, so filed in a victim slot first */
-    if (!idle && (idle = ph_idle(2, cool)) != 0) { if (l2_file((idle - cold_lo) / DC_VM_FRAME, (const void *)(uintptr_t)idle)) lent = 2; else idle = 0; }
+    /* then microcode this stage does not run (of the 2-3 pages a stage runs 1-2; in none of the 8 samples: with 1-2 of 8 it is needed
+     * and comes back at once, rg_g6 mission 98: 5 copies in 2 s): no head slot, so filed in a victim slot first */
+    if (!idle && (idle = ph_idle(2, 0)) != 0) { if (l2_file((idle - cold_lo) / DC_VM_FRAME, (const void *)(uintptr_t)idle)) lent = 2; else idle = 0; }
     if (!idle && (idle = ph_idle(1, cool)) != 0) lent = 1;
     if (!idle || idle == va) return 0;
     uint32_t pg = (idle - cold_lo) / DC_VM_FRAME;
@@ -1130,6 +1152,45 @@ static void left_keep(void) {                                 /* result screen: 
         return;
     }
 }
+#ifndef DC_NOSTATS
+/* one line a play: victim slots that are empty + hold a spare copy at the play start, at GO (150 updates later, as dc_bench.c) and at their
+ * lowest in the first 10 s after it. Only looks; nothing after those 10 s. */
+#define SL_UPD_VA 0x00874524u
+static struct { uint32_t on, u0, e[3], d[3], n[3]; uint64_t go; } sl;
+static void sl_look(uint32_t *e, uint32_t *d, uint32_t *n) {
+    uint8_t inf[sizeof l2_of / 8];
+    l2_held(inf);
+    *e = *d = *n = 0;
+    for (uint32_t i = L2_HEAD; i < L2_MAX; i++) {
+        if (!l2s[i]) continue;
+        const uint32_t q = l2_page[i];
+        ++*n;
+        if (q == 0xFFFF) ++*e; else if (L2_BIT(inf, q) || (q >= FK_BASE && fk_in[q - FK_BASE])) ++*d;
+    }
+}
+static void sl_print(void) {
+    if (sl.on == 2) printf("cold: free slots 0x%02lx: play start %lu+%lu of %lu | GO %lu+%lu of %lu | low 10 s %lu+%lu of %lu (empty + spare copy)\n",
+        (unsigned long)fp_stage, (unsigned long)sl.e[0], (unsigned long)sl.d[0], (unsigned long)sl.n[0], (unsigned long)sl.e[1], (unsigned long)sl.d[1],
+        (unsigned long)sl.n[1], (unsigned long)sl.e[2], (unsigned long)sl.d[2], (unsigned long)sl.n[2]);
+    sl.on = 0;
+}
+static void sl_tick(void) {                              /* reporter thread, in play */
+    int ok;
+    uint32_t e, d, n;
+    if (!sl.on) return;
+    if (sl.on == 1) {
+        const uint32_t u = game_word(SL_UPD_VA, &ok);
+        if (!ok || u - sl.u0 < 150) return;
+        sl.on = 2; sl.go = timer_ms_gettime64();
+        sl_look(&sl.e[1], &sl.d[1], &sl.n[1]);
+        sl.e[2] = sl.e[1]; sl.d[2] = sl.d[1]; sl.n[2] = sl.n[1];
+        return;
+    }
+    sl_look(&e, &d, &n);
+    if (e + d < sl.e[2] + sl.d[2]) { sl.e[2] = e; sl.d[2] = d; sl.n[2] = n; }
+    if (timer_ms_gettime64() - sl.go >= 10000) sl_print();
+}
+#endif
 static void play_watch(void) {
     static uint32_t other, next, tries, active, hot_tick, lend_tick, pg[PW_MAX];
     static uint32_t warm_key;                                 /* mode (+ stage load) the warm tier was loaded for; 0 in play */
@@ -1167,6 +1228,9 @@ static void play_watch(void) {
         held_pg = keep;
         for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);   /* play_hot pins */
         ph_n = 0;
+#ifndef DC_NOSTATS
+        if (active) { fp_flush(); sl_print(); }               /* play left within the 10 s */
+#endif
         if (active) { left = 1; memset(next_try, 0, sizeof next_try); pl_flush(); play_pages(); printf("cold: play end (%u pinned head pages held: slots still lent)\n", (unsigned)__builtin_popcount(keep)); }   /* tests/mem/faultphase.py: stage play spans */
         core_pinned = 0; active = 0; play_on = 0; lend_pg = keep; lend_tick = 0;
         if (key || m != MODE_ACTION) left = 0;
@@ -1179,6 +1243,11 @@ static void play_watch(void) {
         active = 1; next = 0; tries = 0; core_pages = 0; warm_key = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
         memset(fk_pl, 0, sizeof fk_pl);
+#ifndef DC_NOSTATS
+        fp_stage = game_word(NIGHT_VA - 0x14, &ok);           /* CGameSetting: the stage id */
+        sl.u0 = game_word(SL_UPD_VA, &ok); sl.on = 1;
+        sl_look(&sl.e[0], &sl.d[0], &sl.n[0]);
+#endif
         ph_n = 0; play_on = 1; left = 0;
         ph_unlent = 0; memset(next_try, 0, sizeof next_try);
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
@@ -1231,9 +1300,12 @@ static void *rate_reporter(void *a) {
         thd_sleep(250);
         next_poll();
         play_watch();
+#ifndef DC_NOSTATS
+        if (play_on) sl_tick();
+#endif
         if (play_on && !((tick + 1) & 63)) play_pages();   /* every 16 s of stage play */
         if (++tick & 7) continue;
-        pl_flush();
+        pl_flush(); fp_flush();
 #ifndef DC_NOSTATS
         uint32_t n = pageins, h = l2_hits; uint64_t t1 = timer_ms_gettime64();
         if (n != last || h != last_h) {

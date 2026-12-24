@@ -644,6 +644,8 @@ def run_image(args):
         subprocess.run(['kos-cc', '-O2', '-c', st, '-o', sto], check=True)
         if trap:
             with open(os.path.join(img, f'main_{n}.ld'), 'a') as f: f.write(f'_dc_ovl_missing = 0x{main["_dc_ovl_missing"]:08X};\n')
+        gone = sorted(a for a in hotl.get(n, ()) if a not in funcs)   # a list made from another image: placed nowhere
+        if gone: print(f'overlays: {n}: {len(gone)} of {len(hotl[n])} hot names are no function of the image: ' + ' '.join(f'{a:08X}' for a in gone[:5]) + (' ..' if len(gone) > 5 else ''))
         hot = hot_closure(o, funcs, hotl.get(n, ()))
         hs = [f'.text.{o.sym(a)}' for a in hot]; hset = set(hs)
         items = ([(x, f'    KEEP(*({x}))\n') for x in hs] + [('LIBGCC', '    *libgcc.a:(.text .text.*)\n')]

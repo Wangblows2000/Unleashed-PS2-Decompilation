@@ -36,7 +36,7 @@
 #include <regex.h>
 #include <zlib.h>
 
-typedef struct in_step { char op; long a, b; long c, d, e; char *txt; regex_t re; int is_re; char cmp[3]; uint32_t chain[8]; int nchain; struct in_step *sub; } in_step;
+typedef struct in_step { char op; long a, b; long c, d, e; char *txt; regex_t re; int is_re; char cmp[3]; uint32_t chain[8]; int nchain; struct in_step *sub; char *raw; long done; } in_step;
 static in_step *g_in; static int g_nin, g_in_i, g_have_input;
 static long g_in_t0;                                   /* field the current step started */
 static uint16_t g_in_mask; static int g_in_lx, g_in_ly, g_in_lt, g_in_rt;
@@ -225,8 +225,9 @@ static int in_load(const char *path) {
         e = s + strlen(s); while (e > s && (e[-1] == '\n' || e[-1] == '\r')) *--e = 0;
         while (*s == ' ') s++;
         if (!*s || *s == '#') continue;
+        char *raw = strdup(s);
         if (in_parse(s, &st)) { fprintf(stderr, "%s:%d: bad step: %s\n", path, ln, line); fclose(f); return -1; }
-        g_in = realloc(g_in, sizeof *g_in * (g_nin + 1)); g_in[g_nin++] = st;
+        g_in = realloc(g_in, sizeof *g_in * (g_nin + 1)); st.raw = raw; g_in[g_nin++] = st;
     }
     fclose(f);
     g_have_input = 1;
@@ -276,12 +277,15 @@ static int in_cond(in_step *s, char *what, size_t wn) {
     }
 }
 static uint16_t g_in_base;                             /* pad mask set by the last B step (U pulses on top of it) */
+static void st_step(const in_step *s); static void st_field(void);   /* state.c */
 /* run steps due at this field (called before retro_run, after the previous field's serial lines were read) */
 static void in_tick(void) {
     if (g_ntr) in_trace_tick();
     if ((g_field & 63) == 0) { if (g_trlog) fflush(g_trlog); if (g_sflog) fflush(g_sflog); }
+    st_field();
     while (g_have_input && g_in_i < g_nin && !g_stop) {
         in_step *s = &g_in[g_in_i];
+        st_step(s); if (g_stop) break;
         long el = g_field - g_in_t0;
         char what[300];
         switch (s->op) {
@@ -331,7 +335,7 @@ static void in_tick(void) {
             break;
         }
         if (s->op != 'L') inlogf("field %ld step %d %c done\n", g_field, g_in_i + 1, s->op);
-        g_in_i++; g_in_t0 = g_field;
+        s->done = g_field; g_in_i++; g_in_t0 = g_field;
     }
     if (g_have_input && g_in_i == g_nin && !strcmp(g_in_result, "none")) g_in_result = "done";
 }
