@@ -242,6 +242,7 @@ static void tick(void) {
 #endif
     mutex_lock(&lock);
     owed = 0;
+    steady = 1;                             /* a motor command from here on clears it again (dc_rpc_pad_act) */
     for (int p = 0; p < NPORT; p++) {
         pad_t *q = &pad[p];
         const volatile uint32_t *ab = (const volatile uint32_t *)(uintptr_t)ACT_BUF(p);
@@ -259,8 +260,12 @@ static void tick(void) {
         write_frame(p);
         if (q->req_ticks > 0 || (q->connected && q->age <= 4) || q->rumble != q->rumble_want) calm = 0;
     }
-    steady = (uint8_t)calm;
+    if (!calm) steady = 0;
     mutex_unlock(&lock);
+}
+/* a SIF transfer starts at src: when it is a pad's actuator buffer, the thread looks at the next vblank, as it does while anything is in progress */
+void dc_rpc_pad_act(uint32_t src) {
+    if (((src & 0x0FFFFFFFu) - ACT_BUF(0)) < 0x80u * NPORT) steady = 0;
 }
 /* the game is about to read a pad (its own thread) */
 void dc_rpc_pad_fresh(void) {
