@@ -753,3 +753,18 @@ So a new order should take back part of the +0.85, not all; not built or timed. 
 0x37 has no timing (its states never pair).
 What did it: next tag's packet and next tag row prefetched, packet lines allocated without a fill, one put_const, PRIM without gs_write's frame, only the
 game's four tag forms in the loop, eight ocbwb a turn. No gain from the first rewrite of the loop (one test chain, 840404e6e): latency took what issue gave.
+
+## hw-wait (2026-12-24): the PVR draws while the game computes (docs/PVR.md, same date)
+Disc PROF=0 NOSTATS=1 of d7419e0d2 (on hw-c18 abaa10ab3), core flycast-model-keep, PVR render time set with FLYCAST_PVRMS (render + copy ms: DR and EGB 20+4, 0x3C 15+4),
+frame skip off, one run each; base: disc hw-prep-n6. Without FLYCAST_PVRMS Flycast's own 2 to 7 ms hide these waits. Idle = wall less busy, all of it `_dc_perf_pw`
+(wait for the end of the render before). ms per update, mean (median):
+
+| | wall | busy | idle | wall now | busy now | idle now |
+|---|---|---|---|---|---|---|
+| DR, 200 updates | 70.1 (70.3) | 54.3 (57.7) | 15.8 (13.5) | 61.0 (57.7) | 60.9 (57.7) | 0.08 |
+| 0x3C, 150 | 57.5 (51.5) | 41.3 (41.3) | 16.2 (8.5) | 40.0 (40.0) | 40.0 (40.0) | 0.01 |
+| EGB, 150 | 82.3 (78.0) | 64.1 (63.3) | 18.2 (13.3) | 61.9 (60.4) | 61.9 (60.3) | 0.01 |
+
+The two DR windows cover different parts of the run (fewer standing updates in the second): compare the medians. The phase estimate (render time R, first spill at 14 % of
+the update) for a console at some 135 ms busy: 0 ms at R 13 to 20, 2.5 ms at R 24 from the late close; what the full pool cost there is not known (photos of disc 15a
+have P in one sum, 6 to 18 ms an update, TA DMA waits included). At 45 ms busy: 8 to 19 ms. Not measured on a console.
