@@ -7,6 +7,7 @@
 #include "dc_nnmesh.h"
 #include "dc_sd.h"
 #include "dc_vu1_ta.h"
+#include "dc_quad.h"
 #if defined(DC_VU_SH4)
 #include <dc/pvr.h>
 #include <sh4zam/shz_mem.h>
@@ -1133,4 +1134,5 @@ void dc_strip_report(void) {
            (unsigned long)s->r_near, (unsigned long)s->r_far, (unsigned long)s->half, (unsigned long)s->undrawn);
     printf("lit strips: runs %lu, batches %lu, vertices %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts);
     printf("skinned: runs %lu, batches %lu, vertices %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts);
+    if (dc_quad_report) dc_quad_report();
 }
