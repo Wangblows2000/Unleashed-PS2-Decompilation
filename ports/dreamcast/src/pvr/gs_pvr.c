@@ -4619,12 +4619,12 @@ static int pass_next(void) {
  * included, and all the game draws until the copy is over with it. The rest of the update, 25 to 40 %, is logic. The streamed
  * scene used to end at the copy: the PVR stood still during the logic, and the next picture's first spill, soon after the flip, waited for
  * its render (buffer set 0). Now it ends with that chain. Only a flush of the main packet by hand (PS2Skeleton_vfunc11) could draw into it
- * after that: the picture then goes on from its capture as after any cut (the colour, not the depth), is counted, and CE_WARY pictures end at
- * the copy again. */
+ * after that: the picture then goes on from its capture as after any cut (the colour, not the depth), is counted, and CE_WARY pictures (twice
+ * as many after each further time) end at the copy again. */
 static void ce_miss(void) {
     static uint32_t n;
     if (++n <= 4 || !(n & 63)) printf("PVR-NOTE: draw into the picture its chain had ended #%lu\n", (unsigned long)n);
-    gs_pvr_ce_wary = CE_WARY; ce_tgt = -1;
+    gs_pvr_ce_wary = CE_WARY << (n < 8 ? n - 1 : 7); ce_tgt = -1;   /* twice as long each time: a mode that does it in every picture loses few */
 }
 void dc_gs_pvr_chain_end(void) {         /* a VIF1 DMA chain has been worked off (dc_ps2hw.c) */
     if (ce_n++ || strm < 0) return;
@@ -4656,8 +4656,8 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     scn[si].sent = 1; S.scenes++; S.frame_scenes++; S.rtt_scenes++; S.strm_kib += strm_bytes >> 10;
     DC_STAT(strm_less += strm_bytes - strm_vram);
     strm_l = -1;
-    /* Its chunks go back to the pool (their transfers: ta_grow waits). With the pool full of them the next scene, the copy to the display
-     * with the HUD, spilled at once, so it was a streamed scene too: a capture, one more copy, and a wait for this one's render (set 0). */
+    /* Its chunks go back to the pool (their transfers: ta_grow waits). With the pool full of them the next scene, the copy to the display,
+     * spilled at once, so it was a streamed scene too: a capture, one more copy, and a wait for this one's render (set 0). */
     strip_end(); vq_sync(); seg_close();
     for (int l = 0; l < TA_NLISTS; l++) {
         int live = 0;

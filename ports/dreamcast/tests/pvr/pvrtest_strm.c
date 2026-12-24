@@ -62,7 +62,8 @@
  * own capture each time, then the displayed target shows 80 x 24 of its pixels 8 x 16 times enlarged: black and white, no grey: not
  * one RGB565 step off after the 8 copies, but for the one step the screen's own dither may add. The TV's 3-line filter (scaler 0x401) and the dither must not reach the captures; on a TV the scaler is written twice a frame at least, on VGA never.
  * Case 37: the game's order of an update: the picture (back buffer, streamed) in the first DMA chain after the flip, a second one that
- * samples it. It is closed at the first chain's end (gs_pvr.c dc_gs_pvr_chain_end); a draw into it after that shows, and stops it.
+ * samples it. It is closed at the first chain's end (gs_pvr.c dc_gs_pvr_chain_end); a draw into it after that shows, and stops it:
+ * from the next picture on such draws have their depth again (one behind the red strip is hidden; in the first such picture it shows).
  * Case 36: the segment table is full while an opaque state draws in the translucent list (case36).
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
@@ -660,7 +661,7 @@ static int frame37(int more) {   /* returns 1 when the picture was closed at the
     const int open = ta_is_open;
     dc_gs_pvr_chain_end();
     const int shut = open && !ta_is_open;
-    if (more) { target(0, 8); strip(4, 0x80008000, 0, 0, 132, 512, 164, 5000); }              /* green, 132-163 */
+    if (more) { target(0, 8); strip(4, 0x80008000, 0, 0, 132, 512, 164, 5000); strip(4, 0x80008080, 0, 0, 100, 512, 112, 2000); }   /* green, 132-163; yellow behind the red one, 100-111 */
     target(0x70, 10); sample(0, 8, 100, 300);
     dc_gs_pvr_chain_end();
     flip3();
@@ -677,11 +678,11 @@ static int case37(void) {
     pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
     const uint32_t c = px(300, L(316)), d = px(300, L(348)); const int k = gs_pvr_ce_wary, c2 = frame37(1); vid_waitvbl();
     pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
-    const uint32_t e = px(300, L(348));
-    const int ok = n == 10 && !bad && near565(a, 0x80000080) && near565(b, 0x80400000) && c1 && near565(c, 0x80000080) && near565(d, 0x80008000) && k == 600 && !c2 && near565(e, 0x80008000)
+    const uint32_t e = px(300, L(348)), hid = px(300, L(306));
+    const int ok = n == 10 && !bad && near565(a, 0x80000080) && near565(b, 0x80400000) && c1 && near565(c, 0x80000080) && near565(d, 0x80008000) && k == 600 && !c2 && near565(e, 0x80008000) && near565(hid, 0x80000080)
                    && ta_guard_n == g0;
-    printf("PVRSTRM: case 37 closed early %d of 12 (%d wrong) red %04x ground %04x; drawn into: %04x %04x wary %d, then closed %d %04x guard %u: %s\n", n, bad, (unsigned)a, (unsigned)b,
-           (unsigned)c, (unsigned)d, k, c2, (unsigned)e, (unsigned)(ta_guard_n - g0), ok ? "ok" : "FAIL");
+    printf("PVRSTRM: case 37 closed early %d of 12 (%d wrong) red %04x ground %04x; drawn into: %04x %04x wary %d, then closed %d %04x, behind the red %04x guard %u: %s\n", n, bad, (unsigned)a, (unsigned)b,
+           (unsigned)c, (unsigned)d, k, c2, (unsigned)e, (unsigned)hid, (unsigned)(ta_guard_n - g0), ok ? "ok" : "FAIL");
     dc_gs_pvr_report();
     gs_pvr_ce_wary = 0;
     return !ok;
