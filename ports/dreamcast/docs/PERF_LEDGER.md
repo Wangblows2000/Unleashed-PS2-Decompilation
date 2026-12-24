@@ -798,3 +798,20 @@ By thread (own code + switches): IOP 1.00, the two CRI threads 0.70 + 0.42, vbla
 - The CRI server still makes a whole tick every field for streams the native player owns. One tick an update: at most ~0.9 here
   (estimate: 1.37 x 2.19 / 3.19), ~0.4 at two fields an update. Not done: below the 1.5 ms asked for, and pause / stop / file states depend on it.
 - The cost is per second (~7 % of the time), so it shrinks with the update. No single change reaches 1.5 ms.
+
+### hw-prep3 (base 84f5aa05a): model draw preparation, no change (2026-12-24)
+Cache model, existing profiles: Dragon Road = hw-prep-n7 (has hw-prep2 and hw-chain), Egg Base = hw-top egb_w0_lod4h (has neither). My group cut leaves out 0x0D9xxx / 0x1F9xxx.
+
+| part, ms an update (issue / I / D) | Dragon Road | Egg Base |
+|---|---|---|
+| state and material packets, 15 functions | 1.48 (0.59 / 0.31 / 0.35) | 2.31 (0.77 / 0.50 / 0.74) |
+| matrices, nodes, lights, 16 functions | 1.43 (0.64 / 0.35 / 0.25) | 1.73 (0.81 / 0.46 / 0.25) |
+| mesh submit | 0.64 | 0.98 |
+| visibility | 0.55 | 0.70 |
+| about 225 small functions | 1.84 (0.55 / 0.59 / 0.44) | 2.74 (0.83 / 0.89 / 0.65) |
+| sum | 5.94 | 8.46 |
+
+What repeats (probe of 2026-12-24 on hw-c16, Dragon Road / night): matrix products 34 / 25 % again within an update, node transforms 17 / 14 %, spheres 36 / 18 %;
+material setup 0 % within an update but 100 % the same as in the last one. Ceiling if every repeat cost nothing, not even its check: Dragon Road 0.9 ms (material 0.64,
+products 0.14, spheres 0.06, nodes 0.05), Egg Base about 1.3 (0.95, 0.20, 0.06, 0.05; the Dragon Road rates were used, Egg Base was not probed).
+Both are under 1.5 ms before the compare of 128 bytes a product or of the material and state words a draw, so nothing was built.
