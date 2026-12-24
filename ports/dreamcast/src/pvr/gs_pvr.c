@@ -4656,12 +4656,23 @@ static void strm_flush(void) {
     batch_flush(1);
     opb_short = 0;
 }
+/* The lists that wait hold most of the pool: what the streamed one gives back is a few chunks, gone after a batch or two (a strip run asks
+ * for three unused ones, dc_strip.c ROOM), and each of those would be a spill with its pointer check (boss stages: 90 a frame of 80 entries
+ * each, 5.5 ms). The streamed list ends instead, and a waiting one goes. Not the translucent list: opaque draws still go on in it. */
+#define WAIT_MAX (TA_NCHUNKS * 3u / 4u)
+static int strm_tight(void) {
+    return strm >= 0 && strm_l >= 0 && strm_l != TA_TR && ta_used - ta_nfree - (ta_cnt[strm_l] + TA_CHUNK - 1) / TA_CHUNK > WAIT_MAX;
+}
 /* The pool has not: stream a list if that makes room (cur.list may change: strm_next), else go on with new lists, else flush the batch. */
 static void pool_short(uint32_t need, int all) {
     opb_short = 0;
     if (strm >= 0 && strm_l >= 0 && !ta_cnt[strm_l] && opb_lim < TA_NCHUNKS) {   /* only lists that wait have grown up to opb_lim: decide again */
         strip_end(); vq_sync(); seg_close();
         if (opb_ok(strm)) { strm_lim(); if (pool_has(need, all)) return; }
+    }
+    if (!opb_short && strm_tight()) {
+        strip_end(); vq_sync(); seg_close();             /* (strm_next's owners are the closed segments') */
+        if (strm_next() && pool_has(need, all)) return;
     }
     if (!opb_short && list_spill(1) && pool_has(need, all)) return;
     while (!opb_short && strm_next()) if (pool_has(need, all)) return;
