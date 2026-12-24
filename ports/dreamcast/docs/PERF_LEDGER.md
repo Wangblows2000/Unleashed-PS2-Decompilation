@@ -1007,3 +1007,14 @@ function that writes the lists drops them (dc_sw_key; PX_EDIT in dc_proxy.c, fun
 (DR: 44k of the function's 116k instructions). 2 KB .bss; more than 2,016 objects, own axis lists or a cast out of a collector take the old way.
 Expected from the instruction counts: 0.2-0.4 ms (DR), 0.1-0.3 ms (TUT). Tests: test_gamefast axs (120,000 casts, half on kept marks), test_proxy (600 worlds).
 On / off on one disc: hold `sw_last.busy` (+8) at 1.
+
+### Next: rays that hit nothing (recorded 2026-12-24, NOT built)
+
+TUT, 56 updates: 12.3 game rays (func_001F2890) an update, 37.8k cycles each = 2.3 ms; 593 of 713 hit nothing, and a 0.3-unit ray with no hit still costs 34k cycles. No ray repeats, neither
+in an update nor from one to the next: keeping results gains nothing. Five rays of func_001F2790 come in a row in every update inside a box of 0.28 x 2.0 x 0.28 and always miss
+(~0.85 ms), three of func_00201EA0 likewise (~0.4 ms).
+Idea: one box query around the first ray (broadphase + the native MOPP box walk 0x630FE0); if nothing that passes the filter is in it, later rays inside the box miss at once, as long as dc_sw_key
+says that the lists have not changed. To prove: the box walk never leaves out a triangle that the ray walk finds; a body that moves always clears dc_sw_key; same filter word.
+A ray's instructions (trace tutt_hs5, before hw-sweep, 25.2k): func_00611EC0 6.9k, func_0062F5E0 (MOPP ray walk, native, 0.40 ms DR / 0.52 ms TUT) 6.4k, func_00587280 2.0k.
+Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck); the same recording for DR (`run8.sh rdr`, tools in dcport/runs/hw-proxy/tools.tgz).
+
