@@ -64,7 +64,7 @@
  * Case 37: the game's order of an update: the picture (back buffer, streamed) in the first DMA chain after the flip, a second one that
  * samples it. It is closed at the first chain's end (gs_pvr.c dc_gs_pvr_chain_end); a draw into it after that shows, and stops it:
  * from the next picture on such draws have their depth again (one behind the red strip is hidden; in the first such picture it shows).
- * Case 38: behind a depth step every writer of vertices (strip, triangles, fan, sprite, strip with ADC restarts, VU1 packet, VU1 packet with the step in its entries)
+ * Case 38: behind a depth step every writer of vertices (strip, triangles, fan, sprite, strip with ADC restarts, VU1 packet, VU1 packet with the step in its entries, dc_quad.c's textured quads)
  * draws a column at the punch-through quad's depth, its lower half again by the next writer: all show, so all move by the same factor. Its line has a sum of the picture:
  * the same with another gs_pvr.c = the same picture.
  * Case 36: the segment table is full while an opaque state draws in the translucent list (case36).
@@ -78,6 +78,9 @@
 #include "gs_pvr_ext.h"
 #include "pvr_ta.h"
 #include "dc_vu1_ta.h"
+#include "dc_quad.h"
+#include "pvrtex.h"
+#include "pvr_hash.h"
 
 KOS_INIT_FLAGS(INIT_DEFAULT);
 #define PK_QW 1024
@@ -494,9 +497,51 @@ static int case25(int c, int full) {
     return bad;
 }
 /* 38: one column, x0 to x1, lines y0 to y1, z 50000, by writer w */
-enum { W_N = 7 };
+enum { W_N = 8 };
+/* the last writer: src/platform/dc_quad.c's textured quads over this file's copy of what dc_vu1_native.c gives it (the strip batch) */
+int dc_vu1_ta_on = 1; dc_vu1_ta_t dc_vu1n_fb_k; uint32_t dc_vu1n_fb_last[12], dc_vu1n_fb_n, dc_vu1n_fb_gen; const uint32_t *dc_vu1n_fb_g; volatile uint32_t dc_vu1_ta_sopen;
+uint32_t dc_vu1n_run_room(const uint32_t *tag) { return dc_vu1_ta_sopen && gs_pvr_vu_fuse2(tag, &dc_vu1n_fb_k, 1) ? TA_CHUNK : 0; }
+int dc_vu1n_run_open(const uint32_t *tag, int st) {
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    if (!gs_pvr_vu_open(tag, k, st)) return 0;
+    ++dc_vu1n_fb_gen; k->ntri = 0; k->pre = 0; k->last = NULL; return 1;
+}
+void dc_vu1_ta_close(void) { if (dc_vu1_ta_sopen) gs_pvr_vu_end(&dc_vu1n_fb_k, dc_vu1n_fb_g, dc_vu1n_fb_n); dc_vu1_ta_sopen = 0; }
+static float vu_z;                                                                           /* the 1 / w of the VU1 columns, without steps */
+static void quads(uint32_t rgba, int x0, int x1, int y0, int y1, uint32_t z) {
+    static dc_vu1_t v; static uint32_t in[56]; volatile float w = 1.0f / vu_z; int e = -8;
+    union { float f; uint32_t u; } a = { w };
+    for (a.u -= 8; e < 8; e++, a.u++) { w = a.f; if (1.0f / w == vu_z) break; }              /* the w whose reciprocal that is */
+    if (e == 8 || !vu_z) { vu_ref += 100; return; }
+    v.mem[508].f[0] = v.mem[509].f[1] = v.mem[511].f[3] = w;
+    v.mem[730].f[0] = v.mem[730].f[1] = v.mem[730].f[3] = 1.0f; v.mem[731].f[0] = v.mem[731].f[1] = 2048.02f; v.mem[731].f[2] = (float)(int32_t)z;
+    v.mem[218].f[0] = v.mem[218].f[1] = 0.5f; v.mem[218].f[3] = 255.0f; v.mem[220].u[0] = v.mem[221].u[0] = 1; v.mem[506].f[3] = 1.0f; v.mem[507].f[3] = 1.0e6f;
+    static int up; if (!up) {                                                                /* a white texture (16 x 16, behind the depth buffer) and its record */
+        static struct { pvtx_hdr_t h; pvtx_rec_t r; uint8_t pad[28]; uint16_t t[256]; } pack __attribute__((aligned(32)));
+        static uint64_t white[128]; memset(white, 255, sizeof white); memset(pack.t, 255, sizeof pack.t);
+        const uint64_t key = pvr_hash(white, sizeof white); const uint32_t at = (uint32_t)((uintptr_t)pack.t - (uintptr_t)&pack);
+        pack.h = (pvtx_hdr_t){ PVTX_MAGIC, PVTX_VERSION, 1, sizeof(pvtx_hdr_t), at, sizeof pack.t, 1, 0 };
+        pack.r = (pvtx_rec_t){ .hhi = (uint32_t)(key >> 32), .hlo = (uint32_t)key, .usize = sizeof white, .twth = 4 | 4 << 4, .flags = PVTX_TEX | 2 << PVTX_FL_AMIN_SHIFT, .fmt = PVR_TXRFMT_RGB565, .size = sizeof pack.t };
+        up = 1; if (at & 31 || gs_pvr_attach_pack(&pack, sizeof pack)) vu_ref += 1000;
+        ad1(0x50, (0x3800ull << 32) | (1ull << 48)); ad1(0x51, 0); ad1(0x52, 16 | (16ull << 32)); ad1(0x53, 0);
+        qw(64 | (1ull << 15) | (2ull << 58), 0); for (int i = 0; i < 64; i++) qw(~0ull, ~0ull); flush();
+    }
+    ad1(TEX0_1, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30)); ad1(0x1B, 1 << 4); ad1(PRMODECONT, 0); flush();
+    in[0] = 4; in[3] = 832; in[4] = 0x8004; in[5] = 0x30024000u; in[6] = 0x412;
+    for (int h = 0; h < 2; h++) {                                                            /* two of them side by side: the second one joins the first one's batch */
+        const float xa = (float)(x0 + (x1 - x0) * h / 2), xb = (float)(x0 + (x1 - x0) * (h + 1) / 2);
+        for (int i = 0; i < 4; i++) {
+            uint32_t *const q = in + 8 + 12 * i; float *const f = (float *)q;
+            f[0] = i & 2 ? xb : xa; f[1] = (float)(i & 1 ? y1 : y0); f[2] = 0.0f;
+            for (int j = 0; j < 4; j++) q[4 + j] = rgba >> 8 * j & 255;
+        }
+        vu_ref += !dc_quad_draw(&v, in);
+    }
+    dc_vu1_ta_close(); ad1(PRMODECONT, 1); flush();
+}
 static void col(int w, uint32_t rgba, int x0, int x1, int y0, int y1, uint32_t z) {
     static const uint8_t PR[W_N] = { 4, 3, 5, 6, 4, 4, 4 }, NV[W_N] = { 4, 6, 4, 2, 10, 4, 4 };
+    if (w == W_N - 1) { quads(rgba, x0, x1, y0, y1, z); return; }
     static const uint8_t V[W_N][10] = { { 0, 1, 2, 3 }, { 0, 1, 2, 2, 1, 3 }, { 0, 1, 3, 2 }, { 0, 3 }, { 0, 1, 2, 3, 0, 1, 2, 3, 1, 2 }, { 0, 1, 2, 3 }, { 0, 1, 2, 3 } };   /* corner: bit 0 low, bit 1 right */
     const uint32_t n = NV[w], vu = w >= 5;
     const uint32_t cw[4] = { rgba & 255, rgba >> 8 & 255, rgba >> 16 & 255, rgba >> 24 };
@@ -514,6 +559,7 @@ static void col(int w, uint32_t rgba, int x0, int x1, int y0, int y1, uint32_t z
     if (vu_took != 1) { flush(); return; }
     k.own = w == 6;
     const uint32_t *v = (const uint32_t *)pk + 4;
+    vu_z = ((float)(int32_t)(z >> 1) * 2.0f - k.zsub) * k.zmul + k.zadd;
     const float zv = (((float)(int32_t)(z >> 1) * 2.0f - k.zsub) * k.zmul + k.zadd) * (k.own && k.zf > 0.0f ? k.zf : 1.0f);   /* (0: a gs_pvr.c that does it at the send) */
     for (uint32_t i = 0; i < n; i++, v += 12) {
         if (k.d == k.dend) gs_pvr_vu_grow(&k);
@@ -536,25 +582,25 @@ static int case38(void) {
         strip(4, 0x800000FF, 0, 0, 350, 640, 440, 50000);                                    /* red, opaque, late */
         pt_strip(0x8000FF00, 0, 640, 50000);                                                 /* green: the first step */
         for (int w = 0; w < W_N; w++) {
-            col(w, 0x80FF00FF, 20 + 80 * w, 60 + 80 * w, 350, 440, 50000);                   /* magenta */
+            col(w, 0x80FF00FF, 16 + 72 * w, 56 + 72 * w, 350, 440, 50000);                   /* magenta */
             if (w == 3) { strip(4, 0x800000FF, 0, 600, 350, 640, 440, 50000); pt_strip(0x8000FF00, 610, 620, 50000); }   /* the second step between them */
-            col((w + 1) % W_N, 0x80FFFF00, 20 + 80 * w, 60 + 80 * w, 400, 440, 50000);       /* cyan on its lower half */
+            col((w + 1) % W_N, 0x80FFFF00, 16 + 72 * w, 56 + 72 * w, 400, 440, 50000);       /* cyan on its lower half */
         }
         strip(4, 0x8000FFFF, 0, 0, 350, 600, 440, 49900);                                    /* yellow, behind: nowhere */
-        test(ZGT); for (int w = 0; w < W_N; w++) col(w, 0x8000FFFF, 80 * w, 80 * w + 80, 350, 440, 50000);   /* yellow, GREATER: nowhere */
+        test(ZGT); for (int w = 0; w < W_N; w++) col(w, 0x8000FFFF, 72 * w, 72 * w + 72, 350, 440, 50000);   /* yellow, GREATER: nowhere */
         test(ZGE); dc_gs_pvr_flip(); vid_waitvbl();
     }
     pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
     for (int i = 0; i < 3 * W_N; i++) {
         const int w = i / 3, k = i % 3;
-        p[i] = px(k == 2 ? 70 + 80 * w : 40 + 80 * w, L(k ? 420 : 375));                     /* the column, its lower half, green beside it */
+        p[i] = px(k == 2 ? 64 + 72 * w : 36 + 72 * w, L(k ? 420 : 375));                     /* the column, its lower half, green beside it */
         bad |= ((p[i] >> 11) > 20) != (k == 0) || ((p[i] >> 5 & 63) > 40) != (k > 0) || ((p[i] & 31) > 20) != (k < 2);
     }
     for (int y = 0; y < 480; y += 2) for (int x = 0; x < 640; x++) sum = (sum ^ px(x, y)) * 16777619u;
-    bad |= ta_guard_n != g0 || vu_ref || ta_last.flushes;
+    bad |= ta_guard_n != g0 || vu_ref || ta_last.flushes || dc_quad_stats.drawn != 12 * 6;
     printf("PVRSTRM: case 38");
     for (int i = 0; i < 3 * W_N; i++) printf("%s%04x", i % 3 ? " " : ", ", (unsigned)p[i]);
-    printf(" refused %d flushes %u picture %08lx: %s\n", vu_ref, (unsigned)ta_last.flushes, (unsigned long)sum, bad ? "FAIL" : "ok");
+    printf(" quads %lu (outside %lu, undrawn %lu) refused %d flushes %u picture %08lx: %s\n", (unsigned long)dc_quad_stats.drawn, (unsigned long)dc_quad_stats.out, (unsigned long)dc_quad_stats.undrawn, vu_ref, (unsigned)ta_last.flushes, (unsigned long)sum, bad ? "FAIL" : "ok");
     dc_gs_pvr_report();
     return bad;
 }

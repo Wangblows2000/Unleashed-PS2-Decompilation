@@ -1,7 +1,7 @@
 #!/bin/bash
 # tests/vu1/stripbench.sh CORPUS.vmc [TAG] : builds stripbench with the work tree's src/platform and runs it in the cache simulator
 # SBCMP=OTHER.vmc: the entries against those of the same meshes drawn by the kernels first.
-# SBSTEP=1: every mesh also behind eight depth steps, against itself without ("STRIPSTEP: PASS", else exit 1).
+# SBSTEP=1: every mesh also behind eight depth steps, against itself without, and with the scene cut between its slices (two "STRIPSTEP: ... PASS", else exit 1).
 # SBSRC=DIR: another src/platform (tests/vu1/stripbreak.sh: broken copies, which SBCMP must show).
 # Exit 1: with SBCMP no "STRIPCMP: PASS" (stripbench.c compare: pixels, attributes, layers over its limits), without it no figures.
 # A batch of a two-layer program that no strip took is a failure too (each program's count is printed); SBFLAGS=-DSB_REFUSED: only counted (stripbreak.sh part, q).
@@ -29,4 +29,5 @@ grep -ah "STRIPCMP\|STRIPSTEP\|strips:\|skinned:" $O/serial.txt $O/stdout.txt ||
 grep -h "STRIPBENCH\|VU1" $O/serial.txt $O/stdout.txt | sort -u | head; head -1 $O/cachesim_0.txt
 python3 tests/vu1/stripbench.py $O
 [ -z "$SBCMP" ] || cat $O/serial.txt $O/stdout.txt 2>/dev/null | grep -qa "STRIPCMP: PASS" || { echo "stripbench: FAIL"; exit 1; }
-[ -z "$SBSTEP" ] || cat $O/serial.txt $O/stdout.txt 2>/dev/null | grep -qa "STRIPSTEP.*PASS" || { echo "stripbench: FAIL"; exit 1; }
+R=$(cat $O/serial.txt $O/stdout.txt 2>/dev/null | grep -a STRIPSTEP || true)
+[ -z "$SBSTEP" ] || { echo "$R" | grep -q "entries.*PASS" && echo "$R" | grep -q "cuts.*PASS"; } || { echo "stripbench: FAIL"; exit 1; }

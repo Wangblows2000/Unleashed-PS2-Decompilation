@@ -52,6 +52,7 @@ static void init(void) {
     inited = 1;
 }
 float ta_stub_zf = 1.0f;                  /* the depth steps' factor of the batches opened from now on (gs_pvr.c rs_z) */
+uint32_t ta_stub_states, ta_stub_cut, ta_stub_cutat;   /* gs_pvr_vu_state calls; at call number `cut` the scene is cut: factor 1, from entry `cutat` */
 /* the batch's entries so far are the pool's (gs_pvr.c vu_commit) */
 static void take(const dc_vu1_ta_t *k) {
     const uint32_t e = (uint32_t)(k->d - pool) / 8;
@@ -157,6 +158,7 @@ int gs_pvr_vu_state(const uint32_t *tag) {
     if (!inited) init();
     if (!tag_ok(tag)) return 0;
     ta_stub_eol();
+    if (++ta_stub_states == ta_stub_cut) { ta_stub_zf = 1.0f; ta_stub_cutat = used; }
     return ta_stub_off ? -1 : 1;
 }
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st) {
