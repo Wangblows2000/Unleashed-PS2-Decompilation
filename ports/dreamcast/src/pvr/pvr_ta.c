@@ -134,6 +134,8 @@ uint32_t *ta_grow(int l) {
  *    multiple of 4 px. KOS pvr_scene_begin_rtt refuses those WITHOUT starting a scene (the previous scene's list state
  *    stays and the data would go to a closed scene); the scene is not kicked (ta_open returns 0, nothing sent);
  *  - render timeout: pvr_wait_ready gave up (100 ms) - the PVR did not finish / start the previous render;
+ *  - header of another list: the TA takes a list's type from its first header. The end of a translucent list that begins with an
+ *    opaque header is signalled as the opaque list's, and KOS waits for the translucent one for ever (render timeouts without end);
  *  - YUV overlap: a render started while the movie YUV converter was converting a frame. STARTRENDER resets the
  *    converter on hardware (Flycast models it since 2026-02, 805d014b5): the rest of the frame lands from the texture
  *    base again. ta_yuv_begin / ta_yuv_end keep the PVR idle around every conversion; the movie player reports a
@@ -147,6 +149,7 @@ static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uin
     if (n <= 8 || !(n & 63)) printf("PVR-GUARD: %s #%lu (%lu %lu %lu)\n", what, (unsigned long)n, (unsigned long)a, (unsigned long)b, (unsigned long)c);
 }
 #ifndef DC_NOSTATS
+void ta_guard_type(int l, uint32_t pcw) { static uint32_t n; if ((pcw >> 24 & 7) != (uint32_t)list_id[l]) guard_line(++n, "header of another list (list, word)", (uint32_t)l, pcw, 0); }
 void ta_guard_bg(uint32_t what) { static uint32_t n; guard_line(++n, "scene begun without its background", what, ta_room(TA_OP), ta_free_chunks()); }
 #endif
 volatile int ta_yuv_busy;                   /* a movie frame is being converted (ta_yuv_begin .. ta_yuv_end) */

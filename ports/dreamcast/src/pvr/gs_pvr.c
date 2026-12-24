@@ -2621,6 +2621,7 @@ static int list_ready(int clear) {   /* scene segment, room for a small primitiv
     if (__builtin_expect(strm_done >> cur.list & 1, 0) && tg[cur.tgt].open == strm && !pass_next()) strm_flush();   /* list ended: new lists, else a new scene */
     if (!seg_ensure(cur.tgt, clear)) return 0;
     const int l = cur.list;                            /* read last: each of these may cut the scene (seg_ensure: table full), and late_end changes the list and its header then */
+    DC_STAT(ta_guard_type(l, cur.hdr.cmd));
     if (!ta_avail(l, LIST_ROOM - 3)) { ta_ovf++; return 0; }
     if (__builtin_expect(strm_done, 0) && seg_scn[cur_seg] == strm) strm_order();
     scn_t *s = &scn[seg_scn[cur_seg]];
