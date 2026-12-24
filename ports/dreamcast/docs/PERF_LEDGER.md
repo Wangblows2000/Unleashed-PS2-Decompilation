@@ -998,3 +998,13 @@ Positions, rule on against off: DR (fixed code) equal in all 1,479 updates in wh
 layer fix), 1,714 of 1,714 on the fixed one (standing mostly). Chain DR, 0x3C, DR: PASS. The figures above are from the disc before the layer fix.
 Night stages: no trips to the origin (Werehog), no gain. Host tests th-proxy (900 worlds, 18 controls), th-setpose (400 seeds, 6 controls).
 Two discs cannot be compared position by position: loading takes another number of updates. Same disc, same state, inputs keyed to the stage clock (0x00874520, +2 an update).
+## hw-hot: small game functions made native or remembered (2026-12-24, from the t18 traces, estimates in us an update DR / EGB / CHNn / TUT; not on a disc yet)
+| function | what | now | expected gain |
+|---|---|---|---|
+| 001788D0 (+ 178790 family's 3 helpers, 3 divisions a call) | bit set test from shifts, asm_c unit | ~220 / 200 / 0 / 210 | ~200 / 180 / 0 / 190 |
+| 0028B990 | its first branch (value handed through) taken in 0028A0A0 (dc_csdfast.c) | 102 / 102 / 12 / 132 | ~85 / 85 / 10 / 110 |
+| 00521160, 00521B10, 00528C40 | projection matrix, clip planes, depth constants kept for 8 views (dc_gfx_policy.c), 11 calls each | ~300 in every scene | ~230 |
+| 00520C60 | quaternion to matrix without VU0 registers in memory, asm_c unit | 110 / 125 / 49 / 89 | ~85 / 95 / 38 / 68 |
+| 005246B0, 00523BC0 (and 00523C60, 005381A0, 005363E0 inlined) | second material set-up (dc_nnmat.c), state update asm_c unit | ~260 / 240 / 330 / 180 | ~130 / 120 / 170 / 90 |
+| 00392320 | corners of a flat object without the software doubles, asm_c unit; 7 calls | ~110 / 110 / 0 / 30 | ~75 / 75 / 0 / 20 |
+Host tests against the translated originals: tests/asm_c/test_hot.sh, test_nnmat.sh, test_csdfast.sh, each with negative controls.

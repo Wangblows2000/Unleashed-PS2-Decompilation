@@ -19,7 +19,8 @@
  *   bits), packet entries 0x42+k / 0x47+k / 0x4E+k of both layers, func_0052A450 (+0x50, +0xC0); sent. Then 0x89C940.
  *   Inlined: func_00538270 (packet entry: two 64-bit stores), func_005381A0 (GIF tag), func_005363E0 (GS state block,
  *   here in this frame), func_0051E4D0 (one store). Packet = *0x873D40 (0x89EB80), index *0x873D44.
- * b105 DR PROF (windows 10-12, self): 0.25 ms/frame. */
+ * b105 DR PROF (windows 10-12, self): 0.25 ms/frame.
+ * func_005246B0 (obj): the same for the other draw list (0x522D50 / 0x29BCB0, about 50 an update), without modes and state masks: below. */
 #include <stdint.h>
 
 #define NM_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
@@ -41,6 +42,9 @@ uint32_t func_005363C0(uint32_t);
 uint32_t func_005363D0(uint32_t);
 uint32_t func_00536410(uint32_t);
 uint32_t func_00538210(uint32_t);
+uint32_t func_00536420(uint32_t);
+uint32_t func_005242A0(uint32_t);
+uint32_t func_00524A50(uint32_t, float, float, float, float, float, float, float, float);
 uint32_t func_0052AAC0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                        float, float, float, float, float, float, float, float);
 uint32_t func_0052A450(uint32_t, uint32_t, float, float, float, float, float, float, float, float);
@@ -69,17 +73,18 @@ static inline __attribute__((always_inline)) void nm_pk(uint32_t reg, uint32_t l
 }
 #define NM_PK64(reg, addr) nm_pk(reg, NM_W(addr), NM_W((addr) + 4))
 /* func_005381A0 (PKT, 0x100, index) + func_00538210 (the result) */
-static __attribute__((noinline)) void nm_send(void) {   /* out of line: one per draw */
+static __attribute__((noinline)) void nm_send_to(uint32_t pkt) {   /* out of line: one per draw */
     const uint32_t n = NM_W(G_I);
     uint32_t p = 0;
     if (!(0x100u < (n << 4) + 16u)) {
-        NM_W(PKT) = n | 0x8000u; NM_W(PKT + 4) = (uint32_t)((int32_t)n >> 31) | 0x10000000u;
-        NM_W(PKT + 8) = 0xE; NM_W(PKT + 0xC) = 0;
-        p = PKT;
+        NM_W(pkt) = n | 0x8000u; NM_W(pkt + 4) = (uint32_t)((int32_t)n >> 31) | 0x10000000u;
+        NM_W(pkt + 8) = 0xE; NM_W(pkt + 0xC) = 0;
+        p = pkt;
     }
     NM_W(G_P) = p;
     func_00538210(p);
 }
+#define nm_send() nm_send_to(PKT)
 /* func_005363E0 (b, x, y) + func_00536410 (b) */
 static __attribute__((noinline)) void nm_gs(uint32_t *b, uint32_t x, uint32_t y) {
     b[0] = 0x8001u; b[1] = 0x10000000u; b[2] = 0xE; b[3] = 0;
@@ -214,5 +219,51 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
         }
     }
     if (s6) nm_gs(b, 0, 0);
+    return 1;
+}
+
+/* func_005246B0 (obj): block = obj+0x1C, m = block+4, forced = obj+0x38 or m+0x40 & 0x40000000. m+0x40 & 0x10: returns 0; not forced and
+ * obj+0 == obj+4: 1. Flags 0x800: func_00524A50 (two layers). Else the state word (written on a change), the colours (forced: 0x536390, else
+ * 0x5363C0), packet {0x42, 0x47, 0x4E} at 0x89C9C0, with state bit 0x10 the texture func_005242A0 and the blend mode; sent.
+ * Inlined besides the above: func_00523C60 (0x536420 (0 / 1) when the Z write state 0x89C958 changes). */
+#define PKT2   0x0089C9C0u
+#define N958   0x0089C958u
+uint32_t __wrap_func_005246B0(NM_ARGS) {
+    uint32_t b[8] __attribute__((aligned(16)));   /* the original's sp+0x50 */
+    (void)a1; (void)a2; (void)a3; (void)t0; (void)t1; (void)t2; (void)t3;
+    NM_W(G_I) = 0; NM_W(G_P) = PKT2;
+    const uint32_t bl = NM_W(a0 + 0x1C), m = NM_W(bl + 4), fl = NM_W(bl), m40 = NM_W(m + 0x40);
+    if (m40 & 0x10) return 0;
+    if (m40 & 8) NM_W(N914) = 1;
+    const uint32_t forced = NM_W(a0 + 0x38) | (m40 & 0x40000000u);
+    if (!forced && NM_W(a0) == NM_W(a0 + 4)) return 1;
+    if (NM_W(m + 0x44) & 0x40) NM_W(0x0089C920u) = 1;
+    if (m40 & 1) NM_W(0x0089C8F0u) = 1;
+    if (m40 & 0x1000000u) NM_W(0x0089C91Cu) = 1;
+    NM_W(N938) = NM_W(0x0089C6A0u + (NM_W(0x0089C91Cu) << 5)) << 8;
+    if (NM_W(0x0089C8F0u)) { if (NM_W(N958)) { func_00536420(0); NM_W(N958) = 0; } }
+    else if (NM_W(N958) != 1) { func_00536420(1); NM_W(N958) = 1; }
+    func_00523BC0();
+    if (fl & 0x800) { func_00524A50(a0, NM_F); return 1; }
+    const uint32_t c = (NM_W(0x00873E24u) & ~(NM_W(m + 0x40) & 0x20)) | NM_W(m + 0x44) | NM_W(N930);
+    if (c != NM_W(N97C)) { nm_gs(b, c, 0); NM_W(N97C) = c; NM_W(N980) = 0; }
+    if (forced) func_00536390(m); else func_005363C0(m);
+    {   const uint32_t i = NM_W(G_I), e = NM_W(G_P) + (i << 4), x = NM_W(m + 0x48), y = NM_W(m + 0x3C);
+        const uint32_t q = TAB64 + ((uint32_t)!(NM_W(m + 0x40) & 0x10000u) << 3);
+        NM_W(e + 0x10) = x & 0xFF; NM_W(e + 0x14) = (x >> 16) & 0xFF; NM_W(e + 0x18) = 0x42; NM_W(e + 0x1C) = 0;
+        NM_W(e + 0x20) = y; NM_W(e + 0x24) = 0; NM_W(e + 0x28) = 0x47; NM_W(e + 0x2C) = 0;
+        NM_W(e + 0x30) = NM_W(q); NM_W(e + 0x34) = NM_W(q + 4); NM_W(e + 0x38) = 0x4E; NM_W(e + 0x3C) = 0;
+        NM_W(G_I) = i + 3;
+    }
+    if (c & 0x10) {
+        func_005242A0(m + 0x50);
+        const uint32_t k = NM_W(m + 0x50) & 0x7F00, bit = k == 0x2000 ? 8 : k == 0x400 ? 0x10 : 0;
+        if (bit) { NM_W(N938) = NM_W(N938) | bit; NM_W(G_C90) = 0x0076B530u; }
+    }
+    {   uint32_t v = 0;
+        if (!NM_W(0x00873D24u)) v = NM_W(0x0089C8F0u) || (!NM_W(0x0089C920u) && NM_W(0x00873D1Cu));
+        NM_W(0x0089C940u) = v;
+    }
+    nm_send_to(PKT2);
     return 1;
 }
