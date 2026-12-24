@@ -27,6 +27,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "dc_sifrpc.h"
+#include "dc_padlatch.h"
 
 #define RPC_PAD0 0x80000100u
 #define RPC_PAD1 0x80000101u
@@ -81,6 +82,7 @@ typedef struct {
     uint8_t rumble;          /* intensity the vibration pack is running at (0-7) */
     uint8_t rumble_want;     /* intensity the game asked for; sent when the Maple frame is free */
     int connected;
+    dc_padlatch_t latch;     /* buttons moved since the game's last read */
 } pad_t;
 static pad_t pad[NPORT];
 static mutex_t lock = MUTEX_INITIALIZER;
@@ -94,6 +96,14 @@ static maple_device_t *cont_dev(int p) {
 #ifdef DC_BENCH
 extern int dc_bench_pad(cont_state_t *st);
 #endif
+/* pressed PS2 buttons of a Maple state */
+static uint16_t pressed_of(const cont_state_t *st) {
+    uint16_t b = 0;
+    for (unsigned i = 0; i < sizeof bmap / sizeof bmap[0]; i++) if (st->buttons & bmap[i].dc) b |= bmap[i].ps2;
+    if ((uint8_t)st->ltrig >= TRIG_THRESH) b |= L1_BIT;
+    if ((uint8_t)st->rtrig >= TRIG_THRESH) b |= R1_BIT;
+    return b;
+}
 /* Build a 128 B frame image for pad p from the Maple state and write it to the older EE frame. */
 static void write_frame(int p) {
     pad_t *q = &pad[p];
@@ -116,26 +126,32 @@ static void write_frame(int p) {
     memset(f, 0, 128);
     memset(f, 0xFF, 32);
     if (stable) {
-        uint16_t btn = 0xFFFF;
+        uint16_t btn;
         uint8_t id = q->analog ? (q->press ? 0x79 : 0x73) : 0x41;
         uint8_t lt = (uint8_t)st->ltrig, rt = (uint8_t)st->rtrig;
         uint32_t len = ((id & 0xF) * 2u) + 2u;
         f[0] = 0; f[1] = id;
         if (id == 0x79) memset(f + 8, 0, 12);
-        for (unsigned i = 0; i < sizeof bmap / sizeof bmap[0]; i++)
-            if (st->buttons & bmap[i].dc) {
-                btn &= (uint16_t)~bmap[i].ps2;
-                if (id == 0x79 && bmap[i].pidx) f[bmap[i].pidx] = 0xFF;
-            }
-        if (lt >= TRIG_THRESH) btn &= (uint16_t)~L1_BIT;
-        if (rt >= TRIG_THRESH) btn &= (uint16_t)~R1_BIT;
+        {   /* the latch is fed by the vblank interrupt (vbl); a scripted pad only exists here */
+            const int irq = irq_disable();
+#ifdef DC_BENCH
+            if (st == &scripted) dc_padlatch_tick(&q->latch, pressed_of(st));
+#endif
+            btn = (uint16_t)~dc_padlatch_out(&q->latch);
+            irq_restore(irq);
+        }
         f[2] = (uint8_t)btn; f[3] = (uint8_t)(btn >> 8);
         if (id != 0x41) {
             f[4] = f[5] = 0x80;                        /* right stick: none on DC */
             f[6] = (uint8_t)(st->joyx + 128);
             f[7] = (uint8_t)(st->joyy + 128);
         }
-        if (id == 0x79) { f[16] = trig_press(lt); f[17] = trig_press(rt); }
+        if (id == 0x79) {   /* pressures agree with the reported bits; a trigger let go again before the read: full */
+            for (unsigned i = 0; i < sizeof bmap / sizeof bmap[0]; i++)
+                if (bmap[i].pidx && !(btn & bmap[i].ps2)) f[bmap[i].pidx] = 0xFF;
+            if (!(btn & L1_BIT)) f[16] = lt >= TRIG_THRESH ? trig_press(lt) : 0xFF;
+            if (!(btn & R1_BIT)) f[17] = rt >= TRIG_THRESH ? trig_press(rt) : 0xFF;
+        }
         *(uint32_t *)(f + 0x60) = len;
         f[0x64] = 2; f[0x65] = id; f[0x66] = 2;
         f[0x68] = 2; f[0x69] = q->analog ? 1 : 0; f[0x6A] = 2; f[0x6B] = 0;
@@ -157,6 +173,14 @@ static void write_frame(int p) {
     dst[0x58 / 4] = ++q->cnt;
     arch_dcache_wback_range((uintptr_t)dst, 128);
     if (q->req_ticks > 0) q->req_ticks--;
+}
+
+/* the game's scePadRead got these pressed buttons (dc_padread.c) */
+void dc_rpc_pad_seen(uint32_t port, uint16_t pressed) {
+    if (port >= NPORT) return;
+    const int irq = irq_disable();
+    dc_padlatch_read(&pad[port].latch, pressed);
+    irq_restore(irq);
 }
 
 /* Actuators: align[i] picks the motor for data byte i (0 small, 1 large, 0xFF none). Small -> max power. */
@@ -226,7 +250,19 @@ static void *pad_thread(void *a) {
     for (;;) { sem_wait(&vsem); tick(); }
     return NULL;
 }
-static void vbl(uint32_t code, void *data) { (void)code; (void)data; sem_signal(&vsem); }
+/* The buttons are sampled here, not in the thread: it runs up to some fields late, when the next Maple reply has already
+ * replaced a short tap. The driver's status is the reply to the last vblank's request: each one is seen once. */
+static void vbl(uint32_t code, void *data) {
+    (void)code; (void)data;
+#ifndef DC_BENCH
+    for (int p = 0; p < NPORT; p++) {
+        maple_device_t *d = cont_dev(p);
+        const cont_state_t *st = d ? (const cont_state_t *)maple_dev_status(d) : NULL;
+        if (st) dc_padlatch_tick(&pad[p].latch, pressed_of(st)); else memset(&pad[p].latch, 0, sizeof pad[p].latch);
+    }
+#endif
+    sem_signal(&vsem);
+}
 
 #define W(o) (*(volatile uint32_t *)((uint8_t *)send + (o)))
 static void pad_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize) {
