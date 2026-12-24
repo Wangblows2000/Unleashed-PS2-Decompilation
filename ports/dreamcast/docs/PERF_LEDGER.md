@@ -827,7 +827,10 @@ frame skip off, one run each; base: disc hw-prep-n6. Without FLYCAST_PVRMS Flyca
 | DR, 200 updates | 70.1 (70.3) | 54.3 (57.7) | 15.8 (13.5) | 61.0 (57.7) | 60.9 (57.7) | 0.08 |
 | 0x3C, 150 | 57.5 (51.5) | 41.3 (41.3) | 16.2 (8.5) | 40.0 (40.0) | 40.0 (40.0) | 0.01 |
 | EGB, 150 | 82.3 (78.0) | 64.1 (63.3) | 18.2 (13.3) | 61.9 (60.4) | 61.9 (60.3) | 0.01 |
+| CHNn, 150, 15+4, one disc | 61.9 (63.4) | 55.4 (56.9) | 6.5 (7.2) | 54.8 (55.7) | 54.8 (55.7) | 0.01 |
+| 0x4E battle, 100, 24+4 | | | | 114.5 (95.8) | 113.5 (95.8) | 1.0 (0.01) |
 
-The two DR windows cover different parts of the run (fewer standing updates in the second): compare the medians. The phase estimate (render time R, first spill at 14 % of
+CHNn's base is the same disc with `gs_pvr_ce_wary` poked to 1000000 (old close point; the chunks go back at once in both). No late draw, no PVR-GUARD in the five runs; DR, 0x3C
+and 0x4E with the pause menu. The two DR windows cover different parts of the run (fewer standing updates in the second): compare the medians. The phase estimate (render time R, first spill at 14 % of
 the update) for a console at some 135 ms busy: 0 ms at R 13 to 20, 2.5 ms at R 24 from the late close; what the full pool cost there is not known (photos of disc 15a
 have P in one sum, 6 to 18 ms an update, TA DMA waits included). At 45 ms busy: 8 to 19 ms. Not measured on a console.
