@@ -1496,6 +1496,7 @@ static inline int frec(unsigned i) {                    /* frame i holds a page 
  * those go raw to the compressed store (czh) and file_refill puts them back. Mode 1 may turn the frame itself into a
  * zframe when the store is full (zr_store conv; nothing for the caller then), mode 2 (carves) needs the frame back. A hash
  * miss without sub-block hashes, or with more changes, forgets the record (an ordinary dirty page). 1 = dropped. */
+extern void dc_cold_file_missed(uint32_t sa, uint32_t eo) __attribute__((weak));   /* src/mem/dc_cold.c, stats builds: the "fp:" line */
 extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
 extern void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* the VRAM L2 slots */
 extern int dc_cold_in_play(void) __attribute__((weak));   /* stage play (dc_cold.c play_watch): the disc is the music's */
@@ -3021,9 +3022,12 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
     int vr = 0;                                          /* from VRAM (the hash of the read confirms it), no disc */
     if (!t2) rc = -1;
     else if (dc_cold_file_get && !dc_cold_file_get(sa, eo, (void *)(uintptr_t)f) && fhash(f) == r->fhs[pg]) { vr = 1; fs.vrr++; }
-    else for (unsigned tr = 0; tr < 2; tr++) {
-        if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2))) break;
-        fs.rr_retry++;
+    else {
+        if (dc_cold_file_missed) dc_cold_file_missed(sa, eo);
+        for (unsigned tr = 0; tr < 2; tr++) {
+            if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2))) break;
+            fs.rr_retry++;
+        }
     }
     uint32_t hv = rc ? 0 : fhash(f);
     if (!rc && !vr && hv == r->fhs[pg] && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* it came back once */
