@@ -542,6 +542,25 @@ build-cg/gamems.py over symbolize.py). Per lever (ms/frame of that window):
   (cold pages + page-ins), not single functions. ws-game2: 0xE48A0 / 0x509500 / 0x28A8B0 block-count cuts
   (docs/COMPATIBILITY.md).
 
+## Waste by kind in the game's small functions (hw-codegen 2026-12-24, analysis, nothing built)
+Cache model, ELF t18 (9bdc4d9cb), Dragon Road / Egg Base, raw ms an update (x 1.14 for the console). Every executed instruction of game: other, draw preparation, physics,
+HUD and animation: 22.3 / 22.3 ms, of it translated + decomp 10.7 / 11.7 (2,977 functions, the 40 largest hold 2.7), natives 11.6 / 10.6.
+Translated + decomp: issue 3.30, latency 1.34, I 3.49, D 2.60 (Dragon Road). Natives: 4.78, 2.39, 2.02, 2.38. Half of the group is cache stall.
+
+| kind | ms, both parts, Dragon Road / Egg Base | note |
+|---|---|---|
+| direct calls merged into their caller | 0.32 / 0.34 one call site; 0.41 / 0.40 two or three; 0.98 / 1.07 more | translated + decomp only; the last class would copy code into every caller |
+| order of instructions | 0.59 / 0.55 | list schedule in a simple model against the present order: ceiling |
+| literal loaded again, or an address within 60 bytes of one loaded | 0.32 / 0.35 | |
+| float copied through a float register; add for its address | 0.38 / 0.44; 0.21 / 0.24 | cost of the instructions, most of the copy stays |
+| saved register not needed on the path taken | 0.21 / 0.22 | |
+| dead loads and computations, slot read back, frame aligned by hand, address mask | 0.21 / 0.21 | |
+| stack store not read in the function (arguments) | 0.16 / 0.16 | |
+| empty delay slots; sign extension; FPSCR | 0.13; 0.16; 0.02 (Dragon Road) | |
+| registers saved although no callee touches the scratch ones | 0.11 / 0.11 | only code that ran was looked at: ceiling |
+
+No kind that can be built reaches 1 ms. fmac / fipr / ftrv change results (rounding) and are not counted.
+
 ## Cache simulator (hw-icache 2026-12-22)
 Flycast charges nothing for cache misses, uncached reads or bus occupancy, so its milliseconds hide most of a console frame.
 The fork branch `hw-cachesim` (clone `~/src/flycast-cachesim`, `core/hw/sh4/cachesim.cpp`) runs short windows in the
