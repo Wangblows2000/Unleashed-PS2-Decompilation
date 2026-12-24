@@ -107,17 +107,20 @@ int main(int argc, char **argv) {
     FILE *f = fopen(argv[1], "rb"); if (!f) { perror(argv[1]); return 1; }
     fseek(f, 0, SEEK_END); long n = ftell(f), o = 0; rewind(f); uint8_t *b = malloc((size_t)n + 32); if (fread(b, 1, (size_t)n, f) != (size_t)n) return 1; fclose(f);
     int sc = 0;
-    while (o + 8 <= n && !memcmp(b + o, "SCN1", 4)) {
-        uint32_t k; memcpy(&k, b + o + 4, 4); base = (uint32_t *)(b + o + 8 + 0x2000); const uint32_t ne = k / 32;
+    while (o + 8 <= n && (!memcmp(b + o, "SCN1", 4) || (sc && !memcmp(b + o, "PAS1", 4)))) {
+        const int more = b[o] == 'P'; const long hd = more ? 8 : 8 + 0x2000;   /* a further pass of the scene: no registers */
+        uint32_t k; memcpy(&k, b + o + 4, 4); base = (uint32_t *)(b + o + hd); const uint32_t ne = k / 32;
+        ta_keepz = o + hd + (long)k + 8 <= n && !memcmp(b + o + hd + k, "PAS1", 4);
         uint32_t s = 0; int l = -1;
         for (uint32_t i = 0; i < ne; i++) {
             const uint32_t c = base[8 * i];
             if (c >> 29 == 4 && l < 0) { const int t = (int)(c >> 24 & 7); l = t == 4 ? TA_PT : t == 2 ? TA_TR : TA_OP; }
             if (c >> 29 == 0) { if (l >= 0) { ta_seg_t g; memset(&g, 0, sizeof g); g.s[l] = s; g.e[l] = i; tz_pass(l, &g, 1, 0); } s = i + 1; l = -1; }
         }
-        tz_scene_end(); sc++; o += 8 + 0x2000 + (long)k;
+        if (ta_keepz) tz_pass_end(); else tz_scene_end();
+        sc += !more; o += hd + (long)k;
     }
-    printf("%d scenes, %u TR runs dropped, %u wrote depth\n", sc, (unsigned)tv_drop, (unsigned)tv_wait);
+    printf("%d scenes, %u TR runs dropped, %u wrote depth, %u strips of alpha 0\n", sc, (unsigned)tv_drop, (unsigned)tv_wait, (unsigned)tv_strips);
     f = fopen(argv[2], "wb"); if (!f || fwrite(b, 1, (size_t)n, f) != (size_t)n) { perror(argv[2]); return 1; }
     fclose(f); free(b); return 0;
 }
