@@ -626,3 +626,19 @@ f18ff530f against 106d1decc, both PROF=0 NOSTATS=1, cache simulator, 150 updates
 
 The -0.56 has no error of its own (one run each, sums not pairs). Estimate before the build: 0.8-1.1. 1ST_READ.BIN +1536 bytes.
 Night and tutorial not timed. 0x61EFE0 (dc_gskfeat.c) came later and is not in these numbers.
+
+## hw-chain (2026-12-24): VIF1 chain walk, packet builders
+Cache model, Dragon Road from run start, 204f4d028 -> c509951e9, `ab.py`: 135 pairs at equal state, one run each, ms per game update at 200 MHz.
+
+| | median | 95 % | mean | +- |
+|---|---|---|---|---|
+| busy | -0.93 | 0.44 | +0.84 | 1.37 |
+| issue / latency / D-cache | -0.82 / -0.68 / -0.28 | 0.17 / 0.12 / 0.13 | -0.15 / -0.21 / +0.27 | 0.52 / 0.35 / 0.44 |
+| I-cache | +0.85 | 0.06 | +0.92 | 0.11 |
+
+The means hold pager bursts that fall on other updates in each run. Both builds were linked with the order file searched for older code.
+One traced window of each (390 and 387 meshes), order searched anew on both: I-misses 378,223 -> 388,967, D cost 463,065 -> 452,838.
+So a new order should take back part of the +0.85, not all; not built or timed. Code lines a mesh in the walk: 70.3 -> 63.5.
+0x37 has no timing (its states never pair).
+What did it: next tag's packet and next tag row prefetched, packet lines allocated without a fill, one put_const, PRIM without gs_write's frame, only the
+game's four tag forms in the loop, eight ocbwb a turn. No gain from the first rewrite of the loop (one test chain, 840404e6e): latency took what issue gave.
