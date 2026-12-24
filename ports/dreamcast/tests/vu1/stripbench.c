@@ -100,6 +100,43 @@ static void draw(const uint32_t *p, uint32_t n, int to, uint32_t cull) {   /* cu
         }
     }
 }
+/* how far (1/1000 px of the screen) pixel x y's sample lies from the nearest triangle edge of a pool */
+static uint32_t edge(const uint32_t *p, uint32_t n, uint32_t x, uint32_t y) {
+    const float X = ((float)x + 0.5f) * 4.0f, Y = ((float)y + 0.5f) * 4.0f; float m = 1e12f;
+    for (uint32_t i = 0, r = 0; i < n; r = p[8 * i] == 0xF0000000u ? 0 : r + 1, i++) for (uint32_t j = 1; j <= 2 && j <= r; j++) {
+        const float *a = (const float *)p + 8 * (i - j), *b = (const float *)p + 8 * i, dx = b[1] - a[1], dy = b[2] - a[2], l = dx * dx + dy * dy;
+        float t = l > 0.0f ? ((X - a[1]) * dx + (Y - a[2]) * dy) / l : 0.0f; t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+        const float ex = a[1] + t * dx - X, ey = a[2] + t * dy - Y, d = ex * ex + ey * ey; if (d < m) m = d;
+    }
+    m = __builtin_sqrtf(m) * 1000.0f; return m < 1e9f ? (uint32_t)m : 1000000000u;
+}
+/* the attributes of a pool at a point of the screen (px), as draw(); 0: nothing there */
+static int point(const uint32_t *p, uint32_t n, float X, float Y, uint32_t cull, float *o) {
+    float z = 0.0f;
+    for (uint32_t i = 0, r = 0; i < n; r = p[8 * i] == 0xF0000000u ? 0 : r + 1, i++) {
+        if (r < 2) continue;
+        const float *a = (const float *)p + 8 * i - 16, *b = a + 8, *c = b + 8, ar = (b[1] - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (b[2] - a[2]);
+        if (__builtin_fabsf(ar) < 1.6e-5f || (cull > 1 && ((ar > 0.0f) ^ (r & 1)) == (cull == 3))) continue;
+        const float u = ((b[1] - X) * (c[2] - Y) - (c[1] - X) * (b[2] - Y)) / ar, w = ((c[1] - X) * (a[2] - Y) - (a[1] - X) * (c[2] - Y)) / ar, t = 1.0f - u - w, q = u * a[3] + w * b[3] + t * c[3];
+        if (u < 0 || w < 0 || t < 0 || !(q > z)) continue;
+        float t0[NAT], t1[NAT], t2[NAT]; attr(p + 8 * i - 16, t0); attr(p + 8 * i - 8, t1); attr(p + 8 * i, t2);
+        z = q; for (int k = 0; k < NAT; k++) o[k] = (u * a[3] * t0[k] + w * b[3] * t1[k] + t * c[3] * t2[k]) / q;
+    }
+    return z > 0.0f;
+}
+/* how far the kernels' picture must move (1/1000 px, 8 ways, steps of 2 ^ 0.5) before it has the attributes at of pixel x y */
+static uint32_t moved(const uint32_t *p, uint32_t n, uint32_t x, uint32_t y, const float *at) {
+    const float X = ((float)x + 0.5f) * 4.0f, Y = ((float)y + 0.5f) * 4.0f; float lo[NAT], hi[NAT], o[NAT];
+    static const float DX[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
+    if (!point(p, n, X, Y, 0, o)) return 9999;
+    memcpy(lo, o, sizeof o); memcpy(hi, o, sizeof o);
+    for (float d = 0.0055f; d < 1.0f; d *= 1.41421356f) {
+        for (int k = 0; k < 8; k++) if (point(p, n, X + d * DX[k], Y + d * DX[(k + 6) & 7], 0, o)) for (int j = 0; j < NAT; j++) { if (o[j] < lo[j]) lo[j] = o[j]; if (o[j] > hi[j]) hi[j] = o[j]; }
+        int in = 1; for (int j = 0; j < NAT; j++) { const float e = j == PU || j == PV ? 0.002f : 1.0f; in &= at[j] >= lo[j] - e && at[j] <= hi[j] + e; }
+        if (in) return (uint32_t)(d * 1000.0f);
+    }
+    return 9999;
+}
 /* 404d6534 and 4428160b draw every strip twice, natively all first layers of a run before the second ones: here first layers in order, then second ones, a
  * second one = the words 1..3 of an earlier unpaired strip.  Returns the strips without a second layer */
 static uint32_t layers(uint32_t *const p, const uint32_t n, uint32_t *const n1) {
@@ -120,7 +157,7 @@ static uint32_t layers(uint32_t *const p, const uint32_t n, uint32_t *const n1) 
 }
 static void compare(vmc_t *v) {
     vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t fail = 0, n2 = 0, d2 = 0, u2 = 0, g2 = 0, a2 = 0, px = 0, bad = 0, cd[NAT] = { 0 }, ramp = 0, far = 0, nt = 0;
-    uint32_t zs[3] = { 0, 0, 0 }; int32_t zu = 0, zd = 0;   /* depth words: equal, farther, nearer than the kernels'; the most, in float steps */
+    uint32_t eh[6] = { 0 }, ah[6] = { 0 }, big[NAT] = { 0 }, real = 0, most = 0, looked = 0, shown = 0; uint32_t zs[3] = { 0, 0, 0 }; int32_t zu = 0, zd = 0;   /* depth words: equal, farther, nearer than the kernels'; the most, in float steps */
     if (vmc_open(&o, sd_corpus2, (uint32_t)(sd_corpus2_end - sd_corpus2)) || o.h->nmesh != v->h->nmesh) { printf("STRIPCMP: corpora differ\n"); return; }
     for (uint32_t i = 0; i < v->h->nmesh; i++) {
         uint32_t a, b; const uint32_t *p;
@@ -148,6 +185,18 @@ static void compare(vmc_t *v) {
             if (m > 0 && (tie[0][j] | tie[1][j])) nt++;
             else if (m > 0 && __builtin_fabsf(x - y) <= m * 0x1p-10f) { for (int k = 0; k < NAT; k++) cd[k] += __builtin_fabsf(at[0][j][k] - at[1][j][k]) > (k == PU || k == PV ? 0.02f : 3.0f); ramp += at[0][j][PA] > 3.0f && at[0][j][PA] < 252.0f; } }
         bad += w;
+        for (uint32_t j = 0; j < RW * RH; j++) {        /* each pixel that differs: is it one an edge passes over within the two pools' difference in x y? */
+            const float x = zb[0][j], y = zb[1][j], m = x > y ? x : y; const int dz = __builtin_fabsf(x - y) > m * (1.0f / 64.0f); uint32_t da = 0;
+            if (!dz && m > 0 && !(tie[0][j] | tie[1][j]) && __builtin_fabsf(x - y) <= m * 0x1p-10f) for (int k = 0; k < NAT; k++) {
+                const float e = __builtin_fabsf(at[0][j][k] - at[1][j][k]) * (k == PU || k == PV ? 1000.0f : 1.0f); if (e > (k == PU || k == PV ? 20.0f : 3.0f)) { da = 1; if ((uint32_t)e > big[k]) big[k] = (uint32_t)e; } }
+            if (!(dz | (int)da)) continue; looked++;
+            const uint32_t e0 = looked < 4000 ? edge(other, a, j % RW, j / RW) : 1000000, e1 = looked < 4000 ? edge(p, b, j % RW, j / RW) : 1000000, e = e0 < e1 ? e0 : e1, /* the rest counts as far from an edge */ c = e < 32 ? 0 : e < 63 ? 1 : e < 125 ? 2 : e < 250 ? 3 : e < 1000 ? 4 : 5;
+            if (dz) { eh[c]++; if (e >= 125) { real++; if (real < 12) printf("STRIPCMP: mesh %lu %08lx x %lu y %lu: nearest edge %lu/1000 px, 1/w %08lx %08lx\n", (unsigned long)i, (unsigned long)v->m[i].chunk, (unsigned long)(j % RW), (unsigned long)(j / RW), (unsigned long)e, (unsigned long)((uint32_t *)zb[0])[j], (unsigned long)((uint32_t *)zb[1])[j]); } } else {
+                ah[c]++; const uint32_t mv = shown < 200 ? moved(other, a, j % RW, j / RW, at[1][j]) : 9999; shown++; if (mv > most) most = mv;
+                if (mv >= 63 && shown < 20) { const float *f = at[0][j], *g = at[1][j];
+                    printf("STRIPCMP: mesh %lu %08lx x %lu y %lu: edge %lu, moved %lu/1000 px; u %d %d v %d %d a %d %d r %d %d g %d %d b %d %d\n", (unsigned long)i, (unsigned long)v->m[i].chunk, (unsigned long)(j % RW), (unsigned long)(j / RW), (unsigned long)e, (unsigned long)mv,
+                           (int)(f[PU] * 1e3f), (int)(g[PU] * 1e3f), (int)(f[PV] * 1e3f), (int)(g[PV] * 1e3f), (int)f[PA], (int)g[PA], (int)f[PR], (int)g[PR], (int)f[PG], (int)g[PG], (int)f[PB], (int)g[PB]); } }
+        }
         if (w > 8) for (uint32_t j = 0, o = 0; j < RW * RH && o < 3; j++) if (zb[0][j] != zb[1][j] && __builtin_fabsf(zb[0][j] - zb[1][j]) > zb[0][j] / 64) { o++;
             printf("STRIPCMP:  x %lu y %lu: kernels %08lx entries %08lx\n", (unsigned long)(j % RW), (unsigned long)(j / RW), (unsigned long)((uint32_t *)zb[0])[j], (unsigned long)((uint32_t *)zb[1])[j]); }
         if (w > 8) printf("STRIPCMP: mesh %lu entries %lu, kernels %lu: %lu pixels\n", (unsigned long)i, (unsigned long)b, (unsigned long)a, (unsigned long)w);
@@ -167,9 +216,13 @@ static void compare(vmc_t *v) {
     printf("STRIPCMP: 1/w: %lu equal, %lu farther (%ld steps at most), %lu nearer (%ld)\n", (unsigned long)zs[0], (unsigned long)zs[1], (long)-zd, (unsigned long)zs[2], (long)zu);
     printf("STRIPCMP: pixels drawn %lu, differing %lu; same depth: another alpha %lu (alpha between the ends: %lu), u %lu, v %lu, red %lu, green %lu, blue %lu, fog %lu (not compared, two surfaces there: %lu); vertices beyond the GS range %lu\n",
            (unsigned long)px, (unsigned long)bad, (unsigned long)cd[PA], (unsigned long)ramp, (unsigned long)cd[PU], (unsigned long)cd[PV], (unsigned long)cd[PR], (unsigned long)cd[PG], (unsigned long)cd[PB], (unsigned long)cd[PF], (unsigned long)nt, (unsigned long)far);
-    /* the limits: twice what the corpora of docs/VU1.md show (edges of a pixel, colours of steep ones); tests/vu1/stripbreak.sh's copies are 5 times over or more */
+    printf("STRIPCMP: differing pixels by their distance to an edge, px: <1/32 %lu, <1/16 %lu, <1/8 %lu, <1/4 %lu, <1 %lu, more %lu; pixels of another colour, u or v: %lu %lu %lu %lu %lu %lu; the kernels' picture has all of them within %lu/1000 px; most: alpha %lu, u %lu/1000, v %lu/1000, rgb %lu %lu %lu, fog %lu\n",
+           (unsigned long)eh[0], (unsigned long)eh[1], (unsigned long)eh[2], (unsigned long)eh[3], (unsigned long)eh[4], (unsigned long)eh[5], (unsigned long)ah[0], (unsigned long)ah[1], (unsigned long)ah[2], (unsigned long)ah[3], (unsigned long)ah[4], (unsigned long)ah[5], (unsigned long)most,
+           (unsigned long)big[PA], (unsigned long)big[PU], (unsigned long)big[PV], (unsigned long)big[PR], (unsigned long)big[PG], (unsigned long)big[PB], (unsigned long)big[PF]);
+    /* the limits: twice what the corpora of docs/VU1.md show (edges of a pixel, colours of steep ones); tests/vu1/stripbreak.sh's copies are 5 times over or more (figures there).
+     * Pixels drawn by one of the two only: 1 / 100, of them 1 / 1000 further than 1/8 px from an edge (dr_bf: 106 of 19,081, all within 1/32 px) */
     for (int k = 0; k < NAT; k++) fail |= cd[k] > px / 250;
-    fail |= (px == 0) | (bad > px / 250) | (d2 > n2 / 250) | (u2 > n2 / 16) | (g2 > n2 / 250) | (a2 > n2 / 250);
+    fail |= (px == 0) | (bad > px / 100) | (real > px / 1000) | (d2 > n2 / 250) | (u2 > n2 / 16) | (g2 > n2 / 250) | (a2 > n2 / 250);
     printf("STRIPCMP: second layers: pixels %lu, differing %lu, another u %lu, green %lu, alpha %lu\n", (unsigned long)n2, (unsigned long)d2, (unsigned long)u2, (unsigned long)g2, (unsigned long)a2);
     printf("STRIPCMP: %s\n", fail ? "FAIL" : "PASS");
     dc_strip_report();

@@ -15,10 +15,11 @@ attr) e dc_strip.c 's/c->vb = S.uv\[3\] \* k->va + k->vb;/c->vb = S.uv[3] * k->v
       e dc_strip.c 's/S.fog\[0\]) \* 16777216.0f - 4096.0f;/S.fog[0] - 20.0f) * 16777216.0f - 4096.0f;/'
       e dc_strip.c 's/(j < 3 ? 0x1p23f : 0x1p24f);/(j < 3 ? 0x1p23f : 0x1p24f) * (i == 0 ? 0.9f : i == 1 ? 0.8f : i == 2 ? 0.7f : 1.0f);/' ;;
 watch) e dc_vu1.c 's/last >= 1008)/last >= 1016)/' ;;
-guard) e dc_strip.c 's/ | (S.gz ^ (v)->mem\[506\].u\[2\]) | (S.gw ^ (v)->mem\[506\].u\[3\])//' ;;
-cap2) e dc_strip.c 's/m\[two ? 503 : 499\]/m[499]/'
+guard) e dc_strip.c 's/ | (S.gz ^ (v)->mem\[506\].u\[2\]) | (S.gw ^ (v)->mem\[506\].u\[3\])//'
+       e dc_vu1.c 's/(addr <= 511 \&\& last >= 506) || (addr <= 731/(addr <= 511 \&\& last >= 508) || (addr <= 731/' ;;   # (dc_vu1.c watches it too)
+cap2) e dc_strip.c 's/m\[two ? 503 : 499\]/m[499]/g'
       e dc_strip.c 's/m\[two ? 500 : 496\]/m[496]/' ;;
-q) e dc_strip.c 's/ | (uint32_t)!lights(v)) { ST/ | 1u) { ST/' ;;
+q) e dc_strip.c 's/ | (uint32_t)!lights(v, 1)) { ST/ | 1u) { ST/' ;;
 late) e dc_strip.c 's/    layer(v, 1);$/    if (c) { v->tpc = pc; return 0; }\n&/' ;;
 *) echo "stripbreak: attr, watch, guard, cap2, q or late"; exit 1 ;;
 esac
