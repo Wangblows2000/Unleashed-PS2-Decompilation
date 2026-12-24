@@ -267,7 +267,7 @@ static void cuts(void) {
         if (p > pts) pts = p;
         if (over()) { diff++; continue; }
         for (uint32_t i = 0; i < 8 * 40; i++) pool[8 * CH + i] = 0xDEADBEEF;
-        uint32_t *const d = pool + 8 * o, *const x = cut(d, pool + 8 * CH, left, e, rec, f | rev << 3 | 20 << 4), *const w = a <= left && a > CH - o ? aside : d;
+        uint32_t *const d = pool + 8 * o, *const x = cut(d, pool + 8 * CH, left, e, rec, 5, f, rev), *const w = a <= left && a > CH - o ? aside : d;
         const uint32_t want = a <= left ? a : 0; uint32_t k = x != w + 8 * want; not_ += a > left; asd += w != d;
         for (uint32_t i = 0; i < 8 * want; i++) {                   /* u v of the triangle's own vertices: their entry's bits, the reference has u q / q */
             if (w[i] == refb[i] || (i & 7) == 7) continue;

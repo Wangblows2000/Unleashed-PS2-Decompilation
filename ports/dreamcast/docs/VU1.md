@@ -2090,8 +2090,8 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   hw-zam (2026-12-23): the tests are one loop (`dc_near_m`: a bit per vertex and edge), the entries come from the batch's own vertex loop (`S.fn`, then `light`) for
   the range of vertices needed, and go straight into the list's chunk (`shz_memcpy32_1`, `shz_dcache_alloc_line`); only a triangle that may not fit goes through
   `aside`. Entries as before but for the fog's rounding (one step in 6 of 96,404 entries). Test old against new: `tests/vu1/near_eq.sh`.
-  hw-near (2026-12-24): triangles wholly in the window in a row are one copy; `dc_near_m` does a vertex's last two tests under the next FTRV; `cut` passes
-  pointers, copies the batch's entry for an original vertex and builds a new point's once; the sphere planes are one loop (`dc_near_p`: FIPR lengths, FMAC,
+  hw-near (2026-12-24): triangles wholly in the window in a row are one copy; `dc_near_m` does a vertex's last two tests under the next FTRV; `cut` copies
+  the batch's entry for an original vertex; the sphere planes are one loop (`dc_near_p`: FIPR lengths, FMAC,
   the divisions only when the drawn area changes) with a slack up to 6.6 times the old one. x y, 1/w, colours: the same bits; u v of an
   original vertex in a cut triangle up to 3 float steps, fog up to one step.
 - Cuts (`near_batch`, `cut`): as the game's clipper (dc_vu1_native.c c_near_isect, c_xy_isect).  First the near plane, uv and colour linear in

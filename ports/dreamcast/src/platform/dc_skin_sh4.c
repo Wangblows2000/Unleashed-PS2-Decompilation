@@ -3,7 +3,8 @@
  *   loaded when the bone changes; two bones: both products, blended.  Returns a bit per vertex whose 1 / w is not in k->qm +- qh.
  * void dc_skin_n(k, rec, l, n): 2 max(L N + ambient, 0), 3 floats a vertex, N the unit normal: one matrix k->lb of a bone does it all; two
  *   bones (or no table: a bone that scales unevenly): blended by the bones k->rb, made a unit vector, then k->L.  No table: the unit normals of all vertices first (a bone's matrix stays while the
- *   bone does; one bone needs no blend), then k->L over them, a vertex finished under the next one's FTRV; reads 5 floats of l past the batch's end.
+ *   bone does; one bone needs no blend), then k->L over them, a vertex finished under the next one's FTRV; reads 6 floats of l past the batch's end.  Both ways read
+ *   the next record's normal behind the last one (26 bytes): a model's packet has its file's NOF0 .. NEND chunks behind it (tests/vu1/nm1_check.py).
  * void dc_lit_l(r, l, n): the same for the normals of DC_NM1_LIT records (r: the first one's), XMTRX = the light matrix.
  * void dc_lit_e(r, l, n, d, V): and with an environment map's u v into the entries at d: u = the fourth row of XMTRX, v = V (n, 1).
  * void dc_skin_c(C, l, d, n, or): the entries' colour words: C l with a byte's 256 at 2^31, where FTRC saturates.

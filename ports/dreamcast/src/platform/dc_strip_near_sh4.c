@@ -3,8 +3,8 @@
  * c = near limit, the drawn area's x0 x1 y0 y1, the clipper's window x0 x1 y0 y1; rec = a record's position, gap = bytes from its end to the next one;
  * o[0] bit i: vertex i in front (w > c[0]); o[1] bit i: vertices i, i + 1, i + 2 all beyond one edge of the drawn area; o[2] bit i: vertex i beyond
  * the window (only where it is in front).  Compares x with edge * w: no division, also right across the near plane.
- * The products of the next test start while a compare's T is on its way, a vertex's last two tests are done under the next one's FTRV (reads one record's
- * position past the batch's end; r10, r11 get one bit too many, shifted out below).  XMTRX only read, SZ = 0 throughout.
+ * The products of the next test start while a compare's T is on its way, a vertex's last two tests are done under the next one's FTRV (r10, r11
+ * get one bit too many, shifted out below).  No record is read past the batch.  XMTRX only read, SZ = 0 throughout.
  * PREF: 64 bytes ahead in the records, as dc_strip_f does.  r0 front, r1-r3 r7 drawn area, r8-r11 window: bit 31 = the last vertex */
 #if defined(__sh__)
 __asm__(
@@ -38,17 +38,15 @@ __asm__(
     "	mov	r12,r4\n"
     "	mov.l	@(44,r15),r14\n"
     "	add	#-32,r4\n"
-    "	fmov.s	@r5+,fr0\n"
+    "	.align 5\n"
+    "1:	fmov.s	@r5+,fr0\n"
     "	add	#12,r13\n"
     "	fmov.s	@r5+,fr1\n"
     "	add	r14,r13\n"
     "	fmov.s	@r5+,fr2\n"
     "	add	r14,r5\n"
     "	fldi1	fr3\n"
-    "	bra	1f\n"
-    "	nop\n"
-    ".align 5\n"
-    "1:	ftrv	xmtrx,fv0\n"
+    "	ftrv	xmtrx,fv0\n"
     "	fcmp/gt	fr15,fr4\n"
     "	fmov	fr6,fr4\n"
     "	rotcr	r10\n"
@@ -56,9 +54,7 @@ __asm__(
     "	fmov	fr7,fr14\n"
     "	rotcr	r11\n"
     "	pref	@r13\n"
-    "	add	#12,r13\n"
     "	fmov	fr8,fr15\n"
-    "	add	r14,r13\n"
     "	fmul	fr3,fr4\n"
     "	fmul	fr3,fr14\n"
     "	fcmp/gt	fr5,fr3\n"
@@ -85,15 +81,10 @@ __asm__(
     "	fmul	fr3,fr14\n"
     "	rotcr	r8\n"
     "	fcmp/gt	fr15,fr0\n"
-    "	fmov	fr1,fr15\n"
     "	rotcr	r9\n"
-    "	fmov.s	@r5+,fr0\n"
     "	dt	r12\n"
-    "	fmov.s	@r5+,fr1\n"
-    "	fldi1	fr3\n"
-    "	fmov.s	@r5+,fr2\n"
     "	bf/s	1b\n"
-    "	add	r14,r5\n"
+    "	fmov	fr1,fr15\n"
     "	fcmp/gt	fr15,fr4\n"
     "	rotcr	r10\n"
     "	fcmp/gt	fr14,fr15\n"

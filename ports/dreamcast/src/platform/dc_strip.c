@@ -188,7 +188,7 @@ NI void consts(const dc_vu1_ta_t *const k) {
 }
 /* n DC_NM1_LIT records' colours (and the environment map's u v) into the entries at d */
 NI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
-    static float l[3 * DC_NM1_VMAX] __attribute__((aligned(32)));
+    static float l[3 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));   /* (dc_skin_c reads 6 floats past the batch) */
     dc_strip_xm(SL.N);
     if (S.fam & DC_STRIP_ENV) dc_lit_e(rec + 4, l, n, d, SL.V); else dc_lit_l(rec + 4, l, n);
     dc_skin_c(SL.C, l, d, n, S.k.co);
@@ -318,107 +318,92 @@ AI uint32_t tests(const dc_nnmesh_pk_t *const t) {
  * dc_near_m (dc_strip_near_sh4.c) finds the triangles that show anything, the batch's own loop makes the entries of their vertices (NE; what it
  * writes for a vertex at or behind the eye is not used), here they are put in order.  The entries go straight into the list's chunk; only a
  * triangle's that do not fit any more go through `aside`.  MOVCA.L: whole entries of 32 bytes, all eight words stored right behind it */
-typedef struct { float x, y, q, s, t; uint32_t c; const uint32_t *e; uint32_t pad; } pv_t;     /* on the screen: s = u q, t = v q; e: its entry, once there is one */
+typedef struct { float x, y, q, s, t; uint32_t c; const uint32_t *e; } pv_t;   /* on the screen: s = u q, t = v q; e: the entry of a vertex of the batch, else NULL */
 void dc_near_m(const float *c, const uint32_t *pos, uint32_t *o, uint32_t n, uint32_t gap);
 static uint32_t NE[8 * DC_NM1_VMAX] __attribute__((aligned(32)));
 AI uint32_t beyond(const float x, const float y) {
     return (uint32_t)(x < S.g[0]) | (uint32_t)(x > S.g[1]) << 1 | (uint32_t)(y < S.g[2]) << 2 | (uint32_t)(y > S.g[3]) << 3;
 }
 AI uint32_t *put(uint32_t *const d, const uint32_t *const e) { shz_memcpy32_1(d, e); return d + 8; }
-AI uint32_t *putp(uint32_t *const d, pv_t *const a) {
-    if (a->e) { put(d, a->e); d[0] = 0xE0000000u; return d + 8; }       /* (the entry copied may end a strip) */
+NI uint32_t *putp(uint32_t *const d, const pv_t *const a) {
+    if (a->e) { put(d, a->e); d[0] = 0xE0000000u; return d + 8; }       /* a vertex of the batch: its entry's bits, as its neighbours drawn whole (the entry may end a strip) */
     f32a *const f = (f32a *)d;
     const float q = a->q, w = 1.0f / q;
     const uint32_t g = ((uint32_t)(int32_t)(S.k.fa + S.k.fb * q) ^ S.k.x80) & S.k.fogmask;   /* (as the vertex loops: FTRC ends at both ends) */
     shz_dcache_alloc_line(d);
-    a->e = d;
-    d[0] = 0xE0000000u; f[1] = a->x; f[2] = a->y; f[3] = q; d[6] = (a->c & S.k.cm) | S.k.co; d[7] = g; f[4] = a->s * w; f[5] = a->t * w;
+    d[0] = 0xE0000000u; f[1] = a->x; f[2] = a->y; f[3] = q; f[4] = a->s * w; f[5] = a->t * w;
+    d[6] = (a->c & S.k.cm) | S.k.co; d[7] = g;
     return d + 8;
 }
 AI uint32_t mixc(const uint32_t a, const uint32_t b, const float u) {
-    if (a == b) return a;
     const uint32_t i = (uint32_t)(int32_t)(u * 256.0f);
     return (((a >> 8 & 0xFF00FFu) * (256 - i) + (b >> 8 & 0xFF00FFu) * i) & 0xFF00FF00u)
          | (((a & 0xFF00FFu) * (256 - i) + (b & 0xFF00FFu) * i) >> 8 & 0xFF00FFu);
 }
-enum { CUT_PTS = 20, CUT_MAX = 2 * (CUT_PTS - 3) + 1 };           /* points of one triangle, cut, at most 19 (and the first again); entries of their fan */
-/* the triangle of entries e, records r.  m: bits 0-2 its vertices in front, 3 drawn the other way round, from 4 on the
- * bytes of a record.  To d, or to `aside` when it does not fit before dend; returns the end.  More than `left` entries: none.  No bound on
- * the points is assumed here but the arrays': a plane leaves in + (sign changes round the polygon) <= in + 2 min(in, out) <= 3 n / 2 of n points,
- * n of them new, whatever the coordinates are.  A vertex of the batch keeps its entry's bits (as its neighbours drawn whole), a new point is
- * converted where it is drawn first and copied from there */
-enum { CUT_NEW = 4 + 4 + 6 + 9 + 13 };
-NI uint32_t *cut(uint32_t *d, const uint32_t *const dend, const uint32_t left, const uint32_t *const e, const uint32_t *const r, const uint32_t m) {
-    pv_t Q[CUT_NEW] __attribute__((aligned(8))), *o = Q, *P[2][CUT_PTS], **a = P[0], **b = P[1];      /* 3 -> 4, 6, 9, 13, 19 (a convex one: 8; rounding makes 9 and 10) */
-    const float *const G = S.g;
-    const float ql = 1.0f / S.lo;
+enum { CUT_PTS = 19, CUT_MAX = 2 * (CUT_PTS - 2) + 1 };           /* points of one triangle, cut, at most; entries of their fan */
+/* the triangle of entries e, records r (sw words each); rev: drawn the other way round; f: its vertices in front.  To d, or to `aside` when it does
+ * not fit before dend; returns the end.  More than `left` entries: none.  No bound on the points is assumed here but the array's: a plane
+ * leaves in + (sign changes round the polygon) <= in + 2 min(in, out) <= 3 n / 2 of n points, whatever the coordinates are */
+NI uint32_t *cut(uint32_t *d, const uint32_t *const dend, const uint32_t left, const uint32_t *const e, const uint32_t *const r, const uint32_t sw, const uint32_t f, const uint32_t rev) {
+    pv_t P[2][CUT_PTS], *a = P[0], *b = P[1];                          /* 3 -> 4, 6, 9, 13, 19 (a convex one: 8; rounding makes 9 and 10) */
     uint32_t n = 0, any = 0, all = 15;
-    for (uint32_t i = 0; i < 3; i++) {
-        const uint32_t j = i == 2 ? 0 : i + 1;
-        if (m >> i & 1) {
+    for (int i = 0; i < 3; i++) {
+        const int j = i == 2 ? 0 : i + 1;
+        if (f >> i & 1) {
             const f32a *const v = (const f32a *)e + 8 * i;
+            pv_t *const o = &a[n++];
             const float q = v[3];
             o->x = v[1]; o->y = v[2]; o->q = q; o->s = v[4] * q; o->t = v[5] * q; o->c = e[8 * i + 6]; o->e = e + 8 * i;
             const uint32_t w = beyond(o->x, o->y);
             any |= w; all &= w;
-            a[n++] = o++;
         }
-        if ((m >> i ^ m >> j) & 1) {
-            const uint32_t A = m >> i & 1 ? i : j, B = i + j - A;      /* (A in front: the same point for both triangles of an edge) */
-            const f32a *const ea = (const f32a *)e + 8 * A, *const eb = (const f32a *)e + 8 * B;
-            const f32a *const ra = (const f32a *)((const char *)r + (m >> 4) * A), *const rb = (const f32a *)((const char *)r + (m >> 4) * B);
-            register float ax __asm__("fr0") = ra[1], ay __asm__("fr1") = ra[2], az __asm__("fr2") = ra[3], aw __asm__("fr3") = 1.0f;
-            register float bx __asm__("fr4") = rb[1], by __asm__("fr5") = rb[2], bz __asm__("fr6") = rb[3], bw __asm__("fr7") = 1.0f;
-            __asm__("ftrv xmtrx,fv0\n\tftrv xmtrx,fv4" : "+f"(ax), "+f"(ay), "+f"(az), "+f"(aw), "+f"(bx), "+f"(by), "+f"(bz), "+f"(bw));
-            const float x0 = ax, y0 = ay, dx = bx - ax, dy = by - ay, u = (aw - S.lo) / (aw - bw), s0 = ea[4], t0 = ea[5], ds = eb[4] - s0, dt = eb[5] - t0;
-            const float x = (x0 + dx * u) * ql, y = (y0 + dy * u) * ql;
-            const uint32_t v = beyond(x, y);
+        if ((f >> i ^ f >> j) & 1) {
+            const int A = f >> i & 1 ? i : j, B = i + j - A;      /* (A in front: the same point for both triangles of an edge) */
+            const f32a *const ea = (const f32a *)e + 8 * A, *const eb = (const f32a *)e + 8 * B, *const ra = (const f32a *)r + sw * A, *const rb = (const f32a *)r + sw * B;
+            register float x __asm__("fr0") = ra[1], y __asm__("fr1") = ra[2], z __asm__("fr2") = ra[3], w __asm__("fr3") = 1.0f;
+            __asm__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
+            const float ax = x, ay = y, aw = w;
+            x = rb[1]; y = rb[2]; z = rb[3]; w = 1.0f;
+            __asm__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
+            const float bx = x, by = y, bw = w, u = (aw - S.lo) / (aw - bw), q = 1.0f / S.lo;
+            pv_t *const o = &a[n++];
+            o->x = (ax + (bx - ax) * u) * q; o->y = (ay + (by - ay) * u) * q; o->q = q;
+            o->s = (ea[4] + (eb[4] - ea[4]) * u) * q; o->t = (ea[5] + (eb[5] - ea[5]) * u) * q; o->c = mixc(e[8 * A + 6], e[8 * B + 6], u); o->e = NULL;
+            const uint32_t v = beyond(o->x, o->y);
             any |= v; all &= v;
-            o->x = x; o->y = y; o->q = ql; o->s = (s0 + ds * u) * ql; o->t = (t0 + dt * u) * ql;
-            o->c = mixc(e[8 * A + 6], e[8 * B + 6], u); o->e = NULL;
-            a[n++] = o++;
         }
     }
     if (all) return d;                                            /* beyond one edge */
-    for (uint32_t k = 0; any && n >= 3; k++, any >>= 1) {
-        if (!(any & 1)) continue;
-        const float g = G[k], sg = k & 1 ? -1.0f : 1.0f;
-        const uint32_t ax = k >> 1;
-        uint32_t c = 0;
-        pv_t *A = a[0]; pv_t **const end = a + n, **p = a + 1;
-        float da = ((&A->x)[ax] - g) * sg;
-        *end = A;                                                 /* (CUT_PTS: one more than the points a plane is given) */
-        do {
-            pv_t *const B = *p++;
-            const float db = ((&B->x)[ax] - g) * sg;
+    for (int k = 0; k < 4 && n >= 3; k++) {
+        if (!(any >> k & 1)) continue;
+        const float g = S.g[k], sg = k & 1 ? -1.0f : 1.0f;
+        uint32_t m = 0;
+        for (uint32_t i = 0; i < n; i++) {
+            const pv_t *A = &a[i], *B = &a[i + 1 == n ? 0 : i + 1];
+            float da = ((k & 2 ? A->y : A->x) - g) * sg, db = ((k & 2 ? B->y : B->x) - g) * sg;
             const int ia = da >= 0.0f, ib = db >= 0.0f;
-            if (ia) b[c++] = A;
-            if (ia != ib) {
-                const pv_t *const I = ia ? A : B, *const O = ia ? B : A;
-                const float d0 = ia ? da : db, d1 = ia ? db : da, u = d0 / (d0 - d1);
-                o->x = I->x + (O->x - I->x) * u; o->y = I->y + (O->y - I->y) * u; o->q = I->q + (O->q - I->q) * u;
-                o->s = I->s + (O->s - I->s) * u; o->t = I->t + (O->t - I->t) * u; o->c = mixc(I->c, O->c, u); o->e = NULL;
-                (&o->x)[ax] = g;
-                b[c++] = o++;
-            }
-            A = B; da = db;
-        } while (p <= end);
-        pv_t **const h = a; a = b; b = h; n = c;
+            if (ia) b[m++] = *A;
+            if (ia == ib) continue;
+            if (!ia) { const pv_t *const h = A; A = B; B = h; const float t = da; da = db; db = t; }
+            const float u = da / (da - db);
+            pv_t *const o = &b[m++];
+            o->x = A->x + (B->x - A->x) * u; o->y = A->y + (B->y - A->y) * u; o->q = A->q + (B->q - A->q) * u;
+            o->s = A->s + (B->s - A->s) * u; o->t = A->t + (B->t - A->t) * u; o->c = mixc(A->c, B->c, u); o->e = NULL;
+            if (k & 2) o->y = g; else o->x = g;
+        }
+        pv_t *const h = a; a = b; b = h; n = m;
     }
     if (n < 3) return d;
     const uint32_t c = 2 * (n - 2) + (n & 1);                     /* entries: a strip of 4 for two triangles, of 3 for the last odd one */
     if (__builtin_expect(c > left, 0)) return d;
     if (__builtin_expect(d + 8 * c > dend, 0)) d = aside;
     /* the program's fan from the first point (other diagonals shade otherwise on the PVR), two triangles a strip */
-    const uint32_t rev = m >> 3 & 1;
-    pv_t *const a0 = a[0], **p = a + 1, **const end = a + n;
-    a[n] = NULL;
-    do {
-        pv_t *const q[4] = { p[0], rev ? a0 : p[1], rev ? p[1] : a0, p[2] };
-        for (int i = 0; i < 4 && q[i]; i++) d = putp(d, q[i]);
+    for (uint32_t i = 1; i + 1 < n; i += 2) {
+        d = putp(d, &a[i]);
+        d = rev ? putp(putp(d, &a[0]), &a[i + 1]) : putp(putp(d, &a[i + 1]), &a[0]);
+        if (i + 2 < n) d = putp(d, &a[i + 2]);
         d[-8] = EOL;
-        p += 2;
-    } while (p + 1 < end);
+    }
     return d;
 }
 /* w entries of `aside` behind d, over the chunk's end */
@@ -481,7 +466,7 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
         } else {
             left &= left - 1;
             /* the batch's room is 12 entries a triangle (NEAR_MAX: the convex most); more, from rounding, only out of what others left */
-            x = cut(d, dend, 12 * (DC_NM1_VMAX - n + i + 1) - ne, e, r + sw * i, (ft >> i & 7) | swp << 3 | sw << 6);
+            x = cut(d, dend, 12 * (DC_NM1_VMAX - n + i + 1) - ne, e, r + sw * i, sw, ft >> i & 7, swp);
             if (__builtin_expect((uint32_t)x - (uint32_t)aside <= 32 * CUT_MAX, 0)) w = aside;
             if (x == w) continue;
         }
@@ -736,7 +721,7 @@ static uint32_t pair;                   /* pool entries of a run's two layers an
 AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *r) {
     enum { ROOM = 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
-    static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), l[3 * DC_NM1_VMAX] __attribute__((aligned(32)));
+    static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), l[3 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));
     const uint32_t pc = v->tpc & 0x7FF, two = fam & DC_STRIP_ENV, first = two ? 2 : 33, one = (fam & 7) == DC_STRIP_SKIN1, cont = two ? (one ? 271 : 297) : one ? 170 : 196;
     int st = 0;
     if (((pc != first) & (pc != cont)) | (dc_vu1_ta_on == 0)) { ST(dc_strip_stats.r_state++); return 0; }
