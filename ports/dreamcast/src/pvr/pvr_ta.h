@@ -83,6 +83,24 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
  * vertices. KOS headers (PVR_CMD_POLYHDR) say 2: up to 3x the pointers and 1.94 bytes stored per byte sent, more than
  * the vertex buffer bound (gs_pvr.c TA_VRAM_NUM / DEN 5 / 4) allows for. This backend's headers say 6. */
 #define TA_PCW_STRIP6 (3u << 18)
+/* Clip state of a strip in one word: 0 not clipped, else 1 << 31 | x0 << 15 | y0 << 10 | x1 << 5 | y1 (tiles). ta_none: 4 entries, an invisible
+ * strip (depth test NEVER) of list l in one tile of that state. The TA applies a change of the user clip, rectangle or mode, one strip early
+ * (Dev.Box bug 18, every chip revision): this strip stands between the last visible one and the change. The end of a list is a change
+ * too, where that strip is clipped: KOS closes each list with a header without clip (pvr_blank_polyhdr). */
+static inline void ta_none(uint32_t *e, int l, uint32_t clip) {
+    static const uint32_t type[TA_NLISTS] = { [TA_OP] = PVR_LIST_OP_POLY, [TA_PT] = PVR_LIST_PT_POLY, [TA_TR] = PVR_LIST_TR_POLY };
+    const float x = (float)((clip >> 15 & 31) * 32), y = (float)((clip >> 10 & 31) * 32);
+    for (int i = 0; i < 32; i++) e[i] = 0;
+    e[0] = PVR_CMD_POLYHDR | TA_PCW_STRIP6 | type[l] << 24 | (clip ? PVR_USERCLIP_INSIDE << 16 : 0);
+    e[1] = PVR_DEPTHCMP_NEVER << 29 | 1u << 26;
+    e[2] = (l == TA_PT ? PVR_BLEND_SRCALPHA << 29 | PVR_BLEND_INVSRCALPHA << 26 : PVR_BLEND_ONE << 29 | PVR_BLEND_ZERO << 26) | PVR_FOG_DISABLE << 22 | (uint32_t)(l != TA_OP) << 20;
+    for (int i = 0; i < 3; i++) {
+        const float v[3] = { x + (i == 1 ? 2.25f : 0.25f), y + (i == 2 ? 2.25f : 0.25f), 1.0f / 65536 };   /* far away: ta_pass.h takes every punch-through strip for one that writes depth */
+        e[8 * i + 8] = i == 2 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
+        __builtin_memcpy(e + 8 * i + 9, v, 12);
+    }
+}
+extern uint32_t ta_end_clip[TA_NLISTS];                 /* clip state of the last strip of each list of the scene being sent: set before ta_scene and the ta_send_list that ends a list */
 /* Small-triangle cull (ISP/TSP word culling mode 1 "cull if small": |det| < FPU_CULL_VAL, register 0x078, KOS
  * PVR_OBJECT_CLIP; det = twice the screen area in pixels^2). A zero-area triangle (repeated vertex in a strip, collinear
  * vertices) is drawn by the GS as nothing; the CLX2 ISP derives its edge and depth planes from 1/det and draws it as a
@@ -191,7 +209,7 @@ void ta_init(void);
  * stride_px pixels per row, 16-bit). seg[0..nseg): entry ranges, sent in order per list (adjacent ranges and pool-contiguous chunks merged).
  * = ta_open + ta_send_list per list + ta_close. */
 void ta_scene(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride_px,
-              const ta_seg_t *seg, int nseg);
+              ta_seg_t *seg, int nseg);   /* (seg[].s[TA_TR] may move on: ta_pass.h tz_lead) */
 /* Scene in steps (one scene at the TA at a time). ta_send_list(keep_open = 1): the list stays open at the TA (no
  * end-of-list; the store queues are released) so a later ta_send_list of the same list continues it; the list's ranges may
  * then be released, although the DMA may still read them: ta_grow waits before it hands such a chunk out. Returns the bytes sent. */

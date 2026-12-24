@@ -40,6 +40,7 @@ FNS
 u32 func_00537B60(SIG); u32 __wrap_func_00537B60(u32, u32);
 static u32 tr[4];
 u32 func_00537AE0(u32 a, u32 b, u32 c) { tr[0]++; tr[1] = a; tr[2] = b; tr[3] = c; return a ^ b * 3 ^ c * 7; }
+u32 func_00222AB0(u32) { return 0; } u32 __real_func_004E4930(u32, u32, u32) { return 0; } u32 __real_func_004E5E40(u32) { return 0; }   /* the radar wrappers: not run here */
 }
 typedef u32 (*ofn)(SIG); typedef u32 (*nfn)(u32, u32, u32, u32);
 static const struct { const char *name; ofn o; nfn n; int ret; } F[] = {

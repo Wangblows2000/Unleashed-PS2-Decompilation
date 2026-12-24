@@ -1999,22 +1999,15 @@ static void clip_to(scn_t *s, int l, const uint32_t *c, int in) {
     const uint32_t r = in ? 1u << 31 | c[4] << 15 | c[5] << 10 | c[6] << 5 | c[7] : s->cr[l], m = in ? 2 : 1;
     if (m == s->cm[l] && r == s->cr[l]) return;
     if (s->cm[l]) {
-        static const uint32_t type[TA_NLISTS] = { [TA_OP] = PVR_LIST_OP_POLY, [TA_PT] = PVR_LIST_PT_POLY, [TA_TR] = PVR_LIST_TR_POLY };
-        const int o = s->cm[l] == 2;
-        const float x = o ? (float)((s->cr[l] >> 15 & 31) * 32) : 0, y = o ? (float)((s->cr[l] >> 10 & 31) * 32) : 0;
-        const uint32_t h[8] = { PVR_CMD_POLYHDR | TA_PCW_STRIP6 | type[l] << 24 | (o ? PVR_USERCLIP_INSIDE << 16 : 0), PVR_DEPTHCMP_NEVER << 29 | 1u << 26,
-                                (l == TA_PT ? PVR_BLEND_SRCALPHA << 29 | PVR_BLEND_INVSRCALPHA << 26 : PVR_BLEND_ONE << 29 | PVR_BLEND_ZERO << 26) | PVR_FOG_DISABLE << 22 | (uint32_t)(l != TA_OP) << 20 };
-        ta_put32(l, h);
-        for (int i = 0; i < 3; i++) {
-            uint32_t d[8] = { i == 2 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX }; const float v[3] = { x + (i == 1 ? 2.25f : 0.25f), y + (i == 2 ? 2.25f : 0.25f), 1.0f / 65536 };
-            memcpy(d + 1, v, 12);                           /* far away: ta_pass.h takes every punch-through strip for one that writes depth */
-            ta_put32(l, d);
-        }
+        uint32_t e[32] __attribute__((aligned(32)));
+        ta_none(e, l, s->cm[l] == 2 ? s->cr[l] : 0);
+        for (int i = 0; i < 4; i++) ta_put32(l, e + 8 * i);
         ta_less[l] += TA_ENTRY_VRAM; DC_STAT(S.clip_n++);
     }
     if (r != s->cr[l]) { ta_put32(l, c); ta_less[l] += TA_ENTRY_VRAM; }
     s->cm[l] = (uint8_t)m; s->cr[l] = r;
 }
+static void end_clips(const scn_t *s) { for (int l = 0; l < TA_NLISTS; l++) ta_end_clip[l] = s->cm[l] == 2 ? s->cr[l] : 0; }   /* scene s is sent: ta_none */
 /* The depth masks of the scene before (ta_zkeep), n entries: runs of [clip] header strips. At most 2 n entries: a run has 4 or more. */
 static void masks_put(scn_t *s, const uint32_t *e, uint32_t n) {
     const uint32_t *c = e;
@@ -3930,6 +3923,7 @@ static int batch_submit(void) {
         ta_seg_t sg[SEG_MAX]; int ns = 0;
         for (int j = 0; j < nseg; j++) if (seg_scn[j] == si) sg[ns++] = segs[j];
         tgt_t *T = &tg[scn[si].tgt];
+        end_clips(&scn[si]);
         if (scn[si].to_fb) { ta_scene(NULL, 0, 0, 0, sg, ns); on_screen = 1; }
         else { ta_scene(*tgt_bufp(T, scn[si].dst), T->pw, T->ph, tgt_pitch(T), sg, ns); S.rtt_scenes++; }
         S.scenes++; S.frame_scenes++;
@@ -4423,6 +4417,7 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     DC_STAT(S.pack_ns += DC_STAT_NS() - t0);
     strm_ptr += opb_p[l]; opb_p[l] = ta_opb_draw[l] = 0; ta_opb_i[l] = 0;
     if (strm >= 0) for (uint32_t t = 0; t < TA_TILES; t++) ta_opb_tile[l][t] += ta_opb_pool[l][t];   /* < 0: closing */
+    end_clips(&scn[si]);
     strm_bytes += ta_send_list(l, sg, ns, keep_open);
 }
 static int strm_room(void) {   /* the vertex buffer holds what was sent and the pool (none streaming: the pool) */
@@ -4450,6 +4445,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
         qsort(ord, no, sizeof ord[0], scene_cmp_order);
         for (int q = 0; q < no; q++) {
             int k = ord[q]; ta_seg_t g2[SEG_MAX]; uint32_t n2 = seg_ranges(k, g2); tgt_t *U = &tg[scn[k].tgt];
+            end_clips(&scn[k]);
             if (scn[k].to_fb) ta_scene(NULL, 0, 0, 0, g2, n2);
             else { ta_scene(*tgt_bufp(U, scn[k].dst), U->pw, U->ph, tgt_pitch(U), g2, n2); S.rtt_scenes++; }
             scn[k].sent = 1; S.scenes++; S.frame_scenes++;

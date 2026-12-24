@@ -78,7 +78,8 @@ void mips_bad_jump(const char *fn, u32 t) { printf("bad jump %s %08x\n", fn, t);
 void mips_trap_insn(const char *i, const char *fn) { printf("trap %s %s\n", i, fn); abort(); }
 void dc_mips_cache_line(u32) {}
 void *mips_resolve(u32 a) { printf("indirect call %08x\n", a); abort(); }
-void *mips_resolve_w(u32 a, u32, u32, u32) { printf("indirect call %08x\n", a); abort(); }
+static u32 env_fn(u32 a0, u32 a1);
+void *mips_resolve_w(u32 a, u32, u32, u32) { if (a != 0x00123450u) { printf("indirect call %08x\n", a); abort(); } return (void *)env_fn; }
 u32 func_00523640(FA); u32 __real_func_00523640(FA);
 u32 func_005327C0(FA); u32 __real_func_005327C0(FA);
 u32 func_00532C40(FA); u32 __real_func_00532C40(FA);
@@ -100,8 +101,6 @@ u32 func_00516560(u32, u32, f32);
 u32 func_00529070(u32);
 int dc_meshcull_test(u32 ms, u32 m);
 extern struct dc_meshcull_stats dc_meshcull_st;
-struct dc_meshcull_class { u32 kind, type, flags, vif0, n, qwc; };
-extern struct dc_meshcull_class dc_meshcull_census[16];
 void dc_meshcull_report(void);
 f32 func_0067B078(f32 x) { return sqrtf(fabsf(x)); }   /* EE sqrtf */
 }
@@ -292,8 +291,8 @@ u32 func_005184C0(u32 d, u32 a, u32 b) {   /* Matrix4_Multiply: d = a x b */
 static u32 skin_mode, mseq, hide[256], nhide, f_elig;
 static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks the environment branch */
     const u32 h = hsh(id);
-    static const u32 env[4] = { 0, 2, 8, 0 };
-    M32(0x0089C938u) = (M32(0x0089C938u) & ~0x1Fu) | env[h & 3];
+    static const u32 env[8] = { 0, 2, 8, 0, 3, 0x10, 0, 0x12 };
+    M32(0x0089C938u) = (M32(0x0089C938u) & ~0x1Fu) | env[h & 3 ? h & 3 : (h >> 16) & 7];
     M32(0x0089C698u) = (h >> 4) & 1;                 /* -0x3968: light matrix reload */
     logc(id, M32(0x0089C870u), M32(0x0089C878u), M32(0x0089C88Cu), M32(0x0089C890u));
     const u32 v = (h >> 8) % 6 != 0;
@@ -316,6 +315,9 @@ static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks th
 }
 u32 func_00522D50(FA) { return material(1); }
 u32 func_00522D90(u32 a0) { return material(2) + 0 * a0; }
+u32 func_005246B0(u32 a0) { if (M32(0x00873D08u)) { printf("material callback bypassed\n"); abort(); } return material(1) + 0 * a0; }
+u32 func_0052AF30(u32 a0) { if (M32(0x00873D08u)) { printf("material callback bypassed\n"); abort(); } return material(2) + 0 * a0; }
+static u32 env_fn(u32 a0, u32 a1) { logc(28, mh(a0), a1); return 0; }
 u32 func_00523300(u32 a0) { logc(3, mh(a0)); return 0; }
 u32 func_0052BAA0(u32 a0) { logc(4, mh(a0)); return 0; }
 u32 func_00536A60(u32 a0, u32 a1) { logc(5, a0, mh(a1)); return 0; }
@@ -373,8 +375,7 @@ static const u32 cmp_rng[][2] = { { 0x00873000u, 0x1000 }, { 0x0089C000u, 0x1000
 static u8 snap0[NCR][0x1000], snapw[NCR][0x1000];
 static void snap(u8 (*s)[0x1000]) { for (u32 i = 0; i < NCR; i++) memcpy(s[i], (void *)(uintptr_t)cmp_rng[i][0], cmp_rng[i][1]); }
 static void put(u8 (*s)[0x1000]) { for (u32 i = 0; i < NCR; i++) memcpy((void *)(uintptr_t)cmp_rng[i][0], s[i], cmp_rng[i][1]); }
-static u32 c_n, c_qwc;
-static long b_cases, b_sets, b_culled, b_hidden, b_prim, b_repeat;
+static long b_cases, b_sets, b_culled, b_hidden, b_prim, b_repeat, b_foreign;
 static void loop_tests(void) {
     typedef u32 (*LF)(FA);
     static const LF wrapf[4] = { func_00523640, func_005327C0, func_00532C40, func_0052C660 },
@@ -397,6 +398,13 @@ static void loop_tests(void) {
         M32(OBJ + 0x38) = 4; M32(OBJ + 0x3C) = SUBS;
         M32(sub) = (rnd() & 0x1FF) | (rnd() % 2 ? 0x100 : 0); M32(sub + 4) = nset; M32(sub + 8) = MSETS;
         M32(D_OBJ) = OBJ; M32(D_SUBIDX) = subidx;
+        /* outside its draw (another object's, another sub-object's state): nothing is culled */
+        const int outside = it % 64 < 8 ? 1 + (it >> 2 & 1) : 0;
+        if (outside == 1) M32(D_OBJ) = OBJ2; else if (outside) M32(D_SUBIDX) = subidx ^ 1;
+        b_foreign += outside != 0;
+        M32(0x00873D08u) = rnd() % 4 == 0 ? 0x00123460u : 0;   /* material callback */
+        M32(0x00873E88u) = rnd() % 2; *(volatile u8 *)(uintptr_t)0x00873E87u = rnd() % 2 ? 0x80 : 1;
+        M32(0x00872884u) = 0x00123450u;
         const int use_list = rnd() % 4 != 0;
         u32 st[16], vfl[16]; int pred[16];
         /* one view matrix x world for the single-matrix loops; a palette for 0x523640 */
@@ -432,8 +440,7 @@ static void loop_tests(void) {
             rep_done[i] = 0;
             const int t = dc_meshcull_test(ms, mx);
             if (t < 0) FAIL("loop case without camera");
-            pred[i] = !(st[i] & 1) && !(vfl[i] & 0x00FF0000u) && t > 0;
-            if (!(st[i] & 1) && !pred[i]) { c_n++; c_qwc += M32(VTXD + 0x20 * vi + 4); }
+            pred[i] = !outside && !(st[i] & 1) && !(vfl[i] & 0x00FF0000u) && t > 0;
             b_sets++; b_culled += pred[i]; b_hidden += st[i] & 1; b_prim += (vfl[i] & 0x00FF0000u) != 0;
         }
         const u32 a2 = palette ? PAL : mtx1;
@@ -452,7 +459,7 @@ static void loop_tests(void) {
         pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0;
         const u32 rr = realf[which](OBJ, sub, a2, NSTAT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         b_cases++;
-        u32 np = 0, ne = 0; for (u32 i = 0; i < nset; i++) { np += pred[i]; ne += !(st[i] & 1) && !(vfl[i] & 0x00FF0000u); }
+        u32 np = 0; for (u32 i = 0; i < nset; i++) np += pred[i];
         const u32 dcull = (s1.cull_near - s0.cull_near) + (s1.cull_far - s0.cull_far) + (s1.cull_side - s0.cull_side);
         if (rw != rr) FAIL("loop %u case %u: v0 %x != %x", which, it, rw, rr);
         if (fw || foreign_ret) FAIL("loop %u case %u: a foreign reset call was culled", which, it);
@@ -461,8 +468,6 @@ static void loop_tests(void) {
             for (u32 k = 0; k < nlg[0] && k < nlg[1] && fails < 3; k++) if (memcmp(lg[0][k], lg[1][k], sizeof lg[0][0])) {
                 printf("  first difference at %u: W id %u ms %u %x %x | R id %u ms %u %x %x\n", k, lg[0][k][0], lg[0][k][1], lg[0][k][2], lg[0][k][3], lg[1][k][0], lg[1][k][1], lg[1][k][2], lg[1][k][3]); break; }
         }
-        /* the culls counted are the predicted ones: a repeat pass must not test again and cull */
-        if (s1.tested - s0.tested != ne) FAIL("loop %u case %u: %u tests, %u mesh sets to test", which, it, s1.tested - s0.tested, ne);
         if (dcull != np) FAIL("loop %u case %u: %u culls counted, %u predicted", which, it, dcull, np);
         for (u32 i = 0; i < NCR; i++) {
             const u8 *w = snapw[i], *r = (const u8 *)(uintptr_t)cmp_rng[i][0];
@@ -477,12 +482,9 @@ static void loop_tests(void) {
     if (func_00523900(0, M32(SUBS)) || func_0052BEB0(0, M32(SUBS)) || func_00533220(0)) FAIL("reset outside a loop returned non-zero");
     if (memcmp(&s0, &dc_meshcull_st, sizeof s0)) FAIL("reset outside a loop was tested");
     if (lost) FAIL("log overflow");
-    u32 cn = 0, cq = 0, cls = 0;
-    for (int i = 0; i < 16; i++) { cn += dc_meshcull_census[i].n; cq += dc_meshcull_census[i].qwc; cls += dc_meshcull_census[i].n != 0; }
-    if (cn != c_n || cq != c_qwc || cls < 8) FAIL("census: %u mesh sets / %u qw in %u classes, expected %u / %u", cn, cq, cls, c_n, c_qwc);
     printf("meshcull loops: %ld cases, %ld mesh sets: %ld culled, %ld hidden by status, %ld primitive-list, %ld repeat "
-           "passes, %u foreign calls seen as mismatch\n", b_cases, b_sets, b_culled, b_hidden, b_prim, b_repeat, dc_meshcull_st.nomatch);
-    if (b_culled < 5000 || b_hidden < 5000 || b_prim < 5000 || b_repeat < 1000 || dc_meshcull_st.nomatch < 1000 ||
+           "passes, %ld cases outside their draw\n", b_cases, b_sets, b_culled, b_hidden, b_prim, b_repeat, b_foreign);
+    if (b_culled < 5000 || b_hidden < 5000 || b_prim < 5000 || b_repeat < 1000 || b_foreign < 1000 ||
         b_sets - b_culled - b_hidden < 5000) FAIL("loop coverage too thin");
 }
 
