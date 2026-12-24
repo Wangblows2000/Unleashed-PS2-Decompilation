@@ -209,8 +209,6 @@ GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30
-# 0x5242A0 / 0x52AAC0 the texture part of a material's packet, one native body (src/platform/dc_nntex.c, host test th-nntex)
-GAME_WRAPS += func_005242A0 func_0052AAC0
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
 # 0x543FF0 (stack-allocator blocks, pose / weight clears, reference-pose fill inline)
 GAME_WRAPS += func_00543FF0
@@ -285,7 +283,7 @@ GAME_WRAPS += func_005D46C0
 GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
 # scale, sphere and box against the view volume, per-node cull word; seven leaves inlined
-GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0
+GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0
 # GS / VIF packet builder leaves of every draw set-up (src/platform/dc_gspacket.c, host test th-gspacket): open / close,
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
@@ -293,7 +291,8 @@ GAME_WRAPS += func_00536110 func_00537210 func_00537220 func_00536980
 # 0x540010 / 0x53FE40 wavelet animation sampling with decoded blocks kept between updates (src/platform/dc_hkachunk.c,
 # host test th-hkachunk)
 GAME_WRAPS += func_00540010 func_0053FE40
-GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_0052C660 func_00532A40 func_00532F30 func_00533680 func_00533220   # dc_meshcull.c: NN rigid mesh-set loops with their cull (docs/VU1.md "Mesh-set cull")
+GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_005339B0   # dc_meshcull.c: NN rigid mesh-set cull (docs/VU1.md "Mesh-set cull")
+GAME_WRAPS += func_0052C660
 GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
@@ -537,9 +536,6 @@ test-host: th-cridtr
 th-nnmat:
 	sh tests/asm_c/test_nnmat.sh
 test-host: th-nnmat
-th-nntex:
-	sh tests/asm_c/test_nntex.sh
-test-host: th-nntex
 # decoded wavelet blocks kept between updates (src/platform/dc_hkachunk.c): sampled tracks == the original without a cache
 th-hkachunk: ; sh tests/asm_c/test_hkachunk.sh
 test-host: th-hkachunk
