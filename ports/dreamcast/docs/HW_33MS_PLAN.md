@@ -100,6 +100,24 @@ ms an update, average / p90 of the second in the photo. The 15a figures (2026-12
 - No night stage and no PASS2 row photographed yet.
 - The title runs 32.9 updates/s and the opening caution screen up to 40 (user). No fault: the game's own wait (func_00500E10, rate at 0x87C32C) asks for 60 Hz on the title and file select, by reading on the caution screen too, and for 30 Hz in play. The user decided on 2026-12-24 that these screens keep the PS2's 60; no 30 Hz lock there.
 
+### These photos were taken with the test checks on (hw-glue, 2026-12-24)
+
+The c18n discs were built without NOSTATS=1 (stream check of one streamed scene in three, parameter check, counters).  Cost in the model: checks and the VU1 program hash per photo window from the runs below;
+counters, timer reads and prints 6 +- 1.5 % of the update, from the pairs hi3 / hi3s and hi6 / hi6s at Dragon Road (all together there +10.1 +- 1.7 and +11.6 +- 1.2 ms raw).
+**Factor: x 1.22 +- 0.03, not 1.19.**  Both sides had the checks, but the overlay's clock leaves out the parameter check (dc_perf_chk_us) and the model runs had it in (0.9 - 2.7 ms raw).
+
+| photo | U on the photo | without the checks (estimate, +- 3 ms) |
+|---|---|---|
+| Eggmanland 2.2 s | 99.7 | 79 |
+| Adabat 2.2 / 6.1 s | 81.6 / 77.1 | 67 / 64 |
+| Arid Sands GO / 8.1 s | 110.9 / 75.9 | 96 / 62 * |
+| Dragon Road 4.4 / 8.2 s | 82.7 / 95.1 | 67 / 77 |
+| Rooftop Run 1.3 s | 91.6 | 79 |
+| Cool Edge 5.1 / 10.9 / 15.0 s | 50.3 / 43.7 / 41.5 | 43 / 34 / 34 * |
+| Windmill Isle 10.7 s / Chip's text | 67.4 / 78.6 | 54 / 64 * |
+
+\* no window of its own: the mean share, 18 %.  The check is bursty: every third update pays all of it (raw busy at Eggmanland about 69, 80, 94 in turn), so p90 on the photos is too high by more than the mean.
+
 ### Cache model against these photos (hw-calib, 2026-12-24)
 
 **Result: the model is evenly about 16 % too cheap: x 1.19 (was x 1.14), no cost group stands out, the ranking of table-c18.txt stays.**
