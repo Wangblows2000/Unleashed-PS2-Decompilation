@@ -62,6 +62,27 @@ OBJ_RECIPE = '2026-12-20.3'   # .20.3: E1 guard (units holding an argument regis
 JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')
+# units with a function in src/mem/blocks.txt: blocks no traced frame ran go behind the others (tools/gccplugin/blkpack.cc)
+BLKPACK = os.path.join(PORT, 'build', 'blkpack.so'); BLOCKS = os.path.join(PORT, 'src', 'mem', 'blocks.txt')
+def blk_idents(n):   # the identifiers of an nm name that the unit's source must spell (mangled names: every part)
+    n = n[1:] if n[0] == '_' else n
+    if not n.startswith('_Z'): return [re.sub(r'__gcc$', '', n)]
+    r, i = [], 2
+    while i < len(n):
+        m = re.match(r'[1-9]\d*', n[i:])
+        if not m: i += 1; continue
+        i += len(m[0]); r.append(n[i:i + int(m[0])]); i += int(m[0])
+    return [x for x in r if x.isidentifier()] or [n]
+_BLK = {}
+def blk_lines(txt):
+    """the lines of blocks.txt that can concern this unit: all identifiers of the name occur in its text"""
+    if not _BLK:
+        d = {}
+        for l in open(BLOCKS):
+            if l.strip() and l[0] != '#': ids = blk_idents(l.split()[0]); d.setdefault(ids[-1], []).append((ids, l.strip()))
+        _BLK['d'] = d
+    w = set(re.findall(r'[A-Za-z_]\w*', txt))
+    return sorted(l for k in w & _BLK['d'].keys() for ids, l in _BLK['d'][k] if w.issuperset(ids))
 # port include dir first: src/game/include/common.h wraps the decomp header with PS2 EABI 64-bit alignment
 XARGS_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'include', 'xargs.h')
 COMMON_WRAP = os.path.join(PORT, 'src', 'game', 'include', 'common.h')
@@ -757,6 +778,7 @@ def compile_one(path, inst, addr=None):
         # MAYDEF (column 3) and ARGMASK_FIXED_TXT (this link's natives: mips2c NATNEW, docs/ABI_AUDIT.md section 43) are
         # rewritten only on change: a unit re-translates in the link where the native set changes, not one link later
     elif is_mw: deps += [content_stamp('mwabi-src', [os.path.join(HERE, 'mwabi.py')])]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
+    deps.append(content_stamp('blocks', [BLOCKS, os.path.join(HERE, 'gccplugin', 'blkpack.cc')]))
     deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, content_stamp('common-h', [COMMON_WRAP])])   # rewrite.stamp hashes FLAGS: mips2c units too
     if not is_asm and os.path.basename(path) in INLINE_MEMCPY: deps.append(content_stamp('inline-memcpy', [INLINE_MEMCPY_TXT]))
     if not is_asm and os.path.exists(os.path.join(OUT, 'ti', rel + tag + os.path.splitext(path)[1])): deps.append(ti_stamp())
@@ -848,6 +870,8 @@ def compile_one(path, inst, addr=None):
         lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
         cmd = [CXX] + ([('-O2' if f == '-Os' else f) for f in FLAGS] if o2 else FLAGS) + abi + ([] if m2c else xinc) + defs + lang + [src, '-o', obj]
         if not m2c and os.path.basename(path) in INLINE_MEMCPY: cmd[1:1] = ['-finline-stringops=memcpy']
+        blk = blk_lines(txt)
+        if blk: cmd[1:1] = ['-fplugin=' + BLKPACK, '-fplugin-arg-blkpack-list=' + BLOCKS]
         # content key: the exact compiler input (generated source text), command line, shared headers/plugin/compiler
         # identity and the post-processing recipe. A dependency touched without a content change (tool edit that does
         # not alter this unit's output, header re-saved) costs only the cheap source generation, never a recompile.
@@ -986,7 +1010,9 @@ def unit_key(cmd, text, root=''):
     base = _kpart('base', lambda: hashlib.sha1((OBJ_RECIPE + '\0' + subprocess.run(
         [CXX, '--version'], capture_output=True, text=True).stdout).encode()).hexdigest())
     h = hashlib.sha1(base.encode()); h.update('\0'.join(_rp(c, root) for c in cmd).encode())
-    plug = [c[len('-fplugin='):] for c in cmd if c.startswith('-fplugin=')]
+    blk = '-fplugin=' + BLKPACK in cmd   # its source and the lines of blocks.txt this unit can match; not the header rule below
+    if blk: h.update(_kpart(('blk', root), lambda: _files_sha([os.path.join(HERE, 'gccplugin', 'blkpack.cc')], root)).encode() + '\n'.join(blk_lines(text)).encode())
+    plug = [c[len('-fplugin='):] for c in cmd if c.startswith('-fplugin=') and c != '-fplugin=' + BLKPACK]
     if not plug: text = m2c_key_text(text)
     h.update(text.encode(errors='surrogateescape') if isinstance(text, str) else text)
     forced = [cmd[i + 1] for i, c in enumerate(cmd[:-1]) if c == '-include']

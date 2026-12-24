@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""src/mem/blocks.txt: which blocks of each function play runs (tools/gccplugin/blkpack.cc puts the others behind them).
+
+usage: blocks.py --open ELF [-o src/mem/blocks.txt]
+       blocks.py ELF RUN [RUN...] [-o src/mem/blocks.txt]
+
+--open: every function of ELF that is resident or in a tier of src/mem/cold_order.txt before "rare" gets the line "name 0 0 0".
+A build with that list has GCC's own block order and carries the block addresses in .debug_blk (never loaded). Second form: ELF is
+such a build and each RUN one of its runs:
+  PREFIX      PREFIX.trc of a cache simulator window (FLYCAST_CACHESIM trace=N): every instruction run
+  FILE.blk    block log of a whole run (FLYCAST_BLOCKLOG, docs/SH4_PERF.md), between bench:run_start and bench:run_end of FILE/input.log
+A function no run entered gets no line and keeps GCC's order."""
+import argparse, bisect, collections, os, re, struct, subprocess, sys
+PORT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
+HEAD = '''# Blocks run in play, per function: name in nm, blocks, crc of the flow graph, bitmap (hex, bit n = block n of GCC's last block order).
+# The others go behind them at build time (tools/gccplugin/blkpack.cc). Written by tools/prof/blocks.py, docs/BUILD_PERF.md "Rare blocks".
+'''
+
+
+def sections(elf):
+    r = {}
+    for l in subprocess.run(['sh-elf-readelf', '-SW', elf], capture_output=True, text=True, check=True).stdout.splitlines():
+        m = re.match(r'\s*\[\s*\d+\]\s+(\.\S+)\s+\S+\s+(\w+)\s+(\w+)\s+(\w+)', l)
+        if m: r[m[1]] = tuple(int(x, 16) for x in m.groups()[1:])     # address, offset, size
+    return r
+
+
+def functions(elf):
+    """(address, size, name) of every function"""
+    o = []
+    for l in subprocess.run(['sh-elf-readelf', '-sW', elf], capture_output=True, text=True, check=True).stdout.splitlines():
+        p = l.split()
+        if len(p) == 8 and p[3] == 'FUNC' and p[6] not in ('UND', 'ABS') and int(p[2], 0): o.append((int(p[1], 16), int(p[2], 0), p[7]))
+    return sorted(o)
+
+
+def open_list(elf):
+    r = subprocess.run(['sh-elf-nm', elf], capture_output=True, text=True, check=True).stdout
+    sy = {l.split()[2]: int(l.split()[0], 16) for l in r.splitlines() if len(l.split()) == 3}
+    cold = [(sy['__cold_start'], sy['__cold_tier_rare']), (sy['__cold_vu1_play'], sy['__cold_vu1_play_end'])]
+    t, _, z = sections(elf)['.text']; cold.append((t, t + z))
+    return ['%s 0 0 0' % n for n in sorted({n for a, _, n in functions(elf) if any(lo <= a < hi for lo, hi in cold)})]
+
+
+def records(elf):
+    """[(function, crc, blocks, name, [(offset, block) in the order they lie])] from .debug_blk"""
+    _, off, z = sections(elf)['.debug_blk']
+    with open(elf, 'rb') as f: f.seek(off); d = f.read(z)
+    i, out = 0, []
+    def u():
+        nonlocal i
+        v = s = 0
+        while True:
+            b = d[i]; i += 1; v |= (b & 127) << s; s += 7
+            if b < 128: return v
+    while i < len(d):
+        fn, crc = struct.unpack_from('<II', d, i); i += 8; n = u(); e = d.index(0, i); name = d[i:e].decode(); i = e + 1; at = []
+        while (b := u()): at.append((u(), b - 1))
+        if fn: out.append((fn, crc, n, name, at))      # 0: the link dropped the function
+    return out
+
+
+def executed(elf, runs):
+    """addresses of all instructions the runs executed"""
+    sec = sections(elf); img = {}
+    with open(elf, 'rb') as f:
+        for s in ('.text', '.cold'): a, o, z = sec[s]; f.seek(o); img[a] = f.read(z)
+    def op(a):
+        for b, d in img.items():
+            if b <= a < b + len(d) - 1: return d[a - b] | d[a - b + 1] << 8
+        return None
+    ex = set()
+    for r in runs:
+        n0 = len(ex)
+        if not r.endswith('.blk'):
+            d = open(r + '.trc', 'rb').read()
+            for a, n in set(struct.iter_unpack('<II', d[:len(d) & ~7])): ex.update(range(a, a + n, 2))
+        else:
+            f0 = f1 = 0
+            for l in open(r[:-4] + '/input.log'):
+                t = l.split()
+                if t[-1] == 'bench:run_start' and not f0: f0 = int(t[1])
+                if t[-1] == 'bench:run_end': f1 = int(t[1])
+            if not f0: print('blocks: %s: no bench:run_start, left out' % r); continue
+            d = open(r, 'rb').read(); st = {a for a, ms in struct.iter_unpack('<II', d[:len(d) & ~7]) if f0 * 16.6833 <= ms < (f1 or 1 << 30) * 16.6833}
+            for a in st:                                            # a block of the emulator ends at the first branch, its delay slot included
+                while (w := op(a)) is not None:
+                    ex.add(a); a += 2; h = w >> 8
+                    if h in (0x89, 0x8B, 0xC3) or w in (0xFFFD,): break
+                    if h in (0x8D, 0x8F) or w >> 12 in (0xA, 0xB) or w & 0xF0FF in (0x0003, 0x0023, 0x400B, 0x402B) or w in (0x000B, 0x002B): ex.add(a); break
+                    if a in st: break
+        print('blocks: %-60s %7d instructions, %6d new' % (r, len(ex), len(ex) - n0))
+    return ex
+
+
+def make(elf, runs):
+    ex = executed(elf, runs); at = sorted(ex); fs = {a: z for a, z, _ in functions(elf)}; bits = {}; tot = [0, 0, 0]; have = set()
+    for fn, crc, n, name, bl in records(elf):
+        have.add(fn); end = fs.get(fn, 0)
+        if not end or bisect.bisect_left(at, fn) == bisect.bisect_left(at, fn + end): continue
+        o = [x for x, _ in bl] + [end]; m = 0; hot = 0
+        for k, (x, b) in enumerate(bl):
+            c = bisect.bisect_left(at, fn + o[k + 1]) - bisect.bisect_left(at, fn + x)
+            if c and b < n: m |= 1 << b
+            hot += c * 2
+        bits[name, n, crc] = bits.get((name, n, crc), 0) | m; tot[0] += 1; tot[1] += end; tot[2] += hot
+    miss = [(a, n) for a, z, n in functions(elf) if a not in have and bisect.bisect_left(at, a) != bisect.bisect_left(at, a + z)]
+    print('blocks: %d functions ran, %d bytes, %d of them executed; %d ran and have no block addresses (assembler, libraries, not open): %s'
+          % (*tot, len(miss), ' '.join(n for _, n in miss[:12])))
+    return ['%s %d %08x %x' % (n, k, c, m) for (n, k, c), m in sorted(bits.items())]
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('elf'); ap.add_argument('runs', nargs='*')
+    ap.add_argument('--open', action='store_true'); ap.add_argument('-o', default=os.path.join(PORT, 'src/mem/blocks.txt')); a = ap.parse_args()
+    l = open_list(a.elf) if a.open else make(a.elf, a.runs)
+    with open(a.o, 'w') as f: f.write(HEAD + '\n'.join(l) + '\n')
+    print('blocks: %d lines -> %s' % (len(l), a.o))
+
+
+if __name__ == '__main__': main()
