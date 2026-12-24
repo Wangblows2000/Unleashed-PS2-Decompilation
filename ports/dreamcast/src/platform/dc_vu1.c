@@ -977,7 +977,9 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
                        : dc_sd_progs[k].key == 0x7b747471u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP
                        : dc_sd_progs[k].key == 0x61ab6261u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP | DC_STRIP_ITOF
                        : dc_sd_progs[k].key == 0x3948d9adu ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC
-                       : dc_sd_progs[k].key == 0x45920168u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC | DC_STRIP_ITOF : 0;
+                       : dc_sd_progs[k].key == 0x45920168u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x95a108bbu ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO
+                       : dc_sd_progs[k].key == 0xbca5ca92u ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO | DC_STRIP_ENV : 0;
             break;
         }
     return sd_fn[s];
