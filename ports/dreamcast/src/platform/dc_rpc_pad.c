@@ -21,7 +21,7 @@
  * 0x30 act info 4x{func,sub1,sub2,size...} 0x40 comb info 0x50 u16 modeTable[4] 0x58 frame counter 0x60 length
  * 0x64 modeConfig (>=2 = config capable) 0x65 current id byte 0x66 flags (>=2, bit1 = pressure capable) 0x68 nModes
  * 0x69 curOffs 0x6A nActs 0x6B nCombs 0x70 state 0x71 reqState 0x72 info-valid 0x79 u32 button mask (unaligned LE).
- * Frames are rewritten at each vblank into the OLDER frame, counter last (PS2 padman did the same by DMA). */
+ * A frame goes into the OLDER one, counter last (PS2 padman did the same by DMA): at each vblank, in steady play at the read (tick). */
 #include <kos.h>
 #include "dc_stackguard.h"   /* dc_thd_create: guarded pad thread stack */
 #include <string.h>
@@ -228,11 +228,20 @@ static void rumble_sync(int p) {
 #ifdef DC_BENCH
 extern void dc_bench_tick(void);   /* BENCH=1: scripted input (dc_bench.c) */
 #endif
+/* Between two reads of the game nobody looks at the frames, so in steady play (every open port stable or empty, no request pending, the
+ * motor as asked) the frame is written by the read itself, just before it looks (dc_rpc_pad_fresh, from dc_padread.c), and the vblank
+ * does not wake the thread: 2 thread switches and a frame less for every vblank but one of an update, and the sticks are as new as they can be. The
+ * thread writes at every vblank as before while anything is in progress and when the game has not read for READ_GAP vblanks. */
+#define READ_GAP 3u
+static volatile uint8_t steady, unread, owed;   /* see above; vblanks since the last read, since the last tick (both stop at 255) */
 static void tick(void) {
+    int calm = 1;
 #ifdef DC_BENCH
     dc_bench_tick();
+    calm = 0;                               /* scripted input: one step a vblank */
 #endif
     mutex_lock(&lock);
+    owed = 0;
     for (int p = 0; p < NPORT; p++) {
         pad_t *q = &pad[p];
         const volatile uint32_t *ab = (const volatile uint32_t *)(uintptr_t)ACT_BUF(p);
@@ -248,8 +257,15 @@ static void tick(void) {
             }
         }
         write_frame(p);
+        if (q->req_ticks > 0 || (q->connected && q->age <= 4) || q->rumble != q->rumble_want) calm = 0;
     }
+    steady = (uint8_t)calm;
     mutex_unlock(&lock);
+}
+/* the game is about to read a pad (its own thread) */
+void dc_rpc_pad_fresh(void) {
+    unread = 0;
+    if (steady && owed) tick();
 }
 
 static void *pad_thread(void *a) {
@@ -269,7 +285,9 @@ static void vbl(uint32_t code, void *data) {
         else { memset(&pad[p].latch, 0, sizeof pad[p].latch); pad[p].trig = 0; }
     }
 #endif
-    sem_signal(&vsem);
+    if (owed < 255) owed++;
+    if (unread < 255) unread++;
+    if (!steady || unread > READ_GAP) sem_signal(&vsem);
 }
 
 #define W(o) (*(volatile uint32_t *)((uint8_t *)send + (o)))
@@ -279,6 +297,7 @@ static void pad_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32
     (void)ssize; (void)recv; (void)rsize;
     if (fno != 1) { printf("pad: unexpected fno %u\n", (unsigned)fno); return; }
     mutex_lock(&lock);
+    steady = 0;
     switch (cmd) {
     case 0x10:                                   /* init: EE clears its port table */
     case 0x0F:                                   /* end */
