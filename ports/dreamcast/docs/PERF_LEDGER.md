@@ -322,6 +322,24 @@ Windows of 10 updates in the base: l2_copy_sum 61.6 of 138.5 ms (103), 56.1 + l2
 Dragon Road `@300;updates=60`: busy mean +1.08 +- 1.44, median +0.08 +- 0.88 ms (45 of 53 pairs).
 No FAULT, MISSING or PVR-GUARD, no bad copy.
 
+**The branch head** (b126d60b6: order with missions 9, 61, 98 and the seldom code, hw-c17 merged; the figures hold hw-c17's work too, one run each):
+
+| play, equal numbers of updates | base | 17f6a925e | head | copies per update, base -> head |
+|---|---|---|---|---|
+| boss 103, updates 0-232 | 132.7 | 126.0 | 123.8 | 37.9 -> 5.4 |
+| boss 102, updates 0-232 | 133.8 | 98.0 | 104.2 | 32.3 -> 0.6 |
+| boss 105, updates 0-269 | 92.4 | 74.5 | 79.2 | 17.5 -> 0.1 |
+| mission 98, updates 0-147 | 72.7 | | 61.1 | 1.4 -> 0.2 |
+| mission 9, updates 0-172 | 62.7 | | 61.8 | 8.6 -> 0.6 |
+| mission 61, updates 0-71 | 78.1 | | 79.3 | 0.3 -> 0.4 |
+
+Code pages from the disc in these three missions: 16 -> 0. Dragon Road against 17f6a925e: median -5.0 +- 3.1 ms (50 pairs of equal random state, --state: the
+renderers differ), most likely hw-c17's.
+Bosses 102 and 105 take 5-6 ms more per update on the head than on 17f6a925e. In the window of 10 updates of 105 both take 71.7 ms; there the head has no page copies either and less
+I-cache stall (12.2 against 12.6 ms), and send_range takes 1.3 ms more. So nothing points to the order; which change of hw-c17 it is was not measured.
+Open: a late phase of bosses 102 and 103, in no log (they end after 1200 fields), still begins with 4-7 pages from the disc (one update of 1.1-1.4 s; was 1.6 s in 102). In mission 102
+both screen capture buffers (1.2 MiB) stay in VRAM in the head's run, one in the run of 17f6a925e: 22 victim slots instead of 32.
+
 **Replay of the block logs** (tests/mem/coldreplay.py, 12 victim slots, copies/s; final order; "left out" = the order made without that stage's log):
 
 | stage | base | in the logs | left out |
