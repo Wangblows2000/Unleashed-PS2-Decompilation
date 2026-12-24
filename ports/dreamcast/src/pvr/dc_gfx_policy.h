@@ -28,7 +28,8 @@
  *   decor       same dispatch: owner class in the decor vtable table        not drawn
  *               (GimCommonDecoration 0x00859CD0). Draw only: update,
  *               collision and physics of the object run unchanged.
- *   distance    game: the NN view setters (ld --wrap, dc_gfx_policy.c):     far x DC_GFX_FAR_SCALE (0.75), every
+ *   distance    game: the NN view setters (ld --wrap, dc_gfx_policy.c;      far x DC_GFX_FAR_SCALE (0.6), every
+ *               not func_0029DF20, the fixed view of 2D code):
  *               perspective matrix func_00521160 (far = f14), the clip     stage and camera: the NN object cull
  *               planes func_005290F0 (far -> D_0089C790, read by the NN    (func_005157C0 / 005160C0) drops what
  *               object cull func_005157C0 / 005160C0 before any packet     lies past 0.75 far before packet build

@@ -286,16 +286,27 @@ uint32_t __wrap_func_00508660(uint32_t mgr) {
  * func_00521160 (perspective matrix: a0 out, a1 fovy, f12 aspect, f13 near, f14 far) and to func_005290F0 (stores
  * near -> D_0089C794, far -> D_0089C790; its only writer). The NN cull func_005157C0 / func_005160C0 tests each
  * object's bounds against D_0089C790 before its draw packet is built. Scaling the argument (never cam+0xA8 itself)
- * keeps the camera state original and cannot compound. Fog func_000F62A0 (a0 cam, a1 colour, a2 n, f12 start: < 0 =
+ * keeps the camera state original and cannot compound. Not 0x29DF20: the fixed view of 2D code (near 1, far 100), in which func_000FCCB0
+ * clears the depth with a full-screen quad at z -100. With far 60 that quad was beyond the far plane, its Z negative, and the low 24 bits
+ * of it the nearest depth there is: everything depth-tested after it was hidden (Werehog radar outside battles, clConsoleModel). Fog func_000F62A0 (a0 cam, a1 colour, a2 n, f12 start: < 0 =
  * camera near; f13 end: < 0 = no fog) is scaled by the same factor so the cut sits in the fog; signs are kept. */
+static uint8_t view_2d;                 /* inside func_0029DF20 */
+extern uint32_t __real_func_0029DF20(uint32_t view);
+uint32_t __wrap_func_0029DF20(uint32_t view) {
+    view_2d = 1;
+    const uint32_t r = __real_func_0029DF20(view);
+    view_2d = 0;
+    return r;
+}
+static inline float far_cut(float f) { return view_2d ? f : f * DC_GFX_FAR_SCALE; }
 extern uint32_t __real_func_00521160(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
     uint32_t t2, uint32_t t3, float f12, float f13, float f14);
 uint32_t __wrap_func_00521160(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
     uint32_t t2, uint32_t t3, float f12, float f13, float f14) {
-    return __real_func_00521160(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14 * DC_GFX_FAR_SCALE);
+    return __real_func_00521160(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, far_cut(f14));
 }
 extern void __real_func_005290F0(float zn, float zf);
-void __wrap_func_005290F0(float zn, float zf) { __real_func_005290F0(zn, zf * DC_GFX_FAR_SCALE); }
+void __wrap_func_005290F0(float zn, float zf) { __real_func_005290F0(zn, far_cut(zf)); }
 extern uint32_t __real_func_000F62A0(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, float f15);
 uint32_t __wrap_func_000F62A0(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, float f15) {
     return __real_func_000F62A0(a0, a1, a2, f12 * DC_GFX_FAR_SCALE, f13 * DC_GFX_FAR_SCALE, f14, f15);
