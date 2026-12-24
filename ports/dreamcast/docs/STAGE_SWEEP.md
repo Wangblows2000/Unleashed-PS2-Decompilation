@@ -61,6 +61,44 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
 
 ### Findings (newest first; each reported to main when found)
 
+- **Sweep of the 31 stages without a log** (hw-uv, disc c18p = hw-c18 22823d85f, Deck, 6 boots, 2,400 fields of play each, running forward; 2026-12-24): 29 load and play,
+  0 FAULT / HANG / PVR-GUARD. The other two, 0x1B (stg044) and 0x31 (stg112), fault at load (`func_00115810+0x2A`, called from `func_000EB260`): no stages of the game (below), leave them out of chains.
+  ms = emulated time per update; translated = VU1 program runs per update no native kernel took; lib = runs of the PS2 clipper library. a93be28a / e3417525 never ran.
+  0x57's lib runs are the float-uv scenery that hw-uv took to the strips afterwards. 0x58 and 0x46 are the only two with translated runs that count.
+
+  | stage | load f | ms/update | max stall f | translated | lib | |
+  |---|---|---|---|---|---|---|
+  | 0x00 | 623 | 33.4 | 3 | - | - |  |
+  | 0x07 | 701 | 64.6 | 7 | 0.0 | 1.9 |  |
+  | 0x0A | 800 | 73.3 | 69 | - | - |  |
+  | 0x13 | 631 | 47.2 | 5 | 0.0 | 1.7 |  |
+  | 0x14 | 609 | 51.1 | 6 | 0.0 | 2.5 |  |
+  | 0x16 | 780 | 87.2 | 25 | 0.0 | 1.9 |  |
+  | 0x19 | 611 | 55.4 | 8 | 0.0 | 0.8 |  |
+  | 0x1F | 686 | 52.0 | 8 | 0.0 | 2.6 |  |
+  | 0x25 | 609 | 44.0 | 110 | 0.0 | 0.3 | Sonic died, fade |
+  | 0x28 | 948 | 110.9 | 42 | 0.0 | 2.0 |  |
+  | 0x35 | 1039 | 73.6 | 105 | 1.5 | 17.9 |  |
+  | 0x36 | 788 | 54.8 | 53 | 0.0 | 1.0 |  |
+  | 0x37 | 779 | 56.6 | 19 | 0.0 | 0.2 |  |
+  | 0x3A | 659 | 94.7 | 16 | 6.7 | 3.1 |  |
+  | 0x3B | 938 | 67.9 | 94 | 0.8 | 12.4 |  |
+  | 0x3C | 1016 | 52.6 | 40 | 0.0 | 1.1 |  |
+  | 0x41 | 1213 | 72.1 | 152 | 0.0 | 21.3 |  |
+  | 0x43 | 733 | 57.7 | 6 | 0.0 | 0.5 |  |
+  | 0x46 | 831 | 143.5 | 19 | 107.3 | 11.0 |  |
+  | 0x47 | 902 | 78.4 | 101 | 0.0 | 7.9 |  |
+  | 0x49 | 774 | 89.4 | 14 | 4.5 | 24.7 |  |
+  | 0x4C | 786 | 91.4 | 19 | 8.7 | 2.2 |  |
+  | 0x4D | 1085 | 61.3 | 164 | 1.0 | 10.4 |  |
+  | 0x4E | 885 | 113.8 | 16 | 0.2 | 0.3 |  |
+  | 0x4F | 839 | 99.9 | 9 | 0.0 | 0.6 |  |
+  | 0x53 | 934 | 76.0 | 106 | 0.0 | 19.7 |  |
+  | 0x54 | 1090 | 50.4 | 15 | 0.0 | 0.3 |  |
+  | 0x55 | 896 | 44.7 | 12 | 0.0 | 0.4 |  |
+  | 0x57 | 781 | 154.0 | 20 | 0.0 | 564.8 |  |
+  | 0x58 | 785 | 124.7 | 45 | 118.5 | 10.9 |  |
+  | 0x59 | 1070 | 72.0 | 125 | 0.0 | 33.5 |  |
 - c18m stg154 0x4B: "Now loading" for ever (MActionSonic state 1, load step 4, 1.25 s an update). **Not a stage of the game: skipped, nothing to fix.** By reading:
   (a) the loader has no case for stage number 154 in any of its three archive switches (`func_000E8DB0` step 2, `func_000E9260` steps 2 and 4),
   so it loads the default AFS 2894 (`stage_model_A.one`, 3,976 bytes) as the stage's model archive, and `func_000EAF10` walks that wrong layout;
