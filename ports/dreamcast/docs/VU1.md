@@ -2097,6 +2097,12 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   `skin_run` does `dc_skin_p` and a colour store, no `dc_skin_n` / `dc_skin_c`, no light set-up.  The 0x2000 programs (45490dae, 6d14ad84: no uv matrix, no clip) keep getting VIF
   codes made from the records; no log has ever shown them.  Tests: `nm1_check.py`, `skinc_test.py` (host: programs before / after, random bones, four controls),
   `stripbench.sh` on `mesh_corpus.py --flags 0x12,0x32 --bones-seed 7` (control: `stripbreak.sh vcol`).
+- Skinned at the near plane (hw-nearskin 2026-12-24): the skinned programs' init stores 0 in mem[221].x, which turns the clip library's clipping off: a batch with a vertex behind the
+  near plane or beyond the window keeps its triangles that are wholly inside, every other one is dropped, none is cut (meshrun: no clipped polygon in any skinned corpus; a version
+  that cut them drew 161 pixels more than 1 px from an edge that the programs do not have).  `skin_in` finds those triangles, `skin_keep` closes up the finished entries in place: never
+  more of them than vertices, so no more room, and a second layer keeps the same triangles.  Only a batch beyond the far plane still goes to the program ("far").  Both are cold functions
+  of their own.  Corpora: `mesh_corpus.py --bones-seed 7 --dist 0.6` (and `--dist 0.9 --yaw 0.6`) with `--flags 0x11,0x31`, `--state 1`, `--state 3`, `--flags 0x12,0x32`, two of
+  them through `vmc_cull.py`; controls `stripbreak.sh nlayer`, `nstart`, `nturn`.
 - Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
   (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_two` (hw-zam 2026-12-24) goes over the batches once and writes both layers' entries, the
@@ -2126,7 +2132,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 - Back faces: VF16.z != 0 (the program sets ADC) is the PVR's culling by winding (`gs_pvr_vu_cull`): the run has a TA batch and a header of its own,
   the header goes back to "cull if small" after it. An odd triangle that starts a strip after a near-plane cut gets one repeated vertex.
 - The old path keeps (dc_nnmesh_raw / nm_skin_codes give it its input back): a program's first run, natives off, MODE / MASK, no room or a state gs_pvr
-  refuses, flags 6, a skinned batch across the near plane, light set-ups
+  refuses, flags 6, a skinned batch beyond the far plane, light set-ups
   with a negative colour or a cap under 128.
 - `near_batch` first leaves out the triangles whose three vertices lie beyond one edge of the drawn area + 2 pixels (hw-sil; x < edge * w, also across
   the near plane, no division); only the vertices of the others get their entry. One such triangle between two drawn ones stays, for the strip.
@@ -2142,7 +2148,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   the GS shades linearly on the screen, the PVR in perspective, so without the window cut a ramp towards a vertex at the near plane covers the
   screen with that vertex's colour (tutorial ground: dirt at alpha 238 over the grass; old path 64); and a vertex beyond the GS range must not
   reach the CLX2 (`g_gs_out`; 556 at the tutorial's prompt, up to 5.5e6 px).  A batch is cut when its sphere may pass the window (`S.gk`, `inwin`);
-  a skinned batch with a vertex over 2048 px goes to the library.  Test with ramps and the camera inside: `mesh_corpus.py --eye`, stripbench's
+  a skinned batch with a vertex over 2048 px keeps only its triangles inside the window.  Test with ramps and the camera inside: `mesh_corpus.py --eye`, stripbench's
   "another alpha" and "beyond the GS range" (uncut 10,032 and 303; now 0 and 0).
 - Layers over the same triangles pass the PVR's depth test (GEQUAL) only on equal depth. The kernels round after every product and cut x y to
   1/16 px, the loop here does neither (FTRV): 1 / w is up to 7 float steps off, mostly to one side (28 % of Dragon Road's vertices nearer, 0.3 %
@@ -2150,7 +2156,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   done here too. A precaution from the numbers; the fault was not seen in the game. Pool room must not choose either: a run whose batch
   takes no more (too few free entries, the chunk just full, another tag's batch open) closes it, makes room as list_ready does (`gs_pvr_vu_room`) and goes on here; "strips:" prints it as "room made", and as "no
   room" what still went to the kernels (expected 0).  Left: flags 6 or MODE / MASK over one of these meshes; a batch `gs_pvr_vu_fuse_done`
-  refuses ("depth fit / alpha"); a skinned batch that touches the near plane or the GS range ("near").
+  refuses ("depth fit / alpha"); a skinned batch that touches the far plane ("far").
 - Differences to the kernels, whole corpora (tests/vu1/stripbench.sh with SBCMP): x y <= 0.03 px, 1 / w 2e-6, uv 0 (skinned 1/4096), colours 0 (skinned 1 of
   255); covered pixels of a 160 x 120 depth buffer: only rows an edge falls on exactly.
   dr_bf (2026-12-24, old and new strips alike): 106 of 19,081 pixels drawn by one side only, each within 1/32 px of an edge; 68 with another colour, u or v (rgb
