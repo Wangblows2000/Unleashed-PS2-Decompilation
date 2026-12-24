@@ -1,7 +1,7 @@
 #!/bin/sh
 # Host check of the native particle draw preparation (src/platform/dc_particle.c) against bin2asm + mips2c of the originals
 # 00101890 / 00101120 and all they call (tests/asm_c/test_particle.cpp).  Negative controls must FAIL.
-# usage (from ports/dreamcast): sh tests/asm_c/test_particle.sh   (KEEP=1 keeps the build dir)
+# usage (from ports/dreamcast): sh tests/asm_c/test_particle.sh [CAPTURE.cap]   (KEEP=1 keeps the build dir)
 set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
@@ -37,7 +37,7 @@ build() {   # build SOURCE OUT
   $CXX -Wl,-Ttext-segment=0x58000000 -o $2 $T/h.o $T/m_*.o $T/n.o
 }
 S=src/platform/dc_particle.c
-build $S $T/t; $T/t "$@"
+build $S $T/t; $T/t 60000 $1
 neg() {   # neg NAME SED-EXPR
   sed "$2" $S > $T/mut.c
   if cmp -s $S $T/mut.c; then echo "test_particle: negative control ($1) did not apply"; exit 1; fi
@@ -62,3 +62,5 @@ neg "pending packet" 's/W(PENDING) = 0; }/}/'
 neg "buffer side" 's/W(c + 0x44) = 0;//'
 neg "size 0" 's/if (s == 0.0f) { pt_begin(); continue; }//'
 neg "full stack" 's/W(stk + 4) >= W(stk) ||//'
+neg "eye plane" 's/+ w\[3\] <= 0.0f)) return 0;/+ w[3] <= 100.0f)) return 0;/'
+neg "corner count" 's/for (int i = 0; i < 4; i++, v += step) if/for (int i = 0; i < 3; i++, v += step) if/'

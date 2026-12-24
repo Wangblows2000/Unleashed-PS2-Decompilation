@@ -12,7 +12,8 @@
  *   program start (func_005371F0), vertex packet (func_00537F00).
  * Left out: the matrix stack's memory above its top (a push writes it whole before anything reads it) and the VU0
  * registers (each macro routine of the game loads what it reads: Matrix4_Multiply left vf1-vf8, vf10-vf13 here).
- * A particle of size 0 makes no packet: its corners fall on one line, nothing is drawn.
+ * No packet for a quad of size 0 (its corners fall on one line) and for one with all corners at or behind the eye's plane (w <= 0: the
+ *   clipper cuts at a positive near distance and drops it whole).  Egg Base, running: 7 of 8 quads are behind the camera.
  * func_001054A0 (effect, a1, a2, updates a second): one step of all of an effect's particle nodes (linear motion with acceleration, the key
  *   frame tracks of size, turn, colour and texture offset, matrices of layout 2, age and removal), then the new nodes of its emitters.
  *   The game's own functions make a node (00104DB0, 00104E30, 00102DC0: random numbers in the same order) and delete it.
@@ -58,6 +59,14 @@ static inline int pt_quad(uint32_t model) {   /* a model whose draw is ours */
     const uint32_t light = W(LIGHT), vt = W(model + 0x24);
     return light != 1 && light != 3 && IS(W(vt + 0x28), func_000FFD20, 0x000FFD20u) && IS(W(vt + 0x1C), NeParticle_Model_vfunc05, 0x000FF6E0u);
 }
+static inline int pt_behind(uint32_t model, const float *m) {   /* all 4 corners at w <= 0 */
+    const float *P = (const float *)(uintptr_t)PROJ, *v = (const float *)(uintptr_t)W(model + 0x18);
+    const uint32_t type = W(model + 0x14), step = type == 2 ? 4 : type == 3 ? 8 : 6;
+    float w[4];
+    for (int j = 0; j < 4; j++) w[j] = ((P[3] * m[4 * j] + P[7] * m[4 * j + 1]) + P[11] * m[4 * j + 2]) + P[15] * m[4 * j + 3];
+    for (int i = 0; i < 4; i++, v += step) if (!(((v[0] * w[0] + v[1] * w[1]) + v[2] * w[2]) + w[3] <= 0.0f)) return 0;
+    return 1;
+}
 /* colour already in 0..1 */
 static inline void pt_begin(void) {
     if (W(PENDING)) { __wrap_func_00537B60(W(CTX), W(PENDING)); W(PENDING) = 0; }
@@ -100,7 +109,8 @@ uint32_t __wrap_func_00101120(uint32_t a0, uint32_t model, uint32_t mat, uint32_
     if (!pt_quad(model)) return __real_func_00101120(a0, model, mat, col, ofs, t1, t2, t3);
     float c[4];
     for (int i = 0; i < 4; i++) { const float v = F(col + 4 * i); c[i] = pt_unit(v); if (!(v <= 1.0f) || v < 0.0f) F(col + 4 * i) = c[i]; }
-    pt_draw(model, c, F(ofs), F(ofs + 4), (const float *)(uintptr_t)W(W(STACK) + 0xC));
+    const float *m = (const float *)(uintptr_t)W(W(STACK) + 0xC);
+    if (pt_behind(model, m)) pt_begin(); else pt_draw(model, c, F(ofs), F(ofs + 4), m);
     return 0;
 }
 
@@ -153,6 +163,7 @@ uint32_t __wrap_func_00101890(uint32_t a0, uint32_t node, uint32_t model, uint32
             m[0] = (sx * co + zy * si) * s; m[1] = (zx * co + sy * si) * s; m[2] = (zx * co + zy * si) * s;
             m[4] = (zy * co - sx * si) * s; m[5] = (sy * co - zx * si) * s; m[6] = (zy * co - zx * si) * s;
         }
+        if (pt_behind(model, m)) { pt_begin(); continue; }
         float c[4], du = 0.0f, dv = 0.0f;
         if (!(type & 1)) {
             for (int k = 0; k < 4; k++) c[k] = (zero + E[0x20 + k]) + P[0x24 + k] * E[0x1C + k];
