@@ -48,13 +48,20 @@ STATUS = dict(img='0d50362e4181e029d6ad53ccf6877b8166192f624143191df24945fae2aaa
 # The guard returns -1: the caller turns either into -2.
 KEYON = 0x698
 NATIVE_C = '''
-/* The sound thread's three clear loops: flag bytes of 256 channels, 48 and 48 state bytes. */
+/* The sound thread's three clear loops: flag bytes of 256 channels, 48 and 48 state bytes. Nearly all are 0 already: only a run with
+ * something to clear is stored to and marked (marking all 35 groups made the copy to the EE compare each of them, 200 times a second). */
 static __attribute__((noinline)) void n_status_clear(void) {
     u8 *s = (u8 *)(uintptr_t)(DLO + 11277u);
-    for (u32 k = 0; k < 256; k += 8, s += 32) { __builtin_prefetch(s + 64); s[0] = 0; s[4] = 0; s[8] = 0; s[12] = 0; s[16] = 0; s[20] = 0; s[24] = 0; s[28] = 0; }
-    s = (u8 *)(uintptr_t)(DLO + 12300u);
-    for (u32 k = 0; k < 0x40; k += 4) *(u32a *)(s + k) = 0;      /* 12316..12363 and 12300..12347: one run of 64 bytes */
-    for (u32 k = 11277u >> 5; k <= 12363u >> 5; k++) iop_dm[k] = 1;
+    for (u32 o = 11277u; o < 11277u + 1024u; o += 32, s += 32) {
+        __builtin_prefetch(s + 64);
+        if (!(s[0] | s[4] | s[8] | s[12] | s[16] | s[20] | s[24] | s[28])) continue;
+        s[0] = 0; s[4] = 0; s[8] = 0; s[12] = 0; s[16] = 0; s[20] = 0; s[24] = 0; s[28] = 0;
+        iop_dm[o >> 5] = 1; iop_dm[(o + 28u) >> 5] = 1;
+    }
+    for (u32 o = 12300u; o < 12364u; o += 4) {                   /* 12316..12363 and 12300..12347: one run of 64 bytes */
+        u32a *w = (u32a *)(uintptr_t)(DLO + o);
+        if (*w) { *w = 0; iop_dm[o >> 5] = 1; }
+    }
 }
 /* The sound thread's channel loop: status bytes +6924 / +6925 + 4 k = bytes +2 / +4 of the 28-byte channel entry k, for
  * the entries in marked groups of the channel table and of the status bytes themselves (cleared by an init call). */

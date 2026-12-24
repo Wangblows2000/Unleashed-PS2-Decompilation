@@ -1117,8 +1117,9 @@ interrupts and serial and ~0.4 ms the overlay of PROF discs: neither is on a gam
 | SNDFI sound thread passes idle voices and channels in two small loops | src/aica/tools/irx2c.py | -0.17 |
 | "Is ENVX 0?" (15-23 an update) answered without the channel monitor while a voice cannot have ended; no wait shortened | src/aica/aica_sd.c `aica_sd_sounding` | -0.1 |
 | Pad frame written at the game's read in steady play; the vblank wakes no thread | src/platform/dc_rpc_pad.c, dc_padread.c | -0.07 |
+| Sound thread's clear loops store and mark only what is not 0 already: the status copy to the EE compared 211 groups an update for 0.8 that differ | src/aica/tools/irx2c.py | -0.1 |
 | Stream worker: no lock for an empty slot | src/aica/cri_adxt_dc.c | -0.01 |
-Host tests: tests/aica/host_sounding.c (540,000 polls, 0 differ, 70 % without a read, 3 broken copies fail), tests/aica/host_idle.py (400,000 states, 0 differ, broken copy fails). The first two and the
+Host tests: tests/aica/host_sounding.c (540,000 polls, 0 differ, 70 % without a read, 3 broken copies fail), tests/aica/host_idle.py (400,000 states, 0 differ, broken copy fails), tests/aica/host_clear.py (300,000 states, 2 controls). The first two and the
 pad change are checked by reading only. A motor command can now start up to one update later than before (it is looked at with the pad read).
-Open: CRI lock pairs (85-106 an update, ~0.4 ms) are mostly the server ticks that hw-critick leaves out: profile again on a disc with it before touching. The rest of the IOP path (SetDma both ways, ~0.24 ms)
+Open: CRI lock pairs (85-106 an update, ~0.4 ms) are mostly the server ticks that hw-critick leaves out: profile again on a disc with it before touching. The rest of the IOP path (EE to IOP SetDma, ~0.11 ms)
 is spread over hundreds of instructions, no lump.
