@@ -719,8 +719,9 @@ NI int two_ok(const dc_vu1_t *v, const uint32_t plain) {
     return 1;
 }
 /* The batches at ns (one word each step) drawn as one slice, first layer then second: as many as get the room of both layers at once, or a cut of the pool could fall between
- * them (no destination alpha, no depth of the first layer).  At most three quarters of the pool */
-enum { SLICE_X = 2 * 128 + NEAR_MAX + 3 * DC_NM1_VMAX, SLICE_V = (3072 - SLICE_X) / 2 };       /* entries: what may stay unused in chunks, strip_run's ROOM (or its second layer asks again); vertices */
+ * them (no destination alpha, no depth of the first layer).  8 chunks with gs_pvr_vu_room's 16 entries, as the largest packet: the streamed scene's budget (ta_lim) can be under the 25 that
+ * three quarters of the pool ask for, and then no spill and no new lists make the room: a cut in every update (stage 0x2E) */
+enum { SLICE_X = 2 * 128 + NEAR_MAX + 3 * DC_NM1_VMAX, SLICE_V = (8 * 128 - 16 - SLICE_X) / 2 };       /* entries: what may stay unused in chunks, strip_run's ROOM (or its second layer asks again); vertices */
 NI uint32_t slice(const uint32_t *ns, const uint32_t step, const uint32_t nb) {
     uint32_t n = 0, c = 0;
     for (; c < nb && n + (*ns >> 26) <= SLICE_V; c++, ns += step) n += *ns >> 26;
