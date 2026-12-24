@@ -851,7 +851,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         if (!bones(L, K.rb, lb, set, 1)) K.lb = NULL;
     }
     const float lo = 1.0f / S.hi, hi = 1.0f / S.lo;
-    const uint32_t co = k->rgbor | (uint32_t)k->alut[SL.a] << 24;
+    const uint32_t co = col ? 0 : k->rgbor | (uint32_t)k->alut[SL.a] << 24;   /* (col: S.k.co; SL is another mesh's, or refused lights) */
     uint32_t lc = 0;                                              /* col: the last vertex's colour */
     uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
     uint32_t i = 0, ne = 0, ask = 1, nf = 0, am = 256;            /* nf: as in strip_run; am: the smallest alpha accepted */

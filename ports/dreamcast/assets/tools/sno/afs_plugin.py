@@ -289,4 +289,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v10', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v11', convert)}
