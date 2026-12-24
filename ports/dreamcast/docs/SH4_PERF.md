@@ -611,6 +611,15 @@ linker could not place undid almost the whole gain. Regenerate after a merge tha
     ... OTHER_ELF:OUT/cachesim_0        # a window of another ELF of the same sources, moved by symbol name
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 ... --check     # ELF's own layout against the order file
 
+### Code lines a mesh (hw-state 2026-12-24)
+An ordinary mesh runs ~330 lines of code (32 bytes each) against 256 in the instruction cache, so nearly every line is missed again at the next mesh. Count **lines a mesh**, not instructions:
+
+    python3 tools/prof/meshlines.py ELF OUT/cachesim_0.trc [--only build_state,view_get --lines]     # ~25 s, trace=3, sh-elf tools in PATH
+
+Per function: lines and bytes run in a mesh, misses, lines run in at least half of its meshes; `--lines` lists every line with its share of the meshes, the bytes run and the source line. Bytes per line far
+below 32 = rare code between hot code. Traces (laptop): `/media/wobbles/MAINSTORAGE/dcport/runs/hw-top/{drt,egbt}_hs5/cachesim_0.{trc,dtr}` (Dragon Road, Egg Base, f1745fb99, 3 updates), ELF `../hs5.unleashed.elf`.
+Judge a change by a replay with the function order searched anew on both sides (`order_text.py --keep`, `-o` to a copy), then by one `ab.py` pair.
+
 ### Tables, hw-int 2026-12-22 (release flags; ms per game update at 200 MHz)
 | Window | instructions | issue | I-stall (misses) | D-stall (read / write misses, write-backs) | uncached | busy |
 |---|---|---|---|---|---|---|
