@@ -90,7 +90,7 @@ About 8.4 ms an update in play (Dragon Road, Eggmanland day), on top of the CPU 
 |---|---|---|
 | TA DMA of the spills, waited for only for order | 3 to 8 ms | the CPU goes on (docs/PVR.md); 0.7 to 1.8 ms of it come back as bus time |
 | **copy of the finished picture to the display** (a second scene) | 4 ms of PVR time a picture, 11 at worst | open, next candidate: draw the last scene straight into the display buffer where nothing reads the capture |
-| end of the render before | about 0 today, real once the CPU is near 33 ms: only buffer set 0 holds a large scene | open |
+| end of the render before | grows as the CPU part shrinks: the next first spill comes earlier (docs/PERF_LEDGER.md, hw-wait) | closed: the picture ends with its DMA chain, the PVR draws during the game's logic (docs/PVR.md) |
 | vertical blank | affects the copy only | open |
 
 **Fill, once the CPU is there** (`tools/prof/pvr_fill.c` x 1.25, ms of PVR time a picture): tutorial 16, Dragon Road 13 to 24, night 0x3C 15, **title 40, 0x4E battle 53 (with

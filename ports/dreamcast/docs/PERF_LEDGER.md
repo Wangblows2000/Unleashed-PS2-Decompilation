@@ -776,6 +776,7 @@ stripbench, both layers, cost per mesh included: 95a108bb 888, bca5ca92 931 cycl
 
 Who uses the family (all 8,362 .sno of the disc, copies counted): state 1 rigid EggDragoon, EggLancerA, EggRaybird, EggRaybirdA (42 mesh sets) and nine stg075 models (ITOF12 normals, 11 sets);
 state 1 skinned Dark Gaia 1 / 2, Dark Phoenix (15); state 3 rigid EggBeetle, EggDragoon, EggRaybird, msts_wand (9); state 3 skinned, native since hw-sean, 14 night enemies and bosses (210).
+
 ## hw-snd3 (2026-12-24): sound + KOS + threads + interrupts by layer, analysis only
 
 Dragon Road, disc hw-prep-n5 (NOSTATS), laptop cache model, 300 updates of 3.19 fields; ms per update, own code of each layer.
@@ -815,3 +816,18 @@ What repeats (probe of 2026-12-24 on hw-c16, Dragon Road / night): matrix produc
 material setup 0 % within an update but 100 % the same as in the last one. Ceiling if every repeat cost nothing, not even its check: Dragon Road 0.9 ms (material 0.64,
 products 0.14, spheres 0.06, nodes 0.05), Egg Base about 1.3 (0.95, 0.20, 0.06, 0.05; the Dragon Road rates were used, Egg Base was not probed).
 Both are under 1.5 ms before the compare of 128 bytes a product or of the material and state words a draw, so nothing was built.
+
+## hw-wait (2026-12-24): the PVR draws while the game computes (docs/PVR.md, same date)
+Disc PROF=0 NOSTATS=1 of d7419e0d2 (on hw-c18 abaa10ab3), core flycast-model-keep, PVR render time set with FLYCAST_PVRMS (render + copy ms: DR and EGB 20+4, 0x3C 15+4),
+frame skip off, one run each; base: disc hw-prep-n6. Without FLYCAST_PVRMS Flycast's own 2 to 7 ms hide these waits. Idle = wall less busy, all of it `_dc_perf_pw`
+(wait for the end of the render before). ms per update, mean (median):
+
+| | wall | busy | idle | wall now | busy now | idle now |
+|---|---|---|---|---|---|---|
+| DR, 200 updates | 70.1 (70.3) | 54.3 (57.7) | 15.8 (13.5) | 61.0 (57.7) | 60.9 (57.7) | 0.08 |
+| 0x3C, 150 | 57.5 (51.5) | 41.3 (41.3) | 16.2 (8.5) | 40.0 (40.0) | 40.0 (40.0) | 0.01 |
+| EGB, 150 | 82.3 (78.0) | 64.1 (63.3) | 18.2 (13.3) | 61.9 (60.4) | 61.9 (60.3) | 0.01 |
+
+The two DR windows cover different parts of the run (fewer standing updates in the second): compare the medians. The phase estimate (render time R, first spill at 14 % of
+the update) for a console at some 135 ms busy: 0 ms at R 13 to 20, 2.5 ms at R 24 from the late close; what the full pool cost there is not known (photos of disc 15a
+have P in one sum, 6 to 18 ms an update, TA DMA waits included). At 45 ms busy: 8 to 19 ms. Not measured on a console.

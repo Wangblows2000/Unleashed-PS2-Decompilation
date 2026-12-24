@@ -778,6 +778,19 @@ line the waits as if a DMA took 5 ns a byte. Dragon Road, stats disc, Deck, 138 
 (200 MB/s; the emulated update takes far longer than 33 ms, so a fast console waits more), no guard line, PASS. On a console: column TA of the bench table, and
 field X `e` / `j` for lost data (docs/DMA.md). Not run there.
 
+### The picture is drawn while the game computes the next one (hw-wait, 2026-12-24)
+The game's present (`PS2Skeleton_vfunc10`, 0x500D50): copy of the back buffer to the display and a clear of the back buffer from a packet of its own (`func_00500C10`), DISPFB write (our
+flip), kick of the main packet. So the first VIF1 chain after a flip is the whole next picture, HUD included; then comes logic, 25 to 40 % of the
+update, without a GS word. The streamed scene was closed only by the copy's texture, at 93 to 98 % of the update. Two waits came of it:
+- the PVR stood still during the logic, and the next picture's first spill (13 to 17 % into the update) waited for its render: large scenes need buffer set 0;
+- the pool was still full of the closed scene's entries, so the copy (some 100 entries) spilled too and became a streamed scene: a capture, a second copy, and a
+  wait for the whole render just started (set 0 again), 22 to 29 ms in the updates it hit.
+
+Now `dc_gs_pvr_chain_end` (called by dc_ps2hw.c after a VIF1 chain) closes the picture's scene after the first chain of a window (streamed, or in the pool with
+more than TA_SET1_MAX entries), and `sent_free` gives its chunks back (`ta_grow` waits for a chunk's DMA, as after a spill). No VRAM, no third buffer. What a draw into a closed picture that has not been read yet does (only a flush by hand,
+`PS2Skeleton_vfunc11`, could make one): it goes on from the capture like any cut, colour kept, depth not, for that one picture; serial `PVR-NOTE: draw into
+the picture its chain had ended`; the next 600 pictures end at the copy as before (twice as many after each further time). Test: `pvrtest_strm` case 37.
+
 ### Wrong or stale texels on a console only: audit (hw-tex2, 2026-12-23)
 Seen on disc 15a (1b8ca4d2f): textures striped, repeated or missing for about a second, then right. 15a has none of the hw-texfix
 changes. Sources: Dev.Box System Architecture (section / table), KOS. "About a second": a damaged upload stays until the texture is loaded again.
