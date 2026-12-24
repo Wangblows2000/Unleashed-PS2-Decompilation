@@ -633,7 +633,7 @@ bss:dc_overlay.o:res @5080
 bss:maple_state @5280
 bss:dc_vu1_native.o:bk_p2 @5320
 bss:dc_strip.o:NE @5360
-bss:dc_strip.o:l.0 @56a0
+bss:dc_strip.o:nl @56a0
 bss:dc_csdmemo.o:cs @57e0
 bss:dc_vu1.o:pm @5820
 bss:gs_pvr.o:zc @5920
@@ -641,7 +641,7 @@ bss:gs_pvr.o:pb @5980
 bss:dc_csdmemo.o:cg @5f80
 bss:gs_pvr.o:vq @6380
 bss:dc_strip.o:SL @63e0
-bss:dc_strip.o:mb.2 @64c0
+bss:dc_strip.o:mb @64c0
 bss:gs_pvr.o:tg @6bc0
 bss:dc_gamefast.o:cam.0 @6ea0
 bss:gs_pvr.o:us @6ec0
@@ -672,7 +672,6 @@ bss:dc_hud.o:ent @ec00
 bss:pvr_ta.o:zk_e @10c00
 bss:ta_pool @11800
 bss:pvr_ta.o:ta_freec @31800
-bss:dc_strip.o:l.5 @31840
 bss:dc_vu1.o:pq @31980
 bss:dc_ps2k_thread.o:st_sys @31d80
 bss:dc_vu1.o:seg_at0 @31e40
@@ -700,7 +699,7 @@ bss:pvr_ta.o:ta_tk @3f8a0
 bss:dc_dma.o:eng @3f920
 bss:gs_pvr.o:rs @40960
 bss:gs_pvr.o:c8lut @43580
-bss:dc_strip.o:lb.1 @43680
+bss:dc_strip.o:lb @43680
 bss:gs_pvr.o:views @43d80
 bss:cri_adxt_dc.o:g_slot @4c180
 bss:gs_pvr.o:segs @4caa0
@@ -717,3 +716,44 @@ bss:dc_vmem.o:xs @5a8e0
 bss:gs_pvr.o:S @5a920
 bss:gs_pvr.o:rcp @5aa40
 bss:dc_rna.o:rmt @5da40
+data:dc_meshcull.o:mc_cam @1120
+data:pvr_dma.o:pvr_dma_config @11e0
++data:dc_gfx_policy.o:last_frame
+data:dc_ps2k_thread.o:db.1 @1200
+data:pvr_ta.o:ta_lim @1220
++data:dc_vu1.o:dc_vu1_ta_on
++data:dc_vu1.o:dc_vu1_native_on
++data:dc_vu1.o:note_pc
++data:sq.o:sq_mutex
+data:dc_vu1_native.o:dc_vu1n_fzc @1240
++data:dc_dbgio.o:rsize
+data:gs_pvr.o:cur_seg @1260
++data:gs_pvr.o:serial_ctr
++data:gs_pvr.o:pk_lo
++data:gs_pvr.o:strm
++data:gs_pvr.o:strm_l
++data:dc_vu1_native.o:fb_fgen
++data:dc_vu1_native.o:at.3
+data:dc_mips_rt.o:dc_vu0_vf @1280
+data:dc_meshcull.o:mc_key_addr @14a0
+data:dc_vu1_native.o:pc.5 @14c0
++data:dc_vu1_native.o:n.4
++data:dc_dbgio.o:ring
++data:dc_hud.o:lut.0
+data:dc_ps2hw.o:vifs @14e0
+data:dc_vu1_native.o:kc @3540
+data:dc_strip.o:S @36e0
+data:dc_rpc_pad.o:bmap @39a0
+data:gs_pvr.o:gw_reg @3a00
+data:dc_sd.o:sk @3b20
+data:dc_vmem.o:dc_vm_fast @3c00
+data:dc_ps2k_thread.o:thr_hi @3c80
++data:dmac.o:dma_unit_size
++data:dmac.o:channel_to_irq
++data:libc_a-impure.o:_impure_ptr
+data:dc_ps2hw.o:blk10 @3ca0
+data:dc_dma.o:pvr_kind @3dc0
++data:dc_ps2k_sys.o:sif_trid
++data:dc_heapshadow.o:hs_on
+data:dc_vu1_native.o:im @3de0
+data:gs_pvr.o:gs @3ec0

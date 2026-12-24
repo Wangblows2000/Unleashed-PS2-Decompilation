@@ -33,6 +33,10 @@ uint32_t dc_psheap_end(void) { return DC_PSMEM_HI + dc_psheap_mb * (1u << 20) + 
  * 64 KiB more for the pool (1 frame) and ~4 KiB less .text. */
 void fs_iso9660_init(void) { }
 void fs_iso9660_shutdown(void) { }
+/* fs_vmu (/vmu) likewise: the memory card emulation reads and writes blocks itself (src/vmu/vmu_fs.c on vmu_block_read /
+ * write). It was the only user of vmufs_write, whose time stamps link newlib's localtime, tzset and siscanf (10 KB of .text) */
+int fs_vmu_init(void) { return 0; }
+int fs_vmu_shutdown(void) { return 0; }
 
 /* KOS heap left for platform code after the PS2 heap is carved out. Measured (WD line, 2026-12-07): ~300 KiB of
  * non-window KOS heap in use at the first game frames; 1 MiB keeps headroom for thread stacks / file buffers. */
