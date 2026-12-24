@@ -688,6 +688,8 @@ A picture fix, not a speed-up. Dragon Road, cache model, one run each, 294 updat
 Of the busy median issue is +0.09, latency +0.04, I-cache +0.63, D-cache +0.36. 1ST_READ grew in `gs_pvr.c` (`build_state` +120 bytes), so the code behind it moved 224 bytes against the
 order of `text_order.txt`; that this is the I-cache part is likely, not shown (the build before it, c374b14d0, moved otherwise: game thread +0.22). Regenerate the order after the merge.
 PVR estimate (`pvr_fill`) of the 0x4E battle, both scenes of the dump at field 1450, not the same moment of play: 16.1 ms base, 15.9 ms new.
+FIX 0x80 to the opaque list unless an Ad layer follows (2ef27955a against 3016272b9), Dragon Road, 295 pairs: game thread median +0.09 +- 0.02, busy +0.21 +- 0.26: no gain there, no such draw in Dragon Road
+or Egg Base (3 TA dumps each).
 
 ## hw-near (2026-12-24): near-plane path, sphere planes, skinned normals (on hw-c17 4b0f4e0f0; PROF=1 NOSTATS=1, model core flycast-model-keep2, one run each)
 
@@ -706,8 +708,6 @@ Per update Dragon Road / Eggmanland: 120 / 150 batches and 2,630 / 3,420 vertice
 ab.py, busy: DR mean -3.45 +- 2.02, median -2.00; EGB mean -2.44 +- 2.18, median -2.77. Only -1.3 / -1.4 is in the functions changed; the rest has not been traced
 (dc_strip_run, not changed, is 0.4-0.5 lower, mostly D-cache: placement, not a gain to count on). These runs had a rewritten `cut` that gained nothing: taken out again after the review (only the copy of an original
 vertex's entry stayed), and `dc_near_m` got its loads at the loop's top (no read past the batch). Not timed again in a scene.
-FIX 0x80 to the opaque list unless an Ad layer follows (2ef27955a against 3016272b9), Dragon Road, 295 pairs: game thread median +0.09 +- 0.02, busy +0.21 +- 0.26: no gain there, no such draw in Dragon Road
-or Egg Base (3 TA dumps each).
 
 ## Texture packets known by address (hw-upl 2026-12-24, table of 256 x 1, on 780beb498; PROF=0 NOSTATS=1, console cost model, frame skip off)
 | scene | busy, median ms an update | game thread | compared |
