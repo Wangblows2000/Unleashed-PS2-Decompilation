@@ -1,6 +1,7 @@
 #!/bin/sh
 # Host check of the native particle draw preparation (src/platform/dc_particle.c) against bin2asm + mips2c of the originals
 # 00101890 / 00101120 and all they call (tests/asm_c/test_particle.cpp).  Negative controls must FAIL.
+# SH4=1 (after . ./env.sh): the same on the SH-4 in Flycast, with the real matrix assembly and every stack alignment.
 # usage (from ports/dreamcast): sh tests/asm_c/test_particle.sh [CAPTURE.cap]   (KEEP=1 keeps the build dir)
 set -e
 cd "$(dirname "$0")/../.."
@@ -24,6 +25,24 @@ while todo:
 print('test_particle: originals', ' '.join(sorted(seen)))
 EOF
 printf 'func_00101890 4 0 0 -\nfunc_00101120 8 8 0 -\nfunc_000FFD20 8 8 0 -\nfunc_000FF6E0 4 0 0 -\nfunc_00101590 5 0 0 -\nfunc_00525F00 1 0 0 -\nfunc_00537F00 5 0 0 -\nfunc_00537B60 2 0 0 - k\nfunc_005189D0 3 0 0 - k\nfunc_000FEED0 0 3 0 -\nfunc_000FEC80 1 0 0 -\nfunc_00516E00 0 1 0 - k\n' > $T/masks.txt
+if [ -n "$SH4" ]; then   # SH4=1 (after . ./env.sh): the same comparison on the SH-4 (Flycast) with the real dc_ds_mul (dc_drawsub.c)
+  F="-O2 -w -fno-strict-aliasing -ffp-contract=off -mno-ieee"
+  for f in $T/a_*.cpp; do
+    o=$T/m_${f##*/a_}; MIPS2C_TRACE=0 MIPS2C_MASKS=$T/masks.txt python3 tools/mips2c.py $f $o; kos-c++ $F -Isrc -c -o ${o%.cpp}.o $o
+  done
+  kos-c++ $F -c -o $T/h.o tests/asm_c/test_particle.cpp; kos-cc $F -Isrc -Isrc/platform -c -o $T/d.o src/platform/dc_drawsub.c
+  sh4() {   # sh4 SOURCE NAME: 0 = PASS
+    kos-cc $F -fno-math-errno -c -o $T/n.o $1; kos-c++ -o $T/$2.elf $T/h.o $T/d.o $T/m_*.o $T/n.o
+    OUT=$T/$2.run sh tools/run_flycast.sh $T/$2.elf 30000 "PARTICLE_SH4 DONE" > $T/$2.log 2>&1 || true
+    grep -aE "test_particle|seed|^  c" $T/$2.run/serial.txt | tail -4; grep -aq "PARTICLE_SH4 DONE" $T/$2.run/serial.txt || { echo "test_particle: SH-4 run did not finish"; exit 1; }
+    grep -aq "test_particle: OK" $T/$2.run/serial.txt
+  }
+  sh4 src/platform/dc_particle.c fix || exit 1
+  sed 's/float room\[19\], \*const m = .*;   /float m[16];   /' src/platform/dc_particle.c > $T/mut.c
+  cmp -s src/platform/dc_particle.c $T/mut.c && { echo "test_particle: SH-4 control did not apply"; exit 1; }
+  if sh4 $T/mut.c mut > $T/mut.out; then echo "test_particle: SH-4 control passed: the test cannot see an unaligned matrix"; exit 1; fi
+  grep "test_particle:" $T/mut.out; echo "test_particle: SH-4 control (matrix as a plain local) FAILs as required"; exit 0
+fi
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -ffp-contract=off"
 for f in $T/a_*.cpp; do
   o=$T/m_${f##*/a_}

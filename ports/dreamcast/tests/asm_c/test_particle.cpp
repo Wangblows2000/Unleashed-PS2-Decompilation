@@ -10,8 +10,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/mman.h>
 #include <unistd.h>
+#ifdef __sh__
+#include <arch/mmu.h>
+#include <malloc.h>
+#else
+#include <sys/mman.h>
+#endif
 typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f32;
 #define M32(a) (*(volatile u32 *)(uintptr_t)(a))
 #define MF(a) (*(volatile f32 *)(uintptr_t)(a))
@@ -35,7 +40,11 @@ u32 __real_func_00101890(u32 a, u32 b, u32 c, u32 d) { back++; return func_00101
 u32 __real_func_00101120(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h) { back++; return func_00101120(a, b, c, d, e, f, g, h, 0, 0, 0, 0, 0, 0, 0, 0); }
 u32 NeParticle_Model_vfunc05(u32 a, u32 b, u32 c, u32 d) { return func_000FF6E0(a, b, c, d); }
 u32 __wrap_func_00537B60(u32 a, u32 b) { return func_00537B60(a, b); }
+#ifdef __sh__
+void dc_ds_mul(u32, u32, u32);
+#else
 void dc_ds_mul(u32 d, u32 a, u32 b) { alignas(16) f32 v[32][4], c[4]; memcpy(v, dc_vu0_vf, sizeof v); memcpy(c, dc_vu0_acc, 16); Matrix4_Multiply(d, a, b); memcpy(dc_vu0_vf, v, sizeof v); memcpy(dc_vu0_acc, c, 16); }
+#endif
 #define ST(n) u32 n(u32 a, u32 b) { other++; M32(0x00C17000u + 4 * (other & 63)) = 1; return 0; }
 /* another class' draw, and callees only it reaches */
 ST(func_0051E4E0) ST(func_00536840) ST(func_00526050) ST(func_005265A0) ST(func_005267A0) ST(func_00527EB0) ST(func_00527F50) ST(func_00528130) ST(func_00525660) ST(func_00525EF0) ST(func_00537AE0)
@@ -49,7 +58,13 @@ void *mips_resolve_w(u32 t, u32, u32, u32) { return mips_resolve(t); }
 extern "C" {   /* the update's callees (same source file): not reached here, tests/asm_c/test_partupd.sh */
 #define NO(r, f, ...) r f(__VA_ARGS__) { abort(); }
 #define A16 u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32
-NO(u32, func_005187D0, u32, u32, u32, u32, u32) NO(u32, __wrap_func_00518850, u32, u32, f32, f32, f32) NO(f32, func_0067B090, f32) NO(u32, func_00102DC0, A16)
+NO(u32, func_005187D0, u32, u32, u32, u32, u32) 
+#ifndef __sh__
+NO(u32, __wrap_func_00518850, u32, u32, f32, f32, f32)
+#else   /* dc_drawsub.c is linked: what its node walk calls */
+NO(u32, func_0051DE70, u32) NO(u32, func_0051E0E0, u32) NO(u32, func_00518AB0, u32, u32) NO(u32, func_0051A470, u32, u32) NO(f32, func_00516C70, u32) NO(u32, func_005165D0, u32, u32, u32, u32, u32, f32)
+#endif
+ NO(f32, func_0067B090, f32) NO(u32, func_00102DC0, A16)
 NO(u32, func_001053F0, u32, u32) NO(u32, func_000D6BD0, u32) NO(u32, func_00104DB0, u32) NO(u32, func_00104E30, A16) NO(u32, func_000D6C10, u32)
 }
 static u64 rs;
@@ -77,13 +92,26 @@ static f32 r01(void) { return rnd() % 5 ? (f32)(rnd() % 1001) * 0.001f : rf(); }
 #define RSZ 0x00018000u
 static void mat(u32 a) { for (int k = 0; k < 16; k++) MF(a + 4 * k) = rf(); if (rnd() & 1) { MF(a + 12) = MF(a + 28) = MF(a + 44) = 0.0f; MF(a + 60) = 1.0f; } }
 struct cap { u32 n, type; u8 node[0x140]; f32 size, turn; f32 vert[32], uv[8]; u8 e[8 * 0xC0]; f32 k[16], proj[16], top[16]; };
+static __attribute__((noinline)) void native(u32 seed, int one, u32 col, u32 ofs) {   /* at every stack alignment */
+    volatile u8 *room = (volatile u8 *)__builtin_alloca(4 + 4 * (seed & 15)); room[0] = 0;
+    if (one) __wrap_func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0); else __wrap_func_00101890(1, NODE, MODEL, 0);
+}
 static u8 s0[RSZ], s1[RSZ], g0[0x2000], g1[0x2000];
 static void save(u8 *r, u8 *g) { memcpy(r, (void *)(uintptr_t)RLO, RSZ); memcpy(g, (void *)(uintptr_t)0x00872000u, 0x2000); }
 static void load(const u8 *r, const u8 *g) { memcpy((void *)(uintptr_t)RLO, r, RSZ); memcpy((void *)(uintptr_t)0x00872000u, g, 0x2000); }
 /* the native's matrix lives on the host's 64-bit stack: main runs on a stack below 4 GiB */
 static int run(int argc, char **argv) {
+#ifdef __sh__   /* the pages used, 1 MiB each, and their packet alias */
+    mmu_init_basic();
+    for (int i = 0; i < 3; i++) {
+        static const u32 at[3] = { 0x00700000u, 0x00800000u, 0x00C00000u };
+        u8 *q = (u8 *)memalign(0x100000, 0x100000); if (!q) { printf("test_particle: no memory\n"); return 2; }
+        for (u32 v = 0; v <= 0x30000000u; v += 0x30000000u) if (mmu_page_map_static(v | at[i], (u32)q & 0x1FFFFFFFu, PAGE_SIZE_1M, MMU_ALL_RDWR, true)) { printf("test_particle: map\n"); return 2; }
+    }
+#else
     char nm[] = "/tmp/tpXXXXXX"; int fd = mkstemp(nm); unlink(nm); if (ftruncate(fd, WSZ)) return 2;
     if (mmap((void *)(uintptr_t)WLO, WSZ, 3, MAP_SHARED | MAP_FIXED_NOREPLACE, fd, 0) != (void *)(uintptr_t)WLO || mmap((void *)(uintptr_t)(0x30000000u + WLO), WSZ, 3, MAP_SHARED | MAP_FIXED_NOREPLACE, fd, 0) != (void *)(uintptr_t)(0x30000000u + WLO)) { printf("map\n"); return 2; }
+#endif
     for (int i = 0; i < 1026; i++) MF(0x00816C10u + 4 * i) = sinf(i * (3.14159265f / 2048.0f));
     for (int i = 0; i < 16; i++) MF(0x00768BB0u + 4 * i) = i / 16.0f;
     dc_vu0_vf[0][3] = 1.0f;
@@ -158,7 +186,7 @@ static int run(int argc, char **argv) {
             if (M32(0x00873DCCu)) { func_00537B60(GCTX, M32(0x00873DCCu)); M32(0x00873DCCu) = 0; } M32(0x00873DC8u) = 1; single++;
         } else if (one) func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), single++; else func_00101890(1, NODE, MODEL, 0), parts += np;
         save(s1, g1); load(s0, g0); other = 0;
-        if (one) __wrap_func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0); else __wrap_func_00101890(1, NODE, MODEL, 0);
+        native(seed, one, col, ofs);
         save(e1, eg);
         /* not compared: the stack above the top, the particle list (closed up above) */
         for (u8 *r : { s1, e1 }) { memset(r + (SBUF - RLO) + 0x40 * (cnt + 1), 0, 0x40); memset(r + (ARR - RLO), 0, 0xC0 * 8); memset(r + (NODE - RLO) + 0x128, 0, 4); }
@@ -169,6 +197,9 @@ static int run(int argc, char **argv) {
     printf("test_particle: %s, %u cases (%ld particles, %ld single draws, %ld lists shortened, %ld quads behind the eye, %ld captured nodes), %ld handed to the original, %ld differ\n", bad ? "FAIL" : "OK", N, parts, single, zero, behind, caps, back, bad);
     return bad != 0;
 }
+#ifdef __sh__
+int main(void) { char *v[] = { 0, (char *)"4000" }; run(2, v); printf("PARTICLE_SH4 DONE\n"); return 0; }
+#else
 #include <ucontext.h>
 static ucontext_t uc0, uc1; static int gc, rc; static char **gv;
 static void entry(void) { rc = run(gc, gv); }
@@ -176,3 +207,4 @@ int main(int argc, char **argv) {
     void *st = mmap(0, 1 << 20, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0); gc = argc; gv = argv;
     getcontext(&uc1); uc1.uc_stack.ss_sp = st; uc1.uc_stack.ss_size = 1 << 20; uc1.uc_link = &uc0; makecontext(&uc1, entry, 0); swapcontext(&uc0, &uc1); return rc;
 }
+#endif
