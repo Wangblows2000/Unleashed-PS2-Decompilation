@@ -166,8 +166,8 @@ uint32_t ta_stub_cull;                                         /* the last culli
 void gs_pvr_vu_cull(uint32_t mode) { gs_pvr_vu_fgen++; if (mode != 1) ta_stub_cull = mode; }
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen++; open_ = 0; }
 int gs_pvr_vu_low(uint32_t n) { return used + n + 16 > POOL; }
-int ta_stub_depth = 1;
-int gs_pvr_vu_depth(void) { return ta_stub_depth; }
+uint64_t ta_stub_test[2] = { 0x5000D, 0x5000D }, ta_stub_zbuf[2];   /* the GS registers, a test with a corpus that has them writes them (stripbench.c dc_gif_stream) */
+int gs_pvr_vu_depth(void) { return dc_vu1_ta_depth2(ta_stub_test, ta_stub_zbuf); }
 int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; }        /* (no spill here: open refuses) */
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;

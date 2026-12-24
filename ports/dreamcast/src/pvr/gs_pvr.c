@@ -3362,10 +3362,7 @@ int gs_pvr_vu_state(const uint32_t *tag) {
     if (!cur.ok) { VSC(r_off); vu_off_hist(tag[0] & 0x7FFF); return -1; }
     return 1 + (ds != 0);
 }
-int gs_pvr_vu_depth(void) {                              /* dc_vu1_ta.h; both contexts, a layer each */
-    const uint32_t te = (uint32_t)gs.test[0] & (uint32_t)gs.test[1];
-    return (te >> 16 & 1) & (te >> 18 & 1) & ~(uint32_t)((gs.zbuf[0] | gs.zbuf[1]) >> 32) & 1;    /* ZTE, ZTST GEQUAL or GREATER, ZMSK 0 */
-}
+int gs_pvr_vu_depth(void) { return dc_vu1_ta_depth2(gs.test, gs.zbuf); }    /* dc_vu1_ta.h */
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     int l = cur.list;
 #ifdef GS_PVR_PROFILE
