@@ -11,7 +11,23 @@ Writes OUTDIR/raw/NNNN_<name>         untouched AFS entries
        OUTDIR/unpacked/NNNN_<name>/...  recursive one. contents (originals kept in raw/)
        OUTDIR/afs_entries.csv, OUTDIR/one_tree.csv
 """
-import csv, os, struct, sys
+import csv, io, os, struct, sys
+
+def put(path, data):
+    """write a file whole or not at all, and only when it differs: several build trees share the extracted folder, and one
+    may read it while another extracts again"""
+    try:
+        if os.path.getsize(path) == len(data):
+            with open(path, 'rb') as f:
+                if f.read() == data: return
+    except OSError: pass
+    tmp = '%s.%d.tmp' % (path, os.getpid())
+    with open(tmp, 'wb') as f: f.write(data)
+    os.replace(tmp, path)
+
+def put_csv(path, head, rows):
+    g = io.StringIO(newline=''); w = csv.writer(g); w.writerow(head); w.writerows(rows)
+    put(path, g.getvalue().encode())
 
 def u32(b, o): return struct.unpack_from('<I', b, o)[0]
 
@@ -46,7 +62,7 @@ def walk(buf, path, outdir, rows, depth, afs_idx):
         if isone:
             walk(sub, child, os.path.join(outdir, safe(name) + '.d'), rows, depth + 1, afs_idx)
         else:
-            with open(os.path.join(outdir, safe(name)), 'wb') as f: f.write(sub)
+            put(os.path.join(outdir, safe(name)), sub)
 
 def main(afs, out):
     f = open(afs, 'rb')
@@ -67,14 +83,12 @@ def main(afs, out):
         name = ents1[0][0] if ents1 and len(ents1) >= 1 else f'entry{i}'
         # AFS has no names; label by first contained file of the root container.
         fname = f'{i:04d}_{safe(name)}'
-        with open(os.path.join(out, 'raw', fname), 'wb') as g: g.write(buf)
+        put(os.path.join(out, 'raw', fname), buf)
         arows.append([i, off, size, sig(buf), fname, len(ents1) if ents1 else 0])
         if ents1:
             walk(buf, fname, os.path.join(out, 'unpacked', fname), orows, 0, i)
-    with open(os.path.join(out, 'afs_entries.csv'), 'w', newline='') as g:
-        w = csv.writer(g); w.writerow(['afs_index', 'offset', 'size', 'signature', 'raw_file', 'one_entries']); w.writerows(arows)
-    with open(os.path.join(out, 'one_tree.csv'), 'w', newline='') as g:
-        w = csv.writer(g); w.writerow(['afs_index', 'path', 'depth', 'offset', 'size', 'signature', 'is_container']); w.writerows(orows)
+    put_csv(os.path.join(out, 'afs_entries.csv'), ['afs_index', 'offset', 'size', 'signature', 'raw_file', 'one_entries'], arows)
+    put_csv(os.path.join(out, 'one_tree.csv'), ['afs_index', 'path', 'depth', 'offset', 'size', 'signature', 'is_container'], orows)
     print(f'AFS entries {n}, nested files {len(orows)}, total entry bytes {sum(e[1] for e in ents[:n])}')
 
 if __name__ == '__main__':

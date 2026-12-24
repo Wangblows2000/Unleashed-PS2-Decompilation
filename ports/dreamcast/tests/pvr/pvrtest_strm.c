@@ -852,6 +852,7 @@ int main(int argc, char **argv) {
     bad += case25(25, 0) + case25(25, 1) + case25(26, 1) + case25(27, 1);
     bad += case38();
     bad += case36();
+    for (int i = 0; i < 4; i++) { frame(4); vid_waitvbl(); }        /* fills the vertices of one pass, over the matrix for several: the next cases need it written again (a console only: Flycast stores no vertices) */
     bad += case28(28) + case28(29) + case28(30) + case31(31) + case31(32) + case33() + case34();
     bad += case5(0) + case5(1);
     bad += case35();

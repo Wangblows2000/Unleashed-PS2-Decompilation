@@ -40,6 +40,7 @@ s/S32(node + 0x140) = S32(node + 0x140) | 1;/S32(node + 0x140) = 1;/
 EOS
 sed -f $T/csd.sed src/platform/dc_gamefast.c > $T/exact.c
 [ "$(diff src/platform/dc_gamefast.c $T/exact.c | grep -c '^>')" = 4 ] || { echo "test_gamefast: the CSD rule is no longer where csd.sed takes it out"; exit 1; }
+echo 'uint32_t dc_px_on; void dc_px_moved(uint32_t a, uint32_t b, uint32_t c) {} void dc_px_tie(uint32_t a, const uint32_t *b) {} void dc_px_ray(uint32_t a, uint32_t b, uint32_t c) {}' >> $T/exact.c   # no noted proxy moves (test_proxy.sh)
 cat tests/asm_c/mat4_ref.c >> $T/exact.c   # Matrix4_Multiply in C, the reference of tests/mem/mat4_eq.c
 $CXX -o $T/t $H $T/exact.c
 $T/t

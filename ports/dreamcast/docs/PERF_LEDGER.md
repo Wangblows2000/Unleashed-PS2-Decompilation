@@ -806,10 +806,16 @@ Whether a console refuses them is not known. With slices of 1,369 it was 0.85.
 Busy per update, median / mean: 102 84.8 / 125.1 ms (two updates of 690 and 790 ms: code paged in, `l2_copy_sum`), 103 91.7 / 95.0, 105 123.3 / 121.8.
 105 is no faster than hw-c17 (110-111 / 115-118, other updates): `bones` +5.3, `l2_copy_sum` +8.3 ms.
 
+0x58 (two-layer 82b9cf29 / 7600187b at run start), disc bt4, strips off (`two_ok` poked to refuse) against on, updates 2-12 of each run, mean busy: **430.6 -> 104.3 ms**. Not bit-equal: `ab.py --state`
+finds no pair of updates with the same random state, so this is two runs over the same stretch, not a paired figure. On, first 60 updates: 102.6 ms (median 101.5, max 129), 119 of 119 batches taken, 35.8 slices
+and 71.6 layers an update, 0 cuts. Off: 0 slices, 0 layers, 282.9 batches refused an update. The 391 ms reported before was a disc without the depth rule (e3e9095fa), which refused the strips.
+Dragon Road control, bt4, 50 updates from field 300: 52.4 ms busy (median 49.3), PASS. No update draws what bo0 / bo1 draw and those were stats builds, so it shows no regression and no gain either.
+
 ## Occlusion at run time: ceiling (hw-boss census, 2026-12-24), nothing built
 
 21 TA pictures (3 a stage, running forward from the start; census disc, Deck). A mesh counts as hidden when its box lies wholly behind the picture's own depth.
 ms = estimate 0.08 ms/mesh + 1.4 us/vertex (hw-visset's, not checked here), mean of the pictures, BEFORE the cost of the test.
+**Correction (hw-occ, same day): these ms are about twice too high.** Dragon Road's own functions give some 0.11 ms a mesh + 0.3 us a vertex; hw-visset's estimates used the same dear vertices.
 "512 / 128": depth made of that many largest triangles only, smallest 1/w of each 8 x 8 block. 3D box: a mesh's box in view space, as build-time boxes would give.
 
 | | 0 px drawn, stage + objects | 3D box, full depth | 512 | 128 |
@@ -968,7 +974,9 @@ Built with the function order of the base, which was tuned to the old function s
 Measured without a new function order it gains nothing that counts. Whether it gains with a new order was not tested: only the simulator's estimate exists (order + blocks -3.9 / -1.8 / -2.6 ms at
 Dragon Road / 0x3C / tutorial, the order alone -1.8 / -0.4 / -1.1). The packed code takes 3 KiB more of the pinned head (28 KiB free, 31 before).
 blkcheck.py (symbolic comparison of old and new code) left 117 of the 1,915 functions with notes; they are off the list, which now holds 1,798. That list was built, but neither checked again nor timed.
-Not run: the 0x3C pair, deltatest with the plugin. The tutorial pair was still running when this was written.
+Second check, on hw-c18 145a6f8cf (branch hw-pgo2, PROF=0 NOSTATS=1, packed against the open list): 1,764 functions the same program, 227 with unchanged bytes, 12 not in both, 5 not shown to be the same (`func_00688FB8`, four statics named `report`): off the list, 1795 lines left.
+The functions whose blocks really move hold 125-144 KB of the 314-378 KB of code run once per update or more in six windows (34-40 %) and 34-54 % of their I-cache misses (traces of bt4 / bo0). The gain with an order searched for it is still an estimate only.
+Not run: the 0x3C pair, deltatest with the plugin. The tutorial pair ran, but its 148 updates never hold the same random state in both runs: nothing to compare.
 
 ## hw-raise (2026-12-24): depth steps in the vertices as they are written (docs/PVR.md `strm_order`), no `strm_raise`
 Model x 1.14, PROF=1 NOSTATS=1, one run each, not the same moments: only the functions touched are compared, not the sums (0x4E 99.3 -> 91.2 has 20 % fewer strips in it, and hw-c18's merges).
@@ -1006,3 +1014,56 @@ Decision (coordinator, 2026-12-24): GO after a review. The line for 105 set befo
 page copies fall by 17 and 34 %, the busy mean by 4 and 11 ms, and every gain without a large regression is taken. The second pair was chosen after the first result was known.
 0x2E: 40 updates, 0 copies, 5 swaps, PASS. story_pause (new game, stage, restart, quit to the title): 13 swaps, PASS. Stage change 0x2E to 0x0A (sweep_pad.py 0x2E,0x0A --play-fields 2400): 20 swaps, PASS. No fault and no guard line in any run.
 The hub was not run: no test reaches it (docs/STORY_PATH.md, docs/STAGE_SWEEP.md "Hubs": the start `town:1` shows the opening movie).
+
+## hw-pin (2026-12-24): cache indexes of data and listed code fixed at the link, image 62 KB smaller
+- Dummy link: 5,120 bytes of extra .text moved none of 456 placed functions and objects (.text, .bss, .data / .rodata); `_end` grew by 5,120 bytes, not by 16 KiB.
+- Release build: `_end` 8c292b30 (c18q, 0b029e3fa) -> 8c283530 (69b45587f with this branch, so with hw-gif's 5.4 KB more code). story_pause: rc 0, KOS low-water 18 (c18q) -> 82 KiB, ANON pool 11,456 KiB in both.
+- Order searched again with four groups on the or1 traces (dr + n3): modelled misses 540,951 I / 584,832 D in the ELF before -> 460,409 / 518,346 at the list's offsets. Small .bss variables packed into
+  shared lines gave 23,000 of the D part (541,116 without). Times not measured yet: the pair n3 / DR is open.
+
+## hw-proxy (2026-12-24): the player's proxy phantom is not sent to the world origin and back
+
+The game hands the proxy's shape offset to setPosition as a place, so the phantom goes to (0, 0.1, 0) and back twice an update, each way through the broadphase's three edge lists.
+`src/platform/dc_proxy.c` notes such moves and makes them only for an access that could see them; also left out: a fixed body's set-transform with the pose it has (DR 2 of 7 calls).
+Cache simulator (flycast-model-keep2), one disc, one save state before the stage, rule on against off (off: the class word in `px_can` and the motion class in `func_005D1680`
+poked to 0 before the stage loads), ms per update, game thread, median with 95 %:
+
+| window | off (mean) | on (mean) | median on - off | pairs |
+|---|---|---|---|---|
+| DR running, 298 updates | 68.99 | 68.46 | -0.79 +- 0.07 | 298 of 298 draw bit-equal vertices from the same random state |
+| TUT, 148 updates | 45.54 | 44.63 | -1.12 +- 0.26 | 94 of 147 (a button press was read an update apart) |
+
+Positions, rule on against off: DR (fixed code) equal in all 1,479 updates in which the traced word held a place, random state in 1,750 of 1,751, a fall and restart included; TUT 2,014 of 2,014 (disc before the
+layer fix), 1,714 of 1,714 on the fixed one (standing mostly). Chain DR, 0x3C, DR: PASS. The figures above are from the disc before the layer fix.
+Night stages: no trips to the origin (Werehog), no gain. Host tests th-proxy (900 worlds, 18 controls), th-setpose (400 seeds, 6 controls).
+Two discs cannot be compared position by position: loading takes another number of updates. Same disc, same state, inputs keyed to the stage clock (0x00874520, +2 an update).
+
+## hw-hot: small game functions made native or remembered (2026-12-24, from the t18 traces, estimates in us an update DR / EGB / CHNn / TUT; not on a disc yet)
+| function | what | now | expected gain |
+|---|---|---|---|
+| 001788D0 (+ 178790 family's 3 helpers, 3 divisions a call) | bit set test from shifts, asm_c unit | ~220 / 200 / 0 / 210 | ~200 / 180 / 0 / 190 |
+| 0028B990 | its first branch (value handed through) taken in 0028A0A0 (dc_csdfast.c) | 102 / 102 / 12 / 132 | ~85 / 85 / 10 / 110 |
+| 00521160, 00521B10, 00528C40 | projection matrix, clip planes, depth constants kept for 8 views (dc_gfx_policy.c), 11 calls each | ~300 in every scene | ~230 |
+| 00520C60 | quaternion to matrix without VU0 registers in memory, asm_c unit | 110 / 125 / 49 / 89 | ~85 / 95 / 38 / 68 |
+| 005246B0, 00523BC0 (and 00523C60, 005381A0, 005363E0 inlined) | second material set-up (dc_nnmat.c), state update asm_c unit | ~260 / 240 / 330 / 180 | ~130 / 120 / 170 / 90 |
+| 00392320 | corners of a flat object without the software doubles, asm_c unit; 7 calls | ~110 / 110 / 0 / 30 | ~75 / 75 / 0 / 20 |
+Host tests against the translated originals: tests/asm_c/test_hot.sh, test_nnmat.sh, test_csdfast.sh, each with negative controls.
+## Order list for the frozen disc (hw-order2, 2026-12-24, traces of b8999956d, PROF=1 NOSTATS=1)
+
+Searched on Dragon Road and night only; mission 60 and Egg Base show whether it carries over. Modelled misses of three updates in the two linked programs, old list -> new (I-cache misses; D = misses + half the write-backs):
+Dragon Road 349,181 -> 309,647, D 478,508 -> 470,618; night 0x3C 469,929 -> 416,044, D 512,746 -> 491,923; mission 60 438,217 -> 406,054, D 596,580 -> 586,287; Egg Base 360,540 -> 318,286, D 477,545 -> 471,646. Times not measured.
+Link: 738 items at their place, 2 behind the list (0x688B18, 0x688D68: the search did not count the static function in front of them, corrected since); empty slots 21,732 -> 372 bytes; cold head 21.51 of 22 pages; `_end` 8c276ee0 -> 8c277050.
+Listed functions have the same size in PROF=1 and release builds with NOSTATS=1 (compared with a release tree: one of them differs, by that branch's own change). A stats build is another matter: more of them outgrow their slots.
+## hw-vc + hw-gif + hw-quad, 0x2E pair (2026-12-24): c18q (0b029e3fa) -> c18r, 55 pairs of equal state (ab.py --state)
+Busy 140.97 -> 128.50 ms, median -12.38 +- 2.44 (game thread -11.3 +- 0.6). Functions x 1.14: eb12b6d1 6.62 -> 0.19, 1a472631 1.45 -> 0.05 (coloured skins as strips, 0 batches refused), dc_vu1 runner about -2,
+particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carry the checking code (no NOSTATS=1): the level is 12-17 ms too high, the difference is not.
+## hw-far2d (2026-12-24): the Werehog radar visible again, CPU cost (af716adbb against 0b029e3fa; Deck, PROF=0 NOSTATS=1, console cost model, one run each)
+
+| scene | pairs | busy before -> after, ms per update | mean +- 2 s.e. | median (95 %) | game thread, mean |
+|---|---|---|---|---|---|
+| 0x42 CHN night | 148 of 148 | 50.74 -> 50.81 | +0.07 +- 0.23 | -0.07 +- 0.06 | -0.06 +- 0.11 |
+| 0x18 Dragon Road day | 298 of 298 | 55.01 -> 54.94 | -0.07 +- 0.16 | +0.04 +- 0.07 | -0.09 +- 0.11 |
+
+No measurable cost: the radar was drawn and sent before as well, only hidden by depth. Pairs by equal random state (`ab.py --state`, shift 0); no update has bit-equal vertices, as the clear quad's depth changed; vertex counts are equal in every
+Dragon Road update. PVR fill of the now visible radar (about 11,000 pixels) is not in these figures and not measured. The same ELF run twice gives 0.00 ms in all 148 pairs, so one run a side is enough. A first pair was void: make in a Deck tree that
+goes back to an older commit keeps the newer objects (the source comes back with its old time). Compare the md5 of the two ELFs before the runs.
