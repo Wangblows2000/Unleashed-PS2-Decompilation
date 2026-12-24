@@ -2044,7 +2044,7 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 ### Native strips (hw-strip 2026-12-22; src/platform/dc_strip.c, dc_strip_sh4.c, dc_skin_sh4.c; not bit-exact)
 Three mesh families go from the disc's records to TA vertex entries in one step: no VIF codes, no VU memory, no GIF vertices, no conversion pass.
 - Rigid, vertex colours (6acba9e3 no clip, c7a466da near clip): packets with V2-16 uvs and no alpha above 0x80 are stored as DC_NM1_TA
-  records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 29 / 27 cycles in the timing model.
+  records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 25 / 22 cycles in the timing model (29 / 27 until 1 / w became FSRRA(w * w)).
 - Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
   vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
   bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.
