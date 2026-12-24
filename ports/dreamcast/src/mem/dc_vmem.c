@@ -349,7 +349,7 @@ static void trk_end(unsigned fi, region_t *r, uint32_t page) {
     if (r->atm) r->atm[page] |= (uint16_t)ftrk[fi];
     ftrk[fi] = 0;
 }
-static struct { uint32_t ev, cheap, sync, raced, nz, compact, zfill, yield, held; uint64_t ns; } bg;   /* anon_evict census (+ zero-fill backings) */
+static struct { uint32_t ev, cheap, sync, raced, nz, compact, zfill, yield, held, ahead; uint64_t ns; } bg;   /* anon_evict census (+ zero-fill backings) */
 static kthread_t *bg_thd;                /* anon_evict: its CPU time (KOS, ms) -- bg.ns is wall time, preemption included */
 static void pf_event(region_t *r, uint32_t page) {     /* IRQs off */
     uint32_t own = ((uint32_t)(r - reg) << 16) | page;
@@ -1599,6 +1599,29 @@ static int fdrop_(unsigned i, int mode) {
  * now), the third by a drop of the next one, 20-45 a second for as long as the stage ran. */
 #define FWARM_MS 1000u
 #define FWARM64 ((uint16_t)((uint64_t)FWARM_MS * 1000000u >> 26))
+/* Which pages are in no use has to be known before a frame is needed: FR_REF only says "since the clock was last here", and in steady play
+ * the clock stands still for seconds. The first sweep of a burst (the next part of the stage) then found every page referenced, the second
+ * took what came next in frame order, in use or not. Mission 60 (0x37) and Dragon Road: 34 / 49 pages stored in 2 s, 29 of them back in the
+ * same 2 s, beside 17-20 resident pages nobody had touched for 2 s. So age_pass notes the uses every AGE_MS of play (once a flip, one TLB
+ * flush), and the clock's first sweep in play takes only pages unseen for FWARM_MS, whatever their count or protection; the sweeps after
+ * it are the ones it always made. */
+#define AGE_MS 500u
+static uint32_t age_t;
+static void age_pass(void) {
+    if ((uint32_t)(now_ms() - age_t) < AGE_MS) return;
+    int o = irq_disable(), seen = 0;
+    uint16_t n64 = now64();
+    age_t = now_ms();
+    for (unsigned i = 0; i < zn; i++) {
+        if (fown[i] == NOWN || !(fref[i] & FR_REF)) continue;
+        fseen[i] = n64; seen = 1;
+        if (flr) flr[i] = zs.stored;
+        if ((fref[i] & FR_NZ) || frec(i) || (fprot && fprot[i] == 1 && pown[i] == fown[i])) fref[i] &= ~(FR_REF | FR_AGE);
+        else fref[i] = (fref[i] & ~(FR_REF | FR_AGE)) | FR_AGE1;   /* the clock still counts this use (GCLOCK) */
+    }
+    if (seen) tlb_flush_dyn();
+    irq_restore(o);
+}
 /* frame i (a clock victim): stored without a full compress? (retained copy unchanged or patchable, or an all-zero page;
  * zr_store_ decides the same way). Else *h = its hash, for anon_evict's commit check. IRQs off. */
 static int zr_cheap(unsigned i, uint32_t *h) {
@@ -1630,21 +1653,28 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
     uint16_t n64 = now64();
     int cleared = 0, changed = 0;
     const int play = play_raw();
-    for (unsigned k = 0; k < zn * 6 && !out; k++) {   /* file pages need up to 4 visits */
+    const unsigned k0 = play ? zn : 0;                /* play: one sweep more, the first, for pages in no use */
+    for (unsigned k = 0; k < k0 + zn * 6 && !out; k++) {   /* file pages need up to 4 visits */
         unsigned i = zhand;
         zhand = zhand + 1 == zn ? 0 : zhand + 1;
         if (fown[i] == NOWN) continue;
         if ((uint32_t)(now - fpin[i]) < PIN_MS && fpin[i]) continue;
         if (flr && (fref[i] & FR_REF)) flr[i] = zs.stored;       /* a use seen (protected set: recency, reuse distance) */
         unsigned nz = fref[i] & FR_NZ;
+        const uint16_t idle = (uint16_t)(n64 - fseen[i]);
+        const int old = play && !(fref[i] & FR_REF) && idle >= FWARM64;
         if (!(fref[i] & FR_RR) && frec(i) && fhot_has(reg[fown[i] >> 16].fsa[fown[i] & 0xFFFFu])) { fref[i] |= FR_RR; fh.kept++; }   /* hot entry */
         /* dropped instead of compressed (the disc holds it): a CLEAN file page not re-read since its last drop, or a file
          * page the codec refuses (CLEAN, or stored to: DELTA-DROPPED); a re-read one only after FCOLD_MS unseen */
-        if (nz ? frec(i) : ffile(i) && !(fref[i] & FR_RR)) {
+        const int drop = nz ? frec(i) : ffile(i) && !(fref[i] & FR_RR);
+        /* in no use; one that only the disc could bring back is no better than a page in use until FCOLD_MS */
+        const int cold = old && (!drop || idle >= FCOLD64 || base_held(&reg[fown[i] >> 16], fown[i] & 0xFFFFu, -1));
+        if (k < k0 && !cold && !(fref[i] & FR_REF)) continue;
+        if (drop) {
             if (fref[i] & FR_REF) { fref[i] &= ~(FR_REF | FR_AGE); fseen[i] = n64; cleared = 1; zs.nzref += nz != 0; continue; }
-            if ((fref[i] & FR_AGE) < FAGE_DROP) { fref[i] += FR_AGE1; continue; }
-            if (play && !(fref[i] & FR_RR) && (bgv || k < zn * 4) && (uint16_t)(n64 - fseen[i]) < FWARM64) { fs.warm++; continue; }
-            if (!nz || !(fref[i] & FR_RR) || (uint16_t)(n64 - fseen[i]) >= FCOLD64 || k >= zn * 4) {   /* nothing else after 4 sweeps: dropped anyway */
+            if (!cold && (fref[i] & FR_AGE) < FAGE_DROP) { fref[i] += FR_AGE1; continue; }
+            if (play && !old && !(fref[i] & FR_RR) && (bgv || k < k0 + zn * 4)) { fs.warm++; continue; }
+            if (!nz || !(fref[i] & FR_RR) || (uint16_t)(n64 - fseen[i]) >= FCOLD64 || k >= k0 + zn * 4) {   /* nothing else after 4 sweeps: dropped anyway */
                 int raw = nz && reg[fown[i] >> 16].rti && play_raw() && rt_room();
                 if (!(nz && adpend(i)) && fdrop(i, nz && !raw ? 1 : 0)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }
                 if (raw) {                                       /* stored to since the read (hash, or queued for its AD) */
@@ -1656,26 +1686,26 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
         }
         if (bgv && (fref[i] & FR_PF) && (uint16_t)(n64 - fseen[i]) < PF_TTL64) continue;   /* anon_evict leaves its prefetches alone for PF_TTL */
         if (fref[i] & FR_NZ) {                                   /* refused and unchanged since: compressing it again is waste */
-            if (fref[i] & FR_REF) { fref[i] &= ~FR_REF; cleared = 1; zs.nzref++; }   /* census: was it touched since the last pass */
-            else if (!frec(i) && !(fprot && fprot[i] == 1 && pown[i] == fown[i] && k < zn * 4 && zs.stored - flr[i] < PROT_COLD)
+            if (fref[i] & FR_REF) { fref[i] &= ~FR_REF; fseen[i] = n64; cleared = 1; zs.nzref++; }   /* census: was it touched since the last pass */
+            else if (!frec(i) && (cold || !(bgv && play)) && (cold || !(fprot && fprot[i] == 1 && pown[i] == fown[i] && k < k0 + zn * 4 && zs.stored - flr[i] < PROT_COLD))
                      && rt_store(i)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }   /* unused for a pass: raw tier */
             zs.nzskip++; continue;
         }
-        if (fprot && fprot[i] == 1 && pown[i] == fown[i] && k < zn * 4) {   /* protected: its uses are noted, it is not a victim */
-            if (fref[i] & FR_REF) { fref[i] &= ~FR_REF; flr[i] = zs.stored; cleared = 1; continue; }
+        if (fprot && fprot[i] == 1 && pown[i] == fown[i] && k < k0 + zn * 4 && !cold) {   /* protected: its uses are noted, it is not a victim */
+            if (fref[i] & FR_REF) { fref[i] &= ~FR_REF; flr[i] = zs.stored; fseen[i] = n64; cleared = 1; continue; }
             if (zs.stored - flr[i] < PROT_COLD) continue;
             fprot[i] = 0; prs.cold++;                            /* unused for PROT_COLD stores: probation */
         }
-        if (bgv && fprot && fprot[i] == 2 && pown[i] == fown[i] && k < zn * 2) { prs.ret++; continue; }   /* predicted to return:
+        if (bgv && fprot && fprot[i] == 2 && pown[i] == fown[i] && k < k0 + zn * 2 && !cold) { prs.ret++; continue; }   /* predicted to return:
                                                                  * not stored ahead by anon_evict (the faults' clock takes it) */
-        if (fref[i] & (FR_REF | FR_AGE)) {                       /* touched since the last pass: one more use (GCLOCK) */
+        if (!cold && (fref[i] & (FR_REF | FR_AGE))) {            /* touched since the last pass: one more use (GCLOCK) */
             uint8_t c = fref[i] & FR_CNT;
             if (fref[i] & FR_REF) fseen[i] = n64;
-            if ((fref[i] & FR_REF) && c != FR_CNT) c += FR_CNT1;
+            if (c != FR_CNT) c += FR_CNT1;
             fref[i] = (fref[i] & FR_RR) | c; cleared = 1; continue;
         }
-        if (bgv && play && (uint16_t)(n64 - fseen[i]) < FWARM64) { fs.warm++; continue; }   /* in use: not for a reserve */
-        if ((fref[i] & FR_CNT) && k < zn * 4) {                  /* after 4 sweeps without a victim (count 3 + 1): counts ignored */
+        if (bgv && play && !cold) { fs.warm++; continue; }   /* in use: not for a reserve */
+        if ((fref[i] & FR_CNT) && k < k0 + zn * 4 && !cold) {                  /* after 4 sweeps without a victim (count 3 + 1): counts ignored */
             if (bgv && (fref[i] & FR_CNT) == FR_CNT) continue;   /* anon_evict: hot pages are neither taken nor aged (the faults' clock ages them) */
             fref[i] -= FR_CNT1; continue;
         }
@@ -1832,6 +1862,29 @@ static int bg_wait(uint32_t ff) {                /* IRQs off, ff frames free (no
     return 1;
 }
 static void bg_wasted(void) { if (++bg_wn == BG_WASTE) bg_wms = now_ms(); }
+/* Play, the reserve full, nothing else to do: pages unseen for FAHEAD_MS leave while the game is idle, until BG_AHEAD frames are free.  The
+ * next part of a stage asks for ten and more frames within one update, each a compress of 4 ms on the game's path.  Compressible pages
+ * only (a file page costs nothing to drop when it is needed); the longest unseen first.  Its use bit was cleared with a TLB flush and is
+ * still clear, so no translation of it exists.  ~0u = none, or it went without a full compress (*did). IRQs off. */
+#define BG_AHEAD 8u
+#define FAHEAD64 ((uint16_t)(4000ull * 1000000u >> 26))
+static unsigned ahead_pick(uint32_t *h, int *did) {
+    unsigned v = ~0u;
+    uint32_t now = now_ms();
+    uint16_t n64 = now64(), best = FAHEAD64;
+    if (!play_raw()) return ~0u;
+    for (unsigned i = 0; i < zn; i++) {
+        if (fown[i] == NOWN || (fref[i] & (FR_REF | FR_NZ)) || (uint16_t)(n64 - fseen[i]) < best) continue;
+        if ((fpin[i] && (uint32_t)(now - fpin[i]) < PIN_MS) || (ffile(i) && !(fref[i] & FR_RR))) continue;
+        best = (uint16_t)(n64 - fseen[i]); v = i;
+    }
+    if (v == ~0u) return v;
+    bg.ahead++;
+    if (!zr_cheap(v, h)) return v;
+    if (zr_store(v, 1) > 0) { *did = 1; tlb_flush_dyn(); }
+    else fref[v] = FR_REF | (fref[v] & FR_RR);
+    return ~0u;
+}
 static void *anon_evict(void *a) {
     (void)a;
     for (;;) {
@@ -1867,9 +1920,12 @@ static void *anon_evict(void *a) {
                     bg.compact++; did = 1;
                 }
                 if (!did && nslab > 1) did = sp_compact();       /* slabs freed by promotions / releases: one frame back */
-                irq_restore(o);
-                if (!did) break;
-                continue;
+                if (did || ff >= BG_AHEAD || (v = ahead_pick(&h1, &did)) == ~0u) {
+                    irq_restore(o);
+                    if (!did) break;
+                    continue;
+                }
+                goto pack;
             }
             if (!ff) {                                   /* no frame for the compress output: one store with IRQs off */
                 if (kept_frame()) { irq_restore(o); continue; }   /* aged retained copies before any page */
@@ -1881,6 +1937,7 @@ static void *anon_evict(void *a) {
             if (bg_wait(ff)) { irq_restore(o); break; }
             if ((x = zr_reclaim_(&v, &h1))) { afree[nafree++] = x | 0x80000000u; bg.cheap++; irq_restore(o); continue; }
             if (v != ~0u && kept_frame()) { irq_restore(o); continue; }   /* a full compress next: aged retained copies first */
+        pack:;
             uint32_t own = v != ~0u ? fown[v] : NOWN, f = (uint32_t)(uintptr_t)apool + (v << 16), sf = own != NOWN ? anon_frame_raw() : 0;
             int spv = own != NOWN && sp_ok(&reg[own >> 16], own & 0xFFFFu);
             bg_v = sf ? v : ~0u; bg_touched = 0;         /* in flight: any change of the frame from now on rejects the commit */
@@ -1925,9 +1982,10 @@ static unsigned rt_demand(void) {                       /* resident refused page
                                                          * (stage play: or stored to since the file read, + RT_SPARE ahead) */
     int play = play_raw();
     unsigned n = play ? RT_SPARE : 0;
+    const uint16_t n64 = now64();
     int o = irq_disable();
     for (unsigned i = 0; i < zn; i++) {
-        if (fown[i] == NOWN || (fref[i] & (FR_NZ | FR_REF)) != FR_NZ) continue;
+        if (fown[i] == NOWN || (fref[i] & (FR_NZ | FR_REF)) != FR_NZ || (play && (uint16_t)(n64 - fseen[i]) < FWARM64)) continue;
         if (frec(i) && !(play && (adpend(i) || reg[fown[i] >> 16].pst[fown[i] & 0xFFFFu] == PST_DIRTIED))) continue;
         n += reg[fown[i] >> 16].rti != NULL;
     }
@@ -1952,6 +2010,7 @@ static void *rt_take(unsigned s) {                      /* slot s (empty) leaves
     return p;
 }
 unsigned dc_vm_vraw_grow(uint32_t vram_free) {
+    if (fown && zn && play_raw()) age_pass();
     if (!fown || !zn || (rt_rel_ms && (uint32_t)(now_ms() - rt_rel_ms) < RT_CALM_MS)) return 0;
     unsigned want = rt_demand(), empty = 0, n = 0;
     for (unsigned q = 0; q < RT_MAX; q++) empty += rta[q] && rto[q] == NOWN;
@@ -3717,10 +3776,10 @@ static void *anon_rate(void *a) {
             }
             if (pfs.pf) printf("anon: prefetch %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)pfs.pf, (unsigned long)(pfs.ns / 1000000u),
                                (unsigned long)pfs.hit, (unsigned long)pfs.waste);
-            if (bg.ev | bg.cheap | bg.sync) printf("anon: bg evict: compressed %lu (%lu ms wall, IRQs on; thread cpu %lu ms) cheap %lu sync %lu raced %lu refused %lu yielded %lu waited %lu, free frames %lu"
+            if (bg.ev | bg.cheap | bg.sync) printf("anon: bg evict: compressed %lu (%lu ms wall, IRQs on; thread cpu %lu ms) cheap %lu sync %lu raced %lu refused %lu yielded %lu waited %lu ahead %lu, free frames %lu"
                                                    " | zframes %lu compacted %lu, free blocks %lu, lent %lu (migrated %lu, back %lu, no room %lu) | zero-fill backings %lu | TLB flushes: code evictions %lu (saved %lu), commits saved %lu\n",
                                                    (unsigned long)bg.ev, (unsigned long)(bg.ns / 1000000u), (unsigned long)(bg_thd ? thd_get_cpu_time(bg_thd) : 0), (unsigned long)bg.cheap, (unsigned long)bg.sync,
-                                                   (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)bg.yield, (unsigned long)bg.held, (unsigned long)frames_free(), (unsigned long)dc_zr_frames(),
+                                                   (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)bg.yield, (unsigned long)bg.held, (unsigned long)bg.ahead, (unsigned long)frames_free(), (unsigned long)dc_zr_frames(),
                                                    (unsigned long)bg.compact, (unsigned long)dc_zr_free_blocks(), (unsigned long)dc_zr_vlent(), (unsigned long)zls.migr, (unsigned long)zls.take,
                                                    (unsigned long)zls.nroom, (unsigned long)bg.zfill, (unsigned long)tfs.done, (unsigned long)tfs.skip, (unsigned long)tfs.bg);
             if (ad.q) printf("anon: ad queued %lu made %lu refused %lu nofit %lu raced %lu | held %lu (%lu KiB) drops %lu | %lu ms, passes skipped (squeeze) %lu\n", (unsigned long)ad.q,

@@ -3,7 +3,8 @@
  * store are stand-ins that count.  Each thd_sleep is one wake (3 ms).  Cases: a pool in use all over (every page picked is touched while
  * it is compressed), pages the codec refuses: with 2 frames free and nobody asking for one, no more than BG_WASTE picks in BG_WAIT_MS; a
  * thread that is READY again during every compress says nothing about the page: no wait, and the last free frame is used.  Then every page
- * goes cold with the number of free frames unchanged: the reserve is filled all the same (read-ahead needs it). */
+ * goes cold with the number of free frames unchanged: the reserve is filled all the same (read-ahead needs it).
+ * Reserve full: pages unseen for 4 s leave ahead of the demand until BG_AHEAD frames are free, no page seen since, no file page. */
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -33,7 +34,7 @@ static region_t reg[1];
 static uint32_t fown[ZN], fpin[ZN], zn = ZN; static uint8_t fref[ZN], *fnzw; static uint16_t fseen[ZN];
 static uint32_t afree[64], nafree, pf_left, pf_cur, nslab, dc_lz_why, dc_lz_est, agrain = DC_VM_FRAME;
 static uint8_t *apool;
-static struct { uint32_t ev, cheap, sync, raced, nz, compact, zfill, yield, held; uint64_t ns; } bg;
+static struct { uint32_t ev, cheap, sync, raced, nz, compact, zfill, yield, held, ahead; uint64_t ns; } bg;
 static struct { uint32_t bg; } tfs;
 static kthread_t me, game, *thd_current = &me, *bg_thd = &me;
 static unsigned bg_v = ~0u; static volatile uint8_t bg_touched;
@@ -50,9 +51,11 @@ static uint32_t frames_free(void) { return nafree; }
 static uint32_t anon_frame_raw(void) { return nafree ? afree[--nafree] : 0; }
 static int kept_frame(void) { return 0; }
 static int play_raw(void) { return 1; }
+static uint16_t t64; static int ffile(unsigned i) { return i == 5; }
+static int zr_cheap(unsigned i, uint32_t *h) { (void)i; *h = 1; return 0; } static int zr_store(unsigned i, int m) { (void)i; (void)m; return 0; }
 static uint32_t zr_reclaim(void) { squeezed++; return 0x100000u; }
 static uint32_t zr_reclaim_(unsigned *v, uint32_t *h) { *v = picks++ % ZN; *h = 1; fref[*v] = 0; return 0; }
-static uint16_t now64(void) { return 0; }
+static uint16_t now64(void) { return t64; }
 static uint32_t now_ms(void) { return clk; }
 static uint64_t timer_ns_gettime64(void) { return 0; }
 static uint32_t dc_zr_free_blocks(void) { return 0; }
@@ -72,7 +75,7 @@ static uint32_t ab_hash(const uint32_t *ab, void *x) { (void)ab; (void)x; return
 static uint32_t pt_make_to(uint32_t f, uint32_t m, const uint32_t *ab, uint8_t *d, uint32_t n) { (void)f; (void)m; (void)ab; (void)d; (void)n; return 0; }
 static void pev_add(region_t *r, uint32_t p, int e, int x) { (void)r; (void)p; (void)e; (void)x; }
 static void tlb_flush_dyn(void) {}
-static uint32_t polls;                                    /* of one compress: 8 pieces */
+static uint32_t gone; static uint32_t polls;                                    /* of one compress: 8 pieces */
 static uint32_t dc_lz_compress(const uint8_t *s, uint8_t *d, uint32_t n) {
     (void)s; (void)d; (void)n;
     for (int k = 0; k < 8; k++) {
@@ -86,7 +89,7 @@ static uint32_t dc_lz_compress(const uint8_t *s, uint8_t *d, uint32_t n) {
 static int zr_store_p(unsigned v, int k, uint8_t *b, uint32_t len, const uint32_t *ab, int sp) {
     (void)k; (void)b; (void)len; (void)ab; (void)sp;
     if (mode == REFUSED) return 0;
-    fown[v] = v; afree[nafree++] = 0x200000u;            /* the page leaves its frame (another page takes it over in the test) */
+    gone |= 1u << v; fseen[v] = t64; fown[v] = v; afree[nafree++] = 0x200000u;            /* the page leaves its frame (another page takes it over in the test) */
     return 1;
 }
 #include "bgevict_body.inc"
@@ -112,6 +115,10 @@ int main(void) {
         if (m == READY) CHECK(bg.ev >= 1 && nafree >= 2, "ready: the last free frame waits (stored %u, free %u)", bg.ev, nafree);
         else CHECK(p0 == BG_WASTE && picks == p0 + BG_WASTE, "%s: %u picks, %u after a frame went (want %u each)", nm[m], p0, picks - p0, BG_WASTE);
     }
+    start(COLD, 3); t64 = 1000;
+    for (unsigned i = 0; i < ZN; i++) { fseen[i] = (uint16_t)(1000 - (i < 8 ? 70 : 50)); fref[i] = i == 2 ? FR_REF : 0; }   /* 0-7 unseen for 4.7 s, 2 is used, 5 a file page */
+    gone = 0; run(300);
+    CHECK(nafree == BG_AHEAD && !picks && bg.ev == 5 && !(gone & 0xFF24u), "ahead: free %u, stored %u, pages %x", nafree, bg.ev, gone);
     start(HOT, 0); run(10);
     CHECK(squeezed > 0, "no frame at all: nothing stored");
     printf("bgevict_host: %u failures\n", fails);
