@@ -387,7 +387,7 @@ Older emulator measurements (build-time textures, native leaves, RAM rule, real-
 Flycast reports the PVR as free. `tools/prof/pvr_fill.c` rasterises the captured TA data of one picture (Flycast core with
 `tools/flycast/0007-ta-dump.patch`, pads from `tests/pvr/fill_pads.sh`) and counts tiles, triangles, shaded pixels and texture
 words; its header lists every constant with its source, guesses marked. est = ISP and TSP side by side, worst = added up.
-The present copy (512 -> 640 columns, linear 565) is 4.1 / 11.3 ms of every picture.
+The present copy (512 -> 640 columns, linear 565) was put at 4.1 / 11.3 ms of every picture (3.15 with the later tile figures below).
 
 `src/pvr/ta_pass.h` drops the translucent runs that draw nothing (the game's full-screen fade / filter quads at alpha 0, two
 to four in each stage picture, 2.5 ms each).
@@ -406,6 +406,19 @@ the rule, and the masks kept over a flush, on random lists against an exact dept
 | title menu | 3.1 | 0.0 | 36.5 -> 23.8 | 44.5 -> 31.8 | 122.1 -> 91.1 |
 
 OP / PT / TR: the game scenes only; picture: with the present copy and tile overhead.
+
+**Second table and three cuts (hw-fill2, 2026-12-24, estimate; disc od0).** Where the time goes now, est / worst ms: title 32.4 / 94, 0x4E battle 22 / 56,
+night 0x37 22 / 56, Dragon Road +600 fields 14.7 / 32, +1200 21.9 / 42. The present copy is 3.15 of each, tile overhead 0.9 a scene.
+- Vertex alpha 0 strip by strip (`ta_pass.h` `tv_fades`, `tv_aside`): particles fade one by one, so a run stays visible while most of its area is not (Dragon
+  Road +1200: glow billboards, 7.5 ms, two thirds of it alpha 0). `tz_pass` has the OR of a strip's colours at its end; an invisible strip that writes no
+  depth is moved to x -64 and the TA drops it. (Not a degenerate strip in place: the chip draws those as lines.) Dragon Road +1200 21.9 -> 17.4 ms, battles
+  -0.1. CPU: one test a strip, at most 1,400 strips a picture = some 40 us; no second walk over the vertices.
+- Opaque layers at the head of the TR list (`tz_lead`): sent at the end of the opaque list, where only the top one of a pixel is shaded. Conditions
+  in its header; stops at the first run that blends, so the order against translucent layers stays. Title 32.4 -> 25.1 (worst 94 -> 79); stages have
+  only the present copy there: no gain, one header read.
+- Werehog radar (`dc_gspacket.c` `__wrap_func_004E4930`): the game cuts the radar out with a full-screen mask of alpha 0 that writes depth. A GS scissor of
+  the window's box from the mask to the radar's end makes that 16 tiles. Six night captures with that clip put in: pixels equal, -1.6 to -2.4 ms (worst -3.6 to -4.2). What the game draws later
+  tests ALWAYS or lies in front of the mask.
 
 ### State to header (hw-walk 2026-12-23)
 - `geo_build`: target, transform and clip are kept while FRAME, ZBUF, SCISSOR and XYOFFSET stay the same on a screen target; forgotten at a flip and a
