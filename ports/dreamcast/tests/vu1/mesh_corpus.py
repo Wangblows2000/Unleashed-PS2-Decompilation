@@ -109,7 +109,7 @@ class Sno:
         return out
     def material(self, i):
         t, p = struct.unpack_from('<II', self.b, self.pmat + B + 8 * i)
-        return struct.unpack_from('<28I', self.b, p + B)
+        return struct.unpack_from('<%dI' % (56 if t & 0x800 else 28), self.b, p + B)          # (0x800: two layers, 0x70 bytes each)
     def vtxlist(self, i):
         t, p = struct.unpack_from('<II', self.b, self.pvtx + B + 8 * i)
         fl, qwc, pk, nm, mp = struct.unpack_from('<5I', self.b, p + B)
@@ -198,10 +198,19 @@ def bone(rng):
 
 def const_stream(slus, mat, nmtx, mvp, light_local, state=0, extrude=0.0, rng=None):
     """VIF1 stream: constants + BASE/OFFSET/MSCAL 0 (word offsets of the MVP data and the PRMODE value returned)"""
-    s = struct.pack('<I', 0x01000404)                                  # STCYCL 4/4
+    two = state & 7                                                    # a second layer (404d6534 family), see below
+    s = b''
+    if two:                                                            # TEST_1, TEST_2, ZBUF_1, ZBUF_2 of the material's layers (dc_nnmat.c); a one-layer material: tested, written
+        te, zm = zip(*((mat[15 + o], mat[16 + o] >> 16 & 1) if len(mat) > 28 else (0x5000D, 0) for o in (0, 28)))
+        zb = [struct.pack('<2I', 0x0A0000B6, z) for z in zm]           # (D_00768C88 as the game fills it; [0]: ZMSK 1)
+        s = struct.pack('<4I', 0, 0, 0, 0x50000005) + struct.pack('<4I', 4 | 0x8000, 0x10000000, 0xE, 0) + struct.pack('<4I4I', te[0], 0, 0x47, 0, te[1], 0, 0x48, 0)
+        s += zb[0] + struct.pack('<2I', 0x4E, 0) + zb[1] + struct.pack('<2I', 0x4F, 0)
+    s += struct.pack('<I', 0x01000404)                                 # STCYCL 4/4
     if nmtx: s += unpack(0x180, b''.join(qw_cols(bone(rng) if rng else ident()) for _ in range(nmtx)))
-    s += unpack(0x1F0, struct.pack('<16I', *mat[0:16]))                # material colours (func_00536390)
-    two = state & 7                                                    # a second layer (404d6534 family): its colours, caps (an alpha cap that bites, the first layer's does not), environment map, PRMODE (blended)
+    m0 = list(mat[0:16])                                               # material colours (func_00536390)
+    if two: m0[7] = 0x43000000                                         # (alpha 128: with less, a blended first layer is the program's, and no model with two layers has less)
+    s += unpack(0x1F0, struct.pack('<16I', *m0))
+    # a second layer: its colours, caps (an alpha cap that bites, the first layer's does not), environment map, PRMODE (blended)
     s += unpack(0x1F4, struct.pack('<16f', 64, 77, 90, 0, 128, 128, 128, 102, 0, 0, 0, 0, 0, 255, 60, 0) if two else bytes(64))
     prmode = mat[17] | (0x40 if two else 0)
     s += struct.pack('<I', 0x6C020000 | 0x1F8)

@@ -18,6 +18,15 @@ void dc_vu1_ta_close(void); void ta_stub_reset(void); uint32_t ta_stub_hash(uint
 const uint32_t *ta_stub_pool(uint32_t *nent);
 volatile uint32_t sb_upd;
 int gs_pvr_prmode(uint32_t v) { (void)v; return 1; }           /* (dc_vu1.c notes the inits only with it) */
+/* the corpus' TEST and ZBUF (mesh_corpus.py): what gs_pvr_vu_depth is asked */
+extern uint64_t ta_stub_test[2], ta_stub_zbuf[2];
+static void regs(const uint32_t *w, const uint32_t *const e) {
+    if ((w[1] >> 26 & 3) || w[1] >> 28 != 1 || (w[2] & 15) != 0xE) return;
+    for (uint32_t n = w[0] & 0x7FFF; n && (w += 4) < e; n--) {
+        const uint32_t r = w[2] & 255; const uint64_t v = (uint64_t)w[1] << 32 | w[0];
+        if (r == 0x47 || r == 0x48) ta_stub_test[r - 0x47] = v; else if (r == 0x4E || r == 0x4F) ta_stub_zbuf[r - 0x4E] = v;
+    }
+}
 #ifdef SB_CMP
 /* packets the VU library sends as GIF data (the environment programs at the near plane): their entries in the pool too, while comparing */
 #include "dc_vu1_ta.h"
@@ -25,6 +34,7 @@ static int gifon;
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
     extern volatile uint32_t dc_vu1_ta_sopen;
     const uint32_t *w = (const uint32_t *)p, *const e = w + 4 * qwc;
+    regs(w, e);
     while (gifon && w < e) {
         const uint32_t n = w[0] & 0x7FFF, ty = w[1] >> 15 & 7, nr = w[1] >> 28; uint32_t rec[3][8]; dc_vu1_ta_t k; int st;
         if ((w[1] >> 26 & 3) || nr != 3 || (w[2] & 0xFFF) != 0x412 || (ty != 4 && ty != 5)) { w += 4 + 4 * n * (nr ? nr : 16); continue; }
@@ -52,12 +62,33 @@ void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
     }
 }
 #else
-void dc_gif_stream(const uint64_t *p, uint32_t qwc) { (void)p; (void)qwc; }
+void dc_gif_stream(const uint64_t *p, uint32_t qwc) { regs((const uint32_t *)p, (const uint32_t *)p + 4 * qwc); }
 #endif
 #ifdef SB_CMP                       /* a second native corpus of the same meshes by the kernels (vmc_nm1.py without PVR colours): entries compared */
 #include "dc_strip.h"
+#include "dc_nnmesh.h"
+/* batches the strips took, of a mesh packet (stripbench.sh: ld --wrap) and by program.  A two-layer program's batch left to the program is a FAIL, unless SB_REFUSED (stripbreak.sh part, q) */
+static uint32_t took;
+__typeof__(dc_strip_run) __real_dc_strip_run, __wrap_dc_strip_run; __typeof__(dc_skin_run) __real_dc_skin_run, __wrap_dc_skin_run;
+uint32_t __wrap_dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
+    const uint32_t c = __real_dc_strip_run(v, fam, h, t, nt, pp, top); took += c; return c;
+}
+uint32_t __wrap_dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {
+    const uint32_t c = __real_dc_skin_run(v, fam, ns, nb, set, rec, top); took += c; return c;
+}
+static struct { uint32_t key, nb, took, left; } pr[24];           /* left: meshes the converter leaves alone */
+static void count(vmc_t *v, const uint32_t i) {
+    uint32_t n, k = 0; const uint32_t *const w = vmc_stream(v, v->m[i].s_mesh, &n);
+    while (k < 23 && pr[k].key && pr[k].key != v->m[i].chunk) k++;
+    const uint32_t nb = w[0] == DC_NM1_MAGIC ? ((const dc_nm1_t *)w)->nb : 0;
+    if (nb && took != nb) printf("STRIPCMP: mesh %lu %08lx: %lu of %lu batches taken\n", (unsigned long)i, (unsigned long)v->m[i].chunk, (unsigned long)took, (unsigned long)nb);
+    pr[k].key = v->m[i].chunk; pr[k].took += took; pr[k].nb += nb; pr[k].left += !nb; took = 0;
+}
+static int two_layers(const uint32_t k) {
+    return k == 0x404d6534u || k == 0x4428160bu || k == 0x95a108bbu || k == 0xbca5ca92u || k == 0x03863a48u || k == 0x1ff34e24u || k == 0x82b9cf29u || k == 0xdc3bcfb6u;
+}
 extern uint8_t sd_corpus2[], sd_corpus2_end[];
-static uint32_t other[8 * 16384];
+static uint32_t other[8 * 32768];
 static float fa(uint32_t a, uint32_t b, int rel) {
     union { uint32_t u; float f; } x, y; x.u = a; y.u = b;
     const float d = __builtin_fabsf(x.f - y.f), m = __builtin_fabsf(y.f); return !rel ? d : m > 0.0f ? d / m : d;
@@ -141,7 +172,7 @@ static uint32_t moved(const uint32_t *p, uint32_t n, uint32_t x, uint32_t y, con
 /* 404d6534, 4428160b, 95a108bb and bca5ca92 draw every strip twice, natively all first layers of a run before the second ones: here first layers in order, then second ones, a
  * second one = the words 1..3 of an earlier unpaired strip.  Returns the strips without a second layer */
 static uint32_t layers(uint32_t *const p, const uint32_t n, uint32_t *const n1) {
-    static uint32_t t[8 * 16384]; static uint16_t at[8192], ln[8192]; static uint8_t two[8192];   /* 0 unpaired, 1 paired first, 2 second */
+    static uint32_t t[8 * 32768]; static uint16_t at[16384], ln[16384]; static uint8_t two[16384];   /* 0 unpaired, 1 paired first, 2 second */
     uint32_t c = 0, o = 0, un = 0;
     for (uint32_t i = 0, b = 0; i < n; i++) if (p[8 * i] == 0xF0000000u) {
         at[c] = (uint16_t)b; ln[c] = (uint16_t)(i + 1 - b); two[c] = 0;
@@ -163,8 +194,8 @@ static void compare(vmc_t *v) {
     for (uint32_t i = 0; i < v->h->nmesh; i++) {
         uint32_t a, b; const uint32_t *p;
         ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
-        ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
-        if (v->m[i].chunk == 0x404d6534u || v->m[i].chunk == 0x4428160bu || v->m[i].chunk == 0x95a108bbu || v->m[i].chunk == 0xbca5ca92u) {
+        took = 0; ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b); count(v, i);
+        if (two_layers(v->m[i].chunk)) {
             uint32_t na, nb, d = 0, n = 0, eu = 0, eg = 0, ea = 0;
             uint32_t x, y;
             x = layers(other, a, &na); y = layers((uint32_t *)p, b, &nb);
@@ -225,6 +256,13 @@ static void compare(vmc_t *v) {
     for (int k = 0; k < NAT; k++) fail |= cd[k] > px / 250;
     fail |= (px == 0) | (bad > px / 100) | (real > px / 1000) | (d2 > n2 / 250) | (u2 > n2 / 16) | (g2 > n2 / 250) | (a2 > n2 / 250);
     printf("STRIPCMP: second layers: pixels %lu, differing %lu, another u %lu, green %lu, alpha %lu\n", (unsigned long)n2, (unsigned long)d2, (unsigned long)u2, (unsigned long)g2, (unsigned long)a2);
+    for (uint32_t k = 0; k < 24 && pr[k].key; k++) {
+        printf("STRIPCMP: program %08lx: batches %lu, taken by the strips %lu, refused %lu; meshes not converted %lu\n", (unsigned long)pr[k].key, (unsigned long)pr[k].nb, (unsigned long)pr[k].took,
+               (unsigned long)(pr[k].nb - pr[k].took), (unsigned long)pr[k].left);
+#ifndef SB_REFUSED
+        fail |= two_layers(pr[k].key) & (pr[k].took != pr[k].nb);
+#endif
+    }
     printf("STRIPCMP: %s\n", fail ? "FAIL" : "PASS");
     dc_strip_report();
 }

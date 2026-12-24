@@ -55,12 +55,15 @@
  * and none is rendered into a buffer it samples or over another target's picture (Flycast shows that one right, a console
  * does not): the displayed target's scene has to be sealed first here, where 17 has it last.
  * 31, 32: windows that change in every list, over three passes and over a cut: the picture, and no clip change behind a drawn strip.
- * 33: a streamed scene leaves the pool full, 5 to 9 entries of the opaque list's chunk but for: its copy to the display must have its background,
+ * 33: a streamed scene leaves the pool full, 5 to 9 entries of the opaque list's chunk but for: its copy to the display must have its background (no flush: the chunks have gone back),
  * and its depth masks must not reach the next frame (the ground's colour changes every frame). 34: the same room when a target that was only
  * cleared is sampled by an open scene with masks: the sample shows, between the masks only (that scene is cut and keeps them).
  * Case 35, for the console: a picture of 1-pixel lines (left) and a 1-pixel checker (right) in the back buffer is cut 8 times and goes on in its
  * own capture each time, then the displayed target shows 80 x 24 of its pixels 8 x 16 times enlarged: black and white, no grey: not
  * one RGB565 step off after the 8 copies, but for the one step the screen's own dither may add. The TV's 3-line filter (scaler 0x401) and the dither must not reach the captures; on a TV the scaler is written twice a frame at least, on VGA never.
+ * Case 37: the game's order of an update: the picture (back buffer, streamed) in the first DMA chain after the flip, a second one that
+ * samples it. It is closed at the first chain's end (gs_pvr.c dc_gs_pvr_chain_end); a draw into it after that shows, and stops it:
+ * from the next picture on such draws have their depth again (one behind the red strip is hidden; in the first such picture it shows).
  * Case 36: the segment table is full while an opaque state draws in the translucent list (case36).
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
@@ -490,7 +493,8 @@ static int case25(int c, int full) {
 /* 36: the segment table fills (draws into two targets in turn) while an opaque state draws in the translucent list: where that draw
  * finds the table full, seg_ensure cuts the scene, and it must go to the opaque list again with its header (boss stages, 2026-12-24:
  * the header went to the translucent list as its first one, whose end the TA then signals as the opaque list's: the render never
- * starts). More translucent layers in some frames (a spill, a segment more), so that the cut falls on either target's draw; late: on the screen's. */
+ * starts). late: cuts at the screen's draw. A spill opens no segment
+ * (0f7f3da0e), so the draws alone fill the table, and the cut falls on it in every frame; the layers added in some frames only vary the pool. */
 static void small_strip(uint64_t fbp) {
     ad1(FRAME_1, fbp | (4ull << 16)); ad1(SCISSOR_1, (255ull << 16) | (255ull << 48));
     ad1(PRMODECONT, 1); strip(4, 0x80404040, 0, 0, 0, 256, 64, 1000);
@@ -613,7 +617,7 @@ static int case33(void) {
     for (int i = 0; i < 12; i++) { frame33(i & 1); set += left33 >= 5 && left33 < 10; vid_waitvbl(); }
     pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
     const uint32_t a = px(320, L(50)), b = px(320, L(200)), c = px(320, L(400)), d = px(540, L(400));
-    const int ok = set == 12 && near565(d, 0x80800000) && near565(a, 0x80800000) && near565(b, 0x80008000) && near565(c, 0x80800000) && ta_guard_n == g0 && ta_last.flushes == 1;
+    const int ok = set == 12 && near565(d, 0x80800000) && near565(a, 0x80800000) && near565(b, 0x80008000) && near565(c, 0x80800000) && ta_guard_n == g0 && !ta_last.flushes;
     printf("PVRSTRM: case 33 picture %04x %04x %04x %04x entries left %d (%d of 12 frames) guard %u flushes %u: %s\n", (unsigned)a, (unsigned)b, (unsigned)c, (unsigned)d, left33, set,
            (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
     dc_gs_pvr_report();
@@ -649,6 +653,47 @@ static int case34(void) {
            (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
     dc_gs_pvr_report();
     return !ok;
+}
+static int few37;                        /* 1: the picture lies in the pool whole (some 400 entries), not streamed */
+static int frame37(int more) {   /* returns 1 when the picture was closed at the end of the first chain */
+    begin3(); ad1(TEST_1, (1ull << 16) | (2ull << 17)); flush();
+    target(0, 8);
+    band = 8; layer(few37 ? 4 : 60, 100, 0x80400000, 0, 1000); if (few37) layer(8, 4, 0x80400000, 0, 1000);
+    strip(4, 0x80000080, 0, 0, 100, 512, 132, 5000);                                         /* red, lines 100-131 */
+    const int open = few37 ? !ta_is_open && ta_used > ta_nfree : ta_is_open;
+    dc_gs_pvr_chain_end();
+    const int shut = open && !ta_is_open && (!few37 || ta_used == ta_nfree);
+    if (more) { target(0, 8); strip(4, 0x80008000, 0, 0, 132, 512, 164, 5000); strip(4, 0x80008080, 0, 0, 100, 512, 112, 2000); }   /* green, 132-163; yellow behind the red one, 100-111 */
+    target(0x70, 10); sample(0, 8, 100, 300);
+    target(0, 8); ad1(TEST_1, (1ull << 16) | (1ull << 17)); strip(4, 0x80000000, 0, 0, 0, 512, 448, 0); flush();   /* the copy packet's clear for the next picture: no late draw */
+    dc_gs_pvr_chain_end();
+    flip3();
+    return shut;
+}
+static int case37(void) {
+    extern int gs_pvr_ce_wary;
+    const uint32_t g0 = ta_guard_n; int n = 0, bad = 0;
+    gs_pvr_ce_wary = 2;
+    for (int i = 0; i < 12; i++) { const int c = frame37(0); n += c; bad += c != (i >= 2); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    const uint32_t a = px(300, L(316)), b = px(300, L(348));
+    const int c1 = frame37(1); vid_waitvbl();
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    const uint32_t c = px(300, L(316)), d = px(300, L(348)); const int k = gs_pvr_ce_wary, c2 = frame37(1); vid_waitvbl();
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    const uint32_t e = px(300, L(348)), hid = px(300, L(306));
+    const int ok = n == 10 && !bad && near565(a, 0x80000080) && near565(b, 0x80400000) && c1 && near565(c, 0x80000080) && near565(d, 0x80008000) && k == 600 && !c2 && near565(e, 0x80008000) && near565(hid, 0x80000080)
+                   && ta_guard_n == g0;
+    printf("PVRSTRM: case 37 closed early %d of 12 (%d wrong) red %04x ground %04x; drawn into: %04x %04x wary %d, then closed %d %04x, behind the red %04x guard %u: %s\n", n, bad, (unsigned)a, (unsigned)b,
+           (unsigned)c, (unsigned)d, k, c2, (unsigned)e, (unsigned)hid, (unsigned)(ta_guard_n - g0), ok ? "ok" : "FAIL");
+    gs_pvr_ce_wary = 0; few37 = 1; n = 0;
+    for (int i = 0; i < 12; i++) { n += frame37(0); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    const uint32_t f = px(300, L(316)), g = px(300, L(348)); const int ok2 = n == 12 && !gs_pvr_ce_wary && near565(f, 0x80000080) && near565(g, 0x80400000) && ta_guard_n == g0;
+    printf("PVRSTRM: case 37 in the pool: closed early %d of 12 red %04x ground %04x wary %d: %s\n", n, (unsigned)f, (unsigned)g, gs_pvr_ce_wary, ok2 ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    gs_pvr_ce_wary = 0;
+    return !ok + !ok2;
 }
 static pvr_ptr_t hog_vram(void) {   /* leaves 400 KiB: no room for one more capture (600 KiB) */
     pvr_wait_ready(); pvr_wait_render_done();
@@ -695,6 +740,7 @@ int main(int argc, char **argv) {
     bad += case28(28) + case28(29) + case28(30) + case31(31) + case31(32) + case33() + case34();
     bad += case5(0) + case5(1);
     bad += case35();
+    bad += case37();
     printf("PVRSTRM: %s\nPVRSTRM: done\n", bad ? "FAIL" : "PASS");
     for (;;) thd_sleep(100);
     return 0;

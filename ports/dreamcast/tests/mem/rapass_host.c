@@ -41,6 +41,7 @@ static int fdropped(const region_t *r, uint32_t pg) { return r->fsa[pg] && !r->a
 static uint32_t held[NPG]; static int room, churn, filed;
 static int pg_of(uint32_t sa, uint32_t eo) { for (uint32_t p = 0; p < NPG; p++) if (v_sa[p] == sa && v_eo[p] == eo) return (int)p; return -1; }
 static int base_held(const region_t *r, uint32_t pg, int in) { (void)r; (void)in; return (int)held[pg]; }
+static int back_held(const region_t *r, uint32_t pg) { return base_held(r, pg, -1); }
 int dc_cold_playing(void) { return 1; }
 static uint32_t f_word[32];                              /* first word of each frame */
 int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {

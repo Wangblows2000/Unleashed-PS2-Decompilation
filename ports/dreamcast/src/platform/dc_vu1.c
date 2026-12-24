@@ -979,7 +979,11 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
                        : dc_sd_progs[k].key == 0x3948d9adu ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC
                        : dc_sd_progs[k].key == 0x45920168u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC | DC_STRIP_ITOF
                        : dc_sd_progs[k].key == 0x95a108bbu ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO
-                       : dc_sd_progs[k].key == 0xbca5ca92u ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO | DC_STRIP_ENV : 0;
+                       : dc_sd_progs[k].key == 0xbca5ca92u ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO | DC_STRIP_ENV
+                       : dc_sd_progs[k].key == 0x03863a48u ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x1ff34e24u ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO | DC_STRIP_ENV | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x82b9cf29u || dc_sd_progs[k].key == 0x7600187bu ? DC_STRIP_SKIN2 | DC_STRIP_TWO
+                       : dc_sd_progs[k].key == 0xdc3bcfb6u || dc_sd_progs[k].key == 0xe06fa48au ? DC_STRIP_SKIN1 | DC_STRIP_TWO : 0;
             break;
         }
     return sd_fn[s];
@@ -1393,8 +1397,9 @@ static void nm_skin_codes(const dc_nm1_sk_t *r, const uint32_t n, const uint32_t
 }
 /* the skinned programs with a second layer are in two parts, a batch resumes in the second: s is that one or the first, which is loaded too */
 static int nm_two(const uint32_t s, const uint32_t one) {
-    const uint32_t f = prog_at(2);
-    return sd_rn[s] == (DC_STRIP_ENV | (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == (one ? 0x4428160bu : 0x404d6534u);
+    static const uint32_t part1[2][2] = { { 0x404d6534u, 0x4428160bu }, { 0x82b9cf29u, 0xdc3bcfb6u } };
+    const uint32_t f = prog_at(2), k = one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2, u = sd_rn[s] == (k | DC_STRIP_TWO);
+    return (u || sd_rn[s] == (k | DC_STRIP_ENV)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == part1[u][one != 0];
 }
 static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;

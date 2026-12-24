@@ -87,7 +87,7 @@ static void rows_check(const uint32_t key) {
     memcpy(&S, &S1, sizeof S); memcpy(&SL, &SL1, sizeof SL);
 }
 static const struct { uint32_t key, cont; } conts[] = { { 0xc7a466dau, 96 }, { 0xd8dd38e2u, 96 }, { 0x41493c4eu, 110 }, { 0x5914e443u, 112 }, { 0x51e3322au, 196 }, { 0x3c86d23cu, 170 },
-    { 0x6acba9e3u, 93 }, { 0xc515657bu, 93 }, { 0xdb955cfau, 96 }, { 0xfa46111fu, 98 }, { 0x3948d9adu, 107 }, { 0x45920168u, 110 }, { 0x95a108bbu, 187 }, { 0xbca5ca92u, 187 }, { 0x7b747471u, 120 }, { 0x61ab6261u, 120 } };
+    { 0x6acba9e3u, 93 }, { 0xc515657bu, 93 }, { 0xdb955cfau, 96 }, { 0xfa46111fu, 98 }, { 0x3948d9adu, 107 }, { 0x45920168u, 110 }, { 0x95a108bbu, 187 }, { 0xbca5ca92u, 187 }, { 0x03863a48u, 191 }, { 0x1ff34e24u, 191 }, { 0x7b747471u, 120 }, { 0x61ab6261u, 120 } };
 /* what is left where the strips took a batch (dc_nnmesh_run, dc_strip_run) */
 static void strips_took(const uint32_t key) {
     uint32_t ct = 0; for (size_t i = 0; i < sizeof conts / sizeof conts[0]; i++) if (conts[i].key == key) ct = conts[i].cont;

@@ -746,7 +746,7 @@ def run_image(args):
             d = os.path.join(args.disc, 'BIN'); os.makedirs(d, exist_ok=True)
             for src, nm_ in ((dst, n + '.SH4'), (os.path.join(bindir, n + '.BIN'), n + '.BIN')):
                 to = os.path.join(d, nm_)
-                if not os.path.exists(to) or open(to, 'rb').read() != open(src, 'rb').read(): shutil.copyfile(src, to)
+                if not os.path.exists(to) or open(to, 'rb').read() != open(src, 'rb').read(): shutil.copyfile(src, to + '.tmp'); os.replace(to + '.tmp', to)   # `to` may be a hard link into another tree's disc
     json.dump(rep, open(os.path.join(img, 'images.json'), 'w'), indent=1, sort_keys=True)
     traps = {n: r['traps'] for n, r in rep.items() if r['traps']}
     if traps and not args.allow_traps:

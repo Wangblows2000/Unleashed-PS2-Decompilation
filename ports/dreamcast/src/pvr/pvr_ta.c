@@ -726,7 +726,7 @@ int ta_pass_begin(void) {
         dc_perf_pass_waits++; if (t > dc_perf_pass_us) dc_perf_pass_us = t;
         dc_perf_pvr(DCW_TA, t);
     }
-    const uint32_t lim = pass_bins(ta_pass + 1) - 32u, pos = PVR_GET(PVR_TA_OPB_POS), vpos = PVR_GET(PVR_TA_VERTBUF_POS);
+    const uint32_t lim = pass_bins(ta_pass + 1) - TA_OPB_GAP, pos = PVR_GET(PVR_TA_OPB_POS), vpos = PVR_GET(PVR_TA_VERTBUF_POS);
     if (opb_sh >= 0 && pos << opb_sh > lim) { guard_line(++g_over, "object pointers reach the next pass's bins", pos << opb_sh, lim, ta_pass); return 0; }
     bus_free("TA registers written beside its DMA");
     ta_pass++; ta_cur.passes++;
@@ -744,6 +744,8 @@ int ta_pass_begin(void) {
 /* n entries a tile, one after the other: only the first clears the depth buffer (bit 30: keep), only the last writes the tile
  * to the frame buffer (bit 28: do not). The render that used the matrix last is over: set 0 is the TA's. */
 static void multi_write(uint32_t n) {
+    const dc_dma_ticket t0 = dc_dma_last(DC_DMA_PVR);   /* a spill's DMA or a texture upload may still run: no CPU write into VRAM beside it */
+    if (t0) { dc_dma_wait(DC_DMA_PVR, t0); dc_dma_fifo(); }
     volatile pvr_ta_buffers_t *const a = &pvr_state.ta_buffers[0];
     volatile uint32_t *v = (volatile uint32_t *)(PVR_RAM_BASE + ta_multi);
     *v++ = TA_ENTRY0;

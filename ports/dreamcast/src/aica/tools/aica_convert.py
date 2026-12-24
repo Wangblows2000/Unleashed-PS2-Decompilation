@@ -34,6 +34,13 @@ VG = os.path.expanduser('~/src/vgmstream/build/cli/vgmstream-cli')
 _PORT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 
 
+def own(*paths):
+    """Remove the old outputs before they are written again: trees may share assets by hard links, and writing in place would change
+    the other tree's file (perhaps while its disc is packed)."""
+    for p in paths:
+        if os.path.exists(p): os.remove(p)
+
+
 def sidecar(out):
     """Conversion log of OUT (converter stdout/stderr + parameters; the up-to-date check reads it). Kept under
     assets/converted/aica/logs/, never next to OUT: OUT is usually in the disc tree, which make_gdi packs as is."""
@@ -107,6 +114,7 @@ def conv_stream(job):
         if R and m['rate'] > R:
             lp = resample(tmp, m['rate'], R, lp)
         args = [tool, '-l', ','.join(map(str, layers)), '-s', str(m['rate']), tmp, out] + ([str(lp[0]), str(lp[1])] if lp else [])
+        own(out, sidecar(out))
         r = subprocess.run(args, capture_output=True, text=True)
         open(sidecar(out), 'w').write(r.stdout + ('exit=%d\n' % r.returncode) + want + '\n' + r.stderr)
     log = open(sidecar(out)).read()
@@ -195,6 +203,7 @@ def conv_movie(job):
             y = x
         with wave.open(tmp, 'wb') as f:
             f.setnchannels(ch); f.setsampwidth(2); f.setframerate(R); f.writeframes(np.ascontiguousarray(y).tobytes())
+        own(out, sidecar(out))
         r = subprocess.run([tool, '-s', str(rate), tmp, out], capture_output=True, text=True)
         meta = 'orig_rate=%d orig_ch=%d orig_samples=%d audio_pts0=%d video_pts0=%d start_offset=%d out_samples=%d' % (
             rate, ch, nf, apts, vpts, s0, n2)
@@ -213,6 +222,7 @@ def conv_movie(job):
 def conv_bank(job):
     src, out, tool = job
     if not newer(out, src, tool):
+        own(out, out + '.log')
         r = subprocess.run([tool, '-k', '16', src, out], capture_output=True, text=True)
         open(out + '.log', 'w').write(r.stdout + r.stderr + 'exit=%d\n' % r.returncode)
     log = open(out + '.log').read()
@@ -309,6 +319,7 @@ def main():
         with ThreadPoolExecutor(jobs) as ex: list(ex.map(mslot, range(jobs)))
         cols = ['source', 'ast', 'status', 'orig_rate', 'orig_ch', 'orig_samples', 'audio_pts0', 'video_pts0', 'start_offset',
                 'rate', 'out_samples', 'stored_ch', 'snr', 'bytes', 'adx22_bytes']
+        own(os.path.join(out, 'aica_movies.csv'))
         with open(os.path.join(out, 'aica_movies.csv'), 'w', newline='') as f:
             w = csv.DictWriter(f, cols, extrasaction='ignore'); w.writeheader()
             for r in res: w.writerow(dict(r, source=os.path.relpath(r['source'], game), ast=os.path.relpath(r['ast'], disc)))
@@ -339,6 +350,7 @@ def main():
     mp = os.path.join(out, 'aica_manifest.csv')
     keep = [r for r in csv.DictReader(open(mp))] if only and os.path.exists(mp) else []
     keep = [r for r in keep if cls(r['format']) != only]
+    own(mp)
     with open(mp, 'w', newline='') as f:
         w = csv.DictWriter(f, ['source', 'afs_index', 'original_path', 'extracted_path', 'format', 'conversion', 'converted_path', 'status', 'metadata'])
         w.writeheader(); w.writerows(keep + rows)
