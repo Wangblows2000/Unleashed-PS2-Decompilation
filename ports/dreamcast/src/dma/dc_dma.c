@@ -197,8 +197,8 @@ static const pvr_dma_type_t pvr_kind[4] = { PVR_DMA_TA, PVR_DMA_VRAM64, PVR_DMA_
 
 /* Channel 2 is started here and its end taken here, without KOS's pvr_dma_transfer -> dma_transfer (a handler installed anew for
  * every transfer, for a DMAC interrupt that is off; checks that submit has made) and pvr_dma_irq_hnd (irq_done looks at the
- * channel itself). The same registers with the same values in the same order. KOS's own path stays for what somebody else starts, and
- * for a channel found still on. */
+ * channel itself). The same registers with the same values in the same order. KOS's own path stays for
+ * a channel found still on. Nobody else starts a PVR DMA. */
 #define CH2_SAR  (*(volatile uint32_t *)0xFFA00020u)
 #define CH2_DAR  (*(volatile uint32_t *)0xFFA00024u)
 #define CH2_TCR  (*(volatile uint32_t *)0xFFA00028u)
@@ -208,17 +208,23 @@ static const pvr_dma_type_t pvr_kind[4] = { PVR_DMA_TA, PVR_DMA_VRAM64, PVR_DMA_
 #define C2DST    (*(volatile uint32_t *)0xA05F6808u)
 #define CH2_START 0x12C1u   /* 32 bytes a unit, burst, source counts up, external request memory -> device, no interrupt, DE */
 static asic_evt_handler_entry_t kos_c2d;
-static volatile int own_c2d;                             /* the running transfer is ours */
+static volatile int own_c2d;                             /* the running transfer: 1 started here, 2 by KOS for us, 0 none */
 static void c2d_irq(uint32_t code, void *data) {
     (void)data;
-    if (own_c2d) { own_c2d = 0; irq_done((void *)DC_DMA_PVR); }
-    else if (kos_c2d.hdl) kos_c2d.hdl(code, kos_c2d.data);
+    const int k = own_c2d;
+    own_c2d = 0;
+    if (k == 1) irq_done((void *)DC_DMA_PVR);
+    else if (k) kos_c2d.hdl(code, kos_c2d.data);         /* (an end without a start is dropped: KOS would read a configuration it never got) */
 }
 static int c2d_start(const req_t *r) {
     static const uint32_t base[4] = { 0x10000000u, 0x11000000u, 0x13000000u, 0x10800000u };   /* pvr_kind, KOS pvr_dest_addr */
     if (C2DST) return -1;                                /* somebody's DMA runs */
-    if ((CH2_CHCR & 3u) == 1u)
-        return pvr_dma_transfer((const void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, pvr_kind[r->kind], false, irq_done, (void *)DC_DMA_PVR);
+    if ((CH2_CHCR & 3u) == 1u) {
+        own_c2d = 2;
+        if (!pvr_dma_transfer((const void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, pvr_kind[r->kind], false, irq_done, (void *)DC_DMA_PVR)) return 0;
+        own_c2d = 0;
+        return -1;
+    }
     CH2_CHCR = 0;
     CH2_SAR = r->src_pa; CH2_DAR = 0; CH2_TCR = r->len >> 5;
     CH2_CHCR = CH2_START;
