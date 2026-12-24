@@ -67,18 +67,21 @@ static void ta_sets(void) {
 }
 /* On an interlaced TV mode KOS sets the vertical scaler to 0x401 (pvr_init), a 3-line filter against flicker. It works on what the PVR writes,
  * renders to a texture too: a capture blurred, and once more each time a scene went on from it. Those render at 1:1 (0x400), the
- * screen with KOS's own value. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. VGA has 0x400: no write. */
-static uint32_t scl_kos, scl_now;
+ * screen with KOS's own value. Dither (FB_W_CTRL bit 3) likewise for the screen only: each copy of a capture moved its colours one more RGB565 step;
+ * without it a copy gives back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. VGA has 0x400: no write of the scaler. */
+static uint32_t scl_kos, scl_now, fbw_kos, fbw_now;
 uint32_t ta_scl_n;                                       /* writes of the scaler (tests) */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
 void __wrap_pvr_begin_queued_render(void) {
     const uint32_t v = pvr_state.curr_to_texture ? (scl_kos & ~0xFFFFu) | 0x400u : scl_kos;
+    const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
+    if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
     if (v != scl_now) { PVR_SET(PVR_SCALER_CFG, v); scl_now = v; ta_scl_n++; }
     __real_pvr_begin_queued_render();
 }
 void ta_init(void) {
     ta_sets();
-    scl_kos = scl_now = PVR_GET(PVR_SCALER_CFG);
+    scl_kos = scl_now = PVR_GET(PVR_SCALER_CFG); fbw_kos = fbw_now = PVR_GET(PVR_FB_CFG_2);
     dc_dma_init();
 #ifdef __sh__
     if ((uintptr_t)ta_pool >> 29 != 4) { printf("PVR-TA: the pool is not in P1 (%p): the DMA needs memory that stays\n", (void *)ta_pool); arch_abort(); }
@@ -636,6 +639,8 @@ static void send_run(uint32_t c, uint32_t off, uint32_t n, int open) {
     ta_sync();
     pvr_prim(src + 32 * a, 32 * (n - a));
 }
+uint32_t ta_end_clip[TA_NLISTS];
+static int ta_lead;                         /* the opaque list is being sent, with the head of the translucent one at its end (ta_pass.h tz_lead) */
 /* Entries [s,e) of list l: one transfer per run of chunks that follow each other in the pool. */
 static void send_range(int l, uint32_t s, uint32_t e, int open) {
     while (s < e) {
@@ -643,7 +648,7 @@ static void send_range(int l, uint32_t s, uint32_t e, int open) {
         uint32_t c = c0, n = TA_CHUNK - off;
         while (s + n < e && ta_chunk[l][(s + n) >> TA_CHUNK_SHIFT] == ++c) n += TA_CHUNK;
         if (n > e - s) n = e - s;
-        CHK_ENTRIES(l, ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
+        CHK_ENTRIES(ta_lead ? TA_OP : l, ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
         ITP_ENTRIES(ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
         send_run(c0, off, n, open);
         s += n;
@@ -762,6 +767,14 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, int small)
     return 1;
 }
 void ta_depths(int l, const ta_seg_t *seg, int nseg, int keep_open) { if (!(tz_done >> l & 1)) tz_pass(l, seg, nseg, keep_open); }
+static void send_none(int l, uint32_t clip) {   /* list l open: ta_none behind what was sent */
+    uint32_t e[32] __attribute__((aligned(32)));
+    ta_none(e, l, clip);
+    ta_sync();
+    CHK_ENTRIES(l, e, 4); ITP_ENTRIES(e, 4);
+    ta_cur.bytes += sizeof e;
+    pvr_prim(e, sizeof e);
+}
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     uint64_t t0 = DC_STAT_NS();
     uint32_t b0 = ta_cur.bytes;
@@ -778,6 +791,12 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
         rs = s; re = e; open = 1;
     }
     if (open) send_range(l, rs, re, keep_open);
+    if (ta_lead) {
+        send_none(l, ta_end_clip[l]);
+        send_range(TA_TR, tl.s, tl.s + tl.n, 0);
+        if (tl.end) send_none(l, tl.end);
+        ta_lead = 0;
+    } else if (!keep_open && ta_end_clip[l]) send_none(l, ta_end_clip[l]);
     if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
     if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */
@@ -801,12 +820,16 @@ void ta_close(void) {
     if (ta_cur.bytes - open_b0 > ta_cur.scene_peak) ta_cur.scene_peak = ta_cur.bytes - open_b0;
     tz_scene_end();
 }
-void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, const ta_seg_t *seg, int nseg) {
+void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, ta_seg_t *seg, int nseg) {
     uint32_t n = 0;
     for (int i = 0; i < nseg; i++) for (int l = 0; l < TA_NLISTS; l++) n += seg[i].e[l] - seg[i].s[l];
     open_n = n;
     if (!ta_open(rtt, rw, rh, stride, n <= TA_SET1_MAX)) return;   /* not kicked (guard line printed) */
-    for (int l = 0; l < TA_NLISTS; l++) ta_send_list(l, seg, nseg, 0);
+    ta_lead = tz_lead(seg, nseg) != 0;
+    for (int l = 0; l < TA_NLISTS; l++) {
+        ta_send_list(l, seg, nseg, 0);
+        if (l == TA_OP && tl.n) tz_rest(seg);
+    }
     ta_close();
 }
 /* Released chunks (list streaming) are handed out again in ascending pool order (free list kept sorted descending,

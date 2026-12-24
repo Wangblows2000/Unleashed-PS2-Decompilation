@@ -71,6 +71,9 @@ static void ta_depths(int l, const ta_seg_t *s, int n, int k) {}
 #define ITP_ENTRIES(p, n) ((void)0)
 static void bus_free(const char *what); static void ta_sync(void);
 static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c) { guards++; }
+static uint32_t clip_of(uint32_t c, int i, int l) { return 0xC0000000u + c * 64 + (uint32_t)(i * 4 + l); }   /* line i of the strip that ends a clipped list */
+static void ta_none(uint32_t *e, int l, uint32_t c) { for (int i = 0; i < 32; i++) e[i] = clip_of(c, i / 8, l); }
+static struct { uint32_t s, n, end; } tl;   /* ta_pass.h: no lead here */
 #include "ta.inc"
 /* ---- the game: strips into three lists; a list goes when the pool is full ---- */
 static uint32_t val = 1, base[3];
@@ -89,7 +92,8 @@ static void send(int l, int open) {
     uint32_t n = ta_cnt[l], a = n > 6 ? (uint32_t)rand() % (n / 2) : 0, b = a + (n > 6 && rand() % 3 == 0 ? 1 + (uint32_t)rand() % 3 : 0);
     sg[0].e[l] = a; sg[1].s[l] = b; sg[1].e[l] = n;
     for (uint32_t i = 0; i < n; i++) if (i < a || i >= b) want[nwant++] = *ta_entry(l, i);
-    if (!open) want[nwant++] = 0;
+    const uint32_t c = ta_end_clip[l] = val & 1 ? 1u + val % 1000 : 0;      /* the list's last strip is clipped */
+    if (!open) { if (c) for (int i = 0; i < 4; i++) want[nwant++] = clip_of(c, i, l); want[nwant++] = 0; }
     ta_send_list(l, sg, 2, open);
     ta_release(l);
 }

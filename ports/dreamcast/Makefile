@@ -147,6 +147,7 @@ GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/A
 GAME_WRAPS += func_0047DB50 func_0047DB40 func_00453DA0   # options 'Frame Skip' (vibration byte 0/1/N -> dc_fskip_mode, Left/Right cycle): src/platform/dc_fskip_menu.c
 GAME_WRAPS += func_0040E680 CPadInfo_SqDispatch0031C860   # cutscene skip on Start (movie first viewing; talk fast-forward): src/platform/dc_cutskip.c
 GAME_WRAPS += func_001F5A30 SquirrelObject_CompileScript   # script object left unwritten by a failed script: null object (func_001F5920 is a link-script alias): src/platform/dc_sqresult.c
+GAME_WRAPS += func_00534AB0 func_00535080   # texture upload packet written: no longer known by its address: src/platform/dc_uplpk.c
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
 # stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
@@ -157,6 +158,8 @@ GAME_WRAPS += mmu_set_sq_addr   # store-queue retarget from P2 with the MMU on (
 GAME_WRAPS += DisplayerBase_vfunc01 func_000D2E10   # and the displayer list walk around it (host test th-displist)
 # and the character shadow pass 0x508660 (stencil volumes the backend does not draw): its caster list is emptied, nothing built
 GAME_WRAPS += func_00508660
+# and the Werehog radar: its full-screen window mask and its parts scissored to the window (src/platform/dc_gspacket.c)
+GAME_WRAPS += func_004E4930 func_004E5E40
 # and the draw distance: far x 0.75 at the NN perspective matrix 0x521160, the NN clip/cull far 0x5290F0 and the camera fog 0xF62A0
 GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
@@ -403,6 +406,7 @@ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list buil
 	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \
 	  [ ! -s build/wraps.miss ] || { echo "GAME_WRAPS nothing calls (vtable-only functions are named func_XXXXXXXX in fnptr.c):" `cat build/wraps.miss`; rm -f $@; false; }
 	python3 tools/weak_undef.py $@ || { rm -f $@; false; }   # no unreviewed weak-undefined symbol (address 0) in the game ELF
+	python3 tools/audit/argslots.py $(filter build/obj/%.o,$(OBJS)) || { rm -f $@; false; }   # no native writes into its caller's stack (more arguments declared than translated callers store)
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
 	if [ -f build/COLD.plain ]; then build/coldlz build/COLD.plain $(DISC)/COLD.BIN && python3 tools/coldsum.py build/COLD.plain $(DISC)/COLDSUM.BIN; else rm -f $(DISC)/COLD.BIN $(DISC)/COLDSUM.BIN; fi || { rm -f $@; false; }

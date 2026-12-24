@@ -159,9 +159,22 @@ pack. Residency, identity, disc and RAM follow from that.
   - Why the source can not have changed: leaf data is written once by the asset load, before its address reaches the game;
     other data there has another stub or none; pages that move or are compressed keep address and bytes; CLUTs the game
     animates have another source address, or overwrite the stub.
+  - A packet found once is known by its address (hw-upl 2026-12-24; `pk`, 256 entries of 8 bytes) and not compared again. The game writes a
+    texture's packet once, when it makes the texture list, and calls the same memory every update; later only `func_00539180` changes
+    it, and only the destination addresses. Read every time: the tag, both BITBLTBUF words, the first source address. An entry ends when
+    the packet is written again (`func_00534AB0`, `func_00535080`: ld --wrap, `src/platform/dc_uplpk.c`), when its memory is freed or its heap laid
+    out anew (`dc_csdmemo_freed`, called for every free of the game's heaps -> `gs_pvr_upl_forget`), or when its set ends (`uid`: VRAM taken
+    back, age, record wanted elsewhere). What covers the uploads in between (2D, movies, transfers sent another way) is seen as before:
+    a covered member is asleep or its set is gone; stub, targets and bindings are asked at every packet. New code that writes or moves
+    packets must call `gs_pvr_upl_forget`. Stats builds compare one known packet in 61 whole: `known packets differ` must be 0
+    (GS_PVR_RUN_CHECK: every one).
+  - The transfer registers, the open transfer and the asset sequence a packet leaves behind are only noted (`rl`) and put in place when a
+    transfer sent another way needs them (`rl_sync`: a write of BITBLTBUF / TRXPOS / TRXREG / TRXDIR, image data, the set's end). The GIF
+    parser's tag layout is not touched: the packet's tags are complete.
   - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`; slot, records, CLUT copy, VRAM and views stay
-    as they are. The packet's return wakes it (`rs_wake`): one place in `us[]` for the whole set, two bits per upload, nothing else
-    (hw-upload3 2026-12-23). VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
+    as they are. The packet's return wakes it (`rs_wake`): one place in `us[]` for the whole set, the state byte of each upload, nothing else
+    (hw-upload3 2026-12-23); over set members only, i.e. nearly always, in one piece of code (hw-upl). What a swap asks of a slot (block range, set, live or asleep) is one 8-byte
+    record, `ub[]`; the words every packet and draw touch lie together (`PVR_HOT`). VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
     GS addresses: a set asleep as a whole is moved to the address the packet names (`rs_move`).
   - Views have no TBP0 hash: `view_get` finds the live upload at TBP0 (`us_base`: hash of the slot last put at a block; else the search of
     `us[]`), then the view in that upload's chain (`view_t.blk` = block offset in it). So a sleeping upload's views need no change to be out
@@ -387,7 +400,7 @@ Older emulator measurements (build-time textures, native leaves, RAM rule, real-
 Flycast reports the PVR as free. `tools/prof/pvr_fill.c` rasterises the captured TA data of one picture (Flycast core with
 `tools/flycast/0007-ta-dump.patch`, pads from `tests/pvr/fill_pads.sh`) and counts tiles, triangles, shaded pixels and texture
 words; its header lists every constant with its source, guesses marked. est = ISP and TSP side by side, worst = added up.
-The present copy (512 -> 640 columns, linear 565) is 4.1 / 11.3 ms of every picture.
+The present copy (512 -> 640 columns, linear 565) was put at 4.1 / 11.3 ms of every picture (3.15 with the later tile figures below).
 
 `src/pvr/ta_pass.h` drops the translucent runs that draw nothing (the game's full-screen fade / filter quads at alpha 0, two
 to four in each stage picture, 2.5 ms each).
@@ -406,6 +419,19 @@ the rule, and the masks kept over a flush, on random lists against an exact dept
 | title menu | 3.1 | 0.0 | 36.5 -> 23.8 | 44.5 -> 31.8 | 122.1 -> 91.1 |
 
 OP / PT / TR: the game scenes only; picture: with the present copy and tile overhead.
+
+**Second table and three cuts (hw-fill2, 2026-12-24, estimate; disc od0).** Where the time goes now, est / worst ms: title 32.4 / 94, 0x4E battle 22 / 56,
+night 0x37 22 / 56, Dragon Road +600 fields 14.7 / 32, +1200 21.9 / 42. The present copy is 3.15 of each, tile overhead 0.9 a scene.
+- Vertex alpha 0 strip by strip (`ta_pass.h` `tv_fades`, `tv_aside`): particles fade one by one, so a run stays visible while most of its area is not (Dragon
+  Road +1200: glow billboards, 7.5 ms, two thirds of it alpha 0). `tz_pass` has the OR of a strip's colours at its end; an invisible strip that writes no
+  depth is moved to x -64 and the TA drops it. (Not a degenerate strip in place: the chip draws those as lines.) Dragon Road +1200 21.9 -> 17.4 ms, battles
+  -0.1. CPU: one test a strip, at most 1,400 strips a picture = some 40 us; no second walk over the vertices.
+- Opaque layers at the head of the TR list (`tz_lead`): sent at the end of the opaque list, where only the top one of a pixel is shaded. Conditions
+  in its header; stops at the first run that blends, so the order against translucent layers stays. Title 32.4 -> 25.1 (worst 94 -> 79); stages have
+  only the present copy there: no gain, one header read. It goes between two `ta_none` strips, as its clip state may differ from the opaque list's and from the closing header's.
+- Werehog radar (`dc_gspacket.c` `__wrap_func_004E4930`): the game cuts the radar out with a full-screen mask of alpha 0 that writes depth. A GS scissor of
+  the window's box from the mask to the radar's end makes that 16 tiles. Only where the radar shows (0x37, 0x4E battles; not at the start of 0x3C). Six such captures with that clip put in: pixels equal, -1.6 to -2.4 ms (worst -3.6 to -4.2). What the game draws later
+  tests ALWAYS or lies in front of the mask.
 
 ### State to header (hw-walk 2026-12-23)
 - `geo_build`: target, transform and clip are kept while FRAME, ZBUF, SCISSOR and XYOFFSET stay the same on a screen target; forgotten at a flip and a
@@ -605,7 +631,7 @@ Dev.Box System Architecture, section 9, table 9-4. Flycast has none of these fau
 
 | rule | chips | what is sent |
 |---|---|---|
-| 18: a change of user clip rectangle, or of the clip mode in the header, acts one strip early | all | `clip_to`, the only writer of clips: before a change, one strip of the old state in one tile, depth test NEVER (header and 3 vertices). Per scene, pass and list; also in the replay of the depth masks (`masks_put`). A rectangle already in force is not sent again |
+| 18: a change of user clip rectangle, or of the clip mode in the header, acts one strip early | all | `clip_to`, the only writer of clips: before a change, one strip of the old state in one tile, depth test NEVER (header and 3 vertices). Per scene, pass and list; also in the replay of the depth masks (`masks_put`). A rectangle already in force is not sent again. The same strip (`ta_none`) ends every list whose last strip is clipped, because KOS closes a list with a header without clip |
 | 22: drawing may hang where the sort mode changes between tiles | 2.2 to 2.42 | pre-sort bit in every tile entry, the empty first one too; `emit_none`, an invisible opaque strip over all 300 tiles, first in every pass of every scene, targets included |
 | `TA_ISP_LIMIT` / `TA_OL_LIMIT` are addresses the TA may store at | all | 128 unused bytes before the end of both sets' vertices (they were set 0's bins and framebuffer 0), as already behind the pointers |
 | 17: a clip rectangle may hang the TA unless strips hold one triangle | PVR revision 0x01 / 0x02 | nothing: no retail console should have it. The revision is on the serial line at boot (`PVR-TA: chip revision`) and in the hang report (`rev`) |
@@ -766,9 +792,9 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   texture now run with 0x400, the screen with KOS's value; written in the PVR interrupt right before a render starts and only when it changes
   (`pvr_ta.c __wrap_pvr_begin_queued_render`). VGA has 0x400 already: nothing is written. `pvrtest_strm` case 35 (1-pixel lines and checker, cut
   and continued in place 8 times) is for the console; Flycast does not show the filter.
-  In Flycast (TV and VGA alike) most black pixels there (600 of 960) end at (72, 36, 72) after 8 copies and the display: one RGB565 step a render, the
-  dither of each render; whether a console does the same is open.
-- A scene that goes on from a capture is rendered into that same capture (`captures in place (own source)` on the report line; each pixel reads only itself; the RGB565 dither may move it a step; not looked at on a console yet),
+  The same hook takes the dither (FB_W_CTRL bit 3) off for a texture and leaves it on for the screen: every copy of a capture added a step of
+  it (in Flycast black became (72, 36, 72) after 8 copies and the display). Undithered, a copy gives back the same RGB565 pixels.
+- A scene that goes on from a capture is rendered into that same capture (`captures in place (own source)` on the report line; each pixel reads only itself, and without dither the copy is exact; not looked at on a console yet),
   unless an open scene still reads it or the scene samples it elsewhere. No VRAM for another one (`no VRAM: into one it samples / another target's / scenes lost`): into one it samples, else into one
   nothing open reads; its former owner's picture is gone. Limit: a scene that samples that same buffer scaled (512 -> 640
   columns) or at another place reads tiles it has just written on a console: the picture repeats, as in photos 16 and 22 (Flycast does not show

@@ -101,23 +101,105 @@ static int self(void) {
     printf("self: %ld random lists, %ld runs dropped, %ld wrote depth, %ld lists with a difference\n", cases, drops, waits, bad);
     return (bad != 0) | flushed();
 }
+/* tz_lead: random lists of runs whose strips cover, blend or test. Each strip is one layer; one that the PVR draws without a trace of
+ * what is below is `top`. The leading runs moved to the opaque list (there the last strip of a pixel wins, whatever its blend),
+ * then the rest: the same layers from the last covering one up. */
+static uint32_t lead_pic(const uint32_t *b, uint32_t n, uint64_t pic, int op) {
+    uint32_t h[8] = { 0 };
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t *p = b + 8 * i;
+        if (p[0] >> 29 == 4) { memcpy(h, p, 32); continue; }
+        if (p[0] >> 29 == 1) continue;
+        const uint32_t t = h[2], bl = t >> 26, env = t >> 6 & 3; const int tex = h[0] >> 3 & 1, ta = tex && !(t >> 19 & 1), va = (t >> 20 & 1) && p[6] >> 24 != 255;
+        const int one = !tex ? !va : env == 0 || env == 1 ? !ta : env == 2 ? !va : !ta && !va;   /* the fragment's alpha is 1 */
+        if (op && (h[0] >> 24 & 7 || h[1] >> 29 != 7 || !(h[1] >> 26 & 1) || bl != 8)) return 0;     /* not fit for the opaque list */
+        if (bl == (1u << 3 | 0) || (bl == (4u << 3 | 5) && one)) pic = 1;
+        pic = pic * 1000003u ^ p[7] ^ (h[1] >> 29) << 3 ^ (h[1] >> 26 & 1); i += 3;
+    }
+    return (uint32_t)(pic ^ pic >> 32);
+}
+/* The clip rectangle every strip of [s, e) is drawn with (0: none), one after the other from out[k] on; *r: the rectangle in force. */
+static int lead_clips(const uint32_t *b, uint32_t s, uint32_t e, uint32_t *r, uint32_t *out, int k) {
+    int in = 0;
+    for (; s < e; s++) {
+        const uint32_t *p = b + 8 * s;
+        if (p[0] >> 29 == 1) *r = p[7]; else if (p[0] >> 29 == 4) in = p[0] >> 16 & 3; else if (p[0] >> 28 & 1) out[k++] = in ? *r : 0;
+    }
+    return k;
+}
+static int lead(void) {
+    long bad = 0, some = 0, all = 0, cases = 400000; srand(3); base = L;
+    for (long c = 0; c < cases; c++) {
+        const int runs = 1 + rand() % 6; uint32_t n = 0, id = 1;
+        static const uint8_t bl[4] = { 1 << 3 | 0, 4 << 3 | 5, 4 << 3 | 5, 4 << 3 | 1 };
+        for (int r = 0; r < runs; r++) {
+            if (!(rand() % 4)) { uint32_t *q = L + 8 * n++; memset(q, 0, 32); q[0] = 1u << 29; q[7] = id; }      /* a clip rectangle */
+            uint32_t *p = L + 8 * n++; memset(p, 0, 32);
+            p[0] = 4u << 29 | 2u << 24 | (uint32_t)(rand() % 2) << 3 | (rand() % 12 ? 0 : 2u << 16); p[1] = (rand() % 8 ? 7u : 6u) << 29 | (uint32_t)(rand() % 8 != 0) << 26;
+            p[2] = (uint32_t)bl[rand() % 4 ? rand() % 3 : 3] << 26 | (uint32_t)(rand() % 6 != 0) << 20 | (uint32_t)(rand() % 4 != 0) << 19 | (uint32_t)(rand() % 3 ? 3 : rand() % 4) << 6;
+            const int full = rand() % 3 != 0;
+            for (int s = 1 + rand() % 3; s--; id++) for (int v = 0; v < 4; v++) { uint32_t *w = L + 8 * n++; memset(w, 0, 32); w[0] = 7u << 29 | (v == 3 ? 1u << 28 : 0); w[6] = full || rand() % 3 ? 0xFF000000u : 0x80000000u; w[7] = id; }
+        }
+        for (uint32_t i = 0; i < n; i++) if (L[8 * i] >> 29 == 7 && !(L[8 * i] >> 28 & 1)) { uint32_t j = i; while (!(L[8 * j] >> 28 & 1)) j++; L[8 * i + 6] = L[8 * j + 6]; }   /* one alpha a strip */
+        static uint32_t A[8 * 512]; memcpy(A, L, 32 * n);
+        ta_seg_t g; memset(&g, 0, sizeof g); g.e[TA_TR] = n;
+        const uint32_t m = tz_lead(&g, 1);
+        some += m != 0; all += m == n;
+        /* what the opaque list leaves of a pixel under all of the lead: its last strip */
+        uint64_t pic = 7; uint32_t a = 0, b = 0; (void)pic;
+        if (m && !lead_pic(L, m, 7, 1)) bad++;
+        for (uint32_t i = m; i < n; i++) a |= memcmp(A + 8 * i, L + 8 * i, 32) != 0;      /* the rest is untouched */
+        for (uint32_t i = 0; i < m; i++) if (A[8 * i] >> 29 == 4) {                         /* every strip of the lead covers what is below it */
+            uint32_t e = i + 1; while (e < m && A[8 * e] >> 29 == 7) e++;
+            for (uint32_t j = i + 1; j + 4 <= e; j += 4) { uint32_t q[8 * 5]; memcpy(q, A + 8 * i, 32); memcpy(q + 8, A + 8 * j, 128); b |= lead_pic(q, 5, 7, 0) != lead_pic(q, 5, 99, 0) || A[8 * i + 1] >> 29 != 7 || !(A[8 * i + 1] >> 26 & 1); }
+        }
+        if (m) {                                                                            /* clip: as in the one list */
+            uint32_t w[32], g2[32], r = 0, r2 = 0; const int nw = lead_clips(A, 0, n, &r, w, 0); int k = lead_clips(L, 0, m, &r2, g2, 0);
+            b |= tl.end != (g2[k - 1] ? 1u << 31 | g2[k - 1] : 0);                         /* the strip behind it has its last one's clip */
+            tz_rest(&g); r2 = 0; k = lead_clips(L, g.s[TA_TR], n, &r2, g2, k);              /* a new list: no rectangle */
+            b |= k != nw || memcmp(w, g2, 4 * (size_t)nw);
+        }
+        if ((a | b) && !bad++) printf("first bad lead: case %ld (%d runs, %u of %u entries)\n", c, runs, (unsigned)m, (unsigned)n);
+    }
+    printf("self: %ld random lists, opaque layers taken from the head of %ld, all of %ld, %ld lists wrong\n", cases, some, all, bad);
+    return bad != 0 || !some;
+}
 int main(int argc, char **argv) {
-    if (argc == 2 && !strcmp(argv[1], "self")) return self();
+    if (argc == 2 && !strcmp(argv[1], "self")) return self() | lead();
     if (argc != 3) { fprintf(stderr, "usage: test_ta_pass IN.tad OUT.tad\n"); return 2; }
     FILE *f = fopen(argv[1], "rb"); if (!f) { perror(argv[1]); return 1; }
     fseek(f, 0, SEEK_END); long n = ftell(f), o = 0; rewind(f); uint8_t *b = malloc((size_t)n + 32); if (fread(b, 1, (size_t)n, f) != (size_t)n) return 1; fclose(f);
-    int sc = 0;
-    while (o + 8 <= n && !memcmp(b + o, "SCN1", 4)) {
-        uint32_t k; memcpy(&k, b + o + 4, 4); base = (uint32_t *)(b + o + 8 + 0x2000); const uint32_t ne = k / 32;
+    int sc = 0; uint32_t lead = 0;
+    while (o + 8 <= n && (!memcmp(b + o, "SCN1", 4) || (sc && !memcmp(b + o, "PAS1", 4)))) {
+        const int more = b[o] == 'P'; const long hd = more ? 8 : 8 + 0x2000;   /* a further pass of the scene: no registers */
+        uint32_t k; memcpy(&k, b + o + 4, 4); base = (uint32_t *)(b + o + hd); const uint32_t ne = k / 32;
+        ta_keepz = o + hd + (long)k + 8 <= n && !memcmp(b + o + hd + k, "PAS1", 4);
         uint32_t s = 0; int l = -1;
+        {   /* tz_lead, as ta_scene does it: whole lists only (one pass) */
+            ta_seg_t g; memset(&g, 0, sizeof g); uint32_t b0 = 0; int t = -1, pv = 0;
+            for (uint32_t i = 0; i < ne; i++) {
+                const uint32_t c = base[8 * i];
+                if (c >> 29 == 4 && t < 0) t = (int)(c >> 24 & 7);
+                if (c >> 29 == 7 && t == 4) pv = 1;
+                if (c >> 29 == 0) { if (t == 0 || t == 2) { g.s[t] = b0; g.e[t] = i; } b0 = i + 1; t = -1; }
+            }
+            const uint32_t m = more || ta_keepz || pv ? 0 : tz_lead(&g, 1);
+            if (m) {
+                /* (without ta_none's strips and tz_rest's clip entry: pvr_fill has no bug 18, and the rectangle stays in force) */
+                uint32_t *q = malloc(32 * m); memcpy(q, base + 8 * g.s[TA_TR], 32 * m);
+                memmove(base + 8 * (g.e[TA_OP] + m), base + 8 * g.e[TA_OP], 32 * (g.s[TA_TR] - g.e[TA_OP]));
+                memcpy(base + 8 * g.e[TA_OP], q, 32 * m); free(q); lead += m;
+            }
+        }
         for (uint32_t i = 0; i < ne; i++) {
             const uint32_t c = base[8 * i];
             if (c >> 29 == 4 && l < 0) { const int t = (int)(c >> 24 & 7); l = t == 4 ? TA_PT : t == 2 ? TA_TR : TA_OP; }
             if (c >> 29 == 0) { if (l >= 0) { ta_seg_t g; memset(&g, 0, sizeof g); g.s[l] = s; g.e[l] = i; tz_pass(l, &g, 1, 0); } s = i + 1; l = -1; }
         }
-        tz_scene_end(); sc++; o += 8 + 0x2000 + (long)k;
+        if (ta_keepz) tz_pass_end(); else tz_scene_end();
+        sc += !more; o += hd + (long)k;
     }
-    printf("%d scenes, %u TR runs dropped, %u wrote depth\n", sc, (unsigned)tv_drop, (unsigned)tv_wait);
+    printf("%d scenes, %u entries to the opaque list, %u TR runs dropped, %u wrote depth, %u strips of alpha 0\n", sc, (unsigned)lead, (unsigned)tv_drop, (unsigned)tv_wait, (unsigned)tv_strips);
     f = fopen(argv[2], "wb"); if (!f || fwrite(b, 1, (size_t)n, f) != (size_t)n) { perror(argv[2]); return 1; }
     fclose(f); free(b); return 0;
 }

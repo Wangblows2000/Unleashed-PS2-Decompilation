@@ -517,10 +517,15 @@ static __attribute__((noinline)) uint32_t mc_loop(uint32_t obj, uint32_t sub, ui
     if (how & MC_FLAGS) mc_reset_b(1, fl);
     return 1;
 }
-uint32_t __wrap_func_00523640(MC_ARGS) { return mc_loop(a0, a1, a2, a3, MC_PAL); }
-uint32_t __wrap_func_005327C0(MC_ARGS) { return mc_loop(a0, a1, a2, a3, 0); }
-uint32_t __wrap_func_00532C40(MC_ARGS) { return mc_loop(a0, a1, a2, a3, MC_FLAGS); }
-uint32_t __wrap_func_0052C660(MC_ARGS) { return mc_loop(a0, a1, a2, a3, MC_FLAGS | MC_PAL); }
+/* four arguments, not MC_ARGS: the game's callers store no stack arguments, so the word a fifth argument (or the `how` of a
+ * tail call) would sit in is theirs: 0x532F30 keeps its node status pointer there (tools/audit/argslots.py) */
+#define MC_ARGS4 uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
+#define MC_ARGS5 MC_ARGS4, uint32_t t0
+#define MC_PASS5 a0, a1, a2, a3, t0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f
+uint32_t __wrap_func_00523640(MC_ARGS4) { return mc_loop(a0, a1, a2, a3, MC_PAL); }
+uint32_t __wrap_func_005327C0(MC_ARGS4) { return mc_loop(a0, a1, a2, a3, 0); }
+uint32_t __wrap_func_00532C40(MC_ARGS4) { return mc_loop(a0, a1, a2, a3, MC_FLAGS); }
+uint32_t __wrap_func_0052C660(MC_ARGS4) { return mc_loop(a0, a1, a2, a3, MC_FLAGS | MC_PAL); }
 
 /* ---- whole object: the one-matrix draws func_00532A40 / func_00532F30 (obj, matrix, node status, type mask, flags) ----
  * They walk the sub-objects the type mask selects (mask 0x80000000, or type & (mask & 7) and type & (mask & 0x300)),
@@ -547,17 +552,17 @@ static int mc_object_skipped(uint32_t obj, uint32_t mtx, uint32_t nst, uint32_t 
 }
 uint32_t __real_func_00532A40(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_00532F30(MC_ARGS) __attribute__((weak));
-uint32_t __wrap_func_00532A40(MC_ARGS) {
+uint32_t __wrap_func_00532A40(MC_ARGS5) {
     if (mc_object_skipped(a0, a1, a2, a3, t0)) { dc_meshcull_st.objskip++; return 0; }
     dc_meshcull_st.objdraw++;
-    const uint32_t v = __real_func_00532A40(MC_PASS);
+    const uint32_t v = __real_func_00532A40(MC_PASS5);
     mc_first.sub = 0;
     return v;
 }
-uint32_t __wrap_func_00532F30(MC_ARGS) {
+uint32_t __wrap_func_00532F30(MC_ARGS5) {
     if (mc_object_skipped(a0, a1, a2, a3, t0)) { dc_meshcull_st.objskip++; return 0; }
     dc_meshcull_st.objdraw++;
-    const uint32_t v = __real_func_00532F30(MC_PASS);
+    const uint32_t v = __real_func_00532F30(MC_PASS5);
     mc_first.sub = 0;
     return v;
 }

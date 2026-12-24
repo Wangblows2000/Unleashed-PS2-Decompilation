@@ -41,6 +41,16 @@ for f in tests/asm_c/test_meshcull.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; g++ $CF -
 H="$H -x c"
 $CXX -o $T/t $H src/platform/dc_meshcull.c -lm
 $T/t
+# the target's calling convention, which the host run cannot see: no native writes a new value into its caller's stack
+SHCC=/opt/toolchains/sh-elf/bin/sh-elf-gcc
+slots() { $SHCC -ml -m4-single -O2 -mfsrra -ffp-contract=off -ffunction-sections -w -c -o $T/sh.o $1 && python3 tools/audit/argslots.py $T/sh.o; }
+if [ -x $SHCC ]; then
+  slots src/platform/dc_meshcull.c
+  sed 's/^\(uint32_t __wrap_func_00532C40(\)MC_ARGS4/\1MC_ARGS/' src/platform/dc_meshcull.c > $T/mut.c
+  cmp -s src/platform/dc_meshcull.c $T/mut.c && { echo "test_meshcull: negative control (argument slots) did not apply"; exit 1; }
+  if slots $T/mut.c; then echo "test_meshcull: negative control passed: the test cannot see a wrong argument slot"; exit 1
+  else echo "test_meshcull: negative control (argument slots) FAILs as required"; fi
+fi
 neg() {   # neg NAME SED-EXPR: the mutant must fail
   sed "$2" src/platform/dc_meshcull.c > $T/mut.c
   if cmp -s src/platform/dc_meshcull.c $T/mut.c; then echo "test_meshcull: negative control ($1) did not apply"; exit 1; fi
