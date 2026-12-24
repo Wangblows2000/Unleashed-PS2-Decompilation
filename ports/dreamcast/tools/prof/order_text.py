@@ -2,7 +2,7 @@
 """Placement order of the resident frame-loop functions and .bss objects for the SH-4's direct-mapped caches (8 KiB
 instruction, 16 KiB operand cache).
 
-usage: order_text.py ELF CACHESIM_PREFIX [PREFIX...] [-o src/gametext/text_order.txt] [--seconds N] [--seeds N] [--check]
+usage: order_text.py ELF CACHESIM_PREFIX [PREFIX...] [-o src/gametext/text_order.txt] [--seconds N] [--seeds N] [--check] [--pages src/mem/cold_order.txt]
 
 ELF + PREFIX.trc / PREFIX.dtr of windows of that ELF (Flycast fork branch hw-cachesim, FLYCAST_CACHESIM trace=N;
 docs/SH4_PERF.md "Cache simulator"), PREFIX e.g. build-cachesim/dr/cachesim_0. Every resident function the traces execute and every
@@ -93,6 +93,7 @@ def main():
     ap.add_argument('--seconds', type=int, default=120); ap.add_argument('--seeds', type=int, default=3); ap.add_argument('--check', action='store_true')
     ap.add_argument('--sample', type=int, default=3, help='search on every N-th slice of the traces (the result is checked on all of them)')
     ap.add_argument('--keep', action='store_true', help='ELF was linked with the order file: rearrange the same items, so that the unlisted functions stay where the traces saw them')
+    ap.add_argument('--pages', metavar='COLD_ORDER', help='search the order of the paged functions inside their pages too (cold_pages.py) and write it there')
     a = ap.parse_args()
     tw = tempfile.mkdtemp(prefix="order_text"); atexit.register(shutil.rmtree, tw, True); spec = a.win
     a.win = [translate(w.split(':', 1)[1], w.split(':', 1)[0], a.elf, tw) if ':' in w else w for w in a.win]
@@ -143,6 +144,11 @@ def main():
         if k != g: x = blo + 0x5000 if k == 2 else ((x + 31) & ~31) + 0x20; g = k   # 0x20: the marker object dc_gametext_begin; 0x5000: coldsplit.py's page-aligned objects
         if a.check or a.keep: x = off[n] + (blo if k == 2 else lo)
         x = (x + 31) & ~31; slack = i % SLACK == 0 if not a.keep else (off[units[i + 1][2]] - off[n] - sz) // 32 if i + 1 < len(units) and units[i + 1][3] == k else 0; r.append('%x %x %x %s %d %d' % (s, sz, x, n, k, slack)); x += sz + 32 * slack
+    if a.pages and not a.check:
+        import cold_pages
+        run = set()
+        for w in a.win: d = open(w + '.trc', 'rb').read(); run.update(s + k for s, n in set(struct.iter_unpack('<II', d[:len(d) & ~7])) if s >> 24 == 0x40 for k in range(0, n, 2))
+        pages = cold_pages.Pages(a.elf, sorted(run)); r += pages.units(3)
     td = tempfile.mkdtemp(prefix="ilayout"); atexit.register(shutil.rmtree, td, True); tool = os.path.join(td, 'ilayout'); uf = os.path.join(td, 'units'); open(uf, 'w').write('\n'.join(r) + '\n')
     subprocess.run(['g++', '-O3', '-march=native', '-o', tool, os.path.join(HERE, 'ilayout.cpp')], check=True)
     print('order_text: %d units; bytes: native %d, game %d, .bss %d' % ((len(units),) + tuple(sum(u[1] for u in units if u[3] == k) for k in (0, 1, 2))), flush=True)
@@ -159,8 +165,13 @@ def main():
         f.write('# Written by tools/prof/order_text.py: hot resident functions and .bss objects in cache placement order (read by\n'
                 '# tests/mem/coldsplit.py --textorder). FILE.o:NAME = a static of that object,\n'
                 '# @ = offset in the section (kept while the items in front fit), + = small function that fills the gap in front of the next item. Regenerate: docs/SH4_PERF.md "Cache simulator".\n')
-        for l in best[1].splitlines(): k, n, x = l.split(); f.write('%s @%x\n' % (n, int(x, 16) - (blo if k == '2' else lo)))
+        found = collections.defaultdict(list)
+        for l in best[1].splitlines():
+            k, n, x = l.split()
+            if int(k) > 2: found[int(k)].append(n); continue
+            f.write('%s @%x\n' % (n, int(x, 16) - (blo if k == '2' else lo)))
     fill(a.o, a.elf, was)
+    if a.pages: pages.write(found, a.pages)
     print('order_text: %s written; all windows, all slices:' % a.o, flush=True)
     subprocess.run([sys.executable, os.path.abspath(__file__), a.elf] + spec + ['-o', a.o, '--check'])
 
