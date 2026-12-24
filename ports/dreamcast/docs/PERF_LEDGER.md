@@ -1085,3 +1085,16 @@ Estimate: the tick is 1.37 ms of a Dragon Road update (3.19 fields, hw-snd3); th
 Test: `sh tests/asm_c/test_critick.sh` (sessions, states, mutants; 15-25 min on the laptop). 89 of 110 broken copies are caught (with two memory images of real runs); the other 21 leave out a condition the test cannot tell apart (having it only adds ticks; listed in the script).
 
 Lead, sndfi_img: the data-cache misses are the SNDFI sound thread (F_0a8c8 in the generated driver, 100 Hz): each pass reads one byte of 48 voice records (44 bytes apart) and two of 48 channel records (48 bytes apart) and the 2-byte state of a request table of 20-byte entries (module + 25100), used or not: ~95 % of the driver's misses in the host cache model (~540 a 16.5 ms frame). A bit mask of records in use, kept by the driver's stores, would skip them; not done.
+| 001F9600, 001F9590, 001F9670, 001FA590, 001FA620 | vector object minus, plus, times, matrix on point / direction without the temporary object and two calls; about 450 calls | ~270 / 270 / 230 / 200 | ~140 / 140 / 120 / 100 |
+| 00517F30 (00516E20) | normalize, 1 / sqrt inlined; about 97 calls | ~80 / 80 / 56 / 72 | ~40 / 40 / 28 / 36 |
+| 00523180 | normal matrix without VU0 registers in memory | 88 / 53 / 132 / 51 | ~55 / 32 / 80 / 30 |
+| 0058E2B0 (0054F640) | box of a convex shape's points | 0 / 110 / 268 / 0 | ~0 / 50 / 130 / 0 |
+| 0054D210, 0059B4A0, 00630DD0 | physics: relative matrix, capsule box, ray query set-up; about 115 calls | 324 / 283 / 58 / 474 | ~190 / 165 / 35 / 280 |
+| 0059AC20, 006220A0 | physics: capsule support vertex, first triangle contact; about 48 calls (tutorial 141) | 145 / 103 / 34 / 382 | ~95 / 68 / 22 / 250 |
+| 00287070, 002875F0 (002864C0) | CSD scene step and draw, the empty observer and callback lists skipped; about 85 calls | 206 / 188 / 129 / 210 | ~110 / 100 / 70 / 110 |
+Host tests against the translated originals: tests/asm_c/test_hot.sh, test_phys.sh, test_csdlists.sh, test_nnmat.sh, test_csdfast.sh, each with negative controls.
+Wrong until now: tools/bin2asm.py lost the lane masks of VU0 operations (vmulaz.y became all four lanes), so the 33 functions with such operations and without
+decomp source computed wrong values: the normal matrix 0x523180, 0x52B900, 0x631BD0 and 30 vector routines at 0x5AAB38-0x5B7F68. Pictures (lighting) and physics
+may differ from every earlier build, and pad replays can drift.
+Also wrong until now, same functions: the VU0 MAC flags read as 0 (15 reads; the box tests 0x5B0FF0 and 0x5B1388 always answered "inside"), the vector argument
+of 0x5B6DE8 lost y and z (22 calls), and 3 of the VU0 program's 4 flag tests looked at an older partial sum (contact impulse clamp, friction limit).
