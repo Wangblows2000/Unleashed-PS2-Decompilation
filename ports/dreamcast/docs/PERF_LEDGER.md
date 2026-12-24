@@ -422,6 +422,16 @@ The page lost in Dragon Road is one the second rule (FK_MANY: after 4 file pages
 cleared at a load and at a play start) was not measured apart. Both rows are the version before the review: there a first miss already ranked as asked for, which costs the
 next tier its slots too (MEMORY_FIT.md 20.8); the corrected version is host tested only. 0 PVR-GUARD, FAULT, HANG. Not run on a console.
 
+## Function order for hw-c17 (hw-order-d17 4b4fcf705 on 4b0f4e0f0; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | old order (median) | new order (median) | change, median | change, mean | pairs of equal game state |
+|---|---|---|---|---|---|
+| Dragon Road, run | 67.6 | 63.7 | **-3.28 +- 0.38** (I-cache -2.50, D-cache -1.09) | -3.16 +- 2.06 | 294, shift 4 |
+| night 0x3C, run | 52.3 | 49.3 | **-3.06 +- 0.26** (I-cache -2.19, D-cache -0.99) | -1.41 +- 0.59 (other threads +1.14) | 146, shift -2 |
+| tutorial, run | 45.8 | 42.1 | **-3.14 +- 0.40** (I-cache -1.98, D-cache -0.97) | -4.16 +- 0.64 | 118, shift 2 |
+
+One run per side, searched on these same scenes; one search, no second pass. Simulator, all windows, relinked program: 1,134,135 -> 910,599 instruction misses, D cost
+1,229,508 -> 1,154,474. cold_head_check: page 21.39 of 22 (39 KiB free). 0 PVR-GUARD, FAULT, HANG. Not run on a console.
+
 ## Function order for the console disc tree (hw-order-d16 on hw-c16 45c730a86; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | old order (median) | new order (median) | change | compared |
 |---|---|---|---|---|
@@ -627,6 +637,12 @@ f18ff530f against 106d1decc, both PROF=0 NOSTATS=1, cache simulator, 150 updates
 The -0.56 has no error of its own (one run each, sums not pairs). Estimate before the build: 0.8-1.1. 1ST_READ.BIN +1536 bytes.
 Night and tutorial not timed. 0x61EFE0 (dc_gskfeat.c) came later and is not in these numbers.
 
+## hw-ad (2026-12-24): second layers and destination alpha (3016272b9 against its base 478dced87)
+A picture fix, not a speed-up. Dragon Road, cache model, one run each, 294 update pairs with bit-equal vertices, ms per update: game thread median +0.80 +- 0.04, busy +1.14 +- 0.14.
+Of the busy median issue is +0.09, latency +0.04, I-cache +0.63, D-cache +0.36. 1ST_READ grew in `gs_pvr.c` (`build_state` +120 bytes), so the code behind it moved 224 bytes against the
+order of `text_order.txt`; that this is the I-cache part is likely, not shown (the build before it, c374b14d0, moved otherwise: game thread +0.22). Regenerate the order after the merge.
+PVR estimate (`pvr_fill`) of the 0x4E battle, both scenes of the dump at field 1450, not the same moment of play: 16.1 ms base, 15.9 ms new.
+
 ## hw-near (2026-12-24): near-plane path, sphere planes, skinned normals (on hw-c17 4b0f4e0f0; PROF=1 NOSTATS=1, model core flycast-model-keep2, one run each)
 
 Per update Dragon Road / Eggmanland: 120 / 150 batches and 2,630 / 3,420 vertices enter `near_batch`, `cut` gets 66 / 190 triangles, of which 54 / 170 cross the near plane; `planes` 151 / 140 calls.
@@ -642,4 +658,5 @@ Per update Dragon Road / Eggmanland: 120 / 150 batches and 2,630 / 3,420 vertice
 | sum | 4.61 | 3.27 | 6.05 | 4.63 |
 
 ab.py, busy: DR mean -3.45 +- 2.02, median -2.00; EGB mean -2.44 +- 2.18, median -2.77. Only -1.3 / -1.4 is in the functions changed; the rest has not been traced
-(dc_strip_run, not changed, is 0.4-0.5 lower, mostly D-cache: placement, not a gain to count on). The rewrite of `cut` gained nothing in the scenes.
+(dc_strip_run, not changed, is 0.4-0.5 lower, mostly D-cache: placement, not a gain to count on). These runs had a rewritten `cut` that gained nothing: taken out again after the review (only the copy of an original
+vertex's entry stayed), and `dc_near_m` got its loads at the loop's top (no read past the batch). Not timed again in a scene.

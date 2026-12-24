@@ -21,6 +21,7 @@ uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     if (k->d != k->dend) printf("NEAR_EQ grow before the chunk's end\n");
     nextc += 2; k->d = pool + 8 * CH * nextc; k->dend = k->d + 8 * CH; return k->d;      /* every second chunk: a write past the end shows */
 }
+uint32_t ta_less[3], ta_farn[3], ta_cnt[3], *ta_wp[3]; uint16_t ta_farr[3][TA_FAR_MAX][2];
 uint32_t dc_vu1_kgen; volatile uint32_t dc_vu1_ta_sopen; int dc_vu1_ta_on; uint32_t dc_vu1n_fb_gen, dc_vu1n_fb_last[12]; const uint32_t *dc_vu1n_fb_g; uint32_t dc_vu1n_fb_n; dc_vu1_ta_t dc_vu1n_fb_k;
 int dc_vu1n_run_open(const uint32_t *t, int s) { (void)t; (void)s; return 0; } uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; return 0; }
 void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_ta_close(void) {} void gs_pvr_vu_cancel(void) {} void gs_pvr_vu_cull(uint32_t c) { (void)c; }
@@ -262,7 +263,7 @@ static void cuts(void) {
         if (p > pts) pts = p;
         if (over()) { diff++; continue; }
         for (uint32_t i = 0; i < 8 * 40; i++) pool[8 * CH + i] = 0xDEADBEEF;
-        uint32_t *const d = pool + 8 * o, *const x = cut(d, pool + 8 * CH, left, e, rec, f | rev << 3 | 20 << 4), *const w = a <= left && a > CH - o ? aside : d;
+        uint32_t *const d = pool + 8 * o, *const x = cut(d, pool + 8 * CH, left, e, rec, 5, f, rev), *const w = a <= left && a > CH - o ? aside : d;
         const uint32_t want = a <= left ? a : 0; uint32_t k = x != w + 8 * want; not_ += a > left; asd += w != d;
         for (uint32_t i = 0; i < 8 * want; i++) {                   /* u v of the triangle's own vertices: their entry's bits, the reference has u q / q */
             if (w[i] == refb[i] || (i & 7) == 7) continue;

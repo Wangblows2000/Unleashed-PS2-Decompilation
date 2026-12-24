@@ -35,6 +35,8 @@ for x in A:$A B:$B; do
   ti ${x#*:}/src/aica/iop_env.c $O/ti
   if timeout 120 $O/ti > /dev/null 2> $O/e; then echo "iop_tick ${x%%:*}: $(tail -1 $O/e | sed 's/^host_iop_tick: //')"; else echo "iop_tick ${x%%:*}: $(cat $O/e)"; r=1; fi
 done
+sed -n '/^static uint64_t us_to_clock/,/^}/p; /^static void clock_to_us/,/^}/p' $B/src/aica/iop_env.c > $O/clk.inc
+cc -O2 -w -DCLK_SRC="\"$O/clk.inc\"" $T/host_iop_clock.c -o $O/clk; $O/clk || r=1
 for s in $SEEDS; do
   if d=$(cmp <($O/pa 200000 $s 2>/dev/null) <($O/pb 200000 $s 2> $O/e) 2>&1); then echo "params seed $s: identical ($(cat $O/e | sed 's/^host_param_eq: //'))"
   else echo "params seed $s: DIFFER: $d"; r=1; fi

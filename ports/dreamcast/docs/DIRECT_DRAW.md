@@ -1,4 +1,4 @@
-# Direct mesh draw: from the game's draw call to the TA strips (hw-top, 2026-12-23; design, nothing built yet)
+# Direct mesh draw: from the game's draw call to the TA strips (hw-top, 2026-12-23)
 
 What a mesh takes today: the game writes 5-6 packets (material GIF packet, matrices, light, program call, init, mesh ref), the VIF1 chain is walked, codes are parsed
 into VU memory, the program's init runs into VF registers, GS registers become a PVR header, `dc_strip_run` turns VF registers back into rows. The strips themselves are
@@ -18,9 +18,42 @@ already prepared at build time in the layout the loops read ("Native strips", do
 
 All: 21 / 22 / 22 / 13 -> about 9 (tutorial 6) by repairing today's functions, 5-6 plus the packets that are no meshes as one new path (below). Step 1 -3 to -4, step 2 -3 to -5, step 3 -2 to -4: all estimates.
 
+**Built (2026-12-24).** Step 1 (661e4eb4c to 3b598efae): init noted, strips take the constants themselves. Dragon Road game thread, 298 of 298 pairs of updates bit-equal: median -5.21 +- 0.17 ms,
+mean -3.80 +- 0.74; `tests/vu1/note_eq.sh` compares every state the note stands for.
+
+**What the dump showed** (Dragon Road, 4 kicks, 41 meshes each; `gs_pvr_upl_run` calls included): 66 % of the meshes follow the one before by exactly UNPACK of the material colours (0x1F0, 4 qw, in the tag),
+A+D packet of 6 registers, init, mesh ref, another 7 % by that and one constant packet; ~90 % keep matrix and light. Runs of such meshes, seen from a mesh: 11 long. By record kind: 39 of 41 rigid with
+vertex colours. So the short path is this one sequence, and what is left to win is code size (18,560 bytes of code a mesh, 26,900 cycles, against 8 KiB of cache).
+
+**Step 2 in small pieces: tried, no gain** (Dragon Road, `ab.py --state`, only bit-equal pairs, game thread, median +- 95 %, ms an update)
+
+| piece | result | now |
+|---|---|---|
+| init as a code in the ref's DMA tag, one packet less (188d418cf) | +0.20 +- 0.03 (mean -0.03) | reverted |
+| finished draw states kept by register values (d22914cdf) | -0.29 +- 0.04 on top of the first; alone +0.11 +- 0.04 (286 pairs, 255 bit-equal) | not merged (branch hw-top) |
+| chain walk by the tag's second code (2ea1c3a06) and one call for state, room, cull, window (07d785c18), together | +0.05 +- 0.04 | reverted |
+| states kept over a new upload of the same texture (8facf98ee) | +0.03 +- 0.03; hits stay at 28 %, half of the misses are new texture views | reverted |
+| own generation for the material's colours (6c897802c, of step 1) | tutorial +0.15 +- 0.03, Dragon Road undecided | out (8b8fb2f07) |
+
+All together against f1745fb99: -0.08 +- 0.04. They save instructions, but the I-cache stall does not fall (+0.05 to +0.16): the block stays far over 256 lines, so a line saved here is a line missed there.
+Two passes over a run of meshes (states first, strips after) are rejected by count: the strip side alone runs 360-430 lines, so it still would not fit. Chain side 5.7 ms, strip side 14.2 ms of the update
+(2.0 and 3.8 of it I-stall): the gain is 2 ms at the very best. 
+
+**Phases over a group of meshes: rejected by replay** (traces of f1745fb99, 3 updates each, 18.7 cycles an I-miss). An ordinary mesh runs ~330 lines (chain 62, GS state 77, set-up 109, loop and vertices 86) and
+misses nearly all of them again: 7.4 ms I-stall an update in Dragon Road, 6.2 in Egg Base. Best single cut, after `gs_pvr_vu_state` in strip_run, 16 meshes a group: -0.78 / -0.36 ms, with the function order
+searched anew -1.3 to -1.6 (Dragon Road), before the queue's own code. 2D, effect and skinned draws break the groups, and the records cost 0.3-0.6 ms of D-cache.
+
+**Fewer code lines a mesh** (tools/prof/meshlines.py, docs/SH4_PERF.md). Upper limits by replay, Dragon Road, order searched anew on both sides: the trace with the hot code of these functions packed without a gap
+
+| functions | packed, same code | packed and 20 % less code |
+|---|---|---|
+| GS state only (build_state, view_get, fk_build, helpers): 86 lines a mesh before, 59 / 47 after | today's order: -0.42 ms | -0.71 (Egg Base, today's order: -0.52) |
+| all four parts of the path | -1.47 | -2.83 (Egg Base, today's order: -1.9) |
+
+So the GS state part alone stays below 1 ms even if perfect; the parts pay only together.
+
 **Draw functions.** Leaves 0x52CF60, 0x523060 (rigid), 0x522F20 (skinned), 0x52CD10 (silhouette). Rigid leaves: 160 / 139 / 134 / 58 calls an update of the
-169 / 149 / 143 / 67 mesh packets drawn (95 / 93 / 94 / 87 %); skinned and silhouette 9 in every scene. Vertices by leaf, and rigid with vertex colours against lit:
-OPEN, from the chain dump. The extra layers 0x52F940, the point / sprite / HUD packets and the declined strips keep the packets.
+169 / 149 / 143 / 67 mesh packets drawn (95 / 93 / 94 / 87 %); skinned and silhouette 9 in every scene. Vertices by leaf, see the dump above. The extra layers 0x52F940, the point / sprite / HUD packets and the declined strips keep the packets.
 
 **Not at the call itself.** The list is built one update and kicked later, shared with packets that stay, and GS state and render target change along it. So the call
 leaves one record in the list where the mesh ref is now, and the record is drawn when the chain gets there. Order against all other packets is the game's, by construction.
@@ -85,9 +118,6 @@ under ~180 lines (5.8 KB), with records next to each other in the list. Then the
 
 **Layout, so that nothing is written twice.** One structure (mesh, matrix, light block, material, program family, each with its id) and one draw function are written in step 1. Step 1 fills the structure from the
 packets while the chain is walked; step 2 replaces only that filler by the record the game side writes; step 3 replaces only the header source. Rows, planes, batch loop and ids stay.
-
-**The dump must show:** packets a mesh by kind; how many tags, GIF packets and headers belong to no mesh; runs of equal material, matrix and both; share of vertices per leaf and per record kind; whether every
-mesh has its own init and upload call.
 
 **Memory.** Step 1: -16 KiB .bss, + ~1 KiB. Step 2: list data shrinks (six 64-byte aligned packets to one). Step 3: 32 bytes a material; count per stage OPEN. Disc: step 3 only, far under 1 MiB
 at 32 bytes a material.
