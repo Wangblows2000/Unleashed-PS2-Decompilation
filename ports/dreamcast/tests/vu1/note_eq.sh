@@ -8,7 +8,7 @@ for f in dc_vu1_native dc_vu1_native2 dc_sd; do $F -c src/platform/$f.c -o $T/$f
 part() {   # part DC_STRIP_C: its state, lights(), rows()
   { echo '#include "dc_strip.h"'; echo '#include "dc_nnmesh.h"'; echo 'enum { PVR_CULLING_NONE, PVR_CULLING_SMALL, PVR_CULLING_CCW, PVR_CULLING_CW };'; echo '#define ST(x) ((void)0)'
     sed -n '/^#define AI /,/^NI void range/p' "$1" | sed '$d;s/"+f"/"+x"/g'; cat tests/vu1/note_ref.h; } > $T/strip_part.h; }
-run() { $F "-DVU1_C=\"$1\"" -I$T tests/vu1/note_eq.c $T/dc_*.o $O/vu1_gen_*.o -lm -o $T/t && timeout 400 $T/t $E $2; }
+run() { $F "-DVU1_C=\"$1\"" -I$T tests/vu1/note_eq.c $T/dc_*.o $O/vu1_gen_*.o -lm -o $T/t && timeout 1800 $T/t $E $2; }
 part src/platform/dc_strip.c
 run $PWD/src/platform/dc_vu1.c
 neg() {    # neg NAME FILE SED

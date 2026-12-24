@@ -145,10 +145,11 @@ def text_order(src, order_f, gametext, resident, defs, q, secs_f, hot_ld, placed
             continue
         o, sec, z = find(k, o, base); st = '    *%s(%s)' % (o, sec)
         if k == 'd' and size and not z: sys.exit('coldsplit: %s: %s is in no object (renamed or gone?): correct or drop its line' % (order_f, n))
-        if fill: last[4].append((st,) + (z or (28, 4)) + ((o + ':' if o else '') + base,)); continue
+        name = (o + ':' if o else '') + next(sec[len(p):] for p in KIND[k] if sec.startswith(p))   # as found: the compiler numbers statics anew
+        if fill: last[4].append((st,) + (z or (28, 4)) + (name,)); continue
         # listed behind the first game object and none itself: a translated function since replaced by a native one. Its
         # offset lies among the game objects; kept, it would leave everything in between empty (17 KiB in one case)
-        last = [int(off, 16) if off else None, n, st, z[0] if z else None, [], (o + ':' if o else '') + next(sec[len(p):] for p in KIND[k] if sec.startswith(p))]
+        last = [int(off, 16) if off else None, n, st, z[0] if z else None, [], name]
         if k == 't' and items['g'] or not off: late.append(last)
         else: items[k].append(last)
     z = text_info([i[3] for i in items['g']])
