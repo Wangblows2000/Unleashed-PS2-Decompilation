@@ -2830,7 +2830,8 @@ int dc_vu1n_init_kind(const uint32_t key) {
     case 0xd8dd38e2u: case 0xc7a466dau: return 0;
     case 0x41493c4eu: case 0x5914e443u: return 1;
     case 0x51e3322au: case 0x3c86d23cu: return 2;
-    case 0x6acba9e3u: case 0xc515657bu: case 0xdb955cfau: case 0xfa46111fu: case 0x3948d9adu: case 0x45920168u: return dc_vu1n_nc_init ? 3 : -1;
+    case 0x6acba9e3u: case 0xc515657bu: case 0xdb955cfau: case 0xfa46111fu: case 0x3948d9adu: case 0x45920168u:
+    case 0x9e9caa29u: case 0xa653623fu: case 0x45490daeu: case 0x6d14ad84u: return dc_vu1n_nc_init ? 3 : -1;
     case 0x61ab6261u: case 0x7b747471u: return 4;
     case 0x95a108bbu: case 0xbca5ca92u: case 0x03863a48u: case 0x1ff34e24u: return 5;
     default: return -1;
