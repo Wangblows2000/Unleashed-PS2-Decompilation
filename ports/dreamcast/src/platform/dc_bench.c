@@ -35,6 +35,10 @@ extern int dc_fskip_mode;
 
 static bstat_t upd;
 static volatile int measuring;
+/* After the last stage: does this console draw a scene of several passes (src/pvr/ta_passtest.h)? 1: asked for, 2: `pass_row` is there */
+#include "../pvr/ta_passtest.h"
+static volatile int pass_st;
+static char pass_row[56];
 static volatile int fs_seen;                        /* dc_fskip_mode the measured updates ran with (99: it changed) */
 void dc_bench_upd(uint32_t us) {                    /* game thread (dc_perf_update), at the end of an update */
     (void)us;                                       /* clamped to 1 s: timed here instead */
@@ -45,6 +49,9 @@ void dc_bench_upd(uint32_t us) {                    /* game thread (dc_perf_upda
         bs_flip(&upd, dc_perf_clock());
     }
     irq_restore(o);
+}
+void dc_bench_flip(void) {                          /* game thread, end of dc_gs_pvr_flip: no scene open, pool empty */
+    if (pass_st == 1 && ta_passtest(pass_row, sizeof pass_row)) pass_st = 2;
 }
 
 /* ---------------- table ---------------- */
@@ -154,7 +161,7 @@ static const char *fs_name(void) {
     snprintf(b, sizeof b, "%d", fs_seen);
     return b;
 }
-enum { ST_BOOT, ST_POKE, ST_CLEAR, ST_LOAD, ST_COUNT, ST_RUN, ST_DONE };
+enum { ST_BOOT, ST_POKE, ST_CLEAR, ST_LOAD, ST_COUNT, ST_RUN, ST_PASS, ST_DONE };
 static uint32_t upto(uint32_t v, uint32_t max) { return v < max ? v : max; }
 static void add_row(const char *fmt, ...) {
     va_list ap; va_start(ap, fmt);
@@ -273,6 +280,15 @@ void dc_bench_tick(void) {
             nsplit++;
         }
         goto next; }
+    case ST_PASS:                                   /* the game thread draws them (dc_bench_flip) */
+        if (pass_st != 2 && now - t_state < 20000) return;
+        add_row("%s", pass_st == 2 ? pass_row : "PASS2 not run: no frame in 20 s");
+        st = ST_DONE;
+        snprintf(note, sizeof note, "DONE %d st, %lu s. c=in countdown !=left play", NSTAGE,
+                 (unsigned long)((now - t_start) / 1000));
+        printf("BENCH| %s\n", note);
+        dc_bench_final = 1;                         /* the watcher thread takes the screen */
+        return;
     }
     return;
 next:
@@ -280,10 +296,9 @@ next:
     p_btn = 0; p_lx = p_ly = 0;
     memset(&run, 0, sizeof run);
     if (++k < NSTAGE) { st = ST_POKE; return; }
-    st = ST_DONE;
     k = 0;
-    snprintf(note, sizeof note, "DONE %d st, %lu s. c=in countdown !=left play", NSTAGE,
-             (unsigned long)((now - t_start) / 1000));
-    printf("BENCH| %s\n", note);
-    dc_bench_final = 1;                             /* the watcher thread takes the screen */
+    snprintf(note, sizeof note, "PASS2 running: scenes of 1 to 4 passes");   /* stays above the report if the chip hangs in it */
+    t_state = now;
+    pass_st = 1;
+    st = ST_PASS;
 }

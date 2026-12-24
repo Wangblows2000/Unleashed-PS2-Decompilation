@@ -109,6 +109,12 @@ First line under the header, `fpu/10 mul6 A div B +mul6 C sqrt D +mul6 E`: CPU c
 FSQRT, both. C about B and E about D: other FPU instructions run beside FDIV / FSQRT, as the manual says (they hold stage F3 only). C about
 B + 60: they wait for it. Emulators count neither; only a console's line means anything.
 
+Last row, `PASS2 ok` or `PASS2 2:AC .. BAD` (src/pvr/ta_passtest.h, drawn once after the last stage, 100 small scenes read back by the CPU): does this
+console draw a scene of 1, 2, 3, 4 passes as one? Number of passes : wrong tiles. A depth is not kept from pass to pass (region array bit 30), B opaque of the last
+pass over the first, C translucent of the last pass over the first (bit 28), D first pass lost (TA_LIST_CONT), E last pass not drawn, F / G punch-through before /
+behind the first pass's layer, H overflow pointer blocks, ? scene refused, ! pass refused. Only `1:` wrong: the test itself. No row and a HANG report under
+`PASS2 running`: the chip hung in it. Flycast ignores bits 28 and 30, so A, C, F, G are proven on a console only.
+
 Older bench discs (before this layout): a 1000 in avg / p90 / wst means "at least 1000 ms" (each update was clamped), and
 their countdown gave up after 30 s (slower than 200 ms per update: measured inside the countdown, not marked).
 
