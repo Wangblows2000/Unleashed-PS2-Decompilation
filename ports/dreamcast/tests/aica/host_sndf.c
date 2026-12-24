@@ -80,7 +80,9 @@ static u32 snd[48], par[48][8]; static unsigned long kons;
 IMP(libsd_4) { return 0; } IMP(libsd_11) { return 0; } IMP(libsd_19) { return 1; } IMP(libsd_23) { return 0; }
 IMP(libsd_17) { ev("vt", a1, a2, a3); return 0; }
 IMP(libsd_5) { ev("par", a0 & 0xFFFF, a1 & 0xFFFF, 0); u32 v = (a0 & 1) * 24 + (a0 >> 1 & 31); if (v < 48 && (a0 >> 8 & 255) < 5) par[v][a0 >> 8 & 7] = a1; return 0; }
-IMP(libsd_6) { u32 v = (a0 & 1) * 24 + (a0 >> 1 & 31); if ((a0 >> 8 & 255) == 5) { if (v > 47 || !snd[v]) return 0; snd[v]--; return snd[v] ? 1 + rnd(0x7FFF) : 0; } return v < 48 ? par[v][a0 >> 8 & 7] & 0xFFFF : 0; }
+static void note(u32 k);
+IMP(libsd_6) { if (!rnd(50)) note(rnd(48));       /* a note that starts within the sound thread's pass, between its two loops over the notes */
+              u32 v = (a0 & 1) * 24 + (a0 >> 1 & 31); if ((a0 >> 8 & 255) == 5) { if (v > 47 || !snd[v]) return 0; snd[v]--; return snd[v] ? 1 + rnd(0x7FFF) : 0; } return v < 48 ? par[v][a0 >> 8 & 7] & 0xFFFF : 0; }
 IMP(libsd_7) { ev("sw", a0 & 0xFFFF, a1, 0); u32 c = a0 & 1; if ((a0 >> 8 & 255) == 0x15) for (int i = 0; i < 24; i++) if (a1 >> i & 1) { snd[c * 24 + i] = 1 + rnd(300); kons++; }
               if ((a0 >> 8 & 255) == 0x16) for (int i = 0; i < 24; i++) if (a1 >> i & 1 && snd[c * 24 + i] > 9) snd[c * 24 + i] = rnd(9); return 0; }
 IMP(libsd_8) { return (a0 >> 8 & 255) == 0x17 ? 0 : 0xFFFFFF; }
@@ -111,18 +113,26 @@ static u32 rpc(u32 sid, u32 fno, u32 send, u32 n, u32 rn) {
 static u32 sndf(u32 fno, const u32 *a, int n, u32 rn) { memset((void *)(uintptr_t)buf, 0, 0x40); if (n) memcpy((void *)(uintptr_t)buf, a, n * 4u); return rpc(0x534E4446u, fno, buf, n * 4u, rn); }
 static void q(u16 cmd, u16 a1, u32 a2, u32 a3, u32 t0, u32 t1) { if (npkt >= 100) return; u8 *e = (u8 *)(uintptr_t)pkt + 20 * npkt++; memcpy(e, &cmd, 2); memcpy(e + 2, &a1, 2); memcpy(e + 4, &a2, 4); memcpy(e + 8, &a3, 4); memcpy(e + 12, &t0, 4); memcpy(e + 16, &t1, 4); }
 static void frame(void) {
-    if (npkt) { MB(pkt + 0xA00) = MB(pkt + 0xA01) = (u8)npkt; rpc(0x53465356u, 0, pkt, 0xA40, 0x1C0); npkt = 0; memset((void *)(uintptr_t)pkt, 0, 0xA40); }
+    if (npkt) { MW(pkt + 0xA00) = (u32)npkt; rpc(0x53465356u, 0, pkt, 0xA40, 0x1C0); npkt = 0; memset((void *)(uintptr_t)pkt, 0, 0xA40); }
     if (!rnd(6)) MW(mir) = 0xEE000000u | rnd(65536);         /* the EE's own write into the status word */
     run_us(16000 + rnd(2) * 1000);
 }
 /* What a MIDI message does to the channel table (28-byte entry k, bytes 2 and 4): a store that the store log sees. */
 static void channel(u32 k) { u8 *c = (u8 *)sndfi_img - sndfi_lo + 0x179E0 + 6024 + 28 * k; c[2] = (u8)rnd(128); iop_mark(c + 2, 1); c[4] = (u8)rnd(128); iop_mark(c + 4, 1); }
+/* A note of the sequencer (44-byte record k at +8972 of the status block), as its commands leave it: counts down by its rate, reads
+ * the end mark and frees itself. The game's banks hold no sequence, so no request makes one. */
+static u32 endmark;
+static void note(u32 k) {
+    u8 *c = (u8 *)sndfi_img - sndfi_lo + 0x1318C + 8972 + 44 * k; if (c[0]) return;
+    *(u32 *)(c + 4) = 0x100 + rnd(0x400); *(u32 *)(c + 12) = rnd(0x8000); *(u32 *)(c + 20) = 0xFF000000u; *(u32 *)(c + 24) = endmark; iop_mark(c + 4, 24);
+    c[42] = (u8)rnd(48); iop_mark(c + 42, 1); c[0] = (u8)(rnd(4) ? 8 : 9); iop_mark(c, 1);
+}
 int main(int argc, char **argv) {
     int nf = atoi(argv[1]); rs = strtoull(argv[2], 0, 0);
     lo = mmap((void *)0x30000000, 1 << 24, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
     /* the rest of the 2 MB of IOP RAM behind the module: commands to a stale slot store through a wrong index there */
     mmap((void *)0x20040000, 0x1C0000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
-    th[0].stk = low(0x2100); buf = low(0x1000); pkt = low(0xA40); mir = low(0x3080);
+    th[0].stk = low(0x2100); buf = low(0x1000); pkt = low(0xA40); mir = low(0x3080); endmark = low(4); MB(endmark) = 0xFF;
     sndfi_relocate();
     sndfi_call(sndfi_entry(), 0, 0, 0, 0, th[0].stk + 0x2000 - 0x10);
     run_us(20000);
@@ -143,6 +153,7 @@ int main(int argc, char **argv) {
     for (int i = 0; i < nf; i++) {
         int quiet = i / 300 & 1;                                  /* stretches in which every slot is stopped */
         if (quiet && i % 300 < 28 && started >> (i % 300) & 1) q(3, 0xFFFF, 0x1100, (u32)(i % 300), 0, 0);
+        if (!rnd(9)) note(rnd(48));
         if (!rnd(3)) channel(rnd(8) ? rnd(512) : 511 * rnd(2));
         if (!quiet && !rnd(5)) { slot = (int)rnd(28); started |= 1u << slot; int b = (int)rnd(2); q(3, 0xFFFF, 0xF00, (u32)slot, rnd(b ? 24 : 11) << 16 | id[b], 0); q(3, 0xFFFF, 0x1200, (u32)slot, 0x2D, 0x40); q(3, 0xFFFF, 0x1C00, (u32)slot, rnd(128), 0); q(3, 0xFFFF, 0x1000, (u32)slot, 0, 0); }
         for (u32 k = rnd(4); k; k--) { u32 sl = rnd(28); if (!quiet && started >> sl & 1) q(3, 0xFFFF, op[rnd(8)], sl, rnd(128), rnd(128)); }   /* a slot that never had a request has no voice record */
