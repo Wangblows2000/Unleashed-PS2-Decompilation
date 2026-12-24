@@ -2535,11 +2535,14 @@ static void build_full(void) {
     else if (ate && atst >= 2 && atst <= 4) warn_once(17, "alpha test LESS/LEQUAL/EQUAL ignored");
     if (rgb_masked) { list = TA_TR; src = PVR_BLEND_ZERO; dst = PVR_BLEND_ONE; }
     else if (abe) {
-        /* FIX 0x80 (a two-layer material's first layer): opaque, but in its place in the translucent list and with its own alpha, which stays in
-         * the tile buffer: the next layer's Ad, whatever was drawn there before */
         const uint64_t a = gs.alpha[c]; const uint32_t b = blend_of(blend_sel(a, fr));
         src = b & 7; dst = b >> 3 & 7; fix = b >> 6 & 1;
-        list = src == PVR_BLEND_ONE && dst == PVR_BLEND_ZERO && ((uint32_t)a >> 4 & 3) != 2 ? (pt ? TA_PT : TA_OP) : TA_TR;
+        list = TA_TR;
+        if (src == PVR_BLEND_ONE && dst == PVR_BLEND_ZERO) {
+            /* FIX 0x80 is a two-layer material's first layer.  If the second one (context 2, its registers are written before both) blends by Ad: in its
+             * place in the translucent list and with its own alpha, which stays in the tile buffer, whatever was drawn there before */
+            if (((uint32_t)a >> 4 & 3) != 2 || c || gs.prmodecont || ((uint32_t)gs.alpha[1] >> 4 & 3) != 1) list = pt ? TA_PT : TA_OP;
+        }
     }
     else if (pt) list = TA_PT;
     if (gk == GK_BLOB) { list = TA_TR; src = PVR_BLEND_SRCALPHA; dst = PVR_BLEND_INVSRCALPHA; fix = 1; }
