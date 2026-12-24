@@ -60,7 +60,7 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 #define TA_SET1_MAX 128u
 #define TA_SET1_VBUF (32u * 1024u)
 #ifndef DC_GS_PVR_VBUF   /* set 0. Tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
-#define DC_GS_PVR_VBUF (1012u * 1024u)
+#define DC_GS_PVR_VBUF (1043u * 1024u)
 #endif
 #define TA_VBUF_BYTES DC_GS_PVR_VBUF
 #define TA_FB_BYTES (640u * 480u * 2u)
@@ -69,12 +69,16 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
  * pass after pass, each OP, PT, TR, into the same tile, the depth buffer kept, so the picture is that of one scene. The TA
  * continues (TA_LIST_CONT): vertices and overflow blocks follow those of the pass before; only the bins, one block per tile
  * and list, are new. They come off the end of set 0's overflow area, pass by pass (ta_pass_begin), so scenes of one pass keep all
- * of it. ta_multi: a tile matrix with TA_PASS_MAX entries a tile, in set 0's half too. */
+ * of it. ta_multi: a tile matrix with TA_PASS_MAX entries a tile. It lies in the last TA_MULTI_ROOM bytes of set 0's vertices: a
+ * scene of one pass may fill them, one of several must end below (gs_pvr.c VB_PASS). ta_multi_n: passes it is written for; 0 when a
+ * scene may have written over it (gs_pvr.c strm_close). */
 #define TA_PASS_MAX 4u
 #define TA_MULTI_BYTES (24u * (1u + TA_TILES * TA_PASS_MAX))
+#define TA_MULTI_ROOM ((TA_MULTI_BYTES + 127u) & ~127u)
+extern uint32_t ta_multi_n;
 /* pvr_init's vertex buffer size, so that KOS's halves are as large as the larger of: set 1 and two framebuffers; set 0 */
-#define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 896u + TA_MULTI_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
-    ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 896u + TA_MULTI_BYTES + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
+#define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 896u + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
+    ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 896u + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
 #define TA_TILES 300u                                    /* 640 x 480 */
 #define TA_OPB_CAP ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * TA_OPB_OVF)   /* words of set 0's overflow area */
 #define TA_OPB_GAP (4u * TA_OPB_OP)                       /* between a pass's limit and the bins behind it: the largest overflow block (OP, TR), should the TA store one at the limit (not known) */

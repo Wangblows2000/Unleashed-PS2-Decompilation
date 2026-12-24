@@ -130,7 +130,8 @@ static void layout(void) {
         }
         if (wrong) BAD("set %d: %d tile matrix entries", i, wrong);
     }
-    add("matrix, passes", ta_multi, TA_MULTI_BYTES);
+    const volatile pvr_ta_buffers_t *const s0 = &pvr_state.ta_buffers[0];              /* inside vertices 0, behind what a scene of several passes may fill */
+    if (ta_multi & 127 || ta_multi < s0->vertex + TA_VBUF_BYTES - TA_MULTI_ROOM || ta_multi + TA_MULTI_BYTES > s0->vertex + s0->vertex_size) BAD("matrix of several passes at %06x", ta_multi);
     pvr_state.ta_target = 0; pvr_sync_reg_buffer();
     add("textures (bank 0)", H, 0x400000 - H); add("textures (bank 1)", 0x400000 + H, 0x400000 - H); add("end", 0x800000, 0);
     qsort(r, (size_t)nr, sizeof *r, cmp);
