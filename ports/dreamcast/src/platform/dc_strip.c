@@ -589,7 +589,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                     if (w1 < S.lo) { p = pn; ST(dc_strip_stats.behind++); continue; }
                 }
                 if (o >> 3) { p = pn; ST(dc_strip_stats.out++); continue; }
-                near = behind | (uint32_t)(w0 < S.gk * (float)t->r && !inwin(t, grid));
+                near = behind || (w0 < S.gk * (float)t->r && !inwin(t, grid));
             } else if (o >> 3) { p = pn; ST(dc_strip_stats.out++); continue; }
             if (__builtin_expect(near & S.orth, 0)) { ST(dc_strip_stats.r_near++); break; }   /* (cut has the depth from w only) */
             if (!(o & 1) && !near && small(t, grid)) { p = pn; ST(dc_strip_stats.small++); continue; }
@@ -1049,6 +1049,7 @@ NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         if (S.cull != PVR_CULLING_SMALL) { dc_vu1_ta_close(); gs_pvr_vu_cull(PVR_CULLING_SMALL); }
         for (uint32_t i = 0; i < n; i++) rec += ns[c + i] >> 26;
         c += n;
+        if (!n) break;                                                /* (refused: the program draws the next one) */
     } while (__builtin_expect((again != 0) & (uint32_t)(c < nb), 0));
     return c;
 }
