@@ -17,11 +17,13 @@
  * the value still applies. Serial: 'FSKIP: n records (m cached)' once per scan. */
 #include <stdint.h>
 #include <stdio.h>
-#include <kos.h>
 #include "../mem/dc_csdarena.h"
 
 extern int dc_fskip_mode;
 int dc_csdarena_on(void);
+uint16_t dc_rpc_pad_told(void);    /* dc_rpc_pad.c: the buttons the game's last pad read got (taps latched) */
+#define FS_LEFT  0x0080u           /* PS2 pad bits */
+#define FS_RIGHT 0x0020u
 
 #define FS_ARGS uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, \
     float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19
@@ -126,10 +128,7 @@ uint32_t __wrap_func_00453DA0(FS_ARGS)
 {
     uint32_t r = __real_func_00453DA0(FS_PASS);
     int row3 = *(volatile int32_t *)(uintptr_t)(a0 + 0x174) == 3;
-    uint32_t pad = 0;
-    maple_device_t *d = maple_enum_type(0, MAPLE_FUNC_CONTROLLER);
-    cont_state_t *st = d ? (cont_state_t *)maple_dev_status(d) : NULL;
-    if (st) pad = st->buttons & (CONT_DPAD_LEFT | CONT_DPAD_RIGHT);
+    const uint32_t pad = dc_rpc_pad_told() & (FS_LEFT | FS_RIGHT);
     if (row3 && !fs_row3) {                     /* entering the Frame Skip row: find the records, show the value */
         int v = fs_single ? FS_GET(fs_single) : 1;
         fs_shown = v ? v : fs_shown ? fs_shown : 1;
@@ -138,11 +137,11 @@ uint32_t __wrap_func_00453DA0(FS_ARGS)
     }
     if (row3 && *(volatile int32_t *)(uintptr_t)(a0 + 0x17C) == 0 && fs_single) {
         uint32_t edge = pad & ~fs_pad;
-        if (edge & (CONT_DPAD_LEFT | CONT_DPAD_RIGHT)) {
+        if (edge) {
             int i = 0, cur = FS_GET(fs_single);
             while (i < 10 && fs_cycle[i] != cur) i++;
             if (i == 10) i = 0;
-            i = (edge & CONT_DPAD_RIGHT) ? (i + 1) % 10 : (i + 9) % 10;
+            i = (edge & FS_RIGHT) ? (i + 1) % 10 : (i + 9) % 10;
             FS_SET(fs_single, fs_cycle[i]);
             fs_apply(fs_cycle[i]);
             fs_shown = fs_cycle[i];             /* Off picked here: item 1 shows OFF (Cross on it keeps Off) */
