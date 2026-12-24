@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Are the functions whose blocks were moved (tools/gccplugin/blkpack.cc) still the same program?
 
-usage: blkcheck.py NEW.elf OLD.elf [-v]
+usage: blkcheck.py NEW.elf OLD.elf [LIST] [-v]        LIST: default src/mem/blocks.txt
 Both ELFs from the same sources, OLD built with the list of blocks.py --open. Every function of src/mem/blocks.txt is walked in
 both ELFs at once from its first instruction. Between two branches each side is run on symbols (registers, T, FPSCR, memory as the
 chain of its stores): both must store the same values at the same places in the same order, call the same functions with the
@@ -512,13 +512,13 @@ def one(t):
 
 def main():
     global ELFS
-    v = '-v' in sys.argv; ELFS = new, old = [Elf(p) for p in sys.argv[1:] if p != '-v']; res = collections.Counter(); bad = []; soft = []; todo = []; never = set()
-    for l in open(blocks.PORT + '/src/mem/blocks.txt'):
+    v = '-v' in sys.argv; arg = [p for p in sys.argv[1:] if p != '-v'] + [blocks.PORT + '/src/mem/blocks.txt']; ELFS = new, old = [Elf(p) for p in arg[:2]]; res = collections.Counter(); bad = []; soft = []; todo = []; never = set()
+    for l in open(arg[2]):
         if l[0] == '#' or not l.strip(): continue
         n = l.split()[0]; p, q = new.fn.get(n, []), old.fn.get(n, [])
         if not p or len(p) != len(q): res['not in both'] += 1; continue
         todo += [(n, *i, *j) for i, j in zip(p, q)]
-    with multiprocessing.Pool() as pool:
+    with multiprocessing.get_context('fork').Pool() as pool:
         for n, moved, t, e, k in pool.imap_unordered(one, todo, 4):
             never |= {i[1][1] for i in k if len(i[1]) < 3 or not i[1][2]}
             if e and moved: bad.append((n, e))
