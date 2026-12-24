@@ -8,14 +8,15 @@
  #include "rend/texconv.h"
  #include "rend/transform_matrix.h"
  #include "cfg/option.h"
-@@ -518,6 +519,52 @@
+@@ -518,6 +519,60 @@
  	swapIntervalDetector.reset();
  }
  
 +#ifdef LIBRETRO
 +// dcport: TA capture for tools/prof/pvr_fill.py. The input script line "option dcport_tadump=NAME" writes NAME.tad in the
 +// working directory: every scene from after the next on-screen render to the one after it (one displayed picture), then VRAM.
-+// Per scene: "SCN1", TA bytes, the PVR registers (0x2000 bytes, palette included), the TA data. End: "VRAM", bytes, data.
++// Per scene: "SCN1", TA bytes, the PVR registers (0x2000 bytes, palette included), the TA data; per further pass "PAS1", bytes,
++// the TA data. End: "VRAM", bytes, data.
 +#include "libretro.h"
 +#include <cstdio>
 +extern retro_environment_t environ_cb;
@@ -46,6 +47,13 @@
 +	fwrite(&n, 4, 1, f);
 +	fwrite(&PvrReg(0, u32), 1, 0x2000, f);
 +	fwrite(ctx->tad.thd_root, 1, n, f);
++	for (TA_context *c = ctx->nextContext; c != nullptr; c = c->nextContext)	// further passes (TA_LIST_CONT): same registers
++	{
++		n = (u32)(c->tad.End() - c->tad.thd_root);
++		fwrite("PAS1", 1, 4, f);
++		fwrite(&n, 4, 1, f);
++		fwrite(c->tad.thd_root, 1, n, f);
++	}
 +	if (!rtt)
 +	{
 +		n = VRAM_SIZE;
@@ -61,7 +69,7 @@
  void rend_start_render()
  {
  	render_called = true;
-@@ -552,6 +599,9 @@
+@@ -552,6 +607,9 @@
  	if (ctx == nullptr)
  		return;
  
