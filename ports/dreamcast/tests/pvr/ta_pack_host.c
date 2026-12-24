@@ -11,6 +11,7 @@
  *     large ones; with the TA's pointer register (console) and with the estimate alone (Flycast).
  *  5. The room kept for the lists that wait (strm_rest) and the frames after a cut one (strm_cut): no cut.
  *  A scene may have several passes (pass_next): each is compared by itself, bytes and overflow words are counted over all.
+ *  7. Strip runs while the waiting lists fill the pool (strm_tight): few spills, nothing cut, the same picture.
  *  6. User clips (clip_to, in 2 to 5 too, after ta_pack): each header is under the clip its state asked for; a change of rectangle or mode
  *     never follows a strip that is drawn; no rectangle is sent twice running. The same for depth masks (masks_put).
  * In 2 to 4 also: every header has its list's type (late_tr), the depths of a list that waits are read before the last
@@ -255,12 +256,17 @@ static void emit_none(scn_t *s) {                               /* the first str
     }
     lserial[TA_OP] = 0; s->cm[TA_OP] = 1;
 }
+static uint32_t vu_need;
 static void put(int l) {                                        /* list_ready and a strip */
     static uint32_t e[8 * 32];
     const int l0 = l;
     cur.late = 0; cur.list = l; cur.hdr[0] = ltype[l] << 24; cur.force_a = l == TA_PT && rand() % 8 == 0;
     if (!calm && strm >= 0 && l != strm_l && rand() % 4000 == 0) { seg_close(); n_mid += ta_cnt[strm_l] && strm_next(); }   /* ended with entries in the pool */
     if (strm_done) late_tr();
+    if (vu_need && nscn && ta_free_chunks() * TA_CHUNK < vu_need) {   /* gs_pvr_vu_room: a strip run asks for unused chunks alone */
+        pool_short(vu_need, 1);
+        if (strm_done && !cur.late) late_tr();
+    }
     if (!ta_avail(cur.list, 32) && nscn) {
         const uint32_t p0 = S.passes; pool_short(32, 0);
         if (S.passes != p0 && cur.late) DIE("an opaque state stays in the translucent list of a new pass");
@@ -326,6 +332,28 @@ static void case5(int size, int vary) {
     }
     printf("lists that wait, buffer nearly full: 3 sudden large frames cut %u times, 42 others %u\n", cuts[0], cuts[1]);
     if (cuts[1]) DIE("a frame that fits was cut");
+}
+static void case8(void) {
+    /* boss stages, 2026-12-24: punch-through and translucent entries wait and fill most of the pool, then come opaque strip runs. Each run
+     * asks for three unused chunks: every one or two of them were a spill of a few entries, about 100 a frame. */
+    uint32_t most = 0, all = 0, frames = 0, cut = n_cut;
+    tg[0].pw = W = 64; tg[0].ph = H = 48; big = 1; raster = 1; reg_on = 0; calm = 1; vb_packed = VB_PACKED_SRC;
+    for (int pt = 0; pt <= 28; pt += 4) for (int f = 0; f < 6; f++) {      /* pt of 28 chunks that wait: punch-through */
+        srand((unsigned)f); const uint32_t s0 = S.spills;
+        for (uint32_t a = serial; serial - a < 9000;) { vu_need = 379; put(TA_OP); }
+        vu_need = 0;
+        while (ta_cnt[TA_PT] + 32 < (uint32_t)pt * TA_CHUNK) put(TA_PT);
+        while (ta_cnt[TA_TR] + 32 < (uint32_t)(28 - pt) * TA_CHUNK) put(TA_TR);
+        for (uint32_t a = serial; serial - a < 7000;) { vu_need = 379; put(TA_OP); }
+        vu_need = 0;
+        for (int k = 0; k < 10; k++) { put(TA_TR); put(TA_OP); }
+        scene_end();
+        const uint32_t n = S.spills - s0; all += n; frames++; if (n > most) most = n;
+    }
+    printf("strip runs, waiting lists fill the pool: %u frames, %u spills, at most %u a frame, %u cut\n", frames, all, most, n_cut - cut);
+    if (most > 30) DIE("a spill for every few strips");
+    if (n_cut != cut) DIE("a frame that fits was cut");
+    raster = 0;
 }
 static void frame7(uint32_t n) { for (uint32_t a = serial; serial - a < n;) put(TA_OP); scene_end(); }
 static void case7(void) {
@@ -504,7 +532,7 @@ int main(int argc, char **argv) {
         }
         printf("nothing, then dense, %s: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
     }
-    case5(16, 0); case5(7, 60); case6(); case7();
+    case5(16, 0); case5(7, 60); case6(); case7(); case8();
     printf("clips: %u rectangles sent, %u strips before a change, %u at the end of a list\n", n_chg, S.clip_n, n_endc);
     if (n_chg < 1000) DIE("few clip changes");
     puts("PASS");
