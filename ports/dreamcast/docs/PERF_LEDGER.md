@@ -975,3 +975,9 @@ Model x 1.14, PROF=1 NOSTATS=1, one run each, not the same moments: only the fun
 0x4E, 80 updates in the fight: `strm_raise` 2.83 -> 0; new or dearer: vu_fuse_full +0.17, vu_consts +0.17, list_ready +0.07, vu_steps +0.02, gs_pvr_vu_fuse2 -0.22. Net about -2.5 ms (range -2.4 to -2.8).
 DR, 300 updates (against hw-c18 cbbee24da + hw-lod): 64.95 -> 64.97, no loss shown; no step there (vu_steps never runs). 0 guards, both runs PASS.
 Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 each), 3.2 of them for models the sphere test drops: 0.23 ms. Palettes come after that test in the draw functions read. `bones` (1,632) is the strips' matrix set-up of drawn batches.
+
+## hw-pin (2026-12-24): cache indexes of data and listed code fixed at the link, image 62 KB smaller
+- Dummy link: 5,120 bytes of extra .text moved none of 456 placed functions and objects (.text, .bss, .data / .rodata); `_end` grew by 5,120 bytes, not by 16 KiB.
+- Release build: `_end` 8c292b30 (c18q, 0b029e3fa) -> 8c283530 (69b45587f with this branch, so with hw-gif's 5.4 KB more code). story_pause: rc 0, KOS low-water 18 (c18q) -> 82 KiB, ANON pool 11,456 KiB in both.
+- Order searched again with four groups on the or1 traces (dr + n3): modelled misses 540,951 I / 584,832 D in the ELF before -> 460,409 / 518,346 at the list's offsets. Small .bss variables packed into
+  shared lines gave 23,000 of the D part (541,116 without). Times not measured yet: the pair n3 / DR is open.
