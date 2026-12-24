@@ -611,6 +611,15 @@ linker could not place undid almost the whole gain. Regenerate after a merge tha
     ... OTHER_ELF:OUT/cachesim_0        # a window of another ELF of the same sources, moved by symbol name
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 ... --check     # ELF's own layout against the order file
 
+### Code lines a mesh (hw-state 2026-12-24)
+An ordinary mesh runs ~330 lines of code (32 bytes each) against 256 in the instruction cache, so nearly every line is missed again at the next mesh. Count **lines a mesh**, not instructions:
+
+    python3 tools/prof/meshlines.py ELF OUT/cachesim_0.trc [--only build_state,view_get --lines]     # ~25 s, trace=3, sh-elf tools in PATH
+
+Per function: lines and bytes run in a mesh, misses, lines run in at least half of its meshes; `--lines` lists every line with its share of the meshes, the bytes run and the source line. Bytes per line far
+below 32 = rare code between hot code. Traces (laptop): `/media/wobbles/MAINSTORAGE/dcport/runs/hw-top/{drt,egbt}_hs5/cachesim_0.{trc,dtr}` (Dragon Road, Egg Base, f1745fb99, 3 updates), ELF `../hs5.unleashed.elf`.
+Judge a change by a replay with the function order searched anew on both sides (`order_text.py --keep`, `-o` to a copy), then by one `ab.py` pair.
+
 ### Tables, hw-int 2026-12-22 (release flags; ms per game update at 200 MHz)
 | Window | instructions | issue | I-stall (misses) | D-stall (read / write misses, write-backs) | uncached | busy |
 |---|---|---|---|---|---|---|
@@ -641,9 +650,13 @@ the same items in an ELF linked with the order file, so everything else stays wh
     python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300          # items changed a lot
     python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300 --keep   # after the relink
 
-All of it in one go on the Deck (build, three traces, both searches, relinks, the same runs again, ab.py), pads in tests/input/order:
+All of it on the Deck (build, three traces, search, link and check; pads in tests/input/order), started on the laptop in the port root of the tree:
 
-    tools/prof/reorder.sh TAG          # on the laptop, in the port root of the tree; tools/prof/reorder.sh TAG 3 goes on at step 3
+    tools/prof/reorder.sh TAG                 # the new text_order.txt is there at "ORDER READY" (build-order/TAG.log); TAG 3 goes on at step 3
+    tools/prof/reorder.sh TAG 1 OLDTAG tut    # the tutorial's trace from an earlier TAG, moved by symbol name; the other two are run
+    tools/prof/reorder.sh TAG 5               # the --keep pass and another link; TAG 6: the paired runs of old and new order
+
+A trace run stops behind its 3 traced updates; the paired runs need the whole pads. Traces and the ELF's symbols stay in ~/order-traces/TAG on the Deck.
 
 Left (Dragon Road, per update): 30k write misses on `dc_vu1` and 19k on the stack page. dc_sd_nc_PIv writes whole
 32-byte lines of VU memory in order: `movca.l` for the full lines would save the read of each line.

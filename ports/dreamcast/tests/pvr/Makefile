@@ -119,7 +119,7 @@ $(B)/obj/strm_t.o: $(ROOT)/tests/pvr/pvrtest_strm.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) -MMD -c $< -o $@
 $(B)/pvrtest_strm.elf: $(B)/obj/strm_t.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
-	kos-cc -o $@ $^ -lm
+	kos-cc -o $@ $^ -lm -Wl,--wrap=pvr_begin_queued_render
 
 # ---- present rule (pvrtest_disp.c): DISPFB rewritten with the same FBP every frame (front buffer, offscreen + copy)
 #   OUT=build-pvr/run_disp WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_disp.elf 300 'PVRDISP: done'

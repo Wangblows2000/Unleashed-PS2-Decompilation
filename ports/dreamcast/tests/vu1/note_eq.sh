@@ -18,9 +18,9 @@ neg() {    # neg NAME FILE SED
   if run $V x > $T/log 2>&1; then echo "note_eq: control '$1' passes: the test does not see it"; tail -3 $T/log; N=1; else echo "note_eq: control '$1' fails as it must"; fi
   part src/platform/dc_strip.c; }
 N=0
-neg "a change of a constant not marked" dc_vu1.c 's/dc_vu1_kgen++; dc_vu1_cnew = 1;/dc_vu1_kgen++;/;s/dc_vu1_mgen++; dc_vu1_cnew = 1;/dc_vu1_mgen++;/'
-neg "506-511 not watched" dc_vu1.c 's/(addr <= 511 \&\& last >= 506)/0/;s/(addr <= 511 \&\& last >= 496) ||//'
-neg "496-503 not watched" dc_vu1.c 's/(addr <= 511 \&\& last >= 496)/(addr <= 511 \&\& last >= 506)/'
+neg "a change of a constant not marked" dc_vu1.c 's/dc_vu1_kgen++; dc_vu1_cnew = 1;/dc_vu1_kgen++;/'
+neg "506-511 not watched" dc_vu1.c 's/(addr <= 511 \&\& last >= 496 \&\& !(addr >= 504 \&\& last <= 505))/(addr <= 503 \&\& last >= 496)/'
+neg "496-503 not watched" dc_vu1.c 's/(addr <= 511 \&\& last >= 496 \&\& !(addr >= 504 \&\& last <= 505))/(addr <= 511 \&\& last >= 506)/'
 neg "no old values kept" dc_vu1.c 's/if (dc_vu1_noted \&\& kc_hit(addr, last))/if (0)/'
 neg "old values out of order" dc_vu1.c 's/for (uint32_t i = un; i--;) {/for (uint32_t i = 0; i < un; i++) {/'
 neg "no registers before MSCNT" dc_vu1.c 's/if (pc) NOTE_SYNC();/if (0) NOTE_SYNC();/;s/if (pc) NOTE_SYNC(); else/if (pc) dc_vu1_noted = 0; else/'

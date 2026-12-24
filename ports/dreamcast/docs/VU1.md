@@ -1766,6 +1766,10 @@ nor dual issue.
   per mesh set). Radius x Gershgorin bound of the matrix stretch x 1.02 + 1e-4 (|x| + |y| + |z|).
 - Fallback to the uncut original: see the file header (projection form, orthographic, radius, primitive lists, repeat
   pass, state mismatch). Skinned 0x5233A0 / 0x52C2E0: "Skinned cull" below.
+- Since hw-prep (2026-12-24) the four rigid loops 0x523640 / 0x5327C0 / 0x532C40 / 0x52C660 are native as a whole (`mc_next`: hidden and
+  culled sets, one sphere test each, nothing written; `mc_draw`: a drawn set), the loop starts at the set the whole-object test stopped at, the
+  camera words are compared once per loop, the wraps of 0x523900 / 0x52BEB0 and the census (`mc_census`, `mc_count`) are gone, and the instanced
+  cull (0x533680 / 0x533220, below) is in GAME_WRAPS for the first time.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
   frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,
@@ -2040,7 +2044,7 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 ### Native strips (hw-strip 2026-12-22; src/platform/dc_strip.c, dc_strip_sh4.c, dc_skin_sh4.c; not bit-exact)
 Three mesh families go from the disc's records to TA vertex entries in one step: no VIF codes, no VU memory, no GIF vertices, no conversion pass.
 - Rigid, vertex colours (6acba9e3 no clip, c7a466da near clip): packets with V2-16 uvs and no alpha above 0x80 are stored as DC_NM1_TA
-  records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 28 issue cycles.
+  records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 29 / 27 cycles in the timing model.
 - Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
   vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
   bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.
@@ -2081,6 +2085,9 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   with a negative colour or a cap under 128.
 - `near_batch` first leaves out the triangles whose three vertices lie beyond one edge of the drawn area + 2 pixels (hw-sil; x < edge * w, also across
   the near plane, no division); only the vertices of the others get their entry. One such triangle between two drawn ones stays, for the strip.
+  hw-zam (2026-12-23): the tests are one loop (`dc_near_m`: a bit per vertex and edge), the entries come from the batch's own vertex loop (`S.fn`, then `light`) for
+  the range of vertices needed, and go straight into the list's chunk (`shz_memcpy32_1`, `shz_dcache_alloc_line`); only a triangle that may not fit goes through
+  `aside`. Entries as before but for the fog's rounding (one step in 6 of 96,404 entries). Test old against new: `tests/vu1/near_eq.sh`.
 - Cuts (`near_batch`, `cut`): as the game's clipper (dc_vu1_native.c c_near_isect, c_xy_isect).  First the near plane, uv and colour linear in
   space; then its window (2048 +- 2040 GS pixels) with s/w, t/w, 1/w and the colour linear on the screen; sent as its fan.  Both parts are needed:
   the GS shades linearly on the screen, the PVR in perspective, so without the window cut a ramp towards a vertex at the near plane covers the
@@ -2097,6 +2104,11 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   refuses ("depth fit / alpha"); a skinned batch that touches the near plane or the GS range ("near").
 - Differences to the kernels, whole corpora (tests/vu1/stripbench.sh with SBCMP): x y <= 0.03 px, 1 / w 2e-6, uv 0 (skinned 1/4096), colours 0 (skinned 1 of
   255); covered pixels of a 160 x 120 depth buffer: only rows an edge falls on exactly.
+  dr_bf (2026-12-24, old and new strips alike): 106 of 19,081 pixels drawn by one side only, each within 1/32 px of an edge; 68 with another colour, u or v (rgb
+  up to 13 where another triangle wins at an edge, else 3): the kernels' picture moved by at most 0.031 px has the same values. Not visible. stripbench.c prints both.
+  Limits: pixels drawn by one side only 1 / 100 of all, those 1/8 px or more from an edge 1 / 1000 (from the 4,000th on every one counts as such); colour, u, v, fog and
+  second layers 1 / 250 as before.  `stripbreak.sh` against them (2026-12-24): guard on lit_ml 24,308 of 118,478 (23,350 far from an edge), watch on lit_em_ml u 30,129 v 27,844 of
+  152,032, attr on lit_ml v 104,903 of 112,704, cap2 on `--state 3` alpha 4,188 of 4,190, late alpha 3,026 of 4,190: all FAIL; q PASS, as it must; the code itself on lit_ml 34, on lit_em_ml 49, all < 1/32 px: PASS.
 - Cycles per TA entry, cache simulator, set-up and stub gs_pvr included (285 Dragon Road meshes, 139 vertices each; sonic.sno with 28 turned bones):
   | | kernels + conversion | native | loop alone |
   |---|---|---|---|

@@ -31,8 +31,43 @@ static int refill(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, 
 static int c_play, c_held, c_in = -2, c_slots;
 static unsigned c_gets;
 int dc_cold_in_play(void) { return c_play; }
-int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { (void)eo; if (in >= 0) c_in = in; return c_held && sa == 7; }
-int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) { if (!c_held || sa != 7) return -1; memcpy(dst, file + eo, PGB); c_gets++; return 0; }
+static volatile uint32_t a_mask;         /* pages of entry 7 read ahead, in "VRAM" */
+int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { if (in >= 0) c_in = in; return sa == 7 && (c_held || (a_mask >> (eo / PGB) & 1u)); }
+/* .. and cri_adxf_dc.c for the read-on (ra_pass): off unless a_on. The drive gives 8 KiB every a_ms ms, a look at the other threads before each */
+static volatile int a_on, a_slots, a_ms = 5, a_bad, a_calls, a_hog;
+int dc_cold_playing(void) { return a_on; }
+int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
+    if (!a_on || sa != 7 || eo + PGB > FPG * PGB || a_slots <= 0 || (a_mask >> (eo / PGB) & 1u)) return 0;
+    if (!src) return 1;
+    a_bad += memcmp(src, file + eo, PGB) != 0;
+    a_mask |= 1u << (eo / PGB); a_slots--;
+    return 1;
+}
+/* a stage's list (src/mem/dc_fileorder.c): pages of entry 7, asked for or read in vain are gone from it */
+static uint8_t l_pg[8], l_gone[8]; static uint32_t l_n; static int a_seek, a_log[16], a_nlog;
+uint32_t dc_fo_n(void) { return l_n; }
+int dc_fo_find(uint32_t sa, uint32_t eo) { for (uint32_t i = 0; i < l_n; i++) if (sa == 7 && l_pg[i] == eo / PGB) return (int)i; return -1; }
+void dc_fo_asked(uint32_t sa, uint32_t eo) { const int i = dc_fo_find(sa, eo); if (i >= 0) l_gone[i] = 1; }
+int dc_fo_next(uint32_t k, uint32_t *sa, uint32_t *off) { for (uint32_t i = 0; i < l_n; i++) if (!l_gone[i] && !k--) { *sa = 7; *off = l_pg[i] * PGB + 640; return (int)i; } return -1; }
+void dc_fo_tried(int i, int ok) { if (!ok) l_gone[i] = 2; }
+int dc_fo_left(int i) { return i >= 0 && !l_gone[i]; }
+int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2, int seek) {
+    (void)sa; (void)sb;
+    a_seek = seek; if (a_nlog < 16) a_log[a_nlog++] = (int)(eoff / PGB) * 10 + seek;
+    a_calls++;
+    memset(t1, 0x55, PGB); memset(t2, 0x55, PGB);        /* both are this thread's alone */
+    for (uint32_t k = 0; k < 8; k++) {
+        if (dc_vm_ahead_pause()) return -1;
+        thd_sleep(a_ms);
+        memcpy((uint8_t *)dst + k * 8192, file + eoff + k * 8192, 8192);
+    }
+    for (uint32_t k = 0; k < PGB; k += 4096) if (((uint8_t *)t1)[k] != 0x55 || ((uint8_t *)t2)[k] != 0x55) a_bad++;
+    return 0;
+}
+static void *a_spin(void *a) { (void)a; while (a_hog) __asm__ volatile("nop"); return NULL; }   /* a game thread that never waits */
+int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst, int game) {
+    if (sa == 7 && (a_mask >> (eo / PGB) & 1u)) { memcpy(dst, file + eo, PGB); return 0; }
+    (void)game; if (!c_held || sa != 7) return -1; memcpy(dst, file + eo, PGB); c_gets++; return 0; }
 void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) { (void)sa; (void)eo; (void)src; }
 static void (*c_top)(void);              /* called inside dc_vm_vraw_grow's allocation: another thread's fault */
 void *dc_pvrmem_alloc_top(uint32_t n) { if (c_top) c_top(); return pvr_mem_malloc(n); }
@@ -1144,6 +1179,81 @@ play:;
             CHECK("raw_grow_full", !gn && n1 == RT_MAX && v1 == v0, "added %u slots %u VRAM %lu -> %lu", gn, n1, (unsigned long)v0, (unsigned long)v1);
         }
         c_play = 0; c_held = 0;
+        /* reading on: page 0 comes from the disc, the pages dropped with it follow by themselves; every frame comes back each time */
+        {
+            uint32_t ff0 = 0, t;
+            int bad = 0;
+            #define ALLDROP() do { for (uint32_t p = 0; p < FPG; p++) for (uint32_t w = 0; w < 16384; w++) wrw(VA11 + p * PGB + 4 * w, ((uint32_t *)file)[p * 16384 + w]); \
+                dc_vm_note_file(VA11, FPG * PGB, 7, 0, 0); o = irq_disable(); \
+                for (uint32_t p = 0; p < FPG; p++) if (reg[qid].apt[p]) { fpin[fidx(reg[qid].apt[p])] = 0; fdrop(fidx(reg[qid].apt[p]), 0); } \
+                tlb_flush_dyn(); irq_restore(o); a_mask = 0; a_bad = a_calls = 0; ra.n = ra.stop = ra.wait = 0; rf1 = nrefill; a_on = 1; } while (0)
+            #define SAME(p) (rdw(VA11 + (p) * PGB + 4000) == ((uint32_t *)file)[(p) * 16384 + 1000] && rdw(VA11 + (p) * PGB + 65532) == ((uint32_t *)file)[(p) * 16384 + 16383])
+            #define IDLE() do { for (t = 0; t < 300 && (ra.on || ra.t1); t++) thd_sleep(10); thd_sleep(20); } while (0)
+            #define DROPPED(n) do { unsigned c_ = 0; for (uint32_t p = 0; p < FPG; p++) c_ += fdropped(&reg[qid], p); if (c_ != (n)) bad++; } while (0)
+            c_slots = 0;
+            ALLDROP(); a_slots = 5; DROPPED(FPG); ff0 = frames_free();
+            bad += !SAME(0); IDLE();
+            CHECK("ahead_run", !bad && a_mask == 0x3Eu && ra.n == 5 && nrefill == rf1 + 1 && !a_bad && frames_free() == ff0 - 1, "bad %d mask %lx pages %lu refills %u wrong %d frames %lu -> %lu",
+                  bad, (unsigned long)a_mask, (unsigned long)ra.n, (unsigned)(nrefill - rf1), a_bad, (unsigned long)ff0, (unsigned long)frames_free());
+            for (uint32_t p = 1; p < FPG; p++) bad += !SAME(p);
+            CHECK("ahead_used", !bad && nrefill == rf1 + 1, "bad %d refills %u", bad, (unsigned)(nrefill - rf1));
+            ALLDROP(); a_slots = 2; bad += !SAME(0); IDLE();
+            CHECK("ahead_room", !bad && a_mask == 6u && a_calls == 2, "mask %lx calls %d", (unsigned long)a_mask, a_calls);
+            /* the game asks for the page being read, while another game thread never waits: the read goes on at once, no second one */
+            ALLDROP(); a_slots = 1; bad += !SAME(0);
+            for (t = 0; t < 200 && !ra.on; t++) thd_sleep(1);
+            a_hog = 1; kthread_t *hg = thd_create(0, a_spin, NULL);
+            thd_sleep(300);                              /* a page takes 40 ms when nobody else runs */
+            const uint64_t q0 = timer_ms_gettime64(); const int c0 = a_mask != 0;
+            bad += !SAME(1);
+            const uint32_t qt = (uint32_t)(timer_ms_gettime64() - q0);
+            CHECK("ahead_asked", !bad && !c0 && ra.wait == 1 && nrefill == rf1 + 1 && qt < 400 && ra_thd->real_prio >= PRIO_DEFAULT, "bad %d done before %d waits %lu refills %u %lu ms prio %d", bad, c0,
+                  (unsigned long)ra.wait, (unsigned)(nrefill - rf1), (unsigned long)qt, (int)ra_thd->real_prio);
+            /* another page: the paused run ends, both reads are right */
+            ALLDROP(); a_slots = 5; bad += !SAME(0); thd_sleep(300);
+            const uint32_t m0 = a_mask; bad += !SAME(4);
+            CHECK("ahead_paused", !bad && !m0, "bad %d mask %lx while a game thread runs", bad, (unsigned long)m0);
+            /* memory is short while a run holds its frames: it gives them back */
+            ALLDROP(); a_slots = 5; bad += !SAME(0);
+            for (t = 0; t < 200 && !ra.on; t++) thd_sleep(1);
+            const uint32_t w0 = fs.rr_wait; dc_vm_ahead_stop = 0;
+            o = irq_disable(); { uint32_t s_ = zr_squeeze(); if (s_) afree[nafree++] = s_ | 0x80000000u; } irq_restore(o);
+            const int st = dc_vm_ahead_stop != 0;
+            a_hog = 0; thd_join(hg, NULL); IDLE();
+            CHECK("ahead_short", !bad && st && !a_mask && !ra.on && !ra.t1, "bad %d stop %d mask %lx (waits %lu)", bad, st, (unsigned long)a_mask, (unsigned long)(fs.rr_wait - w0));
+            /* faults in any order against runs */
+            for (uint32_t r_ = 0; r_ < 30 && !bad; r_++) {
+                ALLDROP(); a_slots = (int)(xr() % 6); a_ms = 1 + (int)(xr() % 3);
+                for (uint32_t q = 0; q < 8; q++) { const uint32_t p = xr() % FPG; bad += !SAME(p); if (xr() & 1) thd_sleep(1 + xr() % 40); }
+                bad += a_bad;
+            }
+            /* a list: its pages in its order, no re-read before them, with the slots there are; asked for: the next one follows */
+            IDLE(); a_ms = 2;
+            #define LIST(...) do { static const uint8_t l_[] = { __VA_ARGS__ }; memcpy(l_pg, l_, sizeof l_); memset(l_gone, 0, sizeof l_gone); a_nlog = 0; l_n = sizeof l_; } while (0)
+            ALLDROP(); a_slots = 5; LIST(4, 2, 3); thd_sleep(700); IDLE();
+            CHECK("list_run", !bad && a_mask == 0x1Cu && a_nlog == 3 && a_log[0] == 42 && a_log[1] == 21 && a_log[2] % 10 < 2 && a_log[2] / 10 == 3 && nrefill == rf1 && !a_bad && frames_free() >= ff0,
+                  "bad %d mask %lx calls %d: %d %d %d refills %u wrong %d frames %lu of %lu", bad, (unsigned long)a_mask, a_nlog, a_log[0], a_log[1], a_log[2], (unsigned)(nrefill - rf1), a_bad,
+                  (unsigned long)frames_free(), (unsigned long)ff0);
+            for (uint32_t p = 2; p < 5; p++) bad += !SAME(p);
+            CHECK("list_used", !bad && nrefill == rf1, "bad %d refills %u", bad, (unsigned)(nrefill - rf1));
+            l_n = 0; ALLDROP(); a_slots = 1; LIST(5, 1); thd_sleep(700); IDLE();
+            const uint32_t m1 = a_mask; const int n1 = a_nlog;
+            bad += !SAME(5); a_slots++; thd_sleep(700); IDLE();
+            CHECK("list_room", !bad && m1 == 0x20u && n1 == 1 && a_mask == 0x22u && nrefill == rf1, "bad %d mask %lx then %lx calls %d", bad, (unsigned long)m1, (unsigned long)a_mask, n1);
+            /* a miss outside the list: the list goes on with the frames of that re-read; the next page of the entry is not in it */
+            l_n = 0; ALLDROP(); a_slots = 5; LIST(3); bad += !SAME(0); thd_sleep(700); IDLE();
+            CHECK("list_miss", !bad && a_mask == 8u && a_nlog == 1 && nrefill == rf1 + 1, "bad %d mask %lx calls %d", bad, (unsigned long)a_mask, a_nlog);
+            for (uint32_t r_ = 0; r_ < 20 && !bad; r_++) {
+                l_n = 0; ALLDROP(); a_slots = (int)(xr() % 6); a_ms = 1 + (int)(xr() % 3); LIST(4, 0, 5, 1);
+                for (uint32_t q = 0; q < 8; q++) { const uint32_t p = xr() % FPG; bad += !SAME(p); if (xr() & 1) thd_sleep(1 + xr() % 120); }
+                bad += a_bad;
+            }
+            CHECK("list_random", !bad, "bad %d", bad);
+            l_n = 0;
+            IDLE(); ALLDROP(); a_on = 0; thd_sleep(30);
+            CHECK("ahead_random", !bad && frames_free() >= ff0 && ra_thd->real_prio == PRIO_DEFAULT, "bad %d frames %lu of %lu prio %d", bad, (unsigned long)frames_free(), (unsigned long)ff0, (int)ra_thd->real_prio);
+            a_mask = 0;
+        }
     }
     printf("INFO restore: pages %lu (%lu us avg, max %lu us), prefetched %lu (%lu us avg), SP parts %lu (%lu us avg) | bg compress yielded %lu\n",
            (unsigned long)zs.restored, (unsigned long)(zs.restored ? zs.dns / 1000u / zs.restored : 0), (unsigned long)(zs.max_rest / 1000u),

@@ -125,3 +125,34 @@ uint32_t __wrap_func_00536980(uint32_t adr, uint32_t a, uint32_t qwc) {
     gp_next(c);
     return 0;
 }
+
+/* ---- Werehog radar: scissor to its window ----
+ * func_004E5E40 (ClassRadarMap's draw) calls in order the ring, func_004E4930 (only call), the streets, the icons. func_004E4930 first draws
+ * the window mask: ten quads of alpha 0, test ALWAYS, depth written, over the whole screen but for the window, so that all radar parts
+ * that follow (GEQUAL, behind it) show in the window only. On the PVR that is a whole screen of shaded translucent pixels (3 ms) in every
+ * picture with the radar (battles; a night stage hides it between them). The same cut as a GS scissor (a PVR user clip, tiles rounded outward: the mask still does the exact edge) from the mask to
+ * the end of the radar: mask and parts reach the window's tiles only; the picture is the same, nothing after the radar reads the mask's
+ * depth outside of it. Window (func_00222AB0: wide view): centre (75.1, -45) or (102.5, -49.2), half size 15.96, in GS pixels
+ * 256 + kx * x, 224 - 2.98667 * y with kx 2.56 or 1.92; two pixels of margin. The full scissor is the game's only other one: the draw
+ * environments' of the size at 0x8159BA. A register packet as func_005371C0 writes it. */
+extern uint32_t func_00222AB0(uint32_t);
+extern uint32_t __real_func_004E4930(uint32_t, uint32_t, uint32_t);
+extern uint32_t __real_func_004E5E40(uint32_t);
+static uint8_t radar_cut;
+static void gp_scissor(uint32_t x0, uint32_t x1, uint32_t y0, uint32_t y1) {
+    const uint32_t d = gp_open(GP_CTX, 0);
+    GP_W(d) = 0x8001; GP_W(d + 4) = 0x10000000u; GP_W(d + 8) = 0xE; GP_W(d + 12) = 0;
+    GP_W(d + 16) = x0 | x1 << 16; GP_W(d + 20) = y0 | y1 << 16; GP_W(d + 24) = 0x40; GP_W(d + 28) = 0;
+    __wrap_func_00537B60(GP_CTX, d + 32);
+}
+uint32_t __wrap_func_004E4930(uint32_t self, uint32_t mtx, uint32_t model) {
+    if (func_00222AB0(GP_W(0x00873080u)) & 0xFF) gp_scissor(420, 486, 321, 421);
+    else gp_scissor(405, 491, 308, 408);
+    radar_cut = 1;
+    return __real_func_004E4930(self, mtx, model);
+}
+uint32_t __wrap_func_004E5E40(uint32_t self) {
+    const uint32_t r = __real_func_004E5E40(self);
+    if (radar_cut) { radar_cut = 0; gp_scissor(0, GP_H(0x008159BAu) - 1u, 0, GP_H(0x008159BCu) - 1u); }
+    return r;
+}

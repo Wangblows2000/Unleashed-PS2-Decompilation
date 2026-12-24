@@ -92,10 +92,10 @@ static uint32_t cm_hash(const char *k, uint32_t len, uint32_t base) {
     for (uint32_t i = 0; i < len; i++) h = (h ^ (uint8_t)k[i]) * 16777619u;
     return h;
 }
-uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t size, uint32_t cmp, uint32_t t1,
-                              uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17,
-                              float f18, float f19) {
-#define REAL() __real_func_0067B5B0(key, base, n, size, cmp, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19)
+/* five arguments, as its C callers pass them: with t1..t3 declared the compiler kept a value of its own in t3's stack slot,
+ * which is the caller's memory (tools/audit/argslots.py) */
+uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t size, uint32_t cmp) {
+#define REAL() __real_func_0067B5B0(key, base, n, size, cmp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     cs.calls++;
     if (!cm_strcmp_cmp(cmp)) return REAL();
     cs.str++;
@@ -361,7 +361,9 @@ static void mm_freed(uint32_t lo, uint32_t hi) {
  * whose tree header or returned node lies inside it die. The filter first; a scan rebuilds it from the entries left. */
 extern uint32_t dc_hkachunk_live __attribute__((weak));   /* decoded animation blocks (src/platform/dc_hkachunk.c) */
 extern void dc_hkachunk_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
+extern void gs_pvr_upl_forget(uint32_t lo, uint32_t hi) __attribute__((weak));   /* known upload packets (src/pvr/gs_pvr_run.h) */
 void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
+    if (gs_pvr_upl_forget) gs_pvr_upl_forget(lo, hi);
     if (&dc_hkachunk_live && dc_hkachunk_live) dc_hkachunk_freed(lo, hi);
     if ((cm_state <= 0 && mm_state <= 0 && pk_state <= 0) || hi <= lo) return;
     cs.frees++;

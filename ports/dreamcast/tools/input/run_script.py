@@ -24,20 +24,21 @@ every scene: for a program that reads the PVR's framebuffer back, or to check th
 is 1 once per new picture, as in a full run; it compares what the pictures are made of and, while they stand still, their
 pixels (a change that shows nothing may count within 60 fields of real ones: 0-3 in 1000 on fades and black screens).
 The core writes the PNGs; last.png is read-only.
-Core: ~/Downloads/saturncast-linux-x64/flycast-keep, else flycast. Same emulated time and output, bit for bit, but finished
-blocks stay when the recompiler's 10 MB are full (98 % of all compiles made the same block again): 3-8 times faster in play,
-390 MB a run (flycast: 330). Cache model: FLYCAST_DIR=.../flycast-model-keep in place of flycast-model, 380 MB (1,600).
+Core: ~/Downloads/saturncast-linux-x64/flycast-keep2, else flycast-keep, flycast. Same emulated time and output, bit for bit, but finished
+blocks stay when the recompiler's 10 MB are full (98 % of all compiles made the same block again): several times faster in play,
+390 MB a run (flycast: 330). Cache model: FLYCAST_DIR=.../flycast-model-keep2 in place of flycast-model, 380 MB (1,600).
 
-Save states (tools/input/state.c), OFF at the moment (a mission end was not equal; STATE_TEST=1 to work on them): a run from a state equals the full run bit for bit: serial output with its fields, game
-memory, PNGs, sound, frames.csv, cache model (2026-12-23, plain and model core, two stages). A state is taken only with the
+Save states (tools/input/state.c): a run from a state equals the full run bit for bit: serial output with its fields, game
+memory, PNGs, sound, frames.csv, cache model (2026-12-24: Dragon Road, 0x3C, a mission end, a PROF disc; from the title and from play). A state is taken only with the
 same core file, disc (path, size, date), program, ELF, core options, controller and FLYCAST_GDLAT / FULLMMU / ..; else the
-run stops with the reason (--fast makes another state). It needs the cores flycast-state / flycast-model-state (--fast takes
-the -state neighbour of FLYCAST_DIR; same emulated time as the ones without: Flycast alone forgets its TLB table, the drive
+run stops with the reason (--fast makes another state). It needs flycast-keep2 / flycast-model-keep2 (older cores
+run off by some us after a restore and are refused; same emulated time as the ones without: Flycast alone forgets its TLB table, the drive
 head and what the recompiler has seen, which moves the clock from the second field on). OUT is that of a full run, with the
 old field numbers, but: audio.wav is silent and wall_ms 0 before the state; PNGs from before it are missing and one at LABEL
-itself is not right (nothing drawn yet); a `trace` the pad that made the state did not have starts at the state; no `option` step, --png-every or own VMU image (--system) before it; a FLYCAST_CACHESIM or
+itself is not right (nothing drawn yet; that field counts as 'changed' in frames.csv); a `trace` the pad that made the state did not have starts at the state; no `option` step, --png-every or own VMU image (--system) before it; a FLYCAST_CACHESIM or
 FLYCAST_PVRMS mark must come after it (--fast then does a full run). The host clock in the state is that of the run that
 made it. States: $FLYCAST_STATES (/tmp/dcport-states), 11 MB each, removed a day after their last use.
+FLYCAST_PORT_B=N puts another device into port B (libretro numbers: 3 keyboard, 2 mouse, 4 light gun).
 
 Script (one command per line, # comments; NAMES = buttons joined by + or spaces):
   wait N                        let N fields (1/59.94 s) pass
@@ -282,7 +283,7 @@ def resolve_symbols(lines, content):
         return '0x%08X' % v
     return [re.sub(r'&([A-Za-z_][A-Za-z0-9_]*)', one, l) if l.startswith('W ') else l for l in lines]
 
-ENV_ID = ('FLYCAST_GDLAT', 'FLYCAST_FULLMMU', 'FLYCAST_CODECACHE', 'FLYCAST_WGUARD', 'FLYCAST_NORENDER', 'FLYCAST_DRAW')   # they change the machine
+ENV_ID = ('FLYCAST_GDLAT', 'FLYCAST_FULLMMU', 'FLYCAST_CODECACHE', 'FLYCAST_WGUARD', 'FLYCAST_NORENDER', 'FLYCAST_DRAW', 'FLYCAST_PORT_B')   # they change the machine
 ACT = 'FBSRMUVWOX'   # compiled steps that act on the machine or on time; the others (L T P D) only look
 
 def boot_file(track):
@@ -367,7 +368,7 @@ def gpu_env():
 def emu_mem_ok(core='', keep=600):
     """Room for one more emulator (MiB): it grows to about 1.2 GB over minutes (-keep cores: 0.4 GB, 0.6 reserved), so the growth still to come of the ones
     running is reserved too. With none running the answer is always yes. (Six at once took the Deck down, 2026-12-22.)"""
-    full = lambda c: 600 if '-keep/' in c else 1250
+    full = lambda c: 600 if '-keep' in c else 1250
     late = n = 0
     for p in os.listdir('/proc'):
         if not p.isdigit(): continue
@@ -399,9 +400,6 @@ def main(argv):
         elif a in opt: opt[a] = argv[i + 1]; i += 1
         else: print('unknown option', a); return 2
         i += 1
-    if (opt['--fast'] or opt['--save-state'] or opt['--load-state']) and not os.environ.get('STATE_TEST'):
-        print('run_script: save states (--fast, --save-state, --load-state) are off: a mission end ran a few us off after a restore (2026-12-24). '
-              'Run without the option; the default core flycast-keep makes full runs fast', file=sys.stderr); return 2
     comp = Compiler()
     try: comp.file(script)
     except (ScriptError, OSError, re.error) as e: print('script error:', e); return 2
@@ -413,8 +411,7 @@ def main(argv):
     try: comp.out = resolve_symbols(comp.out, content)
     except (ScriptError, OSError) as e: print('script error:', e); return 2
     fe = os.environ.get('FLYCAST_INPUT_FE') or os.path.join(PORT, 'build-input', 'flycast-headless-state')
-    std = os.path.expanduser('~/Downloads/saturncast-linux-x64/flycast'); fdir = os.environ.get('FLYCAST_DIR') or std + '-keep' * os.path.isdir(std + '-keep')
-    if opt['--fast'] and os.path.exists(fdir.rstrip('/') + '-state/flycast_libretro.so'): fdir = fdir.rstrip('/') + '-state'
+    std = os.path.expanduser('~/Downloads/saturncast-linux-x64/flycast'); fdir = os.environ.get('FLYCAST_DIR') or next(d for d in (std + '-keep2', std + '-keep', std) if d == std or os.path.isdir(d))
     here = os.path.dirname(os.path.abspath(__file__))
     srcs = [os.path.join(here, f) for f in ('mkfrontend.py', 'input_engine.c', 'state.c')]
     if not os.path.exists(fe) or any(os.path.getmtime(x) > os.path.getmtime(fe) for x in srcs):
@@ -451,7 +448,7 @@ def main(argv):
         try:
             core = os.path.join(fdir, 'flycast_libretro.so')
             with open(core, 'rb') as f:
-                if b'DCPORT_STATE1' not in f.read(): raise ScriptError('the core in %s does not save all that its clock depends on; FLYCAST_DIR=~/Downloads/saturncast-linux-x64/flycast-state or flycast-model-state does' % fdir)
+                if b'keepInfo(block)->live' not in f.read(): raise ScriptError('save states are not exact with the core in %s; FLYCAST_DIR=~/Downloads/saturncast-linux-x64/flycast-keep2 or flycast-model-keep2' % fdir)     # (text of a check that came with the fix)
             ident = state_ident(core, content, opts, comp.device, env)
             vmu = os.path.exists(os.path.join(sysdir, 'dc', 'vmu_save_A1.bin'))
             def label_step(label):

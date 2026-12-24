@@ -433,6 +433,21 @@ Calls an update, Dragon Road / night / tutorial: func_001F7B00 633 / 460 / 240 -
 205 / 213 / 104 -> 0, func_001F3360 (ray filter thunk) 142 / 328 / 155 -> 0. The gain of the shortcuts alone was not measured apart.
 Memory: KOS low water 81 -> 78 KiB. Default dev build (PROF=0) pads Dragon Road, night 0x3C, tutorial: PASS, no PVR-GUARD, FAULT or HANG. Not run on a console.
 
+## File pages before load code and the next tier in L2 (hw-fkrank; BENCH=1 PROF=0, drive model on, frame skip off): mixed, not merged
+Two disc orders per side, one run each (the emulator is deterministic: the same disc again gives the same figures). Sample 1 on hw-c16 859a18670 (stages 0x4E, 0x18, trace lines in),
+sample 2 on 106d1decc (0x18, 0x48, 0x4E). Re-reads, drive and worst are ms in the 30 s of play; re-reads and drive only from updates over 200 ms.
+| stage | sample | average update | re-reads | drive | worst update | code pages from the disc |
+|---|---|---|---|---|---|---|
+| night 0x4E | 1 | 154 -> 152 | 1653 -> 1366 | 1730 -> 1931 | 740 -> 713 | 0 -> 0 |
+| night 0x4E | 2 | 132 -> 125 | 1764 -> 1173 | 1795 -> 1155 | 775 -> 689 | 0 -> 0 |
+| Dragon Road 0x18 | 1 | 91 -> 90 | 1395 -> 824 | 1303 -> 778 | 1001 -> 467 | 0 -> 0 |
+| Dragon Road 0x18 | 2 | **85 -> 88** | **1226 -> 1535** | **1106 -> 1715** | 382 -> 433 | **0 -> 1** (page 22, next tier) |
+| night 0x48 | 2 | 44 -> 44 | 358 -> 173 | 339 -> 166 | 222 -> 209 | 0 -> 0 |
+
+The page lost in Dragon Road is one the second rule (FK_MANY: after 4 file pages asked for, the load's file pages before the next tier) ranks lower. The first rule alone (l2_phase: periods
+cleared at a load and at a play start) was not measured apart. Both rows are the version before the review: there a first miss already ranked as asked for, which costs the
+next tier its slots too (MEMORY_FIT.md 20.8); the corrected version is host tested only. 0 PVR-GUARD, FAULT, HANG. Not run on a console.
+
 ## Function order for the console disc tree (hw-order-d16 on hw-c16 45c730a86; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | old order (median) | new order (median) | change | compared |
 |---|---|---|---|---|
@@ -579,6 +594,13 @@ Merged with hw-c16 843787c2e (a85e8abc5, default build, Deck): story_tutorial_cl
 After the review (ecef84f9b; GD-ROM latency model, one run each, Deck, against hw-c16 843787c2e): the watchdog's limit in the teardown update is 60 s (printed with
 `cold: stage left`). Stage ends, updates of 1 s or more: 0x1E -> 0x24 3403 + 2166 -> 3102 + 2200 ms, 0x24 -> 0x2A 2262 + 1972 -> 1765 + 2142. Two misses with respawn on 0x24:
 play after the first respawn read 3 -> 1 code pages from the disc, 4 -> 4 file pages, no overlay page in either; no read-ahead while the miss is on screen.
+
+Timing model, FPU stages corrected (2026-12-23; second plugin ~/src/flycast-cachesim-f3, in use from the final tree on; figures up to then are the old model's).
+SH-4 core architecture manual (ADCS 7182230F) table 76: no. 186 FDIV.S holds stage F3 for 10 cycles and F1 for one at its end, no. 191 FSQRT.S 9 and one, no. 187
+FLOAT FPUL,FRn F1 for 2; the old model stopped every FPU instruction for the 10 / 9 cycles and had no lock for FLOAT. The recorded instruction traces of hw-top's ht0
+runs (2-3 updates a scene) through both models, i.e. the same instructions; ms an update at 200 MHz, issue + latency, old -> new: DR 49.33 -> 49.18, EGB 47.76 -> 47.81,
+CHN 46.87 -> 46.82, TUT 32.35 -> 32.31. By function: dc_skin_p -0.03..-0.09, cut -0.02..-0.03, dc_strip_n / _f +0.04..+0.17 (two FLOATs a vertex). Not on a console yet:
+the bench disc's line `fpu/10` (docs/HW_DIAG.md) tests the FDIV / FSQRT half.
 
 Not taken: SH-4 assembly for the inner loop of tz_pass (ta_pass.h) and the tile box of ta_opb_est (pvr_ta.c), 204 bytes smaller together, output bit-equal
 on the host and in Flycast. Dragon Road, both loops written over the old ones in one linked disc (same layout), simulator, 150 updates, ab.py --state, 146 pairs:

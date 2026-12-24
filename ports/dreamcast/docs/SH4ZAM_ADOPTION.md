@@ -120,3 +120,60 @@ Batch gate (lead): DR, stage 0x12, VMU save->reload, title_bgm.
 | shz_memcpy goes straight to memcpy128 | It uses memcpy32 for the leading lines, then memcpy128 descending |
 | Scout wrapper ram() accepts the hot sites | It rejected P0 window VAs (0x008b4f00): fixed in the predicate above |
 | gdi_zam/gdi_zbase are ready for A/B | They are build-sh4/v48 images, older than b49d: rebuild |
+
+## Survey 2026-12-23 (timing model of the retail console, ms an update: DR / EGB / CHN / TUT)
+Where the time is: all FP arithmetic of an update is 5-6 ms and every vertex loop already uses FTRV; cache misses are ~45 of ~95 ms. What the
+library can still give is mostly its way of moving and ordering data (MOVCA.L, SZ = 1 copies, loads under the latency), not its formulas.
+Savings below are the estimates of the survey; results under the table.
+
+| # | place | now | estimate | exact? |
+|---|---|---|---|---|
+| 1 | dc_strip.c near_batch + cut: masks in one asm loop, entries straight into the TA chunk (shz_memcpy32_1, shz_dcache_alloc_line) | 4.2 / 6.9 / 4.6 / 4.8 | -1.0 / -1.6 / -1.1 / -1.1 | drawing only, bounds in tests/vu1/near_eq.c |
+| 2 | src/pvr ta_pass.h tz_pass, pvr_ta.c ta_opb_est (src/pvr owner: measured, no gain, not taken, PERF_LEDGER.md) | | -0.9 / -1.6 / -0.9 / -0.4 | |
+| 3 | (dropped) dc_strip.c planes: FSRRA for 8-10 FSQRT a packet, only with a proof that no strip drawn today is dropped | 1.3 / 1.1 / 1.0 / 0.5 | -0.3 / -0.3 / -0.25 / -0.1 | culling |
+| 4 | dc_skin_sh4.c dc_skin_p, dc_skin_c: order | | -0.3 each | yes |
+| 5 | dc_strip.c tests(): next plane loaded under the FIPR | | -0.25 / -0.3 / -0.25 / -0.15 | yes |
+
+Results, items 1, 4, 5 and the vertex loops dc_strip_f / _n put in order for the manual's FLOAT lock (hw-zam).  Cycles a TA entry, whole bench
+(tests/vu1/stripbench.sh in the cache simulator with the corrected FPU stages; g0 g1 h1 j0: stage meshes with the camera inside):
+
+| corpus | g0 | g1 | h1 | j0 | lit | skinned |
+|---|---|---|---|---|---|---|
+| before | 599 | 559 | 747 | 424 | 334 | 240 |
+| after | 527 | 485 * | 682 | 346 | 295 | 234 |
+
+(* before the last fix of the vertex loops.)  A run holds a broken number of rounds: +- 3 %.
+
+In a scene (Deck, 780beb498 against ac97e71be, tools/prof/ab.py --state, timing model with the old FPU stages; ms an update, median of the pairs):
+
+| scene | pairs | game thread | busy | issue | latency | I-cache | D-cache |
+|---|---|---|---|---|---|---|---|
+| Dragon Road | 278 of 279 | -3.03 +-0.07 (mean -1.93 +-0.74) | -2.98 | -0.33 | -0.40 | -0.78 | -1.55 |
+| EGB | 146 of 146 | -3.03 +-0.03 (mean -3.07 +-0.18) | -3.31 | -0.28 | -0.57 | -0.95 | -1.53 |
+
+- Count on 1.7 - 2.1 ms of it: dc_strip*, dc_skin*, near_batch, cut and dc_near_m together 11.50 -> 9.44 (Dragon Road) and 13.84 -> 12.19 (EGB, both means of the run).  The
+  rest is code nobody changed (-2.7 / -1.7): another layout, which the next text order can take back; only the chunk copy that is gone (shz_memcpy128 -0.16 / -0.25) is real.
+- near_batch + dc_near_m + putp: 3.17 -> 1.92 in EGB.  Part of that work went to the vertex loops, which near_batch now calls: 16,541 -> 18,540 vertices an update.
+- The old model has no FLOAT lock, so it shows the reordered vertex loops 3 cycles a vertex slower where the manual gives 2 - 3 less.  The new build in EGB on the
+  corrected stages (fast emulator, ~/src/flycast-cachesim-f3/keep-lr): game thread 0.54 ms less than on the old ones, dc_strip_n 33.1 -> 29.2 cycles a vertex (issue + latency; the old loop
+  30.0 on the old stages, more on the corrected ones), dc_skin_p -0.11 ms.  The base was not run on them.
+- Item 1: near_batch + cut + dc_near_m 154 -> ~105 cycles an entry (g0).  The entry loop now writes to the chunk, so its cache misses count there, not in the copy.
+- Item 4: dc_skin_p 45 -> 32 and dc_skin_c 25 -> 13.5 cycles a vertex in the pipeline alone; with the cache 52 -> 48 and 28 -> 23: latency
+  -12 and -10, but cache stalls +7 and +5.  dc_skin_n: 25 -> 21 possible, 0.07 ms, not done.
+- Item 3 dropped: the FSQRTs cost 0.05 - 0.25 ms of latency; not worth a culling proof.
+- Bytes of code (-O2): near_batch 1484 -> 1396, cut 1936 -> 1504, new spill 152, putp 124, dc_near_m 256; dc_strip_run (with tests()) 4072 -> 4112; skin and vertex
+  loops the same.  .bss -1352.
+- Same results: tests/vu1/near_eq.sh, old code against new on the SH-4 under both roundings, with and without a 10 kHz interrupt that uses the FP banks and purges
+  the cache: sphere tests, skin and vertex loops bit for bit; near-plane entries bit for bit but the fog byte, one step in 6 of 96,404 (drawing only).
+- Room: a cut triangle has at most 19 points (a plane leaves at most 3 n / 2 of n, whatever the coordinates and the rounding), 35 entries; `cut` counts its fan
+  before it writes and goes to `aside` when that does not fit into the chunk.  A batch stays within NEAR_MAX (12 entries a triangle, a convex cut's most): a fan
+  over that uses what the triangles before it left, or is not drawn.  9 and 10 points came only rounded to nearest, at the window's corners; rounded toward zero
+  (the game) 8 at most in 9 x 10^8 random cuts there.
+- MOVCA.L must be the first store to its line (a store in front is lost if the line leaves the cache in between): tools/movca_order.py checks our objects
+  before each link (build/movca.ok keeps the contents found good).  Flycast has no operand cache; that the lines come out whole under interrupts is for a console to show.
+- dc_skin_p reads 8 bytes past the last record, as before the reordering.
+
+Rejected: Matrix4_Multiply 0.1 (game state, exact only); mc_planes 0.15; memcpy size floors 0.05; the P0 guard of dc_memfast.h stays (PREF
+on a UTLB miss does nothing, so the copy would only lose its prefetch, but MOVCA.L does fault); FIPR / FTRV / FSRRA / FSCA in physics,
+collision, scripts and animation the game reads: not exact.  Left out because the direct draw path (docs/DIRECT_DRAW.md) removes them:
+nm_skin, mpg, VIF, nc_init, the packet builders.

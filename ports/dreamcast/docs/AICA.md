@@ -100,6 +100,9 @@ level pumping; stage AIX music and movie audio fine.
   carry `expect_absent "AST-GUARD:"`). Stream reads (ADXF_DcReadSync) go to the front of the disc queue; a start kept
   paused tops its ring up to 6 blocks before key-on. ENVX "ended" (latched, frees the voice) is confirmed by a settled
   read. aica_sd_init clears the DSP program and the 16 DSP effect returns (boot-ROM state; the port uses no DSP).
+* **When a position is read** (`pos_due`, aica_ast.c): only where the fastest cursor accepted could be within one block of the end of the written
+  data, has freed a block of the ring or reached the end of the stream, and every 100 ms for the rate lock; not at every vblank and twice a
+  poll. 160 -> 14-25 reads a second per stream, same end times and refill lead (`tests/aica/host_ast_pos.sh`: drive stalls, late polls, pauses).
 * **Flycast models**: `poke &aica_sd_sim_mon_lag 1` (monitor shows the previous channel for 23 us after a change:
   tests/aica/hw_mon_lag.pad); `poke &dc_disc_sim_seek_us / &dc_disc_sim_kbps` (GD-ROM seek + rate:
   tests/aica/hw_disc_bgm.pad). The `AICA-AST: close` line counts parks, overruns, rereads, readings behind the last.
