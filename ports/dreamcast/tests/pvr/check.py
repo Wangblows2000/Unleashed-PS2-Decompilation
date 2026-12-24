@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Pixel probes for the pvrtest scene (tests/pvr/pvrtest.c draw_scene), 640x480 framebuffer capture.
 
-Usage: check.py build-pvr/run/last.png      -> one line per check, exit 1 on any failure.
+Usage: check.py build-pvr/run/last.png [flush]     -> one line per check, exit 1 on any failure.
+flush (pvrtest_flush.elf): without the destination alpha checks: a cut between the two layers loses it (docs/PVR.md "Two-layer materials").
 GS 640x448 maps to PVR 640x480: each test cell is 160x160 in the capture. Colours are RGB565 (max 248/252).
 Values were pinned from a visually verified capture; each check states what a correct render shows.
 """
@@ -56,6 +57,9 @@ def main():
         ('(3,0) T8 + 256-colour CLUT: rainbow (>= 6 hue bins)', hue_bins(region(im, 490, 10, 630, 150)) >= 6),
         ('(0,1) T4 + 16-colour CLUT: red / orange / purple cells', is_red(P((32, 187))) and is_orange(P((68, 187))) and near(P((32, 292)), (128, 0, 248))),
         ('(1,1) blends: 50% red, additive red, 50% green, additive green', near(P((195, 190)), (176, 40, 40)) and near(P((195, 240)), (248, 132, 136)) and near(P((270, 190)), (80, 212, 80)) and is_white(P((270, 240)))),
+        # GS Y 157.3..197.3 and 253.3..293.3 -> PVR 168.6..211.4 and 271.4..314.3
+        ('(1,1) two layers: second context, destination alpha: green disc in red', is_green(P((310, 190))) and is_red(P((303, 170))) and is_red(P((316, 209)))),
+        ('(1,1) two layers over a translucent sprite: the same', is_green(P((310, 293))) and is_red(P((303, 273))) and is_red(P((316, 312)))),
         ('(2,1) alpha test GEQUAL: green disc on blue', is_green(P((400, 240))) and is_blue(P((340, 180)))),
         # planes cross at the cell centre (x = 560): checker (white present) left of it, plain orange right of it
         ('(3,1) depth calibration: STQ checker left half, non-STQ orange right half', frac(region(im, 490, 175, 552, 310), is_white) > 0.2
@@ -72,6 +76,8 @@ def main():
          and frac(region(im, 180, 432, 220, 460), lambda c: c[1] > c[0] + 40 and c[1] > c[2] + 40) > 0.8),
         ('(1,2) TEST.ZTE 0 writes no Z: GEQUAL sprite behind its Z drawn', is_red(P((250, 424))) and frac(region(im, 260, 432, 300, 460), is_green) > 0.8),
     ]
+    if sys.argv[2:] == ['flush']:
+        checks = [c for c in checks if 'two layers' not in c[0]]
     bad = 0
     for name, ok in checks:
         print('%s %s' % ('PASS' if ok else 'FAIL', name))

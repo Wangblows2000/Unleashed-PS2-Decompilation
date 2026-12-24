@@ -263,6 +263,19 @@ buffers (ANON paging) and VRAM load CPU. Policy (`pvrtex.DIET`, power-of-two PVR
   identity / views / src offsets / span unchanged, UI never reduced, shifts as `diet_shift`, PSNR vs the box-filtered
   full decode, binary alpha kept, leaf never grows). Run metrics: `tests/pvr/tex_metrics.py RUN_DIR...`.
 
+## Two-layer materials (hw-upl 2026-12-24)
+
+An NN material with flag 0x800 draws its mesh twice, the second time with the registers of context 2 (TEX0_2, ALPHA_2, TEST_2, ZBUF_2). The context comes from
+PRMODE (PRMODECONT 0), written before each layer, not from the GIF tag's PRIM: `build_full` takes CTXT from the same register as the other attributes
+(`cur.ctx`). Until 2026-12-24 it took PRIM's, so every second layer was drawn with the first one's texture and blend, since the first version of the backend.
+In the disc's 2,994 distinct models 47 distinct material states are of this kind:
+- 24 (Werehog enemies): layer 1 the diffuse, ALPHA A8 (Cs x FIX, FIX 0x80 = Cs), TEST without alpha test; layer 2 the environment map, ALPHA 11 = Cs (1 - Ad) + Cd Ad. The
+  diffuse's texture alpha is the mask: 0 where the map covers it, and there its colours are filler (cyan, magenta). On the PVR layer 1 is ONE / ZERO with its
+  texture alpha on, so the tile buffer holds Ad, and layer 2 INVDESTALPHA / DESTALPHA at the same depth (GEQUAL), both in the TR list in GS order (no autosort). Not in the OP
+  list, though opaque: a translucent draw sent before the enemy and in front of it would then come between the two layers and change Ad.
+- 23: a second layer added or blended by its own alpha (As).
+A first layer with FIX other than 0x80 (no such material on the disc) would leave FIX as Ad: not exact. Console check pending: destination alpha blending (pvrtest, right edge of cell (1,1)).
+
 ## Graphics policy (fixed decisions, `src/pvr/dc_gfx_policy.h`)
 Central, fixed draw decisions (no run-time or build switches; the original paths are gone). One decision point per category; nothing touches collision, physics, gameplay logic or hit detection. Active: blob shadows, no post-processing, particle cap 64 with thinning, decoration draw cull, draw distance x0.75 (far clip, NN object cull, fog), and frame skip (`dc_fskip_mode`: Auto default / Off / 2..16; a skipped frame runs the update and drops its draws and scenes; options-menu row, src/platform/dc_fskip_menu.c). Report: `GFX:` lines after each `GS-PVR:` report (decisions; displayer draws; owner-class histogram `vptr:draws`).
 
@@ -307,7 +320,7 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | GS upload source lifetime (GS keeps its copy) | native-leaf uploads load their VRAM texture / copy their CLUT at transfer time; freed when a later upload or render target overwrites the GS blocks (the game's only texture release); a re-upload of the same record within the next frame reuses the VRAM (no load) | VRAM, malloc (CLUT) | done (test) | live GS copies are not evictable (like GS memory, bounded by the game's GS use); parked copies are | `pvrtest_inl` row C (staging buffer overwritten before the draw); lifetime run: release -> free VRAM back to baseline, reuse 16/16 in place and on swap |
 | CLUT bank management | 64 units of 16 keyed by CLUT record identity (shared across CBPs/re-uploads); reuse after retirement, else steal a unit unused by the current frame (counted), else drop (counted) | palette RAM | done | stolen unit may show in an in-flight frame; T8 never uses palette RAM | pressure run: 0 steals, 0 full, 12/12 |
 | GS memory (4 MiB) | texture VRAM budget + LRU eviction of re-creatable views whose frames retired; frees deferred until retirement | 8 MiB VRAM | done | budget is soft: textures still used by unretired frames are kept | pressure run: 252 evictions, 12/12 |
-| ALPHA blend | Cs/Cd/0 x As/Ad/FIX -> PVR src/dst factors | TSP blend | partial | subtractive and other combinations approximated (SRCALPHA/INVSRCALPHA, warned); Ad treated as 1; no overbright | cell (1,1) |
+| ALPHA blend | Cs/Cd/0 x As/Ad/FIX -> PVR src/dst factors | TSP blend | partial | subtractive and other combinations approximated (SRCALPHA/INVSRCALPHA, warned); no overbright. Ad = destination alpha (tile buffer; 1 for a PSMCT24 target; lost over a mid-frame cut: the copied background has alpha 1), FIX 0x80 = 1 ("Two-layer materials") | cell (1,1) |
 | Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80, blend always SRCALPHA / INVSRCALPHA (hw-order 2026-12-22; was ONE / ZERO without GS blending) | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80; Flycast discards failing texels with any pair, so the pair is checked by the PVR-GUARD line, console check pending | cell (2,1); `pvrtest_strm` case 21 |
 | Fog (FGE) | vertex fog via offset colour alpha | TSP vertex fog | partial | fog table not programmed from FOGCOL yet | not tested |
 | Scissor | PVR user clip (32 px tiles, rounded outward) | TA user clip | partial | tile granular | cells clip correctly; no finer test. Changes: `clip_to` (chip bug 18) |
