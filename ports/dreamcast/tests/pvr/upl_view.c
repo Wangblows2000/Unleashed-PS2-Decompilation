@@ -140,25 +140,26 @@ static void m_cut(uint32_t a,uint32_t b,int start){ int n=0; for(int i=0;i<nm;i+
 static struct { uint8_t *p; uint32_t n,fr; } fl[4096]; static int nfl; static unsigned early;
 static void inflight_free(uint8_t *p,uint32_t n){ uint32_t r=retired(); for(int i=0;i<nfl;i++) if(fl[i].fr>r&&fl[i].p<p+n&&p<fl[i].p+fl[i].n){ if(!S.zq_force) die("VRAM of a frame in flight freed"); early++; } }
 static int m_at(uint32_t b){ for(int i=0;i<nm;i++) if(M[i].b0<=b&&b<M[i].b1) return i; return -1; }
-#ifndef FORGET   /* -D'FORGET(a,b)=': the table is not told: must fail (reword) */
-#define FORGET(a,b) do { const uint32_t p2=rnd(2)<<31; gs_pvr_upl_forget((a)|p2,(b)|p2); } while(0)   /* by P0 or P1 address */
+/* -DKEEP_MARK: a packet written anew keeps the mark in its first tag (the game's writers clear it): must fail (reword) */
+#ifdef KEEP_MARK
+#define MARK(w) (w)[1]
+#else
+#define MARK(w) 0
 #endif
-static void build(asset *X,int a,int p,int told){ uint32_t *w=X->pkt[p]; int xp=(a+p)&1;   /* told 0: into memory freed before */
-  for(int i=0;i<X->ntr;i++){ uint32_t x=xp&&!i; memset(w,0,32*4); w[0]=0x10000005+x; w[3]=0x51000005+x; w[4]=3+x; w[5]=0x10000000; w[6]=0xE; w[9]=X->pd[p][i]|1u<<16|(uint32_t)X->psm[i]<<24; w[10]=0x50; uint32_t *z=w+12; if(x){ z[2]=0x51; z+=4; } z[0]=X->rrw[i]; z[1]=X->rrh[i]; z[2]=0x52; z[6]=0x53; z[8]=X->nl[i]|0x8000; z[9]=0x08000000; z[12]=0x30000000|X->nl[i]; z[13]=(uint32_t)(uintptr_t)(X->leaf+(i&&X->other>>p&1?8192:X->off[i])); z[15]=0x51000000|X->nl[i]; w=z+16; }
-  w[0]=0x60000000;w[1]=w[2]=w[3]=0; X->built|=1<<p; if(told) FORGET((uint32_t)(uintptr_t)X->pkt[p],(uint32_t)(uintptr_t)(w+4)); }
+static void build(asset *X,int a,int p){ uint32_t *w=X->pkt[p]; const uint32_t mark=MARK(w); int xp=(a+p)&1;
+  for(int i=0;i<X->ntr;i++){ uint32_t x=xp&&!i; memset(w,0,32*4); if(!i) w[1]=mark; w[0]=0x10000005+x; w[3]=0x51000005+x; w[4]=3+x; w[5]=0x10000000; w[6]=0xE; w[9]=X->pd[p][i]|1u<<16|(uint32_t)X->psm[i]<<24; w[10]=0x50; uint32_t *z=w+12; if(x){ z[2]=0x51; z+=4; } z[0]=X->rrw[i]; z[1]=X->rrh[i]; z[2]=0x52; z[6]=0x53; z[8]=X->nl[i]|0x8000; z[9]=0x08000000; z[12]=0x30000000|X->nl[i]; z[13]=(uint32_t)(uintptr_t)(X->leaf+(i&&X->other>>p&1?8192:X->off[i])); z[15]=0x51000000|X->nl[i]; w=z+16; }
+  w[0]=0x60000000;w[1]=w[2]=w[3]=0; X->built|=1<<p; }
 /* what the game does to packets: written when the asset's list is made, over memory freed (another list's) or its own, then only
  * their destination addresses are patched (func_00539180: no notice) */
 static void lists(int a){ int b=rnd(NA); asset*X=&A[a],*Y=&A[b];
   if(rnd(2)){ for(int p=0;p<8;p++){ uint32_t*t=X->pkt[p]; X->pkt[p]=Y->pkt[p]; Y->pkt[p]=t; }
-    if(rnd(2)) for(int p=0;p<8;p++){ FORGET((uint32_t)(uintptr_t)X->pkt[p],(uint32_t)(uintptr_t)(X->pkt[p]+80)); FORGET((uint32_t)(uintptr_t)Y->pkt[p],(uint32_t)(uintptr_t)(Y->pkt[p]+80)); }
-    else { FORGET((uint32_t)(uintptr_t)(X->pkt[0]<Y->pkt[0]?X->pkt[0]:Y->pkt[0]),(uint32_t)(uintptr_t)((X->pkt[7]>Y->pkt[7]?X->pkt[7]:Y->pkt[7])+80)); }
-    for(int p=0;p<8;p++){ build(X,a,p,0); build(Y,b,p,0); } }
+    for(int p=0;p<8;p++){ build(X,a,p); build(Y,b,p); } }
   X->built=0; }
 /* a packet written again in place where a known one is not read: another source for its second transfer */
-static void reword(int a,int p){ asset*X=&A[a]; if(X->ntr==2&&X->built>>p&1){ X->other^=1<<p; build(X,a,p,1); } }
+static void reword(int a,int p){ asset*X=&A[a]; if(X->ntr==2&&X->built>>p&1){ X->other^=1<<p; build(X,a,p); } }
 static void patch(int a,int p){ asset*X=&A[a]; int d=0x1000+(int)rnd(10)*24+(int)rnd(9)-X->pd[p][0]; uint32_t*q=X->pkt[p]; if(!(X->built>>p&1)||(X->ntr==2&&(X->pd[p][1]+d<0x1000||X->pd[p][1]+d>0x1100))) return;
   for(int i=0;i<X->ntr;i++){ X->pd[p][i]+=d; q[9]+=d; q+=28+((q[0]&2)<<1); } }
-static void packet(int a,int p){ asset*X=&A[a]; if(!(X->built>>p&1)) build(X,a,p,1);
+static void packet(int a,int p){ asset*X=&A[a]; if(!(X->built>>p&1)) build(X,a,p);
   uint32_t *q=X->pkt[p]; int xp=(a+p)&1; npk_++;
   uint32_t n=rnd(12)?gs_pvr_upl_run(q):0; nrun+=n!=0;
   if(!n) for(int i=0;i<X->ntr;i++){ uint32_t x=xp&&!i; dc_gs_gif_stream((uint64_t*)(q+4),5+x); q+=24+4*x; dc_gs_gif_stream((uint64_t*)(uintptr_t)q[1],X->nl[i]); q+=4; }
@@ -218,5 +219,5 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
 #ifdef GS_PVR_RUN_CHECK
   printf("self-check: %u packets, %u views, %u differences | ",ck.run,ck.view,ck.bad); if(ck.bad) nwrong++;
 #endif
-  printf("%d draws: %d as expected, %d with nothing to draw, %d short of a table | %d packets, %d whole, %u known by address (%u forgotten, %u differ), %u moved, %u woken, %u learned | views peak %u: %s\n",
-         ndraw,nok,nneg,nmiss,npk_,nrun,rc_s.known,rc_s.kdrop,rc_s.kbad,rc_s.move,rc_s.wake,rc_s.no,view_peak,nwrong||rc_s.kbad?"WRONG":"equal"); return nwrong||rc_s.kbad; }
+  printf("%d draws: %d as expected, %d with nothing to draw, %d short of a table | %d packets, %d whole, %u known (%u differ), %u moved, %u woken, %u learned | views peak %u: %s\n",
+         ndraw,nok,nneg,nmiss,npk_,nrun,rc_s.known,rc_s.kbad,rc_s.move,rc_s.wake,rc_s.no,view_peak,nwrong||rc_s.kbad?"WRONG":"equal"); return nwrong||rc_s.kbad; }
