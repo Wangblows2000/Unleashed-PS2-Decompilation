@@ -54,16 +54,16 @@ static uint32_t note_lost;                             /* asked for after its co
 static struct { uint32_t n, a[NOTE_UNDO]; dc_vq_t q[NOTE_UNDO]; } nu;
 static void note_run(void);
 #define NOTE_SYNC() do { if (__builtin_expect(dc_vu1_noted != 0, 0)) note_run(); } while (0)
-/* what an UNPACK to [addr, last] renews: 218-220, 506-511, 730-731, 1008-: constants of every program; 496-503: the material's colours, which only the lit
+/* what an UNPACK to [addr, last] renews: 218-221 (221: the inits write it), 506-511, 730-731, 1008-: constants of every program; 496-503: the material's colours, which only the lit
  * strips read (and the inits, dc_vu1n_init_same): a generation of their own.  (504-505: the PRMODE packet) */
 uint32_t dc_vu1_mgen;
 static inline __attribute__((always_inline)) void const_new(void) { dc_vu1_kgen++; dc_vu1_cnew = 1; }
 static inline __attribute__((always_inline)) uint32_t kc_hit(const uint32_t addr, const uint32_t last) {
-    return last >= 218 && (addr <= 220 || (addr <= 511 && last >= 496) || (addr <= 731 && last >= 730) || last >= 1008);
+    return last >= 218 && (addr <= 221 || (addr <= 511 && last >= 496) || (addr <= 731 && last >= 730) || last >= 1008);
 }
 static inline __attribute__((always_inline)) void kc_gen(const uint32_t addr, const uint32_t last) {
     if (last < 218) return;
-    if (addr <= 220 || (addr <= 511 && last >= 506) || (addr <= 731 && last >= 730) || last >= 1008) const_new();
+    if (addr <= 221 || (addr <= 511 && last >= 506) || (addr <= 731 && last >= 730) || last >= 1008) const_new();
     if (addr <= 503 && last >= 496) { dc_vu1_mgen++; dc_vu1_cnew = 1; }
 }
 /* before an UNPACK's writes: a noted init has read what they replace */
