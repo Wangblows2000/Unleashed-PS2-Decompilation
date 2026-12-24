@@ -1,5 +1,8 @@
 # BENCH=1 disc with any stage list, no step limit per stage (a thrashing stage needs more than the 2-minute cap of one
 # wait_serial): run with --until-serial "BENCH| DONE"; the result is the BENCH| lines of serial.txt.
+# Render targets written to VRAM, as the console does: the PASS2 row reads them (without it: "PASS2 no answer").
+option reicast_enable_rttb=enabled
+expect /BENCH[|] PASS2 ok/
 expect_absent /^FAULT:/
 expect_absent /^GAME: MISSING/
 expect_absent "UNLEASHED-DC: exit -> halted"

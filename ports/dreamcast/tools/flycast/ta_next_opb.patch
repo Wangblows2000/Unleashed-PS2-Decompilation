@@ -1,0 +1,79 @@
+dcport: TA_NEXT_OPB advances as on the chip and object pointers past TA_OL_LIMIT are reported on stderr. Apply to core/hw/pvr/ta.cpp of the
+cachesim core. Without it the register stands still: opb checks read every entry (profiles too high) and overflows are not seen.
+
+--- a/core/hw/pvr/ta.cpp
++++ b/core/hw/pvr/ta.cpp
+@@ -503,8 +503,10 @@
+ 		}
+ }
+ 
++namespace opbm { static void init(bool cont); }
+ void ta_vtx_ListInit(bool continuation)
+ {
++	opbm::init(continuation);
+ 	if (!continuation)
+ 		taRenderPass = 0;
+ 	else
+@@ -524,6 +526,54 @@
+ 	ta_cur_state = TAS_NS;
+ }
+ 
++// dcport: object pointers the TA stores, per tile and list, and the overflow blocks they take: TA_NEXT_OPB advances as on the chip
++// (blocks of the list's size from TA_ALLOC_CTRL: size - 1 pointers and the link). An object: up to 1, 2, 4 or 6 triangles of a strip, the
++// tiles of its box inside the global and the user clip.
++#include <cstdio>
++#include <cmath>
++namespace opbm {
++static u16 cnt[5][32 * 64]; static int list = -1, nv, ut, umax = 6, clip, cl[4] = { 0, 0, 63, 31 }; static float x0, y0, x1, y1, px[2], py[2]; static u32 over;
++static void init(bool cont) { memset(cnt, 0, sizeof cnt); list = -1; nv = ut = 0; if (!cont) over = 0; }
++static void unit() {
++	if (!ut) return;
++	ut = 0;
++	int a = (int)std::floor(x0 / 32), b = (int)std::floor(y0 / 32), c = (int)std::floor(x1 / 32), d = (int)std::floor(y1 / 32);
++	const int mx = (int)(PvrReg(0x13C, u32) & 63), my = (int)(PvrReg(0x13C, u32) >> 16 & 15);
++	int r[4] = { 0, 0, mx, my };
++	if (clip == 2) { r[0] = std::max(r[0], cl[0]); r[1] = std::max(r[1], cl[1]); r[2] = std::min(r[2], cl[2]); r[3] = std::min(r[3], cl[3]); }
++	a = std::max(a, r[0]); b = std::max(b, r[1]); c = std::min(c, r[2]); d = std::min(d, r[3]);
++	const u32 sz = PvrReg(0x140, u32) >> (4 * list) & 3;
++	if (!sz) return;
++	const u32 B = 4u << sz;
++	for (int y = b; y <= d; y++) for (int x = a; x <= c; x++) {
++		const u32 n = ++cnt[list][64 * y + x];
++		if (n >= B && (n - B) % (B - 1) == 0) {
++			if (TA_NEXT_OPB + 4 * B > PvrReg(0x12C, u32) && !over++) fprintf(stderr, "TA: object pointers past TA_OL_LIMIT %x\n", PvrReg(0x12C, u32));
++			TA_NEXT_OPB += 4 * B;
++		}
++	}
++}
++static void entry(const u32 *e) {
++	const u32 t = e[0] >> 29; const float *f = (const float *)e;
++	if (t == 7 && list >= 0) {
++		const float x = f[1], y = f[2];
++		if (!nv) { x0 = x1 = x; y0 = y1 = y; }
++		else {
++			if (ut >= umax) { unit(); x0 = std::min(px[0], px[1]); x1 = std::max(px[0], px[1]); y0 = std::min(py[0], py[1]); y1 = std::max(py[0], py[1]); }
++			x0 = std::min(x0, x); x1 = std::max(x1, x); y0 = std::min(y0, y); y1 = std::max(y1, y);
++		}
++		if (nv >= 2) ut++;
++		px[0] = px[1]; py[0] = py[1]; px[1] = x; py[1] = y; nv++;
++		if (e[0] >> 28 & 1) { unit(); nv = 0; }
++	} else if (t == 4) {
++		static const int sl[4] = { 1, 2, 4, 6 };
++		if (list < 0) list = (int)(e[0] >> 24 & 7);
++		if (list > 4) list = -1;
++		umax = sl[e[0] >> 18 & 3]; clip = (int)(e[0] >> 16 & 3); nv = ut = 0;
++	} else if (t == 1) { for (int i = 0; i < 4; i++) cl[i] = (int)(e[4 + i] & (i & 1 ? 15 : 63)); }
++	else if (t == 0) { list = -1; nv = ut = 0; }
++}
++}
+ static void DYNACALL ta_thd_data32_i(const simd256_t *data)
+ {
+ 	if (ta_ctx == NULL)
+@@ -540,6 +590,7 @@
+ 
+ 	simd256_t* dst = (simd256_t*)ta_tad.thd_data;
+ 
++	opbm::entry((const u32 *)data);
+ 	// First byte is PCW
+ 	PCW pcw = *(const PCW*)data;
+ 	

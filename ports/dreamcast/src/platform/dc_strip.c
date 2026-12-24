@@ -720,11 +720,11 @@ NI int two_ok(const dc_vu1_t *v, const uint32_t plain) {
 }
 /* The batches at ns (one word each step) drawn as one slice, first layer then second: as many as get the room of both layers at once, or a cut of the pool could fall between
  * them (no destination alpha, no depth of the first layer).  At most three quarters of the pool */
-enum { SLICE_V = (3072 - 2 * 128 - 3 * DC_NM1_VMAX) / 2 };       /* vertices */
+enum { SLICE_X = 2 * 128 + NEAR_MAX + 3 * DC_NM1_VMAX, SLICE_V = (3072 - SLICE_X) / 2 };       /* entries: what may stay unused in chunks, strip_run's ROOM (or its second layer asks again); vertices */
 NI uint32_t slice(const uint32_t *ns, const uint32_t step, const uint32_t nb) {
     uint32_t n = 0, c = 0;
     for (; c < nb && n + (*ns >> 26) <= SLICE_V; c++, ns += step) n += *ns >> 26;
-    pair = 2 * n + 2 * 128 + 3 * DC_NM1_VMAX;
+    pair = 2 * n + SLICE_X;
     return c;
 }
 /* 95a108bb / bca5ca92, 03863a48 / 1ff34e24 (rigid, lit, no near-plane clip) send each batch twice: as db955cfa does, then with other colour factors and caps and uv = M (s, t, 1, 1) / E (n, 1),

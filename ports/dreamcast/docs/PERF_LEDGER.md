@@ -777,6 +777,16 @@ stripbench, both layers, cost per mesh included: 95a108bb 888, bca5ca92 931 cycl
 Who uses the family (all 8,362 .sno of the disc, copies counted): state 1 rigid EggDragoon, EggLancerA, EggRaybird, EggRaybirdA (42 mesh sets) and nine stg075 models (ITOF12 normals, 11 sets);
 state 1 skinned Dark Gaia 1 / 2, Dark Phoenix (15); state 3 rigid EggBeetle, EggDragoon, EggRaybird, msts_wand (9); state 3 skinned, native since hw-sean, 14 night enemies and bosses (210).
 
+Stage 0x2E (Dark Gaia), 40 updates from bench:run_start@60, laptop cache model, NOSTATS, base 84f5aa05a (ac0b8dbb8 before; its strips were refused there, all 510 tries per update):
+
+| per update | ac0b8dbb8 | + depth rule, slices |
+|---|---|---|
+| elapsed / busy | 766.9 / 766.8 ms | 200.2 / 194.3 ms |
+| instructions | 96,157k | 27,831k |
+| skinned two-layer batches by the strips / refused | 0 / all | 516 (8 runs, 12 slices) / 0 |
+
+82b9cf29 -308.7, 7600187b -51.8, dc_vu1_run -31.1, build_state -25.6, gif_stream_full -25.1 ms; the strips' functions +25.5. The two windows are not the same moment of play.
+
 ## hw-snd3 (2026-12-24): sound + KOS + threads + interrupts by layer, analysis only
 
 Dragon Road, disc hw-prep-n5 (NOSTATS), laptop cache model, 300 updates of 3.19 fields; ms per update, own code of each layer.
