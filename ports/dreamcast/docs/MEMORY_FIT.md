@@ -1367,6 +1367,18 @@ until a hole of 600 KiB came about: 34 slots (2.1 MiB). Then 1.5 MiB lay free, b
 Now `dc_pvrmem_span` counts free holes between, before and behind the slots and takes the run with the fewest pages that are nowhere else, and a window of the slot cap ends
 after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against every run on a byte map), l2span_host.sh, l2policy_host.sh.
 
+### 20.11 Overlay code that runs once in a play, or only in a load (2026-12-24, hw-deltaslot)
+- **Problem.** The first fight of night 0x4E began with an update of 730-1320 ms. 320 ms of it: two pages of ENM_NIGH from the disc, each behind a command
+  of the music. Those two pages (14 and 15) hold 9 functions, 3.9 KiB, that the fight needs once (cache simulator dump, 200 updates). The hot list had only
+  what runs all the time (`coldall.py --hot`: 8 of 10 windows of 500 ms), so whatever a class runs at its first spawn stayed spread over the image.
+  Loads: up to 15 of the 17 pages, a disc command of ~105 ms each.
+- **Change (order only).** The list has two more kinds: -N = seen in N plays, not all the time; 0 = seen only outside the plays. The image link puts them behind the
+  hot functions, in front of the callees no log saw. The hot block that gets pinned frames ends where it did: same bytes, same frames.
+  Input: the 12 block logs of 20.10 (each with the images of its own build) and the 0x4E and Dragon Road dumps.
+- **Overlay pages touched, same logs, old -> new order.** Enemy fights: day 4-5 -> 2-3 a play; bosses 1-3 -> 1-2, mission 107 (Moray, night enemies) 7 -> 4; act loads 15 -> 4
+  (night), 10-11 -> 3 (day), boss loads 4-9 -> 2-6. The two pages of 0x4E are now in the pinned block's second page.
+- A class no log saw fight still costs a page or two at its first spawn.
+
 ### 19.27 Changed file pages come back from VRAM (2026-12-24, hw-deltaslot)
 - **Problem.** Mission 60 (0x37) stopped for 320-380 ms in the first fight. RAM dump: the page at 0x01090000 (entry offset 330176) had been in RAM
   since the load, the clock dropped it, the game asked for it about 1 s later. 7 of its 16 blocks were changed, so only these were kept (delta

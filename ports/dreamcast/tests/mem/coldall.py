@@ -8,7 +8,8 @@ usage: coldall.py --files OUT DISC.gdi:RUN_DIR ..          the loaded-file pages
   --core    share of the stages of a kind that must need a function before it goes to a pinned tier (default 0.2)
   --lead    pages of play2 that stay before the stage groups (default 0)
   --leave   leave these play stretches (LOG#K) out: test of the order on a stage it has not seen
-  --hot     writes DIR/ovl_LOG.txt with the overlay functions of every stretch as "P pc count" lines (tools/overlays.py hot)
+  --hot     writes DIR/ovl_LOG.txt with the overlay functions of every stretch as "P pc count" lines, "S pc" for those it runs but does not need, "L pc" for those
+            that run only outside the plays (tools/overlays.py hot)
 A stage needs a function when some 5 s stretch of its play runs it in 8 of 10 windows of 500 ms (a boss phase or a fight is shorter than the play).
 Tiers: needed in both kinds of stage, in enough of them (--core)  -> play; in enough stages of one kind -> day / night;
 needed in fewer stages (bosses, mission objects, one stage's own objects) -> stage groups at the front of play2: the functions with the same
@@ -184,8 +185,12 @@ def main():
             raw = np.fromfile(p.rpartition(':')[2], np.uint32); raw = raw[:len(raw) & ~1].reshape(-1, 2)
             from coldexec import stages
             with open('%s/ovl_%s.txt' % (hot, os.path.basename(p)[:-4]), 'w') as o:
+                raw = raw[raw[:, 0] >= OVL]; out = set(raw[:, 0].tolist())
                 for _, p0, p1, _ in stages(p.rpartition(':')[2][:-4]):
-                    r = raw[(raw[:, 1] >= p0) & (raw[:, 1] < p1) & (raw[:, 0] >= OVL)]
-                    if len(r) and p1 - p0 >= 5000: o.writelines('P %x 1 0\n' % x for x in sorted(need((r[:, 1].astype(np.int64), r[:, 0].astype(np.int64)))[0]))
+                    r = raw[(raw[:, 1] >= p0) & (raw[:, 1] < p1)]
+                    if not len(r) or p1 - p0 < 5000: continue
+                    s = need((r[:, 1].astype(np.int64), r[:, 0].astype(np.int64)))[0]; ran = set(r[:, 0].tolist()); out -= ran
+                    o.writelines('P %x 1 0\n' % x for x in sorted(s)); o.writelines('S %x\n' % x for x in sorted(ran - s))
+                o.writelines('L %x\n' % x for x in sorted(out))
 
 if __name__ == '__main__': main()
