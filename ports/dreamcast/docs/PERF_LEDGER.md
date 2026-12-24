@@ -322,6 +322,52 @@ Windows of 10 updates in the base: l2_copy_sum 61.6 of 138.5 ms (103), 56.1 + l2
 Dragon Road `@300;updates=60`: busy mean +1.08 +- 1.44, median +0.08 +- 0.88 ms (45 of 53 pairs).
 No FAULT, MISSING or PVR-GUARD, no bad copy.
 
+**The branch head** (b126d60b6: order with missions 9, 61, 98 and the seldom code, hw-c17 merged; the figures hold hw-c17's work too, one run each):
+
+| play, equal numbers of updates | base | 17f6a925e | head | copies per update, base -> head |
+|---|---|---|---|---|
+| boss 103, updates 0-232 | 132.7 | 126.0 | 123.8 | 37.9 -> 5.4 |
+| boss 102, updates 0-232 | 133.8 | 98.0 | 104.2 | 32.3 -> 0.6 |
+| boss 105, updates 0-269 | 92.4 | 74.5 | 79.2 | 17.5 -> 0.1 |
+| mission 98, updates 0-147 | 72.7 | | 61.1 | 1.4 -> 0.2 |
+| mission 9, updates 0-172 | 62.7 | | 61.8 | 8.6 -> 0.6 |
+| mission 61, updates 0-71 | 78.1 | | 79.3 | 0.3 -> 0.4 |
+
+Code pages from the disc in these three missions: 16 -> 0. Dragon Road against 17f6a925e: median -5.0 +- 3.1 ms (50 pairs of equal random state, --state: the
+renderers differ), most likely hw-c17's.
+Corrected 2026-12-24: the 5-6 ms that bosses 102 and 105 seemed to take more on the head than on 17f6a925e are the spread between runs; no change is at fault. The same code
+(17f6a925e) run twice with the same pad (103, 102, 105): 105 77.6 and 80.6 ms (updates 0-335), 102 110.5 and 118.3 (0-261); hw-c17 8576bd38a with the head's order: 80.6 and 110-117.
+One run per build cannot show less than about 8 ms on 102 and 4 ms on 105 by whole plays; compare equal random states (ab.py --state) instead. Windows of 100 updates, pad 105, 102:
+
+| ab.py --state, busy ms per update, median | 105 | 102 |
+|---|---|---|
+| 17f6a925e -> hw-c17 8576bd38a with 17f6a925e's order | -3.78 +- 0.89 (92 pairs) | -2.00 +- 0.88 (93) |
+| that -> the same code with the head's order (b126d60b6) | -0.79 +- 0.63 (98) | -0.42 +- 1.03 (95) |
+
+In both the D-cache stall falls (-2.7 / -2.6 ms) and the latency grows (+2.2 / +1.1). send_range takes 1.5-2.2 ms more (direct draw), and what it replaces falls by more.
+In mission 102
+both screen capture buffers (1.2 MiB) stay in VRAM in the head's run, one in the run of 17f6a925e: 22 victim slots instead of 32.
+
+**Late boss phases** (2026-12-24, order e1a089584). The logs behind the order held 20-28 s of each boss; the bosses' later phases ran code no log had. Four more block logs,
+all nine bosses over 2400 fields (102+103, 105+101, 104+106, 107-109), added to the order and to dc_overlay_hot.txt. hw-c17 8576bd38a before / the same code with the new order, one run
+each, 2400 play fields (updates over 200 ms; page-ins = their code page share):
+
+| boss | longest update ms | code page-ins ms | code pages from disc | copies | ms/update, last quarter of equal updates |
+|---|---|---|---|---|---|
+| 102 | 1809 -> 822 | 2756 -> 503 | 5 -> 0 | 1312 -> 522 | 233.7 -> 189.5 |
+| 103 | 1422 -> 318 | 3141 -> 436 | 13 -> 2 | 2852 -> 560 | 177.8 -> 142.3 |
+| 105 | 576 -> 341 | 1429 -> 172 | 7 -> 0 | 763 -> 650 | 127.8 -> 117.2 |
+| 101 | 701 -> 1192 | 1320 -> 9 | 4 -> 0 | 803 -> 495 | 108.3 -> 87.3 |
+
+The 1192 ms in 101 are pages of loaded files read again (file re-reads 1113 ms), not code: stage 0x0A was in no list of file_order.txt; it is now (15 stages, 1521b8e30).
+Fights do not repeat the same state, so the ms columns hold the spread between runs too; the page counts are the measure. Replay over all nine (copies / disc pages): 5366 / 178 -> 2251 / 37;
+102 and 103 on an order made without their own new log: 2601 / 57 -> 2051 / 34, so most of the gain needs the log of the phase itself. The older logs' plays pay up to 5 copies/s more
+(mission 90: 5.7 -> 11.0).
+Dragon Road, same two builds: no regression seen, no gain proven (29 pairs with equal vertices: median -4.7 ms, 95 % -11.3..-1.7, but the issue time differs too, so the work was not the
+same; copies in play 0.2 per update in both). Its load copies more code (451 against 102 ms) in the same total time (6.09 / 6.08 s).
+Branch head 1521b8e30 (hw-c17 dd73bd695 + this order + the file list), 105 and 101 again: longest update 312 / 498 ms, file re-reads in 101 1113 -> 156 ms. 101 got further into its fight than
+in the log and asked for 4 more code pages from the disc (200-500 ms each): open, needs a log of that phase.
+
 **Replay of the block logs** (tests/mem/coldreplay.py, 12 victim slots, copies/s; final order; "left out" = the order made without that stage's log):
 
 | stage | base | in the logs | left out |
