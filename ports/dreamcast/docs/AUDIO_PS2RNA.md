@@ -239,3 +239,6 @@ match. Exact caller U: log $ra on the first SetDma. 0x6B8B68 (EE copy of the DTX
    op 0x10 -> 1, op 0x11 -> 0 (H).
 6. SE path (SNDF/SFSV/sdr) is separate: needs SPU2-voice -> AICA-channel emulation and the 0x8B4F00 state
    mirror; formats still U.
+
+## 11. Server ticks only with work (2026-12-24)
+`src/platform/dc_critick.c`: a vblank wakes the CRI server threads only if the state they act on (ADXT, SJD, PS2RNA, DTR, DTX, SJX, AIXP / AIXT, files, the sound side) has something to do; conditions, limits and test in docs/PERF_LEDGER.md, hw-critick. Any new server, callback or hand-off to the original decoder must show in `cri_quiet()`.
