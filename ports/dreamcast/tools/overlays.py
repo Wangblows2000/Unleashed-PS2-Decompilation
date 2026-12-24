@@ -479,6 +479,29 @@ def game_funcs_map(elf):
     w = struct.unpack_from(f'<{2 * cnt}I', rd(sy['_game_funcs'], 8 * cnt))
     return dict(zip(w[0::2], w[1::2])), cnt
 
+# Wrapped main functions (ld --wrap, Makefile GAME_WRAPS) and overlay calls. The image link has no --wrap: an overlay's
+# reference to _func_X is an absolute symbol, which until 2026-12-24 was the ORIGINAL function, so a wrap that notes or
+# invalidates something never saw overlay callers. Now every such name is the wrap, as for main image callers. By that change
+# (all 11 images, base ff2c2a995) the callers of these moved to the wrap, each checked for calls from overlay code:
+#   func_00109F00  timer owner into the tree: the wrap MUST see it (else its timers may never run); 11 overlays
+#   func_0067D008  fprintf: only remembers the format for an abort report, then the original; 11 overlays
+#   func_00681230  sprintf, func_001FF1D0 key pair test, memcpy, memset: exact replacements
+#                  without state of their own (host tests); quicker, and 1FF1D0 is no longer a demand-paged page
+# OVL_REAL: names whose overlay callers are to reach the original all the same: {name: reason}. Empty.
+OVL_REAL = {}
+def wrap_redirect(main):
+    """main: symbol -> address; names of wrapped functions get the wrap's address. -> {address of an original: its names}"""
+    orig = {}
+    for w in [k for k in main if k.startswith('___wrap_') and '.' not in k]:
+        n = '_' + w[len('___wrap_'):]
+        if n in main and main[n] != main[w]:
+            orig.setdefault(main[n], []).append(n)
+            if n[1:] not in OVL_REAL: main[n] = main[w]
+    return orig
+def wrap_bypassed(have, main, orig):
+    """references of an overlay that still end in the original of a wrapped function (another name of its address)"""
+    return [f'{s[1:]} = original of {" ".join(x[1:] for x in orig[main[s]])}' for s in have if main[s] in orig and s[1:] not in OVL_REAL]
+
 def read_ext(out, n):
     return {int(a, 16): int(e, 16) for a, e in (l.split() for l in open(os.path.join(out, f'ext_{n}.txt')) if l.strip())}
 
@@ -592,6 +615,7 @@ def run_image(args):
         if len(f) == 3 and f[1] in 'TtDdBbRrWwVvA': main.setdefault(f[2], int(f[0], 16))   # (absolute in the image link)
     gfm, gcount = game_funcs_map(args.elf)
     for a, sh in gfm.items(): main.setdefault(f'_func_{a:08X}', sh)   # functions linked under a name
+    orig = wrap_redirect(main)
     if '_dc_ovl_missing' not in main: raise SystemExit(f'overlays: {args.elf} has no dc_ovl_missing')
     bindir = os.path.expanduser(args.bin)
     names = [n for n in sorted(man) if not only or n in only]
@@ -632,6 +656,8 @@ def run_image(args):
                 elif len(f) == 3 and f[1] in 'TDBRCVW': defs.add(f[2])
         need = sorted(und - defs)
         have = [s for s in need if s in main]; miss = [s for s in need if s not in main]
+        byp = wrap_bypassed(have, main, orig)
+        if byp: raise SystemExit(f'overlays: {n}: calls that bypass a wrap (GAME_WRAPS): name the wrap in src/game/sdk_map.txt, or OVL_REAL with a reason:\n  ' + '\n  '.join(byp))
         # libgcc / libc helpers the main ELF does not hold come from libgcc in the image; others: named trap stubs
         trap = [s for s in miss if s not in libdefs]
         with open(os.path.join(img, f'main_{n}.ld'), 'w') as f:
@@ -720,7 +746,7 @@ def run_image(args):
             d = os.path.join(args.disc, 'BIN'); os.makedirs(d, exist_ok=True)
             for src, nm_ in ((dst, n + '.SH4'), (os.path.join(bindir, n + '.BIN'), n + '.BIN')):
                 to = os.path.join(d, nm_)
-                if not os.path.exists(to) or open(to, 'rb').read() != open(src, 'rb').read(): shutil.copyfile(src, to)
+                if not os.path.exists(to) or open(to, 'rb').read() != open(src, 'rb').read(): shutil.copyfile(src, to + '.tmp'); os.replace(to + '.tmp', to)   # `to` may be a hard link into another tree's disc
     json.dump(rep, open(os.path.join(img, 'images.json'), 'w'), indent=1, sort_keys=True)
     traps = {n: r['traps'] for n, r in rep.items() if r['traps']}
     if traps and not args.allow_traps:

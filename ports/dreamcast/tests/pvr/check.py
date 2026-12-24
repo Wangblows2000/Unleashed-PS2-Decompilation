@@ -62,6 +62,7 @@ def main():
         ('(1,1) two layers, the second by its own alpha: half red over the green disc and its magenta corners', near(P((310, 241)), (128, 124, 0), 14) and near(P((303, 224)), (248, 0, 124), 14) and near(P((316, 259)), (248, 0, 124), 14)),
         ('(1,1) two layers over a translucent sprite: the same', is_green(P((310, 293))) and is_red(P((303, 273))) and is_red(P((316, 312)))),
         ('(2,1) alpha test GEQUAL: green disc on blue', is_green(P((400, 240))) and is_blue(P((340, 180)))),
+        ('(2,1) states that can write no pixel: nothing drawn, refused before the vertices', all(is_blue(P((332, 169 + 32 * k))) for k in range(4))),
         # planes cross at the cell centre (x = 560): checker (white present) left of it, plain orange right of it
         ('(3,1) depth calibration: STQ checker left half, non-STQ orange right half', frac(region(im, 490, 175, 552, 310), is_white) > 0.2
          and frac(region(im, 568, 175, 630, 310), is_white) == 0 and frac(region(im, 568, 175, 630, 310), is_orange) > 0.95),

@@ -683,6 +683,22 @@ f18ff530f against 106d1decc, both PROF=0 NOSTATS=1, cache simulator, 150 updates
 The -0.56 has no error of its own (one run each, sums not pairs). Estimate before the build: 0.8-1.1. 1ST_READ.BIN +1536 bytes.
 Night and tutorial not timed. 0x61EFE0 (dc_gskfeat.c) came later and is not in these numbers.
 
+### hw-prep2 (base 91ea60295): work at rest in the game walks, soft doubles, packet prefetches (2026-12-24)
+
+Laptop cache model, NOSTATS, one run a side, ms per update, own functions (Dragon Road n0 / n5, Chun-nan night n0 / n3).
+
+| Function | DR | CHNn | Change |
+|---|---|---|---|
+| func_00109E00 | -0.19 | -0.13 | walk skipped while no owner has a timer |
+| func_0028C0A0 | -0.12 | -0.07 | the node's busy word before its cast (a miss) |
+| softfp add / sub / mul / div | -0.10 | -0.09 | one SH-4 operation (RM = toward zero gives the truncated result) |
+| func_00525A30, func_00537B60 | -0.06 | -0.06 | the next lines written are prefetched |
+| sum | -0.48 | -0.35 | |
+
+`ab.py --state` medians, Dragon Road, 510 equal states of 524 updates: game thread -0.31 +-0.03, busy -0.28 +-0.19, I-cache +0.09
+(placement). Mean busy +0.75 +-0.79: page swaps fall on other updates; not shown to be a cost, not excluded either.
+Tried and removed: a separate loop over tasks at rest in func_000E48A0 (0.43 -> 0.17 + 0.23, no gain).
+
 ## hw-ad (2026-12-24): second layers and destination alpha (3016272b9 against its base 478dced87)
 A picture fix, not a speed-up. Dragon Road, cache model, one run each, 294 update pairs with bit-equal vertices, ms per update: game thread median +0.80 +- 0.04, busy +1.14 +- 0.14.
 Of the busy median issue is +0.09, latency +0.04, I-cache +0.63, D-cache +0.36. 1ST_READ grew in `gs_pvr.c` (`build_state` +120 bytes), so the code behind it moved 224 bytes against the
@@ -737,3 +753,84 @@ So a new order should take back part of the +0.85, not all; not built or timed. 
 0x37 has no timing (its states never pair).
 What did it: next tag's packet and next tag row prefetched, packet lines allocated without a fill, one put_const, PRIM without gs_write's frame, only the
 game's four tag forms in the loop, eight ocbwb a turn. No gain from the first rewrite of the loop (one test chain, 840404e6e): latency took what issue gave.
+
+## hw-boss (2026-12-24): rigid two-layer meshes as native strips (b89d01ffb against 69e1377fa; laptop, model core flycast-model-keep, one run each)
+
+Both builds have the dev checks of the TA stream (no NOSTATS): `chk_*`, `itp_*`, `send_range` cost 9-10 ms per update in both, which a release does not spend.
+Mission 102 (EggBeetle), 40 updates from field 1500 of the fight; the two fights are not the same moment of play (ab.py finds no equal states), spread between such runs about 8 ms.
+
+| per update | before | after |
+|---|---|---|
+| busy | 213.1 ms | 99.0 ms |
+| instructions | 25,240k | 12,999k |
+| vertices | 22.5k | 21.5k |
+| listed functions | 140.7 ms | 50.2 ms |
+
+Second pair, field 700: busy 147.8 -> 94.9 ms, instructions 18,325k -> 12,592k (translated 95a108bb -25.3 ms, of the strips' functions the largest is `runs`, +4.6).
+Picture, field 1476, one save state, the strips on and (the two programs' entries poked to 0) off: three updates that both runs show differ in 30-66 pixels of 307,200 by more than 8 of 255,
+all on the boss's body; afterwards the two runs are at different updates.
+
+Largest parts: translated 95a108bb -33.9, l2_copy_sum -15.0, gif_stream_full -8.0, build_state -7.1, page faults -6.5, dc_vu1_vif1_run -4.6 ms.
+Mission 103 (field 600): no change outside the spread (game thread -1.2 +- 5.4 ms); its boss has 414 two-layer vertices of 9,748.
+stripbench, both layers, cost per mesh included: 95a108bb 888, bca5ca92 931 cycles per vertex.
+
+Who uses the family (all 8,362 .sno of the disc, copies counted): state 1 rigid EggDragoon, EggLancerA, EggRaybird, EggRaybirdA (42 mesh sets) and nine stg075 models (ITOF12 normals, 11 sets);
+state 1 skinned Dark Gaia 1 / 2, Dark Phoenix (15); state 3 rigid EggBeetle, EggDragoon, EggRaybird, msts_wand (9); state 3 skinned, native since hw-sean, 14 night enemies and bosses (210).
+
+## hw-snd3 (2026-12-24): sound + KOS + threads + interrupts by layer, analysis only
+
+Dragon Road, disc hw-prep-n5 (NOSTATS), laptop cache model, 300 updates of 3.19 fields; ms per update, own code of each layer.
+
+| Layer | ms |
+|---|---|
+| KOS switches, exceptions, locks, every user of them (43 thd_schedule, 99 exceptions) | 1.06 |
+| CRI: libraries 0.56, SJ / ADX locks 0.12, DTX / RNA exchange 0.10 | 0.78 |
+| EE thread layer 0.49, vblank / intc / syscalls 0.12 | 0.61 |
+| SNDFI driver (sequencer, voices; 200 Hz) 0.47, its IOP kernel and status copies 0.22 | 0.69 |
+| on-screen perf line (dc_hud.c vbl, development only) | 0.32 |
+| AICA registers over G2 | 0.14 |
+| pad and maple | 0.10 |
+| ADPCM stream player | 0.05 |
+| PVR interrupts, SIF RPC | 0.03 |
+| sum | 3.78 |
+
+By thread (own code + switches): IOP 1.00, the two CRI threads 0.70 + 0.42, vblank thread 0.25, stream worker 0.14, pad 0.08.
+- No ADX decode and no PCM mixing on the SH-4 in play: streams are build-time ADPCM, one 4 KiB DMA per block.
+- The CRI server still makes a whole tick every field for streams the native player owns. One tick an update: at most ~0.9 here
+  (estimate: 1.37 x 2.19 / 3.19), ~0.4 at two fields an update. Not done: below the 1.5 ms asked for, and pause / stop / file states depend on it.
+- The cost is per second (~7 % of the time), so it shrinks with the update. No single change reaches 1.5 ms.
+
+### hw-prep3 (base 84f5aa05a): model draw preparation, no change (2026-12-24)
+Cache model, existing profiles: Dragon Road = hw-prep-n7 (has hw-prep2 and hw-chain), Egg Base = hw-top egb_w0_lod4h (has neither). My group cut leaves out 0x0D9xxx / 0x1F9xxx.
+
+| part, ms an update (issue / I / D) | Dragon Road | Egg Base |
+|---|---|---|
+| state and material packets, 15 functions | 1.48 (0.59 / 0.31 / 0.35) | 2.31 (0.77 / 0.50 / 0.74) |
+| matrices, nodes, lights, 16 functions | 1.43 (0.64 / 0.35 / 0.25) | 1.73 (0.81 / 0.46 / 0.25) |
+| mesh submit | 0.64 | 0.98 |
+| visibility | 0.55 | 0.70 |
+| about 225 small functions | 1.84 (0.55 / 0.59 / 0.44) | 2.74 (0.83 / 0.89 / 0.65) |
+| sum | 5.94 | 8.46 |
+
+What repeats (probe of 2026-12-24 on hw-c16, Dragon Road / night): matrix products 34 / 25 % again within an update, node transforms 17 / 14 %, spheres 36 / 18 %;
+material setup 0 % within an update but 100 % the same as in the last one. Ceiling if every repeat cost nothing, not even its check: Dragon Road 0.9 ms (material 0.64,
+products 0.14, spheres 0.06, nodes 0.05), Egg Base about 1.3 (0.95, 0.20, 0.06, 0.05; the Dragon Road rates were used, Egg Base was not probed).
+Both are under 1.5 ms before the compare of 128 bytes a product or of the material and state words a draw, so nothing was built.
+
+## hw-wait (2026-12-24): the PVR draws while the game computes (docs/PVR.md, same date)
+Disc PROF=0 NOSTATS=1 of d7419e0d2 (on hw-c18 abaa10ab3), core flycast-model-keep, PVR render time set with FLYCAST_PVRMS (render + copy ms: DR and EGB 20+4, 0x3C 15+4),
+frame skip off, one run each; base: disc hw-prep-n6. Without FLYCAST_PVRMS Flycast's own 2 to 7 ms hide these waits. Idle = wall less busy, all of it `_dc_perf_pw`
+(wait for the end of the render before). ms per update, mean (median):
+
+| | wall | busy | idle | wall now | busy now | idle now |
+|---|---|---|---|---|---|---|
+| DR, 200 updates | 70.1 (70.3) | 54.3 (57.7) | 15.8 (13.5) | 61.0 (57.7) | 60.9 (57.7) | 0.08 |
+| 0x3C, 150 | 57.5 (51.5) | 41.3 (41.3) | 16.2 (8.5) | 40.0 (40.0) | 40.0 (40.0) | 0.01 |
+| EGB, 150 | 82.3 (78.0) | 64.1 (63.3) | 18.2 (13.3) | 61.9 (60.4) | 61.9 (60.3) | 0.01 |
+| CHNn, 150, 15+4, one disc | 61.9 (63.4) | 55.4 (56.9) | 6.5 (7.2) | 54.8 (55.7) | 54.8 (55.7) | 0.01 |
+| 0x4E battle, 100, 24+4 | | | | 114.5 (95.8) | 113.5 (95.8) | 1.0 (0.01) |
+
+CHNn's base is the same disc with `gs_pvr_ce_wary` poked to 1000000 (old close point; the chunks go back at once in both). No late draw, no PVR-GUARD in the five runs; DR, 0x3C
+and 0x4E with the pause menu. The two DR windows cover different parts of the run (fewer standing updates in the second): compare the medians. The phase estimate (render time R, first spill at 14 % of
+the update) for a console at some 135 ms busy: 0 ms at R 13 to 20, 2.5 ms at R 24 from the late close; what the full pool cost there is not known (photos of disc 15a
+have P in one sum, 6 to 18 ms an update, TA DMA waits included). At 45 ms busy: 8 to 19 ms. Not measured on a console.

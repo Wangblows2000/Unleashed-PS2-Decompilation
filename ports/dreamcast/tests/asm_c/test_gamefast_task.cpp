@@ -834,13 +834,14 @@ int test_sw(void) {
 extern "C" {
 u32 func_00109E00(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 u32 __wrap_func_00109E00(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern volatile u32 dc_gf_timers;   /* "some owner may have a timer": set by the list / tree inserts, which are not in this test */
 }
 #define TT_LO 0x00E40000u
 #define TT_SZ 0x00010000u
 static u8 ttS[TT_SZ], ttA[TT_SZ];
 static void tt_f(u32 a, f32 v) { *(volatile f32 *)(uintptr_t)a = v; }
 int test_tt(void) {
-    long bad = 0, n_ = 0, calls = 0;
+    long bad = 0, n_ = 0, calls = 0, idle = 0;
     static const f32 dts[6] = {0.0166667f, 0.0333333f, 0.5f, 0.0f, 1.25f, 0.1f};
     for (u32 seed = 1; seed <= 20000; seed++) {
         seedv = seed * 0x94D049BB133111EBull;
@@ -870,7 +871,7 @@ int test_tt(void) {
             const u32 o = TT_LO + 0x1000 + 0x40 * j, h = hsh(seed, 300 + j), m = h % 13, e = o + 0x20;
             tt_own[j] = o;
             M32(o) = hsh(seed, 400 + j) & ~0xFFu; *(volatile u8 *)(uintptr_t)o = ((h >> 4) & 7) == 0;
-            M32(o + 0x1C) = ((h >> 7) & 7) == 0 ? 0 : ((h >> 7) & 7) == 1 ? hsh(seed, 500 + j) | 1 : m;
+            M32(o + 0x1C) = ((h >> 7) & 7) == 0 || seed % 8 == 0 ? 0 : ((h >> 7) & 7) == 1 ? hsh(seed, 500 + j) | 1 : m;
             M32(o + 0x28) = vt;
             u32 prev = e;
             for (u32 q = 0; q < m; q++, ln++) {
@@ -898,20 +899,30 @@ int test_tt(void) {
         u32 rv[2];
         for (int v = 0; v < 2; v++) {
             memcpy((void *)(uintptr_t)TT_LO, ttS, TT_SZ);
-            ntr = 0; ncall = 0; h_sp = 0;
+            ntr = 0; ncall = 0; h_sp = 0; dc_gf_timers = 1;
             rv[v] = (v ? __wrap_func_00109E00 : func_00109E00)(t, hsh(seed, 7), hsh(seed, 8), 0x3333u, 0x4444u, 0x5555u, 0x6666u, 0x7777u,
                                                               dt, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f);
             if (!v) { memcpy(ttA, (void *)(uintptr_t)TT_LO, TT_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
         }
         n_++; calls += ncall;
+        /* the note after the walk: 0 only when every owner's list is empty; then the next walk must have nothing to do either */
+        u32 used = 0;
+        for (u32 k = 0; k < n; k++) used |= M32(M32(TT_LO + 0x100 + 0x20 * k + 0x10) + 0x1C);
+        if (M32(t) && !ncall && (used != 0) != (dc_gf_timers != 0) && bad++ < 6) printf("109E00 seed %u: note %u, lists in use %u\n", seed, dc_gf_timers, used != 0);
+        if (M32(t) && used && !dc_gf_timers && bad++ < 6) printf("109E00 seed %u: a list in use is not noted\n", seed);
+        if (!dc_gf_timers) {
+            idle++;
+            __wrap_func_00109E00(t, 0, 0, 0, 0, 0, 0, 0, dt, 0, 0, 0, 0, 0, 0, 0);
+            if (dc_gf_timers && bad++ < 6) printf("109E00 seed %u: idle walk set the note\n", seed);
+        }
         if ((rv[0] != rv[1] || memcmp(ttA, (void *)(uintptr_t)TT_LO, TT_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
             u32 off = 0; while (off < TT_SZ && ttA[off] == ((u8 *)(uintptr_t)TT_LO)[off]) off++;
             printf("109E00 MISMATCH seed %u (n %u owners %u): v0 %08x/%08x trace %u/%u, mem diff at %08x\n", seed, n, tt_nown, rv[0], rv[1],
                    ntrA, ntr, TT_LO + off);
         }
     }
-    printf("func_00109E00: %ld walks (%ld expiry calls), %ld mismatches\n", n_, calls, bad);
-    return bad != 0;
+    printf("func_00109E00: %ld walks (%ld expiry calls, %ld without a timer), %ld mismatches\n", n_, calls, idle, bad);
+    return bad != 0 || idle < 500;
 }
 
 /* ---- texture-swap list lookups func_00509500 / func_005096A0 (translated from the binary) vs native: random lists

@@ -17,6 +17,7 @@ extern uint8_t sd_corpus[], sd_corpus_end[];
 void dc_vu1_ta_close(void); void ta_stub_reset(void); uint32_t ta_stub_hash(uint32_t *nent); uint32_t ta_stub_pool_hash(void);
 const uint32_t *ta_stub_pool(uint32_t *nent);
 volatile uint32_t sb_upd;
+int gs_pvr_prmode(uint32_t v) { (void)v; return 1; }           /* (dc_vu1.c notes the inits only with it) */
 #ifdef SB_CMP
 /* packets the VU library sends as GIF data (the environment programs at the near plane): their entries in the pool too, while comparing */
 #include "dc_vu1_ta.h"
@@ -56,7 +57,7 @@ void dc_gif_stream(const uint64_t *p, uint32_t qwc) { (void)p; (void)qwc; }
 #ifdef SB_CMP                       /* a second native corpus of the same meshes by the kernels (vmc_nm1.py without PVR colours): entries compared */
 #include "dc_strip.h"
 extern uint8_t sd_corpus2[], sd_corpus2_end[];
-static uint32_t other[8 * 16384];
+static uint32_t other[8 * 32768];
 static float fa(uint32_t a, uint32_t b, int rel) {
     union { uint32_t u; float f; } x, y; x.u = a; y.u = b;
     const float d = __builtin_fabsf(x.f - y.f), m = __builtin_fabsf(y.f); return !rel ? d : m > 0.0f ? d / m : d;
@@ -137,10 +138,10 @@ static uint32_t moved(const uint32_t *p, uint32_t n, uint32_t x, uint32_t y, con
     }
     return 9999;
 }
-/* 404d6534 and 4428160b draw every strip twice, natively all first layers of a run before the second ones: here first layers in order, then second ones, a
+/* 404d6534, 4428160b, 95a108bb and bca5ca92 draw every strip twice, natively all first layers of a run before the second ones: here first layers in order, then second ones, a
  * second one = the words 1..3 of an earlier unpaired strip.  Returns the strips without a second layer */
 static uint32_t layers(uint32_t *const p, const uint32_t n, uint32_t *const n1) {
-    static uint32_t t[8 * 16384]; static uint16_t at[8192], ln[8192]; static uint8_t two[8192];   /* 0 unpaired, 1 paired first, 2 second */
+    static uint32_t t[8 * 32768]; static uint16_t at[16384], ln[16384]; static uint8_t two[16384];   /* 0 unpaired, 1 paired first, 2 second */
     uint32_t c = 0, o = 0, un = 0;
     for (uint32_t i = 0, b = 0; i < n; i++) if (p[8 * i] == 0xF0000000u) {
         at[c] = (uint16_t)b; ln[c] = (uint16_t)(i + 1 - b); two[c] = 0;
@@ -163,7 +164,8 @@ static void compare(vmc_t *v) {
         uint32_t a, b; const uint32_t *p;
         ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
         ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
-        if (v->m[i].chunk == 0x404d6534u || v->m[i].chunk == 0x4428160bu) {
+        if (v->m[i].chunk == 0x404d6534u || v->m[i].chunk == 0x4428160bu || v->m[i].chunk == 0x95a108bbu || v->m[i].chunk == 0xbca5ca92u
+            || v->m[i].chunk == 0x03863a48u || v->m[i].chunk == 0x1ff34e24u || v->m[i].chunk == 0x82b9cf29u || v->m[i].chunk == 0xdc3bcfb6u) {
             uint32_t na, nb, d = 0, n = 0, eu = 0, eg = 0, ea = 0;
             uint32_t x, y;
             x = layers(other, a, &na); y = layers((uint32_t *)p, b, &nb);
@@ -171,7 +173,7 @@ static void compare(vmc_t *v) {
             for (uint32_t j = 0; j < RW * RH; j++) {
                 const float g = zb[0][j], h = zb[1][j], m = g > h ? g : h; n += m > 0;
                 if (__builtin_fabsf(g - h) > m * (1.0f / 64.0f)) d++;
-                else if (m > 0) { const float *e = at[0][j], *f = at[1][j]; eu += __builtin_fabsf(e[PU] + 2.0f * e[PV] - f[PU] - 2.0f * f[PV]) > 0.004f; eg += __builtin_fabsf(e[PG] - f[PG]) > 2.0f; ea += __builtin_fabsf(e[PA] - f[PA]) > 2.0f; }
+                else if (m > 0 && !(tie[0][j] | tie[1][j])) { const float *e = at[0][j], *f = at[1][j]; eu += __builtin_fabsf(e[PU] + 2.0f * e[PV] - f[PU] - 2.0f * f[PV]) > 0.004f; eg += __builtin_fabsf(e[PG] - f[PG]) > 2.0f; ea += __builtin_fabsf(e[PA] - f[PA]) > 2.0f; }
             }
             fail |= x != y; n2 += n; d2 += d; u2 += eu; g2 += eg; a2 += ea;
             printf("STRIPCMP: mesh %lu: strips with one layer: kernels %lu, entries %lu; second layer: pixels %lu, differing %lu, another u %lu, green %lu, alpha %lu\n",

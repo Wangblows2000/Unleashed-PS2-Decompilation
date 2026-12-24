@@ -2766,7 +2766,8 @@ int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const ui
 /* MSCAL 0: the programs' init chunk exactly (build-vu1/gen, L0 to the E-bit XGKICK): constant registers from VU memory,
  * VI3-9, the PRIM packet at 504 kicked, TPC = the batch entry.  0: c7a466da / d8dd38e2 (prelit); 1: 41493c4e /
  * 5914e443 (lit: the light colours VF9-12 times VF16 / VF17 as loaded from 496 / 497, then VF16 / VF17 from 506 /
- * 507); 2: 51e3322a / 3c86d23c (skinned: as 1 with VI1 kept and 221.x = VI0).  The constant cache is rebuilt after it
+ * 507); 2: 51e3322a / 3c86d23c (skinned: as 1 with VI1 kept and 221.x = VI0); 4: 61ab6261 / 7b747471 (environment
+ * map: as 1 with the fog in VF28 / VF29, not VF24 / VF25).  The constant cache is rebuilt after it
  * (dc_vu1_kgen, as after a translated run). */
 /* The registers an init sets are still there when it ran last with these inputs and nothing changed them since: the generation
  * covers translated runs, the other inits, dc_strip.c layer() (whoever writes VF1-12 or 16-18 moves it) and the constants at 218-219, 730-731, 1008-1023; the rest is compared here.  Then
@@ -2789,13 +2790,13 @@ static __attribute__((noinline)) int init_k(dc_vu1_t *v, const int kind, const u
     uint32_t *const vi = v->vi;
     float (*const f)[4] = v->vf;
     const uint32_t z = vi[0];
-    const int same = dc_vu1n_init_same(m, kind, z);
+    const int same = dc_vu1n_init_same(m, kind, z), fog = kind == 4 ? 28 : 24;
 #define IA(k) ((z + (k)) & 0xFFFF)
 #define LQ(r, a) vld(f[r], &m[(a) & 0x3FF])
     vi[3] = IA(496); vi[4] = IA(508);
     vi[5] = IA(1016); vi[6] = IA(506); vi[7] = IA(730); vi[8] = IA(218); vi[9] = IA(221);
     if (same) {                                                   /* (the batches change these) */
-        LQ(18, vi[3] + 3); LQ(16, vi[6]); LQ(17, vi[6] + 1); LQ(24, vi[8]); LQ(25, vi[8] + 1); LQ(26, vi[7]); LQ(27, vi[7] + 1);
+        LQ(18, vi[3] + 3); LQ(16, vi[6]); LQ(17, vi[6] + 1); LQ(fog, vi[8]); LQ(fog + 1, vi[8] + 1); LQ(26, vi[7]); LQ(27, vi[7] + 1);
         if (kind != 2) vi[1] = 1;
     } else if (kind == 0) {
         LQ(18, vi[3] + 3);
@@ -2811,8 +2812,8 @@ static __attribute__((noinline)) int init_k(dc_vu1_t *v, const int kind, const u
             f[11][l] = f[11][l] * f[16][l]; f[12][l] = f[12][l] * f[17][l];
         }
         LQ(5, vi[5]); LQ(6, vi[5] + 1); LQ(7, vi[5] + 2); LQ(8, vi[5] + 3);
-        LQ(16, vi[6]); LQ(17, vi[6] + 1); LQ(24, vi[8]); LQ(25, vi[8] + 1); LQ(26, vi[7]);
-        if (kind == 1) vi[1] = IA(1);
+        LQ(16, vi[6]); LQ(17, vi[6] + 1); LQ(fog, vi[8]); LQ(fog + 1, vi[8] + 1); LQ(26, vi[7]);
+        if (kind != 2) vi[1] = IA(1);
         LQ(27, vi[7] + 1);
     }
 #undef IA
@@ -2830,11 +2831,19 @@ int dc_vu1n_init_kind(const uint32_t key) {
     case 0x41493c4eu: case 0x5914e443u: return 1;
     case 0x51e3322au: case 0x3c86d23cu: return 2;
     case 0x6acba9e3u: case 0xc515657bu: case 0xdb955cfau: case 0xfa46111fu: case 0x3948d9adu: case 0x45920168u: return dc_vu1n_nc_init ? 3 : -1;
+    case 0x61ab6261u: case 0x7b747471u: return 4;
+    case 0x95a108bbu: case 0xbca5ca92u: case 0x03863a48u: case 0x1ff34e24u: return 5;
     default: return -1;
     }
 }
+int dc_vu1n_em_init(dc_vu1_t *v) { return init_k(v, 4, 34); }
 void dc_vu1n_init_regs(dc_vu1_t *v, const int kind) {
-    static const uint8_t pc[3] = { 24, 34, 33 };
+    static const uint8_t pc[5] = { 24, 34, 33, 0, 34 };
+    if (kind == 5) {                                              /* the four have one init; seldom asked for: the translated one */
+        for (unsigned i = 0; i < dc_vu1_nprogs; i++) if (dc_vu1_progs[i].key == 0x95a108bbu) dc_vu1_progs[i].fn(v, 0);
+        dc_vu1_kgen++;                                            /* (its registers are not the last native init's) */
+        return;
+    }
     dc_vu1n_nokick = 1;
     if (kind == 3) dc_vu1n_nc_init(v); else init_k(v, kind, pc[kind]);
     dc_vu1n_nokick = 0;

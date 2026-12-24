@@ -2023,6 +2023,13 @@ static void batch_flush(int pool);
 static void pool_short(uint32_t need, int all);
 static void late_tr(void), late_end(void), strm_order(void), strm_flush(void);
 static int pass_next(void);
+/* The picture is rendered while the game computes the next one (dc_gs_pvr_chain_end, below strm_close) */
+#define CE_WARY 600
+int gs_pvr_ce_wary;                      /* pictures for which the first chain's end does not close the scene (one was drawn into after it) */
+static uint32_t ce_n;                    /* VIF1 chains since the flip */
+static int ce_tgt = -1;                  /* target whose scene the chain's end closed in this window (-1: none) */
+static int ce_disp = -1;                 /* target displayed at the last flip */
+static void ce_miss(void);
 static int zcarry;   /* a mid-frame flush in this frame: a scene that goes on takes the depth masks along (ta_zkeep) */
 /* Pool entries the largest VU1 packet asks for (gs_pvr_vu_begin's room): 341 vertices (VU1 memory: tag + 3 n <= 1024
  * quadwords), a fan, 3 n + 16. Its kernel writes without a NULL test, and begin tests the room before list_ready opens
@@ -2034,6 +2041,13 @@ static int zcarry;   /* a mid-frame flush in this frame: a scene that goes on ta
 static int seg_ensure(int ti, int clear) {
     tgt_t *T = &tg[ti];
     if (cur_seg >= 0 && T->open >= 0 && seg_scn[cur_seg] == T->open) return 1;
+    if (nseg && T->open >= 0 && seg_scn[nseg - 1] == T->open) {   /* the last segment is this scene's and nothing came behind it (a list was spilled): it goes on. A new one each
+                                                                   * time filled the table in boss stages: a cut in every frame for a while, each with the depth lost and a copy */
+        const ta_seg_t *const g = &segs[nseg - 1];
+        uint32_t x = 0;
+        for (int l = 0; l < TA_NLISTS; l++) x |= (g->e[l] ^ ta_cnt[l]) | (g->le[l] ^ ta_less[l]);
+        if (!x) { cur_seg = nseg - 1; memset(lserial, 0, sizeof lserial); T->lastdraw = ++draw_ctr; return 1; }
+    }
     if ((T->open < 0 && nscn >= SCN_MAX) || nseg >= SEG_MAX) batch_flush(0);   /* tables full: submit, go on */
     if (T->open < 0 && nscn && !ta_avail(TA_OP, 10)) {   /* no room for emit_none and a background: a new scene that no draw asked for
                                                         * (list_ready asks for more): the copy to the display, a flat capture */
@@ -2045,6 +2059,7 @@ static int seg_ensure(int ti, int clear) {
     seg_close();
     int si = T->open, created = 0;
     if (si < 0) {
+        if (ti == ce_tgt && !T->sampled) ce_miss();       /* (read since: the copy packet's clear, for the next picture) */
         si = nscn++; created = 1;
         scn_t *s = &scn[si]; memset(s, 0, sizeof *s);
         s->tgt = ti; s->order = 0;
@@ -2284,7 +2299,7 @@ static pvr_ptr_t blob_get(void) {
 
 /* The state the FRAME, ZBUF, SCISSOR and XYOFFSET registers give (target, transform, user clip): kept for a screen target while
  * these registers are the same; ok is cleared by a flip and by a display change (tgt_geometry reads it). */
-static struct { uint64_t fr, sc, zb, xy; int ok; } geo;
+static struct { uint64_t fr, sc, zb, xy; int ok, none; } geo;   /* none: the scissor holds no pixel */
 static void build_full(void);
 /* 1: the next draw into T comes after translucent ones (2D order promotion): the open scene's, or the depth masks a new scene
  * after a mid-frame flush starts with (seg_ensure): an opaque depth reset in the OP list would come before them */
@@ -2353,6 +2368,7 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
         if (gh > T->gh) { T->gh = gh; tgr_chg = 1; }
     }
     tgt_geometry(T);
+    geo.none = x1 <= x0 || y1 <= y0;
     cur.tgt = ti; T->dxy = xy; T->dsc = sc;
     cur.kx = T->sx / 16.0f; cur.ky = T->sy / 16.0f;
     cur.ofx = (float)(xy & 0xFFFF);
@@ -2450,6 +2466,11 @@ static void build_full(void) {
         if (gk == GK_DROP_SHADOW) dc_gfx_stats.shadow_drop++; else dc_gfx_stats.postfx_drop++;
         cur.ok = 0; return;
     }
+    const int rgb_masked = ((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF;
+    const uint32_t zmsk = (uint32_t)(zb >> 32) & 1;
+    /* no pixel can be written: depth test NEVER, colour and depth both masked, empty scissor.  Not drawn, as alpha test NEVER above: the VU1 paths ask before they compute
+     * a packet (gs_pvr_vu_off, gs_pvr_vu_state), and no scene, header, texture or list order comes from it */
+    if (__builtin_expect((gk == GK_KEEP) & ((int)(zte & (ztst == 0)) | (rgb_masked & (int)(zmsk | !zte)) | geo.none), 0)) { cur.ok = 0; return; }
     T->dstates++;
     cur.ztest = zte && ztst >= 2;
     /* texture */
@@ -2508,8 +2529,6 @@ static void build_full(void) {
     }
     /* blend / list */
     int src = PVR_BLEND_ONE, dst = PVR_BLEND_ZERO, fix = 0, list = TA_OP;
-    const int rgb_masked = ((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF;
-    const uint32_t zmsk = (uint32_t)(zb >> 32) & 1;
     int pt = 0;
     uint32_t pt_need = 0;
     /* ord: the state cannot occlude through depth (no depth test, or ZBUF.ZMSK: no depth write), so only the GS
@@ -2642,6 +2661,7 @@ static int list_ready(int clear) {   /* scene segment, room for a small primitiv
     if (__builtin_expect(strm_done >> cur.list & 1, 0) && tg[cur.tgt].open == strm && !pass_next()) strm_flush();   /* list ended: new lists, else a new scene */
     if (!seg_ensure(cur.tgt, clear)) return 0;
     const int l = cur.list;                            /* read last: each of these may cut the scene (seg_ensure: table full), and late_end changes the list and its header then */
+    DC_STAT(ta_guard_type(l, cur.hdr.cmd));
     if (!ta_avail(l, LIST_ROOM - 3)) { ta_ovf++; return 0; }
     if (__builtin_expect(strm_done, 0) && seg_scn[cur_seg] == strm) strm_order();
     scn_t *s = &scn[seg_scn[cur_seg]];
@@ -3396,7 +3416,8 @@ int gs_pvr_vu_state(const uint32_t *tag) {
     gs_prim((tag[1] >> 15) & 0x7FF);
     const int ds = dirty;
     if (ds) { strip_end(); build_state(); }
-    return cur.ok ? 1 + (ds != 0) : 0;
+    if (!cur.ok) { VSC(r_off); vu_off_hist(tag[0] & 0x7FFF); return -1; }
+    return 1 + (ds != 0);
 }
 int gs_pvr_vu_depth(void) {                              /* dc_vu1_ta.h; both contexts, a layer each */
     const uint32_t te = (uint32_t)gs.test[0] & (uint32_t)gs.test[1];
@@ -4530,6 +4551,30 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
 static int strm_room(void) {   /* the vertex buffer holds what was sent and the pool (none streaming: the pool) */
     return (strm >= 0 ? strm_vram : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree) / TA_VRAM_DEN * TA_VRAM_NUM <= VB_ROOM;
 }
+static void sealed_send(void) {   /* the sealed scenes not sent yet, now (their pool entries become dead: sent_free) */
+    int ord[SCN_MAX], no = 0;
+    for (int k = 0; k < nscn; k++) if (!scn[k].drop && scn[k].order > 0 && !scn[k].sent) ord[no++] = k;
+    qsort(ord, no, sizeof ord[0], scene_cmp_order);
+    for (int q = 0; q < no; q++) {
+        int k = ord[q]; ta_seg_t g2[SEG_MAX]; uint32_t n2 = seg_ranges(k, g2); tgt_t *U = &tg[scn[k].tgt];
+        end_clips(&scn[k]);
+        if (scn[k].to_fb) ta_scene(NULL, 0, 0, 0, g2, n2);
+        else { ta_scene(*tgt_bufp(U, scn[k].dst), U->pw, U->ph, tgt_pitch(U), g2, n2); S.rtt_scenes++; }
+        scn[k].sent = 1; S.scenes++; S.frame_scenes++;
+    }
+}
+/* The chunks of the scenes sent go back to the pool (their transfers: ta_grow waits). With the pool full of them the next scene, the copy to
+ * the display, spilled at once, so it was a streamed scene too: a capture, one more copy, and a wait for the render before (set 0). */
+static void sent_free(void) {
+    strip_end(); vq_sync(); seg_close();
+    for (int l = 0; l < TA_NLISTS; l++) {
+        int live = 0;
+        for (int j = 0; j < nseg; j++) live |= segs[j].e[l] > segs[j].s[l] && !scn[seg_scn[j]].sent;
+        if (live || !ta_cnt[l]) continue;
+        ta_release(l); lserial[l] = 0;
+        for (int j = 0; j < nseg; j++) segs[j].s[l] = segs[j].e[l] = segs[j].ls[l] = segs[j].le[l] = 0;
+    }
+}
 static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
     strip_end(); vq_sync(); seg_close();
     int l = strm_l, si = -1;
@@ -4546,17 +4591,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
     if (strm < 0) {
         scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
         if (!scn_dst(si)) return 0;
-        /* scenes sealed earlier render first: send them now (their pool entries become dead) */
-        int ord[SCN_MAX], no = 0;
-        for (int k = 0; k < nscn; k++) if (!scn[k].drop && scn[k].order > 0 && !scn[k].sent) ord[no++] = k;
-        qsort(ord, no, sizeof ord[0], scene_cmp_order);
-        for (int q = 0; q < no; q++) {
-            int k = ord[q]; ta_seg_t g2[SEG_MAX]; uint32_t n2 = seg_ranges(k, g2); tgt_t *U = &tg[scn[k].tgt];
-            end_clips(&scn[k]);
-            if (scn[k].to_fb) ta_scene(NULL, 0, 0, 0, g2, n2);
-            else { ta_scene(*tgt_bufp(U, scn[k].dst), U->pw, U->ph, tgt_pitch(U), g2, n2); S.rtt_scenes++; }
-            scn[k].sent = 1; S.scenes++; S.frame_scenes++;
-        }
+        sealed_send();                                      /* scenes sealed earlier render first */
 #ifndef DC_NOSTATS
         ta_strm_open = 1;
 #endif
@@ -4662,6 +4697,36 @@ static int pass_next(void) {
     if (seg_ensure(scn[strm].tgt, 0)) emit_none(&scn[strm]);
     return 1;
 }
+/* The game's present (PS2Skeleton_vfunc10 0x500D50): the copy of the back buffer to the display from a packet of its own (func_00500C10),
+ * the DISPFB write (our flip), then the kick of the main packet: the first VIF1 chain after a flip is the whole next picture, HUD
+ * included, and all the game draws until the copy is over with it. The rest of the update, 25 to 40 %, is logic. Its
+ * scene used to end at the copy: the PVR stood still during the logic, and the next picture's first spill, soon after the flip, waited for
+ * its render (buffer set 0). Now it ends with that chain. (The copy packet also clears the back buffer, after its copy: the next
+ * picture's.) Only a flush of the main packet by hand (PS2Skeleton_vfunc11) could draw into it
+ * after that: the picture then goes on from its capture as after any cut (the colour, not the depth), is counted, and CE_WARY pictures (twice
+ * as many after each further time) end at the copy again. */
+static void ce_miss(void) {
+    static uint32_t n;
+    if (++n <= 4 || !(n & 63)) printf("PVR-NOTE: draw into the picture its chain had ended #%lu\n", (unsigned long)n);
+    zcarry = 1;                                             /* it takes the depth masks along */
+    gs_pvr_ce_wary = CE_WARY << (n < 8 ? n - 1 : 7); ce_tgt = -1;   /* twice as long each time: a mode that does it in every picture loses few */
+}
+void dc_gs_pvr_chain_end(void) {         /* a VIF1 DMA chain has been worked off (dc_ps2hw.c) */
+    if (ce_n++ || !nscn) return;
+    if (gs_pvr_ce_wary) { gs_pvr_ce_wary--; return; }
+    VU_SCLOSE();
+    strip_end(); vq_sync(); seg_close();
+    int si = strm;
+    if (si < 0) {                        /* all of it still in the pool: the open scene of a target that is not shown itself, if it is a large one */
+        for (int k = 0; k < nscn; k++) if (scn[k].order == 0 && !scn[k].drop && scn[k].tgt != ce_disp && scn_entries(k) > TA_SET1_MAX) si = k;
+        if (si < 0) return;
+    }
+    const int t = scn[si].tgt;
+    if (!scene_seal(si, 0, 1)) return;                      /* (no VRAM for its capture: at the copy, as before) */
+    if (!scn[si].sent) { sealed_send(); sent_free(); strm_lim(); }
+    if (tg[t].latest >= 0) ce_tgt = t;                      /* (one flat colour: nothing to lose) */
+    late_end(); memset(lserial, 0, sizeof lserial); dirty = 1; geo.ok = 0;
+}
 static void strm_close(void) {   /* the streamed scene is sealed: the rest of its lists, render */
     const int si = strm;
 #ifndef DC_NOSTATS
@@ -4683,6 +4748,7 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     scn[si].sent = 1; S.scenes++; S.frame_scenes++; S.rtt_scenes++; S.strm_kib += strm_bytes >> 10;
     DC_STAT(strm_less += strm_bytes - strm_vram);
     strm_l = -1;
+    sent_free();
     strm_lim();
 }
 /* Room for `need` entries of the current state's list, or in unused chunks alone (all). */
@@ -4706,12 +4772,23 @@ static void strm_flush(void) {
     batch_flush(1);
     opb_short = 0;
 }
+/* The lists that wait hold most of the pool: what the streamed one gives back is a few chunks, gone after a batch or two (a strip run asks
+ * for three unused ones, dc_strip.c ROOM), and each of those would be a spill with its pointer check (boss stages: 90 a frame of 80 entries
+ * each, 5.5 ms). The streamed list ends instead, and a waiting one goes. Not the translucent list: opaque draws still go on in it. */
+#define WAIT_MAX (TA_NCHUNKS * 3u / 4u)
+static int strm_tight(void) {
+    return strm >= 0 && strm_l >= 0 && strm_l != TA_TR && ta_used - ta_nfree - (ta_cnt[strm_l] + TA_CHUNK - 1) / TA_CHUNK > WAIT_MAX;
+}
 /* The pool has not: stream a list if that makes room (cur.list may change: strm_next), else go on with new lists, else flush the batch. */
 static void pool_short(uint32_t need, int all) {
     opb_short = 0;
     if (strm >= 0 && strm_l >= 0 && !ta_cnt[strm_l] && opb_lim < TA_NCHUNKS) {   /* only lists that wait have grown up to opb_lim: decide again */
         strip_end(); vq_sync(); seg_close();
         if (opb_ok(strm)) { strm_lim(); if (pool_has(need, all)) return; }
+    }
+    if (!opb_short && strm_tight()) {
+        strip_end(); vq_sync(); seg_close();             /* (strm_next's owners are the closed segments') */
+        if (strm_next() && pool_has(need, all)) return;
     }
     if (!opb_short && list_spill(1) && pool_has(need, all)) return;
     while (!opb_short && strm_next()) if (pool_has(need, all)) return;
@@ -4735,6 +4812,8 @@ static void skip_flip(void) {
     seg_close();
     int keep = -1;
     if (strm >= 0) { keep = scn[strm].tgt; scene_seal(strm, 0, 0); }
+    else keep = ce_tgt;                                     /* rendered already */
+    ce_tgt = -1;
     for (int si = 0; si < nscn; si++) {
         if (!scn[si].drop && !scn[si].sent) { if (scn[si].bg_kind == 1) S.bgcopy--; else if (scn[si].bg_kind == 2) S.flat_bg--; }   /* counters: backgrounds rendered */
         scn[si].drop = 1;
@@ -4769,6 +4848,7 @@ void dc_gs_pvr_flip(void) {
     }
 #endif
     strip_end();
+    ce_n = 0;
     const int fskip = dc_fskip_flip ? dc_fskip_flip(frame_prims || nscn) : 0;   /* frame skip (dc_gfx_policy.c; weak: backend-only harnesses) */
     if (!frame_prims && !nscn) { S.flip_empty++; return; }
     zcarry = 0;
@@ -4776,6 +4856,7 @@ void dc_gs_pvr_flip(void) {
 #ifndef DC_NOSTATS
     uc.mark = S.uploads;
 #endif
+    ce_tgt = -1;
     park_age();   /* per presented frame: the game writes DISPFB more than once per frame (DISPFB2 + DISPFB1); an empty
                    * write must not age parked textures, or a texture released in frame N is freed before its
                    * re-upload in frame N+1 */
@@ -4785,6 +4866,7 @@ void dc_gs_pvr_flip(void) {
     for (int i = 0; i < TGT_MAX; i++) if (tg[i].used && tg[i].fbp == gs.disp_fbp && (tg[i].open >= 0 || tg[i].nscenes)) disp = i;
     if (disp < 0) for (int i = 0; i < TGT_MAX; i++)
         if (tg[i].used && tg[i].screen && (tg[i].open >= 0 || tg[i].nscenes) && (disp < 0 || tg[i].lastdraw > tg[disp].lastdraw)) disp = i;
+    ce_disp = disp;
     for (int si = 0; si < nscn; si++) if (scn[si].order == 0 && scn[si].tgt != disp) scene_seal(si, 0, 0);
     if (disp >= 0) {
         tgt_t *D = &tg[disp];
@@ -4817,6 +4899,9 @@ void dc_gs_pvr_flip(void) {
     if (dc_cold_l2_grow && dc_cold_l2_grow(av_snap)) vram_snap();   /* free VRAM above a margin -> code-page cache (src/mem/dc_cold.c) */
     S.frames++;
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
+#ifdef DC_BENCH
+    dc_bench_flip();
+#endif
 }
 
 /* Display log (make GSDISP=N: DC_GSDISP_LOG = number of DISPFB writes covered; off by default): every new PMODE / SMODE2 / DISPFB1/2 /

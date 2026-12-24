@@ -73,6 +73,8 @@ static uint32_t ta_pass, dc_perf_passes, dc_perf_pass_waits, dc_perf_pass_us;
 enum { CR_TA }; enum { DCW_TA, DCW_REND, DCW_FLIP, DCW_UPL, DCW_N }; static uint32_t pw[DCW_N]; static void dc_perf_pvr(int w, uint32_t us) { pw[w] += us; }
 static uint32_t dc_perf_rtmo, g_bad, g_hold, open_b0; static uint64_t open_t0, open_t1; static int ta_is_open, ta_yuv_busy, hangs, n_lines; static kthread_t *yuv_thd;
 static void guard_line(uint32_t n, const char *w, uint32_t a, uint32_t b, uint32_t c) { n_lines++; } static void bus_free(const char *w) {} static void ta_sync(void) {}
+typedef uint32_t dc_dma_ticket; enum { DC_DMA_PVR = 0 };
+static dc_dma_ticket dc_dma_last(int e); static void dc_dma_wait(int e, dc_dma_ticket t); static void dc_dma_fifo(void);
 #define itp_open(w, h, l) ((void)0)
 static void hang(const char *const *l, int n) { hangs++; } static void (*dc_hw_report)(const char *const *, int) = hang;
 #define DC_STAT_NS() 0
@@ -156,6 +158,10 @@ static void reg(int mode, int sh, uint32_t adv, uint32_t want) {   /* adv: words
     if (opb_sh != sh || ta_opb_sent() != want) BAD("pointer register, mode %d: shift %d, %u words, expected %d, %u", mode, opb_sh, ta_opb_sent(), sh, want);
 }
 /* ---- 4 */
+static int dma_on, dma_clean, dma_end;                         /* the channel's last transfer is a texture upload: ta_sync, which knows the TA's alone, does not wait for it */
+static dc_dma_ticket dc_dma_last(int e) { return (dc_dma_ticket)dma_on * 7u; }
+static void dc_dma_wait(int e, dc_dma_ticket t) { dma_end = t == 7; }
+static void dc_dma_fifo(void) { if (dma_on && dma_end) dma_clean = vram[ta_multi / 4] == 0xDEADBEEFu, dma_on = 0; }
 static void passes(uint32_t n) {
     volatile pvr_ta_buffers_t *const b = &pvr_state.ta_buffers[0];
     const uint32_t all = pvr_state.lists_enabled, lim0 = b->opb + b->opb_size * (1 + TA_OPB_OVF);
@@ -169,7 +175,7 @@ static void passes(uint32_t n) {
     for (uint32_t p = 1; p < n; p++) {
         if (pvr_state.lists_enabled == all) BAD("pass %u: the render would start after three lists", p);
         pvr_state.lists_transferred = 0; pvr_state.lists_closed = 0x15; n_wait = 0;
-        const uint32_t nl = (b->opb + b->opb_size * (1 + TA_OPB_OVF) - p * TA_BINS_BYTES - 32) / 4, pos = rg[PVR_TA_OPB_POS]; uint32_t r0[NR];
+        const uint32_t nl = (b->opb + b->opb_size * (1 + TA_OPB_OVF) - p * TA_BINS_BYTES - 4 * TA_OPB_OP) / 4, pos = rg[PVR_TA_OPB_POS]; uint32_t r0[NR];
         pvr_state.lists_transferred = 0x15; rg[PVR_TA_OPB_POS] = nl + 8; memcpy(r0, rg, sizeof rg);   /* the TA has used the next pass's bins: refused, nothing changed */
         if (ta_pass_begin() || ta_pass != p - 1 || memcmp(r0, rg, sizeof rg) || pvr_state.lists_transferred != 0x15 || pvr_state.lists_closed != 0x15) BAD("pass %u: goes on over its own pointers", p);
         pvr_state.lists_transferred = 0; rg[PVR_TA_OPB_POS] = p == n - 1 ? nl : pos;                    /* up to the limit it may */
@@ -177,11 +183,15 @@ static void passes(uint32_t n) {
         if (n_wait != (slow ? 39 : 4) || pvr_state.lists_transferred || pvr_state.lists_closed) BAD("pass %u: %d lists waited for", p, n_wait);
         bins[p] = rg[PVR_TA_OPB_START];
         const uint32_t lim = rg[PVR_TA_OPB_END];
-        if (lim + 32 != bins[p] || bins[p] + TA_BINS_BYTES > (p > 1 ? bins[p - 1] : lim0) || bins[p] & 31) BAD("pass %u: bins %06x limit %06x", p, bins[p], lim);
+        if (lim + 4 * TA_OPB_OP != bins[p] || /* an overflow block at the limit ends before the bins */ bins[p] + TA_BINS_BYTES > (p > 1 ? bins[p - 1] : lim0) || bins[p] & 31) BAD("pass %u: bins %06x limit %06x", p, bins[p], lim);
         if ((lim - rg[PVR_TA_OPB_INIT]) / 4 < TA_OPB_CAPP(p)) BAD("pass %u: %u overflow words, cap %u", p, (lim - rg[PVR_TA_OPB_INIT]) / 4, TA_OPB_CAPP(p));
     }
     if (dc_perf_rtmo - t0 != (slow ? 3 * (n - 1) : 0) || dc_perf_pass_waits - w0 != n - 1 || dc_perf_passes - np0 != n - 1 || dc_perf_pass_us != (n > 1 ? 39000u * (uint32_t)slow : 0)) BAD("%u passes: %u timeouts, %u waits, longest %u us", n, dc_perf_rtmo - t0, dc_perf_pass_waits - w0, dc_perf_pass_us);
+    const int wr = n > 1 && ta_multi_n != n;                   /* the matrix is written: not before the last spill's DMA has ended */
+    if (wr) { dma_on = 1; dma_end = dma_clean = 0; vram[ta_multi / 4] = 0xDEADBEEFu; }
     ta_strm_last();
+    if (dma_on || (wr && !dma_clean)) BAD("%u passes: the matrix is written while a DMA runs", n);
+    dma_on = 0;
     if (pvr_state.lists_enabled != all || n_cont - c0 != (int)n - 1) BAD("%u passes: lists %x, %d continuations", n, pvr_state.lists_enabled, n_cont - c0);
     const uint32_t *v = vram + b->tile_matrix / 4 + 6; int wrong = v[-6] != 0x30000000u;
     for (uint32_t x = 0; x < 20; x++) for (uint32_t y = 0; y < 15; y++) for (uint32_t p = 0; p < n; p++, v += 6) {

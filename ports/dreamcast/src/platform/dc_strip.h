@@ -12,7 +12,9 @@ enum { DC_STRIP_NC = 1,                 /* 6acba9e3: no near-plane clip */
        DC_STRIP_ENV = 16,               /* + LIT, + CLIP: 7b747471 61ab6261, + NC: 3948d9ad 45920168: environment-mapped, uv from the normal */
        DC_STRIP_ITOF = 32,              /* the second program of each pair: for packets with DC_SD_N16 */
        /* + SKIN2: 404d6534, + SKIN1: 4428160b: those packets, then the same vertices as a second layer with the environment map's uv */
-       DC_STRIP_LAYER2 = 64 };          /* (dc_strip.c only: that layer) */
+       DC_STRIP_LAYER2 = 64,            /* (dc_strip.c only: that layer) */
+       DC_STRIP_TWO = 128 };            /* + LIT NC: 95a108bb, + ENV: bca5ca92, each + ITOF: 03863a48, 1ff34e24: db955cfa's (fa46111f's) packets, then the same as a second layer with a uv matrix / an environment map;
+                                         * + SKIN2: 82b9cf29, + SKIN1: dc3bcfb6: as with ENV, a uv matrix */
 struct dc_nnmesh_pk; struct dc_nm1_sk; struct dc_nm1;
 /* up to nt batches of the packet h from entry t, the streams at *pp (advanced).  top: TOP of the first batch and of the second.  Returns the
  * batches done, 0 = none, nothing changed (the caller's old path takes at least the next one).  VU state after it: TPC, TOPS, the
@@ -22,7 +24,7 @@ uint32_t dc_strip_run(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const s
 uint32_t dc_skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb, uint32_t bones, const struct dc_nm1_sk *rec, const uint32_t top[2]);
 typedef struct { uint32_t skruns, skbatches, skverts; } dc_skin_stats_t;
 extern dc_skin_stats_t dc_skin_stats;
-typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, half, lruns, lbatches, lverts; }   /* half: first layers without a second; l*: the lit programs' part */ dc_strip_stats_t;
+typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, half, lruns, lbatches, lverts, undrawn; }   /* half: first layers without a second; undrawn: batches of a state that can write no pixel; l*: the lit programs' part */ dc_strip_stats_t;
 extern dc_strip_stats_t dc_strip_stats;
 void dc_strip_report(void) __attribute__((weak));
 #endif

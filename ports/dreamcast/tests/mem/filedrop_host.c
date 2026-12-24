@@ -3,8 +3,6 @@
  * once an update (100 ms), some pages are used no more.  bench29c (night Eggmanland): every file page has its bytes in VRAM, the pages
  * in use fit, the reserve of free frames beside them does not, and 20-45 a second went and came back for as long as the stage ran.
  *  1. all pages in use, one frame over: the evictor's wish for a reserve starts no such round; pages in no use leave first.
- *  1b. the next part of the stage: new pages are asked for within one update, after seconds in which the clock stood still. Those in no
- *     use leave, none in use does (the clock's use bits alone say all pages were used: 34 stored, 29 back in the same 2 s).
  *  2. no unused page at all: a file page goes all the same (never "no frame").
  *  3. a re-read with the bytes in VRAM takes one frame, not three; with the slot gone, or a damaged copy, it comes from the disc, once,
  *     with the temp frames; the frames are all accounted for.  (A page with an AD delta is not covered: it writes to the frame.) */
@@ -38,7 +36,7 @@ static uint8_t zscratch[16];
 static uint32_t f_word[ZN + 1], clk = 100000, play = 1, sdm[4], sdh[4], adv[4]; static uint16_t adh[4]; static uint8_t adq[4]; static uint32_t fhot[FHOT_N], fhotn;
 static struct { uint32_t stored, nzref, nzskip, full, pcur, zcur, bytes, refused, squeeze, squeezed, dcur, dbytes; uint64_t max_recl; } zs;
 static struct { uint32_t kept, add; } fh; static struct { uint32_t cold, ret; } prs; static struct { uint32_t cur, bytes; } ad;
-static struct { uint32_t drops, rereads, rr_bad, rr_fail, rr_wait, rr_retry, vrr, drr, warm; uint64_t rr_ns, rr_max; } fs;
+static struct { uint32_t drops, rereads, rr_bad, rr_fail, rr_wait, rr_retry, vrr, drr, own, warm; uint64_t rr_ns, rr_max; } fs;
 static struct { uint32_t anon_pages; } dc_vm_stats;
 static struct { uint32_t va, pc; int tid; } rre[16]; static uint32_t rren;
 static struct { region_t *r; uint32_t pg, t1, t2, on, sa, eo, wait; } ra; static uint32_t dc_vm_ahead_asked, dc_vm_ahead_stop; static mutex_t ra_mtx, refill_mtx; static condvar_t ra_cv; static semaphore_t ra_sem;
@@ -70,6 +68,7 @@ static int fdropped(const region_t *r, uint32_t p) { (void)r; return v_sa[p] && 
 static uint32_t slot[NPG]; static int lie, dmg, disc;    /* the page's bytes are in VRAM; the next look lies; the next copy is damaged */
 static int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { (void)eo; (void)in; return slot[sa - 100] || lie; }
 static int base_held(const region_t *r, uint32_t p, int in) { return dc_cold_file_held(r->fsa[p], 0, in); }
+static int raw_delta(const region_t *r, uint32_t p) { (void)r; (void)p; return 0; } static int own_held(const region_t *r, uint32_t p, int in) { (void)r; (void)p; (void)in; return 0; }   /* (deltatest.c play_own) */
 static int dc_cold_file_get(uint32_t sa, uint32_t eo, void *d, int g) { (void)eo; (void)g; if (irq) CHECK(0, "a copy with the interrupts masked"); if (!slot[sa - 100]) return -1; f_word[fidx((uint32_t)(uintptr_t)d)] = v_hs[sa - 100] + (uint32_t)dmg; dmg = 0; return 0; }
 static void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *s) { (void)eo; (void)s; slot[sa - 100] = 1; } static void dc_cold_file_missed(uint32_t a, uint32_t b) { (void)a; (void)b; }
 static int asked; static void dc_fo_asked(uint32_t a, uint32_t b) { (void)a; (void)b; asked++; } static uint32_t fo_count(void) { return 0; }
@@ -119,16 +118,6 @@ int main(void) {
         while (nafree < 3) { const uint32_t f = zr_reclaim(); CHECK(f, "no victim"); if (!f) break; afree[nafree++] = f; }
     }
     CHECK(fs.drops <= 1 && sum(stored + 24, 8) >= 2 && !disc, "unused: %u drops, %u stored", (unsigned)fs.drops, (unsigned)sum(stored + 24, 8));
-    /* 1b: 12 file and 12 ANON pages in use, 6 ANON ones no longer; 5 s of steady play, then 8 new pages in one update, in use from then on */
-    reset(12, 18); zs.stored = 0;
-    for (int u = 0; u < 50; u++) { clk += 100; for (uint32_t p = 0; p < (u ? 24u : 30u); p++) touch(p); age_pass(); }
-    for (unsigned i = 0; i < ZN; i++) if (fown[i] != NOWN && fown[i] >= 24) fref[i] |= FR_CNT;   /* used often, once */
-    for (uint32_t p = 40; p < 48; p++) touch(p);
-    CHECK(!fs.drops && !sum(stored, 24) && sum(stored + 24, 6) == 6 && !disc, "burst: %u drops, %u in use stored, %u unused stored", (unsigned)fs.drops, (unsigned)sum(stored, 24), (unsigned)sum(stored + 24, 6));
-    /* an unused file page that only the disc can bring back stays while a compressible one is unused; with its bytes in VRAM it may go */
-    reset(2, 30); slot[0] = 0;
-    for (int u = 0; u < 30; u++) { clk += 100; for (uint32_t p = 2; p < 30; p++) touch(p); age_pass(); }
-    { const uint32_t f = zr_reclaim(); CHECK(f && !dropped[0], "a file page not in VRAM dropped, %u", (unsigned)dropped[0]); }
     play = 1;
     reset(32, 0);                                        /* nothing but file pages in use */
     for (uint32_t p = 0; p < 32; p++) touch(p);

@@ -567,7 +567,7 @@ uint32_t __wrap_func_00532F30(MC_ARGS5) {
     return v;
 }
 
-extern uint32_t dc_nncull_dist __attribute__((weak));   /* dc_nncull.c: the draw distance (not in the host test) */
+extern uint32_t dc_nncull_dist __attribute__((weak)), dc_nncull_small __attribute__((weak));   /* dc_nncull.c: the draw distance (not in the host test) */
 void dc_nnmesh_report(void) __attribute__((weak));   /* dc_vu1.c: the "nnmesh:" line */
 void dc_strip_report(void) __attribute__((weak));    /* dc_strip.c: "strips:" */
 void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (src/platform/dc_gamecut.c) */
@@ -575,10 +575,10 @@ void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (sr
     if (dc_strip_report) dc_strip_report();
     const struct dc_meshcull_stats *s = &dc_meshcull_st;
     printf("meshcull: %lu mesh sets tested, culled %lu near, %lu far, %lu side; not tested: %lu no camera, %lu loop "
-           "state mismatch; one-matrix object draws %lu, skipped whole %lu; course models past the draw distance %lu\n", (unsigned long)s->tested,
+           "state mismatch; one-matrix object draws %lu, skipped whole %lu; course models past the draw distance %lu, small objects %lu\n", (unsigned long)s->tested,
            (unsigned long)s->cull_near, (unsigned long)s->cull_far, (unsigned long)s->cull_side, (unsigned long)s->nocam,
            (unsigned long)s->nomatch, (unsigned long)s->objdraw, (unsigned long)s->objskip,
-           (unsigned long)(&dc_nncull_dist ? dc_nncull_dist : 0));
+           (unsigned long)(&dc_nncull_dist ? dc_nncull_dist : 0), (unsigned long)(&dc_nncull_small ? dc_nncull_small : 0));
     const struct dc_meshcull_skin_stats *k = &dc_meshcull_skin;
     printf("meshcull: skinned mesh sets %lu after material setup: %lu tested, culled %lu near, %lu far, %lu side; not "
            "tested: %lu render state, %lu format, %lu no camera, %lu loop state mismatch, %lu repeat pass\n",

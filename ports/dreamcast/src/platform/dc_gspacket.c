@@ -32,8 +32,8 @@ GP_INLINE void gp_line(volatile uint32_t *q) {
 #ifdef __sh__
     register uint32_t r0 __asm__("r0") = 0;
     __asm__ __volatile__("movca.l r0,@%1" : : "z"(r0), "r"(q) : "memory");
-#else
-    (void)q;
+#else   /* host test: the rest of an allocated line is undefined */
+    q[0] = 0; for (int i = 1; i < 8; i++) q[i] = 0xDEADBEEFu;
 #endif
 }
 GP_INLINE void gp_copy(uint32_t d, uint32_t s, uint32_t n) {   /* n qwords, n == 0 as the original's loop: 2^32 */

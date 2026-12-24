@@ -7,7 +7,8 @@
 #                         current tree + src/prof/patches/float_return.patch)
 #   MIPS2C=<mips2c.py>    default: the patched copy build-sh4/tp/mips2c.py when present, else tools/mips2c.py
 #   SOFTFP_N=<pairs>      random operand pairs (default 2000000)
-#   SOFTFP_RM=rz          run under round-toward-zero (the game's FPSCR.RM, src/main.c) instead of round-to-nearest
+#   SOFTFP_RM=rn          run under round to nearest instead of round toward zero (the game's FPSCR.RM, src/main.c, which the
+#                         replacements rely on: rn must FAIL)
 # Builds:
 #   ref_   the original library translated (generated prototypes: wide (lo, hi) argument slots, u64 / f32 returns)
 #   new_   src/game/asm_c/softfp_*.cpp, each compiled against the GENERATED declaration of its address (sig_new.h):
@@ -32,7 +33,7 @@ xl() {   # xl SRC DST [translator]
 src() { if [ -f $B/func_$1.cpp ]; then echo $B/func_$1.cpp; else ~/src/venv/bin/python tools/bin2asm.py $1 > $O/gen/func_$1.cpp; echo $O/gen/func_$1.cpp; fi; }
 ren() { p=$1; shift; for f in "$@"; do printf -- "-Dfunc_%s=%s_func_%s " $f $p $f; done; }
 minus() { for a in $1; do case " $2 " in *" $a "*) ;; *) printf "%s " $a;; esac; done; }
-CXX="g++ -O1 -w -fno-pie -ffp-contract=off -frounding-math"   # -frounding-math: SOFTFP_RM=rz runs honour the mode
+CXX="g++ -O1 -w -fno-pie -ffp-contract=off -frounding-math"   # -frounding-math: the rounding mode is set at run time
 for a in $LIB $CALLERS; do xl $(src $a) $O/ref_$a.cpp; done
 # generated declarations of the replaced addresses and the callers (ref_ and new_ names), spelled with the SH-4
 # types (u64 = unsigned long long) so they compare equal to the replacements' common.h types

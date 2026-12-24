@@ -134,6 +134,8 @@ uint32_t *ta_grow(int l) {
  *    multiple of 4 px. KOS pvr_scene_begin_rtt refuses those WITHOUT starting a scene (the previous scene's list state
  *    stays and the data would go to a closed scene); the scene is not kicked (ta_open returns 0, nothing sent);
  *  - render timeout: pvr_wait_ready gave up (100 ms) - the PVR did not finish / start the previous render;
+ *  - header of another list: the TA takes a list's type from its first header. The end of a translucent list that begins with an
+ *    opaque header is signalled as the opaque list's, and KOS waits for the translucent one for ever (render timeouts without end);
  *  - YUV overlap: a render started while the movie YUV converter was converting a frame. STARTRENDER resets the
  *    converter on hardware (Flycast models it since 2026-02, 805d014b5): the rest of the frame lands from the texture
  *    base again. ta_yuv_begin / ta_yuv_end keep the PVR idle around every conversion; the movie player reports a
@@ -147,6 +149,7 @@ static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uin
     if (n <= 8 || !(n & 63)) printf("PVR-GUARD: %s #%lu (%lu %lu %lu)\n", what, (unsigned long)n, (unsigned long)a, (unsigned long)b, (unsigned long)c);
 }
 #ifndef DC_NOSTATS
+void ta_guard_type(int l, uint32_t pcw) { static uint32_t n; if ((pcw >> 24 & 7) != (uint32_t)list_id[l]) guard_line(++n, "header of another list (list, word)", (uint32_t)l, pcw, 0); }
 void ta_guard_bg(uint32_t what) { static uint32_t n; guard_line(++n, "scene begun without its background", what, ta_room(TA_OP), ta_free_chunks()); }
 #endif
 volatile int ta_yuv_busy;                   /* a movie frame is being converted (ta_yuv_begin .. ta_yuv_end) */
@@ -717,7 +720,7 @@ int ta_pass_begin(void) {
         dc_perf_pass_waits++; if (t > dc_perf_pass_us) dc_perf_pass_us = t;
         dc_perf_pvr(DCW_TA, t);
     }
-    const uint32_t lim = pass_bins(ta_pass + 1) - 32u, pos = PVR_GET(PVR_TA_OPB_POS), vpos = PVR_GET(PVR_TA_VERTBUF_POS);
+    const uint32_t lim = pass_bins(ta_pass + 1) - TA_OPB_GAP, pos = PVR_GET(PVR_TA_OPB_POS), vpos = PVR_GET(PVR_TA_VERTBUF_POS);
     if (opb_sh >= 0 && pos << opb_sh > lim) { guard_line(++g_over, "object pointers reach the next pass's bins", pos << opb_sh, lim, ta_pass); return 0; }
     bus_free("TA registers written beside its DMA");
     ta_pass++; ta_cur.passes++;
@@ -735,6 +738,8 @@ int ta_pass_begin(void) {
 /* n entries a tile, one after the other: only the first clears the depth buffer (bit 30: keep), only the last writes the tile
  * to the frame buffer (bit 28: do not). The render that used the matrix last is over: set 0 is the TA's. */
 static void multi_write(uint32_t n) {
+    const dc_dma_ticket t0 = dc_dma_last(DC_DMA_PVR);   /* a spill's DMA or a texture upload may still run: no CPU write into VRAM beside it */
+    if (t0) { dc_dma_wait(DC_DMA_PVR, t0); dc_dma_fifo(); }
     volatile pvr_ta_buffers_t *const a = &pvr_state.ta_buffers[0];
     volatile uint32_t *v = (volatile uint32_t *)(PVR_RAM_BASE + ta_multi);
     *v++ = TA_ENTRY0;

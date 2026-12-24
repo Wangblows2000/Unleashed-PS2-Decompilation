@@ -77,7 +77,8 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
     ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 896u + TA_MULTI_BYTES + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
 #define TA_TILES 300u                                    /* 640 x 480 */
 #define TA_OPB_CAP ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * TA_OPB_OVF)   /* words of set 0's overflow area */
-#define TA_OPB_CAPP(p) (TA_OPB_CAP - (p) * (TA_BINS_BYTES / 4u + 8u))   /* the same after p further passes (32 bytes at the limit: the TA uses them when it is passed) */
+#define TA_OPB_GAP (4u * TA_OPB_OP)                       /* between a pass's limit and the bins behind it: the largest overflow block (OP, TR), should the TA store one at the limit (not known) */
+#define TA_OPB_CAPP(p) (TA_OPB_CAP - (p) * ((TA_BINS_BYTES + TA_OPB_GAP) / 4u))   /* the same after p further passes */
 /* Strip length of a polygon header (PCW bits 19-18, group enable bit 23): the TA cuts a strip into objects of at most
  * 1 / 2 / 4 / 6 triangles; each object costs one pointer per tile of its box, 12 bytes and its own copy of the shared
  * vertices. KOS headers (PVR_CMD_POLYHDR) say 2: up to 3x the pointers and 1.94 bytes stored per byte sent, more than
@@ -141,6 +142,7 @@ extern uint32_t ta_set_waits, ta_set_wait_us;            /* large scenes that ha
 uint32_t ta_wait_idle(void);                             /* until the PVR has drawn every closed scene; returns us */
 void ta_peak_report(void);                               /* PVR-PEAK line (not with DC_NOSTATS) */
 extern uint32_t ta_guard_n;                              /* PVR-GUARD events (tests) */
+void ta_guard_type(int l, uint32_t pcw);                   /* dev builds: every state header a list gets: pcw must name list l */
 void ta_guard_bg(uint32_t what);                         /* dev builds: a scene began without its first strip (2) or its background (0 no capture, 1 copy, 3 flat) */
 extern uint32_t ta_guard_own;                            /* those of a scene that samples its own target (dev builds) */
 /* Object pointers the TA will need for entries [s, e) of list l, from one run of `run` entries per chunk (TA_OPB_RUN: an

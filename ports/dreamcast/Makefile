@@ -259,7 +259,7 @@ GAME_WRAPS += Matrix4_Multiply func_005184C0
 # 0x1F7B00 per-task switch-state step with its leaf chain inlined (0x2EA850/860/8A0/8B0, 0x2D97D0, 0x1F7C00/60)
 GAME_WRAPS += func_001F7B00
 # 0x109E00 timer-owner tree update with 0xFEA60 / 0x10BBE0 and the no-expiry case of 0x10C0E0 inlined
-GAME_WRAPS += func_00109E00
+GAME_WRAPS += func_00109E00 func_0010BFA0 func_00109F00   # the last two only note that there may be a timer
 # 0x509500 / 0x5096A0 texture-swap list lookups (paged, 10 / 16 callers)
 GAME_WRAPS += func_00509500 func_005096A0 func_0050A020 func_0050A0E0 func_0050A170   # erase / insert: the lookup memo is dropped
 # 0x5465C0 / 0x5469F0 / 0x547380 Havok wavelet block decode / dequantise / inverse transform (night; bin2asm units)
@@ -292,7 +292,7 @@ GAME_WRAPS += func_005D46C0
 GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
 # scale, sphere and box against the view volume, per-node cull word; seven leaves inlined
-GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0
+GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0
 # GS / VIF packet builder leaves of every draw set-up (src/platform/dc_gspacket.c, host test th-gspacket): open / close,
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
@@ -486,7 +486,7 @@ th-movie:
 	@if [ -f assets/converted/movie/MOVIE1/M3_04.M1V ]; then $(MAKE) -C tests/movie hostcheck; \
 	 else echo "th-movie: SKIP (no assets/converted/movie/MOVIE1/M3_04.M1V)"; fi
 th-rules:
-	python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
+	$(VPY) tests/translator/test_ovlwrap.py && python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
 	python3 tests/translator/test_inarg_copy.py
 	python3 tests/translator/test_sq_result.py
 	mkdir -p build && g++ -O2 -o build/ti_assign_eq tests/translator/ti_assign_eq.cpp && build/ti_assign_eq
