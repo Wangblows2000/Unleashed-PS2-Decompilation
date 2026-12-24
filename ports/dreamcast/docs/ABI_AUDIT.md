@@ -2497,3 +2497,10 @@ Fix: keep the 7 - n low bytes. Tests: test_rules 14a checks ULD_L / ULD_R agains
 addresses and as pairs at every alignment with a nonzero old register (old macro: 30 lone and 36 pair failures).
 test_drawsub calls the translation with the full signature and poison in a3 / t0-t3: the old macro fails
 deterministically (3,253 mismatches) and the fix passes (0).
+
+## Uninitialised-read class: audited, empty (2026-12-21; moved from docs/handover/stab.md)
+- All 12,894 decomp units (ws-stab plugin + GCC late warnings, MAINSTORAGE/dcport/tmp/stab_un): 0 definite reads.
+  Maybe reads in 19 functions (switch / if without the default path, undefined on MW too); no force_bin entry.
+- 79 bool parameters rewritten to whole-register tests, 0 written or address-taken, so that class has no gap.
+- `tools/audit/void_ret.py` does not cover `src/overlays` (translated anyway).
+- c657aae4: the object store keeps `<obj>.uninit` / `.layout`; entries stored before it show as `.noside` (not covered).
