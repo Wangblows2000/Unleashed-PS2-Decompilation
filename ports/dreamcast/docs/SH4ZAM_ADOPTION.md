@@ -174,6 +174,23 @@ In a scene (Deck, 780beb498 against ac97e71be, tools/prof/ab.py --state, timing 
   before each link (build/movca.ok keeps the contents found good).  Flycast has no operand cache; that the lines come out whole under interrupts is for a console to show.
 - dc_skin_p reads 8 bytes past the last record, as before the reordering.
 
+## Second batch 2026-12-24 (hw-zam; base hw-c17, corrected FPU stages, no stats, ab.py --state, game thread, median)
+| change | EGB | Dragon Road |
+|---|---|---|
+| tz_pass (ta_pass.h) skips strips whose writer knows them to be far (w > 1.002: behind the largest depth the pass looks for, once 1.0 is found) | -1.99 +-0.10 ms (147 pairs; tz_pass 3.07 -> 1.36) | -2.23 +-0.08 |
+| the rest of this list together, on top of it | -0.35 +-0.09 (I-cache -0.71, D-cache +0.73) | -0.51 +-0.14 (I-cache -1.16; dc_strip_run 3.46 -> 2.68, dc_strip_f 2.53 -> 1.98) |
+| both together | -2.37 +-0.13 (147 pairs) | -2.76 +-0.13 |
+
+- Vertex loops dc_strip_f / _n, dc_lit_f / _n: 1 / w = FSRRA(w w) (shz_invf_fsrra) for FDIV: 29 / 27 -> 25 / 22 cycles a vertex in the pipeline.  x, y, 1 / w within 3 float
+  steps of the divide's in Flycast; a console's FSRRA may be one more step off.  All four loops and near_batch use the same, so layers over the same triangles still tie.
+- Strip units of a batch (TA storage bound) come from the converter (upper byte of the packet's `z`), not from less() a batch.
+- ta_opb_est: an object's box in pixels, four conversions an object for two a vertex; the loop in assembly: 41 -> 17 cycles a vertex.  It reads two entries ahead.  Same results on all finite coordinates.
+- The room for a batch is asked of gs_pvr.c only when the last answer less the chunks taken since is below ROOM.
+- dc_strip.c at -Os, range() and light() once, entries from a table: dc_strip_run 4444 -> 3036 bytes.
+- Not taken: the command word by SUBC without FSRRA (27 -> 27, 29 -> 28 cycles: the divide sets the pace); FSRRA in dc_skin_p (32 -> 28 cycles a vertex, 0.07 ms an update).  Earlier PREF of the vertex records
+  (strip_run) and of the entry's line before MOVCA.L in the vertex loop: 517.7 -> 517.7 and 704.1 -> 704.1 cycles an entry on two corpora.
+- A FSRRA of a console may differ from Flycast's in the last step: compare the picture of layered meshes (decals, two-pass glass) there.
+
 Rejected: Matrix4_Multiply 0.1 (game state, exact only); mc_planes 0.15; memcpy size floors 0.05; the P0 guard of dc_memfast.h stays (PREF
 on a UTLB miss does nothing, so the copy would only lose its prefetch, but MOVCA.L does fault); FIPR / FTRV / FSRRA / FSCA in physics,
 collision, scripts and animation the game reads: not exact.  Left out because the direct draw path (docs/DIRECT_DRAW.md) removes them:
