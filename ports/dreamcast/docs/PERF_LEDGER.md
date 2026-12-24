@@ -1067,3 +1067,11 @@ particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carr
 No measurable cost: the radar was drawn and sent before as well, only hidden by depth. Pairs by equal random state (`ab.py --state`, shift 0); no update has bit-equal vertices, as the clear quad's depth changed; vertex counts are equal in every
 Dragon Road update. PVR fill of the now visible radar (about 11,000 pixels) is not in these figures and not measured. The same ELF run twice gives 0.00 ms in all 148 pairs, so one run a side is enough. A first pair was void: make in a Deck tree that
 goes back to an older commit keeps the newer objects (the source comes back with its old time). Compare the md5 of the two ELFs before the runs.
+
+## hw-repack (WIP, 2026-12-25): code pages of steady play, order file only
+Steady page-ins are the largest single figure left at mission 105: 6.6-7.2 copies an update (pins in), about 14 ms at the model's 2.06 ms a copy. Everywhere else measured: Dragon Road 0.32 (0.7 ms), 102 0.2, 0x2E 0.
+Cause at 105: code on 43 pages in 40 updates for 25 frames, 16 of the pages with less than 1.7 KB of code that ran. `coldall.py` places what a stage needs in 8 of 10 windows; what runs less often stays spread.
+`tests/mem/coldfit.py` (with coldfit.c) puts everything any logged play runs on common pages and swaps functions until no stage needs more than --keep pages. First try on 11 cache simulator windows, not block logs:
+all code they run is 962 KiB, 16 pages. Pages needed on average: 105 34.8 -> 24.0 (8 of them overlay and VU1), 102 24.5 -> 17, Dragon Road 21.9 -> 17, 0x2E 20.2 -> 19.
+A stage left out gains nothing and loses 1-2 pages (105 left out: 34.8 -> 35.5), so every stage needs a log. No order file is changed yet, nothing replayed, nothing built.
+Next: block logs of all stages (functions per 100 ms), kept with their ELF in MAINSTORAGE dcport/l2all/n1224 (scripts there too); coldfit.py on them; coldreplay.py --storm --stages old against new order, no stage worse; then one build, pairs at 105, 102 and Dragon Road.

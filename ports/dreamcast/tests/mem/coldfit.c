@@ -31,7 +31,7 @@ int main(int c, char **v) {
     for (int p = 0; p < np; p++) { top(p, -1, -1, mx + p * ns); for (int s = 0; s < ns; s++) sum[s] += mx[p * ns + s]; if (fill[p] > PG) return printf("page %d holds %d bytes\n", p, fill[p]), 1; }
     for (int s = 0; s < ns; s++) { sum[s] += base[s]; cost += exc(s, sum[s]); }
     printf("start %.3f\n", cost);
-    int *a = malloc(ns * 4), *b = malloc(ns * 4), *best = malloc(nf * 4); double low = cost, T0 = 0.05, T = T0; memcpy(best, page, nf * 4);
+    int *a = malloc(ns * 4), *b = malloc(ns * 4), *best = malloc(nf * 4); double low = cost, T0 = 0.004, T = T0; memcpy(best, page, nf * 4);
     time_t t0 = time(0); long n = 0, ok = 0;
     for (;; n++) {
         if (!(n & 1023)) { double x = difftime(time(0), t0) / secs; if (x >= 1) break; T = T0 * pow(0.002, x); }
