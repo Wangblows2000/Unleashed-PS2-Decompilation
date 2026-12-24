@@ -1106,3 +1106,8 @@ function that writes the lists drops them (dc_sw_key; PX_EDIT in dc_proxy.c, fun
 (DR: 44k of the function's 116k instructions). 2 KB .bss; more than 2,016 objects, own axis lists or a cast out of a collector take the old way.
 Expected from the instruction counts: 0.2-0.4 ms (DR), 0.1-0.3 ms (TUT). Tests: test_gamefast axs (120,000 casts, half on kept marks), test_proxy (600 worlds).
 On / off on one disc: hold `sw_last.busy` (+8) at 1.
+State 2026-12-24 24:00 (hw-hot):
+- Run in the game: lanes + MAC flags + the 0x28B990 exit (disc vu0a against hot2). DR: 96 paired updates bit-equal, game thread +0.17 +-0.15 ms; tutorial -0.13 +-0.17 ms, physics 5.32 -> 5.23 ms; no faults.
+- Not run before tonight's batch: the 0x5B6DE8 argument, the VU0 flag sources, every native after 0x392320. All us figures above are estimates; time them with tools/prof/ab.py --state on the batch disc.
+- Next by cost (us an update DR / EGB / CHNn / TUT): 0x55C830 163 / 130 / 87 / 250 (sweep start; most of it calls), 0x542890 CHNn 298 (169 emitters), 0x545270 CHNn 121, 0x5826C0 66 / 45 / 53 / 123, 0x568BE0 70 / 45 / 31 / 135, 0x58E520 60 / 43 / 47 / 148, 0x59F660 46 / 37 / 33 / 141, 0x61E250 52 / 37 / 21 / 111.
+- These single functions give 0.02 - 0.15 ms each; the whole translated rest will not bring 33 ms alone.
