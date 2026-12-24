@@ -263,7 +263,7 @@ GAME_WRAPS += func_0060C120 func_0060D270 func_0060D610 func_0060DED0 func_0060D
 GAME_WRAPS += func_0060F460 func_0060F490 func_0060FD70 func_0060D030 func_00614930 func_00614C00 func_00614E50 func_00610930 func_00610960
 GAME_WRAPS += func_00611570 func_00612FA0 func_0060C290 func_006146E0 func_00609090 func_005D9570 func_005D8A50 func_005D9AC0 func_005DAF10
 GAME_WRAPS += func_005DAEA0 func_005D9420 func_005D94C0 func_005D8B90 func_005D99C0 func_005D9BE0 func_005F0A80 func_005F1070 func_005F0BC0
-GAME_WRAPS += func_005F11D0 func_001FAF80 func_001FBF60
+GAME_WRAPS += func_005F11D0 func_001FAF80 func_001FBF60 func_001EFD40
 # 0x289BA0 CSD cast tree draw walk (native recursion, no per-node stack-argument copy), 0x289F10 its per-cast step
 GAME_WRAPS += func_00289BA0 func_00289F10
 # 0x28D560 / 0x28D5D0 CSD node stack push / pop (the push's vector insert 0xD71D0 fast path native)

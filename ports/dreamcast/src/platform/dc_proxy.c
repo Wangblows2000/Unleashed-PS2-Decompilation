@@ -15,8 +15,8 @@
  *     functions look at what they are asked first (dc_px_moved / dc_px_ray): a moved body or phantom, or a ray, whose
  *     layer does not collide with the proxy's (func_001EF830, the only filter of the world) gets the same answer
  *     wherever the proxy is.
- * Pairs = overlap and filter at any time: the game's two layer setters (func_001FAF80, func_001FBF60) call the world's
- * filter update, but store the new layer before it reaches the broadphase (vtable +0x4C). The noted trips belong to the
+ * Pairs = overlap and filter at any time: the game's three layer setters (func_001FAF80 for a phantom, func_001FBF60 and
+ * func_001EFD40 for a body) call the world's filter update, but store the new layer before it reaches the broadphase (vtable +0x4C). The noted trips belong to the
  * old layer, so the setters themselves are wrapped as well. */
 #include <stdint.h>
 #define GF_ARGS uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, \
@@ -370,8 +370,8 @@ PX_ANY(func_005D9570) PX_ANY(func_005D8A50) PX_ANY(func_005D9AC0) PX_ANY(func_00
 PX_ANY(func_005D94C0) PX_ANY(func_005D8B90) PX_ANY(func_005D99C0) PX_ANY(func_005D9BE0)
 /* its world: add / remove */
 PX_ANY(func_005F0A80) PX_ANY(func_005F1070) PX_ANY(func_005F0BC0) PX_ANY(func_005F11D0)
-/* the game's layer setters: a phantom's, a body's */
-PX_ANY(func_001FAF80) PX_ANY(func_001FBF60)
+/* the game's layer setters: a phantom's, a body's (two) */
+PX_ANY(func_001FAF80) PX_ANY(func_001FBF60) PX_ANY(func_001EFD40)
 /* func_005D1680 (hkpRigidBody::setTransform) of a fixed body (motion type 7) with the pose it already has: the game sends
  * it to resting platforms every update, and each call goes through the contact, box, broadphase and listener passes to
  * write what is there (DR: 2 of 7 calls, ~80 us each). A call is left out when it is a call made before, input for input,

@@ -334,12 +334,12 @@ static void world(u32 seed, int steps) {
                 for (u32 i : ix) { const u32 w = rnd() % 4; if (w == 0) near3(pos, 4, B[i].c); else if (w == 1) near3((const f32[3]){ 0, 0, 0 }, 4, B[i].c); else near3(B[i].c, 1.0f, B[i].c); setpos(B[i].e, B[i]); }
                 if (!ix.empty()) movebodies(ix, rnd() % 2);
             } else if (k == 30 && rnd() % 2) { h_sp = 0; OUT("N"); func_005D9420(PX, 0x3000, 0, 0, 0, 0, 0, 0, F8); OUT("\n"); }
-            else if (k == 31 && rnd() % 2) {   /* the game sets a layer: func_001FAF80 a phantom's, func_001FBF60 a body's */
+            else if (k == 31 && rnd() % 2) {   /* the game sets a layer: func_001FAF80 a phantom's, func_001FBF60 and func_001EFD40 a body's */
                 static const u8 bl[6] = { L_HIT, L_HIT, L_HIT2, L_MISS, L_NEVER, L_HIT }, pl[4] = { L_PROXY, L_PROXY, L_MISS2, L_NEVER };
                 const u32 t = al(0x30), i = rnd() % (u32)B.size(), wh = rnd() % 8;
                 h_sp = 0;
                 if (wh < 2) { W32(t + 0x24) = wh ? QX : PX; const u32 l = pl[rnd() % 4]; OUT("L%c%u\n", wh ? 'Q' : 'P', l); func_001FAF80(t, l, 0, 0, 0, 0, 0, 0, F8); }
-                else if (B[i].in) { W32(t + 0x20) = B[i].e; const u32 l = bl[rnd() % 6]; OUT("L%u %u\n", idof(B[i].e + 0x10), l); func_001FBF60(t, l, 0, 0, 0, 0, 0, 0, F8); }
+                else if (B[i].in) { W32(t + 0x20) = B[i].e; const u32 l = bl[rnd() % 6]; OUT("L%u %u\n", idof(B[i].e + 0x10), l); (rnd() % 2 ? func_001FBF60 : func_001EFD40)(t, l, 0, 0, 0, 0, 0, 0, F8); }
             }
             else if (k == 31 && rnd() % 2) {   /* a body leaves the world or comes back */
                 const u32 i = rnd() % (u32)B.size(); newvecs();
