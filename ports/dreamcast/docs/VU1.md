@@ -1939,8 +1939,8 @@ nor dual issue.
   ring in the next picture). At the play camera the 116 units decide.
 - Where: the answer "outside" of the game's own object test, 0x5169E0 / 0x516B50 -> 0x5160C0. Its callers are the draw functions
   (0xD9580, 0xD9650, 0xD9720, 0xD9740, 0xD9B00, 0xD98A0, 0xD9CF0, 0xD9DD0, 0x16B270), which return at once, as for an object beside the
-  picture: node status, blend and mesh sets are not computed. Characters drawn by 0x16B380 get their palette before that test, and 0x16B0A0 makes it for
-  whoever asks first, so effects at their bones are as before; the gimmick functions make it after the test, as for one beside the picture. Rings are one instanced draw (0x5339B0, only caller 0x41C2F0): the small
+  picture: node status, view palette, blend and mesh sets are not computed. Effects at a bone (a distant enemy's shot) do not need them: the bone's
+  matrix comes from the pose (0xDBC90 / 0xDBCD0 -> 0x527A30, model + 0xF0), never from the view palette (model + 0x10). Rings are one instanced draw (0x5339B0, only caller 0x41C2F0): the small
   ones leave its matrix list, the order stays; their matrices are still multiplied.
 - Test: tests/asm_c/test_nncull.sh (classes, modes, both limits, the hold, several models, gaps, rings that change slots; negative controls).
 
