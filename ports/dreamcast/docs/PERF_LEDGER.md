@@ -848,3 +848,9 @@ have P in one sum, 6 to 18 ms an update, TA DMA waits included). At 45 ms busy: 
 ## game: other, split by subsystem (2026-12-24): closed, no broad saving
 
 Estimates from the t18 recordings (older than hw-prep2), nothing built. Without the misfiled CRI sound and HUD helpers the group is 6.2 / 7.4 / 5.5 ms (DR / EGB / TUT): player 1.0 in 666 functions, effects 0.5 / 1.7 / 0.5, soft float and maths 0.6, task walk and messages 0.5 / 0.4 / 0.3, gimmicks 0.5 in 524 functions, NN motion wrappers 0.5; the rest is flat. Exact savings add up to about 0.5 ms in DR and 0.9 in EGB (bar: 1.5 in both). Best single ones: a distance bound for the switch boxes (func_00363200, 0.06 / 0.17), the player parameter lookup (func_00167170, 0.08 / 0.08). Player, gimmick and NN code was not read function by function.
+
+## Ready strip lists for static packets (2026-12-24): closed before a build
+
+Idea: records made at build time replace the DMA walk, the GIF parse and the VU1 glue of rigid meshes. From the op1 traces (3 updates, x 1.14; approximate, booked to the next draw or upload), with all of that free: 2.3 / 2.9 / 3.5 ms (DR / EGB / CHNn), below the 3 ms asked for in DR and EGB before the new path costs anything. With header build and strip set-up replaced as well, hw-onepath's replay model needs at most 130 lines of code a mesh and 80 % hits; hw-onepath reached 188 and 74.5 %, and its two largest named misses (alpha-table punch-through, short of TA chunks) are not learning problems.
+
+Chain + GIF / glue by trigger, DR / EGB / CHNn: rigid meshes 0.93+1.33 / 1.27+1.65 / 1.62+1.86; texture upload chains (257 / 202 / 291 an update) 1.25+0.30 / 0.88+0.35 / 0.95+0.35; 2D and HUD 0.88+0.07 / 0.61+0.36 / 0.70+0.23; effects 0.10+0.19 / 0.50+3.43 / 0.17+0.36 (EGB: translated programs and kernel batches, the ground of hw-gif). Not measured: the share of packets whose words stay equal.
