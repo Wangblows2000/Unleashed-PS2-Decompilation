@@ -844,7 +844,7 @@ Dragon Road, disc hw-prep-n5 (NOSTATS), laptop cache model, 300 updates of 3.19 
 By thread (own code + switches): IOP 1.00, the two CRI threads 0.70 + 0.42, vblank thread 0.25, stream worker 0.14, pad 0.08.
 - No ADX decode and no PCM mixing on the SH-4 in play: streams are build-time ADPCM, one 4 KiB DMA per block.
 - The CRI server still makes a whole tick every field for streams the native player owns. One tick an update: at most ~0.9 here
-  (estimate: 1.37 x 2.19 / 3.19), ~0.4 at two fields an update. Not done: below the 1.5 ms asked for, and pause / stop / file states depend on it.
+  (estimate: 1.37 x 2.19 / 3.19), ~0.4 at two fields an update. Not done there; done as hw-critick below, by state instead of by time.
 - The cost is per second (~7 % of the time), so it shrinks with the update. No single change reaches 1.5 ms.
 
 ### hw-prep3 (base 84f5aa05a): model draw preparation, no change (2026-12-24)
@@ -975,3 +975,14 @@ Model x 1.14, PROF=1 NOSTATS=1, one run each, not the same moments: only the fun
 0x4E, 80 updates in the fight: `strm_raise` 2.83 -> 0; new or dearer: vu_fuse_full +0.17, vu_consts +0.17, list_ready +0.07, vu_steps +0.02, gs_pvr_vu_fuse2 -0.22. Net about -2.5 ms (range -2.4 to -2.8).
 DR, 300 updates (against hw-c18 cbbee24da + hw-lod): 64.95 -> 64.97, no loss shown; no step there (vu_steps never runs). 0 guards, both runs PASS.
 Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 each), 3.2 of them for models the sphere test drops: 0.23 ms. Palettes come after that test in the draw functions read. `bones` (1,632) is the strips' matrix set-up of drawn batches.
+
+## hw-critick (2026-12-24): CRI server ticks only when they have work (src/platform/dc_critick.c)
+At each vblank the state the servers act on is read first; the two CRI threads are woken only if one of them would do something. No timer. Not timed on hardware or in the emulator yet.
+Tick at once (any of): an ADXT status 1..5, its stream ready / in error or its decoder in error; decoder object running; a PS2RNA setting that differs from the last one sent (volume, pan, rate, play, stop), flush; DTR copy running; DTX reply with entries, exchange off or not finished; a chunk on an SJX line; sound side playing or with chunks to return; AIXP / AIXT status 1, 2; ADXSTM reading or with a stop / start / seek request; disc request or drive status 1, 2; unknown file device or server; any callback; a start of a file that is not AST1 waiting for the original decoder (the tick's own GetStat reissues it: found by the test); a lock held; a pass under way; a server thread not asleep.
+Volume, pause and stop of native streams act at the call (cri_adxt_dc.c); the same call leaves a changed PS2RNA setting only when the original object's own value changes, and that ticks.
+25 memory images of real runs (Dragon Road title, loading, countdown, run, pause, resume, end; stage 1, Chip's voice line): all quiet.
+Host, original code interpreted: the calls behind those runs 22.8k -> 0.7k instructions a field, 98 % of the ticks left out, every call result, sound-side call and CRI memory word per frame equal.
+Estimate: the tick is 1.37 ms of a Dragon Road update (3.19 fields, hw-snd3); the reads that replace it touch ~270 cache lines a field, ~0.2 ms an update: ~1.1 ms less an update.
+Test: `sh tests/asm_c/test_critick.sh` (sessions, states, mutants; ~10 min). 85 of 110 broken copies are caught; the other 25 leave out a condition nothing tells apart (it only adds ticks; listed in the script).
+
+Lead, sndfi_img: the data-cache misses are the SNDFI sound thread (F_0a8c8 in the generated driver, 100 Hz): each pass reads one byte of 48 voice records (44 bytes apart) and two of 48 channel records (48 bytes apart) and the 2-byte state of a request table of 20-byte entries (module + 25100), used or not: ~95 % of the driver's misses in the host cache model (~540 a 16.5 ms frame). A bit mask of records in use, kept by the driver's stores, would skip them; not done.
