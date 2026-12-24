@@ -82,7 +82,7 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
 
   0x0D has no way in from the story either (world map, missions, entrances as above), and its archives hold next to nothing (stg022.one 360 bytes, both
   stage models 456 bytes): nothing to draw. 0x58: the VU1 program 82b9cf29 (skinned, two layers) runs translated, 139 of 361 ms an update; branch hw-boss
-  makes the strips take it. Loading 0x59 after 0x58 has one update of 5.8 s (4.4 s of it drive); the HANG report comes at 6 s.
+  makes the strips take it. Loading 0x59 after 0x58 has one update of 5.8 s (4.4 s of it drive); the HANG report comes at 60 s in a load (10 s in play).
 
 - b199p stg043 0x1A / stg045 0x1C: FAULT at load (MActionSonic state 2): pc func_00115810+0x2A pr func_000EB260+0x8A, tea
   0x01FC00x0; func_00115810 parses entry 1 of entry 5 of the stage archive as a 0xA0-record table, gets a nested
