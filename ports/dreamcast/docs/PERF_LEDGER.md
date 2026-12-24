@@ -345,8 +345,24 @@ One run per build cannot show less than about 8 ms on 102 and 4 ms on 105 by who
 | that -> the same code with the head's order (b126d60b6) | -0.79 +- 0.63 (98) | -0.42 +- 1.03 (95) |
 
 In both the D-cache stall falls (-2.7 / -2.6 ms) and the latency grows (+2.2 / +1.1). send_range takes 1.5-2.2 ms more (direct draw), and what it replaces falls by more.
-Open: a late phase of bosses 102 and 103, in no log (they end after 1200 fields), still begins with 4-7 pages from the disc (one update of 1.1-1.4 s; was 1.6 s in 102). In mission 102
+In mission 102
 both screen capture buffers (1.2 MiB) stay in VRAM in the head's run, one in the run of 17f6a925e: 22 victim slots instead of 32.
+
+**Late boss phases** (2026-12-24, order e1a089584). The logs behind the order held 20-28 s of each boss; the bosses' later phases ran code no log had. Four more block logs,
+all nine bosses over 2400 fields (102+103, 105+101, 104+106, 107-109), added to the order and to dc_overlay_hot.txt. hw-c17 8576bd38a before / the same code with the new order, one run
+each, 2400 play fields (updates over 200 ms; page-ins = their code page share):
+
+| boss | longest update ms | code page-ins ms | code pages from disc | copies | ms/update, last quarter of equal updates |
+|---|---|---|---|---|---|
+| 102 | 1809 -> 822 | 2756 -> 503 | 5 -> 0 | 1312 -> 522 | 233.7 -> 189.5 |
+| 103 | 1422 -> 318 | 3141 -> 436 | 13 -> 2 | 2852 -> 560 | 177.8 -> 142.3 |
+| 105 | 576 -> 341 | 1429 -> 172 | 7 -> 0 | 763 -> 650 | 127.8 -> 117.2 |
+| 101 | 701 -> 1192 | 1320 -> 9 | 4 -> 0 | 803 -> 495 | 108.3 -> 87.3 |
+
+The 1192 ms in 101 are pages of loaded files read again (file re-reads 1113 ms), not code: stage 0x0A was in no list of file_order.txt; it is now (15 stages, 1521b8e30).
+Fights do not repeat the same state, so the ms columns hold the spread between runs too; the page counts are the measure. Replay over all nine (copies / disc pages): 5366 / 178 -> 2251 / 37;
+102 and 103 on an order made without their own new log: 2601 / 57 -> 2051 / 34, so most of the gain needs the log of the phase itself. The older logs' plays pay up to 5 copies/s more
+(mission 90: 5.7 -> 11.0).
 
 **Replay of the block logs** (tests/mem/coldreplay.py, 12 victim slots, copies/s; final order; "left out" = the order made without that stage's log):
 
