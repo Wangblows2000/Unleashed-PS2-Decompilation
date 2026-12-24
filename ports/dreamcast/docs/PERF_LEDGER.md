@@ -981,3 +981,13 @@ Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 eac
 - Release build: `_end` 8c292b30 (c18q, 0b029e3fa) -> 8c283530 (69b45587f with this branch, so with hw-gif's 5.4 KB more code). story_pause: rc 0, KOS low-water 18 (c18q) -> 82 KiB, ANON pool 11,456 KiB in both.
 - Order searched again with four groups on the or1 traces (dr + n3): modelled misses 540,951 I / 584,832 D in the ELF before -> 460,409 / 518,346 at the list's offsets. Small .bss variables packed into
   shared lines gave 23,000 of the D part (541,116 without). Times not measured yet: the pair n3 / DR is open.
+
+## hw-hot: small game functions made native or remembered (2026-12-24, from the t18 traces, estimates in us an update DR / EGB / CHNn / TUT; not on a disc yet)
+| function | what | now | expected gain |
+|---|---|---|---|
+| 001788D0 (+ 178790 family's 3 helpers, 3 divisions a call) | bit set test from shifts, asm_c unit | ~220 / 200 / 0 / 210 | ~200 / 180 / 0 / 190 |
+| 0028B990 | its first branch (value handed through) taken in 0028A0A0 (dc_csdfast.c) | 102 / 102 / 12 / 132 | ~85 / 85 / 10 / 110 |
+| 00521160, 00521B10, 00528C40 | projection matrix, clip planes, depth constants kept for 8 views (dc_gfx_policy.c), 11 calls each | ~300 in every scene | ~230 |
+| 00520C60 | quaternion to matrix without VU0 registers in memory, asm_c unit | 110 / 125 / 49 / 89 | ~85 / 95 / 38 / 68 |
+| 005246B0, 00523BC0 (and 00523C60, 005381A0, 005363E0 inlined) | second material set-up (dc_nnmat.c), state update asm_c unit | ~260 / 240 / 330 / 180 | ~130 / 120 / 170 / 90 |
+Host tests against the translated originals: tests/asm_c/test_hot.sh, test_nnmat.sh, test_csdfast.sh, each with negative controls.

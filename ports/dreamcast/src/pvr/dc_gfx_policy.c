@@ -303,7 +303,79 @@ extern uint32_t __real_func_00521160(uint32_t a0, uint32_t a1, uint32_t a2, uint
     uint32_t t2, uint32_t t3, float f12, float f13, float f14);
 uint32_t __wrap_func_00521160(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
     uint32_t t2, uint32_t t3, float f12, float f13, float f14) {
-    return __real_func_00521160(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, far_cut(f14));
+    /* Pure: 16 words from (fovy, aspect, near, far), by a tangent and 13 calls of the software double library. About 11 calls an
+     * update with a handful of different views. The leftover v0 is not a result (every caller ignores it). */
+    static struct { uint32_t k[4], m[16]; } pj[8]; static unsigned pj_at;
+    union { float f[4]; uint32_t u[4]; } k; k.f[0] = f12; k.f[1] = f13; k.f[2] = far_cut(f14); k.u[3] = a1 | 1u;   /* the original halves the angle first: bit 0 has no effect; 0: an empty slot */
+    uint32_t *const o = (uint32_t *)(uintptr_t)a0;
+    int i = 0;
+    while (i < 8 && ((pj[i].k[0] ^ k.u[0]) | (pj[i].k[1] ^ k.u[1]) | (pj[i].k[2] ^ k.u[2]) | (pj[i].k[3] ^ k.u[3]))) i++;
+    if (i == 8) {
+        const uint32_t r = __real_func_00521160(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, k.f[2]);
+        i = (int)(pj_at++ & 7);
+        for (int j = 0; j < 4; j++) pj[i].k[j] = k.u[j];
+        for (int j = 0; j < 16; j++) pj[i].m[j] = o[j];
+        return r;
+    }
+    for (int j = 0; j < 16; j++) o[j] = pj[i].m[j];
+    return 0;
+}
+/* func_00521B10 (projection matrix, mode): sets D_0089C6E0, the clip planes (0x528C40) and the depth constants of the packets. The same few
+ * views come round about 11 times an update, and all that is computed depends on a few words: both results are kept for 8 views.
+ * 0x528C40: from the mode, m[0], m[5], m[12], m[13] and the clip rectangle D_0089C748 / 74C, 798..7A4 the 16 plane words D_0089C0A0..DC.
+ * 0x521B10 in perspective (mode 0): from m[10] = a, m[14] = b and the double k D_00873CD8, through the software double library:
+ * k * -b, k * a, b / (a - 1). The parallel mode stays the original. */
+#define PW(a) (*(volatile uint32_t *)(uintptr_t)(a))
+extern uint32_t __real_func_00528C40(void);
+uint32_t __wrap_func_00528C40(void) {
+    static const uint32_t in[11] = { 0x00873CD0u, 0x0089C6E0u, 0x0089C6F4u, 0x0089C710u, 0x0089C714u, 0x0089C748u, 0x0089C74Cu, 0x0089C798u, 0x0089C79Cu, 0x0089C7A0u, 0x0089C7A4u };
+    static struct { uint32_t set, k[11], p[16]; } cp[8]; static unsigned at;
+    uint32_t k[11]; int i, j;
+    for (j = 0; j < 11; j++) k[j] = PW(in[j]);
+    for (i = 0; i < 8; i++) {
+        if (!cp[i].set) continue;
+        for (j = 0; j < 11 && cp[i].k[j] == k[j]; j++) ;
+        if (j == 11) { for (j = 0; j < 16; j++) PW(0x0089C0A0u + 4u * j) = cp[i].p[j]; return 0; }
+    }
+    const uint32_t r = __real_func_00528C40();
+    i = (int)(at++ & 7); cp[i].set = 1;
+    for (j = 0; j < 11; j++) cp[i].k[j] = k[j];
+    for (j = 0; j < 16; j++) cp[i].p[j] = PW(0x0089C0A0u + 4u * j);
+    return r;
+}
+#define PD2 uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t
+extern uint64_t func_00688688(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float);   /* float -> double */
+extern uint64_t func_00688AB0(PD2), func_00688D68(PD2), func_00688B18(PD2);   /* a - b, a / b, a * b */
+extern float func_00689188(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);             /* double -> float */
+#define P2(x, y) (uint32_t)(x), (uint32_t)((x) >> 32), (uint32_t)(y), (uint32_t)((y) >> 32), 0, 0, 0, 0, 0, 0
+#define P1(x) (uint32_t)(x), (uint32_t)((x) >> 32), 0, 0, 0, 0, 0, 0
+extern uint32_t __real_func_00521B10(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+extern uint32_t func_005182E0(uint32_t d, uint32_t s), func_00528C40(void), func_00536A40(uint32_t d), func_00536A10(uint32_t s), func_00536460(float f);
+uint32_t __wrap_func_00521B10(uint32_t m, uint32_t mode, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3) {
+    static struct { uint32_t set, k[4]; float f[3]; } dk[8]; static unsigned at;
+    if (mode) return __real_func_00521B10(m, mode, a2, a3, t0, t1, t2, t3);
+    func_005182E0(0x0089C6E0u, m);
+    PW(0x00873CD0u) = mode;
+    func_00528C40();
+    const uint32_t k[4] = { PW(0x0089C708u), PW(0x0089C718u), PW(0x00873CD8u), PW(0x00873CDCu) };
+    int i = 0;
+    while (i < 8 && !(dk[i].set && dk[i].k[0] == k[0] && dk[i].k[1] == k[1] && dk[i].k[2] == k[2] && dk[i].k[3] == k[3])) i++;
+    if (i == 8) {
+        const union { uint32_t u; float f; } a = { k[0] }, b = { k[1] };
+        const uint64_t da = func_00688688(0, 0, 0, 0, 0, 0, 0, 0, a.f), db = func_00688688(0, 0, 0, 0, 0, 0, 0, 0, b.f), one = 0x3FF0000000000000ull;
+        const uint64_t s = (uint64_t)k[3] << 32 | k[2], nb = db ^ 0x8000000000000000ull, a1 = func_00688AB0(P2(da, one));
+        const uint64_t q = func_00688D68(P2(db, a1)), x = func_00688B18(P2(s, nb)), y = func_00688B18(P2(s, da));
+        i = (int)(at++ & 7); dk[i].set = 1;
+        for (int j = 0; j < 4; j++) dk[i].k[j] = k[j];
+        dk[i].f[0] = func_00689188(P1(x)); dk[i].f[1] = func_00689188(P1(y)); dk[i].f[2] = func_00689188(P1(q));
+    }
+    static float v[8] __attribute__((aligned(32)));
+    func_00536A40((uint32_t)(uintptr_t)v);
+    v[2] = dk[i].f[0]; v[6] = dk[i].f[1];
+    func_00536A10((uint32_t)(uintptr_t)v);
+    func_00536460(dk[i].f[2]);
+    PW(0x0089C708u) = 0; PW(0x0089C718u) = 0x3F800000u;
+    return 0;
 }
 extern void __real_func_005290F0(float zn, float zf);
 void __wrap_func_005290F0(float zn, float zf) { __real_func_005290F0(zn, far_cut(zf)); }

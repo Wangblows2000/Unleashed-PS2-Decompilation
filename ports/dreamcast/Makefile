@@ -167,7 +167,7 @@ GAME_WRAPS += func_00508660
 # and the Werehog radar: its full-screen window mask and its parts scissored to the window (src/platform/dc_gspacket.c)
 GAME_WRAPS += func_004E4930 func_004E5E40
 # and the draw distance: far x 0.75 at the NN perspective matrix 0x521160, the NN clip/cull far 0x5290F0 and the camera fog 0xF62A0
-GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0 func_0029DF20
+GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0 func_0029DF20 func_00528C40 func_00521B10
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
 # game heap best-fit search + frees against a native free-list shadow (no header reads in the walk), heap inits drop
 # it: src/mem/dc_heapshadow.c (the frees go through dc_heaprel.c's wraps above)
@@ -220,7 +220,7 @@ GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287
 GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8F98
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
-GAME_WRAPS += func_0052AF30
+GAME_WRAPS += func_0052AF30 func_005246B0
 # 0x5242A0 / 0x52AAC0 the texture part of a material's packet, one native body (src/platform/dc_nntex.c, host test th-nntex)
 GAME_WRAPS += func_005242A0 func_0052AAC0
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
