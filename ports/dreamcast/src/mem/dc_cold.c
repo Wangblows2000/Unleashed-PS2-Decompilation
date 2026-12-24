@@ -575,6 +575,7 @@ void dc_cold_frame_put(void *dst, uint32_t key) {
  * copy in a victim slot is right for as long as it is held, whatever happens to the page: no invalidation. Same slots,
  * admission (l2_due), release order and per-read checksum as code pages.
  * put: at the drop (any context, interrupts may be off) and after a re-read from the disc; get: before the disc.
+ * An odd offset names a page the game has changed, as it was at its last drop: dc_vmem.c checks its hash.
  * A key's identity changes only while no slot holds it and no copy of it is running (fk_busy). */
 static struct { uint32_t sa, eo; } fkey[FK_N];
 static uint8_t fk_busy[FK_N];
@@ -625,6 +626,7 @@ void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
     uint32_t k = fk_key(sa, eo);
     if (k < FK_N) fk_in[k] = fk_ah[k] = 0;                /* dropped (or read as the base of a delta): the slot is the only copy */
     if (k == FK_N || fk_busy[k]) { irq_restore(old); return; }   /* busy: the interrupted thread is copying this page */
+    if ((eo & 1u) && l2_of[FK_BASE + k] && !l2_busy[l2_of[FK_BASE + k] - 1u]) l2_drop(l2_of[FK_BASE + k] - 1u);   /* a changed page (dc_vmem.c own_held): not the bytes of last time */
     fk_busy[k]++; fk_gen[k] = fk_now;
     irq_restore(old);
     if (l2_file(FK_BASE + k, src)) fk_puts++; else fk_ref++;

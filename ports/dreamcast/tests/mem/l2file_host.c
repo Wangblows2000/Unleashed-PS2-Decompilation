@@ -580,6 +580,14 @@ static void policy(void) {
     for (uint32_t k = 0; k < NFR; k++) ftag[k] = (uint16_t)(30 + k);
     const void *cp = (const void *)(uintptr_t)(cold_lo + 50 * DC_VM_FRAME);
     ftg[0] = PTAG(50); ftag[0] = 0xFFFF; cp = (const void *)(uintptr_t)FBASE;
+    /* a page the game changed (odd offset): filed again with its new bytes; a file page keeps the copy it has */
+    for (uint32_t eo = 0; eo < 2; eo++) {
+        uint32_t w0, w1;
+        file_src = FTAG(9); dc_cold_file_put(9, eo, &file_src); w0 = l2_victims;
+        dc_cold_file_put(9, eo, &file_src); w1 = l2_victims - w0;
+        if (w1 != eo || !dc_cold_file_held(9, eo, -1)) FAIL("policy: page 9+%u written %u times at its second drop", eo, w1);
+    }
+    for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) l2_drop(s);
     for (uint32_t sa = 1; sa <= 6; sa++) { file_src = FTAG(sa); dc_cold_file_put(sa, 0, &file_src); if (!dc_cold_file_held(sa, 0, -1)) FAIL("policy: file page %u not filed", sa); }
     if (l2_file(50, cp)) FAIL("policy: a code page replaced a dropped file page (only copy)");
     dc_cold_file_held(3, 0, 1);                           /* page 3 is back in an ANON frame */

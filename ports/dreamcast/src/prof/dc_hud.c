@@ -185,17 +185,19 @@ static void vbl(uint32_t code, void *data) {   /* IRQ context */
  * threads; page-ins, re-reads and the drive overlap): so a stall in a log names its cause. Called once per update. */
 #define SLOW_US 200000u
 extern void dc_vm_slow_us(uint32_t v[3]) __attribute__((weak));   /* src/mem/dc_vmem.c: ANON codec, file re-reads with their lock wait, AD pass */
+extern uint32_t dc_overlay_us(void) __attribute__((weak));       /* src/platform/dc_overlay.c: disc page-ins of the enemy / boss code */
 void dc_perf_slow(uint64_t t) {
     static uint64_t lt, lbusy;
-    static uint32_t l[DCP_N + 3];
-    uint32_t c[DCP_N + 3] = { 0 };
+    static uint32_t l[DCP_N + 4];
+    uint32_t c[DCP_N + 4] = { 0 };
     for (int k = 0; k < DCP_N; k++) c[k] = dc_perf_us[k];
     if (dc_vm_slow_us) dc_vm_slow_us(c + DCP_N);
+    if (dc_overlay_us) c[DCP_N + 3] = dc_overlay_us();
     const uint64_t busy = dc_disc_stats.busy_us;
     if (lt && t - lt >= SLOW_US) {
         #define MS(k) (unsigned)((c[k] - l[k]) / 1000u)
-        printf("slow: update %u ms at t=%u | code page-ins %u, drive %u, file re-reads %u, ANON codec %u, AD %u, PVR %u, AICA %u ms\n", (unsigned)((t - lt) / 1000u),
-               (unsigned)(t / 1000u), MS(DCP_COLD), (unsigned)((busy - lbusy) / 1000u), MS(DCP_N + 1), MS(DCP_N), MS(DCP_N + 2), MS(DCP_PVR), MS(DCP_AICA));
+        printf("slow: update %u ms at t=%u | code page-ins %u, drive %u, file re-reads %u, ANON codec %u, AD %u, PVR %u, AICA %u, overlay page-ins %u ms\n", (unsigned)((t - lt) / 1000u),
+               (unsigned)(t / 1000u), MS(DCP_COLD), (unsigned)((busy - lbusy) / 1000u), MS(DCP_N + 1), MS(DCP_N), MS(DCP_N + 2), MS(DCP_PVR), MS(DCP_AICA), MS(DCP_N + 3));
         #undef MS
     }
     lt = t; lbusy = busy;

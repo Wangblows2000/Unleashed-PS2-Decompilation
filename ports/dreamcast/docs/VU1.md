@@ -1889,7 +1889,7 @@ nor dual issue.
   version (2026-12-22) decided per mesh set by view depth; it left half models (roofs without walls) and changed when the
   camera turned. Draw only: activation, collision and logic as before.
 - CStageChip (vptr 0x0084B070; dc_gfx_policy.c sets dc_nncull_chip around its displayer draw) owns course, terrain, scenery,
-  sky and water. Rings, springs, dash panels, goal ring, hub gates, enemies and characters have their own classes: never cut.
+  sky and water. Rings, springs, dash panels, goal ring, hub gates, enemies and characters have their own classes: next section.
   Grind rails have no class: they are parts of 28 course models (radius 36-602), so they are in the rule and come into view
   at least 272 units ahead, about 3.5 s at boost speed (77 units/s), 7 s at a run. Sky models (radius 1,000 and more): always in.
 - A longer lens than the play camera's (cutscenes) sees farther by the same factor; the boost's wider one does not count.
@@ -1935,6 +1935,20 @@ nor dual issue.
 - th-nncull: 400,000 cases of the rule (distance, radius, lens, another owner class, the chip's own test), 6 more negative
   controls. Release disc (hw-b14 fbbb96fe5 merged): vis_chip_tut.pad and a Dragon Road run with 33 pictures PASS, no
   mid-frame cut in play; no picture-to-picture jump and return at the horizon. Not run on a console.
+
+### Small objects (hw-lod; src/platform/dc_nncull.c nc_small)
+- Rule: an enemy or a gimmick (owner's RTTI name Enm* but EnmDarkGaia*, Gim*, StaticGim*), in game mode 4, is not drawn while the whole
+  owner is under 3 px in radius and farther than 116 units, 1.5 s at boost speed. Whole owner: the sphere around all models it tested in the last
+  picture, at the distance of the nearest one, so ropes, wheels and columns of many small models stay whole. Back in at 1 / 1.2 of the
+  distance it left at; an owner without a last picture is drawn. Characters, Boss*, HUD models, menus, cutscene models, effects: never cut.
+- Rings: each one under 1.5 px and farther than 116 units; one limit, no hold (0x41D8B0 / 0x41CD90 list only the rings in view, so a matrix slot is another
+  ring in the next picture). At the play camera the 116 units decide.
+- Where: the answer "outside" of the game's own object test, 0x5169E0 / 0x516B50 -> 0x5160C0. Its callers are the draw functions
+  (0xD9580, 0xD9650, 0xD9720, 0xD9740, 0xD9B00, 0xD98A0, 0xD9CF0, 0xD9DD0, 0x16B270), which return at once, as for an object beside the
+  picture: node status, view palette, blend and mesh sets are not computed. Effects at a bone (a distant enemy's shot) do not need them: the bone's
+  matrix comes from the pose (0xDBC90 / 0xDBCD0 -> 0x527A30, model + 0xF0), never from the view palette (model + 0x10). Rings are one instanced draw (0x5339B0, only caller 0x41C2F0): the small
+  ones leave its matrix list, the order stays; their matrices are still multiplied.
+- Test: tests/asm_c/test_nncull.sh (classes, modes, both limits, the hold, several models, gaps, rings that change slots; negative controls).
 
 ### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
 - A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain
@@ -2080,8 +2094,14 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
   test or no depth write (`gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  All that is asked before the first layer is drawn (hw-sil; a second layer refused
   later had its first one drawn twice; "first layers without a second" on the strips: line must stay 0; `stripbreak.sh q` / `late`).  A batch of which only the first
-  layer was taken is drawn again whole by the program.  The rest of the family (3644da0e, 82b9cf29: uv from the position / from uv) is not done.
+  layer was taken is drawn again whole by the program.  82b9cf29 + 7600187b
+  and dc3bcfb6 + e06fa48a (render state 1: Dark Gaia, Dark Phoenix) take the same way with uv = M (s, t, 1, 1), M = mem[1012..1015]; 3644da0e (uv from the position) is not done.
   Stripbench corpus: `mesh_corpus.py --state 3` (the second layer's alpha cap bites, the first one's does not; `stripbreak.sh cap2`); per vertex, both layers: about 500 cycles.
+- Rigid, lit, with a second layer (`strip_two`): 95a108bb / 03863a48 (render state 0x2001: uv = M (s, t, 1, 1)), bca5ca92 / 1ff34e24 (0x2003: uv = E (n, 1); each pair float / ITOF12
+  normals).  Each batch goes out twice as above; here all batches of the first layer, then all of the second, with one GS state for each.  M may turn (the cross terms are added by
+  `turn` after the loop, only if there are any).  The same questions as for the skinned ones come first (`two_ok`), room for both layers with them.  A run whose matrix or fog constants
+  changed since the init stays with the program: it loads them at the init only.  The init is noted (kind 5).  The programs with near-plane clip (a93be28a, e3417525) are not done.
+  Corpora: `mesh_corpus.py --state 0x2001` / `0x2003`, then `vmc_nm1.py --rigid`; skinned `--state 1`.
 - Runner `dc_strip_run` / `dc_skin_run` (called by dc_nnmesh_run / nm_skin for a program's second and later runs): the rows, uv, fog, lights are
   rebuilt when dc_vu1_kgen changes. Rigid batches: 7 sphere tests by FIPR (4 window edges, depth range near / far, size). gs_pvr is asked
   (gs_pvr_vu_fuse_done) only for a lower alpha minimum or a depth outside the known range; the first / last depth samples are the

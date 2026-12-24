@@ -87,7 +87,7 @@ static void rows_check(const uint32_t key) {
     memcpy(&S, &S1, sizeof S); memcpy(&SL, &SL1, sizeof SL);
 }
 static const struct { uint32_t key, cont; } conts[] = { { 0xc7a466dau, 96 }, { 0xd8dd38e2u, 96 }, { 0x41493c4eu, 110 }, { 0x5914e443u, 112 }, { 0x51e3322au, 196 }, { 0x3c86d23cu, 170 },
-    { 0x6acba9e3u, 93 }, { 0xc515657bu, 93 }, { 0xdb955cfau, 96 }, { 0xfa46111fu, 98 }, { 0x3948d9adu, 107 }, { 0x45920168u, 110 }, { 0x7b747471u, 120 }, { 0x61ab6261u, 120 } };
+    { 0x6acba9e3u, 93 }, { 0xc515657bu, 93 }, { 0xdb955cfau, 96 }, { 0xfa46111fu, 98 }, { 0x3948d9adu, 107 }, { 0x45920168u, 110 }, { 0x95a108bbu, 187 }, { 0xbca5ca92u, 187 }, { 0x03863a48u, 191 }, { 0x1ff34e24u, 191 }, { 0x7b747471u, 120 }, { 0x61ab6261u, 120 } };
 /* what is left where the strips took a batch (dc_nnmesh_run, dc_strip_run) */
 static void strips_took(const uint32_t key) {
     uint32_t ct = 0; for (size_t i = 0; i < sizeof conts / sizeof conts[0]; i++) if (conts[i].key == key) ct = conts[i].cont;
@@ -95,7 +95,8 @@ static void strips_took(const uint32_t key) {
     dc_vu1.tops = vif.tops_cur; dc_vu1.itop = vif.itops; vif.dbf ^= 1; vif.tops_cur = (vif.base + (vif.dbf ? vif.offset : 0)) & 0x3FF;
     dc_vu1.tpc = ct;
     if ((key == 0x3948d9adu || key == 0x45920168u) && first) memcpy(dc_vu1.vf[28], &dc_vu1.mem[1008], 64);
-    if (kind != 3 && !dc_vu1_noted) { memcpy(dc_vu1.vf[16], &dc_vu1.mem[506], 16); dc_vu1.vi[6] = 506; dc_vu1.vi[7] = dc_vu1.tops & 0xFFFF; dc_vu1.i = 255.0f; }
+    if (kind == 5 && first) memcpy(dc_vu1.vf[28], &dc_vu1.mem[1012], 64);
+    if (kind != 3 && kind != 5 && !dc_vu1_noted) { memcpy(dc_vu1.vf[16], &dc_vu1.mem[506], 16); dc_vu1.vi[6] = 506; dc_vu1.vi[7] = dc_vu1.tops & 0xFFFF; dc_vu1.i = 255.0f; }
 }
 static void batch_mem(void) {
     dc_vq_t *const m = dc_vu1.mem + vif.tops_cur; const uint32_t n = 3 + rn() % 20;
@@ -118,10 +119,10 @@ static void sd_batch(const int note, const int lit) {
 }
 static uint32_t out[1 << 20], nout;
 /* the registers the init of `kind` sets (another program's leftovers in the others are nobody's): the words equal after it from two different states */
-static uint8_t sets[5][offsetof(dc_vu1_t, mem) / 4];
+static uint8_t sets[6][offsetof(dc_vu1_t, mem) / 4];
 static void sets_find(void) {
     static dc_vu1_t t[2];
-    for (int k = 0; k < 5; k++) {
+    for (int k = 0; k < 6; k++) {
         for (int j = 0; j < 2; j++) {
             for (size_t i = 0; i < sizeof t[j] / 4; i++) ((float *)&t[j])[i] = i < offsetof(dc_vu1_t, mem) / 4 ? 3.0f + i + 100000.0f * j : 1.0f + i % 977;
             memset(t[j].vf[0], 0, 16); t[j].vf[0][3] = 1.0f; t[j].vi[0] = 0; dc_vu1_kgen++;
@@ -171,7 +172,7 @@ static uint32_t live1(const uint32_t *const p, const uint32_t seed, const int j,
     for (int k = 1; k < 16; k++) dc_vu1.vi[k] = (uint32_t)(300 + k * (j ? 13 : 5));
     for (int c = 0; c < 4; c++) dc_vu1.acc[c] = 2.0f + (float)(j * 9 + c);
     const size_t fog28 = offsetof(dc_vu1_t, vf) / 4 + 4 * 28;     /* (kind 4's VF28 / VF29: loaded when it is noted) */
-    if (j) { for (size_t k = 0; k < sizeof sets[0]; k++) if (!(sets[0][k] | sets[1][k] | sets[2][k] | sets[3][k] | (sets[4][k] && (k < fog28 || k >= fog28 + 8)))) ((uint32_t *)&dc_vu1)[k] = keep[k]; }   /* (only what a noted init would have set) */
+    if (j) { for (size_t k = 0; k < sizeof sets[0]; k++) if (!(sets[0][k] | sets[1][k] | sets[2][k] | sets[3][k] | (sets[4][k] && (k < fog28 || k >= fog28 + 8)) | sets[5][k])) ((uint32_t *)&dc_vu1)[k] = keep[k]; }   /* (only what a noted init would have set) */
     else memcpy(keep, &dc_vu1, sizeof keep);
     dc_vu1.vf[0][0] = dc_vu1.vf[0][1] = dc_vu1.vf[0][2] = 0.0f; dc_vu1.vf[0][3] = 1.0f; dc_vu1.vi[0] = 0;
     dc_vq_t *const m = dc_vu1.mem;
@@ -246,13 +247,13 @@ static void pass(const int note, const uint32_t seed) {
             if (key != 0xd8dd38e2u && key != 0xc515657bu) for (uint32_t b = 0; b < took; b++) strips_took(key);   /* (those two: no strips) */
             h = 2166136261u;
             if (late) {                              /* constants after the init, with no other init: the program has the old ones in its registers */
-                static const uint16_t la[9][2] = { { 221, 1 }, { 221, 4 }, { 508, 4 }, { 496, 4 }, { 218, 2 }, { 506, 2 }, { 730, 2 }, { 1016, 8 }, { 1008, 4 } };
-                for (uint32_t c = 1 + rn() % (rn() % 8 ? 3 : 14); c--;) { const uint32_t z = rn() % 9; if (rn() % 4) cons(la[z][0], la[z][1]); else { plain(la[z][0], la[z][1]); n_plain += (uint32_t)note; } }
+                static const uint16_t la[10][2] = { { 221, 1 }, { 221, 4 }, { 508, 4 }, { 496, 4 }, { 218, 2 }, { 506, 2 }, { 730, 2 }, { 1016, 8 }, { 1008, 4 }, { 1012, 4 } };
+                for (uint32_t c = 1 + rn() % (rn() % 8 ? 3 : 14); c--;) { const uint32_t z = rn() % 10; if (rn() % 4) cons(la[z][0], la[z][1]); else { plain(la[z][0], la[z][1]); n_plain += (uint32_t)note; } }
                 n_late += (uint32_t)note;
             }
             if (note && late && took) rows_check(key);  /* rows asked for after the change: none, or the old constants' */
             if (kind == 2 || q == 3) { dc_vu1_sync(); snap(); continue; }   /* (skinned: a batch needs its bones; the registers say it) */
-            if (q == 4) for (uint32_t b = 0; b < nb; b++) sd_batch(note, key == 0x41493c4eu || key == 0x5914e443u || key == 0x3948d9adu || key == 0x45920168u || kind == 4);
+            if (q == 4) for (uint32_t b = 0; b < nb; b++) sd_batch(note, key == 0x41493c4eu || key == 0x5914e443u || key == 0x3948d9adu || key == 0x45920168u || kind >= 4);
             else for (uint32_t b = 0; b < nb; b++) { batch_mem(); dc_vu1_vifcode(0x17000000u, NULL, 0); }
             n_batch += (uint32_t)note; if (took) n_after += (uint32_t)note;
             dc_vu1_sync(); copy_clear(); hw(dc_vu1.mem, sizeof dc_vu1.mem); hw(&dc_vu1.tpc, 4); hw(&prm, 4); out[nout++] = h;
@@ -295,7 +296,7 @@ int main(int c, char **v) {
     }
     for (uint32_t a = 0x6FF200; a < 0x818000 && nmp < 64; a += 16) { const uint32_t *p = (const uint32_t *)(uintptr_t)a; if (p[7] >> 24 == 0x4A && walk(p, 0) > 1) mp[nmp++] = p; }
     sets_find();
-    for (int k = 0; k < 5; k++) { unsigned q = 0; for (size_t i = 0; i < sizeof sets[k]; i++) q += sets[k][i]; printf("init %d sets %u register words\n", k, q); }
+    for (int k = 0; k < 6; k++) { unsigned q = 0; for (size_t i = 0; i < sizeof sets[k]; i++) q += sets[k][i]; printf("init %d sets %u register words\n", k, q); }
     static uint32_t o2[1 << 20]; uint32_t bad = 0, n = 0;
     for (uint32_t s = 1; s <= 8; s++) {
         pass(0, s * 7919); memcpy(o2, out, sizeof out[0] * nout); const uint32_t n1 = nout;

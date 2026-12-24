@@ -1367,6 +1367,17 @@ until a hole of 600 KiB came about: 34 slots (2.1 MiB). Then 1.5 MiB lay free, b
 Now `dc_pvrmem_span` counts free holes between, before and behind the slots and takes the run with the fewest pages that are nowhere else, and a window of the slot cap ends
 after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against every run on a byte map), l2span_host.sh, l2policy_host.sh.
 
+### 19.27 Changed file pages come back from VRAM (2026-12-24, hw-deltaslot)
+- **Problem.** Mission 60 (0x37) stopped for 320-380 ms in the first fight. RAM dump: the page at 0x01090000 (entry offset 330176) had been in RAM
+  since the load, the clock dropped it, the game asked for it about 1 s later. 7 of its 16 blocks were changed, so only these were kept (delta
+  drop) and the file's bytes came from the disc: they were not in VRAM. A clean page is filed in a victim slot when it is dropped, a changed one was not.
+  The codec does not take it (45.9 KiB, limit 32), as 44 of the 51 file pages resident in that dump.
+- **Change.** A delta drop whose file bytes are not in VRAM files the page itself, as it is, in a victim slot: the key is the file page's with
+  offset + 1, the rank that of a clean file page (`l2_due`). At the return the copy must have the hash the page had when it was dropped; then
+  nothing is read or merged. Slot lost or copy damaged: the disc and the delta, as before. Each drop writes the slot anew.
+- "changed pages back from VRAM N" at the end of the "anon: rate" line. Tests: `deltatest.c` play_own (4 cases), `l2file_host.c` (filed again).
+- The "slow:" line names the disc page-ins of the overlays, the "OVL: rate" line their pages (one bit a page, enemy and boss region).
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**
