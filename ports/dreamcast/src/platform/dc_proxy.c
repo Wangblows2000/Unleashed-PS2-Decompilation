@@ -16,7 +16,8 @@
  *     layer does not collide with the proxy's (func_001EF830, the only filter of the world) gets the same answer
  *     wherever the proxy is.
  * Pairs = overlap and filter at any time: the game's two layer setters (func_001FAF80, func_001FBF60) call the world's
- * filter update, which goes through the broadphase (vtable +0x4C). */
+ * filter update, but store the new layer before it reaches the broadphase (vtable +0x4C). The noted trips belong to the
+ * old layer, so the setters themselves are wrapped as well. */
 #include <stdint.h>
 #define GF_ARGS uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, \
     float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19
@@ -144,7 +145,10 @@ __attribute__((noinline)) void dc_px_flush(void) {
     const uint32_t ph = dc_px_on, n = px.n, sp = dc_mips_argsp;
     dc_px_on = 0; px.n = 0;
     if (!ph) return;
-    const uint32_t w = S32(ph + 8), l0 = S32(w + 0x84), l1 = S32(w + 0x88), q = S32(w + 0x80);
+    const uint32_t w = S32(ph + 8);
+    /* not the phantom, world and broadphase they were noted for (memory given back without destructors): nothing to move */
+    if (S32(ph) != PX_VT || !w || S32(w + 0x54) != dc_px_sap) { px.last = 0; return; }
+    const uint32_t l0 = S32(w + 0x84), l1 = S32(w + 0x88), q = S32(w + 0x80);
     static uint32_t box[8] __attribute__((aligned(16)));
     S32(w + 0x84) = 0; S32(w + 0x88) = 0; S32(w + 0x80) = 0;
     for (uint32_t i = 0; i < n; i++) {
@@ -366,6 +370,8 @@ PX_ANY(func_005D9570) PX_ANY(func_005D8A50) PX_ANY(func_005D9AC0) PX_ANY(func_00
 PX_ANY(func_005D94C0) PX_ANY(func_005D8B90) PX_ANY(func_005D99C0) PX_ANY(func_005D9BE0)
 /* its world: add / remove */
 PX_ANY(func_005F0A80) PX_ANY(func_005F1070) PX_ANY(func_005F0BC0) PX_ANY(func_005F11D0)
+/* the game's layer setters: a phantom's, a body's */
+PX_ANY(func_001FAF80) PX_ANY(func_001FBF60)
 /* func_005D1680 (hkpRigidBody::setTransform) of a fixed body (motion type 7) with the pose it already has: the game sends
  * it to resting platforms every update, and each call goes through the contact, box, broadphase and listener passes to
  * write what is there (DR: 2 of 7 calls, ~80 us each). A call is left out when it is a call made before, input for input,

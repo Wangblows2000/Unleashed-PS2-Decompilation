@@ -42,12 +42,20 @@ extern "C" {
 u32 func_00552A30(ARGS) { return al(a1); }   /* Havok allocator: never reused */
 u32 func_00552AF0(ARGS) { return 0; }
 u32 func_00552630(ARGS) { return 0; }
+u32 func_005F38B0(ARGS) { return 0; }   /* references and locks */
+u32 func_005F38C0(ARGS) { return 0; }
+u32 func_0054A410(ARGS) { return 0; }
+u32 func_0054A4D0(ARGS) { return 0; }
+u32 func_005F4410(ARGS) { return 0; }
+u32 func_005F4420(ARGS) { return 0; }
 u32 func_0067EB10(ARGS) { memcpy((void *)(uintptr_t)a0, (void *)(uintptr_t)a1, a2); return a0; }
 static u32 trap(const char *w) { printf("TRAP %s\n", w); fflush(stdout); exit(4); }
 u32 func_005F3820(ARGS) { return trap("queued"); }
 u32 func_005F3800(ARGS) { return trap("run queue"); }
 u32 func_006153C0(ARGS) { return trap("lock"); }
 u32 func_006153D0(ARGS) { return trap("unlock"); }
+u32 func_005FF5E0(ARGS) { return trap("contact"); }
+u32 func_005E0D50(ARGS) { return trap("contact"); }
 u32 func_0067D008(ARGS) { return trap("fprintf"); }
 u32 func_0067B560(ARGS) { return trap("abort"); }
 void mips_bad_jump(const char *f, u32) { trap(f); }
@@ -228,11 +236,13 @@ static void world(u32 seed, int steps) {
     else W32(E + 32 * L_RAY + 0x10) = 1u << L_HIT | 1u << L_MISS;
     W = al(0x400); SAP = al(0x100); DISP = al(0x200); FLT = al(0x20); CFG = al(0x100);
     W32(W + 0x54) = SAP; W32(W + 0x58) = DISP; W32(W + 0x6C) = CFG; W32(W + 0x70) = FLT; W32(W + 0x2FC) = 1024;
-    FL(CFG + 4) = 0.1f;
+    FL(CFG + 4) = 0.1f; W32(W + 0x2F8) = 1024;
     /* filter: hkpCollisionFilter's collidable filter at +8, the ray filter at +0x14 */
+    W32(FLT) = 0x0084F290u;   /* the game's own (+0x5C: func_001F30B0) */
     W32(FLT + 8) = 0x01000360u; W32(0x01000360u + 0xC) = 0x001F32E0u; W32(FLT + 0x14) = 0x01000320u; W32(0x01000320u + 0xC) = 0x001F3360u;
     W32(0x01000300u + 0xC) = 0x00587280u;
     W32(SAP) = 0x00861130u;
+    h_sp = 0; func_0060F360(SAP, 0, 0, 0, 0, 0, 0, 0, F8);   /* the world before may have ended with a move noted, its memory is gone */
     /* the scale of the test's world (32 keys a unit), or the game's own (hw-proxy 2026-12-24: 0.8191 keys a unit, +-40000) */
     { const f32 e = seed % 2 ? 40000.0f : 1000.0f, sc = 65528.0f / (2 * e);
       for (int k = 0; k < 3; k++) { FL(SAP + 0x40 + 4 * k) = e; FL(SAP + 0x50 + 4 * k) = e + 1.0f / sc; FL(SAP + 0x60 + 4 * k) = sc;
@@ -244,7 +254,7 @@ static void world(u32 seed, int steps) {
     const u32 AD = al(0x3000); W32(CFG) = AD;
     for (u32 t = 0; t < 2; t++) for (u32 q = 0; q < 2; q++) for (u32 k = 0; k < 2; k++) W8(AD + (k ? 0x5A0 : 0x1A0) + 32 * q + t) = (u8)t;
     W32(AD + 0x9A0) = C_MKA; W32(AD + 0x9A0 + 20) = C_MKB;
-    W32(V_AGA + 0x1C) = 0x0055F450u; W32(V_AGA + 0x24) = C_ENDA; W32(V_AGA + 0x18) = 0x0055F450u;
+    W32(V_AGA + 0x1C) = 0x0055F450u; W32(V_AGA + 0x24) = W32(V_AGA + 0x28) = W32(V_AGB + 0x28) = C_ENDA; W32(V_AGA + 0x18) = 0x0055F450u;
     W32(V_AGB + 0x1C) = C_CASTB; W32(V_AGB + 0x24) = C_ENDB; W32(V_AGB + 0x18) = C_CASTB;
     W32(V_SHAPE + 0x18) = C_RAY; W32(V_SHAPE + 0x24) = C_AABB;
     for (u32 t = 0; t < 2; t++) { SHP[t] = al(0x40); W32(SHP[t]) = V_SHAPE; W32(SHP[t] + 0xC) = t; }
@@ -266,7 +276,7 @@ static void world(u32 seed, int steps) {
         else { near3(z, 900, b.c); for (int j = 0; j < 3; j++) b.r[j] = frnd(0.2f, 60); }
         if (coarse) for (int j = 0; j < 3; j++) { b.c[j] = floorf(b.c[j]); b.r[j] = ceilf(b.r[j]); }
         const u32 lay = rnd() % 3 ? (rnd() % 4 ? L_HIT : L_HIT2) : rnd() % 2 ? L_MISS : L_NEVER;
-        b.e = al(0x200); b.in = true;
+        b.e = al(0x200); b.in = true; W32(b.e + 8) = W;
         mkcoll(b.e, SHP[stateful && rnd() % 12 == 0], lay, 1);
         for (int j = 0; j < 4; j++) FL(b.e + 0xA0 + 20 * j) = 1.0f;
         setpos(b.e, b);
@@ -324,7 +334,14 @@ static void world(u32 seed, int steps) {
                 for (u32 i : ix) { const u32 w = rnd() % 4; if (w == 0) near3(pos, 4, B[i].c); else if (w == 1) near3((const f32[3]){ 0, 0, 0 }, 4, B[i].c); else near3(B[i].c, 1.0f, B[i].c); setpos(B[i].e, B[i]); }
                 if (!ix.empty()) movebodies(ix, rnd() % 2);
             } else if (k == 30 && rnd() % 2) { h_sp = 0; OUT("N"); func_005D9420(PX, 0x3000, 0, 0, 0, 0, 0, 0, F8); OUT("\n"); }
-            else if (k == 31 && rnd() % 4 == 0) {   /* a body leaves the world or comes back */
+            else if (k == 31 && rnd() % 2) {   /* the game sets a layer: func_001FAF80 a phantom's, func_001FBF60 a body's */
+                static const u8 bl[6] = { L_HIT, L_HIT, L_HIT2, L_MISS, L_NEVER, L_HIT }, pl[4] = { L_PROXY, L_PROXY, L_MISS2, L_NEVER };
+                const u32 t = al(0x30), i = rnd() % (u32)B.size(), wh = rnd() % 8;
+                h_sp = 0;
+                if (wh < 2) { W32(t + 0x24) = wh ? QX : PX; const u32 l = pl[rnd() % 4]; OUT("L%c%u\n", wh ? 'Q' : 'P', l); func_001FAF80(t, l, 0, 0, 0, 0, 0, 0, F8); }
+                else if (B[i].in) { W32(t + 0x20) = B[i].e; const u32 l = bl[rnd() % 6]; OUT("L%u %u\n", idof(B[i].e + 0x10), l); func_001FBF60(t, l, 0, 0, 0, 0, 0, 0, F8); }
+            }
+            else if (k == 31 && rnd() % 2) {   /* a body leaves the world or comes back */
                 const u32 i = rnd() % (u32)B.size(); newvecs();
 if (B[i].in) vcall(SAP, 0x24, B[i].e + 0x24, vecs[1]);
                 else { const u32 bx = al(32); boxof(B[i], bx); vcall(SAP, 0x1C, B[i].e + 0x24, bx, vecs[0]); }
@@ -334,6 +351,8 @@ if (B[i].in) vcall(SAP, 0x24, B[i].e + 0x24, vecs[1]);
     }
     near3(pos, 0.2f, pos); cast(PX, pos, pos, 0.1f, 'P');
     OUT("== %u\n", seed);
+    memset((void *)(uintptr_t)v, 0, 64); FL(v + 4) = 0.1f;
+    h_sp = 0; func_005DAE10(PX, v, 0, 0, 0, 0, 0, 0, F8);   /* noted, and no cast comes: the memory is wiped next */
 }
 int main(int argc, char **argv) {
     const int seeds = argc > 2 ? atoi(argv[2]) : 200, steps = argc > 3 ? atoi(argv[3]) : 60, first = argc > 4 ? atoi(argv[4]) : 1;

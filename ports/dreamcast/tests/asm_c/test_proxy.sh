@@ -11,7 +11,8 @@ mkdir -p build; T=$(mktemp -d ${TMPDIR:-build}/test_proxy.XXXXXX); trap '[ -n "$
 FNS="005DAE10 005DAD30 005D9080 005DA130 005D95D0 005D97D0 005D9420 005838C0 00583840 00583770 005E0660 005E0730 005E08B0 005E08A0 005DAA10 005DAAB0 005DAC00 005DABF0 005D84C0 005D85B0 006093C0
  0060A860 006090A0 00609120 006091A0 00609290 005484A0 005483E0 00549170 00549080 00549380 005495C0 005496A0 005491B0
  005497C0 00686360 00611EC0 00587280 00587470 001F3360 001F3260 001F32E0 001F30B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060D270 0060D610 0060D930
- 0060C890 0060CB60 0060CDF0 0060CA10 0060CCC0"
+ 0060C890 0060CB60 0060CDF0 0060CA10 0060CCC0
+ 001FAF80 001FBF60 005EE5C0 005EE930 005EE440 0060D030 005D9570 005D99C0 005D8460 005A9130 0060F360"
 : > $T/proxy_fns.h
 # the pair hash of func_005838C0 passes 64-bit keys (tools/argmask.py columns 5 and 6)
 printf '%s\n' 'func_005495C0 2 0 0 a1' 'func_005496A0 8 8 0 a1,a2' 'func_00686360 2 0 0 a0,a1 w' > $T/masks.txt; export MIPS2C_MASKS=$PWD/$T/masks.txt; case $T in /*) export MIPS2C_MASKS=$T/masks.txt;; esac
@@ -46,8 +47,10 @@ neg() {   # neg NAME SED-EXPR
   sed "$2" src/platform/dc_proxy.c > $T/mut.c
   if cmp -s $T/mut.c src/platform/dc_proxy.c; then echo "test_proxy: control ($1) changes nothing"; exit 1; fi
   new $T/mut $T/mut.c
-  if timeout 300 $T/mut ../../orig/SLUS_218.46 $N $ST > $T/mut.txt && cmp -s $T/ref.txt $T/mut.txt; then echo "test_proxy: negative control passed: the test cannot see a wrong $1"; exit 1; fi
-  echo "test_proxy: negative control ($1) FAILs as required"
+  rc=0; timeout 1200 $T/mut ../../orig/SLUS_218.46 $N $ST > $T/mut.txt 2>/dev/null || rc=$?
+  if [ $rc = 124 ]; then echo "test_proxy: control ($1) ran out of time: nothing shown"; exit 1; fi
+  if [ $rc = 0 ] && cmp -s $T/ref.txt $T/mut.txt; then echo "test_proxy: negative control passed: the test cannot see a wrong $1"; exit 1; fi
+  if [ $rc = 0 ]; then echo "test_proxy: negative control ($1) FAILs as required"; else echo "test_proxy: negative control ($1) FAILs as required (ends with rc $rc)"; fi
 }
 neg "ray that sees the proxy between move and cast" 's/^    dc_px_flush();$/    ;/'
 neg "moved body that collides with the proxy" 's/ px_layers(S32(c + 0x1C)) || / /'
@@ -65,3 +68,5 @@ neg "place of the proxy after another phantom's move" 's/ == PX_VT \&\& !dc_px_o
 neg "side of equal keys" 's/^        px_ties(sap, ph, &wk, &nk);//'
 neg "body that comes to a key of the parked proxy" 's/^    if (t) dc_px_flush();//'
 neg "other access" 's/{ if (dc_px_on) dc_px_flush(); return __real_/{ return __real_/'
+neg "layer set between move and cast" 's/^PX_ANY(func_001FAF80) PX_ANY(func_001FBF60)$/#define PX_THRU(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { return __real_##f(GF_PASS); }\nPX_THRU(func_001FAF80) PX_THRU(func_001FBF60)/'
+neg "world gone under the noted moves" 's/^    if (S32(ph) != PX_VT .*$//'
