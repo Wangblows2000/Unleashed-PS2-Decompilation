@@ -108,7 +108,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t q){
 #define NA 90
 #endif
 enum { K_T8B, K_PAL8, K_T4P, K_T4B, K_CT32, K_BAND, K_T8NC, K_N };
-typedef struct { int kind,ntr,id; uint8_t *leaf; uint32_t off[2],nl[2],rrw[2],rrh[2],psm[2],blocks[2]; uint8_t psmt,tw,th; pvtx_rec_t T; uint32_t clutid; uint8_t data[4096+64]; uint32_t cl[256]; uint32_t cn; uint32_t *pkt[8]; int pd[8][2]; uint8_t built; } asset;
+typedef struct { int kind,ntr,id; uint8_t *leaf; uint32_t off[2],nl[2],rrw[2],rrh[2],psm[2],blocks[2]; uint8_t psmt,tw,th; pvtx_rec_t T; uint32_t clutid; uint8_t data[4096+64]; uint32_t cl[256]; uint32_t cn; uint32_t *pkt[8]; int pd[8][2]; uint8_t built,other; } asset;   /* other: packets whose 2nd transfer reads other bytes (no texture) */
 static asset A[NA]; static uint8_t *lo;
 static uint32_t rng; static uint32_t rnd(uint32_t n){ rng^=rng<<13; rng^=rng>>17; rng^=rng<<5; return rng%n; }
 static void mk(int a,int id){   /* content by id: equal ids = equal records in different leaves */
@@ -138,11 +138,11 @@ static void m_cut(uint32_t a,uint32_t b,int start){ int n=0; for(int i=0;i<nm;i+
 static struct { uint8_t *p; uint32_t n,fr; } fl[4096]; static int nfl; static unsigned early;
 static void inflight_free(uint8_t *p,uint32_t n){ uint32_t r=retired(); for(int i=0;i<nfl;i++) if(fl[i].fr>r&&fl[i].p<p+n&&p<fl[i].p+fl[i].n){ if(!S.zq_force) die("VRAM of a frame in flight freed"); early++; } }
 static int m_at(uint32_t b){ for(int i=0;i<nm;i++) if(M[i].b0<=b&&b<M[i].b1) return i; return -1; }
-#ifndef FORGET   /* -DFORGET(a,b)= : the table is not told: must fail */
-#define FORGET(a,b) gs_pvr_upl_forget(a,b)
+#ifndef FORGET   /* -D'FORGET(a,b)=': the table is not told: must fail (reword) */
+#define FORGET(a,b) do { const uint32_t p2=rnd(2)<<31; gs_pvr_upl_forget((a)|p2,(b)|p2); } while(0)   /* by P0 or P1 address */
 #endif
 static void build(asset *X,int a,int p,int told){ uint32_t *w=X->pkt[p]; int xp=(a+p)&1;   /* told 0: into memory freed before */
-  for(int i=0;i<X->ntr;i++){ uint32_t x=xp&&!i; memset(w,0,32*4); w[0]=0x10000005+x; w[3]=0x51000005+x; w[4]=3+x; w[5]=0x10000000; w[6]=0xE; w[9]=X->pd[p][i]|1u<<16|(uint32_t)X->psm[i]<<24; w[10]=0x50; uint32_t *z=w+12; if(x){ z[2]=0x51; z+=4; } z[0]=X->rrw[i]; z[1]=X->rrh[i]; z[2]=0x52; z[6]=0x53; z[8]=X->nl[i]|0x8000; z[9]=0x08000000; z[12]=0x30000000|X->nl[i]; z[13]=(uint32_t)(uintptr_t)(X->leaf+X->off[i]); z[15]=0x51000000|X->nl[i]; w=z+16; }
+  for(int i=0;i<X->ntr;i++){ uint32_t x=xp&&!i; memset(w,0,32*4); w[0]=0x10000005+x; w[3]=0x51000005+x; w[4]=3+x; w[5]=0x10000000; w[6]=0xE; w[9]=X->pd[p][i]|1u<<16|(uint32_t)X->psm[i]<<24; w[10]=0x50; uint32_t *z=w+12; if(x){ z[2]=0x51; z+=4; } z[0]=X->rrw[i]; z[1]=X->rrh[i]; z[2]=0x52; z[6]=0x53; z[8]=X->nl[i]|0x8000; z[9]=0x08000000; z[12]=0x30000000|X->nl[i]; z[13]=(uint32_t)(uintptr_t)(X->leaf+(i&&X->other>>p&1?8192:X->off[i])); z[15]=0x51000000|X->nl[i]; w=z+16; }
   w[0]=0x60000000;w[1]=w[2]=w[3]=0; X->built|=1<<p; if(told) FORGET((uint32_t)(uintptr_t)X->pkt[p],(uint32_t)(uintptr_t)(w+4)); }
 /* what the game does to packets: written when the asset's list is made, over memory freed (another list's) or its own, then only
  * their destination addresses are patched (func_00539180: no notice) */
@@ -152,13 +152,15 @@ static void lists(int a){ int b=rnd(NA); asset*X=&A[a],*Y=&A[b];
     else { FORGET((uint32_t)(uintptr_t)(X->pkt[0]<Y->pkt[0]?X->pkt[0]:Y->pkt[0]),(uint32_t)(uintptr_t)((X->pkt[7]>Y->pkt[7]?X->pkt[7]:Y->pkt[7])+80)); }
     for(int p=0;p<8;p++){ build(X,a,p,0); build(Y,b,p,0); } }
   X->built=0; }
+/* a packet written again in place where a known one is not read: another source for its second transfer */
+static void reword(int a,int p){ asset*X=&A[a]; if(X->ntr==2&&X->built>>p&1){ X->other^=1<<p; build(X,a,p,1); } }
 static void patch(int a,int p){ asset*X=&A[a]; int d=0x1000+(int)rnd(10)*24+(int)rnd(9)-X->pd[p][0]; uint32_t*q=X->pkt[p]; if(!(X->built>>p&1)||(X->ntr==2&&(X->pd[p][1]+d<0x1000||X->pd[p][1]+d>0x1100))) return;
   for(int i=0;i<X->ntr;i++){ X->pd[p][i]+=d; q[9]+=d; q+=28+((q[0]&2)<<1); } }
 static void packet(int a,int p){ asset*X=&A[a]; if(!(X->built>>p&1)) build(X,a,p,1);
   uint32_t *q=X->pkt[p]; int xp=(a+p)&1; npk_++;
   uint32_t n=rnd(12)?gs_pvr_upl_run(q):0; nrun+=n!=0;
   if(!n) for(int i=0;i<X->ntr;i++){ uint32_t x=xp&&!i; dc_gs_gif_stream((uint64_t*)(q+4),5+x); q+=24+4*x; dc_gs_gif_stream((uint64_t*)(uintptr_t)q[1],X->nl[i]); q+=4; }
-  for(int i=0;i<X->ntr;i++){ uint32_t b=X->pd[p][i]; if(dt_on&&b<dt_at+40&&dt_at<b+X->blocks[i]) dt_on=0; m_cut(b,b+X->blocks[i],0); M[nm].b0=b;M[nm].b1=b+X->blocks[i];M[nm].a=a;M[nm].k=i;M[nm].snap=*X;nm++; } }
+  for(int i=0;i<X->ntr;i++){ uint32_t b=X->pd[p][i]; if(dt_on&&b<dt_at+40&&dt_at<b+X->blocks[i]) dt_on=0; m_cut(b,b+X->blocks[i],0); M[nm].b0=b;M[nm].b1=b+X->blocks[i];M[nm].a=a;M[nm].k=i;M[nm].snap=*X;if(i&&X->other>>p&1)M[nm].snap.kind=K_T8NC;nm++; } }
 static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp,unsigned csa){
   view_t *V; unsigned cpsm=0; ndraw++; int unit=-3; uint32_t vf0=S.vram_fail, vs0=S.vram_short;
   if(psm==0x13){ int ci=clut_upl(cbp,cpsm); V=ci<0?NULL:view_get(tbp0,psm,tw,th,1,cbp,csa,cpsm,upl[ci].seq); }
@@ -193,7 +195,7 @@ static void flip(void){ flips+=rnd(4)?1:rnd(3); fc_snap[frame_no&7]=flips; frame
 int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; int nbase=10, ids=80;
   lo=mmap((void*)0x08000000,1<<21,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0); vram=mmap(0,VRAMSZ+65536,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_32BIT,-1,0); if(lo==MAP_FAILED||vram==MAP_FAILED) return 9;
   static uint32_t pb_[NA][8][80] __attribute__((aligned(16))); for(int i=0;i<VIEW_MAX;i++) views[i].upl=-1;
-  for(int a=0;a<NA;a++){ A[a].leaf=lo+a*16384; mk(a,1+rnd(ids)); for(int p=0;p<8;p++) A[a].pkt[p]=pb_[a][p]; }
+  for(int a=0;a<NA;a++){ A[a].leaf=lo+a*16384; for(int i=0;i<8192;i++) A[a].leaf[8192+i]=(uint8_t)(i*7+(i>>8)*31+a*13+0x55); mk(a,1+rnd(ids)); for(int p=0;p<8;p++) A[a].pkt[p]=pb_[a][p]; }
   uint32_t base[32]; for(int i=0;i<32;i++) base[i]=0x1000+i*24;
   #define SETP(a) for(int p=0;p<8;p++){ asset*X=&A[a]; uint32_t b=base[rnd(nbase)]+(rnd(6)?0:rnd(9)); X->pd[p][0]=b; X->pd[p][1]=X->kind==K_BAND||rnd(2)?b+X->blocks[0]:base[rnd(nbase)]+12; if(X->pd[p][1]<X->pd[p][0]+(int)X->blocks[0]&&X->pd[p][0]<X->pd[p][1]+(int)X->blocks[1]) X->pd[p][1]=b+X->blocks[0]; }
   for(int a=0;a<NA;a++) SETP(a)
@@ -202,7 +204,7 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
     if(w<45){ int a=(win+rnd(24))%NA; packet(a,rnd(rnd(3)?2:8)); if(rnd(3)){ int m=nm-1; if(m>=0){ asset*X=&M[m].snap; int t=X->ntr==2&&X->kind!=K_BAND; uint32_t tb=M[m].b0, cb=tb; if(X->kind==K_BAND) tb=M[m-1].b0; else if(t) cb=M[m-1].b0; draw(tb,X->psmt,X->tw,X->th,cb,X->kind==K_PAL8&&!rnd(4)?rnd(3):0); } } }
     else if(w<85){ if(nm){ int m=rnd(nm),k=rnd(nm); asset*X=&M[m].snap; draw(rnd(20)?M[m].b0:M[m].b0+rnd(4),rnd(20)?X->psmt:0x13,X->tw-(rnd(20)==0),X->th,M[k].b0,rnd(8)?0:rnd(4)); } }
     else if(w<92) dc_dma_chain_serial++;
-    else if(w<93) { dc_dma_chain_serial++; patch(rnd(NA),rnd(8)); }
+    else if(w<93) { dc_dma_chain_serial++; if(rnd(3)) patch(rnd(NA),rnd(8)); else reword((win+rnd(24))%NA,rnd(2)); }
     else if(w<97) { dc_dma_chain_serial++; flip(); if(!rnd(6)) win=rnd(NA); }
     else if(w==97){ dc_dma_chain_serial++; int a=rnd(NA); mk(a,1+rnd(ids)); SETP(a) lists(a); }           /* leaf freed, another loaded there */
     else if(w==98){ uint32_t b0=base[rnd(nbase)]+rnd(8),b1=b0+1+rnd(20); int no=0; for(int k=us_lt(b0),e=us_lt(b1);k<e;k++) no=us_put(uo,no,us[k]); for(int k=0;k<no;k++) if(ub[uo[k]].set) upl_sleep(uo[k]); else upl_release(uo[k]); CM(cm_cut(b0,b1)); m_cut(b0,b1,1); }

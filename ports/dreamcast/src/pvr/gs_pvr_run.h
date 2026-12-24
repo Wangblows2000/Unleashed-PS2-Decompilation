@@ -43,8 +43,12 @@ static __attribute__((noinline)) void pk_put(uint32_t q, uint32_t uid) {
     if (q < pk_lo) pk_lo = q;
     if (q >= pk_hi) pk_hi = q + 1;
 }
-/* game memory [lo, hi) was freed or written: no packet in it is known any more */
+/* game memory [lo, hi) was freed or written: no packet in it is known any more.  Packets are known by the chain's address (28 bits:
+ * dma_ptr_v), so the range is taken the same way, P0 or P1; 256 MiB and more: all */
 void gs_pvr_upl_forget(uint32_t lo, uint32_t hi) {
+    if (hi <= lo) return;
+    if (hi - lo >= 0x10000000u) { lo = 0; hi = ~0u; }
+    else { hi -= lo; lo &= 0x0FFFFFFFu; hi += lo; }
     if (hi <= pk_lo || lo >= pk_hi) return;
     lo &= ~31u;                                /* packets are quadword aligned; two in one 32 bytes share the entry */
     if (hi - lo <= 32 * PK_N / 4) {
