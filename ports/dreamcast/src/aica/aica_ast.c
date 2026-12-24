@@ -298,6 +298,20 @@ static void advance(aica_ast_t *p) {
     p->played += d;
     p->lastca = ca; p->adv_t = now;
 }
+/* Is a position read due? A read selects the stream's channel in the monitor, and with another channel shown before
+ * (the driver polls ENVX of its voices all the time) it waits a whole sample period, 25 us, with interrupts masked:
+ * for each stream at every vblank and twice a poll that was 0.3 (Dragon Road) to 0.7 ms (0x37) a game update. Between
+ * reads the cursor moves at the file rate, so a read is only needed where the answer can matter: the cursor may be
+ * within LOW_SMP of the written data (guard), has freed a block of the ring, or has reached the end of the stream -
+ * each with the fastest cursor advance() accepts - and every POS_US for the rate lock. A parked stream hardly moves. */
+#define POS_US 100000u
+static int pos_due(const aica_ast_t *p, int refill) {
+    const uint64_t dt = timer_us_gettime64() - p->adv_t;
+    if (dt >= POS_US) return 1;
+    const int64_t far = (int64_t)(p->played + (p->parked ? 0 : (uint32_t)dt * (p->h.rate / 100u) / 9000u) + 128u), ahead = (int64_t)p->written - far;
+    if (p->done_src) return far >= (int64_t)p->end_at;
+    return ahead < (int64_t)LOW_SMP || (refill && ahead <= (int64_t)((AST_RING - 1) * AST_BLOCK));
+}
 /* Starvation check after a position update (IRQs masked): park below LOW_SMP of written data ahead of the cursor,
  * resume at HIGH_SMP or once a one-shot source has been fully written. A cursor already past the written data is an
  * overrun: parked at once here, resynced on the thread side (aica_ast_poll). */
@@ -323,7 +337,7 @@ static void guard_irq(uint32_t code, void *data) {
     (void)code; (void)data;
     for (int i = 0; i < NLIVE; i++) {
         aica_ast_t *p = g_live[i];
-        if (p && p->playing && !p->starved) { advance(p); guard(p); }
+        if (p && p->playing && !p->starved && pos_due(p, 0)) { advance(p); guard(p); }
     }
 }
 static void live_set(aica_ast_t *p, int on) {
@@ -418,8 +432,8 @@ static void resync(aica_ast_t *p) {
 int aica_ast_poll(aica_ast_t *p) {
     if (!p->playing) return 0;
     irq_mask_t m = irq_disable();
-    advance(p);
-    guard(p);
+    const int due = p->starved || p->overrun || pos_due(p, 1);
+    if (due) { advance(p); guard(p); }
     int over = p->overrun;
     irq_restore(m);
     if (over) resync(p);
@@ -429,6 +443,7 @@ int aica_ast_poll(aica_ast_t *p) {
         p->playing = 0;
         return 0;
     }
+    if (!due) return 1;                                        /* nothing to refill, no new position for the rate lock */
     m = irq_disable();
     if (!p->parked) {
         /* rate lock: played samples vs SH-4 time x file rate, +-2 ms hysteresis */
@@ -444,6 +459,7 @@ int aica_ast_poll(aica_ast_t *p) {
         if (err < aica_ast_stats.err_min) aica_ast_stats.err_min = (int32_t)err;
     }
     irq_restore(m);
+    const uint64_t w0 = p->written;
     for (;;) {                                                  /* written - played: signed (the cursor may be ahead) */
         m = irq_disable();
         int64_t ahead = (int64_t)(p->written - p->played);
@@ -451,10 +467,12 @@ int aica_ast_poll(aica_ast_t *p) {
         if (ahead > (int64_t)((AST_RING - 1) * AST_BLOCK) || (p->done_src && ahead >= (int64_t)RING_SMP) || !can_refill(p)) break;
         refill_block(p);
     }
-    m = irq_disable();
-    advance(p);
-    guard(p);
-    irq_restore(m);
+    if (p->written != w0) {                                     /* the refill took its time (drive) */
+        m = irq_disable();
+        advance(p);
+        guard(p);
+        irq_restore(m);
+    }
     return 1;
 }
 /* Pause: the AICA cannot hold a channel, so a paused stream is parked: muted (TL 255) and slowed to the lowest rate
@@ -465,6 +483,7 @@ void aica_ast_pause(aica_ast_t *p, int sw) {
     sw = sw != 0;
     if (sw == p->paused) return;
     irq_mask_t m = irq_disable();
+    if (p->playing) advance(p);                                 /* the rate lock restarts from played */
     p->paused = sw;
     park_apply(p);
     irq_restore(m);
