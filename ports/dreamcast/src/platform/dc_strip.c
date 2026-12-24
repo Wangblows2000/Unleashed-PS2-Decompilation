@@ -418,10 +418,12 @@ NI uint32_t *spill(dc_vu1_ta_t *const k, uint32_t *d, uint32_t left) {
 }
 /* the number of a value's highest bit: of m & -m, or m & ~(m >> 1) (no 11 on top: right in any rounding) */
 AI uint32_t top1(const uint32_t b) { return (fu((float)(int32_t)b) >> 23 & 0xFF) - 127; }
+NI void near_win(const dc_vu1_ta_t *const k) {   /* S.g for near_batch */
+    const float kx = 16.0f * k->kx, ox = -(k->ofx + 0.5f) * k->kx, ky = 16.0f * k->ky, oy = -(k->ofy + 0.5f) * k->ky;   /* as consts */
+    S.g[0] = (GSC - GSW) * kx + ox; S.g[1] = (GSC + GSW) * kx + ox; S.g[2] = (GSC - GSW) * ky + oy; S.g[3] = (GSC + GSW) * ky + oy;
+}
 /* the batch's entries at *dd (and in the chunks after it: k->dend); returns their number */
 NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t *const r, const uint32_t n, const uint32_t starts) {
-    { const float kx = 16.0f * k->kx, ox = -(k->ofx + 0.5f) * k->kx, ky = 16.0f * k->ky, oy = -(k->ofy + 0.5f) * k->ky;   /* as consts */
-      S.g[0] = (GSC - GSW) * kx + ox; S.g[1] = (GSC + GSW) * kx + ox; S.g[2] = (GSC - GSW) * ky + oy; S.g[3] = (GSC + GSW) * ky + oy; }
     const uint32_t lit = S.fam & DC_STRIP_LIT, sw = lit ? 6 : 5;
     if (n < 3) return 0;
     /* the drawn area (2 pixels more; not known: the clipper's window) in XMTRX's units: a triangle with all three vertices beyond one of its
@@ -615,6 +617,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         if (xm == 0) { xm = lit ^ DC_STRIP_LIT; dc_strip_xm(S.M); }
         if (__builtin_expect(near, 0)) {
             ST(dc_strip_stats.near++);
+            near_win(k);
             const uint32_t e = near_batch(k, &d, pos, n, ns & 0x3FFFFFFu);
             ncut += n; ne += e;
             if (dend != k->dend) { fr -= (int32_t)((e / TA_CHUNK + 1) * TA_CHUNK); dend = k->dend; }

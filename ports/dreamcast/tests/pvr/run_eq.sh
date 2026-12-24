@@ -1,0 +1,59 @@
+#!/bin/bash
+# tests/pvr/run_eq.sh build|run|cmp NAME [SRC] [CORPUS.vmc ...]  (pvrtest_run.c: strip runs with the real backend, one line a mesh)
+#   build NAME SRC C0 [C1 C2 C3]   SRC: a directory with src/ (this tree: "."), corpora from tests/vu1/vmc_nm1.py; RUNFL="-DTA_POOL_ENTRIES=1536": a small pool
+#   run NAME                       in Flycast (tools/run_flycast.sh)
+#   brk OLD BROKEN                 run_break.sh's: every part's frames must differ, and the last two after them must not
+#   cmp A B                        the same RS / RM lines, or the first other one and exit 1
+# The sources before gs_pvr_vu_run: git archive 377071e4d ports/dreamcast/src | tar -x -C DIR.
+# Broken parts: tests/pvr/run_break.sh.
+# KEEP=1 leaves the objects, REUSE=DIR takes all but gs_pvr.c's from there.
+# Flags as in Makefile (dc_strip.c -Os; fused multiply-adds allowed).
+# Needs env.sh, OBJ= a directory with vu1_gen_*.o (tests/vu1/sh4.mk, build-vu1/sh4/O2).
+set -e
+cd "$(dirname "$0")/../.."
+B=${B:-build-pvr/runeq}; W=$1; N=${2:-}; O=$B/$N
+case $W in
+build)
+  S=$3; shift 3; rm -rf $O; mkdir -p $O; P=$S/src/platform
+  F="$KOS_CFLAGS -g0 -O2 -DDC_VU1_NO_TRACE -I$P -I$S/src -I$S/src/pvr -Itests/vu1 -isystem third_party/sh4zam/include $RUNFL"
+  if [ -n "$REUSE" ]; then cp $REUSE/*.o $O/; shift $#; else
+  for f in dc_vu1 dc_vu1_native dc_vu1_native2 dc_vu1_native_sh4 dc_sd dc_sd_sh4 $(ls $P/dc_strip*.c $P/dc_skin*.c | xargs -rn1 basename -s .c); do kos-cc $F $([ $f != dc_strip ] || echo -Os) -c $P/$f.c -o $O/$f.o & [ $(jobs -r | wc -l) -lt 3 ] || wait -n; done
+  kos-cc $F -c $S/src/pvr/pvr_ta.c -o $O/pvr_ta.o; kos-cc $F -c $S/src/dma/dc_dma.c -o $O/dma.o; kos-cc $F -DVMC_VIF1RUN -c tests/vu1/vmc.c -o $O/vmc.o
+  fi
+  kos-cc $F -c tests/pvr/pvrtest_run.c -o $O/t.o; wait
+  [ -n "$REUSE" ] || { echo '.section .data'; for i in 0 1 2 3 4; do echo ".balign 32"; echo ".global _run_c$i"; echo "_run_c$i:"; c=${1:-}; [ $# = 0 ] || shift; [ -z "$c" ] || echo ".incbin \"$c\""; done; } > $O/c.S; [ -n "$REUSE" ] || kos-cc -c $O/c.S -o $O/c.o
+  X=; grep -q gs_pvr_vu_run_open $P/dc_strip.c && X=,--wrap=gs_pvr_vu_run,--wrap=gs_pvr_vu_run_open
+  kos-cc -o $O/t.elf -Wl,--wrap=ta_scene,--wrap=ta_send_list,--wrap=pvr_begin_queued_render$X $O/*.o ${OBJ:-build-vu1/sh4/O2}/vu1_gen_*.o -lm; [ -n "$KEEP" ] || rm -f $O/*.o $O/c.S ;;
+run)
+  OUT=$O/run WALL=${WALL:-600} TMO=${TMO:-660} ionice -c3 tools/run_flycast.sh $O/t.elf ${FIELDS:-9000} 'PVRRUN: done' > $O/run.txt 2>&1 || true
+  tr -d '\r' < $O/run/serial.txt > $O/serial.txt; rm -rf $O/run; grep -a "PVRRUN\|PVRNEW\|GUARD\|strips:" $O/serial.txt | sort | uniq -c | head -20 ;;
+brk)
+  python3 -I - $O/serial.txt $B/$3/serial.txt <<'P'
+import sys
+def rd(f):
+    d = {}; f = open(f, errors='replace').read().split('\n'); n = 0
+    for l in f:
+        if l.startswith('RM '): n = int(l.split()[1]); d.setdefault(n, []).append(l)
+        elif l.startswith('RS '): d.setdefault(n, []).append(l)
+    return d, any(l.startswith('PVRRUN: done') for l in f)
+(a, x), (b, y) = rd(sys.argv[1]), rd(sys.argv[2]); N = 'less clip cull cullser table lowest range window seen reads close last regs orth turn prim fog scene list room'.split(); bad = not x
+for i, n in enumerate(N):
+    f = [sum(p != q for p, q in zip(a.get(k, []), b.get(k, []))) + abs(len(a.get(k, [])) - len(b.get(k, []))) for k in range(16 * i, 16 * i + 16)]
+    ok = sum(f[:12]) > 0 and not sum(f[14:]); bad |= not ok
+    print('run_eq: %-8s %5d lines differ, as it was again: %d: %s' % (n, sum(f[:12]), sum(f[14:]), 'fails as it must' if ok else 'NOT SHOWN' if not sum(f[:12]) else 'STAYS'))
+if not y: print('run_eq: the broken run did not end')
+sys.exit(bad)
+P
+  ;;
+cmp)
+  python3 -I - $O/serial.txt $B/$3/serial.txt <<'P'
+import sys
+a, b = [[l for l in open(f, errors='replace').read().split('\n') if l[:3] in ('RS ', 'RM ') or l.startswith('PVRRUN')] for f in sys.argv[1:3]]
+if not a or not a[-1].startswith('PVRRUN: done') or not b[-1].startswith('PVRRUN: done'): print('run_eq: a run did not end'); sys.exit(1)
+d = [i for i in range(min(len(a), len(b))) if a[i] != b[i]]
+print('run_eq: %d and %d lines, %d differ: %s' % (len(a), len(b), len(d), 'FAIL' if d or len(a) != len(b) else 'PASS'))
+for i in d[:int(3)]: print(' <', a[i]); print(' >', b[i])
+sys.exit(1 if d or len(a) != len(b) else 0)
+P
+  ;;
+esac

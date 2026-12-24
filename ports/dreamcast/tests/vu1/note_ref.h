@@ -26,7 +26,7 @@ NI int ref_rows(const dc_vu1_t *v, const uint32_t key) {
     if ((fam & 7) == DC_STRIP_NC) {
         for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) S.R[i][j] = f1[4 * j + i];
         S.uv[0] = S.uv[2] = us; S.uv[1] = S.uv[3] = 0.0f;
-        S.fog[0] = v->vf[15][3]; S.fog[1] = v->vf[24][3];
+        S.k.fa = (128.0f - v->vf[15][3]) * 16777216.0f - 4096.0f; S.fb = v->vf[24][3] * -16777216.0f;
         S.lo = 1.0e-6f; S.hi = 3.0e38f;
     } else {
         const int skin = (fam & 7) != DC_STRIP_CLIP, mem = skin | (env != 0);   /* (the skinned and environment programs read them from memory) */
@@ -47,7 +47,7 @@ NI int ref_rows(const dc_vu1_t *v, const uint32_t key) {
             S.R[2][j] = f1[4 * j + 2] * f26[2] + f27[2] * w; S.R[3][j] = w;
         }
         S.uv[0] = f25[0] * us; S.uv[1] = f24[0]; S.uv[2] = f25[1] * us; S.uv[3] = f24[1];
-        S.fog[0] = f24[3]; S.fog[1] = f25[3];
+        S.k.fa = (128.0f - f24[3]) * 16777216.0f - 4096.0f; S.fb = f25[3] * -16777216.0f;
         S.lo = m[506].f[3]; S.hi = v->vf[17][3];
         if (!((S.lo > 1.0e-6f) & (S.hi > S.lo))) return 0;
         if (skin && !ref_lights(v)) return 0;

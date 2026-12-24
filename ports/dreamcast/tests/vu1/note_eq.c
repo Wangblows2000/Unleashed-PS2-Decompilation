@@ -79,7 +79,7 @@ static void rows_check(const uint32_t key) {
     const int o = ref_rows(&dc_vu1, fam);
     if (!r) { n_rowno += (uint32_t)o; return; }
     n_rows++;
-    int ok = o && EQ(S.R, S1.R) && EQ(S.uv, S1.uv) && EQ(S.fog, S1.fog) && S.lo == S1.lo && S.hi == S1.hi && S.cull == S1.cull && S.orth == S1.orth;
+    int ok = o && EQ(S.R, S1.R) && EQ(S.uv, S1.uv) && EQ(S.k.fa, S1.k.fa) && EQ(S.fb, S1.fb) && S.lo == S1.lo && S.hi == S1.hi && S.cull == S1.cull && S.orth == S1.orth;
     if (fam & DC_STRIP_ENV) ok = ok && EQ(S.E, S1.E);
     if ((fam & DC_STRIP_LIT) || (fam & 7) >= DC_STRIP_SKIN2) ok = ok && EQ(SL.L, SL1.L) && EQ(SL.C, SL1.C) && SL.a == SL1.a;
     if (fam & DC_STRIP_LIT) ok = ok && EQ(SL.N, SL1.N);

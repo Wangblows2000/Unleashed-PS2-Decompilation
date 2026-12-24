@@ -383,7 +383,8 @@ static ta_lin_fn ta_iv_fn(const dc_vu1_ta_t *k) {
  * still the batch's last, in the caller's FPSCR as the packet itself was (dc_vu1_caller_fp / dc_vu1_fp_same).  Most
  * are never converted: the next joined packet replaces pre / pfx. */
 static uint32_t fb_pv[16] __attribute__((aligned(8)));
-static uint32_t fb_pfx;
+uint32_t dc_vu1n_fb_pfx;
+#define fb_pfx dc_vu1n_fb_pfx               /* src/pvr/gs_pvr.c vu_close */
 dc_vu1n_bfp_t dc_vu1n_bfp;            /* bf_join (dc_strip.c's too) */
 #define bfp dc_vu1n_bfp
 #define bf_flush dc_vu1n_bf_flush

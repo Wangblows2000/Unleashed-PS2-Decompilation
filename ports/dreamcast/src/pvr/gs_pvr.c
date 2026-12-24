@@ -83,7 +83,7 @@ extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak))
 #include "dc_vu1_ta.h"
 #include "dc_strip_s.h"
 /* dc_vu1_native.c's open batch (dc_vu1.h); weak: the backend harnesses have no kernels */
-extern dc_vu1_ta_t dc_vu1n_fb_k __attribute__((weak)); extern uint32_t dc_vu1n_fb_last[12] __attribute__((weak)), dc_vu1n_fb_gen __attribute__((weak)); extern const uint32_t *dc_vu1n_fb_g __attribute__((weak));
+extern dc_vu1_ta_t dc_vu1n_fb_k __attribute__((weak)); extern uint32_t dc_vu1n_fb_last[12] __attribute__((weak)), dc_vu1n_fb_gen __attribute__((weak)); extern const uint32_t *dc_vu1n_fb_g __attribute__((weak)); extern uint32_t dc_vu1n_fb_pfx __attribute__((weak));
 #include "dc_gfx_policy.h"
 #include "dc_stats.h"
 /* VU1 strip batch (dc_vu1_ta.h): the kernel keeps a batch open across VU program runs, with entries behind k->d not
@@ -2489,7 +2489,7 @@ static void build_full(void) {
     /* texture */
     hdr_in_t H;
     view_t *V = NULL; unsigned tfx = (t0 >> 35) & 3, tcc = (t0 >> 34) & 1;
-    cur.textured = 0; cur.stq = 0; cur.decal = 0; fk.ua = fk.ub = fk.va = fk.vb = 0.0f;
+    cur.textured = 0; cur.stq = 0; cur.decal = 0; fk.ua = fk.va = tme ? 1.0f : 0.0f; fk.ub = fk.vb = 0.0f;
     int tex_alpha = 0;
     unsigned tex_lv = 0;   /* lowest GS texel alpha level (pvrtex.h FL_AMIN): 0 unknown / some 0, 1 >= 1, 2 >= 0x80 */
     if (tme) {
@@ -3465,7 +3465,7 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
 }
 static uint32_t cur_clip(void);
 /* dc_vu1_ta.h: an ordinary strip run's state, room, drawn area; then its header and constants, straight into dc_strip.c's.  What is not usual (a list has ended, no
- * scene, no room, no depth fit for an untextured one) is 0: the calls above and below, nothing done but the state, which they find clean */
+ * scene, no room, a depth from Z) is 0: the calls above and below, nothing done but the state, which they find clean */
 #pragma GCC push_options
 #pragma GCC optimize("Os")
 __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *const s, const int need) {
@@ -3479,8 +3479,8 @@ __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *c
     const float x = fk.ofx * (1.0f / 16.0f), y = fk.ofy * (1.0f / 16.0f);
     float *const w = s->nw;
     w[0] = x - 2.0f; w[1] = x + (float)T->pw / T->sx + 2.0f; w[2] = y - 2.0f; w[3] = y + (float)T->ph / T->sy + 2.0f;
-    w[4] = 3.0e38f; w[5] = -3.0e38f;                /* qlo, qhi */
-    if (zc.n) { w[4] = zc.qlo; w[5] = zc.qhi; }
+    s->qlo = 3.0e38f; s->qhi = -3.0e38f;
+    if (zc.n) { s->qlo = zc.qlo; s->qhi = zc.qhi; }
     return fr - 2 * (int)TA_CHUNK;                  /* (the clip, the header and a full chunk behind it take two at most) */
 }
 typedef uint32_t __attribute__((may_alias)) u32a;
@@ -3537,11 +3537,11 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
 __attribute__((noinline)) static void vu_close(void) {
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
     const uint32_t *const f = dc_vu1n_fb_last;
-    if ((dc_vu1n_fb_g != f) | (k->pre != 3) | (vb.npos != 0) | (rs_n != 0)) { dc_vu1_ta_close(); return; }
+    if ((dc_vu1n_fb_g != f) | (k->pre != 3) | (vb.npos != 0) | (rs_n != 0) | (dc_vu1n_fb_pfx != 0)) { dc_vu1_ta_close(); return; }
     const int l = cur.list;
     uint32_t *const d = k->d;
     ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5; ta_wp[l] = d;
-    dc_vu1_ta_sopen = 0; vb.on = 0;
+    dc_vu1_ta_sopen = 0; vb.on = 0; gs_pvr_vu_fgen = 0;
     gs.s = u2f(f[0]); gs.t = u2f(f[1]); gs.q = u2f(f[2]);
     gs.r = f[4] & 255; gs.g = f[5] & 255; gs.b = f[6] & 255; gs.a = f[7] & 255; gs.fog = f[11] >> 4 & 255;
     const uint32_t nt = k->ntri;
@@ -3563,7 +3563,7 @@ void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other
     strip_end();
     *w = m; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
 }
-void gs_pvr_vu_cull_end(void) { if (dc_vu1_ta_sopen) vu_close(); gs_pvr_vu_cull(PVR_CULLING_SMALL); }
+void gs_pvr_vu_cull_end(void) { if (dc_vu1_ta_sopen) vu_close(); if (!lserial[cur.list]) strip_end(); gs_pvr_vu_cull(PVR_CULLING_SMALL); }   /* (run_open: a strip under the culling's header is not gone on with) */
 /* dc_vu1_ta.h: two states at once */
 static uint32_t cur_clip(void) { return cur.clip_en ? 1u << 31 | cur.clip[4] << 15 | cur.clip[5] << 10 | cur.clip[6] << 5 | cur.clip[7] : 0; }   /* as clip_to */
 int gs_pvr_vu_mark(dc_vu1_mark_t *const m, const uint32_t a) {
