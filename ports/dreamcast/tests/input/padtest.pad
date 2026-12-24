@@ -66,7 +66,7 @@ stick 64 -64
 wait_serial /l=c0,40 r=80,80 /
 stick 0 0
 wait_serial /l=80,80 r=80,80 p=00/
-# triggers -> L1/R1: digital bit from 0x40, pressure 0 below it, then 1..255 over the rest of the travel
+# triggers -> L1/R1: pressed from 0x40, released below 0x30; pressure 0 released, 1..255 over the travel from 0x40
 # (frames print on change only: Cross is held with L at 63 to get a line showing L1 still off, pressure 0)
 hold A
 trigger L 63
@@ -82,7 +82,10 @@ wait_serial /btn=fbff down=L1 .* p=00.00.00.00.00.00.00.00.ff.00.00.00 /
 trigger L 0
 trigger R 200
 wait_serial /btn=f7ff down=R1 .* p=00.00.00.00.00.00.00.00.00.b5.00.00 /
+# held down to 0x30 (hysteresis), released below
 trigger R 63
+wait_serial /btn=f7ff down=R1 .* p=00.00.00.00.00.00.00.00.00.01.00.00 /
+trigger R 47
 wait_serial /btn=ffff down=none .* p=00.00.00.00.00.00.00.00.00.00.00.00 /
 release
 png phase1_end

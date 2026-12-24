@@ -107,11 +107,19 @@ static int rmt_of_dest(uint32_t d, uint32_t *off) {
         if ((m & 1) && d >= rmt[i].work + 0x100 && d < rmt[i].work + 0x100 + RING) { *off = d - rmt[i].work - 0x100; return i; }
     return -1;
 }
-static void rmt_push(int r, uint32_t off, uint32_t len) {
-    rmt_t *R = &rmt[r];
-    if (R->qn == MAXCK) { once("ring chunk queue full", (uint32_t)r, len); return; }
+/* A filled chunk joins the queue; 0 = no room (the caller offers it again). A chunk lost here would never go back to the EE:
+ * that ring space is gone and the next stop / flush never completes. The last entry is kept for a chunk that does not
+ * continue the tail; one that does extends it (they go back as one). The ring is filled in address order, so only the
+ * wrap to offset 0 does not continue, once in the 16 KiB a ring can hold: 0 is not expected. */
+static int rmt_push(rmt_t *R, uint32_t off, uint32_t len) {
+    if (R->qn >= MAXCK - 1) {
+        ck_t *t = &R->q[(R->qh + R->qn - 1) % MAXCK];
+        if (t->off + t->len == off) { t->len += len; R->held += len; return 1; }
+        if (R->qn == MAXCK) return 0;
+    }
     R->q[(R->qh + R->qn++) % MAXCK] = (ck_t){ off, len };
     R->held += len;
+    return 1;
 }
 
 /* ---------------- AICA channels ---------------- */
@@ -165,15 +173,15 @@ static void obj_update(obj_t *O, uint32_t what) {
 
 /* ---------------- SJX reply building ---------------- */
 static uint8_t *rp; static uint32_t rcount, rmax;
-static void reply_chunk(const rmt_t *R, uint32_t off, uint32_t len) {
+static void reply_chunk(const rmt_t *R, uint8_t line, uint32_t off, uint32_t len) {   /* line 0 = free, 1 = filled */
     if (rcount >= rmax) return;
     uint8_t *e = rp + 0x10 + rcount * 16;
-    e[0] = 0; e[1] = 0; e[2] = e[3] = 0;                            /* skip 0, line 0 (free) */
+    e[0] = 0; e[1] = line; e[2] = e[3] = 0;                         /* skip 0 */
     W32(e + 4) = R->sjx_ee; W32(e + 8) = R->work + 0x100 + off; W32(e + 12) = len;
     rcount++;
 }
 static void rmt_return_all(rmt_t *R) {
-    while (R->qn && rcount < rmax) { ck_t k = R->q[R->qh]; R->qh = (R->qh + 1) % MAXCK; R->qn--; R->held -= k.len; reply_chunk(R, k.off, k.len); }
+    while (R->qn && rcount < rmax) { ck_t k = R->q[R->qh]; R->qh = (R->qh + 1) % MAXCK; R->qn--; R->held -= k.len; reply_chunk(R, 0, k.off, k.len); }
     if (!R->qn) R->idle = 1;
 }
 static void return_all(obj_t *O) { for (int c = 0; c < O->nch; c++) rmt_return_all(&rmt[O->rmt[c]]); }
@@ -191,7 +199,7 @@ static void obj_tick(obj_t *O) {
         if (O->credit[c] > R->held) { O->underrun++; O->credit[c] = R->held; }   /* cursor ran past filled data */
         while (R->qn && R->q[R->qh].len <= O->credit[c] && rcount < rmax) {
             ck_t k = R->q[R->qh]; R->qh = (R->qh + 1) % MAXCK; R->qn--; R->held -= k.len; O->credit[c] -= k.len;
-            reply_chunk(R, k.off, k.len);
+            reply_chunk(R, 0, k.off, k.len);
         }
     }
 }
@@ -207,8 +215,9 @@ static void sjx_packet(const uint8_t *pk, uint32_t datalen) {
         rmt_t *R = &rmt[sjx[h - 1].rmt];
         uint32_t off = 0;
         if (line != 1 || rmt_of_dest(data, &off) != sjx[h - 1].rmt) { once("SJX entry: unexpected line/addr", line, data); continue; }
-        rmt_push(sjx[h - 1].rmt, off, len);
-        (void)R;
+        /* no room: back to the EE's filled line (it puts a reply entry on the line named there), which sends it again with
+         * the next packet. There is always a reply entry left: at most one per packet entry, and the ticks run after. */
+        if (!rmt_push(R, off, len)) { once("ring chunk queue full: chunk sent back", (uint32_t)sjx[h - 1].rmt, len); reply_chunk(R, 1, off, len); }
     }
     for (int i = 0; i < MAXOBJ; i++) if (obj[i].used) obj_tick(&obj[i]);
     /* rings not owned by a PS2RNA object (or flushed objects' late arrivals) are handled in obj_tick only */

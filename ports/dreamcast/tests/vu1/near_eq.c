@@ -175,7 +175,9 @@ static void spheres(void) {             /* the seven sphere tests: the same bits
 /* dc_skin_p, dc_skin_c against the loops before their reordering (near_eq.sh renames them): every word the same, nothing else written */
 uint32_t ref_dc_skin_p(const dc_skin_k_t *k, const dc_nm1_sk_t *rec, uint32_t *d, uint32_t n, uint32_t eol);
 void ref_dc_skin_c(const float *C, const float *l, uint32_t *d, uint32_t n, uint32_t or_);
+void ref_dc_skin_n(const dc_skin_k_t *k, const dc_nm1_sk_t *rec, float *l, uint32_t n);
 static void skin(void) {
+    static float la[3 * (DC_NM1_VMAX + 4)] __attribute__((aligned(32))), lb_[3 * (DC_NM1_VMAX + 4)] __attribute__((aligned(32))), LM[16] __attribute__((aligned(32))); uint32_t nd = 0; uint64_t tn[2][2] = { { 0, 0 }, { 0, 0 } }, vn[2] = { 0, 0 };
     static float mb[8 * 16] __attribute__((aligned(32))), l[3 * (DC_NM1_VMAX + 4)]; static dc_nm1_sk_t rc[DC_NM1_VMAX + 2];
     static uint32_t A[8 * (DC_NM1_VMAX + 3)] __attribute__((aligned(32))), B[8 * (DC_NM1_VMAX + 3)] __attribute__((aligned(32)));
     uint32_t diff = 0, blend = 0, vs = 0; uint64_t tp[2] = { 0, 0 }, tc[2] = { 0, 0 };
@@ -197,22 +199,32 @@ static void skin(void) {
         const uint64_t t0 = timer_ns_gettime64(); const uint32_t x = ref_dc_skin_p(&K, rc, A + 8, n, eol); const uint64_t t1 = timer_ns_gettime64(); const uint32_t y = dc_skin_p(&K, rc, B + 8, n, eol);
         const uint64_t t2 = timer_ns_gettime64(); ref_dc_skin_c(SL.C, l, A + 8, n, o & 0xFF000000u); const uint64_t t3 = timer_ns_gettime64(); dc_skin_c(SL.C, l, B + 8, n, o & 0xFF000000u); const uint64_t t4 = timer_ns_gettime64();
         tp[0] += t1 - t0; tp[1] += t2 - t1; tc[0] += t3 - t2; tc[1] += t4 - t3; vs += n;
+        if (!(c & 15)) for (int i = 0; i < 16; i++) LM[i] = i % 4 == 3 ? (float)(i == 15) : rf(-1, 1);
+        K.lb = c & 16 ? mb : NULL; K.rb = mb; K.L = LM; K.w1 = 1.0f / 65535.0f;
+        for (uint32_t i = 0; i < 3 * (DC_NM1_VMAX + 4); i++) la[i] = lb_[i] = rf(-1, 1);
+        const uint64_t t5 = timer_ns_gettime64(); ref_dc_skin_n(&K, rc, la, n); const uint64_t t6 = timer_ns_gettime64(); dc_skin_n(&K, rc, lb_, n); const uint64_t t7 = timer_ns_gettime64();
+        tn[!K.lb][0] += t6 - t5; tn[!K.lb][1] += t7 - t6; vn[!K.lb] += n;
+        if (memcmp(la, lb_, sizeof la) && nd++ < 5) {
+            uint32_t w = 0; while (((uint32_t *)la)[w] == ((uint32_t *)lb_)[w]) w++;
+            printf("NEAR_EQ normals case %d n %lu table %d: float %lu: %08lx, reference %08lx\n", c, (unsigned long)n, K.lb != NULL, (unsigned long)w, (unsigned long)((uint32_t *)lb_)[w], (unsigned long)((uint32_t *)la)[w]);
+        }
         if ((x != y || memcmp(A, B, sizeof A)) && diff++ < 5) {
             uint32_t w = 0; while (w < sizeof A / 4 - 1 && A[w] == B[w]) w++;
             printf("NEAR_EQ skin case %d n %lu: masks %lx %lx, first word %ld: %08lx, reference %08lx\n", c, (unsigned long)n, (unsigned long)y, (unsigned long)x, (long)w - 8, (unsigned long)B[w], (unsigned long)A[w]);
         }
     }
+    printf("NEAR_EQ normals: %lu differ; ns a vertex %lu -> %lu, no table %lu -> %lu\n", (unsigned long)nd, (unsigned long)(tn[0][0] / vn[0]), (unsigned long)(tn[0][1] / vn[0]), (unsigned long)(tn[1][0] / vn[1]), (unsigned long)(tn[1][1] / vn[1]));
     printf("NEAR_EQ skin: 8000 batches, %lu vertices, %lu of two bones, %lu differ; ns a vertex p %lu -> %lu, c %lu -> %lu\n", (unsigned long)vs, (unsigned long)blend, (unsigned long)diff,
            (unsigned long)(tp[0] / vs), (unsigned long)(tp[1] / vs), (unsigned long)(tc[0] / vs), (unsigned long)(tc[1] / vs));
 }
-/* dc_strip_f / _n, dc_lit_f / _n: the same */
+/* dc_strip_f / _n, dc_lit_f / _n against the loops with a divide: x, y, 1 / w within 4 float steps (FSRRA), the fog byte within 1, the rest equal */
 typedef void (*vloop_t)(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
 void ref_dc_strip_f(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t); void ref_dc_strip_n(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 void ref_dc_lit_f(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t); void ref_dc_lit_n(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 static void vloops(void) {
     static const vloop_t F[4][2] = { { ref_dc_strip_f, dc_strip_f }, { ref_dc_strip_n, dc_strip_n }, { ref_dc_lit_f, dc_lit_f }, { ref_dc_lit_n, dc_lit_n } };
     static uint32_t A[8 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32))), B[8 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));
-    uint32_t diff = 0, vs = 0;
+    uint32_t diff = 0, vs = 0, st = 0, fg = 0;
     for (int c = 0; c < 20000; c++) {
         const uint32_t v = rnd() & 3, n = 1 + rnd() % DC_NM1_VMAX, eol = (rnd() & rnd() & ((1u << n) - 1u)) | 1u << n;
         dc_strip_k_t K = S.k; f32a *const kf = (f32a *)&K;
@@ -224,16 +236,20 @@ static void vloops(void) {
         for (uint32_t i = 0; i < 8 * (DC_NM1_VMAX + 2); i++) A[i] = B[i] = rnd();
         dc_strip_xm(S.M); F[v][0](&K, rec, A + 8, eol); dc_strip_xm(S.M); F[v][1](&K, rec, B + 8, eol); vs += n;
         if (v > 1) for (uint32_t i = 1; i <= n; i++) A[8 * i + 6] = B[8 * i + 6] = 0;   /* the lit ones leave the colour word: whatever MOVCA.L had there */
+        for (uint32_t i = 1; i <= n; i++) {
+            for (uint32_t j = 1; j < 4; j++) { const uint32_t e = dist(A[8 * i + j], B[8 * i + j]); if (e > st) st = e; if (e <= 4) A[8 * i + j] = B[8 * i + j]; }
+            if (((A[8 * i + 7] >> 24) - (B[8 * i + 7] >> 24) + 1) <= 2) { fg += A[8 * i + 7] != B[8 * i + 7]; A[8 * i + 7] = B[8 * i + 7]; }
+        }
         if (memcmp(A, B, sizeof A) && diff++ < 5) {
             uint32_t w = 0; while (w < sizeof A / 4 - 1 && A[w] == B[w]) w++;
             printf("NEAR_EQ loop %lu n %lu: first word %ld: %08lx, reference %08lx\n", (unsigned long)v, (unsigned long)n, (long)w - 8, (unsigned long)B[w], (unsigned long)A[w]);
         }
     }
-    printf("NEAR_EQ vertex loops: 20000 batches, %lu vertices, %lu differ\n", (unsigned long)vs, (unsigned long)diff);
+    printf("NEAR_EQ vertex loops: 20000 batches, %lu vertices, %lu differ; x y 1/w at most %lu steps, fog one off %lu\n", (unsigned long)vs, (unsigned long)diff, (unsigned long)st, (unsigned long)fg);
 }
 /* cut() alone with entries and records that do not belong together: polygons that cross themselves, up to 16 points; `left` and the chunk's end anywhere */
 static void cuts(void) {
-    uint32_t pts = 0, not_ = 0, asd = 0, diff = 0; static uint32_t e[24] __attribute__((aligned(32)));
+    uint32_t pts = 0, not_ = 0, asd = 0, diff = 0, uvs = 0; static uint32_t e[24] __attribute__((aligned(32)));
     for (int c = 0; c < 40000; c++) {
         const uint32_t f = 1 + rnd() % 7, rev = rnd() & 1; ref_cv_t T[3];
         for (int i = 0; i < 16; i++) S.M[i] = 0;
@@ -253,11 +269,48 @@ static void cuts(void) {
         for (uint32_t i = 0; i < 8 * 40; i++) pool[8 * CH + i] = 0xDEADBEEF;
         uint32_t *const d = pool + 8 * o, *const x = cut(d, pool + 8 * CH, left, e, rec, 5, f, rev), *const w = a <= left && a > CH - o ? aside : d;
         const uint32_t want = a <= left ? a : 0; uint32_t k = x != w + 8 * want; not_ += a > left; asd += w != d;
-        for (uint32_t i = 0; i < 8 * want; i++) k |= w[i] != refb[i] && (i & 7) != 7;
+        for (uint32_t i = 0; i < 8 * want; i++) {                   /* u v of the triangle's own vertices: their entry's bits, the reference has u q / q */
+            if (w[i] == refb[i] || (i & 7) == 7) continue;
+            const uint32_t q = (i & 7) == 4 || (i & 7) == 5 ? dist(w[i], refb[i]) : ~0u;
+            if (q > uvs && q != ~0u) uvs = q;
+            k |= q > 4;
+        }
         for (uint32_t i = 0; i < 8 * 40; i++) k |= pool[8 * CH + i] != 0xDEADBEEF;
         if (k && diff++ < 5) printf("NEAR_EQ cut case %d front %lu left %lu at %lu: end %ld, reference %lu entries\n", c, (unsigned long)f, (unsigned long)left, (unsigned long)o, (long)(x - w) / 8, (unsigned long)a);
     }
-    printf("NEAR_EQ cuts: 40000 polygons, up to %lu points, %lu refused, %lu over a chunk's end, %lu differ\n", (unsigned long)pts, (unsigned long)not_, (unsigned long)asd, (unsigned long)diff);
+    printf("NEAR_EQ cuts: 40000 polygons, up to %lu points, %lu refused, %lu over a chunk's end, %lu differ; u v at most %lu steps\n", (unsigned long)pts, (unsigned long)not_, (unsigned long)asd, (unsigned long)diff, (unsigned long)uvs);
+}
+/* planes: its planes against the C before it.  A test may cull less by the slack's difference, never more */
+static void plane_eq(void) {
+    static float g[4], w[4] __attribute__((aligned(8))) = { 1726, 2370, 1822, 2274 };
+    uint32_t bad_ = 0, less_ = 0; float md = 0, ms = 0; uint64_t to = 0, tn_ = 0;
+    for (int c = 0; c < 20000; c++) {
+        if (!(c & 255)) { w[0] = rf(-2, 1800); w[1] = w[0] + rf(100, 700); w[2] = rf(-2, 1800); w[3] = w[2] + rf(100, 700); }
+        S.fam = rnd() & 1 ? DC_STRIP_NC : DC_STRIP_CLIP;
+        const float f = rf(200, 900), sc = rf(0.01f, 3), o = (rnd() & 15) ? 1.0f : 0.0f;       /* o 0: orthographic */
+        for (int j = 0; j < 4; j++) { const float a = rf(-1, 1) * (j == 3 ? 300.0f : 1.0f), b = rf(-1, 1) * (j == 3 ? 300.0f : 1.0f), d = rf(-1, 1) * (j == 3 ? 300.0f : 1.0f) * o + (j == 3 ? 1.0f - o : 0.0f);
+            S.R[0][j] = (a * f + 2048 * d) * sc; S.R[1][j] = (b * f + 2048 * d) * sc; S.R[2][j] = d; S.R[3][j] = d * sc; }
+        for (int i = 0; i < 3; i++) g[i] = rf(-500, 500);
+        g[3] = rf(0.0005f, 0.02f);
+        const float *const win = rnd() & 31 ? w : NULL;
+        const uint64_t t0 = timer_ns_gettime64(); ref_planes(g, win); const uint64_t t1 = timer_ns_gettime64(); planes(g, win); const uint64_t t2 = timer_ns_gettime64();
+        to += t1 - t0; tn_ += t2 - t1;
+        uint32_t k = 0;
+        for (int i = 0; i < 7; i++) {
+            float m = fabsf(O.p[i][3]); for (int j = 0; j < 3; j++) m += fabsf(O.p[i][j]);
+            for (int j = 0; j < 4; j++) { const float e = fabsf(O.p[i][j] - S.p[i][j]); if (win && m > 1e-6f && m < 1e25f && e / m > md) md = e / m; k |= !(e <= m * 4e-6f + 1e-13f); }
+            if (i == 4 && O.gk > 1e25f) k &= ~1u;
+            if (i == 4 || i == 5) continue;                       /* (range() sets their last) */
+            const float sl = i < 4 && win ? (O.p[i][4] + ((i & 1 ? 1.0f : -1.0f) * (S.G[i >> 1][3] - w[i] * S.G[2][3]))) : 0.0f, e = S.p[i][4] - O.p[i][4];   /* the old slack */
+            if (i < 4 && win && sl > 0) { if (e / sl > ms) ms = e / sl; k |= (uint32_t)!(e >= sl * -0.05f && e <= sl * 25.0f) << 1; less_ += e < 0; } else if (i == 6 || !win) k |= (uint32_t)!(fabsf(e) <= 1e-5f * (fabsf(O.p[i][4]) + O.e * 1e5f)) << 2;
+        }
+        k |= (uint32_t)!(fabsf(O.gk - S.gk) <= O.gk * 1e-5f || (O.gk > 1e25f && S.gk > 1e25f)) << 3 | (uint32_t)!(fabsf(O.n - S.n) <= O.n * 1e-5f + 1e-13f) << 4 | (uint32_t)!(fabsf(O.e - S.e) <= O.e * 1e-5f) << 5;
+        dc_nnmesh_pk_t t = { .q = { 1, 2, 3 }, .r = 5 };
+        inwin(&t, g); for (int i = 0; i < 2; i++) k |= (uint32_t)!(fabsf(O.gn[i] - S.gn[i]) <= O.gn[i] * 1e-5f) << 6;
+        if (k && bad_++ < 4) { printf("NEAR_EQ planes case %d: faults %lx, win %d fam %lu\n", c, (unsigned long)k, win != NULL, (unsigned long)S.fam);
+            for (int i = 0; i < 7; i++) printf("  %d: %d %d %d %d %d / %d %d %d %d %d (10^-6)\n", i, (int)(S.p[i][0] * 1e6f), (int)(S.p[i][1] * 1e6f), (int)(S.p[i][2] * 1e6f), (int)(S.p[i][3] * 1e6f), (int)(S.p[i][4] * 1e6f), (int)(O.p[i][0] * 1e6f), (int)(O.p[i][1] * 1e6f), (int)(O.p[i][2] * 1e6f), (int)(O.p[i][3] * 1e6f), (int)(O.p[i][4] * 1e6f)); }
+    }
+    printf("NEAR_EQ planes: 20000 cases, %lu differ; a normal by %d/10^9 of its length, slack by up to %d/100 of the old, %lu a hair under it; ns %lu -> %lu\n", (unsigned long)bad_, (int)(md * 1e9f), (int)(ms * 100), (unsigned long)less_, (unsigned long)(to / 20000), (unsigned long)(tn_ / 20000));
 }
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
@@ -270,7 +323,7 @@ int main(int argc, char **argv) {
 memset(big, 0, sizeof big); most = 0;
         for (uint32_t i = 0; i < 100 * NCT; i++) one(CT[i % NCT]);
         printf("NEAR_EQ window corners: %lu cases, largest cut %lu points; 9 points %lu, 10 points %lu\n", (unsigned long)(100 * NCT), (unsigned long)most, (unsigned long)big[9], (unsigned long)big[10]);
-        cuts(); spheres(); skin(); vloops();
+        cuts(); plane_eq(); spheres(); skin(); vloops();
         if (on) { TMU_TSTR = TMU_TSTR & ~2u; TMU_TCR1 = 0; irq_set_priority(IRQ_SRC_TMU1, 0); }
         printf("NEAR_EQ words not the same bits: command %lu, x %lu, y %lu, 1/w %lu, u %lu, v %lu, colour %lu, fog %lu\n", (unsigned long)wd[0], (unsigned long)wd[1], (unsigned long)wd[2], (unsigned long)wd[3], (unsigned long)wd[4], (unsigned long)wd[5], (unsigned long)wd[6], (unsigned long)wd[7]);
         memset(wd, 0, sizeof wd);

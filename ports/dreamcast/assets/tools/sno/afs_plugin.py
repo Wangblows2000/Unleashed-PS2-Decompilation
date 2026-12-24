@@ -186,7 +186,9 @@ def packet(data, flags=0):
         if r >= 65000: raise ValueError('nm1: sphere radius off the grid')
         n = starts = 0
         for s in g: starts |= (1 << n) if n else 0; n += s[0]
-        out.append(struct.pack('<I6H', n << 26 | starts, *qc, r, rs, min(b''.join(col(s) for s in g)[3::4]) if fmt & COL_USN else 0))
+        u = sum((s[0] + 3) // 6 for s in g); ub = u - len(g)   # pieces of <= 6 triangles
+        if u > 15: raise ValueError('nm1: strip units')
+        out.append(struct.pack('<I6H', n << 26 | starts, *qc, r, rs, (min(b''.join(col(s) for s in g)[3::4]) if fmt & COL_USN else 0) | (u | ub << 4) << 8))
     for g in gs:
         st = [b''.join(x) for x in zip(*((data[4 * s[1]:4 * (s[2] - 1)], col(s), data[4 * s[3]:4 * (s[3] + s[0] * (1 if fmt & UV16 else 2))]) for s in g))]
         out += [records(*st)] if fmt & TA else [lit(*st, fmt)] if fmt & LIT else st
@@ -245,4 +247,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v7', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v8', convert)}

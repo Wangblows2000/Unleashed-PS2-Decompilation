@@ -11,7 +11,8 @@ AI uint32_t ref_fogc(const float q) {
 }
 AI void ref_entry(ref_cv_t *const o) {
     f32a *const f = (f32a *)o->e;
-    const float q = 1.0f / o->w;
+    float q = o->w * o->w;                                        /* 1 / w as the vertex loops make it; w <= 0 is not used */
+    __asm__("fsrra %0" : "+f"(q));
     f[1] = o->x * q; f[2] = o->y * q; f[3] = q;
     o->e[4] = (o->c & S.k.cm) | S.k.co; o->e[5] = ref_fogc(q);
     o->o = ref_beyond(f[1], f[2]);
@@ -157,4 +158,52 @@ NI uint32_t ref_tests(const dc_nnmesh_pk_t *const t, float (*const S_p)[5]) {
             : "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "t");
 #undef P
     return o;
+}
+/* the sphere planes before dc_near_p (4b0f4e0f0) */
+static struct { float p[7][5], win[4], W[4], gn[2], n, e, gk; } O;
+NI void ref_planes(const float *const grid, const float *const win) {
+    const float s = grid[3], g0 = grid[0], g1 = grid[1], g2 = grid[2], z = 65536.0f * s;
+    const float m0 = fabsf(g0) + z, m1 = fabsf(g1) + z, m2 = fabsf(g2) + z;
+    float G[3][4], mag[3];              /* a row's x y z times the step, its value at the grid's origin; its magnitude over the grid */
+    for (int i = 0; i < 3; i++) {
+        const float *const r = S.R[i == 2 ? 3 : i], a = r[0], b = r[1], d = r[2];
+        G[i][0] = a * s; G[i][1] = b * s; G[i][2] = d * s; G[i][3] = ((a * g0 + b * g1) + d * g2) + r[3];
+        mag[i] = ((fabsf(a) * m0 + fabsf(b) * m1) + fabsf(d) * m2) + fabsf(r[3]);
+    }
+    const float *const W = G[2];
+    O.gk = win ? 0.0f : 1.0e30f;
+    for (int i = 0; i < 4; i++) {
+        float *const p = O.p[i];
+        O.win[i] = win ? win[i] : 0.0f;
+        if (!win) { p[0] = p[1] = p[2] = p[3] = 0.0f; p[4] = 1.0f; continue; }
+        const float *const A = G[i >> 1], sg = (i & 1) ? 1.0f : -1.0f, e = -sg * win[i];
+        const float a = sg * A[0] + e * W[0], b = sg * A[1] + e * W[1], d = sg * A[2] + e * W[2];
+        p[0] = a; p[1] = b; p[2] = d; p[3] = root((a * a + b * b) + d * d) * -1.0001f;
+        p[4] = (mag[i >> 1] + fabsf(e) * mag[2]) * SLACK - (sg * A[3] + e * W[3]);
+        {   /* not beyond this edge: at least -2 r |p| inside it everywhere; the window's edge is (its distance) w further out */
+            const float far = GSW + sg * (GSC - win[i]) , f = p[3] * -2.01f / far;
+            if (!(far > 1.0f)) O.gk = 1.0e30f; else if (f > O.gk) O.gk = f;
+        }
+    }
+    const float ww = (W[0] * W[0] + W[1] * W[1]) + W[2] * W[2];
+    O.n = root(ww) * 1.0001f; O.e = mag[2] * SLACK;
+    for (int i = 0; i < 4; i++) O.W[i] = W[i];
+    for (int i = 0; i < 3; i++) { O.p[4][i] = -W[i]; O.p[5][i] = W[i]; }
+    O.p[4][3] = O.n + O.gk; O.p[5][3] = O.n;
+    for (int i = 0; i < 2; i++) {
+        const float a = S.R[i][0] - GSC * S.R[3][0], b = S.R[i][1] - GSC * S.R[3][1], c = S.R[i][2] - GSC * S.R[3][2];
+        O.gn[i] = (root((a * a + b * b) + c * c) + GSW * root((S.R[3][0] * S.R[3][0] + S.R[3][1] * S.R[3][1]) + S.R[3][2] * S.R[3][2])) * 1.001f;
+    }
+    float *const p = O.p[6];
+    if ((S.fam & 7) == DC_STRIP_NC) {   /* rs P - SD_SMALL_PX w(centre) > 0: certainly not small; P: the longer of the x / y rows' parts across w's */
+        float P = 0.0f;
+        const float iw = ww > 0.0f ? 1.0f / ww : 0.0f;
+        for (int i = 0; i < 2; i++) {
+            const float *const A = G[i], dt = ((A[0] * W[0] + A[1] * W[1]) + A[2] * W[2]) * iw;
+            const float x = A[0] - dt * W[0], y = A[1] - dt * W[1], q = A[2] - dt * W[2], l = (x * x + y * y) + q * q;
+            if (l > P) P = l;
+        }
+        p[0] = -SD_SMALL_PX * W[0]; p[1] = -SD_SMALL_PX * W[1]; p[2] = -SD_SMALL_PX * W[2]; p[3] = root(P) * 0.999f;
+        p[4] = SD_SMALL_PX * (W[3] + O.e);
+    } else { p[0] = p[1] = p[2] = p[3] = 0.0f; p[4] = -1.0f; }
 }

@@ -56,6 +56,11 @@ def main():
         ('(3,0) T8 + 256-colour CLUT: rainbow (>= 6 hue bins)', hue_bins(region(im, 490, 10, 630, 150)) >= 6),
         ('(0,1) T4 + 16-colour CLUT: red / orange / purple cells', is_red(P((32, 187))) and is_orange(P((68, 187))) and near(P((32, 292)), (128, 0, 248))),
         ('(1,1) blends: 50% red, additive red, 50% green, additive green', near(P((195, 190)), (176, 40, 40)) and near(P((195, 240)), (248, 132, 136)) and near(P((270, 190)), (80, 212, 80)) and is_white(P((270, 240)))),
+        # GS Y 157.3..197.3 and 253.3..293.3 -> PVR 168.6..211.4 and 271.4..314.3
+        ('(1,1) two layers: second context, destination alpha: green disc in red', is_green(P((310, 190))) and is_red(P((303, 170))) and is_red(P((316, 209)))),
+        # GS Y 205.3..245.3 -> PVR 220..262.9
+        ('(1,1) two layers, the second by its own alpha: half red over the green disc and its magenta corners', near(P((310, 241)), (128, 124, 0), 14) and near(P((303, 224)), (248, 0, 124), 14) and near(P((316, 259)), (248, 0, 124), 14)),
+        ('(1,1) two layers over a translucent sprite: the same', is_green(P((310, 293))) and is_red(P((303, 273))) and is_red(P((316, 312)))),
         ('(2,1) alpha test GEQUAL: green disc on blue', is_green(P((400, 240))) and is_blue(P((340, 180)))),
         # planes cross at the cell centre (x = 560): checker (white present) left of it, plain orange right of it
         ('(3,1) depth calibration: STQ checker left half, non-STQ orange right half', frac(region(im, 490, 175, 552, 310), is_white) > 0.2
