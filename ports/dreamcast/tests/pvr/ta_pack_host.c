@@ -23,6 +23,7 @@ static int W = 64, H = 48;           /* target */
 uint8_t ta_pool[TA_POOL_ENTRIES * 32] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS], ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS], ta_used, ta_peak, ta_nfree, ta_ovf;
+uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2];
 ta_frame_stats_t ta_last, ta_cur;
 uint32_t ta_strm_open, ta_strm_est, ta_strm_ref, ta_end_clip[TA_NLISTS];
 #include "pool.inc"
@@ -390,7 +391,7 @@ int main(int argc, char **argv) {
     if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); if (*argv[1] == '6') case6(); else { masks(); case7(); } return 0; }
     if (argc > 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); case5(atoi(argv[1]), atoi(argv[2])); return 0; }
     masks();
-    uint64_t tin = 0, tout = 0;
+    uint64_t tin = 0, tout = 0, nfar = 0;
     static uint32_t a[8 * TA_POOL_ENTRIES];
     for (int it = 0; it < 3000; it++) {
         srand((unsigned)it); shorts = 1;
@@ -405,6 +406,19 @@ int main(int argc, char **argv) {
             }
             sg[j].e[0] = w;
         }
+        /* far entries (pvr_ta.h ta_far): some whole strips under one header in ranges; ta_pack must take the ranges along (tz_pass reads the list
+         * after it): each entry marked 1 stays in one, no other is, and a range begins and ends with its strips */
+        uint32_t fk = 0;
+        for (int j = 0; j < 3; j++) for (uint32_t i = sg[j].s[0], s = i, f = 0; i < sg[j].e[0]; i++) {
+            uint32_t *const e = ta_at(0, i);
+            if (e[0] >> 29 != 7) { s = i + 1; continue; }
+            if (i == s) f = fk < TA_FAR_MAX && rand() % 3 != 0;
+            e[7] = f;
+            if (!(e[0] >> 28 & 1)) continue;
+            if (f) { if (fk && ta_farr[0][fk - 1][1] == s && rand() % 8) ta_farr[0][fk - 1][1] = (uint16_t)(i + 1); else { ta_farr[0][fk][0] = (uint16_t)s; ta_farr[0][fk++][1] = (uint16_t)(i + 1); } }
+            s = i + 1;
+        }
+        ta_farn[0] = fk;
         img_t g[2]; uint32_t c[2], r = 0;
         for (int k = 0; k < 2; k++) {
             shorts = !k;
@@ -414,9 +428,23 @@ int main(int argc, char **argv) {
             g[k] = (img_t){ .h = 1469598103934665603ull, .vs = 28 }; img(&g[k], a, c[k]);
         }
         if (g[0].h != g[1].h || r != g[1].sto) DIE("it %d hash %d stored %u %u", it, g[0].h != g[1].h, r, g[1].sto);
+        uint32_t fr = 0;
+        for (int j = 0; j < 3; j++) for (uint32_t i = sg[j].s[0], s = 1; i < sg[j].e[0]; i++) {
+            const uint32_t *const e = ta_at(0, i);
+            while (fr < ta_farn[0] && ta_farr[0][fr][1] <= i) fr++;
+            const int in = fr < ta_farn[0] && ta_farr[0][fr][0] <= i, v = e[0] >> 29 == 7;
+            if (in != (v && e[7] == 1)) DIE("it %d entry %u: far %d, in a range %d", it, i, v && e[7] == 1, in);
+            if (in && ta_farr[0][fr][0] == i && !s) DIE("it %d entry %u: a range begins inside a strip", it, i);
+            s = !v || (e[0] >> 28 & 1);
+            if (in && ta_farr[0][fr][1] == i + 1 && !s) DIE("it %d entry %u: a range ends inside a strip", it, i);
+            nfar += in;
+        }
+        for (uint32_t k = 0; k < ta_farn[0]; k++) if (ta_farr[0][k][0] >= ta_farr[0][k][1] || (k && ta_farr[0][k][0] < ta_farr[0][k - 1][1])) DIE("it %d: range %u", it, k);
         tin += c[0]; tout += c[1];
     }
-    printf("ta_pack: 3000 streams, entries %llu -> %llu\n", (unsigned long long)tin, (unsigned long long)tout);
+    printf("ta_pack: 3000 streams, entries %llu -> %llu, %llu far\n", (unsigned long long)tin, (unsigned long long)tout, (unsigned long long)nfar);
+    if (!nfar) DIE("no far entries");
+    ta_farn[0] = 0;
     tg[0] = (tgt_t){ -1, W, H }; pool_reset();
     uint32_t cut0 = 0;
     for (int pass = 0; pass < 4; pass++) {                      /* 0, 1: sizes at random; 2, 3: near the buffer's, a few % from frame to frame */
