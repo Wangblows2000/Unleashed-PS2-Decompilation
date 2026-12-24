@@ -191,6 +191,16 @@ In a scene (Deck, 780beb498 against ac97e71be, tools/prof/ab.py --state, timing 
   (strip_run) and of the entry's line before MOVCA.L in the vertex loop: 517.7 -> 517.7 and 704.1 -> 704.1 cycles an entry on two corpora.
 - A FSRRA of a console may differ from Flycast's in the last step: compare the picture of layered meshes (decals, two-pass glass) there.
 
+## Third batch 2026-12-24 (hw-zam, same model)
+| change | measured (game thread, median) |
+|---|---|
+| init of 61ab6261 / 7b747471 (environment map, near clip) native and noted (cf5368c33) | EGB -1.08 +-0.15 ms, Dragon Road -1.04 +-0.05, both bit-equal |
+| skinned meshes with two layers: one pass writes both (0db40d6ba, `skin_two`) | boss mission 105 -3.16 +-0.06 (97 pairs matched by random state, none bit-equal); night fight 0x37: the runs went apart, no figure |
+
+- `skin_two`: 5,205 second-layer vertices an update in that boss window, about 120 cycles saved for each: transform, lights and a third of the normals go.  Bench (42 meshes): 704 -> 575 cycles a corpus vertex, the same words.
+- Not taken: the second layer made in a pass of its own from the first one's entries (188 - 201 cycles an entry against 185: they have left the cache by then); the first layer's lights
+  kept for the second one (177 against 185, for 6 KB of .bss).
+
 Rejected: Matrix4_Multiply 0.1 (game state, exact only); mc_planes 0.15; memcpy size floors 0.05; the P0 guard of dc_memfast.h stays (PREF
 on a UTLB miss does nothing, so the copy would only lose its prefetch, but MOVCA.L does fault); FIPR / FTRV / FSRRA / FSCA in physics,
 collision, scripts and animation the game reads: not exact.  Left out because the direct draw path (docs/DIRECT_DRAW.md) removes them:
