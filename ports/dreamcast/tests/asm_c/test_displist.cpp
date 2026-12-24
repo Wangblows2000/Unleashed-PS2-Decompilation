@@ -32,7 +32,7 @@ void mips_bad_jump(const char *, u32) { abort(); }
 void mips_trap_insn(const char *, const char *) { abort(); }
 u32 func_000D2E10(FT); u32 func_000D28B0(FT); u32 __wrap_func_000D2E10(u32);
 u32 __wrap_DisplayerBase_vfunc01(u32);
-u32 dc_nncull_chip;
+u32 dc_nncull_chip, dc_nncull_own, dc_nncull_pic;
 }
 static u64 rs;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
