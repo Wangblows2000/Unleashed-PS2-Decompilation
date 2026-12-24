@@ -514,7 +514,7 @@ static void col(int w, uint32_t rgba, int x0, int x1, int y0, int y1, uint32_t z
     if (vu_took != 1) { flush(); return; }
     k.own = w == 6;
     const uint32_t *v = (const uint32_t *)pk + 4;
-    const float zv = (((float)(int32_t)(z >> 1) * 2.0f - k.zsub) * k.zmul + k.zadd) * (k.own ? k.zf : 1.0f);
+    const float zv = (((float)(int32_t)(z >> 1) * 2.0f - k.zsub) * k.zmul + k.zadd) * (k.own && k.zf > 0.0f ? k.zf : 1.0f);   /* (0: a gs_pvr.c that does it at the send) */
     for (uint32_t i = 0; i < n; i++, v += 12) {
         if (k.d == k.dend) gs_pvr_vu_grow(&k);
         float *d = (float *)k.d;

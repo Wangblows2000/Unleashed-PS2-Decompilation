@@ -283,7 +283,7 @@ In the disc's 2,994 distinct models 47 distinct material states are of this kind
   draw is in the TR list without need, with the same picture. (Before hw-ad all FIX 0x80 draws were in the TR list, SRCALPHA / ZERO.)
 The second layer's texture has its CLUT elsewhere in the GS's CLUT buffer (TEX0_2.CSA is not 0). CSA does not say which CLUT it is: a texture baked with its CLUT (T8, and the T4 of
 `t4_plan.tsv`) is bound by the CLUT upload at CBP alone (`view_pick`). With CSA in the test such a second layer had no view (`PVRTEX MISS view`) and was not drawn at all; the native strips then
-sent the first layer again for every batch. A second layer that has no view is now passed over with its first one (`skin_env`).
+sent the first layer again for every batch. A second layer that has no view is now passed over with its first one (`skin_two`).
 TEX0_2.CSA is 31 in the 0x4E battle, TEX0_1.CSA 0 (RAM dump).
 Emulator: Flycast renders a 565 target to a texture without alpha, so Ad reads 1 and the enemies stay cyan in its pictures, whatever we send. The PVR's tile buffer has alpha
 for every output format. Judge these materials with a core that has `tools/flycast/0008-rtt-tile-alpha.patch`, by a TA dump (`tools/prof/pvr_fill.c -p`) or on a console;
@@ -291,7 +291,7 @@ pvrtest draws to the screen buffer, where every core keeps the alpha; pvrtest_fl
 Checked in the 0x4E battle (3016272b9), cyan / crimson pixels at field 1450: base dump 5,147 / 1,015, new dump 612 / 2,926, emulator with 0008 (another run) 513 / 2,921. The new dump against the GS
 equations over the disc's own textures: mean difference 10 to 14 of 255 on the enemies' pixels in three dumps (the disc's build reduces the textures). The cyan that is left is the diffuse's own (alpha 1).
 A first layer with FIX other than 0x80 (no such material on the disc) would leave FIX as Ad: not exact. A mid-frame cut between the layers would lose Ad (the copied
-background has alpha 1: the diffuse shows): `dc_strip.c` `skin_env` asks for the pool room of both layers before the first, so a cut falls before the pair. One batch drawn by
+background has alpha 1: the diffuse shows): `dc_strip.c` `skin_two` asks for the pool room of both layers before the first, so a cut falls before the pair. One batch drawn by
 the VU1 program instead can still be cut; asking there too was tried and left out: with the pool filled to 40 different levels before the pair (pvrtest_flush, 48 entries of pool) no cut fell between the layers
 in 760 pairs without it, because list streaming makes the room first (cuts at all: 2 in 1,800 fields of the 0x4E battle, 0 in the other stages measured). Console check pending: destination alpha blending (pvrtest, right edge of cell (1,1)).
 
@@ -554,11 +554,16 @@ depth test and Z write, so the picture is the GS one (one exception, next item).
 the pixels its texture leaves out; one whose alpha is known to pass can, `cur.force_a`).
 - A punch-through draw after a late opaque one is drawn before it by the PVR (OP, PT, TR), and at equal depth (a decal on its ground)
   the opaque one would cover it, or not, depending on how full the pool was. So everything drawn from there on, in both lists, is moved
-  nearer by 2^-15 of its depth as it is sent (`strm_order`, `strm_raise`): the punch-through draw lies in front of what came
+  nearer by 2^-15 of its depth (`strm_order`): the punch-through draw lies in front of what came
   before it, and a translucent layer or opaque draw that follows at its depth is moved as far and still passes. If only the punch-through
   draw moved, such a layer would be hidden. The step is above the PVR's plane error (2^-20 to 2^-17); runs tested with GREATER stay.
   In the recorded order of 9 stages (682 frames, every fifth with an event) only Adabat day reaches it: 44 of 89 frames, once a frame, some 290
-  punch-through entries after it (652 at most), some 8,000 entries moved in all: about 1.2 ms in such a frame (estimate, 30 cycles an entry). Nothing is read or changed in other scenes. Counter: `punch-through behind them N times`.
+  punch-through entries after it (652 at most), some 8,000 entries moved in all. Counter: `punch-through behind them N times`.
+  The factor (`rs_z`, 1 + steps / 2^15, per state: `list_ready` sets it) is in the entries when they are written (hw-raise 2026-12-24; before, every list was read again
+  before it was sent, `strm_raise`: 12,000 entries and 2.8 ms an update in the battle of 0x4E): the strips' matrix `S.M` divided by it (all four rows: x y stay, 1 / w takes it; sphere
+  tests, near and far limits, depth-fit samples and fog keep the program's units, `S.zi` / `S.ln`), the generic writers' z times it, the VU1 kernels' entries in the cache when gs_pvr.c takes them
+  (`vu_commit`; `own`: dc_strip.c's have it). The strip history for the generic path is without it (`vq_sync`). While it is not 1 the batch gate stays shut, so without a step
+  no fast join asks. A step cannot fall into an open batch: only a punch-through state's own header makes one. Two layers in one pass (`skin_two`) need one factor for both states, else the program draws them.
 - As ever while nothing is streamed: an opaque draw after a punch-through one at equal depth is drawn before it (OP list) and loses.
 - Left as it was: translucent parts sent before the scene closes get no 2D tie fix (`ta_pass.h`: a run may be set to ALWAYS only when nothing
   nearer can still come, and punch-through draws may come until the close, also when there were none so far). 2D layers of one depth in
@@ -581,6 +586,7 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
 - Tests: `ta_pack.sh` (random scenes: header types, depth steps, depth pass; case 5: the room kept, frames after a cut), `pvrtest_strm`
   cases 1, 24 to 27, 33, 34. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
   room rule off, no depth step, step for one list only, `late_end` off, VU1 list not read again.
+  Case 38: seven ways to write a vertex at one depth behind two steps, each over the one before (picture sum as with the read-back); `stripbench.sh` with `SBSTEP=1`: every corpus mesh with and without eight steps.
 
 Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):
 - Dragon Road, 300 updates, against hw-c16: cuts 117 -> 2; ms per update -1.6 +- 2.4 (`ab.py`, 108 pairs with equal vertices): no loss shown.

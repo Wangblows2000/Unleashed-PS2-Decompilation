@@ -26,6 +26,8 @@ uint32_t dc_vu1_kgen; volatile uint32_t dc_vu1_ta_sopen; int dc_vu1_ta_on; uint3
 int dc_vu1n_run_open(const uint32_t *t, int s) { (void)t; (void)s; return 0; } uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; return 0; }
 void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_ta_close(void) {} void gs_pvr_vu_cancel(void) {} void gs_pvr_vu_cull(uint32_t c) { (void)c; }
 int gs_pvr_vu_depth(void) { return 0; } int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)k; (void)n; return 0; } int gs_pvr_vu_low(uint32_t n) { (void)n; return 0; }
+int gs_pvr_vu_mark(dc_vu1_mark_t *m, uint32_t a) { (void)m; (void)a; return 0; } int gs_pvr_vu_two(dc_vu1_out_t *o, const dc_vu1_mark_t *m, dc_vu1_ta_t *k, uint32_t a, uint32_t n) { (void)o; (void)m; (void)k; (void)a; (void)n; return 0; }
+void gs_pvr_vu_two_grow(dc_vu1_out_t *o) { (void)o; } void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int f) { (void)o; (void)k; (void)f; }
 void gs_pvr_vu_steps(const dc_vu1_ta_t *k) { (void)k; } int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; } int gs_pvr_vu_state(const uint32_t *t) { (void)t; return 0; } int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; (void)r; return 0; }
 static uint32_t sd = 0x1234567;
 static uint32_t rnd(void) { sd ^= sd << 13; sd ^= sd >> 17; sd ^= sd << 5; return sd; }

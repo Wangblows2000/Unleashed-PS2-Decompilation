@@ -3463,6 +3463,49 @@ void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other
     strip_end();
     *w = m; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
 }
+/* dc_vu1_ta.h: two states at once */
+static uint32_t cur_clip(void) { return cur.clip_en ? 1u << 31 | cur.clip[4] << 15 | cur.clip[5] << 10 | cur.clip[6] << 5 | cur.clip[7] : 0; }   /* as clip_to */
+int gs_pvr_vu_mark(dc_vu1_mark_t *const m, const uint32_t a) {
+    const int l = cur.list;
+    m->serial = cur.serial; m->cnt = ta_cnt[l]; m->clip = cur_clip(); m->l = l; m->draw = draw_ctr;
+    return a >= cur.avmin && lserial[l] == cur.serial;
+}
+int gs_pvr_vu_two(dc_vu1_out_t *const o, const dc_vu1_mark_t *const m, dc_vu1_ta_t *const k, const uint32_t a, const uint32_t n) {
+    const int l = cur.list, f = m->l;
+    if (a < cur.avmin || lserial[l] != cur.serial || m->draw != draw_ctr || ta_free_chunks() * TA_CHUNK < 2 * (n + TA_CHUNK)) return 0;   /* (draw_ctr: a segment opened or resumed) */
+    o->l = f; o->s = m->cnt; o->n = 0;
+    if (f != l) {
+        if (lserial[f] != m->serial || ta_cnt[f] != m->cnt) return 0;
+        o->d = ta_wp[f]; o->dend = ta_we[f]; o->i = m->cnt + ta_room(f);
+        return 1;
+    }
+    if (m->clip != cur_clip() || ta_cnt[l] != m->cnt + 1) return 0;   /* (just the second one's header came; it moves behind the first one's entries) */
+    const uint32_t e = m->cnt + n + 1;
+    o->n = n; o->i = (m->cnt & ~(TA_CHUNK - 1)) + TA_CHUNK;
+    o->d = ta_entry(l, m->cnt); o->dend = o->d + 8 * (o->i - m->cnt);
+    while (ta_cnt[l] + ta_room(l) < e) { k->d = k->dend; gs_pvr_vu_grow(k); }
+    k->d = ta_wp[l] + 8 * (e - ta_cnt[l]);
+    { uint32_t *const h = ta_entry(l, e - 1); const uint32_t *const w = (const uint32_t *)&cur.hdr; ta_movca(h, w[0]); for (int i = 1; i < 8; i++) h[i] = w[i]; }
+    return 1;
+}
+void gs_pvr_vu_two_grow(dc_vu1_out_t *const o) {
+    if (o->n) o->d = ta_entry(o->l, o->i);
+    else { ta_commit(o->l, ta_room(o->l)); o->d = ta_grow(o->l); }   /* not NULL: gs_pvr_vu_two checked the room */
+    o->dend = o->d + 8 * TA_CHUNK; o->i += TA_CHUNK;
+}
+void gs_pvr_vu_two_end(dc_vu1_out_t *const o, dc_vu1_ta_t *const k, const int far) {
+    const int l = o->l;
+    const uint32_t e = o->i - ((uint32_t)(o->dend - o->d) >> 3), c = e - o->s;
+    if (!o->n) ta_commit(l, (uint32_t)(o->d - ta_wp[l]) >> 3);
+    else if (c < o->n) {                              /* the run ended early: the second header and its entries move up */
+        const uint32_t up = o->n - c, t = ta_cnt[l] + ((uint32_t)(k->d - ta_wp[l]) >> 3);
+        for (uint32_t i = e; i + up < t; i++) memcpy(ta_entry(l, i), ta_entry(l, i + up), 32);
+        ta_cut(l, t - up);
+        k->d = ta_wp[l]; k->dend = ta_we[l];
+        VU_FGEN(vb_gate);
+    }
+    if (far && c) ta_far_add(l, o->s, e);
+}
 /* The next packet of a VU1 batch (fans, or strips with the same tag), after begin (or next) returned 1 and before end:
  * the kernel has overwritten k's per-packet scan fields (npos, qlo, zlo, qhi, zhi, amin, ndraw) with this packet's;
  * ntri / nput keep summing; for strips pre / last are still the previous packet's (its open strip is closed here).

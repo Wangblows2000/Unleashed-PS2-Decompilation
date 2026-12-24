@@ -874,3 +874,23 @@ Placement matters as much as the code: with the new functions put in the place o
 -0.42 +-0.15. text_order.txt now fills the hole of 0x525A30 to the line; put_const, skin_all and near_batch still cost some 0.1 each more than in the base.
 Closed, enemies at rest (reuse of the character proxy 0x20F470): a counter on 0x2106B0 found the position bit-equal to the last update in 0 of 1283 enemy calls of the fight.
 Closed, Werehog ray memo: estimate 0.2 in the fight, up to 0.9 on 0x3C, under 1 ms; not built.
+
+## hw-uv (2026-12-24): float-uv scenery as native strips (converter only; docs/VU1.md "Native strips")
+Discs PROF=0 with the same ELF (hw-c18 ea37a7c31), only ONEPS2.AFS differs (sno-nm1-v8 / v9); core flycast-model-keep2, frame skip off, 60 updates from 200 fields after the
+stick is pushed, one run each. Updates paired by their number since the end of the load. ms per update:
+
+| stage | pairs | before | after | difference | vertices before / after |
+|---|---|---|---|---|---|
+| 171 (0x54) | 53 | 66.8 | 63.8 | -3.0 +-1.0 | 16,282 / 16,281 |
+| 174 (0x57, Egg Dragoon) | 35 | 292.0 | 162.7 | -129 +-7 (single pairs -89 to -174) | 19,423 / 14,843 |
+
+174 is not a like-for-like pair: the stick was pushed 17 updates apart. Per 1,000 vertices it is 14.9 -> 10.9 ms (-78 ms at 19,400 vertices), the cautious end, since strips leave out
+parts outside the view. Most of it is not the kernel but the clipping of strips that cross the near plane, which the kernels hand on one by one (sd_near 299 -> 7 calls an update,
+lib_path 21.5 -> 0.7 ms, sd_d8dd38e2 1,012 -> 109 calls); a cost estimate from vertices x kernel cycles (-32 ms) misses it. Disc data: AFS 206,440,448 -> 206,376,960 bytes.
+154 (0x4B) not measured: that stage does not finish loading on the disc before either.
+
+## More SH4ZAM-style vector code (2026-12-24): closed, about 0.3 / 0.3 / 0.9 ms (DR / EGB / 0x4E)
+
+By reading and tables, nothing built (the 0x4E table is an older guard build). Possible, of the cost now: dc_skin_n 25 -> 21 cycles a vertex 0.10 / 0.10 / 0.24; dc_skin_p with FSRRA for the divide 0.08 / 0.08 / 0.19; `planes` with FIPR and FSRRA 0.05 / 0.04 / 0.3; sphere culling 0.09 / 0.08 / 0.13. Game code (65 functions with FP work, 4.1 / 3.9 / 6.5 ms) must stay bit-equal: FTRV, FIPR, FMAC, FSRRA and FSCA round differently, so only paired moves, order and FSQRT are allowed, a guess of 0.25 / 0.25 / 0.4 spread thin.
+
+hw-zam at stage 105: busy 63.3 -> 51.4 ms (74 pairs by random state, none bit-equal; the base holds the bones-per-slice loss).
