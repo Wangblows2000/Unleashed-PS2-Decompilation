@@ -919,10 +919,10 @@ stick is pushed, one run each. Updates paired by their number since the end of t
 | stage | pairs | before | after | difference | vertices before / after |
 |---|---|---|---|---|---|
 | 171 (0x54) | 53 | 66.8 | 63.8 | -3.0 +-1.0 | 16,282 / 16,281 |
-| 174 (0x57, Egg Dragoon) | 35 | 292.0 | 162.7 | -129 +-7 (single pairs -89 to -174) | 19,423 / 14,843 |
+| 174 (0x57, Egg Dragoon) | 36 | 290.7 | 164.1 | -127 +-6.5 (single pairs -82 to -163) | 19,402 / 14,850 |
 
-174 is not a like-for-like pair: the stick was pushed 17 updates apart. Per 1,000 vertices it is 14.9 -> 10.9 ms (-78 ms at 19,400 vertices), the cautious end, since strips leave out
-parts outside the view. Most of it is not the kernel but the clipping of strips that cross the near plane, which the kernels hand on one by one (sd_near 299 -> 7 calls an update,
+174: no stick in either run, measured from update 4,602 / 4,626 on; in all 36 pairs the two state words of the cache simulator's update log are equal. The strips leave out parts
+outside the view, so fewer vertices reach the PVR (a first pair with the stick pushed 17 updates apart gave -129). Most of it is not the kernel but the clipping of strips that cross the near plane, which the kernels hand on one by one (sd_near 299 -> 7 calls an update,
 lib_path 21.5 -> 0.7 ms, sd_d8dd38e2 1,012 -> 109 calls); a cost estimate from vertices x kernel cycles (-32 ms) misses it. Disc data: AFS 206,440,448 -> 206,376,960 bytes.
 154 (0x4B) not measured: that stage does not finish loading on the disc before either.
 

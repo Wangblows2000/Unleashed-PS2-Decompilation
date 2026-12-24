@@ -253,6 +253,7 @@ def main():
     ap.add_argument('--state', type=lambda x: int(x, 0), default=0, help='render state ORed into the program key '
                     '(D_0089C934; 0x10000: the extruded-silhouette programs, 8a6fabee for 2-bone skins)')
     ap.add_argument('--bones-seed', type=int, help='random test bones (rotation + translation) instead of the bind pose')
+    ap.add_argument('--flags', type=lambda x: [int(k, 0) for k in x.split(',')], help='only vertex lists with these flags (0x12,0x32)')
     a = ap.parse_args()
     slus = Slus(a.slus)
     rng = None
@@ -277,6 +278,7 @@ def main():
             v = m.vtxlist(ms['vtx']); mat = m.material(ms['mat'])
             skinned = v['nmtx'] > 0 or ms['mtx'] < 0
             fl = v['flags']
+            if a.flags and fl not in a.flags: continue
             k = a.state | ((fl & 3) << 11) | (((fl & 0x70) << 1) if skinned else ((fl & 8) << 28))
             idv, pk = slus.program(k)
             prog = slus.packet(pk); key = mpg_key(prog)
