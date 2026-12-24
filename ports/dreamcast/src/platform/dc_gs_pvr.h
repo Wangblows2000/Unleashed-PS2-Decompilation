@@ -20,6 +20,9 @@ uint32_t gs_pvr_upl_run(const uint32_t *q);
  * array (64-bit regs). A changed DISPFB1/2.FBP is the double-buffer flip: finishes the PVR scene. */
 void dc_gs_pvr_priv_write(uint32_t addr, const uint64_t *gspriv);
 
+/* A VIF1 DMA chain has been worked off: a picture that is complete by then is sent to the PVR (gs_pvr.c). Weak: test programs without the backend. */
+void dc_gs_pvr_chain_end(void) __attribute__((weak));
+
 /* Finish and submit the current PVR scene now (skipped if nothing was drawn). */
 void dc_gs_pvr_flip(void);
 

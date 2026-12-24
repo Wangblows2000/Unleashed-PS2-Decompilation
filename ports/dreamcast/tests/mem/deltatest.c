@@ -32,7 +32,8 @@ static int c_play, c_held, c_in = -2, c_slots;
 static unsigned c_gets;
 int dc_cold_in_play(void) { return c_play; }
 static volatile uint32_t a_mask;         /* pages of entry 7 read ahead, in "VRAM" */
-int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { if (in >= 0) c_in = in; return sa == 7 && (c_held || (a_mask >> (eo / PGB) & 1u)); }
+static int o_on, o_puts; static uint32_t o_eo = ~0u, o_pg[PGB / 4];   /* the slot of a changed page (odd offsets) */
+int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { if (eo & 1u) return o_on && sa == 7 && o_eo == eo; if (in >= 0) c_in = in; return sa == 7 && (c_held || (a_mask >> (eo / PGB) & 1u)); }
 /* .. and cri_adxf_dc.c for the read-on (ra_pass): off unless a_on. The drive gives 8 KiB every a_ms ms, a look at the other threads before each */
 static volatile int a_on, a_slots, a_ms = 5, a_bad, a_calls, a_hog;
 int dc_cold_playing(void) { return a_on; }
@@ -66,9 +67,10 @@ int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *
 }
 static void *a_spin(void *a) { (void)a; while (a_hog) __asm__ volatile("nop"); return NULL; }   /* a game thread that never waits */
 int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst, int game) {
+    if (eo & 1u) { if (!o_on || o_eo != eo) return -1; memcpy(dst, o_pg, PGB); return 0; }
     if (sa == 7 && (a_mask >> (eo / PGB) & 1u)) { memcpy(dst, file + eo, PGB); return 0; }
     (void)game; if (!c_held || sa != 7) return -1; memcpy(dst, file + eo, PGB); c_gets++; return 0; }
-void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) { (void)sa; (void)eo; (void)src; }
+void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) { if ((eo & 1u) && o_on && sa == 7) { memcpy(o_pg, src, PGB); o_eo = eo; o_puts++; } }
 static void (*c_top)(void);              /* called inside dc_vm_vraw_grow's allocation: another thread's fault */
 void *dc_pvrmem_alloc_top(uint32_t n) { if (c_top) c_top(); return pvr_mem_malloc(n); }
 static void top_last(void) { for (unsigned q = 0; q < RT_MAX; q++) if (!rta[q]) { rta[q] = 0xA5000000u; rto[q] = 0; nrt++; } }   /* rt_last ends the free indices */
@@ -1115,6 +1117,23 @@ play:;
         o = irq_disable(); int g3 = fdrop(fidx(reg[qid].apt[0]), 1), g4 = c_in; tlb_flush_dyn(); irq_restore(o);
         int g5 = FCHECK(2u);
         CHECK("play_flag_small", g1 && g2 && g3 && g4 == 0 && g5 && nrefill == rf1, "clean drop %d back %d delta drop %d in %d ok %d refills %u", g1, g2, g3, g4, g5, (unsigned)(nrefill - rf1));
+        /* few changes, the file's bytes not in VRAM: the page itself goes there and comes back with no disc read; changed again, the new
+         * bytes; a damaged copy or none: from the disc, with the delta */
+        for (int c = 0; c < 4; c++) {
+            const uint32_t nb = c == 1 ? 3u : 2u, ow = fs.own;
+            c_held = 0; o_on = 1; o_puts = 0;
+            if (c != 1) FRESH(2u); else for (uint32_t w = 5; w < 3072; w += 512) wrw(VA11 + 4 * w, QF(0, w));
+            o = irq_disable(); g1 = fdrop(fidx(reg[qid].apt[0]), 1); tlb_flush_dyn(); irq_restore(o);
+            g2 = o_puts;
+            if (c == 2) o_pg[9000] ^= 4u;
+            if (c == 3) o_on = 0;
+            rf1 = nrefill;
+            g3 = 1;                                      /* FRESH writes one word in 512: the others are the file's */
+            for (uint32_t w = 0; w < 16384 && g3; w++) g3 = rdw(VA11 + 4 * w) == (w < nb * 1024u && w % 512 == 5 ? QF(0, w) : ((uint32_t *)file)[w]);
+            CHECK("play_own", g1 && g2 == 1 && g3 && nrefill - rf1 == (c >= 2) && fs.own - ow == (c < 2) && !reg[qid].czh[0],
+                  "case %d: drop %d filed %d ok %d refills %u from VRAM %lu", c, g1, g2, g3, (unsigned)(nrefill - rf1), (unsigned long)(fs.own - ow));
+        }
+        o_on = 0; c_held = 1;
         FRESH(16u); c_in = 1;
         o = irq_disable(); g3 = fdrop(fidx(reg[qid].apt[0]), 1); g4 = c_in; g5 = adq[sl]; irq_restore(o);
         CHECK("play_flag_queue", !g3 && g4 == 0 && g5 == 1, "drop %d in %d adq %d", g3, g4, g5);

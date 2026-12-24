@@ -90,7 +90,7 @@ About 8.4 ms an update in play (Dragon Road, Eggmanland day), on top of the CPU 
 |---|---|---|
 | TA DMA of the spills, waited for only for order | 3 to 8 ms | the CPU goes on (docs/PVR.md); 0.7 to 1.8 ms of it come back as bus time |
 | **copy of the finished picture to the display** (a second scene) | 4 ms of PVR time a picture, 11 at worst | open, next candidate: draw the last scene straight into the display buffer where nothing reads the capture |
-| end of the render before | about 0 today, real once the CPU is near 33 ms: only buffer set 0 holds a large scene | open |
+| end of the render before | grows as the CPU part shrinks: the next first spill comes earlier (docs/PERF_LEDGER.md, hw-wait) | closed: the picture ends with its DMA chain, the PVR draws during the game's logic (docs/PVR.md) |
 | vertical blank | affects the copy only | open |
 
 **Fill, once the CPU is there** (`tools/prof/pvr_fill.c` x 1.25, ms of PVR time a picture): tutorial 16, Dragon Road 13 to 24, night 0x3C 15, **title 40, 0x4E battle 53 (with
@@ -138,3 +138,19 @@ Bench disc, read off the photos (U avg / worst ms per update; P, D, C = ms per s
 - Code paging (C / updates per second): Rooftop Run about 68 ms per update, Arid Sands 15 to 26, the Chip prompt most of its second.
 - Dragon Road is 16 to 39 % slower than the cost model's 187 ms.
 - Sideways repeat: each copy is 1.25 x the one before = 640 / 512: the 512 wide back buffer read back from its own capture. Same buffer mix-up as a0ecf67f1 (hw-upload2); to be proved.
+
+## Budget, 2026-12-24 (estimates, about +-10 %; model fitted to console photos of 12-22, not a console measurement)
+
+ms an update, frame skip off:
+
+| | Dragon Road | Eggmanland | Chun-nan | night fight | tutorial |
+|---|---|---|---|---|---|
+| busy now | 68.5 | 75.0 | 64.4 | ~91 | 48 |
+| after all pending streams | 61 | 63 | 58 | ~84 | 43 |
+| plus shorter draw distance (80 + 0.8 r), no particles | ~56 | ~54 | - | - | - |
+
+- About 25 ms in Dragon Road and Eggmanland is not drawing (game logic, physics, HUD, sound, system, paging). Those groups were searched
+  and closed as flat tails (docs/PERF_LEDGER.md: hw-snd3, hw-prep3; hw-other: 743-779 functions, the top 15 are 2-3 ms).
+- No list of known cuts reaches 33 ms in Dragon Road or Eggmanland. The tutorial is the only scene of the five within reach.
+- hw-wait removes 16-18 ms of waiting in the model on top of this table; the console's own waits were 6-18 ms an update (bench 15a).
+- Next check: console photos of the first bench disc with hw-wait.
