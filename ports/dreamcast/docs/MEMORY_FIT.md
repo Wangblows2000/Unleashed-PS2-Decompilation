@@ -896,6 +896,11 @@ stages; Cool Edge day 17, the others 0-5. Two causes:
 - l2_due in play: file pages this play has asked for, code used in this play, the next tier, the other file pages of the load, then head /
   microcode / rare pages run since the load, the warm tier. File pages filed in a load filled 30 of 32 slots of Cool Edge and were asked for 0-3
   times a play in 9 of 11 stages (night 0x4E 13-52, one play of Arid Sands 28); with all of them in front, the next tier was lost before the first update.
+- hw-fkrank (2026-12-23): once the game has asked for 4 different file pages in a play (FK_MANY; first misses count, the bases of deltas do not), the load's file
+  pages it has not asked for go before the next tier. A page asked for once that no slot held stays behind the next tier (it may never come back: with a first miss
+  ranked as asked for, 24 such pages took the slots of all next-tier and play code pages, host test `oneshot`); a hit or a second ask puts it in front. The page-in
+  periods are cleared at a load and at the first play start after it (l2_phase): in play the page-in clock moves by ~30, so load code with a period of 14-149
+  measured in the load stood in front of every file page for the whole play (slot dump of night 0x4E: 9 of 21 slots at the play start). Back in play without a load they stay.
 - l2_move: a slot the textures take first hands its page to the slot of a page worth less (serial `moved`). The move checks
   the page's sum, reads once more on a difference and drops a damaged slot.
 - next_keep / next_poll: once the stage list is pinned, the cold-rate thread queues the read of a missing next page, one at a time, and a later tick files it in L2: play_watch
@@ -1308,6 +1313,44 @@ patched stores 122. Most full stores have no retained copy to diff against (abou
 with a copy), so a wider PT_MAX reaches few (kchg 5-15: 43). One-part restores of pages that came back are SP part
 restores (636, 207 us vs 1.3 ms); the full restores are pages stored whole (first store, a file record, or the SP_DENSE
 evictions after a promote).
+
+### 20.10 All stages: bosses, act 2 / 3, missions (2026-12-23, hw-l2all)
+
+**Where pages still went round** (`cold: rate` lines of block log runs on the hw-l2night order, first 4 s of play left out; a copy is 0.67 ms, a disc page ~160 ms):
+
+| play | copies/s | disc ms/s | |
+|---|---|---|---|
+| missions 101 / 102 (stg015, 035: day bosses) | 211 / 278 | 43 / 20 | code in every update on 36 / 37 pages |
+| mission 105 (stg125, night boss) | 175 | 0 | 28 pages |
+| missions 103 / 109 / 104 (stg065, 175, 145) | 49 / 32 / 44 | 754 / 407 / 268 | 40 / 35 / 29 pages; victim slots down to 8 |
+| missions 106 / 107 / 108 (stg155, 174, 075) | 73 / 53 / 19 | 72 / 42 / 19 | 24-29 pages |
+| missions 80, 98, 99, 61 (night, on f813b3a06) | 5-14 | 59-93 | stage objects |
+| act 1 day / night (bench22w) | 1-8 / 0-3 | 0-10 | |
+
+**Cause.** A boss runs about as much code as a stage (350-420 KiB in its updates, most of it in the play and day / night tiers) and 10-30 KiB of its own, in
+no tier: one or two functions on each of 15-25 rare-tier pages. The same for VU1 microcode (57 KiB on 5 pages) and for the boss overlays
+(20-65 KiB of 60-210 used, on 3 pages).
+
+**One order for all** (`tests/mem/coldall.py`, input: block logs of 100 ms steps reduced to the first run of each function per step).
+A stage needs a function when some 5 s stretch of its play runs it in 8 of 10 windows of 500 ms: over the whole play a boss phase would not count.
+Needed in >= 20 % of the stages of a kind (at least 2) -> play / day / night; needed in fewer -> stage groups at the front of play2: functions with the same stages side
+by side, the groups in the order that touches the fewest pages. VU1 microcode likewise, its groups right after the pinned microcode; overlay functions
+through `tools/overlays.py hot`. The tiers hardly grow, so no order per stage group is needed: play 6.8, day 4.1, night 3.4 pages, pin limit 19, head 21.94 of 22.
+What a play ran at all but lay in warm / rare (360 functions, 71 KiB on ~40 pages) lies at the end of the next tier: a new phase in mission 102 had begun with 8 pages from
+the disc, one update of 1.6 s.
+
+**What it cannot do.** A stage that no log holds gains less (leave-one-out table in docs/PERF_LEDGER.md "hw-l2all"): its own code stays where it was. Enemy classes no input
+reached (KillerBee, DarkFloatNormal, ThunderFloat, BigMother, Titan, the masters): their object updates did run (the objects exist, asleep) and are in the
+hot block. Their state code was not added from the call graph: of the 95 functions the static closure gives for the four classes that did fight, only 36 ran and 29 ran every
+update, and 120 functions that ran are not in any closure (virtual calls); all classes together are 121 KiB of MIPS code, 4-5 pages pinned for states of which one runs at a
+time. The code of one class is contiguous in the image: such a fight costs 1-2 more pages.
+
+**VRAM: a screen capture took three times the slots it needed.** In missions 103, 104 and 109 the victim slots fell to the floor of 8, so the pages came from the disc.
+Not the textures: these and the targets need 775 KiB, 1367 KiB with the second screen capture buffer (600 KiB, one hole). `dc_cold_l2_release_span` only took slots
+that touch each other; after the release of the slots that hold nothing unique there were free holes between them, no run of 10 was left, and slots were released one by one
+until a hole of 600 KiB came about: 34 slots (2.1 MiB). Then 1.5 MiB lay free, because the slot cap ends after 2 x 8 flips and the boss made one flip per 2.4 s.
+Now `dc_pvrmem_span` counts free holes between, before and behind the slots and takes the run with the fewest pages that are nowhere else, and a window of the slot cap ends
+after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against every run on a byte map), l2span_host.sh, l2policy_host.sh.
 
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 

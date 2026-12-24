@@ -159,9 +159,22 @@ pack. Residency, identity, disc and RAM follow from that.
   - Why the source can not have changed: leaf data is written once by the asset load, before its address reaches the game;
     other data there has another stub or none; pages that move or are compressed keep address and bytes; CLUTs the game
     animates have another source address, or overwrite the stub.
+  - A packet found once is known by its address (hw-upl 2026-12-24; `pk`, 256 entries of 8 bytes) and not compared again. The game writes a
+    texture's packet once, when it makes the texture list, and calls the same memory every update; later only `func_00539180` changes
+    it, and only the destination addresses. Read every time: the tag, both BITBLTBUF words, the first source address. An entry ends when
+    the packet is written again (`func_00534AB0`, `func_00535080`: ld --wrap, `src/platform/dc_uplpk.c`), when its memory is freed or its heap laid
+    out anew (`dc_csdmemo_freed`, called for every free of the game's heaps -> `gs_pvr_upl_forget`), or when its set ends (`uid`: VRAM taken
+    back, age, record wanted elsewhere). What covers the uploads in between (2D, movies, transfers sent another way) is seen as before:
+    a covered member is asleep or its set is gone; stub, targets and bindings are asked at every packet. New code that writes or moves
+    packets must call `gs_pvr_upl_forget`. Stats builds compare one known packet in 61 whole: `known packets differ` must be 0
+    (GS_PVR_RUN_CHECK: every one).
+  - The transfer registers, the open transfer and the asset sequence a packet leaves behind are only noted (`rl`) and put in place when a
+    transfer sent another way needs them (`rl_sync`: a write of BITBLTBUF / TRXPOS / TRXREG / TRXDIR, image data, the set's end). The GIF
+    parser's tag layout is not touched: the packet's tags are complete.
   - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`; slot, records, CLUT copy, VRAM and views stay
-    as they are. The packet's return wakes it (`rs_wake`): one place in `us[]` for the whole set, two bits per upload, nothing else
-    (hw-upload3 2026-12-23). VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
+    as they are. The packet's return wakes it (`rs_wake`): one place in `us[]` for the whole set, the state byte of each upload, nothing else
+    (hw-upload3 2026-12-23); over set members only, i.e. nearly always, in one piece of code (hw-upl). What a swap asks of a slot (block range, set, live or asleep) is one 8-byte
+    record, `ub[]`; the words every packet and draw touch lie together (`PVR_HOT`). VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
     GS addresses: a set asleep as a whole is moved to the address the packet names (`rs_move`).
   - Views have no TBP0 hash: `view_get` finds the live upload at TBP0 (`us_base`: hash of the slot last put at a block; else the search of
     `us[]`), then the view in that upload's chain (`view_t.blk` = block offset in it). So a sleeping upload's views need no change to be out
@@ -288,7 +301,7 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | GIF -> GS transfer (PATH3) | shared chunked TA pool, one TA DMA per run of pool-contiguous chunks at flip (or mid-frame batch flush when the pool / scene table is full); SQ fallback | DMAC ch2 -> TA FIFO | done | a flushed batch loses depth continuity | submit 56-120 us/frame (DMA) vs 190-873 us (SQ); `pvrtest_flush` 12/12 with 5 flushes per frame |
 | GS primitive order | in-list order kept, TR autosort off (presort); no-depth-test prims after TR/PT are promoted to TR/PT so 2D layering survives OP->PT->TR list order | ISP/TSP | done | promoted OP prims are drawn with ONE/ZERO in TR | cell (3,2) |
 | Render targets (FRAME != display) | scene per target; sampling a target seals its scene and renders it to texture first (ping-pong buffers, background copy of earlier content) | PVR render-to-texture | done | RGB565 output only (alpha of 32-bit targets lost) | cell (1,2) two passes |
-| Framebuffer-sourced textures | display-sized targets render to a shared 640x480 capture (render pitch 640, sampled as a 1024x512 stride texture, `TEXTURE_MODULO` 20: 600 KiB instead of 1 MiB per buffer, 2026-12-13) | PVR RTT | done | captures come from one pool, a buffer is taken when a scene is rendered and only if nothing still needs it (`scn_dst`; as many as there are pictures still to be read: the newest of each screen target and every older one an open scene has sampled, at most `SCR_N` = 9 (5.4 MB); game logs so far: 2) | cell (2,2) = copy of (0,0), mean diff < 12 |
+| Framebuffer-sourced textures | display-sized targets render to a shared 640x480 capture (render pitch 640, sampled as a 1024x512 stride texture, `TEXTURE_MODULO` 20: 600 KiB instead of 1 MiB per buffer, 2026-12-13) | PVR RTT | done | captures come from one pool, a buffer is taken when a scene is rendered and only if nothing still needs it; a scene that goes on from its own picture stays in that buffer (`scn_dst`; as many as there are pictures still to be read: the newest of each screen target and every older one an open scene has sampled, at most `SCR_N` = 9 (5.4 MB); game logs so far: 2) | cell (2,2) = copy of (0,0), mean diff < 12 |
 | GS Z (ZTST GEQUAL/GREATER/ALWAYS) | STQ prims: z = Q; non-STQ: z from a per-frame fit Zgs = a + b*Q | ISP depth (1/w float) | done | needs >= 5% Q spread among depth-tested STQ prims; before the fit: Z * 2^-zbits + 1e-6 | cell (3,1) boundary at x = 560; fit a=1000 b=8e6 recovered exactly |
 | GS textures CT32/CT24/CT16, T8/T4 + CLUT | build-time records (assets/tools/pvrtex) stored in the asset itself (native leaves, identified by source address) or in a pack (keyed by transfer hash); T4 PAL4, T8 baked VQ/16-bit, CT32 565/1555/4444, CT16 1555 | TSP twiddled 565/1555/4444, VQ, PAL4; DMAC ch2 VRAM64 | done (test ELFs); in game after the AFS plugin is applied | T8 VQ lossy (gate per class: UI 40 dB, world/character 30, particles 28); T8 that fail VQ cost 2 B/texel; ARGB8888 palette | dev ELF: 73/73 records bit-exact vs runtime converter; `pvrtest_inl`: native leaves == original-byte path pixel for pixel (10 textures, 3 paths) |
 | GS upload source lifetime (GS keeps its copy) | native-leaf uploads load their VRAM texture / copy their CLUT at transfer time; freed when a later upload or render target overwrites the GS blocks (the game's only texture release); a re-upload of the same record within the next frame reuses the VRAM (no load) | VRAM, malloc (CLUT) | done (test) | live GS copies are not evictable (like GS memory, bounded by the game's GS use); parked copies are | `pvrtest_inl` row C (staging buffer overwritten before the draw); lifetime run: release -> free VRAM back to baseline, reuse 16/16 in place and on swap |
@@ -774,8 +787,15 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   frame starts from a copy of it. The picture stays right; it is rare (no pool or scene-table cut in the night and shards logs). Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. Several passes ("Several passes in one scene") avoid the
   split where the pool or the list order is the cause; every pass still has to fit the vertex buffer.
-- No VRAM for a capture (`no VRAM for a capture: rendered in place (own source) / into one it samples / another target's / scenes lost` on the report line): the scene is
-  rendered into the capture it started from (1:1 copy, right on the console too), else into one it samples, else into one
+- TV flicker filter (hw-spike, 2026-12-24): on an interlaced cable KOS sets the vertical scaler to 0x401 (`pvr_init`), a 3-line filter on
+  everything the PVR writes, a render to a texture included, so a capture lost sharpness once more with every background copy. Renders to a
+  texture now run with 0x400, the screen with KOS's value; written in the PVR interrupt right before a render starts and only when it changes
+  (`pvr_ta.c __wrap_pvr_begin_queued_render`). VGA has 0x400 already: nothing is written. `pvrtest_strm` case 35 (1-pixel lines and checker, cut
+  and continued in place 8 times) is for the console; Flycast does not show the filter.
+  The same hook takes the dither (FB_W_CTRL bit 3) off for a texture and leaves it on for the screen: every copy of a capture added a step of
+  it (in Flycast black became (72, 36, 72) after 8 copies and the display). Undithered, a copy gives back the same RGB565 pixels.
+- A scene that goes on from a capture is rendered into that same capture (`captures in place (own source)` on the report line; each pixel reads only itself, and without dither the copy is exact; not looked at on a console yet),
+  unless an open scene still reads it or the scene samples it elsewhere. No VRAM for another one (`no VRAM: into one it samples / another target's / scenes lost`): into one it samples, else into one
   nothing open reads; its former owner's picture is gone. Limit: a scene that samples that same buffer scaled (512 -> 640
   columns) or at another place reads tiles it has just written on a console: the picture repeats, as in photos 16 and 22 (Flycast does not show
   it); one cut while it samples it goes on from its own picture. Such a draw is NOT exempt from `PVR-GUARD: scene samples its own target`, although

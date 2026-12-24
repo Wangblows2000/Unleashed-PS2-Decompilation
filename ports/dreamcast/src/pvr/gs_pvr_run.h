@@ -17,8 +17,53 @@
  *  - the uploads: a member is live only while nothing was uploaded or rendered over its blocks, and asleep it is the released
  *    upload itself.  A set ends when one of its members is freed for real.
  *  - no DT binding and no render target content in the way (both make an upload change more than uploads).
- * Anything else goes transfer by transfer through dc_gs_gif_stream, as the chain walker sends it, and makes a set. */
-static uint32_t rs_hand;
+ * Anything else goes transfer by transfer through dc_gs_gif_stream, as the chain walker sends it, and makes a set.
+ * A packet found once is known by its address (pk) and no longer compared: the game builds a texture's packet once, when its list
+ * is made, and the chains call the same memory every update.  Known = nothing but its destination addresses can have changed:
+ *  - written again: func_00534AB0 / func_00535080 drop what they write over (gs_pvr_upl_forget; ld --wrap, src/platform/dc_uplpk.c);
+ *    func_00539180 moves a packet, i.e. changes the low 14 bits of its BITBLTBUFs: these words are read every time;
+ *  - memory given back, a heap laid out anew: every free of the game's heaps drops its range (dc_csdmemo_freed, which the heaps'
+ *    owners call for blocks, pool items and layouts), so whatever is allocated there later starts unknown;
+ *  - the set: an entry holds the set's uid, gone when the set ends (VRAM taken, aged, the record wanted elsewhere);
+ *  - what lies at the addresses, the stub, targets and bindings are asked as for a compared packet.
+ * On top of that the tag, both BITBLTBUF words and the first source address are read and must be the set's.  Stats builds compare
+ * one known packet in 61 whole ("known packets differ", 0), GS_PVR_RUN_CHECK all of them. */
+static uint32_t rs_hand, rs_uid;
+#define PK_N 256u
+#define PK_H(a) (((a) >> 5 ^ (a) >> 13) & (PK_N - 1))
+static struct { uint32_t q, uid; } pk[PK_N];   /* direct mapped by address: the packet at q is the one of set rs[uid & 255] while that has uid */
+#ifdef GS_PVR_RUN_CHECK
+#define PK_CHECK(k) 1
+#else
+#define PK_CHECK(k) ((k) % 61 == 0)
+#endif
+static uint32_t pk_lo = ~0u, pk_hi;            /* all known addresses lie in [pk_lo, pk_hi) */
+static __attribute__((noinline)) void pk_put(uint32_t q, uint32_t uid) {
+    pk[PK_H(q)].q = q; pk[PK_H(q)].uid = uid;
+    if (q < pk_lo) pk_lo = q;
+    if (q >= pk_hi) pk_hi = q + 1;
+}
+/* game memory [lo, hi) was freed or written: no packet in it is known any more.  Packets are known by the chain's address (28 bits:
+ * dma_ptr_v), so the range is taken the same way, P0 or P1; 256 MiB and more: all */
+void gs_pvr_upl_forget(uint32_t lo, uint32_t hi) {
+    if (hi <= lo) return;
+    if (hi - lo >= 0x10000000u) { lo = 0; hi = ~0u; }
+    else { hi -= lo; lo &= 0x0FFFFFFFu; hi += lo; }
+    if (hi <= pk_lo || lo >= pk_hi) return;
+    lo &= ~31u;                                /* packets are quadword aligned; two in one 32 bytes share the entry */
+    if (hi - lo <= 32 * PK_N / 4) {
+        for (; lo < hi; lo += 32) if ((pk[PK_H(lo)].q & ~31u) == lo) { pk[PK_H(lo)].q = 0; DC_STAT(rc_s.kdrop++); }
+        return;
+    }
+    pk_lo = ~0u; pk_hi = 0;
+    for (uint32_t k = 0; k < PK_N; k++) {
+        const uint32_t q = pk[k].q;
+        if (!q) continue;
+        if (q >= lo && q < hi) { pk[k].q = 0; DC_STAT(rc_s.kdrop++); continue; }
+        if (q < pk_lo) pk_lo = q;
+        if (q >= pk_hi) pk_hi = q + 1;
+    }
+}
 /* 0: the packet at q is the set's, RD_DBP: but for the destination addresses, RD_NO: another one */
 enum { RD_NO = 1, RD_DBP };
 static uint32_t run_diff(const uint32_t *q, const rset_t *S1) {
@@ -39,21 +84,16 @@ static uint32_t run_diff(const uint32_t *q, const rset_t *S1) {
 }
 /* the set asleep to the addresses in packet q (run_diff: RD_DBP); 0: its uploads would overlap there */
 static __attribute__((noinline)) uint32_t rs_move(rset_t *S1, const uint32_t *q) {
-    uint32_t b0[RS_T], n = S1->n;
-    for (uint32_t k = 0; k < n; k++, q += 28) {
-        b0[k] = q[9] & 0x3FFF;
-        q += (S1->xpos >> k & 1) << 2;
-        const uint32_t e = b0[k] + ub1[S1->t[k].slot] - ub0[S1->t[k].slot];
-        if (e >= 0xFFFF) return 0;
-        for (uint32_t j = 0; j < k; j++) if (b0[j] < e && b0[k] < b0[j] + ub1[S1->t[j].slot] - ub0[S1->t[j].slot]) return 0;
+    _Static_assert(RS_T == 2, "rs_move: two uploads at most");
+    const uint32_t i = S1->t[0].slot, b0 = q[9] & 0x3FFF, e0 = b0 + ub[i].b1 - ub[i].b0;
+    if (e0 >= 0xFFFF) return 0;
+    if (S1->n == 2) {
+        const uint32_t j = S1->t[1].slot, b1 = q[28 + ((S1->xpos & 1) << 2) + 9] & 0x3FFF, e1 = b1 + ub[j].b1 - ub[j].b0;
+        if (e1 >= 0xFFFF || (b0 < e1 && b1 < e0)) return 0;
+        S1->t[1].bb = (S1->t[1].bb & ~0x3FFFu) | b1; ub[j].b0 = (uint16_t)b1; ub[j].b1 = (uint16_t)e1;
     }
-    for (uint32_t k = 0; k < n; k++) {
-        const int i = S1->t[k].slot;
-        S1->t[k].bb = (S1->t[k].bb & ~0x3FFFu) | b0[k];
-        ub1[i] = (uint16_t)(ub1[i] - ub0[i] + b0[k]); ub0[i] = (uint16_t)b0[k];
-        upl[i].dbp = b0[k];
-    }
-    rc_s.move++;
+    S1->t[0].bb = (S1->t[0].bb & ~0x3FFFu) | b0; ub[i].b0 = (uint16_t)b0; ub[i].b1 = (uint16_t)e0;
+    DC_STAT(rc_s.move++);
     return 1;
 }
 /* the set of packet q, by the source of its first transfer and its address; else one asleep is moved to the packet's addresses.
@@ -99,7 +139,7 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         N.n++; p = r + 4;
     }
     if (!N.n || run_diff(q, &N)) { rc_s.other++; return 0; }
-    N.nz = 0; N.bytes = 0; N.stub = N.t[0].src;
+    N.nz = 0; N.stub = N.t[0].src;
     for (uint32_t k = 0; k < N.n; k++) {
         dc_gs_gif_stream((const uint64_t *)hd[k], 5 + ((N.xpos >> k) & 1));
         dc_gs_gif_stream((const uint64_t *)(uintptr_t)N.t[k].src, N.t[k].nl);
@@ -115,77 +155,122 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         if (rcx[x].j != (k + 1 < N.n ? rcx[x].j : ictx.next)) return N.n;
         for (uint32_t c = 0; c < U->nr; c++)
             if ((U->r0[c].kind == PVTX_TEX && !U->vram) || (U->r0[c].kind == PVTX_CLUT && U->r0[c].fmt && U->r0[c].fmt <= 256 && !U->cdat)) return N.n;
-        N.t[k].slot = (uint16_t)i; N.bytes += U->bytes;
+        N.t[k].slot = (uint16_t)i;
         N.blk = rcx[x].blk; N.span = rcx[x].span; N.check = rcx[x].check; N.nrec = rcx[x].nrec;
-        if (!k) s0 = uset[i]; else if (uset[i] != s0) s0 = 0;
+        if (!k) s0 = ub[i].set; else if (ub[i].set != s0) s0 = 0;
     }
     N.next = (uint8_t)ictx.next; N.tick = 0; N.ser = &dc_dma_chain_serial ? dc_dma_chain_serial : 0;
     if (s0 && (rs[s0 - 1].n != N.n || rs[s0 - 1].nz || rs[s0 - 1].xpos != N.xpos || memcmp(rs[s0 - 1].t, N.t, N.n * sizeof N.t[0]))) s0 = 0;
     if (!s0) {
-        for (uint32_t k = 0; k < N.n; k++) if (uset[N.t[k].slot]) rs_free(uset[N.t[k].slot] - 1u, PF_PARK);
+        for (uint32_t k = 0; k < N.n; k++) if (ub[N.t[k].slot].set) rs_free(ub[N.t[k].slot].set - 1u, PF_PARK);
         for (unsigned s = 0; s < RS_N && !s0; s++) if (!rs[s].n) s0 = s + 1;
         if (!s0) { s0 = rs_hand + 1; rs_hand = (rs_hand + 1) % RS_N; rs_free(s0 - 1, PF_PARK); }
+        if (!(++rs_uid << 8)) rs_uid = 1;
+        N.uid = rs_uid << 8 | (s0 - 1);
         rs[s0 - 1] = N; rc_s.made++;
         rs[s0 - 1].nx = sh[SH_H(N.stub)]; sh[SH_H(N.stub)] = (uint8_t)s0;
         for (uint32_t k = 0; k < N.n; k++) {
             const int i = N.t[k].slot;
-            uset[i] = (uint8_t)s0; uhv[i] = upl[i].vram || upl[i].vhead;
+            ub[i].set = (uint8_t)s0; ub[i].hv = upl[i].vram || upl[i].vhead;
         }
     }
     return N.n;
 }
-/* The upload packet at q, called by the VIF1 chain. Returns its transfers when all of it
- * was done here, 0: not an upload packet, nothing done. *qw: data and header quadwords of its DIRECT codes. */
-uint32_t gs_pvr_upl_run(const uint32_t *q, uint32_t *qw) {
-    if (q[0] - 0x10000005u > 1 || (q[3] ^ q[0]) != 0x41000000u || gif.left) return 0;
-    VU_SCLOSE();
-    uint32_t n;
-    pvn_stub_t st;
-    rset_t *S1 = dt_any() ? NULL : run_find(q);
-    if (!S1) goto learn;
-    if (!&dc_dma_chain_serial || S1->ser != dc_dma_chain_serial) {   /* once a chain: nothing wrote game memory since */
-        lrd(&st, (const void *)(uintptr_t)S1->stub, sizeof st);
-        if (st.magic != PVN_MAGIC || st.check != S1->check || st.blk != S1->blk || st.span != S1->span) goto learn;
-        if (&dc_dma_chain_serial) S1->ser = dc_dma_chain_serial;
-    }
-    n = S1->n;
-    for (uint32_t k = 0; k < n; k++) if (tgt_overlaps_range(ub0[S1->t[k].slot], ub1[S1->t[k].slot])) goto learn;
-#ifdef GS_PVR_RUN_CHECK
-    memcpy(chk_ic, &ictx, sizeof ictx); memcpy(chk_ic + sizeof ictx, &ib[ibk], sizeof ib[0]);
-#endif
-    *qw = 0;
-    for (uint32_t k = 0; k < n; k++) *qw += S1->t[k].nl;
-    DC_STAT(for (uint32_t k = 0; k < n; k++) {   /* in place: counted as a park reuse */
-                const int i = S1->t[k].slot;
-                if (!upl_asleep(i) && uhv[i] && upl[i].vram) { TS.inl_reuse++; TS.inl_reuse_bytes += upl[i].vbytes; uc.same++; }
-            }
-            rc_s.wake += S1->nz);
-    if (S1->nz) { rs_wake(S1); dirty = 1; DC_STAT(if (nus > upl_peak) upl_peak = (uint16_t)nus); }
-    *qw += 5 * n + (uint32_t)__builtin_popcount(S1->xpos);
-    /* what the packet leaves behind: registers, transfer, parser, asset sequence */
-    DC_STAT(S.uploads += n; S.upl_bytes += S1->bytes; TS.inl += n; TS.inl_bytes += S1->bytes);
-    const uint32_t *ql = q + 28 * (n - 1) + 4 * (uint32_t)__builtin_popcount(S1->xpos & ((1u << (n - 1)) - 1));   /* its last transfer */
-    gs.bitbltbuf = (uint64_t)S1->t[n - 1].bb << 32 | ql[8];
-    gs.trxreg = (S1->t[n - 1].rr & 0xFFFF) | (uint64_t)(S1->t[n - 1].rr >> 16) << 32;
-    if (S1->xpos) gs.trxpos = 0;
+/* What a packet taken whole leaves behind besides its uploads (the transfer registers, no transfer open, the place in its asset's
+ * sequence) is only noted (rl) and put in place by rl_sync when a transfer sent another way needs it: at the first write of a
+ * transfer register, at image data, or when the set ends.  The GIF parser's state needs nothing: all of the packet's tags are
+ * complete and the next one sets its own layout. */
+static __attribute__((noinline)) void rl_put(void) {
+    const rset_t *S1 = rl.set;
+    const rst_t *t = &S1->t[S1->n - 1];
+    rl.set = NULL;
+    gs.bitbltbuf = (uint64_t)t->bb << 32 | rl.sbp;
+    gs.trxreg = (t->rr & 0xFFFF) | (uint64_t)(t->rr >> 16) << 32;
+    if (rl.xpos) gs.trxpos = 0;
+    rl.xpos = 0;
     gs.trxdir = 0;
     xfer.u = -1; xfer.same = 0;
-    if (gif.regs || gif.flg != 2 || gif.nreg != 16) gif_layout(0, 2, 16);
-    gif.ri = 0;
     ictx.stub = (const uint8_t *)(uintptr_t)S1->stub; ictx.blk = NULL; ictx.ba = ictx.stub + S1->blk; ictx.span = S1->span; ictx.check = S1->check;
     ictx.nrec = S1->nrec; ictx.next = S1->next;
-    if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
-    DC_STAT(rc_s.run++; rc_s.xfer += n);
+    if (&dc_dma_chain_serial) ictx.ser = S1->ser;
+}
+static __attribute__((noinline)) int run_stub(rset_t *S1) {   /* is the asset still the set's? */
+    pvn_stub_t st;
+    lrd(&st, (const void *)(uintptr_t)S1->stub, sizeof st);
+    if (st.magic != PVN_MAGIC || st.check != S1->check || st.blk != S1->blk || st.span != S1->span) return 0;
+    if (&dc_dma_chain_serial) S1->ser = dc_dma_chain_serial;
+    return 1;
+}
+static __attribute__((noinline)) int run_tgt(const rset_t *S1) {   /* a render target's content under one of its uploads? */
+    for (uint32_t k = 0; k < S1->n; k++) if (tgt_overlaps_range(ub[S1->t[k].slot].b0, ub[S1->t[k].slot].b1)) return 1;
+    return 0;
+}
+/* The packet at q, set S1 at its addresses: its transfers, the uploads live; 0: the asset is another one, or a target is in the way.
+ * (Calls for what is not done for every packet: inlined they cost this path its registers.) */
+static inline __attribute__((always_inline)) uint32_t run_take(rset_t *S1, const uint32_t *q) {
+    const uint32_t n = S1->n;
+    if ((!&dc_dma_chain_serial || S1->ser != dc_dma_chain_serial) && !run_stub(S1)) return 0;   /* once a chain: nothing wrote game memory since */
+    {   /* no target near (the span of all of them): nearly every packet */
+        const uint32_t i = S1->t[0].slot, j = S1->t[n - 1].slot;
+        const uint32_t lo = ub[i].b0 < ub[j].b0 ? ub[i].b0 : ub[j].b0, hi = ub[i].b1 > ub[j].b1 ? ub[i].b1 : ub[j].b1;
+        if ((tgr_chg || (lo < tgr_hi && tgr_lo < hi)) && run_tgt(S1)) return 0;
+    }
 #ifdef GS_PVR_RUN_CHECK
+    rl_sync();
+    memcpy(chk_ic, &ictx, sizeof ictx); memcpy(chk_ic + sizeof ictx, &ib[ibk], sizeof ib[0]);
+#endif
+    DC_STAT(for (uint32_t k = 0; k < n; k++) {   /* in place: counted as a park reuse */
+                const int i = S1->t[k].slot;
+                S.uploads++; TS.inl++; S.upl_bytes += upl[i].bytes; TS.inl_bytes += upl[i].bytes;
+                if (!upl_asleep(i) && ub[i].hv && upl[i].vram) { TS.inl_reuse++; TS.inl_reuse_bytes += upl[i].vbytes; uc.same++; }
+            }
+            rc_s.wake += S1->nz; rc_s.run++; rc_s.xfer += n);
+    if (S1->nz) { rs_wake(S1); dirty = 1; DC_STAT(if (nus > upl_peak) upl_peak = (uint16_t)nus); }
+    rl.set = S1; rl.sbp = q[n == 1 ? 8 : 28 + ((S1->xpos & 1) << 2) + 8]; rl.xpos |= S1->xpos;
+#ifdef GS_PVR_RUN_CHECK
+    rl_put();
     run_chk(S1, q, chk_ic);
 #endif
     return n;
-learn:
-    n = run_learn(q);
-    *qw = 0;
-    for (const uint32_t *p = q; n && p[0] != 0x60000000u; ) {   /* cnt and its quadwords, ref */
-        *qw += p[0] & 0xFFFF; p += 4 + 4 * (p[0] & 0xFFFF);
-        *qw += p[0] & 0xFFFF; p += 4;
+}
+/* a packet not known by its address: found by its content, or learned */
+static __attribute__((noinline)) uint32_t run_new(const uint32_t *q) {
+    rset_t *S1 = dt_any() ? NULL : run_find(q);
+    if (S1) {
+        pk_put((uint32_t)(uintptr_t)q, S1->uid);
+        const uint32_t n = run_take(S1, q);
+        if (n) return n;
     }
-    return n;
+    return run_learn(q);
+}
+#ifdef DC_NOSTATS
+#define PK_OK(q, s) 1
+#else
+#define PK_OK(q, s) (!pk_chk(q, s))
+static int pk_chk(const uint32_t *q, const rset_t *S1) {   /* a known packet compared all the same; 1: it is not the set's */
+    rc_s.known++;
+    if (!PK_CHECK(rc_s.known)) return 0;
+    rc_s.kcmp++;
+    if (!run_diff(q, S1)) return 0;
+    if (!rc_s.kbad++) printf("GS-PVR SET: known packet %08lx differs\n", (unsigned long)(uintptr_t)q);
+    return 1;
+}
+#endif
+/* The upload packet at q, called by the VIF1 chain. Returns its transfers when all of it
+ * was done here, 0: not an upload packet, nothing done. */
+uint32_t gs_pvr_upl_run(const uint32_t *q) {
+    if (q[0] - 0x10000005u > 1 || (q[3] ^ q[0]) != 0x41000000u || gif.left) return 0;
+    VU_SCLOSE();
+    const uint32_t h = PK_H((uint32_t)(uintptr_t)q), uid = pk[h].uid;
+    rset_t *const S1 = &rs[uid & 255];
+    if (pk[h].q == (uint32_t)(uintptr_t)q && S1->uid == uid && !(dtm_chg | dtm_any)) {   /* known: its addresses and source */
+        const uint32_t x = (S1->xpos & 1) << 2;
+        uint32_t d = q[9] ^ S1->t[0].bb;
+        if (S1->n == 2) d |= q[28 + x + 9] ^ S1->t[1].bb;
+        if (!((d & ~0x3FFFu) | (q[25 + x] ^ S1->t[0].src)) && (!d || (S1->nz == S1->n && rs_move(S1, q))) && PK_OK(q, S1)) {
+            const uint32_t n = run_take(S1, q);
+            if (n) return n;
+        }
+    }
+    return run_new(q);
 }
