@@ -54,7 +54,6 @@
 #include "dc_stackguard.h"   /* dc_thd_create: guarded worker stack */
 #include "dc_hwwatch.h"
 #include "../mem/dc_vmem.h"   /* dc_vm_note_file: finished reads make covered ANON pages CLEAN (docs/MEMORY_FIT.md section 17) */
-extern void gs_pvr_upl_forget(uint32_t lo, uint32_t hi) __attribute__((weak));   /* src/pvr/gs_pvr_run.h: memory written */
 #include <kos/mutex.h>
 #include <kos/cond.h>
 #include <kos/sem.h>
@@ -540,8 +539,6 @@ static void finish(ADXF f, int st) {
     TRACE("ADXF T %u done %p st %d sct %u %u us\n", (unsigned)(now_us() / 1000), (void *)f, st, (unsigned)f->jsct, (unsigned)dt);
 #ifdef _arch_dreamcast
     /* file-backed pages: source = entry LBA + {kind, AFS LBA} (cri refill below), content offset of jbuf */
-    if (st == ADXF_STAT_READEND && f->jbuf && gs_pvr_upl_forget)   /* textures and packets known there (src/pvr/gs_pvr_run.h) */
-        gs_pvr_upl_forget((uint32_t)(uintptr_t)f->jbuf, (uint32_t)(uintptr_t)f->jbuf + f->jsct * ADXF_SCT_SIZE);
     if (st == ADXF_STAT_READEND && f->jbuf)
         dc_vm_note_file((uint32_t)(uintptr_t)f->jbuf, f->jsct * ADXF_SCT_SIZE, f->skipped ? 0 : f->io->f.lba + f->base_sct,
                         ((uint32_t)(!f->zsize ? RF_RAW : f->seg ? RF_DCZ2 : RF_DCZ1) << 30) | (f->io->f.lba & 0x3FFFFFFFu), f->jpos * ADXF_SCT_SIZE);

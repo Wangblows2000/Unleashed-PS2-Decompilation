@@ -53,6 +53,7 @@ static int kept_frame(void) { return 0; }
 static int play_raw(void) { return 1; }
 static uint16_t t64; static int ffile(unsigned i) { return i == 5; }
 static int zr_cheap(unsigned i, uint32_t *h) { (void)i; *h = 1; return 0; } static int zr_store(unsigned i, int m) { (void)i; (void)m; return 0; }
+static int full; static int dc_zr_fits(uint32_t n) { (void)n; return !full; }
 static uint32_t zr_reclaim(void) { squeezed++; return 0x100000u; }
 static uint32_t zr_reclaim_(unsigned *v, uint32_t *h) { *v = picks++ % ZN; *h = 1; fref[*v] = 0; return 0; }
 static uint16_t now64(void) { return t64; }
@@ -117,7 +118,11 @@ int main(void) {
     }
     start(COLD, 3); t64 = 1000;
     for (unsigned i = 0; i < ZN; i++) { fseen[i] = (uint16_t)(1000 - (i < 8 ? 70 : 50)); fref[i] = i == 2 ? FR_REF : 0; }   /* 0-7 unseen for 4.7 s, 2 is used, 5 a file page */
-    gone = 0; run(300);
+    full = 1; gone = 0; run(300);
+    CHECK(nafree == 3 && !gone, "ahead: the store is full, %u free", nafree);
+    mode = READY; full = 0; polls = 0; run(1000);
+    CHECK(nafree == 3 && polls <= 3 * (3000 / 50 + 1), "ahead: %u pieces compressed for nothing in 3 s", polls);
+    mode = COLD; run(300);
     CHECK(nafree == BG_AHEAD && !picks && bg.ev == 5 && !(gone & 0xFF24u), "ahead: free %u, stored %u, pages %x", nafree, bg.ev, gone);
     start(HOT, 0); run(10);
     CHECK(squeezed > 0, "no frame at all: nothing stored");

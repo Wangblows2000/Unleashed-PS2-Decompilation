@@ -781,6 +781,10 @@ int dc_vm_peek(uint32_t va, void *dst, uint32_t n) {
     irq_restore(o);
     return 0;
 }
+const volatile uint32_t *dc_vm_apt(uint32_t va) {
+    const region_t *r = peek_r;
+    return r && va - r->va < r->size ? &r->apt[(va - r->va) >> 16] : NULL;
+}
 static int sp_peek(const region_t *r, uint32_t pg, uint32_t po, uint32_t m, uint8_t *d);
 static int peek_slow(region_t *r, uint32_t off, uint8_t *d, uint32_t n) {
     int rc = 0, o = irq_disable();
@@ -1868,20 +1872,22 @@ static void bg_wasted(void) { if (++bg_wn == BG_WASTE) bg_wms = now_ms(); }
  * still clear, so no translation of it exists.  ~0u = none, or it went without a full compress (*did). IRQs off. */
 #define BG_AHEAD 8u
 #define FAHEAD64 ((uint16_t)(4000ull * 1000000u >> 26))
+#define AHEAD_PAUSE_MS 50u                /* after a try that came to nothing (a thread READY, the page touched or refused): it hashed the page */
+static uint32_t ahead_ms;                 /* no try before this time */
 static unsigned ahead_pick(uint32_t *h, int *did) {
     unsigned v = ~0u;
     uint32_t now = now_ms();
     uint16_t n64 = now64(), best = FAHEAD64;
-    if (!play_raw()) return ~0u;
+    if (!play_raw() || (int32_t)(now - ahead_ms) < 0 || !dc_zr_fits(DC_ZR_MAXLEN)) return ~0u;   /* the store full: its frame would only become a zframe */
     for (unsigned i = 0; i < zn; i++) {
         if (fown[i] == NOWN || (fref[i] & (FR_REF | FR_NZ)) || (uint16_t)(n64 - fseen[i]) < best) continue;
         if ((fpin[i] && (uint32_t)(now - fpin[i]) < PIN_MS) || (ffile(i) && !(fref[i] & FR_RR))) continue;
         best = (uint16_t)(n64 - fseen[i]); v = i;
     }
     if (v == ~0u) return v;
-    bg.ahead++;
+    ahead_ms = now + AHEAD_PAUSE_MS;                /* taken back when the store is made */
     if (!zr_cheap(v, h)) return v;
-    if (zr_store(v, 1) > 0) { *did = 1; tlb_flush_dyn(); }
+    if (zr_store(v, 0) > 0) { *did = 1; bg.ahead++; ahead_ms = now; tlb_flush_dyn(); }
     else fref[v] = FR_REF | (fref[v] & FR_RR);
     return ~0u;
 }
@@ -1894,6 +1900,7 @@ static void *anon_evict(void *a) {
             if (thd_each(ready_cb, NULL)) { irq_restore(o); break; }   /* another thread wants the CPU: not idle */
             uint32_t ff = frames_free(), x, h1 = 0;
             unsigned v = ~0u;
+            int ah = 0;                                  /* ahead_pick's page */
             if (ff >= BG_RESERVE) {                      /* reserve full: restore the next pages of the sequence ahead */
                 int did = 0;
                 unsigned out = 0;
@@ -1925,6 +1932,7 @@ static void *anon_evict(void *a) {
                     if (!did) break;
                     continue;
                 }
+                ah = 1;
                 goto pack;
             }
             if (!ff) {                                   /* no frame for the compress output: one store with IRQs off */
@@ -1959,8 +1967,8 @@ static void *anon_evict(void *a) {
             if (bg_mid) bg_mid(v);
             o = irq_disable();
             if (fown[v] == own && !bg_touched && !(fref[v] & FR_REF) && !(fpin[v] && (uint32_t)(now_ms() - fpin[v]) < PIN_MS) && (fhash_ab(f, ab), ab_hash(ab, NULL)) == h1) {
-                int st = zr_store_p(v, 1, (uint8_t *)(uintptr_t)sf, len, ab, spv);
-                if (st > 0) { bg.ev++; pev_add(&reg[own >> 16], own & 0xFFFFu, PE_BGCOMMIT, 0); }
+                int st = zr_store_p(v, !ah, (uint8_t *)(uintptr_t)sf, len, ab, spv);
+                if (st > 0) { bg.ev++; if (ah) { bg.ahead++; ahead_ms = now_ms(); } pev_add(&reg[own >> 16], own & 0xFFFFu, PE_BGCOMMIT, 0); }
                 else if (!st) {
                     fref[v] = FR_REF | FR_NZ | (fref[v] & FR_RR); fseen[v] = now64(); bg.nz++; bg_wasted();
                     if (fnzw) fnzw[v] = dc_lz_why == 1 ? 1u : (uint8_t)(dc_lz_est > 253u ? 255u : 2u + dc_lz_est);
