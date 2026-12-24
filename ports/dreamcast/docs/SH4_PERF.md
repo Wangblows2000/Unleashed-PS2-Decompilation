@@ -591,6 +591,13 @@ sorts the rare tier by source file (docs/MEMORY_FIT.md 20.8). Give it every bloc
 
     python3 tests/mem/coldnext.py ELF build/game/objs.list build/psdata.bin ORDER NEW --log OTHER.elf:3C.blk ... --fault OTHER.elf:SERIAL ...
 
+**All stages at once** (hw-l2all): `tests/mem/coldall.py` puts what only some stages need in every update (bosses, mission objects) side by side, stage by stage, and
+moves what many need to play / day / night. Input: block logs with steps of 100 ms; the first run of each function per step is enough (30 KiB per second of play).
+
+    python3 tests/mem/coldall.py ELF ORDER NEW --objs OBJS OTHER.elf:BOSS.blk ... --extra f4e=night:NAMES --hot DIR
+    ~/src/venv/bin/python tools/overlays.py hot --out DIR_WITH_img DIR/ovl_*.txt      # images of the build that made the logs
+    python3 tests/mem/coldall.py ... --leave 'BOSS#0'                                 # what a stage without a log gets
+
 ### Placement of the hot functions and .bss objects
 `src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss objects they touch in
 the order that gives the fewest simulated misses; `tests/mem/coldsplit.py --textorder` puts them in front of .text / .bss, each
