@@ -1,0 +1,16 @@
+#include <immintrin.h>
+static double V(u32 u){ int e=u>>23&255; double m; if(!e)return u>>31?-0.0:0.0; m=(1.0+(u&0x7FFFFF)/8388608.0)*ldexp(1,e-127); return u>>31?-m:m; }
+static int big; static u32 RND(double d){ u32 s=signbit(d)?0x80000000u:0; d=fabs(d); if(d>=ldexp(1,128)){big=1;return s|0x7F7FFFFF;} if(d<ldexp(1,-126))return s; return s|fw((f32)d); }
+static u64 rs=88172645463325252ull; static u32 rn(void){rs^=rs<<13;rs^=rs>>7;rs^=rs<<17;return rs>>16;}
+static u32 val(void){ static const u32 S[]={0,0x80000000,0x3F800000,0xBF800000,0x7F7FFFFF,0xFF7FFFFF,0x7F800000,0xFF800000,0x7FFFFFFF,0xFFFFFFFF,0x7FC00000,1,0x80000001,0x007FFFFF,0x00800000,0x4F000000,0xCF000000,0x4EFFFFFF,0xCF000001,0x4B000000,0x33800000}; u32 r=rn(); if(r%4==0)return S[rn()%21]; if(r%4==1)return rn(); return fw(((rn()&0xFFFFFF)/8388608.0f-1)*(r%8<4?1:1000)); }
+int main(int c,char**v){ fesetround(FE_TOWARDZERO); _mm_setcsr(_mm_getcsr()|0x8040); int N=atoi(v[1]); static const char*CL[]={"ordinary","denormal input","overflow (EE Fmax)","exponent 255 input"}; static struct{char n[12];long r[4],b[4];char ex[4][120];}H[40]; int nh=0;
+ for(unsigned k=0;k<sizeof T/sizeof*T;k++){ u32 w=T[k].w; int fmt=w>>21&31,ft=w>>16&31,fs=w>>11&31,fd=w>>6&31,fu=w&63; char nm[12]; sscanf(T[k].t,"%11s",nm); int h=0; while(h<nh&&strcmp(H[h].n,nm))h++; if(h==nh)strcpy(H[nh++].n,nm);
+  for(int i=0;i<N;i++){ u32 g[32],a0=val(); int f0=rn()&1; for(int j=0;j<32;j++){g[j]=val();*L[j]=wf(g[j]);} acc=wf(a0); fcc=f0; u32 x=g[fs],y=g[ft],A=a0; u32 r=0; int dst=fd,isacc=0,isf=0,uy=0,ua=0; big=0; double X=V(x),Y=V(y),D=V(A);
+   if(fmt==20){ r=fw((f32)(s32)x); x=0; } else switch(fu){ case 0:r=RND(X+Y);uy=1;break; case 1:r=RND(X-Y);uy=1;break; case 2:r=RND(X*Y);uy=1;break; case 3:r=Y==0?((x^y)&0x80000000u)|0x7F7FFFFF:RND(X/Y);uy=1;break; case 4:r=RND(sqrt(fabs(Y)));uy=1;x=0;break; case 5:r=x&0x7FFFFFFF;break; case 6:r=x;break; case 7:r=x^0x80000000u;break;
+     case 22:r=Y==0?(x&0x80000000u)|0x7F7FFFFF:RND(X/V(RND(sqrt(fabs(Y)))));uy=1;break; case 24:r=RND(X+Y);uy=isacc=1;break; case 25:r=RND(X-Y);uy=isacc=1;break; case 26:r=RND(X*Y);uy=isacc=1;break;
+     case 28:r=RND(D+V(RND(X*Y)));uy=ua=1;break; case 29:r=RND(D-V(RND(X*Y)));uy=ua=1;break; case 30:r=RND(D+V(RND(X*Y)));uy=ua=isacc=1;break; case 31:r=RND(D-V(RND(X*Y)));uy=ua=isacc=1;break;
+     case 36:r=X>=2147483648.0?0x7FFFFFFF:X<=-2147483648.0?0x80000000u:(u32)(s32)X;break; case 50:r=X==Y;uy=isf=1;break; case 52:r=X<Y;uy=isf=1;break; case 54:r=X<=Y;uy=isf=1;break; default:printf("?? %08X\n",w);return 1; }
+   u32 in[3]={x,uy?y:0,ua?A:0}; int cl=0; for(int j=0;j<3;j++){ int e=in[j]>>23&255; if(!e&&(in[j]<<1)&&cl<1)cl=1; if(e==255)cl=3; } if(big&&cl<3)cl=2;
+   T[k].f(); int bad=0; for(int j=0;j<32;j++){ u32 q=fw(*L[j]),e=!isacc&&!isf&&j==dst?r:g[j]; if(q!=e&&!(j==dst&&!isacc&&!isf&&!((q|e)<<1)&&fmt!=20&&fu!=36))bad=1; } u32 q=fw(acc),e=isacc?r:a0; if(q!=e&&!(isacc&&!((q|e)<<1)))bad=1; if(fcc!=(isf?(int)r:f0))bad=1;
+   H[h].r[cl]++; if(bad&&!H[h].b[cl]++)snprintf(H[h].ex[cl],120,"%s: fs %08X ft %08X acc %08X, EE %08X, C %08X",T[k].t,x,y,A,r,isf?fcc:isacc?fw(acc):fw(*L[dst])); } }
+ for(int c=0;c<4;c++){ printf("== %s\n",CL[c]); for(int h=0;h<nh;h++)printf("  %-8s %8ld of %9ld %s\n",H[h].n,H[h].b[c],H[h].r[c],H[h].ex[c]); } }
