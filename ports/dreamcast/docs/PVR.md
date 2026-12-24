@@ -590,7 +590,8 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
   `stripbench.sh` with `SBSTEP=1`: every corpus mesh with and without eight steps, then with the factor changed between two of its slices (as a scene cut there does).
   For all meshes: `SBFIELDS=6000 SBWALL=3400`; coloured skins: `mesh_corpus.py --flags 0x12,0x32 --bones-seed 7`. `quad_eq.sh`: the quads behind eight steps too.
   Broken copies they show: `own` ignored (347,842 of 505,006 entries off), `own` set for quads, `skin_two` without the factor (11,786 off), its kept matrices
-  after a change (46 of 46 cuts in two-layer skins wrong, slices of at most 60 vertices). Not shown by any test: `skin_two` when its two layers get different factors
+  after a change (46 of 46 cuts in two-layer skins wrong, slices of at most 60 vertices),
+  the near plane without the factor (2,738 of 512,545). Not shown by any test: `skin_two` when its two layers get different factors
   (it gives up, the program draws; read only).
   Depth steps (RS_MAX 8): no two-layer mesh on the disc has a punch-through second layer (96 meshes, 32 of 2,906 models, all second layers ABE = TR),
   so a two-layer mesh cannot use up the steps batch by batch.
