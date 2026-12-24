@@ -19,7 +19,7 @@ static uint32_t ck_vram(const upl_t *U, const pvtx_rec_t *R, const uint8_t *d, i
     return bad;
 }
 static int ck_live(uint32_t b, int inside) {   /* the live upload that begins at block b (inside: holds it), over all slots */
-    for (int i = 0; i < UPL_MAX; i++) if (upl_live_at(i) && (ub0[i] == b || (inside && ub0[i] < b && b < ub1[i]))) return i;
+    for (int i = 0; i < UPL_MAX; i++) if (upl_live_at(i) && (ub[i].b0 == b || (inside && ub[i].b0 < b && b < ub[i].b1))) return i;
     return -1;
 }
 /* v: what view_get answered. Expected: the DT binding at TBP0, else the record of the upload there that this TEX0 names, with its
@@ -35,7 +35,7 @@ static void view_chk(const view_t *v, uint32_t tbp0, unsigned psm, unsigned tw, 
     if (C && (!C->done || C->rrw * C->rrh > 256 || (cpsm ? C->psm != 2 && C->psm != 10 : C->psm != 0))) C = NULL;
     if (baked && !C) ck_bad("view: CLUT upload", tbp0, cbp, cpsm);
     if (U && !U->inl) return;                       /* pack textures: the view's own VRAM */
-    for (uint32_t k = 0; U && U->done && U->r0 && ub0[u] == tbp0 && k < U->nr && !R; k++) {
+    for (uint32_t k = 0; U && U->done && U->r0 && ub[u].b0 == tbp0 && k < U->nr && !R; k++) {
         const pvtx_rec_t *r = &U->r0[k];
         if (r->kind != PVTX_TEX || r->psm != psm || (r->twth & 15) != tw || r->twth >> 4 != th) continue;
         if (r->flags & PVTX_FL_BAKED) {
@@ -92,7 +92,7 @@ static void run_chk(const rset_t *S1, const uint32_t *q, const void *ic) {
         const int u = us_start(dbp);
         if (u < 0) { ck_bad("no upload", S1->t[k].src, dbp, k); continue; }
         const upl_t *U = &upl[u];
-        if (!U->inl || !U->done || U->dbp != dbp || U->bytes != bytes || U->rrw != w || U->rrh != h || U->psm != psm || ub1[u] != n1 || U->nr != nr ||
+        if (!U->inl || !U->done || ub[U - upl].b0 != dbp || U->bytes != bytes || U->rrw != w || U->rrh != h || U->psm != psm || ub[u].b1 != n1 || U->nr != nr ||
             memcmp(U->r0, R, nr * sizeof *R) || U->id != (((uint64_t)R->hhi << 32) | R->hlo)) { ck_bad("upload", S1->t[k].src, dbp, U->nr); continue; }
         int tex = 0, clut = 0;
         for (uint32_t c = 0; c < nr; c++) {
@@ -118,8 +118,8 @@ static void run_chk(const rset_t *S1, const uint32_t *q, const void *ic) {
     if (nus != ncm) ck_bad("table size", (uint32_t)nus, (uint32_t)ncm, S1->stub);
     for (int k = 0; k < nus && k < ncm; k++) {
         const int u = us[k];
-        if (cm[k].b0 != ub0[u] || cm[k].b1 != ub1[u] || (cm[k].hlo | cm[k].hhi) != ((uint32_t)upl[u].id | (uint32_t)(upl[u].id >> 32)) || !upl_live_at(u) || upl_asleep(u)) { ck_bad("table", cm[k].b0, ub0[u], S1->stub); break; }
-        if (k && ub0[u] < ub1[us[k - 1]]) { ck_bad("order", (uint32_t)k, ub0[u], 0); break; }
+        if (cm[k].b0 != ub[u].b0 || cm[k].b1 != ub[u].b1 || (cm[k].hlo | cm[k].hhi) != ((uint32_t)upl[u].id | (uint32_t)(upl[u].id >> 32)) || !upl_live_at(u) || upl_asleep(u)) { ck_bad("table", cm[k].b0, ub[u].b0, S1->stub); break; }
+        if (k && ub[u].b0 < ub[us[k - 1]].b1) { ck_bad("order", (uint32_t)k, ub[u].b0, 0); break; }
     }
     (void)kb;
 }

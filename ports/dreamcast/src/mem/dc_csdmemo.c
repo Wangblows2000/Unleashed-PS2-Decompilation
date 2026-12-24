@@ -361,7 +361,9 @@ static void mm_freed(uint32_t lo, uint32_t hi) {
  * whose tree header or returned node lies inside it die. The filter first; a scan rebuilds it from the entries left. */
 extern uint32_t dc_hkachunk_live __attribute__((weak));   /* decoded animation blocks (src/platform/dc_hkachunk.c) */
 extern void dc_hkachunk_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
+extern void gs_pvr_upl_forget(uint32_t lo, uint32_t hi) __attribute__((weak));   /* known upload packets (src/pvr/gs_pvr_run.h) */
 void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
+    if (gs_pvr_upl_forget) gs_pvr_upl_forget(lo, hi);
     if (&dc_hkachunk_live && dc_hkachunk_live) dc_hkachunk_freed(lo, hi);
     if ((cm_state <= 0 && mm_state <= 0 && pk_state <= 0) || hi <= lo) return;
     cs.frees++;
