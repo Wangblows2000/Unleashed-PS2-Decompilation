@@ -195,6 +195,38 @@ static void irq_done(void *data) {                    /* interrupt context */
 
 static const pvr_dma_type_t pvr_kind[4] = { PVR_DMA_TA, PVR_DMA_VRAM64, PVR_DMA_VRAM32, PVR_DMA_YUV };
 
+/* Channel 2 is started here and its end taken here, without KOS's pvr_dma_transfer -> dma_transfer (a handler installed anew for
+ * every transfer, for a DMAC interrupt that is off; checks that submit has made) and pvr_dma_irq_hnd (irq_done looks at the
+ * channel itself). The same registers with the same values in the same order. KOS's own path stays for what somebody else starts, and
+ * for a channel found still on. */
+#define CH2_SAR  (*(volatile uint32_t *)0xFFA00020u)
+#define CH2_DAR  (*(volatile uint32_t *)0xFFA00024u)
+#define CH2_TCR  (*(volatile uint32_t *)0xFFA00028u)
+#define CH2_CHCR (*(volatile uint32_t *)0xFFA0002Cu)     /* TE bit 1, DE bit 0 */
+#define C2DSTAT  (*(volatile uint32_t *)0xA05F6800u)
+#define C2DLEN   (*(volatile uint32_t *)0xA05F6804u)
+#define C2DST    (*(volatile uint32_t *)0xA05F6808u)
+#define CH2_START 0x12C1u   /* 32 bytes a unit, burst, source counts up, external request memory -> device, no interrupt, DE */
+static asic_evt_handler_entry_t kos_c2d;
+static volatile int own_c2d;                             /* the running transfer is ours */
+static void c2d_irq(uint32_t code, void *data) {
+    (void)data;
+    if (own_c2d) { own_c2d = 0; irq_done((void *)DC_DMA_PVR); }
+    else if (kos_c2d.hdl) kos_c2d.hdl(code, kos_c2d.data);
+}
+static int c2d_start(const req_t *r) {
+    static const uint32_t base[4] = { 0x10000000u, 0x11000000u, 0x13000000u, 0x10800000u };   /* pvr_kind, KOS pvr_dest_addr */
+    if (C2DST) return -1;                                /* somebody's DMA runs */
+    if ((CH2_CHCR & 3u) == 1u)
+        return pvr_dma_transfer((const void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, pvr_kind[r->kind], false, irq_done, (void *)DC_DMA_PVR);
+    CH2_CHCR = 0;
+    CH2_SAR = r->src_pa; CH2_DAR = 0; CH2_TCR = r->len >> 5;
+    CH2_CHCR = CH2_START;
+    own_c2d = 1;
+    C2DSTAT = base[r->kind] | (r->dst & 0xFFFFFFu); C2DLEN = r->len; C2DST = 1;
+    return 0;
+}
+
 /* Starts the head request (IRQs disabled by the caller or in IRQ context). The source is passed as its P2 alias:
  * KOS dma_map_src()/g2 masking then do no cache work (done at submit on the caller's own pointer) and yield the
  * physical address. */
@@ -204,8 +236,7 @@ static void engine_start(int e) {
     int rc;
     DC_CRUMB(e == DC_DMA_PVR ? CR_PVRDMA : CR_AICADMA, r->src_pa | (uint32_t)r->kind << 29, r->dst ^ r->len << 20);
     if (e == DC_DMA_PVR)
-        rc = pvr_dma_transfer((const void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, pvr_kind[r->kind],
-                              false, irq_done, (void *)(uintptr_t)e);
+        rc = c2d_start(r);
     else
         rc = spu_dma_transfer((void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, 0, irq_done, (void *)(uintptr_t)e);
     if (rc == 0) { E->busy = 1; E->stalled = 0; }
@@ -226,7 +257,7 @@ int dc_dma_diag(char *b, int n) {
     return o;
 }
 
-static void run_deferred(void) {
+static __attribute__((noinline)) void run_deferred_(void) {
     while (free_head != free_tail) {
         void *p;
         irq_mask_t m = irq_disable();
@@ -235,6 +266,7 @@ static void run_deferred(void) {
         free(p);
     }
 }
+static inline void run_deferred(void) { if (free_head != free_tail) run_deferred_(); }
 static void kick(int e) {
     engine_t *E = &eng[e];
     irq_mask_t m = irq_disable();
@@ -251,6 +283,7 @@ int dc_dma_init(void) {
     g2_dma_init();                              /* idempotent in KOS; pvr_dma_init() is part of pvr_init() */
     memset(eng, 0, sizeof eng);
     asic_evt_set_handler(ASIC_EVT_PVR_TA_INPUT_OVERFLOW, ta_err, NULL); asic_evt_set_handler(ASIC_EVT_PVR_TA_INPUT_ERR, ta_err, NULL);
+    if (!kos_c2d.hdl) kos_c2d = asic_evt_set_handler(ASIC_EVT_PVR_DMA, c2d_irq, NULL);
     inited = 1;
     DC_HW_NAME(&eng[DC_DMA_PVR], "dmaP"); DC_HW_NAME(&eng[DC_DMA_AICA], "dmaA");
     return 0;
@@ -341,11 +374,11 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
     if (!inited) dc_dma_init();
     run_deferred();
     if (!len || ((uintptr_t)src & 31u) || (e == DC_DMA_PVR && (len & 31u))) { dc_dma_stats.rejected++; return 0; }
-    uint64_t t0 = timer_ns_gettime64();
+    DC_STAT(uint64_t t0 = timer_ns_gettime64());
     for (size_t o = 0, c; o < len; o += c) if (dc_dma_phys((const uint8_t *)src + o, &c) == 0xFFFFFFFFu || !c) break;   /* pinned first: a page
                                                  * that left and came back after the write-back would have dirty lines again */
     if (!(flags & DC_DMA_CLEAN)) dc_dma_wback(src, len);
-    dc_dma_stats.wback_ns += timer_ns_gettime64() - t0;
+    DC_STAT(dc_dma_stats.wback_ns += timer_ns_gettime64() - t0);
     dc_dma_ticket seq = ++eng[e].issued_seq;
     if (!seq) seq = ++eng[e].issued_seq;        /* 0 is reserved */
     const uint8_t *p = (const uint8_t *)src;
