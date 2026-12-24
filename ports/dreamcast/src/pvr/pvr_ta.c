@@ -639,6 +639,7 @@ static void send_run(uint32_t c, uint32_t off, uint32_t n, int open) {
     ta_sync();
     pvr_prim(src + 32 * a, 32 * (n - a));
 }
+uint32_t ta_end_clip[TA_NLISTS];
 static int ta_lead;                         /* the opaque list is being sent, with the head of the translucent one at its end (ta_pass.h tz_lead) */
 /* Entries [s,e) of list l: one transfer per run of chunks that follow each other in the pool. */
 static void send_range(int l, uint32_t s, uint32_t e, int open) {
@@ -766,6 +767,14 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, int small)
     return 1;
 }
 void ta_depths(int l, const ta_seg_t *seg, int nseg, int keep_open) { if (!(tz_done >> l & 1)) tz_pass(l, seg, nseg, keep_open); }
+static void send_none(int l, uint32_t clip) {   /* list l open: ta_none behind what was sent */
+    uint32_t e[32] __attribute__((aligned(32)));
+    ta_none(e, l, clip);
+    ta_sync();
+    CHK_ENTRIES(l, e, 4); ITP_ENTRIES(e, 4);
+    ta_cur.bytes += sizeof e;
+    pvr_prim(e, sizeof e);
+}
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     uint64_t t0 = DC_STAT_NS();
     uint32_t b0 = ta_cur.bytes;
@@ -787,6 +796,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
         send_range(TA_TR, tl.s, tl.s + tl.n, 0);
         ta_lead = 0;
     }
+    if (!keep_open && ta_end_clip[l]) send_none(l, ta_end_clip[l]);
     if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
     if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */

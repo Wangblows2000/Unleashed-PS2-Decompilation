@@ -83,6 +83,24 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
  * vertices. KOS headers (PVR_CMD_POLYHDR) say 2: up to 3x the pointers and 1.94 bytes stored per byte sent, more than
  * the vertex buffer bound (gs_pvr.c TA_VRAM_NUM / DEN 5 / 4) allows for. This backend's headers say 6. */
 #define TA_PCW_STRIP6 (3u << 18)
+/* Clip state of a strip in one word: 0 not clipped, else 1 << 31 | x0 << 15 | y0 << 10 | x1 << 5 | y1 (tiles). ta_none: 4 entries, an invisible
+ * strip (depth test NEVER) of list l in one tile of that state. The TA applies a change of the user clip, rectangle or mode, one strip early
+ * (Dev.Box bug 18, every chip revision): this strip stands between the last visible one and the change. The end of a list is a change
+ * too, where that strip is clipped: KOS closes each list with a header without clip (pvr_blank_polyhdr). */
+static inline void ta_none(uint32_t *e, int l, uint32_t clip) {
+    static const uint32_t type[TA_NLISTS] = { [TA_OP] = PVR_LIST_OP_POLY, [TA_PT] = PVR_LIST_PT_POLY, [TA_TR] = PVR_LIST_TR_POLY };
+    const float x = (float)((clip >> 15 & 31) * 32), y = (float)((clip >> 10 & 31) * 32);
+    for (int i = 0; i < 32; i++) e[i] = 0;
+    e[0] = PVR_CMD_POLYHDR | TA_PCW_STRIP6 | type[l] << 24 | (clip ? PVR_USERCLIP_INSIDE << 16 : 0);
+    e[1] = PVR_DEPTHCMP_NEVER << 29 | 1u << 26;
+    e[2] = (l == TA_PT ? PVR_BLEND_SRCALPHA << 29 | PVR_BLEND_INVSRCALPHA << 26 : PVR_BLEND_ONE << 29 | PVR_BLEND_ZERO << 26) | PVR_FOG_DISABLE << 22 | (uint32_t)(l != TA_OP) << 20;
+    for (int i = 0; i < 3; i++) {
+        const float v[3] = { x + (i == 1 ? 2.25f : 0.25f), y + (i == 2 ? 2.25f : 0.25f), 1.0f / 65536 };   /* far away: ta_pass.h takes every punch-through strip for one that writes depth */
+        e[8 * i + 8] = i == 2 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
+        __builtin_memcpy(e + 8 * i + 9, v, 12);
+    }
+}
+extern uint32_t ta_end_clip[TA_NLISTS];                 /* clip state of the last strip of each list of the scene being sent: set before ta_scene and the ta_send_list that ends a list */
 /* Small-triangle cull (ISP/TSP word culling mode 1 "cull if small": |det| < FPU_CULL_VAL, register 0x078, KOS
  * PVR_OBJECT_CLIP; det = twice the screen area in pixels^2). A zero-area triangle (repeated vertex in a strip, collinear
  * vertices) is drawn by the GS as nothing; the CLX2 ISP derives its edge and depth planes from 1/det and draws it as a

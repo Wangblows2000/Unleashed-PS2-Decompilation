@@ -24,7 +24,7 @@ uint8_t ta_pool[TA_POOL_ENTRIES * 32] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS], ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_used, ta_peak, ta_nfree, ta_ovf;
 ta_frame_stats_t ta_last, ta_cur;
-uint32_t ta_strm_open, ta_strm_est, ta_strm_ref;
+uint32_t ta_strm_open, ta_strm_est, ta_strm_ref, ta_end_clip[TA_NLISTS];
 #include "pool.inc"
 /* ---- the parts of gs_pvr.c around the streaming code */
 #define SCN_MAX 4
@@ -140,7 +140,7 @@ static int o_late, o_n; static uint32_t n_step;                 /* the order as 
 #define BIGP(n) ((int)((n) * (uint64_t)TA_OPB_CAP / 24000u))     /* and for 24,000 overflow words */
 uint32_t ta_pass; int ta_keepz; static int refuse, refused, n_ref;   /* every 3rd pass refused by the TA's position; the scene must be closed */
 static uint32_t rec[TA_NLISTS][8 * LOG], got[TA_NLISTS][8 * LOG], nrec[TA_NLISTS], ngot[TA_NLISTS];
-static int ended[TA_NLISTS], ta_isopen;
+static int ended[TA_NLISTS], ta_isopen; static uint32_t endc[TA_NLISTS];
 static uint32_t n_shut, n_pass, n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
 int ta_open(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p, int small) { (void)t; (void)p; (void)small; if (ta_isopen || w != W || h != H) DIE("ta_open"); ta_isopen = 1; return 1; }
 uint32_t ta_send_list(int l, const ta_seg_t *g, int ns, int keep) {
@@ -154,6 +154,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *g, int ns, int keep) {
         if (e[0] >> 29 == 7 && e[6] && f[3] != 1.0f + step[e[6] % SER] / 32768.0f) DIE("list %d: depth %.8f, %u steps wanted", l, f[3], step[e[6] % SER]);
         memcpy(got[l] + 8 * ngot[l]++, e, 32);
     }
+    endc[l] = keep ? 0 : ta_end_clip[l];
     if (!keep) { ended[l] = 1; if (strm >= 0 && !strm_ends) n_next++; if (ta_keepz != (strm >= 0 && ta_pass + 1 < TA_PASS_MAX)) DIE("list %d ends in pass %u, a further one possible: %d, ta_keepz %d", l, ta_pass, strm >= 0, ta_keepz); }
     else if (ta_keepz) DIE("ta_keepz with an open list");
     return 32 * n;
@@ -171,8 +172,8 @@ uint32_t ta_opb_sent(void) {                                    /* the register:
     return reg_words;
 }
 #define CLIP_OF(e) ((e)[4] << 15 | (e)[5] << 10 | (e)[6] << 5 | (e)[7] | 1u << 31)
-static uint32_t n_chg;                                          /* header word 5 in this test: the clip wanted (0: none, 1: not said) */
-static void clips(const char *what, const uint32_t *e, uint32_t n) {   /* a list as the TA gets it */
+static uint32_t n_chg, n_endc;                                          /* header word 5 in this test: the clip wanted (0: none, 1: not said) */
+static void clips(const char *what, const uint32_t *e, uint32_t n, int l) {   /* a list as the TA gets it */
     uint32_t cr = 0, mode = 0, lm = 0; int never = 0, drawn = 0;
     for (uint32_t i = 0; i < n; i++, e += 8) {
         if (e[0] >> 29 == 1) {
@@ -185,6 +186,9 @@ static void clips(const char *what, const uint32_t *e, uint32_t n) {   /* a list
             if (e[5] != 1 && !never && (mode == 2 ? cr : 0) != e[5]) DIE("%s: clip %x, wanted %x", what, mode == 2 ? cr : 0, e[5]);
         } else if (e[0] >> 28 & 1) { drawn = !never; lm = mode; }
     }
+    if (l < 0) return;                                          /* KOS ends each list with a header without clip */
+    if (drawn && lm == 2 && !endc[l]) DIE("%s: ends with a clipped strip", what);
+    if (drawn && endc[l] && (lm != 2 || cr != endc[l])) DIE("%s: end strip %x behind a drawn one of %x", what, endc[l], lm == 2 ? cr : 0);
 }
 static uint32_t sto, words, sent;                               /* of the scene, all passes */
 static void pass_end(void) {                                    /* what was recorded for this pass, no more and no less, and its lists have ended */
@@ -194,7 +198,8 @@ static void pass_end(void) {                                    /* what was reco
         a = b = (img_t){ .h = 1469598103934665603ull, .vs = 28 };
         if (raster) img(&a, rec[l], nrec[l]);
         img(&b, got[l], ngot[l]);
-        clips("list", got[l], ngot[l]);
+        clips("list", got[l], ngot[l], l);
+        if (endc[l]) { b.tile[(endc[l] >> 10 & 31) * 20 + (endc[l] >> 15 & 31)]++; n_endc++; }
         if (raster && a.h != b.h) DIE("scene %u list %d draws something else", n_scene, l);
         for (uint32_t t = 0; t < TA_TILES; t++) words += opb_tile_words(4u * b.tile[t], l == TA_PT ? TA_OPB_PT : TA_OPB_OP);
         sto += b.sto; sent += ngot[l]; ptrs += b.ptr; n_in += nrec[l]; n_out += ngot[l];
@@ -352,7 +357,7 @@ static void masks(void) {
         if (ta_cnt[TA_TR] > 2 * n) DIE("%u entries of %u masks", ta_cnt[TA_TR], n);
         if (n && ta_cnt[TA_TR] * 100 / n > most) most = ta_cnt[TA_TR] * 100 / n;
         for (uint32_t i = 0; i < ta_cnt[TA_TR]; i++) memcpy(g + 8 * i, ta_entry(TA_TR, i), 32);
-        clips("masks", g, ta_cnt[TA_TR]);
+        clips("masks", g, ta_cnt[TA_TR], -1);
         for (uint32_t i = 0, k = 0; i < ta_cnt[TA_TR]; i++) if (g[8 * i] >> 29 == 7 && g[8 * i + 4]) { m++; if (g[8 * i + 4] != ++k) DIE("masks: a vertex is missing"); }
         for (uint32_t i = 0; i < n; i++) m -= e[8 * i] >> 29 == 7;
         if (m) DIE("masks: vertices lost");
@@ -472,7 +477,7 @@ int main(int argc, char **argv) {
         printf("nothing, then dense, %s: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
     }
     case5(16, 0); case5(7, 60); case6(); case7();
-    printf("clips: %u rectangles sent, %u strips before a change\n", n_chg, S.clip_n);
+    printf("clips: %u rectangles sent, %u strips before a change, %u at the end of a list\n", n_chg, S.clip_n, n_endc);
     if (n_chg < 1000) DIE("few clip changes");
     puts("PASS");
     return 0;
