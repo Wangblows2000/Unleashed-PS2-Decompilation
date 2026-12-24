@@ -231,15 +231,14 @@ static void vif_stream(int unit, const uint32_t *w, uint32_t nwords, int ran) {
 /* DMA addresses are EE physical: bit 31 selects scratchpad (mapped at 0x70000000 by dc_psmem); otherwise the
  * low 28 bits are the RAM address, which equals the PS2 virtual address mapped by dc_psmem (window + heap).
  * The walker is zero-copy: consumers read the packets in place through the dc_psmem mapping. */
-static const void *dma_ptr(uint32_t addr) {
+static __attribute__((noinline)) const void *dma_ptr(uint32_t addr) {
     if (addr & 0x80000000u) return (const void *)(uintptr_t)(0x70000000u | (addr & 0x3FF0u));
     return (const void *)(uintptr_t)(addr & 0x0FFFFFF0u);
 }
-/* the same without a branch (dma_chain1's per-tag path) */
-static inline const void *dma_ptr_v(uint32_t addr) {
-    uint32_t m = -(addr >> 31);
-    __asm__("" : "+r"(m));
-    return (const void *)(uintptr_t)(((0x70000000u | (addr & 0x3FF0u)) & m) | (addr & 0x0FFFFFF0u & ~m));
+/* the same for dma_chain1's per-tag path: the scratchpad case out of the way */
+static inline __attribute__((always_inline)) const void *dma_ptr_v(uint32_t addr) {
+    if (__builtin_expect((int32_t)addr < 0, 0)) return dma_ptr(addr);
+    return (const void *)(uintptr_t)(addr & 0x0FFFFFF0u);
 }
 /* A VIF1 DMA packet: in the normal state (no DIRECT data owed, no payload pending, VU1 set up) its complete codes go
  * straight to dc_vu1_vif1_run and only the code it stops at (DIRECT*, split payload, unhandled) to vif_stream, which
