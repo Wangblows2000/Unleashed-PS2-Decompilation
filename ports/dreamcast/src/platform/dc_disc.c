@@ -231,6 +231,7 @@ static int raw_read(uint32_t lba, uint32_t n, void *buf) {
             if (k) {
                 dc_dma_purge(d, k * 2048u);          /* no dirty line may land on the DMA'd data later */
                 r = cmd_read(lba, k, (void *)(uintptr_t)(0xA0000000u | pa), 1);
+                dc_dma_purge(d, k * 2048u);          /* nor a line that a prefetch loaded while the DMA ran stay */
                 dc_disc_stats.p0_sectors += k;
             } else {                                 /* physical page break inside this sector */
                 k = 1;

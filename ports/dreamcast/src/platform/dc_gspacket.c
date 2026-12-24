@@ -27,11 +27,21 @@ GP_INLINE uint32_t gp_open(uint32_t g, uint32_t kind) {
     GP_W(c + 0x44) = 1;
     return (v & 0x0FFFFFFFu) | 0x30000000u;
 }
+/* a cache line of the packet buffer that is written whole next: taken without reading it from memory (packets start on 64 bytes) */
+GP_INLINE void gp_line(volatile uint32_t *q) {
+#ifdef __sh__
+    register uint32_t r0 __asm__("r0") = 0;
+    __asm__ __volatile__("movca.l r0,@%1" : : "z"(r0), "r"(q) : "memory");
+#else
+    (void)q;
+#endif
+}
 GP_INLINE void gp_copy(uint32_t d, uint32_t s, uint32_t n) {   /* n qwords, n == 0 as the original's loop: 2^32 */
     volatile uint32_t *q = (volatile uint32_t *)(uintptr_t)(d & ~15u);
     const volatile uint32_t *p = (const volatile uint32_t *)(uintptr_t)(s & ~15u);
     do {
         const uint32_t a = p[0], b = p[1], c = p[2], e = p[3];
+        if (!((uintptr_t)q & 31) && n > 1) gp_line(q);
         q[0] = a; q[1] = b; q[2] = c; q[3] = e;
         p += 4; q += 4;
     } while (--n);
@@ -39,7 +49,8 @@ GP_INLINE void gp_copy(uint32_t d, uint32_t s, uint32_t n) {   /* n qwords, n ==
 /* the tag at the channel's tag pointer: ID / QWC word, address, two VIFcodes */
 GP_INLINE void gp_tag(uint32_t c, uint32_t id, uint32_t qwc, uint32_t adr, uint32_t v0, uint32_t v1) {
     const uint32_t t = GP_W(c + 0x24);
-    GP_H(t + 2) = (uint16_t)id; GP_H(t) = (uint16_t)qwc;
+    __builtin_prefetch((const void *)(uintptr_t)(t + 32));
+    GP_W(t) = id << 16 | (qwc & 0xFFFF);
     GP_W(t + 4) = adr; GP_W(t + 8) = v0; GP_W(t + 0xC) = v1;
 }
 GP_INLINE void gp_next(uint32_t c) {
@@ -59,6 +70,7 @@ uint32_t __wrap_func_00538210(uint32_t s) {
 
 uint32_t __wrap_func_00537D40(uint32_t g, uint32_t adr, uint32_t s, uint32_t n) {
     const uint32_t d = gp_open(g, 1), q = d & ~15u;
+    if (!(d & 31) && n) gp_line((volatile uint32_t *)(uintptr_t)d);
     GP_W(q) = 0; GP_W(q + 4) = 0; GP_W(q + 8) = 0; GP_W(q + 0xC) = 0;
     GP_W(d) = 0x01000404u;
     GP_W(d + 0xC) = adr | (n << 16) | 0x6C000000u;
