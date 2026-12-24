@@ -87,7 +87,7 @@ dc_gfx_policy.o:skip_owner @5d40
 +aligned_alloc
 gs_pvr.o:strm_send @5e40
 +dc_rpc_cdvd.o:ready
-dc_meshcull.o:mc_planes @6dc0
+dc_meshcull.o:mc_next @6dc0
 +pvr_set_zclip
 gs_pvr.o:geo_build @6fe0
 __wrap_func_006093C0 @75e0
@@ -372,7 +372,7 @@ gs_pvr.o:pf_2_1_0_0_1_4_0 @22380
 dc_ps2k_thread.o:sched_locked0 @22740
 +IMP_libsd_7
 __wrap_func_0028C810 @22c80
-dc_meshcull.o:mc_census @22ca0
+dc_meshcull.o:mc_loop @22ca0
 +iswspace_l
 dc_gamefast.o:gf_csd_tree @22d60
 __wrap_func_00630FE0 @23080
@@ -380,8 +380,8 @@ __wrap_func_00630FE0 @23080
 dc_zr_put @238e0
 +genwait_wake_all
 ta_release @23dc0
-dc_meshcull_test @23ee0
-dc_meshcull.o:mc_decide @23fe0
+dc_meshcull.o:mc_draw @23ee0
+dc_meshcull.o:mc_reset_b @23fe0
 ps2_cop0_status @24140
 ps2_syscall @24160
 +spu_memload_sq
@@ -619,9 +619,9 @@ func_000FEA60 @45b00
 func_006B0140 @45b40
 func_006BD0C8 @45ec0
 func_00688D68 @45fa0
+dc_nntex.o:nx_tex
 bss:dc_rna.o:obj @5000
 bss:dc_gfx_stats @5400
-bss:dc_meshcull.o:mc_rep @5440
 bss:dc_ps2hw.o:st @5480
 bss:gs_pvr.o:tg @58e0
 bss:dc_overlay.o:res @5bc0
@@ -632,7 +632,6 @@ bss:gs_pvr.o:us @6420
 bss:dc_vu1_native.o:bk_h @6700
 bss:dc_vmem.o:xs @6720
 bss:iop_dm @6760
-bss:dc_meshcull_census @6c20
 bss:dc_csdmemo.o:cs @6da0
 bss:dc_vu1_native.o:bk_p2 @6de0
 bss:dc_vu1 @6e20

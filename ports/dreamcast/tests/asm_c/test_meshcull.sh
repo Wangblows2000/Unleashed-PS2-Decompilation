@@ -16,7 +16,7 @@ T = sys.argv[1]; seen = set()
 todo = ['00523640', '005327C0', '00532C40', '00523900', '0052BEB0', '00516560', '00529070', '00532A40', '00532F30', '0052C660', '00533680', '00533220', '005233A0', '0052C2E0', '00522F20', '0052CD10']
 stub = {'00522D50', '00522D90', '00523300', '0052BAA0', '00536A60', '0051E640', '00523060', '0052F940', '0052CF60',
         '0052C140', '0052C090', '0052C270', '005184C0', '0067B078', '005371C0', '00523B80', '0051E810', '0051E9E0', '00536420',
-        '00522E50', '00536110', '005371F0', '00537220', '00529DB0', '00529C50', '00529FC0', '0052F570'}   # harness: recording stubs, Matrix4_Multiply, sqrtf
+        '00522E50', '00536110', '005371F0', '00537220', '00529DB0', '00529C50', '00529FC0', '0052F570', '005246B0', '0052AF30'}   # harness: recording stubs, Matrix4_Multiply, sqrtf
 while todo:
     a = todo.pop()
     if a in seen or a in stub: continue
@@ -33,7 +33,7 @@ for f in $T/a_*.cpp; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-W="-Wl,--wrap=func_00523640,--wrap=func_005327C0,--wrap=func_00532C40,--wrap=func_00523900,--wrap=func_0052BEB0,--wrap=func_00532A40,--wrap=func_00532F30,--wrap=func_0052C660,--wrap=func_00533680,--wrap=func_00533220,--wrap=func_005233A0,--wrap=func_0052C2E0,--wrap=func_00522D50,--wrap=func_00522D90,--wrap=func_00522F20,--wrap=func_0052CD10"
+W="-Wl,--wrap=func_00523640,--wrap=func_005327C0,--wrap=func_00532C40,--wrap=func_00532A40,--wrap=func_00532F30,--wrap=func_0052C660,--wrap=func_00533680,--wrap=func_00533220,--wrap=func_005233A0,--wrap=func_0052C2E0,--wrap=func_00522D50,--wrap=func_00522D90,--wrap=func_00522F20,--wrap=func_0052CD10"
 CF="-O1 -w -fno-pie -fno-strict-aliasing -ffp-contract=off"
 CXX="g++ $CF -no-pie -Wl,-Ttext-segment=0x58000000 $W"
 H=""   # the harness and the originals, compiled once; each mutant only compiles dc_meshcull.c and links
@@ -52,7 +52,6 @@ neg "far test without the radius" 's/if (z < -mc_cam.zf - r) k |= 2u;/if (z < -m
 neg "right plane from the left edge" 's|txa = ipx \* (x1 / cx)|txa = ipx * (x0 / -cx)|'
 neg "top plane slope" 's|tya = ipy \* (y0 / -cy)|tya = ipy * (y1 / cy)|'
 neg "side plane sign" 's/if ((mc_cam.xb \* z - x) \* mc_cam.xbc > r) k |= 8u;/if ((mc_cam.xb * z + x) * mc_cam.xbc > r) k |= 8u;/'
-neg "radius without the matrix scale" 's/rad \* mc_sqrt(s2) \* MC_RAD_K/rad * MC_RAD_K/'
 neg "scale bound without the cross terms" 's/float s2 = aa + ab + ac;/float s2 = aa;/'
 neg "no margin" 's/#define MC_RAD_K 1.02f/#define MC_RAD_K 0.9f/'
 neg "margin too wide" 's/#define MC_RAD_K 1.02f/#define MC_RAD_K 1.5f/'
@@ -61,32 +60,13 @@ neg "projection form" 's/if (MC_W(D_PROJ + 0x2C) != 0xBF800000u) return;/;/'
 neg "camera cache key" 's/if (d) mc_cam_build();/if (!mc_cam.key[16]) mc_cam_build();/'
 neg "projection near ignored" 's/if (pn < zn) zn = pn;/;/'
 neg "projection far ignored" 's/if (pf > zf) zf = pf;/;/'
-neg "culled set returns without the original reset" 's/if (mc_kind == 2 \&\& !(st \& 1u) \&\& mc_decide(fl)) st |= 1u;/if (mc_kind == 2 \&\& !(st \& 1u) \&\& mc_decide(fl)) return 1;/'
-neg "mesh-set index" 's/const uint32_t ms = MC_W(sub + 8) + idx \* 0x24u;/const uint32_t ms = MC_W(sub + 8) + (idx ? idx - 1 : 0) * 0x24u;/'
-neg "palette matrix index" 's/mc.pal ? mtx + (MC_W(ms + 0x14) << 6)/mc.pal ? mtx + (MC_W(ms + 0x10) << 6)/'
-neg "repeat pass" 's/if (MC_W(D_REPEAT)) return 0;/;/'
-neg "primitive-list vertices" 's/if (MC_W(ve) \& 0x00FF0000u) { mc_census(mc_kind, ve); return 0; }/;/'
-neg "foreign object" 's/if (MC_W(D_OBJ) != obj || /if (/'
-neg "context restored" 's/mc = prev; mc_kind = pk;/mc = prev;/'
-neg "census counts culled sets" 's/    if (r <= 0) mc_census(mc_kind, ve);/    mc_census(mc_kind, ve);/'
-neg "census quadwords" 's/c->n++; c->qwc += qwc;/c->n++; c->qwc += 1;/'
-neg "object: node status ignored" 's/if (nst \&\& (MC_W(nst + (MC_W(ms + 0x10) << 2)) \& 1u)) continue;/;/'
 neg "object: type mask" 's/if (mask != 0x80000000u \&\& !((ty \& mask \& 7u) \&\& (ty \& mask \& 0x300u))) continue;/;/'
 neg "object: skinned sub-objects" 's/        if (ty \& 0x200u) continue;/        ;/'
 neg "object: flags" 's/if ((flags \& 0x1101u) || MC_W(D_REPEAT)) return 0;/if (MC_W(D_REPEAT)) return 0;/'
 neg "object: repeat pass" 's/if ((flags \& 0x1101u) || MC_W(D_REPEAT)) return 0;/if (flags \& 0x1101u) return 0;/'
-neg "object: one visible set is enough" 's/            if (dc_meshcull_test(ms, mtx) <= 0) return 0;/            if (dc_meshcull_test(ms, mtx) <= 0 \&\& k) return 0;/'
-neg "object: primitive-list set" 's/if (vi >= nvtx || (MC_W(vl + vi \* 8u) \& 0x00FF0000u)) return 0;/;/'
-neg "instanced: the instance's matrix" 's/fl = MC_W(sub); mtx = MC_W(D_IMTX);/fl = MC_W(sub); mtx = mc.mtx;/'
-neg "instanced: loop state" 's/        fl = MC_W(sub); mtx = MC_W(D_IMTX);/        mtx = MC_W(D_IMTX);/'
-neg "instanced: the per-set reset passes through" 's/if (mc_kind == 1 \&\& !(st \& 1u)/if (mc_kind \&\& !(st \& 1u)/'
-neg "instanced: status bit already set" 's/if (mc_kind == 3 \&\& !(st \& 1u) \&\& mc_decide(0)) st |= 1u;/if (mc_kind == 3 \&\& mc_decide(0)) st |= 1u;/'
-neg "skinned: only the first bone tested" 's/        k \&= mc_planes(ms, pal + (b << 6), \&z, \&r);/        if (!i) k \&= mc_planes(ms, pal + (b << 6), \&z, \&r);/'
-neg "skinned: bones outside different planes" 's/        k \&= mc_planes(ms, pal + (b << 6), \&z, \&r);.*$/        { const uint32_t q = mc_planes(ms, pal + (b << 6), \&z, \&r); if (!q || q == MC_UNUSABLE) return 0; }/'
 neg "non-finite matrix" 's/if (!(mc_fin(r) \&\& mc_fin(x) \&\& mc_fin(y) \&\& mc_fin(z))) return MC_UNUSABLE;/if (!(mc_fin(r) \&\& mc_fin(x) \&\& mc_fin(y) \&\& mc_fin(z))) return 0x3Fu;/'
 neg "skinned: bone count" 's/if (nmtx - 1u >= MC_SKIN_MAXB) return 0;/if (!nmtx) return 0;/'
 neg "skinned: palette index outside the palette" 's/        if (b >= npal) return 0;/        ;/'
-neg "skinned: palette index list" 's/k \&= mc_planes(ms, pal + (b << 6), \&z, \&r);/k \&= mc_planes(ms, pal + (i << 6), \&z, \&r);/'
 neg "skinned: render state" 's/if ((MC_W(D_RSTATE) | MC_W(D_MSTATE)) || (MC_W(0x0089C900u)/if ((MC_W(0x0089C900u)/'
 neg "skinned: the material's state bits" 's/if ((MC_W(D_RSTATE) | MC_W(D_MSTATE)) || /if (MC_W(D_RSTATE) || /'
 neg "skinned: program key 0x2000" 's/ || (MC_W(0x0089C900u) \&\& MC_W(0x0089C940u))) { k->state++; return 0; }/) { k->state++; return 0; }/'
@@ -99,4 +79,33 @@ neg "skinned: light reload of a culled set (0x5233A0)" 's/if (MC_W(D_LIGHT)) fun
 neg "skinned: light reload of a culled set (0x52C2E0)" 's/if (MC_W(D_LIGHT)) func_0052BAA0(D_LIGHTM);/;/'
 neg "skinned: a set the material skips" 's/if (v \&\& mc_kind == 4 \&\& mc_skin_decide()) {/if (mc_kind == 4 \&\& mc_skin_decide()) {/'
 neg "skinned: 0x52C2E0 not culled" 's/if (v \&\& mc_kind == 5 \&\& mc_skin_decide()) {/if (v \&\& mc_kind == 6 \&\& mc_skin_decide()) {/'
-neg "skinned: rigid reset culls in a skinned loop" 's/MC_LOOP(func_005233A0, 4, 1)/MC_LOOP(func_005233A0, 1, 1)/'
+neg "radius without the matrix scale" 's/rad \* q \* MC_RAD_K/rad * MC_RAD_K/'
+neg "scale kept from another matrix" 's/if (m != last) { last = m; q = mc_stretch(m); }/if (!last) { last = m; q = mc_stretch(m); }/'
+neg "a list that ends on a culled set: the reset's words" 's/    if (how \& MC_FLAGS) mc_reset_b(1, fl);/    ;/'
+neg "a list that ends on a culled set: its node" 's/n \* 0x24u - 0x14u/n * 0x24u - 0x38u/'
+neg "mesh-set index" 's/uint32_t ms = MC_W(sub + 8) + k \* 0x24u/uint32_t ms = MC_W(sub + 8) + (k ? k - 1 : 0) * 0x24u/'
+neg "palette matrix index" 's/if (how \& MC_PAL) m = mtx + (MC_W(ms + 0x14) << 6);/if (how \& MC_PAL) m = mtx + (MC_W(ms + 0x10) << 6);/'
+neg "repeat pass" 's/        known = MC_W(D_REPEAT);/        known = 0;/'
+neg "primitive-list vertices" 's/ || (MC_W(MC_W(obj + 0x1C) + vi \* 8u) \& 0x00FF0000u)) return k;/) return k;/'
+neg "foreign object" 's/if (!(how \& MC_CULL) \&\& MC_W(D_OBJ) == obj \&\& /if (!(how \& MC_CULL) \&\& /'
+neg "foreign sub-object" 's/ \&\& MC_W(obj + 0x3C) + MC_W(D_SUBIDX) \* 0x14u == sub \&\& mc_cam_get()/ \&\& mc_cam_get()/'
+neg "node status ignored" 's/        if (nst \&\& (MC_W(nst + (MC_W(ms + 0x10) << 2)) \& 1u)) continue;/        ;/'
+neg "whole-object test: start of the loop" 's/k = mc_first.k; known = 1;/k = mc_first.k + 1; known = 1;/'
+neg "whole-object test: earlier sub-objects" 's/if (sub < first) { k = n;/if (sub <= first) { k = n;/'
+neg "whole-object test: left from another object" 's/^    mc_first.sub = 0;$/    ;/;s/mc_first.sub = 0; how |=/how |=/'
+neg "reset 0x523900: status bits 0x22" 's/D_(0x100) = st \& 0x22u ? 1u : D_(0xC0);/D_(0x100) = D_(0xC0);/'
+neg "reset 0x52BEB0: status bit 0x400" 's/    if (st \& 0x400u) {/    if (st \& 0x800u) {/'
+neg "reset 0x52BEB0: mode bits" 's/(m \& 2u ? 0x8000u : 0u)/(m \& 2u ? 0x4000u : 0u)/'
+neg "the draw's own test: inside" 's/if (v == 0x20 || v == 0x22) D_(0x100) = 1;/if (0) ;/'
+neg "the draw's own test: near plane" 's/else if (v == 4) D_(0x108) = 1;/else if (0) ;/'
+neg "the draw's own test: outside" 's/else if (v == 0x10) return v;/else if (0) ;/'
+neg "previous material word" 's/    D_(0x7C) = D_(0x78);/    ;/'
+neg "light matrix condition" 's/!D_(0x114) : MC_W(D_LIGHT) != 0/D_(0x114) : MC_W(D_LIGHT) != 0/'
+neg "environment matrix slot" 's/case 8: func_0051E640(m, 2)/case 8: func_0051E640(m, 3)/'
+neg "environment function" 's/, m, 2); break;$/, m, 3); break;/'
+neg "render state" 's/    D_(0x134) = D_(0x134) | D_(0x138);/    ;/'
+neg "material callback" 's/MC_W(D_MATCB) ? func_00522D90 : func_0052AF30/func_0052AF30/'
+neg "instanced: the instance's matrix" 's/, mtx = MC_W(D_IMTX);/, mtx = mc.mtx;/'
+neg "instanced: status bit already set" 's/if (mc_kind == 3 \&\& !(st \& 1u) \&\& mc_decide()) st |= 1u;/if (mc_kind == 3 \&\& mc_decide()) st |= 1u;/'
+neg "skinned: only the first bone tested" 's/        k \&= mc_planes(ms, pal/        if (!i) k \&= mc_planes(ms, pal/'
+neg "skinned: palette index list" 's/k \&= mc_planes(ms, pal + (b << 6), mc_stretch(pal + (b << 6)));/k \&= mc_planes(ms, pal + (i << 6), mc_stretch(pal + (i << 6)));/'

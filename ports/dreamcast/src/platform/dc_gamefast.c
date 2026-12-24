@@ -1067,12 +1067,6 @@ static inline uint32_t gf_cvt_u(float f) {
     return (uint32_t)(int32_t)f;
 }
 __attribute__((optimize("fp-contract=off")))
-static inline uint32_t gf_gp_xy(uint32_t off, uint32_t p) {
-    const float o = F32M(off), x = F32M(p), s = F32M(off + 4);
-    const float acc = 0.0f + o;
-    return gf_cvt_u(acc + x * s);
-}
-__attribute__((optimize("fp-contract=off")))
 uint32_t __wrap_func_00525A30(uint32_t a0, uint32_t a1, uint32_t a2, float f12) {
     static uint32_t cam[8] __attribute__((aligned(16)));
     uint32_t v0 = 0, z;
@@ -1092,54 +1086,36 @@ uint32_t __wrap_func_00525A30(uint32_t a0, uint32_t a1, uint32_t a2, float f12) 
     if (a0 == 1) prim = s2 | 4; else if (a0 == 0) prim = s2 | 3; else return v0;
     const uint64_t nl = (uint64_t)(int64_t)(int32_t)a2;
     const uint32_t tg = S32(GP_CUR);
+    /* the packet, the points and the words read here never overlap: cursor and transform stay in registers */
+    const float ox = 0.0f + F32M(0x0089C7B0u), sx = F32M(0x0089C7B4u), oy = 0.0f + F32M(0x0089C7B8u), sy = F32M(0x0089C7BCu);
+    uint32_t t0 = tg + 16, last = 0, c0 = 0, c1 = 0, c2 = 0, c3 = 0;   /* c0..c3: colour words of `last` */
+    S32(0x00873DD4u) = tg;
     if (S32(0x00873DB0u) == 1) {
         *(volatile uint64_t *)(uintptr_t)tg = nl | (0x4000ull << 32) | (prim << 47) | (0x20000000ull << 32);
         *(volatile uint64_t *)(uintptr_t)(tg + 8) = 0x41;
-        uint32_t t0 = S32(GP_CUR) + 16;
-        S32(0x00873DD4u) = tg;
-        S32(GP_CUR) = t0;
-        if ((int32_t)a2 <= 0) return v0;
-        for (int32_t i = 0; i < (int32_t)a2; i++, a1 += 12) {
+        for (int32_t i = 0; i < (int32_t)a2; i++, a1 += 12, t0 += 32) {
             const uint32_t c = S32(a1 + 8);
-            S32(t0) = c >> 24;
-            S32(S32(GP_CUR) + 4) = (c >> 16) & 0xFF;
-            S32(S32(GP_CUR) + 8) = (c >> 8) & 0xFF;
-            S32(S32(GP_CUR) + 12) = ((c & 0xFF) + 1) >> 1;
-            const uint32_t x = gf_gp_xy(0x0089C7B0u, a1);
-            S32(S32(GP_CUR) + 16) = x;
-            const uint32_t y = gf_gp_xy(0x0089C7B8u, a1 + 4);
-            S32(S32(GP_CUR) + 20) = y;
-            S32(S32(GP_CUR) + 24) = z;
-            S32(S32(GP_CUR) + 28) = 0;
-            t0 = S32(GP_CUR) + 32;
-            S32(GP_CUR) = t0;
+            if (c != last) { last = c; c0 = c >> 24; c1 = (c >> 16) & 0xFF; c2 = (c >> 8) & 0xFF; c3 = c & 0xFF; }
+            const uint32_t x = gf_cvt_u(ox + F32M(a1) * sx), y = gf_cvt_u(oy + F32M(a1 + 4) * sy);
+            S32(t0) = c0; S32(t0 + 4) = c1; S32(t0 + 8) = c2; S32(t0 + 12) = (c3 + 1) >> 1;
+            S32(t0 + 16) = x; S32(t0 + 20) = y; S32(t0 + 24) = z; S32(t0 + 28) = 0;
         }
     } else {
         *(volatile uint64_t *)(uintptr_t)tg = nl | (0x4000ull << 32) | (prim << 47) | (0x30000000ull << 32);
         *(volatile uint64_t *)(uintptr_t)(tg + 8) = 0x412;
-        uint32_t t0 = S32(GP_CUR) + 16;
-        S32(0x00873DD4u) = tg;
-        S32(GP_CUR) = t0;
-        if ((int32_t)a2 <= 0) return v0;
-        for (int32_t i = 0; i < (int32_t)a2; i++, a1 += 20) {
-            const uint32_t c = S32(a1 + 8);
-            S32(t0) = S32(a1 + 12);
-            S32(S32(GP_CUR) + 4) = S32(a1 + 16);
-            S32(S32(GP_CUR) + 8) = 0x3F800000u;
-            S32(S32(GP_CUR) + 16) = ((c >> 24) + 1) >> 1;
-            S32(S32(GP_CUR) + 20) = (((c >> 16) & 0xFF) + 1) >> 1;
-            S32(S32(GP_CUR) + 24) = (((c >> 8) & 0xFF) + 1) >> 1;
-            S32(S32(GP_CUR) + 28) = ((c & 0xFF) + 1) >> 1;
-            const uint32_t x = gf_gp_xy(0x0089C7B0u, a1);
-            S32(S32(GP_CUR) + 32) = x;
-            const uint32_t y = gf_gp_xy(0x0089C7B8u, a1 + 4);
-            S32(S32(GP_CUR) + 36) = y;
-            S32(S32(GP_CUR) + 40) = z;
-            S32(S32(GP_CUR) + 44) = 0;
-            t0 = S32(GP_CUR) + 48;
-            S32(GP_CUR) = t0;
+        for (int32_t i = 0; i < (int32_t)a2; i++, a1 += 20, t0 += 48) {
+            const uint32_t c = S32(a1 + 8), s = S32(a1 + 12), t = S32(a1 + 16);
+            if (c != last) {
+                last = c;
+                c0 = ((c >> 24) + 1) >> 1; c1 = (((c >> 16) & 0xFF) + 1) >> 1; c2 = (((c >> 8) & 0xFF) + 1) >> 1; c3 = ((c & 0xFF) + 1) >> 1;
+            }
+            const uint32_t x = gf_cvt_u(ox + F32M(a1) * sx), y = gf_cvt_u(oy + F32M(a1 + 4) * sy);
+            S32(t0) = s; S32(t0 + 4) = t; S32(t0 + 8) = 0x3F800000u;
+            S32(t0 + 16) = c0; S32(t0 + 20) = c1; S32(t0 + 24) = c2; S32(t0 + 28) = c3;
+            S32(t0 + 32) = x; S32(t0 + 36) = y; S32(t0 + 40) = z; S32(t0 + 44) = 0;
         }
     }
+    S32(GP_CUR) = t0;
     return v0;
 }
 

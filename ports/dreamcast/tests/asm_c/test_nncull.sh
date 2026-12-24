@@ -1,6 +1,6 @@
 #!/bin/sh
 # Host check of the NN view culling native exact replacements (src/platform/dc_nncull.c) against the original binary:
-# 0x516C70, 0x5160C0, 0x5157C0, 0x516800, 0x5165D0 and their leaves = tools/bin2asm.py + tools/mips2c.py of SLUS_218.46
+# 0x516C70, 0x5160C0, 0x5157C0, 0x516800, 0x5165D0, 0x5169E0, 0x5325B0 and their leaves = tools/bin2asm.py + tools/mips2c.py of SLUS_218.46
 # (needs ../../orig and the rabbitizer venv, as gamelink), run side by side with the native code (test_nncull.cpp).
 # Negative controls must FAIL.  usage (from ports/dreamcast): sh tests/asm_c/test_nncull.sh   (KEEP=1 keeps the dir)
 set -e
@@ -11,10 +11,11 @@ mkdir -p build; T=$(mktemp -d build/test_nncull.XXXXXX); [ -n "$KEEP" ] || trap 
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['00516C70', '005160C0', '005157C0', '00516800', '005165D0']
+todo = ['00516C70', '005160C0', '005157C0', '00516800', '005165D0', '005169E0', '005325B0']
+stub = {'0051A0B0', '00519A10', '00519BD0', '00519D90', '00518450', '00518310', '005184C0'}   # in the harness
 while todo:
     a = todo.pop()
-    if a in seen: continue
+    if a in seen or a in stub: continue
     seen.add(a)
     src = subprocess.run([sys.executable, 'tools/bin2asm.py', a], capture_output=True, text=True, check=True).stdout
     open(f'{T}/a_{a}.cpp', 'w').write(src)
@@ -59,3 +60,12 @@ neg "draw distance without the radius" 's/NC_DIST_A + (NC_DIST_B + 1.0f) \* r/NC
 neg "draw distance along the view axis" 's/return p.x \* p.x + p.y \* p.y + p.z \* p.z/return p.z * p.z/'
 neg "draw distance without the lens" 's/if (p11 > NC_DIST_P11) lim/if (0) lim/'
 neg "draw distance in a parallel projection" 's/ \&\& NC_W(NC_MODE) != 1 \&\& nc_past/ \&\& nc_past/'
+neg "object: skip flags" 's/(NC_W(t) \& 0xB) != 0xB/(NC_W(t) \& 0x3) != 0x3/'
+neg "object: rotation order" 's/if (k == 0x400) func_00519D90/if (k == 0x800) func_00519D90/'
+neg "object: zero radius" 's/    if (0.0f == sc) return 0;/    ;/'
+neg "object: outside bit" 's/return (r \& 0x10 ? r | 1 : r) \& 3;/return r \& 3;/'
+neg "scale kept too long" 's/^    if (d) {.*$/    if (d \&\& !key[0]) {/'
+neg "nodes: scale of the first one only" 's/if (!i \&\& a3) scale/if (a3) scale/'
+neg "nodes: centre sum order" 's/(sy \* y + sx \* x + sz \* z)/(sx * x + sz * z + sy * y)/'
+neg "nodes: flag order" 's/if (f \& 8) m = a2 \& ~15u;/if ((f \& 8) \&\& !(f \& 0x40)) m = a2 \& ~15u;/'
+neg "nodes: bind matrix kind" 's/if (f \& 0x80) func_00518450/if (f \& 0x100) func_00518450/'
