@@ -13,6 +13,7 @@
 #ifndef TA_STUB_CH
 #define TA_STUB_CH 8
 #endif
+uint32_t ta_less[3], ta_farn[3], ta_cnt[3], *ta_wp[3]; uint16_t ta_farr[3][128][2];   /* dc_strip.c ta_far (pvr_ta.h) */
 #define CH TA_STUB_CH                    /* entries per pool chunk (gs_pvr.c: 128) */
 #ifndef TA_STUB_POOL
 #define TA_STUB_POOL (1u << 20)
@@ -52,7 +53,7 @@ static void init(void) {
 }
 static uint32_t *chunk_end(uint32_t *d) { const uint32_t e = (uint32_t)(d - pool) / 8; return pool + 8 * ((e / CH + 1) * CH); }
 static void fill(dc_vu1_ta_t *k) {
-    static uint32_t less; k->less = &less; k->vs = 28;
+    k->less = ta_less; k->vs = 28;
     k->kx = 1.0f / 16.0f; k->ky = (480.0f / 448.0f) / 16.0f; k->ofx = 16.0f * (2048.0f - 320.0f); k->ofy = 16.0f * (2048.0f - 224.0f);
     k->ua = 1.0f; k->ub = 0.0f; k->va = 1.0f; k->vb = 0.0f; k->fu0 = 0.0f; k->fv0 = 0.0f;
     k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0;
@@ -60,7 +61,7 @@ static void fill(dc_vu1_ta_t *k) {
     k->zsub = 1000.0f; k->zmul = 0x1p-23f;
 #endif
     k->flat = 0;
-    { static uint32_t less; k->less = &less; k->vs = 28; }
+    k->less = ta_less; k->vs = 28;
 #ifdef STUB_PT
     k->alut = alut;
 #else

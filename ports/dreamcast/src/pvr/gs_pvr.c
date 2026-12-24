@@ -4169,10 +4169,30 @@ static inline int strip_back(const uint32_t *p, uint32_t i, uint32_t mode) {
     const float d = (v[9] - v[1]) * (v[18] - v[2]) - (v[17] - v[1]) * (v[10] - v[2]);
     return (mode ^ i) & 1 ? d > 0.0f : d < 0.0f;
 }
+/* The far entries' ranges (pvr_ta.h ta_far) follow the kept entries [a, t) to w: read at fr, written back at fw. One without kept entries goes; one
+ * that would need more room than was read is given up (its entries are read). */
+static uint32_t far_r, far_w, far_s, far_e;   /* far_s, far_e: the range being moved (0: none) */
+static __attribute__((noinline)) void far_move(int l, uint32_t w, uint32_t a, uint32_t t) {
+    uint16_t (*const r)[2] = ta_farr[l];
+    for (;; far_e = 0) {
+        if (!far_e) {
+            if (far_r == ta_farn[l]) return;
+            far_s = r[far_r][0]; far_e = r[far_r++][1];
+        }
+        if (far_s >= t) return;
+        const uint32_t s = far_s > a ? far_s : a, e = far_e < t ? far_e : t, d = a - w;
+        if (s < e) {
+            if (far_w && r[far_w - 1][1] == s - d) r[far_w - 1][1] = (uint16_t)(e - d);
+            else if (far_w < far_r) { r[far_w][0] = (uint16_t)(s - d); r[far_w++][1] = (uint16_t)(e - d); }
+        }
+        if (far_e > t) return;
+    }
+}
 static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t ph) {
     const float fw = (float)pw, fh = (float)ph;
     const int hx = (int)(pw << 16 | 1), hy = (int)(ph << 16 | 1);
-#define MOVE(to) do { const uint32_t t_ = (to); if (t_ > a) { if (w != a) ta_shift(l, w, a, t_ - a); w += t_ - a; } } while (0)
+#define MOVE(to) do { const uint32_t t_ = (to); if (t_ > a) { if (w != a) ta_shift(l, w, a, t_ - a); if (ta_farn[l]) far_move(l, w, a, t_); w += t_ - a; } } while (0)
+    far_r = far_w = far_e = 0;
     uint32_t b = 0, vs = 28, un = 0, sv = 0, cu = 0;                     /* units, stored vertices under the header */
     for (uint32_t j = 0; j < ns; j++) {
         const uint32_t e = sg[j].e[l];
@@ -4229,6 +4249,7 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
         sg[j].e[l] = w;
     }
 #undef MOVE
+    ta_farn[l] = far_w;
     return b + vs * sv + 12 * un;
 }
 #define OPB_LIM_MIN (TA_NCHUNKS / 4u)
