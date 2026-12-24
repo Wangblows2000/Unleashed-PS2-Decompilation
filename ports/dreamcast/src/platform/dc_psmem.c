@@ -33,6 +33,10 @@ uint32_t dc_psheap_end(void) { return DC_PSMEM_HI + dc_psheap_mb * (1u << 20) + 
  * 64 KiB more for the pool (1 frame) and ~4 KiB less .text. */
 void fs_iso9660_init(void) { }
 void fs_iso9660_shutdown(void) { }
+/* fs_vmu (/vmu) likewise: the memory card emulation reads and writes blocks itself (src/vmu/vmu_fs.c on vmu_block_read /
+ * write). It was the only user of vmufs_write, whose time stamps link newlib's localtime, tzset and siscanf (10 KB of .text) */
+int fs_vmu_init(void) { return 0; }
+int fs_vmu_shutdown(void) { return 0; }
 
 /* KOS heap left for platform code after the PS2 heap is carved out. Measured (WD line, 2026-12-07): ~300 KiB of
  * non-window KOS heap in use at the first game frames; 1 MiB keeps headroom for thread stacks / file buffers. */
@@ -75,11 +79,14 @@ void fs_iso9660_shutdown(void) { }
  * "arena free 1 KiB") and every later allocation that did not fit a free fragment spilled (~100/s at night). Two
  * errors: the free count included the 64 KiB kernel stack below _arch_mem_top that sbrk never hands out
  * (dc_psmem_kos_free now excludes it: the real reserve was 256, then 224 KiB), and the demand after psmem init is
- * ~450 KiB (g57: 551 KiB usable peak at 640, minus the i23 / i15 stack cuts). Release 512 KiB (usable), dev 1152;
- * kosspill still covers peaks. -D overrides it for budget experiments. */
+ * ~450 KiB (g57: 551 KiB usable peak at 640, minus the i23 / i15 stack cuts). 512 KiB then.
+ * hw-pin (2026-12-24): the pool takes whole 64 KiB frames, so the low-water is reserve - demand + (free before mod 64): any
+ * change of the image size moved it by up to 63 KiB, and c18q (remainder 0) was left with 18 KiB in story_pause, a demand of
+ * 494. Release 560 KiB: 66 KiB at worst; what the image loses or gains goes to or from the pool (Makefile END_LIMIT keeps its
+ * 11,456 KiB). dev 1152; kosspill still covers peaks. -D overrides it for budget experiments. */
 #ifndef PSHEAP_RESERVE_ANON
 #ifdef DC_RELEASE
-#define PSHEAP_RESERVE_ANON (512u << 10)
+#define PSHEAP_RESERVE_ANON (560u << 10)
 #else   /* dev profile: showcase, self-tests, profiler and diagnostics take KOS heap too. 896 KiB starved the IOP sound
          * buffer (192 KiB SDR VoiceTrans staging, "is not IOP memory"), so stage loads waited forever (b37-b38). */
 #define PSHEAP_RESERVE_ANON (1152u << 10)

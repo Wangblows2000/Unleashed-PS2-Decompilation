@@ -380,7 +380,7 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 # objects, so the second link converges; a second miss fails the build and removes the ELF.
 build/pinned.txt: src/mem/pinned.txt
 	cp src/mem/pinned.txt $@
-COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt --textorder src/gametext/text_order.txt --gametext $(GAMETEXT)
+COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt --textorder src/gametext/text_order.txt --gametext $(GAMETEXT) --sections build/native_secs.txt --hole build/hole.txt
 PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned_ps2.pkl --report build/pinned.tsv --verify
 # hot set actually used: src/mem/hot.txt minus src/mem/demote.txt (boot-only resident code, docs/MEMORY_FIT.md section 17)
 build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
@@ -395,10 +395,19 @@ build/file_order.inc: src/mem/file_order.txt tools/file_order.py
 	python3 tools/file_order.py $< $@
 build/obj/mem/dc_fileorder.o: build/file_order.inc
 
-build/cold.ld build/cold.objs &: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
+# sizes of the native functions and objects for text_order.txt's fixed slots; written only when one changed, so an edit that
+# keeps them does not make the split again
+build/native_secs.txt: $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/wide_ind.o tools/place.py
+	python3 tools/place.py secs $@ $(filter %.o %.a,$^) $(KOS_BASE)/lib/dreamcast/libkallisti.a $(wildcard $(shell sh-elf-gcc -m4-single -ml -print-file-name=libc.a))
+build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
-COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"
+comma := ,
+# highest _end of a release game ELF: a merge that passes it fails here instead of in play (docs/MEMORY_FIT.md "KOS heap"); a build with a dev option (below) only prints it
+END_LIMIT = 8c287000
+PLACECHECK = python3 tools/place.py check $@ build/cold.placed $(1) $(if $(filter 1,$(PROF) $(DIAG) $(BENCH) $(HEAPLOG) $(VU1PROF) $(DEVHEAP) $(DBGRING) $(SQCHECK) $(FPUDETECT)),,$(END_LIMIT))
+# cold.hot.ld (.hotdata: the placed .data / .rodata objects) as the script in front, the KOS script with .cold as the default one
+COLD_LDF = KOS_LDFLAGS="$(subst -T$(KOS_BASE)/utils/ldscripts/shlelf.xc,-Wl$(comma)-dT$(comma)$(abspath build/cold.ld) -Wl$(comma)-T$(comma)$(abspath build/cold.hot.ld),$(KOS_LDFLAGS))"
 # The link keeps the relocations in the ELF (--emit-relocs; not in 1ST_READ.BIN or COLD.BIN): PINCHECK follows the SH-4
 # references of pinned functions through them (a word scan would match float constants in the .cold range)
 EMIT_RELOCS = -Wl,--emit-relocs
@@ -406,11 +415,12 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/entry_amb.py tools/cold_head_check.py tools/movca_order.py | build/coldlz   # GAME_WRAPS
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/entry_amb.py tools/cold_head_check.py tools/movca_order.py | build/coldlz   # GAME_WRAPS
 	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not)
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
+	$(call PLACECHECK,build/hole.txt) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(call PLACECHECK,-); } || { rm -f $@; false; }   # the listed functions and objects lie at their cache indexes; the padding of .bss is used; _end below END_LIMIT
 	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
 	python3 tools/cold_head_check.py $@ || { rm -f $@; false; }   # play..load tiers inside the pinned VRAM head (dc_cold.c L2_HEAD)
 	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \

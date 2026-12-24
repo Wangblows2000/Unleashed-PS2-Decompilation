@@ -3,7 +3,7 @@
 in a .cold output section at VMA 0x40000000 (demand-paged from disc by src/mem/dc_cold.c).
 
 usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR ...] [--keep NAMES.txt ...] [--order ORDER.txt]
-                    [--sizes OUT.tsv] [--pinned PINNED.txt | --no-pinned] [--textorder ORDER.txt --gametext BEGIN.o END.o]
+                    [--sizes OUT.tsv] [--pinned PINNED.txt | --no-pinned] [--textorder ORDER.txt --gametext BEGIN.o END.o --sections SECS.txt --hole HOLE.txt]
   OBJS_LIST  game objects (gamelink objs.list): candidates for .cold
   --objdir   more candidate objects (e.g. build/obj/vu1: function-sections, split per .text.<fn> section)
   HOT.txt    function names that must stay resident (covreport.py --hot output, one per line)
@@ -19,8 +19,11 @@ usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR .
              Native functions (.text.<name>) come first in .text, then BEGIN.o, the listed resident game
              objects, the other resident game objects (objs.list order), END.o; everything else follows in link order.
              "bss:" names are .bss objects, placed first in .bss (operand cache); "FILE.o:NAME" is a static of that object.
-             Each listed item starts on a 32-byte line, "@HEX" = at that section offset unless the items before reach
-             past it; "+NAME" follows the item before it without alignment. A name that no longer exists places nothing.
+             "data:" names are .data / .rodata objects, placed in .hotdata right below .bss (OUT.hot.ld; "@" = operand cache index).
+             "@HEX" = at that section offset, always: an item larger than its slot (sizes: --sections, tools/place.py secs)
+             goes behind the list and the ones after it stay (other functions / objects fill the slot); "+NAME" follows the item before it without alignment.
+             HOLE.txt: bytes of unlisted .bss to put into the padding in front of .hotdata (.bss starts on 16 KiB).
+             A name that no longer exists leaves its slot empty. OUT.placed is what tools/place.py check wants of the link.
   Resident besides HOT and --pinned: the objects defining the targets of HOT names that are link-script aliases
   (gamelink syms.ld next to OBJS_LIST), and the link's definition of each C++ runtime weak symbol (RESIDENT_WEAK).
   --pinned   never-paged set (tests/mem/pinned.py: interrupt handlers + code that may run with interrupts masked);
@@ -99,47 +102,137 @@ def text_sections(f):
             secs.append((p[1], int(p[5], 16)))
     return secs
 
-def text_order(src, order_f, gametext, resident, defs, q):
-    """the .text and .bss statements of the KOS script with the listed functions / objects in front (see --textorder)"""
-    names = [l.split('#')[0].strip() for l in open(order_f)]
+def native_sections(f):
+    """(object, section) -> (size, alignment) and section -> [object] of tools/place.py secs"""
+    size, where, lib, twice = {}, {}, set(), set()
+    for l in open(f):
+        o, sec, z, al = l.split('\t')
+        if o.startswith('lib:'):                                                  # a library's object: under its own name too, unless ours has it
+            if (o[4:], sec) not in size: size[o[4:], sec] = (int(z, 16), int(al)); lib.add((o[4:], sec)); where.setdefault(sec, []).append(o[4:])
+            continue
+        if (o, sec) in size and (o, sec) not in lib: twice.add((o, sec)); continue
+        size[o, sec] = (int(z, 16), int(al)); lib.discard((o, sec)); where.setdefault(sec, []).append(o)
+    return size, where, lib | twice                                              # lib: not for filling gaps
+
+def text_order(src, order_f, gametext, resident, defs, q, secs_f, hot_ld, placed_f, hole_f):
+    """the .text and .bss statements of the KOS script with the listed functions / objects in front, the script of the
+    listed .data / .rodata objects (hot_ld) and the list tools/place.py check compares the link with (see --textorder)"""
     own = {}
     for f in resident:
         for n, _ in defs.get(f, []): own.setdefault(n, f)
-    native, game, bss, done = [], [], [], set()
-    at = lambda off: '. = MAX(ALIGN(32), 0x%s);' % off if off else '. = ALIGN(32);'      # section offset kept when the items before fit
-    for n in names:
-        n, _, off = n.partition(' @')
+    size, where, lib = native_sections(secs_f) if secs_f else ({}, {}, set())
+    KIND = {'t': ('.text.',), 'b': ('.bss.',), 'd': ('.data.rel.ro.local.', '.data.rel.ro.', '.data.', '.rodata.')}
+    def find(k, o, n):
+        """(object or '', section, (size, alignment) or None) of a listed name; a static NAME.5 is also found as NAME.7"""
+        for pre in KIND[k]:
+            for ob in ([o] if o else where.get(pre + n, [])[:1]):
+                if (ob, pre + n) in size: return o, pre + n, size[ob, pre + n]
+        m = re.match(r'(.+)\.\d+$', n)
+        if o and m:
+            c = [s for (ob, s) in size if ob == o and any(re.match(re.escape(pre + m.group(1)) + r'\.\d+$', s) for pre in KIND[k])]
+            if len(c) == 1: return o, c[0], size[o, c[0]]
+        return o, KIND[k][0] + n, None
+    items = {'t': [], 'g': [], 'b': [], 'd': []}; done = set(); last = None       # item: [offset, name, statement, size, [(statement, size, alignment) of the "+" lines]]
+    late = []                                                                      # behind everything: no slot any more
+    for n in (l.split('#')[0].strip() for l in open(order_f)):
+        n, _, off = n.partition(' @'); fill = n[:1] == '+'; n = n[1:] if fill else n
         if not n: continue
-        if n[0] == '+':                                                          # fills the alignment gap of the item before
-            o, _, n = n[1:].rpartition('.o:'); native.append((None, '    *%s(.text.%s)' % (o + '.o' if o else '', n))); continue
-        f = own.get('_' + n)
-        if f:
-            if f not in done: done.add(f); game.append((off, f))
+        k = 'b' if n.startswith('bss:') else 'd' if n.startswith('data:') else 't'
+        o, _, base = n[{'b': 4, 'd': 5, 't': 0}[k]:].rpartition('.o:'); o = o + '.o' if o else ''
+        if k == 't' and '_' + n in own and not fill:
+            f = own['_' + n]
+            if f not in done: done.add(f); last = [int(off, 16), n, '    %s(.text)' % q(f), f, [], n]; items['g'].append(last)
             continue
-        dst, sec = (bss, '.bss.') if n.startswith('bss:') else (native, '.text.')
-        o, _, n = (n[4:] if dst is bss else n).rpartition('.o:')
+        o, sec, z = find(k, o, base); st = '    *%s(%s)' % (o, sec)
+        if k == 'd' and size and not z: sys.exit('coldsplit: %s: %s is in no object (renamed or gone?): correct or drop its line' % (order_f, n))
+        if fill: last[4].append((st,) + (z or (28, 4)) + ((o + ':' if o else '') + base,)); continue
         # listed behind the first game object and none itself: a translated function since replaced by a native one. Its
         # offset lies among the game objects; kept, it would leave everything in between empty (17 KiB in one case)
-        if dst is native and game: off = '' if off else off
-        dst.append((off, '    *%s(%s%s)' % (o + '.o' if o else '', sec, n)))      # a static: only in the object of that name
-    out = ['    /* coldsplit.py --textorder: %d native functions, %d game objects */' % (len(native), len(game)),
-           '    *_kos_startup.o(.text .text.*)']                        # _start: 1ST_READ.BIN is entered at its first byte
-    for off, n in native: out += [n] if off is None else ['    ' + at(off), n]
-    out += ['    . = ALIGN(32);', '    %s(.text .text.*)' % q(gametext[0])]
-    for off, f in game: out += ['    ' + at(off), '    %s(.text)' % q(f)]
-    out += ['    %s(.text)' % q(f) for f in resident if f not in done]
-    out += ['    %s(.text .text.*)' % q(gametext[1])]
+        last = [int(off, 16) if off else None, n, st, z[0] if z else None, [], (o + ':' if o else '') + next(sec[len(p):] for p in KIND[k] if sec.startswith(p))]
+        if k == 't' and items['g'] or not off: late.append(last)
+        else: items[k].append(last)
+    z = text_info([i[3] for i in items['g']])
+    for i in items['g']: i[3] = sum(s for s, _ in z.get(i[3], {}).values())
+    # An item keeps its offset whatever happens to the ones in front: one that outgrew its slot goes behind the list (first
+    # its small "+" functions, then itself). Before, every item behind it moved: 359 of 457 were off by up to 4.5 KiB
+    out = []; gone = []
+    first_g = items['g'][0][0] - 32 if items['g'] else None                       # 32: the marker BEGIN.o
+    for k in 'tgbd':
+        l = items[k]; keep = []
+        for a, b in zip(l, l[1:]):
+            if b[0] <= a[0]: sys.exit('coldsplit: %s: %s @%x is not behind %s @%x' % (order_f, b[1], b[0], a[1], a[0]))
+        for x, i in enumerate(l):
+            end = l[x + 1][0] if x + 1 < len(l) else {'t': first_g, 'd': 0x4000}.get(k)
+            if end is not None and i[3] is not None and i[0] + i[3] > end:
+                if k == 'd': sys.exit('coldsplit: %s: %s has %d bytes now, its slot @%x has %d: give it more room there (tools/prof/order_text.py --data)' % (order_f, i[1], i[3], i[0], end - i[0]))
+                gone.append('%s %d>%d' % (i[1], i[3], end - i[0])); late += [i] if k in 't' else []; continue
+            pos = i[0] + (i[3] or 0); f = []; at = []
+            for st, sz, al, key in i[4]:
+                p = -(-pos // al) * al
+                if end is None or p + sz <= end: f.append(st); pos = p + sz; at.append((key, p, sz))
+                elif k == 'd': sys.exit('coldsplit: %s: the objects packed behind %s @%x do not fit in front of @%x' % (order_f, i[1], i[0], end))
+            i[4] = f; i += [pos, at]; keep.append(i)
+        items[k] = keep
+    # What a slot left empty (its item outgrew it, or is gone) is filled again, or the memory is lost: with the functions that lost
+    # their slots, then with unlisted ones, the largest that fits first; .bss likewise; between the game objects only game objects
+    used = {i[2].strip() for v in items.values() for i in v} | {st.strip() for v in items.values() for i in v for st in i[4]}
+    names = {u.split('(')[1][:-1] for u in used if u.startswith('*(')}
+    def spare(pre): return [('    *%s(%s)' % t, z, al) for t, (z, al) in size.items() if t[1].startswith(pre) and t not in lib and z >= 32 and al <= 32
+                            and '*%s(%s)' % t not in used and t[1] not in names and not re.match(r'vu[01]_gen|dc_gametext|dc_psmem', t[0])]
+    lost = [(i[2], i[3], 32) for i in late if i[3]]; st_lost = {c[0].strip() for c in lost}
+    g = [f for f in resident if '%s(.text)' % q(f) not in used] if items['g'] else []; z = text_info(g); filled = 0
+    for k, cand in (('t', lost), ('t', [c for c in spare('.text.') if c[0].strip() not in st_lost]), ('b', spare('.bss.')),
+                    ('g', [('    %s(.text)' % q(f), sum(s for s, _ in z[f].values()), max(al for _, al in z[f].values())) for f in g if z.get(f) and len(z[f]) == 1])):
+        cand.sort(key=lambda c: (-c[1], c[0]))
+        for i, end in sorted(((i, n[0]) for i, n in zip(items[k], items[k][1:]) if i[3]), key=lambda x: x[0][6] - x[1]):
+            if end - i[6] < 96: break                                              # a free line or two behind an item stays
+            for c in cand[:]:
+                x = -(-i[6] // c[2]) * c[2]
+                if c[1] and x + c[1] <= end: cand.remove(c); used.add(c[0].strip()); i[4] += ['    . = ALIGN(%d);' % c[2], c[0]]; i[6] = x + c[1]; filled += c[1]
+                if end - i[6] < 32: break
+    late = [i for i in late if i[2].strip() not in used]
+    dst = {k: [s for i in items[k] for s in ['    . = 0x%x;' % i[0], i[2]] + i[4]] for k in items}
+    text = ['    /* coldsplit.py --textorder: %d native functions, %d game objects */' % (len(items['t']), len(items['g'])),
+            '    *_kos_startup.o(.text .text.*)'] + dst['t']                       # _start: 1ST_READ.BIN is entered at its first byte
+    text += ['    . = ALIGN(32);', '    %s(.text .text.*)' % q(gametext[0])] + dst['g']
+    text += [s for s in ('    %s(.text)' % q(f) for f in resident) if s.strip() not in used]
+    text += ['    %s(.text .text.*)' % q(gametext[1])] + [s for i in late for s in ('    . = ALIGN(32);', i[2])]
     # .text grows by the alignment of the listed functions; the script's empty .sub0-.sub9 (unused I-cache-sized overlays)
     # align the end of .text to 8 KiB: that padding goes instead
     ic = 'ICACHE_SIZE = 0x2000 ;'
     if src.count(ic) != 1: sys.exit('coldsplit: --textorder: the linker script has no ' + ic)
     src = src.replace(ic, 'ICACHE_SIZE = 32 ;')
-    for st, new in (('    *(.text .stub .text.* .gnu.linkonce.t.*)\n', out),
+    for st, new in (('    *(.text .stub .text.* .gnu.linkonce.t.*)\n', text),
                     # the page-aligned objects first (16 KiB scratchpad, 4 KiB text page): no padding in front of them
-                    ('   *(.dynbss)\n', ['    *dc_psmem.o(.bss.spr*)', '    *dc_psmem.o(.bss.text_page_data)'] + [l for off, b in bss for l in ('    ' + at(off), b)])):
+                    ('   *(.dynbss)\n', ['    *dc_psmem.o(.bss.spr*)', '    *dc_psmem.o(.bss.text_page_data)'] + dst['b'])):
         if src.count(st) != 1: sys.exit('coldsplit: --textorder: the linker script has no single statement ' + st.strip())
         src = src.replace(st, '\n'.join(new) + '\n' + st)
-    print('coldsplit: --textorder: %d native functions, %d game objects, %d .bss objects placed' % (len(native), len(game), len(bss)))
+    # .hotdata: the listed .data / .rodata objects between .got and .bss, ending on the 16 KiB boundary where .bss starts
+    # (dc_psmem.c's scratchpad aligns it). "@" = operand cache index, so it holds for every size of .text, .rodata and
+    # .data; the gap in front is the padding .bss had in front of it. A script of its own with INSERT (-T, the KOS script
+    # as -dT): its patterns are matched before the general *(.data.*) and *(.rodata.*)
+    lo = items['d'][0][0] if items['d'] else 0x4000
+    # .holebss: unlisted .bss objects (as zeroes in the image) in the padding in front of it, as many bytes as HOLE.txt says:
+    # tools/place.py check measures what the link left free and, more than 2 KiB, writes the number that fits (exit 3: again)
+    want = int(open(hole_f).read()) if hole_f and os.path.exists(hole_f) else 0; hole = []; pos = 4
+    for (ob, sec), (sz, al) in sorted(size.items(), key=lambda t: (-t[1][0], t[0])):
+        st = '*%s(%s)' % (ob, sec)
+        if not sec.startswith('.bss.') or (ob, sec) in lib or sz < 32 or al > 32 or st in used or sec in names or ob == 'dc_psmem.o': continue
+        x = -(-pos // al) * al
+        if x + sz <= want: hole.append('    ' + st); pos = x + sz
+    with open(hot_ld, 'w') as f:
+        if hole: f.write('/* %d .bss objects in the padding of .bss: %d of %d bytes */\nSECTIONS\n{\n  .holebss :\n  {\n    LONG(0)\n%s\n  }\n}\nINSERT AFTER .got;\n' % (len(hole), pos, want, '\n'.join(hole)))
+        f.write('/* coldsplit.py --textorder: %d .data / .rodata objects */\nSECTIONS\n{\n  .hotdata (ALIGN(. + 0x%x, 0x4000) - 0x%x) :\n  {\n' % (len(items['d']), 0x4000 - lo, 0x4000 - lo))
+        for i in items['d']: f.write('\n'.join(['    . = 0x%x;' % (i[0] - lo), i[2]] + i[4]) + '\n')
+        f.write('    . = 0x%x;\n  }\n}\nINSERT AFTER .%s;\n' % (0x4000 - lo, 'holebss' if hole else 'got'))
+    with open(placed_f, 'w') as f:
+        for g in gone: f.write('x %s\n' % g.replace('>', '/'))
+        for k in 'tgbd':
+            for i in items[k]:
+                f.write('%s %s %x %s\n' % (k, i[5], i[0], '-' if i[3] is None else i[3]))
+                for n, p, z in i[7] if k in 'bd' else []: f.write('%s %s %x %s\n' % (k, n, p, z))     # the small ones packed behind it
+    print('coldsplit: --textorder: %d native functions, %d game objects, %d .bss, %d data objects placed; %d bytes in empty slots; %d outgrew theirs%s'
+          % (len(items['t']), len(items['g']), len(items['b']), len(items['d']), filled, len(gone), ': ' + ', '.join(gone) if gone else ''))
     return src
 
 def main():
@@ -153,6 +246,7 @@ def main():
     objdirs = opt('--objdir', True); keeps = opt('--keep', True); sizes_out = opt('--sizes')
     order_f = opt('--order')
     textorder = opt('--textorder')
+    secs_f = opt('--sections'); hole_f = opt('--hole')
     gametext = None
     if '--gametext' in a: i = a.index('--gametext'); gametext = a[i + 1:i + 3]; del a[i:i + 3]
     nopin = '--no-pinned' in a
@@ -318,7 +412,7 @@ def main():
     anchor = '. = LOAD_OFFSET;\n'
     i = src.index(anchor) + len(anchor)
     if textorder:
-        src = text_order(src, textorder, gametext, [f for f in files if f not in link], defs, q)
+        src = text_order(src, textorder, gametext, [f for f in files if f not in link], defs, q, secs_f, out_ld[:-3] + '.hot.ld', out_ld[:-3] + '.placed', hole_f)
         i = src.index(anchor) + len(anchor)
     open(out_ld + '.tmp', 'w').write(src[:i] + '\n'.join(body) + '\n' + src[i:]); os.replace(out_ld + '.tmp', out_ld)
     print('coldsplit: hot %d bytes, cold %d bytes (%d objects in %d farm segments, %d sections) -> %s, %s (%d links rewritten)'

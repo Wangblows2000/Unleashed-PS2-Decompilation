@@ -825,10 +825,12 @@ NI uint32_t env_rows(const dc_vu1_t *v, const float *const rb, const uint32_t se
 }
 /* the resume address of the programs with two layers: 641dc91d, 44c00b88 (environment map), 7600187b, e06fa48a (uv matrix) */
 #define SKIN_CONT(fam) (((fam) & 7) == DC_STRIP_SKIN1 ? 270 + ((fam) >> 4 & 1) : 296 + ((fam) >> 4 & 1))
+/* scratch of skin_run and skin_two: bone matrices for positions and normals, lights.  skin_two finds its own there when `kept` says so */
+static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), nl[3 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));
+static uint32_t kept;
 AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *r) {
     enum { ROOM = 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
-    static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), l[3 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));
     const uint32_t pc = v->tpc & 0x7FF, two = fam & (DC_STRIP_ENV | DC_STRIP_TWO), col = (fam & 7) >= DC_STRIP_SKINC2, first = two ? 2 : col ? 23 : 33,
         cont = two ? SKIN_CONT(fam) : col ? (fam & 7) == DC_STRIP_SKINC1 ? 120 : 141 : (fam & 7) == DC_STRIP_SKIN1 ? 170 : 196;
     int st = 0;
@@ -859,6 +861,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     if (st && !dc_vu1n_run_open(ro, st)) { if (gs_pvr_vu_low(ROOM)) ST(dc_strip_stats.r_room++); else ST(dc_strip_stats.r_state++); return 0; }
     if ((S.tgen != dc_vu1n_fb_gen) | (uint32_t)(S.zf != k->zf)) consts(k);
     dc_skin_k_t K = { S.k.fa, S.k.fb, 2.0f * S.k.ua, S.k.ub, 2.0f * S.k.va, S.k.vb, 0.0f, 0.0f, S.k.fogmask, S.k.x80, mb, 1.0f / 65535.0f, lb, v->mem[384].f, SL.L };
+    kept = 0;
     bones(S.M, K.rb, mb, set, 0);
     if (!col) {
         float L[16] __attribute__((aligned(8)));
@@ -909,8 +912,8 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             if (__builtin_expect(S.at != NULL, 0)) ptab(o, n);
             lc = dc_nm1_sk_col(s - 1);
         } else {
-            dc_skin_n(&K, r, l, n);
-            dc_skin_c(SL.C, l, o, n, co);
+            dc_skin_n(&K, r, nl, n);
+            dc_skin_c(SL.C, nl, o, n, co);
         }
         r += n; ne += n;
         if (__builtin_expect(cross, 0)) {
@@ -952,12 +955,11 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
 NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32_t nb, const uint32_t set, const dc_nm1_sk_t *r) {
     enum { MOST = 184 };                                          /* entries of a layer in one go: with the other one's and what stays unused 8 chunks (SLICE_V's reason) */
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
-    static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), l[3 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));
     const uint32_t pc = v->tpc & 0x7FF, cont = SKIN_CONT(fam), env = fam & DC_STRIP_ENV;
     if ((pc != 2) & (pc != cont)) { ST(dc_strip_stats.r_state++); return 0; }
     /* the second layer's colour matrix, uv matrix, alpha; which bones scale evenly.  kept: the last slice of the same mesh made these, S, SL, SE.b, mb and lb (skin_all: nothing came between) */
     static float C2[16] __attribute__((aligned(32))), M2[6], win[5];
-    static uint32_t a2, even, kept;
+    static uint32_t a2, even;
     const uint32_t had = kept;
     kept = 0;
     if (!had) {
@@ -1067,21 +1069,21 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             for (uint32_t j = n; j; j--, q += 8) out |= (0x45000000u - (q[0] & 0x7FFFFFFFu)) | (0x45000000u - (q[1] & 0x7FFFFFFFu));
             if (__builtin_expect(out >> 31, 0)) { ST(dc_strip_stats.r_near++); break; }
         }
-        if (env) dc_skin_n(&KE, r, l, n);
+        if (env) dc_skin_n(&KE, r, nl, n);
         else {
-            float *e = l;
+            float *e = nl;
             for (uint32_t j = 0; j < n; j++, e += 3) {
                 const int16_t *const w = (const int16_t *)r[j].uv; const float a = (float)w[0], b = (float)w[1];
                 e[0] = (a * m2[0] + m2[1]) + m2[4] * b; e[1] = (b * m2[2] + m2[3]) + m2[5] * a;
             }
         }
-        dc_skin_2(o2, o1, l, n, uv);
-        dc_skin_n(&K, r, l, n);
-        dc_skin_c(C2, l, o2, n, c2);
+        dc_skin_2(o2, o1, nl, n, uv);
+        dc_skin_n(&K, r, nl, n);
+        dc_skin_c(C2, nl, o2, n, c2);
         const uint32_t u = (ns[i] & 0x3FFFFFFu) | 1u << n;
         *k->less += less(u, n, k->vs);
         if (s1 > 0) {
-            dc_skin_c(SL.C, l, o1, n, c1);
+            dc_skin_c(SL.C, nl, o1, n, c1);
             *k1.less += less(u, n, k1.vs);
             if (__builtin_expect(x1, 0)) {
                 const uint32_t m = (uint32_t)(A.dend - A.d);
