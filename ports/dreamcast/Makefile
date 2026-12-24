@@ -80,6 +80,7 @@ build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-e
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
 build/obj/platform/dc_gamefast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee -fno-math-errno
+build/obj/platform/dc_proxy.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee -fno-math-errno   # the broadphase keys of dc_gamefast.c
 $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 	rm -rf build/third_party/sh4zam
 	kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -167,7 +168,7 @@ GAME_WRAPS += func_00508660
 # and the Werehog radar: its full-screen window mask and its parts scissored to the window (src/platform/dc_gspacket.c)
 GAME_WRAPS += func_004E4930 func_004E5E40
 # and the draw distance: far x 0.75 at the NN perspective matrix 0x521160, the NN clip/cull far 0x5290F0 and the camera fog 0xF62A0
-GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0 func_0029DF20
+GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0 func_0029DF20 func_00528C40 func_00521B10
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
 # game heap best-fit search + frees against a native free-list shadow (no header reads in the walk), heap inits drop
 # it: src/mem/dc_heapshadow.c (the frees go through dc_heaprel.c's wraps above)
@@ -220,7 +221,7 @@ GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287
 GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8F98
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
-GAME_WRAPS += func_0052AF30
+GAME_WRAPS += func_0052AF30 func_005246B0
 # 0x5242A0 / 0x52AAC0 the texture part of a material's packet, one native body (src/platform/dc_nntex.c, host test th-nntex)
 GAME_WRAPS += func_005242A0 func_0052AAC0
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
@@ -255,6 +256,14 @@ GAME_WRAPS += func_0060C890 func_0060CB60
 GAME_WRAPS += func_0060A860
 # 0x6093C0 the same update from float AABBs (quantise, then the three axes; b194p DR 1.2-1.4 % in the late windows)
 GAME_WRAPS += func_006093C0
+# moves of the player's proxy phantom that nothing sees (src/platform/dc_proxy.c, host test th-proxy): its position /
+# transform / broadphase move, a fixed body's repeated pose (th-setpose), and every function that could see where it is
+GAME_WRAPS += func_005DA130 func_005DAE10 func_005DAD30 func_005D1680
+GAME_WRAPS += func_0060C120 func_0060D270 func_0060D610 func_0060DED0 func_0060D930 func_0060EB50 func_0060F360 func_00611A70 func_0060F370
+GAME_WRAPS += func_0060F460 func_0060F490 func_0060FD70 func_0060D030 func_00614930 func_00614C00 func_00614E50 func_00610930 func_00610960
+GAME_WRAPS += func_00611570 func_00612FA0 func_0060C290 func_006146E0 func_00609090 func_005D9570 func_005D8A50 func_005D9AC0 func_005DAF10
+GAME_WRAPS += func_005DAEA0 func_005D9420 func_005D94C0 func_005D8B90 func_005D99C0 func_005D9BE0 func_005F0A80 func_005F1070 func_005F0BC0
+GAME_WRAPS += func_005F11D0 func_001FAF80 func_001FBF60 func_001EFD40
 # 0x289BA0 CSD cast tree draw walk (native recursion, no per-node stack-argument copy), 0x289F10 its per-cast step
 GAME_WRAPS += func_00289BA0 func_00289F10
 # 0x28D560 / 0x28D5D0 CSD node stack push / pop (the push's vector insert 0xD71D0 fast path native)
@@ -397,7 +406,9 @@ build/obj/mem/dc_fileorder.o: build/file_order.inc
 
 # sizes of the native functions and objects for text_order.txt's fixed slots; written only when one changed, so an edit that
 # keeps them does not make the split again
-build/native_secs.txt: $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/wide_ind.o tools/place.py
+build/game/wide_ind.o: build/game/stubs.o ;   # made by the rule of stubs.o
+# stubs.o last: a listed stub has a size too (unsized, two of them took 100 bytes of a slot of 64 and the link stopped)
+build/native_secs.txt: $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/wide_ind.o build/game/stubs.o tools/place.py Makefile
 	python3 tools/place.py secs $@ $(filter %.o %.a,$^) $(KOS_BASE)/lib/dreamcast/libkallisti.a $(wildcard $(shell sh-elf-gcc -m4-single -ml -print-file-name=libc.a))
 build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
 	$(COLDSPLIT)
@@ -510,6 +521,12 @@ th-eesched:
 # native game-function replacements (src/platform/dc_gamefast.c) == the translated originals (bin2asm + mips2c)
 th-gamefast:
 	sh tests/asm_c/test_gamefast.sh
+# noted moves of the player's proxy and the repeated pose of a fixed body (src/platform/dc_proxy.c) == the originals
+th-proxy:
+	sh tests/asm_c/test_proxy.sh
+th-setpose:
+	sh tests/asm_c/test_setpose.sh
+test-host: th-proxy th-setpose
 # pad button latch (src/platform/dc_padlatch.h): no tap between two reads is lost; negative controls
 th-padlatch:
 	sh tests/input/test_padlatch.sh

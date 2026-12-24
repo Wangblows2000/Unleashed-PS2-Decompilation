@@ -67,7 +67,17 @@ def translate(win, frm, to, td):
     return out
 
 
-def fill(order, elf, only=None):
+def sized(secs_f):
+    """names (NAME, FILE.o:NAME) -> section size of the native functions with a .text.NAME section in tools/place.py secs: anything else is a cold game function or
+    has no section of its own, coldsplit.py knows no size for it and it is not listed"""
+    r = {}
+    for l in open(secs_f):
+        o, x, z = l[4 if l.startswith('lib:') else 0:].split('\t')[:3]
+        if x.startswith('.text.'): r[o + ':' + x[6:]] = int(z, 16); r[x[6:]] = 0 if x[6:] in r else int(z, 16)      # NAME in two objects: unknown
+    return r
+
+
+def fill(order, elf, only=None, known=()):
     """"+NAME" lines: small native functions that are not listed, into the alignment gaps behind the native items"""
     lines = [l for l in open(order).read().splitlines() if l[:1] != '+' or l[:5] == '+bss:']; at = symbols(elf); lo, hi = sections(elf)['.text']
     key = lambda n, st: (st + '.o:' if st else '') + n
@@ -77,7 +87,7 @@ def fill(order, elf, only=None):
         if not lo + 0xE0 <= s < hi or gb <= s < ge: continue
         for z, n, st in v: size[key(n, st)] = z
         z, n, st = max(v)
-        if 0 < z <= 28 and (only is not None or len(v) == 1 and s & 15) and key(n, st) not in listed and not FIXED.match(n) and not PROF(n, st) and (only is None or key(n, st) in only): small.setdefault((z + 3) & ~3, []).append(key(n, st))
+        if 0 < z <= 28 and (only is not None or len(v) == 1 and s & 15) and key(n, st) not in listed and not FIXED.match(n) and not PROF(n, st) and key(n, st) in known and (only is None or key(n, st) in only): small.setdefault((z + 3) & ~3, []).append(key(n, st))
     out = []; used = 0
     for l in lines:
         out.append(l); n = l.split()[0] if l.strip() and l[0] != '#' else ''
@@ -214,27 +224,39 @@ def main():
     listed = {l.split()[0] for l in open(a.o) if l.strip()} if os.path.exists(a.o) else set()
     al = [not s & 31 for s, v in at.items() for _, n, st in v if (st + '.o:' if st else '') + n in listed]
     if a.check or a.keep or sum(al) < 0.8 * len(al) or not al: listed = set()                     # this ELF was not linked with the order file
-    units = []
+    at0 = {}; units = []; known = sized(a.sections); cold = []
+    def whole(s, z):
+        """a game object from its first byte: static functions in front of the listed one and behind it are placed with it"""
+        i = bisect.bisect_left(starts, s); j = i; e = s + z
+        loc = lambda k: gb < starts[k] < ge and max(at[starts[k]])[2] and max(at[starts[k]])[0]
+        while i > 0 and loc(i - 1) and starts[i] - starts[i - 1] - loc(i - 1) < 4: i -= 1
+        while j + 1 < len(starts) and loc(j + 1) and starts[j + 1] - e < 4: j += 1; e = starts[j] + loc(j)
+        # static functions between two objects belong to the one behind them (GCC writes a helper before its caller)
+        return starts[i], (s + z if j > i and j + 1 < len(starts) and starts[j + 1] - e < 4 else e) - starts[i]
     for s in ex:
         z, n, st = max(at[s], key=lambda t: (t[0], bool(re.match(r'func_|__wrap_', t[1])), t[1]))
         g = 2 if isb(s) else 1 if gb <= s < ge else 0
+        if g == 1 and st: continue                                             # placed with its object
         name = {0: '', 1: '', 2: 'bss:'}[g] + (st + '.o:' if st and g != 1 else '') + n
         if g == 0 and FIXED.match(n) or PROF(n, st): continue
+        if g == 0 and name not in known: cold.append((ex[s], name)); continue
         if name in listed and s & 31: print('order_text: %s is in the order file but was not placed: left out' % name); continue
-        if g != 2 or 32 <= z and n != 'text_page_data' and n[:3] != 'spr': units.append((s, z, name, g))      # small .bss variables stay packed with their object's others
-    units.sort(key=lambda u: (u[3], -ex[u[0]] / u[1]))
+        if g == 0: z = max(z, known[name])                                     # a section may hold more than its function (two soft doubles: 264, 160)
+        if g != 2 or 32 <= z and n != 'text_page_data' and n[:3] != 'spr': units.append((*(whole(s, z) if g == 1 else (s, z)), name, g)); at0[units[-1][0]] = s      # small .bss variables stay packed with their object's others
+    if cold and not a.check: print('order_text: %d functions without a size (cold game functions) not listed, %.2f %% of the references: %s' % (len(cold), 100 * sum(c for c, _ in cold) / sum(ex.values()), ' '.join(n for _, n in sorted(cold, reverse=True)[:12])))
+    units.sort(key=lambda u: (u[3], -ex[at0[u[0]]] / u[1]))
     # every placed item costs ~16 bytes of alignment: only those behind COVER of their group's references
     keep = []
     for k in (0, 1, 2):
-        us = sorted((u for u in units if u[3] == k), key=lambda u: -ex[u[0]]); tot = sum(ex[u[0]] for u in us); c = 0
+        us = sorted((u for u in units if u[3] == k), key=lambda u: -ex[at0[u[0]]]); tot = sum(ex[at0[u[0]]] for u in us); c = 0
         for u in us:
             if c >= tot * COVER[k]: break
-            c += ex[u[0]]; keep.append(u)
+            c += ex[at0[u[0]]]; keep.append(u)
     keep = {u[0] for u in keep}
     units = [u for u in units if u[0] in keep]
     if a.check or a.keep:                                                    # the items of the order file at their offsets
         off = {l.split()[0]: int(l.split('@')[1], 16) for l in open(a.o) if ' @' in l and l[0] not in '#+'}
-        units = sorted((s, max(z for z, _, _ in v), nm, 2 if isb(s) else 1 if gb <= s < ge else 0) for s, v in at.items() if lo <= s < hi or isb(s)
+        units = sorted((*(whole(s, max(z for z, _, _ in v)) if gb <= s < ge else (s, max(z for z, _, _ in v))), nm, 2 if isb(s) else 1 if gb <= s < ge else 0) for s, v in at.items() if lo <= s < hi or isb(s)
                        for nm in [next((k for k in (p + (st + '.o:' if st else '') + n for _, n, st in v for p in (('bss:',) if isb(s) else ('',))) if k in off), None)] if nm)
         units = [u for u in units if u[2] not in small] + [(o, sum_(p), n, 2) for n, (p, o, _) in small.items()]; units.sort(key=lambda u: (u[3], off[u[2]]))
     else: units += [(o, sum_(p), n, 2) for n, (p, o, _) in small.items()]
@@ -272,7 +294,7 @@ def main():
             k, n, x = l.split()
             if k == '3': dl[int(n)] = int(x, 16) - 0x8c000000
             else: f.write('%s @%x\n' % (n, int(x, 16) - (blo if k == '2' else lo)) + ''.join('+%s\n' % data_name(o) for o in (small[n][0][1:] if n in small else [])))
-    if not a.data: fill(a.o, a.elf, was)
+    if not a.data: fill(a.o, a.elf, was, known)
     with open(a.o, 'a') as f:
         for i in sorted(dl, key=lambda i: dl[i]): f.write('%s @%x\n' % (data_name(packs[i][0]), dl[i]) + ''.join('+%s\n' % data_name(o) for o in packs[i][1:]))
     print('order_text: %s written; all windows, all slices:' % a.o, flush=True)

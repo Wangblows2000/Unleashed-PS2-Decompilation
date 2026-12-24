@@ -23,7 +23,7 @@ typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f3
 #define MAT  0x00900200u   /* material (two layers: +0x70) */
 #define MAT2 0x00900400u
 #define VEC  0x00900600u   /* 0x5363B0's result */
-static const u32 rng[][2] = { { 0x00873C80u, 0x220 }, { 0x0089C680u, 0x340 }, { 0x0089EB80u, 0x110 },
+static const u32 rng[][2] = { { 0x00873C80u, 0x220 }, { 0x0089C680u, 0x450 }, { 0x0089EB80u, 0x110 },
                               { 0x008728C0u, 0x10 }, { 0x0076B650u, 0x100 }, { 0x00768C80u, 0x40 }, { OBJ, 0x800 } };
 #define NR (sizeof rng / sizeof rng[0])
 extern "C" {
@@ -33,7 +33,7 @@ u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_sta
 void mips_bad_jump(const char *fn, u32 t) { printf("bad jump %s %08x\n", fn, t); abort(); }
 void mips_trap_insn(const char *i, const char *fn) { printf("trap %s %s\n", i, fn); abort(); }
 void dc_mips_cache_line(u32) {}
-u32 func_0052AF30(FA); u32 __wrap_func_0052AF30(FA);
+u32 func_0052AF30(FA); u32 __wrap_func_0052AF30(FA); u32 func_005246B0(FA); u32 __wrap_func_005246B0(FA); void orig_00523BC0(void); void nat_00523BC0(void);
 }
 static u64 rs = 0x9E3779B97F4A7C15ull;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
@@ -71,6 +71,18 @@ u32 func_00531770(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3
 }
 u32 func_00529DB0(u32 a0) { logc(2, a0); poke(); return prnd(); }
 u32 func_00529C50(f32 f12, f32 f13, f32 f14, f32 f15) { logc(3, fb(f12), fb(f13), fb(f14), fb(f15)); poke(); return prnd(); }
+u32 func_00536420(u32 a0) { logc(20, a0); poke(); return prnd(); }
+u32 func_00520A90(u32 a0) { logc(21, a0); if (prnd() % 2) M32(0x0089C914u) = prnd() % 2; return prnd(); }
+u32 func_00520B00(u32 a0) { logc(22, a0); if (prnd() % 2) M32(0x0089C91Cu) = prnd() % 4; return prnd(); }
+u32 func_00536940(void) { logc(23); return prnd(); }
+u32 func_00524A50(u32 a0, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) { logc(24, a0, fh(f12, f13, f14, f15, f16, f17, f18, f19)); poke(); return prnd(); }
+u32 func_005242A0(u32 a0) {
+    logc(25, a0, M32(0x00873D44u));
+    if (prnd() % 2) { const u32 e = M32(0x00873D40u) + (M32(0x00873D44u) << 4); M32(e + 0x10) = prnd(); M32(0x00873D44u) = M32(0x00873D44u) + 1; }
+    if (prnd() % 8 == 0) M32(a0) = prnd();
+    poke();
+    return prnd();
+}
 u32 func_0052C090(void) { logc(4); poke(); return prnd(); }
 u32 func_00523BC0(void) { logc(5); poke(); poke(); return prnd(); }
 u32 func_00536390(u32 a0) { logc(6, a0); poke(); return prnd(); }
@@ -111,8 +123,10 @@ u32 func_0052A450(u32 a0, u32 a1, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f
 static ucontext_t uc_main, uc_nat;
 static u8 nat_stack[1 << 18] __attribute__((aligned(16)));
 static u32 nat_a[8], nat_ret; static f32 nat_f[8];
+static int fn;   /* 0: 0x52AF30, 1: 0x5246B0, 2: 0x523BC0 */
 static void nat_tramp(void) {
-    nat_ret = __wrap_func_0052AF30(nat_a[0], nat_a[1], nat_a[2], nat_a[3], nat_a[4], nat_a[5], nat_a[6], nat_a[7], nat_f[0],
+    if (fn == 2) { nat_00523BC0(); nat_ret = 0; return; }
+    nat_ret = (fn ? __wrap_func_005246B0 : __wrap_func_0052AF30)(nat_a[0], nat_a[1], nat_a[2], nat_a[3], nat_a[4], nat_a[5], nat_a[6], nat_a[7], nat_f[0],
                                    nat_f[1], nat_f[2], nat_f[3], nat_f[4], nat_f[5], nat_f[6], nat_f[7]);
 }
 static u32 call_native(const u32 *a, const f32 *f) {
@@ -138,7 +152,7 @@ static void run(u32 seed) {
         put(s0);
         pass_ = p; nlg[p] = 0; ps = seed * 0x2545F4914F6CDD1Dull + 11; h_sp = 0;
         r[p] = p ? call_native(a, f)
-                 : func_0052AF30(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
+                 : fn == 2 ? (orig_00523BC0(), 0) : (fn ? func_005246B0 : func_0052AF30)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
         if (!p) snap(s1);
     }
     cases++; calls += nlg[0]; ret1 += r[0] == 1;
@@ -189,6 +203,7 @@ static void fill(void) {
     M32(0x00768C84u) = rnd() % 2; M32(0x00873E88u) = rnd() % 2;
     M32(0x00873E94u) = fb(bf(rnd() & 0xBFFFFFFFu));
     M32(0x00873D24u) = rnd() % 2; M32(0x0089C8F0u) = rnd() % 2; M32(0x0089C920u) = rnd() % 2; M32(0x00873D1Cu) = rnd() % 2;
+    M32(0x0089C958u) = rnd() % 3; M32(0x0089C960u) = rnd() % 2; M32(0x0089C95Cu) = rnd() % 4; M32(0x0089C69Cu) = rnd() % 2;
     if (rnd() % 2) M32(0x0089C97Cu) = 0;   /* often equal to the computed state word (no write) */
     M32(0x0089C930u) = rnd() % 2 ? 0 : rnd() & 0xFF; M32(0x00873E24u) = rnd() % 2 ? 0 : rnd() & 0x23;
     M32(0x00873D18u) = 0; M32(0x00873D14u) = 0xFFFFFFFFu;
@@ -201,8 +216,9 @@ int main(void) {
         rs = seed * 0x9E3779B97F4A7C15ull + 5;
         fill();
         run(seed);
+        fn = 1; fill(); if (seed % 2) M32(MB) = M32(MB) & ~0x800u; run(seed); fn = 2; fill(); run(seed); fn = 0;
     }
-    printf("test_nnmat: 0052AF30 %ld draws (%ld callee calls, %ld returned 1), %s (%ld mismatches%s)\n", cases, calls,
+    printf("test_nnmat: 0052AF30, 005246B0, 00523BC0 %ld draws (%ld callee calls, %ld returned 1), %s (%ld mismatches%s)\n", cases, calls,
            ret1, fails || lost ? "FAIL" : "PASS", fails, lost ? ", call log overflow" : "");
     return fails != 0 || lost;
 }

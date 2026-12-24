@@ -52,6 +52,17 @@ searched anew -1.3 to -1.6 (Dragon Road), before the queue's own code. 2D, effec
 
 So the GS state part alone stays below 1 ms even if perfect; the parts pay only together.
 
+**What is left of "VU1 native kernels, glue, clip"** (hw-glue, disc c18r = 4d71268cc, 150 updates each, x 1.14; c18r counts and checks: 0.43 / 0.48 ms of the program lookup are its test hash and are taken off, its other counters not)
+
+| ms an update | Egg Base | CHNn | per update |
+|---|---|---|---|
+| batches through the kernels, near plane and clip code | 0.1 | 1.0 | Egg Base next to none; CHNn 4 skinned batches (55 vertices, near plane or past the range), 10 single quads of d8dd38e2 that are no dc_particle.c packets, 1 rigid batch: ~100 of ~17,000 vertices |
+| particle quads (quad_packet, dc_quad_draw) | 0.5 | 0.05 | 39 / 4 quads; through the kernels they cost Egg Base about 2.4 ms (trace rail100) |
+| glue, once a mesh or constant | 3.6 | 3.4 | ~130 meshes, 410-420 constant uploads (put_const 0.6), 98 code lines a mesh; a third (run_room, run_open, bf_flush, fb_end, close) is the room in the list |
+
+No rigid mesh goes past the strips in Egg Base.  Two thirds of the glue are misses (98 of the ~330 lines a mesh runs).  A rewrite to 60 lines with the constants compared once: guess 0.7 - 0.9 ms, before the effect above (a line
+saved here is missed there); all kernel batches of CHNn on strips: at most 0.6.  Under 1.5 ms for each scene: not built.
+
 **Draw functions.** Leaves 0x52CF60, 0x523060 (rigid), 0x522F20 (skinned), 0x52CD10 (silhouette). Rigid leaves: 160 / 139 / 134 / 58 calls an update of the
 169 / 149 / 143 / 67 mesh packets drawn (95 / 93 / 94 / 87 %); skinned and silhouette 9 in every scene. Vertices by leaf, see the dump above. The extra layers 0x52F940, the point / sprite / HUD packets and the declined strips keep the packets.
 
