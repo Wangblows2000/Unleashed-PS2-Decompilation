@@ -22,7 +22,7 @@
 #   deck.sh push PATH...              copy laptop paths (relative to the port root; e.g. git-ignored snapshots or override
 #                                     objects: build-snap/relink_b49p build-sched/ov) into the Deck tree
 #   deck.sh wait TAG                  block until TAG ends; fetch its log (+ ELF for builds; GDI only with DECK_GDI=1)
-#                                     into build-deck/TAG/ (exit status = the remote job's); after a build: deck.sh store
+#                                     into build-deck/TAG/ (exit status = the remote job's); after a build: deck.sh store, with DECK_STORE=1
 #   deck.sh store                     copy new game objects of the Deck's object store (~/.cache/dcport/ocache, keyed by
 #                                     content: tools/gamelink.py) into the laptop's, when both toolchains are identical:
 #                                     after a recipe / flag / translator bump, build on the Deck, then the laptop build hits
@@ -147,7 +147,7 @@ wait)
   if grep -q '^make' "$o/$tag.cmd" && [ "$rc" = 0 ]; then
     rs "$DECK:$P/build/unleashed.elf" "$o/" >/dev/null
     [ -n "${DECK_GDI:-}" ] && rs --delete "$DECK:$P/build/gdi/" "$o/gdi/" >/dev/null
-    store || true
+    [ -n "${DECK_STORE:-}" ] && { store || true; }   # the object store is only for builds on the laptop: by request (it held a finished disc up for 10 min)
   fi
   grep -E 'validate_gdi:|Error|error:|RESULT|deck: rc' "$o/$tag.log" | tail -5; echo "deck: $tag rc $rc -> $o"; exit "$rc" ;;
 fetch)

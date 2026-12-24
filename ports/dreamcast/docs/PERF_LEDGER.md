@@ -1026,3 +1026,13 @@ Listed functions have the same size in PROF=1 and release builds with NOSTATS=1 
 ## hw-vc + hw-gif + hw-quad, 0x2E pair (2026-12-24): c18q (0b029e3fa) -> c18r, 55 pairs of equal state (ab.py --state)
 Busy 140.97 -> 128.50 ms, median -12.38 +- 2.44 (game thread -11.3 +- 0.6). Functions x 1.14: eb12b6d1 6.62 -> 0.19, 1a472631 1.45 -> 0.05 (coloured skins as strips, 0 batches refused), dc_vu1 runner about -2,
 particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carry the checking code (no NOSTATS=1): the level is 12-17 ms too high, the difference is not.
+## hw-far2d (2026-12-24): the Werehog radar visible again, CPU cost (af716adbb against 0b029e3fa; Deck, PROF=0 NOSTATS=1, console cost model, one run each)
+
+| scene | pairs | busy before -> after, ms per update | mean +- 2 s.e. | median (95 %) | game thread, mean |
+|---|---|---|---|---|---|
+| 0x42 CHN night | 148 of 148 | 50.74 -> 50.81 | +0.07 +- 0.23 | -0.07 +- 0.06 | -0.06 +- 0.11 |
+| 0x18 Dragon Road day | 298 of 298 | 55.01 -> 54.94 | -0.07 +- 0.16 | +0.04 +- 0.07 | -0.09 +- 0.11 |
+
+No measurable cost: the radar was drawn and sent before as well, only hidden by depth. Pairs by equal random state (`ab.py --state`, shift 0); no update has bit-equal vertices, as the clear quad's depth changed; vertex counts are equal in every
+Dragon Road update. PVR fill of the now visible radar (about 11,000 pixels) is not in these figures and not measured. The same ELF run twice gives 0.00 ms in all 148 pairs, so one run a side is enough. A first pair was void: make in a Deck tree that
+goes back to an older commit keeps the newer objects (the source comes back with its old time). Compare the md5 of the two ELFs before the runs.
