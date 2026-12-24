@@ -834,3 +834,17 @@ CHNn's base is the same disc with `gs_pvr_ce_wary` poked to 1000000 (old close p
 and 0x4E with the pause menu. The two DR windows cover different parts of the run (fewer standing updates in the second): compare the medians. The phase estimate (render time R, first spill at 14 % of
 the update) for a console at some 135 ms busy: 0 ms at R 13 to 20, 2.5 ms at R 24 from the late close; what the full pool cost there is not known (photos of disc 15a
 have P in one sum, 6 to 18 ms an update, TA DMA waits included). At 45 ms busy: 8 to 19 ms. Not measured on a console.
+
+## hw-gif (2026-12-24): effect particles, draw preparation and update native (dc_particle.c: 0x101890, 0x101120, 0x1054A0)
+Cache simulator, PROF=1 NOSTATS=1, base 1aec4e06e against d6857d3cf, 150 updates each, `ab.py --state` (B - A, median +- 95 %):
+
+| | game thread | all threads | particle functions (pf sum) | pairs with bit-equal TA vertices |
+|---|---|---|---|---|
+| EGB, running | -0.78 +- 0.12 ms | -1.48 +- 0.49 | 2.65 -> 1.98 | 145 of 145 |
+| 0x3C night, 4 quads an update | +0.43 +- 0.05 | +0.59 +- 0.20 | 0.73 -> 0.65 | 147 of 147 |
+
+The night's plus is in functions this change does not touch, nearly all D-cache (+0.41); cause not found. DR not measured. Expected had been -1.5 to -1.8 at EGB.
+Quads with all corners at w <= 0 get no packet: 8 of 47 an update at EGB. Size 0: none, alpha 0: 2 of 226 captured quads, so no test for them. The update's rest is in the start of new nodes
+(0x102DC0, 1.0 ms at EGB in the op1 trace, 3.7 calls an update).
+Fault on the way: `float m[16]` on the stack handed to dc_ds_mul, which rounds addresses down to 16 (as lqc2 does); the SH-4 stack is not aligned to 16, the host's was: host tests passed, quads
+were misplaced on the console. Locals for such routines need alignment by hand or aligned(16); `SH4=1 tests/asm_c/test_particle.sh` runs the comparison on the SH-4.
