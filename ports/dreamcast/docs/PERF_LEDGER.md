@@ -983,6 +983,6 @@ Volume, pause and stop of native streams act at the call (cri_adxt_dc.c); the sa
 25 memory images of real runs (Dragon Road title, loading, countdown, run, pause, resume, end; stage 1, Chip's voice line): all quiet.
 Host, original code interpreted: the calls behind those runs 22.8k -> 0.7k instructions a field, 98 % of the ticks left out, every call result, sound-side call and CRI memory word per frame equal.
 Estimate: the tick is 1.37 ms of a Dragon Road update (3.19 fields, hw-snd3); the reads that replace it touch ~270 cache lines a field, ~0.2 ms an update: ~1.1 ms less an update.
-Test: `sh tests/asm_c/test_critick.sh` (sessions, states, mutants; ~10 min). 85 of 110 broken copies are caught; the other 25 leave out a condition nothing tells apart (it only adds ticks; listed in the script).
+Test: `sh tests/asm_c/test_critick.sh` (sessions, states, mutants; 15-25 min on the laptop). 89 of 110 broken copies are caught (with two memory images of real runs); the other 21 leave out a condition the test cannot tell apart (having it only adds ticks; listed in the script).
 
 Lead, sndfi_img: the data-cache misses are the SNDFI sound thread (F_0a8c8 in the generated driver, 100 Hz): each pass reads one byte of 48 voice records (44 bytes apart) and two of 48 channel records (48 bytes apart) and the 2-byte state of a request table of 20-byte entries (module + 25100), used or not: ~95 % of the driver's misses in the host cache model (~540 a 16.5 ms frame). A bit mask of records in use, kept by the driver's stores, would skip them; not done.
