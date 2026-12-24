@@ -995,7 +995,10 @@ Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 eac
 | 00517F30 (00516E20) | normalize, 1 / sqrt inlined; about 97 calls | ~80 / 80 / 56 / 72 | ~40 / 40 / 28 / 36 |
 | 00523180 | normal matrix without VU0 registers in memory | 88 / 53 / 132 / 51 | ~55 / 32 / 80 / 30 |
 | 0058E2B0 (0054F640) | box of a convex shape's points | 0 / 110 / 268 / 0 | ~0 / 50 / 130 / 0 |
-Host tests against the translated originals: tests/asm_c/test_hot.sh, test_nnmat.sh, test_csdfast.sh, each with negative controls.
+| 0054D210, 0059B4A0, 00630DD0 | physics: relative matrix, capsule box, ray query set-up; about 115 calls | 324 / 283 / 58 / 474 | ~190 / 165 / 35 / 280 |
+| 0059AC20, 006220A0 | physics: capsule support vertex, first triangle contact; about 48 calls (tutorial 141) | 145 / 103 / 34 / 382 | ~95 / 68 / 22 / 250 |
+| 00287070, 002875F0 (002864C0) | CSD scene step and draw, the empty observer and callback lists skipped; about 85 calls | 206 / 188 / 129 / 210 | ~110 / 100 / 70 / 110 |
+Host tests against the translated originals: tests/asm_c/test_hot.sh, test_phys.sh, test_csdlists.sh, test_nnmat.sh, test_csdfast.sh, each with negative controls.
 Wrong until now: tools/bin2asm.py lost the lane masks of VU0 operations (vmulaz.y became all four lanes), so the 33 functions with such operations and without
 decomp source computed wrong values: the normal matrix 0x523180, 0x52B900, 0x631BD0 and 30 vector routines at 0x5AAB38-0x5B7F68. Pictures (lighting) and physics
 may differ from every earlier build, and pad replays can drift.
