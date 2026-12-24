@@ -267,6 +267,15 @@ static void compare(vmc_t *v) {
     dc_strip_report();
 }
 #endif
+/* SB_NEAR (corpora with the camera inside): there w is a small difference of large terms, whose rounding the factor changes: 1 / w may be 2 ^ -17 off (a factor
+ * left out or put in twice is 2 ^ -12), x y outside the screen are not judged */
+#ifdef SB_NEAR
+#define STEP_Q 0x1p-17f
+#define STEP_XY(nx, n) 0
+#else
+#define STEP_Q 0x1p-19f
+#define STEP_XY(nx, n) ((nx) > (n) / 1000)
+#endif
 #ifdef SB_STEP                      /* every mesh again behind eight depth steps (gs_pvr.c rs_z): the same entries, 1 / w times their factor */
 #include "dc_strip.h"
 extern float ta_stub_zf; extern uint32_t ta_stub_states, ta_stub_cut, ta_stub_cutat;
@@ -284,7 +293,7 @@ static void step(vmc_t *v) {
             n++; cmd += x[0] != y[0]; col += x[6] != y[6];
             const int g = (int)(x[7] >> 24) - (int)(y[7] >> 24); fog += g > 1 || g < -1;
             if ((d = __builtin_fabsf(X[3] / (Y[3] * f) - 1.0f)) > mq) mq = d;
-            far += d > 0x1p-19f;
+            far += d > STEP_Q;
             const int on = __builtin_fabsf(Y[1] - 320.0f) < 400.0f && __builtin_fabsf(Y[2] - 240.0f) < 300.0f; int o = 0;
             for (int k = 1; k < 3; k++) {
                 const float e = __builtin_fabsf(X[k] - Y[k]); if (on && e > ms) ms = e;
@@ -297,25 +306,25 @@ static void step(vmc_t *v) {
         }
     }
     /* the scene is cut in the middle of a mesh, before the first state of a slice (skin_two asks for two a slice): the entries behind it without the factor */
-    uint32_t cm = 0, cn = 0, ct = 0, two = 0, c2 = 0;
+    uint32_t cm = 0, cn = 0, ct = 0, two = 0, c2 = 0; float cq = 0;
     for (uint32_t i = 0; i < v->h->nmesh; i++) {
         uint32_t a, b; const uint32_t *p; const uint32_t key = v->m[i].chunk, t2 = key == 0x404d6534u || key == 0x4428160bu || key == 0x82b9cf29u || key == 0xdc3bcfb6u;
         ta_stub_zf = 1.0f; ta_stub_states = ta_stub_cut = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(one, p, 32 * a);
         for (uint32_t at = 3, all = ta_stub_states; at <= all && at < 9; at += 2) {
             ta_stub_zf = f; ta_stub_states = 0; ta_stub_cut = at; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
             uint32_t w = a != b;
-            for (uint32_t j = 0; j < a && !w; j++) {
+            for (uint32_t j = 0; j < a && a == b; j++) {
                 const float x = ((const float *)p)[8 * j + 3], y = ((const float *)one)[8 * j + 3] * (j < ta_stub_cutat ? f : 1.0f);
-                w = !(__builtin_fabsf(x / y - 1.0f) <= 0x1p-19f);
+                const float d = __builtin_fabsf(x / y - 1.0f); w |= !(d <= STEP_Q); if (d > cq) cq = d;
             }
             ct++; cm += w; two += t2; c2 += t2 & w;
             if (w && cn++ < 6) printf("STRIPSTEP: mesh %lu %08lx cut at state %lu, entry %lu of %lu: wrong\n", (unsigned long)i, (unsigned long)key, (unsigned long)at, (unsigned long)ta_stub_cutat, (unsigned long)a);
         }
         ta_stub_cut = 0;
     }
-    printf("STRIPSTEP: %lu cuts inside a mesh, wrong %lu; of a two-layer skin %lu, wrong %lu: %s\n", (unsigned long)ct, (unsigned long)cm, (unsigned long)two, (unsigned long)c2, cm || !two ? "FAIL" : "PASS");
+    printf("STRIPSTEP: %lu cuts inside a mesh, wrong %lu; of a two-layer skin %lu, wrong %lu; 1/w off at most %d * 2^-24: %s\n", (unsigned long)ct, (unsigned long)cm, (unsigned long)two, (unsigned long)c2, (int)(cq * 0x1p24f), cm || !two ? "FAIL" : "PASS");
     ta_stub_zf = 1.0f;
-    bad = (n == 0) | nc | cmd | col | fog | far | (ms > 0.01f) | (nx > n / 1000) | (mu > 0x1p-18f);   /* (x y: a cut's vertex has the difference of two w in it) */
+    bad = (n == 0) | nc | cmd | col | fog | far | (ms > 0.01f) | STEP_XY(nx, n) | (mu > 0x1p-18f);   /* (x y: a cut's vertex has the difference of two w in it) */
     printf("STRIPSTEP: %lu entries, meshes with another count %lu, command %lu, colour %lu, fog %lu, 1/w off the factor %lu (most %d * 2^-24), x y on the screen %d/1000000 px, elsewhere over 2^-18 of it %lu (most %d * 2^-24), u v %d * 2^-24: %s\n", (unsigned long)n, (unsigned long)nc,
            (unsigned long)cmd, (unsigned long)col, (unsigned long)fog, (unsigned long)far, (int)(mq * 0x1p24f), (int)(ms * 1e6f), (unsigned long)nx, (int)(mx * 0x1p24f), (int)(mu * 0x1p24f), bad ? "FAIL" : "PASS");
     dc_strip_report();

@@ -65,6 +65,8 @@ def asm_text(addr, size=None):
             txt = txt.split('#')[1].strip()   # EE-specific encodings: rabbitizer gives the decoded form as a comment
             name = txt.split()[0]
         parts = txt.split(None, 1)
+        # the lanes of a VU0 operation (vmulaz.y) are in the text, not in getOpcodeName: without them mips2c wrote all four
+        if parts[0].startswith(name + '.'): name = parts[0]
         ops = parts[1] if len(parts) > 1 else ''
         if i.isBranch() and not i.isJump():
             t = a + i.getBranchOffset()

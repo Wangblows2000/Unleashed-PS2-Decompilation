@@ -62,13 +62,15 @@ static void good(void) {
 }
 #define EQ(a, b) eq((const float *)&(a), (const float *)&(b), sizeof(a) / 4)
 static int eq(const float *a, const float *b, size_t n) { for (; n--; a++, b++) if (*a != *b && !(*a != *a || *b != *b)) return 0; return 1; }   /* (+0 == -0: the no-clip init adds zeros; NaN, which no VU has: a garbage batch wrote over a constant) */
+/* the skinned programs without the clip library (dc_strip.h DC_STRIP_SKNC) */
+static uint32_t SKNC(const uint32_t key) { return key == 0x9e9caa29u ? DC_STRIP_SKIN2 | DC_STRIP_SKNC : key == 0xa653623fu ? DC_STRIP_SKIN1 | DC_STRIP_SKNC : key == 0x45490daeu ? DC_STRIP_SKINC2 | DC_STRIP_SKNC : key == 0x6d14ad84u ? DC_STRIP_SKINC1 | DC_STRIP_SKNC : 0; }
 /* rows() asked first, with the init noted; then the registers */
 static void rows_check(const uint32_t key) {
     uint32_t fam = key == 0x6acba9e3u ? 1 : key == 0xc7a466dau ? 2 : key == 0x51e3322au ? 3 | 8 : key == 0x3c86d23cu ? 4 | 8 : key == 0xdb955cfau ? 1 | 8 : key == 0xfa46111fu ? 1 | 8 | 32
         : key == 0x41493c4eu ? 2 | 8 : key == 0x5914e443u ? 2 | 8 | 32 : key == 0x3948d9adu ? 1 | 8 | 16 : key == 0x45920168u ? 1 | 8 | 16 | 32
-        : key == 0x7b747471u ? 2 | 8 | 16 : key == 0x61ab6261u ? 2 | 8 | 16 | 32 : 0;
+        : key == 0x7b747471u ? 2 | 8 | 16 : key == 0x61ab6261u ? 2 | 8 | 16 | 32 : SKNC(key);
     if (!fam) { dc_vu1_sync(); return; }
-    if ((fam & 7) >= DC_STRIP_SKIN2) fam &= ~8u;
+    if ((fam & 7) >= DC_STRIP_SKIN2) fam &= ~(uint32_t)DC_STRIP_LIT;
     if (!STALE(&dc_vu1, fam)) { dc_vu1_sync(); return; }                       /* (as dc_strip_run: the rows there are taken) */
     const int r = rows(&dc_vu1, fam);
     memcpy(&S1, &S, sizeof S); memcpy(&SL1, &SL, sizeof SL);
@@ -78,12 +80,12 @@ static void rows_check(const uint32_t key) {
     n_rows++;
     int ok = o && EQ(S.R, S1.R) && EQ(S.uv, S1.uv) && EQ(S.fog, S1.fog) && S.lo == S1.lo && S.hi == S1.hi && S.cull == S1.cull && S.orth == S1.orth;
     if (fam & DC_STRIP_ENV) ok = ok && EQ(S.E, S1.E);
-    if ((fam & DC_STRIP_LIT) || (fam & 7) >= DC_STRIP_SKIN2) ok = ok && EQ(SL.L, SL1.L) && EQ(SL.C, SL1.C) && SL.a == SL1.a;
+    if ((fam & DC_STRIP_LIT) || (fam & 7) == DC_STRIP_SKIN2 || (fam & 7) == DC_STRIP_SKIN1) ok = ok && EQ(SL.L, SL1.L) && EQ(SL.C, SL1.C) && SL.a == SL1.a;
     if (fam & DC_STRIP_LIT) ok = ok && EQ(SL.N, SL1.N);
     n_rowbad += (uint32_t)!ok;
     memcpy(&S, &S1, sizeof S); memcpy(&SL, &SL1, sizeof SL);
 }
-static const struct { uint32_t key, cont; } conts[] = { { 0xc7a466dau, 96 }, { 0xd8dd38e2u, 96 }, { 0x41493c4eu, 110 }, { 0x5914e443u, 112 }, { 0x51e3322au, 196 }, { 0x3c86d23cu, 170 },
+static const struct { uint32_t key, cont; } conts[] = { { 0x9e9caa29u, 146 }, { 0xa653623fu, 124 }, { 0x45490daeu, 136 }, { 0x6d14ad84u, 115 }, { 0xc7a466dau, 96 }, { 0xd8dd38e2u, 96 }, { 0x41493c4eu, 110 }, { 0x5914e443u, 112 }, { 0x51e3322au, 196 }, { 0x3c86d23cu, 170 },
     { 0x6acba9e3u, 93 }, { 0xc515657bu, 93 }, { 0xdb955cfau, 96 }, { 0xfa46111fu, 98 }, { 0x3948d9adu, 107 }, { 0x45920168u, 110 }, { 0x95a108bbu, 187 }, { 0xbca5ca92u, 187 }, { 0x03863a48u, 191 }, { 0x1ff34e24u, 191 }, { 0x7b747471u, 120 }, { 0x61ab6261u, 120 } };
 /* what is left where the strips took a batch (dc_nnmesh_run, dc_strip_run) */
 static void strips_took(const uint32_t key) {
@@ -242,7 +244,7 @@ static void pass(const int note, const uint32_t seed) {
                 n_late += (uint32_t)note;
             }
             if (note && late && took) rows_check(key);  /* rows asked for after the change: none, or the old constants' */
-            if (kind == 2 || q == 3) { dc_vu1_sync(); snap(); continue; }   /* (skinned: a batch needs its bones; the registers say it) */
+            if (kind == 2 || SKNC(key) || q == 3) { dc_vu1_sync(); snap(); continue; }   /* (skinned: a batch needs its bones; the registers say it) */
             if (q == 4) for (uint32_t b = 0; b < nb; b++) sd_batch(note, key == 0x41493c4eu || key == 0x5914e443u || key == 0x3948d9adu || key == 0x45920168u || kind >= 4);
             else for (uint32_t b = 0; b < nb; b++) { batch_mem(); dc_vu1_vifcode(0x17000000u, NULL, 0); }
             n_batch += (uint32_t)note; if (took) n_after += (uint32_t)note;

@@ -972,6 +972,8 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
             sd_ms[s] = sd_tb[s] || dc_sd_progs[k].key == 0xc7a466dau || dc_sd_progs[k].key == 0xd8dd38e2u;   /* sd_nc, sd_fast */
             sd_rn[s] = !dc_strip_run ? 0 : dc_sd_progs[k].key == 0x6acba9e3u ? DC_STRIP_NC : dc_sd_progs[k].key == 0xc7a466dau ? DC_STRIP_CLIP
                        : dc_sd_progs[k].key == 0x51e3322au ? DC_STRIP_SKIN2 : dc_sd_progs[k].key == 0x3c86d23cu ? DC_STRIP_SKIN1
+                       : dc_sd_progs[k].key == 0x9e9caa29u ? DC_STRIP_SKIN2 | DC_STRIP_SKNC : dc_sd_progs[k].key == 0xa653623fu ? DC_STRIP_SKIN1 | DC_STRIP_SKNC
+                       : dc_sd_progs[k].key == 0x45490daeu ? DC_STRIP_SKINC2 | DC_STRIP_SKNC : dc_sd_progs[k].key == 0x6d14ad84u ? DC_STRIP_SKINC1 | DC_STRIP_SKNC
                        : dc_sd_progs[k].key == 0x1a472631u ? DC_STRIP_SKINC2 : dc_sd_progs[k].key == 0xeb12b6d1u ? DC_STRIP_SKINC1
                        : dc_sd_progs[k].key == 0x404d6534u || dc_sd_progs[k].key == 0x641dc91du ? DC_STRIP_SKIN2 | DC_STRIP_ENV
                        : dc_sd_progs[k].key == 0x4428160bu || dc_sd_progs[k].key == 0x44c00b88u ? DC_STRIP_SKIN1 | DC_STRIP_ENV
@@ -1415,7 +1417,7 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
     for (uint32_t i = 0; i < nb;) {
         sd_m_t m;
         const uint32_t s = nm_prog(&m), top = vif.tops_cur;
-        if (ask & (uint32_t)(m.fn != 0) && (sd_rn[s] == plain || (!color && nm_two(s, one))) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
+        if (ask & (uint32_t)(m.fn != 0) && ((sd_rn[s] & ~(uint32_t)DC_STRIP_SKNC) == plain || (!color && nm_two(s, one))) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
             const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
             uint32_t c = 0;
             if ((dc_vu1_tail != 0) & !sd_tb[s]) tail_run();

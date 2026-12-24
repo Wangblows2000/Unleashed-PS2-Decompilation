@@ -80,6 +80,7 @@ build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-e
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
 build/obj/platform/dc_gamefast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee -fno-math-errno
+build/obj/platform/dc_proxy.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee -fno-math-errno   # the broadphase keys of dc_gamefast.c
 $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 	rm -rf build/third_party/sh4zam
 	kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -94,12 +95,16 @@ build/obj/platform/dc_ee_math.o build/obj/platform/dc_strip.o: KOS_CFLAGS += $(S
 build/obj/platform/dc_quad.o: KOS_CFLAGS += -Os -Isrc/pvr   # as dc_strip.o: 2.2 KB, not 2.7
 build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
 build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
+# Blocks no traced frame ran go behind the others of their function (src/mem/blocks.txt, tools/gccplugin/blkpack.cc,
+# docs/BUILD_PERF.md "Rare blocks"). Not in KOS_CFLAGS: that is exported to gamelink, which decides per game unit.
+# build/blkpack.so is empty where the plugin does not compile: the build goes on in GCC's own order.
+BLKPACK = $(if $(shell test -s build/blkpack.so && echo 1),-fplugin=$(CURDIR)/build/blkpack.so -fplugin-arg-blkpack-list=$(CURDIR)/src/mem/blocks.txt)
 build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -Isrc/platform -MMD -c $< -o $@
-build/obj/%.o: src/%.c build/config.stamp
+build/obj/%.o: src/%.c build/config.stamp build/blkpack.so src/mem/blocks.txt
 	@mkdir -p $(dir $@)
-	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
+	kos-cc $(KOS_CFLAGS) $(BLKPACK) -MMD -c $< -o $@
 build/obj/platform/dc_bench.o: KOS_CFLAGS += -Ibuild/bench
 build/obj/platform/dc_bench.o: build/bench/bench_tab.h
 build/bench/bench_tab.h: tools/bench/gen_bench.py tools/input/run_script.py tests/stage/stage_pad.py tests/input/game/common/boot_to_title.pad tests/input/bench/play.pad build/config.stamp
@@ -167,7 +172,7 @@ GAME_WRAPS += func_00508660
 # and the Werehog radar: its full-screen window mask and its parts scissored to the window (src/platform/dc_gspacket.c)
 GAME_WRAPS += func_004E4930 func_004E5E40
 # and the draw distance: far x 0.75 at the NN perspective matrix 0x521160, the NN clip/cull far 0x5290F0 and the camera fog 0xF62A0
-GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0 func_0029DF20
+GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0 func_0029DF20 func_00528C40 func_00521B10
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
 # game heap best-fit search + frees against a native free-list shadow (no header reads in the walk), heap inits drop
 # it: src/mem/dc_heapshadow.c (the frees go through dc_heaprel.c's wraps above)
@@ -223,7 +228,7 @@ GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287
 GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8F98
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
-GAME_WRAPS += func_0052AF30
+GAME_WRAPS += func_0052AF30 func_005246B0
 # 0x5242A0 / 0x52AAC0 the texture part of a material's packet, one native body (src/platform/dc_nntex.c, host test th-nntex)
 GAME_WRAPS += func_005242A0 func_0052AAC0
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
@@ -258,6 +263,14 @@ GAME_WRAPS += func_0060C890 func_0060CB60
 GAME_WRAPS += func_0060A860
 # 0x6093C0 the same update from float AABBs (quantise, then the three axes; b194p DR 1.2-1.4 % in the late windows)
 GAME_WRAPS += func_006093C0
+# moves of the player's proxy phantom that nothing sees (src/platform/dc_proxy.c, host test th-proxy): its position /
+# transform / broadphase move, a fixed body's repeated pose (th-setpose), and every function that could see where it is
+GAME_WRAPS += func_005DA130 func_005DAE10 func_005DAD30 func_005D1680
+GAME_WRAPS += func_0060C120 func_0060D270 func_0060D610 func_0060DED0 func_0060D930 func_0060EB50 func_0060F360 func_00611A70 func_0060F370
+GAME_WRAPS += func_0060F460 func_0060F490 func_0060FD70 func_0060D030 func_00614930 func_00614C00 func_00614E50 func_00610930 func_00610960
+GAME_WRAPS += func_00611570 func_00612FA0 func_0060C290 func_006146E0 func_00609090 func_005D9570 func_005D8A50 func_005D9AC0 func_005DAF10
+GAME_WRAPS += func_005DAEA0 func_005D9420 func_005D94C0 func_005D8B90 func_005D99C0 func_005D9BE0 func_005F0A80 func_005F1070 func_005F0BC0
+GAME_WRAPS += func_005F11D0 func_001FAF80 func_001FBF60 func_001EFD40
 # 0x289BA0 CSD cast tree draw walk (native recursion, no per-node stack-argument copy), 0x289F10 its per-cast step
 GAME_WRAPS += func_00289BA0 func_00289F10
 # 0x28D560 / 0x28D5D0 CSD node stack push / pop (the push's vector insert 0xD71D0 fast path native)
@@ -326,8 +339,12 @@ GCC_PLUGIN_DIR = $(shell sh-elf-g++ -print-file-name=plugin)
 build/mwret.so: tools/gccplugin/mwret.cc
 	@mkdir -p build
 	g++ -shared -fPIC -fno-rtti -O2 -I$(GCC_PLUGIN_DIR)/include $(if $(wildcard $(HOME)/src/gmpdev/root/usr/include),-I$(HOME)/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$(HOME)/src/gmpdev/root/usr/include) -o $@ $<   # gmp.h: local dev headers (no sudo)
+build/blkpack.so: tools/gccplugin/blkpack.cc
+	@mkdir -p build
+	g++ -shared -fPIC -fno-rtti -O2 -I$(GCC_PLUGIN_DIR)/include $(if $(wildcard $(HOME)/src/gmpdev/root/usr/include),-I$(HOME)/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$(HOME)/src/gmpdev/root/usr/include) -o $@ $<   || \
+	  { echo 'blkpack: the plugin does not compile here: functions keep the block order of GCC'; : > $@; }
 
-build/game/objs.list: build/psdata.bin build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt src/game/hot_indirect.txt src/game/unit_order.txt src/mem/hot.txt src/mem/demote.txt $(wildcard src/game/asm_c/*) build/game.stamp
+build/game/objs.list: build/psdata.bin build/mwret.so build/blkpack.so src/mem/blocks.txt tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt src/game/hot_indirect.txt src/game/unit_order.txt src/mem/hot.txt src/mem/demote.txt $(wildcard src/game/asm_c/*) build/game.stamp
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platform/dc_resolve_memo.h
 	kos-cc -c build/game/stubs.c -o $@
@@ -359,16 +376,16 @@ build/stamps/vu0: tools/vu0_extract.py tools/vu1_extract.py tools/vu1c.py tools/
 # product; a contracted FMAC may not), i.e. bit-identical to the host-verified translation (docs/VU1.md, tests/vu1).
 # Objects also depend on the runtime headers (dc_vu1_rt.h holds the inline VU ops).
 VU_CFLAGS = $(KOS_CFLAGS) -O2 -ffp-contract=off -Isrc/platform
-build/obj/vu0/%.o: build/stamps/vu0 src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
+build/obj/vu0/%.o: build/stamps/vu0 src/platform/dc_vu1_rt.h src/platform/dc_vu1.h build/blkpack.so src/mem/blocks.txt
 	@mkdir -p build/obj/vu0
-	kos-cc $(VU_CFLAGS) -c build/vu0/gen/$*.c -o $@
+	kos-cc $(VU_CFLAGS) $(BLKPACK) -c build/vu0/gen/$*.c -o $@
 # tools/vu1c.py rewrites a generated file only when its content changes: objects depend on the file itself
 # A missing generated unit (deleted by hand or by a tool) re-runs the vu1 stage: the pattern rule below has no recipe.
 $(if $(strip $(foreach u,$(VU1_UNITS),$(if $(wildcard build/vu1/gen/$(u).c),,$(u)))),$(shell rm -f build/stamps/vu1))
 build/vu1/gen/%.c: build/stamps/vu1 ;
-build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
+build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h build/blkpack.so src/mem/blocks.txt
 	@mkdir -p $(dir $@)
-	kos-cc $(VU_CFLAGS) -c $< -o $@
+	kos-cc $(VU_CFLAGS) $(BLKPACK) -c $< -o $@
 
 # .cold paging (16 MiB, docs/MEMORY_FIT.md): game objects outside the measured hot set (src/mem/hot.txt, from
 # tests/mem/covreport.py --hot) and the never-paged set (src/mem/pinned.txt, tests/mem/pinned.py: interrupt
@@ -518,6 +535,12 @@ th-eesched:
 # native game-function replacements (src/platform/dc_gamefast.c) == the translated originals (bin2asm + mips2c)
 th-gamefast:
 	sh tests/asm_c/test_gamefast.sh
+# noted moves of the player's proxy and the repeated pose of a fixed body (src/platform/dc_proxy.c) == the originals
+th-proxy:
+	sh tests/asm_c/test_proxy.sh
+th-setpose:
+	sh tests/asm_c/test_setpose.sh
+test-host: th-proxy th-setpose
 # pad button latch (src/platform/dc_padlatch.h): no tap between two reads is lost; negative controls
 th-padlatch:
 	sh tests/input/test_padlatch.sh

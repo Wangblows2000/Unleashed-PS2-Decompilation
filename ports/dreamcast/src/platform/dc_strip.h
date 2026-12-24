@@ -12,6 +12,7 @@ enum { DC_STRIP_NC = 1,                 /* 6acba9e3: no near-plane clip */
        DC_STRIP_LIT = 8,                /* + NC: db955cfa fa46111f, + CLIP: 41493c4e 5914e443: lit, DC_NM1_LIT records */
        DC_STRIP_ENV = 16,               /* + LIT, + CLIP: 7b747471 61ab6261, + NC: 3948d9ad 45920168: environment-mapped, uv from the normal */
        DC_STRIP_ITOF = 32,              /* the second program of each pair: for packets with DC_SD_N16 */
+       DC_STRIP_SKNC = 32,              /* + SKIN2: 9e9caa29, + SKIN1: a653623f, + SKINC2: 45490dae, + SKINC1: 6d14ad84: no clip library, every triangle drawn, uv as it is */
        /* + SKIN2: 404d6534, + SKIN1: 4428160b: those packets, then the same vertices as a second layer with the environment map's uv */
        DC_STRIP_LAYER2 = 64,            /* (dc_strip.c only: that layer) */
        DC_STRIP_TWO = 128 };            /* + LIT NC: 95a108bb, + ENV: bca5ca92, each + ITOF: 03863a48, 1ff34e24: db955cfa's (fa46111f's) packets, then the same as a second layer with a uv matrix / an environment map;
@@ -23,7 +24,7 @@ struct dc_nnmesh_pk; struct dc_nm1_sk; struct dc_nm1;
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const struct dc_nnmesh_pk *t, uint32_t nt, const uint32_t **pp, const uint32_t top[2]);
 /* the same for a DC_NM1_SKIN packet: nb batches from the word ns on, their records at rec, bones: the set of bones used */
 uint32_t dc_skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb, uint32_t bones, const struct dc_nm1_sk *rec, const uint32_t top[2]);
-typedef struct { uint32_t skruns, skbatches, skverts; } dc_skin_stats_t;
+typedef struct { uint32_t skruns, skbatches, skverts, sksome; } dc_skin_stats_t;
 extern dc_skin_stats_t dc_skin_stats;
 typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, half, lruns, lbatches, lverts, undrawn; }   /* half: first layers without a second; undrawn: batches of a state that can write no pixel; l*: the lit programs' part */ dc_strip_stats_t;
 extern dc_strip_stats_t dc_strip_stats;
