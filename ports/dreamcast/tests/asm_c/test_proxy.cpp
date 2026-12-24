@@ -274,7 +274,7 @@ static void world(u32 seed, int steps) {
     }
     PX = mkphantom(L_PROXY, PSH); QX = mkphantom(seed % 6 == 2 ? L_PROXY : L_MISS2, PSH);
     W32(E + 32 * L_MISS2 + 0x10) = 1u << L_HIT;
-    if (seed % 9 == 4) W32(QX + 0x2C) = L_HIT;
+    if (seed % 9 == 4) { W32(QX + 0x2C) = L_MISS2; W32(E + 32 * L_PROXY + 0x10) |= 1u << L_MISS2; }   /* a phantom that meets the proxy and bodies */
     /* phantoms with listeners: the six borders, now and then one inside */
     std::vector<Body> Z;
     for (u32 i = 0; i < 7; i++) {
