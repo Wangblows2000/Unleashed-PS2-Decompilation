@@ -115,7 +115,7 @@ rep('    /* serial console: the core writes it to fd 1 */',
     '    /* serial console: the core writes it to fd 1 */')
 rep('    p_retro_set_controller_port_device(0, RETRO_DEVICE_JOYPAD);',
     '    p_retro_set_controller_port_device(0, g_dev0);\n'
-    '    for (unsigned p = 1; p < 4; p++) p_retro_set_controller_port_device(p, RETRO_DEVICE_NONE);')
+    '    for (unsigned p = 1; p < 4; p++) p_retro_set_controller_port_device(p, p == 1 && getenv("FLYCAST_PORT_B") ? (unsigned)atoi(getenv("FLYCAST_PORT_B")) : RETRO_DEVICE_NONE);')
 rep('    size_t ram_n = p_retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM);\n',
     '    size_t ram_n = p_retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM);\n'
     '    g_ram = ram; g_ram_n = ram_n;\n')

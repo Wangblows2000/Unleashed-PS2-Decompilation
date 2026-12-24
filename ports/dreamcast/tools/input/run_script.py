@@ -38,6 +38,7 @@ old field numbers, but: audio.wav is silent and wall_ms 0 before the state; PNGs
 itself is not right (nothing drawn yet; that field counts as 'changed' in frames.csv); a `trace` the pad that made the state did not have starts at the state; no `option` step, --png-every or own VMU image (--system) before it; a FLYCAST_CACHESIM or
 FLYCAST_PVRMS mark must come after it (--fast then does a full run). The host clock in the state is that of the run that
 made it. States: $FLYCAST_STATES (/tmp/dcport-states), 11 MB each, removed a day after their last use.
+FLYCAST_PORT_B=N puts another device into port B (libretro numbers: 3 keyboard, 2 mouse, 4 light gun).
 
 Script (one command per line, # comments; NAMES = buttons joined by + or spaces):
   wait N                        let N fields (1/59.94 s) pass
@@ -282,7 +283,7 @@ def resolve_symbols(lines, content):
         return '0x%08X' % v
     return [re.sub(r'&([A-Za-z_][A-Za-z0-9_]*)', one, l) if l.startswith('W ') else l for l in lines]
 
-ENV_ID = ('FLYCAST_GDLAT', 'FLYCAST_FULLMMU', 'FLYCAST_CODECACHE', 'FLYCAST_WGUARD', 'FLYCAST_NORENDER', 'FLYCAST_DRAW')   # they change the machine
+ENV_ID = ('FLYCAST_GDLAT', 'FLYCAST_FULLMMU', 'FLYCAST_CODECACHE', 'FLYCAST_WGUARD', 'FLYCAST_NORENDER', 'FLYCAST_DRAW', 'FLYCAST_PORT_B')   # they change the machine
 ACT = 'FBSRMUVWOX'   # compiled steps that act on the machine or on time; the others (L T P D) only look
 
 def boot_file(track):
