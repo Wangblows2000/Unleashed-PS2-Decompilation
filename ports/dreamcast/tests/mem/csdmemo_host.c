@@ -35,9 +35,7 @@ uint32_t __real_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t 
     reals++;
     return search(key, base, n, size, cmp);
 }
-uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t size, uint32_t cmp, uint32_t t1,
-                              uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17,
-                              float f18, float f19);
+uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t size, uint32_t cmp);
 void dc_csdmemo_freed(uint32_t lo, uint32_t hi);
 void dc_csdmemo_report(void);
 #include "../../src/mem/dc_csdmemo.c"
@@ -335,7 +333,7 @@ int main(void) {
         W(key) = r % 211 == 0 ? 0 : kb; W(key + 4) = 0xFFFFFFFFu;
         uint32_t cmp = r % 53 == 0 ? (uint32_t)(uintptr_t)cmp_other : r % 2 ? (uint32_t)(uintptr_t)func_00288FC0 : (uint32_t)(uintptr_t)func_00288FB0;
         if (!W(key) && cmp != (uint32_t)(uintptr_t)cmp_other) W(key) = kb;   /* null keys only where the memo checks them */
-        uint32_t a = __wrap_func_0067B5B0(key, tb[t].base, tb[t].n, tb[t].size, cmp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        uint32_t a = __wrap_func_0067B5B0(key, tb[t].base, tb[t].n, tb[t].size, cmp);
         uint32_t b = cmp == (uint32_t)(uintptr_t)cmp_other ? a : search(key, tb[t].base, tb[t].n, tb[t].size, cmp);
         q++; found += b != 0;
         if (a != b) { if (fails++ < 10) printf("FAIL it %ld table %d key '%s': memo %08x, search %08x\n", it, t, nm, a, b); }
@@ -347,8 +345,8 @@ int main(void) {
         uint32_t kb = keyp, key = kb + 48, h0 = cs.hits;
         strcpy(S(kb), S(W(tb[1].base))); W(key) = kb;
         if (tb[1].n) {
-            __wrap_func_0067B5B0(key, tb[1].base, tb[1].n, tb[1].size, (uint32_t)(uintptr_t)func_00288FC0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-            __wrap_func_0067B5B0(key, tb[1].base, tb[1].n, tb[1].size, (uint32_t)(uintptr_t)func_00288FC0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            __wrap_func_0067B5B0(key, tb[1].base, tb[1].n, tb[1].size, (uint32_t)(uintptr_t)func_00288FC0);
+            __wrap_func_0067B5B0(key, tb[1].base, tb[1].n, tb[1].size, (uint32_t)(uintptr_t)func_00288FC0);
         }
         if (tb[1].n && cs.hits == h0) { printf("csdmemo_host: FAIL arena table not memoised\n"); fails++; }
     }
