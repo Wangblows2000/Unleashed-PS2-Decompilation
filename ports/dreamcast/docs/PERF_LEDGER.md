@@ -987,6 +987,7 @@ Lines set by the coordinator before any run (both builds PROF=0 NOSTATS=1, same 
 | Dragon Road, a quiet stretch | the extra UTLB flush (at most one per 4 updates) does not show beyond the error |
 | 0x2E, hub, a stage change, a restart | one run each: swap counter read, 0 guards and faults |
 
+Reviewed by the hw-preplay agent (no fault left at 3aa25e4fd). The rows below are dd67fd4b0; 3aa25e4fd lets a storm take pins past the twelfth and is only host tested: pins_host, l2policy_host, l2file_host pass.
 Then a review by another agent. Replay of 26 stage plays (coldreplay.py --storm, 100 ms block logs, settings chosen on the same logs): 3006 -> 2603 page-ins, with every step run three times 5989 -> 4816.
 Above today's spread there: mission 105 log 416 -> 465 (1171 -> 1203), one play of la_lc 348 -> 378 (three times only).
 
