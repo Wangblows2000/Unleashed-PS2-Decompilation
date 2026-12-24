@@ -158,6 +158,8 @@ GAME_WRAPS += mmu_set_sq_addr   # store-queue retarget from P2 with the MMU on (
 GAME_WRAPS += DisplayerBase_vfunc01 func_000D2E10   # and the displayer list walk around it (host test th-displist)
 # and the character shadow pass 0x508660 (stencil volumes the backend does not draw): its caster list is emptied, nothing built
 GAME_WRAPS += func_00508660
+# and the Werehog radar: its full-screen window mask and its parts scissored to the window (src/platform/dc_gspacket.c)
+GAME_WRAPS += func_004E4930 func_004E5E40
 # and the draw distance: far x 0.75 at the NN perspective matrix 0x521160, the NN clip/cull far 0x5290F0 and the camera fog 0xF62A0
 GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)

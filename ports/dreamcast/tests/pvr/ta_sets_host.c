@@ -81,6 +81,7 @@ static void hang(const char *const *l, int n) { hangs++; } static void (*dc_hw_r
 #define zk_open(a) ((void)0)
 static kthread_t *thd_get_current(void) { return NULL; } static void thd_pass(void) {}
 static int n_wait, slow; static void list_irq(void) { n_wait++; now += slow; if (slow && n_wait % 13) return; if (!slow && n_wait == 1) return; static const int l[3] = { 0, 4, 2 }; pvr_state.lists_transferred |= 1u << l[slow ? n_wait / 13 - 1 : n_wait - 2]; }   /* the ends of the lists, one by one */
+enum { TA_OP }; static int ta_lead; static struct { uint32_t n; } tl; static uint32_t tz_lead(const ta_seg_t *g, int n) { (void)g; (void)n; return 0; } static void tz_rest(ta_seg_t *g) { (void)g; }
 static void tz_pass_end(void) {} static void chk_pass(void) {}
 static uint32_t cur_n;
 static uint32_t ta_send_list(int l, const ta_seg_t *g, int n, int keep) {
@@ -142,7 +143,7 @@ static void scenes(const char *seq, uint32_t ms, uint32_t waits, uint32_t tmo0, 
     dur = ms; hangs = 0; g_tmo = dc_perf_rtmo = 0; n_lines = 0; const uint32_t w0 = ta_set_waits;
     for (const char *c = seq; *c; c++) {
         if (*c == '.') { until_done(); dur = 250; continue; }
-        const ta_seg_t g = { .e = { *c == 'L' ? 129 : 128 } }; ta_scene(NULL, 0, 0, 0, &g, 1); now += 5; }
+        ta_seg_t g = { .e = { *c == 'L' ? 129 : 128 } }; ta_scene(NULL, 0, 0, 0, &g, 1); now += 5; }
     printf("%s, %u ms a render: %u waits for set 0, %u timeouts, %d hang reports\n", seq, ms, ta_set_waits - w0, dc_perf_rtmo, hangs);
     if (ta_set_waits - w0 != waits) BAD("waits, expected %u", waits);
     if (dc_perf_rtmo < tmo0 || dc_perf_rtmo > tmo1 || g_tmo != dc_perf_rtmo || n_lines != (int)dc_perf_rtmo) BAD("timeouts, expected %u to %u, each on the HUD and the serial line", tmo0, tmo1);
