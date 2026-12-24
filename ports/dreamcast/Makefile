@@ -289,7 +289,7 @@ GAME_WRAPS += func_00537B60
 # 0x525A30 GS point / sprite packet build (bin2asm unit)
 GAME_WRAPS += func_00525A30
 # 0x363200 CIdPostOffice switch-box update (decomp, helpers inlined); 0x1F9760 vec3 copy (decomp: movmem call)
-GAME_WRAPS += func_00363200 func_001F9760
+GAME_WRAPS += func_00363200 func_001F9760 func_00363030
 # GSK closest feature (src/platform/dc_gskfeat.c, host test tests/asm_c/test_gskfeat.sh)
 GAME_WRAPS += func_0061EFE0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)

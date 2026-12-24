@@ -1067,3 +1067,11 @@ particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carr
 No measurable cost: the radar was drawn and sent before as well, only hidden by depth. Pairs by equal random state (`ab.py --state`, shift 0); no update has bit-equal vertices, as the clear quad's depth changed; vertex counts are equal in every
 Dragon Road update. PVR fill of the now visible radar (about 11,000 pixels) is not in these figures and not measured. The same ELF run twice gives 0.00 ms in all 148 pairs, so one run a side is enough. A first pair was void: make in a Deck tree that
 goes back to an older commit keeps the newer objects (the source comes back with its old time). Compare the md5 of the two ELFs before the runs.
+
+## Small exact savings (hw-small, from 2026-12-24)
+
+Switch boxes, func_00363200: the boxes near the point are listed once and tested alone until the point has moved by 128 (32 with many boxes); before, all 312 / 735 box tests an update (DR / EGB) went through the sphere test. Estimate from the t18 recordings 0.06 / 0.17 ms, not measured. Exact: tests/asm_c/test_gamefast.sh "po", 30,000 calls of a walking point on two tables against the original, 0 mismatches; six controls for the list fail as they must.
+Parameter lookup, func_00167170 (0.08 / 0.08): left. It keeps nothing between calls that proves the maps unchanged; a memo needs every writer of the two maps wrapped.
+
+Texture packets, traces of b8999956d (three updates, misses counted): of 216 / 159 packets an update (Dragon Road / Egg Base) 95 / 39 were not found by address, their entries in the table of 256 taken by others; with 1024 entries (6 KiB more) 15 / 7. What such a packet cost (run_new, run_find, run_diff): estimate 0.35 / 0.15 ms an update, not measured.
+Two copies of one texture in memory: each packet ended the other's set and was learned again, two times 12,000 instructions an update in Dragon Road, about 0.16 ms; the set is now given to the other copy (run_twin). Host test tests/pvr/upl_view.c: seeds 1 to 4, self-check, 12 sets, 32 views: equal, 98 to 331 sets given a run. Broken copies of run_twin not finished.
