@@ -625,7 +625,6 @@ bss:gs_pvr.o:alut_p @e200
 bss:gs_pvr.o:vb @e320
 bss:dc_strip.o:mb.2 @e360
 bss:dc_sd.o:sd_iv @ea80
-bss:dc_vu1.o:seg_at @edc0
 bss:dc_vu1.o:seg_at0 @fdc0
 bss:dc_ps2hw.o:st @101c0
 bss:dc_csdfast.o:cs_fr @10620
@@ -675,7 +674,6 @@ bss:dc_csdmemo.o:cs @47dc0
 bss:dc_ps2k_thread.o:thr @47e00
 bss:gs_pvr.o:rc_s @4a200
 bss:gs_pvr.o:upl @4a240
-bss:dc_vu1.o:mpg_cw @50540
 bss:wide_ind.o:dc_wmemo @54540
 bss:gs_pvr.o:rcp @54d40
 bss:iop_dm @57d40

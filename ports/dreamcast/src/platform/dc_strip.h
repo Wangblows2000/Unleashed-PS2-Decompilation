@@ -12,8 +12,6 @@ enum { DC_STRIP_NC = 1,                 /* 6acba9e3: no near-plane clip */
        DC_STRIP_ENV = 16,               /* + LIT, + CLIP: 7b747471 61ab6261, + NC: 3948d9ad 45920168: environment-mapped, uv from the normal */
        DC_STRIP_ITOF = 32,              /* the second program of each pair: for packets with DC_SD_N16 */
        /* + SKIN2: 404d6534, + SKIN1: 4428160b: those packets, then the same vertices as a second layer with the environment map's uv */
-       DC_STRIP_SIL = 128,              /* the silhouettes 755c86fc 4b85353b, + SKIN2: 8a6fabee, + SKIN1: ea11290f: no strip code; their packets
-                                         * are skipped while the draw state is off-target (dc_vu1n_sil_off) */
        DC_STRIP_LAYER2 = 64 };          /* (dc_strip.c only: that layer) */
 struct dc_nnmesh_pk; struct dc_nm1_sk; struct dc_nm1;
 /* up to nt batches of the packet h from entry t, the streams at *pp (advanced).  top: TOP of the first batch and of the second.  Returns the

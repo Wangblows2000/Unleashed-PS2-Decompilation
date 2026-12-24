@@ -62,8 +62,8 @@ transfer of the inventory once, at build time, into the PVR-native form; the bac
   `gs_pvr_tex_stats.miss`. Release builds have no converter and no copies of upload bytes; `-DGS_PVR_DEV_CONVERT`
   keeps the old converter as a development fallback for misses (and the palette-full bake); `-DGS_PVR_VERIFY`
   compares every record with it.
-- Palette RAM: units reused once no frame in flight uses them; failing that, a unit not used by the frame being built
-  (counted `pal_steal`: the in-flight frame may show it); none: the primitive is dropped (`pal_full`, release).
+- Palette RAM: units reused once no frame in flight uses them; failing that, a unit not used by the frame being built, after a wait
+  for the PVR (counted `pal_steal`); none: the primitive is dropped (`pal_full`, release).
 - Test pack: `dump_xfers` (host) writes the test's transfers, `pvrtex.py xfers` converts them, the ELF embeds the pack.
   Inventory pack: `pvrtex.py svr ASSETS OUT --jobs 2` -> `OUT/PVRTEX.BIN`, `coverage.csv` (per manifest row:
   converted / partial / failed + note), `stats.txt`; VQ results cached in `OUT/vq/` (incremental reruns).
@@ -256,7 +256,7 @@ Central, fixed draw decisions (no run-time or build switches; the original paths
 | Category | Decision point | Rule | Mode |
 |---|---|---|---|
 | Shadow | `gs_pvr.c` `gfx_class` (build_full) | offscreen target (not screen-class) whose first non-clear draw is untextured geometry = SHADOW (silhouette pass; a blur of it stays SHADOW). Its draws are not recorded (no scene, no RTT); a draw that samples it (the ground projection) gets a 64x64 ARGB4444 radial blob over the target's extent, with the game's geometry, UVs, depth test and order, TR SRCALPHA/INVSRCALPHA, alpha `blob_alpha` (0x50), no depth write | fixed |
-| Silhouettes | game skinned mesh draws func_0052F570 / func_00522F20 (`ld --wrap`, `dc_gfx_policy.c`) | render state D_0089C934 & 0x1C000 == 0x10000 (extruded-silhouette programs 8a6fabee / ea11290f; shadow volumes: alpha test NEVER with AFAIL FB_ONLY, on the GS colour without depth; the backend draws no NEVER state, whatever AFAIL. The whole pass in 0x4E: TEST 31011 on FBP 0x108 and FBP 0 with FBMSK ffff00ff, the volumes 71001, two copies through CT16, 3d011 with destination alpha: all missing, the blob stands in. The PVR's modifier volumes could draw it, not done): the mesh draw is not built (no packets, UNPACK, VU1 runs). The leaves drawn without that entry (func_0052CD10, the rigid 0x0052CF60 / 0x00523060) still send theirs: skipped per packet when off-target (docs/VU1.md, hw-sil). The shadow target keeps its clear-only scene; output unchanged. Counter `silhouette mesh draws cut` on the GFX line | fixed |
+| Character shadows | game `func_00508660` (`ld --wrap`, `dc_gfx_policy.c`; hw-sil2) | the game's stencil shadow-volume pass, one function with one caller (0x111F30). TEST 31011 on FBP 0x108 and FBP 0 with FBMSK ffff00ff (counter clear), the volumes 71001 (alpha test NEVER, AFAIL FB_ONLY, untextured), two copies through CT16, 3d011 with destination alpha: the backend draws none of it. Its caster list (+0x210) is emptied as the pass does at its end and nothing is built: no ground rays, matrices, packets, DMA tags, VU1 runs; an empty list is the game's own case. The backend's own rows (Shadow above) never fired for it (`shadow drop 0 blob 0` in every run looked at): the port shows no character shadow. The PVR's modifier volumes, or a blob quad from the caster list, could; not done. Counter `character shadow passes skipped` on the GFX line | fixed |
 | Post-processing | same | offscreen target fed from a render target = POSTFX (reduction / blur / glare buffers); draws into it, draws sampling it, and a screen target sampled into itself are dropped. The present copy (screen target -> another screen target, the game's FBP 0 -> FBP 0x70 copy) is never touched | fixed |
 | Particles | game draw dispatch `DisplayerBase_vfunc01` 0x000D28B0 (`ld --wrap`, `dc_gfx_policy.c`) | owner (displayer +0x28) with vptr (+0x1C) NepsTask 0x00850EF0: THIN draws every effect while the previous frame drew at most `part_keep_below` (4) of them (lone hit / ring / damage cues), else 1 in `part_keep_1_in` (3) by a stable per-instance hash; simulation (NepsTask_vfunc03) runs unchanged. Spawn: the game's own live-effect cap `D_008714B4` (200; read only by the spawn func_002AF480, never written by the game) is set once per presented frame to `part_cap` (64) under THIN, 0 under OFF, the game's value under FULL; at the cap the game kills its oldest killable effect (node flag b2 == 1) or refuses the spawn with -1, its own heap-low path | fixed |
 | Decoration | same dispatch | owner vptr in the decor table (GimCommonDecoration 0x00859CD0): draw skipped; its update and the collision it sets up (func_00461570) run unchanged | fixed |
@@ -297,7 +297,7 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | ALPHA blend | Cs/Cd/0 x As/Ad/FIX -> PVR src/dst factors | TSP blend | partial | subtractive and other combinations approximated (SRCALPHA/INVSRCALPHA, warned); Ad treated as 1; no overbright | cell (1,1) |
 | Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80, blend always SRCALPHA / INVSRCALPHA (hw-order 2026-12-22; was ONE / ZERO without GS blending) | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80; Flycast discards failing texels with any pair, so the pair is checked by the PVR-GUARD line, console check pending | cell (2,1); `pvrtest_strm` case 21 |
 | Fog (FGE) | vertex fog via offset colour alpha | TSP vertex fog | partial | fog table not programmed from FOGCOL yet | not tested |
-| Scissor | PVR user clip (32 px tiles, rounded outward) | TA user clip | partial | tile granular | cells clip correctly; no finer test |
+| Scissor | PVR user clip (32 px tiles, rounded outward) | TA user clip | partial | tile granular | cells clip correctly; no finer test. Changes: `clip_to` (chip bug 18) |
 | CLAMP | REPEAT / CLAMP per axis | TSP UV clamp | partial | REGION_* modes not emulated | |
 
 ## Depth calibration (math)
@@ -511,8 +511,13 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
   holds when TR reaches the TA first.
 - PT draws after their list's end, or a pool full of lists that wait: the next section. Still cut: the vertex buffer; the object pointers.
 - After a cut for want of room the next two scenes are read whole (`strm_last` ~0): a frame that fits when read is not cut twice.
+- A closed streamed scene keeps its pool entries until the batch is sent. A new scene that no draw asked for (the copy to the display at
+  the flip, a flat capture) could then find 0 free chunks and lose its first strip and background: the display picture empty for a
+  frame. `seg_ensure` sends the batch first when fewer than 10 OP entries are left (at the flip nothing is cut, and no depth masks go
+  into the copy or the next frame; another target's open scene is cut and takes its masks along). `PVR-GUARD: scene begun without its
+  background`; `pvrtest_strm` cases 33, 34.
 - Tests: `ta_pack.sh` (random scenes: header types, depth steps, depth pass; case 5: the room kept, frames after a cut), `pvrtest_strm`
-  cases 1, 24 to 27. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
+  cases 1, 24 to 27, 33, 34. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
   room rule off, no depth step, step for one list only, `late_end` off, VU1 list not read again.
 
 Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):
@@ -546,10 +551,8 @@ has, and cut. The GS order holds between passes whatever the list, so a PT draw 
   only when it begins: 48,000, 36,000, 24,000 words are left (less 8 each). The matrix for several passes takes 28 KiB of set 0's vertices: 1,012 KiB, 794 used at most so far.
   Texture memory is unchanged, main memory +0.
 - KOS starts the render when all enabled lists have ended. A list bit that never ends (`TA_HOLD`) keeps it from that until the last pass (`ta_strm_last`).
-- Each further pass starts with an opaque strip that never passes the depth test (`emit_none`): Sega asks for one below
-  translucent polygons that the PVR does not sort, and Flycast ends its pass list at a tile entry without an opaque list. It covers 640 x 480 whatever
-  the target's size: the tile matrix always has 300 tiles. It is sent again before a user clip that follows it (Dev.Box bug list: the clip
-  changes one strip too early).
+- Each pass starts with an opaque strip that never passes the depth test (`emit_none`; "TA rules of the chip's bug list" below). Flycast ends its
+  pass list at a tile entry without an opaque list. It covers 640 x 480 whatever the target's size: the tile matrix always has 300 tiles.
 - The empty first entry of every tile matrix is pre-sorted like the others (0x30000000; KOS writes 0x10000000): the bug list says drawing may hang where the
   sort mode changes between tiles.
 - `TA_OL_LIMIT` is an address the TA may store at, so it must be no other area's (register notes). 128 unused bytes lie behind set 0's overflow area; in
@@ -593,8 +596,38 @@ the same frame; five rounds of: passes / cut as before / a further pass forced e
 - cut and early-pass pictures were the same in all five rounds, the passes' in three of five: the other two were cut frames. The frame counts 981 of
   996 KiB when all is read; after two whole scenes `strm_rest` trusted `VB_PACKED` again, sent the first entries unread, and the next was cut: a
   flicker every few pictures. Now each such cut raises the estimate (`strm_pk`; `ta_pack.sh`, equal frames of 81
-  sizes: 6 were cut now and then, now none).
+  sizes: 6 were cut now and then, now none). Another stage or 16 small streamed scenes in a row clear it (hw-ta; until then one did, and a
+  frame that streams a large scene and a small one cleared it every time).
 0 guard lines, 0 faults. Flycast's render times are not a console's, so the waits it saves there are not measured.
+
+### TA rules of the chip's bug list (hw-ta, 2026-12-23)
+Dev.Box System Architecture, section 9, table 9-4. Flycast has none of these faults, so the rules are checked on the entries themselves.
+
+| rule | chips | what is sent |
+|---|---|---|
+| 18: a change of user clip rectangle, or of the clip mode in the header, acts one strip early | all | `clip_to`, the only writer of clips: before a change, one strip of the old state in one tile, depth test NEVER (header and 3 vertices). Per scene, pass and list; also in the replay of the depth masks (`masks_put`). A rectangle already in force is not sent again |
+| 22: drawing may hang where the sort mode changes between tiles | 2.2 to 2.42 | pre-sort bit in every tile entry, the empty first one too; `emit_none`, an invisible opaque strip over all 300 tiles, first in every pass of every scene, targets included |
+| `TA_ISP_LIMIT` / `TA_OL_LIMIT` are addresses the TA may store at | all | 128 unused bytes before the end of both sets' vertices (they were set 0's bins and framebuffer 0), as already behind the pointers |
+| 17: a clip rectangle may hang the TA unless strips hold one triangle | PVR revision 0x01 / 0x02 | nothing: no retail console should have it. The revision is on the serial line at boot (`PVR-TA: chip revision`) and in the hang report (`rev`) |
+
+Entries per picture, counted by applying the rules to captures (`tools/flycast/0007-ta-dump.patch`; render time: `pvr_fill`, estimate):
+
+| capture | scenes | clip words | strips before a change | entries | render |
+|---|---|---|---|---|---|
+| Dragon Road, 10 s | 3 | 289 -> 5 | 7 | 24,618 -> 24,377 | 21.24 -> 21.31 ms |
+| night 0x3C, 10 s | 2 | 192 -> 3 | 4 | 10,632 -> 10,469 | 12.08 -> 12.24 ms |
+| 0x4E battle, 25 s (older disc, with cuts) | 5 | 243 -> 10 | 13 | 37,474 -> 37,318 | 42.32 -> 42.44 ms |
+
+The clip had been sent with every header, so fewer entries go now than before. `emit_none` costs 5 entries and 300 pointers a pass.
+Checks: `PVR-GUARD: clip change right behind a drawn strip` and `no opaque strip over the screen` (stats builds, after all edits of a list);
+`ta_pack.sh` (every header under the clip its state asked for, random windows over passes and cuts, masks), `ta_sets.sh` (both limits), `pvrtest_strm` 31, 32.
+Not run on a console.
+
+Waits for set 0 (0x4E battle, 16 -> 82): one for each picture whose large scene is itself the one displayed. In four runs the count is 16 plus the `present` counter of the
+GS-PVR line exactly (16 + 0, 16 + 65, 15 + 69, 16 + 66). There is no copy to the display then, so two large scenes follow each other.
+It costs nothing against the usual order: there the small scene in between waits for the same render, inside KOS's wait, where it is not counted (model with KOS's
+own code, 30 ms a large and 2 ms a small render: 4 pictures 110 ms with copies, 95 without). Only a second large buffer set would save it. The first waits of a stage and
+every 64th print `PVR-NOTE: wait for set 0` with both scenes' size and entries.
 
 ### Two buffer sets of unequal size (hw-floor, 2026-12-23)
 Console photos of 2026-12-23: Jungle Joyride's pier without planks (water in their place), Eggmanland's lava floor over Sonic and
@@ -670,6 +703,30 @@ figures of older logs are too high for the same reason. Release builds hold no c
   one in 7 normal scenes and one in 3 streamed scenes: a single bad scene can pass without a line. The `no VRAM for a capture`
   counters see every scene: a stage check reads `into one it samples / another target's` and `scenes lost` (both must be 0)
   as well as the guard lines. `in place (own source)` is harmless.
+
+### Wrong or stale texels on a console only: audit (hw-tex2, 2026-12-23)
+Seen on disc 15a (1b8ca4d2f): textures striped, repeated or missing for about a second, then right. 15a has none of the hw-texfix
+changes. Sources: Dev.Box System Architecture (section / table), KOS. "About a second": a damaged upload stays until the texture is loaded again.
+
+| way | rule | state of the code | about a second? |
+|---|---|---|---|
+| store-queue burst or VRAM write during a PVR DMA, or into a full FIFO | 2.6 "burst write ... could result in the loss of some data"; Table 2-1 | broken on 15a, fixed by hw-texfix (`dc_dma_sq`, `dc_dma_fifo`, dc_vramrd.h) | yes: best candidate |
+| bug 28: "texture data flickers (VQ is obvious) ... may even be damaged", no fix | table 9-4, Holly 2.2, 2.3, in part 2.4 | cannot tell: field R of the overlay names the chip | yes |
+| palette unit rewritten while an earlier frame is drawn with it | the PVR reads palette RAM as it draws; Flycast takes it at STARTRENDER | was broken (`pal_steal`; 0 in the logs looked at), now waits | no: one frame |
+| VRAM block freed while drawn: queue of 384 full | same for texels | was broken while a scene streams (`zq_force`; 0 so far), now waits | one frame |
+| movie textures freed under the last picture | same | was broken (`dcmv_destroy`): now freed by the frame clock (`gs_pvr_vfree`), also for a quad still in the pool or in a streaming scene | one frame |
+| DMA source page leaves and comes back between write-back and translation: dirty lines | SH-4: DMA does not see the cache | a window of microseconds, closed: pages pinned first (`submit`) | yes, rare |
+| texture lost for want of VRAM / palette units | - | counted: field N of the overlay | until loaded: holes |
+| block reuse against the render end, passes and copies | - | holds: 3 flips, `vram_drain` waits | |
+| upload complete before STARTRENDER | - | holds by order alone: an upload enters the DMA queue (or the FIFO) before the lists that use it, and one queue serves both. KOS may start the render from the interrupt of the last list's end, so the wait in `ta_close` proves nothing. **This order must stay**: no list data may overtake a queued upload | |
+| write-back before DMA | - | holds (`dc_dma_wback`; whole-cache purge from 64 KiB) | |
+| LMMODE (64-bit path), TEXT_CONTROL stride 640, SPAN_SORT_CFG | registers | hold: written at init only, no 32-bit DMA user | |
+| VQ codebook, twiddled and 32-byte addresses | - | hold | |
+| ANON store, raw pages, L2 copies in VRAM against texture blocks | - | hold: one allocator, copies by the CPU under `l2_busy` or with IRQs off | |
+| GD-ROM DMA into cached pages | - | holds: purged before the read | |
+| bugs 2, 3, 6, 19, 21, 23 of table 9-4 | fixed by 2.4 at the latest | on 2.2 and 2.3 still there: 21 (misshapen or missing tiles) and 23 (two pixels at an edge); on 2.2 also 19 (the drawing can stop). Not handled; field R tells | no |
+
+Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of the chip; each older version fails it. Not run on a console.
 
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per

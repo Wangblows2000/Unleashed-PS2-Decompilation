@@ -975,10 +975,6 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
                        : dc_sd_progs[k].key == 0x45920168u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC | DC_STRIP_ITOF : 0;
             break;
         }
-    const uint32_t key = dc_vu1_progs[s].key;                          /* (no stream-direct handler: sd_fn stays 0) */
-    if (key == 0x8a6fabeeu) sd_rn[s] = DC_STRIP_SIL | DC_STRIP_SKIN2;
-    else if (key == 0xea11290fu) sd_rn[s] = DC_STRIP_SIL | DC_STRIP_SKIN1;
-    else if (key == 0x755c86fcu || key == 0x4b85353bu) sd_rn[s] = DC_STRIP_SIL;
     return sd_fn[s];
 }
 /* UNPACK code c writes to TOP + k (relative, the game's form: one mask compare; else absolute) */
@@ -1393,47 +1389,12 @@ static int nm_two(const uint32_t s, const uint32_t one) {
     const uint32_t f = prog_at(2);
     return sd_rn[s] == (DC_STRIP_ENV | (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == (one ? 0x4428160bu : 0x404d6534u);
 }
-/* The silhouette programs' packets while the draw state is off-target (the shadow pass: alpha test NEVER, AFAIL KEEP, so
- * neither colour nor depth is written).  A batch of theirs starts with the XGKICK of the PRMODE packet at 504, the same one
- * for every batch, and its tag's PRIM is the same for every strip: the GS state after the first is the state after all,
- * so dc_vu1n_sil_off puts both through once and asks.  Not off-target: nothing is left out, the packet runs as ever.
- * nv vertices in ns strips starting now; 1: they are done but for the registers of the last (nm_sil_end). */
-static int nm_sil(const uint32_t s, const uint32_t nv) {
-    if (!dc_vu1_native_on || vif.mode || vif.mask || nv < 3 || !dc_vu1_prog_calls[s]) return 0;
-    const uint32_t tag[4] __attribute__((aligned(16))) = { 0x8000u | (nv < 0x7FFFu ? nv : 0x7FFFu), 0x300E4000u, 0x412u, 0 };
-    TAIL_SYNC();
-    return dc_vu1n_sil_off(&dc_vu1, tag);
-}
-/* ns skipped strips: the VIF state and double buffer after them */
-static void nm_sil_vif(const uint32_t s, const uint32_t ns, const nm_ctx_t *const x) {
-    vif.dbf ^= ns & 1; vif.tops_cur = (vif.base + (vif.offset & -vif.dbf)) & 0x3FF;
-    vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;
-    *x->cl = 4; *x->wl = 4;
-    dc_vu1_prog_calls[s] += ns;
-    DC_STAT(dc_vu1_stats.mscal += ns; dc_vu1_stats.runs += ns; dc_vu1_stats.native += ns; dc_nnmesh_stats.silent += ns; x->vifcnt[0x17] += ns);
-}
-/* a skinned packet of a silhouette program: 1 = skipped, VU1 as after its last strip */
-static __attribute__((noinline)) int nm_skin_sil(const uint32_t s, const uint32_t *const ns, const uint32_t nb, const dc_nm1_sk_t *const r, const nm_ctx_t *const x) {
-    uint32_t nv = 0, k = 0;
-    for (uint32_t i = 0; i < nb; i++) { nv += ns[i] >> 26; k += 1u + (uint32_t)__builtin_popcount(ns[i] & 0x3FFFFFFu); }
-    const uint32_t l = ns[nb - 1], st = l & 0x3FFFFFFu, n = (l >> 26) - (st ? 31u - (uint32_t)__builtin_clz(st) : 0u), two = sd_rn[s] & 1;
-    const uint32_t tl = (vif.base + (vif.offset & -(vif.dbf ^ ((k - 1) & 1)))) & 0x3FF;       /* the last strip's TOP */
-    if (!dc_vu1n_sil_ok(&dc_vu1, two, vif.tops_cur, tl) || !nm_sil(s, nv)) return 0;
-    dc_vu1.tops = tl; dc_vu1.itop = vif.itops; dc_vu1_cur_prog = (uint16_t)s;
-    dc_vu1n_sil_end(&dc_vu1, two, k, tl, n, (two ? r[nv - 1].a : r[nv - 1].b) >> 4);
-    nm_sil_vif(s, k, x);
-    return 1;
-}
 static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     const uint32_t *const ns = (const uint32_t *)(h + 1), nb = h->nb, one = h->fmt & DC_NM1_BONE1;
     const dc_nm1_sk_t *r = (const dc_nm1_sk_t *)(ns + nb);
     uint32_t ask = 1;
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb);
-    {
-        const uint32_t s = prog_at(dc_vu1.tpc);
-        if (s < DC_VU1_MAXPROG && sd_rn[s] == (DC_STRIP_SIL | (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2)) && nm_skin_sil(s, ns, nb, r, x)) return nwords;
-    }
     for (uint32_t i = 0; i < nb;) {
         sd_m_t m;
         const uint32_t s = nm_prog(&m), top = vif.tops_cur;
@@ -1479,17 +1440,6 @@ static __attribute__((noinline)) uint32_t nm_rest(const uint32_t *w, uint32_t nw
     const uint32_t rfmt = on & (uint32_t)((fmt == (DC_SD_UV16 | DC_SD_COL_USN)) | (lit != 0));
     const uint32_t fam = !lit ? 0 : fmt & DC_SD_N16 ? DC_STRIP_LIT | DC_STRIP_ITOF : DC_STRIP_LIT;   /* the programs for these records (dc_strip.h) */
     uint32_t ask = 1;
-    {   /* a rigid silhouette, off-target: only the last batch runs (the translated program: its registers) */
-        const uint32_t s = prog_at(dc_vu1.tpc);
-        if (__builtin_expect(s < DC_VU1_MAXPROG && sd_rn[s] == DC_STRIP_SIL && h->nb > 1, 0)) {
-            uint32_t nv = 0, k = 0;
-            for (const dc_nnmesh_pk_t *q = t; q < te - 1; q++) { nv += q->ns >> 26; k += 1u + (uint32_t)__builtin_popcount(q->ns & 0x3FFFFFFu); }
-            if (nm_sil(s, nv)) {
-                nm_sil_vif(s, k, &x);
-                for (; t < te - 1; t++) { const uint32_t n = t->ns >> 26; p += lit ? 6 * n : 3 * n + ((fmt & DC_SD_SHAPE_L) ? nm_colw(n, fmt) : n) + uw * n; }
-            }
-        }
-    }
     /* the taken batches' VU1 counters once per packet, dc_vu1_prog_calls before anything that may read it */
 #define NM_TCOUNT() do { dc_vu1_prog_calls[m.s] += nt - nc; nc = nt; } while (0)
     for (; t < te; t++) {
@@ -1561,7 +1511,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     if ((dc_vu1_noted != 0) & (uint32_t)(s < DC_VU1_MAXPROG) & (uint32_t)((vif.mode | vif.mask) == 0) & (uint32_t)((fmt & (DC_NM1_TA | DC_NM1_LIT)) != 0) & (uint32_t)(fp == (fp | 1u | (1u << 18)))) {
         const uint32_t rn = sd_rn[s], fam = !(fmt & DC_NM1_LIT) ? 0 : fmt & DC_SD_N16 ? DC_STRIP_LIT | DC_STRIP_ITOF : DC_STRIP_LIT;
         const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
-        if (rn && (rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam && rn < DC_STRIP_SIL && tb[0] == vif.tops_cur) {
+        if (rn && (rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam && tb[0] == vif.tops_cur) {
             dc_vu1_cur_prog = (uint16_t)s;
             if ((c = dc_strip_run(&dc_vu1, rn, h, t, nb, &p, tb))) {
                 dc_vu1.itop = vif.itops;
@@ -1579,8 +1529,8 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
 }
 void dc_nnmesh_report(void) {
     const dc_nnmesh_stats_t *const s = &dc_nnmesh_stats;
-    printf("nnmesh: native packets %lu, batches %lu; run strip by strip %lu, strips as VIF codes %lu, off-target silhouette strips skipped %lu; sd_try calls %lu\n", (unsigned long)s->packets,
-           (unsigned long)s->batches, (unsigned long)s->split, (unsigned long)s->codes, (unsigned long)s->silent, (unsigned long)dc_sd_try_calls);
+    printf("nnmesh: native packets %lu, batches %lu; run strip by strip %lu, strips as VIF codes %lu; sd_try calls %lu\n", (unsigned long)s->packets,
+           (unsigned long)s->batches, (unsigned long)s->split, (unsigned long)s->codes, (unsigned long)dc_sd_try_calls);
 }
 #endif
 /* n quadwords to VU memory from addr, inside it: unpack_fast's V4-32 with STCYCL n/n; the constants' generation only when a

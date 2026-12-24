@@ -47,19 +47,22 @@ static void vid_set_start(uint32_t b) { view = b; }
 /* the clock: a render lasts dur ms; a scene closed while one runs waits for it */
 static uint64_t now; static uint64_t t_end; static uint32_t dur;
 uint64_t timer_us_gettime64(void) { return now * 1000; }
+static uint64_t timer_ns_gettime64(void) { return now * 1000000; }
+static void (*hook)(void);                                  /* what happens during a wait (split()) */
 static void render_lists(void) {
     if (!pvr_state.ta_busy || pvr_state.render_busy) return;
-    reading = pvr_state.ta_target; pvr_state.ta_target ^= 1; pvr_state.render_busy = 1; t_end = now + dur;
+    reading = pvr_state.ta_target; pvr_state.ta_target ^= 1; pvr_state.render_busy = 1; t_end = now + dur; pvr_state.rnd_start_time = now * 1000000;
     pvr_sync_reg_buffer(); pvr_state.ta_busy = 0;
 }
 static int until_done(void) {                               /* 100 ms at most */
     if (t_end > now + 100) { now += 100; return -1; }
     if (t_end > now) now = t_end;
+    pvr_state.rnd_last_len = now * 1000000 - pvr_state.rnd_start_time;
     pvr_state.render_busy = 0; reading = -1; render_lists();
     return 0;
 }
 int pvr_wait_render_done(void) { return pvr_state.render_busy ? until_done() : 0; }
-int pvr_wait_ready(void) { return pvr_state.ta_busy ? until_done() : 0; }
+int pvr_wait_ready(void) { if (hook) return hook(), 0; return pvr_state.ta_busy ? until_done() : 0; }
 static int pvr_scene_begin_rtt(pvr_ptr_t p, uint32_t w, uint32_t h, uint32_t s) { return 0; }
 static void pvr_scene_begin(void) {}
 /* ---- the parts of pvr_ta.c around it */
@@ -67,8 +70,8 @@ static void pvr_scene_begin(void) {}
 typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS], ls[TA_NLISTS], le[TA_NLISTS]; } ta_seg_t;
 static struct { uint32_t lbytes[3], bytes, passes; } ta_last, ta_cur;
 static uint32_t ta_pass, dc_perf_passes, dc_perf_pass_waits, dc_perf_pass_us;
-enum { DCP_PVR, CR_TA }; static void dc_perf_add(int a, uint32_t b) {}
-static uint32_t dc_perf_rtmo, g_bad, g_hold, open_b0, last_rtt, lw, lh, ls; static uint64_t open_t0, open_t1; static int ta_is_open, ta_yuv_busy, hangs, n_lines; static kthread_t *yuv_thd;
+enum { CR_TA }; enum { DCW_TA, DCW_REND, DCW_FLIP, DCW_UPL, DCW_N }; static uint32_t pw[DCW_N]; static void dc_perf_pvr(int w, uint32_t us) { pw[w] += us; }
+static uint32_t dc_perf_rtmo, g_bad, g_hold, open_b0; static uint64_t open_t0, open_t1; static int ta_is_open, ta_yuv_busy, hangs, n_lines; static kthread_t *yuv_thd;
 static void guard_line(uint32_t n, const char *w, uint32_t a, uint32_t b, uint32_t c) { n_lines++; }
 static void hang(const char *const *l, int n) { hangs++; } static void (*dc_hw_report)(const char *const *, int) = hang;
 #define DC_STAT_NS() 0
@@ -106,10 +109,11 @@ static void layout(void) {
     for (int i = 0; i < 2; i++) {
         volatile pvr_ta_buffers_t *b = &pvr_state.ta_buffers[i];
         /* set 1: TA_SET1_MAX entries are at most 42 objects, 40 words more a tile, wherever they lie */
-        if (b->vertex_size < (i ? TA_SET1_VBUF : TA_VBUF_BYTES) || b->opb_overflow_count * b->opb_size / 4 < (i ? 40 * TA_TILES : TA_OPB_CAP)) BAD("set %d smaller than the renderer counts on", i);
+        if (b->vertex_size < (i ? TA_SET1_VBUF - 128u : TA_VBUF_BYTES) || b->opb_overflow_count * b->opb_size / 4 < (i ? 40 * TA_TILES : TA_OPB_CAP)) BAD("set %d smaller than the renderer counts on", i);
         add(nm[i][0], b->vertex, b->vertex_size); add(nm[i][1], b->opb, b->opb_size); add(nm[i][2], b->opb + b->opb_size, b->opb_size * b->opb_overflow_count);
         if (i) { if (b->opb + b->opb_size * (1 + b->opb_overflow_count) + 32 > b->tile_matrix) BAD("set 1: the TA's limit in the tile matrix"); }   /* in KOS's unused header */
         else add("limit 0", b->opb + b->opb_size * (1 + b->opb_overflow_count), 32);                                                       /* the TA may store there */
+        add(i ? "vertex limit 1" : "vertex limit 0", b->vertex + b->vertex_size, 32);                                      /* here too */
         add(nm[i][3], b->tile_matrix - 0x48, 0x48); add(nm[i][4], b->tile_matrix, b->tile_matrix_size); add(nm[i][5], pvr_state.frame_buffers[i].frame, TA_FB_BYTES);
         pvr_state.ta_target = i; pvr_sync_reg_buffer();
         if ((rg[0] | rg[1] | rg[2] | rg[4]) & 31 || rg[3] & 0xFFFFF || b->tile_matrix & 3 || rg[1] != rg[0] + TA_BINS_BYTES || rg[2] != rg[1] + b->opb_overflow_count * TA_BINS_BYTES || rg[4] != rg[3] + b->vertex_size)
@@ -188,7 +192,30 @@ static void passes(uint32_t n) {
     ta_close(); until_done();
     printf("%u passes: ok\n", n);
 }
+/* kos_wait: which cause a wait is counted for. The hook plays KOS's interrupts: the render before ends after a ms, the flip
+ * comes b ms later, the lists end c ms after that. */
+static int ha, hb, hc, h_again;
+static void h_run(void) {
+    now += (uint64_t)ha;
+    if (pvr_state.render_busy) { pvr_state.render_busy = 0; pvr_state.rnd_last_len = now * 1000000 - pvr_state.rnd_start_time; }
+    now += (uint64_t)(hb + hc);
+    if (h_again) { pvr_state.render_busy = 1; pvr_state.rnd_start_time = now * 1000000; }   /* the waiting scene's own render starts */
+}
+static void split(const char *n, int busy, int was_rtt, int completed, int rtt, int a, int b, int c, uint32_t ta, uint32_t rend, uint32_t flip) {
+    memset(pw, 0, sizeof pw); now += 1000; ha = a; hb = b; hc = c; h_again = 1; hook = h_run;
+    pvr_state.render_busy = busy; pvr_state.was_to_texture = was_rtt; pvr_state.render_completed = completed; pvr_state.curr_to_texture = rtt;
+    pvr_state.rnd_start_time = (now - 5) * 1000000; pvr_state.rnd_last_len = 99;
+    kos_wait(0); hook = NULL; pvr_state.render_busy = 0;
+    if (pw[DCW_TA] != ta * 1000 || pw[DCW_REND] != rend * 1000 || pw[DCW_FLIP] != flip * 1000) BAD("wait split, %s: TA %u render %u flip %u us", n, pw[DCW_TA], pw[DCW_REND], pw[DCW_FLIP]);
+}
 int main(void) {
+    split("render", 1, 1, 0, 1, 20, 0, 0, 0, 20, 0);
+    split("render, then the flip", 1, 0, 0, 0, 20, 7, 0, 0, 20, 7);
+    split("render to texture, then the lists", 1, 1, 0, 0, 20, 0, 3, 3, 20, 0);
+    split("the flip", 0, 0, 1, 0, 0, 9, 0, 0, 0, 9);
+    split("a flip is pending, but the scene goes to a texture", 0, 0, 1, 1, 0, 0, 2, 2, 0, 0);
+    split("the lists", 0, 0, 0, 0, 0, 0, 4, 4, 0, 0);
+    memset((void *)&pvr_state, 0, sizeof pvr_state); now = 0;
     const pvr_init_params_t p = { { TA_OPB_OP, 0, TA_OPB_TR, 0, TA_OPB_PT }, TA_KOS_VBUF, 0, 0, 1, TA_OPB_OVF1, 0 };
     pvr_state.vbuf_doublebuf = 1; pvr_allocate_buffers(&p); pvr_init_tile_matrices(true); pvr_state.valid = 1;
     layout();
