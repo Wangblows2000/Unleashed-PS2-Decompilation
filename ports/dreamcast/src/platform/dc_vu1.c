@@ -1540,44 +1540,37 @@ void dc_nnmesh_report(void) {
 #endif
 /* n quadwords to VU memory from addr, inside it: unpack_fast's V4-32 with STCYCL n/n; written, and the constants' generation, only when a
  * value changed (the game sends a mesh its light, fog and matrix again for every material); what a noted init read is kept (nu) */
-static inline __attribute__((always_inline)) void put_const(const uint32_t addr, const uint32_t *s, const uint32_t n) {
-    uint32_t *d = dc_vu1.mem[addr].u, x = 0;
-    const uint32_t *const s0 = s, *const e = s + 4 * n;
+static __attribute__((noinline)) void put_const(const uint32_t addr, const uint32_t *s, uint32_t n) {   /* one copy: two callers a mesh */
+    dc_vq_t *d = &dc_vu1.mem[addr];
+    uint32_t x = 0, k = n;
     DC_STAT(dc_vu1_stats.unpack++);
     do {
         const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
-        x |= ((d[0] ^ a) | (d[1] ^ b)) | ((d[2] ^ c) | (d[3] ^ f));
-        s += 4; d += 4;
-    } while (s != e);
+        x |= ((d->u[0] ^ a) | (d->u[1] ^ b)) | ((d->u[2] ^ c) | (d->u[3] ^ f));
+        s += 4; d++;
+    } while (--k);
     if (!x) return;
-    const uint32_t last = addr + n - 1;
-    s = s0; d = dc_vu1.mem[addr].u;
-    if (dc_vu1_noted && kc_hit(addr, last)) {
+    /* kc_hit and kc_gen in one, without branches. HIT: [addr, addr + n - 1] meets [lo, hi] */
+    x = addr + n - 1;
+#define HIT(lo, hi) ((uint32_t)(x - (lo) < n + ((hi) - (lo))))
+    const uint32_t g = HIT(218, 221) | HIT(496, 503) | HIT(506, 511) | HIT(730, 731) | HIT(1008, 1023);
+    dc_vq_t *o = NULL;
+    if ((dc_vu1_noted != 0) & g) {
         if (nu.n + n > NOTE_UNDO) note_run();
-        else {
-            uint32_t i = nu.n, ad = addr;
-            nu.n = i + n;
-            do {
-                nu.a[i] = ad++;
-                const uint32_t a = d[0], b = d[1], c = d[2], f = d[3];
-                uint32_t *const o = nu.q[i++].u;
-                o[0] = a; o[1] = b; o[2] = c; o[3] = f;
-                d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3];
-                s += 4; d += 4;
-            } while (s != e);
-            kc_gen(addr, last);
-            return;
-        }
+        else o = &nu.q[nu.n];
     }
+#undef HIT
+    s -= 4 * n; d -= n; x = addr;
     do {
+        if (o) { nu.a[nu.n++] = x++; *o++ = *d; }
         const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
-        d[0] = a; d[1] = b; d[2] = c; d[3] = f;
-        s += 4; d += 4;
-    } while (s != e);
-    kc_gen(addr, last);
+        d->u[0] = a; d->u[1] = b; d->u[2] = c; d->u[3] = f;
+        s += 4; d++;
+    } while (--n);
+    dc_vu1_kgen += g; dc_vu1_cnew |= g;
 }
 #if DC_VU1_NATIVE
-static const uint8_t note_pc[4] = { 24, 34, 33, 47 };  /* the kinds' batch entries (TPC after the init) */
+static const uint8_t note_pc[5] = { 24, 34, 33, 47, 34 };  /* the kinds' batch entries (TPC after the init) */
 static uint8_t note_k[DC_VU1_MAXPROG];                /* 0: not looked up; 1: its init runs; kind + 2 */
 static struct { uint32_t gen, kind; } ng;             /* the generation the last noted init of `kind` stands for */
 static __attribute__((noinline)) uint32_t note_find(const uint32_t s) {
@@ -1598,6 +1591,7 @@ static uint32_t note_init(void) {
     DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.xgkick++);
     dc_vu1_prog_calls[s]++; dc_vu1_cur_prog = (uint16_t)s;
     if (kind != 3) m[221].u[0] = kind != 2;
+    if (kind == 4) memcpy(dc_vu1.vf[28], &m[218], 32);            /* at once: other programs read VF28 / VF29 from before their init (note_eq.c live) */
     dc_vu1.tpc = note_pc[kind];          /* what is read of it without its registers */
     if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
     dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; nu.n = 0;
@@ -1628,6 +1622,7 @@ static void note_run(void) { dc_vu1_noted = 0; }
 uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
     const uint32_t a = w[0], b = w[1], c = w[2], d = w[3];
     if (a == 0x01000404u) {                           /* STCYCL 4/4, NOP, NOP, UNPACK V4-32 of the rest */
+        __builtin_prefetch(w + 8);                    /* a matrix lies in three lines; the walk has asked for the first */
         const uint32_t n = qwc - 1, ad = d & 0x7FFF;
         if ((b | c | ((d & 0xFFFF8000u) ^ (0x6C000000u | n << 16))) | (n - 1 > 254) | vif.mode | (ad + n > 1024)) return DC_PKT_NO;
         TAIL_SYNC();

@@ -217,14 +217,14 @@ static void skin(void) {
     printf("NEAR_EQ skin: 8000 batches, %lu vertices, %lu of two bones, %lu differ; ns a vertex p %lu -> %lu, c %lu -> %lu\n", (unsigned long)vs, (unsigned long)blend, (unsigned long)diff,
            (unsigned long)(tp[0] / vs), (unsigned long)(tp[1] / vs), (unsigned long)(tc[0] / vs), (unsigned long)(tc[1] / vs));
 }
-/* dc_strip_f / _n, dc_lit_f / _n: the same */
+/* dc_strip_f / _n, dc_lit_f / _n against the loops with a divide: x, y, 1 / w within 4 float steps (FSRRA), the fog byte within 1, the rest equal */
 typedef void (*vloop_t)(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
 void ref_dc_strip_f(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t); void ref_dc_strip_n(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 void ref_dc_lit_f(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t); void ref_dc_lit_n(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 static void vloops(void) {
     static const vloop_t F[4][2] = { { ref_dc_strip_f, dc_strip_f }, { ref_dc_strip_n, dc_strip_n }, { ref_dc_lit_f, dc_lit_f }, { ref_dc_lit_n, dc_lit_n } };
     static uint32_t A[8 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32))), B[8 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));
-    uint32_t diff = 0, vs = 0;
+    uint32_t diff = 0, vs = 0, st = 0, fg = 0;
     for (int c = 0; c < 20000; c++) {
         const uint32_t v = rnd() & 3, n = 1 + rnd() % DC_NM1_VMAX, eol = (rnd() & rnd() & ((1u << n) - 1u)) | 1u << n;
         dc_strip_k_t K = S.k; f32a *const kf = (f32a *)&K;
@@ -236,12 +236,16 @@ static void vloops(void) {
         for (uint32_t i = 0; i < 8 * (DC_NM1_VMAX + 2); i++) A[i] = B[i] = rnd();
         dc_strip_xm(S.M); F[v][0](&K, rec, A + 8, eol); dc_strip_xm(S.M); F[v][1](&K, rec, B + 8, eol); vs += n;
         if (v > 1) for (uint32_t i = 1; i <= n; i++) A[8 * i + 6] = B[8 * i + 6] = 0;   /* the lit ones leave the colour word: whatever MOVCA.L had there */
+        for (uint32_t i = 1; i <= n; i++) {
+            for (uint32_t j = 1; j < 4; j++) { const uint32_t e = dist(A[8 * i + j], B[8 * i + j]); if (e > st) st = e; if (e <= 4) A[8 * i + j] = B[8 * i + j]; }
+            if (((A[8 * i + 7] >> 24) - (B[8 * i + 7] >> 24) + 1) <= 2) { fg += A[8 * i + 7] != B[8 * i + 7]; A[8 * i + 7] = B[8 * i + 7]; }
+        }
         if (memcmp(A, B, sizeof A) && diff++ < 5) {
             uint32_t w = 0; while (w < sizeof A / 4 - 1 && A[w] == B[w]) w++;
             printf("NEAR_EQ loop %lu n %lu: first word %ld: %08lx, reference %08lx\n", (unsigned long)v, (unsigned long)n, (long)w - 8, (unsigned long)B[w], (unsigned long)A[w]);
         }
     }
-    printf("NEAR_EQ vertex loops: 20000 batches, %lu vertices, %lu differ\n", (unsigned long)vs, (unsigned long)diff);
+    printf("NEAR_EQ vertex loops: 20000 batches, %lu vertices, %lu differ; x y 1/w at most %lu steps, fog one off %lu\n", (unsigned long)vs, (unsigned long)diff, (unsigned long)st, (unsigned long)fg);
 }
 /* cut() alone with entries and records that do not belong together: polygons that cross themselves, up to 16 points; `left` and the chunk's end anywhere */
 static void cuts(void) {

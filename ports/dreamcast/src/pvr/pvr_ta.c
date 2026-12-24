@@ -134,6 +134,8 @@ uint32_t *ta_grow(int l) {
  *    multiple of 4 px. KOS pvr_scene_begin_rtt refuses those WITHOUT starting a scene (the previous scene's list state
  *    stays and the data would go to a closed scene); the scene is not kicked (ta_open returns 0, nothing sent);
  *  - render timeout: pvr_wait_ready gave up (100 ms) - the PVR did not finish / start the previous render;
+ *  - header of another list: the TA takes a list's type from its first header. The end of a translucent list that begins with an
+ *    opaque header is signalled as the opaque list's, and KOS waits for the translucent one for ever (render timeouts without end);
  *  - YUV overlap: a render started while the movie YUV converter was converting a frame. STARTRENDER resets the
  *    converter on hardware (Flycast models it since 2026-02, 805d014b5): the rest of the frame lands from the texture
  *    base again. ta_yuv_begin / ta_yuv_end keep the PVR idle around every conversion; the movie player reports a
@@ -147,6 +149,7 @@ static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uin
     if (n <= 8 || !(n & 63)) printf("PVR-GUARD: %s #%lu (%lu %lu %lu)\n", what, (unsigned long)n, (unsigned long)a, (unsigned long)b, (unsigned long)c);
 }
 #ifndef DC_NOSTATS
+void ta_guard_type(int l, uint32_t pcw) { static uint32_t n; if ((pcw >> 24 & 7) != (uint32_t)list_id[l]) guard_line(++n, "header of another list (list, word)", (uint32_t)l, pcw, 0); }
 void ta_guard_bg(uint32_t what) { static uint32_t n; guard_line(++n, "scene begun without its background", what, ta_room(TA_OP), ta_free_chunks()); }
 #endif
 volatile int ta_yuv_busy;                   /* a movie frame is being converted (ta_yuv_begin .. ta_yuv_end) */
@@ -261,6 +264,7 @@ uint32_t ta_opb_sent(void) {
  * is not applied (too high there). */
 uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
 uint32_t ta_opb_draw[TA_NLISTS];
+#define TA_OPB_FAR 3.0e38f
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
     uint32_t sum = 0, qn = 0, q = 256;                               /* q: n / m, 1/256, rounded up; divided again only for another n (most chunks are full) */
     while (s < e) {
@@ -270,25 +274,43 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
         const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
         if (m == n) q = 256, qn = 0; else if (n != qn) { qn = n; q = (256u * n + m - 1) / m; }
         const uint16_t k = (uint16_t)(q >> 6);                      /* quarter pointers a sampled one stands for */
-        uint32_t t = 0, nv = 0, dv = 0, rep = 0;                    /* dv: vertices of the objects on the target */
-        int x0 = 0, y0 = 0, x1 = 0, y1 = 0, x, y, px = 0, py = 0;   /* tiles + 1 (0: before the first): box, vertex, previous */
+        uint32_t t = 0, dv = 0, rep = 0, most = 8 * 8;   /* dv: vertices of the objects on the target; rep: of this object, the one before's last; most: words of the others */
+        float ax = TA_OPB_FAR, ay = ax, bx = -ax, by = bx, vx = 0.0f, vy = 0.0f, px = 0.0f, py = 0.0f;   /* box, vertex, previous: pixels */
         do {
-            const uint32_t w = p[0];
-            const float *const v = (const float *)(const void *)p;
-            const int vtx = w >> 29 == 7, end = vtx && (w & (1u << 28));
-            p += 8;
-            if (vtx) {
-                __builtin_prefetch(p);
-                x = (int)(v[1] * (1 / 32.0f) + 1.0f); y = (int)(v[2] * (1 / 32.0f) + 1.0f);
-                if (!nv) { x0 = x1 = x; y0 = y1 = y; }
-                else {
-                    if (x < x0) x0 = x;
-                    if (x > x1) x1 = x;
-                    if (y < y0) y0 = y;
-                    if (y > y1) y1 = y;
-                }
-                if (++nv < 8 && !end && p != pe) { px = x; py = y; continue; }
-            } else x = y = 0;
+            const uint32_t *const o = p, *oe = p + most, *a = p + 8;      /* a: read ahead, by two entries (one comes too late for the loop) */
+            if (oe > pe) oe = pe;
+            __builtin_prefetch(a);
+            uint32_t w, nv = rep;
+#if defined(__sh__)                                                 /* the loop below: 17 cycles a vertex for GCC's 28 */
+            __asm__("mov.l @%[p]+,%[w]\n\tcmp/hs %[v],%[w]\n\tbf 8f\n"
+                "1:\tfmov.s @%[p]+,%[x]\n\tfcmp/gt %[x],%[ax]\n\tfmov.s @%[p]+,%[y]\n\tbt 4f\n"
+                "2:\tfcmp/gt %[bx],%[x]\n\tadd #20,%[p]\n\tbt 5f\n"
+                "3:\tfcmp/gt %[y],%[ay]\n\tadd #32,%[a]\n\tbt 6f\n"
+                "10:\tfcmp/gt %[by],%[y]\n\tpref @%[a]\n\tbt 7f\n"
+                "11:\tcmp/hs %[e],%[w]\n\tbt 9f\n\tcmp/eq %[p],%[q]\n\tbt 9f\n"
+                "\tmov.l @%[p]+,%[w]\n\tfmov %[x],%[px]\n\tcmp/hs %[v],%[w]\n\tbt/s 1b\n\tfmov %[y],%[py]\n"
+                "8:\tbra 9f\n\tadd #28,%[p]\n"
+                "4:\tbra 2b\n\tfmov %[x],%[ax]\n5:\tbra 3b\n\tfmov %[x],%[bx]\n6:\tbra 10b\n\tfmov %[y],%[ay]\n7:\tbra 11b\n\tfmov %[y],%[by]\n9:"
+                : [p] "+r"(p), [a] "+r"(a), [w] "=&r"(w), [x] "+f"(vx), [y] "+f"(vy), [px] "+f"(px), [py] "+f"(py), [ax] "+f"(ax), [bx] "+f"(bx), [ay] "+f"(ay), [by] "+f"(by)
+                : [q] "r"(oe), [v] "r"(0xE0000000u), [e] "r"(0xF0000000u), "m"(*(const uint32_t (*)[])p) : "t");
+#else
+            for (;;) {
+                w = p[0];
+                if (__builtin_expect(w < 0xE0000000u, 0)) { p += 8; break; }
+                px = vx; py = vy;
+                vx = ((const float *)(const void *)p)[1]; vy = ((const float *)(const void *)p)[2];
+                p += 8;
+                a += 8; __builtin_prefetch(a);
+                if (__builtin_expect(vx < ax, 0)) ax = vx;
+                if (__builtin_expect(vx > bx, 0)) bx = vx;
+                if (__builtin_expect(vy < ay, 0)) ay = vy;
+                if (__builtin_expect(vy > by, 0)) by = vy;
+                if (p == oe || w >= 0xF0000000u) break;
+            }
+#endif
+            if (w < 0xE0000000u) nv--;
+            nv += (uint32_t)((uintptr_t)p - (uintptr_t)o) >> 5;
+            const int x0 = (int)(ax * (1 / 32.0f) + 1.0f), y0 = (int)(ay * (1 / 32.0f) + 1.0f), x1 = (int)(bx * (1 / 32.0f) + 1.0f), y1 = (int)(by * (1 / 32.0f) + 1.0f);   /* tiles + 1 (0: before the first) */
             if (nv >= 3 && x1 > 0 && y1 > 0 && x0 <= 20 && y0 <= 15) {
                 dv += nv - rep;
                 const uint32_t a = x0 > 0 ? (uint32_t)x0 - 1 : 0, c = (x1 < 20 ? (uint32_t)x1 : 20) - a;
@@ -302,11 +324,10 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                     h += 20 - c;
                 } while (--r);
             }
-            if (nv == 8 && !end) {                                  /* the next object repeats the last two vertices */
-                nv = rep = 2;
-                x0 = x < px ? x : px; x1 = x < px ? px : x; y0 = y < py ? y : py; y1 = y < py ? py : y;
-            } else nv = rep = 0;
-            px = x; py = y;
+            if (nv == 8 && w - 0xE0000000u < 0x10000000u) {         /* the next object repeats the last two vertices */
+                rep = 2; most = 8 * 6;
+                ax = vx < px ? vx : px; bx = vx < px ? px : vx; ay = vy < py ? vy : py; by = vy < py ? py : vy;
+            } else { rep = 0; most = 8 * 8; ax = ay = TA_OPB_FAR; bx = by = -TA_OPB_FAR; }
         } while (p != pe);
         sum += t * q >> 8;
         ta_opb_draw[l] += dv * q >> 8;

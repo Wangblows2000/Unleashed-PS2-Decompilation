@@ -782,6 +782,10 @@ def compile_one(path, inst, addr=None):
     deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, content_stamp('common-h', [COMMON_WRAP])])   # rewrite.stamp hashes FLAGS: mips2c units too
     if not is_asm and os.path.basename(path) in INLINE_MEMCPY: deps.append(content_stamp('inline-memcpy', [INLINE_MEMCPY_TXT]))
     if not is_asm and os.path.exists(os.path.join(OUT, 'ti', rel + tag + os.path.splitext(path)[1])): deps.append(ti_stamp())
+    loc = []   # headers next to an asm_c unit (softfp.h): neither in INC_DIRS nor forced, so named here
+    if '/asm_c/' in path:
+        loc = [p for n in re.findall(r'^#include "([^"]+)"', open(path, errors='surrogateescape').read(), re.M) if os.path.exists(p := os.path.join(os.path.dirname(path), n))]
+        if loc: deps.append(content_stamp('loc-' + os.path.basename(loc[0]), loc))
     xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
     if uses_x: xinc = ['-include', XARGS_H]; deps.append(content_stamp('xargs-h', [XARGS_H]))
     om = mtime(obj)
@@ -876,8 +880,9 @@ def compile_one(path, inst, addr=None):
         # identity and the post-processing recipe. A dependency touched without a content change (tool edit that does
         # not alter this unit's output, header re-saved) costs only the cheap source generation, never a recompile.
         key = unit_key(cmd, txt)   # txt == contents of src on every path above
+        if loc: key = __import__('hashlib').sha1((key + _files_sha(loc, '')).encode()).hexdigest()
         old = open(obj + '.key').read() if os.path.exists(obj) and os.path.exists(obj + '.key') else None
-        if old is not None and old != key and any(old == unit_key(cmd, txt, r) for r in OLD_ROOTS):
+        if old is not None and old != key and not loc and any(old == unit_key(cmd, txt, r) for r in OLD_ROOTS):
             open(obj + '.key', 'w').write(key); old = key; stat_add('cache: absolute-path key migrated')   # only .key: obj carries the walk's fixups
         if old == key:
             st0 = os.stat(obj); os.utime(obj); nm_carry(obj, st0)   # same bytes: the nm cache entry stays valid

@@ -385,6 +385,9 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
   them back; the programs concerned, c7a466da, 7e8fb950, 1d0e7495, never load VF9-12). Not shown: 66 pairs whose run loops on the random data, among them all of 8925e514. That one and
   82ccca44 (its neighbour in the image; same layout, some runs end) are in none of 184 kept logs, nor in the all-stage sweep of 2026-12-23 (17 programs used).
   221, which the init writes, counts as a constant: a late init does not overwrite a newer one.
+- The environment map's programs with near clip (61ab6261 / 7b747471, hw-zam 2026-12-24) are init kind 4: the lit init (kind 1) with the fog in VF28 / VF29.  Before, the kernel was asked,
+  rebuilt its constants and declined, the translated init ran (2,250 instructions, 12-18 times an update) and the mesh went through `nm_rest`.  VF28 / VF29 are loaded when the init is
+  noted: other programs read them from before their init.  note_eq.c `init_eq`: every native init equal to the translated one from random registers (2,800 cases).
 - tests/dma/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
 
 ### VIF1 packet path and VU1 dispatch (2026-12-14, i19, after i12; all exact)
@@ -557,6 +560,9 @@ take the exact paths (host scene: 375,040 runs, 0 mismatching):
   `gs_pvr_vu_off(tag)` (PRIM write, state build) and skips the whole batch when it is off-target (registers as the
   direct path; VF28 / VF29 / Q, read only by the next batch's first two backface tests, which draw nothing, are not
   computed).
+- States that can write no pixel count as off-target too (gs_pvr.c build_full, one rule; hw-never 2026-12-24): depth test NEVER, alpha test NEVER,
+  colour and depth both masked, empty scissor. Native strips and skinned runs (dc_strip.c) ask `gs_pvr_vu_state` first: -1 = nothing of the state is drawn,
+  and all batches are done before matrices, strips and room; the registers a following program reads are left as after a run. Report: "state draws nothing".
 Scene corpus (host count, the exact library's classification): 52,396 library batches, 4,529 with every w inside,
 18,462 all behind; triangles 259,610 inside, 546,508 all behind, 116,094 crossing the w plane, 99,233 clipped only
 at x / y (46 % of the clipped).
@@ -1883,7 +1889,7 @@ nor dual issue.
   version (2026-12-22) decided per mesh set by view depth; it left half models (roofs without walls) and changed when the
   camera turned. Draw only: activation, collision and logic as before.
 - CStageChip (vptr 0x0084B070; dc_gfx_policy.c sets dc_nncull_chip around its displayer draw) owns course, terrain, scenery,
-  sky and water. Rings, springs, dash panels, goal ring, hub gates, enemies and characters have their own classes: never cut.
+  sky and water. Rings, springs, dash panels, goal ring, hub gates, enemies and characters have their own classes: next section.
   Grind rails have no class: they are parts of 28 course models (radius 36-602), so they are in the rule and come into view
   at least 272 units ahead, about 3.5 s at boost speed (77 units/s), 7 s at a run. Sky models (radius 1,000 and more): always in.
 - A longer lens than the play camera's (cutscenes) sees farther by the same factor; the boost's wider one does not count.
@@ -1929,6 +1935,20 @@ nor dual issue.
 - th-nncull: 400,000 cases of the rule (distance, radius, lens, another owner class, the chip's own test), 6 more negative
   controls. Release disc (hw-b14 fbbb96fe5 merged): vis_chip_tut.pad and a Dragon Road run with 33 pictures PASS, no
   mid-frame cut in play; no picture-to-picture jump and return at the horizon. Not run on a console.
+
+### Small objects (hw-lod; src/platform/dc_nncull.c nc_small)
+- Rule: an enemy or a gimmick (owner's RTTI name Enm* but EnmDarkGaia*, Gim*, StaticGim*), in game mode 4, is not drawn while the whole
+  owner is under 3 px in radius and farther than 116 units, 1.5 s at boost speed. Whole owner: the sphere around all models it tested in the last
+  picture, at the distance of the nearest one, so ropes, wheels and columns of many small models stay whole. Back in at 1 / 1.2 of the
+  distance it left at; an owner without a last picture is drawn. Characters, Boss*, HUD models, menus, cutscene models, effects: never cut.
+- Rings: each one under 1.5 px and farther than 116 units; one limit, no hold (0x41D8B0 / 0x41CD90 list only the rings in view, so a matrix slot is another
+  ring in the next picture). At the play camera the 116 units decide.
+- Where: the answer "outside" of the game's own object test, 0x5169E0 / 0x516B50 -> 0x5160C0. Its callers are the draw functions
+  (0xD9580, 0xD9650, 0xD9720, 0xD9740, 0xD9B00, 0xD98A0, 0xD9CF0, 0xD9DD0, 0x16B270), which return at once, as for an object beside the
+  picture: node status, view palette, blend and mesh sets are not computed. Effects at a bone (a distant enemy's shot) do not need them: the bone's
+  matrix comes from the pose (0xDBC90 / 0xDBCD0 -> 0x527A30, model + 0xF0), never from the view palette (model + 0x10). Rings are one instanced draw (0x5339B0, only caller 0x41C2F0): the small
+  ones leave its matrix list, the order stays; their matrices are still multiplied.
+- Test: tests/asm_c/test_nncull.sh (classes, modes, both limits, the hold, several models, gaps, rings that change slots; negative controls).
 
 ### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
 - A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain
@@ -2044,7 +2064,7 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 ### Native strips (hw-strip 2026-12-22; src/platform/dc_strip.c, dc_strip_sh4.c, dc_skin_sh4.c; not bit-exact)
 Three mesh families go from the disc's records to TA vertex entries in one step: no VIF codes, no VU memory, no GIF vertices, no conversion pass.
 - Rigid, vertex colours (6acba9e3 no clip, c7a466da near clip): packets with V2-16 uvs and no alpha above 0x80 are stored as DC_NM1_TA
-  records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 29 / 27 cycles in the timing model.
+  records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 25 / 22 cycles in the timing model (29 / 27 until 1 / w became FSRRA(w * w)).
 - Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
   vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
   bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.

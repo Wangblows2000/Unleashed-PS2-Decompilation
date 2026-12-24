@@ -11,7 +11,8 @@ AI uint32_t ref_fogc(const float q) {
 }
 AI void ref_entry(ref_cv_t *const o) {
     f32a *const f = (f32a *)o->e;
-    const float q = 1.0f / o->w;
+    float q = o->w * o->w;                                        /* 1 / w as the vertex loops make it; w <= 0 is not used */
+    __asm__("fsrra %0" : "+f"(q));
     f[1] = o->x * q; f[2] = o->y * q; f[3] = q;
     o->e[4] = (o->c & S.k.cm) | S.k.co; o->e[5] = ref_fogc(q);
     o->o = ref_beyond(f[1], f[2]);
