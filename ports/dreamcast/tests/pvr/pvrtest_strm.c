@@ -653,14 +653,15 @@ static int case34(void) {
     dc_gs_pvr_report();
     return !ok;
 }
+static int few37;                        /* 1: the picture lies in the pool whole (some 400 entries), not streamed */
 static int frame37(int more) {   /* returns 1 when the picture was closed at the end of the first chain */
     begin3(); ad1(TEST_1, (1ull << 16) | (2ull << 17)); flush();
     target(0, 8);
-    band = 8; layer(60, 100, 0x80400000, 0, 1000);
+    band = 8; layer(few37 ? 4 : 60, 100, 0x80400000, 0, 1000); if (few37) layer(8, 4, 0x80400000, 0, 1000);
     strip(4, 0x80000080, 0, 0, 100, 512, 132, 5000);                                         /* red, lines 100-131 */
-    const int open = ta_is_open;
+    const int open = few37 ? !ta_is_open && ta_used > ta_nfree : ta_is_open;
     dc_gs_pvr_chain_end();
-    const int shut = open && !ta_is_open;
+    const int shut = open && !ta_is_open && (!few37 || ta_used == ta_nfree);
     if (more) { target(0, 8); strip(4, 0x80008000, 0, 0, 132, 512, 164, 5000); strip(4, 0x80008080, 0, 0, 100, 512, 112, 2000); }   /* green, 132-163; yellow behind the red one, 100-111 */
     target(0x70, 10); sample(0, 8, 100, 300);
     target(0, 8); ad1(TEST_1, (1ull << 16) | (1ull << 17)); strip(4, 0x80000000, 0, 0, 0, 512, 448, 0); flush();   /* the copy packet's clear for the next picture: no late draw */
@@ -684,9 +685,14 @@ static int case37(void) {
                    && ta_guard_n == g0;
     printf("PVRSTRM: case 37 closed early %d of 12 (%d wrong) red %04x ground %04x; drawn into: %04x %04x wary %d, then closed %d %04x, behind the red %04x guard %u: %s\n", n, bad, (unsigned)a, (unsigned)b,
            (unsigned)c, (unsigned)d, k, c2, (unsigned)e, (unsigned)hid, (unsigned)(ta_guard_n - g0), ok ? "ok" : "FAIL");
+    gs_pvr_ce_wary = 0; few37 = 1; n = 0;
+    for (int i = 0; i < 12; i++) { n += frame37(0); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    const uint32_t f = px(300, L(316)), g = px(300, L(348)); const int ok2 = n == 12 && !gs_pvr_ce_wary && near565(f, 0x80000080) && near565(g, 0x80400000) && ta_guard_n == g0;
+    printf("PVRSTRM: case 37 in the pool: closed early %d of 12 red %04x ground %04x wary %d: %s\n", n, (unsigned)f, (unsigned)g, gs_pvr_ce_wary, ok2 ? "ok" : "FAIL");
     dc_gs_pvr_report();
     gs_pvr_ce_wary = 0;
-    return !ok;
+    return !ok + !ok2;
 }
 static pvr_ptr_t hog_vram(void) {   /* leaves 400 KiB: no room for one more capture (600 KiB) */
     pvr_wait_ready(); pvr_wait_render_done();
