@@ -75,7 +75,7 @@ def nm1_strips(d):
     assert tv == nv and (q + 15) & ~15 == len(d) and not any(d[q:])
     return out, nb
 
-def skin_check(a, b, one):
+def skin_check(a, b, one, color=0):
     """a skinned packet's V4-32 codes against its records (their documented layout): order and positions exact, uv, normal, weight rounded -> counts"""
     p, S = 0, []
     while p < len(a):
@@ -84,20 +84,22 @@ def skin_check(a, b, one):
         assert cmd == 0x6C, 'code %08x' % c
         n = U(a, p); assert num == 2 + 3 * n and U(a, p + 16) == 0x8000 | n
         S.append([a[p + 32 + 48 * i:p + 80 + 48 * i] for i in range(n)]); p += 16 * num
-    mg, nw, nf, nv, bones = struct.unpack_from('<5I', b, 0); nb = nf & 0xFFFF; q = 32 + 4 * nb; T = []; used = 0
-    assert mg == 0x004E4D31 and nw * 4 == len(b) and nf >> 16 == (0x44 if one else 0x40)
+    mg, nw, nf, nv, bones = struct.unpack_from('<5I', b, 0); nb = nf & 0xFFFF; q = 32 + 4 * nb; T = []; used = 0; low = []
+    assert mg == 0x004E4D31 and nw * 4 == len(b) and nf >> 16 == (0x44 if one else 0x40) | (0x80 if color else 0)
     for i in range(nb):
         ns = U(b, 32 + 4 * i); n = ns >> 26; st = ns & 0x3FFFFFF; assert 3 <= n <= 26 and not st & 1 and not st >> n
         cut = [0] + [k for k in range(n) if st >> k & 1] + [n]
         for x, y in zip(cut, cut[1:]): T.append([b[q + 28 * k:q + 28 * k + 28] for k in range(x, y)])
+        if color: low += [min(b[q + 28 * k + 23] + 1 >> 1 for k in range(n))] * n
         q += 28 * n
     assert (q + 15) & ~15 == len(b) and not any(b[q:]) and list(map(len, S)) == list(map(len, T)) and sum(map(len, S)) == nv, 'strips'
     for s, t in zip(S, T):
         for v, r in zip(s, t):
             f = struct.unpack('<12f', v); w = struct.unpack('<12I', v); rb, ra, x, y, z, u0, u1, n0, n1, n2, wt = struct.unpack('<2H3f2h3hH', r)
             assert (x, y, z) == f[:3] and abs(u0 / 2048 - f[8]) <= 1 / 4096 and abs(u1 / 2048 - f[9]) <= 1 / 4096, 'position / uv'
-            assert f[7] == 1 and (not one or f[10:] == (1, 1)), 'the 1s dc_nnmesh_run puts back'
-            l = math.sqrt(sum(k * k for k in f[4:7])); assert all(abs(p / 32767 - k / l) < 2e-5 for p, k in zip((n0, n1, n2), f[4:7])), 'normal'
+            assert (color or f[7] == 1) and (not one or f[10:] == (1, 1)), 'the 1s dc_nnmesh_run puts back'
+            if color: assert bytes(min(255, 2 * w[k]) for k in (6, 5, 4, 7)) + struct.pack('<H', low.pop(0)) == r[20:26], 'colour / smallest alpha'
+            else: l = math.sqrt(sum(k * k for k in f[4:7])); assert all(abs(p / 32767 - k / l) < 2e-5 for p, k in zip((n0, n1, n2), f[4:7])), 'normal'
             W = collections.Counter(); X = collections.Counter()
             W[rb // 16] += wt / 65535; W[ra // 16] += 1 - wt / 65535
             if one: X[w[3]] += 1
@@ -133,8 +135,8 @@ def check(fn):
         ma, mb = bytearray(a), bytearray(b)                # the rest: pointers and sizes zeroed, packets removed
         for (va, fa, sa, pa), (vb, fb, sb, pb) in zip(la, lb):
             assert fa == fb
-            if U(b, pb) == 0x004E4D31 and fa in (0x11, 0x31):
-                x, k, y = skin_check(a[pa:pa + sa], b[pb:pb + sb], fa == 0x31); f = 'f%x_' % fa
+            if U(b, pb) == 0x004E4D31 and fa & 0x10:
+                x, k, y = skin_check(a[pa:pa + sa], b[pb:pb + sb], fa & 0x20, fa & 2); f = 'f%x_' % fa
                 C[f + 'packets'] += 1; C[f + 'strips'] += x; C[f + 'batches'] += k; C[f + 'vertices'] += y; C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
             elif U(b, pb) == 0x004E4D31:
                 x = vif_strips(a[pa:pa + sa]); y, k = nm1_strips(b[pb:pb + sb])

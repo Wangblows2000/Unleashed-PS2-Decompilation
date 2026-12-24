@@ -11,6 +11,7 @@
 #   depth  a second layer must write the depth: stripbench on mesh_corpus.py --state 1 with DarkGaia1 / 2: batches refused, FAIL
 #   slice  slices of at most 60 vertices (dc_strip.c SLICE_V): stripbench on every two-layer corpus must PASS
 #   early  every run of a skinned two-layer mesh ends after two batches (as at the near plane): stripbench on mesh_corpus.py --state 3 must PASS with SBFLAGS=-DSB_REFUSED
+#   vcol   a skinned mesh's vertex colours (flags 0x12, 0x32) with 8 / 255 of green changed    stripbench on mesh_corpus.py --flags 0x12,0x32: green
 set -e
 cd "$(dirname "$0")/../.."
 D=build-vu1/sb/src_$1; rm -rf $D; mkdir -p $D; cp src/platform/*.[chS] $D/ 2>/dev/null || cp src/platform/*.[ch] $D/
@@ -33,6 +34,7 @@ depth) e dc_vu1_ta.h 's/~(uint32_t)(zbuf\[0\] >> 32)/~(uint32_t)((zbuf[0] | zbuf
 slice) e dc_strip.c 's/SLICE_V = (8 \* 128 - 16 - SLICE_X) \/ 2/SLICE_V = 60/'
        e dc_strip.c 's/enum { MOST = 184 };/enum { MOST = 60 };/' ;;
 early) e dc_strip.c '/^NI uint32_t skin_two/,/^}/s/^        const uint32_t n = ns\[i\] >> 26, x1 = /        if (i == 2) break;\n&/' ;;
-*) echo "stripbreak: attr, watch, guard, cap2, q, late, part, slice, depth or early"; exit 1 ;;
+vcol) e dc_strip.c 's/\*q = (dc_nm1_sk_col(s) & cm) | cc;/*q = ((dc_nm1_sk_col(s) \& cm) | cc) ^ 0x800;/' ;;
+*) echo "stripbreak: attr, watch, guard, cap2, q, late, part, slice, depth, early or vcol"; exit 1 ;;
 esac
 echo $D

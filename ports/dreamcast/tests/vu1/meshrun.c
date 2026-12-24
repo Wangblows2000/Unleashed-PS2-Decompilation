@@ -21,6 +21,7 @@
 #include "dc_vu1.h"
 #include "vu1ref.h"
 #include "vmc.h"
+#include "dc_nnmesh.h"
 #include "vscene.h"
 
 const dc_vu1_prog_t dc_vu0_progs[1];
@@ -213,6 +214,11 @@ static int run_mesh(vmc_t *v, uint32_t mi) {
     char why[1024];
     for (int k = 0; k < 4; k++) {
         uint32_t n; const uint32_t *w = vmc_stream(v, si[k], &n);
+        if (dc_nnmesh_is(w, n)) {                                 /* a native packet: its GIF packets for -g, no reference (tests/vu1/skinc_test.py) */
+            unsigned cnt[0x80] = { 0 }, ub = 0, mb = 0;
+            dc_nnmesh_run(w, n, cnt, &ub, &mb, &cl, &wl);
+            runs += cnt[0x17]; continue;
+        }
         while (n) {
             uint32_t code = *w++, cmd = (code >> 24) & 0x7F, imm = code & 0xFFFF, num = (code >> 16) & 0xFF; n--;
             if (cmd == 0x00) continue;
