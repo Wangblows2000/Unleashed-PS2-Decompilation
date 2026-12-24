@@ -92,10 +92,10 @@ static uint32_t cm_hash(const char *k, uint32_t len, uint32_t base) {
     for (uint32_t i = 0; i < len; i++) h = (h ^ (uint8_t)k[i]) * 16777619u;
     return h;
 }
-uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t size, uint32_t cmp, uint32_t t1,
-                              uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17,
-                              float f18, float f19) {
-#define REAL() __real_func_0067B5B0(key, base, n, size, cmp, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19)
+/* five arguments, as its C callers pass them: with t1..t3 declared the compiler kept a value of its own in t3's stack slot,
+ * which is the caller's memory (tools/audit/argslots.py) */
+uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t size, uint32_t cmp) {
+#define REAL() __real_func_0067B5B0(key, base, n, size, cmp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     cs.calls++;
     if (!cm_strcmp_cmp(cmp)) return REAL();
     cs.str++;
