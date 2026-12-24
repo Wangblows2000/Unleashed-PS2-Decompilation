@@ -231,15 +231,14 @@ static void vif_stream(int unit, const uint32_t *w, uint32_t nwords, int ran) {
 /* DMA addresses are EE physical: bit 31 selects scratchpad (mapped at 0x70000000 by dc_psmem); otherwise the
  * low 28 bits are the RAM address, which equals the PS2 virtual address mapped by dc_psmem (window + heap).
  * The walker is zero-copy: consumers read the packets in place through the dc_psmem mapping. */
-static const void *dma_ptr(uint32_t addr) {
+static __attribute__((noinline)) const void *dma_ptr(uint32_t addr) {
     if (addr & 0x80000000u) return (const void *)(uintptr_t)(0x70000000u | (addr & 0x3FF0u));
     return (const void *)(uintptr_t)(addr & 0x0FFFFFF0u);
 }
-/* the same without a branch (dma_chain1's per-tag path) */
-static inline const void *dma_ptr_v(uint32_t addr) {
-    uint32_t m = -(addr >> 31);
-    __asm__("" : "+r"(m));
-    return (const void *)(uintptr_t)(((0x70000000u | (addr & 0x3FF0u)) & m) | (addr & 0x0FFFFFF0u & ~m));
+/* the same for dma_chain1's per-tag path: the scratchpad case out of the way */
+static inline __attribute__((always_inline)) const void *dma_ptr_v(uint32_t addr) {
+    if (__builtin_expect((int32_t)addr < 0, 0)) return dma_ptr(addr);
+    return (const void *)(uintptr_t)(addr & 0x0FFFFFF0u);
 }
 /* A VIF1 DMA packet: in the normal state (no DIRECT data owed, no payload pending, VU1 set up) its complete codes go
  * straight to dc_vu1_vif1_run and only the code it stops at (DIRECT*, split payload, unhandled) to vif_stream, which
@@ -346,14 +345,15 @@ static __attribute__((noinline)) uint32_t tag1_slow(const uint32_t *tag, uint32_
     default: dma_data(1, next, qwc); cs->done = 1; return tadr;                      /* end */
     }
 }
-/* The game's VIF1 chains (TTE). Fast case, ~60 % of the tags (b196p Dragon Road: ~2,000 of ~4,200 tags a frame): a ref /
- * refs / cnt tag with a count-only code + DIRECT / DIRECTHL n >= QWC > 0 in the normal state (no DIRECT owed, no
- * payload pending, VU1 set up): what vif1_tag + dma_data + vif1_data do for it -- the code counters, the packet (ref:
- * at ADDR; cnt: after the tag) to the GIF in place, n - QWC DIRECT qwords still owed, the next tag (ref: tag + 16; cnt:
- * after the packet). The texture upload headers (cnt, ~730 a frame) and image data (ref) are this case. A tag with its
- * IRQ bit set and everything else go through tag1_slow. Same consumer calls, state and HW counters as the generic walk
- * (tests/dma/vifbench: hash + HW lines). The fast tags' counters (report only) are a histogram by (ID, first code,
- * DIRECT / DIRECTHL) and a qword sum, added to st at the end of the chain: one counter update per tag instead of six. */
+/* The game's VIF1 chains (TTE), in the normal state (no DIRECT owed, no payload pending, VU1 set up). Four forms are nearly all of its tags
+ * (Dragon Road, an update: 750 + 410 + 270 + 120 of 1,556), taken here as vif1_tag + dma_data + vif1_data take them, in few cache lines of code:
+ *  - ref / refs / cnt, two count-only codes: the packet to VU1;
+ *  - ref / refs / cnt, count-only + DIRECT / DIRECTHL n >= QWC > 0: the packet to the GIF in place, n - QWC DIRECT qwords still owed;
+ *  - call without data, two count-only codes: a texture's upload, taken whole;
+ *  - ref, count-only + UNPACK V4-32 of its data: a material.
+ * Everything else, a tag with its IRQ bit set too, goes through tag1_slow. Same consumer calls, state and HW counters as the generic walk
+ * (tests/dma/vifbench: hash + HW lines; tests/vu1/sd.mk walkeq). The DIRECT tags' counters (report only) are a histogram by (ID, first code,
+ * DIRECT / DIRECTHL) and a qword sum, added to st at the end of the chain. */
 #ifndef DC_NOSTATS
 static uint32_t fh[128];   /* fast-tag histogram: fh_key(); fhk[0..nfk): the keys counted since the last fold */
 static uint8_t fhk[128];
@@ -374,6 +374,10 @@ static __attribute__((noinline)) void fh_fold(uint32_t qf) {
     st.tags += nf; st.bytes[1] += qf * 16; st.direct_qw += qf;
 }
 #endif
+/* The line of the packet the next tag names, asked for while this tag's packet runs (packets are read in the order they were
+ * written, one or two lines each: every one was a miss). For tags that tadr + 16 follows for certain: nothing is read that
+ * would not be (scratchpad tags wrap at its end: left out). An address that is no RAM (cnt / ret tags, scratchpad) makes a pref without effect or a wrong line, no more. */
+#define DMA_AHEAD(tag) do { if ((int32_t)tadr >= 0) __builtin_prefetch((const void *)(uintptr_t)((tag)[5] & 0x0FFFFFF0u)); } while (0)
 static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
     vif_state_t *const s = &vifs[1];
     dma_cs_t cs = { { 0, 0 }, (chcr >> 4) & 3, 0 };
@@ -385,57 +389,36 @@ static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
         if (__builtin_expect(!guard, 0)) { st.bad++; break; }
         guard--;
         const uint32_t *tag = (const uint32_t *)dma_ptr_v(tadr);
-        const uint32_t t0 = tag[0], c1 = tag[3];
-        uint32_t id = t0 >> 28;                                                       /* IRQ bit included */
-        const uint32_t qwc = t0 & 0xFFFF, m0 = (tag[2] >> 24) & 0x7F, n = ((c1 - 1) & 0xFFFF) + 1;   /* DIRECT 0 = 65536 */
-        /* the fast case's tests as values, one branch (the empty asm keeps GCC from splitting them): ID 1 / 3 / 4 (bits
-         * of 0x1A; an IRQ tag's id >= 8 is none), DIRECT / DIRECTHL, a count-only first code, 0 < QWC <= n, the normal
-         * state */
-        uint32_t ok = ((0x1Au >> id) & 1) & ((c1 & 0x7E000000u) == 0x50000000u) & (m0 < 32) & ((VIF1_COUNT_ONLY >> (m0 & 31)) & 1)
-                      & (qwc != 0) & (n >= qwc) & ((s->direct | s->need) == 0) & (vu1_ready != 0);
-        __asm__("" : "+r"(ok));
-        if (__builtin_expect(ok, 1)) {
-            const uint32_t next = tadr + 16, a1 = tag[1];
-            uint32_t cnt = -(uint32_t)(id == 1);                                      /* cnt: the packet after the tag */
-            __asm__("" : "+r"(cnt));
-            DC_STAT({ const uint32_t k = fh_key(id, m0, c1); if (!fh[k]++) fhk[nfk++] = (uint8_t)k; qf += qwc; });
-            const uint64_t *p = (const uint64_t *)dma_ptr_v(a1 ^ ((a1 ^ next) & cnt));
-            tadr = next + (qwc * 16 & cnt);
-            dc_gs_gif_stream(p, qwc);
-            s->direct = n - qwc;
-            continue;
-        }
-        /* Second case, most of the rest (the mesh packets' ref tags, the call / ret pairs; lap2b59dr DR: ~1,900 tags a
-         * frame through tag1_slow, 2.1 ms/frame): ID 1-6 without the IRQ bit, both codes count-only, the normal state,
-         * not a ret on an empty stack: what tag1_slow does for it -- the two codes counted, the packet (ref / refs at
-         * ADDR, the others after the tag) to vif1_data, which in this state is vif1_packet (no DIRECT owed), and the
-         * next tag as tag1_slow's switch (the walk does not stop here) */
-        const uint32_t m1 = (c1 >> 24) & 0x7F;
-        uint32_t ok2 = ((0x7Eu >> id) & 1) & (m0 < 32) & ((VIF1_COUNT_ONLY >> (m0 & 31)) & 1) & (m1 < 32)
-                       & ((VIF1_COUNT_ONLY >> (m1 & 31)) & 1) & ((s->direct | s->need) == 0) & (vu1_ready != 0)
-                       & ((id != 6) | (cs.asp != 0));
-        __asm__("" : "+r"(ok2));
-        if (__builtin_expect(ok2, 1)) {
-            const uint32_t next = tadr + 16, a1 = tag[1], after = next + qwc * 16;
-            DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++);
-            const uint32_t pa = ((id == 3) | (id == 4)) ? a1 : next;
-            if (id == 5 && !qwc && cs.asp < 2) {   /* a call: a texture's upload packet is taken whole (gs_pvr_run.h) */
-                const uint32_t *const up = (const uint32_t *)dma_ptr_v(a1), k = gs_pvr_upl_run(up);
-                if (k) {   /* its tags: k cnt + k ref with NOP + DIRECTHL, ret with two NOPs */
-                    DC_STAT(st.tags += 2 * k + 1; st.tag_id[1] += k; st.tag_id[3] += k; st.tag_id[6]++; st.vif[0] += 2 * k + 2; st.vif[0x51] += 2 * k;
+        const uint32_t t0 = tag[0], qwc = t0 & 0xFFFF, id = t0 >> 28;                  /* IRQ bit included */
+        __builtin_prefetch(tag + 8);                                                  /* the tags lie in rows: the next line while this one's packet runs */
+        const uint32_t m0 = (tag[2] >> 24) & 0x7F, c1 = tag[3], m1 = (c1 >> 24) & 0x7F;
+        if (__builtin_expect(!(s->direct | s->need) && vif1_count_only(m0) && vu1_ready, 1)) {   /* normal state */
+            /* the packet and the next tag: ref / refs at ADDR, cnt behind the tag; a texture's upload is a call. next, ret, the
+             * calls of other chains, end, refe, the IRQ bit: tag1_slow (two tags an update) */
+            uint32_t pa = tag[1], next = tadr + 16;
+            if (__builtin_expect(id - 3 > 1, 0)) {
+                if (id == 1) { pa = next; next += qwc * 16; }
+                else {
+                    if (id != 5 || qwc || !vif1_count_only(m1) || cs.asp >= 2) goto other;
+                    DMA_AHEAD(tag);
+                    const uint32_t *const up = (const uint32_t *)dma_ptr_v(pa), k = gs_pvr_upl_run(up);   /* taken whole (gs_pvr_run.h)? */
+                    if (!k) goto other;
+                    /* its tags: k cnt + k ref with NOP + DIRECTHL, ret with two NOPs */
+                    DC_STAT(st.tags += 2 * k + 2; st.tag_id[5]++; st.vif[m0]++; st.vif[m1]++;
+                            st.tag_id[1] += k; st.tag_id[3] += k; st.tag_id[6]++; st.vif[0] += 2 * k + 2; st.vif[0x51] += 2 * k;
                             uint32_t qw = 0;
                             for (const uint32_t *t = up; t[0] >> 28 != 6; t += t[0] >> 28 == 1 ? 4 + 4 * (t[0] & 0xFFFF) : 4) qw += t[0] & 0xFFFF;
                             st.bytes[1] += qw * 16; st.direct_qw += qw);
                     tadr = next;
                     continue;
                 }
-            }
-            if (id == 5) { if (cs.asp < 2) cs.asr[cs.asp++] = after; tadr = a1; }
-            else if (id == 6) tadr = cs.asr[--cs.asp];
-            else tadr = id == 1 ? after : id == 2 ? a1 : next;
-            if (qwc) {
-                const uint32_t *const w = (const uint32_t *)dma_ptr_v(pa);
-                DC_STAT(st.bytes[1] += qwc * 16);
+            } else DMA_AHEAD(tag);
+            const uint32_t *const w = (const uint32_t *)dma_ptr_v(pa);
+            if (vif1_count_only(m1)) {
+                /* both codes count-only: the packet to vif1_data, which in this state is vif1_packet (no DIRECT owed) */
+                DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++; st.bytes[1] += qwc * 16);
+                tadr = next;
+                if (__builtin_expect(!qwc, 0)) continue;
                 if (qwc < 32) {                                       /* a constant, an init call, a mask: most packets */
                     const uint32_t k = dc_vu1_packet(w, qwc, &s->cl, &s->wl);
                     if (k) {
@@ -446,22 +429,31 @@ static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
                     }
                 }
                 if (dc_vu1_prog(w, qwc)) {
-                    DC_STAT(st.vif[0] += 3; st.vif[0x4A]++; st.mpg_bytes += (qwc - 1) * 16);
+                    DC_STAT(st.vif[0] += 3; st.vif[0x4A]++; st.mpg_bytes += (((w[3] >> 16) - 1 & 0xFF) + 1) * 8);
                     continue;
                 }
                 vif1_packet(w, qwc * 4);
+                continue;
             }
-            continue;
+            if ((m1 & 0x7E) == 0x50) {                                /* a packet to the GIF in place */
+                const uint32_t n = ((c1 - 1) & 0xFFFF) + 1;                           /* DIRECT 0 = 65536 */
+                if (qwc && n >= qwc) {
+                    DC_STAT({ const uint32_t k = fh_key(id, m0, c1); if (!fh[k]++) fhk[nfk++] = (uint8_t)k; qf += qwc; });
+                    tadr = next;
+                    dc_gs_gif_stream((const uint64_t *)w, qwc);
+                    s->direct = n - qwc;
+                    continue;
+                }
+            }
+            /* a material: ref with a count-only code and the UNPACK V4-32 of its data */
+            else if (id == 3 && (c1 >> 16) == (0x6C00u | qwc) && qwc - 1 < 255 && dc_vu1_tag_unpack(c1, w, qwc)) {
+                DC_STAT(st.tags++; st.tag_id[3]++; st.vif[m0]++; st.vif[0x60]++; st.bytes[1] += qwc * 16; st.vif_bytes_unpack += qwc * 16);
+                tadr = next;
+                continue;
+            }
         }
-        /* a material: ref with a count-only code and the UNPACK V4-32 of its data */
-        if (id == 3 && (c1 >> 16) == (0x6C00u | qwc) && qwc - 1 < 255 && m0 < 32 && ((VIF1_COUNT_ONLY >> m0) & 1) && !(s->direct | s->need) && vu1_ready
-            && dc_vu1_tag_unpack(c1, (const uint32_t *)dma_ptr_v(tag[1]), qwc)) {
-            DC_STAT(st.tags++; st.tag_id[3]++; st.vif[m0]++; st.vif[0x60]++; st.bytes[1] += qwc * 16; st.vif_bytes_unpack += qwc * 16);
-            tadr += 16;
-            continue;
-        }
-        id &= 7;
-        DC_STAT(st.tags++; st.tag_id[id]++);
+    other:
+        DC_STAT(st.tags++; st.tag_id[id & 7]++);
         tadr = tag1_slow(tag, tadr, &cs);
         if (cs.done || ((t0 >> 31) && (chcr & 0x80))) break;                       /* TIE: stop on tag IRQ */
     }

@@ -683,6 +683,22 @@ f18ff530f against 106d1decc, both PROF=0 NOSTATS=1, cache simulator, 150 updates
 The -0.56 has no error of its own (one run each, sums not pairs). Estimate before the build: 0.8-1.1. 1ST_READ.BIN +1536 bytes.
 Night and tutorial not timed. 0x61EFE0 (dc_gskfeat.c) came later and is not in these numbers.
 
+### hw-prep2 (base 91ea60295): work at rest in the game walks, soft doubles, packet prefetches (2026-12-24)
+
+Laptop cache model, NOSTATS, one run a side, ms per update, own functions (Dragon Road n0 / n5, Chun-nan night n0 / n3).
+
+| Function | DR | CHNn | Change |
+|---|---|---|---|
+| func_00109E00 | -0.19 | -0.13 | walk skipped while no owner has a timer |
+| func_0028C0A0 | -0.12 | -0.07 | the node's busy word before its cast (a miss) |
+| softfp add / sub / mul / div | -0.10 | -0.09 | one SH-4 operation (RM = toward zero gives the truncated result) |
+| func_00525A30, func_00537B60 | -0.06 | -0.06 | the next lines written are prefetched |
+| sum | -0.48 | -0.35 | |
+
+`ab.py --state` medians, Dragon Road, 510 equal states of 524 updates: game thread -0.31 +-0.03, busy -0.28 +-0.19, I-cache +0.09
+(placement). Mean busy +0.75 +-0.79: page swaps fall on other updates; not shown to be a cost, not excluded either.
+Tried and removed: a separate loop over tasks at rest in func_000E48A0 (0.43 -> 0.17 + 0.23, no gain).
+
 ## hw-ad (2026-12-24): second layers and destination alpha (3016272b9 against its base 478dced87)
 A picture fix, not a speed-up. Dragon Road, cache model, one run each, 294 update pairs with bit-equal vertices, ms per update: game thread median +0.80 +- 0.04, busy +1.14 +- 0.14.
 Of the busy median issue is +0.09, latency +0.04, I-cache +0.63, D-cache +0.36. 1ST_READ grew in `gs_pvr.c` (`build_state` +120 bytes), so the code behind it moved 224 bytes against the
@@ -721,3 +737,19 @@ Functions of the upload path and the view look-up, self time an update: Dragon R
 (gs_pvr_upl_run 314 -> 404 cycles a call in Dragon Road) and a set's end walks the table (0.09 ms an update). Upload path -0.25 ms in Dragon Road, -0.02 in Egg Base; whole game thread, median, against 2ef27955a:
 Dragon Road +0.05 +- 0.04 (294 pairs), Egg Base +0.45 +- 0.02 (148 pairs, cache misses). Full self-check without a difference in Dragon Road, night and tutorial. Not worth it.
 What is left around it: build_state 1.9 ms an update (136-155 calls of 2,400-2,800 cycles, half of it instruction-cache misses).
+
+## hw-chain (2026-12-24): VIF1 chain walk, packet builders
+Cache model, Dragon Road from run start, 204f4d028 -> c509951e9, `ab.py`: 135 pairs at equal state, one run each, ms per game update at 200 MHz.
+
+| | median | 95 % | mean | +- |
+|---|---|---|---|---|
+| busy | -0.93 | 0.44 | +0.84 | 1.37 |
+| issue / latency / D-cache | -0.82 / -0.68 / -0.28 | 0.17 / 0.12 / 0.13 | -0.15 / -0.21 / +0.27 | 0.52 / 0.35 / 0.44 |
+| I-cache | +0.85 | 0.06 | +0.92 | 0.11 |
+
+The means hold pager bursts that fall on other updates in each run. Both builds were linked with the order file searched for older code.
+One traced window of each (390 and 387 meshes), order searched anew on both: I-misses 378,223 -> 388,967, D cost 463,065 -> 452,838.
+So a new order should take back part of the +0.85, not all; not built or timed. Code lines a mesh in the walk: 70.3 -> 63.5.
+0x37 has no timing (its states never pair).
+What did it: next tag's packet and next tag row prefetched, packet lines allocated without a fill, one put_const, PRIM without gs_write's frame, only the
+game's four tag forms in the loop, eight ocbwb a turn. No gain from the first rewrite of the loop (one test chain, 840404e6e): latency took what issue gave.

@@ -385,6 +385,9 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
   them back; the programs concerned, c7a466da, 7e8fb950, 1d0e7495, never load VF9-12). Not shown: 66 pairs whose run loops on the random data, among them all of 8925e514. That one and
   82ccca44 (its neighbour in the image; same layout, some runs end) are in none of 184 kept logs, nor in the all-stage sweep of 2026-12-23 (17 programs used).
   221, which the init writes, counts as a constant: a late init does not overwrite a newer one.
+- The environment map's programs with near clip (61ab6261 / 7b747471, hw-zam 2026-12-24) are init kind 4: the lit init (kind 1) with the fog in VF28 / VF29.  Before, the kernel was asked,
+  rebuilt its constants and declined, the translated init ran (2,250 instructions, 12-18 times an update) and the mesh went through `nm_rest`.  VF28 / VF29 are loaded when the init is
+  noted: other programs read them from before their init.  note_eq.c `init_eq`: every native init equal to the translated one from random registers (2,800 cases).
 - tests/dma/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
 
 ### VIF1 packet path and VU1 dispatch (2026-12-14, i19, after i12; all exact)
@@ -557,6 +560,9 @@ take the exact paths (host scene: 375,040 runs, 0 mismatching):
   `gs_pvr_vu_off(tag)` (PRIM write, state build) and skips the whole batch when it is off-target (registers as the
   direct path; VF28 / VF29 / Q, read only by the next batch's first two backface tests, which draw nothing, are not
   computed).
+- States that can write no pixel count as off-target too (gs_pvr.c build_full, one rule; hw-never 2026-12-24): depth test NEVER, alpha test NEVER,
+  colour and depth both masked, empty scissor. Native strips and skinned runs (dc_strip.c) ask `gs_pvr_vu_state` first: -1 = nothing of the state is drawn,
+  and all batches are done before matrices, strips and room; the registers a following program reads are left as after a run. Report: "state draws nothing".
 Scene corpus (host count, the exact library's classification): 52,396 library batches, 4,529 with every w inside,
 18,462 all behind; triangles 259,610 inside, 546,508 all behind, 116,094 crossing the w plane, 99,233 clipped only
 at x / y (46 % of the clipped).

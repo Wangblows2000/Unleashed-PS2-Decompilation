@@ -33,7 +33,7 @@ static u32 FU(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static f32 UF(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
 static u32 bitsof(f32 f) { return FU(f); }   /* tree_ return: f32 (float-return aware translator) or u32 */
 static u32 bitsof(u32 u) { return u; }
-static const char *rm_name() { const char *r = getenv("SOFTFP_RM"); return r && !strcmp(r, "rz") ? "toward zero" : "nearest"; }
+static const char *rm_name() { const char *r = getenv("SOFTFP_RM"); return r && !strcmp(r, "rn") ? "nearest" : "toward zero"; }
 static int normal(u64 x) { u32 e = (u32)(x >> 52) & 0x7FF; return e && e != 0x7FF; }
 static u64 mk(u32 sign, u32 e, u64 m) { return ((u64)sign << 63) | ((u64)(e & 0x7FF) << 52) | (m & 0xFFFFFFFFFFFFFull); }
 #define LO(x) ((u32)(x))
@@ -130,10 +130,10 @@ static void caller_3CFDD0(u32 f, u32 s0, u32 s1) {   /* obj[0x1E8] = min-like up
 
 static void *run(void *arg) {
     long N = *(long *)arg;
-    /* SOFTFP_RM=rz: the game's FPSCR (src/main.c sets RM = round toward zero, EE semantics, before any thread): the
-     * replacements' FPU fast path must stay exact under it. Per thread (MXCSR), so set here. */
+    /* the game's FPSCR (src/main.c sets RM = round toward zero, EE semantics, before any thread): the replacements' FPU
+     * fast path is exact only under it. Per thread (MXCSR), so set here. SOFTFP_RM=rn: round to nearest (must fail). */
     const char *rm = getenv("SOFTFP_RM");
-    if (rm && !strcmp(rm, "rz") && fesetround(FE_TOWARDZERO)) { printf("fesetround failed\n"); exit(2); }
+    if (!(rm && !strcmp(rm, "rn")) && fesetround(FE_TOWARDZERO)) { printf("fesetround failed\n"); exit(2); }
     static u32 argarea[64]; dc_mips_argsp = (u32)(uintptr_t)argarea;   /* incoming stack-arg area for 006D9010 */
     for (int i = 0; i < NSPECIAL; i++) for (int j = 0; j < NSPECIAL; j++) pair(SPECIAL[i], SPECIAL[j]);
     for (long i = 0; i < N; i++) {

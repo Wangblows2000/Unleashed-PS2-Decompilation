@@ -617,7 +617,7 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof, int vif) {
 }
 
 /* 61ab6261: k 0x80000810 (render state 0x10: environment-mapped rigid lit meshes; 5914e443 with ST from the normal).
- * Init (translated): VF1-4 = MVP (mem[508], no viewport), VF5-8 L, VF9-12 C, VF16 / VF17 guard band (mem[506] /
+ * Init (dc_vu1n_em_init): VF1-4 = MVP (mem[508], no viewport), VF5-8 L, VF9-12 C, VF16 / VF17 guard band (mem[506] /
  * mem[507]), VF18 caps, VF26 / VF27 viewport, VF28.w / VF29.w fog (mem[218] / mem[219]; their xyz lanes are the cull
  * history), mem[221].x = 1 (the library clips).  Batch (entry 34, then 120: VF16 reloaded from mem[506]), per vertex
  * (pos; normal ITOF12; the uv qword is dead):
@@ -798,6 +798,7 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) 
 }
 /* 45920168 / 3948d9ad (environment map, no near-plane clip): the init of the four above; the batches are dc_strip.c's or the program's */
 int dc_vu1n_emnc(dc_vu1_t *v, uint32_t pc) { return pc ? 0 : nc_init(v); }
-int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) { nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 1, 1) : em_batch(v, pc, 1, 0); }   /* (nk_get: em_batch's) */
-int dc_vu1n_7b747471(dc_vu1_t *v, uint32_t pc) { nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 0, 1) : em_batch(v, pc, 0, 0); }
+int dc_vu1n_em_init(dc_vu1_t *v);                                /* dc_vu1_native.c */
+int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) { if (!pc) return dc_vu1n_em_init(v); nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 1, 1) : em_batch(v, pc, 1, 0); }   /* (nk_get: em_batch's) */
+int dc_vu1n_7b747471(dc_vu1_t *v, uint32_t pc) { if (!pc) return dc_vu1n_em_init(v); nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 0, 1) : em_batch(v, pc, 0, 0); }
 #endif

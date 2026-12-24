@@ -2034,6 +2034,13 @@ static int zcarry;   /* a mid-frame flush in this frame: a scene that goes on ta
 static int seg_ensure(int ti, int clear) {
     tgt_t *T = &tg[ti];
     if (cur_seg >= 0 && T->open >= 0 && seg_scn[cur_seg] == T->open) return 1;
+    if (nseg && T->open >= 0 && seg_scn[nseg - 1] == T->open) {   /* the last segment is this scene's and nothing came behind it (a list was spilled): it goes on. A new one each
+                                                                   * time filled the table in boss stages: a cut in every frame for a while, each with the depth lost and a copy */
+        const ta_seg_t *const g = &segs[nseg - 1];
+        uint32_t x = 0;
+        for (int l = 0; l < TA_NLISTS; l++) x |= (g->e[l] ^ ta_cnt[l]) | (g->le[l] ^ ta_less[l]);
+        if (!x) { cur_seg = nseg - 1; memset(lserial, 0, sizeof lserial); T->lastdraw = ++draw_ctr; return 1; }
+    }
     if ((T->open < 0 && nscn >= SCN_MAX) || nseg >= SEG_MAX) batch_flush(0);   /* tables full: submit, go on */
     if (T->open < 0 && nscn && !ta_avail(TA_OP, 10)) {   /* no room for emit_none and a background: a new scene that no draw asked for
                                                         * (list_ready asks for more): the copy to the display, a flat capture */
@@ -2284,7 +2291,7 @@ static pvr_ptr_t blob_get(void) {
 
 /* The state the FRAME, ZBUF, SCISSOR and XYOFFSET registers give (target, transform, user clip): kept for a screen target while
  * these registers are the same; ok is cleared by a flip and by a display change (tgt_geometry reads it). */
-static struct { uint64_t fr, sc, zb, xy; int ok; } geo;
+static struct { uint64_t fr, sc, zb, xy; int ok, none; } geo;   /* none: the scissor holds no pixel */
 static void build_full(void);
 /* 1: the next draw into T comes after translucent ones (2D order promotion): the open scene's, or the depth masks a new scene
  * after a mid-frame flush starts with (seg_ensure): an opaque depth reset in the OP list would come before them */
@@ -2353,6 +2360,7 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
         if (gh > T->gh) { T->gh = gh; tgr_chg = 1; }
     }
     tgt_geometry(T);
+    geo.none = x1 <= x0 || y1 <= y0;
     cur.tgt = ti; T->dxy = xy; T->dsc = sc;
     cur.kx = T->sx / 16.0f; cur.ky = T->sy / 16.0f;
     cur.ofx = (float)(xy & 0xFFFF);
@@ -2450,6 +2458,11 @@ static void build_full(void) {
         if (gk == GK_DROP_SHADOW) dc_gfx_stats.shadow_drop++; else dc_gfx_stats.postfx_drop++;
         cur.ok = 0; return;
     }
+    const int rgb_masked = ((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF;
+    const uint32_t zmsk = (uint32_t)(zb >> 32) & 1;
+    /* no pixel can be written: depth test NEVER, colour and depth both masked, empty scissor.  Not drawn, as alpha test NEVER above: the VU1 paths ask before they compute
+     * a packet (gs_pvr_vu_off, gs_pvr_vu_state), and no scene, header, texture or list order comes from it */
+    if (__builtin_expect((gk == GK_KEEP) & ((int)(zte & (ztst == 0)) | (rgb_masked & (int)(zmsk | !zte)) | geo.none), 0)) { cur.ok = 0; return; }
     T->dstates++;
     cur.ztest = zte && ztst >= 2;
     /* texture */
@@ -2508,8 +2521,6 @@ static void build_full(void) {
     }
     /* blend / list */
     int src = PVR_BLEND_ONE, dst = PVR_BLEND_ZERO, fix = 0, list = TA_OP;
-    const int rgb_masked = ((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF;
-    const uint32_t zmsk = (uint32_t)(zb >> 32) & 1;
     int pt = 0;
     uint32_t pt_need = 0;
     /* ord: the state cannot occlude through depth (no depth test, or ZBUF.ZMSK: no depth write), so only the GS
@@ -2642,6 +2653,7 @@ static int list_ready(int clear) {   /* scene segment, room for a small primitiv
     if (__builtin_expect(strm_done >> cur.list & 1, 0) && tg[cur.tgt].open == strm && !pass_next()) strm_flush();   /* list ended: new lists, else a new scene */
     if (!seg_ensure(cur.tgt, clear)) return 0;
     const int l = cur.list;                            /* read last: each of these may cut the scene (seg_ensure: table full), and late_end changes the list and its header then */
+    DC_STAT(ta_guard_type(l, cur.hdr.cmd));
     if (!ta_avail(l, LIST_ROOM - 3)) { ta_ovf++; return 0; }
     if (__builtin_expect(strm_done, 0) && seg_scn[cur_seg] == strm) strm_order();
     scn_t *s = &scn[seg_scn[cur_seg]];
@@ -2801,16 +2813,22 @@ static void gs_trxdir(uint64_t v) {   /* TRXDIR write */
     gs.trxdir = v;
     if ((v & 3) == 0) xfer_begin(); else { xfer.u = -1; if ((v & 3) == 2) { S.l2l++; l2l_last = gs.bitbltbuf; } }
 }
+/* PRIM (nearly every mesh, and every tag with PRE): a function of its own, gs_write's frame and its 2 KiB are not needed for it */
+static __attribute__((noinline)) void gs_prim(uint32_t v) {
+    v &= 0x7FF;
+    prim_reset();
+    const uint32_t x = (uint32_t)gs.prim ^ v;
+    if (!x) return;                     /* same PRIM again: restart only, keep state / header */
+    gs.prim = v;
+    /* only the type (bits 0-2) changes, no PT lock: SETR's effect (dirty, rebuild, new serial and header) with
+     * dirty = 2, which lets build_state replay the state it built last (it reads no type bit; build memo) */
+    if (!(x & 0x7F8) && !pt_lock) { VSC(primty); if (!dirty) dirty = 2; }
+    else { dirty = 1; pt_lock = 0; }    /* SETR */
+}
 static void gs_write(unsigned reg, uint64_t v) {
     int c;
     switch (reg) {
-    case 0x00: prim_reset();
-        /* only the type (bits 0-2) changes, no PT lock: SETR's effect (dirty, rebuild, new serial and header) with
-         * dirty = 2, which lets build_state replay the state it built last (it reads no type bit; build memo) */
-        if (((gs.prim ^ v) & 0x7F8) == 0 && ((gs.prim ^ v) & 7) && !pt_lock) {
-            VSC(primty); gs.prim = v & 0x7FF; if (!dirty) dirty = 2; break;
-        }
-        SETR(gs.prim, v & 0x7FF); break;   /* same PRIM again: restart only, keep state/header */
+    case 0x00: gs_prim(v); break;
     case 0x01: gs.r = v & 255; gs.g = (v >> 8) & 255; gs.b = (v >> 16) & 255; gs.a = (v >> 24) & 255;
                { uint32_t qb = (uint32_t)(v >> 32); memcpy(&gs.q, &qb, 4); } break;
     case 0x02: { uint32_t sb = (uint32_t)v, tb = (uint32_t)(v >> 32); memcpy(&gs.s, &sb, 4); memcpy(&gs.t, &tb, 4); } break;
@@ -2866,7 +2884,7 @@ _Static_assert(offsetof(__typeof__(gs), trxreg) / 8 + 1 < GW_PLAIN, "gw_reg inde
 static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* = gs_write(reg, v) */
     const unsigned g = gw_reg[reg];
     if (g == GW_NOP) return;
-    if (!g) { gs_write(reg, v); return; }
+    if (!g) { if (reg) gs_write(reg, v); else gs_prim((uint32_t)v); return; }
     uint64_t *const w = &((uint64_t *)&gs)[(g & (GW_PLAIN - 1)) - 1];
     if (g & GW_PLAIN) { *w = v; return; }
     if (*w != v) { *w = v; dirty = 1; pt_lock = 0; }   /* SETR */
@@ -3239,7 +3257,7 @@ int gs_pvr_vu_off(const uint32_t *tag) {
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (ty != 4 && ty != 5)) return 0;
     gs_pvr_vu_fgen = 0;
-    gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
+    gs_prim((w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
     if (dirty) { strip_end(); build_state(); }      /* the first vertex_kick */
     if (cur.ok) return 0;
     VSC(r_off);
@@ -3293,7 +3311,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (ta_free_chunks() * TA_CHUNK < room)        /* the unused chunks alone cover every list */
         for (int l = 0; l < TA_NLISTS; l++) if (!ta_avail(l, room)) { VSC(r_room); return 0; }
     if (k->npos && (VU_ORTHO(k) || !vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi))) { VSC(r_zhaz); return 0; }   /* depth-fit samples */
-    gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
+    gs_prim((w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
     const int ds = dirty;
     if (ds) { strip_end(); build_state(); }         /* the first vertex_kick */
     if (fan) VSA(d_fan, ds != 0); else VSA(d_strip, ds != 0);
@@ -3330,10 +3348,11 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
 int gs_pvr_vu_state(const uint32_t *tag) {
     if (gif.left) return 0;
     gs_pvr_vu_fgen = 0;
-    gs_write(0x00, (tag[1] >> 15) & 0x7FF);
+    gs_prim((tag[1] >> 15) & 0x7FF);
     const int ds = dirty;
     if (ds) { strip_end(); build_state(); }
-    return cur.ok ? 1 + (ds != 0) : 0;
+    if (!cur.ok) { VSC(r_off); vu_off_hist(tag[0] & 0x7FFF); return -1; }
+    return 1 + (ds != 0);
 }
 int gs_pvr_vu_depth(void) {                              /* dc_vu1_ta.h; both contexts, a layer each */
     const uint32_t te = (uint32_t)gs.test[0] & (uint32_t)gs.test[1];
@@ -3632,7 +3651,7 @@ void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*p
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
     VU_SCLOSE();
     if (gif.left || n < 3 || ((w1 >> 15) & 7) != 4 || !((w1 >> 14) & 1)) return;   /* not such a packet: nothing (the caller's contract) */
-    gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
+    gs_prim((w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
     const int ds = dirty;
     if (ds) { strip_end(); build_state(); }         /* the first vertex_kick */
     if (!cur.ok) { vu_last_regs_iv(rec); vu_off_hist(n); return; }
@@ -3650,13 +3669,9 @@ void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*p
     }
 }
 
-/* PRIM write (tag PRE, PACKED PRIM): for an unchanged PRIM gs_write(0x00, v) is prim_reset() alone (SETR: no change) */
-static inline void gif_prim(uint32_t v) {
-    if (gs.prim == v) prim_reset(); else gs_write(0x00, v);
-}
 static inline void gif_packed(unsigned reg, uint64_t d0, uint64_t d1) {
     switch (reg) {
-    case 0x0: gif_prim(d0 & 0x7FF); break;
+    case 0x0: gs_prim(d0 & 0x7FF); break;
     case 0x1: gs.r = d0 & 255; gs.g = (d0 >> 32) & 255; gs.b = d1 & 255; gs.a = (d1 >> 32) & 255; break;
     case 0x2: { uint32_t sb = (uint32_t)d0, tb = (uint32_t)(d0 >> 32), qb = (uint32_t)d1; gs.s = u2f(sb); gs.t = u2f(tb); gs.q = u2f(qb); } break;
     case 0x3: gs.u = d0 & 0x3FFF; gs.v = (d0 >> 32) & 0x3FFF; break;
@@ -3723,7 +3738,7 @@ static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc)
             if (!nloop) break;
             if (flg == 0 && (t0h >> 28) == 1 && (((const uint32_t *)p)[2] & 15) == 0xE) {
                 if (nloop >= qwc) break;
-                if ((t0h >> 14) & 1) gif_prim((t0h >> 15) & 0x7FF);
+                if ((t0h >> 14) & 1) gs_prim((t0h >> 15) & 0x7FF);
                 p += 2;
                 for (const uint64_t *e = p + 2 * nloop; p != e; p += 2) gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]);
                 qwc -= nloop + 1;
@@ -3764,7 +3779,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
         uint32_t n = w[0] & 0x7FFF;
         if ((((w[1] & 0xFC004000u) ^ 0x10000000u) | ((w[2] & 15) ^ 0xE)) == 0 && n - 1 < qwc - 1) {   /* 0 < n < qwc */
             qwc -= n + 1;
-            do { p += 2; gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]); } while (--n);
+            do { p += 2; __builtin_prefetch(p + 4); gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]); } while (--n);
             gif.ri = 0;
             if (!qwc) return;
             p += 2;
@@ -3801,7 +3816,7 @@ static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_
                 /* A+D only: its register writes here, the same as the PACKED loop's (gif_packed 0xE per quadword);
                  * the layout of the previous tag stays, so the vertex tag after its A+D state tag decodes none (with
                  * a previous layout of A+D only the PACKED loop would keep it the same) */
-                if (pre) gif_prim(prim);
+                if (pre) gs_prim(prim);
                 const uint32_t n = nloop < qwc ? nloop : qwc;
                 qwc -= n;
                 for (const uint64_t *e = p + 2 * n; p != e; p += 2) gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]);
@@ -3812,7 +3827,7 @@ static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_
             }
             if (t1 != gif.regs || flg != gif.flg || nreg != gif.nreg) gif_layout(t1, flg, nreg);   /* else the previous tag's: kept */
             if (!nloop) continue;
-            if (pre && flg < 2) gif_prim(prim);
+            if (pre && flg < 2) gs_prim(prim);
             if (flg == 0) left = nloop * nreg;
             else if (flg == 1) { gif.words = nloop * nreg; left = (gif.words + 1) / 2; }
             else left = nloop;
