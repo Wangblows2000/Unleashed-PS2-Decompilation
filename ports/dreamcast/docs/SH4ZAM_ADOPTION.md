@@ -191,6 +191,32 @@ In a scene (Deck, 780beb498 against ac97e71be, tools/prof/ab.py --state, timing 
   (strip_run) and of the entry's line before MOVCA.L in the vertex loop: 517.7 -> 517.7 and 704.1 -> 704.1 cycles an entry on two corpora.
 - A FSRRA of a console may differ from Flycast's in the last step: compare the picture of layered meshes (decals, two-pass glass) there.
 
+## Third batch 2026-12-24 (hw-zam, same model)
+| change | measured (game thread, median) |
+|---|---|
+| init of 61ab6261 / 7b747471 (environment map, near clip) native and noted (cf5368c33) | EGB -1.08 +-0.15 ms, Dragon Road -1.04 +-0.05, both bit-equal |
+| skinned meshes with two layers: one pass writes both (0db40d6ba, `skin_two`) | boss mission 105 -3.16 +-0.06 (97 pairs matched by random state, none bit-equal); night fight 0x37: the runs went apart, no figure |
+
+- `skin_two`: 5,205 second-layer vertices an update in that boss window, about 120 cycles saved for each: transform, lights and a third of the normals go.  Bench (42 meshes, mesh_corpus.py --state 3, functions of the strips only): 226 -> 114 cycles an entry, the same words.
+- Not taken: the second layer made in a pass of its own from the first one's entries (188 - 201 cycles an entry against 185: they have left the cache by then); the first layer's lights
+  kept for the second one (177 against 185, for 6 KB of .bss).
+- The boss programs with a uv matrix (82b9cf29, dc3bcfb6) go the same way: 184 -> 106 cycles an entry, the same words (--state 1; pool 23c9a630 both).
+  stripbench's `total` does not show this: a translated program of the corpus moves by 35 - 60 cycles between the two (the window is 2.8 rounds, not whole ones), and the stub's memmove adds 15.
+- Final state (slices of 184 vertices a layer, matrices and constants kept between the slices of a mesh, all four skinned programs), 3caf59d24 against hw-c18 95d94d08f:
+
+| scene | game thread, median | busy, median | pairs |
+|---|---|---|---|
+| stage 0x2E | -15.9 +-0.65 ms | 213.5 -> 195.2 (window) | 33 |
+| boss mission 105 | -10.0 +-1.33 ms | 63.3 -> 51.4 (window) | 74, none bit-equal, 44 updates apart |
+| Dragon Road | -0.05 +-0.02 ms | -0.21 +-0.09 | 296 bit-equal |
+| Egg Base | +0.19 +-0.02 ms (I-cache -0.38, D-cache +0.50) | +0.01 +-0.14 | 146 bit-equal |
+| night fight 0x37 | no comparable pairs | | |
+
+  The base already had the environment-map programs in one pass (skin_env).  Egg Base's +0.19 was not traced (runs +0.22, dc_strip_n +0.18, D-cache).  4d628250f (matrices made again when the target's scale or offset
+  changed) came after these discs: tests only, no run of the game.
+- Read on 2026-12-24, no go below 1 ms in total: dc_skin_n 25 -> 21, dc_skin_p by FSRRA 32 -> 28, planes by FIPR + FSRRA, mc_next / nc_sphere: together about 0.3 ms
+  at Dragon Road / Egg Base, 0.9 at 0x4E (estimates).
+
 Rejected: Matrix4_Multiply 0.1 (game state, exact only); mc_planes 0.15; memcpy size floors 0.05; the P0 guard of dc_memfast.h stays (PREF
 on a UTLB miss does nothing, so the copy would only lose its prefetch, but MOVCA.L does fault); FIPR / FTRV / FSRRA / FSCA in physics,
 collision, scripts and animation the game reads: not exact.  Left out because the direct draw path (docs/DIRECT_DRAW.md) removes them:

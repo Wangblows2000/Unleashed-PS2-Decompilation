@@ -70,7 +70,9 @@ build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platfor
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
 # native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
 build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_particle.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee   # flags of the translated units
 build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
@@ -90,6 +92,7 @@ $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 SHZ_CFLAGS = -isystem third_party/sh4zam/include -DNDEBUG
 build/obj/platform/dc_memfast.o: KOS_CFLAGS += $(SHZ_CFLAGS) -fno-builtin -fno-tree-loop-distribute-patterns
 build/obj/platform/dc_ee_math.o build/obj/platform/dc_strip.o: KOS_CFLAGS += $(SHZ_CFLAGS)
+build/obj/platform/dc_quad.o: KOS_CFLAGS += -Os -Isrc/pvr   # as dc_strip.o: 2.2 KB, not 2.7
 build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
 build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
 build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
@@ -165,7 +168,7 @@ GAME_WRAPS += func_00508660
 # and the Werehog radar: its full-screen window mask and its parts scissored to the window (src/platform/dc_gspacket.c)
 GAME_WRAPS += func_004E4930 func_004E5E40
 # and the draw distance: far x 0.75 at the NN perspective matrix 0x521160, the NN clip/cull far 0x5290F0 and the camera fog 0xF62A0
-GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0
+GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0 func_0029DF20
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
 # game heap best-fit search + frees against a native free-list shadow (no header reads in the walk), heap inits drop
 # it: src/mem/dc_heapshadow.c (the frees go through dc_heaprel.c's wraps above)
@@ -204,9 +207,13 @@ GAME_WRAPS += func_00167170
 # 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
 # scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
 GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
+# effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, model draw 0x101120, particle update 0x1054A0
+GAME_WRAPS += func_00101890 func_00101120 func_001054A0
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
+# the cast draw below the walk 0x28C0A0 (src/platform/dc_csddraw.c, host test th-csddraw): texlist state, batch change, quads
+GAME_WRAPS += func_0028C2D0 func_0028C400 func_0028CA20 func_00525760
 GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
 # ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078,
@@ -323,7 +330,7 @@ build/mwret.so: tools/gccplugin/mwret.cc
 	@mkdir -p build
 	g++ -shared -fPIC -fno-rtti -O2 -I$(GCC_PLUGIN_DIR)/include $(if $(wildcard $(HOME)/src/gmpdev/root/usr/include),-I$(HOME)/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$(HOME)/src/gmpdev/root/usr/include) -o $@ $<   # gmp.h: local dev headers (no sudo)
 
-build/game/objs.list: build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt src/game/hot_indirect.txt src/game/unit_order.txt src/mem/hot.txt src/mem/demote.txt $(wildcard src/game/asm_c/*) build/game.stamp
+build/game/objs.list: build/psdata.bin build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt src/game/hot_indirect.txt src/game/unit_order.txt src/mem/hot.txt src/mem/demote.txt $(wildcard src/game/asm_c/*) build/game.stamp
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platform/dc_resolve_memo.h
 	kos-cc -c build/game/stubs.c -o $@
@@ -382,7 +389,7 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 # objects, so the second link converges; a second miss fails the build and removes the ELF.
 build/pinned.txt: src/mem/pinned.txt
 	cp src/mem/pinned.txt $@
-COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt --textorder src/gametext/text_order.txt --gametext $(GAMETEXT)
+COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt --textorder src/gametext/text_order.txt --gametext $(GAMETEXT) --sections build/native_secs.txt --hole build/hole.txt
 PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned_ps2.pkl --report build/pinned.tsv --verify
 # hot set actually used: src/mem/hot.txt minus src/mem/demote.txt (boot-only resident code, docs/MEMORY_FIT.md section 17)
 build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
@@ -397,10 +404,21 @@ build/file_order.inc: src/mem/file_order.txt tools/file_order.py
 	python3 tools/file_order.py $< $@
 build/obj/mem/dc_fileorder.o: build/file_order.inc
 
-build/cold.ld build/cold.objs &: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
+# sizes of the native functions and objects for text_order.txt's fixed slots; written only when one changed, so an edit that
+# keeps them does not make the split again
+build/game/wide_ind.o: build/game/stubs.o ;   # made by the rule of stubs.o
+# stubs.o last: a listed stub has a size too (unsized, two of them took 100 bytes of a slot of 64 and the link stopped)
+build/native_secs.txt: $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/wide_ind.o build/game/stubs.o tools/place.py Makefile
+	python3 tools/place.py secs $@ $(filter %.o %.a,$^) $(KOS_BASE)/lib/dreamcast/libkallisti.a $(wildcard $(shell sh-elf-gcc -m4-single -ml -print-file-name=libc.a))
+build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
-COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"
+comma := ,
+# highest _end of a release game ELF: a merge that passes it fails here instead of in play (docs/MEMORY_FIT.md "KOS heap"); a build with a dev option (below) only prints it
+END_LIMIT = 8c287000
+PLACECHECK = python3 tools/place.py check $@ build/cold.placed $(1) $(if $(filter 1,$(PROF) $(DIAG) $(BENCH) $(HEAPLOG) $(VU1PROF) $(DEVHEAP) $(DBGRING) $(SQCHECK) $(FPUDETECT)),,$(END_LIMIT))
+# cold.hot.ld (.hotdata: the placed .data / .rodata objects) as the script in front, the KOS script with .cold as the default one
+COLD_LDF = KOS_LDFLAGS="$(subst -T$(KOS_BASE)/utils/ldscripts/shlelf.xc,-Wl$(comma)-dT$(comma)$(abspath build/cold.ld) -Wl$(comma)-T$(comma)$(abspath build/cold.hot.ld),$(KOS_LDFLAGS))"
 # The link keeps the relocations in the ELF (--emit-relocs; not in 1ST_READ.BIN or COLD.BIN): PINCHECK follows the SH-4
 # references of pinned functions through them (a word scan would match float constants in the .cold range)
 EMIT_RELOCS = -Wl,--emit-relocs
@@ -408,11 +426,12 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/entry_amb.py tools/cold_head_check.py tools/movca_order.py | build/coldlz   # GAME_WRAPS
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/entry_amb.py tools/cold_head_check.py tools/movca_order.py | build/coldlz   # GAME_WRAPS
 	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not)
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
+	$(call PLACECHECK,build/hole.txt) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(call PLACECHECK,-); } || { rm -f $@; false; }   # the listed functions and objects lie at their cache indexes; the padding of .bss is used; _end below END_LIMIT
 	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
 	python3 tools/cold_head_check.py $@ || { rm -f $@; false; }   # play..load tiers inside the pinned VRAM head (dc_cold.c L2_HEAD)
 	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \
@@ -421,7 +440,7 @@ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list buil
 	python3 tools/audit/argslots.py $(filter build/obj/%.o,$(OBJS)) || { rm -f $@; false; }   # no native writes into its caller's stack (more arguments declared than translated callers store)
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
-	if [ -f build/COLD.plain ]; then build/coldlz build/COLD.plain $(DISC)/COLD.BIN && python3 tools/coldsum.py build/COLD.plain $(DISC)/COLDSUM.BIN; else rm -f $(DISC)/COLD.BIN $(DISC)/COLDSUM.BIN; fi || { rm -f $@; false; }
+	if [ -f build/COLD.plain ]; then mkdir -p $(DISC) && build/coldlz build/COLD.plain $(DISC)/COLD.BIN && python3 tools/coldsum.py build/COLD.plain $(DISC)/COLDSUM.BIN; else rm -f $(DISC)/COLD.BIN $(DISC)/COLDSUM.BIN; fi || { rm -f $@; false; }
 # the COLD.BIN packer (host); a new packer repacks the current image (the GDI depends on it)
 build/coldlz: src/mem/tools/coldlz.c src/mem/dc_lzp.c src/mem/dc_lzp.h
 	@mkdir -p build
@@ -546,6 +565,12 @@ test-host: th-gamefast-gc
 th-drawsub:
 	sh tests/asm_c/test_drawsub.sh
 test-host: th-drawsub
+# particle draw preparation and update (src/platform/dc_particle.c) == the translated originals
+th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh
+test-host: th-particle
+# its quad packet drawn without the VU1 kernels (src/platform/dc_quad.c) == the kernels' TA entries; needs the host objects of tests/vu1/Makefile
+th-quad: ; if ls build-vu1/obj/vu1_gen_*.o >/dev/null 2>&1; then sh tests/vu1/quad_eq.sh; else echo "quad_eq: SKIP (no build-vu1/obj)"; fi
+test-host: th-quad
 # NN view culling native exact replacements (src/platform/dc_nncull.c) == the translated originals
 th-nncull:
 	sh tests/asm_c/test_nncull.sh
@@ -586,6 +611,12 @@ test-host: th-displist
 # CSD cast draw 0028A380 (src/platform/dc_csdfast.c) == the translated original
 th-csdplace: ; sh tests/asm_c/test_csdplace.sh
 test-host: th-csdplace
+# CSD cast draw 0028C2D0 / 0028C400 / 0028CA20 / 00525760 (src/platform/dc_csddraw.c) == the translated walk 0028C0A0
+th-csddraw: ; sh tests/asm_c/test_csddraw.sh
+test-host: th-csddraw
+# 2D quads of the GIF parser (src/pvr/gs_pvr.c quad_run) == packed_fast, quad by quad
+th-quadrun: ; sh tests/pvr/quad_run.sh
+test-host: th-quadrun
 th-bits: ; mkdir -p build && cc -O2 -o build/bits_host tests/mem/bits_host.c && build/bits_host   # src/platform/dc_bits.c
 test-host: th-bits
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c) == the translated original

@@ -5,11 +5,13 @@
 #   guard  a guard band qword changed without an init not seen    stripbench on *_ml: pixels (back faces drawn)
 #   cap2   the second layer (404d6534) with the first one's caps and light colours    stripbench on mesh_corpus.py --state 3: another alpha and green in the second layer
 #   q      every second layer refused, before the first one is drawn: stripbench on mesh_corpus.py --state 3 must PASS with SBFLAGS=-DSB_REFUSED (nothing drawn twice)
-#   late   the same, refused after the first one    FAIL: strips with one layer
+#   late   the same for the rigid ones, refused after the first one (--state 0x2001 / 0x2003)    FAIL: strips with one layer
 #   part   rigid two-layer runs of one batch, the first of the mesh; the program does the rest: stripbench on mesh_corpus.py --state 0x2001 / 0x2003 must PASS with SBFLAGS=-DSB_REFUSED
 #          (its registers after a native batch: with the first layer's uv matrix left in VF28-31 another u in the second layer)
 #   depth  a second layer must write the depth: stripbench on mesh_corpus.py --state 1 with DarkGaia1 / 2: batches refused, FAIL
 #   slice  slices of at most 60 vertices (dc_strip.c SLICE_V): stripbench on every two-layer corpus must PASS
+#   early  every run of a skinned two-layer mesh ends after two batches (as at the near plane): stripbench on mesh_corpus.py --state 3 must PASS with SBFLAGS=-DSB_REFUSED
+#   vcol   a skinned mesh's vertex colours (flags 0x12, 0x32) with 8 / 255 of green changed    stripbench on mesh_corpus.py --flags 0x12,0x32: green
 set -e
 cd "$(dirname "$0")/../.."
 D=build-vu1/sb/src_$1; rm -rf $D; mkdir -p $D; cp src/platform/*.[chS] $D/ 2>/dev/null || cp src/platform/*.[ch] $D/
@@ -29,7 +31,10 @@ part) e dc_strip.c 's/^    if (!two_ok(v, env == 0)) return 0;$/    if ((v->tpc 
         e dc_strip.c 's/nb = slice(&b->ns, sizeof \*b \/ 4, nt - done);/nb = 1;/'
       e dc_strip.c 's/^    } while (c == nb \&\& done < nt);$/    } while (0);/' ;;
 depth) e dc_vu1_ta.h 's/~(uint32_t)(zbuf\[0\] >> 32)/~(uint32_t)((zbuf[0] | zbuf[1]) >> 32)/' ;;
-slice) e dc_strip.c 's/SLICE_V = (8 \* 128 - 16 - SLICE_X) \/ 2/SLICE_V = 60/' ;;
-*) echo "stripbreak: attr, watch, guard, cap2, q, late, part, slice or depth"; exit 1 ;;
+slice) e dc_strip.c 's/SLICE_V = (8 \* 128 - 16 - SLICE_X) \/ 2/SLICE_V = 60/'
+       e dc_strip.c 's/enum { MOST = 184 };/enum { MOST = 60 };/' ;;
+early) e dc_strip.c '/^NI uint32_t skin_two/,/^}/s/^        const uint32_t n = ns\[i\] >> 26, x1 = /        if (i == 2) break;\n&/' ;;
+vcol) e dc_strip.c 's/\*q = (dc_nm1_sk_col(s) & cm) | cc;/*q = ((dc_nm1_sk_col(s) \& cm) | cc) ^ 0x800;/' ;;
+*) echo "stripbreak: attr, watch, guard, cap2, q, late, part, slice, depth, early or vcol"; exit 1 ;;
 esac
 echo $D

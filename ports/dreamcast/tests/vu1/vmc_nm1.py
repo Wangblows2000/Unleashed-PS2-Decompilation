@@ -19,7 +19,8 @@ for i, (off, qwc, kind, key) in enumerate(st):
         if '--capped' in sys.argv:      # the packets as they are; colours over 0x80 of those that become records cut to 0x80 (the PVR's 255 either way),
             # lit ones with the records' rounding
             r = plug.packet(d, fl.get(i, 0))
-            if r is not None and r[10] & plug.TA:
+            if fl.get(i, 0) & 0x10: pass           # (skinned)
+            elif r is not None and r[10] & plug.TA:
                 d = bytearray(d)
                 for s in plug.parse(struct.unpack('<%dI' % (len(d) // 4), d))[1]:
                     for j in range(4 * s[2], 4 * (s[3] - 1)): d[j] = min(d[j], 0x80)
@@ -34,7 +35,7 @@ for i, (off, qwc, kind, key) in enumerate(st):
                         for k in range(2): g.pack_into(d, 4 * t + 8 * j + 4 * k, struct.unpack_from('<h', q, 24 * j + 2 * k)[0] / us)
                 d = bytes(d); conv += 1
             r = None
-        else: r = None if fl.get(i, 0) in (0x11, 0x31) and '--rigid' in sys.argv else plug.packet(d, fl.get(i, 0))
+        else: r = None if fl.get(i, 0) & 0x10 and '--rigid' in sys.argv else plug.packet(d, fl.get(i, 0))
         if r is not None: d = r; conv += 1
     struct.pack_into('<4I', out, os_ + 16 * i, len(out), len(d) // 16, kind, key); out += d
 struct.pack_into('<I', out, 28, len(out))

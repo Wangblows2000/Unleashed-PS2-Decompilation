@@ -142,7 +142,7 @@ uint32_t __wrap_func_00536980(uint32_t adr, uint32_t a, uint32_t qwc) {
  * func_004E5E40 (ClassRadarMap's draw) calls in order the ring, func_004E4930 (only call), the streets, the icons. func_004E4930 first draws
  * the window mask: ten quads of alpha 0, test ALWAYS, depth written, over the whole screen but for the window, so that all radar parts
  * that follow (GEQUAL, behind it) show in the window only. On the PVR that is a whole screen of shaded translucent pixels (3 ms) in every
- * picture with the radar (battles; a night stage hides it between them). The same cut as a GS scissor (a PVR user clip, tiles rounded outward: the mask still does the exact edge) from the mask to
+ * picture with the radar (night stages). The same cut as a GS scissor (a PVR user clip, tiles rounded outward: the mask still does the exact edge) from the mask to
  * the end of the radar: mask and parts reach the window's tiles only; the picture is the same, nothing after the radar reads the mask's
  * depth outside of it. Window (func_00222AB0: wide view): centre (75.1, -45) or (102.5, -49.2), half size 15.96, in GS pixels
  * 256 + kx * x, 224 - 2.98667 * y with kx 2.56 or 1.92; two pixels of margin. The full scissor is the game's only other one: the draw

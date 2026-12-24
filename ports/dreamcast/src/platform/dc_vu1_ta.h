@@ -80,6 +80,8 @@ typedef struct dc_vu1_ta {
     uint32_t nvtx;                   /* kernel: GS vertices of a fan batch's packets (offset 192; gs_pvr.c keeps its own sum) */
     uint32_t *less, vs;              /* gs_pvr_vu_begin / open -> kernel: the list's ta_less (pvr_ta.h), parameter bytes the TA stores per vertex */
     uint32_t flat;                   /* gs_pvr_vu_begin / open -> kernel: untextured (u v unused; mode 1: depth Q as STQ, 0 before the first depth fit: from Z) */
+    float zf;                        /* gs_pvr_vu_begin / open / next -> dc_strip.c: factor on every depth word (gs_pvr.c rs_z; 1 mostly) */
+    uint32_t own;                    /* dc_strip.c: 1 = it is in the entries it writes; else gs_pvr.c puts it in when it takes them */
 } dc_vu1_ta_t;
 
 /* gs_pvr.c */
@@ -189,6 +191,19 @@ void gs_pvr_vu_cancel(void);
 int gs_pvr_vu_low(uint32_t n);
 int gs_pvr_vu_room(uint32_t n);
 void gs_pvr_vu_cull(uint32_t mode);
+void gs_pvr_vu_steps(const dc_vu1_ta_t *k);         /* a batch is open: its entries up to k->d are taken, by k->own as it stands */
+/* Two states written at once (dc_strip.c skin_two): state, open, vu_mark and cancel for the first one, then state and open for the second one, whose batch stays open.
+ *   gs_pvr_vu_mark(m, a)       1: m = where the entries of the state just opened would go; 0: the vertex alpha a is under its minimum
+ *   gs_pvr_vu_two(o, m, k, a, n)  a place for n entries of the first state in o, k->d the second one's: in one list behind them and a header of its own.
+ *                              0: something came between the two (a cut, a list ended or raised, a clip entry), or no room for 2 n + 2 chunks, or a: nothing done
+ *   gs_pvr_vu_two_grow(o)      o->d = o->dend: the next chunk
+ *   gs_pvr_vu_two_end(o, k, far)  the first state's entries end at o->d, the second one's at k->d (moved up if fewer than n came); far: as ta_far */
+typedef struct { uint32_t serial, cnt, clip; int l, draw; } dc_vu1_mark_t;
+typedef struct { uint32_t *d, *dend, i, s, n; int l; } dc_vu1_out_t;   /* i: the list index of dend; s: of the first entry; n: places kept (0: a list of its own) */
+int gs_pvr_vu_mark(dc_vu1_mark_t *m, uint32_t a);
+int gs_pvr_vu_two(dc_vu1_out_t *o, const dc_vu1_mark_t *m, dc_vu1_ta_t *k, uint32_t a, uint32_t n);
+void gs_pvr_vu_two_grow(dc_vu1_out_t *o);
+void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int far);
 int gs_pvr_prmode(uint32_t v) __attribute__((weak));
 #define DC_VU1_TA_SKIP 1
 void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*pfx)[8]);

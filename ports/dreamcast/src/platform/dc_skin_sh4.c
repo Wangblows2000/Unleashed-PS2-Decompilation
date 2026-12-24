@@ -7,6 +7,7 @@
  *   the next record's normal behind the last one (26 bytes): a model's packet has its file's NOF0 .. NEND chunks behind it (tests/vu1/nm1_check.py).
  * void dc_lit_l(r, l, n): the same for the normals of DC_NM1_LIT records (r: the first one's), XMTRX = the light matrix.
  * void dc_lit_e(r, l, n, d, V): and with an environment map's u v into the entries at d: u = the fourth row of XMTRX, v = V (n, 1).
+ * void dc_skin_2(d, src, e, n, k): a second layer's entries but the colour word: the first one's at src, which are still in the cache, with u v = e k[0] + k[1], e k[2] + k[3].
  * void dc_skin_c(C, l, d, n, or): the entries' colour words: C l with a byte's 256 at 2^31, where FTRC saturates.
  * dc_skin_p and dc_skin_c finish a vertex under the next one's FTRV (order: a search over all legal ones with the timing model's latencies): the last
  * steps of the vertex before stand at the loop's top, the first round's go to a word on the stack.  dc_skin_p reads 8 bytes, dc_skin_c 6 floats
@@ -218,6 +219,40 @@ __asm__(
     "	mov.l	@r15+,r9\n"
     "	rts\n"
     "	mov.l	@r15+,r8\n"
+    "	.align 5\n"
+    "	.global _dc_skin_2\n"
+    "_dc_skin_2:\n"
+    "	mov.l	@r15,r1\n"
+    "	fmov.s	@r1+,fr4\n"
+    "	fmov.s	@r1+,fr5\n"
+    "	fmov.s	@r1+,fr6\n"
+    "	fmov.s	@r1+,fr7\n"
+    "1:	fmov.s	@r6+,fr10\n"
+    "	mov.l	@(28,r5),r3\n"
+    "	fmul	fr4,fr10\n"
+    "	fmov.s	@r6+,fr11\n"
+    "	fmul	fr6,fr11\n"
+    "	mov.l	@r5+,r0\n"
+    "	add	#4,r6\n"
+    "	fmov.s	@r5+,fr1\n"
+    "	fadd	fr5,fr10\n"
+    "	fmov.s	@r5+,fr2\n"
+    "	fadd	fr7,fr11\n"
+    "	fmov.s	@r5,fr3\n"
+    "	add	#20,r5\n"
+    "	movca.l	r0,@r4\n"
+    "	mov.l	r3,@(28,r4)\n"
+    "	add	#24,r4\n"
+    "	fmov.s	fr11,@-r4\n"
+    "	dt	r7\n"
+    "	fmov.s	fr10,@-r4\n"
+    "	fmov.s	fr3,@-r4\n"
+    "	fmov.s	fr2,@-r4\n"
+    "	fmov.s	fr1,@-r4\n"
+    "	bf/s	1b\n"
+    "	add	#28,r4\n"
+    "	rts\n"
+    "	nop\n"
     "	.align 5\n"
     "	.global _dc_skin_n\n"
     "_dc_skin_n:\n"

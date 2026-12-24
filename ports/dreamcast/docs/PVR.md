@@ -283,7 +283,7 @@ In the disc's 2,994 distinct models 47 distinct material states are of this kind
   draw is in the TR list without need, with the same picture. (Before hw-ad all FIX 0x80 draws were in the TR list, SRCALPHA / ZERO.)
 The second layer's texture has its CLUT elsewhere in the GS's CLUT buffer (TEX0_2.CSA is not 0). CSA does not say which CLUT it is: a texture baked with its CLUT (T8, and the T4 of
 `t4_plan.tsv`) is bound by the CLUT upload at CBP alone (`view_pick`). With CSA in the test such a second layer had no view (`PVRTEX MISS view`) and was not drawn at all; the native strips then
-sent the first layer again for every batch. A second layer that has no view is now passed over with its first one (`skin_env`).
+sent the first layer again for every batch. A second layer that has no view is now passed over with its first one (`skin_two`).
 TEX0_2.CSA is 31 in the 0x4E battle, TEX0_1.CSA 0 (RAM dump).
 Emulator: Flycast renders a 565 target to a texture without alpha, so Ad reads 1 and the enemies stay cyan in its pictures, whatever we send. The PVR's tile buffer has alpha
 for every output format. Judge these materials with a core that has `tools/flycast/0008-rtt-tile-alpha.patch`, by a TA dump (`tools/prof/pvr_fill.c -p`) or on a console;
@@ -291,7 +291,7 @@ pvrtest draws to the screen buffer, where every core keeps the alpha; pvrtest_fl
 Checked in the 0x4E battle (3016272b9), cyan / crimson pixels at field 1450: base dump 5,147 / 1,015, new dump 612 / 2,926, emulator with 0008 (another run) 513 / 2,921. The new dump against the GS
 equations over the disc's own textures: mean difference 10 to 14 of 255 on the enemies' pixels in three dumps (the disc's build reduces the textures). The cyan that is left is the diffuse's own (alpha 1).
 A first layer with FIX other than 0x80 (no such material on the disc) would leave FIX as Ad: not exact. A mid-frame cut between the layers would lose Ad (the copied
-background has alpha 1: the diffuse shows): `dc_strip.c` `skin_env` asks for the pool room of both layers before the first, so a cut falls before the pair. One batch drawn by
+background has alpha 1: the diffuse shows): `dc_strip.c` `skin_two` asks for the pool room of both layers before the first, so a cut falls before the pair. One batch drawn by
 the VU1 program instead can still be cut; asking there too was tried and left out: with the pool filled to 40 different levels before the pair (pvrtest_flush, 48 entries of pool) no cut fell between the layers
 in 760 pairs without it, because list streaming makes the room first (cuts at all: 2 in 1,800 fields of the 0x4E battle, 0 in the other stages measured). Console check pending: destination alpha blending (pvrtest, right edge of cell (1,1)).
 
@@ -462,7 +462,7 @@ night 0x37 22 / 56, Dragon Road +600 fields 14.7 / 32, +1200 21.9 / 42. The pres
   in its header; stops at the first run that blends, so the order against translucent layers stays. Title 32.4 -> 25.1 (worst 94 -> 79); stages have
   only the present copy there: no gain, one header read. It goes between two `ta_none` strips, as its clip state may differ from the opaque list's and from the closing header's.
 - Werehog radar (`dc_gspacket.c` `__wrap_func_004E4930`): the game cuts the radar out with a full-screen mask of alpha 0 that writes depth. A GS scissor of
-  the window's box from the mask to the radar's end makes that 16 tiles. Only where the radar shows (0x37, 0x4E battles; not at the start of 0x3C). Six such captures with that clip put in: pixels equal, -1.6 to -2.4 ms (worst -3.6 to -4.2). What the game draws later
+  the window's box from the mask to the radar's end makes that 16 tiles. Only where the radar shows (seen in 0x37 and 0x4E battles; elsewhere at night it was hidden by a bug of ours until hw-far2d, COMPATIBILITY.md "Fixed 2D view keeps its far plane"). Six such captures with that clip put in: pixels equal, -1.6 to -2.4 ms (worst -3.6 to -4.2). What the game draws later
   tests ALWAYS or lies in front of the mask.
 
 ### State to header (hw-walk 2026-12-23)
@@ -475,7 +475,7 @@ night 0x37 22 / 56, Dragon Road +600 fields 14.7 / 32, +1200 21.9 / 42. The pres
   (most runs write depth): `ta_send_list` 2.23 -> 2.27 ms in Dragon Road, 1.89 -> 2.03 at night.
 
 ### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
-The room is the large buffer set's 1,012 KiB less 16 (`VB_ROOM`; 640 KiB until hw-floor, "Two buffer sets of unequal size"; the numbers below are from then). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
+The room is the large buffer set's 1,043 KiB less 16 (`VB_ROOM`; 1,012 until hw-cut; a scene of several passes 28 less, `VB_PASS`; 640 KiB until hw-floor, "Two buffer sets of unequal size"; the numbers below are from then). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
 - by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
   nothing, the native strips store what their lengths say: about 30 bytes an entry). At the close of a scene if all that is
   left fits that way; before that if the entries still to come would fit packed: `strm_rest`, by the larger of the last two
@@ -554,11 +554,16 @@ depth test and Z write, so the picture is the GS one (one exception, next item).
 the pixels its texture leaves out; one whose alpha is known to pass can, `cur.force_a`).
 - A punch-through draw after a late opaque one is drawn before it by the PVR (OP, PT, TR), and at equal depth (a decal on its ground)
   the opaque one would cover it, or not, depending on how full the pool was. So everything drawn from there on, in both lists, is moved
-  nearer by 2^-15 of its depth as it is sent (`strm_order`, `strm_raise`): the punch-through draw lies in front of what came
+  nearer by 2^-15 of its depth (`strm_order`): the punch-through draw lies in front of what came
   before it, and a translucent layer or opaque draw that follows at its depth is moved as far and still passes. If only the punch-through
   draw moved, such a layer would be hidden. The step is above the PVR's plane error (2^-20 to 2^-17); runs tested with GREATER stay.
   In the recorded order of 9 stages (682 frames, every fifth with an event) only Adabat day reaches it: 44 of 89 frames, once a frame, some 290
-  punch-through entries after it (652 at most), some 8,000 entries moved in all: about 1.2 ms in such a frame (estimate, 30 cycles an entry). Nothing is read or changed in other scenes. Counter: `punch-through behind them N times`.
+  punch-through entries after it (652 at most), some 8,000 entries moved in all. Counter: `punch-through behind them N times`.
+  The factor (`rs_z`, 1 + steps / 2^15, per state: `list_ready` sets it) is in the entries when they are written (hw-raise 2026-12-24; before, every list was read again
+  before it was sent, `strm_raise`: 12,000 entries and 2.8 ms an update in the battle of 0x4E): the strips' matrix `S.M` divided by it (all four rows: x y stay, 1 / w takes it; sphere
+  tests, near and far limits, depth-fit samples and fog keep the program's units, `S.zi` / `S.ln`), the generic writers' z times it, the VU1 kernels' entries in the cache when gs_pvr.c takes them
+  (`vu_commit`; `own`: dc_strip.c's have it). The strip history for the generic path is without it (`vq_sync`). While it is not 1 the batch gate stays shut, so without a step
+  no fast join asks. A step cannot fall into an open batch: only a punch-through state's own header makes one. Two layers in one pass (`skin_two`) need one factor for both states, else the program draws them.
 - As ever while nothing is streamed: an opaque draw after a punch-through one at equal depth is drawn before it (OP list) and loses.
 - Left as it was: translucent parts sent before the scene closes get no 2D tie fix (`ta_pass.h`: a run may be set to ALWAYS only when nothing
   nearer can still come, and punch-through draws may come until the close, also when there were none so far). 2D layers of one depth in
@@ -581,6 +586,15 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
 - Tests: `ta_pack.sh` (random scenes: header types, depth steps, depth pass; case 5: the room kept, frames after a cut), `pvrtest_strm`
   cases 1, 24 to 27, 33, 34. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
   room rule off, no depth step, step for one list only, `late_end` off, VU1 list not read again.
+  Case 38: eight ways to write a vertex at one depth behind two steps (dc_quad.c's quad among them), each over the one before.
+  `stripbench.sh` with `SBSTEP=1`: every corpus mesh with and without eight steps, then with the factor changed between two of its slices (as a scene cut there does).
+  For all meshes: `SBFIELDS=6000 SBWALL=3400`; coloured skins: `mesh_corpus.py --flags 0x12,0x32 --bones-seed 7`. `quad_eq.sh`: the quads behind eight steps too.
+  Broken copies they show: `own` ignored (347,842 of 505,006 entries off), `own` set for quads, `skin_two` without the factor (11,786 off), its kept matrices
+  after a change (46 of 46 cuts in two-layer skins wrong, slices of at most 60 vertices),
+  the near plane without the factor (2,738 of 512,545). Not shown by any test: `skin_two` when its two layers get different factors
+  (it gives up, the program draws; read only).
+  Depth steps (RS_MAX 8): no two-layer mesh on the disc has a punch-through second layer (96 meshes, 32 of 2,906 models, all second layers ABE = TR),
+  so a two-layer mesh cannot use up the steps batch by batch.
 
 Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):
 - Dragon Road, 300 updates, against hw-c16: cuts 117 -> 2; ms per update -1.6 +- 2.4 (`ab.py`, 108 pairs with equal vertices): no loss shown.
@@ -610,7 +624,9 @@ past the next pass's limit, which the estimate should prevent, a guard line is p
 has, and cut. The GS order holds between passes whatever the list, so a PT draw in a new pass needs no depth step.
 - Up to 4 passes (`TA_PASS_MAX`). Then, or with no room for vertices or pointers, the scene is cut as before.
 - Vertices and overflow words go on behind those of the pass before. The bins of a further pass (48,000 bytes) come off the end of the overflow area
-  only when it begins: 48,000, 36,000, 24,000 words are left (less 8 each). The matrix for several passes takes 28 KiB of set 0's vertices: 1,012 KiB, 794 used at most so far.
+  only when it begins: 48,000, 36,000, 24,000 words are left (less 8 each). The matrix for several passes (28 KiB) lies in the end of set 0's
+  vertices: a scene of one pass has all 1,043 KiB and may write over it (`ta_multi_n` = 0: written again), one of several ends below it, at 1,014 (until hw-cut
+  the matrix had memory of its own and every scene 1,012). In the overflow area instead it cost scenes of several passes 7,200 words: `pvrtest_strm` case 29 was cut.
   Texture memory is unchanged, main memory +0.
 - KOS starts the render when all enabled lists have ended. A list bit that never ends (`TA_HOLD`) keeps it from that until the last pass (`ta_strm_last`).
 - Each pass starts with an opaque strip that never passes the depth test (`emit_none`; "TA rules of the chip's bug list" below). Flycast ends its
@@ -705,7 +721,7 @@ cut covers what was in front of it. Flycast shows the same (same pads, same disc
 | | bank 0 (VRAM 0) | bank 1 (0x400000) |
 |---|---|---|
 | before | 640 KiB vertices, 12,000 + 24,000 pointer words, tile matrix, framebuffer | the same |
-| now | 1,012 KiB vertices (1,040 until hw-pool2), 12,000 + 60,000 words, tile matrix for several passes (28 KiB, hw-pool2), tile matrix | 32 KiB vertices, 12,000 + 12,000 words, tile matrix, both framebuffers |
+| now | 1,043 KiB vertices (1,012 until hw-cut; in their end the tile matrix for several passes, 28 KiB), 12,000 + 60,000 words, tile matrix | 32 KiB vertices, 12,000 + 12,000 words, tile matrix, both framebuffers |
 
 - Set 0 takes any scene, set 1 only scenes of at most 128 entries (`TA_SET1_MAX`: they fit wherever they lie). The usual order
   large, small, large alternates as before: no wait. A large scene whose turn is set 1 (two large ones in a row: a cut frame, a

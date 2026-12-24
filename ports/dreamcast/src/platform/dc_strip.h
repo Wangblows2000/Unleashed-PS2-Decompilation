@@ -8,6 +8,7 @@
 enum { DC_STRIP_NC = 1,                 /* 6acba9e3: no near-plane clip */
        DC_STRIP_CLIP = 2,               /* c7a466da: clipped at VF16.w */
        DC_STRIP_SKIN2 = 3, DC_STRIP_SKIN1 = 4,     /* 51e3322a / 3c86d23c: skinned, lit (dc_skin_run) */
+       DC_STRIP_SKINC2 = 5, DC_STRIP_SKINC1 = 6,   /* 1a472631 / eb12b6d1: skinned, vertex colours, no light */
        DC_STRIP_LIT = 8,                /* + NC: db955cfa fa46111f, + CLIP: 41493c4e 5914e443: lit, DC_NM1_LIT records */
        DC_STRIP_ENV = 16,               /* + LIT, + CLIP: 7b747471 61ab6261, + NC: 3948d9ad 45920168: environment-mapped, uv from the normal */
        DC_STRIP_ITOF = 32,              /* the second program of each pair: for packets with DC_SD_N16 */

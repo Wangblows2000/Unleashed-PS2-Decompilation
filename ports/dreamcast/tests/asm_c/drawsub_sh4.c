@@ -48,7 +48,7 @@ int main(void) {
         ds_scale(U(a), U(a), DS_F32(U(t) + 32), DS_F32(U(t) + 36), DS_F32(U(t) + 40));
         if (i & 2) { memcpy(b, s, 64); ds_node(U(b), U(b), U(t)); } else ds_node(U(b), U(s), U(t));
         for (int k = 0; k < 16; k++) { n++; if (nan_(a[k]) && nan_(b[k])) nans++; else if (a[k] != b[k] && bad++ < 8) printf("node %d [%d] %08lx %08lx\n", i, k, a[k], b[k]); }
-        mul_c((float *)a, (float *)s, (float *)b); ds_mul(U(c), U(s), U(b));
+        mul_c((float *)a, (float *)s, (float *)b); dc_ds_mul(U(c), U(s), U(b));
         for (int k = 0; k < 16; k++) { n++; if (nan_(a[k]) && nan_(c[k])) nans++; else if (a[k] != c[k] && bad++ < 8) printf("mul %d [%d] %08lx %08lx\n", i, k, a[k], c[k]); }
     }
     uint64_t t0 = timer_us_gettime64();
@@ -61,7 +61,7 @@ int main(void) {
     uint64_t t1 = timer_us_gettime64();
     for (int i = 0; i < 20000; i++) ds_node(U(a), U(s), U(t));
     uint64_t t2 = timer_us_gettime64();
-    for (int i = 0; i < 20000; i++) ds_mul(U(c), U(s), U(b));
+    for (int i = 0; i < 20000; i++) dc_ds_mul(U(c), U(s), U(b));
     uint64_t t3 = timer_us_gettime64();
     printf("DRAWSUB_SH4 %s: %ld words, %ld mismatches, %ld both NaN; ns a call: steps %lu, ds_node %lu, ds_mul %lu\n", bad ? "FAIL" : "PASS", n, bad, nans,
            (unsigned long)((t1 - t0) / 20), (unsigned long)((t2 - t1) / 20), (unsigned long)((t3 - t2) / 20));

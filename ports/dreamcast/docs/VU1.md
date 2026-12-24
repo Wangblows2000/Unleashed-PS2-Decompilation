@@ -1984,7 +1984,7 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   starts, sphere centre on a 16-bit grid, radius, largest strip radius} and the batches' position / colour or normal / uv
   words, copied bit for bit. Dropped: per batch 17 words of codes, header and GIF tag plus alignment NOPs (the header and
   tag are functions of n: checked per batch, a packet with any other word stays VIF codes). The file is compacted: NOF0
-  lists every pointer, no pointer reaches into a packet (checked), packets stay 16-aligned. Skinned lists 0x12 / 0x32 stay VIF codes (0x11 / 0x31: "Native strips").
+  lists every pointer, no pointer reaches into a packet (checked), packets stay 16-aligned. Skinned lists: "Native strips".
 - Disc facts (every .sno of the disc: 8,362 files, 2,906 distinct): 21,744 rigid packets, 542,152 batches, 4,279,613
   vertices, every one in the exporter's one layout (n 3-26, TOP alternating from 0x200). 7.7 vertices per batch over the
   disc, 5.8 in Dragon Road act files 3053 / 3059; 52 % of the flags 0xA batches have 4 vertices.
@@ -2065,6 +2065,10 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 Three mesh families go from the disc's records to TA vertex entries in one step: no VIF codes, no VU memory, no GIF vertices, no conversion pass.
 - Rigid, vertex colours (6acba9e3 no clip, c7a466da near clip): packets with V2-16 uvs and no alpha above 0x80 are stored as DC_NM1_TA
   records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 25 / 22 cycles in the timing model (29 / 27 until 1 / w became FSRRA(w * w)).
+  Float uvs (vertex lists with flags 6: d8dd38e2 / c515657b, 149 models, 81,302 vertices; hw-uv 2026-12-24): the converter writes these lists as flags 0xA with uv / 4096
+  (`short_uv`), so the game's own program table picks c7a466da / 6acba9e3; no runtime code.  Error <= 1/8192 uv, 0.0616 texel at most (512 x 256 textures of stg174_o_S01);
+  a strip beyond +-8 moves by whole textures if the texture repeats.  Four sets of stg174_o_S01 (1,253 vertices, a strip over 16 textures long) stay with the kernels.
+  Tests: `nm1_check.py`, `uv16_test.py` (the programs' output before and after).
 - Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
   vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
   bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.
@@ -2087,11 +2091,18 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   the depth fit, which approximates 1 / w: what the parser converts: packets of the translated programs
   (XGKICK) and those `gs_pvr_vu_begin` refuses (no room, orthographic, depth-fit samples that cannot be merged as a batch: `r_zhaz`), and all before the first fit.
   Textured with GS UV registers stays refused.
+- Skinned with vertex colours (hw-vc 2026-12-24; 1a472631 flags 0x12 two bones, eb12b6d1 flags 0x32 one bone; the 15 mesh sets of the three Dark Gaia bodies, the
+  eve heads and the tentacle).  Neither program has a light: colour and uv go through, only the position is blended.  Same 28-byte records with DC_NM1_TA set:
+  in the normal's place the colour as in DC_NM1_TA records and the smallest GS alpha of the batch (the alpha test's question, asked again when a batch goes under the last one).
+  `skin_run` does `dc_skin_p` and a colour store, no `dc_skin_n` / `dc_skin_c`, no light set-up.  The 0x2000 programs (45490dae, 6d14ad84: no uv matrix, no clip) keep getting VIF
+  codes made from the records; no log has ever shown them.  Tests: `nm1_check.py`, `skinc_test.py` (host: programs before / after, random bones, four controls),
+  `stripbench.sh` on `mesh_corpus.py --flags 0x12,0x32 --bones-seed 7` (control: `stripbreak.sh vcol`).
 - Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
-  (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_env` draws all batches of the first layer, then all of the second, by the same loops,
-  a slice of at most 193 vertices (8 pool chunks) at a time (`slice`: room for both layers is asked first, so no cut of the pool falls between them);
-  x y and 1 / w of the two are the same words.  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
+  (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_two` (hw-zam 2026-12-24) goes over the batches once and writes both layers' entries, the
+  second one's from the first one's while they are in the cache (`dc_skin_2`, then its own uv and colours); position and lights are made once.  In the lists all batches of the first layer come before
+  those of the second, as two runs: `gs_pvr_vu_two` keeps the first one's place before the second one's header, or in its own list; a run that ends early is closed up
+  (at most 184 vertices of a layer at a time: room for both, 8 chunks, is asked first; tests/pvr/pvrtest_two.c: the same entries as one state after the other).  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
   only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
   test or a first layer that does not write the depth (the second may not: Dark Gaia's; `gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  All that is asked before the first layer is drawn (hw-sil; a second layer refused
   later had its first one drawn twice; "first layers without a second" on the strips: line must stay 0; `stripbreak.sh q` / `late`).  A batch of which only the first
@@ -2115,7 +2126,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 - Back faces: VF16.z != 0 (the program sets ADC) is the PVR's culling by winding (`gs_pvr_vu_cull`): the run has a TA batch and a header of its own,
   the header goes back to "cull if small" after it. An odd triangle that starts a strip after a near-plane cut gets one repeated vertex.
 - The old path keeps (dc_nnmesh_raw / nm_skin_codes give it its input back): a program's first run, natives off, MODE / MASK, no room or a state gs_pvr
-  refuses, flags 6, 0x12 / 0x32, a skinned batch across the near plane, light set-ups
+  refuses, flags 6, a skinned batch across the near plane, light set-ups
   with a negative colour or a cap under 128.
 - `near_batch` first leaves out the triangles whose three vertices lie beyond one edge of the drawn area + 2 pixels (hw-sil; x < edge * w, also across
   the near plane, no division); only the vertices of the others get their entry. One such triangle between two drawn ones stays, for the strip.
