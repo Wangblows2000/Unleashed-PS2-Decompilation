@@ -767,6 +767,7 @@ typedef struct {                        /* dc_skin_sh4.c: this order */
     float fa, fb, ua, ub, va, vb, qm, qh;
     uint32_t fogmask, x80; const float *mb; float w1; const float *lb, *rb, *L;
 } dc_skin_k_t;
+uint32_t dc_skin_gs(const uint32_t *d, uint32_t n);
 uint32_t dc_skin_p(const dc_skin_k_t *k, const dc_nm1_sk_t *rec, uint32_t *d, uint32_t n, uint32_t eol);
 void dc_skin_n(const dc_skin_k_t *k, const dc_nm1_sk_t *rec, float *l, uint32_t n);
 void dc_skin_2(uint32_t *d, const uint32_t *src, const float *e, uint32_t n, const float *k);
@@ -818,6 +819,12 @@ static uint32_t kept;
 /* A skinned batch across the near plane or with a vertex past the GS range.  The programs' init turns the library's clipping off (mem[221].x = 0): it draws the
  * triangles with all three vertices in front of the near plane and inside its window whole and drops every other one; so do these.  Not inline: the loops share the code cache */
 #define COLD static __attribute__((noinline, cold))
+/* 1: a vertex beyond the GS range (2048 pixels from the screen's corner; g_gs_out's reason) */
+COLD uint32_t gs_range(const uint32_t *q, const uint32_t n) {
+    uint32_t some = 0;
+    for (uint32_t j = n; j; j--, q += 8) some |= (0x45000000u - (q[1] & 0x7FFFFFFFu)) | (0x45000000u - (q[2] & 0x7FFFFFFFu));
+    return some >> 31;
+}
 /* the triangles to draw, by first vertex, of the n entries o (starts: strips' first vertices); k's depth range over the vertices inside.  0: none; ~0u: the program's (the far plane) */
 COLD uint32_t skin_in(dc_vu1_ta_t *const k, const uint32_t *const o, const uint32_t n, const uint32_t starts) {
     near_win(k);
@@ -913,11 +920,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         dc_strip_xm(mb);
         ask |= dc_skin_p(&K, r, o, n, (ns[i] & 0x3FFFFFFu) | 1u << n) | (uint32_t)(z < am);
         uint32_t some = 0, dr = 0, m = n, ss = (ns[i] & 0x3FFFFFFu) | 1u << n;   /* some: not every triangle, dr: these */
-        {   /* a vertex beyond the GS range (2048 pixels from the screen's corner; g_gs_out's reason) */
-            const uint32_t *q = o + 1;
-            for (uint32_t j = n; j; j--, q += 8) some |= (0x45000000u - (q[0] & 0x7FFFFFFFu)) | (0x45000000u - (q[1] & 0x7FFFFFFFu));
-            some >>= 31;
-        }
+        if (__builtin_expect(dc_skin_gs(o, n) != 0, 0)) some = gs_range(o, n);
         if (__builtin_expect(ask != 0, 0)) {                      /* beyond the planes: some; the first batch, a new depth or alpha: gs_pvr's answer */
             const f32a *const q = (const f32a *)o + 3;
             float a = q[0], b = q[0];
@@ -1096,11 +1099,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         dc_strip_xm(mb);
         ask |= dc_skin_p(&K, r, o1, n, (ns[i] & 0x3FFFFFFu) | 1u << n);
         uint32_t some = 0, dr = 0, m = n, ss = (ns[i] & 0x3FFFFFFu) | 1u << n;   /* some: not every triangle, dr: these */
-        {   /* a vertex beyond the GS range (2048 pixels from the screen's corner; g_gs_out's reason) */
-            const uint32_t *q = o1 + 1;
-            for (uint32_t j = n; j; j--, q += 8) some |= (0x45000000u - (q[0] & 0x7FFFFFFFu)) | (0x45000000u - (q[1] & 0x7FFFFFFFu));
-            some >>= 31;
-        }
+        if (__builtin_expect(dc_skin_gs(o1, n) != 0, 0)) some = gs_range(o1, n);
         if (__builtin_expect(ask != 0, 0)) {                      /* beyond the planes: some; the first batch, a new depth: gs_pvr's answer */
             const f32a *const q = (const f32a *)o1 + 3;
             float a = q[0], b = q[0];
