@@ -953,3 +953,19 @@ kernel constants and went through the general batch.
 Now pt_draw (layout 4) sends matrix, program start and vertices in one DMA tag; dc_vu1.c quad_packet knows it by its codes, dc_quad_draw writes the four entries. Near plane, beyond the clipper's window, back
 faces, other states: the same codes through the kernels, as before. Expected -1.5 ms at Egg Base (estimate, no run).
 Host: tests/vu1/quad_eq.sh (153,000 quads: entry words equal, u v within 5e-7), tests/asm_c/test_particle.sh (the one packet = the original's three in a row).
+
+## hw-pgo (2026-12-24): never-run blocks moved to the end of their function, not merged
+GCC plugin tools/gccplugin/blkpack.cc, list src/mem/blocks.txt; how it works: docs/BUILD_PERF.md "Rare blocks". Base ea37a7c31, PROF=1 NOSTATS=1, console cost model, frame skip off, one run each.
+Built with the function order of the base, which was tuned to the old function sizes. Dragon Road, `bench:run_start@0;updates=300`, 293 bit-equal pairs, ms per update:
+
+| base -> 1,915 functions packed | mean | median |
+|---|---|---|
+| busy (55.66 -> 54.06) | -1.60 +- 1.05 | -0.40 +- 0.27 |
+| game thread | -0.38 | -0.10 +- 0.08 |
+| I-cache stall | -0.03 | +0.04 |
+
+5 updates in which the two runs did different amounts of work make 0.87 ms of the mean; the 57 pairs with nearly equal instruction counts are 0.26 +- 0.11 ms slower.
+Measured without a new function order it gains nothing that counts. Whether it gains with a new order was not tested: only the simulator's estimate exists (order + blocks -3.9 / -1.8 / -2.6 ms at
+Dragon Road / 0x3C / tutorial, the order alone -1.8 / -0.4 / -1.1). The packed code takes 3 KiB more of the pinned head (28 KiB free, 31 before).
+blkcheck.py (symbolic comparison of old and new code) left 117 of the 1,915 functions with notes; they are off the list, which now holds 1,798. That list was built, but neither checked again nor timed.
+Not run: the 0x3C pair, deltatest with the plugin. The tutorial pair was still running when this was written.
