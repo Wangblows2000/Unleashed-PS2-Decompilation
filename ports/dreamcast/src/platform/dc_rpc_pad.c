@@ -232,7 +232,7 @@ extern void dc_bench_tick(void);   /* BENCH=1: scripted input (dc_bench.c) */
  * motor as asked) the frame is written by the read itself, just before it looks (dc_rpc_pad_fresh, from dc_padread.c), and the vblank
  * does not wake the thread: 2 thread switches and a frame less for every vblank but one of an update, and the sticks are as new as they can be. The
  * thread writes at every vblank as before while anything is in progress and when the game has not read for READ_GAP vblanks. */
-#define READ_GAP 3u
+#define READ_GAP 6u     /* an update of 100 ms */
 static volatile uint8_t steady, unread, owed;   /* see above; vblanks since the last read, since the last tick (both stop at 255) */
 static void tick(void) {
     int calm = 1;
