@@ -20,6 +20,8 @@ DCOVER = 0.998                  # .data / .rodata
 # functions without a .text.NAME section of their own (libgcc / libsupc++ and assembler sources): the linker script cannot place
 # them, and one listed name that places nothing shifts every item behind it
 FIXED = re.compile(r'__(?!wrap_|ctzsi2)\w*(si|di)[234]\w*$|__udiv_qrnnd_16$|_Znwj$|_ZdlPv$|__wrap_memset$|str(cmp|len|cpy)$|mem(cpy|set)$')
+# the profiler (PROF=1, the windows' ELF) is in no release: its functions and objects are not listed
+PROF = lambda n, st: st == 'dc_prof' or n.startswith('dc_prof') or n == '__wrap_func_00681890'
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.join(HERE, '../..')
 
 
@@ -75,7 +77,7 @@ def fill(order, elf, only=None):
         if not lo + 0xE0 <= s < hi or gb <= s < ge: continue
         for z, n, st in v: size[key(n, st)] = z
         z, n, st = max(v)
-        if 0 < z <= 28 and (only is not None or len(v) == 1 and s & 15) and key(n, st) not in listed and not FIXED.match(n) and (only is None or key(n, st) in only): small.setdefault((z + 3) & ~3, []).append(key(n, st))
+        if 0 < z <= 28 and (only is not None or len(v) == 1 and s & 15) and key(n, st) not in listed and not FIXED.match(n) and not PROF(n, st) and (only is None or key(n, st) in only): small.setdefault((z + 3) & ~3, []).append(key(n, st))
     out = []; used = 0
     for l in lines:
         out.append(l); n = l.split()[0] if l.strip() and l[0] != '#' else ''
@@ -105,6 +107,7 @@ def data_packs(at, rng, pre, zmax, cover, secs_f, wins):
     for s, v in at.items():
         if not any(lo <= s < hi for lo, hi in rng): continue
         z, n, st = max(v)
+        if PROF(n, st): continue
         c = [(o, p) for p in pre for o in ([st + '.o'] if st else []) if (o, p + n) in own] or [(o, x[:-len(n)]) for o, x in own if x.endswith('.' + n) and x[:-len(n)] in pre and not st]
         if len(c) == 1 and z <= zmax: objs.append((s, max(z, lay[c[0][0], c[0][1] + n][0]), n, c[0][0], lay[c[0][0], c[0][1] + n][1], 'bss:' if pre == BSS else 'data:'))
     if not objs: return []
@@ -216,7 +219,7 @@ def main():
         z, n, st = max(at[s], key=lambda t: (t[0], bool(re.match(r'func_|__wrap_', t[1])), t[1]))
         g = 2 if isb(s) else 1 if gb <= s < ge else 0
         name = {0: '', 1: '', 2: 'bss:'}[g] + (st + '.o:' if st and g != 1 else '') + n
-        if g == 0 and FIXED.match(n): continue
+        if g == 0 and FIXED.match(n) or PROF(n, st): continue
         if name in listed and s & 31: print('order_text: %s is in the order file but was not placed: left out' % name); continue
         if g != 2 or 32 <= z and n != 'text_page_data' and n[:3] != 'spr': units.append((s, z, name, g))      # small .bss variables stay packed with their object's others
     units.sort(key=lambda u: (u[3], -ex[u[0]] / u[1]))

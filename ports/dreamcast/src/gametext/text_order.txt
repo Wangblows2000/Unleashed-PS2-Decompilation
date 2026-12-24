@@ -38,7 +38,6 @@ dc_vu1_native.o:ta_iv_fn @18c0
 dc_meshcull.o:mc_next @1960
 +dc_vm_tcg_self
 dc_gamefast.o:sap_mindn_1 @1d40
-dc_prof.o:idle_cb @1e40
 ta_release @20c0
 +fputs
 __wrap_func_0028A8B0 @21e0
@@ -57,7 +56,6 @@ dc_heapshadow_free @3200
 +cdrom_reinit
 dc_strip.o:rows @34e0
 +__wrap_func_0052C660
-dc_prof.o:flush_line @3940
 +IMP_timrman_4
 __wrap_func_001FF820 @39e0
 +dc_vu1n_nc_init
@@ -81,7 +79,6 @@ dma_transfer @8660
 iop_mem @87c0
 +__wrap_func_002843D0
 dc_vu1_packet @8820
-+dc_prof_stk_report
 __wrap_func_005157C0 @8be0
 +IMP_libsd_19
 __wrap_Matrix4_Multiply @8ee0
@@ -152,7 +149,6 @@ dc_ps2k_thread.o:cri_unlock_rest @e9c0
 +dc_mwPlySetAudioCh
 dc_gamefast.o:gf_sw_next @f320
 +syscall_gdrom_init
-dc_prof.o:dc_prof_stk_report.part.0 @f360
 +dc_vm_zv_yield_at
 __wrap_func_001F9760 @f460
 +purupuru_shutdown
@@ -183,7 +179,6 @@ dc_vu1.o:put_const @11a00
 dc_dcache_purge_range @11b80
 +fs_init
 +fs_iso9660_init
-dc_prof.o:add_hex @11bc0
 +dc_InitTimer
 __wrap_func_005165D0 @11c20
 +__wrap_func_0051D6D0
@@ -351,7 +346,6 @@ __wrap_func_00536110 @20a40
 sndfi_call @20b80
 +__wrap_func_001EF830
 ta_opb_est @228c0
-dc_prof_dump @22c60
 +_ZN11CD_004A3D40D1Ev
 aica_sd.o:chan_monitor_us @23380
 +fb_console.o:fb_read_buffer
@@ -365,7 +359,6 @@ memmove @24c40
 +fs_dcload.o:fs_dcload_tell
 dc_gamefast.o:gf_csd_cast.part.0 @24da0
 +dcload_open
-dc_prof.o:stk_cb @25060
 +dbgio_disable
 dc_dbgio.o:txi_irq @251c0
 +__wrap_func_0050A170
@@ -417,11 +410,9 @@ IMP_thbase_24 @2c7c0
 +iop_lock
 mips_resolve @2c9e0
 +__math_oflowf
-__wrap_func_00681890 @2cae0
 +aica_ast_set_avail
 IMP_thbase_34 @2cb60
 +_read_r
-dc_prof.o:prof_isr @2cca0
 +dcload_rewinddir
 ta_scene @2cf00
 +dcload_link
@@ -652,7 +643,6 @@ bss:thread.o:thd_count @58a0
 +bss:iop_env.o:iop_mtx
 bss:irq.o:irq_handlers @58e0
 bss:dc_vu1.o:pq @5ae0
-bss:dc_prof.o:line @5ee0
 bss:dc_overlay.o:res @5fc0
 bss:dc_dma.o:eng @61c0
 bss:dc_vu1.o:nu @7200
@@ -742,12 +732,6 @@ bss:dc_vu1.o:dc_vu1_in_run @41c80
 +bss:dc_ps2k_thread.o:dc_ps2k_pending
 bss:gs_pvr.o:geo @41ca0
 bss:iop_env.o:reg @41ce0
-bss:dc_prof.o:idl @41da0
-+bss:dc_prof.o:paused
-+bss:dc_prof.o:n_samples
-+bss:dc_prof.o:idle_thd
-+bss:dc_prof.o:thds
-+bss:dc_prof.o:pcs
 +bss:dc_cold.o:cold_lo
 +bss:dc_cold.o:cold_hi
 bss:dc_strip.o:SL @41de0
@@ -775,12 +759,6 @@ bss:pvr_ta.o:ta_opb_i @57be0
 bss:dc_rna.o:obj @57c00
 bss:dc_mips_rt.o:dc_mips_argsp @58000
 +bss:dc_mips_rt.o:dc_vu0_q
-+bss:dc_prof.o:llen
-+bss:dc_prof.o:sc_calls
-+bss:dc_prof.o:prs
-+bss:dc_prof.o:nstp
-+bss:dc_prof.o:n_ticks
-+bss:dc_prof.o:n_paused
 bss:dc_dbgio.o:rd @58020
 +bss:dc_dbgio.o:wr
 +bss:dc_dbgio.o:sync_mode
@@ -850,9 +828,7 @@ bss:ta_opb_pool @5de00
 bss:gs_pvr.o:zc @5e520
 bss:gs_pvr.o:gif @5e560
 bss:dc_ps2k_thread.o:lz @5e5a0
-bss:dc_prof.o:stp @5e5e0
 bss:dc_gfx_stats @5ea80
-bss:dc_prof.o:scs @5eac0
 bss:dc_hkachunk.o:hc_tab @5eec0
 bss:dc_hkachunk.o:hc_mem @5f480
 bss:gs_pvr.o:fk @67480
@@ -887,7 +863,6 @@ data:dmac.o:channel_to_irq @2f00
 +data:dc_sprintf.o:sp_zeroes
 data:dc_meshcull.o:mc_cam @2f20
 data:dc_dbgio.o:ring @2fe0
-+data:dc_prof.o:hexd
 +data:dc_vu1_native.o:fb_fgen
 +data:pvr_ta.o:ta_lim
 data:vu1_gen_tab.o:dc_vu1_progs @3000
