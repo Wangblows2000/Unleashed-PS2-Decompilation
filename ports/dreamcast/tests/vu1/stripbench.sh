@@ -3,6 +3,7 @@
 # SBCMP=OTHER.vmc: the entries against those of the same meshes drawn by the kernels first.
 # SBSTEP=1: every mesh also behind eight depth steps, against itself without, and with the scene cut between its slices (two "STRIPSTEP: ... PASS", else exit 1).
 # SBSRC=DIR: another src/platform (tests/vu1/stripbreak.sh: broken copies, which SBCMP must show).
+# SBWALL=N: seconds before the run is given up (380).
 # Exit 1: with SBCMP no "STRIPCMP: PASS" (stripbench.c compare: pixels, attributes, layers over its limits), without it no figures.
 # A batch of a two-layer program that no strip took is a failure too (each program's count is printed); SBFLAGS=-DSB_REFUSED: only counted (stripbreak.sh part, q).
 # (FLYCAST_SIM: directory with the hw-model core; tools/input/run_script.py: it waits for an emulator slot).  Needs build-vu1/sh4/O2 (tests/vu1/sh4.mk), env.sh.
@@ -23,7 +24,7 @@ kos-cc -o $O/t.elf ${SBCMP:+-Wl,--wrap=dc_strip_run,--wrap=dc_skin_run} $O/*.o b
 A=$(sh-elf-nm $O/t.elf | awk '$3=="_sb_upd"{print $1}')
 printf 'mark go\nwait %s\nend\n' ${SBFIELDS:-900} > $O/sb.pad
 FLYCAST_DIR=${FLYCAST_SIM:-$HOME/src/flycast-cachesim/build-lr} FLYCAST_CACHESIM="mark=go@${SBWAIT:-200};updates=${SBN:-3};updaddr=$A" \
-  ${SBRUN:-ionice -c3 nice -n 10 python3 tools/input/run_script.py} $O/sb.pad $O/t.elf --out $O/run --wall 380 > $O/run.txt 2>&1 || true
+  ${SBRUN:-ionice -c3 nice -n 10 python3 tools/input/run_script.py} $O/sb.pad $O/t.elf --out $O/run --wall ${SBWALL:-380} > $O/run.txt 2>&1 || true
 mv $O/run/serial.txt $O/run/stdout.txt $O/run/cachesim_0.txt $O/ 2>/dev/null || true
 grep -ah "STRIPCMP\|STRIPSTEP\|strips:\|skinned:" $O/serial.txt $O/stdout.txt || true
 grep -h "STRIPBENCH\|VU1" $O/serial.txt $O/stdout.txt | sort -u | head; head -1 $O/cachesim_0.txt

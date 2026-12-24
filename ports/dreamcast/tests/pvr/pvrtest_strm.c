@@ -517,11 +517,11 @@ static void quads(uint32_t rgba, int x0, int x1, int y0, int y1, uint32_t z) {
     v.mem[730].f[0] = v.mem[730].f[1] = v.mem[730].f[3] = 1.0f; v.mem[731].f[0] = v.mem[731].f[1] = 2048.02f; v.mem[731].f[2] = (float)(int32_t)z;
     v.mem[218].f[0] = v.mem[218].f[1] = 0.5f; v.mem[218].f[3] = 255.0f; v.mem[220].u[0] = v.mem[221].u[0] = 1; v.mem[506].f[3] = 1.0f; v.mem[507].f[3] = 1.0e6f;
     static int up; if (!up) {                                                                /* a white texture (16 x 16, behind the depth buffer) and its record */
-        static struct { pvtx_hdr_t h; pvtx_rec_t r; uint8_t pad[28]; uint16_t t[256]; } pack __attribute__((aligned(32)));
+        static struct { pvtx_hdr_t h; pvtx_rec_t r; uint16_t t[256] __attribute__((aligned(32))); } pack __attribute__((aligned(32)));
         static uint64_t white[128]; memset(white, 255, sizeof white); memset(pack.t, 255, sizeof pack.t);
         const uint64_t key = pvr_hash(white, sizeof white); const uint32_t at = (uint32_t)((uintptr_t)pack.t - (uintptr_t)&pack);
         pack.h = (pvtx_hdr_t){ PVTX_MAGIC, PVTX_VERSION, 1, sizeof(pvtx_hdr_t), at, sizeof pack.t, 1, 0 };
-        pack.r = (pvtx_rec_t){ .hhi = (uint32_t)(key >> 32), .hlo = (uint32_t)key, .usize = sizeof white, .twth = 4 | 4 << 4, .flags = PVTX_TEX | 2 << PVTX_FL_AMIN_SHIFT, .fmt = PVR_TXRFMT_RGB565, .size = sizeof pack.t };
+        pack.r = (pvtx_rec_t){ .hhi = (uint32_t)(key >> 32), .hlo = (uint32_t)key, .usize = sizeof white, .twth = 4 | 4 << 4, .kind = PVTX_TEX, .flags = 2 << PVTX_FL_AMIN_SHIFT, .fmt = PVR_TXRFMT_RGB565, .size = sizeof pack.t };
         up = 1; if (at & 31 || gs_pvr_attach_pack(&pack, sizeof pack)) vu_ref += 1000;
         ad1(0x50, (0x3800ull << 32) | (1ull << 48)); ad1(0x51, 0); ad1(0x52, 16 | (16ull << 32)); ad1(0x53, 0);
         qw(64 | (1ull << 15) | (2ull << 58), 0); for (int i = 0; i < 64; i++) qw(~0ull, ~0ull); flush();

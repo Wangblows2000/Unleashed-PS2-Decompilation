@@ -137,7 +137,7 @@ static uint32_t vu_fser;
  * Size: Dragon Road's start, the arch and bridge in view, stores 804 KB as sent by the game and 576 KB without the
  * strips that draw nothing (2026-12-22; it was cut at 396 KB of input: the courtyard floor lost under the lake and the
  * rocks below it); the 0x3C night street sends about 410 KiB, stores less. 640 KiB a set until 2026-12-23: Eggmanland stored up to
- * 579 KiB before it was cut (its floor drawn over Sonic, black holes in it); now 1,012 KiB for set 0, in the same memory. */
+ * 579 KiB before it was cut (its floor drawn over Sonic, black holes in it); now 1,043 KiB for set 0, in the same memory. */
 /* DC_GS_PVR_VBUF: pvr_ta.h */
 /* the compressed ANON store's VRAM (src/mem/dc_zvram.c): what two sets of 1 MiB + 3 x OPB overflow took more, 13
  * zframes (it yields them to textures and captures) */
@@ -4182,6 +4182,8 @@ int gs_pvr_vdrain(void) { DC_STAT(vthd()); return vram_drain(); }
  * Object pointers (console only: pvr_ta.h TA_OPB_CAP, Flycast has no limit): opb_ok, once per spill. */
 #define TA_POOL_BYTES (TA_NCHUNKS * TA_CHUNK * 32u)
 #define VB_ROOM (DC_GS_PVR_VBUF - 16384u)
+#define VB_PASS (VB_ROOM - TA_MULTI_ROOM)       /* of a scene of several passes: their tile matrix lies behind it */
+#define VB_NOW (ta_pass ? VB_PASS : VB_ROOM)    /* of the scene that streams, or is being closed */
 /* What an entry stores after ta_pack, for the part of a scene still to come (strm_rest): Dragon Road 21 to 25 bytes. */
 #define VB_PACKED 27u
 _Static_assert(TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM <= VB_ROOM, "a scene from the TA pool alone must fit the vertex buffer");
@@ -4414,7 +4416,7 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
 #define OPB_LIM_MIN (TA_NCHUNKS / 4u)
 static uint32_t opb_lim;   /* chunks that may be filled before the next opb_ok (opb_fits) */
 static void strm_lim(void) {   /* the pool's chunk limit for the streamed scene's budgets (none streaming: the pool) */
-    const uint32_t c = strm < 0 ? TA_NCHUNKS : strm_vram >= VB_ROOM ? 0 : (VB_ROOM - strm_vram) / TA_VRAM_NUM * TA_VRAM_DEN / (32u * TA_CHUNK);
+    const uint32_t c = strm < 0 ? TA_NCHUNKS : strm_vram >= VB_NOW ? 0 : (VB_NOW - strm_vram) / TA_VRAM_NUM * TA_VRAM_DEN / (32u * TA_CHUNK);
     ta_lim = c < TA_NCHUNKS ? c : TA_NCHUNKS;
     if (strm >= 0 && ta_used - ta_nfree + opb_lim < ta_lim) ta_lim = ta_used - ta_nfree + opb_lim;
 }
@@ -4570,7 +4572,7 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     }
     if (strm < 0) strm_done |= 1u << l;
     strm_in += n;
-    if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_ROOM) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
+    if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_NOW) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
     else {
         const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
         strm_vram += r; rd_b += r; rd_n += n; DC_STAT(S.pack_n += n);
@@ -4583,7 +4585,7 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     strm_bytes += ta_send_list(l, sg, ns, keep_open);
 }
 static int strm_room(void) {   /* the vertex buffer holds what was sent and the pool (none streaming: the pool) */
-    return (strm >= 0 ? strm_vram : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree) / TA_VRAM_DEN * TA_VRAM_NUM <= VB_ROOM;
+    return (strm >= 0 ? strm_vram : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree) / TA_VRAM_DEN * TA_VRAM_NUM <= (strm >= 0 ? VB_NOW : VB_ROOM);
 }
 static void sealed_send(void) {   /* the sealed scenes not sent yet, now (their pool entries become dead: sent_free) */
     int ord[SCN_MAX], no = 0;
@@ -4706,7 +4708,7 @@ static int pass_next(void) {
     for (int j = 0; j < nseg; j++) for (int l = 0; l < TA_NLISTS; l++)
         if (segs[j].e[l] > segs[j].s[l] && seg_scn[j] != strm && !scn[seg_scn[j]].sent) return 0;
     /* the pool by the bound, and chunks for the next pass: the first strip's, the current state's, some of the other lists */
-    if (strm_vram + TA_ENTRY_VRAM * TA_CHUNK * (ta_used - ta_nfree + 8u) > VB_ROOM) return 0;
+    if (strm_vram + TA_ENTRY_VRAM * TA_CHUNK * (ta_used - ta_nfree + 8u) > VB_PASS) return 0;
     strm_more = 1;
     const int ok = opb_ok(strm);
     strm_more = 0;
@@ -4765,6 +4767,7 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     strm = -1;
     ta_strm_last();
     if (strm_done != (1u << TA_NLISTS) - 1) strm_end(si);   /* (all ended: pass_next) */
+    if (strm_vram > VB_PASS) ta_multi_n = 0;                /* its vertices may lie in the matrix for several passes */
 #ifndef DC_NOSTATS
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif
@@ -4791,7 +4794,7 @@ static void strm_flush(void) {
         ta_strm_ref++;
 #endif
     }
-    strm_cut = strm >= 0 && strm_vram + POOL_VRAM > VB_ROOM;
+    strm_cut = strm >= 0 && strm_vram + POOL_VRAM > VB_NOW;
     if (strm_cut) {
         const uint32_t r = rd_n ? rd_b / rd_n + 1 : 0; uint32_t p = VB_PACKED + strm_pk;
         p = r > p ? r : p + 1;

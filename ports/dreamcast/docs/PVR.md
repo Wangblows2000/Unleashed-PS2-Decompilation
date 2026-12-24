@@ -475,7 +475,7 @@ night 0x37 22 / 56, Dragon Road +600 fields 14.7 / 32, +1200 21.9 / 42. The pres
   (most runs write depth): `ta_send_list` 2.23 -> 2.27 ms in Dragon Road, 1.89 -> 2.03 at night.
 
 ### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
-The room is the large buffer set's 1,012 KiB less 16 (`VB_ROOM`; 640 KiB until hw-floor, "Two buffer sets of unequal size"; the numbers below are from then). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
+The room is the large buffer set's 1,043 KiB less 16 (`VB_ROOM`; 1,012 until hw-cut; a scene of several passes 28 less, `VB_PASS`; 640 KiB until hw-floor, "Two buffer sets of unequal size"; the numbers below are from then). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
 - by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
   nothing, the native strips store what their lengths say: about 30 bytes an entry). At the close of a scene if all that is
   left fits that way; before that if the entries still to come would fit packed: `strm_rest`, by the larger of the last two
@@ -586,7 +586,15 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
 - Tests: `ta_pack.sh` (random scenes: header types, depth steps, depth pass; case 5: the room kept, frames after a cut), `pvrtest_strm`
   cases 1, 24 to 27, 33, 34. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
   room rule off, no depth step, step for one list only, `late_end` off, VU1 list not read again.
-  Case 38: seven ways to write a vertex at one depth behind two steps, each over the one before (picture sum as with the read-back); `stripbench.sh` with `SBSTEP=1`: every corpus mesh with and without eight steps. Broken copies it shows: `own` ignored (347,842 of 505,006 entries off), `skin_two` without the factor (11,786). Not shown by any test: `skin_two`'s kept matrices when the factor changes between two slices of a mesh (a scene cut there).
+  Case 38: eight ways to write a vertex at one depth behind two steps (dc_quad.c's quad among them), each over the one before.
+  `stripbench.sh` with `SBSTEP=1`: every corpus mesh with and without eight steps, then with the factor changed between two of its slices (as a scene cut there does).
+  For all meshes: `SBFIELDS=6000 SBWALL=3400`; coloured skins: `mesh_corpus.py --flags 0x12,0x32 --bones-seed 7`. `quad_eq.sh`: the quads behind eight steps too.
+  Broken copies they show: `own` ignored (347,842 of 505,006 entries off), `own` set for quads, `skin_two` without the factor (11,786 off), its kept matrices
+  after a change (46 of 46 cuts in two-layer skins wrong, slices of at most 60 vertices),
+  the near plane without the factor (2,738 of 512,545). Not shown by any test: `skin_two` when its two layers get different factors
+  (it gives up, the program draws; read only).
+  Depth steps (RS_MAX 8): no two-layer mesh on the disc has a punch-through second layer (96 meshes, 32 of 2,906 models, all second layers ABE = TR),
+  so a two-layer mesh cannot use up the steps batch by batch.
 
 Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):
 - Dragon Road, 300 updates, against hw-c16: cuts 117 -> 2; ms per update -1.6 +- 2.4 (`ab.py`, 108 pairs with equal vertices): no loss shown.
@@ -616,7 +624,9 @@ past the next pass's limit, which the estimate should prevent, a guard line is p
 has, and cut. The GS order holds between passes whatever the list, so a PT draw in a new pass needs no depth step.
 - Up to 4 passes (`TA_PASS_MAX`). Then, or with no room for vertices or pointers, the scene is cut as before.
 - Vertices and overflow words go on behind those of the pass before. The bins of a further pass (48,000 bytes) come off the end of the overflow area
-  only when it begins: 48,000, 36,000, 24,000 words are left (less 8 each). The matrix for several passes takes 28 KiB of set 0's vertices: 1,012 KiB, 794 used at most so far.
+  only when it begins: 48,000, 36,000, 24,000 words are left (less 8 each). The matrix for several passes (28 KiB) lies in the end of set 0's
+  vertices: a scene of one pass has all 1,043 KiB and may write over it (`ta_multi_n` = 0: written again), one of several ends below it, at 1,014 (until hw-cut
+  the matrix had memory of its own and every scene 1,012). In the overflow area instead it cost scenes of several passes 7,200 words: `pvrtest_strm` case 29 was cut.
   Texture memory is unchanged, main memory +0.
 - KOS starts the render when all enabled lists have ended. A list bit that never ends (`TA_HOLD`) keeps it from that until the last pass (`ta_strm_last`).
 - Each pass starts with an opaque strip that never passes the depth test (`emit_none`; "TA rules of the chip's bug list" below). Flycast ends its
@@ -711,7 +721,7 @@ cut covers what was in front of it. Flycast shows the same (same pads, same disc
 | | bank 0 (VRAM 0) | bank 1 (0x400000) |
 |---|---|---|
 | before | 640 KiB vertices, 12,000 + 24,000 pointer words, tile matrix, framebuffer | the same |
-| now | 1,012 KiB vertices (1,040 until hw-pool2), 12,000 + 60,000 words, tile matrix for several passes (28 KiB, hw-pool2), tile matrix | 32 KiB vertices, 12,000 + 12,000 words, tile matrix, both framebuffers |
+| now | 1,043 KiB vertices (1,012 until hw-cut; in their end the tile matrix for several passes, 28 KiB), 12,000 + 60,000 words, tile matrix | 32 KiB vertices, 12,000 + 12,000 words, tile matrix, both framebuffers |
 
 - Set 0 takes any scene, set 1 only scenes of at most 128 entries (`TA_SET1_MAX`: they fit wherever they lie). The usual order
   large, small, large alternates as before: no wait. A large scene whose turn is set 1 (two large ones in a row: a cut frame, a
