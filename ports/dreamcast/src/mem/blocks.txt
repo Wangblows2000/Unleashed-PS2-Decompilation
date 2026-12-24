@@ -1535,7 +1535,6 @@ _func_00688AB0 16 aacd0b72 47fc
 _func_00688B18 12 cb5d33ce 9fc
 _func_00688D68 12 96bea974 b7c
 _func_00688DC0 23 e8eae04f 7c
-_func_00688FB8 16 0efb5d29 8dfc
 _func_0068C2C0 15 b1c76447 4004
 _func_006934A0 3 661f7274 4
 _func_00698880 10 1cc82c66 3ac
@@ -1687,8 +1686,6 @@ _ready_cb 7 add37108 7c
 _rec_fpm 63 a79777f0 7cdefce7e08275c
 _refill_block 48 09977e3d 781ffbfac1fc
 _release 19 bae73d3b 66dd4
-_report 20 9c97825b 71fe4
-_report 25 c1273de4 200004
 _resolve_slow 65 1501f70b 381fffc
 _rf_refill 23 51b4b6b8 4f09fc
 _rf_tc_fill 33 5565fd38 7ff03fd4
