@@ -12,6 +12,7 @@
 #include <arch/mmu.h>
 #include <arch/timer.h>
 #include <string.h>
+#include "dc_fileorder.h"
 #include <errno.h>
 #include <malloc.h>
 #include <unistd.h>
@@ -3010,8 +3011,11 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
  * and a fault on that page a moment later cost a seek of its own (70-200 ms). The re-read leaves its two temp frames, with the sectors
  * it read last, to the anon thread (ra_pass), which reads on into a VRAM slot nobody needs while nobody else wants the drive
  * (dc_disc_read_on), page after page while the next one is dropped too. A fault that comes first takes the frames back; one on
- * the page being read waits for it. */
-extern int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2) __attribute__((weak));   /* src/platform/cri_adxf_dc.c */
+ * the page being read waits for it.
+ * A stage with a list of the pages its plays ask for (dc_fileorder.h): in the entry only pages of the list, then the list in its order, from the
+ * page asked for last on, with seeks. That needs no re-read before it: from the play start (the countdown) on, whenever pages of the list are
+ * neither in RAM nor in VRAM, the evictor's reserve of free frames is whole and a VRAM slot costs nothing. */
+extern int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2, int seek) __attribute__((weak));   /* src/platform/cri_adxf_dc.c */
 extern int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* src/mem/dc_cold.c */
 extern int dc_cold_playing(void) __attribute__((weak));
 static void ra_set(uint32_t on, uint32_t sa, uint32_t eo) {
@@ -3024,6 +3028,37 @@ static void ra_set(uint32_t on, uint32_t sa, uint32_t eo) {
 static int ra_next(const region_t *r, uint32_t pg) {     /* page pg + 1 is the file's next and dropped (IRQs off) */
     return r->kind == K_ANON && r->fsa && pg + 1 < r->size >> 16 && r->fsa[pg] && r->fsa[pg + 1] == r->fsa[pg] && r->fsb[pg + 1] == r->fsb[pg]
            && r->feo[pg + 1] == r->feo[pg] + DC_VM_FRAME && fdropped(r, pg + 1);
+}
+static int fl_page(uint32_t sa, uint32_t off, int i, region_t **rp, uint32_t *pp) {   /* where page i of the list is */
+    static struct { uint8_t r; uint16_t pg; } at[FO_MAX];   /* where it was last */
+#define FL_IS(r, pg) ((r)->fsa[pg] == sa && (r)->feo[pg] - off + 0x7FFFu < 0xFFFFu)
+    region_t *r = &reg[at[i].r];
+    uint32_t pg = at[i].pg;
+    if (!(at[i].r < nreg && r->kind == K_ANON && r->fsa && pg < r->size >> 16 && FL_IS(r, pg))) {
+        int k = 0;
+        for (r = 0; k < nreg && !r; k++) {
+            region_t *q = &reg[k];
+            if (q->kind != K_ANON || !q->fsa) continue;
+            for (pg = 0; pg < q->size >> 16 && !FL_IS(q, pg); pg++) ;
+            if (pg < q->size >> 16) { r = q; at[i].r = (uint8_t)k; at[i].pg = (uint16_t)pg; }
+        }
+        if (!r) return 0;                                /* not loaded, or written over since */
+    }
+#undef FL_IS
+    *rp = r; *pp = pg;
+    return 1;
+}
+static int fl_next(region_t **rp, uint32_t *pp) {        /* the next page of the list to read: its place, -1 = none */
+    uint32_t sa, off;
+    for (uint32_t k = 0; ; k++) {
+        const int i = dc_fo_next(k, &sa, &off);
+        if (i < 0) return -1;
+        if (fl_page(sa, off, i, rp, pp) && fdropped(*rp, *pp) && !base_held(*rp, *pp, -1)) return i;
+    }
+}
+static int fl_due(void) {                                /* anon thread: is there one, with frames to spare */
+    region_t *r; uint32_t pg;
+    return adxf_dc_refill_on && dc_cold_file_ahead && dc_cold_playing && dc_cold_playing() && fo_count() && frames_free() >= BG_RESERVE && fl_next(&r, &pg) >= 0;
 }
 static int ra_give(void) {                               /* the frames left, back to the pool (IRQs off): 1 = there were some */
     if (!ra.t1) return 0;
@@ -3044,14 +3079,33 @@ int dc_vm_ahead_pause(void) {
     }
 }
 static void ra_pass(void) {                              /* anon thread */
+    region_t *lr = 0;
+    uint32_t lp = 0;
+    int i = fl_due() ? fl_next(&lr, &lp) : -1, fresh = 0;
     thd_set_prio(ra_thd, PRIO_MAX);
     int o = irq_disable();
     dc_vm_ahead_stop = 0;                                /* what was asked before these frames were left does not count */
     region_t *r = ra.r;
     uint32_t pg = ra.pg, t1 = ra.t1, t2 = ra.t2, f = 0;
     ra.t1 = ra.t2 = 0;
-    while (t1 && !dc_vm_ahead_stop && ra_next(r, pg)) {
-        const uint32_t sa = r->fsa[++pg], sb = r->fsb[pg], eo = r->feo[pg], h = r->fhs[pg];
+    if (!t1 && i >= 0 && frames_free() >= BG_RESERVE) {  /* nothing was re-read: frames of its own */
+        f = anon_frame_raw(); t1 = f ? anon_frame_raw() : 0; t2 = t1 ? anon_frame_raw() : 0;
+        if (!t2) { if (t1) afree[nafree++] = t1 | 0x80000000u; t1 = 0; }
+        else { fown[fidx(t1)] = fown[fidx(t2)] = NOWN; fresh = 1; }
+        r = 0;
+    }
+    while (t1 && !dc_vm_ahead_stop) {
+        int seek = 0;
+        i = -1;
+        if (r && ra_next(r, pg) && (!fo_count() || (fo_find(r->fsa[pg + 1], r->feo[pg + 1]) >= 0 && !base_held(r, pg + 1, -1)))) pg++;
+        else {
+            irq_restore(o);
+            i = dc_cold_playing() ? fl_next(&lr, &lp) : -1;
+            o = irq_disable();
+            if (i < 0 || !fdropped(lr, lp)) break;
+            r = lr; pg = lp; seek = fresh ? 2 : 1;
+        }
+        const uint32_t sa = r->fsa[pg], sb = r->fsb[pg], eo = r->feo[pg], h = r->fhs[pg];
         if (!f && frames_free() > 1) f = anon_frame_raw();   /* no page leaves its frame for this */
         if (!f) break;
         fown[fidx(f)] = NOWN;
@@ -3060,11 +3114,13 @@ static void ra_pass(void) {                              /* anon thread */
         int rc = -1;
         if (dc_cold_file_ahead(sa, eo, NULL)) {
             ra_set(1, sa, eo);
-            rc = adxf_dc_refill_on((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2);
+            rc = adxf_dc_refill_on((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2, seek);
+            fresh = 0;
             if (rc || dc_vm_ahead_pause() || fhash(f) != h) { rc = -1; ra.stop++; }
             else if (dc_cold_file_ahead(sa, eo, (const void *)(uintptr_t)f)) ra.n++;
             else if (dc_vm_ahead_asked) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* the slot went meanwhile: the game's page, by its rank */
             else rc = -1;
+            if (rc && i >= 0 && !dc_vm_ahead_stop) dc_fo_tried(i);   /* not for the game's own reads */
             ra_set(0, 0, 0);
         }
         o = irq_disable();
@@ -3108,6 +3164,7 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
         mutex_lock(&refill_mtx);
     }
     uint32_t sa = r->fsa[pg], sb = r->fsb[pg], eo = r->feo[pg];
+    if (dc_fo_asked) dc_fo_asked(sa, eo);
     uint16_t dh = r->czh ? r->czh[pg] : 0;              /* DELTA-DROPPED: the changed sub-blocks */
     if (f) fown[fidx(f)] = NOWN;
     if (t1) fown[fidx(t1)] = NOWN;
@@ -3128,7 +3185,8 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
     uint32_t hv = rc ? 0 : fhash(f);
     if (!rc && !vr && hv == r->fhs[pg] && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* it came back once */
     if (!rc) dcache_wback_range(f, DC_VM_FRAME);          /* DMA readers of the page (dc_dma wbacks too) */
-    int on = !rc && !vr && adxf_dc_refill_on && dc_cold_file_ahead && dc_cold_playing && dc_cold_playing() && dc_cold_file_ahead(sa, eo + DC_VM_FRAME, NULL);
+    int on = !rc && !vr && adxf_dc_refill_on && dc_cold_file_ahead && dc_cold_playing && dc_cold_playing()
+             && (fo_count() || dc_cold_file_ahead(sa, eo + DC_VM_FRAME, NULL));
     uint64_t d = timer_ns_gettime64() - t0;
     o = irq_disable();
     if (!rc && fdropped(r, pg) && r->fsa[pg] == sa && r->feo[pg] == eo && (r->czh ? r->czh[pg] : 0) == dh) {
@@ -3186,7 +3244,7 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
                    (unsigned long)dc_zr_frames(), (unsigned long)zs.squeeze, (unsigned long)zs.squeezed);
         }
     }
-    if (on && !ra.t1 && ra_next(r, pg)) { ra.r = r; ra.pg = pg; ra.t1 = t1; ra.t2 = t2; t1 = t2 = 0; }
+    if (on && !ra.t1 && (fo_count() || ra_next(r, pg))) { ra.r = r; ra.pg = pg; ra.t1 = t1; ra.t2 = t2; t1 = t2 = 0; }
     else on = 0;
     if (t2) afree[nafree++] = t2 | 0x80000000u;
     if (t1) afree[nafree++] = t1 | 0x80000000u;
@@ -3531,8 +3589,10 @@ static void *anon_rate(void *a) {
     uint32_t l_st = 0, l_rs = 0, l_dr = 0, l_rr = 0, l_ma = 0, l_mv = 0;
     uint64_t l_cpu = 0, l_rns = 0, t0 = timer_ms_gettime64();
     for (;;) {
-        for (uint64_t due = timer_ms_gettime64() + 2000, now; (now = timer_ms_gettime64()) < due; )
-            if (!sem_wait_timed(&ra_sem, (int)(due - now))) ra_pass();
+        for (uint64_t due = timer_ms_gettime64() + 2000, now; (now = timer_ms_gettime64()) < due; ) {
+            const uint32_t w = dc_fo_n && due - now > 250 ? 250u : (uint32_t)(due - now);   /* look for a quiet moment for the stage's list 4 times a second */
+            if (!sem_wait_timed(&ra_sem, (int)w) || fl_due()) ra_pass();
+        }
         ad_pass();
         uint64_t t1 = timer_ms_gettime64(), cpu = zs.cns + zs.rns + zs.dns, rns = fs.rr_ns;
         uint32_t st = zs.stored, rs = zs.restored, dr = fs.drops, rr = fs.rereads, ms = (uint32_t)(t1 - t0), ma = dc_vm_stats.miss_anon, mv = dc_vm_fast.hits;

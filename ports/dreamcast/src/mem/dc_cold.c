@@ -4,6 +4,7 @@
 #include "../pvr/dc_stats.h"
 #include "dc_vmem.h"
 #include "../platform/dc_disc.h"
+#include "dc_fileorder.h"
 #include "../platform/dc_hwwatch.h"
 #include "dc_lzp.h"
 #include "dc_vramrd.h"   /* VRAM -> RAM in cache-line bursts */
@@ -130,6 +131,7 @@ static uint8_t fk_pl[FK_N];                  /* the game's asks since the play s
 #define FK_MANY 4u                           /* so many different pages asked for in a play: this stage does come back for the file pages of its load */
 static struct { uint32_t sa, eo; } fk_ask[FK_MANY];   /* the first of them (by name: a key can be given away and come back) */
 static uint32_t fk_npl;                      /* entries of fk_ask */
+static uint8_t fk_ls[FK_N];                  /* in the stage's list of pages a play asks for (dc_fileorder.h) */
 static uint8_t fk_ah[FK_N];                  /* read ahead, the game has not asked for it: its slot counts as free (l2_held) */
 static uint8_t cd_gen[FK_BASE];              /* the same of a .cold / overlay page's last page-in */
 static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are serialised: pager) */
@@ -155,7 +157,8 @@ static void l2_play_start(void) {
     if (gen != fk_now) { gen = fk_now; l2_phase(); }          /* not after a miss: back in play without a load, the stage's periods are still right */
 }
 /* page-ins until pg's expected next page-in; ~0 = unknown or overdue. The pages without a period, first the one whose loss costs most:
- * a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play hit it or asked twice (night
+ * a page of the stage's list (dc_fileorder.h) the play has not asked for yet: in the load before all others, so that it is still in VRAM when
+ * the play asks, in play after the code this play runs; a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play hit it or asked twice (night
  * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code this play has used; the next tier (in the load
  * too: its last update runs some of it); in play, the other file pages of the load; then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
  * the rest of their class is on the same pages of the rare tier). Once a play has asked for FK_MANY file pages, the ones it has not asked for go before the next
@@ -165,7 +168,7 @@ static void l2_play_start(void) {
 static uint32_t l2_due(uint32_t pg) {
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
-        if (pg >= FK_BASE) { const uint32_t k = pg - FK_BASE; return fk_ah[k] || fk_gen[k] != fk_now ? ~0u : !play_on || fk_pl[k] > 1 ? 0x7FFAu : !fk_pl[k] && fk_npl >= FK_MANY ? 0x7FFCu : 0x7FFEu; }
+        if (pg >= FK_BASE) { const uint32_t k = pg - FK_BASE; return fk_ah[k] || fk_gen[k] != fk_now ? ~0u : fk_ls[k] && !fk_pl[k] ? (play_on ? 0x7FFCu : 0x7FF9u) : !play_on || fk_pl[k] > 1 ? 0x7FFAu : !fk_pl[k] && fk_npl >= FK_MANY ? 0x7FFCu : 0x7FFEu; }
         if (play_on && play_pi[pg]) return 0x7FFBu;
         if (pg - next_pg < next_n) return 0x7FFDu;
         if (pg < L2_HEAD || pg - vu_pg < vu_n) return 0x7FFFu;
@@ -569,7 +572,7 @@ static uint32_t fk_key(uint32_t sa, uint32_t eo) {        /* the page's key, els
     for (uint32_t n = 0; k == FK_N && n < FK_N; n++) {
         uint32_t c = fk_hand; fk_hand = fk_hand + 1 == FK_N ? 0 : fk_hand + 1;
         if (l2_of[FK_BASE + c] || fk_busy[c]) continue;
-        k = c; fkey[k].sa = sa; fkey[k].eo = eo; fk_pl[k] = fk_ah[k] = 0; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
+        k = c; fkey[k].sa = sa; fkey[k].eo = eo; fk_pl[k] = fk_ah[k] = 0; fk_ls[k] = fo_find(sa, eo) >= 0; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
     }
     return k;
 }
@@ -1012,6 +1015,7 @@ extern unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max) __attribute__((
 extern int dc_overlay_contains(uint32_t a) __attribute__((weak));
 #define MODE_VA     0x0087099Cu
 #define MODE_ACTION 4u
+#define STAGE_VA    0x0087F7B0u
 #define NIGHT_VA    0x0087F7C4u
 #define MS_PTR_VA   0x00872CACu                               /* action mode object; +0x1C = its state word */
 #define MS_PLAY     8u
@@ -1132,8 +1136,19 @@ static int warm_still(uint32_t m) {
     uint32_t mp = game_word(MS_PTR_VA, &ok), ms = mp && ok ? game_word(mp + 0x1C, &ok) : 0;
     return ok && ms && ms < MS_PLAY;
 }
+static uint32_t fo_id = ~0u;                              /* the stage whose list is in place */
+static void list_stage(void) {
+    int ok;
+    const uint32_t id = game_word(STAGE_VA, &ok);
+    fo_id = ok ? id : ~0u;
+    if (dc_fo_stage) dc_fo_stage(fo_id);
+    int old = irq_disable();
+    for (uint32_t k = 0; k < FK_N; k++) fk_ls[k] = fo_find(fkey[k].sa, fkey[k].eo) >= 0;
+    irq_restore(old);
+}
 static void warm_load(uint32_t m) {                           /* m: the mode word */
     l2_phase(); fk_now++;                                     /* the file pages of the last stage are ordinary slots now */
+    if (m == MODE_ACTION) list_stage();
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
     for (uint32_t k = 0; k < warm_n && warm_still(m); k++) n += warm_touch(warm_pg + k);
@@ -1312,6 +1327,7 @@ static void play_watch(void) {
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0; warm_key = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
+        list_stage();                                         /* the load's asks do not count */
         l2_play_start();
 #ifndef DC_NOSTATS
         fp_stage = game_word(NIGHT_VA - 0x14, &ok);           /* CGameSetting: the stage id */

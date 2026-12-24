@@ -138,6 +138,8 @@ static void dc_vm_frame_give(void *f) { fpinned[((uintptr_t)f - FBASE) / DC_VM_F
 static int dc_vm_resident(uint32_t va) { for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == (va - cold_lo) / DC_VM_FRAME) return 1; return 0; }
 static int dc_lzp_page_submit(const int *f, uint32_t pg, void *fr, dc_disc_req *r) { (void)f; (void)pg; (void)fr; r->state = DC_DISC_REQ_QUEUED; n_read++; return 0; }
 static int dc_lzp_page_finish(uint32_t pg, void *fr) { ftg[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0x1000u + pg; return 1; }
+static uint32_t listed;                                   /* src/mem/dc_fileorder.c: this entry is in the stage's list */
+static int fo_find(uint32_t sa, uint32_t eo) { (void)eo; return sa && sa == listed ? 0 : -1; }
 #include "l2file_body.inc"
 #undef printf
 static uint16_t ftag_s[NFR];
@@ -410,7 +412,14 @@ static void ranks(void) {
     if (l2_due(play) >= l2_due(fl) || l2_due(fl) >= l2_due(next)) FAIL("ranks: the load's file pages in a play that asks for them");
     fk_pl[2] = 1;                                         /* asked for once, no slot held it: nothing says it comes back */
     if (l2_due(fl) <= l2_due(next) || l2_due(fl) >= l2_due(0)) FAIL("ranks: a file page missed once");
-    fk_pl[2] = 0;
+    fk_ls[2] = 1;                                         /* .. of the stage's list: asked for once it is as any other; before that after the code in use */
+    if (l2_due(fl) <= l2_due(next)) FAIL("ranks: a page of the list, asked for");
+    fk_pl[2] = 0; fk_npl = 0;
+    if (l2_due(play) >= l2_due(fl) || l2_due(fl) >= l2_due(next)) FAIL("ranks: a page of the list in play");
+    play_on = 0; fk_pl[1] = 0;
+    if (l2_due(fl) >= l2_due(fa)) FAIL("ranks: a page of the list in the load");
+    play_on = 1; fk_pl[1] = 2; fk_ls[2] = 0;
+    { listed = 301; const uint32_t k = fk_key(301, 0), k2 = fk_key(302, 0); if (!fk_ls[k] || fk_ls[k2]) FAIL("ranks: the key of a page of the list"); listed = 0; memset(fk_ls, 0, sizeof fk_ls); memset(fkey, 0, sizeof fkey); }
     fk_npl = 0; l2_per[warm] = 400; l2_last[warm] = (uint16_t)(l2_fc - 1u);
     if (l2_due(warm) >= 0x7FFAu) FAIL("ranks: a known period does not count");
     l2_phase();

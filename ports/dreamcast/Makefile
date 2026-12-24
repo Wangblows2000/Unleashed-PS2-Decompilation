@@ -371,6 +371,11 @@ build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
 # took ~150 s for one statement per object); build/cold.objs = objs.list naming each cold object by its link (link line)
 # $(VU1_OBJS): coldsplit reads their .text.<fn> section sizes (--objdir build/obj/vu1); b91 ran it before the VU1
 # objects were rebuilt and 5 VU1 programs straddled a page (coldcross)
+# the pages each stage's plays ask the disc for (src/mem/dc_fileorder.c)
+build/file_order.inc: src/mem/file_order.txt tools/file_order.py
+	python3 tools/file_order.py $< $@
+build/obj/mem/dc_fileorder.o: build/file_order.inc
+
 build/cold.ld build/cold.objs &: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
@@ -481,6 +486,7 @@ th-vram:
 	sh tests/mem/pvrmem_host.sh
 	sh tests/mem/l2span_host.sh
 	sh tests/mem/l2policy_host.sh
+	sh tests/mem/fileorder_host.sh
 test-host: th-vram
 # native sprintf / snprintf integer path (src/platform/dc_sprintf.c) == the translated originals and their callees
 th-sprintf:

@@ -199,7 +199,7 @@ static uint32_t rtc_clock;
 /* What the commands of the running re-read left in memory: sectors [lba, lba + n) at buf. The next page's streams start in the
  * last sector of this one's, so a read-on (below) takes that sector from here: asked for again it would cost a seek. */
 static struct { uint32_t lba, n; uint8_t *buf; } rf_last;
-static int rf_on;                                        /* a read-on runs (g_rtc_mtx held) */
+static int rf_on;                                        /* a read-on runs (g_rtc_mtx held); 2: it may seek (a page of the stage's list) */
 extern volatile uint32_t dc_vm_ahead_asked, dc_vm_ahead_stop;   /* src/mem/dc_vmem.c: the game waits for the page being read ahead; the run ends now */
 extern int dc_vm_ahead_pause(void);                      /* until nobody else wants the CPU; 1 = the run ends */
 #define RF_ON_DEC 2048u                                  /* input decoded between two looks at the other threads: ~0.3 ms */
@@ -207,15 +207,20 @@ extern int dc_vm_ahead_pause(void);                      /* until nobody else wa
 static int rf_read_on(uint32_t lba, uint32_t n, uint8_t *buf) {
     const uint32_t end = rf_last.lba + rf_last.n;
     uint32_t k = 0, m;
-    if (lba < rf_last.lba || lba > end) return -1;       /* a seek */
-    if (lba < end) {
+    if (lba < rf_last.lba || lba > end) {                /* a seek */
+        if (rf_on < 2) return -1;
+        rf_last.lba = lba; rf_last.n = 0; rf_last.buf = buf;
+    } else if (lba < end) {
         uint8_t *const at = rf_last.buf + (lba - rf_last.lba) * ADXF_SCT_SIZE;
         k = end - lba;
         if (at != buf) { memmove(buf, at, k * ADXF_SCT_SIZE); rf_last.lba = lba; rf_last.n = k; rf_last.buf = buf; }
     } else { rf_last.lba = lba; rf_last.n = 0; rf_last.buf = buf; }
     for (; k < n; k += m) {
         m = n - k < RF_ON_SCT ? n - k : RF_ON_SCT;
-        if (dc_vm_ahead_stop || dc_disc_read_on(lba + k, m, buf + k * ADXF_SCT_SIZE)) {
+        int r;
+        while ((r = dc_vm_ahead_stop ? -1 : dc_disc_read_on(lba + k, m, buf + k * ADXF_SCT_SIZE, rf_on > 1)) == 1 && rf_on > 1 && !dc_vm_ahead_asked)
+            thd_sleep(4);                                /* the others first (music); a game read of a file ends the run (dc_vm_ahead_stop) */
+        if (r) {
             if (dc_vm_ahead_stop || !dc_vm_ahead_asked) return -1;
             m = n - k;                                   /* the game waits for this page: as an ordinary re-read */
             if (dc_disc_read_lba(lba + k, m, buf + k * ADXF_SCT_SIZE)) return -1;
@@ -354,15 +359,21 @@ static void rf_top(void) {
     }
     printf("%s\n", b);
 }
+/* first sector of an archive entry (src/mem/dc_fileorder.c), 0 = none */
+uint32_t dc_adxf_entry_lba(uint32_t part, uint32_t idx) {
+    const PART *pt = &g_part[part < ADXF_PART_MAX ? part : 0];
+    return part < ADXF_PART_MAX && pt->used && pt->stat == ADXF_STAT_READEND && idx < pt->nfiles ? pt->io.f.lba + pt->base_sct[idx] : 0;
+}
 static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, uint8_t *t1, uint8_t *t2);
 static mutex_t g_rtc_mtx;                      /* index cache: re-reads (caller thread) vs prefills (worker, trylock) */
 /* the page after the one just re-read, with the same t1 (its sectors are still there) and t2: only what follows under the head, and
- * only while nobody else wants the drive. 0 = dst is filled, -1 = given up */
-int adxf_dc_refill_on(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1v, void *t2v) {
+ * only while nobody else wants the drive. seek: 1 = any page, with a seek if it must; 2 = and t1 is a new frame. 0 = dst is filled, -1 = given up */
+int adxf_dc_refill_on(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1v, void *t2v, int seek) {
     int rc = -1;
     if (mutex_trylock(&g_rtc_mtx)) return -1;
+    if (seek > 1) { rf_last.lba = 0; rf_last.n = 0; }
     if ((uint8_t *)t1v != rf_last.buf) { rf_last.lba += rf_last.n; rf_last.n = 0; }   /* read into the page itself: the game's now */
-    rf_on = 1;
+    rf_on = seek ? 2 : 1;
     rc = refill_page(dstv, sa, sb, eoff, t1v, t2v);
     rf_on = 0;
     mutex_unlock(&g_rtc_mtx);

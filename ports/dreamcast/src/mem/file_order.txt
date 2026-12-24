@@ -1,0 +1,15 @@
+# loaded-file pages by first demand in play: ENTRY (partition:index) OFFSET (unpacked byte of the page start); tests/mem/coldall.py --files
+#stage 0x1E
+0:737 1415872
+0:3122 139712
+0:3122 8640
+0:3123 86464
+0:3123 152000
+0:3123 217536
+0:3123 20928
+0:3112 56512
+0:3113 52352
+0:3113 117888
+0:737 1088192
+0:3122 74176
+0:3123 479680

@@ -410,6 +410,18 @@ to the thread (no new buffer): asked for again it would be a seek. A fault on th
 "anon: read on", "file pages: .. read ahead N used M". Host tests: `tests/gdrom/host_rf.c` (same bytes, never a seek),
 `tests/mem/l2file_host.c` (slots); on the target `tests/mem/deltatest.c` "ahead_*" (hand-off, frames, pauses). Effect on the console model: not measured yet.
 
+**The pages a stage asks for (hw-spike, 2026-12-24).** The next page of the entry was right in 21 % only, but two plays of a stage ask for
+much the same pages. `src/mem/file_order.txt` lists them by stage in the order of first demand ("#stage 0x1E", then "partition:index
+offset", the offset in the entry's unpacked bytes), written by `tests/mem/coldall.py --files` from the "fp: STAGE SECTOR:OFFSET .." lines of
+any runs (stats builds print one for every file page play waited for the disc for). `tools/file_order.py` makes the table at build time, 4
+bytes a page; `dc_fileorder.c` turns the entries into sectors when a load begins, so no disc layout is linked in. Pages are cut by the heap
+address: offsets less than 32 KiB apart are the same page. Two uses: (1) a listed page dropped during the load keeps its VRAM slot before all others, in play
+after the code in use until the play has asked for it (`l2_due`, `fk_ls`), which needs no read at all; (2) from the play start (the countdown) on the
+anon thread reads the listed pages that are neither in RAM nor in VRAM, from the one asked for last on, by the rules above except that it may
+seek: a game read that comes meanwhile waits for one command, seek included. It needs three free frames (the evictor's reserve) and evicts
+nothing for them. A stage without a list reads on in the entry as above. Counters: "file pages: .. read ahead N used M", "cold: free slots".
+Tests: `tests/mem/fileorder_host.sh` (list of one sweep, misses of another: 35 and 62 % of the waits spared with 8 slots), `host_rf.c`, `deltatest.c` "list_*".
+
 **Arithmetic deltas in play (hw-adstall, 2026-12-22).** The stall was the drive, not `refill_mtx` (no file re-read waited in the gap) and
 not the IRQ-off part (4-5 ms): an AD reads its file page with 2 commands (216-591 ms in Flycast, 230-370 ms projected on the
 console), and a code page-in queued behind it waits that long too. In play an AD is now made only from file bytes in VRAM; the ways

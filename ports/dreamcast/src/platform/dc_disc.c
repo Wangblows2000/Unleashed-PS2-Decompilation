@@ -401,15 +401,15 @@ int dc_disc_read_lba(uint32_t lba, uint32_t nsct, void *buf) {
     return dc_disc_wait(&r);
 }
 
-/* Optional read (a read-ahead): only while nobody else has or waits for the drive and it stands at lba, so no seek and nobody
- * behind it for longer than these sectors (the caller asks for few). 0 = read, -1 = not now, nothing read. */
-int dc_disc_read_on(uint32_t lba, uint32_t nsct, void *buf) {
+/* Optional read (a read-ahead): only while nobody else has or waits for the drive and, without `seek`, it stands at lba: then nobody is
+ * behind it for longer than these sectors (the caller asks for few), with it for a seek more. 0 = read, 1 = not now, nothing read, -1 = error. */
+int dc_disc_read_on(uint32_t lba, uint32_t nsct, void *buf, int seek) {
     dc_disc_req r;
     if (!g_reader || thd_get_current() == g_reader) return -1;
     memset(&r, 0, sizeof r);
     r.lba = lba; r.nsct = nsct; r.buf = buf;
     mutex_lock(&g_q);
-    if (g_head || g_run || g_at != lba) { mutex_unlock(&g_q); return -1; }
+    if (g_head || g_run || (!seek && g_at != lba)) { mutex_unlock(&g_q); return 1; }
     r.state = DC_DISC_REQ_QUEUED;
     g_head = g_tail = &r;
     mutex_unlock(&g_q);

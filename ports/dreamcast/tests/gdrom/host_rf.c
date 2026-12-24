@@ -28,8 +28,9 @@ static int dc_disc_read_lba(uint32_t lba, uint32_t n, void *buf) {     /* AFS-re
     if (got < (size_t)n * 2048) memset((char *)buf + got, 0, (size_t)n * 2048 - got);
     return 0;
 }
-static int dc_disc_read_on(uint32_t lba, uint32_t n, void *buf) {      /* src/platform/dc_disc.c: only where the drive stands, while it is idle */
-    if (lba != g_at || n > 8 || (g_busy && !--g_busy)) return -1;
+static void thd_sleep(int ms) { (void)ms; }
+static int dc_disc_read_on(uint32_t lba, uint32_t n, void *buf, int seek) {      /* src/platform/dc_disc.c: while the drive is idle, without seek only where it stands */
+    if ((lba != g_at && !seek) || n > 8 || (g_busy && !--g_busy)) return 1;
     g_on++;
     return dc_disc_read_lba(lba, n, buf);
 }
@@ -44,7 +45,7 @@ int main(int argc, char **argv) {
     unsigned long pages = 0, una = 0, skipped = 0, ent = 0;
     unsigned seed = 777;
     uint64_t t_rf = 0;
-    unsigned long on_try = 0, on_ok = 0, on_mem = 0, on_no = 0, on_cut = 0;
+    unsigned long on_try = 0, on_ok = 0, on_mem = 0, on_no = 0, on_cut = 0, li_try = 0, li_cut = 0;
     if (argc < 2 || !(g_afs = fopen(argv[1], "rb"))) return 2;
     ADXF_DcSetRoot("");
     if (ADXF_LoadPartitionNw(0, argv[1], 0, 0) != 0) { puts("FAIL partition"); return 1; }
@@ -109,6 +110,22 @@ int main(int argc, char **argv) {
                 if (!asked && g_cmds - c0 != g_on - o0) { if (fail++ < 10) printf("FAIL read-on id %d eoff %u: a seek\n", i, (unsigned)eoff); }
                 if (dc_vm_ahead_stop) { on_cut++; if (!rc && fail++ < 10) printf("FAIL read-on id %d eoff %u: goes on after the stop\n", i, (unsigned)eoff); }
                 if (rc && !want && !dc_vm_ahead_stop && prefill && k < ns && nrow <= RF_TCR) on_no++;
+                /* a page of the stage's list, anywhere in the entry, after whatever t1 held: right, always possible; the drive wanted meanwhile
+                 * (g_busy): it waits; the run ended: given up */
+                for (uint32_t q = 0; q < 2; q++) {
+                    const uint32_t at = (uint32_t)rand_r(&seed) % raw & ~63u;
+                    const int stop = (pages + q) % 5 == 0;
+                    if (q && (pages & 1)) { memset(t1, 0x77, sizeof t1); rf_last.lba = 0; rf_last.n = 0; }   /* new frames */
+                    else if (rf_last.buf != t1) { rf_last.lba += rf_last.n; rf_last.n = 0; }
+                    g_busy = 1 + pages % 3; dc_vm_ahead_asked = 0; dc_vm_ahead_stop = 0; g_stop = stop ? 1 + pages % 4 : 0;
+                    memset(page, 0xA5, sizeof page);
+                    rf_on = 2; rc = refill_page(page, sa, kind << 30, at, t1, t2); rf_on = 0;
+                    const uint32_t have = raw - at < RF_PAGE ? raw - at : RF_PAGE;
+                    li_try++; li_cut += dc_vm_ahead_stop;
+                    if (rc ? !dc_vm_ahead_stop : memcmp(page, whole + at, have) || page[RF_PAGE] != 0xA5) { if (fail++ < 10) printf("FAIL list page id %d offset %u rc %d\n", i, (unsigned)at, rc); }
+                    for (uint32_t z = have; !rc && z < RF_PAGE; z++) if (page[z]) { if (fail++ < 10) printf("FAIL list page id %d offset %u: end\n", i, (unsigned)at); break; }
+                    dc_vm_ahead_stop = 0; g_stop = 0; g_busy = 0;
+                }
             }
         }
         free(whole);
@@ -117,5 +134,6 @@ int main(int argc, char **argv) {
            ent, pages, una, skipped, g_cmds, (unsigned long)rfs.tmiss, prefill ? ", prefilled" : "", t_rf / 1e6, fail);
     if (on_no * 50 > on_try) { printf("FAIL read-on: with the drive free it gives up %lu times\n", on_no); fail++; }   /* streams out of disc order: few */
     printf("host_rf: read on %lu of %lu pages (%lu from sectors held), %lu commands, %u pauses, %lu cut off; not possible %lu times with the drive free\n", on_ok, on_try, on_mem, g_on, (unsigned)g_pauses, on_cut, on_no);
+    printf("host_rf: %lu pages of a list, %lu cut off\n", li_try, li_cut);
     return fail != 0;
 }
