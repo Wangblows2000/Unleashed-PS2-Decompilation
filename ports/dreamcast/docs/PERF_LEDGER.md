@@ -151,13 +151,6 @@ Before = a0ecf67f1. Flycast ms per streamed scene, pack + pointer estimate; one 
 | night 0x3C | 5.7 + 0.8 | 0.9 + 0.7 |
 | day act 1 chain, 7 stages (pack only) | 3.7 | 0.60 |
 | night act 1 chain, 7 stages (pack only) | 3.2 | 0.38 |
-| Dragon Road 30 s, frame skip off, ms/update | 120.1 (116.0 before hw-shards, scene cut) | Controls: Dragon Road `@700;updates=60` busy +0.10 +- 0.53 ms (51 of 51 pairs). `@300;updates=60`, just after the play start: mean +11.5 +- 7.3, median +0.94 +- 4.4
-(55 pairs); the difference is file pages read back from L2 and the compressed store (lz_seg_sh4, l2_get, fhash_ab) in the first 15 updates of the new run; code page-ins of
-that play fell from 18 to 12. One run each: not shown to be chance. Night 0x3C `@1850` (no fight on that route): median 85.4 -> 86.0 ms, no pairs.
-Stats build: night 0x4E (3900 fields), Dragon Road, night 0x3C RESULT PASS, no PVR-GUARD, FAULT or MISSING; `play pages` of 0x4E at most 5 for any page (base: 53). |
-
-Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
-Scene cuts: Dragon Road 2 (2), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
 | Dragon Road 30 s, frame skip off, ms/update | 124.1 (242 updates) | 120.6 (249) |
 
 Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
@@ -295,9 +288,7 @@ Controls: Dragon Road `@700;updates=60` busy +0.10 +- 0.53 ms (51 of 51 pairs). 
 that play fell from 18 to 12. One run each: not shown to be chance. Night 0x3C `@1850` (no fight on that route): median 85.4 -> 86.0 ms, no pairs.
 Stats build: night 0x4E (3900 fields), Dragon Road, night 0x3C RESULT PASS, no PVR-GUARD, FAULT or MISSING; `play pages` of 0x4E at most 5 for any page (base: 53).
 
-### Second round: every night stage (hw-l2night f813b3a06 against hw-c16 843787c2e, both NOnight 0x4E, Dragon Road, night 0x3C and mission 60 RESULT PASS; the chain of missions 36, 73, 61, 80, 99, 98 ran its first five units, the sixth was not waited for; no PVR-GUARD, FAULT, FATAL or MISSING, no bad page sum.
-Open: outside a fight, mission 98 (0x54) still sends 10 pages round (31, 49, 55, 58, 9, 23, 7, 32, 19, 64: 33-74 page-ins each in ~9.5 s of play) and mission 61 (0x36)
-eight (30-60 each): stage objects no input held. Names: the `cold: pl` lines in MAINSTORAGE/dcport/l2night-lists/v2/rg_g6_cold.gz., cache simulator with latencies, `updates=20` / DR 60)
+### Second round: every night stage (hw-l2night f813b3a06 against hw-c16 843787c2e, both NOSTATS, cache simulator with latencies, `updates=20` / DR 60)
 | scene | hw-c16 elapsed (busy) | hw-l2night | page copies ms (l2_copy_sum + l2_write) | compared |
 |---|---|---|---|---|
 | night 0x37 fight, mission 60 `@900` | 276.1 (259.5) | 125.9 (125.9) | 61.6 + 36.6 -> 0 + 0 | means, no equal states |
@@ -387,6 +378,32 @@ Calls an update, Dragon Road / night / tutorial: func_001F7B00 633 / 460 / 240 -
 205 / 213 / 104 -> 0, func_001F3360 (ray filter thunk) 142 / 328 / 155 -> 0. The gain of the shortcuts alone was not measured apart.
 Memory: KOS low water 81 -> 78 KiB. Default dev build (PROF=0) pads Dragon Road, night 0x3C, tutorial: PASS, no PVR-GUARD, FAULT or HANG. Not run on a console.
 
+## File pages before load code and the next tier in L2 (hw-fkrank; BENCH=1 PROF=0, drive model on, frame skip off): mixed, not merged
+Two disc orders per side, one run each (the emulator is deterministic: the same disc again gives the same figures). Sample 1 on hw-c16 859a18670 (stages 0x4E, 0x18, trace lines in),
+sample 2 on 106d1decc (0x18, 0x48, 0x4E). Re-reads, drive and worst are ms in the 30 s of play; re-reads and drive only from updates over 200 ms.
+| stage | sample | average update | re-reads | drive | worst update | code pages from the disc |
+|---|---|---|---|---|---|---|
+| night 0x4E | 1 | 154 -> 152 | 1653 -> 1366 | 1730 -> 1931 | 740 -> 713 | 0 -> 0 |
+| night 0x4E | 2 | 132 -> 125 | 1764 -> 1173 | 1795 -> 1155 | 775 -> 689 | 0 -> 0 |
+| Dragon Road 0x18 | 1 | 91 -> 90 | 1395 -> 824 | 1303 -> 778 | 1001 -> 467 | 0 -> 0 |
+| Dragon Road 0x18 | 2 | **85 -> 88** | **1226 -> 1535** | **1106 -> 1715** | 382 -> 433 | **0 -> 1** (page 22, next tier) |
+| night 0x48 | 2 | 44 -> 44 | 358 -> 173 | 339 -> 166 | 222 -> 209 | 0 -> 0 |
+
+The page lost in Dragon Road is one the second rule (FK_MANY: after 4 file pages asked for, the load's file pages before the next tier) ranks lower. The first rule alone (l2_phase: periods
+cleared at a load and at a play start) was not measured apart. Both rows are the version before the review: there a first miss already ranked as asked for, which costs the
+next tier its slots too (MEMORY_FIT.md 20.8); the corrected version is host tested only. 0 PVR-GUARD, FAULT, HANG. Not run on a console.
+
+## Function order for the console disc tree (hw-order-d16 on hw-c16 45c730a86; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | old order (median) | new order (median) | change | compared |
+|---|---|---|---|---|
+| Dragon Road, run | 74.9 | 72.0 | **-4.17 +- 1.27** (mean -3.40 +- 1.78; I-cache -2.84, D-cache -2.27) | median of 285 pairs of equal game state, shift 13 |
+| night 0x3C, run | 61.4 | 55.6 | **-5.61 +- 0.44** (I-cache -2.68, D-cache -2.65) | median of 58 pairs of equal state |
+| tutorial, run | 52.2 | 48.2 | **-4.0** | medians of 148 updates, not paired (no equal states) |
+
+One run per side, searched on these same scenes. Simulator, all windows: 1,142,452 -> 945,412 instruction misses. The second search (step 5) took I misses + D cost of the
+relinked program from 2,361,366 to 2,295,020 (-2.8 %), about 1 ms of a Dragon Road update by the share of cache misses in it (estimate). cold_head_check: page 20.64 of 22.
+0 PVR-GUARD, FAULT, HANG. Not run on a console.
+
 ## Function order of the merged tree (hw-order-c16 on hw-c16 843787c2e; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | old order (median) | new order (median) | change | compared |
 |---|---|---|---|---|
@@ -410,6 +427,32 @@ Night 0x4E (Jungle Joyride), the battle: 20 updates from 1300 fields after bench
 From update 5009 on both builds page code between RAM and the VRAM store (l2_get + l2_write, 23.6 ms per update in the new window, which holds 18 such updates; the base's holds 3).
 Left there: 755c86fc (silhouettes, untextured) 7.4, near_batch 4.5. Before the battle the stage never runs these programs. Dragon Road (control, does not run them):
 -3.2 +- 2.4 busy, median of 55 pairs, with the build whose new path was still refused; code placement, not a gain of this change. Not run on a console.
+
+## hw-rays (2026-12-23): the update that ends a stage; HUD half rate
+Bench disc (BENCH=1 PROF=0, stages 0x12 -> 0x18 -> 0x48 -> 0x54, stage end forced by the pad), Flycast with the GD-ROM latency model, one run each: emulator
+values. Not on a console: the "5.7 s update at the end of a stage" is an emulator figure too (docs/MEMORY_FIT.md), no console photo shows one.
+Before = 4e5a2b446 (hrbase), overlay = 41209981c (hrA: overlay kept, no AD disc read), all = 4da9b7c63 (hrB: also the pages read first). hrA ran on the laptop, the others on the Deck.
+
+| stage end | update that ends it, ms (before / overlay / all) | its drive time, ms | overlay commands | all updates of 1 s or more up to the next stage, ms (before -> all) |
+|---|---|---|---|---|
+| 0x12 -> 0x18 (day, same overlay) | 3748 / 3162 / 3054 | 3130 / 2788 / 2590 | 41 / 6 / 5 | 8930 -> 6912 |
+| 0x18 -> 0x48 (day to night) | 4452 / 4212 / 3037 | 3776 / 3633 / 2361 | 45 / 14 / 14 | 9746 -> 8057 |
+| 0x48 -> 0x54 (night, same overlay) | 3081 / 1947 / 2126 | 2717 / 1651 / 1626 | 45 / 4 / 6 | 4649 -> 3686 |
+
+Load s of the four stages: 14.6, 16.0, 18.4, 14.0 -> 14.3, 14.7, 17.6, 13.0. No PVR-GUARD, FAULT, HANG or checksum line.
+What is left is drive time: first uses of code pages L2 had no room for (3-5 of 17 were read ahead), the music stream, the overlay file itself.
+Ray casts and collision after the filter fix (profiles of hgw3, Dragon Road / night 0x3C / tutorial, ms per update): all physics 6.4 / 3.6 / 7.8, ray casts
+together 1.4 / 0.9 / 1.6, sweep and prune 1.2 / 0.3 / 1.2; largest single function castRay 0x611EC0 0.60 / 0.43 / 0.54. No single saving of 2 ms: not pursued.
+
+HUD half rate back on (dc_gamecut.c; it had not run since 257d847e8, 2026-12-20). Dragon Road run, PROF=1 NOSTATS=1, console cost model, 300 updates, same tree
+without / with the fix, ab.py --state, 293 pairs of equal state: game thread -0.98 +- 0.46 ms per update (mean), median -0.82 +- 0.42; busy 98.0 -> 97.4
+(-0.60 +- 1.41 mean, median -0.60 +- 0.40). HUD updates in the window 300 -> 174 (the first 6 s after a HUD start run at full rate). Night and tutorial not measured.
+Merged with hw-c16 843787c2e (a85e8abc5, default build, Deck): story_tutorial_clear_b.pad (7 stage ends through the result screen, longest update in that part of the run
+1550 ms; no before run), Dragon Road and night 0x3C pads: PASS, no PVR-GUARD, FAULT or HANG. The bench chain was not repeated on the merged tree. No console run.
+After the review (ecef84f9b; GD-ROM latency model, one run each, Deck, against hw-c16 843787c2e): the watchdog's limit in the teardown update is 60 s (printed with
+`cold: stage left`). Stage ends, updates of 1 s or more: 0x1E -> 0x24 3403 + 2166 -> 3102 + 2200 ms, 0x24 -> 0x2A 2262 + 1972 -> 1765 + 2142. Two misses with respawn on 0x24:
+play after the first respawn read 3 -> 1 code pages from the disc, 4 -> 4 file pages, no overlay page in either; no read-ahead while the miss is on screen.
+
 
 ## Off-target silhouette packets skipped whole; cut only what is in the drawn area (hw-sil 2026-12-23 on hw-strip3; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | skip off | skip on | median of equal states | issue + latency | I | D |
@@ -471,6 +514,7 @@ moved and packets learned are the base's again; in the game the count did not ch
 Nearly every dc_vm_peek miss, base too, was "no room": see hw-peek below.
 Memory: .bss -5.6 KB. Not run on a console.
 
+
 ## hw-rays (2026-12-23): the update that ends a stage; HUD half rate
 Bench disc (BENCH=1 PROF=0, stages 0x12 -> 0x18 -> 0x48 -> 0x54, stage end forced by the pad), Flycast with the GD-ROM latency model, one run each: emulator
 values. Not on a console: the "5.7 s update at the end of a stage" is an emulator figure too (docs/MEMORY_FIT.md), no console photo shows one.
@@ -527,3 +571,22 @@ Gain, ab.py --state, Dragon Road, pairs of equal state, busy ms per update:
   (dc_strip_run, planes, rows, near_batch), code this change does not touch: placement, not a gain to count on. Paging and peeks: about -0.6 ms (l2_copy_sum -0.5, fhash_ab -0.3,
   peeks +0.12, decompression up).
 0x4E: no equal states; mean 168 -> 158 ms on e969c5dda, but another run of the old code gave 237: not a measured gain.
+
+## hw-logic (2026-12-23): sound + kernel layer and list walks, Dragon Road only
+f18ff530f against 106d1decc, both PROF=0 NOSTATS=1, cache simulator, 150 updates from bench:run_start, one run each. Items: docs/HOT_GAME_FUNCS.md A-D.
+
+| ab.py --state, 145 pairs, bit-equal vertices | ms per update |
+|---|---|
+| busy, median | -4.53 +- 0.27 (42.8 -> 38.3) |
+| game thread / other threads, median | -2.82 +- 0.28 / -1.80 +- 0.22 |
+
+**Do not count on -4.5.** By function (window sums, total -5.31):
+
+| | base | new | |
+|---|---|---|---|
+| functions this work changes or no longer calls | 2.26 | 1.69 | **-0.56** |
+| paging and decompression (l2_copy_sum, fhash_ab, zr_reclaim, lz_seg_sh4 ...) | 4.13 | 0.46 | -3.67: the base paged in this window, the new build did not; chance or placement, not this work |
+| everything else | 37.28 | 36.20 | -1.08, spread over code not touched |
+
+The -0.56 has no error of its own (one run each, sums not pairs). Estimate before the build: 0.8-1.1. 1ST_READ.BIN +1536 bytes.
+Night and tutorial not timed. 0x61EFE0 (dc_gskfeat.c) came later and is not in these numbers.

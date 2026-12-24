@@ -180,6 +180,7 @@ void gs_pvr_vu_cancel(void);
 int gs_pvr_vu_low(uint32_t n);
 int gs_pvr_vu_room(uint32_t n);
 void gs_pvr_vu_cull(uint32_t mode);
+int gs_pvr_prmode(uint32_t v) __attribute__((weak));
 #define DC_VU1_TA_SKIP 1
 void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*pfx)[8]);
 #ifdef DC_VU1_TA_SBATCH

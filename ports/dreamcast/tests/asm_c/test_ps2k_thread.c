@@ -209,13 +209,13 @@ int main(int argc, char **argv) {
                 /* cri_adxlock_dc.c CRI server step with an idle handle: the lock (lprio a[1], server a[0]), at once the
                  * unlock with the priority that lock stored. Route 2: dc_ps2k_ee_cri_idle, then the poll the native step
                  * makes; else the sequences as 0xC0 / 0xC1. */
-                int32_t svp = -7, svt = -7; int k = 0;
+                int32_t svp = -7, svt = -7; int k = 0, np = 1 + (int)(s % 3 == 0 ? s % 32 : 0);   /* np pairs in a row */
 #if PS2KT_ROUTE == 2
-                k = dc_ps2k_ee_cri_idle(a[1], a[0], &svp, &svt);
+                k = dc_ps2k_ee_cri_idle(a[1], a[0], (uint32_t)np, &svp, &svt);
                 nidle[!k]++;
                 if (k && pending) dc_ps2k_thread_poll();
 #endif
-                if (!k) { cri_lock_seq(a[1], a[0], &svp, &svt); cri_unlock_seq(a[0], (uint32_t)svp); }
+                for (; !k && np > 0; np--) { cri_lock_seq(a[1], a[0], &svp, &svt); cri_unlock_seq(a[0], (uint32_t)svp); }
                 ret = (uint32_t)svp ^ (uint32_t)svt << 16;
                 cri_lk = 0;
             } else

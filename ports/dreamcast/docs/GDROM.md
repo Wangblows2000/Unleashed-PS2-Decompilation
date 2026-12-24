@@ -397,6 +397,35 @@ the raw tier full Dragon Road play made 8 arithmetic deltas in 31 s, 1.9 s in al
 VRAM); closed below. Chip talk scene (tutorial, not stage
 play): L2 copies/s ~1,100 before, ~530 hp3, ~360 hp6, ~490 hp8: still a cycle of more pages than frames.
 
+**Reading on after a file page (hw-spike, 2026-12-23).** Pages dropped together come back together, one fault and one seek (70-200 ms)
+each. After a file page came from the disc in play, the anon thread reads the entry's next dropped pages (`ra_pass`, dc_vmem.c) into
+VRAM L2 slots. Rules: only while the drive stands exactly there and nobody else has or wants it (`dc_disc_read_on`), 8 sectors a
+command, so whoever comes meanwhile waits for one command (10-16 ms); only into an empty slot or over a spare copy, never over a page read
+ahead in the same stage (the run ends there), and the slot stays free for anybody else until the game asks for the page
+(`dc_cold_file_ahead`, `fk_ah`); it does not count as an ask. The thread runs at PRIO_MAX and looks before every 2 KiB of input (~0.3 ms)
+whether another thread is READY (`dc_vm_ahead_pause`): KOS gives every READY thread a turn at each tick, so priority alone would take time
+from the game. A run ends and gives its frames back when memory is short (`zr_squeeze`, a re-read without frames) or the game reads
+another file page (`dc_vm_ahead_stop`). A page's streams start in the last sector of the page before, which is still in the temp frame the fault leaves
+to the thread (no new buffer): asked for again it would be a seek. A fault on the page being read waits for it and raises the thread above the game's. Counters:
+"anon: read on", "file pages: .. read ahead N used M". Host tests: `tests/gdrom/host_rf.c` (same bytes, never a seek),
+`tests/mem/l2file_host.c` (slots); on the target `tests/mem/deltatest.c` "ahead_*" (hand-off, frames, pauses). Effect on the console model: not measured yet.
+
+**The pages a stage asks for (hw-spike, 2026-12-24).** The next page of the entry was right in 21 % only, but two plays of a stage ask for
+much the same pages. `src/mem/file_order.txt` lists them by stage in the order of first demand ("#stage 0x1E", then "partition:index
+offset", the offset in the entry's unpacked bytes), written by `tests/mem/coldall.py --files` from the "fp: STAGE SECTOR:OFFSET .." lines of
+any runs (stats builds print one for every file page play waited for the disc for). `tools/file_order.py` makes the table at build time, 4
+bytes a page; `dc_fileorder.c` turns the entries into sectors when a load begins, so no disc layout is linked in. Pages are cut by the heap
+address: offsets less than 32 KiB apart are the same page. Two uses: (1) a listed page dropped during the load keeps its VRAM slot before all others, in play
+after the code in use until the play has asked for it (`l2_due`, `fk_ls`), which needs no read at all; (2) from the play start (the countdown) on the
+anon thread reads the listed pages that are neither in RAM nor in VRAM, from the one asked for last on, by the rules above except that it may
+seek: a game read that comes meanwhile waits for one command, seek included. It needs three free frames (the evictor's reserve) and evicts
+nothing for them. Its slot: an empty or spare one, else that of a page of code or file not paged in or asked for since the play began (one that stayed in a
+frame until then and was in use does not show) and that is not of the next tier, the head or the microcode (bench26: 0+0 to 2+5 empty and spare slots at the play start); once filed it stands behind the next tier. A request for more than 64 KiB of VRAM takes one run of slots, not every spare one (`vram_alloc`,
+tests/mem/l2span_host.c). The slots themselves went to the 2nd and 3rd screen capture buffer (0x0C: 43 -> 18): a scene that goes on from its
+own capture now stays in it (PVR.md). A stage without a list reads on in the entry as above. Counters: "file pages: .. read ahead N used M", "cold: free slots".
+Tests: `tests/mem/fileorder_host.sh` (list of one sweep, misses of another: 35 and 62 % of the waits spared with 8 slots), `rapass_host.sh` (the reader: a busy
+re-read counts for no page, a page is filed twice at most, given up four times at most), `host_rf.c`, `deltatest.c` "list_*".
+
 **Arithmetic deltas in play (hw-adstall, 2026-12-22).** The stall was the drive, not `refill_mtx` (no file re-read waited in the gap) and
 not the IRQ-off part (4-5 ms): an AD reads its file page with 2 commands (216-591 ms in Flycast, 230-370 ms projected on the
 console), and a code page-in queued behind it waits that long too. In play an AD is now made only from file bytes in VRAM; the ways

@@ -10,8 +10,8 @@ typedef struct {
     uint32_t rtt, bgcopy, flat_bg, clear_only;   /* last frame: RTT scenes, capture copies, flat backgrounds, clear-only scenes not rendered */
     uint64_t gif_ns;         /* last frame: time spent in dc_gs_gif_stream (parse + convert + arena writes) */
     uint64_t build_mark;
-    /* since init, no VRAM for a scene's capture (scn_dst): rendered in place over the picture it starts from (1:1, exact on
-     * a console) / into one it samples or another target's picture / scene lost */
+    /* since init, captures (scn_dst): rendered in place over the picture the scene starts from (each pixel reads
+     * only itself; the RGB565 dither may move it a step) / no VRAM: into one it samples or another target's picture / scene lost */
     uint32_t cap_own, cap_other, cap_lost;
 } gs_pvr_stats_t;
 extern gs_pvr_stats_t gs_pvr_stats;

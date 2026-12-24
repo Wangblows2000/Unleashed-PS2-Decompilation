@@ -444,6 +444,10 @@ static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
                         continue;
                     }
                 }
+                if (dc_vu1_prog(w, qwc)) {
+                    DC_STAT(st.vif[0] += 3; st.vif[0x4A]++; st.mpg_bytes += (qwc - 1) * 16);
+                    continue;
+                }
                 vif1_packet(w, qwc * 4);
             }
             continue;

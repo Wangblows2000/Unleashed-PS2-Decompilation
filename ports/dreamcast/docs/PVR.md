@@ -288,7 +288,7 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | GIF -> GS transfer (PATH3) | shared chunked TA pool, one TA DMA per run of pool-contiguous chunks at flip (or mid-frame batch flush when the pool / scene table is full); SQ fallback | DMAC ch2 -> TA FIFO | done | a flushed batch loses depth continuity | submit 56-120 us/frame (DMA) vs 190-873 us (SQ); `pvrtest_flush` 12/12 with 5 flushes per frame |
 | GS primitive order | in-list order kept, TR autosort off (presort); no-depth-test prims after TR/PT are promoted to TR/PT so 2D layering survives OP->PT->TR list order | ISP/TSP | done | promoted OP prims are drawn with ONE/ZERO in TR | cell (3,2) |
 | Render targets (FRAME != display) | scene per target; sampling a target seals its scene and renders it to texture first (ping-pong buffers, background copy of earlier content) | PVR render-to-texture | done | RGB565 output only (alpha of 32-bit targets lost) | cell (1,2) two passes |
-| Framebuffer-sourced textures | display-sized targets render to a shared 640x480 capture (render pitch 640, sampled as a 1024x512 stride texture, `TEXTURE_MODULO` 20: 600 KiB instead of 1 MiB per buffer, 2026-12-13) | PVR RTT | done | captures come from one pool, a buffer is taken when a scene is rendered and only if nothing still needs it (`scn_dst`; as many as there are pictures still to be read: the newest of each screen target and every older one an open scene has sampled, at most `SCR_N` = 9 (5.4 MB); game logs so far: 2) | cell (2,2) = copy of (0,0), mean diff < 12 |
+| Framebuffer-sourced textures | display-sized targets render to a shared 640x480 capture (render pitch 640, sampled as a 1024x512 stride texture, `TEXTURE_MODULO` 20: 600 KiB instead of 1 MiB per buffer, 2026-12-13) | PVR RTT | done | captures come from one pool, a buffer is taken when a scene is rendered and only if nothing still needs it; a scene that goes on from its own picture stays in that buffer (`scn_dst`; as many as there are pictures still to be read: the newest of each screen target and every older one an open scene has sampled, at most `SCR_N` = 9 (5.4 MB); game logs so far: 2) | cell (2,2) = copy of (0,0), mean diff < 12 |
 | GS Z (ZTST GEQUAL/GREATER/ALWAYS) | STQ prims: z = Q; non-STQ: z from a per-frame fit Zgs = a + b*Q | ISP depth (1/w float) | done | needs >= 5% Q spread among depth-tested STQ prims; before the fit: Z * 2^-zbits + 1e-6 | cell (3,1) boundary at x = 560; fit a=1000 b=8e6 recovered exactly |
 | GS textures CT32/CT24/CT16, T8/T4 + CLUT | build-time records (assets/tools/pvrtex) stored in the asset itself (native leaves, identified by source address) or in a pack (keyed by transfer hash); T4 PAL4, T8 baked VQ/16-bit, CT32 565/1555/4444, CT16 1555 | TSP twiddled 565/1555/4444, VQ, PAL4; DMAC ch2 VRAM64 | done (test ELFs); in game after the AFS plugin is applied | T8 VQ lossy (gate per class: UI 40 dB, world/character 30, particles 28); T8 that fail VQ cost 2 B/texel; ARGB8888 palette | dev ELF: 73/73 records bit-exact vs runtime converter; `pvrtest_inl`: native leaves == original-byte path pixel for pixel (10 textures, 3 paths) |
 | GS upload source lifetime (GS keeps its copy) | native-leaf uploads load their VRAM texture / copy their CLUT at transfer time; freed when a later upload or render target overwrites the GS blocks (the game's only texture release); a re-upload of the same record within the next frame reuses the VRAM (no load) | VRAM, malloc (CLUT) | done (test) | live GS copies are not evictable (like GS memory, bounded by the game's GS use); parked copies are | `pvrtest_inl` row C (staging buffer overwritten before the draw); lifetime run: release -> free VRAM back to baseline, reuse 16/16 in place and on swap |
@@ -704,6 +704,23 @@ figures of older logs are too high for the same reason. Release builds hold no c
   counters see every scene: a stage check reads `into one it samples / another target's` and `scenes lost` (both must be 0)
   as well as the guard lines. `in place (own source)` is harmless.
 
+### The CPU does not wait for a spill (hw-pwait, 2026-12-23)
+A list that outgrows the pool goes to the TA in parts (about 10 a picture in Dragon Road, 80 to 128 KB each). Until now the CPU stood still through each
+transfer: 3 to 8 ms an update on a console (estimate from the 15a photos and 100 to 250 MB/s), for order alone, and nothing in Flycast, whose DMA takes no time.
+Now it goes on; three things wait, each in one place:
+- a pool chunk that is handed out again (`ta_grow`, a DMA ticket per chunk). A long run goes in parts of 2 chunks, 8, and the rest, and chunks are handed out in
+  the order they were sent, so the wait is for the first 8 KB. Which chunk is free is decided as if the transfer were over: same cuts, same pictures;
+- the next store-queue burst to the TA (`dc_dma_sq`): the next part, a list's end. A part's rest under 4 KB therefore goes by DMA too (4 a part at most);
+- the read of the TA's pointer position (`ta_opb_sent`): it lags while data is on its way, and the bound would be too low.
+
+The ends of the three lists are still waited for (the end-of-list goes by store queue). What may run beside the transfer, and why: docs/DMA.md, "What the CPU may
+do while channel 2 runs". Threads that used to run in those waits (background eviction, sound) now get that time elsewhere.
+Checks: `sh tests/pvr/ta_dma.sh`, a DMA of 10 to 530 MB/s that reads RAM behind the cache: 200 MB/s, 2.49 ms of transfers a scene, 0.77 waited (four spills a scene);
+seven broken copies fail. Stats builds: `PVR-GUARD: pool chunk written while the DMA reads it`, `TA written / registers written beside its DMA`, and in the TEXCHK
+line the waits as if a DMA took 5 ns a byte. Dragon Road, stats disc, Deck, 138 pictures with 5.3 spills each: 0.25 ms an update waited of about 3 ms of transfers
+(200 MB/s; the emulated update takes far longer than 33 ms, so a fast console waits more), no guard line, PASS. On a console: column TA of the bench table, and
+field X `e` / `j` for lost data (docs/DMA.md). Not run there.
+
 ### Wrong or stale texels on a console only: audit (hw-tex2, 2026-12-23)
 Seen on disc 15a (1b8ca4d2f): textures striped, repeated or missing for about a second, then right. 15a has none of the hw-texfix
 changes. Sources: Dev.Box System Architecture (section / table), KOS. "About a second": a damaged upload stays until the texture is loaded again.
@@ -744,8 +761,8 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   frame starts from a copy of it. The picture stays right; it is rare (no pool or scene-table cut in the night and shards logs). Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. Several passes ("Several passes in one scene") avoid the
   split where the pool or the list order is the cause; every pass still has to fit the vertex buffer.
-- No VRAM for a capture (`no VRAM for a capture: rendered in place (own source) / into one it samples / another target's / scenes lost` on the report line): the scene is
-  rendered into the capture it started from (1:1 copy, right on the console too), else into one it samples, else into one
+- A scene that goes on from a capture is rendered into that same capture (`captures in place (own source)` on the report line; each pixel reads only itself; the RGB565 dither may move it a step; not looked at on a console yet),
+  unless an open scene still reads it or the scene samples it elsewhere. No VRAM for another one (`no VRAM: into one it samples / another target's / scenes lost`): into one it samples, else into one
   nothing open reads; its former owner's picture is gone. Limit: a scene that samples that same buffer scaled (512 -> 640
   columns) or at another place reads tiles it has just written on a console: the picture repeats, as in photos 16 and 22 (Flycast does not show
   it); one cut while it samples it goes on from its own picture. Such a draw is NOT exempt from `PVR-GUARD: scene samples its own target`, although

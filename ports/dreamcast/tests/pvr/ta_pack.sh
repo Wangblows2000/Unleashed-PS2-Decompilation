@@ -9,7 +9,8 @@ grep -E '^#define TA_(VRAM_(NUM|DEN)|ENTRY_VRAM) ' $P/gs_pvr.c > "$d/strm.inc"
 sed -n '/^#define TA_POOL_BYTES/,/^extern int dc_fskip_flip(/p' $P/gs_pvr.c | sed '$d; s/^#define VB_PACKED .*/#define VB_PACKED vb_packed/' >> "$d/strm.inc"
 sed -n 's/^#define VB_PACKED /#define VB_PACKED_SRC /p' $P/gs_pvr.c >> "$d/strm.inc"
 sed -n '/^#define CLIP_ROOM/,/^}/p; /^static void masks_put(/,/^}/p' $P/gs_pvr.c > "$d/clip.inc"
-{ sed -n '/^static uint16_t ta_freec\[/p; /^static void pool_reset(/,/^}/p; /^uint32_t ta_lim = /,/^}/p' $P/pvr_ta.c
+{ sed -n '/^static uint16_t ta_freec\[/p; /^static void pool_reset(/,/^}/p; /^uint32_t ta_lim = /p' $P/pvr_ta.c
+  sed -n '/^uint32_t \*ta_grow(/,/^}/p' $P/pvr_ta.c | sed '/^    if (ta_tk\[c\]) {/,/^    }/d'   # (no DMA here: ta_dma.sh)
   sed -n '/^uint16_t ta_opb_tile/,/^_Static_assert(TA_OPB_OP/p; /^void ta_release(/,/^}/p' $P/pvr_ta.c; } > "$d/pool.inc"
 cat > "$d/kos.h" <<'K'
 #include <stdint.h>

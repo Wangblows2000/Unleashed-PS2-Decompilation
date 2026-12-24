@@ -342,7 +342,7 @@ static int case5(int ate) {
     dc_gs_pvr_report();
     return !ok;
 }
-static int case22(void) {
+static int case22(int tight) {   /* tight 0: there is VRAM for more captures, and none is taken */
     const uint32_t g0 = ta_guard_n, own = gs_pvr_stats.cap_own, other = gs_pvr_stats.cap_other, lost = gs_pvr_stats.cap_lost;
     const uint32_t room = pvr_mem_available();
     for (int i = 0; i < 12; i++) { frame22(); vid_waitvbl(); }
@@ -353,7 +353,7 @@ static int case22(void) {
         ok = ok && near565(m[i], t_mark[0]) && near565(a[i], t_mark[1]);
     }
     const uint32_t o = gs_pvr_stats.cap_own - own, x = gs_pvr_stats.cap_other - other, l = gs_pvr_stats.cap_lost - lost;
-    ok = ok && o && !x && !l && ta_guard_n == g0 && ta_last.flushes == 2 && room < 640u * 480 * 2;   /* o: VRAM was short */
+    ok = ok && o && !x && !l && ta_guard_n == g0 && ta_last.flushes == 2 && (tight ? room < 640u * 480 * 2 : room >= 640u * 480 * 2 && room - pvr_mem_available() < 640u * 480 * 2);
     printf("PVRSTRM: case 22 marks %04x %04x %04x samples %04x %04x %04x in place %u other's %u lost %u guard %u flushes %u: %s\n", (unsigned)m[0], (unsigned)m[1],
            (unsigned)m[2], (unsigned)a[0], (unsigned)a[1], (unsigned)a[2], (unsigned)o, (unsigned)x, (unsigned)l, (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
     dc_gs_pvr_report();
@@ -576,8 +576,9 @@ int main(int argc, char **argv) {
     if (hog) pvr_mem_free(hog);
     for (int i = 0; i < 6; i++) { frame4(16); vid_waitvbl(); }       /* the second capture */
     hog = hog_vram();
-    bad += case22();
+    bad += case22(1);
     if (hog) pvr_mem_free(hog);
+    bad += case22(0);
     for (int c = 0; c < 16; c++) {
         if (c == 11) c = 15;
         const uint32_t g0 = ta_guard_n; vu_ref = 0;

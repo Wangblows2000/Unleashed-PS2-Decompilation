@@ -36,6 +36,32 @@ static uint32_t rsize(void) {
     default: return 32u << (rand() % 12);
     }
 }
+/* dc_pvrmem_span against every run tried on the byte map: hole [from, end) around blocks i..k of the 64 KiB code slots */
+static int bya(const void *a, const void *b) { const uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b; return x < y ? -1 : x > y; }
+static void span(int step) {
+    static uint32_t at[4096], use[4096];
+    unsigned n = 0, first = 0, wc = 0, wu = ~0u;
+    uint32_t wm = ~0u, want = 32u + rand() % 700000;
+    for (int i = 0; i < nb; i++) if (blk[i].hi == 2 && blk[i].n == 65536) at[n++] = blk[i].a;
+    qsort(at, n, 4, bya);
+    for (unsigned i = 0; i < n; i++) use[i] = rand() % 8 == 0 ? ~0u : rand() % 3 ? 1 + rand() % 50 : 0;
+    for (unsigned i = 0; i < n; i++) {
+        uint32_t from = at[i], end = at[i], m = 0; unsigned u = 0;
+        while (from > pm_base && !own[(from - 32 - pm_base) / 32]) from -= 32;
+        for (unsigned k = i; k < n && at[k] == end && use[k] != ~0u; k++) {
+            if (use[k]) { u++; if (use[k] > m) m = use[k]; }
+            end += 65536;
+            while (end < pm_top && !own[(end - pm_base) / 32]) end += 32;
+            if (end - from >= want) { if (u < wu || (u == wu && m < wm)) { wu = u; wm = m; wc = k - i + 1; } break; }
+        }
+    }
+    const unsigned c = dc_pvrmem_span(want, 65536, at, use, n, &first);
+    CHECK(!c == !wc, "step %d: span of %u: %u slots, want %u", step, want, c, wc);
+    if (!c) return;
+    uint32_t m = 0; unsigned u = 0;
+    for (unsigned k = first; k < first + c; k++) if (use[k]) { u++; if (use[k] > m) m = use[k]; }
+    CHECK(u == wu && m == wm, "step %d: span cost %u/%u, want %u/%u", step, u, m, wu, wm);
+}
 int main(void) {
     srand(7);
     pvr_mem_initialize((pvr_ptr_t)(uintptr_t)BASE, SIZE - 64);
@@ -68,7 +94,7 @@ int main(void) {
             CHECK(now == others() && p == opk, "step %d: other peak %u now %u, want %u %u", step, p, now, opk, others());
             opk = now;
         }
-        if (step % 97 == 0 || step < 2000) verify();
+        if (step % 97 == 0 || step < 2000) { verify(); span(step); }
     }
     pvr_mem_free((pvr_ptr_t)(uintptr_t)(BASE + 12345));   /* not a block: ignored, counted */
     CHECK(pm.bad_free == 1, "bad free");
