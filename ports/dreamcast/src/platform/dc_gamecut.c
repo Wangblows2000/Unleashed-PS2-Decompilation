@@ -14,6 +14,10 @@
  *   - no dt override: *(f32 *)(D_00872F48 + 8) == 0 (3A8590 replaces dt with it: those frames run at full rate),
  *   - this is the task CsdDisp_vfunc02 (start) last ran for, and >= 360 dt units (dt is in 60 Hz frames: 6 s) have
  *     passed since: the Ready / Go countdown runs at full rate,
+ *   - the game is not paused (D_00873338 bit 2) and the pad has no new press in this update: 3A8590 -> 3B3DF0 also runs the
+ *     HUD's state machine, which reads the pad's edge word (one update long): pause menu 3B9EE0 / 3B8550 / 3B83E0 /
+ *     3B9930, item and mission windows 3AD6A0, 3ADAD0, 3B0780, 3B2ED4, 3B339C, 3C74B4, 442DFC, 4442A0, 445364. A press
+ *     in a skipped update was lost: a pause opened on the wrong one of two updates took no button,
  *   - no node rebuild since the last update: func_0028E420 or func_0028E300 (they clear node+0x140) ran outside
  *     the HUD update (ring level-up, HUD events, item count text) -> the next call runs, so no element blinks.
  *   Never two skips in a row. Any other call delivers carry + dt (a busy / h4 frame drops it, as the original drops
@@ -41,6 +45,8 @@ uint32_t dc_game_stage(void) { return GC_W32(0x0087F7B0u); }   /* CGameSetting s
 
 #define HUD_MGR   0x00872C08u   /* D_00872C08 (gp-0x5368): mode manager, +0x28 = mode */
 #define HUD_DTO   0x00872F48u   /* D_00872F48: dt override object, f32 at +8 */
+#define GM_PAUSE  0x00873338u   /* D_00873338 (u16): pause flags, bit 2 = the pause menu (func_00324B20) */
+#define PAD_MGR   0x00872CC0u   /* D_00872CC0: pad manager; [+0x2C0][0] = pad 0's state (func_000E19A0), +8 = new presses */
 #define HUD_RUNIN 360.0f        /* dt units (60 Hz frames) at full rate after the HUD start */
 #define GM_MODE   0x0087099Cu   /* mode word: 4 = MActionSonic */
 #define GM_MS     0x00872CACu   /* action mode object; +0x1C = state word, 8 = play */
@@ -53,6 +59,12 @@ struct dc_gamecut_stats { uint32_t hud_run, hud_skip, hud_forced, gc_run, gc_ski
 /* ---- HUD ---- */
 static uint32_t hud_obj, hud_skipped, hud_dirty, hud_in;
 static float hud_acc, hud_since;
+static int hud_input(void) {   /* the HUD's state machine must see this update */
+    if (GC_W16(GM_PAUSE) & 4u) return 1;
+    uint32_t p = GC_W32(PAD_MGR);
+    if (p && (p = GC_W32(p + 0x2C0))) p = GC_W32(p);
+    return p && GC_W32(p + 8);
+}
 uint32_t __real_func_003B5FA0(GC_ARGS);
 uint32_t __wrap_func_003B5FA0(GC_ARGS) {
     const uint32_t mgr = GC_W32(HUD_MGR);
@@ -60,6 +72,7 @@ uint32_t __wrap_func_003B5FA0(GC_ARGS) {
     if (mgr && a0 == hud_obj && GC_W32(mgr + 0x28) == 4u && !(GC_W16(a0 + 4) & 4u)) {
         const uint32_t p50 = GC_W32(a0 + 0x50), dto = GC_W32(HUD_DTO);
         steady = p50 && !GC_W8(p50 + 0xA40) && dto && GC_F32(dto + 8) == 0.0f;
+        if (hud_input()) steady = 0;
     }
     if (a0 == hud_obj && hud_since < HUD_RUNIN) hud_since += f12;
     if (steady && hud_since >= HUD_RUNIN) {
