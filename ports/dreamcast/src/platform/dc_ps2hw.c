@@ -535,6 +535,7 @@ void dc_hw_w32(uint32_t a, uint64_t v64) {
         int ch = (o >> 12) - 8;
         dc_dma_chain_serial++;
         dma_run(ch);
+        if (ch == 1 && dc_gs_pvr_chain_end) dc_gs_pvr_chain_end();
         R10(a) &= ~0x100u;               /* transfer complete */
         R10(0x1000E010u) |= 1u << ch;    /* D_STAT.CIS */
         dc_ps2k_dmac_complete(ch);       /* DMAC channel-end interrupt -> AddDmacHandler handlers (dc_ps2k_intc.c) */

@@ -2023,6 +2023,14 @@ static void batch_flush(int pool);
 static void pool_short(uint32_t need, int all);
 static void late_tr(void), late_end(void), strm_order(void), strm_flush(void);
 static int pass_next(void);
+/* The picture is rendered while the game computes the next one (dc_gs_pvr_chain_end, below strm_close) */
+#define CE_MAX 8u
+#define CE_SURE 8
+#define CE_WARY 600
+int16_t gs_pvr_ce_ok[CE_MAX];            /* pictures in a row whose streamed scene got nothing after VIF1 chain i of the window; < 0: not trusted */
+static uint32_t ce_n, ce_cnt;            /* chains since the flip; entries of the scene at the mark */
+static int ce_at, ce_early = -1, ce_tgt; /* chain + 1 whose end is the mark (0: none); chain whose end closed the scene of target ce_tgt (-1: none) */
+static void ce_miss(void);
 static int zcarry;   /* a mid-frame flush in this frame: a scene that goes on takes the depth masks along (ta_zkeep) */
 /* Pool entries the largest VU1 packet asks for (gs_pvr_vu_begin's room): 341 vertices (VU1 memory: tag + 3 n <= 1024
  * quadwords), a fan, 3 n + 16. Its kernel writes without a NULL test, and begin tests the room before list_ready opens
@@ -2045,6 +2053,7 @@ static int seg_ensure(int ti, int clear) {
     seg_close();
     int si = T->open, created = 0;
     if (si < 0) {
+        if (ce_early >= 0 && ti == ce_tgt) ce_miss();
         si = nscn++; created = 1;
         scn_t *s = &scn[si]; memset(s, 0, sizeof *s);
         s->tgt = ti; s->order = 0;
@@ -4597,8 +4606,42 @@ static int pass_next(void) {
     if (seg_ensure(scn[strm].tgt, 0)) emit_none(&scn[strm]);
     return 1;
 }
+/* An update of the game: the flip, one VIF1 chain with the whole picture, 25 to 40 % of the update without a GS word (its logic), a
+ * short chain whose first draw samples the picture (the copy to the display, HUD). The streamed scene used to end at that draw: the PVR
+ * stood still during the logic, and the next picture's first spill, soon after the flip, waited for its render (buffer set 0). Now it
+ * ends with the chain, once nothing has come into it after that chain in CE_SURE pictures. If something comes after all, the picture goes on
+ * from the capture as after any seal (the colour, not the depth), is counted, and that chain is not trusted for CE_WARY pictures. */
+static uint32_t strm_total(void) { return strm_in + scn_entries(strm); }
+static void ce_mark(int end) {           /* end: the scene ends here. Nothing since the mark: the mark stays, or counts */
+    if (!ce_at) return;
+    int16_t *const k = &gs_pvr_ce_ok[ce_at - 1];
+    const int same = strm_total() == ce_cnt;
+    if (!same && *k > 0) *k = 0;
+    if (same && end && *k < CE_SURE) ++*k;
+    if (!same || end) ce_at = 0;
+}
+static void ce_miss(void) {
+    static uint32_t n;
+    if (++n <= 4 || !(n & 63)) printf("PVR-NOTE: draw into the picture closed at chain %d #%lu\n", ce_early, (unsigned long)n);
+    gs_pvr_ce_ok[ce_early] = -CE_WARY; ce_early = -1;
+}
+void dc_gs_pvr_chain_end(void) {         /* a VIF1 DMA chain has been worked off (dc_ps2hw.c) */
+    static int said;
+    const uint32_t i = ce_n++;
+    if (strm < 0 || i >= CE_MAX) return;
+    VU_SCLOSE();
+    strip_end(); vq_sync(); seg_close();
+    ce_mark(0);
+    if (gs_pvr_ce_ok[i] >= CE_SURE) {
+        ce_at = 0; ce_early = (int)i; ce_tgt = scn[strm].tgt;
+        if (!said) { said = 1; printf("PVR-NOTE: picture closed at the end of chain %lu\n", (unsigned long)i); }
+        scene_seal(strm, 0, 0);
+        late_end(); memset(lserial, 0, sizeof lserial); dirty = 1; geo.ok = 0;
+    } else if (!ce_at) { ce_at = (int)i + 1; ce_cnt = strm_total(); }
+}
 static void strm_close(void) {   /* the streamed scene is sealed: the rest of its lists, render */
     const int si = strm;
+    ce_mark(1);
 #ifndef DC_NOSTATS
     opb_scan(si, TA_OPB_RUN);
 #endif
@@ -4618,6 +4661,16 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     scn[si].sent = 1; S.scenes++; S.frame_scenes++; S.rtt_scenes++; S.strm_kib += strm_bytes >> 10;
     DC_STAT(strm_less += strm_bytes - strm_vram);
     strm_l = -1;
+    /* Its chunks go back to the pool (their transfers: ta_grow waits). With the pool full of them the next scene, the copy to the display
+     * with the HUD, spilled at once, so it was a streamed scene too: a capture, one more copy, and a wait for this one's render (set 0). */
+    strip_end(); vq_sync(); seg_close();
+    for (int l = 0; l < TA_NLISTS; l++) {
+        int live = 0;
+        for (int j = 0; j < nseg; j++) live |= segs[j].e[l] > segs[j].s[l] && !scn[seg_scn[j]].sent;
+        if (live || !ta_cnt[l]) continue;
+        ta_release(l); lserial[l] = 0;
+        for (int j = 0; j < nseg; j++) segs[j].s[l] = segs[j].e[l] = segs[j].ls[l] = segs[j].le[l] = 0;
+    }
     strm_lim();
 }
 /* Room for `need` entries of the current state's list, or in unused chunks alone (all). */
@@ -4670,6 +4723,8 @@ static void skip_flip(void) {
     seg_close();
     int keep = -1;
     if (strm >= 0) { keep = scn[strm].tgt; scene_seal(strm, 0, 0); }
+    else if (ce_early >= 0) keep = ce_tgt;                  /* rendered already */
+    ce_early = -1;
     for (int si = 0; si < nscn; si++) {
         if (!scn[si].drop && !scn[si].sent) { if (scn[si].bg_kind == 1) S.bgcopy--; else if (scn[si].bg_kind == 2) S.flat_bg--; }   /* counters: backgrounds rendered */
         scn[si].drop = 1;
@@ -4704,6 +4759,7 @@ void dc_gs_pvr_flip(void) {
     }
 #endif
     strip_end();
+    ce_n = 0;
     const int fskip = dc_fskip_flip ? dc_fskip_flip(frame_prims || nscn) : 0;   /* frame skip (dc_gfx_policy.c; weak: backend-only harnesses) */
     if (!frame_prims && !nscn) { S.flip_empty++; return; }
     zcarry = 0;
@@ -4711,6 +4767,7 @@ void dc_gs_pvr_flip(void) {
 #ifndef DC_NOSTATS
     uc.mark = S.uploads;
 #endif
+    ce_early = -1;
     park_age();   /* per presented frame: the game writes DISPFB more than once per frame (DISPFB2 + DISPFB1); an empty
                    * write must not age parked textures, or a texture released in frame N is freed before its
                    * re-upload in frame N+1 */
