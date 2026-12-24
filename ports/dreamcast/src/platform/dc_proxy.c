@@ -337,7 +337,24 @@ void dc_px_ray(uint32_t sap, uint32_t in, uint32_t col) {
     }
     dc_px_flush();
 }
+/* every one of them: the noted moves first, then the function itself with the arguments (registers, FP registers, stack)
+ * as they came */
+#if defined(__sh__)
+__asm__(".text\n.align 2\npx_first:\n"   /* r0: the function */
+        "sts.l pr,@-r15\nmov.l r0,@-r15\nmov.l r4,@-r15\nmov.l r5,@-r15\nmov.l r6,@-r15\nmov.l r7,@-r15\n"
+        "fmov.s fr4,@-r15\nfmov.s fr5,@-r15\nfmov.s fr6,@-r15\nfmov.s fr7,@-r15\n"
+        "fmov.s fr8,@-r15\nfmov.s fr9,@-r15\nfmov.s fr10,@-r15\nfmov.s fr11,@-r15\n"
+        "mov.l 1f,r1\njsr @r1\nnop\n"
+        "fmov.s @r15+,fr11\nfmov.s @r15+,fr10\nfmov.s @r15+,fr9\nfmov.s @r15+,fr8\n"
+        "fmov.s @r15+,fr7\nfmov.s @r15+,fr6\nfmov.s @r15+,fr5\nfmov.s @r15+,fr4\n"
+        "mov.l @r15+,r7\nmov.l @r15+,r6\nmov.l @r15+,r5\nmov.l @r15+,r4\nmov.l @r15+,r0\n"
+        "jmp @r0\nlds.l @r15+,pr\n.align 2\n1: .long _dc_px_flush\n");
+#define PX_ANY(f) __asm__(".text\n.align 2\n.globl ___wrap_" #f "\n.type ___wrap_" #f ",@function\n___wrap_" #f ":\n" \
+        "mov.l 1f,r1\nmov.l 2f,r0\nmov.l @r1,r1\ntst r1,r1\nbf 3f\njmp @r0\nnop\n3: bra px_first\nnop\n" \
+        ".align 2\n1: .long _dc_px_on\n2: .long ___real_" #f "\n");
+#else
 #define PX_ANY(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { if (dc_px_on) dc_px_flush(); return __real_##f(GF_PASS); }
+#endif
 /* the other functions of the broadphase's vtable */
 PX_ANY(func_0060C120) PX_ANY(func_0060D270) PX_ANY(func_0060D610) PX_ANY(func_0060DED0) PX_ANY(func_0060D930)
 PX_ANY(func_0060EB50) PX_ANY(func_0060F360) PX_ANY(func_00611A70) PX_ANY(func_0060F370) PX_ANY(func_0060F460)
