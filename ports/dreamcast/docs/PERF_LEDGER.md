@@ -990,4 +990,5 @@ Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 eac
 | 00521160, 00521B10, 00528C40 | projection matrix, clip planes, depth constants kept for 8 views (dc_gfx_policy.c), 11 calls each | ~300 in every scene | ~230 |
 | 00520C60 | quaternion to matrix without VU0 registers in memory, asm_c unit | 110 / 125 / 49 / 89 | ~85 / 95 / 38 / 68 |
 | 005246B0, 00523BC0 (and 00523C60, 005381A0, 005363E0 inlined) | second material set-up (dc_nnmat.c), state update asm_c unit | ~260 / 240 / 330 / 180 | ~130 / 120 / 170 / 90 |
+| 00392320 | corners of a flat object without the software doubles, asm_c unit; 7 calls | ~110 / 110 / 0 / 30 | ~75 / 75 / 0 / 20 |
 Host tests against the translated originals: tests/asm_c/test_hot.sh, test_nnmat.sh, test_csdfast.sh, each with negative controls.

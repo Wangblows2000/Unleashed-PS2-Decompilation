@@ -30,7 +30,7 @@ extern "C" {
 u32 func_00521B10(RA), __wrap_func_00521B10(RA), func_00528C40(void), __wrap_func_00528C40(void);
 static int nat; static long cr;
 u32 __real_func_00528C40(void) { cr++; return func_00528C40(); }
-static u32 lg[64], nl; static void lo(u32 v) { if (nl < 64) lg[nl++] = v; }
+static u32 lg[128], nl; static void lo(u32 v) { if (nl < 128) lg[nl++] = v; }
 u32 func_00536A40(u32 d) { for (int i = 0; i < 8; i++) M32(d + 4 * i) = M32(HEAP + 0x9000 + 4 * i); lo(1); return 0; }
 u32 func_00536A10(u32 m) { lo(2); for (int i = 0; i < 8; i++) { lo(M32(m + 4 * i)); M32(HEAP + 0x9000 + 4 * i) = M32(m + 4 * i); } return 0; }
 u32 func_00536460(f32 f) { lo(3); lo(fw(f)); return 0; }
@@ -38,11 +38,23 @@ u32 func_005395E0(u32 a, u32 b, u32 c, u32 d) { lo(4); return b < d; }
 u32 func_006887A0(u32, u32) { abort(); } u64 func_006886C8(u32) { abort(); } u32 func_00688EB8(u32, u32) { abort(); }
 u32 func_00688830(u32, u32, u32) { abort(); } u32 func_00688B70(u32, u32, u32) { abort(); } u32 func_00688DC0(u32, u32, u32) { abort(); }
 }
+extern "C" {
+/* 0x00392320: its callees recorded; the vectors go in by value */
+#define FA8 f32, f32, f32, f32, f32, f32, f32, f32
+u32 orig_00392320(RA, FA8), func_00392320(RA, FA8);
+static u32 qans[2], qs; static void lv(u32 a) { for (int i = 0; i < 4; i++) lo(M32(a + 4 * i)); }
+u32 func_00392A00(u32 o, u32 m) { lo(10); lo(o); for (int i = 0; i < 16; i++) M32(m + 4 * i) = qs * (i + 3) >> 9 | 0x3F000000u; return 0; }
+u32 func_001DA790(u32 d, u32 m, u32 v) { lo(11); lv(v); lv(m + 32); for (int i = 0; i < 3; i++) M32(d + 4 * i) = M32(v + 4 * i) * 7 + M32(m + 4 * i); M32(d + 12) = 0x0084A2C0u; return 0; }
+u32 func_003D5460(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g) { lo(12); lv(a); lv(b); lv(c); lv(d); lv(e); lv(f); lv(g); return qans[0]; }
+u32 func_00392730(u32 o, u32, u32, u32, u32, u32, u32, u32, FA8) { lo(13); lo(o); return 0; }
+u32 func_00392B20(u32 o, u32 b) { lo(14); lo(o); lo(b); return qans[1]; }
+u32 func_003929D0(u32 o, u32, u32, u32, u32, u32, u32, u32, FA8) { lo(15); lo(o); return 0; }
+}
 static u64 rs = 0x9E3779B97F4A7C15ull;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
 int main() {
     if (mmap((void *)(uintptr_t)HEAP, 0x100000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) return 2;
-    static const u32 pg[2] = {0x00873000u, 0x0089C000u}; for (u32 a : pg) if (mmap((void *)(uintptr_t)a, 0x1000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) return 2;
+    static const u32 pg[3] = {0x00873000u, 0x0089C000u, 0x00872000u}; for (u32 a : pg) if (mmap((void *)(uintptr_t)a, 0x1000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) return 2;
     fesetround(FE_TOWARDZERO);
     long bad = 0, n = 0, set = 0;
     for (u32 k = 0; k < 0x2000; k += 4) M32(HEAP + 0x1000 + k) = rnd();
@@ -74,7 +86,7 @@ int main() {
     for (W &x : w) { for (int j = 0; j < 16; j++) x.m[j] = j == 11 ? fw(-1.0f) : fr(0); for (int j = 0; j < 15; j++) one(x, j); }
     for (int i = 0; i < 300000; i++) {
         W &x = w[rnd() % 5]; if (rnd() % 8 == 0) one(x, rnd() % 15);
-        static unsigned char s[2][0x1000]; u32 ln[2][64], ll[2]; u32 seed[8]; for (u32 &q : seed) q = fr(3);
+        static unsigned char s[2][0x1000]; u32 ln[2][128], ll[2]; u32 seed[8]; for (u32 &q : seed) q = fr(3);
         for (int p = 0; p < 2; p++) {
             for (int j = 0; j < 0x1000; j += 4) M32(G + j) = 0x5A5A0000u + j;
             for (int j = 0; j < 6; j++) M32(G + CR[j]) = x.c[j]; M32(0x00873CD0u) = 9; M32(0x00873CD8u) = x.k[0]; M32(0x00873CDCu) = x.k[1];
@@ -94,5 +106,15 @@ int main() {
         qb += memcmp((void *)(uintptr_t)A, (void *)(uintptr_t)C, 64) != 0;
     }
     printf("test_hot: quaternion 2000000 checks, %ld mismatches\n", qb);
-    return bad || pb || wb || qb;
+    long vb = 0, vh = 0;
+    for (int i = 0; i < 200000; i++) {
+        const u32 o = HEAP + 0xC000, g = HEAP + 0xC400; u32 ln[2][128], ll[2];
+        for (int k = 0; k < 0x200; k += 4) M32(o + k) = rnd(), M32(g + k) = rnd();
+        for (int k = 0x19C; k < 0x1A4; k += 4) M32(o + k) = k == 0x19C || rnd() % 16 ? fw(((int)(rnd() % 200001) - 50000) * 1e-3f + 1e-4f) : (rnd() & 1) << 31;
+        M32(o + 0x1B8) = rnd() % 3; M32(0x00872F48u) = g; qans[0] = rnd() % 2; qans[1] = rnd() % 3; qs = rnd();
+        for (int p = 0; p < 2; p++) { nl = 0; (p ? func_00392320 : orig_00392320)(o, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); memcpy(ln[p], lg, sizeof lg); ll[p] = nl; }
+        vb += ll[0] != ll[1] || ll[0] >= 128 || memcmp(ln[0], ln[1], 4 * ll[0]); vh += ll[0] > 60;
+    }
+    printf("test_hot: quad 200000 checks (%ld with corners), %ld mismatches\n", vh, vb);
+    return bad || pb || wb || qb || vb;
 }
