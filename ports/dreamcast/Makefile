@@ -146,6 +146,7 @@ GAME_WRAPS += memcpy memset   # exact SH4ZAM block copy/fill dispatch: src/platf
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
 GAME_WRAPS += func_0047DB50 func_0047DB40 func_00453DA0   # options 'Frame Skip' (vibration byte 0/1/N -> dc_fskip_mode, Left/Right cycle): src/platform/dc_fskip_menu.c
 GAME_WRAPS += func_0040E680 CPadInfo_SqDispatch0031C860   # cutscene skip on Start (movie first viewing; talk fast-forward): src/platform/dc_cutskip.c
+GAME_WRAPS += func_0066E500   # scePadRead: tells the pad server what the game has seen (button latch): src/platform/dc_padread.c, dc_padlatch.h
 GAME_WRAPS += func_001F5A30 SquirrelObject_CompileScript   # script object left unwritten by a failed script: null object (func_001F5920 is a link-script alias): src/platform/dc_sqresult.c
 GAME_WRAPS += func_00534AB0 func_00535080   # texture upload packet written: no longer known by its address: src/platform/dc_uplpk.c
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
@@ -490,6 +491,10 @@ th-eesched:
 # native game-function replacements (src/platform/dc_gamefast.c) == the translated originals (bin2asm + mips2c)
 th-gamefast:
 	sh tests/asm_c/test_gamefast.sh
+# pad button latch (src/platform/dc_padlatch.h): no tap between two reads is lost; negative controls
+th-padlatch:
+	sh tests/input/test_padlatch.sh
+test-host: th-padlatch
 # game behaviour policy (src/platform/dc_gamecut.c) against stub originals, with negative controls
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
