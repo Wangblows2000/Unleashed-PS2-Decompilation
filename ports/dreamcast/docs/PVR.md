@@ -761,7 +761,7 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   frame starts from a copy of it. The picture stays right; it is rare (no pool or scene-table cut in the night and shards logs). Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. Several passes ("Several passes in one scene") avoid the
   split where the pool or the list order is the cause; every pass still has to fit the vertex buffer.
-- A scene that goes on from a capture is rendered into that same capture (`captures in place (own source)` on the report line; 1:1 copy, right on the console too),
+- A scene that goes on from a capture is rendered into that same capture (`captures in place (own source)` on the report line; each pixel reads only itself; the RGB565 dither may move it a step; not looked at on a console yet),
   unless an open scene still reads it or the scene samples it elsewhere. No VRAM for another one (`no VRAM: into one it samples / another target's / scenes lost`): into one it samples, else into one
   nothing open reads; its former owner's picture is gone. Limit: a scene that samples that same buffer scaled (512 -> 640
   columns) or at another place reads tiles it has just written on a console: the picture repeats, as in photos 16 and 22 (Flycast does not show

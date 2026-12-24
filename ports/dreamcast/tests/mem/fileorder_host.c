@@ -38,7 +38,7 @@ static void order(void) {                                /* the cursor: after th
     uint32_t sa, off, a[FO_MAX], n;
     const uint32_t id = fo_first[1][0];
     dc_fo_stage(0x7777); if (dc_fo_n() || dc_fo_next(0, &sa, &off) >= 0 || dc_fo_find(SA(256), 0) >= 0) FAIL("a stage without a list has one");
-    dc_fo_asked(SA(256), 0); dc_fo_tried(0);
+    dc_fo_asked(SA(256), 0); dc_fo_tried(0, 0);
     dc_fo_stage(id); n = dc_fo_n();
     if (n != (uint32_t)(fo_first[2][1] - fo_first[1][1]) || n < 4) { FAIL("stage 0x%x: %u pages", (unsigned)id, (unsigned)n); return; }
     for (uint32_t i = 0; i < n; i++) { if (dc_fo_next(i, &a[i], &off) != (int)i) FAIL("place %u", (unsigned)i); }
@@ -46,7 +46,7 @@ static void order(void) {                                /* the cursor: after th
     if (dc_fo_find(a[2], 32767) != 2 || dc_fo_find(a[2], 0u - 32767u) != 2 || dc_fo_find(a[2], 32768) >= 0 || dc_fo_find(a[2] + 1, 0) >= 0) FAIL("half a page");
     dc_fo_asked(a[1], 64);
     if (dc_fo_next(0, &sa, &off) != 2 || dc_fo_next(n - 2, &sa, &off) != 0 || dc_fo_next(n - 1, &sa, &off) >= 0 || !dc_fo_was(1) || dc_fo_was(2)) FAIL("after an ask");
-    for (int k = 0; k < 4; k++) { if (dc_fo_next(0, &sa, &off) != 2) FAIL("try %d", k); dc_fo_tried(2); }
+    for (int k = 0; k < 4; k++) { if (dc_fo_next(0, &sa, &off) != 2) FAIL("try %d", k); dc_fo_tried(2, 0); }
     if (dc_fo_next(0, &sa, &off) != 3) FAIL("a hopeless page");
     dc_fo_stage(id); if (dc_fo_next(0, &sa, &off) != 0 || dc_fo_was(1)) FAIL("a new play");
 }

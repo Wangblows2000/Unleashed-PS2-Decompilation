@@ -490,6 +490,7 @@ th-vram:
 	sh tests/mem/pvrmem_host.sh
 	sh tests/mem/l2span_host.sh
 	sh tests/mem/l2policy_host.sh
+	sh tests/mem/rapass_host.sh
 	sh tests/mem/fileorder_host.sh
 test-host: th-vram
 # native sprintf / snprintf integer path (src/platform/dc_sprintf.c) == the translated originals and their callees

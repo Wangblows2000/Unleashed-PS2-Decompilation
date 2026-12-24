@@ -53,10 +53,13 @@ static struct { uint32_t va, n; } flog[1024];
 #endif
 /* page pg into the frame: its CLZ1 sectors (or the plain image's) at the front of the dc_disc queue, decoded in place
  * (src/mem/dc_lzp.c); sectors read or -1 */
+extern volatile uint32_t dc_vm_ahead_stop;               /* src/mem/dc_vmem.c */
+static volatile uint32_t play_on;                        /* below */
 static int cold_read(uint32_t pg, void *buf) {
 #ifdef DC_COLD_DEBUG
     printf("cold: read page %lu buf %p\n", (unsigned long)pg, buf);
 #endif
+    if (play_on) dc_vm_ahead_stop = 1;                    /* a run of read-aheads (dc_vmem.c ra_pass) does not go on behind it with another seek */
     return dc_lzp_read_page(&cold_file, pg, buf, 1);
 }
 /* ---- L2: spare PVR texture RAM as a second-level page cache (docs/MEMORY_FIT.md sections 18, 19) ----
@@ -159,8 +162,9 @@ static void l2_play_start(void) {
 }
 /* page-ins until pg's expected next page-in; ~0 = unknown or overdue. The pages without a period, first the one whose loss costs most:
  * a page of the stage's list (dc_fileorder.h) the play has not asked for yet: in the load before all others, so that it is still in VRAM when
- * the play asks, in play after the code this play runs (one read ahead in play: after the next tier); a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play hit it or asked twice (night
- * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code this play has used; the next tier (in the load
+ * the play asks, in play after the code paged in since it began (one read ahead in play: after the next tier); a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play hit it or asked twice (night
+ * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code paged in since the play began (play_pi; a page in use that never left its
+ * frame does not count until it comes back once); the next tier (in the load
  * too: its last update runs some of it); in play, the other file pages of the load; then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
  * the rest of their class is on the same pages of the rare tier). Once a play has asked for FK_MANY file pages, the ones it has not asked for go before the next
  * tier: no stage is known to do both. A period counts within a load or a play only (l2_phase). The warm tier is the code of loads and talk scenes: with those outside
@@ -421,11 +425,20 @@ static uint32_t l2_cheapest(const uint8_t *inf, const uint8_t *skip, uint32_t *f
 /* slot s is about to be given back to the textures, which take slots by their address: its page, if it is an only copy, moves into the
  * slot of a page that is worth less (1 ms; its return from the disc costs the game 100-200 ms). 1 = moved, s is empty */
 static uint32_t l2_moved;
-static int l2_move(uint32_t s, const uint8_t *skip) {
-    uint8_t inf[sizeof l2_of / 8];
+/* the slots with the only copy of a page of the head or the microcode (IRQs masked): no other page takes them by a move or a read ahead */
+static void l2_only(const uint8_t *inf, uint8_t skip[L2_MAX / 8]) {
+    for (uint32_t p = 0; p < L2_HEAD + vu_n; p++) {
+        const uint32_t q = p < L2_HEAD ? p : vu_pg + p - L2_HEAD, s = l2_of[q];
+        if (s && !L2_BIT(inf, q)) skip[(s - 1) >> 3] |= (uint8_t)(1u << ((s - 1) & 7));
+    }
+}
+static int l2_move(uint32_t s, const uint8_t *skip0) {
+    uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8];
     uint32_t far; int dup, ok;
+    if (skip0) memcpy(skip, skip0, sizeof skip); else memset(skip, 0, sizeof skip);
     l2_held(inf);
     int old = irq_disable();
+    l2_only(inf, skip);
     const uint32_t pg = l2_page[s];
     uint32_t t = ~0u;
     if (l2s[s] && !l2_busy[s] && pg != 0xFFFF && !L2_BIT(inf, pg) && !(pg >= FK_BASE && fk_in[pg - FK_BASE])) t = l2_cheapest(inf, skip, &far, &dup);
@@ -458,19 +471,16 @@ static void l2_victim(void *dst) {
     if (pg == 0xFFFF || pg >= sizeof l2_of) return;
     l2_file(pg, dst);
 }
-/* page `pg` (its bytes at src) into an L2 slot unless L2 has it or every slot's page is due sooner: 1 = in L2 now */
-/* the slots of this stage's pages read ahead (IRQs masked): not for the next one, the game wants the first of them first */
+/* the slots of this stage's pages read ahead, and l2_only (IRQs masked): not for the next one, the game wants the first of them first */
 static void l2_ahead(const uint8_t *inf, uint8_t skip[L2_MAX / 8]) {
     memset(skip, 0, L2_MAX / 8);
     for (uint32_t k = 0; k < FK_N; k++) {
         const uint32_t s = l2_of[FK_BASE + k];
         if (s && fk_ah[k] && fk_gen[k] == fk_now) skip[(s - 1) >> 3] |= (uint8_t)(1u << ((s - 1) & 7));
     }
-    for (uint32_t p = 0; p < L2_HEAD + vu_n; p++) {      /* only copies of the head and the microcode stay, too */
-        const uint32_t q = p < L2_HEAD ? p : vu_pg + p - L2_HEAD, s = l2_of[q];
-        if (s && !L2_BIT(inf, q)) skip[(s - 1) >> 3] |= (uint8_t)(1u << ((s - 1) & 7));
-    }
+    l2_only(inf, skip);
 }
+/* page `pg` (its bytes at src) into an L2 slot unless L2 has it or every slot's page is due sooner: 1 = in L2 now */
 static int l2_file(uint32_t pg, const void *src) {
     uint8_t skip[L2_MAX / 8];
     const int ah = pg >= FK_BASE && fk_ah[pg - FK_BASE];

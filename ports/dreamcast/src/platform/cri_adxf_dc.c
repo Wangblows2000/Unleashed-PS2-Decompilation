@@ -367,10 +367,11 @@ uint32_t dc_adxf_entry_lba(uint32_t part, uint32_t idx) {
 static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, uint8_t *t1, uint8_t *t2);
 static mutex_t g_rtc_mtx;                      /* index cache: re-reads (caller thread) vs prefills (worker, trylock) */
 /* the page after the one just re-read, with the same t1 (its sectors are still there) and t2: only what follows under the head, and
- * only while nobody else wants the drive. seek: 1 = any page, with a seek if it must; 2 = and t1 is a new frame. 0 = dst is filled, -1 = given up */
+ * only while nobody else wants the drive. seek: 1 = any page, with a seek if it must; 2 = and t1 is a new frame. 0 = dst is filled, -1 = given up,
+ * 1 = the game re-reads a page itself now: nothing tried */
 int adxf_dc_refill_on(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1v, void *t2v, int seek) {
     int rc = -1;
-    if (mutex_trylock(&g_rtc_mtx)) return -1;
+    if (mutex_trylock(&g_rtc_mtx)) return 1;
     if (seek > 1) { rf_last.lba = 0; rf_last.n = 0; }
     if ((uint8_t *)t1v != rf_last.buf) { rf_last.lba += rf_last.n; rf_last.n = 0; }   /* read into the page itself: the game's now */
     rf_on = seek ? 2 : 1;

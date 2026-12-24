@@ -7,7 +7,8 @@
 #define NST (sizeof fo_first / sizeof fo_first[0] - 1)   /* the last row ends the list of the one before */
 extern uint32_t dc_adxf_entry_lba(uint32_t part, uint32_t idx) __attribute__((weak));   /* src/platform/cri_adxf_dc.c */
 static struct { uint32_t sa, off; } fo[FO_MAX];
-static uint8_t fo_done[FO_MAX];                          /* 0x80 asked for, else reads given up */
+static uint8_t fo_done[FO_MAX];                          /* 0x80 asked for, else reads: 1 given up, 2 filed; none from FO_TRY on */
+#define FO_TRY 4u
 static volatile uint32_t fo_n;
 static uint32_t fo_at;                                   /* the place after the page asked for last */
 void dc_fo_stage(uint32_t id) {
@@ -38,11 +39,12 @@ int dc_fo_next(uint32_t k, uint32_t *sa, uint32_t *off) {
     const uint32_t n = fo_n, at = fo_at;
     for (uint32_t j = 0; j < n; j++) {
         const uint32_t i = at + j < n ? at + j : at + j - n;
-        if (fo_done[i] >= 4 || k--) continue;
+        if (fo_done[i] >= FO_TRY || k--) continue;
         *sa = fo[i].sa; *off = fo[i].off;
         return (int)i;
     }
     return -1;
 }
-void dc_fo_tried(int i) { if ((uint32_t)i < fo_n && fo_done[i] < 4) fo_done[i]++; }
+void dc_fo_tried(int i, int ok) { if ((uint32_t)i < fo_n && fo_done[i] < FO_TRY) fo_done[i] += ok ? FO_TRY / 2 : 1; }
+int dc_fo_left(int i) { return (uint32_t)i < fo_n && fo_done[i] < FO_TRY; }
 int dc_fo_was(int i) { return (uint32_t)i < fo_n && fo_done[i] == 0x80; }

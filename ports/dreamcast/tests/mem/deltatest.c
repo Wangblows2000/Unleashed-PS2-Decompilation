@@ -49,7 +49,8 @@ uint32_t dc_fo_n(void) { return l_n; }
 int dc_fo_find(uint32_t sa, uint32_t eo) { for (uint32_t i = 0; i < l_n; i++) if (sa == 7 && l_pg[i] == eo / PGB) return (int)i; return -1; }
 void dc_fo_asked(uint32_t sa, uint32_t eo) { const int i = dc_fo_find(sa, eo); if (i >= 0) l_gone[i] = 1; }
 int dc_fo_next(uint32_t k, uint32_t *sa, uint32_t *off) { for (uint32_t i = 0; i < l_n; i++) if (!l_gone[i] && !k--) { *sa = 7; *off = l_pg[i] * PGB + 640; return (int)i; } return -1; }
-void dc_fo_tried(int i) { l_gone[i] = 2; }
+void dc_fo_tried(int i, int ok) { if (!ok) l_gone[i] = 2; }
+int dc_fo_left(int i) { return i >= 0 && !l_gone[i]; }
 int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2, int seek) {
     (void)sa; (void)sb;
     a_seek = seek; if (a_nlog < 16) a_log[a_nlog++] = (int)(eoff / PGB) * 10 + seek;

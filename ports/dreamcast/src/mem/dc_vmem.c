@@ -3097,7 +3097,7 @@ static void ra_pass(void) {                              /* anon thread */
     while (t1 && !dc_vm_ahead_stop) {
         int seek = 0;
         i = -1;
-        if (r && ra_next(r, pg) && (!fo_count() || (fo_find(r->fsa[pg + 1], r->feo[pg + 1]) >= 0 && !base_held(r, pg + 1, -1)))) pg++;
+        if (r && ra_next(r, pg) && (!fo_count() || (dc_fo_left(i = fo_find(r->fsa[pg + 1], r->feo[pg + 1])) && !base_held(r, pg + 1, -1)))) pg++;
         else {
             irq_restore(o);
             i = dc_cold_playing() ? fl_next(&lr, &lp) : -1;
@@ -3116,11 +3116,12 @@ static void ra_pass(void) {                              /* anon thread */
             ra_set(1, sa, eo);
             rc = adxf_dc_refill_on((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2, seek);
             fresh = 0;
+            const int busy = rc > 0;                     /* the game re-reads now: the run ends, the page was not tried */
             if (rc || dc_vm_ahead_pause() || fhash(f) != h) { rc = -1; ra.stop++; }
             else if (dc_cold_file_ahead(sa, eo, (const void *)(uintptr_t)f)) ra.n++;
             else if (dc_vm_ahead_asked) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* the slot went meanwhile: the game's page, by its rank */
             else rc = -1;
-            if (rc && i >= 0 && !dc_vm_ahead_stop) dc_fo_tried(i);   /* not for the game's own reads */
+            if (i >= 0 && !busy && (!rc || !dc_vm_ahead_stop)) dc_fo_tried(i, !rc);   /* not given up for the game's own reads */
             ra_set(0, 0, 0);
         }
         o = irq_disable();

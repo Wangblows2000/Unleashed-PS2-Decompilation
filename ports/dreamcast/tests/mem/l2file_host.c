@@ -489,7 +489,7 @@ static void readahead(void) {
     if (!AHEAD(205)) FAIL("ahead: the empty slot again");
     PUT(205); if (fk_ah[fk_find(205, 0)]) FAIL("ahead: a page the game dropped is still one read ahead");
     if (dc_cold_file_ahead(206, 0, NULL)) FAIL("ahead: the slot of a dropped page offered");
-    /* pages of the stage's list, no slot empty or spare: they take those of code and file pages not used in this play, not the play's code, the next tier or each other's */
+    /* pages of the stage's list, no slot empty or spare: they take those of code not paged in and file pages not asked for since the play began, not the play's code, the next tier or each other's */
     for (uint32_t s = L2_HEAD, n = 0; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); if (++n > 5) { pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; } }
     memset(fkey, 0, sizeof fkey); memset(fk_ah, 0, sizeof fk_ah); memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0;
     { const uint32_t np = next_pg, nn = next_n;
@@ -504,6 +504,25 @@ static void readahead(void) {
     if (dc_cold_l2_release_idle(DC_VM_FRAME)) FAIL("list: its slot counts as idle");
     play_pi[52] = 1; ftg[0] = PTAG(52); if (!l2_file(52, cp) || !l2_of[60] || HELD(400) + HELD(401) != 1) FAIL("list: the play's code takes the next tier's slot, or none");
     listed = HELD(400) ? 400 : 401; if (!GET(listed) || fk_ah[fk_find(listed, 0)]) FAIL("list: the ask"); listed = 0;
+    /* .. and a move (the slot goes to the textures): its page may take that of rare code, not that of the only copy of a microcode or head page */
+    for (uint32_t s = L2_HEAD, n = 0; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); if (++n > 2) { pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; } }
+    memset(fkey, 0, sizeof fkey); memset(fk_ah, 0, sizeof fk_ah); memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0; next_n = 0;
+    { const uint32_t vp = vu_pg, vn = vu_n;
+    static const uint32_t in[3] = { 70, 3, 58 };          /* microcode, a head page (its own slot is lent: the copy is in a victim slot), rare code */
+    vu_pg = 70; vu_n = 2;
+    for (int c = 0; c < 6; c++) {
+        const uint32_t q = in[c % 3], hs = l2_of[3]; uint32_t a = ~0u, b = ~0u;
+        for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); if (a == ~0u) a = s; else b = s; }
+        if (q == 3) { if (hs) l2_drop(hs - 1u); l2_lent |= 1u << 3; }
+        if (c < 3) { listed = 410 + (uint32_t)c; if (!AHEAD(listed)) FAIL("list: move %d: no slot", c); listed = 0; }
+        else { play_on = 0; PUT(410 + (uint32_t)c); play_on = 1; }   /* .. nor a file page of the load */
+        const uint32_t k = fk_find(410 + (uint32_t)c, 0), s = l2_of[FK_BASE + k] - 1u;
+        ftg[0] = PTAG(q); if (!l2_file(q, cp) || l2_of[q] < L2_HEAD + 1u || l2_of[q] == s + 1u) FAIL("list: move %d: page %u not in the other slot", c, q);
+        const int m = l2_move(s, c & 1 ? (uint8_t[L2_MAX / 8]){ 0 } : NULL);
+        if (m != (q == 58) || !l2_of[q] != (q == 58)) FAIL("list: move %d (%d): page %u %s", c, m, q, l2_of[q] ? "stays" : "went");
+        l2_lent &= ~(1u << 3); (void)b;
+    }
+    vu_pg = vp; vu_n = vn; }
     next_pg = np; next_n = nn; }
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     play_on = 0; memset(play_pi, 0, sizeof play_pi); memset(fk_ah, 0, sizeof fk_ah);
