@@ -888,3 +888,9 @@ stick is pushed, one run each. Updates paired by their number since the end of t
 parts outside the view. Most of it is not the kernel but the clipping of strips that cross the near plane, which the kernels hand on one by one (sd_near 299 -> 7 calls an update,
 lib_path 21.5 -> 0.7 ms, sd_d8dd38e2 1,012 -> 109 calls); a cost estimate from vertices x kernel cycles (-32 ms) misses it. Disc data: AFS 206,440,448 -> 206,376,960 bytes.
 154 (0x4B) not measured: that stage does not finish loading on the disc before either.
+
+## More SH4ZAM-style vector code (2026-12-24): closed, about 0.3 / 0.3 / 0.9 ms (DR / EGB / 0x4E)
+
+By reading and tables, nothing built (the 0x4E table is an older guard build). Possible, of the cost now: dc_skin_n 25 -> 21 cycles a vertex 0.10 / 0.10 / 0.24; dc_skin_p with FSRRA for the divide 0.08 / 0.08 / 0.19; `planes` with FIPR and FSRRA 0.05 / 0.04 / 0.3; sphere culling 0.09 / 0.08 / 0.13. Game code (65 functions with FP work, 4.1 / 3.9 / 6.5 ms) must stay bit-equal: FTRV, FIPR, FMAC, FSRRA and FSCA round differently, so only paired moves, order and FSQRT are allowed, a guess of 0.25 / 0.25 / 0.4 spread thin.
+
+hw-zam at stage 105: busy 63.3 -> 51.4 ms (74 pairs by random state, none bit-equal; the base holds the bones-per-slice loss).
