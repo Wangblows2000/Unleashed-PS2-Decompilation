@@ -493,7 +493,8 @@ static int case25(int c, int full) {
 /* 36: the segment table fills (draws into two targets in turn) while an opaque state draws in the translucent list: where that draw
  * finds the table full, seg_ensure cuts the scene, and it must go to the opaque list again with its header (boss stages, 2026-12-24:
  * the header went to the translucent list as its first one, whose end the TA then signals as the opaque list's: the render never
- * starts). More translucent layers in some frames (a spill, a segment more), so that the cut falls on either target's draw; late: on the screen's. */
+ * starts). late: cuts at the screen's draw. A spill opens no segment
+ * (0f7f3da0e), so the draws alone fill the table, and the cut falls on it in every frame; the layers added in some frames only vary the pool. */
 static void small_strip(uint64_t fbp) {
     ad1(FRAME_1, fbp | (4ull << 16)); ad1(SCISSOR_1, (255ull << 16) | (255ull << 48));
     ad1(PRMODECONT, 1); strip(4, 0x80404040, 0, 0, 0, 256, 64, 1000);

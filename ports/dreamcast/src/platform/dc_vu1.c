@@ -977,7 +977,13 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
                        : dc_sd_progs[k].key == 0x7b747471u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP
                        : dc_sd_progs[k].key == 0x61ab6261u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP | DC_STRIP_ITOF
                        : dc_sd_progs[k].key == 0x3948d9adu ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC
-                       : dc_sd_progs[k].key == 0x45920168u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC | DC_STRIP_ITOF : 0;
+                       : dc_sd_progs[k].key == 0x45920168u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_NC | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x95a108bbu ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO
+                       : dc_sd_progs[k].key == 0xbca5ca92u ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO | DC_STRIP_ENV
+                       : dc_sd_progs[k].key == 0x03863a48u ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x1ff34e24u ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_TWO | DC_STRIP_ENV | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x82b9cf29u || dc_sd_progs[k].key == 0x7600187bu ? DC_STRIP_SKIN2 | DC_STRIP_TWO
+                       : dc_sd_progs[k].key == 0xdc3bcfb6u || dc_sd_progs[k].key == 0xe06fa48au ? DC_STRIP_SKIN1 | DC_STRIP_TWO : 0;
             break;
         }
     return sd_fn[s];
@@ -1391,8 +1397,9 @@ static void nm_skin_codes(const dc_nm1_sk_t *r, const uint32_t n, const uint32_t
 }
 /* the skinned programs with a second layer are in two parts, a batch resumes in the second: s is that one or the first, which is loaded too */
 static int nm_two(const uint32_t s, const uint32_t one) {
-    const uint32_t f = prog_at(2);
-    return sd_rn[s] == (DC_STRIP_ENV | (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == (one ? 0x4428160bu : 0x404d6534u);
+    static const uint32_t part1[2][2] = { { 0x404d6534u, 0x4428160bu }, { 0x82b9cf29u, 0xdc3bcfb6u } };
+    const uint32_t f = prog_at(2), k = one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2, u = sd_rn[s] == (k | DC_STRIP_TWO);
+    return (u || sd_rn[s] == (k | DC_STRIP_ENV)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == part1[u][one != 0];
 }
 static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
@@ -1570,7 +1577,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     dc_vu1_kgen += g; dc_vu1_cnew |= g;
 }
 #if DC_VU1_NATIVE
-static const uint8_t note_pc[4] = { 24, 34, 33, 47 };  /* the kinds' batch entries (TPC after the init) */
+static const uint8_t note_pc[6] = { 24, 34, 33, 47, 34, 36 };  /* the kinds' batch entries (TPC after the init) */
 static uint8_t note_k[DC_VU1_MAXPROG];                /* 0: not looked up; 1: its init runs; kind + 2 */
 static struct { uint32_t gen, kind; } ng;             /* the generation the last noted init of `kind` stands for */
 static __attribute__((noinline)) uint32_t note_find(const uint32_t s) {
@@ -1584,13 +1591,14 @@ static uint32_t note_init(void) {
     const uint32_t k = note_k[s] ? note_k[s] : note_find(s);
     dc_vq_t *const m = dc_vu1.mem;
     if (k < 2 || ((m[504].u[0] ^ 0x8001u) & 0xFFFFu) | ((m[504].u[1] ^ 0x10000000u) & 0xFC004000u) | (m[504].u[2] ^ 0xEu) | ((m[505].u[2] ^ 0x1Bu) & 0xFFu)) return 0;
-    if (!gs_pvr_prmode(m[505].u[0])) return 0;
     const uint32_t kind = k - 2;
+    if (kind != 5 && !gs_pvr_prmode(m[505].u[0])) return 0;       /* (5: the batches send it) */
     dc_vu1.tops = vif.tops_cur; dc_vu1.itop = vif.itops;          /* start_program */
     vif.dbf ^= 1; vif.tops_cur = (vif.base + (vif.dbf ? vif.offset : 0)) & 0x3FF;
     DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.xgkick++);
     dc_vu1_prog_calls[s]++; dc_vu1_cur_prog = (uint16_t)s;
-    if (kind != 3) m[221].u[0] = kind != 2;
+    if ((kind != 3) & (kind != 5)) m[221].u[0] = kind != 2;
+    if (kind == 4) memcpy(dc_vu1.vf[28], &m[218], 32);            /* at once: other programs read VF28 / VF29 from before their init (note_eq.c live) */
     dc_vu1.tpc = note_pc[kind];          /* what is read of it without its registers */
     if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
     dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; nu.n = 0;
@@ -1607,7 +1615,7 @@ static __attribute__((noinline)) void note_run(void) {
     dc_vu1n_init_regs(&dc_vu1, (int)k);
     fpscr_leave(fp);
     dc_vu1.tpc = pc;
-    if (pc != note_pc[k] && k != 3) {                             /* batches ran since: what dc_strip_run and dc_skin_run leave */
+    if (pc != note_pc[k] && k != 3 && k != 5) {                             /* batches ran since: what dc_strip_run and dc_skin_run leave */
         memcpy(dc_vu1.vf[16], &dc_vu1.mem[506], 16);
         dc_vu1.vi[6] = 506; dc_vu1.vi[7] = dc_vu1.tops & 0xFFFF; dc_vu1.i = 255.0f;
     }

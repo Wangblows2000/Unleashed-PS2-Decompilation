@@ -560,6 +560,10 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
   such a part can lose triangles on a console, as before hw-pool in every streamed TR list. HUD and text come last in the frame, in the last part.
 - Cost: hidden pixels of late opaque strips are shaded (the PVR defers shading only in the OP list), and `ta_pass.h` reads each TR
   entry. Counter: `opaque after its list's end N states`.
+- Also when the lists that wait hold over 3/4 of the pool (`strm_tight`, before a spill): a strip run asks for three unused chunks, so each
+  run then was a spill of some 80 entries. Boss state, 608 fields, model core, segment reuse in both: 245 -> 10 spills a frame, pointer check
+  5.6 -> 1.4 ms, pack 2.9 -> 2.4 ms, 83 -> 100 updates; new lists 0 -> 1 a frame. Fill of the late opaque draws, first pass of two frames
+  (`pvr_fill`, estimate): +0.4 to +0.6 ms (worst +1.7 to +1.8), no pixel differs from the same draws in the OP list. Host test: `ta_pack.sh` case 8.
 - `strm_close` reads the depths of a waiting OP / PT list before it sends the last TR part (`ta_depths`), so the 2D tie rule still
   holds when TR reaches the TA first.
 - PT draws after their list's end, or a pool full of lists that wait: the next section. Still cut: the vertex buffer; the object pointers.
