@@ -9,12 +9,12 @@ same arguments, branch on the same condition to ways that match again, and retur
 uses it (GCC's delay slot pass picks other instructions for the slots when the blocks lie in another order). For the new function alone:
 every branch ends in the function, every pc-relative load reads data and not code, no delay slot holds a branch or a pc-relative load.
 (A displacement out of range stops the assembler.)"""
-import collections, os, struct, subprocess, sys
+import collections, multiprocessing, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blocks
 RTS, RTE = 0x000B, 0x002B
 R = ['r%d' % i for i in range(16)]; FR = ['f%d' % i for i in range(16)]
-ALL = R + FR + ['T', 'S', 'MH', 'ML', 'PR', 'GBR', 'FPUL', 'FPSCR', 'XF', 'SYS']
+ALL = R + FR + ['T', 'S', 'MH', 'ML', 'PR', 'GBR', 'FPUL', 'FPSCR', 'XF', 'SYS', 'SZ']       # SZ: the bit of FPSCR that makes fmov move pairs, as a constant
 
 # pattern: reads > writes. n, m: general registers; N, M: float registers; 0: r0; V, W: float vectors of n, m; ld, st: memory
 TABLE = '''
@@ -29,7 +29,7 @@ TABLE = '''
 0100nnnn00101001 n>n | 0100nnnnmmmm1100 n m>n | 0100nnnnmmmm1101 n m>n | 0010nnnnmmmm0111 n m>T SYS | 0000000000011001 >T SYS | 0011nnnnmmmm0100 n m T SYS>n T SYS
 0000nnnnmmmm0111 n m>ML | 0010nnnnmmmm1110 n m>ML | 0010nnnnmmmm1111 n m>ML | 0011nnnnmmmm1101 n m>MH ML | 0011nnnnmmmm0101 n m>MH ML | 0000nnnn00001010 MH>n | 0000nnnn00011010 ML>n
 0000nnnn00101010 PR>n | 0000nnnn01011010 FPUL>n | 0000nnnn01101010 FPSCR>n | 0000nnnn00010010 GBR>n | 0100mmmm00001010 m>MH | 0100mmmm00011010 m>ML | 0100mmmm00101010 m>PR
-0100mmmm01011010 m>FPUL | 0100mmmm00001110 m>SYS T S | 0000nnnn00000010 SYS T S>n | 0100nnnn00011011 n ld st>T | 0100mmmm00011110 m>GBR | 0000000000101000 >MH ML
+0100mmmm01011010 m>FPUL | 0100mmmm01101010 m>FPSCR | 0100mmmm01100110 m ld>FPSCR m | 0000000000111000 SYS st> | 1111001111111101 >FPSCR | 0100mmmm00001110 m>SYS T S | 0000nnnn00000010 SYS T S>n | 0100nnnn00011011 n ld st>T | 0100mmmm00011110 m>GBR | 0000000000101000 >MH ML
 0110nnnnmmmm0000 m ld>n | 0110nnnnmmmm0001 m ld>n | 0110nnnnmmmm0010 m ld>n | 0110nnnnmmmm0100 m ld>n m | 0110nnnnmmmm0101 m ld>n m | 0110nnnnmmmm0110 m ld>n m
 10000100mmmmiiii m ld>0 | 10000101mmmmiiii m ld>0 | 0101nnnnmmmmiiii m ld>n | 0000nnnnmmmm1100 0 m ld>n | 0000nnnnmmmm1101 0 m ld>n | 0000nnnnmmmm1110 0 m ld>n
 11000100iiiiiiii GBR ld>0 | 11000101iiiiiiii GBR ld>0 | 11000110iiiiiiii GBR ld>0 | 11000000iiiiiiii GBR 0 st> | 11000001iiiiiiii GBR 0 st> | 11000010iiiiiiii GBR 0 st>
@@ -41,7 +41,7 @@ TABLE = '''
 1111nnnnmmmm1100 M>N | 1111nnnnmmmm1000 m ld>N | 1111nnnnmmmm1001 m ld>N m | 1111nnnnmmmm0110 0 m ld>N | 1111nnnnmmmm1010 n M st> | 1111nnnnmmmm1011 n M st>n | 1111nnnnmmmm0111 0 n M st>
 1111nnnn10001101 >N | 1111nnnn10011101 >N | 1111nnnn01011101 N>N | 1111nnnn01001101 N>N | 1111nnnn01101101 N>N | 1111nnnn01111101 N>N | 1111nnnnmmmm0000 N M>N | 1111nnnnmmmm0001 N M>N
 1111nnnnmmmm0010 N M>N | 1111nnnnmmmm0011 N M>N | 1111nnnnmmmm1110 F0 N M>N | 1111nnnnmmmm0100 N M>T | 1111nnnnmmmm0101 N M>T | 1111nnnn00101101 FPUL>N | 1111nnnn00111101 N>FPUL
-1111nnnn00011101 N>FPUL | 1111nnnn00001101 FPUL>N
+1111nnnn00011101 N>FPUL | 1111nnnn00001101 FPUL>N | 1111nnnn10111101 N>FPUL | 1111nnnn10101101 FPUL>N
 '''
 
 
@@ -90,11 +90,15 @@ class Elf:
             if len(p) < 3: continue
             a = int(p[0], 16); self.at.setdefault(a, p[-1])
             if len(p) == 4: self.size[a] = max(int(p[1], 16), self.size.get(a, 0))
-        self.sorted = sorted(self.at)
+        self.sorted = sorted(self.at); self.rel = {}                   # the link keeps its relocations: what each address constant names
+        for l in subprocess.run(['sh-elf-readelf', '-rW', path], capture_output=True, text=True).stdout.splitlines():
+            p = l.split()
+            if len(p) >= 5 and p[2] == 'R_SH_DIR32' and p[4][0] not in '0123456789': self.rel[int(p[0], 16)] = ' '.join(p[4:])
     def rd(self, a, n):
         for b, d, _ in self.img:
             if b <= a <= b + len(d) - n: return int.from_bytes(d[a - b:a - b + n], 'little')
         raise Bad('read outside the program at %#x' % a)
+    def const(self, a): return ('sym', self.rel[a]) if a in self.rel else self.name(self.rd(a, 4))
     def name(self, v):
         """a constant that is an address of the program: by symbol, or by what lies there"""
         import bisect
@@ -119,7 +123,10 @@ def s12(x): return x - 4096 if x & 2048 else x
 
 class Side:
     """one function of one ELF"""
-    def __init__(self, e, a, z): self.e, self.a, self.z = e, a, z; self.code = set(); self.data = set(); self.table = 0
+    def __init__(self, e, a, z):
+        import bisect
+        i = bisect.bisect_right(e.sorted, a); n = e.sorted[i] if i < len(e.sorted) else a + z
+        self.e, self.a, self.z = e, a, z if n < a + z or n > a + z + 256 else n - a; self.code = set(); self.data = set(); self.table = 0
     def op(self, pc):
         if not self.a <= pc < self.a + self.z: raise Bad('leaves the function at %#x' % pc)
         self.code.add(pc); return self.e.rd(pc, 2)
@@ -129,10 +136,10 @@ class Side:
         if slot and (w >> 8 in (0x89, 0x8B, 0x8D, 0x8F, 0xC3) or h in (0xA, 0xB) or w & 0xF0FF in (0x0003, 0x0023, 0x400B, 0x402B) or w in (RTS, RTE)): raise Bad('branch in the delay slot at %#x' % pc)
         if h in (9, 13) or w >> 8 == 0xC7:
             if slot: raise Bad('pc-relative load in the delay slot at %#x' % pc)
-            if w >> 8 == 0xC7: self.table = (pc & ~3) + 4 + (w & 255) * 4; st['r0'] = mk('mova'); return
+            if w >> 8 == 0xC7: self.table = (pc & ~3) + 4 + (w & 255) * 4; st['r0'] = mk('pool', self.table); return
             n = 2 if h == 9 else 4; a = pc + 4 + (w & 255) * 2 if n == 2 else (pc & ~3) + 4 + (w & 255) * 4
             if not self.a <= a < self.a + self.z: raise Bad('literal outside the function at %#x' % pc)
-            self.data.update(range(a, a + n, 2)); v = self.e.rd(a, n); st[R[w >> 8 & 15]] = mk('lit', (v ^ 0x8000) - 0x8000 & 0xFFFFFFFF if n == 2 else self.e.name(v)); return
+            self.data.update(range(a, a + n, 2)); v = self.e.rd(a, n); st[R[w >> 8 & 15]] = mk('lit', (v ^ 0x8000) - 0x8000 & 0xFFFFFFFF if n == 2 else self.e.const(a)); return
         if w == 9: return
         if w >> 12 == 6 and w & 15 == 3: st[R[w >> 8 & 15]] = st[R[w >> 4 & 15]]; return                # mov: the same value
         if w >> 12 == 14: st[R[w >> 8 & 15]] = mk('lit', s8(w & 255) & 0xFFFFFFFF); return
@@ -144,8 +151,19 @@ class Side:
             v = mk('op', 0xF0FD, w >> 8 & 3, st['FPSCR'], *(st[r] for r in rd))
             for i, r in enumerate(wr): st[r] = mk('of', i, v)
             return
+        k = R[w >> 4 & 15]; t = TERM[st[k]] if h in (6, 15) else ('',)
+        if t[0] == 'pool' and TERM[st['SZ']] == ('lit', 0) and w & 0xF00F in (0x6002, 0x6006, 0xF008, 0xF009) and self.a <= t[1] < self.a + self.z - 3:       # a constant read through mova
+            self.data.update((t[1], t[1] + 2)); v = mk('lit', self.e.const(t[1]))
+            if w & 15 in (6, 9): st[k] = mk('pool', t[1] + 4)
+            st[(R if h == 6 else FR)[w >> 8 & 15]] = v; return
+        if w & 0xF00F == 0x300A and w >> 8 & 15 == w >> 4 & 15:       # subc of a register and itself: T alone, 0 or -1
+            v = mk('op', 0x300A, 0, st['T']); st[R[w >> 8 & 15]] = mk('of', 0, v); return
+        if w == 0xF3FD: st['SZ'] = mk('lit', 1 - TERM[st['SZ']][1]) if TERM[st['SZ']][0] == 'lit' else mk('op', w, 0, st['SZ'])
+        if w & 0xF0FF in (0x406A, 0x4066):                               # FPSCR written: as it was but for PR (GCC's change of precision), or anything
+            t = TERM[st[R[w >> 8 & 15]]]; o = TERM[t[2]] if t[0] == 'of' else ('',); l = [TERM[k] for k in o[3:]]
+            if not (w & 0xF0FF == 0x406A and o[0] == 'op' and o[1] in (0x200A, 0x200B) and ('lit', 0x80000) in l and any(k[0] == 'of' and TERM[k[2]][:2] == ('op', 0x006A) and TERM[k[2]][3] == st['FPSCR'] for k in l)): st['SZ'] = mk('op', 0x406A, 1, st['SZ'], st[R[w >> 8 & 15]])
         d = decode(w)
-        if d and self.pairs and h == 15:                              # fmov may move pairs here (FPSCR.SZ): both halves, and the step of @r+ / @-r with it
+        if d and self.pairs and h == 15 and (self.sz or w & 15 < 6 or w & 15 > 12):                              # fmov may move pairs here (FPSCR.SZ): both halves, and the step of @r+ / @-r with it
             m, op, rd, wr, imm = d; two = lambda l: [x for r in l for x in ((r, FR[FR.index(r) ^ 1]) if r in FR else (r,))]
             v = mk('op', op, w & 0x110, *(st[r] if r not in ('ld', 'st') else st['mem'] for r in two(rd)), *(st[r] for r in two([r for r in wr if r in FR])))
             for i, r in enumerate(two(wr)): st[r] = mk('of', i, v)
@@ -158,6 +176,7 @@ class Side:
             if h == 15 and w & 15 in (9, 11): st[R[w >> (4 if w & 15 == 9 else 8) & 15]] = mk('adr', w & 15, st[R[w >> (4 if w & 15 == 9 else 8) & 15]], st['FPSCR'])
             return
         m, op, rd, wr, imm = d; v = [st[r] if r not in ('ld', 'st') else st['mem'] for r in rd]
+        if op == 0x00C3 and TERM[v[1]][0] == 'pool': v[1] = mk('lit', 0)     # movca.l only claims the line here: r0 is whatever mova left
         if op in SWAP: v.sort()
         v = mk('op', op, imm, *v)
         for r in wr: st[r] = mk('of', wr.index(r), v)
@@ -166,18 +185,25 @@ class Side:
         """from pc to the next decision -> ('cond', way when T, way when not T) | ('stop', what) | ('table', base) | ('loop',)"""
         seen = set()
         while True:
-            if pc == self.a + self.z and self.calls: return ('stop', 'the call does not come back')
             w = self.op(pc); h = w >> 8
             if h in (0x89, 0x8B, 0x8D, 0x8F):
                 t = pc + 4 + s8(w & 255) * 2; n = pc + 2; c = st['T']
                 if h >= 0x8D: self.plain(st, pc + 2, True); n = pc + 4
-                return ('cond', t, n, c) if h in (0x89, 0x8D) else ('cond', n, t, c)
+                if h in (0x8B, 0x8F): t, n = n, t
+                if TERM[c][0] != 'lit': return ('cond', t, n, c)
+                pc = t if TERM[c][1] else n                                       # T is known from the branch before
+                if pc in seen: return ('loop',)
+                seen.add(pc); continue
             if w >> 12 == 0xA:
                 self.plain(st, pc + 2, True); pc += 4 + s12(w & 4095) * 2
                 if pc in seen: return ('loop',)
                 seen.add(pc); continue
             if w >> 12 == 0xB or w & 0xF0FF in (0x400B, 0x0003):
-                to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else mk('jsr', w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); self.call(st, to); pc += 4; continue
+                to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else mk('jsr', w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); self.call(st, to); pc += 4; k = TERM[to]
+                if k[0] == 'jsr': k = TERM[k[2]]
+                if pc >= self.a + self.z and k[0] == 'lit': NORETURN.add(k)     # nothing behind the call: it never comes back, wherever it is called
+                if k in NORETURN: return ('stop', 'a call that does not come back')
+                continue
             if w in (RTS, RTE): self.plain(st, pc + 2, True); return ('stop', 'rts')
             if w & 0xF0FF == 0x402B: to = st[R[w >> 8 & 15]]; self.plain(st, pc + 2, True); return ('stop', to)
             if w & 0xF0FF == 0x0023:
@@ -194,43 +220,66 @@ class Side:
         for r in R[:8] + FR[:12] + ['T', 'MH', 'ML', 'PR', 'FPUL', 'XF', 'mem']: st[r] = mk('of', r, v)
 
 
-MEMO = {}; TERM = []
+MEMO = {}; TERM = []; NORETURN = set()
 def mk(*t):      # equal terms have equal numbers
     if t not in MEMO: MEMO[t] = len(TERM); TERM.append(t)
     return MEMO[t]
 
 
-def carry(sx, sy, deep):
+def chain(m):
+    """the memory after the last stores, the newest first"""
+    l = [m]
+    while len(l) < 6 and TERM[l[-1]][0] == 'mem': l.append(next(w for w in TERM[TERM[l[-1]][1]][3:] if TERM[w][0] == 'mem' or TERM[w][:2] in (('in', 'mem'), ('of', 'mem'))))
+    return l
+
+
+def carry(sx, sy, deep, tested=None, was=0):
     """both register states as they enter the next stretch: constants, and what was computed or loaded from today's memory up to `deep`
-    steps back, stay known (the slot pass leaves out a load whose value is still in a register); every other value is a name, one for both sides"""
-    names, done = {}, {}
-    def go(v, mem):                       # -> (steps, form); the form depends on v alone, so equal values stay equal wherever they stand
-        k = (v, mem)
-        if k in done: return done[k]
+    steps back, stay known (the slot pass leaves out a load whose value is still in a register); every other value is a name, one for both sides.
+    A value only one side holds (computed in a slot before the branch, by the other side after it) is followed further, down to what both hold.
+    tested, was: the condition of the branch just taken, a constant from here on"""
+    names, done = {}, {} if tested is None else {tested: (0, ('=', ('lit', was)))}; both = set(sx[r] for r in ALL) & set(sy[r] for r in ALL)
+    p, q = [chain(s['mem']) for s in (sx, sy)]
+    old = next((m for m in p if m in q), None)
+    if old is None or p.index(old) + q.index(old) > 4: raise Bad('other stores')
+    late = set(p[:p.index(old)] + q[:q.index(old)])                     # stores one side has done before the branch, the other does behind it
+    def mem(m):
+        if m == old: return 'M'
+        o = TERM[TERM[m][1]]; return ('s', 0, o[1], o[2], *(mem(w) if w == old or w in late else go(w)[1] for w in o[3:]))
+    def go(v):                            # -> (steps, form); the form depends on v alone, so equal values stay equal wherever they stand
+        if v in done: return done[v]
         t = TERM[v]; r = None
-        if t[0] in ('lit', 'mova'): r = 0, ('=', t)
+        if t[0] in ('lit', 'pool'): r = 0, ('=', t)
         elif t[0] == 'of' and TERM[t[2]][0] == 'op' and len(TERM[t[2]]) < 12:
             o = TERM[t[2]]; args, d = [], 0
             for w in o[3:]:
-                if w == mem: args.append('M'); continue
+                if w == old or w in late: args.append(mem(w)); continue
                 if TERM[w][0] == 'mem' or TERM[w] == ('in', 'mem'): d = 99; break
-                n, f = go(w, mem); d = max(d, n); args.append(f)
-            if d < deep: r = d + 1, ('f', t[1], o[1], o[2], *args)
-        done[k] = r or (0, ('n', names.setdefault(v, len(names)))); return done[k]
-    return tuple(go(s[r], s['mem'])[1] for s in (sx, sy) for r in ALL)
+                n, f = go(w); d = max(d, n); args.append(f)
+            if d < (deep if v in both else deep + 8): r = d + 1, ('f', t[1], o[1], o[2], *args)
+        done[v] = r or (0, ('n', names.setdefault(v, len(names)))); return done[v]
+    return tuple(go(s[r])[1] if r != 'mem' else mem(s[r]) for s in (sx, sy) for r in ALL + ['mem'])
+
+
+def shape(m):
+    """which stores are still to come on the other side: ways that differ in it are not joined"""
+    return m if m == 'M' else (m[2], m[3], *(shape(w) for w in m[4:] if w[0] in 'Ms'))
 
 
 def join(a, b):
     """what two ways into the same place have in common: equal constants and terms, and which values are equal to each other"""
     names = {}
     def go(u, v):
-        if u == v and u[0] == '=': return u
-        if u == 'M' == v: return u
+        if u == v and (u[0] in '=s' or u == 'M'): return u
         if u[0] == 'f' == v[0] and u[:4] == v[:4] and len(u) == len(v):
             if u[2] in SWAP and u[4] != v[4] and u[5] != v[5] and (u[4] == v[5] or u[5] == v[4] or u[4][:3] != v[4][:3]): v = v[:4] + (v[5], v[4])
-            if [w == 'M' for w in u[4:]] == [w == 'M' for w in v[4:]]: return u[:4] + tuple(go(w, z) for w, z in zip(u[4:], v[4:]))
+            if all(w == z or w[0] not in 'Ms' and z[0] not in 'Ms' for w, z in zip(u[4:], v[4:])): return u[:4] + tuple(go(w, z) for w, z in zip(u[4:], v[4:]))
         return ('n', names.setdefault((u, v), len(names)))
-    return tuple(go(u, v) for u, v in zip(a, b))
+    def mem(u, v):
+        if u == 'M' == v: return u
+        if u[0] != 's' or u[:4] != v[:4] or len(u) != len(v): raise Bad('other stores')
+        return u[:4] + tuple(mem(w, z) if 'M' in (w, z) or 's' in (w[0], z[0]) else go(w, z) for w, z in zip(u[4:], v[4:]))
+    return tuple((mem if u[0] in 'Ms' or v[0] in 'Ms' else go)(u, v) for u, v in zip(a, b))
 
 
 def back(c):
@@ -239,6 +288,7 @@ def back(c):
     if c[0] == 'n': return mk('in', c[1])
     v = [back(x) for x in c[4:]]
     if c[2] in SWAP: v.sort()
+    if c[0] == 's': return mk('mem', mk('op', c[2], c[3], *v))
     return mk('of', c[1], mk('op', c[2], c[3], *v))
 
 
@@ -248,7 +298,7 @@ def index(v):
     if t[0] == 'of' and TERM[t[2]][0] == 'op':
         o = TERM[t[2]]
         if o[1] in (0x000C, 0x000D, 0x000E):
-            i = next(w for w in o[3:5] if TERM[w] != ('mova',)); u = TERM[i]
+            i = next(w for w in o[3:5] if TERM[w][0] != 'pool'); u = TERM[i]
             if u[0] == 'of' and TERM[u[2]][1] == 0x300C and TERM[u[2]][3] == TERM[u[2]][4]: i = TERM[u[2]][3]
             return i
         if o[1] in (0x600C, 0x600D, 0x300C, 0x4000): return index(o[3])
@@ -262,7 +312,7 @@ def cases(x, base):
     n = 1 << (w[ld[-1]] & 3); out = []; end = x.a + x.z; us = any(v & 0xF00F == (0x600C if n == 1 else 0x600D) for v in w[ld[-1]:])
     while t + n <= end:
         v = x.e.rd(t, n); v = v if us or v < 1 << 8 * n - 1 else v - (1 << 8 * n); c = base + v
-        if not x.a <= c < x.a + x.z or c & 1: break                                      # padding behind the last entry
+        if not x.a <= c < x.a + x.z or c & 1 or base <= c < x.table: break                                      # padding behind the last entry
         if c >= t: end = min(end, c)
         out.append(c); x.data.update(range(t & ~1, t + n, 2)); t += n
     return out
@@ -275,32 +325,38 @@ SAVED = R[8:16] + FR[12:16] + ['FPSCR', 'mem']
 def compare(x, y):
     """first with what all ways into a place have in common; where that is too little, every way for itself"""
     e0 = None
-    for deep, paths in ((5, 0), (3, 3000), (1, 6000)):
+    for deep, paths in ((5, 0), (5, 0), (3, 3000), (1, 6000)):        # twice: the first walk may find calls that do not come back
         try: return walk(x, y, deep, paths)
-        except Bad as e: e0 = e0 or e
+        except Bad as e:
+            e0 = e0 or e
+            for s in (x, y):
+                if ('leaves the function' in str(e) or 'literal outside' in str(e)) and s.calls:
+                    k = TERM[s.calls[-1][0]]; k = TERM[k[2]] if k[0] == 'jsr' else k
+                    if k[0] == 'lit': NORETURN.add(k)                                      # ran into the constants behind a call: the same
     raise e0
 
 
 def walk(x, y, deep, paths):
     MEMO.clear(); TERM.clear(); notes = set(); met = {}; times = collections.Counter(); seen = set(); steps = 0
     x.code.clear(); x.data.clear()
-    first = {r: mk('entry', r) for r in ALL}; first['mem'] = mk('in', 'mem'); todo = [((x.a, y.a), carry(first, first, 5))]
-    for s in (x, y): s.pairs = any(s.e.rd(p, 2) in (0xF3FD, 0xFBFD) or s.e.rd(p, 2) & 0xF0FF in (0x406A, 0x4066) for p in range(s.a, s.a + s.z - 1, 2))
+    first = {r: mk('entry', r) for r in ALL}; first['mem'] = mk('in', 'mem'); first['SZ'] = mk('lit', 0); todo = [((x.a, y.a), carry(first, first, 5))]
+    for s in (x, y):
+        w = [s.e.rd(p, 2) for p in range(s.a, s.a + s.z - 1, 2)]; s.sz = 0xF3FD in w or 0xFBFD in w; s.pairs = s.sz or any(k & 0xF0FF in (0x406A, 0x4066) for k in w)     # pairs moved; doubles
     while todo:
         p, c = todo.pop()
         steps += 1
         if steps > (paths or 3000): raise Bad('too many ways through it')
         if not paths and met.get(p, c) != c: continue                          # a later join is in the list too
-        k = len(ALL); sx = {r: back(v) for r, v in zip(ALL, c)}; sy = {r: back(v) for r, v in zip(ALL, c[k:])}
-        sx['mem'] = sy['mem'] = mk('in', 'mem'); x.calls, y.calls = [], []; a, b = x.segment(p[0], sx), y.segment(p[1], sy); at = ' from %#x / %#x' % p
+        k = len(ALL) + 1; sx, sy = ({r: back(v) for r, v in zip(ALL + ['mem'], c[i:i + k])} for i in (0, k)); x.calls, y.calls = [], []; a, b = x.segment(p[0], sx), y.segment(p[1], sy); at = ' from %#x / %#x' % p[:2]
         if len(x.calls) != len(y.calls): raise Bad('%d and %d calls' % (len(x.calls), len(y.calls)) + at)
         for c, d in zip(x.calls, y.calls):
             if c[:2] != d[:2]: raise Bad('another call or other stores before it' + at)
             if c[2] != d[2]: notes.add('an argument register differs at a call (unused there?)')
         if a[0] != b[0]: raise Bad('other end: %s / %s' % (a[0], b[0]) + at)
-        if sx['mem'] != sy['mem']: raise Bad('other stores' + at)
+        if a[0] in ('loop', 'stop') and sx['mem'] != sy['mem']: raise Bad('other stores' + at)
         if a[0] == 'loop': continue
         if a[0] == 'stop':
+            if a[1] == b[1] and isinstance(a[1], str) and a[1][0] == 'a': continue
             if a[1] != b[1] or any(sx[r] != sy[r] for r in SAVED): raise Bad('another return or saved register' + at)
             if any(sx[r] != sy[r] for r in ('r0', 'r1', 'f0')): notes.add('r0 / r1 / fr0 differs at a return (no result?)')
             continue
@@ -310,12 +366,13 @@ def walk(x, y, deep, paths):
             c, d = cases(x, a[1]), cases(y, b[1])
             if abs(len(c) - len(d)) > 3 or not c: raise Bad('a switch of %d and of %d ways' % (len(c), len(d)))
             ways = list(zip(c, d))
-        for q in ways:
+        for i, q in enumerate(ways):
+            known = (a[-1], 1 - i) if a[0] == 'cond' else ()
             if paths:
-                n = q, carry(sx, sy, deep)
+                n = q, carry(sx, sy, deep, *known)
                 if n not in seen: seen.add(n); todo.append(n)
                 continue
-            n = carry(sx, sy, max(0, deep - times[q] // 4)); o = met.get(q)
+            n = carry(sx, sy, max(0, deep - times[q] // 4), *known); q = *q, shape(n[len(ALL)]), shape(n[-1]); o = met.get(q)
             if o is not None: n = join(o, n)
             if n != o: met[q] = n; times[q] += 1; todo.append((q, n))
         if len(TERM) > 3000000: raise Bad('too many ways through it')
@@ -323,22 +380,27 @@ def walk(x, y, deep, paths):
     return notes
 
 
+def one(t):
+    n, a, z, b, y = t; new, old = ELFS; moved = z != y or any(new.rd(a + k, 2) != old.rd(b + k, 2) for k in range(0, z, 2))
+    try: return n, moved, compare(Side(new, a, z), Side(old, b, y)), ''
+    except Bad as e: return n, moved, (), str(e)
+
+
 def main():
-    v = '-v' in sys.argv; new, old = [Elf(p) for p in sys.argv[1:] if p != '-v']
-    res = collections.Counter(); bad = []; soft = []
+    global ELFS
+    v = '-v' in sys.argv; ELFS = new, old = [Elf(p) for p in sys.argv[1:] if p != '-v']; res = collections.Counter(); bad = []; soft = []; todo = []
     for l in open(blocks.PORT + '/src/mem/blocks.txt'):
         if l[0] == '#' or not l.strip(): continue
         n = l.split()[0]; p, q = new.fn.get(n, []), old.fn.get(n, [])
         if not p or len(p) != len(q): res['not in both'] += 1; continue
-        for (a, z), (b, y) in zip(p, q):
-            moved = z != y or any(new.rd(a + k, 2) != old.rd(b + k, 2) for k in range(0, z, 2))
-            try: t = compare(Side(new, a, z), Side(old, b, y)); res['the same program' + ('' if moved else ' (bytes unchanged)')] += 1; soft += [(n, x) for x in t if moved]
-            except Bad as e:
-                res['DIFFERENT' if moved else 'not to be walked (bytes unchanged)'] += 1
-                if moved: bad.append((n, str(e)))
+        todo += [(n, *i, *j) for i, j in zip(p, q)]
+    with multiprocessing.Pool() as pool:
+        for n, moved, t, e in pool.imap_unordered(one, todo, 4):
+            if e and moved: bad.append((n, e))
+            res[('NOT SHOWN TO BE THE SAME' if e else 'the same program') if moved else 'bytes unchanged'] += 1; soft += [(n, x) for x in t if moved]
     for k, c in sorted(res.items()): print('blkcheck: %6d %s' % (c, k))
     for k, c in collections.Counter(x for _, x in soft).items(): print('blkcheck: %6d of them: %s: %s' % (c, k, ' '.join(n for n, x in soft if x == k)[:200 if not v else None]))
-    for n, e in bad[:None if v else 20]: print('blkcheck: %s: %s' % (n, e))
+    for n, e in sorted(bad): print('blkcheck: %s: %s' % (n, e))
     sys.exit(bool(bad))
 
 
