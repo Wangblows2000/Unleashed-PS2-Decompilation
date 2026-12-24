@@ -1004,6 +1004,7 @@ Positions, rule on against off: DR (fixed code) equal in all 1,479 updates in wh
 layer fix), 1,714 of 1,714 on the fixed one (standing mostly). Chain DR, 0x3C, DR: PASS. The figures above are from the disc before the layer fix.
 Night stages: no trips to the origin (Werehog), no gain. Host tests th-proxy (900 worlds, 18 controls), th-setpose (400 seeds, 6 controls).
 Two discs cannot be compared position by position: loading takes another number of updates. Same disc, same state, inputs keyed to the stage clock (0x00874520, +2 an update).
+
 ## hw-hot: small game functions made native or remembered (2026-12-24, from the t18 traces, estimates in us an update DR / EGB / CHNn / TUT; not on a disc yet)
 | function | what | now | expected gain |
 |---|---|---|---|
