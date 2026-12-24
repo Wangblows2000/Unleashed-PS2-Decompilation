@@ -1137,10 +1137,15 @@ A fight whose code no dump holds can go round again: `cold: pl` lines that name 
   - DR, end of run: code evictions flushed 244, saved 2916 (92%); evictor commits saved 97.
   - Night (n3c), end of run: code evictions flushed 325, saved 3701 (92%); evictor commits saved 125.
 - **Work thrown away** (2026-12-24, bench29b night SNW). One pick of anon_evict sweeps the clock until it finds a victim, so with a pool
-  in use all over it took pages the game wanted back at once: 2 frames free, no fault asking for one, up to 15 compresses thrown away in 2 s,
-  a TLB flush each. A touched page now ends its compress at the next poll (bg_yield), and after BG_WASTE (2) compresses thrown away
-  (raced, refused, yielded) the evictor waits until the number of free frames changes ("waited" in the "bg evict" line). The last
-  free frame is still used: with it in the evictor's hand no thread makes it yield. Host test: `sh tests/mem/bgevict_host.sh`.
+  in use all over it took pages the game wanted back at once: 2 frames free, no fault asking for one, compresses thrown away without end,
+  a TLB flush each. A touched page now ends its compress at the next poll (bg_yield). After BG_WASTE (2) compresses thrown away because
+  of the page (raced, refused), or when no victim is found, the evictor waits until the number of free frames changes or BG_WAIT_MS
+  (300 ms) passed ("waited" in the "bg evict" line). An abort for a READY thread does not count. Host test: `sh tests/mem/bgevict_host.sh`.
+- **File pages in a circle** (2026-12-24, bench29c night Eggmanland 127 -> 156 ms: 20-45 drops and returns a second, bench26c 1-3).
+  Since the file pages keep their VRAM slots (hw-fkrank, hw-spike) they return from VRAM, without FR_RR, and were the clock's first
+  victims again, in use or not; each return asked for three frames (two only a disc read needs), so it pushed the next one out.
+  Now a return from VRAM takes one frame; in stage play a file page seen in the last FWARM_MS (1 s) is dropped only after 4 sweeps, by the
+  evictor never ("in use passed over" in the "anon: rate" line). Host test: `sh tests/mem/filedrop_host.sh` (old code: 17 drops an update).
 - **anon_evict at night** (g67 n3c PROF windows 9-11, 99.5 ms/frame, 16.5% idle):
   - The anonevict thread is 1.6% of the samples (1.6 ms/frame), and anon_evict's own samples are 0.6 ms/frame.
   - Of those own samples: 40% are the IRQs-off pick (clock sweep plus victim hash), 25% idle checks (thd_each, the reserve test), and 15% the IRQs-off cheap stores. lz_compress_n is 0.77 ms/frame, fault path included.
@@ -1671,7 +1676,8 @@ after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against
     - only blocks inside the boot range (zframes never scatter through texture space).
   - The code slots stand in that range when they grew during those 2 s. Then `dc_cold_l2_give` (dc_cold.c) hands over one slot of the
     range a flip, if the store has zframes in main RAM and its VRAM is full. L2 pays with its cheapest page: an empty slot, a spare
-    copy, or a page unused for L2_IDLE_FLIPS flips, never one read ahead for this stage; the page in the way moves there.
+    copy, or a page unused for L2_IDLE_FLIPS flips, never one read ahead for this stage; the page in the way moves there (an only copy in
+    use that cannot move stays, and the store waits).
     Without this the store stayed without its 832 KiB for the rest of the session (bench29b, from 17f6a925e on: "yielded 13, back 0",
     code slots 49; bench26b had 7 back by luck of the order): 6-9 zframes in main RAM in night SNW, the pool short by as many frames.
 - dc_vm_zv_yield (dc_vmem.c), with IRQs off:

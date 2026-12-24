@@ -466,6 +466,7 @@ th-vif1:
 th-mem:
 	$(MAKE) -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt coldsum_host nowms_host peekmemo_host peekwant_host
 	sh tests/mem/bgevict_host.sh
+	sh tests/mem/filedrop_host.sh
 th-vmu:
 	$(MAKE) -f tests/vmu/Makefile host
 th-gdrom:

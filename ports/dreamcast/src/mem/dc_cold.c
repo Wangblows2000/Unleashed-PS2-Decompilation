@@ -442,7 +442,8 @@ static int l2_move(uint32_t s, const uint8_t *skip0) {
     const uint32_t pg = l2_page[s];
     uint32_t t = ~0u;
     if (l2s[s] && !l2_busy[s] && pg != 0xFFFF && !L2_BIT(inf, pg) && !(pg >= FK_BASE && fk_in[pg - FK_BASE])) t = l2_cheapest(inf, skip, &far, &dup);
-    if (t == ~0u || t == s || l2_due(pg) >= far) { irq_restore(old); return 0; }
+    const uint32_t due = t != ~0u ? l2_due(pg) : 0;
+    if (t == ~0u || t == s || due > far || (due == far && l2_use[t] >= l2_use[s])) { irq_restore(old); return 0; }   /* equal: the older one goes */
     l2_drop(t); l2_busy[s]++; l2_busy[t]++;
     irq_restore(old);
     uint32_t got = vram_move(l2s[t], l2s[s]);
@@ -853,9 +854,10 @@ uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) {
     const uint32_t pg = s != ~0u ? l2_page[s] : 0xFFFF;
     irq_restore(old);
     if (s == ~0u) return 0;
-    if (s != t) l2_move(s, skip);                        /* not moved: a frame holds it too, or every other page is due sooner */
+    const int moved = s != t && l2_move(s, skip);
     old = irq_disable();
-    if (l2s[s] && !l2_busy[s] && (l2_page[s] == pg || l2_page[s] == 0xFFFF)) {
+    const int costs = pg != 0xFFFF && l2_page[s] == pg && !L2_BIT(inf, pg) && !(pg >= FK_BASE && fk_in[pg - FK_BASE]) && l2_flip - l2_fl[s] < L2_IDLE_FLIPS;
+    if (l2s[s] && !l2_busy[s] && (l2_page[s] == pg || l2_page[s] == 0xFFFF) && !(costs && !moved)) {   /* an only copy in use stays */
         a = (uint32_t)(uintptr_t)l2s[s];
         l2_drop(s); l2s[s] = NULL; l2_nv--; l2_released++; l2_count();
     }

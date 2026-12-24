@@ -1,9 +1,9 @@
 /* Host test of the background evictor's loop (src/mem/dc_vmem.c anon_evict).  TEST ONLY.
  * tests/mem/bgevict_host.sh cuts bg_yield .. anon_evict out of dc_vmem.c into build-mem/bgevict_body.inc; the clock, the codec and the
  * store are stand-ins that count.  Each thd_sleep is one wake (3 ms).  Cases: a pool in use all over (every page picked is touched while
- * it is compressed), a thread that is READY again during every compress, pages the codec refuses: with 2 frames free and nobody asking
- * for one, no more than BG_WASTE picks in 1000 wakes (bench29b: 7-10 a second for as long as the stage ran), and the evictor starts
- * again when a fault takes a frame; the last free frame is used, not waited for; cold pages: the reserve is filled, nothing waits. */
+ * it is compressed), pages the codec refuses: with 2 frames free and nobody asking for one, no more than BG_WASTE picks in BG_WAIT_MS; a
+ * thread that is READY again during every compress says nothing about the page: no wait, and the last free frame is used.  Then every page
+ * goes cold with the number of free frames unchanged: the reserve is filled all the same (read-ahead needs it). */
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -41,10 +41,10 @@ static void (*bg_mid)(unsigned v);
 static int dc_lz_aborted; static int (*dc_lz_yield)(void);
 static enum { COLD, HOT, READY, REFUSED } mode;
 static uint32_t picks, squeezed, fails;
-static jmp_buf out; static uint32_t wakes;
+static jmp_buf out; static uint32_t wakes, clk = 5000;
 static int irq_disable(void) { return 0; }
 static void irq_restore(int o) { (void)o; }
-static void thd_sleep(int ms) { (void)ms; game.state = 0; if (!wakes--) longjmp(out, 1); }
+static void thd_sleep(int ms) { clk += (uint32_t)ms; game.state = 0; if (!wakes--) longjmp(out, 1); }
 static int thd_each(int (*cb)(kthread_t *, void *), void *d) { return cb(&me, d) || cb(&game, d); }
 static uint32_t frames_free(void) { return nafree; }
 static uint32_t anon_frame_raw(void) { return nafree ? afree[--nafree] : 0; }
@@ -52,7 +52,7 @@ static int kept_frame(void) { return 0; }
 static uint32_t zr_reclaim(void) { squeezed++; return 0x100000u; }
 static uint32_t zr_reclaim_(unsigned *v, uint32_t *h) { *v = picks++ % ZN; *h = 1; fref[*v] = 0; return 0; }
 static uint16_t now64(void) { return 0; }
-static uint32_t now_ms(void) { return 0; }
+static uint32_t now_ms(void) { return clk; }
 static uint64_t timer_ns_gettime64(void) { return 0; }
 static uint32_t dc_zr_free_blocks(void) { return 0; }
 static int dc_zr_compact(void) { return 0; }
@@ -91,23 +91,25 @@ static int zr_store_p(unsigned v, int k, uint8_t *b, uint32_t len, const uint32_
 #include "bgevict_body.inc"
 static void run(uint32_t n) { wakes = n; if (!setjmp(out)) anon_evict(NULL); }
 #define CHECK(c, ...) do { if (!(c)) { printf("FAIL line %d: ", __LINE__); printf(__VA_ARGS__); printf("\n"); fails++; } } while (0)
-static void start(int m, uint32_t ff) { memset(&bg, 0, sizeof bg); mode = m; nafree = ff; for (uint32_t k = 0; k < ff; k++) afree[k] = 0x300000u; picks = polls = 0; bg_wn = 0; bg_wff = 0; for (unsigned i = 0; i < ZN; i++) fown[i] = i; }
+static void start(int m, uint32_t ff) { memset(&bg, 0, sizeof bg); mode = m; nafree = ff; for (uint32_t k = 0; k < ff; k++) afree[k] = 0x300000u; picks = polls = 0; bg_wn = 0; bg_wff = 0; bg_wms = 0; for (unsigned i = 0; i < ZN; i++) fown[i] = i; }
 int main(void) {
     static const char *const nm[] = { "cold", "hot", "ready", "refused" };
     me.prio = PRIO_MAX; game.prio = 10;
     start(COLD, 1); run(100);
     CHECK(nafree == BG_RESERVE && bg.ev == 2 && !bg.held, "cold: free %u, stored %u, waits %u", nafree, bg.ev, bg.held);
     for (int m = HOT; m <= REFUSED; m++) {
-        start(m, 2); run(1000);
-        CHECK(picks == BG_WASTE && nafree == 2, "%s: %u picks in 1000 wakes (want %u), free %u", nm[m], picks, BG_WASTE, nafree);
+        start(m, 2); run(1000);                           /* 3 s */
+        const uint32_t max = (3000 / BG_WAIT_MS + 1) * BG_WASTE;
+        if (m == READY) CHECK(!bg.held && bg.yield >= 1000 && nafree == 2, "ready: waited %u, free %u", bg.held, nafree);
+        else CHECK(picks <= max && picks >= max / 2 && nafree == 2, "%s: %u picks in 3 s (want at most %u), free %u", nm[m], picks, max, nafree);
         if (m == HOT) CHECK(polls <= 3 * picks, "hot: a touched page compressed on (%u pieces for %u picks)", polls, picks);
-        const uint32_t p0 = picks;
-        nafree--; run(1000);                              /* a fault takes a frame */
-        if (m == READY) CHECK(bg.ev >= 1 && nafree >= 2, "ready: the last free frame waits (stored %u, free %u)", bg.ev, nafree);
-        else CHECK(picks == p0 + BG_WASTE, "%s: %u picks after a frame went (want %u)", nm[m], picks - p0, BG_WASTE);
-        mode = COLD; nafree = nafree > 2 ? 2 : nafree; if (nafree == bg_wff) nafree = nafree == 1 ? 2 : 1;
-        run(100);
+        mode = COLD; run(1 + BG_WAIT_MS / 3);
         CHECK(nafree == BG_RESERVE, "%s, then cold: free %u", nm[m], nafree);
+        start(m, 2); run(20);
+        const uint32_t p0 = picks;
+        nafree--; run(20);                                /* a fault takes a frame */
+        if (m == READY) CHECK(bg.ev >= 1 && nafree >= 2, "ready: the last free frame waits (stored %u, free %u)", bg.ev, nafree);
+        else CHECK(p0 == BG_WASTE && picks == p0 + BG_WASTE, "%s: %u picks, %u after a frame went (want %u each)", nm[m], p0, picks - p0, BG_WASTE);
     }
     start(HOT, 0); run(10);
     CHECK(squeezed > 0, "no frame at all: nothing stored");
