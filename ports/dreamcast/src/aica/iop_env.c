@@ -160,7 +160,8 @@ static void kos_sample(void) {            /* about every 100 ms of ticks, outsid
     if (dc_psmem_kos_sample && now - kos_t >= 100000) { kos_t = now; dc_psmem_kos_sample("tick"); }
 }
 static uint64_t tm_per(void) {            /* period = compare * prescale / 36.864 MHz; 720 * 256 -> 5 ms (200 Hz) */
-    uint64_t per = (uint64_t)tm.compare * tm.prescale * 1000ull / 36864ull;
+    static uint32_t cmp, pre; static uint64_t per;
+    if (tm.compare != cmp || tm.prescale != pre) { cmp = tm.compare; pre = tm.prescale; per = (uint64_t)cmp * pre * 1000ull / 36864ull; }
     return per ? per : 5000;
 }
 /* lock held: every tick due now, back to back (the timer thread outranked the IOP threads, so a backlog ran before any
@@ -230,7 +231,7 @@ IMP(thbase_24) {                          /* SleepThread */
         uint64_t dl = tm_next;
         iop_unlock();
         uint64_t now = timer_us_gettime64();
-        int woke = dl > now ? sem_wait_timed(&th[me].wake, (unsigned)((dl - now + 999) / 1000)) == 0
+        int woke = dl > now ? sem_wait_timed(&th[me].wake, ((uint32_t)(dl - now) + 999u) / 1000u) == 0
                             : sem_trywait(&th[me].wake) == 0;
         if (!woke) kos_sample();
         iop_lock();
@@ -278,17 +279,34 @@ IMP(thbase_33) {                          /* DelayThread(usec) */
     thd_set_prio(thd_get_current(), IOP_PRIO);
     return 0;
 }
-/* IOP system clock = 36.864 MHz */
+/* IOP system clock = 36.864 MHz. The driver asks for the time and converts it twice a tick: both keep the last value with its remainder
+ * and add the difference with 32-bit divisions by constants (the 64-bit ones are library loops); exact. Under the IOP lock. */
+static uint64_t us_to_clock(uint64_t us) {                /* us * 36864 / 1000 = us * 36 + us * 108 / 125 */
+    static uint64_t us0, c0; static uint32_t r0;
+    const uint64_t d = us - us0;
+    if (d < 1u << 25) { const uint32_t t = (uint32_t)d * 108u + r0, q = t / 125u; c0 += (uint32_t)d * 36u + q; r0 = t - q * 125u; }
+    else { c0 = us * 4608ull / 125ull; r0 = (uint32_t)(us * 4608ull - c0 * 125ull); }
+    us0 = us;
+    return c0;
+}
+static void clock_to_us(uint64_t c, uint32_t *sec, uint32_t *usec) {   /* c * 1000 / 36864 = c * 125 / 4608 */
+    static uint64_t c0; static uint32_t s0, u0, r0;
+    const uint64_t d = c - c0;
+    if (d < 1u << 25) { const uint32_t t = (uint32_t)d * 125u + r0, q = t / 4608u; r0 = t - q * 4608u; u0 += q; while (u0 >= 1000000u) { u0 -= 1000000u; s0++; } }
+    else { const uint64_t us = c * 125ull / 4608ull; r0 = (uint32_t)(c * 125ull - us * 4608ull); s0 = (uint32_t)(us / 1000000ull); u0 = (uint32_t)(us % 1000000ull); }
+    c0 = c; *sec = s0; *usec = u0;
+}
 IMP(thbase_34) {                          /* GetSystemTime(iop_sys_clock_t *) */
     (void)a1; (void)a2; (void)a3; (void)sp;
-    uint64_t c = timer_us_gettime64() * 36864ull / 1000ull;
+    uint64_t c = us_to_clock(timer_us_gettime64());
     MW(a0) = (u32)c; MW(a0 + 4) = (u32)(c >> 32);
     return 0;
 }
 IMP(thbase_40) {                          /* SysClock2USec(clock *, u32 *sec, u32 *usec) */
     (void)a3; (void)sp;
-    uint64_t c = (uint64_t)MW(a0) | (uint64_t)MW(a0 + 4) << 32, us = c * 1000ull / 36864ull;
-    MW(a1) = (u32)(us / 1000000ull); MW(a2) = (u32)(us % 1000000ull);
+    uint32_t s, u;
+    clock_to_us((uint64_t)MW(a0) | (uint64_t)MW(a0 + 4) << 32, &s, &u);
+    MW(a1) = s; MW(a2) = u;
     return 0;
 }
 
