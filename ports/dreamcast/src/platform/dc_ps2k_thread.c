@@ -254,7 +254,7 @@ static inline int outranked(int me, int p) {
 /* The same decisions while EE threads wait for KOS mutexes (n_mutex_wait > 0; not a DI / dispatch-off wait: n_mlost 0).
  * pick_slow then ranks by inherited priorities: a waiter's priority passes to the EE owner of its mutex (transitively),
  * so every inherited key is >= the lowest waiter priority. A waiter is READY (it was the holder when its wait began, and
- * a Suspend / Terminate of it is deferred: fast_ok fails), so it is in selm and outranked() sees its priority. Hence the
+ * a Suspend / Terminate of it is deferred: it stays READY), so it is in selm and outranked() sees its priority. Hence the
  * holder changing to priority p with no other selm thread at or above p is the unique best (every other key > p, its
  * own = p); and a holder with no other selm thread above its priority (so its key is its priority) stays the best when a
  * thread not above it becomes ready (that thread's key >= the holder's; a tie goes to the older sequence: the holder).
@@ -837,13 +837,21 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     }
 }
 static int thread_slow(int n, int32_t num, const uint32_t *a, uint32_t *ret) __attribute__((noinline));
+/* Nothing for the general path to do first at this poll point: no zombie, no pending preemption, and the caller itself
+ * has no deferred Terminate / Suspend. One of another thread stays until that thread runs again: a low-priority thread
+ * suspended inside native code never does while the game is over its frame time, and with "none anywhere" as the test
+ * every CRI lock / unlock of the stage then took the general path (hw-sys2 Dragon Road: 1780 calls, 5.4 ms an update).
+ * The fast paths look at the deferral of the thread they change. */
+static __attribute__((noinline)) int defer_ok(void) { return !(nzombie | pending) && !deferred(holder()); }
+static inline int fast_ok(void) {
+    return inited && (__builtin_expect(!(n_defer | nzombie | pending), 1) || (n_defer && defer_ok()));
+}
 int dc_ps2k_thread(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
     LZ();
     if (!((n >= 0x20 && n <= 0x3C && n != 0x3B) || (n >= 0x40 && n <= 0x49))) return 0;
-    /* read-only GetThreadId / ReferThreadStatus with nothing owed at this poll point (no deferred zap / suspend, no
-     * zombie, no pending preemption): the general path would only re-check those. ~13k calls/s from CRI ADXPS2
+    /* read-only GetThreadId / ReferThreadStatus with nothing owed at this poll point (fast_ok): the general path would only re-check those. ~13k calls/s from CRI ADXPS2
      * lock/unlock; the general path keeps its large frame out of this one. */
-    if ((n == 0x2F || n == 0x30 || n == 0x31) && inited && !(n_defer | nzombie | pending)) {
+    if ((n == 0x2F || n == 0x30 || n == 0x31) && fast_ok()) {
         *ret = n == 0x2F ? (uint32_t)(cur ? cur : 1) : refer_status(a[0], a[1]);
         st_fast++;
         return 1;
@@ -996,13 +1004,11 @@ int __wrap_mutex_unlock(mutex_t *m) {
     return r;
 }
 /* The five thread syscalls of the CRI ADXPS2 lock / unlock (cri_adxlock_dc.c; ~26k calls/s in Dragon Road), each
- * equal to dc_ps2k_thread_call(n, ...): when nothing is owed at this point (inited, no deferred zap / suspend, no
- * zombie, no pending preemption) and the call needs no scheduling pass -- the cases thread_call itself skips
+ * equal to dc_ps2k_thread_call(n, ...): when nothing is owed at this point (fast_ok above) and the call needs no scheduling pass -- the cases thread_call itself skips
  * sched_locked for: the calm holder raising / lowering its own priority (keep), SuspendThread with nothing pending,
  * ResumeThread whose thread stays waiting or queues behind the calm holder -- the state change is made here in one
  * interrupt-masked step, without the argument block, the syscall dispatch and the general path's frame. Any other case
  * (checked before anything is changed) takes dc_ps2k_thread_call. Exactness: tests/asm_c/test_ps2k_fastcalls.sh. */
-static inline int fast_ok(void) { return inited && !(n_defer | nzombie | pending); }
 /* as dc_ps2k_thread_call on return: a preemption an interrupt left pending meanwhile is taken here */
 static inline uint32_t fast_done(uint32_t r) { st_fast++; if (pending) dc_ps2k_thread_poll(); return r; }
 uint32_t dc_ps2k_ee_get_tid(void) {   /* GetThreadId 0x2F */
@@ -1034,7 +1040,10 @@ static inline int fc_suspend(uint32_t a0, uint32_t *r) {   /* SuspendThread */
     int id = (int)a0;
     *r = (uint32_t)-1;
     if (!tvalid(id) || id == cur || thr[id].zap) return 1;
-    if (thr[id].nat && thr[id].status == TH_READY) return 0;   /* the deferred (native) case: general path */
+    if (thr[id].nat && thr[id].status == TH_READY) {   /* preempted inside native code: deferred, as thread_call */
+        if (!thr[id].dsusp) { thr[id].dsusp = 1; n_defer++; *r = (uint32_t)id; }
+        return 1;
+    }
     if (thr[id].status == TH_READY) { thr[id].status = TH_SUSPEND; sel_upd(id); }
     else if (thr[id].status == TH_WAIT) thr[id].status = TH_WAITSUSPEND;
     else return 1;
@@ -1045,8 +1054,9 @@ static inline int fc_resume(int me, uint32_t a0, uint32_t *r) {   /* ResumeThrea
     int id = (int)a0;
     *r = (uint32_t)-1;
     if (!tvalid(id)) return 1;
+    if (thr[id].dsusp) { thr[id].dsusp = 0; n_defer--; *r = (uint32_t)id; return 1; }   /* not yet applied: cancelled */
     int st = thr[id].status;
-    if (st != TH_SUSPEND && st != TH_WAITSUSPEND) return 1;   /* dsusp: n_defer > 0 */
+    if (st != TH_SUSPEND && st != TH_WAITSUSPEND) return 1;
     /* thread_call's calm test, evaluated on the state after the change (make_ready / WAIT touch none of its inputs) */
     if ((calm(me) && (st == TH_WAITSUSPEND || thr[id].prio >= thr[me].prio)) || mw_resume(me, st == TH_WAITSUSPEND, thr[id].prio)) {
         if (st == TH_SUSPEND) make_ready(id); else thr[id].status = TH_WAIT;
@@ -1098,6 +1108,7 @@ static int lz_lock(int me, int id, uint32_t lprio, uint32_t srv) {
     if (np != op && !((calm(me) && (np < op || !outranked(me, np))) || mw_keep(me, np))) return 0;
     if (srv) {
         uint32_t s = refer_status(srv, 0);
+        if (tvalid((int)srv) && deferred((int)srv)) return 0;   /* its status is not the reported one: eager calls */
         if (s == TH_SUSPEND || s == TH_WAITSUSPEND) {
             int r = (int)srv, st = thr[r].status, ok;
             thr[me].prio = np;

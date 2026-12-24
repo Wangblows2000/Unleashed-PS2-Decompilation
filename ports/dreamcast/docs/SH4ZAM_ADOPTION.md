@@ -154,7 +154,9 @@ In a scene (Deck, 780beb498 against ac97e71be, tools/prof/ab.py --state, timing 
 - Count on 1.7 - 2.1 ms of it: dc_strip*, dc_skin*, near_batch, cut and dc_near_m together 11.50 -> 9.44 (Dragon Road) and 13.84 -> 12.19 (EGB, both means of the run).  The
   rest is code nobody changed (-2.7 / -1.7): another layout, which the next text order can take back; only the chunk copy that is gone (shz_memcpy128 -0.16 / -0.25) is real.
 - near_batch + dc_near_m + putp: 3.17 -> 1.92 in EGB.  Part of that work went to the vertex loops, which near_batch now calls: 16,541 -> 18,540 vertices an update.
-- The old model has no FLOAT lock, so it shows the reordered vertex loops 3 cycles a vertex slower where the manual gives 2 - 3 less.
+- The old model has no FLOAT lock, so it shows the reordered vertex loops 3 cycles a vertex slower where the manual gives 2 - 3 less.  The new build in EGB on the
+  corrected stages (fast emulator, ~/src/flycast-cachesim-f3/keep-lr): game thread 0.54 ms less than on the old ones, dc_strip_n 33.1 -> 29.2 cycles a vertex (issue + latency; the old loop
+  30.0 on the old stages, more on the corrected ones), dc_skin_p -0.11 ms.  The base was not run on them.
 - Item 1: near_batch + cut + dc_near_m 154 -> ~105 cycles an entry (g0).  The entry loop now writes to the chunk, so its cache misses count there, not in the copy.
 - Item 4: dc_skin_p 45 -> 32 and dc_skin_c 25 -> 13.5 cycles a vertex in the pipeline alone; with the cache 52 -> 48 and 28 -> 23: latency
   -12 and -10, but cache stalls +7 and +5.  dc_skin_n: 25 -> 21 possible, 0.07 ms, not done.

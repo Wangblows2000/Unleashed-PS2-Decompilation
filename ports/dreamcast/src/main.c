@@ -31,6 +31,14 @@ static void dc_halt(const char *why) {
     for (;;) __asm__ volatile("sleep");
 }
 static void dc_exit_halt(void) { if (dcload_type == DCLOAD_TYPE_NONE) dc_halt("no loader to return to"); }
+/* The game reads no keyboard, mouse or microphone, but each of these KOS drivers looks through all 24 maple units at every vblank with
+ * interrupts masked. Only that hook goes (maple_irq.c tests it); the drivers stay: without one for a device that is plugged in, KOS's
+ * detection reads its missing entry (vbl_chk_subdevs, dev NULL). */
+static void dc_maple_quiet(void) {
+    maple_driver_t *d;
+    LIST_FOREACH(d, &maple_state.driver_list, drv_list)
+        if (d->functions & (MAPLE_FUNC_KEYBOARD | MAPLE_FUNC_MOUSE | MAPLE_FUNC_MICROPHONE)) d->periodic = NULL;
+}
 static volatile int dc_first_entry = 1;   /* .data: still 0 when the boot ROM re-enters without reloading */
 
 int main(int argc, char **argv) {
@@ -40,6 +48,7 @@ int main(int argc, char **argv) {
     { extern int dc_dbgio_init(void); dc_dbgio_init(); }
     if (!dc_first_entry) dc_halt("warm re-entry without reload: .data is the previous run's");
     dc_first_entry = 0;
+    dc_maple_quiet();
     atexit(dc_exit_halt);
     /* EE COP1 semantics (docs/ABI_AUDIT.md classes 2 and 8): rounds toward zero, flushes denormals. KOS boots with
      * FPSCR 0x00040000 (DN=1, RM=nearest). RM=01 (and DN=1 explicitly) before any thread exists: KOS threads inherit

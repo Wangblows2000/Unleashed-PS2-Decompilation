@@ -18,7 +18,10 @@
  * to a step above the 2D depth of the same GS Z (seen: 0x40D55556 / 0x40D55555), at a vertex or edge only.
  * Cost: every TR entry is read (about 35 cycles each, estimate); an OP / PT list over TZ_SMALL entries (3D) only while
  * depth-writing 2D strips were seen in the last TZ_HOLD scenes, else its depth counts as unknown and nothing changes (the
- * first frame of a box over a 3D scene is left to the hardware). */
+ * first frame of a box over a 3D scene is left to the hardware).
+ * Far entries (pvr_ta.h ta_far): their writer knows each depth to be below TA_FAR_Q. Once something at 1 or nearer is written (the clear is) they
+ * cannot raise tz_max, and disqualify their run, whatever they hold: not read. In the TR list only behind the run's first strip (its first four
+ * vertices, varying depth), and where neither tv_run nor the kept depth asks for colours; one that has a single depth by chance does not count as 2D (TZ_HOLD). */
 #ifndef TZ_SMALL
 #define TZ_SMALL 256u
 #endif
@@ -28,7 +31,14 @@ static int32_t tz_max;                      /* largest depth (float bits) writte
 static uint8_t tz_hold;                     /* scenes left in which large OP / PT lists are read */
 static uint8_t tz_done, tz_w[TA_NLISTS];    /* lists completely sent (bits); Z write of a streamed list's current run */
 #ifndef DC_NOSTATS
-static uint32_t tz_fix, tz_left, tz_scn;
+static uint32_t tz_fix, tz_left, tz_scn, tz_rd, tz_sk, tz_bad;   /* .., .., .., entries read, skipped, skipped wrongly */
+static __attribute__((noinline)) void tz_far_chk(int l, uint32_t s, uint32_t e) {
+    for (; s < e; s++) {
+        const uint32_t *const p = ta_entry(l, s);
+        if ((p[0] >> 29 != 7 || (int32_t)p[3] >= 0x3F800000) && ++tz_bad <= 4)
+            printf("PVR-GUARD far entry is none #%lu: list %d entry %lu: %08lx depth %08lx\n", (unsigned long)tz_bad, l, (unsigned long)s, (unsigned long)p[0], (unsigned long)p[3]);
+    }
+}
 #endif
 /* ---------------- invisible translucent layers ----------------
  * The PVR shades every translucent layer that passes the depth test, at one pixel per clock: the game's fade / filter quads
@@ -157,12 +167,28 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     if (l == TA_TR) tv.n = tv.cov = 0;      /* (a rectangle of a part sent before stays) */
     int32_t gt = 0, w = l == TA_PT || tz_w[l], z0 = 0, zm = 0, dz = 0, max = tz_max;
     uint32_t col = 0, st = 0;               /* the strip: OR of its colours, first entry */
+    const uint16_t (*const f0)[2] = ta_farr[l], (*const fe)[2] = f0 + ta_farn[l], (*fr)[2] = f0;   /* far entries: ascending ranges */
+    uint32_t at = 0, cols = 1;              /* cols: the TR run's colours are asked for */
+#define TZ_FAR (max >= 0x3F800000 && (l != TA_TR || (!cols && rd && nv >= 4)))
     for (int i = 0; i < nseg; i++) {
         uint32_t s = seg[i].s[l], e = seg[i].e[l];
+        if (s < at) fr = f0;
+        at = s;
         while (s < e) {
+            uint32_t lim = e, in = 0;
+            while (fr < fe && (*fr)[1] <= s) fr++;
+            if (fr < fe) {
+                in = (*fr)[0] <= s;
+                if ((*fr)[in] < lim) lim = (*fr)[in];
+                if (in && first && TZ_FAR && ta_entry(l, s)[0] >> 29 == 7 && (ta_entry(l, lim - 1)[0] >> 28 & 1)) {
+                    DC_STAT((tz_far_chk(l, s, lim), tz_sk += lim - s));
+                    q = 0; s = lim;
+                    continue;
+                }
+            }
             uint32_t *p = ta_entry(l, s), n = TA_CHUNK - (s & (TA_CHUNK - 1));
-            if (n > e - s) n = e - s;
-            s += n;
+            if (n > lim - s) n = lim - s;
+            s += n; DC_STAT(tz_rd += n);
             for (; n; n--, p += 8) {
                 uint32_t c = p[0];
                 if (c >> 29 == 7) {
@@ -195,6 +221,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                         if (l == TA_TR && zk_on && (zk_on == 2 || !(col >> 24))) zk_strip(st, s - n + 1);
                         if (l == TA_TR && tv_inv && !(col >> 24)) tv_aside(st, s - n + 1);
                         first = 1;
+                        if (in && n > 1 && TZ_FAR) { s -= n - 1; DC_STAT(tz_rd -= n - 1); break; }
                     }
                 } else if (c >> 29 == 4) {
                     tz_run(h, q, ties);
@@ -203,7 +230,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                     h = !track && (f == PVR_DEPTHCMP_GEQUAL || f == PVR_DEPTHCMP_GREATER) ? p : NULL;
                     q = h != NULL; gt = f == PVR_DEPTHCMP_GREATER; ties = 0;
                     w = l == TA_PT || !((p[1] >> 26) & 1);
-                    if (l == TA_TR) { zk_header(p, f, w); tv_inv = !w && f != PVR_DEPTHCMP_NEVER && tv_fades(p); }
+                    if (l == TA_TR) { zk_header(p, f, w); cols = (uint32_t)tv_fades(p); tv_inv = !w && f != PVR_DEPTHCMP_NEVER && cols; cols |= zk_on; }
                 } else if (c >> 29 == 1 && l == TA_TR) {   /* user clip of the headers from here on: ends the run */
                     if (th) { tz_run(h, q, ties); h = NULL; ties = 0; tv_run(th, aor, xy, nv, rz, rd); th = NULL; }
                     memcpy(tv.clip, &p[4], sizeof tv.clip); memcpy(zk_c, p, 32);
@@ -213,6 +240,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     }
     tz_run(h, keep_open ? 0 : q, ties);     /* (the last run of a streamed part may go on in the next part) */
     if (th && !keep_open) { tv_run(th, aor, xy, nv, rz, rd); for (int i = 0; i < tv.n && !ta_keepz; i++) tv_never(tv.p[i]); }   /* (ta_keepz: the next pass may depend on their depth) */
+#undef TZ_FAR
     if (!first && w && zm > max) max = zm;
     tz_max = max; tz_w[l] = (uint8_t)w;
     if (!keep_open) tz_done |= 1u << l;
@@ -275,7 +303,7 @@ static void tz_scene_end(void) {
     zk_new = 1; zk_on = 0; zk_hd = 0;
 #ifndef DC_NOSTATS
     if (!(++tz_scn & 1023)) { printf("PVR-NOTE: depth ties: %lu runs sent with ALWAYS, %lu strips left to the PVR; invisible layers: %lu runs dropped, "
-                                      "%lu wrote depth, %lu strips of alpha 0 (1024 scenes)\n", (unsigned long)tz_fix, (unsigned long)tz_left, (unsigned long)tv_drop, (unsigned long)tv_wait, (unsigned long)tv_strips); tz_fix = tz_left = tv_drop = tv_wait = tv_strips = 0; }
+                                      "%lu wrote depth, %lu strips of alpha 0; %lu entries read, %lu far (1024 scenes)\n", (unsigned long)tz_fix, (unsigned long)tz_left, (unsigned long)tv_drop, (unsigned long)tv_wait, (unsigned long)tv_strips, (unsigned long)tz_rd, (unsigned long)tz_sk); tz_rd = tz_sk = tz_fix = tz_left = tv_drop = tv_wait = tv_strips = 0; }
 #endif
 }
 

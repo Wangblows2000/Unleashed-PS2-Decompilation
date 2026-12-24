@@ -10,6 +10,7 @@
 #if defined(DC_VU_SH4)
 #include <dc/pvr.h>
 #include <sh4zam/shz_mem.h>
+#include "../pvr/pvr_ta.h"
 #endif
 #ifdef DC_NOSTATS
 #define ST(x) ((void)0)
@@ -49,7 +50,7 @@ static struct {
     float W[4], n, e, lo, hi;           /* w in grid units, its length, the float slack; batches with lo < w < hi are drawn whole */
     float win[4], qlo, qhi;
     float g[4], gn[2], gk;              /* the clipper's window in TA pixels x0 x1 y0 y1; its planes' lengths; w0 > gk r: a sphere on the screen is inside it */
-    uint32_t gen, mgen, fam, gz, gw, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
+    uint32_t gen, fam, gz, gw, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
     uint32_t orth, od, oq; float zs, zm, za;    /* w = 1 on every vertex: orth; od: the depth is the GS Z, mapped as gs_pvr.c does (zdep) */
     void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 } S = { .gen = ~0u, .tgen = ~0u };
@@ -90,7 +91,7 @@ NI int lights(const dc_vu1_t *v, const int two) {           /* two: the second l
 }
 /* rows' result is for another program or for constants that changed since: the generation (dc_vu1.c: UNPACKs to 218-220, 730-731, 1008-1023, an init with new
  * inputs), and the guard band qword, which the programs' later batches read from memory with no init */
-#define STALE(v, k) (((S.gen ^ dc_vu1_kgen) | (S.fam ^ (k)) | (S.gz ^ (v)->mem[506].u[2]) | (S.gw ^ (v)->mem[506].u[3]) | ((S.mgen ^ dc_vu1_mgen) & -(uint32_t)(((k) & 0xF) > DC_STRIP_CLIP))) != 0)   /* (skinned, lit: the material's colours) */
+#define STALE(v, k) (((S.gen ^ dc_vu1_kgen) | (S.fam ^ (k)) | (S.gz ^ (v)->mem[506].u[2]) | (S.gw ^ (v)->mem[506].u[3])) != 0)
 /* the constants of the program, from VU memory (the registers its init makes of them may not be there: dc_vu1.h dc_vu1_noted): rows, uv, fog, near
  * limit; 0 = not a state this path draws */
 NI int rows(const dc_vu1_t *v, const uint32_t key) {
@@ -98,7 +99,7 @@ NI int rows(const dc_vu1_t *v, const uint32_t key) {
     const float us = lit && (key >> 8 & DC_NM1_UV11) ? 1.0f / 2048.0f : 1.0f / 4096.0f;
     const dc_vq_t *const m = v->mem;
     const float *const f1 = m[508].f, *const f24 = m[218].f, *const f25 = m[219].f, *const f26 = m[730].f, *const f27 = m[731].f;
-    S.gen = dc_vu1_kgen; S.mgen = dc_vu1_mgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
+    S.gen = dc_vu1_kgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
     if (dc_vu1_cnew && !(skin && env)) return 0;                  /* (two layers: the program loads them for each batch) */
     for (int j = 0; j < 4; j++) {
         const float w = f1[4 * j + 3];
@@ -141,7 +142,7 @@ NI int rows(const dc_vu1_t *v, const uint32_t key) {
     return 1;
 }
 AI void range(void) {                   /* planes 4, 5: from the depth range known so far */
-    const float a = S.qhi > 0.0f ? 1.0f / S.qhi : 3.0e38f, b = S.qlo < 1.0e38f ? 1.0f / S.qlo : 0.0f;
+    const float a = S.orth ? 0.0f : S.qhi > 1.0f / TA_FAR_W ? TA_FAR_W : S.qhi > 0.0f ? 1.0f / S.qhi : 3.0e38f, b = S.qlo < 1.0e38f ? 1.0f / S.qlo : 0.0f;
     const float lo = a > S.lo ? a : S.lo, hi = b < S.hi ? b : S.hi;
     S.p[4][4] = -(lo - S.W[3] + S.e); S.p[5][4] = -(S.W[3] - hi + S.e);
 }
@@ -511,7 +512,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     const dc_nnmesh_pk_t *const t0 = t, *const te = t + nt;
     const uint32_t *p = *pp;
     uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
-    uint32_t nd = 0, ne = 0, nv = 0, am = 256, xm = 0;            /* am: the smallest alpha accepted; xm: XMTRX is ours */
+    uint32_t nd = 0, ne = 0, nv = 0, am = 256, xm = 0, nf = S.orth;   /* am: the smallest alpha accepted; xm: XMTRX is ours; nf: a depth of 1 or nearer is possible (ta_far) */
     const uint32_t *lc = NULL;                                    /* the last drawn vertex's colour */
     for (; t < te; t++) {
         const uint32_t ns = t->ns, n = ns >> 26, z = t->z | la, *const pos = p;
@@ -551,6 +552,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
             if (last) { k->pre = 3; k->last = last; }
             if (!gs_pvr_vu_fuse_done(k, n)) { if (st) gs_pvr_vu_cancel(); ST(dc_strip_stats.r_done++); break; }
             if (z < am) am = z;
+            if (a && !(w0 > TA_FAR_W)) nf = 1;
             if (np) { S.qlo = k->qlo; S.qhi = k->qhi; range(); }
         }
         if (last) last[0] = EOL;                                  /* (the strip the old path left open) */
@@ -598,6 +600,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         const uint32_t *const e = d - 8;
         uint32_t *const f = dc_vu1n_fb_last;                      /* the GS vertex registers at the batch's end */
         k->last = d - 8; k->pre = 3; k->nput += ne; k->ntri += nv - 2 * nd;
+        if (!nf) ta_far(k->less, d, ne);
         const uint32_t cl = lc ? *lc : e[6];
         f[0] = e[4]; f[1] = e[5]; f[2] = S.orth ? 0x3F800000u : e[3]; f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = lit ? la : cl >> 25;
         f[8] = f[9] = f[10] = f[11] = 0;
@@ -721,12 +724,13 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     const float lo = 1.0f / S.hi, hi = 1.0f / S.lo;
     const uint32_t co = k->rgbor | (uint32_t)k->alut[SL.a] << 24;
     uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
-    uint32_t i = 0, ne = 0, ask = 1;
+    uint32_t i = 0, ne = 0, ask = 1, nf = 0;                      /* nf: as in strip_run */
+    float far = hi < TA_FAR_Q ? hi : TA_FAR_Q;
     for (; i < nb; i++) {
         const uint32_t n = ns[i] >> 26, cross = d + 8 * n > dend;
         uint32_t *const o = cross ? aside : d;
         {
-            const float a = ql > lo ? ql : lo, b = qh < hi ? qh : hi;
+            const float a = ql > lo ? ql : lo, b = qh < far ? qh : far;
             K.qm = (a + b) * 0.5f; K.qh = (b - a) * 0.5f;         /* (nothing known: negative, every vertex is outside) */
         }
         dc_strip_xm(mb);
@@ -740,6 +744,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             if (last) { k->pre = 3; k->last = last; }
             if (!gs_pvr_vu_fuse_done(k, n)) { ST(dc_strip_stats.r_done++); break; }
             ql = k->qlo; qh = k->qhi; ask = 0;
+            if (!(b < TA_FAR_Q)) { nf = 1; far = hi; }
         }
         {   /* a vertex beyond the GS range (2048 pixels from the screen's corner): the library cuts it (g_gs_out's reason) */
             const uint32_t *q = o + 1;
@@ -777,6 +782,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         const uint32_t *const e = d - 8;
         uint32_t *const f = dc_vu1n_fb_last;
         k->last = d - 8; k->pre = 3; k->nput += ne; k->ntri += ne - 2 * i;
+        if (!nf) ta_far(k->less, d, ne);
         f[0] = e[4]; f[1] = e[5]; f[2] = e[3]; f[3] = 0; f[4] = e[6] >> 17 & 127; f[5] = e[6] >> 9 & 127; f[6] = e[6] >> 1 & 127; f[7] = SL.a;
         f[8] = f[9] = f[10] = f[11] = 0;
         dc_vu1n_fb_g = f; dc_vu1n_fb_n = 1;

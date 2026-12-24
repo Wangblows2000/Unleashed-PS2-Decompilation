@@ -21,7 +21,7 @@ typedef struct { uint32_t s[3], e[3], ls[3], le[3]; } ta_seg_t;
 static uint8_t ta_pool[TA_NCHUNKS * TA_CHUNK * 32] __attribute__((aligned(4096)));   /* as the CPU sees it: through its cache */
 static uint8_t ram[sizeof ta_pool];                                                  /* what the DMA reads */
 static uint16_t ta_chunk[3][TA_NCHUNKS], ta_freec[TA_NCHUNKS];
-static uint32_t *ta_wp[3], *ta_we[3], ta_cnt[3], ta_less[3], ta_opb_i[3], ta_used, ta_nfree, ta_lim = TA_NCHUNKS;
+static uint32_t *ta_wp[3], *ta_we[3], ta_cnt[3], ta_less[3], ta_opb_i[3], ta_farn[3], ta_used, ta_nfree, ta_lim = TA_NCHUNKS;
 static int ta_mode = TA_SUBMIT_DMA;
 static struct { uint32_t bytes, xfers, dma_xfers, lbytes[3]; uint64_t dmawait_ns, submit_ns; } ta_cur;
 static const int list_id[3] = { 0, 4, 2 };

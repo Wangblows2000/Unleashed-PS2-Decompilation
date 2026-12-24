@@ -28,10 +28,14 @@ static uint32_t zv_n, zv_have, zv_rel_ms;     /* slots, zframes held, last relea
  * its lowest value since (zv_fail) or ZV_FAIL_FLIPS grow calls passed (a heap that defragments at the same total) */
 #define ZV_FAIL_FLIPS 64u
 static uint32_t zv_lo, zv_hi, zv_fail, zv_fail_n;
+static uint32_t zv_dry;                       /* calls until the code slots are asked again (they had none to give) */
 /* src/mem/dc_vmem.c: one VRAM zframe out of the store (its blocks moved; IRQs masked inside), 0 = none could go */
 extern uint32_t dc_vm_zv_yield(void) __attribute__((weak));
 extern uint32_t dc_vm_zv_yield_at(uint32_t a) __attribute__((weak));   /* the same for the zvram zframe at a */
 extern uint32_t dc_zr_vused(uint32_t a) __attribute__((weak));        /* src/mem/dc_zram.c: its blocks in use (~0u: none) */
+extern uint32_t dc_zr_frames(void) __attribute__((weak));             /* .. its zframes in main RAM */
+extern uint32_t dc_zr_vblocks(uint32_t *total) __attribute__((weak));  /* .. its blocks in VRAM, in use and in all */
+extern uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) __attribute__((weak));   /* src/mem/dc_cold.c: a code slot's block in the range */
 extern int dc_zr_vadd(uint32_t a) __attribute__((weak));   /* src/mem/dc_zram.c: a VRAM zframe joins the store (IRQs off) */
 #ifndef DC_NOSTATS
 static void zv_selftest(uint8_t *v);
@@ -120,24 +124,47 @@ uint32_t dc_zvram_release_run(uint32_t bytes) {
            (void *)(uintptr_t)s[best], (unsigned long)bytes, (unsigned long)bu, (unsigned long)zv_have);
     return got;
 }
+/* The store holds pages in main RAM and its VRAM is full: a zframe more in VRAM is a frame more for the game */
+static int zv_wanted(void) {
+    uint32_t vt = 0;
+    if (!dc_cold_l2_give || !dc_zr_frames || !dc_zr_vblocks || !dc_zr_frames()) return 0;
+    const uint32_t vu = dc_zr_vblocks(&vt);
+    return vt - vu < DC_ZV_FRAME / 2048u;
+}
+/* Back once per flip: from the free VRAM, else from the code slots. These grow into the boot range while the calm time runs: then every
+ * block the heap gave lay outside it, and the store stayed without its 832 KiB until power-off (bench29b: 9 zframes in main RAM in
+ * night SNW, the pool short by as many frames). One code slot a call (its page may have to move, 1 ms). */
 unsigned dc_zvram_grow(uint32_t vram_free) {
     unsigned n = 0;
+    int heap = 1;
     if (zv_have == zv_n || !dc_zr_vadd || (zv_rel_ms && ZV_NOW_MS() - zv_rel_ms < DC_ZV_CALM_MS)) return 0;
     if (zv_fail) {                                       /* backoff after a failed probe */
         if (vram_free < zv_fail) zv_fail = vram_free ? vram_free : 1u;
-        if (vram_free < zv_fail + DC_ZV_BLK && ++zv_fail_n < ZV_FAIL_FLIPS) return 0;
-        zv_fail = 0;
+        if (vram_free < zv_fail + DC_ZV_BLK && ++zv_fail_n < ZV_FAIL_FLIPS) heap = 0;
+        else zv_fail = 0;
     }
-    for (uint32_t k = 0; k < zv_n && n < DC_ZV_STEP && vram_free >= DC_ZV_KEEP + DC_ZV_BLK; k++) {
+    if (zv_dry) zv_dry--;
+    for (uint32_t k = 0; k < zv_n && n < DC_ZV_STEP; k++) {
         if (zv_a[k]) continue;
-        void *p = DC_PVRMEM_TOP(DC_ZV_FRAME);
-        if (p && ((uint32_t)(uintptr_t)p < zv_lo || (uint32_t)(uintptr_t)p + DC_ZV_FRAME > zv_hi)) { pvr_mem_free(p); p = NULL; }
-        if (!p) { zv_fail = vram_free ? vram_free : 1u; zv_fail_n = 0; break; }
+        void *p = NULL;
+        int given = 0;
+        if (heap && vram_free >= DC_ZV_KEEP + DC_ZV_BLK) {
+            p = DC_PVRMEM_TOP(DC_ZV_FRAME);
+            if (p && ((uint32_t)(uintptr_t)p < zv_lo || (uint32_t)(uintptr_t)p + DC_ZV_FRAME > zv_hi)) { pvr_mem_free(p); p = NULL; }
+            if (!p) { zv_fail = vram_free; zv_fail_n = 0; heap = 0; }
+        }
+        if (!p && !n && !zv_dry && zv_wanted()) {
+            p = (void *)(uintptr_t)dc_cold_l2_give(zv_lo, zv_hi);
+            given = p != NULL;
+            if (!p) zv_dry = ZV_FAIL_FLIPS;
+        }
+        if (!p) break;
         int old = irq_disable();
         int ok = dc_zr_vadd((uint32_t)(uintptr_t)p);
         irq_restore(old);
         if (!ok) { pvr_mem_free(p); break; }
         zv_a[k] = (uint32_t)(uintptr_t)p; zv_have++; n++;
+        if (given) break;
         vram_free -= DC_ZV_BLK;
     }
     return n;
