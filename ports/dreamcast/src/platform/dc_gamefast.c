@@ -139,15 +139,19 @@ static inline __attribute__((always_inline)) int gf_may_update(uint32_t s1, uint
  * state to the previous one, and the walk's v0 is 0 after it. ~600 of ~760 tasks an update. -> the first other task. */
 static __attribute__((noinline)) uint32_t gf_task_rest(uint32_t s1, const uint32_t s0) {
     while (s1) {
-        const uint32_t fl = GF_W16(s1 + 4), q = s1 + 0xAC;
+        const uint32_t fl = GF_W16(s1 + 4), nx = GF_W32(s1 + 0xC);
+        uint32_t q = s1 + 0xAC;
+        __asm__("" : "+r"(q));   /* one base register for the switch words */
+        __builtin_prefetch((const void *)(uintptr_t)nx);   /* its two lines come in while this one is checked */
         if ((fl & 0x9F) != 0x80 || (GF_W16(s1 + 0x1A) & s0)) break;
         const uint32_t jt = GF_VT(s1, 0x1C);
         if (!GF_IS(jt, func_001F7B00, 0x001F7B00u) || !SW8(q + 8) || SW8(q + 9)) break;
-        if (*(volatile uint8_t *)(uintptr_t)GF_W32(q) == 1 || *(volatile uint8_t *)(uintptr_t)GF_W32(q + 4) == 1) break;
-        if (!(fl & 0x8000) && (GF_W32(s1 + 0x14) || !GF_W32(TASK_MAIN))) break;
+        if (*(volatile uint8_t *)(uintptr_t)GF_W32(q) == 1) break;
+        __builtin_prefetch((const void *)(uintptr_t)(nx + 0xB4));
+        if (*(volatile uint8_t *)(uintptr_t)GF_W32(q + 4) == 1) break;
+        if ((int16_t)fl >= 0 && (GF_W32(s1 + 0x14) || !GF_W32(TASK_MAIN))) break;
         SW8(q + 10) = 0;
-        s1 = GF_W32(s1 + 0xC);
-        __builtin_prefetch((const void *)(uintptr_t)(s1 + 0xB4));
+        s1 = nx;
     }
     return s1;
 }
@@ -676,14 +680,25 @@ static inline __attribute__((always_inline)) uint32_t gf_tree_next(uint32_t i) {
 }
 /* dc_gf_timers: 0 when no owner of the tree has a timer; the walk (~680 owners) then reads and changes nothing that
  * matters. A timer gets into a list only in func_0010BFA0 (one list insert, func_0010C9A0, one caller), an owner into the
- * tree only in func_00109F00: both set it. The walk clears it first and sets it again for every list it finds in use. */
-uint32_t dc_gf_timers = 1;
+ * tree only in func_00109F00: both set it. The walk clears it first and sets it again for every list it finds in use.
+ * Set after the insert as well as before: a walk on another thread between the first store and the insert finds the
+ * list still empty and clears it. */
+volatile uint32_t dc_gf_timers = 1;
 #ifdef __sh__
-#define GF_TIMER_SET(f) __asm__("\t.section .text.__wrap_" #f ",\"ax\",@progbits\n\t.align 5\n\t.global ___wrap_" #f "\n" \
-    "\t.type ___wrap_" #f ",@function\n___wrap_" #f ":\n\tmov.l 1f,r1\n\tmov #1,r0\n\tmov.l r0,@r1\n\tmov.l 2f,r0\n\tjmp @r0\n\tnop\n" \
-    "\t.align 2\n1:\t.long _dc_gf_timers\n2:\t.long ___real_" #f "\n\t.size ___wrap_" #f ",.-___wrap_" #f "\n\t.previous\n");
-GF_TIMER_SET(func_0010BFA0)   /* all argument registers and the stack as they came */
-GF_TIMER_SET(func_00109F00)
+uint32_t __real_func_0010BFA0(GF_ARGS);
+uint32_t __wrap_func_0010BFA0(GF_ARGS) {
+    dc_gf_timers = 1;
+    const uint32_t r = __real_func_0010BFA0(a0, a1, GF_REST);
+    dc_gf_timers = 1;
+    return r;
+}
+uint32_t __real_func_00109F00(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_00109F00(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    dc_gf_timers = 1;
+    const uint32_t r = __real_func_00109F00(a0, a1, a2, a3);
+    dc_gf_timers = 1;
+    return r;
+}
 #endif
 uint32_t __wrap_func_00109E00(GF_ARGS) {
     if (!S32(a0) || !dc_gf_timers) return 0;
@@ -1073,7 +1088,9 @@ uint32_t __wrap_func_00537B60(uint32_t a0, uint32_t a1) {
         S16(tg + 2) = 0x3000; S16(tg) = (uint16_t)n; S32(tg + 4) = t1; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = n | 0x51000000u;
         S32(v1 + 0x28) = 0;
     }
-    S32(v1 + 4) = S32(v1 + 4) + 16;
+    const uint32_t nt = S32(v1 + 4) + 16;
+    S32(v1 + 4) = nt;
+    __builtin_prefetch((const void *)(uintptr_t)(nt + 16));   /* the tag after the next one: every second tag starts a cache line */
     S32(v1 + 0x1C) = S32(v1 + 0x1C) + 1;
     const uint32_t cur = S32(v1 + 0xC), e = cur + (n << 4);
     S32(v1 + 0xC) = e;
@@ -1150,12 +1167,14 @@ uint32_t __wrap_func_00525A30(uint32_t a0, uint32_t a1, uint32_t a2, float f12) 
         *(volatile uint64_t *)(uintptr_t)tg = nl | (0x4000ull << 32) | (prim << 47) | (0x30000000ull << 32);
         *(volatile uint64_t *)(uintptr_t)(tg + 8) = 0x412;
         for (int32_t i = 0; i < (int32_t)a2; i++, a1 += 20, t0 += 48) {
+            __builtin_prefetch((const void *)(uintptr_t)(t0 + 48));   /* the two lines the next point is written to */
             const uint32_t c = S32(a1 + 8), s = S32(a1 + 12), t = S32(a1 + 16);
             if (c != last) {
                 last = c;
                 c0 = ((c >> 24) + 1) >> 1; c1 = (((c >> 16) & 0xFF) + 1) >> 1; c2 = (((c >> 8) & 0xFF) + 1) >> 1; c3 = ((c & 0xFF) + 1) >> 1;
             }
             const uint32_t x = gf_cvt_u(ox + F32M(a1) * sx), y = gf_cvt_u(oy + F32M(a1 + 4) * sy);
+            __builtin_prefetch((const void *)(uintptr_t)(t0 + 80));
             S32(t0) = s; S32(t0 + 4) = t; S32(t0 + 8) = 0x3F800000u;
             S32(t0 + 16) = c0; S32(t0 + 20) = c1; S32(t0 + 24) = c2; S32(t0 + 28) = c3;
             S32(t0 + 32) = x; S32(t0 + 36) = y; S32(t0 + 40) = z; S32(t0 + 44) = 0;

@@ -834,7 +834,7 @@ int test_sw(void) {
 extern "C" {
 u32 func_00109E00(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 u32 __wrap_func_00109E00(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern u32 dc_gf_timers;   /* "some owner may have a timer": set by the list / tree inserts, which are not in this test */
+extern volatile u32 dc_gf_timers;   /* "some owner may have a timer": set by the list / tree inserts, which are not in this test */
 }
 #define TT_LO 0x00E40000u
 #define TT_SZ 0x00010000u
