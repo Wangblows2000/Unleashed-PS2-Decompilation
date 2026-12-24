@@ -2091,6 +2091,11 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   refuses ("depth fit / alpha"); a skinned batch that touches the near plane or the GS range ("near").
 - Differences to the kernels, whole corpora (tests/vu1/stripbench.sh with SBCMP): x y <= 0.03 px, 1 / w 2e-6, uv 0 (skinned 1/4096), colours 0 (skinned 1 of
   255); covered pixels of a 160 x 120 depth buffer: only rows an edge falls on exactly.
+  dr_bf (2026-12-24, old and new strips alike): 106 of 19,081 pixels drawn by one side only, each within 1/32 px of an edge; 68 with another colour, u or v (rgb
+  up to 13 where another triangle wins at an edge, else 3): the kernels' picture moved by at most 0.031 px has the same values. Not visible. stripbench.c prints both.
+  Limits: pixels drawn by one side only 1 / 100 of all, those 1/8 px or more from an edge 1 / 1000 (from the 4,000th on every one counts as such); colour, u, v, fog and
+  second layers 1 / 250 as before.  `stripbreak.sh` against them (2026-12-24): guard on lit_ml 24,308 of 118,478 (23,350 far from an edge), watch on lit_em_ml u 30,129 v 27,844 of
+  152,032, attr on lit_ml v 104,903 of 112,704, cap2 on `--state 3` alpha 4,188 of 4,190, late alpha 3,026 of 4,190: all FAIL; q PASS, as it must; the code itself on lit_ml 34, on lit_em_ml 49, all < 1/32 px: PASS.
 - Cycles per TA entry, cache simulator, set-up and stub gs_pvr included (285 Dragon Road meshes, 139 vertices each; sonic.sno with 28 turned bones):
   | | kernels + conversion | native | loop alone |
   |---|---|---|---|
