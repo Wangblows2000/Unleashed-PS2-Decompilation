@@ -572,7 +572,7 @@ static __attribute__((noinline, optimize("Os"))) int nc_init(dc_vu1_t *v) {
         d[0] = a; d[1] = b; d[2] = c; d[3] = e;
     }
     if (!same) for (int i = 0; i < 16; i++) f[9][i] = f[9][i] * f[i < 12 ? 16 : 17][i & 3];
-    dc_vu1_xgkick(v, v->vi[1] & 0x3FF);
+    if (!dc_vu1n_nokick) dc_vu1_xgkick(v, v->vi[1] & 0x3FF);
     for (int i = 0; i < 12; i++) f[20][i] = 0.0f;
     f[20][0] = 0.0f + f[26][0]; f[21][1] = 0.0f + f[26][1]; f[22][2] = f[26][2];
     for (int j = 0; j < 3; j++) f[23][j] = f[27][j];
@@ -589,6 +589,7 @@ static __attribute__((noinline, optimize("Os"))) int nc_init(dc_vu1_t *v) {
     dc_vu1n_init_new();
     return -1;
 }
+int dc_vu1n_nc_init(dc_vu1_t *v) { return nc_init(v); }
 int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) { return pc ? nc_batch(v, pc, 93, NC_PRELIT | NC_ITOF_UV, NULL, NULL, 0) : nc_init(v); }
 int dc_vu1n_c515657b(dc_vu1_t *v, uint32_t pc) { return pc ? nc_batch(v, pc, 93, NC_PRELIT, NULL, NULL, 0) : nc_init(v); }
 /* lit kernels: nk.k3 a constant of the loop (one copy per value) */

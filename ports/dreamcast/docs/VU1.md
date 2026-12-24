@@ -13,7 +13,7 @@ XGKICK->`dc_gif_stream`, EE view of all VU memories `dc_vu_ee_ptr`, `dc_vumem.h`
   table at another header offset, by code (unit 0x70271C: lui/addiu at 0x536F34), or not at all (unit 0x74FB34, see Size).
 - Upload identity: key = FNV-1a over (imm addr, 32-bit words) computed in dc_vu1.c `mpg()`; translated chunk functions are
   `vu1c_<key>`. Unknown upload -> `dc_vu1_stats.mpg_unknown/last_unknown_key` (program skipped, never interpreted).
-- Cross-chunk control flow: chunk function returns the next absolute pc; `dc_vu1_run` dispatches via `seg_at[pc & 0x7FF]`
+- Cross-chunk control flow: chunk function returns the next absolute pc; `dc_vu1_run` dispatches via `prog_at(pc)` (the list of loaded chunks, last one first)
   (11-bit micro PC; JR targets and TPC masked the same way, VU0 uses 9 bits). An upload overlapping a loaded chunk
   invalidates that whole chunk.
 - EE view (dc_vumem.h): 0x1100C000-0x1100FFFF IS `dc_vu1.mem`, 0x11004000-0x11004FFF IS `dc_vu0_data` (one copy;
@@ -371,6 +371,16 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
   goes to `dc_vu1_vif1_run` as before. A whole A+D packet is written at the head of `dc_gs_gif_stream`, before the GIF parser's frame is built.
 - `put_const` changes `dc_vu1_kgen` only when a value changed (218-220, 730-731, 1008-1023: since hw-lit the environment map at 1008-1011 counts, an init no longer renews what `dc_strip.c` keeps of it). MSCAL 0 with the inputs of the last init (496-499, 506-511, 220.x; `dc_vu1n_init_same`)
   keeps the generation, and with it what the kernels and strips derived from the constants. VF16-18 and VF24-27 are loaded every time.
+- Uploads and inits (hw-top 2026-12-23, step 1a / 1b of docs/DIRECT_DRAW.md). An upload packet inside the game's image is known by its address (`dc_vu1_prog`): its words
+  are hashed once, later neither they nor its header are read (program data of the image is never written; stats builds hash every time and print "program words changed",
+  must stay 0). The loaded chunks are a list of at most 32 (`pm`), an upload takes out whole every chunk it touches. The 16 KiB word cache and the 2048-entry map are gone.
+- MSCAL 0 of a program the strips draw is noted (`note_init`): TOP, ITOP, TPC, mem[221] and the PRMODE write are done, the registers are not. PRMODE unchanged leaves an open
+  strip batch open. The strips take their constants from VU memory (`rows`, `lights`); a batch handler, a translated program or an EE read of VU memory first runs the init
+  (`note_run`). A constant changed since the last init sets `dc_vu1_cnew`: the strips decline, and the
+  init, when its registers are asked for then, runs on the old values (`nu`: `put_const` keeps what it overwrites, 32 quadwords, more: the init runs first; every other
+  writer runs it first). So a program drawn on without a new init has what the PS2 had. tests/vu1/note_eq.sh (host): registers, memory, VIF1 state, PRMODE and batches equal
+  to an init run at once, also with constants changed in between and inits that are not noted; `rows` / `lights` equal to the registers' values; the chunk list equal to a
+  2048-entry map; no program reads a register of an init before its own (all 184, their batches on random data; skinned ones: the init only); 13 broken copies, each caught.
 - tests/dma/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
 
 ### VIF1 packet path and VU1 dispatch (2026-12-14, i19, after i12; all exact)
@@ -387,9 +397,6 @@ start_program 0.4), for ~2,200 VIF1 DMA packets, ~1,100-2,800 VU1 runs and ~5,00
 - dc_vu1_run: the native kernel by one cached pointer per program (`nat_fn`; was index, weak-symbol test and table
   entry per run); ctx_check compares the run's context id with the previous run's and scans only on a change (was a
   thd_get_current call and a scan of up to 8 ids per run; the same VU1CTX lines).
-- mpg: an upload of a program already mapped at its address (key, address and size match, its first micro address
-  maps to it) returns after the hash: a program's seg_at mapping is all or nothing, so the invalidate-and-map loops
-  would rewrite the same entries.
 - dc_vu1_report calls dc_vu1n_bf_report through a weak reference: dc_vu1.c links alone again (vif1run_eq, unpack_eq).
 UNPACK copies, left as they are: the hot formats are at or near the SH-4 minimum already (V4-32 `qcopy` 5.5
 instructions per qword, V3-32 FMOV.D pairs, V2-16 9 per element, V4-8 13; gcc emits no post-increment loads, an
@@ -399,9 +406,7 @@ flycast (no cache model), a real-hardware-only line-fill saving.
 Tests (host): tests/vu1/vif1run_eq.c mode 2 (the packet entry: modes 0 / 1 / 2 of old and new identical, 77,581
 lines); unpack_eq 200,000 lines identical; meshrun -N identical (GIF 1,642,848 B); tests/vu1/vif1run_mesh.c (new: the
 corpus through vmc_kick with the natives, per code and through dc_vu1_vif1_run, old and new: identical GIF / VU1
-memory / counters per mesh, 2 rounds); tests/vu1/mpg_eq.c (new: the corpus' MPG uploads in random order with repeats
-and unknown uploads, seg_at hashed after each, 20,000 uploads identical; mutants without the seg_at test / counting
-the fast path differ). Mutants caught: STCYCL test without WL, MSCNT not counted (vif1run_eq); MSCNT from the
+memory / counters per mesh, 2 rounds); uploads: now tests/vu1/note_eq.c. Mutants caught: STCYCL test without WL, MSCNT not counted (vif1run_eq); MSCNT from the
 immediate instead of TPC (vif1run_mesh: 114 meshes x 2 rounds, 3,964 VU1 runs, 3,736 native, GIF 203,374 qw).
 
 ### Stream-direct batches (2026-12-14, SD; src/platform/dc_sd.h, dc_sd.c, dc_sd_sh4.c)
@@ -2058,7 +2063,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   x y and 1 / w of the two are the same words.  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
   only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
   test or no depth write (`gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  All that is asked before the first layer is drawn (hw-sil; a second layer refused
-  later had its first one drawn twice; "first layers without a second" on the strips: line must stay 0; `stripbreak.sh q` / `late`).  `layer` writes VF1-4, 9-12, 16-18, so it moves dc_vu1_kgen (`dc_vu1n_init_same`).  A batch of which only the first
+  later had its first one drawn twice; "first layers without a second" on the strips: line must stay 0; `stripbreak.sh q` / `late`).  A batch of which only the first
   layer was taken is drawn again whole by the program.  The rest of the family (3644da0e, 82b9cf29: uv from the position / from uv) is not done.
   Stripbench corpus: `mesh_corpus.py --state 3` (the second layer's alpha cap bites, the first one's does not; `stripbreak.sh cap2`); per vertex, both layers: about 500 cycles.
 - Runner `dc_strip_run` / `dc_skin_run` (called by dc_nnmesh_run / nm_skin for a program's second and later runs): the rows, uv, fog, lights are
@@ -2277,11 +2282,6 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   the command dispatch's three blocks), and after a taken batch the tail peek is inline for its usual answers (the
   next code a STCYCL 4/4, or none: tail_peek would keep the tail) instead of a call per ncf batch.  Same order of
   effects: STCYCL 4/4 is a command < 0x60 that the old chain reached only at its STCYCL case.
-- mpg (dc_vu1.c; b196p DR 1.5 ms per frame): the key of a re-upload without the hash.  `hash_chunk` is a serial FNV
-  with a multiply per word (fcost 11 cycles per word); the last 8 uploads (source pointer, address, size, key, words:
-  one MPG code is at most 512 words) are kept, and an upload with the same source, address and size whose words equal
-  the kept ones has the kept key (the hash's inputs are equal), compared 16 words per branch: 53 cycles per 16 words.
-  New words from a kept source: hashed, the entry follows.  16 KiB .bss (docs/MEMORY_FIT.md).
 - `dc_vu1_fp_same` inline (dc_vu1.h): the run state it reads (`dc_vu1_in_run`, `dc_vu1_run_fpscr`, set by dc_vu1_run /
   sd_run as before) exported, no call: ta_iv_fuse's fold path fcost 308 -> 300 cycles plus the call, fuse_begin
   133 -> 121 plus the call.  `dc_sd_stats` counters (dc_sd.c, dc_vu1_native2.c) under DC_STAT: NOSTATS (dist) builds

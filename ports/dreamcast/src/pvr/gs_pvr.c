@@ -3711,6 +3711,14 @@ static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc)
 /* First the commonest packet: an A+D tag without PRE, whole inside the packet and mostly all of it (a material's registers, the fog
  * colour, TEXFLUSH; an upload's header): gif_front's step for it without its frame. The rest of an IMAGE tag's data
  * goes to xfer_feed from here too. Anything else, and whatever follows, goes on as before. */
+/* A PRMODE write alone (dc_vu1.c note_init), as a packet of it: the same value again changes nothing, and an open strip batch goes on.  0: inside a GIF tag */
+int gs_pvr_prmode(const uint32_t v) {
+    if (gif.left) return 0;
+    if (gs.prmode == (v & 0x7FF)) return 1;
+    VU_SCLOSE();
+    SETR(gs.prmode, v & 0x7FF); gif.ri = 0;
+    return 1;
+}
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     VU_SCLOSE();
     if (!qwc) return;

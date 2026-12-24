@@ -56,6 +56,8 @@ int  dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
  * quadwords; returns what it was, DC_PKT_NO: another packet, nothing done. The caller counts. */
 enum { DC_PKT_NO, DC_PKT_CONST, DC_PKT_INIT, DC_PKT_MASK };
 uint32_t dc_vu1_packet(const uint32_t *w, uint32_t qwc, uint32_t *cl, uint32_t *wl);
+/* The packet that is a program's upload: taken by its address once it is known; 0: another packet, nothing done */
+uint32_t dc_vu1_prog(const uint32_t *w, uint32_t qwc);
 /* The data of an UNPACK V4-32 of qwc quadwords whose code ended the DMA tag; 0: not taken (MODE set, STCYCL, past the memory's end) */
 uint32_t dc_vu1_tag_unpack(uint32_t code, const uint32_t *w, uint32_t qwc);
 /* VIF1: every complete code (+ payload) of w[0..nwords) as vif_stream's per-code path would handle it; returns the words
@@ -210,6 +212,14 @@ extern uint32_t dc_vu1_kgen;
 /* dc_vu1_native.c: 1: the init `kind` ran last with these inputs and what it set is untouched; init_new: it has run (new generation) */
 int dc_vu1n_init_same(const dc_vq_t *m, int kind, uint32_t z);
 void dc_vu1n_init_new(void);
+/* Inits that may be noted (dc_vu1.c note_init): the kind of this program's init, -1: not one; init_regs: its registers from the constants as they are, no XGKICK */
+int dc_vu1n_init_kind(uint32_t key) __attribute__((weak));
+void dc_vu1n_init_regs(dc_vu1_t *v, int kind) __attribute__((weak));
+int dc_vu1n_nc_init(dc_vu1_t *v) __attribute__((weak));
+extern int dc_vu1n_nokick;
+extern uint32_t dc_vu1_noted;            /* != 0: the running program's init is noted, its registers are not set: take the constants */
+extern uint32_t dc_vu1_mgen;             /* bumped when 496-503 (material colours) change: not in dc_vu1_kgen */
+extern uint32_t dc_vu1_cnew;             /* != 0: a constant changed since the last init: the registers have the old one */
 /* Lazy register tail: a native kernel may leave the registers its batch ends with (never TPC) unwritten and set
  * dc_vu1_tail to the function that writes them from state it kept plus VU memory.  dc_vu1_sync() runs and clears it
  * (in the VU FPSCR); dc_vu1.c calls it before anything else can read or write VU1 registers or VU memory

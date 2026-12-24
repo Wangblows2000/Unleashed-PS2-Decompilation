@@ -44,14 +44,41 @@ uint32_t dc_vu1_kgen;
 void (*dc_vu1_tail)(dc_vu1_t *v);
 static void tail_run(void);
 #define TAIL_SYNC() do { if (__builtin_expect(dc_vu1_tail != 0, 0)) tail_run(); } while (0)
-void dc_vu1_sync(void) { TAIL_SYNC(); }
+/* A program's init, noted instead of run (dc_vu1_packet): what it sets are registers made from the constants, and the strips (dc_strip.c) take the constants themselves.
+ * dc_vu1_noted: its kind + 1 (dc_vu1_native.c dc_vu1n_init_regs).  Whoever reads registers calls note_run first.  dc_vu1_cnew: a constant changed since the
+ * last init: memory no longer has what the registers have (dc_strip.c rows). */
+uint32_t dc_vu1_noted, dc_vu1_cnew;
+static uint32_t note_lost;                             /* asked for after its constants had changed, with no new init */
+/* the constants a noted init read and that were written since: old values, oldest first (put_const); note_run runs the init on them */
+#define NOTE_UNDO 32
+static struct { uint32_t n, a[NOTE_UNDO]; dc_vq_t q[NOTE_UNDO]; } nu;
+static void note_run(void);
+#define NOTE_SYNC() do { if (__builtin_expect(dc_vu1_noted != 0, 0)) note_run(); } while (0)
+/* what an UNPACK to [addr, last] renews: 218-220, 506-511, 730-731, 1008-: constants of every program; 496-503: the material's colours, which only the lit
+ * strips read (and the inits, dc_vu1n_init_same): a generation of their own.  (504-505: the PRMODE packet) */
+uint32_t dc_vu1_mgen;
+static inline __attribute__((always_inline)) void const_new(void) { dc_vu1_kgen++; dc_vu1_cnew = 1; }
+static inline __attribute__((always_inline)) uint32_t kc_hit(const uint32_t addr, const uint32_t last) {
+    return last >= 218 && (addr <= 220 || (addr <= 511 && last >= 496) || (addr <= 731 && last >= 730) || last >= 1008);
+}
+static inline __attribute__((always_inline)) void kc_gen(const uint32_t addr, const uint32_t last) {
+    if (last < 218) return;
+    if (addr <= 220 || (addr <= 511 && last >= 506) || (addr <= 731 && last >= 730) || last >= 1008) const_new();
+    if (addr <= 503 && last >= 496) { dc_vu1_mgen++; dc_vu1_cnew = 1; }
+}
+/* before an UNPACK's writes: a noted init has read what they replace */
+static inline __attribute__((always_inline)) void kc_new(const uint32_t addr, const uint32_t last) {
+    if (kc_hit(addr, last)) NOTE_SYNC();
+    kc_gen(addr, last);
+}
+void dc_vu1_sync(void) { TAIL_SYNC(); NOTE_SYNC(); }
 uint32_t *dc_vu_ee_ptr(uint32_t ea) {
     uint32_t o = ea & 0xFFFCu;
     switch (o >> 12) {
     case 0x0: return micro_word(o);
     case 0x4: return &dc_vu0_data[0].u[0] + ((o & 0xFFF) >> 2);
     case 0x8: case 0x9: case 0xA: case 0xB: return micro_word(0x1000u + (o & 0x3FFF));
-    case 0xC: case 0xD: case 0xE: case 0xF: TAIL_SYNC(); dc_vu1_kgen++; return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
+    case 0xC: case 0xD: case 0xE: case 0xF: dc_vu1_sync(); const_new(); dc_vu1_mgen++; return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
     default: return NULL;
     }
 }
@@ -70,8 +97,20 @@ static void vif_cyc(void) {                           /* after STCYCL / STMOD / 
     vif.fast = !vif.mode && cl >= wl && (cl == wl || wl == 1);
     vif.st = cl == wl ? 1 : cl;
 }
-static uint16_t seg_at[2048];                         /* micro addr -> index into dc_vu1_progs, 0xFFFF = none */
+/* The programs in micro memory (2048 instructions), the last uploaded first: index into dc_vu1_progs, its range.  Ranges never overlap: an
+ * upload takes out whole every program it touches.  The library's four chunks and one or two of the current program are all there is in play. */
 #define SEG_NONE 0xFFFFu
+#define PM_MAX 32
+static struct { uint16_t a, n, idx, z; } pm[PM_MAX];
+static uint32_t pm_n;
+static __attribute__((noinline)) uint32_t prog_at_far(const uint32_t pc) {
+    for (uint32_t i = 1; i < pm_n; i++) if (((pc - pm[i].a) & 0x7FF) < pm[i].n) return pm[i].idx;
+    return SEG_NONE;
+}
+static inline __attribute__((always_inline)) uint32_t prog_at(const uint32_t pc) {
+    if (__builtin_expect(((pc - pm[0].a) & 0x7FF) < pm[0].n, 1)) return pm[0].idx;      /* (none: n = 0) */
+    return prog_at_far(pc);
+}
 
 int dc_vu1_native_on = 1;
 int dc_vu1_ta_on = 1;
@@ -95,7 +134,7 @@ static vu1_pp_t *pp_slot(uint32_t s) {
 #define PROF_T0() uint64_t pt0_ = timer_ns_gettime64()
 #define PROF_ADD(k) (dc_vu1_prof_ns[k] += timer_ns_gettime64() - pt0_)
 #define PROF_ADDG() do { const uint64_t d_ = timer_ns_gettime64() - pt0_; dc_vu1_prof_ns[3] += d_; pp_cur->ns_gif += d_; } while (0)
-#define PROF_RUN0(pc) const uint64_t prun_ = timer_ns_gettime64(); pp_cur = pp_slot(seg_at[(pc) & 0x7FF]); pp_cur->runs++
+#define PROF_RUN0(pc) const uint64_t prun_ = timer_ns_gettime64(); pp_cur = pp_slot(prog_at(pc)); pp_cur->runs++
 #define PROF_RUN1() (pp_cur->ns += timer_ns_gettime64() - prun_)
 #define PROF_NAT(r) do { if ((r) < 0) pp_cur->native++; else if ((r) > 0) pp_cur->fallback++; } while (0)
 #else
@@ -134,7 +173,7 @@ void dc_vu1_init(void) {
     memset(&vif, 0, sizeof(vif));
     vif.cl = vif.wl = 1;
     vif_cyc();
-    memset(seg_at, 0xFF, sizeof(seg_at));
+    memset(pm, 0, sizeof pm); pm_n = 0; dc_vu1_noted = 0;
     dc_vu1.vf[0][3] = 1.0f;
     dc_vu1_kgen++;
 }
@@ -154,78 +193,37 @@ static uint32_t hash_chunk(uint32_t addr, const uint32_t *w, uint32_t nwords) {
     for (uint32_t i = 0; i < nwords; i++) h = (h ^ w[i]) * 0x01000193u;
     return h;
 }
-static void seg_clear_chunk(int idx) {
-    const dc_vu1_prog_t *p = &dc_vu1_progs[idx];
-    for (uint32_t k = 0; k < p->num; k++) { uint32_t a = (p->addr + k) & 0x7FF; if (seg_at[a] == idx) seg_at[a] = SEG_NONE; }
+/* program idx (-1: words without a translation) at [a, a + n): whatever the range touches goes */
+static void pm_map(const int idx, const uint32_t a, const uint32_t n) {
+    uint32_t k = 0;
+    for (uint32_t i = 0; i < pm_n; i++) if (((pm[i].a - a) & 0x7FF) >= n && ((a - pm[i].a) & 0x7FF) >= pm[i].n) pm[k++] = pm[i];
+    pm_n = k;
+    if (idx < 0) { if (!k) pm[0].n = 0; return; }
+    if (k == PM_MAX) k = PM_MAX - 1;                              /* (not reached: docs/DIRECT_DRAW.md) */
+    memmove(&pm[1], &pm[0], k * sizeof pm[0]);
+    pm[0].a = (uint16_t)(a & 0x7FF); pm[0].n = (uint16_t)n; pm[0].idx = (uint16_t)idx;
+    pm_n = k + 1;
 }
-/* program idx, whose range is [addr, addr + n), is mapped there: an upload of it leaves seg_at as it is (mpg's
- * invalidate-then-map loops would clear and rewrite the same entries).  One entry tells: a program's mapping is all or
- * nothing (only mpg maps a whole range, and it first clears every program the upload touches, whole: seg_clear_chunk;
- * dc_vu1_init clears all) */
-static inline int mapped_whole(int idx, uint32_t addr, uint32_t n) {
-    const dc_vu1_prog_t *p = &dc_vu1_progs[idx];
-    return !((p->addr ^ addr) & 0x7FF) && p->num == n && n && seg_at[addr & 0x7FF] == idx;
-}
-/* mpg's key on a re-upload without the hash (b196p DR: mpg 1.5 ms per frame, a serial multiply per word): the last
- * MPG_CN uploads' words, each at most 512 (one MPG code: NUM <= 256 instructions); an upload from the same source with
- * the same address, size and words has the same key.  16 KiB of .bss (docs/MEMORY_FIT.md) */
-#define MPG_CN 8
-extern volatile uint32_t dc_dma_chain_serial __attribute__((weak));   /* dc_ps2hw.c "transfer serial" */
-#define MPG_CW 512
-static uint32_t mpg_cw[MPG_CN][MPG_CW];
-static struct { const uint32_t *w; uint32_t addr, nwords, key, ser; } mpg_c[MPG_CN];   /* ser: the kick that compared it last */
-static uint32_t mpg_cnext;
-static inline __attribute__((always_inline)) int words_eq(const uint32_t *a, const uint32_t *b, uint32_t n) {
-    uint32_t x = 0;                                   /* 16 words a branch (flycast: a block per branch) */
-    for (; n >= 16; n -= 16, a += 16, b += 16) {
-#define WX(i) (a[i] ^ b[i])
-        x = ((WX(0) | WX(1)) | (WX(2) | WX(3))) | ((WX(4) | WX(5)) | (WX(6) | WX(7)))
-            | ((WX(8) | WX(9)) | (WX(10) | WX(11))) | ((WX(12) | WX(13)) | (WX(14) | WX(15)));
-#undef WX
-        if (x) return 0;
-    }
-    for (; n; n--) x |= *a++ ^ *b++;
-    return !x;
-}
-static uint32_t mpg_key(uint32_t addr, const uint32_t *w, uint32_t nwords) {
-    /* the kick (EE memory does not change in it), 0: none, or a source outside EE memory (the walker's staging buffer) */
-    const uint32_t ser = &dc_dma_chain_serial && (uintptr_t)w < 0x02000000u ? dc_dma_chain_serial : 0;
-    for (uint32_t j = 0; j < MPG_CN; j++)
-        if (mpg_c[j].w == w && mpg_c[j].addr == addr && mpg_c[j].nwords == nwords) {
-            if (ser && mpg_c[j].ser == ser) return mpg_c[j].key;
-            mpg_c[j].ser = ser;
-            if (words_eq(w, mpg_cw[j], nwords)) return mpg_c[j].key;
-            const uint32_t key = hash_chunk(addr, w, nwords);  /* the same source with new words: the entry follows */
-            memcpy(mpg_cw[j], w, 4 * nwords); mpg_c[j].key = key;
-            return key;
-        }
-    const uint32_t key = hash_chunk(addr, w, nwords);
-    if (nwords <= MPG_CW) {
-        const uint32_t j = mpg_cnext++ % MPG_CN;
-        memcpy(mpg_cw[j], w, 4 * nwords);
-        mpg_c[j].w = w; mpg_c[j].addr = addr; mpg_c[j].nwords = nwords; mpg_c[j].key = key; mpg_c[j].ser = ser;
-    }
-    return key;
-}
-static void mpg(uint32_t imm, const uint32_t *w, uint32_t nwords) {
-    uint32_t n = nwords / 2, addr = imm & 0xFFFF;
-    DC_STAT(dc_vu1_stats.mpg++);
-    const uint32_t key = mpg_key(addr, w, nwords);
-    int idx = find_prog(key);
-    if (idx >= 0 && mapped_whole(idx, addr, n)) return;   /* the re-upload (integration19: g75 DR ~330 MPG/s, 0.3 ms/f
-                                                           * of clear + remap loops) */
-    for (uint32_t k = 0; k < n; k++) {                /* invalidate every translated chunk this upload overwrites */
-        uint16_t s = seg_at[(addr + k) & 0x7FF];
-        if (s != SEG_NONE) seg_clear_chunk(s);
-    }
+/* An upload's program by its address: the game uploads from its image, whose program data nothing writes, so the words are hashed the first time an
+ * address is met.  Words from elsewhere (a packet cut by the DMA walk, tests) are hashed each time. */
+#define PK_N 64
+static struct { const uint32_t *w; uint32_t at; int idx; } pk[PK_N];
+static struct { const uint32_t *w; uint32_t qwc; uint16_t idx, a, n, z; } pq[PK_N];   /* whole packets, by theirs: not even the header is read */
+#ifndef DC_NOSTATS
+static uint32_t pk_bad;                               /* words under a known address that were not the ones hashed there: must stay 0 */
+#endif
+static inline int pk_image(const uint32_t *w) { return (uintptr_t)w - 0x000D0000u < 0x007A2C00u; }
+static __attribute__((noinline)) int pk_miss(const uint32_t addr, const uint32_t *w, const uint32_t n) {
+    const uint32_t key = hash_chunk(addr, w, 2 * n);
+    const int idx = find_prog(key);
     if (idx < 0) {
         dc_vu1_stats.mpg_unknown++; dc_vu1_stats.last_unknown_key = key;
 #ifndef DC_VU1_NO_TRACE
-        if (dc_vu1_stats.mpg_unknown <= 16)
-            printf("VU1MPG unknown key %08lx addr %u n %u (no translation)\n", (unsigned long)dc_vu1_stats.last_unknown_key, (unsigned)addr, (unsigned)n);
+        if (dc_vu1_stats.mpg_unknown <= 16) printf("VU1MPG unknown key %08lx addr %u n %u (no translation)\n", (unsigned long)key, (unsigned)addr, (unsigned)n);
 #endif
-        return;
+        return idx;
     }
+    if (pk_image(w)) { const uint32_t j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1); pk[j].w = w; pk[j].at = addr | n << 16; pk[j].idx = idx; }
 #ifndef DC_VU1_NO_TRACE
     static uint8_t up_seen[DC_VU1_MAXPROG];         /* first upload of each program: the loaded set (hot/cold split) */
     if (idx < DC_VU1_MAXPROG && !up_seen[idx]) {
@@ -233,7 +231,36 @@ static void mpg(uint32_t imm, const uint32_t *w, uint32_t nwords) {
         printf("VU1MPG vu1c_%08lx addr %u n %u (mpg %u)\n", (unsigned long)dc_vu1_progs[idx].key, (unsigned)addr, (unsigned)n, dc_vu1_stats.mpg);
     }
 #endif
-    for (uint32_t k = 0; k < n; k++) seg_at[(addr + k) & 0x7FF] = (uint16_t)idx;
+    return idx;
+}
+static void mpg(uint32_t imm, const uint32_t *w, uint32_t nwords) {
+    const uint32_t n = nwords / 2, addr = imm & 0xFFFF, j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1);
+    DC_STAT(dc_vu1_stats.mpg++);
+    const int idx = (pk[j].w == w) & (pk[j].at == (addr | n << 16)) & (n != 0) ? pk[j].idx : pk_miss(addr, w, n);
+    if (idx >= 0 && pm[0].idx == idx && pm[0].n == n) return;     /* there already, in front */
+    if (n) pm_map(idx, addr, n);
+}
+/* a packet that is one program's upload (three NOPs, MPG, its words, NOPs to the quadword); 0: another packet, nothing done */
+static __attribute__((noinline)) uint32_t prog_first(const uint32_t *w, const uint32_t qwc) {
+    const uint32_t d = w[3], n = d >> 16 & 0xFF ? d >> 16 & 0xFF : 256, k = 4 + 2 * n, e = 4 * qwc;
+    uint32_t x = (w[0] | w[1] | w[2]) | (d >> 24 ^ 0x4A) | (uint32_t)(k > e) | (uint32_t)(e - k > 3);
+    for (uint32_t i = k; !x && i < e; i++) x = w[i];
+    if (x) return 0;
+    TAIL_SYNC();
+    mpg(d & 0xFFFF, w + 4, 2 * n);
+    if (pk_image(w) && pm_n && pm[0].n == n && pm[0].a == (d & 0x7FF)) {
+        const uint32_t j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1);
+        pq[j].w = w; pq[j].qwc = qwc; pq[j].idx = pm[0].idx; pq[j].a = pm[0].a; pq[j].n = (uint16_t)n;
+    }
+    return 1;
+}
+uint32_t dc_vu1_prog(const uint32_t *w, const uint32_t qwc) {
+    const uint32_t j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1);
+    if ((pq[j].w != w) | (pq[j].qwc != qwc)) return w[3] >> 24 == 0x4A ? prog_first(w, qwc) : 0;
+    DC_STAT(dc_vu1_stats.mpg++; pk_bad += hash_chunk(w[3] & 0xFFFF, w + 4, 2 * pq[j].n) != dc_vu1_progs[pq[j].idx].key);
+    TAIL_SYNC();
+    if ((pm[0].idx != pq[j].idx) | (pm[0].n == 0)) pm_map(pq[j].idx, pq[j].a, pq[j].n);
+    return 1;
 }
 
 /* ---------------------------------------------------------------- execution */
@@ -304,6 +331,7 @@ static inline void ctx_check(void) {}
 
 void dc_vu1_run(uint32_t pc) {
     SP_T(t10);
+    if (pc) NOTE_SYNC(); else dc_vu1_noted = dc_vu1_cnew = 0;     /* (0: another init, which sets what its program reads) */
     DC_STAT(dc_vu1_stats.runs++);
     PROF_RUN0(pc);
     ctx_check();
@@ -312,7 +340,7 @@ void dc_vu1_run(uint32_t pc) {
     int tr = 0;                                       /* a translated chunk ran: bump dc_vu1_kgen before the next kernel / at the end */
     for (int guard = 0; guard < 1000000; guard++) {
         pc &= 0x7FF;                                  /* 11-bit micro PC (16 KiB micro memory) */
-        uint16_t s = seg_at[pc];
+        uint16_t s = (uint16_t)prog_at(pc);
         dc_vu1_cur_prog = s;
         if (s == SEG_NONE) { dc_vu1_stats.dispatch_miss++; dc_vu1_stats.last_miss_key = 0; dc_vu1_stats.last_miss_pc = pc; break; }
         if (s < DC_VU1_MAXPROG && !dc_vu1_prog_calls[s]++) {   /* first call: the reached-program log (hot/cold code split) */
@@ -359,6 +387,7 @@ void dc_vu1_run(uint32_t pc) {
 
 static inline __attribute__((always_inline)) void start_program(uint32_t pc) {   /* MSCAL/MSCNT/MSCALF: latch TOP/ITOP,
                                                                                    * flip the double buffer */
+    if (pc) NOTE_SYNC();                              /* (before TOP: the registers are those of the batches so far) */
     dc_vu1.tops = vif.tops_cur;
     dc_vu1.itop = vif.itops;
     vif.dbf ^= 1;
@@ -599,7 +628,7 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
         /* last qword written: addr + (n1 / wl) * cl + n1 % wl (CL > WL) <= addr + n1 * cl; else addr + n1 (no division;
          * a wrap past 1023 counts as reaching 1008) */
         const uint32_t n1 = (num ? num : 256) - 1, last = addr + (cl > wl ? n1 * cl : n1);
-        if (last >= 218 && (addr <= 220 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
+        kc_new(addr, last);
     }
     if (!num) num = 256;
     DC_STAT(dc_vu1_stats.unpack++);
@@ -766,7 +795,7 @@ static inline __attribute__((always_inline)) void unpack_fast(const uint32_t imm
                                                              const uint32_t vn, const uint32_t addr, const uint32_t st, const uint32_t last) {
     PROF_T0();
     SP_T(t12);
-    if (last >= 218 && (addr <= 220 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
+    kc_new(addr, last);
     DC_STAT(dc_vu1_stats.unpack++);
     uint32_t *q = dc_vu1.mem[addr].u;
     const uint32_t *w = data, sw = 4 * st;
@@ -928,6 +957,7 @@ static __attribute__((noinline)) uint32_t vif1_one(const uint32_t *w, const uint
 #include "dc_sd.h"
 #include "dc_nnmesh.h"
 #include "dc_strip.h"
+int gs_pvr_prmode(uint32_t v) __attribute__((weak));     /* gs_pvr.c */
 static uint32_t nm_tmp[13 + 12 * DC_NM1_VMAX] __attribute__((aligned(32)));   /* a strip record batch in the old path's form: codes or streams */
 /* dc_vu1_progs index -> SD handler, looked up on the program's first match (sd_idx 1 once looked up) */
 static dc_sd_fn sd_fn[DC_VU1_MAXPROG];
@@ -1159,6 +1189,7 @@ static inline __attribute__((always_inline)) int sd_run_fp(sd_m_t *const m, cons
             if (fp != fpv) (void)fpscr_enter();
         }
     }
+    NOTE_SYNC();
     const uint32_t t0 = dc_vu1.tops, i0 = dc_vu1.itop;                 /* (a tail writes neither) */
     m->b.pc = dc_vu1.tpc & 0x7FF;
     dc_vu1.tops = m->b.top; dc_vu1.itop = vif.itops;                  /* MSCNT: start_program (the kernel reads TOPS) */
@@ -1313,7 +1344,7 @@ static __attribute__((noinline)) void nm_codes(const dc_sd_batch_t *const b, con
 }
 /* TPC's program and its handler (0: none, or its first run, which dc_vu1_run logs) */
 static inline __attribute__((always_inline)) uint32_t nm_prog(sd_m_t *const m) {
-    const uint32_t s = seg_at[dc_vu1.tpc & 0x7FF];
+    const uint32_t s = prog_at(dc_vu1.tpc);
     dc_sd_fn f = 0;
     m->fn = 0;
     if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))) && dc_vu1_prog_calls[s]) { m->fn = f; m->s = s; }
@@ -1366,7 +1397,7 @@ static void nm_skin_codes(const dc_nm1_sk_t *r, const uint32_t n, const uint32_t
 }
 /* the skinned programs with a second layer are in two parts, a batch resumes in the second: s is that one or the first, which is loaded too */
 static int nm_two(const uint32_t s, const uint32_t one) {
-    const uint32_t f = seg_at[2];
+    const uint32_t f = prog_at(2);
     return sd_rn[s] == (DC_STRIP_ENV | (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == (one ? 0x4428160bu : 0x404d6534u);
 }
 static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
@@ -1406,17 +1437,15 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
     }
     return nwords;
 }
-uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
+/* the packet from batch t on, its records at p */
+static __attribute__((noinline)) uint32_t nm_rest(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t, const uint32_t *p, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
-    if (h->fmt & DC_NM1_SKIN) { const nm_ctx_t y = { vifcnt, ubytes, mbytes, cl, wl }; return nm_skin(w, nwords, &y); }
-    const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const te = t + h->nb;
-    const uint32_t *p = (const uint32_t *)te;
+    const dc_nnmesh_pk_t *const te = (const dc_nnmesh_pk_t *)(h + 1) + h->nb;
     const uint32_t rec = h->fmt & (DC_NM1_TA | DC_NM1_LIT), lit = h->fmt & DC_NM1_LIT, fmt = h->fmt & DC_NM1_FMT, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
     const nm_ctx_t x = { vifcnt, ubytes, mbytes, cl, wl };
     sd_m_t m;
     uint32_t *const raw = nm_tmp;              /* a batch's records as streams, for the handlers */
     uint32_t ls = ~0u, sm = 0, nt = 0, nc = 0;       /* nt - nc: taken batches of program m.s not yet counted */
-    DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     dc_sd_bound.grid = h->grid;
     m.fn = 0; m.s = 0; m.b.fmt = fmt;
     const uint32_t rfmt = on & (uint32_t)((fmt == (DC_SD_UV16 | DC_SD_COL_USN)) | (lit != 0));
@@ -1425,7 +1454,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     /* the taken batches' VU1 counters once per packet, dc_vu1_prog_calls before anything that may read it */
 #define NM_TCOUNT() do { dc_vu1_prog_calls[m.s] += nt - nc; nc = nt; } while (0)
     for (; t < te; t++) {
-        const uint32_t n = t->ns >> 26, starts = t->ns & 0x3FFFFFFu, top = vif.tops_cur, hi = top + 1 + 3 * n, s = seg_at[dc_vu1.tpc & 0x7FF];
+        const uint32_t n = t->ns >> 26, starts = t->ns & 0x3FFFFFFu, top = vif.tops_cur, hi = top + 1 + 3 * n, s = prog_at(dc_vu1.tpc);
         const uint32_t *const hd = nm_ht[n], cw = (fmt & DC_SD_SHAPE_L) ? nm_colw(n, fmt) : n;
         const uint32_t fp = sd_fpscr(), fpv = fp | 1u | (1u << 18);
         const uint32_t cond = (uint32_t)(hi <= 1023) & !sd_kc(top, hi) & on;
@@ -1482,27 +1511,126 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     DC_STAT(vifcnt[0x01] += 2 * nt; vifcnt[0x60] += 4 * nt; vifcnt[0x17] += nt; *ubytes += 4 * nwords);
     return nwords;
 }
+uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
+    const dc_nm1_t *const h = (const dc_nm1_t *)w;
+    if (h->fmt & DC_NM1_SKIN) { const nm_ctx_t y = { vifcnt, ubytes, mbytes, cl, wl }; return nm_skin(w, nwords, &y); }
+    const dc_nnmesh_pk_t *const t = (const dc_nnmesh_pk_t *)(h + 1);
+    const uint32_t *p = (const uint32_t *)(t + h->nb), nb = h->nb, fmt = h->fmt, s = prog_at(dc_vu1.tpc), fp = sd_fpscr();
+    uint32_t c = 0;
+    DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb);
+    /* nearly every rigid mesh: its program's init is noted, the strips take all its batches */
+    if ((dc_vu1_noted != 0) & (uint32_t)(s < DC_VU1_MAXPROG) & (uint32_t)((vif.mode | vif.mask) == 0) & (uint32_t)((fmt & (DC_NM1_TA | DC_NM1_LIT)) != 0) & (uint32_t)(fp == (fp | 1u | (1u << 18)))) {
+        const uint32_t rn = sd_rn[s], fam = !(fmt & DC_NM1_LIT) ? 0 : fmt & DC_SD_N16 ? DC_STRIP_LIT | DC_STRIP_ITOF : DC_STRIP_LIT;
+        const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
+        if (rn && (rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam && tb[0] == vif.tops_cur) {
+            dc_vu1_cur_prog = (uint16_t)s;
+            if ((c = dc_strip_run(&dc_vu1, rn, h, t, nb, &p, tb))) {
+                dc_vu1.itop = vif.itops;
+                vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
+                vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;     /* as sd_run_fp after a batch */
+                *cl = 4; *wl = 4;
+                dc_vu1_prog_calls[s] += c;
+                DC_STAT(dc_vu1_stats.mscal += c; dc_vu1_stats.runs += c; dc_vu1_stats.native += c; dc_vu1_stats.unpack += 4 * c;
+                        vifcnt[0x01] += 2 * c; vifcnt[0x60] += 4 * c; vifcnt[0x17] += c);
+                if (c == nb) { DC_STAT(*ubytes += 4 * nwords); return nwords; }
+            }
+        }
+    }
+    return nm_rest(w, nwords, t + c, p, vifcnt, ubytes, mbytes, cl, wl);
+}
 void dc_nnmesh_report(void) {
     const dc_nnmesh_stats_t *const s = &dc_nnmesh_stats;
     printf("nnmesh: native packets %lu, batches %lu; run strip by strip %lu, strips as VIF codes %lu; sd_try calls %lu\n", (unsigned long)s->packets,
            (unsigned long)s->batches, (unsigned long)s->split, (unsigned long)s->codes, (unsigned long)dc_sd_try_calls);
 }
 #endif
-/* n quadwords to VU memory from addr, inside it: unpack_fast's V4-32 with STCYCL n/n; the constants' generation only when a
- * value changed (the game sends a mesh its light, fog and matrix again for every material) */
+/* n quadwords to VU memory from addr, inside it: unpack_fast's V4-32 with STCYCL n/n; written, and the constants' generation, only when a
+ * value changed (the game sends a mesh its light, fog and matrix again for every material); what a noted init read is kept (nu) */
 static inline __attribute__((always_inline)) void put_const(const uint32_t addr, const uint32_t *s, const uint32_t n) {
     uint32_t *d = dc_vu1.mem[addr].u, x = 0;
-    const uint32_t *const e = s + 4 * n;
+    const uint32_t *const s0 = s, *const e = s + 4 * n;
     DC_STAT(dc_vu1_stats.unpack++);
     do {
         const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
         x |= ((d[0] ^ a) | (d[1] ^ b)) | ((d[2] ^ c) | (d[3] ^ f));
+        s += 4; d += 4;
+    } while (s != e);
+    if (!x) return;
+    const uint32_t last = addr + n - 1;
+    s = s0; d = dc_vu1.mem[addr].u;
+    if (dc_vu1_noted && kc_hit(addr, last)) {
+        if (nu.n + n > NOTE_UNDO) note_run();
+        else {
+            uint32_t i = nu.n, ad = addr;
+            nu.n = i + n;
+            do {
+                nu.a[i] = ad++;
+                const uint32_t a = d[0], b = d[1], c = d[2], f = d[3];
+                uint32_t *const o = nu.q[i++].u;
+                o[0] = a; o[1] = b; o[2] = c; o[3] = f;
+                d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3];
+                s += 4; d += 4;
+            } while (s != e);
+            kc_gen(addr, last);
+            return;
+        }
+    }
+    do {
+        const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
         d[0] = a; d[1] = b; d[2] = c; d[3] = f;
         s += 4; d += 4;
     } while (s != e);
-    const uint32_t last = addr + n - 1;
-    if (x && last >= 218 && (addr <= 220 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
+    kc_gen(addr, last);
 }
+#if DC_VU1_NATIVE
+static const uint8_t note_pc[4] = { 24, 34, 33, 47 };  /* the kinds' batch entries (TPC after the init) */
+static uint8_t note_k[DC_VU1_MAXPROG];                /* 0: not looked up; 1: its init runs; kind + 2 */
+static struct { uint32_t gen, kind; } ng;             /* the generation the last noted init of `kind` stands for */
+static __attribute__((noinline)) uint32_t note_find(const uint32_t s) {
+    const int k = dc_vu1n_init_kind && dc_strip_run && gs_pvr_prmode ? dc_vu1n_init_kind(dc_vu1_progs[s].key) : -1;
+    return note_k[s] = (uint8_t)(k + 2);
+}
+/* MSCAL 0 of a program the strips draw: the PRMODE packet at 504 goes to the GS, the rest is noted.  0: not one of those, nothing done */
+static uint32_t note_init(void) {
+    const uint32_t s = prog_at(0);
+    if (s >= DC_VU1_MAXPROG || !dc_vu1_native_on || !dc_vu1_prog_calls[s]) return 0;
+    const uint32_t k = note_k[s] ? note_k[s] : note_find(s);
+    dc_vq_t *const m = dc_vu1.mem;
+    if (k < 2 || ((m[504].u[0] ^ 0x8001u) & 0xFFFFu) | ((m[504].u[1] ^ 0x10000000u) & 0xFC004000u) | (m[504].u[2] ^ 0xEu) | ((m[505].u[2] ^ 0x1Bu) & 0xFFu)) return 0;
+    if (!gs_pvr_prmode(m[505].u[0])) return 0;
+    const uint32_t kind = k - 2;
+    dc_vu1.tops = vif.tops_cur; dc_vu1.itop = vif.itops;          /* start_program */
+    vif.dbf ^= 1; vif.tops_cur = (vif.base + (vif.dbf ? vif.offset : 0)) & 0x3FF;
+    DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.xgkick++);
+    dc_vu1_prog_calls[s]++; dc_vu1_cur_prog = (uint16_t)s;
+    if (kind != 3) m[221].u[0] = kind != 2;
+    dc_vu1.tpc = note_pc[kind];          /* what is read of it without its registers */
+    if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
+    dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; nu.n = 0;
+    return 1;
+}
+static __attribute__((noinline)) void note_run(void) {
+    const uint32_t k = dc_vu1_noted - 1, pc = dc_vu1.tpc;
+    const uint32_t un = nu.n;
+    note_lost += dc_vu1_cnew;
+    dc_vu1_noted = 0; nu.n = 0;
+    for (uint32_t i = un; i--;) { const dc_vq_t t = dc_vu1.mem[nu.a[i]]; dc_vu1.mem[nu.a[i]] = nu.q[i]; nu.q[i] = t; }   /* (newest first: the oldest value stays) */
+    if (un) dc_vu1_kgen++;                                        /* (nothing kept from the present constants is taken for these, or the other way round) */
+    const uint32_t fp = fpscr_enter();
+    dc_vu1n_init_regs(&dc_vu1, (int)k);
+    fpscr_leave(fp);
+    dc_vu1.tpc = pc;
+    if (pc != note_pc[k] && k != 3) {                             /* batches ran since: what dc_strip_run and dc_skin_run leave */
+        memcpy(dc_vu1.vf[16], &dc_vu1.mem[506], 16);
+        dc_vu1.vi[6] = 506; dc_vu1.vi[7] = dc_vu1.tops & 0xFFFF; dc_vu1.i = 255.0f;
+    }
+    for (uint32_t i = 0; i < un; i++) dc_vu1.mem[nu.a[i]] = nu.q[i];     /* the present ones again */
+    if (un) dc_vu1_kgen++;
+}
+#else
+static inline uint32_t note_init(void) { return 0; }
+static void note_run(void) { dc_vu1_noted = 0; }
+#endif
 uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
     const uint32_t a = w[0], b = w[1], c = w[2], d = w[3];
     if (a == 0x01000404u) {                           /* STCYCL 4/4, NOP, NOP, UNPACK V4-32 of the rest */
@@ -1517,7 +1645,7 @@ uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint
     if ((((a ^ 0x03000000u) | (b ^ 0x02000000u) | (c ^ 0x14000000u)) & 0xFF000000u) == 0) {   /* BASE, OFFSET, MSCAL, NOP */
         TAIL_SYNC();
         vif.base = vif.tops_cur = a & 0x3FF; vif.offset = b & 0x3FF; vif.dbf = 0;
-        start_program(c & 0xFFFF);
+        if ((c & 0xFFFF) || !note_init()) start_program(c & 0xFFFF);
         return DC_PKT_INIT;
     }
     if (a >> 24 != 0x20 || c) return DC_PKT_NO;       /* STMASK, NOP, NOP */
@@ -1544,7 +1672,7 @@ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, u
         if ((code & 0x7F00FFFFu) == 0x01000404u) {                     /* STCYCL 4/4 (tested first): a stream-direct batch? */
             /* one branch for native on, TPC's program index and its handler (the table read at index 0 when the
              * index is out of range); the rare case: no handler yet (sd_find) or native off */
-            const uint32_t s = seg_at[dc_vu1.tpc & 0x7FF];
+            const uint32_t s = prog_at(dc_vu1.tpc);
             uint32_t in = (uint32_t)(s < DC_VU1_MAXPROG);
             SD_OPAQUE(in);
             dc_sd_fn f = sd_fn[s & -in];
@@ -1609,6 +1737,7 @@ void dc_vu1_report(void) {
            " libcull %u bf %u (%u tris) | TA tris %u adc %u\n",
            s->runs, s->native, s->native_fallback, s->native_lib, s->lib_clip, s->ta_direct, s->xgkick, s->unpack, s->mscal,
            s->dispatch_miss, s->progs_used, s->native_cull, s->cull_lib, s->cull_bf, s->cull_bf_tris, s->ta_tris, s->ta_adc);
+    DC_STAT(printf("VU1 noted inits: registers asked for after a constant had changed %u | program words changed %u | in micro memory %u\n", (unsigned)note_lost, (unsigned)pk_bad, (unsigned)pm_n));
 #if DC_VU1_NATIVE
     if (dc_vu1n_bf_report) dc_vu1n_bf_report();    /* weak here: dc_vu1.c alone (tests/vu1 vif1run_eq, unpack_eq) links */
     if (dc_sd_report) dc_sd_report();

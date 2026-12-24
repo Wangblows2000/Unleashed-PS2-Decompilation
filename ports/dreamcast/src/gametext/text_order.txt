@@ -680,7 +680,6 @@ bss:gs_pvr.o:ub1 @39440
 bss:gs_pvr.o:uset @39700
 bss:gs_pvr.o:ictx @39860
 bss:gs_pvr.o:vb @39880
-bss:dc_vu1.o:seg_at @398c0
 bss:gs_pvr.o:scn @3a8e0
 bss:dc_vm_fpg @3ad60
 bss:gs_pvr.o:seg_scn @3ada0
@@ -699,7 +698,6 @@ bss:dc_vu1.o:vif @3e060
 bss:dc_vu1_prog_calls @3e0c0
 bss:irq.o:irq_handlers @3e8c0
 bss:dc_ps2k_sys.o:buffer.8 @3eac0
-bss:dc_vu1.o:mpg_cw @42ac0
 bss:cri_adxt_dc.o:g_slot @46ac0
 bss:dc_dma.o:eng @473e0
 bss:gs_pvr.o:upl @48420
