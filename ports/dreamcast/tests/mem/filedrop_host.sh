@@ -5,8 +5,7 @@ set -e
 cd "$(dirname "$0")/../.."
 mkdir -p build-mem
 V=${DC_VMEM:-src/mem/dc_vmem.c}
-{ awk '/^#define (FR_[A-Z0-9]+|FAGE_DROP|FCOLD_MS|FCOLD64|FWARM_MS|FWARM64|AGE_MS) /{sub(/\/\*.*/, ""); print}' "$V"
-  awk '/^static uint32_t age_t;/{f=1} f{print} f&&/^}/{exit}' "$V"
+{ awk '/^#define (FR_[A-Z0-9]+|FAGE_DROP|FCOLD_MS|FCOLD64|FWARM_MS|FWARM64) /{sub(/\/\*.*/, ""); print}' "$V"
   awk '/^static uint32_t zr_reclaim_\(unsigned \*bgv, uint32_t \*bgh\) \{/{f=1} f{print} f&&/^}/{exit}' "$V"
   awk '/^static int file_refill_\(region_t \*r, uint32_t pg, uint32_t pc\) \{/{f=1} f{print} f&&/^}/{exit}' "$V"; } > build-mem/filedrop_body.inc
 grep -q 'dc_cold_file_get(sa' build-mem/filedrop_body.inc
