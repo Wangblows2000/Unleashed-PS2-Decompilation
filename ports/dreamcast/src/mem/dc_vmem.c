@@ -1884,7 +1884,7 @@ static void *anon_evict(void *a) {
             uint32_t own = v != ~0u ? fown[v] : NOWN, f = (uint32_t)(uintptr_t)apool + (v << 16), sf = own != NOWN ? anon_frame_raw() : 0;
             int spv = own != NOWN && sp_ok(&reg[own >> 16], own & 0xFFFFu);
             bg_v = sf ? v : ~0u; bg_touched = 0;         /* in flight: any change of the frame from now on rejects the commit */
-            if (own == NOWN) { bg_wn = BG_WASTE; bg_wms = now_ms(); }   /* every page is in use */
+            if (own == NOWN && play_raw()) { bg_wn = BG_WASTE; bg_wms = now_ms(); }   /* every page is in use (FWARM_MS); out of play the next sweep may find one */
             irq_restore(o);
             if (!sf) break;
             uint64_t t0 = timer_ns_gettime64();
