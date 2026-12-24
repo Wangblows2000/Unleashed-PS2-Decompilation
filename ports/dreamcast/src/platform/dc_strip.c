@@ -927,7 +927,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     const uint32_t pc = v->tpc & 0x7FF, cont = SKIN_CONT(fam), env = fam & DC_STRIP_ENV;
     if ((pc != 2) & (pc != cont)) { ST(dc_strip_stats.r_state++); return 0; }
     /* the second layer's colour matrix, uv matrix, alpha; which bones scale evenly.  kept: the last slice of the same mesh made these, S, SL, SE.b, mb and lb (skin_all: nothing came between) */
-    static float C2[16] __attribute__((aligned(32))), M2[6];
+    static float C2[16] __attribute__((aligned(32))), M2[6], win[4];
     static uint32_t a2, even, kept;
     const uint32_t had = kept;
     kept = 0;
@@ -986,7 +986,9 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     consts(&k1);
     S.tgen = ~0u;                                                 /* (the open batch is the second state's) */
     dc_skin_k_t K = { S.k.fa, S.k.fb, 2.0f * S.k.ua, S.k.ub, 2.0f * S.k.va, S.k.vb, 0.0f, 0.0f, S.k.fogmask, S.k.x80, mb, 1.0f / 65535.0f, lb, v->mem[384].f, SL.L };
-    if (!had) {
+    /* (mb holds the target's scale and offset too) */
+    if ((had ^ 1) | (fu(win[0]) ^ fu(k1.kx)) | (fu(win[1]) ^ fu(k1.ky)) | (fu(win[2]) ^ fu(k1.ofx)) | (fu(win[3]) ^ fu(k1.ofy))) {
+        win[0] = k1.kx; win[1] = k1.ky; win[2] = k1.ofx; win[3] = k1.ofy;
         float L[16] __attribute__((aligned(8)));
         bones(S.M, K.rb, mb, set, 0);
         for (int i = 0; i < 16; i++) L[i] = i < 12 ? SL.L[i] * (1.0f / 32767.0f) : SL.L[i];
