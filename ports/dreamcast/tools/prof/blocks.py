@@ -12,8 +12,8 @@ such a build and each RUN one of its runs:
   FILE.blk    block log of a whole run (FLYCAST_BLOCKLOG, docs/SH4_PERF.md), between bench:run_start and bench:run_end of FILE/input.log
 A function no run entered gets no line and keeps GCC's order.
 --fit: PACKED.elf is the build with the list, ELF the open one of the same sources. Lines come out of the list again where the moved
-blocks save no cache line, or make the function longer (branches out of reach) by more than an eighth of the bytes of the lines they
-save: the play tiers lie in the pinned VRAM head, which has no room to give."""
+blocks save no cache line, or make a paged function longer (branches out of reach) by more than an eighth of the bytes of the lines
+they save: the play tiers lie in the pinned VRAM head, which has no room to give."""
 import argparse, bisect, collections, os, re, struct, subprocess, sys
 PORT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
 HEAD = '''# Blocks run in play, per function: name in nm, blocks, crc of the flow graph, bitmap (hex, bit n = block n of GCC's last block order).
@@ -129,7 +129,7 @@ def fit(elf, packed, lines):
         fn, bl = o[0]; at = [x for x, _ in bl] + [fs[fn]]; m = int(p[3], 16); hot = 0; ln = set()
         for i, (x, b) in enumerate(bl):
             if m >> b & 1 and at[i + 1] > x: hot += at[i + 1] - x; ln.update(range((fn + x) // 32, (fn + at[i + 1] - 1) // 32 + 1))
-        grow = q[0][1] - fs[fn]; save = len(ln) - ((q[0][0] + max(hot, 1) - 1) // 32 - q[0][0] // 32 + 1); ok = save > 0 and save * 4 >= grow
+        grow = q[0][1] - fs[fn]; save = len(ln) - ((q[0][0] + max(hot, 1) - 1) // 32 - q[0][0] // 32 + 1); ok = save > 0 and (save * 4 >= grow or q[0][0] >= 0x80000000)
         for w in ('all', 'kept' if ok else 'taken out'): tot[w] += 1; tot[w + ', bytes longer'] += grow; tot[w + ', lines saved'] += save
         if ok: out.append(l)
     for k in ('all', 'kept', 'taken out'): print('blocks: %-10s %5d functions, %6d bytes longer, %6d cache lines saved' % (k, tot[k], tot[k + ', bytes longer'], tot[k + ', lines saved']))
