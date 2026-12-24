@@ -6,6 +6,8 @@
 #   cap2   the second layer (404d6534) with the first one's caps and light colours    stripbench on mesh_corpus.py --state 3: another alpha and green in the second layer
 #   q      every second layer refused, before the first one is drawn: stripbench on mesh_corpus.py --state 3 must PASS (nothing drawn twice)
 #   late   the same, refused after the first one    FAIL: strips with one layer
+#   part   rigid two-layer runs of one batch, the first of the mesh; the program does the rest: stripbench on mesh_corpus.py --state 0x2001 / 0x2003 must PASS
+#          (its registers after a native batch: with the first layer's uv matrix left in VF28-31 another u in the second layer)
 set -e
 cd "$(dirname "$0")/../.."
 D=build-vu1/sb/src_$1; rm -rf $D; mkdir -p $D; cp src/platform/*.[chS] $D/ 2>/dev/null || cp src/platform/*.[ch] $D/
@@ -21,6 +23,8 @@ cap2) e dc_strip.c 's/m\[two ? 503 : 499\]/m[499]/g'
       e dc_strip.c 's/m\[two ? 500 : 496\]/m[496]/' ;;
 q) e dc_strip.c 's/ | (uint32_t)!lights(v, 1)) { ST/ | 1u) { ST/' ;;
 late) e dc_strip.c 's/    layer(v, 1);$/    if (c) { v->tpc = pc; return 0; }\n&/' ;;
-*) echo "stripbreak: attr, watch, guard, cap2, q or late"; exit 1 ;;
+part) e dc_strip.c 's/^    if (!two_ok(v, env == 0)) return 0;$/    if ((pc \& 0x7FF) != 36 || !two_ok(v, env == 0)) return 0;/'
+      e dc_strip.c 's/ = runs(v, one, h, t, nt, pp, top);/ = runs(v, one, h, t, 1, pp, top);/' ;;
+*) echo "stripbreak: attr, watch, guard, cap2, q, late or part"; exit 1 ;;
 esac
 echo $D

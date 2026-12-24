@@ -11,6 +11,7 @@
 #include <dc/sq.h>
 #include "dc_gs_pvr.h"
 #include "gs_pvr_ext.h"
+#include "dc_vu1_ta.h"
 #include "pvr_ta.h"
 #include "pvrtex.h"
 #ifdef HAVE_SVR
@@ -229,6 +230,22 @@ static void draw_scene(int frame) {
     sprite_uv(x + 20, y + 10, x + 140, y + CH - 10, 0, 0, 32, 32, 0, 128);
     ad_begin(); ad(TEST_1, test(0, 0, 0, ZT_ALWAYS)); ad_end();
     flush();
+    /* on the blue left of it, red in states that can write no pixel: depth test NEVER, alpha test NEVER with AFAIL KEEP, colour and depth masked, empty scissor.  The
+     * VU1 paths' two questions must refuse each (else red with the test back on) */
+    for (int k = 0; k < 4; k++) {
+        static const uint32_t tag[4] __attribute__((aligned(16))) = { 0x8000u | 32, 0x300E4000u, 0x412u, 0 };
+        const float y0 = y + 10 + 32 * k;
+        ad_begin(); ad(TEST_1, k == 0 ? test(0, 0, 0, 0) : k == 1 ? test(1, 0, 0, ZT_ALWAYS) : test(0, 0, 0, ZT_ALWAYS));
+        if (k == 2) { ad(FRAME_1, fbp | (10ull << 16) | 0xFFFFFFFFull << 32); ad(ZBUF_1, ZBP | (1ull << 24) | 1ull << 32); }
+        if (k == 3) ad(SCISSOR_1, 400ull | (300ull << 16) | (447ull << 48));
+        ad_end();
+        sprite_col(x + 6, y0, x + 18, y0 + 20, 255, 0, 0, 128, 0);
+        flush();
+        const int off = gs_pvr_vu_off(tag) == 1 && gs_pvr_vu_state(tag) == -1;
+        ad_begin(); ctx(fbp, 10, 640, 448); ad(TEST_1, test(0, 0, 0, ZT_ALWAYS)); ad_end();
+        if (!off) sprite_col(x + 6, y0, x + 18, y0 + 20, 255, 0, 0, 128, 0);
+        flush();
+    }
     /* (3,1) depth calibration: STQ plane A (Q 1 -> 0.25 left to right) vs non-STQ plane B (Q 0.25 -> 1), GEQUAL.
      * GS Z = 1000 + 8e6 * Q (projective). Correct result: A on the left half, B (orange) on the right half. */
     cell_xy(3, 1, &x, &y);

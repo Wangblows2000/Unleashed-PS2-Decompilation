@@ -972,7 +972,11 @@ const dc_sd_prog_t dc_sd_progs[] = { { 0xc7a466dau, sd_c7a466da }, { 0xd8dd38e2u
                                      { 0x61ab6261u, sd_61ab6261 }, { 0xc515657bu, sd_c515657b }, { 0x7b747471u, sd_7b747471 },
                                      { 0x45920168u, sd_none }, { 0x3948d9adu, sd_none },
                                      { 0x404d6534u, sd_none }, { 0x641dc91du, sd_none },
-                                     { 0x4428160bu, sd_none }, { 0x44c00b88u, sd_none } };   /* (each pair one program in two parts: resumed in the second) */
+                                     { 0x4428160bu, sd_none }, { 0x44c00b88u, sd_none },
+                                     { 0x95a108bbu, sd_none }, { 0xbca5ca92u, sd_none },
+                                     { 0x03863a48u, sd_none }, { 0x1ff34e24u, sd_none },
+                                     { 0x82b9cf29u, sd_none }, { 0x7600187bu, sd_none },
+                                     { 0xdc3bcfb6u, sd_none }, { 0xe06fa48au, sd_none } };   /* (each pair one program in two parts: resumed in the second) */
 const unsigned dc_sd_nprogs = sizeof dc_sd_progs / sizeof dc_sd_progs[0];
 
 void dc_sd_report(void) {

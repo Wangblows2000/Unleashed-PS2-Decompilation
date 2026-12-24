@@ -147,9 +147,9 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
 /* a batch opened before its first packet's scan (dc_strip.c) */
 int gs_pvr_vu_state(const uint32_t *tag) {
     if (!inited) init();
-    if (!tag_ok(tag) || ta_stub_off) return 0;
+    if (!tag_ok(tag)) return 0;
     ta_stub_eol();
-    return 1;
+    return ta_stub_off ? -1 : 1;
 }
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st) {
     (void)st;
