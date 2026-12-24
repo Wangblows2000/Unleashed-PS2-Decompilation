@@ -2640,8 +2640,8 @@ static int list_ready(int clear) {   /* scene segment, room for a small primitiv
     const int nw = tg[cur.tgt].open < 0;               /* a new scene: a chunk for its background, one for the state's list */
     if ((nw ? ta_free_chunks() < 2 : !ta_avail(cur.list, LIST_ROOM)) && nscn) pool_short(nw ? 2 * TA_CHUNK : LIST_ROOM, nw);   /* pool short: stream a list / submit the batch, go on */
     if (__builtin_expect(strm_done >> cur.list & 1, 0) && tg[cur.tgt].open == strm && !pass_next()) strm_flush();   /* list ended: new lists, else a new scene */
-    const int l = cur.list;                            /* (any of the three may have changed it) */
     if (!seg_ensure(cur.tgt, clear)) return 0;
+    const int l = cur.list;                            /* read last: each of these may cut the scene (seg_ensure: table full), and late_end changes the list and its header then */
     if (!ta_avail(l, LIST_ROOM - 3)) { ta_ovf++; return 0; }
     if (__builtin_expect(strm_done, 0) && seg_scn[cur_seg] == strm) strm_order();
     scn_t *s = &scn[seg_scn[cur_seg]];
