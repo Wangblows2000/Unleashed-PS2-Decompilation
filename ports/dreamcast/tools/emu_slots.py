@@ -26,7 +26,7 @@ def emus():   # MiB each running emulator may still take
             if not open('/proc/%s/comm' % p).read().startswith('flycast-headles'): continue
             m = sum(int(l.split()[1]) for l in open('/proc/%s/status' % p) if l.startswith(('VmRSS', 'VmSwap'))) // 1024
             age = float(open('/proc/uptime').read().split()[0]) - int(open('/proc/%s/stat' % p).read().rsplit(')', 1)[1].split()[19]) / os.sysconf('SC_CLK_TCK')
-            need = NEED if b'-keep/' in open('/proc/%s/cmdline' % p, 'rb').read() else OLD
+            need = NEED if b'-keep' in open('/proc/%s/cmdline' % p, 'rb').read() else OLD
             out.append(min(MORE, max(0, need - m)) if age > SETTLED else max(0, need - m))
         except (OSError, ValueError): pass
     return out
