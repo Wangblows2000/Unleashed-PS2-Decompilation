@@ -59,8 +59,8 @@
  * and its depth masks must not reach the next frame (the ground's colour changes every frame). 34: the same room when a target that was only
  * cleared is sampled by an open scene with masks: the sample shows, between the masks only (that scene is cut and keeps them).
  * Case 35, for the console: a picture of 1-pixel lines (left) and a 1-pixel checker (right) in the back buffer is cut 8 times and goes on in its
- * own capture each time, then the displayed target shows 80 x 24 of its pixels 8 x 16 times enlarged: black and white, no grey. The TV's 3-line
- * filter (scaler 0x401) must not reach the captures; on a TV the scaler is written twice a frame at least, on VGA never.
+ * own capture each time, then the displayed target shows 80 x 24 of its pixels 8 x 16 times enlarged: black and white, no grey: not
+ * one RGB565 step off after the 8 copies, but for the one step the screen's own dither may add. The TV's 3-line filter (scaler 0x401) and the dither must not reach the captures; on a TV the scaler is written twice a frame at least, on VGA never.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
@@ -396,16 +396,19 @@ static int case35(void) {
     dc_gs_pvr_priv_write(0x12000080, gspriv);
     for (int i = 0; i < 6; i++) { frame35(); vid_waitvbl(); }
     pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
-    int lo = 63, hi = 0, wrong = 0;                      /* green of what must be white, of what must be black: the darkest, the brightest */
+    int lo = 63, hi = 0, wrong = 0;                      /* of what must be white, of what must be black: the darkest, the brightest channel, of 63 */
     for (int y = 0; y < 24; y++) for (int x = 0; x < 80; x++) {
-        const int white = x < 40 ? y & 1 : !((x ^ y) & 1), g = (int)(px(8 * x + 4, 16 * y + 8) >> 5 & 63);
-        if (white && g < lo) lo = g;
-        if (!white && g > hi) hi = g;
-        wrong += white ? g < 52 : g > 10;
+        const int white = x < 40 ? y & 1 : !((x ^ y) & 1), p = (int)px(8 * x + 4, 16 * y + 8), c[3] = { p >> 11 & 31, p >> 5 & 63, p & 31 };
+        for (int i = 0; i < 3; i++) {
+            const int full = i == 1 ? 63 : 31, d = white ? full - c[i] : c[i];
+            if (white && 63 * c[i] / full < lo) lo = 63 * c[i] / full;
+            if (!white && 63 * c[i] / full > hi) hi = 63 * c[i] / full;
+            wrong += d > 1;
+        }
     }
     const uint32_t cfg = PVR_GET(PVR_SCALER_CFG) & 0xFFFF, tv = cfg != 0x400, n = ta_scl_n - n0, o = gs_pvr_stats.cap_own - own;
     const int ok = !wrong && ta_guard_n == g0 && ta_last.flushes == 8 && o >= 6 * 8 && (tv ? n >= 12 : !n);
-    printf("PVRSTRM: case 35 white >= %d black <= %d of 63, wrong %d of 1920, in place %u, scaler %03x written %u times, guard %u flushes %u: %s\n", lo, hi, wrong, (unsigned)o, (unsigned)cfg, (unsigned)n,
+    printf("PVRSTRM: case 35 white >= %d black <= %d of 63, wrong %d of 5760, in place %u, scaler %03x written %u times, guard %u flushes %u: %s\n", lo, hi, wrong, (unsigned)o, (unsigned)cfg, (unsigned)n,
            (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
     gspriv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);
     dc_gs_pvr_priv_write(0x12000080, gspriv);
