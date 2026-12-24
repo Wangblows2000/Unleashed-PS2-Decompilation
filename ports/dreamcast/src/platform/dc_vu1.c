@@ -951,6 +951,8 @@ static __attribute__((noinline)) uint32_t vif1_one(const uint32_t *w, const uint
 #include "dc_sd.h"
 #include "dc_nnmesh.h"
 #include "dc_strip.h"
+#include "dc_quad.h"
+extern __typeof__(dc_quad_draw) dc_quad_draw __attribute__((weak));
 int gs_pvr_prmode(uint32_t v) __attribute__((weak));     /* gs_pvr.c */
 static uint32_t nm_tmp[13 + 12 * DC_NM1_VMAX] __attribute__((aligned(32)));   /* a strip record batch in the old path's form: codes or streams */
 /* dc_vu1_progs index -> SD handler, looked up on the program's first match (sd_idx 1 once looked up) */
@@ -1626,10 +1628,37 @@ static __attribute__((noinline)) void note_run(void) {
 static inline uint32_t note_init(void) { return 0; }
 static void note_run(void) { dc_vu1_noted = 0; }
 #endif
+#if DC_VU1_NATIVE
+/* dc_particle.c's packet: matrix to 508, program start, 4 vertices to TOP, MSCNT.  A quad dc_quad_draw does not take: its codes one by one */
+static __attribute__((noinline)) uint32_t quad_packet(const uint32_t *w, uint32_t *cl, uint32_t *wl) {
+    if ((w[1] | w[2] | w[23] | w[25] | w[26] | w[85] | w[86] | w[87]) | (w[3] ^ 0x6C0401FCu) | (w[20] ^ 0x03000000u) | (w[21] ^ 0x02000200u) | (w[22] ^ 0x14000000u)
+        | (w[24] ^ 0x01000404u) | (w[27] ^ 0x6C0E0200u) | (w[84] ^ 0x17000000u) | vif.mode | vif.mask) return DC_PKT_NO;
+    const uint32_t s = prog_at(0), fp = sd_fpscr();
+    if (s >= DC_VU1_MAXPROG || dc_vu1_progs[s].key != 0xd8dd38e2u || fp != (fp | 1u | (1u << 18))) return DC_PKT_NO;
+    TAIL_SYNC();
+    vif.cl = vif.wl = 4; vif.fast = 1; vif.st = 1; *cl = *wl = 4;
+    put_const(508, w + 4, 4);
+    vif.base = vif.tops_cur = 0; vif.offset = 0x200; vif.dbf = 0;
+    if (!note_init()) start_program(0);
+    if (dc_vu1_noted == 1 && vif.tops_cur == 0x200 && dc_quad_draw(&dc_vu1, w + 28)) {
+        dc_vu1.tops = vif.tops_cur; dc_vu1.itop = vif.itops;      /* start_program */
+        vif.dbf ^= 1; vif.tops_cur = 0;
+        dc_vu1_prog_calls[s]++;
+        DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack++);
+        return DC_PKT_QUAD;
+    }
+    unsigned c[128] = { 0 }, ub = 0, mb = 0;
+    dc_vu1_vif1_run(w + 24, 64, c, &ub, &mb, cl, wl);
+    return DC_PKT_QUAD;
+}
+#endif
 uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
     const uint32_t a = w[0], b = w[1], c = w[2], d = w[3];
     if (a == 0x01000404u) {                           /* STCYCL 4/4, NOP, NOP, UNPACK V4-32 of the rest */
         __builtin_prefetch(w + 8);                    /* a matrix lies in three lines; the walk has asked for the first */
+#if DC_VU1_NATIVE
+        if (qwc == 22 && dc_quad_draw) return quad_packet(w, cl, wl);
+#endif
         const uint32_t n = qwc - 1, ad = d & 0x7FFF;
         if ((b | c | ((d & 0xFFFF8000u) ^ (0x6C000000u | n << 16))) | (n - 1 > 254) | vif.mode | (ad + n > 1024)) return DC_PKT_NO;
         TAIL_SYNC();

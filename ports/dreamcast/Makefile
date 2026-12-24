@@ -90,6 +90,7 @@ $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 SHZ_CFLAGS = -isystem third_party/sh4zam/include -DNDEBUG
 build/obj/platform/dc_memfast.o: KOS_CFLAGS += $(SHZ_CFLAGS) -fno-builtin -fno-tree-loop-distribute-patterns
 build/obj/platform/dc_ee_math.o build/obj/platform/dc_strip.o: KOS_CFLAGS += $(SHZ_CFLAGS)
+build/obj/platform/dc_quad.o: KOS_CFLAGS += -Os   # as dc_strip.o: 2.2 KB, not 2.7
 build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
 build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
 build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
@@ -533,6 +534,9 @@ test-host: th-drawsub
 # particle draw preparation and update (src/platform/dc_particle.c) == the translated originals
 th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh
 test-host: th-particle
+# its quad packet drawn without the VU1 kernels (src/platform/dc_quad.c) == the kernels' TA entries; needs the host objects of tests/vu1/Makefile
+th-quad: ; if ls build-vu1/obj/vu1_gen_*.o >/dev/null 2>&1; then sh tests/vu1/quad_eq.sh; else echo "quad_eq: SKIP (no build-vu1/obj)"; fi
+test-host: th-quad
 # NN view culling native exact replacements (src/platform/dc_nncull.c) == the translated originals
 th-nncull:
 	sh tests/asm_c/test_nncull.sh

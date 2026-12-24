@@ -80,13 +80,13 @@ static void pt_draw(uint32_t model, const float *col, float du, float dv, const 
     W(d) = 0x01000404u; W(d + 4) = 0; W(d + 8) = 0; W(d + 0xC) = 0x6C0401FCu;
     W(g + 0x14) = d + 16;
     dc_ds_mul(d + 16, PROJ, (uint32_t)(uintptr_t)m);
-    __wrap_func_00537B60(g, d + 80);
-    d = pt_open(c, g, 9);                                /* func_00537EA0 */
+    const uint32_t type = W(model + 0x14), three = type >= 3, one = type == 4;   /* one: dc_quad.c's packet, all three in one tag */
+    d += 80;
+    if (!one) { __wrap_func_00537B60(g, d); d = pt_open(c, g, 9); }                        /* func_00537EA0 */
     W(d) = 0x03000000u; W(d + 4) = 0x02000200u; W(d + 8) = 0x14000000u; W(d + 0xC) = 0;
-    __wrap_func_00537B60(g, d + 16);
-    d = pt_open(c, g, 1);
+    d += 16;
+    if (!one) { __wrap_func_00537B60(g, d); d = pt_open(c, g, 1); }
     /* func_00537F00 (4 vertices, 2 or 3 quadwords each, strip); its buffer side is the packet's open word: always 1 here, 0 after */
-    const uint32_t type = W(model + 0x14), three = type >= 3;
     W(d) = 0x01000404u; W(d + 4) = 0; W(d + 8) = 0; W(d + 0xC) = 0x200u | (three ? 14u : 10u) << 16 | 0x6C000000u;
     W(d + 0x10) = 4; W(d + 0x14) = 0; W(d + 0x18) = 0; W(d + 0x1C) = 832;
     W(d + 0x20) = 0x8004; W(d + 0x24) = 0x30024000u; W(d + 0x28) = 0x412; W(d + 0x2C) = 0;

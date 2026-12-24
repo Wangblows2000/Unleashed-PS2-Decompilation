@@ -423,6 +423,7 @@ static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
                     const uint32_t k = dc_vu1_packet(w, qwc, &s->cl, &s->wl);
                     if (k) {
                         DC_STAT(if (k == DC_PKT_CONST) { st.vif[1]++; st.vif[0] += 2; st.vif[0x60]++; st.vif_bytes_unpack += (qwc - 1) * 16; }
+                                else if (k == DC_PKT_QUAD) { st.vif[1] += 2; st.vif[0] += 8; st.vif[0x60] += 2; st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0x17]++; st.vif_bytes_unpack += 18 * 16; }
                                 else if (k == DC_PKT_INIT) { st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0]++; }
                                 else { st.vif[0x20]++; st.vif[0] += 2; });
                         continue;

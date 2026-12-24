@@ -848,3 +848,11 @@ Quads with all corners at w <= 0 get no packet: 8 of 47 an update at EGB. Size 0
 (0x102DC0, 1.0 ms at EGB in the op1 trace, 3.7 calls an update).
 Fault on the way: `float m[16]` on the stack handed to dc_ds_mul, which rounds addresses down to 16 (as lqc2 does); the SH-4 stack is not aligned to 16, the host's was: host tests passed, quads
 were misplaced on the console. Locals for such routines need alignment by hand or aligned(16); `SH4=1 tests/asm_c/test_particle.sh` runs the comparison on the SH-4.
+
+## hw-quad (2026-12-24): a particle's quad as one packet, drawn without the VU1 kernels (dc_quad.c). NOT measured on a build yet
+Trace replay (EGB window hs5, f1745fb99: instructions + 19 x I-misses, no data misses), VIF side of one single-quad packet, start of its batch to the next one's: 10,400 cycles (median of 165),
+some 55 an update then, 39 since hw-gif drops those behind the eye. Its colours and uv come as V4-32, which the stream handlers do not take: every quad ran its noted init, built the
+kernel constants and went through the general batch.
+Now pt_draw (layout 4) sends matrix, program start and vertices in one DMA tag; dc_vu1.c quad_packet knows it by its codes, dc_quad_draw writes the four entries. Near plane, beyond the clipper's window, back
+faces, other states: the same codes through the kernels, as before. Expected -1.5 ms at Egg Base (estimate, no run).
+Host: tests/vu1/quad_eq.sh (153,000 quads: entry words equal, u v within 5e-7), tests/asm_c/test_particle.sh (the one packet = the original's three in a row).
