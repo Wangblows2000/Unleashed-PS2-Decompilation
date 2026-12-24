@@ -658,7 +658,8 @@ static inline __attribute__((always_inline)) uint32_t gf_tree_next(uint32_t i) {
 }
 /* dc_gf_timers: 0 when no owner of the tree has a timer; the walk (~680 owners) then reads and changes nothing that
  * matters. A timer gets into a list only in func_0010BFA0 (one list insert, func_0010C9A0, one caller), an owner into the
- * tree only in func_00109F00: both set it. The walk clears it first and sets it again for every list it finds in use.
+ * tree only in func_00109F00 (main code, and code overlays: tools/overlays.py links their calls to the wrap): both set
+ * it. The walk clears it first and sets it again for every list it finds in use.
  * Set after the insert as well as before: a walk on another thread between the first store and the insert finds the
  * list still empty and clears it. */
 volatile uint32_t dc_gf_timers = 1;

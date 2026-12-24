@@ -483,7 +483,7 @@ th-movie:
 	@if [ -f assets/converted/movie/MOVIE1/M3_04.M1V ]; then $(MAKE) -C tests/movie hostcheck; \
 	 else echo "th-movie: SKIP (no assets/converted/movie/MOVIE1/M3_04.M1V)"; fi
 th-rules:
-	python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
+	$(VPY) tests/translator/test_ovlwrap.py && python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
 	python3 tests/translator/test_inarg_copy.py
 	python3 tests/translator/test_sq_result.py
 	mkdir -p build && g++ -O2 -o build/ti_assign_eq tests/translator/ti_assign_eq.cpp && build/ti_assign_eq
