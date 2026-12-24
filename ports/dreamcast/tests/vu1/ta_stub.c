@@ -51,9 +51,17 @@ static void init(void) {
     }   /* gs_pvr.c c8lut */
     inited = 1;
 }
+float ta_stub_zf = 1.0f;                  /* the depth steps' factor of the batches opened from now on (gs_pvr.c rs_z) */
+/* the batch's entries so far are the pool's (gs_pvr.c vu_commit) */
+static void take(const dc_vu1_ta_t *k) {
+    const uint32_t e = (uint32_t)(k->d - pool) / 8;
+    if (k->zf != 1.0f && !k->own) for (uint32_t i = used; i < e; i++) ((float *)(void *)pool)[8 * i + 3] *= k->zf;
+    used = e;
+}
+void gs_pvr_vu_steps(const dc_vu1_ta_t *k) { take(k); }
 static uint32_t *chunk_end(uint32_t *d) { const uint32_t e = (uint32_t)(d - pool) / 8; return pool + 8 * ((e / CH + 1) * CH); }
 static void fill(dc_vu1_ta_t *k) {
-    k->less = ta_less; k->vs = 28;
+    k->less = ta_less; k->vs = 28; k->zf = ta_stub_zf;
     k->kx = 1.0f / 16.0f; k->ky = (480.0f / 448.0f) / 16.0f; k->ofx = 16.0f * (2048.0f - 320.0f); k->ofy = 16.0f * (2048.0f - 224.0f);
     k->ua = 1.0f; k->ub = 0.0f; k->va = 1.0f; k->vb = 0.0f; k->fu0 = 0.0f; k->fv0 = 0.0f;
     k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0;
@@ -96,7 +104,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     }
     ta_stub_calls[0]++; seq(0xB1); seq(tag[0]); seq(tag[1]); seq(k->npos); seq(k->ndraw); seq(k->amin);
     if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }
-    fill(k);
+    fill(k); k->own = 0;
     k->d = pool + 8 * used; k->dend = chunk_end(k->d);
     k->nput = 0; k->fan = ((tag[1] >> 15) & 7) == 5;
     open_ = 1; memcpy(bt, tag, 16);
@@ -110,7 +118,7 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
         || used + 3 * n + 16 > POOL) { ta_stub_calls[3]++; seq(0xA1); return 0; }
     ta_stub_calls[2]++; seq(0xA2); seq(tag[0]); seq(k->npos); seq(k->ndraw); seq(k->amin);
     if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }
-    used = (uint32_t)(k->d - pool) / 8;
+    take(k);
     if (!k->fan && k->pre == 3 && k->last) k->last[0] = 0xF0000000u;
     k->d = pool + 8 * used; if (k->d == chunk_end(k->d) - 8 * CH && 0) {}
     k->dend = chunk_end(k->d);
@@ -128,7 +136,7 @@ uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need) {
     const uint32_t n = tag[0] & 0x7FFF;
     if (ta_stub_nofuse || !open_ || k->fan || ta_stub_off || n < 3 || (tag[0] & ~0x7FFFu) != (bt[0] & ~0x7FFFu) || tag[1] != bt[1]
         || tag[2] != bt[2] || tag[3] != bt[3] || used + 3 * n + 16 > POOL) return NULL;
-    used = (uint32_t)(k->d - pool) / 8;
+    take(k);
     k->d = pool + 8 * used;
     if ((uint32_t)(chunk_end(k->d) - k->d) / 8 < need || k->d == k->dend) return NULL;
     ftag = tag;
@@ -172,9 +180,8 @@ int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; }        /* (no spill here: 
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;
     ta_stub_calls[4]++;
-    used = (uint32_t)(k->d - pool) / 8;
+    take(k);
     k->d = pool + 8 * used; k->dend = k->d + 8 * CH;
-    used = (uint32_t)(k->d - pool) / 8;
     return k->d;
 }
 /* a record (T Q S Z X Y C F) as the GIF words seq_last reads */
@@ -198,7 +205,7 @@ void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*p
 void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
     gs_pvr_vu_fgen++;
     ta_stub_calls[5]++;
-    used = committed = (uint32_t)(k->d - pool) / 8;
+    take(k); committed = used;
     seq(0xE0); seq(k->nput); seq(k->ntri); seq(k->pre);
     if (!k->fan && k->pre == 2)                  /* the unsent prefix gs_pvr.c takes its strip history from (words 1-7) */
         for (int j = 0; j < 2; j++) for (int i = 1; i < 8; i++) seq(k->pfx[j][i]);

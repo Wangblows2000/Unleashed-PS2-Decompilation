@@ -267,6 +267,42 @@ static void compare(vmc_t *v) {
     dc_strip_report();
 }
 #endif
+#ifdef SB_STEP                      /* every mesh again behind eight depth steps (gs_pvr.c rs_z): the same entries, 1 / w times their factor */
+#include "dc_strip.h"
+extern float ta_stub_zf;
+static uint32_t one[8 * 32768];
+static void step(vmc_t *v) {
+    const float f = 1.0f + 8.0f / 32768.0f;
+    uint32_t n = 0, nc = 0, cmd = 0, col = 0, fog = 0, far = 0, nx = 0, bad; float mq = 0, mx = 0, mu = 0, ms = 0;
+    for (uint32_t i = 0; i < v->h->nmesh; i++) {
+        uint32_t a, b; const uint32_t *p;
+        ta_stub_zf = 1.0f; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(one, p, 32 * a);
+        ta_stub_zf = f; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
+        if (a != b) { nc++; continue; }
+        for (uint32_t j = 0; j < a; j++) {
+            const uint32_t *const x = p + 8 * j, *const y = one + 8 * j; const float *const X = (const float *)x, *const Y = (const float *)y; float d;
+            n++; cmd += x[0] != y[0]; col += x[6] != y[6];
+            const int g = (int)(x[7] >> 24) - (int)(y[7] >> 24); fog += g > 1 || g < -1;
+            if ((d = __builtin_fabsf(X[3] / (Y[3] * f) - 1.0f)) > mq) mq = d;
+            far += d > 0x1p-19f;
+            const int on = __builtin_fabsf(Y[1] - 320.0f) < 400.0f && __builtin_fabsf(Y[2] - 240.0f) < 300.0f; int o = 0;
+            for (int k = 1; k < 3; k++) {
+                const float e = __builtin_fabsf(X[k] - Y[k]); if (on && e > ms) ms = e;
+                if ((d = e / (1.0f + __builtin_fabsf(Y[k]))) > mx) mx = d;
+                o |= d > 0x1p-18f;
+            }
+            if (o && nx++ < 6) printf("STRIPSTEP: mesh %lu %08lx entry %lu: x %d/1000 +%d/1000000, y %d/1000 +%d/1000000, 1/w %d/1000000\n", (unsigned long)i, (unsigned long)v->m[i].chunk, (unsigned long)j,
+                                      (int)(Y[1] * 1e3f), (int)((X[1] - Y[1]) * 1e6f), (int)(Y[2] * 1e3f), (int)((X[2] - Y[2]) * 1e6f), (int)(Y[3] * 1e6f));
+            for (int k = 4; k < 6; k++) if ((d = __builtin_fabsf(X[k] - Y[k]) / (1.0f + __builtin_fabsf(Y[k]))) > mu) mu = d;
+        }
+    }
+    ta_stub_zf = 1.0f;
+    bad = (n == 0) | nc | cmd | col | fog | far | (ms > 0.01f) | (nx > n / 1000) | (mu > 0x1p-18f);   /* (x y: a cut's vertex has the difference of two w in it) */
+    printf("STRIPSTEP: %lu entries, meshes with another count %lu, command %lu, colour %lu, fog %lu, 1/w off the factor %lu (most %d * 2^-24), x y on the screen %d/1000000 px, elsewhere over 2^-18 of it %lu (most %d * 2^-24), u v %d * 2^-24: %s\n", (unsigned long)n, (unsigned long)nc,
+           (unsigned long)cmd, (unsigned long)col, (unsigned long)fog, (unsigned long)far, (int)(mq * 0x1p24f), (int)(ms * 1e6f), (unsigned long)nx, (int)(mx * 0x1p24f), (int)(mu * 0x1p24f), bad ? "FAIL" : "PASS");
+    dc_strip_report();
+}
+#endif
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     __builtin_sh_set_fpscr(__builtin_sh_get_fpscr() | 1u | (1u << 18));
@@ -282,6 +318,9 @@ int main(int argc, char **argv) {
     dc_vu1_report();
 #ifdef SB_CMP
     gifon = 1; compare(&v); gifon = 0;
+#endif
+#ifdef SB_STEP
+    step(&v);
 #endif
     printf("STRIPBENCH: meshes %lu vertices %lu strips %lu entries %lu\n", (unsigned long)v.h->nmesh, (unsigned long)nv, (unsigned long)nb, (unsigned long)ne);
     for (;;) {

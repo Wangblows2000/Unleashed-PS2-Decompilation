@@ -64,6 +64,9 @@
  * Case 37: the game's order of an update: the picture (back buffer, streamed) in the first DMA chain after the flip, a second one that
  * samples it. It is closed at the first chain's end (gs_pvr.c dc_gs_pvr_chain_end); a draw into it after that shows, and stops it:
  * from the next picture on such draws have their depth again (one behind the red strip is hidden; in the first such picture it shows).
+ * Case 38: behind a depth step every writer of vertices (strip, triangles, fan, sprite, strip with ADC restarts, VU1 packet, VU1 packet with the step in its entries)
+ * draws a column at the punch-through quad's depth, its lower half again by the next writer: all show, so all move by the same factor. Its line has a sum of the picture:
+ * the same with another gs_pvr.c = the same picture.
  * Case 36: the segment table is full while an opaque state draws in the translucent list (case36).
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
@@ -490,6 +493,71 @@ static int case25(int c, int full) {
     dc_gs_pvr_report();
     return bad;
 }
+/* 38: one column, x0 to x1, lines y0 to y1, z 50000, by writer w */
+enum { W_N = 7 };
+static void col(int w, uint32_t rgba, int x0, int x1, int y0, int y1, uint32_t z) {
+    static const uint8_t PR[W_N] = { 4, 3, 5, 6, 4, 4, 4 }, NV[W_N] = { 4, 6, 4, 2, 10, 4, 4 };
+    static const uint8_t V[W_N][10] = { { 0, 1, 2, 3 }, { 0, 1, 2, 2, 1, 3 }, { 0, 1, 3, 2 }, { 0, 3 }, { 0, 1, 2, 3, 0, 1, 2, 3, 1, 2 }, { 0, 1, 2, 3 }, { 0, 1, 2, 3 } };   /* corner: bit 0 low, bit 1 right */
+    const uint32_t n = NV[w], vu = w >= 5;
+    const uint32_t cw[4] = { rgba & 255, rgba >> 8 & 255, rgba >> 16 & 255, rgba >> 24 };
+    giftag(n, PR[w], vu ? 3 : 2, vu ? 0x412 : 0x51);
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t c = V[w][i], x = (2048 + (uint32_t)(c & 2 ? x1 : x0)) * 16, y = (2048 + (uint32_t)(c & 1 ? y1 : y0)) * 16;
+        if (vu) qw(0, 0x3F800000u);
+        qw(cw[0] | (uint64_t)cw[1] << 32, cw[2] | (uint64_t)cw[3] << 32);
+        qw(x | (uint64_t)y << 32, (vu ? z << 4 : z) | (w == 4 && (i == 4 || i == 5 || i == 8) ? 1ull << 47 : 0));   /* 4: ADC, the strip ends and starts again */
+    }
+    if (!vu) { flush(); return; }
+    static dc_vu1_ta_t k; memset(&k, 0, sizeof k);
+    k.ndraw = n - 2; k.amin = 128;
+    vu_took = gs_pvr_vu_begin((const uint32_t *)pk, &k); vu_ref += vu_took != 1;
+    if (vu_took != 1) { flush(); return; }
+    k.own = w == 6;
+    const uint32_t *v = (const uint32_t *)pk + 4;
+    const float zv = (((float)(int32_t)(z >> 1) * 2.0f - k.zsub) * k.zmul + k.zadd) * (k.own ? k.zf : 1.0f);
+    for (uint32_t i = 0; i < n; i++, v += 12) {
+        if (k.d == k.dend) gs_pvr_vu_grow(&k);
+        float *d = (float *)k.d;
+        k.d[0] = i == n - 1 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
+        d[1] = ((float)(int)v[8] - k.ofx) * k.kx; d[2] = ((float)(int)v[9] - k.ofy) * k.ky; d[3] = zv; d[4] = d[5] = 0;
+        k.d[6] = 0xFF000000u | cw[0] * 255 / 128 << 16 | cw[1] * 255 / 128 << 8 | cw[2] * 255 / 128; k.d[7] = 0; k.last = k.d; k.d += 8; k.nput++;
+    }
+    k.ntri = n - 2; k.pre = 3;
+    gs_pvr_vu_end(&k, (const uint32_t *)pk + 4, n); pq = 0;
+}
+static int case38(void) {
+    const uint32_t g0 = ta_guard_n; uint32_t p[3 * W_N], sum = 2166136261u; int bad = 0;
+    band = 8; vu_ref = 0;
+    for (int f = 0; f < 12; f++) {
+        ad1(FRAME_1, 10ull << 16); ad1(ZBUF_1, 280);
+        ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(SCISSOR_1, (639ull << 16) | (447ull << 48));
+        ad1(PRMODECONT, 1); ad1(ALPHA_1, 0x44); test(ZGE);
+        layer(50, 100, 0x80400000, 0, 1000); layer(50, 100, 0x00FFFFFF, 1, 2000);
+        strip(4, 0x800000FF, 0, 0, 350, 640, 440, 50000);                                    /* red, opaque, late */
+        pt_strip(0x8000FF00, 0, 640, 50000);                                                 /* green: the first step */
+        for (int w = 0; w < W_N; w++) {
+            col(w, 0x80FF00FF, 20 + 80 * w, 60 + 80 * w, 350, 440, 50000);                   /* magenta */
+            if (w == 3) { strip(4, 0x800000FF, 0, 600, 350, 640, 440, 50000); pt_strip(0x8000FF00, 610, 620, 50000); }   /* the second step between them */
+            col((w + 1) % W_N, 0x80FFFF00, 20 + 80 * w, 60 + 80 * w, 400, 440, 50000);       /* cyan on its lower half */
+        }
+        strip(4, 0x8000FFFF, 0, 0, 350, 600, 440, 49900);                                    /* yellow, behind: nowhere */
+        test(ZGT); for (int w = 0; w < W_N; w++) col(w, 0x8000FFFF, 80 * w, 80 * w + 80, 350, 440, 50000);   /* yellow, GREATER: nowhere */
+        test(ZGE); dc_gs_pvr_flip(); vid_waitvbl();
+    }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    for (int i = 0; i < 3 * W_N; i++) {
+        const int w = i / 3, k = i % 3;
+        p[i] = px(k == 2 ? 70 + 80 * w : 40 + 80 * w, L(k ? 420 : 375));                     /* the column, its lower half, green beside it */
+        bad |= ((p[i] >> 11) > 20) != (k == 0) || ((p[i] >> 5 & 63) > 40) != (k > 0) || ((p[i] & 31) > 20) != (k < 2);
+    }
+    for (int y = 0; y < 480; y += 2) for (int x = 0; x < 640; x++) sum = (sum ^ px(x, y)) * 16777619u;
+    bad |= ta_guard_n != g0 || vu_ref || ta_last.flushes;
+    printf("PVRSTRM: case 38");
+    for (int i = 0; i < 3 * W_N; i++) printf("%s%04x", i % 3 ? " " : ", ", (unsigned)p[i]);
+    printf(" refused %d flushes %u picture %08lx: %s\n", vu_ref, (unsigned)ta_last.flushes, (unsigned long)sum, bad ? "FAIL" : "ok");
+    dc_gs_pvr_report();
+    return bad;
+}
 /* 36: the segment table fills (draws into two targets in turn) while an opaque state draws in the translucent list: where that draw
  * finds the table full, seg_ensure cuts the scene, and it must go to the opaque list again with its header (boss stages, 2026-12-24:
  * the header went to the translucent list as its first one, whose end the TA then signals as the opaque list's: the render never
@@ -736,6 +804,7 @@ int main(int argc, char **argv) {
     for (int c = 11; c < 15; c++) bad += case3(c);
     bad += case24();
     bad += case25(25, 0) + case25(25, 1) + case25(26, 1) + case25(27, 1);
+    bad += case38();
     bad += case36();
     bad += case28(28) + case28(29) + case28(30) + case31(31) + case31(32) + case33() + case34();
     bad += case5(0) + case5(1);
