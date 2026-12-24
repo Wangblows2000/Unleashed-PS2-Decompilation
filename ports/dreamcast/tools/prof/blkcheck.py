@@ -237,7 +237,8 @@ class Side:
         """arguments that differ are noted; what a call may change is new and the same on both sides"""
         self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS']))
         v = mk('call', len(self.calls), to, st['mem'], st['r15'])
-        for r in R[:8] + FR[:12] + ['T', 'MH', 'ML', 'PR', 'FPUL', 'XF', 'mem']: st[r] = mk('of', r, v)
+        for r in ['r0', 'r1', 'f0', 'f1', 'T', 'MH', 'ML', 'PR', 'FPUL', 'XF', 'mem']: st[r] = mk('of', r, v)
+        for r in R[2:8] + FR[2:12]: st[r] = mk('of', r, v, st[r])          # GCC keeps values there over a call that it knows leaves them alone
 
 
 GIVEN = ['_arch_abort', '_abort', '_exit', '__exit', '_arch_exit']      # declared so by KallistiOS and newlib
