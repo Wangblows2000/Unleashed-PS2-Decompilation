@@ -216,8 +216,10 @@ dc_meshcull.o:mc_loop @176a0
 dc_gamefast.o:sap_mindn_0.constprop.0 @179c0
 +IMP_thbase_5
 +IMP_thbase_10
-__wrap_func_00525A30 @17a80
+dc_csddraw.o:cd_quad @17a80
+dc_csddraw.o:cd_options @17c20
 +IMP_loadcore_6
+__wrap_func_0028C2D0 @17ce0
 iop_env.o:ticks_due @17e00
 iop_mark @17fe0
 +kbd_shutdown
@@ -480,7 +482,7 @@ dc_gamefast.o:gf_csd_cast.part.0 @30580
 gs_pvr_vu_room @30840
 __wrap_func_0060C890 @308c0
 +dc_overlay.o:main_set
-gs_pvr.o:pf_3_2_1_0_1_4_2 @30a00
+gs_pvr.o:quad_run @30a00
 +_getenv_r
 dc_ps2k_sys @30e40
 +dc_cold_l2_release_idle
