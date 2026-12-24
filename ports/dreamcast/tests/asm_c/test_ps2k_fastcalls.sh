@@ -10,11 +10,11 @@
 # rest (B); and native KOS mutex waits of EE threads (0xC2 / 0xC3: pick_slow's inherited priorities); and whole idle pairs
 # (0xC4: cri_adxlock_dc.c's server step, lock then at once unlock): A's sequences against dc_ps2k_ee_cri_idle (B).
 # A is built from BASE_SRC when set (e.g. the previous dc_ps2k_thread.c: its general path checks a new fast-path rule
-# independently), else from the same file. Twenty-one mutants of B (resume without the priority test; priority change keeping
+# independently), else from the same file. Twenty-four mutants of B (resume without the priority test; priority change keeping
 # a lowering holder that is outranked; make_ready without the mask update; combined unlock skipping a READY server's
 # suspend; combined lock skipping a resume that needs the general path; mutex-wait priority change without the
 # outranked test; mutex-wait resume without the test that nothing is above the holder; five of the lazy lock and four of
-# its repeated pairs, two of the repeat unlock's own entry, three of the whole pair, below)
+# its repeated pairs, two of the repeat unlock's own entry, three of the whole pair, three of deferred threads, below)
 # must differ.
 # usage (from ports/dreamcast): [BASE_SRC=old.c] tools/memguard.sh 600 bash tests/asm_c/test_ps2k_fastcalls.sh [STEPS] [SEEDS]
 #   default seeds: three CRI-heavy (>= 100: every call CRI-like, so lazy pairs and whole pairs occur often) and two mixed
@@ -71,7 +71,12 @@ mut 18 'if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp && (int)srv == lz.s
 mut 19 '        lz.pairs += n; st_lzu += n;                       /* the unlock' '        lz.pairs++; st_lzu += n;                       /* the unlock'
 mut 20 'if (lz.on == 2 && (int)lprio == lz.np && (int)srv == lz.srv && lz.pairs && lz.op == lz.svp' 'if (lz.on == 2 && (int)srv == lz.srv && lz.pairs && lz.op == lz.svp'
 mut 21 'if (lz.on == 2 && (int)lprio == lz.np && (int)srv == lz.srv && lz.pairs && lz.op == lz.svp' 'if (lz.on == 2 && (int)lprio == lz.np && lz.pairs && lz.op == lz.svp'
-for m in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21; do
+# another thread's deferred Suspend / Terminate does not end the fast paths (hw-sys2): a lazy lock of a server whose suspend is deferred; the resume not cancelling one; a second suspend of one
+# (defer_ok's test of the holder itself is a guard only: the token goes to a deferred thread with `pending` set)
+mut 22 'if (tvalid((int)srv) && deferred((int)srv)) return 0;' ''
+mut 23 'if (thr[id].dsusp) { thr[id].dsusp = 0; n_defer--; *r = (uint32_t)id; return 1; }' ''
+mut 24 'if (!thr[id].dsusp) { thr[id].dsusp = 1; n_defer++; *r = (uint32_t)id; }' 'thr[id].dsusp = 1; n_defer++; *r = (uint32_t)id;'
+for m in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do
   cc_ $O/m$m.c $O/tm$m 2; d=""
   for s in $SEEDS; do   # the first seed whose trace differs
     if ! d=$(cmp <($O/ta $STEPS $s 2>/dev/null) <($O/tm$m $STEPS $s 2>/dev/null) 2>&1); then d="seed $s: ${d#*differ: }"; break; fi; d=""

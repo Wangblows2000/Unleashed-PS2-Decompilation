@@ -283,6 +283,52 @@ static void test_run(void) {
 /* i30 grow probes: VRAM comes back only inside the boot zframes' range (other tenants took part of it: a block KOS
  * places elsewhere goes straight back), and after a failed probe the next one waits for DC_ZV_BLK more free VRAM than the
  * lowest value seen since, or 64 grow calls */
+/* bench29b: textures took every zvram zframe, code slots grew into the whole boot range during the calm time. The heap has no block of the
+ * range any more: the code slots (here a list) give one a call, while the store holds zframes in main RAM and its VRAM is full */
+static void *code[NVF];
+static unsigned ncode, ngive;
+uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) {
+    ngive++;
+    for (unsigned k = 0; k < ncode; k++) {
+        const uint32_t a = (uint32_t)(uintptr_t)code[k];
+        if (a >= lo && a < hi) { code[k] = code[--ncode]; return a; }
+    }
+    return 0;
+}
+static void test_code_slots(void) {
+    uint16_t v[8];
+    uint32_t vt, vu;
+    for (unsigned k = 0; k < 8; k++) v[k] = put_ref(16 * 2048 - 4 * k);      /* 4 zframes' worth */
+    const uint32_t u0 = inuse();
+    CHECK(dc_zvram_release(NVF * DC_ZV_FRAME) == NVF * DC_ZV_FRAME && vchunks == 0, "code: release of all (chunks %u)", vchunks);
+    for (ncode = 0; ncode < NVF; ) code[ncode++] = zv_host_alloc(DC_ZV_FRAME);
+    const unsigned f0 = dc_zr_frames();
+    CHECK(f0 >= 4, "code: %u zframes in main RAM (want 4)", f0);
+    CHECK(dc_zvram_grow(0) == 0 && ngive == 0, "code: taken inside the calm time");
+    zv_host_ms += DC_ZV_CALM_MS;
+    for (unsigned c = 0; c < 200; c++) {
+        CHECK(dc_zvram_grow(c & 1 ? 8u << 20 : 0) <= 1, "code: more than one a call");
+        while (dc_zr_compact()) reap_all();
+    }
+    vu = dc_zr_vblocks(&vt);
+    CHECK(dc_zr_frames() == 0 && vt == 4 * 32 && ncode == NVF - 4 && vu == u0 && inuse() == u0, "code: %u zframes in main RAM (want 0), VRAM %u of %u blocks (want 4 zframes), %u code slots", dc_zr_frames(), vu, vt, ncode);
+    for (unsigned k = 0; k < 8; k++) { CHECK(check_ref(v[k]), "code: entry %u damaged", k); free_ref(v[k]); }
+    const unsigned nc = ncode;                           /* nothing in the range to give: asked once in 64 calls */
+    uint16_t w[14];
+    ncode = 0;
+    for (unsigned k = 0; k < 14; k++) { if (!dc_zr_fits(32000)) { dc_zr_addframe((uint32_t)(uintptr_t)pool[--npool]); added++; } w[k] = put_ref(32000); }
+    CHECK(dc_zr_frames() > 0, "code: setup, no zframe in main RAM");
+    ngive = 0;
+    for (unsigned c = 0; c < 640; c++) dc_zvram_grow(0);
+    CHECK(ngive == 10, "code: asked %u times in 640 calls (want 10)", ngive);
+    for (unsigned k = 0; k < 14; k++) { CHECK(check_ref(w[k]), "code: entry %u damaged", k); free_ref(w[k]); }
+    for (unsigned k = 0; k < nc; k++) zv_host_free(code[k]);
+    for (unsigned c = 0; c < 80; c++) dc_zvram_grow(8u << 20);
+    dc_zr_vblocks(&vt);
+    CHECK(vt == NVF * 32, "code: %u VRAM blocks after the slots left (want all)", vt);
+    reap_all();
+    printf("zvram_rt: code slots in the boot range: %u of %u zframes in main RAM left it\n", f0, f0);
+}
 static int in_boot(const void *p) { return (const uint8_t *)p >= vlo && (const uint8_t *)p + DC_ZV_FRAME <= vlo + NVF * DC_ZV_FRAME; }
 static void test_probe(void) {
     uint16_t v[32];
@@ -436,6 +482,7 @@ int main(void) {
     test_lend();
     test_run();
     test_probe();
+    test_code_slots();
     unsigned long yield_fails = fails - chain_fails, rel = 0, relb = 0, grown = 0;
     unsigned long puts = 0, gets = 0, reads = 0, vput = 0, ptrs = 0, compacts = 0, emptied = 0, tovram = 0;
     static uint16_t live[NH];

@@ -50,7 +50,7 @@ static struct {
     float W[4], n, e, lo, hi;           /* w in grid units, its length, the float slack; batches with lo < w < hi are drawn whole */
     float win[4], qlo, qhi;
     float g[4], gn[2], gk;              /* the clipper's window in TA pixels x0 x1 y0 y1; its planes' lengths; w0 > gk r: a sphere on the screen is inside it */
-    uint32_t gen, mgen, fam, gz, gw, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
+    uint32_t gen, fam, gz, gw, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
     uint32_t orth, od, oq; float zs, zm, za;    /* w = 1 on every vertex: orth; od: the depth is the GS Z, mapped as gs_pvr.c does (zdep) */
     void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 } S = { .gen = ~0u, .tgen = ~0u };
@@ -91,7 +91,7 @@ NI int lights(const dc_vu1_t *v, const int two) {           /* two: the second l
 }
 /* rows' result is for another program or for constants that changed since: the generation (dc_vu1.c: UNPACKs to 218-220, 730-731, 1008-1023, an init with new
  * inputs), and the guard band qword, which the programs' later batches read from memory with no init */
-#define STALE(v, k) (((S.gen ^ dc_vu1_kgen) | (S.fam ^ (k)) | (S.gz ^ (v)->mem[506].u[2]) | (S.gw ^ (v)->mem[506].u[3]) | ((S.mgen ^ dc_vu1_mgen) & -(uint32_t)(((k) & 0xF) > DC_STRIP_CLIP))) != 0)   /* (skinned, lit: the material's colours) */
+#define STALE(v, k) (((S.gen ^ dc_vu1_kgen) | (S.fam ^ (k)) | (S.gz ^ (v)->mem[506].u[2]) | (S.gw ^ (v)->mem[506].u[3])) != 0)
 /* the constants of the program, from VU memory (the registers its init makes of them may not be there: dc_vu1.h dc_vu1_noted): rows, uv, fog, near
  * limit; 0 = not a state this path draws */
 NI int rows(const dc_vu1_t *v, const uint32_t key) {
@@ -99,7 +99,7 @@ NI int rows(const dc_vu1_t *v, const uint32_t key) {
     const float us = lit && (key >> 8 & DC_NM1_UV11) ? 1.0f / 2048.0f : 1.0f / 4096.0f;
     const dc_vq_t *const m = v->mem;
     const float *const f1 = m[508].f, *const f24 = m[218].f, *const f25 = m[219].f, *const f26 = m[730].f, *const f27 = m[731].f;
-    S.gen = dc_vu1_kgen; S.mgen = dc_vu1_mgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
+    S.gen = dc_vu1_kgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
     if (dc_vu1_cnew && !(skin && env)) return 0;                  /* (two layers: the program loads them for each batch) */
     for (int j = 0; j < 4; j++) {
         const float w = f1[4 * j + 3];

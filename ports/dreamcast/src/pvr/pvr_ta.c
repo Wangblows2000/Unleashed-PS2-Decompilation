@@ -263,18 +263,19 @@ uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
 uint32_t ta_opb_draw[TA_NLISTS];
 #define TA_OPB_FAR 3.0e38f
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
-    uint32_t sum = 0;
+    uint32_t sum = 0, qn = 0, q = 256;                               /* q: n / m, 1/256, rounded up; divided again only for another n (most chunks are full) */
     while (s < e) {
         uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
         if (n > e - s) n = e - s;
         const uint32_t m = n < run ? n : run;
         const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
-        const uint16_t k = (uint16_t)(4u * n / m);                  /* quarter pointers a sampled one stands for */
-        uint32_t t = 0, dv = 0, rep = 0, most = 8 * 8;                            /* dv: vertices of the objects on the target; rep: of this object, the one before's last; most: words of the others */
+        if (m == n) q = 256, qn = 0; else if (n != qn) { qn = n; q = (256u * n + m - 1) / m; }
+        const uint16_t k = (uint16_t)(q >> 6);                      /* quarter pointers a sampled one stands for */
+        uint32_t t = 0, dv = 0, rep = 0, most = 8 * 8;   /* dv: vertices of the objects on the target; rep: of this object, the one before's last; most: words of the others */
         float ax = TA_OPB_FAR, ay = ax, bx = -ax, by = bx, vx = 0.0f, vy = 0.0f, px = 0.0f, py = 0.0f;   /* box, vertex, previous: pixels */
         do {
-            const uint32_t *const o = p, *q = p + most, *a = p + 8;      /* a: read ahead, by two entries (one comes too late for the loop) */
-            if (q > pe) q = pe;
+            const uint32_t *const o = p, *oe = p + most, *a = p + 8;      /* a: read ahead, by two entries (one comes too late for the loop) */
+            if (oe > pe) oe = pe;
             __builtin_prefetch(a);
             uint32_t w, nv = rep;
 #if defined(__sh__)                                                 /* the loop below: 17 cycles a vertex for GCC's 28 */
@@ -288,7 +289,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 "8:\tbra 9f\n\tadd #28,%[p]\n"
                 "4:\tbra 2b\n\tfmov %[x],%[ax]\n5:\tbra 3b\n\tfmov %[x],%[bx]\n6:\tbra 10b\n\tfmov %[y],%[ay]\n7:\tbra 11b\n\tfmov %[y],%[by]\n9:"
                 : [p] "+r"(p), [a] "+r"(a), [w] "=&r"(w), [x] "+f"(vx), [y] "+f"(vy), [px] "+f"(px), [py] "+f"(py), [ax] "+f"(ax), [bx] "+f"(bx), [ay] "+f"(ay), [by] "+f"(by)
-                : [q] "r"(q), [v] "r"(0xE0000000u), [e] "r"(0xF0000000u), "m"(*(const uint32_t (*)[])p) : "t");
+                : [q] "r"(oe), [v] "r"(0xE0000000u), [e] "r"(0xF0000000u), "m"(*(const uint32_t (*)[])p) : "t");
 #else
             for (;;) {
                 w = p[0];
@@ -301,7 +302,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 if (__builtin_expect(vx > bx, 0)) bx = vx;
                 if (__builtin_expect(vy < ay, 0)) ay = vy;
                 if (__builtin_expect(vy > by, 0)) by = vy;
-                if (p == q || w >= 0xF0000000u) break;
+                if (p == oe || w >= 0xF0000000u) break;
             }
 #endif
             if (w < 0xE0000000u) nv--;
@@ -325,8 +326,8 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 ax = vx < px ? vx : px; bx = vx < px ? px : vx; ay = vy < py ? vy : py; by = vy < py ? py : vy;
             } else { rep = 0; most = 8 * 8; ax = ay = TA_OPB_FAR; bx = by = -TA_OPB_FAR; }
         } while (p != pe);
-        sum += m == n ? t : t * n / m;
-        ta_opb_draw[l] += m == n ? dv : dv * n / m;
+        sum += t * q >> 8;
+        ta_opb_draw[l] += dv * q >> 8;
         s += n;
     }
     return sum;

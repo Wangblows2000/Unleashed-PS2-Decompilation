@@ -54,18 +54,12 @@ static uint32_t note_lost;                             /* asked for after its co
 static struct { uint32_t n, a[NOTE_UNDO]; dc_vq_t q[NOTE_UNDO]; } nu;
 static void note_run(void);
 #define NOTE_SYNC() do { if (__builtin_expect(dc_vu1_noted != 0, 0)) note_run(); } while (0)
-/* what an UNPACK to [addr, last] renews: 218-221 (221: the inits write it), 506-511, 730-731, 1008-: constants of every program; 496-503: the material's colours, which only the lit
- * strips read (and the inits, dc_vu1n_init_same): a generation of their own.  (504-505: the PRMODE packet) */
-uint32_t dc_vu1_mgen;
+/* [addr, last] holds a constant an init or a kernel reads: 218-221 (221: the inits write it), 496-511, 730-731, 1008- (504-505: the PRMODE packet, which is none) */
 static inline __attribute__((always_inline)) void const_new(void) { dc_vu1_kgen++; dc_vu1_cnew = 1; }
 static inline __attribute__((always_inline)) uint32_t kc_hit(const uint32_t addr, const uint32_t last) {
-    return last >= 218 && (addr <= 221 || (addr <= 511 && last >= 496) || (addr <= 731 && last >= 730) || last >= 1008);
+    return last >= 218 && (addr <= 221 || (addr <= 511 && last >= 496 && !(addr >= 504 && last <= 505)) || (addr <= 731 && last >= 730) || last >= 1008);
 }
-static inline __attribute__((always_inline)) void kc_gen(const uint32_t addr, const uint32_t last) {
-    if (last < 218) return;
-    if (addr <= 221 || (addr <= 511 && last >= 506) || (addr <= 731 && last >= 730) || last >= 1008) const_new();
-    if (addr <= 503 && last >= 496) { dc_vu1_mgen++; dc_vu1_cnew = 1; }
-}
+static inline __attribute__((always_inline)) void kc_gen(const uint32_t addr, const uint32_t last) { if (kc_hit(addr, last)) const_new(); }
 /* before an UNPACK's writes: a noted init has read what they replace */
 static inline __attribute__((always_inline)) void kc_new(const uint32_t addr, const uint32_t last) {
     if (kc_hit(addr, last)) NOTE_SYNC();
@@ -78,7 +72,7 @@ uint32_t *dc_vu_ee_ptr(uint32_t ea) {
     case 0x0: return micro_word(o);
     case 0x4: return &dc_vu0_data[0].u[0] + ((o & 0xFFF) >> 2);
     case 0x8: case 0x9: case 0xA: case 0xB: return micro_word(0x1000u + (o & 0x3FFF));
-    case 0xC: case 0xD: case 0xE: case 0xF: dc_vu1_sync(); const_new(); dc_vu1_mgen++; return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
+    case 0xC: case 0xD: case 0xE: case 0xF: dc_vu1_sync(); const_new(); return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
     default: return NULL;
     }
 }

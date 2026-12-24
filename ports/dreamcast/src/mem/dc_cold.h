@@ -48,6 +48,7 @@ int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src);
  * VRAM estimate drops by 64 KiB each), release before a texture is evicted or an allocation fails (returns bytes
  * freed). No-ops without .cold. */
 unsigned dc_cold_l2_grow(uint32_t vram_free);
+uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi);   /* a victim slot's VRAM block in [lo, hi) for the compressed store */
 uint32_t dc_cold_l2_release(uint32_t bytes);        /* any slot (the movie player) */
 uint32_t dc_cold_l2_release_idle(uint32_t bytes);   /* only slots holding nothing unique: empty, or a page a frame also holds (before textures) */
 uint32_t dc_cold_l2_release_keep(uint32_t bytes);   /* any slot, unused-for-64-flips pages first */
