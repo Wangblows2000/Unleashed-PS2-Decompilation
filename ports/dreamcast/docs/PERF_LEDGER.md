@@ -322,6 +322,52 @@ Windows of 10 updates in the base: l2_copy_sum 61.6 of 138.5 ms (103), 56.1 + l2
 Dragon Road `@300;updates=60`: busy mean +1.08 +- 1.44, median +0.08 +- 0.88 ms (45 of 53 pairs).
 No FAULT, MISSING or PVR-GUARD, no bad copy.
 
+**The branch head** (b126d60b6: order with missions 9, 61, 98 and the seldom code, hw-c17 merged; the figures hold hw-c17's work too, one run each):
+
+| play, equal numbers of updates | base | 17f6a925e | head | copies per update, base -> head |
+|---|---|---|---|---|
+| boss 103, updates 0-232 | 132.7 | 126.0 | 123.8 | 37.9 -> 5.4 |
+| boss 102, updates 0-232 | 133.8 | 98.0 | 104.2 | 32.3 -> 0.6 |
+| boss 105, updates 0-269 | 92.4 | 74.5 | 79.2 | 17.5 -> 0.1 |
+| mission 98, updates 0-147 | 72.7 | | 61.1 | 1.4 -> 0.2 |
+| mission 9, updates 0-172 | 62.7 | | 61.8 | 8.6 -> 0.6 |
+| mission 61, updates 0-71 | 78.1 | | 79.3 | 0.3 -> 0.4 |
+
+Code pages from the disc in these three missions: 16 -> 0. Dragon Road against 17f6a925e: median -5.0 +- 3.1 ms (50 pairs of equal random state, --state: the
+renderers differ), most likely hw-c17's.
+Corrected 2026-12-24: the 5-6 ms that bosses 102 and 105 seemed to take more on the head than on 17f6a925e are the spread between runs; no change is at fault. The same code
+(17f6a925e) run twice with the same pad (103, 102, 105): 105 77.6 and 80.6 ms (updates 0-335), 102 110.5 and 118.3 (0-261); hw-c17 8576bd38a with the head's order: 80.6 and 110-117.
+One run per build cannot show less than about 8 ms on 102 and 4 ms on 105 by whole plays; compare equal random states (ab.py --state) instead. Windows of 100 updates, pad 105, 102:
+
+| ab.py --state, busy ms per update, median | 105 | 102 |
+|---|---|---|
+| 17f6a925e -> hw-c17 8576bd38a with 17f6a925e's order | -3.78 +- 0.89 (92 pairs) | -2.00 +- 0.88 (93) |
+| that -> the same code with the head's order (b126d60b6) | -0.79 +- 0.63 (98) | -0.42 +- 1.03 (95) |
+
+In both the D-cache stall falls (-2.7 / -2.6 ms) and the latency grows (+2.2 / +1.1). send_range takes 1.5-2.2 ms more (direct draw), and what it replaces falls by more.
+In mission 102
+both screen capture buffers (1.2 MiB) stay in VRAM in the head's run, one in the run of 17f6a925e: 22 victim slots instead of 32.
+
+**Late boss phases** (2026-12-24, order e1a089584). The logs behind the order held 20-28 s of each boss; the bosses' later phases ran code no log had. Four more block logs,
+all nine bosses over 2400 fields (102+103, 105+101, 104+106, 107-109), added to the order and to dc_overlay_hot.txt. hw-c17 8576bd38a before / the same code with the new order, one run
+each, 2400 play fields (updates over 200 ms; page-ins = their code page share):
+
+| boss | longest update ms | code page-ins ms | code pages from disc | copies | ms/update, last quarter of equal updates |
+|---|---|---|---|---|---|
+| 102 | 1809 -> 822 | 2756 -> 503 | 5 -> 0 | 1312 -> 522 | 233.7 -> 189.5 |
+| 103 | 1422 -> 318 | 3141 -> 436 | 13 -> 2 | 2852 -> 560 | 177.8 -> 142.3 |
+| 105 | 576 -> 341 | 1429 -> 172 | 7 -> 0 | 763 -> 650 | 127.8 -> 117.2 |
+| 101 | 701 -> 1192 | 1320 -> 9 | 4 -> 0 | 803 -> 495 | 108.3 -> 87.3 |
+
+The 1192 ms in 101 are pages of loaded files read again (file re-reads 1113 ms), not code: stage 0x0A was in no list of file_order.txt; it is now (15 stages, 1521b8e30).
+Fights do not repeat the same state, so the ms columns hold the spread between runs too; the page counts are the measure. Replay over all nine (copies / disc pages): 5366 / 178 -> 2251 / 37;
+102 and 103 on an order made without their own new log: 2601 / 57 -> 2051 / 34, so most of the gain needs the log of the phase itself. The older logs' plays pay up to 5 copies/s more
+(mission 90: 5.7 -> 11.0).
+Dragon Road, same two builds: no regression seen, no gain proven (29 pairs with equal vertices: median -4.7 ms, 95 % -11.3..-1.7, but the issue time differs too, so the work was not the
+same; copies in play 0.2 per update in both). Its load copies more code (451 against 102 ms) in the same total time (6.09 / 6.08 s).
+Branch head 1521b8e30 (hw-c17 dd73bd695 + this order + the file list), 105 and 101 again: longest update 312 / 498 ms, file re-reads in 101 1113 -> 156 ms. 101 got further into its fight than
+in the log and asked for 4 more code pages from the disc (200-500 ms each): open, needs a log of that phase.
+
 **Replay of the block logs** (tests/mem/coldreplay.py, 12 victim slots, copies/s; final order; "left out" = the order made without that stage's log):
 
 | stage | base | in the logs | left out |
@@ -642,6 +688,8 @@ A picture fix, not a speed-up. Dragon Road, cache model, one run each, 294 updat
 Of the busy median issue is +0.09, latency +0.04, I-cache +0.63, D-cache +0.36. 1ST_READ grew in `gs_pvr.c` (`build_state` +120 bytes), so the code behind it moved 224 bytes against the
 order of `text_order.txt`; that this is the I-cache part is likely, not shown (the build before it, c374b14d0, moved otherwise: game thread +0.22). Regenerate the order after the merge.
 PVR estimate (`pvr_fill`) of the 0x4E battle, both scenes of the dump at field 1450, not the same moment of play: 16.1 ms base, 15.9 ms new.
+FIX 0x80 to the opaque list unless an Ad layer follows (2ef27955a against 3016272b9), Dragon Road, 295 pairs: game thread median +0.09 +- 0.02, busy +0.21 +- 0.26: no gain there, no such draw in Dragon Road
+or Egg Base (3 TA dumps each).
 
 ## hw-near (2026-12-24): near-plane path, sphere planes, skinned normals (on hw-c17 4b0f4e0f0; PROF=1 NOSTATS=1, model core flycast-model-keep2, one run each)
 
@@ -660,3 +708,32 @@ Per update Dragon Road / Eggmanland: 120 / 150 batches and 2,630 / 3,420 vertice
 ab.py, busy: DR mean -3.45 +- 2.02, median -2.00; EGB mean -2.44 +- 2.18, median -2.77. Only -1.3 / -1.4 is in the functions changed; the rest has not been traced
 (dc_strip_run, not changed, is 0.4-0.5 lower, mostly D-cache: placement, not a gain to count on). These runs had a rewritten `cut` that gained nothing: taken out again after the review (only the copy of an original
 vertex's entry stayed), and `dc_near_m` got its loads at the loop's top (no read past the batch). Not timed again in a scene.
+
+## Texture packets known by address (hw-upl 2026-12-24, table of 256 x 1, on 780beb498; PROF=0 NOSTATS=1, console cost model, frame skip off)
+| scene | busy, median ms an update | game thread | compared |
+|---|---|---|---|
+| Dragon Road, run | -1.74 +- 0.15 (mean 75.2 -> 72.8) | -1.58 +- 0.07 | 298 pairs, bit-equal vertices |
+| Egg Base, run | -1.18 +- 0.21 (mean 76.3 -> 75.0) | -1.32 +- 0.03 | 147 pairs, bit-equal vertices |
+| night 0x3C, run | no figure | | 2 pairs of equal state only |
+
+Functions of the upload path and the view look-up, self time an update: Dragon Road 4.05 -> 2.63 ms, Egg Base 3.43 -> 2.28, night 4.16 -> 2.67, tutorial 1.72 -> 1.17.
+**Two places per address (256 x 2, same 2 KB; branch hw-upl17, not merged):** packets not known fall from 124 to 25 an update in Dragon Road and from 71 to 32 in Egg Base, but every known packet costs more
+(gs_pvr_upl_run 314 -> 404 cycles a call in Dragon Road) and a set's end walks the table (0.09 ms an update). Upload path -0.25 ms in Dragon Road, -0.02 in Egg Base; whole game thread, median, against 2ef27955a:
+Dragon Road +0.05 +- 0.04 (294 pairs), Egg Base +0.45 +- 0.02 (148 pairs, cache misses). Full self-check without a difference in Dragon Road, night and tutorial. Not worth it.
+What is left around it: build_state 1.9 ms an update (136-155 calls of 2,400-2,800 cycles, half of it instruction-cache misses).
+
+## hw-chain (2026-12-24): VIF1 chain walk, packet builders
+Cache model, Dragon Road from run start, 204f4d028 -> c509951e9, `ab.py`: 135 pairs at equal state, one run each, ms per game update at 200 MHz.
+
+| | median | 95 % | mean | +- |
+|---|---|---|---|---|
+| busy | -0.93 | 0.44 | +0.84 | 1.37 |
+| issue / latency / D-cache | -0.82 / -0.68 / -0.28 | 0.17 / 0.12 / 0.13 | -0.15 / -0.21 / +0.27 | 0.52 / 0.35 / 0.44 |
+| I-cache | +0.85 | 0.06 | +0.92 | 0.11 |
+
+The means hold pager bursts that fall on other updates in each run. Both builds were linked with the order file searched for older code.
+One traced window of each (390 and 387 meshes), order searched anew on both: I-misses 378,223 -> 388,967, D cost 463,065 -> 452,838.
+So a new order should take back part of the +0.85, not all; not built or timed. Code lines a mesh in the walk: 70.3 -> 63.5.
+0x37 has no timing (its states never pair).
+What did it: next tag's packet and next tag row prefetched, packet lines allocated without a fill, one put_const, PRIM without gs_write's frame, only the
+game's four tag forms in the loop, eight ocbwb a turn. No gain from the first rewrite of the loop (one test chain, 840404e6e): latency took what issue gave.

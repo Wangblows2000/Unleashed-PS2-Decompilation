@@ -102,6 +102,9 @@ IOP->EE reply (recv cb 0x6C42E0): entry `{u8 skip, u8 line, u16 -, u32 ee_sjx_pt
 if skip==0 the EE does `ee_sjx->ee_sj->PutChunk(line, {data,len})`. IOP must return **consumed** ring
 chunks with **line 0** so the EE SJUNI sees free space. (V for EE behaviour; line 0 = free is the CRI SJ
 convention also used by DTR, see below.)
+The line is the entry's byte +1 (0x6C4358 `lb a1, 0x11(a1)`), so an entry with line 1 puts a chunk back on the filled line
+and the EE sends it again: `dc_rna.c` answers so if its queue (64 chunks per ring) has no room. Chunks that continue the
+last one extend it from entry 63 on, so in-order traffic never gets there (tests/aica/host_rna_full.sh).
 
 ## 5. DTR (EE, no IOP RPC): PCM copy EE -> IOP ring via sceSifSetDma (V)
 

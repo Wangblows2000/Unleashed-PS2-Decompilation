@@ -496,6 +496,12 @@ th-gamefast:
 th-padlatch:
 	sh tests/input/test_padlatch.sh
 test-host: th-padlatch
+# Options 'Frame Skip' row (src/platform/dc_fskip_menu.c): one step per Left / Right tap, however short
+th-fskiptap: ; sh tests/input/test_fskip_tap.sh
+test-host: th-fskiptap
+# CRI ring chunk queue (src/platform/dc_rna.c): full queue, no chunk lost
+th-rnafull: ; sh tests/aica/host_rna_full.sh
+test-host: th-rnafull
 # game behaviour policy (src/platform/dc_gamecut.c) against stub originals, with negative controls
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
