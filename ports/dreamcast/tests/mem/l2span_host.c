@@ -13,7 +13,10 @@
 #define FK_BASE 512u                                     /* file pages: keys 512 + k */
 #define FK_N 96u
 #define L2_IDLE_FLIPS 64u
-static uint8_t *l2s[L2_MAX], l2_of[FK_BASE + FK_N], l2_busy[L2_MAX], fk_ah[FK_N], fk_ls[FK_N], fk_pl[FK_N], fk_gen[FK_N], fk_now;
+static uint8_t *l2s[L2_MAX], l2_of[FK_BASE + FK_N], l2_busy[L2_MAX], fk_ah[FK_N], fk_ls[FK_N], fk_pl[FK_N], fk_gen[FK_N], fk_now, fk_in[FK_N];
+#ifndef L2_BIT
+#define L2_BIT(m, i) ((m)[(i) >> 3] >> ((i) & 7) & 1)
+#endif
 static uint16_t l2_page[L2_MAX], *ftag, ftag_[64];
 static uint32_t l2_use[L2_MAX], l2_nv, l2_released, l2_span, l2_floor_hits, nfpool;
 static int irq_disable(void) { return 0; }
@@ -136,6 +139,11 @@ int main(void) {
     reset(); holes = 1;
     for (unsigned i = 0; i < 12; i++) slot(30 + i, i, i == 5 ? 0xFFFF : 100 + i, 10 + i);
     CHECK(second_pass(P, 1) && nfreed == 1 && was_freed(5));
+    /* a file page that a frame holds too is a spare copy: that run goes before older code pages, also with code 0 */
+    reset();
+    for (unsigned i = 0; i < 12; i++) slot(30 + i, i, i == 5 || i == 6 ? FK_BASE + i : 100 + i, i == 5 || i == 6 ? 90 : 1 + i);
+    fk_in[5] = fk_in[6] = 1;
+    CHECK(dc_cold_l2_release_span(65536 + 64, 0) == 1); CHECK(nfreed == 2 && was_freed(5) && was_freed(6)); fk_in[5] = fk_in[6] = 0;
     /* too few slots / no L2 */
     reset(); slot(30, 0, 100, 1); slot(31, 1, 101, 1);
     CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 0);

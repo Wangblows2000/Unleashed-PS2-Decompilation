@@ -305,6 +305,35 @@ Pages (.cold) run in every update, the same logs on the layout before (22b86ca50
 Stats build of f813b3a06: night 0x4E, Dragon Road, night 0x3C and mission 60 RESULT PASS; the chain of missions 36, 73, 61, 80, 99, 98 ran its first five units, the sixth was not waited for; no PVR-GUARD, FAULT, FATAL or MISSING, no bad page sum.
 Open: outside a fight, mission 98 (0x54) still sends 10 pages round (31, 49, 55, 58, 9, 23, 7, 32, 19, 64: 33-74 page-ins each in ~9.5 s of play) and mission 61 (0x36)
 eight (30-60 each): stage objects no input held. Names: the `cold: pl` lines in MAINSTORAGE/dcport/l2night-lists/v2/rg_g6_cold.gz.
+## hw-l2all: one code order for all stages, and a screen capture that takes only the slots it needs (2026-12-23)
+Cache simulator with latencies and the disc model, stats builds. Base = hw-l2night on 0be45876f, "bosses" = fd433f369 + 17f6a925e. A fight never goes the same way
+twice (ab.py finds no pair), so: whole plays of 1800 fields, compared over equal numbers of game updates since the play start; vertices per update beside it.
+
+| boss (mission) | ms per update | copies out of VRAM per update | vertices per update |
+|---|---|---|---|
+| 105 (stg125, night), updates 0-302 | 92.1 -> 74.5 | 17.9 -> 0.2 | 18972 -> 18927 |
+| 102 (stg035, day), updates 0-232 | 133.8 -> 98.0 | 32.3 -> 0.7 | 13574 -> 14909 |
+| 102 with an order made without the logs of 101, 102 and 106 (064f71139, without the VRAM fix), updates 0-232 | 133.8 -> 100.3 | 32.3 -> 0.8 | 13574 -> 14682 |
+| 103 (stg065, day), updates 0-232 | 132.7 -> 126.0 | 37.9 -> 6.9 | 20209 -> 27001 |
+| 103, the quarter with like scenes (updates 116-174) | 146.5 -> 128.0 | 38.5 -> 3.9 | 28524 -> 30017 |
+
+The new fight of mission 103 stood in fuller scenes, so its mean says little. The update counts are read from a line every ~150 fields: quarters are good to a few ms.
+Windows of 10 updates in the base: l2_copy_sum 61.6 of 138.5 ms (103), 56.1 + l2_write 19.2 of 193.5 (102), 26.8 of 106.8 (105).
+Dragon Road `@300;updates=60`: busy mean +1.08 +- 1.44, median +0.08 +- 0.88 ms (45 of 53 pairs).
+No FAULT, MISSING or PVR-GUARD, no bad copy.
+
+**Replay of the block logs** (tests/mem/coldreplay.py, 12 victim slots, copies/s; final order; "left out" = the order made without that stage's log):
+
+| stage | base | in the logs | left out |
+|---|---|---|---|
+| mission 102 / 101 | 262 / 176 | 4.7 / 3.5 | 6.7 / 5.1 |
+| mission 105 | 135 | 0.2 | 17 |
+| mission 9 | 126 | 17 | 35 |
+| mission 91 (7 s) | 107 | 6.9 | 97 |
+| missions 103 / 107 / 106 / 104 | 67 / 52 / 43 / 42 | 3.2 / 0.8 / 2.0 / 5.8 | 3.4 / 28 / 3.3 / 23 |
+| missions 98 / 109 / 108 / 90 / 61 | 34 / 23 / 23 / 9 / 7 | 3.5 / 1.7 / 1.4 / 6.9 / 6.9 | 9.5 / 22 / 8.2 / 10 / 13 |
+| mean of the 14 | 79 | 4.6 | 20 |
+
 ## Packet walk, draw state, streamed list (hw-walk 8a2dc8bfd on hw-strip2 + hw-uplid; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | base 05ffb4e61 | hw-walk | change | compared |
 |---|---|---|---|---|

@@ -58,6 +58,9 @@
  * 33: a streamed scene leaves the pool full, 5 to 9 entries of the opaque list's chunk but for: its copy to the display must have its background,
  * and its depth masks must not reach the next frame (the ground's colour changes every frame). 34: the same room when a target that was only
  * cleared is sampled by an open scene with masks: the sample shows, between the masks only (that scene is cut and keeps them).
+ * Case 35, for the console: a picture of 1-pixel lines (left) and a 1-pixel checker (right) in the back buffer is cut 8 times and goes on in its
+ * own capture each time, then the displayed target shows 80 x 24 of its pixels 8 x 16 times enlarged: black and white, no grey. The TV's 3-line
+ * filter (scaler 0x401) must not reach the captures; on a TV the scaler is written twice a frame at least, on VGA never.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
@@ -359,6 +362,55 @@ static int case22(int tight) {   /* tight 0: there is VRAM for more captures, an
     dc_gs_pvr_report();
     return !ok;
 }
+static void spr(uint32_t rgba, int x0, int y0, int x1, int y1) {
+    giftag(2, 6, 2, 0x51);
+    for (int i = 0; i < 2; i++) { qw((rgba & 255) | ((uint64_t)(rgba >> 8 & 255) << 32), (rgba >> 16 & 255) | (0x80ull << 32)); qw((uint64_t)(2048 + (i ? x1 : x0)) * 16 | ((uint64_t)(2048 + (i ? y1 : y0)) * 16 << 32), 1000); }
+}
+static void frame35(void) {
+    begin3();
+    ad1(FRAME_1, 10ull << 16); ad1(SCISSOR_1, (639ull << 16) | (479ull << 48)); flush();
+    spr(0x80000000, 0, 0, 640, 480);
+    for (int y = 1; y < 24; y += 2) spr(0x80808080, 280, y, 320, y + 1);
+    flush();
+    for (int y = 0; y < 24; y++) { for (int x = 320 + (y & 1); x < 360; x += 2) spr(0x80808080, x, y, x + 1, y + 1); flush(); }
+    for (int i = 0; i < 8; i++) {
+        fill(TA_TR, 0, 1);
+        ad1(FRAME_1, 10ull << 16); ad1(SCISSOR_1, (639ull << 16) | (479ull << 48));
+        spr(0x80008000, 100 + 20 * i, 300, 110 + 20 * i, 310); flush();
+    }
+    ad1(FRAME_1, t_fbp[0] | (10ull << 16)); ad1(SCISSOR_1, (639ull << 16) | (479ull << 48)); flush();
+    spr(0x80800000, 0, 0, 640, 480); flush();
+    ad1(TEX0_1, (10ull << 14) | (10ull << 26) | (9ull << 30));
+    giftag(2, 6 | (1 << 4) | (1 << 8), 3, 0x531);
+    for (int i = 0; i < 2; i++) {
+        qw(0x80ull | (0x80ull << 32), 0x80ull | (0x80ull << 32)); qw((uint64_t)((280 + i * 80) * 16) | ((uint64_t)(i * 24 * 16) << 32), 0);
+        qw((uint64_t)(2048 + i * 640) * 16 | ((uint64_t)(2048 + i * 384) * 16 << 32), 70000);
+    }
+    flush();
+    flip3();
+}
+static int case35(void) {
+    extern uint32_t ta_scl_n;
+    const uint32_t g0 = ta_guard_n, own = gs_pvr_stats.cap_own, n0 = ta_scl_n;
+    gspriv[0x80 >> 3] = (2559ull << 32) | (479ull << 44) | (3ull << 23);
+    dc_gs_pvr_priv_write(0x12000080, gspriv);
+    for (int i = 0; i < 6; i++) { frame35(); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    int lo = 63, hi = 0, wrong = 0;                      /* green of what must be white, of what must be black: the darkest, the brightest */
+    for (int y = 0; y < 24; y++) for (int x = 0; x < 80; x++) {
+        const int white = x < 40 ? y & 1 : !((x ^ y) & 1), g = (int)(px(8 * x + 4, 16 * y + 8) >> 5 & 63);
+        if (white && g < lo) lo = g;
+        if (!white && g > hi) hi = g;
+        wrong += white ? g < 52 : g > 10;
+    }
+    const uint32_t cfg = PVR_GET(PVR_SCALER_CFG) & 0xFFFF, tv = cfg != 0x400, n = ta_scl_n - n0, o = gs_pvr_stats.cap_own - own;
+    const int ok = !wrong && ta_guard_n == g0 && ta_last.flushes == 8 && o >= 6 * 8 && (tv ? n >= 12 : !n);
+    printf("PVRSTRM: case 35 white >= %d black <= %d of 63, wrong %d of 1920, in place %u, scaler %03x written %u times, guard %u flushes %u: %s\n", lo, hi, wrong, (unsigned)o, (unsigned)cfg, (unsigned)n,
+           (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    gspriv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);
+    dc_gs_pvr_priv_write(0x12000080, gspriv);
+    return !ok;
+}
 static int case24(void) {
     const uint32_t g0 = ta_guard_n;
     band = 8; nlast = 40; nv = 100; cover = 0;
@@ -599,6 +651,7 @@ int main(int argc, char **argv) {
     bad += case25(25, 0) + case25(25, 1) + case25(26, 1) + case25(27, 1);
     bad += case28(28) + case28(29) + case28(30) + case31(31) + case31(32) + case33() + case34();
     bad += case5(0) + case5(1);
+    bad += case35();
     printf("PVRSTRM: %s\nPVRSTRM: done\n", bad ? "FAIL" : "PASS");
     for (;;) thd_sleep(100);
     return 0;
