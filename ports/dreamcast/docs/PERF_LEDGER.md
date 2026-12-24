@@ -991,4 +991,13 @@ Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 eac
 | 00520C60 | quaternion to matrix without VU0 registers in memory, asm_c unit | 110 / 125 / 49 / 89 | ~85 / 95 / 38 / 68 |
 | 005246B0, 00523BC0 (and 00523C60, 005381A0, 005363E0 inlined) | second material set-up (dc_nnmat.c), state update asm_c unit | ~260 / 240 / 330 / 180 | ~130 / 120 / 170 / 90 |
 | 00392320 | corners of a flat object without the software doubles, asm_c unit; 7 calls | ~110 / 110 / 0 / 30 | ~75 / 75 / 0 / 20 |
+| 001F9600, 001F9590, 001F9670, 001FA590, 001FA620 | vector object minus, plus, times, matrix on point / direction without the temporary object and two calls; about 450 calls | ~270 / 270 / 230 / 200 | ~140 / 140 / 120 / 100 |
+| 00517F30 (00516E20) | normalize, 1 / sqrt inlined; about 97 calls | ~80 / 80 / 56 / 72 | ~40 / 40 / 28 / 36 |
+| 00523180 | normal matrix without VU0 registers in memory | 88 / 53 / 132 / 51 | ~55 / 32 / 80 / 30 |
+| 0058E2B0 (0054F640) | box of a convex shape's points | 0 / 110 / 268 / 0 | ~0 / 50 / 130 / 0 |
 Host tests against the translated originals: tests/asm_c/test_hot.sh, test_nnmat.sh, test_csdfast.sh, each with negative controls.
+Wrong until now: tools/bin2asm.py lost the lane masks of VU0 operations (vmulaz.y became all four lanes), so the 33 functions with such operations and without
+decomp source computed wrong values: the normal matrix 0x523180, 0x52B900, 0x631BD0 and 30 vector routines at 0x5AAB38-0x5B7F68. Pictures (lighting) and physics
+may differ from every earlier build, and pad replays can drift.
+Also wrong until now, same functions: the VU0 MAC flags read as 0 (15 reads; the box tests 0x5B0FF0 and 0x5B1388 always answered "inside"), the vector argument
+of 0x5B6DE8 lost y and z (22 calls), and 3 of the VU0 program's 4 flag tests looked at an older partial sum (contact impulse clamp, friction limit).
