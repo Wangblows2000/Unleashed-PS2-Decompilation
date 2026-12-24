@@ -3,6 +3,7 @@
 
 usage: blocks.py --open ELF [-o src/mem/blocks.txt]
        blocks.py ELF RUN [RUN...] [-o src/mem/blocks.txt]
+       blocks.py ELF --few 0.25 [OLD.elf:]PREFIX [...] [-o src/mem/blocks.txt]
        blocks.py ELF --fit PACKED.elf [-o src/mem/blocks.txt]
 
 --open: every function of ELF that is resident or in a tier of src/mem/cold_order.txt before "rare" gets the line "name 0 0 0".
@@ -11,12 +12,15 @@ such a build and each RUN one of its runs:
   PREFIX      PREFIX.trc of a cache simulator window (FLYCAST_CACHESIM trace=N): every instruction run
   FILE.blk    block log of a whole run (FLYCAST_BLOCKLOG, docs/SH4_PERF.md), between bench:run_start and bench:run_end of FILE/input.log
 A function no run entered gets no line and keeps GCC's order.
+--few SHARE: the list stays as it is, gets the functions of the windows that it does not have, and learns from the .trc of the windows which of the blocks that ran do so in less than SHARE of the
+calls of their function: those lie between the others and the ones that never ran. ELF has the addresses of all functions of its list;
+OLD.elf: the program that was traced when it is another one: functions of the same name and size are taken over.
 --fit: PACKED.elf is the build with the list, ELF the open one of the same sources. Lines come out of the list again where the moved
 blocks save no cache line, or make a paged function longer (branches out of reach) by more than an eighth of the bytes of the lines
 they save: the play tiers lie in the pinned VRAM head, which has no room to give."""
 import argparse, bisect, collections, os, re, struct, subprocess, sys
 PORT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
-HEAD = '''# Blocks run in play, per function: name in nm, blocks, crc of the flow graph, bitmap (hex, bit n = block n of GCC's last block order).
+HEAD = '''# Blocks run in play, per function: name in nm, blocks, crc of the flow graph, bitmap (hex, bit n = block n of GCC's last block order), bitmap of those that few calls run.
 # The others go behind them at build time (tools/gccplugin/blkpack.cc). Written by tools/prof/blocks.py, docs/BUILD_PERF.md "Rare blocks".
 '''
 
@@ -117,6 +121,57 @@ def make(elf, runs, share):
     return ['%s %d %08x %x' % (n, k, c, m) for (n, k, c), m in sorted(bits.items())]
 
 
+def shares(elf, runs):
+    """{(function, block): share of its calls that ran it}, over all windows together"""
+    import numpy as np
+    rec = {fn: (fn, bl) for fn, _, _, _, bl in records(elf)}; fs = {a: (z, n) for a, z, n in functions(elf)}; by = {(n, z): a for a, (z, n) in fs.items()}
+    calls = collections.Counter(); ran = collections.Counter()
+    for r in runs:
+        old, pre = r.split(':', 1) if ':' in r else (None, r); at = {}; F = functions(old) if old else [(a, z, n) for a, (z, n) in fs.items()]; F.sort()
+        for a, z, n in F:
+            b = a if not old else by.get((n, z))
+            if b in rec: at[a] = b
+        A = [a for a, _, _ in F]; cut = {}; last = {}; inv = collections.Counter(); base = {}
+        for f, b in at.items(): base[f] = [x for x, _ in rec[b][1]]
+        t = np.fromfile(pre + '.trc', np.uint32); t = t[:len(t) & ~1].reshape(-1, 2).tolist()
+        for a, n in t:
+            k = cut.get((a, n))
+            if k is None:
+                i = bisect.bisect_right(A, a) - 1; f = A[i] if i >= 0 and a < A[i] + F[i][1] else None; k = (None, 0, 0)
+                if f in at: x = base[f]; k = f, max(bisect.bisect_right(x, a - f) - 1, 0), bisect.bisect_left(x, a - f + n)
+                cut[a, n] = k
+            f, lo, hi = k
+            if f is None: continue
+            if a == f: inv[f] += 1
+            for i in range(lo, hi):
+                if last.get((f, i)) != inv[f]: last[f, i] = inv[f]; ran[at[f], i] += 1
+        for f, c in inv.items(): calls[at[f]] += c
+        print('blocks: %-60s %5d functions, %5d of them here' % (r, len({bisect.bisect_right(A, a) for a, _ in cut}), len(inv)))
+    return {(f, rec[f][1][i][1]): c / calls[f] for (f, i), c in ran.items() if calls[f]}, calls
+
+
+def few(elf, runs, share, lines):
+    sh, calls = shares(elf, runs); out = []; at = collections.defaultdict(list); tot = [0, 0]
+    for fn, crc, n, name, bl in records(elf): at[name, n, crc].append((fn, bl))
+    for l in lines:
+        p = l.split()[:4]; o = at.get((p[0], int(p[1]), int(p[2], 16)), []); m = 0
+        if len(o) == 1 and calls[o[0][0]] >= 4:
+            fn, bl = o[0]
+            for x, b in bl:
+                if int(p[3], 16) >> b & 1 and sh.get((fn, b), 0) < share: m |= 1 << b
+        if m: tot[0] += 1; tot[1] += bin(m).count('1'); p.append('%x' % m)
+        out.append(' '.join(p))
+    have = {tuple(l.split()[:3]) for l in lines}; add = 0
+    for (name, n, crc), o in at.items():                          # functions of these windows without a line
+        if len(o) != 1 or calls[o[0][0]] < 4 or (name, str(n), '%08x' % crc) in have: continue
+        fn, bl = o[0]; w = {b: sh.get((fn, b), 0) for _, b in bl if b < n}
+        ran = sum(1 << b for b, c in w.items() if c); m = sum(1 << b for b, c in w.items() if 0 < c < share)
+        out.append('%s %d %08x %x' % (name, n, crc, ran) + (' %x' % m if m else '')); add += 1
+    out.sort(); print('blocks: %d functions new on the list (--fit and blkcheck.py next)' % add)
+    print('blocks: %d functions with %d blocks that few calls run' % tuple(tot))
+    return out
+
+
 def fit(elf, packed, lines):
     """the lines that pay for the room they take"""
     old = {}
@@ -140,8 +195,9 @@ def fit(elf, packed, lines):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('elf'); ap.add_argument('runs', nargs='*')
     ap.add_argument('--open', action='store_true'); ap.add_argument('--share', type=float, default=0.0, help='of a block log: only what ran in this share of its seconds')
-    ap.add_argument('--fit', metavar='PACKED.elf'); ap.add_argument('-o', default=os.path.join(PORT, 'src/mem/blocks.txt')); a = ap.parse_args()
-    l = open_list(a.elf) if a.open else fit(a.elf, a.fit, [x.rstrip('\n') for x in open(a.o) if x[0] != '#']) if a.fit else make(a.elf, a.runs, a.share)
+    ap.add_argument('--fit', metavar='PACKED.elf'); ap.add_argument('--few', type=float, default=0); ap.add_argument('-o', default=os.path.join(PORT, 'src/mem/blocks.txt')); a = ap.parse_args()
+    have = [x.rstrip('\n') for x in open(a.o) if x[0] != '#'] if a.fit or a.few else []
+    l = open_list(a.elf) if a.open else fit(a.elf, a.fit, have) if a.fit else few(a.elf, a.runs, a.few, have) if a.few else make(a.elf, a.runs, a.share)
     with open(a.o, 'w') as f: f.write(HEAD + '\n'.join(l) + '\n')
     print('blocks: %d lines -> %s' % (len(l), a.o))
 

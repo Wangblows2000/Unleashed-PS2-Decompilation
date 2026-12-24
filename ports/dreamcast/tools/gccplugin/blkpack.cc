@@ -1,9 +1,10 @@
 /* GCC plugin: blocks of a function that play never runs go behind the ones it runs (docs/BUILD_PERF.md "Rare blocks").
  * The game's translated code is full of branches no frame takes; they sat between the hot blocks and filled half of
  * every instruction-cache line. The list (src/mem/blocks.txt, written by tools/prof/blocks.py from traces) names the
- * blocks that ran, per function: "<name in nm> <blocks> <crc of the flow graph> <hex bitmap, bit n = block n>".
+ * blocks that ran, per function: "<name in nm> <blocks> <crc of the flow graph> <hex bitmap, bit n = block n> [<bitmap>]".
+ * The second bitmap: blocks that run in few of the function's calls; they go between the others and the ones that never ran.
  * A function whose graph no longer matches its line keeps GCC's order.
- * "<name in nm> 0 0 0" (blocks.py --open): order unchanged, and the object gets the function's block addresses in a
+ * "<name in nm> 0 0 0" (blocks.py --open): order unchanged. The object gets the block addresses of every function on the list in a
  * section that is never loaded, .debug_blk: u32 function, u32 crc, uleb blocks, name\0, (uleb block + 1, uleb offset)..., 0.
  * Layout only: the pass runs after register allocation, instruction selection and the last scheduling pass, moves whole
  * blocks as GCC's own bb-reorder does (cfglayout), and leaves every instruction except the branches between blocks. */
@@ -26,7 +27,7 @@
 #include <string>
 #include <vector>
 int plugin_is_GPL_compatible;
-struct entry { int n; unsigned crc; std::string bits; };
+struct entry { int n; unsigned crc; std::string bits, few; };
 static std::multimap<std::string, entry> list;   /* static functions of two files may share a name: the crc tells them apart */
 static struct { bool on; int n; unsigned crc; std::string name; std::vector<int> at; } rec;   /* block addresses of this function */
 static int serial;
@@ -84,20 +85,25 @@ static unsigned pack() {
     if (r.first == r.second) return 0;
     int n = n_basic_blocks_for_fn(cfun); unsigned crc = graph_crc(); const entry *x = NULL;
     for (auto i = r.first; i != r.second; ++i) {
-        if (!i->second.n) { rec.on = true; rec.n = n; rec.crc = crc; rec.name = name; rec.at.clear(); return 0; }
         if (i->second.n == n && i->second.crc == crc) x = &i->second;
     }
+    rec.on = true; rec.n = n; rec.crc = crc; rec.name = name; rec.at.clear();
     if (!x || !plain()) return 0;
-    std::vector<basic_block> hot, cold, run;
+    std::vector<basic_block> hot, few, cold, run;
     basic_block b, first = ENTRY_BLOCK_PTR_FOR_FN(cfun)->next_bb;
     cfg_layout_initialize(0);
     /* a run of rare blocks under 8 bytes stays: the way there and back costs as much as it frees */
     int len = 0;
-    auto flush = [&](bool last) { auto &to = len >= 8 || last ? cold : hot; to.insert(to.end(), run.begin(), run.end()); run.clear(); len = 0; };
+    auto flush = [&](bool last) {
+        if (len < 8 && !last) hot.insert(hot.end(), run.begin(), run.end());
+        else for (basic_block c : run) (ran(x->bits, c->index) ? few : cold).push_back(c);
+        run.clear(); len = 0;
+    };
     FOR_EACH_BB_FN(b, cfun)
-        if (b == first || ran(x->bits, b->index)) { flush(false); hot.push_back(b); }
+        if (b == first || (ran(x->bits, b->index) && !ran(x->few, b->index))) { flush(false); hot.push_back(b); }
         else { run.push_back(b); len += bytes(b); }
     flush(true);
+    hot.insert(hot.end(), few.begin(), few.end());
     hot.insert(hot.end(), cold.begin(), cold.end());
     for (size_t i = 0; i < hot.size(); i++) hot[i]->aux = i + 1 < hot.size() ? hot[i + 1] : NULL;
     cfg_layout_finalize();
@@ -116,8 +122,8 @@ int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
         if (!f) { fprintf(stderr, "blkpack: cannot read %s\n", info->argv[i].value); return 1; }
         char *l = NULL; size_t cap = 0;
         while (getline(&l, &cap, f) > 0) {
-            char *n = strtok(l, " \n"), *k = strtok(NULL, " \n"), *c = strtok(NULL, " \n"), *h = strtok(NULL, " \n");
-            if (n && *n != '#' && h) list.insert({n, entry{atoi(k), (unsigned)strtoul(c, NULL, 16), h}});
+            char *n = strtok(l, " \n"), *k = strtok(NULL, " \n"), *c = strtok(NULL, " \n"), *h = strtok(NULL, " \n"), *w = strtok(NULL, " \n");
+            if (n && *n != '#' && h) list.insert({n, entry{atoi(k), (unsigned)strtoul(c, NULL, 16), h, w ? w : ""}});
         }
         free(l); fclose(f);
     }
