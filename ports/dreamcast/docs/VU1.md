@@ -2075,8 +2075,10 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   Textured with GS UV registers stays refused.
 - Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
-  (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_env` draws all batches of the first layer, then all of the second, by the same loops;
-  x y and 1 / w of the two are the same words.  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
+  (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_two` (hw-zam 2026-12-24) goes over the batches once and writes both layers' entries, the
+  second one's from the first one's while they are in the cache (`dc_skin_2`, then its own uv and colours); position and lights are made once.  In the lists all batches of the first layer come before
+  those of the second, as two runs: `gs_pvr_vu_two` keeps the first one's place before the second one's header, or in its own list; a run that ends early is closed up
+  (tests/pvr/pvrtest_two.c: the same entries as one state after the other).  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
   only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
   test or no depth write (`gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  All that is asked before the first layer is drawn (hw-sil; a second layer refused
   later had its first one drawn twice; "first layers without a second" on the strips: line must stay 0; `stripbreak.sh q` / `late`).  A batch of which only the first

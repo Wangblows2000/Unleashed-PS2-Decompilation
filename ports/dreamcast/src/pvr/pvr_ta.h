@@ -126,11 +126,15 @@ extern uint32_t ta_less[TA_NLISTS];
 extern uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2];
 extern uint32_t ta_farn[TA_NLISTS];
 /* The n entries before d (where the next one goes; the same chunk as ta_wp, not committed yet) of the list whose ta_less that is. */
-static inline void ta_far(const uint32_t *less, const uint32_t *d, uint32_t n) {
-    const uint32_t l = (uint32_t)(less - ta_less), e = ta_cnt[l] + (uint32_t)((d - ta_wp[l]) >> 3), k = ta_farn[l];
+static inline void ta_far_add(uint32_t l, uint32_t s, uint32_t e) {   /* [s, e) of list l, behind its other ranges */
+    const uint32_t k = ta_farn[l];
     uint16_t *const r = ta_farr[l][k];
-    if (k && r[-1] == e - n) r[-1] = (uint16_t)e;
-    else if (k < TA_FAR_MAX) { r[0] = (uint16_t)(e - n); r[1] = (uint16_t)e; ta_farn[l] = k + 1; }
+    if (k && r[-1] == s) r[-1] = (uint16_t)e;
+    else if (k < TA_FAR_MAX) { r[0] = (uint16_t)s; r[1] = (uint16_t)e; ta_farn[l] = k + 1; }
+}
+static inline void ta_far(const uint32_t *less, const uint32_t *d, uint32_t n) {
+    const uint32_t l = (uint32_t)(less - ta_less), e = ta_cnt[l] + (uint32_t)((d - ta_wp[l]) >> 3);
+    ta_far_add(l, e - n, e);
 }
 extern uint32_t ta_used, ta_peak;                        /* chunks handed out this frame / most in one frame */
 extern uint32_t ta_nfree;                                /* released chunks (ta_release) available for reuse */
@@ -168,6 +172,7 @@ extern uint32_t ta_strm_ref;                             /* streamed scenes ende
 #endif
 
 uint32_t *ta_grow(int l);   /* new current chunk for list l (its current one is full); NULL when the pool is used up */
+void ta_cut(int l, uint32_t n);   /* list l ends after its first n entries (> 0; those behind are of the open batch: nothing has read them): the chunks behind are free again */
 
 extern uint32_t ta_lim;                                  /* chunks that may be in use: TA_NCHUNKS, or less while a streamed
                                                           * scene's vertex-buffer budget bounds the pool (gs_pvr.c strm_lim) */
