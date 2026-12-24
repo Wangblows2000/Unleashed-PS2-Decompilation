@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Are the functions whose blocks were moved (tools/gccplugin/blkpack.cc) still the same program?
 
-usage: blkcheck.py NEW.elf OLD.elf [LIST] [-v]        LIST: default src/mem/blocks.txt
+usage: blkcheck.py NEW.elf OLD.elf [LIST]        LIST: default src/mem/blocks.txt
 Both ELFs from the same sources, OLD built with the list of blocks.py --open. Every function of src/mem/blocks.txt is walked in
 both ELFs at once from its first instruction. Between two branches each side is run on symbols (registers, T, FPSCR, memory as the
 chain of its stores): both must store the same values at the same places in the same order, call the same functions with the
@@ -512,7 +512,7 @@ def one(t):
 
 def main():
     global ELFS
-    v = '-v' in sys.argv; arg = [p for p in sys.argv[1:] if p != '-v'] + [blocks.PORT + '/src/mem/blocks.txt']; ELFS = new, old = [Elf(p) for p in arg[:2]]; res = collections.Counter(); bad = []; soft = []; todo = []; never = set()
+    v = '-v' in sys.argv; arg = [p for p in sys.argv[1:] if p != '-v'] + [blocks.PORT + '/src/mem/blocks.txt']; ELFS = new, old = [Elf(p) for p in arg[:2]]; res = collections.Counter(); bad = []; todo = []; never = set()
     for l in open(arg[2]):
         if l[0] == '#' or not l.strip(): continue
         n = l.split()[0]; p, q = new.fn.get(n, []), old.fn.get(n, [])
@@ -521,10 +521,10 @@ def main():
     with multiprocessing.get_context('fork').Pool() as pool:
         for n, moved, t, e, k in pool.imap_unordered(one, todo, 4):
             never |= {i[1][1] for i in k if len(i[1]) < 3 or not i[1][2]}
+            if not e and t: e = '; '.join(sorted(t))                     # what the walk could only note is not proven
             if e and moved: bad.append((n, e))
-            res[('NOT SHOWN TO BE THE SAME' if e else 'the same program') if moved else 'bytes unchanged'] += 1; soft += [(n, x) for x in t if moved]
+            res[('NOT SHOWN TO BE THE SAME' if e else 'the same program') if moved else 'bytes unchanged'] += 1
     for k, c in sorted(res.items()): print('blkcheck: %6d %s' % (c, k))
-    for k, c in collections.Counter(x for _, x in soft).items(): print('blkcheck: %6d of them: %s: %s' % (c, k, ' '.join(n for n, x in soft if x == k)[:200 if not v else None]))
     never -= set(GIVEN)
     print('blkcheck: taken as calls that do not come back:', ' '.join(sorted(never)))
     for n, e in sorted(bad): print('blkcheck: %s: %s' % (n, e))
