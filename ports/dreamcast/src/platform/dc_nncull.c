@@ -16,8 +16,8 @@
  *
  * func_005169E0 (object, m): the whole object's sphere, its own transform (+0x30: skip flags 1 / 2 / 8, translate, rotate,
  *   matrix) applied to m first; func_005325B0 (flags, object, m, opts): every node's cull word (0x5165D0), the node's
- *   matrix from its flags (8: m itself, 0x40: moved to its centre, 0x80, else the inverse of its bind matrix). The two
- *   run one after the other on the same m for every one-matrix draw: m is not copied, its scale is kept (nc_scale).
+ *   matrix from its flags (8: m itself, 0x40: moved to its centre, 0x80, else the inverse of its bind matrix). m is not
+ *   copied when nothing is applied to it; the copies are float like every reader here.
  *
  * ---- Draw distance of the course and its scenery (user 2026-12-22: "the draw distance should be cut") ----
  * One addition to the game's rules: while a CStageChip draws (dc_nncull_chip, set by the displayer dispatch in
@@ -229,23 +229,6 @@ uint32_t __wrap_func_005165D0(uint32_t flags, uint32_t nodes, uint32_t n, uint32
     return 0;
 }
 
-/* func_00516C70 (m) for the two below: they ask for the same matrix one after the other */
-static float nc_scale(uint32_t m) {
-    static uint32_t key[9];
-    static float val;
-    uint32_t w[9], d;
-    w[0] = NC_W(m); w[1] = NC_W(m + 4); w[2] = NC_W(m + 8);
-    w[3] = NC_W(m + 0x10); w[4] = NC_W(m + 0x14); w[5] = NC_W(m + 0x18);
-    w[6] = NC_W(m + 0x20); w[7] = NC_W(m + 0x24); w[8] = NC_W(m + 0x28);
-    d = 0;
-    for (int i = 0; i < 9; i++) d |= w[i] ^ key[i];
-    if (d) {   /* the first key is the zero matrix, whose scale is 0 */
-        for (int i = 0; i < 9; i++) key[i] = w[i];
-        val = __wrap_func_00516C70(m);
-    }
-    return val;
-}
-
 uint32_t func_005184C0(uint32_t d, uint32_t a, uint32_t b);
 uint32_t func_0051A0B0(uint32_t m, float x, float y, float z);
 uint32_t func_00519A10(uint32_t m, uint32_t x, uint32_t y, uint32_t z), func_00519BD0(uint32_t m, uint32_t x, uint32_t y, uint32_t z);
@@ -258,11 +241,11 @@ uint32_t func_00518450(uint32_t d, uint32_t s), func_00518310(uint32_t d, uint32
 #endif
 
 uint32_t __wrap_func_005169E0(uint32_t a0, uint32_t a1) {
-    NC_AUTO uint32_t buf[16] __attribute__((aligned(16)));
+    NC_AUTO float buf[16] __attribute__((aligned(16)));
     const uint32_t t = NC_W(a0 + 0x30);
     uint32_t m = a1 & ~15u;
     if ((NC_W(t) & 0xB) != 0xB) {
-        for (int i = 0; i < 16; i++) buf[i] = NC_W(m + 4 * i);
+        for (int i = 0; i < 16; i++) buf[i] = NC_F(m + 4 * i);
         m = (uint32_t)(uintptr_t)buf;
         if (!(NC_W(t) & 1)) func_0051A0B0(m, NC_F(t + 0xC), NC_F(t + 0x10), NC_F(t + 0x14));
         if (!(NC_W(t) & 2)) {
@@ -275,12 +258,12 @@ uint32_t __wrap_func_005169E0(uint32_t a0, uint32_t a1) {
     }
     const float sc = NC_F(a0 + 0xC);
     if (0.0f == sc) return 0;
-    const uint32_t r = __wrap_func_005160C0(a0, m, sc * nc_scale(m));
+    const uint32_t r = __wrap_func_005160C0(a0, m, sc * __wrap_func_00516C70(m));
     return (r & 0x10 ? r | 1 : r) & 3;
 }
 
 uint32_t __wrap_func_005325B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
-    NC_AUTO uint32_t buf[16] __attribute__((aligned(16)));
+    NC_AUTO float buf[16] __attribute__((aligned(16)));
     const uint32_t b = (uint32_t)(uintptr_t)buf, nodes = NC_W(a1 + 0x30);
     float scale = 1.0f;
     uint32_t nd = nodes;
@@ -291,18 +274,18 @@ uint32_t __wrap_func_005325B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
         else if (f & 0x40) {
             const float x = NC_F(nd + 0x60), y = NC_F(nd + 0x64), z = NC_F(nd + 0x68);
             const float *s = NC_P(a2);
-            float *d = (float *)(uintptr_t)b;
+            float *d = buf;
             for (int k = 0; k < 3; k++) {
                 const float sx = s[k], sy = s[4 + k], sz = s[8 + k];
                 d[k] = sx; d[4 + k] = sy; d[8 + k] = sz;
                 d[12 + k] = s[12 + k] - (sy * y + sx * x + sz * z);
             }
-            buf[3] = 0; buf[7] = 0; buf[11] = 0; buf[15] = 0x3F800000u;
+            buf[3] = 0.0f; buf[7] = 0.0f; buf[11] = 0.0f; buf[15] = 1.0f;
         } else {
             if (f & 0x80) func_00518450(b, nd + 0x30); else func_00518310(b, nd + 0x30);
             func_005184C0(b, a2, b);
         }
-        if (!i && a3) scale = nc_scale(m);
+        if (!i && a3) scale = __wrap_func_00516C70(m);
         __wrap_func_005165D0(a0, nodes, (uint32_t)i, m, a3, scale);
     }
     return 0;

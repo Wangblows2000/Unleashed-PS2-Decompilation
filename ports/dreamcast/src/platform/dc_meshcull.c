@@ -369,6 +369,7 @@ static __attribute__((noinline)) uint32_t mc_next(uint32_t obj, uint32_t sub, ui
         if (how & MC_PAL) m = mtx + (MC_W(ms + 0x14) << 6);
         if (m != last) { last = m; q = mc_stretch(m); }
         const uint32_t p = mc_planes(ms, m, q);
+        dc_meshcull_st.tested++;
         if (!p || p == MC_UNUSABLE) return k;
         const uint32_t vi = MC_W(ms + 0x1C);   /* primitive-list vertices (func_0052F940) are always drawn */
         if (vi >= MC_W(obj + 0x18) || (MC_W(MC_W(obj + 0x1C) + vi * 8u) & 0x00FF0000u)) return k;

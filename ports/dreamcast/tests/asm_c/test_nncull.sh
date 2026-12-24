@@ -28,13 +28,15 @@ for f in $T/a_*.cpp; do
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
-H="tests/asm_c/test_nncull.cpp $T/m_*.cpp -x c"
-$CXX -o $T/t $H src/platform/dc_nncull.c -lm
+H="tests/asm_c/test_nncull.cpp $T/m_*.cpp"
+nat() { gcc -O2 -fstrict-aliasing -ffp-contract=off -w -fno-pie -c -o $2 $1; }   # the native file with the target's aliasing rules
+nat src/platform/dc_nncull.c $T/n.o
+$CXX -o $T/t $H $T/n.o -lm
 $T/t
 neg() {   # neg NAME SED-EXPR: the mutant must fail
   sed "$2" src/platform/dc_nncull.c > $T/mut.c
   if cmp -s src/platform/dc_nncull.c $T/mut.c; then echo "test_nncull: negative control ($1) did not apply"; exit 1; fi
-  if $CXX -o $T/m $H $T/mut.c -lm && ! CASES=300000 $T/m > $T/mut.out; then echo "test_nncull: negative control ($1) FAILs as required"
+  if nat $T/mut.c $T/mut.o && $CXX -o $T/m $H $T/mut.o -lm && ! CASES=300000 $T/m > $T/mut.out; then echo "test_nncull: negative control ($1) FAILs as required"
   else echo "test_nncull: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 neg "near test equality" 's/!(z <= n + r)/!(z < n + r)/'
@@ -64,7 +66,6 @@ neg "object: skip flags" 's/(NC_W(t) \& 0xB) != 0xB/(NC_W(t) \& 0x3) != 0x3/'
 neg "object: rotation order" 's/if (k == 0x400) func_00519D90/if (k == 0x800) func_00519D90/'
 neg "object: zero radius" 's/    if (0.0f == sc) return 0;/    ;/'
 neg "object: outside bit" 's/return (r \& 0x10 ? r | 1 : r) \& 3;/return r \& 3;/'
-neg "scale kept too long" 's/^    if (d) {.*$/    if (d \&\& !key[0]) {/'
 neg "nodes: scale of the first one only" 's/if (!i \&\& a3) scale/if (a3) scale/'
 neg "nodes: centre sum order" 's/(sy \* y + sx \* x + sz \* z)/(sx * x + sz * z + sy * y)/'
 neg "nodes: flag order" 's/if (f \& 8) m = a2 \& ~15u;/if ((f \& 8) \&\& !(f \& 0x40)) m = a2 \& ~15u;/'
