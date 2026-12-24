@@ -105,7 +105,7 @@ static void sane(void) {                                  /* after any run */
         CHECK(pinned(ph_key(ph_va[k])), "page %u is in ph_va without a pin", ph_key(ph_va[k]));
         for (uint32_t j = 0; j < k; j++) CHECK(ph_va[j] != ph_va[k], "page %u is twice in ph_va", ph_key(ph_va[k]));
     }
-    for (uint32_t k = 0; k < PH_MAX; k++) if (ph_gone[k].va) CHECK(l2_of[ph_key(ph_gone[k].va)], "page %u lost its pin without a copy in VRAM: it comes back from the disc", ph_key(ph_gone[k].va));
+    for (uint32_t k = 0; k < PH_VA; k++) if (ph_gone[k].va) CHECK(l2_of[ph_key(ph_gone[k].va)], "page %u lost its pin without a copy in VRAM: it comes back from the disc", ph_key(ph_gone[k].va));
 }
 int main(void) {
     /* mission 102: enemy overlay 256 / 257 and microcode 81-83 are pinned and never run; 23 pages run in every update, in 14 rounds */
@@ -128,6 +128,15 @@ int main(void) {
         sane();
         for (uint32_t k = 0; k < 14; k++) CHECK(pinned(k), "page %u, run in every update, lost its pin", k);
     }
+    /* a play of several phases, each with 17 pages of its own (six are common): the pins the last phase gained must go too (review of dd67fd4b0) */
+    start(list, nl);
+    for (int ph = 0; ph < 4; ph++) {
+        uint16_t p[23]; for (int i = 0; i < 23; i++) p[i] = (uint16_t)(i < 6 ? i : 22 + ph * 24 + i);
+        for (int u = 0; u < 200; u++) { if (u && !(u % 40)) { play_hot(0); watch(); dc_vm_pin_sample(); } c[ph] = update(p, 23, 14); }
+        CHECK(c[ph] == 0, "phase %d still pages: %u copies an update", ph, c[ph]); sane();
+    }
+    printf("four phases: copies per update at the end %u %u %u %u, %u swaps, %u pages gained and held\n", c[0], c[1], c[2], c[3], ph_swaps, ph_n);
+    CHECK(ph_n <= PH_VA, "ph_va overrun: %u", ph_n);
     /* control: without play_storm the same updates go on paging (the 2 s look is not reached here) */
     start(list, nl); storm_on = 0;
     for (int i = 0; i < 40; i++) update(before, nb, 3);
@@ -155,7 +164,7 @@ int main(void) {
         CHECK(ph_swaps <= 400 / KEEP * PH_MAX, "%u swaps", ph_swaps);
     }
     /* random scenes of 1-16 updates on 14-30 of 48 pages, pages coming back soon after they left: the hold time decides here */
-    uint32_t rng = 1, sum[2] = { 0, 0 }, sw = 0;
+    uint32_t rng = 1, sum[2] = { 0, 0 }, sw = 0, nf = 0;
 #define RND(n) (rng ^= rng << 13, rng ^= rng >> 17, rng ^= rng << 5, rng % (n))
     for (uint32_t seed = 1; seed <= 60; seed++) for (int on = 0; on < 2; on++) {
         rng = seed * 2654435761u | 1u;
@@ -165,10 +174,10 @@ int main(void) {
             for (unsigned k = 0; k < 48; k++) if (RND(48) < want) p[n++] = (uint16_t)k;
             for (unsigned u = 0; u < len; u++) sum[on] += update(p, n, 2);
         }
-        sane(); if (on) sw += ph_swaps;
+        sane(); if (on) sw += ph_swaps, nf += n_filed;
     }
-    printf("random scenes: %u copies without, %u with, %u swaps\n", sum[0], sum[1], sw);
-    CHECK(sum[1] <= sum[0], "more copies: %u -> %u", sum[0], sum[1]);
+    printf("random scenes: %u copies without, %u with, %u swaps, %u pages filed for them\n", sum[0], sum[1], sw, nf);
+    CHECK(sum[1] + nf <= sum[0], "more copies: %u -> %u + %u", sum[0], sum[1], nf);
     /* play end and restart: play_watch unpins its list and ph_va; no pin may be left */
     start(list, nl);
     for (int i = 0; i < 20; i++) update(before, nb, 3);

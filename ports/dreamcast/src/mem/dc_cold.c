@@ -1110,8 +1110,9 @@ static uint32_t core_pinned, core_pages, core_night;
 #define PH_LEND   1u
 #define PH_OLD    0x100u     /* `cool` of ph_idle / ph_trade: not "used in few samples" but "not used since ph_old", longest unused first */
 #define PH_KEEP   8u         /* flips: a page that got its pin or lost it less than that ago neither loses nor gets one */
-static uint32_t ph_va[PH_MAX], ph_fl[PH_MAX], ph_n, ph_tot, ph_swaps, ph_unlent, ph_noroom, ph_old;
-static struct { uint32_t va, fl; } ph_gone[PH_MAX];           /* the last pages that lost their pin, and when (l2_flip) */
+#define PH_VA     32u        /* pages gained in play that can hold a pin at once: more than the pin limit (19), so a storm is never cut short */
+static uint32_t ph_va[PH_VA], ph_fl[PH_VA], ph_n, ph_tot, ph_swaps, ph_unlent, ph_noroom, ph_old;
+static struct { uint32_t va, fl; } ph_gone[PH_VA];            /* the last pages that lost their pin, and when (l2_flip) */
 static uint32_t ph_gn;
 static uint32_t ph_key(uint32_t va) {                         /* L2 key of a .cold or overlay page */
     return va - cold_lo < cold_hi - cold_lo ? (va - cold_lo) / DC_VM_FRAME : DC_OVL_L2KEY + (va - DC_OVL_VA) / DC_VM_FRAME;
@@ -1121,7 +1122,7 @@ static int ph_new(uint32_t va) {
     return 0;
 }
 static int ph_lost(uint32_t va) {
-    for (uint32_t k = 0; k < PH_MAX; k++) if (ph_gone[k].va == va && l2_flip - ph_gone[k].fl < PH_KEEP) return 1;
+    for (uint32_t k = 0; k < PH_VA; k++) if (ph_gone[k].va == va && l2_flip - ph_gone[k].fl < PH_KEEP) return 1;
     return 0;
 }
 /* a pinned page to give up, 0 = none. lent 0: a head page whose own slot holds it; 1: a head page whose slot is lent; 2: VU1 microcode, in a
@@ -1156,7 +1157,7 @@ static int ph_trade(uint32_t va, uint32_t n, int old) {       /* at the pin limi
     dc_vm_pin(idle, 1, 0);
     if (dc_vm_pin(va, 1, 1)) {
         for (uint32_t k = 0; k < ph_n; k++) if (ph_va[k] == idle) { ph_n--; ph_va[k] = ph_va[ph_n]; ph_fl[k] = ph_fl[ph_n]; break; }
-        ph_gone[ph_gn].va = idle; ph_gone[ph_gn].fl = l2_flip; ph_gn = (ph_gn + 1) % PH_MAX;
+        ph_gone[ph_gn].va = idle; ph_gone[ph_gn].fl = l2_flip; ph_gn = (ph_gn + 1) % PH_VA;
         ph_swaps++;
         return 1;
     }
@@ -1165,7 +1166,7 @@ static int ph_trade(uint32_t va, uint32_t n, int old) {       /* at the pin limi
 }
 static void play_hot(int storm) {                             /* the pages with the most page-ins of the window */
     const uint32_t min = storm ? 2 : PH_MIN;
-    for (uint32_t round = 0; round < PH_ROUND && ph_n < PH_MAX; round++) {
+    for (uint32_t round = 0; round < PH_ROUND && ph_n < PH_VA; round++) {
         uint32_t best = 0, bn = min - 1;
         for (uint32_t i = 0; i < sizeof play_win; i++) if (play_win[i] > bn) { bn = play_win[i]; best = i; }
         if (bn < min) break;
@@ -1181,8 +1182,8 @@ static void play_hot(int storm) {                             /* the pages with 
         (void)*(volatile uint32_t *)(uintptr_t)va;           /* in (L2 or disc), then pin */
         int swap = 0;
         if (!dc_vm_pin(va, 1, 1) && !(swap = ph_trade(va, bn, storm))) { if (storm) play_win[best] = (uint8_t)bn; break; }   /* the 2 s look has other rules */
-        ph_fl[ph_n] = l2_flip; ph_va[ph_n++] = va; ph_tot++;
-        printf("cold: play pin %lu (%lu page-ins in %s%s; swaps %lu, slots taken back %lu, noroom %lu)\n", (unsigned long)best, (unsigned long)bn,
+        ph_fl[ph_n] = l2_flip; ph_va[ph_n++] = va; ph_tot += !storm;
+        if (ph_swaps <= 2 * PH_MAX) printf("cold: play pin %lu (%lu page-ins in %s%s; swaps %lu, slots taken back %lu, noroom %lu)\n", (unsigned long)best, (unsigned long)bn,
                storm ? "a storm" : "2 s", swap ? ", swap" : "", (unsigned long)ph_swaps, (unsigned long)ph_unlent, (unsigned long)ph_noroom);
     }
     ps_n = 0; ps_gen = dc_vm_tlb_gen();
