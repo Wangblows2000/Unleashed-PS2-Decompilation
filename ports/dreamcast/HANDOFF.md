@@ -7,15 +7,17 @@ Plan: docs/HW_33MS_PLAN.md. Not reached: console photos read 41 to 111 ms with t
 ## Branches (Dreamcast work is pushed only to `dreamcast-port`; `main` is the PS2 baseline)
 - `hw-c18` 0ae127911 = disc c18v (`NOSTATS=1`), the tested fallback. Holds code order, hw-pin, hw-raise, hw-cut, hw-vc,
   hw-quad, hw-far2d.
-- `hw-c19` = the next batch, on top of hw-c18. The final discs of tonight are built from it; which commit and which disc
-  was delivered: end of the log.
+- `hw-c19-disc` / `hw-c18` 1fd5a3342 = the discs of 2026-12-25, 01:00 (tag c19x; `hw-c19` 7078e820a + two lines of the code
+  order list). In it since c18v: hw-afsx, hw-proxy, hw-nearskin, hw-hot, three VU0 translation fixes, hw-boss, hw-pgo2,
+  hw-pins, hw-small, hw-critick, hw-sweep, hw-setup. A later relink with a new order list has the tag c19y (log).
+- `hw-c20` = the next batch (hw-tex2, hw-prep4, hw-sys3, hw-opb2, hw-critick2, hw-solver, new order list), built on the laptop.
 - Parked: hw-lod2 (shorter draw distance: far enough to show the SEA headland cliff, nothing beyond), hw-occ
   (small gain). The log says which parked work was taken up again.
 
 ## Log
 `/media/wobbles/MAINSTORAGE/dcport/coord_state.md` (merged, parked, rejected, who runs what). Ledger: docs/PERF_LEDGER.md.
 Scripts of 2026-12-24: `/media/wobbles/MAINSTORAGE/dcport/scripts-1224/` (`final2.sh TAG`, `results.sh`, `deliver.sh TAG HASH`,
-`README19.txt`). `/tmp` and `/dev/shm` are lost at power off.
+`chain.sh`, `chain2.sh` = build + save + tests on the Deck itself, `README20.txt`). `/tmp` and `/dev/shm` are lost at power off.
 
 ## Build the two console discs (from `ports/dreamcast`, on the Steam Deck)
 ```
@@ -40,7 +42,8 @@ DECK_NOSYNC=1 tools/deck/deck.sh build NAMEgame MOVIES=1 NOSTATS=1 gdi    # game
   line in tutorial / Dragon Road / Eggmanland, night radar, VMU save and load, any HANG or FATAL screen.
 - No night stage and no `PASS2` row has been photographed yet.
 - Repack of thin code pages (planned tool `tests/mem/coldfit.py`, not on hw-c19 yet; needs block logs of all stages).
-- hw-sys3 (IRQ dispatcher, PVR DMA start) needs a real-hardware review before any merge: hangs there do not show in Flycast.
+- hw-sys3 (IRQ dispatcher, PVR DMA start): reviewed by reading, first on the c20 disc; a hang there shows only on a console.
+- Where the next ms are: last section of docs/HW_33MS_PLAN.md (budget per stage, ranked list).
 - Running streams on 2026-12-24 (hw-tight, hw-sys, hw-skin2, hw-tex2, hw-opb2 and others): state in the log.
 
 ## Hard rules
