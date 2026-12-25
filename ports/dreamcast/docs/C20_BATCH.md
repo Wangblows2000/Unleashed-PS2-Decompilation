@@ -28,6 +28,11 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | c0beb558e | hw-sys3 7eff136e4: GS state kept when only the texture changed | 0.4-0.6 | joined by hand with hw-tex2's tex_view; tests/pvr/state_eq.py is written for the code before that |
 | 6889271a8 | hw-hot2 945449a34: gamelink no longer drops the natives of 0x1F9590, 0x1F9600, 0x1F9670 | 0.05-0.1 | these three natives run for the first time |
 | 68b1c62e1 | hw-hot2 14f59543e: 9 natives (physics rays, child pairs, closest pair, phantom cast, animation control, bone pose), FSQRT in place | 0.3-0.5, most in the tutorial and at night | part of test_phys2's negative controls |
+| d88c3d301 | hw-solver 0558866ed: Havok contact rows 0x5AFA40 native, no VU0 micro starts | -1 to -2 PTR, -0.6 to -1.2 EUC after GO, ~0 elsewhere (estimate) | SH-4 run, game, ms, no negative controls; host 100,000 manifolds equal |
+| 1d9a61779 | hw-sys3 31fa29201: hang report names the render the PVR did not end, all SB_ISTERR bits | 0 (diagnosis, wanted on the next console disc) | link, emulator, console; no host test |
+| a456ffcdf | hw-tex2 2b1db4d4d: texture packets put off until a look-up (read by a07aa7cd2c9104e81). Stats run: known packets differ 0; read 'packets put off N, looks M' | -0.3 to -0.5 an update (estimate) | any disc, ms; failure would be stale textures |
+| e12604cd8 | hw-sys3 7705c03f2: table of 16 GS states without their texture (read by a1d6841768ab1b0a1) | -0.3 an update (estimate) | link, any disc, ms; failure would be wrong polygon headers |
+| e26702c00 | hw-pvrhang a6d2932f4: the game never continues a scene (TA_GAME_PASSES 1), it cuts, as before hw-pool2 (fix for the Apotos render hang; LIKELY, not proven, not reproduced) | 0 or a small loss (not measured) | link, emulator, console; only the console can show it |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.

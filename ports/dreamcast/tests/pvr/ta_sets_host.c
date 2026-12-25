@@ -179,16 +179,20 @@ static void passes(uint32_t n) {
         const uint32_t nl = (b->opb + b->opb_size * (1 + TA_OPB_OVF) - p * TA_BINS_BYTES - 4 * TA_OPB_OP) / 4, pos = rg[PVR_TA_OPB_POS]; uint32_t r0[NR];
         pvr_state.lists_transferred = 0x15; rg[PVR_TA_OPB_POS] = nl + 8; memcpy(r0, rg, sizeof rg);   /* the TA has used the next pass's bins: refused, nothing changed */
         if (ta_pass_begin() || ta_pass != p - 1 || memcmp(r0, rg, sizeof rg) || pvr_state.lists_transferred != 0x15 || pvr_state.lists_closed != 0x15) BAD("pass %u: goes on over its own pointers", p);
-        pvr_state.lists_transferred = 0; rg[PVR_TA_OPB_POS] = p == n - 1 ? nl : pos;                    /* up to the limit it may */
+        rg[PVR_TA_OPB_POS] = pos; rg[PVR_TA_VERTBUF_POS] = ta_multi - 96u; memcpy(r0, rg, sizeof rg);   /* its vertices have come too near to the matrix: the same */
+        if (ta_pass_begin() || ta_pass != p - 1 || memcmp(r0, rg, sizeof rg) || pvr_state.lists_transferred != 0x15) BAD("pass %u: goes on with vertices at the matrix", p);
+        rg[PVR_TA_VERTBUF_POS] = ta_multi - 128u;
+        pvr_state.lists_transferred = 0; rg[PVR_TA_OPB_POS] = p == n - 1 ? nl : pos;                    /* up to both limits it may */
         if (!ta_pass_begin()) BAD("pass %u: refused", p);
         if (n_wait != (slow ? 39 : 4) || pvr_state.lists_transferred || pvr_state.lists_closed) BAD("pass %u: %d lists waited for", p, n_wait);
         bins[p] = rg[PVR_TA_OPB_START];
         const uint32_t lim = rg[PVR_TA_OPB_END];
+        if (rg[PVR_TA_VERTBUF_END] != ta_multi - 128u) BAD("pass %u: the TA may store vertices up to %06x, the matrix is at %06x", p, rg[PVR_TA_VERTBUF_END], ta_multi);
         if (lim + 4 * TA_OPB_OP != bins[p] || /* an overflow block at the limit ends before the bins */ bins[p] + TA_BINS_BYTES > (p > 1 ? bins[p - 1] : lim0) || bins[p] & 31) BAD("pass %u: bins %06x limit %06x", p, bins[p], lim);
         if ((lim - rg[PVR_TA_OPB_INIT]) / 4 < TA_OPB_CAPP(p)) BAD("pass %u: %u overflow words, cap %u", p, (lim - rg[PVR_TA_OPB_INIT]) / 4, TA_OPB_CAPP(p));
     }
     if (dc_perf_rtmo - t0 != (slow ? 3 * (n - 1) : 0) || dc_perf_pass_waits - w0 != n - 1 || dc_perf_passes - np0 != n - 1 || dc_perf_pass_us != (n > 1 ? 39000u * (uint32_t)slow : 0)) BAD("%u passes: %u timeouts, %u waits, longest %u us", n, dc_perf_rtmo - t0, dc_perf_pass_waits - w0, dc_perf_pass_us);
-    const int wr = n > 1 && ta_multi_n != n;                   /* the matrix is written: not before the last spill's DMA has ended */
+    const int wr = n > 1;                                      /* the matrix is written: not before the last spill's DMA has ended */
     if (wr) { dma_on = 1; dma_end = dma_clean = 0; vram[ta_multi / 4] = 0xDEADBEEFu; }
     ta_strm_last();
     if (dma_on || (wr && !dma_clean)) BAD("%u passes: the matrix is written while a DMA runs", n);

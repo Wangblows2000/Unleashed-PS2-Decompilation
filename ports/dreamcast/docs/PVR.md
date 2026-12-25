@@ -178,6 +178,9 @@ pack. Residency, identity, disc and RAM follow from that.
     `us[]`), then the view in that upload's chain (`view_t.blk` = block offset in it). So a sleeping upload's views need no change to be out
     of reach, and a set moved to another address takes them along. A view baked with a CLUT whose upload is new (another `seq`) is
     checked again (`view_pick`) and kept, not made a second time.
+  - A known packet only writes down its set (`pd`, 2026-12-25); the tables are brought up to date when somebody asks (`pd_sync`): from the newest packet back, an upload is live if no newer
+    one touches its blocks, so a texture covered before anything was drawn with it costs no wake. `tex_view` answers without that when no later packet touched the span of the set. New code that
+    reads `us[]`, `ub[].st` or `rset_t.nz` must call `pd_sync` first. Stats: `packets put off`, `looks` (runs of `pd_sync`).
   - `tex_view` (hw-tex2 2026-12-24) finds the view of a TEX0 by one note per set: `rset_t.mv`, the view it was last drawn with, and in that view the TEX0 (`klo`, `khi`; CBP as distance
     from TBP0, sets move as a whole). It holds while every upload of the set is live; a new set and a set with another distance start without one, a view freed or bound to another CLUT loses
     its key, a baked view is noted only if its CLUT is a member of the same set, banded levels never, and with any DT binding the note is not asked. Else `tv_find`: the look-ups below.
@@ -612,6 +615,13 @@ night), at 2 a frame, none for the vertex buffer (602 KiB at most) or the pointe
 update. Movies: 0 guard lines, SEGA logo 117 of 117 pictures.
 
 ### Several passes in one scene (hw-pool2, 2026-12-23)
+**Off in the game since 2026-12-25** (`TA_GAME_PASSES` 1, pvr_ta.h). A console (disc 1fd5a3342, VGA, chip 11 / system bus b) stopped at 415 s in Apotos day: the PVR
+never finished a render, and the perf line said `L1/0`: one further pass since boot. Likely the cause, not proven: nothing in the code or in Sega's register
+notes was found broken, and it was not reproduced. No console had confirmed passes before. A scene that needs more than one is cut as
+before hw-pool2 (`strm_flush`): colour goes on from a copy, depth is lost but for the masks, so for one picture things behind may show in front.
+`TA_PASS_MAX` again once a bench disc's last row says `PASS2 ok` on a console: it always tries 1 to 4 passes, through the same functions, matrix and flags.
+The rest of this section says how passes work.
+
 The battle of 0x4E cannot be drawn in one pass from a pool of 4,096 entries: a frame has some 14,650 OP entries and 6,700 late ones, 7,900 to 9,700
 PT and 3,700 TR, in turns. Whichever list streams, the others need more than the pool, and PT goes on after its list's end. The PVR has a way for that:
 the TA is continued (`TA_LIST_CONT`) with new object lists, and the tile matrix holds several entries a tile, drawn one after the other.
@@ -626,7 +636,7 @@ has, and cut. The GS order holds between passes whatever the list, so a PT draw 
 - Up to 4 passes (`TA_PASS_MAX`). Then, or with no room for vertices or pointers, the scene is cut as before.
 - Vertices and overflow words go on behind those of the pass before. The bins of a further pass (48,000 bytes) come off the end of the overflow area
   only when it begins: 48,000, 36,000, 24,000 words are left (less 8 each). The matrix for several passes (28 KiB) lies in the end of set 0's
-  vertices: a scene of one pass has all 1,043 KiB and may write over it (`ta_multi_n` = 0: written again), one of several ends below it, at 1,014 (until hw-cut
+  vertices: a scene of one pass has all 1,043 KiB and may write over it, one of several ends below it, at 1,014: by its count, and `ta_pass_begin` moves the TA's own limit there and refuses a pass when the vertices are past it already; the matrix is written for every such scene (until hw-cut
   the matrix had memory of its own and every scene 1,012). In the overflow area instead it cost scenes of several passes 7,200 words: `pvrtest_strm` case 29 was cut.
   Texture memory is unchanged, main memory +0.
 - KOS starts the render when all enabled lists have ended. A list bit that never ends (`TA_HOLD`) keeps it from that until the last pass (`ta_strm_last`).
@@ -642,7 +652,7 @@ has, and cut. The GS order holds between passes whatever the list, so a PT draw 
   wait in us` in the perf line; `passes since boot, waits, longest` in the PVR-PEAK line; pass and finished lists in the hang report (`pN/L`).
 - Counters: `new lists in the scene N times` (GS-PVR line), `ta_last.passes`.
 - Tests: `ta_sets.sh` (registers, bins and limits apart, tile matrix of 1 to 4 passes, the render not started between), `ta_pack.sh` (random scenes, each pass
-  compared by itself, passes refused by the TA; frames near the buffer's size: 24 cuts -> 0), `pvrtest_strm` 28 to 30 (1 and 3 passes: depth kept, no flush; more than there are: a flush).
+  compared by itself, passes refused by the TA; all of it with passes and as the game, without; frames near the buffer's size: 24 cuts -> 0), `pvrtest_strm` 28 to 30 (1 and 3 passes: depth kept, no flush; more than there are: a flush).
 - Not proven on a console. Flycast draws the passes but ignores the region array's Z clear bit (without it all 32 cases pass too): only `ta_sets.sh` checks the bit.
   `tools/flycast/0007-ta-dump.patch` writes the first pass only.
 
