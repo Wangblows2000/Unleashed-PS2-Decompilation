@@ -19,6 +19,7 @@
  * b105 DR PROF (windows 10-12): 0051D6D0 0.14 ms/frame self, 00518590 0.08, 0051CD20 0.07, 005182E0 0.03. */
 #include <stdint.h>
 #include <string.h>
+#include "dc_xfpoint.h"
 
 #define DS_W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define DS_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
@@ -83,21 +84,42 @@ __attribute__((optimize("fp-contract=off")))
 static __attribute__((noinline)) void ds_trans(uint32_t d, uint32_t s, float x, float y, float z) {   /* func_005188A0 */
     d &= ~15u; s &= ~15u;
     DS_IN(d, s)
-    const ds_f *S = DS_P(s); ds_f *D = DS_P(d);
-    const float a = ((S[0] * x + S[4] * y) + S[8] * z) + S[12], b = ((S[1] * x + S[5] * y) + S[9] * z) + S[13],
-                c = ((S[2] * x + S[6] * y) + S[10] * z) + S[14];
-    if (d != s) for (int k = 0; k < 48; k += 4) DS_W32(d + k) = DS_W32(s + k);
-    D[12] = a; D[13] = b; D[14] = c; D[15] = 1.0f;
+    float a, b, c;
+    dc_xfpoint((const float *)(uintptr_t)s, x, y, z, &a, &b, &c);
+    if (d != s) ds_copy(d, s);
+    ds_f *D = DS_P(d) + 12;
+    D[0] = a; D[1] = b; D[2] = c; D[3] = 1.0f;
 }
 
 __attribute__((optimize("fp-contract=off")))
 static __attribute__((noinline)) void ds_scale(uint32_t d, uint32_t s, float x, float y, float z) {   /* func_00518850 */
     d &= ~15u; s &= ~15u;
     if (d != s) { ds_copy(d, s); }
+#ifdef __sh__
+    uint32_t p = d;   /* ~20 cycles */
+    __asm__ __volatile__(
+        "fmov.s @%[p]+,fr0\n fmov.s @%[p]+,fr1\n"
+        "fmov.s @%[p]+,fr2\n  fmul %[x],fr0\n"
+        "add #4,%[p]\n        fmul %[x],fr1\n"
+        "fmov.s @%[p]+,fr3\n  fmul %[x],fr2\n"
+        "fmov.s @%[p]+,fr8\n"
+        "fmov.s @%[p]+,fr9\n  fmul %[y],fr3\n"
+        "add #-16,%[p]\n      fmul %[y],fr8\n"
+        "fmov.s fr2,@-%[p]\n  fmul %[y],fr9\n"
+        "fmov.s fr1,@-%[p]\n fmov.s fr0,@-%[p]\n add #32,%[p]\n"
+        "fmov.s @%[p]+,fr0\n fmov.s @%[p]+,fr1\n"
+        "fmov.s @%[p]+,fr2\n  fmul %[z],fr0\n"
+        "add #-16,%[p]\n      fmul %[z],fr1\n"
+        "fmov.s fr9,@-%[p]\n  fmul %[z],fr2\n"
+        "fmov.s fr8,@-%[p]\n fmov.s fr3,@-%[p]\n add #28,%[p]\n"
+        "fmov.s fr2,@-%[p]\n fmov.s fr1,@-%[p]\n fmov.s fr0,@-%[p]"
+        : [p] "+r"(p) : [x] "f"(x), [y] "f"(y), [z] "f"(z) : "fr0", "fr1", "fr2", "fr3", "fr8", "fr9", "memory");
+#else
     ds_f *D = DS_P(d);
     D[0] = D[0] * x; D[1] = D[1] * x; D[2] = D[2] * x;
     D[4] = D[4] * y; D[5] = D[5] * y; D[6] = D[6] * y;
     D[8] = D[8] * z; D[9] = D[9] * z; D[10] = D[10] * z;
+#endif
 }
 
 /* the rotation of the quaternion at q, as the original's nine sums: r[0..2], r[3..5], r[6..8] its rows */
