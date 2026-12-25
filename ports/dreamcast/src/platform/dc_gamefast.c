@@ -531,6 +531,13 @@ static int gf_csd_vcol(uint32_t n) {
 }
 #define CSD_TINTED 2u   /* node +0x140: the drawn colours are current (bit 0 = the original's ready flag) */
 #define CSD_PLACED 4u   /* node +0x140: matrix and drawn positions are current */
+/* The nodes of a layer that are not hidden (+0x20 clear), kept for the draw walk 0028C0A0, which otherwise reads one word of each of
+ * ~650 nodes an update to find ~95. A list stays right as long as no node of its array changes between hidden and shown or becomes
+ * ready (+0x140, cleared by 0028E420 when a cast is set up): both happen only below, in gf_csd_tree. */
+static struct { uint32_t base; uint16_t n; uint8_t k, j[9]; } gf_csd_open[64] __attribute__((aligned(32)));
+#define CSD_OPEN(base) (&gf_csd_open[((base) >> 5 ^ (base) >> 11) & 63])
+static int gf_csd_vis;   /* the cast just drawn was hidden or shown */
+static inline void gf_csd_drop(uint32_t base) { if (CSD_OPEN(base)->base == base) CSD_OPEN(base)->base = 0; }
 static uint32_t gf_csd_cast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
                             uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19) {
     uint32_t v0 = 0, v1;
@@ -558,8 +565,10 @@ static uint32_t gf_csd_cast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, 
         v1 = S32(a0 + 0x7C);
     }
     if (v1 & 0x8000) {
+        const uint32_t was = S32(a0 + 0x20);
         v0 = func_0028A380(a0, a1, t0, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         S32(a0 + 0x140) = S32(a0 + 0x140) | (v1 >> 17 & CSD_TINTED) | (v1 >> 14 & CSD_PLACED);
+        if (!was != !S32(a0 + 0x20)) gf_csd_vis = 1;
     }
     return v0;
 }
@@ -596,6 +605,7 @@ static uint32_t gf_csd_tree(uint32_t ctx, uint32_t i, uint32_t s, uint32_t s3, u
             const uint32_t an = S32(S32(s + 4) + (i << 2));
             v0 = gf_csd_cast(S32(ctx + 4) + s0, an, 0, 0, parent, a7, flags, a7, GF_FREST);
         }
+        if (gf_csd_vis) { gf_csd_vis = 0; gf_csd_drop(node - s0); }
         const uint32_t w = S32(node + 0x7C);
         if (w & 0x80000) S32(node + 0x7C) = w | 0x100000;
         else {
@@ -612,7 +622,7 @@ static uint32_t gf_csd_tree(uint32_t ctx, uint32_t i, uint32_t s, uint32_t s3, u
     }
     const int32_t c2 = (int32_t)S32(S32(s + 0xC) + (i << 3) + 4);
     if (c2 >= 0) v0 = gf_csd_tree(ctx, (uint32_t)c2, s, s3, s4, a5, parent, a7, flags, depth, GF_FREST);
-    S32(node + 0x140) = S32(node + 0x140) | 1;
+    if (!(S32(node + 0x140) & 1)) { S32(node + 0x140) = S32(node + 0x140) | 1; gf_csd_drop(node - s0); }
     return v0;
 }
 uint32_t __wrap_func_00289BA0(GF_ARGS) {   /* stack arguments: flags at caller sp+0, depth at sp+8 */
@@ -1036,20 +1046,35 @@ uint32_t func_0028CC20(uint32_t);
 uint32_t func_0028CC60(uint32_t);
 uint32_t func_0028C2D0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_0028C400(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+static inline void gf_csd_show(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t l, uint32_t node, uint32_t j) {
+    const uint32_t cast = S32(S32(l + 4) + 4 * j);
+    if (!S32(cast + 8) || !S32(node + 0x140)) return;
+    const uint32_t kind = S32(cast + 4);
+    if (kind == 2) func_0028C400(a0, cast, a1, a2, node);
+    else if (kind == 1) func_0028C2D0(a0, cast, a1, node);
+}
 uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
     func_0028CC20(gf_csd_texlist());
     for (int32_t i = 0; i < (int32_t)S32(a0 + 0x24); i++) {
-        const uint32_t l = S32(a0 + 0x28) + 16 * i, m = S32(a3 + 4) + 16 * i;
-        for (int32_t j = 0; j < (int32_t)S32(l); j++) {
-            const uint32_t node = S32(m + 4) + 0x144 * j;
-            __builtin_prefetch((const void *)(uintptr_t)(node + 0x144 + 0x20));   /* the next node: ~650 an update, most idle */
-            if (S32(node + 0x20)) continue;   /* the node's own words first: 6 of 7 end here, its cast is another miss */
-            const uint32_t cast = S32(S32(l + 4) + 4 * j);
-            if (!S32(cast + 8) || !S32(node + 0x140)) continue;
-            const uint32_t kind = S32(cast + 4);
-            if (kind == 2) func_0028C400(a0, cast, a1, a2, node);
-            else if (kind == 1) func_0028C2D0(a0, cast, a1, node);
+        const uint32_t l = S32(a0 + 0x28) + 16 * i, base = S32(S32(a3 + 4) + 16 * i + 4);
+        const int32_t n = (int32_t)S32(l);
+        if (n <= 0) continue;
+        __typeof__(&gf_csd_open[0]) e = CSD_OPEN(base);
+        if (e->base == base && e->n == (uint32_t)n) {
+            for (uint32_t x = 0; x < e->k; x++) gf_csd_show(a0, a1, a2, l, base + 0x144 * e->j[x], e->j[x]);
+            continue;
         }
+        uint32_t k = 0;
+        e->base = 0;
+        for (int32_t j = 0; j < n; j++) {
+            const uint32_t node = base + 0x144 * j;
+            __builtin_prefetch((const void *)(uintptr_t)(node + 0x144 + 0x20));   /* the next node: most are hidden */
+            if (S32(node + 0x20)) continue;
+            if (k < sizeof e->j) e->j[k] = (uint8_t)j;
+            k++;
+            gf_csd_show(a0, a1, a2, l, node, j);
+        }
+        if (k <= sizeof e->j && n <= 256) { e->n = (uint16_t)n; e->k = (uint8_t)k; e->base = base; }
     }
     return func_0028CC60(gf_csd_texlist());
 }

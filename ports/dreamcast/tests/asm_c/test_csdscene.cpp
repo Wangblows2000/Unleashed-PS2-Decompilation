@@ -63,6 +63,19 @@ u32 __real_func_00287E30(FA); u32 nat_func_00287E30(u32, f32, f32); u32 __real_f
 u32 func_00280F70(FA); u32 func_0028E290(FA); u32 func_0028E300(FA); u32 func_0028ED40(FA); u32 func_00288FD0(FA);
 u32 func_00281740(FA); u32 func_00281850(FA); u32 func_00281E00(FA); u32 func_00281BC0(FA); u32 func_00281C80(FA);
 u32 func_00281D40(FA); u32 func_00281290(FA); u32 func_002819A0(FA); u32 func_00281660(FA);
+/* the draw walk 0028C0A0 with its kept lists of shown nodes (native) against a plain walk over the same nodes */
+u32 nat_func_0028C0A0(u32, u32, u32, u32); static u32 shown[4096], nsh; static long nshown;
+u32 func_0028C2D0(u32, u32, u32, u32 n) { shown[nsh++] = n; return 0; } u32 func_0028C400(u32, u32, u32, u32, u32 n) { shown[nsh++] = n; return 0; }
+u32 func_0028CC20(u32) { return 0; } u32 func_0028CC60(u32) { return 0; } u32 __real_func_0028C810(void) { return 0; }
+static int walk(u32 an, u32 sc) {   /* 1: a node missing, too many or in the wrong order */
+    nsh = 0; nat_func_0028C0A0(an, 0, 0, sc); u32 k = 0; int bad = 0;
+    for (u32 e = 0; e < M32(an + 0x24); e++) for (u32 l = M32(an + 0x28) + 16 * e, i = 0; i < M32(l); i++) {
+        const u32 n = M32(M32(sc + 4) + 16 * e + 4) + 0x144 * i, c = M32(M32(l + 4) + 4 * i);
+        if (M32(n + 0x20) || !M32(c + 8) || !M32(n + 0x140) || (M32(c + 4) != 1 && M32(c + 4) != 2)) continue;
+        bad |= k >= nsh || shown[k] != n; k++;
+    }
+    nshown += k; return bad || k != nsh;
+}
 /* stubs: pure functions of their arguments */
 u32 func_0028B220(FA) {
     const u32 h = a1 * 2654435761u ^ a3 * 40503u, stop = h >> 8 & 31, step = 1 + (h >> 16 & 7);
@@ -267,6 +280,7 @@ int main(int argc, char **argv) {
                     if (mark) M32(par + 0x7C) = pw;
                     if (M32(HEAP + 0x44) != 1) { printf("node stack\n"); return 1; }
                 }
+                if (nat) for (int s = 0; s < NS; s++) if (walk(an[s], sc[s])) { printf("run %d update %d scene %d: the draw walk shows other nodes than are open\n", r, f, s); bad++; }
                 look(); save(nat);
             }
             fesetround(FE_TONEAREST);
@@ -278,5 +292,6 @@ int main(int argc, char **argv) {
         }
     }
     printf("test_csdscene%s: %ld updates of 3 scenes, %ld different; cast redraws %ld -> %ld, tints %ld -> %ld, quads %ld -> %ld, largest difference %g\n", tz ? " (round toward zero, aspect 1.3333)" : "", ups, bad, casts[0], casts[1], tints[0], tints[1], quads[0], quads[1], maxd);
-    return bad != 0 || casts[1] >= casts[0];
+    printf("test_csdscene: %ld nodes shown by the kept lists\n", nshown);
+    return bad != 0 || nshown < 1000 || casts[1] >= casts[0];
 }
