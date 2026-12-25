@@ -87,6 +87,32 @@ void __real_CsdmProject_GetSceneByKey(uint32_t ret, uint32_t m, uint32_t key) { 
     CSDLIB_RCPtrAbs_Construct(ret); W(ret) = 0x00850390u;
     if (b != a) CsdmRCPtr_Assign(ret, b + 0x10); else func_00286560(ret, 0);
 }
+/* the four questions' originals (decomp bodies) and the functions they call: every call noted (function, arguments) */
+static uint32_t qn[16], nqn;
+#define NOTE(a, b, c) (qn[nqn++ & 15] = (a), qn[nqn++ & 15] = (b), qn[nqn++ & 15] = (c))
+int func_00286EE0(uint32_t o) { NOTE(1, o, 0); return (int)W(o + 4); }
+int func_00286FA0(uint32_t o, uint32_t x) { NOTE(2, o, x); return (int)x - 2; }
+void func_00287DA0(uint32_t o, uint32_t v) { NOTE(3, o, v); }
+void func_000D1620(uint32_t p, float r, float g, float b, float a) {
+    uint32_t o = W(p + 4) ? W(W(p + 4)) : 0;
+    if (o) NOTE(4, o, (uint32_t)(r * 1000 + g * 100 + b * 10 + a));
+}
+static uint32_t qobj(uint32_t m, uint32_t key) {   /* the object, by the walk */
+    uint32_t lb = ref_bound(m + 0x10, S(key), 0), rf = lb != ref_bound(m + 0x10, S(key), 1) ? W(lb + 0x14) : 0;
+    return rf ? W(rf) : 0;
+}
+int __real_func_002173B0(uint32_t s, uint32_t k) { uint32_t o = qobj(W(s), k); return !o || W(o + 0xB0); }
+int __real_func_00217440(uint32_t s, uint32_t k, uint32_t x) {
+    uint32_t o = qobj(W(s), k);
+    if (!o) return 0;
+    int v = func_00286EE0(o);
+    return x ? v == func_00286FA0(o, x) : v < 0;
+}
+void __real_func_002178B0(uint32_t s, uint32_t k) { uint32_t o = qobj(W(s), k); if (o) func_00287DA0(o, 1); }
+void __real_func_002191E0(uint32_t s, uint32_t k, float p, float q, float r, float t) {
+    static uint32_t a[2], f;
+    f = qobj(W(s), k); a[1] = (uint32_t)(uintptr_t)&f; func_000D1620((uint32_t)(uintptr_t)a, p, q, r, t);
+}
 static uint32_t nfree[4096], nnfree, nbump = 0x01000000u;   /* node area [0x1000000, 0x1200000), 16-byte nodes + reference */
 static uint32_t node_new(void) { if (nnfree) return nfree[--nnfree]; uint32_t n = nbump; nbump += 32;
     W(n + 0x14) = (n >> 5) % 8 ? 0x01BC0000u + ((n >> 5) % 1024) * 16 : 0; return n; }
@@ -150,7 +176,11 @@ static int map_test(long iters) {
      * pointers, and in-place rewrites of a key (same pointer, other bytes: must miss) */
     const uint32_t kp0 = 0x01D00000u, kp1 = 0x01D10000u;
     for (int v = 0; v < 120; v++) { strcpy(S(kp0 + v * 64), S(names + v * 64)); strcpy(S(kp1 + v * 64), S(names + v * 64)); }
-    long gq = 0, gfails = 0, arena_hits = 0;
+    for (uint32_t i = 0; i < 1024; i++) {
+        uint32_t o = 0x01B00000u + i * 0xC0;
+        W(0x01BC0000u + i * 16) = i % 7 ? o : 0; W(o + 4) = i % 5 - 2; W(o + 0xB0) = i % 3 == 0;
+    }
+    long gq = 0, gfails = 0, arena_hits = 0, qq = 0, qfails = 0;
     long fails = 0, q = 0, found = 0;
     /* unhooked changes are lone events (the memo's assumption: a count-neutral pair of unhooked changes, e.g. an insert
      * then an erase of another node, is invisible to the count check): one per tree until a hooked change flushes */
@@ -199,6 +229,22 @@ static int map_test(long iters) {
                  (!hit && (rc[0] != 3 || rc[1] != ret || rc[2] || rc[3] != 0x00850390u))) && gfails++ < 10)
                 printf("SCENE FAIL it %ld tree %u key '%s' at %08x: %08x %08x count %u, expected ref %08x count %u, %u notes\n",
                        it, t, S(kp), kp, W(ret), W(ret + 4), rf ? W(rf + 8) : 0, rf, c0 + 1, nrc);
+            {   /* the same name through one of the four questions, against the original body */
+                static uint32_t own; uint32_t e[16], ne = 0, x = rnd() % 4, w = rnd() % 4, s = 0x01BD8000u; int a = 0, b = 0;
+                own = rf ? W(rf + 8) : 0; W(s) = rnd() % 16 ? tr - 0x10 : 0;
+                for (int z = 0; z < 2; z++) {
+                    memset(qn, 0, sizeof qn); nqn = 0;
+                    if (z && !W(s)) a = w == 0;   /* no project: hidden, no motion, nothing done */
+                    else if (w == 0) a = z ? __real_func_002173B0(s, kp) : __wrap_func_002173B0(s, kp);
+                    else if (w == 1) a = z ? __real_func_00217440(s, kp, x) : __wrap_func_00217440(s, kp, x);
+                    else if (w == 2) { if (z) __real_func_002178B0(s, kp); else __wrap_func_002178B0(s, kp); }
+                    else { if (z) __real_func_002191E0(s, kp, x, 2, 3, 4); else __wrap_func_002191E0(s, kp, x, 2, 3, 4); }
+                    if (!z) { b = a; a = 0; memcpy(e, qn, sizeof e); ne = nqn; }
+                }
+                qq++;
+                if ((a != b || ne != nqn || memcmp(e, qn, sizeof e) || (rf && W(rf + 8) != own)) && qfails++ < 10)
+                    printf("QUESTION FAIL it %ld %u '%s': %d %u, original %d %u\n", it, w, S(kp), b, ne, a, nqn);
+            }
             continue;
         }
         uint32_t v = (r % 5) ? rnd() % 12 : rnd() % 120;           /* a hot set of names, all of them now and then */
@@ -217,7 +263,8 @@ static int map_test(long iters) {
            fails ? "FAIL" : "PASS", fails);
     printf("csdmemo_host scene key: %ld GetSceneByKey (%u original, %ld arena hits), %s (%ld mismatches)\n", gq, greals,
            arena_hits, gfails || arena_hits < 1000 || ps.hits * 20 < (uint32_t)gq ? "FAIL" : "PASS", gfails);
-    return fails != 0 || gfails != 0 || arena_hits < 1000 || ps.hits * 20 < (uint32_t)gq;
+    printf("csdmemo_host scene questions: %ld, %s (%ld mismatches)\n", qq, qfails ? "FAIL" : "PASS", qfails);
+    return fails != 0 || gfails != 0 || qfails != 0 || arena_hits < 1000 || ps.hits * 20 < (uint32_t)gq;
 }
 
 /* GetSceneByKey after a project is destroyed and another one is built at the same header address with the same element
