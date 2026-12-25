@@ -12,6 +12,8 @@
  * the entry keeps those words and the first 32 bytes of the block, all compared on a hit, and dies when a game heap free
  * or layout covers the data (dc_csdmemo_freed). The VU0 registers the decoder writes (vf7-vf11, ACC, only by its 8-bit path: all or none)
  * come back with it.
+ * Two frames in one block (the usual case) are sampled here straight from the kept block: no temporary blocks, and
+ * the interpolation runs inside the unpacking of func_0053F2A0. Everything else takes the original with the cache.
  * Arena: 32 KiB, used as a ring (4-8 KiB a block, two animations while blending). */
 #include <stdint.h>
 #include <string.h>
@@ -60,11 +62,8 @@ uint32_t __real_func_0053FE40(HC_ARGS);
 uint32_t __real_func_00540010(HC_ARGS);
 static uint32_t hc_tag;        /* the "cache object" */
 
-uint32_t __wrap_func_00540010(HC_ARGS) {
-    return __real_func_00540010(a0, a1, a2, a3 ? a3 : (uint32_t)(uintptr_t)&hc_tag, HC_REST);
-}
-uint32_t __wrap_func_0053FE40(HC_ARGS) {
-    if (S32(a3) != (uint32_t)(uintptr_t)&hc_tag) return __real_func_0053FE40(a0, a1, a2, a3, HC_REST);
+/* the decoded block of frame a1 (a2 = all tracks), 0 = not kept */
+static __attribute__((noinline)) uint32_t hc_block(uint32_t a0, uint32_t a1, uint32_t a2) {
     const uint32_t bs = S32(a0 + 0x24), data = S32(a0 + 0x54), size = a2 * bs * 4;
     if (!bs || (bs & (bs - 1)) || !size || a2 > HC_ARENA / 4 / bs || data - S32(BLK_BASE) >= S32(BLK_SIZE)) return 0;
     const uint32_t block = a1 / bs, src = data + S32(a0 + 0x4C) + S32(data + S32(a0 + 0x44) + 4 * block);
@@ -88,7 +87,7 @@ uint32_t __wrap_func_0053FE40(HC_ARGS) {
     memcpy(w0, dc_vu0_vf[7], 8);
     const uint32_t mark[2] = { 0, 1 };
     memcpy(dc_vu0_vf[7], mark, 8);
-    func_0053FD00(a0, a1, buf, a2, HC_REST);
+    func_0053FD00(a0, a1, buf, a2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     e->vu = memcmp(dc_vu0_vf[7], mark, 8) != 0;
     if (!e->vu) memcpy(dc_vu0_vf[7], w0, 8);
     e->data = data; e->block = block;
@@ -96,4 +95,58 @@ uint32_t __wrap_func_0053FE40(HC_ARGS) {
     memcpy(e->vf[0], dc_vu0_vf[7], 5 * 16); memcpy(e->vf[5], dc_vu0_acc, 16);
     e->size = size; dc_hkachunk_live = 1;
     return buf;
+}
+uint32_t __wrap_func_0053FE40(HC_ARGS) {
+    if (S32(a3) != (uint32_t)(uintptr_t)&hc_tag) return __real_func_0053FE40(a0, a1, a2, a3, HC_REST);
+    return hc_block(a0, a1, a2);
+}
+
+typedef float __attribute__((may_alias)) hc_f;
+#define HC_F(a) (*(hc_f *)(uintptr_t)(a))
+/* func_00540010 for two frames of one kept block; 0 = not done. Tracks: u16 masks at anim+0x54 + +0x3C, bits 0-1 / 2-3 /
+ * 4-5 = 2: no translation / rotation / scale; else one bit a component from bit 6 on: sampled (1) or the next constant of
+ * anim+0x54 + +0x40. A constant rotation w of +-2 stands for the root of what x, y, z leave. */
+static int hc_sample(uint32_t an, uint32_t want, uint32_t out, float time) {
+    const uint32_t mon = S32(0x00872F68u), bs = S32(an + 0x24), data = S32(an + 0x54);
+    const int32_t a = (int32_t)S32(an + 0x20) - 1;   /* frames: func_0053F600, the vtable's +0x1C */
+    const float dur = HC_F(an + 0xC);
+    if (S32(mon + 4) < S32(mon + 0xC) || S32(S32(an) + 0x1C) != 0x0053F600u || a < 0 || dur == 0.0f) return 0;
+    const float x = (float)a * (time / dur);
+    if (!(x < 2147483648.0f) || !(x > -2147483648.0f)) return 0;
+    uint32_t i = (uint32_t)(int32_t)x;
+    float f1 = 1.0f;
+    if ((uint32_t)a - 1u < i) i = (uint32_t)a - 1u; else f1 = x - (float)(int32_t)i;
+    if (!bs || (bs & (bs - 1)) || (i & (bs - 1)) == bs - 1) return 0;
+    const uint32_t blk = hc_block(an, i, S32(an + 0x2C));
+    if (!blk) return 0;
+    const float f0 = 1.0f - f1;
+    const hc_f *b = (const hc_f *)(uintptr_t)(blk + 4 * (i & (bs - 1))), *k = (const hc_f *)(uintptr_t)(data + S32(an + 0x40));
+    const uint16_t *mask = (const uint16_t *)(uintptr_t)(data + S32(an + 0x3C));
+    hc_f *o = (hc_f *)(uintptr_t)out;
+#define HC_C(bit, d) { if (m & (bit)) { d = f0 * b[0] + f1 * b[1]; b += bs; } else d = *k++; }
+    for (uint32_t t = 0; t < want; t++, o += 12) {
+        const uint32_t m = *mask++;
+        float c;
+        if ((m & 3) != 2) { HC_C(0x100, c) o[0] = c; HC_C(0x80, c) o[1] = c; HC_C(0x40, c) o[2] = c; }
+        else { o[0] = 0.0f; o[1] = 0.0f; o[2] = 0.0f; o[3] = 0.0f; }
+        if ((m & 0xC) != 8) {
+            float qx, qy, qz, qw;
+            HC_C(0x1000, qx) HC_C(0x800, qy) HC_C(0x400, qz) HC_C(0x200, qw)
+            if (__builtin_fabsf(qw) == 2.0f) {
+                float l = (qx * qx + qy * qy) + qz * qz;
+                if (!(l <= 1.0f)) l = 1.0f;
+                l = __builtin_sqrtf(1.0f - l);
+                qw = qw <= 0.0f ? -l : l;
+            }
+            o[4] = qx; o[5] = qy; o[6] = qz; o[7] = qw;
+        } else { o[4] = 0.0f; o[5] = 0.0f; o[6] = 0.0f; o[7] = 1.0f; }
+        if ((m & 0x30) != 0x20) { HC_C(0x8000, c) o[8] = c; HC_C(0x4000, c) o[9] = c; HC_C(0x2000, c) o[10] = c; }
+        else { o[8] = 1.0f; o[9] = 1.0f; o[10] = 1.0f; o[11] = 1.0f; }
+    }
+#undef HC_C
+    return 1;
+}
+uint32_t __wrap_func_00540010(HC_ARGS) {
+    if (!a3 && hc_sample(a0, a1, a2, f12)) return 0;   /* sampleTracks: void, v0 is a leftover in the original */
+    return __real_func_00540010(a0, a1, a2, a3 ? a3 : (uint32_t)(uintptr_t)&hc_tag, HC_REST);
 }
