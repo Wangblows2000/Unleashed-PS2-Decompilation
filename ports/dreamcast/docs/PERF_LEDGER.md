@@ -1220,3 +1220,10 @@ Base dd67fd4b0 (disc `pinb`, PROF=0 with stats, model core flycast-model-keep2, 
 - Page copies by 4 KiB parts (2026-12-25, MEMORY_FIT.md 20.12) are a separate commit, not on `ppre`. Expected in play: copy time to about a third. In the base Dragon Road copies 147 pages in the first 2 s and 4 a second after, 0x4E 180 and 2.2, EGB 195 and 4.3. No run yet.
 - **Not run:** the disc with the change (`ppre` = bedafe713, the same change on dd67fd4b0). Ended 2026-12-24 23:45 for the night's final builds. No merge before its figures.
 - Two commits built one after the other in one Deck tree: with DECK_REF the files carry the commit's time, older than the objects, and make rebuilds nothing. Touch the changed files and compare the hashes of 1ST_READ.BIN.
+## hw-repack (WIP, 2026-12-25): code pages of steady play, order file only
+Steady page-ins are the largest single figure left at mission 105: 6.6-7.2 copies an update (pins in), about 14 ms at the model's 2.06 ms a copy. Everywhere else measured: Dragon Road 0.32 (0.7 ms), 102 0.2, 0x2E 0.
+Cause at 105: code on 43 pages in 40 updates for 25 frames, 16 of the pages with less than 1.7 KB of code that ran. `coldall.py` places what a stage needs in 8 of 10 windows; what runs less often stays spread.
+`tests/mem/coldfit.py` (with coldfit.c) puts everything any logged play runs on common pages and swaps functions until no stage needs more than --keep pages. First try on 11 cache simulator windows, not block logs:
+all code they run is 962 KiB, 16 pages. Pages needed on average: 105 34.8 -> 24.0 (8 of them overlay and VU1), 102 24.5 -> 17, Dragon Road 21.9 -> 17, 0x2E 20.2 -> 19.
+A stage left out gains nothing and loses 1-2 pages (105 left out: 34.8 -> 35.5), so every stage needs a log. No order file is changed yet, nothing replayed, nothing built.
+Next: block logs of all stages (functions per 100 ms), kept with their ELF in MAINSTORAGE dcport/l2all/n1224 (scripts there too); coldfit.py on them; coldreplay.py --storm --stages old against new order, no stage worse; then one build, pairs at 105, 102 and Dragon Road.
