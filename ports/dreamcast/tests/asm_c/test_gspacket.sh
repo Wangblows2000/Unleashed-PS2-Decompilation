@@ -11,7 +11,7 @@ TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_gspacket.XXXXXX); [ -n "$K
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]
-todo = '000DF3A0 00528A10 00509D80 0051EDE0 005371C0 00523300 0052BAA0 00537960 005371A0 005371B0 00538210 00537D40 00536B00 005380D0 00536110 00537210 00537220 00536980 00536960 00536390 005363A0 005363C0 005363D0 00536410 00536420 00536940 00536CE0 00536A60 00537EA0 005371F0 00523B80 00523060 0052CF60 00527CE0 00536460'.split(); seen = {'00537310', '00537AE0', '00529FC0', '00529DB0', '00529C50'}
+todo = '00537E30 005381A0 00522E50 000DF3A0 00528A10 00509D80 0051EDE0 005371C0 00523300 0052BAA0 00537960 005371A0 005371B0 00538210 00537D40 00536B00 005380D0 00536110 00537210 00537220 00536980 00536960 00536390 005363A0 005363C0 005363D0 00536410 00536420 00536940 00536CE0 00536A60 00537EA0 005371F0 00523B80 00523060 0052CF60 00527CE0 00536460'.split(); seen = {'00537310', '00537AE0', '00529FC0', '00529DB0', '00529C50'}
 while todo:
     a = todo.pop()
     if a in seen: continue
@@ -42,6 +42,8 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   else echo "test_gspacket: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 [ "$NEG" = 0 ] && exit 0
+neg "skin matrices: row" 's/GP_QW(d + 16, s + 32);/GP_QW(d + 16, s + 48);/'
+neg "tag: room" 's/if (room < (n << 4) + 16)/if (room <= (n << 4) + 16)/'
 neg "fog: kept too long" 's/d |= x ^ gp_fog.k\[i\]; //'
 neg "textures: number of tags" 's/GP_W(c + 0x3C) + n + 1;/GP_W(c + 0x3C) + n;/'
 neg "textures: buffer met" 's/hi >= GP_W(0x0089CAC4u)/hi > GP_W(0x0089CAC4u)/'

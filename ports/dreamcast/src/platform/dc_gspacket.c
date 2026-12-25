@@ -211,6 +211,43 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
 }
 /* func_005371C0 (GS register, 0) */
 uint32_t dc_gp_reg0(uint32_t reg) { return gp_words(GP_CTX, 0, 2, 0x8001u, 0x10000000u, 0xE, 0, 0, 0, reg, 0); }
+/* func_00537E30 (g, reg, value), func_005371C0 (reg, value): one GS register; the value's upper word is its sign, as the translation passes it */
+uint32_t __wrap_func_00537E30(uint32_t g, uint32_t reg, uint32_t v) { return gp_words(g, 0, 2, 0x8001u, 0x10000000u, 0xE, 0, v, (uint32_t)((int32_t)v >> 31), reg, 0); }
+uint32_t __wrap_func_005371C0(uint32_t reg, uint32_t v) { return __wrap_func_00537E30(GP_CTX, reg, v); }
+/* func_005381A0 (p, room, n): the tag of n registers at p; 0 if they do not fit */
+uint32_t __wrap_func_005381A0(uint32_t p, uint32_t room, uint32_t n) {
+    if (room < (n << 4) + 16) return 0;
+    GP_W(p) = n | 0x8000u; GP_W(p + 4) = 0x10000000u | (uint32_t)((int32_t)n >> 31);
+    GP_W(p + 8) = 0xE; GP_W(p + 12) = 0;
+    return p;
+}
+/* func_00522E50 (matrices, index list, n): the matrices of a skin part to VU address 0x180 */
+#define GP_QW(d, s) do { const uint32_t s_ = (s), x_ = GP_W(s_), y_ = GP_W(s_ + 4), z_ = GP_W(s_ + 8), w_ = GP_W(s_ + 12); \
+    GP_W(d) = x_; GP_W((d) + 4) = y_; GP_W((d) + 8) = z_; GP_W((d) + 12) = w_; } while (0)
+extern uint32_t __real_func_00522E50(uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_00522E50(uint32_t m, uint32_t l, uint32_t n) {
+    const uint32_t g = GP_CTX, c = gp_chan(g), v = GP_W(c + 0x2C);
+    if (!GP_FAST(v) || n - 1 >= 0x1FFF) return __real_func_00522E50(m, l, n);
+    uint32_t d = v | 0x30000000u, k = n, s = (m + (GP_W(l) << 6)) & ~15u;
+    gp_line((volatile uint32_t *)(uintptr_t)d);
+    GP_W(d) = 0x01000404u; GP_W(d + 4) = 0; GP_W(d + 8) = 0; GP_W(d + 0xC) = n << 18 | 0x6C000180u;
+    GP_W(g + 0x14) = d + 16;
+    GP_QW(d + 16, s);
+    for (;;) {   /* a line each: rows 1 and 2; row 3 and row 0 of the next */
+        d += 32; gp_line((volatile uint32_t *)(uintptr_t)d);
+        GP_QW(d, s + 16); GP_QW(d + 16, s + 32);
+        d += 32;
+#ifndef __sh__
+        if (k > 1)   /* host test: the last line's second half is the padding up to 64 bytes, free as after gp_fill */
+#endif
+        gp_line((volatile uint32_t *)(uintptr_t)d);
+        GP_QW(d, s + 48);
+        if (!--k) break;
+        l += 4; s = (m + (GP_W(l) << 6)) & ~15u;
+        GP_QW(d + 16, s);
+    }
+    return gp_shut(g, c, v, (n * 4 + 1) | 1 << 20);
+}
 /* func_00523300 / func_0052BAA0 (matrix): the light matrix by the game's function of the draw kind, to VU address 0x3F8 */
 void *mips_resolve(uint32_t);
 typedef uint32_t (*gp_fn3)(uint32_t, uint32_t, uint32_t);
