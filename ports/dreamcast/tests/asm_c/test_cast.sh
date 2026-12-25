@@ -1,6 +1,7 @@
 #!/bin/sh
 # Host check of src/platform/dc_cast.c (0x5826C0 linear cast, 0x568BE0 convex against triangle, 0x58E520 triangle of a mesh,
-# 0x55C830 cast against many children, 0x54A410 / 0x54A4D0 lock, 0x59AF10 / 0x595A50 capsule points and box)
+# 0x55C830 cast against many children, 0x54A410 / 0x54A4D0 lock, 0x59AF10 / 0x595A50 capsule points and box,
+# 0x594AF0 box of a box, 0x631CE0 / 0x592350 / 0x5924C0 box queries on a tree; the walk 0x630FE0 is a stand-in)
 # against the original binary: tools/bin2asm.py + tools/mips2c.py of SLUS_218.46, with their leaf callees; the shapes, the
 # closest-point functions and the collectors are recording stand-ins (tests/asm_c/test_cast.cpp).
 # usage (from ports/dreamcast): sh tests/asm_c/test_cast.sh
@@ -10,7 +11,7 @@ PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_cast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d ${TMPDIR:-build}/test_cast.XXXXXX); trap 'rm -rf $T' EXIT
 CXX="g++ -O1 -w -fno-pie -no-pie -ffp-contract=off -fno-strict-aliasing -frounding-math -Wl,-Ttext-segment=0x58000000"
-for a in 005826C0 00568BE0 0058E520 0055C830 0054A410 0055A1D0 0054A4D0 0059AF10 00595A50 00620900 0054F760 0054F7E0 0054D210; do
+for a in 005826C0 00568BE0 0058E520 0055C830 0054A410 0055A1D0 0054A4D0 0059AF10 00595A50 00594AF0 00631CE0 00592350 005924C0 00620900 0054F760 0054F7E0 0054D210; do
   $PY tools/bin2asm.py $a > $T/a.cpp; MIPS2C_TRACE=0 python3 tools/mips2c.py $T/a.cpp $T/m_$a.cpp
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $T/m_$a.cpp
