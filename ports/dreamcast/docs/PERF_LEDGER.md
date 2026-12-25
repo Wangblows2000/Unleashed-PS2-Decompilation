@@ -1113,6 +1113,10 @@ goes back to an older commit keeps the newer objects (the source comes back with
 - `kept_light` (2026-12-25): lit parts under 50 pixels a metre and 64 pixels across get their light colours in every second picture; positions stay this picture's (so no lag of the body, no view matrix, 4 instead
   of 20 to 24 bytes a vertex kept: 11 KB fixed, 48 parts, 2,048 vertices). The light is about 0.35 to 0.45 ms of m60_t18 with the new format, so 0.15 to 0.2 ms an update there, perhaps 0.5 in the heavy run,
   0 by day: estimates. Keeping positions too would add at most about as much. The 2 to 4 ms of the plan's item 3 are not there. Test: tests/vu1/kept_light.sh (host). Sonic is not asked for by name: beyond about 11 m he is treated alike.
+- 2026-12-25 11:20, FAULT, do not merge: bench on the merged state b7794894a against hw-c21 21c2e5d31 (same 365 meshes, 111,444 vertices): 22,610 entries written instead of 107,573. The new build draws about a
+  fifth, so there is no 15 % figure. Cause not looked for. Seen: `skin_in` and `gs_range`, the path for batches outside, take 53 and 30 cycles an entry (0.5 and none before). To check first: 72883510a (`u_window`
+  without a depth range), aa9807dd4, 4637a6221, then the merge with hw-c20 / hw-c21 and the bench's own stubs; the last state compared with the programs is 5a8882fd9. Counts: build-vu1/keep-sk/m_old.count,
+  m_new.count; scripts count.sh, dk.sh there. The picture comparison (t3) was stopped, near_eq never started.
 ## Small exact savings (hw-small, from 2026-12-24)
 
 Switch boxes, func_00363200: the boxes near the point are listed once and tested alone until the point has moved by 128 (32 with many boxes); before, all 312 / 735 box tests an update (DR / EGB) went through the sphere test. Estimate from the t18 recordings 0.06 / 0.17 ms, not measured. Exact: tests/asm_c/test_gamefast.sh "po", 30,000 calls of a walking point on two tables against the original, 0 mismatches; six controls for the list fail as they must.
