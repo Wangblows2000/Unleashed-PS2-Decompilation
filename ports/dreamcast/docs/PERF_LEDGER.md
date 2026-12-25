@@ -1201,6 +1201,8 @@ Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck). Recordings and tool
 
 - 7eff136e4 + 7705c03f2: `build_state` keeps what a state is without its texture (table `kt[]`, docs/PVR.md). 1.8 ms DR / 2.05 ms EGB an update before (t18 profile, 122 / 142 builds of 2,900
   cycles, half of it instruction-cache misses); 6,012 -> 3,348 bytes. Host: 292,000 builds equal, 12 controls differ. Estimate -0.6 to -0.8 ms.
+- `dirty` says what changed (a bit per gs register, D_UPL a texture packet, D_ALL anything): a build with another texture only (55 %) looks at the texture and the order bits, the rest stays from
+  `kl`; the four target registers are compared only after a write to them. Host: 43,900 builds equal. Estimate -0.2 to -0.3 ms DR / EGB.
 - `list_ready`: what is missing in 1 call of about 10 (scene, segment, room, an ended list) is a function of its own, the header is written in place.
 - Closed: waking uploads only when a draw needs them, found by overlap (hs5 traces: 42 % DR / 56 % EGB of the woken sets are drawn with, 33 % / 6 % overwritten before the next build): finding
   the overlaps costs what it saves, 0.2 / 0.05 ms net. hw-tex2's deferred packets (2b1db4d4d) are the better form of it.
