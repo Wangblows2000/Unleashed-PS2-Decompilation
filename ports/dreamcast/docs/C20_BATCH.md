@@ -76,6 +76,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | d50f3efac | hw-coll be1882d8d: closest-feature search steps in one file (read by ac11) | -0.1 to -0.2 (estimate) | game, ms, controls |
 | 3690dba86 | hw-csd baea1d44a: HUD draw walk keeps the shown nodes (read by ac11) | -0.15 to -0.2 (estimate) | link, game, ms; HUD parts missing: this one |
 | 33b76d30b | hw-csd 45381f77b: HUD channels in one pass (read by ac11) | -0.05 to -0.1, tutorial -0.2 (estimate) | link, game, ms; boost gauge wrong: out first |
+| 21a299f8f | hw-csd 133c7fc72: HUD pattern node 0x280F70 (read by ac11) | -0.1 (estimate) | link, game, ms |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
