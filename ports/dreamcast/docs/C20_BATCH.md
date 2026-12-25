@@ -132,6 +132,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 7d2b348d1 | hw-hot2 9fe2934e3: fix of a9b5f5e7d: may-update slot read for every task (overlay over a table) (read by ac11, a246) | a few loads per task back (not measured) | link, game, ms, test_gamefast after the merge; belongs to f850d2707: take both out together, this one first |
 | 52ac5a80d | hw-abi2 bd164997e: sin, cos and tan of doubles: the kernel's second double passed whole (read by ac11) | 0, bug fix | full build, link, disc; NaN in sin / cos / tan of doubles before (host run of ad613); suspect if the link reports argument slots in 0x673328 .. 0x688548 |
 | c472e327e | hw-hot2 2ca0e6c02: Havok linear cast 0x582040 native (read by a246; ac11 only skimmed) | -0.1 on 0x3C, 0 on DR / EGB (estimate) | link, game, ms; suspect if casts of moving convex shapes go wrong on 0x3C |
+| be9a36ecc | hw-hosttest da73fd3c8: th-vu1rt, th-vif1, ta_dma and host_sndidle build again (tests only, read by ac11) | 0 | run by the author: all PASS |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
