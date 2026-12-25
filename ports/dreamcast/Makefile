@@ -632,6 +632,9 @@ test-host: th-hkachunk
 # Havok's constraint solver 0x5B3F70 (src/game/asm_c/hk_solver_005B3F70.cpp) == the translated original with its VU0 micro program
 th-hksolver: ; sh tests/asm_c/test_hksolver.sh
 test-host: th-hksolver
+# the solver's contact rows 0x5AFA40 (src/game/asm_c/hk_contact_005AFA40.cpp) == the translated original with its VU0 micro program
+th-hkcontact: ; sh tests/asm_c/test_hkcontact.sh
+test-host: th-hkcontact
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist
