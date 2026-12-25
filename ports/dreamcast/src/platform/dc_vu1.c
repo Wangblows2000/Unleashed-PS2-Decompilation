@@ -1585,6 +1585,30 @@ void dc_nnmesh_report(void) {
            (unsigned long)s->batches, (unsigned long)s->split, (unsigned long)s->codes, (unsigned long)dc_sd_try_calls);
 }
 #endif
+/* The matrix at 508-511 was written.  Its floats are the SH-4's: an overflow or 0 x infinity in the game's code leaves an infinity or a NaN, which the EE and the VU do not have.  A sphere
+ * test with a NaN is false, so the strips would be taken as inside and NaN positions sent to the TA.  Such a matrix is replaced by one with every vertex behind the eye (0 0 0 -1):
+ * its mesh does not show, whichever path draws it.  Once a matrix, by the sum of its squares; the game's values are below 1e12 */
+static inline __attribute__((always_inline)) void mvp_check(dc_vq_t *const m) {
+    float s = 0.0f;
+#ifdef __sh__
+    const float *p = m->f;
+    for (int i = 0; i < 4; i++) {
+        register float x __asm__("fr0"), y __asm__("fr1"), z __asm__("fr2"), w __asm__("fr3");
+        __asm__("fmov.s @%4+,%0\n\tfmov.s @%4+,%1\n\tfmov.s @%4+,%2\n\tfmov.s @%4+,%3\n\tfipr fv0,fv0" : "=&f"(x), "=&f"(y), "=&f"(z), "=&f"(w), "+&r"(p) : "m"(*(const float (*)[16])m->f));
+        s += w;
+    }
+#else
+    for (int i = 0; i < 16; i++) s += m->f[i] * m->f[i];
+#endif
+    union { float f; uint32_t u; } b = { s };
+    if (__builtin_expect(b.u < 0x7149F2CAu, 1)) return;           /* 1e30, on the bits: also a NaN, of either sign, is above */
+    memset(m, 0, 64);
+    m[3].f[3] = -1.0f;
+#ifndef DC_NOSTATS
+    static uint32_t bad;
+    if (++bad <= 4 || (bad & 1023) == 0) printf("VU1-GUARD matrix not finite, mesh dropped #%lu\n", (unsigned long)bad);
+#endif
+}
 /* n quadwords to VU memory from addr, inside it: unpack_fast's V4-32 with STCYCL n/n; written, and the constants' generation, only when a
  * value changed (the game sends a mesh its light, fog and matrix again for every material); what a noted init read is kept (nu) */
 static __attribute__((noinline)) void put_const(const uint32_t addr, const uint32_t *s, uint32_t n) {   /* one copy: two callers a mesh */
@@ -1602,6 +1626,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     x = addr + n - 1;
 #define HIT(lo, hi) ((uint32_t)(x - (lo) < n + ((hi) - (lo))))
     const uint32_t g = HIT(218, 221) | HIT(496, 503) | HIT(506, 511) | HIT(730, 731) | HIT(1008, 1023);
+    const uint32_t m508 = HIT(508, 511);
     dc_vq_t *o = NULL;
     if ((dc_vu1_noted != 0) & g) {
         if (nu.n + n > NOTE_UNDO) note_run();
@@ -1615,6 +1640,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
         d->u[0] = a; d->u[1] = b; d->u[2] = c; d->u[3] = f;
         s += 4; d++;
     } while (--n);
+    if (m508) mvp_check(&dc_vu1.mem[508]);
     dc_vu1_kgen += g; dc_vu1_cnew |= g;
 }
 #if DC_VU1_NATIVE
