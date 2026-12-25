@@ -1129,6 +1129,10 @@ Matrix4_Multiply .42 (223) | .59 (346); packet close 0x537B60 .26 (633) | .44 (9
 - Matrix4_Multiply writes no VU0 register but vf10: 175 cycles a call (mat4_eq). Who reads what: tools/vu0_live.py (lists 29 functions and exits 1; it is a list to judge, not a gate).
 - Closed: mips_resolve (.10 | .14, 784 calls at EGB, about 36 cycles each).
 - vf10 claim checked by running the 29 listed functions with other leftovers (review): 26 the same memory; 0x5B0FF0 / 0x5B1388 differ in fourth lanes only, their caller 0x5B1620 never; 0x5AAB38 in 1 of 796 runs (a y lane stored at 0x5B0458), a dependence the original has too. For 0x5B3F70, 0x5B2E90, 0x5AFA40, 0x5AAB38 many random runs broke off (188 to 796 valid ones).
+Night of 2026-12-25, comparisons with the originals only (no controls, no game run, no timing; the ms are estimates):
+- d2d78889b chip draw passes 0.2-0.4 ms; e427e5e51 + 87cae3667 palette matrix kept in VU memory 0.1-0.4; 6f13f2bc0 object draw set-up in one native 0.05-0.15.
+- dc_matobj.c: d8bb87a37 object transform 0x1EF2E0 0.1-0.25 at Dragon Road; f27117745 area flags 0x2DADB0 0.1. Left out: the vector helpers 0x1F9590, 0x1F9600, 0x1F9670, 0xDB420, 0x1FA590, 0x1FA620 (633158fda), natives in src/game/asm_c already.
+- Closed by reading: projection set-up 0x521160 / 0x521B10 / 0x528C40 is kept for 8 views already (dc_gfx_policy.c); material 0x52AF30 already native, the game leaves out repeated materials itself.
 State 2026-12-24 23:45 (tomorrow's first batch):
 1. Done: th-matobj, th-gspacket, th-drawsub, th-particle, gspacket_sh4, drawsub_sh4, mat4_eq pass; review: no fault.
 2. Not done: no game run, no timing; th-gamefast was stopped before its first result (this branch does not change dc_gamefast.c).
@@ -1178,6 +1182,13 @@ Reads step a pointer behind an empty asm: with constant offsets GCC kept a point
 Same bits, also in the element an impulse goes to (the one before, at the next start) and in vf15 / vf17. Not kept: the other VU0 registers.
 Expected from the instruction counts: 0.5-1 ms left at Arid Sands. The counts are from before the VU0 flag fixes (contact clamp, friction limit): measure again.
 Test: tests/asm_c/test_hksolver.sh (th-hksolver): random schemas of every type incl. extreme values against the translation and its micro program; CALLS=file compares recorded calls.
+
+## hw-solver (2026-12-25): Havok contact path native. ms NOT measured yet
+- Contact rows 0x5AFA40 (`hk_contact_005AFA40.cpp`): expected 1-2 ms at Arid Sands, 0.6-1.2 at the EUC stage.
+- Dispatch 0x5F4B60, 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650: expected 0.5 / 0.3 ms.
+- Penetration depth 0x61BD00 with seven helpers (`hk_depth_0061BD00.cpp`) and closest points 0x620D10 (`hk_closest_00620D10.cpp`): the model gives the originals 0.9 / 0.45 ms, about half should go.
+- Result pass after the solver 0x5B71C8 (`hk_export_005B71C8.cpp`): the model gives the original 0.17 / 0.09 ms, about half should go.
+Tests: th-hkcontact, th-hkagents, th-hkdepth, th-hkexport: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.
 | HUD "2.0-2.4 ms" (c18 table) | measured before 7e23cf8a4; that commit's own figure is 1.84 in DR with the GIF side. Of 31 scenes an update 27 leave at once, 4.5 are evaluated, 1.3 of them because their time runs backwards against the last step (`dt * last < 0`), which evaluates all 15 channels of every cast again. Which scenes: open (counters on hw-opb2-dv2 9ca71b1e6) |
 | HUD: `0028B990` called only where it changes the value (channels 1, 2 of text / picture casts) | 183 of its 212 calls an update (DR) gave the value back as it was. About 0.08 ms from its profile (0.066 for 212 calls, and the calls), an ESTIMATE, no run. test_csdfast.sh runs the translated 0028B990 for every call left out |
 
@@ -1196,6 +1207,16 @@ A ray's instructions (trace tutt_hs5, before hw-sweep, 25.2k): func_00611EC0 6.9
 DR, 58 updates right after the start (he stands for part of them, so 5.4 rays an update repeat the update before): 12.5 rays, 19.1k cycles each; 621 of 745 miss, 185k cycles = 0.92 ms an
 update; the same five and three in a row always miss. Not recorded: DR at full speed, night stages.
 Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck). Recordings and tools: dcport/runs/hw-proxy (rays_dr.log, rays_tut.log, tools.tgz, build-px-scripts.tgz).
+
+## Interrupts, waits (hw-sys3, 2026-12-25, night). NOT run in the emulator or on a console yet, no ms measured
+
+t18 trace, an update of DR / EGB (before hw-iopq and before the pad thread slept):
+- Interrupt entries 227 / 290. Test builds only: PROF timer 60 / 68, serial 87 / 161. Holly 65 / 47: PVR DMA ends 48 / 30, PVR lists and render 9, vblank 4, maple 4, AICA DMA 1. Clock ticks 6. No event
+  without a handler is enabled. An entry and exit costs 3.4 us (1.25 instructions, 2.2 cache misses), a DMA end with its handler about 6.
+- PVR DMA ends: no interrupt for one that nobody waits for (d481a2a5c). Estimate -0.1 to -0.15 ms.
+- Sleeps 36 / 40, about 11 us each: sound ticks 11 (hw-iopq takes most), INTC thread 7, pad 4 (gone in play), the rest the EE threads' gates. No uncontended semaphore sleeps.
+- mutex_unlock searched KOS's sleep queue for a waiter each time (60 an update, 0.9 us); now only if one can be there. Estimate -0.05 to -0.08 ms.
+- The perf line on the picture (dc_hud.c vbl) was the dearest thing in an interrupt: 0.39 ms an update in DR, drawn again at each flip.
 
 ## GS state on hw-sys3 (2026-12-25, night). NOT run in the emulator or on a console yet, no ms measured
 
@@ -1255,4 +1276,9 @@ Next: block logs of all stages (functions per 100 ms), kept with their ELF in MA
 - Contact rows 0x5AFA40 (`hk_contact_005AFA40.cpp`): expected 1-2 ms at Arid Sands, 0.6-1.2 at the EUC stage.
 - Dispatch 0x5F4B60, 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650: expected 0.5 / 0.3 ms.
 - Penetration depth 0x61BD00 with seven helpers (`hk_depth_0061BD00.cpp`) and closest points 0x620D10 (`hk_closest_00620D10.cpp`): the model gives the originals 0.9 / 0.45 ms, about half should go.
-Tests: th-hkcontact, th-hkagents, th-hkdepth: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.
+- Result pass after the solver 0x5B71C8 (`hk_export_005B71C8.cpp`): the model gives the original 0.17 / 0.09 ms, about half should go.
+Tests: th-hkcontact, th-hkagents, th-hkdepth, th-hkexport: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.
+
+## hw-solver (2026-12-25): MOPP tree walks rewritten. ms NOT measured yet
+Box walk 0x630FE0 and ray walk 0x62F5E0 (`src/game/asm_c/mopp_*.cpp`): the model gave the literal versions 0.48 / 0.53 ms at PTR, 0.23 / 0.35 at EUC, 0.09 / 0.36 at SEA. Expected: a third to a half of that gone.
+Box bounds 0x594AF0, box-box set-up 0x5F4700, island walk 0x6372C0 (`hk_boxaabb_*`, `hk_boxbox_*`, `hk_island_*`): the model gave the originals 0.42 / 0.25 ms at PTR / EUC; expected 0.25 / 0.15 less (the island walk ran an empty constructor over 256 points, 35 times an update). Not converted: box-box 0x605750 with 0x603330 (3,800 + 800 instructions, 0.22 / 0.15 ms).

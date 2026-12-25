@@ -235,6 +235,8 @@ typedef struct {
     uint32_t lbytes[TA_NLISTS], scene_peak;  /* last frame: bytes sent per list; most bytes of one scene (vertex buffer) */
 #define TA_STATS_LISTS 1
 } ta_frame_stats_t;
+extern uint32_t ta_fogcol;               /* fog colour of the scene being built */
+void ta_pal(uint32_t unit, const uint32_t *e);   /* 16 palette colours, never while the PVR draws */
 extern ta_frame_stats_t ta_last, ta_cur;
 
 void ta_init(void);

@@ -22,12 +22,17 @@ void mips_bad_jump(const char *fn, u32 t) { printf("bad jump %s %08x\n", fn, t);
 void mips_trap_insn(const char *i, const char *fn) { printf("trap %s %s\n", i, fn); abort(); }
 void dc_mips_cache_line(u32) {}
 #define FNS X(001FA490) X(001FA500) X(001FA2C0) X(001F9F50) X(001FA1B0) X(001F8A30) X(001F9E80) X(000FEE10) X(000FEE50) X(000FEE90) X(000FF060) \
-            X(000FF040) X(0051CD10)
+            X(000FF040) X(0051CD10) X(001EF2E0)
 #define X(n) u32 func_##n(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 __wrap_func_##n(u32, u32, u32);
 FNS
 #undef X
 u32 Matrix4_Multiply(u32, u32, u32);
 u32 func_005184C0(u32 a, u32 b, u32 c) { return Matrix4_Multiply(a, b, c); }
+}
+extern "C" {
+u32 func_0067EB10(u32 d, u32 s, u32 n, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { memcpy((void *)(uintptr_t)d, (void *)(uintptr_t)s, n); return d; }
+u32 func_0067ECC8(u32 d, u32 v, u32 n, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { memset((void *)(uintptr_t)d, (int)v, n); return d; }
+u32 func_002DADB0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 __wrap_func_002DADB0(u32);
 }
 typedef u32 (*ofn)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); typedef u32 (*nfn)(u32, u32, u32);
 static const struct { const char *name; ofn o; nfn n; } F[] = {
@@ -56,6 +61,7 @@ int main(void) {
         if (f == 2 || f == 3) b = rnd() % 3 ? rnd() & 0xFFFF : rnd();
         if (f >= 4 && f <= 6 && rnd() % 4 == 0) { for (u32 k = 0; k < 16; k += 4) MF(b + k) = rnd() % 2 ? 0.0f : -0.0f; unit++; }
         if (f == 12) a = STK;
+        if (f == 13) { for (u32 k = 0x50; k < 0x80; k += 4) if (rnd() % 3 == 0) MF(b + k) = rnd() & 1 ? 0.0f : -0.0f; else if (MF(b + k) > 1e6f) MF(b + k) = 0.5f; }
         for (int k = 0; k < 32; k++) for (int l = 0; l < 4; l++) dc_vu0_vf[k][l] = k ? rflt() : l == 3;
         memcpy(v0, dc_vu0_vf, sizeof v0); memcpy(s0, (void *)(uintptr_t)SCR, SZ);
         h_sp = 0; F[f].o(a, b, c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -66,6 +72,24 @@ int main(void) {
         const int d = memcmp(s1, s2, SZ) != 0, v = memcmp(v1, dc_vu0_vf[10], 16) != 0;
         if ((d || v) && bad++ < 8) printf("test_matobj: %s MISMATCH case %ld: memory %d, vf10 %d\n", F[f].name, it, d, v);
     }
+    long hits = 0, none = 0; u8 g0[512], g1[512];   /* the areas the eye is in */
+    for (long it = 1; it <= 40000; it++) {
+        rs = (u64)it * 0x9E3779B97F4A7C15ull + 9;
+        const u32 n = rnd() % 9, L = SCR + 0x40, A = SCR + 0x80, E = SCR + 0x1000;
+        for (u32 k = 0; k < 0x1200; k += 4) MF(SCR + k) = ((f32)(int)(rnd() % 2001) - 1000.0f) / 500.0f;
+        M32(0x00872F48u) = E; M32(L + 0x18) = n; M32(L + 0x1C) = A;
+        for (u32 i = 0; i < n; i++) { const u32 a = A + 240 * i; M32(a) = rnd() % 8; M32(a + 4) = rnd() % 64; M32(a + 0xC) = rnd() % 5; MF(a + 8) = (f32)(rnd() % 16);
+            for (u32 k = 0; k < 12; k += 4) MF(a + 0x20 + k) = (f32)(rnd() % 80) / 8.0f;
+            for (u32 k = 0; k < 16; k++) { M32(a + 0x70 + 8 * k) = rnd() % 8; M32(a + 0x74 + 8 * k) = rnd() % 64; } }
+        for (u32 k = 0; k < 512; k++) g0[k] = rnd() % 2;
+        void *T = (void *)0x00885BB0ul; memcpy(T, g0, 512); memcpy(s0, (void *)(uintptr_t)SCR, SZ);
+        h_sp = 0; func_002DADB0(L, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); memcpy(g1, T, 512);
+        if (memcmp(g0, g1, 512)) hits++; else none++;
+        memcpy(T, g0, 512); __wrap_func_002DADB0(L);
+        if ((memcmp(g1, T, 512) || memcmp(s0, (void *)(uintptr_t)SCR, SZ)) && bad++ < 8) printf("test_matobj: areas MISMATCH case %ld\n", it);
+    }
+    printf("test_matobj: areas: %ld calls with a hit, %ld without\n", hits, none);
+    if (!hits || !none) bad++;
     printf("test_matobj: %ld calls of %d functions, %ld with a zero quaternion, %s (%ld mismatches)\n", N, (int)NF, unit, bad ? "FAIL" : "PASS", bad);
     return bad != 0;
 }

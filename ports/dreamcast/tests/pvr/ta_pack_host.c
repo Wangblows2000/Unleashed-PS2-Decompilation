@@ -39,13 +39,15 @@ static ta_seg_t segs[SEG_MAX]; static int seg_scn[SEG_MAX], nseg, cur_seg = -1;
 static uint32_t lserial[TA_NLISTS];
 static const void *kl;                                            /* gs_pvr.c: the state table entry in place */
 uint32_t ta_strm_vram;
-static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n, late, raise, passes, flush_vb, clip_n; } S;
-static struct { int tgt, list, force_a, late_l; uint32_t hdr[8], serial, late; } cur;
+static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n, late, late_pt, shut, raise, passes, flush_vb, clip_n; } S;
+static struct { int tgt, list, force_a, late_l; uint32_t hdr[8], serial, late, pt_need; } cur;
+static struct { const uint8_t *alut; } fk; static const uint8_t c8lut[1], alut_p[1];
 static uint32_t serial_ctr, gs_pvr_vu_fgen;
 static uint64_t t_ns; static uint32_t strm_less;
 #define DC_STAT_NS() t_ns
 #define DC_STAT(...) __VA_ARGS__
-static int strm = -1, strm_l = -1; static uint32_t strm_bytes, strm_draw, strm_vram, strm_done;
+static int strm = -1, strm_l = -1; static uint32_t strm_bytes, strm_draw, strm_vram, strm_done, strm_ended;
+static void fk_alut(void) { if (cur.pt_need && cur.list == TA_PT && !(strm_done >> TA_PT & 1 && tg[cur.tgt].open == strm && ta_pass + 1 >= TA_GAME_PASSES)) fk.alut = alut_p; }
 static pvr_ptr_t bufp;
 static uint32_t vb_packed, rs_n; static float rs_z = 1;
 static void strip_end(void) {}
@@ -267,6 +269,7 @@ static void put(int l) {                                        /* list_ready an
     static uint32_t e[8 * 32];
     const int l0 = l;
     cur.late = 0; cur.list = l; cur.hdr[0] = ltype[l] << 24; cur.force_a = l == TA_PT && rand() % 8 == 0;
+    cur.pt_need = l == TA_PT && !cur.force_a; fk.alut = c8lut; fk_alut();
     if (!calm && strm >= 0 && l != strm_l && rand() % 4000 == 0) { seg_close(); n_mid += ta_cnt[strm_l] && strm_next(); }   /* ended with entries in the pool */
     if (strm_done) late_tr();
     if (vu_need && nscn && ta_free_chunks() * TA_CHUNK < vu_need) {   /* gs_pvr_vu_room: a strip run asks for unused chunks alone */
@@ -279,8 +282,9 @@ static void put(int l) {                                        /* list_ready an
     }
     l = cur.list;
     if ((strm_done >> l & 1) && tg[0].open == strm) { n_shut++; if (!pass_next()) strm_flush(); l = cur.list; if (l != l0 || cur.late) DIE("list %d after a cut: %d", l0, l); }
-    if (l != l0 && (l != TA_TR || (l0 == TA_PT && !cur.force_a))) DIE("list %d goes on in list %d", l0, l);
+    if (l != l0 && (l != TA_TR || (l0 == TA_PT && !cur.force_a && ta_pass + 1 < TA_GAME_PASSES))) DIE("list %d goes on in list %d", l0, l);
     seg_ensure(0, 0);
+    if ((fk.alut == alut_p) != (l == TA_PT && cur.pt_need)) DIE("list %d with the other alpha table", l);
     if (strm_done) {
         if (l != l0) o_late = 1; else if (l == TA_PT && o_late) { o_late = 0; if (o_n < RS_MAX) o_n++; n_step++; }
     }
@@ -339,7 +343,7 @@ static void case5(int size, int vary) {
         cuts[!large] += n_cut; scene_end();
     }
     printf("lists that wait, buffer nearly full: 3 sudden large frames cut %u times, 42 others %u\n", cuts[0], cuts[1]);
-    if (TA_GAME_PASSES > 1 && cuts[1]) DIE("a frame that fits was cut");   /* (without passes: a draw for an ended list cuts) */
+    if (cuts[1]) DIE("a frame that fits was cut");
 }
 static void case8(void) {
     /* boss stages, 2026-12-24: punch-through and translucent entries wait and fill most of the pool, then come opaque strip runs. Each run
@@ -360,7 +364,7 @@ static void case8(void) {
     }
     printf("strip runs, waiting lists fill the pool: %u frames, %u spills, at most %u a frame, %u cut\n", frames, all, most, n_cut - cut);
     if (most > 30) DIE("a spill for every few strips");
-    if (TA_GAME_PASSES > 1 && n_cut != cut) DIE("a frame that fits was cut");
+    if (n_cut != cut) DIE("a frame that fits was cut");
     raster = 0;
 }
 static void case9(void) {

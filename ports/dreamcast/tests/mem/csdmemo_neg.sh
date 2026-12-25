@@ -11,10 +11,11 @@ neg() {   # neg NAME SED-EXPR
   if gcc -O1 -w -no-pie -o $B/csdneg/t $B/csdneg/t.c && ! $B/csdneg/t > $B/csdneg/out 2>&1; then echo "csdmemo_neg: ($1) FAILs as required"
   else echo "csdmemo_neg: mutant passed: the test cannot see a wrong $1"; exit 1; fi
 }
-neg "scene key byte check skipped" 's/            if (x->key\[i\] == k\[i\]) e = x;/            e = x;/'
+neg "scene key byte check skipped" 's/if (i == x->nw \&\& .*) e = x;/e = x;/'
 neg "scene key count check dropped" 's/x->tree == tree \&\& x->cnt == cnt) {/x->tree == tree) {/'
 neg "scene key frees ignored" 's/^    pk_freed(lo, hi);$/    (void)pk_freed;/'
-neg "scene key found test on upper" 's/    if (lb != ub) CsdmRCPtr_Assign(ret, lb + 0x10u);/    if (lb != ub) CsdmRCPtr_Assign(ret, ub + 0x10u);/'
+neg "scene key found test on upper" 's/ref = RD(lb + 0x14u);/ref = RD(ub + 0x14u);/'
 neg "CSD arena not memoised" 's/    if (a - CA_VA < CA_SIZE) return CA_SIZE - (a - CA_VA);/    (void)0;/'
 neg "free filter: last piece of the range" 's/        for (; g <= e; g++) if (cg/        for (; g < e; g++) if (cg/'
 neg "free filter: piece map not filled" 's/ cg\[p >> 5\] |= 1u << (p \& 31u); }/ }/'
+neg "scene key last word not compared" 's/ \&\& !((a\[i\] ^ b\[i\]) \& x->last)//'

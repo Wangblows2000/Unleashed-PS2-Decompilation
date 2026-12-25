@@ -77,7 +77,38 @@ uint32_t ta_pass;
 extern uint32_t ta_strm_vram;
 static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
+/* Registers that must not be written while the PVR draws (Sega, "Notes concerning Drawing System Registers": FPU_CULL_VAL, FOG_COL_VERT, PALETTE_RAM
+ * and more; TEXT_CONTROL is not among them). What it does then is not said. They are written here: before a render starts, none running. Fog: the
+ * colour as the scene's last list ended (ta_send_list); no scene is opened before the one before has started, so one word is enough. */
+uint32_t ta_fogcol = 0xFF000000u;
+static uint32_t fog_q = 0xFF000000u;
+#define PAL_Q 32u                           /* palette units (16 colours) that wait for the next render */
+static uint32_t pal_q[PAL_Q][16], pal_n;
+static uint8_t pal_u[PAL_Q];
+static void pal_put(uint32_t unit, const uint32_t *e) { for (uint32_t i = 0; i < 16; i++) PVR_SET(PVR_PALETTE_TABLE_BASE + 4 * (16 * unit + i), e[i]); }
+static void render_regs(void) {             /* interrupts off */
+    const float cv = TA_CULL_DET; uint32_t u;
+    memcpy(&u, &cv, 4);
+    PVR_SET(PVR_OBJECT_CLIP, u);
+    PVR_SET(PVR_FOG_VERTEX_COLOR, fog_q);
+    for (uint32_t i = 0; i < pal_n; i++) pal_put(pal_u[i], pal_q[i]);
+    pal_n = 0;
+}
+/* 16 colours of a unit no scene handed over still reads. At once if the PVR stands still, else when it starts the next render: the scene being built
+ * at the latest. Queue full: until the running render is over (then all go at once: with a scene open none can start). */
+void ta_pal(uint32_t unit, const uint32_t *e) {
+    if (pal_n == PAL_Q) ta_wait_idle();
+    const int o = irq_disable();
+    if (pvr_state.render_busy && __real_pvr_begin_queued_render) { pal_u[pal_n] = (uint8_t)unit; memcpy(pal_q[pal_n++], e, 64); }
+    else {
+        for (uint32_t i = 0; i < pal_n; i++) pal_put(pal_u[i], pal_q[i]);
+        pal_n = 0;
+        pal_put(unit, e);
+    }
+    irq_restore(o);
+}
 void __wrap_pvr_begin_queued_render(void) {
+    render_regs();
     const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
     if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
     rnd.n++; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
@@ -272,19 +303,25 @@ uint32_t ta_opb_sent(void) {
     return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
 }
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
- * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
+ * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries, coarse (a quarter of it) 96. The user clip
  * is not applied (too high there). */
 uint16_t ta_opb_tile[TA_NLISTS][TA_TILES] __attribute__((aligned(32))), ta_opb_pool[TA_NLISTS][TA_TILES] __attribute__((aligned(32)));
 uint32_t ta_opb_draw[TA_NLISTS];
 #define TA_OPB_FAR 3.0e38f
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
-    uint32_t sum = 0, qn = 0, q = 256;                               /* q: n / m, 1/256, rounded up; divided again only for another n (most chunks are full) */
+    uint32_t sum = 0, qn = 0, qm = 0, q = 256, span = TA_CHUNK;       /* q: n / m, 1/256, rounded up; divided again only for others (most chunks are full) */
+    if (run < TA_OPB_RUN) { run *= 4; span *= 4; }                   /* the coarse scan: the same runs, one in four chunks */
     while (s < e) {
-        uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
+        uint32_t n = span - (s & (span - 1));
         if (n > e - s) n = e - s;
-        const uint32_t m = n < run ? n : run;
-        const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
-        if (m == n) q = 256, qn = 0; else if (n != qn) { qn = n; q = (256u * n + m - 1) / m; }
+        uint32_t m = n < run ? n : run, at = s + (n - m) / 2;
+        const uint32_t c = (at | (TA_CHUNK - 1)) + 1;                /* a run lies in one chunk: at its edge the larger side */
+        if (__builtin_expect(at + m > c, 0)) {
+            if (s + n - c >= c - s) { at = c; if (m > s + n - c) m = s + n - c; if (m > TA_CHUNK) m = TA_CHUNK; }
+            else { if (m > c - s) m = c - s; if (m > TA_CHUNK) m = TA_CHUNK; at = c - m; }
+        }
+        const uint32_t *p = ta_entry(l, at), *const pe = p + 8 * m;
+        if (m == n) q = 256, qn = 0; else if ((n ^ qn) | (m ^ qm)) { qn = n; qm = m; q = (256u * n + m - 1) / m; }
         const uint16_t k = (uint16_t)(q >> 6);                      /* quarter pointers a sampled one stands for */
         uint32_t t = 0, dv = 0, rep = 0, most = 8 * 8;   /* dv: vertices of the objects on the target; rep: of this object, the one before's last; most: words of the others */
         float ax = TA_OPB_FAR, ay = ax, bx = -ax, by = bx, vx = 0.0f, vy = 0.0f, px = 0.0f, py = 0.0f;   /* box, vertex, previous: pixels */
@@ -856,6 +893,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     } else if (!keep_open && ta_end_clip[l]) send_none(l, ta_end_clip[l]);
     if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
+    if (!keep_open) { fog_q = ta_fogcol; if (!__real_pvr_begin_queued_render) render_regs(); }   /* before the list's end: the last one starts the render */
     if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */
     else pvr_list_finish();                 /* blank header if empty + end-of-list */
     if (keep_open) ta_cur.submit_ns += DC_STAT_NS() - t0;   /* outside ta_open..ta_close timing */

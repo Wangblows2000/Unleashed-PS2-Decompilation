@@ -77,6 +77,7 @@ build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno 
 build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkachunk.o build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_cast.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
@@ -192,6 +193,8 @@ GAME_WRAPS += func_00285930 func_002859A0 RbTree_InsertNode_U32KeyScenePtr2 func
 # (tree, name pointer) with the name bytes verified, the decomp's RCPtr calls in order; trees and tables in the CSD
 # arena are memoised too (src/mem/dc_csdmemo.c)
 GAME_WRAPS += CsdmProject_GetSceneByKey func_002843D0
+# the HUD's questions to a scene by name (hidden, motion, stop, colour) without a counted pointer each: dc_csdmemo.c
+GAME_WRAPS += func_002173B0 func_00217440 func_002178B0 func_002191E0
 # KOS heap full -> spill arenas carved from the ANON pool (src/mem/dc_kosspill.c; dc_psmem.c reserve 256 KiB smaller)
 GAME_WRAPS += malloc free calloc realloc memalign
 # KOS mm_sbrk prints on every refused increment: the same refusal, silent and counted (i24, src/mem/dc_kosspill.c)
@@ -252,7 +255,7 @@ GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers o
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
 GAME_WRAPS += pvr_begin_queued_render   # renders to a texture without the TV flicker filter: src/pvr/pvr_ta.c
 GAME_WRAPS += __dreamcast_get_ticks   # KOS uptime clock: one read of the timer where KOS makes two (src/platform/dc_kosfast.c)
-GAME_WRAPS += genwait_wait mutex_unlock
+GAME_WRAPS += genwait_wait genwait_wake_one mutex_unlock
 # func_00504520's payload cache copies GS-payload bytes; a native PVN1 leaf is longer: src/pvr/gs_pvr.c sizes the copy
 # to the leaf (docs/PVR.md "Payload cache"; without it baked / PAL4 leaves upload heap bytes: title screen garbage)
 GAME_WRAPS += func_005041B0
@@ -312,18 +315,19 @@ GAME_WRAPS += func_00525A30
 GAME_WRAPS += func_00363200 func_001F9760 func_00363030
 # GSK closest feature (src/platform/dc_gskfeat.c, host test tests/asm_c/test_gskfeat.sh)
 GAME_WRAPS += func_0061EFE0 func_0061E250 func_00634760 func_0059E4D0
+# linear cast and other small physics natives (src/platform/dc_cast.c, host test tests/asm_c/test_cast.sh)
+GAME_WRAPS += func_005826C0
+GAME_WRAPS += func_0054A410 func_0054A4D0 func_0059AF10 func_00595A50
+GAME_WRAPS += func_00631CE0 func_00592350
+GAME_WRAPS += func_005D97D0 func_005DAAB0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
-GAME_WRAPS += func_00611EC0
+GAME_WRAPS += func_00611EC0 func_00587470 func_005F37A0
 # 0x1F2890 the game's closest-hit ray: misses proven from one box around the player's rays
 GAME_WRAPS += func_001F2890
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
-# 0x630FE0 hkpMoppAabbVirtualMachine tree walk (bin2asm unit; byte-code switch, query copy-on-write, hit array push)
-GAME_WRAPS += func_00630FE0
-# 0x62F5E0 hkpMoppLongRayVirtualMachine tree walk (bin2asm unit; byte-code switch, ray clipping, recursion, leaf casts)
-GAME_WRAPS += func_0062F5E0
 # 0x5F3840 TtSimulate per-element buffer maximum; 0x5CABB0 batch entity AABB update (bin2asm units, MW -O0 Havok)
 GAME_WRAPS += func_005F3840 func_005CABB0
 # 0x5D46C0 rigid-motion integration (bin2asm unit, MW -O0 Havok; leaves 0x54CCD0 / 0x54F7E0 / 0x54F760 / 0x54F8E0 inlined)
@@ -667,6 +671,15 @@ test-host: th-hkagents
 # Havok penetration depth 0061BD00 (src/game/asm_c/hk_depth_0061BD00.cpp) == the translated original with its helpers
 th-hkdepth: ; sh tests/asm_c/test_hkdepth.sh
 test-host: th-hkdepth
+# bounding tree (MOPP) walks 00630FE0 (box), 0062F5E0 (ray) (src/game/asm_c/mopp_*.cpp) == the translated originals
+th-mopp: ; sh tests/asm_c/test_mopp.sh
+test-host: th-mopp
+# Havok box bounds 00594AF0, box-box set-up 005F4700, island walk 006372C0 (src/game/asm_c/hk_box*.cpp, hk_island_*.cpp) == the originals
+th-hkbox: ; sh tests/asm_c/test_hkbox.sh
+test-host: th-hkbox
+# Havok's result pass after the solver 005B71C8 (src/game/asm_c/hk_export_005B71C8.cpp) == the translated original
+th-hkexport: ; sh tests/asm_c/test_hkexport.sh
+test-host: th-hkexport
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist

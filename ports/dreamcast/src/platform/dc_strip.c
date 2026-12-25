@@ -334,6 +334,23 @@ AI uint32_t beyond(const float x, const float y) {
     return (uint32_t)(x < S.g[0]) | (uint32_t)(x > S.g[1]) << 1 | (uint32_t)(y < S.g[2]) << 2 | (uint32_t)(y > S.g[3]) << 3;
 }
 AI uint32_t *put(uint32_t *const d, const uint32_t *const e) { shz_memcpy32_1(d, e); return d + 8; }
+/* n >= 1 entries in a row */
+AI uint32_t *putn(uint32_t *d, const uint32_t *e, uint32_t n) {
+#ifdef __sh__
+    __asm__ volatile("fschg\n"
+                     "1:\tfmov.d @%[e]+, dr4\n\tfmov.d @%[e]+, dr6\n\tfmov.d @%[e]+, dr8\n\tfmov.d @%[e]+, dr10\n\t"
+                     "movca.l r0, @%[d]\n\tadd #32, %[d]\n\tdt %[n]\n\t"
+                     "fmov.d dr10, @-%[d]\n\tfmov.d dr8, @-%[d]\n\tfmov.d dr6, @-%[d]\n\tfmov.d dr4, @-%[d]\n\t"
+                     "bf.s 1b\n\tadd #32, %[d]\n\t"
+                     "fschg"
+                     : [d] "+r" (d), [e] "+r" (e), [n] "+r" (n) :
+                     : "r0", "t", "memory", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11");
+    return d;
+#else
+    memcpy(d, e, 32 * n);
+    return d + 8 * n;
+#endif
+}
 NI uint32_t *putp(uint32_t *const d, const pv_t *const a) {
     if (a->e) { put(d, a->e); d[0] = 0xE0000000u; return d + 8; }       /* a vertex of the batch: its entry's bits, as its neighbours drawn whole (the entry may end a strip) */
     f32a *const f = (f32a *)d;
@@ -428,7 +445,7 @@ NI uint32_t *spill(dc_vu1_ta_t *const k, uint32_t *d, uint32_t left) {
         uint32_t m = (uint32_t)(k->dend - d) >> 3;
         if (m > left) m = left;
         left -= m;
-        for (; m; m--, w += 8) d = put(d, w);
+        if (m) { d = putn(d, w, m); w += 8 * m; }
         if (left) { k->d = d; d = gs_pvr_vu_grow(k); }
     }
     return d;
@@ -526,7 +543,7 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
             uint32_t m = c;
             if (open) e += 16;
             else { m += 2; if (swp) x = put(x, e); }
-            do { x = put(x, e); e += 8; } while (--m);
+            x = putn(x, e, m);
             open = whole >> (i + c) & 1;
         } else {
             left &= left - 1;

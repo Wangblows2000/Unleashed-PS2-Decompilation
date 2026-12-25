@@ -82,7 +82,7 @@ def main():
             check(ln in k and ln in h, f'dc_ps2kernel.c DI / EI matches the harness model: {ln.strip()[:70]}')
         check('        if (dc_ps2k_pending) dc_ps2k_thread_poll();' in k, 'dc_ps2kernel.c ps2_syscall polls on return (harness PENDING_POLL)')
         mk = open(os.path.join(new, '..', '..', 'Makefile')).read()
-        check('GAME_WRAPS += genwait_wait mutex_unlock' in mk, 'Makefile wraps genwait_wait and mutex_unlock in the game link')
+        check('GAME_WRAPS += genwait_wait genwait_wake_one mutex_unlock' in mk, 'Makefile wraps genwait_wait and mutex_unlock in the game link')
         hn, ho, ha = os.path.join(OUT, 'h_new'), os.path.join(OUT, 'h_orig'), os.path.join(OUT, 'h_noasync')
         if not (build(new, hn, False) and build(old, ho, True) and build(new, ha, False, True)):
             print(f'eesched test: {len(fails)} failures')

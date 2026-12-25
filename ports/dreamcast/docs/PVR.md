@@ -508,6 +508,10 @@ VU1 kernels), and then the scene fits by the bound and nothing is read. Left in 
 undrawn triangles, about 14 clocks each at 100 MHz (1,500 of them, a quarter of a 10,000-entry scene: 0.2 ms; an estimate),
 and their TA transfer.
 
+Object pointers, coarse first (hw-onepath2, 2026-12-25): with the TA's register (console; the emulator has none) each decision after a scene's first reads one
+run in four chunks and is taken if the forecast is below half the cap, else all runs, for the rest of the scene. Normal scenes need a fifth of the cap. Host, `ta_pack_host.c` case 4
+with the register, 448 frames: 138 cuts (before 141), most words 54,176 of 60,000 both. Coarse without the register: a scene past the cap (64,816), so not there.
+
 Object pointers (`opb_fits`): the forecast for the next pool was the scene's mean density, which entries sent unread and undrawn
 lower. Now twice the larger of mean and pool density; if a whole pool does not fit that way, the next decision comes after a
 half or a quarter pool, and only then is the scene cut. Past the cheap bound the sampled pointers are summed tile by tile before the
@@ -687,6 +691,18 @@ the same frame; five rounds of: passes / cut as before / a further pass forced e
   frame that streams a large scene and a small one cleared it every time).
 0 guard lines, 0 faults. Flycast's render times are not a console's, so the waits it saves there are not measured.
 
+### One pass: no cut for a full pool (hw-tex2, 2026-12-25)
+Since hw-pvrhang a game scene has one pass (`TA_GAME_PASSES` 1), and what further passes had solved was cut again: a punch-through draw after its list's end, or a pool
+full of punch-through entries. At 0x4E they are 206 to 224 KiB a picture, the pool is 128 (331 cuts in 1,800 fields before passes; 3 were for the vertex buffer).
+- The translucent list, once it streams, is ended only with the scene: it is the one that takes draws of every other list.
+- 8 of 32 chunks stay free of waiting entries, so that it can stream (`SHUT_ROOM`, `strm_lim`). When fewer than 4 more are left, the lists that wait take no more
+  (`strm_shut`: `strm_done`; `strm_ended` says which have really ended at the TA), and `late_tr` sends every later draw to the translucent list.
+- Opaque ones look as before. Punch-through ones (blend SRCALPHA / INVSRCALPHA in both lists) are blended by their alpha instead of tested, with the plain alpha table;
+  they write the depth of their holes: something drawn later and farther away is missing in a hole, what was drawn before shows. The cut lost the depth of everything.
+- What waits is exact: about the first 80 KiB of punch-through entries of a picture.
+- Left: cuts for the vertex buffer or the object pointers, and entries of two open scenes in one list. Counters: `other lists into the translucent one`.
+- `ta_pack.sh` with one pass, scenes cut before -> now: random sizes 34 -> 6 and 36 -> 7 of 72, near the buffer's size 29 -> 0 (twice), lists in turns 435 of 649 -> 43 of 311. Not run on an emulator or a console.
+
 ### TA rules of the chip's bug list (hw-ta, 2026-12-23)
 Dev.Box System Architecture, section 9, table 9-4. Flycast has none of these faults, so the rules are checked on the entries themselves.
 
@@ -696,6 +712,12 @@ Dev.Box System Architecture, section 9, table 9-4. Flycast has none of these fau
 | 22: drawing may hang where the sort mode changes between tiles | 2.2 to 2.42 | pre-sort bit in every tile entry, the empty first one too; `emit_none`, an invisible opaque strip over all 300 tiles, first in every pass of every scene, targets included |
 | `TA_ISP_LIMIT` / `TA_OL_LIMIT` are addresses the TA may store at | all | 128 unused bytes before the end of both sets' vertices (they were set 0's bins and framebuffer 0), as already behind the pointers |
 | 17: a clip rectangle may hang the TA unless strips hold one triangle | PVR revision 0x01 / 0x02 | nothing: no retail console should have it. The revision is on the serial line at boot (`PVR-TA: chip revision`) and in the hang report (`rev`) |
+
+**Registers during a render** (2026-12-25). Sega's "Notes concerning Drawing System Registers" (the sheet the bug list belongs to) forbid writing these while the PVR
+draws: PARAM_BASE, REGION_BASE, FB_W_*, FB_X / Y_CLIP, SCALER_CTL, FPU_*, ISP_*, FOG_*, PAL_RAM_CTRL, PALETTE_RAM, PT_ALPHA_REF. TEXT_CONTROL has no such note. What happens then
+is not said. Until then `batch_submit` wrote FPU_CULL_VAL and FOG_COL_VERT, a GS FOGCOL wrote the latter at once, and `pal_bind` wrote palettes, all while the picture before was
+drawn. Now `render_regs` does, in the hook at each render's start, none running: the fog colour as the scene's last list ended, and the palettes `ta_pal` has queued
+(32 units of 16 colours; full: a wait for the render). With the PVR idle a palette is written at once.
 
 Entries per picture, counted by applying the rules to captures (`tools/flycast/0007-ta-dump.patch`; render time: `pvr_fill`, estimate):
 

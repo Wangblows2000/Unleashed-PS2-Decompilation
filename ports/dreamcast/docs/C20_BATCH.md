@@ -68,7 +68,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 1423516fc | hw-tex2 412c8361e (read by a07) | up to -1.8 where the flush happens | game, ms; watch flush counters and cut pictures |
 | 6452d4914 | hw-tex2 249b24610 (read by a07) | -0.04 DR, -0.15 EGB (estimate) | game, ms |
 | f15a20b01 | hw-tex2 6dc7a0769 (read by a07) | -0.1 to -0.4 (estimate) | game, ms; 'PVR-GUARD far entry is none' must not appear; far_eq.sh |
-| 28cb0e245 | BOOST GAUGE 60eadf2eb: mips2c.py takes a call's float result read behind a branch; 24 translated functions change (read by ac11; a4ea reads the rule) | fix, no ms | link, game; all translated units are made again; Apotos trace HUD+0xC1C must be 3.0 |
+| 28cb0e245 | BOOST GAUGE 60eadf2eb: mips2c.py takes a call's float result read behind a branch; 24 translated functions change (read by ac11; a4ea reads the rule) | fix, no ms | link, game; boosting now widens the view (70 to 100 degrees, before near 60), so it draws more than c19x: suspect for higher ms or a full TA room in a boost; all translated units are made again; Apotos trace HUD+0xC1C must be 3.0 |
 | d6afa6458 | hw-order2 d13eebdc5: order_offline.sh, the order list on the laptop | tool | the run on c20's ELF |
 | 062bfcc8b | hw-hot2 25727822c: particle emission set-up 0x102DC0 native (read by ac11) | -0.1, SEA / m60 -0.2 (estimate) | link, game, ms, controls |
 | 875a17d13 | hw-coll fe62ef9ea: game rays 0x1F2890 that hit nothing answered from one box (read by ac11) | -0.5 to -1.0 day (estimate) | game, ms; FIRST SUSPECT for a fall through a floor or a missed wall; box dropped with changed lists only read |
@@ -80,6 +80,32 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 516bcd65d | hw-prep4 6f13f2bc0: object draw set-up in one native (packet read by a666, rest by ac11) | -0.05 to -0.15 (estimate) | game, ms, controls |
 | 66f84beb0 | hw-prep4 d8bb87a37 + f27117745: object transform 0x1EF2E0, area flags 0x2DADB0 (read by ac11; 633158fda left out: its six helpers are natives already) | -0.2 to -0.35 DR (estimate) | game, ms, controls |
 | 2df4a4d5f | hw-sys3 d481a2a5c: the end of a PVR DMA nobody waits for makes no interrupt (read by a666) | -0.1 to -0.15 (estimate) | link, emulator, console; hang photo: bit 19 set in IST N is normal when the dma line says 'end' |
+| a08b77195 | hw-prep4 f724936eb: test_matobj for d8bb87a37 / f27117745 (tests only) | none | its four new controls |
+| 26f6ce8b7 | hw-hud2 afa714598: GetSceneByKey compares names by words (read by ac11) | -0.08 (estimate) | link, game, ms |
+| da708f1a8 | hw-onepath2 1d5609116: a 2D quad under its own GIF tag straight to quad_run (read by ac11) | -0.1 to -0.15 (estimate) | compiled only |
+| d358baac3 | hw-onepath2 e360edbec: object pointer estimate from a quarter of the samples (read by ac11) | -0.3 to -0.5, console only (estimate) | console; Flycast runs the old scan; full tests/pvr/ta_pack.sh in the morning; TA overflow on the console: this one |
+| a25397bd7 | hw-tight 1ad99c2d9 .. 0b44196a0: 12 native files at -Os, rare blocks in three classes, single d8dd38e2 quad through dc_quad_draw (read by ac11) | -1.2 DR / EGB, night 0x3C -0.4; blocks -1 to -1.5 with the new list (estimate) | link, game, ms; bit equality of 11 files at -Os; blocks.txt must be made again |
+| 937f173cb | hw-tight 816d39c35 + 4ebb07c44: blklines.py, dc_vu1.c at -Os, quad_eq | in the row above | as above |
+| 33504a33b | hw-coll 7466c7a71: linear cast, convex against triangle, mesh triangle native, dc_cast.c (read by ac11) | -0.1 to -0.2 (estimate) | link, game, ms, controls |
+| 06eda1d3e | hw-coll 9dbe69d7d: linear cast against many children 0x55C830 (read by ac11; out before 7466c7a71) | -0.05 to -0.08 (estimate) | link, game, ms, controls |
+| c541a4ba9 | hw-sys3 e93669008: genwait_wake_one skipped when nobody can wait (read by a666) | -0.05 to -0.08 (estimate) | link, emulator, console; a thread that never wakes: this one |
+| 4f229d544 | hw-hot2 4f543bdae: character proxy natives, six files (read by ac11) | -0.1 (estimate) | link, game, ms, controls; characters fall through the ground or slide: this one first |
+| 5d526110e | hw-solver 017410c5e: Havok result pass 0x5B71C8 native (read by ac11) | -0.1 PTR (estimate) | SH-4 run, game, ms, controls |
+| 26ac1f003 | hw-solver be910edf9: MOPP tree walks 0x630FE0, 0x62F5E0 rewritten, the old ones out of dc_gamefast.c (read by ac11) | -0.3 to -0.5 PTR, -0.1 to -0.2 with rays (estimate) | SH-4 run, link, game, ms, controls, test_gamefast and test_proxy after the move; fall through a floor: after fe62ef9ea this one |
+| be238fa58 | hw-hot2 7e3933ff6: camera place and view planes 0x29DA80 native (read by ac11) | -0.03 to -0.04 (estimate) | link, game, ms; wrong culling at the picture's edge: this one |
+| be9c94630 | hw-hot2 27ec09bce: sound slot loop 0x2C5200 native (read by ac11) | -0.01 to -0.02 (estimate) | link, game, ms, controls |
+| bea0dbb3a | hw-hud2 adc326e6d: the HUD's four scene questions without counted pointers (read by ac11) | -0.07 (estimate) | link, game, ms; HUD part hidden or stuck: this one |
+| bb04cffdd | hw-solver a74fc15fb: box bounds 0x594AF0, box-box set-up 0x5F4700, island walk 0x6372C0 native (read by ac11) | -0.25 PTR, -0.15 EUC (estimate) | SH-4 run, link, game, ms, controls |
+| d205eda35 | hw-sys3 47e04cea4: hang report skips the grown genwait_wait wrapper (read by ac11) | 0 | link, run |
+| 2c597e28f | hw-sys3 2b500cccd: palettes, fog colour and clip value written only at a render's start (read by a666) | about 0; may matter for the console hang, unknown | link, emulator, console, the palette queue; wrong colours or fog: this one |
+| b0b11cec0 | hw-hud2 69c6a352e + 44253b221: near_batch / spill copy rows in one MOVCA.L loop (read by a666) | -0.05 (estimate) | link, game, ms, near_eq break |
+| 3e9145ea5 | hw-tex2 3da19702d: a pool full of waiting entries no longer cuts a scene, strm_shut (read by a666; ta_pack.sh PASS) | about 0, picture fix for 0x4E and bosses | link, emulator, console; something missing behind a hole of a late leaf: known cost |
+| 64eeaaac8 | hw-coll 21166db17 .. d3a2ad491: lock, capsule, tree box queries, phantom; five doubles deleted (read by ac11) | -0.1 day, -0.15 to -0.2 EUC / PTR (estimate); 9dbe69d7d is 0 now | link, game, ms, test_cast's controls |
+| 6ade78dc6 | hw-sys3 c7ddb87d5: a mesh whose matrix has a NaN or an infinity is dropped where the matrix arrives (read by a666) | +0.05 (estimate), guard, not the hang's fix | link, emulator, console, note_eq / quad_eq |
+| 7f277e0d1 | hw-hot2 b902cc4f8: natives state machine message 0x163B90, update 0x161D50, task holder 0x1688A0 (read by ac11) | -0.08 DR and tutorial (estimate) | link, game, ms; suspect first if player states stop changing or a message is lost |
+| a300f1be0 | hw-sys3 c7ddb87d5: a mesh whose matrix has a NaN or an infinity is dropped where the matrix arrives (read by a666) | +0.05 (estimate), guard, not the hang's fix | link, emulator, console, note_eq / quad_eq |
+| e45256dcc | hw-hot2 960e970e7: natives filter key index 0x1FEE70, 0x1FEF90, affine matrix copy 0x1F1450 (read by ac11) | -0.1 DR and tutorial, -0.01 Chun-nan (estimate) | link, game, ms; suspect first if the wrong things collide |
+| 3fa87343f | hw-ray 12c19130b: ray casts 0x611EC0, 0x587280, 0x587470, 0x5F37A0: filter in place, walk in registers (read by a88, ac11) | -0.05 to -0.1 DR, -0.3 to -0.5 tutorial (estimate) | link, emulator, console, ms, test_proxy.sh, test_gamefast.sh after the merge |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.

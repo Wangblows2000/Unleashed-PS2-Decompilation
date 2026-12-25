@@ -44,11 +44,13 @@ uint32_t dc_ee_sa;
 #ifdef ORIG
 #define WRAP_GENWAIT __real_genwait_wait
 #define WRAP_UNLOCK __real_mutex_unlock
+#define WRAP_WAKE wake_one
 int __real_genwait_wait(void *obj, const char *msg, unsigned t);
 int __real_mutex_unlock(mutex_t *m);
 #else
 #define WRAP_GENWAIT __wrap_genwait_wait
 #define WRAP_UNLOCK __wrap_mutex_unlock
+#define WRAP_WAKE __wrap_genwait_wake_one
 #endif
 
 /* ---------------- KOS model ---------------- */
@@ -109,10 +111,11 @@ static int wake_one(void *obj) {
     CO[b].k.state = STATE_READY; CO[b].k.wait_obj = NULL;
     return 1;
 }
+void __real_genwait_wake_one(const void *obj) { wake_one((void *)obj); }
 int sem_init(semaphore_t *s, int n) { s->count = n; s->initialized = 1; return 0; }
 int sem_destroy(semaphore_t *s) { while (s->count < 0 && wake_one(s)) s->count++; s->initialized = 0; return 0; }
 int sem_wait(semaphore_t *s) { int o = irq_disable(); if (--s->count < 0) WRAP_GENWAIT(s, "sem_wait", 0); irq_restore(o); return 0; }
-int sem_signal(semaphore_t *s) { int o = irq_disable(); if (s->count < 0) wake_one(s); s->count++; irq_restore(o); return 0; }
+int sem_signal(semaphore_t *s) { int o = irq_disable(); if (s->count < 0) WRAP_WAKE(s); s->count++; irq_restore(o); return 0; }
 int mutex_lock(mutex_t *m) {                    /* kernel/thread/mutex.c mutex_lock_timed */
     if (!m->holder) { m->holder = thd_current; m->count = 1; return 0; }
     int o = irq_disable();
@@ -120,7 +123,7 @@ int mutex_lock(mutex_t *m) {                    /* kernel/thread/mutex.c mutex_l
     irq_restore(o);
     return 0;
 }
-int __real_mutex_unlock(mutex_t *m) { m->holder = NULL; m->count = 0; wake_one(m); return 0; }
+int __real_mutex_unlock(mutex_t *m) { m->holder = NULL; m->count = 0; WRAP_WAKE(m); return 0; }
 void *memalign(size_t a, size_t n) { return aligned_alloc(a, (n + a - 1) / a * a); }
 struct mallinfo mallinfo(void) { struct mallinfo m = {0, 0}; return m; }
 void dc_stack_register(uintptr_t lo, uintptr_t hi, const char *n, int id, int f) { (void)lo; (void)hi; (void)n; (void)id; (void)f; }
