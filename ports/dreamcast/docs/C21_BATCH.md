@@ -12,6 +12,7 @@ Delete this file when the batch is through.
 | fc2b8ba01 | nc_init: 48 bytes zeroed by a loop, not memset (hw-hud21) | -0.02 EGB / TUT | - |
 | c775c0b7a | skinned strips over a chunk's end copied with putn, not memcpy (hw-hud21; read by a666) | -0.06 to -0.10 DR, -0.03 to -0.05 EGB / TUT | the SH-4 loop of putn on this path |
 | 21cba0444 | sweep_pad.py: a stage unit clears the last mission's entry (hw-mispad) | 0 | the pad on a disc |
+| 73e587722 | displayer list walk 0xD2E10: idle stage-chip draws dropped in the walk (hw-dlist; read by ac11) | -0.15 to -0.3 all | test controls hidden chip and draw distance |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
