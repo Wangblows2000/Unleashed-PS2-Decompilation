@@ -75,7 +75,7 @@ def main():
         bad = a != b
         print('state_eq: %d builds, %s: %s' % (sum(x.count('\n') for x in a), e, 'FAIL ' + str([x for x in df if x][:2]) if bad else 'PASS'))
         if bad: print(e); return 1
-        M = [('0) << 2 | tex_lv, a0', '0) << 2, a0'), ('(uint32_t)(gs.prmodecont != 0)) << 18;', '(uint32_t)(gs.prmodecont != 0)) * 0;'), ('(e->te ^ t2)', '0'), ('(e->al ^ a0)', '0'), ('(e->ah ^ a1)', '0'), ('((uint32_t)gs.clamp[c] & 15) | ', ''),
+        M = [('0) << 2 | tex_lv, a0', '0) << 2, a0'), ('(uint32_t)(gs.prmodecont != 0)) << 18;', '(uint32_t)(gs.prmodecont != 0)) * 0;'), ('(e->te ^ t2)', '0'), ('(e->al ^ a0)', '0'), ('a1 = ah;', 'a1 = 0;'), ('((uint32_t)gs.clamp[c] & 15) | ', ''),
              ('((uint32_t)gs.alpha[1] & 0x30) << 12', '0'), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('zmsk << 20', '0'), ('geo.ok = 0; kl = NULL;', 'geo.ok = 0;'), ('cur.late_l = cur.list; kl = NULL;', 'cur.late_l = cur.list;'), ('                h[1] = e->h1;\n', '')]
         if len(sys.argv) < 4: M = []                      # controls: a third argument
         for i, (x, y) in enumerate(M):
