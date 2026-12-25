@@ -178,6 +178,9 @@ pack. Residency, identity, disc and RAM follow from that.
     `us[]`), then the view in that upload's chain (`view_t.blk` = block offset in it). So a sleeping upload's views need no change to be out
     of reach, and a set moved to another address takes them along. A view baked with a CLUT whose upload is new (another `seq`) is
     checked again (`view_pick`) and kept, not made a second time.
+  - A known packet only writes down its set (`pd`, 2026-12-25); the tables are brought up to date when somebody asks (`pd_sync`): from the newest packet back, an upload is live if no newer
+    one touches its blocks, so a texture covered before anything was drawn with it costs no wake. `tex_view` answers without that when no later packet touched the span of the set. New code that
+    reads `us[]`, `ub[].st` or `rset_t.nz` must call `pd_sync` first. Stats: `packets put off`, `looks` (runs of `pd_sync`).
   - `tex_view` (hw-tex2 2026-12-24) finds the view of a TEX0 by one note per set: `rset_t.mv`, the view it was last drawn with, and in that view the TEX0 (`klo`, `khi`; CBP as distance
     from TBP0, sets move as a whole). It holds while every upload of the set is live; a new set and a set with another distance start without one, a view freed or bound to another CLUT loses
     its key, a baked view is noted only if its CLUT is a member of the same set, banded levels never, and with any DT binding the note is not asked. Else `tv_find`: the look-ups below.

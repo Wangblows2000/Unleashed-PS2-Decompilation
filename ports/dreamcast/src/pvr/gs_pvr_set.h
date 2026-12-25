@@ -14,7 +14,7 @@ typedef struct {
     uint32_t stub, check, span; int32_t blk;   /* the asset's stub: address, contents */
     uint32_t uid;                              /* this making of the set, the mark in the packets that name it (gs_pvr_run.h): entry number | count << 8, never 0; ended: 0 */
     uint32_t ser;                              /* dc_dma_chain_serial when the stub was last read and found in place */
-    uint8_t n, nz, tick, nrec, next, xpos, nx, mv; /* transfers (0: free entry), asleep, park_tick of the newest sleeper; ictx.nrec / .next
+    uint8_t n, nz, tick, nrec, next, xpos, nx, mv; /* transfers (0: free entry), asleep (PD_BIT: see pd), park_tick of the newest sleeper; ictx.nrec / .next
                                                 * after the packet; xpos: transfers that write TRXPOS (bits); nx: see sh;
                                                 * mv: 1 + the place of the view last drawn with (tex_view), 0: none */
     rst_t t[RS_T];
@@ -26,8 +26,8 @@ static uint8_t sh[256];                         /* sets by the source of their f
 /* packets / transfers taken from a set, uploads woken; sets made, ended, ended for another upload of a record; upload packets
  * learned, of a form not known; uploads asleep now, at most; sets moved to another address; packets known by their mark,
  * compared all the same, different (0); views found by their set's note (tex_view); sets given to the
- * other copy of their asset */
-static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move, known, kcmp, kbad, tv, twin; } rc_s;
+ * other copy of their asset; packets put off, pd_sync runs */
+static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move, known, kcmp, kbad, tv, twin, put, sync; } rc_s;
 #ifdef GS_PVR_RUN_CHECK   /* the upload table without sets (gs_pvr_runchk.h) */
 static struct { uint32_t b0, b1, hhi, hlo; } cm[UPL_MAX];
 static int ncm;
@@ -64,7 +64,7 @@ static void upl_sleep(int i) {   /* a live set member overwritten (the caller ke
 }
 static inline void upl_wake(int i) {   /* back at its GS address: put into us[] by the caller, which makes it US_LIVE */
     (void)i;
-    DC_STAT(rc_s.nz--;
+    DC_STAT(rc_s.nz--; rc_s.wake++;
             if (ub[i].hv && upl[i].vram) {
                 gs_pvr_tex_stats.inl_park -= upl[i].vbytes; gs_pvr_tex_stats.inl_vram += upl[i].vbytes;
                 gs_pvr_tex_stats.inl_reuse++; gs_pvr_tex_stats.inl_reuse_bytes += upl[i].vbytes; uc.swap++;
@@ -169,6 +169,72 @@ static __attribute__((noinline)) void rs_wake(rset_t *S1) {
 gen:
     rs_wake_gen(S1);
 }
+/* Uploads put off.  The game sends more textures than it draws with before the next ones cover them, and nothing but a look-up can tell: a packet
+ * of a known set only writes its place in GS memory and the set down here (pd), in order; us[], states and sleepers are brought to what the
+ * packets made when somebody asks (pd_sync), each set once and covered ones never.  Rules:
+ *  - whoever reads or changes us[], ub[].st, rset_t.nz or uploads as live calls pd_sync first: every way into them does (xfer_begin,
+ *    run_new, tv_find, clut_upl, seg_ensure, tex_evict, rs_evict, rs_steal, detach, flip, report);
+ *  - tex_view answers without that when no later packet touched the span of its set (pd_live), the usual case: the texture sent last;
+ *  - a set written down has PD_BIT in nz: it is neither live nor asleep for anybody else, does not move and does not end before pd_sync.
+ * What pd_sync leaves = the packets one after the other: from the newest back, an upload is live if no newer one touches its blocks; its
+ * blocks lose what lay there in any case. */
+#define PD_N 64u
+#define PD_BIT 0x80u
+static struct { uint16_t lo, hi, s, rsv; } pd[PD_N];   /* span of the set's uploads, its place */
+static uint32_t pd_n PVR_HOT = 0;
+typedef struct { uint16_t lo, hi; } iv_t;
+static void pd_drop(uint32_t b0, uint32_t b1) {        /* nothing live in [b0, b1) */
+    const int kl = us_lt(b1), no = us_overlap_k(kl, b0, uo);
+    if (!no) return;
+    upl_leave(no);
+    us_run_drop(kl - no, no, uo);
+}
+static __attribute__((noinline)) void pd_sync_run(void) {
+    iv_t c[2 * PD_N];                                  /* blocks written by newer packets */
+    uint8_t w[PD_N], m[PD_N];                          /* sets with live uploads, which (bits) */
+    uint32_t nc = 0, nw = 0, n = pd_n;
+    pd_n = 0;
+    DC_STAT(rc_s.sync++);
+    while (n--) {
+        const uint32_t s = pd[n].s;
+        rset_t *const S1 = &rs[s];
+        if (!(S1->nz & PD_BIT)) continue;              /* a newer packet of the same set */
+        S1->nz &= (uint8_t)~PD_BIT; S1->tick = (uint8_t)park_tick;
+        uint32_t live = 0;
+        for (uint32_t k = 0; k < S1->n; k++) {
+            const uint32_t b0 = ub[S1->t[k].slot].b0, b1 = ub[S1->t[k].slot].b1;
+            uint32_t j, hit = 0, in = 0, at = nc;
+            for (j = 0; j < nc; j++) {
+                if (b0 > c[j].hi || c[j].lo > b1) continue;
+                at = j;                                /* touches: one interval with it */
+                if (b0 < c[j].hi && c[j].lo < b1) hit = 1;
+                if (b0 >= c[j].lo && b1 <= c[j].hi) { in = 1; break; }
+            }
+            if (!hit) live |= 1u << k; else if (!in) pd_drop(b0, b1);
+            if (in) continue;
+            if (at == nc) { c[nc].lo = (uint16_t)b0; c[nc++].hi = (uint16_t)b1; }
+            else { if (b0 < c[at].lo) c[at].lo = (uint16_t)b0; if (b1 > c[at].hi) c[at].hi = (uint16_t)b1; }
+        }
+        if (live) { w[nw] = (uint8_t)s; m[nw++] = (uint8_t)live; }
+    }
+    for (uint32_t k = 0; k < nw; k++) {
+        rset_t *const S1 = &rs[w[k]];
+        if (!S1->nz) continue;
+        if (m[k] == (1u << S1->n) - 1) { rs_wake(S1); continue; }
+        const uint16_t i = S1->t[m[k] >> 1].slot;      /* one of two */
+        if (upl_asleep(i)) { rs_wake_each(&i, 1); S1->nz--; }
+    }
+    DC_STAT(if (nus > upl_peak) upl_peak = (uint16_t)nus);
+}
+static inline __attribute__((always_inline)) void pd_sync(void) { if (__builtin_expect(pd_n != 0, 0)) pd_sync_run(); }
+/* set s, its uploads inside [lo, hi): all of them live, as things stand after the packets written down?  0: no, or not known */
+static inline __attribute__((always_inline)) uint32_t pd_live(uint32_t s, uint32_t lo, uint32_t hi) {
+    for (uint32_t k = pd_n; k--; ) {
+        if (pd[k].s == s) return 1;
+        if (lo < pd[k].hi && pd[k].lo < hi) return 0;
+    }
+    return !rs[s].nz;
+}
 /* the set ends. why: PF_PARK: its sleepers' textures go to the park (the record may come by another way), else freed as
  * park_free does */
 static void rs_free(unsigned s, int why) {
@@ -205,6 +271,7 @@ static void rs_age(void) {   /* once per flip, after the park's */
 }
 /* the set with sleepers that went to sleep first ends; returns the VRAM given back (1: none, but a slot), 0: no such set */
 static uint32_t rs_evict(int why) {
+    pd_sync();
     int b = -1; unsigned ba = 0;
     for (unsigned s = 0; s < RS_N; s++) {
         const unsigned a = (uint8_t)(park_tick - rs[s].tick);
@@ -248,6 +315,7 @@ static int upl_take(uint32_t dbp, uint32_t n1, int *kl) {
  * Only asked when the park has none (else the data would be loaded again). */
 static uint32_t rs_stolen;                      /* source of the set rs_steal ended last (run_learn, run_twin) */
 static int rs_steal(const pvtx_rec_t *R, uint32_t fp) {
+    pd_sync();
     for (unsigned s = 0; s < RS_N; s++) {
         if (!rs[s].n || !rs[s].nz) continue;
         for (unsigned k = 0; k < rs[s].n; k++) {
