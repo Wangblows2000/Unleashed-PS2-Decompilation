@@ -1253,7 +1253,7 @@ extern uint32_t gs_pvr_frame_no(void) __attribute__((weak));
 enum { KEEP_N = 48, KEEP_V = 2048 };
 static struct {
     const dc_nm1_part_t *p[KEEP_N];
-    struct { float L[12]; uint32_t key, made, seen, at; } e[KEEP_N];   /* made: the picture its colours are of; seen: the last one it was drawn in */
+    struct { float L[12]; uint32_t key, made, seen; uint16_t at, nu; } e[KEEP_N];   /* at, nu: its place in C; made: the picture its colours are of; seen: the last one it was drawn in */
     uint32_t C[KEEP_V], n, top, now, wipe;
 } KP;
 /* 1: the colours are in U.  0: they are to be worked out, and noted at *to unless NULL */
@@ -1276,16 +1276,16 @@ NI uint32_t kept_light(const float *const rb, const uint32_t co, const int unit,
         if (KP.wipe) KP.n = KP.top = KP.wipe = 0;
     }
     uint32_t i = 0, key = co;
-    while (i < KP.n && (KP.p[i] != part || KP.e[i].seen == now)) i++;
+    while (i < KP.n && ((KP.p[i] != part) | (KP.e[i].nu != nu) | (KP.e[i].seen == now))) i++;   /* (after a load another mesh may lie there) */
     const uint32_t old = i < KP.n;
     if (!old) {
         if ((i == KEEP_N) | (uint32_t)(KP.top + nu > KEEP_V)) {   /* full: anew from the next picture on if it is with parts that are gone */
             uint32_t n = 0, v = nu;
-            for (uint32_t j = 0; j < i; j++) if (now - KP.e[j].seen < 2) { n++; v += KP.p[j]->nu; }
+            for (uint32_t j = 0; j < i; j++) if (now - KP.e[j].seen < 2) { n++; v += KP.e[j].nu; }
             KP.wipe |= (uint32_t)((n < KEEP_N * 3 / 4) & (v < KEEP_V * 3 / 4));
             return 0;
         }
-        KP.p[i] = part; KP.e[i].at = KP.top; KP.n++; KP.top += nu;
+        KP.p[i] = part; KP.e[i].at = (uint16_t)KP.top; KP.e[i].nu = (uint16_t)nu; KP.n++; KP.top += nu;
     }
     for (int j = 0; j < 16; j++) key = (key << 5 | key >> 27) ^ fu(SL.C[j]);
     for (int j = 12; j < 15; j++) key = (key << 5 | key >> 27) ^ fu(SL.L[j]);
