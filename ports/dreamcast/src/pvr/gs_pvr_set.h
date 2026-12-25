@@ -56,7 +56,6 @@ static void sleep_stat(int i) {
 #endif
 static void upl_sleep(int i) {   /* a live set member overwritten (the caller keeps us[] with us_keep, as for upl_release) */
     rset_t *S1 = &rs[ub[i].set - 1u];
-    bs_epoch++;
     ub[i].st = US_ASLEEP;
     us_del(i);
     S1->nz++; S1->tick = (uint8_t)park_tick;
@@ -116,7 +115,6 @@ static __attribute__((noinline)) void rs_wake_gen(rset_t *S1) {
         L->nz++; L->tick = (uint8_t)park_tick;
         DC_STAT(sleep_stat((int)i));
     }
-    bs_epoch += k != k0;
     if (k - k0 != n) us_shift((int)k, (int)(n - (k - k0)));
     us_gen++;
     for (uint32_t j = 0; j < n; j++) {
@@ -151,7 +149,6 @@ static __attribute__((noinline)) void rs_wake(rset_t *S1) {
     }
     if (q != p) {
         const uint16_t *j = p;
-        bs_epoch++;
         do {
             ub_t *const U = &ub[*j];
             rset_t *const L = &rs[U->set - 1u];
@@ -185,7 +182,6 @@ static void rs_free(unsigned s, int why) {
         if (!upl_asleep(i)) continue;
         upl_t *U = &upl[i];
         S1->nz--; DC_STAT(rc_s.nz--);
-        bs_epoch++;
         const uint16_t vg = upl_ghosts(U, &U->vstamp);
         if (U->vram) {
             gs_pvr_tex_stats.inl_park -= U->vbytes;

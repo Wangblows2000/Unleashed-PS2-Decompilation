@@ -835,7 +835,7 @@ bss:dc_ps2k_thread.o:dc_ee_run_di @33f20
 +bss:dc_ps2k_thread.o:st_hand
 +bss:dc_ps2k_thread.o:st_lzl
 +bss:irq.o:inside_int
-bss:gs_pvr.o:bm @33f40
+bss:gs_pvr.o:kb @33f40
 +bss:gs_pvr.o:lserial
 +bss:gs_pvr.o:vu_fser
 bss:gs_pvr.o:fk @33f60
