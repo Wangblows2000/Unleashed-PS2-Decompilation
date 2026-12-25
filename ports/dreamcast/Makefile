@@ -677,7 +677,7 @@ test-host: th-mopp
 # Havok box bounds 00594AF0, box-box set-up 005F4700, island walk 006372C0 (src/game/asm_c/hk_box*.cpp, hk_island_*.cpp) == the originals
 th-hkbox: ; sh tests/asm_c/test_hkbox.sh
 test-host: th-hkbox
-# Havok hull step 0061AB00, support vertex 0061A8C0, MOPP starts 00631CE0 / 00592BF0 (src/game/asm_c) == the originals
+# Havok hull step 0061AB00, support vertex 0061A8C0 (src/game/asm_c) == the originals
 th-hkepa: ; sh tests/asm_c/test_hkepa.sh
 test-host: th-hkepa
 # Havok's result pass after the solver 005B71C8 (src/game/asm_c/hk_export_005B71C8.cpp) == the translated original

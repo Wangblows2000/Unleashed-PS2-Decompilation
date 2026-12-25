@@ -1,4 +1,4 @@
-/* harness of test_hkepa.sh: hull step 0x61AB00 on growing hulls, support vertex 0x61A8C0, box and ray into a MOPP tree 0x631CE0 / 0x592BF0,
+/* harness of test_hkepa.sh: hull step 0x61AB00 on growing hulls, support vertex 0x61A8C0,
  * translated originals against src/game/asm_c; what the last three call is recorded */
 #include <fenv.h>
 #include <math.h>
@@ -26,9 +26,6 @@ u32 dc_mips_argsp; u64 dc_rmemo[2048]; void mips_trap_insn(const char *, u32) { 
 static unsigned char fr[0x40000] __attribute__((aligned(16))); static unsigned fp_;
 unsigned char *h_frame(unsigned n) { n = (n + 15) & ~15u; if (fp_ + n > sizeof fr) exit(3); fp_ += n; return fr + fp_ - n; }
 u32 orig_0061AB00(O8), func_0061AB00(u32, u32, u32, u32, u32), orig_0061A8C0(O8); void func_0061A8C0(u32, u32, u32);
-u32 orig_00631CE0(O8), func_00631CE0(u32, u32, u32, u32), orig_00592BF0(O8), func_00592BF0(u32, u32, u32, u32);
-u32 func_00630FE0(u32 q, u32 b, u32 c, u32 k) { L(1); L(q); L(c); L(k); for (u32 i = 0; i < 0x38; i += 4) if (i != 12 && i != 28) L(M32(b + i)); return 77; }
-u32 func_00630DD0(u32 q, u32 a, u32 t, u32 r, u32 in, u32 res) { L(2); L(a); L(t); L(r); L(res); L(M32(q + 0x40)); L(M32(q + 0x44)); for (u32 i = 0; i < 16; i += 4) L(M32(in + i)); return 78; }
 }
 static u32 support(u32 o, u32 d, u32 out) { L(3); L(o); for (u32 i = 0; i < 16; i += 4) { L(M32(d + i)); MF(out + i) = i < 12 ? MF(d + i) * 1.7f + (f32)o * 1e-9f : 0.0f; } return 0; }
 extern "C" void *mips_resolve(u32 a) { if (a == 0x38) return (void *)support; printf("call of %x\n", a); exit(3); }
@@ -59,7 +56,7 @@ int main(int, char **argv) {
     if (mmap(PT(H), 0x5000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED || mmap(PT(0x870000), 0x10000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) == MAP_FAILED) return 2;
     fesetround(FE_TOWARDZERO); static unsigned char before[LEN], after[2][LEN]; static u32 l0[64];
     for (long it = 0; it < N && bad < 4; it++) {
-        const int which = it % 8 < 5 ? 0 : it % 8 - 4; u32 t = 0, vn = 0; int full = 0;
+        const int which = it % 8 < 5 ? 0 : 1; u32 t = 0, vn = 0; int full = 0;
         for (u32 k = 0; k < 0x1000; k += 4) MF(H + k) = rf(2);
         M32(0x872F68) = H + 0xF00; M32(H + 0xF04) = M32(H + 0xF0C) = 0;
         if (which == 0) {
@@ -71,15 +68,11 @@ int main(int, char **argv) {
             MF(vn + 12) = 0; M32(vn + 0x30) = 0; M32(HULL + 8) = nv + 1;
             if (odd == 3) { M32(HULL + 0x10) = 100 - rnd() % 4; full = 1; }
         } else if (which == 1) { M32(CTX + 0x54) = OBJ; M32(CTX + 0x58) = OBJ + 16; M32(OBJ) = M32(OBJ + 16) = VT; M32(VT + 0x38) = 0x38; }
-        else if (which == 2) { MF(CODE + 0x1C) = 16777216.0f / (f32)(5 + rnd() % 4000); for (int k = 0; k < 8; k++) MF(BOX + 4 * k) = rf(it & 16 ? 5 : 2000); M32(CODE + 0x20) = CODE + 0x40; M8(CODE + 0x40) = rnd() % 3 ? 13 : 12; }
-        else M32(OBJ + 0x34) = rnd() % 4 ? H + 0x800 : 0;
         memcpy(before, PT(H), LEN); u32 r[2] = {0, 0}, n0 = 0;
         for (int p = 0; p < 2; p++) {
             memcpy(PT(H), before, LEN); nl = 0; fp_ = 0;
             if (which == 0) r[p] = p ? func_0061AB00(CTX, HULL, t, vn, OUT) : orig_0061AB00(CTX, HULL, t, vn, OUT, 0, 0, 0, Z8);
             else if (which == 1) { if (p) func_0061A8C0(CTX, DIR, OUT); else orig_0061A8C0(CTX, DIR, OUT, 0, 0, 0, 0, 0, Z8); }
-            else if (which == 2) r[p] = p ? func_00631CE0(Q, CODE, BOX, 5) : orig_00631CE0(Q, CODE, BOX, 5, 0, 0, 0, 0, Z8);
-            else r[p] = p ? func_00592BF0(OBJ, DIR, CTX, 6) : orig_00592BF0(OBJ, DIR, CTX, 6, 0, 0, 0, 0, Z8);
             memcpy(after[p], PT(H), LEN); if (!p) { memcpy(l0, lg, 4 * nl); n0 = nl; }
         }
         if (r[0] != r[1] || n0 != nl || memcmp(l0, lg, 4 * nl) || memcmp(after[0], after[1], LEN)) {
