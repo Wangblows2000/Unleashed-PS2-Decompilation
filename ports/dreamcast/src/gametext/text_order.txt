@@ -763,7 +763,7 @@ bss:dc_dma.o:sq_thd @34680
 +bss:dc_csddraw.o:kz.4
 +bss:dc_csddraw.o:on.5
 bss:gs_pvr.o:geo @346a0
-bss:gs_pvr.o:bm @34700
+bss:gs_pvr.o:kb @34700
 +bss:gs_pvr.o:lserial
 +bss:gs_pvr.o:pt_lock
 bss:dc_gfx_policy.o:fs_calls @34720
