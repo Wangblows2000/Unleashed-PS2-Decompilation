@@ -1048,3 +1048,13 @@ goes back to an older commit keeps the newer objects (the source comes back with
 - Converter: nm1_check.py over all 8,362 model files (2,906 distinct): 0 differing.
 - Against the programs (stripbench SBCMP, 5a8882fd9): PASS, refused batches as with the old code, 56 of 210,162 pixels differ (old code 56). cc8b1afa9: comparison NOT read yet (run cmp4 on the Deck, t3.elf), so unproven.
 - Corpora and bench scripts: build-vu1/keep-sk (not in git).
+- aa9807dd4 (compiled for SH-4 only; no emulator, no console, not timed): parts of 128 vertices (sno-nm1-v13), bones and lights kept over a mesh's parts, `u_range` in whole words, MOVCA.L for the bone
+  matrices and the second layer's copy, `dc_skin_e` fetches the strips' words ahead (14 cycles a vertex, 13 before), `dc_skin_e2` for the environment map. Host cache sketch over 61 packets (line fill 15,
+  write-back 6 cycles assumed), waiting a strip vertex by the part's size: 48: 20.0, 64: 20.4, 96: 21.7, 128: 23.0, 192: 25.4, 256: 27.0; different vertices 0.55, 0.51, 0.47, 0.45, 0.43, 0.42 a strip vertex.
+  128: near the best, few parts. Converter at 128: 63 packets, 28,303 strip vertices, every one as in the original packet.
+- The bench's 672 cycles an entry are mostly rigid meshes and translated programs; the skinned functions are 114 of them. A gain of 5 % of the whole (34) would be 30 % of the skinned part.
+  The count for the morning (build-vu1/keep-sk/morning.sh) is over the same meshes in both formats.
+- m60 (trace m60_t18, 150 updates, ms x 1.22): skinning 4.4 of the group's 13.0 ms (dc_skin_p 1.51, dc_skin_n 1.19, skin_all 0.89, dc_skin_c 0.51, bones 0.21), 7 packets and 200 batches an update; the rest is poses.
+- Not made: far enemies' vertices worked out every second picture. The strips still have to be written every picture and the kept vertices moved with the camera; by the kernels' counts that leaves about half
+  of a far mesh's skinning, in every second picture: with 5 of m60's 7 packets far, about 0.5 to 0.8 ms today and less with the new format, not 2 to 4. It wants 24 bytes a vertex kept for each enemy
+  (about 50 KB for five; the low-water mark was 82 KiB) and shows as a lag of one picture. An estimate, nothing tried.
