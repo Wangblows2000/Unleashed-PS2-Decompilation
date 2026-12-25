@@ -355,7 +355,13 @@ void dc_ps2k_dmac_complete(int channel) {
     if (channel < 0 || channel > 15) return;
     intc_init();
     irq_mask_t m = irq_disable(); dmac_pend |= 1u << channel; irq_restore(m);
-    intc_kick();
+    /* A masked channel stays pending until it is unmasked (dc_ps2k_dmac_unmask): the dispatcher
+     * could only look and sleep again. The game never enables VIF1 / GIF, so that was two thread switches for every chain. */
+    if (dmac_en(channel)) intc_kick();
+}
+/* mask bits of D_STAT were written: EnableDmac or the game itself (dc_ps2hw.c) */
+void dc_ps2k_dmac_unmask(void) {
+    if (dmac_pend & (dc_hw_r32(D_STAT) >> 16)) intc_kick();
 }
 /* Registered exception-vector handlers (kind 0 = VTLB refill, 1 = VCommon, 2 = VInterrupt). Not deliverable on
  * DC (no MIPS exceptions); exposed so the runtime can consult them. */
@@ -420,8 +426,7 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
     case 0x16: case 0x1C: {   /* EnableDmac(cause): D_STAT mask bit 16+cause (written as a reverse-bit toggle) */
         if (a0 > 15) return 0;
         int was = dmac_en((int)a0);
-        if (!was) dc_hw_w32(D_STAT, 1u << (16 + a0));
-        if (dmac_pend & (1u << a0)) intc_kick();
+        if (!was) dc_hw_w32(D_STAT, 1u << (16 + a0));   /* a pending one kicks (dc_ps2k_dmac_unmask) */
         return (uint32_t)!was;
     }
     case 0x17: case 0x1D: {   /* DisableDmac(cause) */
