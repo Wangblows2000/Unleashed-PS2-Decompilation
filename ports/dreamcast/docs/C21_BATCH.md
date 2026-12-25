@@ -24,6 +24,7 @@ Delete this file when the batch is through.
 | acffd1c6e | Havok nearest points 0x61E8A0, 0x620900, turned ray 0x59FF00 native (hw-coll; read by aee7) | -0.05 to -0.08 TUT, -0.02 to -0.03 DR | - |
 | 728cc4282 | FlushCache no longer empties the operand cache (hw-iopq ea4324a35; read by a666) | -0.1 to -0.2 all | KOS's own drivers; FLYCAST CANNOT SHOW A FAULT: wrong textures, TA garbage or sound noise on the console: this one out first |
 | 13aaa208e | textures of a model native 0x528A10, 0x509D80, 0x51EDE0 (hw-prep4; read by a666) | -0.1 to -0.2 all | mode 1; comes out after the fog |
+| 6671e8958 | fog of a draw 0xDF3A0 native, last ramp kept (hw-prep4; read by ac11) | -0.1 to -0.15 DR | - |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
