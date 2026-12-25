@@ -48,6 +48,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 5809181b3 | hw-repack eecab35bf: tools for a repacked cold code order (host only, no order changed yet) | about -3 at mission 105 once the order is made (replay estimate) | repack.sh, a disc with a new order |
 | 9b7703e92 | hw-pvrhang b1117c2e0: ta_pack.sh without further passes (test only) | 0 | - |
 | 230769418 | hw-iopq 7e718d0d7 + aa7a8afac + a0b49f611: sound thread sleeps over ticks that do nothing (read by a666; the last fix by ac11); perf line without normal fields (aa7a8afac, read by ac11) | -0.4 to -0.5 DR, -0.1 to -0.15 perf line (estimate) | real semaphore path, emulator, game: LISTEN for cut or hanging sounds; the perf line's picture. aa7a8afac can be reverted alone by its hash |
+| 6c35d97e4 | hw-pose db742140b: Havok pose combine native | -0.05 at night (estimate) | game, ms; host 0 different |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
