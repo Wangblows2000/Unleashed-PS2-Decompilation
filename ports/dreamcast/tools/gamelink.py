@@ -2437,9 +2437,10 @@ def main(roots):
         for a2, n in tab: f.write(f'  {{0x{a2:08X}u, {n}}},\n')
         f.write('};\nconst unsigned game_funcs_count = sizeof game_funcs / sizeof game_funcs[0];\n')
         # entries mips_resolve's slow path must recognise (src/platform/dc_mips_rt.c): word 0 = count, then sorted SH-4
-        # addresses, written into the linked ELF by tools/entry_amb.py (Makefile link rule). Capacity 1/8 of the
-        # entries (measured 1,475 of 25,967 = 5.7%); entry_amb.py fails the link if it is ever exceeded.
-        f.write(f'const uint32_t dc_entry_amb[1 + {len(tab) // 8 + 64}] __attribute__((section(".rodata.dc_entry_amb"))) = {{0}};\n')
+        # addresses, written into the linked ELF by tools/entry_amb.py (Makefile link rule). Capacity 1/4 of the
+        # entries: 1,450 is usual, but 4,294 of 26,084 were measured when a much-called cold function lay at an address whose low
+        # half reads as bsr (0x4002B42C: the last constant in front of 2,283 entries); entry_amb.py fails the link beyond it.
+        f.write(f'const uint32_t dc_entry_amb[1 + {len(tab) // 4 + 64}] __attribute__((section(".rodata.dc_entry_amb"))) = {{0}};\n')
     nm_save()
     with open(os.path.join(OUT, 'report.txt'), 'w') as f:
         f.write(f'fnptr_patches {len(pats)} fragments_skipped {nfrag} not_code_pointer {sum(map(len, fnskip.values()))}\n')
