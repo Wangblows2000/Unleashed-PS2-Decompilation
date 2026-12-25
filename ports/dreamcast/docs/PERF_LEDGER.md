@@ -1060,3 +1060,7 @@ goes back to an older commit keeps the newer objects (the source comes back with
   of a far mesh's skinning, in every second picture: with 5 of m60's 7 packets far, about 0.5 to 0.8 ms in that trace (perhaps twice that in the heavy run) and less with the new format, not 2 to 4. It wants 24 bytes a vertex kept for each enemy
   (about 50 KB for five; the low-water mark was 82 KiB) and shows as a lag of one picture. An estimate, nothing tried.
 - Looked at and left: the pose sample 0x39BAD0 (native already, dc_gamefast.c; Dragon Road 0.28 ms, 0.13 of it cache misses), the wavelet functions 0x5465C0..0x547380 (0.02 ms in m60 and CHN).
+- 72883510a: without a depth range known a part is tested against the far plane alone, then only its nearest and farthest vertex are looked for; 4637a6221: a part's batches after the first in one `dc_skin_e` call a
+  chunk (not with vertex colours, not in skin_two). Expected 3 cycles a strip vertex of a first part, 60 to 80 a batch: estimates from the loops. Compiled only, with near_eq.c and stripbench.c. The MOVCA.L uses
+  of aa9807dd4 were read by a second agent: no fault.
+- Thought through and left: normals and colours in one loop. Both matrices and the light vector need all 32 FPU registers, so the three FIPRs of a colour wait for each other: about 35 cycles against 31 for the two loops.
