@@ -1,5 +1,6 @@
 #!/bin/sh
-# Host check of src/platform/dc_cast.c (0x5826C0 linear cast, 0x568BE0 convex against triangle, 0x58E520 triangle of a mesh)
+# Host check of src/platform/dc_cast.c (0x5826C0 linear cast, 0x568BE0 convex against triangle, 0x58E520 triangle of a mesh,
+# 0x55C830 cast against many children)
 # against the original binary: tools/bin2asm.py + tools/mips2c.py of SLUS_218.46, with their leaf callees; the shapes, the
 # closest-point functions and the collectors are recording stand-ins (tests/asm_c/test_cast.cpp).
 # usage (from ports/dreamcast): sh tests/asm_c/test_cast.sh
@@ -9,7 +10,7 @@ PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_cast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d ${TMPDIR:-build}/test_cast.XXXXXX); trap 'rm -rf $T' EXIT
 CXX="g++ -O1 -w -fno-pie -no-pie -ffp-contract=off -fno-strict-aliasing -frounding-math -Wl,-Ttext-segment=0x58000000"
-for a in 005826C0 00568BE0 0058E520 00620900 0054F760 0054D210; do
+for a in 005826C0 00568BE0 0058E520 0055C830 00620900 0054F760 0054F7E0 0054D210; do
   $PY tools/bin2asm.py $a > $T/a.cpp; MIPS2C_TRACE=0 python3 tools/mips2c.py $T/a.cpp $T/m_$a.cpp
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $T/m_$a.cpp
@@ -33,5 +34,7 @@ neg "extra tolerance" 's/PF(in)\[25\]/PF(in)[24]/'
 neg "early out" 's/if (!(t <= PF(coll)\[1\])) return 0;//'
 neg "radius" 's/k = -ra/k = ra/'
 neg "one point of b" 's/else if (s.nb == 1)/else if (s.nb == 2)/'
+neg "path below the box" 's/0.0f < v ? 0.0f : v/0.0f/'
+neg "filter" 's/if (!ok) continue;//'
 neg "second vertex list" 's/c.h\[s.na\]/c.h[1]/'
 echo "test_cast: PASS"

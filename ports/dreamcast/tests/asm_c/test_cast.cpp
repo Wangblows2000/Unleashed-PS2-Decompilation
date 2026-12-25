@@ -24,8 +24,8 @@ u8 *h_frame(unsigned n) { sp_ = (sp_ + n + 15) & ~15u; if (sp_ > sizeof stk) abo
 volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i; u32 dc_ee_sa; f32 dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4]; u32 dc_vu0_vi[32];
 void mips_bad_jump(const char *f, u32) { printf("bad jump %s\n", f); exit(1); }
 void mips_trap_insn(const char *, const char *f) { printf("trap %s\n", f); exit(1); }
-u32 func_005826C0(u32, u32, u32, u32, u32, u32, u32, u32, FF), func_00568BE0(u32, u32, u32, u32, u32, u32, u32, u32, FF), func_0058E520(u32, u32, u32, u32, u32, u32, u32, u32, FF);
-u32 __wrap_func_005826C0(u32, u32, u32, u32, u32), __wrap_func_00568BE0(u32, u32, u32, u32), __wrap_func_0058E520(u32, u32, u32);
+u32 func_005826C0(u32, u32, u32, u32, u32, u32, u32, u32, FF), func_00568BE0(u32, u32, u32, u32, u32, u32, u32, u32, FF), func_0058E520(u32, u32, u32, u32, u32, u32, u32, u32, FF), func_0055C830(u32, u32, u32, u32, u32, u32, u32, u32, FF);
+u32 __wrap_func_005826C0(u32, u32, u32, u32, u32), __wrap_func_00568BE0(u32, u32, u32, u32), __wrap_func_0058E520(u32, u32, u32), __wrap_func_0055C830(u32, u32, u32, u32, u32);
 /* stand-ins */
 u32 s_near(u32 a, u32 b, u32 in, u32 c) {   /* closest points of two bodies */
     L(1); L(M32(a)); Lm(M32(a + 8), 43); L(M32(M32(a + 8) + 172) & 0xFFFFFF); L(b); Lm(in, 5); Lm(in + 0x20, 12);
@@ -42,6 +42,19 @@ u32 s_verts(u32 o, u32 ix, u32 n, u32 d) {
     for (u32 k = 0; k < 4 * n; k++) MF(d + 4 * k) = u1();
     return 9;
 }
+u32 s_box(u32 o, u32 m, u32 b, u32, u32, u32, u32, u32, f32 g) { L(7); L(o); Lm(m, 16); L(*(u32 *)&g); for (int k = 0; k < 8; k++) MF(b + 4 * k) = u1(); return 1; }
+u32 s_keys(u32 o, u32 b, u32 arr) {   /* the keys in a box; many: an array of its own */
+    L(8); L(o); Lm(b, 8); L(M32(arr + 4)); L(M32(arr + 8)); const u32 n = rnd() % 6;
+    if (rnd() % 4 == 0) M32(arr) = LO + 0x1F00, M32(arr + 8) = 200;
+    for (u32 k = 0; k < n; k++) M32(M32(arr) + 4 * k) = rnd(); M32(arr + 4) = n; return 1;
+}
+u32 s_cont(u32 o, u32 key, u32 buf) {   /* container of b's shape / child of the container */
+    if (o != LO + 0x7A0) { L(9); L(o); return LO + 0x7A0; }
+    L(10); L(key); M32(buf + 0xC) = rnd() % 32; M32(buf + 0x1FC) = rnd(); return buf;
+}
+u32 s_flt(u32 r, u32 o, u32 in, u32 a, u32 b, u32 c, u32 key) { L(11); L(o); L(in); L(a); L(b); L(c); L(key); *(u8 *)PT(r) = rnd() % 3 ? 1 + rnd() % 255 : 0; return 1; }
+u32 s_pair(u32 a, u32 b, u32 in, u32 c, u32 st) { L(12); L(a); L(M32(M32(b) + 0xC)); L(M32(b + 4)); L(M32(b + 8)); L(M32(b + 12)); L(in); L(c); L(st); nhit++; return 1; }
+u32 func_00552AF0(u32 a, u32 p, u32 n, u32 t) { L(13); L(a); L(p); L(n); L(t); return 1; }
 static u32 tri(int w, u32 c, u32 a, u32 b, u32 m) {
     L(4 + w); L(a); L(b); Lm(m, 16);
     const int na = 1 + rnd() % 3, nb = 1 + rnd() % 3; ntri[na == 1 ? 0 : nb == 1 ? 1 : 2]++;
@@ -57,7 +70,7 @@ u32 func_0061EFE0(u32 s, u32 a, u32 b, u32 m, u32 o) {
     if (rnd() % 4 == 0) M32(s) = M32(s + 4) = 1 + rnd() % 2;
     return rnd() % 8 ? 0 : 4;
 }
-void *mips_resolve(u32 a) { switch (a) { case 0x1001: return (void *)s_near; case 0x1002: return (void *)s_add; case 0x1003: return (void *)s_verts; } printf("resolve %#x\n", a); exit(1); }
+void *mips_resolve(u32 a) { switch (a) { case 0x1001: return (void *)s_near; case 0x1002: return (void *)s_add; case 0x1003: return (void *)s_verts; case 0x1004: return (void *)s_box; case 0x1005: return (void *)s_keys; case 0x1006: return (void *)s_cont; case 0x1007: return (void *)s_flt; case 0x1008: return (void *)s_pair; } printf("resolve %#x\n", a); exit(1); }
 void *mips_resolve_w(u32 a, u32, u32, u32) { return mips_resolve(a); }
 }
 int main() {
@@ -66,10 +79,10 @@ int main() {
     fesetround(FE_TOWARDZERO);
     const u32 A = LO + 0x100, B = LO + 0x140, IN = LO + 0x200, CO = LO + 0x300, ST = LO + 0x340, CFG = LO + 0x380, SA = LO + 0x400, SB = LO + 0x480,
               MA = LO + 0x500, MB = LO + 0x600, VT = LO + 0x700, MON = LO + 0x7C0, DI = LO + 0x800, OUT = LO + 0x2000, ME = LO + 0x2100, VX = LO + 0x2200, TR = LO + 0x3000;
-    static u8 in0[0x4000], o[2][0x4000]; long bad[3] = {}; const int N = 150000;
+    static u8 in0[0x4000], o[2][0x4000]; long bad[4] = {}; const int N = 200000;
     for (int it = 0; it < N; it++) {
         seed = (u32)it * 2654435761u | 1; for (int k = 0; k < 6; k++) rnd();
-        const int k = it % 3;
+        const int k = it % 4;
         for (u32 a = LO; a < LO + (k == 2 ? 0x4000 : 0x800); a += 4) MF(a) = u1();
         M32(0x872F68) = MON; M32(MON + 4) = M32(MON + 0xC) = 0x1234;
         M32(A) = SA; M32(A + 8) = MA; M32(B) = SB; M32(B + 8) = MB; M32(SA) = M32(SB) = M32(CO) = M32(ST) = VT;
@@ -81,6 +94,11 @@ int main() {
             for (u32 a = DI; a < DI + 0x1200; a += 4) M32(a) = 0xDEAD;
             const u32 r = rnd() % 60; *(u8 *)PT(DI + 416 + 32 * M32(SA + 0xC) + M32(SB + 0xC)) = r; M32(DI + 2472 + 20 * r) = 0x1001;
         }
+        if (k == 3) {
+            M32(VT + 8) = 0x1007; M32(VT + 0x1C) = 0x1006; M32(VT + 0x24) = 0x1004; M32(VT + 0x30) = 0x1005; M32(LO + 0x7A0) = VT; M32(0x872F58) = 0x5678;
+            M32(IN + 8) = LO + 0x7A4; M32(LO + 0x7A4) = VT; if (rnd() % 4 == 0) M32(IN + 0x50 + 4 * (rnd() % 3)) = 0;
+            for (int j = 0; j < 32; j++) *(u8 *)PT(DI + 416 + 32 * M32(SA + 0xC) + j) = j; for (int j = 0; j < 32; j++) M32(DI + 2476 + 20 * j) = 0x1008;
+        }
         const u32 st = rnd() % 3 ? ST : 0, ix = rnd() % 64;
         if (k == 2) { M32(ME + 0x18) = VX; M32(ME + 0x24) = TR; for (int j = 0; j < 3; j++) M32(TR + 16 * ix + 4 * j) = rnd() % 200; }
         memcpy(in0, PT(LO), sizeof in0); u32 r[2] = {}; const u32 s2 = seed; int n[2];
@@ -88,6 +106,7 @@ int main() {
             memcpy(PT(LO), in0, sizeof in0); seed = s2; nl = 0; sp_ = 0; steps = 0;
             if (k == 0) cur ? __wrap_func_005826C0(A, B, IN, CO, st) : func_005826C0(A, B, IN, CO, st, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             else if (k == 1) cur ? __wrap_func_00568BE0(A, B, IN, CO) : func_00568BE0(A, B, IN, CO, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            else if (k == 3) cur ? __wrap_func_0055C830(A, B, IN, CO, st) : func_0055C830(A, B, IN, CO, st, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             else r[cur] = cur ? __wrap_func_0058E520(ME, ix, OUT) : func_0058E520(ME, ix, OUT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             memcpy(o[cur], PT(LO), sizeof in0); n[cur] = nl;
         }
@@ -96,6 +115,6 @@ int main() {
             printf("MISMATCH %d case %d: log %d / %d words, first at %d: %08x %08x\n", it, k, n[0], n[1], j, lg[0][j], lg[1][j]);
         }
     }
-    printf("test_cast: %d checks each (%ld later steps, %ld contacts, points %ld / %ld / %ld), mismatches: cast %ld, triangle %ld, mesh %ld\n", N / 3, nstep, nhit, ntri[0], ntri[1], ntri[2], bad[0], bad[1], bad[2]);
-    return bad[0] || bad[1] || bad[2];
+    printf("test_cast: %d checks each (%ld later steps, %ld contacts, points %ld / %ld / %ld), mismatches: cast %ld, triangle %ld, mesh %ld, children %ld\n", N / 4, nstep, nhit, ntri[0], ntri[1], ntri[2], bad[0], bad[1], bad[2], bad[3]);
+    return bad[0] || bad[1] || bad[2] || bad[3];
 }
