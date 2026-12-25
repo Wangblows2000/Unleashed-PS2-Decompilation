@@ -14,7 +14,7 @@ static __attribute__((noinline)) s32 single(u32 p) {
     return n;
 }
 extern "C" void func_00620D10(u32 s, u32 sa, u32 sb, u32 mat) {   /* argmask: 4 0 0 - */
-    struct { f32 e[2][4]; f32 plane[4]; f32 d[4][4]; } w __attribute__((aligned(16)));
+    struct { f32 e[2][4]; f32 plane[12]; f32 d[4][4]; } w __attribute__((aligned(16)));
     const s32 na = (s32)U32(s), nb = (s32)U32(s + 4); const u32 A = s + 0x20, B = s + 0xA0, E = s + 0xE0; u32 n = 4;
     if (nb >= 3) {
         if (nb >= 4) set(A + 0x30, A);
