@@ -9,7 +9,6 @@
 #include <math.h>
 
 void *mips_resolve(uint32_t);
-uint32_t func_00552AF0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_00630FE0(uint32_t, uint32_t, uint32_t, uint32_t);
 typedef uint32_t __attribute__((may_alias)) kc_w;
 typedef uint32_t (*kc_fn)(uint32_t, uint32_t, uint32_t, uint32_t);
@@ -167,8 +166,8 @@ uint32_t __wrap_func_00594AF0(uint32_t s_, uint32_t m_, uint32_t box, float tol)
 }
 
 /* Box queries on a MOPP tree. Code: +0x10 offset, +0x1C scale, +0x20 bytes. 0x631CE0 (machine, code, box, array): the box in
- * the tree's units, then the walk 0x630FE0. 0x592350 (tree shape, box, array) and 0x5924C0 (tree shape, box, keys, room; gives
- * their number): the box is cut to the tree's own first. */
+ * the tree's units, then the walk 0x630FE0. 0x592350 (tree shape, box, array): the box is cut to
+ * the tree's own first (its twin 0x5924C0: src/game/asm_c/hk_moppbox_005924C0.cpp). */
 uint32_t __wrap_func_00631CE0(uint32_t vm, uint32_t code, uint32_t box, uint32_t arr) {
     KC_BUF int32_t q[14] __attribute__((aligned(16)));
     int32_t *v = (int32_t *)(uintptr_t)vm;
@@ -185,7 +184,8 @@ uint32_t __wrap_func_00631CE0(uint32_t vm, uint32_t code, uint32_t box, uint32_t
     v[13] = *(const uint8_t *)(uintptr_t)bytes == 13 ? -1 : 0;
     return func_00630FE0(vm, A32(q), bytes, 0);
 }
-static __attribute__((noinline)) uint32_t kc_tree(const float *c, const float *b, uint32_t code, uint32_t arr) {
+uint32_t __wrap_func_00592350(uint32_t s, uint32_t box, uint32_t arr) {
+    const float *c = PF(s + 0x20), *b = PF(box);
     KC_BUF int32_t vm[16] __attribute__((aligned(16)));
     KC_BUF float cut[8] __attribute__((aligned(16)));
     const float e = kc_div(16777216.0f, c[3]);
@@ -194,19 +194,7 @@ static __attribute__((noinline)) uint32_t kc_tree(const float *c, const float *b
         cut[i] = lo <= l ? l : lo;
         cut[4 + i] = hi < h ? hi : h;
     }
-    return __wrap_func_00631CE0(A32(vm), code, A32(cut), arr);
-}
-uint32_t __wrap_func_00592350(uint32_t s, uint32_t box, uint32_t arr) { return kc_tree(PF(s + 0x20), PF(box), W(s + 0x10), arr); }
-uint32_t __wrap_func_005924C0(uint32_t s, uint32_t box, uint32_t keys, uint32_t room) {
-    KC_BUF uint32_t code[12] __attribute__((aligned(16)));
-    KC_BUF volatile uint32_t arr[3];
-    kc_words(code + 4, s + 0x20, 4);
-    code[8] = W(s + 0x14); code[9] = code[10] = W(s + 0x18);
-    arr[0] = keys; arr[1] = 0; arr[2] = room | 0x80000000u;
-    kc_tree(PF(s + 0x20), PF(box), A32(code), A32(arr));
-    const uint32_t n = arr[1], cap = arr[2];
-    if (!(cap & 0x80000000u)) func_00552AF0(W(0x00872F58u), arr[0], (cap & 0x3FFFFFFFu) << 2, 22);
-    return n;
+    return __wrap_func_00631CE0(A32(vm), W(s + 0x10), A32(cut), arr);
 }
 
 /* Phantom of the player's proxy: +0x80 / +0x84 listeners, +0x150 / +0x154 the bodies in its box (agent, body). 0x5D97D0 (phantom, body): a body has left the box; 0x5DAAB0 (-, pair): tells the phantoms of a pair. */
