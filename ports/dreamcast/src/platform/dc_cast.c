@@ -153,17 +153,6 @@ uint32_t __wrap_func_00595A50(uint32_t s_, uint32_t m_, uint32_t box, float tol)
     return 0;
 }
 
-/* 0x594AF0 (box shape, matrix, box, tolerance): the box around a turned box */
-uint32_t __wrap_func_00594AF0(uint32_t s_, uint32_t m_, uint32_t box, float tol) {
-    const float *h = PF(s_ + 0x20), *m = PF(m_), r = tol + PF(s_)[4], x = h[0], y = h[1], z = h[2];
-    float *o = (float *)(uintptr_t)box;
-    for (int i = 0; i < 4; i++, m++, o++) {
-        const float e = (fabsf(x * m[0]) + fabsf(y * m[4])) + (fabsf(z * m[8]) + r), t = m[12];
-        o[0] = -e + t;
-        o[4] = e + t;
-    }
-    return 0;
-}
 
 /* Box queries on a MOPP tree. Code: +0x10 offset, +0x1C scale, +0x20 bytes. 0x631CE0 (machine, code, box, array): the box in
  * the tree's units, then the walk 0x630FE0. 0x592350 (tree shape, box, array): the box is cut to

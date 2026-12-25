@@ -26,7 +26,7 @@ void mips_bad_jump(const char *f, u32) { printf("bad jump %s\n", f); exit(1); }
 void mips_trap_insn(const char *, const char *f) { printf("trap %s\n", f); exit(1); }
 u32 func_005826C0(u32, u32, u32, u32, u32, u32, u32, u32, FF);
 u32 func_0054A410(u32, u32, u32, u32, u32, u32, u32, u32, FF), func_0054A4D0(u32), func_0059AF10(u32, u32, u32, u32), func_00595A50(u32, u32, u32, f32);
-u32 func_00594AF0(u32, u32, u32, f32), __wrap_func_00594AF0(u32, u32, u32, f32), __wrap_func_00631CE0(u32, u32, u32, u32), __wrap_func_00592350(u32, u32, u32);
+u32 __wrap_func_00631CE0(u32, u32, u32, u32), __wrap_func_00592350(u32, u32, u32);
 u32 func_005D97D0(u32, u32, u32, u32, u32, u32, u32, u32, FF), func_005DAAB0(u32, u32, u32, u32, u32, u32, u32, u32, FF);
 u32 __wrap_func_005D97D0(u32, u32), __wrap_func_005DAAB0(u32, u32);
 u32 func_00631CE0(u32, u32, u32, u32, u32, u32, u32, u32, FF), func_00592350(u32, u32, u32, u32, u32, u32, u32, u32, FF);
@@ -105,7 +105,6 @@ int main() {
             else if (k == 5) {
                 L(cur ? __wrap_func_00631CE0(OUT, SA, MA, LO + 0x20) : func_00631CE0(OUT, SA, MA, LO + 0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
                 L(cur ? __wrap_func_00592350(SB, MA, LO + 0x20) : func_00592350(SB, MA, LO + 0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
-                cur ? __wrap_func_00594AF0(SA, MB, OUT + 0x40, tol) : func_00594AF0(SA, MB, OUT + 0x40, tol);
             }
             else if (k == 4) {
                 if (it % 2) cur ? __wrap_func_0054A410(LO + 0x20) : func_0054A410(LO + 0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); else cur ? __wrap_func_0054A4D0(LO + 0x20) : func_0054A4D0(LO + 0x20);
