@@ -17,6 +17,7 @@ typedef uint32_t u32; typedef uint16_t u16; typedef uint8_t u8; typedef float f3
 #define LO 0x00870000u
 #define SZ 0x00080000u
 #define RUN 0x00872C68u
+#define M8(a) (*(u8 *)(uintptr_t)(a))
 #define VT_BASE 0x00880000u
 #define VT_OTHER 0x00880040u
 #define VT_OWN 0x00880080u
@@ -55,6 +56,15 @@ static void act(u32 n) {   /* what a draw call may do to the lists; the same in 
 extern "C" {
 static u32 v_member(FA) { L(0x11); L(M32(RUN)); L(a0); L(a1); act(a1); return a0 ^ 0x5555; }     /* (owner->*pmf)(displayer) */
 static u32 v_member2(FA) { L(0x22); L(M32(RUN)); L(a0); L(a1); act(a1); return a0; }
+static long idle[2], drawn[2];
+/* a stage chip's draws: what 0x113570 / 0x113790 (near = 0) and 0x113900 (1) do first */
+static u32 v_chip(u32 c, u32 d, u32 near) {
+    const u8 *b = (const u8 *)(uintptr_t)c;
+    if (!b[0x28] || (b[0x2E] == 1 && (int32_t)M32(c + 0x40) >= 0) != (int)near) { idle[pass_]++; return 0; }
+    drawn[pass_]++; L(0x44 + near); L(M32(RUN)); L(c); L(d); L(dc_nncull_chip * pass_ == c * pass_); act(d); return 0;
+}
+static u32 v_chip0(FA) { return v_chip(a0, a1, 0); }
+static u32 v_chip1(FA) { return v_chip(a0, a1, 1); }
 static u32 v_other(FA) { L(0x33); L(M32(RUN)); L(a0); act(a0); return a0; }                   /* v1 of another class */
 u32 DisplayerBase_vfunc01(u32);
 static long base_calls[2];   /* DisplayerBase's v1 reached through a resolved call: none in the native walk */
@@ -64,6 +74,7 @@ void *mips_resolve(u32 a) {
     switch (a) {
     case 0x000D28B0: return (void *)v_base; case 0x00100011: return (void *)v_member;
     case 0x00100022: return (void *)v_member2; case 0x00100033: return (void *)v_other;
+    case 0x00113570: case 0x00113790: return (void *)v_chip0; case 0x00113900: return (void *)v_chip1;
     }
     printf("test_displist: computed call to %08x\n", a); abort();
 }
@@ -92,6 +103,11 @@ int main(void) {
             else { M32(n + 0x20) = rnd() & 1 ? 0x10 : 0x14; M32(n + 0x24) = 0x1C; }
             M16(o + 4) = rnd() % 5 == 0 ? rnd() & 0xFFFF : rnd() & 0xFFEE;
             M32(o + 0x1C) = VT_OWN; M32(o + 0x3C) = VT_OWN;
+            if (rnd() % 3 == 0) {   /* a chip */
+                static const u32 fn[4] = {0x00113570, 0x00113790, 0x00113900, 0x00100011};
+                M32(o + 0x1C) = 0x0084B070u; M8(o + 0x28) = rnd() & 1; M8(o + 0x2E) = rnd() % 3; M32(o + 0x40) = rnd() & 1 ? 5 : 0xFFFFFFFFu;
+                M32(n + 0x1C) = 0; M32(n + 0x20) = 0xFFFFFFFFu; M32(n + 0x24) = fn[rnd() & 3];
+            }
         }
         u32 i = 0;
         for (u32 l = 0; l < 4; l++) {   /* four lists of up to 10 nodes */
@@ -110,7 +126,7 @@ int main(void) {
         calls += nl[0];
         if ((nl[0] != nl[1] || memcmp(lg[0], lg[1], nl[0] * 4) || memcmp(s1, (void *)(uintptr_t)LO, SZ)) && bad++ < 5) printf("test_displist: seed %u DIFFERENT (log %u / %u)\n", seed, nl[0], nl[1]);
     }
-    if (base_calls[1] || base_calls[0] < 1000) bad++;
-    printf("test_displist: 20000 list sets, %ld log words, DisplayerBase v1 calls %ld -> %ld, %ld different: %s\n", calls, base_calls[0], base_calls[1], bad, bad ? "FAIL" : "PASS");
+    if (base_calls[1] || base_calls[0] < 1000 || idle[1] || idle[0] < 1000 || drawn[0] < 1000) bad++;   /* no idle chip is called */
+    printf("test_displist: 20000 list sets, %ld log words, DisplayerBase v1 calls %ld -> %ld, %ld different (chip draws %ld, idle %ld -> %ld): %s\n", calls, base_calls[0], base_calls[1], bad, drawn[0], idle[0], idle[1], bad ? "FAIL" : "PASS");
     return bad != 0;
 }
