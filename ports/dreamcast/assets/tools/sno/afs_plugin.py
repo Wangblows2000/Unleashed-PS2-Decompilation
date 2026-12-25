@@ -124,7 +124,7 @@ def lit(p, c, t, fmt):
         o += [u, p[12 * i:12 * i + 12], n, bytes(2)]
     return b''.join(o)
 
-UMAX = 256                                         # vertices worked out per part (dc_nnmesh.h DC_NM1_UMAX)
+UMAX = 128                                         # vertices worked out per part (dc_nnmesh.h DC_NM1_UMAX)
 def parts(st, free):
     """strips (lists of (what is worked out, uv)) -> [batches] a part: strips stitched while they fit, a part's different vertices at most UMAX.
     free: the strips in another order, each next one the strip that brings the fewest new vertices (0.5: and finishes the most)"""
@@ -349,4 +349,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v12', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v13', convert)}

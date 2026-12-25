@@ -1412,12 +1412,14 @@ static int nm_two(const uint32_t s, const uint32_t one) {
     const uint32_t f = prog_at(2), k = one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2, u = sd_rn[s] == (k | DC_STRIP_TWO);
     return (u || sd_rn[s] == (k | DC_STRIP_ENV)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == part1[u][one != 0];
 }
+uint32_t dc_skin_mesh;
 static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     const uint32_t one = h->fmt & DC_NM1_BONE1, color = h->fmt & DC_NM1_TA;
     const uint32_t plain = color ? one ? DC_STRIP_SKINC1 : DC_STRIP_SKINC2 : one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2;
     const dc_nm1_part_t *p = (const dc_nm1_part_t *)(h + 1);
     uint32_t ask;
+    dc_skin_mesh = 0;
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     for (uint32_t np = w[5]; np; np--, p = (const dc_nm1_part_t *)((const uint32_t *)p + p->words)) {
     const uint32_t *const ns = (const uint32_t *)(p + 1), nb = p->nb;
@@ -1429,7 +1431,7 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
         if (ask & (uint32_t)(m.fn != 0) && ((sd_rn[s] & ~(uint32_t)DC_STRIP_SKNC) == plain || (!color && nm_two(s, one))) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
             const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
             uint32_t c = 0;
-            if ((dc_vu1_tail != 0) & !sd_tb[s]) tail_run();
+            if ((dc_vu1_tail != 0) & !sd_tb[s]) { tail_run(); dc_skin_mesh = 0; }
             const uint32_t fp = sd_fpscr();
             dc_vu1_cur_prog = (uint16_t)s;
             if (tb[0] == top && fp == (fp | 1u | (1u << 18)) && (c = dc_skin_run(&dc_vu1, sd_rn[s], ns + i, nb - i, w[4], r, tb, p))) {
@@ -1444,7 +1446,7 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
                 continue;
             }
         }
-        ask = 1;
+        ask = 1; dc_skin_mesh = 0;
         for (uint32_t n = ns[i] >> 26, st = ns[i] & 0x3FFFFFFu, j = 0, e; j < n; j = e, st &= st - 1) {
             e = st ? (uint32_t)__builtin_ctz(st) : n;
             nm_skin_codes(p, r, e - j, one, color, x);

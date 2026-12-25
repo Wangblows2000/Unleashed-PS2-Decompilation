@@ -2071,7 +2071,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   Tests: `nm1_check.py`, `uv16_test.py` (the programs' output before and after).
 - Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31; hw-skin2 2026-12-24): a vertex that several strips have (position, normal, bones, weight; the uv is not asked) is in
   the packet once: 39 % of the strips' vertices on five models (Sonic, Sonic the Werehog, Chip, Dark Gaia, a boy), 40-44 % with the parts below. `dc_nnmesh.h` DC_NM1_SKIN: parts of
-  up to 256 vertices, those of one bone together, then those of two; the strips are 6 bytes a vertex {24 x number, s16 uv / 2048}. The converter (`afs_plugin.py parts`) puts a mesh's
+  up to 128 vertices (256 kept 6 % fewer, but their entries, lights and records then push each other out of the cache), those of one bone together, then those of two; the strips are 6 bytes a vertex {24 x number, s16 uv / 2048}. The converter (`afs_plugin.py parts`) puts a mesh's
   strips in the order that reuses most (in the file's order a part of 256 has 60 %); a mesh whose material blends keeps its order. Those five models' packets: 859 -> 484 KB.
   `skin_run` / `skin_two`: `u_pos`, `u_nrm`, `dc_skin_cu` work the part out into U (24 bytes a vertex), one matrix load a run (two for two bones), `dc_skin_e` copies the strips' entries from it.
   Range tests are in `dc_skin_p1` / `_p2` (one FIPR a vertex); a part with a vertex that may lie outside gets the test batch by batch. 1 / w is FSRRA(w) ^ 2 as in `dc_strip_f`.

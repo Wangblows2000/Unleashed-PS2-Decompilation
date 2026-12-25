@@ -787,31 +787,50 @@ void dc_skin_na(const int16_t *nrm, float *l, uint32_t n);
 void dc_skin_nb(const int16_t *nrm, float *l, uint32_t n, const float *w1);
 void dc_skin_nl(float *l, uint32_t n);
 void dc_skin_e(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
+void dc_skin_e2(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, int32_t w);
 void dc_skin_cu(const float *C, const float *l, uint32_t *u, uint32_t n, uint32_t or_);
-#define XF(x, y, z, w) __asm__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w))
-/* bone matrices (VU columns, lane 3 free): out[b] = m bone[b]; unit = 1: its 3 x 3 part without its scale, the fourth column m's.  0 = a bone that scales unevenly */
+/* bone matrices (VU columns, lane 3 free): out[b] = m bone[b], 64 bytes each at a line's start (all written: MOVCA.L); unit = 1: its 3 x 3 part without its scale, the fourth
+ * column m's.  0 = a bone that scales unevenly */
+#define COL3(a, b, c, w, one, sc) "fmov.s @%0+," a "\n fmov.s @%0+," b "\n fmov.s @%0+," c "\n add #4,%0\n " sc "fldi" one " " w "\n"
+#define UP4(a, b, c, w) "add #16,%1\n fmov.s " w ",@-%1\n fmov.s " c ",@-%1\n fmov.s " b ",@-%1\n fmov.s " a ",@-%1\n add #16,%1\n"
 NI uint32_t bones(const float *const m, const float *b, float *o, uint32_t set, const int unit) {
     uint32_t ok = 1;
     dc_strip_xm(m);
     for (; set; set >>= 1, b += 16, o += 16) {
         if (!(set & 1)) continue;
-        float s = 1.0f;
+        const float *p = b; float *q = o;
         if (unit) {
-            const float a = (b[0] * b[0] + b[1] * b[1]) + b[2] * b[2], c = (b[4] * b[4] + b[5] * b[5]) + b[6] * b[6], e = (b[8] * b[8] + b[9] * b[9]) + b[10] * b[10];
-            const float f = (b[0] * b[4] + b[1] * b[5]) + b[2] * b[6], g = (b[0] * b[8] + b[1] * b[9]) + b[2] * b[10], h = (b[4] * b[8] + b[5] * b[9]) + b[6] * b[10];
+            register float a __asm__("fr3"), c __asm__("fr7"), e __asm__("fr11"); float f, g, h;   /* (read before anything else may want them) */
+            __asm__("fmov.s @%0+,fr0\n fmov.s @%0+,fr1\n fmov.s @%0+,fr2\n add #4,%0\n fldi0 fr3\n fmov.s @%0+,fr4\n fmov.s @%0+,fr5\n fmov.s @%0+,fr6\n add #4,%0\n fldi0 fr7\n"
+                    " fmov.s @%0+,fr8\n fmov.s @%0+,fr9\n fmov.s @%0,fr10\n fldi0 fr11\n"
+                    " fipr fv4,fv0\n fmov fr3,%4\n fldi0 fr3\n fipr fv8,fv0\n fipr fv8,fv4\n fmov fr3,%5\n fldi0 fr3\n fmov fr7,%6\n fldi0 fr7\n"
+                    " fipr fv8,fv8\n fipr fv0,fv0\n fipr fv4,fv4\n"
+                    : "+r"(p), "=f"(a), "=f"(c), "=f"(e), "=&f"(f), "=&f"(g), "=&f"(h) : "m"(*(const float (*)[16])b) : "fr0", "fr1", "fr2", "fr4", "fr5", "fr6", "fr8", "fr9", "fr10");
             const float t = 4.0e-3f * a;
-            ok &= (fabsf(a - c) < t) & (fabsf(a - e) < t) & (fabsf(f) < t) & (fabsf(g) < t) & (fabsf(h) < t);
-            s = 1.0f / root(a);
-        }
-        for (int j = 0; j < 4; j++) {
-            register float x __asm__("fr0") = b[4 * j], y __asm__("fr1") = b[4 * j + 1], z __asm__("fr2") = b[4 * j + 2], w __asm__("fr3") = j == 3 ? 1.0f : 0.0f;
-            if (unit) { if (j == 3) x = y = z = 0.0f; else { x *= s; y *= s; z *= s; } }
-            XF(x, y, z, w);
-            o[4 * j] = x; o[4 * j + 1] = y; o[4 * j + 2] = z; o[4 * j + 3] = w;
-        }
+            float s = a;
+            ok &= (fabsf(s - c) < t) & (fabsf(s - e) < t) & (fabsf(f) < t) & (fabsf(g) < t) & (fabsf(h) < t);
+            __asm__("fsrra %0" : "+f"(s));
+            p = b;
+            __asm__("movca.l %3,@%1\n"
+                    COL3("fr0", "fr1", "fr2", "fr3", "0", "fmul %2,fr0\n fmul %2,fr1\n fmul %2,fr2\n ") "ftrv xmtrx,fv0\n"
+                    COL3("fr4", "fr5", "fr6", "fr7", "0", "fmul %2,fr4\n fmul %2,fr5\n fmul %2,fr6\n ") "ftrv xmtrx,fv4\n"
+                    COL3("fr8", "fr9", "fr10", "fr11", "0", "fmul %2,fr8\n fmul %2,fr9\n fmul %2,fr10\n ") UP4("fr0", "fr1", "fr2", "fr3") "ftrv xmtrx,fv8\n" UP4("fr4", "fr5", "fr6", "fr7")
+                    "movca.l %3,@%1\n" UP4("fr8", "fr9", "fr10", "fr11")
+                    : "+r"(p), "+r"(q) : "f"(s), "z"(0) : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11", "memory");
+            q[0] = m[12]; q[1] = m[13]; q[2] = m[14]; q[3] = m[15];
+        } else
+            __asm__("movca.l %2,@%1\n"
+                    COL3("fr0", "fr1", "fr2", "fr3", "0", "") "ftrv xmtrx,fv0\n"
+                    COL3("fr4", "fr5", "fr6", "fr7", "0", "") "ftrv xmtrx,fv4\n"
+                    COL3("fr8", "fr9", "fr10", "fr11", "0", "") UP4("fr0", "fr1", "fr2", "fr3") "ftrv xmtrx,fv8\n"
+                    COL3("fr0", "fr1", "fr2", "fr3", "1", "") UP4("fr4", "fr5", "fr6", "fr7") "ftrv xmtrx,fv0\n"
+                    "movca.l %2,@%1\n" UP4("fr8", "fr9", "fr10", "fr11") UP4("fr0", "fr1", "fr2", "fr3")
+                    : "+r"(p), "+r"(q) : "z"(0) : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11", "memory");
     }
     return ok;
 }
+#undef COL3
+#undef UP4
 /* the second layer: E (n, 1) of the unit normals n for dc_skin_n, which gives 2 max(x, 0): lifted above 0, B takes it off again.  0 = a bone that scales unevenly */
 static struct { float E[16], L[16], b[16 * 28], up[2]; } SE __attribute__((aligned(32)));
 NI uint32_t env_rows(const dc_vu1_t *v, const float *const rb, const uint32_t set) {
@@ -833,6 +852,7 @@ NI uint32_t env_rows(const dc_vu1_t *v, const float *const rb, const uint32_t se
 /* scratch of skin_run and skin_two: bone matrices for positions and normals, lights.  skin_two finds its own there when `kept` says so */
 static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), nl[3 * (DC_NM1_UMAX + 2)] __attribute__((aligned(32)));
 static uint32_t kept;
+static float mbM[16]; static uint32_t lbok;                         /* skin_run's: the matrix mb was made with, what bones said of lb (dc_skin_mesh = 1: both the open mesh's) */
 /* A skinned batch across the near plane or with a vertex past the GS range.  The programs' init turns the library's clipping off (mem[221].x = 0): it draws the
  * triangles with all three vertices in front of the near plane and inside its window whole and drops every other one; so do these.  Not inline: the loops share the code cache */
 #define COLD static __attribute__((noinline, cold))
@@ -879,11 +899,10 @@ COLD uint32_t skin_keep(uint32_t *const o, uint32_t dr, const uint32_t starts, u
     *ss = s | 1u << m;
     return m;
 }
-/* the part in work: its vertices once, as entries {command word, x, y, 1 / w, colour, fog}, which the strips' entries are copied from; U2: the second layer's (colour), ue: its uv from normals.
+/* the part in work: its vertices once, as entries {command word, x, y, 1 / w, colour, fog}, which the strips' entries are copied from; U2: the second layer's (the colour; with an environment map only {-, -, u, v, colour, fog}).
  * Slices of one skin_all find them there when they are of the same part and state (uk) */
 #define UW 6u
 static uint32_t U[UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32))), U2[UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32)));
-static float ue[2 * DC_NM1_UMAX];
 static const dc_nm1_part_t *part;
 typedef struct { float M[16]; dc_strip_k_t k; float qm, qc; uint32_t two, co; } ukey_t;
 static ukey_t uk;
@@ -899,7 +918,7 @@ NI uint32_t u_same(const ukey_t *const k) {
 NI uint32_t u_pos(const dc_skin_k_t *const K, const dc_nm1_sk_t *r) {
     uint32_t *u = U, good = 0;
     const dc_nm1_run_t *q = dc_nm1_runs(part), *const e = q + part->nr;
-    if (!U[0]) for (uint32_t i = 0; i < DC_NM1_UMAX; i++) U[UW * i] = U2[UW * i] = 0xE0000000u;
+    if (!U[0]) for (uint32_t i = 0; i < DC_NM1_UMAX; i++) U[UW * i] = 0xE0000000u;
     for (; q < e; q++) {
         const uint32_t n = q->n;
         dc_strip_xm(mb + 16 * q->a);
@@ -929,17 +948,18 @@ NI void u_nrm(const dc_nm1_sk_t *r, const float *const m, const float *const rb,
 }
 /* the part's 1 / w range (S.M's units) into ur2; 1: one is not in front, or a vertex lies beyond the GS range */
 static float ur2[2];
-NI uint32_t u_range(void) {
-    const f32a *q = (const f32a *)U + 1, *const e = q + UW * part->nu;
-    float a = q[2], b = a, m = 0.0f;
-    for (; q < e; q += UW) {
-        const float x = fabsf(q[0]), y = fabsf(q[1]), z = q[2];
-        if (!(x <= 2048.0f) | !(y <= 2048.0f) | !(z > 0.0f)) m = 1.0f;
-        if (z < a) a = z;
-        if (z > b) b = z;
-    }
-    ur2[0] = a; ur2[1] = b;
-    return m != 0.0f;
+NI uint32_t u_range(void) {             /* (as words: a positive float's order is its word's; not a number is above every bound) */
+    const u32a *q = (const u32a *)U + 1, *const e = q + UW * part->nu;
+    int32_t a = (int32_t)q[2], b = a; uint32_t m = 0;
+    do {
+        const uint32_t x = q[0], y = q[1]; const int32_t z = (int32_t)q[2];
+        q += UW;
+        m |= (0x45000000u - (x & 0x7FFFFFFFu)) | (0x45000000u - (y & 0x7FFFFFFFu)) | (uint32_t)(z - 1);
+        if (__builtin_expect(z < a, 0)) a = z;
+        if (__builtin_expect(z > b, 0)) b = z;
+    } while (q < e);
+    memcpy(&ur2[0], &a, 4); memcpy(&ur2[1], &b, 4);
+    return m >> 31;
 }
 AI void u_window(dc_skin_k_t *const K, const float a, const float b) {
     K->qm = (a + b) * (0.5f * S.zf); K->qc = b > a ? 2000.0f / ((b - a) * (0.5f * S.zf)) : 3.0e38f;   /* (nothing known: every vertex is outside) */
@@ -990,22 +1010,30 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     const dc_nm1_sk_t *const ur = dc_nm1_verts(part, col);
     const uint16_t *const az = (const uint16_t *)(dc_nm1_runs(part) + part->nr) + (ns - (const uint32_t *)(part + 1));   /* col: the batches' alpha */
     kept = 0;
+    const uint32_t old = dc_skin_mesh & 1;                        /* the part before was this mesh's: its bones */
+    dc_skin_mesh = 0;
     {
         ukey_t y;
         u_window(&K, ql > lo ? ql : lo, qh < far ? qh : far);
         for (int i = 0; i < 16; i++) y.M[i] = S.M[i];
         y.k = S.k; y.qm = K.qm; y.qc = K.qc; y.two = 0; y.co = co;
         if (!u_same(&y)) {
-            bones(S.M, rb, mb, set, 0);
+            uint32_t d = old ^ 1;
+            for (int i = 0; i < 16; i++) d |= fu(mbM[i]) ^ fu(S.M[i]);
+            if (d) { bones(S.M, rb, mb, set, 0); memcpy(mbM, S.M, sizeof mbM); }
             ubad = u_pos(&K, ur);
             if (col) for (uint32_t i = 0, cm = S.k.cm, cc = S.k.co; i < part->nu; i++) U[UW * i + 4] = (dc_nm1_sk_col(ur + i) & cm) | cc;
             else {
-                float L[16] __attribute__((aligned(8)));
-                for (int i = 0; i < 16; i++) L[i] = i < 12 ? SL.L[i] * (1.0f / 32767.0f) : SL.L[i];
-                u_nrm(ur, bones(L, rb, lb, set, 1) ? lb : NULL, rb, SL.L);
+                if (!old) {
+                    float L[16] __attribute__((aligned(8)));
+                    for (int i = 0; i < 16; i++) L[i] = i < 12 ? SL.L[i] * (1.0f / 32767.0f) : SL.L[i];
+                    lbok = bones(L, rb, lb, set, 1);
+                }
+                u_nrm(ur, lbok ? lb : NULL, rb, SL.L);
                 dc_skin_cu(SL.C, nl, U, part->nu, co);
             }
-        }
+            dc_skin_mesh = 1;
+        } else dc_skin_mesh = old;
     }
     uint32_t chk = ubad;                                          /* 0: every vertex lies inside: no batch is looked at; else 1 / w outside the window only: one question for the part */
     const uint32_t all = chk && !u_range() && ur2[0] * S.zi > lo && ur2[1] * S.zi < hi;
@@ -1103,8 +1131,8 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     /* the second layer's colour matrix, uv matrix, alpha; which bones scale evenly.  kept: the last slice of the same mesh made these, S, SL, SE.b, mb and lb (skin_all: nothing came between) */
     static float C2[16] __attribute__((aligned(32))), M2[6], win[5];
     static uint32_t a2, even;
-    const uint32_t had = kept;
-    kept = 0;
+    const uint32_t had = kept | dc_skin_mesh >> 1;                /* (2: the part before was this mesh's) */
+    kept = 0; dc_skin_mesh = 0;
     if (!had) {
         if (!two_ok(v, !env)) return 0;                           /* (leaves the second one's colour matrix) */
         for (int i = 0; i < 16; i++) C2[i] = SL.C[i];
@@ -1191,10 +1219,10 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             if (env) {
                 u_nrm(ur, even & 2 ? SE.b : NULL, rb, SE.L);
                 const float a = 0.5f * k->ua, b = k->ub - SE.up[0] * k->ua, c = 0.5f * k->va, e = k->vb - SE.up[1] * k->va;
-                for (uint32_t i = 0; i < part->nu; i++) { ue[2 * i] = nl[3 * i] * a + b; ue[2 * i + 1] = nl[3 * i + 1] * c + e; }
+                for (uint32_t i = 0; i < part->nu; i++) { f32a *const w = (f32a *)U2 + UW * i; w[2] = nl[3 * i] * a + b; w[3] = nl[3 * i + 1] * c + e; U2[UW * i + 5] = U[UW * i + 5]; }
             }
             u_nrm(ur, even & 1 ? lb : NULL, rb, SL.L);
-            for (uint32_t i = 0; i < UW * part->nu; i += UW) { U2[i + 1] = U[i + 1]; U2[i + 2] = U[i + 2]; U2[i + 3] = U[i + 3]; U2[i + 5] = U[i + 5]; }
+            if (!env) for (uint32_t i = 0; i < UW * part->nu; i += 8) { __asm__("movca.l %1,@%0" : : "r"(U2 + i), "z"(0) : "memory"); shz_memcpy32_1(U2 + i, U + i); }
             dc_skin_cu(C2, nl, U2, part->nu, c2);
             if (s1 > 0) dc_skin_cu(SL.C, nl, U, part->nu, c1);
         }
@@ -1207,7 +1235,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         const uint32_t n = ns[i] >> 26, x1 = s1 < 0 || A.d + 8 * n > A.dend, x2 = k->d + 8 * n > k->dend;
         uint32_t *const o1 = x1 ? aside : A.d, *const o2 = x2 ? aside + 8 * (DC_NM1_VMAX + 2) : k->d;
         uint32_t some = 0, dr = 0, m = n, ss = (ns[i] & 0x3FFFFFFu) | 1u << n;   /* some: not every triangle, dr: these */
-        dc_skin_e(r, U2, o2, n, uv2);
+        if (env) dc_skin_e2(r, U, o2, n, (int32_t)((const char *)U2 - (const char *)U)); else dc_skin_e(r, U2, o2, n, uv2);
         eols(o2, n, ns[i] & 0x3FFFFFFu);
         if (__builtin_expect((chk | ask) != 0, 0)) {              /* beyond the planes: some; the first batch, a new depth: gs_pvr's answer */
             const f32a *const q = (const f32a *)o2 + 3;
@@ -1236,10 +1264,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             if (!(qh < TA_FAR_Q)) { nf = 1; far = hi; }
         }
         if (s1 > 0) { dc_skin_e(r, U, o1, n, uv1); eols(o1, n, ns[i] & 0x3FFFFFFu); }
-        if (env) {
-            f32a *e = (f32a *)o2 + 4;
-            for (uint32_t j = 0; j < n; j++, e += 8) { const float *const f = (const float *)((const char *)ue + r[j].o / 3u); e[0] = f[0]; e[1] = f[1]; }
-        } else if ((m2[4] != 0.0f) | (m2[5] != 0.0f)) {
+        if ((env == 0) & (uint32_t)((m2[4] != 0.0f) | (m2[5] != 0.0f))) {
             f32a *e = (f32a *)o2 + 4;
             for (uint32_t j = 0; j < n; j++, e += 8) {
                 const float a = (float)r[j].uv[0], b = (float)r[j].uv[1];
@@ -1281,6 +1306,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     }
     v->tpc = cont;
     kept = (uint32_t)again;                                       /* (cut at MOST: skin_all asks for the rest at once) */
+    dc_skin_mesh = 2;
     ST(dc_skin_stats.skruns += 2; dc_skin_stats.skbatches += 2 * i; dc_skin_stats.skverts += 2 * ne);
     return i;
 no:

@@ -1,10 +1,13 @@
 .sz 1
 .ptr r6 6
 .ptr r4 32
+.ptr r3 6
 	mov.w	@r6+,r0
 	mov.w	@r6+,r1
 	mov.w	@r6+,r2
 	add	r5,r0
+	pref	@r3
+	add	#6,r3
 	lds	r1,fpul
 	float	fpul,fr0
 	lds	r2,fpul
