@@ -291,6 +291,44 @@ uint32_t __wrap_func_00536980(uint32_t adr, uint32_t a, uint32_t qwc) {
 uint32_t __wrap_func_005363C0(uint32_t s) { return __wrap_func_00536980(0x1F0, s, 4); }
 uint32_t __wrap_func_005363D0(uint32_t s) { return __wrap_func_00536980(0x1F4, s, 4); }
 
+/* func_000DF3A0 (fog): fog of the next draws. +0: on; +0xC colour; +0x1C, +0x20 strength at the far and near distances +0x28, +0x24. Its state words
+ * 0x873E24 / 28, the ramp (func_00527E60, func_00536BF0) into the block 0x8A4300, sent, and the colour. The same fog comes back about 20 times an
+ * update: the ramp and the colour word of the last one are kept. */
+static inline __attribute__((always_inline)) float gp_div(float a, float b) {   /* mips2c dc_ee_divf */
+    union { float f; uint32_t u; } x = { a }, y = { b }, q;
+    if (!(y.u & 0x7F800000u)) { q.u = ((x.u ^ y.u) & 0x80000000u) | 0x7F7FFFFFu; return q.f; }
+    q.f = a / b;
+    if ((q.u & 0x7F800000u) == 0x7F800000u) q.u = (q.u & 0x80000000u) | 0x7F7FFFFFu;
+    return q.f;
+}
+static struct { uint32_t set, k[8]; float v[3]; uint32_t col; } gp_fog;
+static __attribute__((noinline)) void gp_fog_make(void) {
+    const union { uint32_t u[8]; float f[8]; } k = { { gp_fog.k[0], gp_fog.k[1], gp_fog.k[2], gp_fog.k[3], gp_fog.k[4], gp_fog.k[5], gp_fog.k[6], gp_fog.k[7] } };
+    const float r = k.f[0], g = k.f[1], b = k.f[2], n = k.f[5], f = k.f[6];
+    const float hi = 255.0f * (1.0f - k.f[4]), lo = 255.0f * (1.0f - k.f[3]), w = f - n;
+    const float s = gp_div((hi - lo) * (f + n), w), z = gp_div((hi + lo) + s, 2.0f), m = gp_div((f * n) * (lo - hi), w);
+    float e = z + gp_div(m, k.f[7]);
+    if (e < 0.0f) e = 0.0f;
+    if (!(e <= 255.0f)) e = 255.0f;
+    gp_fog.v[0] = z; gp_fog.v[1] = m; gp_fog.v[2] = e;
+    gp_fog.col = ((uint32_t)(int32_t)(r * 255.0f) & 0xFF) | ((uint32_t)(int32_t)(g * 255.0f) & 0xFF) << 8 | ((uint32_t)(int32_t)(b * 255.0f) & 0xFF) << 16;
+    gp_fog.set = 1;
+}
+uint32_t __wrap_func_000DF3A0(uint32_t o) {
+    if (!GP_W(o)) { GP_W(0x00873E24u) = 0; GP_W(0x00873E28u) = 0xFFFFFFDFu; return 0; }
+    static const uint8_t at[7] = { 0xC, 0x10, 0x14, 0x1C, 0x20, 0x24, 0x28 };
+    uint32_t d = !gp_fog.set;
+    for (uint32_t i = 0; i < 7; i++) { const uint32_t x = GP_W(o + at[i]); d |= x ^ gp_fog.k[i]; gp_fog.k[i] = x; }
+    {   const uint32_t x = GP_W(0x0076BA1Cu); d |= x ^ gp_fog.k[7]; gp_fog.k[7] = x; }
+    if (d) gp_fog_make();
+    volatile float *const q = (volatile float *)(uintptr_t)0x008A4300u;
+    q[7] = gp_fog.v[1]; q[3] = gp_fog.v[0]; q[11] = gp_fog.v[2];
+    gp_unpack(GP_CTX, 0xDA, 0x008A4300u, 3);
+    gp_words(GP_CTX, 0, 2, 0x8001u, 0x10000000u, 0xE, 0, gp_fog.col, 0, 0x3D, 0);
+    GP_W(0x00873E24u) = 0x20; GP_W(0x00873E28u) = 0xFFFFFFFFu;
+    return 1;
+}
+
 /* ---- the textures of a model: a call tag per picture to its upload packet, then the reference to the list's end packet ----
  * func_00528A10 (list): pictures +0 (count) and +0xC (their pointers), its texture memory +4 (start), +8 (size): marks when it meets that of
  *   the two buffers named below. In one go: 0x538EC0 / 0x537210 a picture, 0x5381F0 / 0x537220 at the end; 0x525210, 0x5341E0, 0x5341A0 read
