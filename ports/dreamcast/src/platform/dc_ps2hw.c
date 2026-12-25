@@ -419,6 +419,10 @@ static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
                 DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++; st.bytes[1] += qwc * 16);
                 tadr = next;
                 if (__builtin_expect(!qwc, 0)) continue;
+                if (dc_nnmesh_is(w, qwc * 4)) {                       /* a native mesh packet: all of it, as vif1_packet does in this state */
+                    dc_nnmesh_run(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+                    continue;
+                }
                 if (qwc < 32) {                                       /* a constant, an init call, a mask: most packets */
                     const uint32_t k = dc_vu1_packet(w, qwc, &s->cl, &s->wl);
                     if (k) {
