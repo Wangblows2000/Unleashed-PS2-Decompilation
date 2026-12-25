@@ -459,7 +459,7 @@ _dc_lzp_page_finish 14 fa49d812 1c7c
 _dc_meshcull_skin_test 28 cafe2b6c 8aabffc
 _dc_meshcull_test 25 0dec1232 1c757dc
 _dc_nnmesh_is 6 51e751bb 2c
-_dc_nnmesh_run 27 9a0a8fc1 6bffffc 18
+_dc_nnmesh_run 31 56791059 6efffffc 18
 _dc_overlay_contains 8 bc738815 fc
 _dc_ps2_dcache_inv 3 661f7274 4
 _dc_ps2_dcache_wbinv 3 661f7274 4
@@ -1902,7 +1902,7 @@ _nibcpy.part.0 15 1d17f8a6 ac
 _nm_gs 3 661f7274 4
 _nm_send_to 5 61cbf2ae c
 _nm_skin 51 47694790 3fcfffdff4 3000f00000
-_note_init 25 e4ad3e1a 1fffffc 8c0
+_note_init 22 b3997cce 3ffdfc
 _note_run 16 16d7c804 fffc
 _note_use 13 da27abcc 1d54
 _nx_tex 55 eb9e248e 7df9fc390b0ffc 50000010000000
@@ -2024,7 +2024,7 @@ _sd_drop_iv_rest 41 66847877 a07fe7ffc
 _sd_drop_iv_test.constprop.0 9 ed7f2b51 17c 40
 _sd_fast_x 30 b76d97f0 300180c
 _sd_match_s 23 593f79ee 6003fc
-_sd_run.isra.0 22 55d8d591 3f0bfc 1f0800
+_sd_run.isra.0 24 5261c42d 801bfc
 _sd_try 24 aa0e513a b1fff4
 _sd_try_miss 11 2fa63f50 37c
 _sealed_send 23 96a047af 7ffffc 7fec10
