@@ -1835,5 +1835,17 @@ mk34 = open(os.path.join(PORT, 'Makefile')).read()
 check('weak_undef runs on the linked game ELF (Makefile)', 'python3 tools/weak_undef.py $@' in mk34
       and mk34.index('\t$(GAME_LINK)\n') < mk34.index('tools/weak_undef.py $@'))
 
+# 35. word_copies (mips2c.py): a float that is only stored again travels as a word; any other reader keeps the FPR form
+def wc35(*l):
+    o = list(l); return mips2c.word_copies(o, 'r_v0'), o
+LD35, ST35 = 'f0 = *(f32*)(u32)(r_a0 + 4);', '*(f32*)(u32)(r_a1 + 8) = f0;'
+check('word_copies: load + store -> one word, the FPR keeps its bits', wc35(LD35, ST35, 'return RET;') == (['wc0'],
+      ['f0 = dc_ee_f(wc0 = *(u32*)(u32)(r_a0 + 4));', '*(u32*)(u32)(r_a1 + 8) = wc0;', 'return RET;']))
+check('word_copies: read by arithmetic', not wc35(LD35, 'f1 = f0 * f2;', ST35, 'return RET;')[0])
+check('word_copies: read after a later label', not wc35(LD35, ST35, 'goto L1;', 'L1:;', 'f1 = f0 * f2;')[0])
+check('word_copies: a label between load and store', not wc35(LD35, 'L1:;', ST35, 'return RET;')[0])
+check('word_copies: float result', not mips2c.word_copies([LD35, ST35, 'return RET;'], 'f0'))
+check('word_copies: call argument', not wc35(LD35.replace('f0', 'f12'), ST35.replace('f0', 'f12'), 'r_v0 = func_X(ARGS);')[0])
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

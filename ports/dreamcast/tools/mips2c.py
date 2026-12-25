@@ -1240,6 +1240,46 @@ def x_analyse(body, jt, ret_float, name=None):
 XGI = '({ u32 g_; __asm__("" : "=r"(g_)); g_; })'   # unspecified value: no instruction, no live range before the call
 XGF = '({ f32 g_; __asm__("" : "=f"(g_)); g_; })'
 
+# ---------------- word copies through an FPR (lwc1 fX, a; swc1 fX, b) ----------------
+# SH-4 has no fmov.s with a displacement: each float load / store builds its address first (mov rA,rB; add #k,rB), a
+# mov.l does not. A straight-line lwc1 whose value is only stored again is loaded as a 32-bit word and stored from that
+# word. The FPR local still gets the same bits, so a reader this pass overlooked reads the same value: the tests below
+# only decide where it pays (the value is dead after the last store and GCC drops the FPR copy), not whether it is
+# right. Same accesses, same width, same order.
+WC_WIN = 6   # emitted lines between load and store at most: a word kept longer costs a scarce integer register
+WC_LD = re.compile(r'(f\d+) = \*\(f32\*\)([^;]*);')
+WC_ST = re.compile(r'\*\(f32\*\)([^;{}=]*) = (f\d+);')
+WC_F = re.compile(r'\bf(?:[12]?\d|3[01])\b(?!\.)')
+def word_copies(out, ret):
+    """rewrite such pairs in the emitted lines; -> the word locals to declare"""
+    rd = []; wr = []
+    for l in out:
+        t = l.replace('RET', ret).replace('ARGS', 'f12 f13 f14 f15 f16 f17 f18 f19'); r = set(); w = set()
+        for m in WC_F.finditer(t): (w if re.match(r' = ', t[m.end():]) else r).add(m[0])
+        rd.append(r); wr.append(w)
+    exposed = set(); have = set()   # FPRs some line reads without a write before it since the last label
+    for l, r, w in zip(out, rd, wr):
+        if ':;' in l: have = set()
+        exposed |= r - have; have |= w
+    names = []
+    for i, l in enumerate(out):
+        m = WC_LD.fullmatch(l)
+        if not m: continue
+        f = m[1]; st = []; ok = False
+        for j in range(i + 1, len(out)):
+            if ':;' in out[j]: ok = f not in exposed; break
+            if f in rd[j]:
+                s = WC_ST.findall(out[j])
+                if j - i > WC_WIN or len(s) != 1 or s[0][1] != f or len(re.findall(rf'\b{f}\b', out[j].replace('RET', ret))) != 1: break
+                st.append(j)
+            if f in wr[j]: ok = True; break
+            if re.search(r'\b(?:goto|RET|switch)\b', out[j]): ok = f not in exposed; break
+        if not ok or not st: continue
+        n = f'wc{len(names)}'; names.append(n)
+        out[i] = f'{f} = dc_ee_f({n} = *(u32*){m[2]});'
+        for j in st: out[j] = WC_ST.sub(lambda q: f'*(u32*){q[1]} = {n};', out[j])
+    return names
+
 LAZYP = True
 LZMAX = 2   # B53-P: param loads per t-param at most (100 units: cap 1/2/3/none = -876/-900/-880/-420 B)
 def jt_dense(words):
@@ -1900,10 +1940,12 @@ def translate_func(name, body, decls, ret_float):
     for m in re.finditer(r'\bq_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
     if name in QARG: used_q.add(QARG[name])
     ret = 'f0' if ret_float else 'r_v0' if name in WRET else '(u32)r_v0'
+    wcs = word_copies(out, ret)
     rtype = 'f32' if ret_float else 'u64' if name in WRET else 'u32'
     regs = ', '.join(['r_' + r for r in REGS[1:] if not NARROW >> REGS.index(r) & 1] + ['r_jt'])
     regs32 = ', '.join('r_' + r for r in REGS[1:] if NARROW >> REGS.index(r) & 1)
     if regs32: regs += f'; dc_sx {regs32}'
+    if wcs: regs += '; u32 ' + ', '.join(wcs)
     qs = ''.join(f' u64 q_{q} = 0;' for q in sorted(used_q) if q != 'zero') + ''.join(f' u32 jea{k:08X} = 0;' for k in sorted(JEA))
     ni, nf = (MASKS[name][0], MASKS[name][1]) if name in MASKS else (8, 8)
     sl = gcc_slots(ARGI[:ni], WIDE.get(name, ()))
