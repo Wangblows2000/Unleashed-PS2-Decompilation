@@ -301,7 +301,7 @@ GAME_WRAPS += func_0061EFE0 func_0061E250 func_00634760 func_0059E4D0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
-GAME_WRAPS += func_00611EC0
+GAME_WRAPS += func_00611EC0 func_00587470 func_005F37A0
 # 0x1F2890 the game's closest-hit ray: misses proven from one box around the player's rays
 GAME_WRAPS += func_001F2890
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)

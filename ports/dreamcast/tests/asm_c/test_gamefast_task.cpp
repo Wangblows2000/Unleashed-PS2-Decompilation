@@ -109,6 +109,8 @@ static u32 s_tv(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32
 static u32 s_rf(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);   /* test_rc stubs */
 static u32 s_rc(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static f32 s_swc(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);   /* test_sw3 stubs */
+static u32 s_wrc(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+static u32 s_wrf(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static u32 s_sal(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static u32 s_sfr(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static u32 s_gcs(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);   /* test_ray stubs */
@@ -135,6 +137,11 @@ extern "C" u32 func_000D51A0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f
 /* The vtable words of a disc are linked addresses (tools/make_psdata.py --fnptr): LK(f) in most runs, the PS2 address in
  * the rest. The natives must answer both in place: calls of the native pass that went out of line are counted. */
 #define LK(f) ((u32)(uintptr_t)(f))
+extern "C" u32 func_00611EC0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern "C" u32 __wrap_func_00611EC0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern "C" f32 func_00587280(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern "C" f32 __wrap_func_00587280(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+static int noresolve_;   /* the resolves are not traced */
 static int native_; static long ool_yes, ool_sw, ool_flt, tr_yes, tr_sw, tr_flt;
 static u32 n_sw(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) {
     const int on = *(volatile int8_t *)(uintptr_t)(a0 + 0xB4) != 0;
@@ -145,6 +152,8 @@ static void *resolve(u32 addr) {   /* vtable words: linked addresses, PS2 addres
     if (addr == LK(func_001F7B00)) addr = 0x001F7B00;
     if (addr == LK(func_000D51A0)) addr = 0x000D51A0;
     if (addr == LK(func_001F3360)) addr = 0x001F3360;
+    if (addr == LK(func_00611EC0)) addr = 0x00611EC0;
+    if (addr == LK(func_00587280)) addr = 0x00587280;
     switch (addr) {
     case 0x001F7B00: if (native_) return (void *)n_sw; tr_sw++; return (void *)func_001F7B00;   /* test_task, test_sw: translated */
     case 0x000D51A0: ++*(native_ ? &ool_yes : &tr_yes); return (void *)func_000D51A0;
@@ -156,6 +165,10 @@ static void *resolve(u32 addr) {   /* vtable words: linked addresses, PS2 addres
     case 0x00100078: return (void *)s_rc;     /* test_rc: shape castRay */
     case 0x001F3360: ++*(native_ ? &ool_flt : &tr_flt); return (void *)func_001F3360;   /* test_rc: CCollisionFilter thunk (translated) */
     case 0x00100084: return (void *)s_swc;    /* test_sw3: ray collector */
+    case 0x00100068: return (void *)s_wrc;    /* test_sw3, whole ray: shape castRay */
+    case 0x0010006C: return (void *)s_wrf;    /* test_sw3, whole ray: another collision filter */
+    case 0x00611EC0: return native_ ? (void *)__wrap_func_00611EC0 : (void *)func_00611EC0;
+    case 0x00587280: return native_ ? (void *)__wrap_func_00587280 : (void *)func_00587280;
     case 0x00100088: return (void *)s_sal;    /* test_sw3: frame allocator push */
     case 0x0010008C: return (void *)s_sfr;    /* test_sw3: frame allocator block pop */
     case 0x00100090: return (void *)s_gcs;    /* test_ray: container getChildShape */
@@ -181,10 +194,10 @@ typedef struct { volatile u32 key; void *volatile fn; } dc_ic_t;
 extern "C" { dc_ic_t dc_rmemo[1024]; }   /* resolve memo (empty: every probe misses into the recording mips_resolve) */
 extern "C" {
 void *mips_resolve(u32 addr) {   /* the native walk answers these two itself */
-    if (addr != 0x001F7B00u && addr != 0x000D51A0u && addr != LK(func_001F7B00) && addr != LK(func_000D51A0)) { T(0x5E50 << 16); T(addr); }
+    if (!noresolve_ && addr != 0x001F7B00u && addr != 0x000D51A0u && addr != LK(func_001F7B00) && addr != LK(func_000D51A0)) { T(0x5E50 << 16); T(addr); }
     return resolve(addr);
 }
-void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) { T(0x5E57 << 16); T(addr); T(h1); T(h2); T(h3); return resolve(addr); }
+void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) { if (!noresolve_) { T(0x5E57 << 16); T(addr); T(h1); T(h2); T(h3); } return resolve(addr); }
 void *dc_ic_miss(dc_ic_t *, u32 addr) { return mips_resolve(addr); }
 void *dc_ic_miss_w(dc_ic_t *, u32 addr, u32 h1, u32 h2, u32 h3) { return mips_resolve_w(addr, h1, h2, h3); }
 u32 TMainTask_Construct(u32 a0) { T(0x7A57 << 16); T(a0); M16(a0 + 0x20) = 0; return a0; }
@@ -1656,7 +1669,7 @@ extern u32 dc_sw_key;
 #define SWT_LO 0x00F00000u
 #define SWT_SZ 0x00040000u
 static f32 s_swc(u32 a0, u32 a1, u32 a2, u32, u32, u32, u32, u32, f32 f12, f32, f32, f32, f32, f32, f32, f32 f19) {
-    T(0x5C0C); T(a0); T(a1); T(a2); T(fbits(f12)); T(fbits(f19));
+    T(0x5C0C); T(a0); T(a1); T(a2); (void)f12; (void)f19;   /* (the native passes no float arguments on) */
     const u32 h = hsh(++ncall, a1 ^ (a2 << 8));
     if ((h & 31) == 0) { const u32 u = 0x7FC00000u; f32 f; memcpy(&f, &u, 4); return f; }
     return (f32)(h >> 8 & 0xFFFF) / 34000.0f;   /* < 2: a fraction >= 2 after a NaN never ends the DDA (original too) */
@@ -1670,6 +1683,66 @@ static u32 s_sfr(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32, f32, f32, f3
 }
 static u8 axS[SWT_SZ], axA[SWT_SZ];
 static void sw_put(u32 a, f32 f) { memcpy((void *)(uintptr_t)a, &f, 4); }
+/* whole ray: the shape's cast (the ray in its space by value: the caster is on either's stack) and another filter */
+static u32 s_wrc(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0x3CA5); T(a0); T(a2); T(a3);
+    for (u32 k = 0; k < 0x28; k += 4) T(M32(a1 + k));
+    const u32 h = hsh(++ncall, a2);
+    f32 cur; memcpy(&cur, (void *)(uintptr_t)(a3 + 4), 4);
+    if (h & 1) { cur *= (f32)(h >> 8 & 0xFF) / 256.0f; memcpy((void *)(uintptr_t)(a3 + 4), &cur, 4); }
+    return h;
+}
+static u32 s_wrf(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0x3CF1); T(a1); T(a2); T(a3);
+    const u32 h = hsh(++ncall, a3);
+    *(volatile u8 *)(uintptr_t)a0 = (u8)((h & 3) ? (h >> 8) : 0);
+    return h;
+}
+extern "C" u32 func_005F37A0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern "C" u32 __wrap_func_005F37A0(u32, u32, u32);
+/* 0x5F37A0 (world, ray, results) down to the shape casts, on test_sw3's lists: 0x587470, 0x611EC0, 0x587280, 0x1F3360 */
+static long wr_n, wr_c;
+static int wr_cast(u32 seed, u32 sw, u32 N, u32 A) {
+    const u32 world = SWT_LO + 0x500, ray = SWT_LO + 0x580, res = SWT_LO + 0x5C0, sh = SWT_LO + 0x600, tf = SWT_LO + 0x700, flt = SWT_LO + 0x780, bvt = SWT_LO + 0x800;
+    const u32 n = 16;
+    noresolve_ = 1;
+    M32(KT_TABLE) = KT_OBJ; M32(KT_OBJ + 4) = n; M32(KT_OBJ + 8) = KT_DATA;
+    for (u32 i = 0; i < n * 8; i++) { const u32 h = hsh(seed, 1100 + i); M32(KT_DATA + 4 * i) = (h & 7) ? 0 : 1u << (h >> 27); }
+    M32(0x00872F68u) = SWT_LO + 0x880;   /* debug timers: no room */
+    M32(0x0085F0A0u + 0xC) = (seed & 1) ? LK(func_00587280) : 0x00587280u;
+    M32(sw) = bvt; M32(bvt + 0x5C) = (seed & 2) ? LK(func_00611EC0) : 0x00611EC0u;
+    M32(world + 0x54) = sw; M32(world + 0x70) = flt;
+    M32(flt + 0x14) = flt + 0x40; M32(flt + 0x40 + 0xC) = hsh(seed, 1000) % 8 ? (seed & 4 ? LK(func_001F3360) : 0x001F3360u) : 0x0010006Cu;
+    M32(sh) = sh + 0x40; M32(sh + 0x40 + 0x18) = 0x00100068u;
+    for (u32 k = 0; k < 15; k++) sw_put(tf + 4 * k, (f32)(int32_t)(hsh(seed, 1010 + k) % 2001 - 1000) / 777.0f);
+    for (u32 o = 0; o <= N; o++) {
+        const u32 h = SWT_LO + 0x20000 + 0x40 * o, off = 8 + 4 * (hsh(seed, 1300 + o) % 3), c = h + off;
+        *(volatile u8 *)(uintptr_t)(h + 5) = (u8)off;
+        M32(c) = hsh(seed, 1400 + o) % 6 ? sh : 0; M32(c + 8) = tf; M32(c + 0x1C) = hsh(seed, 1500 + o) % n;
+    }
+    memcpy((void *)(uintptr_t)ray, (void *)(uintptr_t)(SWT_LO + 0x200), 16);   /* from: test_sw3's */
+    for (int k = 0; k < 4; k++) { const u32 g = hsh(seed, 30 + k); sw_put(ray + 0x10 + 4 * k, (g & 7) == 0 ? *(f32 *)(uintptr_t)(ray + 4 * k) : (f32)(g >> 8 & 0xFFFF) / 100.0f); }
+    M32(ray + 0x20) = (seed & 8) ? 1 : 0; M32(ray + 0x24) = hsh(seed, 1001) % n;
+    sw_put(res + 4, hsh(seed, 1002) % 4 ? 1.0f : 0.4f);
+    memcpy(axS, (void *)(uintptr_t)SWT_LO, SWT_SZ);
+    u32 rv[2];
+    for (int v = 0; v < 2; v++) {
+        memcpy((void *)(uintptr_t)SWT_LO, axS, SWT_SZ);
+        ntr = 0; ncall = 0; h_sp = 0; native_ = v;
+        rv[v] = v ? __wrap_func_005F37A0(world, ray, res) : func_005F37A0(world, ray, res, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        if (!v) { memcpy(axA, (void *)(uintptr_t)SWT_LO, SWT_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+    }
+    native_ = 0; noresolve_ = 0;
+    wr_n++; wr_c += ncall;
+    const u32 sz = (A + 0x20) & ~15u, at = hsh(seed, 23) % 6 == 0 && sz > 0x20 ? 0x39000u : 0x31000u;
+    memset(axA + at, 0, sz); memset((void *)(uintptr_t)(SWT_LO + at), 0, sz);
+    if (rv[0] == rv[1] && !memcmp(axA, (void *)(uintptr_t)SWT_LO, SWT_SZ) && ntrA == ntr && !memcmp(trA, tr, ntr * 4)) return 0;
+    u32 o = 0; while (o < SWT_SZ && axA[o] == ((u8 *)(uintptr_t)SWT_LO)[o]) o++;
+    u32 k = 0; while (k < ntr && k < ntrA && trA[k] == tr[k]) k++;
+    static int shown; if (shown++ < 6) printf("5F37A0 MISMATCH seed %u: v0 %08x/%08x trace %u/%u (first diff %u: %08x/%08x), mem diff at %08x\n", seed, rv[0], rv[1], ntrA, ntr, k,
+                                              k < ntrA ? trA[k] : 0, k < ntr ? tr[k] : 0, SWT_LO + o);
+    return 1;
+}
 int test_sw3(void) {
     long bad = 0, n_ = 0, calls = 0, kept = 0; f32 lastf[3] = { 0, 0, 0 };
     for (u32 seed = 1; seed <= 30000; seed++) {
@@ -1732,6 +1805,7 @@ int test_sw3(void) {
             if (!v) { memcpy(axA, (void *)(uintptr_t)SWT_LO, SWT_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
         }
         n_++; calls += ncall;
+        const int own = M32(in + 0x1C) != 0;
         if (!M32(in + 0x1C)) {   /* the popped block of the object bytes: the native keeps them elsewhere */
             const u32 sz = (A + 0x20) & ~15u, at = g == 0 && sz > 0x20 ? 0x39000u : 0x31000u;
             memset(axA + at, 0, sz); memset((void *)(uintptr_t)(SWT_LO + at), 0, sz);
@@ -1742,8 +1816,10 @@ int test_sw3(void) {
             printf("611EC0 MISMATCH seed %u (N %u rays %u): v0 %08x/%08x trace %u/%u (first diff %u: %08x/%08x), mem diff at %08x\n", seed, N, nr, rv[0], rv[1],
                    ntrA, ntr, k, k < ntrA ? trA[k] : 0, k < ntr ? tr[k] : 0, SWT_LO + o);
         }
+        if (!own) bad += wr_cast(seed, sw, N, A);
         }
     }
+    printf("func_005F37A0: %ld whole rays (%ld shape and filter calls)\n", wr_n, wr_c);
     printf("func_00611EC0: %ld casts (%ld on kept marks, %ld stub calls), %ld mismatches\n", n_, kept, calls, bad);
     return bad != 0 || kept < 1000;
 }
