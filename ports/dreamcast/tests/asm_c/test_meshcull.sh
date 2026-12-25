@@ -34,7 +34,7 @@ for f in $T/a_*.cpp; do
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
 W="-Wl,--wrap=func_00523640,--wrap=func_005327C0,--wrap=func_00532C40,--wrap=func_00532A40,--wrap=func_00532F30,--wrap=func_0052C660,--wrap=func_00533680,--wrap=func_00533220,--wrap=func_005233A0,--wrap=func_0052C2E0,--wrap=func_00522D50,--wrap=func_00522D90,--wrap=func_00522F20,--wrap=func_0052CD10"
-CF="-O1 -w -fno-pie -fno-strict-aliasing -ffp-contract=off"
+CF="-O1 -w -fno-pie -fno-strict-aliasing -ffp-contract=off -Isrc/platform"
 CXX="g++ $CF -no-pie -Wl,-Ttext-segment=0x58000000 $W"
 H=""   # the harness and the originals, compiled once; each mutant only compiles dc_meshcull.c and links
 for f in tests/asm_c/test_meshcull.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; g++ $CF -c -o $o $f; H="$H $o"; done
@@ -43,7 +43,7 @@ $CXX -o $T/t $H src/platform/dc_meshcull.c -lm
 $T/t
 # the target's calling convention, which the host run cannot see: no native writes a new value into its caller's stack
 SHCC=/opt/toolchains/sh-elf/bin/sh-elf-gcc
-slots() { $SHCC -ml -m4-single -O2 -mfsrra -ffp-contract=off -ffunction-sections -w -c -o $T/sh.o $1 && python3 tools/audit/argslots.py $T/sh.o; }
+slots() { $SHCC -ml -m4-single -O2 -mfsrra -ffp-contract=off -ffunction-sections -w -Isrc/platform -c -o $T/sh.o $1 && python3 tools/audit/argslots.py $T/sh.o; }
 if [ -x $SHCC ]; then
   slots src/platform/dc_meshcull.c
   sed 's/^\(uint32_t __wrap_func_00532C40(\)MC_ARGS4/\1MC_ARGS/' src/platform/dc_meshcull.c > $T/mut.c
@@ -58,6 +58,10 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   else echo "test_meshcull: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 neg "near test without the radius" 's/if (z > r - mc_cam.zn) k |= 1u;/if (z > -mc_cam.zn) k |= 1u;/'
+neg "centre test: far plane" 's/z > c\[0\] || c\[1\] > z/z > c[0]/'
+neg "centre test: a side plane" 's/ || c\[5\] \* z > y//'
+neg "centre test: slope of another side" 's/c\[3\] \* z > x/c[2] * z > x/'
+neg "centre test at the first set: another matrix" 's/mc_centre(ms, how \& MC_PAL ? mtx + (MC_W(ms + 0x14) << 6) : mtx, /mc_centre(ms, mtx, /'
 neg "far test without the radius" 's/if (z < -mc_cam.zf - r) k |= 2u;/if (z < -mc_cam.zf) k |= 2u;/'
 neg "right plane from the left edge" 's|txa = ipx \* (x1 / cx)|txa = ipx * (x0 / -cx)|'
 neg "top plane slope" 's|tya = ipy \* (y0 / -cy)|tya = ipy * (y1 / cy)|'
