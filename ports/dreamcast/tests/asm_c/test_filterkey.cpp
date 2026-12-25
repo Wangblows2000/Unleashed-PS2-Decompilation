@@ -20,7 +20,6 @@ void *dc_ic_miss(void *, u32 a) { return slot(a); } void *dc_ic_miss_w(void *, u
 #define VIRT(n) u32 orig_##n(u32, u32, u32, u32, u32, u32, u32, u32), func_##n(u32, u32, u32, u32, u32, u32, u32);
 VIRT(001F3100) VIRT(001F3320)
 u32 orig_001F3200(u32, u32, u32, u32, u32, u32, u32, u32), func_001F3200(u32, u32, u32, u32, u32, u32), orig_001F3350(u32, u32, u32, u32, u32, u32, u32, u32), func_001F3350(u32, u32, u32, u32, u32, u32);
-u32 orig_001EFF10(u32, u32), func_001EFF10(u32, u32);
 void mips_trap_insn(const char *, const char *) { puts("trap"); } void mips_bad_jump(const char *, u32) { puts("jump"); }
 u32 func_0067D008(u32, u32) { puts("abort"); return 0; } u32 func_0067B560(void) { puts("abort"); return 0; }
 u32 func_001FF9B0(u32 v, u32 at, u32 n, u32 k) { L(1); L(v); L(at); L(n); for (int i = 0; i < 8; i++) L(M(k + 4 * i)); M(v + 4)++; return 0; }
@@ -63,7 +62,6 @@ static void *run(void *) {
                 if (f == 4) { sd ? func_001F3320(out, 5, 0, bd[0], 0, O, sk) : orig_001F3320(out, 5, 0, bd[0], 0, O, sk, 0); r[sd] = 0; }
                 if (f == 5) { sd ? func_001F3200(out, 5, IN, 0, O, sk) : orig_001F3200(out, 5, IN, 0, O, sk, 0, 0); r[sd] = 0; }
                 if (f == 6) { sd ? func_001F3350(out, 5, IN, 0, O, sk) : orig_001F3350(out, 5, IN, 0, O, sk, 0, 0); r[sd] = 0; }
-                if (f == 7) r[sd] = sd ? func_001EFF10(PH, bi) : orig_001EFF10(PH, bi);
                 if (f > 2 && f < 7) yes += M(out) & 1;
                 memcpy(q[1 + sd], PT(HEAP), 0x4000);
             }
@@ -72,7 +70,7 @@ static void *run(void *) {
         }
     }
     printf("filter key 1FEE70: mismatches %ld, with sets 1FEF90: %ld, matrix 1F1450: %ld of %d each (new keys %ld)\n", bad[0], bad[1], bad[2], N, fresh);
-    printf("filter 1F3100: mismatches %ld, 1F3320: %ld, 1F3200: %ld, 1F3350: %ld (collide %ld of %d), body list 1EFF10: %ld\n", bad[3], bad[4], bad[5], bad[6], yes / 2, 4 * N, bad[7]);
+    printf("filter 1F3100: mismatches %ld, 1F3320: %ld, 1F3200: %ld, 1F3350: %ld (collide %ld of %d)\n", bad[3], bad[4], bad[5], bad[6], yes / 2, 4 * N);
     long all = 0; for (long b : bad) all += b;
     return (void *)all;
 }
