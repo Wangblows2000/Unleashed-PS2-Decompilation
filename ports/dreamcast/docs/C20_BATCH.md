@@ -2,7 +2,10 @@
 
 Base: hw-c19 7078e820a (the disc of 2026-12-25, c19x). One merge per patch: `git revert -m 1 MERGE` takes it out again (of one branch
 the newest merge first). ms = the authors' estimates for an update, none measured in the game. "Host" = compared with the original or
-the old code on the host. **No merge below has been linked, run in an emulator or on a console as part of this batch.** Every one
+the old code on the host. **2026-12-25, laptop:
+the release ELF of 017898cba (without the 0x167E80 native, dropped by the build until 6f608b3cf) linked and ran in Flycast without a
+fault or hang: title, Dragon Road, Apotos day by the left route, tutorial, 0x2E; the boost gauge fills. No stats disc, no timing and no
+console run yet.** Every one
 compiles for the SH-4 unless marked. Delete this file when the batch is through.
 
 | merge | patch | expected ms | not tested, beyond the above |
