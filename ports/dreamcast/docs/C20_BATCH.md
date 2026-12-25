@@ -50,6 +50,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 230769418 | hw-iopq 7e718d0d7 + aa7a8afac + a0b49f611: sound thread sleeps over ticks that do nothing (read by a666; the last fix by ac11); perf line without normal fields (aa7a8afac, read by ac11) | -0.4 to -0.5 DR, -0.1 to -0.15 perf line (estimate) | real semaphore path, emulator, game: LISTEN for cut or hanging sounds; the perf line's picture. aa7a8afac can be reverted alone by its hash |
 | 6c35d97e4 | hw-pose db742140b: Havok pose combine native | -0.05 at night (estimate) | game, ms; host 0 different |
 | d9e209365 | hw-solver 3d75233ae: Havok contact dispatch native, five functions (read by ac11) | -0.5 PTR, -0.3 EUC after GO (estimate) | 5F4B60 compiled only; SH-4 run, game, controls. A crash at PTR / EUC after GO: take this out first |
+| 3e7bba635 | hw-sys3 ceafbc2c9: list_ready, short way for the usual call (read by ac11) | -0.1 to -0.2 (estimate) | the list writing has no host test; link, any disc, ms |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
