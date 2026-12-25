@@ -21,6 +21,7 @@
 #include <malloc.h>
 #include "iop_rt.h"
 #include "iop_env.h"
+#include "aica_sd.h"
 #include "../mem/dc_vmem.h"   /* AllocSysMemory blocks as ANON regions */
 
 u32 iop_v1;
@@ -177,7 +178,64 @@ static void ticks_due(void) {
         if (tm_next <= now && now - tm_next > 100000) tm_next = now;   /* fell far behind (debugger/stall): resync */
     }
 }
-static void duty_drop(int me) { if (me && duty == me) { duty = 0; sem_signal(&tm_park); } }   /* lock held */
+/* Ticks left out. In steady play nearly every tick of the sound thread finds nothing to do (no request, key, note; voices that go on
+ * sounding) and each costs two thread switches and a timer interrupt. sndfi_idle() reads that from the driver's own state after a
+ * tick; when three ticks in a row ended like that (so two passes, one of them with the status copy, started from it) and nothing came
+ * from outside, the next ones up to the first at which a voice can have ended are not run: the thread sleeps over them. Their only
+ * effects are counters and the status copy, whose first group the EE marks as read (+1) and waits to see again: settle() adds
+ * the counters for the ticks whose time has passed, and the group goes to the EE when it looks (iop_ee_poll, before func_00698D90).
+ * Whatever comes from outside (iop_event) ends this: the ticks run again from the next deadline on, at the same times as ever.
+ * At most IDLE_MAX in a row. */
+#define IDLE_MAX 20u
+static struct { u32 *img; u32 dst, src, n; int ok; } shw;   /* last 12416 B status block sent to the EE (sif_copy) */
+static u32 skip;                          /* ticks from tm_next on that are left out (the duty holder sleeps over them) */
+static int calm, owe, kick;               /* ticks in a row that ended idle; a status copy was left out; the sleeper must look again */
+static void settle(void) {                /* lock held: the left-out ticks whose time has come */
+    if (!skip) return;
+    const uint64_t now = timer_us_gettime64();
+    if (now < tm_next) return;
+    const uint32_t per = (uint32_t)tm_per(), late = (uint32_t)(now - tm_next);
+    u32 k = late / per + 1u;
+    if (k > skip) k = skip;
+    skip -= k; tm.ticks += k; tm_next += (uint64_t)k * per;
+    if (sndfi_skip(k)) owe = 1;
+}
+static void owed(void) {                  /* lock held: group 0 of the status block, as the copy stores it */
+    if (!owe) return;
+    owe = 0;
+    if (shw.ok) { memcpy((void *)(uintptr_t)shw.dst, (const void *)(uintptr_t)shw.src, 32); memcpy(shw.img, (const void *)(uintptr_t)shw.src, 32); }
+}
+static void idle_look(void) {             /* lock held, the sound thread has ended a tick: how many of the next to leave out */
+    u32 ask[2];
+    if (duty && duty != cur_tid) return;  /* the ticks are not this thread's */
+    skip = 0;
+    if (!shw.ok || !sndfi_idle(ask)) { calm = 0; return; }
+    if (calm < 3 && ++calm < 3) return;
+    const uint64_t now = timer_us_gettime64();
+    if (now >= tm_next) return;
+    const uint32_t per = (uint32_t)tm_per(), gap = (uint32_t)(tm_next - now);
+    uint32_t left = gap + IDLE_MAX * per;
+    for (int c = 0; c < 2; c++) for (uint32_t m = ask[c], v = (uint32_t)c * 24u; m; m >>= 1, v++) if (m & 1) {
+        const uint32_t l = aica_sd_left(v);
+        if (l < left) left = l;
+        if (left <= gap) return;
+    }
+    skip = (left - gap) / per;
+}
+void iop_event(void) {                    /* before the change */
+    settle();
+    owed();
+    calm = 0;
+    if (skip) { skip = 0; kick = 1; sem_signal(&th[duty].wake); }
+}
+void iop_ee_poll(void) {
+    if (!skip && !owe) return;            /* a tick that runs sends the block itself */
+    iop_lock();
+    settle();
+    owed();
+    iop_unlock();
+}
+static void duty_drop(int me) { if (me && duty == me) { settle(); skip = 0; duty = 0; sem_signal(&tm_park); } }   /* lock held */
 /* lock held, in IOP code of thread me about to wait: whether it runs the ticks meanwhile (taking a free duty) */
 static int duty_mine(int me) {
     if (!tm.run || me < 1 || me > MAXTH || th[me].k != thd_get_current()) { duty_drop(me); return 0; }
@@ -219,6 +277,7 @@ IMP(thbase_20) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return (u32)c
 IMP(thbase_24) {                          /* SleepThread */
     (void)a0; (void)a1; (void)a2; (void)a3; (void)sp;
     int me = cur_tid, up = 0;
+    idle_look();
     for (;;) {                            /* lock held */
         if (!duty_mine(me)) {
             if (up) { thd_set_prio(thd_get_current(), IOP_PRIO); up = 0; }
@@ -228,14 +287,21 @@ IMP(thbase_24) {                          /* SleepThread */
             break;
         }
         if (!up) { thd_set_prio(thd_get_current(), TM_PRIO); up = 1; }   /* wakes for a tick as the timer would */
-        uint64_t dl = tm_next;
+        uint64_t dl = tm_next + (skip ? (uint64_t)skip * tm_per() : 0);
         iop_unlock();
         uint64_t now = timer_us_gettime64();
         int woke = dl > now ? sem_wait_timed(&th[me].wake, ((uint32_t)(dl - now) + 999u) / 1000u) == 0
                             : sem_trywait(&th[me].wake) == 0;
         if (!woke) kos_sample();
         iop_lock();
-        if (woke) break;
+        if (kick) {                       /* iop_event: wait for the next tick again */
+            kick = 0;
+            if (!woke) sem_trywait(&th[me].wake);
+            continue;
+        }
+        settle();
+        if (woke) { skip = 0; calm = 0; break; }   /* another IOP thread woke it: it runs, so do the ticks */
+        if (skip) continue;               /* the sleep ended early */
         cur_tid = me;
         ticks_due();
         if (sem_trywait(&th[me].wake) == 0) break;   /* the handler woke this thread */
@@ -364,11 +430,17 @@ IMP(sifcmd_25) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }
 #ifdef IOP_DM_CHECK                      /* with an irx2c.py --check driver only (tests/aica): a group changed without a mark */
 void iop_dm_check(u32 off);
 #endif
-static struct { u32 *img; u32 dst, src, n; int ok; } shw;   /* last 12416 B status block sent to the EE (sif_copy) */
 int iop_rpc_ready(u32 sid) { for (int i = 0; i < MAXSRV; i++) if (srv[i].sid == sid) return 1; return 0; }
 int iop_rpc_call(u32 sid, u32 fno, const void *send, u32 ssize, void *recv, u32 rsize) {
     for (int i = 0; i < MAXSRV; i++) if (srv[i].sid == sid) {
         iop_lock();
+        const void *b0;
+        if (sid == 0x53465356u && send && recv && ssize == 0xA40 && (b0 = sndfi_batch0(send))) {   /* the batch of most updates */
+            memcpy(recv, b0, rsize);
+            iop_unlock();
+            return 1;
+        }
+        iop_event();
         if (sid == 0x534E4446u) shw.ok = 0;       /* SNDF init/registration: the EE may have cleared its mirror */
         int me = cur_tid;
         cur_tid = srv[i].tid;
@@ -404,6 +476,7 @@ static void sif_copy(void *dst, const void *src, u32 n) {
     u32 *d = dst; const u32 *s = src;
     u8 *dm = n < SH_MIN || (n & 31) || ((uintptr_t)d & 3) || ((uintptr_t)s & 3) ? NULL : DM_OF(s, n);
     if (!dm) { memcpy(dst, src, n); return; }
+    owe = 0;
     if (!shw.img || shw.n != n) { free(shw.img); shw.img = memalign(32, n); shw.n = n; shw.ok = 0; if (!shw.img) { shw.n = 0; memcpy(dst, src, n); return; } }
     if (!shw.ok || shw.dst != (u32)(uintptr_t)d || shw.src != (u32)(uintptr_t)s) {
         memset(dm, 0, n >> 5);
