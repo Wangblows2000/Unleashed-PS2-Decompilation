@@ -508,6 +508,10 @@ VU1 kernels), and then the scene fits by the bound and nothing is read. Left in 
 undrawn triangles, about 14 clocks each at 100 MHz (1,500 of them, a quarter of a 10,000-entry scene: 0.2 ms; an estimate),
 and their TA transfer.
 
+Object pointers, coarse first (hw-onepath2, 2026-12-25): with the TA's register (console; the emulator has none) each decision after a scene's first reads one
+run in four chunks and is taken if the forecast is below half the cap, else all runs, for the rest of the scene. Normal scenes need a fifth of the cap. Host, `ta_pack_host.c` case 4
+with the register, 448 frames: 138 cuts (before 141), most words 54,176 of 60,000 both. Coarse without the register: a scene past the cap (64,816), so not there.
+
 Object pointers (`opb_fits`): the forecast for the next pool was the scene's mean density, which entries sent unread and undrawn
 lower. Now twice the larger of mean and pool density; if a whole pool does not fit that way, the next decision comes after a
 half or a quarter pool, and only then is the scene cut. Past the cheap bound the sampled pointers are summed tile by tile before the
