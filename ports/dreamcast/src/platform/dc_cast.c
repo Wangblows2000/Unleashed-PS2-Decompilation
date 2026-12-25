@@ -1,0 +1,160 @@
+/* Native, exact replacements of the narrow-phase drivers of the physics (ld --wrap, Makefile GAME_WRAPS); host test
+ * tests/asm_c/test_cast.sh against bin2asm + mips2c of the originals.
+ * 0x5826C0 (body a, body b, input, collector, start collector): linear cast of one shape pair: the closest points now, then
+ *   steps along the path until the distance is small enough.
+ * 0x568BE0 (body a, body b, input, collector): closest points of a convex shape and a triangle.
+ * 0x58E520 (mesh, index, buffer): one triangle of a mesh as a triangle shape.
+ * Body: +0 shape, +4 key, +8 motion (columns, translation at +0x30), +0xC parent. Contact: position, normal, distance.
+ * The originals write their timers only into a monitor stream with room; the game has none (as in 0x636AB0).
+ * Float ops in the translation's order (-ffp-contract=off for this object). */
+#include <stdint.h>
+#include <string.h>
+
+void *mips_resolve(uint32_t);
+void mips_trap_insn(const char *, const char *);
+uint32_t func_0054D210(uint32_t, uint32_t, uint32_t);
+uint32_t func_006220A0(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_00622470(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_0061EFE0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+typedef uint32_t __attribute__((may_alias)) kc_w;
+typedef uint32_t (*kc_fn)(uint32_t, uint32_t, uint32_t, uint32_t);
+#define A32(p) ((uint32_t)(uintptr_t)(p))
+#define PF(a) ((const float *)(uintptr_t)(a))
+#define W(a) (*(const uint32_t *)(uintptr_t)(a))
+#define VF(o, slot) ((kc_fn)mips_resolve(W(W(o) + (slot))))
+#ifdef __sh__
+#define KC_BUF
+#else
+#define KC_BUF static   /* 32-bit addresses in the host test */
+#endif
+#define KC_BIG 0x7F7FFFEEu
+typedef struct { float pos[4], n[4]; uint32_t a, b; } kc_ev;                       /* n[3]: the distance */
+typedef struct { uint32_t vt, early; uint8_t hit, r_[7]; float pos[4], n[4]; } kc_near;   /* the nearest contact */
+typedef struct { uint32_t shape, key, motion, parent; uint32_t m[44]; } kc_body;
+typedef struct { uint32_t disp; float tol; uint32_t w[18]; } kc_in;
+
+static inline __attribute__((always_inline)) float kc_div(float a, float b) {   /* mips2c dc_ee_divf */
+    uint32_t ua, ub; float q;
+    memcpy(&ub, &b, 4);
+    if (!(ub & 0x7F800000u)) { memcpy(&ua, &a, 4); ua = ((ua ^ ub) & 0x80000000u) | 0x7F7FFFFFu; memcpy(&q, &ua, 4); return q; }
+    q = a / b; memcpy(&ua, &q, 4);
+    if ((ua & 0x7F800000u) == 0x7F800000u) { ua = (ua & 0x80000000u) | 0x7F7FFFFFu; memcpy(&q, &ua, 4); }
+    return q;
+}
+static inline __attribute__((always_inline)) void kc_clear(kc_near *c) {
+    const uint32_t big = KC_BIG;
+    c->early = big; c->hit = 0; memcpy(&c->n[3], &big, 4);
+}
+static void kc_words(void *d_, uint32_t s, int n) {
+    kc_w *d = d_; const kc_w *q = (const kc_w *)(uintptr_t)s;
+    do *d++ = *q++; while (--n);
+}
+
+uint32_t __wrap_func_005826C0(uint32_t a, uint32_t b, uint32_t in, uint32_t coll, uint32_t start) {
+    KC_BUF kc_near c __attribute__((aligned(16)));
+    KC_BUF kc_in i2 __attribute__((aligned(16)));
+    KC_BUF kc_ev ev __attribute__((aligned(16)));
+    const uint32_t disp = W(in);
+    c.vt = 0x0085F0F0u; kc_clear(&c);
+    kc_words(&i2, in, 5);
+    kc_words(&i2.w[6], in + 0x20, 12);
+    i2.tol = PF(in)[25] + i2.tol;
+    const uint32_t row = *(const uint8_t *)(uintptr_t)(W(W(b) + 0xC) + (W(W(a) + 0xC) << 5) + disp + 416);
+    const kc_fn fn = (kc_fn)mips_resolve(W(row * 20 + disp + 2472));
+    fn(a, b, A32(&i2), A32(&c));
+    if (!c.hit) return 0;
+    kc_words(&ev, A32(c.pos), 8);
+    ev.a = a; ev.b = b;
+    if (c.n[3] < PF(in)[1] && start) VF(start, 0xC)(start, A32(&ev), 0, 0);
+    const float *path = PF(in + 0x50), dist = c.n[3];
+    float proj = (c.n[0] * path[0] + c.n[1] * path[1]) + c.n[2] * path[2];
+    const float end = dist + proj;
+    if (!(end <= 0.0f)) return 0;
+    if (!(proj + PF(in)[24] < 0.0f)) return 0;
+    if (dist <= PF(W(in + 0x68))[0]) {   /* they touch at the start */
+        if (!(dist <= 0.0f) && !(dist <= (dist - end) * PF(coll)[1])) return 0;
+        ev.n[3] = 0.0f;
+        VF(coll, 0xC)(coll, A32(&ev), 0, 0);
+        return 0;
+    }
+    KC_BUF kc_body body __attribute__((aligned(16)));
+    float t = kc_div(dist, dist - end);
+    c.early = KC_BIG;
+    kc_words(body.m, W(a + 8), 44);
+    body.shape = W(a); body.key = 0xFFFFFFFFu; body.motion = A32(body.m); body.parent = a;
+    for (int32_t n = (int32_t)W(W(in + 0x68) + 4) - 1; n >= 0; n--) {
+        kc_clear(&c);
+        const float *o = PF(W(a + 8) + 0x30);
+        float *m = (float *)(void *)(body.m + 12);
+        const float x = o[0] + t * path[0], y = o[1] + t * path[1], z = o[2] + t * path[2], w = o[3] + t * path[3];
+        m[0] = x; m[1] = y; m[2] = z; m[3] = w;
+        fn(A32(&body), b, A32(&i2), A32(&c));
+        if (!c.hit) return 0;
+        kc_words(&ev, A32(c.pos), 7);
+        ev.n[3] = t;
+        proj = (c.n[0] * path[0] + c.n[1] * path[1]) + c.n[2] * path[2];
+        if (!(proj < 0.0f)) return 0;
+        const float v = -proj, d = c.n[3];
+        if (!(d + v * t <= v)) return 0;
+        t = t + kc_div(d, v);
+        if (!(t <= PF(coll)[1])) return 0;
+        if (d <= PF(W(in + 0x68))[0]) break;
+    }
+    VF(coll, 0xC)(coll, A32(&ev), 0, 0);
+    return 0;
+}
+
+uint32_t __wrap_func_00568BE0(uint32_t a, uint32_t b, uint32_t in, uint32_t coll) {
+    KC_BUF struct { int32_t na, nb, ma, mb, fixed, changed, r_[2]; float va[16], a2[16], wb[16], vb[16], n[4], e[4], x_[16]; } s __attribute__((aligned(16)));
+    KC_BUF float m[16] __attribute__((aligned(16)));
+    KC_BUF float pl[4] __attribute__((aligned(16)));
+    KC_BUF union { uint8_t b[12]; uint16_t h[6]; } c __attribute__((aligned(4)));
+    const uint32_t mon = W(0x00872F68u);
+    if (W(mon + 4) < W(mon + 0xC)) mips_trap_insn("mfc0", "func_00568BE0");
+    func_0054D210(A32(m), W(a + 8), W(b + 8));
+    const uint32_t sa = W(a), sb = W(b);
+    (W(sb + 0xC) == 5 ? func_006220A0 : func_00622470)(A32(&c), sa, sb, A32(m));
+    s.na = c.b[8]; s.nb = c.b[9]; s.ma = c.b[10] & 15; s.mb = c.b[10] >> 4; s.fixed = 0; s.changed = 0;
+    VF(sa, 0x3C)(sa, A32(&c), (uint32_t)s.na, A32(s.va));
+    VF(sb, 0x3C)(sb, A32(&c.h[s.na]), (uint32_t)s.nb, A32(s.vb));
+    if (func_0061EFE0(A32(&s), sa, sb, A32(m), A32(pl))) return 0;
+    const float nx = pl[0], ny = pl[1], nz = pl[2], ra = PF(sa)[4];   /* 0x620900 */
+    float px, py, pz;
+    if (s.na == 1) { px = s.va[0]; py = s.va[1]; pz = s.va[2]; }
+    else if (s.nb == 1) { px = s.wb[0] + pl[3] * nx; py = s.wb[1] + pl[3] * ny; pz = s.wb[2] + pl[3] * nz; }
+    else { px = s.e[0]; py = s.e[1]; pz = s.e[2]; }
+    const float d = (pl[3] - ra) - PF(sb)[4];
+    if (!(d < PF(in)[1])) return 0;
+    KC_BUF kc_ev ev __attribute__((aligned(16)));
+    const float *ma = PF(W(a + 8)), *mb = PF(W(b + 8));
+    const float k = -ra, h = -d;
+    px = (px + k * nx) + h * nx; py = (py + k * ny) + h * ny; pz = (pz + k * nz) + h * nz;
+    px = px - m[12]; py = py - m[13]; pz = pz - m[14];
+    const float lx = (px * m[0] + py * m[1]) + pz * m[2], ly = (px * m[4] + py * m[5]) + pz * m[6], lz = (px * m[8] + py * m[9]) + pz * m[10];
+    for (int i = 0; i < 3; i++) {
+        ev.pos[i] = mb[12 + i] + ((lx * mb[i] + ly * mb[4 + i]) + lz * mb[8 + i]);
+        ev.n[i] = (nx * ma[i] + ny * ma[4 + i]) + nz * ma[8 + i];
+    }
+    ev.pos[3] = 0.0f; ev.n[3] = d; ev.a = a; ev.b = b;
+    VF(coll, 0xC)(coll, A32(&ev), 0, 0);
+    return 0;
+}
+
+uint32_t __wrap_func_0058E520(uint32_t mesh, uint32_t i, uint32_t out) {
+    uint32_t *o = (uint32_t *)(uintptr_t)out;
+    const uint32_t *t = (const uint32_t *)(uintptr_t)(W(mesh + 0x24) + 16 * i);
+    const uint32_t v = W(mesh + 0x18);
+    if (o) {
+        o[0] = 0x0085FA00u; ((uint16_t *)o)[3] = 1; o[2] = 0; o[3] = 5;
+        o[4] = W(mesh + 0x3C);
+        o[5] = (t[3] & 0xFFFFu) | (uint32_t)*(const uint8_t *)(uintptr_t)(mesh + 0x40) << 16;
+        o[20] = 0; o[21] = 0; o[22] = 0; o[23] = 0;
+    }
+    for (int k = 0; k < 3; k++) {
+        const uint32_t *p = (const uint32_t *)(uintptr_t)(v + 16 * t[k]);
+        const uint32_t x = p[0], y = p[1], z = p[2], w = p[3];
+        o[8] = x; o[9] = y; o[10] = z; o[11] = w;
+        o += 4;
+    }
+    return out;
+}
