@@ -129,7 +129,7 @@ extern uint32_t ta_cnt[TA_NLISTS];                       /* entries of each list
  * the writers that know (headers and clips store nothing; dc_strip.c: its strips' lengths), never too much. */
 extern uint32_t ta_less[TA_NLISTS];
 /* Entries of list l whose writer knows that they are vertices of whole strips with a depth below TA_FAR_Q, as ascending ranges [s, e) (ta_pass.h
- * tz_pass need not read them). Below 1 also after gs_pvr.c rs_z (8 steps of 2^-15). Full: the rest is read. */
+ * tz_pass need not read them), in the translucent list also with an alpha above 0. Below 1 also after gs_pvr.c rs_z (8 steps of 2^-15). Full: the rest is read. */
 #define TA_FAR_MAX 128u
 #define TA_FAR_W 1.002f                                  /* w above it: depth certainly below TA_FAR_Q */
 #define TA_FAR_Q 0.9985f
@@ -142,7 +142,8 @@ static inline void ta_far_add(uint32_t l, uint32_t s, uint32_t e) {   /* [s, e) 
     if (k && r[-1] == s) r[-1] = (uint16_t)e;
     else if (k < TA_FAR_MAX) { r[0] = (uint16_t)s; r[1] = (uint16_t)e; ta_farn[l] = k + 1; }
 }
-static inline void ta_far(const uint32_t *less, const uint32_t *d, uint32_t n) {
+static inline void ta_far(const uint32_t *less, const uint32_t *d, uint32_t n, uint32_t a) {   /* a: none is drawn with alpha 0 */
+    if (!a && less == &ta_less[TA_TR]) return;
     const uint32_t l = (uint32_t)(less - ta_less), e = ta_cnt[l] + (uint32_t)((d - ta_wp[l]) >> 3);
     ta_far_add(l, e - n, e);
 }
