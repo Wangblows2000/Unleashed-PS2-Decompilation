@@ -629,6 +629,9 @@ test-host: th-hkcontact
 # Havok's contact dispatch 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650 (src/game/asm_c/hk_*.cpp) == the translated originals, callees logged
 th-hkagents: ; sh tests/asm_c/test_hkagents.sh
 test-host: th-hkagents
+# Havok penetration depth 0061BD00 (src/game/asm_c/hk_depth_0061BD00.cpp) == the translated original with its helpers
+th-hkdepth: ; sh tests/asm_c/test_hkdepth.sh
+test-host: th-hkdepth
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist
