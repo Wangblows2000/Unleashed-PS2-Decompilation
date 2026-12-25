@@ -10,7 +10,7 @@ T=$(mktemp -d ${TMPDIR:-/tmp}/test_hkpose.XXXXXX); [ -n "$KEEP" ] || trap 'rm -r
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['00543E90', '00542890', '00545270', '0054D6C0', '0025E800', '0025E3F0', '002602E0']
+todo = ['00543E90', '00542890', '00545270', '0054D6C0', '0025E800', '0025E3F0', '002602E0', '005432C0', '0054D3C0', '005436F0']
 stub = {'005184C0', '0051E430', '000D94E0', '0051D960', '0052CA90', '005239A0'}   # recording stubs in the harness
 while todo:
     a = todo.pop()
