@@ -336,7 +336,7 @@ AI uint32_t beyond(const float x, const float y) {
 AI uint32_t *put(uint32_t *const d, const uint32_t *const e) { shz_memcpy32_1(d, e); return d + 8; }
 /* n >= 1 entries in a row */
 AI uint32_t *putn(uint32_t *d, const uint32_t *e, uint32_t n) {
-#ifdef __SH4__
+#ifdef __sh__
     __asm__ volatile("fschg\n"
                      "1:\tfmov.d @%[e]+, dr4\n\tfmov.d @%[e]+, dr6\n\tfmov.d @%[e]+, dr8\n\tfmov.d @%[e]+, dr10\n\t"
                      "movca.l r0, @%[d]\n\tadd #32, %[d]\n\tdt %[n]\n\t"
