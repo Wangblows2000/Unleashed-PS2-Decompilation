@@ -629,6 +629,9 @@ test-host: th-nntex
 # decoded wavelet blocks kept between updates (src/platform/dc_hkachunk.c): sampled tracks == the original without a cache
 th-hkachunk: ; sh tests/asm_c/test_hkachunk.sh
 test-host: th-hkachunk
+# Havok's constraint solver 0x5B3F70 (src/game/asm_c/hk_solver_005B3F70.cpp) == the translated original with its VU0 micro program
+th-hksolver: ; sh tests/asm_c/test_hksolver.sh
+test-host: th-hksolver
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist

@@ -1167,3 +1167,13 @@ Host cache model of the driver (3,000 frames, banks of stage 1): 1,074 k -> 358 
 Other loops of the sound path in the same trace: nothing else runs over unused records for more than ~0.02 ms (func_00698AC0 0.017, func_00698D90 0.014); dc_rna_setdma 0.16 goes with the quiet CRI ticks (hw-critick).
 The request table is no fixed scan: only waiting entries are read. The host tests had written its count as two bytes (n + 256 n), which made it look like one (the "lead" of hw-critick); they write a word now, as the game does.
 Proof: `tests/aica/host_sndf.sh OLD NEW` (libsd calls in order, EE mirror after every copy, --check build, 12 mutants).
+## hw-solver (2026-12-25): Havok's constraint solver 0x5B3F70 native (src/game/asm_c/hk_solver_005B3F70.cpp). ms NOT measured yet
+
+The solver keeps a constraint's two bodies in VU0 registers and gives six of its 21 schema types to VU0 micro code. Translated, each start copied all VU0 registers three times:
+9.7 ms an update at Arid Sands and 5.3 at Rooftop Run right after GO (cache model, c18n disc; 0 in the other windows). Starts an update there, by kind (Arid Sands / Rooftop Run):
+contacts 137 / 63, friction circle 98 / 46 (two starts each), two contacts 20 / 25, friction with turning 16 / 14 (two starts each).
+Now one loop that works on the bodies in place, all types, and the end of each step (damping, rest, summed velocities). 14.6 KB of code for the translation's 26 KB.
+Reads step a pointer behind an empty asm: with constant offsets GCC kept a pointer to every field on the stack.
+Same bits, also in the element an impulse goes to (the one before, at the next start) and in vf15 / vf17. Not kept: the other VU0 registers.
+Expected from the instruction counts: 0.5-1 ms left at Arid Sands. The counts are from before the VU0 flag fixes (contact clamp, friction limit): measure again.
+Test: tests/asm_c/test_hksolver.sh (th-hksolver): random schemas of every type incl. extreme values against the translation and its micro program; CALLS=file compares recorded calls.
