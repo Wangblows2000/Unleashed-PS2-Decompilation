@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_phys: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_phys.XXXXXX); trap 'rm -rf $T' EXIT
+mkdir -p build; T=$(mktemp -d ${TEST_TMP:-build}/test_phys.XXXXXX); trap 'rm -rf $T' EXIT
 printf '%s\n' 'func_0054D210 3 0 0 - k' 'func_0059B4A0 3 1 0 - k' 'func_00630DD0 6 8 0 -' 'func_0062F5E0 5 0 0 -' 'func_0059AC20 3 0 0 - k' 'func_0059A9C0 0 0 0 - k' 'func_006220A0 8 8 0 -' 'func_00622470 4 0 0 -' > $T/masks.txt   # rows of build/game/argmask_eff.txt, the walk's 5 real arguments
 for a in 0054D210 0059B4A0 00630DD0 0059AC20 006220A0; do
   $PY tools/bin2asm.py $a > $T/a.cpp; MIPS2C_TRACE=0 MIPS2C_MASKS=$T/masks.txt python3 tools/mips2c.py $T/a.cpp $T/m_$a.cpp
@@ -33,7 +33,7 @@ neg "fourth row" $M 's/d\[15\] = 0.0f;//'
 neg "offset sign" $M 's/b\[13\] - a\[13\]/a[13] - b[13]/'
 neg "capsule of length 0" $C 's/if (n != 0.0f) k/k/'
 neg "constant 1.01" $C 's/1.01f/1.0f/'
-neg "thickness" $C 's/r + __builtin_sqrtf(o - dy \* dy) \* t/r + __builtin_sqrtf(o - dy * dy)/'
+neg "thickness" $C 's/r + ee_root(o - dy \* dy) \* t/r + ee_root(o - dy * dy)/'
 neg "lower side" $C 's/py < qy ? py : qy/py < qy ? qy : py/'
 neg "point sum order" $C 's/m\[13\] + (a \* m\[1\] + c \* m\[5\] + e \* m\[9\])/m[13] + a * m[1] + c * m[5] + e * m[9]/'
 neg "box fourth lane" $C 's/b\[7\] = 0.0f + gw/b[7] = 0.0f/'

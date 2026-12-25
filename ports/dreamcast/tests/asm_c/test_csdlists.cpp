@@ -26,6 +26,7 @@ u32 orig_00287070(u32, U7, FF), orig_002875F0(u32, u32, u32, u32, u32, u32, u32,
 static u32 slot; static u32 virt(u32 self, u32 s) { lo(1); lo(slot); lo(self); lo(s); touch(); return cr() % 2; }
 void *mips_resolve(u32 a) { slot = a; return (void *)virt; }
 void *mips_resolve_w(u32 a, u32, u32, u32) { return mips_resolve(a); }
+void *dc_ic_miss(void *, u32 a) { return mips_resolve(a); }
 u32 dc_ptmf_scall(u32 p, u32 a, u32 b, u32, u32, u32, u32, u32, u32, FF) { a += M32(p); slot = (int)M32(p + 4) < 0 ? M32(p + 8) : M32(M32(a + M32(p + 8)) + M32(p + 4)); return virt(a, b); }
 u32 func_000FEA60(u32 it) { lo(2); lo(M32(it)); M32(it) = M32(M32(it)); return 0; }
 u32 func_002884B0(u32 l, u32 e) { lo(3); lo(l); lo(M32(e)); return 0; }

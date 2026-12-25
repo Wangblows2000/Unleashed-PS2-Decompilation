@@ -41,3 +41,10 @@ func_00284150   # 0 samples, 1 computed-call site (listed before)
 func_00287070   # 0 samples, 6 computed-call sites (listed before)
 func_0050A760   # 0 samples, 6 computed-call sites (listed before)
 func_006C4380   # 0 samples, 1 computed-call site (listed before)
+func_00286430   # listed by call count: 66 / 145 / 61 calls an update (DR, night, tutorial; disc vu0a), as the rows below
+func_005DA130
+func_005D97D0
+func_005826C0
+func_00568BE0
+func_00161D50
+func_00213320
