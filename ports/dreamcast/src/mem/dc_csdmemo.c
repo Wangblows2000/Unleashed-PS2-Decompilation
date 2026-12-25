@@ -251,20 +251,21 @@ void __wrap_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { m
  * element count stored with it and the name's bytes equal to the stored copy up to its NUL (the same pointer with
  * other bytes misses). Inserts / erases (mm_flush), frees of the tree header or of a returned node, heap and arena
  * layouts drop entries as for the bound memo above; 1 hit in 64 (DIAG: every hit) walks both bounds again and a
- * mismatch turns this memo off for good. The RCPtr calls are the decomp's, in its order. Trees outside the heap block
+ * mismatch turns this memo off for good. The pointer returned is filled in here (constructor + assign to an empty
+ * pointer); func_00286560 is the decomp's. Trees outside the heap block
  * and the arena, null names, names of CSDM_ML or more bytes, and everything once off: the original function. */
 #define CSDM_PN 128u           /* entries: 32 sets x 4 ways (a night update makes ~94 lookups; with 2 ways one in
                                 * three missed, 97,832 of 300,001) */
 #define CSDM_PW 4u
-typedef struct { uint32_t tree, cnt, lb, ub, use; uint8_t valid, pad[3]; char key[CSDM_ML]; } pk_ent;
+typedef uint32_t __attribute__((may_alias)) pk_w;
+/* nw: whole words in front of the word with the name's NUL, last: that word's bytes up to the NUL */
+typedef struct { uint32_t tree, cnt, lb, ub, use, last; uint8_t valid, nw, pad[2]; char key[CSDM_ML]; } pk_ent;
 static pk_ent *pk;
 static uint32_t *pk_tag;      /* the entries' name pointers, a set's four in one cache line (behind pk) */
 static int pk_state;           /* 0 not yet, 1 on, -1 off */
 static uint32_t pk_clock;
 static struct { uint32_t calls, hits, miss, skip, inval, chk, mism; } ps;
 extern void __real_CsdmProject_GetSceneByKey(uint32_t ret, uint32_t m, uint32_t key);
-extern void CSDLIB_RCPtrAbs_Construct(uint32_t p);
-extern void CsdmRCPtr_Assign(uint32_t t, uint32_t o);
 extern void func_00286560(uint32_t p, uint32_t v);
 static void pk_flush(void) {
     if (pk_state <= 0) return;
@@ -295,8 +296,14 @@ static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
         if (pk_tag[set + w] != key) continue;
         if (x->valid && x->tree == tree && x->cnt == cnt) {
             uint32_t i = 0;
-            while (x->key[i] == k[i] && k[i]) i++;   /* stored copy holds its NUL within CSDM_ML */
-            if (x->key[i] == k[i]) e = x;
+            if (!(key & 3u)) {   /* the name's bytes up to its NUL, by words */
+                const pk_w *const a = (const pk_w *)x->key, *const b = (const pk_w *)k;
+                while (i < x->nw && a[i] == b[i]) i++;
+                if (i == x->nw && !((a[i] ^ b[i]) & x->last)) e = x;
+            } else {
+                while (x->key[i] == k[i] && k[i]) i++;   /* stored copy holds its NUL within CSDM_ML */
+                if (x->key[i] == k[i]) e = x;
+            }
         }
     }
     if (e) {
@@ -329,13 +336,18 @@ static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
             pk_tag[e - pk] = key;
             e->tree = tree; e->cnt = cnt; e->lb = lb; e->ub = ub; e->use = ++pk_clock;
             memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
+            e->nw = (uint8_t)(len >> 2); e->last = 0xFFFFFFFFu >> (24u - 8u * (len & 3u));
             cf_set(tree); cf_set(lb); cf_set(ub);
         }
     }
-    CSDLIB_RCPtrAbs_Construct(ret);
-    *(volatile uint32_t *)(uintptr_t)ret = 0x00850390u;   /* &D_00850390 */
-    if (lb != ub) CsdmRCPtr_Assign(ret, lb + 0x10u);
-    else func_00286560(ret, 0);
+    /* CSDLIB_RCPtrAbs_Construct (ret) and, for a scene found, CsdmRCPtr_Assign (ret, lower + 0x10) onto the new, empty
+     * pointer: take the node's reference and count it */
+    RD(ret) = 0x00850390u;   /* &D_00850390 */
+    if (lb != ub) {
+        const uint32_t ref = RD(lb + 0x14u);
+        RD(ret + 4u) = ref;
+        if (ref) RD(ref + 8u)++;
+    } else { RD(ret + 4u) = 0; func_00286560(ret, 0); }
 }
 void __wrap_CsdmProject_GetSceneByKey(uint32_t ret, uint32_t m, uint32_t key) { pk_scene(ret, m, key); }
 void __wrap_func_002843D0(uint32_t ret, uint32_t m, uint32_t key) { pk_scene(ret, m, key); }
