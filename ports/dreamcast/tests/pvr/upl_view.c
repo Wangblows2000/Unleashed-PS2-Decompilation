@@ -188,7 +188,7 @@ static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp
   if(V&&!X){ wrong("drawn, nothing expected",tbp0); return; }
   if(!V&&X){ nmiss++; if(unit!=-1&&S.vram_fail==vf0&&S.vram_short==vs0&&view_live<VIEW_MAX) wrong("not drawn",tbp0); return; }   /* else: a table or VRAM full of this frame's */
   if(!V){ nneg++; return; }
-  if(V->baked&&(V->csa!=csa||V->cseq!=upl[us_start(cbp)].seq)) wrong("bound to another CLUT upload",tbp0);
+  if(V->baked&&(V->csa!=csa||V->cseq!=upl[clut_upl(cbp,0)].seq)) wrong("bound to another CLUT upload",tbp0);
   if(memcmp((uint8_t*)V->vram+V->toff,X->data,X->T.size)) wrong("texels",tbp0);
   if(V->w!=1u<<tw||V->h!=1u<<th||V->amin!=(X->T.flags>>6)||V->nsu||V->nsv) wrong("view size / amin",tbp0);
   int wp=X->kind==K_PAL8?8:X->kind==K_T4P?4:0; if(V->pal!=wp){ wrong("palette kind",tbp0); return; }
@@ -197,13 +197,13 @@ static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp
   if(V->last_used!=frame_no) wrong("last_used",tbp0);
   if(nfl<4096){ fl[nfl].p=(uint8_t*)V->vram+V->toff; fl[nfl].n=X->T.size; fl[nfl++].fr=frame_no; }
   nok++; }
-static void inv(void){
+static void inv(void){ pd_sync();
  int lv=0; static uint8_t in[VIEW_MAX]; memset(in,0,sizeof in);
   for(int i=0;i<UPL_MAX;i++){ int n=0,last=-1; if(!ub[i].b1){ if(upl[i].vhead) die("views on a free slot"); continue; } for(uint16_t k=upl[i].vhead;k;k=views[k-1].unext){ view_t*v=&views[k-1]; if(++n>VIEW_MAX) die("chain loop"); if(in[k-1]++) die("view in two chains"); if(v->upl!=i) die("view upl"); if(v->vidx<last) die("chain order"); last=v->vidx; if(v->state==1&&v->borrow&&v->vram!=upl[i].vram) die("stale vram"); lv+=!v->ghost; } }
   for(int k=0;k<npv;k++) if(views[k].dt) lv++;
   if(lv!=view_live) die("view_live"); if(nus!=nm&&!(warned[0]&16)) die("table size");
   uint32_t vt=0; for(int i=0;i<UPL_MAX;i++) vt+=upl[i].vbytes; for(int j=0;j<npark;j++) vt+=park[j].b32*32; if(vt!=vram_tex) die("vram_tex"); if(vt+vram_zq!=VRAMSZ-vfreeb) {printf("vt %u zq %u used %u nzq %d\n",vt,vram_zq,VRAMSZ-vfreeb,nzq);die("vram leak");}; }
-static void flip(void){ flips+=rnd(4)?1:rnd(3); fc_snap[frame_no&7]=flips; frame_no++; park_age(); zq_reap(); uint32_t r=retired(); int n=0; for(int i=0;i<nfl;i++) if(fl[i].fr>r) fl[n++]=fl[i]; nfl=n; }
+static void flip(void){ flips+=rnd(4)?1:rnd(3); fc_snap[frame_no&7]=flips; frame_no++; pd_sync(); park_age(); zq_reap(); uint32_t r=retired(); int n=0; for(int i=0;i<nfl;i++) if(fl[i].fr>r) fl[n++]=fl[i]; nfl=n; }
 int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; int nbase=CALM?5:10, ids=80;
   lo=mmap((void*)0x08000000,1<<21,3,MAP_SHARED|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0); if(lo!=MAP_FAILED&&mremap(lo,0,1<<21,MREMAP_MAYMOVE|MREMAP_FIXED,(void*)0x88000000ul)==MAP_FAILED) return 9; vram=mmap(0,VRAMSZ+65536,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_32BIT,-1,0); if(lo==MAP_FAILED||vram==MAP_FAILED) return 9;
   static uint32_t pb_[NA][8][80] __attribute__((aligned(16))); for(int i=0;i<VIEW_MAX;i++) views[i].upl=-1;
@@ -214,7 +214,8 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
   for(int a=0;a<NA;a++) SETP(a)
   int win=0; static dc_tex dt={(void*)64,3u<<27,512,256,0,0}; int bound=0;
   for(long o=0;o<ops;o++){ uint32_t w=rnd(100);
-    if(w<45){ int a=(win+rnd(CALM?12:24))%NA; packet(a,rnd(rnd(3)?2:8)); if(rnd(3)){ int m=nm-1; if(m>=0){ asset*X=&M[m].snap; int t=X->ntr==2&&X->kind!=K_BAND; uint32_t tb=M[m].b0, cb=tb; if(X->kind==K_BAND) tb=M[m-1].b0; else if(t) cb=M[m-1].b0; draw(tb,X->psmt,X->tw,X->th,cb,X->kind==K_PAL8&&!rnd(4)?rnd(3):0); } } }
+    if(w<45){ int a=(win+rnd(CALM?12:24))%NA; packet(a,rnd(rnd(3)?2:8)); if(CALM&&rnd(2)) for(int r=rnd(24);r--;) packet((win+rnd(6))%NA,0);   /* more textures than draws: put off (pd) */
+      if(rnd(3)){ int m=nm-1; if(m>=0){ asset*X=&M[m].snap; int t=X->ntr==2&&X->kind!=K_BAND; uint32_t tb=M[m].b0, cb=tb; if(X->kind==K_BAND) tb=M[m-1].b0; else if(t) cb=M[m-1].b0; draw(tb,X->psmt,X->tw,X->th,cb,X->kind==K_PAL8&&!rnd(4)?rnd(3):0); } } }
     else if(w<85){ if(nm){ int m=rnd(nm),k=rnd(nm); asset*X=&M[m].snap; draw(rnd(20)?M[m].b0:M[m].b0+rnd(4),rnd(20)?X->psmt:0x13,X->tw-(rnd(20)==0),X->th,M[k].b0,rnd(8)?0:rnd(4)); } }
     else if(w<92) dc_dma_chain_serial++;
     else if(w<93) { dc_dma_chain_serial++; if(rnd(3)) patch(rnd(NA),rnd(8)); else reword((win+rnd(24))%NA,rnd(2)); }
@@ -222,9 +223,9 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
     else if(w==97){ dc_dma_chain_serial++; if(CALM&&rnd(4)) continue; int same=rnd(2), a=same?(win+rnd(24))%NA:rnd(NA); const asset O=A[a];   /* leaf freed, another loaded there */
       int t=0; do mk(a,1+rnd(ids)); while(same&&t++<200&&(A[a].id==O.id||A[a].kind!=O.kind||A[a].ntr!=O.ntr||SPLIT(&A[a])!=SPLIT(&O)||memcmp(A[a].rrw,O.rrw,sizeof O.rrw)||memcmp(A[a].rrh,O.rrh,sizeof O.rrh)||memcmp(A[a].off,O.off,sizeof O.off)));
       if(!same||t>200) { SETP(a) lists(a); } }                                                 /* of the same shape: its packets fit the new one */
-    else if(w==98){ uint32_t b0=base[rnd(nbase)]+rnd(8),b1=b0+1+rnd(20); int no=0, bm=-1; asset B; uint32_t bt=0;
+    else if(w==98){ uint32_t b0=base[rnd(nbase)]+rnd(8),b1=b0+1+rnd(20); int no=0, bm=-1; pd_sync(); asset B; uint32_t bt=0;
       for(int m=0;m<nm;m++) if(M[m].k==1&&M[m].snap.kind==K_BAND&&rnd(2)) bm=m;               /* the second band of a texture just drawn goes */
-      if(bm>=0){ B=M[bm].snap; b0=M[bm].b0; b1=b0+1; bt=b0-B.blocks[0]; draw(bt,0,B.tw,B.th,bt,0); }
+      if(bm>=0){ B=M[bm].snap; b0=M[bm].b0; b1=b0+1; bt=b0-B.blocks[0]; draw(bt,0,B.tw,B.th,bt,0); pd_sync(); }
       for(int k=us_lt(b0),e=us_lt(b1);k<e;k++) no=us_put(uo,no,us[k]); for(int k=0;k<no;k++) if(ub[uo[k]].set) upl_sleep(uo[k]); else upl_release(uo[k]); CM(cm_cut(b0,b1)); m_cut(b0,b1,1); if(bm>=0) draw(bt,0,B.tw,B.th,bt,0); }
     else { if(bound){ dc_gs_pvr_unbind(bound); bound=dt_on=0; } else if(!rnd(3)){ bound=0x1000+24*rnd(nbase); if(dc_gs_pvr_bind_dt(bound,40,&dt)) bound=0;
            else { dt_at=bound; dt_on=1; int m=m_at(bound); asset*X=m>=0?&M[m].snap:NULL; draw(bound,X&&X->psmt!=0x13?X->psmt:0,X?X->tw:9,X?X->th:9,bound,0); } } if(rnd(3)==0){ tg0=0x1000+rnd(200); tg1=tg0+rnd(30);} else tg0=tg1=0; }
@@ -232,5 +233,5 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
 #ifdef GS_PVR_RUN_CHECK
   printf("self-check: %u packets, %u views, %u differences | ",ck.run,ck.view,ck.bad); if(ck.bad) nwrong++;
 #endif
-  printf("%d draws: %d as expected, %d with nothing to draw, %d short of a table | %d packets, %d whole, %u known (%u differ), %u views by note, %u moved, %u given to the copy, %u woken, %u learned | views peak %u: %s\n",
-         ndraw,nok,nneg,nmiss,npk_,nrun,rc_s.known,rc_s.kbad,rc_s.tv,rc_s.move,rc_s.twin,rc_s.wake,rc_s.no,view_peak,nwrong||rc_s.kbad?"WRONG":"equal"); return nwrong||rc_s.kbad; }
+  printf("%d draws: %d as expected, %d with nothing to draw, %d short of a table | %d packets, %d whole, %u known (%u differ), %u views by note, %u moved, %u given to the copy, %u put off in %u looks, %u woken, %u learned | views peak %u: %s\n",
+         ndraw,nok,nneg,nmiss,npk_,nrun,rc_s.known,rc_s.kbad,rc_s.tv,rc_s.move,rc_s.twin,rc_s.put,rc_s.sync,rc_s.wake,rc_s.no,view_peak,nwrong||rc_s.kbad?"WRONG":"equal"); return nwrong||rc_s.kbad; }

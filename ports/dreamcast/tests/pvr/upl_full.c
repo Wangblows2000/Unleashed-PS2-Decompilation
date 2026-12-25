@@ -66,7 +66,7 @@ static uint16_t rus[UPL_MAX]; static int rnus; static uint32_t ruu, ruz;
 static void ref_wake(const rset_t *S1) {
     uint32_t live = slots(US_LIVE), slp = slots(US_ASLEEP);
     for (int k = 0; k < S1->n; k++) {
-        const int i = S1->t[k].slot;
+        const int i = S1->slot[k];
         if (!(slp >> i & 1)) continue;
         for (int j = 0; j < UPL_MAX; j++)
             if (live >> j & 1 && ub[j].b0 < ub[i].b1 && ub[i].b0 < ub[j].b1) { live &= ~(1u << j); if (ub[j].set) slp |= 1u << j; }
@@ -141,7 +141,7 @@ int main(int argc, char **argv) {
             if (s == RS_N || !nus) continue;
             rset_t *S1 = &rs[s];
             memset(S1, 0, sizeof *S1);
-            for (int k = (int)rnd((uint32_t)nus), w = 1 + (int)rnd(RS_T); k < nus && n < w; k++) if (!ub[us[k]].set) { S1->t[n++].slot = us[k]; ub[us[k]].set = (uint8_t)(s + 1); }
+            for (int k = (int)rnd((uint32_t)nus), w = 1 + (int)rnd(RS_T); k < nus && n < w; k++) if (!ub[us[k]].set) { S1->slot[n++] = us[k]; ub[us[k]].set = (uint8_t)(s + 1); }
             if (!n) continue;
             S1->n = (uint8_t)n; S1->stub = rnd(1u << 20); S1->nx = sh[SH_H(S1->stub)]; sh[SH_H(S1->stub)] = (uint8_t)(s + 1);
         } else if (what >= 22) {                     /* a texture and its CLUT above it, as the game sends them: one set, few bases */
@@ -153,18 +153,18 @@ int main(int argc, char **argv) {
             if (c < 0 || t < 0 || ub[c].b0 != g || ub[c].st != US_LIVE || ub[c].set || c == t) continue;
             rset_t *S1 = &rs[s];
             memset(S1, 0, sizeof *S1);
-            S1->t[0].slot = (uint16_t)c; S1->t[1].slot = (uint16_t)t; ub[c].set = ub[t].set = (uint8_t)(s + 1);
+            S1->slot[0] = (uint16_t)c; S1->slot[1] = (uint16_t)t; ub[c].set = ub[t].set = (uint8_t)(s + 1);
             S1->n = 2; S1->stub = rnd(1u << 20); S1->nx = sh[SH_H(S1->stub)]; sh[SH_H(S1->stub)] = (uint8_t)(s + 1);
         } else if (what != 15) {                     /* a sleeping set comes back (gs_pvr_upl_run) */
             rset_t *S1 = &rs[rnd(RS_N)];
             if (!S1->n || !S1->nz) continue;
             whole += S1->nz == S1->n && S1->n == 2;
-            game += S1->nz == 2 && ub[S1->t[1].slot].b0 < ub[S1->t[0].slot].b0;
+            game += S1->nz == 2 && ub[S1->slot[1]].b0 < ub[S1->slot[0]].b0;
             wakes += S1->nz;
             ref_wake(S1);
             rs_wake(S1);
             if (nus != rnus || slots(US_LIVE) != ruu || slots(US_ASLEEP) != ruz || memcmp(us, rus, (size_t)nus * 2)) bad = "rs_wake is not one by one";
-            for (int k = 0; k < S1->n; k++) if (upl_asleep(S1->t[k].slot)) bad = "still asleep";
+            for (int k = 0; k < S1->n; k++) if (upl_asleep(S1->slot[k])) bad = "still asleep";
         } else if (!rnd(8)) { park_tick++; rs_age(); }
         if (!bad) bad = check();
         if (bad) { printf("upl_full: op %ld: %s: FAIL\n", op, bad); return 1; }

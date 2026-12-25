@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_hot: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_hot.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
+mkdir -p build; T=$(mktemp -d ${TEST_TMP:-build}/test_hot.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set(); todo = ['001788D0', '00521B10', '00392320', '001F9600', '001F9590', '001F9670', '001FA590', '001FA620', '00523180', '00517F30', '0058E2B0']; stub = {'00392A00', '001DA790', '003D5460', '00392730', '00392B20', '003929D0', '00536A40', '00536A10', '00536460', '005395E0'} | {x for x in '00688688 00688AB0 00688A58 00688D68 00688B18 00689188'.split()}   # recording stubs; the software doubles are src/game/asm_c's (run_softfp.sh)

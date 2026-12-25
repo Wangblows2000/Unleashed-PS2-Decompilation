@@ -26,6 +26,26 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 231644152 | hw-prep4 29f2edf43: mesh set culling | 0.15-0.3 | - |
 | 7f3e8fb86 | hw-prep4 d647013d2: displayer prefetch | 0.05 at most | - |
 | c0beb558e | hw-sys3 7eff136e4: GS state kept when only the texture changed | 0.4-0.6 | joined by hand with hw-tex2's tex_view; tests/pvr/state_eq.py is written for the code before that |
+| 6889271a8 | hw-hot2 945449a34: gamelink no longer drops the natives of 0x1F9590, 0x1F9600, 0x1F9670 | 0.05-0.1 | these three natives run for the first time |
+| 68b1c62e1 | hw-hot2 14f59543e: 9 natives (physics rays, child pairs, closest pair, phantom cast, animation control, bone pose), FSQRT in place | 0.3-0.5, most in the tutorial and at night | part of test_phys2's negative controls |
+| d88c3d301 | hw-solver 0558866ed: Havok contact rows 0x5AFA40 native, no VU0 micro starts | -1 to -2 PTR, -0.6 to -1.2 EUC after GO, ~0 elsewhere (estimate) | SH-4 run, game, ms, no negative controls; host 100,000 manifolds equal |
+| 1d9a61779 | hw-sys3 31fa29201: hang report names the render the PVR did not end, all SB_ISTERR bits | 0 (diagnosis, wanted on the next console disc) | link, emulator, console; no host test |
+| a456ffcdf | hw-tex2 2b1db4d4d: texture packets put off until a look-up (read by a07aa7cd2c9104e81). Stats run: known packets differ 0; read 'packets put off N, looks M' | -0.3 to -0.5 an update (estimate) | any disc, ms; failure would be stale textures |
+| e12604cd8 | hw-sys3 7705c03f2: table of 16 GS states without their texture (read by a1d6841768ab1b0a1) | -0.3 an update (estimate) | link, any disc, ms; failure would be wrong polygon headers |
+| e26702c00 | hw-pvrhang a6d2932f4: the game never continues a scene (TA_GAME_PASSES 1), it cuts, as before hw-pool2 (fix for the Apotos render hang; LIKELY, not proven, not reproduced) | 0 or a small loss (not measured) | link, emulator, console; only the console can show it |
+| ee4b204a5 | hw-pvrhang f2683b612: vertical scaler 0x400 for every render (Sega bug list no. 13; TV cables only, VGA unchanged) | 0 | link, emulator, console; no flicker filter on a TV any more |
+| bb9e7accf | hw-tex2 8234e8795 + 87f53ed47: set entry in one cache line, palette bind without sync (read by ac11) | -0.1 to -0.2 an update (estimate) | any disc, ms |
+| 5afa97a40 | hw-onepath2 09f72b6c2: usual mesh in a strip function of its own (read by a666; out together with 8d1a3f0c7) | -0.7 DR, -0.8 EGB, -1.5 0x3C (estimate) | tests/pvr/run_eq.sh, any disc, ms |
+| 23b61f64a | hw-onepath2 f0e0bb047: PRMODE / PRMODECONT / FOGCOL sent again end in the table (read by ac11) | -0.15 DR (estimate) | any disc, ms |
+| e70139977 | hw-onepath2 d84370666: mesh packet straight from the chain (read by ac11) | -0.1 DR (estimate) | any disc, ms |
+| 5cd1008e5 | hw-onepath2 2c267c59c: chain walk (read by ac11; host walk_eq identical) | -0.15 to -0.2 DR (estimate) | upload calls and native mesh packets in the host test, any disc, ms |
+| 22fd8bf85 | hw-onepath2 8d1a3f0c7: branch that cannot run left out (belongs to 09f72b6c2) | 0 | any disc |
+| f31b98f14 + the commit "plain_rare calls near_batch" after it | hw-kern 6ebe55001 + 38f3e3a3e + 1aa629189: near batches, cut (cache use read by a666, the rest by ac11; host near_eq 0 bad) | -0.5 DR, -0.5 TUT, -0.8 EGB (estimate) | broken copies, any disc, ms |
+| 62dc51167 | hw-kern 4a84e88e3: zdep constants in registers (read by ac11) | -0.05 (0x3C, estimate) | any disc, ms |
+| 9c4c15fcf | hw-kern d78f452b7: put_const asks for the next line ahead (read by ac11) | -0.05 (estimate) | any disc, ms |
+| 870da69a2 | hw-pose 3be0621f4 + 4a2c20538: Havok animation controls and pose transforms native | -0.5 at night (m60, CHN), ~0 DR (estimate) | link with the wraps, game, ms; host th-hkpose 0 different |
+| bb07b0f34 | hw-preplay: 0d465cc18 first code pages pinned before play; 118ad4a71 + 1f9566de7 code pages by 4 KiB parts (read by a666) | -1.8 PTR after GO, -0.3 EUC, ~0 DR / EGB (estimate) | vmtest.elf and coldtest_gdi FIRST (commands in 118ad4a71); needs the new COLDSUM.BIN; paged fault: revert 1f9566de7 and 118ad4a71 only |
+| 5809181b3 | hw-repack eecab35bf: tools for a repacked cold code order (host only, no order changed yet) | about -3 at mission 105 once the order is made (replay estimate) | repack.sh, a disc with a new order |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
@@ -33,7 +53,7 @@ Newest first inside a line; one step = all merges of the line, then build again.
 1. Hang, no boot, black screen, lost interrupts, pad dead: 9ae437023, 146ec0774, f5f5e990d.
 2. Wrong or missing textures, PVR guard, "known packets differ" > 0: c0beb558e; then 7dbf1c1e7, e96745b97.
 3. Geometry missing, at the wrong place or flickering (DR, EGB): 231644152, 95278c59f, 7f3e8fb86, e3e272124; then 7effdaa0d. Only skinned models or Chip: c9fa8c99d, dbecda2af. Only near the camera: 4541c5ee9.
-4. Fall, contact or progress wrong (first in 0x1E, 0x12): 9751a0714. The other game natives of this batch do not touch physics.
+4. Fall, contact, ray or progress wrong: hw-hot2 14f59543e, then hw-solver 9751a0714 (0x1E, 0x12).
 5. HUD numbers or animation: bf5a21754. Sound: 9ae437023.
-6. FAULT without a pattern: 7effdaa0d and what follows of hw-prep4, then 9751a0714, then f5f5e990d.
+6. FAULT without a pattern: hw-hot2 14f59543e and 945449a34, then 7effdaa0d and what follows of hw-prep4, then 9751a0714, then f5f5e990d.
 7. Link: `_end` over the limit or items behind the list: a new list (ad613984273316100), nothing comes out.

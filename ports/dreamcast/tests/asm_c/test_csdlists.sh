@@ -6,10 +6,10 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_csdlists: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_csdlists.XXXXXX); trap 'rm -rf $T' EXIT
+mkdir -p build; T=$(mktemp -d ${TEST_TMP:-build}/test_csdlists.XXXXXX); trap 'rm -rf $T' EXIT
 printf '%s\n' 'func_00287070 8 8 0 -' 'func_002875F0 8 8 0 -' 'func_000FEA60 1 0 0 -' 'func_0027F570 0 0 0 -' 'func_0027F580 1 0 0 -' 'func_0027F5D0 1 0 0 -' 'func_00280F70 1 0 0 -' 'func_00282810 1 0 0 -' \
   'func_00282BD0 1 0 0 -' 'func_002884B0 2 0 0 -' 'func_002896A0 6 1 0 -' 'func_0028C0A0 4 0 0 -' 'func_002864C0 1 0 0 -' 'func_00286520 1 0 0 -' > $T/masks.txt
-CXX="g++ -I$T -ffp-contract=off -O1 -w -fno-pie -no-pie -fno-strict-aliasing -frounding-math"
+CXX="g++ -I$T -Isrc/game/asm_c -ffp-contract=off -O1 -w -fno-pie -no-pie -fno-strict-aliasing -frounding-math"
 echo 'typedef unsigned u32; typedef int s32; typedef unsigned long long u64; typedef float f32;' > $T/common.h
 for a in 00287070 002875F0 002864C0 00286520; do
   $PY tools/bin2asm.py $a > $T/a.cpp; MIPS2C_TRACE=0 MIPS2C_MASKS=$T/masks.txt python3 tools/mips2c.py $T/a.cpp $T/m_$a.cpp

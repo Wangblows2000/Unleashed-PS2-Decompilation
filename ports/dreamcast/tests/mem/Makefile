@@ -69,10 +69,11 @@ $(B)/coldtest.elf: $(COLD_OBJS) $(B)/cold.ld
 	KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(B)/cold.ld,$(KOS_LDFLAGS))" kos-cc -o $@ $(COLD_OBJS)
 $(B)/coldlz: $(PORT)/src/mem/tools/coldlz.c $(PORT)/src/mem/dc_lzp.c $(PORT)/src/mem/dc_lzp.h
 	cc -O2 -Wall -o $@ $<
-# coldtest pages from CLZ1 (the game's COLD.BIN format); coldtest_fatal keeps the plain image (the plain reader path)
+# coldtest pages from CLZ1 (the game's COLD.BIN format) with COLDSUM.BIN (page-ins by 4 KiB parts); coldtest_fatal keeps the plain image (the plain reader path)
 $(B)/coldtest_gdi/disc.gdi: $(B)/coldtest.elf $(B)/coldlz
 	@mkdir -p $(B)/coldtest_disc
 	sh-elf-objcopy -O binary -j .cold $< $(B)/coldtest_disc/COLD.BIN
+	python3 $(PORT)/tools/coldsum.py $(B)/coldtest_disc/COLD.BIN $(B)/coldtest_disc/COLDSUM.BIN
 	$(B)/coldlz $(B)/coldtest_disc/COLD.BIN $(B)/coldtest_disc/COLD.BIN
 	sh-elf-objcopy -R .cold $< $(B)/coldtest_nc.elf
 	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_nc.elf $(B)/coldtest_disc $(B)/coldtest_gdi --layout compact
@@ -235,7 +236,7 @@ $(B)/coldsum_host: coldsum_host.c $(PORT)/src/mem/dc_coldsum.h
 coldsum_host: $(B)/coldsum_host
 	$(B)/coldsum_host $(B)/coldsum.img $(B)/coldsum.c.bin
 	python3 $(PORT)/tools/coldsum.py $(B)/coldsum.img $(B)/coldsum.py.bin
-	cmp $(B)/coldsum.c.bin $(B)/coldsum.py.bin && echo "coldsum_host: sum64k == tools/coldsum.py on 96 pages: ok"
+	cmp $(B)/coldsum.c.bin $(B)/coldsum.py.bin && echo "coldsum_host: sum_part == tools/coldsum.py on 96 pages: ok"
 	@rm -f $(B)/coldsum.img
 .PHONY: coldsum_host
 # SH4ZAM memcpy/memset dispatch (src/platform/dc_memfast.c, docs/SH4ZAM_ADOPTION.md P2) against newlib: memfast_eq on
