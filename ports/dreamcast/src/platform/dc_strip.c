@@ -989,7 +989,7 @@ NI uint32_t zends(float *const o, const float b, const float f) {
     const int j = a0 > a1 ? (a0 > a2 ? 0 : 2) : (a1 > a2 ? 1 : 2);
     const float A = Z[j] / W[j], B = Z[3] - A * W[3];
     o[0] = A + B * S.qlo; o[1] = A + B * S.qhi;
-    return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 0.0f) & (uint32_t)(A * b + B < 16777216.0f * b);
+    return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 16.0f * f) & (uint32_t)(A * b + B <= 16777200.0f * b);   /* (16: zf rounds another way) */
 }
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     if (!dc_tp_n) tkn = 0;
