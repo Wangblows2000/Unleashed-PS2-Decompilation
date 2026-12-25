@@ -701,7 +701,7 @@ full of punch-through entries. At 0x4E they are 206 to 224 KiB a picture, the po
 
 16-bit texture coordinates near the buffer's end (`uv16` in `ta_pack`): where a scene's entries are read because the buffer may not hold them, a header's vertices
 get them (24 instead of 28 bytes stored) if every |u| x width and |v| x height is 64 at most: no texel moves by more than a quarter, half texels stay exact. Not for
-textures of pixels by rows. Scenes with room are sent as before. How many headers qualify in play is not known (counter `headers with 16-bit texture coordinates`).
+textures of pixels by rows. Only in scenes that need it (`uv_want`: the last whole ones came to 7/8 of the buffer by their entries, or were cut, or this one is past 3/4). How many headers qualify in play is not known (counter `headers with 16-bit texture coordinates`).
 
 ### TA rules of the chip's bug list (hw-ta, 2026-12-23)
 Dev.Box System Architecture, section 9, table 9-4. Flycast has none of these faults, so the rules are checked on the entries themselves.

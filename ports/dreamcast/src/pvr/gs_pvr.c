@@ -4609,7 +4609,10 @@ static __attribute__((noinline)) void far_move(int l, uint32_t w, uint32_t a, ui
 }
 /* The vertices of header h (entry i of list l, up to e) with 16-bit texture coordinates, 24 bytes stored instead of 28 (with fog), where that moves no texel by more
  * than a quarter: the upper halves of the floats hold 8 significant bits, so |u| x width and |v| x height must be 64 at most (then every half texel is exact:
- * pictures drawn 1:1 stay). All of the header's or none. Not for textures of pixels by rows (targets, their copies). */
+ * pictures drawn 1:1 stay). All of the header's or none. Not for textures of pixels by rows (targets, their copies).
+ * It reads the vertices once or twice more, so only in a scene that needs it (uv_want, strm_send): the last ones, whole, came to 7 / 8 of the buffer without it, or
+ * were cut, or this one is past 3 / 4. By entries, not by what was stored: that is less with it, and it would go on and off from picture to picture. */
+static int uv_want;
 static __attribute__((noinline)) uint32_t uv16(int l, uint32_t i, uint32_t e, uint32_t *h) {
     const uint32_t mu = (130u - (h[2] >> 3 & 7)) << 23, mv = (130u - (h[2] & 7)) << 23;    /* 64 / (8 << size), as a float */
     if ((h[3] >> 27 & 7) < 5 && h[3] >> 26 & 1) return h[0];
@@ -4668,7 +4671,7 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
                     }
                 } else if (c >> 29 == 4) {
                     b += vs * sv; sv = 0;
-                    const uint32_t h = (c & 9) == 8 ? uv16(l, i, e, p) : c;
+                    const uint32_t h = uv_want & ((c & 9) == 8) ? uv16(l, i, e, p) : c;
                     vs = 16 + (h >> 3 & 1 ? (h & 1 ? 4 : 8) : 0) + (h & 4); cu = p[1] >> 27 & 3;
                     if (hdr) {                                   /* every strip of the header before was undrawn */
                         MOVE(i); a = i;
@@ -4860,6 +4863,8 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     strm_in += n;
     if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_NOW) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
     else {
+        const uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
+        uv_want = m > VB_ROOM / 8 * 7 / (VB_PACKED + strm_pk) || strm_vram > VB_ROOM / 4 * 3;
         const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
         strm_vram += r; rd_b += r; rd_n += n; DC_STAT(S.pack_n += n);
         for (uint32_t j = 0; j < ns; j++) strm_draw += sg[j].e[l] - sg[j].s[l];

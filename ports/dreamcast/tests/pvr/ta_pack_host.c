@@ -506,6 +506,7 @@ int main(int argc, char **argv) {
         img_t g[2]; uint32_t c[2], r = 0;
         for (int k = 0; k < 2; k++) {
             shorts = !k;
+            uv_want = it & 1;
             if (k) r = ta_pack(0, sg, 3, W, H);
             c[k] = 0;
             for (int j = 0; j < 3; j++) for (uint32_t i = sg[j].s[0]; i < sg[j].e[0]; i++) memcpy(a + 8 * c[k]++, ta_at(0, i), 32);
