@@ -314,7 +314,7 @@ AI uint32_t tests(const dc_nnmesh_pk_t *const t) {
  * colour linear in space; then at the window's edges with s/w, t/w, 1/w and the COLOUR linear on the screen.  The colour matters: the GS shades
  * linearly on the screen, the PVR in perspective, so a colour ramp towards a vertex at the near plane covers the screen with that vertex's
  * colour unless the window cuts it first (tutorial ground: the dirt layer over the grass).  XMTRX = S.M.
- * dc_near_m (dc_strip_near_sh4.c) finds the triangles that show anything, the batch's own loop makes the entries of their vertices (NE; what it
+ * dc_near_m (dc_strip_near_sh4.c) finds the triangles that show anything (XMTRX = NQ.E), the batch's own loop makes the entries of their vertices (NE; what it
  * writes for a vertex at or behind the eye is not used), here they are put in order.  The entries go straight into the list's chunk; only a
  * triangle's that do not fit any more go through `aside`.  MOVCA.L: whole entries of 32 bytes, all eight words stored right behind it */
 typedef struct { float x, y, q, s, t; uint32_t c; const uint32_t *e; } pv_t;   /* on the screen: s = u q, t = v q; e: the entry of a vertex of the batch, else NULL */
@@ -419,34 +419,83 @@ NI uint32_t *spill(dc_vu1_ta_t *const k, uint32_t *d, uint32_t left) {
 }
 /* the number of a value's highest bit: of m & -m, or m & ~(m >> 1) (no 11 on top: right in any rounding) */
 AI uint32_t top1(const uint32_t b) { return (fu((float)(int32_t)b) >> 23 & 0xFF) - 127; }
-NI void near_win(const dc_vu1_ta_t *const k) {   /* S.g for near_batch */
+NI void near_win(const dc_vu1_ta_t *const k) {   /* S.g for near_batch, skin_in */
     const float kx = 16.0f * k->kx, ox = -(k->ofx + 0.5f) * k->kx, ky = 16.0f * k->ky, oy = -(k->ofy + 0.5f) * k->ky;   /* as consts */
     S.g[0] = (GSC - GSW) * kx + ox; S.g[1] = (GSC + GSW) * kx + ox; S.g[2] = (GSC - GSW) * ky + oy; S.g[3] = (GSC + GSW) * ky + oy;
 }
-/* the batch's entries at *dd (and in the chunks after it: k->dend); returns their number */
-NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t *const r, const uint32_t n, const uint32_t starts) {
+/* dc_near_m's constants, made with S.g for the run's first such batch.  E: position x y z 1 to the way inside the drawn area's edges x0 x1 y0 y1, times w (2 pixels more; not
+ * known: the clipper's window): a triangle with all three vertices beyond one of them shows nothing, also one across the near plane (the edge's plane goes through the
+ * eye: no division).  c: the w row, S.ln.  m: the clipper's window's middle and half its size; all: the drawn area is not inside it, or not known */
+static struct { float E[16], c[5], m[4]; uint32_t all, ok; } NQ __attribute__((aligned(32)));
+NI void near_edges(void) {
+    const float *const M = S.M;
+    float e[4];
+    NQ.all = S.wk == 0; NQ.ok = 1;
+    for (int i = 0; i < 4; i += 2) {
+        const float g0 = S.g[i], g1 = S.g[i + 1], kk = (g1 - g0) * (0.5f / GSW), oo = g0 - (GSC - GSW) * kk;
+        e[i] = S.wk ? (S.win[i] - 2.0f) * kk + oo : g0; e[i + 1] = S.wk ? (S.win[i + 1] + 2.0f) * kk + oo : g1;
+        NQ.all |= (uint32_t)(e[i] < g0) | (uint32_t)(e[i + 1] > g1);
+        NQ.m[i] = (g0 + g1) * 0.5f; NQ.m[i + 1] = (g1 - g0) * 0.5f;
+    }
+    for (int j = 0; j < 4; j++) {
+        const float x = M[4 * j], y = M[4 * j + 1], w = M[4 * j + 3];
+        float *const E = NQ.E + 4 * j;
+        E[0] = x - e[0] * w; E[1] = e[1] * w - x; E[2] = y - e[2] * w; E[3] = e[3] * w - y; NQ.c[j] = w;
+    }
+    NQ.c[4] = S.ln;
+}
+/* n entries, all in front, all inside the clipper's window */
+NI int inside(const uint32_t *d, uint32_t n) {
+    const float cx = NQ.m[0], rx = NQ.m[1], cy = NQ.m[2], ry = NQ.m[3];
+    do {
+        const f32a *const e = (const f32a *)d;
+        if (!(fabsf(e[1] - cx) <= rx) || !(fabsf(e[2] - cy) <= ry)) return 0;
+        d += 8;
+    } while (--n);
+    return 1;
+}
+/* n entries of records r, all in front: where they belong, as any other batch's.  0: one is beyond the clipper's window (nothing is taken) or the chunk ends */
+NI uint32_t plain(const dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t *const r, const uint32_t n, const uint32_t ss, const uint32_t look) {
+    uint32_t *const d = *dd;
+    if (d + 8 * n > k->dend) return 0;
+    S.fn(&S.k, r, d, ss | 1u << n);
+    if (look && !inside(d, n)) return 0;
+    if (S.fam & DC_STRIP_LIT) light(r, d, n); else if (S.at) ptab(d, n);
+    *dd = d + 8 * n;
+    return n;
+}
+/* the batch's entries at *dd (and in the chunks after it: k->dend); returns their number.  behind: not all of it is known to be in front of the near plane.  The
+ * sphere's tests take a wide margin: mostly every vertex wanted is in front and inside the window, and the batch is drawn as any other (plain) */
+NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t *const r, const uint32_t n, const uint32_t starts, const uint32_t behind) {
     const uint32_t lit = S.fam & DC_STRIP_LIT, sw = lit ? 6 : 5;
     if (n < 3) return 0;
-    /* the drawn area (2 pixels more; not known: the clipper's window) in XMTRX's units: a triangle with all three vertices beyond one of its
-     * edges shows nothing, also one across the near plane (the edge's plane goes through the eye: no division) */
-    float c[9]; uint32_t o[3];
-    c[0] = S.ln;
-    for (int i = 0; i < 4; i++) c[5 + i] = S.g[i];
-    for (int i = 0; i < 2; i++) {
-        const float kk = (S.g[2 * i + 1] - S.g[2 * i]) * (0.5f / GSW), oo = S.g[2 * i] - (GSC - GSW) * kk;
-        c[1 + 2 * i] = S.wk ? (S.win[2 * i] - 2.0f) * kk + oo : S.g[2 * i]; c[2 + 2 * i] = S.wk ? (S.win[2 * i + 1] + 2.0f) * kk + oo : S.g[2 * i + 1];
-    }
-    dc_near_m(c, r + 1, o, n, 4 * sw - 12);
+    if (!behind && plain(k, dd, r, n, starts, 1)) return n;
+    uint32_t o[3];
+    dc_strip_xm(NQ.E);
+    dc_near_m(NQ.c, r + 1, o, n, 4 * sw - 12);
+    dc_strip_xm(S.M);
     const uint32_t ft = o[0];
     uint32_t dr = ~o[1] & (ft | ft >> 1 | ft >> 2) & ((1u << (n - 2)) - 1u) & ~(starts >> 1 | starts >> 2);   /* the triangles to draw, by first vertex (over a strip start: none) */
     if (!dr) return 0;
-    const uint32_t in = ft & ~o[2], m = dr | dr << 1 | dr << 2;   /* in front and inside the clipper's window; the vertices needed */
-    const uint32_t v0 = top1(m & -m), v1 = top1(m & ~(m >> 1));   /* first, last */
+    const uint32_t m = dr | dr << 1 | dr << 2, v0 = top1(m & -m), v1 = top1(m & ~(m >> 1));   /* the vertices needed; first, last */
+    const uint32_t odd = S.cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
+    const uint32_t out = NQ.all ? ~0u : o[2];                     /* vertices that may be beyond the clipper's window */
+    if (behind) {
+        uint32_t v = v0;
+        if (odd) { const uint32_t b = starts & ((2u << v) - 1u); v -= (v - (b ? top1(b & ~(b >> 1)) : 0)) & 1; }
+        const uint32_t c = v1 - v + 1, all = ((1u << c) - 1u) << v;
+        if (!(all & ~ft) && plain(k, dd, r + sw * v, c, starts >> v & ((1u << c) - 1u), out & all)) return c;
+    }
     S.fn(&S.k, r + sw * v0, NE + 8 * v0, 2u << (v1 - v0));
     NE[8 * v1] = 0xE0000000u;
+    uint32_t in = ft;                                             /* in front and inside the clipper's window */
+    for (uint32_t b = m & ft & out; b; b &= b - 1) {
+        const uint32_t v = top1(b & -b);
+        const f32a *const e = (const f32a *)NE + 8 * v;
+        if (beyond(e[1], e[2])) in ^= 1u << v;
+    }
     if (lit) { light(r + sw * v0, NE + 8 * v0, v1 - v0 + 1); dc_strip_xm(S.M); }
     dr |= dr << 1 & dr >> 1 & (in & in >> 1 & in >> 2);           /* one left out between two drawn ones: the strip goes on */
-    const uint32_t odd = S.cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
     uint32_t *d = *dd, *s = d, *dend = k->dend;                   /* s: from here on ptab is due */
     uint32_t open = 0, ne = 0, left = dr & ((2u << (v1 - 2)) - 1u);   /* left: triangles to go; open: vertices i, i + 1 are the open strip's last two */
     const uint32_t whole = left & in & in >> 1 & in >> 2;
@@ -569,6 +618,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         range();
     }
     if (__builtin_expect(S.zf != k->zf, 0)) S.tgen = ~0u;         /* (a batch cut into two scenes) */
+    NQ.ok = 0;
     const dc_nnmesh_pk_t *const t0 = t, *const te = t + nt;
     const uint32_t *p = *pp;
     uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
@@ -602,6 +652,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 d = k->d; dend = k->dend;
             }
             if (S.tgen != dc_vu1n_fb_gen) consts(k);
+            NQ.ok = 0;
         }
         if (__builtin_expect(a | (uint32_t)(z < am), 0)) {     /* a new alpha minimum, a depth outside the known range: gs_pvr's answer */
             k->npos = 0; k->ndraw = n - 2; k->amin = z;
@@ -624,8 +675,8 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         if (xm == 0) { xm = lit ^ DC_STRIP_LIT; dc_strip_xm(S.M); }
         if (__builtin_expect(near, 0)) {
             ST(dc_strip_stats.near++);
-            near_win(k);
-            const uint32_t e = near_batch(k, &d, pos, n, ns & 0x3FFFFFFu);
+            if (!NQ.ok) { near_win(k); near_edges(); }
+            const uint32_t e = near_batch(k, &d, pos, n, ns & 0x3FFFFFFu, behind);
             ncut += n; ne += e;
             if (dend != k->dend) { fr -= (int32_t)((e / TA_CHUNK + 1) * TA_CHUNK); dend = k->dend; }
         } else {
