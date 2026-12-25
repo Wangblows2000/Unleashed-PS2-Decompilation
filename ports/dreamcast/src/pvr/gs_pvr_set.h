@@ -96,8 +96,8 @@ static __attribute__((noinline)) void rs_wake_slow(rset_t *S1) {
     rs_wake_each(s, S1->n);
     S1->nz = 0;
 }
-static void rs_wake(rset_t *S1) {
-    _Static_assert(RS_T == 2, "rs_wake: two uploads at most");
+static __attribute__((noinline)) void rs_wake_gen(rset_t *S1) {
+    _Static_assert(RS_T == 2, "rs_wake_gen: two uploads at most");
     const uint32_t n = S1->n;
     if (S1->nz != n) { rs_wake_slow(S1); return; }
     uint32_t s0 = S1->t[0].slot, s1 = S1->t[n - 1].slot;     /* by address; n = 1: the same */
@@ -126,6 +126,48 @@ static void rs_wake(rset_t *S1) {
         upl_wake((int)i);
     }
     S1->nz = 0;
+}
+/* The same for nearly every packet: a CLUT and its texture, both asleep, over uploads of sets.  The texture lies below the CLUT; what leaves
+ * begins where the last search for that base ended (ubh.pos), and an upload that starts at the base itself needs no look at the one before
+ * it; one that reaches past the woken ones ends the run without a look at the next.  Anything else: rs_wake_gen. */
+typedef uint32_t __attribute__((may_alias)) ub_w;
+#define UB_R(i) (*(const ub_w *)&ub[i])         /* an upload's block range: b0 | b1 << 16 */
+static __attribute__((noinline)) void rs_wake(rset_t *S1) {
+    _Static_assert(sizeof(ub_t) == 8, "UB_R");
+    uint32_t s0 = S1->t[1].slot, s1 = S1->t[0].slot;
+    if (__builtin_expect(S1->n != 2 || S1->nz != 2, 0)) goto gen;
+    const uint32_t r0 = UB_R(s0), r1 = UB_R(s1), b0 = r0 & 0xFFFF, m1 = r1 & 0xFFFF, m0 = r0 >> 16, e = r1 >> 16;
+    if (__builtin_expect(m1 < b0, 0)) goto gen;              /* the other way round */
+    __typeof__(&ubh[0]) const h = &ubh[DBH(b0)];
+    uint16_t *p = &us[h->pos], *const pe = &us[nus];
+    if (__builtin_expect(p >= pe || (UB_R(*p) & 0xFFFF) != b0, 0)) p = &us[us_from(b0)];
+    uint16_t *q = p;
+    while (q != pe) {
+        const uint32_t i = *q, r = UB_R(i), x = r & 0xFFFF, y = r >> 16;
+        if (x >= e) break;
+        if (__builtin_expect(!ub[i].set || (y <= m1 && x >= m0), 0)) goto gen;   /* released, or between the two: it stays */
+        q++;
+        if (y >= e) break;
+    }
+    if (q != p) {
+        const uint16_t *j = p;
+        bs_epoch++;
+        do {
+            ub_t *const U = &ub[*j];
+            rset_t *const L = &rs[U->set - 1u];
+            U->st = US_ASLEEP;
+            L->nz++; L->tick = (uint8_t)park_tick;
+            DC_STAT(sleep_stat(*j));
+        } while (++j != q);
+    }
+    if (q != p + 2) us_shift((int)(q - us), 2 - (int)(q - p));
+    us_gen++;
+    p[0] = (uint16_t)s0; ub[s0].st = US_LIVE; h->slot = (uint16_t)(s0 + 1); upl_wake((int)s0);
+    p[1] = (uint16_t)s1; ub[s1].st = US_LIVE; ubh[DBH(m1)].slot = (uint16_t)(s1 + 1); upl_wake((int)s1);
+    S1->nz = 0;
+    return;
+gen:
+    rs_wake_gen(S1);
 }
 /* the set ends. why: PF_PARK: its sleepers' textures go to the park (the record may come by another way), else freed as
  * park_free does */
