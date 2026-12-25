@@ -288,6 +288,7 @@ static fk_t fk;
 #define D_UPL (1u << 31)
 #define D_BIT(f) (1u << (offsetof(__typeof__(gs), f) / 8 + 1))
 #define D_TEX (D_UPL | D_BIT(tex0[0]) | D_BIT(tex0[1]))
+#define D_LOOK (D_BIT(prim) | D_BIT(prmode) | D_BIT(prmodecont) | D_BIT(tex1[0]) | D_BIT(tex1[1]) | D_BIT(clamp[0]) | D_BIT(clamp[1]) | D_BIT(alpha[0]) | D_BIT(alpha[1]) | D_BIT(test[0]) | D_BIT(test[1]))   /* what state_key compares, besides the texture */
 #define D_GEO (D_ALL | D_BIT(frame[0]) | D_BIT(frame[1]) | D_BIT(zbuf[0]) | D_BIT(zbuf[1]) | D_BIT(scissor[0]) | D_BIT(scissor[1]) | D_BIT(xyoff[0]) | D_BIT(xyoff[1]))
 static uint32_t dirty PVR_HOT = D_ALL;
 static int pt_lock;                 /* a vertex below cur.avmin: the state stays PT until a draw register changes */
@@ -2742,13 +2743,20 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
     state_make(T, V, gk, si, tex_lv, NULL, NULL);
 }
 /* Every second build has another texture and nothing else (dirty): the state cur holds, entry kl, stays if the new one's alpha, its TFX and TCC and the order bits
- * are the same.  kl stands for a drawn state of an uploaded texture on a screen target, not locked, not in another list (late_tr). */
+ * are the same.  kl stands for a drawn state of an uploaded texture on a screen target, not locked, not in another list (late_tr).
+ * Another material (D_LOOK) on the same target goes to the table at once: of state_full's tests only those on these registers are left. */
 static void build_state(void) {
     const uint32_t ch = dirty;
     const kst_t *const e = kl;
     dirty = 0; cur.serial = ++serial_ctr;
-    if (e && !(ch & ~D_TEX)) {
-        const uint64_t t0 = gs.tex0[cur.ctx];
+    if (e && !(ch & ~(D_TEX | D_LOOK))) {
+        const int c = cur.ctx;
+        const uint64_t t0 = gs.tex0[c];
+        if (ch & D_LOOK) {   /* the same context, textured; neither test NEVER; colour is written (else ZTE decides whether anything is) */
+            const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode), te = (uint32_t)gs.test[c];
+            if (__builtin_expect((((pa >> 4) & 0x21) != (1u | (uint32_t)c << 5)) | ((te & 15) == 1) | ((te & 0x70000) == 0x10000)
+                                 | (((uint32_t)(gs.frame[c] >> 32) & 0xFFFFFF) == 0xFFFFFF), 0)) goto full;
+        }
         if (__builtin_expect(!tgr_chg && ((uint32_t)t0 & 0x3FFF) - tgr_lo >= tgr_hi - tgr_lo, 1)) {   /* (plain) */
             tgt_t *const T = &tg[cur.tgt];
             uint32_t lv;
@@ -2756,6 +2764,7 @@ static void build_state(void) {
             T->dstates++;
             if (__builtin_expect(!V, 0)) { state_off(); return; }
             if (__builtin_expect(!V->dt, 1)) {
+                if (ch & D_LOOK) { state_key(T, V, lv); return; }
                 uint32_t k = 8 | (uint32_t)(V->alpha != 0) << 2 | lv | ((uint32_t)(t0 >> 32) & 0x1C) << 11;
                 if (e->k & 1u << 4) k |= ord_bits(T);
                 if (__builtin_expect(!((e->k ^ k) & (0x7F | 0x1Cu << 11)), 1)) { state_words(e, V); return; }
@@ -2766,6 +2775,7 @@ static void build_state(void) {
             return;
         }
     }
+full:
     state_full(ch);
 }
 

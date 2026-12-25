@@ -1,5 +1,6 @@
 """Host test: gs_pvr.c build_state (what the last build made of its registers is kept, a texture aside) against a version without that.
-usage: python3 tests/pvr/state_eq.py [OLD_GS_PVR.C] [STEPS]; default: `git show c65aaa63d:ports/dreamcast/src/pvr/gs_pvr.c`.  Every build's list, blend, header words, alpha
+usage: python3 tests/pvr/state_eq.py [OLD_GS_PVR.C] [STEPS [c]] (c: the controls); default: `git show c65aaa63d:ports/dreamcast/src/pvr/gs_pvr.c`
+(state_eq.c has one pass a scene, as the game since a6d2932f4: a version from before that differs in late_tr).  Every build's list, blend, header words, alpha
 rules, vertex constants, alpha table and counters must be equal (the old version builds in full each time: its replay of the last build after
 a PRIM type write left the culling bits of a strip run in the header, which every run sets again before it opens a batch); broken copies, each with one input of the comparison left out, must differ."""
 import os, re, shutil, subprocess, sys, tempfile
@@ -79,7 +80,8 @@ def main():
         if bad: print(e); return 1
         M = [('0) << 2 | tex_lv, a0', '0) << 2, a0'), ('(uint32_t)(gs.prmodecont != 0)) << 18;', '(uint32_t)(gs.prmodecont != 0)) * 0;'), ('(e->te ^ t2)', '0'), ('(e->al ^ a0)', '0'), ('a1 = ah;', 'a1 = 0;'), ('((uint32_t)gs.clamp[c] & 15) | ', ''),
              ('((uint32_t)gs.alpha[1] & 0x30) << 12', '0'), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('zmsk << 20', '0'), ('geo.ok = 0; kl = NULL;', 'geo.ok = 0;'), ('cur.late_l = cur.list; kl = NULL;', 'cur.late_l = cur.list;'), ('    h[1] = e->h1;\n', ''),
-             ('(0x7F | 0x1Cu << 11)', '0x7F'), ('(0x7F | 0x1Cu << 11)', '(0x1Cu << 11)'), (' | (geo.chg != 0)', ''), ('geo.chg |= ch', 'geo.chg = ch'), (' | (c ^ geo.c)', '')]
+             ('(0x7F | 0x1Cu << 11)', '0x7F'), ('(0x7F | 0x1Cu << 11)', '(0x1Cu << 11)'), (' | (geo.chg != 0)', ''), ('geo.chg |= ch', 'geo.chg = ch'), (' | (c ^ geo.c)', ''),
+             ('& 0x21) != (1u', '& 0x20) != (0u'), (' | ((te & 15) == 1)', ''), (' | ((te & 0x70000) == 0x10000)', ''), ('if (ch & D_LOOK) { state_key(T, V, lv); return; }', '')]
         if len(sys.argv) < 4: M = []                      # controls: a third argument
         for i, (x, y) in enumerate(M):
             if new.count(x) != 1: raise SystemExit('state_eq: control anchor: ' + x)
