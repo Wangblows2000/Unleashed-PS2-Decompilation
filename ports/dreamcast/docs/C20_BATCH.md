@@ -109,6 +109,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | d42ead0cd | hw-tight 6ae3d32e2: 18 more service files at -Os, 36 KB less code (read by ac11) | -0.15 DR and EUC (estimate) | link, game, ms; RED WITH HANGS: revert this one first (dc_ps2k_thread.c, dc_mips_rt.c, dc_dma.c) |
 | 8c031ce75 | hw-tight fe283b2f9: tools/prof/blocklist.sh and its first blocks.txt, 671 functions (read by ac11) | in the pgo2 row | link, game; the list is made again on the Deck after the last merge |
 | 1abecaaa4 | hw-solver 4be51d390: NEEDED fix of 49baa9c5b (0x620D10), the result buffer holds all nine floats | 0, fix | link, game |
+| ebcf66692 | hw-solver c3e8c0f94: natives hull step 0x61AB00, support vertex 0x61A8C0 (read by ac11); its 0x631CE0 / 0x592BF0 left out, both were there | -0.25 PTR, -0.15 EUC, -0.05 SEA / MYK (estimate, with the two left out) | link, game, ms |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
