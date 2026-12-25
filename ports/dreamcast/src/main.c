@@ -63,6 +63,7 @@ int main(int argc, char **argv) {
     { extern void dc_fpu_ee_init(unsigned); dc_fpu_ee_init(0xE00u); }
 #endif
     dc_platform_init();
+    { extern void dc_kosfast_init(void); dc_kosfast_init(); }   /* Holly interrupt dispatcher and uptime clock (dc_kosfast.c) */
     { extern void dc_mmu_check(void); dc_mmu_check(); }
     { extern void dc_hw_watch_start(void); dc_hw_watch_start(); }   /* on-screen hang report (dc_hwwatch.c) */   /* SH-4 TLB-miss exceptions present, else message + halt (dc_mmucheck.c) */
 #ifdef DC_RELEASE

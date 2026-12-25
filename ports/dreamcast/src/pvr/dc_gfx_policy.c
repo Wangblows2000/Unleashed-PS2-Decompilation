@@ -256,6 +256,8 @@ uint32_t __wrap_func_000D2E10(uint32_t a0) {
     *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = 0;
     if (rd32(a0 + 4) & 1) return 0;
     for (; n; n = rd32(n + 0x10)) {
+        const uint32_t nx = rd32(n + 0x10);
+        __builtin_prefetch((const void *)(uintptr_t)nx); __builtin_prefetch((const void *)(uintptr_t)(nx + 0x20));
         if (rd32(n + 4) & 1) continue;
         const uint32_t k = rd32(n + 8);
         *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = k != last ? 0 : rd32(D_LIST_RUN) + 1;

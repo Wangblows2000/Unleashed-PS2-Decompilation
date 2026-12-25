@@ -43,6 +43,8 @@
  * The backend's depth fit sees fewer off-screen vertices (it can only get tighter). */
 #include <stdint.h>
 #include <stdio.h>
+#include "dc_xfpoint.h"
+#include "../pvr/dc_stats.h"
 
 #define MC_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define MC_F(a) (*(volatile float *)(uintptr_t)(a))
@@ -79,12 +81,12 @@ static inline int mc_ptr(uint32_t a) { return a >= 0x00100000u && a < 0x02000000
 static const uint32_t mc_key_addr[8] = { D_CX, D_CY, D_RX1, D_RX0, D_RY1, D_RY0, D_FAR, D_NEAR };
 static inline uint32_t mc_key_word(int i) { return MC_W(i < 16 ? D_PROJ + 4u * (uint32_t)i : mc_key_addr[i - 16]); }
 static struct {
-    uint32_t key[MC_NKEY];
+    float nzn, nzf, xa, xb, ya, yb;   /* what mc_beyond reads, one cache line: -zn, -zf and the slopes */
     int ok;                      /* 1: planes valid */
     float zn, zf;                /* cull where z > -zn + r or z < -zf - r */
-    float xa, xb, ya, yb;        /* side planes: nx = +-c, nz = c t; kept as t (slope) and c = 1 / sqrt(1 + t^2) */
-    float xac, xbc, yac, ybc;
-} mc_cam = { .key = { 1, 0 } };
+    float xac, xbc, yac, ybc;    /* side planes: nx = +-c, nz = c t; kept as t (slope: xa, xb, ya, yb) and c = 1 / sqrt(1 + t^2) */
+    uint32_t key[MC_NKEY];
+} mc_cam __attribute__((aligned(32))) = { .key = { 1, 0 } };
 
 /* no libcalls on the SH-4: FSQRT directly (sqrtf would go through errno handling and the game's --wrap=sqrtf), and
  * sign / range tests on the bit patterns (GCC turns !(a > b) into an __unordsf2 call) */
@@ -126,7 +128,7 @@ static __attribute__((noinline)) void mc_cam_build(void) {
             if (pf > zf) zf = pf;
         }
     }
-    mc_cam.zn = zn; mc_cam.zf = zf;
+    mc_cam.zn = zn; mc_cam.zf = zf; mc_cam.nzn = -zn; mc_cam.nzf = -zf;
     /* func_00528C40 (perspective): slope t = (edge / centre) / p; inside: (+-x + t z) / sqrt(1 + t^2) <= r */
     const float ipx = 1.0f / p00, ipy = 1.0f / p11;
     const float txa = ipx * (x1 / cx), txb = ipx * (x0 / -cx), tya = ipy * (y0 / -cy), tyb = ipy * (y1 / cy);
@@ -150,10 +152,11 @@ static inline int mc_cam_get(void) {
  * m = its matrix to view space, q = mc_stretch(m). */
 #define MC_UNUSABLE 0x40u
 /* largest stretch of m: sigma^2 <= max row sum of |M^T M| */
-static inline __attribute__((always_inline)) float mc_stretch(uint32_t m) {
-    const float m0 = MC_F(m), m1 = MC_F(m + 4), m2 = MC_F(m + 8);
-    const float m4 = MC_F(m + 0x10), m5 = MC_F(m + 0x14), m6 = MC_F(m + 0x18);
-    const float m8 = MC_F(m + 0x20), m9 = MC_F(m + 0x24), m10 = MC_F(m + 0x28);
+static __attribute__((noinline)) float mc_stretch(uint32_t a) {
+    const float *m = (const float *)(uintptr_t)a;
+    const float m0 = *m++, m1 = *m++, m2 = *m; m += 2;
+    const float m4 = *m++, m5 = *m++, m6 = *m; m += 2;
+    const float m8 = *m++, m9 = *m++, m10 = *m;
     const float aa = m0 * m0 + m1 * m1 + m2 * m2, bb = m4 * m4 + m5 * m5 + m6 * m6, cc = m8 * m8 + m9 * m9 + m10 * m10;
     const float ab = __builtin_fabsf(m0 * m4 + m1 * m5 + m2 * m6), ac = __builtin_fabsf(m0 * m8 + m1 * m9 + m2 * m10),
                 bc = __builtin_fabsf(m4 * m8 + m5 * m9 + m6 * m10);
@@ -163,15 +166,35 @@ static inline __attribute__((always_inline)) float mc_stretch(uint32_t m) {
     if (sc > s2) s2 = sc;
     return mc_sqrt(s2);
 }
-static inline __attribute__((always_inline)) uint32_t mc_planes(uint32_t ms, uint32_t m, float q) {
-    const float rad = MC_F(ms + 0xC);
-    const float cx = MC_F(ms), cy = MC_F(ms + 4), cz = MC_F(ms + 8);
-    const float m0 = MC_F(m), m1 = MC_F(m + 4), m2 = MC_F(m + 8);
-    const float m4 = MC_F(m + 0x10), m5 = MC_F(m + 0x14), m6 = MC_F(m + 0x18);
-    const float m8 = MC_F(m + 0x20), m9 = MC_F(m + 0x24), m10 = MC_F(m + 0x28);
-    const float x = MC_F(m + 0x30) + (m0 * cx + m4 * cy + m8 * cz);
-    const float y = MC_F(m + 0x34) + (m1 * cx + m5 * cy + m9 * cz);
-    const float z = MC_F(m + 0x38) + (m2 * cx + m6 * cy + m10 * cz);
+static inline __attribute__((always_inline)) void mc_centre(uint32_t ms, uint32_t m, float *x, float *y, float *z) {
+    const float *const c = (const float *)(uintptr_t)ms;
+    dc_xfpoint((const float *)(uintptr_t)m, c[0], c[1], c[2], x, y, z);
+}
+/* 0: the centre itself is inside every plane (or not a number): mc_planes_at returns 0 or MC_UNUSABLE then, whatever the radius (r >= 0), so
+ * neither the stretch nor the distances are needed */
+static inline __attribute__((always_inline)) int mc_beyond(float x, float y, float z) {
+    const float *c = &mc_cam.nzn;
+#ifdef __sh__
+    float a, b, d, e; int r;   /* the C form below; products side by side, ~17 cycles */
+    __asm__ __volatile__(
+        "fmov.s @%[c]+,%[a]\n fmov.s @%[c]+,%[b]\n"
+        "fcmp/gt %[a],%[z]\n fmov.s @%[c]+,%[a]\n bt 9f\n"
+        "fcmp/gt %[z],%[b]\n fmov.s @%[c]+,%[b]\n bt 9f\n"
+        "fmov.s @%[c]+,%[d]\n fmul %[z],%[a]\n"
+        "fmov.s @%[c],%[e]\n  fmul %[z],%[b]\n"
+        "fmul %[z],%[d]\n     fmul %[z],%[e]\n"
+        "fadd %[x],%[a]\n     fcmp/gt %[x],%[b]\n bt 9f\n"
+        "fadd %[y],%[d]\n     fcmp/gt %[y],%[e]\n bt 9f\n"
+        "fldi0 %[b]\n         fcmp/gt %[b],%[a]\n bt 9f\n"
+        "fcmp/gt %[b],%[d]\n 9: movt %[r]"
+        : [c] "+r"(c), [a] "=&f"(a), [b] "=&f"(b), [d] "=&f"(d), [e] "=&f"(e), [r] "=r"(r)
+        : [x] "f"(x), [y] "f"(y), [z] "f"(z), "m"(mc_cam) : "t");
+    return r;
+#else
+    return z > c[0] || c[1] > z || c[3] * z > x || c[5] * z > y || x + c[2] * z > 0.0f || y + c[4] * z > 0.0f;
+#endif
+}
+static inline __attribute__((always_inline)) uint32_t mc_planes_at(float rad, float x, float y, float z, float q) {
     const float r = rad * q * MC_RAD_K + MC_ABS_K * (__builtin_fabsf(x) + __builtin_fabsf(y) + __builtin_fabsf(z));
     if (!(mc_fin(r) && mc_fin(x) && mc_fin(y) && mc_fin(z))) return MC_UNUSABLE;
     uint32_t k = 0;
@@ -182,6 +205,11 @@ static inline __attribute__((always_inline)) uint32_t mc_planes(uint32_t ms, uin
     if ((y + mc_cam.ya * z) * mc_cam.yac > r) k |= 16u;
     if ((mc_cam.yb * z - y) * mc_cam.ybc > r) k |= 32u;
     return k;
+}
+static inline __attribute__((always_inline)) uint32_t mc_planes(uint32_t ms, uint32_t m, float q) {
+    float x, y, z;
+    mc_centre(ms, m, &x, &y, &z);
+    return mc_planes_at(MC_F(ms + 0xC), x, y, z, q);
 }
 static inline int mc_code(uint32_t k) { return (k & 1u) ? 1 : (k & 2u) ? 2 : 3; }
 
@@ -349,7 +377,7 @@ uint32_t __wrap_func_00522D90(MC_ARGS) {
 }
 
 /* ---- the rigid mesh-set loops, native: func_005327C0 / 0x523640 (reset 0x523900), 0x532C40 / 0x52C660 (reset 0x52BEB0) ----
- * mc_next finds the next mesh set that is drawn; a hidden or culled one costs its status word and one sphere test and
+ * mc_next (mc_walk) finds the next mesh set that is drawn; a hidden or culled one costs its status word and one sphere test and
  * leaves nothing behind: the original writes its index, its node and (0x52BEB0 only) the reset's fixed words, which the
  * next drawn set writes again; mc_loop writes them once when the list ends on such a set. mc_draw is one iteration of
  * the translation for a drawn set: same callees, same arguments (except registers no callee reads), same memory. */
@@ -359,25 +387,38 @@ uint32_t __wrap_func_00522D90(MC_ARGS) {
 #define D_(o)    MC_W(0x0089C800u + (o))
 
 /* first mesh set >= k of the sub-object that is neither hidden by its node nor culled; n when none is left */
-static __attribute__((noinline)) uint32_t mc_next(uint32_t obj, uint32_t sub, uint32_t mtx, uint32_t nst, uint32_t how, uint32_t k) {
+static __attribute__((noinline)) uint32_t mc_walk(uint32_t obj, uint32_t sub, uint32_t mtx, uint32_t nst, uint32_t how, uint32_t k) {
     const uint32_t n = MC_W(sub + 4);
     uint32_t ms = MC_W(sub + 8) + k * 0x24u, m = mtx, last = 0;
-    float q = 0.0f;
+    float q = 0.0f, x, y, z;
     for (; (int32_t)k < (int32_t)n; k++, ms += 0x24u) {
         if (nst && (MC_W(nst + (MC_W(ms + 0x10) << 2)) & 1u)) continue;
         if (!(how & MC_CULL) || !mc_pos(MC_F(ms + 0xC))) return k;
         if (how & MC_PAL) m = mtx + (MC_W(ms + 0x14) << 6);
+        mc_centre(ms, m, &x, &y, &z);
+        DC_STAT(dc_meshcull_st.tested++);
+        if (!mc_beyond(x, y, z)) return k;
         if (m != last) { last = m; q = mc_stretch(m); }
-        const uint32_t p = mc_planes(ms, m, q);
-        dc_meshcull_st.tested++;
+        const uint32_t p = mc_planes_at(MC_F(ms + 0xC), x, y, z, q);
         if (!p || p == MC_UNUSABLE) return k;
         const uint32_t vi = MC_W(ms + 0x1C);   /* primitive-list vertices (func_0052F940) are always drawn */
         if (vi >= MC_W(obj + 0x18) || (MC_W(MC_W(obj + 0x1C) + vi * 8u) & 0x00FF0000u)) return k;
-        if (p & 1u) dc_meshcull_st.cull_near++;
+        DC_STAT(if (p & 1u) dc_meshcull_st.cull_near++;
         else if (p & 2u) dc_meshcull_st.cull_far++;
-        else dc_meshcull_st.cull_side++;
+        else dc_meshcull_st.cull_side++);
     }
     return k;
+}
+
+/* the same; set k itself, mostly drawn, is looked at in place */
+static inline __attribute__((always_inline)) uint32_t mc_next(uint32_t obj, uint32_t sub, uint32_t mtx, uint32_t nst, uint32_t how, uint32_t k) {
+    const uint32_t ms = MC_W(sub + 8) + k * 0x24u;
+    if ((how & MC_CULL) && (int32_t)k < (int32_t)MC_W(sub + 4) && !(nst && (MC_W(nst + (MC_W(ms + 0x10) << 2)) & 1u))) {
+        float x, y, z;
+        mc_centre(ms, how & MC_PAL ? mtx + (MC_W(ms + 0x14) << 6) : mtx, &x, &y, &z);
+        if (!mc_beyond(x, y, z)) { DC_STAT(if (mc_pos(MC_F(ms + 0xC))) dc_meshcull_st.tested++); return k; }
+    }
+    return mc_walk(obj, sub, mtx, nst, how, k);
 }
 
 /* func_00523900 (st, fl) for st bit 0 clear */
@@ -389,7 +430,15 @@ static inline void mc_reset_a(uint32_t st, uint32_t fl) {
 }
 /* func_0052BEB0 (st, fl) */
 static __attribute__((noinline)) void mc_reset_b(uint32_t st, uint32_t fl) {
+#ifdef __sh__   /* the words 0xB0..0xE4 but 0xC8, 0xCC, each to + 0x40: six pairs */
+    uint32_t s = 0x0089C800u + 0xB0u;
+    __asm__ __volatile__(
+        "fschg\n fmov @%0+,dr0\n fmov @%0+,dr2\n fmov @%0+,dr4\n add #8,%0\n fmov @%0+,dr6\n fmov @%0+,dr8\n fmov @%0+,dr10\n add #64,%0\n"
+        "fmov dr10,@-%0\n fmov dr8,@-%0\n fmov dr6,@-%0\n add #-8,%0\n fmov dr4,@-%0\n fmov dr2,@-%0\n fmov dr0,@-%0\n fschg"
+        : "+r"(s) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11", "memory");
+#else
     for (uint32_t o = 0xB0; o <= 0xE4; o += 4) if (o != 0xC8 && o != 0xCC) D_(o + 0x40) = D_(o);
+#endif
     D_(0x108) = 0; D_(0x134) = 0;
     if (st & 1u) return;
     if (st & 0x400u) {
@@ -502,6 +551,8 @@ static __attribute__((noinline)) uint32_t mc_loop(uint32_t obj, uint32_t sub, ui
         if (k >= n) break;
         const uint32_t ms = sets + k * 0x24u, nd = MC_W(ms + 0x10);
         const uint32_t st = nst ? MC_W(nst + (nd << 2)) : 0;
+        __builtin_prefetch((const void *)(uintptr_t)(MC_W(obj + 0x14) + (MC_W(ms + 0x18) << 3)));   /* mc_draw's material and vertex entries */
+        __builtin_prefetch((const void *)(uintptr_t)(MC_W(obj + 0x1C) + (MC_W(ms + 0x1C) << 3)));
         MC_W(D_MSIDX) = k; MC_W(D_NODE) = nd;
         if (how & MC_FLAGS) mc_reset_b(st, fl); else mc_reset_a(st, fl);
         v = mc_draw(obj, ms, mtx, how);
@@ -553,15 +604,15 @@ static int mc_object_skipped(uint32_t obj, uint32_t mtx, uint32_t nst, uint32_t 
 uint32_t __real_func_00532A40(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_00532F30(MC_ARGS) __attribute__((weak));
 uint32_t __wrap_func_00532A40(MC_ARGS5) {
-    if (mc_object_skipped(a0, a1, a2, a3, t0)) { dc_meshcull_st.objskip++; return 0; }
-    dc_meshcull_st.objdraw++;
+    if (mc_object_skipped(a0, a1, a2, a3, t0)) { DC_STAT(dc_meshcull_st.objskip++); return 0; }
+    DC_STAT(dc_meshcull_st.objdraw++);
     const uint32_t v = __real_func_00532A40(MC_PASS5);
     mc_first.sub = 0;
     return v;
 }
 uint32_t __wrap_func_00532F30(MC_ARGS5) {
-    if (mc_object_skipped(a0, a1, a2, a3, t0)) { dc_meshcull_st.objskip++; return 0; }
-    dc_meshcull_st.objdraw++;
+    if (mc_object_skipped(a0, a1, a2, a3, t0)) { DC_STAT(dc_meshcull_st.objskip++); return 0; }
+    DC_STAT(dc_meshcull_st.objdraw++);
     const uint32_t v = __real_func_00532F30(MC_PASS5);
     mc_first.sub = 0;
     return v;

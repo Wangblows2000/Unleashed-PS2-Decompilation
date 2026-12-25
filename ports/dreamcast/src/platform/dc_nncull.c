@@ -34,6 +34,7 @@
 #include <stdint.h>
 #include <math.h>
 #include <string.h>
+#include "dc_xfpoint.h"
 
 #define NC_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define NC_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
@@ -67,12 +68,9 @@ float __wrap_func_00516C70(uint32_t a0) {
 }
 
 typedef struct { float x, y, z; } nc_v3;
-NC_INLINE nc_v3 nc_centre(const float *c, const float *m) {   /* func_00518230 */
-    const float x = c[0], y = c[1], z = c[2];
+NC_INLINE nc_v3 nc_centre(const float *c, const float *m) {   /* func_00518230: the original adds the y product to the x product, the same sum */
     nc_v3 p;
-    p.x = m[12] + (m[4] * y + m[0] * x + m[8] * z);
-    p.y = m[13] + (m[5] * y + m[1] * x + m[9] * z);
-    p.z = m[14] + (m[6] * y + m[2] * x + m[10] * z);
+    dc_xfpoint(m, c[0], c[1], c[2], &p.x, &p.y, &p.z);
     return p;
 }
 

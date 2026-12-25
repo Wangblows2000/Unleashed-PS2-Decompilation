@@ -170,6 +170,7 @@ void ta_strm_begin(void);                                /* after ta_open: more 
 int ta_pass_begin(void);                                 /* the three lists have ended (ta_send_list): the scene goes on with new ones; 0: it cannot, close it */
 void ta_strm_last(void);                                 /* before the last pass's first list end: rendered when its lists are in */
 extern uint32_t ta_pass;                                 /* pass of the open scene, 0 first */
+extern uint32_t ta_strm_vram;                            /* bytes the streamed scene being closed is reckoned to store (hang report) */
 extern int ta_keepz;                                     /* the scene may go on with a further pass after the list being ended: what it writes to the depth buffer counts (ta_pass.h) */
 #ifndef DC_NOSTATS
 extern uint32_t ta_strm_open, ta_strm_est;               /* TA check: the next ta_open is a streamed scene; its estimate */

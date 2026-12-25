@@ -73,12 +73,18 @@ static void ta_sets(void) {
  * without it a copy gives back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. VGA has 0x400: no write of the scaler. */
 static uint32_t scl_kos, scl_now, fbw_kos, fbw_now;
 uint32_t ta_scl_n;                                       /* writes of the scaler (tests) */
+uint32_t ta_pass;
+extern uint32_t ta_strm_vram;
+static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
 void __wrap_pvr_begin_queued_render(void) {
     const uint32_t v = pvr_state.curr_to_texture ? (scl_kos & ~0xFFFFu) | 0x400u : scl_kos;
     const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
     if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
     if (v != scl_now) { PVR_SET(PVR_SCALER_CFG, v); scl_now = v; ta_scl_n++; }
+    rnd.n++; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
+    { const uint32_t v0 = PVR_GET(PVR_TA_VERTBUF_START); rnd.v = PVR_GET(PVR_TA_VERTBUF_POS) - v0; rnd.vm = PVR_GET(PVR_TA_VERTBUF_END) - v0; }
+    rnd.o = PVR_GET(PVR_TA_OPB_POS); rnd.o0 = PVR_GET(PVR_TA_OPB_START); rnd.o1 = PVR_GET(PVR_TA_OPB_END);
     __real_pvr_begin_queued_render();
 }
 void ta_init(void) {
@@ -688,16 +694,26 @@ static void send_range(int l, uint32_t s, uint32_t e, int open) {
 #include "ta_texchk.h"   /* are the textures in VRAM what was uploaded? (stats builds) */
 static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
-/* Hang report line (dc_hwwatch.c): render timeouts, the scene whose render was last awaited (render target WxH /
- * stride, or the framebuffer), its pass / the lists the TA has finished in it (bits: 1 opaque, 4 translucent, 10 punch-through),
- * TA KiB per list (opaque / punch-through / translucent) of the last frame. At most 53 characters. */
-uint32_t ta_pass;
+/* Hang report lines (dc_hwwatch.c). 1: render timeouts, the scene that is opened last (render target WxH / stride, or the framebuffer), its pass / the lists the TA has
+ * finished (bits: 1 opaque, 4 translucent, 10 punch-through); KOS's state: r render running (for good: the PVR never ended it), c its picture not shown yet,
+ * b lists in and render not started, e lists it waits for (80: TA_HOLD); S: every SB_ISTERR bit since boot; KiB of the last frame by list.
+ * 2: the render started last: number, passes, target, bytes of its vertices / their room, object pointers' end - start / their room, the estimate its streaming went by. */
+uint32_t ta_strm_vram;                       /* gs_pvr.c strm_close */
+extern uint32_t dc_holly_err __attribute__((weak));
 int dc_pvr_diag(char *b, int n) {
     int o = snprintf(b, (size_t)n, "pvr tmo%lu p%lu/%lx ", (unsigned long)g_tmo, (unsigned long)ta_pass, (unsigned long)pvr_state.lists_transferred);
     if (last_rtt) o += snprintf(b + o, (size_t)(n - o), "rtt%lux%lu/%lu", (unsigned long)lw, (unsigned long)lh, (unsigned long)ls);
     else o += snprintf(b + o, (size_t)(n - o), "fb");
-    return o + snprintf(b + o, (size_t)(n - o), " op%luK pt%luK tr%luK", (unsigned long)(ta_last.lbytes[0] >> 10),
-                        (unsigned long)(ta_last.lbytes[1] >> 10), (unsigned long)(ta_last.lbytes[2] >> 10));
+    if (o < n) o += snprintf(b + o, (size_t)(n - o), " r%dc%db%de%lx S%lx", pvr_state.render_busy != 0, pvr_state.render_completed != 0, pvr_state.ta_busy != 0,
+                             (unsigned long)pvr_state.lists_enabled, (unsigned long)(&dc_holly_err ? dc_holly_err : 0));
+    if (o < n) o += snprintf(b + o, (size_t)(n - o), " %lu/%lu/%luK", (unsigned long)(ta_last.lbytes[0] >> 10),
+                             (unsigned long)(ta_last.lbytes[1] >> 10), (unsigned long)(ta_last.lbytes[2] >> 10));
+    return o;
+}
+int dc_pvr_diag2(char *b, int n) {
+    const int sh = opb_sh < 0 ? 0 : opb_sh;
+    return snprintf(b, (size_t)n, "rnd%lu p%lu t%lx v%lx/%lx o%lx/%lx e%lx", (unsigned long)rnd.n, (unsigned long)rnd.pass, (unsigned long)rnd.tgt, (unsigned long)rnd.v,
+                    (unsigned long)rnd.vm, (unsigned long)((rnd.o << sh) - rnd.o0), (unsigned long)(rnd.o1 - rnd.o0), (unsigned long)rnd.est);
 }
 #include "ta_pass.h"   /* tz_pass: edits of a list before it is sent (depth ties, invisible translucent layers); ta_zkeep: depth kept over a flush */
 /* ---------------- passes (pvr_ta.h TA_PASS_MAX) ----------------

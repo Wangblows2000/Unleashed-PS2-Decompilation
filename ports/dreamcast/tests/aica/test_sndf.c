@@ -48,7 +48,7 @@ static void q(uint16_t cmd, uint16_t a1, uint32_t a2, uint32_t a3, uint32_t t0, 
 }
 static void flush(void) {                                                                         /* func_00698D90 */
     if (!npkt) return;
-    pkt[0xA00] = (uint8_t)npkt; pkt[0xA01] = (uint8_t)npkt;
+    *(uint32_t *)(pkt + 0xA00) = (uint32_t)npkt;
     dc_sndf_rpc(SFSV, 0, pkt, 0xA40, reply, 0x1C0);
     npkt = 0;
     memset(pkt, 0, sizeof pkt);
