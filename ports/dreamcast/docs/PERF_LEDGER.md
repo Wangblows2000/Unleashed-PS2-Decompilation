@@ -1147,7 +1147,7 @@ interrupts and serial and ~0.4 ms the overlay of PROF discs: neither is on a gam
 | Pad frame written at the game's read in steady play; the vblank wakes no thread | src/platform/dc_rpc_pad.c, dc_padread.c | -0.07 |
 | Sound thread's clear loops store and mark only what is not 0 already: the status copy to the EE compared 211 groups an update for 0.8 that differ | src/aica/tools/irx2c.py | -0.1 |
 | Stream worker: no lock for an empty slot | src/aica/cri_adxt_dc.c | -0.01 |
-Host tests: tests/aica/host_sounding.c (540,000 polls, 0 differ, 70 % without a read, 3 broken copies fail), tests/aica/host_idle.py (400,000 states, 0 differ, broken copy fails), tests/aica/host_clear.py (300,000 states, 2 controls). The first two and the
+Host tests: tests/aica/host_sounding.c (540,000 polls, 0 differ, 70 % without a read, 3 broken copies fail), of the idle and clear loops 400,000 and 300,000 states, 0 differ (loops and tests since replaced by hw-critick2, host_sndf.sh). The first two and the
 pad change are checked by reading only. A motor command (its SIF transfer) wakes the thread at the next vblank, as before.
 Open: CRI lock pairs (85-106 an update, ~0.4 ms) are mostly the server ticks that hw-critick leaves out: profile again on a disc with it before touching. The rest of the IOP path (EE to IOP SetDma, ~0.11 ms)
 is spread over hundreds of instructions, no lump.
@@ -1158,3 +1158,12 @@ is spread over hundreds of instructions, no lump.
 | Far entries of a strip run up to the near batch and behind it (`far_to`) | far_eq, 20,000 random runs with 2,902,687 entries: marked 1,264,154 -> 2,664,773 of 2,732,047 possible, 0 wrong; the broken copy 18,937 wrong. The game's gain is NOT measured (tz_pass is 1.07 ms in DR, 1.50 in EGB: the upper limit) |
 | `ta_opb_est` 0.6-1.6 ms | stays. Mostly the emulator: its TA_NEXT_OPB stands still, so everything is read; with a register that advances 0.13-0.14 in EGB (hw-opbest, which also shows that the bound without reading fails) |
 | HUD "2.0-2.4 ms" (c18 table) | measured before 7e23cf8a4; that commit's own figure is 1.84 in DR with the GIF side. Of 31 scenes an update 27 leave at once, 4.5 are evaluated, 1.3 of them because their time runs backwards against the last step (`dt * last < 0`), which evaluates all 15 channels of every cast again. Which scenes: open (counters on hw-opb2-dv ff3a7861a) |
+## hw-critick2 (2026-12-24): the SNDFI sound thread reads only what is in use (src/aica/tools/irx2c.py, iop_env.c sif_copy)
+Dragon Road n5 cache trace (6.33 fields an update), us per update: sndfi_call 556, IMP_sifman_7 174, n_chan_status 107, F_0ffdc 105, n_status_clear 100. The thread runs 200 times a second (the copy 100) and read all of it every time, used or not.
+- 48 notes (44 bytes apart) and 48 voices (48 apart): n_note[] / n_voice[] say which may be in use, set from the store marks (iop_dm, now also over the voice records), cleared by the loops themselves. A record not in use is not read. The sequencer's own loop over the notes (0xffdc) is left at once when none is in use (the game's banks hold no sequence).
+- The clear of 256 + 96 flag bytes touches only groups stored to, and marks only what it changed: the copy no longer compares those 33 groups each time.
+- The mark scans of n_chan_status and sif_copy go a cache line (32 marks) at a time.
+Host cache model of the driver (3,000 frames, banks of stage 1): 1,074 k -> 358 k misses; 223 k of the rest are up to 28 voices in use there. Size +836 B text, +132 B bss. Not timed on SH-4; estimate from the trace: ~0.6 of the 1.04 ms at 6.33 fields, ~0.3 ms at 3.19.
+Other loops of the sound path in the same trace: nothing else runs over unused records for more than ~0.02 ms (func_00698AC0 0.017, func_00698D90 0.014); dc_rna_setdma 0.16 goes with the quiet CRI ticks (hw-critick).
+The request table is no fixed scan: only waiting entries are read. The host tests had written its count as two bytes (n + 256 n), which made it look like one (the "lead" of hw-critick); they write a word now, as the game does.
+Proof: `tests/aica/host_sndf.sh OLD NEW` (libsd calls in order, EE mirror after every copy, --check build, 12 mutants).

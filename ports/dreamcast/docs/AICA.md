@@ -405,6 +405,8 @@ that is not proven to miss the block; `iop_mark()` does it for the platform's wr
 (loop 0xB61C) visits marked channel entries, `sif_copy` compares marked groups only (group 0 always: the EE writes
 there), `n_status_clear` is the three byte-clear loops of 0xA900. The channel loop runs directly before the copy with no
 blocking call between them, so no mark is lost. A different SNDFI.IRX stops the build.
+Since hw-critick2 (2026-12-24) the marks also cover the 48 voice records, and the thread's loops over notes, voices and flag bytes
+visit only records in use (`n_used`, docs/PERF_LEDGER.md).
 - Proof: `tests/aica/host_sndf.sh OLD NEW`: the whole driver on a deterministic host IOP with real SE banks: libsd calls
   and the EE mirror after every copy identical; `--check` (`IRX2C-DMISS`: changed without a mark) clean; mutants differ.
 - The lock's busy-time counter (two timer reads per lock pair, read by one test) is gone.
