@@ -1151,7 +1151,7 @@ NI uint32_t env_rows(const dc_vq_t *const E, const float *const rb, const uint32
 /* scratch of skin_run and skin_two: bone matrices for positions and normals, lights.  skin_two finds its own there when `kept` says so */
 static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), nl[3 * (DC_NM1_UMAX + 2)] __attribute__((aligned(32)));
 static uint32_t kept;
-static float mbM[16]; static uint32_t lbok, lbf;                    /* skin_run's: the matrix mb was made with; what bones said of lb (1) and SE.b (2), the program's kind they are for (dc_skin_mesh = 1: all the open mesh's) */
+static float mbM[16]; static uint32_t lbok, lbf;                    /* skin_run's: the matrix mb was made with; what bones said of lb (1) and SE.b (2), the program's kind they are for, ~0: none made (dc_skin_mesh = 1: all the open mesh's) */
 /* A skinned batch across the near plane or with a vertex past the GS range.  The programs' init turns the library's clipping off (mem[221].x = 0): it draws the
  * triangles with all three vertices in front of the near plane and inside its window whole and drops every other one; so do these.  Not inline: the loops share the code cache */
 #define COLD static __attribute__((noinline, cold))
@@ -1245,6 +1245,63 @@ NI void u_nrm(const dc_nm1_sk_t *r, const float *const m, const float *const rb,
         r += n; l += 3 * n;
     }
     if (from) { dc_strip_xm(L); dc_skin_nl(from, (uint32_t)(l - from) / 3u); }
+}
+/* Light colours of parts that are far and small on the screen, worked out in every second picture and kept for the one between (hw-skin2); positions are always this picture's.
+ * An entry is a part drawn again: the n-th time in a picture is the n-th entry of it.  Kept colours are taken only one picture old, with the same materials and lights, and while the
+ * light matrix of the part's first bone has turned by less than about 10 degrees.  No room: every picture as before */
+extern uint32_t gs_pvr_frame_no(void) __attribute__((weak));
+enum { KEEP_N = 48, KEEP_V = 2048 };
+static struct {
+    const dc_nm1_part_t *p[KEEP_N];
+    struct { float L[12]; uint32_t key, made, seen, at; } e[KEEP_N];   /* made: the picture its colours are of; seen: the last one it was drawn in */
+    uint32_t C[KEEP_V], n, top, now, wipe;
+} KP;
+/* 1: the colours are in U.  0: they are to be worked out, and noted at *to unless NULL */
+NI uint32_t kept_light(const float *const rb, const uint32_t co, const int unit, uint32_t **const to) {
+    static float P[16] __attribute__((aligned(32)));
+    *to = NULL;
+    if (!gs_pvr_frame_no) return 0;
+    const f32a *const u = (const f32a *)U;
+    const uint32_t nu = part->nu;
+    if (!(fabsf(S.M[0]) * u[3] < 50.0f)) return 0;                /* pixels a unit (a metre; the bones' matrices end in view space) */
+    float x0 = u[1], x1 = x0, y0 = u[2], y1 = y0;
+    for (uint32_t i = 8; i < nu; i += 8) {
+        const float x = u[UW * i + 1], y = u[UW * i + 2];
+        x0 = x < x0 ? x : x0; x1 = x > x1 ? x : x1; y0 = y < y0 ? y : y0; y1 = y > y1 ? y : y1;
+    }
+    if (!((x1 - x0 < 64.0f) & (y1 - y0 < 64.0f))) return 0;       /* (a boss is far and large) */
+    const uint32_t now = gs_pvr_frame_no();
+    if (now != KP.now) {
+        KP.now = now;
+        if (KP.wipe) KP.n = KP.top = KP.wipe = 0;
+    }
+    uint32_t i = 0, key = co;
+    while (i < KP.n && (KP.p[i] != part || KP.e[i].seen == now)) i++;
+    const uint32_t old = i < KP.n;
+    if (!old) {
+        if ((i == KEEP_N) | (uint32_t)(KP.top + nu > KEEP_V)) {   /* full: anew from the next picture on if it is with parts that are gone */
+            uint32_t n = 0, v = nu;
+            for (uint32_t j = 0; j < i; j++) if (now - KP.e[j].seen < 2) { n++; v += KP.p[j]->nu; }
+            KP.wipe |= (uint32_t)((n < KEEP_N * 3 / 4) & (v < KEEP_V * 3 / 4));
+            return 0;
+        }
+        KP.p[i] = part; KP.e[i].at = KP.top; KP.n++; KP.top += nu;
+    }
+    for (int j = 0; j < 16; j++) key = (key << 5 | key >> 27) ^ fu(SL.C[j]);
+    for (int j = 12; j < 15; j++) key = (key << 5 | key >> 27) ^ fu(SL.L[j]);
+    bones(SL.L, rb + 16 * dc_nm1_runs(part)->a, P, 1, unit);
+    float d = 0.0f, s = 0.0f;
+    for (int j = 0; j < 12; j++) { const float a = P[j], b = a - KP.e[i].L[j]; s += a * a; d += b * b; }
+    KP.e[i].seen = now;
+    uint32_t *c = KP.C + KP.e[i].at;
+    if (old && (uint32_t)(KP.e[i].made == now - 1) & (uint32_t)(KP.e[i].key == key) & (uint32_t)(d < 0.03f * s)) {
+        for (uint32_t *w = U + 4, *const e = w + UW * nu; w < e; w += UW) *w = *c++;
+        return 1;
+    }
+    memcpy(KP.e[i].L, P, sizeof KP.e[i].L);
+    KP.e[i].key = key; KP.e[i].made = old ? now : now - (i & 1);  /* (half of those that appear together: again in the next picture, so that the work is spread) */
+    *to = c;
+    return 0;
 }
 /* an environment map's part: u v (over k's texture) and fog into U2, whose colours are the caller's; m: SE.b or NULL */
 NI void u_env(const dc_nm1_sk_t *const r, const float *const m, const float *const rb, const dc_vu1_ta_t *const k) {
@@ -1355,17 +1412,22 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             ubad = u_pos(&K, ur);
             if (col) for (uint32_t i = 0, cm = S.k.cm, cc = S.k.co; i < part->nu; i++) U[UW * i + 4] = (dc_nm1_sk_col(ur + i) & cm) | cc;
             else {
-                const uint32_t kind = fam & (DC_STRIP_SKNC | DC_STRIP_SKENV);
-                if ((old ^ 1) | (lbf ^ kind)) {
-                    float L[16] __attribute__((aligned(8)));
-                    for (int i = 0; i < 16; i++) L[i] = i < 12 ? SL.L[i] * (1.0f / 32767.0f) : SL.L[i];
-                    lbok = bones(L, rb, lb, set, nc ? 2 : 1);
-                    if (env) lbok |= env_rows(&v->mem[1008], rb, set, nc ? 2 : 1) << 1;
-                    lbf = kind;
+                uint32_t *to = NULL;
+                if (!env && kept_light(rb, co, nc ? 2 : 1, &to)) lbf = ~0u;   /* (lb is not made) */
+                else {
+                    const uint32_t kind = fam & (DC_STRIP_SKNC | DC_STRIP_SKENV);
+                    if ((old ^ 1) | (lbf ^ kind)) {
+                        float L[16] __attribute__((aligned(8)));
+                        for (int i = 0; i < 16; i++) L[i] = i < 12 ? SL.L[i] * (1.0f / 32767.0f) : SL.L[i];
+                        lbok = bones(L, rb, lb, set, nc ? 2 : 1);
+                        if (env) lbok |= env_rows(&v->mem[1008], rb, set, nc ? 2 : 1) << 1;
+                        lbf = kind;
+                    }
+                    if (__builtin_expect(env != 0, 0)) u_env(ur, lbok & 2 ? SE.b : NULL, rb, k);
+                    u_nrm(ur, lbok & 1 ? lb : NULL, rb, SL.L);
+                    dc_skin_cu(SL.C, nl, env ? U2 : U, part->nu, co);
+                    if (to) for (uint32_t i = 0; i < part->nu; i++) to[i] = U[UW * i + 4];
                 }
-                if (__builtin_expect(env != 0, 0)) u_env(ur, lbok & 2 ? SE.b : NULL, rb, k);
-                u_nrm(ur, lbok & 1 ? lb : NULL, rb, SL.L);
-                dc_skin_cu(SL.C, nl, env ? U2 : U, part->nu, co);
             }
             dc_skin_mesh = 1;
         } else dc_skin_mesh = old;
