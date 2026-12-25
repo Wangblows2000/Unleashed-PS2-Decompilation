@@ -26,6 +26,7 @@ Delete this file when the batch is through.
 | 13aaa208e | textures of a model native 0x528A10, 0x509D80, 0x51EDE0 (hw-prep4; read by a666) | -0.1 to -0.2 all | mode 1; comes out after the fog |
 | 6671e8958 | fog of a draw 0xDF3A0 native, last ramp kept (hw-prep4; read by ac11) | -0.1 to -0.15 DR | - |
 | d39de3b2d | particle model packet 0xFF6E0 native (hw-oth21 ac9045075; read by ac11) | -0.03 to -0.08 EGB / TUT | - |
+| f46fb1a46 | four half floats 0x399D50 native (hw-oth21 586632cec; read by ac11) | -0.1 TUT | - |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
