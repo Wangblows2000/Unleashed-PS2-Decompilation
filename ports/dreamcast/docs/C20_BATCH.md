@@ -128,7 +128,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | dcfeed6b3 | hw-solver 6281d023b + 53a38dab5: box against box 15-axis test 0x603330 native; the n = 0 guard as its author made it (read by ac11) | -0.04 PTR, -0.02 EUC (estimate) | link, game, ms |
 | e05a9b134 | hw-abi2 19052b935: eleven functions reached only by vtable or pointer return their float again (collision columns, height field) (read by ac11) | 0, bug fix | equality run, link, game; collisions with columns, boxes and height fields change towards the original: suspect if the ground or a trigger behaves differently |
 | f850d2707 | hw-hot2 a9b5f5e7d: task walk 0xE48A0 with three arguments, one kind test per run of tasks (read by ac11, a246) | -0.1 everywhere (estimate) | link, game, ms, test_gamefast after the merge; every task goes through it: suspect if an object never updates, never ends, a stage does not start, or a task table changes during a walk (overlay swap: not searched) |
-| 20390aab1 | hw-hot2 0e87e7bbb: natives stage paths and the walkers on them, 0x2276F0 .. 0x238F60 (read by ac11) | -0.1 to -0.15 on 0x3C while a path is searched, 0 elsewhere (estimate) | link, game, ms; suspect if rails, forward paths or the camera path go wrong |
+| 20390aab1 | hw-hot2 0e87e7bbb: natives stage paths and the walkers on them, 0x2276F0 .. 0x238F60 (read by ac11, a246) | -0.1 to -0.15 on 0x3C while a path is searched, 0 elsewhere (estimate) | link, game, ms; suspect if rails, forward paths or the camera path go wrong |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
@@ -140,3 +140,5 @@ Newest first inside a line; one step = all merges of the line, then build again.
 5. HUD numbers or animation: bf5a21754. Sound: 9ae437023.
 6. FAULT without a pattern: hw-hot2 14f59543e and 945449a34, then 7effdaa0d and what follows of hw-prep4, then 9751a0714, then f5f5e990d.
 7. Link: `_end` over the limit or items behind the list: a new list (ad613984273316100), nothing comes out.
+
+Lead for the Apotos hang, not proven (a246): the path search loop in 0x238880 never ends on a closed path (mode + 8 = 0) when cursor distance + range >= path length; the original has the same loop. If a hang dump shows the PC in func_00238880 or func_0067B4D0 (fmodf), look at mode, length, cursor + 0x14 and the range.
