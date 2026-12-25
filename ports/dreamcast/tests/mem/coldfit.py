@@ -28,8 +28,8 @@ def shares(seg, of, vu_page, win=500):
         else: other.setdefault(('v', vu_page.get(f)), set()).add(k)
     return {o: len(s) / n for o, s in obj.items()}, sum(len(s) for s in other.values()) / n
 
-def main():
-    a = sys.argv[1:]
+def fit(a):
+    """main(); returns compose(tier, dst): writes the order for {tier: pages in rank order}, and the tiers it chose"""
     def opt(n, d=None):
         if n not in a: return d
         i = a.index(n); v = a[i + 1]; del a[i:i + 2]; return v
@@ -72,23 +72,29 @@ def main():
     mean = lambda q, k: sum(N[i][q] for i in k) / max(1, len(k)); tier = {'play': [], 'day': [], 'night': [], 'play2': []}
     for q in range(np_):
         d, n = mean(q, D), mean(q, G); tier['play' if min(d, n) >= .6 else 'day' if d >= .6 else 'night' if n >= .6 else 'play2'].append((-(d + n), q))
+    tier = {t: [q for _, q in sorted(l)] for t, l in tier.items()}
     rank = {}; old = read_order(src)
     for _, ns in old:
         for n in ns: rank.setdefault(n, len(rank))
     names = lambda o: sorted((n for n in lay.rankby[o] if n in rank), key=rank.get) or lay.rankby[o][:1]
     lead = {o: min((rank.get(n, 1 << 30) for n in lay.rankby[o]), default=1 << 30) for o in run}
-    pages = {t: [[n for o in sorted((o for o in run if page[o] == q), key=lambda o: (-(size(o) >> 9), lead[o])) for n in names(o)] for _, q in sorted(l)] for t, l in tier.items()}
-    gone = {n for o in run for n in names(o)}; out = collections.OrderedDict((t, [n for n in ns if n not in gone]) for t, ns in old if t)
-    left = [n for t in ('play', 'day', 'night') for n in out[t]]                # in a pinned tier, but no play here runs it
-    for t in ('play', 'day', 'night'): out[t] = [n for p in pages[t] for n in p]
+    block = {q: [n for o in sorted((o for o in run if page[o] == q), key=lambda o: (-(size(o) >> 9), lead[o])) for n in names(o)] for q in range(np_)}
+    gone = {n for o in run for n in names(o)}; keepers = collections.OrderedDict((t, [n for n in ns if n not in gone]) for t, ns in old if t)
+    left = [n for t in ('play', 'day', 'night') for n in keepers[t]]            # in a pinned tier, but no play here runs it
     byname = {n: o for o in range(len(lay.obj)) for n in lay.rankby[o]}; b = lambda ns: sum(size(o) for o in {byname[n] for n in ns if n in byname})
-    room = int((HEAD - 0.4) * PG) - sum(b(out[t]) for t in ('play', 'day', 'night', 'pt', 'menu', 'load')); p2 = []; rest = []
-    for p in pages['play2']:
-        if not rest and b(p) <= room: room -= b(p); p2 += p
-        else: rest += p
-    out['next'] = rest + left + out['play2'] + out['next']; out['play2'] = p2
-    with open(dst, 'w') as f:
-        for t, ns in out.items(): f.write('#tier %s\n' % t + ''.join(x + '\n' for x in dict.fromkeys(ns)))
-    print('pages: ' + ', '.join('%s %d' % (t, len(l)) for t, l in tier.items()) + '; of play2 %.1f in the VRAM head; %.0f KiB of the old pinned tiers run in no play here -> next' % (b(p2) / PG, b(left) / 1024))
+    full = {q: b(l) for q, l in block.items()}; fixed = sum(b(keepers[t]) for t in ('pt', 'menu', 'load'))
+    def compose(tier, dst):
+        out = collections.OrderedDict((t, list(ns)) for t, ns in keepers.items()); at = {t: [n for q in tier[t] for n in block[q]] for t in tier}
+        for t in ('play', 'day', 'night'): out[t] = at[t]
+        room = int((HEAD - 0.4) * PG) - fixed - sum(full[q] for t in ('play', 'day', 'night') for q in tier[t]); p2, rest = [], []
+        for q in tier['play2']:
+            if not rest and full[q] <= room: room -= full[q]; p2 += block[q]
+            else: rest += block[q]
+        out['next'] = rest + left + out['play2'] + out['next']; out['play2'] = p2
+        with open(dst, 'w') as f:
+            for t, ns in out.items(): f.write('#tier %s\n' % t + ''.join(x + '\n' for x in dict.fromkeys(ns)))
+    compose(tier, dst)
+    print('pages: ' + ', '.join('%s %d' % (t, len(l)) for t, l in tier.items()) + '; %.0f KiB of the old pinned tiers run in no play here -> next' % (b(left) / 1024))
+    return compose, tier
 
-if __name__ == '__main__': main()
+if __name__ == '__main__': fit(sys.argv[1:])
