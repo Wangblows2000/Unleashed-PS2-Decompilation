@@ -103,16 +103,21 @@ static uint32_t vdiff(const uint32_t *const x, const uint32_t *const y) {
     for (int s = 0; s < 32; s += 8) { const int e = (int)(x[6] >> s & 255) - (int)(y[6] >> s & 255), g = (int)(x[7] >> s & 255) - (int)(y[7] >> s & 255); f |= (uint32_t)(e < -1 || e > 1) << 4 | (uint32_t)(g < -1 || g > 1) << 5; }
     return f;
 }
+/* one axis in eight: a shift of the target that puts 0 outside the clipper's window (S.g), left / above or right / below it */
+static float off_mid(const float k) { const uint32_t r = rnd() & 15; return r > 1 ? 0.0f : r ? rf(1800, 4500) * k : -rf(2400, 5000) * k; }
 static void one(const uint32_t *const corner) {
     const uint32_t form = rnd() % 5, lit = form >= 3, env = form == 4, rn = rnd() % 32, n = corner ? 3 : rn < 3 ? rn : rn == 3 ? DC_NM1_VMAX : 3 + rnd() % 24, sw = lit ? 6 : 5;
     S.fam = lit ? DC_STRIP_CLIP | DC_STRIP_LIT | (env ? DC_STRIP_ENV : 0) : DC_STRIP_CLIP;
-    const float kx = rf(0.8f, 1.3f), ky = rf(0.9f, 1.1f), ox = -rf(1700, 1740) * kx, oy = -rf(1800, 1840) * ky;
+    const float kx = rf(0.8f, 1.3f), ky = rf(0.9f, 1.1f), ox = -rf(1700, 1740) * kx + off_mid(kx), oy = -rf(1800, 1840) * ky + off_mid(ky);
     S.g[0] = 8 * kx + ox; S.g[1] = 4088 * kx + ox; S.g[2] = 8 * ky + oy; S.g[3] = 4088 * ky + oy;
     S.wk = (rnd() & 7) != 0; S.win[0] = 1728; S.win[1] = 2368; S.win[2] = 1824; S.win[3] = 2272;
     S.lo = S.ln = rf(0.5f, 3.0f); S.hi = 1e5f;
     /* rows: a camera at a random turn; x = (centre w + f p) */
     float R[3][3]; for (int i = 0; i < 3; i++) { float l = 0; for (int j = 0; j < 3; j++) { R[i][j] = rf(-1, 1); l += R[i][j] * R[i][j]; } l = 1 / root(l + 1e-6f); for (int j = 0; j < 3; j++) R[i][j] *= l; }
-    const float cx = 2048 * kx + ox, cy = 2048 * ky + oy, fx = rf(200, 900), fy = rf(200, 900), t[3] = { rf(-20, 20), rf(-20, 20), rf(-10, 25) };
+    float cx = 2048 * kx + ox, cy = 2048 * ky + oy;               /* (0 outside the window: the picture's middle between 0 and just inside the edge next to it) */
+    if (S.g[0] > 0 || S.g[1] < 0) cx = (S.g[0] > 0 ? S.g[0] : S.g[1]) * rf(0, 1.2f);
+    if (S.g[2] > 0 || S.g[3] < 0) cy = (S.g[2] > 0 ? S.g[2] : S.g[3]) * rf(0, 1.2f);
+    const float fx = rf(200, 900), fy = rf(200, 900), t[3] = { rf(-20, 20), rf(-20, 20), rf(-10, 25) };
     for (int j = 0; j < 4; j++) {
         const float a = j < 3 ? R[0][j] : t[0], b = j < 3 ? R[1][j] : t[1], c = j < 3 ? R[2][j] : t[2];
         S.M[4 * j] = fx * a + cx * c; S.M[4 * j + 1] = fy * b + cy * c; S.M[4 * j + 2] = c * 0.5f; S.M[4 * j + 3] = c;
@@ -173,6 +178,10 @@ static void one(const uint32_t *const corner) {
     const uint32_t na = tris(A, refb, 0, a, 0), nb = tris(B, pool, o0, b, 1), odd = S.cull != PVR_CULLING_SMALL;
     if (na == ~0u || nb == ~0u) { if (bad++ < 12) printf("NEAR_EQ case %lu: an open strip at the end\n", (unsigned long)cases); return; }
     uint32_t j = 0;
+    for (uint32_t i = 0; i < nb; i++) for (int v = 0; v < 3; v++) for (int z = 0; z < 2; z++) {   /* nothing drawn from beyond the clipper's window */
+        const float c = ff(B[i].v[v][1 + z]);
+        if (c < S.g[2 * z] - 2.0f || c > S.g[2 * z + 1] + 2.0f) { if (bad++ < 12) printf("NEAR_EQ case %lu form %lu n %lu: triangle %lu has %c %d beyond the window %d .. %d\n", (unsigned long)cases, (unsigned long)form, (unsigned long)n, (unsigned long)i, "xy"[z], (int)c, (int)S.g[2 * z], (int)S.g[2 * z + 1]); return; }
+    }
     for (uint32_t i = 0; i < nb; i++) {
         uint32_t f = j < na ? odd & (A[j].par ^ B[i].par) : 64;
         for (int v = 0; v < 3 && j < na; v++) f |= vdiff(B[i].v[v], A[j].v[v]);
