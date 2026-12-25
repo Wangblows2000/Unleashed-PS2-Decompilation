@@ -31,7 +31,9 @@ $CXX -o $T/ref $T/h.o $T/m_*.o
 W=""; for f in $(grep -oE "PX_(ANY|EDIT)\(func_\w+\)" src/platform/dc_proxy.c | grep -oE "func_\w+") func_005DA130 func_005DAE10 func_005DAD30 \
   func_006093C0 func_0060A860 func_00611EC0 func_00587280 func_001EF830 func_001FF1D0 func_001F3260 func_001F2890 func_00630FE0 func_0062F5E0 func_0060C890 func_0060CB60; do W="$W -Wl,--wrap=$f"; done
 $CXX -x c -ffunction-sections -fdata-sections -c -o $T/gf.o src/platform/dc_gamefast.c
-new() { $CXX -x c -c -o $1.o $2 && $CXX -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all $W -o $1 $T/h.o $T/m_*.o $1.o ${3:-$T/gf.o}; }
+# the native tree walks stand in for the translated ones, like the rest, through --wrap
+mkdir $T/w; for f in 00630FE0 0062F5E0; do $CXX "-DRMEMO_LOCK()=" "-DRMEMO_UNLOCK()=" -Dfunc_$f=__wrap_func_$f -c -o $T/w/$f.o src/game/asm_c/mopp_*_$f.cpp; done
+new() { $CXX -x c -c -o $1.o $2 && $CXX -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all $W -o $1 $T/h.o $T/m_*.o $T/w/*.o $1.o ${3:-$T/gf.o}; }
 new $T/nat src/platform/dc_proxy.c
 $T/ref ../../orig/SLUS_218.46 $N $ST > $T/ref.txt
 $T/nat ../../orig/SLUS_218.46 $N $ST > $T/nat.txt

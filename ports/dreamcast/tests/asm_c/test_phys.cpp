@@ -25,12 +25,13 @@ static u32 v38(u32 b, u32 n, u32 o, u32) { lg[nl++] = b; for (int k = 0; k < 4; 
 static u32 v2c(u32 b, u32, u32, u32) { lg[nl++] = b; return ans; }
 void *mips_resolve(u32 a) { return a == 0x3C ? (void *)v3c : a == 0x38 ? (void *)v38 : a == 0x2C ? (void *)v2c : 0; }
 void *mips_resolve_w(u32 a, u32, u32, u32) { return mips_resolve(a); }
-u32 func_0062F5E0(u32 q, u32 o, u32 pc, u32 r, u32 c) {   /* the walk, recorded: arguments and what they point to */
-    lg[nl++] = q; lg[nl++] = pc; lg[nl++] = c;
-    for (int i = 0; i < 8; i++) lg[nl++] = M32(o + 4 * i);
-    for (int i = 0; i < 8; i++) lg[nl++] = M32(r + 4 * i);
+/* the walk, recorded: arguments and what of them it uses, from the original's call and from the native's */
+static u32 walk(u32 q, u32 pc, u32 c, const u32 *off, u32 f, u32 prim, const u32 *a, const u32 *b) {
+    lg[nl++] = q; lg[nl++] = pc; lg[nl++] = c; lg[nl++] = f; lg[nl++] = prim; for (int i = 0; i < 3; i++) { lg[nl++] = off[i]; lg[nl++] = a[i]; lg[nl++] = b[i]; }
     return ans;
 }
+u32 func_0062F5E0(u32 q, u32 o, u32 pc, u32 r, u32 c) { const u32 *s = (u32 *)PT(o), *l = (u32 *)PT(r); return walk(q, pc, c, s, s[5], s[6], l, l + 4); }
+u32 mopp_ray(u32 q, const u32 *s, u32 pc, u32 *l) { return walk(q, pc, l[6], s, s[3], s[4], l, l + 3); }
 }
 static u64 rs = 0x9E3779B97F4A7C15ull;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }

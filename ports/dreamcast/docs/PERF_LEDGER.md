@@ -1204,3 +1204,6 @@ DR, 58 updates right after the start (he stands for part of them, so 5.4 rays an
 update; the same five and three in a row always miss. Not recorded: DR at full speed, night stages.
 Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck). Recordings and tools: dcport/runs/hw-proxy (rays_dr.log, rays_tut.log, tools.tgz, build-px-scripts.tgz).
 
+
+## hw-solver (2026-12-25): MOPP tree walks rewritten. ms NOT measured yet
+Box walk 0x630FE0 and ray walk 0x62F5E0 (`src/game/asm_c/mopp_*.cpp`): the model gave the literal versions 0.48 / 0.53 ms at PTR, 0.23 / 0.35 at EUC, 0.09 / 0.36 at SEA. Expected: a third to a half of that gone.

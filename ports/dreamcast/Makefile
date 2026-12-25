@@ -306,10 +306,6 @@ GAME_WRAPS += func_00611EC0
 GAME_WRAPS += func_001F2890
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
-# 0x630FE0 hkpMoppAabbVirtualMachine tree walk (bin2asm unit; byte-code switch, query copy-on-write, hit array push)
-GAME_WRAPS += func_00630FE0
-# 0x62F5E0 hkpMoppLongRayVirtualMachine tree walk (bin2asm unit; byte-code switch, ray clipping, recursion, leaf casts)
-GAME_WRAPS += func_0062F5E0
 # 0x5F3840 TtSimulate per-element buffer maximum; 0x5CABB0 batch entity AABB update (bin2asm units, MW -O0 Havok)
 GAME_WRAPS += func_005F3840 func_005CABB0
 # 0x5D46C0 rigid-motion integration (bin2asm unit, MW -O0 Havok; leaves 0x54CCD0 / 0x54F7E0 / 0x54F760 / 0x54F8E0 inlined)
@@ -643,6 +639,9 @@ test-host: th-hkagents
 # Havok penetration depth 0061BD00 (src/game/asm_c/hk_depth_0061BD00.cpp) == the translated original with its helpers
 th-hkdepth: ; sh tests/asm_c/test_hkdepth.sh
 test-host: th-hkdepth
+# bounding tree (MOPP) walks 00630FE0 (box), 0062F5E0 (ray) (src/game/asm_c/mopp_*.cpp) == the translated originals
+th-mopp: ; sh tests/asm_c/test_mopp.sh
+test-host: th-mopp
 # Havok's result pass after the solver 005B71C8 (src/game/asm_c/hk_export_005B71C8.cpp) == the translated original
 th-hkexport: ; sh tests/asm_c/test_hkexport.sh
 test-host: th-hkexport
