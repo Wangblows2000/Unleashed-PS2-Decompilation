@@ -1,0 +1,47 @@
+/* dc_strip.c's constants of a run; src/pvr/gs_pvr.c gs_pvr_vu_run_open writes the open batch's straight into them. */
+#ifndef DC_STRIP_S_H
+#define DC_STRIP_S_H
+#include <stdint.h>
+typedef struct {                        /* dc_strip_sh4.c: this order */
+    float fa, fb, ua, ub, va, vb;
+    uint32_t cm, co, fogmask, x80;
+} dc_strip_k_t;
+/* what a run needs, rebuilt when the VU constants (dc_vu1_kgen), the program (fam: with the records' format), the grid or the open TA batch's state change */
+typedef struct {
+    /* the open batch's (consts, gs_pvr_vu_run_open) */
+    float M[16] __attribute__((aligned(32)));   /* columns: TA x, TA y, GS z, w of position x y z 1 */
+    dc_strip_k_t k;                     /* (fa, x80: rows) */
+    void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
+    const uint8_t *at;                  /* the punch-through list's alpha table or NULL */
+    uint32_t tgen, od, av;              /* od: the depth is the GS Z, mapped as gs_pvr.c does (zdep); av: the smallest vertex alpha the state takes (gs_pvr_vu_run_open) */
+    float zi, zf, ln;                   /* 1 / k->zf (depth steps: S.M is divided by it, so 1 / w is k->zf times that of S.R); S.lo in S.M's units */
+    float yu, yv, zs, zm, za; uint32_t oq;
+    float g[4];                         /* near_batch: the clipper's window in TA pixels x0 x1 y0 y1 */
+    /* the matrices' (rows) */
+    float R[4][4];                      /* rows: GS x, y, z numerators, w */
+    float uv[4], xu, xv;                /* s = uv[0] raw + uv[1], t; a turned second layer (strip_two): s += xu raw t, t += xv raw s; yu, yv: times the texture's size */
+    float fb, lo, hi;                   /* fog = k.fa, fb / w; batches with lo < w < hi are drawn whole */
+    uint32_t orth;                      /* w = 1 on every vertex */
+    void (*fns[2])(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);   /* fn without / with fog */
+    float E[2][4];                      /* environment map: s, t of a record's normal */
+    uint32_t gen, fam, gz, gw, cull;    /* cull: PVR_CULLING_* */
+    /* the grid's (planes) */
+    float nw[4], qlo, qhi;              /* gs_pvr_vu_run: the drawn area; the depth range known so far */
+    float win[4], ek[19];               /* ek: dc_near_p's: 65536, 4096, SLACK; of each edge: win, 1e-15, -1.0001, -2.01 / the way on to the clipper's window's edge */
+    float G[3][4], mg[4];               /* dc_near_p's: the x, y, w rows' x y z times the grid's step, their values at its origin; [2]: the w row's magnitude over the grid */
+    float p[7][5];                      /* sphere tests in grid units, plane . centre and radius > [4]: beyond the edge x0 x1 y0 y1 of the drawn area; its
+                                         * nearest / farthest w outside the known depth range; its largest strip over a pixel */
+    float n, e;                         /* W = G[2]: w in grid units, its length, the float slack */
+    float gn[2], gk;                    /* the clipper's window's planes' lengths; w0 > gk r: a sphere on the screen is inside it */
+    const float *grid; int wk, gnok;
+    uint32_t nfe;                       /* far_to: entries of the open run up to the end of its last batch that may have a depth of 1 or nearer */
+} dc_strip_s_t;
+extern dc_strip_s_t dc_strip_s;
+/* Instead of gs_pvr_vu_state, room, window, open and consts (dc_vu1_ta.h), no batch open, for an ordinary run.
+ *   gs_pvr_vu_run(prim, s, need)   the state, room for need entries, the drawn area (nw), the depth range (qlo, qhi).  Entries left in unused chunks, at least; 0: the calls it stands for decide
+ *   gs_pvr_vu_run_open(k, s)       before the first batch drawn: header, k, s; the batch is open */
+struct dc_vu1_ta;
+int gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need);
+void gs_pvr_vu_cull_end(void);                    /* the run's batch is closed, the culling back to SMALL */
+void gs_pvr_vu_run_open(struct dc_vu1_ta *k, dc_strip_s_t *s);
+#endif

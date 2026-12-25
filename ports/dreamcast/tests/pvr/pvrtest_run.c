@@ -1,0 +1,215 @@
+/* An ordinary strip run's own calls (gs_pvr_vu_run / run_open / the short close, src/platform/dc_strip_s.h) against the calls they stand for, both with the real backend:
+ * corpora of tests/vu1 drawn by the strips (dc_strip.c, dc_skin.c) into the TA lists, in random states: blending, alpha tests (opaque with a lowest alpha, punch-through with
+ * its table), decal, fixed alpha, fog off, user clip, two targets (new scenes), culling (corpora with and without), cameras moved, at the near plane and orthographic, GIF
+ * strips between them (one goes on with the vertices before it), pools that run full (the lists stream, further passes, flushes).
+ * One line a mesh: the entries and what the parser and the scene keep; one a list sent.  Two builds must print the same ones: tests/pvr/run_eq.sh (BASE: the sources before).
+ * This file holds gs_pvr.c, for its statics. */
+#ifdef RUN_BREAK        /* tests/pvr/run_break.sh: RUN_BREAK parts broken one after the other, 12 frames each, then 4 as they are */
+static int brk;
+#define READS (brk == 10 ? 3 : 0)
+#define RUN_FRAMES (16 * RUN_BREAK)
+#endif
+#include "gs_pvr.c"
+#include "vmc.h"
+#include "dc_vu1.h"
+#include "dc_sd.h"
+#include "dc_strip.h"
+KOS_INIT_FLAGS(INIT_DEFAULT);
+const dc_vu1_prog_t dc_vu0_progs[1];
+const unsigned dc_vu0_nprogs = 0;
+float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i;
+uint32_t dc_vu0_vi[32];
+extern uint8_t run_c0[], run_c1[], run_c2[], run_c3[], run_c4[];          /* the corpora, one after the other: run_c4 the end */
+void dc_vu1_ta_close(void);
+
+static uint64_t gp[2 * 256] __attribute__((aligned(32)));
+static uint32_t pq;
+void dc_gif_stream(const uint64_t *p, uint32_t qwc) { dc_gs_gif_stream(p, qwc); }
+static void qw(uint64_t lo, uint64_t hi) { gp[2 * pq] = lo; gp[2 * pq + 1] = hi; pq++; }
+static void flush(void) { if (pq) dc_gs_gif_stream(gp, pq); pq = 0; }
+static void ad1(uint32_t reg, uint64_t v) { qw(1 | (1ull << 60), 0xE); qw(v, reg); }
+static uint32_t rr, rs2;
+static uint32_t rn(uint32_t n) { rr ^= rr << 13; rr ^= rr >> 17; rr ^= rr << 5; return rr % n; }
+#ifndef READS
+#define READS 0
+#endif
+#define N_(p) ((p)[0] >> 29 == 4 ? 4 : 8)   /* (a header's words 4 to 7 are not the PVR's: an address of the program's) */
+#define FNV(h, x) (((h) ^ (uint32_t)(x)) * 16777619u)
+
+/* ---- what is drawn */
+static uint32_t nsent, hsent, fsent, anew;                  /* lists sent, their hash, sent before this frame; whole scenes were: the lists begin again */
+/* a header like the one before it in its list: the old calls write one after a run with a culling of its own that drew nothing.  Not counted (last: twice) */
+static int again(uint32_t *o, const uint32_t *p) {
+    if (p[0] >> 29 != 4) return 0;
+    const int e = !memcmp(o, p, 16); memcpy(o, p, 16); return e;
+}
+static void sent(const char *w, int l, const ta_seg_t *s, int n) {
+    uint32_t h = 2166136261u, c = 0, o[4] = { 0 };
+    for (int i = 0; i < n; i++) for (uint32_t e = s[i].s[l]; e < s[i].e[l]; e++) { const uint32_t *p = ta_entry(l, e); if (again(o, p)) continue; c++; for (int j = 0; j < N_(p); j++) h = FNV(h, p[j]); }
+    nsent++; hsent = FNV(FNV(hsent, h), c);
+    if (c) printf("RS %s %d %lu %08lx\n", w, l, (unsigned long)c, (unsigned long)h);
+}
+__typeof__(ta_scene) __real_ta_scene, __wrap_ta_scene; __typeof__(ta_send_list) __real_ta_send_list, __wrap_ta_send_list;
+void __wrap_ta_scene(pvr_ptr_t r, uint32_t w, uint32_t h, uint32_t st, ta_seg_t *s, int n) { for (int l = 0; l < TA_NLISTS; l++) sent("scene", l, s, n); anew = 1; __real_ta_scene(r, w, h, st, s, n); }
+uint32_t __wrap_ta_send_list(int l, const ta_seg_t *s, int n, int o) { sent("list", l, s, n); return __real_ta_send_list(l, s, n, o); }
+
+/* ---- every second frame: some of the runs go back to the calls they stand for */
+static uint32_t mix, took, left_, copen, ccull, cclip, ctab, cavm, cgone, corth, cflat, cread;
+#ifdef DC_STRIP_S_H
+int __real_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need); void __real_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s);
+int __wrap_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need) {
+    if (mix) { rs2 = rs2 * 1664525u + 1013904223u; if (rs2 >> 30 == 0) return 0; }
+    const int r = __real_gs_pvr_vu_run(prim, s, need); if (r) took++; else left_++; return r;
+}
+void __wrap_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) {
+    __real_gs_pvr_vu_run_open(k, s);
+    copen++; ccull += s->cull != PVR_CULLING_SMALL; cclip += cur.clip_en; ctab += s->at != NULL; cavm += s->av != 0; cgone += strm >= 0; corth += s->orth; cflat += !cur.textured; cread += cur.reads != 0;
+}
+#endif
+
+/* ---- a white texture: with alpha 0x80 (its state's alpha test cannot fail), another with none known (punch-through) */
+static void textures(void) {
+    static struct { pvtx_hdr_t h; pvtx_rec_t r[2]; uint16_t t[2][256] __attribute__((aligned(32))); } pack __attribute__((aligned(32)));
+    static uint64_t px[128];
+    const uint32_t at = (uint32_t)((uintptr_t)pack.t - (uintptr_t)&pack);
+    pack.h = (pvtx_hdr_t){ PVTX_MAGIC, PVTX_VERSION, 2, sizeof(pvtx_hdr_t), at, sizeof pack.t, 2, 0 };
+    memset(pack.t, 255, sizeof pack.t);
+    uint64_t key[2];
+    for (int i = 0; i < 2; i++) { memset(px, i ? 0x11 : 0xFF, sizeof px); key[i] = pvr_hash(px, sizeof px); }
+    const int sw = key[0] > key[1];                                                    /* (sorted by the key) */
+    for (int i = 0; i < 2; i++) pack.r[i ^ sw] = (pvtx_rec_t){ .hhi = (uint32_t)(key[i] >> 32), .hlo = (uint32_t)key[i], .off = i * (uint32_t)sizeof pack.t[0], .usize = sizeof px, .twth = 4 | 4 << 4,
+        .kind = PVTX_TEX, .flags = (uint8_t)((i ? 0 : 2) << PVTX_FL_AMIN_SHIFT), .fmt = PVR_TXRFMT_RGB565, .size = sizeof pack.t[0] };
+    if (gs_pvr_attach_pack(&pack, sizeof pack)) printf("PVRRUN: pack rejected\n");
+    for (int i = 0; i < 2; i++) {
+        ad1(0x50, ((0x3800ull + 64u * (uint32_t)i) << 32) | (1ull << 48)); ad1(0x51, 0); ad1(0x52, 16 | (16ull << 32)); ad1(0x53, 0);
+        qw(64 | (1ull << 15) | (2ull << 58), 0); for (int j = 0; j < 64; j++) qw(i ? 0x1111111111111111ull : ~0ull, i ? 0x1111111111111111ull : ~0ull);
+        flush();
+    }
+}
+static void target(uint32_t t) {
+    ad1(0x4C, (t ? 140u : 0u) | (10ull << 16)); ad1(0x4E, 280 | (1ull << 24)); ad1(0x18, (1728 * 16) | ((uint64_t)(1824 * 16) << 32)); ad1(0x40, (639ull << 16) | (447ull << 48));
+}
+static uint32_t cfix;                                                                /* PRMODE bits the frame changes */
+static void state(void) {
+    switch (rn(8)) {
+    case 0: { static const uint64_t A[4] = { 0x44, 0x48, 0x64 | 0x60ull << 32, 0x68 | 0x20ull << 32 }; ad1(0x42, A[rn(4)]); } break;
+    case 1: { static const uint8_t R[5] = { 0, 1, 64, 128, 200 }; const uint32_t zt = 1 + rn(3), a = rn(3);       /* off, GEQUAL (its reference), GREATER */
+              ad1(0x47, (a ? 1u | (4u + a) << 1 | (uint32_t)R[rn(5)] << 4 : 0u) | 1ull << 16 | (uint64_t)zt << 17); } break;
+    case 2: if (rn(5 - READS) == 0) { ad1(0x06, (rn(3) ? 4480ull : 0ull) | (10ull << 14) | (10ull << 26) | (9ull << 30) | (uint64_t)rn(2) << 34); break; }   /* the other target's picture, or its own */
+            ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | (uint64_t)(rn(4) != 0) << 34 | (uint64_t)(rn(4) == 0) << 35); break;
+    case 3: { const uint32_t x = 32 * rn(10), y = 32 * rn(7), f = rn(2); ad1(0x40, f ? (639ull << 16) | (447ull << 48) : x | (uint64_t)(x + 200) << 16 | (uint64_t)y << 32 | (uint64_t)(y + 150) << 48); } break;
+    case 4: ad1(0x4E, 280 | (1ull << 24) | (uint64_t)(rn(3) == 0) << 32); break;
+    case 5: cfix = rn(4) << 5 | (uint32_t)(rn(4) == 0) << 4; break;                   /* FGE, ABE; TME */
+    default: break;
+    }
+}
+/* a GIF strip (STQ, RGBAQ, XYZF2); with go the one before goes on: no PRIM write */
+static void strip(uint32_t n, int go) {
+    qw(n | 1ull << 15 | (go ? 0ull : 1ull << 46 | 0x5Cull << 47) | 3ull << 60, 0x412);
+    for (uint32_t i = 0; i < n; i++) {
+        union { float f; uint32_t u; } q = { 0.01f + 0.001f * (float)rn(100) };
+        qw((uint64_t)q.u << 32 | q.u, q.u); qw(rn(256) | (uint64_t)rn(256) << 32, rn(256) | (uint64_t)rn(256) << 32);
+        qw((1728 * 16 + rn(640 * 16)) | (uint64_t)(1824 * 16 + rn(448 * 16)) << 32, (uint64_t)(uint32_t)(16777215.0f * (1.0f - q.f)) << 4 | (uint64_t)rn(256) << 36);
+    }
+    flush();
+}
+/* the camera and the PRMODE of a mesh, for one kick */
+static uint32_t keep[18];
+static uint32_t *cs, mw, pw_;
+static void camera(vmc_t *v, uint32_t i, uint32_t how) {
+    uint32_t n; cs = vmc_stream(v, v->m[i].s_const, &n); mw = v->m[i].mvp_word; pw_ = v->m[i].prmode_word;
+    memcpy(keep, cs + mw, 64); keep[16] = cs[pw_]; keep[17] = cs[mw - 6]; cs[pw_] ^= cfix;
+    float *const m = (float *)(void *)(cs + mw); const float w = m[15];
+    if (how == 1) m[12] += w * (0.25f * (float)rn(9) - 1.0f);                          /* to the side */
+    else if (how == 2) m[15] -= w * 0.1f * (float)rn(11);                              /* nearer, to the near plane and through it */
+    else if (how == 3 && w > 0.0f) { for (int c = 0; c < 4; c++) { for (int r = 0; r < 3; r++) m[4 * c + r] /= w; m[4 * c + 3] = c == 3 ? 1.0f : 0.0f; } m[-6] = 0.999f; }   /* (qword 506 w: the near limit, below the 1) */
+    else if (how == 4) m[15] += w * (float)(1 + rn(30));                               /* far: small strips */
+}
+static void uncamera(void) { memcpy(cs + mw, keep, 64); cs[pw_] = keep[16]; cs[mw - 6] = keep[17]; }
+
+static uint32_t was[TA_NLISTS], wsent, hd[TA_NLISTS][4], twice[TA_NLISTS], ntwice; static uint16_t tw[TA_NLISTS][2048];
+/* entry i of list l, those headers not counted */
+static uint32_t at_(int l, uint32_t i) { uint32_t n = 0; while (n < twice[l] && tw[l][n] < i) n++; return i - n; }
+static void line(int f, uint32_t i, uint32_t key) {
+    uint32_t h = 2166136261u, s = h, e = 0;
+    for (int l = 0; l < TA_NLISTS; l++) {
+#ifdef RUN_DUMP          /* frame * 1000 + mesh: its entries */
+        if (f * 1000 + (int)i == RUN_DUMP && wsent == nsent) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = ta_entry(l, j);
+            printf("RD %d %lu %08lx %08lx %08lx %08lx %08lx %08lx %08lx %08lx\n", l, (unsigned long)j, (unsigned long)p[0], (unsigned long)p[1], (unsigned long)p[2], (unsigned long)p[3], (unsigned long)p[4], (unsigned long)p[5], (unsigned long)p[6], (unsigned long)p[7]); }
+        if (f * 1000 + (int)i == RUN_DUMP) { printf("RD list %d: %lu entries, less %lu, far", l, (unsigned long)ta_cnt[l], (unsigned long)ta_less[l]); for (uint32_t j = 0; j < ta_farn[l]; j++) printf(" %u-%u", ta_farr[l][j][0], ta_farr[l][j][1]); printf("\n"); }
+        if (l == 0 && f * 1000 + (int)i <= RUN_DUMP) printf("RD vn %d open %d last %08lx on %d end %lu list %d\n", vn, strip_open, strip_open ? (unsigned long)strip_last[0] : 0ul, vb.on, (unsigned long)vq_end, vq_list);
+#endif
+        if (wsent == nsent && ta_cnt[l] >= was[l]) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = ta_entry(l, j); if (again(hd[l], p)) { if (twice[l] < 2048) tw[l][twice[l]++] = (uint16_t)j; ntwice++; continue; } e++; for (int x = 0; x < N_(p); x++) h = FNV(h, p[x]); }
+        if (wsent != nsent) { memset(hd[l], 0, 16); if (anew || ta_cnt[l] < was[l]) twice[l] = 0; }   /* (a new list) */
+        was[l] = ta_cnt[l]; s = FNV(FNV(s, ta_cnt[l] - twice[l]), ta_less[l] - twice[l] * TA_ENTRY_VRAM);
+        uint32_t to = ~0u;
+        for (uint32_t j = 0; j < ta_farn[l]; j++) { const uint32_t b = at_(l, ta_farr[l][j][0]); if (b != to) s = FNV(FNV(s, to), b); to = at_(l, ta_farr[l][j][1]); }
+        s = FNV(s, to);
+    }
+    wsent = nsent; anew = 0;
+    uint32_t g = 2166136261u, q = g, z = g;
+    { union { float f; uint32_t u; } a = { gs.s }, b = { gs.t }, c = { gs.q }; g = FNV(FNV(FNV(g, a.u), b.u), c.u); }
+    g = FNV(FNV(FNV(FNV(FNV(FNV(g, gs.r), gs.g), gs.b), gs.a), gs.fog), gs.prim);
+    q = FNV(FNV(FNV(FNV(q, vn), strip_open), strip_open ? strip_last[0] : 0), vb.on);
+    if (vn >= 3 && vq_end) q = FNV(FNV(q, vq_end - twice[vq_list]), vq_list);
+    if (strip_open) for (int j = 1; j < 8; j++) q = FNV(q, strip_last[j]);
+    for (uint32_t j = 0; j < sizeof zc / 4; j++) z = FNV(z, ((const uint32_t *)(const void *)&zc)[j]);
+    uint32_t c = FNV(FNV(FNV(FNV(FNV(2166136261u, cur.list), cur.ok), cur.avmin), pt_lock), cur.tgt);
+    for (int k = 0; k < nscn; k++) { const scn_t *const p = &scn[k]; c = FNV(FNV(FNV(FNV(FNV(c, p->tr_seen), p->pt_seen), p->self), p->reads), p->sent);
+        for (int l = 0; l < TA_NLISTS; l++) c = FNV(FNV(c, p->cm[l]), p->cm[l] ? p->cr[l] : 0); }
+    c = FNV(FNV(FNV(FNV(c, cur_seg), strm), strm_done), rs_n); c = FNV(FNV(c, ta_used - ta_nfree), nsent - fsent);
+    printf("RM %d %lu %08lx %lu %08lx cnt %08lx gs %08lx vq %08lx z %08lx scn %08lx tri %lu\n", f, (unsigned long)i, (unsigned long)key, (unsigned long)e, (unsigned long)h, (unsigned long)s, (unsigned long)g, (unsigned long)q,
+           (unsigned long)z, (unsigned long)c, (unsigned long)frame_prims);
+}
+#ifndef RUN_FRAMES
+#define RUN_FRAMES 48
+#endif
+int main(int argc, char **argv) {
+    (void)argc; (void)argv;
+    dc_gs_pvr_init();
+    static uint64_t priv[0x400];
+    priv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);
+    dc_gs_pvr_priv_write(0x12000080, priv);
+    __builtin_sh_set_fpscr(__builtin_sh_get_fpscr() | 1u | (1u << 18));
+    const uint8_t *const at[5] = { run_c0, run_c1, run_c2, run_c3, run_c4 };
+    static vmc_t v[4]; uint32_t nc = 0;
+    for (int i = 0; i < 4; i++) if (at[i + 1] != at[i]) { if (vmc_open(&v[nc], at[i], (uint32_t)(at[i + 1] - at[i]))) printf("PVRRUN: corpus rejected\n"); else nc++; }
+    dc_vu1_ta_on = 1; dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
+    textures();
+    uint32_t meshes = 0, streams = 0;
+    for (int f = 0; f < RUN_FRAMES; f++) {
+#ifdef RUN_BREAK
+        brk = f % 16 < 12 ? f / 16 + 1 : 0;
+#endif
+        rr = 77u + (uint32_t)(f / 2) * 7919u; mix = f & 1; rs2 = (uint32_t)f;
+        target(0); cfix = 0;
+        ad1(0x1A, 0); ad1(0x42, 0x44); ad1(0x47, 5ull << 16); ad1(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad1(0x14, 0); ad1(0x08, 0); flush();
+        for (int l = 0; l < TA_NLISTS; l++) { was[l] = ta_cnt[l]; twice[l] = 0; memset(hd[l], 0, 16); }
+        wsent = fsent = nsent;
+        const uint32_t n = f % 8 < 2 ? 12 : f % 8 < 4 ? 40 : f % 8 < 6 ? 90 : 160, ch = f % 8 < 2 ? 1 : 2 + rn(3), tg2 = rn(3) == 0;
+        for (uint32_t i = 0; i < n; i++, meshes++) {
+            vmc_t *const c = &v[rn(nc)]; const uint32_t m = rn(c->h->nmesh), h = rn(12);
+            if (rn(ch) == 0) { state(); if (rn(2)) state(); flush(); }
+            if (tg2 && rn(12) == 0) { target(rn(2)); flush(); }
+            if (rn(10) == 0) { strip(3 + rn(12), 0); if (rn(2)) { state(); flush(); } if (rn(2)) strip(1 + rn(4), 1); }
+            for (uint32_t j = 0; j < 4; j++) if (&v[j] != c) v[j].cur_prog = ~0u;       /* (another corpus' program is in the VU) */
+            camera(c, m, h < 5 ? h : 0);
+            vmc_kick(c, m, VMC_PATH_VIF); uncamera();
+            streams += strm >= 0;
+            if (rn(3) == 0) { VU_SCLOSE(); }                                         /* the batch ends: as a register write does it, */
+            else if (rn(3) == 0) { ad1(0x42, gs.alpha[0]); flush(); dc_vu1_ta_close(); }
+            else if (rn(3) == 0) { VU_SCLOSE(); strip(1 + rn(3), 1); }                /* or a strip that goes on with its last vertices, */
+            else continue;                                                            /* or the next mesh joins it, or does not */
+            line(f, i, c->m[m].chunk);
+        }
+        VU_SCLOSE(); line(f, 999, 0);
+        dc_gs_pvr_flip();
+    }
+    printf("PVRRUN: frames %d meshes %lu hash %08lx lists sent %lu\n", RUN_FRAMES, (unsigned long)meshes, (unsigned long)hsent, (unsigned long)nsent);
+    printf("PVRNEW: runs %lu, left to the old calls %lu, opened %lu: culled %lu, clipped %lu, alpha table %lu, lowest alpha %lu, streaming %lu, orthographic %lu, untextured %lu, the screen's copy %lu; meshes behind a stream %lu, flushes %lu, headers twice %lu\n", (unsigned long)took,
+           (unsigned long)left_, (unsigned long)copen, (unsigned long)ccull, (unsigned long)cclip, (unsigned long)ctab, (unsigned long)cavm, (unsigned long)cgone, (unsigned long)corth, (unsigned long)cflat, (unsigned long)cread, (unsigned long)streams, (unsigned long)(S.flush_scn + S.flush_pool + S.flush_opb + S.flush_vb + S.flush_vram), (unsigned long)ntwice);
+    dc_strip_report();
+    printf("PVRRUN: done\n");
+    for (;;) thd_sleep(100);
+    return 0;
+}

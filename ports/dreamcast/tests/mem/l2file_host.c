@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 typedef void *pvr_ptr_t;
+#define DC_OVL_VA 0x60000000u
 #define DC_OVL_L2KEY 256u                                  /* src/platform/dc_overlay.h */
 #define DC_VM_FRAME 65536u
 #define DC_STAT_NS() 0ull
@@ -110,11 +111,16 @@ static uint32_t l2_copy_sum(void *dst, const void *src) {
 }
 static int dc_vm_zr_lend(uint32_t a) { preempt(); if (rnd(10) == 0) return 0; uint32_t b = blk((void *)(uintptr_t)a); if (vlent[b]) FAIL("lent twice"); vlent[b] = 1; vtag[b] = 0x2F2F2F2Fu; return 1; }
 static int dc_vm_zr_reclaim(uint32_t a) { if (rnd(3) == 0) return 0; uint32_t b = blk((void *)(uintptr_t)a); if (!vlent[b]) FAIL("reclaim of a slot not lent"); vlent[b] = 0; preempt(); return 1; }
+#define EP_FLIPS 4u
+static uint32_t ps_n, ps_gen, ep_gen[2];
+static void dc_vm_flush(void) {}
+static uint32_t dc_vm_tlb_gen(void) { return 1; }
 static uint32_t cool_rot;
 static uint32_t dc_vm_pin_cool(unsigned cool, unsigned skip) {
-    for (uint32_t k = 0, n = 0; k < NFR; k++) { uint32_t f = (k + cool_rot) % NFR; if (fpinned[f] && n++ == skip) return cold_lo + fpg[f] * DC_VM_FRAME; }
+    for (uint32_t k = 0, n = 0; k < NFR; k++) { uint32_t f = (k + cool_rot) % NFR; if (fpinned[f] && fpg[f] != 0xFFFFFFFFu && n++ == skip) return cold_lo + fpg[f] * DC_VM_FRAME; }
     return 0;
 }
+static uint32_t dc_vm_pin_old(uint32_t gen, unsigned skip) { return gen ? dc_vm_pin_cool(0, skip) : 0; }
 static unsigned npin(void) { unsigned n = 0; for (uint32_t k = 0; k < NFR; k++) n += fpinned[k]; return n; }
 static uint32_t n_vu;                                     /* trades that gave up a page of VU1 microcode */
 static int dc_vm_pin(uint32_t va, uint32_t size, int on) {
@@ -247,7 +253,9 @@ static void corrupt(void) {                               /* a VRAM word of a fi
     if (l2s[s] && l2_page[s] != 0xFFFF && !l2_busy[s]) { vtag[blk(l2s[s])] = 0xC0220000u; n_corrupt++; }
 }
 static unsigned npin_vu(void) { unsigned n = 0; for (uint32_t k = 0; k < NFR; k++) n += fpinned[k] && fpg[k] - vu_pg < vu_n; return n; }
-static uint32_t ph_v[PH_MAX], ph_k, stage_n, unl_n;
+#define ph_v ph_va
+#define ph_k ph_n
+static uint32_t stage_n, unl_n;
 static void rep_op(void) {                                /* play_watch */
     if (in_rep) return;
     in_rep = 1;
@@ -273,7 +281,7 @@ static void rep_op(void) {                                /* play_watch */
         for (uint32_t k = 0; k < NFR; k++) pinned |= fpg[k] == pg && fpinned[k];
         if (!pinned && ph_k < PH_MAX && page_in(pg)) {
             if (dc_vm_pin(va, 1, 1)) ph_v[ph_k++] = va;
-            else { unsigned v0 = npin_vu(); if (ph_trade(va, 4 + rnd(60))) { ph_v[ph_k++] = va; n_trade++; n_vu += npin_vu() < v0; } }
+            else { unsigned v0 = npin_vu(); if (ph_trade(va, 4 + rnd(60), (int)rnd(2))) { ph_v[ph_k++] = va; n_trade++; n_vu += npin_vu() < v0; } }
         }
     } else {                                              /* play end */
         if (l2_lent) l2_reclaim(1);

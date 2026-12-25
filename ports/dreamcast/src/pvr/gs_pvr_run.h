@@ -18,59 +18,32 @@
  *    upload itself.  A set ends when one of its members is freed for real.
  *  - no DT binding and no render target content in the way (both make an upload change more than uploads).
  * Anything else goes transfer by transfer through dc_gs_gif_stream, as the chain walker sends it, and makes a set.
- * A packet found once is known by its address (pk) and no longer compared: the game builds a texture's packet once, when its list
- * is made, and the chains call the same memory every update.  Known = nothing but its destination addresses can have changed:
- *  - written again: func_00534AB0 / func_00535080 drop what they write over (gs_pvr_upl_forget; ld --wrap, src/platform/dc_uplpk.c);
- *    func_00539180 moves a packet, i.e. changes the low 14 bits of its BITBLTBUFs: these words are read every time;
- *  - memory given back, a heap laid out anew: every free of the game's heaps drops its range (dc_csdmemo_freed, which the heaps'
- *    owners call for blocks, pool items and layouts), so whatever is allocated there later starts unknown;
- *  - the set: an entry holds the set's uid, gone when the set ends (VRAM taken, aged, the record wanted elsewhere);
+ * A packet found once is known by a mark in itself and no longer compared: the ADDR word of its first tag (a cnt tag: the DMA does not
+ * read it, the game writes 0) holds the uid of its set.  The game builds a texture's packet once, when its list is made, and the
+ * chains call the same memory every update.  What ends it:
+ *  - written again: func_00534AB0 / func_00535080 store the whole tag first (func_00538C00 / 00538ED0: sq zero), so the mark is gone,
+ *    whatever memory it is and whoever freed it; a copy of a packet takes the mark along and is the same packet;
+ *  - func_00539180 moves a packet: it adds one difference to the low 14 bits of all its BITBLTBUFs.  The first one is read every time,
+ *    the second transfer goes along by the same difference (rs_shift);
+ *  - the set: its uid is gone when the set ends (VRAM taken, aged, the record wanted elsewhere) or its uploads get another distance
+ *    (rs_move), or it is given to the other copy of its asset (run_twin);
  *  - what lies at the addresses, the stub, targets and bindings are asked as for a compared packet.
- * On top of that the tag, both BITBLTBUF words and the first source address are read and must be the set's.  Stats builds compare
- * one known packet in 61 whole ("known packets differ", 0), GS_PVR_RUN_CHECK all of them. */
+ * New code that changes a packet in place, but for one difference to all destinations, must clear that word.  Stats builds compare one
+ * known packet in 61 whole ("known packets differ", 0), GS_PVR_RUN_CHECK all of them. */
 static uint32_t rs_hand, rs_uid;
-#define PK_N 256u
-#define PK_H(a) (((a) >> 5 ^ (a) >> 13) & (PK_N - 1))
-static struct { uint32_t q, uid; } pk[PK_N];   /* direct mapped by address: the packet at q is the one of set rs[uid & 255] while that has uid */
+static uint32_t uid_new(uint32_t s) { if (!(++rs_uid << 8)) rs_uid = 1; return rs_uid << 8 | s; }   /* for set s: never 0 */
 #ifdef GS_PVR_RUN_CHECK
 #define PK_CHECK(k) 1
 #else
 #define PK_CHECK(k) ((k) % 61 == 0)
 #endif
-static uint32_t pk_lo = ~0u, pk_hi;            /* all known addresses lie in [pk_lo, pk_hi) */
-static __attribute__((noinline)) void pk_put(uint32_t q, uint32_t uid) {
-    pk[PK_H(q)].q = q; pk[PK_H(q)].uid = uid;
-    if (q < pk_lo) pk_lo = q;
-    if (q >= pk_hi) pk_hi = q + 1;
-}
-/* game memory [lo, hi) was freed or written: no packet in it is known any more.  Packets are known by the chain's address (28 bits:
- * dma_ptr_v), so the range is taken the same way, P0 or P1; 256 MiB and more: all */
-void gs_pvr_upl_forget(uint32_t lo, uint32_t hi) {
-    if (hi <= lo) return;
-    if (hi - lo >= 0x10000000u) { lo = 0; hi = ~0u; }
-    else { hi -= lo; lo &= 0x0FFFFFFFu; hi += lo; }
-    if (hi <= pk_lo || lo >= pk_hi) return;
-    lo &= ~31u;                                /* packets are quadword aligned; two in one 32 bytes share the entry */
-    if (hi - lo <= 32 * PK_N / 4) {
-        for (; lo < hi; lo += 32) if ((pk[PK_H(lo)].q & ~31u) == lo) { pk[PK_H(lo)].q = 0; DC_STAT(rc_s.kdrop++); }
-        return;
-    }
-    pk_lo = ~0u; pk_hi = 0;
-    for (uint32_t k = 0; k < PK_N; k++) {
-        const uint32_t q = pk[k].q;
-        if (!q) continue;
-        if (q >= lo && q < hi) { pk[k].q = 0; DC_STAT(rc_s.kdrop++); continue; }
-        if (q < pk_lo) pk_lo = q;
-        if (q >= pk_hi) pk_hi = q + 1;
-    }
-}
-/* 0: the packet at q is the set's, RD_DBP: but for the destination addresses, RD_NO: another one */
+/* 0: the packet at q is the set's, RD_DBP: but for the destination addresses, RD_NO: another one.  Not asked: a cnt tag's ADDR (the mark) */
 enum { RD_NO = 1, RD_DBP };
 static uint32_t run_diff(const uint32_t *q, const rset_t *S1) {
     uint32_t f = S1->xpos, a = 0;
     for (const rst_t *t = S1->t, *e = t + S1->n; t != e; t++, f >>= 1) {
         const uint32_t x = f & 1;
-        uint32_t d = (q[0] ^ (0x10000005u + x)) | q[1] | q[2] | (q[3] ^ (0x51000005u + x)) | (q[4] ^ (3 + x)) | (q[5] ^ 0x10000000u) | (q[6] ^ 0xE) | q[7];
+        uint32_t d = (q[0] ^ (0x10000005u + x)) | q[2] | (q[3] ^ (0x51000005u + x)) | (q[4] ^ (3 + x)) | (q[5] ^ 0x10000000u) | (q[6] ^ 0xE) | q[7];
         a |= q[9] ^ t->bb;
         d |= ((q[9] ^ t->bb) & ~0x3FFFu) | (q[10] ^ 0x50) | q[11];
         if (x) { d |= q[12] | q[13] | (q[14] ^ 0x51) | q[15]; q += 4; }
@@ -82,7 +55,8 @@ static uint32_t run_diff(const uint32_t *q, const rset_t *S1) {
     }
     return (q[0] ^ 0x60000000u) | q[1] | q[2] | q[3] ? RD_NO : a ? RD_DBP : 0;
 }
-/* the set asleep to the addresses in packet q (run_diff: RD_DBP); 0: its uploads would overlap there */
+/* the set asleep to the addresses in packet q (run_diff: RD_DBP); 0: its uploads would overlap there.  Another distance between the two:
+ * the packets that know the set move it as a whole (rs_shift), so they know it no longer */
 static __attribute__((noinline)) uint32_t rs_move(rset_t *S1, const uint32_t *q) {
     _Static_assert(RS_T == 2, "rs_move: two uploads at most");
     const uint32_t i = S1->t[0].slot, b0 = q[9] & 0x3FFF, e0 = b0 + ub[i].b1 - ub[i].b0;
@@ -90,14 +64,26 @@ static __attribute__((noinline)) uint32_t rs_move(rset_t *S1, const uint32_t *q)
     if (S1->n == 2) {
         const uint32_t j = S1->t[1].slot, b1 = q[28 + ((S1->xpos & 1) << 2) + 9] & 0x3FFF, e1 = b1 + ub[j].b1 - ub[j].b0;
         if (e1 >= 0xFFFF || (b0 < e1 && b1 < e0)) return 0;
+        if (((q[9] - S1->t[0].bb) ^ (b1 - S1->t[1].bb)) & 0x3FFF) { S1->uid = uid_new((uint32_t)(S1 - rs)); S1->mv = 0; }
         S1->t[1].bb = (S1->t[1].bb & ~0x3FFFu) | b1; ub[j].b0 = (uint16_t)b1; ub[j].b1 = (uint16_t)e1;
     }
     S1->t[0].bb = (S1->t[0].bb & ~0x3FFFu) | b0; ub[i].b0 = (uint16_t)b0; ub[i].b1 = (uint16_t)e0;
     DC_STAT(rc_s.move++);
     return 1;
 }
+/* the same for a known packet: all its uploads by d blocks; 0: not inside the 14 bits of an address (nothing done) */
+static inline __attribute__((always_inline)) uint32_t rs_shift(rset_t *S1, const int32_t d) {
+    ub_t *const A = &ub[S1->t[0].slot], *const B = &ub[S1->t[S1->n - 1].slot];
+    if ((uint32_t)(A->b0 + d) > 0x3FFF || (uint32_t)(B->b0 + d) > 0x3FFF) return 0;
+    A->b0 = (uint16_t)(A->b0 + d); A->b1 = (uint16_t)(A->b1 + d); S1->t[0].bb += (uint32_t)d;
+    if (B != A) { B->b0 = (uint16_t)(B->b0 + d); B->b1 = (uint16_t)(B->b1 + d); S1->t[1].bb += (uint32_t)d; }
+    DC_STAT(rc_s.move++);
+    return 1;
+}
 /* the set of packet q, by the source of its first transfer and its address; else one asleep is moved to the packet's addresses.
  * The packet is compared with the one set these two name (Dragon Road: 1.7 comparisons a packet over all sets of the source). */
+static rset_t *run_twin(const uint32_t *q);
+static int run_stub(rset_t *S1);
 static rset_t *run_find(const uint32_t *q) {
     const uint32_t src = q[25 + ((q[0] & 2) << 1)], bb = q[9];
     rset_t *M = NULL;
@@ -115,7 +101,38 @@ static rset_t *run_find(const uint32_t *q) {
             if (S1->t[0].src == src && S1->nz == S1->n && run_diff(q, S1) == RD_DBP) M = S1;
         }
     }
-    return M && rs_move(M, q) ? M : NULL;
+    return M ? (rs_move(M, q) ? M : NULL) : run_twin(q);
+}
+/* Two copies of one asset in memory, a packet for each: the uploads share the record's VRAM, so each packet, learned, ended the set of the
+ * other (rs_steal), every time (Dragon Road: two packets of 12,000 instructions an update). run_learn notes the two sources; the set of
+ * one, asleep as a whole, is then given to the other: same stub contents (check = hash of the asset's block), same place of the second transfer in it. */
+static struct { uint32_t a, b; } tw[4];
+static uint8_t tw_n;
+static __attribute__((noinline)) rset_t *run_twin(const uint32_t *q) {
+    const uint32_t x = (q[0] & 2) << 1, src = q[25 + x];
+    if (src & 0xF000000Fu) return NULL;
+    for (unsigned k = 0; k < 4; k++) {
+        const uint32_t o = tw[k].a == src ? tw[k].b : tw[k].b == src ? tw[k].a : 0;
+        if (!o) continue;
+        for (unsigned s = sh[SH_H(o)]; s; s = rs[s - 1].nx) {
+            rset_t *S1 = &rs[s - 1];
+            if (S1->t[0].src != o || S1->nz != S1->n) continue;
+            rset_t T = *S1;
+            T.stub = T.t[0].src = src;
+            if (T.n == 2) T.t[1].src += src - o;
+            if (run_diff(q, &T) == RD_NO || !run_stub(&T)) continue;
+            if (rl.set == S1) rl_put();
+            uint8_t *h = &sh[SH_H(o)];
+            while (*h != s) h = &rs[*h - 1].nx;
+            *h = S1->nx;
+            T.nx = sh[SH_H(src)]; sh[SH_H(src)] = (uint8_t)s;
+            T.uid = uid_new(s - 1);   /* the other copy's packet knows the set no longer: its source is not this one */
+            *S1 = T;
+            rc_s.twin++;
+            return S1->t[0].bb == q[9] && !run_diff(q, S1) ? S1 : rs_move(S1, q) ? S1 : NULL;
+        }
+    }
+    return NULL;
 }
 #ifdef GS_PVR_RUN_CHECK
 static void run_chk(const rset_t *S1, const uint32_t *q, const void *ic);
@@ -126,7 +143,7 @@ static uint8_t chk_ic[sizeof ictx + sizeof(blkcopy_t)];
 static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
     rset_t N;
     const uint32_t *hd[RS_T];
-    N.n = 0; N.xpos = 0;
+    N.n = 0; N.xpos = 0; N.mv = 0;
     for (const uint32_t *p = q; p[0] != 0x60000000u; ) {
         const uint32_t x = p[0] - 0x10000005u, *r = p + (x ? 28 : 24);
         if (x > 1) return 0;
@@ -139,7 +156,7 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         N.n++; p = r + 4;
     }
     if (!N.n || run_diff(q, &N)) { rc_s.other++; return 0; }
-    N.nz = 0; N.stub = N.t[0].src;
+    N.nz = 0; N.stub = N.t[0].src; rs_stolen = 0;
     for (uint32_t k = 0; k < N.n; k++) {
         dc_gs_gif_stream((const uint64_t *)hd[k], 5 + ((N.xpos >> k) & 1));
         dc_gs_gif_stream((const uint64_t *)(uintptr_t)N.t[k].src, N.t[k].nl);
@@ -165,14 +182,14 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         for (uint32_t k = 0; k < N.n; k++) if (ub[N.t[k].slot].set) rs_free(ub[N.t[k].slot].set - 1u, PF_PARK);
         for (unsigned s = 0; s < RS_N && !s0; s++) if (!rs[s].n) s0 = s + 1;
         if (!s0) { s0 = rs_hand + 1; rs_hand = (rs_hand + 1) % RS_N; rs_free(s0 - 1, PF_PARK); }
-        if (!(++rs_uid << 8)) rs_uid = 1;
-        N.uid = rs_uid << 8 | (s0 - 1);
+        N.uid = uid_new(s0 - 1);
         rs[s0 - 1] = N; rc_s.made++;
         rs[s0 - 1].nx = sh[SH_H(N.stub)]; sh[SH_H(N.stub)] = (uint8_t)s0;
         for (uint32_t k = 0; k < N.n; k++) {
             const int i = N.t[k].slot;
             ub[i].set = (uint8_t)s0; ub[i].hv = upl[i].vram || upl[i].vhead;
         }
+        if (rs_stolen && rs_stolen != N.stub) { tw[tw_n & 3].a = rs_stolen; tw[tw_n++ & 3].b = N.stub; }
     }
     return N.n;
 }
@@ -184,7 +201,7 @@ static __attribute__((noinline)) void rl_put(void) {
     const rset_t *S1 = rl.set;
     const rst_t *t = &S1->t[S1->n - 1];
     rl.set = NULL;
-    gs.bitbltbuf = (uint64_t)t->bb << 32 | rl.sbp;
+    gs.bitbltbuf = (uint64_t)t->bb << 32;   /* its low word, the source buffer, has no meaning in an upload */
     gs.trxreg = (t->rr & 0xFFFF) | (uint64_t)(t->rr >> 16) << 32;
     if (rl.xpos) gs.trxpos = 0;
     rl.xpos = 0;
@@ -239,18 +256,18 @@ static inline __attribute__((always_inline)) uint32_t run_take(rset_t *S1, const
             }
             rc_s.wake += S1->nz; rc_s.run++; rc_s.xfer += n);
     if (S1->nz) { rs_wake(S1); dirty = 1; DC_STAT(if (nus > upl_peak) upl_peak = (uint16_t)nus); }
-    rl.set = S1; rl.sbp = q[n == 1 ? 8 : 28 + ((S1->xpos & 1) << 2) + 8]; rl.xpos |= S1->xpos;
+    rl.set = S1; rl.xpos |= S1->xpos;
 #ifdef GS_PVR_RUN_CHECK
     rl_put();
     run_chk(S1, q, chk_ic);
 #endif
     return n;
 }
-/* a packet not known by its address: found by its content, or learned */
+/* a packet not known: found by its content (from now on known), or learned */
 static __attribute__((noinline)) uint32_t run_new(const uint32_t *q) {
     rset_t *S1 = dt_any() ? NULL : run_find(q);
     if (S1) {
-        pk_put((uint32_t)(uintptr_t)q, S1->uid);
+        ((uint32_t *)(uintptr_t)q)[1] = S1->uid;
         const uint32_t n = run_take(S1, q);
         if (n) return n;
     }
@@ -274,13 +291,11 @@ static int pk_chk(const uint32_t *q, const rset_t *S1) {   /* a known packet com
 uint32_t gs_pvr_upl_run(const uint32_t *q) {
     if (q[0] - 0x10000005u > 1 || (q[3] ^ q[0]) != 0x41000000u || gif.left) return 0;
     VU_SCLOSE();
-    const uint32_t h = PK_H((uint32_t)(uintptr_t)q), uid = pk[h].uid;
-    rset_t *const S1 = &rs[uid & 255];
-    if (pk[h].q == (uint32_t)(uintptr_t)q && S1->uid == uid && !(dtm_chg | dtm_any)) {   /* known: its addresses and source */
-        const uint32_t x = (S1->xpos & 1) << 2;
-        uint32_t d = q[9] ^ S1->t[0].bb;
-        if (S1->n == 2) d |= q[28 + x + 9] ^ S1->t[1].bb;
-        if (!((d & ~0x3FFFu) | (q[25 + x] ^ S1->t[0].src)) && (!d || (S1->nz == S1->n && rs_move(S1, q))) && PK_OK(q, S1)) {
+    const uint32_t uid = q[1], s = uid & 255;
+    rset_t *const S1 = &rs[s];
+    if (uid && s < RS_N && S1->uid == uid && !(dtm_chg | dtm_any)) {   /* known: its first address is read */
+        const uint32_t d = q[9] ^ S1->t[0].bb;
+        if (!(d & ~0x3FFFu) && (!d || (S1->nz == S1->n && rs_shift(S1, (int32_t)(q[9] - S1->t[0].bb)))) && PK_OK(q, S1)) {
             const uint32_t n = run_take(S1, q);
             if (n) return n;
         }

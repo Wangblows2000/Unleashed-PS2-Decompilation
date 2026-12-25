@@ -74,7 +74,7 @@ static void logc(u32 id, u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h,
     u32 *L = lg[pass_][nlg[pass_]++];
     L[0] = id; L[1] = a; L[2] = b; L[3] = c; L[4] = d; L[5] = e; L[6] = f; L[7] = g; L[8] = h; L[9] = i;
 }
-static u32 anim_id;
+static u32 anim_id, last_v0;
 extern "C" {
 u32 func_0028B220(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15,
                   f32 f16, f32 f17, f32 f18, f32 f19) {
@@ -85,15 +85,16 @@ u32 func_0028B220(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3
 }
 u32 func_00288DA0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
     logc(2, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    return prnd() % 2 ? anim_id : anim_id + 1 + prnd() % 3;
+    return last_v0 = prnd() % 2 ? anim_id : anim_id + 1 + prnd() % 3;
 }
 u32 func_00288E60(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
     logc(3, a1, a2, a3, 0, 0, 0, 0, 0, 0);
     M32(a0) = prnd();
-    return prnd();
+    return last_v0 = prnd();
 }
 u32 func_0028B990(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32 t2, u32 t3, f32 f12, f32 f13, f32, f32, f32, f32, f32,
                   f32) {
+    if ((a1 != 1 && a1 != 2) || (int)M32(M32(a2 + 4)) < 2) { M32(a0) = fb(f12); return last_v0; }   /* the original's first two branches: the value handed through, v0 untouched */
     logc(4, a1, M32(a2), M32(a2 + 4), a3, t2, t3, fb(f12), fb(f13), 0);
     M32(a0) = prnd();
     return prnd();
@@ -172,7 +173,7 @@ static void fill(void) {
     M32(MASK + 4) = TRK;
     M32(TBLP) = TBL;
     anim_id = rnd() % 100;
-    M32(ANIM + 0x2C) = anim_id;
+    M32(ANIM + 0x2C) = anim_id; M32(ANIM) = rnd() % 5 - 1;
     M32(ANIM + 0x30) = AV;
     /* 0028C620 */
     static const u32 vals[4] = { 0, 1, 2, 3 };

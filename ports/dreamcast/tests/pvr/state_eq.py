@@ -1,0 +1,80 @@
+"""Host test: gs_pvr.c build_state (what the last build made of its registers is kept, a texture aside) against a version without that.
+usage: python3 tests/pvr/state_eq.py [OLD_GS_PVR.C] [STEPS]; default: `git show c65aaa63d:ports/dreamcast/src/pvr/gs_pvr.c`.  Every build's list, blend, header words, alpha
+rules, vertex constants, alpha table and counters must be equal (the old version builds in full each time: its replay of the last build after
+a PRIM type write left the culling bits of a strip run in the header, which every run sets again before it opens a batch); broken copies, each with one input of the comparison left out, must differ."""
+import os, re, shutil, subprocess, sys, tempfile
+P = os.path.realpath(os.path.dirname(os.path.abspath(__file__)) + '/../..'); os.chdir(P)
+new = open('src/pvr/gs_pvr.c').read()
+old = open(sys.argv[1]).read() if len(sys.argv) > 1 and sys.argv[1] != '-' else subprocess.run(['git', 'show', 'c65aaa63d:ports/dreamcast/src/pvr/gs_pvr.c'], capture_output=True, text=True, check=True).stdout
+N = sys.argv[2] if len(sys.argv) > 2 else '400000'
+KOS = os.environ.get('KOS_BASE', '/opt/toolchains/kos')
+def fn(s, head):                          # a definition from its first line to the closing brace in column 0 (or its one line)
+    m = re.search(r'^' + re.escape(head.rstrip(' {')) + r'[^\n;]*\{', s, re.M)
+    if not m: raise SystemExit('state_eq: not found: ' + head)
+    i = m.start(); l = s[i:s.index('\n', i)]
+    if l.count('{') == l.count('}'): return l + '\n'
+    return s[i:s.index('\n}', i) + 2] + ('' if s[s.index('\n}', i) + 2] == '\n' else s[s.index('\n}', i) + 2:s.index('\n', s.index('\n}', i) + 2)]) + '\n'
+def st(s, end):                           # static struct { ... } NAME
+    j = s.index(end); i = s.rindex('\nstatic struct', 0, j) if end[0] != '}' or '\n' + end in s else 0
+    return s[i:s.index('\n', j + 1)] + '\n'
+def cut(s):
+    o = ''
+    j = s.index('\n} gs'); o += s[s.rindex('\nstatic struct {', 0, j):s.index('\n', j + 1)] + '\n'
+    j = s.index('\n} cur;'); o += s[s.rindex('\nstatic struct {', 0, j):j + 8] + '\n'
+    j = s.index('\n} fk_t;'); o += s[s.rindex('\ntypedef struct {', 0, j):j + 9] + 'static fk_t fk;\nstatic int dirty = 1, pt_lock; static uint32_t serial_ctr = 1;\n'
+    m = re.search(r'^#define SETR.*\n', s, re.M); o += m[0]
+    old_ = 'static void build_full(void);' in s
+    if old_: o += re.search(r'^static struct \{ uint32_t epoch.*\} bm;\n', s, re.M)[0] + re.search(r'^static struct \{ unsigned hits.*\} bm_n;', s, re.M)[0] + '\n'
+    else: o += re.search(r'^static struct \{ uint32_t k, te.*\} kb;.*\n', s, re.M)[0] + re.search(r'^static struct \{ unsigned ptop.*\} kb_n;', s, re.M)[0] + '\n#define HAVE_KB\n'
+    o += re.search(r'^static struct \{ uint64_t fr, sc.*\} geo;', s, re.M)[0] + '\n'
+    # policy and render-target textures: stand-ins with the same effects
+    o += '''static int gfx_class(tgt_t *T, int tme, uint64_t t0, unsigned ty) { %s const uint32_t r = h32((uint32_t)(T - tg) * 131 + ((uint32_t)t0 & 0x3FFF)); return r %% 11 < 7 ? GK_KEEP : r %% 11 == 7 ? GK_DROP_SHADOW : r %% 11 == 8 ? GK_DROP_POSTFX : tme ? GK_BLOB : GK_KEEP; }
+static void fk_build(void); static void fk_z(void);
+''' % ('cur.nomemo = 0;' if old_ else '')
+    o += fn(s, 'static int map_k(') + fn(s, 'static __attribute__((noinline)) void blend_solve(') + fn(s, 'static inline uint32_t blend_sel(')
+    o += fn(s, 'static int tr_before(') + 'static uint8_t bl_t[256];\n' + fn(s, 'static inline uint32_t blend_of(')
+    o += re.search(r'^typedef struct \{ uint32_t list, src, dst, zcmp.*\n', s, re.M)[0] + fn(s, 'static inline __attribute__((always_inline)) uint32_t lg8(') + fn(s, 'static inline __attribute__((always_inline)) void hdr_words(')
+    o += fn(s, 'static __attribute__((noinline)) int geo_build(')
+    o += '''static int tex_target(tgt_t *T, const int gk, const int si, const uint64_t t0, const uint32_t ox, const uint32_t oy, hdr_in_t *H) {
+    const uint32_t r = h32((uint32_t)t0 ^ ox ^ oy << 4); fk.uf = 0.125f; fk.vf = 0.5f;
+    if (gk == GK_BLOB) { H->ptr = (void *)0xA4000100; H->w = H->h = 64; H->fmt = 7u << 27; fk.ua = 2.0f; fk.ub = 3.0f; fk.va = 4.0f; fk.vb = 5.0f; dc_gfx_stats.shadow_blob++; return 1; }
+    cur.rtt = 1; if (r % 5 == 0) return 0;
+    cur.reads = 1u << (si & 3); H->ptr = (void *)(uintptr_t)(0xA4000000u + (r & 0xFFE0)); H->w = 512; H->h = 256; H->fmt = 1u << 27; fk.ua = (float)ox; fk.ub = 1.5f; fk.va = (float)oy; fk.vb = 2.5f; return 1; }
+'''
+    o += 'static uint8_t alut_k[256]; static int alut_kv = -1; static uint8_t alut_p[256]; static int alut_pv = -1;\n' + fn(s, 'static uint32_t fix_a(')
+    if old_: o += 'static void build_full(void);\n' + 'static void build_state(void) { build_full(); }\n' + fn(s, 'static void build_full(void) {')
+    else: o += fn(s, 'static inline __attribute__((always_inline)) void cur_new(') + fn(s, 'static __attribute__((noinline)) void state_off(') + fn(s, 'static void build_state(void) {')
+    o += fn(s, 'static void fk_z(void) {') + fn(s, 'static __attribute__((noinline)) void fk_alut(') + fn(s, 'static void fk_build(void) {')
+    o += fn(s, 'static __attribute__((noinline)) void gs_prim(') + fn(s, 'void gs_pvr_vu_cull(') + fn(s, 'static int late_ok(') + fn(s, 'static void late_tr(') + fn(s, 'static void late_end(')
+    return o
+def main():
+    d = tempfile.mkdtemp(prefix='state_eq', dir='build' if os.path.isdir('build') else None)
+    try:
+        A = KOS + '/kernel/arch/dreamcast/include'
+        for x in ('kos', 'arch', 'dc'): os.makedirs(d + '/s/' + x)
+        open(d + '/s/kos/img.h', 'w').write('typedef struct kos_img kos_img_t;\n'); open(d + '/s/dc/memory.h', 'w'); open(d + '/s/dc/sq.h', 'w')
+        open(d + '/s/arch/arch.h', 'w').write('#define PAGESIZE 4096\n#define HW_TYPE_RETAIL 0\n#define hardware_sys_mode(p) 0\n')
+        for x in ('cdefs.h', 'regfield.h'): shutil.copy(KOS + '/include/kos/' + x, d + '/s/kos/')
+        def run(s, k, seeds=('1', '2', '3')):
+            open(d + '/%s.inc' % k, 'w').write(cut(s))
+            subprocess.run(['cc', '-O1', '-w', '-I' + d + '/s', '-I' + A, '-DSTATE_INC="%s"' % os.path.realpath(d + '/%s.inc' % k), 'tests/pvr/state_eq.c', '-o', d + '/' + k], check=True)
+            r = [subprocess.run([d + '/' + k, N, x], capture_output=True, text=True, check=True) for x in seeds]
+            return [x.stdout for x in r], ' '.join(x.stderr.strip() for x in r)
+        a, _ = run(old, 'old'); b, e = run(new, 'new')
+        df = [next((l for l in zip(x.split('\n'), y.split('\n')) if l[0] != l[1]), None) for x, y in zip(a, b)]
+        bad = a != b
+        print('state_eq: %d builds, %s: %s' % (sum(x.count('\n') for x in a), e, 'FAIL ' + str([x for x in df if x][:2]) if bad else 'PASS'))
+        if bad: print(e); return 1
+        T = '((cl & 15) | bil | (uint32_t)(t0 >> 32 & 0x1C) << 4) << 7'
+        M = [('(uint32_t)(tex_alpha != 0) << 2', '0'), ('0) << 2 | tex_lv;', '0) << 2;'), ('| pk << 18', ''), ('te ^ kb.te', '0'), ('al ^ kb.al', '0'), ('ah ^ kb.ah', '0'), (T, T.replace('(cl & 15) | ', '')), (T, T.replace('bil | ', '')),
+             (T, T.replace(' | (uint32_t)(t0 >> 32 & 0x1C) << 4', '')), ('sg |= ((uint32_t)gs.alpha[1] & 0x30) << 12; ', ''), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('(uint32_t)(T->open >= 0 && scn[T->open].pt_seen) << 6', '0'), ('geo.ok = 0; kb.k = 0;', 'geo.ok = 0;'),
+             ('cur.late_l = cur.list; kb.k = 0;', 'cur.late_l = cur.list;'), ('plain && !pt_lock && !V->dt', 'plain && !V->dt'), 
+             ('h[1] = (h[1] & ~(uint32_t)PVR_TA_PM1_CULLING_MASK) | PVR_CULLING_SMALL << PVR_TA_PM1_CULLING_SHIFT;\n                h[2]', 'h[2]'), ('static __attribute__((noinline)) void state_off(void) { cur.ok = 0; cur_new(); }', 'static __attribute__((noinline)) void state_off(void) { cur.ok = 0; }')]
+        for i, (x, y) in enumerate(M):
+            if new.count(x) != 1: raise SystemExit('state_eq: control anchor: ' + x)
+            c, _ = run(new.replace(x, y), 'c%d' % i); same = c == a; bad |= same
+            print('  control %-60s %s' % (repr((x if x != T else 'T: ' + y)[:58]), 'STAYS EQUAL' if same else 'differs, as it must'))
+        print('state_eq:', 'FAIL' if bad else 'PASS'); return bad
+    finally:
+        if not os.environ.get('KEEP'): shutil.rmtree(d)
+sys.exit(main())
