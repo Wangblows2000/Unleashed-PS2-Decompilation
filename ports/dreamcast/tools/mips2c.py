@@ -944,24 +944,39 @@ def f0_use(mn, ops):
     return None
 
 def f0_read_after(body, i):
-    """True if f0 is read after the call at body[i] before being written (float return). Labels do not end the
-    scan (docs/ABI_AUDIT.md section 11): MW keeps nothing in f0 across a call, so an f0 read after a join point on
-    the call's path is its result; a jump-table function labels every instruction, its delay slots included.
-    The scan ends at the next branch / jump / call, but that instruction's delay slot runs before it takes effect:
-    `jalr t9; nop; jal func_001EC4E0; mov.s $f12, $f0` hands the first call's f0 to the second (MAutoSave FAB60,
-    the card-access message timer: dt read as the stale 0.0 -> timer never ran out, AUTO_LOAD hung)."""
-    k = i + 1
-    while k < len(body) and body[k][0] == 'label': k += 1   # delay slot
-    for j in range(k + 1, min(len(body), k + 40)):
-        kind, mn, ops = body[j]
-        if kind == 'label': continue
-        if kind != 'ins': return False
-        if mn in BRANCH:
-            d = j + 1
-            while d < len(body) and body[d][0] == 'label': d += 1
-            return d < len(body) and body[d][0] == 'ins' and body[d][1] not in BRANCH and f0_use(body[d][1], body[d][2]) == 'r'
-        u = f0_use(mn, ops)
-        if u: return u == 'r'
+    """True if f0 is read after the call at body[i] before being written (float return), on any path up to the next call
+    or return: branches are followed both ways (docs/ABI_AUDIT.md section 11). MW keeps nothing in f0 across a call, so
+    an f0 read that the call reaches is its result. The delay slot of the next call or jump runs before it takes effect:
+    `jalr t9; nop; jal func_001EC4E0; mov.s $f12, $f0` hands the first call's f0 to the second (MAutoSave FAB60, the
+    card-access message timer: dt read as the stale 0.0 -> timer never ran out, AUTO_LOAD hung). A branch likely runs its
+    slot only when taken. Up to 2026-12-25 the scan ended at the first branch: func_001C5E50 (boost gauge: level =
+    func_001D9470 () / cost, an unsigned -> float branch in between) divided a stale f0 and the bar had no length."""
+    lab = {b[1]: k for k, b in enumerate(body) if b[0] == 'label'}
+    n = len(body)
+    def ins_at(k):   # the next instruction (labels passed), n: none
+        while k < n and body[k][0] == 'label': k += 1
+        return k if k < n and body[k][0] == 'ins' else n
+    todo = [ins_at(i + 1) + 1]; seen = set()   # behind the call's delay slot
+    while todo:
+        k = todo.pop()
+        while True:
+            k = ins_at(k)
+            if k >= n or k in seen: break
+            seen.add(k); mn, ops = body[k][1:]
+            if mn not in BRANCH:
+                u = f0_use(mn, ops)
+                if u == 'r': return True
+                if u: break
+                k += 1; continue
+            d = ins_at(k + 1)
+            u = f0_use(*body[d][1:]) if d < n and body[d][1] not in BRANCH else None
+            if u == 'r': return True
+            if mn in ('j', 'jal', 'jalr', 'jr'): break
+            if mn in XLIKELY: todo.append(d + 1)   # not taken: the slot is skipped
+            if not u:
+                if ops and ops[-1] in lab: todo.append(lab[ops[-1]])
+                if mn != 'b' and mn not in XLIKELY: todo.append(d + 1)
+            break
     return False
 
 def f0_pass_after(body, i):
