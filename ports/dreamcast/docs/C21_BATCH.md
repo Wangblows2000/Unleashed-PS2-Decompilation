@@ -30,6 +30,7 @@ Delete this file when the batch is through.
 | e2486d4c8 | pose record 0x1106F0 native (hw-oth21 495abf630; read by ac11) | -0.05 EGB, -0.01 else | - |
 | bc4647008 | tests/ee_ref: natives in the calls mode (hw-oth21 616f00070; tests only) | 0 | - |
 | ad25dece7 | dc_vu1.c: the glue's state in three cache lines (hw-tight; read by a666) | not estimated, all | - |
+| 489656d85 | perf line: no whole-box draws, one pass a row (hw-hudline2 24c75ca41; read by a666) | -0.05 to -0.1 all | one uncached VRAM read a picture in the vblank interrupt |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
