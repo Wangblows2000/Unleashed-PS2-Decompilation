@@ -675,9 +675,9 @@ them between the others and the ones that never ran. Replay (tools/prof/blkest.p
 
 1,505 functions that run at least 6 times in the two windows have no line in blocks.txt; `--few` adds them.
 
-**-Os.** gs_pvr.c, dc_gfx_policy.c, dc_vu1_native.c, dc_ps2hw.c, dc_gamefast.c, dc_meshcull.c, dc_nncull.c, dc_drawsub.c, dc_nntex.c, dc_csddraw.c, dc_csdfast.c are built -Os (Makefile), gs_pvr.c's loops at -O2 (`#pragma GCC optimize`:
+**-Os.** dc_gfx_policy.c, dc_vu1_native.c, dc_ps2hw.c, dc_gamefast.c, dc_meshcull.c, dc_nncull.c, dc_drawsub.c, dc_nntex.c, dc_csddraw.c, dc_csdfast.c are built -Os (Makefile). gs_pvr.c would bring the most but its lists differ at -Os (cause open, docs/DIRECT_DRAW.md "State of hw-tight"); its loops are marked for -O2 already (`#pragma GCC optimize`:
 upload sets, hashes, IMAGE data, PACKED vertices, ta_pack). gs_pvr.c 138.6 -> 117.0 KB; build_state 5,448 -> 4,240 bytes, list_ready 1,024 -> 596, fk_build 592 -> 428, gs_pvr_vu_end 624 -> 352. If the misses follow the sizes: -1.2 / -1.1 ms
-over these files, of it gs_pvr.c -0.69 / -0.59: an upper estimate, the extra instructions are not in it. Same fused operations in every function compared by count, so the vertices should stay bit-equal: **to be shown by ab.py**.
+over these files, of it gs_pvr.c -0.69 / -0.59: an upper estimate, the extra instructions are not in it. The other files: bit-equal output is **still to be shown by ab.py**.
 gamelink's `hot_o2` units at -O2 are not worth a change: about 2,000 of 116,000 misses an update.
 
 ### Tables, hw-int 2026-12-22 (release flags; ms per game update at 200 MHz)
