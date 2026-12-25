@@ -52,11 +52,11 @@ searched anew -1.3 to -1.6 (Dragon Road), before the queue's own code. 2D, effec
 
 So the GS state part alone stays below 1 ms even if perfect; the parts pay only together.
 
-**State of hw-tight (2026-12-25, branch from hw-c19 2cdfc4890; WIP)**
-1. Done, unbuilt: blkpack.cc / blocks.py `--few` (the plugin compiles; three-way order checked on one small function); 11 native files at -Os. pvrtest_adc: gs_pvr.c gives the same lists as at -O2 in all 24 frames (only words 4-7 of a header differ, stack contents that the TA does not read; the test's hash leaves them out now). Not in hw-c19.
-2. Next, all on the Deck: `blocks.py --open ~/order-traces/fr/sym.elf ~/order-traces/fr/{dr,egb}` (3,293 names) -> Deck build -> `--few 0.25` with the five windows of ~/order-traces/fr (`sym.elf:PREFIX`) -> build -> blkcheck.py, names it does not prove off the list.
-3. Then one trace run of that build (Dragon Road, Egg Base), function order searched anew (`reorder.sh TAG`), one `ab.py` pair: bit-equal vertices, busy time.
-4. Expected on a console: blocks -1.1 / -0.3 ms over hw-pgo2, -Os up to -1.4 / -1.3, the new order on top. The two overlap: do not add them.
+**State of hw-tight (2026-12-25, in hw-c20; not run in the game yet)**
+1. 30 native files at -Os (Makefile), gs_pvr.c with its loops at -O2: pvrtest_adc gives the same lists as at -O2 in all 24 frames. Estimate -1.2 to -1.4 ms.
+2. Rare blocks behind the hot ones for every native function the traces run: `tools/prof/blocklist.sh` after the last merge (docs/BUILD_PERF.md "Rare blocks"), then the function order. Estimate -1.1 / -0.3 ms over hw-pgo2; overlaps with 1.
+3. Next: one trace run of that build (Dragon Road, Egg Base): the replay below again, one `ab.py` pair.
+4. Two passes, not built: chain and GS state of up to 16 meshes first, their strip loops after. Replay of the fr traces (code before dc_strip_plain): I-misses -1.0 / -1.1 ms with that layout, -1.8 / -2.0 with an ideal one. Header, list room and the textures' in-use marks would move into the second pass, the strip constants be kept per mesh. Only if the path of one mesh does not fit the 256 lines by itself.
 5. Closed: hand-made cold splits, the plugin does them block by block; packing small functions without the 32-byte steps, about ten lines of ~450.
 
 **What is left of "VU1 native kernels, glue, clip"** (hw-glue, disc c18r = 4d71268cc, 150 updates each, x 1.14; c18r counts and checks: 0.43 / 0.48 ms of the program lookup are its test hash and are taken off, its other counters not)

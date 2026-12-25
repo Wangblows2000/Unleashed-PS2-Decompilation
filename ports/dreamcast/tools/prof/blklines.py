@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """src/mem/blocks.txt for the native C files without a new trace: what ran in an older trace, carried over by source line.
 
-usage (port root, env.sh sourced): blklines.py OLD_COMMIT OLD.elf PREFIX [PREFIX...] [--tmp DIR] [--share 0.25] [--only FILE,FILE] [--check]
+usage (port root, env.sh sourced; tools/prof/blocklist.sh does it all): blklines.py OLD_COMMIT|SOURCES.tgz OLD.elf PREFIX [PREFIX...] [--tmp DIR] [--share 0.25] [--only FILE,FILE] [--check]
 OLD.elf + PREFIX.trc: a cache simulator trace (docs/SH4_PERF.md) of a build of OLD_COMMIT.  Each src/*.c whose functions run in it is compiled as
 OLD_COMMIT had it, with its flags of then: same sizes as in OLD.elf, so an address of the trace is a line and column of the source.  The present file is compiled with
 the block list open (blkpack.cc), and each of its blocks gets the share of the calls that ran its lines (the median of its instructions; new lines count
@@ -136,8 +136,10 @@ def near(tab):
 def main():
     ran = calls(); old = T + '/oldsrc'; os.makedirs(old, exist_ok=True)
     if not os.path.exists(old + '/Makefile'):
-        dirs = [d for d in ('src/platform', 'src/pvr', 'src/mem', 'src/aica', 'src/dma', 'src/prof', 'src/vmu', 'src/gametext', 'src/game/include', 'third_party/sh4zam', 'Makefile') if run(['git', 'cat-file', '-e', o.old + ':./' + d], cwd=PORT).returncode == 0]
-        subprocess.run('git archive %s %s src/*.h | tar -x -C %s' % (o.old, ' '.join(dirs), old), shell=True, check=True, cwd=PORT)
+        if os.path.isfile(o.old): subprocess.run(['tar', '-xzf', os.path.abspath(o.old), '-C', old], check=True)
+        else:
+            dirs = [d for d in ('src/platform', 'src/pvr', 'src/mem', 'src/aica', 'src/dma', 'src/prof', 'src/vmu', 'src/gametext', 'src/game/include', 'third_party/sh4zam', 'Makefile') if run(['git', 'cat-file', '-e', o.old + ':./' + d], cwd=PORT).returncode == 0]
+            subprocess.run('git archive %s %s src/*.h | tar -x -C %s' % (o.old, ' '.join(dirs), old), shell=True, check=True, cwd=PORT)
     co, cn = commands(old), commands(PORT); text = {}
     names = {n.lstrip('_') for n in ran}
     def uses(t, f):
