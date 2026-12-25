@@ -504,7 +504,7 @@ test_mmi: tools/test_mmi.py tools/mips2c.py
 # Host test bundle (docs/TESTING.md): the host-side regression tests that need no emulator (translator rules, VU0/MMI,
 # VU1 runtime, SE bank, ADXF/inflate, VMU fs, M1V decoder, heap release, zram codec, EE scheduler, COLD.BIN pages).
 # Minutes, no game build (reads the converted assets and ~/Desktop/game). tools/gates.sh runs `make -k test-host`.
-TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-csd-node
+TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-sh4kern th-csd-node
 test-host: $(TEST_HOST)
 th-vu1rt:
 	$(MAKE) -f tests/vu1/Makefile build-vu1/vu1_rt
@@ -653,6 +653,9 @@ test-host: th-hkasample
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-meshcull:
 	sh tests/asm_c/test_meshcull.sh
+# assembly kernels (dc_xfpoint.h, dc_drawsub.c, dc_meshcull.c) on a small SH-4 interpreter, no emulator
+th-sh4kern:
+	sh tests/sh4/kern.sh
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
 # BENCH=1 disc: ms per update averaging (src/platform/dc_bench_stat.h) on made-up update times
@@ -663,7 +666,7 @@ test-host: th-bench
 th-easybuild:
 	python3 tests/easybuild/test_easybuild.py
 test-host: th-easybuild
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node th-ps2mem th-bench
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-sh4kern th-easybuild th-csd-node th-ps2mem th-bench
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
