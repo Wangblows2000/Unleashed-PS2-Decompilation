@@ -696,6 +696,12 @@ Dev.Box System Architecture, section 9, table 9-4. Flycast has none of these fau
 | `TA_ISP_LIMIT` / `TA_OL_LIMIT` are addresses the TA may store at | all | 128 unused bytes before the end of both sets' vertices (they were set 0's bins and framebuffer 0), as already behind the pointers |
 | 17: a clip rectangle may hang the TA unless strips hold one triangle | PVR revision 0x01 / 0x02 | nothing: no retail console should have it. The revision is on the serial line at boot (`PVR-TA: chip revision`) and in the hang report (`rev`) |
 
+**Registers during a render** (2026-12-25). Sega's "Notes concerning Drawing System Registers" (the sheet the bug list belongs to) forbid writing these while the PVR
+draws: PARAM_BASE, REGION_BASE, FB_W_*, FB_X / Y_CLIP, SCALER_CTL, FPU_*, ISP_*, FOG_*, PAL_RAM_CTRL, PALETTE_RAM, PT_ALPHA_REF. TEXT_CONTROL has no such note. What happens then
+is not said. Until then `batch_submit` wrote FPU_CULL_VAL and FOG_COL_VERT, a GS FOGCOL wrote the latter at once, and `pal_bind` wrote palettes, all while the picture before was
+drawn. Now `render_regs` does, in the hook at each render's start, none running: the fog colour as the scene's last list ended, and the palettes `ta_pal` has queued
+(32 units of 16 colours; full: a wait for the render). With the PVR idle a palette is written at once.
+
 Entries per picture, counted by applying the rules to captures (`tools/flycast/0007-ta-dump.patch`; render time: `pvr_fill`, estimate):
 
 | capture | scenes | clip words | strips before a change | entries | render |

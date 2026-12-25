@@ -1458,10 +1458,11 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
     {
         const uint32_t *t = cd;
         uint32_t cnt = C->fmt, base = cnt >= 256 ? csa * 16 : 0;
-        uint32_t g1 = 0, g8 = 0;
+        uint32_t g1 = 0, g8 = 0, pal[16];
         for (unsigned i = 0; i < ncol; i++) {
             uint32_t e = base + i < cnt ? t[base + i] : 0;
-            pvr_set_pal_entry(best * 16 + i, e);
+            pal[i & 15] = e;
+            if ((i & 15) == 15) ta_pal((uint32_t)best + (i >> 4), pal);
             if (i < 16) { g1 |= (uint32_t)((e >> 24) != 0) << i; g8 |= (uint32_t)((e >> 24) == 255) << i; }   /* GS a >= 1 / >= 0x80 */
         }
         pb[best].ge1 = (uint16_t)g1; pb[best].ge80 = (uint16_t)g8;
@@ -3011,8 +3012,7 @@ static void gs_write(unsigned reg, uint64_t v) {
     case 0x1A: SETR(gs.prmodecont, v & 1); break;
     case 0x1B: SETR(gs.prmode, v & 0x7FF); break;
     case 0x3B: gs.texa = v; break;
-    case 0x3D: if (gs.fogcol == v) break;   /* (the register: also set per batch_submit) */
-               gs.fogcol = v; PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(v & 0xFFFFFF)); break;
+    case 0x3D: gs.fogcol = v; ta_fogcol = 0xFF000000u | (uint32_t)(v & 0xFFFFFF); break;   /* (the register: when the render starts) */
     case 0x40: case 0x41: SETR(gs.scissor[reg - 0x40], v); break;
     case 0x42: case 0x43: SETR(gs.alpha[reg - 0x42], v); break;
     case 0x47: case 0x48: SETR(gs.test[reg - 0x47], v); break;
@@ -4329,8 +4329,7 @@ static int scene_cmp_order(const void *a, const void *b) { return scn[*(const in
 static int batch_submit(void) {
     int ord[SCN_MAX], n = 0, on_screen = 0;
     PVR_SET(PVR_TEXTURE_MODULO, SCR_STRIDE / 32);   /* captures' stride (every frame: a PVR re-init by another user resets it) */
-    { const float cv = TA_CULL_DET; uint32_t u; memcpy(&u, &cv, 4); PVR_SET(PVR_OBJECT_CLIP, u); }   /* FPU_CULL_VAL, same reason */
-    PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(gs.fogcol & 0xFFFFFF));
+    ta_fogcol = 0xFF000000u | (uint32_t)(gs.fogcol & 0xFFFFFF);
     for (int si = 0; si < nscn; si++) if (!scn[si].drop && scn[si].order > 0 && !scn[si].sent) ord[n++] = si;
     qsort(ord, n, sizeof ord[0], scene_cmp_order);
     for (int k = 0; k < n; k++) {

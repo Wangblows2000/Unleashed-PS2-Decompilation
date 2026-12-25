@@ -77,7 +77,38 @@ uint32_t ta_pass;
 extern uint32_t ta_strm_vram;
 static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
+/* Registers that must not be written while the PVR draws (Sega, "Notes concerning Drawing System Registers": FPU_CULL_VAL, FOG_COL_VERT, PALETTE_RAM
+ * and more; TEXT_CONTROL is not among them). What it does then is not said. They are written here: before a render starts, none running. Fog: the
+ * colour as the scene's last list ended (ta_send_list); no scene is opened before the one before has started, so one word is enough. */
+uint32_t ta_fogcol = 0xFF000000u;
+static uint32_t fog_q = 0xFF000000u;
+#define PAL_Q 32u                           /* palette units (16 colours) that wait for the next render */
+static uint32_t pal_q[PAL_Q][16], pal_n;
+static uint8_t pal_u[PAL_Q];
+static void pal_put(uint32_t unit, const uint32_t *e) { for (uint32_t i = 0; i < 16; i++) PVR_SET(PVR_PALETTE_TABLE_BASE + 4 * (16 * unit + i), e[i]); }
+static void render_regs(void) {             /* interrupts off */
+    const float cv = TA_CULL_DET; uint32_t u;
+    memcpy(&u, &cv, 4);
+    PVR_SET(PVR_OBJECT_CLIP, u);
+    PVR_SET(PVR_FOG_VERTEX_COLOR, fog_q);
+    for (uint32_t i = 0; i < pal_n; i++) pal_put(pal_u[i], pal_q[i]);
+    pal_n = 0;
+}
+/* 16 colours of a unit no scene handed over still reads. At once if the PVR stands still, else when it starts the next render: the scene being built
+ * at the latest. Queue full: until the running render is over (then all go at once: with a scene open none can start). */
+void ta_pal(uint32_t unit, const uint32_t *e) {
+    if (pal_n == PAL_Q) ta_wait_idle();
+    const int o = irq_disable();
+    if (pvr_state.render_busy && __real_pvr_begin_queued_render) { pal_u[pal_n] = (uint8_t)unit; memcpy(pal_q[pal_n++], e, 64); }
+    else {
+        for (uint32_t i = 0; i < pal_n; i++) pal_put(pal_u[i], pal_q[i]);
+        pal_n = 0;
+        pal_put(unit, e);
+    }
+    irq_restore(o);
+}
 void __wrap_pvr_begin_queued_render(void) {
+    render_regs();
     const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
     if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
     rnd.n++; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
@@ -849,6 +880,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     } else if (!keep_open && ta_end_clip[l]) send_none(l, ta_end_clip[l]);
     if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
+    if (!keep_open) { fog_q = ta_fogcol; if (!__real_pvr_begin_queued_render) render_regs(); }   /* before the list's end: the last one starts the render */
     if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */
     else pvr_list_finish();                 /* blank header if empty + end-of-list */
     if (keep_open) ta_cur.submit_ns += DC_STAT_NS() - t0;   /* outside ta_open..ta_close timing */
