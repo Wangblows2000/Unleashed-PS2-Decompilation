@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """src/mem/blocks.txt: which blocks of each function play runs (tools/gccplugin/blkpack.cc puts the others behind them).
 
-usage: blocks.py --open ELF [-o src/mem/blocks.txt]
+usage: blocks.py --open ELF [PREFIX...] [-o src/mem/blocks.txt]
        blocks.py ELF RUN [RUN...] [-o src/mem/blocks.txt]
        blocks.py ELF --few 0.25 [OLD.elf:]PREFIX [...] [-o src/mem/blocks.txt]
        blocks.py ELF --fit PACKED.elf [-o src/mem/blocks.txt]
 
 --open: every function of ELF that is resident or in a tier of src/mem/cold_order.txt before "rare" gets the line "name 0 0 0".
-A build with that list has GCC's own block order and carries the block addresses in .debug_blk (never loaded). Second form: ELF is
+With PREFIX (windows of ELF, as below): only the names on the present list and the functions that run in them 6 times or more, so that
+the other units need no new compile. A build with that list has GCC's own block order and carries the block addresses in .debug_blk (never loaded). Second form: ELF is
 such a build and each RUN one of its runs:
   PREFIX      PREFIX.trc of a cache simulator window (FLYCAST_CACHESIM trace=N): every instruction run
   FILE.blk    block log of a whole run (FLYCAST_BLOCKLOG, docs/SH4_PERF.md), between bench:run_start and bench:run_end of FILE/input.log
@@ -40,6 +41,13 @@ def functions(elf):
         p = l.split()
         if len(p) == 8 and p[3] == 'FUNC' and p[6] not in ('UND', 'ABS') and int(p[2], 0): o.append((int(p[1], 16), int(p[2], 0), p[7]))
     return sorted(o)
+
+
+def open_ran(elf, runs, lines):
+    f = functions(elf); at = {a: n for a, _, n in f}; many = collections.Counter(n for _, _, n in f); c = collections.Counter()
+    for r in runs:
+        d = open(r + '.trc', 'rb').read(); c.update(at[a] for a, _ in struct.iter_unpack('<II', d[:len(d) & ~7]) if a in at)
+    return ['%s 0 0 0' % n for n in sorted({l.split()[0] for l in lines} | {n for n, k in c.items() if k >= 6 and many[n] == 1})]
 
 
 def open_list(elf):
@@ -196,8 +204,8 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('elf'); ap.add_argument('runs', nargs='*')
     ap.add_argument('--open', action='store_true'); ap.add_argument('--share', type=float, default=0.0, help='of a block log: only what ran in this share of its seconds')
     ap.add_argument('--fit', metavar='PACKED.elf'); ap.add_argument('--few', type=float, default=0); ap.add_argument('-o', default=os.path.join(PORT, 'src/mem/blocks.txt')); a = ap.parse_args()
-    have = [x.rstrip('\n') for x in open(a.o) if x[0] != '#'] if a.fit or a.few else []
-    l = open_list(a.elf) if a.open else fit(a.elf, a.fit, have) if a.fit else few(a.elf, a.runs, a.few, have) if a.few else make(a.elf, a.runs, a.share)
+    have = [x.rstrip('\n') for x in open(a.o) if x[0] != '#'] if a.fit or a.few or a.open and a.runs else []
+    l = open_ran(a.elf, a.runs, have) if a.open and a.runs else open_list(a.elf) if a.open else fit(a.elf, a.fit, have) if a.fit else few(a.elf, a.runs, a.few, have) if a.few else make(a.elf, a.runs, a.share)
     with open(a.o, 'w') as f: f.write(HEAD + '\n'.join(l) + '\n')
     print('blocks: %d lines -> %s' % (len(l), a.o))
 

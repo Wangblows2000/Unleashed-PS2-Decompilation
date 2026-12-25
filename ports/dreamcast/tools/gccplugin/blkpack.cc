@@ -29,7 +29,7 @@
 int plugin_is_GPL_compatible;
 struct entry { int n; unsigned crc; std::string bits, few; };
 static std::multimap<std::string, entry> list;   /* static functions of two files may share a name: the crc tells them apart */
-static struct { bool on; int n; unsigned crc; std::string name; std::vector<int> at; } rec;   /* block addresses of this function */
+static struct { bool on; int n; unsigned crc; std::string name; std::vector<int> at; std::map<int, int> was; } rec;   /* block addresses of this function; was: its blocks' numbers before they were moved */
 static int serial;
 static bool ran(const std::string &h, int i) {
     size_t k = i >> 2;
@@ -67,7 +67,9 @@ static bool plain() {   /* no asm goto, no landing pads, one section */
 static void note(FILE *f, rtx_insn *i) {   /* final() shows every insn here; labels in the assembler text only */
     if (!rec.on || !NOTE_P(i) || NOTE_KIND(i) != NOTE_INSN_BASIC_BLOCK) return;
     fprintf(f, ".Lblk%d_%d:\n", serial, (int)rec.at.size());
-    rec.at.push_back(NOTE_BASIC_BLOCK(i)->index);
+    int k = NOTE_BASIC_BLOCK(i)->index;
+    if (!rec.was.empty()) { auto w = rec.was.find(k); k = w == rec.was.end() ? rec.n : w->second; }   /* rec.n: a jump the move needed */
+    rec.at.push_back(k);
 }
 static void done(void *, void *) {   /* PLUGIN_ALL_PASSES_END: the function's text is written */
     if (!rec.on || rec.at.empty()) { rec.on = false; return; }
@@ -87,7 +89,7 @@ static unsigned pack() {
     for (auto i = r.first; i != r.second; ++i) {
         if (i->second.n == n && i->second.crc == crc) x = &i->second;
     }
-    rec.on = true; rec.n = n; rec.crc = crc; rec.name = name; rec.at.clear();
+    rec.on = true; rec.n = n; rec.crc = crc; rec.name = name; rec.at.clear(); rec.was.clear();
     if (!x || !plain()) return 0;
     std::vector<basic_block> hot, few, cold, run;
     basic_block b, first = ENTRY_BLOCK_PTR_FOR_FN(cfun)->next_bb;
@@ -106,7 +108,10 @@ static unsigned pack() {
     hot.insert(hot.end(), few.begin(), few.end());
     hot.insert(hot.end(), cold.begin(), cold.end());
     for (size_t i = 0; i < hot.size(); i++) hot[i]->aux = i + 1 < hot.size() ? hot[i + 1] : NULL;
-    cfg_layout_finalize();
+    std::map<basic_block, int> num;
+    for (basic_block c : hot) num[c] = c->index;
+    cfg_layout_finalize();   /* numbers them anew */
+    FOR_EACH_BB_FN(b, cfun) if (num.count(b)) rec.was[b->index] = num[b];
     return 0;
 }
 static const pass_data pd = {RTL_PASS, "blkpack", OPTGROUP_NONE, TV_NONE, 0, 0, 0, 0, 0};

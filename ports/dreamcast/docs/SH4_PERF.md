@@ -662,7 +662,7 @@ Judge a change by a replay with the function order searched anew on both sides (
 ### Size of the native code (hw-tight 2026-12-25; estimates, nothing measured in a run yet)
 Traces of ~/order-traces/fr (Deck; the tree before hw-pgo2), 3 updates, today's function order, raw ms of I-stall an update (18.7 cycles a miss; console x 1.22), Dragon Road / Egg Base.
 
-**Blocks that few calls run.** 16-byte halves of a hot line are often a block that one call in ten takes. `blocks.py ELF --few 0.25` marks the blocks that run in less than a quarter of their function's calls, `blkpack.cc` puts
+**Blocks that few calls run.** `blocks.py ELF --few 0.25` marks the blocks that run in less than a quarter of their function's calls, `blkpack.cc` puts
 them between the others and the ones that never ran. Replay with every function of the update laid out so (literal pools and longer branches not counted):
 
 | layout | misses | ms |
