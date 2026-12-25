@@ -184,15 +184,16 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         N.blk = rcx[x].blk; N.span = rcx[x].span; N.check = rcx[x].check; N.nrec = rcx[x].nrec;
         if (!k) s0 = ub[i].set; else if (ub[i].set != s0) s0 = 0;
     }
-    N.next = (uint8_t)ictx.next; N.tick = 0; N.ser = &dc_dma_chain_serial ? dc_dma_chain_serial : 0;
+    N.next = (uint8_t)ictx.next; N.ser = &dc_dma_chain_serial ? dc_dma_chain_serial : 0;
     if (s0 && (rs[s0 - 1].n != N.n || rs[s0 - 1].nz || rs[s0 - 1].xpos != N.xpos || rs_differ(&rs[s0 - 1], &N))) s0 = 0;
     if (!s0) {
         for (uint32_t k = 0; k < N.n; k++) if (ub[N.slot[k]].set) rs_free(ub[N.slot[k]].set - 1u, PF_PARK);
-        for (unsigned s = 0; s < RS_N && !s0; s++) if (!rs[s].n) s0 = s + 1;
+        for (unsigned w = 0; w < sizeof rs_used / sizeof *rs_used && !s0; w++) if (~rs_used[w]) s0 = w * 32 + (unsigned)__builtin_ctz(~rs_used[w]) + 1;
+        if (s0 > RS_N) s0 = 0;
         if (!s0) { s0 = rs_hand + 1; rs_hand = (rs_hand + 1) % RS_N; rs_free(s0 - 1, PF_PARK); }
         N.uid = uid_new(s0 - 1);
         rs_span(&N);
-        rs[s0 - 1] = N; rc_s.made++;
+        rs[s0 - 1] = N; rs_tick[s0 - 1] = 0; rs_used[(s0 - 1) / 32] |= 1u << (s0 - 1) % 32; rc_s.made++;
         rs[s0 - 1].nx = sh[SH_H(N.stub)]; sh[SH_H(N.stub)] = (uint8_t)s0;
         for (uint32_t k = 0; k < N.n; k++) {
             const int i = N.slot[k];
