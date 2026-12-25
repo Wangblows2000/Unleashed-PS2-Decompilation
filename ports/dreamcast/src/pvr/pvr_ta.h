@@ -70,12 +70,17 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
  * continues (TA_LIST_CONT): vertices and overflow blocks follow those of the pass before; only the bins, one block per tile
  * and list, are new. They come off the end of set 0's overflow area, pass by pass (ta_pass_begin), so scenes of one pass keep all
  * of it. ta_multi: a tile matrix with TA_PASS_MAX entries a tile. It lies in the last TA_MULTI_ROOM bytes of set 0's vertices: a
- * scene of one pass may fill them, one of several must end below (gs_pvr.c VB_PASS). ta_multi_n: passes it is written for; 0 when a
- * scene may have written over it (gs_pvr.c strm_close). */
+ * scene of one pass may fill them. One of several must end below: gs_pvr.c VB_PASS by its count, and ta_pass_begin puts the TA's own
+ * limit there, so that no vertex can reach the matrix. It is written anew for every such scene (ta_strm_last). */
 #define TA_PASS_MAX 4u
+/* Passes a scene of the game may have. 1: none is continued, a scene that needs more is cut (gs_pvr.c strm_flush). A console stopped in the only
+ * picture of 415 s that had a second pass (disc 1fd5a3342: "L1/0", render never over), and none has confirmed yet that it draws such scenes.
+ * TA_PASS_MAX again once the last row of a bench disc, which always tries 1 to 4 passes (ta_passtest.h), says "PASS2 ok" on a console. */
+#ifndef TA_GAME_PASSES   /* (tests/pvr try both) */
+#define TA_GAME_PASSES 1u
+#endif
 #define TA_MULTI_BYTES (24u * (1u + TA_TILES * TA_PASS_MAX))
 #define TA_MULTI_ROOM ((TA_MULTI_BYTES + 127u) & ~127u)
-extern uint32_t ta_multi_n;
 /* pvr_init's vertex buffer size, so that KOS's halves are as large as the larger of: set 1 and two framebuffers; set 0 */
 #define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 896u + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
     ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 896u + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
