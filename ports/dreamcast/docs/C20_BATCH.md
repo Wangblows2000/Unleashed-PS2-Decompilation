@@ -113,6 +113,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 2f5813e39 | hw-tex2 e00192053: 16-bit texture coordinates where a scene nears the vertex buffer's end (read by a666; one-pass ta_pack PASS) | not estimated, fewer cut scenes | link, emulator, console, ms |
 | 1d7b39598 | hw-tex2 3dc5d5169: strm_shut leaves 10 chunks; alpha table of a joined batch (read by a666) | 0, fix of 3da19702d | link, emulator, console |
 | 8bbf0bdeb | hw-tex2 b3471a472: 16-bit coordinates only where the scene needs them (read by a666) | less than e00192053 alone costs | link, emulator, console, ms |
+| f2974add9 | hw-repack 14be4eb66: coldfit.py --loads for the morning's cold order (tool) | with the order: page-ins 16.25 -> 5.72 in the sum of four stages per 100 ms step (replay) | disc |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
