@@ -1,0 +1,39 @@
+# hw-c20: what the batch holds, and what comes out first
+
+Base: hw-c19 7078e820a (the disc of 2026-12-25, c19x). One merge per patch: `git revert -m 1 MERGE` takes it out again (of one branch
+the newest merge first). ms = the authors' estimates for an update, none measured in the game. "Host" = compared with the original or
+the old code on the host. **No merge below has been linked, run in an emulator or on a console as part of this batch.** Every one
+compiles for the SH-4 unless marked. Delete this file when the batch is through.
+
+| merge | patch | expected ms | not tested, beyond the above |
+|---|---|---|---|
+| dbecda2af | GS range test of skinned batches, two vertices at a time (plain commit: `git revert`) | 0.1 | - |
+| e96745b97 | hw-tex2 633f6d1fc: a texture packet known by a mark in itself; view of a texture in one step; the 8 KiB table is gone | not stated | game: "known packets differ 0" is the condition |
+| 7effdaa0d | hw-prep4 a555620fa: matrix wrappers, GS / VIF packets of known length as natives | 0.3-0.9 | a clean DR + EGB is the condition |
+| f5f5e990d | hw-sys3 d9bcac991: Holly interrupts, uptime clock and PVR DMA without KOS detours; pad frames at the game's read; sound thread idle loops | not stated | interrupts and DMA on a console |
+| 4541c5ee9 | hw-opb2 8cda89145: a near batch takes only itself out of the far entries | not stated | - |
+| f15cdd336 | order list names of dc_strip.o (in c19x) | 0 | - |
+| 146ec0774 | hw-sys3 c65aaa63d: a motor command wakes the pad thread. Belongs to f5f5e990d | 0 | console |
+| 423efd356 | hw-order2 1fdd95e9a: new order list, coldsplit.py leaves out renumbered statics | I-misses -13 % (replay) | the list with this batch's sizes |
+| 9ae437023 | hw-critick2 0193245ab: SNDFI thread reads only notes, voices, flags in use. Replaces two loops of f5f5e990d: revert this one first | not stated | host run of the merge with hw-sys3 was stopped |
+| 9751a0714 | hw-solver 8ca0c013e: Havok's constraint solver as one native | not stated | works only in 0x1E and 0x12 of the profiled windows: run both |
+| bf5a21754 | hw-opb2 646d99c0d: HUD channel evaluation asks 0028B990 only for the channels it changes | not stated | host test not rerun after the merge with 0349b4445 |
+| d022a2b59, e0b29b27e | ledger text; tests only | 0 | - |
+| c9fa8c99d | hw-skinenv bf63a3088: Chip, brht_m as skinned strips with an environment map | 0.7 while Chip is on screen | stripbench; look at Chip's texture in the tutorial |
+| 7dbf1c1e7 | hw-tex2 f930c5786: a texture and its CLUT wake in one step | not stated | - |
+| e3e272124 | hw-prep4 ea997857b: material cache lines asked for early | 0.05-0.1 | - |
+| 95278c59f | hw-prep4 c1b4e2853: point, translate, scale kernels | 0.05-0.1 | - |
+| 231644152 | hw-prep4 29f2edf43: mesh set culling | 0.15-0.3 | - |
+| 7f3e8fb86 | hw-prep4 d647013d2: displayer prefetch | 0.05 at most | - |
+| c0beb558e | hw-sys3 7eff136e4: GS state kept when only the texture changed | 0.4-0.6 | joined by hand with hw-tex2's tex_view; tests/pvr/state_eq.py is written for the code before that |
+
+## If a run is red: what comes out first
+Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
+
+1. Hang, no boot, black screen, lost interrupts, pad dead: 9ae437023, 146ec0774, f5f5e990d.
+2. Wrong or missing textures, PVR guard, "known packets differ" > 0: c0beb558e; then 7dbf1c1e7, e96745b97.
+3. Geometry missing, at the wrong place or flickering (DR, EGB): 231644152, 95278c59f, 7f3e8fb86, e3e272124; then 7effdaa0d. Only skinned models or Chip: c9fa8c99d, dbecda2af. Only near the camera: 4541c5ee9.
+4. Fall, contact or progress wrong (first in 0x1E, 0x12): 9751a0714. The other game natives of this batch do not touch physics.
+5. HUD numbers or animation: bf5a21754. Sound: 9ae437023.
+6. FAULT without a pattern: 7effdaa0d and what follows of hw-prep4, then 9751a0714, then f5f5e990d.
+7. Link: `_end` over the limit or items behind the list: a new list (ad613984273316100), nothing comes out.
