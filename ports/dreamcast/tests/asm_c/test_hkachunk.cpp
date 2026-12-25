@@ -38,11 +38,11 @@ static u32 fb(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static u32 lg[2][4096], nl[2], pass_, decodes[2];
 static void L(u32 v) { if (nl[pass_] < 4096) lg[pass_][nl[pass_]++] = v; else abort(); }
 extern "C" {
-static u32 v_frames(FA) { return M32(a0 + 0x20); }
+u32 func_0053F600(FA) { return M32(a0 + 0x20); }
 static u32 v_grow(FA) { abort(); }
 static u32 v_empty(FA) { return 0x20; }
 static void *target(u32 a) {
-    if (a == 0x0053F600u) return (void *)v_frames;
+    if (a == 0x0053F600u || a == (u32)(uintptr_t)func_0053F600) return (void *)func_0053F600;
     if (a == 0x00F0011Cu) return (void *)v_grow;
     if (a == 0x00F00120u) return (void *)v_empty;
     printf("test_hkachunk: computed call to %08x\n", a); abort();
@@ -91,7 +91,7 @@ int main(void) {
     for (u32 k = 1; k <= 20; k++) M32(0x00819390u + 4 * k) = fb(1.0f / (f32)((1u << k) - 1));
     M32(0x00872F58u) = ALLOC; M32(0x00872F68u) = ALLOC + 0x40;
     M32(ALLOC) = 0x00F00100u; M32(0x00872C7Cu) = 0x00B00000u; M32(0x00872C80u) = 0x00100000u;
-    M32(0x00F0001Cu) = 0x0053F600u; M32(0x00F0011Cu) = 0x00F0011Cu; M32(0x00F00120u) = 0x00F00120u;
+    M32(0x00F0001Cu) = (u32)(uintptr_t)func_0053F600;   /* as the build patches it */ M32(0x00F0011Cu) = 0x00F0011Cu; M32(0x00F00120u) = 0x00F00120u;
     dc_vu0_vf[0][3] = 1.0f;
     for (u32 i = 0; i < 4; i++) load(i, 0);
     f32 t[4] = { 0 }; long bad = 0, n = 0, evs[4] = { 0 };
