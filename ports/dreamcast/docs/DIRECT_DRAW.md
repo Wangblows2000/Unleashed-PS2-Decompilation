@@ -52,6 +52,13 @@ searched anew -1.3 to -1.6 (Dragon Road), before the queue's own code. 2D, effec
 
 So the GS state part alone stays below 1 ms even if perfect; the parts pay only together.
 
+**State of hw-tight (2026-12-25, branch from hw-c19 2cdfc4890; WIP)**
+1. Done, unbuilt: blkpack.cc / blocks.py `--few` (the plugin has not been compiled since the change: only the Deck has GCC's plugin headers); 11 native files at -Os (compiled, not run). Not in hw-c19.
+2. Next: `blocks.py --open` list of blocks.txt's names and those that ran (3,293) -> Deck build -> `--few 0.25` with the five windows of ~/order-traces/fr (`sym.elf:PREFIX`) -> build -> blkcheck.py, names it does not prove off the list.
+3. Then one trace run of that build (Dragon Road, Egg Base), function order searched anew (`reorder.sh TAG`), one `ab.py` pair: bit-equal vertices, busy time.
+4. Expected on a console: blocks -1.1 / -0.3 ms over hw-pgo2, -Os up to -1.4 / -1.3, the new order on top. The two overlap: do not add them.
+5. Closed: hand-made cold splits, the plugin does them block by block; packing small functions without the 32-byte steps, about ten lines of ~450.
+
 **What is left of "VU1 native kernels, glue, clip"** (hw-glue, disc c18r = 4d71268cc, 150 updates each, x 1.14; c18r counts and checks: 0.43 / 0.48 ms of the program lookup are its test hash and are taken off, its other counters not)
 
 | ms an update | Egg Base | CHNn | per update |
