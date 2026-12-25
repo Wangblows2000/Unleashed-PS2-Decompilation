@@ -254,9 +254,10 @@ static uint32_t sys_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t 
         }
     }
     case 0x64: case 0x68: {   /* FlushCache(mode) / iFlushCache */
-        /* 0 writeback dcache; 1 invalidate dcache (EE: writeback+invalidate -> purge); 2 invalidate icache;
-         * 3 both. Icache: all game code is AOT-translated and never changes at run time, nothing to do. */
-        if (a0 == 0 || a0 == 1 || a0 == 3) dc_dcache_purge_all();   /* 0: write back = purge (see DisableCache) */
+        /* 0 writeback dcache; 1 invalidate dcache; 2 invalidate icache; 3 both. Nothing to do: the EE's DMAC, SIF and IPU
+         * are CPU code here and read through the same cache (the 0x2/0x3 "uncached" views are cached and share its index);
+         * real DMA writes back or purges its own range (dc_dma_wback in submit, dc_dma_purge in dc_disc.c). A purge emptied
+         * the whole 16 KiB twice an update. Icache: game code is AOT-translated and never changes at run time. */
         return 0;
     }
     case 0x66: case 0x6A:  /* CpuConfig / iCpuConfig(op): dual-issue / icache / dcache enable: DC fixed. Returns
