@@ -55,7 +55,8 @@ static u64 rs = 0x9E3779B97F4A7C15ull;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
 static f32 rf(f32 m) { const u32 r = rnd() % 64; return r == 0 ? 0.0f : r == 1 ? -0.0f : r == 2 ? m : r == 3 ? 1e-20f * m : ((int)(rnd() % 2000001) - 1000000) * 1e-6f * m; }
 static f32 rp(f32 m) { return fabsf(rf(m)); }
-static u32 sp; static long types[32];
+static u32 sp, still; static long types[32];
+static f32 rr(void) { return still ? 0.0f : rf(4); }   /* a row's rest velocity; still: nothing moves, friction 0 / 0 */
 static void w(f32 f) { MF(sp) = f; sp += 4; }
 static void row3(f32 m, f32 last) { w(rf(m)); w(rf(m)); w(rf(m)); w(last); }
 static void head(int t) { *(unsigned char *)PT(sp) = t; types[t]++; }
@@ -71,22 +72,22 @@ static int one_schema(int t, int nb) {   /* returns the element words it takes *
     case 1: pair(1, nb); return 0;
     case 2: head(2); i = 16 * (1 + rnd() % 3); M32(sp + 4) = i; for (int j = 8; j < i; j += 4) M32(sp + j) = rnd(); sp += i; return 0;
     case 3: head(3); M32(sp + 4) = rnd(); sp += 16; return 0;
-    case 5: case 0xF: case 0x10: case 0x11: case 0x12: row(t, 1, rf(4)); row3(1, rp(k)); row3(1, rp(8)); return 1;
-    case 6: row(t, 1, rf(4)); row3(1, rp(k)); row3(1, rf(1)); w(rp(1)); w(rp(1)); w(rf(1)); w(rf(1)); return 1;
-    case 7: { row(t, 1, rf(4)); row3(1, rf(1)); row3(1, rf(1)); f32 a = rf(3), b = rf(3); w(a > b ? a : b); w(a > b ? b : a); w(0); w(0); return 1; }
-    case 8: row(t, 1, rf(4)); row3(1, rf(1)); row3(1, rp(1)); sp -= 0; w(rp(1)); w(0); w(0); w(0); return 2;
-    case 9: row(t, 1, rf(4)); row3(1, rf(1)); row3(1, rp(1)); w(rp(2)); w(-rp(2)); w(rf(1)); w(rp(1)); w(rp(1)); w(0); w(0); w(0); return 3;
-    case 0xA: row(t, 1, rf(4)); row3(1, rf(1)); row3(1, rf(1)); row3(1, rf(1)); return 1;
-    case 0xB: row(t, 1, rp(k)); row3(1, rf(4)); return 1;
-    case 0xC: { row(t, 1, rp(k)); row3(1, rf(4)); f32 a = rf(3), b = rf(3); w(a > b ? a : b); w(a > b ? b : a); w(rp(1)); w(0); return 1; }
-    case 0xD: row(t, 1, rp(k)); row3(1, rf(4)); w(rp(1)); w(0); w(0); w(0); return 2;
-    case 0xE: row(t, 1, rp(k)); row3(1, rf(4)); w(rp(2)); w(-rp(2)); w(rf(1)); w(rp(1)); w(rp(1)); w(0); w(0); w(0); return 3;
+    case 5: case 0xF: case 0x10: case 0x11: case 0x12: row(t, 1, rr()); row3(1, rp(k)); row3(1, rp(8)); return 1;
+    case 6: row(t, 1, rr()); row3(1, rp(k)); row3(1, rf(1)); w(rp(1)); w(rp(1)); w(rf(1)); w(rf(1)); return 1;
+    case 7: { row(t, 1, rr()); row3(1, rf(1)); row3(1, rf(1)); f32 a = rf(3), b = rf(3); w(a > b ? a : b); w(a > b ? b : a); w(0); w(0); return 1; }
+    case 8: row(t, 1, rr()); row3(1, rf(1)); row3(1, rp(1)); sp -= 0; w(rp(1)); w(0); w(0); w(0); return 2;
+    case 9: row(t, 1, rr()); row3(1, rf(1)); row3(1, rp(1)); w(rp(2)); w(-rp(2)); w(rf(1)); w(rp(1)); w(rp(1)); w(0); w(0); w(0); return 3;
+    case 0xA: row(t, 1, rr()); row3(1, rf(1)); row3(1, rf(1)); row3(1, rf(1)); return 1;
+    case 0xB: row(t, 1, rp(k)); row3(1, rr()); return 1;
+    case 0xC: { row(t, 1, rp(k)); row3(1, rr()); f32 a = rf(3), b = rf(3); w(a > b ? a : b); w(a > b ? b : a); w(rp(1)); w(0); return 1; }
+    case 0xD: row(t, 1, rp(k)); row3(1, rr()); w(rp(1)); w(0); w(0); w(0); return 2;
+    case 0xE: row(t, 1, rp(k)); row3(1, rr()); w(rp(2)); w(-rp(2)); w(rf(1)); w(rp(1)); w(rp(1)); w(0); w(0); w(0); return 3;
     case 0x13: case 0x14: case 0x15: {
-        row(t, 1, rf(4)); row3(1, rp(k)); row3(1, rp(k)); row3(1, rf(4)); row3(1, rp(k)); row3(1, rp(k)); w(rf(k / 2)); w(rnd() % 3 ? rp(2) : rp(20)); w(0); w(0);
+        row(t, 1, rr()); row3(1, rp(k)); row3(1, rp(k)); row3(1, rr()); row3(1, rp(k)); row3(1, rp(k)); w(rf(k / 2)); w(still && rnd() % 2 ? 0.0f : rnd() % 3 ? rp(2) : rp(20)); w(0); w(0);
         if (t == 0x13 && rnd() % 2) return 2 + one_schema(rnd() % 2 ? 0x16 : 0x13, nb);
         return t == 0x15 ? 3 : 2;
     }
-    case 0x16: row(t, 1, rf(4)); row3(1, rp(k)); row3(1, rp(k)); row3(1, rf(4)); row3(1, rp(k)); row3(1, rp(k)); row3(1, rp(k)); row3(1, rf(4)); w(rf(k / 2)); w(rnd() % 3 ? rp(2) : rp(20)); w(rf(1)); w(0); return 4;
+    case 0x16: row(t, 1, rr()); row3(1, rp(k)); row3(1, rp(k)); row3(1, rr()); row3(1, rp(k)); row3(1, rp(k)); row3(1, rp(k)); row3(1, rr()); w(rf(k / 2)); w(still && rnd() % 2 ? 0.0f : rnd() % 3 ? rp(2) : rp(20)); w(rf(1)); w(0); return 4;
     case 0x17: { const u32 f = sp; for (int j = 0; j < 8; j++) w(rp(1)); *(unsigned char *)PT(f) = t; types[t]++; pair(1, nb); if (rnd() % 2) { sp -= 16; } return 0; }
     case 0x18: row(t, 2, rf(1)); M32(sp) = rnd() % 2; M32(sp + 4) = M32(sp + 8) = M32(sp + 12) = 0; sp += 16; return 0;
     case 0x1A: case 0x1B: { head(t); i = rnd() % 4; *(uint16_t *)PT(sp + 2) = i; M32(sp + 4) = 32; for (int j = 8; j < 32; j += 4) M32(sp + j) = rnd(); sp += 32; return t == 0x1A ? i : 3 * i; }
@@ -106,14 +107,14 @@ int main(int argc, char **argv) {
     fesetround(FE_TOWARDZERO); long bad = 0, moved = 0;
     for (long it = 0; it < N && bad < 3; it++) {
         if (it & 1) _mm_setcsr(_mm_getcsr() | 0x8040); else _mm_setcsr(_mm_getcsr() & ~0x8040u);   /* denormals as on SH-4 / as IEEE */
-        memset(PT(HEAP), 0, LEN); const int nb = 2 + rnd() % 6;
+        still = rnd() % 16 == 0; memset(PT(HEAP), 0, LEN); const int nb = 2 + rnd() % 6;
         for (int i = 0; i < 0x124; i += 4) MF(INFO + i) = rp(1);
         for (int i = 0; i < 6; i++) { const u32 m = INFO + 0x64 + 28 * i; MF(m) = rp(1); MF(m + 4) = rp(1); MF(m + 8) = rp(1); MF(m + 12) = rp(it & 2 ? 1 : 0.1f); }
-        MF(INFO) = rnd() % 3 ? rp(0.5f) : rp(4); for (int l = 0; l < 4; l++) MF(INFO + 0x10 + 4 * l) = rf(0.5f);
+        MF(INFO) = rnd() % 3 ? rp(0.5f) : rp(4); for (int l = 0; l < 4; l++) MF(INFO + 0x10 + 4 * l) = still ? 0.0f : rf(0.5f);
         const int n = rnd() % 20 ? 1 + rnd() % 4 : -(int)(rnd() % 2); M32(INFO + 0x114) = n; M32(INFO + 0x118) = rnd() % 10 ? 1 + rnd() % 4 : 0;
         if (only >= 0) M32(INFO + 0x114) = M32(INFO + 0x118) = 1;
         for (int i = 0; i < nb; i++) {
-            const u32 a = ACC + 0x80 * i; for (int j = 0; j < 0x80; j += 4) MF(a + j) = rf(rnd() % 4 ? 2 : 0.01f);
+            const u32 a = ACC + 0x80 * i; for (int j = 0; j < 0x80; j += 4) MF(a + j) = still && j < 0x30 ? 0.0f : rf(rnd() % 4 ? 2 : 0.01f);
             *(unsigned char *)PT(a) = rnd() % 3; M32(a + 4) = rnd() % 5; if (rnd() % 200 == 0) MF(a + 0x10 + 4 * (rnd() % 7)) = rnd() % 2 ? 2e6f : -3e6f;
             if (rnd() % 8 == 0) for (int j = 0x30; j < 0x40; j += 4) M32(a + j) = 0;
         }
