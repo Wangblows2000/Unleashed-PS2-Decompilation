@@ -102,6 +102,10 @@ uint32_t __wrap_func_00543FF0(HS_ARGS) {
     for (uint32_t s2 = 0; s2 < 2; s2++) {
         for (int32_t s7 = 0; s7 < (int32_t)HS_W(s5 + 0x14); s7++) {
             const uint32_t s1 = HS_W(HS_W(s5 + 0x10) + ((uint32_t)s7 << 2));
+            if (s7 + 2 < (int32_t)HS_W(s5 + 0x14)) {   /* most controls have no weight: two lines read of each, out of the cache */
+                __builtin_prefetch((const void *)(uintptr_t)HS_W(HS_W(s5 + 0x10) + ((uint32_t)s7 << 2) + 8));
+                __builtin_prefetch((const void *)(uintptr_t)(HS_W(HS_W(s5 + 0x10) + ((uint32_t)s7 << 2) + 4) + 0x20));
+            }
             if (HS_F(s1 + 0xC) * HS_F(s1 + 0x2C) < 0x1p-23f) continue;   /* 0x34000000 */
             const uint32_t s6 = HS_W(s1 + 0x1C);
             if (!s6) continue;
