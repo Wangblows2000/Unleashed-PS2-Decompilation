@@ -112,6 +112,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | ebcf66692 | hw-solver c3e8c0f94: natives hull step 0x61AB00, support vertex 0x61A8C0 (read by ac11); its 0x631CE0 / 0x592BF0 left out, both were there | -0.25 PTR, -0.15 EUC, -0.05 SEA / MYK (estimate, with the two left out) | link, game, ms |
 | 2f5813e39 | hw-tex2 e00192053: 16-bit texture coordinates where a scene nears the vertex buffer's end (read by a666; one-pass ta_pack PASS) | not estimated, fewer cut scenes | link, emulator, console, ms |
 | 1d7b39598 | hw-tex2 3dc5d5169: strm_shut leaves 10 chunks; alpha table of a joined batch (read by a666) | 0, fix of 3da19702d | link, emulator, console |
+| 8bbf0bdeb | hw-tex2 b3471a472: 16-bit coordinates only where the scene needs them (read by a666) | less than e00192053 alone costs | link, emulator, console, ms |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
