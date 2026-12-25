@@ -116,6 +116,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | f2974add9 | hw-repack 14be4eb66: coldfit.py --loads for the morning's cold order (tool) | with the order: page-ins 16.25 -> 5.72 in the sum of four stages per 100 ms step (replay) | disc |
 | 58ad601e8 | hw-coll 05d370583 + 8ca135be2: turns by a matrix, motion state, triangle corners, list search (read by ac11) | -0.05 day, -0.1 PTR (estimate) | link, game, ms, negative controls |
 | 74bc9d1eb | hw-abi2 41713702c: bench disc only, last row MYKr drives the Apotos route over the place of the hang (read by ac11) | 0, sweep a minute longer | disc, run |
+| b3eca19d1 | hw-solver 9b1cd5d3a: motion step after the solver 0x5D66B0 native, 0x5D46C0 moved to its own file, one body for both (read by ac11) | -0.05 PTR, -0.03 EUC (estimate) | link, game, ms, test_gamefast after the move; suspect if bodies move oddly |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
