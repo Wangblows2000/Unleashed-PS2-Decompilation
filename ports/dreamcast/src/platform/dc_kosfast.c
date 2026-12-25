@@ -20,6 +20,7 @@ static void run(const asic_evt_handler_entry_t *e, uint32_t m, uint32_t code) { 
 /* KOS reads and acknowledges the three status registers at every interrupt and tests 32 bits of each one that is not 0. Here the
  * other two are read when SB_ISTNRM says that they hold something, or holds nothing itself: whatever a summary bit might miss is
  * still pending then, so the interrupt comes again at once with nothing in SB_ISTNRM, and all three are read. */
+uint32_t dc_holly_err;               /* every SB_ISTERR bit seen since boot, for the hang report: acknowledged here, most without a handler */
 static void holly_irq(irq_t src, irq_context_t *ctx, void *data) {
     (void)src; (void)ctx;
     const asic_evt_handler_entry_t (*const tab)[32] = data;
@@ -28,7 +29,7 @@ static void holly_irq(irq_t src, irq_context_t *ctx, void *data) {
     if (n) { ISTNRM = n; run(tab[0], n & 0x3FFFFFFFu, 0); }
     if (n && !(n >> 30)) return;
     if ((m = ISTEXT) != 0) { ISTEXT = m; run(tab[1], m, 0x100); }
-    if ((m = ISTERR) != 0) { ISTERR = m; run(tab[2], m, 0x200); }
+    if ((m = ISTERR) != 0) { ISTERR = m; dc_holly_err |= m; run(tab[2], m, 0x200); }
 }
 
 /* ---------------- uptime ---------------- */

@@ -1742,6 +1742,11 @@ nor dual issue.
 - Not covered: F_GEN batches and library-guess batches (gm = 2) keep the C w pass; so do GIF-packet batches (the pass
   would write VU memory before the decision).
 
+### DMA walker: the state asked where it changes (hw-onepath2, 2026-12-25; exact)
+`dma_chain1` took about 75 instructions for a ref tag before its consumer. "Nothing owed" is asked after the consumers that can leave something (a DIRECT longer than its packet, `vif_stream`, `tag1_slow`), VU1 set up
+once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run`; -Os, 0x32C bytes in a slot of 0x3A0. `tests/dma/walk_eq.c` on corpus, dr_n3 and dr_nc: 63 lines identical to ab2626a68's walker
+(no upload calls and no native mesh packets in it).
+
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
   dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
@@ -2204,6 +2209,11 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 - One-bone skinned packets as VIF codes: words 2 and 3 of the uv qword are 1.0. 1 / w is Q times word 2 in a653623f; `nm_skin_codes` wrote 0 there from
   2026-12-22 (depth 0, u v infinite: the part vanished behind anything) until hw-strip3 (nm1_check.py checks it). 4428160b sets that word itself (pc 111):
   it was never affected.
+
+**The usual mesh (hw-onepath2, 2026-12-25; not run yet).** `dc_strip_plain` takes a rigid mesh with vertex colours when no batch is open: `gs_pvr_vu_run`, rows / planes when they changed, a loop for the batches
+plainly inside; `plain_rare` has everything else (first batch drawn, near plane, small, new alpha minimum, depth range, chunk end). 38 lines of code for a mesh against 107 of `strip_run` and its frame (counted in the
+traces of b8999956d); `strip_run`'s entries to the bit, and it goes on from the first batch this one does not do. No state records as in hw-onepath: `build_state` changes three header words when only the
+texture is another, so a record would hold what `cur` has. Check: `tests/pvr/run_eq.sh`, OLD = 9751a0714's sources against these.
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free

@@ -1205,3 +1205,25 @@ State 2026-12-24 24:00 (hw-hot):
   per-site call caches in 0x6220A0 and the CSD lists; gamelink no longer drops 0x1F9590 / 0x1F9600 / 0x1F9670. Host tests test_phys2 / test_phys3 / test_anim / test_csdlists: 0 mismatches. In test_anim
   20 of 26 negative controls ran before the test was cut off or stopped at a control that proved nothing (replaced since), in test_phys2 11 of 27 in the last run; test_phys3 all 20.
 - These single functions give 0.02 - 0.15 ms each; the whole translated rest will not bring 33 ms alone.
+## hw-preplay (2026-12-24, open): code a play runs first is pinned in the last step of the load (0d465cc18 on hw-pins 3aa25e4fd)
+What it does: docs/MEMORY_FIT.md 20.11, comment in `play_watch`, src/mem/dc_cold.c. Gate, set before the runs: load at most +0.3 s, longest update and disc re-reads in play not worse.
+Base dd67fd4b0 (disc `pinb`, PROF=0 with stats, model core flycast-model-keep2, disc speed model on). Load and first 10 updates by the update counter (memtrace.csv, 16.7 ms steps), the longest from the "slow:" lines:
+
+| scene | load | first 10 updates of play | longest update | read from the disc at the play start |
+|---|---|---|---|---|
+| Dragon Road | 11.86 s | 1435 ms | 573 ms | 3 microcode pages, 1 overlay page |
+| 0x4E | 13.70 s | 1351 ms | 910 ms | 3 microcode pages |
+| 0x2A (EGB act 1) | 11.53 s | 634 ms | 773 ms, at its second play start | 3 microcode pages, 1 code page, overlay code 157 ms, all at the second play start |
+
+- Dragon Road and 0x4E ran twice: the second run is the first bit for bit. The same disc again shows no spread; another disc speed (FLYCAST_GDLAT=0) would. One run a scene is enough.
+- 0x2A starts a second play without a new load (field 8291) and reads the microcode again there. Check that the new code covers this way in as well.
+- Page copies by 4 KiB parts (2026-12-25, MEMORY_FIT.md 20.12) are a separate commit, not on `ppre`. Expected in play: copy time to about a third. In the base Dragon Road copies 147 pages in the first 2 s and 4 a second after, 0x4E 180 and 2.2, EGB 195 and 4.3. No run yet.
+- **Not run:** the disc with the change (`ppre` = bedafe713, the same change on dd67fd4b0). Ended 2026-12-24 23:45 for the night's final builds. No merge before its figures.
+- Two commits built one after the other in one Deck tree: with DECK_REF the files carry the commit's time, older than the objects, and make rebuilds nothing. Touch the changed files and compare the hashes of 1ST_READ.BIN.
+## hw-repack (WIP, 2026-12-25): code pages of steady play, order file only
+Steady page-ins are the largest single figure left at mission 105: 6.6-7.2 copies an update (pins in), about 14 ms at the model's 2.06 ms a copy. Everywhere else measured: Dragon Road 0.32 (0.7 ms), 102 0.2, 0x2E 0.
+Cause at 105: code on 43 pages in 40 updates for 25 frames, 16 of the pages with less than 1.7 KB of code that ran. `coldall.py` places what a stage needs in 8 of 10 windows; what runs less often stays spread.
+`tests/mem/coldfit.py` (with coldfit.c) puts everything any logged play runs on common pages and swaps functions until no stage needs more than --keep pages. First try on 11 cache simulator windows, not block logs:
+all code they run is 962 KiB, 16 pages. Pages needed on average: 105 34.8 -> 24.0 (8 of them overlay and VU1), 102 24.5 -> 17, Dragon Road 21.9 -> 17, 0x2E 20.2 -> 19.
+A stage left out gains nothing and loses 1-2 pages (105 left out: 34.8 -> 35.5), so every stage needs a log. No order file is changed yet, nothing replayed, nothing built.
+Next: block logs of all stages (functions per 100 ms), kept with their ELF in MAINSTORAGE dcport/l2all/n1224 (scripts there too); coldfit.py on them; coldreplay.py --storm --stages old against new order, no stage worse; then one build, pairs at 105, 102 and Dragon Road.

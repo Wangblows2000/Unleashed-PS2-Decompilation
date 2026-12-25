@@ -66,6 +66,9 @@ $(B)/obj/adc_pack.o: $(B)/pvrtex_adc.bin
 $(B)/obj/rel/%.o: $(PVRSRC)/%.c
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) -MMD -c $< -o $@
+$(B)/obj/pass/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) -DTA_GAME_PASSES=TA_PASS_MAX -MMD -c $< -o $@
 FLUSH := -DTA_CHUNK_SHIFT=3 -DTA_POOL_ENTRIES=48 -DSCN_MAX=1
 $(B)/obj/flush/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
@@ -136,7 +139,7 @@ $(B)/obj/strm_t.o: $(ROOT)/tests/pvr/pvrtest_strm.c $(ROOT)/tests/pvr/Makefile
 $(B)/obj/strm_quad.o: $(ROOT)/src/platform/dc_quad.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) -MMD -c $< -o $@
-$(B)/pvrtest_strm.elf: $(B)/obj/strm_t.o $(B)/obj/strm_quad.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
+$(B)/pvrtest_strm.elf: $(B)/obj/strm_t.o $(B)/obj/strm_quad.o $(B)/obj/pass/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
 	kos-cc -o $@ $^ -lm -Wl,--wrap=pvr_begin_queued_render
 
 # ---- present rule (pvrtest_disp.c): DISPFB rewritten with the same FBP every frame (front buffer, offscreen + copy)

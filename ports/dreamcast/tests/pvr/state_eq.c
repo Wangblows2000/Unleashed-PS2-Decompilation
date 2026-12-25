@@ -113,7 +113,7 @@ int main(int argc, char **argv) {
         printf("%ld %08x %08x %u %u %u %u %u %u %u %u %d\n", t, x, y, S.promoted, S.pt_op, S.pt_keep, S.hits, S.pal_hit, S.no_tex, tg[0].dstates, dc_gfx_stats.shadow_blob, cur.serial > s0);
     }
 #ifdef HAVE_KB
-    fprintf(stderr, "kept %u of %ld\n", kb_n.hit, ok);
+    fprintf(stderr, "kept %u of %ld\n", rc_s.kt, ok);
 #endif
     return 0;
 }
