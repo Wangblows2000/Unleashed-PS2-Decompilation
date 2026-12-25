@@ -3751,15 +3751,16 @@ __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint
 __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     const dc_tp_t *q = tpq, *const e = q + dc_tp_n;
     dc_tp_t live;
+    const uint32_t reads = cur.reads;                /* (a build under way may have set it: the kept ones read nothing) */
     dc_tp_n = 0; gs_pvr_vu_fgen = 0;
-    tp_get(&live);
+    tp_get(&live); cur.reads = 0;
     do {
         tp_set(q);
         prim_reset();                                /* its tag's PRIM */
         dc_strip_go(q);
         if (dc_vu1_ta_sopen) vu_close();
     } while (++q != e);
-    tp_set(&live);
+    tp_set(&live); cur.reads = reads;
 }
 /* The batch such a run left open ends (dc_vu1_ta.h gs_pvr_vu_end), no new depth sample in it; else dc_vu1_ta_close */
 __attribute__((noinline)) static void vu_close(void) {

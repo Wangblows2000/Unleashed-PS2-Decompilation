@@ -305,7 +305,7 @@ static int pk_chk(const uint32_t *q, const rset_t *S1) {   /* a known packet com
  * was done here, 0: not an upload packet, nothing done. */
 uint32_t gs_pvr_upl_run(const uint32_t *q) {
     if (q[0] - 0x10000005u > 1 || (q[3] ^ q[0]) != 0x41000000u || gif.left) return 0;
-    VU_SCLOSE1();                        /* (a known set: bookkeeping, no memory a kept mesh reads) */
+    VU_SCLOSE1();                        /* (a known set: bookkeeping.  An upload that leaves frees its VRAM under its views' last frame, this one for a kept mesh's: vfree puts it off) */
     const uint32_t uid = q[1], s = uid & 255;
     rset_t *const S1 = &rs[s];
     if (uid && s < RS_N && S1->uid == uid && !(dtm_chg | dtm_any)) {   /* known: its first address is read */
