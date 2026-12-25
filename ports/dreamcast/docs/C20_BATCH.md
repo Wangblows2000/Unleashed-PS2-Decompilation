@@ -38,6 +38,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 5afa97a40 | hw-onepath2 09f72b6c2: usual mesh in a strip function of its own (read by a666; out together with 8d1a3f0c7) | -0.7 DR, -0.8 EGB, -1.5 0x3C (estimate) | tests/pvr/run_eq.sh, any disc, ms |
 | 23b61f64a | hw-onepath2 f0e0bb047: PRMODE / PRMODECONT / FOGCOL sent again end in the table (read by ac11) | -0.15 DR (estimate) | any disc, ms |
 | e70139977 | hw-onepath2 d84370666: mesh packet straight from the chain (read by ac11) | -0.1 DR (estimate) | any disc, ms |
+| 5cd1008e5 | hw-onepath2 2c267c59c: chain walk (read by ac11; host walk_eq identical) | -0.15 to -0.2 DR (estimate) | upload calls and native mesh packets in the host test, any disc, ms |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
