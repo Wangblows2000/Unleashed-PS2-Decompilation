@@ -30,6 +30,8 @@ Flycast milliseconds are therefore good only for regression checks and for relat
 
 ## Budget per update on hardware (33.3 ms)
 
+First targets of 2026-12-21; what each stage really costs: last section of this file.
+
 | Part | Budget |
 |---|---|
 | CPU game update (logic, Havok, animation, VU1 replacement) | ≤ 20 ms |
@@ -156,6 +158,7 @@ fixed +12 ms (4.9 %) | old x 1.14 (5.3 %, 4 % low on average). The shares of the
 
 **Ranking of table-c18.txt:** all figures + 4 % (sums DR 68, EGB 79, CHNn 70, M60 53, TUT 50). With each variant above in place of the uniform factor the first seven groups keep their order (strips, GS state / TA lists, game other, draw prep, physics, VU1 kernels, DMA chain);
 only the 8th and 9th (animation, KOS / interrupts) change places with I x 1.85. No group moves by more than 1 ms.
+The budget at the end of this file uses x 1.22.
 
 **Error:** one photo is one second, played by hand, not paired: single photos -6 to +4 % after the fit; the factor 1.19 +-0.03 (2 standard errors of 7 photos), +-0.05 with the scene match. Clock to update number is good to about 4 updates; shifting the window by up to a second moves the model by 0-3 ms, at Arid Sands GO by up to 8.
 **To settle which group:** a console timing of its own (a loop of RAM line fills, one of cached FPU code, one of cached integer code, each against the model); more play photos will not do it.
@@ -218,18 +221,60 @@ Bench disc, read off the photos (U avg / worst ms per update; P, D, C = ms per s
 - Dragon Road is 16 to 39 % slower than the cost model's 187 ms.
 - Sideways repeat: each copy is 1.25 x the one before = 640 / 512: the 512 wide back buffer read back from its own capture. Same buffer mix-up as a0ecf67f1 (hw-upload2); to be proved.
 
-## Budget, 2026-12-24 (estimates, about +-10 %; model fitted to console photos of 12-22, not a console measurement)
+## Budget, 2026-12-24 23:50: what keeps each stage above 33 ms, and what could close it
 
-ms an update, frame skip off:
+**Answer:** the streams now open bring the tutorial to 36-39 ms, Cool Edge to 39-43, Windmill Isle to 42-46, Dragon Road, Eggmanland, Adabat and night 0x3C to 48-55. The structural list below then reaches 33 ms in the
+tutorial (middle estimate) and in Cool Edge (best case); Windmill Isle and 0x3C stop at 34 in the best case. Dragon Road, Eggmanland and Adabat end near 42-46 (best case 36-41), Rooftop Run 50, Arid Sands 58, mission 60 66.
+Code work alone does not get there: at the cost per mesh and vertex the streams leave, about 40 % of today's Dragon Road picture fits beside the fixed part.
 
-| | Dragon Road | Eggmanland | Chun-nan | night fight | tutorial |
+All ms: cache model x 1.22 (console factor +- 0.03), frame skip off, test checks and profiler taken off, no console measurement. Full table with every group's split per stage: MAINSTORAGE dcport/runs/hw-top/table-c19.txt.
+- DR, EGB, 0x3C, m60, TUT: build of hw-order2 on b8999956d, OLD code order, PROF=1 NOSTATS=1. Three whole updates each, so +- 10 % and one moment of play. m60 is a heavy moment (table-c18's m60 window read 54).
+- Stages with \*: disc f8850b7ef (older), 24-32 updates of the bench play; Arid Sands and Rooftop Run right after GO. Their "now" has the drawing reduced to the newer build's cost by the fit below; the group rows are as traced.
+- A trap: `updates 4` in these files counts the cut first and last update. Divided by 4 they read 3 to 20 % low; the rows here are scaled to the whole updates of the .upd file.
+
+| group | DR | EGB | 0x3C | m60 | TUT | SNW\* | EUC\* | PTR\* | SEA\* | MYK\* | issue + latency / I-miss / D-miss (mean of the first five) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| GS state, TA lists | 14.8 | 14.0 | 12.5 | 21.1 | 6.6 | 7.3 | 12.8 | 10.9 | 14.0 | 9.0 | 7.1 / 3.6 / 3.1 |
+| VU1 strips | 10.7 | 12.9 | 10.2 | 12.5 | 6.6 | 7.4 | 10.7 | 10.3 | 11.4 | 9.7 | 6.1 / 2.8 / 1.6 |
+| game: other | 6.5 | 7.4 | 6.7 | 9.4 | 7.4 | 7.2 | 8.1 | 7.8 | 8.7 | 7.3 | 3.4 / 2.0 / 2.0 |
+| game: physics | 4.1 | 4.6 | 5.1 | 6.9 | 7.5 | 7.6 | 10.8 | 15.5 | 5.5 | 4.6 | 2.9 / 1.7 / 1.0 |
+| game: model draw prep | 6.4 | 6.8 | 5.5 | 10.3 | 5.2 | 4.8 | 6.3 | 6.6 | 7.4 | 6.5 | 3.7 / 1.7 / 1.4 |
+| animation, skinning | 3.7 | 3.5 | 6.0 | 13.0 | 3.1 | 3.2 | 3.5 | 3.6 | 3.3 | 3.3 | 4.6 / 0.3 / 1.0 |
+| KOS, interrupts, libc (EUC, PTR: the VU0 solver) | 2.7 | 2.3 | 2.5 | 4.0 | 2.2 | 2.6 | 8.0 | 12.2 | 3.6 | 3.0 | 1.1 / 0.7 / 0.9 |
+| DMA chain, GIF; VU1 kernels, glue | 4.9 | 5.0 | 6.0 | 7.4 | 2.7 | 4.7 | 9.3 | 9.1 | 9.4 | 6.9 | 2.3 / 1.9 / 1.0 |
+| sound, IOP; HUD | 4.3 | 4.2 | 3.5 | 4.7 | 4.2 | 4.2 | 5.3 | 5.5 | 5.2 | 4.8 | 2.2 / 0.8 / 1.2 |
+| textures; page-ins; memcpy | 4.8 | 2.6 | 3.6 | 4.8 | 2.1 | 1.9 | 5.7 | 6.0 | 3.7 | 2.5 | 1.5 / 1.0 / 1.1 |
+| **sum as traced** | 62.9 | 63.4 | 61.5 | 94.5 | 47.6 | 50.9 | 80.6 | 87.5 | 71.9 | 57.4 | 35.1 / 16.6 / 14.3 |
+
+| per stage | DR | EGB | 0x3C | m60 | TUT | SNW\* | EUC\* | PTR\* | SEA\* | MYK\* |
+|---|---|---|---|---|---|---|---|---|---|---|
+| mesh batches / 1000 vertices | 109 / 18 | 130 / 25 | 184 / 13 | 201 / 28 | 50 / 9 | 39 / 18 | 145 / 13 | 102 / 16 | 99 / 16 | 73 / 15 |
+| **now** (gap to 33.3) | 63 (30) | 63 (30) | 62 (28) | 95 (61) | 48 (14) | 51 (18) | 74 (41) | 83 (49) | 65 (31) | 55 (22) |
+| fixed: game, physics, sound, system, page-ins | 20 | 20 | 21 | 31 | 23 | 23 | 36 | 46 | 25 | 21 |
+| empty picture: that + 9 for 2D, HUD, lists | 29 | 29 | 30 | 39 | 32 | 32 | 45 | 55 | 34 | 30 |
+| after hw-c19's order, hw-hot, hw-proxy | 59 | 59 | 59 | 92 | 44 | 47 | 70 | 78 | 61 | 51 |
+| after every open stream | 49-54 | 49-54 | 48-53 | 77-85 | 36-39 | 39-43 | 59-64 | 68-73 | 50-55 | 42-46 |
+| after the list below: middle (best) | 44 (38) | 42 (36) | 41 (34) | 66 (56) | 33 (30) | 36 (32) | 50 (44) | 58 (52) | 46 (41) | 38 (34) |
+
+- **Cost of drawing** (fit over the five new windows, 3 terms on 5 points, so rough): 8.6 ms with no mesh + 0.11 ms a mesh batch + 1.0 us a vertex. The 1.0 is everything that grows with vertices, skins and set-up included; the vertex loops alone are 0.4-0.75 us.
+- **An empty picture costs 29-30 ms in the best stages.** After the streams about 23 in Dragon Road: 10 ms are left for all meshes and vertices, which cost 34 now.
+- **Streams used:** in hw-c19, not in the traces: code order 1.6-2.5 (I-misses -7 to -12 %, tutorial and the \* stages taken as -11), hw-hot 1.0-1.5, hw-proxy 0.8-1.1 by day. Open or not measured: hw-pgo2 1.2-1.8 (needs a newly searched
+  order), hw-tight 0.3-0.9 (its own replay; not the 1.5-2.8 hoped for), hw-critick 1.1, hw-setup 0.4-3.1 by mesh count (merged at 7078e820a), hw-sys3 0.4-1.0, hw-sweep 0.2-0.4 by day. My guesses from the functions they touch: hw-opb2 0.2-1.4 (m60 up to 3.1), hw-tex2 0.1-1.1,
+  hw-prep4 0.3-0.9, hw-skin2 0.1-0.9 (m60 up to 2.2). Three of them chase the same I-misses: expect the lower half.
+
+**What could close the rest, by ms per day of work.** Estimates; 2, 3 and 4 overlap, the table takes 10 % off.
+
+| | change | ms | days | risk | what the user sees |
 |---|---|---|---|---|---|
-| busy now | 68.5 | 75.0 | 64.4 | ~91 | 48 |
-| after all pending streams | 61 | 63 | 58 | ~84 | 43 |
-| plus shorter draw distance (80 + 0.8 r), no particles | ~56 | ~54 | - | - | - |
+| 1 | **Havok's contact solver native.** The VU0 program `vu0c_aba2c459`, 0x5B3F70 (runs with it) and about 78 calls of `__movmem_i4_odd` for each run (caller not looked up): 9.7 ms at Arid Sands (385 runs an update), 5.3 at Rooftop Run (208), right after GO; 0 in the other windows. The copies alone are 2.2 / 1.2 | PTR 4.5-7, EUC 2.5-4, others 0 | 1.5-2 | low: bit-equal host test. First trace again with the VU0 flag fixes, the run count may change | nothing |
+| 2 | **A quarter fewer vertices at build time**: the .sno converter collapses edges whose error stays under a pixel at play distance, vertex colours included; no RAM, no per-stage list | 25 % fewer: DR 2-4.5, EGB 3-6, m60 3.5-7, SNW 2-4, others 1-4 | 0.5 to count, then 3 | medium: seams between pieces, share that can go not counted | next to nothing; slightly plainer curves and baked light close up |
+| 3 | **Far enemies skinned every second update**, kept vertices moved with the body; simpler enemy models by 2 | m60 2-4, 0x3C 0.5-1, day 0 | 1.5 | low; RAM for the kept vertices | distant enemies move at 15 steps a second |
+| 4 | **Fewer mesh batches: textures of one object on a common sheet**, so its materials draw as one batch (hw-join2 joins equal state only and finds 0-0.7) | 0.11 a batch; a third fewer: DR 4, EGB 5, 0x3C 7, m60 7, EUC 5, others 1.5-3.5 | 0.5 to count, then 5 | high: repeating textures cannot go on a sheet; 10 % fewer may be all | slightly softer textures at sheet edges |
+| 5 | **One short draw path for the usual mesh** (branch hw-onepath): records made at build time, alpha-table meshes taken too | DR / EGB / 0x3C about 1-2.5 after hw-setup; ceiling 3.7-4.2 | 4 | medium; it stopped at 188 code lines and 74.5 % hits | nothing |
+| 6 | **Game parts every second update where nothing reads them in between** (effects off screen, far gimmicks) | 0.5-1.5 | 3 | high: random state, replays, triggers; the group is flat (exact savings 0.5-0.9) | nothing if right |
 
-- About 25 ms in Dragon Road and Eggmanland is not drawing (game logic, physics, HUD, sound, system, paging). Those groups were searched
-  and closed as flat tails (docs/PERF_LEDGER.md: hw-snd3, hw-prep3; hw-other: 743-779 functions, the top 15 are 2-3 ms).
-- No list of known cuts reaches 33 ms in Dragon Road or Eggmanland. The tutorial is the only scene of the five within reach.
-- hw-wait removes 16-18 ms of waiting in the model on top of this table; the console's own waits were 6-18 ms an update (bench 15a).
-- Next check: console photos of the first bench disc with hw-wait.
+**Closed, not to be tried again:** two CPU passes over a group of meshes (states, then strips): replay says 0.3-1.6 ms, the strip side alone does not fit the cache (docs/DIRECT_DRAW.md). Prepared packets for static parts
+without the walk, parse and glue: 2.3-3.5 at the very best; only as part of 5. Occlusion at run time: +0.3 to +0.5. Pose at half rate: poses cost 0.4 ms by day, 1.7-2.7 at night; the skins are the cost, so 3.
+
+**Order for tomorrow:** (a) one trace of hw-c19 at all ten places, 24 whole updates, to replace this table; (b) 1; (c) the two half-day counts for 2 and 4 before any code; (d) the open streams one by one, then a new code order over all of them; (e) 3.
+**If 33 ms stays the line for Dragon Road, Eggmanland, Adabat, Rooftop Run, Arid Sands and heavy night fights, the rest must come from drawing less:** objects, particles or the parked draw distance (80 + 0.8 r: about -3 to -4 ms in DR / EGB). That is the user's choice.
