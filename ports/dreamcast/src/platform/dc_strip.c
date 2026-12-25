@@ -771,7 +771,9 @@ uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
 }
 
 /* dc_strip_run for nearly every mesh (rigid, vertex colours, one layer; no batch open): gs_pvr_vu_run's state, a loop for the batches that are plainly inside, everything
- * else in plain_rare.  strip_run's result to the bit; what only that one does ends the run, and it goes on from there (dc_vu1.c dc_nnmesh_run) */
+ * else in plain_rare.  strip_run's result to the bit; what only that one does ends the run, and it goes on from there (dc_vu1.c dc_nnmesh_run).
+ * The constants hold for the run: the depth step (k->zf) and dc_vu1n_fb_gen change only where a batch opens. VF16, VI6 and VI7 are not left as ran() leaves them:
+ * the caller asks dc_vu1_noted != 0 */
 typedef struct { uint32_t *d, *dend; int32_t fr; uint32_t ne, nv, nd, ncut, lu, lb, am; } plain_t;    /* d NULL: no batch open yet; the rest as in strip_run */
 #pragma GCC push_options
 #pragma GCC optimize("Os")
@@ -838,7 +840,6 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
     }
     L->d = d;
     if (nf) S.nfe = L->ne;
-    if (S.tgen != dc_vu1n_fb_gen) { consts(k); dc_strip_xm(S.M); }
     return 2 - near;
 }
 /* h's batches; *pp: its first record, then that of the first batch not done; top: strip_run's.  Returns the batches done */
