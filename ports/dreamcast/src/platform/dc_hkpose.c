@@ -29,8 +29,13 @@ void mips_trap_insn(const char *insn, const char *fn);
 /* a virtual call with an own frame for the callee's stack arguments */
 static __attribute__((noinline)) uint32_t hp_vcall(hp_ic_t *ic, uint32_t fn, uint32_t a0, uint32_t a1, uint32_t a2, float f12) {
     uint32_t fr[4] __attribute__((aligned(16)));
-    const uint32_t k1 = ic->key; void *f = ic->fn; const uint32_t k2 = ic->key;
-    if (__builtin_expect(k1 != fn || k2 != fn || !fn, 0)) f = dc_ic_miss(ic, fn);
+    void *f = (void *)(uintptr_t)fn;
+#ifdef __sh__
+    if (__builtin_expect((int32_t)(fn << 1 | fn) >= 0, 0))   /* else the linked function itself (vtables are patched at build time) */
+#endif
+    {   const uint32_t k1 = ic->key; f = ic->fn; const uint32_t k2 = ic->key;
+        if (__builtin_expect(k1 != fn || k2 != fn || !fn, 0)) f = dc_ic_miss(ic, fn);
+    }
     __asm__ __volatile__("" : : "r"(fr) : "memory");
     dc_mips_argsp = (uint32_t)(uintptr_t)fr;
     return ((hp_fn16)f)(a0, a1, a2, 0, 0, 0, 0, 0, f12, 0, 0, 0, 0, 0, 0, 0);
@@ -125,7 +130,8 @@ uint32_t __wrap_func_00543E90(HP_ARGS) {
     for (int32_t i = 0; i < (int32_t)HP_W(a0 + 0x14); i++) {
         const uint32_t *p = (const uint32_t *)(uintptr_t)(HP_W(a0 + 0x10) + 4 * (uint32_t)i);
         const uint32_t c = p[0], fn = HP_W(HP_W(c) + 0x14);
-        if (__builtin_expect(fn == 0x00542890u, 1)) hp_ctl_step(c, f12, i + 1 < (int32_t)HP_W(a0 + 0x14) ? p[1] : c);
+        /* the vtable word: patched to the linked function at build time, or the PS2 address */
+        if (__builtin_expect(fn == (uint32_t)(uintptr_t)&__wrap_func_00542890 || fn == 0x00542890u, 1)) hp_ctl_step(c, f12, i + 1 < (int32_t)HP_W(a0 + 0x14) ? p[1] : c);
         else hp_vcall(&hp_ic_ctl, fn, c, 0, 0, f12);
     }
     hp_mon(0x0076D290u);

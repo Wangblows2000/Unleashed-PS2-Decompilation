@@ -106,11 +106,13 @@ typedef float __attribute__((may_alias)) hc_f;
 /* func_00540010 for two frames of one kept block; 0 = not done. Tracks: u16 masks at anim+0x54 + +0x3C, bits 0-1 / 2-3 /
  * 4-5 = 2: no translation / rotation / scale; else one bit a component from bit 6 on: sampled (1) or the next constant of
  * anim+0x54 + +0x40. A constant rotation w of +-2 stands for the root of what x, y, z leave. */
+uint32_t func_0053F600(uint32_t);
 static int hc_sample(uint32_t an, uint32_t want, uint32_t out, float time) {
     const uint32_t mon = S32(0x00872F68u), bs = S32(an + 0x24), data = S32(an + 0x54);
     const int32_t a = (int32_t)S32(an + 0x20) - 1;   /* frames: func_0053F600, the vtable's +0x1C */
     const float dur = HC_F(an + 0xC);
-    if (S32(mon + 4) < S32(mon + 0xC) || S32(S32(an) + 0x1C) != 0x0053F600u || a < 0 || dur == 0.0f) return 0;
+    const uint32_t fr = S32(S32(an) + 0x1C);   /* the vtable word: patched to the linked function at build time, or the PS2 address */
+    if (S32(mon + 4) < S32(mon + 0xC) || (fr != (uint32_t)(uintptr_t)&func_0053F600 && fr != 0x0053F600u) || a < 0 || dur == 0.0f) return 0;
     const float x = (float)a * (time / dur);
     if (!(x < 2147483648.0f) || !(x > -2147483648.0f)) return 0;
     uint32_t i = (uint32_t)(int32_t)x;

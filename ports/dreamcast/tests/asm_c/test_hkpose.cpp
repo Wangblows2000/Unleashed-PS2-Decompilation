@@ -50,6 +50,7 @@ static u32 other(FA) { L(0x117); L(a0); L(fb(f12)); return 0; }
 static u32 view(FA) { L(0x118); L(a0); return 0x1234; }
 static void *target(u32 a) {
     switch (a) {
+    default: if (a == (u32)(uintptr_t)__wrap_func_00542890) return (void *)(pass_ ? __wrap_func_00542890 : func_00542890); break;
     case 0x00542890: return (void *)(pass_ ? __wrap_func_00542890 : func_00542890);
     case 0x00F00008: case 0x00F0000C: return (void *)listenn;
     case 0x00F00010: case 0x00F00014: return (void *)listen;
@@ -97,7 +98,7 @@ static void bones(u32 a) {
 }
 static void setup(int kind) {
     for (u32 a = BASE; a < BASE + SIZE; a += 4) M32(a) = 0;
-    M32(BASE + 0x100 + 0x14) = 0x00542890; M32(BASE + 0x120 + 0x14) = 0x00F00100;      /* control vtables */
+    M32(BASE + 0x100 + 0x14) = rnd() % 4 ? (u32)(uintptr_t)__wrap_func_00542890 : 0x00542890; M32(BASE + 0x120 + 0x14) = 0x00F00100;      /* control vtables */
     for (u32 k = 8; k <= 0x14; k += 4) M32(BASE + 0x140 + k) = 0x00F00000 + k;          /* listener's */
     M32(BASE + 0x200 + 0x24) = 0x00F00200;                                              /* view's */
     M32(BASE + 0x180) = BASE + 0x140; M32(BASE + 0x184) = BASE + 0x140; M32(BASE + 0x190) = BASE + 0x180; M32(BASE + 0x194) = BASE + 0x184;
