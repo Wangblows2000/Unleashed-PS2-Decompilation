@@ -573,7 +573,7 @@ static __attribute__((noinline, optimize("Os"))) int nc_init(dc_vu1_t *v) {
     }
     if (!same) for (int i = 0; i < 16; i++) f[9][i] = f[9][i] * f[i < 12 ? 16 : 17][i & 3];
     if (!dc_vu1n_nokick) dc_vu1_xgkick(v, v->vi[1] & 0x3FF);
-    for (int i = 0; i < 12; i++) f[20][i] = 0.0f;
+    for (int i = 0; i < 12; i++) { f[20][i] = 0.0f; __asm__(""); }   /* (kept a loop: a memset call for 48 bytes otherwise) */
     f[20][0] = 0.0f + f[26][0]; f[21][1] = 0.0f + f[26][1]; f[22][2] = f[26][2];
     for (int j = 0; j < 3; j++) f[23][j] = f[27][j];
     f[23][3] = 1.0f;
