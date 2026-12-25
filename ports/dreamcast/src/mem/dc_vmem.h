@@ -108,6 +108,9 @@ const volatile uint32_t *dc_vm_apt(uint32_t va);       /* the word that holds th
                                                         * is not resident: for a repeated look at a few words already read by
                                                         * dc_vm_peek (read the word, the data through P1, the word again); NULL:
                                                         * dc_vm_peek has not read this region yet. Not a use for the clock */
+extern uint32_t dc_vm_snap_ser[];                      /* va's page is out and dc_vm_peek has a snapshot of it: s = dc_vm_snap_set(va), else 0. */
+unsigned dc_vm_snap_set(uint32_t va);                  /* While dc_vm_snap_ser[s - 1] stays what it was (never 0), the page was not back
+                                                        * and not released: what was read of it after both is still its content */
 int dc_vm_peek(uint32_t va, void *dst, uint32_t n);    /* copy [va, va+n) without paging: ANON 64 KiB pages that are resident
                                                         * (read through P1: not a use for the clock) or evicted with a snapshot
                                                         * of the lines (kept for lines read here while resident). 0 = copied,

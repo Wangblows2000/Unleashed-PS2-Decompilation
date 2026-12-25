@@ -7,7 +7,7 @@
  *   sed -n '/^static void gif_layout/,/^}/p' src/pvr/gs_pvr.c > build-rh/upl_view_gif.inc
  *   cc -O2 -w -no-pie -fno-strict-aliasing -Ibuild-rh -Isrc/pvr -Isrc/platform tests/pvr/upl_view.c -o build-rh/upl_view && build-rh/upl_view [seed] [ops]
  * Planted faults it must catch: tex_view without nz, without khi, without the DT test, with a note for a banded view or for a CLUT outside the set;
- * view_get_new without klo = 0.
+ * view_get_new without klo = 0; a page away whose snapshot keeps its number when the asset is written (snap_new out of mk).
  * Exit 0: all as expected. Run it also with -DCALM=1, -DVIEW_MAX=32 and 64 (view table full), -DGS_PVR_RUN_CHECK=1 (the self-check of
  * gs_pvr_runchk.h must agree with the oracle). */
 #define _GNU_SOURCE
@@ -92,6 +92,9 @@ volatile uint32_t dc_dma_chain_serial;
 int dc_vm_peek(uint32_t a,void*d,uint32_t n){ memcpy(d,(void*)(uintptr_t)a,n); return 0; }
 /* the assets' pages: seen at P1 too (0x88000000); one look in four finds the page away */
 static uint32_t apt_w[2],apt_n; const volatile uint32_t *dc_vm_apt(uint32_t a){ apt_n=apt_n*1103515245u+12345u; const uint32_t r=apt_n>>16; if(!(r&31)) return NULL; apt_w[0]=r&3?(a&~0xFFFFu):0; return apt_w; }
+/* a page away: its snapshot's number, a new one when an asset is written (mk) and now and then; the sets are given to other pages too */
+uint32_t dc_vm_snap_ser[8]; static uint32_t snap_c,snap_n; static void snap_new(void){ for(int i=0;i<8;i++) dc_vm_snap_ser[i]=++snap_c; }
+unsigned dc_vm_snap_set(uint32_t a){ snap_n=snap_n*1103515245u+12345u; const uint32_t r=snap_n>>16; if(!(r&63)) snap_new(); return snap_c&&(r&7)?1+(r>>8)%8:0; }
 void *__real_func_005041B0(void*k,int32_t s,void*n){return 0;}
 int dc_gs_pvr_bind_dt_uv(uint32_t,uint32_t,const dc_tex*,float,float); void dc_gs_pvr_unbind(uint32_t);
 #include "upl_view_tex.inc"
@@ -138,7 +141,7 @@ static void mk(int a,int id){   /* content by id: equal ids = equal records in d
   if(k==K_BAND){ R[1]=(pvtx_rec_t){.hhi=id,.hlo=id*31u+9,.usize=by,.kind=PVTX_KNOWN,.aux=T->hlo}; T=&R[0]; X->psm[1]=0;X->rrw[1]=W;X->rrh[1]=H/2;X->off[1]=src[1]=by; nr=2; }
   X->T=*T; X->ntr=nr; uint32_t span=X->off[nr-1]+R[nr-1].usize;
   for(uint32_t i=0;i<nr;i++){X->nl[i]=R[i].usize/16;X->blocks[i]=(R[i].usize+255)/256;}
-  uint8_t *L=X->leaf; memset(L,0,8192); pvn_stub_t *st=(void*)L; pvn_blk_t *B=(void*)(L+16); uint32_t dof=(16+40*nr+31+16)/32*32+16; B->nrec=nr;B->data_off=dof;B->svr_id=id; 
+  uint8_t *L=X->leaf; snap_new(); memset(L,0,8192); pvn_stub_t *st=(void*)L; pvn_blk_t *B=(void*)(L+16); uint32_t dof=(16+40*nr+31+16)/32*32+16; B->nrec=nr;B->data_off=dof;B->svr_id=id; 
   for(uint32_t i=0;i<nr;i++) R[i].off+=dof; memcpy(B+1,R,nr*sizeof*R); memcpy((uint8_t*)(B+1)+nr*sizeof*R,src,nr*4);
   X->T.off=T->off; if(clut)memcpy(L+16+R[0].off,X->cl,X->cn*4); memcpy(L+16+T->off,X->data,T->size);
   st->magic=PVN_MAGIC; st->blk=16; st->span=span; st->check=(uint32_t)pvr_hash(B,16+36*nr); rng=sv; }

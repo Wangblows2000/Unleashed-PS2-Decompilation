@@ -139,7 +139,7 @@ int main(int argc, char **argv) {
             unsigned s = 0; int n = 0;
             while (s < RS_N && rs[s].n) s++;
             if (s == RS_N || !nus) continue;
-            rset_t *S1 = &rs[s];
+            rset_t *S1 = &rs[s]; rs_used[s / 32] |= 1u << s % 32; rs_tick[s] = (uint8_t)park_tick;
             memset(S1, 0, sizeof *S1);
             for (int k = (int)rnd((uint32_t)nus), w = 1 + (int)rnd(RS_T); k < nus && n < w; k++) if (!ub[us[k]].set) { S1->slot[n++] = us[k]; ub[us[k]].set = (uint8_t)(s + 1); }
             if (!n) continue;
@@ -151,7 +151,7 @@ int main(int argc, char **argv) {
             const uint32_t b = rnd(5) * 48, e = b + 1 + rnd(24), g = e + rnd(3) * 5;
             const int c = put(g, g + 1 + rnd(3)), t = put(b, e);
             if (c < 0 || t < 0 || ub[c].b0 != g || ub[c].st != US_LIVE || ub[c].set || c == t) continue;
-            rset_t *S1 = &rs[s];
+            rset_t *S1 = &rs[s]; rs_used[s / 32] |= 1u << s % 32; rs_tick[s] = (uint8_t)park_tick;
             memset(S1, 0, sizeof *S1);
             S1->slot[0] = (uint16_t)c; S1->slot[1] = (uint16_t)t; ub[c].set = ub[t].set = (uint8_t)(s + 1);
             S1->n = 2; S1->stub = rnd(1u << 20); S1->nx = sh[SH_H(S1->stub)]; sh[SH_H(S1->stub)] = (uint8_t)(s + 1);

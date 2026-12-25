@@ -15,7 +15,7 @@ typedef struct {   /* first line: all a known packet and a draw ask; second: the
     uint32_t stub;                             /* the asset's stub: address, = the source of the first transfer */
     uint32_t bb0;                              /* BITBLTBUF high word of the first transfer */
     uint16_t slot[RS_T], lo, hi;               /* the transfers' uploads; all their blocks lie in [lo, hi) */
-    uint8_t n, nz, rsv, mv, xpos, nrec, next, nx; /* transfers (0: free entry), asleep (PD_BIT: see pd); mv: 1 +
+    uint8_t n, nz, sn, mv, xpos, nrec, next, nx; /* transfers (0: free entry), asleep (PD_BIT: see pd); sn: see rs_sv; mv: 1 +
                                                 * the place of the view last drawn with (tex_view), 0: none; xpos: transfers that write
                                                 * TRXPOS (bits); ictx.nrec / .next after the packet; nx: see sh */
     uint32_t check, span; int32_t blk;         /* the stub's contents */
@@ -29,6 +29,7 @@ _Static_assert(sizeof(rset_t) == 64, "rset_t: two cache lines");
 _Static_assert(offsetof(rset_t, check) == 32 && RS_T == 2, "rset_t: first line");
 static rset_t rs[RS_N];
 static uint32_t rs_used[(RS_N + 31) / 32];      /* bit: rs[].n (run_learn: the first free entry; rs_age) */
+static uint32_t rs_sv[RS_N];                    /* rs[].sn: the page of the set's stub was out when the stub was last read (dc_vm_snap_set), this its snapshot's number */
 static uint8_t rs_tick[RS_N];                   /* park_tick of the set's newest sleeper; close together, for rs_age and rs_evict ask all sets */
 static uint8_t uvh[(UPL_MAX + 3) & ~3u] __attribute__((aligned(4)));   /* by slot: VFP_H of the texture data its upload got last (inl_attach; not cleared: ask the upload) */
 #define VFP_H(fp) ((uint8_t)((fp) ^ (fp) >> 8 ^ (fp) >> 16 ^ (fp) >> 24))
