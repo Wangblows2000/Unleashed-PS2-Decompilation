@@ -399,7 +399,8 @@ SAP_AXIS(1, 0xB8, 0, 4)
 SAP_AXIS(2, 0xC4, 2, 6)
 /* one handle's three axes (lists sap+0xAC: indices +8/+0xA, sap+0xB8: +0/+4, sap+0xC4: +2/+6), shared by both natives.
  * Most axes of most updates: both keys stay between their neighbours, none of the four runs would pass an entry, and only
- * the two keys are written (next to each other the two ends see the other's new key). */
+ * the two keys are written (next to each other the two ends see the other's new key). An axis whose max stands before its min (the last box
+ * was inverted) takes the runs: the ends pass each other there. */
 static __attribute__((noinline)) uint32_t sap_move(const uint32_t a0, const uint32_t id, const uint32_t *nk, const uint32_t t0,
                                                    const uint32_t t1, uint32_t v0) {
     const uint32_t hb = S32(a0 + 0xA0);
@@ -408,7 +409,7 @@ static __attribute__((noinline)) uint32_t sap_move(const uint32_t a0, const uint
         const uint32_t base = S32(L), p = base + ((uint32_t)S16(h) << 2), e = base + ((uint32_t)S16(h + (k ? 4 : 2)) << 2);
         const uint32_t nmin = nk[0], nmax = nk[3];
         h -= k ? -2 : 8;
-        if (nmin >= S16(p - 4) && S16(e + 4) >= nmax && (e - 4 == p ? nmin <= nmax : nmax >= S16(e - 4) && S16(p + 4) >= nmin)) {
+        if (e > p && nmin >= S16(p - 4) && S16(e + 4) >= nmax && (e - 4 == p ? nmin <= nmax : nmax >= S16(e - 4) && S16(p + 4) >= nmin)) {
             S16(p) = (uint16_t)nmin; S16(e) = (uint16_t)nmax;
             continue;
         }
