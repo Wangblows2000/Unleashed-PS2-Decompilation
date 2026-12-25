@@ -277,15 +277,16 @@ static void pk_walk(uint32_t tree, uint32_t name, uint32_t *lb, uint32_t *ub) { 
     __real_func_002859A0((uint32_t)(uintptr_t)&o, tree, (uint32_t)(uintptr_t)&k); *ub = o;
     __real_func_00285930((uint32_t)(uintptr_t)&o, tree, (uint32_t)(uintptr_t)&k); *lb = o;
 }
-static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
+/* the reference block of the scene named key (node + 0x14; 0: none) -> *ref, -> 2 found, 1 not in the map, 0 ask the original */
+static uint32_t pk_look(uint32_t m, uint32_t key, uint32_t *ref) {
     const uint32_t tree = m + 0x10u;
     ps.calls++;
-    if (pk_state < 0 || !key || !cm_room(tree)) { ps.skip++; __real_CsdmProject_GetSceneByKey(ret, m, key); return; }
+    if (pk_state < 0 || !key || !cm_room(tree)) { ps.skip++; return 0; }
     if (!pk_state) {
         pk_tag = memalign(32, CSDM_PN * (sizeof *pk_tag + sizeof *pk));
         pk_state = pk_tag ? 1 : -1;
         if (pk_tag) { memset(pk_tag, 0, CSDM_PN * (sizeof *pk_tag + sizeof *pk)); pk = (pk_ent *)(pk_tag + CSDM_PN); }
-        if (!pk) { __real_CsdmProject_GetSceneByKey(ret, m, key); return; }
+        if (!pk) return 0;
     }
     const char *k = (const char *)(uintptr_t)key;
     const uint32_t cnt = RD(tree), set = (((tree * 0x9E3779B1u) ^ (key * 0x85EBCA77u)) >> 27) * CSDM_PW;
@@ -340,17 +341,69 @@ static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
             cf_set(tree); cf_set(lb); cf_set(ub);
         }
     }
+    if (lb == ub) { *ref = 0; return 1; }
+    *ref = RD(lb + 0x14u);
+    return 2;
+}
+static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
+    uint32_t ref;
+    const uint32_t f = pk_look(m, key, &ref);
+    if (!f) { __real_CsdmProject_GetSceneByKey(ret, m, key); return; }
     /* CSDLIB_RCPtrAbs_Construct (ret) and, for a scene found, CsdmRCPtr_Assign (ret, lower + 0x10) onto the new, empty
      * pointer: take the node's reference and count it */
     RD(ret) = 0x00850390u;   /* &D_00850390 */
-    if (lb != ub) {
-        const uint32_t ref = RD(lb + 0x14u);
-        RD(ret + 4u) = ref;
-        if (ref) RD(ref + 8u)++;
-    } else { RD(ret + 4u) = 0; func_00286560(ret, 0); }
+    RD(ret + 4u) = ref;
+    if (f == 1u) func_00286560(ret, 0);
+    else if (ref) RD(ref + 8u)++;
 }
 void __wrap_CsdmProject_GetSceneByKey(uint32_t ret, uint32_t m, uint32_t key) { pk_scene(ret, m, key); }
 void __wrap_func_002843D0(uint32_t ret, uint32_t m, uint32_t key) { pk_scene(ret, m, key); }
+/* ---- the HUD's questions to a scene by name ----
+ * func_002173B0 (hidden?), func_00217440 (motion?), func_002178B0 (stop), func_002191E0 (colour): each makes a counted
+ * pointer with GetSceneByKey, uses its object and drops it. The map's node holds a count of its own, so the pair count + 1,
+ * count - 1 never frees anything: the object is used straight from the node. Bodies: src/gameplay/s174_func_002173B0.cpp,
+ * s60_func_00217440.cpp, s18_func_002178B0.cpp, s20_func_002191E0.cpp. pk_look says 0: the original function. */
+extern int __real_func_002173B0(uint32_t s, uint32_t key);
+extern int __real_func_00217440(uint32_t t, uint32_t key, uint32_t x);
+extern void __real_func_002178B0(uint32_t o, uint32_t key);
+extern void __real_func_002191E0(uint32_t o, uint32_t key, float p, float q, float r, float s);
+extern int func_00286EE0(uint32_t scene);
+extern int func_00286FA0(uint32_t scene, uint32_t name);
+extern void func_00287DA0(uint32_t scene, uint32_t v);
+extern void func_000D1620(uint32_t ptr, float r, float g, float b, float a);
+int __wrap_func_002173B0(uint32_t s, uint32_t key) {
+    const uint32_t m = RD(s);
+    uint32_t ref, o;
+    if (!m) return 1;
+    if (!pk_look(m, key, &ref)) return __real_func_002173B0(s, key);
+    return !ref || !(o = RD(ref)) || RD(o + 0xB0u) != 0;
+}
+int __wrap_func_00217440(uint32_t t, uint32_t key, uint32_t x) {
+    const uint32_t m = RD(t);
+    uint32_t ref, o;
+    if (!m) return 0;
+    if (!pk_look(m, key, &ref)) return __real_func_00217440(t, key, x);
+    if (!ref || !(o = RD(ref))) return 0;
+    const int s = func_00286EE0(o);
+    return x ? s == func_00286FA0(o, x) : s < 0;
+}
+void __wrap_func_002178B0(uint32_t t, uint32_t key) {
+    const uint32_t m = RD(t);
+    uint32_t ref, o;
+    if (!m) return;
+    if (!pk_look(m, key, &ref)) { __real_func_002178B0(t, key); return; }
+    if (ref && (o = RD(ref))) func_00287DA0(o, 1);
+}
+void __wrap_func_002191E0(uint32_t t, uint32_t key, float p, float q, float r, float s) {
+    static uint32_t a[2];   /* static: a 32-bit address on the host test too; game code is single-threaded */
+    const uint32_t m = RD(t);
+    uint32_t ref;
+    if (!m) return;
+    if (!pk_look(m, key, &ref)) { __real_func_002191E0(t, key, p, q, r, s); return; }
+    if (!ref || !RD(ref)) return;   /* func_000D1620 does nothing then */
+    a[0] = 0x00850390u; a[1] = ref;
+    func_000D1620((uint32_t)(uintptr_t)a, p, q, r, s);
+}
 static void pk_freed(uint32_t lo, uint32_t hi) {
     if (pk_state <= 0) return;
     for (uint32_t i = 0; i < CSDM_PN; i++) {

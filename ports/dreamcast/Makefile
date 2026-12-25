@@ -191,6 +191,8 @@ GAME_WRAPS += func_00285930 func_002859A0 RbTree_InsertNode_U32KeyScenePtr2 func
 # (tree, name pointer) with the name bytes verified, the decomp's RCPtr calls in order; trees and tables in the CSD
 # arena are memoised too (src/mem/dc_csdmemo.c)
 GAME_WRAPS += CsdmProject_GetSceneByKey func_002843D0
+# the HUD's questions to a scene by name (hidden, motion, stop, colour) without a counted pointer each: dc_csdmemo.c
+GAME_WRAPS += func_002173B0 func_00217440 func_002178B0 func_002191E0
 # KOS heap full -> spill arenas carved from the ANON pool (src/mem/dc_kosspill.c; dc_psmem.c reserve 256 KiB smaller)
 GAME_WRAPS += malloc free calloc realloc memalign
 # KOS mm_sbrk prints on every refused increment: the same refusal, silent and counted (i24, src/mem/dc_kosspill.c)
