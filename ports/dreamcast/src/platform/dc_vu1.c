@@ -43,6 +43,9 @@ uint32_t dc_vu1_kgen;
 /* dc_vu1.h "Lazy register tail" */
 void (*dc_vu1_tail)(dc_vu1_t *v);
 static void tail_run(void);
+#include "dc_strip_s.h"                  /* meshes kept: drawn before a program runs */
+__attribute__((weak)) uint32_t dc_tp_n;  /* (gs_pvr.c's) */
+extern __typeof__(gs_pvr_tp_flush) gs_pvr_tp_flush __attribute__((weak));
 #define TAIL_SYNC() do { if (__builtin_expect(dc_vu1_tail != 0, 0)) tail_run(); } while (0)
 /* A program's init, noted instead of run (dc_vu1_packet): what it sets are registers made from the constants, and the strips (dc_strip.c) take the constants themselves.
  * dc_vu1_noted: its kind + 1 (dc_vu1_native.c dc_vu1n_init_regs).  Whoever reads registers calls note_run first.  dc_vu1_cnew: a constant changed since the
@@ -325,6 +328,7 @@ static inline void ctx_check(void) {}
 
 void dc_vu1_run(uint32_t pc) {
     SP_T(t10);
+    DC_TP_SYNC();
     if (pc) NOTE_SYNC(); else dc_vu1_noted = dc_vu1_cnew = 0;     /* (0: another init, which sets what its program reads) */
     DC_STAT(dc_vu1_stats.runs++);
     PROF_RUN0(pc);
@@ -963,6 +967,7 @@ static uint8_t sd_ms[DC_VU1_MAXPROG];                  /* the handler takes batc
 static uint8_t sd_rn[DC_VU1_MAXPROG];                  /* DC_STRIP_*: dc_strip_run runs the program's batches of a native mesh packet */
 extern __typeof__(dc_strip_run) dc_strip_run __attribute__((weak));
 extern __typeof__(dc_strip_plain) dc_strip_plain __attribute__((weak));
+extern __typeof__(dc_strip_keep) dc_strip_keep __attribute__((weak));
 extern __typeof__(dc_skin_run) dc_skin_run __attribute__((weak));
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
@@ -1189,6 +1194,7 @@ static inline __attribute__((always_inline)) int sd_run_fp(sd_m_t *const m, cons
     /* the rare cases around the handler call one branch each side: before, a pending tail the handler must see written
      * or an FPSCR that is not the VU mode; after, a declined batch or an FPSCR to put back */
     const uint32_t s = m->s;
+    DC_TP_SYNC();
     if (pre) {
         const uint32_t fpv = fp | 1u | (1u << 18);
         if (__builtin_expect((uint32_t)((dc_vu1_tail != 0) & !sd_tb[s]) | (fp ^ fpv), 0)) {
@@ -1563,7 +1569,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
         if (rn && (rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam && tb[0] == vif.tops_cur) {
             dc_vu1_cur_prog = (uint16_t)s;
-            if ((dc_vu1_ta_sopen == 0) & ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC))) c = dc_strip_plain(&dc_vu1, rn, h, &p, tb);
+            if ((dc_vu1_ta_sopen == 0) & ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC))) c = dc_strip_keep(&dc_vu1, rn, h, tb) ? nb : dc_strip_plain(&dc_vu1, rn, h, &p, tb);
             if (c < nb) { const uint32_t tc[2] = { tb[c & 1], tb[~c & 1] }; c += dc_strip_run(&dc_vu1, rn, h, t + c, nb - c, &p, tc); }
             if (c) {
                 dc_vu1.itop = vif.itops;

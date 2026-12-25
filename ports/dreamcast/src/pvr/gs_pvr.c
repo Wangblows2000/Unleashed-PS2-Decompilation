@@ -114,7 +114,8 @@ static uint32_t vu_fser;
 #define vb_gate (gs_pvr_vu_fgen & 7u)
 #define VU_FGEN(g) (gs_pvr_vu_fgen = (++vu_fser << 3) | (g))
 static void vu_close(void);
-#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) vu_close(); gs_pvr_vu_fgen = 0; } while (0)
+#define VU_SCLOSE1() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) vu_close(); gs_pvr_vu_fgen = 0; } while (0)   /* the kept meshes stay (dc_strip_s.h): only state changes behind it */
+#define VU_SCLOSE() do { DC_TP_SYNC(); VU_SCLOSE1(); } while (0)
 #pragma GCC push_options
 #pragma GCC optimize("O2")
 #include "pvr_hash_bulk.h"
@@ -2034,8 +2035,10 @@ static int tgt_lookup_tex_any(uint32_t tbp0, uint32_t *ox, uint32_t *oy, int pen
 }
 static int tgt_lookup_tex(uint32_t tbp0, uint32_t *ox, uint32_t *oy) { return tgt_lookup_tex_any(tbp0, ox, oy, 0); }
 
+static void strip_end(void); static inline void vq_sync(void);
 static void seg_close(void) {
     if (cur_seg < 0) return;
+    if (__builtin_expect(dc_tp_n != 0, 0)) { gs_pvr_tp_flush(); strip_end(); vq_sync(); }   /* they belong to this segment */
     for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].e[l] = ta_cnt[l]; segs[cur_seg].le[l] = ta_less[l]; }
     cur_seg = -1;
 }
@@ -2426,6 +2429,7 @@ static inline __attribute__((always_inline)) void hdr_words(uint32_t *h, const h
 /* the target and what depends on it; 0: not drawn */
 static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t zb, const uint64_t sc, const uint64_t xy) {
     const unsigned fbw = (fr >> 16) & 0x3F, fbp = fr & 0x1FF, fpsm = (fr >> 24) & 0x3F;
+    DC_TP_SYNC();                                  /* the kept meshes: what is the same for all of them changes */
     geo.ok = 0; kl = NULL;
     if (!fbw) return 0;
     const int ti = tgt_get(fbp, fbw, fpsm);
@@ -3065,7 +3069,7 @@ _Static_assert(offsetof(__typeof__(gs), trxreg) / 8 + 1 < 31, "gw_reg index (dir
 static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* = gs_write(reg, v) */
     const unsigned g = gw_reg[reg];
     if (g == GW_NOP) return;
-    if (!g) { if (reg) gs_write(reg, v); else gs_prim((uint32_t)v); return; }
+    if (!g) { DC_TP_SYNC(); if (reg) gs_write(reg, v); else gs_prim((uint32_t)v); return; }   /* (vertex registers, history, transfers) */
     uint64_t *const w = &((uint64_t *)&gs)[(g & (GW_CALL - 1)) - 1];
     if (*w == v) return;
     if (__builtin_expect(g & GW_CALL, 0)) { gs_write(reg, v); return; }
@@ -3253,6 +3257,7 @@ static void fk_z(void) {   /* non-STQ depth mapping: fitted (Z - a) / b, else Z 
 static __attribute__((noinline)) void fk_alut(void) {   /* another alpha table than c8lut */
     if (cur.pt_need && cur.list == TA_PT && !(strm_done >> TA_PT & 1 && tg[cur.tgt].open == strm && ta_pass + 1 >= TA_GAME_PASSES)) {   /* (else blended: late_tr) */
         if (alut_pv != (int)cur.pt_need) {
+            DC_TP_SYNC();                          /* (a kept mesh reads the table) */
             for (int a = 0; a < 256; a++) { const int v = a + 128 - (int)cur.pt_need; alut_p[a] = (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v); }
             alut_pv = (int)cur.pt_need;
         }
@@ -3261,7 +3266,7 @@ static __attribute__((noinline)) void fk_alut(void) {   /* another alpha table t
     if (cur.use_fix || cur.force_a || (cur.textured && cur.decal)) {
         uint32_t k0 = fix_a(0), k1 = fix_a(255);
         if (k0 == k1) {   /* override active: alpha independent of the vertex */
-            if (alut_kv != (int)k0) { memset(alut_k, (int)k0, sizeof alut_k); alut_kv = (int)k0; }
+            if (alut_kv != (int)k0) { DC_TP_SYNC(); memset(alut_k, (int)k0, sizeof alut_k); alut_kv = (int)k0; }
             fk.alut = alut_k;
         }
     }
@@ -3501,6 +3506,7 @@ static void vu_off_hist(uint32_t n) {
 }
 /* dc_vu1_ta.h: before the kernel computes a packet, 1 = its draw state is off-target (the packet consumed) */
 int gs_pvr_vu_off(const uint32_t *tag) {
+    DC_TP_SYNC();
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (ty != 4 && ty != 5)) return 0;
@@ -3518,6 +3524,7 @@ int gs_pvr_vu_off(const uint32_t *tag) {
  * visible changes nothing else then), and the depth-fit extremes r[4] = Q lo, r[5] = Q hi a packet leaves alone with
  * every Q > 0 strictly between them (lo > hi: none yet, any Q > 0 changes the fit); 0 = not known (nothing changed) */
 int gs_pvr_vu_window(const uint32_t *tag, float *r) {
+    DC_TP_SYNC();
     if (dirty || gif.left || !cur.ok || (gs.prim & 0x7FF) != ((tag[1] >> 15) & 0x7FF)) return 0;
     const tgt_t *T = &tg[cur.tgt];
     if (!(T->sx > 0.0f) || !(T->sy > 0.0f) || !T->pw || !T->ph) return 0;
@@ -3563,6 +3570,7 @@ static inline void vu_commit(const dc_vu1_ta_t *k, const int l) {
 }
 void gs_pvr_vu_steps(const dc_vu1_ta_t *k) { vu_commit(k, cur.list); }     /* dc_vu1_ta.h */
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
+    DC_TP_SYNC();
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
 #ifdef GS_PVR_PROFILE
     vu_t0 = timer_ns_gettime64();
@@ -3611,6 +3619,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
 }
 /* dc_vu1_ta.h: begin in three parts for a run of packets */
 int gs_pvr_vu_state(const uint32_t *tag) {
+    DC_TP_SYNC();
     if (gif.left) return 0;
     gs_pvr_vu_fgen = 0;
     gs_prim((tag[1] >> 15) & 0x7FF);
@@ -3644,8 +3653,10 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
 __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *const s, const int need) {
     if (gif.left) return 0;
     gs_pvr_vu_fgen = 0;
+    const uint32_t kept = dc_tp_n;
     gs_prim(prim);
     if (dirty) build_state();                       /* (gs_prim has ended the strip) */
+    if (__builtin_expect(kept != dc_tp_n, 0)) prim_reset();   /* the build ran the kept meshes, behind gs_prim */
     const tgt_t *const T = &tg[cur.tgt];
     const int seg = cur_seg, fr = (int)(ta_lim - ta_used + ta_nfree) * (int)TA_CHUNK;
     if ((cur.ok == 0) | (strm_done | rs_n) | (seg < 0) | ((fk.mode | !cur.textured) == 0) | (fr < need + 16 + 2 * (int)TA_CHUNK) | (seg_scn[seg] != T->open)) return 0;
@@ -3705,6 +3716,50 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     VU_FGEN(7u);
     s->tgen = ++dc_vu1n_fb_gen;
     dc_vu1_ta_sopen = 1;
+}
+/* the kept meshes: dc_strip_s.h */
+static dc_tp_t tpq[DC_TP_MAX] __attribute__((aligned(32)));
+uint32_t dc_tp_n PVR_HOT = 0;
+static uint32_t tp_need;                             /* entries they may take */
+extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
+static void tp_get(dc_tp_t *const q) {
+    const uint32_t *h = (const uint32_t *)&cur.hdr;
+    for (int i = 0; i < 8; i++) q->hdr[i] = h[i];
+    q->ua = fk.ua; q->ub = fk.ub; q->va = fk.va; q->vb = fk.vb; q->fogmask = fk.fogmask; q->rgbor = fk.rgbor; q->alut = fk.alut; q->mode = fk.mode;
+    q->list = (uint32_t)cur.list; q->serial = cur.serial; q->textured = (uint32_t)cur.textured; q->avmin = cur.avmin; q->clip_en = (uint32_t)cur.clip_en; q->cr = cur.cr;
+}
+static void tp_set(const dc_tp_t *const q) {
+    uint32_t *h = (uint32_t *)&cur.hdr;
+    for (int i = 0; i < 8; i++) h[i] = q->hdr[i];
+    fk.ua = q->ua; fk.ub = q->ub; fk.va = q->va; fk.vb = q->vb; fk.fogmask = q->fogmask; fk.rgbor = q->rgbor; fk.alut = q->alut; fk.mode = q->mode;
+    cur.list = (int)q->list; cur.serial = q->serial; cur.textured = (int)q->textured; cur.avmin = q->avmin; cur.clip_en = (int)q->clip_en; cur.cr = q->cr;
+}
+/* Kept: only a state whose own list needs nothing of the scene that an earlier kept mesh would still change.  ord_bits asks whether the scene has translucent or punch-through
+ * entries, so the first mesh of such a list, and one that reads the screen, are drawn at once.  Room: the unused chunks, less what the kept ones may take and what a run asks for
+ * (TP_LEFT chunks: dc_strip.c ROOM, a header, two part chunks), so that a cut falls where it falls without the queue */
+#define TP_LEFT 6u
+__attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a) {
+    const scn_t *const sn = &scn[seg_scn[cur_seg]];
+    const uint32_t n = dc_tp_n, all = need + (n ? tp_need : 0), fr = ta_free_chunks();
+    if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) return NULL;
+    if ((cur.list == TA_TR && !sn->tr_seen) || (cur.list == TA_PT && !sn->pt_seen)) return NULL;
+    dc_tp_t *const q = &tpq[n];
+    tp_need = all;
+    tp_get(q);
+    return q;
+}
+__attribute__((noinline)) void gs_pvr_tp_flush(void) {
+    const dc_tp_t *q = tpq, *const e = q + dc_tp_n;
+    dc_tp_t live;
+    dc_tp_n = 0; gs_pvr_vu_fgen = 0;
+    tp_get(&live);
+    do {
+        tp_set(q);
+        prim_reset();                                /* its tag's PRIM */
+        dc_strip_go(q);
+        if (dc_vu1_ta_sopen) vu_close();
+    } while (++q != e);
+    tp_set(&live);
 }
 /* The batch such a run left open ends (dc_vu1_ta.h gs_pvr_vu_end), no new depth sample in it; else dc_vu1_ta_close */
 __attribute__((noinline)) static void vu_close(void) {
@@ -4157,7 +4212,7 @@ static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc)
 int gs_pvr_prmode(const uint32_t v) {
     if (gif.left) return 0;
     if (gs.prmode == (v & 0x7FF)) return 1;
-    VU_SCLOSE();
+    VU_SCLOSE1();
     SETR(gs.prmode, v & 0x7FF); gif.ri = 0;
     return 1;
 }
@@ -4174,7 +4229,7 @@ static __attribute__((noinline)) uint32_t quad_tag(const uint64_t *p, uint32_t q
     return n;
 }
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
-    VU_SCLOSE();
+    VU_SCLOSE1();
     if (!qwc) return;
 next:
     if (!gif.left) {
@@ -4188,6 +4243,7 @@ next:
             p += 2;
         }
     } else if (gif.flg == 2) {   /* the rest of an IMAGE tag's data (gif_front's first step); what follows: its tag loop */
+        DC_TP_SYNC();
         const uint32_t left = gif.left, n = left < qwc ? left : qwc;
         xfer_feed(p, n * 16);
         gif.left = left - n;
@@ -4195,6 +4251,7 @@ next:
         gif_front(p + 2 * n, qwc - n);
         return;
     }
+    DC_TP_SYNC();
     if (gif_front_ok(p, qwc)) { gif_front(p, qwc); return; }
     if (!gif.left) {
         const uint32_t n = quad_tag(p, qwc);
@@ -5093,6 +5150,7 @@ static void ce_miss(void) {
     gs_pvr_ce_wary = CE_WARY << (n < 8 ? n - 1 : 7); ce_tgt = -1;   /* twice as long each time: a mode that does it in every picture loses few */
 }
 void dc_gs_pvr_chain_end(void) {         /* a VIF1 DMA chain has been worked off (dc_ps2hw.c) */
+    DC_TP_SYNC();                        /* (the game may write the chain's memory again) */
     if (ce_n++ || !nscn) return;
     if (gs_pvr_ce_wary) { gs_pvr_ce_wary--; return; }
     VU_SCLOSE();
