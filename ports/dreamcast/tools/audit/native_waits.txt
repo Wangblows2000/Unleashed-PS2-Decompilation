@@ -3,8 +3,6 @@
 # classes: irq = an interrupt handler signals; kos-thread = a non-EE KOS thread signals (named); timeout = bounded
 # sleep; non-ee = the wait itself only runs on a non-EE KOS thread.
 # file                          function         object            class       signaller / why
-src/dma/dc_dma.c                enqueue          (void*)E          irq         DMA-end IRQ irq_done -> genwait_wake_cnt; 10 ms timeout
-src/dma/dc_dma.c                dc_dma_wait      (void*)&eng[e]    irq         DMA-end IRQ irq_done; 10 ms timeout
 src/platform/cri_adxf_dc.c      worker           &g_wsem           non-ee      the "adxf" worker thread's job queue
 src/platform/cri_adxf_dc.c      wait_job         &g_acv            kos-thread  finish(): adxf worker / disc reader done(); a submit error finishes synchronously before the wait
 src/platform/cri_adxf_dc.c      wait_open        &g_acv            kos-thread  header read-ahead done() on the disc reader ("gdrom") thread
@@ -21,4 +19,5 @@ src/aica/cri_adxt_dc.c          native_stop      &g_cv             kos-thread  "
 src/aica/iop_env.c              IMP(thbase_24)   &th[me].wake      non-ee      IOP model thread SleepThread (IOP threads only)
 src/aica/iop_env.c              IMP(sifcmd_22)   &never            non-ee      IOP sceSifRpcLoop parks an IOP thread forever
 src/aica/iop_env.c              timer_main       &tm_park          non-ee      "iop-timer" thread only (StartHardTimer's thd_create_ex entry) parks while an IOP thread holds the tick duty; duty_drop / FreeHardTimer signal
-src/dma/dc_dma.c engine_idle (void*)E irq every finished request wakes E in irq_done (DMAC / Holly interrupt); 10 ms timeout besides
+src/dma/dc_dma.c engine_sleep (void*)&eng[e] irq every finished request wakes E in irq_done (DMA end interrupt, unmasked while a thread sleeps); 10 ms timeout
+src/mem/dc_cold.c rate_reporter &ps_wake timeout the next look is due (2 s at most); a page-in signals it earlier

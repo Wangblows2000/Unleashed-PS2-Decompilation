@@ -897,7 +897,7 @@ uint32_t dc_ps2k_thread_call(int n, uint32_t a0, uint32_t a1) {
 
 /* ---- native (KOS) waits of EE threads: docs/ABI_AUDIT.md section 31 ----
  * Every KOS block goes through genwait_wait (sem / cond / mutex / thd_sleep / DMA waits), linked with
- * -Wl,--wrap=genwait_wait,--wrap=mutex_unlock (Makefile GAME_WRAPS). Only the token holder's waits do anything.
+ * -Wl,--wrap=genwait_wait,--wrap=genwait_wake_one,--wrap=mutex_unlock (Makefile GAME_WRAPS). Only the token holder's waits do anything.
  * begin runs with irqs disabled inside the KOS primitive and never blocks; end may wait on the gate, after the
  * primitive's own wait, which every KOS primitive tolerates (sem: the unit was handed over / the timeout path
  * re-counts; mutex: the lock loop re-checks the holder; cond: re-locks the mutex afterwards). */
@@ -991,9 +991,21 @@ void dc_ps2k_io_end(int me) {
     if (&dc_ee_sa) dc_ee_sa = thr[me].sv_sa;
 }
 extern int __real_genwait_wait(void *obj, const char *mesg, unsigned int timeout) __attribute__((weak));
+/* Threads inside genwait_wait by a hash of what they wait for. genwait_wake_one (every mutex_unlock calls it, some 60 an update, nearly always for
+ * nobody) searches KOS's queue only if there may be one. The count rises before the thread is queued and falls after it has run again: never
+ * too low. A waker changes its object first and asks then (mutex holder, semaphore count); a waiter tests the object and gets here with
+ * interrupts off all along: so it is counted before the waker looks, or it has seen the change. A thread destroyed asleep stays counted: that
+ * hash is searched from then on. */
+static volatile uint8_t gw_n[32] __attribute__((aligned(32)));
+static inline volatile uint8_t *gw_of(const void *obj) { const uint32_t a = (uint32_t)(uintptr_t)obj; return &gw_n[(a >> 2 ^ a >> 7 ^ a >> 12) & 31]; }
+static inline void gw_add(const void *obj, int d) { const int old = irq_disable(); *gw_of(obj) += (uint8_t)d; irq_restore(old); }
+extern void __real_genwait_wake_one(const void *obj) __attribute__((weak));
+void __wrap_genwait_wake_one(const void *obj) { if (*gw_of(obj)) __real_genwait_wake_one(obj); }
 int __wrap_genwait_wait(void *obj, const char *mesg, unsigned int timeout) {
+    gw_add(obj, 1);
     int me = dc_ps2k_nblock_begin(obj, mesg);
     int r = __real_genwait_wait(obj, mesg, timeout);
+    gw_add(obj, -1);
     if (me) { int e = errno; dc_ps2k_nblock_end(me); errno = e; }
     return r;
 }

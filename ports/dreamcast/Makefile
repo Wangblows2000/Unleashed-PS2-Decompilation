@@ -247,7 +247,7 @@ GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers o
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
 GAME_WRAPS += pvr_begin_queued_render   # renders to a texture without the TV flicker filter: src/pvr/pvr_ta.c
 GAME_WRAPS += __dreamcast_get_ticks   # KOS uptime clock: one read of the timer where KOS makes two (src/platform/dc_kosfast.c)
-GAME_WRAPS += genwait_wait mutex_unlock
+GAME_WRAPS += genwait_wait genwait_wake_one mutex_unlock
 # func_00504520's payload cache copies GS-payload bytes; a native PVN1 leaf is longer: src/pvr/gs_pvr.c sizes the copy
 # to the leaf (docs/PVR.md "Payload cache"; without it baked / PAL4 leaves upload heap bytes: title screen garbage)
 GAME_WRAPS += func_005041B0
