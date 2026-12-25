@@ -1563,6 +1563,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     uint32_t x = 0, k = n;
     DC_STAT(dc_vu1_stats.unpack++);
     do {
+        __builtin_prefetch(s + 8);                                /* (the packet's next line: it is read here for the first time) */
         const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
         x |= ((d->u[0] ^ a) | (d->u[1] ^ b)) | ((d->u[2] ^ c) | (d->u[3] ^ f));
         s += 4; d++;
