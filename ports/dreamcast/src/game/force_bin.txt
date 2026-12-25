@@ -477,7 +477,6 @@
 000E2160  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/t109_func_000E2160.cpp)
 000E2EA0  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/t86_func_000E2EA0.cpp)
 000F1C20  void-ret E: explicit v0 at return (gameplay/x01_func_000F1C20.cpp)
-00113570  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/t114_func_00113570.cpp)
 001233F0  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/t06_func_001233F0.cpp)
 001235B0  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/t06_func_001235B0.cpp)
 001236B0  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/t104_func_001236B0.cpp)
