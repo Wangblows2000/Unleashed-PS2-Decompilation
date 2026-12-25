@@ -4701,8 +4701,9 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
 static int strm_waits(void) { return strm >= 0 && strm_l == TA_TR && ta_pass + 1 >= TA_GAME_PASSES && (strm_done | 1u << TA_TR) != LIST_ALL; }
 #define OPB_LIM_MIN (TA_NCHUNKS / 4u)
 static uint32_t opb_lim;   /* chunks that may be filled before the next opb_ok (opb_fits) */
+static uint32_t strm_wc, strm_wb;   /* chunks of the waiting lists that have been read (strm_known), and what their entries store */
 static void strm_lim(void) {   /* the pool's chunk limit for the streamed scene's budgets (none streaming: the pool) */
-    const uint32_t c = strm < 0 ? TA_NCHUNKS : strm_vram >= VB_NOW ? 0 : (VB_NOW - strm_vram) / TA_VRAM_NUM * TA_VRAM_DEN / (32u * TA_CHUNK);
+    const uint32_t v = strm_vram + strm_wb, c = strm < 0 ? TA_NCHUNKS : v >= VB_NOW ? 0 : strm_wc + (VB_NOW - v) / TA_VRAM_NUM * TA_VRAM_DEN / (32u * TA_CHUNK);
     ta_lim = c < TA_NCHUNKS ? c : TA_NCHUNKS;
     if (strm >= 0 && ta_used - ta_nfree + opb_lim < ta_lim) ta_lim = ta_used - ta_nfree + opb_lim;
     if (strm_waits() && ta_lim > TA_NCHUNKS - SHUT_ROOM) ta_lim = TA_NCHUNKS - SHUT_ROOM;
@@ -4876,7 +4877,7 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     strm_bytes += ta_send_list(l, sg, ns, keep_open);
 }
 static int strm_room(void) {   /* the vertex buffer holds what was sent and the pool (none streaming: the pool) */
-    return (strm >= 0 ? strm_vram : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree) / TA_VRAM_DEN * TA_VRAM_NUM <= (strm >= 0 ? VB_NOW : VB_ROOM);
+    return (strm >= 0 ? strm_vram + strm_wb : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree - strm_wc) / TA_VRAM_DEN * TA_VRAM_NUM <= (strm >= 0 ? VB_NOW : VB_ROOM);
 }
 static void sealed_send(void) {   /* the sealed scenes not sent yet, now (their pool entries become dead: sent_free) */
     int ord[SCN_MAX], no = 0;
@@ -4923,7 +4924,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
         ta_strm_open = 1;
 #endif
         if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T), 0)) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_bytes = strm_vram = strm_in = strm_draw = 0; strm_done = strm_ended = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
+        strm = si; strm_bytes = strm_vram = strm_in = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
         ta_strm_begin();
     }
     strm_l = l;
@@ -5065,7 +5066,7 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
 #ifndef DC_NOSTATS
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif
-    strm_done = strm_ended = 0; rs_n = 0; rs_z = 1.0f;
+    strm_done = strm_ended = strm_wc = strm_wb = 0; rs_n = 0; rs_z = 1.0f;
     if (strm_cut || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in; }
     const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
     strm_small = !strm_cut && strm_in <= VB_ROOM / TA_ENTRY_VRAM / 2 ? strm_small + 1 : 0;
@@ -5118,6 +5119,30 @@ static void strm_shut(int now) {
     strm_lim();
     late_tr();
 }
+/* The vertex buffer's end by the bound: what waits is counted at 40 bytes an entry, up to 110 KiB, and stores some 70. The lists take no more, so they are packed
+ * now, in place, and the count takes the place of the bound (strm_wb, strm_wc; the segments' credit makes it strm_send's bound too). Once a scene. */
+static int strm_known(void) {
+    if (strm < 0 || strm_l != TA_TR || ta_pass + 1 < TA_GAME_PASSES || strm_wc) return 0;
+    strm_shut(1);
+    strip_end(); vq_sync(); seg_close();
+    opb_scan(strm, TA_OPB_RUN);                             /* to the lists' ends: what came since the last one is moved below ta_opb_i, and would never be counted */
+    const tgt_t *const T = &tg[scn[strm].tgt];
+    for (int l = 0; l < TA_TR; l++) {
+        ta_seg_t sg[SEG_MAX]; const uint32_t ns = seg_ranges(strm, sg); uint32_t n0 = 0, n = 0, k = 0;
+        for (uint32_t j = 0; j < ns; j++) n0 += sg[j].e[l] - sg[j].s[l];
+        if (!n0) continue;
+        uv_want = 1;
+        const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
+        for (uint32_t j = 0; j < ns; j++) n += sg[j].e[l] - sg[j].s[l];
+        for (int j = 0; j < nseg; j++) if (seg_scn[j] == strm) {
+            segs[j].e[l] = sg[k].e[l]; segs[j].ls[l] = 0; segs[j].le[l] = k++ ? 0 : n * TA_ENTRY_VRAM - r;
+        }
+        strm_in += n0 - n; strm_wb += r;
+        if (n) strm_wc += (ta_cnt[l] + TA_CHUNK - 1) / TA_CHUNK;   /* (none left: the scene does not hold the list any more) */
+    }
+    strm_lim();
+    return strm_wc != 0;
+}
 /* The pool has not: stream a list if that makes room (cur.list may change: strm_next), else go on with new lists, else flush the batch. */
 static void pool_short(uint32_t need, int all) {
     opb_short = 0;
@@ -5136,6 +5161,7 @@ static void pool_short(uint32_t need, int all) {
     }
     while (!opb_short && strm_next()) if (pool_has(need, all)) return;
     if (!opb_short && pass_next() && pool_has(need, all)) return;
+    if (!opb_short && strm_known() && pool_has(need, all)) return;
     strm_flush();
 }
 
