@@ -96,6 +96,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | be9c94630 | hw-hot2 27ec09bce: sound slot loop 0x2C5200 native (read by ac11) | -0.01 to -0.02 (estimate) | link, game, ms, controls |
 | bea0dbb3a | hw-hud2 adc326e6d: the HUD's four scene questions without counted pointers (read by ac11) | -0.07 (estimate) | link, game, ms; HUD part hidden or stuck: this one |
 | bb04cffdd | hw-solver a74fc15fb: box bounds 0x594AF0, box-box set-up 0x5F4700, island walk 0x6372C0 native (read by ac11) | -0.25 PTR, -0.15 EUC (estimate) | SH-4 run, link, game, ms, controls |
+| d205eda35 | hw-sys3 47e04cea4: hang report skips the grown genwait_wait wrapper (read by ac11) | 0 | link, run |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
