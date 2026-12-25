@@ -396,3 +396,29 @@ uint32_t __wrap_func_005436F0(uint32_t a0, uint32_t a1) {
     }
     return 0;
 }
+
+/* func_00260250 (animated model, name): the bone of the node with that name (names: +0x7C -> +8, rows {?, char *}; count
+ * object +4 -> +0x28; map +0x80), -1 without one. Eleven calls an update at night go through half the list each: the
+ * node found last time for a (model, name) pair is tried first. */
+static inline __attribute__((always_inline)) int hp_same(const char *a, const char *b) {
+    while (*a == *b) { if (!*a) return 1; a++; b++; }
+    return 0;
+}
+uint32_t __wrap_func_00260250(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    static struct { uint32_t model, name, rows; int32_t i; } memo[32];
+    const int32_t n = (int32_t)HP_W(HP_W(a0 + 4) + 0x28);
+    if (n <= 0) return 0xFFFFFFFFu;
+    const uint32_t rows = HP_W(HP_W(a0 + 0x7C) + 8);
+    const char *const s = (const char *)(uintptr_t)a1;
+    __typeof__(&memo[0]) e = &memo[(a1 >> 3 ^ a1 >> 8 ^ a0 >> 5) & 31u];
+    int32_t i = 0;
+#define HP_NAME(k) ((const char *)(uintptr_t)HP_W(rows + 8 * (uint32_t)(k) + 4))
+    if (e->model == a0 && e->name == a1 && e->rows == rows && e->i < n && hp_same(s, HP_NAME(e->i))) i = e->i;
+    else {
+        while (i < n && !hp_same(s, HP_NAME(i))) i++;
+        if (i == n) return 0xFFFFFFFFu;
+        e->model = a0; e->name = a1; e->rows = rows; e->i = i;
+    }
+#undef HP_NAME
+    return HP_W(HP_W(a0 + 0x80) + 4 * (uint32_t)i);
+}
