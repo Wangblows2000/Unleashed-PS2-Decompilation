@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "dc_vu1.h"
+__attribute__((weak)) volatile uint32_t dc_vu1_ta_sopen;   /* defined in dc_vu1_native.c, which this link may leave out */
 
 static uint32_t gif_h = 2166136261u, gif_qw;
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) {

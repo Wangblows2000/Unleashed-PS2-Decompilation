@@ -5,6 +5,7 @@
 #include <string.h>
 #include "dc_vu1.h"
 #include "dc_vumem.h"
+__attribute__((weak)) volatile uint32_t dc_vu1_ta_sopen;   /* defined in dc_vu1_native.c, which this link may leave out */
 
 static int fails;
 const dc_vu1_prog_t dc_vu0_progs[1]; const unsigned dc_vu0_nprogs = 0;   /* dc_vu1.c VU0 section (unused) */
