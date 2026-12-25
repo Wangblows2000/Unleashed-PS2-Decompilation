@@ -82,6 +82,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 2df4a4d5f | hw-sys3 d481a2a5c: the end of a PVR DMA nobody waits for makes no interrupt (read by a666) | -0.1 to -0.15 (estimate) | link, emulator, console; hang photo: bit 19 set in IST N is normal when the dma line says 'end' |
 | a08b77195 | hw-prep4 f724936eb: test_matobj for d8bb87a37 / f27117745 (tests only) | none | its four new controls |
 | 26f6ce8b7 | hw-hud2 afa714598: GetSceneByKey compares names by words (read by ac11) | -0.08 (estimate) | link, game, ms |
+| da708f1a8 | hw-onepath2 1d5609116: a 2D quad under its own GIF tag straight to quad_run (read by ac11) | -0.1 to -0.15 (estimate) | compiled only |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
