@@ -1,6 +1,6 @@
 #!/bin/bash
 # tests/vu1/kept_light.sh [dc_strip.c]: host test of dc_strip.c's kept_light: parts drawn in changing numbers over 20,000 pictures.  Colours taken must be one picture old, of the same part
-# with the same key and a light matrix close by; no part may take them twice running; nothing outside the store is written (ASan).  Controls: KL=-DBAD1 (age not asked), -DBAD2 (matrix not asked) must FAIL.
+# with the same key and a light matrix close by; no part may take them twice running; nothing outside the store is written (ASan).  Controls: KL=-DBAD1 (age not asked), -DBAD2 (matrix not asked), -DBAD3 (the part's size not asked) must FAIL.
 set -e
 cd "$(dirname "$0")/../.."
 S=${1:-src/platform/dc_strip.c}; T=$(mktemp -d); trap 'rm -r "${T:?}"' EXIT
@@ -29,6 +29,7 @@ int main(void) {
     for (int i = 0; i < 20; i++) pt[i].nu = (uint16_t)(20 + 5 * i);
     S.M[0] = 1.0f; srand(3);
     for (; pic < 20000; pic++) {
+        if (pic % 900 == 0) for (int i = 0; i < 20; i++) pt[i].nu = (uint16_t)(3 + rand() % 126);   /* a load: other meshes at the same addresses */
         const int from = pic / 500 % 12, np = 1 + pic / 700 % 8;
         for (int i = from; i < from + np; i++) for (int k = 0; k < 1 + (int)(pic / 300 % 5); k++) {
             float B[16] = { 0 }; const float a = ang[i][k] += (rand() % 100) * 0.003f;
@@ -52,5 +53,5 @@ int main(void) {
 }
 C
 } > $T/t.c
-[ -z "$KL" ] || sed -i -e "$( [ "$KL" = -DBAD1 ] && echo 's/KP.e\[i\].made == now - 1/1/' || echo 's/d < 0.03f \* s/1/')" $T/t.c
+[ -z "$KL" ] || sed -i -e "$( [ "$KL" = -DBAD1 ] && echo 's/KP.e\[i\].made == now - 1/1/' || { [ "$KL" = -DBAD2 ] && echo 's/d < 0.03f \* s/1/' || echo 's/KP.e\[i\].nu != nu/0/'; } )" $T/t.c
 gcc -std=gnu11 -O1 -g -Wall -fsanitize=address,undefined $T/t.c -o $T/t -lm && $T/t
