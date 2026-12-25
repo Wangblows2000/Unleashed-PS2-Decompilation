@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """A repacked src/mem/cold_order.txt from the block logs there are, taken only if the replay shows no recorded stage worse.
 
-usage: coldrepack.py ELF ORDER_IN ORDER_OUT --objs TABLE [--all] [--rounds N] [--secs S] [--strays N] [--polish S] LOG.blk [OTHER.elf:LOG.blk ..]
-  ELF, TABLE, LOG.blk   as for coldreplay.py; the logs may come from an older build (OTHER.elf:LOG.blk), names count
+usage: coldrepack.py ELF ORDER_IN ORDER_OUT --objs TABLE [--all] [--rounds N] [--secs S] [--strays N] [--polish S] [--start ORDER] LOG.blk [OTHER.elf:LOG.blk ..]
+  ELF linked with ORDER_IN; ELF, TABLE, LOG.blk as for coldreplay.py; the logs may come from an older build (OTHER.elf:LOG.blk), names count
   --all     every stage has a log: first the seats, a search that moves functions between the pages of play, day, night, play2, next and warm with the replay as the judge
             (--polish seconds, three searches side by side, the best written, two rounds more from there), then coldfit.py, which sets all functions anew (N rounds, default 0: it was never better;
             a play that got worse weighs double in the next)
   --polish  seconds for the three rounds of the seats together (default 600), and for the ranks of the fitted pages of each coldfit.py round
+  --start   order the search starts from (ORDER_IN stays what it is compared with); every round leaves ORDER_OUT.seatsK, good or not
   --strays  at most N pages of strays (default 3)
 Without --all only strays move: what a recorded play runs on pages it hardly uses goes together on 1..N pages of its own, in front of the page where
 the next tier starts; functions of the rare tier that no log runs fill the holes, so every other function keeps its neighbours. A stage without a log
@@ -89,7 +90,7 @@ class Seats:
         for o in s.fixed: fill[s.pg0[o]] += s.size[o]
         def value():
             v = 0
-            for (_, l0, p0, k), (_, l1, p1, _) in zip(base, replay_at(page, s.at)): v += p1 / k + max(0, (p1 - p0) / k - .03) * 20 + l1 / 4000 + max(0, l1 - l0 - 200) / 20
+            for (_, l0, p0, k), (_, l1, p1, _) in zip(base, replay_at(page, s.at)): v += p1 / k + max(0, (p1 - p0) / k + .01) * 60 + l1 / 4000 + max(0, l1 - l0 - 200) / 20
             return v
         def move(o, q):
             a = pg[o]; at[a].discard(o); fill[a] -= s.size[o]; at[q].add(o); fill[q] += s.size[o]; pg[o] = q
@@ -145,7 +146,9 @@ class Seats:
             t = s.home(q) if q in R else next((tier[x] for x in names(o) if s.rank.get(x) == key[o]), 'rare')
             out[t] += names(o)
         out['rare'] += [x for o in tail for x in names(o)]; have = {x for l in out.values() for x in l}
-        for t, ns in s.old: out[t] += [x for x in ns if x not in have]
+        live = {x for l in s.lay.rankby for x in l} | {x for a, _ in s.lay.vu for x in s.lay.names[a]}
+        for t, ns in s.old: out[t] += [x for x in ns if x in live and x not in have]   # a name ELF does not hold (function now native, dropped by the link)
+        #   goes: coldsplit.py kept room for its object, 37 KiB of holes in the pinned tiers of hw-c20
         with open(dst, 'w') as f:
             for t in T: f.write('#tier %s\n' % t + ''.join(x + '\n' for x in dict.fromkeys(out[t])))
         new, at = s.lay.place(dst); off = sum(size[o] for o in keep if new[s.lay.obj[o][0]] != keep[o])
@@ -238,7 +241,7 @@ def main():
     def opt(n, d=None):
         if n not in a: return d
         i = a.index(n); v = a[i + 1]; del a[i:i + 2]; return v
-    objs, rounds, secs, most, tune = opt('--objs'), int(opt('--rounds', 0)), opt('--secs', '120'), int(opt('--strays', 3)), opt('--polish', '600'); every = '--all' in a
+    objs, rounds, secs, most, tune = opt('--objs'), int(opt('--rounds', 0)), opt('--secs', '120'), int(opt('--strays', 3)), opt('--polish', '600'); begin = opt('--start'); every = '--all' in a
     if every: a.remove('--all')
     elf, src, dst, *paths = a; lay = Layout(elf, objs); of = {k: j for j, g in enumerate(lay.obj) for k in g}
     was, _ = lay.place(src); ng = len(lay.game); vu = {k: was[k] for k in range(ng, len(was))}
@@ -246,7 +249,7 @@ def main():
     for p, segs in logs: U += [('%s#%d' % (p, k), night, *shares(pl, of, vu)) for k, (night, _, pl) in enumerate(segs) if not short(pl)]
     if not U: sys.exit('no play in these logs')
     global G; so = tempfile.mkdtemp() + '/r.so'; subprocess.run(['gcc', '-O2', '-shared', '-fPIC', '-w', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'coldreplay.c'), '-o', so], check=True)
-    G = (lay, ctypes.CDLL(so), pack(logs)); was1 = cost(lay, src, logs); own = replay_n(*lay.place(src), 1); base = cost1(src)
+    G = (lay, ctypes.CDLL(so), pack(logs)); was1 = cost(lay, src, logs); own = replay_n(*lay.place(src), 1); base = replay_at(*lay.own())   # as ELF is, holes of dropped functions and all
     if [(n, round(a), round(b)) for n, a, b, _ in was1] != [(n, round(a), round(b)) for n, a, b, _ in own]: sys.exit('coldreplay.c and coldreplay.py differ')
     best = None; heavy = {}; idx = {u[0]: k for k, u in enumerate(U)}
     print('%d plays; ms a step now: %s' % (len(U), ', '.join('%s %.2f' % (n, y / k) for n, _, y, k in base)))
@@ -269,12 +272,12 @@ def main():
     if every:
         global SEATS; run = lambda pl, ld: {o: max(pl.get(o, 0), ld.get(o, 0)) for o in {**pl, **ld}}
         W = [(n, None, run(shares(pl, of, vu)[0], shares(ld, of, vu)[0] if len(ld[0]) else {})) for (p, segs) in logs for n, ld, pl in [('', l, q) for _, l, q in segs if not short(q)]]
-        at = src
-        for k, share in enumerate((.5, .25, .25)):                              # a search takes up the order the last one wrote: some KiB land beside their page
+        at = begin or src
+        for k, share in enumerate((.4, .2, .2, .05, .05, .05, .05)):            # a search takes up the order the last one wrote: some KiB land beside their page
+            if k > 2 and not bad: break                                         # the short rounds only repair
             SEATS = Seats(lay, at, W)
             with multiprocessing.get_context('fork').Pool(3) as pool: found = pool.map(seat1, [(base, float(tune) * share, 3 * k + x) for x in range(3)])
-            SEATS.write(min(found, key=lambda x: x[0])[1], tmp); judge(tmp, 'seats %d' % (k + 1)); at = tmp + '%d' % k; os.replace(tmp, at)
-        for k in range(3): os.remove(tmp + '%d' % k)
+            SEATS.write(min(found, key=lambda x: x[0])[1], tmp); bad = judge(tmp, 'seats %d' % (k + 1)); at = dst + '.seats%d' % (k + 1); os.replace(tmp, at)   # kept: a start for another run
     for r in range(rounds if every else 0):
         w = ['--weight', ','.join('%s=%g' % x for x in heavy.items())] if heavy else []; o = io.StringIO()
         with contextlib.redirect_stdout(o): compose, tier = fit([elf, src, tmp, '--objs', objs, '--secs', secs, '--loads', '0.3', *w, *paths])
