@@ -1,4 +1,5 @@
 /* func_0054F640 (d, m, v) -- (bin2asm, no decomp source): d = m * v + m's fourth row, d.w = 0 (0x1FA590's product in another order of the sum).
+ * d over v is as in the original; d over m is not (the original reads the matrix column by column between its stores; no such call is known).
  * Verification: tests/asm_c/test_anim.sh (translation of the original against this, host). */
 #include <stdint.h>
 typedef uint32_t u32; typedef float f32;

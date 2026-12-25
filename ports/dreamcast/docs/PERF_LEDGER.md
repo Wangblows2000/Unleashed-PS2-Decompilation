@@ -1197,13 +1197,26 @@ DR, 58 updates right after the start (he stands for part of them, so 5.4 rays an
 update; the same five and three in a row always miss. Not recorded: DR at full speed, night stages.
 Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck). Recordings and tools: dcport/runs/hw-proxy (rays_dr.log, rays_tut.log, tools.tgz, build-px-scripts.tgz).
 
+## GS state on hw-sys3 (2026-12-25, night). NOT run in the emulator or on a console yet, no ms measured
+
+- 7eff136e4 + 7705c03f2: `build_state` keeps what a state is without its texture (table `kt[]`, docs/PVR.md). 1.8 ms DR / 2.05 ms EGB an update before (t18 profile, 122 / 142 builds of 2,900
+  cycles, half of it instruction-cache misses); 6,012 -> 3,348 bytes. Host: 292,000 builds equal, 12 controls differ. Estimate -0.6 to -0.8 ms.
+- `dirty` says what changed (a bit per gs register, D_UPL a texture packet, D_ALL anything): a build with another texture only (55 %) looks at the texture and the order bits, the rest stays from
+  `kl`; the four target registers are compared only after a write to them. Host: 43,900 builds equal. Estimate -0.2 to -0.3 ms DR / EGB.
+- `list_ready`: what is missing in 1 call of about 10 (scene, segment, room, an ended list) is a function of its own, the header is written in place.
+- Closed: waking uploads only when a draw needs them, found by overlap (hs5 traces: 42 % DR / 56 % EGB of the woken sets are drawn with, 33 % / 6 % overwritten before the next build): finding
+  the overlaps costs what it saves, 0.2 / 0.05 ms net. hw-tex2's deferred packets (2b1db4d4d) are the better form of it.
+- Closed: a whole GS state with its texture views as one memo (the texture changes in 55 % of the builds); the walk over the display list in func_000D2E10 (0.3 ms, all of it cache misses,
+  prefetched since hw-prep4).
+- Read but not taken: the packet writers of dc_gspacket.c / dc_nntex.c (0.7 ms) write whole lines with movca already; what is left there is the way over memory itself.
+
 State 2026-12-24 24:00 (hw-hot):
 - Run in the game: lanes + MAC flags + the 0x28B990 exit (disc vu0a against hot2). DR: 96 paired updates bit-equal, game thread +0.17 +-0.15 ms; tutorial -0.13 +-0.17 ms, physics 5.32 -> 5.23 ms; no faults.
 - Not run before tonight's batch: the 0x5B6DE8 argument, the VU0 flag sources, every native after 0x392320. All us figures above are estimates; time them with tools/prof/ab.py --state on the batch disc.
 - Next by cost (us an update DR / EGB / CHNn / TUT): 0x55C830 163 / 130 / 87 / 250 (sweep start; most of it calls), 0x542890 CHNn 298 (169 emitters), 0x545270 CHNn 121, 0x5826C0 66 / 45 / 53 / 123, 0x568BE0 70 / 45 / 31 / 135, 0x58E520 60 / 43 / 47 / 148, 0x59F660 46 / 37 / 33 / 141, 0x61E250 52 / 37 / 21 / 111.
 - Written since (branch hw-hot2, not run in the game, not timed): 0x55C830, 0x59F660, 0x58E520, 0x592BF0, 0x568BE0, 0x5D9080, 0x542890, 0x545270, 0x54F640; square roots by FSQRT in place;
   per-site call caches in 0x6220A0 and the CSD lists; gamelink no longer drops 0x1F9590 / 0x1F9600 / 0x1F9670. Host tests test_phys2 / test_phys3 / test_anim / test_csdlists: 0 mismatches. In test_anim
-  20 of 26 negative controls ran before the test was cut off or stopped at a control that proved nothing (replaced since), in test_phys2 11 of 27 in the last run; test_phys3 all 20.
+  24 of 25 negative controls failed as required; the last (0x54F640 written over its own matrix) was not covered and is taken out. In test_phys2 11 of 27 have run since its last change; test_phys3 all 20.
 - These single functions give 0.02 - 0.15 ms each; the whole translated rest will not bring 33 ms alone.
 ## hw-preplay (2026-12-24, open): code a play runs first is pinned in the last step of the load (0d465cc18 on hw-pins 3aa25e4fd)
 What it does: docs/MEMORY_FIT.md 20.11, comment in `play_watch`, src/mem/dc_cold.c. Gate, set before the runs: load at most +0.3 s, longest update and disc re-reads in play not worse.
@@ -1237,3 +1250,9 @@ Next: block logs of all stages (functions per 100 ms), kept with their ELF in MA
 - Closed: a whole GS state with its texture views as one memo (the texture changes in 55 % of the builds); the walk over the display list in func_000D2E10 (0.3 ms, all of it cache misses,
   prefetched since hw-prep4).
 - Read but not taken: the packet writers of dc_gspacket.c / dc_nntex.c (0.7 ms) write whole lines with movca already; what is left there is the way over memory itself.
+
+## hw-solver (2026-12-25): Havok contact path native. ms NOT measured yet
+- Contact rows 0x5AFA40 (`hk_contact_005AFA40.cpp`): expected 1-2 ms at Arid Sands, 0.6-1.2 at the EUC stage.
+- Dispatch 0x5F4B60, 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650: expected 0.5 / 0.3 ms.
+- Penetration depth 0x61BD00 with seven helpers (`hk_depth_0061BD00.cpp`) and closest points 0x620D10 (`hk_closest_00620D10.cpp`): the model gives the originals 0.9 / 0.45 ms, about half should go.
+Tests: th-hkcontact, th-hkagents, th-hkdepth: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.

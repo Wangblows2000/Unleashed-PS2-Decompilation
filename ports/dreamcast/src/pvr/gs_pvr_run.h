@@ -267,7 +267,7 @@ static inline __attribute__((always_inline)) uint32_t run_take(rset_t *S1, const
         pd[pd_n].lo = (uint16_t)lo; pd[pd_n].hi = (uint16_t)hi; pd[pd_n++].s = (uint16_t)s;
         S1->nz |= PD_BIT;
         ubh[DBH(lo)].slot = (uint16_t)(S1->slot[n - 1] + 1);     /* its texture, the lower one: tex_view looks there (and asks its b0) */
-        dirty = 1;
+        dirty |= D_UPL;
         DC_STAT(rc_s.put++);
     }
     rl.set = S1; rl.xpos |= S1->xpos;

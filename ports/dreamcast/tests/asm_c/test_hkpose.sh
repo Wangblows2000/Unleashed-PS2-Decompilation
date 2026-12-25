@@ -10,8 +10,8 @@ T=$(mktemp -d ${TMPDIR:-/tmp}/test_hkpose.XXXXXX); [ -n "$KEEP" ] || trap 'rm -r
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['00543E90', '00542890', '00545270', '0054D6C0', '0025E800', '0025E3F0', '002602E0', '005432C0', '0054D3C0', '005436F0']
-stub = {'005184C0', '0051E430', '000D94E0', '0051D960', '0052CA90', '005239A0'}   # recording stubs in the harness
+todo = ['00543E90', '00542890', '00545270', '0054D6C0', '0025E800', '0025E3F0', '002602E0', '005432C0', '0054D3C0', '005436F0', '00260250', '005447E0']
+stub = {'005184C0', '0051E430', '000D94E0', '0051D960', '0052CA90', '005239A0', '0054DA20', '0067B488', '00681890'}   # recording stubs in the harness
 while todo:
     a = todo.pop()
     if a in seen or a in stub: continue
@@ -27,5 +27,5 @@ for f in $T/a_*.cpp; do
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
 g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -ffp-contract=off -Wl,-Ttext-segment=0x58000000 \
-    -Wl,--defsym=__real_func_0025E3F0=func_0025E3F0 -o $T/t tests/asm_c/test_hkpose.cpp $T/m_*.cpp -x c src/platform/dc_hkpose.c -lpthread
+    -Wl,--defsym=__real_func_0025E3F0=func_0025E3F0 -Wl,--defsym=__real_func_005447E0=func_005447E0 -o $T/t tests/asm_c/test_hkpose.cpp $T/m_*.cpp -x c src/platform/dc_hkpose.c -lpthread
 $T/t

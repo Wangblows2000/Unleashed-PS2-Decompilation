@@ -76,7 +76,7 @@ build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno
 build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee   # flags of the translated units
 build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
-build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_hkachunk.o build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
@@ -241,6 +241,7 @@ GAME_WRAPS += func_00543FF0
 GAME_WRAPS += func_00543E90 func_00542890
 GAME_WRAPS += func_00545270 func_0054D6C0 func_0025E800 func_0025E3F0 func_002602E0
 GAME_WRAPS += func_005432C0 func_0054D3C0 func_005436F0
+GAME_WRAPS += func_00260250 func_005447E0
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
@@ -258,6 +259,8 @@ GAME_WRAPS += func_006AE8C8 func_006AE668 func_006AB8B8 func_006AB278 func_006AB
 GAME_WRAPS += func_006B1360 func_006B13D0 func_006B16B8 func_006B0F48 func_006B17A0 func_006B1E90 func_006B2CD0 func_006B2E70
 # ADXT_Finish AIXP_Finish (the last Finish destroys objects without the wrapped Destroy: native slots released first)
 GAME_WRAPS += func_006A4168 func_006B09C0
+# libm kernels, sinf, tanf, rand (src/platform/dc_libmfast.c, host test tests/asm_c/test_libmfast.sh)
+GAME_WRAPS += func_00679C78 func_00679308 func_00679D70 func_0067B2A0 func_0067B358 func_00680488
 GAME_WRAPS += func_00698D90   # the EE takes over the sound driver's status block: src/aica/sndf.c (ticks left out, iop_env.c)
 # native exact replacements of hot small game functions (src/platform/dc_gamefast.c, host test th-gamefast):
 # 0x1FF820 bitset<128>x2 map comparator (with its per-bit test 0x1FF940), 0x28A8B0 CSD vertex colour tint
@@ -586,6 +589,10 @@ test-host: th-sprintf
 th-gamefast-gc:
 	sh tests/asm_c/test_gamefast_gc.sh
 test-host: th-gamefast-gc
+# libm kernels, sinf, tanf, rand (src/platform/dc_libmfast.c) == the translated originals
+th-libmfast:
+	sh tests/asm_c/test_libmfast.sh
+test-host: th-libmfast
 # draw submission native exact replacements (src/platform/dc_drawsub.c) == the translated originals (bin2asm + mips2c;
 # the VU0 helpers from their matched decomp asm)
 th-drawsub:
@@ -650,6 +657,9 @@ test-host: th-hkcontact
 # Havok's contact dispatch 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650 (src/game/asm_c/hk_*.cpp) == the translated originals, callees logged
 th-hkagents: ; sh tests/asm_c/test_hkagents.sh
 test-host: th-hkagents
+# Havok penetration depth 0061BD00 (src/game/asm_c/hk_depth_0061BD00.cpp) == the translated original with its helpers
+th-hkdepth: ; sh tests/asm_c/test_hkdepth.sh
+test-host: th-hkdepth
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist

@@ -40,6 +40,8 @@ static u32 upload(u32 slot, u32 one) {
     const u32 r = h(6) % 5;
     return r == 0 ? 0xFFFFFFFFu - h(7) % 3 : r < 3 ? 2 : r - 3;
 }
+void *mips_resolve_w(u32 a, u32, u32, u32);
+void *dc_ic_miss_w(void *, u32 a, u32 b, u32 c, u32 d) { return mips_resolve_w(a, b, c, d); }
 void *mips_resolve_w(u32 a, u32, u32, u32) { if (a != CB) { printf("indirect call %08x\n", a); abort(); } return (void *)upload; }
 u32 func_00537D40(u32 g, u32 vu, u32 s, u32 n) { lgc(2); lgc(g); lgc(vu); lgc(s); lgc(n); lgc(M32(s)); lgc(M32(s + 4)); return 5; }
 u32 func_005242A0(FA); u32 func_0052AAC0(FA);

@@ -8,7 +8,12 @@
 #endif
 #include "../../platform/dc_resolve_memo.h"
 extern "C" void *mips_resolve(u32);
-IN void *target(u32 a) { void *f = dc_rmemo_get(a); return __builtin_expect(f != 0, 1) ? f : mips_resolve(a); }
+IN void *target(u32 a) {
+#ifdef __sh__
+    if (__builtin_expect((s32)(a << 1 | a) < 0, 1)) return (void *)a;   /* the linked function itself (dc_mips_rt.c); no longer in the memo */
+#endif
+    void *f = dc_rmemo_get(a); return __builtin_expect(f != 0, 1) ? f : mips_resolve(a);
+}
 #define VSLOT(o, slot) target(U32(U32(o) + (slot)))   /* virtual function of object o */
 typedef u32 (*fn3)(u32, u32, u32); typedef u32 (*fn4)(u32, u32, u32, u32); typedef u32 (*fn5)(u32, u32, u32, u32, u32);
 typedef u32 (*fn7)(u32, u32, u32, u32, u32, u32, u32); typedef u32 (*fn8)(u32, u32, u32, u32, u32, u32, u32, u32);

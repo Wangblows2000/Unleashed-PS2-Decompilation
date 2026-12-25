@@ -53,6 +53,18 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 3e7bba635 | hw-sys3 ceafbc2c9: list_ready, short way for the usual call (read by ac11) | -0.1 to -0.2 (estimate) | the list writing has no host test; link, any disc, ms |
 | b4efde381 | hw-prep4 d2d78889b: chip draw pass native (read by ac11) | -0.2 to -0.4 (estimate) | controls, game, ms; host 60,000 calls 0 different |
 | acd1e1a51 | hw-prep4 e427e5e51 + 87cae3667: matrix and light matrix kept over the mesh sets of a node (read by ac11) | -0.1 to -0.4 (estimate) | 87cae3667 not in the comparison run; a scene with posed models of rigid and skinned parts (light, position) |
+| f266fc4bc | hw-resolve e15cf8dd0: eight more functions with a cache per computed-call site (all eight below 0x6FF1E4 = main program, none in an overlay) | -0.07 everywhere (estimate) | not built (gamelink), any run |
+| 33fdb25ce | hw-pose d9f40a532: 0x543FF0 controls prefetched (read by ac11) | -0.02 to -0.04 at night (estimate) | game, ms; host 200,000 cases 0 different |
+| 89073972c | hw-pose d1acaf200: Havok wavelet sample 0x540010 native (read by ac11) | -0.05 at night (estimate) | negative controls, game, ms; v0 taken as unused |
+| 6dc3ce4f5 | hw-pose 0f08626ff: bone lookup 0x260250 tries the last node first (read by ac11) | up to -0.1 at night (estimate) | game, ms; host 0 different |
+| 1ff1dfec3 | hw-pose 22c974a21: 0x5447E0 only controls with a weight (read by ac11) | -0.03 at night (estimate) | game, ms; host 0 different |
+| bb07f7714 | hw-pose d8002cfee: hw-hot2's natives of 0x542890 / 0x545270 deleted, dc_hkpose.c wraps both | 0 | that both wraps resolve in the full link |
+| 08ca4fbfc | hw-sys3 62d640560: build_state, dirty as a bit mask, another texture only looks at the texture (read by ac11) | -0.2 to -0.3 DR / EGB (estimate) | five new controls, link, any disc; failure would be a wrong or stale state |
+| 3689489a3 | hw-iopq 7920c39b4: libm kernels, sinf, tanf, rand native (read by ac11) | -0.05 to -0.1 (estimate) | link, game, ms; host 4 M arguments 0 differ |
+| f191c13e9 | hw-hot2 fa78ebdf2: a linked address is called without a memo lookup (read by ac11) | -0.2 to -0.4 everywhere (estimate) | link, any run. Computed calls crash: take this out first (a wrong pointer faults at its pc, no BADCALL report) |
+| 584c5ab7f | hw-hot2 faa28d693 + e60ccf7ed: nine natives (2D fitting, world ray, segment / triangle, key quaternion, vectors; read by ac11) | -0.3 to -0.5 DR / TUT, -0.2 night (estimate, still with the model draw, which hw-prep4 has) | link, game, ms; host 0 mismatches |
+| f8eaa25af | hw-solver 57af4259d + 49baa9c5b: Havok penetration depth 0x61BD00, closest points 0x620D10 native (not read by a second agent) | -0.45 PTR, -0.2 EUC (estimate) | SH-4 run, game, ms, controls; results 1 and 2 of 0x61BD00 never came up; 0x620D10 with stand-ins for its callees |
+| 9aa611799 | hw-pose f77ce8779: the two fast paths of 3be0621f4 and d1acaf200 compare with the linked functions (they were dead on the console; read by ac11) | makes those two work; 0f08626ff is -0.07, not -0.1 | full link, game, ms; host 0 different |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.

@@ -61,6 +61,7 @@ void *dc_ic_miss_w(cd_ic_t *ic, uint32_t addr, uint32_t hi_a1, uint32_t hi_a2, u
 void *mips_resolve_w(uint32_t addr, uint32_t hi_a1, uint32_t hi_a2, uint32_t hi_a3);
 extern volatile uint32_t dc_mips_argsp;
 static inline __attribute__((always_inline)) void *cd_ic(cd_ic_t *ic, uint32_t a) {
+    if (__builtin_expect((int32_t)(a << 1 | a) < 0, 1)) return (void *)(uintptr_t)a;   /* the linked function itself (dc_mips_rt.c) */
     const uint32_t k1 = ic->key; void *f = ic->fn; const uint32_t k2 = ic->key;
     return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss(ic, a);
 }

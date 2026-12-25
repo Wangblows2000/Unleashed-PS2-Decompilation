@@ -34,8 +34,8 @@ extern "C" {
 u32 dc_mips_argsp; u64 dc_mips_qarg[2]; f32 dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4]; u32 dc_vu0_vi[32];
 unsigned char *h_frame(unsigned n) { static unsigned at; at = (at + n + 31) & ~15u; if (at + n > 0x40000) at = 0; unsigned char *p = (unsigned char *)PT(FRAMES + at); at += n; memset(p, 0x77, n); return p; }
 #define ORIG(n) u32 orig_##n(u32, u32, u32, u32, u32, u32, u32, u32, FF)
-ORIG(005F4ED0); ORIG(005924C0); ORIG(005FFB40); ORIG(005FC650);
-u32 func_005F4ED0(u32, u32, u32, u32, u32, u32, u32, u32), func_005924C0(u32, u32, u32, u32); void func_005FFB40(u32, u32, u32), func_005FC650(u32, u32, u32, u32, u32, u32);
+ORIG(005F4ED0); ORIG(005924C0); ORIG(005FFB40); ORIG(005FC650); ORIG(00620D10);
+u32 func_005F4ED0(u32, u32, u32, u32, u32, u32, u32, u32), func_005924C0(u32, u32, u32, u32); void func_00620D10(u32, u32, u32, u32), func_005FFB40(u32, u32, u32), func_005FC650(u32, u32, u32, u32, u32, u32);
 u32 func_0055D760(A k, A n) { put(1); put(k); put(n); return 0; }
 u32 func_00631CE0(A q, A c, A b, A o) { put(2); for (int i = 4; i < 11; i++) put(M32(c + 4 * i)); for (int i = 0; i < 8; i++) put(M32(b + 4 * i)); for (int i = 0; i < 3; i++) put(M32(o + 4 * i)); M32(q) = o; M32(o + 4) = ans() % 50; if (ans() % 4 == 0) { M32(o) = H + 0x77; M32(o + 8) = 0x40000000 | 200; } return 0; }
 u32 func_00552AF0(A m, A p, A n, A k) { put(3); put(m); put(p); put(n); put(k); return 0; }
@@ -46,6 +46,12 @@ u32 func_005FB340(A i, A k, A r) { put(7); input(i, false, true); put(k); put(r)
 u32 func_0054D000(A o, A i) { for (int k = 0; k < 16; k++) MF(o + 4 * k) = MF(i + 4 * k) * 0.5f + 1; return 0; }
 u32 func_0054D210(A o, A a, A b) { for (int k = 0; k < 16; k++) MF(o + 4 * k) = MF(a + 4 * k) - 2 * MF(b + 4 * k); return 0; }
 u32 func_0054DD50(A i, A o, f32 t) { for (int k = 0; k < 16; k++) MF(o + 4 * k) = MF(i + 4 * k) * t; return 0; }
+u32 func_0061C050(A a, A b, A m, A pa, A pb, A d, A n, A pl, f32 e) {
+    u32 u; memcpy(&u, &e, 4); put(8); put(a); put(b); put(m); put(pa); put(pb); put(n); put(u); for (u32 i = 0; i < 4 * n; i++) put(M32(d + 4 * i));
+    for (int i = 0; i < 4; i++) { MF(pl + 4 * i) = (int)(ans() % 200) * 0.01f; M32(pa + 16 * i + 12) = ans() % 3; M32(pb + 16 * i + 12) = ans() % 3; } return ans() % 4 == 0;
+}
+u32 func_00621450(A s) { put(9); put(s); M32(s) = 1 + ans() % 3; M32(s + 4) = 1 + ans() % 3; return 0; }
+u32 func_00634760(A a, A da, A b, A db, A o) { put(10); put(a); put(b); put(o); for (int i = 0; i < 4; i++) { put(M32(da + 4 * i)); put(M32(db + 4 * i)); } return 0; }
 void func_005FC5D0(u32 i, u32 o) { M32(o) = M32(i + 4); M32(o + 4) = M32(i); M32(o + 8) = M32(i + 8); M32(o + 0x54) = M32(i + 0x54); M32(o + 12) = M32(i + 12); for (int k = 0; k < 3; k++) MF(o + 0x60 + 4 * k) = -MF(i + 0x60 + 4 * k); MF(o + 0x6C) = MF(i + 0x6C); func_0054D000(o + 0x10, i + 0x10); }
 void func_005FC4E0(u32 i, u32 s, u32 o) {
     const u32 a = M32(i), b = M32(i + 4); const f32 t = MF(M32(i + 8) + 0x50); func_0054DD50(M32(a + 8) + 0x40, s + 0x20, t); func_0054DD50(M32(b + 8) + 0x40, s + 0x60, t); M32(o) = s; M32(o + 4) = s + 0x10; M32(o + 12) = M32(i + 12); M32(o + 8) = M32(i + 8);
@@ -120,6 +126,7 @@ static void setup(int which) {
     }
     if (which == 2) { u32 at = ENT; entry(at, 5); M32(ENT + 0x10) = BA; M32(ENT + 0x14) = BB; M32(ENT + 8) = 0x555; if (M8(ENT) == 6) M32(ENT + 0x20) = OLD; else fill(ENT + 0x20, 4, 0.5f); M32(ENT + 0x18) = rnd() % 2 ? M32(ENV + 0x50) : rnd() % 2 ? M32(ENV + 0x54) : 0x3F000000; }
     if (which == 1) { fill(SHA + 0x20, 4, 100); MF(SHA + 0x2C) = 1 + rnd() % 1000; M32(SHA + 0x14) = rnd(); M32(SHA + 0x18) = rnd(); fill(XF, 8, 200); }
+    if (which == 4) { fill(BLK, 80, 1); const u32 k = rnd() % 4, na = 1 + rnd() % 4; M32(BLK) = na; M32(BLK + 4) = na == 4 ? 1 : 1 + rnd() % (4 - na + (na == 2)); M32(BLK + 20) = k; }
     if (which == 0) for (int i = 0; i < 4; i++) { MF(H + 0x800 + 4 * i) = -fabsf(rf(3)); MF(H + 0x810 + 4 * i) = fabsf(rf(4)); }
 }
 static u32 keep_, most_, keys_, result;
@@ -130,11 +137,13 @@ static void call(void) {
     case 0: result = orig_005F4ED0(BA, BB, XF, INP + 0x60, ENV, keep_, KEYS, most_, Z); break;
     case 1: result = orig_005924C0(SHA, XF, KEYS, most_, 0, 0, 0, 0, Z); break;
     case 2: orig_005FFB40(ENT, ENV, RES, 0, 0, 0, 0, 0, Z); break;
+    case 4: orig_00620D10(BLK, SHA, SHB, XF, 0, 0, 0, 0, Z); break;
     default: orig_005FC650(LIST, 0, INP, KID, keys_, RES, 0, 0, Z);
     } else switch (which_) {
     case 0: result = func_005F4ED0(BA, BB, XF, INP + 0x60, ENV, keep_, KEYS, most_); break;
     case 1: result = func_005924C0(SHA, XF, KEYS, most_); break;
     case 2: func_005FFB40(ENT, ENV, RES); break;
+    case 4: func_00620D10(BLK, SHA, SHB, XF); break;
     default: func_005FC650(LIST, 0, INP, KID, keys_, RES);
     }
     fesetround(FE_TONEAREST);
@@ -144,9 +153,9 @@ int main(int, char **v) {
     mmap(PT(H), 0x200000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0); mmap(PT(0xd0000), 0x7a3000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
     { FILE *f = fopen(v[1], "rb"); static unsigned char b[52]; fread(b, 1, 52, f); u32 p[8]; fseek(f, *(u32 *)(b + 28), 0); fread(p, 4, 8, f); fseek(f, p[1], 0); if (fread(PT(p[2]), 1, p[4], f) != p[4]) return 2; fclose(f); }
     M32(0x872F68) = H + 0xA680;   /* the profiling stream: full */
-    static unsigned char m0[LEN], m1[LEN]; static u32 l1[1 << 16]; long bad = 0, n = atol(v[2]), did[4] = {0}, kinds[64] = {0}; const char *nm[] = {"5F4ED0", "5924C0", "5FFB40", "5FC650"};
+    static unsigned char m0[LEN], m1[LEN]; static u32 l1[1 << 16]; long bad = 0, n = atol(v[2]), did[5] = {0}, kinds[64] = {0}; const char *nm[] = {"5F4ED0", "5924C0", "5FFB40", "5FC650", "620D10"};
     for (long it = 0; it < n; it++) {
-        which_ = it % 6 < 3 ? it % 6 : 3; setup(which_); keep_ = rnd() % 2 ? H + 0x800 : 0; most_ = 1 + rnd() % 40; keys_ = rnd() % 8 ? KEYS : 0; const u64 a0 = rnd() | 1; _mm_setcsr((_mm_getcsr() & ~0x8040u) | (it & 8 ? 0x8040 : 0));
+        which_ = it % 6 < 5 ? it % 6 : 3; setup(which_); keep_ = rnd() % 2 ? H + 0x800 : 0; most_ = 1 + rnd() % 40; keys_ = rnd() % 8 ? KEYS : 0; const u64 a0 = rnd() | 1; _mm_setcsr((_mm_getcsr() & ~0x8040u) | (it & 8 ? 0x8040 : 0));
         memcpy(m0, PT(H), LEN); orig_side = true; nl = 0; as = a0; nblk = 0; run(); const u32 n1 = nl, r1 = result; memcpy(l1, lg, 4 * (size_t)nl); memcpy(m1, PT(H), LEN);
         memcpy(PT(H), m0, LEN); orig_side = false; nl = 0; as = a0; nblk = 0; run(); did[which_]++;
         for (u32 i = 0; i < n1; i++) if (l1[i] < 64) kinds[l1[i]]++;
@@ -156,6 +165,6 @@ int main(int, char **v) {
             if (bad++ < 6) printf("test_hkagents: %s call %ld: result %x / original %x, log %u / %u words, first other word %u (%x / %x), memory +%x\n", nm[which_], it, result, r1, nl, n1, i, lg[i], l1[i], k);
         }
     }
-    printf("test_hkagents: %ld calls (%ld %ld %ld %ld), %ld differ; small words logged (1-7, 20-26, 30-34: callees)", n, did[0], did[1], did[2], did[3], bad); for (int i = 1; i < 40; i++) if (kinds[i]) printf(" %d:%ld", i, kinds[i]);
+    printf("test_hkagents: %ld calls (%ld %ld %ld %ld %ld), %ld differ; small words logged (1-10, 20-26, 30-34: callees)", n, did[0], did[1], did[2], did[3], did[4], bad); for (int i = 1; i < 40; i++) if (kinds[i]) printf(" %d:%ld", i, kinds[i]);
     puts(""); fflush(stdout); return bad ? 1 : 0;
 }

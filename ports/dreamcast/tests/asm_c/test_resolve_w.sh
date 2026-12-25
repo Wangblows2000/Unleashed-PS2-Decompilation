@@ -39,12 +39,12 @@ if [ $BUD = 1 ]; then
     elif grep -q 'compile failed' $O/m$1.log; then echo "test_resolve_w: mutant $1 ($2) did not compile"; rc=1
     else echo "test_resolve_w: mutant $1 ($2) FAILs as required: $(grep -m1 FAIL $O/m$1.log | cut -c1-90)"; fi
   }
-  mut 1 "refill without the memo check" 's/if (addr \&\& p \&\& dc_rmemo_get(addr) == p \&\& dc_ic_budget(ic))/if (addr \&\& p \&\& dc_ic_budget(ic))/'
+  mut 1 "refill without the memo check" 's/if (addr \&\& p \&\& (addr >= 0x40000000u ? (uintptr_t)p == addr : dc_rmemo_get(addr) == p) \&\& dc_ic_budget(ic))/if (addr \&\& p \&\& dc_ic_budget(ic))/'
   mut 2 "W_ adapter cached in the site" '/never cached/{n;s/return (void \*)(t \& ~(uintptr_t)1u); }/dc_ic_store(ic, (void *)(t \& ~(uintptr_t)1u), addr); return (void *)(t \& ~(uintptr_t)1u); }/}'
   mut 3 "no fill budget" '/>= IC_FILLS) return 0;/d'
   mut 4 "inline dc_wmemo hit without the key test" "s/k1 == addr \&\& k2 == addr \&\& addr != 0, 1)) {   \/\* mips_resolve_w's memo hit/k1 != 0 \&\& addr != 0, 1)) {   \/* mips_resolve_w's memo hit/"
   mut 5 "inline dc_rmemo probe of another address" 's/(p = dc_rmemo_get(addr)) != 0/(p = dc_rmemo_get(addr ^ 0x40u)) != 0/'
-  mut 6 "overlay answer cached (any answer mips_resolve gives now)" 's/if (addr \&\& p \&\& dc_rmemo_get(addr) == p \&\& dc_ic_budget(ic))/if (addr \&\& p \&\& (dc_rmemo_get(addr) == p || mips_resolve(addr) == p) \&\& dc_ic_budget(ic))/'
+  mut 6 "overlay answer cached (any answer mips_resolve gives now)" 's/if (addr \&\& p \&\& (addr >= 0x40000000u ? (uintptr_t)p == addr : dc_rmemo_get(addr) == p) \&\& dc_ic_budget(ic))/if (addr \&\& p \&\& (dc_rmemo_get(addr) == p || mips_resolve(addr) == p) \&\& dc_ic_budget(ic))/'
 fi
 rm -rf $O
 exit $rc
