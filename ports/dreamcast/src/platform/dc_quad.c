@@ -8,6 +8,7 @@
 #include "dc_vu1.h"
 #include "dc_vu1_ta.h"
 #include "dc_quad.h"
+#include "dc_strip_s.h"                  /* DC_TP_SYNC */
 #include "pvr_ta.h"
 #define VTX 0xE0000000u
 #define EOL 0xF0000000u
@@ -17,6 +18,7 @@ dc_quad_stats_t dc_quad_stats;
 /* in: header {4, -, -, 4 * 208}, GIF tag, 4 x {x y z -, r g b a (integers), s t - -}.  The program's init is noted (dc_vu1.c note_init), its constants are
  * those in memory.  1 = done (drawn, or nothing of it to be seen); 0 = nothing changed: the packet's codes one by one */
 int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
+    DC_TP_SYNC();
     /* (PRIM: the particles' or the meshes', PRMODE has the rest of it) */
     const uint32_t rt[4] = { 0x8004u, in[5], 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, in[5], 0x412u, 0 };
     const dc_vq_t *const m = v->mem;

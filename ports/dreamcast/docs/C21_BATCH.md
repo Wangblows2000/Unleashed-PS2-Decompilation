@@ -1,0 +1,26 @@
+# hw-c21: what the batch holds, and what comes out first
+
+Base: hw-c20 2b8591240. One merge per patch: `git revert -m 1 MERGE` takes it out again (the newest merge of a branch first). ms = the authors'
+estimates for an update, none measured in the game. Every merge compiles for the SH-4 and was read by a second agent unless marked.
+Delete this file when the batch is through.
+
+| merge | patch | expected ms | not tested, beyond the game |
+|---|---|---|---|
+| 72c444b8d | two passes: state of up to 8 plain meshes, then their strips (hw-twopass) | -0.9 to -1.1 DR / EGB | stats run must never print 'VU1-GUARD kept mesh'; run_eq says FAIL for two parser state lines, TA words equal |
+| 7c3bf5c9c | coldrepack.py, coldreplay.c: tools only (hw-repack) | 0 | - |
+| 9a29eccb3 | tests/ee_ref: tests only (hw-eeref) | 0 | natives does not link against hw-c20 (mopp_ray) |
+| fc2b8ba01 | nc_init: 48 bytes zeroed by a loop, not memset (hw-hud21) | -0.02 EGB / TUT | - |
+| c775c0b7a | skinned strips over a chunk's end copied with putn, not memcpy (hw-hud21; read by a666) | -0.06 to -0.10 DR, -0.03 to -0.05 EGB / TUT | the SH-4 loop of putn on this path |
+| 21cba0444 | sweep_pad.py: a stage unit clears the last mission's entry (hw-mispad) | 0 | the pad on a disc |
+| 73e587722 | displayer list walk 0xD2E10: idle stage-chip draws dropped in the walk (hw-dlist; read by ac11) | -0.15 to -0.3 all | test controls hidden chip and draw distance |
+| cfb272394 | character proxy: simplex solver 0x5B1620, 0x5B0D58 native (hw-coll; read by ac11) | -0.03 to -0.06 | callers of the resulting w (stale in the original too) |
+| 68edcf786 | PS2 DMAC: a chain's end on a masked channel does not wake the interrupt thread (hw-iopq 954d47654; read by a666) | -0.1 all | suspect for hangs, lost interrupts, missing pictures |
+| 5bed29743 | perf line: pixel pairs sorted by colour (hw-iopq 3e79a7aa6; read by ac11) | -0.1 all, less about 0.03 for the text build | - |
+| dda793103 | near batches' vertices proven inside the window by one FIPR each (hw-kern = hw-nearq; read by a03b) | -0.05 m60, up to -0.2 | near_eq with interrupts, rounding to nearest |
+| 598549948 | Havok box manifold 0x605750 native (hw-solver; read by a246) | -0.07 to -0.09 PTR, -0.05 to -0.07 EUC | - |
+| 9886a61b9 | course models' update 0x112BF0, 0x112C90, 0x112D70, 0x115D70 native (hw-hot2; read by a246) | -0.03 to -0.05 all | - |
+| fd0ff5f6c | block list 0x1159E0 native (hw-hot2; read by a246) | -0.01 all | more than 32 blocks at once |
+| 64dc7eb75 | texture set 0xD9530 native (hw-hot2; read by a246, ac11) | -0.01 to -0.02 all | - |
+
+## If a run is red: what comes out first
+Newest first; the suspect of each merge stands in its row.

@@ -135,6 +135,11 @@ def segment(u, first, fields):
     else:
         sid = int(u, 0); no, area, night, typ = stage(sid)
         o('mark bench:poke %s %s + mode request 4' % (tag, unit_name(u)))
+        # CGameSetting +0x88..+0xC3 = the entry of the mission played last. Stage init (func_0010DC50) drops it only on
+        # an entrance stage, so after a mis: unit it has to go here as func_0010D640 does it: with a mission number left,
+        # func_000EA460 looks for mission%03d.one in a stage that has none and func_001F7830 faults on entry -1.
+        for off in range(0x88, 0xC4, 4):
+            o('poke 0x%08X %d' % (0x0087F7B0 + off, {0x90: 0xFFFFFFFF, 0xC0: 0x5A}.get(off, 0)))
         for addr, v in [(0x0087F7B0, sid), (0x0087F7B4, area), (0x0087F7B8, no), (0x0087F7BC, 0), (0x0087F7C0, 0),
                         (0x0087F7C4, night), (0x0087F7C8, typ), (0x0087F7D4, 0), (0x0087452C, 4), (0x0087F874, 1)]:
             o('poke 0x%08X %d' % (addr, v))

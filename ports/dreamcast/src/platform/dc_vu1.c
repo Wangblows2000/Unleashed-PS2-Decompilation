@@ -43,6 +43,9 @@ uint32_t dc_vu1_kgen;
 /* dc_vu1.h "Lazy register tail" */
 void (*dc_vu1_tail)(dc_vu1_t *v);
 static void tail_run(void);
+#include "dc_strip_s.h"                  /* meshes kept: drawn before a program runs */
+__attribute__((weak)) uint32_t dc_tp_n;  /* (gs_pvr.c's) */
+extern __typeof__(gs_pvr_tp_flush) gs_pvr_tp_flush __attribute__((weak));
 #define TAIL_SYNC() do { if (__builtin_expect(dc_vu1_tail != 0, 0)) tail_run(); } while (0)
 /* A program's init, noted instead of run (dc_vu1_packet): what it sets are registers made from the constants, and the strips (dc_strip.c) take the constants themselves.
  * dc_vu1_noted: its kind + 1 (dc_vu1_native.c dc_vu1n_init_regs).  Whoever reads registers calls note_run first.  dc_vu1_cnew: a constant changed since the
@@ -325,6 +328,7 @@ static inline void ctx_check(void) {}
 
 void dc_vu1_run(uint32_t pc) {
     SP_T(t10);
+    DC_TP_SYNC();
     if (pc) NOTE_SYNC(); else dc_vu1_noted = dc_vu1_cnew = 0;     /* (0: another init, which sets what its program reads) */
     DC_STAT(dc_vu1_stats.runs++);
     PROF_RUN0(pc);
@@ -1189,6 +1193,7 @@ static inline __attribute__((always_inline)) int sd_run_fp(sd_m_t *const m, cons
     /* the rare cases around the handler call one branch each side: before, a pending tail the handler must see written
      * or an FPSCR that is not the VU mode; after, a declined batch or an FPSCR to put back */
     const uint32_t s = m->s;
+    DC_TP_SYNC();
     if (pre) {
         const uint32_t fpv = fp | 1u | (1u << 18);
         if (__builtin_expect((uint32_t)((dc_vu1_tail != 0) & !sd_tb[s]) | (fp ^ fpv), 0)) {

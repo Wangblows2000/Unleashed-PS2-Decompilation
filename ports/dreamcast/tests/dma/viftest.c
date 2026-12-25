@@ -78,6 +78,7 @@ void dc_gs_pvr_report(void) {}
 uint32_t gs_pvr_upl_run(const uint32_t *q) { (void)q; return 0; }   /* no upload packets: tag by tag */
 void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *g) { (void)a; (void)g; }
 void dc_ps2k_dmac_complete(int ch) { (void)ch; }
+void dc_ps2k_dmac_unmask(void) { }
 uint32_t dc_vblank_count(void) { return 0; }
 uint32_t dc_ps2k_istat_read(void) { return 0; }
 void dc_ps2k_istat_write(uint32_t v) { (void)v; }

@@ -251,10 +251,23 @@ uint32_t __wrap_DisplayerBase_vfunc01(uint32_t a0) { return disp_draw(a0); }
  * the PS2 address stays only in words outside the link's list */
 #define DISP_BASE_V1 0x000D28B0u
 extern uint32_t DisplayerBase_vfunc01(uint32_t);
+/* The draws of a stage chip (three displayers each: solid, blended, near pass; dc_chipdraw.c and func_00113900): most do nothing, and the
+ * chip's own bytes say so at once: +0x28 = 0 is hidden, +0x2E = 1 with +0x40 >= 0 belongs to the near pass, all others to the first two. */
+extern uint32_t func_00113570(uint32_t) __attribute__((weak)), func_00113790(uint32_t) __attribute__((weak)), func_00113900(uint32_t) __attribute__((weak));
+#define IS_FN(f, name, ps2) ((f) == (ps2) || (f) == (uint32_t)(uintptr_t)name)
+static inline int chip_idle(uint32_t own, uint32_t f) {
+    int near;
+    if (IS_FN(f, func_00113900, 0x00113900u)) near = 1;
+    else if (IS_FN(f, func_00113570, 0x00113570u) || IS_FN(f, func_00113790, 0x00113790u)) near = 0;
+    else return 0;
+    const volatile uint8_t *c = (const volatile uint8_t *)(uintptr_t)own;
+    return !c[0x28] || (c[0x2E] == 1 && (int32_t)rd32(own + 0x40) >= 0) != near;
+}
 uint32_t __wrap_func_000D2E10(uint32_t a0) {
     uint32_t n = rd32(a0 + 0x1C), last = ~0u, v0 = 0;
     *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = 0;
     if (rd32(a0 + 4) & 1) return 0;
+    const uint32_t outer = dc_nncull_chip, oown = dc_nncull_own;   /* each draw puts them back */
     for (; n; n = rd32(n + 0x10)) {
         const uint32_t nx = rd32(n + 0x10);
         __builtin_prefetch((const void *)(uintptr_t)nx); __builtin_prefetch((const void *)(uintptr_t)(nx + 0x20));
@@ -263,10 +276,28 @@ uint32_t __wrap_func_000D2E10(uint32_t a0) {
         *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = k != last ? 0 : rd32(D_LIST_RUN) + 1;
         last = k;
         const uint32_t f = rd32(rd32(n + 0x18) + 0xC);
-        v0 = f == (uint32_t)(uintptr_t)DisplayerBase_vfunc01 || f == DISP_BASE_V1 ? disp_draw(n) : DISP_CALL(disp_resolve(f), n, 0);
+        if (f != (uint32_t)(uintptr_t)DisplayerBase_vfunc01 && f != DISP_BASE_V1) { v0 = DISP_CALL(disp_resolve(f), n, 0); continue; }
+        /* disp_draw for the usual owner: no effect, no decoration, nothing timed; one that draws nothing costs its owner's first two lines */
+        const uint32_t own = rd32(n + 0x28);
+        if (fs_now || timing || dc_gfx_stats.frames != last_frame || !ps2_ptr(own)) { v0 = disp_draw(n); continue; }
+        const uint32_t vt = rd32(own + 0x1C);
+        if (vt == DC_GFX_VT_NEPSTASK || vt == decor_vt[0]) { v0 = disp_draw(n); continue; }
+        fs_calls++;
+        DC_STAT(dc_gfx_stats.disp++; hist_add(vt));
+        v0 = 0;
+        if (*(volatile uint16_t *)(uintptr_t)(own + 4) & 0x11) continue;
+        const uint32_t self = own + rd32(n + 0x1C), vo = rd32(n + 0x20);
+        uint32_t g = rd32(n + 0x24);
+        if ((int32_t)vo >= 0) g = rd32(rd32(self + g) + vo);
+        const int chip = vt == VT_CSTAGECHIP;
+        if (chip && self == own && chip_idle(own, g)) continue;
+        dc_nncull_own = own; dc_nncull_chip = chip ? own : 0;
+        v0 = DISP_CALL(disp_resolve(g), self, n);
+        dc_nncull_chip = outer; dc_nncull_own = oown;
     }
     return v0;
 }
+_Static_assert(sizeof decor_vt == sizeof decor_vt[0], "the list walk above asks for one class of decoration");
 
 /* ---- character shadow pass: func_00508660 (the shadow manager's draw, GameDisplay +0x60; its one caller 0x111F30 does nothing else) ----
  * A stencil shadow: clear of a counter in destination alpha, per caster (list at +0x210, func_00508CC0 adds up to 32 an update) a ray to the
