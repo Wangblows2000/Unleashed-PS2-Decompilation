@@ -55,6 +55,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | acd1e1a51 | hw-prep4 e427e5e51 + 87cae3667: matrix and light matrix kept over the mesh sets of a node (read by ac11) | -0.1 to -0.4 (estimate) | 87cae3667 not in the comparison run; a scene with posed models of rigid and skinned parts (light, position) |
 | f266fc4bc | hw-resolve e15cf8dd0: eight more functions with a cache per computed-call site (all eight below 0x6FF1E4 = main program, none in an overlay) | -0.07 everywhere (estimate) | not built (gamelink), any run |
 | 33fdb25ce | hw-pose d9f40a532: 0x543FF0 controls prefetched (read by ac11) | -0.02 to -0.04 at night (estimate) | game, ms; host 200,000 cases 0 different |
+| 89073972c | hw-pose d1acaf200: Havok wavelet sample 0x540010 native (read by ac11) | -0.05 at night (estimate) | negative controls, game, ms; v0 taken as unused |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
