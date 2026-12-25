@@ -43,6 +43,7 @@ uint32_t func_005483E0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_
 uint32_t func_00552AF0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                        float, float, float, float, float, float, float, float);
 static inline __attribute__((always_inline)) void *hs_ic(hs_ic_t *ic, uint32_t a) {
+    if (__builtin_expect((int32_t)(a << 1 | a) < 0, 1)) return (void *)(uintptr_t)a;   /* the linked function itself (dc_mips_rt.c) */
     const uint32_t k1 = ic->key; void *f = ic->fn; const uint32_t k2 = ic->key;
     return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss(ic, a);
 }
@@ -102,6 +103,10 @@ uint32_t __wrap_func_00543FF0(HS_ARGS) {
     for (uint32_t s2 = 0; s2 < 2; s2++) {
         for (int32_t s7 = 0; s7 < (int32_t)HS_W(s5 + 0x14); s7++) {
             const uint32_t s1 = HS_W(HS_W(s5 + 0x10) + ((uint32_t)s7 << 2));
+            if (s7 + 2 < (int32_t)HS_W(s5 + 0x14)) {   /* most controls have no weight: two lines read of each, out of the cache */
+                __builtin_prefetch((const void *)(uintptr_t)HS_W(HS_W(s5 + 0x10) + ((uint32_t)s7 << 2) + 8));
+                __builtin_prefetch((const void *)(uintptr_t)(HS_W(HS_W(s5 + 0x10) + ((uint32_t)s7 << 2) + 4) + 0x20));
+            }
             if (HS_F(s1 + 0xC) * HS_F(s1 + 0x2C) < 0x1p-23f) continue;   /* 0x34000000 */
             const uint32_t s6 = HS_W(s1 + 0x1C);
             if (!s6) continue;

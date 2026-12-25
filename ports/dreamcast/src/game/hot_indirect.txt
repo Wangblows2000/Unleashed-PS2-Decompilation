@@ -48,3 +48,11 @@ func_005826C0
 func_00568BE0
 func_00161D50
 func_00213320
+func_000E2160   # pad input map: 110 calls an update in every scene, one target per site; the rows below 10-34 (disc pinb: Dragon Road, 0x4E, 0x2A)
+func_000D3120
+func_0020ED40
+func_00587470
+func_005D1490
+func_005D1680
+func_0059FF00
+func_0041B620

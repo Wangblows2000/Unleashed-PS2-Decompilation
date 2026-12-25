@@ -37,7 +37,7 @@ typedef struct { int open, pw, ph; } tgt_t;
 static scn_t scn[SCN_MAX]; static tgt_t tg[1]; static int nscn;
 static ta_seg_t segs[SEG_MAX]; static int seg_scn[SEG_MAX], nseg, cur_seg = -1;
 static uint32_t lserial[TA_NLISTS];
-static struct { uint32_t k; } kb;                               /* gs_pvr.c build memo */
+static const void *kl;                                            /* gs_pvr.c: the state table entry in place */
 uint32_t ta_strm_vram;
 static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n, late, raise, passes, flush_vb, clip_n; } S;
 static struct { int tgt, list, force_a, late_l; uint32_t hdr[8], serial, late; } cur;
@@ -339,7 +339,7 @@ static void case5(int size, int vary) {
         cuts[!large] += n_cut; scene_end();
     }
     printf("lists that wait, buffer nearly full: 3 sudden large frames cut %u times, 42 others %u\n", cuts[0], cuts[1]);
-    if (cuts[1]) DIE("a frame that fits was cut");
+    if (TA_GAME_PASSES > 1 && cuts[1]) DIE("a frame that fits was cut");   /* (without passes: a draw for an ended list cuts) */
 }
 static void case8(void) {
     /* boss stages, 2026-12-24: punch-through and translucent entries wait and fill most of the pool, then come opaque strip runs. Each run
@@ -360,7 +360,7 @@ static void case8(void) {
     }
     printf("strip runs, waiting lists fill the pool: %u frames, %u spills, at most %u a frame, %u cut\n", frames, all, most, n_cut - cut);
     if (most > 30) DIE("a spill for every few strips");
-    if (n_cut != cut) DIE("a frame that fits was cut");
+    if (TA_GAME_PASSES > 1 && n_cut != cut) DIE("a frame that fits was cut");
     raster = 0;
 }
 static void case9(void) {
@@ -530,7 +530,7 @@ int main(int argc, char **argv) {
             scene_end();
         }
         printf("lists in turns, large, %s: %u scenes, %u further passes, %u cut (%u by pointers), most overflow words %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_pass, n_cut, n_opb, wmax);
-        if ((n_pass == 0) != (TA_GAME_PASSES == 1) || !n_opb) DIE("no pass near the pointer limit");
+        if (TA_GAME_PASSES == 1 ? n_pass || !n_cut : !n_pass || !n_opb) DIE("no pass near the pointer limit");
     }
     reg_on = 0; refuse = 1; n_cut = n_opb = n_scene = n_pass = 0;
     for (int f = 0; f < 300; f++) {                             /* the same, every third pass refused: all is still drawn, once */

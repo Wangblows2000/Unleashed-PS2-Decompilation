@@ -122,6 +122,7 @@ static __attribute__((noinline)) void n_notes(void) {
         }
     }
 }
+static u8 n_freed;                                          /* a voice ended in this pass: it is still in the pass's counts */
 static __attribute__((noinline)) void n_voices(u32 sp) {
     n_used();
     for (u32 g = 0; g < 48; g += 4) {
@@ -131,7 +132,7 @@ static __attribute__((noinline)) void n_voices(u32 sp) {
             if (MB(p) != 0xFF) {
                 if ((c = MB(p + 1)) == 1) SB(p + 1, 2);
                 else if (c >= 2 && !IMP_libsd_6(0x500u | i % 24u << 1 | i / 24u, 0, 0, 0, sp)) {
-                    F_03688(i, 0, 0, 0, sp); n_used();            /* it frees the voice; should it ever take one, the rest of the loop sees it */
+                    F_03688(i, 0, 0, 0, sp); n_freed = 1; n_used();            /* it frees the voice; should it ever take one, the rest of the loop sees it */
                 }
                 c = DLO + 12316u + MB(p + 44); SB(c, MB(c) + 1);
             } else if (!MB(p + 40)) { n_voice[i] = 0; continue; }
@@ -159,6 +160,43 @@ static __attribute__((noinline)) void n_chan_status(void) {
         for (s32 k = k0 < 0 ? 0 : k0; k < k0 + 8 && k < 512; k++) n_chan((u32)k);
     }
 @CHK@}
+/* Ticks without work (iop_env.c leaves them out). Every state the sound thread's pass F_0a8c8 acts on: queues, key masks, the
+ * volume countdown, notes, voices. After a tick: 1 = the next one repeats it (the same flags, no libsd call) as long as the voices in
+ * ask[] sound; no request, key, note or new voice is waiting. */
+int sndfi_idle(u32 ask[2]) {
+    const u32 G = G_130c0;
+    if (MB(G + 20) == 0 || MB(G + 5962) != 1 || (s32)MW(G) <= 0) return 0;
+    if (MW(B + 0x16c0c) | MH(G + 5934) | MH(G + 5932) | MW(G + 6008) | MW(G + 5976) | MW(G + 5980) | MW(G + 5984) | MW(G + 5988)) return 0;
+    if (n_freed) { n_freed = 0; return 0; }
+    if (n_any_note()) return 0;
+    n_used();
+    ask[0] = ask[1] = 0;
+    for (u32 g = 0; g < 48; g += 4) {
+        if (!*(u32a *)(n_voice + g)) continue;
+        for (u32 i = g; i < g + 4; i++) if (n_voice[i]) {
+            const u32 p = VOICE(i), c = MB(p + 1);
+            if (MB(p) == 0xFF) continue;
+            if (c == 1) return 0;                       /* becomes 2 in the next tick */
+            if (c >= 2) ask[i / 24u] |= 1u << i % 24u;
+        }
+    }
+    return 1;
+}
+/* k ticks left out: the timer handler's and the pass's counters. 1 = one of them would have sent the status block (every second one). */
+int sndfi_skip(u32 k) {
+    const u32 c = MW(G_130c0 + 5996);
+    SW(B + 0x1769c, MW(B + 0x1769c) + k);
+    SW(G_130c0 + 5996, c + k);
+    return k > 1 || (c & 1);
+}
+/* The SFSV batch of an update (F_0c7e4) without a request in it, none waiting and no event to report: what is left of the call. Returns
+ * the reply block, NULL = make the call. */
+const void *sndfi_batch0(const void *send) {
+    const u32 G = G_130c0;
+    if (MW((u32)(uintptr_t)send + 0xA00u) | MW(B + 0x16c0c) | MB(G + 5969) | MB(G + 5970)) return 0;
+    SW(B + 0x176a0, 0); SW(B + 0x176a4, 0); SW(B + 0x176a8, 0);
+    return (const void *)(uintptr_t)(B + 0x176a0);
+}
 '''
 
 REG = ['0', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'R16',

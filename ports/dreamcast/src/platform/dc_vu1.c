@@ -962,6 +962,7 @@ static uint8_t sd_tb[DC_VU1_MAXPROG];                  /* 1: the handler is tail
 static uint8_t sd_ms[DC_VU1_MAXPROG];                  /* the handler takes batches of several strips */
 static uint8_t sd_rn[DC_VU1_MAXPROG];                  /* DC_STRIP_*: dc_strip_run runs the program's batches of a native mesh packet */
 extern __typeof__(dc_strip_run) dc_strip_run __attribute__((weak));
+extern __typeof__(dc_strip_plain) dc_strip_plain __attribute__((weak));
 extern __typeof__(dc_skin_run) dc_skin_run __attribute__((weak));
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
@@ -1562,7 +1563,9 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
         if (rn && (rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam && tb[0] == vif.tops_cur) {
             dc_vu1_cur_prog = (uint16_t)s;
-            if ((c = dc_strip_run(&dc_vu1, rn, h, t, nb, &p, tb))) {
+            if ((dc_vu1_ta_sopen == 0) & ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC))) c = dc_strip_plain(&dc_vu1, rn, h, &p, tb);
+            if (c < nb) { const uint32_t tc[2] = { tb[c & 1], tb[~c & 1] }; c += dc_strip_run(&dc_vu1, rn, h, t + c, nb - c, &p, tc); }
+            if (c) {
                 dc_vu1.itop = vif.itops;
                 vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
                 vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;     /* as sd_run_fp after a batch */
@@ -1589,6 +1592,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     uint32_t x = 0, k = n;
     DC_STAT(dc_vu1_stats.unpack++);
     do {
+        __builtin_prefetch(s + 8);                                /* (the packet's next line: it is read here for the first time) */
         const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
         x |= ((d->u[0] ^ a) | (d->u[1] ^ b)) | ((d->u[2] ^ c) | (d->u[3] ^ f));
         s += 4; d++;

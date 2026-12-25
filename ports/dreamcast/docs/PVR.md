@@ -387,13 +387,10 @@ Older emulator measurements (build-time textures, native leaves, RAM rule, real-
   The 403 tag refusals per frame were the clipper's empty NLOOP 0 polygons, now dropped by the kernel.
 - `GS_PVR_PRIMSW` (dropping the repeated header on a PRIM 4 <-> 5 switch) is removed: vstress counters differed (PT
   entries in phase 3 420 -> 7,164).
-- Build memo (`build_memo.patch`, `GS_PVR_MEMO`, default 1): a PRIM write that changes only the type (bits 0-2), with
-  no `pt_lock`, sets `dirty = 2`. `build_state` then replays the last full build when nothing it reads can differ:
-  same `bs_epoch` (bumped by `view_drop_vram` and `upl_release`), no `pt_lock`, same open scene and the scene's TR / PT
-  flags as at the recorded build. The replay keeps `cur`, takes a new serial (so the header goes into the list as
-  before), counts `dstates` and replays the counter deltas, then `fk_build`. TA words are unchanged. States built
-  under `pt_lock` or sampling a render target are not recorded. Every other register change rebuilds as before.
-  The VS per-begin counters are compiled only with `-DGS_PVR_VUSTATS`.
+- Build memo (`dirty = 2`): replaced on 2026-12-25 by the state table `kt[]` in `gs_pvr.c` (comment above it): 16 states of a cache line each,
+  keyed by all that a state without its texture depends on; a build with a known key adds the texture's words only.
+  `state_make` computes what is new. Host test `tests/pvr/state_eq.py REF.c [steps [controls]]` compares every build with an older `gs_pvr.c`.
+  Code that gives `state_make` another input must put it into the key, or clear `kl` (geo_build, late_tr, cur_new do).
 - `vu_trim.patch` (on top of the memo): strip `gs_pvr_vu_begin` skips the fan batch bookkeeping and inlines
   `vu_zmerge`. The fan end is out of line (`vu_fan_end`), so the strip end saves 3 registers instead of 8 (375 -> 267
   SH-4 instructions).
@@ -483,7 +480,8 @@ The room is the large buffer set's 1,043 KiB less 16 (`VB_ROOM`; 1,012 until hw-
 - by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
   nothing, the native strips store what their lengths say: about 30 bytes an entry). At the close of a scene if all that is
   left fits that way; before that if the entries still to come would fit packed: `strm_rest`, by the larger of the last two
-  scenes plus a sixteenth, at `VB_PACKED` = 27 bytes, and at least a full pool by the bound, 160 KiB (hw-walk had 108 KiB: see
+  scenes of more than a pool (smaller ones do not count, 2026-12-25: after two of them everything was read, 1.9 ms an update in a Dragon Road trace;
+  none known: half the buffer) plus a sixteenth, at `VB_PACKED` = 27 bytes, and at least a full pool by the bound, 160 KiB (hw-walk had 108 KiB: see
   "Pool full of the lists that wait"). A scene cut for want of room counts as the whole buffer for the next two;
 - else counted by `ta_pack`, which reads the list and takes out what draws nothing: strips outside one edge or without a
   pixel centre, and such triangles at both ends (an even number at the front: winding kept). Most strips are decided by two
@@ -864,11 +862,12 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   the vertex-buffer space whose lack caused the split. Several passes ("Several passes in one scene") avoid the
   split where the pool or the list order is the cause; every pass still has to fit the vertex buffer.
 - TV flicker filter (hw-spike, 2026-12-24): on an interlaced cable KOS sets the vertical scaler to 0x401 (`pvr_init`), a 3-line filter on
-  everything the PVR writes, a render to a texture included, so a capture lost sharpness once more with every background copy. Renders to a
-  texture now run with 0x400, the screen with KOS's value; written in the PVR interrupt right before a render starts and only when it changes
-  (`pvr_ta.c __wrap_pvr_begin_queued_render`). VGA has 0x400 already: nothing is written. `pvrtest_strm` case 35 (1-pixel lines and checker, cut
+  everything the PVR writes, a render to a texture included, so a capture lost sharpness once more with every background copy. All
+  renders now run with 0x400 (`pvr_ta.c ta_init`). Until 2026-12-25 only those to a texture did, but Sega's bug list (CLX, no. 13, all revisions) says that a
+  render that scales down right after one that does not may never report its end, without a reset of the core between them: every picture was such a pair on a TV cable. No such hang
+  was seen here (the console tested is on VGA, 0x400 anyway). Price: no flicker filter on a TV. `pvrtest_strm` case 35 (1-pixel lines and checker, cut
   and continued in place 8 times) is for the console; Flycast does not show the filter.
-  The same hook takes the dither (FB_W_CTRL bit 3) off for a texture and leaves it on for the screen: every copy of a capture added a step of
+  A hook at the start of each render (`pvr_ta.c __wrap_pvr_begin_queued_render`) takes the dither (FB_W_CTRL bit 3) off for a texture and leaves it on for the screen: every copy of a capture added a step of
   it (in Flycast black became (72, 36, 72) after 8 copies and the display). Undithered, a copy gives back the same RGB565 pixels.
 - A scene that goes on from a capture is rendered into that same capture (`captures in place (own source)` on the report line; each pixel reads only itself, and without dither the copy is exact; not looked at on a console yet),
   unless an open scene still reads it or the scene samples it elsewhere. No VRAM for another one (`no VRAM: into one it samples / another target's / scenes lost`): into one it samples, else into one

@@ -33,6 +33,53 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | a456ffcdf | hw-tex2 2b1db4d4d: texture packets put off until a look-up (read by a07aa7cd2c9104e81). Stats run: known packets differ 0; read 'packets put off N, looks M' | -0.3 to -0.5 an update (estimate) | any disc, ms; failure would be stale textures |
 | e12604cd8 | hw-sys3 7705c03f2: table of 16 GS states without their texture (read by a1d6841768ab1b0a1) | -0.3 an update (estimate) | link, any disc, ms; failure would be wrong polygon headers |
 | e26702c00 | hw-pvrhang a6d2932f4: the game never continues a scene (TA_GAME_PASSES 1), it cuts, as before hw-pool2 (fix for the Apotos render hang; LIKELY, not proven, not reproduced) | 0 or a small loss (not measured) | link, emulator, console; only the console can show it |
+| ee4b204a5 | hw-pvrhang f2683b612: vertical scaler 0x400 for every render (Sega bug list no. 13; TV cables only, VGA unchanged) | 0 | link, emulator, console; no flicker filter on a TV any more |
+| bb9e7accf | hw-tex2 8234e8795 + 87f53ed47: set entry in one cache line, palette bind without sync (read by ac11) | -0.1 to -0.2 an update (estimate) | any disc, ms |
+| 5afa97a40 | hw-onepath2 09f72b6c2: usual mesh in a strip function of its own (read by a666; out together with 8d1a3f0c7) | -0.7 DR, -0.8 EGB, -1.5 0x3C (estimate) | tests/pvr/run_eq.sh, any disc, ms |
+| 23b61f64a | hw-onepath2 f0e0bb047: PRMODE / PRMODECONT / FOGCOL sent again end in the table (read by ac11) | -0.15 DR (estimate) | any disc, ms |
+| e70139977 | hw-onepath2 d84370666: mesh packet straight from the chain (read by ac11) | -0.1 DR (estimate) | any disc, ms |
+| 5cd1008e5 | hw-onepath2 2c267c59c: chain walk (read by ac11; host walk_eq identical) | -0.15 to -0.2 DR (estimate) | upload calls and native mesh packets in the host test, any disc, ms |
+| 22fd8bf85 | hw-onepath2 8d1a3f0c7: branch that cannot run left out (belongs to 09f72b6c2) | 0 | any disc |
+| f31b98f14 + the commit "plain_rare calls near_batch" after it | hw-kern 6ebe55001 + 38f3e3a3e + 1aa629189: near batches, cut (cache use read by a666, the rest by ac11; host near_eq 0 bad) | -0.5 DR, -0.5 TUT, -0.8 EGB (estimate) | broken copies, any disc, ms |
+| 62dc51167 | hw-kern 4a84e88e3: zdep constants in registers (read by ac11) | -0.05 (0x3C, estimate) | any disc, ms |
+| 9c4c15fcf | hw-kern d78f452b7: put_const asks for the next line ahead (read by ac11) | -0.05 (estimate) | any disc, ms |
+| 870da69a2 | hw-pose 3be0621f4 + 4a2c20538: Havok animation controls and pose transforms native | -0.5 at night (m60, CHN), ~0 DR (estimate) | link with the wraps, game, ms; host th-hkpose 0 different |
+| bb07b0f34 | hw-preplay: 0d465cc18 first code pages pinned before play; 118ad4a71 + 1f9566de7 code pages by 4 KiB parts (read by a666) | -1.8 PTR after GO, -0.3 EUC, ~0 DR / EGB (estimate) | vmtest.elf and coldtest_gdi FIRST (commands in 118ad4a71); needs the new COLDSUM.BIN; paged fault: revert 1f9566de7 and 118ad4a71 only |
+| 5809181b3 | hw-repack eecab35bf: tools for a repacked cold code order (host only, no order changed yet) | about -3 at mission 105 once the order is made (replay estimate) | repack.sh, a disc with a new order |
+| 9b7703e92 | hw-pvrhang b1117c2e0: ta_pack.sh without further passes (test only) | 0 | - |
+| 230769418 | hw-iopq 7e718d0d7 + aa7a8afac + a0b49f611: sound thread sleeps over ticks that do nothing (read by a666; the last fix by ac11); perf line without normal fields (aa7a8afac, read by ac11) | -0.4 to -0.5 DR, -0.1 to -0.15 perf line (estimate) | real semaphore path, emulator, game: LISTEN for cut or hanging sounds; the perf line's picture. aa7a8afac can be reverted alone by its hash |
+| 6c35d97e4 | hw-pose db742140b: Havok pose combine native | -0.05 at night (estimate) | game, ms; host 0 different |
+| d9e209365 | hw-solver 3d75233ae: Havok contact dispatch native, five functions (read by ac11) | -0.5 PTR, -0.3 EUC after GO (estimate) | 5F4B60 compiled only; SH-4 run, game, controls. A crash at PTR / EUC after GO: take this out first |
+| 3e7bba635 | hw-sys3 ceafbc2c9: list_ready, short way for the usual call (read by ac11) | -0.1 to -0.2 (estimate) | the list writing has no host test; link, any disc, ms |
+| b4efde381 | hw-prep4 d2d78889b: chip draw pass native (read by ac11) | -0.2 to -0.4 (estimate) | controls, game, ms; host 60,000 calls 0 different |
+| acd1e1a51 | hw-prep4 e427e5e51 + 87cae3667: matrix and light matrix kept over the mesh sets of a node (read by ac11) | -0.1 to -0.4 (estimate) | 87cae3667 not in the comparison run; a scene with posed models of rigid and skinned parts (light, position) |
+| f266fc4bc | hw-resolve e15cf8dd0: eight more functions with a cache per computed-call site (all eight below 0x6FF1E4 = main program, none in an overlay) | -0.07 everywhere (estimate) | not built (gamelink), any run |
+| 33fdb25ce | hw-pose d9f40a532: 0x543FF0 controls prefetched (read by ac11) | -0.02 to -0.04 at night (estimate) | game, ms; host 200,000 cases 0 different |
+| 89073972c | hw-pose d1acaf200: Havok wavelet sample 0x540010 native (read by ac11) | -0.05 at night (estimate) | negative controls, game, ms; v0 taken as unused |
+| 6dc3ce4f5 | hw-pose 0f08626ff: bone lookup 0x260250 tries the last node first (read by ac11) | up to -0.1 at night (estimate) | game, ms; host 0 different |
+| 1ff1dfec3 | hw-pose 22c974a21: 0x5447E0 only controls with a weight (read by ac11) | -0.03 at night (estimate) | game, ms; host 0 different |
+| bb07f7714 | hw-pose d8002cfee: hw-hot2's natives of 0x542890 / 0x545270 deleted, dc_hkpose.c wraps both | 0 | that both wraps resolve in the full link |
+| 08ca4fbfc | hw-sys3 62d640560: build_state, dirty as a bit mask, another texture only looks at the texture (read by ac11) | -0.2 to -0.3 DR / EGB (estimate) | five new controls, link, any disc; failure would be a wrong or stale state |
+| 3689489a3 | hw-iopq 7920c39b4: libm kernels, sinf, tanf, rand native (read by ac11) | -0.05 to -0.1 (estimate) | link, game, ms; host 4 M arguments 0 differ |
+| f191c13e9 | hw-hot2 fa78ebdf2: a linked address is called without a memo lookup (read by ac11) | -0.2 to -0.4 everywhere (estimate) | link, any run. Computed calls crash: take this out first (a wrong pointer faults at its pc, no BADCALL report) |
+| 584c5ab7f | hw-hot2 faa28d693 + e60ccf7ed: nine natives (2D fitting, world ray, segment / triangle, key quaternion, vectors; read by ac11) | -0.3 to -0.5 DR / TUT, -0.2 night (estimate, still with the model draw, which hw-prep4 has) | link, game, ms; host 0 mismatches |
+| f8eaa25af | hw-solver 57af4259d + 49baa9c5b: Havok penetration depth 0x61BD00, closest points 0x620D10 native (not read by a second agent) | -0.45 PTR, -0.2 EUC (estimate) | SH-4 run, game, ms, controls; results 1 and 2 of 0x61BD00 never came up; 0x620D10 with stand-ins for its callees |
+| 9aa611799 | hw-pose f77ce8779: the two fast paths of 3be0621f4 and d1acaf200 compare with the linked functions (they were dead on the console; read by ac11) | makes those two work; 0f08626ff is -0.07, not -0.1 | full link, game, ms; host 0 different |
+| 1423516fc | hw-tex2 412c8361e (read by a07) | up to -1.8 where the flush happens | game, ms; watch flush counters and cut pictures |
+| 6452d4914 | hw-tex2 249b24610 (read by a07) | -0.04 DR, -0.15 EGB (estimate) | game, ms |
+| f15a20b01 | hw-tex2 6dc7a0769 (read by a07) | -0.1 to -0.4 (estimate) | game, ms; 'PVR-GUARD far entry is none' must not appear; far_eq.sh |
+| 28cb0e245 | BOOST GAUGE 60eadf2eb: mips2c.py takes a call's float result read behind a branch; 24 translated functions change (read by ac11; a4ea reads the rule) | fix, no ms | link, game; all translated units are made again; Apotos trace HUD+0xC1C must be 3.0 |
+| d6afa6458 | hw-order2 d13eebdc5: order_offline.sh, the order list on the laptop | tool | the run on c20's ELF |
+| 062bfcc8b | hw-hot2 25727822c: particle emission set-up 0x102DC0 native (read by ac11) | -0.1, SEA / m60 -0.2 (estimate) | link, game, ms, controls |
+| 875a17d13 | hw-coll fe62ef9ea: game rays 0x1F2890 that hit nothing answered from one box (read by ac11) | -0.5 to -1.0 day (estimate) | game, ms; FIRST SUSPECT for a fall through a floor or a missed wall; box dropped with changed lists only read |
+| 61e23bd78 | hw-coll d82b245d5: broadphase move with no neighbour passed = three compares (read by ac11) | -0.2 to -0.35 SNW / PTR, -0.1 else (estimate) | game, ms |
+| d50f3efac | hw-coll be1882d8d: closest-feature search steps in one file (read by ac11) | -0.1 to -0.2 (estimate) | game, ms, controls |
+| 3690dba86 | hw-csd baea1d44a: HUD draw walk keeps the shown nodes (read by ac11) | -0.15 to -0.2 (estimate) | link, game, ms; HUD parts missing: this one |
+| 33b76d30b | hw-csd 45381f77b: HUD channels in one pass (read by ac11) | -0.05 to -0.1, tutorial -0.2 (estimate) | link, game, ms; boost gauge wrong: out first |
+| 21a299f8f | hw-csd 133c7fc72: HUD pattern node 0x280F70 (read by ac11) | -0.1 (estimate) | link, game, ms |
+| 516bcd65d | hw-prep4 6f13f2bc0: object draw set-up in one native (packet read by a666, rest by ac11) | -0.05 to -0.15 (estimate) | game, ms, controls |
+| 66f84beb0 | hw-prep4 d8bb87a37 + f27117745: object transform 0x1EF2E0, area flags 0x2DADB0 (read by ac11; 633158fda left out: its six helpers are natives already) | -0.2 to -0.35 DR (estimate) | game, ms, controls |
+| 2df4a4d5f | hw-sys3 d481a2a5c: the end of a PVR DMA nobody waits for makes no interrupt (read by a666) | -0.1 to -0.15 (estimate) | link, emulator, console; hang photo: bit 19 set in IST N is normal when the dma line says 'end' |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.

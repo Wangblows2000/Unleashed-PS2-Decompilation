@@ -76,6 +76,7 @@ build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno
 build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee   # flags of the translated units
 build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_hkachunk.o build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
@@ -215,7 +216,7 @@ GAME_WRAPS += func_00167170
 GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
 # the game's matrix object wrappers over them: built in place, not in a frame and copied (src/platform/dc_matobj.c, host test th-matobj)
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
-GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10
+GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0
 # effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, model draw 0x101120, particle update 0x1054A0
 GAME_WRAPS += func_00101890 func_00101120 func_001054A0
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
@@ -223,7 +224,7 @@ GAME_WRAPS += func_00101890 func_00101120 func_001054A0
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
 # the cast draw below the walk 0x28C0A0 (src/platform/dc_csddraw.c, host test th-csddraw): texlist state, batch change, quads
 GAME_WRAPS += func_0028C2D0 func_0028C400 func_0028CA20 func_00525760
-GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60
+GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60 func_00280F70
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
 # ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078,
 # DTX exchange 0x6B8F98
@@ -239,6 +240,11 @@ GAME_WRAPS += func_005242A0 func_0052AAC0
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
 # 0x543FF0 (stack-allocator blocks, pose / weight clears, reference-pose fill inline)
 GAME_WRAPS += func_00543FF0
+# Havok pose passes around it (src/platform/dc_hkpose.c, host test th-hkpose): control step; bone transforms
+GAME_WRAPS += func_00543E90 func_00542890
+GAME_WRAPS += func_00545270 func_0054D6C0 func_0025E800 func_0025E3F0 func_002602E0
+GAME_WRAPS += func_005432C0 func_0054D3C0 func_005436F0
+GAME_WRAPS += func_00260250 func_005447E0
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
@@ -256,6 +262,9 @@ GAME_WRAPS += func_006AE8C8 func_006AE668 func_006AB8B8 func_006AB278 func_006AB
 GAME_WRAPS += func_006B1360 func_006B13D0 func_006B16B8 func_006B0F48 func_006B17A0 func_006B1E90 func_006B2CD0 func_006B2E70
 # ADXT_Finish AIXP_Finish (the last Finish destroys objects without the wrapped Destroy: native slots released first)
 GAME_WRAPS += func_006A4168 func_006B09C0
+# libm kernels, sinf, tanf, rand (src/platform/dc_libmfast.c, host test tests/asm_c/test_libmfast.sh)
+GAME_WRAPS += func_00679C78 func_00679308 func_00679D70 func_0067B2A0 func_0067B358 func_00680488
+GAME_WRAPS += func_00698D90   # the EE takes over the sound driver's status block: src/aica/sndf.c (ticks left out, iop_env.c)
 # native exact replacements of hot small game functions (src/platform/dc_gamefast.c, host test th-gamefast):
 # 0x1FF820 bitset<128>x2 map comparator (with its per-bit test 0x1FF940), 0x28A8B0 CSD vertex colour tint
 GAME_WRAPS += func_001FF820 func_0028A8B0 func_0028A380
@@ -300,11 +309,13 @@ GAME_WRAPS += func_00525A30
 # 0x363200 CIdPostOffice switch-box update (decomp, helpers inlined); 0x1F9760 vec3 copy (decomp: movmem call)
 GAME_WRAPS += func_00363200 func_001F9760 func_00363030
 # GSK closest feature (src/platform/dc_gskfeat.c, host test tests/asm_c/test_gskfeat.sh)
-GAME_WRAPS += func_0061EFE0
+GAME_WRAPS += func_0061EFE0 func_0061E250 func_00634760 func_0059E4D0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
 GAME_WRAPS += func_00611EC0
+# 0x1F2890 the game's closest-hit ray: misses proven from one box around the player's rays
+GAME_WRAPS += func_001F2890
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
 # 0x630FE0 hkpMoppAabbVirtualMachine tree walk (bin2asm unit; byte-code switch, query copy-on-write, hit array push)
@@ -320,17 +331,19 @@ GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
 # scale, sphere and box against the view volume, per-node cull word; seven leaves inlined
 GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0
+# course / scenery model draw: displayer to object draw, empty passes left at once (src/platform/dc_chipdraw.c, host test th-chipdraw)
+GAME_WRAPS += func_00113570 func_00113790 func_00113A20 func_000D9580
 # GS / VIF packet builder leaves of every draw set-up (src/platform/dc_gspacket.c, host test th-gspacket): open / close,
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
 GAME_WRAPS += func_00536110 func_00537210 func_00537220 func_00536980
 # the callers that only add constants to those, and the kick of a rigid mesh (0x523060 / 0x52CF60)
 GAME_WRAPS += func_00536960 func_00536390 func_005363A0 func_005363C0 func_005363D0 func_00536410 func_00536420 func_00536460 func_00536940
-GAME_WRAPS += func_00536CE0 func_00536A60 func_00537EA0 func_005371F0 func_00523B80 func_00527CE0 func_00523060 func_0052CF60
+GAME_WRAPS += func_00536CE0 func_00536A60 func_00537EA0 func_005371F0 func_00523B80 func_00527CE0 func_00523060 func_0052CF60 func_00523300 func_0052BAA0
 # 0x540010 / 0x53FE40 wavelet animation sampling with decoded blocks kept between updates (src/platform/dc_hkachunk.c,
 # host test th-hkachunk)
 GAME_WRAPS += func_00540010 func_0053FE40
-GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_0052C660 func_00532A40 func_00532F30 func_00533680 func_00533220   # dc_meshcull.c: NN rigid mesh-set loops with their cull (docs/VU1.md "Mesh-set cull")
+GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_0052C660 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_00533680 func_00533220   # dc_meshcull.c: NN rigid mesh-set loops with their cull (docs/VU1.md "Mesh-set cull")
 GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
@@ -564,11 +577,12 @@ test-host: th-rnafull
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
 test-host: th-gamecut
-# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin)
+# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin), code frames filled by 4 KiB parts
 th-vram:
 	sh tests/mem/pvrmem_host.sh
 	sh tests/mem/l2span_host.sh
 	sh tests/mem/l2policy_host.sh
+	sh tests/mem/parts_host.sh
 	sh tests/mem/rapass_host.sh
 	sh tests/mem/fileorder_host.sh
 test-host: th-vram
@@ -580,6 +594,10 @@ test-host: th-sprintf
 th-gamefast-gc:
 	sh tests/asm_c/test_gamefast_gc.sh
 test-host: th-gamefast-gc
+# libm kernels, sinf, tanf, rand (src/platform/dc_libmfast.c) == the translated originals
+th-libmfast:
+	sh tests/asm_c/test_libmfast.sh
+test-host: th-libmfast
 # draw submission native exact replacements (src/platform/dc_drawsub.c) == the translated originals (bin2asm + mips2c;
 # the VU0 helpers from their matched decomp asm)
 th-drawsub:
@@ -595,6 +613,9 @@ test-host: th-quad
 th-nncull:
 	sh tests/asm_c/test_nncull.sh
 test-host: th-nncull
+# chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
+th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
+test-host: th-chipdraw
 # GS / VIF packet builder native exact replacements (src/platform/dc_gspacket.c) == the translated originals
 th-gspacket:
 	sh tests/asm_c/test_gspacket.sh
@@ -638,6 +659,12 @@ test-host: th-hksolver
 # the solver's contact rows 0x5AFA40 (src/game/asm_c/hk_contact_005AFA40.cpp) == the translated original with its VU0 micro program
 th-hkcontact: ; sh tests/asm_c/test_hkcontact.sh
 test-host: th-hkcontact
+# Havok's contact dispatch 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650 (src/game/asm_c/hk_*.cpp) == the translated originals, callees logged
+th-hkagents: ; sh tests/asm_c/test_hkagents.sh
+test-host: th-hkagents
+# Havok penetration depth 0061BD00 (src/game/asm_c/hk_depth_0061BD00.cpp) == the translated original with its helpers
+th-hkdepth: ; sh tests/asm_c/test_hkdepth.sh
+test-host: th-hkdepth
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist
@@ -656,6 +683,9 @@ test-host: th-bits
 th-hkasample:
 	sh tests/asm_c/test_hkasample.sh
 test-host: th-hkasample
+# Havok pose passes (src/platform/dc_hkpose.c) == the translated originals
+th-hkpose: ; sh tests/asm_c/test_hkpose.sh
+test-host: th-hkpose
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-meshcull:
 	sh tests/asm_c/test_meshcull.sh

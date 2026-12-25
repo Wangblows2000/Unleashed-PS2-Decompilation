@@ -28,7 +28,7 @@ for f in $T/a_*.cpp; do
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
 CXX="g++ -O1 -w -frounding-math -fno-pie -no-pie -fno-strict-aliasing -ffp-contract=off"
-W=""; for f in 0028A0A0 002896A0 00289BA0 00289F10 0028D560 0028D5D0 0028A8B0 0028A380 00287DA0 00287E30 00287EE0 00287F60; do W="$W -Wl,--wrap=func_$f"; done
+W=""; for f in 0028A0A0 002896A0 00280F70 00289BA0 00289F10 0028D560 0028D5D0 0028A8B0 0028A380 00287DA0 00287E30 00287EE0 00287F60; do W="$W -Wl,--wrap=func_$f"; done
 mkdir -p $T/o; for f in $T/m_*.cpp; do b=${f##*/}; $CXX -c -o $T/o/${b%.cpp}.o $f; done
 # the natives under nat_*, section by section; symbols of dc_gamefast.c's other natives that this program lacks become traps
 nat() { for f in dc_gamefast dc_csdfast; do $CXX -x c -c -ffunction-sections -fdata-sections -o $T/n_$f.o ${1:-src/platform}/$f.c; objcopy $(for s in $(nm $T/n_$f.o | sed -n 's/.* T __wrap_//p'); do echo "--redefine-sym __wrap_$s=nat_$s"; done) $T/n_$f.o; done; }

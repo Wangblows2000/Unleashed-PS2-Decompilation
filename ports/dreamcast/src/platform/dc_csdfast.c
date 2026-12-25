@@ -71,55 +71,43 @@ static unsigned cs_dep;
 uint32_t __wrap_func_0028A0A0(CS_ARGS) {
     if (cs_dep >= CS_DEPTH) return __real_func_0028A0A0(CS_PASS);
     uint32_t *F = cs_fr[cs_dep++];
-    const uint32_t s5 = a0, s4 = a1, s6 = a2, s1 = a0 + 0x28;
-    uint32_t v0 = 0, s3 = 0, s7 = 0x7FFF, s2 = 0, ct0 = t0, ct1 = t1, v1;
-    F[F_BC] = a3; F[F_C0] = t0; F[F_C4] = s4;
-    for (;;) {
-        v1 = CS_R32(s5 + 0x74);
-        const uint32_t s0 = 1u << s2, ks = s1 + (s2 << 2);
-        if (v1 & s0) {
-            CS_R32(ks) = CS_R32(CS_R32(s5 + 0x78) + (s2 << 2));
-            CS_R32(s5 + 0x7C) = CS_R32(s5 + 0x7C) | s0;
-            if (s6) {
-                if (!(CS_R32(s6) & s0)) { v1 = CS_R32(s5 + 0x7C); goto chk; }
-                s3++;
-            }
-        } else if (s6 && (CS_R32(s6) & s0)) {
-            if (CS_R32(s5 + 0x7C) & s0) s3++;
-            else {
-                F[F_DC] = 1;
-                const uint32_t trk = CS_R32(s6 + 4) + s3 * 12u, tb = F[F_BC];
-                const uint32_t ref = tb ? CS_R32(CS_R32(tb) + (s3 << 2)) : 0;
-                ct0 = CS_FA(F_DC); ct1 = CS_FA(F_C0);
-                v0 = func_0028B220(CS_FA(F_D8), trk, ref, s2, ct0, ct1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+    const uint32_t n = a0, an = a1, ov = CS_R32(n + 0x74), mask = a2 ? CS_R32(a2) : 0;
+    uint32_t done = CS_R32(n + 0x7C), left = ~done & 0x7FFF, v0 = 0, trk = a2 && mask ? CS_R32(a2 + 4) : 0, ti = 0, ks = n + 0x28;
+    uint32_t src = 0, own = 0, ct0 = t0, ct1 = t1;   /* src: the cast's own values, read once */
+    F[F_BC] = a3; F[F_C0] = t0; F[F_C4] = an;
+    for (uint32_t k = 0, b = 1;; k++, b <<= 1, ks += 4) {   /* ends with the last channel that is not done; channel 0 is always looked at */
+        if (ov & b) {
+            CS_R32(ks) = CS_R32(CS_R32(n + 0x78) + (k << 2));
+            done |= b;
+        } else if (!(done & b)) {
+            if (mask & b) {
+                const uint32_t ref = a3 ? CS_R32(CS_R32(a3) + (ti << 2)) : 0;
+                F[F_DC] = 1; ct0 = CS_FA(F_DC); ct1 = CS_FA(F_C0);
+                v0 = func_0028B220(CS_FA(F_D8), trk, ref, k, ct0, ct1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
                 CS_R32(ks) = F[F_D8];
-                if (!F[F_DC]) CS_R32(s5 + 0x7C) = CS_R32(s5 + 0x7C) | s0;
-                s3++;
+                if (!F[F_DC]) done |= b;
+            } else {
+                if (!src) {
+                    const uint32_t id = CS_R32(an + 0x2C);
+                    own = v0 = func_00288DA0();
+                    if (id == v0) src = CS_R32(an + 0x30);
+                    else { v0 = func_00288E60(CS_FA(F_D4), k, id, CS_R32(an + 0x30)); CS_R32(ks) = F[F_D4]; }
+                }
+                if (src) { v0 = own; CS_R32(ks) = CS_R32(src + (k << 2)); }
+                if ((b & 6) && (int32_t)CS_R32(an) >= 2) {   /* else 0028B990 gives the value back as it is, v0 untouched */
+                    v0 = func_0028B990(CS_FA(F_CC), k, CS_FA(F_C0), an + 0x60, ct0, ct1, t2, t3, CS_F32(ks), CS_F32(an + 0x64 + (k << 2)));
+                    CS_R32(ks) = F[F_CC];
+                }
+                done |= b;
             }
-        } else if (!(CS_R32(s5 + 0x7C) & s0)) {
-            const uint32_t id = CS_R32(s4 + 0x2C);
-            v0 = func_00288DA0();
-            if (id == v0) CS_R32(ks) = CS_R32(CS_R32(s4 + 0x30) + (s2 << 2));
-            else {
-                v0 = func_00288E60(CS_FA(F_D4), s2, id, CS_R32(s4 + 0x30));
-                CS_R32(ks) = F[F_D4];
-            }
-            if ((s0 & 6) && (int32_t)CS_R32(s4) >= 2) {   /* else 0028B990 gives the value back as it is, v0 untouched */
-                v0 = func_0028B990(CS_FA(F_CC), s2, CS_FA(F_C0), s4 + 0x60, ct0, ct1, t2, t3, CS_F32(ks), CS_F32(s4 + 0x64 + (s2 << 2)));
-                CS_R32(ks) = F[F_CC];
-            }
-            CS_R32(s5 + 0x7C) = CS_R32(s5 + 0x7C) | s0;
         }
-        v1 = CS_R32(s5 + 0x7C);
-    chk:
-        s7 &= ~s0;
-        if (s7 == (v1 & 0x7FFF & s7)) break;
-        if (++s2 >= 15) break;
+        if (mask & b) { ti++; trk += 12; }
+        left &= ~b;
+        if (!left) break;
     }
-    const uint32_t w = CS_R32(s5 + 0x7C);
-    if (!(w & 0x200000) && (w & 0x3E) == 0x3E) CS_R32(s5 + 0x7C) = w | 0x200000;
-    const uint32_t w2 = CS_R32(s5 + 0x7C);
-    if ((w2 & 0x7FFF) == 0x7FFF) CS_R32(s5 + 0x7C) = w2 | 0x80000;
+    if (!(done & 0x200000) && (done & 0x3E) == 0x3E) done |= 0x200000;
+    if ((done & 0x7FFF) == 0x7FFF) done |= 0x80000;
+    CS_R32(n + 0x7C) = done;
     cs_dep--;
     return v0;
 }
@@ -201,6 +189,20 @@ uint32_t __wrap_func_002896A0(CS_ARGS) {
     }
     if (s2) { CS_R32(s2 + 0x7C) = saved; func_0028D5D0(); v0 = saved; }
     return v0;
+}
+
+/* func_00280F70 (pattern object): a scene's own node before its casts, ~60 calls an update, nearly always finished (+0x7C bit
+ * 0x80000) under the same screen scales as last time (node+0x8C -> the six floats it was made with: the pairs 0x8813C0, 0x8813E0
+ * and 0x8813D0 * 0x8813C0): then only the redraw bits are cleared. Everything else: the original. */
+uint32_t __real_func_00280F70(uint32_t);
+uint32_t __wrap_func_00280F70(uint32_t a0) {
+    const uint32_t n = CS_R32(a0 + 0xC), k = CS_R32(n + 0x8C), w = CS_R32(n + 0x7C) & 0xFFF87FFFu;
+    if (!k || !(w & 0x80000)) return __real_func_00280F70(a0);
+    const float x = CS_F32(0x008813C0u), y = CS_F32(0x008813C4u);
+    if (!(CS_F32(k) == x && CS_F32(k + 4) == y && CS_F32(k + 8) == CS_F32(0x008813E0u) && CS_F32(k + 12) == CS_F32(0x008813E4u)
+          && CS_F32(k + 16) == CS_F32(0x008813D0u) * x && CS_F32(k + 20) == CS_F32(0x008813D4u) * y)) return __real_func_00280F70(a0);
+    CS_R32(n + 0x7C) = w;
+    return 0;
 }
 
 uint32_t CsdmScene_GetOrCreateMotionPattern(uint32_t);

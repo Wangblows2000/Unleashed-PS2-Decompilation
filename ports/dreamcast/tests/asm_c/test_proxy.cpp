@@ -22,7 +22,7 @@ typedef u32 (*fn_t)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, 
 #define F8 0, 0, 0, 0, 0, 0, 0, 0
 extern "C" {
 volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i;
-static u8 h_stack[1 << 20] __attribute__((aligned(16))); u32 h_sp;
+static u8 h_stack[16 << 20] __attribute__((aligned(16))); u32 h_sp;
 u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_stack) abort(); return h_stack + sizeof h_stack - h_sp; }
 typedef struct { volatile u32 key; void *volatile fn; } dc_ic_t;
 dc_ic_t dc_rmemo[1024];
@@ -47,6 +47,7 @@ u32 func_005F38C0(ARGS) { return 0; }
 u32 func_0054A410(ARGS) { return 0; }
 u32 func_0054A4D0(ARGS) { return 0; }
 u32 func_005F4410(ARGS) { return 0; }
+u32 func_005B6E50(ARGS) { return 1; }
 u32 func_005F4420(ARGS) { return 0; }
 u32 func_0067EB10(ARGS) { memcpy((void *)(uintptr_t)a0, (void *)(uintptr_t)a1, a2); return a0; }
 static u32 trap(const char *w) { printf("TRAP %s\n", w); fflush(stdout); exit(4); }
@@ -56,6 +57,9 @@ u32 func_006153C0(ARGS) { return trap("lock"); }
 u32 func_006153D0(ARGS) { return trap("unlock"); }
 u32 func_005FF5E0(ARGS) { return trap("contact"); }
 u32 func_005E0D50(ARGS) { return trap("contact"); }
+u32 func_00554BF0(ARGS) { return trap("tree code"); }
+u32 func_00555B10(ARGS) { return trap("tree code"); }
+u32 func_00555C20(ARGS) { return trap("tree code"); }
 u32 func_0067D008(ARGS) { return trap("fprintf"); }
 u32 func_0067B560(ARGS) { return trap("abort"); }
 void mips_bad_jump(const char *f, u32) { trap(f); }
@@ -72,6 +76,9 @@ void mips_trap_insn(const char *, const char *f) { trap(f); }
 #define C_CASTB 0x01001060u
 #define C_HEAR0 0x01001070u
 #define C_HEAR1 0x01001080u
+#define C_CHILD 0x01001090u
+#define C_SHF 0x010010A0u
+#define C_HITCB 0x010010B0u
 #define V_AGA 0x01000100u
 #define V_AGB 0x01000200u
 #define V_LIS 0x01000280u
@@ -97,6 +104,8 @@ static u32 f_castb(ARGS) { W32(a0 + 4)++; OUT(" b%u.%u", idof(a2), W32(a0 + 4));
 static u32 f_hear0(ARGS) { OUT("+%u.%u\n", idof(W32(a1)+0x10), idof(W32(a1 + 4))); return 0; }   /* listener: event {phantom, collidable, flag} */
 static u32 f_hear1(ARGS) { OUT("-%u.%u.%u\n", idof(W32(a1)+0x10), idof(W32(a1 + 4)), W8(a1 + 8)); return 0; }
 extern "C" u32 func_0055F450(ARGS) { OUT(" %u", idof(a2)); return 0; }
+static u32 f_child(ARGS); static u32 f_hitcb(ARGS) { OUT(" h%u.%08x", W32(a1 + 4), W32(a2 + 0x10)); return 0; }
+static u32 f_shf(ARGS);
 extern "C" void *mips_resolve(u32 a) {
     switch (a) {
 #define X(n) case 0x##n##u: return (void *)func_##n;
@@ -106,6 +115,8 @@ extern "C" void *mips_resolve(u32 a) {
     case C_AABB: return (void *)f_aabb; case C_RAY: return (void *)f_ray;
     case C_MKA: return (void *)f_mka; case C_MKB: return (void *)f_mkb;
     case C_HEAR0: return (void *)f_hear0; case C_HEAR1: return (void *)f_hear1;
+    case C_HITCB: return (void *)f_hitcb;
+    case C_CHILD: return (void *)f_child; case C_SHF: return (void *)f_shf;
     case C_ENDA: return (void *)f_enda; case C_ENDB: return (void *)f_endb; case C_CASTB: return (void *)f_castb;
     }
     fprintf(stderr, "no function for %08x\n", a); exit(3);
@@ -119,10 +130,52 @@ static u32 vcall(u32 o, u32 off, u32 a1 = 0, u32 a2 = 0, u32 a3 = 0, u32 t0 = 0,
     h_sp = 0;
     return ((fn_t)mips_resolve(W32(W32(o) + off)))(o, a1, a2, a3, t0, t1, 0, 0, F8);
 }
+/* ---- stage parts: hkpMoppBvTreeShape (0x85F620) with a tree of split codes over random triangles, and the game's ray ---- */
+#define V_CTR 0x01000400u
+static u32 f_child(ARGS) { W32(a2) = 0x0085FA00u; for (int k = 0; k < 12; k++) W32(a2 + 0x20 + 4 * k) = W32(W32(a0 + 4) + 48 * a1 + 4 * k); return a2; }
+static u32 f_shf(ARGS) { W8(a0) = (t1 % 13) != 0; return 1; }
+struct Tri { f32 v[3][3]; };
+static std::vector<u8> mo;
+static f32 m_o[3], m_k;   /* tree byte = (x - o) * k */
+static void mopp(std::vector<u32> ix, const std::vector<Tri> &T) {
+    if (ix.size() == 1) { mo.push_back(0x51); mo.push_back((u8)(ix[0] >> 8)); mo.push_back((u8)ix[0]); return; }
+    int ax = 0; f32 best = -1;
+    auto lo = [&](u32 i, int a) { return std::min({ T[i].v[0][a], T[i].v[1][a], T[i].v[2][a] }); };
+    auto hi = [&](u32 i, int a) { return std::max({ T[i].v[0][a], T[i].v[1][a], T[i].v[2][a] }); };
+    for (int a = 0; a < 3; a++) { f32 l = 1e9, h = -1e9; for (u32 i : ix) { const f32 c = lo(i, a) + hi(i, a); l = std::min(l, c); h = std::max(h, c); } if (h - l > best) { best = h - l; ax = a; } }
+    std::sort(ix.begin(), ix.end(), [&](u32 x, u32 y) { return lo(x, ax) + hi(x, ax) < lo(y, ax) + hi(y, ax); });
+    const std::vector<u32> L(ix.begin(), ix.begin() + ix.size() / 2), R(ix.begin() + ix.size() / 2, ix.end());
+    f32 mx = -1e9, mn = 1e9; for (u32 i : L) mx = std::max(mx, hi(i, ax)); for (u32 i : R) mn = std::min(mn, lo(i, ax));
+    const size_t at = mo.size(); mo.resize(at + 7);
+    mo[at] = (u8)(0x23 + ax); mo[at + 1] = (u8)std::min(255.0f, floorf((mx - m_o[ax]) * m_k) + 1); mo[at + 2] = (u8)std::max(0.0f, floorf((mn - m_o[ax]) * m_k) - 1); mo[at + 3] = mo[at + 4] = 0;
+    mopp(L, T); const size_t o = mo.size() - at - 7; if (o > 65535) abort(); mo[at + 5] = (u8)(o >> 8); mo[at + 6] = (u8)o;
+    mopp(R, T);
+}
+static u32 mkstage(const f32 *r, const f32 *at) {   /* triangles in the box +-r round 0, most of them near at */
+    std::vector<Tri> T; const u32 n = 2 + rnd() % 300; const f32 big = std::max({ r[0], r[1], r[2] });
+    const bool flat = rnd() % 2;
+    for (u32 i = 0; i < n; i++) {
+        Tri t; f32 c[3]; const f32 sz = frnd(0.2f, rnd() % 4 ? 5.0f : 30.0f);
+        for (int k = 0; k < 3; k++) c[k] = i % 4 ? at[k] + frnd(-6, 6) : frnd(-r[k], r[k]);
+        for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++) t.v[j][k] = std::max(-r[k], std::min(r[k], c[k] + (flat && k == 1 ? 0.0f : frnd(-sz, sz))));
+        T.push_back(t);
+    }
+    std::vector<u32> ix; for (u32 i = 0; i < n; i++) ix.push_back(i);
+    for (int k = 0; k < 3; k++) m_o[k] = -r[k] - 0.5f;
+    m_k = 250.0f / (2 * big + 1);
+    mo.clear(); mopp(ix, T);
+    const u32 s = al(0x50), tr = al(0x30), cd = al((u32)mo.size() + 16), ch = al(0x20), tv = al(48 * n);
+    memcpy((void *)(uintptr_t)cd, mo.data(), mo.size());
+    for (u32 i = 0; i < n; i++) for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++) FL(tv + 48 * i + 16 * j + 4 * k) = T[i].v[j][k];
+    for (int k = 0; k < 3; k++) FL(s + 0x20 + 4 * k) = FL(tr + 0x10 + 4 * k) = m_o[k];
+    FL(s + 0x2C) = FL(tr + 0x1C) = m_k * 65536.0f; W32(tr + 0x20) = cd;
+    W32(s) = 0x0085F620u; W32(s + 0x10) = tr; W32(s + 0x34) = ch; W32(ch + 0x10) = V_CTR; W32(ch + 0x14) = tv;
+    return s;
+}
 /* ---- the world ---- */
 enum { L_NONE, L_NEVER, L_HIT, L_HIT2, L_MISS, L_MISS2, L_RAY, L_PROXY, L_N };
 static u32 W, SAP, DISP, FLT, CFG, PX, QX, SHP[2], PSH;
-struct Body { u32 e; f32 c[3], r[3]; bool in; };
+struct Body { u32 e; f32 c[3], r[3]; bool in; f32 c0[3]; };
 static std::vector<Body> B;
 static u32 g_id;
 static u32 mkcoll(u32 base, u32 shape, u32 layer, u32 type) {   /* collidable at base+0x10 */
@@ -214,12 +267,20 @@ static void cast(u32 ph, const f32 *from, const f32 *to, f32 tol, char tag) {
 }
 static void ray(const f32 *a, const f32 *b, u32 layer) {
     const u32 rc = al(0x60), in = al(48), out = al(32);
-    W32(rc) = 0x01000300u;
+    W32(rc) = 0x01000300u; W32(out) = 0x01000440u;
     for (int k = 0; k < 3; k++) { FL(in + 4 * k) = a[k]; FL(in + 0x10 + 4 * k) = b[k]; }
     W8(in + 0x20) = 1; W32(in + 0x24) = layer; FL(out + 4) = 1.0f;
     OUT("R%u", layer);
     h_sp = 0; func_00587470(rc, SAP, in, FLT, 0, out, 0, 0, F8);
     OUT("\n");
+}
+static u32 g_game;
+static u32 gray(const f32 *a, const f32 *b, u32 layer) {   /* the game's closest-hit ray */
+    const u32 out = al(48), p = al(16), q = al(16);
+    for (int k = 0; k < 3; k++) { FL(p + 4 * k) = a[k]; FL(q + 4 * k) = b[k]; }
+    h_sp = 0; const u32 v = func_001F2890(g_game, out, p, q, layer, 0, 0, 0, F8);
+    OUT("G%u %u", layer, v); for (u32 k = 0; k < 10; k++) if (v) OUT(" %08x", W32(out + 4 * k));
+    OUT("\n"); return v;
 }
 static void near3(const f32 *p, f32 d, f32 *o) { for (int k = 0; k < 3; k++) o[k] = p[k] + frnd(-d, d); }
 static void world(u32 seed, int steps) {
@@ -236,6 +297,7 @@ static void world(u32 seed, int steps) {
     else W32(E + 32 * L_RAY + 0x10) = 1u << L_HIT | 1u << L_MISS;
     W = al(0x400); SAP = al(0x100); DISP = al(0x200); FLT = al(0x20); CFG = al(0x100);
     W32(W + 0x54) = SAP; W32(W + 0x58) = DISP; W32(W + 0x6C) = CFG; W32(W + 0x70) = FLT; W32(W + 0x2FC) = 1024;
+    W32(0x01000440u + 8) = C_HITCB; g_game = al(16); W32(g_game) = W; W32(FLT + 0x10) = 0x01000420u; W32(0x01000420u + 8) = C_SHF; W32(V_CTR + 0x1C) = C_CHILD;
     FL(CFG + 4) = 0.1f; W32(W + 0x2F8) = 1024;
     /* filter: hkpCollisionFilter's collidable filter at +8, the ray filter at +0x14 */
     W32(FLT) = 0x0084F290u;   /* the game's own (+0x5C: func_001F30B0) */
@@ -264,6 +326,7 @@ static void world(u32 seed, int steps) {
     f32 pos[3] = { frnd(-900, 900), frnd(-300, 300), frnd(-900, 900) };
     if (seed % 7 == 0) near3((const f32[3]){ 0, 0, 0 }, 4.0f, pos);
     if (seed % 7 == 1) { pos[1] = frnd(-3, 3); if (seed & 8) pos[0] = frnd(-3, 3); }   /* apart on one or two axes only */
+    const f32 first[3] = { pos[0], pos[1], pos[2] };   /* the stage's triangles are there */
     const bool stateful = seed % 4 == 1, coarse = seed % 3 == 0;
     const u32 nb = 6 + rnd() % (seed % 8 ? 50 : 220);
     for (u32 i = 0; i < nb; i++) {
@@ -279,7 +342,8 @@ static void world(u32 seed, int steps) {
         b.e = al(0x200); b.in = true; W32(b.e + 8) = W;
         mkcoll(b.e, SHP[stateful && rnd() % 12 == 0], lay, 1);
         for (int j = 0; j < 4; j++) FL(b.e + 0xA0 + 20 * j) = 1.0f;
-        setpos(b.e, b);
+        setpos(b.e, b); memcpy(b.c0, b.c, sizeof b.c);
+        if (k >= 4 && k < 8 && rnd() % 2) W32(b.e + 0x10) = mkstage(b.r, (const f32[3]){ pos[0] - b.c[0], pos[1] - b.c[1], pos[2] - b.c[2] });   /* a part of the stage */
         B.push_back(b);
     }
     PX = mkphantom(L_PROXY, PSH); QX = mkphantom(seed % 6 == 2 ? L_PROXY : L_MISS2, PSH);
@@ -315,6 +379,16 @@ static void world(u32 seed, int steps) {
         if (seed % 11 == 5 && rnd() % 6 == 0) pos[rnd() % 3] = (seed % 2 ? 40 : 1) * frnd(960, 984);   /* the edge of the world */
         for (int k = 0; k < 3; k++) if (fabsf(pos[k]) > (seed % 2 ? 39400 : 985)) pos[k] = 0;
         const u32 calls = 4 + rnd() % 14;
+        f32 anchor[3]; near3(rnd() % 4 ? first : pos, 1.0f, anchor);
+        if (rnd() % 2) for (u32 c = 3 + rnd() % 14; c; c--) {   /* an update's rays round the player */
+            near3(anchor, 1.0f, q); for (int k = 0; k < 3; k++) to[k] = q[k]; to[rnd() % 3] += frnd(-2.0f, 2.0f);
+            if (rnd() % 8 == 0) near3(q, 20.0f, to);
+            gray(q, to, rnd() % 16 ? L_RAY : L_HIT);
+            if (rnd() % 5 == 0) {   /* a body that the rays see moves between them */
+                std::vector<u32> ix; for (u32 j = rnd() % (u32)B.size(), m = 0; m < B.size() && ix.empty(); m++, j++) if (W32(B[j % B.size()].e + 0x2C) == L_HIT) ix.push_back(j % (u32)B.size());
+                if (!ix.empty()) { Body &b = B[ix[0]]; const f32 far[3] = { 700, 700, 700 }; near3(rnd() % 3 == 0 ? far : b.c0, rnd() % 2 ? 0.0f : 2.0f, b.c); setpos(B[ix[0]].e, B[ix[0]]); movebodies(ix, rnd() % 2); }
+            }
+        }
         for (u32 c = 0; c < calls; c++) {
             const u32 k = rnd() % 32;
             /* an update's own order most of the time */

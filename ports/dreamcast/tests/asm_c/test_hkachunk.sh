@@ -9,7 +9,7 @@ PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_hkachunk: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_hkachunk.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -ffp-contract=off -Wl,-Ttext-segment=0x58000000"
-for a in 00540010 0053FE40 0053FD00 0053FA20 00546F70 005465C0 005469F0 00547380 005470A0; do
+for a in 00540010 0053F1A0 0053F2A0 0053FE40 0053FD00 0053FA20 00546F70 005465C0 005469F0 00547380 005470A0; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
   MIPS2C_TRACE=0 python3 tools/mips2c.py $T/a_$a.cpp $T/m_$a.cpp
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
@@ -33,4 +33,6 @@ neg "block source not compared" 's/if (hc_src(e->src, src) | kd) {/if (kd) {/'
 neg "overwritten blocks kept" 's/hc_pos < e->off + e->size) e->size = 0;/0) e->size = 0;/'
 neg "VU0 registers" 's/if (e->vu) { memcpy(dc_vu0_vf\[7\]/if (0) { memcpy(dc_vu0_vf[7]/'
 neg "VU0 registers untouched" 's/    if (!e->vu) memcpy(dc_vu0_vf\[7\], w0, 8);//'
+neg "rotation's w" 's/qw = qw <= 0.0f ? -l : l;/qw = l;/'
+neg "last frame" 's/i = (uint32_t)a - 1u; else/i = (uint32_t)a - 1u, f1 = 0.0f; else/'
 neg "never kept" 's/e->size = size; dc_hkachunk_live = 1;/dc_hkachunk_live = 1;/'

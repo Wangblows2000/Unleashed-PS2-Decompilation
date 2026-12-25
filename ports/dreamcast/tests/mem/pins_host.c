@@ -11,12 +11,13 @@
 #define FK_BASE 512u
 #define DC_OVL_MAXPG 32u
 #define NONE 0xFFFFu
+#define PT_PART 0x8000u
 #define K_PAGED 1
 #define HEAD 22u
 static int irq_disable(void) { return 0; }
 static void irq_restore(int o) { (void)o; }
 /* --- dc_vmem.c --- */
-typedef struct { int16_t region; uint8_t ref, busy; uint32_t page, ld; } frame_t;
+typedef struct { int16_t region; uint8_t ref, busy; uint16_t page, have; uint32_t ld; } frame_t;
 typedef struct { uint32_t va, size; int kind; uint16_t pt[512]; } region_t;
 static region_t reg[2] = { { 0x40000000u, 200u << 16, K_PAGED, {0} }, { DC_OVL_VA, 256u << 16, K_PAGED, {0} } };
 static region_t *find(uint32_t va) { for (int i = 0; i < 2; i++) if (va - reg[i].va < reg[i].size) return &reg[i]; return 0; }
@@ -26,6 +27,7 @@ static uint32_t tlb_gen = 1;
 static struct { uint32_t done, skip; } tfs;
 static struct { uint32_t evictions; } dc_vm_stats;
 static void tlb_flush_dyn(void) { tlb_gen++; }
+static void pg_whole(region_t *r, uint32_t page) { (void)r; (void)page; }   /* every frame here is whole */
 #include "pins_vm.inc"
 /* --- dc_cold.c --- */
 static uint32_t cold_lo = 0x40000000u, cold_hi = 0x40000000u + (200u << 16);
@@ -54,7 +56,7 @@ static void touch_va(uint32_t va) {                       /* the page runs: a UT
     if (i == NONE) {
         i = pick_victim();
         evict(i);
-        fr[i].region = (int16_t)(r - reg); fr[i].page = page; r->pt[page] = (uint16_t)i; copies++;
+        fr[i].region = (int16_t)(r - reg); fr[i].page = (uint16_t)page; fr[i].have = 0xFFFF; r->pt[page] = (uint16_t)i; copies++;
         const uint32_t k = ph_key(va);
         if (play_win[k] < 255) play_win[k]++;
         ps_n++;

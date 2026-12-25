@@ -48,6 +48,10 @@ u8 sndfi_img[64]; const u32 sndfi_size = 64, sndfi_lo = 0, sndfi_dm_lo = 0;
 u8 iop_dm[1312];
 void sndfi_relocate(void) {}
 u32 sndfi_entry(void) { return 1; }
+int sndfi_idle(u32 ask[2]) { ask[0] = ask[1] = 0; return 0; }
+int sndfi_skip(u32 k) { (void)k; return 0; }
+const void *sndfi_batch0(const void *send) { (void)send; return NULL; }
+uint32_t aica_sd_left(uint32_t v) { (void)v; return 0; }
 
 enum { E_LOAD = 1, E_TIMER, E_MAIN, E_RPC, E_SRV };
 #define PER_US 5000u

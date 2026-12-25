@@ -7,11 +7,11 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gspacket: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_gspacket.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
+TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_gspacket.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]
-todo = '00537960 005371A0 005371B0 00538210 00537D40 00536B00 005380D0 00536110 00537210 00537220 00536980 00536960 00536390 005363A0 005363C0 005363D0 00536410 00536420 00536940 00536CE0 00536A60 00537EA0 005371F0 00523B80 00523060 0052CF60 00527CE0 00536460'.split(); seen = {'00537AE0', '00529FC0', '00529DB0', '00529C50'}
+todo = '005371C0 00523300 0052BAA0 00537960 005371A0 005371B0 00538210 00537D40 00536B00 005380D0 00536110 00537210 00537220 00536980 00536960 00536390 005363A0 005363C0 005363D0 00536410 00536420 00536940 00536CE0 00536A60 00537EA0 005371F0 00523B80 00523060 0052CF60 00527CE0 00536460'.split(); seen = {'00537AE0', '00529FC0', '00529DB0', '00529C50'}
 while todo:
     a = todo.pop()
     if a in seen: continue
@@ -41,6 +41,9 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   if $CXX -o $T/m $H $T/mut.c && ! CASES=260000 $T/m > $T/mut.out; then echo "test_gspacket: negative control ($1) FAILs as required"
   else echo "test_gspacket: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
+[ "$NEG" = 0 ] && exit 0
+neg "product packet: length" 's/gp_shut(g, c, v, 5 | 1 << 20);/gp_shut(g, c, v, 6 | 1 << 20);/'
+neg "light matrix: reload word" 's/    GP_W(0x0089C698u) = 0;/    ;/'
 neg "packet start" 's/GP_W(c + 0x30) = v;/GP_W(c + 0x30) = v + 16;/'
 neg "cursor after a packet" 's/sz = (n \* 16 + 63) \& ~63u/sz = n * 16/'
 neg "tag of a register packet" 's/GP_W(t + 0xC) = n | 0x51000000u;/GP_W(t + 0xC) = 0;/'

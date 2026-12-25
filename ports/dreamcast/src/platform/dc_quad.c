@@ -86,6 +86,7 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
         uint32_t *const o = cross ? e : k->d;
         const uint8_t *const c8 = k->c8;
         const uint32_t *w = in + 8;
+        uint32_t az = 0;                                          /* < 0: an alpha is 0 */
         for (int i = 0; i < 4; i++, w += 12) {
             float *const f = (float *)(o + 8 * i);
             const float s = ((const float *)w)[8], t = ((const float *)w)[9];
@@ -95,6 +96,7 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
             f[1] = ((float)(int32_t)(x[i] * 16.0f) - k->ofx) * k->kx; f[2] = ((float)(int32_t)(y[i] * 16.0f) - k->ofy) * k->ky;
             f[3] = q[i];
             f[4] = (s * f25[0] + f24[0]) * k->ua + k->ub; f[5] = (t * f25[1] + f24[1]) * k->va + k->vb;
+            az |= (uint32_t)k->alut[w[7] & 255] - 1u;
             o[8 * i + 6] = (uint32_t)k->alut[w[7] & 255] << 24 | k->rgbor | (uint32_t)c8[w[4] & 255] << 16 | (uint32_t)c8[w[5] & 255] << 8 | c8[w[6] & 255];
             o[8 * i + 7] = (255u - (uint32_t)(int32_t)fog) << 24 & k->fogmask;
         }
@@ -105,7 +107,7 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
         } else k->d += 32;
         k->last = k->d - 8; k->pre = 3; k->nput += 4; k->ntri += 2;
         *k->less += 160 - (4 * k->vs + 12);
-        if (qh < 1.0f / TA_FAR_W) ta_far(k->less, k->d, 4);
+        if (qh < 1.0f / TA_FAR_W) ta_far(k->less, k->d, 4, ~az >> 31);
         uint32_t *const f = dc_vu1n_fb_last;                      /* the last vertex, for the batch's end */
         const uint32_t *const z = k->d - 8;
         w = in + 44;

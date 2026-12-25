@@ -21,7 +21,8 @@ def cut(s):
     o = ''
     j = s.index('\n} gs'); o += s[s.rindex('\nstatic struct {', 0, j):s.index('\n', j + 1)] + '\n'
     j = s.index('\n} cur;'); o += s[s.rindex('\nstatic struct {', 0, j):j + 8] + '\n'
-    j = s.index('\n} fk_t;'); o += s[s.rindex('\ntypedef struct {', 0, j):j + 9] + 'static fk_t fk;\nstatic int dirty = 1, pt_lock; static uint32_t serial_ctr = 1;\n'
+    j = s.index('\n} fk_t;'); o += s[s.rindex('\ntypedef struct {', 0, j):j + 9] + 'static fk_t fk;\nstatic int pt_lock; static uint32_t serial_ctr = 1;\n'
+    o += re.search(r'^#define D_ALL 1u\n(#define D_.*\n)*static uint32_t dirty.*\n', s, re.M)[0] if '#define D_ALL' in s else 'static int dirty = 1;\n#define D_UPL 1\n'
     m = re.search(r'^#define SETR.*\n', s, re.M); o += m[0]
     old_ = 'static void build_full(void);' in s
     if old_: o += re.search(r'^static struct \{ uint32_t epoch.*\} bm;\n', s, re.M)[0] + re.search(r'^static struct \{ unsigned hits.*\} bm_n;', s, re.M)[0] + '\n'
@@ -43,7 +44,8 @@ static void fk_build(void); static void fk_z(void);
 '''
     o += 'static uint8_t alut_k[256]; static int alut_kv = -1; static uint8_t alut_p[256]; static int alut_pv = -1;\n' + fn(s, 'static uint32_t fix_a(')
     if old_: o += 'static void build_full(void);\n' + 'static void build_state(void) { build_full(); }\n' + fn(s, 'static void build_full(void) {')
-    else: o += fn(s, 'static inline __attribute__((always_inline)) void cur_new(') + fn(s, 'static __attribute__((noinline)) void state_off(') + fn(s, 'static __attribute__((noinline)) void state_make(') + TV + fn(s, 'static void build_state(void) {')
+    else: o += fn(s, 'static inline __attribute__((always_inline)) void cur_new(') + fn(s, 'static __attribute__((noinline)) void state_off(') + fn(s, 'static __attribute__((noinline)) void state_make(') + TV + ''.join(fn(s, x) for x in ('static inline __attribute__((always_inline)) void state_words(', 'static __attribute__((noinline)) int view_pal(', 'static inline __attribute__((always_inline)) view_t *state_view(', 'static inline __attribute__((always_inline)) uint32_t ord_bits(',
+        'static __attribute__((noinline)) void state_key(', 'static __attribute__((noinline)) void state_full(', 'static void build_state(void) {'))
     o += fn(s, 'static void fk_z(void) {') + fn(s, 'static __attribute__((noinline)) void fk_alut(') + fn(s, 'static void fk_build(void) {')
     o += fn(s, 'static __attribute__((noinline)) void gs_prim(') + fn(s, 'void gs_pvr_vu_cull(') + fn(s, 'static int late_ok(') + fn(s, 'static void late_tr(') + fn(s, 'static void late_end(')
     return o
@@ -75,8 +77,9 @@ def main():
         bad = a != b
         print('state_eq: %d builds, %s: %s' % (sum(x.count('\n') for x in a), e, 'FAIL ' + str([x for x in df if x][:2]) if bad else 'PASS'))
         if bad: print(e); return 1
-        M = [('0) << 2 | tex_lv, a0', '0) << 2, a0'), ('(uint32_t)(gs.prmodecont != 0)) << 18;', '(uint32_t)(gs.prmodecont != 0)) * 0;'), ('(e->te ^ t2)', '0'), ('(e->al ^ a0)', '0'), ('(e->ah ^ a1)', '0'), ('((uint32_t)gs.clamp[c] & 15) | ', ''),
-             ('((uint32_t)gs.alpha[1] & 0x30) << 12', '0'), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('zmsk << 20', '0'), ('geo.ok = 0; kl = NULL;', 'geo.ok = 0;'), ('cur.late_l = cur.list; kl = NULL;', 'cur.late_l = cur.list;'), ('                h[1] = e->h1;\n', '')]
+        M = [('0) << 2 | tex_lv, a0', '0) << 2, a0'), ('(uint32_t)(gs.prmodecont != 0)) << 18;', '(uint32_t)(gs.prmodecont != 0)) * 0;'), ('(e->te ^ t2)', '0'), ('(e->al ^ a0)', '0'), ('a1 = ah;', 'a1 = 0;'), ('((uint32_t)gs.clamp[c] & 15) | ', ''),
+             ('((uint32_t)gs.alpha[1] & 0x30) << 12', '0'), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('zmsk << 20', '0'), ('geo.ok = 0; kl = NULL;', 'geo.ok = 0;'), ('cur.late_l = cur.list; kl = NULL;', 'cur.late_l = cur.list;'), ('    h[1] = e->h1;\n', ''),
+             ('(0x7F | 0x1Cu << 11)', '0x7F'), ('(0x7F | 0x1Cu << 11)', '(0x1Cu << 11)'), (' | (geo.chg != 0)', ''), ('geo.chg |= ch', 'geo.chg = ch'), (' | (c ^ geo.c)', '')]
         if len(sys.argv) < 4: M = []                      # controls: a third argument
         for i, (x, y) in enumerate(M):
             if new.count(x) != 1: raise SystemExit('state_eq: control anchor: ' + x)

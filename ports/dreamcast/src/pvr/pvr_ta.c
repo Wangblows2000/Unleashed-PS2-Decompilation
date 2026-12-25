@@ -67,20 +67,19 @@ static void ta_sets(void) {
     irq_restore(o);
 }
 /* On an interlaced TV mode KOS sets the vertical scaler to 0x401 (pvr_init), a 3-line filter against flicker. It works on what the PVR writes,
- * renders to a texture too: a capture blurred, and once more each time a scene went on from it. Those render at 1:1 (0x400), the
- * screen with KOS's own value. Dither (FB_W_CTRL bit 3) likewise for the screen only: each copy of a capture moved its colours one more RGB565 step;
- * without it a copy gives back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. VGA has 0x400: no write of the scaler. */
-static uint32_t scl_kos, scl_now, fbw_kos, fbw_now;
-uint32_t ta_scl_n;                                       /* writes of the scaler (tests) */
+ * renders to a texture too: a capture blurred, and once more each time a scene went on from it. All renders run at 1:1 (0x400, ta_init), not only
+ * those: Sega's bug list (CLX, no. 13, all revisions): when a render that scales down follows one that does not, its end may never be
+ * reported, unless the core is reset between them. Every picture is such a pair. VGA has 0x400 anyway.
+ * Dither (FB_W_CTRL bit 3) for the screen only: each copy of a capture moved its colours one more RGB565 step; without it a copy gives
+ * back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. */
+static uint32_t fbw_kos, fbw_now;
 uint32_t ta_pass;
 extern uint32_t ta_strm_vram;
 static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
 void __wrap_pvr_begin_queued_render(void) {
-    const uint32_t v = pvr_state.curr_to_texture ? (scl_kos & ~0xFFFFu) | 0x400u : scl_kos;
     const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
     if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
-    if (v != scl_now) { PVR_SET(PVR_SCALER_CFG, v); scl_now = v; ta_scl_n++; }
     rnd.n++; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
     { const uint32_t v0 = PVR_GET(PVR_TA_VERTBUF_START); rnd.v = PVR_GET(PVR_TA_VERTBUF_POS) - v0; rnd.vm = PVR_GET(PVR_TA_VERTBUF_END) - v0; }
     rnd.o = PVR_GET(PVR_TA_OPB_POS); rnd.o0 = PVR_GET(PVR_TA_OPB_START); rnd.o1 = PVR_GET(PVR_TA_OPB_END);
@@ -88,7 +87,8 @@ void __wrap_pvr_begin_queued_render(void) {
 }
 void ta_init(void) {
     ta_sets();
-    scl_kos = scl_now = PVR_GET(PVR_SCALER_CFG); fbw_kos = fbw_now = PVR_GET(PVR_FB_CFG_2);
+    PVR_SET(PVR_SCALER_CFG, (PVR_GET(PVR_SCALER_CFG) & ~0xFFFFu) | 0x400u);
+    fbw_kos = fbw_now = PVR_GET(PVR_FB_CFG_2);
     dc_dma_init();
 #ifdef __sh__
     if ((uintptr_t)ta_pool >> 29 != 4) { printf("PVR-TA: the pool is not in P1 (%p): the DMA needs memory that stays\n", (void *)ta_pool); arch_abort(); }
@@ -274,7 +274,7 @@ uint32_t ta_opb_sent(void) {
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
  * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
  * is not applied (too high there). */
-uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
+uint16_t ta_opb_tile[TA_NLISTS][TA_TILES] __attribute__((aligned(32))), ta_opb_pool[TA_NLISTS][TA_TILES] __attribute__((aligned(32)));
 uint32_t ta_opb_draw[TA_NLISTS];
 #define TA_OPB_FAR 3.0e38f
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
@@ -347,6 +347,11 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
     }
     return sum;
 }
+void ta_opb_add(int l) {                    /* ta_opb_tile += ta_opb_pool, two tiles at a time (no carry: 16,383 pointers fit a tile) */
+    typedef uint32_t __attribute__((may_alias)) u32a_t;
+    u32a_t *d = (u32a_t *)(void *)ta_opb_tile[l]; const u32a_t *p = (const u32a_t *)(const void *)ta_opb_pool[l];
+    for (uint32_t t = TA_TILES / 2u; t; t--) { const uint32_t v = *p++; if (v) *d += v; d++; }
+}
 /* A tile's list of n pointers and its end mark: the first block holds B - 1 of them and the link, every further block of
  * B words B - 1 more (chk_close counts the same way). */
 static inline uint32_t opb_tile_words(uint32_t q, uint32_t B) {
@@ -355,11 +360,13 @@ static inline uint32_t opb_tile_words(uint32_t q, uint32_t B) {
 }
 uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent) {
     uint32_t a = 0, v = 0, w = 0;
+    const uint32_t m = k > kp ? k : kp;                             /* (both 256 or more) */
     for (int l = 0; l < TA_NLISTS; l++) {
+        const uint32_t lim = ((4u * (l == TA_PT ? TA_OPB_PT : TA_OPB_OP) - 3u) * 256u + m - 1u) / m;   /* below it the first block holds the pointers of all three: no words */
         const uint16_t *const ts = ta_opb_tile[l], *const tp = ta_opb_pool[l];
         for (uint32_t t = 0; t < TA_TILES; t++) {
             const uint32_t s = ts[t], p = tp[t];
-            if (!(s | p)) continue;
+            if (s + p < lim) continue;
             const uint32_t x = (s + p) * k >> 8, y = s + (p * kp >> 8);
             if (l == TA_PT) { a += opb_tile_words(s, TA_OPB_PT); v += opb_tile_words(x, TA_OPB_PT); w += opb_tile_words(y, TA_OPB_PT); }
             else { a += opb_tile_words(s, TA_OPB_OP); v += opb_tile_words(x, TA_OPB_OP); w += opb_tile_words(y, TA_OPB_OP); }

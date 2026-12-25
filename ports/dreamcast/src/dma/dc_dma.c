@@ -134,6 +134,7 @@ typedef struct {
     volatile int busy, stalled;
     volatile dc_dma_ticket done_seq;
     dc_dma_ticket issued_seq;
+    uint32_t waiters;                       /* threads asleep on it; changed and read with interrupts off */
 } engine_t;
 static engine_t eng[DC_DMA_NENGINES];
 #ifndef DC_NOSTATS
@@ -158,7 +159,7 @@ static volatile uint32_t free_head, free_tail;
 static int inited;
 
 static void engine_start(int e);
-static void irq_done(void *data) {                    /* interrupt context */
+static void irq_done(void *data) {                    /* interrupt context, or c2d_poll: interrupts off, nobody waits */
     int e = (int)(uintptr_t)data;
     engine_t *E = &eng[e];
     req_t *r = &E->q[E->head % QN];
@@ -190,7 +191,7 @@ static void irq_done(void *data) {                    /* interrupt context */
     /* Wake waiters and switch to them now: without the reschedule a woken thread waits for the next timeslice
      * (10 ms KOS tick; measured as a 10 ms dc_dma_wait() before this was added, docs/DMA.md). */
     /* cntmax must be positive: KOS genwait_wake_cnt() counts only then (cntmax -1 returns 0 even when it woke). */
-    if (genwait_wake_cnt((void *)E, 1 << 20, 0) > 0) thd_schedule(true);
+    if (E->waiters && genwait_wake_cnt((void *)E, 1 << 20, 0) > 0 && irq_inside_int()) thd_schedule(true);
 }
 
 static const pvr_dma_type_t pvr_kind[4] = { PVR_DMA_TA, PVR_DMA_VRAM64, PVR_DMA_VRAM32, PVR_DMA_YUV };
@@ -215,6 +216,43 @@ static void c2d_irq(uint32_t code, void *data) {
     own_c2d = 0;
     if (k == 1) irq_done((void *)DC_DMA_PVR);
     else if (k) kos_c2d.hdl(code, kos_c2d.data);         /* (an end without a start is dropped: KOS would read a configuration it never got) */
+}
+/* The end of a transfer interrupts only if somebody needs it at once: another request waits behind it, a thread sleeps, or it has a callback (an interrupt costs about 6 us; 30 to 48 requests
+ * an update). Else the event is masked and stays in SB_ISTNRM, which shows it masked or not, until
+ *  - whoever next asks for the queue (enqueue, done, busy, wait) finds it: c2d_poll; or
+ *  - any other Holly interrupt (a vblank at the latest) finds it: both dispatchers read the status, not the mask, and call c2d_irq.
+ * The interrupt line is the level of status AND mask: unmasked after the end came, it interrupts at once. So the order "request queued or waiter counted, then
+ * unmask" (c2d_mask, interrupts off) loses no end; if it did, every sleep ends after 10 ms and polls. */
+#define C2D_EVT (1u << ASIC_EVT_PVR_DMA)
+#define ISTNRM  (*(volatile uint32_t *)0xA05F6900u)
+static uint8_t c2d_unmasked = 1;                         /* (pvr_init enabled it) */
+static void c2d_mask(void) {                             /* interrupts off */
+    const engine_t *const E = &eng[DC_DMA_PVR];
+    const uint8_t on = E->tail - E->head > 1u || E->waiters || own_c2d != 1 || E->q[E->head % QN].cb;
+    if (on == c2d_unmasked) return;
+    c2d_unmasked = on;
+    if (on) asic_evt_enable(ASIC_EVT_PVR_DMA, ASIC_IRQ_DEFAULT); else asic_evt_disable(ASIC_EVT_PVR_DMA, ASIC_IRQ_DEFAULT);
+}
+/* Interrupts off: an end that came and was not taken yet. With a waiter or a callback it is left to the interrupt (unmasked then), which also
+ * switches to the thread it wakes. */
+static void c2d_poll(void) {
+    const engine_t *const E = &eng[DC_DMA_PVR];
+    if (!E->busy || E->waiters || own_c2d != 1 || E->q[E->head % QN].cb || !(ISTNRM & C2D_EVT) || C2DST) return;
+    ISTNRM = C2D_EVT;
+    c2d_irq(ASIC_EVT_PVR_DMA, NULL);
+}
+static void poll_end(int e) {
+    if (e != DC_DMA_PVR || !eng[DC_DMA_PVR].busy) return;
+    const irq_mask_t m = irq_disable();
+    c2d_poll();
+    irq_restore(m);
+}
+/* asleep until a request of e ends, 10 ms at most; interrupts off, the condition tested */
+static void engine_sleep(int e, const char *why) {
+    eng[e].waiters++;
+    if (e == DC_DMA_PVR) c2d_mask();
+    genwait_wait((void *)&eng[e], why, 10);
+    eng[e].waiters--;
 }
 static int c2d_start(const req_t *r) {
     static const uint32_t base[4] = { 0x10000000u, 0x11000000u, 0x13000000u, 0x10800000u };   /* pvr_kind, KOS pvr_dest_addr */
@@ -245,7 +283,7 @@ static void engine_start(int e) {
         rc = c2d_start(r);
     else
         rc = spu_dma_transfer((void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, 0, irq_done, (void *)(uintptr_t)e);
-    if (rc == 0) { E->busy = 1; E->stalled = 0; }
+    if (rc == 0) { E->busy = 1; E->stalled = 0; if (e == DC_DMA_PVR) c2d_mask(); }
     else { E->stalled = 1; dc_dma_stats.start_fail++; }   /* channel held by a foreign user: retried from thread context */
 }
 
@@ -258,6 +296,7 @@ int dc_dma_diag(char *b, int n) {
                       (unsigned long)(E->tail - E->head), E->stalled);
     }
     const dc_dma_stats_t *const s = &dc_dma_stats;
+    if (o < n) o += snprintf(b + o, (size_t)(n - o), " %s%lx", C2DST ? "run" : ISTNRM & C2D_EVT ? "end" : "-", (unsigned long)eng[DC_DMA_PVR].waiters);
     if (o < n && (s->end_bad || s->ta_err[0] || s->ta_err[1])) o += snprintf(b + o, (size_t)(n - o), " e%lu:%lx/%lx o%lu i%lu", (unsigned long)s->end_bad,
                       (unsigned long)s->end_sar, (unsigned long)s->end_tcr, (unsigned long)s->ta_err[0], (unsigned long)s->ta_err[1]);
     return o;
@@ -312,28 +351,31 @@ static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind,
             held = 1; dc_dma_stats.sq4_hold++;
             continue;
         }
+        if (e == DC_DMA_PVR) c2d_poll();
         if (E->tail - E->head < QN) {
             req_t *r = &E->q[E->tail % QN];
             r->src_pa = src_pa; r->dst = dst; r->len = len; r->kind = (uint8_t)kind; r->last = (uint8_t)last;
             r->seq = seq; r->cb = cb; r->arg = arg; r->to_free = to_free;
             E->tail++;
             if (!E->busy) engine_start(e);
+            else if (e == DC_DMA_PVR) c2d_mask();
             irq_restore(m);
             if (held) sq_unlock();
             dc_dma_stats.chunks[e]++;
             return 0;
         }
         if (E->stalled) { irq_restore(m); kick(e); continue; }
-        genwait_wait((void *)E, "dc_dma queue", 10);   /* woken by irq_done (IRQs off: no lost wakeup) */
+        engine_sleep(e, "dc_dma queue");   /* woken by irq_done (IRQs off: no lost wakeup) */
         irq_restore(m);
     }
 }
 
-int dc_dma_busy(int e) { return eng[e].head != eng[e].tail; }
+int dc_dma_busy(int e) { poll_end(e); return eng[e].head != eng[e].tail; }
 int dc_dma_ta_busy(void) {
     const engine_t *E = &eng[DC_DMA_PVR];
     int r = 0;
     const irq_mask_t m = irq_disable();
+    c2d_poll();
     for (uint32_t i = E->head; i != E->tail; i++) r |= E->q[i % QN].kind == DC_DMA_TA;
     irq_restore(m);
     return r;
@@ -346,12 +388,14 @@ static void wait_add(int e, int k, uint64_t ns) {
 }
 static void engine_idle(int e) {                /* thread context: until nothing is queued or running */
     engine_t *E = &eng[e];
+    if (!dc_dma_busy(e)) return;
     const int k = wait_kind(E);
     uint64_t t0 = timer_ns_gettime64();
     while (E->head != E->tail) {
         if (E->stalled) kick(e);
         irq_mask_t m = irq_disable();
-        if (E->head != E->tail && E->busy) genwait_wait((void *)E, "dc_dma idle", 10);   /* every request wakes E (irq_done) */
+        if (e == DC_DMA_PVR) c2d_poll();
+        if (E->head != E->tail && E->busy) engine_sleep(e, "dc_dma idle");   /* every request wakes E (irq_done) */
         irq_restore(m);
     }
     wait_add(e, k, timer_ns_gettime64() - t0);
@@ -437,7 +481,8 @@ dc_dma_ticket dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsign
     return seq;
 }
 
-int dc_dma_done(int e, dc_dma_ticket t) { return (int32_t)(eng[e].done_seq - t) >= 0; }
+static inline int seq_done(int e, dc_dma_ticket t) { return (int32_t)(eng[e].done_seq - t) >= 0; }
+int dc_dma_done(int e, dc_dma_ticket t) { if (seq_done(e, t)) return 1; poll_end(e); return seq_done(e, t); }
 dc_dma_ticket dc_dma_last(int e) { return eng[e].issued_seq; }
 
 void dc_dma_wait(int e, dc_dma_ticket t) {
@@ -448,7 +493,8 @@ void dc_dma_wait(int e, dc_dma_ticket t) {
     while (!dc_dma_done(e, t)) {
         if (eng[e].stalled) kick(e);
         irq_mask_t m = irq_disable();
-        if (!dc_dma_done(e, t) && eng[e].busy) genwait_wait((void *)&eng[e], "dc_dma wait", 10);
+        if (e == DC_DMA_PVR) c2d_poll();
+        if (!seq_done(e, t) && eng[e].busy) engine_sleep(e, "dc_dma wait");
         irq_restore(m);
     }
     {   uint64_t w = timer_ns_gettime64() - t0;
