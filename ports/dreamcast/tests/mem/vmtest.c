@@ -42,6 +42,7 @@ extern volatile uint32_t dc_vm_fault_va;
 static volatile uint32_t parts_on, parts_first, parts_more, parts_lost, parts_last;
 static int part_copy(void *frame, uint32_t va, int last) {
     if (parts_lost) return -1;
+    if (!frame) return 0;                                 /* the pager: is the page still there */
     memcpy((uint8_t *)frame + va % PG, img_t + (va - VA_THREAD), DC_VM_PART); parts_more++; parts_last += last; return 0;
 }
 static int fill_thread(void *dst, uint32_t va, uint32_t len, void *arg) {

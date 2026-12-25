@@ -3074,8 +3074,9 @@ static void pager_entry(fault_t *f) {
     tcg_t tg; tcg_save(&tg);
     mutex_lock(&pager_mtx);
     dc_vm_fault_va = f->va;
-    if (!pg_has(r, page, f->va)) {
+    for (;;) {
         int o = irq_disable();
+        if (pg_has(r, page, f->va)) { irq_restore(o); break; }
         unsigned i = r->pt[page] == NONE ? pick_victim() : r->pt[page] & ~PT_PART;   /* partly there and L2 lost the rest: again, into its frame */
         if (i < nfr) { evict(i); fr[i].busy = 1; }
         irq_restore(o);
@@ -3090,6 +3091,7 @@ static void pager_entry(fault_t *f) {
         else frame_clean(i);
         DC_CRUMB(CR_PAGER, f->va, 0x3);
         o = irq_disable();
+        if (rc && r->part(NULL, r->va + page * DC_VM_FRAME, 0)) { fr[i].busy = 0; irq_restore(o); continue; }   /* L2 lost the page meanwhile: whole, from the disc */
         frame_map(i, r, page);
         if (rc) { fr[i].have = (uint16_t)(1u << k); r->pt[page] = (uint16_t)(i | PT_PART); }
         dc_vm_stats.pageins_thread++;

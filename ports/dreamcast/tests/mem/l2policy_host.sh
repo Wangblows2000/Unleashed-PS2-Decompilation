@@ -16,7 +16,7 @@ grep -q 'l2_pressed(got)' build-mem/l2policy_body.inc
   awk '/^static uint32_t l2_sum\[L2_MAX\];/{print} /^static uint32_t l2_bad_r,/{sub(", pg_nsum", ""); print} /^#define FT_PART /{f=1} f{print} f&&/^}/{exit}' "$C"
   awk '/^static void l2_write\(/{f=1} f{print} f&&/^}/{exit}' "$C"
   echo 'static void l2_count(void) {}'
-  awk '/^static inline void l2_drop\(/||/^static uint32_t l2_lent, lend_pg;/{f=1} /^\/\* texture backend thread \(owner of pvr_mem/{exit} f{print}' "$C"
+  awk '/^static void l2_whole\(/||/^static inline void l2_drop\(/||/^static uint32_t l2_lent, lend_pg;/{f=1} /^\/\* texture backend thread \(owner of pvr_mem/{exit} f{print}' "$C"
   awk '/^static uint32_t l2_gfail_free, l2_gfail_flip;/{f=1} /^\/\* dc_cold_init, before the region is added/{exit} f{print}' "$C"
   awk '/^#define PH_MAX /{f=1} /^static void play_hot\(/{exit} f{print}' "$C"
   awk '/^static uint8_t next_try\[32\];/{f=1} /^#define PW_MAX /{exit} f{print}' "$C"; } > build-mem/l2file_body.inc

@@ -347,15 +347,20 @@ static uint32_t vram_move(void *dst, const void *src) {   /* slot -> slot, throu
 }
 static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv > l2_nv_max) l2_nv_max = l2_nv; }
 #define FT_PART 0x8000u                       /* ftag: the frame holds only parts of its page (dc_vm_whole fills it up) */
-static void l2_whole(uint32_t pg) {           /* a frame that holds parts of pg gets the others (at most 15 x 0.1 ms) */
-    if (ftag) for (uint32_t k = 0; k < nfpool; k++) if (ftag[k] == (pg | FT_PART)) { dc_vm_whole(cold_lo + pg * DC_VM_FRAME); return; }
+static int l2_partly(uint32_t s) {            /* slot s has what a frame still lacks of its page */
+    const uint32_t pg = l2_page[s];
+    if (ftag && pg < FT_PART) for (uint32_t k = 0; k < nfpool; k++) if (ftag[k] == (pg | FT_PART)) return 1;
+    return 0;
 }
+/* the frame with parts of slot s's page gets the others (at most 15 x 0.1 ms, IRQs let in between: who drops a slot calls this before it masks
+ * them, the call in l2_drop is for a page that came in since). A page no frame maps yet: the pager asks again (cold_part, no frame) */
+static void l2_whole(uint32_t s) { if (l2_partly(s)) dc_vm_whole(cold_lo + l2_page[s] * DC_VM_FRAME); }
 /* slot s loses its page (IRQs masked). A page can have two slots for a while (l2_done): only the slot l2_of names clears
  * l2_of, or dropping the spare copy would lose the good one. A frame with parts of the page takes the rest first: the slot rules below count a
  * page in a frame as held, whole or not. */
 static inline void l2_drop(uint32_t s) {
     uint32_t pg = l2_page[s];
-    if (pg != 0xFFFF && l2_of[pg] == s + 1) { l2_whole(pg); l2_of[pg] = 0; }
+    if (pg != 0xFFFF && l2_of[pg] == s + 1) { l2_whole(s); l2_of[pg] = 0; }
     l2_page[s] = 0xFFFF;
 }
 /* the copy of pg into slot s (busy, empty) is written (IRQs masked). l2_of is read again: it can have changed while the
@@ -366,7 +371,7 @@ static void l2_done(uint32_t s, uint32_t pg) {
     l2_busy[s]--;
     if (cur && cur != s + 1) {
         if (s >= L2_HEAD) return;
-        if (!l2_busy[cur - 1]) l2_drop(cur - 1);
+        if (!l2_busy[cur - 1]) l2_page[cur - 1] = 0xFFFF;    /* not l2_drop: s has the page, a partly filled frame goes on from there */
     }
     l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1);
 }
@@ -460,14 +465,17 @@ static int l2_move(uint32_t s, const uint8_t *skip0) {
     uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8];
     uint32_t far; int dup, ok;
     if (skip0) memcpy(skip, skip0, sizeof skip); else memset(skip, 0, sizeof skip);
+    int again = 0, old;
+pick:
     l2_held(inf);
-    int old = irq_disable();
+    old = irq_disable();
     l2_only(inf, skip);
     const uint32_t pg = l2_page[s];
     uint32_t t = ~0u;
     if (l2s[s] && !l2_busy[s] && pg != 0xFFFF && !L2_BIT(inf, pg) && !(pg >= FK_BASE && fk_in[pg - FK_BASE])) t = l2_cheapest(inf, skip, &far, &dup);
     const uint32_t due = t != ~0u ? l2_due(pg) : 0;
     if (t == ~0u || t == s || due > far || (due == far && l2_use[t] >= l2_use[s])) { irq_restore(old); return 0; }   /* equal: the older one goes */
+    if (!again++ && l2_partly(t)) { irq_restore(old); l2_whole(t); goto pick; }
     l2_drop(t); l2_busy[s]++; l2_busy[t]++;
     irq_restore(old);
     uint32_t got = vram_move(l2s[t], l2s[s]);
@@ -512,7 +520,9 @@ static int l2_file(uint32_t pg, const void *src) {
     uint8_t inf[sizeof l2_of / 8];                        /* pages some frame holds now: their slots are spare copies, taken before
                                                            * any only copy (their next eviction files them again, 0.4 ms; a page
                                                            * refused here comes back from the disc, 130-370 ms) */
-    int old = irq_disable(), dup = 0;
+    int again = 0, old, dup;
+pick:
+    old = irq_disable(); dup = 0;
     l2_held(inf);
     uint32_t s = ~0u, far = 0;
     const uint32_t was = l2_of[pg];                       /* slot + 1 that holds it now */
@@ -531,6 +541,7 @@ static int l2_file(uint32_t pg, const void *src) {
         else if (s != ~0u && l2_page[s] != 0xFFFF && dup) l2_dupt++;
     }
     if (s == ~0u) { irq_restore(old); return 0; }
+    if (!again++ && l2_partly(s)) { irq_restore(old); l2_whole(s); goto pick; }
     l2_drop(s); l2_busy[s]++;
     irq_restore(old);
     uint64_t t0 = DC_STAT_NS();
@@ -575,10 +586,12 @@ static int l2_part(uint32_t pg, uint32_t k, void *dst) {
     l2_hit_ns += DC_STAT_NS() - t0;
     return got == want ? 0 : -1;
 }
-/* dc_vm_set_part: a further part of a page that is in a frame (IRQs masked; the TLB-miss exception, dc_vm_pin, l2_drop) */
+/* dc_vm_set_part: a further part of a page that is in a frame (IRQs masked; the TLB-miss exception, dc_vm_pin, l2_drop). No frame: does L2 still
+ * hold the page (the slot can go between the copy of the first part and the frame's entry in pt) */
 static uint32_t l2_parts;
 static int cold_part(void *frame, uint32_t va, int last) {
     const uint32_t pg = (va - cold_lo) / DC_VM_FRAME, off = va % DC_VM_FRAME, pt0 = (uint32_t)timer_us_gettime64();
+    if (!frame) return l2_of[pg] ? 0 : -1;
     const int rc = l2_part(pg, off / DC_VM_PART, (uint8_t *)frame + off);
     dc_perf_add(DCP_COLD, (uint32_t)timer_us_gettime64() - pt0);
     if (rc) return rc;
@@ -795,7 +808,7 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
  * included, and cap the slots for a window (l2_pressed; g62 DR: L2 drained to 0 slots -> 28 page-ins in 2 s; p5n42
  * night: the floor counted only unique pages, so empty slots went to 0 each frame and were regrown each flip). */
 static uint32_t l2_release(uint32_t bytes, int mode) {
-    uint32_t got = 0;
+    uint32_t got = 0, whole = ~0u;
     uint8_t inf[sizeof l2_of / 8];
     l2_held(inf);
     while (got < bytes) {
@@ -813,6 +826,7 @@ static uint32_t l2_release(uint32_t bytes, int mode) {
         }
         if (s != ~0u && mode && l2_nv <= L2_FLOOR) { s = ~0u; l2_floor_hits++; }
         if (s == ~0u) { irq_restore(old); break; }
+        if (s != whole && l2_partly(s)) { whole = s; irq_restore(old); l2_whole(s); continue; }
         if (mode == 2 && sc <= 2) {
             uint8_t skip[L2_MAX / 8] = { 0 };
             const uint32_t pg = l2_page[s];
@@ -867,7 +881,7 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
     if (n - need < L2_FLOOR) { l2_floor_hits++; return 0; }
     uint8_t skip[L2_MAX / 8] = { 0 };
     for (uint32_t k = 0; k < need; k++) skip[idx[best + k] >> 3] |= (uint8_t)(1u << (idx[best + k] & 7));
-    for (uint32_t k = 0; k < need; k++) l2_move(idx[best + k], skip);
+    for (uint32_t k = 0; k < need; k++) if (!l2_move(idx[best + k], skip)) l2_whole(idx[best + k]);
     uint8_t *blk[L2_MAX]; uint32_t nb = 0;
     int old = irq_disable();
     for (uint32_t k = 0; k < need; k++) if (l2_busy[idx[best + k]] || !l2s[idx[best + k]]) { irq_restore(old); return 0; }   /* a copy started */
@@ -905,7 +919,7 @@ uint32_t dc_cold_l2_yield(void) {
     for (uint32_t i = L2_HEAD; i < L2_MAX; i++) {
         if (!l2s[i] || l2_busy[i]) continue;
         if (l2_page[i] == 0xFFFF) { s = i; break; }
-        uint32_t d = l2_due(l2_page[i]);
+        const uint32_t d = l2_partly(i) ? 0 : l2_due(l2_page[i]);   /* partly in a frame: last, the drop would copy with IRQs masked */
         if (s == ~0u || d > far || (d == far && l2_use[i] < l2_use[s])) { far = d; s = i; }
     }
     uint32_t a = 0;
@@ -941,6 +955,7 @@ uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) {
     irq_restore(old);
     if (s == ~0u) return 0;
     const int moved = s != t && l2_move(s, skip);
+    if (!moved) l2_whole(s);
     old = irq_disable();
     const int costs = pg != 0xFFFF && l2_page[s] == pg && !L2_BIT(inf, pg) && !(pg >= FK_BASE && fk_in[pg - FK_BASE]) && l2_flip - l2_fl[s] < L2_IDLE_FLIPS;
     if (l2s[s] && !l2_busy[s] && (l2_page[s] == pg || l2_page[s] == 0xFFFF) && !(costs && !moved)) {   /* an only copy in use stays */

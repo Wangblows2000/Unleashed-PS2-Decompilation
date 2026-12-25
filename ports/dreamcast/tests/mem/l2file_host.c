@@ -117,7 +117,7 @@ static uint32_t l2_copy_part(void *dst, const void *src) {
     return (ftg[o / DC_VM_FRAME] ^ ftg[o / DC_VM_FRAME] >> 16) & 0xFFFFu;
 }
 static int cold_part(void *frame, uint32_t va, int last);
-static uint32_t n_part, n_fillup, n_orphan;
+static uint32_t n_part, n_fillup, n_orphan, n_gone;
 static int fpart(uint32_t k, uint32_t j) {                /* dc_vmem.c part_fill */
     if (fhave[k] >> j & 1u) return 1;
     if (cold_part((void *)(uintptr_t)(FBASE + k * DC_VM_FRAME), cold_lo + fpg[k] * DC_VM_FRAME + j * DC_VM_PART, (fhave[k] | 1u << j) == 0xFFFF)) return 0;
@@ -242,7 +242,9 @@ static int page_in(uint32_t pg) {
     l2_note(pg);
     l2_victim(dst);
     if (out < L2_HEAD && l2_of[out] == out + 1) n_home++;
-    const int rc = l2_page_in(pg, j * DC_VM_PART + 8, dst);
+    int rc = l2_page_in(pg, j * DC_VM_PART + 8, dst);
+    preempt();
+    if (rc == DC_VM_FILL_PART && cold_part(NULL, cold_lo + pg * DC_VM_FRAME, 0)) { l2_victim(dst); rc = -1; n_gone++; }   /* pager_entry: L2 lost it before the frame was mapped */
     if (rc < 0) { ftg[k] = PTAG(pg); ftag[k] = (uint16_t)pg; }   /* the disc */
     fhave[k] = rc == DC_VM_FILL_PART ? (uint16_t)(1u << j) : 0xFFFF;
     if (ftg[k] != PTAG(pg)) FAIL("page-in of %u delivered %08x", pg, ftg[k]);
@@ -688,7 +690,7 @@ int main(int argc, char **argv) {
     for (uint32_t s = 1; s <= n && !fails; s++) run(s);
     if (!fails) { readahead(); oneshot(); policy(); }
     if (!fails && !n_ahead) FAIL("no page was read ahead");
-    printf("l2file_host: %u further parts by their own miss, %u frames filled up, %u parts L2 had lost\n", n_part, n_fillup, n_orphan);
+    printf("l2file_host: %u further parts by their own miss, %u frames filled up, %u parts L2 had lost, %u pages lost before their frame was mapped\n", n_part, n_fillup, n_orphan, n_gone);
     if (!n_part || !n_fillup) FAIL("no part was copied");
     if (n_orphan > n_part / 1000) FAIL("%u parts lost: a slot went before its frame was filled up", n_orphan);   /* damaged slots, a drop during the page-in */
     printf("l2file_host: %u steps, %u stages, %u trades (%u of microcode pages), %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, given %u, moved %u, read ahead %u of %u (%u not kept): %s\n",

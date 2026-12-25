@@ -65,7 +65,9 @@ static void put(void *f, uint32_t page, uint32_t k) { uint32_t z, i = fidx_(f, &
 static int part(void *frame, uint32_t va, int last) {
     const uint32_t page = (va - reg[0].va) / DC_VM_FRAME, k = va % DC_VM_FRAME / DC_VM_PART;
     if (!irq_off) FAIL("part with interrupts on");
+    if (!frame && in_l2[page] && rnd(20) == 0) in_l2[page] = 0;   /* its slot went before the frame was mapped */
     if (!in_l2[page]) return -1;
+    if (!frame) return 0;
     uint32_t z; const frame_t *f = &fr[fidx_(frame, &z)];
     if (z || last != (__builtin_popcount(f->have) == 15)) FAIL("last %d with parts %04x", last, f->have);
     put(frame, page, k); n_part++;
