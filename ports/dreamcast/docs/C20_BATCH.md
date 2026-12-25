@@ -27,6 +27,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 7f3e8fb86 | hw-prep4 d647013d2: displayer prefetch | 0.05 at most | - |
 | c0beb558e | hw-sys3 7eff136e4: GS state kept when only the texture changed | 0.4-0.6 | joined by hand with hw-tex2's tex_view; tests/pvr/state_eq.py is written for the code before that |
 | 6889271a8 | hw-hot2 945449a34: gamelink no longer drops the natives of 0x1F9590, 0x1F9600, 0x1F9670 | 0.05-0.1 | these three natives run for the first time |
+| 68b1c62e1 | hw-hot2 14f59543e: 9 natives (physics rays, child pairs, closest pair, phantom cast, animation control, bone pose), FSQRT in place | 0.3-0.5, most in the tutorial and at night | part of test_phys2's negative controls |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
