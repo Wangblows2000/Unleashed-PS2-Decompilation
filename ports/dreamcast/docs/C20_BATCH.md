@@ -30,6 +30,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 68b1c62e1 | hw-hot2 14f59543e: 9 natives (physics rays, child pairs, closest pair, phantom cast, animation control, bone pose), FSQRT in place | 0.3-0.5, most in the tutorial and at night | part of test_phys2's negative controls |
 | d88c3d301 | hw-solver 0558866ed: Havok contact rows 0x5AFA40 native, no VU0 micro starts | -1 to -2 PTR, -0.6 to -1.2 EUC after GO, ~0 elsewhere (estimate) | SH-4 run, game, ms, no negative controls; host 100,000 manifolds equal |
 | 1d9a61779 | hw-sys3 31fa29201: hang report names the render the PVR did not end, all SB_ISTERR bits | 0 (diagnosis, wanted on the next console disc) | link, emulator, console; no host test |
+| a456ffcdf | hw-tex2 2b1db4d4d: texture packets put off until a look-up (read by a07aa7cd2c9104e81). Stats run: known packets differ 0; read 'packets put off N, looks M' | -0.3 to -0.5 an update (estimate) | any disc, ms; failure would be stale textures |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
