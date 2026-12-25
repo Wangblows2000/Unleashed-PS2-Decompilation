@@ -1390,9 +1390,10 @@ static void xfer_feed(const void *p, uint32_t n) {
 }
 
 /* ---------------- CLUT / palette banks ---------------- */
+static int tv_ci PVR_HOT = -1;                       /* first upload of the set tex_view just found live (its CLUT as a rule), for the palette bind right after; -1: none */
 static int clut_upl(uint32_t cbp, uint32_t cpsm) {   /* complete CLUT-sized upload at CBP with a PSM matching CPSM */
-    pd_sync();
-    const int i = us_base(cbp);                      /* the only live upload starting at CBP */
+    int i = tv_ci;                                   /* the only live upload starting at CBP */
+    if (i < 0 || ub[i].b0 != cbp) { pd_sync(); i = us_base(cbp); }
     if (i >= 0 && upl[i].done && (cpsm == 0 ? upl[i].psm == 0 : upl[i].psm == 2 || upl[i].psm == 10) && upl[i].rrw * upl[i].rrh <= 256) return i;
     return -1;
 }
@@ -1685,7 +1686,7 @@ static __attribute__((noinline)) view_t *tv_find(const uint64_t t0) {
     const unsigned cbp = (t0 >> 37) & 0x3FFF, cpsm = (t0 >> 51) & 15, csa = (t0 >> 56) & 31;
     view_t *V = NULL;
     int ci = -1;
-    pd_sync();
+    tv_ci = -1; pd_sync();
     if ((psm == 0x13 || psm == 0x14) && ((t0 >> 55) & 1)) { warn_once(15, "CSM2 CLUT unsupported"); return NULL; }
     if (psm != 0x13) V = view_get(tbp0, psm, tw, th, 0, 0, 0, 0, 0);
     /* T8: colour applied at build time with its paired CLUT, or a PAL8 record ('btn' class leaves: CLUT bound to palette RAM by the caller,
@@ -1715,7 +1716,7 @@ static inline __attribute__((always_inline)) view_t *tex_view(const uint64_t t0)
         if (pd_n && !live) live = pd_live(s, S1->lo, S1->hi);
         if (S1->mv && live && V->upl == i && V->klo == TV_KLO(lo) && V->khi == tv_khi(lo, (uint32_t)(t0 >> 32)) && V->state == 1) {
             DC_STAT(rc_s.tv++; S.hits++; S.t4baked += V->baked && V->psm == 0x14);
-            V->last_used = frame_no;
+            V->last_used = frame_no; tv_ci = S1->slot[0];
 #ifdef GS_PVR_RUN_CHECK
             view_t4baked = 0; pd_sync();
             view_chk(V, b, V->psm, V->tw, V->th, V->baked, (uint32_t)(t0 >> 37) & 0x3FFF, (uint32_t)(t0 >> 56) & 31, (uint32_t)(t0 >> 51) & 15);
