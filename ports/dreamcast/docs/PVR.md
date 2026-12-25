@@ -691,11 +691,11 @@ the same frame; five rounds of: passes / cut as before / a further pass forced e
 Since hw-pvrhang a game scene has one pass (`TA_GAME_PASSES` 1), and what further passes had solved was cut again: a punch-through draw after its list's end, or a pool
 full of punch-through entries. At 0x4E they are 206 to 224 KiB a picture, the pool is 128 (331 cuts in 1,800 fields before passes; 3 were for the vertex buffer).
 - The translucent list, once it streams, is ended only with the scene: it is the one that takes draws of every other list.
-- 8 of 32 chunks stay free of waiting entries, so that it can stream (`SHUT_ROOM`, `strm_lim`). When fewer than 4 more are left, the lists that wait take no more
+- 10 of 32 chunks stay free of waiting entries, so that it can stream (`SHUT_ROOM`, `strm_lim`). When fewer than 5 more are left, the lists that wait take no more
   (`strm_shut`: `strm_done`; `strm_ended` says which have really ended at the TA), and `late_tr` sends every later draw to the translucent list.
 - Opaque ones look as before. Punch-through ones (blend SRCALPHA / INVSRCALPHA in both lists) are blended by their alpha instead of tested, with the plain alpha table;
   they write the depth of their holes: something drawn later and farther away is missing in a hole, what was drawn before shows. The cut lost the depth of everything.
-- What waits is exact: about the first 80 KiB of punch-through entries of a picture.
+- What waits is exact: about the first 70 to 88 KiB of punch-through entries of a picture.
 - Left: cuts for the vertex buffer or the object pointers, and entries of two open scenes in one list. Counters: `other lists into the translucent one`.
 - `ta_pack.sh` with one pass, scenes cut before -> now: random sizes 34 -> 6 and 36 -> 7 of 72, near the buffer's size 29 -> 0 (twice), lists in turns 435 of 649 -> 43 of 311. Not run on an emulator or a console.
 

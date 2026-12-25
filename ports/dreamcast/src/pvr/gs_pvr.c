@@ -3859,7 +3859,7 @@ static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta
         if (!(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) { list_ready(0); l = cur.list; }
         if (!ta_room(l)) ta_grow(l);
     }
-    k->d = ta_wp[l]; k->dend = ta_we[l]; k->less = &ta_less[l]; k->zf = rs_z;   /* (list_ready may have changed the list: late_tr; or cut the scene) */
+    k->d = ta_wp[l]; k->dend = ta_we[l]; k->less = &ta_less[l]; k->zf = rs_z; k->alut = fk.alut;   /* (list_ready may have changed the list: late_tr; or cut the scene) */
     vb.nv += n; VSC(n_ok);
     VU_FGEN(VB_GATE_NOW(l));
     return 1;
@@ -4693,7 +4693,7 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
 }
 /* The translucent list streams and no further pass is possible: it is not ended before the scene is, for it takes the draws of every other list. Those of the
  * others still open wait in the pool, but SHUT_ROOM chunks stay free of them, or it could not stream; when they are near that, they take no more (strm_shut). */
-#define SHUT_ROOM (TA_NCHUNKS / 4u)
+#define SHUT_ROOM (TA_NCHUNKS * 5u / 16u)   /* 10 chunks: the largest fan batch asks for 9 (gs_pvr_vu_room) */
 #define LIST_ALL ((1u << TA_NLISTS) - 1u)
 static int strm_waits(void) { return strm >= 0 && strm_l == TA_TR && ta_pass + 1 >= TA_GAME_PASSES && (strm_done | 1u << TA_TR) != LIST_ALL; }
 #define OPB_LIM_MIN (TA_NCHUNKS / 4u)
