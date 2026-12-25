@@ -91,6 +91,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | c541a4ba9 | hw-sys3 e93669008: genwait_wake_one skipped when nobody can wait (read by a666) | -0.05 to -0.08 (estimate) | link, emulator, console; a thread that never wakes: this one |
 | 4f229d544 | hw-hot2 4f543bdae: character proxy natives, six files (read by ac11) | -0.1 (estimate) | link, game, ms, controls; characters fall through the ground or slide: this one first |
 | 5d526110e | hw-solver 017410c5e: Havok result pass 0x5B71C8 native (read by ac11) | -0.1 PTR (estimate) | SH-4 run, game, ms, controls |
+| 26ac1f003 | hw-solver be910edf9: MOPP tree walks 0x630FE0, 0x62F5E0 rewritten, the old ones out of dc_gamefast.c (read by ac11) | -0.3 to -0.5 PTR, -0.1 to -0.2 with rays (estimate) | SH-4 run, link, game, ms, controls, test_gamefast and test_proxy after the move; fall through a floor: after fe62ef9ea this one |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
