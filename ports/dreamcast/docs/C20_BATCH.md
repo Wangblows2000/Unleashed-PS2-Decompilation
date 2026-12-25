@@ -74,6 +74,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 875a17d13 | hw-coll fe62ef9ea: game rays 0x1F2890 that hit nothing answered from one box (read by ac11) | -0.5 to -1.0 day (estimate) | game, ms; FIRST SUSPECT for a fall through a floor or a missed wall; box dropped with changed lists only read |
 | 61e23bd78 | hw-coll d82b245d5: broadphase move with no neighbour passed = three compares (read by ac11) | -0.2 to -0.35 SNW / PTR, -0.1 else (estimate) | game, ms |
 | d50f3efac | hw-coll be1882d8d: closest-feature search steps in one file (read by ac11) | -0.1 to -0.2 (estimate) | game, ms, controls |
+| 3690dba86 | hw-csd baea1d44a: HUD draw walk keeps the shown nodes (read by ac11) | -0.15 to -0.2 (estimate) | link, game, ms; HUD parts missing: this one |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
