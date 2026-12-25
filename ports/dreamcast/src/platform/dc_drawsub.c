@@ -1,15 +1,14 @@
 /* Native, exact replacements of the NN library's node-matrix walk and its VU0 macro helpers (draw submission; ld --wrap,
- * Makefile GAME_WRAPS; same contract as src/platform/dc_gamefast.c: each returns what the translated original returns,
- * writes the same memory and leaves the same VU0 register file in dc_vu0_vf / dc_vu0_acc, with every float operation
- * of the translation in the same order, separately rounded (fp-contract off)). Host test tests/asm_c/test_drawsub.sh
- * against bin2asm + mips2c of the originals.
+ * Makefile GAME_WRAPS; same contract as src/platform/dc_gamefast.c: each returns what the translated original returns and
+ * writes the same memory, with every float operation of the translation in the same order, separately rounded
+ * (fp-contract off)). Of the VU0 register file the originals leave only vf10 is kept: nobody reads the rest
+ * (dc_mat4.c, tools/vu0_live.py). Host test tests/asm_c/test_drawsub.sh against bin2asm + mips2c of the originals.
  *
  * VU0 helpers (src/gameplay/s171_*.cpp, t65_func_00518590.cpp; lqc2 / sqc2 ignore address bits 0-3):
  *   func_005182E0 (d, s): 64-byte copy, all four lq before the four sq (GPRs only).
  *   func_005188A0 (d, s, x, y, z): d = s with row 3 = (s0 x + s1 y + s2 z + s3 w).xyz, w = vf0 terms (translate).
  *   func_00518850 (d, s, x, y, z): rows 0-2 .xyz scaled by x / y / z, row 3 copied (scale).
  *   func_00518590 (d, m, q): d = R(q) * m, R the rotation matrix of the quaternion at q (unaligned ldl / ldr load).
- *   vf5-vf7 in 005188A0 / 00518850 are qmtc2 of the mfc1 GPRs: {float bits, sign extension, 0, 0}.
  * Matrix stack (decomp s53_func_0051CD20 / s15_func_0051CD90, 0051CD00 = lw v0, 0xC(a0)): {cap, count, -, top}.
  * func_0051D6D0 (node): one object's node tree (asm m07 fallback): per sibling, push; flags 0x4000 / 0x8000 delegate
  *   the node to func_0051DE70 / func_0051E0E0 and end the walk; else translate (TRS +0), the 0x1000 billboard copy
@@ -24,7 +23,7 @@
 #define DS_W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define DS_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
 #define DS_F32(a) (*(volatile float *)(uintptr_t)(a))
-extern float dc_vu0_vf[32][4], dc_vu0_acc[4];
+extern float dc_vu0_vf[32][4];
 
 #define NN_NODES  0x00873C7Cu   /* gp - 0x42F4: node table, 0x90 B per node {flags, s16 palette, s16 child +8, s16 next +0xA, matrix +0x30} */
 #define NN_TRS    0x00873C80u   /* gp - 0x42F0: 0x30 B per node {translate, quaternion +0x10, scale +0x20} */
@@ -43,109 +42,98 @@ float func_00516C70(uint32_t);
 uint32_t func_005165D0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float);
 uint32_t Matrix4_Multiply(uint32_t, uint32_t, uint32_t);
 
-static inline void ds_lq(float *v, uint32_t a) {
-    const volatile float *s = (const volatile float *)(uintptr_t)(a & ~15u);
-    const float x = s[0], y = s[1], z = s[2], w = s[3];
-    v[0] = x; v[1] = y; v[2] = z; v[3] = w;
-}
-static inline void ds_sq(uint32_t a, const float *v) {
-    volatile float *d = (volatile float *)(uintptr_t)(a & ~15u);
-    const float x = v[0], y = v[1], z = v[2], w = v[3];
-    d[0] = x; d[1] = y; d[2] = z; d[3] = w;
-}
-static inline void ds_gpr(float *v, float f) {   /* qmtc2 of mfc1 f: {bits, sign extension, 0, 0} */
-    uint32_t u[4];
-    memcpy(&u[0], &f, 4);
-    u[1] = (uint32_t)((int32_t)u[0] >> 31); u[2] = 0; u[3] = 0;
-    memcpy(v, u, 16);
-}
+static inline int ds_apart(uint32_t a, uint32_t b) { return (a & ~15u) - (b & ~15u) + 63u > 126u; }
 
-/* func_005182E0. The four lq read all 64 source bytes before the first sq; when the 64-byte ranges are disjoint the
- * stores cannot change what is read, so the copy goes row by row through four registers, unrolled (b196p Dragon Road:
- * 0.73 ms/frame in the out-of-line copy as two 16-word loops through a stack buffer); overlapping ranges (d == s
- * included) keep the buffered order. */
-#define DS_ROW(D, S, r) do { const uint32_t a_ = (S)[4 * (r)], b_ = (S)[4 * (r) + 1], c_ = (S)[4 * (r) + 2], \
-    e_ = (S)[4 * (r) + 3]; (D)[4 * (r)] = a_; (D)[4 * (r) + 1] = b_; (D)[4 * (r) + 2] = c_; (D)[4 * (r) + 3] = e_; } while (0)
-__attribute__((optimize("fp-contract=off")))
-static inline void ds_copy(uint32_t d, uint32_t s) {   /* func_005182E0 */
-    const volatile uint32_t *S = (const volatile uint32_t *)(uintptr_t)(s & ~15u);
-    volatile uint32_t *D = (volatile uint32_t *)(uintptr_t)(d & ~15u);
-    if ((d & ~15u) - (s & ~15u) + 63u > 126u) {   /* |D - S| >= 64: disjoint */
-        DS_ROW(D, S, 0); DS_ROW(D, S, 1); DS_ROW(D, S, 2); DS_ROW(D, S, 3);
+/* func_005182E0: the four lq read all 64 source bytes before the first sq. Ranges apart (nearly always): in pairs of floats,
+ * moved as bits; the same range: nothing changes; ranges that overlap: through a buffer. */
+static inline void ds_copy(uint32_t d, uint32_t s) {
+    d &= ~15u; s &= ~15u;
+    if (__builtin_expect(ds_apart(d, s), 1)) {
+#ifdef __sh__
+        __asm__ __volatile__(
+            "fschg\n fmov @%1+,dr0\n fmov @%1+,dr2\n fmov @%1+,dr4\n fmov @%1+,dr6\n add #32,%0\n"
+            "fmov dr6,@-%0\n fmov dr4,@-%0\n fmov dr2,@-%0\n fmov dr0,@-%0\n"
+            "fmov @%1+,dr0\n fmov @%1+,dr2\n fmov @%1+,dr4\n fmov @%1+,dr6\n add #64,%0\n"
+            "fmov dr6,@-%0\n fmov dr4,@-%0\n fmov dr2,@-%0\n fmov dr0,@-%0\n fschg"
+            : "+r"(d), "+r"(s) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory");
+#else
+        for (int k = 0; k < 64; k += 4) DS_W32(d + k) = DS_W32(s + k);
+#endif
         return;
     }
+    if (d == s) return;
     uint32_t w[16];
-    for (int k = 0; k < 16; k++) w[k] = S[k];
-    for (int k = 0; k < 16; k++) D[k] = w[k];
+    for (int k = 0; k < 16; k++) w[k] = DS_W32(s + 4 * k);
+    for (int k = 0; k < 16; k++) DS_W32(d + 4 * k) = w[k];
+}
+
+/* The three steps below take d == s or ranges apart in place; other overlaps (none seen) work on a copy of s. vf0 = {0, 0, 0, 1}: sums and
+ * products with its lanes are written out (0 + x keeps the sign rule of a zero, x * 1 is x). */
+#define DS_IN(d, s) uint32_t room_[20]; if (__builtin_expect((d) != (s) && !ds_apart(d, s), 0)) { \
+        const uint32_t c_ = ((uint32_t)(uintptr_t)room_ + 15) & ~15u; ds_copy(c_, s); s = c_; }
+#ifndef __sh__
+#undef DS_IN
+#define DS_IN(d, s) static uint32_t room_[16] __attribute__((aligned(16))); if ((d) != (s) && !ds_apart(d, s)) { \
+        const uint32_t c_ = (uint32_t)(uintptr_t)room_; ds_copy(c_, s); s = c_; }   /* host test: an address below 4 GB */
+#endif
+typedef float __attribute__((may_alias)) ds_f;
+#define DS_P(a) ((ds_f *)(uintptr_t)(a))
+
+__attribute__((optimize("fp-contract=off")))
+static __attribute__((noinline)) void ds_trans(uint32_t d, uint32_t s, float x, float y, float z) {   /* func_005188A0 */
+    d &= ~15u; s &= ~15u;
+    DS_IN(d, s)
+    const ds_f *S = DS_P(s); ds_f *D = DS_P(d);
+    const float a = ((S[0] * x + S[4] * y) + S[8] * z) + S[12], b = ((S[1] * x + S[5] * y) + S[9] * z) + S[13],
+                c = ((S[2] * x + S[6] * y) + S[10] * z) + S[14];
+    if (d != s) for (int k = 0; k < 48; k += 4) DS_W32(d + k) = DS_W32(s + k);
+    D[12] = a; D[13] = b; D[14] = c; D[15] = 1.0f;
 }
 
 __attribute__((optimize("fp-contract=off")))
-static inline void ds_trans(uint32_t d, uint32_t s, float x, float y, float z) {   /* func_005188A0 */
-    float (*V)[4] = dc_vu0_vf, *A = dc_vu0_acc;
-    ds_gpr(V[5], x); ds_gpr(V[6], y); ds_gpr(V[7], z);
-    { const float z0 = V[0][0], t0 = z0 + z0, t1 = V[0][1] + z0, t2 = V[0][2] + z0, t3 = V[0][3] + z0;
-      V[8][0] = t0; V[8][1] = t1; V[8][2] = t2; V[8][3] = t3; }
-    ds_lq(V[1], s); ds_lq(V[2], s + 16); ds_lq(V[3], s + 32); ds_lq(V[4], s + 48);
-    for (int l = 0; l < 3; l++) A[l] = V[1][l] * V[5][0];
-    for (int l = 0; l < 3; l++) A[l] = A[l] + V[2][l] * V[6][0];
-    for (int l = 0; l < 3; l++) A[l] = A[l] + V[3][l] * V[7][0];
-    for (int l = 0; l < 3; l++) V[8][l] = A[l] + V[4][l] * V[0][3];
-    ds_sq(d, V[1]); ds_sq(d + 16, V[2]); ds_sq(d + 32, V[3]); ds_sq(d + 48, V[8]);
+static __attribute__((noinline)) void ds_scale(uint32_t d, uint32_t s, float x, float y, float z) {   /* func_00518850 */
+    d &= ~15u; s &= ~15u;
+    if (d != s) { ds_copy(d, s); }
+    ds_f *D = DS_P(d);
+    D[0] = D[0] * x; D[1] = D[1] * x; D[2] = D[2] * x;
+    D[4] = D[4] * y; D[5] = D[5] * y; D[6] = D[6] * y;
+    D[8] = D[8] * z; D[9] = D[9] * z; D[10] = D[10] * z;
 }
 
+/* the rotation of the quaternion at q, as the original's nine sums: r[0..2], r[3..5], r[6..8] its rows */
 __attribute__((optimize("fp-contract=off")))
-static inline void ds_scale(uint32_t d, uint32_t s, float x, float y, float z) {   /* func_00518850 */
-    float (*V)[4] = dc_vu0_vf;
-    ds_gpr(V[5], x); ds_gpr(V[6], y); ds_gpr(V[7], z);
-    ds_lq(V[1], s); ds_lq(V[2], s + 16);
-    for (int l = 0; l < 3; l++) V[1][l] = V[1][l] * V[5][0];
-    for (int l = 0; l < 3; l++) V[2][l] = V[2][l] * V[6][0];
-    ds_lq(V[3], s + 32); ds_lq(V[4], s + 48);
-    for (int l = 0; l < 3; l++) V[3][l] = V[3][l] * V[7][0];
-    ds_sq(d, V[1]); ds_sq(d + 16, V[2]); ds_sq(d + 32, V[3]); ds_sq(d + 48, V[4]);
+static inline __attribute__((always_inline)) void ds_rot(float *r, float x, float y, float z, float w) {
+    const float o = 0.0f, one = 1.0f;
+    const float pw = o + w, pz = o + z, nz = o - z, py = o + y, ny = o - y, px = o + x, nx = o - x;
+    float t;
+    t = nz * z - py * y; r[0] = (t + t) + one;
+    t = pw * z - nx * y; r[1] = t + t;
+    t = px * z - pw * y; r[2] = t + t;
+    t = py * x - pw * z; r[3] = t + t;
+    t = nx * x - pz * z; r[4] = (t + t) + one;
+    t = pw * x - ny * z; r[5] = t + t;
+    t = pw * y - nz * x; r[6] = t + t;
+    t = pz * y - pw * x; r[7] = t + t;
+    t = ny * y - px * x; r[8] = (t + t) + one;
 }
-
 __attribute__((optimize("fp-contract=off")))
-static inline void ds_quat(uint32_t d, uint32_t m, uint32_t q) {   /* func_00518590 */
-    float (*V)[4] = dc_vu0_vf, *A = dc_vu0_acc;
-    uint32_t qw[4];
-    if (!(q & 3)) for (int k = 0; k < 4; k++) qw[k] = DS_W32(q + 4 * k);
-    else for (int k = 0; k < 16; k++) ((uint8_t *)qw)[k] = *(volatile uint8_t *)(uintptr_t)(q + k);
-    memcpy(V[8], qw, 16);
-    const float qx = V[8][0], qy = V[8][1], qz = V[8][2], qw_ = V[8][3];
-    { const float a = V[0][0] + V[0][0], b = V[0][1] + V[0][1], c = V[0][2] + V[0][2], e = V[0][3] + V[0][3];
-      V[4][0] = a; V[4][1] = b; V[4][2] = c; V[4][3] = e; }
-    V[5][0] = V[0][0] + qw_;
-    V[6][1] = V[0][1] + qw_;
-    V[7][2] = V[0][2] + qw_;
-    V[5][1] = V[0][1] + qz;
-    V[6][0] = V[0][0] - qz;
-    V[7][0] = V[0][0] + qy;
-    V[5][2] = V[0][2] - qy;
-    V[6][2] = V[0][2] + qx;
-    V[7][1] = V[0][1] - qx;
-    for (int l = 0; l < 4; l++) A[l] = V[5][l] * qy;
-    for (int l = 0; l < 4; l++) V[3][l] = A[l] - V[6][l] * qx;
-    for (int l = 0; l < 4; l++) A[l] = V[7][l] * qx;
-    for (int l = 0; l < 4; l++) V[2][l] = A[l] - V[5][l] * qz;
-    for (int l = 0; l < 4; l++) A[l] = V[6][l] * qz;
-    for (int l = 0; l < 4; l++) V[1][l] = A[l] - V[7][l] * qy;
-    { const float two = V[4][3];
-      for (int l = 0; l < 4; l++) V[3][l] = V[3][l] * two;
-      for (int l = 0; l < 4; l++) V[2][l] = V[2][l] * two;
-      for (int l = 0; l < 4; l++) V[1][l] = V[1][l] * two; }
-    V[3][2] = V[3][2] + V[0][3];
-    V[2][1] = V[2][1] + V[0][3];
-    V[1][0] = V[1][0] + V[0][3];
-    ds_lq(V[5], m); ds_lq(V[6], m + 16); ds_lq(V[7], m + 32); ds_lq(V[8], m + 48);
-    for (int r = 0; r < 3; r++) {
-        const float x = V[1 + r][0], y = V[1 + r][1], z = V[1 + r][2];
-        for (int l = 0; l < 4; l++) A[l] = V[5][l] * x;
-        for (int l = 0; l < 4; l++) A[l] = A[l] + V[6][l] * y;
-        for (int l = 0; l < 4; l++) V[10 + r][l] = A[l] + V[7][l] * z;
+static __attribute__((noinline)) void ds_quat(uint32_t d, uint32_t m, uint32_t q) {   /* func_00518590 */
+    union { uint32_t u[4]; float f[4]; } w;
+    float r[9];
+    if (!(q & 3)) for (int k = 0; k < 4; k++) w.u[k] = DS_W32(q + 4 * k);
+    else for (int k = 0; k < 16; k++) ((uint8_t *)w.u)[k] = *(volatile uint8_t *)(uintptr_t)(q + k);
+    ds_rot(r, w.f[0], w.f[1], w.f[2], w.f[3]);
+    d &= ~15u; m &= ~15u;
+    DS_IN(d, m)
+    const ds_f *S = DS_P(m); ds_f *D = DS_P(d);
+    for (int l = 0; l < 4; l++) {
+        const float a = S[l], b = S[4 + l], c = S[8 + l], e = S[12 + l];
+        const float r0 = (a * r[0] + b * r[1]) + c * r[2];
+        D[l] = r0; dc_vu0_vf[10][l] = r0;
+        D[4 + l] = (a * r[3] + b * r[4]) + c * r[5];
+        D[8 + l] = (a * r[6] + b * r[7]) + c * r[8];
+        D[12 + l] = e;
     }
-    for (int l = 0; l < 4; l++) V[13][l] = V[8][l] * V[0][3];
-    ds_sq(d, V[10]); ds_sq(d + 16, V[11]); ds_sq(d + 32, V[12]); ds_sq(d + 48, V[13]);
 }
 
 static inline void ds_push(uint32_t s, uint32_t src) {   /* func_0051CD20 */
@@ -173,7 +161,7 @@ uint32_t __wrap_func_0051CD90(uint32_t a0) { ds_pop(a0); return 0; }
 
 /* ds_trans + ds_quat + ds_scale of one node in one pass (the same products and sums in the same order; vf0 = {0,0,0,1},
  * so the sums with its lanes are written out): d = the pushed matrix, s = the parent's (d == s allowed: a column is read
- * before it is written). The VU0 file is not touched: ds_tree says when that shows. */
+ * before it is written). The VU0 file (vf10) is not touched: ds_tree says when that shows. */
 __attribute__((optimize("fp-contract=off")))
 static void ds_node(uint32_t d, uint32_t s, uint32_t trs) {
     const float *T = (const float *)(uintptr_t)trs, *S = (const float *)(uintptr_t)(s & ~15u);
@@ -265,61 +253,10 @@ static void ds_node(uint32_t d, uint32_t s, uint32_t trs) {
     }
 #endif
 }
-/* Matrix4_Multiply (d, a, b) without the VU0 file; d apart from a and b. Two columns of a at a time. */
-__attribute__((optimize("fp-contract=off")))
-void dc_ds_mul(uint32_t d, uint32_t a, uint32_t b) {   /* also dc_particle.c */
-    const float *A = (const float *)(uintptr_t)(a & ~15u), *B = (const float *)(uintptr_t)(b & ~15u);
-    float *D = (float *)(uintptr_t)(d & ~15u);
-#ifdef __sh__
-    uint32_t n = 2, m;
-    __asm__ __volatile__(
-        "1: fmov.s @%[a]+,fr4\n  mov #4,%[m]\n"
-        "   fmov.s @%[a],fr8\n   add #12,%[a]\n"
-        "   fmov.s @%[a]+,fr5\n"
-        "   fmov.s @%[a],fr9\n   add #12,%[a]\n"
-        "   fmov.s @%[a]+,fr6\n"
-        "   fmov.s @%[a],fr10\n  add #12,%[a]\n"
-        "   fmov.s @%[a]+,fr7\n  dt %[n]\n"          /* T is set again by the row loop: kept in n */
-        "   fmov.s @%[a],fr11\n  add #-44,%[a]\n"
-        "2: fmov.s @%[b]+,fr0\n"
-        "   fmov.s @%[b]+,fr2\n"
-        "   fmov fr0,fr1\n       fmul fr4,fr0\n"
-        "   fmov.s @%[b]+,fr12\n fmul fr8,fr1\n"
-        "   fmov fr2,fr3\n       fmul fr5,fr2\n"
-        "   fmov.s @%[b]+,fr14\n fmul fr9,fr3\n"
-        "   fmov fr12,fr13\n     fmul fr6,fr12\n"
-        "   fmov fr14,fr15\n     fadd fr2,fr0\n"
-        "   dt %[m]\n            fadd fr3,fr1\n"
-        "   fmul fr10,fr13\n"
-        "   fadd fr12,fr0\n"
-        "   fmul fr7,fr14\n"
-        "   fadd fr13,fr1\n"
-        "   fmul fr11,fr15\n"
-        "   fadd fr14,fr0\n"
-        "   fadd fr15,fr1\n"
-        "   fmov.s fr0,@%[d]\n   add #4,%[d]\n"
-        "   fmov.s fr1,@%[d]\n"
-        "   bf.s 2b\n             add #12,%[d]\n"
-        "   tst %[n],%[n]\n      add #-64,%[b]\n"
-        "   bf.s 1b\n             add #-56,%[d]\n"
-        : [a] "+r"(A), [b] "+r"(B), [d] "+r"(D), [n] "+r"(n), [m] "=&r"(m) :
-        : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11", "fr12", "fr13", "fr14",
-          "fr15", "t", "memory");
-#else
-    float t[16];
-    for (int j = 0; j < 4; j++)
-        for (int l = 0; l < 4; l++)
-            t[4 * j + l] = ((A[l] * B[4 * j] + A[4 + l] * B[4 * j + 1]) + A[8 + l] * B[4 * j + 2]) + A[12 + l] * B[4 * j + 3];
-    memcpy(D, t, 64);
-#endif
-}
-static inline int ds_apart(uint32_t a, uint32_t b) { return (a & ~15u) - (b & ~15u) + 63u > 126u; }
-
-/* follow: the node walked after n's subtree (-1: none). Each node step writes vf1-vf8, vf10-vf13 and ACC whole, so what
- * one leaves there only shows when no other plain node comes next: at the end of the walk, and at a node handed to
- * func_0051DE70 / func_0051E0E0 (translated code). `keep` = that case: Matrix4_Multiply (its wrap leaves the file as the
- * original) or, for a node without the product, the steps apart. The per-node callees 0x516C70 / 0x5165D0 have no VU0
- * code; 0x518AB0 / 0x51A470 read no register they have not written. */
+/* follow: the node walked after n's subtree (-1: none). What a node leaves in vf10 (row 0 of its last product: rotation or palette)
+ * only shows when no other plain node comes next: at the end of the walk, and at a node handed to func_0051DE70 / func_0051E0E0
+ * (translated code). `keep` = that case: a node without the palette product then takes the steps apart (ds_node leaves no vf10).
+ * The per-node callees 0x516C70 / 0x5165D0 have no VU0 code; 0x518AB0 / 0x51A470 read no register they have not written. */
 static void ds_tree(uint32_t n, int32_t follow) {
     for (;;) {
         const uint32_t nd = DS_W32(NN_NODES) + n * 0x90u, trs = DS_W32(NN_TRS) + n * 0x30u;
@@ -356,8 +293,7 @@ static void ds_tree(uint32_t n, int32_t follow) {
         if (pal != -1) {
             const uint32_t d = DS_W32(NN_PAL) + ((uint32_t)pal << 6), m = nd + 0x30;
             if (DS_W32(nd) & 8) ds_copy(d, top);
-            else if (keep || !ds_apart(d, top) || !ds_apart(d, m)) Matrix4_Multiply(d, top, m);
-            else dc_ds_mul(d, top, m);
+            else Matrix4_Multiply(d, top, m);
         }
         if (DS_W32(NN_CBOBJ)) {
             if (!n && DS_W32(NN_CBARG)) DS_F32(NN_SCALE) = func_00516C70(top);

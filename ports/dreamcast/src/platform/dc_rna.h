@@ -6,5 +6,6 @@
 int dc_rna_rpc(uint32_t fno, const uint32_t *send, uint32_t ssize, uint32_t *recv, uint32_t rsize);
 /* sceSifSetDma descriptors {src, dest, size, attr} x count; returns 1 if any addressed the sound IOP side. */
 int dc_rna_setdma(const uint32_t *desc, uint32_t count);
+int dc_rna_quiet(void);   /* 1: an empty DTX exchange would do nothing */
 void dc_rna_stats(void);
 #endif

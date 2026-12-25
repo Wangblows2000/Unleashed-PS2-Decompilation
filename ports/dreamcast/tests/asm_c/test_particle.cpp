@@ -40,11 +40,6 @@ u32 __real_func_00101890(u32 a, u32 b, u32 c, u32 d) { back++; return func_00101
 u32 __real_func_00101120(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h) { back++; return func_00101120(a, b, c, d, e, f, g, h, 0, 0, 0, 0, 0, 0, 0, 0); }
 u32 NeParticle_Model_vfunc05(u32 a, u32 b, u32 c, u32 d) { return func_000FF6E0(a, b, c, d); }
 u32 __wrap_func_00537B60(u32 a, u32 b) { return func_00537B60(a, b); }
-#ifdef __sh__
-void dc_ds_mul(u32, u32, u32);
-#else
-void dc_ds_mul(u32 d, u32 a, u32 b) { alignas(16) f32 v[32][4], c[4]; memcpy(v, dc_vu0_vf, sizeof v); memcpy(c, dc_vu0_acc, 16); Matrix4_Multiply(d, a, b); memcpy(dc_vu0_vf, v, sizeof v); memcpy(dc_vu0_acc, c, 16); }
-#endif
 #define ST(n) u32 n(u32 a, u32 b) { other++; M32(0x00C17000u + 4 * (other & 63)) = 1; return 0; }
 /* another class' draw, and callees only it reaches */
 ST(func_0051E4E0) ST(func_00536840) ST(func_00526050) ST(func_005265A0) ST(func_005267A0) ST(func_00527EB0) ST(func_00527F50) ST(func_00528130) ST(func_00525660) ST(func_00525EF0) ST(func_00537AE0)

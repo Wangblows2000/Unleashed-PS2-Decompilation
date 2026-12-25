@@ -35,20 +35,33 @@ STATUS = dict(img='0d50362e4181e029d6ad53ccf6877b8166192f624143191df24945fae2aaa
               quiet={0xC8F4}, native={0xA900: (0xAB14, 'n_status_clear();'), 0xB61C: (0xB834, 'n_chan_status();')},
               # the thread's two loops over 48 voices (44 / 48 bytes apart) miss the cache on nearly every voice: the line
               # of a voice ahead comes in meanwhile
-              pref={0xAB1C: 'G_130c8 + R6 + 8972 + 88', 0xABA8: 'G_130c0 + R17 + 20424 + 48'})
+              pref={0xAB1C: 'G_130c8 + R6 + 8972 + 88', 0xABA8: 'G_130c0 + R17 + 20424 + 48'},
+              # the sound thread's walks over 48 voices and 48 slots, 200 times a second: idle entries in a small loop, with every register
+              # left as the last idle turn of the original leaves it. {loop top: (address behind the loop, C at the top; X = that address)}
+              idle={0xAB1C: (0xABA0, '{ u32 p = G_130c8 + R6 + 8972; while (!MB(p)) { __builtin_prefetch((const void *)(uintptr_t)(p + 132)); R4++; R6 += 44; p += 44; '
+                                     'if (R4 >= 0x30u) { R1 = 0x10000u + B; R2 = 0; T = 0; R5 = p - 44 - 8972; goto X; } } }'),
+                    0xABA8: (0xAD04, '{ u32 p = G_130c0 + R17 + 20380; while (MB(p) == 0xffu && !MB(p + 40)) { __builtin_prefetch((const void *)(uintptr_t)(p + 140)); R16++; R17 += 48; p += 48; '
+                                     'if (R16 >= 0x30u) { R1 = 0x10000u + B; R2 = 0; T = 0; R3 = 0xffu; R4 = p - 48 - 20380; goto X; } } }')})
 # 0x698 (key on) with the tone pointer 0: the game plays ids of the class 0x..a9 (sequences) as tones too; no bank has them, the
 # lookup 0x268 returns -1 and leaves the slot as it was, and the key on of a slot that no sound used yet reads the attributes
 # of tone 0 (low IOP RAM on the PS2, a TLB miss here: night 0x4E, id 0x41ca9 in slot 4) before it returns -3 for the unset slot.
 # The guard returns -1: the caller turns either into -2.
 KEYON = 0x698
 NATIVE_C = '''
-/* The sound thread's three clear loops: flag bytes of 256 channels, 48 and 48 state bytes. */
+/* The sound thread's three clear loops: flag bytes of 256 channels, 48 and 48 state bytes. Nearly all are 0 already: only a run with
+ * something to clear is stored to and marked (marking all 35 groups made the copy to the EE compare each of them, 200 times a second). */
 static __attribute__((noinline)) void n_status_clear(void) {
     u8 *s = (u8 *)(uintptr_t)(DLO + 11277u);
-    for (u32 k = 0; k < 256; k += 8, s += 32) { __builtin_prefetch(s + 64); s[0] = 0; s[4] = 0; s[8] = 0; s[12] = 0; s[16] = 0; s[20] = 0; s[24] = 0; s[28] = 0; }
-    s = (u8 *)(uintptr_t)(DLO + 12300u);
-    for (u32 k = 0; k < 0x40; k += 4) *(u32a *)(s + k) = 0;      /* 12316..12363 and 12300..12347: one run of 64 bytes */
-    for (u32 k = 11277u >> 5; k <= 12363u >> 5; k++) iop_dm[k] = 1;
+    for (u32 o = 11277u; o < 11277u + 1024u; o += 32, s += 32) {
+        __builtin_prefetch(s + 64);
+        if (!(s[0] | s[4] | s[8] | s[12] | s[16] | s[20] | s[24] | s[28])) continue;
+        s[0] = 0; s[4] = 0; s[8] = 0; s[12] = 0; s[16] = 0; s[20] = 0; s[24] = 0; s[28] = 0;
+        iop_dm[o >> 5] = 1; iop_dm[(o + 28u) >> 5] = 1;
+    }
+    for (u32 o = 12300u; o < 12364u; o += 4) {                   /* 12316..12363 and 12300..12347: one run of 64 bytes */
+        u32a *w = (u32a *)(uintptr_t)(DLO + o);
+        if (*w) { *w = 0; iop_dm[o >> 5] = 1; }
+    }
 }
 /* The sound thread's channel loop: status bytes +6924 / +6925 + 4 k = bytes +2 / +4 of the 28-byte channel entry k, for
  * the entries in marked groups of the channel table and of the status bytes themselves (cleared by an init call). */
@@ -500,9 +513,15 @@ class Tr:
                     q = Ins(x, s.word(x))
                     if kind(q) in ('br', 'j') and a < (btarget(q) if kind(q) == 'br' else q.tgt) < end: raise SystemExit(f'jump into the native loop at {x:#x}')
                 skip.update(run); out.append(f'L_{a:05x}:;\n    {c}'); continue
+            for top, (end, _) in STATUS['idle'].items():
+                if a == end:
+                    q = Ins(end - 8, s.word(end - 8))
+                    if kind(q) != 'br' or btarget(q) != top: raise SystemExit(f'idle loop {top:#x}: no loop end at {end:#x}')
+                    out.append(f'X_{top:05x}:;')
             if a in L:
                 p = STATUS['pref'].get(a)
                 out.append(f'L_{a:05x}:;' + (f' __builtin_prefetch((const void *)(uintptr_t)({p}));' if p else ''))
+                if a in STATUS['idle']: out.append('    ' + STATUS['idle'][a][1].replace('goto X;', f'goto X_{a:05x};'))
             elif n and body[n - 1] != a - 4 and a != f:
                 # unreachable-by-fallthrough start that is not a branch target cannot happen
                 raise SystemExit(f'orphan block at {a:#x} in {f:#x}')

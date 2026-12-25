@@ -12,7 +12,7 @@ dc_vm_vraw_grow @440
 +__cxa_guard_release
 dc_vu1_prog @7a0
 +aica_ast_hdr
-dc_strip.o:ta_far @840
+dc_strip.o:far_to @840
 +dc_game_stage
 dc_ps2hw.o:dma_chain1 @8e0
 +mmu_enabled
@@ -267,7 +267,7 @@ dc_hw_r32 @19de0
 +aica_ast_set_loop
 __wrap_func_0028A0A0 @19fe0
 +maple_frame_lock
-__wrap_func_00538210 @1a300
+dc_gspacket.o:gp_shut @1a300
 +aica_chan_pos
 gs_pvr.o:pf_3_2_1_0_1_4_0 @1a3e0
 +__wrap_func_0028D5D0
@@ -303,7 +303,7 @@ gs_pvr.o:fast_build @1ff20
 +dbgio_dev_get
 cri_adxlock_dc.o:dc_cri_sj_unlock.part.0 @20040
 +dc_mwPlyFinishSfdFx
-__dreamcast_get_ticks @20160
+__wrap___dreamcast_get_ticks @20160
 +aica_mv_set_db
 gs_pvr.o:rs_move @201c0
 +dc_mwPlyInitSfdFx
@@ -373,7 +373,7 @@ CSDLIB_RCPtrAbs_Construct @25c20
 +dcload_link
 maple_enum_dev @25c60
 +biosfont.o:bfont_lock
-arch_irq_set_handler @25ca0
+dc_dma.o:c2d_irq @25ca0
 +__wrap_func_001EF830
 dc_gamefast.o:sap_minup_1.isra.0 @25d80
 +dcmv_audio_clock_us
@@ -412,7 +412,7 @@ dc_ps2k_ee_cri_unlock @28480
 gs_pvr.o:seg_ensure.isra.0 @285a0
 dbgio_write_str @28d60
 dc_rna_setdma @28e00
-__wrap_func_00537D40 @29820
+dc_gspacket.o:gp_unpack @29820
 +fs_dcload.o:fs_dcload_tell
 iop_mark @29920
 +vmu.o:vmu_block_write_callback
@@ -423,7 +423,6 @@ dc_rpc_pad.o:pad_thread @29a20
 +mouse.o:mouse_periodic
 irq_handle_exception @29e80
 +dc_zr_frames
-dma_transfer @29fe0
 __wrap_func_00681230 @2a140
 dc_ps2k_thread.o:dc_ps2k_nblock_begin.part.0 @2a240
 +wide_ind.o:W_func_0017A780
@@ -445,7 +444,8 @@ dc_strip.o:putp @2d980
 gs_pvr.o:strm_send @2da20
 +__newlib_lock_release_recursive
 gs_pvr.o:gs_prim @2ea00
-asic.o:handler_irq9 @2ea80
+dc_kosfast.o:holly_irq @2ea80
++dc_kosfast.o:run
 +dc_gif_stream
 iop_env.o:ticks_due @2eb00
 +wide_ind.o:W_func_001612C0
@@ -485,7 +485,6 @@ dc_meshcull.o:mc_reset_b @32de0
 dc_gs_pvr_flip @32ee0
 gs_pvr.o:pk_put @33800
 +dc_zr_len
-pvr_dma_transfer @33860
 +dcload_close
 dc_memfast.o:fast_set @33a20
 dc_drawsub.o:ds_scale @33aa0
@@ -533,7 +532,6 @@ __wrap_func_001FF820 @39480
 +fs_dcload.o:fs_dcload_write
 dc_vmem.o:miss @39520
 __wrap_func_005157C0 @3a3e0
-dc_ds_mul @3a6e0
 dc_gs_gif_stream @3a760
 +sndfi_gen.o:dlog_all
 memmove @3a7c0
@@ -754,6 +752,9 @@ bss:dc_vmem.o:reg @30ce0
 bss:dc_vu1n_ivb @31be0
 bss:dc_dma.o:sq_thd @34680
 +bss:dc_dma.o:inited
++bss:dc_dma.o:own_c2d
++bss:dc_kosfast.o:secs
++bss:dc_kosfast.o:reload
 +bss:dc_csddraw.o:z.0
 +bss:dc_csddraw.o:kd.1
 +bss:dc_csddraw.o:k2.2
