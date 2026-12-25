@@ -387,13 +387,10 @@ Older emulator measurements (build-time textures, native leaves, RAM rule, real-
   The 403 tag refusals per frame were the clipper's empty NLOOP 0 polygons, now dropped by the kernel.
 - `GS_PVR_PRIMSW` (dropping the repeated header on a PRIM 4 <-> 5 switch) is removed: vstress counters differed (PT
   entries in phase 3 420 -> 7,164).
-- Build memo (`build_memo.patch`, `GS_PVR_MEMO`, default 1): a PRIM write that changes only the type (bits 0-2), with
-  no `pt_lock`, sets `dirty = 2`. `build_state` then replays the last full build when nothing it reads can differ:
-  same `bs_epoch` (bumped by `view_drop_vram` and `upl_release`), no `pt_lock`, same open scene and the scene's TR / PT
-  flags as at the recorded build. The replay keeps `cur`, takes a new serial (so the header goes into the list as
-  before), counts `dstates` and replays the counter deltas, then `fk_build`. TA words are unchanged. States built
-  under `pt_lock` or sampling a render target are not recorded. Every other register change rebuilds as before.
-  The VS per-begin counters are compiled only with `-DGS_PVR_VUSTATS`.
+- Build memo (`dirty = 2`): replaced on 2026-12-25 by the state table `kt[]` in `gs_pvr.c` (comment above it): 16 states of a cache line each,
+  keyed by all that a state without its texture depends on; a build with a known key adds the texture's words only.
+  `state_make` computes what is new. Host test `tests/pvr/state_eq.py REF.c [steps [controls]]` compares every build with an older `gs_pvr.c`.
+  Code that gives `state_make` another input must put it into the key, or clear `kl` (geo_build, late_tr, cur_new do).
 - `vu_trim.patch` (on top of the memo): strip `gs_pvr_vu_begin` skips the fan batch bookkeeping and inlines
   `vu_zmerge`. The fan end is out of line (`vu_fan_end`), so the strip end saves 3 registers instead of 8 (375 -> 267
   SH-4 instructions).

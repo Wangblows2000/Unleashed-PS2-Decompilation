@@ -262,7 +262,8 @@ static struct {
     int ok, list, textured, stq, decal, fge, tgt, ztest, promoted, rtt;   /* promoted: 2 an opaque state in TR; rtt: samples a render target */
     uint32_t reads;                 /* the screen capture buffer it samples (bit) */
     pvr_poly_hdr_t hdr;
-    uint32_t clip[8]; int clip_en;
+    uint32_t clip[8]; int clip_en;   /* the user clip entry (tiles) */
+    uint32_t cr;                    /* the same in one word, as scn_t.cr; 0: none */
     float scx0, scy0, scx1, scy1;   /* scissor in PVR pixels */
     uint32_t fixalpha; int use_fix, force_a, ctx;   /* ctx: register context (CTXT of PRIM, or of PRMODE) */
     uint32_t late; int late_l;     /* late_tr: header list type + 1 and list of the state while it draws in the translucent list */
@@ -2442,6 +2443,7 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
         memset(cur.clip, 0, sizeof cur.clip);
         cur.clip[0] = PVR_CMD_USERCLIP; cur.clip[4] = tx0; cur.clip[5] = ty0; cur.clip[6] = tx1; cur.clip[7] = ty1;
     }
+    cur.cr = cur.clip_en ? 1u << 31 | cur.clip[4] << 15 | cur.clip[5] << 10 | cur.clip[6] << 5 | cur.clip[7] : 0;
     geo.fr = fr; geo.zb = zb; geo.sc = sc; geo.xy = xy; geo.ok = T->screen != 0;
     return 1;
 }
@@ -2732,22 +2734,38 @@ static inline uint32_t *put_vertex(int l, const pv_t *v) {
     return d;
 }
 #define LIST_ROOM (CLIP_ROOM + 15u)   /* the clip, the header and a small primitive */
-static int list_ready(int clear) {   /* scene segment, room for a small primitive, header of the current state */
+/* the scene, the segment and the room, whatever is missing; the list may be another one after it */
+static __attribute__((noinline)) int list_front(int clear) {
     if (__builtin_expect(strm_done, 0)) late_tr();     /* opaque, but its list has ended: the translucent list */
     const int nw = tg[cur.tgt].open < 0;               /* a new scene: a chunk for its background, one for the state's list */
     if ((nw ? ta_free_chunks() < 2 : !ta_avail(cur.list, LIST_ROOM)) && nscn) pool_short(nw ? 2 * TA_CHUNK : LIST_ROOM, nw);   /* pool short: stream a list / submit the batch, go on */
     if (__builtin_expect(strm_done >> cur.list & 1, 0) && tg[cur.tgt].open == strm && !pass_next()) strm_flush();   /* list ended: new lists, else a new scene */
     if (!seg_ensure(cur.tgt, clear)) return 0;
-    const int l = cur.list;                            /* read last: each of these may cut the scene (seg_ensure: table full), and late_end changes the list and its header then */
+    if (!ta_avail(cur.list, LIST_ROOM - 3)) { ta_ovf++; return 0; }   /* the list is read last: each of these may cut the scene (seg_ensure: table full), and late_end changes the list and its header then */
+    return 1;
+}
+static int list_ready(int clear) {   /* scene segment, room for a small primitive, header of the current state */
+    int l = cur.list;
+    const int k = tg[cur.tgt].open;
+    if (__builtin_expect((k < 0) | (cur_seg < 0) | (strm_done >> l & 1), 0) || seg_scn[cur_seg] != k || ta_room(l) < LIST_ROOM) {   /* else all is there, in the current chunk */
+        if (!list_front(clear)) return 0;
+        l = cur.list;
+    }
     DC_STAT(ta_guard_type(l, cur.hdr.cmd));
-    if (!ta_avail(l, LIST_ROOM - 3)) { ta_ovf++; return 0; }
     if (__builtin_expect(strm_done | rs_n, 0)) strm_order();
-    scn_t *s = &scn[seg_scn[cur_seg]];
+    scn_t *const s = &scn[seg_scn[cur_seg]];
     if (l == TA_TR) s->tr_seen = 1; else if (l == TA_PT) s->pt_seen = 1;
     if (lserial[l] != cur.serial) {
-        clip_to(s, l, cur.clip, cur.clip_en);
-        ta_put32(l, (const uint32_t *)&cur.hdr); ta_less[l] += TA_ENTRY_VRAM;
-        s->reads |= (uint16_t)cur.reads; s->self |= s->src >= 0 && (cur.reads >> s->src & 1);
+        if (cur.clip_en ? (s->cm[l] ^ 2) | (cur.cr ^ s->cr[l]) : s->cm[l] ^ 1) clip_to(s, l, cur.clip, cur.clip_en);
+        uint32_t *d = ta_wp[l];
+        if (d != ta_we[l] || (d = ta_grow(l))) {
+            const uint32_t *h = (const uint32_t *)&cur.hdr;
+            ta_movca(d, h[0]);
+            for (int i = 7; i; i--) { const uint32_t x = *++h; *++d = x; }
+            ta_wp[l] = d + 1; ta_cnt[l]++;
+        } else ta_ovf++;
+        ta_less[l] += TA_ENTRY_VRAM;
+        if (cur.reads) { s->reads |= (uint16_t)cur.reads; s->self |= s->src >= 0 && (cur.reads >> s->src & 1); }
         lserial[l] = cur.serial;
     }
     return 1;
@@ -3538,7 +3556,6 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     VU_FGEN(VB_GATE_NOW(l));
     return 1;
 }
-static uint32_t cur_clip(void);
 /* dc_vu1_ta.h: an ordinary strip run's state, room, drawn area; then its header and constants, straight into dc_strip.c's.  What is not usual (a list has ended, no
  * scene, no room, a depth from Z) is 0: the calls above and below, nothing done but the state, which they find clean */
 #pragma GCC push_options
@@ -3570,7 +3587,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     if (lserial[l] != cur.serial || s->cull != PVR_CULLING_SMALL) {
         scn_t *const sn = &scn[seg_scn[cur_seg]];
         lserial[l] = s->cull != PVR_CULLING_SMALL ? 0 : cur.serial;
-        if (cur.clip_en ? (sn->cm[l] ^ 2) | (cur_clip() ^ sn->cr[l]) : sn->cm[l] ^ 1) { clip_to(sn, l, cur.clip, cur.clip_en); d = ta_wp[l]; }
+        if (cur.clip_en ? (sn->cm[l] ^ 2) | (cur.cr ^ sn->cr[l]) : sn->cm[l] ^ 1) { clip_to(sn, l, cur.clip, cur.clip_en); d = ta_wp[l]; }
         if (d == ta_we[l]) d = ta_grow(l);
         const uint32_t *h = (const uint32_t *)&cur.hdr;
         ta_movca(d, h[0]);
@@ -3640,10 +3657,9 @@ void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other
 }
 void gs_pvr_vu_cull_end(void) { if (dc_vu1_ta_sopen) vu_close(); if (!lserial[cur.list]) strip_end(); gs_pvr_vu_cull(PVR_CULLING_SMALL); }   /* (run_open: a strip under the culling's header is not gone on with) */
 /* dc_vu1_ta.h: two states at once */
-static uint32_t cur_clip(void) { return cur.clip_en ? 1u << 31 | cur.clip[4] << 15 | cur.clip[5] << 10 | cur.clip[6] << 5 | cur.clip[7] : 0; }   /* as clip_to */
 int gs_pvr_vu_mark(dc_vu1_mark_t *const m, const uint32_t a) {
     const int l = cur.list;
-    m->serial = cur.serial; m->cnt = ta_cnt[l]; m->clip = cur_clip(); m->l = l; m->draw = draw_ctr;
+    m->serial = cur.serial; m->cnt = ta_cnt[l]; m->clip = cur.cr; m->l = l; m->draw = draw_ctr;
     return a >= cur.avmin && lserial[l] == cur.serial;
 }
 int gs_pvr_vu_two(dc_vu1_out_t *const o, const dc_vu1_mark_t *const m, dc_vu1_ta_t *const k, const uint32_t a, const uint32_t n) {
@@ -3655,7 +3671,7 @@ int gs_pvr_vu_two(dc_vu1_out_t *const o, const dc_vu1_mark_t *const m, dc_vu1_ta
         o->d = ta_wp[f]; o->dend = ta_we[f]; o->i = m->cnt + ta_room(f);
         return 1;
     }
-    if (m->clip != cur_clip() || ta_cnt[l] != m->cnt + 1) return 0;   /* (just the second one's header came; it moves behind the first one's entries) */
+    if (m->clip != cur.cr || ta_cnt[l] != m->cnt + 1) return 0;   /* (just the second one's header came; it moves behind the first one's entries) */
     const uint32_t e = m->cnt + n + 1;
     o->n = n; o->i = (m->cnt & ~(TA_CHUNK - 1)) + TA_CHUNK;
     o->d = ta_entry(l, m->cnt); o->dend = o->d + 8 * (o->i - m->cnt);
