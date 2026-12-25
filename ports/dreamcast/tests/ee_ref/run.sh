@@ -2,7 +2,7 @@
 # run.sh TEST [RUNS]   host only; needs a tree whose build/game and build/vu0 exist (EE_TREE) and the ELF (EE_ELF)
 # natives    src/game/asm_c natives against the original words, random calls (pointers typed when first used)
 # funcs      translated functions with COP2 code (cop2_funcs.txt and what they call) against the words, VU0 micro programs included
-# calls      FUNC... [-- CALLEE...]: any translated function, its calls and their arguments compared (RUNS=300; see calls.py; NOSALT=1: stubs return pointers only)
+# calls      FUNC... [-- CALLEE...]: any translated function, its calls and their arguments compared (RUNS=300; see calls.py; NOSALT=1: stubs return pointers only; KIM=6: small integers below 6, not 4; BIGF=1: a quarter of the floats up to 3e7)
 # vflive     the same run with other initial VF / ACC: does a function depend on registers it did not write
 # micro      VU0 micro programs: generated C against the interpreter of the pairs (stalls, flags, Q latency)
 # cop2 / fpu every distinct COP2 / FPU word: mips2c's C against the reference; fpu also prints static facts

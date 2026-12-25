@@ -1,7 +1,8 @@
 # calls.py [CHECKED...] -- [CALLEES...]: any function against its words, its calls (target, order, register arguments) included.
 # CHECKED are compared, CALLEES run for real on both sides, every other callee is a stub that returns v0 (pointer, 0, 1) AND f0.
+# A function with a native src/game/asm_c/*_ADDR.cpp is tested as that native (TRANS=1: as the translation).
 # Env: EE_TREE, EE_ELF, MIPS2C (another mips2c.py), MASKS (argmask_eff.txt), KEEP=1 (reuse the objects in the current directory)
-import sys,os,re,subprocess,collections
+import sys,os,re,subprocess,glob
 H=os.path.dirname(os.path.abspath(__file__)); W=os.environ['EE_TREE']; mc=os.environ.get('MIPS2C',W+'/tools/mips2c.py'); MASK=os.environ.get('MASKS',W+'/build/game/argmask_eff.txt'); D=os.getcwd(); r=sys.argv[1:]; k=r.index('--') if '--' in r else len(r)
 aff=[int(x,16) for x in r[:k]]; cal=[int(x,16) for x in r[k+1:]]
 sys.path[:0]=[W+'/tools']
@@ -14,8 +15,14 @@ for a in run:
     n='%08X'%a
     if os.environ.get('KEEP') and os.path.exists(f'{D}/{n}.o'):
         ob.append(n); continue
+    nat=[] if os.environ.get('TRANS') else glob.glob(W+'/src/game/asm_c/*_'+n+'.cpp')
+    if nat:   # locals whose address is handed on must lie below 4 GB
+        s=re.sub(r'(?m)^( +)struct \{(.*)\} w __attr',r'\1static struct {\2} w __attr',open(nat[0]).read()); open(f'{D}/m_{n}.cpp','w').write(s); print(n,'native',os.path.basename(nat[0]))
+        p=subprocess.run(f'nice g++ -ffp-contract=off -O1 -w -fno-pie -fno-strict-aliasing -frounding-math -I{W}/src/game/asm_c -c -o {D}/{n}.o {D}/m_{n}.cpp',shell=True,capture_output=True,text=True)
+        if p.returncode: print(n,p.stderr[:900]); sys.exit(1)
     f='f32' if n in FR or n in os.environ.get('F32','').split() else 'void'
-    if f=='f32' and n not in FR: print(n,'forced f32')
+    if nat: ob.append(n)
+    if nat: stubs|={t for x in range(a,a+size(a),4) if w(x)>>26 in(2,3) for t in [(w(x)&0x3FFFFFF)<<2] if not a<=t<a+size(a) and t not in run}; continue
     open(f'{D}/a_{n}.cpp','w').write(B.asm_text(a,size(a)).replace('asm void func_'+n,'asm '+f+' func_'+n))
     p=subprocess.run([sys.executable,mc,f'{D}/a_{n}.cpp',f'{D}/m_{n}.cpp'],env=dict(os.environ,MIPS2C_TRACE='0',MIPS2C_MASKS=MASK),capture_output=True,text=True)
     if p.returncode: print(n,'mips2c',p.stderr[-300:]); sys.exit(1)
