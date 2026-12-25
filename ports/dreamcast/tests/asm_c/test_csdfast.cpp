@@ -94,7 +94,7 @@ u32 func_00288E60(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, 
 }
 u32 func_0028B990(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32 t2, u32 t3, f32 f12, f32 f13, f32, f32, f32, f32, f32,
                   f32) {
-    if ((int)M32(M32(a2 + 4)) < 2) { M32(a0) = fb(f12); return last_v0; }   /* the original's first branch: the value handed through, v0 untouched */
+    if ((a1 != 1 && a1 != 2) || (int)M32(M32(a2 + 4)) < 2) { M32(a0) = fb(f12); return last_v0; }   /* the original's first two branches: the value handed through, v0 untouched */
     logc(4, a1, M32(a2), M32(a2 + 4), a3, t2, t3, fb(f12), fb(f13), 0);
     M32(a0) = prnd();
     return prnd();

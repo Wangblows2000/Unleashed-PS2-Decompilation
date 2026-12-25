@@ -1177,3 +1177,9 @@ Reads step a pointer behind an empty asm: with constant offsets GCC kept a point
 Same bits, also in the element an impulse goes to (the one before, at the next start) and in vf15 / vf17. Not kept: the other VU0 registers.
 Expected from the instruction counts: 0.5-1 ms left at Arid Sands. The counts are from before the VU0 flag fixes (contact clamp, friction limit): measure again.
 Test: tests/asm_c/test_hksolver.sh (th-hksolver): random schemas of every type incl. extreme values against the translation and its micro program; CALLS=file compares recorded calls.
+| HUD "2.0-2.4 ms" (c18 table) | measured before 7e23cf8a4; that commit's own figure is 1.84 in DR with the GIF side. Of 31 scenes an update 27 leave at once, 4.5 are evaluated, 1.3 of them because their time runs backwards against the last step (`dt * last < 0`), which evaluates all 15 channels of every cast again. Which scenes: open (counters on hw-opb2-dv2 9ca71b1e6) |
+| HUD: `0028B990` called only where it changes the value (channels 1, 2 of text / picture casts) | 183 of its 212 calls an update (DR) gave the value back as it was. About 0.08 ms from its profile (0.066 for 212 calls, and the calls), an ESTIMATE, no run. test_csdfast.sh runs the translated 0028B990 for every call left out |
+
+Next: (1) build hw-opb2, a DR / EGB pair against 2cdfc4890, cuts at 0x2E / 0x4E must be the same; (2) hw-opb2-dv2 9ca71b1e6 (stats build, DR + EGB): "DZ2" = what tz_pass still reads and why, "DZ4" = casts placed / tinted
+again with equal results, "DZ3" = the scenes whose time runs backwards; (3) from DZ3 / DZ4: a scene that alternates between two times is evaluated for nothing or for a reason (up to about 0.6 ms, all evaluation together);
+(4) TR runs read only for their colours, if DZ2 shows many: the writer knows its smallest alpha.
