@@ -1887,6 +1887,10 @@ def main(roots):
     fwd = {a for a, lst in by_addr.items() if lst and 0xD0000 <= a < 0x6FF1E4 and not unit_class(lst[0][0])[0] and ind_forwarder(a)}
     stat_add('register forwarder scan', time.time() - t)
     force_bin |= fwd; print(f'register forwarders: {len(fwd)} decomp units translated from the binary: {" ".join(f"{x:06X}" for x in sorted(fwd))}')
+    # a port replacement (src/game/asm_c) stands for the original by its own proof: the scans above read the decomp unit it replaces
+    # (0x1F9590 / 0x1F9600 / 0x1F9670 kept their translations); only a line in force_bin.txt switches one off
+    listed = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
+    force_bin -= {a for a, lst in by_addr.items() if lst and '/asm_c/' in lst[0][0]} - listed
     bin_fallback = set()   # one-function decomp units that define no entry symbol for their own address
     custom_del = set()     # MW destructors with a class-specific delete (translated from the binary)
     def custom_delete(a):
