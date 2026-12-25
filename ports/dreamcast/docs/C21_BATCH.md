@@ -22,6 +22,7 @@ Delete this file when the batch is through.
 | fd0ff5f6c | block list 0x1159E0 native (hw-hot2; read by a246) | -0.01 all | more than 32 blocks at once |
 | 64dc7eb75 | texture set 0xD9530 native (hw-hot2; read by a246, ac11) | -0.01 to -0.02 all | - |
 | acffd1c6e | Havok nearest points 0x61E8A0, 0x620900, turned ray 0x59FF00 native (hw-coll; read by aee7) | -0.05 to -0.08 TUT, -0.02 to -0.03 DR | - |
+| 728cc4282 | FlushCache no longer empties the operand cache (hw-iopq ea4324a35; read by a666) | -0.1 to -0.2 all | KOS's own drivers; FLYCAST CANNOT SHOW A FAULT: wrong textures, TA garbage or sound noise on the console: this one out first |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
