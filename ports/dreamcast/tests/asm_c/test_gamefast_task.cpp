@@ -48,6 +48,7 @@ static void unlink_node(u32 n) {   /* parent pointer at +0x24 (harness field) */
     if (*pp == n) *pp = M32(n + 0xC);
     M32(n + 0x24) = 0; M16(n + 4) = 0xDEAD;
 }
+static u32 may_word(u32 k); static long nswap;
 static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14,
                 f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) {
     /* the arguments the original sets: the task, 1 for the destructor, f12 for start and update (test_sw: all of them) */
@@ -89,6 +90,8 @@ static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2
         /* an input byte / the enable byte of a later may-update */
         if ((h & 0xF) == 9) *(volatile u8 *)(uintptr_t)(0x00880300u + (h >> 8 & 15)) ^= 1;
         if ((h & 0x3F) == 10 && M32(a0 + 0xC) && M32(M32(a0 + 0xC) + 0xAC)) *(volatile u8 *)(uintptr_t)(M32(a0 + 0xC) + 0xB4) ^= 1;
+        /* an overlay loaded over a vtable: another "may update" in the table of tasks still to come (tables 0-2: the tasks with a switch) */
+        if (in_task && (h & 0x1F) == 11) { const u32 k = h >> 8 & 3; M32(VTB + k * 0x40 + 0x1C) = may_word(k == 3 ? 1 + (h >> 10 & 1) : (h >> 10) % 3); nswap++; }
         return h & 0x200;
     }
     return 0;
@@ -143,6 +146,7 @@ extern "C" u32 __wrap_func_00611EC0(u32, u32, u32, u32, u32, u32, u32, u32, f32,
 extern "C" f32 func_00587280(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern "C" f32 __wrap_func_00587280(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static int noresolve_;   /* the resolves are not traced */
+static u32 may_word(u32 k) { return k == 0 ? LK(func_001F7B00) : k == 1 ? LK(func_000D51A0) : 0x0010001Cu; }
 static int native_; static long ool_yes, ool_sw, ool_flt, tr_yes, tr_sw, tr_flt;
 static u32 n_sw(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) {
     const int on = *(volatile int8_t *)(uintptr_t)(a0 + 0xB4) != 0;
@@ -289,9 +293,9 @@ int test_task(void) {
         }
     }
     no2 = in_task = 0;
-    printf("func_000E48A0: %ld walks (%ld virtual calls), %ld mismatches; may-update calls of the original %ld + %ld, native out of line that had to be in place %ld + %ld\n",
-           runs, calls, bad, tr_yes, tr_sw, oy, os);
-    return bad != 0 || oy || os || tr_yes < 1000 || tr_sw < 1000;
+    printf("func_000E48A0: %ld walks (%ld virtual calls, %ld slots rewritten in both passes), %ld mismatches; may-update calls of the original %ld + %ld, native out of line that had to be in place %ld + %ld\n",
+           runs, calls, nswap, bad, tr_yes, tr_sw, oy, os);
+    return bad != 0 || oy || os || tr_yes < 1000 || tr_sw < 1000 || nswap < 1000;
 }
 
 /* ---- func_001FF1D0 (KeyTable pair test) and func_001EF830 (pair filter): translated originals (FF6F0 index check,

@@ -109,9 +109,10 @@ static inline __attribute__((always_inline)) gf_fn gf_rm(uint32_t a) {
  * outside the link's list. */
 #define GF_IS(word, fn, ps2) ((word) == (uint32_t)(uintptr_t)(fn) || (word) == (ps2))
 extern uint32_t func_001F7B00(GF_ARGS), func_000D51A0(GF_ARGS), func_001F3360(GF_ARGS);
-/* Nearly every task has one of two "may update" functions (~500 of ~790 tasks an update): func_000D51A0 = 1, and func_001F7B00:
- * enable byte +0xB4 clear: 1; else previous (+0xB6) = current (+0xB5) = (an input byte is 1), with a call when that changes. Both are
- * answered in place (kind 1 / 2; the change goes through the function), the kind once per run of tasks with one vtable. The virtual
+/* Nearly every task has one of two "may update" functions (~500 of ~790 tasks an update): func_001F7B00 (kind 1): enable byte +0xB4
+ * clear: 1; else previous (+0xB6) = current (+0xB5) = (an input byte is 1), with a call when that changes; and func_000D51A0 (kind 2) = 1.
+ * Both are answered in place (the change goes through the function). The kind follows from the slot word alone, which is read for every
+ * task: a callback may load an overlay over a vtable (the stage loader is a task), so nothing read from a table is kept over one. The virtual
  * calls get what the original sets: the task, 1 for the destructor, f12; its other argument registers hold leftovers. */
 typedef uint32_t (*gf_task)(uint32_t, uint32_t, float);
 #define GF_TK(o, s) ((gf_task)gf_rm(GF_VT(o, s)))
@@ -133,7 +134,7 @@ static void gf_walk(uint32_t a0, float f12) {
 #define T16(o) (*(const uint16_t *)(uintptr_t)(s1 + (o)))
 #define T32(o) (*(const uint32_t *)(uintptr_t)(s1 + (o)))
     const uint32_t s0 = GF_W16(GF_W32(TASK_MAIN) + 0x20);
-    uint32_t vt_was = 0, kind = 0;
+    uint32_t jt_was = 0, kind = 0;
     GF_W32(TASK_DEPTH) = GF_W32(TASK_DEPTH) + 1;
     for (uint32_t s1, s2 = GF_W32(a0 + 0x14); s2;) {
         s1 = s2;
@@ -148,10 +149,9 @@ static void gf_walk(uint32_t a0, float f12) {
         }
         if (__builtin_expect(fl & 0x1F, 0)) { gf_walk_state(s1, fl, s0, f12); continue; }
         if (!s0 || !(T16(0x1A) & s0)) {
-            const uint32_t vt = T32(0x1C);
-            if (vt != vt_was) {
-                const uint32_t jt = GF_W32(vt + 0x1C);
-                vt_was = vt;
+            const uint32_t jt = GF_VT(s1, 0x1C);
+            if (jt != jt_was) {
+                jt_was = jt;
                 kind = GF_IS(jt, func_001F7B00, 0x001F7B00u) ? 1 : GF_IS(jt, func_000D51A0, 0x000D51A0u) ? 2 : 0;
             }
             __builtin_prefetch((const void *)(uintptr_t)(s2 + 0xB4));
