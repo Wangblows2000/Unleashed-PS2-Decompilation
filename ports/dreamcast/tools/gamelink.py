@@ -131,7 +131,10 @@ FLAGS = ['-c', '-Os', '-ffp-contract=off', '-fno-exceptions', '-fno-rtti', '-fno
 # -fno-caller-saves -fira-loop-pressure (B55-G): translated functions keep many MIPS registers live across calls; with
 # caller-saves IRA parks them in call-clobbered registers and saves / restores them around every call (r15 traffic).
 # 150 translated units: .text -1.1%, fewer r15 operands (build-xlate/REVIEW.md Round 4). Code generation only.
-M2C_FLAGS = ['-fno-math-errno', '-mno-ieee', '-fno-caller-saves', '-fira-loop-pressure']
+# -frename-registers: the last scheduling pass finds more pairs for the two pipes when neighbours do not reuse one register. 120 hot
+# units, blocks weighted by the t18 traces: -2.0 % issue + latency cycles, .text -0.4 %. Code generation only. It changes the flow
+# graph of one unit in eight (fewer merged tails): src/mem/blocks.txt has to be written from a build that has it.
+M2C_FLAGS = ['-fno-math-errno', '-mno-ieee', '-fno-caller-saves', '-fira-loop-pressure', '-frename-registers']
 # raw 64-bit types in decomp sources -> the 8-byte-aligned typedefs (struct layout = MW PS2 EABI; see COMMON_WRAP)
 W64 = ((re.compile(r'\bunsigned\s+long\s+long(?:\s+int)?\b'), 'u64'), (re.compile(r'\b(?:signed\s+)?long\s+long(?:\s+int)?\b'), 's64'),
        (re.compile(r'\b(?<!long )double\b'), 'f64'))
