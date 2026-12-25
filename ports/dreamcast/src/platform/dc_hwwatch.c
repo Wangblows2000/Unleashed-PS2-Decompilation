@@ -128,7 +128,7 @@ extern uint32_t dc_vm_phys(uint32_t va, uint32_t *run) __attribute__((weak));
 /* KOS wait primitives and the port's genwait wrapper: their frames say nothing about the caller (sizes from the
  * release link, rounded up; sem_wait / mutex_lock / cond_wait are inline wrappers of the timed forms) */
 static const struct { const void *f; uint32_t n; } skipf[] = {
-    { (const void *)__real_genwait_wait, 0x1E0 }, { (const void *)__wrap_genwait_wait, 0x70 },
+    { (const void *)__real_genwait_wait, 0x1E0 }, { (const void *)__wrap_genwait_wait, 0xD0 },
     { (const void *)sem_wait_timed, 0xD0 }, { (const void *)cond_wait_timed, 0x100 }, { (const void *)cond_wait, 0x10 },
     { (const void *)mutex_lock_timed, 0x290 }, { (const void *)thd_sleep, 0x80 } };
 static int skip_pc(uint32_t a) {
