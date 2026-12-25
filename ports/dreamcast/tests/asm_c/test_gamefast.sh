@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 006093C0 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0 005F3840 005CABB0 005D46C0 0054CCD0 0054F7E0 0054F760 0054F8E0 00636AB0; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 006093C0 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0 005F3840 005CABB0 005D46C0 0054CCD0 0054F7E0 0054F760 0054F8E0 00636AB0 005F37A0 00587470; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -40,7 +40,7 @@ s/S32(node + 0x140) = S32(node + 0x140) | 1;/S32(node + 0x140) = 1;/
 EOS
 sed -f $T/csd.sed src/platform/dc_gamefast.c > $T/exact.c
 [ "$(diff src/platform/dc_gamefast.c $T/exact.c | grep -c '^>')" = 4 ] || { echo "test_gamefast: the CSD rule is no longer where csd.sed takes it out"; exit 1; }
-echo 'uint32_t dc_px_on; void dc_px_moved(uint32_t a, uint32_t b, uint32_t c) {} void dc_px_tie(uint32_t a, const uint32_t *b) {} void dc_px_ray(uint32_t a, uint32_t b, uint32_t c) {}' >> $T/exact.c   # no noted proxy moves (test_proxy.sh)
+echo 'uint32_t dc_px_on; void dc_px_moved(uint32_t a, uint32_t b, uint32_t c) {} void dc_px_tie(uint32_t a, const uint32_t *b) {} void dc_px_ray(uint32_t a, uint32_t b, uint32_t c) {} void dc_px_see(uint32_t a, uint32_t b) {} uint32_t __real_func_001F2890(GF_ARGS) { return 0; } uint32_t func_00592350(GF_ARGS) { return 0; }' >> $T/exact.c   # no noted proxy moves (test_proxy.sh), no game ray box (0x1F2890)
 cat tests/asm_c/mat4_ref.c >> $T/exact.c   # Matrix4_Multiply in C, the reference of tests/mem/mat4_eq.c
 $CXX -o $T/t $H $T/exact.c
 $T/t

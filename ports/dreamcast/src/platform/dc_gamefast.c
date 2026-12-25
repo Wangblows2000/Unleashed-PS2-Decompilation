@@ -1357,6 +1357,18 @@ static inline void gf_rc_point(uint32_t d, uint32_t p, uint32_t t) {
     }
     S32(d + 0xC) = 0;
 }
+/* the shape's ray cast: both points into the shape's space, then shape vtable +0x18 */
+static inline __attribute__((always_inline)) void gf_rc_cast(uint32_t a0, uint32_t c, uint32_t in, uint32_t o, uint32_t t0, uint32_t t1, uint32_t t2,
+                                                             uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19) {
+    uint32_t frame[4] = { 0, 0, 0, 0 };
+    const uint32_t shape = S32(c), t = S32(c + 8);
+    gf_rc_point(a0 + 0x20, S32(a0 + 4), t);
+    gf_rc_point(a0 + 0x30, in + 0x10, t);
+    S32(a0 + 0x40) = S32(in + 0x24);
+    const uint32_t js = S32(S32(shape) + 0x18);
+    dc_mips_argsp = (uint32_t)(uintptr_t)frame;
+    gf_ic(&gf_ic_rc, js)(shape, a0 + 0x20, c, o, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
 __attribute__((optimize("fp-contract=off")))
 float __wrap_func_00587280(GF_ARGS) {
     const uint32_t c = a1 + (uint32_t)(int32_t)S8(a1 + 5), shape = S32(c);
@@ -1373,15 +1385,7 @@ float __wrap_func_00587280(GF_ARGS) {
                                                                   f15, f16, f17, f18, f19);
             hit = (int8_t)gf_rc_ret[0];
         }
-        if (hit) {
-            const uint32_t t = S32(c + 8);
-            gf_rc_point(a0 + 0x20, S32(a0 + 4), t);
-            gf_rc_point(a0 + 0x30, in + 0x10, t);
-            S32(a0 + 0x40) = S32(in + 0x24);
-            const uint32_t js = S32(S32(shape) + 0x18);
-            dc_mips_argsp = (uint32_t)(uintptr_t)frame;
-            gf_ic(&gf_ic_rc, js)(shape, a0 + 0x20, c, o, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
-        }
+        if (hit) gf_rc_cast(a0, c, in, o, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
     }
     return F32M(o + 4);
 }
@@ -1400,9 +1404,12 @@ float __wrap_func_00587280(GF_ARGS) {
  * calling the collector for objects whose byte reaches 0x70+ (object 0 = the list end: that axis stops at t 2.0),
  * keeping the smaller fraction; between rays each byte's high nibble is reset from its low one (here: only the bytes
  * the ray toggled). The arrays are popped back to the frame allocator
- * (vtable +0x20 when a block empties). Same loads / stores / calls in the same order as the translation, float
- * operations as its plain C (fp-contract off, EE division); a3 / t0-t3 at the collector calls (loop temporaries and
- * frame addresses there) are passed as 0: a collector reads (collector, handle, ray). v0: the last allocator call's. */
+ * (vtable +0x20 when a block empties). Same calls in the same order as the translation, float operations as its plain
+ * C (fp-contract off, EE division); a3 / t0-t3 / f12-f19 at the collector calls are passed as 0: a collector reads
+ * (collector, handle, ray). v0: the last allocator call's.
+ * With the game's own collector (0x587280) and filter (0x1F3360) the collector's work is done here (sw_cand): the ray's
+ * layer row is looked up once a ray, a candidate the filter refuses costs one key-table line and no call. The walk
+ * keeps its three times and endpoints in registers; a crossed endpoint is undone by the same toggle. */
 /* cache line prefetch kept in program order (SH-4: among the step's other memory accesses, not before them) */
 #if defined(__sh__)
 #define GF_PREF(a) __asm__ volatile("pref @%0" : : "r"((uintptr_t)(a)) : "memory")
@@ -1431,12 +1438,11 @@ static void gf_sw_free(uint32_t p, uint32_t *v0) {   /* frame allocator pop (vta
     dc_mips_argsp = (uint32_t)(uintptr_t)frame;
     *v0 = ((gf_fn)mips_resolve_w(S32(S32(a) + 0x20), 0, 0, 0))(a, p, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
-static inline float gf_sw_call(uint32_t col, uint32_t h, uint32_t ray, uint32_t a3, float f12, float f13, float f14, float f15,
-                               float f16, float f17, float f18, float f19) {
+static float gf_sw_call(uint32_t col, uint32_t h, uint32_t ray) {
     uint32_t frame[4] = { 0, 0, 0, 0 };
     dc_mips_argsp = (uint32_t)(uintptr_t)frame;
     const uint32_t jt = S32(S32(col) + 0xC);
-    return ((gf_fn_f)gf_ic_w(&gf_ic_swc, jt, (uint32_t)((int32_t)h >> 31)))(col, h, ray, a3, 0, 0, 0, 0, f12, f13, f14, f15, f16, f17, f18, f19);
+    return ((gf_fn_f)gf_ic_w(&gf_ic_swc, jt, (uint32_t)((int32_t)h >> 31)))(col, h, ray, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 /* the next byte word at or after s0 (below end) with a byte that may be 0x77: (w + 0x01010101) & 0x08080808, as the
  * original's scan; its own function so the scan runs in registers */
@@ -1453,27 +1459,113 @@ static __attribute__((noinline)) uint32_t gf_sw_next(uint32_t s0, const uint32_t
  * PX_EDIT: the rest of the broadphase's vtable and its constructor). */
 #define SW_KEEP 2048
 uint32_t dc_sw_key;
-static struct { uint32_t n, d, busy, q[3], ep[3]; } sw_last;
+#define SW_IN 40   /* objects that hold the start point, in id order (more: nin = ~0 and the bytes are scanned) */
+static struct { uint32_t n, d, busy, q[3], ep[3], nin; uint16_t in[SW_IN]; } sw_last;
 static uint32_t sw_box;   /* func_001F2890's box for these lists: 0 none, 1 there, 2 not to be had */
 static uint8_t sw_bytes[SW_KEEP] __attribute__((aligned(32)));
+typedef float __attribute__((may_alias)) sw_f32;
+#define SWF(a) (*(sw_f32 *)(uintptr_t)(a))
+uint32_t func_00587280(GF_ARGS);
+/* one ray's candidates: o = the ray's result, d / n / p = the key table and the row of the ray's layer (p 0: another
+ * collector or filter, called as it is; p 1: the layer that hits nothing) */
+typedef struct { uint32_t col, ray, o, in, d, n, p; } sw_cand_t;
+static void sw_cand_set(sw_cand_t *s, uint32_t col, uint32_t r) {
+    s->col = col; s->ray = r; s->p = 0;
+    const uint32_t jc = S32(S32(col) + 0xC);
+    if (!GF_IS(jc, func_00587280, 0x00587280u)) return;
+    const uint32_t flt = S32(col + 8);
+    if (!flt) return;
+    const uint32_t jf = S32(S32(flt) + 0xC);
+    if (!GF_IS(jf, func_001F3360, 0x001F3360u)) return;
+    const uint32_t t = GF_U32(KT_TABLE);
+    s->in = S32(col + 4) + r * 48; s->o = S32(col + 0xC) + S32(col + 0x10) * r;
+    s->n = GF_U32(t + 4); s->d = GF_U32(t + 8);
+    const uint32_t lay = S32(s->in + 0x24);
+    s->p = lay == 1 ? 1 : lay < s->n ? s->d + (lay << 5) : 0;
+}
+/* 0x587280 with 0x1EF830 in place: the fraction after candidate h */
+__attribute__((optimize("fp-contract=off")))
+static __attribute__((noinline)) float sw_cand(const sw_cand_t *s, uint32_t h) {
+    if (s->p) {
+        const uint32_t c = h + (uint32_t)(int32_t)S8(h + 5);
+        if (!S32(c) || s->p == 1) return SWF(s->o + 4);
+        const uint32_t b = S32(c + 0x1C);
+        if (b == 1) return SWF(s->o + 4);
+        if (b < s->n) {
+            const uint32_t *p = (const uint32_t *)(uintptr_t)s->p, *q = (const uint32_t *)(uintptr_t)(s->d + (b << 5));
+            if ((p[4] & q[0]) | (p[5] & q[1]) | (p[6] & q[2]) | (p[7] & q[3]) | (q[4] & p[0]) | (q[5] & p[1]) | (q[6] & p[2]) | (q[7] & p[3]))
+                gf_rc_cast(s->col, c, s->in, s->o, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            return F32M(s->o + 4);
+        }
+    }
+    return gf_sw_call(s->col, h, s->ray);
+}
+/* object h holds the start point: a candidate of every ray */
+static __attribute__((noinline)) void sw_inside(sw_cand_t *s, uint32_t h, uint32_t col, uint32_t cstride, uint32_t fr, uint32_t nr) {
+    if (h & 1) return;
+    for (uint32_t r = 0; r < nr; r++, col += cstride) {
+        if (s->col != col || s->ray != r) sw_cand_set(s, col, r);
+        const float f = sw_cand(s, h), o = SWF(fr + 4 * r);
+        SWF(fr + 4 * r) = o < f ? o : f;
+    }
+}
+/* object id now holds the start point (in) or no longer does */
+static __attribute__((noinline)) void sw_in_set(uint32_t id, uint32_t in) {
+    uint32_t n = sw_last.nin, i = 0;
+    uint16_t *l = sw_last.in;
+    if (n > SW_IN) return;
+    while (i < n && l[i] < id) i++;
+    if (in) {
+        if (n == SW_IN) { sw_last.nin = ~0u; return; }
+        for (uint32_t k = n; k > i; k--) l[k] = l[k - 1];
+        l[i] = (uint16_t)id; sw_last.nin = n + 1;
+    } else {
+        for (n--; i < n; i++) l[i] = l[i + 1];
+        sw_last.nin = n;
+    }
+}
+static inline __attribute__((always_inline)) void sw_mark(uint32_t bytes, uint32_t id, uint32_t mb) {
+    const uint32_t v = U8M(bytes + id) ^ mb;
+    U8M(bytes + id) = (uint8_t)v;
+    if ((v | mb) == 0x77) sw_in_set(id, v & mb);   /* the other two axes hold it */
+}
+/* the walk's step on axis A: the endpoints of one key, then the time of the next key */
+#define SW_AXIS(A) { \
+        const uint32_t sa = (uint32_t)stp[A]; \
+        for (;;) { \
+            const uint32_t w = S32(e##A), id = w >> 16, v = U8M(bytes + id) ^ (0x10u << A); \
+            U8M(bytes + id) = (uint8_t)v; \
+            if (__builtin_expect(v >= 112, 0)) { \
+                if (!id) { t##A = 2.0f; break; }   /* the list's end */ \
+                const uint32_t h = S32(objs + (id << 4) + 0xC); \
+                if (!(h & 1)) { const float f = sw_cand(&cd, h); if (!(f20 < f)) f20 = f; } \
+            } \
+            e##A += sa; \
+            const uint32_t x = S32(e##A); \
+            if ((x ^ w) & 0xFFFFu) { const float g = (float)(int32_t)(x & 0xFFFFu) * step[A]; t##A = g - off[A]; break; } \
+        } \
+        continue; }
 __attribute__((optimize("fp-contract=off")))
 uint32_t __wrap_func_00611EC0(GF_ARGS) {
-    const uint32_t sw = a0, in = a1, cstride = a3;
-    uint32_t col = a2, v0 = 0;
-    float q[4];
+    const uint32_t sw = a0, in = a1, cstride = a3, nr = S32(in + 0x10), objs = S32(sw + 0xA0);
+    uint32_t col = a2, v0 = 0, qi[3];
+    (void)t0; (void)t1; (void)t2; (void)t3; (void)f12; (void)f13; (void)f14; (void)f15; (void)f16; (void)f17; (void)f18; (void)f19;
     if (dc_px_on) dc_px_ray(a0, a1, a2);
-    for (int k = 0; k < 4; k++) q[k] = F32M(in + 4 * k) + F32M(sw + 0x40 + 4 * k);
-    for (int k = 0; k < 4; k++) q[k] = q[k] * F32M(sw + 0x60 + 4 * k);
-    for (int k = 0; k < 4; k++) { const float c = F32M(0x007792A0u + 4 * k); q[k] = q[k] < c ? q[k] : c; }
-    for (int k = 0; k < 4; k++) { const float c = F32M(0x00826F00u + 4 * k); if (q[k] <= c) q[k] = c; }
-    for (int k = 0; k < 4; k++) q[k] = q[k] + F32M(0x00826ED0u + 4 * k);
-    uint32_t qi[4];
-    for (int k = 0; k < 4; k++) qi[k] = (gf_fbits(q[k]) >> 7) & 0xFFFFu;
+    if (dc_sw_key == sw) for (uint32_t k = 0; k < 3; k++) GF_PREF(sw_last.ep[k]);
+    for (uint32_t k = 0; k < 12; k += 4) {
+        float q = SWF(in + k) + SWF(sw + 0x40 + k);
+        q = q * SWF(sw + 0x60 + k);
+        const float hi = SWF(0x007792A0u + k), lo = SWF(0x00826F00u + k);
+        if (!(q < hi)) q = hi;
+        if (q <= lo) q = lo;
+        q = q + SWF(0x00826ED0u + k);
+        qi[k >> 2] = (gf_fbits(q) >> 7) & 0xFFFFu;
+    }
     /* object bytes */
     const uint32_t nobj = S32(sw + 0xA4), mem = gf_sw_alloc((nobj + 0x20) & ~0xFu, &v0);
     uint32_t ax = S32(in + 0x1C);
     const uint32_t keep = !ax && !sw_last.busy && nobj <= SW_KEEP - 0x20;   /* (busy: a cast out of a collector) */
-    const uint32_t bytes = keep ? (uint32_t)(uintptr_t)sw_bytes : mem;
+    const uint32_t bytes = keep ? (uint32_t)(uintptr_t)sw_bytes : mem, end = bytes + (nobj & ~3u) + 4;
     if (!ax) ax = sw + 0xAC;
     uint32_t ep[3];
     if (keep && dc_sw_key == sw && sw_last.n == nobj && sw_last.d == S32(ax)) {
@@ -1481,9 +1573,9 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
             const uint32_t qv = qi[k], oq = sw_last.q[k];
             uint32_t e = sw_last.ep[k];
             if (qv > oq) {
-                for (uint32_t w; !(qv < ((w = S32(e)) & 0xFFFFu)); e += 4) U8M(bytes + (w >> 16)) ^= (uint8_t)mb;
+                for (uint32_t w; !(qv < ((w = S32(e)) & 0xFFFFu)); e += 4) sw_mark(bytes, w >> 16, mb);
             } else if (qv < oq) {
-                for (uint32_t w; qv < ((w = S32(e - 4)) & 0xFFFFu); e -= 4) U8M(bytes + (w >> 16)) ^= (uint8_t)mb;
+                for (uint32_t w; qv < ((w = S32(e - 4)) & 0xFFFFu); e -= 4) sw_mark(bytes, w >> 16, mb);
             }
             ep[k] = e;
         }
@@ -1525,100 +1617,115 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
         }
         ep[k] = t1;
     }
+        if (keep) {
+            uint32_t n = 0;
+            for (uint32_t s0 = gf_sw_next(bytes, end); s0 < end && n <= SW_IN; s0 = gf_sw_next(s0 + 4, end))
+                for (uint32_t j = 0; j < 4; j++) if (U8M(s0 + j) == 0x77) { if (n < SW_IN) sw_last.in[n] = (uint16_t)(s0 + j - bytes); n++; }
+            sw_last.nin = n <= SW_IN ? n : ~0u;
+        }
     }
     if (keep) {
         dc_sw_key = sw; sw_last.n = nobj; sw_last.d = S32(sw + 0xAC); sw_last.busy = 1;
         for (uint32_t k = 0; k < 3; k++) { sw_last.q[k] = qi[k]; sw_last.ep[k] = ep[k]; }
     }
     /* per-ray fractions */
-    const uint32_t fr = gf_sw_alloc(((S32(in + 0x10) << 2) + 0x10) & ~0xFu, &v0);
-    for (int32_t r = 0; r < (int32_t)S32(in + 0x10); r++) S32(fr + 4 * r) = 0x3F800000u;
-    /* objects overlapping the from point: every byte word below end with a candidate byte (the original's
-     * three-words-a-step skip reads ahead without a side effect, so it visits the same words in the same order) */
-    {
-        const uint32_t s6b = S32(sw + 0xA0);
-        const uint32_t end = bytes + (S32(sw + 0xA4) & ~3u) + 4;
-        for (uint32_t s0 = gf_sw_next(bytes, end); s0 < end; s0 = gf_sw_next(s0 + 4, end)) {
-            const uint32_t s6 = s6b + ((s0 - bytes) << 4);
-            for (uint32_t j = 0; j < 4; j++) {
-                if (U8M(s0 + j) != 0x77 || (S32(s6 + 0xC + 16 * j) & 1)) continue;
-                uint32_t c = col;
-                for (int32_t r = 0; r < (int32_t)S32(in + 0x10); r++, c += cstride) {
-                    const float f = gf_sw_call(c, S32(s6 + 0xC + 16 * j), (uint32_t)r, fr, f12, f13, f14, f15, f16, f17, f18, f19);
-                    const float o = F32M(fr + 4 * r);
-                    F32M(fr + 4 * r) = o < f ? o : f;
-                }
-            }
-        }
+    const uint32_t fr = gf_sw_alloc(((nr << 2) + 0x10) & ~0xFu, &v0);
+    const uint32_t nc = (int32_t)nr > 0 ? nr : 0;
+    for (uint32_t r = 0; r < nc; r++) S32(fr + 4 * r) = 0x3F800000u;
+    /* objects that hold the start point, in id order */
+    sw_cand_t cd;
+    cd.col = 0; cd.ray = 0;
+    if (keep && sw_last.nin <= SW_IN) {
+        for (uint32_t i = 0; i < sw_last.nin; i++) sw_inside(&cd, S32(objs + ((uint32_t)sw_last.in[i] << 4) + 0xC), col, cstride, fr, nc);
+    } else {
+        for (uint32_t s0 = gf_sw_next(bytes, end); s0 < end; s0 = gf_sw_next(s0 + 4, end))
+            for (uint32_t j = 0; j < 4; j++)
+                if (U8M(s0 + j) == 0x77) sw_inside(&cd, S32(objs + ((s0 + j - bytes) << 4) + 0xC), col, cstride, fr, nc);
     }
     U8M(bytes) = 0x88;
-    for (int32_t r = 0; r < (int32_t)S32(in + 0x10); r++, col += cstride) {
-        float f20 = F32M(fr + 4 * r);
-        uint32_t cur[3] = { ep[0], ep[1], ep[2] }, from[3];
+    for (uint32_t r = 0; r < nc; r++, col += cstride) {
+        float f20 = SWF(fr + 4 * r);
+        uint32_t cur[3] = { ep[0], ep[1], ep[2] };
         int32_t stp[3] = { 0, 0, 0 };
+        float step[3], off[3], tn[3];
         U8M(bytes) = 0x88;
-        float step[3], off[3], tn[3], to[4], dir[4];
-        const uint32_t tp = (S32(in + 0x14) + S32(in + 0x18) * (uint32_t)r) & ~15u;
-        for (int k = 0; k < 4; k++) memcpy(&to[k], (const void *)(uintptr_t)(tp + 4 * k), 4);
-        for (int k = 0; k < 4; k++) dir[k] = to[k] - F32M(in + 4 * k);
-        for (int k = 0; k < 3; k++) {
-            const float sc = F32M(sw + 0x60 + 4 * k), of = F32M(sw + 0x40 + 4 * k);
-            const float f8 = sc * dir[k], tf = to[k] + of, ff = F32M(in + 4 * k) + of;
-            const float sf = sc * ff, st = sc * tf, eps = 0x1p-23f;
-            const float ad = __builtin_fabsf(f8);
-            if (ad < eps * sf || ad < eps * st) { memset(&step[k], 0, 4); { const uint32_t u = 0xC0000000u; memcpy(&off[k], &u, 4); } continue; }
-            stp[k] = 4;
-            const float inv = gf_ee_divf(1.0f, f8);
-            if (f8 < 0.0f) { stp[k] = -4; cur[k] -= 4; }
-            step[k] = inv;
-            off[k] = (sf - F32M(sw + 0xDC)) * inv;
-        }
-        for (int k = 0; k < 3; k++) { from[k] = cur[k]; tn[k] = (float)(int32_t)S16(cur[k]) * step[k] - off[k]; }
-        for (;;) {
-            const float t2 = tn[2], t1 = tn[1], t0 = tn[0];
-            float m12 = t1 < t2 ? t1 : t2, mn = t0 < t1 ? t0 : t1;
-            if (!(mn < m12)) mn = m12;
-            const float f4 = (t0 - t2 < 0.0f) ? 0.0f : 2.0f;
-            float f3 = (t1 - t2 < 0.0f) ? 1.0f : 2.0f;
-            if (t0 - t1 < 0.0f) f3 = f4;
-            const int a = (int32_t)f3;
-            if (!(mn <= f20)) break;
-            const uint32_t mask = (1u << (a + 4)) & 0xFF;
-            /* the crossed endpoints of axis a while their key repeats: the endpoint pointer in a register (stored back
-             * at the exit), the endpoint read as one word; after a collector call its key is read again */
-            uint32_t e = cur[a];
-            const uint32_t sa = (uint32_t)stp[a];
-            for (;;) {
-                const uint32_t w = S32(e), id = w >> 16, b = bytes + id;
-                const uint32_t v = (uint8_t)(U8M(b) ^ mask);
-                U8M(b) = (uint8_t)v;
-                uint32_t old = w & 0xFFFFu;
-                if (!((int32_t)v < 112)) {
-                    if (!id) { cur[a] = e; const uint32_t u = 0x40000000u; memcpy(&tn[a], &u, 4); goto next; }
-                    const uint32_t h = S32(S32(sw + 0xA0) + (id << 4) + 0xC);
-                    if (!(h & 1)) {
-                        const float f = gf_sw_call(col, h, (uint32_t)r, 0, f12, f13, f14, f15, f16, f17, f18, f19);
-                        if (!(f20 < f)) f20 = f;
-                        old = S16(e);
-                    }
-                }
-                e += sa;
-                if (old != S16(e)) break;
+        if (cd.col != col || cd.ray != r) sw_cand_set(&cd, col, r);
+        const uint32_t tp = (S32(in + 0x14) + S32(in + 0x18) * r) & ~15u;
+        for (uint32_t k = 0; k < 3; k++) {
+            const float to = SWF(tp + 4 * k), from = SWF(in + 4 * k), sc = SWF(sw + 0x60 + 4 * k), of = SWF(sw + 0x40 + 4 * k);
+            const float dir = to - from, f8 = sc * dir, tf = to + of, ff = from + of;
+            const float sf = sc * ff, st = sc * tf, eps = 0x1p-23f, ad = __builtin_fabsf(f8);
+            if (ad < eps * sf || ad < eps * st) { step[k] = 0.0f; off[k] = -2.0f; }
+            else {
+                const float inv = gf_ee_divf(1.0f, f8);
+                stp[k] = 4;
+                if (f8 < 0.0f) { stp[k] = -4; cur[k] -= 4; }
+                step[k] = inv;
+                off[k] = (sf - SWF(sw + 0xDC)) * inv;
             }
-            cur[a] = e;
-            tn[a] = (float)(int32_t)S16(e) * step[a] - off[a];
-        next:;
+            const float g = (float)(int32_t)S16(cur[k]) * step[k];
+            tn[k] = g - off[k];
         }
-        /* the crossed objects' high nibbles from the low ones, for the next ray or cast (the original: all bytes, for
-         * the next ray only); an axis ends at object 0, whose byte is set before each ray */
-        if (keep || r < (int32_t)S32(in + 0x10) - 1)
-            for (int k = 0; k < 3; k++)
-                for (uint32_t e = from[k]; e != cur[k]; e += (uint32_t)stp[k]) { const uint32_t b = bytes + S16(e + 2); U8M(b) = (uint8_t)((U8M(b) & 15u) * 0x11u); }
+        {
+            uint32_t e0 = cur[0], e1 = cur[1], e2 = cur[2];
+            float t0 = tn[0], t1 = tn[1], t2 = tn[2];
+            for (;;) {   /* the nearest key of the three lists, up to the nearest hit */
+                if (t0 - t1 < 0.0f) {
+                    if (t0 - t2 < 0.0f) { if (!(t0 <= f20)) break; SW_AXIS(0) }
+                } else if (t1 - t2 < 0.0f) { if (!(t1 <= f20)) break; SW_AXIS(1) }
+                if (!(t2 <= f20)) break;
+                SW_AXIS(2)
+            }
+            /* the crossed objects' marks back, for the next ray or cast; an axis ends at object 0, whose byte is set
+             * before each ray */
+            if (keep || r + 1 < nc) {
+                for (uint32_t e = cur[0]; e != e0; e += (uint32_t)stp[0]) U8M(bytes + S16(e + 2)) ^= 0x10u;
+                for (uint32_t e = cur[1]; e != e1; e += (uint32_t)stp[1]) U8M(bytes + S16(e + 2)) ^= 0x20u;
+                for (uint32_t e = cur[2]; e != e2; e += (uint32_t)stp[2]) U8M(bytes + S16(e + 2)) ^= 0x40u;
+            }
+        }
     }
     if (keep) sw_last.busy = 0;
     gf_sw_free(fr, &v0);
     gf_sw_free(mem, &v0);
     return v0;
+}
+
+/* func_00587470 (caster, broadphase, ray, filter, axis lists, results): hkpWorldRayCaster::castRay, and func_005F37A0
+ * (world, ray, results): hkpWorld::castRay, the caster on the stack (bin2asm units). The debug timer entries (0x872F68,
+ * never with room) are left out; the sweep's cast (broadphase vtable +0x5C) is called directly when it is 0x611EC0. */
+uint32_t func_00611EC0(GF_ARGS);
+static uint32_t gf_wray(uint32_t o, uint32_t bp, uint32_t ray, uint32_t flt, uint32_t axl, uint32_t res) {
+#ifdef __sh__
+    uint32_t ci_[8] __attribute__((aligned(16)));
+#else
+    static uint32_t ci_[8] __attribute__((aligned(16)));   /* host test: below 4 GiB */
+#endif
+    const uint32_t ci = (uint32_t)(uintptr_t)ci_;
+    S32(o + 4) = ray; S32(o + 0xC) = res; S32(o + 0x10) = 0; S32(o + 8) = flt ? flt + 0x14 : 0;
+    S32(o + 0x44) = S8(ray + 0x20) && flt ? flt + 0x10 : 0;
+    for (uint32_t k = 0; k < 16; k += 4) S32(ci + k) = S32(ray + k);
+    S32(ci + 0x10) = 1; S32(ci + 0x14) = ray + 0x10; S32(ci + 0x18) = 0x10; S32(ci + 0x1C) = axl;
+    __asm__ volatile("" : : "r"(ci_), "r"(o) : "memory");   /* the two blocks are read through integers from here on */
+    const uint32_t jt = S32(S32(bp) + 0x5C);
+    uint32_t v;
+    if (GF_IS(jt, func_00611EC0, 0x00611EC0u)) v = __wrap_func_00611EC0(bp, ci, o, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    else v = gf_rm(jt)(bp, ci, o, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    __asm__ volatile("" : : "r"(ci_), "r"(o) : "memory");
+    return v;
+}
+uint32_t __wrap_func_00587470(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1) { return gf_wray(a0, a1, a2, a3, t0, t1); }
+uint32_t __wrap_func_005F37A0(uint32_t a0, uint32_t a1, uint32_t a2) {
+#ifdef __sh__
+    uint32_t o[20] __attribute__((aligned(16)));
+#else
+    static uint32_t o[20] __attribute__((aligned(16)));
+#endif
+    const uint32_t oa = (uint32_t)(uintptr_t)o;
+    S32(oa) = 0x0085F0A0u;
+    const uint32_t v = gf_wray(oa, S32(a0 + 0x54), a1, S32(a0 + 0x70), 0, a2);
+    __asm__ volatile("" : : "r"(o) : "memory");
+    return v;
 }
 
 /* ---- 0x39BAD0 NNOptMotionObject pose sample (P10, build-plan/nonrender_plan_b94.md) with its channel helpers inlined:
