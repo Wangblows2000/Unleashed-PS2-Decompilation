@@ -232,8 +232,8 @@ uint32_t __wrap_func_005DAAB0(uint32_t me, uint32_t pair) {
     return 0;
 }
 
-/* Transforms: 0x54F760 / 0x54F7E0 (out, matrix, vector) turn by the matrix / its transpose; 0x1F1450 (out, m) copies a game
- * matrix with 0 0 0 1 as its fourth components; 0x1F9C50 (out, m, i) takes row i as a vector object; 0x54EDA0 (matrix, state)
+/* Transforms: 0x54F760 / 0x54F7E0 (out, matrix, vector) turn by the matrix / its transpose;
+ * 0x1F9C50 (out, m, i) takes row i as a vector object; 0x54EDA0 (matrix, state)
  * sets a body's motion state: matrix, both rotations, both centres of mass, no change of angle. */
 uint32_t __wrap_func_0054F760(uint32_t out, uint32_t m_, uint32_t v_) {
     const float *m = PF(m_), *v = PF(v_), x = v[0], y = v[1], z = v[2];
@@ -248,15 +248,6 @@ uint32_t __wrap_func_0054F7E0(uint32_t out, uint32_t m_, uint32_t v_) {
     for (int i = 0; i < 3; i++, m += 4) *o++ = (x * m[0] + y * m[1]) + z * m[2];
     *(kc_w *)o = 0;
     return 0;
-}
-uint32_t __wrap_func_001F1450(uint32_t out, uint32_t m) {
-    kc_w *d = (kc_w *)(uintptr_t)out;
-    const kc_w *s = (const kc_w *)(uintptr_t)m;
-    for (int i = 0; i < 4; i++, d += 4, s += 4) {
-        const uint32_t x = s[0], y = s[1], z = s[2];
-        d[0] = x; d[1] = y; d[2] = z; d[3] = i == 3 ? 0x3F800000u : 0;
-    }
-    return out + 48;
 }
 uint32_t __wrap_func_001F9C50(uint32_t out, uint32_t m, uint32_t i) {
     kc_w *d = (kc_w *)(uintptr_t)out;
