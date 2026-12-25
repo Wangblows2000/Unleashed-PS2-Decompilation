@@ -28,6 +28,7 @@ void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_t
 int gs_pvr_vu_depth(void) { return 0; } int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)k; (void)n; return 0; } int gs_pvr_vu_low(uint32_t n) { (void)n; return 0; }
 int gs_pvr_vu_mark(dc_vu1_mark_t *m, uint32_t a) { (void)m; (void)a; return 0; } int gs_pvr_vu_two(dc_vu1_out_t *o, const dc_vu1_mark_t *m, dc_vu1_ta_t *k, uint32_t a, uint32_t n) { (void)o; (void)m; (void)k; (void)a; (void)n; return 0; }
 void gs_pvr_vu_two_grow(dc_vu1_out_t *o) { (void)o; } void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int f) { (void)o; (void)k; (void)f; }
+int gs_pvr_vu_run(uint32_t p, dc_strip_s_t *s, int n) { (void)p; (void)s; (void)n; return 0; } void gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) { (void)k; (void)s; } void gs_pvr_vu_cull_end(void) {}
 void gs_pvr_vu_steps(const dc_vu1_ta_t *k) { (void)k; } int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; } int gs_pvr_vu_state(const uint32_t *t) { (void)t; return 0; } int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; (void)r; return 0; }
 static uint32_t sd = 0x1234567;
 static uint32_t rnd(void) { sd ^= sd << 13; sd ^= sd >> 17; sd ^= sd << 5; return sd; }
@@ -95,8 +96,8 @@ static void one(const uint32_t *const corner) {
         S.M[4 * j] = fx * a + cx * c; S.M[4 * j + 1] = fy * b + cy * c; S.M[4 * j + 2] = c * 0.5f; S.M[4 * j + 3] = c;
     }
     S.k.ua = rf(-1, 1) / 2048; S.k.ub = rf(-2, 2); S.k.va = rf(-1, 1) / 2048; S.k.vb = rf(-2, 2);
-    S.fog[0] = rf(-50, 300); S.fog[1] = rf(-500, 500);
-    S.k.fa = (128.0f - S.fog[0]) * 16777216.0f - 4096.0f; S.k.fb = S.fog[1] * -16777216.0f; S.k.x80 = 0x80000000u;
+    ref_fog[0] = rf(-50, 300); ref_fog[1] = rf(-500, 500);
+    S.k.fa = (128.0f - ref_fog[0]) * 16777216.0f - 4096.0f; S.k.fb = ref_fog[1] * -16777216.0f; S.k.x80 = 0x80000000u;
     S.k.fogmask = rnd() & 1 ? 0xFF000000u : 0;
     S.at = NULL; S.k.cm = ~0u; S.k.co = rnd() & 3 ? 0 : 0xFFFFFFu;
     if (lit || (rnd() & 3) == 0) { S.k.cm = 0xFFFFFFu; S.k.co |= (rnd() & 255) << 24; } else if (rnd() & 1) S.at = at;
