@@ -78,6 +78,7 @@ extern volatile uint32_t dc_mips_argsp;
 typedef uint32_t (*gf_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                           float, float, float, float, float, float, float, float);
 static inline __attribute__((always_inline)) gf_fn gf_ic(gf_ic_t *ic, uint32_t a) {
+    if (__builtin_expect((int32_t)(a << 1 | a) < 0, 1)) return (gf_fn)(uintptr_t)a;
     uint32_t k1 = ic->key; void *f = ic->fn; uint32_t k2 = ic->key;
     return (gf_fn)(__builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss(ic, a));
 }
@@ -95,20 +96,12 @@ static inline __attribute__((always_inline)) gf_fn gf_ic_w(gf_ic_t *ic, uint32_t
 #define GF_REST a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19
 uint32_t __real_func_000E48A0(GF_ARGS);
 #ifndef DC_WATCH_ADDR   /* WATCH= builds wrap the original walker with the tree check instead (dc_watchsw.c) */
-/* The walk's virtual sites are megamorphic (every task class has its own targets): a single-entry inline cache missed
- * almost every call and refilled under irq_disable (dc_ic_fill). Sites 1-6 probe the resolve memo inline instead
- * (dc_resolve_memo.h, the answer mips_resolve memoises: same target); site 0 (start, wide a1) calls mips_resolve_w,
- * whose wide memo serves it (P3(d), build-plan/nonrender_plan_b94.md #7). */
-typedef struct { volatile uint32_t key; void *volatile fn; } gf_rmemo_t;   /* = dc_rmemo_t */
-extern gf_rmemo_t dc_rmemo[];   /* RMEMO_SETS 512 x 2 ways (dc_resolve_memo.h) */
+/* The walk's virtual sites 1-6: the vtable word is the linked function's own address (dc_mips_rt.c), so no lookup; a PS2
+ * address goes to mips_resolve. Site 0 (start, wide a1) calls mips_resolve_w. */
 void *mips_resolve(uint32_t);
 void *mips_resolve_w(uint32_t, uint32_t, uint32_t, uint32_t);
 static inline __attribute__((always_inline)) gf_fn gf_rm(uint32_t a) {
-    gf_rmemo_t *e = &dc_rmemo[2u * (((a >> 2) ^ (a >> 11)) & 511u)];
-    uint32_t k1 = e[0].key; void *f = e[0].fn; uint32_t k2 = e[0].key;
-    if (__builtin_expect(k1 == a && k2 == a && a != 0, 1)) return (gf_fn)f;
-    k1 = e[1].key; f = e[1].fn; k2 = e[1].key;
-    if (k1 == a && k2 == a && a != 0) return (gf_fn)f;
+    if (__builtin_expect((int32_t)(a << 1 | a) < 0, 1)) return (gf_fn)(uintptr_t)a;
     return (gf_fn)mips_resolve(a);
 }
 /* A code pointer read from game data (vtable slot, callback word) is the linked address of its function: tools/make_psdata.py

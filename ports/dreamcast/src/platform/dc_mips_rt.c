@@ -109,10 +109,7 @@ static void *resolve_slow(uint32_t addr);
  * answer is memoised (dc_resolve_memo.h: exact, only successful answers are stored). */
 #include "dc_resolve_memo.h"
 dc_rmemo_t dc_rmemo[RMEMO_N];
-void *mips_resolve(uint32_t addr) {
-#ifndef DC_RELEASE
-    dc_stack_quick(addr);
-#endif
+static void *__attribute__((noinline)) resolve_memo(uint32_t addr) {
     void *f;
     if (addr && (f = dc_rmemo_get(addr))) return f;
     f = resolve_slow(addr);
@@ -120,6 +117,16 @@ void *mips_resolve(uint32_t addr) {
     if (addr && f && f != (void *)dc_bad_call_stub && !(addr >= DC_OVL_LO && addr < DC_OVL_HI) && !dc_overlay_contains(addr))
         dc_rmemo_put(addr, f);
     return f;
+}
+/* Code pointers in game data are patched to the linked functions at build time, so nearly every computed call comes with the SH-4
+ * address itself: .text / overlay images from 0x8C010000, .cold pages from 0x40000000. PS2 code, null and small wrong words lie below
+ * and take the memo, resolve_slow and its reports. A wrong word above is called as it is: the fault report has it as pc, the
+ * caller as pr. (The inline forms -- mips2c, ic.h, gf_rm, gf_ic, hs_ic, cd_ic -- make the same test.) */
+void *mips_resolve(uint32_t addr) {
+#ifndef DC_RELEASE
+    dc_stack_quick(addr);
+#endif
+    return (int32_t)(addr << 1 | addr) < 0 ? (void *)(uintptr_t)addr : resolve_memo(addr);
 }
 static void *resolve_slow(uint32_t addr) {
     if (addr == 0) {   /* jalr through a null pointer (unset callback / empty vtable slot): report, never jump to 0 */

@@ -132,7 +132,7 @@ static int skip_owner(uint32_t disp, int *hi) {
 extern void *mips_resolve(uint32_t);
 typedef uint32_t (*disp_fn)(DC_GFX_ARGS);
 #define DISP_CALL(fn, x, y) (fn)(x, y, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)
-static inline disp_fn disp_resolve(uint32_t a) { void *f = a ? dc_rmemo_get(a) : 0; return (disp_fn)(f ? f : mips_resolve(a)); }
+static inline disp_fn disp_resolve(uint32_t a) { return (disp_fn)((int32_t)(a << 1 | a) < 0 ? (void *)(uintptr_t)a : mips_resolve(a)); }
 static inline uint32_t disp_base(uint32_t d) {
     const uint32_t own = rd32(d + 0x28);
     if (!own || (*(volatile uint16_t *)(uintptr_t)(own + 4) & 0x11)) return 0;

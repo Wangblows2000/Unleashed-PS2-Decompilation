@@ -34,6 +34,7 @@ typedef struct { volatile u32 key; void *volatile fn; } dc_ic_t;
 extern "C" void *dc_ic_miss(dc_ic_t *ic, u32 addr);
 extern "C" void *dc_ic_miss_w(dc_ic_t *ic, u32 addr, u32 hi_a1, u32 hi_a2, u32 hi_a3);
 static inline __attribute__((always_inline)) void *mips_ic(dc_ic_t *ic, u32 a) {
+    if (__builtin_expect((s32)(a << 1 | a) < 0, 1)) return (void *)a;   /* the linked function itself (dc_mips_rt.c) */
     u32 k1 = ic->key; void *f = ic->fn; u32 k2 = ic->key;
     return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss(ic, a);
 }

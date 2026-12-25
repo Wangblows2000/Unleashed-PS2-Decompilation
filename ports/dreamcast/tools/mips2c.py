@@ -1708,7 +1708,8 @@ def translate_func(name, body, decls, ret_float):
                 hs = ', '.join(f'(u32)(r_{r} >> 32)' if r in need else '0u' for r in ('a1', 'a2', 'a3'))
                 if name in HOTIND: return f'mips_ic_w(&{ICS.setdefault(i, f"dc_ic_{name}_{len(ICS)}")}, (u32)r_jt, {hs})'
                 return f'mips_resolve_w((u32)r_jt, {hs})'
-        if name in HOTIND: return f'mips_ic(&{ICS.setdefault(i, f"dc_ic_{name}_{len(ICS)}")}, (u32)r_jt)'
+        # a word >= 0x40000000 is the linked function's own address (vtables are patched at build time, make_psdata --fnptr): no lookup
+        if name in HOTIND: return f'((s32)((u32)r_jt << 1 | (u32)r_jt) < 0 ? (void *)(u32)r_jt : mips_ic(&{ICS.setdefault(i, f"dc_ic_{name}_{len(ICS)}")}, (u32)r_jt))'
         return 'mips_resolve((u32)r_jt)'
     def tailcall(i=None):
         PUBAT[:] = [i, None]
