@@ -164,6 +164,7 @@ extern uint32_t ta_guard_own;                            /* those of a scene tha
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run);
 extern uint32_t ta_opb_draw[TA_NLISTS];                   /* += vertices of those entries in objects on the target (same sample) */
 extern uint32_t ta_opb_i[TA_NLISTS];                      /* entries of list l counted in ta_opb_pool (gs_pvr.c opb_scan); 0 with its chunks */
+void ta_opb_add(int l);
 extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];   /* quarter pointers per tile: sent of the
                                                           * streamed scene / of its pool entries (gs_pvr.c opb_ok) */
 /* Overflow words, the larger of (ta_opb_tile + ta_opb_pool) x k / 256 and ta_opb_tile + ta_opb_pool x kp / 256;

@@ -274,7 +274,7 @@ uint32_t ta_opb_sent(void) {
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
  * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
  * is not applied (too high there). */
-uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
+uint16_t ta_opb_tile[TA_NLISTS][TA_TILES] __attribute__((aligned(32))), ta_opb_pool[TA_NLISTS][TA_TILES] __attribute__((aligned(32)));
 uint32_t ta_opb_draw[TA_NLISTS];
 #define TA_OPB_FAR 3.0e38f
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
@@ -347,6 +347,11 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
     }
     return sum;
 }
+void ta_opb_add(int l) {                    /* ta_opb_tile += ta_opb_pool, two tiles at a time (no carry: 16,383 pointers fit a tile) */
+    typedef uint32_t __attribute__((may_alias)) u32a_t;
+    u32a_t *d = (u32a_t *)(void *)ta_opb_tile[l]; const u32a_t *p = (const u32a_t *)(const void *)ta_opb_pool[l];
+    for (uint32_t t = TA_TILES / 2u; t; t--) { const uint32_t v = *p++; if (v) *d += v; d++; }
+}
 /* A tile's list of n pointers and its end mark: the first block holds B - 1 of them and the link, every further block of
  * B words B - 1 more (chk_close counts the same way). */
 static inline uint32_t opb_tile_words(uint32_t q, uint32_t B) {
@@ -355,11 +360,13 @@ static inline uint32_t opb_tile_words(uint32_t q, uint32_t B) {
 }
 uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent) {
     uint32_t a = 0, v = 0, w = 0;
+    const uint32_t m = k > kp ? k : kp;                             /* (both 256 or more) */
     for (int l = 0; l < TA_NLISTS; l++) {
+        const uint32_t lim = ((4u * (l == TA_PT ? TA_OPB_PT : TA_OPB_OP) - 3u) * 256u + m - 1u) / m;   /* below it the first block holds the pointers of all three: no words */
         const uint16_t *const ts = ta_opb_tile[l], *const tp = ta_opb_pool[l];
         for (uint32_t t = 0; t < TA_TILES; t++) {
             const uint32_t s = ts[t], p = tp[t];
-            if (!(s | p)) continue;
+            if (s + p < lim) continue;
             const uint32_t x = (s + p) * k >> 8, y = s + (p * kp >> 8);
             if (l == TA_PT) { a += opb_tile_words(s, TA_OPB_PT); v += opb_tile_words(x, TA_OPB_PT); w += opb_tile_words(y, TA_OPB_PT); }
             else { a += opb_tile_words(s, TA_OPB_OP); v += opb_tile_words(x, TA_OPB_OP); w += opb_tile_words(y, TA_OPB_OP); }
