@@ -990,6 +990,7 @@ Dragon Road n5 cache trace (6.33 fields an update), us per update: sndfi_call 55
 - 48 notes (44 bytes apart) and 48 voices (48 apart): n_note[] / n_voice[] say which may be in use, set from the store marks (iop_dm, now also over the voice records), cleared by the loops themselves. A record not in use is not read. The sequencer's own loop over the notes (0xffdc) is left at once when none is in use (the game's banks hold no sequence).
 - The clear of 256 + 96 flag bytes touches only groups stored to, and marks only what it changed: the copy no longer compares those 33 groups each time.
 - The mark scans of n_chan_status and sif_copy go a cache line (32 marks) at a time.
-Host cache model of the driver (3,000 frames, banks of stage 1): 1,074 k -> 358 k misses; 223 k of the rest are up to 28 voices in use there. Size +836 B text, +132 B bss. Not timed on SH-4.
+Host cache model of the driver (3,000 frames, banks of stage 1): 1,074 k -> 358 k misses; 223 k of the rest are up to 28 voices in use there. Size +836 B text, +132 B bss. Not timed on SH-4; estimate from the trace: ~0.6 of the 1.04 ms at 6.33 fields, ~0.3 ms at 3.19.
+Other loops of the sound path in the same trace: nothing else runs over unused records for more than ~0.02 ms (func_00698AC0 0.017, func_00698D90 0.014); dc_rna_setdma 0.16 goes with the quiet CRI ticks (hw-critick).
 The request table is no fixed scan: only waiting entries are read. The host tests had written its count as two bytes (n + 256 n), which made it look like one (the "lead" of hw-critick); they write a word now, as the game does.
 Proof: `tests/aica/host_sndf.sh OLD NEW` (libsd calls in order, EE mirror after every copy, --check build, 12 mutants).

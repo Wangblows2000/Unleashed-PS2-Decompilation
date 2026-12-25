@@ -81,7 +81,7 @@ IMP(libsd_4) { return 0; } IMP(libsd_11) { return 0; } IMP(libsd_19) { return 1;
 IMP(libsd_17) { ev("vt", a1, a2, a3); return 0; }
 IMP(libsd_5) { ev("par", a0 & 0xFFFF, a1 & 0xFFFF, 0); u32 v = (a0 & 1) * 24 + (a0 >> 1 & 31); if (v < 48 && (a0 >> 8 & 255) < 5) par[v][a0 >> 8 & 7] = a1; return 0; }
 static void note(u32 k);
-IMP(libsd_6) { if (!rnd(50)) note(rnd(48));       /* a note that starts within the sound thread's pass, between its two loops over the notes */
+IMP(libsd_6) { if (!rnd(150)) note(rnd(48));       /* a note that starts within the sound thread's pass, between its two loops over the notes */
               u32 v = (a0 & 1) * 24 + (a0 >> 1 & 31); if ((a0 >> 8 & 255) == 5) { if (v > 47 || !snd[v]) return 0; snd[v]--; return snd[v] ? 1 + rnd(0x7FFF) : 0; } return v < 48 ? par[v][a0 >> 8 & 7] & 0xFFFF : 0; }
 IMP(libsd_7) { ev("sw", a0 & 0xFFFF, a1, 0); u32 c = a0 & 1; if ((a0 >> 8 & 255) == 0x15) for (int i = 0; i < 24; i++) if (a1 >> i & 1) { snd[c * 24 + i] = 1 + rnd(300); kons++; }
               if ((a0 >> 8 & 255) == 0x16) for (int i = 0; i < 24; i++) if (a1 >> i & 1 && snd[c * 24 + i] > 9) snd[c * 24 + i] = rnd(9); return 0; }
@@ -124,7 +124,8 @@ static void channel(u32 k) { u8 *c = (u8 *)sndfi_img - sndfi_lo + 0x179E0 + 6024
 static u32 endmark;
 static void note(u32 k) {
     u8 *c = (u8 *)sndfi_img - sndfi_lo + 0x1318C + 8972 + 44 * k; if (c[0]) return;
-    *(u32 *)(c + 4) = 0x100 + rnd(0x400); *(u32 *)(c + 12) = rnd(0x8000); *(u32 *)(c + 20) = 0xFF000000u; *(u32 *)(c + 24) = endmark; iop_mark(c + 4, 24);
+    *(u32 *)(c + 4) = 0x100 + rnd(0x400); *(u32 *)(c + 12) = rnd(2) ? rnd(0x8000) : 0;      /* 0: ends in the pass that finds it */
+    *(u32 *)(c + 20) = 0xFF000000u; *(u32 *)(c + 24) = endmark; iop_mark(c + 4, 24);
     c[42] = (u8)rnd(48); iop_mark(c + 42, 1); c[0] = (u8)(rnd(4) ? 8 : 9); iop_mark(c, 1);
 }
 int main(int argc, char **argv) {
@@ -153,7 +154,7 @@ int main(int argc, char **argv) {
     for (int i = 0; i < nf; i++) {
         int quiet = i / 300 & 1;                                  /* stretches in which every slot is stopped */
         if (quiet && i % 300 < 28 && started >> (i % 300) & 1) q(3, 0xFFFF, 0x1100, (u32)(i % 300), 0, 0);
-        if (!rnd(9)) note(rnd(48));
+        if (i % 300 < 150 && !rnd(9)) note(rnd(48));              /* else none but the ones that start within a pass */
         if (!rnd(3)) channel(rnd(8) ? rnd(512) : 511 * rnd(2));
         if (!quiet && !rnd(5)) { slot = (int)rnd(28); started |= 1u << slot; int b = (int)rnd(2); q(3, 0xFFFF, 0xF00, (u32)slot, rnd(b ? 24 : 11) << 16 | id[b], 0); q(3, 0xFFFF, 0x1200, (u32)slot, 0x2D, 0x40); q(3, 0xFFFF, 0x1C00, (u32)slot, rnd(128), 0); q(3, 0xFFFF, 0x1000, (u32)slot, 0, 0); }
         for (u32 k = rnd(4); k; k--) { u32 sl = rnd(28); if (!quiet && started >> sl & 1) q(3, 0xFFFF, op[rnd(8)], sl, rnd(128), rnd(128)); }   /* a slot that never had a request has no voice record */
