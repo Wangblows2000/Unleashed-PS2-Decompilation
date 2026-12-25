@@ -267,7 +267,7 @@ dc_hw_r32 @19de0
 +aica_ast_set_loop
 __wrap_func_0028A0A0 @19fe0
 +maple_frame_lock
-__wrap_func_00538210 @1a300
+dc_gspacket.o:gp_shut @1a300
 +aica_chan_pos
 gs_pvr.o:pf_3_2_1_0_1_4_0 @1a3e0
 +__wrap_func_0028D5D0
@@ -412,7 +412,7 @@ dc_ps2k_ee_cri_unlock @28480
 gs_pvr.o:seg_ensure.isra.0 @285a0
 dbgio_write_str @28d60
 dc_rna_setdma @28e00
-__wrap_func_00537D40 @29820
+dc_gspacket.o:gp_unpack @29820
 +fs_dcload.o:fs_dcload_tell
 iop_mark @29920
 +vmu.o:vmu_block_write_callback
@@ -533,7 +533,6 @@ __wrap_func_001FF820 @39480
 +fs_dcload.o:fs_dcload_write
 dc_vmem.o:miss @39520
 __wrap_func_005157C0 @3a3e0
-dc_ds_mul @3a6e0
 dc_gs_gif_stream @3a760
 +sndfi_gen.o:dlog_all
 memmove @3a7c0

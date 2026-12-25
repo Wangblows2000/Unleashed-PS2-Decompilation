@@ -25,14 +25,14 @@ while todo:
 print('test_particle: originals', ' '.join(sorted(seen)))
 EOF
 printf 'func_00101890 4 0 0 -\nfunc_00101120 8 8 0 -\nfunc_000FFD20 8 8 0 -\nfunc_000FF6E0 4 0 0 -\nfunc_00101590 5 0 0 -\nfunc_00525F00 1 0 0 -\nfunc_00537F00 5 0 0 -\nfunc_00537B60 2 0 0 - k\nfunc_005189D0 3 0 0 - k\nfunc_000FEED0 0 3 0 -\nfunc_000FEC80 1 0 0 -\nfunc_00516E00 0 1 0 - k\n' > $T/masks.txt
-if [ -n "$SH4" ]; then   # SH4=1 (after . ./env.sh): the same comparison on the SH-4 (Flycast) with the real dc_ds_mul (dc_drawsub.c)
+if [ -n "$SH4" ]; then   # SH4=1 (after . ./env.sh): the same comparison on the SH-4 (Flycast) with the real product (dc_mat4.c)
   F="-O2 -w -fno-strict-aliasing -ffp-contract=off -mno-ieee"
   for f in $T/a_*.cpp; do
     o=$T/m_${f##*/a_}; MIPS2C_TRACE=0 MIPS2C_MASKS=$T/masks.txt python3 tools/mips2c.py $f $o; kos-c++ $F -Isrc -c -o ${o%.cpp}.o $o
   done
-  kos-c++ $F -c -o $T/h.o tests/asm_c/test_particle.cpp; kos-cc $F -Isrc -Isrc/platform -c -o $T/d.o src/platform/dc_drawsub.c
+  kos-c++ $F -c -o $T/h.o tests/asm_c/test_particle.cpp; kos-cc $F -Isrc -Isrc/platform -c -o $T/d.o src/platform/dc_mat4.c
   sh4() {   # sh4 SOURCE NAME: 0 = PASS
-    kos-cc $F -fno-math-errno -c -o $T/n.o $1; kos-c++ -o $T/$2.elf $T/h.o $T/d.o $T/m_*.o $T/n.o
+    kos-cc $F -fno-math-errno -c -o $T/n.o $1; kos-c++ -o $T/$2.elf $T/h.o $T/d.o $T/m_*.o $T/n.o -Wl,--wrap=Matrix4_Multiply
     OUT=$T/$2.run sh tools/run_flycast.sh $T/$2.elf 30000 "PARTICLE_SH4 DONE" > $T/$2.log 2>&1 || true
     grep -aE "test_particle|seed|^  c" $T/$2.run/serial.txt | tail -4; grep -aq "PARTICLE_SH4 DONE" $T/$2.run/serial.txt || { echo "test_particle: SH-4 run did not finish"; exit 1; }
     grep -aq "test_particle: OK" $T/$2.run/serial.txt
