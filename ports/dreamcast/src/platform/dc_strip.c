@@ -216,15 +216,19 @@ NI void ptab(uint32_t *d, uint32_t n) {
     do { *a = t[(*a + 1u) >> 1]; a += 32; } while (--n);
 }
 /* orthographic: 1 / w is 1 on every vertex, the depth of n written entries from the GS Z as gs_pvr.c converts it (PF_BODY "2D"; oq: 1 stays 1) */
-NI void zdep(const uint32_t *rec, uint32_t *d, uint32_t n, const uint32_t sw) {
+NI __attribute__((optimize("O2"))) void zdep(const uint32_t *rec, uint32_t *d, uint32_t n, const uint32_t sw) {
     const float *const Z = S.R[2];
+    const float z0 = Z[0], z1 = Z[1], z2 = Z[2], z3 = Z[3], zs = S.zs, zm = S.zm, za = S.za, zf = S.zf, least = 1.0e-8f;   /* (not from memory again after each store) */
+    const uint32_t oq = S.oq;
     do {
         const f32a *const p = (const f32a *)rec;
-        const float z = ((Z[0] * p[1] + Z[1] * p[2]) + Z[2] * p[3]) + Z[3];
-        float q = ((float)(((int32_t)z & 0xFFFFFF) >> 1) * 2.0f - S.zs) * S.zm + S.za;
-        if (S.oq && q > 0.99f && q < 1.01f) q = 1.0f;
-        ((f32a *)d)[3] = (q > 1.0e-8f ? q : 1.0e-8f) * S.zf;
+        const float z = ((z0 * p[1] + z1 * p[2]) + z2 * p[3]) + z3;
+        float q = (float)(((int32_t)z & 0xFFFFFF) >> 1);
         rec += sw; d += 8;
+        q = ((q + q) - zs) * zm + za;
+        if (__builtin_expect(oq, 0) && q > 0.99f && q < 1.01f) q = 1.0f;
+        if (__builtin_expect(!(q > least), 0)) q = least;
+        ((f32a *)d)[-5] = q * zf;
     } while (--n);
 }
 /* the spheres' tests: the grid's and the drawn area's (win: x0 x1 y0 y1 in GS pixels, NULL = not known: no edge test).  dc_near_p
