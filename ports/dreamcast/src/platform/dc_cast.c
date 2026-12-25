@@ -2,32 +2,25 @@
  * tests/asm_c/test_cast.sh against bin2asm + mips2c of the originals.
  * 0x5826C0 (body a, body b, input, collector, start collector): linear cast of one shape pair: the closest points now, then
  *   steps along the path until the distance is small enough.
- * 0x568BE0 (body a, body b, input, collector): closest points of a convex shape and a triangle.
- * 0x55C830 (body a, body b, input, collector, start collector): linear cast against a shape with many children: the children in
- *   the box of the whole path, each one through the filter and the pair's own cast.
- * 0x58E520 (mesh, index, buffer): one triangle of a mesh as a triangle shape.
  * Body: +0 shape, +4 key, +8 motion (columns, translation at +0x30), +0xC parent. Contact: position, normal, distance.
- * The originals write their timers only into a monitor stream with room; the game has none (as in 0x636AB0).
  * Float ops in the translation's order (-ffp-contract=off for this object). */
 #include <stdint.h>
 #include <string.h>
 #include <math.h>
 
 void *mips_resolve(uint32_t);
-void mips_trap_insn(const char *, const char *);
-uint32_t func_0054D210(uint32_t, uint32_t, uint32_t);
-uint32_t func_006220A0(uint32_t, uint32_t, uint32_t, uint32_t);
-uint32_t func_00622470(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_00552AF0(uint32_t, uint32_t, uint32_t, uint32_t);
-uint32_t func_005DA130(uint32_t, uint32_t);
 uint32_t func_00630FE0(uint32_t, uint32_t, uint32_t, uint32_t);
-uint32_t func_0061EFE0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 typedef uint32_t __attribute__((may_alias)) kc_w;
 typedef uint32_t (*kc_fn)(uint32_t, uint32_t, uint32_t, uint32_t);
 #define A32(p) ((uint32_t)(uintptr_t)(p))
 #define PF(a) ((const float *)(uintptr_t)(a))
 #define W(a) (*(const uint32_t *)(uintptr_t)(a))
-#define VF(o, slot) ((kc_fn)mips_resolve(W(W(o) + (slot))))
+/* a computed call: a word >= 0x40000000 is the linked function itself (src/game/asm_c/ic.h) */
+static inline __attribute__((always_inline)) void *kc_to(uint32_t a) {
+    return __builtin_expect((int32_t)(a << 1 | a) < 0, 1) ? (void *)(uintptr_t)a : mips_resolve(a);
+}
+#define VF(o, slot) ((kc_fn)kc_to(W(W(o) + (slot))))
 #ifdef __sh__
 #define KC_BUF
 #else
@@ -66,7 +59,7 @@ uint32_t __wrap_func_005826C0(uint32_t a, uint32_t b, uint32_t in, uint32_t coll
     kc_words(&i2.w[6], in + 0x20, 12);
     i2.tol = PF(in)[25] + i2.tol;
     const uint32_t row = *(const uint8_t *)(uintptr_t)(W(W(b) + 0xC) + (W(W(a) + 0xC) << 5) + disp + 416);
-    const kc_fn fn = (kc_fn)mips_resolve(W(row * 20 + disp + 2472));
+    const kc_fn fn = (kc_fn)kc_to(W(row * 20 + disp + 2472));
     fn(a, b, A32(&i2), A32(&c));
     if (!c.hit) return 0;
     kc_words(&ev, A32(c.pos), 8);
@@ -108,98 +101,6 @@ uint32_t __wrap_func_005826C0(uint32_t a, uint32_t b, uint32_t in, uint32_t coll
     }
     VF(coll, 0xC)(coll, A32(&ev), 0, 0);
     return 0;
-}
-
-uint32_t __wrap_func_0055C830(uint32_t a, uint32_t b, uint32_t in, uint32_t coll, uint32_t start) {
-    KC_BUF float m[16] __attribute__((aligned(16)));
-    KC_BUF float box[8] __attribute__((aligned(16)));
-    KC_BUF uint32_t buf[128] __attribute__((aligned(16)));   /* the child's shape */
-    KC_BUF struct { uint32_t p, n, cap, in[128]; } keys;     /* hkInplaceArray */
-    KC_BUF uint32_t body[4] __attribute__((aligned(16)));
-    KC_BUF volatile int8_t ok;
-    const uint32_t mon = W(0x00872F68u), sa = W(a), sb = W(b);
-    if (W(mon + 4) < W(mon + 0xC)) mips_trap_insn("mfc0", "func_0055C830");
-    func_0054D210(A32(m), W(b + 8), W(a + 8));
-    ((uint32_t (*)(uint32_t, uint32_t, uint32_t, float))mips_resolve(W(W(sa) + 0x24)))(sa, A32(m), A32(box), PF(in)[1]);
-    {   /* the path in b's space (0x54F7E0) stretches the box */
-        const float *t = PF(W(b + 8)), *q = PF(in + 0x50), x = q[0], y = q[1], z = q[2];
-        for (int i = 0; i < 4; i++, t += 4) {
-            const float v = i == 3 ? 0.0f : (x * t[0] + y * t[1]) + z * t[2];
-            box[i] = box[i] + (0.0f < v ? 0.0f : v);
-            box[4 + i] = box[4 + i] + (0.0f <= v ? v : 0.0f);
-        }
-    }
-    keys.p = A32(keys.in); keys.n = 0; keys.cap = 0x80000080u;
-    VF(sb, 0x30)(sb, A32(box), A32(&keys), 0);
-    const uint32_t row = W(sa + 0xC) << 5, *k = (const uint32_t *)(uintptr_t)keys.p, *const e = k + keys.n;
-    body[2] = W(b + 8); body[3] = b;
-    const uint32_t cont = VF(sb, 0x1C)(sb, 0, 0, 0);
-    for (; k != e; k++) {
-        const uint32_t flt = W(in + 8);
-        ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))mips_resolve(W(W(flt) + 8)))(A32(&ok), flt, in, a, b, cont, *k);
-        if (!ok) continue;
-        const uint32_t ch = VF(cont, 0x1C)(cont, *k, A32(buf), 0), disp = W(in);
-        body[0] = ch; body[1] = *k;
-        const uint32_t j = *(const uint8_t *)(uintptr_t)(W(ch + 0xC) + row + disp + 416);
-        ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))mips_resolve(W(j * 20 + disp + 2476)))(a, A32(body), in, coll, start);
-    }
-    if (!(keys.cap & 0x80000000u)) func_00552AF0(W(0x00872F58u), keys.p, (keys.cap & 0x3FFFFFFFu) << 2, 22);
-    return 0;
-}
-
-uint32_t __wrap_func_00568BE0(uint32_t a, uint32_t b, uint32_t in, uint32_t coll) {
-    KC_BUF struct { int32_t na, nb, ma, mb, fixed, changed, r_[2]; float va[16], a2[16], wb[16], vb[16], n[4], e[4], x_[16]; } s __attribute__((aligned(16)));
-    KC_BUF float m[16] __attribute__((aligned(16)));
-    KC_BUF float pl[4] __attribute__((aligned(16)));
-    KC_BUF union { uint8_t b[12]; uint16_t h[6]; } c __attribute__((aligned(4)));
-    const uint32_t mon = W(0x00872F68u);
-    if (W(mon + 4) < W(mon + 0xC)) mips_trap_insn("mfc0", "func_00568BE0");
-    func_0054D210(A32(m), W(a + 8), W(b + 8));
-    const uint32_t sa = W(a), sb = W(b);
-    (W(sb + 0xC) == 5 ? func_006220A0 : func_00622470)(A32(&c), sa, sb, A32(m));
-    s.na = c.b[8]; s.nb = c.b[9]; s.ma = c.b[10] & 15; s.mb = c.b[10] >> 4; s.fixed = 0; s.changed = 0;
-    VF(sa, 0x3C)(sa, A32(&c), (uint32_t)s.na, A32(s.va));
-    VF(sb, 0x3C)(sb, A32(&c.h[s.na]), (uint32_t)s.nb, A32(s.vb));
-    if (func_0061EFE0(A32(&s), sa, sb, A32(m), A32(pl))) return 0;
-    const float nx = pl[0], ny = pl[1], nz = pl[2], ra = PF(sa)[4];   /* 0x620900 */
-    float px, py, pz;
-    if (s.na == 1) { px = s.va[0]; py = s.va[1]; pz = s.va[2]; }
-    else if (s.nb == 1) { px = s.wb[0] + pl[3] * nx; py = s.wb[1] + pl[3] * ny; pz = s.wb[2] + pl[3] * nz; }
-    else { px = s.e[0]; py = s.e[1]; pz = s.e[2]; }
-    const float d = (pl[3] - ra) - PF(sb)[4];
-    if (!(d < PF(in)[1])) return 0;
-    KC_BUF kc_ev ev __attribute__((aligned(16)));
-    const float *ma = PF(W(a + 8)), *mb = PF(W(b + 8));
-    const float k = -ra, h = -d;
-    px = (px + k * nx) + h * nx; py = (py + k * ny) + h * ny; pz = (pz + k * nz) + h * nz;
-    px = px - m[12]; py = py - m[13]; pz = pz - m[14];
-    const float lx = (px * m[0] + py * m[1]) + pz * m[2], ly = (px * m[4] + py * m[5]) + pz * m[6], lz = (px * m[8] + py * m[9]) + pz * m[10];
-    for (int i = 0; i < 3; i++) {
-        ev.pos[i] = mb[12 + i] + ((lx * mb[i] + ly * mb[4 + i]) + lz * mb[8 + i]);
-        ev.n[i] = (nx * ma[i] + ny * ma[4 + i]) + nz * ma[8 + i];
-    }
-    ev.pos[3] = 0.0f; ev.n[3] = d; ev.a = a; ev.b = b;
-    VF(coll, 0xC)(coll, A32(&ev), 0, 0);
-    return 0;
-}
-
-uint32_t __wrap_func_0058E520(uint32_t mesh, uint32_t i, uint32_t out) {
-    uint32_t *o = (uint32_t *)(uintptr_t)out;
-    const uint32_t *t = (const uint32_t *)(uintptr_t)(W(mesh + 0x24) + 16 * i);
-    const uint32_t v = W(mesh + 0x18);
-    if (o) {
-        o[0] = 0x0085FA00u; ((uint16_t *)o)[3] = 1; o[2] = 0; o[3] = 5;
-        o[4] = W(mesh + 0x3C);
-        o[5] = (t[3] & 0xFFFFu) | (uint32_t)*(const uint8_t *)(uintptr_t)(mesh + 0x40) << 16;
-        o[20] = 0; o[21] = 0; o[22] = 0; o[23] = 0;
-    }
-    for (int k = 0; k < 3; k++) {
-        const uint32_t *p = (const uint32_t *)(uintptr_t)(v + 16 * t[k]);
-        const uint32_t x = p[0], y = p[1], z = p[2], w = p[3];
-        o[8] = x; o[9] = y; o[10] = z; o[11] = w;
-        o += 4;
-    }
-    return out;
 }
 
 /* 0x54A410 / 0x54A4D0: enter / leave of the world's lock (one thread: its number is always 1): +0 owner (-15 free, -47 no
@@ -308,38 +209,7 @@ uint32_t __wrap_func_005924C0(uint32_t s, uint32_t box, uint32_t keys, uint32_t 
     return n;
 }
 
-/* Phantom of the player's proxy: +8 world, +0x10 its body, +0x80 / +0x84 listeners, +0x150 / +0x154 the bodies in its box
- * (agent, body). 0x5D9080 (phantom, from, to, collector, start collector): cast to a point (to: +0x10 / +0x14 tolerances);
- * 0x5D97D0 (phantom, body): a body has left the box; 0x5DAAB0 (-, pair): tells the phantoms of a pair. */
-uint32_t __wrap_func_005D9080(uint32_t ph, uint32_t from, uint32_t to, uint32_t coll, uint32_t start) {
-    KC_BUF float box[8] __attribute__((aligned(16)));
-    KC_BUF union { uint32_t w[28]; float f[28]; } in __attribute__((aligned(16)));
-    float d[4];
-    kc_words((void *)(uintptr_t)(ph + 0xD0), from, 4);
-    const uint32_t body = W(ph + 0x10);
-    ((uint32_t (*)(uint32_t, uint32_t, uint32_t, float))mips_resolve(W(W(body) + 0x24)))
-        (body, ph + 0xA0, A32(box), 0.5f * PF(W(W(ph + 8) + 0x6C))[1] + PF(to)[5]);
-    for (int i = 0; i < 4; i++) {
-        const float v = PF(to)[i] - PF(from)[i];
-        d[i] = v;
-        box[i] = box[i] + (0.0f < v ? 0.0f : v);
-        box[4 + i] = box[4 + i] + (0.0f <= v ? v : 0.0f);
-    }
-    func_005DA130(ph, A32(box));
-    const uint32_t cfg = W(W(ph + 8) + 0x6C);
-    in.w[0] = W(cfg); in.w[2] = W(cfg + 8); in.w[3] = W(cfg + 12); in.w[4] = W(cfg + 16);
-    kc_words(in.w + 8, cfg + 32, 12);
-    in.w[26] = W(cfg + 108);
-    in.f[20] = d[0]; in.f[21] = d[1]; in.f[22] = d[2]; in.f[23] = d[3];
-    in.f[25] = sqrtf(fabsf((d[0] * d[0] + d[1] * d[1]) + d[2] * d[2]));
-    in.w[1] = W(to + 20); in.w[24] = W(to + 16);
-    for (int32_t n = (int32_t)W(ph + 0x154) - 1; n >= 0; n--) {
-        const uint32_t e = W(ph + 0x150) + 8 * (uint32_t)n, ag = W(e);
-        ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))mips_resolve(W(W(ag) + 0x1C)))
-            (ag, ph + 0x10, W(e + 4), A32(&in), coll, start);
-    }
-    return 0;
-}
+/* Phantom of the player's proxy: +0x80 / +0x84 listeners, +0x150 / +0x154 the bodies in its box (agent, body). 0x5D97D0 (phantom, body): a body has left the box; 0x5DAAB0 (-, pair): tells the phantoms of a pair. */
 uint32_t __wrap_func_005D97D0(uint32_t ph, uint32_t body) {
     if (!W(body)) return 0;
     int32_t i = (int32_t)W(ph + 0x154) - 1;
