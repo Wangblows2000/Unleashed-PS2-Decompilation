@@ -98,6 +98,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | bb04cffdd | hw-solver a74fc15fb: box bounds 0x594AF0, box-box set-up 0x5F4700, island walk 0x6372C0 native (read by ac11) | -0.25 PTR, -0.15 EUC (estimate) | SH-4 run, link, game, ms, controls |
 | d205eda35 | hw-sys3 47e04cea4: hang report skips the grown genwait_wait wrapper (read by ac11) | 0 | link, run |
 | 2c597e28f | hw-sys3 2b500cccd: palettes, fog colour and clip value written only at a render's start (read by a666) | about 0; may matter for the console hang, unknown | link, emulator, console, the palette queue; wrong colours or fog: this one |
+| b0b11cec0 | hw-hud2 69c6a352e + 44253b221: near_batch / spill copy rows in one MOVCA.L loop (read by a666) | -0.05 (estimate) | link, game, ms, near_eq break |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
