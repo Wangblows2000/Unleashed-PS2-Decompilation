@@ -356,6 +356,7 @@ static inline __attribute__((always_inline)) uint32_t sap_run(const sap_run_fn f
                                                               const uint32_t *g, uint32_t *q, const uint32_t base,
                                                               const uint32_t a0, const uint32_t h, const uint32_t id,
                                                               const uint32_t t0, const uint32_t t1, uint32_t v0) {
+    if ((int32_t)(dn ? key - (st->w & 0xFFFFu) : (st->w & 0xFFFFu) - key) >= 0) return v0;   /* nothing to pass: no call */
     for (;;) {
         st->qp = q;
         fn(st, key, hb, g, q + SAP_PEND, base);
@@ -369,11 +370,11 @@ static inline __attribute__((always_inline)) uint32_t sap_axis(const int ax, con
                                                                const uint32_t hb, const uint32_t h, const uint32_t id,
                                                                const uint32_t nmin, const uint32_t nmax,
                                                                const uint32_t t0, const uint32_t t1, uint32_t v0) {
+    const uint32_t base = S32(L);
     uint32_t g[4], q[SAP_PEND];
     if (ax == 0) { g[0] = S32(h); g[1] = S32(h + 4); g[2] = g[3] = 0; }
     else if (ax == 1) { g[0] = S16(h + 0xA); g[1] = S16(h + 8); g[2] = S16(h + 6); g[3] = S16(h + 2); }
     else { g[0] = S16(h + 4); g[1] = S16(h); g[2] = S16(h + 0xA); g[3] = S16(h + 8); }
-    const uint32_t base = S32(L);
     sap_st st;
     uint32_t p0;
     /* min down: pass entries above nmin; a passed edge's index becomes its new slot; a passed max edge adds the pair */
@@ -401,13 +402,31 @@ static inline __attribute__((always_inline)) uint32_t sap_axis(const int ax, con
 static const sap_run_fn sap_fn0[4] = { sap_mindn_0, sap_maxup_0, sap_maxdn_0, sap_minup_0 },
                         sap_fn1[4] = { sap_mindn_1, sap_maxup_1, sap_maxdn_1, sap_minup_1 },
                         sap_fn2[4] = { sap_mindn_2, sap_maxup_2, sap_maxdn_2, sap_minup_2 };
-/* one handle's three axes (lists sap+0xAC: indices +8/+0xA, sap+0xB8: +0/+4, sap+0xC4: +2/+6), shared by both natives */
+typedef struct { uint32_t a0, id, t0, t1, v0; } sap_arg;
+#define SAP_AXIS(K, L, MI, MA) static __attribute__((noinline)) uint32_t sap_axis_##K(const sap_arg *a, uint32_t hb, uint32_t nmin, uint32_t nmax) { \
+    return sap_axis(K, sap_fn##K, a->a0, a->a0 + (L), MI, MA, hb, hb + (a->id << 4), a->id, nmin, nmax, a->t0, a->t1, a->v0); }
+SAP_AXIS(0, 0xAC, 8, 0xA)
+SAP_AXIS(1, 0xB8, 0, 4)
+SAP_AXIS(2, 0xC4, 2, 6)
+/* one handle's three axes (lists sap+0xAC: indices +8/+0xA, sap+0xB8: +0/+4, sap+0xC4: +2/+6), shared by both natives.
+ * Most axes of most updates: both keys stay between their neighbours, none of the four runs would pass an entry, and only
+ * the two keys are written (next to each other the two ends see the other's new key). */
 static __attribute__((noinline)) uint32_t sap_move(const uint32_t a0, const uint32_t id, const uint32_t *nk, const uint32_t t0,
                                                    const uint32_t t1, uint32_t v0) {
-    const uint32_t hb = S32(a0 + 0xA0), h = hb + (id << 4);
-    v0 = sap_axis(0, sap_fn0, a0, a0 + 0xAC, 8, 0xA, hb, h, id, nk[0], nk[3], t0, t1, v0);
-    v0 = sap_axis(1, sap_fn1, a0, a0 + 0xB8, 0, 4, hb, h, id, nk[1], nk[4], t0, t1, v0);
-    return sap_axis(2, sap_fn2, a0, a0 + 0xC4, 2, 6, hb, h, id, nk[2], nk[5], t0, t1, v0);
+    const uint32_t hb = S32(a0 + 0xA0);
+    uint32_t h = hb + (id << 4) + 8, L = a0 + 0xAC;
+    for (int k = 0; k < 3; k++, nk++, L += 12) {
+        const uint32_t base = S32(L), p = base + ((uint32_t)S16(h) << 2), e = base + ((uint32_t)S16(h + (k ? 4 : 2)) << 2);
+        const uint32_t nmin = nk[0], nmax = nk[3];
+        h -= k ? -2 : 8;
+        if (nmin >= S16(p - 4) && S16(e + 4) >= nmax && (e - 4 == p ? nmin <= nmax : nmax >= S16(e - 4) && S16(p + 4) >= nmin)) {
+            S16(p) = (uint16_t)nmin; S16(e) = (uint16_t)nmax;
+            continue;
+        }
+        const sap_arg a = { a0, id, t0, t1, v0 };
+        v0 = (k == 0 ? sap_axis_0 : k == 1 ? sap_axis_1 : sap_axis_2)(&a, hb, nmin, nmax);
+    }
+    return v0;
 }
 /* noted moves of the player's proxy (dc_proxy.c): made first when this update or ray could see where it is */
 extern uint32_t dc_px_on, dc_sw_key;
