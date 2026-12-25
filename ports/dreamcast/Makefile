@@ -76,6 +76,7 @@ build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno
 build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee   # flags of the translated units
 build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
@@ -236,6 +237,10 @@ GAME_WRAPS += func_005242A0 func_0052AAC0
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
 # 0x543FF0 (stack-allocator blocks, pose / weight clears, reference-pose fill inline)
 GAME_WRAPS += func_00543FF0
+# Havok pose passes around it (src/platform/dc_hkpose.c, host test th-hkpose): control step; bone transforms
+GAME_WRAPS += func_00543E90 func_00542890
+GAME_WRAPS += func_00545270 func_0054D6C0 func_0025E800 func_0025E3F0 func_002602E0
+GAME_WRAPS += func_005432C0 func_0054D3C0 func_005436F0
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
@@ -253,6 +258,7 @@ GAME_WRAPS += func_006AE8C8 func_006AE668 func_006AB8B8 func_006AB278 func_006AB
 GAME_WRAPS += func_006B1360 func_006B13D0 func_006B16B8 func_006B0F48 func_006B17A0 func_006B1E90 func_006B2CD0 func_006B2E70
 # ADXT_Finish AIXP_Finish (the last Finish destroys objects without the wrapped Destroy: native slots released first)
 GAME_WRAPS += func_006A4168 func_006B09C0
+GAME_WRAPS += func_00698D90   # the EE takes over the sound driver's status block: src/aica/sndf.c (ticks left out, iop_env.c)
 # native exact replacements of hot small game functions (src/platform/dc_gamefast.c, host test th-gamefast):
 # 0x1FF820 bitset<128>x2 map comparator (with its per-bit test 0x1FF940), 0x28A8B0 CSD vertex colour tint
 GAME_WRAPS += func_001FF820 func_0028A8B0 func_0028A380
@@ -317,6 +323,8 @@ GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
 # scale, sphere and box against the view volume, per-node cull word; seven leaves inlined
 GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0
+# course / scenery model draw: displayer to object draw, empty passes left at once (src/platform/dc_chipdraw.c, host test th-chipdraw)
+GAME_WRAPS += func_00113570 func_00113790 func_00113A20 func_000D9580
 # GS / VIF packet builder leaves of every draw set-up (src/platform/dc_gspacket.c, host test th-gspacket): open / close,
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
@@ -561,11 +569,12 @@ test-host: th-rnafull
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
 test-host: th-gamecut
-# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin)
+# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin), code frames filled by 4 KiB parts
 th-vram:
 	sh tests/mem/pvrmem_host.sh
 	sh tests/mem/l2span_host.sh
 	sh tests/mem/l2policy_host.sh
+	sh tests/mem/parts_host.sh
 	sh tests/mem/rapass_host.sh
 	sh tests/mem/fileorder_host.sh
 test-host: th-vram
@@ -592,6 +601,9 @@ test-host: th-quad
 th-nncull:
 	sh tests/asm_c/test_nncull.sh
 test-host: th-nncull
+# chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
+th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
+test-host: th-chipdraw
 # GS / VIF packet builder native exact replacements (src/platform/dc_gspacket.c) == the translated originals
 th-gspacket:
 	sh tests/asm_c/test_gspacket.sh
@@ -635,6 +647,9 @@ test-host: th-hksolver
 # the solver's contact rows 0x5AFA40 (src/game/asm_c/hk_contact_005AFA40.cpp) == the translated original with its VU0 micro program
 th-hkcontact: ; sh tests/asm_c/test_hkcontact.sh
 test-host: th-hkcontact
+# Havok's contact dispatch 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650 (src/game/asm_c/hk_*.cpp) == the translated originals, callees logged
+th-hkagents: ; sh tests/asm_c/test_hkagents.sh
+test-host: th-hkagents
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist
@@ -653,6 +668,9 @@ test-host: th-bits
 th-hkasample:
 	sh tests/asm_c/test_hkasample.sh
 test-host: th-hkasample
+# Havok pose passes (src/platform/dc_hkpose.c) == the translated originals
+th-hkpose: ; sh tests/asm_c/test_hkpose.sh
+test-host: th-hkpose
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-meshcull:
 	sh tests/asm_c/test_meshcull.sh

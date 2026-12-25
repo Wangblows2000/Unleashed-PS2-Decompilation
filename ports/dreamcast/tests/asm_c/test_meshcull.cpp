@@ -289,11 +289,12 @@ u32 func_005184C0(u32 d, u32 a, u32 b) {   /* Matrix4_Multiply: d = a x b */
 /* F: the material-setup calls of a skinned loop, numbered; hide[] = the calls whose mesh set the cull must take */
 #define MPL (HEAP + 0x0C00u)   /* 16 x 8 palette indices */
 static u32 skin_mode, mseq, hide[256], nhide, f_elig;
+static u32 vu_mvp, vu_light;   /* what the matrices in VU memory were made from: compared at every draw, not at the uploads */
 static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks the environment branch */
     const u32 h = hsh(id);
     static const u32 env[8] = { 0, 2, 8, 0, 3, 0x10, 0, 0x12 };
     M32(0x0089C938u) = (M32(0x0089C938u) & ~0x1Fu) | env[h & 3 ? h & 3 : (h >> 16) & 7];
-    M32(0x0089C698u) = (h >> 4) & 1;                 /* -0x3968: light matrix reload */
+    if (h >> 4 & 1) { M32(0x0089C698u) = 1; vu_light = h; }   /* -0x3968: light matrix reload: its place holds something else now */
     logc(id, M32(0x0089C870u), M32(0x0089C878u), M32(0x0089C88Cu), M32(0x0089C890u));
     const u32 v = (h >> 8) % 6 != 0;
     if (skin_mode) {
@@ -318,13 +319,13 @@ u32 func_00522D90(u32 a0) { return material(2) + 0 * a0; }
 u32 func_005246B0(u32 a0) { if (M32(0x00873D08u)) { printf("material callback bypassed\n"); abort(); } return material(1) + 0 * a0; }
 u32 func_0052AF30(u32 a0) { if (M32(0x00873D08u)) { printf("material callback bypassed\n"); abort(); } return material(2) + 0 * a0; }
 static u32 env_fn(u32 a0, u32 a1) { logc(28, mh(a0), a1); return 0; }
-u32 func_00523300(u32 a0) { logc(3, mh(a0)); return 0; }
-u32 func_0052BAA0(u32 a0) { logc(4, mh(a0)); return 0; }
-u32 func_00536A60(u32 a0, u32 a1) { logc(5, a0, mh(a1)); return 0; }
+u32 func_00523300(u32 a0) { vu_light = mh(a0) * 3; M32(0x0089C698u) = 0; if (skin_mode) logc(3, mh(a0)); return 0; }
+u32 func_0052BAA0(u32 a0) { vu_light = mh(a0) * 5; M32(0x0089C698u) = 0; if (skin_mode) logc(4, mh(a0)); return 0; }
+u32 func_00536A60(u32 a0, u32 a1) { if (a0 == 1) vu_mvp = mh(a1); if (skin_mode || a0 != 1) logc(5, a0, mh(a1)); return 0; }
 u32 func_0051E640(u32 a0, u32 a1) { logc(6, mh(a0), a1); return 0; }
 static u32 draw(u32 id, u32 a0, u32 a1) {
     const u32 i = M32(D_MSIDX), h = hsh(id);
-    logc(id, a0, a1, M32(D_NODE));
+    logc(id, a0, a1, M32(D_NODE)); logc(30, vu_mvp, vu_light, M32(0x0089C914u));
     if ((h & 7) == 0 && i < 16 && !rep_done[i]) { rep_done[i] = 1; M32(D_REPEAT) = 1; }   /* draw this one again */
     else M32(D_REPEAT) = 0;
     if ((h >> 3) % 5 == 0) {   /* a foreign reset call inside the loop: another object's draw state */
@@ -338,7 +339,7 @@ static u32 draw(u32 id, u32 a0, u32 a1) {
 u32 func_00523060(u32 a0) { return draw(7, a0, 0); }
 u32 func_0052F940(u32 a0, u32 a1) { return draw(8, a0, a1); }
 u32 func_0052CF60(u32 a0) { return draw(9, a0, 0); }
-u32 func_0052C140(u32 a0, u32 a1, u32 a2, u32 a3) { return draw(10, a0, a1 ^ mh(a2) ^ a3 * 3u); }
+u32 func_0052C140(u32 a0, u32 a1, u32 a2, u32 a3) { vu_mvp = mh(a2) ^ a3; return draw(10, a0, a1 ^ mh(a2) ^ a3 * 3u); }
 u32 func_0052C090(void) { logc(11); return 0; }
 u32 func_00536420(u32 a0) { logc(17, a0); return 0; }
 u32 func_005371C0(u32 a0, u32 a1) { logc(13, a0, a1); return 0; }
@@ -416,7 +417,7 @@ static void loop_tests(void) {
         }
         const u32 mtx1 = PAL + 0x40 * (rnd() % 16);
         for (u32 i = 0; i < nset; i++) {
-            const u32 ms = MSETS + 0x24 * i, mi = rnd() % 16, vi = i;
+            const u32 ms = MSETS + 0x24 * i, mi = i && rnd() & 1 ? M32(ms - 0x24 + 0x14) : rnd() % 16, vi = i;
             const u32 mx = palette ? PAL + 0x40 * mi : mtx1;
             /* centre: a view-space point around the frustum, pulled back through the matrix (affine inverse by solve) */
             double fm[16]; for (int k = 0; k < 16; k++) fm[k] = MF(mx + 4 * k);
@@ -448,7 +449,7 @@ static void loop_tests(void) {
         const struct dc_meshcull_stats s0 = dc_meshcull_st;
         /* W: the wrapped loop */
         for (u32 i = 0; i < nset; i++) M32(NSTAT + 4 * i) = st[i];
-        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0;
+        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = 0;
         const u32 rw = wrapf[which](OBJ, sub, a2, use_list ? NSTAT : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         const u32 fw = foreign_ret;
         const struct dc_meshcull_stats s1 = dc_meshcull_st;
@@ -456,7 +457,7 @@ static void loop_tests(void) {
         /* R: the original loop, the culled mesh sets' nodes hidden */
         put(snap0);
         for (u32 i = 0; i < nset; i++) { M32(NSTAT + 4 * i) = st[i] | (pred[i] ? 1u : 0u); rep_done[i] = 0; }
-        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0;
+        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = 0;
         const u32 rr = realf[which](OBJ, sub, a2, NSTAT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         b_cases++;
         u32 np = 0; for (u32 i = 0; i < nset; i++) np += pred[i];
@@ -547,13 +548,13 @@ static void object_tests(void) {
         snap(snap0);
         const struct dc_meshcull_stats s0 = dc_meshcull_st;
         for (u32 i = 0; i < g; i++) M32(NSTAT + 4 * i) = st[i];
-        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0;
+        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = 0;
         const u32 rw = wrapf[which](OBJ, mtx1, NSTAT, mask, flags, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         const struct dc_meshcull_stats s1 = dc_meshcull_st;
         snap(snapw);
         put(snap0);
         for (u32 i = 0; i < g; i++) { M32(NSTAT + 4 * i) = st[i] | (pred[i] ? 1u : 0u); rep_done[i] = 0; }
-        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0;
+        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = 0;
         const u32 rr = realf[which](OBJ, mtx1, NSTAT, mask, flags, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         c_cases++;
         if ((int)(s1.objskip - s0.objskip) != expect || (int)(s1.objdraw - s0.objdraw) != !expect)
@@ -656,7 +657,7 @@ static void inst_tests(void) {
         snap(snap0);
         const struct dc_meshcull_stats s0 = dc_meshcull_st;
         for (u32 k = 0; k < ninst; k++) for (u32 i = 0; i < 16; i++) M32(LISTS + 0x40 * k + 4 * i) = i < nset ? st[k][i] : 0;
-        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0;
+        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = 0;
         const u32 rw = func_00533680(OBJ, sub, a2, nolist ? 0 : LP, ninst, mode, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         const u32 fw = foreign_ret;
         const struct dc_meshcull_stats s1 = dc_meshcull_st;
@@ -664,7 +665,7 @@ static void inst_tests(void) {
         put(snap0);
         for (u32 k = 0; k < ninst; k++) for (u32 i = 0; i < 16; i++) M32(LISTS + 0x40 * k + 4 * i) = i < nset ? st[k][i] | (pred[k][i] ? 1u : 0u) : 0;
         for (u32 i = 0; i < nset; i++) rep_done[i] = 0;
-        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0;
+        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = 0;
         const u32 rr = __real_func_00533680(OBJ, sub, a2, LP, ninst, mode, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         d_cases++;
         const u32 dcull = (s1.cull_near - s0.cull_near) + (s1.cull_far - s0.cull_far) + (s1.cull_side - s0.cull_side);
@@ -890,7 +891,7 @@ static void skin_loop_tests(void) {
         const struct dc_meshcull_skin_stats s0 = dc_meshcull_skin;
         const struct dc_meshcull_stats r0 = dc_meshcull_st;
         for (u32 i = 0; i < nset; i++) M32(NSTAT + 4 * i) = st[i];
-        skin_mode = 4 + which; pass_ = 0; nlg[0] = 0; mseq = 0; nhide = 0; f_elig = 0; foreign_mat = 0; foreign_ret = 0; h_sp = 0;
+        skin_mode = 4 + which; pass_ = 0; nlg[0] = 0; mseq = 0; nhide = 0; f_elig = 0; foreign_mat = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = 0;
         memset(hide, 0, sizeof hide);
         const u32 rw = wrapf[which](OBJ, sub, PAL, use_list ? NSTAT : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         const u32 fw = foreign_mat | foreign_ret, mw = mseq, elig = f_elig;
@@ -898,7 +899,7 @@ static void skin_loop_tests(void) {
         snap(snapw);
         put(snap0);
         for (u32 i = 0; i < nset; i++) { M32(NSTAT + 4 * i) = st[i]; rep_done[i] = 0; }
-        pass_ = 1; nlg[1] = 0; mseq = 0; foreign_mat = 0; foreign_ret = 0; h_sp = 0;
+        pass_ = 1; nlg[1] = 0; mseq = 0; foreign_mat = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = 0;
         const u32 rr = realf[which](OBJ, sub, PAL, use_list ? NSTAT : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         for (u32 i = 0; i < 16; i++) f_rep += rep_done[i];
         skin_mode = 0;

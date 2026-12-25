@@ -108,7 +108,9 @@ typedef struct {
     int oneshot;                /* LPCTL 0 at key-on */
     uint32_t reg0;              /* AICA reg 0 as last programmed (without KYONB/KYONEX) */
     int ended;                  /* envx_of saw the envelope end since the last key-on: ENVX is 0 until the next one */
-    uint32_t t0, min_us;        /* key-on time; a one-shot is still inside its wave for min_us after it (0: not known) */
+    uint32_t t0, min_us;        /* a one-shot is still inside its wave for min_us after t0 (0: not known): key-on, moved by a pitch change */
+    int fell;                   /* the envelope was falling (D2R) when ADSR was written after the key-on: it may have ended */
+    uint32_t kt, eg_us;         /* key-on time; a falling envelope (D2R) is above its end for eg_us after it (0: not known) */
 } voice_t;
 static voice_t vc[NV];
 static uint32_t vmix[4][2] = { { 0xFFFFFF, 0xFFFFFF }, { 0, 0 }, { 0xFFFFFF, 0xFFFFFF }, { 0, 0 } };  /* L, EL, R, ER */
@@ -306,6 +308,9 @@ static void voice_keyon_prog(int v) {
     voice_level(v, &tl, &pan);
     V->oneshot = !lp;
     V->min_us = lp || V->pitch < 16 ? 0 : lea * 9600u / V->pitch * 8u;   /* 0.9 of lea samples at 48000 * pitch / 4096 Hz */
+    V->fell = 0;
+    const uint32_t d2 = r10 >> 11, dl = r14 >> 5 & 31;                              /* half the time D2R takes from DL to -90 dB; 0: hold */
+    V->eg_us = d2 && dl < 30 ? (uint32_t)(dr_ms[d2] * 1000.0f / 64.0f) * (30 - dl) : 0;
     V->reg0 = (2u << 7) | (lp << 9) | ((sa >> 16) & 0x7F);
     wr(CH(v, 0x00), V->reg0);
     wr(CH(v, 0x04), sa & 0xFFFF);
@@ -366,14 +371,19 @@ int aica_sd_set_param(uint32_t e, uint32_t val) {
         break;
     case 0x02:                                   /* PITCH */
         if (v >= NV) break;
-        if ((uint16_t)val > vc[v].pitch) vc[v].min_us = 0;     /* faster than at key-on: ends sooner */
+        if ((uint16_t)val != vc[v].pitch && vc[v].min_us) {      /* the rest of the wave at the new pitch */
+            const uint32_t now = (uint32_t)timer_us_gettime64(), el = now - vc[v].t0;
+            const uint64_t rest = el < vc[v].min_us && (uint16_t)val >= 16 ? (uint64_t)(vc[v].min_us - el) * vc[v].pitch / (uint16_t)val : 0;
+            vc[v].t0 = now; vc[v].min_us = rest > 0x3FFFFFFFu ? 0x3FFFFFFFu : (uint32_t)rest;
+        }
         vc[v].pitch = (uint16_t)val;
         if (vc[v].on) wr(CH(v, 0x18), aica_pitch(val));
         break;
     case 0x03: case 0x04:                        /* ADSR1 / ADSR2 */
         if (v >= NV) break;
+        if (vc[v].on) { uint32_t r10, r14; eg_regs((int)v, &r10, &r14); if (r10 >> 11) vc[v].fell = 1; }
         if (reg == 3) vc[v].adsr1 = (uint16_t)val; else vc[v].adsr2 = (uint16_t)val;
-        if (vc[v].on) { uint32_t r10, r14; eg_regs((int)v, &r10, &r14); wr(CH(v, 0x10), r10); wr(CH(v, 0x14), r14); }
+        if (vc[v].on) { uint32_t r10, r14; vc[v].eg_us = 0; eg_regs((int)v, &r10, &r14); wr(CH(v, 0x10), r10); wr(CH(v, 0x14), r14); }
         break;
     case 0x08: mmix[core] = (uint16_t)val; break;                                   /* MMIX */
     case 0x09: case 0x0A:                                                           /* MVOLL / MVOLR */
@@ -428,19 +438,32 @@ static int envx_of(int v) {
     if (eg > 0x3FF) eg = 0x3FF;
     return envx_amp(eg);
 }
-/* The SNDFI driver's own ENVX reads (iop_libsd.c): it asks only whether the value is 0 (F_0a8c8, the one place that reads it). A voice
- * that is keyed on and whose envelope holds its sustain level cannot have ended while it loops, or while a one-shot is inside its
- * wave: 1 without the channel monitor (three G2 accesses and 2 us of settle, interrupts masked, 15 to 23 times an update). */
+/* How long voice v sounds on for certain, in us: 0 = not known (ask the channel monitor), ~0 = until it is keyed off. A voice that is
+ * keyed on ends by its envelope (held: never; falling: not before eg_us) or, a one-shot, by its wave (not before min_us). */
+uint32_t aica_sd_left(uint32_t v) {
+    const voice_t *V = &vc[v];
+    if (v >= NV || !V->on || V->ended || V->fell) return 0;
+    const uint32_t now = (uint32_t)timer_us_gettime64();
+    uint32_t left = ~0u, r10, r14;
+    if (V->oneshot) {
+        const uint32_t el = now - V->t0;
+        if (el >= V->min_us) return 0;
+        left = V->min_us - el;
+    }
+    eg_regs((int)v, &r10, &r14);
+    if (r10 >> 11) {
+        const uint32_t el = now - V->kt;
+        if (el >= V->eg_us) return 0;
+        if (V->eg_us - el < left) left = V->eg_us - el;
+    }
+    return left;
+}
+/* The SNDFI driver's own ENVX reads (iop_libsd.c): it asks only whether the value is 0 (F_0a8c8, the one place that reads it): 1 without
+ * the channel monitor (three G2 accesses and 2 us of settle, interrupts masked, 15 to 23 times an update) while the voice cannot have ended. */
 uint32_t aica_sd_sounding(uint32_t e) {
     const uint32_t v = (e & 1) * 24 + ((e >> 1) & 31);
     if (v >= NV) return 0;
-    const voice_t *V = &vc[v];
-    if (V->on && !V->ended && (!V->oneshot || (V->min_us && (uint32_t)timer_us_gettime64() - V->t0 < V->min_us))) {
-        uint32_t r10, r14;
-        eg_regs((int)v, &r10, &r14);
-        if (!(r10 >> 11)) return 1;                      /* D2R 0: no way to the end but key off or the wave's end */
-    }
-    return (uint32_t)envx_of((int)v);
+    return aica_sd_left(v) ? 1u : (uint32_t)envx_of((int)v);
 }
 uint32_t aica_sd_get_param(uint32_t e) {
     uint32_t reg = e >> 8, core = e & 1, v = core * 24 + ((e >> 1) & 31);
@@ -464,7 +487,7 @@ void aica_sd_set_switch(uint32_t e, uint32_t val) {
         for (int i = 0; i < 24; i++) if (val & (1u << i)) {
             int v = (int)core * 24 + i;
             if (vc[v].on) { wr(CH(v, 0x00), vc[v].reg0); kyonex((uint32_t)v, vc[v].reg0); timer_spin_delay_us(20); }
-            vc[v].t0 = (uint32_t)timer_us_gettime64();
+            vc[v].t0 = vc[v].kt = (uint32_t)timer_us_gettime64();
             voice_keyon_prog(v);
             vc[v].on = 1; vc[v].lsax_set = 0; vc[v].ended = 0;
             wr(CH(v, 0x00), vc[v].reg0 | 0x4000u);

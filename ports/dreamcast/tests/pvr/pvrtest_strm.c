@@ -60,7 +60,7 @@
  * cleared is sampled by an open scene with masks: the sample shows, between the masks only (that scene is cut and keeps them).
  * Case 35, for the console: a picture of 1-pixel lines (left) and a 1-pixel checker (right) in the back buffer is cut 8 times and goes on in its
  * own capture each time, then the displayed target shows 80 x 24 of its pixels 8 x 16 times enlarged: black and white, no grey: not
- * one RGB565 step off after the 8 copies, but for the one step the screen's own dither may add. The TV's 3-line filter (scaler 0x401) and the dither must not reach the captures; on a TV the scaler is written twice a frame at least, on VGA never.
+ * one RGB565 step off after the 8 copies, but for the one step the screen's own dither may add. The dither must not reach the captures; the scaler stays 0x400 on every cable.
  * Case 37: the game's order of an update: the picture (back buffer, streamed) in the first DMA chain after the flip, a second one that
  * samples it. It is closed at the first chain's end (gs_pvr.c dc_gs_pvr_chain_end); a draw into it after that shows, and stops it:
  * from the next picture on such draws have their depth again (one behind the red strip is hidden; in the first such picture it shows).
@@ -400,8 +400,7 @@ static void frame35(void) {
     flip3();
 }
 static int case35(void) {
-    extern uint32_t ta_scl_n;
-    const uint32_t g0 = ta_guard_n, own = gs_pvr_stats.cap_own, n0 = ta_scl_n;
+    const uint32_t g0 = ta_guard_n, own = gs_pvr_stats.cap_own;
     gspriv[0x80 >> 3] = (2559ull << 32) | (479ull << 44) | (3ull << 23);
     dc_gs_pvr_priv_write(0x12000080, gspriv);
     for (int i = 0; i < 6; i++) { frame35(); vid_waitvbl(); }
@@ -416,9 +415,9 @@ static int case35(void) {
             wrong += d > 1;
         }
     }
-    const uint32_t cfg = PVR_GET(PVR_SCALER_CFG) & 0xFFFF, tv = cfg != 0x400, n = ta_scl_n - n0, o = gs_pvr_stats.cap_own - own;
-    const int ok = !wrong && ta_guard_n == g0 && ta_last.flushes == 8 && o >= 6 * 8 && (tv ? n >= 12 : !n);
-    printf("PVRSTRM: case 35 white >= %d black <= %d of 63, wrong %d of 5760, in place %u, scaler %03x written %u times, guard %u flushes %u: %s\n", lo, hi, wrong, (unsigned)o, (unsigned)cfg, (unsigned)n,
+    const uint32_t cfg = PVR_GET(PVR_SCALER_CFG) & 0xFFFF, o = gs_pvr_stats.cap_own - own;
+    const int ok = !wrong && ta_guard_n == g0 && ta_last.flushes == 8 && o >= 6 * 8 && cfg == 0x400;
+    printf("PVRSTRM: case 35 white >= %d black <= %d of 63, wrong %d of 5760, in place %u, scaler %03x, guard %u flushes %u: %s\n", lo, hi, wrong, (unsigned)o, (unsigned)cfg,
            (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
     gspriv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);
     dc_gs_pvr_priv_write(0x12000080, gspriv);

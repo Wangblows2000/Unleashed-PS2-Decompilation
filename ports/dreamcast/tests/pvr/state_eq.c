@@ -89,7 +89,7 @@ int main(int argc, char **argv) {
         }
         const uint32_t e = rnd(40);
         if (e == 0) { geo.ok = 0; dirty = 1; pt_lock = 0; }                               /* flip */
-        else if (e < 4) { zc.ok = 1; zc.a = (float)rnd(100); zc.b = 2.0f; zc.inv_b = 1.0f / (float)(1 + rnd(9)); fk_z(); }
+        else if (e < 4) { zc.ok = rnd(4) != 0; zc.a = (float)rnd(100); zc.b = 2.0f; zc.inv_b = 1.0f / (float)(1 + rnd(9)); fk_z(); }
         else if (e < 6) { zcarry = rnd(2); zk = rnd(2); }
         else if (e < 8) { strm_done = rnd(4); late_tr(); } else if (e == 8) late_end();
         else if (e == 9 && cur.ok && cur.avmin) { pt_lock = 1; dirty = 1; }               /* a vertex below avmin */

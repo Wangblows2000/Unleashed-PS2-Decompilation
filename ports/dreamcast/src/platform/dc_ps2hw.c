@@ -378,89 +378,103 @@ static __attribute__((noinline)) void fh_fold(uint32_t qf) {
  * written, one or two lines each: every one was a miss). For tags that tadr + 16 follows for certain: nothing is read that
  * would not be (scratchpad tags wrap at its end: left out). An address that is no RAM (cnt / ret tags, scratchpad) makes a pref without effect or a wrong line, no more. */
 #define DMA_AHEAD(tag) do { if ((int32_t)tadr >= 0) __builtin_prefetch((const void *)(uintptr_t)((tag)[5] & 0x0FFFFFF0u)); } while (0)
+/* The state all this is for changes only where a consumer leaves something owed (DIRECT data, a payload cut by its packet): asked there and at the start, not for every tag. */
+#pragma GCC push_options
+#pragma GCC optimize("Os")
 static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
     vif_state_t *const s = &vifs[1];
     dma_cs_t cs = { { 0, 0 }, (chcr >> 4) & 3, 0 };
-    uint32_t tadr = R10(0x10009030u), guard = 65536;
+    uint32_t tadr = R10(0x10009030u), guard = 65536, t0;
+    const uint32_t *tag;
 #ifndef DC_NOSTATS
     uint32_t qf = 0;
 #endif
-    for (;;) {
-        if (__builtin_expect(!guard, 0)) { st.bad++; break; }
-        guard--;
-        const uint32_t *tag = (const uint32_t *)dma_ptr_v(tadr);
-        const uint32_t t0 = tag[0], qwc = t0 & 0xFFFF, id = t0 >> 28;                  /* IRQ bit included */
+    if (__builtin_expect(!vu1_ready, 0)) { dc_vu1_init(); vu1_ready = 1; }
+#define NEXT() do { if (__builtin_expect(!--guard, 0)) goto bad; goto next; } while (0)
+owed:
+    if (__builtin_expect(s->direct | s->need, 0)) { tag = (const uint32_t *)dma_ptr_v(tadr); t0 = tag[0]; goto other; }
+next:
+    tag = (const uint32_t *)dma_ptr_v(tadr); t0 = tag[0];
+    {
+        const uint32_t qwc = t0 & 0xFFFF, id = t0 >> 28, c1 = tag[3], m1 = c1 >> 24, m0 = tag[2] >> 24;   /* IRQ bits included: with one, other */
         __builtin_prefetch(tag + 8);                                                  /* the tags lie in rows: the next line while this one's packet runs */
-        const uint32_t m0 = (tag[2] >> 24) & 0x7F, c1 = tag[3], m1 = (c1 >> 24) & 0x7F;
-        if (__builtin_expect(!(s->direct | s->need) && vif1_count_only(m0) && vu1_ready, 1)) {   /* normal state */
-            /* the packet and the next tag: ref / refs at ADDR, cnt behind the tag; a texture's upload is a call. next, ret, the
-             * calls of other chains, end, refe, the IRQ bit: tag1_slow (two tags an update) */
-            uint32_t pa = tag[1], next = tadr + 16;
-            if (__builtin_expect(id - 3 > 1, 0)) {
-                if (id == 1) { pa = next; next += qwc * 16; }
-                else {
-                    if (id != 5 || qwc || !vif1_count_only(m1) || cs.asp >= 2) goto other;
-                    DMA_AHEAD(tag);
-                    const uint32_t *const up = (const uint32_t *)dma_ptr_v(pa), k = gs_pvr_upl_run(up);   /* taken whole (gs_pvr_run.h)? */
-                    if (!k) goto other;
-                    /* its tags: k cnt + k ref with NOP + DIRECTHL, ret with two NOPs */
-                    DC_STAT(st.tags += 2 * k + 2; st.tag_id[5]++; st.vif[m0]++; st.vif[m1]++;
-                            st.tag_id[1] += k; st.tag_id[3] += k; st.tag_id[6]++; st.vif[0] += 2 * k + 2; st.vif[0x51] += 2 * k;
-                            uint32_t qw = 0;
-                            for (const uint32_t *t = up; t[0] >> 28 != 6; t += t[0] >> 28 == 1 ? 4 + 4 * (t[0] & 0xFFFF) : 4) qw += t[0] & 0xFFFF;
-                            st.bytes[1] += qw * 16; st.direct_qw += qw);
-                    tadr = next;
-                    continue;
-                }
-            } else DMA_AHEAD(tag);
-            const uint32_t *const w = (const uint32_t *)dma_ptr_v(pa);
-            if (vif1_count_only(m1)) {
-                /* both codes count-only: the packet to vif1_data, which in this state is vif1_packet (no DIRECT owed) */
-                DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++; st.bytes[1] += qwc * 16);
-                tadr = next;
-                if (__builtin_expect(!qwc, 0)) continue;
-                if (qwc < 32) {                                       /* a constant, an init call, a mask: most packets */
-                    const uint32_t k = dc_vu1_packet(w, qwc, &s->cl, &s->wl);
-                    if (k) {
-                        DC_STAT(if (k == DC_PKT_CONST) { st.vif[1]++; st.vif[0] += 2; st.vif[0x60]++; st.vif_bytes_unpack += (qwc - 1) * 16; }
-                                else if (k == DC_PKT_QUAD) { st.vif[1] += 2; st.vif[0] += 8; st.vif[0x60] += 2; st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0x17]++; st.vif_bytes_unpack += 18 * 16; }
-                                else if (k == DC_PKT_INIT) { st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0]++; }
-                                else { st.vif[0x20]++; st.vif[0] += 2; });
-                        continue;
-                    }
-                }
-                if (dc_vu1_prog(w, qwc)) {
-                    DC_STAT(st.vif[0] += 3; st.vif[0x4A]++; st.mpg_bytes += (((w[3] >> 16) - 1 & 0xFF) + 1) * 8);
-                    continue;
-                }
-                vif1_packet(w, qwc * 4);
-                continue;
+        if (__builtin_expect(m0 != 0, 0) && !vif1_count_only(m0)) goto other;
+        /* the packet and the next tag: ref / refs at ADDR, cnt behind the tag; a texture's upload is a call. next, ret, the
+         * calls of other chains, end, refe, the IRQ bit: tag1_slow (two tags an update) */
+        uint32_t pa = tag[1], to = tadr + 16;
+        if (__builtin_expect(id - 3 > 1, 0)) {
+            if (id == 1) { pa = to; to += qwc * 16; }
+            else {
+                if (id != 5 || qwc || !vif1_count_only(m1) || cs.asp >= 2) goto other;
+                DMA_AHEAD(tag);
+                const uint32_t *const up = (const uint32_t *)dma_ptr_v(pa), k = gs_pvr_upl_run(up);   /* taken whole (gs_pvr_run.h)? */
+                if (!k) goto other;
+                /* its tags: k cnt + k ref with NOP + DIRECTHL, ret with two NOPs */
+                DC_STAT(st.tags += 2 * k + 2; st.tag_id[5]++; st.vif[m0]++; st.vif[m1]++;
+                        st.tag_id[1] += k; st.tag_id[3] += k; st.tag_id[6]++; st.vif[0] += 2 * k + 2; st.vif[0x51] += 2 * k;
+                        uint32_t qw = 0;
+                        for (const uint32_t *t = up; t[0] >> 28 != 6; t += t[0] >> 28 == 1 ? 4 + 4 * (t[0] & 0xFFFF) : 4) qw += t[0] & 0xFFFF;
+                        st.bytes[1] += qw * 16; st.direct_qw += qw);
+                tadr = to;
+                NEXT();
             }
-            if ((m1 & 0x7E) == 0x50) {                                /* a packet to the GIF in place */
-                const uint32_t n = ((c1 - 1) & 0xFFFF) + 1;                           /* DIRECT 0 = 65536 */
-                if (qwc && n >= qwc) {
-                    DC_STAT({ const uint32_t k = fh_key(id, m0, c1); if (!fh[k]++) fhk[nfk++] = (uint8_t)k; qf += qwc; });
-                    tadr = next;
-                    dc_gs_gif_stream((const uint64_t *)w, qwc);
-                    s->direct = n - qwc;
-                    continue;
-                }
-            }
-            /* a material: ref with a count-only code and the UNPACK V4-32 of its data */
-            else if (id == 3 && (c1 >> 16) == (0x6C00u | qwc) && qwc - 1 < 255 && dc_vu1_tag_unpack(c1, w, qwc)) {
-                DC_STAT(st.tags++; st.tag_id[3]++; st.vif[m0]++; st.vif[0x60]++; st.bytes[1] += qwc * 16; st.vif_bytes_unpack += qwc * 16);
-                tadr = next;
-                continue;
+        } else DMA_AHEAD(tag);
+        const uint32_t *const w = (const uint32_t *)dma_ptr_v(pa);
+        if (__builtin_expect(m1 >> 1 == 0x50 >> 1, 1)) {              /* a packet to the GIF in place */
+            const uint32_t n = ((c1 - 1) & 0xFFFF) + 1;                               /* DIRECT 0 = 65536 */
+            if (__builtin_expect(qwc - 1 >= n, 0)) goto other;
+            DC_STAT({ const uint32_t k = fh_key(id, m0, c1); if (!fh[k]++) fhk[nfk++] = (uint8_t)k; qf += qwc; });
+            tadr = to;
+            dc_gs_gif_stream((const uint64_t *)w, qwc);
+            if (__builtin_expect(n != qwc, 0)) { s->direct = n - qwc; if (!--guard) goto bad; goto owed; }
+            NEXT();
+        }
+        /* a material: ref with a count-only code and the UNPACK V4-32 of its data */
+        if ((c1 >> 16) == (0x6C00u | qwc)) {
+            if (id != 3 || qwc - 1 >= 255 || !dc_vu1_tag_unpack(c1, w, qwc)) goto other;
+            DC_STAT(st.tags++; st.tag_id[3]++; st.vif[m0]++; st.vif[0x60]++; st.bytes[1] += qwc * 16; st.vif_bytes_unpack += qwc * 16);
+            tadr = to;
+            NEXT();
+        }
+        if (__builtin_expect(m1 != 0, 0) && !vif1_count_only(m1)) goto other;
+        /* both codes count-only: the packet to vif1_data, which in this state is vif1_packet (no DIRECT owed) */
+        DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++; st.bytes[1] += qwc * 16);
+        tadr = to;
+        if (__builtin_expect(!qwc, 0)) NEXT();
+        if (dc_nnmesh_is(w, qwc * 4)) {                               /* a native mesh packet: all of it, as vif1_packet does in this state */
+            dc_nnmesh_run(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+            NEXT();
+        }
+        if (qwc < 32) {                                               /* a constant, an init call, a mask: most packets */
+            const uint32_t k = dc_vu1_packet(w, qwc, &s->cl, &s->wl);
+            if (k) {
+                DC_STAT(if (k == DC_PKT_CONST) { st.vif[1]++; st.vif[0] += 2; st.vif[0x60]++; st.vif_bytes_unpack += (qwc - 1) * 16; }
+                        else if (k == DC_PKT_QUAD) { st.vif[1] += 2; st.vif[0] += 8; st.vif[0x60] += 2; st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0x17]++; st.vif_bytes_unpack += 18 * 16; }
+                        else if (k == DC_PKT_INIT) { st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0]++; }
+                        else { st.vif[0x20]++; st.vif[0] += 2; });
+                NEXT();
             }
         }
-    other:
-        DC_STAT(st.tags++; st.tag_id[id & 7]++);
-        tadr = tag1_slow(tag, tadr, &cs);
-        if (cs.done || ((t0 >> 31) && (chcr & 0x80))) break;                       /* TIE: stop on tag IRQ */
+        if (dc_vu1_prog(w, qwc)) {
+            DC_STAT(st.vif[0] += 3; st.vif[0x4A]++; st.mpg_bytes += (((w[3] >> 16) - 1 & 0xFF) + 1) * 8);
+            NEXT();
+        }
+        vif_stream(1, w, qwc * 4, 0);
+        if (!--guard) goto bad;
+        goto owed;
     }
+other:
+    DC_STAT(st.tags++; st.tag_id[(t0 >> 28) & 7]++);
+    tadr = tag1_slow(tag, tadr, &cs);
+    if (!cs.done && !((t0 >> 31) && (chcr & 0x80))) {                                 /* TIE: stop on tag IRQ */
+        if (--guard) goto owed;
+bad:    st.bad++;
+    }
+#undef NEXT
     DC_STAT(fh_fold(qf));
     R10(0x10009030u) = tadr;
 }
+#pragma GCC pop_options
 static __attribute__((noinline)) void dma_run(int ch) {
     if (ch == 1) {
         const uint32_t chcr = R10(0x10009000u);

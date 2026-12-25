@@ -7,7 +7,7 @@
  *     with every entry packed until the scene closes (VB_PACKED: all of the buffer), once as the game does: hardly more cuts, less read.
  *  3. The same with large strips on a 640 x 448 target (pixels not compared): the overflow words the TA needs (counted
  *     exactly) stay under TA_OPB_CAP, and scenes that use most of it are not cut.
- *     A scene of several passes stays below their tile matrix (VB_PASS); one of a single pass that goes over it says so (ta_multi_n).
+ *     A scene of several passes stays below their tile matrix (VB_PASS); the matrix is written for each such scene (pvr_ta.c ta_strm_last).
  *  4. The same with strips beside the target first (sent unread: they say nothing about what follows), then 500 to 2000
  *     large ones; with the TA's pointer register (console) and with the estimate alone (Flycast).
  *  5. The room kept for the lists that wait (strm_rest) and the frames after a cut one (strm_cut): no cut.
@@ -37,6 +37,8 @@ typedef struct { int open, pw, ph; } tgt_t;
 static scn_t scn[SCN_MAX]; static tgt_t tg[1]; static int nscn;
 static ta_seg_t segs[SEG_MAX]; static int seg_scn[SEG_MAX], nseg, cur_seg = -1;
 static uint32_t lserial[TA_NLISTS];
+static struct { uint32_t k; } kb;                               /* gs_pvr.c build memo */
+uint32_t ta_strm_vram;
 static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n, late, raise, passes, flush_vb, clip_n; } S;
 static struct { int tgt, list, force_a, late_l; uint32_t hdr[8], serial, late; } cur;
 static uint32_t serial_ctr, gs_pvr_vu_fgen;
@@ -141,7 +143,7 @@ static int o_late, o_n; static uint32_t n_step;                 /* the order as 
 #define LOG 131072
 #define BIG(n) ((int)((n) * (uint64_t)VB_ROOM / (624u << 10)))    /* strip counts chosen for a buffer of 640 KiB */
 #define BIGP(n) ((int)((n) * (uint64_t)TA_OPB_CAP / 24000u))     /* and for 24,000 overflow words */
-uint32_t ta_pass, ta_multi_n; static uint32_t n_full, mat, n_near; int ta_keepz; static int refuse, refused, n_ref;   /* every 3rd pass refused by the TA's position; the scene must be closed */
+uint32_t ta_pass; static uint32_t n_full, n_near; int ta_keepz; static int refuse, refused, n_ref;   /* every 3rd pass refused by the TA's position; the scene must be closed */
 static uint32_t rec[TA_NLISTS][8 * LOG], got[TA_NLISTS][8 * LOG], nrec[TA_NLISTS], ngot[TA_NLISTS];
 static int ended[TA_NLISTS], ta_isopen; static uint32_t endc[TA_NLISTS];
 static uint32_t n_shut, n_pass, n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
@@ -158,7 +160,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *g, int ns, int keep) {
         memcpy(got[l] + 8 * ngot[l]++, e, 32);
     }
     endc[l] = keep ? 0 : ta_end_clip[l];
-    if (!keep) { ended[l] = 1; if (strm >= 0 && !strm_ends) n_next++; if (ta_keepz != (strm >= 0 && ta_pass + 1 < TA_PASS_MAX)) DIE("list %d ends in pass %u, a further one possible: %d, ta_keepz %d", l, ta_pass, strm >= 0, ta_keepz); }
+    if (!keep) { ended[l] = 1; if (strm >= 0 && !strm_ends) n_next++; if (ta_keepz != (strm >= 0 && ta_pass + 1 < TA_GAME_PASSES)) DIE("list %d ends in pass %u, a further one possible: %d, ta_keepz %d", l, ta_pass, strm >= 0, ta_keepz); }
     else if (ta_keepz) DIE("ta_keepz with an open list");
     return 32 * n;
 }
@@ -211,10 +213,9 @@ static void pass_end(void) {                                    /* what was reco
     memset(nrec, 0, sizeof nrec); memset(ngot, 0, sizeof ngot); memset(ended, 0, sizeof ended); memset(dread, 0, sizeof dread); o_late = 0; memset(reg_at, 0, sizeof reg_at);
 }
 void ta_strm_begin(void) { if (!ta_isopen) DIE("ta_strm_begin"); hold = 1; }
-void ta_strm_last(void) { if (!hold || (ended[0] && ended[1] && ended[2]) != refused) DIE("the render could start before the last pass ends"); hold = 0;
-    if (ta_pass && ta_multi_n != ta_pass + 1) mat = ta_multi_n = ta_pass + 1; }   /* pvr_ta.c; mat: what the memory holds */
+void ta_strm_last(void) { if (!hold || (ended[0] && ended[1] && ended[2]) != refused) DIE("the render could start before the last pass ends"); hold = 0; }
 int ta_pass_begin(void) {
-    if (!hold || ta_pass + 1 >= TA_PASS_MAX) DIE("pass %u", ta_pass + 1);
+    if (!hold || ta_pass + 1 >= TA_GAME_PASSES) DIE("pass %u", ta_pass + 1);
     if (refuse && refuse++ % 3 == 0) { if (!(ended[0] && ended[1] && ended[2])) DIE("refused before its lists have ended"); refused = 1; n_ref++; return 0; }
     pass_end(); reg_past = words; ta_pass++; n_pass++; n_near += strm_vram > VB_PASS - (80u << 10);
     if (strm_vram + 8u * TA_CHUNK * TA_ENTRY_VRAM > VB_PASS) DIE("scene %u: pass %u begins at %u of %u: no room for its first 8 chunks below the matrix", n_scene, ta_pass, strm_vram, VB_PASS);
@@ -226,9 +227,7 @@ void ta_close(void) {
     ta_isopen = refused = 0; n_scene++; pass_end();
     if (sto > strm_vram || strm_vram > sent * 40) DIE("scene %u counted %u, stored %u, sent %u", n_scene, strm_vram, sto, sent);
     if (strm_vram > VB_NOW) DIE("scene %u, %u passes, counts %u of %u", n_scene, ta_pass + 1, strm_vram, VB_NOW);
-    if (sto > DC_GS_PVR_VBUF - TA_MULTI_ROOM && ta_multi_n) DIE("scene %u, %u bytes: over the matrix for %u passes, not noted", n_scene, sto, ta_multi_n);
-    if (sto > DC_GS_PVR_VBUF - TA_MULTI_ROOM) mat = 0;
-    if (ta_pass && (mat != ta_pass + 1 || ta_multi_n != mat)) DIE("scene %u of %u passes: the matrix is %u's, noted %u", n_scene, ta_pass + 1, mat, ta_multi_n);
+    if (ta_pass && sto > DC_GS_PVR_VBUF - TA_MULTI_ROOM - 128u) DIE("scene %u, %u passes, %u bytes: past the TA's limit before the matrix", n_scene, ta_pass + 1, sto);
     if (strm_vram > VB_PASS) n_full++;                      /* (one pass: the room behind it is used) */
     if (strm_vram > vmax) vmax = strm_vram;
     if (words > wmax) wmax = words;
@@ -340,7 +339,7 @@ static void case5(int size, int vary) {
         cuts[!large] += n_cut; scene_end();
     }
     printf("lists that wait, buffer nearly full: 3 sudden large frames cut %u times, 42 others %u\n", cuts[0], cuts[1]);
-    if (cuts[1]) DIE("a frame that fits was cut");
+    if (TA_GAME_PASSES > 1 && cuts[1]) DIE("a frame that fits was cut");   /* (without passes: a draw for an ended list cuts) */
 }
 static void case8(void) {
     /* boss stages, 2026-12-24: punch-through and translucent entries wait and fill most of the pool, then come opaque strip runs. Each run
@@ -361,7 +360,7 @@ static void case8(void) {
     }
     printf("strip runs, waiting lists fill the pool: %u frames, %u spills, at most %u a frame, %u cut\n", frames, all, most, n_cut - cut);
     if (most > 30) DIE("a spill for every few strips");
-    if (n_cut != cut) DIE("a frame that fits was cut");
+    if (TA_GAME_PASSES > 1 && n_cut != cut) DIE("a frame that fits was cut");
     raster = 0;
 }
 static void case9(void) {
@@ -381,7 +380,7 @@ static void case9(void) {
         if (k % 4 == 3) { while (strm < 0 || strm_vram < VB_PASS + 6000u) put(TA_OP); scene_end(); }
     }
     printf("a pass near the end of the buffer: %u passes, %u begun in the last 80 KiB, %u scenes cut, %u of one pass over the matrix\n", n_pass - ps, n_near, n_cut - cut, n_full);
-    if (!n_near || n_cut == cut || n_full < 20) DIE("the limit of a scene of several passes is not met");
+    if ((n_near == 0) != (TA_GAME_PASSES == 1) || n_cut == cut || n_full < 20) DIE("the limit of a scene of several passes is not met");
 }
 static void frame7(uint32_t n) { for (uint32_t a = serial; serial - a < n;) put(TA_OP); scene_end(); }
 static void case7(void) {
@@ -531,7 +530,7 @@ int main(int argc, char **argv) {
             scene_end();
         }
         printf("lists in turns, large, %s: %u scenes, %u further passes, %u cut (%u by pointers), most overflow words %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_pass, n_cut, n_opb, wmax);
-        if (!n_pass || !n_opb) DIE("no pass near the pointer limit");
+        if (TA_GAME_PASSES == 1 ? n_pass || !n_cut : !n_pass || !n_opb) DIE("no pass near the pointer limit");
     }
     reg_on = 0; refuse = 1; n_cut = n_opb = n_scene = n_pass = 0;
     for (int f = 0; f < 300; f++) {                             /* the same, every third pass refused: all is still drawn, once */
@@ -540,7 +539,7 @@ int main(int argc, char **argv) {
         scene_end();
     }
     printf("passes refused by the TA's position: %d, %u scenes, %u further passes, %u cut (%u by pointers)\n", n_ref, n_scene, n_pass, n_cut, n_opb);
-    if (!n_ref || (int)n_cut < n_ref) DIE("no refused pass, or no cut after one");
+    if ((n_ref == 0) != (TA_GAME_PASSES == 1) || (int)n_cut < n_ref) DIE("no refused pass, or no cut after one");
     refuse = 0; n_cut = n_opb = n_scene = wmax = vmax = 0;
     for (int f = 0; f < 400; f++) {
         srand((unsigned)f); big = 0.5f + rand() % 100 / 20.f;

@@ -74,7 +74,8 @@ __wrap_func_00547380 @3a20
 +ps2_cpcond0
 aica_sd.o:chan_monitor_us @3d40
 +__wrap_func_0052C660
-dc_strip.o:runs @3ee0
+dc_strip_plain @3ee0
+dc_strip.o:plain_rare @43c0
 +__verify_newlib_patch
 dc_dma.o:engine_start @4d20
 +__wrap_func_0051CD00
@@ -835,7 +836,6 @@ bss:dc_ps2k_thread.o:dc_ee_run_di @33f20
 +bss:dc_ps2k_thread.o:st_hand
 +bss:dc_ps2k_thread.o:st_lzl
 +bss:irq.o:inside_int
-bss:gs_pvr.o:kb @33f40
 +bss:gs_pvr.o:lserial
 +bss:gs_pvr.o:vu_fser
 bss:gs_pvr.o:fk @33f60

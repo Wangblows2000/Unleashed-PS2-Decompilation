@@ -54,4 +54,7 @@ extern const u32 sndfi_dm_lo;          /* module address of the status block */
 u32 sndfi_call(u32 addr, u32 a0, u32 a1, u32 a2, u32 a3, u32 sp);
 void sndfi_relocate(void);
 u32 sndfi_entry(void);
+int sndfi_idle(u32 ask[2]);            /* after a tick: 1 = the next ones do nothing while the voices ask[core] sound */
+int sndfi_skip(u32 k);                 /* k such ticks left out; 1 = the status block would have been sent */
+const void *sndfi_batch0(const void *send);   /* an SFSV call without requests: its reply, or NULL (make the call) */
 #endif
