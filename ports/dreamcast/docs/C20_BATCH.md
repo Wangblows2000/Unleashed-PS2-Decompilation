@@ -44,6 +44,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 62dc51167 | hw-kern 4a84e88e3: zdep constants in registers (read by ac11) | -0.05 (0x3C, estimate) | any disc, ms |
 | 9c4c15fcf | hw-kern d78f452b7: put_const asks for the next line ahead (read by ac11) | -0.05 (estimate) | any disc, ms |
 | 870da69a2 | hw-pose 3be0621f4 + 4a2c20538: Havok animation controls and pose transforms native | -0.5 at night (m60, CHN), ~0 DR (estimate) | link with the wraps, game, ms; host th-hkpose 0 different |
+| bb07b0f34 | hw-preplay: 0d465cc18 first code pages pinned before play; 118ad4a71 + 1f9566de7 code pages by 4 KiB parts (read by a666) | -1.8 PTR after GO, -0.3 EUC, ~0 DR / EGB (estimate) | vmtest.elf and coldtest_gdi FIRST (commands in 118ad4a71); needs the new COLDSUM.BIN; paged fault: revert 1f9566de7 and 118ad4a71 only |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
