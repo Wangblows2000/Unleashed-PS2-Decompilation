@@ -14,6 +14,7 @@ Delete this file when the batch is through.
 | 21cba0444 | sweep_pad.py: a stage unit clears the last mission's entry (hw-mispad) | 0 | the pad on a disc |
 | 73e587722 | displayer list walk 0xD2E10: idle stage-chip draws dropped in the walk (hw-dlist; read by ac11) | -0.15 to -0.3 all | test controls hidden chip and draw distance |
 | cfb272394 | character proxy: simplex solver 0x5B1620, 0x5B0D58 native (hw-coll; read by ac11) | -0.03 to -0.06 | callers of the resulting w (stale in the original too) |
+| 68edcf786 | PS2 DMAC: a chain's end on a masked channel does not wake the interrupt thread (hw-iopq 954d47654; read by a666) | -0.1 all | suspect for hangs, lost interrupts, missing pictures |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
