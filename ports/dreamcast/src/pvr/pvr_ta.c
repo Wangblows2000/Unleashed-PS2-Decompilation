@@ -705,7 +705,7 @@ static void bus_free(const char *what) {    /* dev builds: is a TA DMA running w
 #endif
 }
 static void ta_sync(void) {
-    if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); dc_dma_fifo(); ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
+    if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); dc_dma_fifo(); if ((int32_t)(ta_pending - ta_tkd) > 0) ta_tkd = ta_pending; ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
     bus_free("TA written beside its DMA");
 }
 /* n entries from entry `off` of pool chunk c on, chunks that follow each other */
