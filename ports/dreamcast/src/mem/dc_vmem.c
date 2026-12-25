@@ -695,8 +695,10 @@ static region_t *find(uint32_t va) {
 static uint8_t xg[NXW];                 /* per set: generation, bumped when the set is given to a page (dc_vm_peek memo) */
 static uint32_t xuse;
 static struct { uint32_t res, snap, miss, cap, capfail, lines, lines_hw, wfull, wpages, mmiss, spk, msp, mnw, mns, mnl; } xs;
+uint32_t dc_vm_snap_ser[NXW];           /* per set: number of the snapshot it holds (each capture a new one), 0: none (dc_vm_snap_set) */
+static uint32_t xser;
 static void xc_free(const region_t *r, uint32_t pg) {   /* page backed again or released: its snapshot goes */
-    if (r->xwi && r->xwi[pg]) xs.lines -= xw_unsnap(&xw[r->xwi[pg] - 1]);
+    if (r->xwi && r->xwi[pg]) { dc_vm_snap_ser[r->xwi[pg] - 1] = 0; xs.lines -= xw_unsnap(&xw[r->xwi[pg] - 1]); }
 }
 static void xc_unwant(const region_t *r, uint32_t pg) { /* released: the want set goes too (new memory, new readers) */
     if (!r->xwi || !r->xwi[pg]) return;
@@ -709,7 +711,7 @@ static void xc_capture(const region_t *r, uint32_t pg, uint32_t f) {   /* page l
     if (xw_held(w)) return;
     unsigned fail = 0, got = xw_save(w, (const uint8_t *)(uintptr_t)f, &fail);
     if (fail) xs.capfail++;
-    if (got) xs.cap++;
+    if (got) { xs.cap++; if (!++xser) xser = 1; dc_vm_snap_ser[w - xw] = xser; }
     xs.lines += got; if (xs.lines > xs.lines_hw) xs.lines_hw = xs.lines;
 }
 static void xc_want(region_t *r, uint32_t pg, uint32_t po, uint32_t n) {   /* resident page: lines [po, po + n) are read */
@@ -792,6 +794,13 @@ int dc_vm_peek(uint32_t va, void *dst, uint32_t n) {
 const volatile uint32_t *dc_vm_apt(uint32_t va) {
     const region_t *r = peek_r;
     return r && va - r->va < r->size ? &r->apt[(va - r->va) >> 16] : NULL;
+}
+unsigned dc_vm_snap_set(uint32_t va) {
+    const region_t *r = peek_r;
+    const uint32_t pg = r ? (va - r->va) >> 16 : 0;
+    if (!r || va - r->va >= r->size || !r->xwi || r->apt[pg]) return 0;
+    const unsigned wi = r->xwi[pg];
+    return wi && dc_vm_snap_ser[wi - 1] ? wi : 0;
 }
 static int sp_peek(const region_t *r, uint32_t pg, uint32_t po, uint32_t m, uint8_t *d);
 static int peek_slow(region_t *r, uint32_t off, uint8_t *d, uint32_t n) {
