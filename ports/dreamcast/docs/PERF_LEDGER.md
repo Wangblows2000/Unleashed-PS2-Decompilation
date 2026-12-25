@@ -1059,6 +1059,16 @@ Traces of an older ELF (order_text.py OTHER_ELF:PREFIX): moved by instruction no
 b8999956d on hw-icache's ELF: opcodes that do not fit 13 % by offset, 3 % by instruction. Assembler functions (dc_near_m, ...) have no size in the ELF and stayed at their old address
 (11 % of the references); they move too. An order made from old traces is still an estimate where the source changed.
 
+New list for hw-c19 (2026-12-25, objects of c19xbench, NOSTATS=1): on that code the list of aa3218429 had 29 hot functions behind it and 42,760 bytes of empty slots. Now 749 items at their
+place, 0 behind, `_end` 8c27d1d0, cold head 21.43 of 22 pages (link c19ygame). Replay of the traces of b8999956d moved to the new code, 3 updates a scene, old -> new list:
+
+| | I-misses | D cost |
+|---|---|---|
+| Dragon Road, night 0x3C, m60, tutorial (searched, sampled) | 516,245 -> 447,679 | 636,346 -> 591,154 |
+| Egg Base (not searched) | 370,131 -> 316,432 | 499,911 -> 465,974 |
+
+Times not measured.
+
 ## hw-vc + hw-gif + hw-quad, 0x2E pair (2026-12-24): c18q (0b029e3fa) -> c18r, 55 pairs of equal state (ab.py --state)
 Busy 140.97 -> 128.50 ms, median -12.38 +- 2.44 (game thread -11.3 +- 0.6). Functions x 1.14: eb12b6d1 6.62 -> 0.19, 1a472631 1.45 -> 0.05 (coloured skins as strips, 0 batches refused), dc_vu1 runner about -2,
 particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carry the checking code (no NOSTATS=1): the level is 12-17 ms too high, the difference is not.
