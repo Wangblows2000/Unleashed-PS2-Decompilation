@@ -510,7 +510,7 @@ static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uin
         if (how & MC_PAL) {                              /* func_0052C090, inlined there */
             const uint32_t w = D_(0xF4) ? 2u : D_(0xF0) ? 0u : 1u;
             if (D_(0x158) != w) { func_00536420(w); D_(0x158) = w; }
-            mc_pal.mvp = 0;
+            mc_pal.mvp = mc_pal.light = 0;
         } else func_0052C090();
         return func_0052C140(D_(0x90), MC_W(obj + 0x24) + (MC_W(ms + 0x20) << 3), mtx, how & MC_PAL ? MC_W(ms + 0x14) : 0);
     }
