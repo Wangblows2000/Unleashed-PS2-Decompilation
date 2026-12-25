@@ -967,7 +967,6 @@ static uint8_t sd_ms[DC_VU1_MAXPROG];                  /* the handler takes batc
 static uint8_t sd_rn[DC_VU1_MAXPROG];                  /* DC_STRIP_*: dc_strip_run runs the program's batches of a native mesh packet */
 extern __typeof__(dc_strip_run) dc_strip_run __attribute__((weak));
 extern __typeof__(dc_strip_plain) dc_strip_plain __attribute__((weak));
-extern __typeof__(dc_strip_keep) dc_strip_keep __attribute__((weak));
 extern __typeof__(dc_skin_run) dc_skin_run __attribute__((weak));
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
@@ -1569,7 +1568,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
         if (rn && (rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam && tb[0] == vif.tops_cur) {
             dc_vu1_cur_prog = (uint16_t)s;
-            if ((dc_vu1_ta_sopen == 0) & ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC))) c = dc_strip_keep(&dc_vu1, rn, h, tb) ? nb : dc_strip_plain(&dc_vu1, rn, h, &p, tb);
+            if ((dc_vu1_ta_sopen == 0) & ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC))) c = dc_strip_plain(&dc_vu1, rn, h, &p, tb);
             if (c < nb) { const uint32_t tc[2] = { tb[c & 1], tb[~c & 1] }; c += dc_strip_run(&dc_vu1, rn, h, t + c, nb - c, &p, tc); }
             if (c) {
                 dc_vu1.itop = vif.itops;

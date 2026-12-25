@@ -151,8 +151,8 @@ constants were replaced prints in the report. Not bit-exact at vertex level in (
 Why: the chain walk with the GS state build and the strip loop do not fit the 8 KB code cache together, so both are fetched again for every mesh. A replay of the calls gave 0.9-1.1 ms
 an update at Dragon Road and Eggmanland, up to 2.0 with an ideal order of the code (ad175709a0a27d540). Expected, not measured with this code.
 
-**How.** `dc_nnmesh_run` asks `dc_strip_keep` first (families CLIP and NC, one layer, vertex colours). It builds the state (`gs_pvr_vu_run`), makes the rows, looks at every batch's sphere and
-writes a record (`dc_tp_t`, 96 bytes: header, texture scale, tables, list, mesh) with the constants (`dc_tpk_t`, 120 bytes, shared by neighbours of equal constants). The mesh then counts as done.
+**How.** `dc_strip_plain` (families CLIP and NC, one layer, vertex colours) builds the state (`gs_pvr_vu_run`) and makes the rows as before; then `keep` looks at every batch's sphere and
+writes a record (`dc_tp_t`, 88 bytes: header, texture scale, tables, list, mesh) with the constants (`dc_tpk_t`, 120 bytes, shared by neighbours of equal constants). The mesh then counts as done.
 `gs_pvr_tp_flush` runs the records in order: `tp_set` puts a record's state into `cur` and `fk`, `dc_strip_go` its rows into `dc_strip_s`, `plain_go` draws as before; then the live state again.
 
 **Only meshes that cannot fail are kept**, because later nothing can be asked again (registers and constants are the next meshes'). Every batch: nearer than the far limit; behind the near plane
@@ -165,8 +165,8 @@ the first translucent or punch-through mesh of a scene (`ord_bits` asks for them
 another target, offset or scissor (`geo_build`); another alpha table (`fk_alut`); the end of a segment (`seg_close`: all cuts, VRAM drains, seals); the end of the chain; `dc_strip_run`, `dc_skin_run`,
 `dc_quad_draw`; before any VU1 program or kernel starts (`dc_vu1_run`, `sd_run_fp`: they use the same record buffer and batch constants).
 
-**RAM** (PROF=0 NOSTATS=1): .bss 1,740 bytes, code 3,460 bytes: 5.2 KB of the ~28 KB left.
+**RAM** (PROF=0 NOSTATS=1): .bss 1,676 bytes, code 3,300 bytes: 5.1 KB of the ~28 KB left.
 
 **Open**: run_eq.sh (same TA words as hw-c20), the game, ms. `src/gametext/text_order.txt` is from an older trace: the gain needs a new order with the first pass's functions (`dc_nnmesh_run`,
-`dc_strip_keep`, `gs_pvr_vu_run`, `build_state`, `put_const`) apart from each other and the second pass's (`plain_go`, `gs_pvr_vu_run_open`, `dc_strip_f`, `vu_close`) likewise; between the two it does not matter.
+`dc_strip_plain`, `keep`, `gs_pvr_vu_run`, `build_state`, `put_const`) apart from each other and the second pass's (`plain_go`, `gs_pvr_vu_run_open`, `dc_strip_f`, `vu_close`) likewise; between the two it does not matter.
 With statistics on, "VU1-GUARD kept mesh" says that a record was not drawn whole: that must never appear.

@@ -975,29 +975,14 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
     mine(0);
     return c;
 }
-#define PCS(v, fam) const uint32_t pc = (v)->tpc & 0x7FF, nc = (fam) == DC_STRIP_NC, cont = nc ? 93 : 96; \
-    if (((pc != (nc ? 47u : 24u)) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0)) return 0
-/* pp: plain_go's; top: strip_run's.  Returns the batches done */
-uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const uint32_t **const pp, const uint32_t top[2]) {
-    PCS(v, fam);
-    DC_TP_SYNC();
-    const int32_t fr = gs_pvr_vu_run(0x1C, &S, ROOM);
-    if (!fr || (STALE(v, fam) && !rows(v, fam)) || S.orth) return 0;         /* (strip_run asks again: the state is clean, nothing is open) */
-    const uint32_t c = plain_go(h, fr, pp);
-    if (c) { v->tops = top[(c - 1) & 1]; v->tpc = cont; }                    /* ran */
-    return c;
-}
 /* ---- meshes kept: the strips after the state of several (dc_strip_s.h) ---- */
 static dc_tpk_t tk[DC_TP_MAX] __attribute__((aligned(32)));
 static uint32_t tkn;
 #define KDIFF(K) ((S.gen ^ (K)->gen) | (S.fam ^ (K)->fam) | (S.gz ^ (K)->gz) | (S.gw ^ (K)->gw))
-/* The state as dc_strip_plain has it, then a record instead of the strips.  Later nothing can be asked again (the registers and the constants are the next meshes'), so only a mesh whose
+/* A record instead of the strips, on dc_strip_plain's state.  Later nothing can be asked again (the registers and the constants are the next meshes'), so only a mesh whose
  * every batch plain_go is certain to take: no far plane in it, no depth beyond the range known (a sample would change the fit), no alpha the state refuses, room for all of it.  A batch
- * behind the near plane, across it or across the clipper's window is taken, but its room asked for */
-uint32_t dc_strip_keep(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const uint32_t top[2]) {
-    PCS(v, fam);
-    if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
-    if (!gs_pvr_vu_run(0x1C, &S, ROOM) || (STALE(v, fam) && !rows(v, fam)) || S.orth) return 0;
+ * behind the near plane, across it or across the clipper's window is taken, but its room asked for.  0: not one to keep, nothing done */
+NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     if (!dc_tp_n) tkn = 0;
     dc_tpk_t *K = &tk[tkn];
     const float *const W = S.R[3], *const g = h->grid, s = g[3];
@@ -1033,8 +1018,26 @@ uint32_t dc_strip_keep(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h,
     q->h = h; q->K = K; tkn += mk;
     __asm__("" : : : "memory");
     dc_tp_n++;                                                    /* (last: the record is whole) */
-    v->tops = top[(h->nb - 1) & 1]; v->tpc = cont;                /* ran */
     return 1;
+}
+/* pp: plain_go's; top: strip_run's.  Returns the batches done, or kept: all (*pp is not moved then) */
+uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const uint32_t **const pp, const uint32_t top[2]) {
+    const uint32_t pc = v->tpc & 0x7FF, nc = fam == DC_STRIP_NC, cont = nc ? 93 : 96;
+    if (((pc != (nc ? 47u : 24u)) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0)) return 0;       /* (dc_strip_run runs the queue) */
+    if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
+    int32_t fr = gs_pvr_vu_run(0x1C, &S, ROOM);
+    if (!fr || (STALE(v, fam) && !rows(v, fam)) || S.orth) return 0;         /* (strip_run asks again: the state is clean, nothing is open) */
+    uint32_t c = h->nb;
+    if (!keep(h, nc)) {
+        if (dc_tp_n) {                                            /* the kept ones first, then its state again: clean, but the strip is theirs, and so are the rows */
+            gs_pvr_tp_flush();
+            fr = gs_pvr_vu_run(0x1C, &S, ROOM);
+            if (!fr || (STALE(v, fam) && !rows(v, fam))) return 0;
+        }
+        c = plain_go(h, fr, pp);
+    }
+    if (c) { v->tops = top[(c - 1) & 1]; v->tpc = cont; }         /* ran */
+    return c;
 }
 void dc_strip_go(const dc_tp_t *const q) {
     const dc_tpk_t *const K = q->K;

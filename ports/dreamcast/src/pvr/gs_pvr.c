@@ -3726,13 +3726,13 @@ static void tp_get(dc_tp_t *const q) {
     const uint32_t *h = (const uint32_t *)&cur.hdr;
     for (int i = 0; i < 8; i++) q->hdr[i] = h[i];
     q->ua = fk.ua; q->ub = fk.ub; q->va = fk.va; q->vb = fk.vb; q->fogmask = fk.fogmask; q->rgbor = fk.rgbor; q->alut = fk.alut; q->mode = fk.mode;
-    q->list = (uint32_t)cur.list; q->serial = cur.serial; q->textured = (uint32_t)cur.textured; q->avmin = cur.avmin; q->clip_en = (uint32_t)cur.clip_en; q->cr = cur.cr;
+    q->list = (uint32_t)cur.list; q->serial = cur.serial; q->textured = (uint32_t)cur.textured; q->avmin = cur.avmin;
 }
 static void tp_set(const dc_tp_t *const q) {
     uint32_t *h = (uint32_t *)&cur.hdr;
     for (int i = 0; i < 8; i++) h[i] = q->hdr[i];
     fk.ua = q->ua; fk.ub = q->ub; fk.va = q->va; fk.vb = q->vb; fk.fogmask = q->fogmask; fk.rgbor = q->rgbor; fk.alut = q->alut; fk.mode = q->mode;
-    cur.list = (int)q->list; cur.serial = q->serial; cur.textured = (int)q->textured; cur.avmin = q->avmin; cur.clip_en = (int)q->clip_en; cur.cr = q->cr;
+    cur.list = (int)q->list; cur.serial = q->serial; cur.textured = (int)q->textured; cur.avmin = q->avmin;
 }
 /* Kept: only a state whose own list needs nothing of the scene that an earlier kept mesh would still change.  ord_bits asks whether the scene has translucent or punch-through
  * entries, so the first mesh of such a list, and one that reads the screen, are drawn at once.  Room: the unused chunks, less what the kept ones may take and what a run asks for
