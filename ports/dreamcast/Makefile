@@ -241,6 +241,7 @@ GAME_WRAPS += func_00543FF0
 GAME_WRAPS += func_00543E90 func_00542890
 GAME_WRAPS += func_00545270 func_0054D6C0 func_0025E800 func_0025E3F0 func_002602E0
 GAME_WRAPS += func_005432C0 func_0054D3C0 func_005436F0
+GAME_WRAPS += func_00260250
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
