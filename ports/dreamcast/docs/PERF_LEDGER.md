@@ -1110,6 +1110,9 @@ goes back to an older commit keeps the newer objects (the source comes back with
   chunk (not with vertex colours, not in skin_two). Expected 3 cycles a strip vertex of a first part, 60 to 80 a batch: estimates from the loops. Compiled only, with near_eq.c and stripbench.c. The MOVCA.L uses
   of aa9807dd4 were read by a second agent: no fault.
 - Thought through and left: normals and colours in one loop. Both matrices and the light vector need all 32 FPU registers, so the three FIPRs of a colour wait for each other: about 35 cycles against 31 for the two loops.
+- `kept_light` (2026-12-25): lit parts under 50 pixels a metre and 64 pixels across get their light colours in every second picture; positions stay this picture's (so no lag of the body, no view matrix, 4 instead
+  of 20 to 24 bytes a vertex kept: 11 KB fixed, 48 parts, 2,048 vertices). The light is about 0.35 to 0.45 ms of m60_t18 with the new format, so 0.15 to 0.2 ms an update there, perhaps 0.5 in the heavy run,
+  0 by day: estimates. Keeping positions too would add at most about as much. The 2 to 4 ms of the plan's item 3 are not there. Test: tests/vu1/kept_light.sh (host). Sonic is not asked for by name: beyond about 11 m he is treated alike.
 ## Small exact savings (hw-small, from 2026-12-24)
 
 Switch boxes, func_00363200: the boxes near the point are listed once and tested alone until the point has moved by 128 (32 with many boxes); before, all 312 / 735 box tests an update (DR / EGB) went through the sphere test. Estimate from the t18 recordings 0.06 / 0.17 ms, not measured. Exact: tests/asm_c/test_gamefast.sh "po", 30,000 calls of a walking point on two tables against the original, 0 mismatches; six controls for the list fail as they must.
