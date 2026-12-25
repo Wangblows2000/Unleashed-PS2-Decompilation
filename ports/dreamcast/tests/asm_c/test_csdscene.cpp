@@ -53,7 +53,7 @@ void mips_bad_jump(const char *fn, u32 t) { printf("bad jump %s %08x\n", fn, t);
 void mips_trap_insn(const char *i, const char *fn) { printf("trap %s %s\n", i, fn); abort(); }
 void dc_mips_cache_line(u32) {}
 #define EITHER(f) u32 __real_func_##f(FA); u32 nat_func_##f(FA); u32 __wrap_func_##f(FA) { return nat ? nat_func_##f(PA) : __real_func_##f(PA); }
-EITHER(0028A0A0) EITHER(002896A0) EITHER(00289BA0) EITHER(00289F10) EITHER(0028D560) EITHER(0028D5D0)
+EITHER(0028A0A0) EITHER(00280F70) EITHER(002896A0) EITHER(00289BA0) EITHER(00289F10) EITHER(0028D560) EITHER(0028D5D0)
 u32 __real_func_0028A8B0(FA); u32 nat_func_0028A8B0(u32);
 u32 __wrap_func_0028A8B0(FA) { tints[nat]++; quads[nat] += M32(a0 + 0x88); return nat ? nat_func_0028A8B0(a0) : __real_func_0028A8B0(PA); }
 u32 __real_func_0028A380(FA); u32 nat_func_0028A380(u32, u32, u32, u32);

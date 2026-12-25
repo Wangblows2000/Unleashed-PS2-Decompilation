@@ -191,6 +191,20 @@ uint32_t __wrap_func_002896A0(CS_ARGS) {
     return v0;
 }
 
+/* func_00280F70 (pattern object): a scene's own node before its casts, ~60 calls an update, nearly always finished (+0x7C bit
+ * 0x80000) under the same screen scales as last time (node+0x8C -> the six floats it was made with: the pairs 0x8813C0, 0x8813E0
+ * and 0x8813D0 * 0x8813C0): then only the redraw bits are cleared. Everything else: the original. */
+uint32_t __real_func_00280F70(uint32_t);
+uint32_t __wrap_func_00280F70(uint32_t a0) {
+    const uint32_t n = CS_R32(a0 + 0xC), k = CS_R32(n + 0x8C), w = CS_R32(n + 0x7C) & 0xFFF87FFFu;
+    if (!k || !(w & 0x80000)) return __real_func_00280F70(a0);
+    const float x = CS_F32(0x008813C0u), y = CS_F32(0x008813C4u);
+    if (!(CS_F32(k) == x && CS_F32(k + 4) == y && CS_F32(k + 8) == CS_F32(0x008813E0u) && CS_F32(k + 12) == CS_F32(0x008813E4u)
+          && CS_F32(k + 16) == CS_F32(0x008813D0u) * x && CS_F32(k + 20) == CS_F32(0x008813D4u) * y)) return __real_func_00280F70(a0);
+    CS_R32(n + 0x7C) = w;
+    return 0;
+}
+
 uint32_t CsdmScene_GetOrCreateMotionPattern(uint32_t);
 static inline uint32_t cs_pattern(uint32_t scene) {
     const uint32_t r = CS_R32(scene + 0xAC);
