@@ -663,7 +663,7 @@ Judge a change by a replay with the function order searched anew on both sides (
 Traces of ~/order-traces/fr (Deck; the tree before hw-pgo2), 3 updates, today's function order, raw ms of I-stall an update (18.7 cycles a miss; console x 1.22), Dragon Road / Egg Base.
 
 **Blocks that few calls run.** `blocks.py ELF --few 0.25` marks the blocks that run in less than a quarter of their function's calls, `blkpack.cc` puts
-them between the others and the ones that never ran. Replay with every function of the update laid out so (literal pools and longer branches not counted):
+them between the others and the ones that never ran. Replay (tools/prof/blkest.py) with every function of the update laid out so (literal pools and longer branches not counted):
 
 | layout | misses | ms |
 |---|---|---|
@@ -678,7 +678,7 @@ them between the others and the ones that never ran. Replay with every function 
 **-Os.** gs_pvr.c, dc_gfx_policy.c, dc_vu1_native.c, dc_ps2hw.c, dc_gamefast.c, dc_meshcull.c, dc_nncull.c, dc_drawsub.c, dc_nntex.c, dc_csddraw.c, dc_csdfast.c are built -Os (Makefile), gs_pvr.c's loops at -O2 (`#pragma GCC optimize`:
 upload sets, hashes, IMAGE data, PACKED vertices, ta_pack). gs_pvr.c 138.6 -> 117.0 KB; build_state 5,448 -> 4,240 bytes, list_ready 1,024 -> 596, fk_build 592 -> 428, gs_pvr_vu_end 624 -> 352. If the misses follow the sizes: -1.2 / -1.1 ms
 over these files, of it gs_pvr.c -0.69 / -0.59: an upper estimate, the extra instructions are not in it. Same fused operations in every function compared by count, so the vertices should stay bit-equal: **to be shown by ab.py**.
-gamelink's `hot_o2` (267 resident game units at -O2, chosen when no simulator charged a miss) deserves the same question.
+gamelink's `hot_o2` units at -O2 are not worth a change: about 2,000 of 116,000 misses an update.
 
 ### Tables, hw-int 2026-12-22 (release flags; ms per game update at 200 MHz)
 | Window | instructions | issue | I-stall (misses) | D-stall (read / write misses, write-backs) | uncached | busy |
