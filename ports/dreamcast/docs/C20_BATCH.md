@@ -120,6 +120,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 55c35b482 | hw-coll 8c23ed1e3 + d1942ede7 + b9f7c7193 + 5cf645e31: drivers of the physics step and pair handlers native, motions of up to 32 quiet islands first (CHANGES THE ORDER); one merge, they only go together (read by a03b) | -0.2 to -0.35 (estimate) | link, game, ms; suspect if physics is odd or the stack is overwritten: revert this merge whole |
 | e0d0ce1f7 | hw-tex2 d9ada824c: before a cut for the vertex buffer the waiting lists are packed in the pool, strm_known (read by a666, their line is in) | about 0 | link, emulator, console; stats disc: flush pool, cuts for the vertex buffer, opb at 0x4E, 102, 103, Apotos z 542-605 / 639-700, boost at full energy; PVR-GUARD must be 0 |
 | cd707705e | hw-caps e5cd368a3 + 672246b1f: capsule contacts 0x566950, 0x6331D0, 0x564CC0, 0x632E60 native (read by a246; the alignment fix by ac11) | -0.4 to -0.6 m60, 0 elsewhere (estimate) | link, emulator, console, ms; suspect if fights have odd contacts |
+| d83f2af7e | hw-sys3 ff5c58edf: three divisions a state and a chunk by one FDIV, ta_udiv (read by ac11) | -0.05 (estimate) | link, emulator, console, ms |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
