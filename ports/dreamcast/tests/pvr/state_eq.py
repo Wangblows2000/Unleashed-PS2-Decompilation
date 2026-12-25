@@ -48,7 +48,7 @@ static void fk_build(void); static void fk_z(void);
     o += fn(s, 'static __attribute__((noinline)) void gs_prim(') + fn(s, 'void gs_pvr_vu_cull(') + fn(s, 'static int late_ok(') + fn(s, 'static void late_tr(') + fn(s, 'static void late_end(')
     return o
 def main():
-    d = tempfile.mkdtemp(prefix='state_eq', dir='build' if os.path.isdir('build') else None)
+    d = tempfile.mkdtemp(prefix='state_eq')   # (TMPDIR)
     try:
         A = KOS + '/kernel/arch/dreamcast/include'
         for x in ('kos', 'arch', 'dc'): os.makedirs(d + '/s/' + x)
