@@ -158,7 +158,9 @@ writes a record (`dc_tp_t`, 88 bytes: header, texture scale, tables, list, mesh)
 `gs_pvr_tp_flush` runs the records in order: `tp_set` puts a record's state into `cur` and `fk`, `dc_strip_go` its rows into `dc_strip_s`, `plain_go` draws as before; then the live state again.
 
 **Only meshes that cannot fail are kept**, because later nothing can be asked again (registers and constants are the next meshes'). Every batch: nearer than the far limit; behind the near plane
-or across it only in CLIP; no depth outside the range known (`zc`), so the depth fit does not change; alpha not below what the state takes. Not kept: orthographic, a state that reads the screen,
+or across it only in CLIP; alpha not below what the state takes. A depth outside the range known (`zc`) is taken too (hw-mesh21): its sample is merged and the fit solved when the strips are made,
+before anything outside the queue reads `zc`. `vu_zmerge` refuses a sample only if the fit would fall; `gs_pvr_tp_new` rules that out beforehand: every such mesh's own Z line (`zends`) at the known far end lies
+below its and every other kept one's at the known near end, and below / above `zc`'s two samples, by 1,024. No fit yet, or a state without samples (`fk.mode` not 2): not kept. Not kept: orthographic, a state that reads the screen,
 the first translucent or punch-through mesh of a scene (`ord_bits` asks for them), no scene open. Such a mesh runs the queue and is drawn as before.
 
 **Room**: vertices + 8 + a chunk a mesh, 288 + a chunk for each batch that may be cut, 6 chunks left over for the next run. No room: queue run, mesh drawn as before, so cuts fall as before.

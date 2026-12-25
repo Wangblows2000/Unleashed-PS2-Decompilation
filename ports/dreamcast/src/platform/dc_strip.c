@@ -980,8 +980,17 @@ static dc_tpk_t tk[DC_TP_MAX] __attribute__((aligned(32)));
 static uint32_t tkn;
 #define KDIFF(K) ((S.gen ^ (K)->gen) | (S.fam ^ (K)->fam) | (S.gz ^ (K)->gz) | (S.gw ^ (K)->gw))
 /* A record instead of the strips, on dc_strip_plain's state.  Later nothing can be asked again (the registers and the constants are the next meshes'), so only a mesh whose
- * every batch plain_go is certain to take: no far plane in it, no depth beyond the range known (a sample would change the fit), no alpha the state refuses, room for all of it.  A batch
+ * every batch plain_go is certain to take: no far plane in it, no alpha the state refuses, room for all of it, and with a depth beyond the range known (its sample then moves the fit
+ * when the strips are made, before anything else reads it) only where gs_pvr's merge cannot refuse it (zends, gs_pvr_tp_new).  A batch
  * behind the near plane, across it or across the clipper's window is taken, but its room asked for.  0: not one to keep, nothing done */
+/* the GS Z of the rows' line (zf's, not cut to 24 bits) at both ends of the range known; 0: it falls, or leaves the 24 bits between w = b and w = f */
+NI uint32_t zends(float *const o, const float b, const float f) {
+    const float *const Z = S.R[2], *const W = S.R[3], a0 = fabsf(W[0]), a1 = fabsf(W[1]), a2 = fabsf(W[2]);
+    const int j = a0 > a1 ? (a0 > a2 ? 0 : 2) : (a1 > a2 ? 1 : 2);
+    const float A = Z[j] / W[j], B = Z[3] - A * W[3];
+    o[0] = A + B * S.qlo; o[1] = A + B * S.qhi;
+    return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 0.0f) & (uint32_t)(A * b + B < 16777216.0f * b);
+}
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     if (!dc_tp_n) tkn = 0;
     dc_tpk_t *K = &tk[tkn];
@@ -997,23 +1006,31 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     } else K--;
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * 0x1p-15f, n = len3(w0, w1, w2) * 1.001f;
-    const float lo = S.lo, h0 = S.qlo < 1.0e30f ? 0.999f / S.qlo : 0.0f, hi = h0 < S.hi ? h0 : S.hi, l0 = S.qhi > 0.0f ? 1.001f / S.qhi : 3.0e38f, gb = K->gb * s;
-    const uint32_t across = (uint32_t)(nc == 0) & (uint32_t)(l0 <= lo);
+    if (!(S.qlo <= S.qhi)) return 0;                              /* (no range yet) */
+    const float lo = S.lo, h0 = 0.999f / S.qlo, l0 = 1.001f / S.qhi, gb = K->gb * s;
+    float bm = 3.0e38f, fm = 0.0f;                                /* the nearest and the farthest w drawn */
     const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const te = t + h->nb;
     uint32_t need = h->nv + 8 + TA_CHUNK, am = 255;               /* (a header, a clip rectangle and the strip before it; the chunk's rest) */
     do {
         const float r = (float)t->r, c = ((w0 * (float)t->q[0] + w1 * (float)t->q[1]) + w2 * (float)t->q[2]) + wc, d = r * n + e, b = c - d, f = c + d;
         const uint32_t z = (uint8_t)t->z;
         if (z < am) am = z;
-        if (!(f < hi)) return 0;
+        if (!(f < S.hi)) return 0;
         if (!(b > lo)) {
-            if (f < lo && !nc) continue;                          /* behind: not drawn */
-            if (!across) return 0;
+            if (nc) return 0;
+            if (f < lo) continue;                                 /* behind: not drawn */
+            bm = lo;                                              /* (the nearest there is) */
             need += NEAR_MAX + TA_CHUNK;
-        } else if (!(b > l0)) return 0;
-        else if (!(b > gb * r)) need += NEAR_MAX + TA_CHUNK;
+        } else {
+            if (b < bm) bm = b;
+            if (!(b > gb * r)) need += NEAR_MAX + TA_CHUNK;
+        }
+        if (f > fm) fm = f;
     } while (++t < te);
-    dc_tp_t *const q = gs_pvr_tp_new(need, am);
+    float zl[2];
+    const uint32_t wide = (uint32_t)(!(fm < h0)) | (uint32_t)(!(bm > l0));
+    if (wide && !zends(zl, bm, fm)) return 0;
+    dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
     if (!q) return 0;
     q->h = h; q->K = K; tkn += mk;
     __asm__("" : : : "memory");
