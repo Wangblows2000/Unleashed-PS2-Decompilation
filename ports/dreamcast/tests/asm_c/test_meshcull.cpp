@@ -95,6 +95,8 @@ struct dc_meshcull_skin_stats { u32 seen, tested, cull_near, cull_far, cull_side
 extern struct dc_meshcull_skin_stats dc_meshcull_skin;
 u32 func_00532A40(FA); u32 __real_func_00532A40(FA);
 u32 func_00532F30(FA); u32 __real_func_00532F30(FA);
+u32 func_005239A0(FA); u32 __real_func_005239A0(FA);
+u32 func_0052CA90(FA); u32 __real_func_0052CA90(FA);
 u32 func_00523900(u32, u32);
 u32 func_0052BEB0(u32, u32);
 u32 func_00516560(u32, u32, f32);
@@ -323,6 +325,8 @@ u32 func_00523300(u32 a0) { vu_light = mh(a0) * 3; M32(0x0089C698u) = 0; if (ski
 u32 func_0052BAA0(u32 a0) { vu_light = mh(a0) * 5; M32(0x0089C698u) = 0; if (skin_mode) logc(4, mh(a0)); return 0; }
 u32 func_00536A60(u32 a0, u32 a1) { if (a0 == 1) vu_mvp = mh(a1); if (skin_mode || a0 != 1) logc(5, a0, mh(a1)); return 0; }
 u32 func_0051E640(u32 a0, u32 a1) { logc(6, mh(a0), a1); return 0; }
+u32 dc_gp_mvp(u32 a, u32 b) { static u32 t[16] __attribute__((aligned(16))); func_005184C0((u32)(uintptr_t)t, a, b); return func_00536A60(1, (u32)(uintptr_t)t); }
+u32 dc_gp_reg0(u32 a0) { logc(13, a0, 0); return 0; }
 static u32 draw(u32 id, u32 a0, u32 a1) {
     const u32 i = M32(D_MSIDX), h = hsh(id);
     logc(id, a0, a1, M32(D_NODE)); logc(30, vu_mvp, vu_light, M32(0x0089C914u));
@@ -496,11 +500,12 @@ static void loop_tests(void) {
 static long c_cases, c_skip, c_keep, c_flagkeep;
 static void object_tests(void) {
     typedef u32 (*LF)(FA);
-    static const LF wrapf[2] = { func_00532A40, func_00532F30 }, realf[2] = { __real_func_00532A40, __real_func_00532F30 };
+    static const LF wrapf[4] = { func_00532A40, func_00532F30, func_005239A0, func_0052CA90 },
+                    realf[4] = { __real_func_00532A40, __real_func_00532F30, __real_func_005239A0, __real_func_0052CA90 };
     static const u32 masks[5] = { 0x80000000u, 0x305, 0x307, 0x101, 0x102 };
     static const u32 flagv[10] = { 0x60, 0x60, 0x60, 0, 2, 0x20, 0x40, 0x100, 0x1000, 1 };
     for (u32 it = 0; it < 60000; it++) {
-        const u32 which = it % 2;
+        const u32 which = it % 4;   /* 2, 3: a palette; no skinned sub-objects then (F has their loops) */
         seed_case = it + 1000000;
         Cam c = cam_rand(); c.zn = 1.0; c.zf = lrange(200.0, 5000.0);
         cam_set(c, c.zn, c.zf);
@@ -519,7 +524,7 @@ static void object_tests(void) {
         u32 st[16], g = 0; int pred[16], allskip = 1;
         for (u32 sI = 0; sI < nsub; sI++) {
             const u32 sub = SUBS + 0x14 * sI, n = 1 + rnd() % 4;
-            const u32 ty = (1u << (rnd() % 3)) | (rnd() % 4 == 0 ? 0x200u : 0x100u) | (rnd() % 8 == 0 ? 0x300u : 0);
+            const u32 ty = (1u << (rnd() % 3)) | (which < 2 && rnd() % 4 == 0 ? 0x200u : 0x100u) | (which < 2 && rnd() % 8 == 0 ? 0x300u : 0);
             M32(sub) = ty; M32(sub + 4) = n; M32(sub + 8) = MSETS + 0x24 * g;
             const int reached = (mask == 0x80000000u || ((ty & mask & 7) && (ty & mask & 0x300))) && !(ty & 0x200);
             for (u32 k = 0; k < n; k++, g++) {

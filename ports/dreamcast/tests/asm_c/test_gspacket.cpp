@@ -50,6 +50,23 @@ u32 func_00529FC0(SIG) { return 0; } u32 func_00529DB0(SIG) { tr[3] ^= 5; return
 u32 __real_func_0052CF60(u32 a) { return func_0052CF60(a, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 u32 func_00222AB0(u32) { return 0; } u32 __real_func_004E4930(u32, u32, u32) { return 0; } u32 __real_func_004E5E40(u32) { return 0; }   /* the radar wrappers: not run here */
 }
+extern "C" {
+u32 func_005371C0(SIG); u32 func_00523300(SIG); u32 func_0052BAA0(SIG); u32 __wrap_func_00523300(u32); u32 __wrap_func_0052BAA0(u32); u32 dc_gp_mvp(u32, u32); u32 dc_gp_reg0(u32);
+u32 func_005184C0(u32 d, u32 a, u32 b) { u32 t[16]; for (int k = 0; k < 16; k++) t[k] = M32(a + 4 * k) * 31 ^ M32(b + 4 * k); for (int k = 0; k < 16; k++) M32(d + 4 * k) = t[k]; return 0; }
+static u32 light1(u32 d, u32 n, u32 m) { for (int k = 0; k < 16; k++) M32(d + 4 * k) = M32(m + 4 * k) * 7 ^ M32(n); return 0; }
+static u32 light2(u32 d, u32 n, u32 m) { for (int k = 0; k < 16; k++) M32(d + 4 * k) = M32(m + 4 * k) * 9 ^ M32(n + 4); return 0; }
+void *mips_resolve(u32 a) { if (a != 1 && a != 2) abort(); return a == 1 ? (void *)light1 : (void *)light2; }
+void *mips_resolve_w(u32 a, u32, u32, u32) { return mips_resolve(a); }
+void *dc_ic_miss(void *, u32 a) { return mips_resolve(a); }
+void *dc_ic_miss_w(void *, u32 a, u32, u32, u32) { return mips_resolve(a); }
+}
+#define SG u32 a, u32 b, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32
+static u32 o_mvp(SG) { static u32 t[16] __attribute__((aligned(16))); func_005184C0((u32)(uintptr_t)t, a, b); return func_00536B00((u32)(uintptr_t)t, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+static u32 o_reg0(SG) { return func_005371C0(a, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+static u32 n_mvp(u32 a, u32 b, u32, u32) { return dc_gp_mvp(a, b); }
+static u32 n_reg0(u32 a, u32, u32, u32) { return dc_gp_reg0(a); }
+static u32 n_l1(u32 a, u32, u32, u32) { return __wrap_func_00523300(a); }
+static u32 n_l2(u32 a, u32, u32, u32) { return __wrap_func_0052BAA0(a); }
 typedef u32 (*ofn)(SIG); typedef u32 (*nfn)(u32, u32, u32, u32); typedef u32 (*ffn)(f32, f32, f32);
 static const struct { const char *name; ofn o; nfn n; ffn f; int ret; } F[] = {
 #define X(n, a, r) { #n, func_##n, __wrap_func_##n, 0, r },
@@ -57,6 +74,8 @@ static const struct { const char *name; ofn o; nfn n; ffn f; int ret; } F[] = {
 FNS
 #undef X
 #undef FX
+    { "projection * matrix", o_mvp, n_mvp, 0, 1 }, { "register packet", o_reg0, n_reg0, 0, 1 },
+    { "light 523300", func_00523300, n_l1, 0, 0 }, { "light 52BAA0", func_0052BAA0, n_l2, 0, 0 },
 };
 enum { NF = sizeof F / sizeof *F };
 static u64 rs;
@@ -85,7 +104,7 @@ int main(void) {
         M32(c + 0x2C) = (BUF + 16 * (rnd() % 256) + (rnd() % 8 == 0 ? 4 * (rnd() % 4) : 0)) | (rnd() % 4 == 0 ? 0x20000000u : 0);
         M32(c + 0x30) = M32(c + 0x2C);
         M32(g + 0x10) = rnd() % 16;
-        M32(0x00873F48u) = g;
+        M32(0x00873F48u) = g; M32(0x00872894u) = 1; M32(0x00872898u) = 2;
         u32 a[4] = { rnd(), rnd(), rnd(), rnd() };
         u32 src = rnd() % 4 ? SRC + 16 * (rnd() % 256) + (rnd() % 8 == 0 ? rnd() % 16 & ~3u : 0) : BUF + 16 * (rnd() % 300);
         const f32 x[3] = { (f32)(rnd() % 1001) / 1000.0f, (f32)(rnd() % 1001) / 1000.0f, (f32)(rnd() % 1001) / 1000.0f };
@@ -110,6 +129,8 @@ int main(void) {
         case 17: a[0] = rnd() % 3 | (rnd() & 0xFFFFFF00u); break;
         case 20: a[0] = (rnd() & 0xFFFFFF00u) | rnd() % 5; a[1] = src; break;
         case 21: a[0] = g; break;
+        case 28: a[0] = 0x0089C6E0u; a[1] = SRC + 16 * (rnd() % 256); break;
+        case 30: case 31: a[0] = SRC + 16 * (rnd() % 256); break;
         case 24: case 25: {   /* the mesh's kick: key, tables of programs, last key, draw mode */
             a[0] = SRC + 0x40 * (rnd() % 16); const u32 m = SRC + 0x400 + 0x10 * (rnd() % 16); M32(a[0] + 4) = m; M32(m) = rnd() % 16; M32(m + 4) = rnd() % 300;
             for (u32 t = 0x0076A2B0u; t < 0x0076BC00u; t += 4) M32(t) = SRC + 0x800 + 4 * (rnd() % 512);
