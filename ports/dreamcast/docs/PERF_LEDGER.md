@@ -1182,6 +1182,13 @@ Reads step a pointer behind an empty asm: with constant offsets GCC kept a point
 Same bits, also in the element an impulse goes to (the one before, at the next start) and in vf15 / vf17. Not kept: the other VU0 registers.
 Expected from the instruction counts: 0.5-1 ms left at Arid Sands. The counts are from before the VU0 flag fixes (contact clamp, friction limit): measure again.
 Test: tests/asm_c/test_hksolver.sh (th-hksolver): random schemas of every type incl. extreme values against the translation and its micro program; CALLS=file compares recorded calls.
+
+## hw-solver (2026-12-25): Havok contact path native. ms NOT measured yet
+- Contact rows 0x5AFA40 (`hk_contact_005AFA40.cpp`): expected 1-2 ms at Arid Sands, 0.6-1.2 at the EUC stage.
+- Dispatch 0x5F4B60, 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650: expected 0.5 / 0.3 ms.
+- Penetration depth 0x61BD00 with seven helpers (`hk_depth_0061BD00.cpp`) and closest points 0x620D10 (`hk_closest_00620D10.cpp`): the model gives the originals 0.9 / 0.45 ms, about half should go.
+- Result pass after the solver 0x5B71C8 (`hk_export_005B71C8.cpp`): the model gives the original 0.17 / 0.09 ms, about half should go.
+Tests: th-hkcontact, th-hkagents, th-hkdepth, th-hkexport: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.
 | HUD "2.0-2.4 ms" (c18 table) | measured before 7e23cf8a4; that commit's own figure is 1.84 in DR with the GIF side. Of 31 scenes an update 27 leave at once, 4.5 are evaluated, 1.3 of them because their time runs backwards against the last step (`dt * last < 0`), which evaluates all 15 channels of every cast again. Which scenes: open (counters on hw-opb2-dv2 9ca71b1e6) |
 | HUD: `0028B990` called only where it changes the value (channels 1, 2 of text / picture casts) | 183 of its 212 calls an update (DR) gave the value back as it was. About 0.08 ms from its profile (0.066 for 212 calls, and the calls), an ESTIMATE, no run. test_csdfast.sh runs the translated 0028B990 for every call left out |
 
@@ -1271,3 +1278,6 @@ Next: block logs of all stages (functions per 100 ms), kept with their ELF in MA
 - Penetration depth 0x61BD00 with seven helpers (`hk_depth_0061BD00.cpp`) and closest points 0x620D10 (`hk_closest_00620D10.cpp`): the model gives the originals 0.9 / 0.45 ms, about half should go.
 - Result pass after the solver 0x5B71C8 (`hk_export_005B71C8.cpp`): the model gives the original 0.17 / 0.09 ms, about half should go.
 Tests: th-hkcontact, th-hkagents, th-hkdepth, th-hkexport: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.
+
+## hw-solver (2026-12-25): MOPP tree walks rewritten. ms NOT measured yet
+Box walk 0x630FE0 and ray walk 0x62F5E0 (`src/game/asm_c/mopp_*.cpp`): the model gave the literal versions 0.48 / 0.53 ms at PTR, 0.23 / 0.35 at EUC, 0.09 / 0.36 at SEA. Expected: a third to a half of that gone.

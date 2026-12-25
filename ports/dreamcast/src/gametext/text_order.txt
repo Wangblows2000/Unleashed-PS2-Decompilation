@@ -288,7 +288,7 @@ __wrap_func_006B8F98 @11ea0
 +__assert
 dc_ps2k_thread.o:async_kick @12120
 +__wrap_sqrtf
-dc_gamefast.o:gf_mr_leaf @12280
+mopp_ray_leaf @12280
 +dbgio.o:null_shutdown
 +dbgio.o:null_set_irq_usage
 dc_strip.o:lights @125a0
@@ -343,7 +343,7 @@ __wrap_func_00525760 @15b80
 dc_ps2k_thread.o:cri_unlock_rest @15da0
 +__wrap_func_001EF830
 __wrap_func_0052AF30 @16720
-__wrap_func_0062F5E0 @17040
+mopp_ray_walk @17040
 +fs_dcload.o:fs_dcload_tell
 ta_release @17d60
 +IMP_libsd_17
@@ -388,7 +388,7 @@ __wrap_func_00525A30 @1c120
 +dcload_open
 IMP_thbase_34 @1c4c0
 +dc_mips_cache_line
-__wrap_func_00630FE0 @1c620
+mopp_box_walk @1c620
 +__cxa_atexit
 gs_pvr.o:pf_3_2_1_0_1_4_2 @1ce80
 dc_particle.o:pt_draw @1d2c0

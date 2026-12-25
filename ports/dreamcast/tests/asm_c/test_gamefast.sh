@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 006093C0 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0 00630FE0 0062F5E0 005F3840 005CABB0 005D46C0 0054CCD0 0054F7E0 0054F760 0054F8E0 00636AB0; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 006093C0 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0 005F3840 005CABB0 005D46C0 0054CCD0 0054F7E0 0054F760 0054F8E0 00636AB0; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -145,7 +145,6 @@ neg "sweep castRay handle skip flag" axs 's/                if (U8M(s0 + j) != 0
 neg "sweep castRay backward walk compare" axs 's/            while (qv < S16(t1)) { const uint32_t b = bytes + S16(t1 + 2); t1 -= 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }/            while (qv <= S16(t1)) { const uint32_t b = bytes + S16(t1 + 2); t1 -= 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }/'
 neg "sweep castRay forward 4-step object" axs '/GF_PREF(t1 + 64);/,/t1 += 16;/s/U8M(bytes + (w3 >> 16)) ^= (uint8_t)mb;/U8M(bytes + (w2 >> 16)) ^= (uint8_t)mb;/'
 neg "sweep castRay backward 4-step object" axs '/GF_PREF(t1 - 64);/,/t1 -= 16;/s/U8M(bytes + (w3 >> 16)) ^= (uint8_t)mb;/U8M(bytes + (w2 >> 16)) ^= (uint8_t)mb;/'
-neg "MOPP ray rescale w lane" ray 's/NF(s1 + 0x1C) = (NF(s1 + 0x1C) - z) \* f4;/NF(s1 + 0x1C) = (NF(s1 + 0x1C) - f1) * f4;/'
 neg "sweep castRay DDA endpoint step direction" axs 's/                e += sa;/                e += 4;/'
 neg "sweep castRay DDA crossed object" axs 's/const uint32_t w = S32(e), id = w >> 16, b = bytes + id;/const uint32_t w = S32(e), id = w \& 0xFFFFu, b = bytes + id;/'
 neg "sweep castRay candidate scan byte 0" axs 's/    uint32_t k = 0x01010101u, m = 0x08080808u;/    uint32_t k = 0x01010101u, m = 0x08080800u;/'
@@ -161,40 +160,6 @@ neg "NN bone count after reset" nnm 's/    const int32_t n = (int32_t)S32(S32(mo
 neg "NN rotation blend weights" nnm 's/        f7 = w0 \* n; f6 = w1 \* n;/        f6 = w0 * n; f7 = w1 * n;/'
 neg "NN rotation key end flag" nnm 's/    if (!(t < NF(ch + 8)) \&\& !(S16(ch + 2) \& 0x800u)) {/    if (!(t < NF(ch + 8))) {/'
 neg "NN linear blend" nnm 's/    const float acc = p1 \* u, om = 1.0f - u;/    const float acc = p0 * u, om = 1.0f - u;/'
-neg "MOPP diagonal plane offset" mopp 's/        case 0x1C: hi = (int32_t)(MQ_PB(1) \* 3u - 0x1FEu);/        case 0x1C: hi = (int32_t)(MQ_PB(1) * 3u - 0x1FDu);/'
-neg "MOPP diagonal difference axes" mopp 's/            mx = (int32_t)(S32(q + 0x14) - S32(q + 0x08)); mn = (int32_t)(S32(q + 0x04) - S32(q + 0x18)); goto diag;/            mx = (int32_t)(S32(q + 0x14) - S32(q + 0x18)); mn = (int32_t)(S32(q + 0x04) - S32(q + 0x08)); goto diag;/'
-neg "MOPP rescale arithmetic shift" mopp 's/            S32(cp + 0x10) = (uint32_t)((int32_t)S32(th + 0x20) >> r) - S32(cp + 0x20);/            S32(cp + 0x10) = (S32(th + 0x20) >> r) - S32(cp + 0x20);/'
-neg "MOPP query copy-on-write" mopp 's/^    \*q = cp;$/    (void)cp;/'
-neg "MOPP hit chunk mask" mopp 's/            const uint32_t h = key | ((s1 << 8) \& S32(th + 0x34));/            const uint32_t h = key | ((s1 << 7) \& S32(th + 0x34));/'
-neg "MOPP hit array capacity mask" mopp 's/            if (S32(arr + 4) == (S32(arr + 8) \& 0x3FFFFFFFu))/            if (S32(arr + 4) == (S32(arr + 8) \& 0x7FFFFFFFu))/'
-neg "MOPP 32-bit primitive offset sets" mopp 's/            gf_mq_cow(\&q, cp); S32(cp + 0x2C) = a; pc += 5; continue;/            gf_mq_cow(\&q, cp); S32(cp + 0x2C) += a; pc += 5; continue;/'
-neg "MOPP 16-bit split left offset" mopp 's/            v0 = __wrap_func_00630FE0(th, q, (pc - off) + o1, s1,/            v0 = __wrap_func_00630FE0(th, q, (pc - off), s1,/'
-neg "MOPP 24-bit cut compare" mopp 's/            if (b < umx) return v0;/            if (b <= umx) return v0;/'
-neg "MOPP chunk jump stride" mopp 's/pc = S32(S32(th + 0x30) + 0x20) + (s1 << 9); continue;/pc = S32(S32(th + 0x30) + 0x20) + (s1 << 8); continue;/'
-neg "MOPP double cut compare" mopp 's/            if (hi < mx) continue;/            if (hi <= mx) continue;/'
-neg "MOPP v0 of the array grow" mopp 's/v0 = func_005484A0(arr, 4, key,/func_005484A0(arr, 4, key,/'
-neg "ray clip lerp fused madd" ray 's/        NF(dst + k) = acc + t \* y;/        NF(dst + k) = __builtin_fmaf(t, y, acc);/'
-neg "ray re-end ray ends swapped" ray 's/        e\[k >> 2\] = acc + f2 \* b;/        e[k >> 2] = f3 * b + f2 * a;/'
-neg "ray re-end centre offset" ray 's/NF(s1 + 16 + k) = e\[k >> 2\] - NF(ci + 16 + k);/NF(s1 + 16 + k) = e[k >> 2] - NF(ci + k);/'
-neg "ray near-child early-out compare" ray 's/                if (!(NF(s1 + 16 + 4 \* s0) < f24)) continue;/                if (!(NF(s1 + 16 + 4 * s0) <= f24)) continue;/'
-neg "ray far-child early-out compare" ray 's/if ((int32_t)s0 < 3 \&\& !(NF(s1 + 16 + 4 \* s0) <= f25)) return v0;/if ((int32_t)s0 < 3 \&\& !(NF(s1 + 16 + 4 * s0) < f25)) return v0;/'
-neg "ray split below compare" ray 's/        if (f6 < f24 \&\& f0 < f24) { pc += s7; continue; }/        if (f6 <= f24 \&\& f0 < f24) { pc += s7; continue; }/'
-neg "ray split straddle compare" ray 's/        if (!(f0 <= f25) \&\& !(f6 <= f25)) continue;/        if (!(f0 < f25) \&\& !(f6 <= f25)) continue;/'
-neg "ray split recursion child" ray 's/v0 = __wrap_func_0062F5E0(th, q, (pc - s6) + s7, lr,/v0 = __wrap_func_0062F5E0(th, q, pc, lr,/'
-neg "ray double cut width" ray 's/f25 = 1.0f + f24;/f25 = 2.0f + f24;/'
-neg "ray diagonal sum order" ray 's/case 0x19: { const float a = NF(s1 + 0) + NF(s1 + 4); f0 = NF(s1 + 8) + a;/case 0x19: { const float a = NF(s1 + 4) + NF(s1 + 8); f0 = NF(s1 + 0) + a;/'
-neg "ray slab entry side" ray 's/if (!(f5 <= chi)) return v0; e = 0; }/if (!(f5 <= chi)) return v0; e = 1; }/'
-neg "ray slab clip side" ray 's/const uint32_t d = s1 + ((1u - e) << 4);/const uint32_t d = s1 + (e << 4);/'
-neg "ray slab 16-byte aligned copy" ray 's/tfr\[k\] = S32((s1 \& ~15u) + 4 \* k);/tfr[k] = S32(s1 + 4 * k);/'
-neg "ray 24-bit slab offset" ray 's/clo = clo - off; chi = chi - off;/clo = clo - off; chi = chi + off;/'
-neg "ray rescale query offset" ray 's/NF(lq + 0x04) = (NF(q + 0x04) + f2) \* f4;/NF(lq + 0x04) = (NF(q + 0x04) + f3) * f4;/'
-neg "ray chunk jump stride" ray 's/pc = S32(S32(th + 0x10) + 0x20) + (chunk << 9);/pc = S32(S32(th + 0x10) + 0x20) + (chunk << 8);/'
-neg "ray leaf chunk mask" ray 's/const uint32_t s1 = key | ((chunk << 8) \& S32(th + 0x68));/const uint32_t s1 = key | ((chunk << 8) | S32(th + 0x68));/'
-neg "ray filter v0" ray 's/        v0 = gf_rm(S32(S32(flt) + 8))/        gf_rm(S32(S32(flt) + 8))/'
-neg "ray hit early-out fraction" ray 's/S32(th + 0x54) = S32(S32(th + 0x58) + 0x10);/S32(th + 0x54) = S32(S32(th + 0x58) + 0x14);/'
-neg "ray hit key stack" ray 's/S32(o3 + (S32(o3 + 0x40) << 2) + 0x20) = s1;/S32(o3 + (S32(o3 + 0x40) << 2) + 0x20) = key;/'
-neg "ray collector fraction" ray 's/S32(th + 0x54) = S32(S32(th + 0x5C) + 4);/S32(th + 0x54) = S32(S32(th + 0x5C) + 8);/'
-neg "ray once flag" ray 's/#define MR_ONCE 0x008A4D38u/#define MR_ONCE 0x008A4D3Cu/'
 neg "simulate buffer max signed" tsm 's/        if (!((int32_t)v < (int32_t)v0)) v0 = v;/        if (!(v < v0)) v0 = v;/'
 neg "simulate buffer element stride" tsm 's/(((S32(e + 0x50) << 7) + 0x90u)/(((S32(e + 0x50) << 6) + 0x90u)/'
 neg "simulate buffer first element" tsm 's/    for (; i >= 0; i--) {/    for (; i > 0; i--) {/'

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Host check of physics replacements against the original binary, as test_hot.sh: 0x0054D210 (src/game/asm_c/rel_matrix_0054D210.cpp),
-# 0x0059B4A0 (capsule_box_0059B4A0.cpp), 0x00630DD0 (tree_query_00630DD0.cpp; the walk 0x0062F5E0 is recorded), 0x0059AC20
+# 0x0059B4A0 (capsule_box_0059B4A0.cpp), 0x00630DD0 (tree_query_00630DD0.cpp; the walk's start, 0x0062F5E0 / mopp_ray, is recorded), 0x0059AC20
 # (capsule_code_0059AC20.cpp), 0x006220A0 (triangle_contact_006220A0.cpp; its callees recorded). Negative controls must FAIL.
 # usage (from ports/dreamcast): sh tests/asm_c/test_phys.sh
 set -e
@@ -17,7 +17,7 @@ CXX="g++ -I$T -Isrc/game/asm_c -ffp-contract=off -O1 -w -fno-pie -no-pie -fno-st
 echo 'typedef unsigned u32; typedef int s32; typedef unsigned long long u64; typedef float f32;' > $T/common.h
 $CXX -c -o $T/h.o tests/asm_c/test_phys.cpp; for a in 0054D210 0059B4A0 00630DD0 0059AC20 006220A0; do $CXX -c -o $T/m_$a.o $T/m_$a.cpp; done
 M=src/game/asm_c/rel_matrix_0054D210.cpp C=src/game/asm_c/capsule_box_0059B4A0.cpp Q=src/game/asm_c/tree_query_00630DD0.cpp V=src/game/asm_c/capsule_code_0059AC20.cpp K=src/game/asm_c/triangle_contact_006220A0.cpp
-run() { sed 's/^    struct { u32 off/    static struct { u32 off/' $3 > $T/q.cpp; sed 's/^    struct { union/    static struct { union/' $5 > $T/k.cpp; $CXX -o $T/x $T/*.o $1 $2 $T/q.cpp $4 $T/k.cpp -lm && $T/x; }   # static: its addresses go out in 32 bits
+run() { cp $3 $T/q.cpp; sed 's/^    struct { union/    static struct { union/' $5 > $T/k.cpp; $CXX -o $T/x $T/*.o $1 $2 $T/q.cpp $4 $T/k.cpp -lm && $T/x; }   # static: its addresses go out in 32 bits
 run $M $C $Q $V $K
 neg() {   # neg NAME FILE SED-EXPR
   sed "$3" $2 > $T/mut.cpp; if cmp -s $2 $T/mut.cpp; then echo "test_phys: negative control ($1) did not apply"; exit 1; fi
@@ -39,9 +39,9 @@ neg "point sum order" $C 's/m\[13\] + (a \* m\[1\] + c \* m\[5\] + e \* m\[9\])/
 neg "box fourth lane" $C 's/b\[7\] = 0.0f + gw/b[7] = 0.0f/'
 neg "ray scale" $Q 's/65536.0f/65535.0f/'
 neg "root code" $Q 's/== 0xD/== 0xC/'
-neg "ray copy" $Q 's/F(q + 0x30 + 4 \* i) = hi/F(q + 0x30 + 4 * i) = lo/'
+neg "ray copy" $Q 's/st(db, y)/st(db, x)/'
 neg "query byte" $Q '/q + 0x50/d'
-neg "walk's scale" $Q 's/w.scale = k/w.scale = s/'
+neg "walk's scale" $Q 's/c.f = k/c.f = s/'
 neg "end of the capsule" $V 's/p = s + 8;/p = s + 12;/'
 neg "order of the components" $V 's/av <= au/av < au * 0.99f/'
 neg "sign of a component" $V 's/cv = -cv/cv = cv/'
