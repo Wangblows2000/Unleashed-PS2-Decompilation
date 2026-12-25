@@ -2107,6 +2107,10 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   `skin_run` with `DC_STRIP_SKNC`: other constants (`rows`), start and resume addresses, the loop unchanged.  A batch with a vertex behind the camera, or past the GS range, goes to the
   program ("far").  The same with two layers (591f34d8, 1f170c66, c7cd6074, 2285cef2): not done, never seen.  Corpora: `mesh_corpus.py --state 0x2000 --bones-seed 7` with
   `--flags 0x11,0x31`, `--flags 0x12,0x32`, all four with `--dist 0.6`; controls `stripbreak.sh attr`, `vcol`; the init: `note_eq.sh`.
+- Skinned with an environment map, one bone (hw-skinenv 2026-12-25; render state 0x10: b434991b, without the clip library aab5a9da; flags 0x31: Chip and brht_m are the only models): `skin_run`
+  as for 3c86d23c / a653623f, then uv = E (n, 1), E = mem[1008..1011], over the records' (`env_uv`: a cold function, `dc_skin_n` with E in the lights' place as for the second layers).  E must give q = 1, else the program ("environment").  Their inits run (not noted).  Two bones (4aadfb89, 7b733ce4): no model has them.
+  The programs without the clip library take the bone's normal as it comes, those with it make it a unit vector: `bones(..., 2)` keeps the scale (a653623f had been drawn with unit
+  normals: other light only for a scaled bone).  Corpora: `mesh_corpus.py --flags 0x31 --bones-seed 7 --state 0x10` / `0x2010`, with `--dist 0.6`, with `--bones-scale 3`; controls `stripbreak.sh euv`, `escale`.
 - Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
   (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_two` (hw-zam 2026-12-24) goes over the batches once and writes both layers' entries, the
