@@ -34,11 +34,14 @@ static void setw(u32 a,u32 v){memcpy(I+a,&v,4);}
 static void touch(u32 a,int k){ a&=~3u; if(K[a>>2])return; K[a>>2]=k; Dl[nd++]=a; u32 v; if(a>=STK)v=0; else if(k==KF)v=fw(rfl()); else if(k==KI)v=rnd()%4; else if(k==KB){v=0;for(int i=0;i<4;i++)v|=(rnd()%(rnd()&1?4:29))<<8*i;} else {u32 q=rnd()&1?4:29; v=(rnd()%q)|(rnd()%q)<<16;} setw(a,v); memcpy(M+a,&v,4); P[a>>2]=a; }
 static void patch(u32 p){ if(np>=4000)F("many patches"); u32 v=fresh(); if(p>=0x100&&p<0x200){ S.r[0].d[0]=0; extern u32 argv0[8]; if(getenv("ALIAS")&&rnd()%2){ int j=rnd()%4; if(ok(argv0[j]))v=argv0[j]; } argv0[(p-0x100)/4]=v; } else setw(p,v); np++; why=0; longjmp(jb,2); }
 static u32 val(u32 p){ extern u32 argv0[8]; if(p>=0x100&&p<0x200)return argv0[(p-0x100)/4]; u32 v;memcpy(&v,I+p,4);return v; }
-static u32 ea(u32 w,int n){ int b=w>>21&31; u32 a=(u32)S.r[b].d[0]+(s32)(int16_t)w; if(n==16)a&=~15u; if(!ok(a)||(a&(n-1))&&n<16){ for(int j=0;j<2;j++){u32 p=rp[b][j]; if(p&&!ok(val(p))){patch(p);} } if(ok(a))for(int j=0;j<2;j++){u32 p=rp[b][j]; if(p>=0x1000&&!ok(val(p))&&val(p)%16){ if(++np>4000)F("many patches"); setw(p,16*(val(p)&7)); longjmp(jb,2);} } whya=pc;whyb=a;F(ok(a)?"unaligned":"bad address"); } return a; }
+static u32 ea(u32 w,int n){ int b=w>>21&31; u32 a=(u32)S.r[b].d[0]+(s32)(int16_t)w; if(n==16)a&=~15u; if(!ok(a)||(a&(n-1))&&n<16){ for(int j_=0;j_<2;j_++){int j=pc==0x5827A8?1-j_:j_; u32 p=rp[b][j]; if(p&&!ok(val(p))){patch(p);} } if(ok(a))for(int j=0;j<2;j++){u32 p=rp[b][j]; if(p>=0x1000&&!ok(val(p))&&val(p)%16){ if(++np>4000)F("many patches"); setw(p,16*(val(p)&7)); longjmp(jb,2);} } whya=pc;whyb=a;F(ok(a)?"unaligned":"bad address"); } return a; }
 static u32 rd(u32 a,int k){ touch(a,k); u32 v; memcpy(&v,M+(a&~3u),4); return v; }
 static void wr(u32 a,u32 v,u32 p){ touch(a,KF); memcpy(M+a,&v,4); P[a>>2]=p; WPC[a>>2]=pc; }
 static int isrun(u32 t){ for(int i=0;i<NRUN;i++)if(RUN[i]==t)return 1; return 0; }
-u32 stubret(u32 t,int n){ (void)t; return ARENA+0x1000*(3100+(n&255)); }
+typedef struct{u32 t,ni,nf,i[4],f[3];}CA; static CA ca[2][4096]; static int nca[2];
+static int salt; u32 stubret(u32 t,int n){ (void)t; if(n<128&&!getenv("NOSALT")){u32 h=((n*2654435761u)^(salt*40503u*77u))>>9; h%=9; if(h<2)return h;} return ARENA+0x1000*(3100+(n&255)); }
+static int salt;
+f32 stubf(u32 t,int n){static const f32 k[8]={0.7f,3.0f,150.25f,-0.4f,0.0f,12.5f,1.0f,-7.0f}; return k[(n*5+n/8+salt)&7];}
 u32 argv0[8]; f32 fargv[8]; static int stubs;
 static void vcall(St*s,int n){ for(int i=1;i<32;i++)for(int l=0;l<4;l++){ u32 h=(i*7919u+l*104729u+n*1299709u)*2654435761u; s->vf[i][l]=((s32)(h>>8)-(1<<23))/(f32)(1<<23); } }
 static int bge(s64 v){return v>=0;}
@@ -51,12 +54,13 @@ static u32 hsh(u8*b){u32 h=0;for(int i=0;i<nd;i++)if(Dl[i]<STK){u32 v;memcpy(&v,
 static u32 TH[4096][3]; static int nth;
 void tcall(u32 a,u32 a0,u32 a1){ if(nth<4096){TH[nth][0]=a;TH[nth][1]=hsh((u8*)0);TH[nth][2]=fw(dc_vu0_vf[17][0]);nth++;} }
 static u32 WR[2][20]; static int wn[2];
+static void rrec(u32 t);
 static void callto(u32 t){ if(t==0x62F5E0&&mode==0){ u32*g=WR[0]; wn[0]++; g[0]=R(4).d[0];g[1]=R(6).d[0];g[2]=R(8).d[0]; for(int i=0;i<8;i++){memcpy(&g[3+i],M+(u32)R(5).d[0]+4*i,4);memcpy(&g[11+i],M+(u32)R(7).d[0]+4*i,4);} } static int tr=-1; if(tr<0)tr=getenv("TRUNC")!=0; if(tr&&t==0x5B6DE8){R(8).d[0]=SX(R(8).d[0]);R(8).d[1]=0;} if(dbg&&mode==0&&ncl<4096){clog_[ncl][2]=hsh(M);} // return address semantic: run recursively
   if(ncl<4096){clog_[ncl][0]=t;clog_[ncl][1]=pc;ncl++;}
   if(isrun(t)){ if(++depth>60)F("deep"); u32 sp=(u32)R(29).d[0], opc=pc; run(t); pc=opc; depth--; (void)sp; }
-  else { R(2).d[0]=SX(stubret(t,stubs)); rp[2][0]=rp[2][1]=0; S.f[0]=fw(1.0f); stubs++; } }
+  else { rrec(t); if(pc==0x5827C0){ u32 a=R(7).d[0]; for(int i=0;i<10;i++)wr(a+4+4*i,i==1?1:fw(stubf(0,stubs+i*3)),0); } if(t==0x167170){u32 q=stubret(t,stubs+128); if(R(6).d[0])wr(R(6).d[0],stubs%5==0?-1u:q,0); if(R(5).d[0]>=STK)wr(R(5).d[0],q,0);} R(2).d[0]=SX(stubret(t,stubs)); rp[2][0]=rp[2][1]=0; S.f[0]=fw(stubf(t,stubs)); fpp[0]=0; stubs++; } }
 static void run(u32 a){ // until jr ra
-  pc=a; for(;;){ if(++nins>400000)F("too long"); u32 w=cw(pc),op=w>>26; int rs=w>>21&31,rt=w>>16&31,fu=w&63; int br=0,lk=0,tk=0; u32 t=pc+4+4*(s32)(int16_t)w; s64 a_=S.r[rs].d[0],b_=S.r[rt].d[0]; cov[pc>>2]=1;
+  pc=a; for(;;){ if(++nins>400000){whya=pc;F("too long");}; u32 w=cw(pc),op=w>>26; int rs=w>>21&31,rt=w>>16&31,fu=w&63; int br=0,lk=0,tk=0; u32 t=pc+4+4*(s32)(int16_t)w; s64 a_=S.r[rs].d[0],b_=S.r[rt].d[0]; cov[pc>>2]=1;
     if(op==0&&(fu==8||fu==9)){ u32 tg=(u32)a_, p0=pc; pc=p0+4; step(cw(pc)); cov[pc>>2]=1; pc=p0;
       if(fu==8){ if(rs==31)return; if(tg>=LO&&tg<imgend&&tg-a<0x4000){pc=tg;continue;} callto(tg); return; } callto(tg); pc=p0+8; continue; }
     if(op==2||op==3){ u32 tg=(pc&0xF0000000)|(w&0x3FFFFFF)<<2, p0=pc; pc+=4; step(cw(pc)); pc=p0; if(op==2){ if(tg>=a&&tg<a+0x4000&&!isrun(tg)){pc=tg;continue;} callto(tg); return; } callto(tg); pc=p0+8; continue; }
@@ -116,15 +120,18 @@ static void step(u32 w){ u32 op=w>>26; int rs=w>>21&31,rt=w>>16&31,rd_=w>>11&31,
     else if(fu==9&&sa==14){q.d[0]=b_.d[0];q.d[1]=a_.d[0];} else if(fu==41&&sa==14){q.d[0]=a_.d[1];q.d[1]=b_.d[1];} else if(fu==41&&sa==18){q.d[0]=a_.d[0]|b_.d[0];q.d[1]=a_.d[1]|b_.d[1];} else if(fu==9&&sa==18){q.d[0]=a_.d[0]&b_.d[0];q.d[1]=a_.d[1]&b_.d[1];} else if(fu==9&&sa==19){q.d[0]=a_.d[0]^b_.d[0];q.d[1]=a_.d[1]^b_.d[1];} else if(fu==9&&sa==30){q=b_;q.w[0]=b_.w[2];q.w[2]=b_.w[0];} else if(fu==9&&sa==31){q=b_;q.w[0]=b_.w[1];q.w[1]=b_.w[2];q.w[2]=b_.w[0];} else break;
     if(rd_)S.r[rd_]=q; prv(rd_,0,0); return; }
   } bad: whya=pc;whyb=w;F("instruction ?"); }
-static void begin(const struct fn*f){ for(int i=0;i<nd;i++){memcpy(M+Dl[i],I+Dl[i],4);P[Dl[i]>>2]=Dl[i];WPC[Dl[i]>>2]=0;} memset(&S,0,sizeof S); memset(rp,0,sizeof rp); nins=0;depth=0;stubs=0;ncl=0;
+static void begin(const struct fn*f){ for(int i=0;i<nd;i++){memcpy(M+Dl[i],I+Dl[i],4);P[Dl[i]>>2]=Dl[i];WPC[Dl[i]>>2]=0;} memset(&S,0,sizeof S); memset(rp,0,sizeof rp); nins=0;depth=0;stubs=0;ncl=0; if(mode==0)nca[0]=0;
   R(28).d[0]=0x877F70; R(29).d[0]=STK+0x80000; R(31).d[0]=0; for(int i=0;i<f->n;i++){R(4+i).d[0]=SX(argv0[i]);rp[4+i][0]=0x100+4*i;} for(int i=0;i<f->fn;i++)S.f[12+i]=fw(fargv[i]); }
 static int vfr; static void vfset(void){ if(vfr){ static u64 z=0x9E3779B97F4A7C15ull; for(int i=1;i<33;i++)for(int l=0;l<4;l++){ z^=z<<13;z^=z>>7;z^=z<<17; f32 v=(s32)(z>>32)/2147483648.0f*50; if(i==32)S.va[l]=v; else if(!getenv("ONLY")||i<=8||(i>=11&&i<=13))S.vf[i][l]=v; } } }
 static int go(const struct fn*f,int m){ mode=m; begin(f); vfset(); int r=setjmp(jb); if(r==1)return -1; if(r==2)return 2; run(f->a); return 0; }
 /* ---- translation side ---- */
+
 f32 dc_vu0_vf[32][4],dc_vu0_acc[4],dc_vu0_q,dc_vu0_i,dc_vu0_sink[4]; u32 dc_vu0_vi[32],dc_ee_sa,dc_mips_argsp; u64 dc_mips_qarg[2]; static int tstubs; static u32 fsp; static jmp_buf tj;
 u32 func_0062F5E0(u32 q,u32 o,u32 c,u32 r,u32 k){ u32*g=WR[1]; wn[1]++; g[0]=q;g[1]=c;g[2]=k; memcpy(g+3,(void*)(uintptr_t)o,32); memcpy(g+11,(void*)(uintptr_t)r,32); return stubret(0,tstubs++); }
-u32 stub_call(void){ return stubret(0,tstubs++); }
-void *mips_resolve(u32 a){ for(int i=0;i<NFN;i++)if(FN[i].a==a)return FN[i].f; return (void*)stub_call; }
+typedef struct{u64 v;f32 f;}SR;  static void crec(int s,u32 t,u32 ni,u32 nf,u32 a,u32 b,u32 c,u32 d,f32 x,f32 y,f32 z){ if(nca[s]<4096){CA*q=&ca[s][nca[s]++]; q->t=t;q->ni=ni;q->nf=nf;q->i[0]=a;q->i[1]=b;q->i[2]=c;q->i[3]=d;q->f[0]=fw(x);q->f[1]=fw(y);q->f[2]=fw(z);} }
+ SR stub_call(void); SR stub_x(u32 t,u32 ni,u32 nf,u32 a,u32 b,u32 c,u32 d,f32 x,f32 y,f32 z){ crec(1,t,ni,nf,a,b,c,d,x,y,z); return stub_call(); } SR stub_call(void); SR stub_167170(u32 a,u32 b,u32 c){u32 q=stubret(0,tstubs+128); if(c)*(u32*)(uintptr_t)c=tstubs%5==0?-1u:q; if(b>=STK)*(u32*)(uintptr_t)b=q; return stub_call();} SR stub_call(void){SR r; r.v=stubret(0,tstubs); r.f=stubf(0,tstubs); tstubs++; return r;}
+static SR stub_ind(u32 a,u32 b,u32 c,u32 d){ if(getenv("FN58")&&tstubs==0)for(int i=0;i<10;i++)((u32*)(uintptr_t)(d+4))[i]=i==1?1:fw(stubf(0,tstubs+i*3)); return stub_call(); }
+void *mips_resolve(u32 a){ int k_=0; for(int i=0;i<NFN;i++)k_|=FN[i].a==a; if(!k_)crec(1,a,8,8,0,0,0,0,0,0,0); for(int i=0;i<NFN;i++)if(FN[i].a==a)return FN[i].f; return (void*)stub_ind; }
 void *mips_resolve_w(u32 a,u32 x,u32 y,u32 z){return mips_resolve(a);} void *dc_ic_miss(void*c,u32 a){return mips_resolve(a);} void*dc_ic_miss_w(void*c,u32 a,u32 x,u32 y,u32 z){return mips_resolve(a);}
 void mips_bad_jump(const char*f,u32 t){why="bad jump";whya=t;longjmp(tj,1);} void mips_trap_insn(const char*i,const char*f){why="trap";longjmp(tj,1);}
 
@@ -134,12 +141,15 @@ void dc_vu0_callms(u32 a){ static dc_vu1_t d; memcpy(d.vf,dc_vu0_vf,sizeof d.vf)
 void dc_vu0_callms(u32 a){ static St z; vcall(&z,tstubs++); for(int i=1;i<32;i++)memcpy(dc_vu0_vf[i],z.vf[i],16); } 
 #endif
 void dc_vu0_callmsr(void){}
+static int topf; u8 *h_frame2(unsigned n,unsigned own){ if(topf){topf=0; return (u8*)(uintptr_t)(STK+0x80000-own);} extern u8*h_frame(unsigned); return h_frame(n);}
+static void rrec(u32 t){ if(mode==0)crec(0,t,8,8,R(4).d[0],R(5).d[0],R(6).d[0],R(7).d[0],wf(S.f[12]),wf(S.f[13]),wf(S.f[14])); }
 u8 *h_frame(unsigned n){ fsp-=(n+63)&~63u; if(fsp<STK){why="stack";longjmp(tj,1);} memset((void*)(uintptr_t)fsp,0,n); return (u8*)(uintptr_t)fsp; }
 #include <sys/mman.h>
 #include <signal.h>
 #include <ucontext.h>
 static void segv(int s,siginfo_t*si,void*u){ why="segv"; if(dbg)printf("segv addr %p rip %llX nth %d\n",si->si_addr,(long long)((ucontext_t*)u)->uc_mcontext.gregs[REG_RIP],nth); whya=(u32)(uintptr_t)si->si_addr; longjmp(tj,1); }
 static u8 *M0; static u32 *W0; static long nullp;
+static long nn;
 int main(int argc,char**argv){ int N=atoi(argv[1]); const char*only=argc>2?argv[2]:0; int from=argc>3?atoi(argv[3]):0; dbg=argc>3; fesetround(FE_TOWARDZERO);
   FILE*f=fopen(getenv("EE_ELF"),"rb"); IMG=calloc(1,HI);
 #ifdef MICRO
@@ -151,8 +161,8 @@ int main(int argc,char**argv){ int N=atoi(argv[1]); const char*only=argc>2?argv[
   I=BIG(HI);M=BIG(HI);M0=BIG(HI);K=BIG(HI/4);P=BIG(HI);WPC=BIG(HI);cov=BIG(HI/4);Dl=BIG(HI*2);
   memcpy(I+LO,IMG+LO,n);memcpy(M+LO,IMG+LO,n);memcpy((void*)(uintptr_t)LO,IMG+LO,n);
   for(u32 i=LO/4;i<imgend/4;i++)K[i]=9;  struct sigaction sa={0}; sa.sa_sigaction=segv; sa.sa_flags=SA_NODEFER|SA_SIGINFO; sigaction(SIGSEGV,&sa,0);sigaction(SIGFPE,&sa,0);sigaction(SIGBUS,&sa,0);
-  for(int k=0;k<NFN;k++){ const struct fn*fn=&FN[k]; if(!fn->test&&!getenv("ALL"))continue; if(only&&!strstr(fn->name,only))continue; memset(cov,0,HI/4); long good=0,fail=0,dn=0,old=0,oldxyz=0,oldret=0,macd=0,tr=0,path=0; char fw_[200]="",tw[300]=""; u32 lanes=0; u32 pcs[64];int npc=0; char mt[200]="";
-   for(int it=from;it<N;it++){ seed=88172645463325252ull+it*1000003ull+fn->a*7919ull; for(int i=0;i<6;i++)rnd();
+  for(int k=0;k<NFN;k++){ const struct fn*fn=&FN[k]; if(!fn->test&&!getenv("ALL"))continue; if(only&&!strstr(fn->name,only))continue; memset(cov,0,HI/4); nullp=0; long good=0,fail=0,dn=0,old=0,oldxyz=0,oldret=0,macd=0,tr=0,path=0; char fw_[200]="",tw[300]=""; u32 lanes=0; u32 pcs[64];int npc=0; char mt[200]="";
+   for(int it=from;it<N;it++){ salt=it; seed=88172645463325252ull+it*1000003ull+fn->a*7919ull; for(int i=0;i<6;i++)rnd();
     for(int i=0;i<nd;i++){u32 a=Dl[i]; if(K[a>>2]!=9){K[a>>2]=0;} memset(I+a,0,4);memset(M+a,0,4);memset(M0+a,0,4);*(u32*)(uintptr_t)a=0;} nd=0; np=0;narena=0; for(int i=0;i<8;i++){argv0[i]=rnd()%3?rnd()%4:rnd()%256;fargv[i]=rfl();}
     int r; long gu=0; while((r=go(fn,0))==2&&++gu<3000); if(dbg&&!r)r=go(fn,0); if(r){fail++; if(!fw_[0]||rnd()%8==0)snprintf(fw_,200,"%s pc %X %X",why?why:"loop",whya,whyb); goto restore;}
     { good++; u32 v0=S.r[2].d[0],f0=S.f[0]; int nd0=nd; int c0=ncl; static u32 cl[4096][3]; memcpy(cl,clog_,sizeof cl); for(int i=0;i<nd;i++)memcpy(M0+Dl[i],M+Dl[i],4);
@@ -161,7 +171,7 @@ int main(int argc,char**argv){ int N=atoi(argv[1]); const char*only=argc>2?argv[
  { static long dep; vfr=1; int r2=go(fn,0); vfr=0; int d=r2!=0||ncl!=c0; u32 w0=0,p0=0; for(int i=0;i<nd0&&!w0;i++){u32 a=Dl[i]; if(a<STK&&memcmp(M+a,M0+a,4)){w0=a;p0=WPC[a>>2];}} if(d||w0){ tr++; if(tr==1)snprintf(tw,300,"case %d r %d [%X] writer %X",it,r2,w0,p0); if(getenv("LST")&&tr<4){printf("  %s case %d calls %d/%d:",fn->name,it,ncl,c0);int c=0;for(int i=0;i<nd0&&c<14;i++){u32 a=Dl[i];if(a<STK&&memcmp(M+a,M0+a,4)){u32 x,y;memcpy(&x,M+a,4);memcpy(&y,M0+a,4);printf(" [%X] %08X %08X by %X",a,x,y,WPC[a>>2]);c++;}}printf("\n");}} for(int i=nd0;i<nd;i++)*(u32*)(uintptr_t)Dl[i]=0; goto restore; }
 #endif
       // translation
-      for(int i=0;i<nd;i++)memcpy((void*)(uintptr_t)Dl[i],I+Dl[i],4); tstubs=0; nth=0; fsp=STK+0xF0000; memset(dc_vu0_vf,0,sizeof dc_vu0_vf);dc_vu0_vf[0][3]=1;memset(dc_vu0_vi,0,sizeof dc_vu0_vi);dc_vu0_q=0;memset(dc_vu0_acc,0,16);dc_mips_argsp=STK+0x80000;
+      for(int i=0;i<nd;i++)memcpy((void*)(uintptr_t)Dl[i],I+Dl[i],4); tstubs=0; nca[1]=0; topf=1; nth=0; fsp=STK+0xF0000; memset(dc_vu0_vf,0,sizeof dc_vu0_vf);dc_vu0_vf[0][3]=1;memset(dc_vu0_vi,0,sizeof dc_vu0_vi);dc_vu0_q=0;memset(dc_vu0_acc,0,16);dc_mips_argsp=STK+0x80000;
       u32 tv=0; f32 tf=0; int tb=setjmp(tj); if(!tb){ u32*g=argv0; f32*h=fargv;
 #ifdef FP
  if(fn->ret==2)tf=((f32(*)(u32,u32,u32,u32,u32,u32,u32,u32,f32,f32,f32,f32,f32,f32,f32,f32))fn->f)(g[0],g[1],g[2],g[3],g[4],g[5],g[6],g[7],h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7]); else
@@ -169,6 +179,7 @@ int main(int argc,char**argv){ int N=atoi(argv[1]); const char*only=argc>2?argv[
  tv=((u32(*)(u32,u32,u32,u32,u32,u32,u32,u32,f32,f32,f32,f32,f32,f32,f32,f32))fn->f)(g[0],g[1],g[2],g[3],g[4],g[5],g[6],g[7],h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7]); }
       if(dbg){ for(int i=0;i<nth||i<c0;i++)printf("   call %d ref %X from %X %08X  tr %X %08X vf17 %08X\n",i,cl[i][0],cl[i][1],cl[i][2],TH[i][0],TH[i][1],TH[i][2]); } int bad=0; if(tb&&whya<0x1000&&!strcmp(why,"segv")){nullp++;} else if(tb){bad=1;snprintf(tw,300,"case %d %s %X",it,why,whya);} else { for(int i=0;i<nd&&!bad;i++){u32 a=Dl[i]; if(a>=STK)continue; u32 x=*(u32*)(uintptr_t)a,y;memcpy(&y,M0+a,4); if(x!=y&&!(a>=ARENA&&0)){ if(((x&0x7FFFFFFF)>0x7F800000)&&((y&0x7FFFFFFF)>0x7F800000))continue; if(getenv("ZS")&&!((x|y)<<1))continue; bad=1; if(dbg)for(int j=i;j<nd;j++){u32 b=Dl[j],z;memcpy(&z,M0+b,4);if(b<STK&&*(u32*)(uintptr_t)b!=z)printf("  %X: %08X ref %08X writer %X\n",b,*(u32*)(uintptr_t)b,z,WPC[b>>2]);} snprintf(tw,300,"case %d [%X] %08X, ref %08X, writer %X",it,a,x,y,WPC[a>>2]);} } }
       
+ if(!bad&&!tb&&nca[1]){ if(getenv("LSTC"))for(int i=0;i<nca[0]||i<nca[1];i++)printf("  %d %X %X  f12 %X %X\n",i,i<nca[0]?ca[0][i].t:0,i<nca[1]?ca[1][i].t:0,ca[0][i].f[0],ca[1][i].f[0]); for(int i=0;i<nca[0]||i<nca[1];i++){ CA*A=&ca[0][i],*B=&ca[1][i]; int b_=i>=nca[0]||i>=nca[1]||A->t!=B->t; if(!b_&&A->t==0x689188)continue; if(!b_&&B->ni<8)for(u32 j=0;j<B->ni&&j<4;j++)b_|=A->i[j]!=B->i[j]; if(!b_&&B->nf<8)for(u32 j=0;j<B->nf&&j<3;j++)b_|=A->f[j]!=B->f[j]; if(b_){ bad=1; snprintf(tw,300,"case %d call %d of %d/%d to %X tr %X args ref %X %X f %X %X tr %X %X f %X %X",it,i,nca[0],nca[1],A->t,B->t,A->i[0],A->i[1],A->f[0],A->f[1],B->i[0],B->i[1],B->f[0],B->f[1]); break; } } }
 #ifdef FP
  if(!bad&&!tb&&((fn->ret==1&&tv!=v0)||(fn->ret==2&&fw(tf)!=f0&&!(tf!=tf)))){bad=1;snprintf(tw,300,"case %d returns %08X %08X, ref %08X %08X",it,tv,fw(tf),v0,f0);}
 #endif
@@ -178,6 +189,7 @@ int main(int argc,char**argv){ int N=atoi(argv[1]); const char*only=argc>2?argv[
         if(m==1){old+=d;oldxyz+=dx||dp;path+=dp;} else macd+=d||dp; } }
     restore: for(int i=0;i<nd;i++)if(K[Dl[i]>>2]==9){u32 a=Dl[i];memcpy(I+a,IMG+a,4);memcpy(M+a,IMG+a,4);memcpy((void*)(uintptr_t)a,IMG+a,4);} // image words written
    }
+   if(getenv("COVPC")){char*e=getenv("COVPC");while(*e){u32 a=strtoul(e,&e,16);if(a>=fn->a&&a<fn->a+fn->size)printf(" %X:%d",a,cov[a>>2]);if(*e)e++;}printf("\n");}
    int c2=0,cc=0; for(u32 a=fn->a;a<fn->a+fn->size;a+=4){u32 w=cw(a); if(w>>25==0x25&&((w>>21&15)!=15)&&(w&63)!=56&&(w&0x7FC)!=0x3BC){c2++;cc+=cov[a>>2];}} 
    printf("%s runs %ld fail %ld (%s) | partial ops run %d/%d | TRANSLATION differs %ld (null %ld) %s | lanes lost: differs %ld, not only w: %ld, path %ld, v0/f0 %ld, lanes %s%s%s%s%s | mac 0: %ld\n",fn->name,good,fail,fw_,cc,c2,tr,nullp,tw,old,oldxyz,path,oldret,lanes&1?"x":"",lanes&2?"y":"",lanes&4?"z":"",lanes&8?"w":"",lanes&16?" scalar":"",macd);
    fflush(stdout); }

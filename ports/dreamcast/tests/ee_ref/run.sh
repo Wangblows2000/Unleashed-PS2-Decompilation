@@ -2,6 +2,7 @@
 # run.sh TEST [RUNS]   host only; needs a tree whose build/game and build/vu0 exist (EE_TREE) and the ELF (EE_ELF)
 # natives    src/game/asm_c natives against the original words, random calls (pointers typed when first used)
 # funcs      translated functions with COP2 code (cop2_funcs.txt and what they call) against the words, VU0 micro programs included
+# calls      FUNC... [-- CALLEE...]: any translated function, its calls and their arguments compared (RUNS=300; see calls.py; NOSALT=1: stubs return pointers only)
 # vflive     the same run with other initial VF / ACC: does a function depend on registers it did not write
 # micro      VU0 micro programs: generated C against the interpreter of the pairs (stalls, flags, Q latency)
 # cop2 / fpu every distinct COP2 / FPU word: mips2c's C against the reference; fpu also prints static facts
@@ -16,10 +17,11 @@ natives) $PY $H/natives.py; gcc -DFP $C -c -o emu.o $H/emu.c; gcc -w -fno-pie -c
     sed -E 's/^( +)struct \{(.*)\} w __attr/\1static struct {\2} w __attr/' $s > nat/$n.cpp; g++ $C -I$EE_TREE/src/game/asm_c -c -o nat/$n.o nat/$n.cpp; done
   g++ $L -o t emu.o st.o nat/*.o -lm; ./t ${2:-30000}; ALIAS=1 ./t ${2:-30000};;
 funcs) $PY $H/cop2_funcs.py; vu0; gcc -DMICRO $C -I$P -c -o emu.o $H/emu.c; gcc -w -fno-pie -c -o st.o m/stubs.c; g++ $L -o t emu.o st.o vu0_*.o m/0*.o -lm; ./t ${2:-1500} $3;;   # a third argument: one function
+calls) shift; $PY $H/calls.py "$@"; for f in "$@"; do [ $f = -- ] && break; ./t ${RUNS:-300} $f; done;;
 vflive) $PY $H/vflive.py; vu0; gcc -DFP -DVFLIVE -DMICRO $C -I$P -c -o emu.o $H/emu.c; g++ $L -o t emu.o vu0_*.o -lm; ./t ${2:-1500};;
 micro) vu0; gcc $C -I$P -o t $H/micro_t.c vu0_*.o -no-pie -lm; ./t ${2:-100000};;
 cop2) $PY $H/insn.py > w.c; gcc $C -no-pie -o t w.c -lm; ./t ${2:-1000};;
 fpu) $PY $H/fpscan.py; $PY $H/fpins.py > w.c; gcc $C -no-pie -o t w.c -lm; ./t ${2:-1000};;
-*) sed -n 2,9p $0; exit 1;;
+*) sed -n 2,10p $0; exit 1;;
 esac
 [ -n "$EE_OUT" ] || rm -rf $O
