@@ -4143,9 +4143,22 @@ int gs_pvr_prmode(const uint32_t v) {
     SETR(gs.prmode, v & 0x7FF); gif.ri = 0;
     return 1;
 }
+/* p: a tag, none open.  A quad's (quad_run) in the last tag's layout: what gif_stream_full does for it, without its frame.  Returns the qwords
+ * taken; 0: nothing is written, and the parser may do it all again (the same PRIM only ends the strip, the state is built). */
+static __attribute__((noinline)) uint32_t quad_tag(const uint64_t *p, uint32_t qwc) {
+    const uint32_t *const w = (const uint32_t *)p;
+    if (((w[0] & 0x7FFF) ^ 4) | ((w[1] & 0xFC03C000u) ^ 0x30024000u) | (uint32_t)(qwc < 13) | (gif.key ^ QUAD_KEY) | (uint32_t)gif.flg) return 0;   /* PACKED, NREG 3, PRE, a strip */
+    if (p[1] != gif.regs || !gif.fast) return 0;
+    gs_prim((w[1] >> 15) & 0x7FF);
+    if (fast_ready(p + 2, 4) <= 0) return 0;
+    const uint32_t n = 13 * quad_run(w + 4, qwc - 1);
+    if (n) gif.ri = 0;
+    return n;
+}
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     VU_SCLOSE();
     if (!qwc) return;
+next:
     if (!gif.left) {
         const uint32_t *w = (const uint32_t *)p;
         uint32_t n = w[0] & 0x7FFF;
@@ -4164,7 +4177,12 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
         gif_front(p + 2 * n, qwc - n);
         return;
     }
-    if (gif_front_ok(p, qwc)) gif_front(p, qwc); else gif_stream_full(p, qwc);
+    if (gif_front_ok(p, qwc)) { gif_front(p, qwc); return; }
+    if (!gif.left) {
+        const uint32_t n = quad_tag(p, qwc);
+        if (n) { p += 2 * n; qwc -= n; if (qwc) goto next; return; }
+    }
+    gif_stream_full(p, qwc);
 }
 #include "gs_pvr_run.h"
 #ifdef GS_PVR_RUN_CHECK
