@@ -38,6 +38,7 @@ Delete this file when the batch is through.
 | 01e322b0a | ta_sync tells ta_grow which transfer is over (hw-sys3; read by ac11) | with a1ea757ff | out together with a1ea757ff |
 | 9cf8fd73f | blocks.txt: three lines of dc_vu1.c for its new block numbers (hw-tight2) | with 5241d6b9e -0.1 all | replaced by the chain's own list when blocklist.sh works; out together with 5241d6b9e |
 | baca1902a | stick direction for the Dreamcast's round stick, 0x503D20 native (hw-stick; the user asked for it; read by ac11) | 0 | CHANGES behaviour on purpose: diagonal blind pads may take another path |
+| d4a4ac1e0 | strip vertex loops, two vertices a round (hw-kern; read by a666) | -0.25 DR, -0.1 to -0.2 else | reads up to 24 bytes past a batch (4 before); rounding to nearest |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
