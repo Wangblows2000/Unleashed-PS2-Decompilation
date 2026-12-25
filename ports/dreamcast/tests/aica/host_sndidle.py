@@ -5,7 +5,7 @@ s=open('tests/aica/host_sndf.c').read()
 def r(a,b,c=1):
     global s
     assert s.count(a)>=1,a[:60]; s=s.replace(a,b)
-r('static struct { u32 *img; u32 dst, src, n; int ok; } shw;\n','static uint64_t now_us, tm_next, endt[48]; static u32 tm_per(void);\n#define timer_us_gettime64() now_us\n#define sem_signal(x) ((void)0)\nstatic struct { u32 ticks; } tmx; static int duty; static u32 aica_sd_left(u32 v);\nstatic struct { int wake; } thx[9];\n#include SKIPSRC\n')
+r('static struct { u32 *img; u32 dst, src, n; int ok; } shw;\n','static uint64_t now_us, tm_next, endt[48]; static u32 tm_per(void);\n#define timer_us_gettime64() now_us\n#define sem_signal(x) ((void)0)\nstatic struct { u32 ticks; } tmx; static int duty, cur_tid; static u32 aica_sd_left(u32 v);\nstatic struct { int wake; } thx[9];\n#include SKIPSRC\n')
 r('static int cur; static uint64_t now_us;','static int cur;')
 r('int run; uint64_t next; } tm;','int run; } tm;\nstatic u32 tm_per(void) { return (u32)((uint64_t)tm.cmp * tm.pre * 1000 / 36864); }\nstatic unsigned long ran;\nstatic u32 aica_sd_left(u32 v) { if (now_us >= endt[v]) return 0; const u32 l = (u32)(endt[v] - now_us); return v % 5 == 4 ? 0 : v % 5 == 3 ? l : l > 20000 ? l - 20000 : 0; }')
 r('IMP(thbase_24) { while','IMP(thbase_24) { if (SKIP) idle_look(); while')
