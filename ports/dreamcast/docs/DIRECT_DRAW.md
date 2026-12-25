@@ -63,7 +63,7 @@ So the GS state part alone stays below 1 ms even if perfect; the parts pay only 
 
 | ms an update | Egg Base | CHNn | per update |
 |---|---|---|---|
-| batches through the kernels, near plane and clip code | 0.1 | 1.0 | Egg Base next to none; CHNn 4 skinned batches (55 vertices, near plane or past the range), 10 single quads of d8dd38e2 that are no dc_particle.c packets, 1 rigid batch: ~100 of ~17,000 vertices |
+| batches through the kernels, near plane and clip code | 0.1 | 1.0 | Egg Base next to none; CHNn 4 skinned batches (55 vertices, near plane or past the range), 10 single quads of d8dd38e2 that are no dc_particle.c packets (hw-tight: through dc_quad_draw, `sd_quad`, estimate -0.4 ms there), 1 rigid batch: ~100 of ~17,000 vertices |
 | particle quads (quad_packet, dc_quad_draw) | 0.5 | 0.05 | 39 / 4 quads; through the kernels they cost Egg Base about 2.4 ms (trace rail100) |
 | glue, once a mesh or constant | 3.6 | 3.4 | ~130 meshes, 410-420 constant uploads (put_const 0.6), 98 code lines a mesh; a third (run_room, run_open, bf_flush, fb_end, close) is the room in the list |
 
