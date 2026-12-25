@@ -1106,3 +1106,13 @@ function that writes the lists drops them (dc_sw_key; PX_EDIT in dc_proxy.c, fun
 (DR: 44k of the function's 116k instructions). 2 KB .bss; more than 2,016 objects, own axis lists or a cast out of a collector take the old way.
 Expected from the instruction counts: 0.2-0.4 ms (DR), 0.1-0.3 ms (TUT). Tests: test_gamefast axs (120,000 casts, half on kept marks), test_proxy (600 worlds).
 On / off on one disc: hold `sw_last.busy` (+8) at 1.
+## hw-solver (2026-12-25): Havok's constraint solver 0x5B3F70 native (src/game/asm_c/hk_solver_005B3F70.cpp). ms NOT measured yet
+
+The solver keeps a constraint's two bodies in VU0 registers and gives six of its 21 schema types to VU0 micro code. Translated, each start copied all VU0 registers three times:
+9.7 ms an update at Arid Sands and 5.3 at Rooftop Run right after GO (cache model, c18n disc; 0 in the other windows). Starts an update there, by kind (Arid Sands / Rooftop Run):
+contacts 137 / 63, friction circle 98 / 46 (two starts each), two contacts 20 / 25, friction with turning 16 / 14 (two starts each).
+Now one loop that works on the bodies in place, all types, and the end of each step (damping, rest, summed velocities). 14.6 KB of code for the translation's 26 KB.
+Reads step a pointer behind an empty asm: with constant offsets GCC kept a pointer to every field on the stack.
+Same bits, also in the element an impulse goes to (the one before, at the next start) and in vf15 / vf17. Not kept: the other VU0 registers.
+Expected from the instruction counts: 0.5-1 ms left at Arid Sands. The counts are from before the VU0 flag fixes (contact clamp, friction limit): measure again.
+Test: tests/asm_c/test_hksolver.sh (th-hksolver): random schemas of every type incl. extreme values against the translation and its micro program; CALLS=file compares recorded calls.
