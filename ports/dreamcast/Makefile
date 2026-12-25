@@ -311,6 +311,8 @@ GAME_WRAPS += func_0061EFE0
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
 GAME_WRAPS += func_00611EC0
+# 0x1F2890 the game's closest-hit ray: misses proven from one box around the player's rays
+GAME_WRAPS += func_001F2890
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
 # 0x630FE0 hkpMoppAabbVirtualMachine tree walk (bin2asm unit; byte-code switch, query copy-on-write, hit array push)
