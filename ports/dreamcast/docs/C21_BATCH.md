@@ -16,6 +16,7 @@ Delete this file when the batch is through.
 | cfb272394 | character proxy: simplex solver 0x5B1620, 0x5B0D58 native (hw-coll; read by ac11) | -0.03 to -0.06 | callers of the resulting w (stale in the original too) |
 | 68edcf786 | PS2 DMAC: a chain's end on a masked channel does not wake the interrupt thread (hw-iopq 954d47654; read by a666) | -0.1 all | suspect for hangs, lost interrupts, missing pictures |
 | 5bed29743 | perf line: pixel pairs sorted by colour (hw-iopq 3e79a7aa6; read by ac11) | -0.1 all, less about 0.03 for the text build | - |
+| dda793103 | near batches' vertices proven inside the window by one FIPR each (hw-kern = hw-nearq; read by a03b) | -0.05 m60, up to -0.2 | near_eq with interrupts, rounding to nearest |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
