@@ -34,6 +34,9 @@ u32 func_0054D6C0(FA); u32 __wrap_func_0054D6C0(u32, u32);
 u32 func_0025E800(FA); u32 __wrap_func_0025E800(u32, u32, u32);
 u32 func_0025E3F0(FA); u32 __wrap_func_0025E3F0(u32, u32, u32, u32, f32);
 DECL(002602E0)
+u32 func_005432C0(FA); u32 __wrap_func_005432C0(u32, u32, u32, u32, u32, u32);
+u32 func_0054D3C0(FA); u32 __wrap_func_0054D3C0(u32, u32, u32, u32, u32);
+u32 func_005436F0(FA); u32 __wrap_func_005436F0(u32, u32);
 static u32 listen(FA) { L(0x115); L(a0); L(a1); L(fb(f12)); L(MF(a1 + 8) != 0 ? M32(a1 + 8) : 0); return 0; }
 static u32 listenn(FA) { L(0x116); L(a0); L(a1); L(a2); L(fb(f12)); L(MF(a1 + 8) != 0 ? M32(a1 + 8) : 0); return 0; }
 static u32 other(FA) { L(0x117); L(a0); L(fb(f12)); return 0; }
@@ -59,8 +62,8 @@ u32 func_0051D960(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g) { L(0x1D960);
 u32 func_0052CA90(FA) { L(0x2CA90); L(a0); L(a1); L(a2); L(a3); L(t0); return 0x52; }
 u32 func_005239A0(FA) { L(0x239A0); L(a0); L(a1); L(a2); L(a3); L(t0); return 0x23; }
 }
-enum { K_CTL, K_BONE, K_INV, K_REL, K_SCALE, K_NODES, K_N };
-static const char *const names[K_N] = { "543E90/542890", "545270", "54D6C0", "25E800", "25E3F0", "2602E0" };
+enum { K_CTL, K_BONE, K_INV, K_REL, K_SCALE, K_NODES, K_BLEND, K_NORM, K_ADD, K_N };
+static const char *const names[K_N] = { "543E90/542890", "545270", "54D6C0", "25E800", "25E3F0", "2602E0", "5432C0", "54D3C0", "5436F0" };
 #define CTL(i) (BASE + 0x1000u + 0xA0u * (i))
 #define POSE (BASE + 0x8000u)
 #define SKEL (BASE + 0x8040u)
@@ -71,6 +74,10 @@ static const char *const names[K_N] = { "543E90/542890", "545270", "54D6C0", "25
 #define ROWS (BASE + 0xB000u)
 #define OBJ (BASE + 0xC000u)
 #define MAP (BASE + 0xC100u)
+#define BLK (BASE + 0xD000u)
+#define WGT (BASE + 0xD100u)
+#define BYT (BASE + 0xD300u)
+#define TMAP (BASE + 0xD400u)
 static u32 nc, nb, bone, dflag, t0v; static f32 dt;
 static void bones(u32 a) {
     for (u32 b = 0; b < nb; b++, a += 48) {
@@ -110,6 +117,13 @@ static void setup(int kind) {
     M32(OBJ + 0x28) = SKEL; M32(OBJ + 0x30) = POSE; M32(OBJ + 0x80) = MAP;
     for (u32 i = 0; i < nb; i++) M32(MAP + 4 * i) = rnd() % 8 ? rnd() % nb : 0xFFFFFFFFu;
     t0v = rnd() % 8 != 0;
+    M32(BLK) = LOC; M32(BLK + 4) = nb - 1 - (rnd() % 16 == 0 ? nb : 0); M32(BLK + 8) = rnd() % 4 ? nb : nb / 2; MF(BLK + 0xC) = rnd() % 2 ? 1.0f : rf(0, 1);
+    M32(BLK + 0x10) = rnd() % 2 ? BYT : 0; M32(BLK + 0x14) = kind == K_ADD || rnd() % 4 ? TMAP : 0;
+    for (u32 b = 0; b < nb; b++) {
+        MF(WGT + 4 * b) = rnd() % 2 ? 1.0f : rnd() % 8 ? rf(0, 2) : 0.0f; M8(BYT + b) = rnd() % 3 ? rnd() : 255 * (rnd() % 2);
+        M16(TMAP + 2 * b) = rnd() % 8 ? rnd() % nb : 0xFFFF;
+        if (rnd() % 16 == 0) for (u32 k = 4; k < 8; k++) MF(MOD + 48 * b + 4 * k) = 0;
+    }
 }
 static u32 run(int kind, u32 fl) {
     switch (kind) {
@@ -118,6 +132,9 @@ static u32 run(int kind, u32 fl) {
     case K_INV: pass_ ? __wrap_func_0054D6C0(ROWS, LOC) : func_0054D6C0(ROWS, LOC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); return 0;
     case K_REL: pass_ ? __wrap_func_0025E800(ROWS, LOC, MOD) : func_0025E800(ROWS, LOC, MOD, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); return 0;
     case K_SCALE: pass_ ? __wrap_func_0025E3F0(OBJ, 0, 0, 0, dt) : func_0025E3F0(OBJ, 0, 0, 0, 0, 0, 0, 0, dt, 0, 0, 0, 0, 0, 0, 0); return 0;
+    case K_BLEND: { const u32 w = M32(BLK + 0x14) || nb % 2 ? WGT : 0; pass_ ? __wrap_func_005432C0(BLK, MOD, w, 0, 0, 0) : func_005432C0(BLK, MOD, w, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); return 0; }
+    case K_NORM: pass_ ? __wrap_func_0054D3C0(MOD, WGT, nb, 0, 0) : func_0054D3C0(MOD, WGT, nb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); return 0;
+    case K_ADD: pass_ ? __wrap_func_005436F0(BLK, MOD) : func_005436F0(BLK, MOD, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); return 0;
     default: return (pass_ ? __wrap_func_002602E0 : func_002602E0)(OBJ, 0x333, 0x444, fl, t0v, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8);
     }
 }

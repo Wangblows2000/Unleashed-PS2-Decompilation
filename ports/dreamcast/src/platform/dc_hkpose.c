@@ -322,3 +322,77 @@ uint32_t __wrap_func_002602E0(HP_ARGS) {
     dc_mips_argsp = (uint32_t)(uintptr_t)&fr;
     return ((a3 & ~2u) ? func_0052CA90 : func_005239A0)(obj, HP_W(a0 + 0x10), HP_W(a0 + 0x14), a2, a3, 0, 0, 0, f12, f13, f14, f15, f16, f17, f18, f19);
 }
+
+/* The combine passes of func_00543FF0 (src/platform/dc_hkasample.c). Block: +0 sampled bones, +4 last index, +8 bone
+ * limit, +0xC weight, +0x10 weight bytes (/ 255) or 0, +0x14 s16 track -> bone map. */
+static inline __attribute__((always_inline)) float hp_rsqrt1(float l) {   /* by zero the EE gives the largest number */
+    return __builtin_expect(l == 0.0f, 0) ? 0x1.fffffep127f : 1.0f / __builtin_sqrtf(__builtin_fabsf(l));
+}
+/* func_005432C0 (block, pose, bone weights): pose += weight * sample, rotations on the pose's side of the sphere */
+uint32_t __wrap_func_005432C0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1) {
+    const int32_t last = (int32_t)HP_W(a0 + 4);
+    const uint32_t lim = HP_W(a0 + 8);
+    const float w0 = HP_F(a0 + 0xC);
+    const uint8_t *const by = (const uint8_t *)(uintptr_t)HP_W(a0 + 0x10);
+    const int16_t *const map = (const int16_t *)(uintptr_t)HP_W(a0 + 0x14);
+    uint32_t sp = HP_W(a0);
+    for (int32_t t = 0; t <= last; t++, sp += 48) {
+        int32_t b = t;
+        if (map) { b = map[t]; if (b < 0 || (uint32_t)b >= lim) continue; }
+        const float w = by ? w0 * (map ? 0x1.010102p-8f * (float)by[t] : (float)by[t]) : w0;   /* without a map the original leaves / 255 out */
+        const hp_f *s = HP_P(sp);
+        hp_f *d = HP_P(a1 + 48u * (uint32_t)b);
+        HP_PREF(sp + 64);
+#define HP_ADD(k, f) { const float p_ = (f) * s[k]; d[k] = d[k] + p_; }
+        HP_ADD(0, w) HP_ADD(1, w) HP_ADD(2, w) HP_ADD(3, w)
+        const float s4 = s[4], s5 = s[5], s6 = s[6], s7 = s[7], d4 = d[4], d5 = d[5], d6 = d[6], d7 = d[7];
+        const float dot = (d6 * s6 + (d5 * s5 + d4 * s4)) + d7 * s7;
+        const float g = dot < 0.0f ? -w : w;
+        d[4] = d4 + g * s4; d[5] = d5 + g * s5; d[6] = d6 + g * s6; d[7] = d7 + g * s7;
+        HP_ADD(8, w) HP_ADD(9, w) HP_ADD(10, w) HP_ADD(11, w)
+#undef HP_ADD
+        if (map || a2) HP_F(a2 + 4u * (uint32_t)b) = HP_F(a2 + 4u * (uint32_t)b) + w;
+    }
+    return 0;
+}
+/* func_0054D3C0 (pose, bone weights, count): divides by the weights (mostly 1: nothing to do), unit rotations */
+uint32_t __wrap_func_0054D3C0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0) {
+    const int32_t n = (int32_t)a2, whole = n & ~3;
+    for (int32_t i = 0; i < n; i++) {
+        hp_f *d = HP_P(a0 + 48u * (uint32_t)i);
+        const float w = HP_F(a1 + 4u * (uint32_t)i);
+        if (w != 1.0f) {
+            const float f = hp_inv1(w);
+            for (int k = 0; k < 4; k++) { const float x = d[k] * f, y = d[k + 8] * f; d[k] = x; d[k + 8] = y; }
+        }
+        const float x = d[4], y = d[5], z = d[6], q = d[7], l = (z * z + (x * x + y * y)) + q * q;
+        const float r = i >= whole && l == 0.0f ? 0.0f : hp_rsqrt1(l);
+        d[4] = x * r; d[5] = y * r; d[6] = z * r; d[7] = q * r;
+    }
+    return 0;
+}
+/* func_005436F0 (block, pose): additive: pose = (1 - weight) * pose + weight * (sample * pose), unit rotations */
+uint32_t __wrap_func_005436F0(uint32_t a0, uint32_t a1) {
+    const int32_t last = (int32_t)HP_W(a0 + 4);
+    const uint32_t lim = HP_W(a0 + 8);
+    const float w0 = HP_F(a0 + 0xC);
+    const uint8_t *const by = (const uint8_t *)(uintptr_t)HP_W(a0 + 0x10);
+    const int16_t *const map = (const int16_t *)(uintptr_t)HP_W(a0 + 0x14);
+    uint32_t sp = HP_W(a0);
+    for (int32_t t = 0; t <= last; t++, sp += 48) {
+        const int32_t b = map[t];
+        if (b < 0 || (uint32_t)b >= lim) continue;
+        const float w = by ? w0 * (0x1.010102p-8f * (float)by[t]) : w0, v = 1.0f - w;
+        hp_f *d = HP_P(a1 + 48u * (uint32_t)b);
+        float m[12];
+        hp_mul(m, HP_P(sp), d);
+        for (int k = 0; k < 4; k++) { const float x = v * d[k] + w * m[k], y = v * d[k + 8] + w * m[k + 8]; d[k] = x; d[k + 8] = y; }
+        const float x0 = d[4], y0 = d[5], z0 = d[6], q0 = d[7];
+        const float dot = (z0 * m[6] + (x0 * m[4] + y0 * m[5])) + q0 * m[7];
+        const float g = dot < 0.0f ? -w : w;
+        const float x = g * m[4] + v * x0, y = g * m[5] + v * y0, z = g * m[6] + v * z0, q = g * m[7] + v * q0;
+        const float l = (z * z + (x * x + y * y)) + q * q, r = l == 0.0f ? 0.0f : hp_rsqrt1(l);
+        d[4] = x * r; d[5] = y * r; d[6] = z * r; d[7] = q * r;
+    }
+    return 0;
+}
