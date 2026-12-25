@@ -109,79 +109,75 @@ static inline __attribute__((always_inline)) gf_fn gf_rm(uint32_t a) {
  * outside the link's list. */
 #define GF_IS(word, fn, ps2) ((word) == (uint32_t)(uintptr_t)(fn) || (word) == (ps2))
 extern uint32_t func_001F7B00(GF_ARGS), func_000D51A0(GF_ARGS), func_001F3360(GF_ARGS);
-/* "may update" answered in place for the two functions nearly every task has there (~500 calls an update, 16 arguments
- * each): func_000D51A0 = 1, and func_001F7B00 (below) while the task's switch state stays as it is (enable byte +0xB4
- * clear: 1; else previous = current = (an input byte is 1)). 0: not answered, nothing written. */
-static inline __attribute__((always_inline)) int gf_may_update(uint32_t s1, uint32_t jt, uint32_t *v0) {
-#define SW8(a) (*(volatile int8_t *)(uintptr_t)(a))
-    if (GF_IS(jt, func_001F7B00, 0x001F7B00u)) {
-        if (SW8(s1 + 0xB4)) {
-            const int8_t cur = SW8(s1 + 0xB5);
-            const int8_t in = *(volatile uint8_t *)(uintptr_t)GF_W32(s1 + 0xAC) == 1 || *(volatile uint8_t *)(uintptr_t)GF_W32(s1 + 0xB0) == 1;
-            if (in != cur) return 0;
-            SW8(s1 + 0xB6) = cur;
-            *v0 = cur != 0;
-        } else *v0 = 1;
-        return 1;
+/* Nearly every task has one of two "may update" functions (~500 of ~790 tasks an update): func_000D51A0 = 1, and func_001F7B00:
+ * enable byte +0xB4 clear: 1; else previous (+0xB6) = current (+0xB5) = (an input byte is 1), with a call when that changes. Both are
+ * answered in place (kind 1 / 2; the change goes through the function), the kind once per run of tasks with one vtable. The virtual
+ * calls get what the original sets: the task, 1 for the destructor, f12; its other argument registers hold leftovers. */
+typedef uint32_t (*gf_task)(uint32_t, uint32_t, float);
+#define GF_TK(o, s) ((gf_task)gf_rm(GF_VT(o, s)))
+static __attribute__((noinline)) void gf_walk_state(uint32_t s1, uint32_t fl, uint32_t s0, float f12) {   /* flags 0x1F set: ending, held, restarting */
+    if (fl & 0x10) {
+        if (!(fl & 0x20)) GF_TK(s1, 0x08)(s1, 1, f12);
+        return;
     }
-    if (GF_IS(jt, func_000D51A0, 0x000D51A0u)) { *v0 = 1; return 1; }
-    return 0;
+    if ((fl & 1) && !(fl & 0x20)) { GF_W16(s1 + 4) = (uint16_t)(fl | 0x10); return; }
+    if (!(fl & 2)) return;
+    GF_W16(s1 + 4) = (uint16_t)(GF_W16(s1 + 4) & 0xFFFD);
+    for (uint32_t c; (c = GF_W32(s1 + 0x14)) != 0;) GF_TK(c, 0x08)(c, 1, f12);
+    if (s0 && (GF_W16(s1 + 0x1A) & s0)) return;
+    if (GF_TK(s1, 0x1C)(s1, 0, f12)) GF_TK(s1, 0x14)(s1, 0, f12);
 }
-uint32_t __wrap_func_000E48A0(GF_ARGS) {
-    if (!GF_W32(TASK_MAIN)) return __real_func_000E48A0(a0, a1, GF_REST);
-    uint32_t frame[2] = { 0, 0 }, v0 = 0;
-    const uint32_t ap = (uint32_t)(uintptr_t)frame, main = GF_W32(TASK_MAIN), d = GF_W32(TASK_DEPTH);
-    const uint32_t s0 = GF_W16(main + 0x20);
-    GF_W32(TASK_DEPTH) = d + 1;
+uint32_t __wrap_func_000E48A0(GF_ARGS);
+static void gf_walk(uint32_t a0, float f12) {
+#define T8(o) (*(const int8_t *)(uintptr_t)(s1 + (o)))
+#define T16(o) (*(const uint16_t *)(uintptr_t)(s1 + (o)))
+#define T32(o) (*(const uint32_t *)(uintptr_t)(s1 + (o)))
+    const uint32_t s0 = GF_W16(GF_W32(TASK_MAIN) + 0x20);
+    uint32_t vt_was = 0, kind = 0;
+    GF_W32(TASK_DEPTH) = GF_W32(TASK_DEPTH) + 1;
     for (uint32_t s1, s2 = GF_W32(a0 + 0x14); s2;) {
         s1 = s2;
-        uint32_t fl = GF_W16(s1 + 4);
-        s2 = GF_W32(s1 + 0xC);
-        /* the next task's two lines (links / flags, switch state) come in while this one runs: ~790 tasks an update, a
-         * miss on each was a third of the walk (pref: no exception, no effect on an unmapped address) */
+        s2 = T32(0xC);
+        uint32_t fl = T16(4);
+        /* the next task's two lines (links / flags, switch state) come in while this one runs */
         __builtin_prefetch((const void *)(uintptr_t)s2);
-        if (!(fl & 0x80)) {
-            const uint32_t jt = GF_VT(s1, 0x10);
-            dc_mips_argsp = ap; v0 = ((gf_fn)mips_resolve_w(jt, (uint32_t)((int32_t)a1 >> 31), 0u, 0u))(s1, a1, GF_REST);
-            GF_W16(s1 + 4) = (uint16_t)(GF_W16(s1 + 4) | 0x80);
+        if (__builtin_expect(!(fl & 0x80), 0)) {
+            ((gf_task)mips_resolve_w(GF_VT(s1, 0x10), 0u, 0u, 0u))(s1, 0, f12);
+            fl = GF_W16(s1 + 4) | 0x80;
+            GF_W16(s1 + 4) = (uint16_t)fl;
         }
-        fl = GF_W16(s1 + 4);
-        if (fl & 0x1F) {
-            if (fl & 0x10) {
-                if (!(fl & 0x20) && s1) {
-                    const uint32_t jt = GF_VT(s1, 0x08);
-                    a1 = 1; dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST);
-                }
-                continue;
+        if (__builtin_expect(fl & 0x1F, 0)) { gf_walk_state(s1, fl, s0, f12); continue; }
+        if (!s0 || !(T16(0x1A) & s0)) {
+            const uint32_t vt = T32(0x1C);
+            if (vt != vt_was) {
+                const uint32_t jt = GF_W32(vt + 0x1C);
+                vt_was = vt;
+                kind = GF_IS(jt, func_001F7B00, 0x001F7B00u) ? 1 : GF_IS(jt, func_000D51A0, 0x000D51A0u) ? 2 : 0;
             }
-            if ((fl & 1) && !(fl & 0x20)) { GF_W16(s1 + 4) = (uint16_t)(fl | 0x10); continue; }
-            if (fl & 2) {
-                GF_W16(s1 + 4) = (uint16_t)(GF_W16(s1 + 4) & 0xFFFD);
-                for (uint32_t c; (c = GF_W32(s1 + 0x14)) != 0;) {
-                    const uint32_t jt = GF_VT(c, 0x08);
-                    a1 = 1; dc_mips_argsp = ap; v0 = gf_rm(jt)(c, a1, GF_REST);
-                }
-                if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
-                    uint32_t jt = GF_VT(s1, 0x1C);
-                    dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST);
-                    if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
-                }
-            }
-            continue;
-        }
-        if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
-            uint32_t jt = GF_VT(s1, 0x1C);
             __builtin_prefetch((const void *)(uintptr_t)(s2 + 0xB4));
-            if (!gf_may_update(s1, jt, &v0)) { dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
-            if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
+            uint32_t may = 1, called = 0;
+            if (kind == 1) {
+                if (T8(0xB4)) {
+                    const int cur = T8(0xB5);
+                    const int in = *(const uint8_t *)(uintptr_t)T32(0xAC) == 1 || *(const uint8_t *)(uintptr_t)T32(0xB0) == 1;
+                    if (__builtin_expect(in == cur, 1)) { *(int8_t *)(uintptr_t)(s1 + 0xB6) = (int8_t)cur; may = cur; }
+                    else { may = GF_TK(s1, 0x1C)(s1, 0, f12); called = 1; }
+                }
+            } else if (!kind) { may = GF_TK(s1, 0x1C)(s1, 0, f12); called = 1; }
+            if (may) GF_TK(s1, 0x14)(s1, 0, f12);
+            if (may | called) fl = GF_W16(s1 + 4);
         }
-        /* recursion into a childless task (main task set): its walk only bumps and restores the depth word, no call,
-         * v0 0; done inline (same final memory, calls and v0) */
-        if (!(GF_W16(s1 + 4) & 0x8000))
-            v0 = (GF_W32(s1 + 0x14) || !GF_W32(TASK_MAIN)) ? __wrap_func_000E48A0(s1, a1, GF_REST) : 0;
+        if (!(fl & 0x8000) && GF_W32(s1 + 0x14)) __wrap_func_000E48A0(s1, 0, 0, 0, 0, 0, 0, 0, f12, 0, 0, 0, 0, 0, 0, 0);
     }
     GF_W32(TASK_DEPTH) = GF_W32(TASK_DEPTH) - 1;
-    return v0;
+#undef T8
+#undef T16
+#undef T32
+}
+uint32_t __wrap_func_000E48A0(GF_ARGS) {   /* its two callers (itself, 0xD8D70) set a0 and f12 and drop the result */
+    if (!GF_W32(TASK_MAIN)) return __real_func_000E48A0(a0, a1, GF_REST);
+    gf_walk(a0, f12);
+    return 0;
 }
 #endif
 

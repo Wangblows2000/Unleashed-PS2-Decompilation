@@ -38,6 +38,7 @@ static void T(u32 w) { if (ntr < (1u << 20)) tr[ntr++] = w; }
 static u32 fbits(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static u32 hsh(u32 a, u32 b) { u64 x = seedv ^ ((u64)a << 32 | b); x ^= x >> 33; x *= 0xff51afd7ed558ccdull; x ^= x >> 33; x *= 0xc4ceb9fe1a85ec53ull; x ^= x >> 33; return (u32)x; }
 static u32 node_new(u32 parent, u32 kind);
+static int in_task;   /* test_task: argument registers the original leaves alone are not compared */
 static int no2;   /* test_task: trees without flag bit 2 (its may-update call is always out of line) */
 static uint16_t fbit(u32 h) { const u32 k = h % 6; return no2 && k == 1 ? 0 : (uint16_t)(1u << k); }
 static void unlink_node(u32 n) {   /* parent pointer at +0x24 (harness field) */
@@ -49,8 +50,11 @@ static void unlink_node(u32 n) {   /* parent pointer at +0x24 (harness field) */
 }
 static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14,
                 f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) {
-    T(0xCA11 << 16 | slot); T(a0); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3);
-    T(fbits(f12)); T(fbits(f13)); T(fbits(f14)); T(fbits(f15)); T(fbits(f16)); T(fbits(f17)); T(fbits(f18)); T(fbits(f19));
+    /* the arguments the original sets: the task, 1 for the destructor, f12 for start and update (test_sw: all of them) */
+    T(0xCA11 << 16 | slot); T(a0);
+    if (slot == 0x08) T(a1);
+    if (slot == 0x10 || slot == 0x14) T(fbits(f12));
+    if (slot == 0x64 && !in_task) { T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3); T(fbits(f12)); T(fbits(f13)); T(fbits(f14)); T(fbits(f15)); T(fbits(f16)); T(fbits(f17)); T(fbits(f18)); T(fbits(f19)); }
     u32 h = hsh(++ncall, a0 ^ slot);
     switch (slot) {
     case 0x08: {   /* deleting dtor: children first (their own dtors), then unlink */
@@ -65,6 +69,7 @@ static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2
         return h & 0x100;
     case 0x1C:     /* may update */
         if ((h & 0x1F) == 3) M16(MAINT + 0x20) ^= (uint16_t)(1u << ((h >> 5) & 3));
+        if ((h & 0x1F) == 4) M16(a0 + 4) ^= 0x8000;   /* its children are walked or not, whatever the answer */
         return (h >> 8) & 1 ? (h | 1) : 0;
     case 0x64:     /* test_sw: the switch-state change virtual may flip the current state byte */
         if (h & 1) *(volatile u8 *)(uintptr_t)(a0 + 0xB5) ^= 1;
@@ -184,7 +189,7 @@ void *mips_resolve(u32 addr) {   /* the native walk answers these two itself */
     if (addr != 0x001F7B00u && addr != 0x000D51A0u && addr != LK(func_001F7B00) && addr != LK(func_000D51A0)) { T(0x5E50 << 16); T(addr); }
     return resolve(addr);
 }
-void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) { T(0x5E57 << 16); T(addr); T(h1); T(h2); T(h3); return resolve(addr); }
+void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) { T(0x5E57 << 16); T(addr); if (!in_task) { T(h1); T(h2); T(h3); } return resolve(addr); }
 void *dc_ic_miss(dc_ic_t *, u32 addr) { return mips_resolve(addr); }
 void *dc_ic_miss_w(dc_ic_t *, u32 addr, u32 h1, u32 h2, u32 h3) { return mips_resolve_w(addr, h1, h2, h3); }
 u32 TMainTask_Construct(u32 a0) { T(0x7A57 << 16); T(a0); M16(a0 + 0x20) = 0; return a0; }
@@ -239,7 +244,7 @@ int map_window(void) {   /* before test_task / test_ktable / test_sap */
 int test_task(void) {
     for (u32 k = 0; k < 8; k++) for (u32 s = 8; s <= 0x1C; s += 4) M32(VTB + k * 0x40 + s) = 0x00100000u | s;
     long bad = 0, runs = 0, calls = 0, oy = 0, os = 0;
-    tr_yes = tr_sw = 0;
+    tr_yes = tr_sw = 0; in_task = 1;
     for (u32 seed = 1; seed <= 4000; seed++) {
         ool_yes = ool_sw = 0;
         memset((void *)(uintptr_t)GLO, 0, GSZ); memset((void *)(uintptr_t)HEAP, 0, 0x100000);
@@ -272,13 +277,13 @@ int test_task(void) {
         native_ = 0; if (no2) { oy += ool_yes; os += ool_sw; }
         runs++; calls += ncall;
         int same_tr = ntrA == ntr && !memcmp(trA, tr, ntr * 4), same_mem = !memcmp(memG, (void *)(uintptr_t)GLO, GSZ) && !memcmp(memH, (void *)(uintptr_t)HEAP, 0x100000);
-        if ((!same_tr || !same_mem || rv[0] != rv[1]) && bad++ < 6) {
+        if ((!same_tr || !same_mem ) && bad++ < 6) {   /* v0: both callers drop it */
             u32 i = 0; while (i < ntr && i < ntrA && tr[i] == trA[i]) i++;
             printf("E48A0 MISMATCH seed %u: trace %s (len %u/%u, first diff word %u: %08x/%08x) mem %s v0 %08x/%08x\n", seed,
                    same_tr ? "same" : "DIFF", ntrA, ntr, i, i < ntrA ? trA[i] : 0, i < ntr ? tr[i] : 0, same_mem ? "same" : "DIFF", rv[0], rv[1]);
         }
     }
-    no2 = 0;
+    no2 = in_task = 0;
     printf("func_000E48A0: %ld walks (%ld virtual calls), %ld mismatches; may-update calls of the original %ld + %ld, native out of line that had to be in place %ld + %ld\n",
            runs, calls, bad, tr_yes, tr_sw, oy, os);
     return bad != 0 || oy || os || tr_yes < 1000 || tr_sw < 1000;
