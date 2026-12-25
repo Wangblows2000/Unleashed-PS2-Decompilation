@@ -8,7 +8,7 @@
   1. hw-mesh21 da058d872 + 3401062d6, both together (merge 3401062d6): read by a666d228725675362, no objection left. READY.
   2. hw-prep4 580700ba9: FAULT (0x537E30 / 0x5371C0 drop the value's upper 32 bits). Only with the author's fix, read again.
   3. hw-skin3 7e93278af (format), then c7e8feaea + 9f4468b34 (light, always both): only when a49aeb109e53dcfd1's count is 15 % or more. Below that neither: the light patch needs the format and must be rewritten.
-  4. hw-repack df027625e + 9760f5b1b (mixed code frames): needs its first emulator result and a second reader (TLB / I-cache).
+  4. hw-repack df027625e + 9760f5b1b (mixed code frames): one emulator run PASS (mission 109, then 0x54; no ms, no console). Still needs a second reader (TLB / I-cache).
   5. ba1469c2e (translator): needs blocks_tr.txt from the c20 trace.
 - **Left out**: 5dd6df4b1, 16f6edac8 (duplicates), 637029138 (24c75ca41 has the same), 1ddbcb102 (96e1fb9a5 instead).
 - **First step on resuming**: see that runs/c20-go.txt says the chain and trace have ended, merge what is ready above, run scripts-1224/c21/cc.sh, then scripts-1224/c21/c21_go.sh (it and c21_chain.sh are only syntax-checked).
