@@ -35,7 +35,7 @@ Newest first inside a line; one step = all merges of the line, then build again.
 1. Hang, no boot, black screen, lost interrupts, pad dead: 9ae437023, 146ec0774, f5f5e990d.
 2. Wrong or missing textures, PVR guard, "known packets differ" > 0: c0beb558e; then 7dbf1c1e7, e96745b97.
 3. Geometry missing, at the wrong place or flickering (DR, EGB): 231644152, 95278c59f, 7f3e8fb86, e3e272124; then 7effdaa0d. Only skinned models or Chip: c9fa8c99d, dbecda2af. Only near the camera: 4541c5ee9.
-4. Fall, contact or progress wrong (first in 0x1E, 0x12): 9751a0714. The other game natives of this batch do not touch physics.
+4. Fall, contact, ray or progress wrong: hw-hot2 14f59543e, then hw-solver 9751a0714 (0x1E, 0x12).
 5. HUD numbers or animation: bf5a21754. Sound: 9ae437023.
-6. FAULT without a pattern: 7effdaa0d and what follows of hw-prep4, then 9751a0714, then f5f5e990d.
+6. FAULT without a pattern: hw-hot2 14f59543e and 945449a34, then 7effdaa0d and what follows of hw-prep4, then 9751a0714, then f5f5e990d.
 7. Link: `_end` over the limit or items behind the list: a new list (ad613984273316100), nothing comes out.
