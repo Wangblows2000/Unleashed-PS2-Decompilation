@@ -103,6 +103,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 64eeaaac8 | hw-coll 21166db17 .. d3a2ad491: lock, capsule, tree box queries, phantom; five doubles deleted (read by ac11) | -0.1 day, -0.15 to -0.2 EUC / PTR (estimate); 9dbe69d7d is 0 now | link, game, ms, test_cast's controls |
 | 6ade78dc6 | hw-sys3 c7ddb87d5: a mesh whose matrix has a NaN or an infinity is dropped where the matrix arrives (read by a666) | +0.05 (estimate), guard, not the hang's fix | link, emulator, console, note_eq / quad_eq |
 | 7f277e0d1 | hw-hot2 b902cc4f8: natives state machine message 0x163B90, update 0x161D50, task holder 0x1688A0 (read by ac11) | -0.08 DR and tutorial (estimate) | link, game, ms; suspect first if player states stop changing or a message is lost |
+| a300f1be0 | hw-sys3 c7ddb87d5: a mesh whose matrix has a NaN or an infinity is dropped where the matrix arrives (read by a666) | +0.05 (estimate), guard, not the hang's fix | link, emulator, console, note_eq / quad_eq |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
