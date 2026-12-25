@@ -2527,3 +2527,14 @@ Closed, 0 real differences:
 - f12-f19 and f0 of f32 functions: only code not reachable from the function;
 - stack arguments: varargs prologues, own frame;
 - HI1 / LO1, SA, branch-likely slots, f20-f31, jump-table targets: locals of the C function, exact by construction.
+
+Defect B: the scans for 64-bit arguments and results in `tools/argmask.py` ended at the first `jr` and at the ends of the
+function list, which cuts at code behind an early return. `__kernel_sin` 0x678CB8 and `__kernel_tan` 0x678E88 (doubles) got
+their second argument as 32 bits; `copysign` 0x67A610 returned 32 bits (read only in `scalbn` 0x67A9E0, on overflow and
+underflow). Callers: sin 0x67AB60, cos 0x67A650, tan 0x67AC40, for arguments beyond pi / 4. Used by the ease curve 0xF6AF0
+(25 callers: cameras, gimmicks), CSonicPathCamera::vfunc05 0x3017A0, 0x3CCB50 (FOV), 0x1D8B80 and Lua sin / cos / tan.
+Fix: `flow64`, the same evidence along the control flow, for functions in the GCC runtime only (`GCC_RT`). In the game's own
+code it finds only ints and pointers spilled with `sd` / `sq`, where a wide row would shift the arguments of C callers.
+Rows changed: these three and 0x673E9C, 0x67A694, 0x67ABA8 (pieces of acos, cos, sin; no translation of their own).
+Host run (the translated functions, 200,000 arguments in -20..20 each, soft-float helpers and the pi / 2 reduction replaced by
+host arithmetic), NaN results old -> new: sin 17,137 -> 0, cos 35,333 -> 0, tan 52,470 -> 0; the rest within 2.3e-16.
