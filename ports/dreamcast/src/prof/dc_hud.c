@@ -22,8 +22,9 @@
  * The window is one second, stretched (up to 5 s) until it holds a game update, so a 1 fps run still shows U.
  * Cost: the counters are added at existing wait points only (src/platform/dc_hwwatch.h). This vblank handler reads the
  * timer every 15th vblank, rebuilds the text and its 1-bit bitmap once per window, and otherwise only copies that bitmap
- * into the displayed framebuffer when the displayed buffer changes (a new frame: FB_R_SOF1) - ~1.6 k 32-bit VRAM writes (glyph pairs and their drop shadow only)
- * per presented frame at 16 bpp (~4 k for the first 3 draws of each new text). Glyphs: the hang report's cached 12x16 BIOS font (dc_hwwatch.c). Registered by
+ * into the displayed framebuffer when the displayed buffer changes (a new frame: FB_R_SOF1): each picture is rendered over
+ * the last line, so each needs it once - ~1.6 k 32-bit VRAM writes (glyph pairs and their drop shadow only) at 16 bpp.
+ * The whole box is cleared only over an older line, a new text waits for the next picture. Glyphs: the hang report's cached 12x16 BIOS font (dc_hwwatch.c). Registered by
  * dc_hw_watch_start after pvr_init, so it runs after KOS's flip in the same vblank. Stops once a hang report is painted. */
 #include <stdint.h>
 #include <stdio.h>
@@ -54,11 +55,12 @@ static uint16_t first[BH][5];
 static uint32_t drawn_sof, vb, t0_ms, n0, s0, p0[DCP_N];
 static uint64_t busy0;
 static int have;
-/* A buffer can be shown again without a new render (repeated flip, stalled picture), still carrying an older text: the
- * first 3 draws of each new text (more than the display buffers in turn) write the whole box, later ones only the glyph
- * pairs. bwm = widest text so far. */
-static uint32_t bwm;
-static int full_left;
+/* A buffer can be shown again without a new render (repeated flip, stalled picture), still carrying a line. The box's first
+ * pair (margin, never a glyph) tells: MARK and the number of its text, near black, gone once the PVR rendered the buffer.
+ * This text: nothing to do; an older one: the box is cleared first; none: only the glyph pairs. bwm = widest text so far. */
+#define MARK 0x1822u                            /* 565, left pixel; right pixel: 2 bits of the number in each colour */
+static uint32_t bwm, mark;
+static int late;                                /* a new text no picture carries yet */
 static uint32_t pic_sof, pics;              /* F: displayed buffer changes, this window */
 static uint32_t self_us, self_n;            /* this file's own time and the frames it drew, this window */
 
@@ -126,19 +128,23 @@ static void build(uint32_t now) {
     bw = (nc * 12 + 2 * MX + 1) & ~1u;
     uint32_t ne = 0;
     for (uint32_t y = 0; y < BH; y++) {
+        static int16_t by[4][(NCH * 12 + 2 * MX) / 2];  /* one pass over the row, a bin a colour */
+        uint32_t nb[4] = { 0, 0, 0, 0 };
+        for (uint32_t x = 0; x < bw; x += 2) {
+            uint32_t lit = bm[y][x >> 5] << (x & 31) >> 30, up = y ? bm[y - 1][x >> 5] << (x & 31) >> 30 : 0;
+            if (lit | up) { const uint32_t c = lit >> 1 | (lit & 1) << 1; by[c][nb[c]++] = (int16_t)(x << 1); }
+        }
         for (uint32_t c = 0; c < 4; c++) {
             first[y][c] = (uint16_t)ne;
-            for (uint32_t x = 0; x < bw; x += 2) {
-                uint32_t lit = bm[y][x >> 5] << (x & 31) >> 30, up = y ? bm[y - 1][x >> 5] << (x & 31) >> 30 : 0;
-                if ((lit | up) && (lit >> 1 | (lit & 1) << 1) == c) ent[ne++] = (int16_t)(x << 1);
-            }
+            for (uint32_t i = 0; i < nb[c]; i++) ent[ne++] = by[c][i];
         }
         first[y][4] = (uint16_t)ne;
     }
     if (bw > bwm) bwm = bw;
-    full_left = 3;
-    have = 1;
-    drawn_sof = 0xFFFFFFFFu;                    /* redraw now */
+    static uint32_t gen;
+    gen++;
+    mark = MARK | ((gen & 3) | (gen & 12) << 3 | (gen & 48) << 7) << 16;
+    have = late = 1;
 }
 
 static void px(volatile uint8_t *ln, uint32_t x, uint32_t bpp, uint32_t on) {
@@ -153,8 +159,15 @@ static void draw(void) {
     uint32_t stride = (wl + (mod ? mod : 1) - 1) * 4, w = wl * 4 / bpp, il = (REG(0xD0) >> 4) & 1;
     uint32_t s1 = REG(0x50) & 0x007FFFFCu, s2 = REG(0x54) & 0x007FFFFCu;
     if (w < X0 + bwm || stride > 8192) return;
-    int full = full_left > 0;
-    if (full) full_left--;
+    volatile uint32_t *mk = NULL;
+    int full = 1;                               /* (other depths: always) */
+    late = 0;
+    if (bpp == 2) {
+        mk = (volatile uint32_t *)(0xA5000000u + (((il && (Y0 & 1) ? s2 : s1) + (il ? Y0 >> 1 : Y0) * stride) & 0x007FFFFFu) + X0 * 2);
+        const uint32_t m = *mk;
+        if (m == mark) return;
+        full = (m & 0xFFFFu) == MARK && !(m >> 16 & ~0x1863u);
+    }
     for (uint32_t y = 0; y < BH; y++) {
         uint32_t fy = Y0 + y, base = il ? ((fy & 1) ? s2 : s1) : s1, row = il ? fy >> 1 : fy;
         volatile uint8_t *ln = (volatile uint8_t *)(0xA5000000u + ((base + row * stride) & 0x007FFFFFu));
@@ -175,6 +188,7 @@ static void draw(void) {
             }
         }
     }
+    if (mk) *mk = mark;
 }
 
 static void vbl(uint32_t code, void *data) {   /* IRQ context */
@@ -184,10 +198,19 @@ static void vbl(uint32_t code, void *data) {   /* IRQ context */
     uint32_t sof = REG(0x50);
     if (!check && (!have || sof == drawn_sof)) return;   /* this frame already carries the line */
     if (sof != pic_sof) { pic_sof = sof; pics++; }
+#ifndef DC_NOSTATS
     uint32_t t = (uint32_t)timer_us_gettime64();         /* H: own cost, measured where it runs */
-    if (check) { vb = 0; uint32_t now = (uint32_t)timer_ms_gettime64(); if (now - t0_ms >= 1000) build(now); }
+#endif
+    if (check) {
+        vb = 0;
+        if (late && sof == drawn_sof) drawn_sof = ~sof;  /* 15 fields and no new picture: over the old line */
+        uint32_t now = (uint32_t)timer_ms_gettime64();
+        if (now - t0_ms >= 1000) build(now);
+    }
     if (have && sof != drawn_sof) { drawn_sof = sof; draw(); self_n++; }
+#ifndef DC_NOSTATS
     self_us += (uint32_t)timer_us_gettime64() - t;
+#endif
 }
 
 #ifndef DC_NOSTATS
