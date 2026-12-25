@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/../.." || exit 1
 P=${1:-src/pvr/pvr_ta.c}; D=${2:-src/dma/dc_dma.c}
 T=$(mktemp -d) || exit 1; trap 'rm -rf "$T"' EXIT
-{ sed -n '/^static dc_dma_ticket ta_tk\[/,/^#endif$/p; /^uint32_t \*ta_grow(/,/^}/p' "$P"
+{ sed -n '/^static dc_dma_ticket ta_tk\[/,/^#endif$/p; /^static dc_dma_ticket ta_tkd;/,/^}/p; /^uint32_t \*ta_grow(/,/^}/p' "$P"
   sed -n '/^#define TA_DMA_MIN /,/^#include "ta_texchk.h"/p' "$P" | sed '$d'
   sed -n '/^uint32_t ta_end_clip/p; /^static int ta_lead;/p; /^static void send_none(/,/^}/p; /^uint32_t ta_send_list(/,/^}/p; /^void ta_release(/,/^}/p' "$P"; } > "$T/ta.inc"
 { sed -n '/^static void irq_done(/,/^}/p' "$D" |

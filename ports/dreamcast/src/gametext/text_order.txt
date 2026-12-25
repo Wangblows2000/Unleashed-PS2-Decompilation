@@ -770,6 +770,7 @@ bss:ta_opb_pool @7d20
 bss:gs_pvr.o:tg @8440
 bss:pvr_ta.o:ta_we @8720
 +bss:pvr_ta.o:ta_less
++bss:pvr_ta.o:ta_tkd
 +bss:pvr_ta.o:zk_hd
 +bss:pvr_ta.o:zk_on
 +bss:pvr_ta.o:ta_pending
