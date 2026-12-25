@@ -16,6 +16,7 @@
  * Transfer accounting (bytes / synchronous time per channel) is in dc_ps2hw_report(); docs/DMA.md. */
 #include <stdint.h>
 void dc_ps2k_dmac_complete(int channel);
+void dc_ps2k_dmac_unmask(void);
 #include <stdio.h>
 #include <string.h>
 #include <arch/timer.h>
@@ -534,7 +535,7 @@ void dc_hw_w32(uint32_t a, uint64_t v64) {
     if (a < 0x10000000u || a >= 0x10010000u) { st.bad++; return; }
     uint32_t o = a & 0xFFFF;
     if (o == 0xF000) { extern void dc_ps2k_istat_write(uint32_t); dc_ps2k_istat_write(v); return; }   /* I_STAT: W1C */
-    if (o == 0xE010) { uint32_t s = R10(a); R10(a) = (s & ~(v & 0xFFFF)) ^ (v & 0xFFFF0000u); return; }   /* D_STAT */
+    if (o == 0xE010) { uint32_t s = R10(a); R10(a) = (s & ~(v & 0xFFFF)) ^ (v & 0xFFFF0000u); if (v >> 16) dc_ps2k_dmac_unmask(); return; }   /* D_STAT */
     if (o < 0x2000 && (o & 0x7FF) == 0x10) timer_t0[o >> 11] = timer_ns_gettime64();                   /* Tn_MODE */
     if (o < 0x2000 && (o & 0x7FF) == 0x00) timer_t0[o >> 11] = timer_ns_gettime64() - (uint64_t)v * 1000000ull / 147456ull;
     R10(a) = v;
