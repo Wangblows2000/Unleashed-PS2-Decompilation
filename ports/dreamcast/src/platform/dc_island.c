@@ -11,7 +11,8 @@
  *   0x6372C0 for the pairs of every island; both stop when the memory guard has fired.
  * 0x5838C0 (made, lost) drops pairs that are in both lists; from 32 pairs on the original does it with its hash table.
  * 0x583840 / 0x583770 (table, pairs, n, filter): the handler of the two types for each pair lost / made.
- * 0x592E30: a transform shape hands the ray with a collector on to its child.
+ * 0x592E30: a transform shape hands the ray with a collector on to its child; 0x592A40 the same for its box.
+ * 0x5999E0 (box shape, matrix, out, margin): the box round a turned box.
  * The originals write their timers only into a monitor stream with room; the game has none (as in 0x636AB0). */
 #include <stdint.h>
 
@@ -249,3 +250,19 @@ uint32_t __wrap_func_00583770(uint32_t table, uint32_t p, uint32_t n, uint32_t f
 }
 typedef uint32_t (*ki_call4)(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t __wrap_func_00592E30(uint32_t s, uint32_t a, uint32_t b, uint32_t c) { s = W(s + 52); return ((ki_call4)ki_to(W(W(s) + 28)))(s, a, b, c); }
+void __wrap_func_00592A40(uint32_t s, uint32_t m, uint32_t out, float margin) {
+    s = W(s + 52);
+    ((void (*)(uint32_t, uint32_t, uint32_t, float))ki_to(W(W(s) + 36)))(s, m, out, margin);
+}
+void __wrap_func_005999E0(uint32_t s_, uint32_t m_, uint32_t out_, float margin) {
+    const float *s = (const float *)(uintptr_t)s_, *m = (const float *)(uintptr_t)m_;
+    float *out = (float *)(uintptr_t)out_;
+    const float r = margin + s[4], x = s[8], y = s[9], z = s[10], cx = s[12], cy = s[13], cz = s[14];
+    for (int k = 0; k < 4; k++, m++, out++) {
+        const float a = m[0], b = m[4], c = m[8];
+        const float e = __builtin_fabsf(x * a) + __builtin_fabsf(y * b) + (__builtin_fabsf(z * c) + r);
+        const float p = k == 3 ? 0.0f : m[12] + (cx * a + cy * b + cz * c);
+        out[4] = e + p;
+        out[0] = -e + p;
+    }
+}

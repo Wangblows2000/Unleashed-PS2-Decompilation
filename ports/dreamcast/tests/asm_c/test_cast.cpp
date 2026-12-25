@@ -14,7 +14,7 @@ typedef uint32_t u32; typedef float f32; typedef uint8_t u8;
 #define FF f32, f32, f32, f32, f32, f32, f32, f32
 static u32 seed; static u32 rnd() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return seed; }
 static f32 u1() { return (f32)(int)rnd() / 2147483648.0f; }
-static u32 lg[2][8192]; static int nl, cur; static int nbig; static long nhit, nstep;
+static u32 lg[2][8192]; static int nl, cur; static int nbig; static f32 mg_; static long nhit, nstep;
 static void L(u32 v) { if (nl < 8192) lg[cur][nl++] = v; }
 static void Lm(u32 a, int n) { for (int i = 0; i < n; i++) L(M32(a + 4 * i)); }
 static u8 stk[1 << 20] __attribute__((aligned(16))); static u32 sp_;
@@ -47,6 +47,8 @@ u32 func_005EABE0(u32 w, u32 is) {   /* the island leaves the list: the last one
 u32 func_005E34F0(u32 w, u32 is, u32 st) { L(27); L(w); L(is); L(st); L(mn_); return 0; }
 u32 func_005E3170(u32 w, u32 st) { L(28); L(w); L(st); return 0; }
 u32 func_005838C0(G16), __wrap_func_005838C0(u32, u32), func_00636540(G16), __wrap_func_00636540(u32, u32), func_00592E30(G16), __wrap_func_00592E30(u32, u32, u32, u32);
+u32 func_00592A40(G16), func_005999E0(G16); void __wrap_func_00592A40(u32, u32, u32, f32), __wrap_func_005999E0(u32, u32, u32, f32);
+u32 s_box(u32 o, u32 a, u32 b, f32 m) { L(44); L(o); L(a); L(b); u32 w; memcpy(&w, &m, 4); L(w); return 0; }
 u32 func_00583840(G16), __wrap_func_00583840(u32, u32, u32);
 u32 func_00583770(G16), __wrap_func_00583770(u32, u32, u32, u32);
 u32 func_00549170(G16) { abort(); } u32 func_00549080(G16) { abort(); } u32 func_005495C0(G16) { abort(); } u32 func_005496A0(G16) { abort(); } u32 func_00549380(G16) { abort(); } u32 func_005497C0(G16) { abort(); }
@@ -88,7 +90,7 @@ u32 func_00630FE0(u32 vm, u32 q, u32 pc, u32 z) {   /* the walk: hits go to the 
     L(M32(a + 4)); L(M32(a + 8)); M32(a + 4) = rnd() % 9; if (rnd() % 4 == 0) M32(a) = LO + 0x1F00, M32(a + 8) = 200; return rnd();
 }
 u32 func_00552AF0(u32 a, u32 p, u32 n, u32 t) { L(13); L(a); L(p); L(n); L(t); return 1; }
-void *mips_resolve(u32 a) { switch (a) { case 0x1001: return (void *)s_near; case 0x1002: return (void *)s_add; case 0x100A: return (void *)s_lis; case 0x100B: return (void *)s_gone; case 0x1011: return (void *)s_pair; case 0x1012: return (void *)s_lost; case 0x1013: return (void *)s_filt; case 0x1014: return (void *)s_five; case 0x1015: return (void *)s_four; case 0x100D: return (void *)s_bp; case 0x100E: return (void *)s_big; case 0x100F: return (void *)s_free; case 0x1010: return (void *)s_mem; case 0x100C: return (void *)s_tell; } printf("resolve %#x\n", a); exit(1); }
+void *mips_resolve(u32 a) { switch (a) { case 0x1001: return (void *)s_near; case 0x1002: return (void *)s_add; case 0x100A: return (void *)s_lis; case 0x100B: return (void *)s_gone; case 0x1016: return (void *)s_box; case 0x1011: return (void *)s_pair; case 0x1012: return (void *)s_lost; case 0x1013: return (void *)s_filt; case 0x1014: return (void *)s_five; case 0x1015: return (void *)s_four; case 0x100D: return (void *)s_bp; case 0x100E: return (void *)s_big; case 0x100F: return (void *)s_free; case 0x1010: return (void *)s_mem; case 0x100C: return (void *)s_tell; } printf("resolve %#x\n", a); exit(1); }
 void *mips_resolve_w(u32 a, u32, u32, u32) { return mips_resolve(a); }
 }
 static int load(const char *name) {   /* the binary's constants 0x760000-0x79FFFF */
@@ -161,7 +163,7 @@ int main(int ac, char **av) {
             for (int j = 0; j < 4; j++) { M32(LO + 0x2F00 + 8 * j) = LO + 0x2A00 + 0x60 * (rnd() % 8); M32(LO + 0x2F04 + 8 * j) = LO + 0x2A00 + 0x60 * (rnd() % 8); }
             M32(wd + 0x58) = LO + 0x3400; if (it / 6 % 6 == 1) M32(wd + 0x70) = LO + 0x88;
             if (it / 6 % 6 == 4 || it / 6 % 6 == 1) { M32(VT + 12) = 0x1013; M32(VT + 16) = 0x1012; for (int j = 0; j < 64; j++) M32(LO + 0x3400 + 4 * j) = LO + 0x94; M32(LO + 0x94) = VT + 0x100; M32(VT + 0x10C) = 0x1011; M32(VT + 0x110) = 0x1012; }
-            if (it / 6 % 6 == 5) M32(VT + 28) = 0x1015;
+            if (it / 6 % 6 == 5) { M32(VT + 28) = 0x1015; M32(VT + 36) = 0x1016; mg_ = (rnd() % 1000) * 0.0013f; for (int j = 0; j < 16; j++) { const f32 g = (f32)((int)(rnd() % 20001) - 10000) * 0.00071f; memcpy(PT(LO + 0x2C80 + 4 * j), &g, 4); } }
             for (int l = 0; l < 2; l++) { const u32 h = LO + 0x2D00 + 0x100 * l, pp = LO + 0x3600 + 0x100 * l, m = rnd() % 32; M32(h) = pp; M32(h + 4) = m; M32(h + 8) = (rnd() % 40) | 0x80000000u; const u32 md = 2 + rnd() % 9; for (u32 i = 0; i < 2 * m; i++) M32(pp + 4 * i) = rnd() % md; }
         }
         memcpy(in0, PT(LO), sizeof in0); u32 r[2] = {}; const u32 s2 = seed; int n[2];
@@ -183,7 +185,12 @@ int main(int ac, char **av) {
                 case 3: DO(005838C0, (P, Q), P, Q, 0, 0, 0, 0, 0, 0, Z8); break;
                 case 4: DO(00583840, (LO + 0x3400, LO + 0x2F00, np), LO + 0x3400, LO + 0x2F00, np, 0, 0, 0, 0, 0, Z8);
                         DO(00583770, (LO + 0x3400, LO + 0x2F00, np, LO + 0x90), LO + 0x3400, LO + 0x2F00, np, LO + 0x90, 0, 0, 0, 0, Z8); break;
-                case 5: L(DO(00592E30, (LO + 0x2C00, 5, 6, 7), LO + 0x2C00, 5, 6, 7, 0, 0, 0, 0, Z8)); break;
+                case 5: L(DO(00592E30, (LO + 0x2C00, 5, 6, 7), LO + 0x2C00, 5, 6, 7, 0, 0, 0, 0, Z8));
+                        if (cur) __wrap_func_00592A40(LO + 0x2C00, 5, 6, mg_), __wrap_func_005999E0(LO + 0x2C80, MA, OUT, mg_);
+                        else {
+                            /* the stand-in takes its margin as the port passes it: first float */
+                            func_00592A40(LO + 0x2C00, 5, 6, 0, 0, 0, 0, 0, mg_, 0, 0, 0, 0, 0, 0, 0); func_005999E0(LO + 0x2C80, MA, OUT, 0, 0, 0, 0, 0, mg_, 0, 0, 0, 0, 0, 0, 0);
+                        } break;
                 }
             }
             else if (k == 7) {

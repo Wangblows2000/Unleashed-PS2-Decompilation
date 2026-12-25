@@ -4,7 +4,7 @@
 # 0x594AF0 box of a box, 0x631CE0 / 0x592350 box queries on a tree; the walk 0x630FE0 is a stand-in,
 # 0x5D97D0 / 0x5DAAB0 the proxy's phantom,
 # 0x54F760 0x54F7E0 0x1F9C50 0x54EDA0 transforms, 0x59E640 corners, 0x1EFF10 list), and of dc_island.c
-# (0x5DE980: motions apart from the rest, their order among themselves; 0x5DDC30, 0x636540, 0x5838C0, 0x583840, 0x583770, 0x592E30)
+# (0x5DE980: motions apart from the rest, their order among themselves; 0x5DDC30, 0x636540, 0x5838C0, 0x583840, 0x583770, 0x592E30, 0x592A40, 0x5999E0)
 # against the original binary: tools/bin2asm.py + tools/mips2c.py of SLUS_218.46, with their leaf callees; the shapes, the
 # closest-point functions and the collectors are recording stand-ins (tests/asm_c/test_cast.cpp).
 # usage (from ports/dreamcast): sh tests/asm_c/test_cast.sh
@@ -15,7 +15,7 @@ if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_cast: SKIP (
 mkdir -p build; T=$(mktemp -d ${TMPDIR:-build}/test_cast.XXXXXX); trap 'rm -rf $T' EXIT
 CXX="g++ -O1 -w -fno-pie -no-pie -ffp-contract=off -fno-strict-aliasing -frounding-math -Wl,-Ttext-segment=0x58000000"
 for a in 005826C0 0054A410 0055A1D0 0054A4D0 0059AF10 00595A50 00594AF0 00631CE0 00592350 005D97D0 005DAAB0 0054F760 0054F7E0 001F9C50 \
-  0054EDA0 0054DC90 0054DAB0 0059E640 001EFF10 005F4430 005DE980 005DDC30 00636540 005838C0 00583840 00583770 00592E30; do
+  0054EDA0 0054DC90 0054DAB0 0059E640 001EFF10 005F4430 005DE980 005DDC30 00636540 005838C0 00583840 00583770 00592E30 00592A40 005999E0; do
   $PY tools/bin2asm.py $a > $T/a.cpp; MIPS2C_TRACE=0 python3 tools/mips2c.py $T/a.cpp $T/m_$a.cpp
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $T/m_$a.cpp
