@@ -4914,6 +4914,7 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     if (stg != strm_stg || strm_small >= STRM_SMALL) strm_pk = 0;
     strm_stg = stg;
     strm_cut = 0;
+    ta_strm_vram = strm_vram;
     ta_close();
     scn[si].sent = 1; S.scenes++; S.frame_scenes++; S.rtt_scenes++; S.strm_kib += strm_bytes >> 10;
     DC_STAT(strm_less += strm_bytes - strm_vram);
