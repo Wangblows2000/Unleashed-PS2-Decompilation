@@ -703,6 +703,9 @@ full of punch-through entries. At 0x4E they are 206 to 224 KiB a picture, the po
 - Left: cuts for the vertex buffer or the object pointers, and entries of two open scenes in one list. Counters: `other lists into the translucent one`.
 - `ta_pack.sh` with one pass, scenes cut before -> now: random sizes 34 -> 6 and 36 -> 7 of 72, near the buffer's size 29 -> 0 (twice), lists in turns 435 of 649 -> 43 of 311. Not run on an emulator or a console.
 
+Before a cut for the vertex buffer the waiting lists, which take no more by then, are packed in the pool (`strm_known`): they counted at 40 bytes an entry, up to
+110 KiB of the buffer, and store about 70. Once a scene, only where it would be cut.
+
 16-bit texture coordinates near the buffer's end (`uv16` in `ta_pack`): where a scene's entries are read because the buffer may not hold them, a header's vertices
 get them (24 instead of 28 bytes stored) if every |u| x width and |v| x height is 64 at most: no texel moves by more than a quarter, half texels stay exact. Not for
 textures of pixels by rows. Only in scenes that need it (`uv_want`: the last whole ones came to 7/8 of the buffer by their entries, or were cut, or this one is past 3/4). How many headers qualify in play is not known (counter `headers with 16-bit texture coordinates`).
