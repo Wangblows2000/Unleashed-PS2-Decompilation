@@ -356,6 +356,7 @@ static inline __attribute__((always_inline)) uint32_t sap_run(const sap_run_fn f
                                                               const uint32_t *g, uint32_t *q, const uint32_t base,
                                                               const uint32_t a0, const uint32_t h, const uint32_t id,
                                                               const uint32_t t0, const uint32_t t1, uint32_t v0) {
+    if ((int32_t)(dn ? key - (st->w & 0xFFFFu) : (st->w & 0xFFFFu) - key) >= 0) return v0;   /* nothing to pass: no call */
     for (;;) {
         st->qp = q;
         fn(st, key, hb, g, q + SAP_PEND, base);
@@ -369,11 +370,11 @@ static inline __attribute__((always_inline)) uint32_t sap_axis(const int ax, con
                                                                const uint32_t hb, const uint32_t h, const uint32_t id,
                                                                const uint32_t nmin, const uint32_t nmax,
                                                                const uint32_t t0, const uint32_t t1, uint32_t v0) {
+    const uint32_t base = S32(L);
     uint32_t g[4], q[SAP_PEND];
     if (ax == 0) { g[0] = S32(h); g[1] = S32(h + 4); g[2] = g[3] = 0; }
     else if (ax == 1) { g[0] = S16(h + 0xA); g[1] = S16(h + 8); g[2] = S16(h + 6); g[3] = S16(h + 2); }
     else { g[0] = S16(h + 4); g[1] = S16(h); g[2] = S16(h + 0xA); g[3] = S16(h + 8); }
-    const uint32_t base = S32(L);
     sap_st st;
     uint32_t p0;
     /* min down: pass entries above nmin; a passed edge's index becomes its new slot; a passed max edge adds the pair */
@@ -401,13 +402,31 @@ static inline __attribute__((always_inline)) uint32_t sap_axis(const int ax, con
 static const sap_run_fn sap_fn0[4] = { sap_mindn_0, sap_maxup_0, sap_maxdn_0, sap_minup_0 },
                         sap_fn1[4] = { sap_mindn_1, sap_maxup_1, sap_maxdn_1, sap_minup_1 },
                         sap_fn2[4] = { sap_mindn_2, sap_maxup_2, sap_maxdn_2, sap_minup_2 };
-/* one handle's three axes (lists sap+0xAC: indices +8/+0xA, sap+0xB8: +0/+4, sap+0xC4: +2/+6), shared by both natives */
+typedef struct { uint32_t a0, id, t0, t1, v0; } sap_arg;
+#define SAP_AXIS(K, L, MI, MA) static __attribute__((noinline)) uint32_t sap_axis_##K(const sap_arg *a, uint32_t hb, uint32_t nmin, uint32_t nmax) { \
+    return sap_axis(K, sap_fn##K, a->a0, a->a0 + (L), MI, MA, hb, hb + (a->id << 4), a->id, nmin, nmax, a->t0, a->t1, a->v0); }
+SAP_AXIS(0, 0xAC, 8, 0xA)
+SAP_AXIS(1, 0xB8, 0, 4)
+SAP_AXIS(2, 0xC4, 2, 6)
+/* one handle's three axes (lists sap+0xAC: indices +8/+0xA, sap+0xB8: +0/+4, sap+0xC4: +2/+6), shared by both natives.
+ * Most axes of most updates: both keys stay between their neighbours, none of the four runs would pass an entry, and only
+ * the two keys are written (next to each other the two ends see the other's new key). */
 static __attribute__((noinline)) uint32_t sap_move(const uint32_t a0, const uint32_t id, const uint32_t *nk, const uint32_t t0,
                                                    const uint32_t t1, uint32_t v0) {
-    const uint32_t hb = S32(a0 + 0xA0), h = hb + (id << 4);
-    v0 = sap_axis(0, sap_fn0, a0, a0 + 0xAC, 8, 0xA, hb, h, id, nk[0], nk[3], t0, t1, v0);
-    v0 = sap_axis(1, sap_fn1, a0, a0 + 0xB8, 0, 4, hb, h, id, nk[1], nk[4], t0, t1, v0);
-    return sap_axis(2, sap_fn2, a0, a0 + 0xC4, 2, 6, hb, h, id, nk[2], nk[5], t0, t1, v0);
+    const uint32_t hb = S32(a0 + 0xA0);
+    uint32_t h = hb + (id << 4) + 8, L = a0 + 0xAC;
+    for (int k = 0; k < 3; k++, nk++, L += 12) {
+        const uint32_t base = S32(L), p = base + ((uint32_t)S16(h) << 2), e = base + ((uint32_t)S16(h + (k ? 4 : 2)) << 2);
+        const uint32_t nmin = nk[0], nmax = nk[3];
+        h -= k ? -2 : 8;
+        if (nmin >= S16(p - 4) && S16(e + 4) >= nmax && (e - 4 == p ? nmin <= nmax : nmax >= S16(e - 4) && S16(p + 4) >= nmin)) {
+            S16(p) = (uint16_t)nmin; S16(e) = (uint16_t)nmax;
+            continue;
+        }
+        const sap_arg a = { a0, id, t0, t1, v0 };
+        v0 = (k == 0 ? sap_axis_0 : k == 1 ? sap_axis_1 : sap_axis_2)(&a, hb, nmin, nmax);
+    }
+    return v0;
 }
 /* noted moves of the player's proxy (dc_proxy.c): made first when this update or ray could see where it is */
 extern uint32_t dc_px_on, dc_sw_key;
@@ -1417,6 +1436,7 @@ static __attribute__((noinline)) uint32_t gf_sw_next(uint32_t s0, const uint32_t
 #define SW_KEEP 2048
 uint32_t dc_sw_key;
 static struct { uint32_t n, d, busy, q[3], ep[3]; } sw_last;
+static uint32_t sw_box;   /* func_001F2890's box for these lists: 0 none, 1 there, 2 not to be had */
 static uint8_t sw_bytes[SW_KEEP] __attribute__((aligned(32)));
 __attribute__((optimize("fp-contract=off")))
 uint32_t __wrap_func_00611EC0(GF_ARGS) {
@@ -1450,6 +1470,7 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
             ep[k] = e;
         }
     } else {
+    if (keep) sw_box = 0;
     for (int32_t n = (int32_t)nobj >> 4, p = 0; n >= 0; n--, p += 16) {
         S32(bytes + p) = 0; S32(bytes + p + 4) = 0; S32(bytes + p + 8) = 0; S32(bytes + p + 12) = 0;
     }
@@ -1768,6 +1789,7 @@ uint32_t func_00554BF0(GF_ARGS);
 uint32_t func_00555C20(GF_ARGS);
 uint32_t func_00555B10(GF_ARGS);
 uint32_t __wrap_func_00630FE0(GF_ARGS);
+#define GF_MQ_FIXED 0x40000000u   /* in a capacity word: rb_mopp's array, which does not grow (word +0xC: it was full) */
 #define MQ_ONCE 0x008A4D40u
 #define MQ_PB(k) ((uint32_t)U8M(pc + (k)))
 static uint8_t gf_mq_err[832] __attribute__((aligned(16)));   /* the error report's frame (never in valid code) */
@@ -1923,6 +1945,7 @@ static uint32_t gf_mq_run(uint32_t th, uint32_t q, uint32_t pc, uint32_t s1, uin
             const uint32_t key = off + S32(q + 0x2C);
             const uint32_t h = key | ((s1 << 8) & S32(th + 0x34));
             const uint32_t arr = S32(th);
+            if (S32(arr + 4) == (S32(arr + 8) & 0x3FFFFFFFu) && (S32(arr + 8) & GF_MQ_FIXED)) { S32(arr + 12) = 1; return v0; }
             if (S32(arr + 4) == (S32(arr + 8) & 0x3FFFFFFFu)) v0 = func_005484A0(arr, 4, key, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             const uint32_t n = S32(arr + 4);
             S32(arr + 4) = n + 1;
@@ -2828,4 +2851,217 @@ uint32_t __wrap_func_00636AB0(GF_ARGS) {
     BU_HFREE(ad);
     (void)ra0;
     return v0;
+}
+
+/* ---- 0x1F2890 (game, out, from, to, layer): the game's ray, closest hit; 12-13 an update, most from around the player and
+ * most of them (5 of 6) without a hit, which returns 0 and writes nothing. A box around the first of them is asked once: the
+ * broadphase objects in it, and for a stage part (hkpMoppBvTreeShape) its triangles in it. A later ray inside the box, with
+ * the broadphase's lists unchanged (dc_sw_key), hits nothing when every object in its way is let through by the filter, or is
+ * such a stage part and the ray passes all its triangles by. Anything else takes the original. All tests err to that side:
+ *   objects  key ranges widened by 1.5 steps; filter, shape and transform are read again for each ray
+ *   tree     the box walk 0x592350 finds every leaf that a ray inside the box can reach
+ *   triangle the side test of 0x59F660 (same operations: the original's own miss), the triangle's box, or the edge test
+ *            with 100 times the original's tolerance */
+#define RB_PASS a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19
+#define RB_OBJ 24
+#define RB_TRI 48
+#define RB_MOPP 4
+#define RB_GROW 2.1f       /* the box: the ray's own and this much to every side */
+#define RB_LONG 3.0f       /* a longer ray does not make a box */
+typedef struct { float v[3][3], n[3], d, lo[3], hi[3], lim; } rb_tri;
+static struct {
+    float lo[3], hi[3];              /* broadphase units */
+    uint32_t n, nt, nm;
+    struct { uint32_t c; int32_t m; float lo[3], hi[3]; } o[RB_OBJ];
+    struct { uint32_t shape, first, n; uint32_t t[15]; } m[RB_MOPP];
+    rb_tri t[RB_TRI];
+    float last[3], home[3];          /* the last ray's start; where a box was of use */
+    uint32_t uses, good, bad;
+} rb;
+uint32_t __real_func_001F2890(GF_ARGS);
+uint32_t func_00592350(GF_ARGS);
+void dc_px_see(uint32_t sap, uint32_t lay);
+#define RB_MOPP_VT 0x0085F620u   /* ray 0x592BF0, box walk 0x592350 */
+#define RB_TRI_VT 0x0085FA00u    /* ray 0x59FF00 / 0x59F660 */
+static int rb_near(const float *a, const float *b, float d) {
+    return __builtin_fabsf(a[0] - b[0]) < d && __builtin_fabsf(a[1] - b[1]) < d && __builtin_fabsf(a[2] - b[2]) < d;
+}
+/* p in the space of transform t, as gf_rc_point */
+__attribute__((optimize("fp-contract=off")))
+static void rb_point(float *o, const float *p, uint32_t t) {
+    const float dx = p[0] - F32M(t + 0x30), dy = p[1] - F32M(t + 0x34), dz = p[2] - F32M(t + 0x38);
+    for (uint32_t r = 0; r < 3; r++) {
+        const float x = dx * F32M(t + 0x10 * r), y = dy * F32M(t + 0x10 * r + 4);
+        const float acc = x + y;
+        o[r] = acc + dz * F32M(t + 0x10 * r + 8);
+    }
+}
+__attribute__((optimize("fp-contract=off")))
+static int rb_tri_miss(const rb_tri *t, const float *a, const float *b, const float *lo, const float *hi) {
+    if (hi[0] < t->lo[0] || lo[0] > t->hi[0] || hi[1] < t->lo[1] || lo[1] > t->hi[1] || hi[2] < t->lo[2] || lo[2] > t->hi[2]) return 1;
+    const float ax = t->n[0] * a[0] + t->n[1] * a[1], bx = t->n[0] * b[0] + t->n[1] * b[1];
+    const float fa = (ax + t->n[2] * a[2]) - t->d, fb = (bx + t->n[2] * b[2]) - t->d;
+    if ((fa > 0.0f && fb > 0.0f) || (fa < 0.0f && fb < 0.0f)) return 1;
+    const float den = fa - fb;
+    if (den == 0.0f) return 0;
+    const float k = fa / den;
+    float p[3], e[3][3];
+    for (int i = 0; i < 3; i++) p[i] = a[i] + (b[i] - a[i]) * k;
+    for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) e[j][i] = t->v[j][i] - p[i];
+    for (int j = 0; j < 3; j++) {
+        const float *u = e[j], *w = e[j == 2 ? 0 : j + 1];
+        const float g = (u[1] * w[2] - u[2] * w[1]) * t->n[0] + (u[2] * w[0] - u[0] * w[2]) * t->n[1] + (u[0] * w[1] - u[1] * w[0]) * t->n[2];
+        if (g < t->lim) return 1;
+    }
+    return 0;
+}
+/* 1: the ray hits nothing */
+static int rb_miss(uint32_t sw, const float *a, const float *b, uint32_t lay) {
+    float lo[3], hi[3];
+    for (uint32_t k = 0; k < 3; k++) {
+        const float of = F32M(sw + 0x40 + 4 * k), sc = F32M(sw + 0x60 + 4 * k), x = (a[k] + of) * sc, y = (b[k] + of) * sc;
+        lo[k] = x < y ? x : y; hi[k] = x < y ? y : x;
+        if (!(lo[k] >= rb.lo[k] && hi[k] <= rb.hi[k])) return 0;
+    }
+    for (uint32_t i = 0; i < rb.n; i++) {
+        if (hi[0] < rb.o[i].lo[0] || lo[0] > rb.o[i].hi[0] || hi[1] < rb.o[i].lo[1] || lo[1] > rb.o[i].hi[1]
+            || hi[2] < rb.o[i].lo[2] || lo[2] > rb.o[i].hi[2]) continue;
+        const uint32_t c = rb.o[i].c, shape = S32(c);
+        if (!shape || !(uint8_t)__wrap_func_001EF830(0, lay, S32(c + 0x1C))) continue;
+        if (rb.o[i].m < 0) return 0;
+        const uint32_t m = (uint32_t)rb.o[i].m, t = S32(c + 8);
+        if (rb.m[m].shape != shape) return 0;
+        for (uint32_t k = 0; k < 15; k++) if (S32(t + 4 * k) != rb.m[m].t[k]) return 0;
+        float p[3], q[3], l[3], h[3];
+        rb_point(p, a, t); rb_point(q, b, t);
+        for (uint32_t k = 0; k < 3; k++) { l[k] = p[k] < q[k] ? p[k] : q[k]; h[k] = p[k] < q[k] ? q[k] : p[k]; }
+        const rb_tri *T = rb.t + rb.m[m].first;
+        for (uint32_t k = rb.m[m].n; k; k--, T++) if (!rb_tri_miss(T, p, q, l, h)) return 0;
+    }
+    return 1;
+}
+/* the triangles of collidable c in the world box lo / hi: index of the stage part, or -1 */
+__attribute__((optimize("fp-contract=off")))
+static int32_t rb_mopp(uint32_t c, const float *lo, const float *hi) {
+    const uint32_t shape = S32(c), t = S32(c + 8), m = rb.nm;
+    if (m >= RB_MOPP || S32(shape) != RB_MOPP_VT || !S32(shape + 0x34)) return -1;
+#ifdef __sh__
+    uint32_t w[8 + 4 + RB_TRI] __attribute__((aligned(16)));   /* box, hkArray (+ overflow word), its keys */
+    uint8_t buf[0x200] __attribute__((aligned(16)));
+#else
+    static uint32_t w[8 + 4 + RB_TRI] __attribute__((aligned(16)));   /* host test: below 4 GiB */
+    static uint8_t buf[0x200] __attribute__((aligned(16)));
+#endif
+    float ce[3], p[3];
+    for (int k = 0; k < 3; k++) ce[k] = (lo[k] + hi[k]) * 0.5f;
+    rb_point(p, ce, t);
+    for (uint32_t r = 0; r < 3; r++) {
+        float e = 0.05f;
+        for (uint32_t k = 0; k < 3; k++) e += (hi[k] - lo[k]) * 0.5f * __builtin_fabsf(F32M(t + 0x10 * r + 4 * k));
+        ((gf_f32a *)w)[r] = p[r] - e; ((gf_f32a *)w)[4 + r] = p[r] + e;
+    }
+    w[3] = w[7] = 0;
+    w[8] = (uint32_t)(uintptr_t)(w + 12); w[9] = 0; w[10] = GF_MQ_FIXED | RB_TRI; w[11] = 0;
+    const uint32_t wa = (uint32_t)(uintptr_t)w;
+    func_00592350(shape, wa, wa + 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    __asm__ volatile("" : : : "memory");
+    const uint32_t n = w[9], ctr = S32(shape + 0x34) + 0x10;
+    if (w[11] || rb.nt + n > RB_TRI) return -1;
+    rb_tri *T = rb.t + rb.nt;
+    for (uint32_t i = 0; i < n; i++, T++) {
+        const uint32_t s = gf_rm(S32(S32(ctr) + 0x1C))(ctr, w[12 + i], (uint32_t)(uintptr_t)buf, w[12 + i], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        if (S32(s) != RB_TRI_VT) return -1;
+        for (uint32_t j = 0; j < 3; j++) for (uint32_t k = 0; k < 3; k++) T->v[j][k] = F32M(s + 0x20 + 16 * j + 4 * k);
+        /* normal and distance as 0x59F660 */
+        const float ax = T->v[1][0] - T->v[0][0], ay = T->v[1][1] - T->v[0][1], az = T->v[1][2] - T->v[0][2];
+        const float bx = T->v[2][0] - T->v[0][0], by = T->v[2][1] - T->v[0][1], bz = T->v[2][2] - T->v[0][2];
+        const float p0 = ay * bz, p1 = az * bx, p2 = ax * by;
+        T->n[0] = p0 - az * by; T->n[1] = p1 - ax * bz; T->n[2] = p2 - ay * bx;
+        const float d0 = T->v[0][0] * T->n[0], d1 = T->v[0][1] * T->n[1], ds = d0 + d1;
+        T->d = ds + T->v[0][2] * T->n[2];
+        float sz = 0.0f;
+        for (uint32_t k = 0; k < 3; k++) {
+            float l = T->v[0][k], h = l;
+            for (uint32_t j = 1; j < 3; j++) { const float x = T->v[j][k]; if (x < l) l = x; if (x > h) h = x; }
+            T->lo[k] = l; T->hi[k] = h; sz += h - l;
+        }
+        const float n2 = T->n[0] * T->n[0] + T->n[1] * T->n[1] + T->n[2] * T->n[2], mg = 0.05f + 1e-3f * sz;
+        for (uint32_t k = 0; k < 3; k++) { T->lo[k] -= mg; T->hi[k] += mg; }
+        T->lim = -(0.01f * n2 + 1e-5f * (sz + 1.0f) * (sz + 1.0f) * __builtin_sqrtf(n2) + 1e-6f);
+    }
+    rb.m[m].shape = shape; rb.m[m].first = rb.nt; rb.m[m].n = n;
+    for (uint32_t k = 0; k < 15; k++) rb.m[m].t[k] = S32(t + 4 * k);
+    rb.nt += n; rb.nm = m + 1;
+    return (int32_t)m;
+}
+static void rb_build(uint32_t sw, const float *a, const float *b, uint32_t lay) {
+    float lo[3], hi[3];
+    uint32_t ql[3], qh[3];
+    if (sw_last.busy || sw_last.n != S32(sw + 0xA4) || sw_last.d != S32(sw + 0xAC)) return;
+    for (uint32_t k = 0; k < 3; k++) {
+        if (!(__builtin_fabsf(a[k] - b[k]) < RB_LONG)) return;
+        lo[k] = (a[k] < b[k] ? a[k] : b[k]) - RB_GROW; hi[k] = (a[k] < b[k] ? b[k] : a[k]) + RB_GROW;
+        const float of = F32M(sw + 0x40 + 4 * k), sc = F32M(sw + 0x60 + 4 * k);
+        rb.lo[k] = (lo[k] + of) * sc; rb.hi[k] = (hi[k] + of) * sc;
+        if (!(rb.lo[k] > 16.0f && rb.hi[k] < 65500.0f)) return;   /* keys are clamped at the world's borders */
+        ql[k] = (uint32_t)(int32_t)rb.lo[k] - 4u; qh[k] = (uint32_t)(int32_t)rb.hi[k] + 5u;
+    }
+    sw_box = 2;   /* one box for each state of the lists */
+    if (rb.uses < 2) { if (++rb.bad > 3) { rb.good = 0; if (rb.bad & 7) return; } } else rb.bad = 0;
+    rb.uses = 0; rb.n = rb.nt = rb.nm = 0;
+    /* the marks of the last start point (low nibble: the object's range holds it) with the ends inside the box in the
+     * high nibble, as the ray's walk leaves them there; then back again */
+    const uint32_t bytes = (uint32_t)(uintptr_t)sw_bytes;
+    for (uint32_t k = 0; k < 3; k++) {
+        for (uint32_t e = sw_last.ep[k], w; ((w = S32(e)) & 0xFFFFu) <= qh[k] && w >> 16; e += 4) U8M(bytes + (w >> 16)) |= (uint8_t)(0x10u << k);
+        for (uint32_t e = sw_last.ep[k] - 4, w; ((w = S32(e)) & 0xFFFFu) >= ql[k] && w >> 16; e -= 4) U8M(bytes + (w >> 16)) |= (uint8_t)(0x10u << k);
+    }
+    uint32_t ok = 1;
+    const uint32_t recs = S32(sw + 0xA0), nb = S32(sw + 0xA4);
+    for (uint32_t s = 0; s < nb && ok; s += 4) {
+        if (!(((S32(bytes + s) & 0x70707070u) + 0x10101010u) & 0x80808080u)) continue;
+        for (uint32_t id = s; id < s + 4 && id < nb; id++) {
+            if (!id || (U8M(bytes + id) & 0x70u) != 0x70u) continue;
+            const uint32_t r = recs + (id << 4), h = S32(r + 0xC);
+            if (h & 1) continue;
+            if (rb.n == RB_OBJ) { ok = 0; break; }
+            static const uint8_t fl[3] = { 8, 0, 2 }, fh[3] = { 0xA, 4, 6 };
+            const uint32_t i = rb.n++;
+            for (uint32_t k = 0; k < 3; k++) {
+                const uint32_t d = S32(sw + 0xAC + 12 * k);
+                rb.o[i].lo[k] = (float)(int32_t)S16(d + 4u * S16(r + fl[k])) - 1.5f;
+                rb.o[i].hi[k] = (float)(int32_t)S16(d + 4u * S16(r + fh[k])) + 1.5f;
+            }
+            rb.o[i].c = h + (uint32_t)(int32_t)S8(h + 5);
+            rb.o[i].m = -1;
+        }
+    }
+    for (uint32_t k = 0; k < 3; k++) {
+        for (uint32_t e = sw_last.ep[k], w; ((w = S32(e)) & 0xFFFFu) <= qh[k] && w >> 16; e += 4) { const uint32_t p = bytes + (w >> 16); U8M(p) = (uint8_t)((U8M(p) & 15u) * 0x11u); }
+        for (uint32_t e = sw_last.ep[k] - 4, w; ((w = S32(e)) & 0xFFFFu) >= ql[k] && w >> 16; e -= 4) { const uint32_t p = bytes + (w >> 16); U8M(p) = (uint8_t)((U8M(p) & 15u) * 0x11u); }
+    }
+    if (!ok) return;
+    for (uint32_t i = 0; i < rb.n; i++) {
+        const uint32_t c = rb.o[i].c;
+        if (S32(c) && (uint8_t)__wrap_func_001EF830(0, lay, S32(c + 0x1C))) rb.o[i].m = rb_mopp(c, lo, hi);
+    }
+    sw_box = 1;
+}
+uint32_t __wrap_func_001F2890(GF_ARGS) {
+    const uint32_t world = S32(a0), sw = world ? S32(world + 0x54) : 0, flt = world ? S32(world + 0x70) : 0;
+    /* only with the game's own filter (0x587280) */
+    if (!sw || !flt) return __real_func_001F2890(RB_PASS);
+    { const uint32_t jt = S32(S32(flt + 0x14) + 0xC); if (!GF_IS(jt, func_001F3360, 0x001F3360u)) return __real_func_001F2890(RB_PASS); }
+    float a[3], b[3];
+    for (uint32_t k = 0; k < 3; k++) { a[k] = F32M(a2 + 4 * k); b[k] = F32M(a3 + 4 * k); }
+    if (dc_px_on) dc_px_see(sw, t0);
+    if (sw_box == 1 && dc_sw_key == sw && sw_last.n == S32(sw + 0xA4) && rb_miss(sw, a, b, t0)) {
+        rb.uses++; rb.good = 1;
+        for (uint32_t k = 0; k < 3; k++) rb.home[k] = rb.last[k] = a[k];
+        return 0;
+    }
+    const uint32_t v = __real_func_001F2890(RB_PASS);
+    if (dc_sw_key == sw && !sw_box && ((rb.good && rb_near(a, rb.home, 3.0f)) || rb_near(a, rb.last, 1.0f))) rb_build(sw, a, b, t0);
+    for (uint32_t k = 0; k < 3; k++) rb.last[k] = a[k];
+    return v;
 }

@@ -27,9 +27,9 @@ for f in $T/a_*.cpp; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
+CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Isrc/platform -Wl,-Ttext-segment=0x58000000"
 H="tests/asm_c/test_nncull.cpp $T/m_*.cpp"
-nat() { gcc -O2 -fstrict-aliasing -ffp-contract=off -w -fno-pie -c -o $2 $1; }   # the native file with the target's aliasing rules
+nat() { gcc -O2 -fstrict-aliasing -ffp-contract=off -w -fno-pie -Isrc/platform -c -o $2 $1; }   # the native file with the target's aliasing rules
 nat src/platform/dc_nncull.c $T/n.o
 $CXX -o $T/t $H $T/n.o -lm
 $T/t
@@ -41,7 +41,7 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
 }
 neg "near test equality" 's/!(z <= n + r)/!(z < n + r)/'
 neg "far crossing bit" 's/(z < f + r ? 8 : 0)/(z < f + r ? 4 : 0)/'
-neg "centre sum order" 's/p.x = m\[12\] + (m\[4\] \* y + m\[0\] \* x + m\[8\] \* z);/p.x = m[12] + m[4] * y + m[0] * x + m[8] * z;/'
+neg "centre sum order" 's/^    return p;$/    p.x = m[12] + m[4] * c[1] + m[0] * c[0] + m[8] * c[2]; return p;/'
 neg "box radius sum order" 's/fabsf(az \* B + a \* A) + fabsf(bz \* B + b \* A) + fabsf(cz \* B + c \* A)/fabsf(az * B + a * A) + (fabsf(bz * B + b * A) + fabsf(cz * B + c * A))/'
 neg "scale row order" 's/return a\[1\] \* a\[1\] + a\[0\] \* a\[0\] + a\[2\] \* a\[2\];/return a[0] * a[0] + a[2] * a[2] + a[1] * a[1];/'
 neg "scale 1.0 window" 's/0x1.fff2e4p-1f/0x1.fff2e6p-1f/'

@@ -1054,6 +1054,21 @@ Searched on Dragon Road and night only; mission 60 and Egg Base show whether it 
 Dragon Road 349,181 -> 309,647, D 478,508 -> 470,618; night 0x3C 469,929 -> 416,044, D 512,746 -> 491,923; mission 60 438,217 -> 406,054, D 596,580 -> 586,287; Egg Base 360,540 -> 318,286, D 477,545 -> 471,646. Times not measured.
 Link: 738 items at their place, 2 behind the list (0x688B18, 0x688D68: the search did not count the static function in front of them, corrected since); empty slots 21,732 -> 372 bytes; cold head 21.51 of 22 pages; `_end` 8c276ee0 -> 8c277050.
 Listed functions have the same size in PROF=1 and release builds with NOSTATS=1 (compared with a release tree: one of them differs, by that branch's own change). A stats build is another matter: more of them outgrow their slots.
+
+Traces of an older ELF (order_text.py OTHER_ELF:PREFIX): moved by instruction now, not by offset, because rare blocks go behind the others (src/mem/blocks.txt). Dragon Road trace of
+b8999956d on hw-icache's ELF: opcodes that do not fit 13 % by offset, 3 % by instruction. Assembler functions (dc_near_m, ...) have no size in the ELF and stayed at their old address
+(11 % of the references); they move too. An order made from old traces is still an estimate where the source changed.
+
+New list for hw-c19 (2026-12-25, objects of c19xbench, NOSTATS=1): on that code the list of aa3218429 had 29 hot functions behind it and 42,760 bytes of empty slots. Now 749 items at their
+place, 0 behind, `_end` 8c27d1d0, cold head 21.43 of 22 pages (link c19ygame). Replay of the traces of b8999956d moved to the new code, 3 updates a scene, old -> new list:
+
+| | I-misses | D cost |
+|---|---|---|
+| Dragon Road, night 0x3C, m60, tutorial (searched, sampled) | 516,245 -> 447,679 | 636,346 -> 591,154 |
+| Egg Base (not searched) | 370,131 -> 316,432 | 499,911 -> 465,974 |
+
+Times not measured.
+
 ## hw-vc + hw-gif + hw-quad, 0x2E pair (2026-12-24): c18q (0b029e3fa) -> c18r, 55 pairs of equal state (ab.py --state)
 Busy 140.97 -> 128.50 ms, median -12.38 +- 2.44 (game thread -11.3 +- 0.6). Functions x 1.14: eb12b6d1 6.62 -> 0.19, 1a472631 1.45 -> 0.05 (coloured skins as strips, 0 batches refused), dc_vu1 runner about -2,
 particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carry the checking code (no NOSTATS=1): the level is 12-17 ms too high, the difference is not.
@@ -1106,6 +1121,53 @@ function that writes the lists drops them (dc_sw_key; PX_EDIT in dc_proxy.c, fun
 (DR: 44k of the function's 116k instructions). 2 KB .bss; more than 2,016 objects, own axis lists or a cast out of a collector take the old way.
 Expected from the instruction counts: 0.2-0.4 ms (DR), 0.1-0.3 ms (TUT). Tests: test_gamefast axs (120,000 casts, half on kept marks), test_proxy (600 worlds).
 On / off on one disc: hold `sw_last.busy` (+8) at 1.
+
+## hw-prep4 (2026-12-24): packets written and closed in one step, matrix wrappers in place, no VU0 register file but vf10
+What the functions cost before, ms an update by the cache model (DR = hw-prep-n7 | EGB = hw-top egb_w0_lod4h), calls an update in brackets:
+Matrix4_Multiply .42 (223) | .59 (346); packet close 0x537B60 .26 (633) | .44 (907); UNPACK packet 0x537D40 .15 | .28; GS packet 0x538210 .13 | .26; matrix copy .13 | .25; dma_chain1 .78 | 1.39 (not touched; now hw-tight's).
+- A packet of known length no longer goes through open, copy and close: 0x537960 / 0x537B60 are left for packets others fill. The copy on the SH-4 (Flycast, gspacket_sh4.sh): 5 qwords 626 -> 310 ns, 12 qwords 1,328 -> 581 ns.
+- Matrix4_Multiply writes no VU0 register but vf10: 175 cycles a call (mat4_eq). Who reads what: tools/vu0_live.py (lists 29 functions and exits 1; it is a list to judge, not a gate).
+- Closed: mips_resolve (.10 | .14, 784 calls at EGB, about 36 cycles each).
+- vf10 claim checked by running the 29 listed functions with other leftovers (review): 26 the same memory; 0x5B0FF0 / 0x5B1388 differ in fourth lanes only, their caller 0x5B1620 never; 0x5AAB38 in 1 of 796 runs (a y lane stored at 0x5B0458), a dependence the original has too. For 0x5B3F70, 0x5B2E90, 0x5AFA40, 0x5AAB38 many random runs broke off (188 to 796 valid ones).
+State 2026-12-24 23:45 (tomorrow's first batch):
+1. Done: th-matobj, th-gspacket, th-drawsub, th-particle, gspacket_sh4, drawsub_sh4, mat4_eq pass; review: no fault.
+2. Not done: no game run, no timing; th-gamefast was stopped before its first result (this branch does not change dc_gamefast.c).
+3. Next: `tools/prof/pair.sh p4n hw-c19 p4b > build/pair.log 2>&1` (build, base, Dragon Road + Egg Base, ab.py); needs 2 GB on the Deck. The script itself has not been run yet.
+4. Expected, an estimate and not a measurement: 0.3-0.5 ms at Dragon Road, 0.5-0.9 at Egg Base.
+5. Then ship, `sh tests/asm_c/test_gamefast.sh`, and add hw-rtimeout to ~/.deck-retired on the Deck.
+## hw-sys3 (2026-12-24): interrupts, PVR DMA, sound thread, pad thread. NOT run in the emulator or on a console yet
+
+Estimates are the cache model's (t18, Dragon Road, x 1.14). The KOS, sound / IOP and memcpy groups together were 6.4 / 7.2 / 4.3 ms an update (DR / EGB / TUT), of which ~0.7 ms profiler
+interrupts and serial and ~0.4 ms the overlay of PROF discs: neither is on a game disc.
+| What | Where | DR ms an update |
+|---|---|---|
+| Holly interrupt: one status read, set bits only; uptime clock with one counter and one flag read | src/platform/dc_kosfast.c | -0.15 |
+| PVR DMA (~48 an update) started and ended here, same registers, values and order as KOS; an end event without a DMA is dropped (KOS would read through NULL) | src/dma/dc_dma.c | -0.25 |
+| SNDFI sound thread passes idle voices and channels in two small loops | src/aica/tools/irx2c.py | -0.17 |
+| "Is ENVX 0?" (15-23 an update) answered without the channel monitor while a voice cannot have ended; no wait shortened | src/aica/aica_sd.c `aica_sd_sounding` | -0.1 |
+| Pad frame written at the game's read in steady play; the vblank wakes no thread | src/platform/dc_rpc_pad.c, dc_padread.c | -0.07 |
+| Sound thread's clear loops store and mark only what is not 0 already: the status copy to the EE compared 211 groups an update for 0.8 that differ | src/aica/tools/irx2c.py | -0.1 |
+| Stream worker: no lock for an empty slot | src/aica/cri_adxt_dc.c | -0.01 |
+Host tests: tests/aica/host_sounding.c (540,000 polls, 0 differ, 70 % without a read, 3 broken copies fail), of the idle and clear loops 400,000 and 300,000 states, 0 differ (loops and tests since replaced by hw-critick2, host_sndf.sh). The first two and the
+pad change are checked by reading only. A motor command (its SIF transfer) wakes the thread at the next vblank, as before.
+Open: CRI lock pairs (85-106 an update, ~0.4 ms) are mostly the server ticks that hw-critick leaves out: profile again on a disc with it before touching. The rest of the IOP path (EE to IOP SetDma, ~0.11 ms)
+is spread over hundreds of instructions, no lump.
+
+## hw-opb2 (2026-12-24, base hw-c19 2cdfc4890): fewer entries read by tz_pass; opb check and HUD looked at
+| Item | Result |
+|---|---|
+| Far entries of a strip run up to the near batch and behind it (`far_to`) | far_eq, 20,000 random runs with 2,902,687 entries: marked 1,264,154 -> 2,664,773 of 2,732,047 possible, 0 wrong; the broken copy 18,937 wrong. The game's gain is NOT measured (tz_pass is 1.07 ms in DR, 1.50 in EGB: the upper limit) |
+| `ta_opb_est` 0.6-1.6 ms | stays. Mostly the emulator: its TA_NEXT_OPB stands still, so everything is read; with a register that advances 0.13-0.14 in EGB (hw-opbest, which also shows that the bound without reading fails) |
+| HUD "2.0-2.4 ms" (c18 table) | measured before 7e23cf8a4; that commit's own figure is 1.84 in DR with the GIF side. Of 31 scenes an update 27 leave at once, 4.5 are evaluated, 1.3 of them because their time runs backwards against the last step (`dt * last < 0`), which evaluates all 15 channels of every cast again. Which scenes: open (counters on hw-opb2-dv ff3a7861a) |
+## hw-critick2 (2026-12-24): the SNDFI sound thread reads only what is in use (src/aica/tools/irx2c.py, iop_env.c sif_copy)
+Dragon Road n5 cache trace (6.33 fields an update), us per update: sndfi_call 556, IMP_sifman_7 174, n_chan_status 107, F_0ffdc 105, n_status_clear 100. The thread runs 200 times a second (the copy 100) and read all of it every time, used or not.
+- 48 notes (44 bytes apart) and 48 voices (48 apart): n_note[] / n_voice[] say which may be in use, set from the store marks (iop_dm, now also over the voice records), cleared by the loops themselves. A record not in use is not read. The sequencer's own loop over the notes (0xffdc) is left at once when none is in use (the game's banks hold no sequence).
+- The clear of 256 + 96 flag bytes touches only groups stored to, and marks only what it changed: the copy no longer compares those 33 groups each time.
+- The mark scans of n_chan_status and sif_copy go a cache line (32 marks) at a time.
+Host cache model of the driver (3,000 frames, banks of stage 1): 1,074 k -> 358 k misses; 223 k of the rest are up to 28 voices in use there. Size +836 B text, +132 B bss. Not timed on SH-4; estimate from the trace: ~0.6 of the 1.04 ms at 6.33 fields, ~0.3 ms at 3.19.
+Other loops of the sound path in the same trace: nothing else runs over unused records for more than ~0.02 ms (func_00698AC0 0.017, func_00698D90 0.014); dc_rna_setdma 0.16 goes with the quiet CRI ticks (hw-critick).
+The request table is no fixed scan: only waiting entries are read. The host tests had written its count as two bytes (n + 256 n), which made it look like one (the "lead" of hw-critick); they write a word now, as the game does.
+Proof: `tests/aica/host_sndf.sh OLD NEW` (libsd calls in order, EE mirror after every copy, --check build, 12 mutants).
 ## hw-solver (2026-12-25): Havok's constraint solver 0x5B3F70 native (src/game/asm_c/hk_solver_005B3F70.cpp). ms NOT measured yet
 
 The solver keeps a constraint's two bodies in VU0 registers and gives six of its 21 schema types to VU0 micro code. Translated, each start copied all VU0 registers three times:
@@ -1123,3 +1185,22 @@ Test: tests/asm_c/test_hksolver.sh (th-hksolver): random schemas of every type i
 - Penetration depth 0x61BD00 with seven helpers (`hk_depth_0061BD00.cpp`) and closest points 0x620D10 (`hk_closest_00620D10.cpp`): the model gives the originals 0.9 / 0.45 ms, about half should go.
 - Result pass after the solver 0x5B71C8 (`hk_export_005B71C8.cpp`): the model gives the original 0.17 / 0.09 ms, about half should go.
 Tests: th-hkcontact, th-hkagents, th-hkdepth, th-hkexport: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.
+| HUD "2.0-2.4 ms" (c18 table) | measured before 7e23cf8a4; that commit's own figure is 1.84 in DR with the GIF side. Of 31 scenes an update 27 leave at once, 4.5 are evaluated, 1.3 of them because their time runs backwards against the last step (`dt * last < 0`), which evaluates all 15 channels of every cast again. Which scenes: open (counters on hw-opb2-dv2 9ca71b1e6) |
+| HUD: `0028B990` called only where it changes the value (channels 1, 2 of text / picture casts) | 183 of its 212 calls an update (DR) gave the value back as it was. About 0.08 ms from its profile (0.066 for 212 calls, and the calls), an ESTIMATE, no run. test_csdfast.sh runs the translated 0028B990 for every call left out |
+
+Next: (1) build hw-opb2, a DR / EGB pair against 2cdfc4890, cuts at 0x2E / 0x4E must be the same; (2) hw-opb2-dv2 9ca71b1e6 (stats build, DR + EGB): "DZ2" = what tz_pass still reads and why, "DZ4" = casts placed / tinted
+again with equal results, "DZ3" = the scenes whose time runs backwards; (3) from DZ3 / DZ4: a scene that alternates between two times is evaluated for nothing or for a reason (up to about 0.6 ms, all evaluation together);
+(4) TR runs read only for their colours, if DZ2 shows many: the writer knows its smallest alpha.
+
+### Next: rays that hit nothing (recorded 2026-12-24, NOT built)
+
+TUT, 56 updates: 12.3 game rays (func_001F2890) an update, 37.8k cycles each = 2.3 ms; 593 of 713 hit nothing, and a 0.3-unit ray with no hit still costs 34k cycles. No ray repeats, neither
+in an update nor from one to the next: keeping results gains nothing. Five rays of func_001F2790 come in a row in every update inside a box of 0.28 x 2.0 x 0.28 and always miss
+(~0.85 ms), three of func_00201EA0 likewise (~0.4 ms).
+Idea: one box query around the first ray (broadphase + the native MOPP box walk 0x630FE0); if nothing that passes the filter is in it, later rays inside the box miss at once, as long as dc_sw_key
+says that the lists have not changed. To prove: the box walk never leaves out a triangle that the ray walk finds; a body that moves always clears dc_sw_key; same filter word.
+A ray's instructions (trace tutt_hs5, before hw-sweep, 25.2k): func_00611EC0 6.9k, func_0062F5E0 (MOPP ray walk, native, 0.40 ms DR / 0.52 ms TUT) 6.4k, func_00587280 2.0k.
+DR, 58 updates right after the start (he stands for part of them, so 5.4 rays an update repeat the update before): 12.5 rays, 19.1k cycles each; 621 of 745 miss, 185k cycles = 0.92 ms an
+update; the same five and three in a row always miss. Not recorded: DR at full speed, night stages.
+Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck). Recordings and tools: dcport/runs/hw-proxy (rays_dr.log, rays_tut.log, tools.tgz, build-px-scripts.tgz).
+

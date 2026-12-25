@@ -230,6 +230,7 @@ static void open_stream(slot_t *s, uint32_t g) {       /* g_mx not held; s->f is
 }
 static void service(slot_t *s) {
     res_t r = { 0 };
+    if (!*(volatile U *)&s->h) return;                 /* no lock for an empty slot: start_native fills one, then wakes this thread */
     mutex_lock(&g_mx);
     if (!s->h) { mutex_unlock(&g_mx); return; }
     if (s->wgen != s->gen) {                           /* Start / Stop / Destroy since the last service */

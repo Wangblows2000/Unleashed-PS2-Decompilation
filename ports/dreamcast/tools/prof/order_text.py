@@ -10,7 +10,7 @@ docs/SH4_PERF.md "Cache simulator"), PREFIX e.g. build-cachesim/dr/cachesim_0. E
 functions, then the game objects between the gametext markers, and the .bss objects at the start of .bss. tools/prof/ilayout.cpp
 searches the order (simulated annealing on the simulated misses of all windows; .cold code, stacks, heap and PS2
 memory stay where they are and take part in the conflicts). --check: no search, costs of the ELF's layout and of the
-current order file. A window of another ELF of the same sources: OTHER_ELF:PREFIX (moved by symbol name). Regenerate after a merge that changes many hot functions.
+current order file. A window of another ELF: OTHER_ELF:PREFIX (moved by symbol name, inside a function by instruction). Regenerate after a merge that changes many hot functions.
 """
 import argparse, atexit, collections, os, re, shutil, struct, subprocess, sys, tempfile
 import bisect
@@ -47,22 +47,91 @@ def symbols(elf):
     return at
 
 
+def norm(w):
+    """an instruction without what another block order changes: displacements, the sense of a conditional branch"""
+    h = w >> 12
+    if h == 8 and w >> 8 & 15 in (9, 11, 13, 15): return w & 0xFD00
+    if h in (10, 11): return w & 0xF000
+    return w & 0xFF00 if h in (9, 13) or w >> 8 == 0xC7 else w
+
+
+def follow(o, n):
+    """halfword index in the function's old code -> index in its new code (tools/gccplugin/blkpack.cc puts rare blocks last, sources change): equal
+    stretches are followed; what has no counterpart goes behind the instruction in front of it"""
+    o = [norm(w) for w in o]; n = [norm(w) for w in n]; K = 4; g = {}; r = []; j = -1
+    for k in range(len(n) - K + 1): g.setdefault(tuple(n[k:k + K]), []).append(k)
+    def run(i, k):
+        z = 0
+        while i + z < len(o) and k + z < len(n) and z < 64 and o[i + z] == n[k + z]: z += 1
+        return z
+    for i in range(len(o)):
+        if not (j + 1 < len(n) and o[i] == n[j + 1] and (run(i, j + 1) >= K or tuple(o[i:i + K]) not in g)):
+            c = g.get(tuple(o[i:i + K]))
+            if c: j = max(c, key=lambda k: (run(i, k), -abs(k - i))) - 1
+        j = min(j + 1, len(n) - 1); r.append(j)
+    return r
+
+
+def code(elf):
+    d = open(elf, 'rb').read(); r = []
+    for l in subprocess.run(['sh-elf-readelf', '-SW', elf], capture_output=True, text=True).stdout.splitlines():
+        p = l.replace('[ ', '[').split()
+        if len(p) > 7 and p[0][0] == '[' and p[2] == 'PROGBITS' and 'X' in p[7]: r.append((int(p[3], 16), int(p[4], 16), int(p[5], 16)))
+    def words(a, z):
+        for s, o, n in r:
+            if s <= a and a + z <= s + n: return struct.unpack_from('<%dH' % (z // 2), d, o + a - s)
+    return words
+
+
 def translate(win, frm, to, td):
-    """traces of a window of another ELF, addresses moved to ELF `to` by symbol (same name; offsets past the end clipped)"""
+    """traces of a window of another ELF, moved to ELF `to` by symbol (same name) and, in a function whose code differs, by instruction (follow)"""
     import numpy as np
-    def table(elf): return {(st + '.o:' if st else '') + n: (s, z) for s, v in symbols(elf).items() for z, n, st in v if z}
+    def table(elf):
+        r = {(st + '.o:' if st else '') + n: (s, z) for s, v in symbols(elf).items() for z, n, st in v if z}; lo, hi = sections(elf)['.text']
+        # assembler functions have no size: up to the next symbol
+        g = sorted({(int(p[1], 16), p[7][1:]) for l in subprocess.run(['sh-elf-readelf', '-sW', elf], capture_output=True, text=True).stdout.splitlines()
+                    for p in [l.split()] if len(p) > 7 and p[3] == 'NOTYPE' and p[4] == 'GLOBAL' and p[2] == '0' and lo <= int(p[1], 16) < hi and p[7][:4] == '_dc_'})
+        q = sorted({s for s, _ in r.values()} | {s for s, _ in g}); have = {s for s, _ in r.values()}
+        for s, n in g:
+            i = bisect.bisect_right(q, s)
+            if s not in have and i < len(q): r[n] = (s, q[i] - s)
+        return r
     a, b = table(frm), table(to); a = sorted((s, z, n) for n, (s, z) in a.items())
     A = np.array([x[0] for x in a], np.int64); Z = np.array([x[1] for x in a], np.int64)
     D = np.array([b.get(x[2], (x[0], x[1]))[0] for x in a], np.int64); L = np.array([b.get(x[2], (x[0], x[1]))[1] for x in a], np.int64)
+    old, new = code(frm), code(to); ways = {}
+    def way(c):       # None: the same code, the offset stays
+        if c not in ways:
+            p, q = (old(int(A[c]), int(Z[c])), new(int(D[c]), int(L[c]))) if a[c][2] in b else (None, None)
+            ways[c] = follow(p, q) if p and q and [norm(w) for w in p] != [norm(w) for w in q] else None
+        return ways[c]
     out = os.path.join(td, re.sub(r'\W', '_', win))
     for e in ('.trc', '.dtr'):
         if not os.path.exists(win + e): continue
         d = np.fromfile(win + e, np.uint32); d = d[:len(d) & ~1] if e == '.trc' else d
         x = (d[0::2] if e == '.trc' else d & ~np.uint32(1)).astype(np.int64)
         i = np.searchsorted(A, x, 'right') - 1; off = x - A[i]; ok = (i >= 0) & (off < Z[i])
-        y = np.where(ok, D[i] + np.minimum(off, np.maximum(L[i] - 4, 0)), x).astype(np.uint32)
-        if e == '.trc': d[0::2] = y
-        else: d = y | (d & 1)
+        y = (np.where(ok, D[i] + np.minimum(off, np.maximum(L[i] - 4, 0)), x) & ~1).astype(np.uint32)
+        if e == '.dtr':
+            u, f, w = np.unique(x, return_index=True, return_inverse=True); v = y[f].copy()      # a function's own constants
+            for k, c in enumerate(np.searchsorted(A, u, 'right') - 1):
+                m = way(int(c)) if c >= 0 and u[k] < A[c] + Z[c] else None
+                if m: v[k] = D[c] + 2 * m[min(int(u[k] - A[c]) // 2, len(m) - 1)]
+            d = v[w.reshape(-1)] | (d & 1)
+        else:
+            u, f, w = np.unique(d[0::2].astype(np.uint64) << np.uint64(32) | d[1::2], return_index=True, return_inverse=True); w = w.reshape(-1); parts = []
+            fy = y[f]
+            for k, q in enumerate(u.tolist()):
+                s, n = q >> 32, q & 0xFFFFFFFF; c = int(np.searchsorted(A, s, 'right')) - 1; m = way(c) if c >= 0 and s < A[c] + Z[c] else None
+                if not m: parts.append((int(fy[k]), n)); continue
+                h = (s - int(A[c])) // 2; t = []
+                for z in range(h, h + n // 2):
+                    h = m[z] if z < len(m) else m[-1] + 1
+                    if t and h == t[-1][0] + t[-1][1]: t[-1][1] += 1
+                    elif not t or not t[-1][0] <= h < t[-1][0] + t[-1][1]: t.append([h, 1])
+                parts.append(tuple(v for h, l in t for v in (int(D[c]) + 2 * h, 2 * l)))
+            ln = np.array([len(t) for t in parts], np.int64); st = np.concatenate(([0], np.cumsum(ln)[:-1])); fl = np.array([v for t in parts for v in t], np.uint32)
+            c = ln[w]; e0 = np.cumsum(c) - c; d = fl[np.repeat(st[w] - e0, c) + np.arange(int(c.sum()))]
         d.tofile(out + e)
     return out
 
@@ -146,6 +215,9 @@ def sum_(pack):
     return x
 
 
+def room(pack): return (sum_(pack) + 31 & ~31) + (32 if pack[0][1] >= 0x80 else 0)      # a free line behind the large ones
+
+
 def data_move(packs, wins, td):
     """copies of the windows with the references to the packs' objects moved to VIRT; -> windows, [old address of each pack]"""
     import numpy as np
@@ -199,7 +271,9 @@ def main():
     isb = lambda s: blo <= s < bhi or plo <= s < phi
     if a.check or a.keep: packs, doff = data_file(a.o, at)
     else:
-        packs = data_packs(at, [sec[x] for x in ('.rodata', '.data', '.hotdata') if x in sec], DATA, DMAX, DCOVER, a.sections, a.win); doff = None
+        for k in range(20):                                                    # as many as the operand cache holds
+            packs = data_packs(at, [sec[x] for x in ('.rodata', '.data', '.hotdata') if x in sec], DATA, DMAX, DCOVER - 0.002 * k, a.sections, a.win); doff = None
+            if sum(room(p) for p in packs) <= 0x4000: break
         if not a.data: packs += data_packs(at, [(blo, bhi), (plo, phi)], BSS, 31, COVER[2], a.sections, a.win)      # variables smaller than a line
     dold = []
     if packs: a.win, dold = data_move(packs, a.win, tw)
@@ -221,10 +295,10 @@ def main():
     for s, n in count.items():
         i = bisect.bisect_right(starts, s) - 1
         if i >= 0 and s < starts[i] + max(z for z, _, _ in at[starts[i]]): ex[starts[i]] += n
-    listed = {l.split()[0] for l in open(a.o) if l.strip()} if os.path.exists(a.o) else set()
-    al = [not s & 31 for s, v in at.items() for _, n, st in v if (st + '.o:' if st else '') + n in listed]
-    if a.check or a.keep or sum(al) < 0.8 * len(al) or not al: listed = set()                     # this ELF was not linked with the order file
-    at0 = {}; units = []; known = sized(a.sections); cold = []
+    at0 = {}; units = []; known = sized(a.sections); cold = []; bal = collections.defaultdict(list)
+    for l in open(a.sections):
+        o, x, _, al = l[4 if l.startswith('lib:') else 0:].split('\t')
+        if x.startswith('.bss.'): bal[o, x[5:]].append(int(al)); bal[None, x[5:]].append(int(al))
     def whole(s, z):
         """a game object from its first byte: static functions in front of the listed one and behind it are placed with it"""
         i = bisect.bisect_left(starts, s); j = i; e = s + z
@@ -240,7 +314,7 @@ def main():
         name = {0: '', 1: '', 2: 'bss:'}[g] + (st + '.o:' if st and g != 1 else '') + n
         if g == 0 and FIXED.match(n) or PROF(n, st): continue
         if g == 0 and name not in known: cold.append((ex[s], name)); continue
-        if name in listed and s & 31: print('order_text: %s is in the order file but was not placed: left out' % name); continue
+        if g == 2 and (z >= 32 and not any(al <= 32 for al in bal.get((st + '.o' if st else None, n), ()))): continue      # no section of its own, or one that needs more than a line's alignment (a slot is one line's)
         if g == 0: z = max(z, known[name])                                     # a section may hold more than its function (two soft doubles: 264, 160)
         if g != 2 or 32 <= z and n != 'text_page_data' and n[:3] != 'spr': units.append((*(whole(s, z) if g == 1 else (s, z)), name, g)); at0[units[-1][0]] = s      # small .bss variables stay packed with their object's others
     if cold and not a.check: print('order_text: %d functions without a size (cold game functions) not listed, %.2f %% of the references: %s' % (len(cold), 100 * sum(c for c, _ in cold) / sum(ex.values()), ' '.join(n for _, n in sorted(cold, reverse=True)[:12])))
@@ -267,7 +341,7 @@ def main():
         if a.check or a.keep: x = off[n] + (blo if k == 2 else lo)
         x = (x + 31) & ~31; slack = i % SLACK == 0 if not a.keep else (off[units[i + 1][2]] - off[n] - sz) // 32 if i + 1 < len(units) and units[i + 1][3] == k else 0; r.append('%x %x %x %s %d %d' % (s, sz, x, n, k, slack)); x += sz + 32 * slack
     if packs:
-        need = [(sum_(p) + 31 & ~31) + (32 if p[0][1] >= 0x80 else 0) for p in packs]; x = 0x4000 - sum(need)     # a free line behind the large ones
+        need = [room(p) for p in packs]; x = 0x4000 - sum(need)     # a free line behind the large ones
         if x < 0: sys.exit('order_text: %d bytes of data objects, more than the operand cache' % sum(need))
         for i, p in enumerate(packs):
             sl = need[i] // 32 - (sum_(p) + 31) // 32; r.append('%x %x %x %d 3 %d' % (dold[i], sum_(p), 0x8c000000 + (doff[i] if doff else x), i, sl)); x += need[i]
@@ -298,7 +372,7 @@ def main():
     with open(a.o, 'a') as f:
         for i in sorted(dl, key=lambda i: dl[i]): f.write('%s @%x\n' % (data_name(packs[i][0]), dl[i]) + ''.join('+%s\n' % data_name(o) for o in packs[i][1:]))
     print('order_text: %s written; all windows, all slices:' % a.o, flush=True)
-    subprocess.run([sys.executable, os.path.abspath(__file__), a.elf] + spec + ['-o', a.o, '--check'])   # (--data: also against the file's functions, which the ELF may have elsewhere)
+    subprocess.run([sys.executable, os.path.abspath(__file__), a.elf] + spec + ['-o', a.o, '--check', '--sections', a.sections])   # (--data: also against the file's functions, which the ELF may have elsewhere)
 
 
 if __name__ == '__main__':
