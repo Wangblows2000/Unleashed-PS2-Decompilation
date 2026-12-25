@@ -2147,6 +2147,9 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   the batch's entry for an original vertex; the sphere planes are one loop (`dc_near_p`: FIPR lengths, FMAC,
   the divisions only when the drawn area changes) with a slack up to 6.6 times the old one. x y, 1/w, colours: the same bits; u v of an
   original vertex in a cut triangle up to 3 float steps, fog up to one step.
+- Far entries (`far_to`, pvr_ta.h `ta_far`): a run records which of its entries lie behind depth 1 (sphere: w > `TA_FAR_W`), so that `tz_pass` need not read them.
+  hw-opb2 (2026-12-24): a batch that may reach depth 1 or nearer takes only itself out; before, one such batch took out its whole run. Only `tz_pass` reads the ranges;
+  entries, room and cuts are the same. Test: `tests/vu1/far_eq.sh` (every range against the entries written). `runs` fills its slot of text_order.txt to the byte (0xD80).
 - Cuts (`near_batch`, `cut`): as the game's clipper (dc_vu1_native.c c_near_isect, c_xy_isect).  First the near plane, uv and colour linear in
   space; then its window (2048 +- 2040 GS pixels) with s/w, t/w, 1/w and the colour linear on the screen; sent as its fan.  Both parts are needed:
   the GS shades linearly on the screen, the PVR in perspective, so without the window cut a ramp towards a vertex at the near plane covers the

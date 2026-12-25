@@ -34,6 +34,7 @@ typedef struct {
     float n, e;                         /* W = G[2]: w in grid units, its length, the float slack */
     float gn[2], gk;                    /* the clipper's window's planes' lengths; w0 > gk r: a sphere on the screen is inside it */
     const float *grid; int wk, gnok;
+    uint32_t nfe;                       /* far_to: entries of the open run up to the end of its last batch that may have a depth of 1 or nearer */
 } dc_strip_s_t;
 extern dc_strip_s_t dc_strip_s;
 /* Instead of gs_pvr_vu_state, room, window, open and consts (dc_vu1_ta.h), no batch open, for an ordinary run.

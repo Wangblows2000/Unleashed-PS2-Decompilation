@@ -12,7 +12,7 @@ dc_vm_vraw_grow @440
 +__cxa_guard_release
 dc_vu1_prog @7a0
 +aica_ast_hdr
-dc_strip.o:ta_far @840
+dc_strip.o:far_to @840
 +dc_game_stage
 dc_ps2hw.o:dma_chain1 @8e0
 +mmu_enabled
