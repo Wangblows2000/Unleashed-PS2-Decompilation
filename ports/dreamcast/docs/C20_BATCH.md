@@ -126,6 +126,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 9ddc59194 | hw-iopq 39a449169 (cherry-pick, ba1469c2e below it stays out): pad action map 0xE2160 as one loop, 0xE29D0, 0xE2B30, 0xE1400 native (read by aee7) | -0.1 everywhere (estimate) | link, game, a real pad, ms; suspect if buttons are lost or repeat wrongly |
 | 6d01ced24 | hw-solver 500673992 + the n = 0 guard after it: contact manifold 0x601490, 0x615610, 0x6209F0, 0x61C050 native (read by a246) | -0.15 PTR, -0.09 EUC (estimate) | link, game, ms; every convex contact goes through it: first suspect if bodies sink, jump or hang |
 | dcfeed6b3 | hw-solver 6281d023b + 53a38dab5: box against box 15-axis test 0x603330 native; the n = 0 guard as its author made it (read by ac11) | -0.04 PTR, -0.02 EUC (estimate) | link, game, ms |
+| e05a9b134 | hw-abi2 19052b935: eleven functions reached only by vtable or pointer return their float again (collision columns, height field) (read by ac11) | 0, bug fix | equality run, link, game; collisions with columns, boxes and height fields change towards the original: suspect if the ground or a trigger behaves differently |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
