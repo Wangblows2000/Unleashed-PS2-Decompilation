@@ -1201,6 +1201,16 @@ DR, 58 updates right after the start (he stands for part of them, so 5.4 rays an
 update; the same five and three in a row always miss. Not recorded: DR at full speed, night stages.
 Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck). Recordings and tools: dcport/runs/hw-proxy (rays_dr.log, rays_tut.log, tools.tgz, build-px-scripts.tgz).
 
+## Interrupts, waits (hw-sys3, 2026-12-25, night). NOT run in the emulator or on a console yet, no ms measured
+
+t18 trace, an update of DR / EGB (before hw-iopq and before the pad thread slept):
+- Interrupt entries 227 / 290. Test builds only: PROF timer 60 / 68, serial 87 / 161. Holly 65 / 47: PVR DMA ends 48 / 30, PVR lists and render 9, vblank 4, maple 4, AICA DMA 1. Clock ticks 6. No event
+  without a handler is enabled. An entry and exit costs 3.4 us (1.25 instructions, 2.2 cache misses), a DMA end with its handler about 6.
+- PVR DMA ends: no interrupt for one that nobody waits for (d481a2a5c). Estimate -0.1 to -0.15 ms.
+- Sleeps 36 / 40, about 11 us each: sound ticks 11 (hw-iopq takes most), INTC thread 7, pad 4 (gone in play), the rest the EE threads' gates. No uncontended semaphore sleeps.
+- mutex_unlock searched KOS's sleep queue for a waiter each time (60 an update, 0.9 us); now only if one can be there. Estimate -0.05 to -0.08 ms.
+- The perf line on the picture (dc_hud.c vbl) was the dearest thing in an interrupt: 0.39 ms an update in DR, drawn again at each flip.
+
 ## GS state on hw-sys3 (2026-12-25, night). NOT run in the emulator or on a console yet, no ms measured
 
 - 7eff136e4 + 7705c03f2: `build_state` keeps what a state is without its texture (table `kt[]`, docs/PVR.md). 1.8 ms DR / 2.05 ms EGB an update before (t18 profile, 122 / 142 builds of 2,900
