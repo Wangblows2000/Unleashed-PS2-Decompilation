@@ -276,12 +276,19 @@ uint32_t __real_func_00533220(uint32_t st) __attribute__((weak));
 uint32_t __real_func_005233A0(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_0052C2E0(MC_ARGS) __attribute__((weak));
 
+/* MC_PAL: the palette matrix whose light matrix (VU 0x3F8) and product with the projection (VU 0x1FC) are in VU memory, from the draw set-up
+ * (material index -1) or a skinned sub-object (its bones) on. Mesh sets of one node follow each other: those two products, the normal matrix and both packets are
+ * made once for them, as the one-matrix loops do for a whole object. Nothing else in these loops writes 0x1FC but func_0052C140; a
+ * material that writes 0x3F8 asks for the reload (D_LIGHT). vf10: row 0 of the product, as the original leaves it. */
+extern float dc_vu0_vf[32][4];
+static struct { uint32_t mvp, light, obj, mtx, how; float row[4]; } mc_pal;
+
 #define MC_LOOP(name, kind_, pal_) \
 uint32_t __wrap_##name(MC_ARGS) { \
     const struct mc_ctx prev = mc; const uint32_t pk = mc_kind; \
     mc.obj = a0; mc.sub = a1; mc.mtx = a2; mc.pal = pal_; mc_kind = kind_; \
     const uint32_t v = __real_##name(MC_PASS); \
-    mc = prev; mc_kind = pk; \
+    mc = prev; mc_kind = pk; mc_pal.obj = 0; \
     return v; \
 }
 /* Instanced: func_00533680 (obj, subobj, matrices, node status lists, count, mode) from func_005339B0 draws every mesh
@@ -503,6 +510,7 @@ static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uin
         if (how & MC_PAL) {                              /* func_0052C090, inlined there */
             const uint32_t w = D_(0xF4) ? 2u : D_(0xF0) ? 0u : 1u;
             if (D_(0x158) != w) { func_00536420(w); D_(0x158) = w; }
+            mc_pal.mvp = 0;
         } else func_0052C090();
         return func_0052C140(D_(0x90), MC_W(obj + 0x24) + (MC_W(ms + 0x20) << 3), mtx, how & MC_PAL ? MC_W(ms + 0x14) : 0);
     }
@@ -510,14 +518,19 @@ static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uin
     const mc_fn mat = how & MC_FLAGS ? (MC_W(D_MATCB) ? func_00522D90 : func_0052AF30) : (MC_W(D_MATCB) ? func_00522D50 : func_005246B0);
     if (!MC_CALL1(mat, 0x0089C870u)) return 0;
     D_(0x134) = D_(0x134) | D_(0x138);
-    if (how & MC_PAL ? !D_(0x114) : MC_W(D_LIGHT) != 0) {
+    if (how & MC_PAL ? !D_(0x114) && (mc_pal.light != m || MC_W(D_LIGHT)) : MC_W(D_LIGHT) != 0) {
+        mc_pal.light = m;
         uint32_t l = how & MC_FLAGS ? 0x0089EDD0u : 0x0089ED90u;
         if (how & MC_PAL) { l = MC_BUF(buf); func_005184C0(l, 0x00768BF0u, m); }
         if (how & MC_FLAGS) func_0052BAA0(l); else func_00523300(l);
     }
     if (how & MC_PAL) {
-        func_005184C0(MC_BUF(buf), D_PROJ, m);
-        func_00536A60(1, MC_BUF(buf), m);
+        if (mc_pal.mvp != m) {
+            func_005184C0(MC_BUF(buf), D_PROJ, m);
+            for (int i = 0; i < 4; i++) mc_pal.row[i] = dc_vu0_vf[10][i];
+            func_00536A60(1, MC_BUF(buf), m);
+            mc_pal.mvp = m;
+        } else for (int i = 0; i < 4; i++) dc_vu0_vf[10][i] = mc_pal.row[i];
     }
     switch (D_(0x138) & 0x1Fu) {
     case 2: func_0051E640(m, 3); break;
@@ -540,6 +553,9 @@ static __attribute__((noinline)) uint32_t mc_loop(uint32_t obj, uint32_t sub, ui
     if (!(how & MC_FLAGS)) MC_W(D_REPEAT) = 0;
     MC_W(D_MSIDX) = 0;
     if ((int32_t)n <= 0) return 0;
+    if (D_(0x70) == 0xFFFFFFFFu || mc_pal.obj != obj || mc_pal.mtx != mtx || mc_pal.how != (how & (MC_PAL | MC_FLAGS))) {
+        mc_pal.mvp = mc_pal.light = 0; mc_pal.obj = obj; mc_pal.mtx = mtx; mc_pal.how = how;
+    }
     uint32_t known = MC_W(D_REPEAT);   /* set k is drawn without a test: again (repeat pass), or it has passed already */
     if (first && !known) {
         if (sub < first) { k = n; how |= MC_CULL; }   /* no test left to run */

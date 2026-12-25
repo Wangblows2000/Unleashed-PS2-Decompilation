@@ -4,12 +4,12 @@
 # 0x523640 / 0x5327C0 / 0x532C40 against the originals run with the culled nodes hidden, and the skinned loops
 # 0x5233A0 / 0x52C2E0 against the originals run without the culled sets' leaf (tests/asm_c/test_meshcull.cpp).
 # Originals = tools/bin2asm.py + tools/mips2c.py of SLUS_218.46 (needs ../../orig and the rabbitizer venv, as gamelink).
-# Negative controls must FAIL.  usage (from ports/dreamcast): sh tests/asm_c/test_meshcull.sh   (KEEP=1 keeps the dir)
+# Negative controls must FAIL.  usage (from ports/dreamcast): sh tests/asm_c/test_meshcull.sh   (KEEP=1 keeps the dir; NEG=0: comparison only; TD=dir: work there)
 set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_meshcull: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_meshcull.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
+TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_meshcull.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
 $PY - $T <<'PYEOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
@@ -57,6 +57,11 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   if $CXX -o $T/m $H $T/mut.c -lm && ! $T/m > $T/mut.out; then echo "test_meshcull: negative control ($1) FAILs as required"
   else echo "test_meshcull: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
+[ "$NEG" = 0 ] && exit 0
+neg "kept palette matrix: another matrix" 's/if (mc_pal.mvp != m) {/if (!mc_pal.mvp) {/'
+neg "kept light matrix: another matrix" 's/(mc_pal.light != m || MC_W(D_LIGHT))/(!mc_pal.light || MC_W(D_LIGHT))/'
+neg "kept light matrix: reload" 's/(mc_pal.light != m || MC_W(D_LIGHT))/mc_pal.light != m/'
+neg "kept palette matrix: the other draw" 's/            mc_pal.mvp = 0;/            ;/'
 neg "near test without the radius" 's/if (z > r - mc_cam.zn) k |= 1u;/if (z > -mc_cam.zn) k |= 1u;/'
 neg "centre test: far plane" 's/z > c\[0\] || c\[1\] > z/z > c[0]/'
 neg "centre test: a side plane" 's/ || c\[5\] \* z > y//'
