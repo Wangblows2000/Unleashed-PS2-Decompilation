@@ -34,6 +34,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | e12604cd8 | hw-sys3 7705c03f2: table of 16 GS states without their texture (read by a1d6841768ab1b0a1) | -0.3 an update (estimate) | link, any disc, ms; failure would be wrong polygon headers |
 | e26702c00 | hw-pvrhang a6d2932f4: the game never continues a scene (TA_GAME_PASSES 1), it cuts, as before hw-pool2 (fix for the Apotos render hang; LIKELY, not proven, not reproduced) | 0 or a small loss (not measured) | link, emulator, console; only the console can show it |
 | ee4b204a5 | hw-pvrhang f2683b612: vertical scaler 0x400 for every render (Sega bug list no. 13; TV cables only, VGA unchanged) | 0 | link, emulator, console; no flicker filter on a TV any more |
+| bb9e7accf | hw-tex2 8234e8795 + 87f53ed47: set entry in one cache line, palette bind without sync (read by ac11) | -0.1 to -0.2 an update (estimate) | any disc, ms |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
