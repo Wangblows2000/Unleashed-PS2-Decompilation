@@ -90,6 +90,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 06eda1d3e | hw-coll 9dbe69d7d: linear cast against many children 0x55C830 (read by ac11; out before 7466c7a71) | -0.05 to -0.08 (estimate) | link, game, ms, controls |
 | c541a4ba9 | hw-sys3 e93669008: genwait_wake_one skipped when nobody can wait (read by a666) | -0.05 to -0.08 (estimate) | link, emulator, console; a thread that never wakes: this one |
 | 4f229d544 | hw-hot2 4f543bdae: character proxy natives, six files (read by ac11) | -0.1 (estimate) | link, game, ms, controls; characters fall through the ground or slide: this one first |
+| 5d526110e | hw-solver 017410c5e: Havok result pass 0x5B71C8 native (read by ac11) | -0.1 PTR (estimate) | SH-4 run, game, ms, controls |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
