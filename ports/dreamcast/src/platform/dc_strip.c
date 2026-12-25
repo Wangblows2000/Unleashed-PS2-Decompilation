@@ -146,8 +146,8 @@ NI int rows(const dc_vu1_t *v, const uint32_t key) {
 }
 /* dc_near_m's constants, made with S.g when a batch needs them and the open batch's constants (tgen), the rows on them (consts) or the drawn area (ok) are others.  E: position x y z 1 to the way inside the drawn area's edges x0 x1 y0 y1, times w (2 pixels more; not
  * known: the clipper's window): a triangle with all three vertices beyond one of them shows nothing, also one across the near plane (the edge's plane goes through the
- * eye: no division).  c: the w row, S.ln.  m: the clipper's window's middle and half its size; all: the drawn area is not inside it, or not known */
-static struct { float E[16], c[5], m[4]; uint32_t all, ok, tgen; } NQ __attribute__((aligned(32)));
+ * eye: no division).  c: the w row, S.ln.  m: the clipper's window's middle and half its size; r2: x x + y y below this lies inside it (0: the middle of the target does not); all: the drawn area is not inside it, or not known */
+static struct { float E[16], c[5], m[4], r2; uint32_t all, ok, tgen; } NQ __attribute__((aligned(32)));
 NI void range(void) {                   /* planes 4, 5: from the depth range known so far */
     const float a = S.orth ? 0.0f : S.qhi > 1.0f / TA_FAR_W ? TA_FAR_W : S.qhi > 0.0f ? 1.0f / S.qhi : 3.0e38f, b = S.qlo < 1.0e38f ? 1.0f / S.qlo : 0.0f;
     const float lo = a > S.lo ? a : S.lo, hi = b < S.hi ? b : S.hi;
@@ -459,11 +459,15 @@ NI void near_win(const dc_vu1_ta_t *const k) {   /* S.g for near_batch, skin_in 
 NI void near_edges(void) {
     const float *const M = S.M;
     float e[4];
+    float far = 1.0e9f;                                           /* the window's edge nearest to 0, 0 */
     NQ.all = S.wk == 0; NQ.ok = 1; NQ.tgen = S.tgen;
     for (int i = 0; i < 4; i += 2) {
         const float g0 = S.g[i], g1 = S.g[i + 1], kk = (g1 - g0) * (0.5f / GSW), oo = g0 - (GSC - GSW) * kk;
         e[i] = S.wk ? (S.win[i] - 2.0f) * kk + oo : g0; e[i + 1] = S.wk ? (S.win[i + 1] + 2.0f) * kk + oo : g1;
         NQ.all |= (uint32_t)(e[i] < g0) | (uint32_t)(e[i + 1] > g1);
+        if (!(-g0 > 0.0f) | !(g1 > 0.0f)) far = 0.0f;
+        if (-g0 < far) far = -g0;
+        if (g1 < far) far = g1;
         NQ.m[i] = (g0 + g1) * 0.5f; NQ.m[i + 1] = (g1 - g0) * 0.5f;
     }
     for (int j = 0; j < 4; j++) {
@@ -471,10 +475,18 @@ NI void near_edges(void) {
         float *const E = NQ.E + 4 * j;
         E[0] = x - e[0] * w; E[1] = e[1] * w - x; E[2] = y - e[2] * w; E[3] = e[3] * w - y; NQ.c[j] = w;
     }
-    NQ.c[4] = S.ln;
+    NQ.c[4] = S.ln; NQ.r2 = far * far * 0.999f;                   /* (FIPR's error: far less) */
 }
-/* n entries, all in front, all inside the clipper's window */
+/* n entries, all in front, all inside the clipper's window.  Nearly always every one lies in the circle NQ.r2, which lies in the window: one FIPR an entry; a vertex it does not
+ * prove inside (not a number: neither) has all of them asked exactly.  The loop reads x and y of one entry more */
 NI int inside(const uint32_t *d, uint32_t n) {
+    {
+        const uint32_t *p = d + 1; uint32_t c = 0, i = n; const uint32_t z = 0;
+        __asm__("fldi0 fr2\n fldi0 fr3\n fmov.s @%0+,fr0\n fmov.s @%0+,fr1\n add #24,%0\n fipr fv0,fv0\n clrt\n"
+                "1:\n fmov.s @%0+,fr0\n fmov fr3,fr4\n fmov.s @%0+,fr1\n fcmp/gt fr4,%4\n fldi0 fr3\n add #24,%0\n addc %3,%1\n dt %2\n bf/s 1b\n fipr fv0,fv0\n"
+                : "+&r"(p), "+&r"(c), "+&r"(i) : "r"(z), "f"(NQ.r2) : "fr0", "fr1", "fr2", "fr3", "fr4", "t", "memory");
+        if (__builtin_expect(c == n, 1)) return 1;
+    }
     const float cx = NQ.m[0], rx = NQ.m[1], cy = NQ.m[2], ry = NQ.m[3];
     do {
         const f32a *const e = (const f32a *)d;
