@@ -1,6 +1,6 @@
 /* func_0061C050 (shape a, shape b, matrix, points a, points b, points, count, plane, tolerance) -- Havok: nearest points of two overlapping
  * shapes: search and hull (0x61BD00), and the way over the side planes (0x61CB70) if that fails.
- * Verification: tests/asm_c/test_hkcontact.sh (translated original against this, host). */
+ * Verification: tests/asm_c/test_hkmanifold.sh (translated original against this, host). */
 #pragma GCC optimize("Os", "no-ivopts")
 #include "hk_call.h"
 extern "C" { u32 func_0061BD00(u32, u32); u32 func_0061CB70(u32, u32, u32, u32, u32, u32); }

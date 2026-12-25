@@ -1,6 +1,6 @@
 /* func_00601490 (ctx, agent, cache, plane, result) -- Havok, two convex shapes: contacts of the pair in this step. Moving apart fast enough:
  * continuous test 0x6169B0; further away than the kept distance: only the old points; else the full manifold 0x615610.
- * Verification: tests/asm_c/test_hkcontact.sh (translated original against this, host). */
+ * Verification: tests/asm_c/test_hkmanifold.sh (translated original against this, host). */
 #pragma GCC optimize("Os", "no-ivopts")
 #include "hk_manifold.h"
 extern "C" u32 func_006169B0(u32, u32, u32, u32, f32, f32, f32);

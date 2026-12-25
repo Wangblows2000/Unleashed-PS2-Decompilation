@@ -1,6 +1,6 @@
 /* func_00615610 (ctx, agent, header, corners, manifold, plane, result) -- Havok, two convex shapes: nearest points (0x6209F0), the old
  * contact points again (0x618610), and the new one: known, taken up through 0x619B60 or left. Holds 0x6198B0 (is the point in the manifold).
- * Verification: tests/asm_c/test_hkcontact.sh (translated original against this, host). */
+ * Verification: tests/asm_c/test_hkmanifold.sh (translated original against this, host). */
 #pragma GCC optimize("Os", "no-ivopts")
 #include "hk_manifold.h"
 extern "C" { u32 func_006209F0(u32, u32, u32, u32); u32 func_0061A670(u32, u32, u32); u32 func_00618550(u32, u32); u32 func_00619B60(u32, u32, u32, u32, u32, u32, u32, u32);

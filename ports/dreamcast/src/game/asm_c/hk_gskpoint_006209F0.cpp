@@ -1,6 +1,6 @@
 /* func_006209F0 ({matrix, motion of a, shapes a, b, tolerance}, corners, plane, point) -- Havok: nearest features of two convex shapes from the
  * corners of the last step (0x61EFE0): normal and distance in the world, the new corners (0x6207A0 inside) and the point on b. 1: too far.
- * Verification: tests/asm_c/test_hkcontact.sh (translated original against this, host). */
+ * Verification: tests/asm_c/test_hkmanifold.sh (translated original against this, host). */
 #pragma GCC optimize("Os", "no-ivopts")
 #include "hk_manifold.h"
 #include <stddef.h>
