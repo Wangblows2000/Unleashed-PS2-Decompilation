@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/../.."
 O=${1:-build-vu1/obj}; mkdir -p build; T=$(mktemp -d build/quad_eq.XXXXXX); trap 'rm -rf $T' EXIT
 F="gcc -O1 -ffp-contract=off -fno-strict-aliasing -frounding-math -w -DDC_VU1_NO_TRACE -I$T -Isrc/platform -Isrc/pvr -Isrc"
-{ echo '#include <stdint.h>'; echo 'extern uint32_t ta_less[3], ta_farn[3], ta_cnt[3], *ta_wp[3]; extern uint16_t ta_farr[3][128][2];'; sed -n '/^#define TA_FAR_/p;/^static inline void ta_far_add/,/^}/p;/^static inline void ta_far(/,/^}/p' src/pvr/pvr_ta.h; } > $T/pvr_ta.h
+{ echo '#include <stdint.h>'; echo 'enum { TA_OP = 0, TA_PT = 1, TA_TR = 2 };'; echo 'extern uint32_t ta_less[3], ta_farn[3], ta_cnt[3], *ta_wp[3]; extern uint16_t ta_farr[3][128][2];'; sed -n '/^#define TA_FAR_/p;/^static inline void ta_far_add/,/^}/p;/^static inline void ta_far(/,/^}/p' src/pvr/pvr_ta.h; } > $T/pvr_ta.h
 $F -Ddc_vu1n_run_room=no_room -Ddc_vu1n_run_open=no_open -c src/platform/dc_vu1_native.c -o $T/dc_n.o
 for f in dc_vu1_native2 dc_sd; do $F -c src/platform/$f.c -o $T/dc_$f.o; done; $F -DTA_STUB_CH=9 -c tests/vu1/ta_stub.c -o $T/dc_stub.o
 run() { $F "-DVU1_C=\"$1\"" tests/vu1/quad_eq.c $2 $T/dc_*.o $O/vu1_gen_*.o -lm -o $T/t && timeout 300 $T/t $3; }
