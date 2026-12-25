@@ -27,7 +27,7 @@ static uint8_t sh[256];                         /* sets by the source of their f
  * learned, of a form not known; uploads asleep now, at most; sets moved to another address; packets known by their mark,
  * compared all the same, different (0); views found by their set's note (tex_view); sets given to the
  * other copy of their asset; packets put off, pd_sync runs */
-static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move, known, kcmp, kbad, tv, twin, put, sync; } rc_s;
+static struct { uint32_t run, xfer, wake, made, lost, steal, no, other, nz, nz_peak, move, known, kcmp, kbad, tv, twin, put, sync, kt /* builds taken from kt[] (gs_pvr.c) */; } rc_s;
 #ifdef GS_PVR_RUN_CHECK   /* the upload table without sets (gs_pvr_runchk.h) */
 static struct { uint32_t b0, b1, hhi, hlo; } cm[UPL_MAX];
 static int ncm;
