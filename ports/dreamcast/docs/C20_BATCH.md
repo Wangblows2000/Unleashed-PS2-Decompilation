@@ -93,6 +93,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 5d526110e | hw-solver 017410c5e: Havok result pass 0x5B71C8 native (read by ac11) | -0.1 PTR (estimate) | SH-4 run, game, ms, controls |
 | 26ac1f003 | hw-solver be910edf9: MOPP tree walks 0x630FE0, 0x62F5E0 rewritten, the old ones out of dc_gamefast.c (read by ac11) | -0.3 to -0.5 PTR, -0.1 to -0.2 with rays (estimate) | SH-4 run, link, game, ms, controls, test_gamefast and test_proxy after the move; fall through a floor: after fe62ef9ea this one |
 | be238fa58 | hw-hot2 7e3933ff6: camera place and view planes 0x29DA80 native (read by ac11) | -0.03 to -0.04 (estimate) | link, game, ms; wrong culling at the picture's edge: this one |
+| be9c94630 | hw-hot2 27ec09bce: sound slot loop 0x2C5200 native (read by ac11) | -0.01 to -0.02 (estimate) | link, game, ms, controls |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
