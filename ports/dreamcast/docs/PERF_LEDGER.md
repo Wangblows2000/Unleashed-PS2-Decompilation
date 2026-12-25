@@ -1183,3 +1183,16 @@ Test: tests/asm_c/test_hksolver.sh (th-hksolver): random schemas of every type i
 Next: (1) build hw-opb2, a DR / EGB pair against 2cdfc4890, cuts at 0x2E / 0x4E must be the same; (2) hw-opb2-dv2 9ca71b1e6 (stats build, DR + EGB): "DZ2" = what tz_pass still reads and why, "DZ4" = casts placed / tinted
 again with equal results, "DZ3" = the scenes whose time runs backwards; (3) from DZ3 / DZ4: a scene that alternates between two times is evaluated for nothing or for a reason (up to about 0.6 ms, all evaluation together);
 (4) TR runs read only for their colours, if DZ2 shows many: the writer knows its smallest alpha.
+
+### Next: rays that hit nothing (recorded 2026-12-24, NOT built)
+
+TUT, 56 updates: 12.3 game rays (func_001F2890) an update, 37.8k cycles each = 2.3 ms; 593 of 713 hit nothing, and a 0.3-unit ray with no hit still costs 34k cycles. No ray repeats, neither
+in an update nor from one to the next: keeping results gains nothing. Five rays of func_001F2790 come in a row in every update inside a box of 0.28 x 2.0 x 0.28 and always miss
+(~0.85 ms), three of func_00201EA0 likewise (~0.4 ms).
+Idea: one box query around the first ray (broadphase + the native MOPP box walk 0x630FE0); if nothing that passes the filter is in it, later rays inside the box miss at once, as long as dc_sw_key
+says that the lists have not changed. To prove: the box walk never leaves out a triangle that the ray walk finds; a body that moves always clears dc_sw_key; same filter word.
+A ray's instructions (trace tutt_hs5, before hw-sweep, 25.2k): func_00611EC0 6.9k, func_0062F5E0 (MOPP ray walk, native, 0.40 ms DR / 0.52 ms TUT) 6.4k, func_00587280 2.0k.
+DR, 58 updates right after the start (he stands for part of them, so 5.4 rays an update repeat the update before): 12.5 rays, 19.1k cycles each; 621 of 745 miss, 185k cycles = 0.92 ms an
+update; the same five and three in a row always miss. Not recorded: DR at full speed, night stages.
+Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck). Recordings and tools: dcport/runs/hw-proxy (rays_dr.log, rays_tut.log, tools.tgz, build-px-scripts.tgz).
+
