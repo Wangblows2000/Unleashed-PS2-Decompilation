@@ -29,6 +29,7 @@ Delete this file when the batch is through.
 | f46fb1a46 | four half floats 0x399D50 native (hw-oth21 586632cec; read by ac11) | -0.1 TUT | - |
 | e2486d4c8 | pose record 0x1106F0 native (hw-oth21 495abf630; read by ac11) | -0.05 EGB, -0.01 else | - |
 | bc4647008 | tests/ee_ref: natives in the calls mode (hw-oth21 616f00070; tests only) | 0 | - |
+| ad25dece7 | dc_vu1.c: the glue's state in three cache lines (hw-tight; read by a666) | not estimated, all | - |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
