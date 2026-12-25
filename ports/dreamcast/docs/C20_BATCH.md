@@ -107,6 +107,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | e45256dcc | hw-hot2 960e970e7: natives filter key index 0x1FEE70, 0x1FEF90, affine matrix copy 0x1F1450 (read by ac11) | -0.1 DR and tutorial, -0.01 Chun-nan (estimate) | link, game, ms; suspect first if the wrong things collide |
 | 3fa87343f | hw-ray 12c19130b: ray casts 0x611EC0, 0x587280, 0x587470, 0x5F37A0: filter in place, walk in registers (read by a88, ac11) | -0.05 to -0.1 DR, -0.3 to -0.5 tutorial (estimate) | link, emulator, console, ms, test_proxy.sh, test_gamefast.sh after the merge |
 | d42ead0cd | hw-tight 6ae3d32e2: 18 more service files at -Os, 36 KB less code (read by ac11) | -0.15 DR and EUC (estimate) | link, game, ms; RED WITH HANGS: revert this one first (dc_ps2k_thread.c, dc_mips_rt.c, dc_dma.c) |
+| 8c031ce75 | hw-tight fe283b2f9: tools/prof/blocklist.sh and its first blocks.txt, 671 functions (read by ac11) | in the pgo2 row | link, game; the list is made again on the Deck after the last merge |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
