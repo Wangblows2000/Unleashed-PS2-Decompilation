@@ -1197,3 +1197,13 @@ DR, 58 updates right after the start (he stands for part of them, so 5.4 rays an
 update; the same five and three in a row always miss. Not recorded: DR at full speed, night stages.
 Open: hw-sweep ms pair (`build-px/sw.sh` on disc px4, Deck). Recordings and tools: dcport/runs/hw-proxy (rays_dr.log, rays_tut.log, tools.tgz, build-px-scripts.tgz).
 
+## GS state on hw-sys3 (2026-12-25, night). NOT run in the emulator or on a console yet, no ms measured
+
+- 7eff136e4 + 7705c03f2: `build_state` keeps what a state is without its texture (table `kt[]`, docs/PVR.md). 1.8 ms DR / 2.05 ms EGB an update before (t18 profile, 122 / 142 builds of 2,900
+  cycles, half of it instruction-cache misses); 6,012 -> 3,348 bytes. Host: 292,000 builds equal, 12 controls differ. Estimate -0.6 to -0.8 ms.
+- `list_ready`: what is missing in 1 call of about 10 (scene, segment, room, an ended list) is a function of its own, the header is written in place.
+- Closed: waking uploads only when a draw needs them, found by overlap (hs5 traces: 42 % DR / 56 % EGB of the woken sets are drawn with, 33 % / 6 % overwritten before the next build): finding
+  the overlaps costs what it saves, 0.2 / 0.05 ms net. hw-tex2's deferred packets (2b1db4d4d) are the better form of it.
+- Closed: a whole GS state with its texture views as one memo (the texture changes in 55 % of the builds); the walk over the display list in func_000D2E10 (0.3 ms, all of it cache misses,
+  prefetched since hw-prep4).
+- Read but not taken: the packet writers of dc_gspacket.c / dc_nntex.c (0.7 ms) write whole lines with movca already; what is left there is the way over memory itself.
