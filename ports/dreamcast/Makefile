@@ -668,6 +668,9 @@ test-host: th-hkagents
 # Havok penetration depth 0061BD00 (src/game/asm_c/hk_depth_0061BD00.cpp) == the translated original with its helpers
 th-hkdepth: ; sh tests/asm_c/test_hkdepth.sh
 test-host: th-hkdepth
+# Havok's result pass after the solver 005B71C8 (src/game/asm_c/hk_export_005B71C8.cpp) == the translated original
+th-hkexport: ; sh tests/asm_c/test_hkexport.sh
+test-host: th-hkexport
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist
