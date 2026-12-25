@@ -46,11 +46,21 @@ u32 func_005EABE0(u32 w, u32 is) {   /* the island leaves the list: the last one
 }
 u32 func_005E34F0(u32 w, u32 is, u32 st) { L(27); L(w); L(is); L(st); L(mn_); return 0; }
 u32 func_005E3170(u32 w, u32 st) { L(28); L(w); L(st); return 0; }
-u32 func_005838C0(u32 a, u32 b) { L(29); Lm(a, 4); Lm(b, 4); if (rnd() % 4 == 0) M32(a + 4) = 0; return 0; }
-u32 func_00583840(u32 a, u32 p, u32 n) { L(30); L(a); L(p); L(n); return 0; }
-u32 func_00583770(u32 a, u32 p, u32 n, u32 f) { L(31); L(a); L(p); L(n); L(f); return 0; }
-u32 s_bp(u32 o, u32 ids, u32 box, u32 n, u32 a, u32 b) { L(32); L(o); L(n); Lm(ids, n); Lm(box, 8 * n); Lm(a, 4); Lm(b, 4); M32(a + 4) = rnd() % 3; M32(b + 4) = rnd() % 3; if (rnd() % 4 == 0) M32(a) = 0x7777, M32(a + 8) = 99; if (rnd() % 4 == 0) M32(b) = 0x8888, M32(b + 8) = 77; return 0; }
-u32 s_big(u32 o, u32 n) { L(33); L(o); L(n); const u32 p = LO + 0x3000 + 0x200 * nbig++; return p; }
+u32 func_005838C0(G16), __wrap_func_005838C0(u32, u32), func_00636540(G16), __wrap_func_00636540(u32, u32), func_00592E30(G16), __wrap_func_00592E30(u32, u32, u32, u32);
+u32 func_00583840(G16), __wrap_func_00583840(u32, u32, u32);
+u32 func_00583770(G16), __wrap_func_00583770(u32, u32, u32, u32);
+u32 func_00549170(G16) { abort(); } u32 func_00549080(G16) { abort(); } u32 func_005495C0(G16) { abort(); } u32 func_005496A0(G16) { abort(); } u32 func_00549380(G16) { abort(); } u32 func_005497C0(G16) { abort(); }
+u32 func_005483E0(u32 a, u32 n, u32 z) { L(29); L(a < 0x40000000 ? a : 0); L(M32(a)); L(n); L(z); return 0; }
+u32 func_00636AB0(u32 a, u32 b, u32 c, u32 d, u32 e) { L(36); L(e); L(a); L(b); L(c); L(d); if (rnd() % 60 == 0) M32(M32(0x872F64) + 4) = 1; return 0; }
+u32 func_006372C0(u32 a, u32 b, u32 c) { L(37); L(a); L(b); L(c); if (rnd() % 60 == 0) M32(M32(0x872F64) + 4) = 1; return 0; }
+u32 func_005E36B0(u32 a, u32 b, u32 c) { L(38); L(a); L(b); L(c); return 0; }
+u32 s_pair(u32 o, u32 p) { L(39); L(o); L(p); L(M32(p)); return 0; }
+u32 s_lost(u32 o, u32 p) { L(40); L(o); L(p); L(M32(p)); return 0; }
+u32 s_filt(u32 r, u32 f, u32 a, u32 b) { L(41); L(f); L(a); L(b); *(u8 *)PT(r) = rnd() % 3; return 0; }
+u32 s_five(u32 o, u32 a, u32 b, u32 c, u32 d) { L(42); L(o); L(a); L(b); L(c); L(d); return 0; }
+u32 s_four(u32 o, u32 a, u32 b, u32 c) { L(43); L(o); L(a); L(b); L(c); return 77; }
+u32 s_bp(u32 o, u32 ids, u32 box, u32 n, u32 a, u32 b) { L(32); L(o); L(n); Lm(ids, n); Lm(box, 8 * n); Lm(a, 4); Lm(b, 4); M32(a + 4) = rnd() % 3; M32(b + 4) = rnd() % 3; if (rnd() % 4 == 0) M32(a) = LO + 0x3A00, M32(a + 8) = 99; if (rnd() % 4 == 0) M32(b) = LO + 0x3B00, M32(b + 8) = 77; for (u32 i = 0; i < 4; i++) M32(M32(a) + 4 * i) = LO + 0x2A00 + 0x60 * (rnd() % 8), M32(M32(b) + 4 * i) = LO + 0x2A00 + 0x60 * (rnd() % 8); return 0; }
+u32 s_big(u32 o, u32 n) { L(33); L(o); L(n); const u32 p = LO + 0x3C00 + 0x100 * nbig++; return p; }
 u32 s_free(u32 o, u32 p) { L(34); L(o); L(p); return 0; }
 u32 s_mem(u32 r, u32 o, u32 n) { L(35); L(o); L(n); *(u8 *)PT(r) = rnd() % 3 ? 1 : 0; return 0; }
 u32 func_00594AF0(u32, u32, u32, f32), __wrap_func_00594AF0(u32, u32, u32, f32), __wrap_func_00631CE0(u32, u32, u32, u32), __wrap_func_00592350(u32, u32, u32);
@@ -78,7 +88,7 @@ u32 func_00630FE0(u32 vm, u32 q, u32 pc, u32 z) {   /* the walk: hits go to the 
     L(M32(a + 4)); L(M32(a + 8)); M32(a + 4) = rnd() % 9; if (rnd() % 4 == 0) M32(a) = LO + 0x1F00, M32(a + 8) = 200; return rnd();
 }
 u32 func_00552AF0(u32 a, u32 p, u32 n, u32 t) { L(13); L(a); L(p); L(n); L(t); return 1; }
-void *mips_resolve(u32 a) { switch (a) { case 0x1001: return (void *)s_near; case 0x1002: return (void *)s_add; case 0x100A: return (void *)s_lis; case 0x100B: return (void *)s_gone; case 0x100D: return (void *)s_bp; case 0x100E: return (void *)s_big; case 0x100F: return (void *)s_free; case 0x1010: return (void *)s_mem; case 0x100C: return (void *)s_tell; } printf("resolve %#x\n", a); exit(1); }
+void *mips_resolve(u32 a) { switch (a) { case 0x1001: return (void *)s_near; case 0x1002: return (void *)s_add; case 0x100A: return (void *)s_lis; case 0x100B: return (void *)s_gone; case 0x1011: return (void *)s_pair; case 0x1012: return (void *)s_lost; case 0x1013: return (void *)s_filt; case 0x1014: return (void *)s_five; case 0x1015: return (void *)s_four; case 0x100D: return (void *)s_bp; case 0x100E: return (void *)s_big; case 0x100F: return (void *)s_free; case 0x1010: return (void *)s_mem; case 0x100C: return (void *)s_tell; } printf("resolve %#x\n", a); exit(1); }
 void *mips_resolve_w(u32 a, u32, u32, u32) { return mips_resolve(a); }
 }
 static int load(const char *name) {   /* the binary's constants 0x760000-0x79FFFF */
@@ -143,7 +153,16 @@ int main(int ac, char **av) {
             M32(0x872F58) = AL; M32(AL) = VT; M32(AL + 12) = LO + 0x2400; M32(AL + 0x14) = LO + 0x2400 + (rnd() % 2 ? 0 : 0x40); M32(AL + 0x18) = LO + 0x2400 + 0x80 * (rnd() % 12); M32(wd + 0x2FC) = rnd() % 16;
             M32(wd + 0x54) = LO + 0x90; M32(LO + 0x90) = VT; M32(0x872F64) = LO + 0x98; M32(LO + 0x98) = VT; if (rnd() % 2) M32(wd + 0x70) = 0;
             M32(VT + 0x34) = 0x100D; M32(VT + 0x1C) = 0x100E; M32(VT + 0x20) = 0x100F; M32(VT + 0x68) = 0x1010;
-            for (int j = 0; j < 8; j++) { const u32 e = LO + 0x2A00 + 0x60 * j; M32(LO + 0x1000 + 4 * j) = e; }
+            for (int j = 0; j < 8; j++) { const u32 e = LO + 0x2A00 + 0x60 * j; M32(LO + 0x1000 + 4 * j) = e; *(u8 *)PT(e + 4) = rnd() % 8; *(u8 *)PT(e + 5) = rnd(); *(u8 *)PT(e + 0xD8) = rnd() % 2 ? 7 : 3; }
+            M32(LO + 0x9C) = 0; M32(wd + 0x6C) = LO + 0x2B00; M32(wd + 0x168) = rnd() % 2; M32(VT + 40) = 0x1014; M32(LO + 0x2C00 + 52) = LO + 0x90;
+            *(u8 *)PT(LO + 0x20 + 36) = rnd() % 2; M32(LO + 0x20 + 48) = LO + 0x3100; M32(LO + 0x20 + 52) = rnd() % 4;
+            for (int j = 0; j < 4; j++) { const u32 e = LO + 0x3100 + 112 * j; M32(e + 4) = LO + 0x2A00 + 0x60 * (rnd() % 4); M32(e + 8) = LO + 0x2A00 + 0x60 * (rnd() % 4); M32(e + 16) = LO + 0x90; }
+            for (int j = 0; j < 64; j++) M32(LO + 0x3400 + 4 * j) = LO + 0x90;
+            for (int j = 0; j < 4; j++) { M32(LO + 0x2F00 + 8 * j) = LO + 0x2A00 + 0x60 * (rnd() % 8); M32(LO + 0x2F04 + 8 * j) = LO + 0x2A00 + 0x60 * (rnd() % 8); }
+            M32(wd + 0x58) = LO + 0x3400; if (it / 6 % 6 == 1) M32(wd + 0x70) = LO + 0x88;
+            if (it / 6 % 6 == 4 || it / 6 % 6 == 1) { M32(VT + 12) = 0x1013; M32(VT + 16) = 0x1012; for (int j = 0; j < 64; j++) M32(LO + 0x3400 + 4 * j) = LO + 0x94; M32(LO + 0x94) = VT + 0x100; M32(VT + 0x10C) = 0x1011; M32(VT + 0x110) = 0x1012; }
+            if (it / 6 % 6 == 5) M32(VT + 28) = 0x1015;
+            for (int l = 0; l < 2; l++) { const u32 h = LO + 0x2D00 + 0x100 * l, pp = LO + 0x3600 + 0x100 * l, m = rnd() % 32; M32(h) = pp; M32(h + 4) = m; M32(h + 8) = (rnd() % 40) | 0x80000000u; const u32 md = 2 + rnd() % 9; for (u32 i = 0; i < 2 * m; i++) M32(pp + 4 * i) = rnd() % md; }
         }
         memcpy(in0, PT(LO), sizeof in0); u32 r[2] = {}; const u32 s2 = seed; int n[2];
         for (cur = 0; cur < 2; cur++) {
@@ -154,8 +173,18 @@ int main(int ac, char **av) {
                 cur ? __wrap_func_005DAAB0(0, LO + 0xF0) : func_005DAAB0(0, LO + 0xF0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             }
             else if (k == 8) {
-                if (it % 12 < 6) { cur ? __wrap_func_005DE980(LO + 0x20, LO + 0x40) : func_005DE980(LO + 0x20, LO + 0x40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); L(mn_); }
-                else cur ? __wrap_func_005DDC30(LO + 0x1000, np, LO + 0x100) : func_005DDC30(LO + 0x1000, np, LO + 0x100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+#define DO(a, x, ...) cur ? __wrap_func_##a x : func_##a(__VA_ARGS__)
+#define Z8 0, 0, 0, 0, 0, 0, 0, 0
+                const u32 S = LO + 0x20, ST = LO + 0x40, WD = LO + 0x100, P = LO + 0x2D00, Q = LO + 0x2E00;
+                switch (it / 6 % 6) {
+                case 0: DO(005DE980, (S, ST), S, ST, 0, 0, 0, 0, 0, 0, Z8); L(mn_); break;
+                case 1: DO(005DDC30, (LO + 0x1000, np, WD), LO + 0x1000, np, WD, 0, 0, 0, 0, 0, Z8); break;
+                case 2: DO(00636540, (S, ST), S, ST, 0, 0, 0, 0, 0, 0, Z8); break;
+                case 3: DO(005838C0, (P, Q), P, Q, 0, 0, 0, 0, 0, 0, Z8); break;
+                case 4: DO(00583840, (LO + 0x3400, LO + 0x2F00, np), LO + 0x3400, LO + 0x2F00, np, 0, 0, 0, 0, 0, Z8);
+                        DO(00583770, (LO + 0x3400, LO + 0x2F00, np, LO + 0x90), LO + 0x3400, LO + 0x2F00, np, LO + 0x90, 0, 0, 0, 0, Z8); break;
+                case 5: L(DO(00592E30, (LO + 0x2C00, 5, 6, 7), LO + 0x2C00, 5, 6, 7, 0, 0, 0, 0, Z8)); break;
+                }
             }
             else if (k == 7) {
 #define BOTH(f, ...) (cur ? __wrap_func_##f(__VA_ARGS__) : func_##f(__VA_ARGS__))
