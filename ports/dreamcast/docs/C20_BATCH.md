@@ -59,6 +59,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 6dc3ce4f5 | hw-pose 0f08626ff: bone lookup 0x260250 tries the last node first (read by ac11) | up to -0.1 at night (estimate) | game, ms; host 0 different |
 | 1ff1dfec3 | hw-pose 22c974a21: 0x5447E0 only controls with a weight (read by ac11) | -0.03 at night (estimate) | game, ms; host 0 different |
 | bb07f7714 | hw-pose d8002cfee: hw-hot2's natives of 0x542890 / 0x545270 deleted, dc_hkpose.c wraps both | 0 | that both wraps resolve in the full link |
+| 08ca4fbfc | hw-sys3 62d640560: build_state, dirty as a bit mask, another texture only looks at the texture (read by ac11) | -0.2 to -0.3 DR / EGB (estimate) | five new controls, link, any disc; failure would be a wrong or stale state |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
