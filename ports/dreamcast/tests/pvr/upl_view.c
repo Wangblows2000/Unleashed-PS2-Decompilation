@@ -6,6 +6,8 @@
  *     grep -v '^#define \(UPL_MAX\|VIEW_MAX\|RS_N\|ZMIN\) \|^_Static_assert(sizeof(upl_t)' > build-rh/upl_view_tex.inc
  *   sed -n '/^static void gif_layout/,/^}/p' src/pvr/gs_pvr.c > build-rh/upl_view_gif.inc
  *   cc -O2 -w -no-pie -fno-strict-aliasing -Ibuild-rh -Isrc/pvr -Isrc/platform tests/pvr/upl_view.c -o build-rh/upl_view && build-rh/upl_view [seed] [ops]
+ * Planted faults it must catch: tex_view without nz, without khi, without the DT test, with a note for a banded view or for a CLUT outside the set;
+ * view_get_new without klo = 0.
  * Exit 0: all as expected. Run it also with -DCALM=1, -DVIEW_MAX=32 and 64 (view table full), -DGS_PVR_RUN_CHECK=1 (the self-check of
  * gs_pvr_runchk.h must agree with the oracle). */
 #define _GNU_SOURCE
@@ -113,7 +115,10 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t q){
 #define NA 90
 #endif
 enum { K_T8B, K_PAL8, K_T4P, K_T4B, K_CT32, K_BAND, K_T8NC, K_N };
-typedef struct { int kind,ntr,id; uint8_t *leaf; uint32_t off[2],nl[2],rrw[2],rrh[2],psm[2],blocks[2]; uint8_t psmt,tw,th; pvtx_rec_t T; uint32_t clutid; uint8_t data[4096+64]; uint32_t cl[256]; uint32_t cn; uint32_t *pkt[8]; int pd[8][2]; uint8_t built,other; } asset;   /* other: packets whose 2nd transfer reads other bytes (no texture) */
+typedef struct { int kind,ntr,id; uint8_t *leaf; uint32_t off[2],nl[2],rrw[2],rrh[2],psm[2],blocks[2]; uint8_t psmt,tw,th; pvtx_rec_t T; uint32_t clutid; uint8_t data[4096+64]; uint32_t cl[256]; uint32_t cn; uint32_t *pkt[8]; int pd[8][2]; uint8_t built,other; } asset;
+/* a banded texture of an odd id: its two halves in a packet each (the second at word 36), so its set holds the first half only */
+#define SPLIT(X) ((X)->kind==K_BAND&&(X)->id&1)
+/* other: packets whose 2nd transfer reads other bytes (no texture) */
 static asset A[NA]; static uint8_t *lo;
 static uint32_t rng; static uint32_t rnd(uint32_t n){ rng^=rng<<13; rng^=rng>>17; rng^=rng<<5; return rng%n; }
 static void mk(int a,int id){   /* content by id: equal ids = equal records in different leaves */
@@ -149,8 +154,8 @@ static int m_at(uint32_t b){ for(int i=0;i<nm;i++) if(M[i].b0<=b&&b<M[i].b1) ret
 #else
 #define MARK(w) 0
 #endif
-static void build(asset *X,int a,int p){ uint32_t *w=X->pkt[p]; const uint32_t mark=MARK(w); int xp=(a+p)&1;
-  for(int i=0;i<X->ntr;i++){ uint32_t x=xp&&!i; memset(w,0,32*4); if(!i) w[1]=mark; w[0]=0x10000005+x; w[3]=0x51000005+x; w[4]=3+x; w[5]=0x10000000; w[6]=0xE; w[9]=X->pd[p][i]|1u<<16|(uint32_t)X->psm[i]<<24; w[10]=0x50; uint32_t *z=w+12; if(x){ z[2]=0x51; z+=4; } z[0]=X->rrw[i]; z[1]=X->rrh[i]; z[2]=0x52; z[6]=0x53; z[8]=X->nl[i]|0x8000; z[9]=0x08000000; z[12]=0x30000000|X->nl[i]; z[13]=(uint32_t)(uintptr_t)(X->leaf+(i&&X->other>>p&1?8192:X->off[i])); z[15]=0x51000000|X->nl[i]; w=z+16; }
+static void build(asset *X,int a,int p){ uint32_t *w=X->pkt[p]; const uint32_t mark=MARK(w), mark2=MARK(w+36); (void)mark2; int xp=(a+p)&1;
+  for(int i=0;i<X->ntr;i++){ uint32_t x=xp&&!i; memset(w,0,32*4); if(!i||SPLIT(X)) w[1]=i?mark2:mark; w[0]=0x10000005+x; w[3]=0x51000005+x; w[4]=3+x; w[5]=0x10000000; w[6]=0xE; w[9]=X->pd[p][i]|1u<<16|(uint32_t)X->psm[i]<<24; w[10]=0x50; uint32_t *z=w+12; if(x){ z[2]=0x51; z+=4; } z[0]=X->rrw[i]; z[1]=X->rrh[i]; z[2]=0x52; z[6]=0x53; z[8]=X->nl[i]|0x8000; z[9]=0x08000000; z[12]=0x30000000|X->nl[i]; z[13]=(uint32_t)(uintptr_t)(X->leaf+(i&&X->other>>p&1?8192:X->off[i])); z[15]=0x51000000|X->nl[i]; w=z+16; if(!i&&SPLIT(X)){ w[0]=0x60000000; w[1]=w[2]=w[3]=0; w=X->pkt[p]+36; } }
   w[0]=0x60000000;w[1]=w[2]=w[3]=0; X->built|=1<<p; }
 /* what the game does to packets: written when the asset's list is made, over memory freed (another list's) or its own, then only
  * their destination addresses are patched (func_00539180: no notice) */
@@ -161,11 +166,12 @@ static void lists(int a){ int b=rnd(NA); asset*X=&A[a],*Y=&A[b];
 /* a packet written again in place where a known one is not read: another source for its second transfer */
 static void reword(int a,int p){ asset*X=&A[a]; if(X->ntr==2&&X->built>>p&1){ X->other^=1<<p; build(X,a,p); } }
 static void patch(int a,int p){ asset*X=&A[a]; int d=0x1000+(int)rnd(10)*24+(int)rnd(9)-X->pd[p][0]; uint32_t*q=X->pkt[p]; if(!(X->built>>p&1)||(X->ntr==2&&(X->pd[p][1]+d<0x1000||X->pd[p][1]+d>0x1100))) return;
-  for(int i=0;i<X->ntr;i++){ X->pd[p][i]+=d; q[9]+=d; q+=28+((q[0]&2)<<1); } }
+  for(int i=0;i<X->ntr;i++){ X->pd[p][i]+=d; q[9]+=d; q=SPLIT(X)?X->pkt[p]+36:q+28+((q[0]&2)<<1); } }
 static void packet(int a,int p){ asset*X=&A[a]; if(!(X->built>>p&1)) build(X,a,p);
-  uint32_t *q=X->pkt[p]; int xp=(a+p)&1; npk_++;
+  const int xp=(a+p)&1, np=SPLIT(X)?2:1;
+  for(int h=0;h<np;h++){ uint32_t *q=X->pkt[p]+36*h; npk_++;
   uint32_t n=rnd(12)?gs_pvr_upl_run(q):0; nrun+=n!=0;
-  if(!n) for(int i=0;i<X->ntr;i++){ uint32_t x=xp&&!i; dc_gs_gif_stream((uint64_t*)(q+4),5+x); q+=24+4*x; dc_gs_gif_stream((uint64_t*)(uintptr_t)q[1],X->nl[i]); q+=4; }
+  if(!n) for(int i=h;i<(np==2?h+1:X->ntr);i++){ uint32_t x=xp&&!i; dc_gs_gif_stream((uint64_t*)(q+4),5+x); q+=24+4*x; dc_gs_gif_stream((uint64_t*)(uintptr_t)q[1],X->nl[i]); q+=4; } }
   for(int i=0;i<X->ntr;i++){ uint32_t b=X->pd[p][i]; if(dt_on&&b<dt_at+40&&dt_at<b+X->blocks[i]) dt_on=0; m_cut(b,b+X->blocks[i],0); M[nm].b0=b;M[nm].b1=b+X->blocks[i];M[nm].a=a;M[nm].k=i;M[nm].snap=*X;if(i&&X->other>>p&1)M[nm].snap.kind=K_T8NC;nm++; } }
 static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp,unsigned csa){
   view_t *V; unsigned cpsm=0; ndraw++; int unit=-3; uint32_t vf0=S.vram_fail, vs0=S.vram_short;
@@ -182,6 +188,7 @@ static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp
   if(V&&!X){ wrong("drawn, nothing expected",tbp0); return; }
   if(!V&&X){ nmiss++; if(unit!=-1&&S.vram_fail==vf0&&S.vram_short==vs0&&view_live<VIEW_MAX) wrong("not drawn",tbp0); return; }   /* else: a table or VRAM full of this frame's */
   if(!V){ nneg++; return; }
+  if(V->baked&&(V->csa!=csa||V->cseq!=upl[us_start(cbp)].seq)) wrong("bound to another CLUT upload",tbp0);
   if(memcmp((uint8_t*)V->vram+V->toff,X->data,X->T.size)) wrong("texels",tbp0);
   if(V->w!=1u<<tw||V->h!=1u<<th||V->amin!=(X->T.flags>>6)||V->nsu||V->nsv) wrong("view size / amin",tbp0);
   int wp=X->kind==K_PAL8?8:X->kind==K_T4P?4:0; if(V->pal!=wp){ wrong("palette kind",tbp0); return; }
@@ -202,7 +209,8 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
   static uint32_t pb_[NA][8][80] __attribute__((aligned(16))); for(int i=0;i<VIEW_MAX;i++) views[i].upl=-1;
   for(int a=0;a<NA;a++){ A[a].leaf=lo+a*16384; for(int i=0;i<8192;i++) A[a].leaf[8192+i]=(uint8_t)(i*7+(i>>8)*31+a*13+0x55); mk(a,1+rnd(ids)); for(int p=0;p<8;p++) A[a].pkt[p]=pb_[a][p]; }
   uint32_t base[32]; for(int i=0;i<32;i++) base[i]=0x1000+i*24;
-  #define SETP(a) for(int p=0;p<8;p++){ asset*X=&A[a]; uint32_t b=base[rnd(nbase)]+(rnd(6)?0:rnd(9)); X->pd[p][0]=b; X->pd[p][1]=X->kind==K_BAND||rnd(2)?b+X->blocks[0]:base[rnd(nbase)]+12; if(X->pd[p][1]<X->pd[p][0]+(int)X->blocks[0]&&X->pd[p][0]<X->pd[p][1]+(int)X->blocks[1]) X->pd[p][1]=b+X->blocks[0]; }
+  #define SETP(a) for(int p=0;p<8;p++){ asset*X=&A[a]; uint32_t b=base[rnd(nbase)]+(rnd(6)?0:rnd(9)); X->pd[p][0]=b; X->pd[p][1]=X->kind==K_BAND||rnd(2)?b+X->blocks[0]:base[rnd(nbase)]+12; if(X->pd[p][1]<X->pd[p][0]+(int)X->blocks[0]&&X->pd[p][0]<X->pd[p][1]+(int)X->blocks[1]) X->pd[p][1]=b+X->blocks[0]; \
+    if(X->ntr==2&&X->kind!=K_BAND&&rnd(4)){ X->pd[p][1]=b; X->pd[p][0]=b+X->blocks[1]+(rnd(3)?0:rnd(9)); } }   /* the game's layout: the texture below its CLUT */
   for(int a=0;a<NA;a++) SETP(a)
   int win=0; static dc_tex dt={(void*)64,3u<<27,512,256,0,0}; int bound=0;
   for(long o=0;o<ops;o++){ uint32_t w=rnd(100);
@@ -212,9 +220,12 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
     else if(w<93) { dc_dma_chain_serial++; if(rnd(3)) patch(rnd(NA),rnd(8)); else reword((win+rnd(24))%NA,rnd(2)); }
     else if(w<97) { dc_dma_chain_serial++; if(CALM&&rnd(8)) continue; flip(); if(!rnd(6)) win=rnd(NA); }
     else if(w==97){ dc_dma_chain_serial++; if(CALM&&rnd(4)) continue; int same=rnd(2), a=same?(win+rnd(24))%NA:rnd(NA); const asset O=A[a];   /* leaf freed, another loaded there */
-      int t=0; do mk(a,1+rnd(ids)); while(same&&t++<200&&(A[a].id==O.id||A[a].kind!=O.kind||A[a].ntr!=O.ntr||memcmp(A[a].rrw,O.rrw,sizeof O.rrw)||memcmp(A[a].rrh,O.rrh,sizeof O.rrh)||memcmp(A[a].off,O.off,sizeof O.off)));
+      int t=0; do mk(a,1+rnd(ids)); while(same&&t++<200&&(A[a].id==O.id||A[a].kind!=O.kind||A[a].ntr!=O.ntr||SPLIT(&A[a])!=SPLIT(&O)||memcmp(A[a].rrw,O.rrw,sizeof O.rrw)||memcmp(A[a].rrh,O.rrh,sizeof O.rrh)||memcmp(A[a].off,O.off,sizeof O.off)));
       if(!same||t>200) { SETP(a) lists(a); } }                                                 /* of the same shape: its packets fit the new one */
-    else if(w==98){ uint32_t b0=base[rnd(nbase)]+rnd(8),b1=b0+1+rnd(20); int no=0; for(int k=us_lt(b0),e=us_lt(b1);k<e;k++) no=us_put(uo,no,us[k]); for(int k=0;k<no;k++) if(ub[uo[k]].set) upl_sleep(uo[k]); else upl_release(uo[k]); CM(cm_cut(b0,b1)); m_cut(b0,b1,1); }
+    else if(w==98){ uint32_t b0=base[rnd(nbase)]+rnd(8),b1=b0+1+rnd(20); int no=0, bm=-1; asset B; uint32_t bt=0;
+      for(int m=0;m<nm;m++) if(M[m].k==1&&M[m].snap.kind==K_BAND&&rnd(2)) bm=m;               /* the second band of a texture just drawn goes */
+      if(bm>=0){ B=M[bm].snap; b0=M[bm].b0; b1=b0+1; bt=b0-B.blocks[0]; draw(bt,0,B.tw,B.th,bt,0); }
+      for(int k=us_lt(b0),e=us_lt(b1);k<e;k++) no=us_put(uo,no,us[k]); for(int k=0;k<no;k++) if(ub[uo[k]].set) upl_sleep(uo[k]); else upl_release(uo[k]); CM(cm_cut(b0,b1)); m_cut(b0,b1,1); if(bm>=0) draw(bt,0,B.tw,B.th,bt,0); }
     else { if(bound){ dc_gs_pvr_unbind(bound); bound=dt_on=0; } else if(!rnd(3)){ bound=0x1000+24*rnd(nbase); if(dc_gs_pvr_bind_dt(bound,40,&dt)) bound=0;
            else { dt_at=bound; dt_on=1; int m=m_at(bound); asset*X=m>=0?&M[m].snap:NULL; draw(bound,X&&X->psmt!=0x13?X->psmt:0,X?X->tw:9,X?X->th:9,bound,0); } } if(rnd(3)==0){ tg0=0x1000+rnd(200); tg1=tg0+rnd(30);} else tg0=tg1=0; }
     if(!(o&15)) inv(); }

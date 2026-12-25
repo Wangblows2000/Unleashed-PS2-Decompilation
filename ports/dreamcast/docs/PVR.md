@@ -170,7 +170,7 @@ pack. Residency, identity, disc and RAM follow from that.
     transfer sent another way needs them (`rl_sync`: a write of BITBLTBUF / TRXPOS / TRXREG / TRXDIR, image data, the set's end). The GIF
     parser's tag layout is not touched: the packet's tags are complete.
   - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`; slot, records, CLUT copy, VRAM and views stay
-    as they are. The packet's return wakes it (`rs_wake`): one place in `us[]` for the whole set, the state byte of each upload, nothing else
+    as they are. The packet's return wakes it (`rs_wake`: a texture and its CLUT over uploads of sets, every wake of the traces; `rs_wake_gen` the rest): one place in `us[]` for the whole set, the state byte of each upload, nothing else
     (hw-upload3 2026-12-23); over set members only, i.e. nearly always, in one piece of code (hw-upl). What a swap asks of a slot (block range, set, live or asleep) is one 8-byte
     record, `ub[]`; the words every packet and draw touch lie together (`PVR_HOT`). VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
     GS addresses: a set asleep as a whole is moved to the address the packet names (`rs_move`).
