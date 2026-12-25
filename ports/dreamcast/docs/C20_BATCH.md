@@ -99,6 +99,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | d205eda35 | hw-sys3 47e04cea4: hang report skips the grown genwait_wait wrapper (read by ac11) | 0 | link, run |
 | 2c597e28f | hw-sys3 2b500cccd: palettes, fog colour and clip value written only at a render's start (read by a666) | about 0; may matter for the console hang, unknown | link, emulator, console, the palette queue; wrong colours or fog: this one |
 | b0b11cec0 | hw-hud2 69c6a352e + 44253b221: near_batch / spill copy rows in one MOVCA.L loop (read by a666) | -0.05 (estimate) | link, game, ms, near_eq break |
+| 3e9145ea5 | hw-tex2 3da19702d: a pool full of waiting entries no longer cuts a scene, strm_shut (read by a666; ta_pack.sh PASS) | about 0, picture fix for 0x4E and bosses | link, emulator, console; something missing behind a hole of a late leaf: known cost |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
