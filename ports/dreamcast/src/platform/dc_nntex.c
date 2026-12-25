@@ -21,7 +21,8 @@
 #define NX_P    0x00873D40u
 #define NX_D24  0x00873D24u
 
-void *mips_resolve_w(uint32_t, uint32_t, uint32_t, uint32_t);
+typedef struct { volatile uint32_t key; void *volatile fn; } nx_ic_t;   /* = mips2c's dc_ic_t */
+void *dc_ic_miss_w(nx_ic_t *ic, uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3);   /* gamelink wide_ind.c */
 uint32_t func_00537D40(uint32_t g, uint32_t vu, uint32_t s, uint32_t n);
 typedef uint32_t (*nx_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                           float, float, float, float, float, float, float, float);
@@ -46,8 +47,11 @@ static __attribute__((noinline)) uint32_t nx_tex(uint32_t p, uint32_t b) {   /* 
     else {
         const uint32_t cb = NX_W(0x00873D48u);
         if (cb && NX_W(0x0089C964u) != id) {
+            static nx_ic_t ic;   /* the callback rarely changes */
+            const uint32_t k1 = ic.key; void *g = ic.fn; const uint32_t k2 = ic.key;
+            if (__builtin_expect(k1 != cb || k2 != cb, 0)) g = dc_ic_miss_w(&ic, cb, 0, 0, 0);
             slot[0] = e;
-            const uint32_t v = ((nx_fn)mips_resolve_w(cb, 0, 0, 0))((uint32_t)(uintptr_t)slot, 1, 0, 0, 0, 0, 0, 0,
+            const uint32_t v = ((nx_fn)g)((uint32_t)(uintptr_t)slot, 1, 0, 0, 0, 0, 0, 0,
                                                                    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             if ((int32_t)v < 0) return v;
             e = *(volatile uint32_t *)slot;
