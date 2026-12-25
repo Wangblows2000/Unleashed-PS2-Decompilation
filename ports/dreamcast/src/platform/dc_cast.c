@@ -11,6 +11,7 @@
  * Float ops in the translation's order (-ffp-contract=off for this object). */
 #include <stdint.h>
 #include <string.h>
+#include <math.h>
 
 void *mips_resolve(uint32_t);
 void mips_trap_insn(const char *, const char *);
@@ -197,4 +198,55 @@ uint32_t __wrap_func_0058E520(uint32_t mesh, uint32_t i, uint32_t out) {
         o += 4;
     }
     return out;
+}
+
+/* 0x54A410 / 0x54A4D0: enter / leave of the world's lock (one thread: its number is always 1): +0 owner (-15 free, -47 no
+ * lock), +4 depth, +6 a bit for each entry */
+uint32_t __wrap_func_0054A410(uint32_t l) {
+    int32_t *o = (int32_t *)(uintptr_t)l;
+    int16_t *h = (int16_t *)(uintptr_t)l;
+    if (*o == -47) return 0;
+    h[3] = (int16_t)(h[3] << 1 | 1);
+    h[2]++;
+    if (*o == -15) *o = 1;
+    return 1;
+}
+uint32_t __wrap_func_0054A4D0(uint32_t l) {
+    int32_t *o = (int32_t *)(uintptr_t)l;
+    int16_t *h = (int16_t *)(uintptr_t)l;
+    if (*o == -47) return 0;
+    h[3] = (int16_t)((uint16_t)h[3] >> 1);
+    if (!--h[2]) *o = -15;
+    return 0;
+}
+/* 0x59AF10 (capsule, codes, n, out): the points of the capsule's surface that 0x59AC20 numbered: bits 0-3 the step on the
+ * quarter circle, 4 which axis leads, 5 / 6 the signs, 7 the end; the number in the fourth word */
+uint32_t __wrap_func_0059AF10(uint32_t s_, uint32_t codes, uint32_t n_, uint32_t out) {
+    const float *s = PF(s_);
+    const uint16_t *c_ = (const uint16_t *)(uintptr_t)codes;
+    float *o = (float *)(uintptr_t)out;
+    for (int32_t n = (int32_t)n_ - 1; n >= 0; n--, o += 4) {
+        const uint32_t c = *c_++;
+        float u = ((float)(int32_t)(c & 15) + 0.5f) * PF(0x00772350u)[0], v = sqrtf(fabsf(1.0f - u * u));
+        if (!(c & 0x10)) { const float w = u; u = v; v = w; }
+        if (!(c & 0x40)) u = -u;
+        if (!(c & 0x20)) v = -v;
+        const float *e = s + (c & 0x80 ? 8 : 12), r = s[5];
+        for (int i = 0; i < 3; i++) o[i] = e[i] + (v * s[16 + i] + u * s[20 + i]) * r;
+        ((kc_w *)o)[3] = c;
+    }
+    return 0;
+}
+/* 0x595A50 (capsule, matrix, box, tolerance): the box around a capsule */
+uint32_t __wrap_func_00595A50(uint32_t s_, uint32_t m_, uint32_t box, float tol) {
+    const float *p = PF(s_ + 0x20), *m = PF(m_), r = tol + PF(s_)[4];
+    const float ax = p[0], ay = p[1], az = p[2], bx = p[4], by = p[5], bz = p[6];
+    float *o = (float *)(uintptr_t)box;
+    for (int i = 0; i < 3; i++, m++, o++) {
+        const float t = m[12], a = t + ((ax * m[0] + ay * m[4]) + az * m[8]), b = t + ((bx * m[0] + by * m[4]) + bz * m[8]);
+        o[0] = (a < b ? a : b) - r;
+        o[4] = (a <= b ? b : a) + r;
+    }
+    o[0] = 0.0f - r; o[4] = 0.0f + r;
+    return 0;
 }
