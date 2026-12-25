@@ -4714,15 +4714,16 @@ static int opb_ok(int si) {
  * must run after the last entry went into the pool. */
 static int strm_ends;                    /* strm_end for a further pass (pass_next): it has raised the lists itself */
 static int strm_cut;                     /* the scene ends for want of room in the vertex buffer (pool_short) */
-static uint32_t strm_in, strm_last[2];   /* entries of the streamed scene so far, before packing; of the last two */
+static uint32_t strm_in, strm_last[2];   /* entries of the streamed scene so far, before packing; of the last two of more than a pool (0: none; ~0: cut for want of room) */
 #define STRM_SMALL 16u
 extern uint32_t dc_game_stage(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
 static uint32_t strm_small, strm_stg;    /* small scenes in a row; the last one's stage */
 static uint32_t strm_pk, rd_n, rd_b;     /* bytes an entry is reckoned at over VB_PACKED; entries read in the scene, what they store */
 #define POOL_VRAM (TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM)   /* a full pool by the bound */
-/* Bytes to keep for the entries that follow in the scene: by the larger of the last two scenes, a sixteenth more; a full pool by
+/* Bytes to keep for the entries that follow in the scene: by the larger of the last two scenes of more than a pool, a sixteenth more; a full pool by
  * the bound at least, for that is what strm_lim allows the lists that wait: with less the pool shrinks, and they fill it. A
- * small target's scene (a hundred entries) says nothing about the next: all of the buffer. A scene cut for want of room does
+ * smaller scene (a small target's, a part of a picture) says nothing about the next and does not count: with "all of the buffer" for it every entry of the
+ * next ones was read, 1.9 ms an update in Dragon Road, 200 KiB or so into a buffer of 1,027. None known: half the buffer. A scene cut for want of room does
  * not tell the size of the whole either (its parts would pass for small scenes, sent unread, and the next frame is cut again):
  * all of the buffer too (strm_close: ~0), so a frame that fits when all of it is read is not cut twice. Where VB_PACKED is
  * too little for a stage's entries, the next was cut again once two whole scenes had passed, every few pictures (the battle of 0x4E paused:
@@ -4731,7 +4732,8 @@ static uint32_t strm_pk, rd_n, rd_b;     /* bytes an entry is reckoned at over V
  * a small one). */
 static uint32_t strm_rest(void) {
     uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
-    if (m <= TA_POOL_ENTRIES || m == ~0u) return VB_ROOM;
+    if (m == ~0u) return VB_ROOM;
+    if (!m) return VB_ROOM / 2;
     m += m / 16;
     m = m > strm_in ? (m - strm_in) * (VB_PACKED + strm_pk) : 0;
     return m > POOL_VRAM ? m : POOL_VRAM;
@@ -4963,10 +4965,11 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
 #ifndef DC_NOSTATS
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif
-    strm_done = 0; rs_n = 0; rs_z = 1.0f; strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in;
+    strm_done = 0; rs_n = 0; rs_z = 1.0f; 
+    if (strm_cut || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in; }
     const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
-    strm_small = strm_last[1] != ~0u && strm_last[0] <= VB_ROOM / TA_ENTRY_VRAM / 2 ? strm_small + 1 : 0;   /* (not the rest of a cut one) */
-    if (stg != strm_stg || strm_small >= STRM_SMALL) strm_pk = 0;
+    strm_small = !strm_cut && strm_in <= VB_ROOM / TA_ENTRY_VRAM / 2 ? strm_small + 1 : 0;
+    if (stg != strm_stg || strm_small >= STRM_SMALL) { strm_pk = 0; for (int i = 0; i < 2 && !strm_cut; i++) if (strm_last[i] == ~0u) strm_last[i] = 0; }   /* (a cut long ago) */
     strm_stg = stg;
     strm_cut = 0;
     ta_strm_vram = strm_vram;
