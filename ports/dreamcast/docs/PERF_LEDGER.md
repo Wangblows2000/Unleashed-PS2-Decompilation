@@ -1053,8 +1053,10 @@ goes back to an older commit keeps the newer objects (the source comes back with
   write-back 6 cycles assumed), waiting a strip vertex by the part's size: 48: 20.0, 64: 20.4, 96: 21.7, 128: 23.0, 192: 25.4, 256: 27.0; different vertices 0.55, 0.51, 0.47, 0.45, 0.43, 0.42 a strip vertex.
   128: near the best, few parts. Converter at 128: 63 packets, 28,303 strip vertices, every one as in the original packet.
 - The bench's 672 cycles an entry are mostly rigid meshes and translated programs; the skinned functions are 114 of them. A gain of 5 % of the whole (34) would be 30 % of the skinned part.
-  The count for the morning (build-vu1/keep-sk/morning.sh) is over the same meshes in both formats.
-- m60 (trace m60_t18, 150 updates, ms x 1.22): skinning 4.4 of the group's 13.0 ms (dc_skin_p 1.51, dc_skin_n 1.19, skin_all 0.89, dc_skin_c 0.51, bones 0.21), 7 packets and 200 batches an update; the rest is poses.
+  The format stays if they need 15 % less (coordinator, 2026-12-25). The count for the morning (build-vu1/keep-sk/morning.sh) is over the same meshes in both formats.
+- m60 (trace m60_t18, 150 updates, ms x 1.22): skinning 4.4 ms (dc_skin_p 1.51, dc_skin_n 1.19, skin_all 0.89, dc_skin_c 0.51, bones 0.21), 7 packets and 200 batches an update; poses 1.3 ms
+  (Dragon Road 3.2 and 0.9, CHN 4.4 and 1.4). table-c19's 13.0 ms for m60 is another, heavier run: dc_skin_p 1.8 and dc_skin_c 2.8 times these; the two must not be subtracted.
 - Not made: far enemies' vertices worked out every second picture. The strips still have to be written every picture and the kept vertices moved with the camera; by the kernels' counts that leaves about half
-  of a far mesh's skinning, in every second picture: with 5 of m60's 7 packets far, about 0.5 to 0.8 ms today and less with the new format, not 2 to 4. It wants 24 bytes a vertex kept for each enemy
+  of a far mesh's skinning, in every second picture: with 5 of m60's 7 packets far, about 0.5 to 0.8 ms in that trace (perhaps twice that in the heavy run) and less with the new format, not 2 to 4. It wants 24 bytes a vertex kept for each enemy
   (about 50 KB for five; the low-water mark was 82 KiB) and shows as a lag of one picture. An estimate, nothing tried.
+- Looked at and left: the pose sample 0x39BAD0 (native already, dc_gamefast.c; Dragon Road 0.28 ms, 0.13 of it cache misses), the wavelet functions 0x5465C0..0x547380 (0.02 ms in m60 and CHN).
