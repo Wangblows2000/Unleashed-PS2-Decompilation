@@ -4,16 +4,16 @@
 # 0x523640 / 0x5327C0 / 0x532C40 against the originals run with the culled nodes hidden, and the skinned loops
 # 0x5233A0 / 0x52C2E0 against the originals run without the culled sets' leaf (tests/asm_c/test_meshcull.cpp).
 # Originals = tools/bin2asm.py + tools/mips2c.py of SLUS_218.46 (needs ../../orig and the rabbitizer venv, as gamelink).
-# Negative controls must FAIL.  usage (from ports/dreamcast): sh tests/asm_c/test_meshcull.sh   (KEEP=1 keeps the dir)
+# Negative controls must FAIL.  usage (from ports/dreamcast): sh tests/asm_c/test_meshcull.sh   (KEEP=1 keeps the dir; NEG=0: comparison only; TD=dir: work there)
 set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_meshcull: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_meshcull.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
+TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_meshcull.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
 $PY - $T <<'PYEOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['00523640', '005327C0', '00532C40', '00523900', '0052BEB0', '00516560', '00529070', '00532A40', '00532F30', '0052C660', '00533680', '00533220', '005233A0', '0052C2E0', '00522F20', '0052CD10']
+todo = ['005239A0', '0052CA90', '00523640', '005327C0', '00532C40', '00523900', '0052BEB0', '00516560', '00529070', '00532A40', '00532F30', '0052C660', '00533680', '00533220', '005233A0', '0052C2E0', '00522F20', '0052CD10']
 stub = {'00522D50', '00522D90', '00523300', '0052BAA0', '00536A60', '0051E640', '00523060', '0052F940', '0052CF60',
         '0052C140', '0052C090', '0052C270', '005184C0', '0067B078', '005371C0', '00523B80', '0051E810', '0051E9E0', '00536420',
         '00522E50', '00536110', '005371F0', '00537220', '00529DB0', '00529C50', '00529FC0', '0052F570', '005246B0', '0052AF30'}   # harness: recording stubs, Matrix4_Multiply, sqrtf
@@ -26,14 +26,14 @@ while todo:
     todo += re.findall(r'\b(?:jal|j)\s+func_([0-9A-F]{8})\b', src)
 PYEOF
 # build/game/argmask_eff.txt rows of the closure
-printf 'func_005160C0 2 1 0 -\nfunc_00516560 2 1 0 -\nfunc_00516C70 1 0 0 -\nfunc_00516E00 0 1 0 - k\nfunc_00518130 1 3 0 - k\nfunc_00518190 2 0 0 - k\nfunc_005181E0 1 0 0 - k\nfunc_00518230 3 0 0 - k\nfunc_005184C0 3 0 0 - k\nfunc_00523640 8 8 0 -\nfunc_00523900 2 0 0 -\nfunc_00528C40 0 0 0 -\nfunc_00529070 1 0 0 -\nfunc_0052BEB0 2 0 0 -\nfunc_005327C0 8 8 0 -\nfunc_00532C40 8 8 0 -\nfunc_0067B078 0 1 0 - k\nfunc_00532A40 8 8 0 -\nfunc_00532F30 8 8 0 -\nfunc_0052BC00 1 0 0 -\nfunc_0052C660 8 8 0 -\nfunc_00533680 8 8 0 -\nfunc_00533220 1 0 0 -\nfunc_005233A0 8 8 0 -\nfunc_0052C2E0 8 8 0 -\nfunc_00522F20 2 0 0 -\nfunc_0052CD10 2 0 0 -\nfunc_00522DF0 1 0 0 -\nfunc_00522D50 8 8 0 -\nfunc_00522D90 8 8 0 -\nfunc_00522E50 3 0 0 -\nfunc_00536110 1 0 0 -\nfunc_005371F0 0 0 0 -\nfunc_00537220 3 0 0 -\nfunc_00529DB0 1 0 0 -\nfunc_00529C50 0 4 0 -\nfunc_00529FC0 1 0 0 -\nfunc_0052F570 3 0 0 -\nfunc_0052BAA0 1 0 0 -\nfunc_00523300 1 0 0 -\n' > $T/masks.txt
+printf 'func_005160C0 2 1 0 -\nfunc_00516560 2 1 0 -\nfunc_00516C70 1 0 0 -\nfunc_00516E00 0 1 0 - k\nfunc_00518130 1 3 0 - k\nfunc_00518190 2 0 0 - k\nfunc_005181E0 1 0 0 - k\nfunc_00518230 3 0 0 - k\nfunc_005184C0 3 0 0 - k\nfunc_00523640 8 8 0 -\nfunc_00523900 2 0 0 -\nfunc_00528C40 0 0 0 -\nfunc_00529070 1 0 0 -\nfunc_0052BEB0 2 0 0 -\nfunc_005327C0 8 8 0 -\nfunc_00532C40 8 8 0 -\nfunc_0067B078 0 1 0 - k\nfunc_00532A40 8 8 0 -\nfunc_00532F30 8 8 0 -\nfunc_005239A0 8 8 0 -\nfunc_0052CA90 8 8 0 -\nfunc_0052BC00 1 0 0 -\nfunc_0052C660 8 8 0 -\nfunc_00533680 8 8 0 -\nfunc_00533220 1 0 0 -\nfunc_005233A0 8 8 0 -\nfunc_0052C2E0 8 8 0 -\nfunc_00522F20 2 0 0 -\nfunc_0052CD10 2 0 0 -\nfunc_00522DF0 1 0 0 -\nfunc_00522D50 8 8 0 -\nfunc_00522D90 8 8 0 -\nfunc_00522E50 3 0 0 -\nfunc_00536110 1 0 0 -\nfunc_005371F0 0 0 0 -\nfunc_00537220 3 0 0 -\nfunc_00529DB0 1 0 0 -\nfunc_00529C50 0 4 0 -\nfunc_00529FC0 1 0 0 -\nfunc_0052F570 3 0 0 -\nfunc_0052BAA0 1 0 0 -\nfunc_00523300 1 0 0 -\n' > $T/masks.txt
 for f in $T/a_*.cpp; do
   o=$T/m_${f##*/a_}
   MIPS2C_TRACE=0 MIPS2C_MASKS=$T/masks.txt python3 tools/mips2c.py $f $o
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-W="-Wl,--wrap=func_00523640,--wrap=func_005327C0,--wrap=func_00532C40,--wrap=func_00532A40,--wrap=func_00532F30,--wrap=func_0052C660,--wrap=func_00533680,--wrap=func_00533220,--wrap=func_005233A0,--wrap=func_0052C2E0,--wrap=func_00522D50,--wrap=func_00522D90,--wrap=func_00522F20,--wrap=func_0052CD10"
+W="-Wl,--wrap=func_00523640,--wrap=func_005327C0,--wrap=func_00532C40,--wrap=func_00532A40,--wrap=func_00532F30,--wrap=func_005239A0,--wrap=func_0052CA90,--wrap=func_0052C660,--wrap=func_00533680,--wrap=func_00533220,--wrap=func_005233A0,--wrap=func_0052C2E0,--wrap=func_00522D50,--wrap=func_00522D90,--wrap=func_00522F20,--wrap=func_0052CD10"
 CF="-O1 -w -fno-pie -fno-strict-aliasing -ffp-contract=off -Isrc/platform"
 CXX="g++ $CF -no-pie -Wl,-Ttext-segment=0x58000000 $W"
 H=""   # the harness and the originals, compiled once; each mutant only compiles dc_meshcull.c and links
@@ -57,6 +57,14 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   if $CXX -o $T/m $H $T/mut.c -lm && ! $T/m > $T/mut.out; then echo "test_meshcull: negative control ($1) FAILs as required"
   else echo "test_meshcull: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
+[ "$NEG" = 0 ] && exit 0
+neg "object draw: reset words" 's/if (o != 0x158) D_(o)/if (o != 0x15C) D_(o)/'
+neg "object draw: flag word" 's/D_(0xC0) = flags >> 1 \& 1;/D_(0xC0) = flags \& 1;/'
+neg "object draw: end words" 's/D_(0x118) = 0; D_(0x124) = 0; }/D_(0x118) = 0; }/'
+neg "kept palette matrix: another matrix" 's/if (mc_pal.mvp != m) {/if (!mc_pal.mvp) {/'
+neg "kept light matrix: another matrix" 's/(mc_pal.light != m || MC_W(D_LIGHT))/(!mc_pal.light || MC_W(D_LIGHT))/'
+neg "kept light matrix: reload" 's/(mc_pal.light != m || MC_W(D_LIGHT))/mc_pal.light != m/'
+neg "kept palette matrix: the other draw" 's/            mc_pal.mvp = 0;/            ;/'
 neg "near test without the radius" 's/if (z > r - mc_cam.zn) k |= 1u;/if (z > -mc_cam.zn) k |= 1u;/'
 neg "centre test: far plane" 's/z > c\[0\] || c\[1\] > z/z > c[0]/'
 neg "centre test: a side plane" 's/ || c\[5\] \* z > y//'

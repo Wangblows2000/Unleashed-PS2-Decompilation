@@ -52,11 +52,18 @@ searched anew -1.3 to -1.6 (Dragon Road), before the queue's own code. 2D, effec
 
 So the GS state part alone stays below 1 ms even if perfect; the parts pay only together.
 
+**State of hw-tight (2026-12-25, branch from hw-c19 2cdfc4890; WIP)**
+1. Done, unbuilt: blkpack.cc / blocks.py `--few` (the plugin compiles; three-way order checked on one small function); 11 native files at -Os. pvrtest_adc: gs_pvr.c gives the same lists as at -O2 in all 24 frames (only words 4-7 of a header differ, stack contents that the TA does not read; the test's hash leaves them out now). Not in hw-c19.
+2. Next, all on the Deck: `blocks.py --open ~/order-traces/fr/sym.elf ~/order-traces/fr/{dr,egb}` (3,293 names) -> Deck build -> `--few 0.25` with the five windows of ~/order-traces/fr (`sym.elf:PREFIX`) -> build -> blkcheck.py, names it does not prove off the list.
+3. Then one trace run of that build (Dragon Road, Egg Base), function order searched anew (`reorder.sh TAG`), one `ab.py` pair: bit-equal vertices, busy time.
+4. Expected on a console: blocks -1.1 / -0.3 ms over hw-pgo2, -Os up to -1.4 / -1.3, the new order on top. The two overlap: do not add them.
+5. Closed: hand-made cold splits, the plugin does them block by block; packing small functions without the 32-byte steps, about ten lines of ~450.
+
 **What is left of "VU1 native kernels, glue, clip"** (hw-glue, disc c18r = 4d71268cc, 150 updates each, x 1.14; c18r counts and checks: 0.43 / 0.48 ms of the program lookup are its test hash and are taken off, its other counters not)
 
 | ms an update | Egg Base | CHNn | per update |
 |---|---|---|---|
-| batches through the kernels, near plane and clip code | 0.1 | 1.0 | Egg Base next to none; CHNn 4 skinned batches (55 vertices, near plane or past the range), 10 single quads of d8dd38e2 that are no dc_particle.c packets, 1 rigid batch: ~100 of ~17,000 vertices |
+| batches through the kernels, near plane and clip code | 0.1 | 1.0 | Egg Base next to none; CHNn 4 skinned batches (55 vertices, near plane or past the range), 10 single quads of d8dd38e2 that are no dc_particle.c packets (hw-tight: through dc_quad_draw, `sd_quad`, estimate -0.4 ms there), 1 rigid batch: ~100 of ~17,000 vertices |
 | particle quads (quad_packet, dc_quad_draw) | 0.5 | 0.05 | 39 / 4 quads; through the kernels they cost Egg Base about 2.4 ms (trace rail100) |
 | glue, once a mesh or constant | 3.6 | 3.4 | ~130 meshes, 410-420 constant uploads (put_const 0.6), 98 code lines a mesh; a third (run_room, run_open, bf_flush, fb_end, close) is the room in the list |
 

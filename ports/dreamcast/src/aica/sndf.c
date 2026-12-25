@@ -51,6 +51,7 @@ int dc_sdr_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rs
         }
     }
     iop_lock();
+    iop_event();
     switch (fno & 0xFFF0u) {
     case 0x8000: r = 0; break;                                                       /* rSdInit */
     case 0x8010: aica_sd_set_param(s[1], s[2]); break;                               /* rSdSetParam */
@@ -290,9 +291,13 @@ int dc_sndf_setdma(uint32_t src, uint32_t dst, uint32_t size) {
     if (sb.armed && a < sb.ee + sb.len && sb.ee < a + size) return setdma_pack(a, dst, size);   /* never reads the EE copy */
     void *d = iop_or_heap(dst, size, 1);
     if (!d) return 0;
-    iop_lock(); vs_drop(dst, size); iop_unlock();
+    iop_lock(); iop_event(); vs_drop(dst, size); iop_unlock();
     memcpy(d, (const void *)(uintptr_t)a, size);
     iop_mark(d, size);
     bank_arm(a, size);
     return 1;
 }
+/* func_00698D90 (ld --wrap, Makefile GAME_WRAPS), the EE sound library's work once an update: it takes over the driver's status block
+ * when a copy has come since the last time (+1 = 0). A copy left out with an idle tick (iop_env.c) is made up first. */
+void __real_func_00698D90(void);
+void __wrap_func_00698D90(void) { iop_ee_poll(); __real_func_00698D90(); }

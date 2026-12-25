@@ -6,7 +6,7 @@
  * through them, {t0, anim}, and the flag word's value on entry), then writes its outputs and returns values from a per-pass generator (the same sequence
  * when the calls match); 0028C810 hands out one of two texlist objects.
  * 0028A0A0: random channel masks (override, mask, done bits; mask / table pointers null or not), track tables, the id
- * compare taken both ways, flag 0 / 1 returns. 0028C620: node words and texlist fields drawn from small sets (equal
+ * compare taken both ways (one answer a node), flag 0 / 1 returns. 0028C620: node words and texlist fields drawn from small sets (equal
  * and different values), attr+0x94 on / off. 002896A0: floats from a small set incl. +-0, ids / parents / globals
  * equal or not, track counts -1..8; the track stub also moves the words the caller re-reads after each call.
  * Compared: the node / anim / texlist memory, v0, the call logs. */
@@ -84,8 +84,7 @@ u32 func_0028B220(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3
     return prnd();
 }
 u32 func_00288DA0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
-    logc(2, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    return last_v0 = prnd() % 2 ? anim_id : anim_id + 1 + prnd() % 3;
+    return last_v0 = (anim_id * 2654435761u >> 13) & 1 ? anim_id : anim_id + 1;   /* a constant in the game: the same for a whole node, asked as often as one likes */
 }
 u32 func_00288E60(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
     logc(3, a1, a2, a3, 0, 0, 0, 0, 0, 0);

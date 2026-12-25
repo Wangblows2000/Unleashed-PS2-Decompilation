@@ -6,11 +6,11 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_matobj: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_matobj.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
+TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_matobj.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
 $PY - $T <<'EOF'
 import glob, re, subprocess, sys
-T = sys.argv[1]; seen = set()
-todo = '001FA490 001FA500 001FA2C0 001F9F50 001FA1B0 001F8A30 001F9E80 000FEE10 000FEE50 000FEE90 000FF060 000FF040 0051CD10 005184C0'.split()
+T = sys.argv[1]; seen = {'0067EB10', '0067ECC8'}   # memcpy, memset: in the test
+todo = '002DADB0 001EF2E0 001FA490 001FA500 001FA2C0 001F9F50 001FA1B0 001F8A30 001F9E80 000FEE10 000FEE50 000FEE90 000FF060 000FF040 0051CD10 005184C0'.split()
 vu = {'005182E0', '005184C0', '00520C60', '00520D60'}   # bin2asm (rabbitizer) prints VU0 ops without their dest masks
 while todo:
     a = todo.pop()
@@ -39,6 +39,11 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   if link $T/m $T/mut.c && ! $T/m > $T/mut.out; then echo "test_matobj: negative control ($1) FAILs as required"
   else echo "test_matobj: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
+[ "$NEG" = 0 ] && exit 0
+neg "transform: sign of a zero" 's/__builtin_expect(v != 0.0f, 1)/1/'
+neg "transform: scale of a row" 's/r\[k\] \* s\[j\]/r[k] * s[k]/'
+neg "area sphere" 's/<= MO_F(a + 8)/<= MO_F(a + 0xC)/'
+neg "area: flags cleared" 's/if (!hit) {/if (0) {/'
 neg "order of a product" 's/return func_005184C0(t, m, t);/return func_005184C0(t, t, m);/'
 neg "order of a turn" 's/return func_005184C0(m, m, MO_A);/return func_005184C0(m, MO_A, m);/'
 neg "zero quaternion" 's/w \* w == 0.0f/w * w == 1.0f/'

@@ -44,7 +44,6 @@ static void pool_reset(void) {
  * TA_ISP_LIMIT likewise: 128 bytes before the end of either set's vertices, so not set 0's bins nor framebuffer 0.
  * Nothing is drawn yet: only addresses change, then KOS's own code writes the tile matrices and the registers. */
 #define TA_ENTRY0 (1u << 28 | 1u << 29)   /* the empty first entry: KOS's, but pre-sorted as all others: the PVR may hang where the sort mode changes between tiles */
-uint32_t ta_multi_n;
 static uint32_t ta_multi, ta_single;                   /* tile matrix for several passes; set 0's own */
 static void ta_sets(void) {
     if (!pvr_state.valid) return;                           /* host-side tests without a PVR */
@@ -58,7 +57,7 @@ static void ta_sets(void) {
     const int o = irq_disable();
     for (int j = 0; j < PVR_OPB_COUNT; j++) a->opb_addresses[j] += opb - a->opb;
     a->opb = opb; a->vertex_size = opb - 128u; a->opb_overflow_count = TA_OPB_OVF; a->tile_matrix = tm;
-    ta_single = tm; ta_multi = opb - 128u - TA_MULTI_ROOM; ta_multi_n = 0;
+    ta_single = tm; ta_multi = opb - 128u - TA_MULTI_ROOM;
     b->vertex_size = TA_SET1_VBUF - 128u;
     pvr_state.frame_buffers[0].frame = b->vertex + TA_SET1_VBUF;
     pvr_init_tile_matrices(true);                           /* true: no autosort, as dc_gs_pvr_init_params */
@@ -68,22 +67,28 @@ static void ta_sets(void) {
     irq_restore(o);
 }
 /* On an interlaced TV mode KOS sets the vertical scaler to 0x401 (pvr_init), a 3-line filter against flicker. It works on what the PVR writes,
- * renders to a texture too: a capture blurred, and once more each time a scene went on from it. Those render at 1:1 (0x400), the
- * screen with KOS's own value. Dither (FB_W_CTRL bit 3) likewise for the screen only: each copy of a capture moved its colours one more RGB565 step;
- * without it a copy gives back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. VGA has 0x400: no write of the scaler. */
-static uint32_t scl_kos, scl_now, fbw_kos, fbw_now;
-uint32_t ta_scl_n;                                       /* writes of the scaler (tests) */
+ * renders to a texture too: a capture blurred, and once more each time a scene went on from it. All renders run at 1:1 (0x400, ta_init), not only
+ * those: Sega's bug list (CLX, no. 13, all revisions): when a render that scales down follows one that does not, its end may never be
+ * reported, unless the core is reset between them. Every picture is such a pair. VGA has 0x400 anyway.
+ * Dither (FB_W_CTRL bit 3) for the screen only: each copy of a capture moved its colours one more RGB565 step; without it a copy gives
+ * back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. */
+static uint32_t fbw_kos, fbw_now;
+uint32_t ta_pass;
+extern uint32_t ta_strm_vram;
+static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
 void __wrap_pvr_begin_queued_render(void) {
-    const uint32_t v = pvr_state.curr_to_texture ? (scl_kos & ~0xFFFFu) | 0x400u : scl_kos;
     const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
     if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
-    if (v != scl_now) { PVR_SET(PVR_SCALER_CFG, v); scl_now = v; ta_scl_n++; }
+    rnd.n++; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
+    { const uint32_t v0 = PVR_GET(PVR_TA_VERTBUF_START); rnd.v = PVR_GET(PVR_TA_VERTBUF_POS) - v0; rnd.vm = PVR_GET(PVR_TA_VERTBUF_END) - v0; }
+    rnd.o = PVR_GET(PVR_TA_OPB_POS); rnd.o0 = PVR_GET(PVR_TA_OPB_START); rnd.o1 = PVR_GET(PVR_TA_OPB_END);
     __real_pvr_begin_queued_render();
 }
 void ta_init(void) {
     ta_sets();
-    scl_kos = scl_now = PVR_GET(PVR_SCALER_CFG); fbw_kos = fbw_now = PVR_GET(PVR_FB_CFG_2);
+    PVR_SET(PVR_SCALER_CFG, (PVR_GET(PVR_SCALER_CFG) & ~0xFFFFu) | 0x400u);
+    fbw_kos = fbw_now = PVR_GET(PVR_FB_CFG_2);
     dc_dma_init();
 #ifdef __sh__
     if ((uintptr_t)ta_pool >> 29 != 4) { printf("PVR-TA: the pool is not in P1 (%p): the DMA needs memory that stays\n", (void *)ta_pool); arch_abort(); }
@@ -267,19 +272,25 @@ uint32_t ta_opb_sent(void) {
     return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
 }
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
- * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
+ * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries, coarse (a quarter of it) 96. The user clip
  * is not applied (too high there). */
-uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
+uint16_t ta_opb_tile[TA_NLISTS][TA_TILES] __attribute__((aligned(32))), ta_opb_pool[TA_NLISTS][TA_TILES] __attribute__((aligned(32)));
 uint32_t ta_opb_draw[TA_NLISTS];
 #define TA_OPB_FAR 3.0e38f
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
-    uint32_t sum = 0, qn = 0, q = 256;                               /* q: n / m, 1/256, rounded up; divided again only for another n (most chunks are full) */
+    uint32_t sum = 0, qn = 0, qm = 0, q = 256, span = TA_CHUNK;       /* q: n / m, 1/256, rounded up; divided again only for others (most chunks are full) */
+    if (run < TA_OPB_RUN) { run *= 4; span *= 4; }                   /* the coarse scan: the same runs, one in four chunks */
     while (s < e) {
-        uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
+        uint32_t n = span - (s & (span - 1));
         if (n > e - s) n = e - s;
-        const uint32_t m = n < run ? n : run;
-        const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
-        if (m == n) q = 256, qn = 0; else if (n != qn) { qn = n; q = (256u * n + m - 1) / m; }
+        uint32_t m = n < run ? n : run, at = s + (n - m) / 2;
+        const uint32_t c = (at | (TA_CHUNK - 1)) + 1;                /* a run lies in one chunk: at its edge the larger side */
+        if (__builtin_expect(at + m > c, 0)) {
+            if (s + n - c >= c - s) { at = c; if (m > s + n - c) m = s + n - c; if (m > TA_CHUNK) m = TA_CHUNK; }
+            else { if (m > c - s) m = c - s; if (m > TA_CHUNK) m = TA_CHUNK; at = c - m; }
+        }
+        const uint32_t *p = ta_entry(l, at), *const pe = p + 8 * m;
+        if (m == n) q = 256, qn = 0; else if ((n ^ qn) | (m ^ qm)) { qn = n; qm = m; q = (256u * n + m - 1) / m; }
         const uint16_t k = (uint16_t)(q >> 6);                      /* quarter pointers a sampled one stands for */
         uint32_t t = 0, dv = 0, rep = 0, most = 8 * 8;   /* dv: vertices of the objects on the target; rep: of this object, the one before's last; most: words of the others */
         float ax = TA_OPB_FAR, ay = ax, bx = -ax, by = bx, vx = 0.0f, vy = 0.0f, px = 0.0f, py = 0.0f;   /* box, vertex, previous: pixels */
@@ -342,6 +353,11 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
     }
     return sum;
 }
+void ta_opb_add(int l) {                    /* ta_opb_tile += ta_opb_pool, two tiles at a time (no carry: 16,383 pointers fit a tile) */
+    typedef uint32_t __attribute__((may_alias)) u32a_t;
+    u32a_t *d = (u32a_t *)(void *)ta_opb_tile[l]; const u32a_t *p = (const u32a_t *)(const void *)ta_opb_pool[l];
+    for (uint32_t t = TA_TILES / 2u; t; t--) { const uint32_t v = *p++; if (v) *d += v; d++; }
+}
 /* A tile's list of n pointers and its end mark: the first block holds B - 1 of them and the link, every further block of
  * B words B - 1 more (chk_close counts the same way). */
 static inline uint32_t opb_tile_words(uint32_t q, uint32_t B) {
@@ -350,11 +366,13 @@ static inline uint32_t opb_tile_words(uint32_t q, uint32_t B) {
 }
 uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent) {
     uint32_t a = 0, v = 0, w = 0;
+    const uint32_t m = k > kp ? k : kp;                             /* (both 256 or more) */
     for (int l = 0; l < TA_NLISTS; l++) {
+        const uint32_t lim = ((4u * (l == TA_PT ? TA_OPB_PT : TA_OPB_OP) - 3u) * 256u + m - 1u) / m;   /* below it the first block holds the pointers of all three: no words */
         const uint16_t *const ts = ta_opb_tile[l], *const tp = ta_opb_pool[l];
         for (uint32_t t = 0; t < TA_TILES; t++) {
             const uint32_t s = ts[t], p = tp[t];
-            if (!(s | p)) continue;
+            if (s + p < lim) continue;
             const uint32_t x = (s + p) * k >> 8, y = s + (p * kp >> 8);
             if (l == TA_PT) { a += opb_tile_words(s, TA_OPB_PT); v += opb_tile_words(x, TA_OPB_PT); w += opb_tile_words(y, TA_OPB_PT); }
             else { a += opb_tile_words(s, TA_OPB_OP); v += opb_tile_words(x, TA_OPB_OP); w += opb_tile_words(y, TA_OPB_OP); }
@@ -688,16 +706,26 @@ static void send_range(int l, uint32_t s, uint32_t e, int open) {
 #include "ta_texchk.h"   /* are the textures in VRAM what was uploaded? (stats builds) */
 static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
-/* Hang report line (dc_hwwatch.c): render timeouts, the scene whose render was last awaited (render target WxH /
- * stride, or the framebuffer), its pass / the lists the TA has finished in it (bits: 1 opaque, 4 translucent, 10 punch-through),
- * TA KiB per list (opaque / punch-through / translucent) of the last frame. At most 53 characters. */
-uint32_t ta_pass;
+/* Hang report lines (dc_hwwatch.c). 1: render timeouts, the scene that is opened last (render target WxH / stride, or the framebuffer), its pass / the lists the TA has
+ * finished (bits: 1 opaque, 4 translucent, 10 punch-through); KOS's state: r render running (for good: the PVR never ended it), c its picture not shown yet,
+ * b lists in and render not started, e lists it waits for (80: TA_HOLD); S: every SB_ISTERR bit since boot; KiB of the last frame by list.
+ * 2: the render started last: number, passes, target, bytes of its vertices / their room, object pointers' end - start / their room, the estimate its streaming went by. */
+uint32_t ta_strm_vram;                       /* gs_pvr.c strm_close */
+extern uint32_t dc_holly_err __attribute__((weak));
 int dc_pvr_diag(char *b, int n) {
     int o = snprintf(b, (size_t)n, "pvr tmo%lu p%lu/%lx ", (unsigned long)g_tmo, (unsigned long)ta_pass, (unsigned long)pvr_state.lists_transferred);
     if (last_rtt) o += snprintf(b + o, (size_t)(n - o), "rtt%lux%lu/%lu", (unsigned long)lw, (unsigned long)lh, (unsigned long)ls);
     else o += snprintf(b + o, (size_t)(n - o), "fb");
-    return o + snprintf(b + o, (size_t)(n - o), " op%luK pt%luK tr%luK", (unsigned long)(ta_last.lbytes[0] >> 10),
-                        (unsigned long)(ta_last.lbytes[1] >> 10), (unsigned long)(ta_last.lbytes[2] >> 10));
+    if (o < n) o += snprintf(b + o, (size_t)(n - o), " r%dc%db%de%lx S%lx", pvr_state.render_busy != 0, pvr_state.render_completed != 0, pvr_state.ta_busy != 0,
+                             (unsigned long)pvr_state.lists_enabled, (unsigned long)(&dc_holly_err ? dc_holly_err : 0));
+    if (o < n) o += snprintf(b + o, (size_t)(n - o), " %lu/%lu/%luK", (unsigned long)(ta_last.lbytes[0] >> 10),
+                             (unsigned long)(ta_last.lbytes[1] >> 10), (unsigned long)(ta_last.lbytes[2] >> 10));
+    return o;
+}
+int dc_pvr_diag2(char *b, int n) {
+    const int sh = opb_sh < 0 ? 0 : opb_sh;
+    return snprintf(b, (size_t)n, "rnd%lu p%lu t%lx v%lx/%lx o%lx/%lx e%lx", (unsigned long)rnd.n, (unsigned long)rnd.pass, (unsigned long)rnd.tgt, (unsigned long)rnd.v,
+                    (unsigned long)rnd.vm, (unsigned long)((rnd.o << sh) - rnd.o0), (unsigned long)(rnd.o1 - rnd.o0), (unsigned long)rnd.est);
 }
 #include "ta_pass.h"   /* tz_pass: edits of a list before it is sent (depth ties, invisible translucent layers); ta_zkeep: depth kept over a flush */
 /* ---------------- passes (pvr_ta.h TA_PASS_MAX) ----------------
@@ -716,7 +744,8 @@ void ta_strm_begin(void) { pvr_state.lists_enabled |= TA_HOLD; }
  * long that takes, every 100 ms reported like any other wait for the PVR (render_tmo). TA_LIST_CONT leaves its positions
  * (TA_NEXT_OPB, TA_ITP_CURRENT) and writes the new bins at TA_OL_BASE; the read makes sure the writes are done before data comes
  * on the other path. Now that the TA is idle its pointer position is exact: 0, and nothing changed, if it has passed the limit
- * the next pass would have (opb_ok's bound was wrong: reported). The scene can only be closed then. */
+ * the next pass would have (opb_ok's bound was wrong: reported). The scene can only be closed then. The same for the vertices, whose limit
+ * moves down to the tile matrix for several passes (128 bytes before it: the TA may store at the limit, KOS puts the background plane at the end). */
 static uint32_t g_over;
 int ta_pass_begin(void) {
     if ((pvr_state.lists_transferred & TA_LISTS) != TA_LISTS) {
@@ -729,10 +758,13 @@ int ta_pass_begin(void) {
     }
     const uint32_t lim = pass_bins(ta_pass + 1) - TA_OPB_GAP, pos = PVR_GET(PVR_TA_OPB_POS), vpos = PVR_GET(PVR_TA_VERTBUF_POS);
     if (opb_sh >= 0 && pos << opb_sh > lim) { guard_line(++g_over, "object pointers reach the next pass's bins", pos << opb_sh, lim, ta_pass); return 0; }
+    const uint32_t vlim = ta_multi - 128u;
+    if (vpos > vlim) { guard_line(++g_over, "vertices reach the tile matrix for several passes", vpos, vlim, ta_pass); return 0; }
     bus_free("TA registers written beside its DMA");
     ta_pass++; ta_cur.passes++;
     pvr_state.lists_transferred = 0; pvr_state.lists_closed = 0;
     PVR_SET(PVR_TA_OPB_END, lim);
+    PVR_SET(PVR_TA_VERTBUF_END, vlim);
     PVR_SET(PVR_TA_OPB_START, pass_bins(ta_pass));
     PVR_SET(PVR_TA_LIST_CONT, 0x80000000u);
     (void)PVR_GET(PVR_TA_LIST_CONT);
@@ -760,11 +792,10 @@ static void multi_write(uint32_t n) {
         *v++ = 0x80000000u;
         *v++ = a->opb_addresses[PVR_LIST_PT_POLY] + b + 4u * TA_OPB_PT * t;
     }
-    ta_multi_n = n;
 }
 void ta_strm_last(void) {
     if (ta_pass) {
-        if (ta_multi_n != ta_pass + 1) multi_write(ta_pass + 1);
+        multi_write(ta_pass + 1);
         pvr_state.ta_buffers[0].tile_matrix = ta_multi;
     }
     pvr_state.lists_enabled &= ~TA_HOLD;    /* the end of the last list starts the render; all have ended (ta_pass_begin gave 0): the next PVR interrupt, a vblank at the latest */

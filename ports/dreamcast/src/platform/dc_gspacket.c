@@ -188,6 +188,40 @@ uint32_t __wrap_func_00536A60(uint32_t kind, uint32_t m) {
     for (int k = 0; k < 16; k++) GP_W(0x008A4220u + 4 * k) = w[k];
     return 0;
 }
+/* camera or projection product a * b straight into the packet of func_00536B00 (dc_meshcull.c) */
+uint32_t func_005184C0(uint32_t, uint32_t, uint32_t);   /* dc_mat4.c */
+uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
+    const uint32_t g = GP_CTX, c = gp_chan(g), v = GP_W(c + 0x2C), d = v | 0x30000000u;
+    if (__builtin_expect(v & 0xF000003Fu, 0)) {
+        const uint32_t q = gp_open(g, 1), l = q & ~15u;   /* as gp_unpack_open */
+        GP_W(l) = 0; GP_W(l + 4) = 0; GP_W(l + 8) = 0; GP_W(l + 0xC) = 0;
+        GP_W(q) = 0x01000404u; GP_W(q + 0xC) = 0x6C0401FCu;
+        GP_W(g + 0x14) = q + 16;
+        func_005184C0(l + 16, a, b);
+        return __wrap_func_00537B60(g, q + 80);
+    }
+    gp_line((volatile uint32_t *)(uintptr_t)d); gp_line((volatile uint32_t *)(uintptr_t)(d + 32));
+#ifdef __sh__   /* its second half is padding */
+    gp_line((volatile uint32_t *)(uintptr_t)(d + 64));
+#endif
+    GP_W(d) = 0x01000404u; GP_W(d + 4) = 0; GP_W(d + 8) = 0; GP_W(d + 0xC) = 0x6C0401FCu;
+    GP_W(g + 0x14) = d + 16;
+    func_005184C0(d + 16, a, b);
+    return gp_shut(g, c, v, 5 | 1 << 20);
+}
+/* func_005371C0 (GS register, 0) */
+uint32_t dc_gp_reg0(uint32_t reg) { return gp_words(GP_CTX, 0, 2, 0x8001u, 0x10000000u, 0xE, 0, 0, 0, reg, 0); }
+/* func_00523300 / func_0052BAA0 (matrix): the light matrix by the game's function of the draw kind, to VU address 0x3F8 */
+void *mips_resolve(uint32_t);
+typedef uint32_t (*gp_fn3)(uint32_t, uint32_t, uint32_t);
+static uint32_t gp_light(uint32_t fn, uint32_t m) {
+    ((gp_fn3)mips_resolve(GP_W(fn)))(0x008A4160u, 0x008A41E0u, m);
+    const uint32_t r = gp_unpack(GP_CTX, 0x3F8, 0x008A4160u, 4);
+    GP_W(0x0089C698u) = 0;
+    return r;
+}
+uint32_t __wrap_func_00523300(uint32_t m) { return gp_light(0x00872894u, m); }
+uint32_t __wrap_func_0052BAA0(uint32_t m) { return gp_light(0x00872898u, m); }
 uint32_t __wrap_func_00537EA0(uint32_t g) { return gp_words(g, 9, 1, 0x03000000u, 0x02000200u, 0x14000000u, 0, 0, 0, 0, 0); }
 uint32_t __wrap_func_005371F0(void) { return __wrap_func_00537EA0(GP_CTX); }
 uint32_t __wrap_func_00523B80(void) { return gp_words(GP_CTX, 1, 1, 0x20000000u, 0, 0, 0, 0, 0, 0, 0); }

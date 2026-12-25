@@ -79,37 +79,37 @@ static void run_chk(const rset_t *S1, const uint32_t *q, const void *ic) {
     if (ictx.blk) { memcpy(&ib[ibk], (const uint8_t *)ic + sizeof ictx, sizeof ib[0]); ictx.blk = &ib[ibk].h; }
     ck.run++;
     for (uint32_t k = 0; k < S1->n; k++) {
-        const uint32_t dbp = S1->t[k].bb & 0x3FFF, psm = (S1->t[k].bb >> 24) & 0x3F, w = S1->t[k].rr & 0xFFFF, h = S1->t[k].rr >> 16;
+        const uint32_t dbp = RS_BB(S1, k) & 0x3FFF, psm = (RS_BB(S1, k) >> 24) & 0x3F, w = S1->rr[k] & 0xFFFF, h = S1->rr[k] >> 16;
         const uint32_t bytes = (w * h * psm_bpp(psm) + 7) / 8, n1 = dbp + (bytes + 255) / 256;
         const pvn_blk_t *B = NULL; const uint8_t *ba = NULL; uint32_t i = 0, j = 0;
         ck.xfer++;
-        const int id = inl_identify(bytes, (const void *)(uintptr_t)S1->t[k].src, S1->t[k].nl * 16u, &B, &ba, &i, &j);
+        const int id = inl_identify(bytes, (const void *)(uintptr_t)RS_SRC(S1, k), S1->nl[k] * 16u, &B, &ba, &i, &j);
         lw.n = 0;
-        if (!id) { ck_bad("not identified", S1->t[k].src, dbp, k); break; }
+        if (!id) { ck_bad("not identified", RS_SRC(S1, k), dbp, k); break; }
         const pvtx_rec_t *R = (const pvtx_rec_t *)(B + 1) + i;
         const uint32_t nr = j - i > 2 ? 2 : j - i;
         cm_put(dbp, n1, R->hhi, R->hlo);
         const int u = us_start(dbp);
-        if (u < 0) { ck_bad("no upload", S1->t[k].src, dbp, k); continue; }
+        if (u < 0) { ck_bad("no upload", RS_SRC(S1, k), dbp, k); continue; }
         const upl_t *U = &upl[u];
         if (!U->inl || !U->done || ub[U - upl].b0 != dbp || U->bytes != bytes || U->rrw != w || U->rrh != h || U->psm != psm || ub[u].b1 != n1 || U->nr != nr ||
-            memcmp(U->r0, R, nr * sizeof *R) || U->id != (((uint64_t)R->hhi << 32) | R->hlo)) { ck_bad("upload", S1->t[k].src, dbp, U->nr); continue; }
+            memcmp(U->r0, R, nr * sizeof *R) || U->id != (((uint64_t)R->hhi << 32) | R->hlo)) { ck_bad("upload", RS_SRC(S1, k), dbp, U->nr); continue; }
         int tex = 0, clut = 0;
         for (uint32_t c = 0; c < nr; c++) {
             const uint8_t *d = ba + R[c].off;
             if (R[c].kind == PVTX_TEX && !tex) {
                 tex = 1;
-                if (!U->vram || U->vk != c || rec_fp(&U->r0[c], d) != U->vfp) ck_bad("fingerprint", S1->t[k].src, dbp, c);
-                else { const uint32_t e = ck_vram(U, &U->r0[c], d, !(rr++ & 15)); ck.data++; if (e) ck_bad("VRAM", S1->t[k].src, dbp, e); }
+                if (!U->vram || U->vk != c || rec_fp(&U->r0[c], d) != U->vfp) ck_bad("fingerprint", RS_SRC(S1, k), dbp, c);
+                else { const uint32_t e = ck_vram(U, &U->r0[c], d, !(rr++ & 15)); ck.data++; if (e) ck_bad("VRAM", RS_SRC(S1, k), dbp, e); }
                 int g = 0;
                 for (uint16_t x = U->vhead; x; x = views[x - 1].unext) g += views[x - 1].upl == u && views[x - 1].ghost != 1 && (views[x - 1].state != 1 || views[x - 1].vram == U->vram);
-                if (U->vhead && !g) ck_bad("views", S1->t[k].src, dbp, g);
+                if (U->vhead && !g) ck_bad("views", RS_SRC(S1, k), dbp, g);
             } else if (R[c].kind == PVTX_CLUT && !clut && R[c].fmt && R[c].fmt <= 256) {
                 uint32_t e[64], bad = 0;
                 clut = 1;
-                if (!U->cdat) { ck_bad("CLUT copy", S1->t[k].src, dbp, c); continue; }
+                if (!U->cdat) { ck_bad("CLUT copy", RS_SRC(S1, k), dbp, c); continue; }
                 for (uint32_t o = 0; o < R[c].fmt; o += 64) { const uint32_t m = R[c].fmt - o < 64 ? R[c].fmt - o : 64; lrd(e, d + o * 4, m * 4); bad |= memcmp(e, U->cdat + o, m * 4) != 0; }
-                if (bad) ck_bad("CLUT", S1->t[k].src, dbp, c);
+                if (bad) ck_bad("CLUT", RS_SRC(S1, k), dbp, c);
             }
         }
     }
