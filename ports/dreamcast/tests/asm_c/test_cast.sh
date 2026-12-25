@@ -1,6 +1,8 @@
 #!/bin/sh
-# Host check of src/platform/dc_cast.c (0x5826C0 linear cast, 0x568BE0 convex against triangle, 0x58E520 triangle of a mesh,
-# 0x55C830 cast against many children)
+# Host check of src/platform/dc_cast.c (0x5826C0 linear cast,
+# 0x54A410 / 0x54A4D0 lock, 0x59AF10 / 0x595A50 capsule points and box,
+# 0x594AF0 box of a box, 0x631CE0 / 0x592350 box queries on a tree; the walk 0x630FE0 is a stand-in,
+# 0x5D97D0 / 0x5DAAB0 the proxy's phantom)
 # against the original binary: tools/bin2asm.py + tools/mips2c.py of SLUS_218.46, with their leaf callees; the shapes, the
 # closest-point functions and the collectors are recording stand-ins (tests/asm_c/test_cast.cpp).
 # usage (from ports/dreamcast): sh tests/asm_c/test_cast.sh
@@ -10,7 +12,7 @@ PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_cast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d ${TMPDIR:-build}/test_cast.XXXXXX); trap 'rm -rf $T' EXIT
 CXX="g++ -O1 -w -fno-pie -no-pie -ffp-contract=off -fno-strict-aliasing -frounding-math -Wl,-Ttext-segment=0x58000000"
-for a in 005826C0 00568BE0 0058E520 0055C830 00620900 0054F760 0054F7E0 0054D210; do
+for a in 005826C0 0054A410 0055A1D0 0054A4D0 0059AF10 00595A50 00594AF0 00631CE0 00592350 005D97D0 005DAAB0; do
   $PY tools/bin2asm.py $a > $T/a.cpp; MIPS2C_TRACE=0 python3 tools/mips2c.py $T/a.cpp $T/m_$a.cpp
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $T/m_$a.cpp
@@ -32,9 +34,12 @@ neg "number of steps" 's/+ 4) - 1; n >= 0/+ 4) - 1; n > 0/'
 neg "end of the steps" 's/if (d <= PF(W(in + 0x68))\[0\]) break;//'
 neg "extra tolerance" 's/PF(in)\[25\]/PF(in)[24]/'
 neg "early out" 's/if (!(t <= PF(coll)\[1\])) return 0;//'
-neg "radius" 's/k = -ra/k = ra/'
-neg "one point of b" 's/else if (s.nb == 1)/else if (s.nb == 2)/'
-neg "path below the box" 's/0.0f < v ? 0.0f : v/0.0f/'
-neg "filter" 's/if (!ok) continue;//'
-neg "second vertex list" 's/c.h\[s.na\]/c.h[1]/'
+neg "side of the capsule" 's/c \& 0x80 ? 8 : 12/c \& 0x80 ? 12 : 8/'
+neg "lock's entries" 's/h\[3\] << 1 | 1/h[3] << 1/'
+neg "capsule box, upper side" 's/a <= b ? b : a/a <= b ? a : b/'
+neg "box of a box" 's/+ (fabsf(z \* m\[8\]) + r)/+ fabsf(z * m[8]) + r/'
+neg "tree's cut" 's/hi < h ? hi : h/h/'
+neg "tree's first byte" 's/== 13 ? -1/== 12 ? -1/'
+neg "body that left" 's/ev.was = i >= 0/ev.was = 1/'
+neg "pair's second body" 's/k < 8; k += 4/k < 4; k += 4/'
 echo "test_cast: PASS"
