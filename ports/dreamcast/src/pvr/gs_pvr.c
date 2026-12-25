@@ -67,6 +67,7 @@ extern uint32_t dc_zvram_release(uint32_t bytes) __attribute__((weak));      /* 
 extern uint32_t dc_zvram_release_run(uint32_t bytes) __attribute__((weak));  /* adjacent zframes: one hole for a large target */
 #define ZV_RUN_MIN (256u << 10)                                               /* = DC_ZV_RUN_MIN (src/mem/dc_zvram.h) */
 extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak));
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -80,6 +81,9 @@ extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak))
 #include "pvr_ta.h"
 #include "gs_pvr_ext.h"
 #include "dc_vu1_ta.h"
+#include "dc_strip_s.h"
+/* dc_vu1_native.c's open batch (dc_vu1.h); weak: the backend harnesses have no kernels */
+extern dc_vu1_ta_t dc_vu1n_fb_k __attribute__((weak)); extern uint32_t dc_vu1n_fb_last[12] __attribute__((weak)), dc_vu1n_fb_gen __attribute__((weak)); extern const uint32_t *dc_vu1n_fb_g __attribute__((weak)); extern uint32_t dc_vu1n_fb_pfx __attribute__((weak));
 #include "dc_gfx_policy.h"
 #include "dc_stats.h"
 /* VU1 strip batch (dc_vu1_ta.h): the kernel keeps a batch open across VU program runs, with entries behind k->d not
@@ -109,7 +113,8 @@ uint32_t gs_pvr_vu_froom;   /* dc_vu1_ta.h: ta_free_chunks() * TA_CHUNK as fuse 
 static uint32_t vu_fser;
 #define vb_gate (gs_pvr_vu_fgen & 7u)
 #define VU_FGEN(g) (gs_pvr_vu_fgen = (++vu_fser << 3) | (g))
-#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); gs_pvr_vu_fgen = 0; } while (0)
+static void vu_close(void);
+#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) vu_close(); gs_pvr_vu_fgen = 0; } while (0)
 #include "pvr_hash_bulk.h"
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
@@ -261,14 +266,20 @@ static struct {
     pvr_poly_hdr_t hdr;
     uint32_t clip[8]; int clip_en;
     float scx0, scy0, scx1, scy1;   /* scissor in PVR pixels */
-    float kx, ky, ofx, ofy, ufac, vfac, zscale, ua, ub, va, vb;
-    uint32_t zmax;                  /* largest Z the Z buffer format stores (ZBUF.PSM): the GS clamps vertex Z to it */
     uint32_t fixalpha; int use_fix, force_a, ctx;   /* ctx: register context (CTXT of PRIM, or of PRMODE) */
     uint32_t late; int late_l;     /* late_tr: header list type + 1 and list of the state while it draws in the translucent list */
     uint32_t serial;
     uint32_t avmin;                 /* alpha test moved to OP: lowest GS vertex alpha that keeps it unfailable (0: none) */
     uint32_t pt_need;               /* PT alpha test: lowest passing GS fragment alpha (fk_build's alpha table; 0: none) */
 } cur;
+/* fk: the current state's vertex conversion constants (build_state, fk_build).  kx .. mode in dc_vu1_ta_t's order (fk_copy) */
+typedef struct {
+    float kx, ky, ofx, ofy, ua, ub, va, vb, fu0, fv0, zsub, zmul, zadd;   /* ua .. vb: 0 without a texture; fu0, fv0: 0 (vu_consts) */
+    uint32_t fogmask, rgbor; const uint8_t *alut, *c8; uint32_t mode; int zok;   /* zok: depth fit (zsub, zmul = a, 1 / b) */
+    float uf, vf, zscale;
+    uint32_t zmax;                  /* largest Z the Z buffer format stores (ZBUF.PSM): the GS clamps vertex Z to it */
+} fk_t;
+static fk_t fk;
 static int dirty PVR_HOT = 1;               /* 1: draw state to rebuild; 2: only the PRIM type changed (build memo) */
 static int pt_lock;                 /* a vertex below cur.avmin: the state stays PT until a draw register changes */
 static uint32_t serial_ctr = 1;
@@ -2372,15 +2383,15 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
     tgt_geometry(T);
     geo.none = x1 <= x0 || y1 <= y0;
     cur.tgt = ti; T->dxy = xy; T->dsc = sc;
-    cur.kx = T->sx / 16.0f; cur.ky = T->sy / 16.0f;
-    cur.ofx = (float)(xy & 0xFFFF);
+    fk.kx = T->sx / 16.0f; fk.ky = T->sy / 16.0f;
+    fk.ofx = (float)(xy & 0xFFFF);
     /* Interlace field offset: the game alternates OFY by 8 (half a GS line: 1824.0 / 1824.5) every frame for the PS2's
      * interlaced output. The PVR shows each frame whole and progressive, so on screen targets that half line is a
      * 0.54-pixel vertical jitter of all geometry and textures at 30 Hz: drop the 1/16 fraction there. */
-    cur.ofy = (float)((uint32_t)((xy >> 32) & 0xFFFF) & (T->screen ? ~0xFu : ~0u));
+    fk.ofy = (float)((uint32_t)((xy >> 32) & 0xFFFF) & (T->screen ? ~0xFu : ~0u));
     const unsigned zpsm = (zb >> 24) & 0xF;
-    cur.zscale = zpsm == 0 ? 1.0f / 4294967296.0f : zpsm == 1 ? 1.0f / 16777216.0f : 1.0f / 65536.0f;
-    cur.zmax = zpsm == 0 ? 0xFFFFFFFFu : zpsm == 1 ? 0xFFFFFFu : 0xFFFFu;
+    fk.zscale = zpsm == 0 ? 1.0f / 4294967296.0f : zpsm == 1 ? 1.0f / 16777216.0f : 1.0f / 65536.0f;
+    fk.zmax = zpsm == 0 ? 0xFFFFFFFFu : zpsm == 1 ? 0xFFFFFFu : 0xFFFFu;
     /* scissor -> PVR user clip (32 px tiles, rounded outward) */
     const float kx = T->sx, ky = T->sy, pw = T->pw, ph = T->ph;
     cur.clip_en = !(x0 <= 0 && y0 <= 0 && x1 * kx >= pw - 1 && y1 * ky >= ph - 1);
@@ -2400,15 +2411,15 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
 /* a draw that samples a render target si (its latest capture), or with GK_BLOB the shadow blob in a shadow target's place; 0: not drawn */
 static __attribute__((noinline)) int tex_target(tgt_t *T, const int gk, const int si, const uint64_t t0, const uint32_t ox, const uint32_t oy, hdr_in_t *H) {
     const unsigned psm = (t0 >> 20) & 0x3F, tw = (t0 >> 26) & 15, th = (t0 >> 30) & 15;
-    cur.ufac = 1.0f / (16.0f * (1u << tw)); cur.vfac = 1.0f / (16.0f * (1u << th));
+    fk.uf = 1.0f / (16.0f * (1u << tw)); fk.vf = 1.0f / (16.0f * (1u << th));
     if (gk == GK_BLOB) {   /* shadow projection: the blob over the shadow target's extent, same geometry / UVs */
         const tgt_t *U = &tg[gfx_src];
         H->ptr = blob_get();
         if (!H->ptr) return 0;
         H->w = H->h = BLOB_N; H->fmt = PVR_TXRFMT_ARGB4444 | PVR_TXRFMT_NONTWIDDLED;
         float pw = U->pw ? U->pw : 1, ph = U->ph ? U->ph : 1;
-        cur.ua = (float)(1u << tw) * U->sx / pw; cur.ub = gfx_ox * U->sx / pw;
-        cur.va = (float)(1u << th) * U->sy / ph; cur.vb = gfx_oy * U->sy / ph;
+        fk.ua = (float)(1u << tw) * U->sx / pw; fk.ub = gfx_ox * U->sx / pw;
+        fk.va = (float)(1u << th) * U->sy / ph; fk.vb = gfx_oy * U->sy / ph;
         dc_gfx_stats.shadow_blob++;
         return 1;
     }
@@ -2430,8 +2441,8 @@ static __attribute__((noinline)) int tex_target(tgt_t *T, const int gk, const in
     TT->sampled = 1; *tgt_stampp(TT, TT->latest) = frame_no;
     if (TT->screen) cur.reads = 1u << TT->latest;
     H->ptr = *tgt_bufp(TT, TT->latest); H->w = TT->tw; H->h = TT->th; H->fmt = tgt_txfmt(TT);
-    cur.ua = (float)(1u << tw) * TT->sx / TT->tw; cur.ub = ox * TT->sx / TT->tw;
-    cur.va = (float)(1u << th) * TT->sy / TT->th; cur.vb = oy * TT->sy / TT->th;
+    fk.ua = (float)(1u << tw) * TT->sx / TT->tw; fk.ub = ox * TT->sx / TT->tw;
+    fk.va = (float)(1u << th) * TT->sy / TT->th; fk.vb = oy * TT->sy / TT->th;
     return 1;
 }
 /* alpha test NEVER with AFAIL FB_ONLY 1 / ZB_ONLY 2 / RGB_ONLY 3: the GS writes that part, this backend nothing; each state is reported (the first 8) */
@@ -2478,7 +2489,7 @@ static void build_full(void) {
     /* texture */
     hdr_in_t H;
     view_t *V = NULL; unsigned tfx = (t0 >> 35) & 3, tcc = (t0 >> 34) & 1;
-    cur.textured = 0; cur.stq = 0; cur.decal = 0; cur.ua = cur.va = 1.0f; cur.ub = cur.vb = 0.0f;
+    cur.textured = 0; cur.stq = 0; cur.decal = 0; fk.ua = fk.va = tme ? 1.0f : 0.0f; fk.ub = fk.vb = 0.0f;
     int tex_alpha = 0;
     unsigned tex_lv = 0;   /* lowest GS texel alpha level (pvrtex.h FL_AMIN): 0 unknown / some 0, 1 >= 1, 2 >= 0x80 */
     if (tme) {
@@ -2520,10 +2531,10 @@ static void build_full(void) {
              * backend), i.e. what the PVR draws and PT-tests: the promotion keeps the PT output exactly. */
             if (!V->pal && !V->dt) tex_lv = V->amin;
             H.fmt = V->dt ? (PVR_TXRFMT_RGB565 | PVR_TXRFMT_TWIDDLED) : V->pal ? V->fmt : (V->fmt | PVR_TXRFMT_TWIDDLED);
-            cur.ufac = 1.0f / (16.0f * V->w); cur.vfac = 1.0f / (16.0f * V->h);
+            fk.uf = 1.0f / (16.0f * V->w); fk.vf = 1.0f / (16.0f * V->h);
             if (V->dt && V->dus > 0.0f) {   /* UV-mapped DT binding: TEX0-normalized coordinates -> DC texture */
-                cur.ufac = 1.0f / (16.0f * (1u << tw)); cur.vfac = 1.0f / (16.0f * (1u << th));
-                cur.ua = V->dus; cur.va = V->dvs;
+                fk.uf = 1.0f / (16.0f * (1u << tw)); fk.vf = 1.0f / (16.0f * (1u << th));
+                fk.ua = V->dus; fk.va = V->dvs;
             }
         }
         cur.textured = 1; cur.stq = !fst; cur.decal = (tfx == 1);
@@ -2605,36 +2616,29 @@ static void build_full(void) {
 }
 
 /* ---------------- vertex conversion / strip emission ---------------- */
-/* fk: the current state's vertex conversion constants (fk_build) */
-typedef struct {
-    float kx, ky, ofx, ofy, ua, ub, va, vb, uf, vf, zsub, zmul, zadd;
-    uint32_t fogmask, rgbor; const uint8_t *alut; int mode, zok;   /* zok: depth fit (zsub, zmul = a, 1 / b) */
-    uint32_t zmax;                                                  /* cur.zmax: depth from min(Z, zmax) */
-} fk_t;
-static fk_t fk;
 static inline uint32_t c8(uint32_t v) { v <<= 1; return v > 255 ? 255 : v; }
 static inline float recip_q(float q);
 static void conv_vertex(pv_t *o, uint32_t X, uint32_t Y, uint32_t Z, uint32_t F) {
-    o->x = ((float)(int32_t)X - cur.ofx) * cur.kx;
-    o->y = ((float)(int32_t)Y - cur.ofy) * cur.ky;
+    o->x = ((float)(int32_t)X - fk.ofx) * fk.kx;
+    o->y = ((float)(int32_t)Y - fk.ofy) * fk.ky;
     o->u = o->v = 0;
     uint32_t r = c8(gs.r), g = c8(gs.g), b = c8(gs.b), a = fk.alut[gs.a & 255];   /* fk_build's alpha table (PT: alut_p) */
     if (cur.use_fix) a = c8(cur.fixalpha);
     if (cur.force_a) a = 255;
     /* zf: the vertex Z (fit samples), zd: the Z the GS stores and tests (clamped to the Z format); same as the fast
      * path (no unsigned convert on SH-4) */
-    const uint32_t Zd = Z > cur.zmax ? cur.zmax : Z;
+    const uint32_t Zd = Z > fk.zmax ? fk.zmax : Z;
     float zf = (float)(int32_t)(Z >> 1) * 2.0f, zd = (float)(int32_t)(Zd >> 1) * 2.0f;
     if (cur.textured && cur.stq) {
         float q = gs.q, rq = recip_q(q);
-        o->u = cur.ua * (gs.s * rq) + cur.ub; o->v = cur.va * (gs.t * rq) + cur.vb;
+        o->u = fk.ua * (gs.s * rq) + fk.ub; o->v = fk.va * (gs.t * rq) + fk.vb;
         float z = q;
         if (q == 1.0f && zc.ok) { const float zq = (zd - zc.a) * zc.inv_b; if (!(zq > 0.99f && zq < 1.01f)) z = zq; }   /* 2D */
         if (cur.ztest) zfit_sample(q, zf);
         o->z = z > ZMIN ? z : ZMIN;
     } else {
-        if (cur.textured) { o->u = cur.ua * ((float)gs.u * cur.ufac) + cur.ub; o->v = cur.va * ((float)gs.v * cur.vfac) + cur.vb; }
-        float z = zc.ok ? (zd - zc.a) * zc.inv_b : 1e-6f + zd * cur.zscale;
+        if (cur.textured) { o->u = fk.ua * ((float)gs.u * fk.uf) + fk.ub; o->v = fk.va * ((float)gs.v * fk.vf) + fk.vb; }
+        float z = zc.ok ? (zd - zc.a) * zc.inv_b : 1e-6f + zd * fk.zscale;
         o->z = z > ZMIN ? z : ZMIN;
     }
     if (cur.textured && cur.decal) { r = g = b = 255; if (((gs.tex0[cur.ctx] >> 34) & 1)) a = 255; }
@@ -3073,15 +3077,9 @@ typedef struct { uint32_t col, u, v, fog; float s, t, q, qlo, zlo, qhi, zhi; con
                  uint32_t pre, ntri; uint32_t *last, *dend; } pf_io_t;
 
 static void fk_z(void) {   /* non-STQ depth mapping: fitted (Z - a) / b, else Z * zscale + 1e-6 */
-    fk.zsub = zc.ok ? zc.a : 0.0f; fk.zmul = zc.ok ? zc.inv_b : cur.zscale; fk.zadd = zc.ok ? 0.0f : 1e-6f; fk.zok = zc.ok;
+    fk.zsub = zc.ok ? zc.a : 0.0f; fk.zmul = zc.ok ? zc.inv_b : fk.zscale; fk.zadd = zc.ok ? 0.0f : 1e-6f; fk.zok = zc.ok;
 }
-static void fk_build(void) {
-    const int tx = cur.textured;
-    fk.kx = cur.kx; fk.ky = cur.ky; fk.ofx = cur.ofx; fk.ofy = cur.ofy; fk.uf = cur.ufac; fk.vf = cur.vfac; fk.zmax = cur.zmax;
-    fk.ua = tx ? cur.ua : 0.0f; fk.ub = tx ? cur.ub : 0.0f; fk.va = tx ? cur.va : 0.0f; fk.vb = tx ? cur.vb : 0.0f;
-    fk_z();
-    fk.fogmask = cur.fge ? 0xFF000000u : 0; fk.rgbor = tx && cur.decal ? 0xFFFFFFu : 0;
-    fk.alut = c8lut;
+static __attribute__((noinline)) void fk_alut(void) {   /* another alpha table than c8lut */
     if (cur.pt_need && cur.list == TA_PT) {
         if (alut_pv != (int)cur.pt_need) {
             for (int a = 0; a < 256; a++) { const int v = a + 128 - (int)cur.pt_need; alut_p[a] = (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v); }
@@ -3089,14 +3087,21 @@ static void fk_build(void) {
         }
         fk.alut = alut_p;
     }
-    if (cur.use_fix || cur.force_a || (tx && cur.decal)) {
+    if (cur.use_fix || cur.force_a || (cur.textured && cur.decal)) {
         uint32_t k0 = fix_a(0), k1 = fix_a(255);
         if (k0 == k1) {   /* override active: alpha independent of the vertex */
             if (alut_kv != (int)k0) { memset(alut_k, (int)k0, sizeof alut_k); alut_kv = (int)k0; }
             fk.alut = alut_k;
         }
     }
-    fk.mode = tx && cur.stq ? (cur.ztest ? 2 : 1) : 0;
+}
+static void fk_build(void) {
+    const uint32_t de = cur.textured && cur.decal;
+    fk_z();
+    fk.fogmask = cur.fge ? 0xFF000000u : 0; fk.rgbor = de ? 0xFFFFFFu : 0;
+    fk.alut = fk.c8 = c8lut;
+    if (cur.pt_need | (uint32_t)cur.use_fix | (uint32_t)cur.force_a | de) fk_alut();
+    fk.mode = cur.textured && cur.stq ? (cur.ztest ? 2 : 1) : 0;
 }
 
 #define PFU __attribute__((unused))
@@ -3346,7 +3351,7 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
     if (vb.on && vb.npos) { r[4] = vb.qlo; r[5] = vb.qhi; }   /* the open batch's extremes, merged with zc */
     else if (zc.n) { r[4] = zc.qlo; r[5] = zc.qhi; }
     else { r[4] = 3.0e38f; r[5] = -3.0e38f; }
-    const float x0 = cur.ofx * (1.0f / 16.0f), y0 = cur.ofy * (1.0f / 16.0f);   /* PVR (0, 0); drawn: pw x ph */
+    const float x0 = fk.ofx * (1.0f / 16.0f), y0 = fk.ofy * (1.0f / 16.0f);   /* PVR (0, 0); drawn: pw x ph */
     r[0] = x0 - 2.0f; r[1] = x0 + (float)T->pw / T->sx + 2.0f;
     r[2] = y0 - 2.0f; r[3] = y0 + (float)T->ph / T->sy + 2.0f;
     return 1;
@@ -3357,6 +3362,15 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
 /* the word for the state as it is now (after begin's / next's own list_ready, which may have flushed the batch); none behind a depth step: vu_commit */
 #define VB_GATE_NOW(l) (dirty || gif.left || !cur.ok || rs_z != 1.0f ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u) \
                                                            | (!vb.fan && VU_STQ ? 4u : 0u))
+static inline __attribute__((always_inline)) void fk_copy(dc_vu1_ta_t *const k) {
+#if defined(__sh__)
+    const uint32_t *s = (const uint32_t *)&fk; uint32_t *d = (uint32_t *)&k->kx, n = offsetof(fk_t, zok) / 4, x;
+    __asm__ volatile("1: mov.l @%0+,%3\n\tdt %2\n\tmov.l %3,@%1\n\tbf.s 1b\n\tadd #4,%1" : "+r"(s), "+r"(d), "+r"(n), "=&r"(x) : : "memory", "t");
+#else
+    memcpy(&k->kx, &fk, offsetof(fk_t, mode)); k->mode = fk.mode;
+#endif
+}
+_Static_assert(offsetof(dc_vu1_ta_t, mode) - offsetof(dc_vu1_ta_t, kx) == offsetof(fk_t, mode) && offsetof(dc_vu1_ta_t, fogmask) - offsetof(dc_vu1_ta_t, kx) == offsetof(fk_t, fogmask) && offsetof(dc_vu1_ta_t, zsub) - offsetof(dc_vu1_ta_t, kx) == offsetof(fk_t, zsub), "fk_t");
 static __attribute__((noinline)) void vu_consts(dc_vu1_ta_t *k) {   /* the state's conversion constants */
     k->kx = fk.kx; k->ky = fk.ky; k->ofx = fk.ofx; k->ofy = fk.ofy;
     k->ua = fk.ua; k->ub = fk.ub; k->va = fk.va; k->vb = fk.vb;
@@ -3449,6 +3463,92 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     VU_FGEN(VB_GATE_NOW(l));
     return 1;
 }
+static uint32_t cur_clip(void);
+/* dc_vu1_ta.h: an ordinary strip run's state, room, drawn area; then its header and constants, straight into dc_strip.c's.  What is not usual (a list has ended, no
+ * scene, no room, a depth from Z) is 0: the calls above and below, nothing done but the state, which they find clean */
+#pragma GCC push_options
+#pragma GCC optimize("Os")
+__attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *const s, const int need) {
+    if (gif.left) return 0;
+    gs_pvr_vu_fgen = 0;
+    gs_prim(prim);
+    if (dirty) build_state();                       /* (gs_prim has ended the strip) */
+    const tgt_t *const T = &tg[cur.tgt];
+    const int seg = cur_seg, fr = (int)(ta_lim - ta_used + ta_nfree) * (int)TA_CHUNK;
+    if ((cur.ok == 0) | (strm_done | rs_n) | (seg < 0) | ((fk.mode | !cur.textured) == 0) | (fr < need + 16 + 2 * (int)TA_CHUNK) | (seg_scn[seg] != T->open)) return 0;
+    const float x = fk.ofx * (1.0f / 16.0f), y = fk.ofy * (1.0f / 16.0f);
+    float *const w = s->nw;
+    w[0] = x - 2.0f; w[1] = x + (float)T->pw / T->sx + 2.0f; w[2] = y - 2.0f; w[3] = y + (float)T->ph / T->sy + 2.0f;
+    s->qlo = 3.0e38f; s->qhi = -3.0e38f;
+    if (zc.n) { s->qlo = zc.qlo; s->qhi = zc.qhi; }
+    return fr - 2 * (int)TA_CHUNK;                  /* (the clip, the header and a full chunk behind it take two at most) */
+}
+typedef uint32_t __attribute__((may_alias)) u32a;
+static __attribute__((noinline)) void run_rare(const dc_vu1_ta_t *const k, dc_strip_s_t *const s) {   /* a turned second layer; orthographic: the depth from Z */
+    s->yu = s->xu * k->ua; s->yv = s->xv * k->va;
+    if (s->orth) { s->zs = k->zsub; s->zm = k->zmul; s->za = k->zadd; s->oq = (k->mode != 0) & (k->flat ^ 1); s->od = (s->oq ^ 1) | (uint32_t)(k->zadd == 0.0f); }
+}
+__attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
+    const int l = cur.list;
+    uint32_t *d = ta_wp[l];
+    const uint32_t cu = s->cull << PVR_TA_PM1_CULLING_SHIFT;       /* (culling: a batch and a header of its own) */
+    if (lserial[l] != cur.serial || s->cull != PVR_CULLING_SMALL) {
+        scn_t *const sn = &scn[seg_scn[cur_seg]];
+        lserial[l] = s->cull != PVR_CULLING_SMALL ? 0 : cur.serial;
+        if (cur.clip_en ? (sn->cm[l] ^ 2) | (cur_clip() ^ sn->cr[l]) : sn->cm[l] ^ 1) { clip_to(sn, l, cur.clip, cur.clip_en); d = ta_wp[l]; }
+        if (d == ta_we[l]) d = ta_grow(l);
+        const uint32_t *h = (const uint32_t *)&cur.hdr;
+        ta_movca(d, h[0]);
+        for (int i = 7; i; i--) { const uint32_t x = *++h; *++d = x; }
+        d[-6] = (d[-6] & ~(uint32_t)PVR_TA_PM1_CULLING_MASK) | cu;
+        d++; ta_wp[l] = d; ta_cnt[l]++; ta_less[l] += TA_ENTRY_VRAM;
+        if (l == TA_TR) sn->tr_seen = 1; else if (l == TA_PT) sn->pt_seen = 1;
+        if (cur.reads) { sn->reads |= (uint16_t)cur.reads; sn->self |= sn->src >= 0 && (cur.reads >> sn->src & 1); }
+    }
+    if (d == ta_we[l]) d = ta_grow(l);
+    k->d = d; k->dend = ta_we[l]; k->less = &ta_less[l];
+    { const uint32_t c = cur.hdr.cmd; k->vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4); }   /* as vu_consts */
+    fk_copy(k);
+    const uint32_t flat = !cur.textured, fog = k->fogmask, tl = k->rgbor;
+    k->flat = flat; if (zc.ok) k->mode |= flat;
+    k->nput = k->fan = k->ntri = k->pre = 0; k->last = NULL;
+    const float *f = &fk.kx, *r = s->R[0];
+    const float fx = *f++, fy = *f++, kx = 16.0f * fx, ox = -(*f++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*f++ + 0.5f) * fy;
+    float *m = s->M;
+    int j = 4;
+    do { const float w = r[12]; *m++ = r[0] * kx + ox * w; *m++ = r[4] * ky + oy * w; *m++ = r[8]; *m++ = w; r++; } while (--j);
+    const float ua = *f++, ub = *f++, va = *f++, vb_ = *f;
+    r += 12; m++;                                    /* uv; k.fb */
+    *m++ = s->fb; *m++ = *r++ * ua; *m++ = *r++ * ua + ub; *m++ = *r++ * va; *m = *r * va + vb_;
+    dc_strip_k_t *const c = &s->k;
+    const uint8_t *const at = k->alut;
+    c->cm = ~0u; c->co = tl; c->fogmask = fog; s->fn = s->fns[fog != 0]; s->at = NULL;
+    if (at != c8lut) { if (at[0] != at[255]) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)at[0] << 24; } }
+    s->od = 0; s->av = cur.avmin;
+    k->zf = s->zi = s->zf = 1.0f; s->ln = s->lo;
+    if (__builtin_expect(s->orth | (*(const u32a *)&s->xu | *(const u32a *)&s->xv), 0)) run_rare(k, s);
+    vb.on = vb.drawn = 1; vb.fan = vb.nv = vb.npos = 0;
+    vb.t0 = 0x8000u; vb.t1 = 0x300E4000u; vb.t2 = 0x412u; vb.t3 = 0;    /* dc_strip.c rt */
+    VU_FGEN(7u);
+    s->tgen = ++dc_vu1n_fb_gen;
+    dc_vu1_ta_sopen = 1;
+}
+/* The batch such a run left open ends (dc_vu1_ta.h gs_pvr_vu_end), no new depth sample in it; else dc_vu1_ta_close */
+__attribute__((noinline)) static void vu_close(void) {
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    const uint32_t *const f = dc_vu1n_fb_last;
+    if ((dc_vu1n_fb_g != f) | (k->pre != 3) | (vb.npos != 0) | (rs_n != 0) | (dc_vu1n_fb_pfx != 0)) { dc_vu1_ta_close(); return; }
+    const int l = cur.list;
+    uint32_t *const d = k->d;
+    ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5; ta_wp[l] = d;
+    dc_vu1_ta_sopen = 0; vb.on = 0; gs_pvr_vu_fgen = 0;
+    gs.s = u2f(f[0]); gs.t = u2f(f[1]); gs.q = u2f(f[2]);
+    gs.r = f[4] & 255; gs.g = f[5] & 255; gs.b = f[6] & 255; gs.a = f[7] & 255; gs.fog = f[11] >> 4 & 255;
+    const uint32_t nt = k->ntri;
+    S.verts += k->nput; S.fastv += vb.nv; S.prims += nt; frame_prims += nt;
+    vn = 3; vq_list = l; strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l];
+}
+#pragma GCC pop_options
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen = 0; vb.on = 0; }
 int gs_pvr_vu_low(const uint32_t n) { return ta_free_chunks() * TA_CHUNK < n; }
 int gs_pvr_vu_room(const uint32_t n) {   /* dc_vu1_ta.h; the state is built: as list_ready, which opens the header again */
@@ -3463,6 +3563,7 @@ void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other
     strip_end();
     *w = m; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
 }
+void gs_pvr_vu_cull_end(void) { if (dc_vu1_ta_sopen) vu_close(); if (!lserial[cur.list]) strip_end(); gs_pvr_vu_cull(PVR_CULLING_SMALL); }   /* (run_open: a strip under the culling's header is not gone on with) */
 /* dc_vu1_ta.h: two states at once */
 static uint32_t cur_clip(void) { return cur.clip_en ? 1u << 31 | cur.clip[4] << 15 | cur.clip[5] << 10 | cur.clip[6] << 5 | cur.clip[7] : 0; }   /* as clip_to */
 int gs_pvr_vu_mark(dc_vu1_mark_t *const m, const uint32_t a) {

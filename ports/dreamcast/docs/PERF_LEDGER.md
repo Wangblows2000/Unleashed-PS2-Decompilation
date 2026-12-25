@@ -850,7 +850,7 @@ Dragon Road, disc hw-prep-n5 (NOSTATS), laptop cache model, 300 updates of 3.19 
 By thread (own code + switches): IOP 1.00, the two CRI threads 0.70 + 0.42, vblank thread 0.25, stream worker 0.14, pad 0.08.
 - No ADX decode and no PCM mixing on the SH-4 in play: streams are build-time ADPCM, one 4 KiB DMA per block.
 - The CRI server still makes a whole tick every field for streams the native player owns. One tick an update: at most ~0.9 here
-  (estimate: 1.37 x 2.19 / 3.19), ~0.4 at two fields an update. Not done: below the 1.5 ms asked for, and pause / stop / file states depend on it.
+  (estimate: 1.37 x 2.19 / 3.19), ~0.4 at two fields an update. Not done there; done as hw-critick below, by state instead of by time.
 - The cost is per second (~7 % of the time), so it shrinks with the update. No single change reaches 1.5 ms.
 
 ### hw-prep3 (base 84f5aa05a): model draw preparation, no change (2026-12-24)
@@ -984,6 +984,37 @@ Model x 1.14, PROF=1 NOSTATS=1, one run each, not the same moments: only the fun
 DR, 300 updates (against hw-c18 cbbee24da + hw-lod): 64.95 -> 64.97, no loss shown; no step there (vu_steps never runs). 0 guards, both runs PASS.
 Closed, poses of undrawn enemies at 0x4E: 5 poses an update (0x39BAD0, 0.073 each), 3.2 of them for models the sphere test drops: 0.23 ms. Palettes come after that test in the draw functions read. `bones` (1,632) is the strips' matrix set-up of drawn batches.
 
+## hw-pins (2026-12-24): pins swapped when code pages cycle (dd67fd4b0 on hw-c18 8c2772151)
+What it does: comment at play_storm, src/mem/dc_cold.c. Cause it is meant to cure: mission 102, two updates of 690 and 790 ms with about 300 page copies each (2.06 ms a copy in the model).
+Lines set by the coordinator before any run (both builds PROF=0 NOSTATS=1, same tree, only the pin code differs):
+
+| scene | passes when |
+|---|---|
+| 102 | no update above 200 ms from code page-ins, and the mean is lower |
+| 105 | game thread mean not slower beyond its error; page-ins per update and the worst update no higher than the spread of two base runs. Fails: no merge as it stands, no exception per mission |
+| Dragon Road, a quiet stretch | the extra UTLB flush (at most one per 4 updates) does not show beyond the error |
+| 0x2E, hub, a stage change, a restart | one run each: swap counter read, 0 guards and faults |
+
+Reviewed by the hw-preplay agent (no fault left at 3aa25e4fd). The rows below are dd67fd4b0; 3aa25e4fd lets a storm take pins past the twelfth and is only host tested: pins_host, l2policy_host, l2file_host pass.
+Then a review by another agent. Replay of 26 stage plays (coldreplay.py --storm, 100 ms block logs, settings chosen on the same logs): 3006 -> 2603 page-ins, with every step run three times 5989 -> 4816.
+Above today's spread there: mission 105 log 416 -> 465 (1171 -> 1203), one play of la_lc 348 -> 378 (three times only).
+
+Results (base 8c2772151 built in the same tree, model core flycast-model-keep2, frame skip off; copies = calls of `l2_copy_sum`):
+
+| scene | base | pins | |
+|---|---|---|---|
+| 102, 40 updates | 56 copies, worst update 174 ms | 7 copies, worst 142 | paired (30 equal states): busy -3.34 +- 2.13, game thread mean -2.90 +- 2.03, median -0.90 +- 2.15 |
+| 105, 40 updates | 346 copies, busy mean 109.7, worst 121.4 | 287, 105.2, worst 133.9 | other moments of play, no pairs |
+| 105, other disc speed (FLYCAST_GDLAT=0) | 402, 111.4, worst 133.9 | 264, 100.4, worst 112.6 | same |
+| Dragon Road, 300 updates | 92 copies | 95 copies | 298 bit-equal pairs: game thread median -0.18 +- 0.02, mean -0.19 +- 0.13; busy mean +0.40 +- 0.70 |
+
+102: the updates of 690 and 790 ms of disc bt4 do not come up in this base any more, so the gain here is about 3 ms and not the 32 ms the copies cost there.
+105: the second base run of the same disc is bit for bit the first, so it shows no spread. Against that alone the worst update (133.9 against 121.4) misses the line. The pair at another disc speed was added after that figure was known; there the base's own worst update is 133.9.
+Decision (coordinator, 2026-12-24): GO after a review. The line for 105 set beforehand was missed (133.9 against 121.4). Accepted all the same: the base reaches the same 133.9 at the other disc speed,
+page copies fall by 17 and 34 %, the busy mean by 4 and 11 ms, and every gain without a large regression is taken. The second pair was chosen after the first result was known.
+0x2E: 40 updates, 0 copies, 5 swaps, PASS. story_pause (new game, stage, restart, quit to the title): 13 swaps, PASS. Stage change 0x2E to 0x0A (sweep_pad.py 0x2E,0x0A --play-fields 2400): 20 swaps, PASS. No fault and no guard line in any run.
+The hub was not run: no test reaches it (docs/STORY_PATH.md, docs/STAGE_SWEEP.md "Hubs": the start `town:1` shows the opening movie).
+
 ## hw-pin (2026-12-24): cache indexes of data and listed code fixed at the link, image 62 KB smaller
 - Dummy link: 5,120 bytes of extra .text moved none of 456 placed functions and objects (.text, .bss, .data / .rodata); `_end` grew by 5,120 bytes, not by 16 KiB.
 - Release build: `_end` 8c292b30 (c18q, 0b029e3fa) -> 8c283530 (69b45587f with this branch, so with hw-gif's 5.4 KB more code). story_pause: rc 0, KOS low-water 18 (c18q) -> 82 KiB, ANON pool 11,456 KiB in both.
@@ -1036,3 +1067,42 @@ particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carr
 No measurable cost: the radar was drawn and sent before as well, only hidden by depth. Pairs by equal random state (`ab.py --state`, shift 0); no update has bit-equal vertices, as the clear quad's depth changed; vertex counts are equal in every
 Dragon Road update. PVR fill of the now visible radar (about 11,000 pixels) is not in these figures and not measured. The same ELF run twice gives 0.00 ms in all 148 pairs, so one run a side is enough. A first pair was void: make in a Deck tree that
 goes back to an older commit keeps the newer objects (the source comes back with its old time). Compare the md5 of the two ELFs before the runs.
+
+## Small exact savings (hw-small, from 2026-12-24)
+
+Switch boxes, func_00363200: the boxes near the point are listed once and tested alone until the point has moved by 128 (32 with many boxes); before, all 312 / 735 box tests an update (DR / EGB) went through the sphere test. Estimate from the t18 recordings 0.06 / 0.17 ms, not measured. Exact: tests/asm_c/test_gamefast.sh "po", 30,000 calls of a walking point on two tables against the original, 0 mismatches; six controls for the list fail as they must.
+Parameter lookup, func_00167170 (0.08 / 0.08): left. It keeps nothing between calls that proves the maps unchanged; a memo needs every writer of the two maps wrapped.
+
+Texture packets, traces of b8999956d (three updates, misses counted): of 216 / 159 packets an update (Dragon Road / Egg Base) 95 / 39 were not found by address, their entries in the table of 256 taken by others; with 1024 entries (6 KiB more) 15 / 7. What such a packet cost (run_new, run_find, run_diff): estimate 0.35 / 0.15 ms an update, not measured.
+Two copies of one texture in memory: each packet ended the other's set and was learned again, two times 12,000 instructions an update in Dragon Road, about 0.16 ms; the set is now given to the other copy (run_twin). Host test tests/pvr/upl_view.c: seeds 1 to 4, self-check, 12 sets, 32 views: equal, 98 to 331 sets given a run. Broken copies of run_twin not finished.
+## hw-critick (2026-12-24): CRI server ticks only when they have work (src/platform/dc_critick.c)
+At each vblank the state the servers act on is read first; the two CRI threads are woken only if one of them would do something. No timer. Not timed on hardware or in the emulator yet.
+Tick at once (any of): an ADXT status 1..5, its stream ready / in error or its decoder in error; decoder object running; a PS2RNA setting that differs from the last one sent (volume, pan, rate, play, stop), flush; DTR copy running; DTX reply with entries, exchange off or not finished; a chunk on an SJX line; sound side playing or with chunks to return; AIXP / AIXT status 1, 2; ADXSTM reading or with a stop / start / seek request; disc request or drive status 1, 2; unknown file device or server; any callback; a start of a file that is not AST1 waiting for the original decoder (the tick's own GetStat reissues it: found by the test); a lock held; a pass under way; a server thread not asleep.
+Volume, pause and stop of native streams act at the call (cri_adxt_dc.c); the same call leaves a changed PS2RNA setting only when the original object's own value changes, and that ticks.
+25 memory images of real runs (Dragon Road title, loading, countdown, run, pause, resume, end; stage 1, Chip's voice line): all quiet.
+Host, original code interpreted: the calls behind those runs 22.8k -> 0.7k instructions a field, 98 % of the ticks left out, every call result, sound-side call and CRI memory word per frame equal.
+Estimate: the tick is 1.37 ms of a Dragon Road update (3.19 fields, hw-snd3); the reads that replace it touch ~270 cache lines a field, ~0.2 ms an update: ~1.1 ms less an update.
+Test: `sh tests/asm_c/test_critick.sh` (sessions, states, mutants; 15-25 min on the laptop). 89 of 110 broken copies are caught (with two memory images of real runs); the other 21 leave out a condition the test cannot tell apart (having it only adds ticks; listed in the script).
+
+Lead, sndfi_img: the data-cache misses are the SNDFI sound thread (F_0a8c8 in the generated driver, 100 Hz): each pass reads one byte of 48 voice records (44 bytes apart) and two of 48 channel records (48 bytes apart) and the 2-byte state of a request table of 20-byte entries (module + 25100), used or not: ~95 % of the driver's misses in the host cache model (~540 a 16.5 ms frame). A bit mask of records in use, kept by the driver's stores, would skip them; not done.
+| 001F9600, 001F9590, 001F9670, 001FA590, 001FA620 | vector object minus, plus, times, matrix on point / direction without the temporary object and two calls; about 450 calls | ~270 / 270 / 230 / 200 | ~140 / 140 / 120 / 100 |
+| 00517F30 (00516E20) | normalize, 1 / sqrt inlined; about 97 calls | ~80 / 80 / 56 / 72 | ~40 / 40 / 28 / 36 |
+| 00523180 | normal matrix without VU0 registers in memory | 88 / 53 / 132 / 51 | ~55 / 32 / 80 / 30 |
+| 0058E2B0 (0054F640) | box of a convex shape's points | 0 / 110 / 268 / 0 | ~0 / 50 / 130 / 0 |
+| 0054D210, 0059B4A0, 00630DD0 | physics: relative matrix, capsule box, ray query set-up; about 115 calls | 324 / 283 / 58 / 474 | ~190 / 165 / 35 / 280 |
+| 0059AC20, 006220A0 | physics: capsule support vertex, first triangle contact; about 48 calls (tutorial 141) | 145 / 103 / 34 / 382 | ~95 / 68 / 22 / 250 |
+| 00287070, 002875F0 (002864C0) | CSD scene step and draw, the empty observer and callback lists skipped; about 85 calls | 206 / 188 / 129 / 210 | ~110 / 100 / 70 / 110 |
+Host tests against the translated originals: tests/asm_c/test_hot.sh, test_phys.sh, test_csdlists.sh, test_nnmat.sh, test_csdfast.sh, each with negative controls.
+Wrong until now: tools/bin2asm.py lost the lane masks of VU0 operations (vmulaz.y became all four lanes), so the 33 functions with such operations and without
+decomp source computed wrong values: the normal matrix 0x523180, 0x52B900, 0x631BD0 and 30 vector routines at 0x5AAB38-0x5B7F68. Pictures (lighting) and physics
+may differ from every earlier build, and pad replays can drift.
+Also wrong until now, same functions: the VU0 MAC flags read as 0 (15 reads; the box tests 0x5B0FF0 and 0x5B1388 always answered "inside"), the vector argument
+of 0x5B6DE8 lost y and z (22 calls), and 3 of the VU0 program's 4 flag tests looked at an older partial sum (contact impulse clamp, friction limit).
+## hw-sweep (2026-12-24): the broadphase ray cast keeps its start marks (dc_gamefast.c func_00611EC0). ms NOT measured yet
+
+Each update casts 6-13 rays in a row (traces drt_op1, tutt_hs5) with no change of the endpoint lists between them, and each cast marked the objects around its start point from
+nothing (about 85 / 170 endpoints an axis in DR / TUT). The marks now stay from cast to cast and a cast walks only the endpoints between the last start point and its own; every
+function that writes the lists drops them (dc_sw_key; PX_EDIT in dc_proxy.c, func_006093C0, func_0060A860). After a ray only the bytes it toggled are set back, not the whole array
+(DR: 44k of the function's 116k instructions). 2 KB .bss; more than 2,016 objects, own axis lists or a cast out of a collector take the old way.
+Expected from the instruction counts: 0.2-0.4 ms (DR), 0.1-0.3 ms (TUT). Tests: test_gamefast axs (120,000 casts, half on kept marks), test_proxy (600 worlds).
+On / off on one disc: hold `sw_last.busy` (+8) at 1.

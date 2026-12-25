@@ -223,6 +223,9 @@ GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287
 # ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078,
 # DTX exchange 0x6B8F98
 GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8F98
+# CRI server ticks only when they have work (src/platform/dc_critick.c, host test th-critick): vblank waker 0x6A61B8,
+# main-side server wake 0x6A6310
+GAME_WRAPS += func_006A61B8 func_006A6310
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30 func_005246B0
@@ -289,7 +292,7 @@ GAME_WRAPS += func_00537B60
 # 0x525A30 GS point / sprite packet build (bin2asm unit)
 GAME_WRAPS += func_00525A30
 # 0x363200 CIdPostOffice switch-box update (decomp, helpers inlined); 0x1F9760 vec3 copy (decomp: movmem call)
-GAME_WRAPS += func_00363200 func_001F9760
+GAME_WRAPS += func_00363200 func_001F9760 func_00363030
 # GSK closest feature (src/platform/dc_gskfeat.c, host test tests/asm_c/test_gskfeat.sh)
 GAME_WRAPS += func_0061EFE0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
@@ -603,6 +606,10 @@ test-host: th-ps2mem
 th-cridtr:
 	sh tests/asm_c/test_cridtr.sh
 test-host: th-cridtr
+# CRI server ticks only when they have work (src/platform/dc_critick.c): sessions and states, tick always == skip
+th-critick:
+	sh tests/asm_c/test_critick.sh
+test-host: th-critick
 # NN material setup native exact replacement (src/platform/dc_nnmat.c) == the translated original
 th-nnmat:
 	sh tests/asm_c/test_nnmat.sh

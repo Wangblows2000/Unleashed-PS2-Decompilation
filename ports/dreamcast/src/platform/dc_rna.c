@@ -389,6 +389,15 @@ static int dma_one(uint32_t src, uint32_t dst, uint32_t size) {
     }
     return 0;
 }
+/* 1: a DTX exchange without entries would neither change anything here nor get a reply entry (obj_tick has nothing to do) */
+int dc_rna_quiet(void) {
+    for (int i = 0; i < MAXOBJ; i++) if (obj[i].used) {
+        const obj_t *O = &obj[i];
+        if (O->playing) return 0;
+        if (O->flush) for (int c = 0; c < O->nch; c++) if (rmt[O->rmt[c]].qn || !rmt[O->rmt[c]].idle) return 0;
+    }
+    return 1;
+}
 int dc_rna_setdma(const uint32_t *d, uint32_t count) {
     int any = 0;
     for (uint32_t i = 0; i < count; i++, d += 4) {

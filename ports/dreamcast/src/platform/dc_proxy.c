@@ -356,15 +356,22 @@ __asm__(".text\n.align 2\npx_first:\n"   /* r0: the function */
 #define PX_ANY(f) __asm__(".text\n.align 2\n.globl ___wrap_" #f "\n.type ___wrap_" #f ",@function\n___wrap_" #f ":\n" \
         "mov.l 1f,r1\nmov.l 2f,r0\nmov.l @r1,r1\ntst r1,r1\nbf 3f\njmp @r0\nnop\n3: bra px_first\nnop\n" \
         ".align 2\n1: .long _dc_px_on\n2: .long ___real_" #f "\n");
+#define PX_EDIT(f) __asm__(".text\n.align 2\n.globl ___wrap_" #f "\n.type ___wrap_" #f ",@function\n___wrap_" #f ":\n" \
+        "mov.l 4f,r1\nmov #0,r0\nmov.l r0,@r1\n" \
+        "mov.l 1f,r1\nmov.l 2f,r0\nmov.l @r1,r1\ntst r1,r1\nbf 3f\njmp @r0\nnop\n3: bra px_first\nnop\n" \
+        ".align 2\n1: .long _dc_px_on\n2: .long ___real_" #f "\n4: .long _dc_sw_key\n");
 #else
 #define PX_ANY(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { if (dc_px_on) dc_px_flush(); return __real_##f(GF_PASS); }
+#define PX_EDIT(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { dc_sw_key = 0; if (dc_px_on) dc_px_flush(); return __real_##f(GF_PASS); }
 #endif
-/* the other functions of the broadphase's vtable */
-PX_ANY(func_0060C120) PX_ANY(func_0060D270) PX_ANY(func_0060D610) PX_ANY(func_0060DED0) PX_ANY(func_0060D930)
-PX_ANY(func_0060EB50) PX_ANY(func_0060F360) PX_ANY(func_00611A70) PX_ANY(func_0060F370) PX_ANY(func_0060F460)
-PX_ANY(func_0060F490) PX_ANY(func_0060FD70) PX_ANY(func_0060D030) PX_ANY(func_00614930) PX_ANY(func_00614C00)
-PX_ANY(func_00614E50) PX_ANY(func_00610930) PX_ANY(func_00610960) PX_ANY(func_00611570) PX_ANY(func_00612FA0)
-PX_ANY(func_0060C290) PX_ANY(func_006146E0) PX_ANY(func_00609090)
+/* the other functions of the broadphase's vtable (PX_EDIT: they may change the endpoint lists, so the marks that the ray
+ * cast keeps, dc_gamefast.c dc_sw_key, end with them) */
+extern uint32_t dc_sw_key;
+PX_EDIT(func_0060C120) PX_EDIT(func_0060D270) PX_EDIT(func_0060D610) PX_EDIT(func_0060DED0) PX_EDIT(func_0060D930)
+PX_EDIT(func_0060EB50) PX_EDIT(func_0060F360) PX_EDIT(func_00611A70) PX_EDIT(func_0060F370) PX_EDIT(func_0060F460)
+PX_EDIT(func_0060F490) PX_EDIT(func_0060FD70) PX_EDIT(func_0060D030) PX_EDIT(func_00614930) PX_EDIT(func_00614C00)
+PX_EDIT(func_00614E50) PX_EDIT(func_00610930) PX_EDIT(func_00610960) PX_EDIT(func_00611570) PX_EDIT(func_00612FA0)
+PX_EDIT(func_0060C290) PX_EDIT(func_006146E0) PX_EDIT(func_00609090)
 /* the phantom's: destructor, statistics, setShape, casts of the pairs, order / type calls */
 PX_ANY(func_005D9570) PX_ANY(func_005D8A50) PX_ANY(func_005D9AC0) PX_ANY(func_005DAF10) PX_ANY(func_005DAEA0) PX_ANY(func_005D9420)
 PX_ANY(func_005D94C0) PX_ANY(func_005D8B90) PX_ANY(func_005D99C0) PX_ANY(func_005D9BE0)
