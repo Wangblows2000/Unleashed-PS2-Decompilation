@@ -195,8 +195,7 @@ static void warn_once(int id, const char *msg) {
 /* ---------------- GS state ---------------- */
 static struct {
     uint64_t prim, prmode, tex0[2], tex1[2], clamp[2], xyoff[2], scissor[2], alpha[2], test[2], frame[2], zbuf[2];
-    uint64_t texa, fogcol, bitbltbuf, trxpos, trxreg, trxdir;
-    uint32_t prmodecont;
+    uint64_t texa, fogcol, prmodecont, bitbltbuf, trxpos, trxreg, trxdir;      /* (64 bits each: gw_reg) */
     float s, t, q;
     uint32_t u, v, r, g, b, a, fog;
     uint32_t disp_w, disp_h, last_fbp[2], disp_fbp;
@@ -2915,30 +2914,36 @@ static void gs_write(unsigned reg, uint64_t v) {
 /* A+D writes straight into the register block: the registers whose gs_write case is one 64-bit store of the value.
  * gw_reg[r]: 1 + index of the 64-bit gs word of r, for a draw-state register (SETR: a new value sets dirty and clears
  * pt_lock, the same value changes nothing); the same | GW_PLAIN for a register gs_write only stores (TEXA: no
- * dirty); GW_NOP: no case in gs_write; 0: gs_write (PRIM, vertex registers, TEX2, PRMODE*, FOGCOL, the transfer registers,
+ * dirty); GW_NOP: no case in gs_write; | GW_CALL: gs_write, but the value it has already changes nothing (PRMODE*, FOGCOL: sent again with every
+ * material); 0: gs_write (PRIM, vertex registers, TEX2, the transfer registers,
  * HWREG: masks, kicks, transfers). */
 #define GW_NOP 0xFF
 #define GW_PLAIN 0x80
+#define GW_CALL 0x40
 #define GW(r, f) [r] = offsetof(__typeof__(gs), f) / 8 + 1
 #define GWP(r, f) [r] = (offsetof(__typeof__(gs), f) / 8 + 1) | GW_PLAIN
+#define GWC(r, f) [r] = (offsetof(__typeof__(gs), f) / 8 + 1) | GW_CALL
 static const uint8_t gw_reg[256] = {
     GW(0x06, tex0[0]), GW(0x07, tex0[1]), GW(0x08, clamp[0]), GW(0x09, clamp[1]), GW(0x14, tex1[0]), GW(0x15, tex1[1]),
     GW(0x18, xyoff[0]), GW(0x19, xyoff[1]), GW(0x40, scissor[0]), GW(0x41, scissor[1]), GW(0x42, alpha[0]), GW(0x43, alpha[1]),
     GW(0x47, test[0]), GW(0x48, test[1]), GW(0x4C, frame[0]), GW(0x4D, frame[1]), GW(0x4E, zbuf[0]), GW(0x4F, zbuf[1]),
-    GWP(0x3B, texa),
+    GWP(0x3B, texa), GWC(0x1A, prmodecont), GWC(0x1B, prmode), GWC(0x3D, fogcol),
     [0x0B] = GW_NOP, [0x0E] = GW_NOP, [0x0F] = GW_NOP, [0x10 ... 0x13] = GW_NOP, [0x1C ... 0x3A] = GW_NOP, [0x3C] = GW_NOP,
     [0x3E ... 0x3F] = GW_NOP, [0x44 ... 0x46] = GW_NOP, [0x49 ... 0x4B] = GW_NOP, [0x55 ... 0xFF] = GW_NOP,
 };
 #undef GW
 #undef GWP
-_Static_assert(offsetof(__typeof__(gs), trxreg) / 8 + 1 < GW_PLAIN, "gw_reg index");
+#undef GWC
+_Static_assert(offsetof(__typeof__(gs), trxreg) / 8 + 1 < GW_CALL, "gw_reg index");
 static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* = gs_write(reg, v) */
     const unsigned g = gw_reg[reg];
     if (g == GW_NOP) return;
     if (!g) { if (reg) gs_write(reg, v); else gs_prim((uint32_t)v); return; }
-    uint64_t *const w = &((uint64_t *)&gs)[(g & (GW_PLAIN - 1)) - 1];
-    if (g & GW_PLAIN) { *w = v; return; }
-    if (*w != v) { *w = v; dirty = 1; pt_lock = 0; }   /* SETR */
+    uint64_t *const w = &((uint64_t *)&gs)[(g & (GW_CALL - 1)) - 1];
+    if (*w == v) return;
+    if (__builtin_expect(g & GW_CALL, 0)) { gs_write(reg, v); return; }
+    *w = v;
+    if (!(g & GW_PLAIN)) { dirty = 1; pt_lock = 0; }   /* SETR */
 }
 
 /* ---------------- GIF parser ---------------- */
