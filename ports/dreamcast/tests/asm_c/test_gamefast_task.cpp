@@ -1188,8 +1188,8 @@ int test_hk3(void) {
 
 /* ---- CSD scene update walk func_0028C0A0 (+ 0028C150 / 0028C200 / getter 0028C810, translated) vs native: 0-5
  * layers of 0-32 casts from a shared pool (kind 0-3, on / off), nodes busy / ready mixed, the getter's guard byte
- * 0 / set; the per-cast updates record their arguments (what the decomp callees read) and change later casts, nodes
- * and the layer's cast count. Compared: memory, guard, trace, v0 ---- */
+ * 0 / set; the per-cast updates record their arguments (what the decomp callees read) and change later casts and
+ * nodes. Compared: memory, guard, trace, v0 ---- */
 extern "C" {
 u32 func_0028C0A0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 u32 func_0028C810(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -1209,7 +1209,7 @@ u32 func_0028C2D0(u32 a0, u32 a1, u32 a2, u32 a3) {
 u32 func_0028C400(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0) {
     T(0xC400); T(a0); T(a1); T(a2); T(a3); T(t0); const u32 h = hsh(++ncall, a1 ^ t0);
     if ((h & 7) == 1) M32(a1 + 4) = (h >> 8) & 3;            /* kind change (shared casts) */
-    if ((h & 0x1F) == 2 && (int32_t)M32(M32(a0 + 0x28)) > 0) M32(M32(a0 + 0x28)) -= 1;   /* layer 0 loses a cast */
+    /* (no cast is taken from a layer here: the native reads a layer's count once, and neither draw stores to the scene) */
     if ((h & 0x3F) == 3) M32(t0 + 0x140) = 0;                /* this node no longer ready */
     return h;
 }

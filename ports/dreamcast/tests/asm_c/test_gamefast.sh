@@ -32,14 +32,16 @@ for f in tests/asm_c/test_gamefast.cpp tests/asm_c/test_gamefast_task.cpp $T/m_*
 H="$T/o/*.o -x c"
 # CSD cast walk: the native skips redraws that change nothing (tests/asm_c/test_csdscene.sh proves that rule on what is
 # drawn); this exact test runs it with the rule taken out, so that everything else equals the original
+# (the kept lists of shown nodes in 0028C0A0 too: every seed is another scene at the same address; test_csddraw.sh and test_csdscene.sh test them)
 cat > $T/csd.sed <<'EOS'
 s/(!(S32(a0 + 0x140) \& CSD_PLACED) || /(1 || /
 s/if (!s7 \&\& (gf_csd_vcol(a0) || !(S32(a0 + 0x140) \& CSD_TINTED)))$/if (!s7) v0 = func_0028A7D0(a0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); if (!s7)/
 s/^        S32(a0 + 0x140) = S32(a0 + 0x140) | (v1 >> 17 .*$//
-s/S32(node + 0x140) = S32(node + 0x140) | 1;/S32(node + 0x140) = 1;/
+s/if (!(S32(node + 0x140) & 1)) { S32(node + 0x140) = S32(node + 0x140) | 1; /{ S32(node + 0x140) = 1; /
+s/if (e->base == base && e->n == (uint32_t)n) {/if (0) {/
 EOS
 sed -f $T/csd.sed src/platform/dc_gamefast.c > $T/exact.c
-[ "$(diff src/platform/dc_gamefast.c $T/exact.c | grep -c '^>')" = 4 ] || { echo "test_gamefast: the CSD rule is no longer where csd.sed takes it out"; exit 1; }
+[ "$(diff src/platform/dc_gamefast.c $T/exact.c | grep -c '^>')" = 5 ] || { echo "test_gamefast: the CSD rule is no longer where csd.sed takes it out"; exit 1; }
 echo 'uint32_t dc_px_on; void dc_px_moved(uint32_t a, uint32_t b, uint32_t c) {} void dc_px_tie(uint32_t a, const uint32_t *b) {} void dc_px_ray(uint32_t a, uint32_t b, uint32_t c) {} void dc_px_see(uint32_t a, uint32_t b) {} uint32_t __real_func_001F2890(GF_ARGS) { return 0; } uint32_t func_00592350(GF_ARGS) { return 0; }' >> $T/exact.c   # no noted proxy moves (test_proxy.sh), no game ray box (0x1F2890)
 cat tests/asm_c/mat4_ref.c >> $T/exact.c   # Matrix4_Multiply in C, the reference of tests/mem/mat4_eq.c
 $CXX -o $T/t $H $T/exact.c
@@ -56,6 +58,7 @@ pos() {   # pos NAME TEST SED-EXPR: the variant must still pass (an internal lim
 }
 pos "broadphase pending pair calls flushed every 2" a860 's/#define SAP_PEND 64u/#define SAP_PEND 2u/'
 pos "float broadphase pending pair calls flushed every 1" 93c0 's/#define SAP_PEND 64u/#define SAP_PEND 1u/'
+neg "broadphase shortcut for a box left inverted" a860 's/if (e > p && nmin/if (nmin/'
 neg "comparator reads b" 1ff820 's/return (a\[\([0-3]\)\] & (x\([0-3]\) & -x[0-3])) != 0;/return (b[\1] \& (x\2 \& -x\2)) != 0;/'
 neg "tint lane rounding" 28a8b0 's/0x00010001u/0x00000001u/'
 neg "tint unrolled quad: destination stride 12" 28a8b0 '0,/for (int j = 0; j < 4; j++, s += st, d += st) \*(uint32_t \*)d = gf_tint/s/d += st) \*(uint32_t \*)d = gf_tint/d += 12) *(uint32_t *)d = gf_tint/'
