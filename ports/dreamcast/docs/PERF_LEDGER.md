@@ -1041,3 +1041,10 @@ goes back to an older commit keeps the newer objects (the source comes back with
 - c0bfe2f21 `dc_skin_gs`, the GS range test two vertices at a time: bench corpus (363 meshes, 73,126 entries, equal before and after) over 11.66 whole passes in the cache simulator
   609.7 -> 602.1 cycles an entry, about 6 cycles a skinned vertex; Dragon Road (3,871 vertices an update) about 0.1 ms, an estimate. The commit's own figure (466.9 -> 427.8) is wrong:
   those runs took two thirds of a pass, not the same meshes. `stripbench.sh` needs SBN >= 12 for figures; SBN=1 only shows that it runs.
+- Every vertex once (sno-nm1-v12, WIP commits 9e9a882b0, 5a8882fd9, cc8b1afa9; not on a disc, no game run): 327 meshes, same method (11.4-11.9 passes), cycles an entry, whole bench:
+  672.0 old, 671.8 before the one depth question a part (cc8b1afa9), 661.4 with it: 1.6 %. The skinned functions 114.0 -> 109.3, `gs_pvr_vu_*` 18.7 -> 12.8. The kernels are far cheaper (dc_skin_p + n 56.0 -> p1 p2 h n1 na nb nl
+  about 23), but copying (dc_skin_e 19.0, of it 9.2 D-misses), nm_skin 16.4, skin_run 11.7, skin_two 9.7, u_range 9.7 and bones 6.7 take most of it back. An earlier "halved" came from runs of part of a pass: wrong.
+  Next: the range inside the kernels instead of u_range, prefetch of the unique vertices in dc_skin_e, set-up per part in nm_skin / bones.
+- Converter: nm1_check.py over all 8,362 model files (2,906 distinct): 0 differing.
+- Against the programs (stripbench SBCMP, 5a8882fd9): PASS, refused batches as with the old code, 56 of 210,162 pixels differ (old code 56). cc8b1afa9: comparison NOT read yet (run cmp4 on the Deck, t3.elf), so unproven.
+- Corpora and bench scripts: build-vu1/keep-sk (not in git).
