@@ -3,6 +3,7 @@
  * the original's; the sums with 0 only matter for the sign of a zero. (Until 2026-12-24 bin2asm lost the lane masks and the translation wrote
  * all four lanes: the result was wrong.)
  * Verification: tests/asm_c/test_hot.sh (translation of the original against this, host). */
+#include "ee_root.h"
 #include <stdint.h>
 typedef uint32_t u32; typedef float f32;
 extern "C" void func_00523180(u32 d_, u32 p_, u32 a_) {   /* argmask: 3 0 0 - k */
@@ -19,7 +20,7 @@ extern "C" void func_00523180(u32 d_, u32 p_, u32 a_) {   /* argmask: 3 0 0 - k 
     for (int i = 0; i < 3; i++, p += 4) {
         const f32 x = p[0], y = p[1], z = p[2], pw = p[3], zw = 0.0f * pw;
         const f32 r = c[0] * x + c[3] * y + c[6] * z + zw, s = c[1] * x + c[4] * y + c[7] * z + zw, t = c[2] * x + c[5] * y + c[8] * z + zw;
-        const f32 l = 0.0f + __builtin_sqrtf(r * r + s * s + t * t);
+        const f32 l = 0.0f + ee_root(r * r + s * s + t * t);
         const union { u32 u; f32 f; } big = { 0x7F7FFFFFu };
         const f32 q = l == 0.0f ? big.f : 1.0f / l;   /* EE: a division by 0 gives the largest number */
         o[i] = r * q; o[3 + i] = s * q; o[6 + i] = t * q;

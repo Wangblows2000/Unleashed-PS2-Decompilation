@@ -4,8 +4,8 @@
 extern "C" u32 func_00287070(u32 s, f32 step) {   /* argmask: 1 1 0 - */
     if (!W(s + 0xC)) return 0;
     around(s, 0x14, s + 0x40);
-    if (!(F(s + 0x90) < F(s + 0xA0)) && !(F(s + 0x98) <= 0.0f)) { vcall(W(s + 0xB4), 0xC, s + 0xB4, s); around(s, 0xC, s + 0x20); }
-    if (F(s + 0x90) <= F(s + 0x9C) && F(s + 0x98) < 0.0f) { vcall(W(s + 0xB4), 0x10, s + 0xB4, s); around(s, 0x10, s + 0x30); }
+    if (!(F(s + 0x90) < F(s + 0xA0)) && !(F(s + 0x98) <= 0.0f)) { vcall(0, W(s + 0xB4), 0xC, s + 0xB4, s); around(s, 0xC, s + 0x20); }
+    if (F(s + 0x90) <= F(s + 0x9C) && F(s + 0x98) < 0.0f) { vcall(0, W(s + 0xB4), 0x10, s + 0xB4, s); around(s, 0x10, s + 0x30); }
     u32 tr = 0, tb = 0, par = 0, id = 0;
     const u32 t = W(s + 0x84);
     if (t) { tr = W(t + 0xC); if ((int32_t)W(W(s + 0xC)) >= 3) tb = W(t + 0x10); }

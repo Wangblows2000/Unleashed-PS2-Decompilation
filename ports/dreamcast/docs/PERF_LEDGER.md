@@ -1201,4 +1201,7 @@ State 2026-12-24 24:00 (hw-hot):
 - Run in the game: lanes + MAC flags + the 0x28B990 exit (disc vu0a against hot2). DR: 96 paired updates bit-equal, game thread +0.17 +-0.15 ms; tutorial -0.13 +-0.17 ms, physics 5.32 -> 5.23 ms; no faults.
 - Not run before tonight's batch: the 0x5B6DE8 argument, the VU0 flag sources, every native after 0x392320. All us figures above are estimates; time them with tools/prof/ab.py --state on the batch disc.
 - Next by cost (us an update DR / EGB / CHNn / TUT): 0x55C830 163 / 130 / 87 / 250 (sweep start; most of it calls), 0x542890 CHNn 298 (169 emitters), 0x545270 CHNn 121, 0x5826C0 66 / 45 / 53 / 123, 0x568BE0 70 / 45 / 31 / 135, 0x58E520 60 / 43 / 47 / 148, 0x59F660 46 / 37 / 33 / 141, 0x61E250 52 / 37 / 21 / 111.
+- Written since (branch hw-hot2, not run in the game, not timed): 0x55C830, 0x59F660, 0x58E520, 0x592BF0, 0x568BE0, 0x5D9080, 0x542890, 0x545270, 0x54F640; square roots by FSQRT in place;
+  per-site call caches in 0x6220A0 and the CSD lists; gamelink no longer drops 0x1F9590 / 0x1F9600 / 0x1F9670. Host tests test_phys2 / test_phys3 / test_anim / test_csdlists: 0 mismatches. In test_anim
+  20 of 26 negative controls ran before the test was cut off or stopped at a control that proved nothing (replaced since), in test_phys2 11 of 27 in the last run; test_phys3 all 20.
 - These single functions give 0.02 - 0.15 ms each; the whole translated rest will not bring 33 ms alone.
