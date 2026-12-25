@@ -125,6 +125,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 6097a2f7f | hw-hot2 39d17049c: natives collision filter virtuals 0x1F3100, 0x1F3200, 0x1F3320, 0x1F3350 (read by ac11); its 0x1EFF10 left out, dc_cast.c has it | -0.03 (estimate) | link, game, ms; suspect if the wrong things collide |
 | 9ddc59194 | hw-iopq 39a449169 (cherry-pick, ba1469c2e below it stays out): pad action map 0xE2160 as one loop, 0xE29D0, 0xE2B30, 0xE1400 native (read by aee7) | -0.1 everywhere (estimate) | link, game, a real pad, ms; suspect if buttons are lost or repeat wrongly |
 | 6d01ced24 | hw-solver 500673992 + the n = 0 guard after it: contact manifold 0x601490, 0x615610, 0x6209F0, 0x61C050 native (read by a246) | -0.15 PTR, -0.09 EUC (estimate) | link, game, ms; every convex contact goes through it: first suspect if bodies sink, jump or hang |
+| dcfeed6b3 | hw-solver 6281d023b + 53a38dab5: box against box 15-axis test 0x603330 native; the n = 0 guard as its author made it (read by ac11) | -0.04 PTR, -0.02 EUC (estimate) | link, game, ms |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
