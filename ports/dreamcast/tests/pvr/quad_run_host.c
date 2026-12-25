@@ -29,6 +29,7 @@ static uint32_t *ta_grow(int l) { if (used == lim) return NULL; ta_wp[l] = pool 
 static void ta_commit(int l, uint32_t n) { ta_wp[l] += 8 * n; ta_cnt[l] += n; }
 static void ta_movca(uint32_t *d, uint32_t w0) { d[0] = w0; }
 static void fk_z(void); static float u2f(uint32_t);
+static float rs_z = 1.0f;   /* gs_pvr.c: the depth step of the list (strm_order), none here */
 #include "cut.h"
 static uint32_t rnd(void) { static uint64_t x = 88172645463325252ull; x ^= x << 13; x ^= x >> 7; x ^= x << 17; return (uint32_t)(x >> 16); }
 static void strip_end(void) { if (strip_open && strip_last) strip_last[0] = PVR_CMD_VERTEX_EOL; strip_last = NULL; strip_open = 0; }
