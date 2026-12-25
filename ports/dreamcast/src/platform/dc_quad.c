@@ -17,10 +17,11 @@ dc_quad_stats_t dc_quad_stats;
 /* in: header {4, -, -, 4 * 208}, GIF tag, 4 x {x y z -, r g b a (integers), s t - -}.  The program's init is noted (dc_vu1.c note_init), its constants are
  * those in memory.  1 = done (drawn, or nothing of it to be seen); 0 = nothing changed: the packet's codes one by one */
 int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
-    static const uint32_t rt[4] = { 0x8004u, 0x30024000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x30024000u, 0x412u, 0 };
+    /* (PRIM: the particles' or the meshes', PRMODE has the rest of it) */
+    const uint32_t rt[4] = { 0x8004u, in[5], 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, in[5], 0x412u, 0 };
     const dc_vq_t *const m = v->mem;
     const float *const M = m[508].f, *const A = m[730].f, *const B = m[731].f, *const f24 = m[218].f, *const f25 = m[219].f, *const g = m[506].f;
-    if (((in[0] ^ 4) | (in[3] ^ 832) | (in[4] ^ rt[0]) | (in[5] ^ rt[1]) | (in[6] ^ rt[2]) | in[7]) || !(m[220].u[0] & m[221].u[0] & 0xFFFF)
+    if (((in[0] ^ 4) | (in[3] ^ 832) | (in[4] ^ rt[0]) | (uint32_t)((in[5] != 0x30024000u) & (in[5] != 0x300E4000u)) | (in[6] ^ rt[2]) | in[7]) || !(m[220].u[0] & m[221].u[0] & 0xFFFF)
         || A[3] != 1.0f || !dc_vu1_ta_on) { dc_quad_stats.other++; return 0; }
     const float lo = g[3], hi = m[507].f[3];
     float x[4], y[4], q[4];

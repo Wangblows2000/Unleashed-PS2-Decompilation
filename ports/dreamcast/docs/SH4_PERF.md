@@ -659,6 +659,27 @@ Per function: lines and bytes run in a mesh, misses, lines run in at least half 
 below 32 = rare code between hot code. Traces (laptop): `/media/wobbles/MAINSTORAGE/dcport/runs/hw-top/{drt,egbt}_hs5/cachesim_0.{trc,dtr}` (Dragon Road, Egg Base, f1745fb99, 3 updates), ELF `../hs5.unleashed.elf`.
 Judge a change by a replay with the function order searched anew on both sides (`order_text.py --keep`, `-o` to a copy), then by one `ab.py` pair.
 
+### Size of the native code (hw-tight 2026-12-25; estimates, nothing measured in a run yet)
+Traces of ~/order-traces/fr (Deck; the tree before hw-pgo2), 3 updates, today's function order, raw ms of I-stall an update (18.7 cycles a miss; console x 1.22), Dragon Road / Egg Base.
+
+**Blocks that few calls run.** `blocks.py ELF --few 0.25` marks the blocks that run in less than a quarter of their function's calls, `blkpack.cc` puts
+them between the others and the ones that never ran. Replay (tools/prof/blkest.py) with every function of the update laid out so (literal pools and longer branches not counted):
+
+| layout | misses | ms |
+|---|---|---|
+| as traced | 349,181 / 363,007 | 10.88 / 11.31 |
+| never-run blocks behind (what hw-pgo2 aims at) | 313,184 / 313,555 | 9.76 / 9.77 |
+| and those under 10 % of the calls | 293,486 / 305,525 | 9.15 / 9.52 |
+| **under 25 %** | 285,047 / 304,906 | **8.88 / 9.50** |
+| under 50 % | 293,325 / 310,824 | 9.14 / 9.69 |
+
+1,505 functions that run at least 6 times in the two windows have no line in blocks.txt; `--few` adds them.
+
+**-Os.** gs_pvr.c, dc_gfx_policy.c, dc_vu1_native.c, dc_ps2hw.c, dc_gamefast.c, dc_meshcull.c, dc_nncull.c, dc_drawsub.c, dc_nntex.c, dc_csddraw.c, dc_csdfast.c are built -Os (Makefile), gs_pvr.c's loops at -O2 (`#pragma GCC optimize`:
+upload sets, hashes, IMAGE data, PACKED vertices, ta_pack). gs_pvr.c 138.6 -> 117.0 KB; build_state 5,448 -> 4,240 bytes, list_ready 1,024 -> 596, fk_build 592 -> 428, gs_pvr_vu_end 624 -> 352. If the misses follow the sizes: -1.2 / -1.1 ms
+over these files, of it gs_pvr.c -0.69 / -0.59: an upper estimate, the extra instructions are not in it. gs_pvr.c: pvrtest_adc's lists are the same. The other files: bit-equal output is **still to be shown by ab.py**.
+gamelink's `hot_o2` units at -O2 are not worth a change: about 2,000 of 116,000 misses an update.
+
 ### Tables, hw-int 2026-12-22 (release flags; ms per game update at 200 MHz)
 | Window | instructions | issue | I-stall (misses) | D-stall (read / write misses, write-backs) | uncached | busy |
 |---|---|---|---|---|---|---|

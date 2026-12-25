@@ -115,7 +115,10 @@ static uint32_t vu_fser;
 #define VU_FGEN(g) (gs_pvr_vu_fgen = (++vu_fser << 3) | (g))
 static void vu_close(void);
 #define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) vu_close(); gs_pvr_vu_fgen = 0; } while (0)
+#pragma GCC push_options
+#pragma GCC optimize("O2")
 #include "pvr_hash_bulk.h"
+#pragma GCC pop_options
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
 
@@ -446,7 +449,10 @@ static uint32_t uu[UPL_MAX / 32];
 #define RS_T 2u     /* transfers of a set: the game sends 1 or 2; a longer packet goes transfer by transfer */
 static inline int upl_live_at(int i) { return ub[i].st == US_LIVE; }
 static int us_keep;
+#pragma GCC push_options
+#pragma GCC optimize("O2")
 #include "gs_pvr_us.h"
+#pragma GCC pop_options
 /* View indices and places. A view's index (vidx) is what the table position was before views could outlive their
  * upload: view_get takes nviews++ up to VIEW_MAX, then the lowest free index (vfm: free indices below nviews, bit per
  * index), dc_gs_pvr_bind_dt_uv the lowest free one first. Everything that depends on the order of views goes by vidx
@@ -730,7 +736,10 @@ static __attribute__((noinline)) void upl_release(int i) {
     memset(U, 0, sizeof *U); ub[i].b0 = ub[i].b1 = 0; ub[i].hv = 0;
     while (upl_hi && !ub[upl_hi - 1].b1) upl_hi--;
 }
+#pragma GCC push_options
+#pragma GCC optimize("O2")
 #include "gs_pvr_set.h"
+#pragma GCC pop_options
 
 /* Evict least-recently-used re-creatable textures whose frames retired until `need` bytes could be allocated.
  * Returns number of bytes released. */
@@ -1346,6 +1355,8 @@ static void xfer_begin(void) {
     if (cand >= 0 && !tgt_overlaps_range(dbp, n1)) { xfer.u = cand; xfer.same = 1; xfer.got = 0; xfer.total = bytes; xfer.kl = kl; xfer.kgen = kl >= 0 ? us_gen : us_gen - 1; return; }
     xfer_start(kl);
 }
+#pragma GCC push_options
+#pragma GCC optimize("O2")
 static void xfer_feed(const void *p, uint32_t n) {
     rl_sync();
     if (xfer.u < 0) return;
@@ -1390,6 +1401,7 @@ static void xfer_feed(const void *p, uint32_t n) {
     }
     TS.hash_ns += DC_STAT_NS() - t0;
 }
+#pragma GCC pop_options
 
 /* ---------------- CLUT / palette banks ---------------- */
 static int tv_ci PVR_HOT = -1;                       /* first upload of the set tex_view just found live (its CLUT as a rule), for the palette bind right after; -1: none */
@@ -3070,6 +3082,8 @@ static struct { uint32_t left; uint32_t words; uint8_t flg, nreg, ri, fast; uint
  * generic path (vertex_kick). ADC vertices in strips are handled here the way vertex_kick does (no-op on a strip's
  * first two vertices; else end the strip at the previous vertex and restart from the last two GS vertices); anything
  * else (ADC in triangle lists, partial triangles, state changes) leaves the fast path. */
+#pragma GCC push_options
+#pragma GCC optimize("O2")
 static uint8_t c8lut[256];
 /* 1/q via FSRRA(q*q) (SH-4 reciprocal square root, rel. error < 2^-21) instead of FDIV; sign restored. */
 static inline float recip_q(float q) {
@@ -3235,6 +3249,7 @@ typedef struct { uint32_t col, u, v, fog; float s, t, q, qlo, zlo, qhi, zhi; con
 static void fk_z(void) {   /* non-STQ depth mapping: fitted (Z - a) / b, else Z * zscale + 1e-6 */
     fk.zsub = zc.ok ? zc.a : 0.0f; fk.zmul = zc.ok ? zc.inv_b : fk.zscale; fk.zadd = zc.ok ? 0.0f : 1e-6f; fk.zok = zc.ok;
 }
+#pragma GCC pop_options
 static __attribute__((noinline)) void fk_alut(void) {   /* another alpha table than c8lut */
     if (cur.pt_need && cur.list == TA_PT) {
         if (alut_pv != (int)cur.pt_need) {
@@ -3259,6 +3274,8 @@ static void fk_build(void) {
     if (cur.pt_need | (uint32_t)cur.use_fix | (uint32_t)cur.force_a | de) fk_alut();
     fk.mode = cur.textured && cur.stq ? (cur.ztest ? 2 : 1) : 0;
 }
+#pragma GCC push_options
+#pragma GCC optimize("O2")
 
 #define PFU __attribute__((unused))
 #define PF_LOCALS                                                                                                  \
@@ -3437,6 +3454,7 @@ static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t q
     vn = 3; vq_end = ta_cnt[l]; vq_list = l; strip_open = 1; strip_last = d - 8;
     return n;
 }
+#pragma GCC pop_options
 
 /* ---------------- VU1 direct TA path (dc_vu1_ta.h, docs/VU1.md "Direct TA path") ----------------
  * A native VU1 kernel's GIF packet converted by the kernel straight into the TA pool.  begin does what
@@ -4184,7 +4202,10 @@ next:
     }
     gif_stream_full(p, qwc);
 }
+#pragma GCC push_options
+#pragma GCC optimize("O2")
 #include "gs_pvr_run.h"
+#pragma GCC pop_options
 #ifdef GS_PVR_RUN_CHECK
 #include "gs_pvr_runchk.h"
 #endif
@@ -4477,6 +4498,8 @@ static inline uint32_t *ta_at(int l, uint32_t i) {
 /* Where v lies among the pixel centres k + 0.5 of [0, hi >> 16): 2 k between centres k - 1 and k, odd on a centre; past
  * either end as at the end.  Equal for all vertices of a strip = no centre in its closed box.  In 1 / 65536 px, + 0.5;
  * what is less than that above a centre counts as on it. */
+#pragma GCC push_options
+#pragma GCC optimize("O2")
 static inline uint32_t px_cell(float v, int hi) {
     int a = (int)(v * 65536.0f + 32768.0f);                      /* ftrc saturates */
     if (__builtin_expect(a < 1, 0)) a = 1;
@@ -4687,6 +4710,7 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
     ta_farn[l] = far_w;
     return b + vs * sv + 12 * un;
 }
+#pragma GCC pop_options
 #define OPB_LIM_MIN (TA_NCHUNKS / 4u)
 static uint32_t opb_lim;   /* chunks that may be filled before the next opb_ok (opb_fits) */
 static void strm_lim(void) {   /* the pool's chunk limit for the streamed scene's budgets (none streaming: the pool) */
@@ -4845,6 +4869,8 @@ static void strm_order(void) {           /* list_ready, before the state's heade
     }
     rs_z = in && ((const uint32_t *)&cur.hdr)[1] >> 29 != PVR_DEPTHCMP_GREATER ? 1.0f + (float)(int32_t)rs_n * (1.0f / 32768.0f) : 1.0f;
 }
+#pragma GCC push_options
+#pragma GCC optimize("O2")
 static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     const tgt_t *T = &tg[scn[si].tgt];
     const uint64_t t0 __attribute__((unused)) = DC_STAT_NS();
@@ -4869,6 +4895,7 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     end_clips(&scn[si]);
     strm_bytes += ta_send_list(l, sg, ns, keep_open);
 }
+#pragma GCC pop_options
 static int strm_room(void) {   /* the vertex buffer holds what was sent and the pool (none streaming: the pool) */
     return (strm >= 0 ? strm_vram : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree) / TA_VRAM_DEN * TA_VRAM_NUM <= (strm >= 0 ? VB_NOW : VB_ROOM);
 }

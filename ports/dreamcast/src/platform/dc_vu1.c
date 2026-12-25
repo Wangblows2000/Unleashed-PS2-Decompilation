@@ -1223,7 +1223,36 @@ static inline __attribute__((always_inline)) int sd_run_fp(sd_m_t *const m, cons
 #endif
     return 1;
 }
-#define sd_run(m, cl, wl, st, nu, cnt) sd_run_fp(m, cl, wl, st, nu, cnt, sd_fpscr(), 1)
+/* a single quad of d8dd38e2 as three streams, its program's init noted and its constants unchanged since: dc_quad.c, no init, no kernel */
+static __attribute__((noinline)) int sd_quad(const dc_sd_batch_t *const b) {
+    uint32_t in[56] __attribute__((aligned(8)));
+    const float *const uv = (const float *)b->uv;
+    memcpy(in, b->hdr, 16); memcpy(in + 4, b->tag, 16);
+    for (uint32_t i = 0, *w = in + 8; i < 4; i++, w += 12) {
+        const uint32_t c = b->col[i];
+        memcpy(w, b->pos + 3 * i, 12); w[3] = 0;
+        if (b->fmt & DC_SD_COL_USN) { w[4] = c & 255; w[5] = c >> 8 & 255; w[6] = c >> 16 & 255; w[7] = c >> 24; }
+        else { w[4] = (uint32_t)(int8_t)c; w[5] = (uint32_t)(int8_t)(c >> 8); w[6] = (uint32_t)(int8_t)(c >> 16); w[7] = (uint32_t)((int32_t)c >> 24); }
+        memcpy(w + 8, uv + 2 * i, 8); w[10] = w[11] = 0;
+    }
+    return dc_quad_draw(&dc_vu1, in);
+}
+static __attribute__((noinline)) int sd_run(sd_m_t *const m, const uint32_t cl, const uint32_t wl, const uint32_t st, const uint32_t nu) {
+    const uint32_t fp = sd_fpscr(), s = m->s;
+    if ((dc_vu1_noted == 1) & (uint32_t)(m->b.n == 4) & !dc_vu1_cnew & !(m->b.fmt & ~(uint32_t)DC_SD_COL_USN) & (uint32_t)(fp == (fp | 1u | (1u << 18)))
+        && dc_vu1_progs[s].key == 0xd8dd38e2u && dc_quad_draw) {
+        TAIL_SYNC();
+        if (sd_quad(&m->b)) {
+            dc_vu1.tops = m->b.top; dc_vu1.itop = vif.itops; dc_vu1_cur_prog = (uint16_t)s;
+            vif.dbf ^= 1; vif.tops_cur = (vif.base + (vif.offset & -vif.dbf)) & 0x3FF;
+            vif.cl = cl; vif.wl = wl; vif.fast = 1; vif.st = st;      /* as sd_run_fp after a batch */
+            DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack += nu);
+            dc_vu1_prog_calls[s]++;
+            return 1;
+        }
+    }
+    return sd_run_fp(m, cl, wl, st, nu, 1, fp, 1);
+}
 #ifdef DC_VU1_SDCHK
 static sd_m_t sd_chk_m;                                   /* sd_match_c's result on the batch, and its k (sd_try's check) */
 static uint32_t sd_chk_k;
@@ -1246,7 +1275,7 @@ static __attribute__((noinline)) uint32_t sd_try_miss(const uint32_t *p, const u
         sd_memo_s_fill(p, m, topm, k); sd_sf[m->s] = 1;
         cl = 4; wl = 4; st = 1; nu = 1;
     }
-    return sd_run(m, cl, wl, st, nu, 1) ? k : 0;
+    return sd_run(m, cl, wl, st, nu) ? k : 0;
 }
 #ifdef DC_VU1_SDCHK
 #define SD_CHK_PRE() do { sd_chk_m = *m; sd_chk_k = sd_match_c(p, e, &sd_chk_m, topm); } while (0)
@@ -1270,7 +1299,7 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
         if (__builtin_expect(k != 0, 1)) {
             DC_STAT(sd_pm_n[0]++);
             SD_CHK(k, m);
-            return sd_run(m, 3, 1, 3, 4, 1) ? k : 0;                   /* P: CL / WL 3 / 1, stride 3, UNPACKs 4 */
+            return sd_run(m, 3, 1, 3, 4) ? k : 0;                   /* P: CL / WL 3 / 1, stride 3, UNPACKs 4 */
         }
     }
 miss:
@@ -1287,7 +1316,7 @@ miss:
                 dc_vu1_sdchk[1]++;
         }
 #endif
-        if (ks) return sd_run(m, 4, 4, 1, 1, 1) ? ks : 0;               /* S: CL / WL 4 / 4, stride 1, one UNPACK */
+        if (ks) return sd_run(m, 4, 4, 1, 1) ? ks : 0;               /* S: CL / WL 4 / 4, stride 1, one UNPACK */
     }
     return sd_try_miss(p, e, m, topm);
 }
@@ -1381,7 +1410,7 @@ static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t s
         nm_prog(m);
         if (m->fn && hi <= 1023 && !sd_kc(m->b.top, hi)) {
             dc_sd_bound.t = t; dc_sd_bound.starts = 0;                                     /* (t: a sphere round the whole batch) */
-            r = sd_run(m, 4, 4, 1, 4, 1);
+            r = sd_run(m, 4, 4, 1, 4);
         }
         if (!r) nm_codes(&m->b, x);
         i += n;
