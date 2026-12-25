@@ -1,0 +1,14 @@
+# hw-c21: what the batch holds, and what comes out first
+
+Base: hw-c20 2b8591240. One merge per patch: `git revert -m 1 MERGE` takes it out again (the newest merge of a branch first). ms = the authors'
+estimates for an update, none measured in the game. Every merge compiles for the SH-4 and was read by a second agent unless marked.
+Delete this file when the batch is through.
+
+| merge | patch | expected ms | not tested, beyond the game |
+|---|---|---|---|
+| 72c444b8d | two passes: state of up to 8 plain meshes, then their strips (hw-twopass) | -0.9 to -1.1 DR / EGB | stats run must never print 'VU1-GUARD kept mesh'; run_eq says FAIL for two parser state lines, TA words equal |
+| 7c3bf5c9c | coldrepack.py, coldreplay.c: tools only (hw-repack) | 0 | - |
+| 9a29eccb3 | tests/ee_ref: tests only (hw-eeref) | 0 | natives does not link against hw-c20 (mopp_ray) |
+
+## If a run is red: what comes out first
+Newest first; the suspect of each merge stands in its row.
