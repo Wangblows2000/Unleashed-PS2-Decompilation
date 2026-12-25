@@ -4815,7 +4815,7 @@ static int strm_next(void) {
     if (!opb_ok(strm)) return 0;
     ta_seg_t sg[SEG_MAX]; const uint32_t ns = seg_ranges(strm, sg);
     const int e = strm_l;
-    ta_keepz = ta_pass + 1 < TA_PASS_MAX;
+    ta_keepz = ta_pass + 1 < TA_GAME_PASSES;
     strm_send(strm, e, sg, ns, 0);
     ta_keepz = 0;
     ta_release(e);
@@ -4834,13 +4834,13 @@ static void strm_end(int si) {
     strm_send(si, f, sg, ns, 0);
     for (int l = 0; l < TA_NLISTS; l++) if (l != f && !(done >> l & 1)) strm_send(si, l, sg, ns, 0);
 }
-/* The scene goes on with new lists (pvr_ta.h TA_PASS_MAX): all three end with what the pool holds, the TA continues, and the PVR
+/* The scene goes on with new lists (pvr_ta.h TA_GAME_PASSES): all three end with what the pool holds, the TA continues, and the PVR
  * draws what comes now after all of that, over the same depth buffer. Nothing is cut or copied, and the GS order holds between the
  * two passes whatever the list. For a pool full of lists that wait, or a punch-through draw after its list's end.
  * 0: not possible (no scene streams, entries of another open scene in the pool, no pass, vertex room or pointers left): cut. The TA's
  * own pointer position says so after the lists have ended (ta_pass_begin): then the scene is closed as it is (strm_close), and cut. */
 static int pass_next(void) {
-    if (strm < 0 || ta_pass + 1 >= TA_PASS_MAX) return 0;
+    if (strm < 0 || ta_pass + 1 >= TA_GAME_PASSES) return 0;
     strip_end(); vq_sync(); seg_close();
     for (int j = 0; j < nseg; j++) for (int l = 0; l < TA_NLISTS; l++)
         if (segs[j].e[l] > segs[j].s[l] && seg_scn[j] != strm && !scn[seg_scn[j]].sent) return 0;
@@ -4904,7 +4904,6 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     strm = -1;
     ta_strm_last();
     if (strm_done != (1u << TA_NLISTS) - 1) strm_end(si);   /* (all ended: pass_next) */
-    if (strm_vram > VB_PASS) ta_multi_n = 0;                /* its vertices may lie in the matrix for several passes */
 #ifndef DC_NOSTATS
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif

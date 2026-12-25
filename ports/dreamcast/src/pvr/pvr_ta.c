@@ -44,7 +44,6 @@ static void pool_reset(void) {
  * TA_ISP_LIMIT likewise: 128 bytes before the end of either set's vertices, so not set 0's bins nor framebuffer 0.
  * Nothing is drawn yet: only addresses change, then KOS's own code writes the tile matrices and the registers. */
 #define TA_ENTRY0 (1u << 28 | 1u << 29)   /* the empty first entry: KOS's, but pre-sorted as all others: the PVR may hang where the sort mode changes between tiles */
-uint32_t ta_multi_n;
 static uint32_t ta_multi, ta_single;                   /* tile matrix for several passes; set 0's own */
 static void ta_sets(void) {
     if (!pvr_state.valid) return;                           /* host-side tests without a PVR */
@@ -58,7 +57,7 @@ static void ta_sets(void) {
     const int o = irq_disable();
     for (int j = 0; j < PVR_OPB_COUNT; j++) a->opb_addresses[j] += opb - a->opb;
     a->opb = opb; a->vertex_size = opb - 128u; a->opb_overflow_count = TA_OPB_OVF; a->tile_matrix = tm;
-    ta_single = tm; ta_multi = opb - 128u - TA_MULTI_ROOM; ta_multi_n = 0;
+    ta_single = tm; ta_multi = opb - 128u - TA_MULTI_ROOM;
     b->vertex_size = TA_SET1_VBUF - 128u;
     pvr_state.frame_buffers[0].frame = b->vertex + TA_SET1_VBUF;
     pvr_init_tile_matrices(true);                           /* true: no autosort, as dc_gs_pvr_init_params */
@@ -732,7 +731,8 @@ void ta_strm_begin(void) { pvr_state.lists_enabled |= TA_HOLD; }
  * long that takes, every 100 ms reported like any other wait for the PVR (render_tmo). TA_LIST_CONT leaves its positions
  * (TA_NEXT_OPB, TA_ITP_CURRENT) and writes the new bins at TA_OL_BASE; the read makes sure the writes are done before data comes
  * on the other path. Now that the TA is idle its pointer position is exact: 0, and nothing changed, if it has passed the limit
- * the next pass would have (opb_ok's bound was wrong: reported). The scene can only be closed then. */
+ * the next pass would have (opb_ok's bound was wrong: reported). The scene can only be closed then. The same for the vertices, whose limit
+ * moves down to the tile matrix for several passes (128 bytes before it: the TA may store at the limit, KOS puts the background plane at the end). */
 static uint32_t g_over;
 int ta_pass_begin(void) {
     if ((pvr_state.lists_transferred & TA_LISTS) != TA_LISTS) {
@@ -745,10 +745,13 @@ int ta_pass_begin(void) {
     }
     const uint32_t lim = pass_bins(ta_pass + 1) - TA_OPB_GAP, pos = PVR_GET(PVR_TA_OPB_POS), vpos = PVR_GET(PVR_TA_VERTBUF_POS);
     if (opb_sh >= 0 && pos << opb_sh > lim) { guard_line(++g_over, "object pointers reach the next pass's bins", pos << opb_sh, lim, ta_pass); return 0; }
+    const uint32_t vlim = ta_multi - 128u;
+    if (vpos > vlim) { guard_line(++g_over, "vertices reach the tile matrix for several passes", vpos, vlim, ta_pass); return 0; }
     bus_free("TA registers written beside its DMA");
     ta_pass++; ta_cur.passes++;
     pvr_state.lists_transferred = 0; pvr_state.lists_closed = 0;
     PVR_SET(PVR_TA_OPB_END, lim);
+    PVR_SET(PVR_TA_VERTBUF_END, vlim);
     PVR_SET(PVR_TA_OPB_START, pass_bins(ta_pass));
     PVR_SET(PVR_TA_LIST_CONT, 0x80000000u);
     (void)PVR_GET(PVR_TA_LIST_CONT);
@@ -776,11 +779,10 @@ static void multi_write(uint32_t n) {
         *v++ = 0x80000000u;
         *v++ = a->opb_addresses[PVR_LIST_PT_POLY] + b + 4u * TA_OPB_PT * t;
     }
-    ta_multi_n = n;
 }
 void ta_strm_last(void) {
     if (ta_pass) {
-        if (ta_multi_n != ta_pass + 1) multi_write(ta_pass + 1);
+        multi_write(ta_pass + 1);
         pvr_state.ta_buffers[0].tile_matrix = ta_multi;
     }
     pvr_state.lists_enabled &= ~TA_HOLD;    /* the end of the last list starts the render; all have ended (ta_pass_begin gave 0): the next PVR interrupt, a vblank at the latest */
