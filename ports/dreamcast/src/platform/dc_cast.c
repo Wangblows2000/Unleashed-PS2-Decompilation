@@ -19,6 +19,7 @@ uint32_t func_0054D210(uint32_t, uint32_t, uint32_t);
 uint32_t func_006220A0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_00622470(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_00552AF0(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_005DA130(uint32_t, uint32_t);
 uint32_t func_00630FE0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_0061EFE0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 typedef uint32_t __attribute__((may_alias)) kc_w;
@@ -305,4 +306,70 @@ uint32_t __wrap_func_005924C0(uint32_t s, uint32_t box, uint32_t keys, uint32_t 
     const uint32_t n = arr[1], cap = arr[2];
     if (!(cap & 0x80000000u)) func_00552AF0(W(0x00872F58u), arr[0], (cap & 0x3FFFFFFFu) << 2, 22);
     return n;
+}
+
+/* Phantom of the player's proxy: +8 world, +0x10 its body, +0x80 / +0x84 listeners, +0x150 / +0x154 the bodies in its box
+ * (agent, body). 0x5D9080 (phantom, from, to, collector, start collector): cast to a point (to: +0x10 / +0x14 tolerances);
+ * 0x5D97D0 (phantom, body): a body has left the box; 0x5DAAB0 (-, pair): tells the phantoms of a pair. */
+uint32_t __wrap_func_005D9080(uint32_t ph, uint32_t from, uint32_t to, uint32_t coll, uint32_t start) {
+    KC_BUF float box[8] __attribute__((aligned(16)));
+    KC_BUF union { uint32_t w[28]; float f[28]; } in __attribute__((aligned(16)));
+    float d[4];
+    kc_words((void *)(uintptr_t)(ph + 0xD0), from, 4);
+    const uint32_t body = W(ph + 0x10);
+    ((uint32_t (*)(uint32_t, uint32_t, uint32_t, float))mips_resolve(W(W(body) + 0x24)))
+        (body, ph + 0xA0, A32(box), 0.5f * PF(W(W(ph + 8) + 0x6C))[1] + PF(to)[5]);
+    for (int i = 0; i < 4; i++) {
+        const float v = PF(to)[i] - PF(from)[i];
+        d[i] = v;
+        box[i] = box[i] + (0.0f < v ? 0.0f : v);
+        box[4 + i] = box[4 + i] + (0.0f <= v ? v : 0.0f);
+    }
+    func_005DA130(ph, A32(box));
+    const uint32_t cfg = W(W(ph + 8) + 0x6C);
+    in.w[0] = W(cfg); in.w[2] = W(cfg + 8); in.w[3] = W(cfg + 12); in.w[4] = W(cfg + 16);
+    kc_words(in.w + 8, cfg + 32, 12);
+    in.w[26] = W(cfg + 108);
+    in.f[20] = d[0]; in.f[21] = d[1]; in.f[22] = d[2]; in.f[23] = d[3];
+    in.f[25] = sqrtf(fabsf((d[0] * d[0] + d[1] * d[1]) + d[2] * d[2]));
+    in.w[1] = W(to + 20); in.w[24] = W(to + 16);
+    for (int32_t n = (int32_t)W(ph + 0x154) - 1; n >= 0; n--) {
+        const uint32_t e = W(ph + 0x150) + 8 * (uint32_t)n, ag = W(e);
+        ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))mips_resolve(W(W(ag) + 0x1C)))
+            (ag, ph + 0x10, W(e + 4), A32(&in), coll, start);
+    }
+    return 0;
+}
+uint32_t __wrap_func_005D97D0(uint32_t ph, uint32_t body) {
+    if (!W(body)) return 0;
+    int32_t i = (int32_t)W(ph + 0x154) - 1;
+    for (uint32_t e = W(ph + 0x150) + 8 * (uint32_t)i; i >= 0 && W(e + 4) != body; i--) e -= 8;
+    KC_BUF struct { uint32_t ph, body; uint8_t was, r_[3]; } ev;
+    ev.ph = ph; ev.body = body; ev.was = i >= 0;
+    for (int32_t n = (int32_t)W(ph + 0x84) - 1; n >= 0; n--) {
+        const uint32_t l = W(W(ph + 0x80) + 4 * (uint32_t)n);
+        if (l) VF(l, 0xC)(l, A32(&ev), 0, 0);
+    }
+    if (i < 0) return 0;
+    const uint32_t ag = W(W(ph + 0x150) + 8 * (uint32_t)i);
+    if (ag) {
+        KC_BUF struct { uint32_t vt; uint16_t size, refs; uint32_t r_[10]; } gone __attribute__((aligned(16)));
+        gone.vt = 0x0085FEA0u; gone.refs = 1;
+        VF(ag, 0x24)(ag, A32(&gone), 0, 0);
+    }
+    const uint32_t n = W(ph + 0x154) - 1, a = W(ph + 0x150);
+    *(uint32_t *)(uintptr_t)(ph + 0x154) = n;
+    kc_words((void *)(uintptr_t)(a + 8 * (uint32_t)i), a + 8 * n, 2);
+    return 0;
+}
+#define S8(a) ((uint32_t)(int32_t)*(const int8_t *)(uintptr_t)(a))
+uint32_t __wrap_func_005DAAB0(uint32_t me, uint32_t pair) {
+    (void)me;
+    for (uint32_t k = 0; k < 8; k += 4) {
+        const uint32_t p = W(pair + k);
+        if (S8(p + 4) != 2) continue;
+        const uint32_t o = W(pair + 4 - k), b = p + S8(p + 5), t = b + S8(b + 16);
+        VF(t, 0x2C)(t, o + S8(o + 5), 0, 0);
+    }
+    return 0;
 }
