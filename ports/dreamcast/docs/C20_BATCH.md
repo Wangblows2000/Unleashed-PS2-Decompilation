@@ -65,6 +65,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 584c5ab7f | hw-hot2 faa28d693 + e60ccf7ed: nine natives (2D fitting, world ray, segment / triangle, key quaternion, vectors; read by ac11) | -0.3 to -0.5 DR / TUT, -0.2 night (estimate, still with the model draw, which hw-prep4 has) | link, game, ms; host 0 mismatches |
 | f8eaa25af | hw-solver 57af4259d + 49baa9c5b: Havok penetration depth 0x61BD00, closest points 0x620D10 native (not read by a second agent) | -0.45 PTR, -0.2 EUC (estimate) | SH-4 run, game, ms, controls; results 1 and 2 of 0x61BD00 never came up; 0x620D10 with stand-ins for its callees |
 | 9aa611799 | hw-pose f77ce8779: the two fast paths of 3be0621f4 and d1acaf200 compare with the linked functions (they were dead on the console; read by ac11) | makes those two work; 0f08626ff is -0.07, not -0.1 | full link, game, ms; host 0 different |
+| 1423516fc | hw-tex2 412c8361e (read by a07) | up to -1.8 where the flush happens | game, ms; watch flush counters and cut pictures |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
