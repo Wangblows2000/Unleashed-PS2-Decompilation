@@ -68,7 +68,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 1423516fc | hw-tex2 412c8361e (read by a07) | up to -1.8 where the flush happens | game, ms; watch flush counters and cut pictures |
 | 6452d4914 | hw-tex2 249b24610 (read by a07) | -0.04 DR, -0.15 EGB (estimate) | game, ms |
 | f15a20b01 | hw-tex2 6dc7a0769 (read by a07) | -0.1 to -0.4 (estimate) | game, ms; 'PVR-GUARD far entry is none' must not appear; far_eq.sh |
-| 28cb0e245 | BOOST GAUGE 60eadf2eb: mips2c.py takes a call's float result read behind a branch; 24 translated functions change (read by ac11; a4ea reads the rule) | fix, no ms | link, game; all translated units are made again; Apotos trace HUD+0xC1C must be 3.0 |
+| 28cb0e245 | BOOST GAUGE 60eadf2eb: mips2c.py takes a call's float result read behind a branch; 24 translated functions change (read by ac11; a4ea reads the rule) | fix, no ms | link, game; boosting now widens the view (70 to 100 degrees, before near 60), so it draws more than c19x: suspect for higher ms or a full TA room in a boost; all translated units are made again; Apotos trace HUD+0xC1C must be 3.0 |
 | d6afa6458 | hw-order2 d13eebdc5: order_offline.sh, the order list on the laptop | tool | the run on c20's ELF |
 | 062bfcc8b | hw-hot2 25727822c: particle emission set-up 0x102DC0 native (read by ac11) | -0.1, SEA / m60 -0.2 (estimate) | link, game, ms, controls |
 | 875a17d13 | hw-coll fe62ef9ea: game rays 0x1F2890 that hit nothing answered from one box (read by ac11) | -0.5 to -1.0 day (estimate) | game, ms; FIRST SUSPECT for a fall through a floor or a missed wall; box dropped with changed lists only read |
