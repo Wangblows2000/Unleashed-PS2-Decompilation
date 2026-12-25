@@ -21,7 +21,11 @@ typedef struct { int screen, open, latest, gcls; float sx, sy, pw, ph; uint32_t 
 typedef struct { int tr_seen, pt_seen; } scn_t;
 typedef struct { uint32_t seq; } upl_t;
 static tgt_t tg[8]; static scn_t scn[4]; static upl_t upl[64]; static struct { uint16_t ge1, ge80; } pb[64];
-static struct { unsigned promoted, pt_op, pt_keep, hits, pal_hit, t4baked, no_tex, late; } S;
+static struct { unsigned promoted, pt_op, pt_keep, hits, pal_hit, t4baked, no_tex, late, late_pt; } S;
+static uint32_t ta_pass;
+#define TA_GAME_PASSES 1u
+#define DC_TP_SYNC() ((void)0)
+#define ta_udiv(a, b) ((uint32_t)(a) / (uint32_t)(b))
 static struct { unsigned shadow_drop, shadow_blob, postfx_drop; } dc_gfx_stats;
 static struct { float a, inv_b, b; int ok; } zc;
 enum { GK_KEEP = 0, GK_DROP_SHADOW, GK_DROP_POSTFX, GK_BLOB };
@@ -65,7 +69,7 @@ static uint32_t fh(uint32_t h, const void *p, size_t n) { const uint8_t *b = p; 
 int main(int argc, char **argv) {
     const long dbg = getenv("DBG") ? atol(getenv("DBG")) : -1;   /* the fields after that step */
     const long n = atol(argv[1]); rs = strtoull(argv[2], 0, 0);
-    static const uint32_t te[8] = { 0x5000D, 0x5000D, 0x50000, 0x3000D | 0x800 << 4 >> 4, 0x5080B, 0x30000, 0x10000, 0x5000B | 0x40 << 4 }, al[8] = { 0x44, 0x44, 0x48, 0x68, 0x2A, 0x54, 0x0A, 0x64 };
+    static const uint32_t te[8] = { 0x5000D, 0x51001, 0x50000, 0x3000D | 0x800 << 4 >> 4, 0x5080B, 0x30000, 0x10000, 0x5000B | 0x40 << 4 }, al[8] = { 0x44, 0x44, 0x48, 0x68, 0x2A, 0x54, 0x0A, 0x64 };
     for (int i = 0; i < 256; i++) c8lut[i] = i >= 128 ? 255 : (uint8_t)(i * 2);
     for (int i = 0; i < 8; i++) { tg[i].screen = i < 3; tg[i].open = -1; tg[i].latest = i & 1 ? -1 : 0; tg[i].sx = 1.0f; tg[i].sy = 1.0714f; tg[i].pw = 640; tg[i].ph = 480; }
     for (int i = 0; i < 64; i++) { pb[i].ge1 = (uint16_t)h32(i) | (i & 1 ? 0xFFFF : 0); pb[i].ge80 = (uint16_t)h32(i + 99) & pb[i].ge1; }
