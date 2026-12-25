@@ -587,16 +587,18 @@ static int l2_part(uint32_t pg, uint32_t k, void *dst) {
     return got == want ? 0 : -1;
 }
 /* dc_vm_set_part: a further part of a page that is in a frame (IRQs masked; the TLB-miss exception, dc_vm_pin, l2_drop). No frame: does L2 still
- * hold the page (the slot can go between the copy of the first part and the frame's entry in pt) */
+ * hold the page (the slot can go between the copy of the first part and the frame's entry in pt); last 1: and may its parts go into mixed frames */
+static int l2_away(uint32_t pg) { return pg < l2_head && pg < 32 && l2_of[pg] != pg + 1 && !(l2_lent >> pg & 1u); }   /* a head page out of its own slot: l2_page_in */
 static uint32_t l2_parts;
 static int cold_part(void *frame, uint32_t va, int last) {
     const uint32_t pg = (va - cold_lo) / DC_VM_FRAME, off = va % DC_VM_FRAME, pt0 = (uint32_t)timer_us_gettime64();
-    if (!frame) return l2_of[pg] ? 0 : -1;
+    if (!frame) return l2_of[pg] && !(last && l2_away(pg)) ? 0 : -1;
     const int rc = l2_part(pg, off / DC_VM_PART, (uint8_t *)frame + off);
     dc_perf_add(DCP_COLD, (uint32_t)timer_us_gettime64() - pt0);
     if (rc) return rc;
-    if (last) ftag[((uint8_t *)frame - fpool) / DC_VM_FRAME] = (uint16_t)pg;
-    l2_parts++;
+    if (last == 1) ftag[((uint8_t *)frame - fpool) / DC_VM_FRAME] = (uint16_t)pg;
+    if (last == 2) { l2_note(pg); play_count(pg); l2_hits++; pl_add(pg, va); }   /* a page-in, as cold_fill_ */
+    else l2_parts++;
     return 0;
 }
 /* L2 hit: copy page pg from its slot into dst (0), or -1 when L2 does not hold it. Overlay pages, and all without COLDSUM.BIN */
@@ -633,8 +635,7 @@ static int l2_get(uint32_t pg, void *dst) {
 /* a .cold page-in from L2, foff = the byte that faulted: DC_VM_FILL_PART = its 4 KiB are in dst, 0 = the page is, -1 = not in L2. Whole for a
  * head page away from its own slot (l2_file puts it back at its eviction, out of a whole frame) */
 static int l2_page_in(uint32_t pg, uint32_t foff, void *dst) {
-    const int away = pg < l2_head && pg < 32 && l2_of[pg] != pg + 1 && !(l2_lent >> pg & 1u);
-    if (ftag && foff < DC_VM_FRAME && !away && l2_part(pg, foff / DC_VM_PART, (uint8_t *)dst + (foff & ~(DC_VM_PART - 1))) == 0) {
+    if (ftag && foff < DC_VM_FRAME && !l2_away(pg) && l2_part(pg, foff / DC_VM_PART, (uint8_t *)dst + (foff & ~(DC_VM_PART - 1))) == 0) {
         ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)(pg | FT_PART);
         l2_hits++;
         return DC_VM_FILL_PART;
@@ -1406,6 +1407,7 @@ uint32_t __wrap_func_000E7DC0(uint32_t self) {               /* MActionSonic_vfu
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
     left = 1; play_on = 0;                                    /* play_watch unpins at its next tick */
+    dc_vm_mix(NULL);
     for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) if (page_away(pg)) n += page_ahead(pg);
     printf("cold: stage left: %u of %lu pages read ahead in %lu ms, hang report after %d s\n", n, (unsigned long)warm_n, (unsigned long)(timer_ms_gettime64() - t0), dc_hw_limit ? dc_hw_limit() : 0);
     return __real_func_000E7DC0(self);
@@ -1493,6 +1495,7 @@ static void play_watch(void) {
     }
     ok = 1;
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
+        dc_vm_mix(NULL);
         uint32_t key = m == MODE_ACTION ? (ok && ms && ms < MS_PLAY ? 0x100u : 0u) : m == 6 || m == 14 || m == 15 ? m : 0;   /* adventure, world, scenario */
         int warm = key && key != warm_key && (other || m != MODE_ACTION);
         warm_key = key;
@@ -1572,6 +1575,7 @@ static void play_watch(void) {
     }
     dc_vm_pin_sample();
     ps_ok = next >= core_pages;
+    if (ps_ok && play_on) dc_vm_mix(l2_victim);               /* the frames left over: parts of many pages */
     if (next >= core_pages && !(++hot_tick & 7)) play_hot(0); /* list done: every 2 s (8 reporter ticks) */
     if (next >= core_pages && lend_tick < PH_LEND && ++lend_tick == PH_LEND) l2_lend();   /* (a pause does not lend) */
     if (lend_tick >= PH_LEND) next_keep();
