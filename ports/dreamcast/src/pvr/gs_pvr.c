@@ -346,27 +346,34 @@ static void cdat_put(uint32_t *d, uint32_t n, uint32_t hhi, uint32_t hlo, uint32
     cdp[c][cdpn[c]].d = d; cdp[c][cdpn[c]].hhi = hhi; cdp[c][cdpn[c]].hlo = hlo; cdp[c][cdpn[c]].fp = fp;
     cdp[c][cdpn[c]++].age = ++cdp_age;
 }
-typedef struct {
-    int16_t upl; uint16_t px, py, w, h; uint8_t psm, tw, th, state, alpha, pal, baked, pinned, borrow;
-    uint8_t amin; uint16_t amask;            /* lowest texel alpha level (pvrtex.h FL_AMIN); PAL4: used indices (0 unknown) */
+typedef struct {   /* three cache lines: what a draw takes from its view; what finds it; the rest */
+    int16_t upl; uint16_t w, h;
+    uint16_t amask;                          /* PAL4: used indices (0 unknown) */
+    uint8_t state, band, alpha, pal;         /* band: of an upload with a banded level: drawable or not hangs on other uploads (view_get) */
+    uint8_t amin;                            /* lowest texel alpha level (pvrtex.h FL_AMIN) */
     uint8_t nsu, nsv;                        /* texture diet (pvrtex.h PVTX_FMT_NS): PVR texture (w >> nsu, h >> nsv);
                                               * UVs stay normalized to w / h = the game's TEX0 TW / TH */
+    uint8_t borrow;                          /* vram belongs to the upload (native leaf), not to the view */
+    pvr_ptr_t vram; int32_t toff;            /* texture address = vram + toff (VQ small codebook) */
+    uint32_t fmt; const dc_tex *dt;
+    uint32_t klo, khi;                       /* tex_view: the TEX0 it was last found for (tv_key); klo 0: none */
+    uint32_t last_used;
     uint32_t blk;                            /* DT binding: its TBP0; else TBP0 as block offset in the upload */
-    uint32_t fmt, bytes, last_used, fail_frame;
+    uint8_t psm, tw, th, baked;
     uint16_t cbp; uint8_t csa, cpsm;         /* baked CLUT identity (with cseq) */
+    uint32_t cseq;
+    uint16_t unext;                          /* next view of the same upload (place + 1, ascending vidx; 0: end) */
     uint16_t vidx;                           /* table index (order of the chains and of every scan's ties); the entry's
                                               * place in views[] is only storage */
+    uint16_t px, py; uint8_t pinned;
     uint8_t ghost;                           /* kept across a replaced upload (see park): 1 with the parked VRAM,
                                               * 2 attached to the upload that took it, not a view yet (no index) */
-    uint8_t band;                            /* of an upload with a banded level: drawable or not hangs on other uploads (view_get) */
-    uint32_t cseq;
-    pvr_ptr_t vram; const dc_tex *dt; uint32_t blocks;
+    uint32_t bytes, fail_frame, blocks;
     float dus, dvs;                          /* DT binding with a UV map (dc_gs_pvr_bind_dt_uv): DC texture units per
                                               * TEX0-normalized unit; 0 = plain binding (UVs normalized to dt->w/h) */
-    int32_t toff; const pvtx_rec_t *rec;     /* texture address = vram + toff (VQ small codebook); pack record (re-creatable)
-                                              * borrow: vram belongs to the upload (native leaf), not to the view */
-    uint16_t unext;                          /* next view of the same upload (place + 1, ascending vidx; 0: end) */
-} view_t;
+    const pvtx_rec_t *rec;                   /* pack record (re-creatable) */
+} __attribute__((aligned(32))) view_t;
+_Static_assert(sizeof(void *) != 4 || (sizeof(view_t) == 96 && offsetof(view_t, klo) == 32 && offsetof(view_t, px) == 64), "view_t: its three cache lines");
 static upl_t upl[UPL_MAX];
 static view_t views[VIEW_MAX];
 static int nviews;   /* indices handed out (vidx < nviews) */
@@ -1600,6 +1607,7 @@ static __attribute__((noinline)) view_t *view_get_new(int ui, uint32_t ofs, view
                 if (k != g->vidx) { ul_unlink(g); g->vidx = (uint16_t)k; ul_link(g); }
                 g->ghost = 0;
             }
+            g->klo = 0;                                      /* bound to another CLUT: tex_view finds it anew */
             g->cbp = (uint16_t)cbp; g->csa = (uint8_t)csa; g->cpsm = (uint8_t)cpsm; g->cseq = cseq;
             g->last_used = frame_no;
             if (rc) { view_t4baked = 1; return NULL; }
@@ -1658,6 +1666,59 @@ static view_t *view_get_chk(uint32_t tbp0, unsigned psm, unsigned tw, unsigned t
 }
 #define view_get view_get_chk
 #endif
+
+/* tex_view: the view TEX0 names, with its CLUT (NULL: none, not drawn).
+ * A texture of a set (gs_pvr_set.h) is found in one step: the set keeps the place of the view it was last drawn with (rset_t.mv), the view the
+ * TEX0 it was found for (klo, khi; CBP as distance from TBP0: a set moves as a whole).  The same answer as tv_find, because
+ *  - all uploads of the set are live (nz 0): the texture's at TBP0, and for a baked view the CLUT's too, a member of the same set (asked when
+ *    the view is noted); records, CLUT entries and seq of an upload in a set never change, one that is written over sleeps or ends the set;
+ *  - a new set starts with mv 0, one whose uploads get another distance too (rs_move);
+ *  - a view freed is cleared, one bound to another CLUT upload loses its key; the view must be the upload's and loaded, its texture address
+ *    is read from it as ever;
+ *  - no DT binding exists, and views of banded levels are never noted. */
+static inline uint32_t tv_khi(const uint32_t lo, const uint32_t hi) { const uint32_t p = lo >> 20 & 0x3F; return p == 0x13 || p == 0x14 ? hi - ((lo & 0x3FFF) << 5) : hi; }
+#define TV_KLO(lo) ((lo) >> 14 | 1u << 31)
+static __attribute__((noinline)) view_t *tv_find(const uint64_t t0) {
+    const unsigned tbp0 = t0 & 0x3FFF, psm = (t0 >> 20) & 0x3F, tw = (t0 >> 26) & 15, th = (t0 >> 30) & 15;
+    const unsigned cbp = (t0 >> 37) & 0x3FFF, cpsm = (t0 >> 51) & 15, csa = (t0 >> 56) & 31;
+    view_t *V = NULL;
+    int ci = -1;
+    if ((psm == 0x13 || psm == 0x14) && ((t0 >> 55) & 1)) { warn_once(15, "CSM2 CLUT unsupported"); return NULL; }
+    if (psm != 0x13) V = view_get(tbp0, psm, tw, th, 0, 0, 0, 0, 0);
+    /* T8: colour applied at build time with its paired CLUT, or a PAL8 record ('btn' class leaves: CLUT bound to palette RAM by the caller,
+     * 4 banks of 256); T4 baked at build time: paired with its CLUT upload like T8 */
+    if (psm == 0x13 || (!V && view_t4baked)) {
+        ci = clut_upl(cbp, cpsm);
+        V = ci < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ci].seq);
+        DC_STAT(if (V && psm != 0x13) S.t4baked++);
+    }
+    if (!V) { S.no_tex++; return NULL; }
+    if (V->borrow && !V->band && !V->blk && V - views < 255 && ub[V->upl].set) {
+        rset_t *const S1 = &rs[ub[V->upl].set - 1u];
+        if (!S1->nz && (ci < 0 || ub[ci].set == ub[V->upl].set)) {
+            S1->mv = (uint8_t)(V - views + 1); V->klo = TV_KLO((uint32_t)t0); V->khi = tv_khi((uint32_t)t0, (uint32_t)(t0 >> 32));
+        }
+    }
+    return V;
+}
+static inline __attribute__((always_inline)) view_t *tex_view(const uint64_t t0) {
+    const uint32_t lo = (uint32_t)t0, b = lo & 0x3FFF;
+    const int i = (int)ubh[DBH(b)].slot - 1;
+    if (i >= 0 && ub[i].b0 == b && ub[i].st == US_LIVE && ub[i].set && !(dtm_chg | dtm_any)) {
+        const rset_t *const S1 = &rs[ub[i].set - 1u];
+        view_t *const V = &views[(int)S1->mv - 1];
+        if (S1->mv && !S1->nz && V->upl == i && V->klo == TV_KLO(lo) && V->khi == tv_khi(lo, (uint32_t)(t0 >> 32)) && V->state == 1) {
+            DC_STAT(rc_s.tv++; S.hits++; S.t4baked += V->baked && V->psm == 0x14);
+            V->last_used = frame_no;
+#ifdef GS_PVR_RUN_CHECK
+            view_t4baked = 0;
+            view_chk(V, b, V->psm, V->tw, V->th, V->baked, (uint32_t)(t0 >> 37) & 0x3FFF, (uint32_t)(t0 >> 56) & 31, (uint32_t)(t0 >> 51) & 15);
+#endif
+            return V;
+        }
+    }
+    return tv_find(t0);
+}
 
 int dc_gs_pvr_bind_dt(uint32_t tbp0, uint32_t blocks, const dc_tex *t) { return dc_gs_pvr_bind_dt_uv(tbp0, blocks, t, 0.0f, 0.0f); }
 /* us/vs > 0: the game's texture coordinates are taken as normalized to its TEX0 TW/TH (texel UVs / 2^TW, ST as is)
@@ -2493,7 +2554,7 @@ static void build_full(void) {
     int tex_alpha = 0;
     unsigned tex_lv = 0;   /* lowest GS texel alpha level (pvrtex.h FL_AMIN): 0 unknown / some 0, 1 >= 1, 2 >= 0x80 */
     if (tme) {
-        unsigned tbp0 = t0 & 0x3FFF, psm = (t0 >> 20) & 0x3F, tw = (t0 >> 26) & 15, th = (t0 >> 30) & 15;
+        unsigned tbp0 = t0 & 0x3FFF, tw = (t0 >> 26) & 15, th = (t0 >> 30) & 15;
         uint32_t ox, oy;
         const int si = plain || gk == GK_BLOB ? -1 : tgt_lookup_tex(tbp0, &ox, &oy);
         if (__builtin_expect(si >= 0 || gk == GK_BLOB, 0)) {
@@ -2501,20 +2562,8 @@ static void build_full(void) {
             tex_alpha = gk == GK_BLOB;
         } else {
             unsigned cbp = (t0 >> 37) & 0x3FFF, cpsm = (t0 >> 51) & 15, csa = (t0 >> 56) & 31;
-            if ((psm == 0x13 || psm == 0x14) && ((t0 >> 55) & 1)) { warn_once(15, "CSM2 CLUT unsupported"); cur.ok = 0; return; }
-            if (psm == 0x13) {   /* T8: colour applied at build time with its paired CLUT, or a PAL8 record ('btn' class
-                                  * leaves: CLUT bound to palette RAM below, 4 banks of 256) */
-                int ci = clut_upl(cbp, cpsm);
-                V = ci < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ci].seq);
-            } else {
-                V = view_get(tbp0, psm, tw, th, 0, 0, 0, 0, 0);
-                if (!V && view_t4baked) {   /* T4 baked at build time: paired with its CLUT upload like T8 */
-                    int ci = clut_upl(cbp, cpsm);
-                    V = ci < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ci].seq);
-                    DC_STAT(if (V) S.t4baked++);
-                }
-            }
-            if (!V) { S.no_tex++; cur.ok = 0; return; }
+            V = tex_view(t0);
+            if (!V) { cur.ok = 0; return; }
             if (V->pal) {
                 unsigned ncol = V->pal == 8 ? 256 : 16;
                 int unit = pal_bind(cbp, csa, cpsm, ncol);
@@ -4152,8 +4201,8 @@ void dc_gs_pvr_report(void) {
            U_(uc.load[PF_FULL]), U_(uc.load_b[PF_FULL]), U_(uc.load[PF_AGE]), U_(uc.load_b[PF_AGE]), U_(uc.load[PF_VRAM]), U_(uc.load_b[PF_VRAM]),
            U_(uc.ld_us), U_(uc.clut), U_(uc.cswap), U_(uc.ccopy), U_(uc.ccopy_b), U_(uc.drop[PF_FULL]), U_(uc.drop[PF_AGE]), U_(uc.drop[PF_VRAM]), U_(uc.npk), U_(PARK_MAX), U_(uc.pkb), U_(uc.skup), U_(uc.dsp),
            U_(uc.dsp ? uc.dsp_n / uc.dsp : 0), U_(uc.dsp_max), U_(uc.dsp_old));
-    printf("GS-PVR SET: upload packets taken whole %u (%u transfers, %u put back), by transfer %u, other form %u, sets made %u ended %u (record wanted elsewhere %u) moved %u, known by address %u (%u forgotten, %u compared, known packets differ %u), uploads asleep %u peak %u, slots %u, CLUT bytes asleep %u\n",
-           U_(rc_s.run), U_(rc_s.xfer), U_(rc_s.wake), U_(rc_s.no), U_(rc_s.other), U_(rc_s.made), U_(rc_s.lost), U_(rc_s.steal), U_(rc_s.move), U_(rc_s.known), U_(rc_s.kdrop), U_(rc_s.kcmp), U_(rc_s.kbad), U_(rc_s.nz), U_(rc_s.nz_peak), U_(upl_hi), U_(rs_clut()));
+    printf("GS-PVR SET: upload packets taken whole %u (%u transfers, %u put back), by transfer %u, other form %u, sets made %u ended %u (record wanted elsewhere %u) moved %u, known %u (%u compared, known packets differ %u), views by note %u, uploads asleep %u peak %u, slots %u, CLUT bytes asleep %u\n",
+           U_(rc_s.run), U_(rc_s.xfer), U_(rc_s.wake), U_(rc_s.no), U_(rc_s.other), U_(rc_s.made), U_(rc_s.lost), U_(rc_s.steal), U_(rc_s.move), U_(rc_s.known), U_(rc_s.kcmp), U_(rc_s.kbad), U_(rc_s.tv), U_(rc_s.nz), U_(rc_s.nz_peak), U_(upl_hi), U_(rs_clut()));
 #ifdef GS_PVR_RUN_CHECK
     printf("GS-PVR SETCHK: %u packets, %u transfers compared, %u uploads' data compared, %u views, %u differences\n", U_(ck.run), U_(ck.xfer), U_(ck.data), U_(ck.view), U_(ck.bad));
 #endif

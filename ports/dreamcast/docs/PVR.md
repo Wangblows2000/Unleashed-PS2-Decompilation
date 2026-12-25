@@ -159,14 +159,12 @@ pack. Residency, identity, disc and RAM follow from that.
   - Why the source can not have changed: leaf data is written once by the asset load, before its address reaches the game;
     other data there has another stub or none; pages that move or are compressed keep address and bytes; CLUTs the game
     animates have another source address, or overwrite the stub.
-  - A packet found once is known by its address (hw-upl 2026-12-24; `pk`, 1024 entries of 8 bytes) and not compared again. The game writes a
-    texture's packet once, when it makes the texture list, and calls the same memory every update; later only `func_00539180` changes
-    it, and only the destination addresses. Read every time: the tag, both BITBLTBUF words, the first source address. An entry ends when
-    the packet is written again (`func_00534AB0`, `func_00535080`: ld --wrap, `src/platform/dc_uplpk.c`), when its memory is freed or its heap laid
-    out anew (`dc_csdmemo_freed`, called for every free of the game's heaps -> `gs_pvr_upl_forget`), or when its set ends (`uid`: VRAM taken
-    back, age, record wanted elsewhere). What covers the uploads in between (2D, movies, transfers sent another way) is seen as before:
-    a covered member is asleep or its set is gone; stub, targets and bindings are asked at every packet. New code that writes or moves
-    packets must call `gs_pvr_upl_forget`. Stats builds compare one known packet in 61 whole: `known packets differ` must be 0
+  - A packet found once is known by a mark in itself (hw-tex2 2026-12-24) and not compared again: the ADDR word of its first tag, a cnt tag, which the DMA does not read, holds the
+    `uid` of its set. The game writes a texture's packet once, when it makes the texture list, and calls the same memory every update. The mark ends when the packet is written again
+    (`func_00538C00` / `func_00538ED0` store the whole tag, ADDR 0) and with its set (`uid`: VRAM taken back, age, record wanted elsewhere, another distance between its uploads, given to the other copy of its asset: `run_twin`); who frees or
+    reuses the memory does not matter, and nobody has to tell. `func_00539180` adds one difference to all destinations of a packet: the first is read every time, the others follow (`rs_shift`).
+    What covers the uploads in between (2D, movies, transfers sent another way) is seen as before: a covered member is asleep or its set is gone; stub, targets and bindings are asked
+    at every packet. New code that changes a packet in place in any other way must clear that word. Stats builds compare one known packet in 61 whole: `known packets differ` must be 0
     (GS_PVR_RUN_CHECK: every one).
   - The transfer registers, the open transfer and the asset sequence a packet leaves behind are only noted (`rl`) and put in place when a
     transfer sent another way needs them (`rl_sync`: a write of BITBLTBUF / TRXPOS / TRXREG / TRXDIR, image data, the set's end). The GIF
@@ -180,6 +178,9 @@ pack. Residency, identity, disc and RAM follow from that.
     `us[]`), then the view in that upload's chain (`view_t.blk` = block offset in it). So a sleeping upload's views need no change to be out
     of reach, and a set moved to another address takes them along. A view baked with a CLUT whose upload is new (another `seq`) is
     checked again (`view_pick`) and kept, not made a second time.
+  - `tex_view` (hw-tex2 2026-12-24) finds the view of a TEX0 by one note per set: `rset_t.mv`, the view it was last drawn with, and in that view the TEX0 (`klo`, `khi`; CBP as distance
+    from TBP0, sets move as a whole). It holds while every upload of the set is live; a new set and a set with another distance start without one, a view freed or bound to another CLUT loses
+    its key, a baked view is noted only if its CLUT is a member of the same set, banded levels never, and with any DT binding the note is not asked. Else `tv_find`: the look-ups below.
   - A view of a banded level (`view_t.band`) asks `view_pick` at every use: whether it may be drawn hangs on the uploads of its other
     bands. A DT binding (movie) goes before any upload at its TBP0: an upload over it ends it, so one that is there is the newer.
   - Sets are found by the source address of their first transfer (`sh`). Tables: `RS_N` 176 sets of 64 bytes (`RS_T` 2 transfers; a longer packet counts as `other form`), `UPL_MAX` 352 slots, `RC_MAX` 384 records (peaks with larger tables: 138 / 279 / 279 over stg061 -> stg174 -> stg031, 117 / 235 / 235 in night 0x3C; with 96 / 288 / 192 night 0x3C kept ~27 packets a frame on the old path, records on the heap). A full table ends sets (`upl_take`, host test tests/pvr/upl_full.c).
