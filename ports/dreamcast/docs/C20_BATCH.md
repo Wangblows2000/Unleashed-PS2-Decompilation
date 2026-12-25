@@ -47,6 +47,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | bb07b0f34 | hw-preplay: 0d465cc18 first code pages pinned before play; 118ad4a71 + 1f9566de7 code pages by 4 KiB parts (read by a666) | -1.8 PTR after GO, -0.3 EUC, ~0 DR / EGB (estimate) | vmtest.elf and coldtest_gdi FIRST (commands in 118ad4a71); needs the new COLDSUM.BIN; paged fault: revert 1f9566de7 and 118ad4a71 only |
 | 5809181b3 | hw-repack eecab35bf: tools for a repacked cold code order (host only, no order changed yet) | about -3 at mission 105 once the order is made (replay estimate) | repack.sh, a disc with a new order |
 | 9b7703e92 | hw-pvrhang b1117c2e0: ta_pack.sh without further passes (test only) | 0 | - |
+| 230769418 | hw-iopq 7e718d0d7 + aa7a8afac + a0b49f611: sound thread sleeps over ticks that do nothing (read by a666; the last fix by ac11); perf line without normal fields (aa7a8afac, read by ac11) | -0.4 to -0.5 DR, -0.1 to -0.15 perf line (estimate) | real semaphore path, emulator, game: LISTEN for cut or hanging sounds; the perf line's picture. aa7a8afac can be reverted alone by its hash |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
