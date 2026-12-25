@@ -56,6 +56,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | f266fc4bc | hw-resolve e15cf8dd0: eight more functions with a cache per computed-call site (all eight below 0x6FF1E4 = main program, none in an overlay) | -0.07 everywhere (estimate) | not built (gamelink), any run |
 | 33fdb25ce | hw-pose d9f40a532: 0x543FF0 controls prefetched (read by ac11) | -0.02 to -0.04 at night (estimate) | game, ms; host 200,000 cases 0 different |
 | 89073972c | hw-pose d1acaf200: Havok wavelet sample 0x540010 native (read by ac11) | -0.05 at night (estimate) | negative controls, game, ms; v0 taken as unused |
+| 6dc3ce4f5 | hw-pose 0f08626ff: bone lookup 0x260250 tries the last node first (read by ac11) | up to -0.1 at night (estimate) | game, ms; host 0 different |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
