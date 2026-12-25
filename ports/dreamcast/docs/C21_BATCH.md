@@ -11,6 +11,7 @@ Delete this file when the batch is through.
 | 9a29eccb3 | tests/ee_ref: tests only (hw-eeref) | 0 | natives does not link against hw-c20 (mopp_ray) |
 | fc2b8ba01 | nc_init: 48 bytes zeroed by a loop, not memset (hw-hud21) | -0.02 EGB / TUT | - |
 | c775c0b7a | skinned strips over a chunk's end copied with putn, not memcpy (hw-hud21; read by a666) | -0.06 to -0.10 DR, -0.03 to -0.05 EGB / TUT | the SH-4 loop of putn on this path |
+| 21cba0444 | sweep_pad.py: a stage unit clears the last mission's entry (hw-mispad) | 0 | the pad on a disc |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
