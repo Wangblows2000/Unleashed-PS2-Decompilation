@@ -86,6 +86,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | d358baac3 | hw-onepath2 e360edbec: object pointer estimate from a quarter of the samples (read by ac11) | -0.3 to -0.5, console only (estimate) | console; Flycast runs the old scan; full tests/pvr/ta_pack.sh in the morning; TA overflow on the console: this one |
 | a25397bd7 | hw-tight 1ad99c2d9 .. 0b44196a0: 12 native files at -Os, rare blocks in three classes, single d8dd38e2 quad through dc_quad_draw (read by ac11) | -1.2 DR / EGB, night 0x3C -0.4; blocks -1 to -1.5 with the new list (estimate) | link, game, ms; bit equality of 11 files at -Os; blocks.txt must be made again |
 | 937f173cb | hw-tight 816d39c35 + 4ebb07c44: blklines.py, dc_vu1.c at -Os, quad_eq | in the row above | as above |
+| 33504a33b | hw-coll 7466c7a71: linear cast, convex against triangle, mesh triangle native, dc_cast.c (read by ac11) | -0.1 to -0.2 (estimate) | link, game, ms, controls |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
