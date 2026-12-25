@@ -106,6 +106,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | a300f1be0 | hw-sys3 c7ddb87d5: a mesh whose matrix has a NaN or an infinity is dropped where the matrix arrives (read by a666) | +0.05 (estimate), guard, not the hang's fix | link, emulator, console, note_eq / quad_eq |
 | e45256dcc | hw-hot2 960e970e7: natives filter key index 0x1FEE70, 0x1FEF90, affine matrix copy 0x1F1450 (read by ac11) | -0.1 DR and tutorial, -0.01 Chun-nan (estimate) | link, game, ms; suspect first if the wrong things collide |
 | 3fa87343f | hw-ray 12c19130b: ray casts 0x611EC0, 0x587280, 0x587470, 0x5F37A0: filter in place, walk in registers (read by a88, ac11) | -0.05 to -0.1 DR, -0.3 to -0.5 tutorial (estimate) | link, emulator, console, ms, test_proxy.sh, test_gamefast.sh after the merge |
+| d42ead0cd | hw-tight 6ae3d32e2: 18 more service files at -Os, 36 KB less code (read by ac11) | -0.15 DR and EUC (estimate) | link, game, ms; RED WITH HANGS: revert this one first (dc_ps2k_thread.c, dc_mips_rt.c, dc_dma.c) |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
