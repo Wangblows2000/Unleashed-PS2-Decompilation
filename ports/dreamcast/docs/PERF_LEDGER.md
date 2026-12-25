@@ -1250,3 +1250,9 @@ Next: block logs of all stages (functions per 100 ms), kept with their ELF in MA
 - Closed: a whole GS state with its texture views as one memo (the texture changes in 55 % of the builds); the walk over the display list in func_000D2E10 (0.3 ms, all of it cache misses,
   prefetched since hw-prep4).
 - Read but not taken: the packet writers of dc_gspacket.c / dc_nntex.c (0.7 ms) write whole lines with movca already; what is left there is the way over memory itself.
+
+## hw-solver (2026-12-25): Havok contact path native. ms NOT measured yet
+- Contact rows 0x5AFA40 (`hk_contact_005AFA40.cpp`): expected 1-2 ms at Arid Sands, 0.6-1.2 at the EUC stage.
+- Dispatch 0x5F4B60, 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650: expected 0.5 / 0.3 ms.
+- Penetration depth 0x61BD00 with seven helpers (`hk_depth_0061BD00.cpp`) and closest points 0x620D10 (`hk_closest_00620D10.cpp`): the model gives the originals 0.9 / 0.45 ms, about half should go.
+Tests: th-hkcontact, th-hkagents, th-hkdepth: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.
