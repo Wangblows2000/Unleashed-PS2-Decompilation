@@ -58,6 +58,8 @@ static int ta_is_open; static uint32_t dc_vu1_ta_sopen; static void dc_vu1_ta_cl
 static uint32_t pal[1024];
 #undef pvr_set_pal_entry
 static void pvr_set_pal_entry(int i, uint32_t v){ pal[i]=v; }
+static void ta_pal(uint32_t u, const uint32_t *e){ for (int i = 0; i < 16; i++) pal[u * 16 + i] = e[i]; }
+static inline uint32_t ta_udiv(uint32_t a, uint32_t b){ return a / b; }
 /* vram: first fit, 32 B units */
 static uint8_t *vram; static uint32_t vsz[VRAMSZ/32]; static uint32_t vfreeb=VRAMSZ;
 static uint8_t used[VRAMSZ/32];

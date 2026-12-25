@@ -1163,7 +1163,7 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
             uint32_t fp = rec_fpm(R, d, i + k);
             int j = park_take(R, fp);
             if (j < 0 && rs_steal(R, fp)) j = park_take(R, fp);   /* asleep in a set (another DBP, another packet) */
-            U->vk = (uint8_t)k; U->vfp = fp;
+            U->vk = (uint8_t)k; U->vfp = fp; uvh[U - upl] = VFP_H(fp);
 #ifndef DC_NOSTATS
             uc.swap += j >= 0;
 #endif
