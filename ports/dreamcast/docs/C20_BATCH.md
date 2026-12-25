@@ -43,6 +43,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | f31b98f14 + the commit "plain_rare calls near_batch" after it | hw-kern 6ebe55001 + 38f3e3a3e + 1aa629189: near batches, cut (cache use read by a666, the rest by ac11; host near_eq 0 bad) | -0.5 DR, -0.5 TUT, -0.8 EGB (estimate) | broken copies, any disc, ms |
 | 62dc51167 | hw-kern 4a84e88e3: zdep constants in registers (read by ac11) | -0.05 (0x3C, estimate) | any disc, ms |
 | 9c4c15fcf | hw-kern d78f452b7: put_const asks for the next line ahead (read by ac11) | -0.05 (estimate) | any disc, ms |
+| 870da69a2 | hw-pose 3be0621f4 + 4a2c20538: Havok animation controls and pose transforms native | -0.5 at night (m60, CHN), ~0 DR (estimate) | link with the wraps, game, ms; host th-hkpose 0 different |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
