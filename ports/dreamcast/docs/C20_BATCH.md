@@ -61,6 +61,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | bb07f7714 | hw-pose d8002cfee: hw-hot2's natives of 0x542890 / 0x545270 deleted, dc_hkpose.c wraps both | 0 | that both wraps resolve in the full link |
 | 08ca4fbfc | hw-sys3 62d640560: build_state, dirty as a bit mask, another texture only looks at the texture (read by ac11) | -0.2 to -0.3 DR / EGB (estimate) | five new controls, link, any disc; failure would be a wrong or stale state |
 | 3689489a3 | hw-iopq 7920c39b4: libm kernels, sinf, tanf, rand native (read by ac11) | -0.05 to -0.1 (estimate) | link, game, ms; host 4 M arguments 0 differ |
+| f191c13e9 | hw-hot2 fa78ebdf2: a linked address is called without a memo lookup (read by ac11) | -0.2 to -0.4 everywhere (estimate) | link, any run. Computed calls crash: take this out first (a wrong pointer faults at its pc, no BADCALL report) |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
