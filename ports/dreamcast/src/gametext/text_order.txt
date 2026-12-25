@@ -956,7 +956,7 @@ data:dc_dbgio.o:rsize @f20
 +data:dc_vu1_native.o:fb_fgen
 +data:dc_hud.o:lut.0
 +data:pvr_ta.o:ta_lim
-data:dc_strip.o:S @f40
+data:dc_strip.o:dc_strip_s @f40
 data:dc_ps2hw.o:blk10 @1200
 data:dc_mips_rt.o:dc_vu0_vf @1320
 data:dc_meshcull.o:mc_cam @1540
@@ -970,8 +970,8 @@ data:gs_pvr.o:gw_reg @3860
 data:gs_pvr.o:xfer @3980
 data:dc_vu1_native.o:dc_vu1n_fzc @39e0
 +data:pvr_ta.o:opb_sh
-data:dc_strip.o:rt.12 @3a00
-+data:dc_strip.o:ro.11
+data:dc_strip.o:rt.13 @3a00
++data:dc_strip.o:ro.12
 data:dc_strip.o:PC.13 @3a20
 data:dc_zram.o:lz_dec_lut @3a40
 data:dc_rpc_pad.o:bmap @3c60
