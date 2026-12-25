@@ -1036,3 +1036,8 @@ particle quads about -2.5 (7,552 quads drawn, 0 to the kernels). Both discs carr
 No measurable cost: the radar was drawn and sent before as well, only hidden by depth. Pairs by equal random state (`ab.py --state`, shift 0); no update has bit-equal vertices, as the clear quad's depth changed; vertex counts are equal in every
 Dragon Road update. PVR fill of the now visible radar (about 11,000 pixels) is not in these figures and not measured. The same ELF run twice gives 0.00 ms in all 148 pairs, so one run a side is enough. A first pair was void: make in a Deck tree that
 goes back to an older commit keeps the newer objects (the source comes back with its old time). Compare the md5 of the two ELFs before the runs.
+
+## hw-skin2 (2026-12-24): skinned meshes (docs/VU1.md "Native strips")
+- c0bfe2f21 `dc_skin_gs`, the GS range test two vertices at a time: bench corpus (363 meshes, 73,126 entries, equal before and after) over 11.66 whole passes in the cache simulator
+  609.7 -> 602.1 cycles an entry, about 6 cycles a skinned vertex; Dragon Road (3,871 vertices an update) about 0.1 ms, an estimate. The commit's own figure (466.9 -> 427.8) is wrong:
+  those runs took two thirds of a pass, not the same meshes. `stripbench.sh` needs SBN >= 12 for figures; SBN=1 only shows that it runs.
