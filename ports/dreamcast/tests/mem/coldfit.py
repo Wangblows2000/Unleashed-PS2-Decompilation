@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Cold code order from block logs: the functions every play runs, set on 64 KiB pages so that no stage needs more pages than there are frames.
 
-usage: coldfit.py ELF ORDER_IN ORDER_OUT --objs TABLE LOG.blk [OTHER.elf:LOG.blk ..] [--keep N] [--secs S] [--seeds N] [--leave UNIT[,UNIT]] [--weight UNIT=W[,UNIT=W]]
+usage: coldfit.py ELF ORDER_IN ORDER_OUT --objs TABLE LOG.blk [OTHER.elf:LOG.blk ..] [--keep N] [--secs S] [--seeds N] [--leave UNIT[,UNIT]] [--weight UNIT=W[,UNIT=W]] [--loads W]
   ELF, TABLE, LOG.blk   as for coldreplay.py
   --keep    pages a stage may need before it costs (default 21: 25 frames, less some room for code no log saw)
+  --loads   the 12 s before each play start count as a play LOG#KL with weight W (default 0: not at all): stage init runs 700-1100 KiB of other code
   --weight  a play counts W times (default 1): coldrepack.py raises it for a play the replay shows worse
   --leave   leave these plays (LOG#K) out: test on a stage the order has not seen
 coldall.py asks which stages need a function in every update and puts equal sets side by side; what runs in every tenth update then stays spread
@@ -34,12 +35,15 @@ def main():
         i = a.index(n); v = a[i + 1]; del a[i:i + 2]; return v
     objs, keep, secs, seeds, leave = opt('--objs'), int(opt('--keep', 21)), opt('--secs', '120'), int(opt('--seeds', 2)), set((opt('--leave') or '').split(','))
     heavy = dict(x.split('=') for x in (opt('--weight') or '').split(',') if x)
+    loads = float(opt('--loads', 0))
     elf, src, dst, *logs = a; lay = Layout(elf, objs); ng = len(lay.game); of = {k: j for j, g in enumerate(lay.obj) for k in g}
     was, at0 = lay.place(src); vu_page = {k: was[k] for k in range(ng, len(was))}; U = []
     for p in logs:
-        for k, (night, _, pl) in enumerate(load_log(p, lay)):
+        for k, (night, ld, pl) in enumerate(load_log(p, lay)):
             n = '%s#%d' % (os.path.basename(p)[:-4], k)
-            if len(pl[0]) and pl[0][-1] - pl[0][0] >= 5000 and n not in leave: U.append((n, night, *shares(pl, of, vu_page)))
+            if len(pl[0]) and pl[0][-1] - pl[0][0] >= 5000 and n not in leave:
+                U.append((n, night, *shares(pl, of, vu_page)))
+                if loads and len(ld[0]): U.append((n + 'L', night, *shares(ld, of, vu_page)))
     run = sorted({o for u in U for o in u[2]}, key=lambda o: was[lay.obj[o][0]] * 1e6 + lay.obj[o][0]); size = lambda o: lay.size[o] + 3 & ~3
     big = [o for o in run if size(o) > PG]; run = [o for o in run if o not in big]
     np_ = -(-sum(map(size, run)) // (PG - 700)); page, start = [], [0] * np_
@@ -52,7 +56,7 @@ def main():
         with open(t + '/in', 'w') as f:
             f.write('%d %d %d %d\n' % (len(run), np_, len(U), keep))
             for o in run: f.write('%d %d %s\n' % (size(o), page[o], ' '.join(str(min(255, int(np.ceil(255 * u[2].get(o, 0))))) for u in U)))
-            for u in U: f.write('%d %d\n' % (u[3] * 256, 256 * float(heavy.get(u[0], 1))))
+            for u in U: f.write('%d %d\n' % (u[3] * 256, 256 * float(heavy.get(u[0], loads if u[0][-1] == 'L' else 1))))
         P = [subprocess.Popen([exe, t + '/in', '%s/o%d' % (t, k), secs, str(k)], stdout=subprocess.PIPE, text=True) for k in range(seeds)]
         for k, q in enumerate(P):
             s = q.communicate()[0]; c = float(s.split('end ')[1].split(',')[0]); print('seed %d: %s' % (k, s.strip().replace('\n', '; ')))
@@ -64,7 +68,7 @@ def main():
         return m
     now = lambda o: was[lay.obj[o][0]]; new = lambda o: page.get(o, 'big%d' % o)
     for u in U: x, y = need(u, now), need(u, new); print('  %-10s %-5s pages at all %2d -> %2d, on average %4.1f -> %4.1f (overlay and VU1 %.1f)' % (u[0], 'night' if u[1] else 'day', len(x), len(y), sum(x.values()) + u[3], sum(y.values()) + u[3], u[3]))
-    N = [need(u, new) for u in U]; D = [i for i, u in enumerate(U) if not u[1]]; G = [i for i, u in enumerate(U) if u[1]]
+    N = [need(u, new) for u in U]; D = [i for i, u in enumerate(U) if not u[1] and u[0][-1] != 'L']; G = [i for i, u in enumerate(U) if u[1] and u[0][-1] != 'L']
     mean = lambda q, k: sum(N[i][q] for i in k) / max(1, len(k)); tier = {'play': [], 'day': [], 'night': [], 'play2': []}
     for q in range(np_):
         d, n = mean(q, D), mean(q, G); tier['play' if min(d, n) >= .6 else 'day' if d >= .6 else 'night' if n >= .6 else 'play2'].append((-(d + n), q))
