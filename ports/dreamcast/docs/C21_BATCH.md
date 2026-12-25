@@ -7,6 +7,7 @@ Delete this file when the batch is through.
 | merge | patch | expected ms | not tested, beyond the game |
 |---|---|---|---|
 | 72c444b8d | two passes: state of up to 8 plain meshes, then their strips (hw-twopass) | -0.9 to -1.1 DR / EGB | stats run must never print 'VU1-GUARD kept mesh'; run_eq says FAIL for two parser state lines, TA words equal |
+| 7c3bf5c9c | coldrepack.py, coldreplay.c: tools only (hw-repack) | 0 | - |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
