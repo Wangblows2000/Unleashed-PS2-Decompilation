@@ -19,6 +19,7 @@ void mips_bad_jump(const char *f, u32) { printf("bad jump %s\n", f); exit(1); }
 void mips_trap_insn(const char *, const char *f) { printf("trap %s\n", f); exit(1); }
 u32 func_0061EFE0(u32, u32, u32, u32, volatile u32, f32, f32, f32, f32, f32, f32, f32, f32);
 u32 __wrap_func_0061EFE0(u32, u32, u32, u32, u32);
+u32 func_0059E4D0(u32, u32, u32); u32 __wrap_func_0059E4D0(u32, u32, u32);
 }
 #define LO 0x00ED0000u
 #define S_ LO
@@ -104,6 +105,12 @@ int main(int ac, char **av) {
         int d = r[0] != r[1] || nA != ntr || memcmp(tr, trA, 4 * nA);
         u32 at = 0; for (u32 a = 0; a < SZ && !d; a += 4) if (!same(*(u32 *)(o1 + a), M32(LO + a))) d = 1, at = a;
         if (d && bad++ < 8) printf("MISMATCH seed %ld kind %d n %u/%u: v0 %u/%u calls %d/%d word +%#x\n", it, kind, n[0], n[1], r[0], r[1], nA, ntr, at);
+        {   /* a triangle's support point, on the same numbers: shape = the state, direction = the normal */
+            u32 a[4], b[4]; const u32 q = S_ + (rnd() % 2 ? 0x120 : 0x20 + 16 * (rnd() % 4));
+            h_sp = 0; func_0059E4D0(S_, q, OUT); for (int k = 0; k < 4; k++) a[k] = M32(OUT + 4 * k), M32(OUT + 4 * k) = 0;
+            __wrap_func_0059E4D0(S_, q, OUT); for (int k = 0; k < 4; k++) b[k] = M32(OUT + 4 * k);
+            for (int k = 0; k < 4; k++) if (!same(a[k], b[k])) { if (bad++ < 8) printf("MISMATCH seed %ld support word %d: %08x %08x\n", it, k, a[k], b[k]); break; }
+        }
         if (bad > 200) break;
     }
     printf("func_0061EFE0: %ld states (%ld warm, %ld degenerate, %ld raw), %ld support calls, %ld to 0x620D10, %ld return 4, %ld stopped at 200 points; %ld mismatches\n", N, nkind[0], nkind[1], nkind[2], nsup / 2, nclip / 2, v4, hung, bad);
