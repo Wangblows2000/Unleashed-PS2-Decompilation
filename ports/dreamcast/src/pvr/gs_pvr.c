@@ -3679,7 +3679,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     const uint8_t *const at = k->alut;
     c->cm = ~0u; c->co = tl; c->fogmask = fog; s->fn = s->fns[fog != 0]; s->at = NULL;
     if (at != c8lut) { if (at[0] != at[255]) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)at[0] << 24; } }
-    s->od = 0; s->av = cur.avmin;
+    s->od = 0; s->av = cur.avmin | (cur.avmin == 0);       /* (1: alpha 0 is told by a batch, dc_strip.c far_to) */
     k->zf = s->zi = s->zf = 1.0f; s->ln = s->lo;
     if (__builtin_expect(s->orth | (*(const u32a *)&s->xu | *(const u32a *)&s->xv), 0)) run_rare(k, s);
     vb.on = vb.drawn = 1; vb.fan = vb.nv = vb.npos = 0;
@@ -3759,7 +3759,7 @@ void gs_pvr_vu_two_end(dc_vu1_out_t *const o, dc_vu1_ta_t *const k, const int fa
         k->d = ta_wp[l]; k->dend = ta_we[l];
         VU_FGEN(vb_gate);
     }
-    if (far && c) ta_far_add(l, o->s, e);
+    if ((far & (l == TA_TR ? 2 : 1)) && c) ta_far_add((uint32_t)l, o->s, e);
 }
 /* The next packet of a VU1 batch (fans, or strips with the same tag), after begin (or next) returned 1 and before end:
  * the kernel has overwritten k's per-packet scan fields (npos, qlo, zlo, qhi, zhi, amin, ndraw) with this packet's;
