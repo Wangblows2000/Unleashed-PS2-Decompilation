@@ -109,6 +109,7 @@ typedef struct {
     uint32_t reg0;              /* AICA reg 0 as last programmed (without KYONB/KYONEX) */
     int ended;                  /* envx_of saw the envelope end since the last key-on: ENVX is 0 until the next one */
     uint32_t t0, min_us;        /* a one-shot is still inside its wave for min_us after t0 (0: not known): key-on, moved by a pitch change */
+    int fell;                   /* the envelope was falling (D2R) when ADSR was written after the key-on: it may have ended */
     uint32_t kt, eg_us;         /* key-on time; a falling envelope (D2R) is above its end for eg_us after it (0: not known) */
 } voice_t;
 static voice_t vc[NV];
@@ -307,6 +308,7 @@ static void voice_keyon_prog(int v) {
     voice_level(v, &tl, &pan);
     V->oneshot = !lp;
     V->min_us = lp || V->pitch < 16 ? 0 : lea * 9600u / V->pitch * 8u;   /* 0.9 of lea samples at 48000 * pitch / 4096 Hz */
+    V->fell = 0;
     const uint32_t d2 = r10 >> 11, dl = r14 >> 5 & 31;                              /* half the time D2R takes from DL to -90 dB; 0: hold */
     V->eg_us = d2 && dl < 30 ? (uint32_t)(dr_ms[d2] * 1000.0f / 64.0f) * (30 - dl) : 0;
     V->reg0 = (2u << 7) | (lp << 9) | ((sa >> 16) & 0x7F);
@@ -379,6 +381,7 @@ int aica_sd_set_param(uint32_t e, uint32_t val) {
         break;
     case 0x03: case 0x04:                        /* ADSR1 / ADSR2 */
         if (v >= NV) break;
+        if (vc[v].on) { uint32_t r10, r14; eg_regs((int)v, &r10, &r14); if (r10 >> 11) vc[v].fell = 1; }
         if (reg == 3) vc[v].adsr1 = (uint16_t)val; else vc[v].adsr2 = (uint16_t)val;
         if (vc[v].on) { uint32_t r10, r14; vc[v].eg_us = 0; eg_regs((int)v, &r10, &r14); wr(CH(v, 0x10), r10); wr(CH(v, 0x14), r14); }
         break;
@@ -439,7 +442,7 @@ static int envx_of(int v) {
  * keyed on ends by its envelope (held: never; falling: not before eg_us) or, a one-shot, by its wave (not before min_us). */
 uint32_t aica_sd_left(uint32_t v) {
     const voice_t *V = &vc[v];
-    if (v >= NV || !V->on || V->ended) return 0;
+    if (v >= NV || !V->on || V->ended || V->fell) return 0;
     const uint32_t now = (uint32_t)timer_us_gettime64();
     uint32_t left = ~0u, r10, r14;
     if (V->oneshot) {

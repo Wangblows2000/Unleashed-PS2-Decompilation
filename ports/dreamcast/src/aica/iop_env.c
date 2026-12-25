@@ -207,6 +207,7 @@ static void owed(void) {                  /* lock held: group 0 of the status bl
 }
 static void idle_look(void) {             /* lock held, the sound thread has ended a tick: how many of the next to leave out */
     u32 ask[2];
+    if (duty && duty != cur_tid) return;  /* the ticks are not this thread's */
     skip = 0;
     if (!shw.ok || !sndfi_idle(ask)) { calm = 0; return; }
     if (calm < 3 && ++calm < 3) return;
@@ -234,7 +235,7 @@ void iop_ee_poll(void) {
     owed();
     iop_unlock();
 }
-static void duty_drop(int me) { if (me && duty == me) { duty = 0; sem_signal(&tm_park); } }   /* lock held */
+static void duty_drop(int me) { if (me && duty == me) { settle(); skip = 0; duty = 0; sem_signal(&tm_park); } }   /* lock held */
 /* lock held, in IOP code of thread me about to wait: whether it runs the ticks meanwhile (taking a free duty) */
 static int duty_mine(int me) {
     if (!tm.run || me < 1 || me > MAXTH || th[me].k != thd_get_current()) { duty_drop(me); return 0; }
@@ -280,7 +281,6 @@ IMP(thbase_24) {                          /* SleepThread */
     for (;;) {                            /* lock held */
         if (!duty_mine(me)) {
             if (up) { thd_set_prio(thd_get_current(), IOP_PRIO); up = 0; }
-            settle(); skip = 0;
             iop_unlock();
             sem_wait(&th[me].wake);
             iop_lock();
@@ -299,8 +299,8 @@ IMP(thbase_24) {                          /* SleepThread */
             if (!woke) sem_trywait(&th[me].wake);
             continue;
         }
-        if (woke) break;
         settle();
+        if (woke) { skip = 0; calm = 0; break; }   /* another IOP thread woke it: it runs, so do the ticks */
         if (skip) continue;               /* the sleep ended early */
         cur_tid = me;
         ticks_due();
