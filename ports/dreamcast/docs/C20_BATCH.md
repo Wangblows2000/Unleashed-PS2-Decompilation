@@ -121,6 +121,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | e0d0ce1f7 | hw-tex2 d9ada824c: before a cut for the vertex buffer the waiting lists are packed in the pool, strm_known (read by a666, their line is in) | about 0 | link, emulator, console; stats disc: flush pool, cuts for the vertex buffer, opb at 0x4E, 102, 103, Apotos z 542-605 / 639-700, boost at full energy; PVR-GUARD must be 0 |
 | cd707705e | hw-caps e5cd368a3 + 672246b1f: capsule contacts 0x566950, 0x6331D0, 0x564CC0, 0x632E60 native (read by a246; the alignment fix by ac11) | -0.4 to -0.6 m60, 0 elsewhere (estimate) | link, emulator, console, ms; suspect if fights have odd contacts |
 | d83f2af7e | hw-sys3 ff5c58edf: three divisions a state and a chunk by one FDIV, ta_udiv (read by ac11) | -0.05 (estimate) | link, emulator, console, ms |
+| 3243eb1a7 | hw-hot2 94d7e4b1c: natives player velocity split 0x183F10, effect switch 0x2AFAE0 (read by ac11) | -0.04 DR / tutorial, -0.06 Chun-nan (estimate) | link, game, ms; suspect if the player moves oddly on slopes |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
