@@ -39,7 +39,7 @@ static ta_seg_t segs[SEG_MAX]; static int seg_scn[SEG_MAX], nseg, cur_seg = -1;
 static uint32_t lserial[TA_NLISTS];
 static const void *kl;                                            /* gs_pvr.c: the state table entry in place */
 uint32_t ta_strm_vram;
-static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n, late, late_pt, shut, raise, passes, flush_vb, clip_n; } S;
+static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n, late, late_pt, shut, uv16, raise, passes, flush_vb, clip_n; } S;
 static struct { int tgt, list, force_a, late_l; uint32_t hdr[8], serial, late, pt_need; } cur;
 static struct { const uint8_t *alut; } fk; static const uint8_t c8lut[1], alut_p[1];
 static uint32_t serial_ctr, gs_pvr_vu_fgen;
@@ -117,7 +117,30 @@ static void img(img_t *g, const uint32_t *e, uint32_t cnt) {
     uint16_t col[20] = { 0 };
     for (int y = 0; y < 15; y++) for (uint16_t x = 0, sum = 0; x < 20; x++) { col[x] += g->box[y][x]; g->tile[20 * y + x] = sum += col[x]; }
 }
+/* texture coordinates of vertex s, for a texture of 8 << z texels: half texels, or anything, up to four times round */
+static float uvf(uint32_t s, uint32_t z, uint32_t salt) {
+    const uint32_t r = (s * 2654435761u ^ salt * 40503u) * 2246822519u; const int tw = 8 << z, span = 1 << (salt >> 4 & 3);
+    const float t = (salt & 1 ? (float)(r >> 8 & (uint32_t)(2 * tw * span - 1)) * 0.5f : (float)(r >> 8 & 0xFFFF) / 65536.0f * (float)(tw * span)) / (float)tw;
+    return salt & 2 && r & 1 ? -t : t;
+}
+static uint64_t n_uv[2];
+static void uv_chk(const uint32_t *e, uint32_t cnt) {           /* what is sent: as written, or in 16 bits and near enough */
+    const uint32_t *h = NULL;
+    for (; cnt; cnt--, e += 8) {
+        if (e[0] >> 29 == 4) h = e;
+        if (e[0] >> 29 != 7 || !h || !(h[2] >> 31) || !(h[0] & 8) || h[0] >> 4 & 1) continue;   /* (gen's; bit 4: written in 16 bits) */
+        const uint32_t zu = h[2] >> 3 & 7, zv = h[2] & 7, salt = h[2] >> 8 & 63; const float u = uvf(e[6], zu, salt), v = uvf(e[6], zv, salt + 64);
+        float a[2];
+        if (h[0] & 1) { const uint32_t w[2] = { e[4] & 0xFFFF0000u, e[4] << 16 }; memcpy(a, w, 8); } else memcpy(a, e + 4, 8);
+        const float du = __builtin_fabsf(a[0] - u) * (float)(8 << zu), dv = __builtin_fabsf(a[1] - v) * (float)(8 << zv), lim = h[0] & 1 && !(salt & 1) ? 0.25f : 0.0f;
+        n_uv[h[0] & 1]++;
+        if (du > lim || dv > lim) { printf("FAIL texture coordinates %f %f of %f %f, %u x %u\n", a[0], a[1], u, v, 8 << zu, 8 << zv); exit(1); }
+        if (h[0] & 1 && (h[3] >> 27 & 7) < 5 && h[3] >> 26 & 1) { puts("FAIL 16 bits for a texture by rows"); exit(1); }
+    }
+}
 static uint32_t serial = 1; static float big = 1; static int beside, reg_on, calm;   /* calm: no list ended at random */
+static uint32_t gen_hs[8];                                      /* word 2 of the last header, by list type */
+#define gen_h gen_hs[cur.hdr[0] >> 24 & 7]
 /* one random strip (<= 24 entries with header and clip) into e */
 static uint32_t gen(uint32_t *e, int hdr, int first) {
     uint32_t w = 0;
@@ -126,6 +149,7 @@ static uint32_t gen(uint32_t *e, int hdr, int first) {
         uint32_t *p; static const uint8_t cmp[4] = { 6, 6, 7, PVR_DEPTHCMP_GREATER };
         if (!first && rand() % 8 == 0) { p = NEW(); p[0] = 0x20000000; p[4] = (uint32_t)rand(); p[7] = p[4] | 1u << 31; }
         p = NEW(); p[0] = 0x808C0000u | (cur.hdr[0] & 7u << 24) | (rand() & 0xD); p[4] = (uint32_t)rand(); p[1] = (uint32_t)cmp[p[4] >> 8 & 3] << 29 | (p[4] >> 10 & 3) << 27;
+        p[2] = p[4] * 2654435761u >> 1 | 1u << 31; p[3] = p[4] * 40503u; p[0] |= (p[0] & 1) << 4; gen_h = p[2];
     }
     const int n = shorts && rand() % 16 == 0 ? 1 + rand() % 2 : 3 + rand() % (rand() % 3 ? 3 : 18);
     const float cx = rand() % (W * 16 + 320) / 16.f - 10, cy = rand() % (H * 16 + 320) / 16.f - 10, r = (rand() % 4 == 0 ? 20.f : rand() % 2 ? 0.6f : 2.f) * big;
@@ -134,6 +158,7 @@ static uint32_t gen(uint32_t *e, int hdr, int first) {
         float x = cx + (rand() % 257 - 128) / 128.f * r, y = cy + (rand() % 257 - 128) / 128.f * r;
         if (beside) x -= 3000; else if (rand() % 3) { x = (int)(x * 16) / 16.f; y = (int)(y * 16) / 16.f; }
         p[0] = k == n - 1 ? 0xF0000000u : 0xE0000000u; f[1] = x; f[2] = y; f[3] = 1; p[6] = serial++;
+        f[4] = uvf(p[6], gen_h >> 3 & 7, gen_h >> 8 & 63); f[5] = uvf(p[6], gen_h & 7, (gen_h >> 8 & 63) + 64);
     }
     return w;
 }
@@ -205,7 +230,7 @@ static void pass_end(void) {                                    /* what was reco
         a = b = (img_t){ .h = 1469598103934665603ull, .vs = 28 };
         if (raster) img(&a, rec[l], nrec[l]);
         img(&b, got[l], ngot[l]);
-        clips("list", got[l], ngot[l], l);
+        clips("list", got[l], ngot[l], l); uv_chk(got[l], ngot[l]);
         if (endc[l]) { b.tile[(endc[l] >> 10 & 31) * 20 + (endc[l] >> 15 & 31)]++; n_endc++; }
         if (raster && a.h != b.h) DIE("scene %u list %d draws something else", n_scene, l);
         for (uint32_t t = 0; t < TA_TILES; t++) words += opb_tile_words(4u * b.tile[t], l == TA_PT ? TA_OPB_PT : TA_OPB_OP);
@@ -484,7 +509,7 @@ int main(int argc, char **argv) {
             if (k) r = ta_pack(0, sg, 3, W, H);
             c[k] = 0;
             for (int j = 0; j < 3; j++) for (uint32_t i = sg[j].s[0]; i < sg[j].e[0]; i++) memcpy(a + 8 * c[k]++, ta_at(0, i), 32);
-            g[k] = (img_t){ .h = 1469598103934665603ull, .vs = 28 }; img(&g[k], a, c[k]);
+            g[k] = (img_t){ .h = 1469598103934665603ull, .vs = 28 }; img(&g[k], a, c[k]); uv_chk(a, c[k]);
         }
         if (g[0].h != g[1].h || r != g[1].sto) DIE("it %d hash %d stored %u %u", it, g[0].h != g[1].h, r, g[1].sto);
         uint32_t fr = 0;
@@ -503,6 +528,8 @@ int main(int argc, char **argv) {
     }
     printf("ta_pack: 3000 streams, entries %llu -> %llu, %llu far\n", (unsigned long long)tin, (unsigned long long)tout, (unsigned long long)nfar);
     if (!nfar) DIE("no far entries");
+    printf("texture coordinates: %llu vertices as floats, %llu in 16 bits\n", (unsigned long long)n_uv[0], (unsigned long long)n_uv[1]);
+    if (!n_uv[1]) DIE("none in 16 bits");
     ta_farn[0] = 0;
     tg[0] = (tgt_t){ -1, W, H }; pool_reset();
     uint32_t cut0 = 0;
