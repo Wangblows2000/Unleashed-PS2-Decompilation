@@ -72,6 +72,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | d6afa6458 | hw-order2 d13eebdc5: order_offline.sh, the order list on the laptop | tool | the run on c20's ELF |
 | 062bfcc8b | hw-hot2 25727822c: particle emission set-up 0x102DC0 native (read by ac11) | -0.1, SEA / m60 -0.2 (estimate) | link, game, ms, controls |
 | 875a17d13 | hw-coll fe62ef9ea: game rays 0x1F2890 that hit nothing answered from one box (read by ac11) | -0.5 to -1.0 day (estimate) | game, ms; FIRST SUSPECT for a fall through a floor or a missed wall; box dropped with changed lists only read |
+| 61e23bd78 | hw-coll d82b245d5: broadphase move with no neighbour passed = three compares (read by ac11) | -0.2 to -0.35 SNW / PTR, -0.1 else (estimate) | game, ms |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
