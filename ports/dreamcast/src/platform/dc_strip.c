@@ -927,6 +927,20 @@ NI void u_nrm(const dc_nm1_sk_t *r, const float *const m, const float *const rb,
     }
     if (from) { dc_strip_xm(L); dc_skin_nl(from, (uint32_t)(l - from) / 3u); }
 }
+/* the part's 1 / w range (S.M's units) into ur2; 1: one is not in front, or a vertex lies beyond the GS range */
+static float ur2[2];
+NI uint32_t u_range(void) {
+    const f32a *q = (const f32a *)U + 1, *const e = q + UW * part->nu;
+    float a = q[2], b = a, m = 0.0f;
+    for (; q < e; q += UW) {
+        const float x = fabsf(q[0]), y = fabsf(q[1]), z = q[2];
+        if (!(x <= 2048.0f) | !(y <= 2048.0f) | !(z > 0.0f)) m = 1.0f;
+        if (z < a) a = z;
+        if (z > b) b = z;
+    }
+    ur2[0] = a; ur2[1] = b;
+    return m != 0.0f;
+}
 AI void u_window(dc_skin_k_t *const K, const float a, const float b) {
     K->qm = (a + b) * (0.5f * S.zf); K->qc = b > a ? 2000.0f / ((b - a) * (0.5f * S.zf)) : 3.0e38f;   /* (nothing known: every vertex is outside) */
 }
@@ -993,7 +1007,9 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             }
         }
     }
-    const uint32_t chk = ubad;                                    /* 0: every vertex lies inside: no batch is looked at */
+    uint32_t chk = ubad;                                          /* 0: every vertex lies inside: no batch is looked at; else 1 / w outside the window only: one question for the part */
+    const uint32_t all = chk && !u_range() && ur2[0] * S.zi > lo && ur2[1] * S.zi < hi;
+    if (all) chk = 0;
     uint32_t lc = 0;                                              /* col: the last vertex's colour */
     uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
     uint32_t i = 0, ne = 0, nt = 0, ask = 1, nf = 0, am = 256;            /* nf: as in strip_run; am: the smallest alpha accepted */
@@ -1006,11 +1022,14 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         ask |= (uint32_t)(z < am);
         if (__builtin_expect((chk | ask) != 0, 0)) {              /* beyond the planes: some; the first batch, a new depth or alpha: gs_pvr's answer */
             const f32a *const q = (const f32a *)o + 3;
-            float a = q[0], b = q[0];
+            float a = ur2[0], b = ur2[1];
             uint32_t in = 1;
-            for (uint32_t j = 0; j < n; j++) { const float x = q[8 * j]; in &= (uint32_t)(x > 0.0f); a = x < a ? x : a; b = x > b ? x : b; }
+            if (!all) {
+                a = b = q[0];
+                for (uint32_t j = 0; j < n; j++) { const float x = q[8 * j]; in &= (uint32_t)(x > 0.0f); a = x < a ? x : a; b = x > b ? x : b; }
+            }
             a *= S.zi; b *= S.zi;
-            some = gs_range(o, n) | (uint32_t)!(in & (uint32_t)((a > lo) & (b < hi)));
+            if (!all) some = gs_range(o, n) | (uint32_t)!(in & (uint32_t)((a > lo) & (b < hi)));
             ask |= some | (uint32_t)!((a >= ql) & (b <= (qh < far ? qh : far)));
             k->npos = n; k->ndraw = n - 2; k->qlo = a; k->qhi = b; k->zlo = zf(a); k->zhi = zf(b);
         }
@@ -1180,7 +1199,9 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             if (s1 > 0) dc_skin_cu(SL.C, nl, U, part->nu, c1);
         }
     }
-    const uint32_t chk = ubad;
+    uint32_t chk = ubad;                                          /* (as skin_run's) */
+    const uint32_t all = chk && !u_range() && ur2[0] * S.zi > lo && ur2[1] * S.zi < hi;
+    if (all) chk = 0;
     uint32_t i = 0, ne = 0, nt = 0, ask = 1, nf = 0;                      /* nf: as in strip_run */
     for (; i < nb; i++) {
         const uint32_t n = ns[i] >> 26, x1 = s1 < 0 || A.d + 8 * n > A.dend, x2 = k->d + 8 * n > k->dend;
@@ -1190,11 +1211,14 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         eols(o2, n, ns[i] & 0x3FFFFFFu);
         if (__builtin_expect((chk | ask) != 0, 0)) {              /* beyond the planes: some; the first batch, a new depth: gs_pvr's answer */
             const f32a *const q = (const f32a *)o2 + 3;
-            float a = q[0], b = q[0];
+            float a = ur2[0], b = ur2[1];
             uint32_t in = 1;
-            for (uint32_t j = 0; j < n; j++) { const float x = q[8 * j]; in &= (uint32_t)(x > 0.0f); a = x < a ? x : a; b = x > b ? x : b; }
+            if (!all) {
+                a = b = q[0];
+                for (uint32_t j = 0; j < n; j++) { const float x = q[8 * j]; in &= (uint32_t)(x > 0.0f); a = x < a ? x : a; b = x > b ? x : b; }
+            }
             a *= S.zi; b *= S.zi;
-            some = gs_range(o2, n) | (uint32_t)!(in & (uint32_t)((a > lo) & (b < hi)));
+            if (!all) some = gs_range(o2, n) | (uint32_t)!(in & (uint32_t)((a > lo) & (b < hi)));
             ask |= some | (uint32_t)!((a >= ql) & (b <= (qh < far ? qh : far)));
             k->npos = n; k->ndraw = n - 2; k->qlo = a; k->qhi = b; k->zlo = zf(a); k->zhi = zf(b);
         }
