@@ -689,6 +689,9 @@ test-host: th-hkepa
 # Havok step of rigid motions 005D46C0, 005D66B0 (src/game/asm_c/hk_motion_*.cpp) == the originals
 th-hkmotion: ; sh tests/asm_c/test_hkmotion.sh
 test-host: th-hkmotion
+# Havok contact manifold 0061C050, 006209F0, 00601490, 00615610 (src/game/asm_c/hk_{hullpair,gskpoint,manifold}_*.cpp) == the originals
+th-hkcontact: ; sh tests/asm_c/test_hkcontact.sh
+test-host: th-hkcontact
 # Havok's result pass after the solver 005B71C8 (src/game/asm_c/hk_export_005B71C8.cpp) == the translated original
 th-hkexport: ; sh tests/asm_c/test_hkexport.sh
 test-host: th-hkexport
