@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 006093C0 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0 005F3840 005CABB0 005D46C0 0054CCD0 0054F7E0 0054F760 0054F8E0 00636AB0; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 006093C0 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0 005F3840 005CABB0 0054CCD0 0054F7E0 0054F760 0054F8E0 00636AB0; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -185,39 +185,6 @@ neg "entity AABB v0 after free" cab 's/            v0 = ((gf_fn)mips_resolve_w(S
 neg "entity AABB 256 rank cap" cab 's/            for (uint32_t k = 0; k < 0x100; k++) U8M(ch0 + 0x20 \* k + 0x1F) = (uint8_t)k;/            for (uint32_t k = 0; k < n; k++) U8M(ch0 + 0x20 * k + 0x1F) = (uint8_t)k;/'
 neg "entity AABB disabled sentinel" cab 's/S32(s4 + 8) = 0x7FFFFFFFu; S32(s4 + 0xC) = 0;/S32(s4 + 8) = 0x7FFFFFFFu; S32(s4 + 0xC) = 0x7FFFFFFFu;/'
 neg "entity AABB tolerance half" cab 's/    const float tol = 0.5f \* NF(a0 + 4);/    const float tol = NF(a0 + 4);/'
-neg "motion integrate gravity on type 9" rmi 's|if (ty != 9 && ty != 6)|if (ty != 6)|'
-neg "motion integrate damping floor NaN" rmi 's|if (!(0\.0f <= d)) d = 0\.0f;|if (d < 0.0f) d = 0.0f;|'
-neg "motion integrate inverse inertia IEEE division" rmi 's|gf_ee_divf(1\.0f, NF(M + 0xC0 + 4 \* j))|(1.0f / NF(M + 0xC0 + 4 * j))|'
-neg "motion integrate limit includes w" rmi 's|fabsf(lin\[2\]) < l2))|fabsf(lin[2]) < l2 \&\& fabsf(lin[3]) < NF(MI_LIM + 12)))|'
-neg "motion integrate reset vector" rmi 's|v\[k\] = NF(MI_ZERO + 4 \* k);|v[k] = 0.0f;|'
-neg "motion integrate saved time" rmi 's|NF(M + 0x5C) = NF(a1);|NF(M + 0x5C) = NF(M + 0x6C);|'
-neg "motion integrate linear clamp table index" rmi 's|const float m = NF(MI_VMAX + 4 \* U8M(M + 0xBC));|const float m = NF(MI_VMAX + 4 * U8M(M + 0xBD));|'
-neg "motion integrate linear clamp sum order" rmi 's|const float s2 = lin\[0\] \* lin\[0\] + lin\[1\] \* lin\[1\], lsq = s2 + lin\[2\] \* lin\[2\];|const float s2 = lin[1] * lin[1] + lin[2] * lin[2], lsq = s2 + lin[0] * lin[0];|'
-neg "motion integrate position w time" rmi 's|const float p3 = NF(a1 + 0xC);|const float p3 = NF(a1 + 0x8);|'
-neg "motion integrate quaternion lq alignment" rmi 's|const uint32_t qa = (M + 0x80) & ~15u;|const uint32_t qa = M + 0x80;|'
-neg "motion integrate angle cap 0.9" rmi 's|if (gf_mi_c(0x3F666666u) < lim) lim = gf_mi_c(0x3F666666u);|if (0) lim = 0;|'
-neg "motion integrate cosine polynomial fused" rmi 's|dq\[3\] = b - c2 \* (gf_mi_c(0x3D35E52Au) \* c);|dq[3] = __builtin_fmaf(-c2, gf_mi_c(0x3D35E52Au) * c, b);|'
-neg "motion integrate clamped angle kept" rmi 's|c = x = l2;|c = l2;|'
-neg "motion integrate product cross sign" rmi 's|cx = dq\[1\] \* q\[2\] - dq\[2\] \* q\[1\]|cx = dq[2] * q[1] - dq[1] * q[2]|'
-neg "motion integrate zero-norm quaternion" rmi 's|nsq == 0\.0f ? 0\.0f : gf_ee_rsqrtf(1\.0f, nsq)|gf_ee_rsqrtf(1.0f, nsq)|'
-neg "motion integrate matrix element" rmi 's|R\[1\] = xy + zw;|R[1] = xy - zw;|'
-neg "motion integrate centre w" rmi 's|NF(M + 0x4C) = p3 - 0\.0f;|NF(M + 0x4C) = 0.0f;|'
-neg "motion integrate type 8 inertia scale" rmi 's|u\[j\] = (s + L\[2\] \* R\[3 \* j + 2\]) \* NF(M + 0xC0 + 4 \* j);|u[j] = (s + L[2] * R[3 * j + 2]);|'
-neg "motion integrate type 8 angular w" rmi 's|S32(M + 0xEC) = 0;|(void)0;|'
-neg "motion integrate type 8 angular NaN reset" rmi 's|if (asq != asq) gf_mi_reset(ang);|(void)0;|'
-neg "motion integrate sticky counter" rmi 's|if (c == 256) { U8M(M + 9) = 255; slot = 2; }|if (c == 256) { U8M(M + 9) = 0; slot = 1; }|'
-neg "motion integrate energy factor cap" rmi 's|if (1\.0f < d) d = 1\.0f;|(void)0;|'
-neg "motion integrate energy maximum" rmi 's|if (NF(S + 0xC) <= e) NF(S + 0xC) = e;|NF(S + 0xC) = e;|'
-neg "motion integrate info row stride" rmi 's|28u \* U8M(M + 0xBE)|32u * U8M(M + 0xBE)|'
-neg "motion integrate packed decode bias" rmi 's|((pk >> 24) - 128u)|((pk >> 24) - 127u)|'
-neg "motion integrate packed threshold slot" rmi 's|S16(P + 2 \* slot + 0x18)|S16(P + 2 * slot + 0x1A)|'
-neg "motion integrate count saturation" rmi 's|((cur + 1u) - (cur >> 6))|(cur + 1u)|'
-neg "motion integrate count high bits" rmi 's|U8M(a0 + slot + 293)|U8M(a0 + 293)|'
-neg "motion integrate restart w word" rmi 's|S32(S + 0xC) = 0;|S32(S + 0xC) = w0;|'
-neg "motion integrate pack scale lane" rmi 's|const float t = q \* NF(MI_QS + 4 \* k);|const float t = q * NF(MI_QS);|'
-neg "motion integrate count maximum" rmi 's|m = a < b ? b : a;|m = a < b ? a : b;|'
-neg "motion integrate type 7 processed" rmi 's|if (ty == 7) continue;|if (ty == 7) {}|'
-neg "motion integrate restart position lq alignment" rmi 's|const uint32_t pa = (M + 0x60) & ~15u;|const uint32_t pa = M + 0x60;|'
 neg "bp update stale compare signed" bpu 's|if (S32(e + 0x40) < S32(e + 0x30))|if ((int32_t)S32(e + 0x40) < (int32_t)S32(e + 0x30))|'
 neg "bp update shift mask" bpu 's|const uint32_t sh = U8M(c + 0x2F) & 31u;|const uint32_t sh = U8M(c + 0x2F) \& 15u;|'
 neg "bp update min byte lane" bpu 's|S32(s1 + 4) = S32(c + 0x24) - ((uint32_t)U8M(c + 0x2D) << sh);|S32(s1 + 4) = S32(c + 0x24) - ((uint32_t)U8M(c + 0x2E) << sh);|'

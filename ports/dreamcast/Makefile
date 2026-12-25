@@ -308,8 +308,6 @@ GAME_WRAPS += func_001F2890
 GAME_WRAPS += func_0039BAD0
 # 0x5F3840 TtSimulate per-element buffer maximum; 0x5CABB0 batch entity AABB update (bin2asm units, MW -O0 Havok)
 GAME_WRAPS += func_005F3840 func_005CABB0
-# 0x5D46C0 rigid-motion integration (bin2asm unit, MW -O0 Havok; leaves 0x54CCD0 / 0x54F7E0 / 0x54F760 / 0x54F8E0 inlined)
-GAME_WRAPS += func_005D46C0
 # 0x636AB0 broadphase update of an entity batch (bin2asm unit, MW -O0 Havok; timer entries up to the mfc0 trap)
 GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
@@ -648,6 +646,9 @@ test-host: th-hkbox
 # Havok hull step 0061AB00, support vertex 0061A8C0, MOPP starts 00631CE0 / 00592BF0 (src/game/asm_c) == the originals
 th-hkepa: ; sh tests/asm_c/test_hkepa.sh
 test-host: th-hkepa
+# Havok step of rigid motions 005D46C0, 005D66B0 (src/game/asm_c/hk_motion_*.cpp) == the originals
+th-hkmotion: ; sh tests/asm_c/test_hkmotion.sh
+test-host: th-hkmotion
 # Havok's result pass after the solver 005B71C8 (src/game/asm_c/hk_export_005B71C8.cpp) == the translated original
 th-hkexport: ; sh tests/asm_c/test_hkexport.sh
 test-host: th-hkexport

@@ -514,7 +514,9 @@ dc_ps2k_sys @34260
 dc_gskfeat.o:gk_feature @34b40
 dc_ps2k_intc.o:intc_thread @34de0
 +dcload_close
-__wrap_func_005D46C0 @352e0
+hk_motion_move @352e0
++hk_motion_rest
++func_005D46C0
 +sbrk
 dc_strip.o:shz_memcpy32_1_sh4 @36140
 dc_heaprel.o:free_block @36160
