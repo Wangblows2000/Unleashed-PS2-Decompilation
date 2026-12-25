@@ -240,31 +240,38 @@ static __attribute__((noinline)) int run_tgt(const rset_t *S1) {   /* a render t
 static inline __attribute__((always_inline)) uint32_t run_take(rset_t *S1, const uint32_t *q) {
     const uint32_t n = S1->n;
     if ((!&dc_dma_chain_serial || S1->ser != dc_dma_chain_serial) && !run_stub(S1)) return 0;   /* once a chain: nothing wrote game memory since */
-    {   /* no target near (the span of all of them): nearly every packet */
-        const uint32_t i = S1->t[0].slot, j = S1->t[n - 1].slot;
-        const uint32_t lo = ub[i].b0 < ub[j].b0 ? ub[i].b0 : ub[j].b0, hi = ub[i].b1 > ub[j].b1 ? ub[i].b1 : ub[j].b1;
-        if ((tgr_chg || (lo < tgr_hi && tgr_lo < hi)) && run_tgt(S1)) return 0;
-    }
+    const uint32_t i = S1->t[0].slot, j = S1->t[n - 1].slot;
+    const uint32_t lo = ub[i].b0 < ub[j].b0 ? ub[i].b0 : ub[j].b0, hi = ub[i].b1 > ub[j].b1 ? ub[i].b1 : ub[j].b1;
+    if ((tgr_chg || (lo < tgr_hi && tgr_lo < hi)) && run_tgt(S1)) return 0;   /* no target near (the span of all of them): nearly every packet */
 #ifdef GS_PVR_RUN_CHECK
-    rl_sync();
-    memcpy(chk_ic, &ictx, sizeof ictx); memcpy(chk_ic + sizeof ictx, &ib[ibk], sizeof ib[0]);
+    static uint32_t chk;
+    if (!(++chk & 3)) { rl_sync(); memcpy(chk_ic, &ictx, sizeof ictx); memcpy(chk_ic + sizeof ictx, &ib[ibk], sizeof ib[0]); }
 #endif
     DC_STAT(for (uint32_t k = 0; k < n; k++) {   /* in place: counted as a park reuse */
                 const int i = S1->t[k].slot;
                 S.uploads++; TS.inl++; S.upl_bytes += upl[i].bytes; TS.inl_bytes += upl[i].bytes;
                 if (!upl_asleep(i) && ub[i].hv && upl[i].vram) { TS.inl_reuse++; TS.inl_reuse_bytes += upl[i].vbytes; uc.same++; }
             }
-            rc_s.wake += S1->nz; rc_s.run++; rc_s.xfer += n);
-    if (S1->nz) { rs_wake(S1); dirty = 1; DC_STAT(if (nus > upl_peak) upl_peak = (uint16_t)nus); }
+            rc_s.run++; rc_s.xfer += n);
+    const uint32_t s = (uint32_t)(S1 - rs);
+    if (!pd_live(s, lo, hi)) {                               /* else what it writes lies there already */
+        if (__builtin_expect(pd_n == PD_N, 0)) pd_sync_run();
+        pd[pd_n].lo = (uint16_t)lo; pd[pd_n].hi = (uint16_t)hi; pd[pd_n++].s = (uint16_t)s;
+        S1->nz |= PD_BIT;
+        ubh[DBH(ub[j].b0)].slot = (uint16_t)(j + 1);         /* its texture: tex_view looks there */
+        dirty = 1;
+        DC_STAT(rc_s.put++);
+    }
     rl.set = S1; rl.xpos |= S1->xpos;
 #ifdef GS_PVR_RUN_CHECK
-    rl_put();
-    run_chk(S1, q, chk_ic);
+    if (chk & 3) for (uint32_t k = 0; k < n; k++) { const uint32_t u = S1->t[k].slot; cm_put(ub[u].b0, ub[u].b1, (uint32_t)(upl[u].id >> 32), (uint32_t)upl[u].id); }
+    else { pd_sync(); rl_put(); run_chk(S1, q, chk_ic); }
 #endif
     return n;
 }
 /* a packet not known: found by its content (from now on known), or learned */
 static __attribute__((noinline)) uint32_t run_new(const uint32_t *q) {
+    pd_sync();
     rset_t *S1 = dt_any() ? NULL : run_find(q);
     if (S1) {
         ((uint32_t *)(uintptr_t)q)[1] = S1->uid;
@@ -295,7 +302,7 @@ uint32_t gs_pvr_upl_run(const uint32_t *q) {
     rset_t *const S1 = &rs[s];
     if (uid && s < RS_N && S1->uid == uid && !(dtm_chg | dtm_any)) {   /* known: its first address is read */
         const uint32_t d = q[9] ^ S1->t[0].bb;
-        if (!(d & ~0x3FFFu) && (!d || (S1->nz == S1->n && rs_shift(S1, (int32_t)(q[9] - S1->t[0].bb)))) && PK_OK(q, S1)) {
+        if (!(d & ~0x3FFFu) && (!d || ((S1->nz == S1->n || (pd_n && (pd_sync_run(), S1->nz == S1->n))) && rs_shift(S1, (int32_t)(q[9] - S1->t[0].bb)))) && PK_OK(q, S1)) {
             const uint32_t n = run_take(S1, q);
             if (n) return n;
         }
