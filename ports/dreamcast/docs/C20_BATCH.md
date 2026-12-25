@@ -92,8 +92,8 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 4f229d544 | hw-hot2 4f543bdae: character proxy natives, six files (read by ac11) | -0.1 (estimate) | link, game, ms, controls; characters fall through the ground or slide: this one first |
 | 5d526110e | hw-solver 017410c5e: Havok result pass 0x5B71C8 native (read by ac11) | -0.1 PTR (estimate) | SH-4 run, game, ms, controls |
 | 26ac1f003 | hw-solver be910edf9: MOPP tree walks 0x630FE0, 0x62F5E0 rewritten, the old ones out of dc_gamefast.c (read by ac11) | -0.3 to -0.5 PTR, -0.1 to -0.2 with rays (estimate) | SH-4 run, link, game, ms, controls, test_gamefast and test_proxy after the move; fall through a floor: after fe62ef9ea this one |
-| be238fa58 | hw-hot2 7e3933ff6: camera place and view planes 0x29DA80 native (read by ac11) | -0.03 to -0.04 (estimate) | link, game, ms; wrong culling at the picture's edge: this one |
-| be9c94630 | hw-hot2 27ec09bce: sound slot loop 0x2C5200 native (read by ac11) | -0.01 to -0.02 (estimate) | link, game, ms, controls |
+| be238fa58 | hw-hot2 7e3933ff6: camera place and view planes 0x29DA80 native (read by ac11, a246) | -0.03 to -0.04 (estimate) | link, game, ms; wrong culling at the picture's edge: this one |
+| be9c94630 | hw-hot2 27ec09bce: sound slot loop 0x2C5200 native (read by ac11, a246) | -0.01 to -0.02 (estimate) | link, game, ms, controls |
 | bea0dbb3a | hw-hud2 adc326e6d: the HUD's four scene questions without counted pointers (read by ac11) | -0.07 (estimate) | link, game, ms; HUD part hidden or stuck: this one |
 | bb04cffdd | hw-solver a74fc15fb: box bounds 0x594AF0, box-box set-up 0x5F4700, island walk 0x6372C0 native (read by ac11) | -0.25 PTR, -0.15 EUC (estimate) | SH-4 run, link, game, ms, controls |
 | d205eda35 | hw-sys3 47e04cea4: hang report skips the grown genwait_wait wrapper (read by ac11) | 0 | link, run |
@@ -127,7 +127,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 6d01ced24 | hw-solver 500673992 + the n = 0 guard after it: contact manifold 0x601490, 0x615610, 0x6209F0, 0x61C050 native (read by a246) | -0.15 PTR, -0.09 EUC (estimate) | link, game, ms; every convex contact goes through it: first suspect if bodies sink, jump or hang |
 | dcfeed6b3 | hw-solver 6281d023b + 53a38dab5: box against box 15-axis test 0x603330 native; the n = 0 guard as its author made it (read by ac11) | -0.04 PTR, -0.02 EUC (estimate) | link, game, ms |
 | e05a9b134 | hw-abi2 19052b935: eleven functions reached only by vtable or pointer return their float again (collision columns, height field) (read by ac11) | 0, bug fix | equality run, link, game; collisions with columns, boxes and height fields change towards the original: suspect if the ground or a trigger behaves differently |
-| f850d2707 | hw-hot2 a9b5f5e7d: task walk 0xE48A0 with three arguments, one kind test per run of tasks (read by ac11) | -0.1 everywhere (estimate) | link, game, ms, test_gamefast after the merge; every task goes through it: suspect if an object never updates, never ends, or a stage does not start |
+| f850d2707 | hw-hot2 a9b5f5e7d: task walk 0xE48A0 with three arguments, one kind test per run of tasks (read by ac11, a246) | -0.1 everywhere (estimate) | link, game, ms, test_gamefast after the merge; every task goes through it: suspect if an object never updates, never ends, a stage does not start, or a task table changes during a walk (overlay swap: not searched) |
 | 20390aab1 | hw-hot2 0e87e7bbb: natives stage paths and the walkers on them, 0x2276F0 .. 0x238F60 (read by ac11) | -0.1 to -0.15 on 0x3C while a path is searched, 0 elsewhere (estimate) | link, game, ms; suspect if rails, forward paths or the camera path go wrong |
 
 ## If a run is red: what comes out first
