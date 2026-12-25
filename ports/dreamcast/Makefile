@@ -77,6 +77,7 @@ build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno 
 build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkachunk.o build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_island.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_cast.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
@@ -114,7 +115,7 @@ build/obj/%.o: src/%.c build/config.stamp build/blkpack.so src/mem/blocks.txt
 	kos-cc $(KOS_CFLAGS) $(BLKPACK) -MMD -c $< -o $@
 build/obj/platform/dc_bench.o: KOS_CFLAGS += -Ibuild/bench
 build/obj/platform/dc_bench.o: build/bench/bench_tab.h
-build/bench/bench_tab.h: tools/bench/gen_bench.py tools/input/run_script.py tests/stage/stage_pad.py tests/input/game/common/boot_to_title.pad tests/input/bench/play.pad build/config.stamp
+build/bench/bench_tab.h: tools/bench/gen_bench.py tools/input/run_script.py tests/stage/stage_pad.py tests/input/game/common/boot_to_title.pad tests/input/bench/play.pad tests/input/bench/route06.pad build/config.stamp
 	python3 tools/bench/gen_bench.py $@ '$(BENCH_STAGES)'
 build/obj/prof/dc_prof.o: KOS_CFLAGS += -O2 -DDC_PROF_AUTO $(if $(PROF_HZ),-DDC_PROF_HZ=$(PROF_HZ)) $(if $(PROF_PERIOD),-DDC_PROF_PERIOD=$(PROF_PERIOD)) $(if $(PROF_FRAMES),-DDC_PROF_FRAMES=$(PROF_FRAMES))
 
@@ -320,6 +321,10 @@ GAME_WRAPS += func_005826C0
 GAME_WRAPS += func_0054A410 func_0054A4D0 func_0059AF10 func_00595A50
 GAME_WRAPS += func_00631CE0 func_00592350
 GAME_WRAPS += func_005D97D0 func_005DAAB0
+GAME_WRAPS += func_0054F760 func_0054F7E0 func_001F9C50 func_0054EDA0 func_0059E640 func_001EFF10
+# drivers of the physics step (src/platform/dc_island.c, host test tests/asm_c/test_cast.sh)
+GAME_WRAPS += func_005DE980 func_005DDC30
+GAME_WRAPS += func_00636540 func_005838C0 func_00583840 func_00583770 func_00592E30 func_00592A40 func_005999E0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
@@ -330,8 +335,6 @@ GAME_WRAPS += func_001F2890
 GAME_WRAPS += func_0039BAD0
 # 0x5F3840 TtSimulate per-element buffer maximum; 0x5CABB0 batch entity AABB update (bin2asm units, MW -O0 Havok)
 GAME_WRAPS += func_005F3840 func_005CABB0
-# 0x5D46C0 rigid-motion integration (bin2asm unit, MW -O0 Havok; leaves 0x54CCD0 / 0x54F7E0 / 0x54F760 / 0x54F8E0 inlined)
-GAME_WRAPS += func_005D46C0
 # 0x636AB0 broadphase update of an entity batch (bin2asm unit, MW -O0 Havok; timer entries up to the mfc0 trap)
 GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
@@ -661,6 +664,9 @@ th-hkachunk: ; sh tests/asm_c/test_hkachunk.sh
 test-host: th-hkachunk
 # Havok's constraint solver 0x5B3F70 (src/game/asm_c/hk_solver_005B3F70.cpp) == the translated original with its VU0 micro program
 th-hksolver: ; sh tests/asm_c/test_hksolver.sh
+
+# capsule against triangle and capsule 0x6331D0 / 0x566950 / 0x632E60 / 0x564CC0 (src/game/asm_c/capsule_*.cpp) == the translated originals
+th-capsule: ; sh tests/asm_c/test_capsule.sh
 test-host: th-hksolver
 # the solver's contact rows 0x5AFA40 (src/game/asm_c/hk_contact_005AFA40.cpp) == the translated original with its VU0 micro program
 th-hkcontact: ; sh tests/asm_c/test_hkcontact.sh
@@ -677,6 +683,15 @@ test-host: th-mopp
 # Havok box bounds 00594AF0, box-box set-up 005F4700, island walk 006372C0 (src/game/asm_c/hk_box*.cpp, hk_island_*.cpp) == the originals
 th-hkbox: ; sh tests/asm_c/test_hkbox.sh
 test-host: th-hkbox
+# Havok hull step 0061AB00, support vertex 0061A8C0 (src/game/asm_c) == the originals
+th-hkepa: ; sh tests/asm_c/test_hkepa.sh
+test-host: th-hkepa
+# Havok step of rigid motions 005D46C0, 005D66B0 (src/game/asm_c/hk_motion_*.cpp) == the originals
+th-hkmotion: ; sh tests/asm_c/test_hkmotion.sh
+test-host: th-hkmotion
+# Havok contact manifold 0061C050, 006209F0, 00601490, 00615610 (src/game/asm_c/hk_{hullpair,gskpoint,manifold}_*.cpp) == the originals
+th-hkmanifold: ; sh tests/asm_c/test_hkmanifold.sh
+test-host: th-hkmanifold
 # Havok's result pass after the solver 005B71C8 (src/game/asm_c/hk_export_005B71C8.cpp) == the translated original
 th-hkexport: ; sh tests/asm_c/test_hkexport.sh
 test-host: th-hkexport

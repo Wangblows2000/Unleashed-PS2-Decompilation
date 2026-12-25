@@ -220,3 +220,67 @@ uint32_t __wrap_func_005DAAB0(uint32_t me, uint32_t pair) {
     }
     return 0;
 }
+
+/* Transforms: 0x54F760 / 0x54F7E0 (out, matrix, vector) turn by the matrix / its transpose;
+ * 0x1F9C50 (out, m, i) takes row i as a vector object; 0x54EDA0 (matrix, state)
+ * sets a body's motion state: matrix, both rotations, both centres of mass, no change of angle. */
+uint32_t __wrap_func_0054F760(uint32_t out, uint32_t m_, uint32_t v_) {
+    const float *m = PF(m_), *v = PF(v_), x = v[0], y = v[1], z = v[2];
+    float *o = (float *)(uintptr_t)out;
+    for (int i = 0; i < 3; i++, m++) *o++ = (x * m[0] + y * m[4]) + z * m[8];
+    *(kc_w *)o = 0;
+    return 0;
+}
+uint32_t __wrap_func_0054F7E0(uint32_t out, uint32_t m_, uint32_t v_) {
+    const float *m = PF(m_), *v = PF(v_), x = v[0], y = v[1], z = v[2];
+    float *o = (float *)(uintptr_t)out;
+    for (int i = 0; i < 3; i++, m += 4) *o++ = (x * m[0] + y * m[1]) + z * m[2];
+    *(kc_w *)o = 0;
+    return 0;
+}
+uint32_t __wrap_func_001F9C50(uint32_t out, uint32_t m, uint32_t i) {
+    kc_w *d = (kc_w *)(uintptr_t)out;
+    const kc_w *s = (const kc_w *)(uintptr_t)(m + (i << 4));
+    const uint32_t x = s[0], y = s[1], z = s[2];
+    d[0] = x; d[1] = y; d[2] = z; d[3] = 0x0084A2C0u;
+    return 0;
+}
+uint32_t func_0054DAB0(uint32_t, uint32_t);
+uint32_t __wrap_func_0054EDA0(uint32_t m_, uint32_t st) {
+    KC_BUF float q[4] __attribute__((aligned(16)));
+    const float *m = PF(m_);
+    float *s = (float *)(uintptr_t)st;
+    s[36] = 0.0f; s[37] = 0.0f; s[38] = 0.0f; s[39] = 0.0f;
+    func_0054DAB0(A32(q), m_);
+    kc_words(s, m_, 16);
+    kc_words(s + 24, A32(q), 4);
+    kc_words(s + 28, A32(q), 4);
+    const float x = s[32], y = s[33], z = s[34];
+    for (int i = 0; i < 3; i++) {
+        const float c = m[12 + i] + ((x * m[i] + y * m[4 + i]) + z * m[8 + i]);
+        s[16 + i] = c; s[20 + i] = c;
+    }
+    s[23] = 0.0f;
+    return 0;
+}
+/* 0x59E640 (triangle, codes, n, out): corners by number: 0-2, 3-5 with the extrusion (+0x50); the number in the fourth word */
+uint32_t __wrap_func_0059E640(uint32_t t_, uint32_t codes, uint32_t n_, uint32_t out) {
+    const float *x = PF(t_ + 0x50);
+    const uint16_t *c_ = (const uint16_t *)(uintptr_t)codes;
+    float *o = (float *)(uintptr_t)out;
+    for (int32_t n = (int32_t)n_ - 1; n >= 0; n--, o += 4) {
+        const uint32_t c = *c_++;
+        const float *p = PF(t_ + 0x20 + 16 * W(0x008A47E0u + 4 * c)), k = PF(0x007726D0u)[c];
+        const float a = p[0] + k * x[0], b = p[1] + k * x[1], d = p[2] + k * x[2];
+        o[0] = a; o[1] = b; o[2] = d;
+        ((kc_w *)o)[3] = c;
+    }
+    return 0;
+}
+/* 0x1EFF10 (-> +0x20 list, x): is x in the list (+0x74 entries of 16 bytes, +0x78 their number) */
+uint32_t __wrap_func_001EFF10(uint32_t o, uint32_t x) {
+    const uint32_t l = W(o + 0x20);
+    const uint32_t *e = (const uint32_t *)(uintptr_t)W(l + 0x74);
+    for (int32_t n = (int32_t)W(l + 0x78); n > 0; n--, e += 4) if (*e == x) return 1;
+    return 0;
+}

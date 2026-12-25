@@ -321,7 +321,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
             else { if (m > c - s) m = c - s; if (m > TA_CHUNK) m = TA_CHUNK; at = c - m; }
         }
         const uint32_t *p = ta_entry(l, at), *const pe = p + 8 * m;
-        if (m == n) q = 256, qn = 0; else if ((n ^ qn) | (m ^ qm)) { qn = n; qm = m; q = (256u * n + m - 1) / m; }
+        if (m == n) q = 256, qn = 0; else if ((n ^ qn) | (m ^ qm)) { qn = n; qm = m; q = ta_udiv(256u * n + m - 1, m); }
         const uint16_t k = (uint16_t)(q >> 6);                      /* quarter pointers a sampled one stands for */
         uint32_t t = 0, dv = 0, rep = 0, most = 8 * 8;   /* dv: vertices of the objects on the target; rep: of this object, the one before's last; most: words of the others */
         float ax = TA_OPB_FAR, ay = ax, bx = -ax, by = bx, vx = 0.0f, vy = 0.0f, px = 0.0f, py = 0.0f;   /* box, vertex, previous: pixels */

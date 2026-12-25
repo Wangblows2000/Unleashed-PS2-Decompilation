@@ -67,6 +67,10 @@ static void pvr_prim(const void *p, uint32_t n) { idle("store queues"); CHECK(lo
 static void pvr_list_finish(void) { static const uint32_t end[8]; idle("end of list"); put(end); locked = 0; }
 #define CHK_ENTRIES(l, p, n) ((void)0)
 #define chk_list_end(l, k) ((void)0)
+/* fog colour / render start of pvr_ta.c: no render runs here, ta_release may write the registers (nothing to model) */
+static uint32_t ta_fogcol, fog_q;
+extern void __real_pvr_begin_queued_render(void) __attribute__((weak));
+static void render_regs(void) { (void)fog_q; }
 static void ta_depths(int l, const ta_seg_t *s, int n, int k) {}
 #define ITP_ENTRIES(p, n) ((void)0)
 static void bus_free(const char *what); static void ta_sync(void);
@@ -120,7 +124,7 @@ static void scenes(int n, const char *what) {
 static uint32_t R_SAR, R_TCR;
 typedef struct { uint32_t src_pa, dst, len; uint8_t kind, last; uint32_t seq; void (*cb)(void *); void *arg, *to_free; } req_t;
 #define QN 64
-typedef struct { req_t q[QN]; volatile uint32_t head, tail; volatile int busy, stalled; volatile uint32_t done_seq, issued_seq; } engine_t;
+typedef struct { req_t q[QN]; volatile uint32_t head, tail; volatile int busy, stalled, waiters; volatile uint32_t done_seq, issued_seq; } engine_t;
 static engine_t eng[2]; static void *volatile freeq[QN]; static volatile uint32_t free_head, free_tail;
 static struct { uint32_t end_bad, end_start, end_sar, end_tcr, end_len; } dc_dma_stats;
 enum { DCV_DMA, DCV_TASHORT }; static uint32_t dc_perf_vf[2];
@@ -128,7 +132,7 @@ enum { DCV_DMA, DCV_TASHORT }; static uint32_t dc_perf_vf[2];
 static int ch2_on;                          /* CHCR2: DE 1, TE 0 */
 enum { DMA_CHANNEL_2 = 2 }; static void dma_transfer_abort(int c) { CHECK(c == 2 && dc_dma_stats.end_tcr, "abort before the registers are saved"); ch2_on = 0; }
 static int nstart; static void engine_start(int e) { CHECK(!ch2_on, "KOS waits for ever: channel 2 is still on"); nstart++; eng[e].busy = 1; }
-static int genwait_wake_cnt(void *o, int n, int e) { return 0; } static void thd_schedule(int f) {}
+static int genwait_wake_cnt(void *o, int n, int e) { return 0; } static void thd_schedule(int f) {} static int irq_inside_int(void) { return 1; }
 #include "irq.inc"
 static int end1(int kind, uint32_t tcr, uint32_t sar) {      /* one request ends so; 1: the queue went on */
     engine_t *E = &eng[0]; req_t *r = &E->q[E->tail++ % QN];

@@ -123,7 +123,9 @@ static int cri_quiet(void) {
     return 1;
 }
 
+volatile uint32_t dc_cri_seen[2];     /* hang report: vblank ticks, ADXM_WaitVsync's flag as the last one found it */
 uint32_t __wrap_func_006A61B8(ARGS) {
+    dc_cri_seen[0]++; dc_cri_seen[1] = W(0x00784D3C);
     const uint32_t ta = W(TID_A), tb = W(TID_B);
     /* a server thread that is not asleep has a pass to finish or to start: leave everything to the original */
     if (W(0x00784DFC) || (int32_t)W(0x00784CE4) <= 0 || !ta || !tb || !cri_quiet() || dc_ps2k_ee_refer(ta, 0) != WAIT
@@ -139,7 +141,13 @@ uint32_t __wrap_func_006A61B8(ARGS) {
     W(0x00784E08) = 0;
     if (W(0x00784D3C) == 1) {
         const uint32_t t = W(0x00784D88), s = dc_ps2k_ee_refer(t, 0);
-        if ((s == WAIT || s == WSUSP) && dc_ps2k_thread_call(0x34, t, 0) == t) W(0x00784D3C) = 0;    /* iWakeupThread */
+        if (s == WAIT || s == WSUSP) {
+            /* Cleared before the wake, not after it as 0x6A6398 does: there thread A holds the CPU over both. Here the INTC thread does both, and
+             * KOS's 10 ms tick between them runs the main thread (thd_schedule(false) picks among the others, whatever their priority): it could
+             * come round to the next ADXM_WaitVsync, set the flag and sleep before this store took the flag away, and nothing woke it again. */
+            W(0x00784D3C) = 0;
+            if (dc_ps2k_thread_call(0x34, t, 0) != t) W(0x00784D3C) = 1;    /* iWakeupThread */
+        }
     }
     if (!++W(0x00784D70)) W(0x00784D74) += 1;
     func_006A4AF8(0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);

@@ -102,7 +102,7 @@ int main(void) {
         else if (ev == 3) { const u32 a = DATA(i) + 0x1000; for (u32 k = 0; k < NB * 0x6000; k += 4) M32(a + k) = rnd(); evs[3]++; }   /* rewritten in place */
         const u32 bs = M32(an + 0x24), nt = M32(an + 0x2C), nb = M32(an + 0x10), all = rnd() % 8 != 0;
         const u32 nframes = bs * NB - rnd() % 3; M32(an + 0x20) = nframes; const f32 dur = *(volatile f32 *)(uintptr_t)(an + 0xC);
-        t[i] += dur / (f32)nframes * 0.4f; if (rnd() % 100 == 0) t[i] = dur * (f32)(rnd() % 1000) * 0.001f; if (t[i] > dur) t[i] = 0;
+        t[i] += dur / (f32)nframes * 0.4f; if (rnd() % 100 == 0) t[i] = dur * (f32)(rnd() % 1000) * 0.001f; if (t[i] > dur) t[i] = 0; if (rnd() % 60 == 0) t[i] = dur;   /* held on the last frame */
         M32(ALLOC + 0xC) = TEMP + 0x40; M32(ALLOC + 0x14) = TEMP + (rnd() % 4 ? 0x40 : 0); M32(ALLOC + 0x18) = TEMP + 0x80000;
         const u32 want = all ? nb : 1 + rnd() % nb;
         f32 vf0[32][4], ac0[4], vfA[32][4], acA[4];

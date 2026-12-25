@@ -130,7 +130,7 @@ static void zk_header(const uint32_t *p, uint32_t f, int w) {
           : !(p[0] & 8) && (b == (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA) || b == (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_ONE)) ? 1 : 0;
     if (!zk_on) return;
     memcpy(zk_h, p, 32);
-    zk_h[0] &= ~(8u | 4u);                  /* no texture, no offset colour */
+    zk_h[0] &= ~(8u | 4u | 1u);             /* no texture, no offset colour */
     zk_h[2] = (p[2] & 0x03FFFFFFu) | (uint32_t)(PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA) << 26;
     zk_h[1] &= ~(1u << 25);                 /* (KOS's texture bit) */
     zk_h[3] = 0;

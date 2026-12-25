@@ -35,7 +35,6 @@ func_001F7B00   # 2 samples, 1 computed-call site
 func_00522D50   # 2 samples, 1 computed-call site
 func_00592E30   # 2 samples, 1 computed-call site
 func_000E1830   # 0 samples, 1 computed-call site (listed before)
-func_000E25C0   # 0 samples, 10 computed-call sites (listed before)
 func_000E48A0   # 0 samples, 7 computed-call sites (listed before)
 func_00284150   # 0 samples, 1 computed-call site (listed before)
 func_00287070   # 0 samples, 6 computed-call sites (listed before)
@@ -48,7 +47,6 @@ func_005826C0
 func_00568BE0
 func_00161D50
 func_00213320
-func_000E2160   # pad input map: 110 calls an update in every scene, one target per site; the rows below 10-34 (disc pinb: Dragon Road, 0x4E, 0x2A)
 func_000D3120
 func_0020ED40
 func_00587470

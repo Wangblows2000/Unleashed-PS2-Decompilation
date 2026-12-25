@@ -167,7 +167,7 @@ static struct {
              promoted, zfit, fastv,
              flush_scn, flush_pool, flush_done /* pool full, no scene open: nothing cut */, flush_opb /* of flush_pool: the scene's object pointers (opb_ok) */, flush_split, dispfb_w, dispfb_chg, dispfb_tick, flip_empty, frame_scenes, l2l,   /* mid-frame flushes */
              pt_op, pt_keep, pt_lock, t4baked,   /* alpha tests that cannot fail -> OP (states), PT kept, PT forced by a vertex */
-             spills, strm_scenes, strm_kib, present, late, late_pt /* of them punch-through with holes */, shut /* strm_shut */, raise, clip_n /* strips before a clip change (clip_to) */, passes /* streamed scenes gone on with new lists (pass_next) */, flush_vb,   /* list streaming (list_spill); opaque states drawn after their list's end (late_tr), punch-through ones behind those (strm_order); of flush_pool: the scene's vertex buffer full */
+             spills, strm_scenes, strm_kib, present, late, late_pt /* of them punch-through with holes */, shut /* strm_shut */, raise, clip_n /* strips before a clip change (clip_to) */, passes /* streamed scenes gone on with new lists (pass_next) */, uv16 /* headers (uv16) */, flush_vb,   /* list streaming (list_spill); opaque states drawn after their list's end (late_tr), punch-through ones behind those (strm_order); of flush_pool: the scene's vertex buffer full */
              zq_wait, zq_force,   /* deferred-free queue full: waited for the PVR / freed the oldest early */
              flush_vram,          /* VRAM short, deferred frees of this frame: everything rendered mid-frame (vram_drain) */
              fskip,               /* skipped game frames (skip_flip: nothing rendered, presented or aged) */
@@ -1638,9 +1638,9 @@ static __attribute__((noinline)) view_t *view_get_new(int ui, uint32_t ofs, view
     uint32_t px = 0, py = 0;
     if (ofs) {   /* texture inside a larger upload: page granular offset only */
         unsigned bpp = psm_bpp(upl[ui].psm), pw = bpp == 4 ? 128 : bpp == 8 ? 128 : 64, ph = bpp == 4 ? 128 : bpp == 8 ? 64 : (bpp == 32 ? 32 : 64);
-        uint32_t perrow = (upl[ui].rrw + pw - 1) / pw;
+        uint32_t perrow = (upl[ui].rrw + pw - 1) >> (pw == 128 ? 7 : 6);
         if ((ofs & 31) || bpp == 24) { warn_once(11, "TEX0 inside upload at non-page offset unsupported"); return NULL; }
-        uint32_t pg = ofs / 32; px = (pg % perrow) * pw; py = (pg / perrow) * ph;
+        uint32_t pg = ofs / 32, row = ta_udiv(pg, perrow); px = (pg - row * perrow) * pw; py = row * ph;
     }
     if (!v) {
         const int k = view_valloc();
@@ -2564,7 +2564,7 @@ static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *c
         if (!need) vmin = 0;
         else if (cur.rtt) vmin = 256;                              /* render target: alpha unknown */
         else if (cur.textured && tcc) {
-            if (tfx == 0) { if (tmin) vmin = (need * 128 + tmin - 1) / tmin; }
+            if (tfx == 0) { if (tmin) vmin = ta_udiv(need * 128 + tmin - 1, tmin); }
             else if (tmin >= need) vmin = 0;
         } else vmin = need;
         if (vmin <= 255 && !pt_lock) { pt = 0; cur.avmin = vmin; DC_STAT(S.pt_op++); } else { DC_STAT(S.pt_keep++); pt_need = need; }
@@ -3877,7 +3877,7 @@ static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta
         if (!(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) { list_ready(0); l = cur.list; }
         if (!ta_room(l)) ta_grow(l);
     }
-    k->d = ta_wp[l]; k->dend = ta_we[l]; k->less = &ta_less[l]; k->zf = rs_z;   /* (list_ready may have changed the list: late_tr; or cut the scene) */
+    k->d = ta_wp[l]; k->dend = ta_we[l]; k->less = &ta_less[l]; k->zf = rs_z; k->alut = fk.alut;   /* (list_ready may have changed the list: late_tr; or cut the scene) */
     vb.nv += n; VSC(n_ok);
     VU_FGEN(VB_GATE_NOW(l));
     return 1;
@@ -4322,7 +4322,7 @@ void dc_gs_pvr_report(void) {
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
-           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (and %u between scenes; split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, captures in place (own source) %u, no VRAM: into one it samples / another target's %u, scenes lost %u, largest cut frame %u KiB, pack %u us (%u entries), pointers %u us, opaque after its list's end %u states (punch-through behind them %u times), strips before a clip change %u, new lists in the scene %u times, cuts for the vertex buffer %u, other lists into the translucent one from a point on %u (%u punch-through states) | "
+           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (and %u between scenes; split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, captures in place (own source) %u, no VRAM: into one it samples / another target's %u, scenes lost %u, largest cut frame %u KiB, pack %u us (%u entries), pointers %u us, opaque after its list's end %u states (punch-through behind them %u times), strips before a clip change %u, new lists in the scene %u times, cuts for the vertex buffer %u, other lists into the translucent one from a point on %u (%u punch-through states), headers with 16-bit texture coordinates %u | "
            "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, skipped %u, local->local %u | "
            "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u us repl %u fp memo %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
@@ -4336,7 +4336,7 @@ void dc_gs_pvr_report(void) {
            U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail),
            U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
-           S.flush_scn, S.flush_pool, S.flush_done, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, U_(gs_pvr_stats.cap_own), U_(gs_pvr_stats.cap_other), U_(gs_pvr_stats.cap_lost), S.cut_kib, U_(S.pack_ns / 1000), U_(S.pack_n), U_(S.opb_ns / 1000), S.late, S.raise, S.clip_n, S.passes, S.flush_vb, S.shut, S.late_pt,
+           S.flush_scn, S.flush_pool, S.flush_done, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, U_(gs_pvr_stats.cap_own), U_(gs_pvr_stats.cap_other), U_(gs_pvr_stats.cap_lost), S.cut_kib, U_(S.pack_ns / 1000), U_(S.pack_n), U_(S.opb_ns / 1000), S.late, S.raise, S.clip_n, S.passes, S.flush_vb, S.shut, S.late_pt, S.uv16,
            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.fskip, S.l2l,
            U_(nus), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
            U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
@@ -4647,6 +4647,28 @@ static __attribute__((noinline)) void far_move(int l, uint32_t w, uint32_t a, ui
         if (far_e > t) return;
     }
 }
+/* The vertices of header h (entry i of list l, up to e) with 16-bit texture coordinates, 24 bytes stored instead of 28 (with fog), where that moves no texel by more
+ * than a quarter: the upper halves of the floats hold 8 significant bits, so |u| x width and |v| x height must be 64 at most (then every half texel is exact:
+ * pictures drawn 1:1 stay). All of the header's or none. Not for textures of pixels by rows (targets, their copies).
+ * It reads the vertices once or twice more, so only in a scene that needs it (uv_want, strm_send): the last ones, whole, came to 7 / 8 of the buffer without it, or
+ * were cut, or this one is past 3 / 4. By entries, not by what was stored: that is less with it, and it would go on and off from picture to picture. */
+static int uv_want;
+static __attribute__((noinline)) uint32_t uv16(int l, uint32_t i, uint32_t e, uint32_t *h) {
+    const uint32_t mu = (130u - (h[2] >> 3 & 7)) << 23, mv = (130u - (h[2] & 7)) << 23;    /* 64 / (8 << size), as a float */
+    if ((h[3] >> 27 & 7) < 5 && h[3] >> 26 & 1) return h[0];
+    for (int put = 0; put < 2; put++) {
+        const uint32_t *b = NULL;
+        for (uint32_t j = i + 1; j < e; j++) {
+            uint32_t *const p = b && (j & (TA_CHUNK - 1)) ? (uint32_t *)(uintptr_t)(b + 8) : ta_at(l, j);
+            b = p;
+            if (p[0] >> 29 != 7) break;
+            if (put) p[4] = ((p[4] + 0x8000u) & 0xFFFF0000u) | (p[5] + 0x8000u) >> 16;
+            else if ((p[4] & 0x7FFFFFFFu) > mu || (p[5] & 0x7FFFFFFFu) > mv) return h[0];
+        }
+    }
+    DC_STAT(S.uv16++);
+    return h[0] |= 1u;
+}
 static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t ph) {
     const float fw = (float)pw, fh = (float)ph;
     const int hx = (int)(pw << 16 | 1), hy = (int)(ph << 16 | 1);
@@ -4689,7 +4711,8 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
                     }
                 } else if (c >> 29 == 4) {
                     b += vs * sv; sv = 0;
-                    vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4); cu = p[1] >> 27 & 3;
+                    const uint32_t h = uv_want & ((c & 9) == 8) ? uv16(l, i, e, p) : c;
+                    vs = 16 + (h >> 3 & 1 ? (h & 1 ? 4 : 8) : 0) + (h & 4); cu = p[1] >> 27 & 3;
                     if (hdr) {                                   /* every strip of the header before was undrawn */
                         MOVE(i); a = i;
                         w--;
@@ -4714,13 +4737,14 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
 #pragma GCC pop_options
 /* The translucent list streams and no further pass is possible: it is not ended before the scene is, for it takes the draws of every other list. Those of the
  * others still open wait in the pool, but SHUT_ROOM chunks stay free of them, or it could not stream; when they are near that, they take no more (strm_shut). */
-#define SHUT_ROOM (TA_NCHUNKS / 4u)
+#define SHUT_ROOM (TA_NCHUNKS * 5u / 16u)   /* 10 chunks: the largest fan batch asks for 9 (gs_pvr_vu_room) */
 #define LIST_ALL ((1u << TA_NLISTS) - 1u)
 static int strm_waits(void) { return strm >= 0 && strm_l == TA_TR && ta_pass + 1 >= TA_GAME_PASSES && (strm_done | 1u << TA_TR) != LIST_ALL; }
 #define OPB_LIM_MIN (TA_NCHUNKS / 4u)
 static uint32_t opb_lim;   /* chunks that may be filled before the next opb_ok (opb_fits) */
+static uint32_t strm_wc, strm_wb;   /* chunks of the waiting lists that have been read (strm_known), and what their entries store */
 static void strm_lim(void) {   /* the pool's chunk limit for the streamed scene's budgets (none streaming: the pool) */
-    const uint32_t c = strm < 0 ? TA_NCHUNKS : strm_vram >= VB_NOW ? 0 : (VB_NOW - strm_vram) / TA_VRAM_NUM * TA_VRAM_DEN / (32u * TA_CHUNK);
+    const uint32_t v = strm_vram + strm_wb, c = strm < 0 ? TA_NCHUNKS : v >= VB_NOW ? 0 : strm_wc + (VB_NOW - v) / TA_VRAM_NUM * TA_VRAM_DEN / (32u * TA_CHUNK);
     ta_lim = c < TA_NCHUNKS ? c : TA_NCHUNKS;
     if (strm >= 0 && ta_used - ta_nfree + opb_lim < ta_lim) ta_lim = ta_used - ta_nfree + opb_lim;
     if (strm_waits() && ta_lim > TA_NCHUNKS - SHUT_ROOM) ta_lim = TA_NCHUNKS - SHUT_ROOM;
@@ -4892,6 +4916,8 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     strm_in += n;
     if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_NOW) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
     else {
+        const uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
+        uv_want = m > VB_ROOM / 8 * 7 / (VB_PACKED + strm_pk) || strm_vram > VB_ROOM / 4 * 3;
         const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
         strm_vram += r; rd_b += r; rd_n += n; DC_STAT(S.pack_n += n);
         for (uint32_t j = 0; j < ns; j++) strm_draw += sg[j].e[l] - sg[j].s[l];
@@ -4904,7 +4930,7 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
 }
 #pragma GCC pop_options
 static int strm_room(void) {   /* the vertex buffer holds what was sent and the pool (none streaming: the pool) */
-    return (strm >= 0 ? strm_vram : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree) / TA_VRAM_DEN * TA_VRAM_NUM <= (strm >= 0 ? VB_NOW : VB_ROOM);
+    return (strm >= 0 ? strm_vram + strm_wb : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree - strm_wc) / TA_VRAM_DEN * TA_VRAM_NUM <= (strm >= 0 ? VB_NOW : VB_ROOM);
 }
 static void sealed_send(void) {   /* the sealed scenes not sent yet, now (their pool entries become dead: sent_free) */
     int ord[SCN_MAX], no = 0;
@@ -4951,7 +4977,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
         ta_strm_open = 1;
 #endif
         if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T), 0)) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_bytes = strm_vram = strm_in = strm_draw = 0; strm_done = strm_ended = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
+        strm = si; strm_bytes = strm_vram = strm_in = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
         ta_strm_begin();
     }
     strm_l = l;
@@ -5093,7 +5119,7 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
 #ifndef DC_NOSTATS
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif
-    strm_done = strm_ended = 0; rs_n = 0; rs_z = 1.0f;
+    strm_done = strm_ended = strm_wc = strm_wb = 0; rs_n = 0; rs_z = 1.0f;
     if (strm_cut || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in; }
     const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
     strm_small = !strm_cut && strm_in <= VB_ROOM / TA_ENTRY_VRAM / 2 ? strm_small + 1 : 0;
@@ -5146,6 +5172,30 @@ static void strm_shut(int now) {
     strm_lim();
     late_tr();
 }
+/* The vertex buffer's end by the bound: what waits is counted at 40 bytes an entry, up to 110 KiB, and stores some 70. The lists take no more, so they are packed
+ * now, in place, and the count takes the place of the bound (strm_wb, strm_wc; the segments' credit makes it strm_send's bound too). Once a scene. */
+static int strm_known(void) {
+    if (strm < 0 || strm_l != TA_TR || ta_pass + 1 < TA_GAME_PASSES || strm_wc) return 0;
+    strm_shut(1);
+    strip_end(); vq_sync(); seg_close();
+    opb_scan(strm, TA_OPB_RUN);                             /* to the lists' ends: what came since the last one is moved below ta_opb_i, and would never be counted */
+    const tgt_t *const T = &tg[scn[strm].tgt];
+    for (int l = 0; l < TA_TR; l++) {
+        ta_seg_t sg[SEG_MAX]; const uint32_t ns = seg_ranges(strm, sg); uint32_t n0 = 0, n = 0, k = 0;
+        for (uint32_t j = 0; j < ns; j++) n0 += sg[j].e[l] - sg[j].s[l];
+        if (!n0) continue;
+        uv_want = 1;
+        const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
+        for (uint32_t j = 0; j < ns; j++) n += sg[j].e[l] - sg[j].s[l];
+        for (int j = 0; j < nseg; j++) if (seg_scn[j] == strm) {
+            segs[j].e[l] = sg[k].e[l]; segs[j].ls[l] = 0; segs[j].le[l] = k++ ? 0 : n * TA_ENTRY_VRAM - r;
+        }
+        strm_in += n0 - n; strm_wb += r;
+        if (n) strm_wc += (ta_cnt[l] + TA_CHUNK - 1) / TA_CHUNK;   /* (none left: the scene does not hold the list any more) */
+    }
+    strm_lim();
+    return strm_wc != 0;
+}
 /* The pool has not: stream a list if that makes room (cur.list may change: strm_next), else go on with new lists, else flush the batch. */
 static void pool_short(uint32_t need, int all) {
     opb_short = 0;
@@ -5164,6 +5214,7 @@ static void pool_short(uint32_t need, int all) {
     }
     while (!opb_short && strm_next()) if (pool_has(need, all)) return;
     if (!opb_short && pass_next() && pool_has(need, all)) return;
+    if (!opb_short && strm_known() && pool_has(need, all)) return;
     strm_flush();
 }
 

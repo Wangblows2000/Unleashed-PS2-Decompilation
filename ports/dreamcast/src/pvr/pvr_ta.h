@@ -135,6 +135,8 @@ extern uint32_t ta_less[TA_NLISTS];
 #define TA_FAR_Q 0.9985f
 extern uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2];
 extern uint32_t ta_farn[TA_NLISTS];
+/* a / b for a + b < 2^24, b > 0: exact in both rounding modes (a quotient below n is at least 1 / b away from it, half a step of the float at n is less), one FDIV instead of __udivsi3 */
+static inline __attribute__((always_inline)) uint32_t ta_udiv(const uint32_t a, const uint32_t b) { return (uint32_t)(int32_t)((float)(int32_t)a / (float)(int32_t)b); }
 /* The n entries before d (where the next one goes; the same chunk as ta_wp, not committed yet) of the list whose ta_less that is. */
 static inline void ta_far_add(uint32_t l, uint32_t s, uint32_t e) {   /* [s, e) of list l, behind its other ranges */
     const uint32_t k = ta_farn[l];

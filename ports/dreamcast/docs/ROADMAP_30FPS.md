@@ -1,4 +1,7 @@
-# Roadmap: 30 fps with audio on a stock Dreamcast (16 MiB)
+# 30 fps roadmap of 2026-12-14 (history) and the game behaviour policy
+
+The current plan is docs/HW_33MS_PLAN.md. Kept here: the old emulator trajectory, the dropped levers, and the policy
+section that the Makefile and `src/platform/dc_gamecut.c` point to.
 
 State at release b169 (2026-12-14). Numbers are Flycast 2.7 (stock 16 MiB, framebuffer emulation on) unless marked HW. Flycast hides GD-ROM seeks and runs the SH-4 at about 1 cycle per instruction, so judge with the `[io]` projected-HW time and the LT+RT+Y HUD on hardware.
 
@@ -12,16 +15,7 @@ State at release b169 (2026-12-14). Numbers are Flycast 2.7 (stock 16 MiB, frame
 | b150 | 7.42 | 134.7 |
 | b151 (g151, frame skip Auto, dev PROF build) | 12.19 | 82.05 |
 
-Target 33 ms per update is not reached. b152-b169 (draw distance x0.75, textures 1/8, GIF parse, i20) are not yet measured in DR.
-
-## Ranked next levers
-1. Measure b169 with a dev PROF build (DR, night) and re-rank from `tools/prof/symbolize.py` output (docs/SH4_PERF.md).
-2. AFS inflate during DR: `dc_inflate_fast_sh4` 4.6 ms/picture late in DR; streamed AFS entries are zlib. Faster codec, or raw storage for streamed entries (build time).
-3. L2 code-page copies: `vram_copy` 3.2 ms/picture (elastic code pool B conflicts with b154+).
-4. Direct render path kernels (VIF -> native kernel -> compact TA records): VU1 kernels 6acba9e3 / c7a466da / skinned, VIF1 run, TA convert. Flycast cost model: every branch ends a block and MMU-on block heads cost 5 cycles per memory op, so branch and block discipline is the remaining kernel lever.
-5. Translated-code quality (tools/mips2c.py, gamelink): 2.35x MIPS size; spills through the universal 8+8 argument ABI, leaf inlining of hot getters.
-6. Real-hardware verification: VRAM L2 `fmov.d`, PREF on P0, `movca.l` in `vram_copy`; read the HUD (fps, ms/frame, page-ins/s, seeks/s).
-7. Audio completeness: SE during gameplay, reverb (no AICA DSP program), ARAM headroom (SPU2 mirror 1680 KiB).
+Target 33 ms per update is not reached.
 
 Dropped (measured, no gain): nncull flag-0x10 cull, disc read-ahead, sound-RAM zram tier, read-ahead of page p+1, extra cold frames taken from ANON.
 

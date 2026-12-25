@@ -109,79 +109,75 @@ static inline __attribute__((always_inline)) gf_fn gf_rm(uint32_t a) {
  * outside the link's list. */
 #define GF_IS(word, fn, ps2) ((word) == (uint32_t)(uintptr_t)(fn) || (word) == (ps2))
 extern uint32_t func_001F7B00(GF_ARGS), func_000D51A0(GF_ARGS), func_001F3360(GF_ARGS);
-/* "may update" answered in place for the two functions nearly every task has there (~500 calls an update, 16 arguments
- * each): func_000D51A0 = 1, and func_001F7B00 (below) while the task's switch state stays as it is (enable byte +0xB4
- * clear: 1; else previous = current = (an input byte is 1)). 0: not answered, nothing written. */
-static inline __attribute__((always_inline)) int gf_may_update(uint32_t s1, uint32_t jt, uint32_t *v0) {
-#define SW8(a) (*(volatile int8_t *)(uintptr_t)(a))
-    if (GF_IS(jt, func_001F7B00, 0x001F7B00u)) {
-        if (SW8(s1 + 0xB4)) {
-            const int8_t cur = SW8(s1 + 0xB5);
-            const int8_t in = *(volatile uint8_t *)(uintptr_t)GF_W32(s1 + 0xAC) == 1 || *(volatile uint8_t *)(uintptr_t)GF_W32(s1 + 0xB0) == 1;
-            if (in != cur) return 0;
-            SW8(s1 + 0xB6) = cur;
-            *v0 = cur != 0;
-        } else *v0 = 1;
-        return 1;
+/* Nearly every task has one of two "may update" functions (~500 of ~790 tasks an update): func_001F7B00 (kind 1): enable byte +0xB4
+ * clear: 1; else previous (+0xB6) = current (+0xB5) = (an input byte is 1), with a call when that changes; and func_000D51A0 (kind 2) = 1.
+ * Both are answered in place (the change goes through the function). The kind follows from the slot word alone, which is read for every
+ * task: a callback may load an overlay over a vtable (the stage loader is a task), so nothing read from a table is kept over one. The virtual
+ * calls get what the original sets: the task, 1 for the destructor, f12; its other argument registers hold leftovers. */
+typedef uint32_t (*gf_task)(uint32_t, uint32_t, float);
+#define GF_TK(o, s) ((gf_task)gf_rm(GF_VT(o, s)))
+static __attribute__((noinline)) void gf_walk_state(uint32_t s1, uint32_t fl, uint32_t s0, float f12) {   /* flags 0x1F set: ending, held, restarting */
+    if (fl & 0x10) {
+        if (!(fl & 0x20)) GF_TK(s1, 0x08)(s1, 1, f12);
+        return;
     }
-    if (GF_IS(jt, func_000D51A0, 0x000D51A0u)) { *v0 = 1; return 1; }
-    return 0;
+    if ((fl & 1) && !(fl & 0x20)) { GF_W16(s1 + 4) = (uint16_t)(fl | 0x10); return; }
+    if (!(fl & 2)) return;
+    GF_W16(s1 + 4) = (uint16_t)(GF_W16(s1 + 4) & 0xFFFD);
+    for (uint32_t c; (c = GF_W32(s1 + 0x14)) != 0;) GF_TK(c, 0x08)(c, 1, f12);
+    if (s0 && (GF_W16(s1 + 0x1A) & s0)) return;
+    if (GF_TK(s1, 0x1C)(s1, 0, f12)) GF_TK(s1, 0x14)(s1, 0, f12);
 }
-uint32_t __wrap_func_000E48A0(GF_ARGS) {
-    if (!GF_W32(TASK_MAIN)) return __real_func_000E48A0(a0, a1, GF_REST);
-    uint32_t frame[2] = { 0, 0 }, v0 = 0;
-    const uint32_t ap = (uint32_t)(uintptr_t)frame, main = GF_W32(TASK_MAIN), d = GF_W32(TASK_DEPTH);
-    const uint32_t s0 = GF_W16(main + 0x20);
-    GF_W32(TASK_DEPTH) = d + 1;
+uint32_t __wrap_func_000E48A0(GF_ARGS);
+static void gf_walk(uint32_t a0, float f12) {
+#define T8(o) (*(const int8_t *)(uintptr_t)(s1 + (o)))
+#define T16(o) (*(const uint16_t *)(uintptr_t)(s1 + (o)))
+#define T32(o) (*(const uint32_t *)(uintptr_t)(s1 + (o)))
+    const uint32_t s0 = GF_W16(GF_W32(TASK_MAIN) + 0x20);
+    uint32_t jt_was = 0, kind = 0;
+    GF_W32(TASK_DEPTH) = GF_W32(TASK_DEPTH) + 1;
     for (uint32_t s1, s2 = GF_W32(a0 + 0x14); s2;) {
         s1 = s2;
-        uint32_t fl = GF_W16(s1 + 4);
-        s2 = GF_W32(s1 + 0xC);
-        /* the next task's two lines (links / flags, switch state) come in while this one runs: ~790 tasks an update, a
-         * miss on each was a third of the walk (pref: no exception, no effect on an unmapped address) */
+        s2 = T32(0xC);
+        uint32_t fl = T16(4);
+        /* the next task's two lines (links / flags, switch state) come in while this one runs */
         __builtin_prefetch((const void *)(uintptr_t)s2);
-        if (!(fl & 0x80)) {
-            const uint32_t jt = GF_VT(s1, 0x10);
-            dc_mips_argsp = ap; v0 = ((gf_fn)mips_resolve_w(jt, (uint32_t)((int32_t)a1 >> 31), 0u, 0u))(s1, a1, GF_REST);
-            GF_W16(s1 + 4) = (uint16_t)(GF_W16(s1 + 4) | 0x80);
+        if (__builtin_expect(!(fl & 0x80), 0)) {
+            ((gf_task)mips_resolve_w(GF_VT(s1, 0x10), 0u, 0u, 0u))(s1, 0, f12);
+            fl = GF_W16(s1 + 4) | 0x80;
+            GF_W16(s1 + 4) = (uint16_t)fl;
         }
-        fl = GF_W16(s1 + 4);
-        if (fl & 0x1F) {
-            if (fl & 0x10) {
-                if (!(fl & 0x20) && s1) {
-                    const uint32_t jt = GF_VT(s1, 0x08);
-                    a1 = 1; dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST);
-                }
-                continue;
+        if (__builtin_expect(fl & 0x1F, 0)) { gf_walk_state(s1, fl, s0, f12); continue; }
+        if (!s0 || !(T16(0x1A) & s0)) {
+            const uint32_t jt = GF_VT(s1, 0x1C);
+            if (jt != jt_was) {
+                jt_was = jt;
+                kind = GF_IS(jt, func_001F7B00, 0x001F7B00u) ? 1 : GF_IS(jt, func_000D51A0, 0x000D51A0u) ? 2 : 0;
             }
-            if ((fl & 1) && !(fl & 0x20)) { GF_W16(s1 + 4) = (uint16_t)(fl | 0x10); continue; }
-            if (fl & 2) {
-                GF_W16(s1 + 4) = (uint16_t)(GF_W16(s1 + 4) & 0xFFFD);
-                for (uint32_t c; (c = GF_W32(s1 + 0x14)) != 0;) {
-                    const uint32_t jt = GF_VT(c, 0x08);
-                    a1 = 1; dc_mips_argsp = ap; v0 = gf_rm(jt)(c, a1, GF_REST);
-                }
-                if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
-                    uint32_t jt = GF_VT(s1, 0x1C);
-                    dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST);
-                    if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
-                }
-            }
-            continue;
-        }
-        if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
-            uint32_t jt = GF_VT(s1, 0x1C);
             __builtin_prefetch((const void *)(uintptr_t)(s2 + 0xB4));
-            if (!gf_may_update(s1, jt, &v0)) { dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
-            if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
+            uint32_t may = 1, called = 0;
+            if (kind == 1) {
+                if (T8(0xB4)) {
+                    const int cur = T8(0xB5);
+                    const int in = *(const uint8_t *)(uintptr_t)T32(0xAC) == 1 || *(const uint8_t *)(uintptr_t)T32(0xB0) == 1;
+                    if (__builtin_expect(in == cur, 1)) { *(int8_t *)(uintptr_t)(s1 + 0xB6) = (int8_t)cur; may = cur; }
+                    else { may = GF_TK(s1, 0x1C)(s1, 0, f12); called = 1; }
+                }
+            } else if (!kind) { may = GF_TK(s1, 0x1C)(s1, 0, f12); called = 1; }
+            if (may) GF_TK(s1, 0x14)(s1, 0, f12);
+            if (may | called) fl = GF_W16(s1 + 4);
         }
-        /* recursion into a childless task (main task set): its walk only bumps and restores the depth word, no call,
-         * v0 0; done inline (same final memory, calls and v0) */
-        if (!(GF_W16(s1 + 4) & 0x8000))
-            v0 = (GF_W32(s1 + 0x14) || !GF_W32(TASK_MAIN)) ? __wrap_func_000E48A0(s1, a1, GF_REST) : 0;
+        if (!(fl & 0x8000) && GF_W32(s1 + 0x14)) __wrap_func_000E48A0(s1, 0, 0, 0, 0, 0, 0, 0, f12, 0, 0, 0, 0, 0, 0, 0);
     }
     GF_W32(TASK_DEPTH) = GF_W32(TASK_DEPTH) - 1;
-    return v0;
+#undef T8
+#undef T16
+#undef T32
+}
+uint32_t __wrap_func_000E48A0(GF_ARGS) {   /* its two callers (itself, 0xD8D70) set a0 and f12 and drop the result */
+    if (!GF_W32(TASK_MAIN)) return __real_func_000E48A0(a0, a1, GF_REST);
+    gf_walk(a0, f12);
+    return 0;
 }
 #endif
 
@@ -403,7 +399,8 @@ SAP_AXIS(1, 0xB8, 0, 4)
 SAP_AXIS(2, 0xC4, 2, 6)
 /* one handle's three axes (lists sap+0xAC: indices +8/+0xA, sap+0xB8: +0/+4, sap+0xC4: +2/+6), shared by both natives.
  * Most axes of most updates: both keys stay between their neighbours, none of the four runs would pass an entry, and only
- * the two keys are written (next to each other the two ends see the other's new key). */
+ * the two keys are written (next to each other the two ends see the other's new key). An axis whose max stands before its min (the last box
+ * was inverted) takes the runs: the ends pass each other there. */
 static __attribute__((noinline)) uint32_t sap_move(const uint32_t a0, const uint32_t id, const uint32_t *nk, const uint32_t t0,
                                                    const uint32_t t1, uint32_t v0) {
     const uint32_t hb = S32(a0 + 0xA0);
@@ -412,7 +409,7 @@ static __attribute__((noinline)) uint32_t sap_move(const uint32_t a0, const uint
         const uint32_t base = S32(L), p = base + ((uint32_t)S16(h) << 2), e = base + ((uint32_t)S16(h + (k ? 4 : 2)) << 2);
         const uint32_t nmin = nk[0], nmax = nk[3];
         h -= k ? -2 : 8;
-        if (nmin >= S16(p - 4) && S16(e + 4) >= nmax && (e - 4 == p ? nmin <= nmax : nmax >= S16(e - 4) && S16(p + 4) >= nmin)) {
+        if (e > p && nmin >= S16(p - 4) && S16(e + 4) >= nmax && (e - 4 == p ? nmin <= nmax : nmax >= S16(e - 4) && S16(p + 4) >= nmin)) {
             S16(p) = (uint16_t)nmin; S16(e) = (uint16_t)nmax;
             continue;
         }
@@ -2150,233 +2147,6 @@ uint32_t __wrap_func_005CABB0(GF_ARGS) {
     gf_cb_depth--;
 #endif
     return v0;
-}
-
-/* func_005D46C0 (info, step, gravity, motions, n, off): Havok rigid-motion integration over n motions (motion = *motions[i]
- * + off; bin2asm unit, MW -O0 code, leaves 0x54CCD0 / 0x54F7E0 / 0x54F760 / 0x54F8E0 inlined). Per motion by type byte +8:
- * 7 skipped; 8 / other: linear velocity += gravity; 8 / 9 / other: velocity damping (1 - dt d, floored at 0); 8: world
- * angular momentum R (1 / invI) R^T w from the old rotation. Then: any |v|, |w| x / y / z not below the limits
- * D_00776C60 (NaN included) resets both to D_0076D680; old position / rotation saved (+0x50 / +0x70, time from the step);
- * |v| clamped to the table D_0081B710[+0xBC]; position += dt v; rotation integrated with the half-angle delta (|delta| ->
- * dt D_0081B710[+0xBD], at most 0.9, the cosine polynomial), renormalised (zero norm: zero quaternion), rotation matrix +
- * centre of mass; 8: w = R' invI R'^T L, both velocities clamped again (NaN: reset). Every 4th step (counter +9, slot 1
- * and counter reset every 16th, 255 sticks): the slot's energy maximum, then position / packed-rotation distance against
- * the info thresholds ([+0xBE] row) either counts the slot up (saturating at 64) or restarts it from the current state.
- * v0: min over the non-type-7 motions of max(slot counts) (0x7FFFFFFF if none). Same float operations in the same order
- * as the translation (madd: product rounded, then the sum; EE division / rsqrt saturation), fp-contract off.
- * g55 DR PROF: 1.44 ms/frame. */
-#define MI_LIM  0x00776C60u   /* |v|, |w| limits (x y z w) */
-#define MI_ZERO 0x0076D680u   /* reset vector */
-#define MI_VMAX 0x0081B710u   /* max-velocity table, indexed by u8 */
-#define MI_QB   0x00819880u   /* rotation packing bias (x y z w) */
-#define MI_QS   0x00819890u   /* rotation packing scale */
-static inline __attribute__((always_inline)) float gf_mi_c(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
-__attribute__((optimize("fp-contract=off")))
-static inline __attribute__((always_inline)) float gf_ee_rsqrtf(float a, float b) {   /* mips2c dc_ee_rsqrtf */
-    if (!(gf_fbits(b) & 0x7F800000u)) return gf_mi_c((gf_fbits(a) & 0x80000000u) | 0x7F7FFFFFu);
-    const float q = a / sqrtf(fabsf(b));
-    const uint32_t u = gf_fbits(q);
-    return (u & 0x7F800000u) == 0x7F800000u ? gf_mi_c((u & 0x80000000u) | 0x7F7FFFFFu) : q;
-}
-static inline __attribute__((always_inline)) void gf_mi_reset(float *v) {
-    for (uint32_t k = 0; k < 4; k++) v[k] = NF(MI_ZERO + 4 * k);
-}
-static inline __attribute__((always_inline)) uint32_t gf_mi_pb(float q, uint32_t k) {   /* 0x54F8E0 one byte */
-    const float t = q * NF(MI_QS + 4 * k);
-    return (gf_fbits(t + NF(MI_QB + 4 * k)) >> 6) & 0xFFu;
-}
-__attribute__((optimize("fp-contract=off")))
-uint32_t __wrap_func_005D46C0(GF_ARGS) {
-    int32_t best = 0x7FFFFFFF;
-    uint32_t pp = a3;
-    for (int32_t cnt = (int32_t)(t0 - 1u); cnt >= 0; cnt--, pp += 4) {
-        const uint32_t M = S32(pp) + t1;
-        const uint32_t ty = U8M(M + 8);
-        if (ty == 7) continue;
-        const float dt = NF(a1 + 8);
-        float lin[4], ang[4], L[3] = { 0, 0, 0 };
-        for (uint32_t k = 0; k < 4; k++) { lin[k] = NF(M + 0xD0 + 4 * k); ang[k] = NF(M + 0xE0 + 4 * k); }
-        if (ty != 9 && ty != 6)
-            for (uint32_t k = 0; k < 4; k++) lin[k] = lin[k] + NF(a2 + 4 * k);
-        if (ty != 6) {
-            float d = 1.0f - dt * NF(M + 0xB4);
-            if (!(0.0f <= d)) d = 0.0f;
-            for (uint32_t k = 0; k < 4; k++) lin[k] = lin[k] * d;
-            d = 1.0f - dt * NF(M + 0xB8);
-            if (!(0.0f <= d)) d = 0.0f;
-            for (uint32_t k = 0; k < 4; k++) ang[k] = ang[k] * d;
-        }
-        if (ty == 8) {   /* 0x54F7E0, 1 / invI, 0x54F760 */
-            float v[3];
-            for (uint32_t j = 0; j < 3; j++) {
-                const uint32_t c = M + 0x10 + 0x10 * j;
-                const float s = ang[0] * NF(c) + ang[1] * NF(c + 4);
-                v[j] = s + ang[2] * NF(c + 8);
-            }
-            for (uint32_t j = 0; j < 3; j++) v[j] = v[j] * gf_ee_divf(1.0f, NF(M + 0xC0 + 4 * j));
-            for (uint32_t j = 0; j < 3; j++) {
-                const uint32_t c = M + 0x10 + 4 * j;
-                const float s = v[0] * NF(c) + v[1] * NF(c + 0x10);
-                L[j] = s + v[2] * NF(c + 0x20);
-            }
-        }
-        {
-            const float l0 = NF(MI_LIM), l1 = NF(MI_LIM + 4), l2 = NF(MI_LIM + 8);
-            if (!(fabsf(ang[0]) < l0 && fabsf(ang[1]) < l1 && fabsf(ang[2]) < l2 &&
-                  fabsf(lin[0]) < l0 && fabsf(lin[1]) < l1 && fabsf(lin[2]) < l2)) { gf_mi_reset(lin); gf_mi_reset(ang); }
-        }
-        for (uint32_t k = 0; k < 4; k++) { NF(M + 0xD0 + 4 * k) = lin[k]; NF(M + 0xE0 + 4 * k) = ang[k]; }
-        NF(M + 0x50) = NF(M + 0x60); NF(M + 0x54) = NF(M + 0x64); NF(M + 0x58) = NF(M + 0x68);
-        NF(M + 0x5C) = NF(a1);
-        {
-            const float m = NF(MI_VMAX + 4 * U8M(M + 0xBC));
-            const float s2 = lin[0] * lin[0] + lin[1] * lin[1], lsq = s2 + lin[2] * lin[2];
-            if (!(lsq <= m * m)) {
-                const float s = m * gf_ee_rsqrtf(1.0f, lsq);
-                for (uint32_t k = 0; k < 4; k++) NF(M + 0xD0 + 4 * k) = lin[k] = lin[k] * s;
-            }
-        }
-        float p[3];
-        for (uint32_t k = 0; k < 3; k++) NF(M + 0x60 + 4 * k) = p[k] = NF(M + 0x60 + 4 * k) + dt * lin[k];
-        const float p3 = NF(a1 + 0xC);
-        NF(M + 0x6C) = p3;
-        float q[4], dq[4];
-        { const uint32_t qa = (M + 0x80) & ~15u; for (uint32_t k = 0; k < 4; k++) q[k] = NF(qa + 4 * k); }
-        for (uint32_t k = 0; k < 4; k++) NF(M + 0x70 + 4 * k) = q[k];
-        const float h = 0.5f * dt;
-        for (uint32_t k = 0; k < 4; k++) dq[k] = h * ang[k];
-        float x;
-        {
-            const float s2 = dq[0] * dq[0] + dq[1] * dq[1], qsq = s2 + dq[2] * dq[2];
-            float lim = dt * NF(MI_VMAX + 4 * U8M(M + 0xBD));
-            x = gf_mi_c(0x3ECF817Au) * qsq;   /* 4 / pi^2 */
-            if (gf_mi_c(0x3F666666u) < lim) lim = gf_mi_c(0x3F666666u);
-            const float l2 = lim * lim;
-            float c = x;
-            if (!(x <= l2)) {
-                const float s = lim * gf_ee_rsqrtf(1.0f, x);
-                for (uint32_t k = 0; k < 4; k++) NF(M + 0xE0 + 4 * k) = ang[k] = ang[k] * s;
-                for (uint32_t k = 0; k < 4; k++) dq[k] = dq[k] * s;
-                c = x = l2;
-            }
-            const float c2 = c * c, a = 1.0f - gf_mi_c(0x3F52ACB8u) * c, b = a - gf_mi_c(0x3E05A965u) * c2;
-            dq[3] = b - c2 * (gf_mi_c(0x3D35E52Au) * c);
-        }
-        float n[4];
-        {
-            const float cx = dq[1] * q[2] - dq[2] * q[1], cy = dq[2] * q[0] - dq[0] * q[2], cz = dq[0] * q[1] - dq[1] * q[0];
-            const float d2 = dq[0] * q[0] + dq[1] * q[1], dot = d2 + dq[2] * q[2];
-            const float ax = cx + dq[3] * q[0], ay = cy + dq[3] * q[1], az = cz + dq[3] * q[2];
-            n[0] = ax + q[3] * dq[0]; n[1] = ay + q[3] * dq[1]; n[2] = az + q[3] * dq[2];
-            n[3] = dq[3] * q[3] - dot;
-        }
-        {
-            const float s01 = n[0] * n[0] + n[1] * n[1], s = n[2] * n[2] + s01, nsq = s + n[3] * n[3];
-            const float inv = nsq == 0.0f ? 0.0f : gf_ee_rsqrtf(1.0f, nsq);
-            const float ang2 = gf_mi_c(0x40490FDBu) * sqrtf(fabsf(x));
-            for (uint32_t k = 0; k < 4; k++) n[k] = n[k] * inv;
-            NF(M + 0xA0) = dq[0] + dq[0]; NF(M + 0xA4) = dq[1] + dq[1]; NF(M + 0xA8) = dq[2] + dq[2];
-            NF(M + 0xAC) = ang2;
-            for (uint32_t k = 0; k < 4; k++) NF(M + 0x80 + 4 * k) = n[k];
-        }
-        float R[12];   /* 0x54CCD0: columns (x y z) at +0x10 / +0x20 / +0x30 */
-        {
-            const float x2 = n[0] + n[0], z2 = n[2] + n[2], y2 = n[1] + n[1];
-            const float xx = x2 * n[0], xy = y2 * n[0], xz = z2 * n[0], yy = y2 * n[1], yz = z2 * n[1], zz = z2 * n[2];
-            const float xw = x2 * n[3], yw = y2 * n[3], zw = z2 * n[3];
-            R[0] = 1.0f - (yy + zz); R[1] = xy + zw; R[2] = xz - yw;
-            R[3] = xy - zw; R[4] = 1.0f - (xx + zz); R[5] = yz + xw;
-            R[6] = xz + yw; R[7] = yz - xw; R[8] = 1.0f - (xx + yy);
-            for (uint32_t j = 0; j < 3; j++) {
-                for (uint32_t k = 0; k < 3; k++) NF(M + 0x10 + 0x10 * j + 4 * k) = R[3 * j + k];
-                S32(M + 0x1C + 0x10 * j) = 0;
-            }
-        }
-        {
-            const float c0 = NF(M + 0x90), c1 = NF(M + 0x94), c2 = NF(M + 0x98);
-            for (uint32_t k = 0; k < 3; k++) {
-                const float s = c0 * R[k] + c1 * R[3 + k];
-                NF(M + 0x40 + 4 * k) = p[k] - (s + c2 * R[6 + k]);
-            }
-            NF(M + 0x4C) = p3 - 0.0f;
-        }
-        if (ty == 8) {   /* 0x54F7E0, invI, 0x54F760; clamps */
-            float u[3];
-            for (uint32_t j = 0; j < 3; j++) {
-                const float s = L[0] * R[3 * j] + L[1] * R[3 * j + 1];
-                u[j] = (s + L[2] * R[3 * j + 2]) * NF(M + 0xC0 + 4 * j);
-            }
-            for (uint32_t j = 0; j < 3; j++) {
-                const float s = u[0] * R[j] + u[1] * R[3 + j];
-                ang[j] = s + u[2] * R[6 + j];
-            }
-            ang[3] = 0.0f;
-            for (uint32_t k = 0; k < 3; k++) NF(M + 0xE0 + 4 * k) = ang[k];
-            S32(M + 0xEC) = 0;
-            const float ml = NF(MI_VMAX + 4 * U8M(M + 0xBC)), ma = NF(MI_VMAX + 4 * U8M(M + 0xBD));
-            const float l01 = lin[0] * lin[0] + lin[1] * lin[1], lsq = l01 + lin[2] * lin[2];
-            const float a01 = ang[0] * ang[0] + ang[1] * ang[1], asq = a01 + ang[2] * ang[2];
-            if (!(lsq <= ml * ml)) {
-                const float s = ml * gf_ee_rsqrtf(1.0f, lsq);
-                for (uint32_t k = 0; k < 4; k++) lin[k] = lin[k] * s;
-                if (lsq != lsq) gf_mi_reset(lin);
-                for (uint32_t k = 0; k < 4; k++) NF(M + 0xD0 + 4 * k) = lin[k];
-            }
-            if (!(asq <= ma * ma)) {
-                const float s = ma * gf_ee_rsqrtf(1.0f, asq);
-                for (uint32_t k = 0; k < 4; k++) ang[k] = ang[k] * s;
-                if (asq != asq) gf_mi_reset(ang);
-                for (uint32_t k = 0; k < 4; k++) NF(M + 0xE0 + 4 * k) = ang[k];
-            }
-        }
-        const uint32_t c = U8M(M + 9) + 1u;
-        U8M(M + 9) = (uint8_t)c;
-        if (!(c & 3)) {
-            uint32_t slot = 0;
-            if (!(c & 15)) {
-                if (c == 256) { U8M(M + 9) = 255; slot = 2; }
-                else { U8M(M + 9) = 0; slot = 1; }
-            }
-            if (slot < 2) {
-                float d = NF(M + 0xB0);
-                if (1.0f < d) d = 1.0f;
-                const uint32_t S = M + 0xF0 + 0x10 * slot;
-                const float a01 = ang[0] * ang[0] + ang[1] * ang[1], asq = a01 + ang[2] * ang[2];
-                const float l01 = lin[0] * lin[0] + lin[1] * lin[1], lsq = l01 + lin[2] * lin[2];
-                const float e = lsq + asq * (d * d);
-                if (NF(S + 0xC) <= e) NF(S + 0xC) = e;
-                const uint32_t P = a0 + 28u * U8M(M + 0xBE) + 100u;
-                const float dx = NF(S) - p[0], dy = NF(S + 4) - p[1], dz = NF(S + 8) - p[2];
-                const float d01 = dx * dx + dy * dy;
-                int keep = d01 + dz * dz <= NF(P + 4 * slot + 0x10);
-                if (keep) {
-                    const uint32_t pk = S32(M + 0x110 + 4 * slot);
-                    const float sc = gf_mi_c(0x3C0CCCCDu);
-                    const float ex = sc * (float)(int32_t)((pk & 255u) - 128u) - n[0];
-                    const float ey = sc * (float)(int32_t)((pk >> 8 & 255u) - 128u) - n[1];
-                    const float ez = sc * (float)(int32_t)((pk >> 16 & 255u) - 128u) - n[2];
-                    const float ew = sc * (float)(int32_t)((pk >> 24) - 128u) - n[3];
-                    const float e01 = ex * ex + ey * ey, e2 = ez * ez + e01;
-                    keep = e2 + ew * ew <= gf_mi_c((uint32_t)S16(P + 2 * slot + 0x18) << 16);
-                }
-                const uint32_t A = M + 0xA + 2 * slot, hb = (uint32_t)U8M(a0 + slot + 293) << 14, cur = S16(A) & 127u;
-                if (keep) S16(A) = (uint16_t)(((cur + 1u) - (cur >> 6)) | (cur << 7) | hb);
-                else {
-                    S16(A) = (uint16_t)((cur << 7) | hb);
-                    const uint32_t pa = (M + 0x60) & ~15u;
-                    const uint32_t w0 = S32(pa), w1 = S32(pa + 4), w2 = S32(pa + 8);
-                    S32(S) = w0; S32(S + 4) = w1; S32(S + 8) = w2; S32(S + 0xC) = 0;
-                    S32(M + 0x110 + 4 * slot) = gf_mi_pb(n[0], 0) | gf_mi_pb(n[1], 1) << 8 | gf_mi_pb(n[2], 2) << 16 |
-                                                gf_mi_pb(n[3], 3) << 24;
-                }
-            }
-        }
-        {
-            const int32_t a = (int32_t)(S16(M + 0xC) & 127u), b = (int32_t)(S16(M + 0xA) & 127u), m = a < b ? b : a;
-            if (!(best < m)) best = m;
-        }
-    }
-    return (uint32_t)best;
 }
 
 /* func_00636AB0 (-, entities, n, world, done): Havok broadphase update of n entities (bin2asm unit, MW -O0). n == 0:

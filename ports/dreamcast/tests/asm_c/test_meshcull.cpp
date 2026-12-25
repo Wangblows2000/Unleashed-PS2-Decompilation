@@ -123,6 +123,7 @@ static void cam_set(const Cam &c, double pn, double pf) {
     MF(D_PROJ + 0x28) = (f32)(-pn / (pf - pn)); MF(D_PROJ + 0x38) = (f32)(-(pf * pn) / (pf - pn));
     M32(D_PROJ + 0x2C) = 0xBF800000u;
     M32(D_ORTHO) = 0;
+    for (u32 k = 0; k < 16; k++) MF(0x00768BF0u + 4 * k) = (f32)(k % 5 ? 0.125 * k : 1.0);   /* camera matrix of the light product: zero would make every light matrix equal */
     MF(D_CX) = (f32)c.cx; MF(D_CY) = (f32)c.cy;
     MF(RECT) = (f32)(c.cx + c.x0); MF(RECT + 4) = (f32)(c.cy + c.y0);
     MF(RECT + 8) = (f32)(c.cx + c.x1); MF(RECT + 12) = (f32)(c.cy + c.y1);
@@ -510,6 +511,7 @@ static void object_tests(void) {
         Cam c = cam_rand(); c.zn = 1.0; c.zf = lrange(200.0, 5000.0);
         cam_set(c, c.zn, c.zf);
         for (u32 a = 0x0089C8B0u; a < 0x0089C900u; a += 4) M32(a) = rnd() % 4 == 0;
+        M32(0x0089C950u) = rnd() % 2; for (u32 a = 0x0089C954u; a <= 0x0089C984u; a += 4) if (a != 0x0089C958u) M32(a) = rnd() % 5;   /* left set by the last draw: 0x532A40 resets them */
         M32(0x0089C870u) = M32(0x0089C878u) = 0xFFFFFFFFu;
         M32(D_REPEAT) = 0;
         const u32 nsub = 1 + rnd() % 3, mask = masks[rnd() % 5], flags = flagv[rnd() % 10];

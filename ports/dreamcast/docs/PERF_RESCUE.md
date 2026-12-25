@@ -3,6 +3,8 @@
 Unchanged rules: push only to dreamcast-port; stock 16 MiB; build-time conversion; no game data in git.
 
 ## Metric
+*Since 2026-12-21 the console is the ground truth (docs/HW_33MS_PLAN.md): 33.3 ms per update in every stage on a real
+Dreamcast. The Flycast metric below is for regression checks and relative CPU changes only. The rest of this file holds.*
 - 33.3 ms per GAME UPDATE, Dragon Road Act 1, frame skip OFF, dev PROF build, tests/stage/dragon_road_a1.pad,
   Flycast reicast_emulate_framebuffer=enabled, tools/prof/symbolize.py. Milestones 80 / 50 / 33.3 ms; never stop at one.
 - Frame skip stays a user option and never counts. One baseline PROF run, then one per integrated batch.

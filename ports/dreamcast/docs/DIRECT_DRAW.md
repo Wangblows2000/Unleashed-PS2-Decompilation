@@ -1,5 +1,7 @@
 # Direct mesh draw: from the game's draw call to the TA strips (hw-top, 2026-12-23)
 
+*Note 2026-12-24: console estimates written as "x 1.14" below are low; the calibration factor is now x 1.22 (traces of `NOSTATS=1` builds, docs/HW_33MS_PLAN.md).*
+
 What a mesh takes today: the game writes 5-6 packets (material GIF packet, matrices, light, program call, init, mesh ref), the VIF1 chain is walked, codes are parsed
 into VU memory, the program's init runs into VF registers, GS registers become a PVR header, `dc_strip_run` turns VF registers back into rows. The strips themselves are
 already prepared at build time in the layout the loops read ("Native strips", docs/VU1.md): no new vertex data is needed.

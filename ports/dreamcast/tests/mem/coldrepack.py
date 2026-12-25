@@ -10,7 +10,7 @@ the next tier starts; functions of the rare tier that no log runs fill the holes
 then needs at most those N pages more, and loses the pages whose last function moved. Test of that, from two plays on: every play once left out of the
 choice and replayed; N pages count only if the plays left out get no dearer in the sum. The pinned tiers (play, day, night, pt) stay as they are.
 Every candidate goes through coldreplay.py's replay (--storm --slots 34). Cost of a stage: a page copy 2.06 ms, a page from the disc 200 ms.
-ORDER_OUT = the cheapest candidate with no play dearer by more than 0.05 ms a step and no load dearer by more than 100 ms; none: no file, exit 1."""
+ORDER_OUT = the cheapest candidate with no play dearer by more than 0.05 ms a step and no load dearer by more than 200 ms (a load takes 10-40 s); none: no file, exit 1."""
 import sys, os, collections, subprocess
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -113,8 +113,8 @@ def main():
     print('%d plays; ms a step now: %s' % (len(U), ', '.join('%s %.2f' % (n, y / k) for n, _, y, k in base)))
     def judge(path, what):
         nonlocal best
-        c = cost(lay, path, logs); bad = [n for (n, l0, p0, k), (_, l1, p1, _) in zip(base, c) if p1 - p0 > .05 * k or l1 - l0 > 100]
-        t = sum(y / k for _, _, y, k in c); print('%-9s sum over the plays %7.2f -> %7.2f ms a step, load %6.0f -> %6.0f ms, worse: %s' % (what, sum(y / k for _, _, y, k in base), t, sum(x[1] for x in base), sum(x[1] for x in c), ' '.join(bad) or 'none'), flush=True)
+        c = cost(lay, path, logs); bad = [n for (n, _, p0, k), (_, _, p1, _) in zip(base, c) if p1 - p0 > .05 * k] + [n + 'L' for (n, l0, _, _), (_, l1, _, _) in zip(base, c) if l1 - l0 > 200]
+        t = sum(y / k for _, _, y, k in c); print('%-9s sum over the plays %7.2f -> %7.2f ms a step, load %6.0f -> %6.0f ms, worse (L: load): %s' % (what, sum(y / k for _, _, y, k in base), t, sum(x[1] for x in base), sum(x[1] for x in c), ' '.join(bad) or 'none'), flush=True)
         if not bad and t < sum(y / k for _, _, y, k in base) and (best is None or t < best[0]): best = t, open(path).read(), what, c
         return bad
     tmp = dst + '.try'
@@ -128,11 +128,11 @@ def main():
         if strays(lay, src, tmp, U, n): judge(tmp, 'strays %d' % n)
     for r in range(rounds if every else 0):
         w = ['--weight', ','.join('%s=%g' % x for x in heavy.items())] if heavy else []
-        q = subprocess.run([sys.executable, os.path.join(HERE, 'coldfit.py'), elf, src, tmp, '--objs', objs, '--secs', secs, *w, *paths], capture_output=True, text=True)
+        q = subprocess.run([sys.executable, os.path.join(HERE, 'coldfit.py'), elf, src, tmp, '--objs', objs, '--secs', secs, '--loads', '0.3', *w, *paths], capture_output=True, text=True)
         if q.returncode: print(q.stdout + q.stderr); break
         bad = judge(tmp, 'fit %d' % (r + 1))
         if not bad: break
-        for n in bad: heavy[n] = heavy.get(n, 1) * 2
+        for n in bad: heavy[n] = heavy.get(n, .3 if n[-1] == 'L' else 1) * 2
     if os.path.exists(tmp): os.remove(tmp)
     if not best: print('no candidate without a stage that gets worse: nothing written'); sys.exit(1)
     open(dst, 'w').write(best[1]); print('%s -> %s' % (best[2], dst))

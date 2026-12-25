@@ -48,7 +48,10 @@ u32 func_0054D210(A o, A a, A b) { for (int k = 0; k < 16; k++) MF(o + 4 * k) = 
 u32 func_0054DD50(A i, A o, f32 t) { for (int k = 0; k < 16; k++) MF(o + 4 * k) = MF(i + 4 * k) * t; return 0; }
 u32 func_0061C050(A a, A b, A m, A pa, A pb, A d, A n, A pl, f32 e) {
     u32 u; memcpy(&u, &e, 4); put(8); put(a); put(b); put(m); put(pa); put(pb); put(n); put(u); for (u32 i = 0; i < 4 * n; i++) put(M32(d + 4 * i));
-    for (int i = 0; i < 4; i++) { MF(pl + 4 * i) = (int)(ans() % 200) * 0.01f; M32(pa + 16 * i + 12) = ans() % 3; M32(pb + 16 * i + 12) = ans() % 3; } return ans() % 4 == 0;
+    for (int i = 0; i < 4; i++) { MF(pl + 4 * i) = (int)(ans() % 200) * 0.01f; M32(pa + 16 * i + 12) = ans() % 3; M32(pb + 16 * i + 12) = ans() % 3; }
+    for (int i = 4; i < 9; i++) MF(pl + 4 * i) = 7.5f;   /* the result record has nine floats */
+    for (u32 i = 0; i < 4 * n; i++) put(M32(d + 4 * i));
+    return ans() % 4 == 0;
 }
 u32 func_00621450(A s) { put(9); put(s); M32(s) = 1 + ans() % 3; M32(s + 4) = 1 + ans() % 3; return 0; }
 u32 func_00634760(A a, A da, A b, A db, A o) { put(10); put(a); put(b); put(o); for (int i = 0; i < 4; i++) { put(M32(da + 4 * i)); put(M32(db + 4 * i)); } return 0; }

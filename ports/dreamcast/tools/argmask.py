@@ -44,7 +44,7 @@ OUT lines: <func> <n_int 0-8> <n_float 0-8> <reads incoming stack args 0/1> <64-
 analysed (their original reads count for callers' liveness) but omitted, so call sites keep the universal signature.
 The file is rewritten only when its content changes (mtime-based rebuilds stay incremental).
 """
-import os, re, struct, sys
+import heapq, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mips2c as M
 import bin2asm as B
@@ -67,7 +67,8 @@ TEXT_END = 0x006FF1E4     # end of the original main text (overlays are separate
 # one (tools/audit/wide_callers.py): these functions keep their rows. The callers pass an `int`, and the translated
 # body widens nothing from it.
 DECOMP_NARROW = {0x002D3D90: 's29_func_002D3B10: func_002D3D90(void*, int, F*, void*, int, int) -> t0 to 0x2D4230 a1',
-                 0x002D3E10: 's29_func_002D3B10 / s29_func_002D3B80: func_002D3E10(void*, int, F*, void*, int, int)'}
+                 0x002D3E10: 's29_func_002D3B10 / s29_func_002D3B80: func_002D3E10(void*, int, F*, void*, int, int)',
+                 **{a: 'strtol / strtoul: int base, passed on to the 64-bit division helpers' for a in (0x00683110, 0x00683350, 0x00683380, 0x00683598, 0x006BDDF8)}}
 DI64 = {0x00686360: (('a0', 'a1'), True, '__muldi3 (mult / multu1 / madd of the halves)'),
         0x006863B0: (('a0',), True, '__floatdidf (dsra32 a0 -> 0x689008 * 2^32 + unsigned low word)'),
         0x00686448: (('a0',), False, '__floatdisf (sticky rounding: a0 + 0x7FF...; float result in v0)'),
@@ -673,7 +674,76 @@ def main():
     MOVE = {'daddu', 'or', 'dadd'}
     RSH = ('dsrl', 'dsra', 'dsrlv', 'dsrav', 'dsrl32', 'dsra32')
     CALLEE_SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp'}
-    wide = {}; fwd = {}; widex = {}; fwdx = {}
+    wide = {}; fwd = {}; widex = {}; fwdx = {}; rx = {}
+    STF = ('sd', 'sdl', 'sdr', 'sq'); GCC_RT = (0x00673328, 0x00688548)   # libm, libc, libgcc2 (see the 64-bit returns below)
+    PROP = {'and', 'or', 'xor', 'nor', 'daddu', 'dadd', 'dsubu', 'dsub', 'daddiu', 'daddi', 'dsll', 'dsllv', 'movn', 'movz'}
+    def flow64(a, end, save_lo, local, tmin):
+        """may-dataflow from the entry over branches (also likely ones, whose slot is taken as run) and the return points of calls.
+        A register holds a set of (origin, exact): origin 'a0'..'t3' = the argument, an int = the v0 of a call to that address;
+        exact False = shifted left or computed from it. -> (arguments read wide, [(callee, {reg: argument})],
+        [('own' | callee | 'ret', reg or None, call target, exact)] for the 64-bit result scan)"""
+        S = {a: {r: frozenset([(r, True)]) for r in ARGI}}; work = [a]; wd = set(); fw = {}; rs = set()
+        def put(x, st, br=False):   # br: x is a branch target, which may stand past a false end (the inventory cuts at `jr ra`)
+            if not (br or a <= x < end or x - 4 in S or x - 8 in S and x - 8 >= end) or not B.BASE <= x < TEXT_END: return
+            if x == end and not br: return   # behind a call that does not return
+            o = S.get(x)
+            if o is None: S[x] = dict(st); heapq.heappush(work, x); return
+            ch = False
+            for q, v in st.items():
+                if not v <= o.get(q, frozenset()): o[q] = o.get(q, frozenset()) | v; ch = True
+            if ch and x not in work: heapq.heappush(work, x)
+        def one(x, st):
+            mn, ops, t = dec[ix(x)]
+            if not ops: return st
+            hit = None; exact = True
+            if mn in STF and ops[0] in st:
+                k = M.num(ops[1].split('(')[0]) if len(ops) == 2 and ops[1].endswith('(sp)') else None
+                for o, ex in st[ops[0]]:
+                    if isinstance(o, int): rs.add(('own', None, o, ex))
+                    elif ex and not (k is not None and k < save_lo and k not in local and not (tmin is not None and k >= tmin)): wd.add(o)
+            elif mn in RSH and len(ops) > 1 and ops[1] in st:
+                for o, ex in st[ops[1]]:
+                    if isinstance(o, int): rs.add(('own', None, o, ex and mn in ('dsrl32', 'dsra32')))
+                    else: wd.add(o)
+            if mn in STORE or mn in COND or mn in ('b', 'j', 'jal', 'jr', 'jalr'): return st
+            d, ismem = toks(ops[0])
+            if ismem: return st
+            d = d[0]; v = None
+            if mn in MOVE and len(ops) == 3 and 'zero' in ops[1:]: v = st.get(ops[1] if ops[2] == 'zero' else ops[2])
+            elif mn in PROP:
+                q = ops[1:2] if mn in ('dsll', 'dsllv', 'daddiu', 'daddi', 'movn', 'movz') else ops[1:]
+                sh = mn in ('dsll', 'dsllv')   # of an argument only the shifted copy is evidence (int arithmetic is not)
+                v = frozenset((o, False) for z in q for o, ex in st.get(z, ()) if isinstance(o, int) or sh)
+                if mn in ('movn', 'movz'): v |= st.get(d, frozenset())
+            if v: st = dict(st); st[d] = v
+            elif d in st: st = dict(st); del st[d]
+            return st
+        while work:
+            x = heapq.heappop(work); st = S[x]; mn, ops, t = dec[ix(x)]   # lowest address first: near the order of the flow
+            if mn in COND or mn in ('b', 'j', 'jal', 'jr', 'jalr'):
+                if x + 4 >= TEXT_END: continue
+                s2 = one(x + 4, st)
+                if mn in ('jal', 'j') and t is not None and not (mn == 'j' and a <= t < end):
+                    for q in ARGI:
+                        for o, ex in s2.get(q, ()):
+                            if isinstance(o, int): rs.add((t, q, o, ex))
+                            elif ex: fw.setdefault((t, q), set()).add(o)
+                if mn in ('jal', 'jalr'):
+                    s2 = {q: frozenset((o, ex and not isinstance(o, int)) for o, ex in v) for q, v in s2.items() if q in CALLEE_SAVED}
+                    if mn == 'jal' and t is not None: s2['v0'] = frozenset([(t, True)])
+                    put(x + 8, s2)
+                elif mn == 'jr':
+                    if ops and toks(ops[0])[0][0] == 'ra': rs.update(('ret', None, o, ex) for o, ex in s2.get('v0', ()) if isinstance(o, int))
+                    else:
+                        for y in succ[ix(x + 4)]:
+                            if y < N: put(B.BASE + 4 * y, s2, True)
+                else:
+                    if t is not None and (mn != 'j' or a <= t < end): put(t, s2, True)
+                    if mn in COND: put(x + 8, s2)
+            else: put(x + 4, one(x, st))
+        fl = []
+        for (g, q), os_ in fw.items(): fl += [(g, {q: o}) for o in os_]
+        return wd, fl, rs
     for a, end in ents:
         # whole extent (<= 0x10000, as inargs): a 0x800 window missed 64-bit uses past +2 KiB of long functions
         al = {r: r for r in ARGI}; wd = set(); fw = []; b = a; stop = None
@@ -730,7 +800,14 @@ def main():
         va = lambda x: 't3' in x and len(x) >= 3 and sorted(ARGI.index(r) for r in x) == list(range(min(ARGI.index(r) for r in x), 8))
         if va(wd): wd = set()   # varargs prologue spills a_k..t3 with sd: not wide (before propagation)
         if va(wd | wdx): wdx = set()
-        wide[a] = wd; fwd[a] = fw; widex[a] = wdx - wd; fwdx[a] = fwx
+        # the same evidence over the function's control flow (docs/ABI_AUDIT.md section 45): the line scan ends at the first `jr`
+        # and forgets a value at a `b`, so what stands behind an early return was not seen (0x678CB8, __kernel_sin of doubles:
+        # its second double went in as 32 bits; sin / cos of a double were NaN or off for about half of the reduced arguments)
+        # Only the GCC runtime (GCC_RT): there `long` and double live in 64-bit registers. Elsewhere the same look finds
+        # ints and pointers spilled with sd / sq, and a wide row would shift the arguments of C callers
+        wf, ff, rx[a] = flow64(a, end, save_lo, local, tmin) if GCC_RT[0] <= a < GCC_RT[1] else (set(), [], set())
+        if va(wd | wdx | wf): wf = set()
+        wide[a] = wd; fwd[a] = fw; widex[a] = (wdx | wf) - wd; fwdx[a] = fwx + ff
     for a, (regs, _, _) in DI64.items():   # libgcc2 DImode helpers: forced (DI64)
         if a in wide: wide[a] |= set(regs)
     def fixpoint(w, fw):
@@ -774,7 +851,6 @@ def main():
     # MW game code does the same arithmetic on 32-bit ints, and decomp C / native callees return 32 bits: this wider
     # evidence (wret_x) only marks callees inside the GCC runtime that sdk_map does not replace. Compares are never
     # evidence (bltz / beq test int results everywhere).
-    GCC_RT = (0x00673328, 0x00688548)
     UPROP = {'and', 'or', 'xor', 'nor', 'daddu', 'dadd', 'dsubu', 'dsub', 'daddiu', 'daddi', 'dsll', 'dsllv', 'movn', 'movz'}
     CSAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp', 's8'}
     wret_x = set(); retfrom_x = {}
@@ -820,6 +896,10 @@ def main():
                 elif pm in ('jr', 'j', 'b'): V = {}
                 stop = None
             b += 4
+    for a, rs in rx.items():   # the same over the control flow (flow64)
+        for k, q, g, ex in rs:
+            if k == 'ret': (retfrom if ex else retfrom_x).setdefault(a, set()).add(g)
+            elif k == 'own' or q in wide.get(k, ()): (wret if ex else wret_x).add(g)
     rt_ok = lambda g: GCC_RT[0] <= g < GCC_RT[1] and g not in excl
     wret |= {g for g in wret_x if rt_ok(g)}
     changed = True

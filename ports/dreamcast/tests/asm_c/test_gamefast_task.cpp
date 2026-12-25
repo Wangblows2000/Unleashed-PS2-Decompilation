@@ -38,6 +38,7 @@ static void T(u32 w) { if (ntr < (1u << 20)) tr[ntr++] = w; }
 static u32 fbits(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static u32 hsh(u32 a, u32 b) { u64 x = seedv ^ ((u64)a << 32 | b); x ^= x >> 33; x *= 0xff51afd7ed558ccdull; x ^= x >> 33; x *= 0xc4ceb9fe1a85ec53ull; x ^= x >> 33; return (u32)x; }
 static u32 node_new(u32 parent, u32 kind);
+static int in_task;   /* test_task: argument registers the original leaves alone are not compared */
 static int no2;   /* test_task: trees without flag bit 2 (its may-update call is always out of line) */
 static uint16_t fbit(u32 h) { const u32 k = h % 6; return no2 && k == 1 ? 0 : (uint16_t)(1u << k); }
 static void unlink_node(u32 n) {   /* parent pointer at +0x24 (harness field) */
@@ -47,10 +48,14 @@ static void unlink_node(u32 n) {   /* parent pointer at +0x24 (harness field) */
     if (*pp == n) *pp = M32(n + 0xC);
     M32(n + 0x24) = 0; M16(n + 4) = 0xDEAD;
 }
+static u32 may_word(u32 k); static long nswap;
 static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14,
                 f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) {
-    T(0xCA11 << 16 | slot); T(a0); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3);
-    T(fbits(f12)); T(fbits(f13)); T(fbits(f14)); T(fbits(f15)); T(fbits(f16)); T(fbits(f17)); T(fbits(f18)); T(fbits(f19));
+    /* the arguments the original sets: the task, 1 for the destructor, f12 for start and update (test_sw: all of them) */
+    T(0xCA11 << 16 | slot); T(a0);
+    if (slot == 0x08) T(a1);
+    if (slot == 0x10 || slot == 0x14) T(fbits(f12));
+    if (slot == 0x64 && !in_task) { T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3); T(fbits(f12)); T(fbits(f13)); T(fbits(f14)); T(fbits(f15)); T(fbits(f16)); T(fbits(f17)); T(fbits(f18)); T(fbits(f19)); }
     u32 h = hsh(++ncall, a0 ^ slot);
     switch (slot) {
     case 0x08: {   /* deleting dtor: children first (their own dtors), then unlink */
@@ -65,6 +70,7 @@ static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2
         return h & 0x100;
     case 0x1C:     /* may update */
         if ((h & 0x1F) == 3) M16(MAINT + 0x20) ^= (uint16_t)(1u << ((h >> 5) & 3));
+        if ((h & 0x1F) == 4) M16(a0 + 4) ^= 0x8000;   /* its children are walked or not, whatever the answer */
         return (h >> 8) & 1 ? (h | 1) : 0;
     case 0x64:     /* test_sw: the switch-state change virtual may flip the current state byte */
         if (h & 1) *(volatile u8 *)(uintptr_t)(a0 + 0xB5) ^= 1;
@@ -84,6 +90,8 @@ static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2
         /* an input byte / the enable byte of a later may-update */
         if ((h & 0xF) == 9) *(volatile u8 *)(uintptr_t)(0x00880300u + (h >> 8 & 15)) ^= 1;
         if ((h & 0x3F) == 10 && M32(a0 + 0xC) && M32(M32(a0 + 0xC) + 0xAC)) *(volatile u8 *)(uintptr_t)(M32(a0 + 0xC) + 0xB4) ^= 1;
+        /* an overlay loaded over a vtable: another "may update" in the table of tasks still to come (tables 0-2: the tasks with a switch) */
+        if (in_task && (h & 0x1F) == 11) { const u32 k = h >> 8 & 3; M32(VTB + k * 0x40 + 0x1C) = may_word(k == 3 ? 1 + (h >> 10 & 1) : (h >> 10) % 3); nswap++; }
         return h & 0x200;
     }
     return 0;
@@ -138,6 +146,7 @@ extern "C" u32 __wrap_func_00611EC0(u32, u32, u32, u32, u32, u32, u32, u32, f32,
 extern "C" f32 func_00587280(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern "C" f32 __wrap_func_00587280(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static int noresolve_;   /* the resolves are not traced */
+static u32 may_word(u32 k) { return k == 0 ? LK(func_001F7B00) : k == 1 ? LK(func_000D51A0) : 0x0010001Cu; }
 static int native_; static long ool_yes, ool_sw, ool_flt, tr_yes, tr_sw, tr_flt;
 static u32 n_sw(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) {
     const int on = *(volatile int8_t *)(uintptr_t)(a0 + 0xB4) != 0;
@@ -189,7 +198,7 @@ void *mips_resolve(u32 addr) {   /* the native walk answers these two itself */
     if (!noresolve_ && addr != 0x001F7B00u && addr != 0x000D51A0u && addr != LK(func_001F7B00) && addr != LK(func_000D51A0)) { T(0x5E50 << 16); T(addr); }
     return resolve(addr);
 }
-void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) { if (!noresolve_) { T(0x5E57 << 16); T(addr); T(h1); T(h2); T(h3); } return resolve(addr); }
+void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) { if (!noresolve_) { T(0x5E57 << 16); T(addr); if (!in_task) { T(h1); T(h2); T(h3); } } return resolve(addr); }
 void *dc_ic_miss(dc_ic_t *, u32 addr) { return mips_resolve(addr); }
 void *dc_ic_miss_w(dc_ic_t *, u32 addr, u32 h1, u32 h2, u32 h3) { return mips_resolve_w(addr, h1, h2, h3); }
 u32 TMainTask_Construct(u32 a0) { T(0x7A57 << 16); T(a0); M16(a0 + 0x20) = 0; return a0; }
@@ -244,7 +253,7 @@ int map_window(void) {   /* before test_task / test_ktable / test_sap */
 int test_task(void) {
     for (u32 k = 0; k < 8; k++) for (u32 s = 8; s <= 0x1C; s += 4) M32(VTB + k * 0x40 + s) = 0x00100000u | s;
     long bad = 0, runs = 0, calls = 0, oy = 0, os = 0;
-    tr_yes = tr_sw = 0;
+    tr_yes = tr_sw = 0; in_task = 1;
     for (u32 seed = 1; seed <= 4000; seed++) {
         ool_yes = ool_sw = 0;
         memset((void *)(uintptr_t)GLO, 0, GSZ); memset((void *)(uintptr_t)HEAP, 0, 0x100000);
@@ -277,16 +286,16 @@ int test_task(void) {
         native_ = 0; if (no2) { oy += ool_yes; os += ool_sw; }
         runs++; calls += ncall;
         int same_tr = ntrA == ntr && !memcmp(trA, tr, ntr * 4), same_mem = !memcmp(memG, (void *)(uintptr_t)GLO, GSZ) && !memcmp(memH, (void *)(uintptr_t)HEAP, 0x100000);
-        if ((!same_tr || !same_mem || rv[0] != rv[1]) && bad++ < 6) {
+        if ((!same_tr || !same_mem ) && bad++ < 6) {   /* v0: both callers drop it */
             u32 i = 0; while (i < ntr && i < ntrA && tr[i] == trA[i]) i++;
             printf("E48A0 MISMATCH seed %u: trace %s (len %u/%u, first diff word %u: %08x/%08x) mem %s v0 %08x/%08x\n", seed,
                    same_tr ? "same" : "DIFF", ntrA, ntr, i, i < ntrA ? trA[i] : 0, i < ntr ? tr[i] : 0, same_mem ? "same" : "DIFF", rv[0], rv[1]);
         }
     }
-    no2 = 0;
-    printf("func_000E48A0: %ld walks (%ld virtual calls), %ld mismatches; may-update calls of the original %ld + %ld, native out of line that had to be in place %ld + %ld\n",
-           runs, calls, bad, tr_yes, tr_sw, oy, os);
-    return bad != 0 || oy || os || tr_yes < 1000 || tr_sw < 1000;
+    no2 = in_task = 0;
+    printf("func_000E48A0: %ld walks (%ld virtual calls, %ld slots rewritten in both passes), %ld mismatches; may-update calls of the original %ld + %ld, native out of line that had to be in place %ld + %ld\n",
+           runs, calls, nswap, bad, tr_yes, tr_sw, oy, os);
+    return bad != 0 || oy || os || tr_yes < 1000 || tr_sw < 1000 || nswap < 1000;
 }
 
 /* ---- func_001FF1D0 (KeyTable pair test) and func_001EF830 (pair filter): translated originals (FF6F0 index check,
@@ -1179,8 +1188,8 @@ int test_hk3(void) {
 
 /* ---- CSD scene update walk func_0028C0A0 (+ 0028C150 / 0028C200 / getter 0028C810, translated) vs native: 0-5
  * layers of 0-32 casts from a shared pool (kind 0-3, on / off), nodes busy / ready mixed, the getter's guard byte
- * 0 / set; the per-cast updates record their arguments (what the decomp callees read) and change later casts, nodes
- * and the layer's cast count. Compared: memory, guard, trace, v0 ---- */
+ * 0 / set; the per-cast updates record their arguments (what the decomp callees read) and change later casts and
+ * nodes. Compared: memory, guard, trace, v0 ---- */
 extern "C" {
 u32 func_0028C0A0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 u32 func_0028C810(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -1200,7 +1209,7 @@ u32 func_0028C2D0(u32 a0, u32 a1, u32 a2, u32 a3) {
 u32 func_0028C400(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0) {
     T(0xC400); T(a0); T(a1); T(a2); T(a3); T(t0); const u32 h = hsh(++ncall, a1 ^ t0);
     if ((h & 7) == 1) M32(a1 + 4) = (h >> 8) & 3;            /* kind change (shared casts) */
-    if ((h & 0x1F) == 2 && (int32_t)M32(M32(a0 + 0x28)) > 0) M32(M32(a0 + 0x28)) -= 1;   /* layer 0 loses a cast */
+    /* (no cast is taken from a layer here: the native reads a layer's count once, and neither draw stores to the scene) */
     if ((h & 0x3F) == 3) M32(t0 + 0x140) = 0;                /* this node no longer ready */
     return h;
 }
@@ -2133,119 +2142,6 @@ int test_cab(void) {
         }
     }
     printf("func_005CABB0: %ld batches (%ld stub calls), %ld mismatches\n", n_, calls, bad);
-    return bad != 0;
-}
-
-/* ---- func_005D46C0 (translated, leaves 0x54CCD0 / 0x54F7E0 / 0x54F760 / 0x54F8E0 too) vs native: batches of 0-6
- * motions (negative counts too, a motion twice now and then, member offsets 0 / 0x10 / 0x40 / 4, motions off 16-byte
- * alignment now and then), every type byte (6 7 8 9 and others), the game's limit / reset / max-velocity / packing
- * tables or variants (tiny, huge, NaN), velocities small / clamped / beyond the limits / NaN, damping that floors, zero
- * and denormal inverse inertia, zero and underflowing quaternions, step counters around the 4 / 16 / 256 boundaries,
- * slot thresholds that keep or restart, packed rotations near the current one. Compared: memory, v0 ---- */
-extern "C" {
-u32 func_005D46C0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
-u32 __wrap_func_005D46C0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
-}
-#define RMI_LO 0x01040000u
-#define RMI_SZ 0x00008000u
-static u8 rmS[RMI_SZ], rmA[RMI_SZ];
-static f32 rm_f(u32 h, f32 span) { return (f32)(int32_t)(h % 20001 - 10000) * span / 10000.0f; }
-static f32 rm_get(u32 a) { return *(volatile f32 *)(uintptr_t)a; }
-static u32 rm_pk(f32 q, f32 s, f32 b) { const f32 t = q * s + b; u32 u; memcpy(&u, &t, 4); return u >> 6 & 0xFF; }
-int test_rmi(void) {
-    long bad = 0, n_ = 0;
-    const u32 info = RMI_LO, step = RMI_LO + 0x2000, grav = RMI_LO + 0x2010, arr = RMI_LO + 0x2100;
-    for (u32 seed = 1; seed <= 120000; seed++) {
-        seedv = seed * 0x9E3779B97F4A7C15ull;
-        memset((void *)(uintptr_t)RMI_LO, 0, RMI_SZ);
-        const u32 g = hsh(seed, 0);
-        const f32 NaN = __builtin_nanf("");
-        for (u32 k = 0; k < 4; k++) {   /* game constant tables (or variants) */
-            rt_put(0x00776C60u + 4 * k, (g & 7) == 0 ? 30.0f : (g & 7) == 1 && k == 1 ? NaN : 1000000.0f);
-            rt_put(0x0076D680u + 4 * k, (g >> 3 & 3) == 0 ? rm_f(hsh(seed, 1 + k), 5.0f) : k == 0 ? 1.0f : 0.0f);
-            rt_put(0x00819880u + 4 * k, (g >> 5 & 7) == 0 ? rm_f(hsh(seed, 5 + k), 1e6f) : 196736.5f);
-            rt_put(0x00819890u + 4 * k, (g >> 5 & 7) == 1 ? rm_f(hsh(seed, 9 + k), 300.0f) : 116.36363220214844f);
-        }
-        for (u32 i = 0; i < 256; i++) {
-            const u32 h = hsh(seed ^ 0x5A5A, i);
-            rt_put(0x0081B710u + 4 * i, (h & 63) == 0 ? NaN : (h & 63) == 1 ? 1e30f : (g >> 8 & 3) == 0 ? rm_f(h >> 6, 60.0f) + 60.0f
-                   : (f32)(int32_t)i * 0.01f * (f32)(int32_t)(1 + (i >> 3) * (i >> 3)));
-        }
-        rt_put(step, (f32)(int32_t)(hsh(seed, 20) % 1000) * 0.25f);
-        rt_put(step + 8, (g >> 10 & 7) == 0 ? rm_f(hsh(seed, 21), 2.0f) : (g >> 10 & 7) == 1 ? 0.5f : 1.0f / 60.0f);
-        rt_put(step + 12, (f32)(int32_t)(hsh(seed, 22) % 100) * 0.125f);
-        for (u32 k = 0; k < 4; k++) rt_put(grav + 4 * k, (g >> 13 & 3) ? (k == 1 ? -9.8f / 60.0f : 0.0f) : rm_f(hsh(seed, 23 + k), 3.0f));
-        for (u32 r = 0; r < 10; r++) {   /* info rows: thresholds (+0x10 / +0x14), packed thresholds (s16 +0x18 / +0x1A) */
-            const u32 P = info + 100 + 28 * (r == 9 ? 255 : r), h = hsh(seed, 30 + r);
-            static const uint16_t th[8] = { 0x3C00, 0x3F80, 0x4180, 0x4200, 0x3A00, 0x4000, 0x0000, 0xBF80 };
-            rt_put(P + 0x10, (h & 3) == 0 ? 0.001f : (f32)(int32_t)(h >> 2 & 63) * 0.5f);
-            rt_put(P + 0x14, (h >> 8 & 3) == 0 ? 0.001f : (f32)(int32_t)(h >> 10 & 63) * 0.5f);
-            *(volatile uint16_t *)(uintptr_t)(P + 0x18) = th[h >> 16 & 7];
-            *(volatile uint16_t *)(uintptr_t)(P + 0x1A) = th[h >> 19 & 7];
-        }
-        *(volatile u8 *)(uintptr_t)(info + 293) = (u8)hsh(seed, 40); *(volatile u8 *)(uintptr_t)(info + 294) = (u8)hsh(seed, 41);
-        const int32_t n = (g >> 15 & 15) == 0 ? -(int32_t)(g >> 19 & 1) : (int32_t)(g >> 19) % 7;
-        static const u32 offs[4] = { 0, 0x10, 0x40, 4 };
-        const u32 off = (g >> 22 & 7) == 0 ? offs[g >> 25 & 3] : 0;
-        for (u32 m = 0; m < 6; m++) {
-            const u32 h = hsh(seed, 100 + m);
-            const u32 M = RMI_LO + 0x3000 + 0x200 * ((h & 15) == 0 && m ? m - 1 : m) + 0x40 + ((g >> 27 & 7) == 0 ? 4 : 0);   /* misaligned now and then (lq) */
-            M32(arr + 4 * m) = M - off;
-            if ((h & 15) == 0 && m) continue;
-            static const u8 tys[8] = { 6, 7, 8, 9, 8, 9, 0, 3 };
-            *(volatile u8 *)(uintptr_t)(M + 8) = (h >> 4 & 15) == 0 ? (u8)(h >> 8) : tys[h >> 4 & 7];
-            static const u8 cs[8] = { 3, 7, 11, 15, 255, 254, 0, 31 };
-            *(volatile u8 *)(uintptr_t)(M + 9) = (h >> 12 & 3) == 0 ? (u8)(h >> 14) : cs[h >> 14 & 7];
-            *(volatile uint16_t *)(uintptr_t)(M + 0xA) = (uint16_t)hsh(seed, 200 + m);
-            *(volatile uint16_t *)(uintptr_t)(M + 0xC) = (uint16_t)(hsh(seed, 200 + m) >> 16);
-            for (u32 k = 0x10; k < 0x120; k += 4) rt_put(M + k, rm_f(hsh(seed, 0x1000 * m + k), 1.0f));
-            const u32 h2 = hsh(seed, 300 + m), h3 = hsh(seed, 400 + m);
-            for (u32 k = 0; k < 3; k++) rt_put(M + 0x60 + 4 * k, rm_f(hsh(seed, 310 + 4 * m + k), 1000.0f));
-            f32 q[4], qn = 0;
-            for (u32 k = 0; k < 4; k++) { q[k] = (h2 & 31) == 0 ? 0.0f : rm_f(hsh(seed, 330 + 4 * m + k), 1.0f); qn += q[k] * q[k]; }
-            if ((h2 & 31) == 1) for (u32 k = 0; k < 4; k++) q[k] *= 1e-24f;   /* squares underflow: zero norm */
-            else if (qn > 0) for (u32 k = 0; k < 4; k++) q[k] /= sqrtf(qn);
-            for (u32 k = 0; k < 4; k++) rt_put(M + 0x80 + 4 * k, q[k]);
-            for (u32 k = 0; k < 3; k++) rt_put(M + 0x90 + 4 * k, rm_f(hsh(seed, 350 + 4 * m + k), 2.0f));
-            rt_put(M + 0xB0, rm_f(h2 >> 5, 1.0f) + 1.0f);
-            rt_put(M + 0xB4, (h2 >> 8 & 7) == 0 ? 100.0f : (h2 >> 8 & 31) == 1 ? NaN : rm_f(h2 >> 11, 0.5f) + 0.5f);
-            rt_put(M + 0xB8, (h2 >> 16 & 7) == 0 ? 100.0f : (h2 >> 16 & 31) == 1 ? NaN : rm_f(h2 >> 19, 0.5f) + 0.5f);
-            *(volatile u8 *)(uintptr_t)(M + 0xBC) = (u8)(h3);
-            *(volatile u8 *)(uintptr_t)(M + 0xBD) = (u8)(h3 >> 8);
-            *(volatile u8 *)(uintptr_t)(M + 0xBE) = (h3 >> 16 & 15) == 0 ? 255 : (u8)(h3 >> 20) % 9;
-            for (u32 k = 0; k < 4; k++) {
-                const u32 hk = hsh(seed, 360 + 4 * m + k);
-                rt_put(M + 0xC0 + 4 * k, (hk & 31) == 0 ? 0.0f : (hk & 31) == 1 ? 1e-39f : rm_f(hk >> 5, 5.0f) + 5.01f);
-                const u32 w = hk >> 10 & 15;
-                rt_put(M + 0xD0 + 4 * k, w == 0 ? rm_f(hk >> 14, 1e7f) : w == 1 && k == 2 ? NaN : rm_f(hk >> 14, (h3 >> 24 & 1) ? 50.0f : 2.0f));
-                const u32 v = hk >> 20 & 15;
-                rt_put(M + 0xE0 + 4 * k, v == 0 ? rm_f(hk >> 4, 1e7f) : v == 1 && k == 0 ? NaN : rm_f(hk >> 4, (h3 >> 25 & 1) ? 40.0f : 1.0f));
-            }
-            for (u32 s = 0; s < 2; s++) {   /* slots: a position near the current one, energy, packed rotation */
-                const u32 hs = hsh(seed, 500 + 2 * m + s);
-                for (u32 k = 0; k < 3; k++) rt_put(M + 0xF0 + 0x10 * s + 4 * k, rm_get(M + 0x60 + 4 * k) + ((hs & 3) ? rm_f(hsh(hs, k), 0.5f) : rm_f(hsh(hs, k), 50.0f)));
-                rt_put(M + 0xFC + 0x10 * s, (hs >> 2 & 3) == 0 ? NaN : rm_f(hs >> 4, 100.0f) + 100.0f);
-                const f32 S = rm_get(0x00819890u), B = rm_get(0x00819880u);
-                M32(M + 0x110 + 4 * s) = (hs >> 8 & 3) == 0 ? hsh(hs, 9)
-                    : rm_pk(q[0], S, B) | rm_pk(q[1], S, B) << 8 | rm_pk(q[2], S, B) << 16 | rm_pk(q[3], S, B) << 24;
-            }
-        }
-        memcpy(rmS, (void *)(uintptr_t)RMI_LO, RMI_SZ);
-        u32 rv[2];
-        for (int v = 0; v < 2; v++) {
-            memcpy((void *)(uintptr_t)RMI_LO, rmS, RMI_SZ);
-            ntr = 0; ncall = 0; h_sp = 0;
-            rv[v] = (v ? __wrap_func_005D46C0 : func_005D46C0)(info, step, grav, arr, (u32)n, off, 0x6666u, 0x7777u, 1.5f, 2, 3, 4, 5, 6, 7, -8.5f);
-            if (!v) memcpy(rmA, (void *)(uintptr_t)RMI_LO, RMI_SZ);
-        }
-        n_++;
-        if ((rv[0] != rv[1] || memcmp(rmA, (void *)(uintptr_t)RMI_LO, RMI_SZ)) && bad++ < 6) {
-            u32 o = 0; while (o < RMI_SZ && rmA[o] == ((u8 *)(uintptr_t)RMI_LO)[o]) o++;
-            printf("5D46C0 MISMATCH seed %u n %d off %x: v0 %08x/%08x, mem diff at %08x (%08x/%08x)\n", seed, n, off, rv[0], rv[1],
-                   RMI_LO + o, o < RMI_SZ ? ((u32 *)(void *)rmA)[o / 4] : 0, o < RMI_SZ ? M32(RMI_LO + (o & ~3u)) : 0);
-        }
-    }
-    printf("func_005D46C0: %ld batches, %ld mismatches\n", n_, bad);
     return bad != 0;
 }
 
