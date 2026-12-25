@@ -8,6 +8,8 @@ void aica_sd_init(void);                    /* idempotent: AICA RAM allocator, c
 /* libsd entry points (same contracts as sceSd*). */
 int  aica_sd_set_param(uint32_t entry, uint32_t value);
 uint32_t aica_sd_get_param(uint32_t entry);
+uint32_t aica_sd_sounding(uint32_t entry);   /* ENVX for a caller that only asks whether it is 0 */
+uint32_t aica_sd_left(uint32_t v);           /* us for which voice v (0..47) sounds on for certain; 0: not known, ~0: until its key off */
 void aica_sd_set_switch(uint32_t entry, uint32_t value);
 uint32_t aica_sd_get_switch(uint32_t entry);
 void aica_sd_set_addr(uint32_t entry, uint32_t value);

@@ -35,9 +35,22 @@ func_001F7B00   # 2 samples, 1 computed-call site
 func_00522D50   # 2 samples, 1 computed-call site
 func_00592E30   # 2 samples, 1 computed-call site
 func_000E1830   # 0 samples, 1 computed-call site (listed before)
-func_000E25C0   # 0 samples, 10 computed-call sites (listed before)
 func_000E48A0   # 0 samples, 7 computed-call sites (listed before)
 func_00284150   # 0 samples, 1 computed-call site (listed before)
 func_00287070   # 0 samples, 6 computed-call sites (listed before)
 func_0050A760   # 0 samples, 6 computed-call sites (listed before)
 func_006C4380   # 0 samples, 1 computed-call site (listed before)
+func_00286430   # listed by call count: 66 / 145 / 61 calls an update (DR, night, tutorial; disc vu0a), as the rows below
+func_005DA130
+func_005D97D0
+func_005826C0
+func_00568BE0
+func_00161D50
+func_00213320
+func_000D3120
+func_0020ED40
+func_00587470
+func_005D1490
+func_005D1680
+func_0059FF00
+func_0041B620

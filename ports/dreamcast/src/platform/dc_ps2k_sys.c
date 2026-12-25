@@ -59,10 +59,12 @@ static int tlb_probe(uint32_t hi) {   /* match on VPN2 (hi bits 31..13) */
 static uint32_t sif_trid = 1;
 /* sceSifSetDma's body (syscall 0x77; also the native DTX exchange, dc_cridtr.c): transfer id, 0 = failure. The sound IOP
  * side (DTR PCM rings, DTX packets) is native and synchronous: dc_rna.c */
+void dc_rpc_pad_act(uint32_t src);   /* dc_rpc_pad.c: a motor command goes out at the next vblank */
 uint32_t dc_ps2k_sif_setdma(const uint32_t *d, uint32_t n) {
     extern int dc_rna_setdma(const uint32_t *, uint32_t);
     static unsigned nlog;
     if (n == 0) return 0;
+    dc_rpc_pad_act(d[0]);
     if (!dc_rna_setdma(d, n) && nlog++ < 8)
         printf("ps2k: sceSifSetDma(%u desc) src %08lx dest %08lx size %#lx: no IOP consumer, NOT delivered\n", (unsigned)n,
                (unsigned long)d[0], (unsigned long)d[1], (unsigned long)d[2]);

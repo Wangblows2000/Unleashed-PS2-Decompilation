@@ -128,7 +128,7 @@ extern uint32_t dc_vm_phys(uint32_t va, uint32_t *run) __attribute__((weak));
 /* KOS wait primitives and the port's genwait wrapper: their frames say nothing about the caller (sizes from the
  * release link, rounded up; sem_wait / mutex_lock / cond_wait are inline wrappers of the timed forms) */
 static const struct { const void *f; uint32_t n; } skipf[] = {
-    { (const void *)__real_genwait_wait, 0x1E0 }, { (const void *)__wrap_genwait_wait, 0x70 },
+    { (const void *)__real_genwait_wait, 0x1E0 }, { (const void *)__wrap_genwait_wait, 0xD0 },
     { (const void *)sem_wait_timed, 0xD0 }, { (const void *)cond_wait_timed, 0x100 }, { (const void *)cond_wait, 0x10 },
     { (const void *)mutex_lock_timed, 0x290 }, { (const void *)thd_sleep, 0x80 } };
 static int skip_pc(uint32_t a) {
@@ -183,6 +183,8 @@ extern int dc_ps2k_cur_thread(void) __attribute__((weak));
 extern int dc_dma_diag(char *b, int n) __attribute__((weak));
 extern int dc_disc_diag(char *b, int n) __attribute__((weak));
 extern int dc_pvr_diag(char *b, int n) __attribute__((weak));
+extern int dc_pvr_diag2(char *b, int n) __attribute__((weak));
+extern volatile uint32_t dc_cri_seen[2] __attribute__((weak));   /* dc_critick.c: game vblank ticks (stands still: no handler runs), main waits for one (1) */
 #define MAXT 40
 typedef struct { const kthread_t *k; char label[9], mholder[9]; int8_t prio, state; const void *obj; const char *msg; uint32_t ee;
                  int gate; uint8_t nch; uint32_t ch[NCH]; } snap_t;
@@ -287,8 +289,10 @@ static int build(const char *const *pre, int npre, uint32_t beat) {
              (unsigned long)*(volatile uint32_t *)0xA05F6908u, (unsigned long)*(volatile uint32_t *)0xA05F6904u,
              (unsigned long)(*(volatile uint32_t *)0xA05F8004u & 0xFFFF), (unsigned long)(*(volatile uint32_t *)0xA05F689Cu & 0xFF));   /* PVR and system bus revision */
     }
-    { char d[64] = "", c[64] = ""; if (dc_dma_diag) dc_dma_diag(d, sizeof d); if (dc_disc_diag) dc_disc_diag(c, sizeof c); line("%s", d); line("%s", c); }
-    { char p[64] = "pvr -"; if (dc_pvr_diag) dc_pvr_diag(p, sizeof p); line("%s", p); }
+    { char d[64] = "", c[64] = ""; if (dc_dma_diag) dc_dma_diag(d, sizeof d); if (dc_disc_diag) dc_disc_diag(c, sizeof c);
+      if (&dc_cri_seen) line("%s vs%lu w%lx", d, (unsigned long)dc_cri_seen[0], (unsigned long)dc_cri_seen[1]); else line("%s", d);
+      line("%s", c); }
+    { char p[64] = "pvr -"; if (dc_pvr_diag) dc_pvr_diag(p, sizeof p); line("%s", p); if (dc_pvr_diag2) { dc_pvr_diag2(p, sizeof p); line("%s", p); } }
     line("perf %s", dc_hud_text && dc_hud_text()[0] ? dc_hud_text() : "-");
     /* threads: main, the EE token holder, every other thread not parked on its EE gate; gate-parked ones on one line */
     int cur = dc_ps2k_cur_thread ? dc_ps2k_cur_thread() : 0, done[MAXT] = { 0 };

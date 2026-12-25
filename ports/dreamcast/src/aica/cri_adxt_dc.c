@@ -230,6 +230,7 @@ static void open_stream(slot_t *s, uint32_t g) {       /* g_mx not held; s->f is
 }
 static void service(slot_t *s) {
     res_t r = { 0 };
+    if (!*(volatile U *)&s->h) return;                 /* no lock for an empty slot: start_native fills one, then wakes this thread */
     mutex_lock(&g_mx);
     if (!s->h) { mutex_unlock(&g_mx); return; }
     if (s->wgen != s->gen) {                           /* Start / Stop / Destroy since the last service */
@@ -338,6 +339,9 @@ static void fallback(U h) {
     if (kind == K_ADXT) { if (afs) CALL(__real_func_006AE668, h, a1, a2); else CALL(__real_func_006AE8C8, h, name, 0); }
     else { if (afs) CALL(__real_func_006B13D0, h, a1, a2); else CALL(__real_func_006B1360, h, name, a2); }
 }
+/* 1: a start waits to be reissued. The CRI server's own GetStat (0x6B0140) does that too, so its tick is not empty then
+ * (dc_critick.c). */
+int adxt_dc_reissue(void) { for (int i = 0; i < NSLOT; i++) if (*(volatile int *)&g_slot[i].miss) return 1; return 0; }
 static int native_query(U h, int ready, int *v) {     /* 1: native handle, *v = status / ready flag */
     if (!peek(h)) return 0;
     fallback(h);

@@ -129,7 +129,7 @@ static uint32_t hash_lists(uint32_t *n) {
     uint32_t h = 2166136261u;
     for (int l = 0; l < TA_NLISTS; l++) {
         n[l] = ta_cnt[l];
-        for (uint32_t i = 0; i < ta_cnt[l]; i++) { const uint32_t *e = ta_entry(l, i); for (int k = 0; k < 8; k++) h = (h ^ e[k]) * 16777619u; }
+        for (uint32_t i = 0; i < ta_cnt[l]; i++) { const uint32_t *e = ta_entry(l, i); for (int k = 0; k < (e[0] >> 29 == 4 ? 4 : 8); k++) h = (h ^ e[k]) * 16777619u; }   /* a header's words 4-7: not written, not read by the TA */
     }
     return h;
 }

@@ -17,7 +17,7 @@
 typedef struct { uint32_t addr, off; uint8_t deref, op; uint32_t v; } bcond_t;
 enum { BS_WAIT, BS_PAD, BS_COND, BS_PRESS };
 typedef struct { uint8_t op; uint32_t ms, every, btn; int16_t lx, ly, lt, rt; bcond_t c; } bstep_t;
-typedef struct { const char *name; uint8_t id, area; uint16_t no; uint8_t night, type; } bstage_t;
+typedef struct { const char *name; uint8_t id, area; uint16_t no; uint8_t night, type; const bstep_t *route; int nroute; } bstage_t;
 #include "bench_tab.h"
 #define NELEM(a) ((int)(sizeof(a) / sizeof(a)[0]))
 #define NSTAGE NELEM(bench_stages)
@@ -30,6 +30,8 @@ typedef struct { const char *name; uint8_t id, area; uint16_t no; uint8_t night,
 #define COUNT_MS  180000u           /* countdown cap (150 updates at 1.2 s each); a row that hits it is marked 'c' */
 #define RUN_MS    30000u
 #define LOAD_MS   300000u
+/* A row with a route (the last one, "MYKr"): bench_route once, steered by place, in place of 30 s of bench_play. It drives over the spot of Apotos
+ * day act 1 where the console hung (user 2026-12-25). Mark '?': a wait ran out, the place was not reached. */
 
 extern int dc_fskip_mode;
 
@@ -119,6 +121,7 @@ static int cond(const bcond_t *c) {
 }
 typedef struct { int i; uint32_t t0; int in; } run_t;
 /* 1 = the list is finished */
+static int lost;                                    /* waits that ran out */
 static int run_steps(run_t *r, const bstep_t *s, int n, uint32_t now) {
     while (r->i < n) {
         const bstep_t *q = &s[r->i];
@@ -132,7 +135,7 @@ static int run_steps(run_t *r, const bstep_t *s, int n, uint32_t now) {
                 if (q->op == BS_PRESS) p_btn = (el % q->every) < q->every / 2 ? q->btn : 0;
                 return 0;
             }
-            if (!ok) printf("BENCH: step %d timed out, going on\n", r->i);
+            if (!ok) { lost++; printf("BENCH: step %d timed out, going on\n", r->i); }
             if (q->op == BS_PRESS) p_btn = 0;
         }
         r->i++; r->in = 0;
@@ -239,6 +242,7 @@ void dc_bench_tick(void) {
         measuring = 1;
         irq_restore(o);
         memset(&run, 0, sizeof run);
+        lost = 0;
         t_state = now;
         st = ST_RUN;
         return; }
@@ -251,7 +255,11 @@ void dc_bench_tick(void) {
             printf("BENCH: %s left play %lu s into the run: mode %lu state %d\n", s->name, (unsigned long)(el / 1000),
                    (unsigned long)rd(MODE_W), ms_state());
         }
-        if (el < RUN_MS) {
+        if (s->route) {
+            if (!run_steps(&run, s->route, s->nroute, now) && m_play != '!') return;
+            if (lost && m_play == ' ') m_play = '?';
+            if (!el) el = 1;
+        } else if (el < RUN_MS) {
             if (run_steps(&run, bench_play, NELEM(bench_play), now)) memset(&run, 0, sizeof run);
             return;
         }
@@ -270,7 +278,7 @@ void dc_bench_tick(void) {
         else add_row("%-4s%c%c%4lu.%lu  no update  %6lu%4lu%4lu%4lu%4lu", s->name, m_count, m_play, (unsigned long)(l10 / 10),
                      (unsigned long)(l10 % 10), (unsigned long)wst, (unsigned long)P, (unsigned long)D, (unsigned long)A,
                      (unsigned long)C);
-        if (n) {
+        if (n && !s->route) {                       /* (the screen has no line left for a 15th) */
             uint32_t w[DCW_N];                      /* tenths of a ms per update */
             for (int i = 0; i < DCW_N; i++) w[i] = upto((dc_perf_pw[i] - w0[i]) / n / 100, 999);
             char *const b = split[nsplit / 2] + (nsplit & 1 ? 26 : 0);
@@ -284,7 +292,7 @@ void dc_bench_tick(void) {
         if (pass_st != 2 && now - t_state < 20000) return;
         add_row("%s", pass_st == 2 ? pass_row : "PASS2 not run: no frame in 20 s");
         st = ST_DONE;
-        snprintf(note, sizeof note, "DONE %d st, %lu s. c=in countdown !=left play", NSTAGE,
+        snprintf(note, sizeof note, "DONE %d st, %lu s. c=countdown !=left ?=lost", NSTAGE,
                  (unsigned long)((now - t_start) / 1000));
         printf("BENCH| %s\n", note);
         dc_bench_final = 1;                         /* the watcher thread takes the screen */

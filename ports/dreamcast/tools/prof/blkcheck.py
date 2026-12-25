@@ -473,7 +473,7 @@ def walk(x, y, deep, paths):
                 t = TERM[c[0]]; t = TERM[t[2]] if t[0] == 'jsr' else t; f = y.e.fn.get(t[1][1], []) if t[0] == 'lit' and t[1][0] == 'sym' and t[1][2:] in ((), (0,)) else []
                 k = reads(y.e, *f[0], r) if len(f) == 1 else 2
                 if k == 1: raise Bad('another argument %s for %s' % (r, t[1][1]) + at)
-                if k: notes.add('an argument register differs at a call that may read it')
+                if k: notes.add('argument %s for %s %s' % (r, t[1][1] if t[0] == 'lit' and t[1][0] == 'sym' else '?', ARGD))
         if sx['SYS'] != sy['SYS']: raise Bad('another SR' + at)
         if a[0] != b[0]: raise Bad('other end: %s / %s' % (a[0], b[0]) + at)
         if a[0] in ('loop', 'stop') and sx['mem'] != sy['mem']: raise Bad('other stores' + at)
@@ -481,7 +481,8 @@ def walk(x, y, deep, paths):
         if a[0] == 'stop':
             if a[1] == b[1] and isinstance(a[1], str) and a[1][0] == 'a': continue
             if a[1] != b[1] or any(sx[r] != sy[r] for r in SAVED): raise Bad('another return or saved register' + at)
-            if any(sx[r] != sy[r] for r in ('r0', 'r1', 'f0')): notes.add('r0 / r1 / fr0 differs at a return (no result?)')
+            for r in ('r0', 'r1', 'f0'):
+                if sx[r] != sy[r]: notes.add(r + ' ' + NOTE)
             continue
         if a[0] == 'cond' and a[-1] != b[-1] or a[0] == 'table' and index(a[-1]) != index(b[-1]): raise Bad('another condition' + at)
         if a[0] == 'cond': ways = [(a[1], b[1]), (a[2], b[2])]
@@ -510,6 +511,51 @@ def one(t):
     except Bad as e: return n, moved, (), str(e), ()
 
 
+ARGD = 'differs at a call that may read it'
+NOTE = 'differs at a return (no result?)'
+def results(elf):
+    """name of a C function -> registers its result may be in (none, r0, or all three), those its arguments are in; over all its declarations (DWARF)"""
+    fn = []; typ = {}; d = {}; cur = None
+    def put():
+        nonlocal cur
+        if d.get('tag') == 'subprogram': cur = [d.get('name'), d.get('type'), [], 'proto' in d, d['depth']]; fn.append(cur)
+        elif cur and d.get('depth', 0) <= cur[4]: cur = None
+        elif cur and d['depth'] == cur[4] + 1 and d['tag'] in ('formal_parameter', 'unspecified_parameters'): cur[2].append(d.get('type', -1))
+        if d.get('tag', '').endswith('type') or d.get('tag') == 'typedef': typ[d['off']] = d['tag'], d.get('size'), d.get('enc'), d.get('type')
+    with subprocess.Popen(['sh-elf-objdump', '--dwarf=info', elf], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors='replace') as q:
+        for l in q.stdout:
+            if 'Abbrev Number' in l: put(); d = {'depth': int(l.split('><')[0].strip(' <')) if '><' in l else 0, 'off': int(l.split('><')[1].split('>')[0], 16) if '><' in l else -1, 'tag': l.rsplit('DW_TAG_', 1)[1].strip(') \n') if 'DW_TAG_' in l else ''}
+            elif ' DW_AT_prototyped ' in l: d['proto'] = 1
+            elif ' DW_AT_name ' in l: d['name'] = l.rsplit(':', 1)[1].strip()
+            elif ' DW_AT_type ' in l: d['type'] = int(l.split('<0x')[1].split('>')[0], 16)
+            elif ' DW_AT_byte_size ' in l: d['size'] = int(l.rsplit(':', 1)[1].split()[0], 0)
+            elif ' DW_AT_encoding ' in l: d['enc'] = int(l.rsplit(':', 1)[1].split()[0], 0)
+    put()
+    def single(t):
+        for _ in range(20):
+            tag, size, enc, to = typ.get(t, ('?', None, None, None))
+            if tag not in ('typedef', 'const_type', 'volatile_type'): break
+            t = to
+        return tag == 'base_type' and size == 4 and enc == 4
+    def regs(t):
+        for _ in range(20):
+            if t is None: return set()
+            tag, size, enc, to = typ.get(t, ('?', None, None, None))
+            if tag in ('pointer_type', 'enumeration_type') or tag == 'base_type' and size and size <= 4 and enc != 4: return {'r0'}
+            if tag not in ('typedef', 'const_type', 'volatile_type'): break
+            t = to
+        return {'r0', 'r1', 'f0'}
+    res = {}; arg = {}
+    for n, t, q, proto, _ in fn:
+        if not n: continue
+        res.setdefault(n, set()).update(regs(t)); u = set(); k = 4
+        for t in q:                                                       # whole numbers and pointers in r4 to r7, float in fr4 to fr11, others anywhere
+            if regs(t) == {'r0'}: u.add('r%d' % k); k += 1
+            else: u |= set(FR[4:12]) if single(t) else set(ARGS)
+        arg.setdefault(n, set()).update(u if proto else ARGS)
+    return res, arg
+
+
 def main():
     global ELFS
     v = '-v' in sys.argv; arg = [p for p in sys.argv[1:] if p != '-v'] + [blocks.PORT + '/src/mem/blocks.txt']; ELFS = new, old = [Elf(p) for p in arg[:2]]; res = collections.Counter(); bad = []; todo = []; never = set()
@@ -518,12 +564,22 @@ def main():
         n = l.split()[0]; p, q = new.fn.get(n, []), old.fn.get(n, [])
         if not p or len(p) != len(q): res['not in both'] += 1; continue
         todo += [(n, *i, *j) for i, j in zip(p, q)]
+    soft = []
     with multiprocessing.get_context('fork').Pool() as pool:
         for n, moved, t, e, k in pool.imap_unordered(one, todo, 4):
             never |= {i[1][1] for i in k if len(i[1]) < 3 or not i[1][2]}
             if not e and t: e = '; '.join(sorted(t))                     # what the walk could only note is not proven
+            q = e.split('; ') if e and moved else []
+            if q and all(i.endswith((NOTE, ARGD)) for i in q): soft.append((n, e, q)); continue
             if e and moved: bad.append((n, e))
             res[('NOT SHOWN TO BE THE SAME' if e else 'the same program') if moved else 'bytes unchanged'] += 1
+    known, args = results(arg[1]) if soft else ({}, {})
+    for n, e, q in soft:                                                  # what differs: is it a result, an argument of that function?
+        ok = True
+        for i in q:
+            w = i.split(); ok &= w[0] not in known.get(n[1:].split('.')[0], w) if i.endswith(NOTE) else '.' not in w[3] and w[1] not in args.get(w[3][1:], w)
+        res['the same program' if ok else 'NOT SHOWN TO BE THE SAME'] += 1
+        if not ok: bad.append((n, e))
     for k, c in sorted(res.items()): print('blkcheck: %6d %s' % (c, k))
     never -= set(GIVEN)
     print('blkcheck: taken as calls that do not come back:', ' '.join(sorted(never)))

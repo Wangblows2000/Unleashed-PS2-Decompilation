@@ -1,6 +1,6 @@
 /* dc_strip.c near_batch (dc_near_m, the batch's own vertex loop, entries straight into the list) against the C it replaces (near_ref.h).  TEST ONLY.
  * Random perspective matrices, windows, batches of 3-26 vertices with strip starts, all record forms, chunk ends anywhere, alpha table, back faces.
- * Equal: the number of entries, their order, command, x, y, 1 / w (bits), colour of the vertices in front; u v within 2^-21 of the largest
+ * Equal: the reference's triangles in their order (others only outside the drawn area; winding where it counts), 1 / w, colour; u v within 2^-21 of the largest
  * term, fog within 1 of 255 (the vertex loop's rounding, which the uncut batches of the same mesh have).  A cut vertex: 1 / w 2^-20, x y 0.01, colour 1.
  * Then all again under a 10 kHz interrupt that uses both FP banks, SZ = 1 and writes the operand cache back (movca.l lines in the making).
  *   tests/vu1/near_eq.sh */
@@ -29,6 +29,7 @@ void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_t
 int gs_pvr_vu_depth(void) { return 0; } int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)k; (void)n; return 0; } int gs_pvr_vu_low(uint32_t n) { (void)n; return 0; }
 int gs_pvr_vu_mark(dc_vu1_mark_t *m, uint32_t a) { (void)m; (void)a; return 0; } int gs_pvr_vu_two(dc_vu1_out_t *o, const dc_vu1_mark_t *m, dc_vu1_ta_t *k, uint32_t a, uint32_t n) { (void)o; (void)m; (void)k; (void)a; (void)n; return 0; }
 void gs_pvr_vu_two_grow(dc_vu1_out_t *o) { (void)o; } void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int f) { (void)o; (void)k; (void)f; }
+int gs_pvr_vu_run(uint32_t p, dc_strip_s_t *s, int n) { (void)p; (void)s; (void)n; return 0; } void gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) { (void)k; (void)s; } void gs_pvr_vu_cull_end(void) {}
 void gs_pvr_vu_steps(const dc_vu1_ta_t *k) { (void)k; } int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; } int gs_pvr_vu_state(const uint32_t *t) { (void)t; return 0; } int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; (void)r; return 0; }
 static uint32_t sd = 0x1234567;
 static uint32_t rnd(void) { sd ^= sd << 13; sd ^= sd >> 17; sd ^= sd << 5; return sd; }
@@ -81,6 +82,28 @@ static uint32_t over(void) {
     if (bad++ < 12) printf("NEAR_EQ case %lu: a cut of %lu points, the array holds %lu\n", (unsigned long)cases, (unsigned long)ref_most, (unsigned long)CUT_PTS);
     return 1;
 }
+typedef struct { const uint32_t *v[3]; uint32_t par; } tri_t;
+static uint32_t extra;
+/* the triangles of n entries from the i-th on (chunked: in the pool's chunks), without those with a vertex twice; ~0: the last strip is open */
+static uint32_t tris(tri_t *t, const uint32_t *b, uint32_t i, const uint32_t n, const int chunked) {
+    const uint32_t *w[2] = { NULL, NULL }; uint32_t k = 0, in = 0, m = 0, open = 0;
+    for (uint32_t j = 0; j < n; j++, i++) {
+        if (chunked && i == CH) { i = 0; k += 2; }
+        const uint32_t *const e = b + 8 * (CH * k + i);
+        if (in >= 2 && memcmp(w[0] + 1, w[1] + 1, 28) && memcmp(w[1] + 1, e + 1, 28)) { t[m].v[0] = w[0]; t[m].v[1] = w[1]; t[m].v[2] = e; t[m++].par = in & 1; }
+        w[0] = w[1]; w[1] = e; in++; open = 1;
+        if (e[0] == EOL) in = open = 0; else if (e[0] != 0xE0000000u) return ~0u;
+    }
+    return open ? ~0u : m;
+}
+static uint32_t vdiff(const uint32_t *const x, const uint32_t *const y) {
+    const uint32_t q = dist(x[3], y[3]);
+    const float ex = fabsf(ff(x[1]) - ff(y[1])) / (1 + 1e-3f * fabsf(ff(y[1]))), ey = fabsf(ff(x[2]) - ff(y[2])) / (1 + 1e-3f * fabsf(ff(y[2])));
+    uint32_t f = (uint32_t)(q > 8) << 1 | (uint32_t)!(ex < 0.01f && ey < 0.01f) << 2;
+    for (int z = 4; z < 6; z++) { const float e = fabsf(ff(x[z]) - ff(y[z])) * 1e7f / (4.0f + fabsf(ff(y[z]))); f |= (uint32_t)!(e < 40) << 3; }
+    for (int s = 0; s < 32; s += 8) { const int e = (int)(x[6] >> s & 255) - (int)(y[6] >> s & 255), g = (int)(x[7] >> s & 255) - (int)(y[7] >> s & 255); f |= (uint32_t)(e < -1 || e > 1) << 4 | (uint32_t)(g < -1 || g > 1) << 5; }
+    return f;
+}
 static void one(const uint32_t *const corner) {
     const uint32_t form = rnd() % 5, lit = form >= 3, env = form == 4, rn = rnd() % 32, n = corner ? 3 : rn < 3 ? rn : rn == 3 ? DC_NM1_VMAX : 3 + rnd() % 24, sw = lit ? 6 : 5;
     S.fam = lit ? DC_STRIP_CLIP | DC_STRIP_LIT | (env ? DC_STRIP_ENV : 0) : DC_STRIP_CLIP;
@@ -96,8 +119,8 @@ static void one(const uint32_t *const corner) {
         S.M[4 * j] = fx * a + cx * c; S.M[4 * j + 1] = fy * b + cy * c; S.M[4 * j + 2] = c * 0.5f; S.M[4 * j + 3] = c;
     }
     S.k.ua = rf(-1, 1) / 2048; S.k.ub = rf(-2, 2); S.k.va = rf(-1, 1) / 2048; S.k.vb = rf(-2, 2);
-    S.fog[0] = rf(-50, 300); S.fog[1] = rf(-500, 500);
-    S.k.fa = (128.0f - S.fog[0]) * 16777216.0f - 4096.0f; S.k.fb = S.fog[1] * -16777216.0f; S.k.x80 = 0x80000000u;
+    ref_fog[0] = rf(-50, 300); ref_fog[1] = rf(-500, 500);
+    S.k.fa = (128.0f - ref_fog[0]) * 16777216.0f - 4096.0f; S.k.fb = ref_fog[1] * -16777216.0f; S.k.x80 = 0x80000000u;
     S.k.fogmask = rnd() & 1 ? 0xFF000000u : 0;
     S.at = NULL; S.k.cm = ~0u; S.k.co = rnd() & 3 ? 0 : 0xFFFFFFu;
     if (lit || (rnd() & 3) == 0) { S.k.cm = 0xFFFFFFu; S.k.co |= (rnd() & 255) << 24; } else if (rnd() & 1) S.at = at;
@@ -129,8 +152,11 @@ static void one(const uint32_t *const corner) {
     for (uint32_t i = 0; i < 8; i++) pool[8 * CH + i] = 0xDEADBEEF;
     uint32_t *d = k->d;
     dc_strip_xm(S.M);
+    uint32_t behind = rnd() & 1;                                  /* (0 only when all are in front) */
+    for (uint32_t i = 0; i < n; i++) { const f32a *const q = (const f32a *)rec + sw * i + 1; if (!((S.M[3] * q[0] + S.M[7] * q[1]) + S.M[11] * q[2] + S.M[15] > S.ln * 1.001f)) behind = 1; }
+    near_edges();
     uint64_t t2 = timer_ns_gettime64();
-    const uint32_t b = near_batch(k, &d, rec, n, st);
+    const uint32_t b = near_batch(k, &d, rec, n, st, behind);
     uint64_t t3 = timer_ns_gettime64();
     tr += t1 - t0; tn += t3 - t2;
     cases++; if (n == 3 && b < 40) { const uint32_t pt = b ? (b >> 1) + 2 : 0; big[pt < 20 ? pt : 19]++; if (pt > most) most = pt; }
@@ -142,20 +168,25 @@ static void one(const uint32_t *const corner) {
     }
     ents += a; none += !a; spl += nextc != 0;
     if (pool[8 * CH] != 0xDEADBEEF) { bad++; printf("NEAR_EQ case %lu: a write past the chunk\n", (unsigned long)cases); }
-    if (a != b) { cnt++; if (cnt < 6) printf("NEAR_EQ case %lu form %lu n %lu: %lu entries, reference %lu\n", (unsigned long)cases, (unsigned long)form, (unsigned long)n, (unsigned long)b, (unsigned long)a); return; }
-    uint32_t c = 0, i = o0; int w = -1;
-    for (uint32_t j = 0; j < a; j++, i++) {
-        if (i == CH) { i = 0; c += 2; }
-        const uint32_t *const x = pool + 8 * (CH * c + i), *const y = refb + 8 * j;
-        uint32_t q = dist(x[3], y[3]), f = 0; for (int z = 0; z < 8; z++) wd[z] += x[z] != y[z]; const float ex = fabsf(ff(x[1]) - ff(y[1])) / (1 + 1e-3f * fabsf(ff(y[1]))), ey = fabsf(ff(x[2]) - ff(y[2])) / (1 + 1e-3f * fabsf(ff(y[2])));
-        f |= x[0] != y[0]; if (q > mq) mq = q; f |= (uint32_t)(q > 8) << 1;
-        if (ex > mxy) mxy = ex; if (ey > mxy) mxy = ey;
-        f |= (uint32_t)!(ex < 0.01f && ey < 0.01f) << 2;
-        for (int z = 4; z < 6; z++) { const float e = fabsf(ff(x[z]) - ff(y[z])) * 1e7f / (4.0f + fabsf(ff(y[z]))); const uint32_t u = e < 4e9f ? (uint32_t)e : ~0u; if (u > mu) mu = u; f |= (uint32_t)(u > 40) << 3; }
-        for (int s = 0; s < 32; s += 8) { const int e = (int)(x[6] >> s & 255) - (int)(y[6] >> s & 255), g = (int)(x[7] >> s & 255) - (int)(y[7] >> s & 255); f |= (uint32_t)(e < -1 || e > 1) << 4 | (uint32_t)(g < -1 || g > 1) << 5; }
-        if (f && w < 0) { w = (int)j; bad++; if (bad < 12) { printf("NEAR_EQ case %lu form %lu entry %lu of %lu faults %lx\n", (unsigned long)cases, (unsigned long)form, (unsigned long)j, (unsigned long)a, (unsigned long)f);
-            for (int z = 0; z < 8; z++) printf(" %08lx/%08lx", (unsigned long)x[z], (unsigned long)y[z]); printf("\n"); } }
+    cnt += a != b;
+    /* triangle by triangle: the reference's, in its order, are all there; one more of ours has its vertices beyond one edge of the drawn area */
+    static tri_t A[NEAR_MAX + DC_NM1_VMAX], B[NEAR_MAX + DC_NM1_VMAX];
+    const uint32_t na = tris(A, refb, 0, a, 0), nb = tris(B, pool, o0, b, 1), odd = S.cull != PVR_CULLING_SMALL;
+    if (na == ~0u || nb == ~0u) { if (bad++ < 12) printf("NEAR_EQ case %lu: an open strip at the end\n", (unsigned long)cases); return; }
+    uint32_t j = 0;
+    for (uint32_t i = 0; i < nb; i++) {
+        uint32_t f = j < na ? odd & (A[j].par ^ B[i].par) : 64;
+        for (int v = 0; v < 3 && j < na; v++) f |= vdiff(B[i].v[v], A[j].v[v]);
+        if (!f) { j++; continue; }
+        extra++;
+        uint32_t all = 15;
+        for (int v = 0; v < 3; v++) { const float x = ff(B[i].v[v][1]), y = ff(B[i].v[v][2]); uint32_t w = 0;
+            for (int z = 0; z < 4; z++) { const float g0 = S.g[z & 2], kk = (S.g[(z & 2) + 1] - g0) * (0.5f / GSW), oo = g0 - (GSC - GSW) * kk, g = S.wk ? (S.win[z] + (z & 1 ? 2.0f : -2.0f)) * kk + oo : S.g[z];
+                const float p = z & 2 ? y : x; w |= (uint32_t)(z & 1 ? p > g - 0.05f : p < g + 0.05f) << z; }
+            all &= w; }
+        if (!all) { if (bad++ < 12) printf("NEAR_EQ case %lu form %lu n %lu: triangle %lu of %lu is not the reference's %lu of %lu, faults %lx\n", (unsigned long)cases, (unsigned long)form, (unsigned long)n, (unsigned long)i, (unsigned long)nb, (unsigned long)j, (unsigned long)na, (unsigned long)f); return; }
     }
+    if (j != na && bad++ < 12) printf("NEAR_EQ case %lu form %lu n %lu: triangle %lu of %lu is missing (%lu of ours)\n", (unsigned long)cases, (unsigned long)form, (unsigned long)n, (unsigned long)j, (unsigned long)na, (unsigned long)nb);
 }
 NI uint32_t new_tests(const dc_nnmesh_pk_t *const t) { return tests(t); }
 static void spheres(void) {             /* the seven sphere tests: the same bits; planes near the sphere, zero, huge and with NaN */
@@ -265,6 +296,7 @@ static void vloops(void) {
 /* cut() alone with entries and records that do not belong together: polygons that cross themselves, up to 16 points; `left` and the chunk's end anywhere */
 static void cuts(void) {
     uint32_t pts = 0, not_ = 0, asd = 0, diff = 0, uvs = 0; static uint32_t e[24] __attribute__((aligned(32)));
+    S.k.cm = ~0u; S.k.co = 0;                                     /* (a whole vertex is its entry's bits, masked already; the reference masks here) */
     for (int c = 0; c < 40000; c++) {
         const uint32_t f = 1 + rnd() % 7, rev = rnd() & 1; ref_cv_t T[3];
         for (int i = 0; i < 16; i++) S.M[i] = 0;
@@ -333,7 +365,7 @@ int main(int argc, char **argv) {
         __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | (uint32_t)rm | 1u << 18);
         for (int i = 0; i < 256; i++) at[i] = (uint8_t)(255 - i);
         if (on) { irq_set_handler(EXC_TMU1_TUNI1, isr, NULL); TMU_TCOR1 = TMU_TCNT1 = 50000000u / (4u * 10000u); TMU_TCR1 = 0x0020u; irq_set_priority(IRQ_SRC_TMU1, 15); TMU_TSTR = TMU_TSTR | 2u; }
-        bad = cnt = ents = cases = none = spl = mu = mq = 0; mxy = 0; tr = tn = 0; sd = 0x1234567u + (uint32_t)on;
+        extra = bad = cnt = ents = cases = none = spl = mu = mq = 0; mxy = 0; tr = tn = 0; sd = 0x1234567u + (uint32_t)on;
         for (int i = 0; i < 20000; i++) one(NULL);
 memset(big, 0, sizeof big); most = 0;
         for (uint32_t i = 0; i < 100 * NCT; i++) one(CT[i % NCT]);
@@ -342,8 +374,8 @@ memset(big, 0, sizeof big); most = 0;
         if (on) { TMU_TSTR = TMU_TSTR & ~2u; TMU_TCR1 = 0; irq_set_priority(IRQ_SRC_TMU1, 0); }
         printf("NEAR_EQ words not the same bits: command %lu, x %lu, y %lu, 1/w %lu, u %lu, v %lu, colour %lu, fog %lu\n", (unsigned long)wd[0], (unsigned long)wd[1], (unsigned long)wd[2], (unsigned long)wd[3], (unsigned long)wd[4], (unsigned long)wd[5], (unsigned long)wd[6], (unsigned long)wd[7]);
         memset(wd, 0, sizeof wd);
-        printf("NEAR_EQ rounding %d interrupts %lu: %lu cases (%lu empty, %lu over a chunk's end), %lu entries; another count %lu, bad %lu; most: 1/w %lu steps, x y %d/10^6, u v %lu/10^7; ns per case %lu -> %lu\n", rm, (unsigned long)irqs,
-               (unsigned long)cases, (unsigned long)none, (unsigned long)spl, (unsigned long)ents, (unsigned long)cnt, (unsigned long)bad, (unsigned long)mq, (int)(mxy * 1e6f), (unsigned long)mu, (unsigned long)(tr / cases), (unsigned long)(tn / cases));
+        printf("NEAR_EQ rounding %d interrupts %lu: %lu cases (%lu empty, %lu over a chunk's end), %lu entries; another count %lu, triangles outside %lu, bad %lu; most: 1/w %lu steps, x y %d/10^6, u v %lu/10^7; ns per case %lu -> %lu\n", rm, (unsigned long)irqs,
+               (unsigned long)cases, (unsigned long)none, (unsigned long)spl, (unsigned long)ents, (unsigned long)cnt, (unsigned long)extra, (unsigned long)bad, (unsigned long)mq, (int)(mxy * 1e6f), (unsigned long)mu, (unsigned long)(tr / cases), (unsigned long)(tn / cases));
     }
     printf("NEAR_EQ DONE\n");
     for (;;) thd_sleep(100);

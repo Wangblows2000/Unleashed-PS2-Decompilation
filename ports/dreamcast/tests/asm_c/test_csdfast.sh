@@ -45,13 +45,14 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   if $CXX -o $T/m $H $T/mut.c && ! $T/m > $T/mut.out; then echo "test_csdfast: negative control ($1) FAILs as required"
   else echo "test_csdfast: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
-neg "0028A0A0 early exit" 's/if (s7 == (v1 \& 0x7FFF \& s7)) break;/if (0) break;/'
-neg "0028A0A0 flag 0 keeps the channel open" 's/if (!F\[F_DC\]) CS_R32/if (F[F_DC]) CS_R32/'
-neg "0028A0A0 frame {t0, anim}" 's/F\[F_C4\] = s4;/F[F_C4] = 0;/'
-neg "0028A0A0 track stride" 's/s3 \* 12u/s3 * 16u/'
-neg "0028A0A0 channel 1 scale word" 's/(k1 ? 0x68 : 0x6C)/(k1 ? 0x6C : 0x68)/'
-neg "0028A0A0 override index" 's/                if (!(CS_R32(s6) \& s0)) { v1 = CS_R32(s5 + 0x7C); goto chk; }/                if (!(CS_R32(s6) \& s0)) { v1 = CS_R32(s5 + 0x7C); s3++; goto chk; }/'
-neg "0028A0A0 all-done bit" 's/w2 | 0x80000/w2 | 0x40000/'
+neg "0028A0A0 value handed through too often" 's/(int32_t)CS_R32(an) >= 2) {   /(int32_t)CS_R32(an) >= 3) {   /'
+neg "0028A0A0 early exit" 's/        if (!left) break;/        if (k == 14) break;/'
+neg "0028A0A0 flag 0 keeps the channel open" 's/if (!F\[F_DC\]) done/if (F[F_DC]) done/'
+neg "0028A0A0 frame {t0, anim}" 's/F\[F_C4\] = an;/F[F_C4] = 0;/'
+neg "0028A0A0 track stride" 's/trk += 12;/trk += 16;/'
+neg "0028A0A0 channel 1 scale word" 's/an + 0x64 + (k << 2)/an + 0x6C - (k << 2)/'
+neg "0028A0A0 override index" 's/if (mask \& b) { ti++;/if (mask \& b \& ~ov) { ti++;/'
+neg "0028A0A0 all-done bit" 's/done |= 0x80000/done |= 0x40000/'
 neg "0028A0A0 v0" 's/    return v0;/    return 0;/'
 neg "0028C620 byte 0 == 1" 's/if (m == 1) cs_set(func_0028C810(), 0x24, 0);/if (m == 1) cs_set(func_0028C810(), 0x24, 1);/'
 neg "0028C620 pair setter dirty word" 's/CS_R32(o + 0x1C) = y; CS_R32(o + 8) = 1;/CS_R32(o + 0x1C) = y;/'

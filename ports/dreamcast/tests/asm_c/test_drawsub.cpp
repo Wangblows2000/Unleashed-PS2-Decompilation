@@ -2,16 +2,15 @@
  * mips2c of SLUS_218.46; the VU0 helpers and Matrix4_Multiply from their matched decomp asm). PS2 window
  * 0x00700000-0x01100000 mapped at its own address; the NN globals (gp 0x00877F70) live in it.
  * Helpers: random matrices / vectors (signed zeros, Inf, +-max, huge and denormal values among them; no NaN inputs, whose
- * payload when two meet depends on the host compiler's operand order, not on the code), random VU0 files
- * (vf0 random in 1 case of 4), aligned and misaligned pointers, the quaternion at any byte offset; 51CD20 / 51CD90 /
+ * payload when two meet depends on the host compiler's operand order, not on the code), random VU0 files, aligned and misaligned pointers, the quaternion at any byte offset; 51CD20 / 51CD90 /
  * 51CD00 with counts at, below and above the capacity (high bit set too) and a null or given source.
  * func_0051D6D0: random node forests (1-24 nodes; child / sibling indices; flag mixes of 8, 0x1000, 0x4000, 0x8000,
  * 0x40000-0x100000; palette slots or -1), stacks near capacity, callback object / argument on or off. The callees not
  * inlined by the native (0051DE70, 0051E0E0, 00518AB0, 0051A470, 00516C70, 005165D0) are stubs that log their
- * arguments and a hash of the 64 bytes at the matrix argument (51DE70 / 51E0E0 also of the VU0 file), then change
+ * arguments and a hash of the 64 bytes at the matrix argument (51DE70 / 51E0E0 also of vf10), then change
  * matrices, the callback globals and VU0 registers (node flags too: flag 0x4000 only from 51DE70 / 51E0E0; the other
  * four store no node flag) from a per-pass generator (the same sequence when the calls match). vf0 = {0,0,0,1} in the walks.
- * Compared: memory (the heap region and the globals page), the VU0 file and ACC, the call logs, v0 where defined. */
+ * Compared: memory (the heap region and the globals page), vf10, the call logs, v0 where defined. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -72,7 +71,7 @@ static f32 rflt(void) {
 static void rmem(u32 a, u32 n) { for (u32 k = 0; k < n; k += 4) MF(a + k) = rflt(); }
 static void rvu(void) {
     for (int k = 0; k < 32; k++) for (int l = 0; l < 4; l++) dc_vu0_vf[k][l] = rflt();
-    if (rnd() % 4) { dc_vu0_vf[0][0] = dc_vu0_vf[0][1] = dc_vu0_vf[0][2] = 0.0f; dc_vu0_vf[0][3] = 1.0f; }
+    dc_vu0_vf[0][0] = dc_vu0_vf[0][1] = dc_vu0_vf[0][2] = 0.0f; dc_vu0_vf[0][3] = 1.0f;   /* the hardware's constant */
     for (int l = 0; l < 4; l++) dc_vu0_acc[l] = rflt();
 }
 static u32 fnv(const void *p, u32 n, u32 h = 2166136261u) { const u8 *b = (const u8 *)p; while (n--) h = (h ^ *b++) * 16777619u; return h; }
@@ -89,8 +88,7 @@ static void load(const St &s) {
     memcpy(dc_vu0_vf, s.vf, sizeof s.vf); memcpy(dc_vu0_acc, s.acc, 16);
 }
 static int differ(const St &a, const St &b) {
-    return memcmp(a.heap, b.heap, HSZ) ? 1 : memcmp(a.glob, b.glob, GSZ) ? 2 : memcmp(a.vf, b.vf, sizeof a.vf) ? 3 :
-           memcmp(a.acc, b.acc, 16) ? 4 : 0;
+    return memcmp(a.heap, b.heap, HSZ) ? 1 : memcmp(a.glob, b.glob, GSZ) ? 2 : memcmp(a.vf[10], b.vf[10], 16) ? 3 : 0;   /* vf10 alone is kept (dc_mat4.c) */
 }
 
 /* ---- recording / perturbing stubs ---- */
@@ -103,7 +101,7 @@ static void logc(u32 id, u32 a, u32 b, u32 c, u32 d, u32 e, u32 mat) {
     if (nlg[pass_] >= LOGN) return;
     u32 *L = lg[pass_][nlg[pass_]++];
     L[0] = id; L[1] = a; L[2] = b; L[3] = c; L[4] = d; L[5] = e;
-    L[6] = id > 2 ? 0 : fnv(dc_vu0_acc, 16, fnv(dc_vu0_vf, sizeof dc_vu0_vf)); L[7] = mat ? fnv((void *)(uintptr_t)(mat & ~15u), 64) : 0;
+    L[6] = id > 2 ? 0 : fnv(dc_vu0_vf[10], 16); L[7] = mat ? fnv((void *)(uintptr_t)(mat & ~15u), 64) : 0;
 }
 static void perturb(u32 mat, u32 deleg = 0x4000u) {   /* deleg: node flags of the delegated kind only from the two delegated walks */
     const u32 r = prnd();
@@ -135,7 +133,7 @@ static void report(const char *what, u32 seed, int d, u32 r0, u32 r1) {
                 u32 a, b; memcpy(&a, sref.heap + k, 4); memcpy(&b, s1.heap + k, 4);
                 printf("  first heap difference at %08x: %08x / %08x\n", HEAP + k, a, b); break;
             }
-    if (fails++ < 12) printf("test_drawsub: %s MISMATCH seed %u: state %d (1 heap 2 globals 3 vf 4 acc), v0 %08x / %08x, calls %u / %u\n",
+    if (fails++ < 12) printf("test_drawsub: %s MISMATCH seed %u: state %d (1 heap 2 globals 3 vf10), v0 %08x / %08x, calls %u / %u\n",
                              what, seed, d, r0, r1, nlg[0], nlg[1]);
 }
 

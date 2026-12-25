@@ -1,5 +1,7 @@
 /* dc_hud: the always-on perf line (diagnostics disc; replaces the old L+R+Y toggled HUD). Top left of the picture:
- *   U33.4/61 29.9/s F4.1 P120 D15 A3 C40 X0 H250
+ *   U33.4/61 29.9/s F4.1 P120 D15 A3 C40
+ * Every character costs VRAM writes in each picture (about 8 us), so what has nothing to say is not drawn: D, A, C at 0, R (system bus
+ * revision) at 11, X when the boot self-test passed and there was no fault, H on discs with NOSTATS=1.
  *   U  ms per game update over the last second: average / worst (dc_fskip_flip: time between game updates)
  *   /s game updates per second
  *   F  new pictures shown per second (displayed buffer changes). Frame Skip Auto runs several updates per picture, so U
@@ -11,7 +13,7 @@
  *   T  PVR render timeouts since boot, once there was one (pvr_wait_ready gave up; the 20th paints the hang report)
  *   L  TA list continuations since boot / longest wait for the TA before one in us (pvr_ta.c ta_pass_begin), once there was one
  *   H  us this line itself costs per drawn frame (text rebuild + framebuffer writes, last window; 330 = 1% of 33 ms)
- *   X  VRAM faults since boot. X0 = none, and the boot self-test proved that the read-back sees a damaged line; X? = it did
+ *   X  VRAM faults since boot. No X = none, and the boot self-test proved that the read-back sees a damaged line; X? = it did
  *      not run, X! = it failed (a missing count proves nothing then). Else a letter and a count per kind, in place of A and H:
  *      a textures wrong right after upload, b textures changed later, c L2 pages (code, overlay, file) damaged in VRAM, d L2
  *      pages misread, e PVR DMAs that ended wrong; game memory kept in VRAM: f lines that arrived damaged (written again),
@@ -80,21 +82,24 @@ static void build(uint32_t now) {
     *p++ = ' '; p = put_d1(p, (uint32_t)((uint64_t)n * 10000u / dt)); *p++ = '/'; *p++ = 's';
     *p++ = ' '; *p++ = 'F'; p = put_d1(p, (uint32_t)((uint64_t)pics * 10000u / dt)); pics = 0;
     *p++ = ' '; *p++ = 'P'; p = put_u(p, (pv[DCP_PVR] - p0[DCP_PVR]) / dt);
-    *p++ = ' '; *p++ = 'D'; p = put_u(p, (uint32_t)(busy - busy0) / dt);
+    const uint32_t dms = (uint32_t)(busy - busy0) / dt, ams = (pv[DCP_AICA] - p0[DCP_AICA]) / dt, cms = (pv[DCP_COLD] - p0[DCP_COLD]) / dt;
+    if (dms) { *p++ = ' '; *p++ = 'D'; p = put_u(p, dms); }
     uint32_t vf = 0;
     for (int k = 0; k < DCV_N; k++) vf |= dc_perf_vf[k];
-    if (!vf) { *p++ = ' '; *p++ = 'A'; p = put_u(p, (pv[DCP_AICA] - p0[DCP_AICA]) / dt); }
-    *p++ = ' '; *p++ = 'C'; p = put_u(p, (pv[DCP_COLD] - p0[DCP_COLD]) / dt);
+    if (ams && !vf) { *p++ = ' '; *p++ = 'A'; p = put_u(p, ams); }
+    if (cms) { *p++ = ' '; *p++ = 'C'; p = put_u(p, cms); }
     if (dc_perf_rtmo) { *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo); }
     if (dc_perf_passes) { *p++ = ' '; *p++ = 'L'; p = put_u(p, dc_perf_passes); *p++ = '/'; p = put_u(p, dc_perf_pass_us); }
-    *p++ = ' '; *p++ = 'R'; p = put_u(p, *(volatile uint32_t *)0xA05F689Cu & 15);   /* system bus revision: 8 to 10 have the texture bug, 11 not */
-    *p++ = ' '; *p++ = 'X';
+    const uint32_t rev = *(volatile uint32_t *)0xA05F689Cu & 15;       /* system bus revision: 8 to 10 have the texture bug, 11 not */
+    if (rev != 11) { *p++ = ' '; *p++ = 'R'; p = put_u(p, rev); }
+    if (dc_perf_vtest != 1 || vf) { *p++ = ' '; *p++ = 'X'; }
     if (dc_perf_vtest != 1) *p++ = dc_perf_vtest ? '!' : '?';
-    else if (!vf) *p++ = '0';
     for (int k = 0; k < DCV_N; k++) if (dc_perf_vf[k]) { *p++ = (char)('a' + k); p = put_u(p, dc_perf_vf[k]); }
     if (dc_perf_fifo) { *p++ = ' '; *p++ = 'Q'; p = put_u(p, dc_perf_fifo); }
     if (dc_perf_lost) { *p++ = ' '; *p++ = 'N'; p = put_u(p, dc_perf_lost); }
+#ifndef DC_NOSTATS
     if (!vf) { *p++ = ' '; *p++ = 'H'; if (self_n) p = put_u(p, self_us / self_n); else *p++ = '-'; }
+#endif
     self_us = self_n = 0;
     *p = 0;
     t0_ms = now; n0 += n; s0 += s; busy0 = busy;

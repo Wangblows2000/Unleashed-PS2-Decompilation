@@ -1,6 +1,6 @@
 #!/bin/sh
 # Host check of the GSK closest-feature native (src/platform/dc_gskfeat.c, 0x61EFE0) against the original binary:
-# the original and its callees 0x61E250, 0x61E550, 0x61E8A0, 0x634760 = tools/bin2asm.py + tools/mips2c.py of
+# the original and its callees (and a triangle's support 0x59E4D0) 0x61E250, 0x61E550, 0x61E8A0, 0x634760 = tools/bin2asm.py + tools/mips2c.py of
 # SLUS_218.46 (needs ../../orig and the rabbitizer venv, as gamelink), with the game's data; support points and 0x620D10
 # are recording stand-ins. Both run on the same states (tests/asm_c/test_gskfeat.cpp). Negative controls must FAIL.
 # usage (from ports/dreamcast): sh tests/asm_c/test_gskfeat.sh
@@ -8,10 +8,10 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gskfeat: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_gskfeat.XXXXXX); trap 'rm -rf $T' EXIT
+mkdir -p build; T=$(mktemp -d ${TMPDIR:-build}/test_gskfeat.XXXXXX); trap 'rm -rf $T' EXIT
 $PY - $T <<'EOF'
 import re, struct, subprocess, sys
-T = sys.argv[1]; seen = set(); todo = ['0061EFE0']
+T = sys.argv[1]; seen = set(); todo = ['0061EFE0', '0059E4D0']
 while todo:
     a = todo.pop()
     if a in seen or a == '00620D10': continue

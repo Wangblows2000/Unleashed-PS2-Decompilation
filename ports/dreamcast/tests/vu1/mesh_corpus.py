@@ -187,16 +187,18 @@ def unpack(addr, data):
     assert len(data) % 16 == 0 and 0 < n <= 256
     return struct.pack('<I', 0x6C000000 | ((n & 0xFF) << 16) | addr) + data
 
-def bone(rng):
-    """a test bone: rotation up to ~35 degrees about a random axis, translation up to 0.1 (--bones-seed)"""
+def bone(rng, scale=1.0):
+    """a test bone: rotation up to ~35 degrees about a random axis, translation up to 0.1 (--bones-seed); --bones-scale S: each scaled by 1 / S to S"""
     ax = norm([rng.uniform(-1, 1) for _ in range(3)]); t = rng.uniform(-0.6, 0.6); c, s_ = math.cos(t), math.sin(t)
     x, y, z = ax
     R = [[c + x * x * (1 - c), x * y * (1 - c) - z * s_, x * z * (1 - c) + y * s_],
          [y * x * (1 - c) + z * s_, c + y * y * (1 - c), y * z * (1 - c) - x * s_],
          [z * x * (1 - c) - y * s_, z * y * (1 - c) + x * s_, c + z * z * (1 - c)]]
+    if scale != 1.0:
+        k = scale ** rng.uniform(-1, 1); R = [[k * x for x in r] for r in R]
     return [R[0] + [rng.uniform(-0.1, 0.1)], R[1] + [rng.uniform(-0.1, 0.1)], R[2] + [rng.uniform(-0.1, 0.1)], [0.0, 0.0, 0.0, 1.0]]
 
-def const_stream(slus, mat, nmtx, mvp, light_local, state=0, extrude=0.0, rng=None):
+def const_stream(slus, mat, nmtx, mvp, light_local, state=0, extrude=0.0, rng=None, scale=1.0):
     """VIF1 stream: constants + BASE/OFFSET/MSCAL 0 (word offsets of the MVP data and the PRMODE value returned)"""
     two = state & 7                                                    # a second layer (404d6534 family), see below
     s = b''
@@ -206,7 +208,7 @@ def const_stream(slus, mat, nmtx, mvp, light_local, state=0, extrude=0.0, rng=No
         s = struct.pack('<4I', 0, 0, 0, 0x50000005) + struct.pack('<4I', 4 | 0x8000, 0x10000000, 0xE, 0) + struct.pack('<4I4I', te[0], 0, 0x47, 0, te[1], 0, 0x48, 0)
         s += zb[0] + struct.pack('<2I', 0x4E, 0) + zb[1] + struct.pack('<2I', 0x4F, 0)
     s += struct.pack('<I', 0x01000404)                                 # STCYCL 4/4
-    if nmtx: s += unpack(0x180, b''.join(qw_cols(bone(rng) if rng else ident()) for _ in range(nmtx)))
+    if nmtx: s += unpack(0x180, b''.join(qw_cols(bone(rng, scale) if rng else ident()) for _ in range(nmtx)))
     m0 = list(mat[0:16])                                               # material colours (func_00536390)
     if two: m0[7] = 0x43000000                                         # (alpha 128: with less, a blended first layer is the program's, and no model with two layers has less)
     s += unpack(0x1F0, struct.pack('<16I', *m0))
@@ -253,6 +255,7 @@ def main():
     ap.add_argument('--state', type=lambda x: int(x, 0), default=0, help='render state ORed into the program key '
                     '(D_0089C934; 0x10000: the extruded-silhouette programs, 8a6fabee for 2-bone skins)')
     ap.add_argument('--bones-seed', type=int, help='random test bones (rotation + translation) instead of the bind pose')
+    ap.add_argument('--bones-scale', type=float, default=1.0, help='with --bones-seed: evenly scaled bones, 1 / S to S (the programs without the clip library light with the scaled normal)')
     ap.add_argument('--flags', type=lambda x: [int(k, 0) for k in x.split(',')], help='only vertex lists with these flags (0x12,0x32)')
     a = ap.parse_args()
     slus = Slus(a.slus)
@@ -285,7 +288,7 @@ def main():
             W = ident() if skinned or ms['node'] < 0 else inverse(from_ps2(m.inv_bind(ms['node'])))
             R3 = [[W[r][c] for c in range(3)] for r in range(3)]
             ll = norm([sum(R3[r][c] * light[r] for r in range(3)) for c in range(3)])   # world light -> node space
-            cs, mvp_w, prm_w = const_stream(slus, mat, v['nmtx'], mmul(mvp_cam, W), ll, a.state, 0.15 * m.radius, rng)
+            cs, mvp_w, prm_w = const_stream(slus, mat, v['nmtx'], mmul(mvp_cam, W), ll, a.state, 0.15 * m.radius, rng, a.bones_scale)
             nb, nv = batches(v['data'])
             ti = mat[21] >> 16
             name = '%s#%d' % (os.path.basename(path), i)

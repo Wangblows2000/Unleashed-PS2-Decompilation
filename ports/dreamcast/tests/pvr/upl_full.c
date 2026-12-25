@@ -2,6 +2,7 @@
  * uploads, with a table of 32 slots. Random uploads, sets made of live uploads, sets woken (rs_wake), set ageing. After
  * every operation: us[] = the live slots in order with disjoint ranges, uu / st / b1 / upl_hi agree, and an upload is refused only
  * when every slot is live. rs_wake must leave the tables its uploads leave when they come one by one.
+ * Faults it must catch in rs_wake: released uploads, the gap, the first base, the length of the run or the other order not asked.
  *   cc -O2 -Wall -Isrc/pvr tests/pvr/upl_full.c -o build-rh/upl_full && build-rh/upl_full [ops] [seed]
  * Exit 0: equal. -DOLD_TAKE: the step as it was before (58dc2ce34) must fail. */
 #include <stdint.h>
@@ -65,7 +66,7 @@ static uint16_t rus[UPL_MAX]; static int rnus; static uint32_t ruu, ruz;
 static void ref_wake(const rset_t *S1) {
     uint32_t live = slots(US_LIVE), slp = slots(US_ASLEEP);
     for (int k = 0; k < S1->n; k++) {
-        const int i = S1->t[k].slot;
+        const int i = S1->slot[k];
         if (!(slp >> i & 1)) continue;
         for (int j = 0; j < UPL_MAX; j++)
             if (live >> j & 1 && ub[j].b0 < ub[i].b1 && ub[i].b0 < ub[j].b1) { live &= ~(1u << j); if (ub[j].set) slp |= 1u << j; }
@@ -100,12 +101,22 @@ static const char *check(void) {
     }
     return NULL;
 }
+static int put(uint32_t dbp, uint32_t n1) {     /* an upload; its slot, -1: refused */
+    int kl = us_lt(n1);
+    us_overlap_k(kl, dbp, uo);
+    const int i = take(dbp, n1, &kl);
+    if (i < 0) return i;
+    ub[i].b0 = (uint16_t)dbp; ub[i].b1 = (uint16_t)n1;
+    if (kl >= 0) us_add_at(i, kl);
+    if (i >= upl_hi) upl_hi = i + 1;
+    return i;
+}
 int main(int argc, char **argv) {
     const long ops = argc > 1 ? atol(argv[1]) : 2000000;
     rng = argc > 2 ? (uint32_t)atol(argv[2]) : 12345u;
-    long full = 0, own = 0, hi = 0, refused = 0, wakes = 0, whole = 0;
+    long full = 0, own = 0, hi = 0, refused = 0, wakes = 0, whole = 0, game = 0;
     for (long op = 0; op < ops; op++) {
-        const uint32_t what = rnd(16);
+        const uint32_t what = rnd(24);
         const char *bad = NULL;
         if (what < 9) {                              /* an upload */
             const uint32_t dbp = rnd(60) * 4, n1 = dbp + 1 + rnd(rnd(4) ? 4 : 24);
@@ -130,23 +141,35 @@ int main(int argc, char **argv) {
             if (s == RS_N || !nus) continue;
             rset_t *S1 = &rs[s];
             memset(S1, 0, sizeof *S1);
-            for (int k = (int)rnd((uint32_t)nus), w = 1 + (int)rnd(RS_T); k < nus && n < w; k++) if (!ub[us[k]].set) { S1->t[n++].slot = us[k]; ub[us[k]].set = (uint8_t)(s + 1); }
+            for (int k = (int)rnd((uint32_t)nus), w = 1 + (int)rnd(RS_T); k < nus && n < w; k++) if (!ub[us[k]].set) { S1->slot[n++] = us[k]; ub[us[k]].set = (uint8_t)(s + 1); }
             if (!n) continue;
             S1->n = (uint8_t)n; S1->stub = rnd(1u << 20); S1->nx = sh[SH_H(S1->stub)]; sh[SH_H(S1->stub)] = (uint8_t)(s + 1);
-        } else if (what < 15) {                      /* a sleeping set comes back (gs_pvr_upl_run) */
+        } else if (what >= 22) {                     /* a texture and its CLUT above it, as the game sends them: one set, few bases */
+            unsigned s = 0;
+            while (s < RS_N && rs[s].n) s++;
+            if (s == RS_N) continue;
+            const uint32_t b = rnd(5) * 48, e = b + 1 + rnd(24), g = e + rnd(3) * 5;
+            const int c = put(g, g + 1 + rnd(3)), t = put(b, e);
+            if (c < 0 || t < 0 || ub[c].b0 != g || ub[c].st != US_LIVE || ub[c].set || c == t) continue;
+            rset_t *S1 = &rs[s];
+            memset(S1, 0, sizeof *S1);
+            S1->slot[0] = (uint16_t)c; S1->slot[1] = (uint16_t)t; ub[c].set = ub[t].set = (uint8_t)(s + 1);
+            S1->n = 2; S1->stub = rnd(1u << 20); S1->nx = sh[SH_H(S1->stub)]; sh[SH_H(S1->stub)] = (uint8_t)(s + 1);
+        } else if (what != 15) {                     /* a sleeping set comes back (gs_pvr_upl_run) */
             rset_t *S1 = &rs[rnd(RS_N)];
             if (!S1->n || !S1->nz) continue;
             whole += S1->nz == S1->n && S1->n == 2;
+            game += S1->nz == 2 && ub[S1->slot[1]].b0 < ub[S1->slot[0]].b0;
             wakes += S1->nz;
             ref_wake(S1);
             rs_wake(S1);
             if (nus != rnus || slots(US_LIVE) != ruu || slots(US_ASLEEP) != ruz || memcmp(us, rus, (size_t)nus * 2)) bad = "rs_wake is not one by one";
-            for (int k = 0; k < S1->n; k++) if (upl_asleep(S1->t[k].slot)) bad = "still asleep";
+            for (int k = 0; k < S1->n; k++) if (upl_asleep(S1->slot[k])) bad = "still asleep";
         } else if (!rnd(8)) { park_tick++; rs_age(); }
         if (!bad) bad = check();
         if (bad) { printf("upl_full: op %ld: %s: FAIL\n", op, bad); return 1; }
     }
-    printf("upl_full: %ld ops, table full %ld (an overlapped one's set ended %ld, top lowered %ld, refused %ld), woken %ld (%ld whole pairs): %s\n", ops, full, own, hi, refused, wakes, whole,
-           full && own && hi && whole ? "equal" : "PATH NOT REACHED, FAIL");
-    return !(full && own && hi && whole);
+    printf("upl_full: %ld ops, table full %ld (an overlapped one's set ended %ld, top lowered %ld, refused %ld), woken %ld (%ld whole pairs, %ld with the CLUT above): %s\n", ops, full, own, hi, refused, wakes, whole, game,
+           full && own && hi && whole && game ? "equal" : "PATH NOT REACHED, FAIL");
+    return !(full && own && hi && whole && game);
 }

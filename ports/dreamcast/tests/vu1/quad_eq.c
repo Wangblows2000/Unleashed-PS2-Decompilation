@@ -55,11 +55,24 @@ static void quad(uint32_t *w, int kind) {      /* kind: 0 on the screen, 1 anywh
     }
     w[84] = 0x17000000u;
 }
+/* the same quad as the game's three streams (VIF codes), PRIM as the meshes' */
+static void streams(const uint32_t *q) {
+    static uint32_t c[64] __attribute__((aligned(16))); uint32_t *d = c + 3;
+    *d++ = 0x01000404u; *d++ = 0x6C028000u; memcpy(d, q + 28, 32); d[5] = 0x300E4000u; d += 8; *d++ = 0x01000103u;
+    *d++ = 0x78048002u; for (int i = 0; i < 4; i++, d += 3) memcpy(d, q + 36 + 12 * i, 12);
+    *d++ = 0x7E04C003u; for (int i = 0; i < 4; i++) { const uint32_t *v = q + 40 + 12 * i; *d++ = v[0] | v[1] << 8 | v[2] << 16 | v[3] << 24; }
+    *d++ = 0x74048004u; for (int i = 0; i < 4; i++, d += 2) memcpy(d, q + 44 + 12 * i, 8);
+    *d++ = 0x17000000u;
+    dc_vu1_vif1_run(c + 3, (uint32_t)(d - (c + 3)), vc, &ub, &mb, &cl, &wl);
+}
 static uint32_t A[8 * 4096], B[8 * 4096], C[8 * 4096];
 static uint32_t run(const uint32_t *q, int n, int one, uint32_t *out, uint32_t *state) {
     ta_stub_reset(); gifs = 0;
     for (int i = 0; i < n; i++, q += 88) {
-        if (one) { if (dc_vu1_packet(q, 22, &cl, &wl) != DC_PKT_QUAD) { printf("quad_eq: packet not recognised\n"); exit(1); }
+        if (one == 2) {
+            if (dc_vu1_packet(q, 5, &cl, &wl) != DC_PKT_CONST || dc_vu1_packet(q + 20, 1, &cl, &wl) != DC_PKT_INIT) abort();
+            streams(q); cl = wl = 4;
+        } else if (one) { if (dc_vu1_packet(q, 22, &cl, &wl) != DC_PKT_QUAD) { printf("quad_eq: packet not recognised\n"); exit(1); }
             if (dc_vu1_ta_sopen && dc_vu1n_fb_k.d > dc_vu1n_fb_k.dend) { printf("quad_eq: beyond the chunk\n"); exit(1); } }
         else {
             if (dc_vu1_packet(q, 5, &cl, &wl) != DC_PKT_CONST || dc_vu1_packet(q + 20, 1, &cl, &wl) != DC_PKT_INIT) abort();
@@ -86,7 +99,7 @@ static uint32_t seen(uint32_t *p, uint32_t n) {
     return o + (n - a) * 100000;                                  /* (an open strip at the end: an error) */
 }
 int main(int c, char **v) {
-    static uint32_t q[88 * 60], S0[64], S1[64]; const int N = c > 1 ? atoi(v[1]) : 3000; long quads = 0, bad = 0, ent = 0, stepbad = 0; float du = 0;
+    static uint32_t q[88 * 60], S0[64], S1[64]; const int N = c > 1 ? atoi(v[1]) : 3000; long quads = 0, bad = 0, ent = 0, stepbad = 0, sbad = 0, sdrawn = 0; float du = 0;
     dc_vu1_init(); dc_vu1.vf[0][3] = 1.0f; dc_vu1_ta_on = 1;
     for (unsigned i = 0; i < dc_vu1_nprogs; i++) if (dc_vu1_progs[i].key == 0xd8dd38e2u) {
         pm[0].a = (uint16_t)dc_vu1_progs[i].addr; pm[0].n = (uint16_t)dc_vu1_progs[i].num; pm[0].idx = (uint16_t)i; pm_n = 1; dc_vu1_prog_calls[i] = 1;
@@ -103,6 +116,10 @@ int main(int c, char **v) {
         /* behind eight depth steps (gs_pvr.c rs_z): the same but for 1 / w, once their factor (the kernels' first quad of a batch and the direct ones alike) */
         ta_stub_zf = 1.0f + 8.0f / 32768.0f; material(r, cull); const uint32_t c = seen(C, run(q, n, 1, C, S1)); ta_stub_zf = 1.0f;
         int es = b != c || memcmp(S0, S1, sizeof S0);
+        const uint32_t dr = dc_quad_stats.drawn; static uint32_t D[8 * 4096], S2[64];
+        material(r, cull); const uint32_t dn = seen(D, run(q, n, 2, D, S2)); sdrawn += dc_quad_stats.drawn - dr;
+        if (kind == 2) S2[4] = S0[4];                              /* (near plane: the streams' handler sends its pieces in fewer GIF packets) */
+        if (dn != b || memcmp(D, B, 32 * b) || memcmp(S0, S2, sizeof S0)) { if (sbad++ < 3) printf("round %d: as streams: entries %u %u, state %d\n", r, b, dn, memcmp(S0, S2, sizeof S0)); }
         for (uint32_t i = 0; !es && i < 8 * b; i++) { float y; memcpy(&y, &B[i], 4); y *= 1.0f + 8.0f / 32768.0f; es = (i & 7) == 3 ? memcmp(&C[i], &y, 4) : C[i] != B[i]; }
         if (es && stepbad++ < 3) printf("round %d: entries %u %u behind the steps differ\n", r, b, c);
         for (uint32_t i = 0; !e && i < a; i++) for (int j = 0; j < 8; j++) {
@@ -117,5 +134,6 @@ int main(int c, char **v) {
     printf("quad_eq: %s: %d rounds, %ld quads, %ld entries, largest u v difference %g; direct %u, outside %u, undrawn %u; to the kernels: near %u, state %u, other %u\n", bad ? "FAIL" : "PASS", N, quads, ent, du,
            s->drawn, s->out, s->undrawn, s->near, s->state, s->other);
     printf("quad_eq: behind depth steps: %ld rounds differ\n", stepbad);
-    return bad != 0 || stepbad || !s->drawn || !s->out || !s->near;
+    printf("quad_eq: as streams: %ld rounds differ, %ld quads direct\n", sbad, sdrawn);
+    return bad != 0 || stepbad || sbad || !sdrawn || !s->drawn || !s->out || !s->near;
 }

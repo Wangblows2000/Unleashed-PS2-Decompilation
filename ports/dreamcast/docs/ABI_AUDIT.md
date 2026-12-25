@@ -439,6 +439,12 @@ Test `tests/audit/retabi/run.py` (53 checks, 0 failures):
 - v0_prov, gcc_ret and hidden_ok cases;
 - every open tsv row is covered by a proposal.
 
+2026-12-25: `f0_read_after` followed the code only up to the first branch: a float result read behind one was dropped
+and a stale f0 used. Now all paths up to the next call or return. SLUS (17,245 functions): 57 call sites, none lost; the
+translated ones are in 0015EEA0, 001B8BE0, 001C5E50 (boost gauge without length), 0026EF00, 002ADCD0, 002AEE70, 002B82B0,
+002D7A10 (3D camera), 002E0DD0, 00306E00, 003383F0, 003CCB50 (FOV), 003D81B0, 00421110, 00446D20, 0046FEB0, 00471400 (virtual
++0x84), 004EDD20, 004EF080, 004F40F0, 00540D10 and the libm units 00674888, 00675BD8, 006760B0; overlays: none.
+
 ## 12. Decomp layout fidelity (`memdump.cc`, `layout_sweep.py`, `layout_audit.py` -> `build-abi/layout.tsv`, 2026-12-08)
 Decomp files redeclare class layouts per file. MW gives every aggregate local its own 16-byte slot, so matching code
 can write past a local the decomp declared too short and still be correct on the EE. Under GCC the local is packed
@@ -2497,3 +2503,45 @@ Fix: keep the 7 - n low bytes. Tests: test_rules 14a checks ULD_L / ULD_R agains
 addresses and as pairs at every alignment with a nonzero old register (old macro: 30 lone and 36 pair failures).
 test_drawsub calls the translation with the full signature and poison in a3 / t0-t3: the old macro fails
 deterministically (3,253 mismatches) and the fix passes (0).
+
+## 45. Local rules against all paths (`tools/audit/flow_audit.py`, 2026-12-25)
+
+After the boost gauge (section 11, `f0_read_after`): every value the translation keeps or drops by a local look, compared
+with a look along all paths. 29,347 functions of the SLUS image, 0 unread; plus the 116 assembly files of the overlays
+(their jump tables are not loaded, so each computed jump counts as reaching every label).
+`~/src/venv/bin/python tools/audit/flow_audit.py SLUS_218.46 BUILD/game OUT` (about 9 min, one process).
+
+Defect A: a function whose float result only vtable or pointer callers read was defined with a u32 result, and f0 was
+lost. ret_abi.py takes a function without a caller that reads f0 only if every RETURN BLOCK leaves f0; these eleven set it
+before the last branch or in a tail. Now in `fret.txt` (evidence `va`): CPyramidCollision::vfunc01 0x2AC900,
+CPyramidColumn::vfunc01 0x2BEA70, CBoxCastColumn::vfunc00 0x2BFAB0, CPyramidCatch::vfunc01 0x31DB20 (called at 0x248354,
+0x2483BC, 0x248450, 0x2484D8, 0x2BF498: result compared with 0), Havok 0x5A31F0 (height field sample, called at
+0x5A0DF4, 0x5A0E48, 0x5A1744, 0x5A1760) and 0x5BD0D0 (0x229C30, 0x5BE044), and 0x21DA10, 0x30B140, 0x31B6A0, 0x3228E0,
+0x4ADC20 (pointer callers not known). The other 31 of the 42 candidates are C with an f32 result or fragments.
+
+Closed, 0 real differences:
+- register, HI / LO, float condition or accumulator leftover read after a call: 63 functions flagged, all computed jumps
+  without a table, unaligned pairs or `pmfhl`; overlays 6 flagged, all behind a jump table;
+- call results v0 / f0 behind a branch, removed or kept (classes B, R): 0;
+- uninitialised registers at entry: infeasible paths and fragments inside jump tables;
+- f12-f19 and f0 of f32 functions: only code not reachable from the function;
+- stack arguments: varargs prologues, own frame;
+- HI1 / LO1, SA, branch-likely slots, f20-f31, jump-table targets: locals of the C function, exact by construction.
+
+Defect B: the scans for 64-bit arguments and results in `tools/argmask.py` ended at the first `jr` and at the ends of the
+function list, which cuts at code behind an early return. `__kernel_sin` 0x678CB8 and `__kernel_tan` 0x678E88 (doubles) got
+their second argument as 32 bits; `copysign` 0x67A610 returned 32 bits (read only in `scalbn` 0x67A9E0, on overflow and
+underflow). Callers: sin 0x67AB60, cos 0x67A650, tan 0x67AC40, for arguments beyond pi / 4. Used by the ease curve 0xF6AF0
+(25 callers: cameras, gimmicks), CSonicPathCamera::vfunc05 0x3017A0, 0x3CCB50 (FOV), 0x1D8B80 and Lua sin / cos / tan.
+Fix: `flow64`, the same evidence along the control flow, for functions in the GCC runtime only (`GCC_RT`). In the game's own
+code it finds only ints and pointers spilled with `sd` / `sq`, where a wide row would shift the arguments of C callers.
+Rows changed: these three and 0x673E9C, 0x67A694, 0x67ABA8 (pieces of acos, cos, sin; no translation of their own).
+Host run (the translated functions, 200,000 arguments in -20..20 each, soft-float helpers and the pi / 2 reduction replaced by
+host arithmetic), NaN results old -> new: sin 17,137 -> 0, cos 35,333 -> 0, tan 52,470 -> 0; the rest within 2.3e-16.
+
+## Uninitialised-read class: audited, empty (2026-12-21; moved from docs/handover/stab.md)
+- All 12,894 decomp units (ws-stab plugin + GCC late warnings, MAINSTORAGE/dcport/tmp/stab_un): 0 definite reads.
+  Maybe reads in 19 functions (switch / if without the default path, undefined on MW too); no force_bin entry.
+- 79 bool parameters rewritten to whole-register tests, 0 written or address-taken, so that class has no gap.
+- `tools/audit/void_ret.py` does not cover `src/overlays` (translated anyway).
+- c657aae4: the object store keeps `<obj>.uninit` / `.layout`; entries stored before it show as `.noside` (not covered).

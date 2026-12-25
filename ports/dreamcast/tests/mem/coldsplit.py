@@ -122,6 +122,10 @@ def text_order(src, order_f, gametext, resident, defs, q, secs_f, hot_ld, placed
         for n, _ in defs.get(f, []): own.setdefault(n, f)
     size, where, lib = native_sections(secs_f) if secs_f else ({}, {}, set())
     KIND = {'t': ('.text.',), 'b': ('.bss.',), 'd': ('.data.rel.ro.local.', '.data.rel.ro.', '.data.', '.rodata.')}
+    ranks = {}                                                                        # (kind, object, NAME) -> the listed numbers of its statics NAME.N
+    for l in open(order_f):
+        m = re.match(r'\+?(bss:|data:|)([^#@ ]+\.o):([^#@ ]+)\.(\d+)(?=\s|$)', l)
+        if m: ranks.setdefault(({'bss:': 'b', 'data:': 'd', '': 't'}[m[1]], m[2], m[3]), set()).add(int(m[4]))
     def find(k, o, n):
         """(object or '', section, (size, alignment) or None) of a listed name; a static NAME.5 is also found as NAME.7"""
         for pre in KIND[k]:
@@ -130,6 +134,10 @@ def text_order(src, order_f, gametext, resident, defs, q, secs_f, hot_ld, placed
         m = re.match(r'(.+)\.\d+$', n)
         if o and m:
             c = [s for (ob, s) in size if ob == o and any(re.match(re.escape(pre + m.group(1)) + r'\.\d+$', s) for pre in KIND[k])]
+            # several of that name: GCC numbers a file's statics through, another build of it shifts all of them: the one at the same place in their order
+            if len(c) > 1:
+                num = lambda t: int(t.rsplit('.', 1)[1]); c.sort(key=num); w = sorted(ranks.get((k, o, m.group(1)), ()))
+                c = [c[w.index(num(n))]] if len(w) == len(c) and num(n) in w else []
             if len(c) == 1: return o, c[0], size[o, c[0]]
         return o, KIND[k][0] + n, None
     items = {'t': [], 'g': [], 'b': [], 'd': []}; done = set(); last = None       # item: [offset, name, statement, size, [(statement, size, alignment) of the "+" lines]]
@@ -144,7 +152,9 @@ def text_order(src, order_f, gametext, resident, defs, q, secs_f, hot_ld, placed
             if f not in done: done.add(f); last = [int(off, 16), n, '    %s(.text)' % q(f), f, [], n]; items['g'].append(last)
             continue
         o, sec, z = find(k, o, base); st = '    *%s(%s)' % (o, sec)
-        if k == 'd' and size and not z: sys.exit('coldsplit: %s: %s is in no object (renamed or gone?): correct or drop its line' % (order_f, n))
+        if k == 'd' and size and not z:                                               # the operand cache slot stays free
+            print('coldsplit: %s: %s is in no object (renamed or gone?): left out, correct or drop its line' % (order_f, n))
+            last = last if fill else [None, n, '', None, [], '']; continue          # its "+" lines go with it
         name = (o + ':' if o else '') + next(sec[len(p):] for p in KIND[k] if sec.startswith(p))   # as found: the compiler numbers statics anew
         if fill: last[4].append((st,) + (z or (28, 4)) + (name,)); continue
         # listed behind the first game object and none itself: a translated function since replaced by a native one. Its

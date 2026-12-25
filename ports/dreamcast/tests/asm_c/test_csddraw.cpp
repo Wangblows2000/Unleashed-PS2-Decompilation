@@ -32,6 +32,7 @@ void *mips_resolve_w(u32 a, u32, u32, u32) { return (void *)(uintptr_t)a; }
 void *dc_ic_miss(void *, u32 a) { return mips_resolve(a); }
 void *dc_ic_miss_w(void *, u32 a, u32, u32, u32) { return mips_resolve(a); }
 u32 func_0028C0A0(FA); u32 __wrap_func_0028C0A0(u32, u32, u32, u32);
+extern u8 gf_csd_open[1024];   /* the kept lists of shown nodes (dc_gamefast.c): forgotten when the nodes change, used in the second native walk */
 u32 func_00525760(FA); u32 __wrap_func_00525760(u32, u32);
 u32 func_0027FF00(FA); u32 func_0027FEE0(FA); u32 func_004F6E30(FA); u32 func_004F6F00(FA); u32 func_002802C0(FA); u32 func_000D1C90(FA);
 u32 func_0027FF20(FA); u32 func_0027FF30(FA); u32 func_0027FF40(FA);
@@ -144,13 +145,16 @@ int main(void) {
             ntr = 0; h_sp = 0; if (only) func_00525760(md, pg, 0, 0, 0, 0, 0, 0, Z12); else func_0028C0A0(SCN, l, 0xC0C0u, SCN + 0x80, 0, 0, 0, 0, Z12);
             const u32 pk = M32(M32(0x00873F48u) + 64 * *(volatile uint16_t *)(uintptr_t)(CTXA + 4) + 0x2C); if (pk > PKT + 0x18000) { printf("packet buffer small\n"); return 2; }
             memcpy(trA, tr, sizeof tr[0] * (ntr & 0xFFFF)); ntrA = ntr; copy(s1, 0); copy(s0, 1);
-            ntr = 0; h_sp = 0; if (only) __wrap_func_00525760(md, pg); else __wrap_func_0028C0A0(SCN, l, 0xC0C0u, SCN + 0x80);
-            copy(s2, 0); walks++;
+            memset(gf_csd_open, 0, sizeof gf_csd_open);
+            for (int again = 0; again < 2; again++) {
+            copy(s0, 1); ntr = 0; h_sp = 0; if (only) __wrap_func_00525760(md, pg); else __wrap_func_0028C0A0(SCN, l, 0xC0C0u, SCN + 0x80);
+            copy(s2, 0); walks += !again;
             u32 k = 0; const int tb = ntr != ntrA || memcmp(tr, trA, 4 * (ntr & 0xFFFF));
             if (memcmp(s1, s2, all)) for (; k < all; k += 4) { const u32 a = addr(k); if (memcmp(s1 + k, s2 + k, 4) && !(a >= 0x0089CC80u && a < 0x0089CD20u)) break; } else k = all;   /* the original's scratch */
             if (tb || k < all) {
-                printf("test_csddraw: seed %u walk %d: trace %u/%u%s, differs at %08x (%08x native %08x)\n", seed, w, ntrA, ntr, tb ? " differs" : "", addr(k), k < all ? *(u32 *)(s1 + k) : 0, k < all ? *(u32 *)(s2 + k) : 0);
+                printf("test_csddraw: seed %u walk %d.%d: trace %u/%u%s, differs at %08x (%08x native %08x)\n", seed, w, again, ntrA, ntr, tb ? " differs" : "", addr(k), k < all ? *(u32 *)(s1 + k) : 0, k < all ? *(u32 *)(s2 + k) : 0);
                 bad++; break;
+            }
             }
         }
         const u32 c = CTXA + 64 * *(volatile uint16_t *)(uintptr_t)(CTXA + 4);

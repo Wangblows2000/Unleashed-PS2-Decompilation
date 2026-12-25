@@ -1887,6 +1887,10 @@ def main(roots):
     fwd = {a for a, lst in by_addr.items() if lst and 0xD0000 <= a < 0x6FF1E4 and not unit_class(lst[0][0])[0] and ind_forwarder(a)}
     stat_add('register forwarder scan', time.time() - t)
     force_bin |= fwd; print(f'register forwarders: {len(fwd)} decomp units translated from the binary: {" ".join(f"{x:06X}" for x in sorted(fwd))}')
+    # a port replacement (src/game/asm_c) stands for the original by its own proof: the scans above read the decomp unit it replaces
+    # (0x1F9590 / 0x1F9600 / 0x1F9670 kept their translations); only a line in force_bin.txt switches one off
+    listed = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
+    force_bin -= {a for a, lst in by_addr.items() if lst and '/asm_c/' in lst[0][0]} - listed
     bin_fallback = set()   # one-function decomp units that define no entry symbol for their own address
     custom_del = set()     # MW destructors with a class-specific delete (translated from the binary)
     def custom_delete(a):
@@ -2433,9 +2437,10 @@ def main(roots):
         for a2, n in tab: f.write(f'  {{0x{a2:08X}u, {n}}},\n')
         f.write('};\nconst unsigned game_funcs_count = sizeof game_funcs / sizeof game_funcs[0];\n')
         # entries mips_resolve's slow path must recognise (src/platform/dc_mips_rt.c): word 0 = count, then sorted SH-4
-        # addresses, written into the linked ELF by tools/entry_amb.py (Makefile link rule). Capacity 1/8 of the
-        # entries (measured 1,475 of 25,967 = 5.7%); entry_amb.py fails the link if it is ever exceeded.
-        f.write(f'const uint32_t dc_entry_amb[1 + {len(tab) // 8 + 64}] __attribute__((section(".rodata.dc_entry_amb"))) = {{0}};\n')
+        # addresses, written into the linked ELF by tools/entry_amb.py (Makefile link rule). Capacity 1/4 of the
+        # entries: 1,450 is usual, but 4,294 of 26,084 were measured when a much-called cold function lay at an address whose low
+        # half reads as bsr (0x4002B42C: the last constant in front of 2,283 entries); entry_amb.py fails the link beyond it.
+        f.write(f'const uint32_t dc_entry_amb[1 + {len(tab) // 4 + 64}] __attribute__((section(".rodata.dc_entry_amb"))) = {{0}};\n')
     nm_save()
     with open(os.path.join(OUT, 'report.txt'), 'w') as f:
         f.write(f'fnptr_patches {len(pats)} fragments_skipped {nfrag} not_code_pointer {sum(map(len, fnskip.values()))}\n')

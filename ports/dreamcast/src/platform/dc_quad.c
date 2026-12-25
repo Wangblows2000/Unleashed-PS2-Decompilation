@@ -17,10 +17,11 @@ dc_quad_stats_t dc_quad_stats;
 /* in: header {4, -, -, 4 * 208}, GIF tag, 4 x {x y z -, r g b a (integers), s t - -}.  The program's init is noted (dc_vu1.c note_init), its constants are
  * those in memory.  1 = done (drawn, or nothing of it to be seen); 0 = nothing changed: the packet's codes one by one */
 int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
-    static const uint32_t rt[4] = { 0x8004u, 0x30024000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x30024000u, 0x412u, 0 };
+    /* (PRIM: the particles' or the meshes', PRMODE has the rest of it) */
+    const uint32_t rt[4] = { 0x8004u, in[5], 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, in[5], 0x412u, 0 };
     const dc_vq_t *const m = v->mem;
     const float *const M = m[508].f, *const A = m[730].f, *const B = m[731].f, *const f24 = m[218].f, *const f25 = m[219].f, *const g = m[506].f;
-    if (((in[0] ^ 4) | (in[3] ^ 832) | (in[4] ^ rt[0]) | (in[5] ^ rt[1]) | (in[6] ^ rt[2]) | in[7]) || !(m[220].u[0] & m[221].u[0] & 0xFFFF)
+    if (((in[0] ^ 4) | (in[3] ^ 832) | (in[4] ^ rt[0]) | (uint32_t)((in[5] != 0x30024000u) & (in[5] != 0x300E4000u)) | (in[6] ^ rt[2]) | in[7]) || !(m[220].u[0] & m[221].u[0] & 0xFFFF)
         || A[3] != 1.0f || !dc_vu1_ta_on) { dc_quad_stats.other++; return 0; }
     const float lo = g[3], hi = m[507].f[3];
     float x[4], y[4], q[4];
@@ -85,6 +86,7 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
         uint32_t *const o = cross ? e : k->d;
         const uint8_t *const c8 = k->c8;
         const uint32_t *w = in + 8;
+        uint32_t az = 0;                                          /* < 0: an alpha is 0 */
         for (int i = 0; i < 4; i++, w += 12) {
             float *const f = (float *)(o + 8 * i);
             const float s = ((const float *)w)[8], t = ((const float *)w)[9];
@@ -94,6 +96,7 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
             f[1] = ((float)(int32_t)(x[i] * 16.0f) - k->ofx) * k->kx; f[2] = ((float)(int32_t)(y[i] * 16.0f) - k->ofy) * k->ky;
             f[3] = q[i];
             f[4] = (s * f25[0] + f24[0]) * k->ua + k->ub; f[5] = (t * f25[1] + f24[1]) * k->va + k->vb;
+            az |= (uint32_t)k->alut[w[7] & 255] - 1u;
             o[8 * i + 6] = (uint32_t)k->alut[w[7] & 255] << 24 | k->rgbor | (uint32_t)c8[w[4] & 255] << 16 | (uint32_t)c8[w[5] & 255] << 8 | c8[w[6] & 255];
             o[8 * i + 7] = (255u - (uint32_t)(int32_t)fog) << 24 & k->fogmask;
         }
@@ -104,7 +107,7 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
         } else k->d += 32;
         k->last = k->d - 8; k->pre = 3; k->nput += 4; k->ntri += 2;
         *k->less += 160 - (4 * k->vs + 12);
-        if (qh < 1.0f / TA_FAR_W) ta_far(k->less, k->d, 4);
+        if (qh < 1.0f / TA_FAR_W) ta_far(k->less, k->d, 4, ~az >> 31);
         uint32_t *const f = dc_vu1n_fb_last;                      /* the last vertex, for the batch's end */
         const uint32_t *const z = k->d - 8;
         w = in + 44;

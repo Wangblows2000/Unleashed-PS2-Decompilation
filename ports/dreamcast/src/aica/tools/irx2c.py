@@ -25,31 +25,49 @@ in .text is left alone).
     the status block or the channel table is followed by a mark of its 32-byte group in iop_dm[] (iop_rt.h). The 100 Hz
     status update then visits the marked groups only: the module's loop over 512 channel entries and the copy of the
     block to the EE read 26 KiB (more than the operand cache) for the one or two groups a tick changes. `--check`
-    compares both with the full loop / the full block on every copy (IRX2C-DMISS lines)."""
+    compares both with the full loop / the full block on every copy (IRX2C-DMISS lines). The loops over the 48 notes and
+    the 48 voices visit the records in use only, found through the same marks (n_used)."""
 import hashlib, struct, sys
 
 # SNDFI.IRX v2.28: the image offsets of the status block (*0x130c8) and the driver state (*0x130c0; both pointers are
 # written once, by the module entry), the state reset (`quiet`: hundreds of stores, no blocking import: it logs
 # everything once at its return) and the three byte-clear loops / the channel loop of the sound thread 0xa8c8.
-STATUS = dict(img='0d50362e4181e029d6ad53ccf6877b8166192f624143191df24945fae2aaa841', s=0x1318C, n=0x3080, g=0x179E0, chan=6024, nchan=512, end=0x179E0 + 6024 + 512 * 28,
-              quiet={0xC8F4}, native={0xA900: (0xAB14, 'n_status_clear();'), 0xB61C: (0xB834, 'n_chan_status();')},
-              # the thread's two loops over 48 voices (44 / 48 bytes apart) miss the cache on nearly every voice: the line
-              # of a voice ahead comes in meanwhile
-              pref={0xAB1C: 'G_130c8 + R6 + 8972 + 88', 0xABA8: 'G_130c0 + R17 + 20424 + 48'})
+STATUS = dict(img='0d50362e4181e029d6ad53ccf6877b8166192f624143191df24945fae2aaa841', s=0x1318C, n=0x3080, g=0x179E0, chan=6024, nchan=512, end=0x179E0 + 20380 + 48 * 48,
+              quiet={0xC8F4}, native={0xA900: (0xAB14, 'n_status_clear();'), 0xB61C: (0xB834, 'n_chan_status();'),
+                                      0xAB1C: (0xABA0, 'n_notes();'), 0xABA8: (0xAD04, 'n_voices(R29);')},
+              # the sequencer's loop over the 48 notes (0xffdc): a free one goes to the loop's end without being read
+              skip={0x10024: 'if (!n_any_note()) goto L_106ac;', 0x1004C: 'if (!NOTE_USED(R21)) goto L_10698;'})
 # 0x698 (key on) with the tone pointer 0: the game plays ids of the class 0x..a9 (sequences) as tones too; no bank has them, the
 # lookup 0x268 returns -1 and leaves the slot as it was, and the key on of a slot that no sound used yet reads the attributes
 # of tone 0 (low IOP RAM on the PS2, a TLB miss here: night 0x4E, id 0x41ca9 in slot 4) before it returns -3 for the unset slot.
 # The guard returns -1: the caller turns either into -2.
 KEYON = 0x698
 NATIVE_C = '''
-/* The sound thread's three clear loops: flag bytes of 256 channels, 48 and 48 state bytes. */
-static __attribute__((noinline)) void n_status_clear(void) {
-    u8 *s = (u8 *)(uintptr_t)(DLO + 11277u);
-    for (u32 k = 0; k < 256; k += 8, s += 32) { __builtin_prefetch(s + 64); s[0] = 0; s[4] = 0; s[8] = 0; s[12] = 0; s[16] = 0; s[20] = 0; s[24] = 0; s[28] = 0; }
-    s = (u8 *)(uintptr_t)(DLO + 12300u);
-    for (u32 k = 0; k < 0x40; k += 4) *(u32a *)(s + k) = 0;      /* 12316..12363 and 12300..12347: one run of 64 bytes */
-    for (u32 k = 11277u >> 5; k <= 12363u >> 5; k++) iop_dm[k] = 1;
+/* Marks of the 32 groups from g (a multiple of 32) on: 0 = none of them stored to. */
+static inline u32 dm_line(u32 g) {
+    const u32a *m = (const u32a *)(iop_dm + g);
+    return m[0] | m[1] | m[2] | m[3] | m[4] | m[5] | m[6] | m[7];
 }
+/* The sound thread's three clear loops: flag bytes of 256 channels (+11277, 4 apart), 48 and 48 state bytes (+12300..12363: one
+ * run). Only the groups stored to since the last clear are read (n_flag[]: marks kept over a copy, n_used()), and only what
+ * is set is cleared and marked. The byte beside a flag is another state: byte stores. */
+#define FLAG_G (11276u >> 5)
+static u8 n_flag[36] __attribute__((aligned(4)));
+static __attribute__((noinline)) void n_status_clear(void) {
+    for (u32 g = 0; g < sizeof n_flag; g += 4) {
+        if (!(*(u32a *)(n_flag + g) | *(u32a *)(iop_dm + FLAG_G + g))) continue;
+        for (u32 j = g; j < g + 4; j++) if (n_flag[j] | iop_dm[FLAG_G + j]) {
+            u32 o = (FLAG_G + j) * 32u, c = 0;
+            n_flag[j] = 0;                      /* before the group is read */
+            for (u32 e = o + 32u; o < e; o += 4) {
+                u32a *q = (u32a *)(uintptr_t)(DLO + o);
+                if (o >= 12300u) { if (o < 12364u && *q) { *q = 0; c = 1; } }
+                else if (o >= 11276u && o < 12300u && ((u8 *)q)[1]) { ((u8 *)q)[1] = 0; c = 1; }
+            }
+            if (c) iop_dm[FLAG_G + j] = 1;
+        }
+    }
+@CHK3@}
 /* The sound thread's channel loop: status bytes +6924 / +6925 + 4 k = bytes +2 / +4 of the 28-byte channel entry k, for
  * the entries in marked groups of the channel table and of the status bytes themselves (cleared by an init call). */
 static inline void n_chan(u32 k) {
@@ -57,22 +75,128 @@ static inline void n_chan(u32 k) {
     u32 a = c[2], b = c[4];
     if (s[0] != a || s[1] != b) { s[0] = (u8)a; s[1] = (u8)b; iop_dm[(6924u + 4u * k) >> 5] = 1; }
 }
-static __attribute__((noinline)) void n_chan_status(void) {
-    const u32 co = DCHAN - DLO, g1 = (co + 512u * 28u - 1u) >> 5;
-    for (u32 g = co >> 5 & ~3u; g <= g1; g += 4) {
+/* The sound thread's two loops over the 48 notes (44 bytes each, status block +8972) and the 48 voices (48 bytes each, state
+ * +20380): both skip a record that is free, and nearly all are. n_note[] / n_voice[] = 1: the record may be in use. Set from
+ * the store marks (every store goes through them), cleared by the loops when they find the record free. n_used() runs before
+ * the loops and before the marks are cleared (n_chan_status, with the copy right after it, interrupts off). */
+#define NOTE(i)  (DLO + 8972u + 44u * (i))          /* +0 state (0 free) */
+#define VOICE(i) (DVOICE + 48u * (i))               /* +0 state (0xff free), +40 channel flag */
+static u8 n_note[48] __attribute__((aligned(32))), n_voice[48] __attribute__((aligned(16)));
+#define NOTE_USED(i) (n_note[i] | iop_dm[(8972u + 44u * (i)) >> 5])      /* or stored to since n_used() */
+static inline u32 n_any_note(void) {      /* 0: all 48 free */
+    u32 o = 0;
+    for (u32 g = 0; g < 48; g += 4) o |= *(u32a *)(n_note + g);
+    for (u32 g = 8972u >> 5 & ~3u; g <= (8972u + 47u * 44u) >> 5; g += 4) o |= *(u32a *)(iop_dm + g);
+    return o;
+}
+static __attribute__((noinline)) void n_used(void) {
+    for (u32 g = 0; g < sizeof n_flag; g += 4) *(u32a *)(n_flag + g) |= *(u32a *)(iop_dm + FLAG_G + g);
+    for (u32 g = 8972u >> 5 & ~3u; g <= (8972u + 47u * 44u) >> 5; g += 4) {
         if (!*(u32a *)(iop_dm + g)) continue;
         for (u32 j = g; j < g + 4; j++) if (iop_dm[j]) {
+            u32 i = j * 32u < 8972u ? 0 : (j * 32u - 8972u + 43u) / 44u;
+            if (i < 48u && MB(NOTE(i))) n_note[i] = 1;
+        }
+    }
+    const u32 vo = DVOICE - DLO;
+    for (u32 g = vo >> 5 & ~3u; g < IOP_DM_N; g += 4) {
+        if (!*(u32a *)(iop_dm + g)) continue;
+        for (u32 j = g; j < g + 4; j++) if (iop_dm[j]) {
+            if (j > (DCHAN + 512u * 28u - 1u - DLO) >> 5) iop_dm[j] = 0;      /* no channel entry in it: nobody else reads it */
+            s32 o = (s32)(j * 32u - vo), e = o + 31;
+            if (e < 0) continue;
+            for (u32 i = o < 0 ? 0 : (u32)o / 48u; i <= (u32)e / 48u && i < 48u; i++) if (MB(VOICE(i)) != 0xFF || MB(VOICE(i) + 40)) n_voice[i] = 1;
+        }
+    }
+@CHK2@}
+static __attribute__((noinline)) void n_notes(void) {
+    n_used();
+    for (u32 g = 0; g < 48; g += 4) {
+        if (!*(u32a *)(n_note + g)) continue;
+        for (u32 i = g; i < g + 4; i++) if (n_note[i]) {
+            const u32 p = NOTE(i), st = MB(p);
+            if (!st) { n_note[i] = 0; continue; }
+            if (!(st & 1)) SW(p + 12, MW(p + 12) - MW(p + 4));
+            const u32 f = DLO + 11277u + 4u * MB(p + 42);
+            SB(f, MB(f) | 2);
+        }
+    }
+}
+static u8 n_freed;                                          /* a voice ended in this pass: it is still in the pass's counts */
+static __attribute__((noinline)) void n_voices(u32 sp) {
+    n_used();
+    for (u32 g = 0; g < 48; g += 4) {
+        if (!*(u32a *)(n_voice + g)) continue;
+        for (u32 i = g; i < g + 4; i++) if (n_voice[i]) {
+            const u32 p = VOICE(i); u32 c;
+            if (MB(p) != 0xFF) {
+                if ((c = MB(p + 1)) == 1) SB(p + 1, 2);
+                else if (c >= 2 && !IMP_libsd_6(0x500u | i % 24u << 1 | i / 24u, 0, 0, 0, sp)) {
+                    F_03688(i, 0, 0, 0, sp); n_freed = 1; n_used();            /* it frees the voice; should it ever take one, the rest of the loop sees it */
+                }
+                c = DLO + 12316u + MB(p + 44); SB(c, MB(c) + 1);
+            } else if (!MB(p + 40)) { n_voice[i] = 0; continue; }
+            if ((c = MB(p + 40))) { c = DLO + 11277u + 4u * c; SB(c, MB(c) | 1); }
+            if (MB(p) == 3) SB(DLO + 12300u + MB(p + 10), 1);
+        }
+    }
+}
+static __attribute__((noinline)) void n_chan_status(void) {
+    n_used();
+    const u32 co = DCHAN - DLO, g1 = (co + 512u * 28u - 1u) >> 5;
+    for (u32 g = co >> 5 & ~31u; g <= g1; g += 32) {
+        if (!dm_line(g)) continue;
+        for (u32 j = g; j < g + 32; j++) if (iop_dm[j]) {
             iop_dm[j] = 0;
             s32 o = (s32)(j * 32u - co), e = o + 31;
             if (e < 0) continue;
             for (u32 k = o < 0 ? 0 : (u32)o / 28u; k <= (u32)e / 28u && k < 512u; k++) n_chan(k);
         }
     }
-    for (u32 j = 6924u >> 5; j <= (6924u + 2047u) >> 5; j++) if (iop_dm[j]) {
+    for (u32 j = 6924u >> 5; j <= (6924u + 2047u) >> 5; j++) {
+        if (!(j & 3) && !*(u32a *)(iop_dm + j)) { j += 3; continue; }
+        if (!iop_dm[j]) continue;
         s32 k0 = ((s32)(j * 32u) - 6924) / 4;
         for (s32 k = k0 < 0 ? 0 : k0; k < k0 + 8 && k < 512; k++) n_chan((u32)k);
     }
 @CHK@}
+/* Ticks without work (iop_env.c leaves them out). Every state the sound thread's pass F_0a8c8 acts on: queues, key masks, the
+ * volume countdown, notes, voices. After a tick: 1 = the next one repeats it (the same flags, no libsd call) as long as the voices in
+ * ask[] sound; no request, key, note or new voice is waiting. */
+int sndfi_idle(u32 ask[2]) {
+    const u32 G = G_130c0;
+    if (MB(G + 20) == 0 || MB(G + 5962) != 1 || (s32)MW(G) <= 0) return 0;
+    if (MW(B + 0x16c0c) | MH(G + 5934) | MH(G + 5932) | MW(G + 6008) | MW(G + 5976) | MW(G + 5980) | MW(G + 5984) | MW(G + 5988)) return 0;
+    if (n_freed) { n_freed = 0; return 0; }
+    if (n_any_note()) return 0;
+    n_used();
+    ask[0] = ask[1] = 0;
+    for (u32 g = 0; g < 48; g += 4) {
+        if (!*(u32a *)(n_voice + g)) continue;
+        for (u32 i = g; i < g + 4; i++) if (n_voice[i]) {
+            const u32 p = VOICE(i), c = MB(p + 1);
+            if (MB(p) == 0xFF) continue;
+            if (c == 1) return 0;                       /* becomes 2 in the next tick */
+            if (c >= 2) ask[i / 24u] |= 1u << i % 24u;
+        }
+    }
+    return 1;
+}
+/* k ticks left out: the timer handler's and the pass's counters. 1 = one of them would have sent the status block (every second one). */
+int sndfi_skip(u32 k) {
+    const u32 c = MW(G_130c0 + 5996);
+    SW(B + 0x1769c, MW(B + 0x1769c) + k);
+    SW(G_130c0 + 5996, c + k);
+    return k > 1 || (c & 1);
+}
+/* The SFSV batch of an update (F_0c7e4) without a request in it, none waiting and no event to report: what is left of the call. Returns
+ * the reply block, NULL = make the call. */
+const void *sndfi_batch0(const void *send) {
+    const u32 G = G_130c0;
+    if (MW((u32)(uintptr_t)send + 0xA00u) | MW(B + 0x16c0c) | MB(G + 5969) | MB(G + 5970)) return 0;
+    SW(B + 0x176a0, 0); SW(B + 0x176a4, 0); SW(B + 0x176a8, 0);
+    return (const void *)(uintptr_t)(B + 0x176a0);
+}
 '''
 
 REG = ['0', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'R16',
@@ -501,8 +625,8 @@ class Tr:
                     if kind(q) in ('br', 'j') and a < (btarget(q) if kind(q) == 'br' else q.tgt) < end: raise SystemExit(f'jump into the native loop at {x:#x}')
                 skip.update(run); out.append(f'L_{a:05x}:;\n    {c}'); continue
             if a in L:
-                p = STATUS['pref'].get(a)
-                out.append(f'L_{a:05x}:;' + (f' __builtin_prefetch((const void *)(uintptr_t)({p}));' if p else ''))
+                out.append(f'L_{a:05x}:;')
+                if a in STATUS['skip']: out.append('    ' + STATUS['skip'][a])
             elif n and body[n - 1] != a - 4 and a != f:
                 # unreachable-by-fallthrough start that is not a branch target cannot happen
                 raise SystemExit(f'orphan block at {a:#x} in {f:#x}')
@@ -568,7 +692,7 @@ class Tr:
                      '(unsigned long)pc, (unsigned long)g, (unsigned long)m); }')
             o.append('static void gchk(void) {' + ''.join(f' if (G_{v:05x} != MW(B + {v:#x}u)) gmiss({v | 0x80000000:#x}u, G_{v:05x}, MW(B + {v:#x}u));'
                                                          for v in sorted(s.gvar)) + ' }')
-        o.append(f'#define DLO (B + {STATUS["s"]:#x}u)\n#define DCHAN (B + {STATUS["g"] + STATUS["chan"]:#x}u)')
+        o.append(f'#define DLO (B + {STATUS["s"]:#x}u)\n#define DCHAN (B + {STATUS["g"] + STATUS["chan"]:#x}u)\n#define DVOICE (B + {STATUS["g"] + 20380:#x}u)')
         o.append(f'u8 iop_dm[IOP_DM_N] __attribute__((aligned(32)));\nconst u32 {p}_dm_lo = {STATUS["s"]:#x};')
         o.append(f'_Static_assert(IOP_DM_N * 32u >= {STATUS["end"] - STATUS["s"]:#x}u && IOP_DM_S == {STATUS["n"]:#x}u, "iop_dm size");')
         o.append('typedef u32 __attribute__((may_alias)) u32a;')
@@ -581,8 +705,16 @@ class Tr:
                '        static unsigned n; if ((t[0] != c[2] || t[1] != c[4]) && n++ < 16) printf("IRX2C-DMISS channel %lu\\n", (unsigned long)k);\n'
                '    }\n')
         if s.check: o.append('void iop_dm_check(u32 off) { static unsigned n; if (n++ < 16) printf("IRX2C-DMISS block +%#lx\\n", (unsigned long)off); }')
-        o.append(NATIVE_C.replace('@CHK@', chk if s.check else ''))
+        chk2 = ('    for (u32 i = 0; i < 48u; i++) {\n'
+                '        static unsigned n;\n'
+                '        if (((MB(NOTE(i)) && !n_note[i]) || ((MB(VOICE(i)) != 0xFF || MB(VOICE(i) + 40)) && !n_voice[i])) && n++ < 16) printf("IRX2C-DMISS record %lu\\n", (unsigned long)i);\n'
+                '    }\n')
+        chk3 = ('    for (u32 o = 11276u; o < 12364u; o += 4) {\n'
+                '        static unsigned n; const u8 *q = (const u8 *)(uintptr_t)(DLO + o);\n'
+                '        if ((o < 12300u ? q[1] : *(const u32a *)q) && n++ < 16) printf("IRX2C-DMISS flag +%lu\\n", (unsigned long)o);\n'
+                '    }\n')
         for f in sorted(s.funcs): o.append(f'static u32 F_{f:05x}(u32, u32, u32, u32, u32);')
+        o.append(NATIVE_C.replace('@CHK@', chk if s.check else '').replace('@CHK2@', chk2 if s.check else '').replace('@CHK3@', chk3 if s.check else ''))
         for f in sorted(s.funcs): o.append(s.func(f))
         o.append(f'u32 {p}_call(u32 addr, u32 a0, u32 a1, u32 a2, u32 a3, u32 sp) {{\n    switch (addr - B) {{')
         for f in sorted(s.funcs): o.append(f'    case {f:#x}: return F_{f:05x}(a0, a1, a2, a3, sp);')

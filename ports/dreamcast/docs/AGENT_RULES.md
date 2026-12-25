@@ -42,7 +42,7 @@ layouts keep working. A runtime miss is a build-coverage bug (dev builds log `<A
   No cloud resources. Gates for a build: `tools/gates.sh N` (lead).
 - Memory (7.7 GB laptop; swap-thrash freezes 2026-12-07 and 2026-12-08): run every compile/test/tool command through
   `tools/memguard.sh <MiB> <cmd...>` (e.g. `tools/memguard.sh 1200 make -C tests/<area>`). All port jobs share the
-  dcport.slice cap (6 GiB). A whole-game link needs ~1.1 GB and is EXCLUSIVE machine-wide: memguard auto-detects it
+  dcport.slice cap (7 GiB). A whole-game link needs ~1.1 GB and is EXCLUSIVE machine-wide: memguard auto-detects it
   (objs.list, game_r.o, Makefile.game, game.mk, link_game, unleashed.elf) or set `MEMGUARD_EXCL=gamelink`; it waits for
   the lock. Use 1500 MiB for a game link. Do not start game links you do not need (one relink per change batch).
   `tools/run_flycast.sh` already uses memguard and allows 4 emulators machine-wide (it waits for a free slot).

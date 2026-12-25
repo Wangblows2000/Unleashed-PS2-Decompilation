@@ -1,6 +1,6 @@
 /* Native, exact replacement of the Havok GSK closest-feature search 0x61EFE0 (ld --wrap, Makefile GAME_WRAPS): the same
  * memory writes, the same calls in the same order, the same v0. Host test tests/asm_c/test_gskfeat.sh against bin2asm +
- * mips2c of the original and of its callees (0x61E250, 0x61E550, 0x61E8A0, 0x634760, called here as well).
+ * mips2c of the original and of its callees (0x61E250, 0x634760 and 0x61E8A0 are native here too; 0x61E550 and 0x620D10 are called).
  *
  * func_0061EFE0(s, a, b, t, out): s = simplex state: +0 / +4 points of a / b, +8 / +0xC their maximum, +0x10 fixed size,
  *   +0x14 changed, +0x20 a's points, +0xA0 b's points, +0xE0 b's points in b's space (4 of 16 bytes each), +0x120 normal,
@@ -15,11 +15,8 @@
 
 void *mips_resolve(uint32_t);
 extern volatile uint32_t dc_mips_argsp;
-uint32_t func_0061E250(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_0061E550(uint32_t, uint32_t, float);
-uint32_t func_0061E8A0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_00620D10(uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float);
-uint32_t func_00634760(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 typedef uint32_t (*gk_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                           float, float, float, float, float, float, float, float);
 
@@ -54,6 +51,145 @@ static inline __attribute__((always_inline)) float pdot(const float *p, const fl
 }
 static void cpw(uint32_t s, int32_t d, int32_t q) { cp4(PW(d), PW(q)); cp4(PL(d), PL(q)); }   /* a point of b, both spaces */
 
+/* 0x634760 (p, d1, q, d2, out): closest points of the segments p + [0, 1] d1 and q + [0, 1] d2: out = the point on the first,
+ * +0x10 its difference to the point on the second, +0x20 the squared distance. Returns the ends met: 1 / 2 the first's far /
+ * near one, 4 / 8 the second's. */
+static inline __attribute__((always_inline)) float gk_div(float a, float b) {   /* mips2c dc_ee_divf */
+    uint32_t ua, ub; float q;
+    memcpy(&ub, &b, 4);
+    if (!(ub & 0x7F800000u)) { memcpy(&ua, &a, 4); ua = ((ua ^ ub) & 0x80000000u) | 0x7F7FFFFFu; memcpy(&q, &ua, 4); return q; }
+    q = a / b; memcpy(&ua, &q, 4);
+    if ((ua & 0x7F800000u) == 0x7F800000u) { ua = (ua & 0x80000000u) | 0x7F7FFFFFu; memcpy(&q, &ua, 4); }
+    return q;
+}
+uint32_t __wrap_func_00634760(uint32_t p_, uint32_t d1_, uint32_t q_, uint32_t d2_, uint32_t out) {
+    const float *p = PF(p_), *d1 = PF(d1_), *q = PF(q_), *d2 = PF(d2_);
+    float *o = PF(out);
+    const float ux = d1[0], uy = d1[1], uz = d1[2], vx = d2[0], vy = d2[1], vz = d2[2];
+    const float rx = q[0] - p[0], ry = q[1] - p[1], rz = q[2] - p[2];
+    const float b = (ux * vx + uy * vy) + uz * vz, c = (ux * rx + uy * ry) + uz * rz, e = (vx * rx + vy * ry) + vz * rz;
+    const float a = (ux * ux + uy * uy) + uz * uz, f = (vx * vx + vy * vy) + vz * vz;
+    const float bb = b * b, af = a * f, det = af - bb, ad = fabsf(det);
+    float k = c * f - e * b, t;
+    uint32_t r;
+    if (!(k * ad < ad * ad)) { k = 1.0f; r = 1; }
+    else if (k <= 0.0f) { k = 0.0f; r = 2; }
+    else if (!(ad <= 0x1p-20f * (af + bb))) { k = gk_div(k, ad); r = 0; }
+    else { k = 1.0f; r = 1; }
+    t = k * b - e;
+    if (t < f && !(t <= 0.0f)) t = gk_div(t, f);
+    else {
+        if (!(t < f)) { t = 1.0f; r = 4; } else { t = 0.0f; r = 8; }
+        k = c + t * b;
+        if (k <= 0.0f) { k = 0.0f; r |= 2; }
+        else if (!(k < a)) { k = 1.0f; r |= 1; }
+        else k = gk_div(k, a);
+    }
+    const float ox = p[0] + k * ux, oy = p[1] + k * uy, oz = p[2] + k * uz, ow = p[3] + k * d1[3];
+    o[0] = ox; o[1] = oy; o[2] = oz; o[3] = ow;
+    const float sx = ox - (q[0] + t * vx), sy = oy - (q[1] + t * vy), sz = oz - (q[2] + t * vz);
+    o[4] = sx; o[5] = sy; o[6] = sz; o[7] = ow - (q[3] + t * d2[3]);
+    o[8] = (sx * sx + sy * sy) + sz * sz;
+    return r;
+}
+/* 0x61E250 (s, point, triangle, write): the point against the three edge planes of the triangle: the volumes at s+0x160,
+ * a bit for each negative one (8, 4, 2; 14: over the face). write: the normal too, and over the face it is turned from b
+ * to a (the triangle's first two points change places, with their second set). */
+uint32_t __wrap_func_0061E250(uint32_t s, uint32_t p_, uint32_t t_, uint32_t write) {
+    const float *p = PF(p_);
+    float *t = PF(t_), *d = PF(s + 0x160);
+    const float ax = t[0], ay = t[1], az = t[2], bx = t[4], by = t[5], bz = t[6], cx = t[8], cy = t[9], cz = t[10];
+    const float ux = cx - bx, uy = cy - by, uz = cz - bz, vx = ax - cx, vy = ay - cy, vz = az - cz;
+    const float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const float px = p[0], py = p[1], pz = p[2];
+    float d0, d1, d2;
+    { const float x = px - bx, y = py - by, z = pz - bz;
+      d0 = ((y * uz - z * uy) * nx + (z * ux - x * uz) * ny) + (x * uy - y * ux) * nz; }
+    { const float x = px - cx, y = py - cy, z = pz - cz;
+      d1 = ((y * vz - z * vy) * nx + (z * vx - x * vz) * ny) + (x * vy - y * vx) * nz; }
+    { const float x = px - ax, y = py - ay, z = pz - az, wx = bx - ax, wy = by - ay, wz = bz - az;
+      d2 = ((y * wz - z * wy) * nx + (z * wx - x * wz) * ny) + (x * wy - y * wx) * nz; }
+    d[0] = d0; d[1] = d1; d[2] = d2; d[3] = 0.0f;
+    const uint32_t r = (d0 < 0.0f ? 8u : 0u) | (d1 < 0.0f ? 4u : 0u) | (d2 < 0.0f ? 2u : 0u);
+    if (!write) return r;
+    float *n = NV;
+    n[0] = nx; n[1] = ny; n[2] = nz; n[3] = 0.0f;
+    if (r != 14) return r;
+    const float *a = PA(0), *w = PW(0);
+    if (!((nx * (a[0] - w[0]) + ny * (a[1] - w[1])) + nz * (a[2] - w[2]) < 0.0f)) return r;
+    n[0] = -nx; n[1] = -ny; n[2] = -nz; n[3] = -0.0f;
+    for (uint32_t k = 0; k < 32; k += 16) {
+        gk_w *x = (gk_w *)(t + k);
+        for (uint32_t i = 0; i < 4; i++) { const uint32_t h = x[i]; x[i] = x[4 + i]; x[4 + i] = h; }
+    }
+    d[0] = d1; d[1] = d0;
+    PI(s)[5] = 1;
+    return r;
+}
+/* the point of segment e where the plane's distances d0, d1 of its ends cross 0 */
+static void gk_cross(float *o, const float *e, float d0, float d1) {
+    const float k = gk_div(d0, d0 - d1), u = 1.0f - k;
+    for (int i = 0; i < 4; i++) o[i] = u * e[i] + k * e[4 + i];
+}
+static void gk_drop(float *t, int32_t i, int32_t *n) {   /* the triangle's point 2 to place i, both sets */
+    cp4(t + 4 * i, t + 8); cp4(t + 16 + 4 * i, t + 24);
+    *n -= 1;
+}
+/* 0x61E8A0 (s, edge, triangle, edge's count, triangle's count, both were 3 / 2 before, code): an edge against a triangle:
+ * 0 = the normal is written (an end of the edge over the face), 1 = the edge goes through the triangle, 2 = the triangle is
+ * an edge now */
+static __attribute__((noinline)) int gk_edge_face(uint32_t s, float *e, float *t, int32_t *ne, int32_t *nt, int again, int32_t code) {
+    GK_BUF float w[4 * 4 + 24] __attribute__((aligned(16)));
+    float *x = w;
+    if (again) {
+        float *u = w + 4, *v = w + 8, *g = w + 12, *o0 = w + 16, *o1 = w + 28;
+        sub4(u, t + 4, t + 8); sub4(v, t, t + 8);
+        const float n[3] = { u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0] };
+        const float d0 = pdot(e, t, n), d1 = pdot(e + 4, t, n);
+        if ((d0 < 0.0f) != (d1 < 0.0f)) {
+            gk_cross(x, e, d0, d1);
+            if (__wrap_func_0061E250(s, A32(x), A32(t), 0) == 14) return 1;
+        } else {
+            if (!(fabsf(d0) <= fabsf(d1)))
+                for (uint32_t k = 0; k < 32; k += 16) {
+                    gk_w *h = (gk_w *)(e + k);
+                    for (uint32_t i = 0; i < 4; i++) { const uint32_t c = h[i]; h[i] = h[4 + i]; h[4 + i] = c; }
+                }
+            if (__wrap_func_0061E250(s, A32(e), A32(t), 8) == 14) { *ne -= 1; return 0; }
+        }
+        sub4(g, e + 4, e);
+        __wrap_func_00634760(A32(e), A32(g), A32(t + 8), A32(u), A32(o0));
+        __wrap_func_00634760(A32(e), A32(g), A32(t + 8), A32(v), A32(o1));
+        gk_drop(t, o0[8] <= o1[8] ? 0 : 1, nt);
+        return 2;
+    }
+    const float *d = PF(s + 0x160);
+    const float o0 = d[0], o1 = d[1], o2 = d[2], *n = NV;
+    const float d0 = pdot(e, t, n), d1 = pdot(e + 4, t, n);
+    if (d0 * d1 < 0.0f) {
+        gk_cross(x, e, d0, d1);
+        if (__wrap_func_0061E250(s, A32(x), A32(t), 0) == 14) return 1;
+    }
+    const uint32_t r = __wrap_func_0061E250(s, A32(e + 4), A32(t), 0);
+    if (r == 14) {
+        *ne -= 1;
+        cp4(e, e + 4); cp4(e + 16, e + 20);
+        PI(s + 0x174)[0] = code;
+        return 0;
+    }
+    int32_t k;   /* the place that point 2 takes; 2: it only goes */
+    switch (r) {
+    case 6: k = 0; break;
+    case 10: k = 1; break;
+    case 12: k = 2; break;
+    case 8: k = (d[1] - o1) * o2 <= (d[2] - o2) * o1 ? 1 : 2; break;
+    case 4: k = (d[2] - o2) * o0 <= (d[0] - o0) * o2 ? 2 : 0; break;
+    case 2: k = (d[0] - o0) * o1 <= (d[1] - o1) * o0 ? 0 : 1; break;
+    default: k = 0;
+    }
+    if (k < 2) gk_drop(t, k, nt); else *nt -= 1;
+    return 2;
+}
 /* point p against the edge e0-e1: 1 = the normal is written (p over the edge's inside), else the nearer end: 0 = e0, 2 = e1.
  * sg: the order of the last cross product (its two products swap places) */
 static __attribute__((noinline)) int gk_edge(uint32_t s, const float *e0, const float *e1, const float *p, int sg) {
@@ -98,6 +234,21 @@ static inline __attribute__((always_inline)) void gk_support(uint32_t o, const f
     dc_mips_argsp = A32(q);
     ((gk_fn)mips_resolve(f))(o, A32(q), A32(out), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
+/* 0x59E4D0, a triangle's (vtable 0x85FA00) support point along q: corner 0-2, the extrusion (+0x50) added when it points
+ * along q (number + 3); the number in the fourth word */
+uint32_t __wrap_func_0059E4D0(uint32_t o, uint32_t q_, uint32_t out_) {
+    const float *q = PF(q_);
+    float *out = PF(out_);
+    const float *v = PF(o + 0x20), *x = PF(o + 0x50), qx = q[0], qy = q[1], qz = q[2];
+    const float a = (qx * v[0] + qy * v[1]) + qz * v[2], b = (qx * v[4] + qy * v[5]) + qz * v[6], c = (qx * v[8] + qy * v[9]) + qz * v[10];
+    int32_t i = c <= b ? 1 : 2;
+    if (!(a <= (c <= b ? b : c))) i = 0;
+    v += 4 * i;
+    float px = v[0], py = v[1], pz = v[2];
+    if (!((qx * x[0] + qy * x[1]) + qz * x[2] <= 0.0f)) { px = px + x[0]; py = py + x[1]; pz = pz + x[2]; i += 3; }
+    out[0] = px; out[1] = py; out[2] = pz; PI(out)[3] = i;
+    return 0;
+}
 static __attribute__((noinline)) int gk_try_a(uint32_t s, uint32_t a, float lim) {
     GK_BUF float q[4] __attribute__((aligned(16)));
     if (N1 == PI(s)[2] || PI(s + 0x174)[0] == 8) return 0;
@@ -115,7 +266,7 @@ static __attribute__((noinline)) int gk_try_b(uint32_t s, uint32_t b, const floa
     const float *n = NV, x = n[0], y = n[1], z = n[2];
     for (int i = 0; i < 3; i++) q[i] = (x * t[4 * i] + y * t[4 * i + 1]) + z * t[4 * i + 2];
     q[3] = 0.0f;
-    gk_support(b, q, PL(N2));
+    if (*(const volatile uint32_t *)(uintptr_t)b == 0x0085FA00u) __wrap_func_0059E4D0(b, A32(q), A32(PL(N2))); else gk_support(b, q, PL(N2));
     const int32_t k = N2;
     if (!gk_far(PL(0), k, q, lim)) return 0;
     const float *l = PL(k), lx = l[0], ly = l[1], lz = l[2];
@@ -129,7 +280,7 @@ static __attribute__((noinline)) int gk_edges(uint32_t s) {   /* edge of a, edge
     GK_BUF float p[8] __attribute__((aligned(16)));   /* p, q */
     float *q = p + 4, *n = NV;
     sub4(p, PA(1), PA(0)); sub4(q, PW(1), PW(0));
-    const uint32_t r = func_00634760(s + 0x20, A32(p), s + 0xA0, A32(q), s + 0x130);
+    const uint32_t r = __wrap_func_00634760(s + 0x20, A32(p), s + 0xA0, A32(q), s + 0x130);
     if (!r) {
         const float nx = p[1] * q[2] - p[2] * q[1], ny = p[2] * q[0] - p[0] * q[2], nz = p[0] * q[1] - p[1] * q[0];
         n[0] = nx; n[1] = ny; n[2] = nz; n[3] = 0.0f;
@@ -153,7 +304,7 @@ static __attribute__((noinline)) int gk_feature(uint32_t s) {
             N2 -= 1; cpw(s, v, 3);
             /* fall through */
         case 0x0B:
-            r = func_0061E250(s, s + 0x20, s + 0xA0, 8);
+            r = __wrap_func_0061E250(s, s + 0x20, s + 0xA0, 8);
             if (r == 14) return 0;
             v = PB(0x00827940u + r)[0];
             if (v >= 0) { gk_face(s, 1, v); continue; }
@@ -172,7 +323,7 @@ static __attribute__((noinline)) int gk_feature(uint32_t s) {
             N1 -= 1; cp4(PA(v), PA(3));
             /* fall through */
         case 0x19:
-            r = func_0061E250(s, s + 0xA0, s + 0x20, (uint32_t)-8);
+            r = __wrap_func_0061E250(s, s + 0xA0, s + 0x20, (uint32_t)-8);
             if (r == 14) return 0;
             v = PB(0x00827940u + r)[0];
             if (v >= 0) { gk_face(s, 0, v); continue; }
@@ -185,8 +336,8 @@ static __attribute__((noinline)) int gk_feature(uint32_t s) {
             if (k) { cp4(PA(0), PA(1)); cp4(PF(s + 0x60), PF(s + 0x70)); }
             N1 -= 1; sub4(NV, PA(0), PW(0));
             return 0;
-        case 0x13: r = func_0061E8A0(s, s + 0x20, s + 0xA0, s, s + 4, PI(s + 0x170)[0] == 2, 8); goto ef;
-        case 0x1A: r = func_0061E8A0(s, s + 0xA0, s + 0x20, s + 4, s, PI(s + 0x170)[0] == 2, (uint32_t)-8);
+        case 0x13: r = (uint32_t)gk_edge_face(s, PA(0), PW(0), PI(s), PI(s) + 1, PI(s + 0x170)[0] == 2, 8); goto ef;
+        case 0x1A: r = (uint32_t)gk_edge_face(s, PW(0), PA(0), PI(s) + 1, PI(s), PI(s + 0x170)[0] == 2, -8);
         ef:
             if (r == 1) return 1;
             if (r != 2) return 0;

@@ -44,7 +44,10 @@ enum { DC_VM_1K = 0, DC_VM_4K = 1, DC_VM_64K = 2, DC_VM_1M = 3 };   /* SH-4 page
 enum { DC_VM_RO = 2, DC_VM_RW = 3 };                                 /* PR field (privileged + user) */
 #define DC_VM_FRAME (64u << 10)
 
-/* fill one page: dst = P1 frame address, va = page virtual address, len = DC_VM_FRAME; 0 = ok */
+/* fill one page: dst = P1 frame address, va = page virtual address, len = DC_VM_FRAME; 0 = ok. A thread fill of a region with a part function
+ * may copy only the 4 KiB part that holds dc_vm_fault_va and return DC_VM_FILL_PART */
+#define DC_VM_PART 4096u
+#define DC_VM_FILL_PART 1
 typedef int (*dc_vm_fill_fn)(void *dst, uint32_t va, uint32_t len, void *arg);
 
 int dc_vm_init(void *frame_pool, unsigned nframes);   /* pool: nframes x 64 KiB, 64 KiB aligned, P1 (NULL, 0 = DIRECT only).
@@ -52,6 +55,11 @@ int dc_vm_init(void *frame_pool, unsigned nframes);   /* pool: nframes x 64 KiB,
                                                        * (no paged page resident yet). Turns the MMU on if it is off. */
 int dc_vm_add_direct(uint32_t va, uint32_t phys, uint32_t size, int pgsz, int prot, int cached);
 int dc_vm_add_paged(uint32_t va, uint32_t size, dc_vm_fill_fn sync_fill, dc_vm_fill_fn thread_fill, void *arg);
+/* Partly filled frames (docs/MEMORY_FIT.md 20.12): the part function copies the 4 KiB part at va into its place in `frame`, in the TLB-miss
+ * exception or a thread, IRQs masked, without blocking; last = the frame is whole with it. 0 = ok, else the page comes whole through thread_fill. */
+typedef int (*dc_vm_part_fn)(void *frame, uint32_t va, int last);
+int dc_vm_set_part(uint32_t va, dc_vm_part_fn part);
+void dc_vm_whole(uint32_t va);                         /* fill what is missing of the page's frame, if it has one */
 /* ANON: pool = P1 memory, aligned to the grain (DC_VM_64K or DC_VM_1M), bytes a multiple of it; once, before the
  * first ANON region. Region: va and size aligned to the grain's page (64 KiB; with grain 1 MiB a partial group at
  * either end is mapped with 64 KiB entries inside its 1 MiB frame). Returns the region id, -1 on error. */
@@ -109,9 +117,10 @@ int dc_vm_peek(uint32_t va, void *dst, uint32_t n);    /* copy [va, va+n) withou
 int dc_vm_noblock_thread(const char *label);
 uint32_t dc_vm_phys(uint32_t va, uint32_t *run);       /* DMA: physical address (DIRECT; PAGED if resident), 0xFFFFFFFF none */
 int dc_vm_owns(uint32_t va);                           /* va lies in a DIRECT or PAGED region (its misses are serviced) */
-int dc_vm_resident(uint32_t va);                       /* PAGED page of va is resident in a frame (diagnostics/tests) */
+int dc_vm_resident(uint32_t va);                       /* the 4 KiB at va of a PAGED page are in a frame (diagnostics/tests) */
 /* Pin (on) / unpin (off) the frames of the resident PAGED pages in [va, va+size): the clock never takes a pinned frame.
- * Returns the pages pinned / released; a page that is not resident is skipped (touch it, then pin again). At most
+ * Returns the pages pinned / released; a page that is not resident is skipped (touch it, then pin again), a partly filled one is
+ * filled first. At most
  * nframes - DC_VM_PIN_SPARE frames are pinned at a time (the rest serve the other .cold and overlay pages). 6 (i18):
  * with 29 frames (dc_cold.h DC_COLD_FRAMES) 23 pin = the gameplay cluster (~18-21 pages), its VU1 microcode (2), the
  * overlay hot pages (1-2) and dc_cold.c play_hot's pages (pages that keep paging in play); 6 frames rotate for the
@@ -128,6 +137,8 @@ uint32_t dc_vm_tlb_gen(void);            /* count of dynamic-translation flushes
 void dc_vm_pin_sample(void);
 void dc_vm_pin_window(void);
 uint32_t dc_vm_pin_cool(unsigned max, unsigned skip);
+/* VA of the pinned page whose last UTLB load lies furthest back (dc_vm_tlb_gen count), before `gen`, skipping the first `skip`; 0 = none */
+uint32_t dc_vm_pin_old(uint32_t gen, unsigned skip);
 /* Lent VRAM (plan item A, src/mem/dc_cold.c): an L2-head slot (64 KiB, 32-byte aligned) of a code page pinned for stage
  * play joins the compressed store (lend, 1 = ok); migrate: up to max RAM zframes move into free VRAM, their frames back
  * to ANON (returns how many); reclaim: the slot leaves the store again, 1 = done, 0 = no room now (no compress). Threads. */

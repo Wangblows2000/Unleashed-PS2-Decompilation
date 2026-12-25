@@ -197,7 +197,7 @@ void gs_pvr_vu_steps(const dc_vu1_ta_t *k);         /* a batch is open: its entr
  *   gs_pvr_vu_two(o, m, k, a, n)  a place for n entries of the first state in o, k->d the second one's: in one list behind them and a header of its own.
  *                              0: something came between the two (a cut, a list ended or raised, a clip entry), or no room for 2 n + 2 chunks, or a: nothing done
  *   gs_pvr_vu_two_grow(o)      o->d = o->dend: the next chunk
- *   gs_pvr_vu_two_end(o, k, far)  the first state's entries end at o->d, the second one's at k->d (moved up if fewer than n came); far: as ta_far */
+ *   gs_pvr_vu_two_end(o, k, far)  the first state's entries end at o->d, the second one's at k->d (moved up if fewer than n came); far: bit 0 as ta_far, bit 1 its a */
 typedef struct { uint32_t serial, cnt, clip; int l, draw; } dc_vu1_mark_t;
 typedef struct { uint32_t *d, *dend, i, s, n; int l; } dc_vu1_out_t;   /* i: the list index of dend; s: of the first entry; n: places kept (0: a list of its own) */
 int gs_pvr_vu_mark(dc_vu1_mark_t *m, uint32_t a);

@@ -2,7 +2,7 @@
 """Replay of the code page traffic of recorded runs on a cold order that is not built yet: the 64 KiB frame clock (dc_vmem.c
 pick_victim), the stage pins and their exchange (dc_cold.c play_watch / play_hot), the VRAM head and victim slots.
 
-usage: coldreplay.py ELF ORDER[,ORDER..] LOG.blk [LOG.blk ..] [--objs TABLE] [--frames N[,N..]] [--slots N] [--stages] [--pages SEG] [--scene 'NAME:A..B=LOG.blk' ..]
+usage: coldreplay.py ELF ORDER[,ORDER..] LOG.blk [LOG.blk ..] [--objs TABLE] [--frames N[,N..]] [--slots N] [--stages] [--storm] [--passes N] [--pages SEG] [--scene 'NAME:A..B=LOG.blk' ..]
        coldreplay.py --table build/game/objs.list OUT      (in a build tree) which functions share an object
   ELF     any ELF of these sources (function sizes)
   ORDER   src/mem/cold_order.txt or a candidate; '-' = the layout of ELF itself
@@ -11,10 +11,12 @@ usage: coldreplay.py ELF ORDER[,ORDER..] LOG.blk [LOG.blk ..] [--objs TABLE] [--
           directory is LOG/ (serial_fields.txt: "cold: play start" / "cold: play end"). FLYCAST_BLOCKLOG_MS sets the resolution: inside
           one step only the first run of each block is known, so a page that comes and goes twice in a step counts once.
           1000 ms shows which order is better, 20 ms comes near the counts of the serial log.
+--storm: dc_cold.c play_storm too (pins looked at after 16 page-ins in 8 updates, the page unused longest goes), a step counts as an update.
+--passes N: every step's pages N times in the order of their first run, for the rounds inside a step that the log does not hold.
 Per stage of a log two segments: load = the LOAD_MS (12 s) before the play start (stage init, one update without a flip: the freeze the
 player sees and dc_hwwatch.c times), play = the rest up to the play end.
 --scene: the time between two marks of LOG/input.log (each time they come), no stage pins. Printed: copies from VRAM / pages from the disc."""
-import sys, os, re, collections
+import sys, os, re, collections, itertools
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from coldexec import syms, read_order, stages, between, LO, HI
@@ -109,6 +111,7 @@ class Replay:
         s.page = np.array(page); s.at = {'day': at.get('night'), **at}; s.n = frames; s.slots = slots; s.spare = spare
         s.fr = [None] * frames; s.pin = [0] * frames; s.ref = [0] * frames; s.ld = [-1] * frames; s.hand = s.gen = 0
         s.where = {}; s.vic = collections.OrderedDict(); s.count()
+    ps = (16, 2, 8, 4)                                                          # PS_MIN, page-ins of a page that gets a pin, flips they count for, EP_FLIPS
     def count(s):
         r = (getattr(s, 'l2', 0), getattr(s, 'disc', 0)); s.l2 = s.disc = 0; s.per = collections.Counter(); return r
     def touch(s, pg):
@@ -156,18 +159,39 @@ class Replay:
             if sum(s.pin) + s.spare >= s.n: break
             s.touch(p); s.pin[s.where[p]] = 1
         s.count(); s.win, used, t0, swaps = {}, collections.defaultdict(set), None, 0
-        for ms, p in q:
+        vu = set(range(at['vu1_play'] // PG, (at['vu1_play_end'] - 1) // PG + 1)); s.swaps = 0
+        lost, born, flip, fg, ps_n, ps_gen = {}, {}, 0, [s.gen] * 2, 0, s.gen     # dc_cold.c play_storm
+        def trade(hot, cand):                                                  # cand: frames, the one to give up first
+            nonlocal swaps
+            i = next((i for i in cand if not (s.storm and flip - born.get(s.fr[i], -99) < 8)), None)
+            if i is None: return 0
+            if hot not in s.where: s.touch(hot)
+            if s.pin[i] and s.fr[i] != hot: s.pin[i] = 0; lost[s.fr[i]] = flip
+            s.pin[s.where[hot]] = 1; born[hot] = flip; swaps += 1; s.swaps += 1; return 1
+        steps = [(ms, [p for _, p in g]) for ms, g in itertools.groupby(q, key=lambda x: x[0])]
+        for ms, ps in steps:
             if t0 is None: t0 = ms
+            flip += 1; s.gen += s.storm and flip % s.ps[3] == 0 and s.gen == fg[0]; fg = [s.gen, fg[0]] if flip % s.ps[3] == 0 else fg                                     # a step stands for an update
+            if flip % s.ps[2] == 0:
+                ps_n = 0; ps_gen = s.gen                   # a storm: so many page-ins in a few updates
             if ms - t0 >= 2000:                                                # play_hot
                 for n, hot in sorted(((n, h) for h, n in s.win.items() if n >= 4), reverse=True)[:6]:
                     if swaps >= 12: break
+                    if 320 <= hot: continue                    # the bound of the key before play_storm
+                    if hot in s.where and s.pin[s.where[hot]] or s.storm and flip - lost.get(hot, -99) < 8: continue
                     if hot not in s.where: s.touch(hot)
-                    if s.pin[s.where[hot]]: continue
-                    cool = [(len(used[s.fr[i]]), i) for i in range(s.n) if s.pin[i] and s.fr[i] < HEAD]
-                    if not cool or min(cool)[0] > (2 if n >= 48 else 1 if n >= 12 else 0): break
-                    s.pin[min(cool)[1]] = 0; s.pin[s.where[hot]] = 1; swaps += 1
-                s.win, t0 = {}, ms; used.clear()
-            used[p].add((ms - t0) // 250); s.touch(p)
+                    cool = sorted((len(used[s.fr[i]]), i) for i in range(s.n) if s.pin[i] and (s.fr[i] < HEAD or s.fr[i] in vu and not used[s.fr[i]]))
+                    if not cool or cool[0][0] > (2 if n >= 48 else 1 if n >= 12 else 0) or not trade(hot, [i for _, i in cool[:1]]): break
+                s.win, t0 = {}, ms; used.clear(); ps_n = 0; ps_gen = s.gen
+            for p in ps * s.passes:
+                used[p].add((ms - t0) // 250); c = s.l2 + s.disc; s.touch(p); c = s.l2 + s.disc - c; ps_n += c
+                if not s.storm or ps_n < s.ps[0]: continue
+                old = min(ps_gen, fg[1])
+                for n, hot in sorted(((n, h) for h, n in s.win.items() if n >= s.ps[1]), reverse=True)[:6]:
+                    if hot in s.where and s.pin[s.where[hot]] or flip - lost.get(hot, -99) < 8: continue
+                    if not trade(hot, [i for _, i in sorted((s.ld[i], i) for i in range(s.n) if s.pin[i] and s.ld[i] < old)]): break
+                    s.win.pop(hot)
+                ps_n = 0; ps_gen = s.gen
 
 def main():
     a = sys.argv[1:]
@@ -180,6 +204,8 @@ def main():
         if n not in a: return d
         i = a.index(n); v = a[i + 1]; del a[i:i + 2]; return v
     frames = [int(x) for x in opt('--frames', '25').split(',')]; slots = int(opt('--slots', '30')); show = opt('--pages', None)
+    storm, passes = '--storm' in a, int(opt('--passes', '1'))
+    if storm: a.remove('--storm')
     per = '--stages' in a
     if per: a.remove('--stages')
     objs = opt('--objs', None); lay = Layout(a[0], objs); scenes = []
@@ -192,7 +218,7 @@ def main():
         for n in frames:
             tot = [0] * 4; k = 0
             for p, segs in logs:
-                r = Replay(page, at, n, slots)
+                r = Replay(page, at, n, slots); r.storm, r.passes = storm, passes
                 for night, ld, pl in segs:
                     r.load(ld); pages = r.per; x = r.count()
                     if pl is None:
@@ -201,7 +227,7 @@ def main():
                         continue
                     r.play(pl, night); y = r.count()
                     sec = (pl[0][-1] - pl[0][0]) / 1000 if len(pl[0]) else 0
-                    if per: print('  %-14s #%-2d %-5s load %5d / %3d   play %5d / %3d in %4.0f s' % (os.path.basename(p)[:-4], k, 'night' if night else 'day', *x, *y, sec))
+                    if per: print('  %-14s #%-2d %-5s load %5d / %3d   play %5d / %3d in %4.0f s, %d swaps' % (os.path.basename(p)[:-4], k, 'night' if night else 'day', *x, *y, sec, r.swaps))
                     if show and int(show) == k: print('   ', ' '.join('%d:%d' % q for q in pages.most_common(60)))
                     tot = [t + z for t, z in zip(tot, x + y)]; k += 1
             print('  %d frames, %d stages: load %d copies / %d disc, play %d copies / %d disc' % (n, k, *tot))

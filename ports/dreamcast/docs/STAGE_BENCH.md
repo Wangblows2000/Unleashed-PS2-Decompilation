@@ -80,9 +80,6 @@ The candidates were checked in the order the task gave:
   that the stage is entered from the title rather than from the world map, the save profile is the default no-card
   one, and the mission entry (`+0x88`, `+0xC8`) stays in its reset state (`-1`), as on the trial-menu path.
 
-## Results (updated 2026-12-10)
-The 2026-12-08 b19 runs (blocked at InitTLB, `HEAP_ALLOC BAD TEMP`, forwarder fixes) were fixed long ago and are removed.
-Current status (b48, 16 MiB, emulator): DR loads in about 23 s emulated, countdown and the 30 s run execute with 0 faults,
-the HUD appears, gameplay runs at 0.13-0.27 fps (CPU-bound, not playable). Profile and plan: HANDOFF.md (b48),
-docs/ROADMAP_30FPS.md. Per-build numbers come from `tools/gates.sh N` (`build/run_bN/dr_bench.json`, `.txt`). Stage-load sweep:
-7/7 sampled day stages load (`tests/stage/stage_pad.py`).
+## Results
+Per-build emulator numbers come from `tools/gates.sh N` (`build/run_bN/dr_bench.json`, `.txt`). Current numbers and the
+console figures: HANDOFF.md, docs/HW_33MS_PLAN.md, docs/PERF_LEDGER.md. Emulator milliseconds are not console time.
