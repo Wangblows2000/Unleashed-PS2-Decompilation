@@ -1,5 +1,7 @@
 # Direct mesh draw: from the game's draw call to the TA strips (hw-top, 2026-12-23)
 
+*Note 2026-12-24: console estimates written as "x 1.14" below are low; the calibration factor is now x 1.22 (traces of `NOSTATS=1` builds, docs/HW_33MS_PLAN.md).*
+
 What a mesh takes today: the game writes 5-6 packets (material GIF packet, matrices, light, program call, init, mesh ref), the VIF1 chain is walked, codes are parsed
 into VU memory, the program's init runs into VF registers, GS registers become a PVR header, `dc_strip_run` turns VF registers back into rows. The strips themselves are
 already prepared at build time in the layout the loops read ("Native strips", docs/VU1.md): no new vertex data is needed.
@@ -52,11 +54,18 @@ searched anew -1.3 to -1.6 (Dragon Road), before the queue's own code. 2D, effec
 
 So the GS state part alone stays below 1 ms even if perfect; the parts pay only together.
 
+**State of hw-tight (2026-12-25, in hw-c20; not run in the game yet)**
+1. 30 native files at -Os (Makefile), gs_pvr.c with its loops at -O2: pvrtest_adc gives the same lists as at -O2 in all 24 frames. Estimate -1.2 to -1.4 ms.
+2. Rare blocks behind the hot ones for every native function the traces run: `tools/prof/blocklist.sh` after the last merge (docs/BUILD_PERF.md "Rare blocks"), then the function order. Estimate -1.1 / -0.3 ms over hw-pgo2; overlaps with 1.
+3. Next: one trace run of that build (Dragon Road, Egg Base): the replay below again, one `ab.py` pair.
+4. Two passes, not built: chain and GS state of up to 16 meshes first, their strip loops after. Replay of the fr traces (code before dc_strip_plain): I-misses -1.0 / -1.1 ms with that layout, -1.8 / -2.0 with an ideal one. Header, list room and the textures' in-use marks would move into the second pass, the strip constants be kept per mesh. Only if the path of one mesh does not fit the 256 lines by itself.
+5. Closed: hand-made cold splits, the plugin does them block by block; packing small functions without the 32-byte steps, about ten lines of ~450.
+
 **What is left of "VU1 native kernels, glue, clip"** (hw-glue, disc c18r = 4d71268cc, 150 updates each, x 1.14; c18r counts and checks: 0.43 / 0.48 ms of the program lookup are its test hash and are taken off, its other counters not)
 
 | ms an update | Egg Base | CHNn | per update |
 |---|---|---|---|
-| batches through the kernels, near plane and clip code | 0.1 | 1.0 | Egg Base next to none; CHNn 4 skinned batches (55 vertices, near plane or past the range), 10 single quads of d8dd38e2 that are no dc_particle.c packets, 1 rigid batch: ~100 of ~17,000 vertices |
+| batches through the kernels, near plane and clip code | 0.1 | 1.0 | Egg Base next to none; CHNn 4 skinned batches (55 vertices, near plane or past the range), 10 single quads of d8dd38e2 that are no dc_particle.c packets (hw-tight: through dc_quad_draw, `sd_quad`, estimate -0.4 ms there), 1 rigid batch: ~100 of ~17,000 vertices |
 | particle quads (quad_packet, dc_quad_draw) | 0.5 | 0.05 | 39 / 4 quads; through the kernels they cost Egg Base about 2.4 ms (trace rail100) |
 | glue, once a mesh or constant | 3.6 | 3.4 | ~130 meshes, 410-420 constant uploads (put_const 0.6), 98 code lines a mesh; a third (run_room, run_open, bf_flush, fb_end, close) is the room in the list |
 

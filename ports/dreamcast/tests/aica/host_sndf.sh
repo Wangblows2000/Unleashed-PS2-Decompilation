@@ -20,8 +20,12 @@ bld() {   # TREE OUT [irx2c option] [sed on the generated C]
   cc -O1 -w -fno-strict-aliasing -no-pie -fno-pie $d -I$1/src/aica -DSIFCOPY_SRC="\"$2.sif.c\"" $T/host_sndf.c $2.c -Wl,--section-start=.iopimg=0x20000000 -o $2
 }
 bld $A $O/a; bld $B $O/b; bld $B $O/chk --check
-M=('s/{ MB(a) = (u8)v; DLOG(a); }/{ MB(a) = (u8)v; }/' 's/for (u32 k = 0; k < 0x40; k += 4)/for (u32 k = 0x20; k < 0x40; k += 4)/'
-   's/\(s\[1\] = (u8)b;\) iop_dm\[[^;]*;/\1/' 's/k <= (u32)e \/ 28u/k < (u32)e \/ 28u/')
+M=('s/{ MB(a) = (u8)v; DLOG(a); }/{ MB(a) = (u8)v; }/' 's/if (o < 12364u /if (o < 12316u /'
+   's/\(s\[1\] = (u8)b;\) iop_dm\[[^;]*;/\1/' 's/k <= (u32)e \/ 28u/k < (u32)e \/ 28u/'
+   's/if (i < 48u \&\& MB(NOTE(i))) n_note\[i\] = 1;//' 's/|| MB(VOICE(i) + 40)) n_voice\[i\] = 1;/) ;/' 's/^    n_used();$/    ;/'
+   's/ | iop_dm\[(8972u + 44u \* (i)) >> 5\])/)/'
+   's/if (!(\*(u32a \*)(n_flag + g) | \*(u32a \*)(iop_dm + FLAG_G + g))) continue;/if (!*(u32a *)(n_flag + g)) continue;/'
+   's/\*(u32a \*)(n_flag + g) |= \*(u32a \*)(iop_dm + FLAG_G + g);/;/' 's/if (c) iop_dm\[FLAG_G + j\] = 1;//' 's/g <= (8972u + 47u \* 44u) >> 5; g += 4) o |=/g < 0; g += 4) o |=/')
 for m in ${!M[@]}; do bld $B $O/m$m "" "${M[$m]}"; done
 bld $B $O/chkm --check "${M[0]}"; $O/chkm 1000 1 $BANKS 2> /dev/null | grep -q IRX2C-DMISS && echo "check build reports a missing mark" || { echo "check build is blind"; exit 1; }
 r=0
@@ -31,5 +35,5 @@ for s in $SEEDS; do
   if grep -m3 IRX2C- $O/oc; then r=1; elif ! cmp $O/oa $O/oc; then echo "check build differs"; r=1; fi
 done
 for m in ${!M[@]}; do $O/a 4000 1 $BANKS > $O/oa 2> /dev/null; $O/m$m 4000 1 $BANKS > $O/om 2> /dev/null || true
-  if cmp -s $O/oa $O/om; then echo "mutant $m IDENTICAL: test too weak"; r=1; else echo "mutant $m differs as required"; fi; done
+  if cmp -s $O/oa $O/om; then echo "mutant $m IDENTICAL: test too weak: ${M[$m]}"; r=1; else echo "mutant $m differs as required"; fi; done
 [ $r = 0 ] && echo "host_sndf: PASS" || echo "host_sndf: FAIL"; exit $r

@@ -10,7 +10,7 @@ typedef uint32_t u32; typedef uint64_t u64; typedef float f32;
 #define HEAP 0x30000000u
 #define M32(a) (*(volatile u32 *)(uintptr_t)(a))
 extern "C" {
-u32 orig_00520C60(u32, u32), func_00520C60(u32, u32); f32 dc_vu0_vf[32][4], dc_vu0_acc[4]; u32 orig_001788D0(u32, u32); int32_t func_001788D0(u32, u32);
+u32 orig_00520C60(u32, u32), func_00520C60(u32, u32); f32 dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q; u32 orig_001788D0(u32, u32); int32_t func_001788D0(u32, u32);
 static u32 fw(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static void view(u32 o, u32 a1, f32 a, f32 b, f32 c) {
     u32 h = 2166136261u; const u32 k[4] = {(u32)((int32_t)a1 >> 1), fw(a), fw(b), fw(c)};
@@ -41,6 +41,10 @@ u32 func_00688830(u32, u32, u32) { abort(); } u32 func_00688B70(u32, u32, u32) {
 extern "C" {
 /* 0x00392320: its callees recorded; the vectors go in by value */
 #define FA8 f32, f32, f32, f32, f32, f32, f32, f32
+u32 orig_001F9600(u32, u32, u32), func_001F9600(u32, u32, u32), orig_001F9590(u32, u32, u32), func_001F9590(u32, u32, u32), orig_001F9670(u32, u32, f32), func_001F9670(u32, u32, f32);
+void orig_00523180(u32, u32, u32), func_00523180(u32, u32, u32), orig_0058E2B0(u32, u32, u32, f32), func_0058E2B0(u32, u32, u32, f32);
+u32 orig_00517F30(u32, u32), func_00517F30(u32, u32);
+u32 orig_001FA590(u32, u32, u32), func_001FA590(u32, u32, u32), orig_001FA620(u32, u32, u32), func_001FA620(u32, u32, u32);
 u32 orig_00392320(RA, FA8), func_00392320(RA, FA8);
 static u32 qans[2], qs; static void lv(u32 a) { for (int i = 0; i < 4; i++) lo(M32(a + 4 * i)); }
 u32 func_00392A00(u32 o, u32 m) { lo(10); lo(o); for (int i = 0; i < 16; i++) M32(m + 4 * i) = qs * (i + 3) >> 9 | 0x3F000000u; return 0; }
@@ -116,5 +120,38 @@ int main() {
         vb += ll[0] != ll[1] || ll[0] >= 128 || memcmp(ln[0], ln[1], 4 * ll[0]); vh += ll[0] > 60;
     }
     printf("test_hot: quad 200000 checks (%ld with corners), %ld mismatches\n", vh, vb);
-    return bad || pb || wb || qb || vb;
+    long eb = 0;
+    for (int i = 0; i < 1000000; i++) {
+        const u32 A = HEAP + 0xD000, B = HEAP + 0xD100, m = HEAP + 0xD200, D = HEAP + 0xD300; static const u32 at[4] = {D, D, A, B};
+        const u32 d = at[rnd() % 4]; const int k = i % 5; const f32 f = ((int)(rnd() % 20001) - 10000) * 1e-3f; u32 s[3][0x100], r[2];
+        for (int j = 0; j < 0x400; j += 4) M32(A + j) = rnd() % 32 ? fw(((int)(rnd() % 2000001) - 1000000) * 1e-3f) : (rnd() & 1) << 31;
+        memcpy(s[0], (void *)(uintptr_t)A, 0x400);
+        for (int p = 0; p < 2; p++) {
+            memcpy((void *)(uintptr_t)A, s[0], 0x400);
+            r[p] = k == 0 ? (p ? func_001F9600 : orig_001F9600)(d, A, B) : k == 1 ? (p ? func_001F9590 : orig_001F9590)(d, A, B) : k == 2 ? (p ? func_001F9670 : orig_001F9670)(d, A, f)
+                 : k == 3 ? (p ? func_001FA590 : orig_001FA590)(d, m, B) : (p ? func_001FA620 : orig_001FA620)(d, m, B);
+            memcpy(s[1 + p], (void *)(uintptr_t)A, 0x400);
+        }
+        eb += r[0] != r[1] || memcmp(s[1], s[2], 0x400);
+    }
+    printf("test_hot: vectors 1000000 checks, %ld mismatches\n", eb);
+    long gb = 0, nul = 0;
+    for (int i = 0; i < 600000; i++) {
+        const u32 A = HEAP + 0xE000, m = A + 0x100, s = A + 0x200, D = A + 0x300, pt = A + 0x400; const int k = i % 3; u32 q[3][0x180], r[2] = {0, 0};
+        const f32 mg = (rnd() % 1000) * 1e-3f;
+        for (int j = 0; j < 0x600; j += 4) M32(A + j) = rnd() % 32 ? fw(((int)(rnd() % 2000001) - 1000000) * 1e-4f) : (rnd() & 1) << 31;
+        if (rnd() % 16 == 0) for (int j = 0; j < 12; j += 4) M32(A + j) = 0;   /* a null vector / row */
+        M32(s + 0x18) = pt; M32(s + 0x1C) = (int)(rnd() % 24) - 1;
+        memcpy(q[0], (void *)(uintptr_t)A, 0x600);
+        for (int p = 0; p < 2; p++) {
+            memcpy((void *)(uintptr_t)A, q[0], 0x600);
+            if (k == 0) (p ? func_00523180 : orig_00523180)(D, A, m);
+            else if (k == 1) { const u32 d = i & 4 ? D : A; r[p] = (p ? func_00517F30 : orig_00517F30)(d, A); }
+            else (p ? func_0058E2B0 : orig_0058E2B0)(s, m, D, mg);
+            memcpy(q[1 + p], (void *)(uintptr_t)A, 0x600);
+        }
+        nul += k == 1 && !r[0]; gb += r[0] != r[1] || memcmp(q[1], q[2], 0x600);
+    }
+    printf("test_hot: normal matrix, normalize, box 600000 checks (%ld null), %ld mismatches\n", nul, gb);
+    return bad || pb || wb || qb || vb || eb || gb;
 }

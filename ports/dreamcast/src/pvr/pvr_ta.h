@@ -70,12 +70,17 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
  * continues (TA_LIST_CONT): vertices and overflow blocks follow those of the pass before; only the bins, one block per tile
  * and list, are new. They come off the end of set 0's overflow area, pass by pass (ta_pass_begin), so scenes of one pass keep all
  * of it. ta_multi: a tile matrix with TA_PASS_MAX entries a tile. It lies in the last TA_MULTI_ROOM bytes of set 0's vertices: a
- * scene of one pass may fill them, one of several must end below (gs_pvr.c VB_PASS). ta_multi_n: passes it is written for; 0 when a
- * scene may have written over it (gs_pvr.c strm_close). */
+ * scene of one pass may fill them. One of several must end below: gs_pvr.c VB_PASS by its count, and ta_pass_begin puts the TA's own
+ * limit there, so that no vertex can reach the matrix. It is written anew for every such scene (ta_strm_last). */
 #define TA_PASS_MAX 4u
+/* Passes a scene of the game may have. 1: none is continued, a scene that needs more is cut (gs_pvr.c strm_flush). A console stopped in the only
+ * picture of 415 s that had a second pass (disc 1fd5a3342: "L1/0", render never over), and none has confirmed yet that it draws such scenes.
+ * TA_PASS_MAX again once the last row of a bench disc, which always tries 1 to 4 passes (ta_passtest.h), says "PASS2 ok" on a console. */
+#ifndef TA_GAME_PASSES   /* (tests/pvr try both) */
+#define TA_GAME_PASSES 1u
+#endif
 #define TA_MULTI_BYTES (24u * (1u + TA_TILES * TA_PASS_MAX))
 #define TA_MULTI_ROOM ((TA_MULTI_BYTES + 127u) & ~127u)
-extern uint32_t ta_multi_n;
 /* pvr_init's vertex buffer size, so that KOS's halves are as large as the larger of: set 1 and two framebuffers; set 0 */
 #define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 896u + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
     ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 896u + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
@@ -124,12 +129,14 @@ extern uint32_t ta_cnt[TA_NLISTS];                       /* entries of each list
  * the writers that know (headers and clips store nothing; dc_strip.c: its strips' lengths), never too much. */
 extern uint32_t ta_less[TA_NLISTS];
 /* Entries of list l whose writer knows that they are vertices of whole strips with a depth below TA_FAR_Q, as ascending ranges [s, e) (ta_pass.h
- * tz_pass need not read them). Below 1 also after gs_pvr.c rs_z (8 steps of 2^-15). Full: the rest is read. */
+ * tz_pass need not read them), in the translucent list also with an alpha above 0. Below 1 also after gs_pvr.c rs_z (8 steps of 2^-15). Full: the rest is read. */
 #define TA_FAR_MAX 128u
 #define TA_FAR_W 1.002f                                  /* w above it: depth certainly below TA_FAR_Q */
 #define TA_FAR_Q 0.9985f
 extern uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2];
 extern uint32_t ta_farn[TA_NLISTS];
+/* a / b for a + b < 2^24, b > 0: exact in both rounding modes (a quotient below n is at least 1 / b away from it, half a step of the float at n is less), one FDIV instead of __udivsi3 */
+static inline __attribute__((always_inline)) uint32_t ta_udiv(const uint32_t a, const uint32_t b) { return (uint32_t)(int32_t)((float)(int32_t)a / (float)(int32_t)b); }
 /* The n entries before d (where the next one goes; the same chunk as ta_wp, not committed yet) of the list whose ta_less that is. */
 static inline void ta_far_add(uint32_t l, uint32_t s, uint32_t e) {   /* [s, e) of list l, behind its other ranges */
     const uint32_t k = ta_farn[l];
@@ -137,7 +144,8 @@ static inline void ta_far_add(uint32_t l, uint32_t s, uint32_t e) {   /* [s, e) 
     if (k && r[-1] == s) r[-1] = (uint16_t)e;
     else if (k < TA_FAR_MAX) { r[0] = (uint16_t)s; r[1] = (uint16_t)e; ta_farn[l] = k + 1; }
 }
-static inline void ta_far(const uint32_t *less, const uint32_t *d, uint32_t n) {
+static inline void ta_far(const uint32_t *less, const uint32_t *d, uint32_t n, uint32_t a) {   /* a: none is drawn with alpha 0 */
+    if (!a && less == &ta_less[TA_TR]) return;
     const uint32_t l = (uint32_t)(less - ta_less), e = ta_cnt[l] + (uint32_t)((d - ta_wp[l]) >> 3);
     ta_far_add(l, e - n, e);
 }
@@ -159,6 +167,7 @@ extern uint32_t ta_guard_own;                            /* those of a scene tha
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run);
 extern uint32_t ta_opb_draw[TA_NLISTS];                   /* += vertices of those entries in objects on the target (same sample) */
 extern uint32_t ta_opb_i[TA_NLISTS];                      /* entries of list l counted in ta_opb_pool (gs_pvr.c opb_scan); 0 with its chunks */
+void ta_opb_add(int l);
 extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];   /* quarter pointers per tile: sent of the
                                                           * streamed scene / of its pool entries (gs_pvr.c opb_ok) */
 /* Overflow words, the larger of (ta_opb_tile + ta_opb_pool) x k / 256 and ta_opb_tile + ta_opb_pool x kp / 256;
@@ -170,6 +179,7 @@ void ta_strm_begin(void);                                /* after ta_open: more 
 int ta_pass_begin(void);                                 /* the three lists have ended (ta_send_list): the scene goes on with new ones; 0: it cannot, close it */
 void ta_strm_last(void);                                 /* before the last pass's first list end: rendered when its lists are in */
 extern uint32_t ta_pass;                                 /* pass of the open scene, 0 first */
+extern uint32_t ta_strm_vram;                            /* bytes the streamed scene being closed is reckoned to store (hang report) */
 extern int ta_keepz;                                     /* the scene may go on with a further pass after the list being ended: what it writes to the depth buffer counts (ta_pass.h) */
 #ifndef DC_NOSTATS
 extern uint32_t ta_strm_open, ta_strm_est;               /* TA check: the next ta_open is a streamed scene; its estimate */
@@ -227,6 +237,8 @@ typedef struct {
     uint32_t lbytes[TA_NLISTS], scene_peak;  /* last frame: bytes sent per list; most bytes of one scene (vertex buffer) */
 #define TA_STATS_LISTS 1
 } ta_frame_stats_t;
+extern uint32_t ta_fogcol;               /* fog colour of the scene being built */
+void ta_pal(uint32_t unit, const uint32_t *e);   /* 16 palette colours, never while the PVR draws */
 extern ta_frame_stats_t ta_last, ta_cur;
 
 void ta_init(void);

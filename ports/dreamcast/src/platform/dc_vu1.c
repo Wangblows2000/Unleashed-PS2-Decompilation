@@ -962,6 +962,7 @@ static uint8_t sd_tb[DC_VU1_MAXPROG];                  /* 1: the handler is tail
 static uint8_t sd_ms[DC_VU1_MAXPROG];                  /* the handler takes batches of several strips */
 static uint8_t sd_rn[DC_VU1_MAXPROG];                  /* DC_STRIP_*: dc_strip_run runs the program's batches of a native mesh packet */
 extern __typeof__(dc_strip_run) dc_strip_run __attribute__((weak));
+extern __typeof__(dc_strip_plain) dc_strip_plain __attribute__((weak));
 extern __typeof__(dc_skin_run) dc_skin_run __attribute__((weak));
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
@@ -974,6 +975,7 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
                        : dc_sd_progs[k].key == 0x51e3322au ? DC_STRIP_SKIN2 : dc_sd_progs[k].key == 0x3c86d23cu ? DC_STRIP_SKIN1
                        : dc_sd_progs[k].key == 0x9e9caa29u ? DC_STRIP_SKIN2 | DC_STRIP_SKNC : dc_sd_progs[k].key == 0xa653623fu ? DC_STRIP_SKIN1 | DC_STRIP_SKNC
                        : dc_sd_progs[k].key == 0x45490daeu ? DC_STRIP_SKINC2 | DC_STRIP_SKNC : dc_sd_progs[k].key == 0x6d14ad84u ? DC_STRIP_SKINC1 | DC_STRIP_SKNC
+                       : dc_sd_progs[k].key == 0xb434991bu ? DC_STRIP_SKIN1 | DC_STRIP_SKENV : dc_sd_progs[k].key == 0xaab5a9dau ? DC_STRIP_SKIN1 | DC_STRIP_SKENV | DC_STRIP_SKNC
                        : dc_sd_progs[k].key == 0x1a472631u ? DC_STRIP_SKINC2 : dc_sd_progs[k].key == 0xeb12b6d1u ? DC_STRIP_SKINC1
                        : dc_sd_progs[k].key == 0x404d6534u || dc_sd_progs[k].key == 0x641dc91du ? DC_STRIP_SKIN2 | DC_STRIP_ENV
                        : dc_sd_progs[k].key == 0x4428160bu || dc_sd_progs[k].key == 0x44c00b88u ? DC_STRIP_SKIN1 | DC_STRIP_ENV
@@ -1221,7 +1223,36 @@ static inline __attribute__((always_inline)) int sd_run_fp(sd_m_t *const m, cons
 #endif
     return 1;
 }
-#define sd_run(m, cl, wl, st, nu, cnt) sd_run_fp(m, cl, wl, st, nu, cnt, sd_fpscr(), 1)
+/* a single quad of d8dd38e2 as three streams, its program's init noted and its constants unchanged since: dc_quad.c, no init, no kernel */
+static __attribute__((noinline)) int sd_quad(const dc_sd_batch_t *const b) {
+    uint32_t in[56] __attribute__((aligned(8)));
+    const float *const uv = (const float *)b->uv;
+    memcpy(in, b->hdr, 16); memcpy(in + 4, b->tag, 16);
+    for (uint32_t i = 0, *w = in + 8; i < 4; i++, w += 12) {
+        const uint32_t c = b->col[i];
+        memcpy(w, b->pos + 3 * i, 12); w[3] = 0;
+        if (b->fmt & DC_SD_COL_USN) { w[4] = c & 255; w[5] = c >> 8 & 255; w[6] = c >> 16 & 255; w[7] = c >> 24; }
+        else { w[4] = (uint32_t)(int8_t)c; w[5] = (uint32_t)(int8_t)(c >> 8); w[6] = (uint32_t)(int8_t)(c >> 16); w[7] = (uint32_t)((int32_t)c >> 24); }
+        memcpy(w + 8, uv + 2 * i, 8); w[10] = w[11] = 0;
+    }
+    return dc_quad_draw(&dc_vu1, in);
+}
+static __attribute__((noinline)) int sd_run(sd_m_t *const m, const uint32_t cl, const uint32_t wl, const uint32_t st, const uint32_t nu) {
+    const uint32_t fp = sd_fpscr(), s = m->s;
+    if ((dc_vu1_noted == 1) & (uint32_t)(m->b.n == 4) & !dc_vu1_cnew & !(m->b.fmt & ~(uint32_t)DC_SD_COL_USN) & (uint32_t)(fp == (fp | 1u | (1u << 18)))
+        && dc_vu1_progs[s].key == 0xd8dd38e2u && dc_quad_draw) {
+        TAIL_SYNC();
+        if (sd_quad(&m->b)) {
+            dc_vu1.tops = m->b.top; dc_vu1.itop = vif.itops; dc_vu1_cur_prog = (uint16_t)s;
+            vif.dbf ^= 1; vif.tops_cur = (vif.base + (vif.offset & -vif.dbf)) & 0x3FF;
+            vif.cl = cl; vif.wl = wl; vif.fast = 1; vif.st = st;      /* as sd_run_fp after a batch */
+            DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack += nu);
+            dc_vu1_prog_calls[s]++;
+            return 1;
+        }
+    }
+    return sd_run_fp(m, cl, wl, st, nu, 1, fp, 1);
+}
 #ifdef DC_VU1_SDCHK
 static sd_m_t sd_chk_m;                                   /* sd_match_c's result on the batch, and its k (sd_try's check) */
 static uint32_t sd_chk_k;
@@ -1244,7 +1275,7 @@ static __attribute__((noinline)) uint32_t sd_try_miss(const uint32_t *p, const u
         sd_memo_s_fill(p, m, topm, k); sd_sf[m->s] = 1;
         cl = 4; wl = 4; st = 1; nu = 1;
     }
-    return sd_run(m, cl, wl, st, nu, 1) ? k : 0;
+    return sd_run(m, cl, wl, st, nu) ? k : 0;
 }
 #ifdef DC_VU1_SDCHK
 #define SD_CHK_PRE() do { sd_chk_m = *m; sd_chk_k = sd_match_c(p, e, &sd_chk_m, topm); } while (0)
@@ -1268,7 +1299,7 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
         if (__builtin_expect(k != 0, 1)) {
             DC_STAT(sd_pm_n[0]++);
             SD_CHK(k, m);
-            return sd_run(m, 3, 1, 3, 4, 1) ? k : 0;                   /* P: CL / WL 3 / 1, stride 3, UNPACKs 4 */
+            return sd_run(m, 3, 1, 3, 4) ? k : 0;                   /* P: CL / WL 3 / 1, stride 3, UNPACKs 4 */
         }
     }
 miss:
@@ -1285,7 +1316,7 @@ miss:
                 dc_vu1_sdchk[1]++;
         }
 #endif
-        if (ks) return sd_run(m, 4, 4, 1, 1, 1) ? ks : 0;               /* S: CL / WL 4 / 4, stride 1, one UNPACK */
+        if (ks) return sd_run(m, 4, 4, 1, 1) ? ks : 0;               /* S: CL / WL 4 / 4, stride 1, one UNPACK */
     }
     return sd_try_miss(p, e, m, topm);
 }
@@ -1379,7 +1410,7 @@ static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t s
         nm_prog(m);
         if (m->fn && hi <= 1023 && !sd_kc(m->b.top, hi)) {
             dc_sd_bound.t = t; dc_sd_bound.starts = 0;                                     /* (t: a sphere round the whole batch) */
-            r = sd_run(m, 4, 4, 1, 4, 1);
+            r = sd_run(m, 4, 4, 1, 4);
         }
         if (!r) nm_codes(&m->b, x);
         i += n;
@@ -1417,7 +1448,7 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
     for (uint32_t i = 0; i < nb;) {
         sd_m_t m;
         const uint32_t s = nm_prog(&m), top = vif.tops_cur;
-        if (ask & (uint32_t)(m.fn != 0) && ((sd_rn[s] & ~(uint32_t)DC_STRIP_SKNC) == plain || (!color && nm_two(s, one))) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
+        if (ask & (uint32_t)(m.fn != 0) && ((sd_rn[s] & ~(uint32_t)(DC_STRIP_SKNC | DC_STRIP_SKENV)) == plain || (!color && nm_two(s, one))) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
             const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
             uint32_t c = 0;
             if ((dc_vu1_tail != 0) & !sd_tb[s]) tail_run();
@@ -1532,7 +1563,9 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
         if (rn && (rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam && tb[0] == vif.tops_cur) {
             dc_vu1_cur_prog = (uint16_t)s;
-            if ((c = dc_strip_run(&dc_vu1, rn, h, t, nb, &p, tb))) {
+            if ((dc_vu1_ta_sopen == 0) & ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC))) c = dc_strip_plain(&dc_vu1, rn, h, &p, tb);
+            if (c < nb) { const uint32_t tc[2] = { tb[c & 1], tb[~c & 1] }; c += dc_strip_run(&dc_vu1, rn, h, t + c, nb - c, &p, tc); }
+            if (c) {
                 dc_vu1.itop = vif.itops;
                 vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
                 vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;     /* as sd_run_fp after a batch */
@@ -1552,6 +1585,30 @@ void dc_nnmesh_report(void) {
            (unsigned long)s->batches, (unsigned long)s->split, (unsigned long)s->codes, (unsigned long)dc_sd_try_calls);
 }
 #endif
+/* The matrix at 508-511 was written.  Its floats are the SH-4's: an overflow or 0 x infinity in the game's code leaves an infinity or a NaN, which the EE and the VU do not have.  A sphere
+ * test with a NaN is false, so the strips would be taken as inside and NaN positions sent to the TA.  Such a matrix is replaced by one with every vertex behind the eye (0 0 0 -1):
+ * its mesh does not show, whichever path draws it.  Once a matrix, by the sum of its squares; the game's values are below 1e12 */
+static inline __attribute__((always_inline)) void mvp_check(dc_vq_t *const m) {
+    float s = 0.0f;
+#ifdef __sh__
+    const float *p = m->f;
+    for (int i = 0; i < 4; i++) {
+        register float x __asm__("fr0"), y __asm__("fr1"), z __asm__("fr2"), w __asm__("fr3");
+        __asm__("fmov.s @%4+,%0\n\tfmov.s @%4+,%1\n\tfmov.s @%4+,%2\n\tfmov.s @%4+,%3\n\tfipr fv0,fv0" : "=&f"(x), "=&f"(y), "=&f"(z), "=&f"(w), "+&r"(p) : "m"(*(const float (*)[16])m->f));
+        s += w;
+    }
+#else
+    for (int i = 0; i < 16; i++) s += m->f[i] * m->f[i];
+#endif
+    union { float f; uint32_t u; } b = { s };
+    if (__builtin_expect(b.u < 0x7149F2CAu, 1)) return;           /* 1e30, on the bits: also a NaN, of either sign, is above */
+    memset(m, 0, 64);
+    m[3].f[3] = -1.0f;
+#ifndef DC_NOSTATS
+    static uint32_t bad;
+    if (++bad <= 4 || (bad & 1023) == 0) printf("VU1-GUARD matrix not finite, mesh dropped #%lu\n", (unsigned long)bad);
+#endif
+}
 /* n quadwords to VU memory from addr, inside it: unpack_fast's V4-32 with STCYCL n/n; written, and the constants' generation, only when a
  * value changed (the game sends a mesh its light, fog and matrix again for every material); what a noted init read is kept (nu) */
 static __attribute__((noinline)) void put_const(const uint32_t addr, const uint32_t *s, uint32_t n) {   /* one copy: two callers a mesh */
@@ -1559,6 +1616,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     uint32_t x = 0, k = n;
     DC_STAT(dc_vu1_stats.unpack++);
     do {
+        __builtin_prefetch(s + 8);                                /* (the packet's next line: it is read here for the first time) */
         const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
         x |= ((d->u[0] ^ a) | (d->u[1] ^ b)) | ((d->u[2] ^ c) | (d->u[3] ^ f));
         s += 4; d++;
@@ -1568,6 +1626,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     x = addr + n - 1;
 #define HIT(lo, hi) ((uint32_t)(x - (lo) < n + ((hi) - (lo))))
     const uint32_t g = HIT(218, 221) | HIT(496, 503) | HIT(506, 511) | HIT(730, 731) | HIT(1008, 1023);
+    const uint32_t m508 = HIT(508, 511);
     dc_vq_t *o = NULL;
     if ((dc_vu1_noted != 0) & g) {
         if (nu.n + n > NOTE_UNDO) note_run();
@@ -1581,6 +1640,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
         d->u[0] = a; d->u[1] = b; d->u[2] = c; d->u[3] = f;
         s += 4; d++;
     } while (--n);
+    if (m508) mvp_check(&dc_vu1.mem[508]);
     dc_vu1_kgen += g; dc_vu1_cnew |= g;
 }
 #if DC_VU1_NATIVE

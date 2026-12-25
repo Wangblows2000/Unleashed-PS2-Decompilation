@@ -63,6 +63,16 @@ uint32_t func_0052A450(uint32_t, uint32_t, float, float, float, float, float, fl
 #define N980   0x0089C980u
 #define TAB64  0x00768C88u   /* u64 [2]: the 0x4E entry values */
 
+/* The lines read later in a material's set-up, asked for early. The material: colours 0x00-0x2F, words 0x3C-0x48 and the texture block at 0x50
+ * (0x5242A0 / 0x52AAC0, dc_nntex.c); then the texture's entry (80 bytes: registers at 0x10, flags at 0x4C). */
+#define NM_PREF(a) __builtin_prefetch((const void *)(uintptr_t)(a))
+static inline __attribute__((always_inline)) void nm_ahead(uint32_t m) { NM_PREF(m + 0x40); NM_PREF(m); NM_PREF(m + 0x20); NM_PREF(m + 0x60); }
+static inline __attribute__((always_inline)) void nm_tex_ahead(uint32_t m) {
+    const uint32_t tab = NM_W(0x00873CC8u), t = tab ? NM_W(tab + 4) : 0;
+    if (!t) return;
+    const uint32_t e = t + *(volatile uint16_t *)(uintptr_t)(m + 0x56) * 80u;
+    NM_PREF(e + 0x10); NM_PREF(e + 0x4C);
+}
 /* func_00538270 (packet, index, reg, value): the index word is bumped before (the caller's delay slot) */
 static inline __attribute__((always_inline)) void nm_pk(uint32_t reg, uint32_t lo, uint32_t hi) {
     const uint32_t i = NM_W(G_I), p = NM_W(G_P);
@@ -109,6 +119,7 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
         s3 = 0x008728C0u; s0 = 1;
     } else { s3 = NM_W(s4 + 0x1C); s0 = NM_W(s4 + 0x38); }
     s2 = NM_W(s3 + 4);
+    nm_ahead(s2);
     {   const uint32_t v1 = NM_W(s2 + 0x40);
         s1 = NM_W(s3);
         if (v1 & 0x10) return 0;
@@ -153,6 +164,7 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
             }
         }
     }
+    if (s1 & 0x400) nm_tex_ahead(s2);
     func_0052C090();
     func_00523BC0();
     if (s1 & 0x400) {
@@ -232,11 +244,14 @@ uint32_t __wrap_func_005246B0(NM_ARGS) {
     uint32_t b[8] __attribute__((aligned(16)));   /* the original's sp+0x50 */
     (void)a1; (void)a2; (void)a3; (void)t0; (void)t1; (void)t2; (void)t3;
     NM_W(G_I) = 0; NM_W(G_P) = PKT2;
-    const uint32_t bl = NM_W(a0 + 0x1C), m = NM_W(bl + 4), fl = NM_W(bl), m40 = NM_W(m + 0x40);
+    const uint32_t bl = NM_W(a0 + 0x1C), m = NM_W(bl + 4);
+    nm_ahead(m);
+    const uint32_t fl = NM_W(bl), m40 = NM_W(m + 0x40);
     if (m40 & 0x10) return 0;
     if (m40 & 8) NM_W(N914) = 1;
     const uint32_t forced = NM_W(a0 + 0x38) | (m40 & 0x40000000u);
     if (!forced && NM_W(a0) == NM_W(a0 + 4)) return 1;
+    if (!(fl & 0x800)) nm_tex_ahead(m);
     if (NM_W(m + 0x44) & 0x40) NM_W(0x0089C920u) = 1;
     if (m40 & 1) NM_W(0x0089C8F0u) = 1;
     if (m40 & 0x1000000u) NM_W(0x0089C91Cu) = 1;

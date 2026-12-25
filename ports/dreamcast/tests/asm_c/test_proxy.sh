@@ -12,7 +12,8 @@ FNS="005DAE10 005DAD30 005D9080 005DA130 005D95D0 005D97D0 005D9420 005838C0 005
  0060A860 006090A0 00609120 006091A0 00609290 005484A0 005483E0 00549170 00549080 00549380 005495C0 005496A0 005491B0
  005497C0 00686360 00611EC0 00587280 00587470 001F3360 001F3260 001F32E0 001F30B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060D270 0060D610 0060D930
  0060C890 0060CB60 0060CDF0 0060CA10 0060CCC0
- 001FAF80 001FBF60 001EFD40 005EE5C0 005EE930 005EE440 0060D030 005D9570 005D99C0 005D8460 005A9130 0060F360"
+ 001FAF80 001FBF60 001EFD40 005EE5C0 005EE930 005EE440 0060D030 005D9570 005D99C0 005D8460 005A9130 0060F360
+ 001F2890 001F1180 0016F6D0 001F9670 001F11E0 001F12D0 000DB420 005F37A0 00587E00 00592BF0 00592350 00630DD0 00630BB0 00631CE0 00630FE0 0062F5E0 0059FF00 0059F660 001F9760 00517FD0 005A87D0"
 : > $T/proxy_fns.h
 # the pair hash of func_005838C0 passes 64-bit keys (tools/argmask.py columns 5 and 6)
 printf '%s\n' 'func_005495C0 2 0 0 a1' 'func_005496A0 8 8 0 a1,a2' 'func_00686360 2 0 0 a0,a1 w' > $T/masks.txt; export MIPS2C_MASKS=$PWD/$T/masks.txt; case $T in /*) export MIPS2C_MASKS=$T/masks.txt;; esac
@@ -27,10 +28,12 @@ for a in $FNS; do
 done
 $CXX -I$T -c -o $T/h.o tests/asm_c/test_proxy.cpp
 $CXX -o $T/ref $T/h.o $T/m_*.o
-W=""; for f in $(grep -oE "PX_ANY\(func_\w+\)" src/platform/dc_proxy.c | grep -oE "func_\w+") func_005DA130 func_005DAE10 func_005DAD30 \
-  func_006093C0 func_0060A860 func_00611EC0 func_00587280 func_001EF830 func_001FF1D0 func_001F3260 func_0060C890 func_0060CB60; do W="$W -Wl,--wrap=$f"; done
+W=""; for f in $(grep -oE "PX_(ANY|EDIT)\(func_\w+\)" src/platform/dc_proxy.c | grep -oE "func_\w+") func_005DA130 func_005DAE10 func_005DAD30 \
+  func_006093C0 func_0060A860 func_00611EC0 func_00587280 func_001EF830 func_001FF1D0 func_001F3260 func_001F2890 func_00630FE0 func_0062F5E0 func_0060C890 func_0060CB60; do W="$W -Wl,--wrap=$f"; done
 $CXX -x c -ffunction-sections -fdata-sections -c -o $T/gf.o src/platform/dc_gamefast.c
-new() { $CXX -x c -c -o $1.o $2 && $CXX -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all $W -o $1 $T/h.o $T/m_*.o $1.o $T/gf.o; }
+# the native tree walks stand in for the translated ones, like the rest, through --wrap
+mkdir $T/w; for f in 00630FE0 0062F5E0; do $CXX "-DRMEMO_LOCK()=" "-DRMEMO_UNLOCK()=" -Dfunc_$f=__wrap_func_$f -c -o $T/w/$f.o src/game/asm_c/mopp_*_$f.cpp; done
+new() { $CXX -x c -c -o $1.o $2 && $CXX -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all $W -o $1 $T/h.o $T/m_*.o $T/w/*.o $1.o ${3:-$T/gf.o}; }
 new $T/nat src/platform/dc_proxy.c
 $T/ref ../../orig/SLUS_218.46 $N $ST > $T/ref.txt
 $T/nat ../../orig/SLUS_218.46 $N $ST > $T/nat.txt
@@ -43,10 +46,10 @@ sed -e 's/^static uint32_t px_set;.*/&\nunsigned long px_c[4]; __attribute__((de
 new $T/cov $T/cov.c
 $T/cov ../../orig/SLUS_218.46 $N $ST 2> $T/cov.txt > /dev/null; echo "test_proxy: $(tail -1 $T/cov.txt)"
 awk '/^short/ { exit !($2 > 1000 && $4 > 100 && $6 > 20 && $8 > 100) }' $T/cov.txt || { echo "test_proxy: a way is not tested"; exit 1; }
-neg() {   # neg NAME SED-EXPR
-  sed "$2" src/platform/dc_proxy.c > $T/mut.c
-  if cmp -s $T/mut.c src/platform/dc_proxy.c; then echo "test_proxy: control ($1) changes nothing"; exit 1; fi
-  new $T/mut $T/mut.c
+neg() {   # neg NAME SED-EXPR [FILE]
+  f=${3:-dc_proxy}; sed "$2" src/platform/$f.c > $T/mut.c
+  if cmp -s $T/mut.c src/platform/$f.c; then echo "test_proxy: control ($1) changes nothing"; exit 1; fi
+  if [ $f = dc_proxy ]; then new $T/mut $T/mut.c; else $CXX -x c -ffunction-sections -fdata-sections -c -o $T/gfm.o $T/mut.c; new $T/mut src/platform/dc_proxy.c $T/gfm.o; fi
   rc=0; timeout 1200 $T/mut ../../orig/SLUS_218.46 $N $ST > $T/mut.txt 2>/dev/null || rc=$?
   if [ $rc = 124 ]; then echo "test_proxy: control ($1) ran out of time: nothing shown"; exit 1; fi
   if [ $rc = 0 ] && cmp -s $T/ref.txt $T/mut.txt; then echo "test_proxy: negative control passed: the test cannot see a wrong $1"; exit 1; fi
@@ -71,3 +74,5 @@ neg "other access" 's/{ if (dc_px_on) dc_px_flush(); return __real_/{ return __r
 neg "layer set between move and cast" 's/^PX_ANY(func_001FAF80) PX_ANY(func_001FBF60) PX_ANY(func_001EFD40)$/#define PX_THRU(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { return __real_##f(GF_PASS); }\nPX_THRU(func_001FAF80) PX_THRU(func_001FBF60) PX_THRU(func_001EFD40)/'
 neg "layer set by func_001EFD40 alone" 's/^PX_ANY(func_001FAF80) PX_ANY(func_001FBF60) PX_ANY(func_001EFD40)$/#define PX_THRU(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { return __real_##f(GF_PASS); }\nPX_ANY(func_001FAF80) PX_ANY(func_001FBF60) PX_THRU(func_001EFD40)/'
 neg "world gone under the noted moves" 's/^    if (S32(ph) != PX_VT .*$//'
+neg "marks kept over an added or removed handle" 's/{ dc_sw_key = 0; if (dc_px_on)/{ if (dc_px_on)/'
+neg "marks kept over a moved handle" 's/^    dc_sw_key = 0;   .*$//' dc_gamefast

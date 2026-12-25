@@ -1,6 +1,7 @@
 # Original functions returning float in f0 (tools/audit/ret_abi.py, docs/ABI_AUDIT.md section 11): an original
 # caller reads f0 after the call (f, also through `jal X .. jr ra` / `j X` pass-through) or every return block
 # leaves an unconsumed f0 (bf); no caller reads v0. mips2c defines these with an f32 return. Format: func_ADDR evidence
+# va: f0 is written on every path to every return and not used there (tools/audit/flow_audit.py, section 45); no direct caller, reached by vtable or pointer
 func_000D7830 f
 func_000D7870 bf
 func_000D7910 f
@@ -100,6 +101,7 @@ func_00213010 bf,f
 func_00213300 bf,f
 func_002181F0 f
 func_00218290 f
+func_0021DA10 va
 func_00226930 f
 func_00227320 f
 func_00227A70 bf
@@ -152,20 +154,27 @@ func_002A3970 f
 func_002A3B90 f
 func_002A3DA0 f
 func_002A4060 f
+func_002AC900 va
 func_002AF300 bf,f
 func_002AF8B0 bf
 func_002B2A60 f
 func_002B8070 f
+func_002BEA70 va
+func_002BFAB0 va
 func_002C3330 f
 func_002C33B0 f
 func_002F60D0 f
 func_002FCD70 f
 func_003003E0 f
 func_003091D0 bf
+func_0030B140 va
 func_00317400 f
 func_00317410 f
 func_00317420 f
+func_0031B6A0 va
+func_0031DB20 va
 func_00322830 f
+func_003228E0 va
 func_0032D2B0 f
 func_00332630 f
 func_00332640 f
@@ -240,6 +249,7 @@ func_004AB690 bf,f
 func_004AB6A0 f
 func_004AC400 bf,f
 func_004AC740 bf,f
+func_004ADC20 va
 func_004C4070 f
 func_004C40A0 f
 func_004CE800 f
@@ -270,10 +280,12 @@ func_005970F0 bf
 func_005984C0 bf
 func_0059ABF0 bf,f
 func_0059FE90 bf
+func_005A31F0 va
 func_005A7EC0 bf
 func_005A8880 bf
 func_005B0858 f
 func_005BD0C0 bf
+func_005BD0D0 va
 func_005BD0F0 bf
 func_005C4000 f
 func_005D79C0 f

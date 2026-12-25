@@ -69,13 +69,16 @@ build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GS
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
 # native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
-build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_drawsub.o build/obj/platform/dc_matobj.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_particle.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee   # flags of the translated units
 build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_hkachunk.o build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_island.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_cast.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
@@ -93,6 +96,11 @@ SHZ_CFLAGS = -isystem third_party/sh4zam/include -DNDEBUG
 build/obj/platform/dc_memfast.o: KOS_CFLAGS += $(SHZ_CFLAGS) -fno-builtin -fno-tree-loop-distribute-patterns
 build/obj/platform/dc_ee_math.o build/obj/platform/dc_strip.o: KOS_CFLAGS += $(SHZ_CFLAGS)
 build/obj/platform/dc_quad.o: KOS_CFLAGS += -Os -Isrc/pvr   # as dc_strip.o: 2.2 KB, not 2.7
+# code that runs once a mesh, draw or packet: its size decides, not its instructions (docs/SH4_PERF.md "Size of the native code"); gs_pvr.c keeps its loops at -O2 (#pragma GCC optimize)
+build/obj/pvr/gs_pvr.o build/obj/pvr/dc_gfx_policy.o build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_ps2hw.o build/obj/platform/dc_gamefast.o build/obj/platform/dc_meshcull.o \
+build/obj/platform/dc_nncull.o build/obj/platform/dc_drawsub.o build/obj/platform/dc_nntex.o build/obj/platform/dc_csddraw.o build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -Os
+# the kernel, sound, file and heap services: no loop of weight in them (36 KB less code, 0.15 ms of I-misses)
+build/obj/platform/dc_ps2k_thread.o build/obj/platform/dc_ps2k_intc.o build/obj/platform/dc_mips_rt.o build/obj/platform/dc_sprintf.o build/obj/platform/cri_adxlock_dc.o build/obj/platform/cri_adxf_dc.o build/obj/platform/dc_rna.o build/obj/platform/dc_rpc_mc.o build/obj/platform/dc_rpc_pad.o build/obj/platform/dc_cridtr.o build/obj/mem/dc_heapshadow.o build/obj/mem/dc_csdmemo.o build/obj/mem/dc_pvrmem.o build/obj/mem/dc_heaprel.o build/obj/aica/iop_env.o build/obj/aica/cri_adxt_dc.o build/obj/aica/aica_ast.o build/obj/dma/dc_dma.o: KOS_CFLAGS += -Os
 build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
 build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
 # Blocks no traced frame ran go behind the others of their function (src/mem/blocks.txt, tools/gccplugin/blkpack.cc,
@@ -107,7 +115,7 @@ build/obj/%.o: src/%.c build/config.stamp build/blkpack.so src/mem/blocks.txt
 	kos-cc $(KOS_CFLAGS) $(BLKPACK) -MMD -c $< -o $@
 build/obj/platform/dc_bench.o: KOS_CFLAGS += -Ibuild/bench
 build/obj/platform/dc_bench.o: build/bench/bench_tab.h
-build/bench/bench_tab.h: tools/bench/gen_bench.py tools/input/run_script.py tests/stage/stage_pad.py tests/input/game/common/boot_to_title.pad tests/input/bench/play.pad build/config.stamp
+build/bench/bench_tab.h: tools/bench/gen_bench.py tools/input/run_script.py tests/stage/stage_pad.py tests/input/game/common/boot_to_title.pad tests/input/bench/play.pad tests/input/bench/route06.pad build/config.stamp
 	python3 tools/bench/gen_bench.py $@ '$(BENCH_STAGES)'
 build/obj/prof/dc_prof.o: KOS_CFLAGS += -O2 -DDC_PROF_AUTO $(if $(PROF_HZ),-DDC_PROF_HZ=$(PROF_HZ)) $(if $(PROF_PERIOD),-DDC_PROF_PERIOD=$(PROF_PERIOD)) $(if $(PROF_FRAMES),-DDC_PROF_FRAMES=$(PROF_FRAMES))
 
@@ -158,7 +166,6 @@ GAME_WRAPS += func_0040E680 CPadInfo_SqDispatch0031C860   # cutscene skip on Sta
 GAME_WRAPS += func_0066E500   # scePadRead: tells the pad server what the game has seen (button latch): src/platform/dc_padread.c, dc_padlatch.h
 GAME_WRAPS += func_001F5A30 SquirrelObject_CompileScript   # script object left unwritten by a failed script: null object (func_001F5920 is a link-script alias): src/platform/dc_sqresult.c
 GAME_WRAPS += func_00500E10   # the game's vblank wait, unchanged: timed for Auto frame skip (src/pvr/dc_gfx_policy.c)
-GAME_WRAPS += func_00534AB0 func_00535080   # texture upload packet written: no longer known by its address: src/platform/dc_uplpk.c
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
 # stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
@@ -187,6 +194,8 @@ GAME_WRAPS += func_00285930 func_002859A0 RbTree_InsertNode_U32KeyScenePtr2 func
 # (tree, name pointer) with the name bytes verified, the decomp's RCPtr calls in order; trees and tables in the CSD
 # arena are memoised too (src/mem/dc_csdmemo.c)
 GAME_WRAPS += CsdmProject_GetSceneByKey func_002843D0
+# the HUD's questions to a scene by name (hidden, motion, stop, colour) without a counted pointer each: dc_csdmemo.c
+GAME_WRAPS += func_002173B0 func_00217440 func_002178B0 func_002191E0
 # KOS heap full -> spill arenas carved from the ANON pool (src/mem/dc_kosspill.c; dc_psmem.c reserve 256 KiB smaller)
 GAME_WRAPS += malloc free calloc realloc memalign
 # KOS mm_sbrk prints on every refused increment: the same refusal, silent and counted (i24, src/mem/dc_kosspill.c)
@@ -211,6 +220,9 @@ GAME_WRAPS += func_00167170
 # 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
 # scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
 GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
+# the game's matrix object wrappers over them: built in place, not in a frame and copied (src/platform/dc_matobj.c, host test th-matobj)
+GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
+GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0
 # effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, model draw 0x101120, particle update 0x1054A0
 GAME_WRAPS += func_00101890 func_00101120 func_001054A0
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
@@ -218,11 +230,14 @@ GAME_WRAPS += func_00101890 func_00101120 func_001054A0
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
 # the cast draw below the walk 0x28C0A0 (src/platform/dc_csddraw.c, host test th-csddraw): texlist state, batch change, quads
 GAME_WRAPS += func_0028C2D0 func_0028C400 func_0028CA20 func_00525760
-GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60
+GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60 func_00280F70
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
 # ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078,
 # DTX exchange 0x6B8F98
 GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8F98
+# CRI server ticks only when they have work (src/platform/dc_critick.c, host test th-critick): vblank waker 0x6A61B8,
+# main-side server wake 0x6A6310
+GAME_WRAPS += func_006A61B8 func_006A6310
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30 func_005246B0
@@ -231,11 +246,17 @@ GAME_WRAPS += func_005242A0 func_0052AAC0
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
 # 0x543FF0 (stack-allocator blocks, pose / weight clears, reference-pose fill inline)
 GAME_WRAPS += func_00543FF0
+# Havok pose passes around it (src/platform/dc_hkpose.c, host test th-hkpose): control step; bone transforms
+GAME_WRAPS += func_00543E90 func_00542890
+GAME_WRAPS += func_00545270 func_0054D6C0 func_0025E800 func_0025E3F0 func_002602E0
+GAME_WRAPS += func_005432C0 func_0054D3C0 func_005436F0
+GAME_WRAPS += func_00260250 func_005447E0
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
 GAME_WRAPS += pvr_begin_queued_render   # renders to a texture without the TV flicker filter: src/pvr/pvr_ta.c
-GAME_WRAPS += genwait_wait mutex_unlock
+GAME_WRAPS += __dreamcast_get_ticks   # KOS uptime clock: one read of the timer where KOS makes two (src/platform/dc_kosfast.c)
+GAME_WRAPS += genwait_wait genwait_wake_one mutex_unlock
 # func_00504520's payload cache copies GS-payload bytes; a native PVN1 leaf is longer: src/pvr/gs_pvr.c sizes the copy
 # to the leaf (docs/PVR.md "Payload cache"; without it baked / PAL4 leaves upload heap bytes: title screen garbage)
 GAME_WRAPS += func_005041B0
@@ -247,6 +268,9 @@ GAME_WRAPS += func_006AE8C8 func_006AE668 func_006AB8B8 func_006AB278 func_006AB
 GAME_WRAPS += func_006B1360 func_006B13D0 func_006B16B8 func_006B0F48 func_006B17A0 func_006B1E90 func_006B2CD0 func_006B2E70
 # ADXT_Finish AIXP_Finish (the last Finish destroys objects without the wrapped Destroy: native slots released first)
 GAME_WRAPS += func_006A4168 func_006B09C0
+# libm kernels, sinf, tanf, rand (src/platform/dc_libmfast.c, host test tests/asm_c/test_libmfast.sh)
+GAME_WRAPS += func_00679C78 func_00679308 func_00679D70 func_0067B2A0 func_0067B358 func_00680488
+GAME_WRAPS += func_00698D90   # the EE takes over the sound driver's status block: src/aica/sndf.c (ticks left out, iop_env.c)
 # native exact replacements of hot small game functions (src/platform/dc_gamefast.c, host test th-gamefast):
 # 0x1FF820 bitset<128>x2 map comparator (with its per-bit test 0x1FF940), 0x28A8B0 CSD vertex colour tint
 GAME_WRAPS += func_001FF820 func_0028A8B0 func_0028A380
@@ -289,36 +313,46 @@ GAME_WRAPS += func_00537B60
 # 0x525A30 GS point / sprite packet build (bin2asm unit)
 GAME_WRAPS += func_00525A30
 # 0x363200 CIdPostOffice switch-box update (decomp, helpers inlined); 0x1F9760 vec3 copy (decomp: movmem call)
-GAME_WRAPS += func_00363200 func_001F9760
+GAME_WRAPS += func_00363200 func_001F9760 func_00363030
 # GSK closest feature (src/platform/dc_gskfeat.c, host test tests/asm_c/test_gskfeat.sh)
-GAME_WRAPS += func_0061EFE0
+GAME_WRAPS += func_0061EFE0 func_0061E250 func_00634760 func_0059E4D0
+# linear cast and other small physics natives (src/platform/dc_cast.c, host test tests/asm_c/test_cast.sh)
+GAME_WRAPS += func_005826C0
+GAME_WRAPS += func_0054A410 func_0054A4D0 func_0059AF10 func_00595A50
+GAME_WRAPS += func_00631CE0 func_00592350
+GAME_WRAPS += func_005D97D0 func_005DAAB0
+GAME_WRAPS += func_0054F760 func_0054F7E0 func_001F9C50 func_0054EDA0 func_0059E640 func_001EFF10
+# drivers of the physics step (src/platform/dc_island.c, host test tests/asm_c/test_cast.sh)
+GAME_WRAPS += func_005DE980 func_005DDC30
+GAME_WRAPS += func_00636540 func_005838C0 func_00583840 func_00583770 func_00592E30 func_00592A40 func_005999E0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
-GAME_WRAPS += func_00611EC0
+GAME_WRAPS += func_00611EC0 func_00587470 func_005F37A0
+# 0x1F2890 the game's closest-hit ray: misses proven from one box around the player's rays
+GAME_WRAPS += func_001F2890
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
-# 0x630FE0 hkpMoppAabbVirtualMachine tree walk (bin2asm unit; byte-code switch, query copy-on-write, hit array push)
-GAME_WRAPS += func_00630FE0
-# 0x62F5E0 hkpMoppLongRayVirtualMachine tree walk (bin2asm unit; byte-code switch, ray clipping, recursion, leaf casts)
-GAME_WRAPS += func_0062F5E0
 # 0x5F3840 TtSimulate per-element buffer maximum; 0x5CABB0 batch entity AABB update (bin2asm units, MW -O0 Havok)
 GAME_WRAPS += func_005F3840 func_005CABB0
-# 0x5D46C0 rigid-motion integration (bin2asm unit, MW -O0 Havok; leaves 0x54CCD0 / 0x54F7E0 / 0x54F760 / 0x54F8E0 inlined)
-GAME_WRAPS += func_005D46C0
 # 0x636AB0 broadphase update of an entity batch (bin2asm unit, MW -O0 Havok; timer entries up to the mfc0 trap)
 GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
 # scale, sphere and box against the view volume, per-node cull word; seven leaves inlined
 GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0
+# course / scenery model draw: displayer to object draw, empty passes left at once (src/platform/dc_chipdraw.c, host test th-chipdraw)
+GAME_WRAPS += func_00113570 func_00113790 func_00113A20 func_000D9580
 # GS / VIF packet builder leaves of every draw set-up (src/platform/dc_gspacket.c, host test th-gspacket): open / close,
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
 GAME_WRAPS += func_00536110 func_00537210 func_00537220 func_00536980
+# the callers that only add constants to those, and the kick of a rigid mesh (0x523060 / 0x52CF60)
+GAME_WRAPS += func_00536960 func_00536390 func_005363A0 func_005363C0 func_005363D0 func_00536410 func_00536420 func_00536460 func_00536940
+GAME_WRAPS += func_00536CE0 func_00536A60 func_00537EA0 func_005371F0 func_00523B80 func_00527CE0 func_00523060 func_0052CF60 func_00523300 func_0052BAA0
 # 0x540010 / 0x53FE40 wavelet animation sampling with decoded blocks kept between updates (src/platform/dc_hkachunk.c,
 # host test th-hkachunk)
 GAME_WRAPS += func_00540010 func_0053FE40
-GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_0052C660 func_00532A40 func_00532F30 func_00533680 func_00533220   # dc_meshcull.c: NN rigid mesh-set loops with their cull (docs/VU1.md "Mesh-set cull")
+GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_0052C660 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_00533680 func_00533220   # dc_meshcull.c: NN rigid mesh-set loops with their cull (docs/VU1.md "Mesh-set cull")
 GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
@@ -495,7 +529,7 @@ test_mmi: tools/test_mmi.py tools/mips2c.py
 # Host test bundle (docs/TESTING.md): the host-side regression tests that need no emulator (translator rules, VU0/MMI,
 # VU1 runtime, SE bank, ADXF/inflate, VMU fs, M1V decoder, heap release, zram codec, EE scheduler, COLD.BIN pages).
 # Minutes, no game build (reads the converted assets and ~/Desktop/game). tools/gates.sh runs `make -k test-host`.
-TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-csd-node
+TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-sh4kern th-csd-node
 test-host: $(TEST_HOST)
 th-vu1rt:
 	$(MAKE) -f tests/vu1/Makefile build-vu1/vu1_rt
@@ -552,11 +586,12 @@ test-host: th-rnafull
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
 test-host: th-gamecut
-# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin)
+# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin), code frames filled by 4 KiB parts
 th-vram:
 	sh tests/mem/pvrmem_host.sh
 	sh tests/mem/l2span_host.sh
 	sh tests/mem/l2policy_host.sh
+	sh tests/mem/parts_host.sh
 	sh tests/mem/rapass_host.sh
 	sh tests/mem/fileorder_host.sh
 test-host: th-vram
@@ -568,6 +603,10 @@ test-host: th-sprintf
 th-gamefast-gc:
 	sh tests/asm_c/test_gamefast_gc.sh
 test-host: th-gamefast-gc
+# libm kernels, sinf, tanf, rand (src/platform/dc_libmfast.c) == the translated originals
+th-libmfast:
+	sh tests/asm_c/test_libmfast.sh
+test-host: th-libmfast
 # draw submission native exact replacements (src/platform/dc_drawsub.c) == the translated originals (bin2asm + mips2c;
 # the VU0 helpers from their matched decomp asm)
 th-drawsub:
@@ -583,10 +622,16 @@ test-host: th-quad
 th-nncull:
 	sh tests/asm_c/test_nncull.sh
 test-host: th-nncull
+# chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
+th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
+test-host: th-chipdraw
 # GS / VIF packet builder native exact replacements (src/platform/dc_gspacket.c) == the translated originals
 th-gspacket:
 	sh tests/asm_c/test_gspacket.sh
 test-host: th-gspacket
+# the matrix object wrappers (src/platform/dc_matobj.c) == the translated originals
+th-matobj: ; sh tests/asm_c/test_matobj.sh
+test-host: th-matobj
 # CSD native exact replacements (src/platform/dc_csdfast.c) == the translated originals (bin2asm + mips2c, game masks)
 th-csdfast:
 	sh tests/asm_c/test_csdfast.sh
@@ -603,6 +648,10 @@ test-host: th-ps2mem
 th-cridtr:
 	sh tests/asm_c/test_cridtr.sh
 test-host: th-cridtr
+# CRI server ticks only when they have work (src/platform/dc_critick.c): sessions and states, tick always == skip
+th-critick:
+	sh tests/asm_c/test_critick.sh
+test-host: th-critick
 # NN material setup native exact replacement (src/platform/dc_nnmat.c) == the translated original
 th-nnmat:
 	sh tests/asm_c/test_nnmat.sh
@@ -613,6 +662,39 @@ test-host: th-nntex
 # decoded wavelet blocks kept between updates (src/platform/dc_hkachunk.c): sampled tracks == the original without a cache
 th-hkachunk: ; sh tests/asm_c/test_hkachunk.sh
 test-host: th-hkachunk
+# Havok's constraint solver 0x5B3F70 (src/game/asm_c/hk_solver_005B3F70.cpp) == the translated original with its VU0 micro program
+th-hksolver: ; sh tests/asm_c/test_hksolver.sh
+
+# capsule against triangle and capsule 0x6331D0 / 0x566950 / 0x632E60 / 0x564CC0 (src/game/asm_c/capsule_*.cpp) == the translated originals
+th-capsule: ; sh tests/asm_c/test_capsule.sh
+test-host: th-hksolver
+# the solver's contact rows 0x5AFA40 (src/game/asm_c/hk_contact_005AFA40.cpp) == the translated original with its VU0 micro program
+th-hkcontact: ; sh tests/asm_c/test_hkcontact.sh
+test-host: th-hkcontact
+# Havok's contact dispatch 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650 (src/game/asm_c/hk_*.cpp) == the translated originals, callees logged
+th-hkagents: ; sh tests/asm_c/test_hkagents.sh
+test-host: th-hkagents
+# Havok penetration depth 0061BD00 (src/game/asm_c/hk_depth_0061BD00.cpp) == the translated original with its helpers
+th-hkdepth: ; sh tests/asm_c/test_hkdepth.sh
+test-host: th-hkdepth
+# bounding tree (MOPP) walks 00630FE0 (box), 0062F5E0 (ray) (src/game/asm_c/mopp_*.cpp) == the translated originals
+th-mopp: ; sh tests/asm_c/test_mopp.sh
+test-host: th-mopp
+# Havok box bounds 00594AF0, box-box set-up 005F4700, island walk 006372C0 (src/game/asm_c/hk_box*.cpp, hk_island_*.cpp) == the originals
+th-hkbox: ; sh tests/asm_c/test_hkbox.sh
+test-host: th-hkbox
+# Havok hull step 0061AB00, support vertex 0061A8C0 (src/game/asm_c) == the originals
+th-hkepa: ; sh tests/asm_c/test_hkepa.sh
+test-host: th-hkepa
+# Havok step of rigid motions 005D46C0, 005D66B0 (src/game/asm_c/hk_motion_*.cpp) == the originals
+th-hkmotion: ; sh tests/asm_c/test_hkmotion.sh
+test-host: th-hkmotion
+# Havok contact manifold 0061C050, 006209F0, 00601490, 00615610 (src/game/asm_c/hk_{hullpair,gskpoint,manifold}_*.cpp) == the originals
+th-hkmanifold: ; sh tests/asm_c/test_hkmanifold.sh
+test-host: th-hkmanifold
+# Havok's result pass after the solver 005B71C8 (src/game/asm_c/hk_export_005B71C8.cpp) == the translated original
+th-hkexport: ; sh tests/asm_c/test_hkexport.sh
+test-host: th-hkexport
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist
@@ -631,9 +713,15 @@ test-host: th-bits
 th-hkasample:
 	sh tests/asm_c/test_hkasample.sh
 test-host: th-hkasample
+# Havok pose passes (src/platform/dc_hkpose.c) == the translated originals
+th-hkpose: ; sh tests/asm_c/test_hkpose.sh
+test-host: th-hkpose
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-meshcull:
 	sh tests/asm_c/test_meshcull.sh
+# assembly kernels (dc_xfpoint.h, dc_drawsub.c, dc_meshcull.c) on a small SH-4 interpreter, no emulator
+th-sh4kern:
+	sh tests/sh4/kern.sh
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
 # BENCH=1 disc: ms per update averaging (src/platform/dc_bench_stat.h) on made-up update times
@@ -644,7 +732,7 @@ test-host: th-bench
 th-easybuild:
 	python3 tests/easybuild/test_easybuild.py
 test-host: th-easybuild
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node th-ps2mem th-bench
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-sh4kern th-easybuild th-csd-node th-ps2mem th-bench
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate

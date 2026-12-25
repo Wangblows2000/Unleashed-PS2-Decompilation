@@ -39,11 +39,11 @@ IMP(timrman_4); IMP(timrman_6); IMP(timrman_20); IMP(timrman_22); IMP(timrman_23
 IMP(libsd_4); IMP(libsd_5); IMP(libsd_6); IMP(libsd_7); IMP(libsd_8); IMP(libsd_9); IMP(libsd_11);
 IMP(libsd_17); IMP(libsd_19); IMP(libsd_23);
 
-/* Store log of the driver's status block and channel table (irx2c.py STATUS): iop_dm[g] != 0 = something was stored in
+/* Store log of the driver's status block, channel table and voice records (irx2c.py STATUS): iop_dm[g] != 0 = something was stored in
  * bytes [32 g, 32 g + 32) from the block's start since the group was last visited. Set after the store, by the translated
  * stores and by iop_mark() for the platform's writes into IOP memory; cleared before the group is read. */
 #define IOP_DM_S 0x3080u               /* status block bytes (the first IOP_DM_S / 32 groups) */
-#define IOP_DM_N 1216u
+#define IOP_DM_N 1312u
 extern u8 iop_dm[];
 void iop_mark(const void *p, u32 n);
 
@@ -54,4 +54,7 @@ extern const u32 sndfi_dm_lo;          /* module address of the status block */
 u32 sndfi_call(u32 addr, u32 a0, u32 a1, u32 a2, u32 a3, u32 sp);
 void sndfi_relocate(void);
 u32 sndfi_entry(void);
+int sndfi_idle(u32 ask[2]);            /* after a tick: 1 = the next ones do nothing while the voices ask[core] sound */
+int sndfi_skip(u32 k);                 /* k such ticks left out; 1 = the status block would have been sent */
+const void *sndfi_batch0(const void *send);   /* an SFSV call without requests: its reply, or NULL (make the call) */
 #endif

@@ -132,7 +132,7 @@ static int skip_owner(uint32_t disp, int *hi) {
 extern void *mips_resolve(uint32_t);
 typedef uint32_t (*disp_fn)(DC_GFX_ARGS);
 #define DISP_CALL(fn, x, y) (fn)(x, y, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)
-static inline disp_fn disp_resolve(uint32_t a) { void *f = a ? dc_rmemo_get(a) : 0; return (disp_fn)(f ? f : mips_resolve(a)); }
+static inline disp_fn disp_resolve(uint32_t a) { return (disp_fn)((int32_t)(a << 1 | a) < 0 ? (void *)(uintptr_t)a : mips_resolve(a)); }
 static inline uint32_t disp_base(uint32_t d) {
     const uint32_t own = rd32(d + 0x28);
     if (!own || (*(volatile uint16_t *)(uintptr_t)(own + 4) & 0x11)) return 0;
@@ -256,6 +256,8 @@ uint32_t __wrap_func_000D2E10(uint32_t a0) {
     *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = 0;
     if (rd32(a0 + 4) & 1) return 0;
     for (; n; n = rd32(n + 0x10)) {
+        const uint32_t nx = rd32(n + 0x10);
+        __builtin_prefetch((const void *)(uintptr_t)nx); __builtin_prefetch((const void *)(uintptr_t)(nx + 0x20));
         if (rd32(n + 4) & 1) continue;
         const uint32_t k = rd32(n + 8);
         *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = k != last ? 0 : rd32(D_LIST_RUN) + 1;

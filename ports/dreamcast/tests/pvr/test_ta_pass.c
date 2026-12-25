@@ -43,7 +43,7 @@ static void tz_both(int l, const ta_seg_t *seg, int nseg, int keep) {
     for (uint32_t i = lo & ~127u, s = i; i < hi; i++) {
         const uint32_t *p = base + 8 * i; const float *q = (const float *)p;
         if (p[0] >> 29 != 7) { s = i + 1; continue; }
-        if (!(q[3] < 0.9985f)) { while (i < hi && !(base[8 * i] >> 28 & 1) && base[8 * i + 8] >> 29 == 7) i++; s = i + 1; continue; }
+        if (!(q[3] < 0.9985f) || (l == TA_TR && !(p[6] >> 24))) { while (i < hi && !(base[8 * i] >> 28 & 1) && base[8 * i + 8] >> 29 == 7) i++; s = i + 1; continue; }
         if (!(p[0] >> 28 & 1)) continue;
         if (rand() % 64) { if (k && ta_farr[l][k - 1][1] == s && rand() % 16) ta_farr[l][k - 1][1] = (uint16_t)(i + 1); else if (k < TA_FAR_MAX && i < 65535) { ta_farr[l][k][0] = (uint16_t)s; ta_farr[l][k++][1] = (uint16_t)(i + 1); } }
         s = i + 1;

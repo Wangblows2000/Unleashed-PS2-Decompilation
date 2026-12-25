@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""src/mem/blocks.txt for the native C files without a new trace: what ran in an older trace, carried over by source line.
+
+usage (port root, env.sh sourced; tools/prof/blocklist.sh does it all): blklines.py OLD_COMMIT|SOURCES.tgz OLD.elf PREFIX [PREFIX...] [--tmp DIR] [--share 0.25] [--only FILE,FILE] [--check]
+OLD.elf + PREFIX.trc: a cache simulator trace (docs/SH4_PERF.md) of a build of OLD_COMMIT.  Each src/*.c whose functions run in it is compiled as
+OLD_COMMIT had it, with its flags of then: same sizes as in OLD.elf, so an address of the trace is a line and column of the source.  The present file is compiled with
+the block list open (blkpack.cc), and each of its blocks gets the share of the calls that ran its lines (the median of its instructions; new lines count
+as run).  The lines of those functions in blocks.txt are replaced; game functions keep theirs.  Two sets of objects are linked by themselves, order as GCC
+made it and packed, for blkcheck.py: DIR/open.elf, DIR/new.elf.  --check: the present sources are OLD_COMMIT's; prints how well the lines repeat the trace.
+OLD_COMMIT's objects stay in DIR/o for the next run (another commit or elf: another DIR).
+Only the layout depends on all this: a wrong guess costs time, never correctness."""
+import argparse, bisect, collections, difflib, os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import blocks
+PORT = blocks.PORT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
+ap = argparse.ArgumentParser(usage=__doc__); ap.add_argument('old'); ap.add_argument('elf'); ap.add_argument('runs', nargs='+'); ap.add_argument('--tmp', default='/dev/shm/blklines')
+ap.add_argument('--share', type=float, default=0.25); ap.add_argument('--only', default=''); ap.add_argument('--check', action='store_true'); ap.add_argument('--jobs', type=int, default=2)
+o = ap.parse_args(); T = o.tmp; os.makedirs(T, exist_ok=True)
+
+
+def run(c, **k): return subprocess.run(c, shell=isinstance(c, str), capture_output=True, text=True, **k)
+
+
+def calls():
+    """trace -> {old function: (entries, {offset: calls that ran the instruction there})}; statics of one name by address"""
+    F = blocks.functions(o.elf); A = [f[0] for f in F]; ent = collections.Counter(); ran = collections.Counter()
+    for r in o.runs:
+        t = np.fromfile(r + '.trc', np.uint32); t = t[:len(t) & ~1].reshape(-1, 2).tolist(); u = set(map(tuple, t)); lead = collections.defaultdict(set); own = {}
+        for a, n in u:
+            i = bisect.bisect_right(A, a) - 1
+            if i < 0 or a >= A[i] + F[i][1]: continue
+            own[a, n] = i; lead[i].add(a); lead[i].add(a + n)
+        cut = {}
+        for (a, n), i in own.items():
+            L = lead[i] if isinstance(lead[i], list) else lead.__setitem__(i, sorted(lead[i])) or lead[i]
+            k = bisect.bisect_left(L, a); p = []
+            while k < len(L) and L[k] < a + n: p.append((L[k], L[k + 1] if k + 1 < len(L) else a + n)); k += 1
+            cut[a, n] = i, p
+        inv = collections.Counter(); last = {}; cnt = collections.Counter()
+        for a, n in t:
+            c = cut.get((a, n))
+            if c is None: continue
+            i, p = c
+            if a == A[i]: inv[i] += 1
+            for q in p:
+                if last.get(q[0]) != inv[i]: last[q[0]] = inv[i]; cnt[i, q] += 1
+        for i, c in inv.items(): ent[i] += c
+        for (i, (x, y)), c in cnt.items():
+            for z in range(x, y, 2): ran[i, z - A[i]] += c
+    out = collections.defaultdict(list)
+    for i, c in ent.items(): out[F[i][2]].append((F[i][1], c, {}))
+    at = {i: out[F[i][2]][[j for j in ent if F[j][2] == F[i][2]].index(i)] for i in ent}
+    for (i, z), c in ran.items():
+        if i in at: at[i][2][z] = c
+    return out
+
+
+def linetab(elf):
+    """sorted [(address, file, line, column)] from .debug_line"""
+    r = []; files = []; a = ln = 0; col = 0; f = 1; v5 = False
+    for l in run(['sh-elf-objdump', '--dwarf=rawline', elf]).stdout.splitlines():
+        l = l.strip()
+        m = re.match(r'(\d+)\t(\d+)\t(?:\(indirect line string, offset: 0x[0-9a-f]+\): )?(\S+)$', l) or re.match(r'(\d+)\t(\d+)\t.*?(\S+)$', l)
+        if m: files.append((int(m[1]), m[3])); continue
+        if l.startswith('The File Name Table'): files = []; continue
+        m = re.match(r'\[0x[0-9a-f]+\]\s+(.*)', l)
+        if not m: continue
+        l = m[1]
+        def put(): r.append((a, dict(files).get(f, '?'), ln, col))
+        if l.startswith('Extended opcode'):
+            if 'End of Sequence' in l: r.append((a, None, 0, 0)); a = 0; ln = 1; col = 0; f = 1
+            else:
+                m = re.search(r'set Address to 0x([0-9a-f]+)', l)
+                if m: a = int(m[1], 16)
+        elif l.startswith('Special opcode'):
+            m = re.search(r'to 0x([0-9a-f]+).*Line by -?\d+ to (\d+)', l); a = int(m[1], 16); ln = int(m[2]); put()
+        elif l.startswith('Copy'): put()
+        elif l.startswith('Advance Line'): ln = int(re.search(r'to (\d+)', l)[1])
+        elif l.startswith('Advance PC') or l.startswith('Advance') and 'to 0x' in l: a = int(re.search(r'to 0x([0-9a-f]+)', l)[1], 16)
+        elif l.startswith('Set File Name'): f = int(re.search(r'entry (\d+)', l)[1])
+        elif l.startswith('Set column'): col = int(re.search(r'to (\d+)', l)[1])
+    e = collections.OrderedDict()
+    for x in sorted(r, key=lambda x: (x[0], x[1] is not None)): e[x[0]] = x      # of several at one address the last
+    return list(e.values())
+
+
+def commands(tree):
+    """{src/FILE.c: compile command without output}, from the tree's Makefile"""
+    c = sorted(f for d in os.listdir(tree + '/src') if os.path.isdir(tree + '/src/' + d) for f in [d + '/' + x for x in os.listdir(tree + '/src/' + d) if x.endswith('.c')])
+    r = run(['make', '-n', '-k', '-B', 'NOSTATS=1'] + ['build/obj/%s.o' % f[:-2] for f in c], cwd=tree).stdout; k = {}
+    for l in r.splitlines():
+        m = re.match(r'(kos-cc .*) -c (src/\S+\.c) ', l)
+        if m: k[m[2]] = re.sub(r' -MMD| -fplugin\S*', '', m[1])
+    return k
+
+
+def compile_all(tree, cmd, files, d, extra='', keep=False):
+    os.makedirs(d, exist_ok=True)
+    def one(f):
+        if keep and os.path.exists('%s/%s.o' % (d, f[4:-2].replace('/', '_'))): return None
+        x = run('%s -w -g %s -c %s -o %s/%s.o' % (cmd[f], extra, f, d, f[4:-2].replace('/', '_')), cwd=tree, env=dict(os.environ, TMPDIR=T))
+        return None if not x.returncode else f + ': ' + x.stderr.strip().split('\n')[0]
+    with ThreadPoolExecutor(o.jobs) as p: bad = [x for x in p.map(one, files) if x]
+    for b in bad: print('blklines:', b)
+    return {f for f in files if not any(b.startswith(f + ':') for b in bad)}
+
+
+def link(d, files, out, stubs=False):
+    """stubs: every symbol from outside is a function of its own, 256 bytes from the next (blkcheck.py tells one callee from another)"""
+    ob = ['%s/%s.o' % (d, f[4:-2].replace('/', '_')) for f in files]
+    if stubs:
+        have = set(); want = set()
+        for l in run(['sh-elf-nm'] + ob).stdout.splitlines():
+            p = l.split()
+            if len(p) == 3 and p[1] not in 'Uw': have.add(p[2])
+            elif len(p) == 2 and p[0] in 'Uw': want.add(p[1])
+        open(d + '/stubs.s', 'w').write('\t.text\n' + ''.join('\t.balign 256\n\t.global %s\n\t.type %s, @function\n%s:\trts\n\tnop\n\t.size %s, 4\n' % (n, n, n, n) for n in sorted(want - have)))
+        x = run(['sh-elf-as', '-little', '-o', d + '/stubs.o', d + '/stubs.s'])
+        if x.returncode: sys.exit('blklines: ' + x.stderr[-600:])
+        ob.append(d + '/stubs.o')
+    if os.path.exists(out): os.remove(out)
+    x = run(['sh-elf-ld', '-EL', '--unresolved-symbols=ignore-all', '--allow-multiple-definition', '-e', '0', '-Ttext', '0x8c100000', '-o', out] + ob)
+    if not os.path.exists(out): sys.exit('blklines: ' + x.stderr[-600:])
+
+
+def near(tab):
+    A = [x[0] for x in tab]
+    def at(a):
+        i = bisect.bisect_right(A, a) - 1
+        return tab[i][1:] if i >= 0 and tab[i][1] else None
+    return at
+
+
+def main():
+    ran = calls(); old = T + '/oldsrc'; os.makedirs(old, exist_ok=True)
+    if not os.path.exists(old + '/Makefile'):
+        if os.path.isfile(o.old): subprocess.run(['tar', '-xzf', os.path.abspath(o.old), '-C', old], check=True)
+        else:
+            dirs = [d for d in ('src/platform', 'src/pvr', 'src/mem', 'src/aica', 'src/dma', 'src/prof', 'src/vmu', 'src/gametext', 'src/game/include', 'third_party/sh4zam', 'Makefile') if run(['git', 'cat-file', '-e', o.old + ':./' + d], cwd=PORT).returncode == 0]
+            subprocess.run('git archive %s %s src/*.h | tar -x -C %s' % (o.old, ' '.join(dirs), old), shell=True, check=True, cwd=PORT)
+    co, cn = commands(old), commands(PORT); text = {}
+    names = {n.lstrip('_') for n in ran}
+    def uses(t, f):
+        s = open(t + '/' + f, errors='replace').read(); text[t, f] = s
+        w = set(re.findall(r'[A-Za-z_]\w*', s)); return sum(1 for n in names if n.split('.')[0] in w)
+    only = set(o.only.split(',')) - {''}
+    fo = [f for f in co if (not only or os.path.basename(f) in only) and uses(old, f) >= 1]; fn = [f for f in cn if (not only or os.path.basename(f) in only)]
+    print('blklines: %d old files' % len(fo), flush=True); fo = sorted(compile_all(old, co, fo, T + '/o', keep=True))
+    # keys: (file, line, column) with the outer function, and without
+    C = {}; E = {}; seen = set(); size = [0, 0]
+    for f in fo:
+        e = T + '/one.elf'; link(T + '/o', [f], e); at = near(linetab(e))
+        for a, z, n in blocks.functions(e):
+            c = [x for x in ran.get(n, []) if x[0] == z]
+            if n in ran and not c: size[1] += 1; continue
+            if not c: c = [(z, 0, {})]
+            else: size[0] += 1
+            for x in range(0, z, 2):
+                k = at(a + x)
+                if not k: continue
+                v = c[0][2].get(x, 0); fl = os.path.basename(k[0])
+                for q in ((n.split('.')[0], fl, k[1], k[2]), (n.split('.')[0], fl, k[1]), (fl, k[1], k[2]), (fl, k[1])): C[q] = max(C.get(q, 0), v)
+            if c[0][1]: E[n.split('.')[0]] = max(E.get(n.split('.')[0], 0), c[0][1]); seen.add(f)
+        os.remove(e)
+    print('blklines: %d functions of the trace at their old size, %d not' % tuple(size), flush=True)
+    # present files: those with old ones that ran, or that share a function name with them
+    fn = sorted(f for f in fn if f in seen or (f not in co and uses(PORT, f) >= 2))
+    lst = T + '/open.txt'
+    # line numbers now -> then, per file name
+    back = {}
+    for d in ('src/platform', 'src/pvr', 'src/mem', 'src/aica', 'src/dma', 'src'):
+        if not os.path.isdir(PORT + '/' + d): continue
+        for b in os.listdir(PORT + '/' + d):
+            if b.endswith(('.c', '.h')) and os.path.isfile(PORT + '/' + d + '/' + b) and os.path.isfile(old + '/' + d + '/' + b):
+                x = open(old + '/' + d + '/' + b, errors='replace').read().split('\n'); y = open(PORT + '/' + d + '/' + b, errors='replace').read().split('\n')
+                if x == y: continue
+                m = {}
+                for i, j, n in difflib.SequenceMatcher(None, x, y, autojunk=False).get_matching_blocks() if len(x) * len(y) < 6e7 else (): m.update((j + q + 1, i + q + 1) for q in range(n))
+                back[b] = m
+    pl = PORT + '/build/blkpack.so'
+    if not (os.path.exists(pl) and os.path.getsize(pl)): pl = T + '/blkpack.so'; subprocess.run('g++ -shared -fPIC -fno-rtti -O2 -I$(sh-elf-g++ -print-file-name=plugin)/include -I$HOME/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$HOME/src/gmpdev/root/usr/include -o %s %s/tools/gccplugin/blkpack.cc' % (pl, PORT), shell=True, check=True)
+    # every name of a present object is open: a first compile gives them
+    ok = compile_all(PORT, cn, fn, T + '/n', '-g0'); fn = [f for f in fn if f in ok]; N = set()
+    for f in fn: N.update(p[2] for p in (l.split() for l in run(['sh-elf-nm', '%s/n/%s.o' % (T, f[4:-2].replace('/', '_'))]).stdout.splitlines()) if len(p) == 3 and p[1] in 'tTwW')
+    N = sorted({re.sub(r'\.(part|constprop|isra|cold)\..*', '', n) for n in N} | N)
+    open(lst, 'w').write('\n'.join('%s 0 0 0' % n for n in N) + '\n')
+    plug = ' -fplugin=%s -fplugin-arg-blkpack-list=' % pl
+    compile_all(PORT, cn, fn, T + '/n', plug + lst); link(T + '/n', fn, T + '/open.elf', True)
+    print('blklines: %d present files' % len(fn), flush=True)
+    tab = linetab(T + '/open.elf'); at = near(tab); fs = {a: z for a, z, _ in blocks.functions(T + '/open.elf')}; lines = []; stat = collections.Counter(); err = collections.Counter()
+    for fnc, crc, n, name, bl in blocks.records(T + '/open.elf'):
+        if fnc not in fs: continue
+        base = name.split('.')[0]; ends = [x for x, _ in bl[1:]] + [fs[fnc]]; v = []
+        for (x, b), y in zip(bl, ends):
+            w = []
+            for a in range(fnc + x, fnc + y, 2):
+                k = at(a)
+                if not k: continue
+                fl = os.path.basename(k[0]); m = back.get(fl); l = k[1] if m is None else m.get(k[1])
+                if l is None: w.append(None); continue
+                for q in ((base, fl, l, k[2]), (base, fl, l), (fl, l, k[2]), (fl, l)):
+                    if q in C: w.append(C[q]); break
+                else: w.append(None)
+            v.append(w)
+        known = [c for w in v for c in w if c is not None]
+        e = E.get(base) or max(known or [0])
+        if not e or e < 4: continue
+        m1 = m2 = 0; prev = 1.0; sh = []
+        for (x, b), w in zip(bl, v):
+            k = sorted(c for c in w if c is not None); s = prev if not w else 1.0 if len(k) * 2 < len(w) else k[len(k) // 2] / e
+            prev = s; sh.append(s)
+            if b >= n: continue
+            if s > 0: m1 |= 1 << b
+            if 0 < s < o.share: m2 |= 1 << b
+        if o.check:
+            c = [q for q in ran.get(name, []) if q[0] == fs[fnc]]
+            if c and c[0][1] >= 4:
+                for (x, b), y, s in zip(bl, ends, sh):
+                    t = max([c[0][2].get(q, 0) for q in range(x, y, 2)] or [0]) / c[0][1]; cl = lambda z: 'never' if not z else 'few' if z < o.share else 'often'
+                    err[cl(t) + ' -> ' + cl(s)] += y - x
+        stat['functions'] += 1; stat['bytes'] += fs[fnc]; stat['often'] += sum(y - x for (x, b), y, s in zip(bl, ends, sh) if s >= o.share); stat['few'] += sum(y - x for (x, b), y, s in zip(bl, ends, sh) if 0 < s < o.share)
+        lines.append('%s %d %08x %x' % (name, n, crc, m1) + (' %x' % m2 if m2 else ''))
+    print('blklines:', dict(stat))
+    if o.check: print('blklines: bytes, trace -> by lines:', dict(err))
+    p = PORT + '/src/mem/blocks.txt'; have = [l.rstrip('\n') for l in open(p) if l[0] != '#']; mine = set(N)
+    keep = [l for l in have if l.split()[0] not in mine]; new = sorted(set(keep) | set(lines))
+    print('blklines: %d lines of native functions replaced by %d, %d others stay' % (len(have) - len(keep), len(set(lines)), len(keep)))
+    out = T + '/blocks.txt'; open(out, 'w').write(blocks.HEAD + '\n'.join(new) + '\n')
+    compile_all(PORT, cn, fn, T + '/p', plug + out); link(T + '/p', fn, T + '/new.elf', True)
+    print('blklines: list in %s; now: blkcheck.py %s/new.elf %s/open.elf %s' % (out, T, T, out))
+
+
+if __name__ == '__main__': main()

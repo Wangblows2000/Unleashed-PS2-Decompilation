@@ -29,7 +29,8 @@ static void pvr_mem_free(pvr_ptr_t p) {
 static uint32_t unit_last[64], used_by[64];
 static struct { uint64_t id; uint32_t csa, ncol; int valid; uint16_t ge1, ge80; } pb[64];
 static uint8_t pbm[4096];
-static void pvr_set_pal_entry(unsigned i, uint32_t v) { (void)v; CHECK(used_by[i / 16] <= drawn, "palette unit %u written, frame %u of %u not drawn", i / 16, used_by[i / 16], frame_no); }
+static uint32_t pal_calls;
+static void ta_pal(uint32_t u, const uint32_t *e) { (void)e; pal_calls++; CHECK(used_by[u] <= drawn, "palette unit %u written, frame %u of %u not drawn", u, used_by[u], frame_no); }
 static int pal_new(uint64_t id, unsigned ncol) {
     static const struct { uint32_t fmt; } C_ = { 256 }, *C = &C_; static const uint32_t cd[256]; const uint32_t csa = 0; const int nunit = ncol == 256 ? 16 : 1; const unsigned ms = (unsigned)id & 4095;
     const uint32_t r = retired();

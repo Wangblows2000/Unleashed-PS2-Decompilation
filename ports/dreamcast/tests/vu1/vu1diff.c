@@ -23,6 +23,7 @@
 #include "vu1bench.h"
 #include "dc_vumem.h"
 #include <stddef.h>
+__attribute__((weak)) volatile uint32_t dc_vu1_ta_sopen;   /* defined in dc_vu1_native.c, which this link may leave out */
 
 /* dc_vu1.c VU0 section externs (unused here) */
 const dc_vu1_prog_t dc_vu0_progs[1];
