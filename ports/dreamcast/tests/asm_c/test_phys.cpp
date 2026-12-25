@@ -25,6 +25,7 @@ static u32 v38(u32 b, u32 n, u32 o, u32) { lg[nl++] = b; for (int k = 0; k < 4; 
 static u32 v2c(u32 b, u32, u32, u32) { lg[nl++] = b; return ans; }
 void *mips_resolve(u32 a) { return a == 0x3C ? (void *)v3c : a == 0x38 ? (void *)v38 : a == 0x2C ? (void *)v2c : 0; }
 void *mips_resolve_w(u32 a, u32, u32, u32) { return mips_resolve(a); }
+void *dc_ic_miss(void *, u32 a) { return mips_resolve(a); }
 u32 func_0062F5E0(u32 q, u32 o, u32 pc, u32 r, u32 c) {   /* the walk, recorded: arguments and what they point to */
     lg[nl++] = q; lg[nl++] = pc; lg[nl++] = c;
     for (int i = 0; i < 8; i++) lg[nl++] = M32(o + 4 * i);
