@@ -1742,6 +1742,11 @@ nor dual issue.
 - Not covered: F_GEN batches and library-guess batches (gm = 2) keep the C w pass; so do GIF-packet batches (the pass
   would write VU memory before the decision).
 
+### DMA walker: the state asked where it changes (hw-onepath2, 2026-12-25; exact)
+`dma_chain1` took about 75 instructions for a ref tag before its consumer. "Nothing owed" is asked after the consumers that can leave something (a DIRECT longer than its packet, `vif_stream`, `tag1_slow`), VU1 set up
+once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run`; -Os, 0x32C bytes in a slot of 0x3A0. `tests/dma/walk_eq.c` on corpus, dr_n3 and dr_nc: 63 lines identical to ab2626a68's walker
+(no upload calls and no native mesh packets in it).
+
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
   dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
