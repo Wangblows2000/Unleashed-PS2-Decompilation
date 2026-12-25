@@ -422,3 +422,21 @@ uint32_t __wrap_func_00260250(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
 #undef HP_NAME
     return HP_W(HP_W(a0 + 0x80) + 4 * (uint32_t)i);
 }
+
+/* func_005447E0 (hkaAnimatedSkeleton::getDeltaReferenceFrame: this a0, out a1, dt f12): only controls with a weight count,
+ * one or two of 169: the original gets a list of those (it reads +0x10 array, +0x14 count, +0x20 threshold of a0) */
+uint32_t __real_func_005447E0(HP_ARGS);
+uint32_t __wrap_func_005447E0(HP_ARGS) {
+    uint32_t few[16], me[9];
+    const uint32_t *p = (const uint32_t *)(uintptr_t)HP_W(a0 + 0x10);
+    const int32_t n = (int32_t)HP_W(a0 + 0x14);
+    int32_t k = 0;
+    for (int32_t i = 0; i < n; i++) {
+        if (i + 2 < n) HP_PREF(p[i + 2]);
+        if (HP_F(p[i] + 0xC) <= 0.0f) continue;
+        if (k == 16) return __real_func_005447E0(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        few[k++] = p[i];
+    }
+    me[4] = (uint32_t)(uintptr_t)few; me[5] = (uint32_t)k; me[8] = HP_W(a0 + 0x20);
+    return __real_func_005447E0((uint32_t)(uintptr_t)me, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
