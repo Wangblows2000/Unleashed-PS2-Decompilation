@@ -52,6 +52,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | d9e209365 | hw-solver 3d75233ae: Havok contact dispatch native, five functions (read by ac11) | -0.5 PTR, -0.3 EUC after GO (estimate) | 5F4B60 compiled only; SH-4 run, game, controls. A crash at PTR / EUC after GO: take this out first |
 | 3e7bba635 | hw-sys3 ceafbc2c9: list_ready, short way for the usual call (read by ac11) | -0.1 to -0.2 (estimate) | the list writing has no host test; link, any disc, ms |
 | b4efde381 | hw-prep4 d2d78889b: chip draw pass native (read by ac11) | -0.2 to -0.4 (estimate) | controls, game, ms; host 60,000 calls 0 different |
+| acd1e1a51 | hw-prep4 e427e5e51 + 87cae3667: matrix and light matrix kept over the mesh sets of a node (read by ac11) | -0.1 to -0.4 (estimate) | 87cae3667 not in the comparison run; a scene with posed models of rigid and skinned parts (light, position) |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
