@@ -84,6 +84,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 26f6ce8b7 | hw-hud2 afa714598: GetSceneByKey compares names by words (read by ac11) | -0.08 (estimate) | link, game, ms |
 | da708f1a8 | hw-onepath2 1d5609116: a 2D quad under its own GIF tag straight to quad_run (read by ac11) | -0.1 to -0.15 (estimate) | compiled only |
 | d358baac3 | hw-onepath2 e360edbec: object pointer estimate from a quarter of the samples (read by ac11) | -0.3 to -0.5, console only (estimate) | console; Flycast runs the old scan; full tests/pvr/ta_pack.sh in the morning; TA overflow on the console: this one |
+| a25397bd7 | hw-tight 1ad99c2d9 .. 0b44196a0: 12 native files at -Os, rare blocks in three classes, single d8dd38e2 quad through dc_quad_draw (read by ac11) | -1.2 DR / EGB, night 0x3C -0.4; blocks -1 to -1.5 with the new list (estimate) | link, game, ms; bit equality of 11 files at -Os; blocks.txt must be made again |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
