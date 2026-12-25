@@ -861,11 +861,12 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   the vertex-buffer space whose lack caused the split. Several passes ("Several passes in one scene") avoid the
   split where the pool or the list order is the cause; every pass still has to fit the vertex buffer.
 - TV flicker filter (hw-spike, 2026-12-24): on an interlaced cable KOS sets the vertical scaler to 0x401 (`pvr_init`), a 3-line filter on
-  everything the PVR writes, a render to a texture included, so a capture lost sharpness once more with every background copy. Renders to a
-  texture now run with 0x400, the screen with KOS's value; written in the PVR interrupt right before a render starts and only when it changes
-  (`pvr_ta.c __wrap_pvr_begin_queued_render`). VGA has 0x400 already: nothing is written. `pvrtest_strm` case 35 (1-pixel lines and checker, cut
+  everything the PVR writes, a render to a texture included, so a capture lost sharpness once more with every background copy. All
+  renders now run with 0x400 (`pvr_ta.c ta_init`). Until 2026-12-25 only those to a texture did, but Sega's bug list (CLX, no. 13, all revisions) says that a
+  render that scales down right after one that does not may never report its end, without a reset of the core between them: every picture was such a pair on a TV cable. No such hang
+  was seen here (the console tested is on VGA, 0x400 anyway). Price: no flicker filter on a TV. `pvrtest_strm` case 35 (1-pixel lines and checker, cut
   and continued in place 8 times) is for the console; Flycast does not show the filter.
-  The same hook takes the dither (FB_W_CTRL bit 3) off for a texture and leaves it on for the screen: every copy of a capture added a step of
+  A hook at the start of each render (`pvr_ta.c __wrap_pvr_begin_queued_render`) takes the dither (FB_W_CTRL bit 3) off for a texture and leaves it on for the screen: every copy of a capture added a step of
   it (in Flycast black became (72, 36, 72) after 8 copies and the display). Undithered, a copy gives back the same RGB565 pixels.
 - A scene that goes on from a capture is rendered into that same capture (`captures in place (own source)` on the report line; each pixel reads only itself, and without dither the copy is exact; not looked at on a console yet),
   unless an open scene still reads it or the scene samples it elsewhere. No VRAM for another one (`no VRAM: into one it samples / another target's / scenes lost`): into one it samples, else into one

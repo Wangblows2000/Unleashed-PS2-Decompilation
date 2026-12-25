@@ -67,20 +67,19 @@ static void ta_sets(void) {
     irq_restore(o);
 }
 /* On an interlaced TV mode KOS sets the vertical scaler to 0x401 (pvr_init), a 3-line filter against flicker. It works on what the PVR writes,
- * renders to a texture too: a capture blurred, and once more each time a scene went on from it. Those render at 1:1 (0x400), the
- * screen with KOS's own value. Dither (FB_W_CTRL bit 3) likewise for the screen only: each copy of a capture moved its colours one more RGB565 step;
- * without it a copy gives back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. VGA has 0x400: no write of the scaler. */
-static uint32_t scl_kos, scl_now, fbw_kos, fbw_now;
-uint32_t ta_scl_n;                                       /* writes of the scaler (tests) */
+ * renders to a texture too: a capture blurred, and once more each time a scene went on from it. All renders run at 1:1 (0x400, ta_init), not only
+ * those: Sega's bug list (CLX, no. 13, all revisions): when a render that scales down follows one that does not, its end may never be
+ * reported, unless the core is reset between them. Every picture is such a pair. VGA has 0x400 anyway.
+ * Dither (FB_W_CTRL bit 3) for the screen only: each copy of a capture moved its colours one more RGB565 step; without it a copy gives
+ * back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. */
+static uint32_t fbw_kos, fbw_now;
 uint32_t ta_pass;
 extern uint32_t ta_strm_vram;
 static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
 void __wrap_pvr_begin_queued_render(void) {
-    const uint32_t v = pvr_state.curr_to_texture ? (scl_kos & ~0xFFFFu) | 0x400u : scl_kos;
     const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
     if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
-    if (v != scl_now) { PVR_SET(PVR_SCALER_CFG, v); scl_now = v; ta_scl_n++; }
     rnd.n++; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
     { const uint32_t v0 = PVR_GET(PVR_TA_VERTBUF_START); rnd.v = PVR_GET(PVR_TA_VERTBUF_POS) - v0; rnd.vm = PVR_GET(PVR_TA_VERTBUF_END) - v0; }
     rnd.o = PVR_GET(PVR_TA_OPB_POS); rnd.o0 = PVR_GET(PVR_TA_OPB_START); rnd.o1 = PVR_GET(PVR_TA_OPB_END);
@@ -88,7 +87,8 @@ void __wrap_pvr_begin_queued_render(void) {
 }
 void ta_init(void) {
     ta_sets();
-    scl_kos = scl_now = PVR_GET(PVR_SCALER_CFG); fbw_kos = fbw_now = PVR_GET(PVR_FB_CFG_2);
+    PVR_SET(PVR_SCALER_CFG, (PVR_GET(PVR_SCALER_CFG) & ~0xFFFFu) | 0x400u);
+    fbw_kos = fbw_now = PVR_GET(PVR_FB_CFG_2);
     dc_dma_init();
 #ifdef __sh__
     if ((uintptr_t)ta_pool >> 29 != 4) { printf("PVR-TA: the pool is not in P1 (%p): the DMA needs memory that stays\n", (void *)ta_pool); arch_abort(); }
