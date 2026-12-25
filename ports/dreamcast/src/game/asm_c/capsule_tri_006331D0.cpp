@@ -122,7 +122,7 @@ extern "C" void func_006331D0(u32 p_, u32 t_, u32 k_, u32 two, u32 o_, f32 ra, f
         }
     } else if (!two) ct_edges(&c, 0, 1);
     else {   /* the nearest edge's contacts */
-        CAP_BUF f32 v[8]; f32 keep[8];
+        CAP_BUF f32 v[8] __attribute__((aligned(16))); f32 keep[8];   /* 0x632370 reads v with lq: the address is rounded down to 16 */
         keep[7] = cap_f(CAP_FAR);
         o[7] = o[15] = o[23] = tol;
         for (int i = 0; i < 3; i++) {
