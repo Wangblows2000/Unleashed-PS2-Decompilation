@@ -17,4 +17,4 @@ static f32 dc_ee_divf(f32 a,f32 b){u32 ub=fw(b); if(!(ub&0x7F800000u))return wf(
 static f32 dc_ee_rsqrtf(f32 a,f32 b){ if(!(fw(b)&0x7F800000u))return wf((fw(a)&0x80000000u)|0x7F7FFFFFu); return dc_ee_sat(a/sqrtf(fabsf(b)));}''')
 for k,(w,x,t,c) in enumerate(out): print('static void t%d(void){ %s }'%(k,c.replace('(s32)f','FT(f',1).replace('; memcpy','); memcpy',1) if t.startswith('cvt.w') else c))
 print('static struct{u32 w,a;const char*t;void(*f)(void);}T[]={'+',\n'.join('{0x%08Xu,0x%X,"%s",t%d}'%(w,x,t,k) for k,(w,x,t,c) in enumerate(out))+'};')
-print(open('fpins_main.c').read())
+print(open(R+'/fpins_main.c').read())

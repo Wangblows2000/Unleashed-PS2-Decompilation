@@ -19,7 +19,7 @@ print(len(words),'distinct words,',len(out),'tested, skipped',len(skip),file=sys
 G='zero at v0 v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 t6 t7 s0 s1 s2 s3 s4 s5 s6 s7 t8 t9 k0 k1 gp sp fp ra'.split()
 print('#include "emu.h"\nf32 dc_vu0_vf[32][4],dc_vu0_acc[4],dc_vu0_q,dc_vu0_i,dc_vu0_sink[4]; u32 dc_vu0_vi[32]; u64 '+','.join('r_%s,q_%s'%(g,g) for g in G)+';')
 print('static f32 dc_ee_divf(f32 a,f32 b){return vudiv(a,b);} static f32 dc_ee_rsqrtf(f32 a,f32 b){return vursq(a,b);}\n#define zero 0')
-for k,(w,x,t,c) in enumerate(out): print('static void t%d(void){ %s }'%(k,re.sub(r'\bzero\b','0',c)))
+for k,(w,x,t,c) in enumerate(out): print('static void t%d(void){ %s }'%(k,re.sub(r'\bzero\b','0',re.sub(r'\(\(u64\)0\) = ','r_zero = ',c))))
 print('static struct{u32 w,a;const char*t;void(*f)(void);}T[]={'+',\n'.join('{0x%08Xu,0x%X,"%s",t%d}'%(w,x,t,k) for k,(w,x,t,c) in enumerate(out))+'};')
 print('static u64*L[32]={'+','.join('&r_'+g for g in G)+'};static u64*H[32]={'+','.join('&q_'+g for g in G)+'};')
 print(open(R+'/insn_main.c').read())
