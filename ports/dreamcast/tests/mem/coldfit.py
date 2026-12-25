@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Cold code order from block logs: the functions every play runs, set on 64 KiB pages so that no stage needs more pages than there are frames.
 
-usage: coldfit.py ELF ORDER_IN ORDER_OUT --objs TABLE LOG.blk [OTHER.elf:LOG.blk ..] [--keep N] [--secs S] [--seeds N] [--leave UNIT[,UNIT]]
+usage: coldfit.py ELF ORDER_IN ORDER_OUT --objs TABLE LOG.blk [OTHER.elf:LOG.blk ..] [--keep N] [--secs S] [--seeds N] [--leave UNIT[,UNIT]] [--weight UNIT=W[,UNIT=W]]
   ELF, TABLE, LOG.blk   as for coldreplay.py
   --keep    pages a stage may need before it costs (default 21: 25 frames, less some room for code no log saw)
+  --weight  a play counts W times (default 1): coldrepack.py raises it for a play the replay shows worse
   --leave   leave these plays (LOG#K) out: test on a stage the order has not seen
 coldall.py asks which stages need a function in every update and puts equal sets side by side; what runs in every tenth update then stays spread
 over many pages (mission 105: 43 pages, 16 of them with less than 1.7 KB of code that runs). Here a function counts by the share of a play's 500 ms
@@ -32,6 +33,7 @@ def main():
         if n not in a: return d
         i = a.index(n); v = a[i + 1]; del a[i:i + 2]; return v
     objs, keep, secs, seeds, leave = opt('--objs'), int(opt('--keep', 21)), opt('--secs', '120'), int(opt('--seeds', 2)), set((opt('--leave') or '').split(','))
+    heavy = dict(x.split('=') for x in (opt('--weight') or '').split(',') if x)
     elf, src, dst, *logs = a; lay = Layout(elf, objs); ng = len(lay.game); of = {k: j for j, g in enumerate(lay.obj) for k in g}
     was, at0 = lay.place(src); vu_page = {k: was[k] for k in range(ng, len(was))}; U = []
     for p in logs:
@@ -50,7 +52,7 @@ def main():
         with open(t + '/in', 'w') as f:
             f.write('%d %d %d %d\n' % (len(run), np_, len(U), keep))
             for o in run: f.write('%d %d %s\n' % (size(o), page[o], ' '.join(str(min(255, int(np.ceil(255 * u[2].get(o, 0))))) for u in U)))
-            for u in U: f.write('%d 256\n' % (u[3] * 256))
+            for u in U: f.write('%d %d\n' % (u[3] * 256, 256 * float(heavy.get(u[0], 1))))
         P = [subprocess.Popen([exe, t + '/in', '%s/o%d' % (t, k), secs, str(k)], stdout=subprocess.PIPE, text=True) for k in range(seeds)]
         for k, q in enumerate(P):
             s = q.communicate()[0]; c = float(s.split('end ')[1].split(',')[0]); print('seed %d: %s' % (k, s.strip().replace('\n', '; ')))
