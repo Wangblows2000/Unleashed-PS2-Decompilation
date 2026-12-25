@@ -27,6 +27,7 @@ Delete this file when the batch is through.
 | 6671e8958 | fog of a draw 0xDF3A0 native, last ramp kept (hw-prep4; read by ac11) | -0.1 to -0.15 DR | - |
 | d39de3b2d | particle model packet 0xFF6E0 native (hw-oth21 ac9045075; read by ac11) | -0.03 to -0.08 EGB / TUT | - |
 | f46fb1a46 | four half floats 0x399D50 native (hw-oth21 586632cec; read by ac11) | -0.1 TUT | - |
+| e2486d4c8 | pose record 0x1106F0 native (hw-oth21 495abf630; read by ac11) | -0.05 EGB, -0.01 else | - |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
