@@ -626,6 +626,9 @@ test-host: th-hksolver
 # the solver's contact rows 0x5AFA40 (src/game/asm_c/hk_contact_005AFA40.cpp) == the translated original with its VU0 micro program
 th-hkcontact: ; sh tests/asm_c/test_hkcontact.sh
 test-host: th-hkcontact
+# Havok's contact dispatch 0x5F4ED0, 0x5924C0, 0x5FFB40, 0x5FC650 (src/game/asm_c/hk_*.cpp) == the translated originals, callees logged
+th-hkagents: ; sh tests/asm_c/test_hkagents.sh
+test-host: th-hkagents
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist
