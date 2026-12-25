@@ -215,6 +215,9 @@ def sum_(pack):
     return x
 
 
+def room(pack): return (sum_(pack) + 31 & ~31) + (32 if pack[0][1] >= 0x80 else 0)      # a free line behind the large ones
+
+
 def data_move(packs, wins, td):
     """copies of the windows with the references to the packs' objects moved to VIRT; -> windows, [old address of each pack]"""
     import numpy as np
@@ -268,7 +271,9 @@ def main():
     isb = lambda s: blo <= s < bhi or plo <= s < phi
     if a.check or a.keep: packs, doff = data_file(a.o, at)
     else:
-        packs = data_packs(at, [sec[x] for x in ('.rodata', '.data', '.hotdata') if x in sec], DATA, DMAX, DCOVER, a.sections, a.win); doff = None
+        for k in range(20):                                                    # as many as the operand cache holds
+            packs = data_packs(at, [sec[x] for x in ('.rodata', '.data', '.hotdata') if x in sec], DATA, DMAX, DCOVER - 0.002 * k, a.sections, a.win); doff = None
+            if sum(room(p) for p in packs) <= 0x4000: break
         if not a.data: packs += data_packs(at, [(blo, bhi), (plo, phi)], BSS, 31, COVER[2], a.sections, a.win)      # variables smaller than a line
     dold = []
     if packs: a.win, dold = data_move(packs, a.win, tw)
@@ -290,10 +295,10 @@ def main():
     for s, n in count.items():
         i = bisect.bisect_right(starts, s) - 1
         if i >= 0 and s < starts[i] + max(z for z, _, _ in at[starts[i]]): ex[starts[i]] += n
-    listed = {l.split()[0] for l in open(a.o) if l.strip()} if os.path.exists(a.o) else set()
-    al = [not s & 31 for s, v in at.items() for _, n, st in v if (st + '.o:' if st else '') + n in listed]
-    if a.check or a.keep or sum(al) < 0.8 * len(al) or not al: listed = set()                     # this ELF was not linked with the order file
-    at0 = {}; units = []; known = sized(a.sections); cold = []
+    at0 = {}; units = []; known = sized(a.sections); cold = []; bal = collections.defaultdict(list)
+    for l in open(a.sections):
+        o, x, _, al = l[4 if l.startswith('lib:') else 0:].split('\t')
+        if x.startswith('.bss.'): bal[o, x[5:]].append(int(al)); bal[None, x[5:]].append(int(al))
     def whole(s, z):
         """a game object from its first byte: static functions in front of the listed one and behind it are placed with it"""
         i = bisect.bisect_left(starts, s); j = i; e = s + z
@@ -309,7 +314,7 @@ def main():
         name = {0: '', 1: '', 2: 'bss:'}[g] + (st + '.o:' if st and g != 1 else '') + n
         if g == 0 and FIXED.match(n) or PROF(n, st): continue
         if g == 0 and name not in known: cold.append((ex[s], name)); continue
-        if name in listed and s & 31: print('order_text: %s is in the order file but was not placed: left out' % name); continue
+        if g == 2 and (z >= 32 and not any(al <= 32 for al in bal.get((st + '.o' if st else None, n), ()))): continue      # no section of its own, or one that needs more than a line's alignment (a slot is one line's)
         if g == 0: z = max(z, known[name])                                     # a section may hold more than its function (two soft doubles: 264, 160)
         if g != 2 or 32 <= z and n != 'text_page_data' and n[:3] != 'spr': units.append((*(whole(s, z) if g == 1 else (s, z)), name, g)); at0[units[-1][0]] = s      # small .bss variables stay packed with their object's others
     if cold and not a.check: print('order_text: %d functions without a size (cold game functions) not listed, %.2f %% of the references: %s' % (len(cold), 100 * sum(c for c, _ in cold) / sum(ex.values()), ' '.join(n for _, n in sorted(cold, reverse=True)[:12])))
@@ -336,7 +341,7 @@ def main():
         if a.check or a.keep: x = off[n] + (blo if k == 2 else lo)
         x = (x + 31) & ~31; slack = i % SLACK == 0 if not a.keep else (off[units[i + 1][2]] - off[n] - sz) // 32 if i + 1 < len(units) and units[i + 1][3] == k else 0; r.append('%x %x %x %s %d %d' % (s, sz, x, n, k, slack)); x += sz + 32 * slack
     if packs:
-        need = [(sum_(p) + 31 & ~31) + (32 if p[0][1] >= 0x80 else 0) for p in packs]; x = 0x4000 - sum(need)     # a free line behind the large ones
+        need = [room(p) for p in packs]; x = 0x4000 - sum(need)     # a free line behind the large ones
         if x < 0: sys.exit('order_text: %d bytes of data objects, more than the operand cache' % sum(need))
         for i, p in enumerate(packs):
             sl = need[i] // 32 - (sum_(p) + 31) // 32; r.append('%x %x %x %d 3 %d' % (dold[i], sum_(p), 0x8c000000 + (doff[i] if doff else x), i, sl)); x += need[i]
@@ -367,7 +372,7 @@ def main():
     with open(a.o, 'a') as f:
         for i in sorted(dl, key=lambda i: dl[i]): f.write('%s @%x\n' % (data_name(packs[i][0]), dl[i]) + ''.join('+%s\n' % data_name(o) for o in packs[i][1:]))
     print('order_text: %s written; all windows, all slices:' % a.o, flush=True)
-    subprocess.run([sys.executable, os.path.abspath(__file__), a.elf] + spec + ['-o', a.o, '--check'])   # (--data: also against the file's functions, which the ELF may have elsewhere)
+    subprocess.run([sys.executable, os.path.abspath(__file__), a.elf] + spec + ['-o', a.o, '--check', '--sections', a.sections])   # (--data: also against the file's functions, which the ELF may have elsewhere)
 
 
 if __name__ == '__main__':
