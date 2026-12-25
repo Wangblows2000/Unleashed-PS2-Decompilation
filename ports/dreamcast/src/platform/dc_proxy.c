@@ -341,6 +341,8 @@ void dc_px_ray(uint32_t sap, uint32_t in, uint32_t col) {
     }
     dc_px_flush();
 }
+/* the same for a ray that dc_gamefast.c func_001F2890 may answer from its box: the noted moves first if it could see them */
+void dc_px_see(uint32_t sap, uint32_t lay) { if (sap == dc_px_sap && px_layers(lay)) dc_px_flush(); }
 /* every one of them: the noted moves first, then the function itself with the arguments (registers, FP registers, stack)
  * as they came */
 #if defined(__sh__)
