@@ -42,6 +42,8 @@ static uint32_t ps_n, ps_gen, ep_gen[2], play_on;
 static void dc_vm_flush(void) {}
 static uint32_t dc_vm_tlb_gen(void) { return 1; }
 static int l2_move(uint32_t s, const uint8_t *skip) { (void)s; (void)skip; return 0; }   /* tests/mem/l2file_host.c tests the moves */
+#define FT_PART 0x8000u
+static void l2_whole(uint32_t pg) { (void)pg; }            /* frames filled in parts: l2file_host.c */
 #include "l2policy_body.inc"
 static int fails;
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)

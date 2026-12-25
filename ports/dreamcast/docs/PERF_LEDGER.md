@@ -1018,5 +1018,6 @@ Base dd67fd4b0 (disc `pinb`, PROF=0 with stats, model core flycast-model-keep2, 
 
 - Dragon Road and 0x4E ran twice: the second run is the first bit for bit. The same disc again shows no spread; another disc speed (FLYCAST_GDLAT=0) would. One run a scene is enough.
 - 0x2A starts a second play without a new load (field 8291) and reads the microcode again there. Check that the new code covers this way in as well.
+- Page copies by 4 KiB parts (2026-12-25, MEMORY_FIT.md 20.12) are a separate commit, not on `ppre`. Expected in play: copy time to about a third. In the base Dragon Road copies 147 pages in the first 2 s and 4 a second after, 0x4E 180 and 2.2, EGB 195 and 4.3. No run yet.
 - **Not run:** the disc with the change (`ppre` = bedafe713, the same change on dd67fd4b0). Ended 2026-12-24 23:45 for the night's final builds. No merge before its figures.
 - Two commits built one after the other in one Deck tree: with DECK_REF the files carry the commit's time, older than the objects, and make rebuilds nothing. Touch the changed files and compare the hashes of 1ST_READ.BIN.

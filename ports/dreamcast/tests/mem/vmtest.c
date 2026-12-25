@@ -37,7 +37,18 @@ static int fill_sync(void *dst, uint32_t va, uint32_t len, void *arg) {
     memcpy(dst, (uint8_t *)arg + (va - VA_SYNC), len); return 0;
 }
 static volatile uint32_t ticks, fills_thread;
+/* 4 KiB parts (dc_vm_set_part): the fill copies the part that faulted, part_copy the others in the exception */
+extern volatile uint32_t dc_vm_fault_va;
+static volatile uint32_t parts_on, parts_first, parts_more, parts_lost, parts_last;
+static int part_copy(void *frame, uint32_t va, int last) {
+    if (parts_lost) return -1;
+    memcpy((uint8_t *)frame + va % PG, img_t + (va - VA_THREAD), DC_VM_PART); parts_more++; parts_last += last; return 0;
+}
 static int fill_thread(void *dst, uint32_t va, uint32_t len, void *arg) {
+    if (parts_on && !parts_lost) {
+        const uint32_t o = dc_vm_fault_va % PG & ~(DC_VM_PART - 1);
+        memcpy((uint8_t *)dst + o, (uint8_t *)arg + (va - VA_THREAD) + o, DC_VM_PART); parts_first++; return DC_VM_FILL_PART;
+    }
     thd_sleep(3);                                    /* stands for a GD-ROM read: other threads must run */
     memcpy(dst, (uint8_t *)arg + (va - VA_THREAD), len); fills_thread++; return 0;
 }
@@ -86,6 +97,7 @@ __attribute__((noipa)) static int live_regs(fb_t f, int seed) {
     return r + a + b * 2 + c * 3 + d * 5 + e * 7 + g * 11 + h * 13 + k * 17 + (int)(x * 4.0f) + (int)y + (int)(z * 8.0f) + (int)fa;
 }
 
+uint32_t dc_vm_paged_vector_hits(void);
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     printf("VMTEST START\n");
@@ -185,6 +197,53 @@ int main(int argc, char **argv) {
     ok = check_ids(VA_THREAD) && check_ids(VA_THREAD);
     CHECK("paged_thread_distinct_pages", ok, "stale or wrong page mapped");
     thd_join(tk, NULL);
+
+    /* ---- the same region filled by 4 KiB parts ---- */
+    CHECK("part_set", dc_vm_set_part(VA_THREAD, part_copy) == 0 && dc_vm_set_part(VA_DIRECT, part_copy) == -1, "set");
+    check_ids(VA_SYNC);                                  /* every THREAD page out */
+    parts_on = 1; ok = 1;
+    for (int rep = 0; rep < 4; rep++)
+        for (int p = 0; p < NPAGES; p++) {
+            if (A(VA_THREAD, p, 0)(100, cb_sq) != want_a) ok = 0;
+            if (((ff_t)(uintptr_t)(VA_THREAD + p * PG + 0x1000))(1.75f, 40) != want_f) ok = 0;
+            if (live_regs((fb_t)(uintptr_t)(VA_THREAD + p * PG + 0xFE00), p + rep) != live_regs(pf_b, p + rep)) ok = 0;
+        }
+    CHECK("part_exec", ok && parts_first >= NPAGES && parts_more >= 2 * NPAGES, "ok %d first %lu more %lu", ok, (unsigned long)parts_first, (unsigned long)parts_more);
+    CHECK("part_distinct_pages", check_ids(VA_THREAD) && check_ids(VA_SYNC) && check_ids(VA_THREAD), "stale or wrong part mapped");
+    {   uint32_t r1 = 0, m = parts_more, l = parts_last;
+        check_ids(VA_SYNC);
+        (void)*(volatile uint32_t *)(uintptr_t)(VA_THREAD + 4 * PG + 0x5000);
+        const int one = dc_vm_resident(VA_THREAD + 4 * PG + 0x5FFC) && !dc_vm_resident(VA_THREAD + 4 * PG + 0x6000)
+                     && dc_vm_phys(VA_THREAD + 4 * PG + 0x5004, &r1) != 0xFFFFFFFFu && r1 == 0xFFC && dc_vm_phys(VA_THREAD + 4 * PG, NULL) == 0xFFFFFFFFu;
+        CHECK("part_one", one && parts_more == m, "resident %d more %lu", one, (unsigned long)(parts_more - m));
+        ok = memcmp((void *)(uintptr_t)(VA_THREAD + 4 * PG), img_t + 4 * PG, PG) == 0;   /* all 16, by 4 KiB entries */
+        dc_vm_flush();
+        ok &= memcmp((void *)(uintptr_t)(VA_THREAD + 4 * PG), img_t + 4 * PG, PG) == 0;   /* now one 64 KiB entry */
+        uint32_t h = dc_vm_paged_vector_hits();
+        dc_vm_flush();
+        ok &= *(volatile uint32_t *)(uintptr_t)(VA_THREAD + 4 * PG + 0x2000) == 0xA5A50004u;
+        CHECK("part_whole", ok && parts_more == m + 15 && parts_last == l + 1 && dc_vm_paged_vector_hits() == h + 1, "ok %d more %lu last %lu vector %lu", ok,
+              (unsigned long)(parts_more - m), (unsigned long)(parts_last - l), (unsigned long)(dc_vm_paged_vector_hits() - h));
+        check_ids(VA_SYNC); m = parts_more;
+        ok = *(volatile uint32_t *)(uintptr_t)(VA_THREAD + 6 * PG + 0x2000) == 0xA5A50006u;
+        const int pin = dc_vm_pin(VA_THREAD + 6 * PG, 1, 1);
+        check_ids(VA_SYNC); check_ids(VA_SYNC);
+        CHECK("part_pin", ok && pin == 1 && parts_more == m + 15 && dc_vm_resident(VA_THREAD + 6 * PG + 0xF000), "ok %d pin %d more %lu", ok, pin, (unsigned long)(parts_more - m));
+        dc_vm_pin(VA_THREAD + 6 * PG, 1, 0);
+        check_ids(VA_SYNC);
+        ok = *(volatile uint32_t *)(uintptr_t)(VA_THREAD + 7 * PG + 0x2000) == 0xA5A50007u;
+        parts_lost = 1;                                  /* the copies' source is gone: whole, into the same frame, then none is missing */
+        m = fills_thread;
+        ok &= ((int (*)(int))(uintptr_t)(VA_THREAD + 7 * PG + 0x3000))(1) == 0x13570008 && *(volatile uint32_t *)(uintptr_t)(VA_THREAD + 7 * PG + 0x2000) == 0xA5A50007u
+              && memcmp((void *)(uintptr_t)(VA_THREAD + 7 * PG), img_t + 7 * PG, PG) == 0;
+        CHECK("part_lost", ok && fills_thread == m + 1, "ok %d fills %lu", ok, (unsigned long)(fills_thread - m));
+        parts_lost = 0;
+        thr_ok = 0;
+        u1 = thd_create(0, pager_user, (void *)1); u2 = thd_create(0, pager_user, (void *)2); u3 = thd_create(0, pager_user, (void *)1);
+        thd_join(u1, NULL); thd_join(u2, NULL); thd_join(u3, NULL);
+        CHECK("part_concurrent", thr_ok == 3, "ok threads %d", thr_ok);
+    }
+    printf("INFO parts: %lu first, %lu more, %lu frames filled up\n", (unsigned long)parts_first, (unsigned long)parts_more, (unsigned long)parts_last);
 
     /* ---- cost (emulator) ---- */
     uint64_t c0, c1;

@@ -25,6 +25,7 @@
 #define NREG   32
 #define NFAULT 8
 #define NONE   0xFFFFu
+#define PT_PART 0x8000u                 /* pt: the frame is mapped by 4 KiB parts (fr[].have), not by one 64 KiB entry; NONE has the bit too */
 enum { K_DIRECT, K_PAGED, K_ANON };
 enum { PST_NONE, PST_CLEAN, PST_DIRTIED, PST_TEX };   /* CLEAN: filled by a file read and not stored to since (UTLB D=0); DIRTIED: it was;
                                               * TEX: CLEAN and its bytes were consumed by a VRAM texture upload (dc_vm_note_consumed) */
@@ -33,6 +34,7 @@ typedef struct {
     uint32_t va, size, pa;
     uint8_t kind, pgsz, prot, cached, ashift;   /* ANON: page = 1 << ashift bytes (16, or 12 for 4 KiB regions) */
     dc_vm_fill_fn sync_fill, thread_fill;
+    dc_vm_part_fn part;                 /* PAGED: copies one 4 KiB part (NULL: whole pages only) */
     void *arg;
     uint16_t *pt;                       /* PAGED: frame index per page, NONE = not resident */
     uint32_t *apt;                      /* ANON: physical address per page, 0 = not backed (shared by aliases) */
@@ -56,7 +58,7 @@ typedef struct {
                                          * aliases */
     uint16_t *pev;                      /* ANON 64 KiB: the page's last PEV_N transitions (pev_add), printed at a FATAL */
 } region_t;
-typedef struct { int16_t region; uint8_t ref, busy; uint32_t page, ld; } frame_t;   /* ld: tlb_gen of its last UTLB load */
+typedef struct { int16_t region; uint8_t ref, busy; uint16_t page, have; uint32_t ld; } frame_t;   /* have: its valid 4 KiB parts; ld: tlb_gen of its last UTLB load */
 typedef struct { irq_context_t ctx; uint32_t va; int16_t region; volatile uint8_t used; } fault_t;
 
 static region_t reg[NREG];
@@ -2810,10 +2812,61 @@ static void frame_clean(unsigned i) {
     cache_write_ccr(0, 0x800);                          /* CCR.ICI: invalidate the whole I-cache (blocks IRQs itself) */
 }
 static void frame_map(unsigned i, region_t *r, uint32_t page) {
-    fr[i].region = (int16_t)(r - reg); fr[i].page = page; fr[i].ref = 1; fr[i].busy = 0;
+    fr[i].region = (int16_t)(r - reg); fr[i].page = (uint16_t)page; fr[i].ref = 1; fr[i].busy = 0; fr[i].have = 0xFFFF;
     r->pt[page] = (uint16_t)i;
 }
 static void frame_publish(unsigned i, region_t *r, uint32_t page) { frame_clean(i); frame_map(i, r, page); }
+/* ---- partly filled frames (docs/MEMORY_FIT.md 20.12) ----
+ * A code page that cycles through the frames runs 1.8 of its 16 4 KiB parts per stay, and a copy of all 16 out of VRAM costs 2 ms. So a page-in
+ * from L2 copies the part that faulted, pt gets PT_PART (the vector takes it for "not resident": the C path), the part gets a 4 KiB entry, and the
+ * next part is copied by its own miss, in the exception (sp_fault does the same for ANON). I-cache: CCR.ICI runs when the page gets its frame;
+ * from then on nothing can fetch from a part that is not mapped, so a later part only needs its lines written back.
+ * SH-4 stops on two UTLB entries for one address: a frame filled up goes to its 64 KiB entry only after a flush since its last load (ld). */
+static int pg_has(const region_t *r, uint32_t page, uint32_t va) {
+    const uint32_t p = r->pt[page];
+    return !(p & PT_PART) || (p != NONE && (fr[p & ~PT_PART].have >> (va >> 12 & 15u) & 1u));
+}
+static int part_fill(region_t *r, uint32_t page, unsigned i, uint32_t k) {   /* IRQs masked; 1 = part k is there */
+    frame_t *f = &fr[i];
+    const uint16_t have = (uint16_t)(f->have | 1u << k);
+    if (have == f->have) return 1;
+    uint8_t *d = pool + i * DC_VM_FRAME;
+    if (!r->part || r->part(d, r->va + page * DC_VM_FRAME + k * DC_VM_PART, have == 0xFFFF)) return 0;
+    dcache_wback_range((uintptr_t)(d + k * DC_VM_PART), DC_VM_PART);
+    f->have = have;
+    return 1;
+}
+static int part_miss(region_t *r, uint32_t page, uint32_t va) {              /* exception; 0 = the pager */
+    const unsigned i = r->pt[page] & ~PT_PART;
+    frame_t *f = &fr[i];
+    const uint32_t pa = ((uintptr_t)pool + i * DC_VM_FRAME) & 0x1FFFFFFFu, k = va >> 12 & 15u;
+    if (!part_fill(r, page, i, k)) return 0;
+    if (f->have == 0xFFFF && f->ld != tlb_gen) {
+        r->pt[page] = (uint16_t)i;
+        ldtlb(r->va + page * DC_VM_FRAME, pa, DC_VM_64K, DC_VM_RO, 1);
+    } else ldtlb(va & ~(DC_VM_PART - 1), pa + k * DC_VM_PART, DC_VM_4K, DC_VM_RO, 1);
+    f->ref = 1; f->ld = tlb_gen;
+    return 1;
+}
+static void pg_whole(region_t *r, uint32_t page) {      /* a part at a time, IRQs let in between */
+    for (uint32_t k = 0; k < 16; k++) {
+        int o = irq_disable();
+        const uint32_t p = r->pt[page];
+        const int go = p != NONE && (p & PT_PART) && part_fill(r, page, p & ~PT_PART, k);
+        irq_restore(o);
+        if (!go) return;
+    }
+}
+void dc_vm_whole(uint32_t va) {
+    region_t *r = find(va);
+    if (r && r->kind == K_PAGED) pg_whole(r, (va - r->va) / DC_VM_FRAME);
+}
+int dc_vm_set_part(uint32_t va, dc_vm_part_fn part) {
+    region_t *r = find(va);
+    if (!r || r->kind != K_PAGED) return -1;
+    r->part = part;
+    return 0;
+}
 
 int (*dc_vm_fatal_hook)(const dc_vm_fatal_t *f, void *irq_ctx);
 dc_vm_fatal_t dc_vm_last_fatal;
@@ -2878,27 +2931,30 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
         return (r->pa + (va - r->va)) & 0x1FFFFFFFu;
     }
     uint32_t page = (va - r->va) / DC_VM_FRAME, off = (va - r->va) % DC_VM_FRAME;
-    uint16_t i = r->pt[page];
-    if (i == NONE) return 0xFFFFFFFFu;
-    if (run) *run = DC_VM_FRAME - off;
+    if (!pg_has(r, page, va)) return 0xFFFFFFFFu;
+    const uint32_t i = r->pt[page] & ~PT_PART;
+    if (run) *run = r->pt[page] & PT_PART ? DC_VM_PART - off % DC_VM_PART : DC_VM_FRAME - off;
     return (((uintptr_t)pool + i * DC_VM_FRAME) & 0x1FFFFFFFu) + off;
 }
 int dc_vm_resident(uint32_t va) {
     region_t *r = find(va);
-    return r && r->kind == K_PAGED && r->pt[(va - r->va) / DC_VM_FRAME] != NONE;
+    return r && r->kind == K_PAGED && pg_has(r, (va - r->va) / DC_VM_FRAME, va);
 }
 /* pinned frame: busy 2 (pick_victim skips busy frames; a thread fill marks its frame busy 1 until frame_publish) */
 static uint8_t pin_use[256];                            /* per code frame: dc_vm_pin_sample; a new pin starts high, judged from the next window on */
 int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     region_t *r = find(va);
     if (!r || r->kind != K_PAGED || !size) return 0;
+    uint32_t p = (va - r->va) / DC_VM_FRAME, e = (va + size - 1 - r->va) / DC_VM_FRAME, np = r->size / DC_VM_FRAME;
+    if (on) for (uint32_t q = p; q <= e && q < np; q++) pg_whole(r, q);   /* a pinned page lends its L2 slot (dc_cold.c l2_lend): the frame must hold all of it */
     int n = 0, o = irq_disable();
     unsigned held = 0;
     for (unsigned i = 0; i < nfr; i++) held += fr[i].busy == 2;
-    uint32_t p = (va - r->va) / DC_VM_FRAME, e = (va + size - 1 - r->va) / DC_VM_FRAME, np = r->size / DC_VM_FRAME;
     for (; p <= e && p < np; p++) {
         uint16_t i = r->pt[p];
         if (i == NONE) continue;
+        i &= (uint16_t)~PT_PART;
+        if (on && fr[i].have != 0xFFFF) continue;
         if (on && !fr[i].busy && held + DC_VM_PIN_SPARE < nfr) { fr[i].busy = 2; held++; n++; if (i < sizeof pin_use) pin_use[i] = 255; }
         else if (!on && fr[i].busy == 2) { fr[i].busy = 0; fr[i].ref = 1; n++; }
     }
@@ -3018,21 +3074,24 @@ static void pager_entry(fault_t *f) {
     tcg_t tg; tcg_save(&tg);
     mutex_lock(&pager_mtx);
     dc_vm_fault_va = f->va;
-    if (r->pt[page] == NONE) {
+    if (!pg_has(r, page, f->va)) {
         int o = irq_disable();
-        unsigned i = pick_victim();
+        unsigned i = r->pt[page] == NONE ? pick_victim() : r->pt[page] & ~PT_PART;   /* partly there and L2 lost the rest: again, into its frame */
         if (i < nfr) { evict(i); fr[i].busy = 1; }
         irq_restore(o);
         if (i >= nfr) fatal_r(DC_VM_F_NOFRAME, "no frame for thread fill", f->va, &f->ctx);
         uint64_t t0 = DC_STAT_NS();
-        if (r->thread_fill(pool + i * DC_VM_FRAME, r->va + page * DC_VM_FRAME, DC_VM_FRAME, r->arg))
-            fatal("thread fill failed", f->va, &f->ctx);
+        const int rc = r->thread_fill(pool + i * DC_VM_FRAME, r->va + page * DC_VM_FRAME, DC_VM_FRAME, r->arg);
+        if (rc && rc != DC_VM_FILL_PART) fatal("thread fill failed", f->va, &f->ctx);
         dc_vm_stats.thread_fill_ns += DC_STAT_NS() - t0;
         DC_CRUMB(CR_PAGER, f->va, 0x2);
-        frame_clean(i);
+        const uint32_t k = f->va >> 12 & 15u;
+        if (rc) { dcache_wback_range((uintptr_t)(pool + i * DC_VM_FRAME + k * DC_VM_PART), DC_VM_PART); cache_write_ccr(0, 0x800); }
+        else frame_clean(i);
         DC_CRUMB(CR_PAGER, f->va, 0x3);
         o = irq_disable();
         frame_map(i, r, page);
+        if (rc) { fr[i].have = (uint16_t)(1u << k); r->pt[page] = (uint16_t)(i | PT_PART); }
         dc_vm_stats.pageins_thread++;
         irq_restore(o);
     }
@@ -3399,7 +3458,9 @@ static void miss(irq_t code, irq_context_t *ctx, void *data) {
     if (code == EXC_DTLB_MISS_WRITE) { fatal_r(DC_VM_F_WRITE, "write to a paged (read-only) region", va, ctx); return; }
     uint32_t page = (va - r->va) / DC_VM_FRAME;
     uint16_t i = r->pt[page];
-    if (i != NONE) {
+    if (i != NONE && (i & PT_PART)) {
+        if (part_miss(r, page, va)) { dc_vm_stats.miss_paged_resident++; return; }
+    } else if (i != NONE) {
         fr[i].ref = 1; fr[i].ld = tlb_gen;
         ldtlb(r->va + page * DC_VM_FRAME, ((uintptr_t)pool + i * DC_VM_FRAME) & 0x1FFFFFFFu, DC_VM_64K, DC_VM_RO, 1);
         dc_vm_stats.miss_paged_resident++;
@@ -3887,7 +3948,7 @@ int dc_vm_add_paged(uint32_t va, uint32_t size, dc_vm_fill_fn sync_fill, dc_vm_f
     region_t *r = &reg[nreg];
     memset(r, 0, sizeof *r);
     r->va = va; r->size = np * DC_VM_FRAME; r->kind = K_PAGED; r->pgsz = DC_VM_64K; r->prot = DC_VM_RO; r->cached = 1;
-    r->sync_fill = sync_fill; r->thread_fill = thread_fill; r->arg = arg; r->pt = pt;
+    r->sync_fill = sync_fill; r->thread_fill = thread_fill; r->part = NULL; r->arg = arg; r->pt = pt;
     nreg++;
     vmf_add_paged(r);                                    /* resident refills in the TLB-miss vector */
     return 0;

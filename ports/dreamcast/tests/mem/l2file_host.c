@@ -16,6 +16,11 @@ typedef void *pvr_ptr_t;
 #define DC_OVL_VA 0x60000000u
 #define DC_OVL_L2KEY 256u                                  /* src/platform/dc_overlay.h */
 #define DC_VM_FRAME 65536u
+#define DC_VM_PART 4096u
+#define DC_VM_FILL_PART 1
+#define DCP_COLD 0
+#define dc_perf_add(a, b) ((void)(b))
+#define timer_us_gettime64() 0ull
 #define DC_STAT_NS() 0ull
 #define DC_CRUMB(a, b, c) ((void)0)
 enum { DCV_L2, DCV_L2RD, DCV_N };                         /* src/platform/dc_hwwatch.h */
@@ -44,6 +49,7 @@ static void irq_restore(int o) { irq_off = o; if (!o && on_unmask) { void (*f)(v
 #define PINMAX 11u
 static uint32_t cold_lo = 0x20000000u, cold_hi = 0x20000000u + 60u * DC_VM_FRAME;
 #define NPG 60u
+static uint16_t fhave[NFR];                               /* the frame's valid 4 KiB parts; ftg counts once it is whole */
 static uint32_t vtag[NBLK], ftg[NFR], fpg[NFR];          /* contents; frame -> page (as the pager knows it) */
 static uint8_t vused[NBLK], vlent[NBLK], fpinned[NFR];
 static uint32_t file_src;                                 /* tag of the file page being put (src = &file_src) */
@@ -69,10 +75,10 @@ static unsigned dc_pvrmem_span(uint32_t bytes, uint32_t size, const uint32_t *at
 static uint32_t src_tag(const void *p) {
     uintptr_t a = (uintptr_t)p;
     if (p == &file_src) return file_src;
-    if (a >= FBASE && a < FBASE + NFR * DC_VM_FRAME) return ftg[(a - FBASE) / DC_VM_FRAME];
+    if (a >= FBASE && a < FBASE + NFR * DC_VM_FRAME) { const uint32_t k = (uint32_t)(a - FBASE) / DC_VM_FRAME; if (fhave[k] != 0xFFFF) FAIL("copy of frame %u, parts %04x of it", k, fhave[k]); return ftg[k]; }
     if (a >= cold_lo && a < cold_hi) {                    /* a virtual address: the page must be pinned in a frame */
         uint32_t pg = (uint32_t)(a - cold_lo) / DC_VM_FRAME;
-        for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == pg) { if (!fpinned[k]) FAIL("copy of page %u, not pinned", pg); return ftg[k]; }
+        for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == pg) { if (!fpinned[k] || fhave[k] != 0xFFFF) FAIL("copy of page %u, not pinned or not whole (%04x)", pg, fhave[k]); return ftg[k]; }
         FAIL("copy of page %u, not in a frame", pg);
         return 0;
     }
@@ -98,7 +104,34 @@ static uint32_t vram_move(void *dst, const void *src) {   /* slot -> slot (l2_mo
     return vtag[d] = rd_tag(t);
 }
 static uint32_t sum64k(const void *p) { return src_tag(p); }
-static uint32_t *pg_sum, pg_nsum;
+#define PTAG(pg) (0x1000u + (pg))
+static uint16_t pg_sum[NPG * 16]; static uint32_t pg_nsum;   /* a part's sum is its page's tag; 0 pages: no COLDSUM.BIN, whole copies */
+static uint32_t page_sum(uint32_t pg) { return PTAG(pg); }
+static uint32_t l2_copy_part(void *dst, const void *src) {
+    const uint32_t so = ((uint32_t)(uintptr_t)src - VBASE) % VPITCH, b = blk((const uint8_t *)src - so), t = vtag[b], o = (uint32_t)((uintptr_t)dst - FBASE);
+    if (so % DC_VM_PART || so != o % DC_VM_FRAME) FAIL("part at %x copied to %x", so, o);
+    preempt();
+    if (!vused[b] || vlent[b]) FAIL("VRAM read while freed / lent");
+    if (vtag[b] != t) FAIL("slot rewritten during a read of a part");
+    ftg[o / DC_VM_FRAME] = rd_tag(t);
+    return (ftg[o / DC_VM_FRAME] ^ ftg[o / DC_VM_FRAME] >> 16) & 0xFFFFu;
+}
+static int cold_part(void *frame, uint32_t va, int last);
+static uint32_t n_part, n_fillup, n_orphan;
+static int fpart(uint32_t k, uint32_t j) {                /* dc_vmem.c part_fill */
+    if (fhave[k] >> j & 1u) return 1;
+    if (cold_part((void *)(uintptr_t)(FBASE + k * DC_VM_FRAME), cold_lo + fpg[k] * DC_VM_FRAME + j * DC_VM_PART, (fhave[k] | 1u << j) == 0xFFFF)) return 0;
+    if (ftg[k] != PTAG(fpg[k])) FAIL("part %u of page %u delivered %08x", j, fpg[k], ftg[k]);
+    fhave[k] |= (uint16_t)(1u << j); n_part++;
+    return 1;
+}
+static void dc_vm_whole(uint32_t va) {
+    for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == (va - cold_lo) / DC_VM_FRAME && fhave[k] != 0xFFFF) {
+        for (uint32_t j = 0; j < 16; j++) { int o = irq_disable(), ok = fpg[k] == (va - cold_lo) / DC_VM_FRAME && fpart(k, j); irq_restore(o); if (!ok) return; }
+        n_fillup++;
+        return;
+    }
+}
 static uint32_t l2_copy_sum(void *dst, const void *src) {
     uint32_t b = blk(src), t = vtag[b];
     preempt();
@@ -126,7 +159,9 @@ static uint32_t n_vu;                                     /* trades that gave up
 static int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     uint32_t pg = (va - cold_lo) / DC_VM_FRAME;
     (void)size;
+    if (on) dc_vm_whole(va);
     for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == pg) {
+        if (on && fhave[k] != 0xFFFF) return 0;
         if (on && !fpinned[k] && npin() >= PINMAX) return 0;
         int c = fpinned[k] != on; fpinned[k] = (uint8_t)on; return on ? 1 : c;
     }
@@ -153,7 +188,7 @@ static void *dc_vm_frame_take(void (*out)(void *)) {
 static void dc_vm_frame_give(void *f) { fpinned[((uintptr_t)f - FBASE) / DC_VM_FRAME] = 0; }
 static int dc_vm_resident(uint32_t va) { for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == (va - cold_lo) / DC_VM_FRAME) return 1; return 0; }
 static int dc_lzp_page_submit(const int *f, uint32_t pg, void *fr, dc_disc_req *r) { (void)f; (void)pg; (void)fr; r->state = DC_DISC_REQ_QUEUED; n_read++; return 0; }
-static int dc_lzp_page_finish(uint32_t pg, void *fr) { ftg[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0x1000u + pg; return 1; }
+static int dc_lzp_page_finish(uint32_t pg, void *fr) { fhave[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0xFFFF; ftg[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0x1000u + pg; return 1; }
 static uint32_t listed;                                   /* src/mem/dc_fileorder.c: this entry is in the stage's list */
 static int fo_find(uint32_t sa, uint32_t eo) { (void)eo; return sa && sa == listed ? 0 : -1; }
 #include "l2file_body.inc"
@@ -161,7 +196,6 @@ static int fo_find(uint32_t sa, uint32_t eo) { (void)eo; return sa && sa == list
 static uint16_t ftag_s[NFR];
 static int in_rep, in_tex, in_file, in_next, playing, corrupt_on;
 static uint32_t n_give, n_yield, n_step, n_home, n_trade, n_corrupt, n_spare, n_vic;
-#define PTAG(pg) (0x1000u + (pg))
 #define FTAG(sa) (0x700000u + (sa))
 static void check(const char *w) {
     uint32_t nv = 0, copies = 0;
@@ -189,10 +223,17 @@ static void check(const char *w) {
 }
 /* the pager: page pg into an unpinned frame */
 static int page_in(uint32_t pg) {
-    for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == pg) return 1;
+    const uint32_t j = rnd(16);                           /* the 4 KiB that run */
+    uint32_t k, n = 0, own = NFR;
+    for (k = 0; k < NFR; k++) if (fpg[k] == pg) {
+        const int o = irq_disable(), ok = fpart(k, j);    /* the TLB-miss exception */
+        irq_restore(o);
+        if (ok) return 1;
+        n_orphan++; own = k; break;
+    }
     if (in_pager) return 0;
     in_pager = 1;
-    uint32_t k, n = 0;
+    if (own < NFR && fpg[own] == pg) k = own; else
     do k = rnd(NFR); while (fpinned[k] && ++n < 1000);
     if (fpinned[k]) { in_pager = 0; return 0; }
     uint32_t out = fpg[k];
@@ -201,9 +242,11 @@ static int page_in(uint32_t pg) {
     l2_note(pg);
     l2_victim(dst);
     if (out < L2_HEAD && l2_of[out] == out + 1) n_home++;
-    if (l2_get(pg, dst)) ftg[k] = PTAG(pg);               /* the disc */
+    const int rc = l2_page_in(pg, j * DC_VM_PART + 8, dst);
+    if (rc < 0) { ftg[k] = PTAG(pg); ftag[k] = (uint16_t)pg; }   /* the disc */
+    fhave[k] = rc == DC_VM_FILL_PART ? (uint16_t)(1u << j) : 0xFFFF;
     if (ftg[k] != PTAG(pg)) FAIL("page-in of %u delivered %08x", pg, ftg[k]);
-    ftag[k] = (uint16_t)pg; fpg[k] = pg;
+    fpg[k] = pg;
     in_pager = 0;
     return 1;
 }
@@ -335,7 +378,8 @@ static void run(uint32_t seed) {
     for (uint32_t i = 0; i < L2_MAX; i++) l2_page[i] = 0xFFFF;
     for (uint32_t p = 0; p < L2_HEAD; p++) { l2s[p] = vm_alloc(); vtag[blk(l2s[p])] = PTAG(p); l2_sum[p] = PTAG(p); l2_page[p] = (uint16_t)p; l2_of[p] = (uint8_t)(p + 1); }
     l2_head = L2_HEAD; ftag = ftag_s; fpool = (uint8_t *)(uintptr_t)FBASE; nfpool = NFR;
-    for (uint32_t k = 0; k < NFR; k++) { fpg[k] = 30 + k; ftag[k] = (uint16_t)(30 + k); ftg[k] = PTAG(30 + k); }
+    for (uint32_t k = 0; k < NFR; k++) { fpg[k] = 30 + k; ftag[k] = (uint16_t)(30 + k); ftg[k] = PTAG(30 + k); fhave[k] = 0xFFFF; }
+    pg_nsum = seed % 5 ? NPG : 0; for (uint32_t i = 0; i < NPG * 16; i++) pg_sum[i] = (uint16_t)PTAG(i / 16);
     next_f = NULL; memset(next_try, 0, sizeof next_try); misread = 0; const uint32_t bad0 = l2_bad_r, vf0 = dc_perf_vf[DCV_L2RD];
     started = 1;
     for (int i = 0; i < 4000 && !fails; i++) { one(); check("step"); n_step++; }
@@ -352,6 +396,16 @@ static void run(uint32_t seed) {
     for (uint32_t p = 0; p < 3 * NPG; p++) page_in(L2_HEAD + p % (NPG - L2_HEAD));   /* evict them */
     for (uint32_t k = 0; k < NFR; k++) if (fpg[k] < L2_HEAD) { uint32_t q = fpg[k]; fpg[k] = 0xFFFFFFFFu; l2_victim((void *)(uintptr_t)(FBASE + k * DC_VM_FRAME)); (void)q; }
     for (uint32_t p = 0; p < L2_HEAD; p++) if (l2_of[p] != p + 1 || l2_page[p] != p) FAIL("seed %u: head slot %u lost (l2_of %u, holds %u)", seed, p, l2_of[p], l2_page[p]);
+    for (uint32_t v = L2_HEAD; v < L2_MAX; v++) if (l2s[v] && !l2_busy[v]) {   /* a head page in a victim slot comes in whole and goes home when it leaves */
+        void *f0 = (void *)(uintptr_t)FBASE;
+        for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == 3 || !k) { fpg[k] = 0xFFFFFFFFu; ftag[k] = 0xFFFF; }
+        l2_drop(v); l2_drop(3);
+        l2_page[v] = 3; l2_of[3] = (uint8_t)(v + 1); vtag[blk(l2s[v])] = l2_sum[v] = PTAG(3);
+        if (l2_page_in(3, 0, f0) != 0) FAIL("seed %u: page 3, away from its slot, came in parts", seed);
+        fhave[0] = 0xFFFF; l2_victim(f0);
+        if (l2_of[3] != 4) FAIL("seed %u: page 3 did not go home (l2_of %u)", seed, l2_of[3]);
+        break;
+    }
     check("end");
     if (fails) printf("seed %u failed\n", seed);
 }
@@ -634,6 +688,9 @@ int main(int argc, char **argv) {
     for (uint32_t s = 1; s <= n && !fails; s++) run(s);
     if (!fails) { readahead(); oneshot(); policy(); }
     if (!fails && !n_ahead) FAIL("no page was read ahead");
+    printf("l2file_host: %u further parts by their own miss, %u frames filled up, %u parts L2 had lost\n", n_part, n_fillup, n_orphan);
+    if (!n_part || !n_fillup) FAIL("no part was copied");
+    if (n_orphan > n_part / 1000) FAIL("%u parts lost: a slot went before its frame was filled up", n_orphan);   /* damaged slots, a drop during the page-in */
     printf("l2file_host: %u steps, %u stages, %u trades (%u of microcode pages), %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, given %u, moved %u, read ahead %u of %u (%u not kept): %s\n",
            n_step, stage_n, n_trade, n_vu, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, n_give, l2_moved, n_next, n_read, n_lost, fails || !n_vu || !n_give ? "FAILED" : "all pass");
     return fails != 0;

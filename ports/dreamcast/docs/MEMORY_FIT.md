@@ -1395,6 +1395,26 @@ after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against
 - "changed pages back from VRAM N" at the end of the "anon: rate" line. Tests: `deltatest.c` play_own (4 cases), `l2file_host.c` (filed again).
 - The "slow:" line names the time of the disc page-ins of the overlays, a line "OVL: pi PAGE ADDRESS disc" each of them (`overlays.py hot` reads it).
 
+### 20.12 Code pages come in by 4 KiB parts (2026-12-25, hw-preplay)
+**Why.** A copy of a 64 KiB code page out of VRAM costs 2.06 ms: 2,048 bursts of 0.61 us (1.25 ms), the checksum, the write-back. Of the bursts only fewer bytes save
+time. The pages that go round the 6 free frames run very little of themselves before they leave again: replay of the block logs (tests/mem/coldreplay.py's
+frames and pins on 4 logs, 7 stage plays, 987 stays): **1.8 of 16 parts of 4 KiB per stay, median 1**, 90 % at most 5.
+
+**What.** A page-in from L2 copies the part that faulted; each further part is copied by its own TLB miss, inside the exception (about 0.1 ms, no thread switch; `sp_fault`
+does the same for ANON pages). Pages from the disc, overlay pages and builds without COLDSUM.BIN come whole as before.
+- src/mem/dc_vmem.c: `fr[].have` = the valid parts, `PT_PART` in the page table = mapped by 4 KiB entries. The miss vector reads the bit as "not resident" and leaves
+  the page to the C path, so whole pages cost what they did. A frame that is whole gets its 64 KiB entry at its first miss after a flush: an SH-4 stops on two
+  UTLB entries for one address, and the emulator does not show that.
+- src/mem/dc_cold.c: `l2_part`, `cold_part`, `l2_page_in`. A frame's page keeps its L2 slot; a slot that is needed elsewhere first fills the frame up (`l2_drop`), so the slot
+  rules (a page in a frame has a spare copy) hold and no page is read from the disc more often than before. A pin fills the frame up too: a pinned page lends its slot.
+- COLDSUM.BIN: a 16-bit sum per part (32 bytes a page, 3,872 for 121 pages; the buffer grows from 2 to 4 KiB). Every part is checked before it runs. The file and the ELF
+  must be of one build: with a file of another size the port runs without sums.
+
+**Expected** (bus model, same logs): time of all page copies in play to 31-37 %. Not measured yet (PERF_LEDGER.md "hw-preplay").
+**Tests.** tests/mem/parts_host.sh (UTLB, write-back and I-cache modelled; 5 mutations detected), l2policy_host.sh (parts under random preemption, damaged slots),
+coldsum_host; on the emulator tests/mem vmtest ("part_*") and coldtest.
+**Log.** "cold: rate ... l2 hits N (.. us each, +M parts)": N page-ins, M further parts; "us each" is the time of both by N.
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**

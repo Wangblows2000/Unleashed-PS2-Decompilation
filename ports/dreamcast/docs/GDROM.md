@@ -359,6 +359,7 @@ From the Dreamcast/Dev.Box System Architecture document, not measured:
 - Old copy: 8,192 single 64-bit reads through P2, ~250-350 ns each = **2-2.9 ms** (estimate). New copy
   (`src/mem/dc_vramrd.h`): 2,048 operand cache line fills through P1, ~400 ns each = **~0.8 ms** (estimate). Flycast models
   neither, so an emulator run shows no difference. (hw-texfix counts ~610 ns per line read: ~1.25 ms per page.)
+- Since 2026-12-25 a code page-in copies 4 KiB parts as they are touched, 1.8 of 16 on average (MEMORY_FIT.md 20.12); the figures here are for a whole page.
 - Coherency: each line is dropped (`ocbi`, clean) right after its four loads with interrupts masked, so no cached VRAM line
   outlives its read. Writes (hw-texfix 2026-12-23): `movca.l` + four stores + `ocbp` per line through P1, 2,048 bursts of 32
   bytes; before, 8,192 8-byte P2 stores, a size Table 2-1 does not list. The console had 44 bad L2 pages in one session
