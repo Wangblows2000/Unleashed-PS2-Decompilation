@@ -35,6 +35,7 @@ Delete this file when the batch is through.
 | 9ccbaa5c4 | a texture whose stub's page is out is known by the page's snapshot number (hw-tex2; read by a666) | part of 0.45 at 0x3C | - |
 | 6872a7da1 | ta_grow asks the DMA once a transfer (hw-sys3; read by a666) | -0.05 to -0.1 all | ta_pack.sh had no verdict (time limit) |
 | 6ba5266ac | build_state: another material on the same target straight to the state table (hw-sys3; read by ac11) | -0.04 to -0.07 all | a fault would be a wrong or missing material |
+| 01e322b0a | ta_sync tells ta_grow which transfer is over (hw-sys3; read by ac11) | with a1ea757ff | out together with a1ea757ff |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
