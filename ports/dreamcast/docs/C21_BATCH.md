@@ -32,6 +32,7 @@ Delete this file when the batch is through.
 | ad25dece7 | dc_vu1.c: the glue's state in three cache lines (hw-tight; read by a666) | not estimated, all | - |
 | 489656d85 | perf line: no whole-box draws, one pass a row (hw-hudline2 24c75ca41; read by a666) | -0.05 to -0.1 all | one uncached VRAM read a picture in the vblank interrupt |
 | 904622599 | a new texture asks the sleeping sets by one byte a slot (hw-tex2; read by a666) | part of 0.5 DR | textures wrong or VRAM faults: this and the next first |
+| 9ccbaa5c4 | a texture whose stub's page is out is known by the page's snapshot number (hw-tex2; read by a666) | part of 0.45 at 0x3C | - |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
