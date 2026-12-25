@@ -300,7 +300,7 @@ GAME_WRAPS += func_00363200 func_001F9760 func_00363030
 # GSK closest feature (src/platform/dc_gskfeat.c, host test tests/asm_c/test_gskfeat.sh)
 GAME_WRAPS += func_0061EFE0 func_0061E250 func_00634760 func_0059E4D0
 # linear cast, convex against triangle, triangle of a mesh (src/platform/dc_cast.c, host test tests/asm_c/test_cast.sh)
-GAME_WRAPS += func_005826C0 func_00568BE0 func_0058E520
+GAME_WRAPS += func_005826C0 func_00568BE0 func_0058E520 func_0055C830
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)

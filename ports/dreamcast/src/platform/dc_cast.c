@@ -3,6 +3,8 @@
  * 0x5826C0 (body a, body b, input, collector, start collector): linear cast of one shape pair: the closest points now, then
  *   steps along the path until the distance is small enough.
  * 0x568BE0 (body a, body b, input, collector): closest points of a convex shape and a triangle.
+ * 0x55C830 (body a, body b, input, collector, start collector): linear cast against a shape with many children: the children in
+ *   the box of the whole path, each one through the filter and the pair's own cast.
  * 0x58E520 (mesh, index, buffer): one triangle of a mesh as a triangle shape.
  * Body: +0 shape, +4 key, +8 motion (columns, translation at +0x30), +0xC parent. Contact: position, normal, distance.
  * The originals write their timers only into a monitor stream with room; the game has none (as in 0x636AB0).
@@ -15,6 +17,7 @@ void mips_trap_insn(const char *, const char *);
 uint32_t func_0054D210(uint32_t, uint32_t, uint32_t);
 uint32_t func_006220A0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_00622470(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_00552AF0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_0061EFE0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 typedef uint32_t __attribute__((may_alias)) kc_w;
 typedef uint32_t (*kc_fn)(uint32_t, uint32_t, uint32_t, uint32_t);
@@ -101,6 +104,43 @@ uint32_t __wrap_func_005826C0(uint32_t a, uint32_t b, uint32_t in, uint32_t coll
         if (d <= PF(W(in + 0x68))[0]) break;
     }
     VF(coll, 0xC)(coll, A32(&ev), 0, 0);
+    return 0;
+}
+
+uint32_t __wrap_func_0055C830(uint32_t a, uint32_t b, uint32_t in, uint32_t coll, uint32_t start) {
+    KC_BUF float m[16] __attribute__((aligned(16)));
+    KC_BUF float box[8] __attribute__((aligned(16)));
+    KC_BUF uint32_t buf[128] __attribute__((aligned(16)));   /* the child's shape */
+    KC_BUF struct { uint32_t p, n, cap, in[128]; } keys;     /* hkInplaceArray */
+    KC_BUF uint32_t body[4] __attribute__((aligned(16)));
+    KC_BUF volatile int8_t ok;
+    const uint32_t mon = W(0x00872F68u), sa = W(a), sb = W(b);
+    if (W(mon + 4) < W(mon + 0xC)) mips_trap_insn("mfc0", "func_0055C830");
+    func_0054D210(A32(m), W(b + 8), W(a + 8));
+    ((uint32_t (*)(uint32_t, uint32_t, uint32_t, float))mips_resolve(W(W(sa) + 0x24)))(sa, A32(m), A32(box), PF(in)[1]);
+    {   /* the path in b's space (0x54F7E0) stretches the box */
+        const float *t = PF(W(b + 8)), *q = PF(in + 0x50), x = q[0], y = q[1], z = q[2];
+        for (int i = 0; i < 4; i++, t += 4) {
+            const float v = i == 3 ? 0.0f : (x * t[0] + y * t[1]) + z * t[2];
+            box[i] = box[i] + (0.0f < v ? 0.0f : v);
+            box[4 + i] = box[4 + i] + (0.0f <= v ? v : 0.0f);
+        }
+    }
+    keys.p = A32(keys.in); keys.n = 0; keys.cap = 0x80000080u;
+    VF(sb, 0x30)(sb, A32(box), A32(&keys), 0);
+    const uint32_t row = W(sa + 0xC) << 5, *k = (const uint32_t *)(uintptr_t)keys.p, *const e = k + keys.n;
+    body[2] = W(b + 8); body[3] = b;
+    const uint32_t cont = VF(sb, 0x1C)(sb, 0, 0, 0);
+    for (; k != e; k++) {
+        const uint32_t flt = W(in + 8);
+        ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))mips_resolve(W(W(flt) + 8)))(A32(&ok), flt, in, a, b, cont, *k);
+        if (!ok) continue;
+        const uint32_t ch = VF(cont, 0x1C)(cont, *k, A32(buf), 0), disp = W(in);
+        body[0] = ch; body[1] = *k;
+        const uint32_t j = *(const uint8_t *)(uintptr_t)(W(ch + 0xC) + row + disp + 416);
+        ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))mips_resolve(W(j * 20 + disp + 2476)))(a, A32(body), in, coll, start);
+    }
+    if (!(keys.cap & 0x80000000u)) func_00552AF0(W(0x00872F58u), keys.p, (keys.cap & 0x3FFFFFFFu) << 2, 22);
     return 0;
 }
 
