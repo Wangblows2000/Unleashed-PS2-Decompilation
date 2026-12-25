@@ -146,7 +146,7 @@ skip (PRMODE and tag at 504), `skin_two` (504, 505, 1012-1015), `gs_pvr_upl_run`
 **Risks.** An init that never runs is only correct if the next draw brings its own (every leaf above does: 0x5371F0 before the ref). Counted, not assumed: a program state asked for after its
 constants were replaced prints in the report. Not bit-exact at vertex level in (c); game state is untouched (nothing here is read by the game).
 
-## Two passes: state of up to 8 meshes, then their strips (branch hw-twopass, NOT MEASURED, NOT RUN)
+## Two passes: state of up to 8 meshes, then their strips (branch hw-twopass, TA lists compared, NOT MEASURED, not run in the game)
 
 Why: the chain walk with the GS state build and the strip loop do not fit the 8 KB code cache together, so both are fetched again for every mesh. A replay of the calls gave 0.9-1.1 ms
 an update at Dragon Road and Eggmanland, up to 2.0 with an ideal order of the code (ad175709a0a27d540). Expected, not measured with this code.
@@ -167,6 +167,13 @@ another target, offset or scissor (`geo_build`); another alpha table (`fk_alut`)
 
 **RAM** (PROF=0 NOSTATS=1): .bss 1,676 bytes, code 3,300 bytes: 5.1 KB of the ~28 KB left.
 
-**Open**: run_eq.sh (same TA words as hw-c20), the game, ms. `src/gametext/text_order.txt` is from an older trace: the gain needs a new order with the first pass's functions (`dc_nnmesh_run`,
+**Compared** (`tests/pvr/run_eq.sh`, Flycast, sources of hw-c20 4a1f3f470 against these; corpora dr_bf, dr_nc, dr, corpus_close_bf through `vmc_nm1.py`; 48 frames, 3,624 meshes): every TA list sent is the
+same word for word, 528 lists with the pool of 4,096 entries, 718 with 2,560; so are each mesh's entries, `ta_less`, far ranges, chunks, depth fit and scene. 692 / 349 meshes were kept, queues of 1 to 6;
+with `DC_TP_MAX` 2 the queue ran full 125 times, same lists. Control: without the sync in `geo_build` 53 lines differ, 11 of them lists sent.
+One difference stays, so the script says FAIL (2 lines, frames 4 and 5, mesh 39): a mesh that draws nothing right behind a drawn one, no register write between. The old path leaves the first mesh's strip open in the
+parser, the queue ends it at the second's PRIM (as the old path does too when a register write lies between). Only a GIF strip without a PRIM of its own directly behind would show it.
+Not reached: a queue of 7 or 8.
+
+**Open**: the game, ms. `src/gametext/text_order.txt` is from an older trace: the gain needs a new order with the first pass's functions (`dc_nnmesh_run`,
 `dc_strip_plain`, `keep`, `gs_pvr_vu_run`, `build_state`, `put_const`) apart from each other and the second pass's (`plain_go`, `gs_pvr_vu_run_open`, `dc_strip_f`, `vu_close`) likewise; between the two it does not matter.
 With statistics on, "VU1-GUARD kept mesh" says that a record was not drawn whole: that must never appear.

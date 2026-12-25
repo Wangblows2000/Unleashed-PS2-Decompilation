@@ -59,7 +59,7 @@ static uint32_t mix, took, left_, copen, ccull, cclip, ctab, cavm, cgone, corth,
 #ifdef DC_STRIP_S_H
 int __real_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need); void __real_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s);
 int __wrap_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need) {
-    if (mix) { rs2 = rs2 * 1664525u + 1013904223u; if (rs2 >> 30 == 0) return 0; }
+    if (mix && rs2 >> 30 == 0) return 0;                                             /* (rs2: one draw a mesh, so that two builds that ask another number of times choose the same) */
     const int r = __real_gs_pvr_vu_run(prim, s, need); if (r) took++; else left_++; return r;
 }
 void __wrap_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) {
@@ -213,7 +213,7 @@ int main(int argc, char **argv) {
             if (tg2 && rn(12) == 0) { target(rn(2)); flush(); }
             if (rn(10) == 0) { strip(3 + rn(12), 0); if (rn(2)) { state(); flush(); } if (rn(2)) strip(1 + rn(4), 1); }
             for (uint32_t j = 0; j < 4; j++) if (&v[j] != c) v[j].cur_prog = ~0u;       /* (another corpus' program is in the VU) */
-            camera(c, m, h < 5 ? h : 0);
+            camera(c, m, h < 5 ? h : 0); rs2 = rs2 * 1664525u + 1013904223u;
             kick(c, m); uncamera();
             streams += strm >= 0;
             if ((f & 2) && rn(8)) continue;                                           /* many meshes in a row: the queue fills */
