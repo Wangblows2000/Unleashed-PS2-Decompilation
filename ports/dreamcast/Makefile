@@ -349,6 +349,7 @@ GAME_WRAPS += func_00536110 func_00537210 func_00537220 func_00536980
 # the callers that only add constants to those, and the kick of a rigid mesh (0x523060 / 0x52CF60)
 GAME_WRAPS += func_00536960 func_00536390 func_005363A0 func_005363C0 func_005363D0 func_00536410 func_00536420 func_00536460 func_00536940
 GAME_WRAPS += func_00536CE0 func_00536A60 func_00537EA0 func_005371F0 func_00523B80 func_00527CE0 func_00523060 func_0052CF60 func_00523300 func_0052BAA0
+GAME_WRAPS += func_00528A10 func_00509D80 func_0051EDE0   # a model's textures: the tags in one go
 # 0x540010 / 0x53FE40 wavelet animation sampling with decoded blocks kept between updates (src/platform/dc_hkachunk.c,
 # host test th-hkachunk)
 GAME_WRAPS += func_00540010 func_0053FE40

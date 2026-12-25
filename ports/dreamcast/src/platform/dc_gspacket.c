@@ -291,6 +291,53 @@ uint32_t __wrap_func_00536980(uint32_t adr, uint32_t a, uint32_t qwc) {
 uint32_t __wrap_func_005363C0(uint32_t s) { return __wrap_func_00536980(0x1F0, s, 4); }
 uint32_t __wrap_func_005363D0(uint32_t s) { return __wrap_func_00536980(0x1F4, s, 4); }
 
+/* ---- the textures of a model: a call tag per picture to its upload packet, then the reference to the list's end packet ----
+ * func_00528A10 (list): pictures +0 (count) and +0xC (their pointers), its texture memory +4 (start), +8 (size): marks when it meets that of
+ *   the two buffers named below. In one go: 0x538EC0 / 0x537210 a picture, 0x5381F0 / 0x537220 at the end; 0x525210, 0x5341E0, 0x5341A0 read
+ *   in place. The mode *0x873E48 == 1 (packets by the other path) stays the original.
+ * func_00509D80 (set, i): the list (+0x20) of the set's kind (+0xC: 0 the first, 1 number i). func_0051EDE0 (names): the current names, no
+ *   texture known. */
+#define GP_BIT16(a) (*(volatile uint16_t *)(uintptr_t)(a))
+extern uint32_t __real_func_00528A10(uint32_t);
+uint32_t __wrap_func_00528A10(uint32_t l) {
+    if (__builtin_expect(GP_W(0x00873E48u) == 1, 0)) return __real_func_00528A10(l);
+    const uint32_t n = GP_W(l), lo = GP_W(l + 4), hi = lo + GP_W(l + 8) - 1, c = gp_chan(GP_CTX);
+    const volatile uint32_t *pic = (const volatile uint32_t *)(uintptr_t)GP_W(l + 0xC);
+    uint32_t t = GP_W(c + 0x24), v = GP_W(c + 0x48);
+    for (uint32_t i = 0; i < n; i++, t += 16, v = 0) {
+        __builtin_prefetch((const void *)(uintptr_t)(t + 32));
+        GP_W(t) = 0x50000000u; GP_W(t + 4) = *pic++ + 0x20; GP_W(t + 8) = v; GP_W(t + 0xC) = 0;
+    }
+    if (n) {
+        if ((GP_W(0x0089CAC0u) & 3u) && hi >= GP_W(0x0089CAC4u) && GP_W(0x0089CACCu + 4u * *(volatile uint8_t *)(uintptr_t)0x0089CAE4u) >= lo)
+            GP_BIT16(0x0089CAEAu) = 1;
+        if (GP_W(0x0089EE10u)) {
+            const uint32_t a = GP_W(0x0089EEECu);
+            if (hi >= a && a + GP_W(0x0089EEF0u) - 1 >= lo) {
+                GP_W(0x0089EF04u) = 1;
+                const uint32_t p = GP_W(0x0089EF08u);
+                if (p) { GP_W(p) = 0x30000005u; GP_W(p + 4) = 0x0089EF10u; GP_W(p + 0xC) = 0; }
+            }
+        }
+    }
+    const uint32_t e = GP_W(0x00873E80u), q = (GP_W(e) & 0x7FFFu) + 1;
+    GP_W(t) = 0x30000000u | (q & 0xFFFFu); GP_W(t + 4) = e; GP_W(t + 8) = v; GP_W(t + 0xC) = q | 0x51000000u;
+    GP_W(c + 0x24) = t + 16;
+    GP_W(c + 0x3C) = GP_W(c + 0x3C) + n + 1;
+    GP_W(c + 0x48) = 0x11000000u;
+    return 0;
+}
+uint32_t __wrap_func_00509D80(uint32_t s, uint32_t i) {
+    if (!GP_W(s + 0x24)) return 0;
+    const uint32_t k = GP_W(s + 0xC);
+    if (k == 1) { if (i >= GP_W(s + 0x1C)) return 0; } else if (k) return 0; else i = 0;
+    return __wrap_func_00528A10(GP_W(GP_W(s + 0x20) + 4 * i));
+}
+uint32_t __wrap_func_0051EDE0(uint32_t names) {
+    GP_W(0x0089C964u) = 0xFFFFFFFFu; GP_W(0x00873CC8u) = names; GP_W(0x0089C968u) = 0xFFFFFFFFu; GP_W(0x00873D90u) = 1;
+    return 1;
+}
+
 /* ---- the kick of one rigid mesh: a+4 = {flags, qwords, address of its packet} ---- */
 static __attribute__((noinline)) uint32_t gp_kick(uint32_t a) {
     const uint32_t s = GP_W(a + 4), n0 = GP_W(s);
