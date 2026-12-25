@@ -77,6 +77,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 3690dba86 | hw-csd baea1d44a: HUD draw walk keeps the shown nodes (read by ac11) | -0.15 to -0.2 (estimate) | link, game, ms; HUD parts missing: this one |
 | 33b76d30b | hw-csd 45381f77b: HUD channels in one pass (read by ac11) | -0.05 to -0.1, tutorial -0.2 (estimate) | link, game, ms; boost gauge wrong: out first |
 | 21a299f8f | hw-csd 133c7fc72: HUD pattern node 0x280F70 (read by ac11) | -0.1 (estimate) | link, game, ms |
+| 516bcd65d | hw-prep4 6f13f2bc0: object draw set-up in one native (packet read by a666, rest by ac11) | -0.05 to -0.15 (estimate) | game, ms, controls |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
