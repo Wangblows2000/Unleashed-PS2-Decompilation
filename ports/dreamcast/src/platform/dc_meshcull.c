@@ -470,7 +470,7 @@ uint32_t func_0052C090(void);
 uint32_t func_00536420(uint32_t);
 uint32_t func_0052C140(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_005246B0(MC_ARGS), func_0052AF30(MC_ARGS), func_00522D50(MC_ARGS), func_00522D90(MC_ARGS);
-uint32_t func_00536A60(uint32_t, uint32_t, uint32_t);
+uint32_t dc_gp_mvp(uint32_t, uint32_t), dc_gp_reg0(uint32_t);   /* dc_gspacket.c */
 uint32_t func_0051E640(uint32_t, uint32_t);
 uint32_t func_0052F940(uint32_t, uint32_t);
 uint32_t func_00523060(uint32_t), func_0052CF60(uint32_t);
@@ -526,9 +526,8 @@ static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uin
     }
     if (how & MC_PAL) {
         if (mc_pal.mvp != m) {
-            func_005184C0(MC_BUF(buf), D_PROJ, m);
+            dc_gp_mvp(D_PROJ, m);
             for (int i = 0; i < 4; i++) mc_pal.row[i] = dc_vu0_vf[10][i];
-            func_00536A60(1, MC_BUF(buf), m);
             mc_pal.mvp = m;
         } else for (int i = 0; i < 4; i++) dc_vu0_vf[10][i] = mc_pal.row[i];
     }
@@ -588,51 +587,78 @@ static __attribute__((noinline)) uint32_t mc_loop(uint32_t obj, uint32_t sub, ui
  * tail call) would sit in is theirs: 0x532F30 keeps its node status pointer there (tools/audit/argslots.py) */
 #define MC_ARGS4 uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
 #define MC_ARGS5 MC_ARGS4, uint32_t t0
-#define MC_PASS5 a0, a1, a2, a3, t0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f
 uint32_t __wrap_func_00523640(MC_ARGS4) { return mc_loop(a0, a1, a2, a3, MC_PAL); }
 uint32_t __wrap_func_005327C0(MC_ARGS4) { return mc_loop(a0, a1, a2, a3, 0); }
 uint32_t __wrap_func_00532C40(MC_ARGS4) { return mc_loop(a0, a1, a2, a3, MC_FLAGS); }
 uint32_t __wrap_func_0052C660(MC_ARGS4) { return mc_loop(a0, a1, a2, a3, MC_FLAGS | MC_PAL); }
 
-/* ---- whole object: the one-matrix draws func_00532A40 / func_00532F30 (obj, matrix, node status, type mask, flags) ----
- * They walk the sub-objects the type mask selects (mask 0x80000000, or type & (mask & 7) and type & (mask & 0x300)),
- * skip skinned ones (0x200) and hand the rest to 0x5327C0 / 0x532C40. Around the walk they only submit: the begin /
- * end list entries (0x5371C0, 0x523B80), the light matrix (0x52BAA0) and the MVP (0x536A60) to VU1, and the draw
- * state words the next object draw sets again. When every mesh set the walk would reach is skipped anyway (node
- * status bit 0, or culled above) the draw is not called. The node status pass before it (0x5325B0 -> 0x5165D0, which
- * also writes globals) is not touched. Called unchanged: flags & 1 (0x52BC00 returns early), flags & 0x1100 (GS state
- * packets of 0x51E810 / 0x51E9E0), a pending repeat pass, no sub-objects, no usable camera, primitive-list sets. */
-static int mc_object_skipped(uint32_t obj, uint32_t mtx, uint32_t nst, uint32_t mask, uint32_t flags) {
+/* ---- whole object (obj, matrix or palette, node status, type mask, flags) ----
+ *   func_00532A40, func_00532F30 (flags & ~2): one matrix; func_005239A0, func_0052CA90 (flags & ~2): a palette.
+ * They walk the sub-objects the type mask selects (mask 0x80000000, or type & (mask & 7) and type & (mask & 0x300)): skinned ones (0x200)
+ * to 0x5233A0 / 0x52C2E0 with a palette, left out with one matrix; the rest to mc_loop. Around the walk they only submit: the begin / end
+ * list entries (0x5371C0, 0x523B80), with one matrix the light matrix (0x523300 / 0x52BAA0) and the product with the projection to VU1, and
+ * the draw state words the next object draw sets again. When every mesh set the walk would reach is skipped anyway (node
+ * status bit 0, or culled above) nothing of that is made. The node status pass before it (0x5325B0 -> 0x5165D0, which
+ * also writes globals) is not touched. Drawn as it is: flags & 1 (0x52BC00 returns early), flags & 0x1100 (GS state
+ * packets of 0x51E810 / 0x51E9E0), a pending repeat pass, no sub-objects, no usable camera, primitive-list sets, skinned sub-objects. */
+static int mc_object_skipped(uint32_t obj, uint32_t mtx, uint32_t nst, uint32_t mask, uint32_t flags, uint32_t pal) {
     if ((flags & 0x1101u) || MC_W(D_REPEAT)) return 0;
     const uint32_t nsub = MC_W(obj + 0x38);
     if (!nsub) return 0;
-    const uint32_t how = mc_cam_get() ? MC_CULL : 0;
+    const uint32_t how = pal | (mc_cam_get() ? MC_CULL : 0);
     uint32_t sub = MC_W(obj + 0x3C);
     for (uint32_t i = 0; i < nsub; i++, sub += 0x14u) {
         const uint32_t ty = MC_W(sub);
         if (mask != 0x80000000u && !((ty & mask & 7u) && (ty & mask & 0x300u))) continue;
-        if (ty & 0x200u) continue;
+        if (ty & 0x200u) { if (pal) return 0; continue; }
         const uint32_t k = mc_next(obj, sub, mtx, nst, how, 0);
-        if (k < MC_W(sub + 4)) { mc_first.sub = sub; mc_first.k = k; mc_first.how = how; return 0; }   /* the loop starts there */
+        if (k < MC_W(sub + 4)) { mc_first.sub = sub; mc_first.k = k; mc_first.how = how & MC_CULL; return 0; }   /* the loop starts there */
     }
     return 1;
 }
-uint32_t __real_func_00532A40(MC_ARGS) __attribute__((weak));
-uint32_t __real_func_00532F30(MC_ARGS) __attribute__((weak));
-uint32_t __wrap_func_00532A40(MC_ARGS5) {
-    if (mc_object_skipped(a0, a1, a2, a3, t0)) { DC_STAT(dc_meshcull_st.objskip++); return 0; }
+uint32_t func_0052BC00(uint32_t), func_0051E9E0(void), func_0051E810(void), func_00523B80(void);
+uint32_t __wrap_func_005233A0(MC_ARGS), __wrap_func_0052C2E0(MC_ARGS);
+static __attribute__((noinline)) uint32_t mc_object(uint32_t obj, uint32_t mtx, uint32_t nst, uint32_t mask, uint32_t flags, uint32_t how) {
+    const uint32_t nsub = MC_W(obj + 0x38);
+    if (!nsub) return 0;
+    if (mc_object_skipped(obj, mtx, nst, mask, flags, how & MC_PAL)) { DC_STAT(dc_meshcull_st.objskip++); return 0; }
     DC_STAT(dc_meshcull_st.objdraw++);
-    const uint32_t v = __real_func_00532A40(MC_PASS5);
+    if (how == (MC_PAL | MC_FLAGS) && func_0052BC00(flags)) return 1;
+    D_(0x94) = obj; D_(0x98) = mtx; D_(0x9C) = nst; D_(0xA0) = mask; D_(0xA4) = flags;
+    D_(0x70) = 0xFFFFFFFFu; D_(0x78) = 0xFFFFFFFFu;
+    if (how == MC_FLAGS && func_0052BC00(flags)) return 1;
+    if (!(how & MC_FLAGS)) D_(0xC0) = flags >> 1 & 1;
+    dc_gp_reg0(0x1A);
+    MC_W(0x00873D20u) = 0;
+    if (D_(0x150)) {   /* what the last draw left set: unknown now */
+        for (uint32_t o = 0x154; o <= 0x170; o += 4) if (o != 0x158) D_(o) = 0xFFFFFFFFu;
+        D_(0x17C) = 0xFFFFFFFFu; D_(0x180) = 0xFFFFFFFFu; D_(0x184) = 0;
+    }
+    if (how & MC_FLAGS) {
+        if (flags & 0x100u) func_0051E9E0(); else if (flags & 0x1000u) func_0051E810();
+    }
+    if (!(how & MC_PAL)) {
+        if (!(how & MC_FLAGS)) { func_005184C0(0x0089ED90u, D_LIGHTM, mtx); func_00523300(0x0089ED90u); }
+        else if (!D_(0x114)) { func_005184C0(0x0089EDD0u, D_LIGHTM, mtx); func_0052BAA0(0x0089EDD0u); }
+        dc_gp_mvp(D_PROJ, mtx);
+    }
+    uint32_t sub = MC_W(obj + 0x3C);
+    for (uint32_t i = 0; i < nsub; i++, sub += 0x14u) {
+        const uint32_t ty = MC_W(sub);
+        if (mask != 0x80000000u && !((ty & mask & 7u) && (ty & mask & 0x300u))) continue;
+        D_(0x88) = i;
+        if (!(MC_W(sub) & 0x200u)) mc_loop(obj, sub, mtx, nst, how);
+        else if (how & MC_PAL) (how & MC_FLAGS ? __wrap_func_0052C2E0 : __wrap_func_005233A0)(obj, sub, mtx, nst, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    }
+    if (how & MC_FLAGS) { D_(0x118) = 0; D_(0x124) = 0; }
+    const uint32_t v = func_00523B80();
     mc_first.sub = 0;
     return v;
 }
-uint32_t __wrap_func_00532F30(MC_ARGS5) {
-    if (mc_object_skipped(a0, a1, a2, a3, t0)) { DC_STAT(dc_meshcull_st.objskip++); return 0; }
-    DC_STAT(dc_meshcull_st.objdraw++);
-    const uint32_t v = __real_func_00532F30(MC_PASS5);
-    mc_first.sub = 0;
-    return v;
-}
+uint32_t __wrap_func_00532A40(MC_ARGS5) { return mc_object(a0, a1, a2, a3, t0, 0); }
+uint32_t __wrap_func_00532F30(MC_ARGS5) { return mc_object(a0, a1, a2, a3, t0, MC_FLAGS); }
+uint32_t __wrap_func_005239A0(MC_ARGS5) { return mc_object(a0, a1, a2, a3, t0, MC_PAL); }
+uint32_t __wrap_func_0052CA90(MC_ARGS5) { return mc_object(a0, a1, a2, a3, t0, MC_PAL | MC_FLAGS); }
 
 extern uint32_t dc_nncull_dist __attribute__((weak)), dc_nncull_small __attribute__((weak));   /* dc_nncull.c: the draw distance (not in the host test) */
 void dc_nnmesh_report(void) __attribute__((weak));   /* dc_vu1.c: the "nnmesh:" line */
