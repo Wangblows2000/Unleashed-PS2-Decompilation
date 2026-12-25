@@ -439,6 +439,12 @@ Test `tests/audit/retabi/run.py` (53 checks, 0 failures):
 - v0_prov, gcc_ret and hidden_ok cases;
 - every open tsv row is covered by a proposal.
 
+2026-12-25: `f0_read_after` followed the code only up to the first branch: a float result read behind one was dropped
+and a stale f0 used. Now all paths up to the next call or return. SLUS (17,245 functions): 57 call sites, none lost; the
+translated ones are in 0015EEA0, 001B8BE0, 001C5E50 (boost gauge without length), 0026EF00, 002ADCD0, 002AEE70, 002B82B0,
+002D7A10 (3D camera), 002E0DD0, 00306E00, 003383F0, 003CCB50 (FOV), 003D81B0, 00421110, 00446D20, 0046FEB0, 00471400 (virtual
++0x84), 004EDD20, 004EF080, 004F40F0, 00540D10 and the libm units 00674888, 00675BD8, 006760B0; overlays: none.
+
 ## 12. Decomp layout fidelity (`memdump.cc`, `layout_sweep.py`, `layout_audit.py` -> `build-abi/layout.tsv`, 2026-12-08)
 Decomp files redeclare class layouts per file. MW gives every aggregate local its own 16-byte slot, so matching code
 can write past a local the decomp declared too short and still be correct on the EE. Under GCC the local is packed
