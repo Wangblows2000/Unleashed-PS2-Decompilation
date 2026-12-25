@@ -20,6 +20,7 @@ Delete this file when the batch is through.
 | 598549948 | Havok box manifold 0x605750 native (hw-solver; read by a246) | -0.07 to -0.09 PTR, -0.05 to -0.07 EUC | - |
 | 9886a61b9 | course models' update 0x112BF0, 0x112C90, 0x112D70, 0x115D70 native (hw-hot2; read by a246) | -0.03 to -0.05 all | - |
 | fd0ff5f6c | block list 0x1159E0 native (hw-hot2; read by a246) | -0.01 all | more than 32 blocks at once |
+| 64dc7eb75 | texture set 0xD9530 native (hw-hot2; read by a246, ac11) | -0.01 to -0.02 all | - |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
