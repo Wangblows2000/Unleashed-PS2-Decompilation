@@ -61,7 +61,7 @@ static void ki_unlock(uint32_t w) {   /* the last one out makes the waiting chan
 }
 
 uint32_t __wrap_func_005DE980(uint32_t sim, uint32_t step) {
-    KI_BUF float in[20] __attribute__((aligned(16)));
+    KI_BUF float in[28] __attribute__((aligned(16)));   /* 0x5C8470 writes up to +0x58; the original keeps 0x6C bytes */
     int32_t still[KI_RUN];
     const uint32_t w = W(sim + 8), info = w + 0x1A0;
     ki_mon("func_005DE980");
