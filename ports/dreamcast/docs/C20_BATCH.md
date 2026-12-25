@@ -68,6 +68,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 1423516fc | hw-tex2 412c8361e (read by a07) | up to -1.8 where the flush happens | game, ms; watch flush counters and cut pictures |
 | 6452d4914 | hw-tex2 249b24610 (read by a07) | -0.04 DR, -0.15 EGB (estimate) | game, ms |
 | f15a20b01 | hw-tex2 6dc7a0769 (read by a07) | -0.1 to -0.4 (estimate) | game, ms; 'PVR-GUARD far entry is none' must not appear; far_eq.sh |
+| 28cb0e245 | BOOST GAUGE 60eadf2eb: mips2c.py takes a call's float result read behind a branch; 24 translated functions change (read by ac11; a4ea reads the rule) | fix, no ms | link, game; all translated units are made again; Apotos trace HUD+0xC1C must be 3.0 |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
