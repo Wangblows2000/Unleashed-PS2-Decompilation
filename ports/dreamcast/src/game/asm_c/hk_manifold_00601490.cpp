@@ -5,7 +5,7 @@
 #include "hk_manifold.h"
 extern "C" u32 func_006169B0(u32, u32, u32, u32, f32, f32, f32);
 static __attribute__((noinline)) void corners(f32 *p, u32 n, const f32 *m) {
-    do { const f32 x = p[0], y = p[1], z = p[2]; xpoint(p, x, y, z, m); p = at(p, 4); } while (--n);
+    for (; n; n--) { const f32 x = p[0], y = p[1], z = p[2]; xpoint(p, x, y, z, m); p = at(p, 4); }
 }
 extern "C" void hk_world_points(u32 ctx, u32 man, const f32 *plane, hk_pts *g) {
     const u32 a = U32(ctx), b = U32(ctx + 4), sa = U32(a), sb = U32(b), v = man + 4 + 8 * U8(man + 2);
