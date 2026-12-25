@@ -25,7 +25,7 @@ def cut(s):
     m = re.search(r'^#define SETR.*\n', s, re.M); o += m[0]
     old_ = 'static void build_full(void);' in s
     if old_: o += re.search(r'^static struct \{ uint32_t epoch.*\} bm;\n', s, re.M)[0] + re.search(r'^static struct \{ unsigned hits.*\} bm_n;', s, re.M)[0] + '\n'
-    else: o += re.search(r'^static struct \{ uint32_t k, te.*\} kb;.*\n', s, re.M)[0] + re.search(r'^static struct \{ unsigned ptop.*\} kb_n;', s, re.M)[0] + '\n#define HAVE_KB\n'
+    else: o += re.search(r'^typedef struct \{ uint32_t k, te.*\} kst_t;.*\n#define KT_LG.*\n.*\n.*kl PVR_HOT.*\n', s, re.M)[0] + 'static struct { unsigned kt; } rc_s;\n#define HAVE_KB\n'
     o += re.search(r'^static struct \{ uint64_t fr, sc.*\} geo;', s, re.M)[0] + '\n'
     # policy and render-target textures: stand-ins with the same effects
     o += '''static int gfx_class(tgt_t *T, int tme, uint64_t t0, unsigned ty) { %s const uint32_t r = h32((uint32_t)(T - tg) * 131 + ((uint32_t)t0 & 0x3FFF)); return r %% 11 < 7 ? GK_KEEP : r %% 11 == 7 ? GK_DROP_SHADOW : r %% 11 == 8 ? GK_DROP_POSTFX : tme ? GK_BLOB : GK_KEEP; }
@@ -43,12 +43,22 @@ static void fk_build(void); static void fk_z(void);
 '''
     o += 'static uint8_t alut_k[256]; static int alut_kv = -1; static uint8_t alut_p[256]; static int alut_pv = -1;\n' + fn(s, 'static uint32_t fix_a(')
     if old_: o += 'static void build_full(void);\n' + 'static void build_state(void) { build_full(); }\n' + fn(s, 'static void build_full(void) {')
-    else: o += fn(s, 'static inline __attribute__((always_inline)) void cur_new(') + fn(s, 'static __attribute__((noinline)) void state_off(') + fn(s, 'static void build_state(void) {')
+    else: o += fn(s, 'static inline __attribute__((always_inline)) void cur_new(') + fn(s, 'static __attribute__((noinline)) void state_off(') + fn(s, 'static __attribute__((noinline)) void state_make(') + TV + fn(s, 'static void build_state(void) {')
     o += fn(s, 'static void fk_z(void) {') + fn(s, 'static __attribute__((noinline)) void fk_alut(') + fn(s, 'static void fk_build(void) {')
     o += fn(s, 'static __attribute__((noinline)) void gs_prim(') + fn(s, 'void gs_pvr_vu_cull(') + fn(s, 'static int late_ok(') + fn(s, 'static void late_tr(') + fn(s, 'static void late_end(')
     return o
+TV = '''static view_t *tex_view(const uint64_t t0) {    /* the look-ups of the version before tex_view */
+    const unsigned tbp0 = t0 & 0x3FFF, psm = (t0 >> 20) & 0x3F, tw = (t0 >> 26) & 15, th = (t0 >> 30) & 15, cbp = (t0 >> 37) & 0x3FFF, cpsm = (t0 >> 51) & 15, csa = (t0 >> 56) & 31;
+    view_t *V; int ci;
+    if ((psm == 0x13 || psm == 0x14) && ((t0 >> 55) & 1)) return NULL;
+    if (psm == 0x13) { ci = clut_upl(cbp, cpsm); V = ci < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ci].seq); }
+    else { V = view_get(tbp0, psm, tw, th, 0, 0, 0, 0, 0); if (!V && view_t4baked) { ci = clut_upl(cbp, cpsm); V = ci < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ci].seq); if (V) S.t4baked++; } }
+    if (!V) S.no_tex++;
+    return V;
+}
+'''
 def main():
-    d = tempfile.mkdtemp(prefix='state_eq', dir='build' if os.path.isdir('build') else None)
+    d = tempfile.mkdtemp(prefix='state_eq')   # (TMPDIR)
     try:
         A = KOS + '/kernel/arch/dreamcast/include'
         for x in ('kos', 'arch', 'dc'): os.makedirs(d + '/s/' + x)
@@ -65,15 +75,13 @@ def main():
         bad = a != b
         print('state_eq: %d builds, %s: %s' % (sum(x.count('\n') for x in a), e, 'FAIL ' + str([x for x in df if x][:2]) if bad else 'PASS'))
         if bad: print(e); return 1
-        T = '((cl & 15) | bil | (uint32_t)(t0 >> 32 & 0x1C) << 4) << 7'
-        M = [('(uint32_t)(tex_alpha != 0) << 2', '0'), ('0) << 2 | tex_lv;', '0) << 2;'), ('| pk << 18', ''), ('te ^ kb.te', '0'), ('al ^ kb.al', '0'), ('ah ^ kb.ah', '0'), (T, T.replace('(cl & 15) | ', '')), (T, T.replace('bil | ', '')),
-             (T, T.replace(' | (uint32_t)(t0 >> 32 & 0x1C) << 4', '')), ('sg |= ((uint32_t)gs.alpha[1] & 0x30) << 12; ', ''), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('(uint32_t)(T->open >= 0 && scn[T->open].pt_seen) << 6', '0'), ('geo.ok = 0; kb.k = 0;', 'geo.ok = 0;'),
-             ('cur.late_l = cur.list; kb.k = 0;', 'cur.late_l = cur.list;'), ('plain && !pt_lock && !V->dt', 'plain && !V->dt'), 
-             ('h[1] = (h[1] & ~(uint32_t)PVR_TA_PM1_CULLING_MASK) | PVR_CULLING_SMALL << PVR_TA_PM1_CULLING_SHIFT;\n                h[2]', 'h[2]'), ('static __attribute__((noinline)) void state_off(void) { cur.ok = 0; cur_new(); }', 'static __attribute__((noinline)) void state_off(void) { cur.ok = 0; }')]
+        M = [('0) << 2 | tex_lv, a0', '0) << 2, a0'), ('(uint32_t)(gs.prmodecont != 0)) << 18;', '(uint32_t)(gs.prmodecont != 0)) * 0;'), ('(e->te ^ t2)', '0'), ('(e->al ^ a0)', '0'), ('(e->ah ^ a1)', '0'), ('((uint32_t)gs.clamp[c] & 15) | ', ''),
+             ('((uint32_t)gs.alpha[1] & 0x30) << 12', '0'), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('zmsk << 20', '0'), ('geo.ok = 0; kl = NULL;', 'geo.ok = 0;'), ('cur.late_l = cur.list; kl = NULL;', 'cur.late_l = cur.list;'), ('                h[1] = e->h1;\n', '')]
+        if len(sys.argv) < 4: M = []                      # controls: a third argument
         for i, (x, y) in enumerate(M):
             if new.count(x) != 1: raise SystemExit('state_eq: control anchor: ' + x)
             c, _ = run(new.replace(x, y), 'c%d' % i); same = c == a; bad |= same
-            print('  control %-60s %s' % (repr((x if x != T else 'T: ' + y)[:58]), 'STAYS EQUAL' if same else 'differs, as it must'))
+            print('  control %-60s %s' % (repr((x)[:58]), 'STAYS EQUAL' if same else 'differs, as it must'))
         print('state_eq:', 'FAIL' if bad else 'PASS'); return bad
     finally:
         if not os.environ.get('KEEP'): shutil.rmtree(d)

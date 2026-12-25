@@ -567,11 +567,12 @@ test-host: th-rnafull
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
 test-host: th-gamecut
-# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin)
+# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin), code frames filled by 4 KiB parts
 th-vram:
 	sh tests/mem/pvrmem_host.sh
 	sh tests/mem/l2span_host.sh
 	sh tests/mem/l2policy_host.sh
+	sh tests/mem/parts_host.sh
 	sh tests/mem/rapass_host.sh
 	sh tests/mem/fileorder_host.sh
 test-host: th-vram

@@ -761,7 +761,7 @@ def run_image(args):
 
 def run_hot(args):
     """PROF serials (tools/prof: 'PROF R pc pr n ...' triples), cache simulator dumps (cachesim_K.txt) or lists of tests/mem/coldall.py --hot ('P pc 1', 'S pc' now and
-    then in a play, 'L pc' outside the plays only) -> HOT: every overlay function a sample's pc or pr falls in, by the image ELFs of --out (img/<NAME>.elf, linked at the run-time windows), merged into the file (sample counts add up)."""
+    then in a play, 'L pc' outside the plays only), or any serial (its 'OVL: pi' lines) -> HOT: every overlay function a sample's pc or pr falls in, by the image ELFs of --out (img/<NAME>.elf, linked at the run-time windows), merged into the file (sample counts add up)."""
     img = os.path.join(args.out, 'img'); syms = []
     for n in NAMES:
         e = os.path.join(img, f'{n}.elf')
@@ -770,7 +770,7 @@ def run_hot(args):
             if len(f) == 4 and f[2] in 'Tt' and re.fullmatch(r'_func_[0-9A-F]{8}', f[3]): syms.append((int(f[0], 16), int(f[1], 16), n, int(f[3][6:], 16)))
     syms.sort(); starts = [x[0] for x in syms]; hits = {}; seen = {}
     for path in args.serial:
-        upd = 0
+        upd = 0; play = False
         for l in open(path, errors='replace'):
             if l.startswith('H updates '): upd = int(l.split()[2])
             if l.startswith('P ') and l.split()[2] != '0':   # cache simulator dump (docs/SH4_PERF.md): each function run in the window, once
@@ -778,6 +778,11 @@ def run_hot(args):
                 if OVL_VA <= v < OVL_VA + OVL_VSIZE and i >= 0 and v == starts[i]:
                     if 2 * int(l.split()[2]) < upd: k = (syms[i][2], syms[i][3]); seen[k] = seen.get(k, 0) - 1   # not in every update
                     else: hits.setdefault(syms[i][2], {})[syms[i][3]] = 1
+                continue
+            if l.startswith('cold: play '): play = l.startswith('cold: play start')
+            if l.startswith('OVL: pi '):                     # serial: the code that read a page from the disc
+                v = int(l.split()[3], 16); i = bisect.bisect_right(starts, v) - 1
+                if i >= 0 and v < syms[i][0] + syms[i][1]: k = (syms[i][2], syms[i][3]); seen[k] = seen.get(k, 0) - play
                 continue
             if l[:2] in ('S ', 'L '):
                 v = int(l.split()[1], 16); i = bisect.bisect_right(starts, v) - 1

@@ -31,4 +31,8 @@ typedef void *pvr_ptr_t;
 #define PVR_BLEND_INVSRCALPHA 5u
 #define PVR_FOG_DISABLE 2u
 K
-gcc -O2 -Wall -Wno-address -fno-strict-aliasing -I"$d" -I$P -o "$d/t" tests/pvr/ta_pack_host.c && "$d/t" "$@"
+for n in TA_PASS_MAX 1u; do   # scenes of several passes, and the game's way for now (pvr_ta.h TA_GAME_PASSES)
+    echo "== TA_GAME_PASSES $n"
+    gcc -O2 -Wall -Wno-address -fno-strict-aliasing -DTA_GAME_PASSES=$n -I"$d" -I$P -o "$d/t" tests/pvr/ta_pack_host.c
+    "$d/t" "$@"
+done
