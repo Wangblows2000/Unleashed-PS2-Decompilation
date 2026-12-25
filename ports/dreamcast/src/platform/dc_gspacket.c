@@ -211,9 +211,7 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
 }
 /* func_005371C0 (GS register, 0) */
 uint32_t dc_gp_reg0(uint32_t reg) { return gp_words(GP_CTX, 0, 2, 0x8001u, 0x10000000u, 0xE, 0, 0, 0, reg, 0); }
-/* func_00537E30 (g, reg, value), func_005371C0 (reg, value): one GS register; the value's upper word is its sign, as the translation passes it */
-uint32_t __wrap_func_00537E30(uint32_t g, uint32_t reg, uint32_t v) { return gp_words(g, 0, 2, 0x8001u, 0x10000000u, 0xE, 0, v, (uint32_t)((int32_t)v >> 31), reg, 0); }
-uint32_t __wrap_func_005371C0(uint32_t reg, uint32_t v) { return __wrap_func_00537E30(GP_CTX, reg, v); }
+/* func_00537E30 / func_005371C0 (one register) stay translated: their value is a 64-bit argument (argmask column 5) */
 /* func_005381A0 (p, room, n): the tag of n registers at p; 0 if they do not fit */
 uint32_t __wrap_func_005381A0(uint32_t p, uint32_t room, uint32_t n) {
     if (room < (n << 4) + 16) return 0;
