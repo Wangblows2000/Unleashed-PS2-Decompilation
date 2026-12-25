@@ -459,13 +459,12 @@ NI void near_win(const dc_vu1_ta_t *const k) {   /* S.g for near_batch, skin_in 
 NI void near_edges(void) {
     const float *const M = S.M;
     float e[4];
-    float far = 1.0e9f;                                           /* the window's edge nearest to 0, 0 */
+    float far = 1.0e9f;                                           /* the window's edge nearest to 0, 0; not above 0: that point is not inside */
     NQ.all = S.wk == 0; NQ.ok = 1; NQ.tgen = S.tgen;
     for (int i = 0; i < 4; i += 2) {
         const float g0 = S.g[i], g1 = S.g[i + 1], kk = (g1 - g0) * (0.5f / GSW), oo = g0 - (GSC - GSW) * kk;
         e[i] = S.wk ? (S.win[i] - 2.0f) * kk + oo : g0; e[i + 1] = S.wk ? (S.win[i + 1] + 2.0f) * kk + oo : g1;
         NQ.all |= (uint32_t)(e[i] < g0) | (uint32_t)(e[i + 1] > g1);
-        if (!(-g0 > 0.0f) | !(g1 > 0.0f)) far = 0.0f;
         if (-g0 < far) far = -g0;
         if (g1 < far) far = g1;
         NQ.m[i] = (g0 + g1) * 0.5f; NQ.m[i + 1] = (g1 - g0) * 0.5f;
@@ -475,7 +474,7 @@ NI void near_edges(void) {
         float *const E = NQ.E + 4 * j;
         E[0] = x - e[0] * w; E[1] = e[1] * w - x; E[2] = y - e[2] * w; E[3] = e[3] * w - y; NQ.c[j] = w;
     }
-    NQ.c[4] = S.ln; NQ.r2 = far * far * 0.999f;                   /* (FIPR's error: far less) */
+    NQ.c[4] = S.ln; NQ.r2 = far > 0.0f ? far * far * 0.999f : 0.0f;   /* (FIPR's error: far less) */
 }
 /* n entries, all in front, all inside the clipper's window.  Nearly always every one lies in the circle NQ.r2, which lies in the window: one FIPR an entry; a vertex it does not
  * prove inside (not a number: neither) has all of them asked exactly.  The loop reads x and y of one entry more */
