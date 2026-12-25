@@ -961,8 +961,31 @@ NI uint32_t u_range(void) {             /* (as words: a positive float's order i
     memcpy(&ur2[0], &a, 4); memcpy(&ur2[1], &b, 4);
     return m >> 31;
 }
-AI void u_window(dc_skin_k_t *const K, const float a, const float b) {
+/* the range alone (no vertex is outside) */
+NI void u_depth(void) {
+    const u32a *q = (const u32a *)U + 3, *const e = q + UW * part->nu;
+    int32_t a = (int32_t)q[0], b = a;
+    do {
+        const int32_t z = (int32_t)*q;
+        q += UW;
+        if (__builtin_expect(z < a, 0)) a = z;
+        if (__builtin_expect(z > b, 0)) b = z;
+    } while (q < e);
+    memcpy(&ur2[0], &a, 4); memcpy(&ur2[1], &b, 4);
+}
+/* no depth range known yet (0): 0 < 1 / w < far; u_look compares the nearest and the farthest vertex with lo */
+AI void u_window(dc_skin_k_t *const K, const float a, const float b, const uint32_t known, const float far) {
+    if (!known) { K->qm = 0.0f; K->qc = 2000.0f / (far * S.zf); return; }
     K->qm = (a + b) * (0.5f * S.zf); K->qc = b > a ? 2000.0f / ((b - a) * (0.5f * S.zf)) : 3.0e38f;   /* (nothing known: every vertex is outside) */
+}
+/* what is left to ask of the part's batches: 0 nothing, 1 every one.  *all: the part's range is in ur2 and lies inside */
+AI uint32_t u_look(const uint32_t known, const float lo, const float hi, uint32_t *const all) {
+    uint32_t bad = ubad;
+    *all = 0;
+    if ((bad == 0) & known) return 0;
+    if (bad) bad = u_range(); else u_depth();
+    *all = !bad && ur2[0] * S.zi > lo && ur2[1] * S.zi < hi;
+    return *all ^ 1;
 }
 /* the last entry of each strip of a batch */
 AI void eols(uint32_t *const o, const uint32_t n, uint32_t st) {
@@ -1010,11 +1033,12 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     const dc_nm1_sk_t *const ur = dc_nm1_verts(part, col);
     const uint16_t *const az = (const uint16_t *)(dc_nm1_runs(part) + part->nr) + (ns - (const uint32_t *)(part + 1));   /* col: the batches' alpha */
     kept = 0;
+    const uint32_t known = qh > 0.0f;
     const uint32_t old = dc_skin_mesh & 1;                        /* the part before was this mesh's: its bones */
     dc_skin_mesh = 0;
     {
         ukey_t y;
-        u_window(&K, ql > lo ? ql : lo, qh < far ? qh : far);
+        u_window(&K, ql > lo ? ql : lo, qh < far ? qh : far, known, far);
         for (int i = 0; i < 16; i++) y.M[i] = S.M[i];
         y.k = S.k; y.qm = K.qm; y.qc = K.qc; y.two = 0; y.co = co;
         if (!u_same(&y)) {
@@ -1035,9 +1059,8 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             dc_skin_mesh = 1;
         } else dc_skin_mesh = old;
     }
-    uint32_t chk = ubad;                                          /* 0: every vertex lies inside: no batch is looked at; else 1 / w outside the window only: one question for the part */
-    const uint32_t all = chk && !u_range() && ur2[0] * S.zi > lo && ur2[1] * S.zi < hi;
-    if (all) chk = 0;
+    uint32_t all;
+    const uint32_t chk = u_look(known, lo, hi, &all);             /* 0: no batch is looked at */
     uint32_t lc = 0;                                              /* col: the last vertex's colour */
     uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
     uint32_t i = 0, ne = 0, nt = 0, ask = 1, nf = 0, am = 256;            /* nf: as in strip_run; am: the smallest alpha accepted */
@@ -1208,10 +1231,11 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         float w[6] __attribute__((aligned(8)));
         if (gs_pvr_vu_window(rt, w)) { ql = w[4]; qh = w[5]; }
     }
+    const uint32_t known = qh > 0.0f;
     {
         const dc_nm1_sk_t *const ur = dc_nm1_verts(part, 0);
         ukey_t y;
-        u_window(&K, ql > lo ? ql : lo, qh < far ? qh : far);
+        u_window(&K, ql > lo ? ql : lo, qh < far ? qh : far, known, far);
         for (int i = 0; i < 16; i++) y.M[i] = S.M[i];
         y.k = S.k; y.qm = K.qm; y.qc = K.qc; y.two = 1; y.co = c1 ^ c2 << 1;
         if (!(u_same(&y) & had)) {
@@ -1227,9 +1251,8 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             if (s1 > 0) dc_skin_cu(SL.C, nl, U, part->nu, c1);
         }
     }
-    uint32_t chk = ubad;                                          /* (as skin_run's) */
-    const uint32_t all = chk && !u_range() && ur2[0] * S.zi > lo && ur2[1] * S.zi < hi;
-    if (all) chk = 0;
+    uint32_t all;
+    const uint32_t chk = u_look(known, lo, hi, &all);
     uint32_t i = 0, ne = 0, nt = 0, ask = 1, nf = 0;                      /* nf: as in strip_run */
     for (; i < nb; i++) {
         const uint32_t n = ns[i] >> 26, x1 = s1 < 0 || A.d + 8 * n > A.dend, x2 = k->d + 8 * n > k->dend;
