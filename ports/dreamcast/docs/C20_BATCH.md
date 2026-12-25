@@ -29,6 +29,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 6889271a8 | hw-hot2 945449a34: gamelink no longer drops the natives of 0x1F9590, 0x1F9600, 0x1F9670 | 0.05-0.1 | these three natives run for the first time |
 | 68b1c62e1 | hw-hot2 14f59543e: 9 natives (physics rays, child pairs, closest pair, phantom cast, animation control, bone pose), FSQRT in place | 0.3-0.5, most in the tutorial and at night | part of test_phys2's negative controls |
 | d88c3d301 | hw-solver 0558866ed: Havok contact rows 0x5AFA40 native, no VU0 micro starts | -1 to -2 PTR, -0.6 to -1.2 EUC after GO, ~0 elsewhere (estimate) | SH-4 run, game, ms, no negative controls; host 100,000 manifolds equal |
+| 1d9a61779 | hw-sys3 31fa29201: hang report names the render the PVR did not end, all SB_ISTERR bits | 0 (diagnosis, wanted on the next console disc) | link, emulator, console; no host test |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
