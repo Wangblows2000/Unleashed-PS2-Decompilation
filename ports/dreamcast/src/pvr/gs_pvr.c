@@ -4753,20 +4753,29 @@ static uint32_t opb_scan(int si, uint32_t run) {
     }
     return n;
 }
+/* Where the TA's register says what the scene has sent: first from a quarter of the runs, against half the cap; most scenes need a fifth of it, and
+ * there a coarse sample's error does not matter. Else, and for the rest of the scene once it was needed, from all runs. Without the register the
+ * sent part is a sum of such samples: always all runs (ta_pack_host.c case 4: a scene past the cap otherwise). */
+static int opb_fine;
 static int opb_fits(int si) {
-    if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile);
-    const uint32_t n = opb_scan(si, TA_OPB_RUN), p = opb_p[0] + opb_p[1] + opb_p[2];
-    const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_draw : 0) + n;
+    if (strm < 0) { memset(ta_opb_tile, 0, sizeof ta_opb_tile); opb_fine = 0; }
     const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, ow = strm >= 0 ? strm_ow : 0;
     const uint32_t cap = TA_OPB_CAPP(strm >= 0 ? ta_pass + (uint32_t)strm_more : 0) - TA_OPB_OP * TA_TILES;
-    const uint32_t held = (ta_used - ta_nfree) * TA_CHUNK;                   /* pool entries, whosever */
-    const uint32_t ns = all > TA_POOL_ENTRIES ? all : TA_POOL_ENTRIES, np = (n > held ? n : held) + 64u;
-    const uint32_t ds = (sp + p) / (ns / 64u), dp = p / (np / 64u), d = ds > dp ? ds : dp;   /* pointers per 64 entries */
-    const uint32_t q = p + 2u * d * (TA_POOL_ENTRIES / 64u);
+    uint32_t ns, np;
     opb_lim = TA_NCHUNKS;
     /* No register: the sampled runs cut strips short, which makes their boxes too small (up to a fifth of the pointers missing). */
 #define OPB_RES(w) (reg ? (w) : (w) + (w) / 5u)
-    if (OPB_RES((reg ? reg : sp + sp / 7u + ow) + q + q / 7u) <= cap) return 1;
+    for (int coarse = reg && !opb_fine; ; coarse = 0) {
+        const uint32_t n = opb_scan(si, coarse ? TA_OPB_RUN / 4 : TA_OPB_RUN), p = opb_p[0] + opb_p[1] + opb_p[2];
+        const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_draw : 0) + n;
+        const uint32_t held = (ta_used - ta_nfree) * TA_CHUNK;                   /* pool entries, whosever */
+        ns = all > TA_POOL_ENTRIES ? all : TA_POOL_ENTRIES; np = (n > held ? n : held) + 64u;
+        const uint32_t ds = (sp + p) / (ns / 64u), dp = p / (np / 64u), d = ds > dp ? ds : dp;   /* pointers per 64 entries */
+        const uint32_t q = p + 2u * d * (TA_POOL_ENTRIES / 64u);
+        if (OPB_RES((reg ? reg : sp + sp / 7u + ow) + q + q / 7u) <= (coarse ? cap / 2 : cap)) return 1;
+        if (!coarse) break;
+        opb_fine = 1;
+    }
     for (int all_read = 0; opb_lim >= OPB_LIM_MIN; opb_lim /= 2) {
         const uint32_t e = 512u * opb_lim * TA_CHUNK;
         for (;;) {
@@ -5036,7 +5045,7 @@ void dc_gs_pvr_chain_end(void) {         /* a VIF1 DMA chain has been worked off
 static void strm_close(void) {   /* the streamed scene is sealed: the rest of its lists, render */
     const int si = strm;
 #ifndef DC_NOSTATS
-    opb_scan(si, TA_OPB_RUN);
+    opb_scan(si, opb_run < TA_OPB_RUN ? TA_OPB_RUN / 4 : TA_OPB_RUN);
 #endif
     strm = -1;
     ta_strm_last();

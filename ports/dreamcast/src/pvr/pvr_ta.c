@@ -272,19 +272,25 @@ uint32_t ta_opb_sent(void) {
     return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
 }
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
- * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
+ * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries, coarse (a quarter of it) 96. The user clip
  * is not applied (too high there). */
 uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
 uint32_t ta_opb_draw[TA_NLISTS];
 #define TA_OPB_FAR 3.0e38f
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
-    uint32_t sum = 0, qn = 0, q = 256;                               /* q: n / m, 1/256, rounded up; divided again only for another n (most chunks are full) */
+    uint32_t sum = 0, qn = 0, qm = 0, q = 256, span = TA_CHUNK;       /* q: n / m, 1/256, rounded up; divided again only for others (most chunks are full) */
+    if (run < TA_OPB_RUN) { run *= 4; span *= 4; }                   /* the coarse scan: the same runs, one in four chunks */
     while (s < e) {
-        uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
+        uint32_t n = span - (s & (span - 1));
         if (n > e - s) n = e - s;
-        const uint32_t m = n < run ? n : run;
-        const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
-        if (m == n) q = 256, qn = 0; else if (n != qn) { qn = n; q = (256u * n + m - 1) / m; }
+        uint32_t m = n < run ? n : run, at = s + (n - m) / 2;
+        const uint32_t c = (at | (TA_CHUNK - 1)) + 1;                /* a run lies in one chunk: at its edge the larger side */
+        if (__builtin_expect(at + m > c, 0)) {
+            if (s + n - c >= c - s) { at = c; if (m > s + n - c) m = s + n - c; if (m > TA_CHUNK) m = TA_CHUNK; }
+            else { if (m > c - s) m = c - s; if (m > TA_CHUNK) m = TA_CHUNK; at = c - m; }
+        }
+        const uint32_t *p = ta_entry(l, at), *const pe = p + 8 * m;
+        if (m == n) q = 256, qn = 0; else if ((n ^ qn) | (m ^ qm)) { qn = n; qm = m; q = (256u * n + m - 1) / m; }
         const uint16_t k = (uint16_t)(q >> 6);                      /* quarter pointers a sampled one stands for */
         uint32_t t = 0, dv = 0, rep = 0, most = 8 * 8;   /* dv: vertices of the objects on the target; rep: of this object, the one before's last; most: words of the others */
         float ax = TA_OPB_FAR, ay = ax, bx = -ax, by = bx, vx = 0.0f, vy = 0.0f, px = 0.0f, py = 0.0f;   /* box, vertex, previous: pixels */
