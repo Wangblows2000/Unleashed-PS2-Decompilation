@@ -664,6 +664,9 @@ th-hkachunk: ; sh tests/asm_c/test_hkachunk.sh
 test-host: th-hkachunk
 # Havok's constraint solver 0x5B3F70 (src/game/asm_c/hk_solver_005B3F70.cpp) == the translated original with its VU0 micro program
 th-hksolver: ; sh tests/asm_c/test_hksolver.sh
+
+# capsule against triangle and capsule 0x6331D0 / 0x566950 / 0x632E60 / 0x564CC0 (src/game/asm_c/capsule_*.cpp) == the translated originals
+th-capsule: ; sh tests/asm_c/test_capsule.sh
 test-host: th-hksolver
 # the solver's contact rows 0x5AFA40 (src/game/asm_c/hk_contact_005AFA40.cpp) == the translated original with its VU0 micro program
 th-hkcontact: ; sh tests/asm_c/test_hkcontact.sh
