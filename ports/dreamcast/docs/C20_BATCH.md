@@ -46,6 +46,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 870da69a2 | hw-pose 3be0621f4 + 4a2c20538: Havok animation controls and pose transforms native | -0.5 at night (m60, CHN), ~0 DR (estimate) | link with the wraps, game, ms; host th-hkpose 0 different |
 | bb07b0f34 | hw-preplay: 0d465cc18 first code pages pinned before play; 118ad4a71 + 1f9566de7 code pages by 4 KiB parts (read by a666) | -1.8 PTR after GO, -0.3 EUC, ~0 DR / EGB (estimate) | vmtest.elf and coldtest_gdi FIRST (commands in 118ad4a71); needs the new COLDSUM.BIN; paged fault: revert 1f9566de7 and 118ad4a71 only |
 | 5809181b3 | hw-repack eecab35bf: tools for a repacked cold code order (host only, no order changed yet) | about -3 at mission 105 once the order is made (replay estimate) | repack.sh, a disc with a new order |
+| 9b7703e92 | hw-pvrhang b1117c2e0: ta_pack.sh without further passes (test only) | 0 | - |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
