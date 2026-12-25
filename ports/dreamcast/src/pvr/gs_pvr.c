@@ -1626,9 +1626,9 @@ static __attribute__((noinline)) view_t *view_get_new(int ui, uint32_t ofs, view
     uint32_t px = 0, py = 0;
     if (ofs) {   /* texture inside a larger upload: page granular offset only */
         unsigned bpp = psm_bpp(upl[ui].psm), pw = bpp == 4 ? 128 : bpp == 8 ? 128 : 64, ph = bpp == 4 ? 128 : bpp == 8 ? 64 : (bpp == 32 ? 32 : 64);
-        uint32_t perrow = (upl[ui].rrw + pw - 1) / pw;
+        uint32_t perrow = (upl[ui].rrw + pw - 1) >> (pw == 128 ? 7 : 6);
         if ((ofs & 31) || bpp == 24) { warn_once(11, "TEX0 inside upload at non-page offset unsupported"); return NULL; }
-        uint32_t pg = ofs / 32; px = (pg % perrow) * pw; py = (pg / perrow) * ph;
+        uint32_t pg = ofs / 32, row = ta_udiv(pg, perrow); px = (pg - row * perrow) * pw; py = row * ph;
     }
     if (!v) {
         const int k = view_valloc();
@@ -2552,7 +2552,7 @@ static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *c
         if (!need) vmin = 0;
         else if (cur.rtt) vmin = 256;                              /* render target: alpha unknown */
         else if (cur.textured && tcc) {
-            if (tfx == 0) { if (tmin) vmin = (need * 128 + tmin - 1) / tmin; }
+            if (tfx == 0) { if (tmin) vmin = ta_udiv(need * 128 + tmin - 1, tmin); }
             else if (tmin >= need) vmin = 0;
         } else vmin = need;
         if (vmin <= 255 && !pt_lock) { pt = 0; cur.avmin = vmin; DC_STAT(S.pt_op++); } else { DC_STAT(S.pt_keep++); pt_need = need; }
