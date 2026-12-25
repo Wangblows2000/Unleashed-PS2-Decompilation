@@ -669,6 +669,9 @@ test-host: th-hkdepth
 # bounding tree (MOPP) walks 00630FE0 (box), 0062F5E0 (ray) (src/game/asm_c/mopp_*.cpp) == the translated originals
 th-mopp: ; sh tests/asm_c/test_mopp.sh
 test-host: th-mopp
+# Havok box bounds 00594AF0, box-box set-up 005F4700, island walk 006372C0 (src/game/asm_c/hk_box*.cpp, hk_island_*.cpp) == the originals
+th-hkbox: ; sh tests/asm_c/test_hkbox.sh
+test-host: th-hkbox
 # Havok's result pass after the solver 005B71C8 (src/game/asm_c/hk_export_005B71C8.cpp) == the translated original
 th-hkexport: ; sh tests/asm_c/test_hkexport.sh
 test-host: th-hkexport
