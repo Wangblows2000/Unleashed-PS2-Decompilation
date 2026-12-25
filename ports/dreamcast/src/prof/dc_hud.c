@@ -46,8 +46,11 @@ extern uint16_t dc_hw_gly[95][16];
 static char txt[128];                            /* NCH columns drawn */
 static uint32_t bm[BH][BWW], bw;                /* 1-bit rows, MSB = left; bw = width px (even) */
 /* What draw() writes: only the pixel pairs of the glyphs and their 1-row drop shadow (~half of the box, so ~half the
- * VRAM writes of a filled box). Entry = pair index << 2 | left lit << 0 | right lit << 1; row y is [first[y], first[y+1]). */
-static uint16_t ent[BH * (NCH * 12 + 2 * MX) / 2], first[BH + 1];
+ * VRAM writes of a filled box), sorted by row and then by colour, so that the loop has nothing to look up: ent = byte offset of the pair at
+ * 16 bpp (pair index * 4); row y in colour c (left lit << 0 | right lit << 1; 0 = shadow) is [first[y][c], first[y][c + 1]), one row's end
+ * the next one's start. */
+static int16_t ent[BH * (NCH * 12 + 2 * MX) / 2];
+static uint16_t first[BH][5];
 static uint32_t drawn_sof, vb, t0_ms, n0, s0, p0[DCP_N];
 static uint64_t busy0;
 static int have;
@@ -123,19 +126,25 @@ static void build(uint32_t now) {
     bw = (nc * 12 + 2 * MX + 1) & ~1u;
     uint32_t ne = 0;
     for (uint32_t y = 0; y < BH; y++) {
-        first[y] = (uint16_t)ne;
-        for (uint32_t x = 0; x < bw; x += 2) {
-            uint32_t lit = bm[y][x >> 5] << (x & 31), up = y ? bm[y - 1][x >> 5] << (x & 31) : 0;
-            if ((lit | up) >> 30) ent[ne++] = (uint16_t)(x << 1 | (lit >> 31) | ((lit >> 29) & 2));
+        for (uint32_t c = 0; c < 4; c++) {
+            first[y][c] = (uint16_t)ne;
+            for (uint32_t x = 0; x < bw; x += 2) {
+                uint32_t lit = bm[y][x >> 5] << (x & 31) >> 30, up = y ? bm[y - 1][x >> 5] << (x & 31) >> 30 : 0;
+                if ((lit | up) && (lit >> 1 | (lit & 1) << 1) == c) ent[ne++] = (int16_t)(x << 1);
+            }
         }
+        first[y][4] = (uint16_t)ne;
     }
-    first[BH] = (uint16_t)ne;
     if (bw > bwm) bwm = bw;
     full_left = 3;
     have = 1;
     drawn_sof = 0xFFFFFFFFu;                    /* redraw now */
 }
 
+static void px(volatile uint8_t *ln, uint32_t x, uint32_t bpp, uint32_t on) {
+    if (bpp == 4) ((volatile uint32_t *)ln)[x] = on ? 0xFFFFFFFFu : 0;
+    else { volatile uint8_t *q = ln + 3 * x; q[0] = q[1] = q[2] = on ? 0xFF : 0; }
+}
 static void draw(void) {
     static const int depth[4] = { 2, 2, 3, 4 };
     uint32_t ctrl = REG(0x44), sz = REG(0x5C);
@@ -149,24 +158,20 @@ static void draw(void) {
     for (uint32_t y = 0; y < BH; y++) {
         uint32_t fy = Y0 + y, base = il ? ((fy & 1) ? s2 : s1) : s1, row = il ? fy >> 1 : fy;
         volatile uint8_t *ln = (volatile uint8_t *)(0xA5000000u + ((base + row * stride) & 0x007FFFFFu));
-        const uint16_t *e = ent + first[y], *end = ent + first[y + 1];
-        static uint16_t row_all[(NCH * 12 + 2 * MX) / 2];
-        if (full) {
-            for (uint32_t x = 0; x < bwm; x += 2) row_all[x >> 1] = (uint16_t)(x << 1);
-            for (; e < end; e++) row_all[*e >> 2] = *e;
-            e = row_all; end = row_all + (bwm >> 1);
-        }
         if (bpp == 2) {                         /* 2 px per 32-bit write; little-endian: low half = left pixel */
             static const uint32_t lut[4] = { 0, 0x0000FFFFu, 0xFFFF0000u, 0xFFFFFFFFu };
-            volatile uint32_t *d = (volatile uint32_t *)(ln + X0 * 2);
-            for (; e < end; e++) d[*e >> 2] = lut[*e & 3];
+            volatile uint8_t *d = ln + X0 * 2;
+            if (full) for (uint32_t x = 0; x < bwm; x += 2) *(volatile uint32_t *)(d + x * 2) = 0;
+            for (uint32_t c = full ? 1 : 0; c < 4; c++) {
+                const uint32_t v = lut[c];
+                const int16_t *e = ent + first[y][c];
+                for (int n = first[y][c + 1] - first[y][c]; n > 0; n--) *(volatile uint32_t *)(d + *e++) = v;
+            }
         } else {
-            for (; e < end; e++) {
-                for (uint32_t k = 0; k < 2; k++) {
-                    uint32_t x = X0 + ((uint32_t)*e >> 2) * 2 + k, on = (*e >> k) & 1;
-                    if (bpp == 4) ((volatile uint32_t *)ln)[x] = on ? 0xFFFFFFFFu : 0;
-                    else { volatile uint8_t *q = ln + 3 * x; q[0] = q[1] = q[2] = on ? 0xFF : 0; }
-                }
+            if (full) for (uint32_t x = 0; x < bwm; x++) px(ln, X0 + x, bpp, 0);
+            for (uint32_t c = full ? 1 : 0; c < 4; c++) for (uint32_t i = first[y][c]; i < first[y][c + 1]; i++) {
+                const uint32_t x = X0 + ((uint32_t)ent[i] >> 1);
+                px(ln, x, bpp, c & 1); px(ln, x + 1, bpp, c >> 1);
             }
         }
     }

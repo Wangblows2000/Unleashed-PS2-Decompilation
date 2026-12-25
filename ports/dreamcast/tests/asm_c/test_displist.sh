@@ -47,3 +47,7 @@ neg "run counter kept locally" 's/k != last ? 0 : rd32(D_LIST_RUN) + 1/k != last
 neg "owner flags" 's/(own + 4) & 0x11)/(own + 4) \& 1)/'
 neg "this delta" 's/own + rd32(d + 0x1C), vo/own, vo/'
 neg "virtual member" 's/if ((int32_t)vo >= 0) f = /if (0) f = /'
+neg "owner flags in the walk" 's/(own + 4) \& 0x11) continue;/(own + 4) \& 1) continue;/'
+neg "near pass of a chip" 's/>= 0) != near;/>= 0) == near;/'
+neg "chip that is hidden" 's/return !c\[0x28\] || /return /'
+neg "chip of the draw distance" 's/dc_nncull_chip = chip ? own : 0;/dc_nncull_chip = 0;/'

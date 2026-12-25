@@ -1,5 +1,5 @@
 #!/bin/bash
-# tests/vu1/near_eq.sh OUTDIR [break] : near_eq.elf, and with `break` eleven wrong copies of dc_strip.c / dc_near_m, each of which the test must show.
+# tests/vu1/near_eq.sh OUTDIR [break] : near_eq.elf, and with `break` thirteen wrong copies of dc_strip.c / dc_near_m, each of which the test must show.
 # dc_skin_sh4.c's and dc_strip_sh4.c's loops as they were at 5b081e326 come out of git.
 # Run: tools/input/run_script.py PAD OUTDIR/near_eq.elf --until-serial "NEAR_EQ DONE"  (PAD: `wait 90000`)
 set -e
@@ -14,6 +14,8 @@ C=src/platform/dc_strip.c K=src/platform/dc_strip_near_sh4.c
 b near_eq $PWD/$C $K
 [ "$2" = break ] || exit 0
 x() { local n=$1 f=$2; shift 2; sed "$@" $f > $O/$n.c; ! cmp -s $f $O/$n.c || { echo "near_eq: $n: nothing to break"; exit 1; }; }
+x bk_mid $C 's/far > 0.0f ? far \* far \* 0.999f : 0.0f/far * far * 0.999f/'; b bk_mid $O/bk_mid.c $K        # inside(): the circle with 0 outside the window
+x bk_circle $C 's/far \* far \* 0.999f/far * far * 1.3f/'; b bk_circle $O/bk_circle.c $K                       # and one that reaches out of it
 x bk_start $C 's/~(starts >> 1 | starts >> 2);/~(starts >> 2);/'; b bk_start $O/bk_start.c $K                  # a triangle over a strip start
 x bk_swap $C 's/if (odd) {/if (0) {/'; b bk_swap $O/bk_swap.c $K               # winding
 x bk_lo $C 's/q = 1.0f \/ S.ln;/q = 1.0005f \/ S.ln;/'; b bk_lo $O/bk_lo.c $K                                    # cut vertices
