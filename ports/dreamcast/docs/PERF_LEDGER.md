@@ -1121,6 +1121,7 @@ function that writes the lists drops them (dc_sw_key; PX_EDIT in dc_proxy.c, fun
 (DR: 44k of the function's 116k instructions). 2 KB .bss; more than 2,016 objects, own axis lists or a cast out of a collector take the old way.
 Expected from the instruction counts: 0.2-0.4 ms (DR), 0.1-0.3 ms (TUT). Tests: test_gamefast axs (120,000 casts, half on kept marks), test_proxy (600 worlds).
 On / off on one disc: hold `sw_last.busy` (+8) at 1.
+
 ## hw-prep4 (2026-12-24): packets written and closed in one step, matrix wrappers in place, no VU0 register file but vf10
 What the functions cost before, ms an update by the cache model (DR = hw-prep-n7 | EGB = hw-top egb_w0_lod4h), calls an update in brackets:
 Matrix4_Multiply .42 (223) | .59 (346); packet close 0x537B60 .26 (633) | .44 (907); UNPACK packet 0x537D40 .15 | .28; GS packet 0x538210 .13 | .26; matrix copy .13 | .25; dma_chain1 .78 | 1.39 (not touched; now hw-tight's).

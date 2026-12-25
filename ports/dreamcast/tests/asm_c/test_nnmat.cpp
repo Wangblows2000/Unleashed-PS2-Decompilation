@@ -146,6 +146,7 @@ static void run(u32 seed) {
     u32 a[8]; f32 f[8];
     for (int i = 0; i < 8; i++) { a[i] = rnd(); f[i] = bf(rnd() & 0xBFFFFFFFu); }
     a[0] = OBJ;
+    M32(0x00873CC8u) = rnd() % 4 ? OBJ + 0x7F0 : 0;   /* the texture list: only looked up for a prefetch */
     snap(s0);
     u32 r[2];
     for (int p = 0; p < 2; p++) {
