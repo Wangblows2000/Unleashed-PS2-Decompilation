@@ -128,6 +128,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | dcfeed6b3 | hw-solver 6281d023b + 53a38dab5: box against box 15-axis test 0x603330 native; the n = 0 guard as its author made it (read by ac11) | -0.04 PTR, -0.02 EUC (estimate) | link, game, ms |
 | e05a9b134 | hw-abi2 19052b935: eleven functions reached only by vtable or pointer return their float again (collision columns, height field) (read by ac11) | 0, bug fix | equality run, link, game; collisions with columns, boxes and height fields change towards the original: suspect if the ground or a trigger behaves differently |
 | f850d2707 | hw-hot2 a9b5f5e7d: task walk 0xE48A0 with three arguments, one kind test per run of tasks (read by ac11) | -0.1 everywhere (estimate) | link, game, ms, test_gamefast after the merge; every task goes through it: suspect if an object never updates, never ends, or a stage does not start |
+| 20390aab1 | hw-hot2 0e87e7bbb: natives stage paths and the walkers on them, 0x2276F0 .. 0x238F60 (read by ac11) | -0.1 to -0.15 on 0x3C while a path is searched, 0 elsewhere (estimate) | link, game, ms; suspect if rails, forward paths or the camera path go wrong |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
