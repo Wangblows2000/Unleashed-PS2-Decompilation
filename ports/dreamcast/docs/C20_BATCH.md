@@ -62,6 +62,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 08ca4fbfc | hw-sys3 62d640560: build_state, dirty as a bit mask, another texture only looks at the texture (read by ac11) | -0.2 to -0.3 DR / EGB (estimate) | five new controls, link, any disc; failure would be a wrong or stale state |
 | 3689489a3 | hw-iopq 7920c39b4: libm kernels, sinf, tanf, rand native (read by ac11) | -0.05 to -0.1 (estimate) | link, game, ms; host 4 M arguments 0 differ |
 | f191c13e9 | hw-hot2 fa78ebdf2: a linked address is called without a memo lookup (read by ac11) | -0.2 to -0.4 everywhere (estimate) | link, any run. Computed calls crash: take this out first (a wrong pointer faults at its pc, no BADCALL report) |
+| 584c5ab7f | hw-hot2 faa28d693 + e60ccf7ed: nine natives (2D fitting, world ray, segment / triangle, key quaternion, vectors; read by ac11) | -0.3 to -0.5 DR / TUT, -0.2 night (estimate, still with the model draw, which hw-prep4 has) | link, game, ms; host 0 mismatches |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
