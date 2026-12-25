@@ -1712,10 +1712,7 @@ static inline __attribute__((always_inline)) view_t *tex_view(const uint64_t t0)
         const rset_t *const S1 = &rs[s];
         view_t *const V = &views[(int)S1->mv - 1];
         uint32_t live = pd_n ? pd[pd_n - 1].s == s : !S1->nz;      /* sent last: nothing over it */
-        if (pd_n && !live) {
-            const ub_t *const A = &ub[S1->t[0].slot], *const B = &ub[S1->t[S1->n - 1].slot];
-            live = pd_live(s, A->b0 < B->b0 ? A->b0 : B->b0, A->b1 > B->b1 ? A->b1 : B->b1);
-        }
+        if (pd_n && !live) live = pd_live(s, S1->lo, S1->hi);
         if (S1->mv && live && V->upl == i && V->klo == TV_KLO(lo) && V->khi == tv_khi(lo, (uint32_t)(t0 >> 32)) && V->state == 1) {
             DC_STAT(rc_s.tv++; S.hits++; S.t4baked += V->baked && V->psm == 0x14);
             V->last_used = frame_no;
