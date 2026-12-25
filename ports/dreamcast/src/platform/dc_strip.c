@@ -873,8 +873,7 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
     uint32_t *d = L->d;
     L->nd++; L->nv += n;
     if (near) {
-        near_win(k);
-        const uint32_t e = near_batch(k, &d, pos, n, ns & 0x3FFFFFFu);
+        const uint32_t e = near_batch(k, &d, pos, n, ns & 0x3FFFFFFu, behind);
         L->ncut += n; L->ne += e;
         if (L->dend != k->dend) { L->fr -= (int32_t)((e / TA_CHUNK + 1) * TA_CHUNK); L->dend = k->dend; }
     } else {
