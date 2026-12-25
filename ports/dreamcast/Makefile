@@ -683,6 +683,10 @@ test-host: th-mopp
 # Havok box bounds 00594AF0, box-box set-up 005F4700, island walk 006372C0 (src/game/asm_c/hk_box*.cpp, hk_island_*.cpp) == the originals
 th-hkbox: ; sh tests/asm_c/test_hkbox.sh
 test-host: th-hkbox
+# proxy solver 005B1620, nearest-point parts 0061E8A0 / 00620900, turned ray 0059FF00 (src/game/asm_c) == the originals
+th-simplex: ; sh tests/asm_c/test_simplex.sh
+th-gsktri: ; sh tests/asm_c/test_gsktri.sh
+test-host: th-simplex th-gsktri
 # Havok hull step 0061AB00, support vertex 0061A8C0 (src/game/asm_c) == the originals
 th-hkepa: ; sh tests/asm_c/test_hkepa.sh
 test-host: th-hkepa
