@@ -56,7 +56,7 @@ So the GS state part alone stays below 1 ms even if perfect; the parts pay only 
 1. Done, unbuilt: blkpack.cc / blocks.py `--few` (the plugin compiles; three-way order checked on one small function); 10 native files at -Os (compiled, not run). **gs_pvr.c at -Os is off**: pvrtest_adc's list hashes differ from the -O2 build in all 24 frames, entry counts are the same; conv_vertex at -O2 does not cure it. Cause open: `tests/pvr/osbisect.sh`, first with everything at -O2 by pragma (the pragma itself), then the state build, then the rest. The hash covers header words too, so it need not be the vertices. Not in hw-c19.
 2. Next, all on the Deck: `blocks.py --open ~/order-traces/fr/sym.elf ~/order-traces/fr/{dr,egb}` (3,293 names) -> Deck build -> `--few 0.25` with the five windows of ~/order-traces/fr (`sym.elf:PREFIX`) -> build -> blkcheck.py, names it does not prove off the list.
 3. Then one trace run of that build (Dragon Road, Egg Base), function order searched anew (`reorder.sh TAG`), one `ab.py` pair: bit-equal vertices, busy time.
-4. Expected on a console: blocks -1.1 / -0.3 ms over hw-pgo2, -Os up to -1.4 / -1.3, the new order on top. The two overlap: do not add them.
+4. Expected on a console: blocks -1.1 / -0.3 ms over hw-pgo2, -Os up to -1.4 / -1.3 with gs_pvr.c, -0.6 / -0.6 without it, the new order on top. The two overlap: do not add them.
 5. Closed: hand-made cold splits, the plugin does them block by block; packing small functions without the 32-byte steps, about ten lines of ~450.
 
 **What is left of "VU1 native kernels, glue, clip"** (hw-glue, disc c18r = 4d71268cc, 150 updates each, x 1.14; c18r counts and checks: 0.43 / 0.48 ms of the program lookup are its test hash and are taken off, its other counters not)
