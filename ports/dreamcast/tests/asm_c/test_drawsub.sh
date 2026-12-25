@@ -33,7 +33,7 @@ for f in $T/a_*.cpp; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
+CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Isrc/platform -Wl,-Ttext-segment=0x58000000"
 H="tests/asm_c/test_drawsub.cpp $T/m_*.cpp -x c"
 $CXX -o $T/t $H src/platform/dc_drawsub.c
 $T/t
@@ -43,14 +43,14 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   if $CXX -o $T/m $H $T/mut.c && ! $T/m > $T/mut.out; then echo "test_drawsub: negative control ($1) FAILs as required"
   else echo "test_drawsub: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
-neg "translate w term" 's/+ S\[8\] \* z) + S\[12\], b/+ S[8] * z), b/'
+neg "translate w term" 's/D\[3\] = 1.0f;/D[3] = 0.0f;/'
 neg "scale row 2" 's/D\[10\] = D\[10\] \* z;/D[10] = D[10] * y;/'
 neg "quaternion zero sign (0 + w)" 's/t = pw \* z - nx \* y; r\[1\]/t = w * z - nx * y; r[1]/'
 neg "vf10 of the rotation" 's/dc_vu0_vf\[10\]\[l\] = r0;//'
 neg "quaternion unaligned bytes" 's/\*(volatile uint8_t \*)(uintptr_t)(q + k);/*(volatile uint8_t *)(uintptr_t)((q \& ~3u) + k);/'
 neg "stack push bound" 's/if (DS_W32(s + 4) < DS_W32(s)) {/if (DS_W32(s + 4) <= DS_W32(s)) {/'
 neg "stack push signed bound" 's/if (DS_W32(s + 4) < DS_W32(s)) {/if ((int32_t)DS_W32(s + 4) < (int32_t)DS_W32(s)) {/'
-neg "copy of the same range apart" 's/if (d != s) for (int k = 0; k < 48;/if (d != s) for (int k = 0; k < 44;/'
+neg "translate without the copy" 's/^    if (d != s) ds_copy(d, s);$/    ;/'
 neg "node rotation entry" 's/t = pw \* z - nx \* y; k\[4\]/t = pw * z + nx * y; k[4]/'
 neg "node rotation sign" 's/ny = o - y,/ny = y - o,/'
 neg "node w column scale" 's/if (l < 3) { r0 \*= k\[12\];/r0 *= k[12]; if (l < 3) {/'
