@@ -1,0 +1,18 @@
+# BENCH=1, last row "MYKr" (compiled into the disc by tools/bench/gen_bench.py): Apotos day act 1 (0x06), main road, left at the first turn,
+# over the second boost pads: the console hung there (user 2026-12-25, disc c19x). Steered by place (z = 0x00875E50, float), not by time;
+# a minute for each place: a slow console gets there too.
+stick 0 -128
+wait_mem 0x00875E50 >= 0x43B38000 3600
+wait_mem 0x00875E50 >= 0x43E90000 3600
+stick 75 -104
+wait_mem 0x00875E50 >= 0x43F30000 3600
+stick 0 -128
+wait_mem 0x00875E50 >= 0x44074000 3600
+wait_mem 0x00875E50 >= 0x4414C000 3600
+press X
+wait_mem 0x00875E50 >= 0x44200000 3600
+wait_mem 0x00875E50 >= 0x44258000 3600
+wait_mem 0x00875E50 >= 0x442DC000 3600
+wait_mem 0x00875E50 >= 0x44480000 3600
+wait 120
+release
