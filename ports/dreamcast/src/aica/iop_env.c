@@ -414,9 +414,10 @@ static void sif_copy(void *dst, const void *src, u32 n) {
     u32 *h = shw.img;
     dm[0] = 0;
     memcpy(d, s, 32); memcpy(h, s, 32);               /* group 0 always: the EE's own writes land there */
-    for (u32 g = 0; g < n >> 5; g += 4) {             /* four marks at a time (iop_dm is 32-byte aligned) */
-        if (!*(u32 __attribute__((may_alias)) *)(dm + g)) continue;
-        for (u32 j = g; j < g + 4 && j < n >> 5; j++) {
+    for (u32 g = 0; g < n >> 5; g += 32) {            /* a line of marks at a time (iop_dm is 32-byte aligned, IOP_DM_N a multiple) */
+        const u32 __attribute__((may_alias)) *m = (const void *)(dm + g);
+        if (!(m[0] | m[1] | m[2] | m[3] | m[4] | m[5] | m[6] | m[7])) continue;
+        for (u32 j = g; j < g + 32 && j < n >> 5; j++) {
             if (!dm[j]) continue;
             dm[j] = 0;                                /* before the group is read */
             const u32 *p = s + j * 8; u32 *q = h + j * 8;

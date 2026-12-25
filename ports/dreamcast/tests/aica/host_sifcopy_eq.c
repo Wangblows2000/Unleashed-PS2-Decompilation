@@ -13,7 +13,7 @@ typedef uint32_t u32;
 static struct { u32 *img; u32 dst, src, n; int ok; } shw;
 /* the store log: every change of the source below marks its 32-byte group */
 typedef uint8_t u8;
-static u8 iop_dm[1216] __attribute__((aligned(32)));
+static u8 iop_dm[1312] __attribute__((aligned(32)));
 #define DM_OF(s, n) ((n) == 12416 ? iop_dm : NULL)
 static void chg(u32 w) { if (w / 8 < sizeof iop_dm) iop_dm[w / 8] = 1; }
 #include SIFCOPY_SRC

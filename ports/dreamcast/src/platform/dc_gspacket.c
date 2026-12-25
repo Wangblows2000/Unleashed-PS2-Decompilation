@@ -10,7 +10,13 @@
  * func_00537D40 (g, vu address, s, n): STCYCL + UNPACK V4-32 of n qwords; func_00536B00 (m): a matrix to VU address 0x1FC.
  * func_005380D0 (i): GIF A+D packet of the registers marked in shadow set i (22 entries, marks cleared).
  * func_00536110 (id): DMA call tag of the VU program with this id (tables from 0x76BC80), 0x537CF0 folded in.
- * func_00537210 (a), func_00537220 (a, qwc, fl), func_00536980 (vu address, a, qwc): next / ref tags. */
+ * func_00537210 (a), func_00537220 (a, qwc, fl), func_00536980 (vu address, a, qwc): next / ref tags.
+ * A packet whose length is known from the start is written and closed in one step (gp_shut): the close's sums are short when the packet starts
+ * on 64 bytes, as all do that follow another one. Else, and for packets others fill, func_00537960 .. 0x537B60.
+ * With their packet in place of the call: func_00536960 (vu address, s, n), 0x536390 / 3A0 / 410 (s), 0x536420 (i), 0x536460 (f), 0x536940, 0x536A10 (s),
+ *   0x536CE0 = func_00537D40 of the current context; func_005363C0 / 3D0 (s) = func_00536980; func_00536A60 (kind, m); func_00537EA0 (g),
+ *   0x5371F0: MSCAL 0; func_00523B80: STMASK 0; func_00527CE0 (r, g, b): FOGCOL.
+ * func_00523060 / 0x52CF60 (a): the program call if the key 0x89C934 with the mesh's bits is not the last one (0x89C954), MSCAL 0, the mesh's packet. */
 #include <stdint.h>
 
 #define GP_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
@@ -58,19 +64,46 @@ GP_INLINE void gp_next(uint32_t c) {
     GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1;
 }
 
-uint32_t __wrap_func_00537960(uint32_t g, uint32_t kind) { return gp_open(g, kind); }
-uint32_t __wrap_func_005371A0(uint32_t kind) { return gp_open(GP_CTX, kind); }
-uint32_t __wrap_func_005371B0(uint32_t end) { return __wrap_func_00537B60(GP_CTX, end); }
-
-uint32_t __wrap_func_00538210(uint32_t s) {
-    const uint32_t n = (GP_W(s) & 0x7FFF) + 1, d = gp_open(GP_CTX, 0);
-    gp_copy(d, s, n);
-    return __wrap_func_00537B60(GP_CTX, d + 16 * n);
+/* The packet of n qwords that starts at v (on 64 bytes) and is already written: open and close. kind as func_00537960. */
+#define GP_FAST(v) __builtin_expect(!((v) & 0xF000003Fu), 1)
+uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t);
+static __attribute__((noinline)) uint32_t gp_shut(uint32_t g, uint32_t c, uint32_t v, uint32_t nk) {   /* nk = n | kind << 20 */
+    const uint32_t n = nk & 0xFFFFF, t = GP_W(c + 0x24), sz = (n * 16 + 63) & ~63u;
+    __builtin_prefetch((const void *)(uintptr_t)(t + 32));
+    GP_W(t) = 0x30000000u | n; GP_W(t + 4) = v; GP_W(t + 8) = GP_W(c + 0x48);
+    if (nk >> 20 & 1) GP_W(t + 0xC) = 0;
+    else { GP_W(t + 0xC) = n | 0x51000000u; GP_W(c + 0x48) = 0; }
+    GP_W(c + 0x24) = t + 16;
+    GP_W(c + 0x2C) = v + sz; GP_W(c + 0x30) = v;
+    GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1;
+    const uint32_t tot = GP_W(c + 0x40) + sz;
+    GP_W(c + 0x40) = tot; GP_W(c + 0x44) = 1; GP_W(g + 0x10) = nk >> 20;
+    if (__builtin_expect(GP_W(g) & 0x80, 0)) return func_00537AE0(g, tot, sz);
+    return 0;
 }
-
-uint32_t __wrap_func_00537D40(uint32_t g, uint32_t adr, uint32_t s, uint32_t n) {
+/* n qwords (0 too) from s to the cache line at d; the source is not in the packet buffer's free part. The lines are taken without reading them
+ * from memory; behind an odd last qword that leaves the rest of its line undefined: padding up to the next packet, in no tag's count. */
+GP_INLINE void gp_fill(uint32_t d, uint32_t s, uint32_t n) {
+    s &= ~15u;
+#ifdef __sh__
+    uint32_t m = n >> 1;
+    n &= 1;
+    __asm__ __volatile__(
+        "fschg\n tst %2,%2\n bt 2f\n"
+        "1: fmov @%1+,dr0\n fmov @%1+,dr2\n fmov @%1+,dr4\n dt %2\n fmov @%1+,dr6\n"
+        "movca.l r0,@%0\n add #32,%0\n fmov dr6,@-%0\n fmov dr4,@-%0\n fmov dr2,@-%0\n fmov dr0,@-%0\n bf.s 1b\n add #32,%0\n"
+        "2: tst %3,%3\n bt 3f\n fmov @%1+,dr0\n fmov @%1+,dr2\n movca.l r0,@%0\n add #16,%0\n fmov dr2,@-%0\n fmov dr0,@-%0\n"
+        "3: fschg"
+        : "+r"(d), "+r"(s), "+r"(m), "+r"(n) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "t", "memory");
+#else
+    for (; n; d += 16, s += 16, n--) {
+        if (!(d & 31) && n > 1) gp_line((volatile uint32_t *)(uintptr_t)d);
+        for (int k = 0; k < 16; k += 4) GP_W(d + k) = GP_W(s + k);
+    }
+#endif
+}
+static __attribute__((noinline)) uint32_t gp_unpack_open(uint32_t g, uint32_t adr, uint32_t s, uint32_t n) {
     const uint32_t d = gp_open(g, 1), q = d & ~15u;
-    if (!(d & 31) && n) gp_line((volatile uint32_t *)(uintptr_t)d);
     GP_W(q) = 0; GP_W(q + 4) = 0; GP_W(q + 8) = 0; GP_W(q + 0xC) = 0;
     GP_W(d) = 0x01000404u;
     GP_W(d + 0xC) = adr | (n << 16) | 0x6C000000u;
@@ -78,9 +111,92 @@ uint32_t __wrap_func_00537D40(uint32_t g, uint32_t adr, uint32_t s, uint32_t n) 
     gp_copy(d + 16, s, n);
     return __wrap_func_00537B60(g, d + 16 + 16 * n);
 }
-uint32_t __wrap_func_00536B00(uint32_t m) { return __wrap_func_00537D40(GP_CTX, 0x1FC, m, 4); }
+/* STCYCL + UNPACK V4-32 of n qwords at s to VU address adr */
+static __attribute__((noinline)) uint32_t gp_unpack(uint32_t g, uint32_t adr, uint32_t s, uint32_t n) {
+    const uint32_t c = gp_chan(g), v = GP_W(c + 0x2C);
+    if (GP_FAST(v) && n - 1 < 0x7FFF) {
+        const uint32_t d = v | 0x30000000u;
+        s &= ~15u;
+        const uint32_t x = GP_W(s), y = GP_W(s + 4), z = GP_W(s + 8), w = GP_W(s + 12);
+        gp_line((volatile uint32_t *)(uintptr_t)d);
+        GP_W(d) = 0x01000404u; GP_W(d + 4) = 0; GP_W(d + 8) = 0; GP_W(d + 0xC) = adr | (n << 16) | 0x6C000000u;
+        GP_W(d + 0x10) = x; GP_W(d + 0x14) = y; GP_W(d + 0x18) = z; GP_W(d + 0x1C) = w;
+        GP_W(g + 0x14) = d + 16;
+        gp_fill(d + 32, s + 16, n - 1);
+        return gp_shut(g, c, v, (n + 1) | 1 << 20);
+    }
+    return gp_unpack_open(g, adr, s, n);
+}
+/* a packet of one or two qwords */
+GP_INLINE uint32_t gp_words(uint32_t g, uint32_t kind, uint32_t n, uint32_t a, uint32_t b, uint32_t e, uint32_t f, uint32_t h, uint32_t i, uint32_t j, uint32_t k) {
+    const uint32_t c = gp_chan(g), v = GP_W(c + 0x2C);
+    if (GP_FAST(v)) {
+        const uint32_t d = v | 0x30000000u;
+#ifdef __sh__
+        gp_line((volatile uint32_t *)(uintptr_t)d);
+#endif
+        GP_W(d) = a; GP_W(d + 4) = b; GP_W(d + 8) = e; GP_W(d + 12) = f;
+        if (n == 2) { GP_W(d + 16) = h; GP_W(d + 20) = i; GP_W(d + 24) = j; GP_W(d + 28) = k; }
+        return gp_shut(g, c, v, n | kind << 20);
+    }
+    const uint32_t d = gp_open(g, kind);
+    GP_W(d) = a; GP_W(d + 4) = b; GP_W(d + 8) = e; GP_W(d + 12) = f;
+    if (n == 2) { GP_W(d + 16) = h; GP_W(d + 20) = i; GP_W(d + 24) = j; GP_W(d + 28) = k; }
+    return __wrap_func_00537B60(g, d + 16 * n);
+}
 
-uint32_t __wrap_func_005380D0(uint32_t i) {
+uint32_t __wrap_func_00537960(uint32_t g, uint32_t kind) { return gp_open(g, kind); }
+uint32_t __wrap_func_005371A0(uint32_t kind) { return gp_open(GP_CTX, kind); }
+uint32_t __wrap_func_005371B0(uint32_t end) { return __wrap_func_00537B60(GP_CTX, end); }
+
+static __attribute__((noinline)) uint32_t gp_send_open(uint32_t g, uint32_t s, uint32_t n) {
+    const uint32_t d = gp_open(g, 0);
+    gp_copy(d, s, n);
+    return __wrap_func_00537B60(g, d + 16 * n);
+}
+uint32_t __wrap_func_00538210(uint32_t s) {
+    const uint32_t n = (GP_W(s) & 0x7FFF) + 1, g = GP_CTX, c = gp_chan(g), v = GP_W(c + 0x2C);
+    if (GP_FAST(v)) {
+        gp_fill(v | 0x30000000u, s, n);
+        return gp_shut(g, c, v, n);
+    }
+    return gp_send_open(g, s, n);
+}
+
+uint32_t __wrap_func_00537D40(uint32_t g, uint32_t adr, uint32_t s, uint32_t n) { return gp_unpack(g, adr, s, n); }
+uint32_t __wrap_func_00536960(uint32_t adr, uint32_t s, uint32_t n) { return gp_unpack(GP_CTX, adr, s, n); }
+uint32_t __wrap_func_00536B00(uint32_t m) { return gp_unpack(GP_CTX, 0x1FC, m, 4); }
+uint32_t __wrap_func_00536390(uint32_t s) { return gp_unpack(GP_CTX, 0x1F0, s, 4); }
+uint32_t __wrap_func_005363A0(uint32_t s) { return gp_unpack(GP_CTX, 0x1F4, s, 4); }
+uint32_t __wrap_func_00536410(uint32_t s) { return gp_unpack(GP_CTX, 0x1F8, s, 2); }
+uint32_t __wrap_func_00536420(uint32_t i) {   /* the Z write state's constant into the row at 0x76BA10 */
+    GP_W(0x0076BA18u) = GP_W(0x0076BA30u + 4 * (i & 0xFF));
+    return gp_unpack(GP_CTX, 0x1FA, 0x0076BA10u, 2);
+}
+uint32_t __wrap_func_00536460(float f) {
+    *(volatile float *)(uintptr_t)0x0076BA1Cu = f;
+    return gp_unpack(GP_CTX, 0x1FA, 0x0076BA10u, 2);
+}
+uint32_t __wrap_func_00536940(void) { return gp_unpack(GP_CTX, 0x3FC, 0x008A41A0u, 4); }
+uint32_t __wrap_func_00536CE0(void) { return gp_unpack(GP_CTX, 0xDA, 0x008A4300u, 3); }
+uint32_t __wrap_func_00536A60(uint32_t kind, uint32_t m) {
+    kind &= 0xFF;
+    if (kind - 1 < 3) return gp_unpack(GP_CTX, kind == 1 ? 0x1FC : kind == 2 ? 0x3F0 : 0x3F4, m, 4);
+    m &= ~15u;
+    uint32_t w[16];
+    for (int k = 0; k < 16; k++) w[k] = GP_W(m + 4 * k);
+    for (int k = 0; k < 16; k++) GP_W(0x008A4220u + 4 * k) = w[k];
+    return 0;
+}
+uint32_t __wrap_func_00537EA0(uint32_t g) { return gp_words(g, 9, 1, 0x03000000u, 0x02000200u, 0x14000000u, 0, 0, 0, 0, 0); }
+uint32_t __wrap_func_005371F0(void) { return __wrap_func_00537EA0(GP_CTX); }
+uint32_t __wrap_func_00523B80(void) { return gp_words(GP_CTX, 1, 1, 0x20000000u, 0, 0, 0, 0, 0, 0, 0); }
+uint32_t __wrap_func_00527CE0(float r, float g, float b) {
+    const uint32_t x = (uint32_t)(int32_t)(r * 255.0f) & 0xFF, y = (uint32_t)(int32_t)(g * 255.0f) & 0xFF, z = (uint32_t)(int32_t)(b * 255.0f) & 0xFF;
+    return gp_words(GP_CTX, 0, 2, 0x8001u, 0x10000000u, 0xE, 0, x | y << 8 | z << 16, 0, 0x3D, 0);
+}
+
+uint32_t __wrap_func_005380D0(uint32_t i) {   /* its length is only known at the end */
     uint32_t s = 0x008A4350u + (i & 0xFF) * 0x160u, n = 0;
     const uint32_t d = gp_open(GP_CTX, 0), e = s + 0x160;
     uint32_t o = d + 16;
@@ -136,6 +252,31 @@ uint32_t __wrap_func_00536980(uint32_t adr, uint32_t a, uint32_t qwc) {
     GP_W(c + 0x48) = 0;
     gp_next(c);
     return 0;
+}
+
+uint32_t __wrap_func_005363C0(uint32_t s) { return __wrap_func_00536980(0x1F0, s, 4); }
+uint32_t __wrap_func_005363D0(uint32_t s) { return __wrap_func_00536980(0x1F4, s, 4); }
+
+/* ---- the kick of one rigid mesh: a+4 = {flags, qwords, address of its packet} ---- */
+static __attribute__((noinline)) uint32_t gp_kick(uint32_t a) {
+    const uint32_t s = GP_W(a + 4), n0 = GP_W(s);
+    uint32_t k = GP_W(0x0089C934u);
+    if ((k & 0x1C000u) != 0x1C000u) {
+        if (GP_W(0x0089C900u) && GP_W(0x0089C940u)) GP_W(0x0089C934u) = k |= 0x2000u;
+        k |= (n0 & 3) << 11 | (n0 & 8) << 28;
+        if (GP_W(0x0089C954u) != k) {
+            GP_W(0x0089C954u) = k;
+            const uint32_t t = k & 0x80000000u ? GP_W(0x0076AF30u + 4 * ((k & 0x3FF00u) >> 8)) : GP_W(0x0076A2B0u + 4 * (k >> 8));
+            __wrap_func_00536110(GP_W(t + 4 * (k & 0x7F)));
+        }
+    }
+    __wrap_func_00537EA0(GP_CTX);
+    return __wrap_func_00537220(GP_W(s + 8), GP_W(s + 4), 1);
+}
+uint32_t __wrap_func_00523060(uint32_t a) { return gp_kick(a); }
+extern uint32_t __real_func_0052CF60(uint32_t);
+uint32_t __wrap_func_0052CF60(uint32_t a) {   /* the draw modes 0x89C924 & 0xFC (shadow, silhouette and others): the original */
+    return __builtin_expect(GP_W(0x0089C924u) & 0xFC, 0) ? __real_func_0052CF60(a) : gp_kick(a);
 }
 
 /* ---- Werehog radar: scissor to its window ----
