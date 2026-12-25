@@ -1122,6 +1122,20 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             if ((fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM) { i++; again = 1; break; }
             d = k->d; dend = k->dend;
         }
+        if (chk | ask | col) continue;
+        /* nothing left to ask: the batches that fit into this chunk in one go */
+        const uint32_t w = (uint32_t)(dend - d) / 8u;
+        uint32_t j = i + 1, c = 0, t = 0;
+        for (uint32_t x; j < nb && c + (x = ns[j] >> 26) <= w; j++) c += x;
+        if (!c) continue;
+        dc_skin_e(r, U, d, c, uv);
+        r += c; nt += c - 2 * (j - i - 1); ne += c;
+        while (++i < j) {
+            const uint32_t x = ns[i] >> 26, y = ns[i] & 0x3FFFFFFu;
+            eols(d, x, y); t += less(y | 1u << x, x, k->vs); d += 8 * x;
+        }
+        i--;                                                      /* (the loop's own step) */
+        *k->less += t;
     }
     if (!i) { if (st) gs_pvr_vu_cancel(); return 0; }
     if (!ne) { if (st) gs_pvr_vu_cancel(); }                      /* (nothing of it in sight: the open batch as it was) */
