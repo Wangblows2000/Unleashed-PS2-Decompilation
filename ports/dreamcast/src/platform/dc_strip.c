@@ -770,6 +770,137 @@ uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     return c;
 }
 
+/* dc_strip_run for nearly every mesh (rigid, vertex colours, one layer; no batch open): gs_pvr_vu_run's state, a loop for the batches that are plainly inside, everything
+ * else in plain_rare.  strip_run's result to the bit; what only that one does ends the run, and it goes on from there (dc_vu1.c dc_nnmesh_run) */
+typedef struct { uint32_t *d, *dend; int32_t fr; uint32_t ne, nv, nd, ncut, lu, lb, am; } plain_t;    /* d NULL: no batch open yet; the rest as in strip_run */
+#pragma GCC push_options
+#pragma GCC optimize("Os")
+/* 0: the run ends before this batch; 1: done, not drawn or cut; 2: drawn whole */
+NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const uint32_t *const pos, const uint32_t o, const float *const grid) {
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    const uint32_t ns = t->ns, n = ns >> 26, a = o & 6, z = (uint8_t)t->z;
+    uint32_t near = 0, behind = 0, nf = 0;
+    float w0 = 0.0f, w1 = 0.0f;
+    if (a) {
+        const float w = ((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3], e = (float)t->r * S.n + S.e;
+        w0 = w - e; w1 = w + e;
+        if (!(w1 < S.hi)) return 0;
+        behind = !(w0 > S.lo);
+        if (behind) { if (S.fam == DC_STRIP_NC) return 0; if (w1 < S.lo) return 1; }
+    }
+    if (o >> 3) return 1;
+    if (a) near = behind || (w0 < S.gk * (float)t->r && !inwin(t, grid));
+    if (!(o & 1) && !near && small(t, grid)) return 1;
+    if (!L->d) {                                                  /* the first one drawn */
+        gs_pvr_vu_run_open(k, &S);
+        L->d = k->d; L->dend = k->dend; L->am = S.av;
+        dc_strip_xm(S.M);
+    }
+    if (a | (uint32_t)(z < L->am)) {                              /* (as strip_run) */
+        k->npos = 0; k->ndraw = n - 2; k->amin = z;
+        if (a) {
+            const float lo = 1.0f / w1, hi = 1.0f / (behind ? S.lo : w0);
+            if ((lo < S.qlo) | (hi > S.qhi)) { k->npos = n; k->qlo = lo; k->qhi = hi; k->zlo = zf(lo); k->zhi = zf(hi); }
+        }
+        const uint32_t np = k->npos;
+        if (!gs_pvr_vu_fuse_done(k, n)) {
+            if (!L->nd) { gs_pvr_vu_cancel(); dc_vu1_ta_sopen = 0; L->d = NULL; }
+            return 0;
+        }
+        if (z < L->am) L->am = z;
+        if (a && !(w0 > TA_FAR_W)) nf = far_to(L->d, L->ne);
+        if (np) { S.qlo = k->qlo; S.qhi = k->qhi; range(); }
+    }
+    uint32_t *d = L->d;
+    L->nd++; L->nv += n;
+    if (near) {
+        near_win(k);
+        const uint32_t e = near_batch(k, &d, pos, n, ns & 0x3FFFFFFu);
+        L->ncut += n; L->ne += e;
+        if (L->dend != k->dend) { L->fr -= (int32_t)((e / TA_CHUNK + 1) * TA_CHUNK); L->dend = k->dend; }
+    } else {
+        const uint32_t ss = (ns & 0x3FFFFFFu) | 1u << n;
+        uint32_t m = (uint32_t)(L->dend - d) >> 3, i = 0;
+        if (m < n) {                                              /* across the chunk's end: m entries, the rest in the next one */
+            if (m) {
+                S.fn(&S.k, pos, d, (ss & ((1u << m) - 1u)) | 1u << m);
+                if (S.at) ptab(d, m);
+                d += 8 * m;
+                if (!(ss >> m & 1)) d[-8] = 0xE0000000u;          /* (the strip goes on) */
+            }
+            k->d = d; d = gs_pvr_vu_grow(k); L->dend = k->dend; L->fr -= (int32_t)TA_CHUNK;
+            i = m;
+        }
+        S.fn(&S.k, pos + 5 * i, d, ss >> i);
+        if (S.at) ptab(d, n - i);
+        d += 8 * (n - i);
+        L->ne += n; L->lu += t->z >> 8 & 15; L->lb += t->z >> 12;
+    }
+    L->d = d;
+    if (nf) S.nfe = L->ne;
+    if (S.tgen != dc_vu1n_fb_gen) { consts(k); dc_strip_xm(S.M); }
+    return 2 - near;
+}
+/* h's batches; *pp: its first record, then that of the first batch not done; top: strip_run's.  Returns the batches done */
+uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const uint32_t **const pp, const uint32_t top[2]) {
+    enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };                   /* strip_run's */
+    const uint32_t pc = v->tpc & 0x7FF, nc = fam == DC_STRIP_NC, cont = nc ? 93 : 96;
+    if (((pc != (nc ? 47u : 24u)) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0)) return 0;
+    plain_t L = { .fr = gs_pvr_vu_run(0x1C, &S, ROOM) };
+    if (!L.fr || (STALE(v, fam) && !rows(v, fam)) || S.orth) return 0;       /* (strip_run asks again: the state is clean, nothing is open) */
+    const float *const grid = h->grid;
+    const u32a *const R = (const u32a *)S.nw, *const Q = (const u32a *)S.win;
+    if ((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != 1) | (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3])) planes(grid, S.nw);
+    range();
+    const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const t0 = t, *const te = t + h->nb;
+    const uint32_t *p = *pp, *lc = NULL;
+    dc_vu1n_fb_k.own = 1;                                         /* mine(1), no batch open */
+    do {
+        const uint32_t ns = t->ns, n = ns >> 26, o = tests(t), z = t->z;
+        const uint32_t *const pos = p;
+        uint32_t *const d = L.d, *const e = d + 8 * n;
+        if ((o & 6) == 0 && o >> 3) { p += 5 * n; continue; }     /* beyond an edge */
+        if (__builtin_expect((uint32_t)(o != 1) | (uint32_t)(e > L.dend) | (uint32_t)((uint8_t)z < L.am), 0)) {
+            const uint32_t r = plain_rare(&L, t, pos, o, grid);
+            if (!r) break;
+            p += 5 * n;
+            if (r == 2) lc = p - 1;
+            if (L.fr < ROOM) { t++; break; }                      /* the lists' room again: strip_run */
+            continue;
+        }
+        S.fn(&S.k, pos, d, (ns & 0x3FFFFFFu) | 1u << n);
+        if (__builtin_expect(S.at != NULL, 0)) ptab(d, n);
+        L.d = e; p += 5 * n; lc = p - 1;
+        L.ne += n; L.nv += n; L.nd++; L.lu += z >> 8 & 15; L.lb += z >> 12;
+    } while (++t < te);
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    const uint32_t c = (uint32_t)(t - t0);
+    uint32_t *const d = L.d;
+    if (L.nd) k->d = d;
+    if (L.ne) {                                                   /* (as strip_run) */
+        const uint32_t *const e = d - 8;
+        uint32_t *const f = dc_vu1n_fb_last;
+        const uint32_t nv = L.nv - L.ncut;
+        k->last = d - 8; k->pre = 3; k->nput += L.ne; k->ntri += L.nv - 2 * L.nd;
+        far_to(d, L.ne);
+        if (L.lu) *k->less += 40 * nv - (k->vs * (nv + 2 * L.lb) + 12 * L.lu);
+        const uint32_t cl = lc ? *lc : e[6];
+        f[0] = e[4]; f[1] = e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = cl >> 25;
+        f[8] = f[9] = f[10] = f[11] = 0;
+        dc_vu1n_fb_g = f; dc_vu1n_fb_n = 1;
+#ifndef DC_NOSTATS
+        if (dc_vu1n_bfp.prog != dc_vu1_cur_prog) dc_vu1n_bf_flush();
+        dc_vu1n_bfp.np += L.nd; dc_vu1n_bfp.tri += L.nv - 2 * L.nd;
+#endif
+    }
+    if (c) { *pp = p; v->tops = top[(c - 1) & 1]; v->tpc = cont; }       /* ran */
+    ST(dc_strip_stats.runs++; dc_strip_stats.batches += c; dc_strip_stats.verts += L.nv; dc_strip_stats.entries += L.ne);
+    if (S.cull != PVR_CULLING_SMALL) gs_pvr_vu_cull_end();
+    mine(0);
+    return c;
+}
+#pragma GCC pop_options
+
 /* ---- skinned ---- */
 typedef struct {                        /* dc_skin_sh4.c: this order */
     float fa, fb, ua, ub, va, vb, qm, qh;

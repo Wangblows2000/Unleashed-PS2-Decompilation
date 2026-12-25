@@ -2205,6 +2205,11 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   2026-12-22 (depth 0, u v infinite: the part vanished behind anything) until hw-strip3 (nm1_check.py checks it). 4428160b sets that word itself (pc 111):
   it was never affected.
 
+**The usual mesh (hw-onepath2, 2026-12-25; not run yet).** `dc_strip_plain` takes a rigid mesh with vertex colours when no batch is open: `gs_pvr_vu_run`, rows / planes when they changed, a loop for the batches
+plainly inside; `plain_rare` has everything else (first batch drawn, near plane, small, new alpha minimum, depth range, chunk end). 38 lines of code for a mesh against 107 of `strip_run` and its frame (counted in the
+traces of b8999956d); `strip_run`'s entries to the bit, and it goes on from the first batch this one does not do. No state records as in hw-onepath: `build_state` changes three header words when only the
+texture is another, so a record would hold what `cur` has. Check: `tests/pvr/run_eq.sh`, OLD = 9751a0714's sources against these.
+
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
   when it follows one of another group (FE / LS / EX / BR; MT pairs with anything; CO never), else 1 cycle; plus 5 cycles
