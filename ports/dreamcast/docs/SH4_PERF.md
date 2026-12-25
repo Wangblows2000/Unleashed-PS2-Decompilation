@@ -1,5 +1,7 @@
 # SH-4 hot paths: profiler, measurements, optimisations
 
+*Note 2026-12-24: console estimates written as "x 1.14" below are low; the calibration factor is now x 1.22 (traces of `NOSTATS=1` builds, docs/HW_33MS_PLAN.md).*
+
 All timings below are **flycast emulator numbers** (flycast-headless, `reicast_emulate_framebuffer=enabled`, 2026-12-08 runs used the since-removed RAM32 dev
 mode; stock 16 MiB only now, `RAM32=1` is a hard error) unless marked otherwise. They rank CPU time; absolute frame times need physical-Dreamcast confirmation.
 

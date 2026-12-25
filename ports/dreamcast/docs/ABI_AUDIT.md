@@ -2538,3 +2538,10 @@ code it finds only ints and pointers spilled with `sd` / `sq`, where a wide row 
 Rows changed: these three and 0x673E9C, 0x67A694, 0x67ABA8 (pieces of acos, cos, sin; no translation of their own).
 Host run (the translated functions, 200,000 arguments in -20..20 each, soft-float helpers and the pi / 2 reduction replaced by
 host arithmetic), NaN results old -> new: sin 17,137 -> 0, cos 35,333 -> 0, tan 52,470 -> 0; the rest within 2.3e-16.
+
+## Uninitialised-read class: audited, empty (2026-12-21; moved from docs/handover/stab.md)
+- All 12,894 decomp units (ws-stab plugin + GCC late warnings, MAINSTORAGE/dcport/tmp/stab_un): 0 definite reads.
+  Maybe reads in 19 functions (switch / if without the default path, undefined on MW too); no force_bin entry.
+- 79 bool parameters rewritten to whole-register tests, 0 written or address-taken, so that class has no gap.
+- `tools/audit/void_ret.py` does not cover `src/overlays` (translated anyway).
+- c657aae4: the object store keeps `<obj>.uninit` / `.layout`; entries stored before it show as `.noside` (not covered).

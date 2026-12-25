@@ -1,4 +1,4 @@
-# Compatibility ledger (current as of release b169)
+# Compatibility ledger
 
 | System | Status | Notes |
 |---|---|---|

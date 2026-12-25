@@ -8,7 +8,7 @@ Paths are under `src/platform/` unless noted. Boot of original `main` 0x004FF610
 > **Status (updated 2026-12-10).** This ledger was written 2026-12-07; rows and flags below are historical where they say
 > "nothing renders", "silent", "no movie player" or "memory budget blocker". Since then: GS->PVR backend (src/pvr), native VU1
 > path, AICA audio + ADX/AIX shim, Sofdec movie player, VMU save/load and stock 16 MiB (code + ANON paging) all work in the
-> game (boot, title, attract, file select, stage loads). Current blockers: docs/ROADMAP_30FPS.md (Dragon Road runs at 0.27 fps).
+> game (boot, title, attract, file select, stage loads). Current blocker: speed (33 ms an update not reached); plan docs/HW_33MS_PLAN.md, state HANDOFF.md.
 
 ## Red flags (SH-4 doing DC-hardware work, or stubs that change behaviour)
 | # | Flag | Where | Effect |
