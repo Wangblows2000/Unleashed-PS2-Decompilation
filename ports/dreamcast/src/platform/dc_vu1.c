@@ -1417,11 +1417,12 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
     const uint32_t one = h->fmt & DC_NM1_BONE1, color = h->fmt & DC_NM1_TA;
     const uint32_t plain = color ? one ? DC_STRIP_SKINC1 : DC_STRIP_SKINC2 : one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2;
     const dc_nm1_part_t *p = (const dc_nm1_part_t *)(h + 1);
-    uint32_t ask = 1;
+    uint32_t ask;
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     for (uint32_t np = w[5]; np; np--, p = (const dc_nm1_part_t *)((const uint32_t *)p + p->words)) {
     const uint32_t *const ns = (const uint32_t *)(p + 1), nb = p->nb;
     const dc_nm1_ev_t *r = (const dc_nm1_ev_t *)(dc_nm1_verts(p, color) + p->nu);
+    ask = 1;                                                      /* (0: a run ended before its part did) */
     for (uint32_t i = 0; i < nb;) {
         sd_m_t m;
         const uint32_t s = nm_prog(&m), top = vif.tops_cur;
