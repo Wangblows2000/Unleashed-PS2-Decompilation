@@ -65,6 +65,8 @@ u32 func_00528A10(SIG); u32 func_00509D80(SIG); u32 func_0051EDE0(SIG); u32 __wr
 u32 __real_func_00528A10(u32 a) { tr[2] ^= a; return 0; }
 u32 func_00537310(SIG) { return 0; }   /* mode 1: not run here */
 }
+extern "C" { u32 func_000DF3A0(SIG); u32 __wrap_func_000DF3A0(u32); }
+static u32 n_fog(u32 a, u32, u32, u32) { return __wrap_func_000DF3A0(a); }
 static u32 n_tx(u32 a, u32, u32, u32) { return __wrap_func_00528A10(a); }
 static u32 n_ts(u32 a, u32 b, u32, u32) { return __wrap_func_00509D80(a, b); }
 static u32 n_tn(u32 a, u32, u32, u32) { return __wrap_func_0051EDE0(a); }
@@ -84,7 +86,7 @@ FNS
 #undef FX
     { "projection * matrix", o_mvp, n_mvp, 0, 1 }, { "register packet", o_reg0, n_reg0, 0, 1 },
     { "light 523300", func_00523300, n_l1, 0, 0 }, { "light 52BAA0", func_0052BAA0, n_l2, 0, 0 },
-    { "textures 528A10", func_00528A10, n_tx, 0, 0 }, { "textures 509D80", func_00509D80, n_ts, 0, 0 }, { "names 51EDE0", func_0051EDE0, n_tn, 0, 1 },
+    { "textures 528A10", func_00528A10, n_tx, 0, 0 }, { "textures 509D80", func_00509D80, n_ts, 0, 0 }, { "names 51EDE0", func_0051EDE0, n_tn, 0, 1 }, { "fog DF3A0", func_000DF3A0, n_fog, 0, 0 },
 };
 enum { NF = sizeof F / sizeof *F };
 static u64 rs;
@@ -139,6 +141,13 @@ int main(void) {
         case 20: a[0] = (rnd() & 0xFFFFFF00u) | rnd() % 5; a[1] = src; break;
         case 21: a[0] = g; break;
         case 28: a[0] = 0x0089C6E0u; a[1] = SRC + 16 * (rnd() % 256); break;
+        case 35: {   /* often the last fog again, or one word of it changed */
+            static u32 last[8]; volatile f32 *const o = (volatile f32 *)(uintptr_t)SRC; a[0] = SRC;
+            for (u32 k = 1; k < 12; k++) o[k] = (f32)(int)(rnd() % 1200 - 100) / 1000.0f;
+            o[9] = (f32)(rnd() % 50); o[10] = rnd() % 8 ? (f32)(rnd() % 5000) : o[9]; *(volatile f32 *)(uintptr_t)0x0076BA1Cu = rnd() % 16 ? (f32)(1 + rnd() % 4) : 0.0f;
+            if (rnd() % 2) for (u32 k = 3; k < 11; k++) if (k != 6 && rnd() % 12) M32(SRC + 4 * k) = last[k - 3];
+            for (u32 k = 3; k < 11; k++) last[k - 3] = M32(SRC + 4 * k);
+            M32(SRC) = rnd() % 4; break; }
         case 32: case 33: {   /* list, set, the two buffers met or not */
             const u32 l = SRC + 0x100, p = SRC + 0x200, s = SRC + 0x40;
             for (u32 k = 0; k < 5; k++) { const u32 q = l + 16 * k; M32(q) = rnd() % 7; M32(q + 4) = rnd() % 64; M32(q + 8) = rnd() % 32; M32(q + 0xC) = p; }
