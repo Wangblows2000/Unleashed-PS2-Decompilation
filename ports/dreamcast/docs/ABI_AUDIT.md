@@ -2503,3 +2503,27 @@ Fix: keep the 7 - n low bytes. Tests: test_rules 14a checks ULD_L / ULD_R agains
 addresses and as pairs at every alignment with a nonzero old register (old macro: 30 lone and 36 pair failures).
 test_drawsub calls the translation with the full signature and poison in a3 / t0-t3: the old macro fails
 deterministically (3,253 mismatches) and the fix passes (0).
+
+## 45. Local rules against all paths (`tools/audit/flow_audit.py`, 2026-12-25)
+
+After the boost gauge (section 11, `f0_read_after`): every value the translation keeps or drops by a local look, compared
+with a look along all paths. 29,347 functions of the SLUS image, 0 unread; plus the 116 assembly files of the overlays
+(their jump tables are not loaded, so each computed jump counts as reaching every label).
+`~/src/venv/bin/python tools/audit/flow_audit.py SLUS_218.46 BUILD/game OUT` (about 9 min, one process).
+
+Defect A: a function whose float result only vtable or pointer callers read was defined with a u32 result, and f0 was
+lost. ret_abi.py takes a function without a caller that reads f0 only if every RETURN BLOCK leaves f0; these eleven set it
+before the last branch or in a tail. Now in `fret.txt` (evidence `va`): CPyramidCollision::vfunc01 0x2AC900,
+CPyramidColumn::vfunc01 0x2BEA70, CBoxCastColumn::vfunc00 0x2BFAB0, CPyramidCatch::vfunc01 0x31DB20 (called at 0x248354,
+0x2483BC, 0x248450, 0x2484D8, 0x2BF498: result compared with 0), Havok 0x5A31F0 (height field sample, called at
+0x5A0DF4, 0x5A0E48, 0x5A1744, 0x5A1760) and 0x5BD0D0 (0x229C30, 0x5BE044), and 0x21DA10, 0x30B140, 0x31B6A0, 0x3228E0,
+0x4ADC20 (pointer callers not known). The other 31 of the 42 candidates are C with an f32 result or fragments.
+
+Closed, 0 real differences:
+- register, HI / LO, float condition or accumulator leftover read after a call: 63 functions flagged, all computed jumps
+  without a table, unaligned pairs or `pmfhl`; overlays 6 flagged, all behind a jump table;
+- call results v0 / f0 behind a branch, removed or kept (classes B, R): 0;
+- uninitialised registers at entry: infeasible paths and fragments inside jump tables;
+- f12-f19 and f0 of f32 functions: only code not reachable from the function;
+- stack arguments: varargs prologues, own frame;
+- HI1 / LO1, SA, branch-likely slots, f20-f31, jump-table targets: locals of the C function, exact by construction.
