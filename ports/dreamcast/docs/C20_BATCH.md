@@ -2,7 +2,10 @@
 
 Base: hw-c19 7078e820a (the disc of 2026-12-25, c19x). One merge per patch: `git revert -m 1 MERGE` takes it out again (of one branch
 the newest merge first). ms = the authors' estimates for an update, none measured in the game. "Host" = compared with the original or
-the old code on the host. **No merge below has been linked, run in an emulator or on a console as part of this batch.** Every one
+the old code on the host. **2026-12-25, laptop:
+the release ELF of 017898cba (without the 0x167E80 native, dropped by the build until 6f608b3cf) linked and ran in Flycast without a
+fault or hang: title, Dragon Road, Apotos day by the left route, tutorial, 0x2E; the boost gauge fills. No stats disc, no timing and no
+console run yet.** Every one
 compiles for the SH-4 unless marked. Delete this file when the batch is through.
 
 | merge | patch | expected ms | not tested, beyond the above |
@@ -134,6 +137,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | c472e327e | hw-hot2 2ca0e6c02: Havok linear cast 0x582040 native (read by a246; ac11 only skimmed) | -0.1 on 0x3C, 0 on DR / EGB (estimate) | link, game, ms; suspect if casts of moving convex shapes go wrong on 0x3C |
 | be9a36ecc | hw-hosttest da73fd3c8: th-vu1rt, th-vif1, ta_dma and host_sndidle build again (tests only, read by ac11) | 0 | run by the author: all PASS |
 | cd861b5de | hw-coll 8067ac816: fix of d82b245d5: broadphase shortcut not for a box left inverted (read by ac11, who found the same fix) | 0 | link, game, ms; belongs to 61e23bd78 (d82b245d5): take both out together, this one first |
+| 327854b46 | hw-csdctl be2ead74e: eight controls of test_csdfast apply again (test script only, read by ac11) | 0 | run by the author, without the 0x2896A0 controls |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.

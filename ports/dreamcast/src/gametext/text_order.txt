@@ -288,7 +288,6 @@ __wrap_func_006B8F98 @11ea0
 +__assert
 dc_ps2k_thread.o:async_kick @12120
 +__wrap_sqrtf
-mopp_ray_leaf @12280
 +dbgio.o:null_shutdown
 +dbgio.o:null_set_irq_usage
 dc_strip.o:lights @125a0
@@ -343,7 +342,6 @@ __wrap_func_00525760 @15b80
 dc_ps2k_thread.o:cri_unlock_rest @15da0
 +__wrap_func_001EF830
 __wrap_func_0052AF30 @16720
-mopp_ray_walk @17040
 +fs_dcload.o:fs_dcload_tell
 ta_release @17d60
 +IMP_libsd_17
@@ -388,7 +386,6 @@ __wrap_func_00525A30 @1c120
 +dcload_open
 IMP_thbase_34 @1c4c0
 +dc_mips_cache_line
-mopp_box_walk @1c620
 +__cxa_atexit
 gs_pvr.o:pf_3_2_1_0_1_4_2 @1ce80
 dc_particle.o:pt_draw @1d2c0
@@ -515,9 +512,6 @@ dc_ps2k_sys @34260
 dc_gskfeat.o:gk_feature @34b40
 dc_ps2k_intc.o:intc_thread @34de0
 +dcload_close
-hk_motion_move @352e0
-+hk_motion_rest
-+func_005D46C0
 +sbrk
 dc_strip.o:shz_memcpy32_1_sh4 @36140
 dc_heaprel.o:free_block @36160

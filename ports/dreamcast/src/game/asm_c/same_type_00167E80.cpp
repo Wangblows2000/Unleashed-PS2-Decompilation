@@ -1,4 +1,4 @@
-/* func_00167E80 (any) -- (bin2asm, no decomp source): the value's address (+4) when the holder's type name (virtual +0xC -> type, its name at
+/* func_00167E80 (any) -- (bin2asm, no decomp source): the value's address (+4) when the holder's type name (vtable +0xC -> type, its name at
  * +0; an empty holder: the type at 0x7A6000) is the name at 0x7AD688's type, else 0. Equal pointers need no string compare.
  * Verification: tests/asm_c/test_other.sh. */
 #include "ic.h"
