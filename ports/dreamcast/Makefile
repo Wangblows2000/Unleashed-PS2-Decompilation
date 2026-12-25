@@ -98,6 +98,8 @@ build/obj/platform/dc_quad.o: KOS_CFLAGS += -Os -Isrc/pvr   # as dc_strip.o: 2.2
 # code that runs once a mesh, draw or packet: its size decides, not its instructions (docs/SH4_PERF.md "Size of the native code"); gs_pvr.c keeps its loops at -O2 (#pragma GCC optimize)
 build/obj/pvr/gs_pvr.o build/obj/pvr/dc_gfx_policy.o build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_ps2hw.o build/obj/platform/dc_gamefast.o build/obj/platform/dc_meshcull.o \
 build/obj/platform/dc_nncull.o build/obj/platform/dc_drawsub.o build/obj/platform/dc_nntex.o build/obj/platform/dc_csddraw.o build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -Os
+# the kernel, sound, file and heap services: no loop of weight in them (36 KB less code, 0.15 ms of I-misses)
+build/obj/platform/dc_ps2k_thread.o build/obj/platform/dc_ps2k_intc.o build/obj/platform/dc_mips_rt.o build/obj/platform/dc_sprintf.o build/obj/platform/cri_adxlock_dc.o build/obj/platform/cri_adxf_dc.o build/obj/platform/dc_rna.o build/obj/platform/dc_rpc_mc.o build/obj/platform/dc_rpc_pad.o build/obj/platform/dc_cridtr.o build/obj/mem/dc_heapshadow.o build/obj/mem/dc_csdmemo.o build/obj/mem/dc_pvrmem.o build/obj/mem/dc_heaprel.o build/obj/aica/iop_env.o build/obj/aica/cri_adxt_dc.o build/obj/aica/aica_ast.o build/obj/dma/dc_dma.o: KOS_CFLAGS += -Os
 build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
 build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
 # Blocks no traced frame ran go behind the others of their function (src/mem/blocks.txt, tools/gccplugin/blkpack.cc,
