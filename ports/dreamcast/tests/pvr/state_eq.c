@@ -2,6 +2,7 @@
  * ends, scene changes, depth fits and flips: one line of state (cur, fk, counters) a build.  TEST ONLY, host: python3 tests/pvr/state_eq.py */
 #include <stdio.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 #include <stdlib.h>
 #include <dc/pvr.h>
@@ -78,7 +79,7 @@ int main(int argc, char **argv) {
             const uint32_t k = rnd(64);
             if (k < 30) { SETR(gs.tex0[c], (uint64_t)(rnd(30) ? 0x400 + rnd(6) * 64 : 0x100 + rnd(8)) | (uint64_t)(rnd(3) ? 0x13 : rnd(2) ? 0x14 : 0) << 20 | (uint64_t)(4 + rnd(4)) << 26 | (uint64_t)(4 + rnd(4)) << 30
                                    | (uint64_t)(rnd(9) != 0) << 34 | (uint64_t)(rnd(9) == 0) << 35 | (uint64_t)rnd(40) << 37 | (uint64_t)rnd(4) << 56); }
-            else if (k < 44) { gen++; dirty = 1; }                                        /* a texture packet */
+            else if (k < 44) { gen++; dirty |= D_UPL; }                                        /* a texture packet */
             else if (k < 47) SETR(gs.test[c], te[rnd(8)]); else if (k < 50) SETR(gs.alpha[c], al[rnd(8)] | (uint64_t)(rnd(2) ? 0x80 : rnd(256)) << 32);
             else if (k < 52) SETR(gs.clamp[c], rnd(16)); else if (k == 52) SETR(gs.tex1[c], rnd(2) << 5);
             else if (k == 53) SETR(gs.frame[c], (rnd(6) ? 0xA0000 : 0xA0000 + rnd(8)) | (uint64_t)(rnd(4) ? 0 : 0xFFFFFF) << 32 | (uint64_t)rnd(2) << 24);
