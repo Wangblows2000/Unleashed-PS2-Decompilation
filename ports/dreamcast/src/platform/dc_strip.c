@@ -351,6 +351,9 @@ AI uint32_t *putn(uint32_t *d, const uint32_t *e, uint32_t n) {
     return d + 8 * n;
 #endif
 }
+/* m entries of `aside` behind *d; grow: the next chunk when they pass its end (w words are left).  Every length here is whole entries */
+#define PUT_OVER(D, E, W, M, GROW) do { const uint32_t w_ = (W) >> 3, m_ = (M); const uint32_t *const e_ = (E); \
+        if (m_ > w_) { if (w_) D = putn(D, e_, w_); GROW; D = putn(D, e_ + 8 * w_, m_ - w_); } else if (m_) D = putn(D, e_, m_); } while (0)
 NI uint32_t *putp(uint32_t *const d, const pv_t *const a) {
     if (a->e) { put(d, a->e); d[0] = 0xE0000000u; return d + 8; }       /* a vertex of the batch: its entry's bits, as its neighbours drawn whole (the entry may end a strip) */
     f32a *const f = (f32a *)d;
@@ -1268,12 +1271,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         if (__builtin_expect(some, 0)) m = skin_keep(o, dr, ns[i] & 0x3FFFFFFu, &ss);
         r += n; nt += n - 2; ne += m;
         if (__builtin_expect(cross, 0)) {
-            const uint32_t w = (uint32_t)(dend - d);
-            if (8 * m > w) {
-                memcpy(d, aside, 4 * w);
-                k->d = d + w; d = gs_pvr_vu_grow(k); dend = k->dend;
-                memcpy(d, aside + w, 4 * (8 * m - w)); d += 8 * m - w; fr -= (int32_t)TA_CHUNK;
-            } else { memcpy(d, aside, 32 * m); d += 8 * m; }
+            PUT_OVER(d, aside, (uint32_t)(dend - d), m, (k->d = d, d = gs_pvr_vu_grow(k), dend = k->dend, fr -= (int32_t)TA_CHUNK));
         } else d += 8 * m;
         *k->less += less(ss, m, k->vs);
         ROOM_CHK(fr);
@@ -1446,17 +1444,11 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         if (s1 > 0) {
             *k1.less += less(ss, m, k1.vs);
             if (__builtin_expect(x1, 0)) {
-                uint32_t w = (uint32_t)(A.dend - A.d);
-                if (w > 8 * m) w = 8 * m;
-                memcpy(A.d, o1, 4 * w); A.d += w;
-                if (w < 8 * m) { gs_pvr_vu_two_grow(&A); memcpy(A.d, o1 + w, 4 * (8 * m - w)); A.d += 8 * m - w; }
+                PUT_OVER(A.d, o1, (uint32_t)(A.dend - A.d), m, gs_pvr_vu_two_grow(&A));
             } else A.d += 8 * m;
         }
         if (__builtin_expect(x2, 0)) {
-            uint32_t w = (uint32_t)(k->dend - k->d);
-            if (w > 8 * m) w = 8 * m;
-            memcpy(k->d, o2, 4 * w); k->d += w;
-            if (w < 8 * m) { gs_pvr_vu_grow(k); memcpy(k->d, o2 + w, 4 * (8 * m - w)); k->d += 8 * m - w; }
+            PUT_OVER(k->d, o2, (uint32_t)(k->dend - k->d), m, gs_pvr_vu_grow(k));
         } else k->d += 8 * m;
         r += n; nt += n - 2; ne += m;
     }
