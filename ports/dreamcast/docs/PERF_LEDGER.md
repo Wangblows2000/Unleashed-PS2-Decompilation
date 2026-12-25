@@ -1119,3 +1119,20 @@ State 2026-12-24 23:45 (tomorrow's first batch):
 3. Next: `tools/prof/pair.sh p4n hw-c19 p4b > build/pair.log 2>&1` (build, base, Dragon Road + Egg Base, ab.py); needs 2 GB on the Deck. The script itself has not been run yet.
 4. Expected, an estimate and not a measurement: 0.3-0.5 ms at Dragon Road, 0.5-0.9 at Egg Base.
 5. Then ship, `sh tests/asm_c/test_gamefast.sh`, and add hw-rtimeout to ~/.deck-retired on the Deck.
+## hw-sys3 (2026-12-24): interrupts, PVR DMA, sound thread, pad thread. NOT run in the emulator or on a console yet
+
+Estimates are the cache model's (t18, Dragon Road, x 1.14). The KOS, sound / IOP and memcpy groups together were 6.4 / 7.2 / 4.3 ms an update (DR / EGB / TUT), of which ~0.7 ms profiler
+interrupts and serial and ~0.4 ms the overlay of PROF discs: neither is on a game disc.
+| What | Where | DR ms an update |
+|---|---|---|
+| Holly interrupt: one status read, set bits only; uptime clock with one counter and one flag read | src/platform/dc_kosfast.c | -0.15 |
+| PVR DMA (~48 an update) started and ended here, same registers, values and order as KOS; an end event without a DMA is dropped (KOS would read through NULL) | src/dma/dc_dma.c | -0.25 |
+| SNDFI sound thread passes idle voices and channels in two small loops | src/aica/tools/irx2c.py | -0.17 |
+| "Is ENVX 0?" (15-23 an update) answered without the channel monitor while a voice cannot have ended; no wait shortened | src/aica/aica_sd.c `aica_sd_sounding` | -0.1 |
+| Pad frame written at the game's read in steady play; the vblank wakes no thread | src/platform/dc_rpc_pad.c, dc_padread.c | -0.07 |
+| Sound thread's clear loops store and mark only what is not 0 already: the status copy to the EE compared 211 groups an update for 0.8 that differ | src/aica/tools/irx2c.py | -0.1 |
+| Stream worker: no lock for an empty slot | src/aica/cri_adxt_dc.c | -0.01 |
+Host tests: tests/aica/host_sounding.c (540,000 polls, 0 differ, 70 % without a read, 3 broken copies fail), tests/aica/host_idle.py (400,000 states, 0 differ, broken copy fails), tests/aica/host_clear.py (300,000 states, 2 controls). The first two and the
+pad change are checked by reading only. A motor command can now start up to one update later than before (it is looked at with the pad read).
+Open: CRI lock pairs (85-106 an update, ~0.4 ms) are mostly the server ticks that hw-critick leaves out: profile again on a disc with it before touching. The rest of the IOP path (EE to IOP SetDma, ~0.11 ms)
+is spread over hundreds of instructions, no lump.
