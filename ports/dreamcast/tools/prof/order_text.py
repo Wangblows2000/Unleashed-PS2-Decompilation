@@ -218,7 +218,7 @@ def sum_(pack):
 def room(pack): return (sum_(pack) + 31 & ~31) + (32 if pack[0][1] >= 0x80 else 0)      # a free line behind the large ones
 
 
-def data_move(packs, wins, td):
+def data_move(packs, wins, td, scratch=False):
     """copies of the windows with the references to the packs' objects moved to VIRT; -> windows, [old address of each pack]"""
     import numpy as np
     t = []; v = VIRT; olds = []
@@ -230,6 +230,7 @@ def data_move(packs, wins, td):
     for w in wins:
         d = np.fromfile(w + '.dtr', np.uint32).astype(np.int64); x = d & ~3; i = np.searchsorted(A, x, 'right') - 1; ok = (i >= 0) & (x < A[i] + Z[i])
         q = os.path.join(td, 'v_' + re.sub(r'\W', '_', w)); np.where(ok, d - A[i] + D[i], d).astype(np.uint32).tofile(q + '.dtr'); os.path.exists(q + '.trc') or os.symlink(os.path.abspath(w + '.trc'), q + '.trc'); out.append(q)
+        if scratch: os.remove(w + '.dtr')
     return out, olds
 
 
@@ -263,6 +264,7 @@ def main():
     ap.add_argument('--sample', type=int, default=3, help='search on every N-th slice of the traces (the result is checked on all of them)')
     ap.add_argument('--keep', action='store_true', help='ELF was linked with the order file: rearrange the same items, so that the unlisted functions stay where the traces saw them')
     ap.add_argument('--sections', default=os.path.join(PORT, 'build/native_secs.txt'), help='tools/place.py secs of the ELF\'s build')
+    ap.add_argument('--scratch', action='store_true', help='the windows are temporary: each .dtr is deleted once read, no check at the end (half the space)')
     ap.add_argument('--data', action='store_true', help='search the .data / .rodata objects only: everything else stays where the ELF has it, only the "data:" lines are written')
     a = ap.parse_args()
     tw = tempfile.mkdtemp(prefix="order_text"); atexit.register(shutil.rmtree, tw, True); spec = a.win
@@ -276,7 +278,7 @@ def main():
             if sum(room(p) for p in packs) <= 0x4000: break
         if not a.data: packs += data_packs(at, [(blo, bhi), (plo, phi)], BSS, 31, COVER[2], a.sections, a.win)      # variables smaller than a line
     dold = []
-    if packs: a.win, dold = data_move(packs, a.win, tw)
+    if packs: a.win, dold = data_move(packs, a.win, tw, a.scratch)
     small = {data_name(p[0]): (p, dold[i], doff and doff[i]) for i, p in enumerate(packs) if p[0][5] == 'bss:'}      # a pack of small .bss variables is one unit of that group
     if doff: doff = [o for o, p in zip(doff, packs) if p[0][5] == 'data:']
     dold = [o for o, p in zip(dold, packs) if p[0][5] == 'data:']; packs = [p for p in packs if p[0][5] == 'data:']
@@ -372,7 +374,7 @@ def main():
     with open(a.o, 'a') as f:
         for i in sorted(dl, key=lambda i: dl[i]): f.write('%s @%x\n' % (data_name(packs[i][0]), dl[i]) + ''.join('+%s\n' % data_name(o) for o in packs[i][1:]))
     print('order_text: %s written; all windows, all slices:' % a.o, flush=True)
-    subprocess.run([sys.executable, os.path.abspath(__file__), a.elf] + spec + ['-o', a.o, '--check', '--sections', a.sections])   # (--data: also against the file's functions, which the ELF may have elsewhere)
+    if not a.scratch: subprocess.run([sys.executable, os.path.abspath(__file__), a.elf] + spec + ['-o', a.o, '--check', '--sections', a.sections])   # (--data: also against the file's functions, which the ELF may have elsewhere)
 
 
 if __name__ == '__main__':
