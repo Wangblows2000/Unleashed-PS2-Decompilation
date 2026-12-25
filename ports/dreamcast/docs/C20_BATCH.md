@@ -117,6 +117,7 @@ compiles for the SH-4 unless marked. Delete this file when the batch is through.
 | 58ad601e8 | hw-coll 05d370583 + 8ca135be2: turns by a matrix, motion state, triangle corners, list search (read by ac11) | -0.05 day, -0.1 PTR (estimate) | link, game, ms, negative controls |
 | 74bc9d1eb | hw-abi2 41713702c: bench disc only, last row MYKr drives the Apotos route over the place of the hang (read by ac11) | 0, sweep a minute longer | disc, run |
 | b3eca19d1 | hw-solver 9b1cd5d3a: motion step after the solver 0x5D66B0 native, 0x5D46C0 moved to its own file, one body for both (read by ac11) | -0.05 PTR, -0.03 EUC (estimate) | link, game, ms, test_gamefast after the move; suspect if bodies move oddly |
+| 55c35b482 | hw-coll 8c23ed1e3 + d1942ede7 + b9f7c7193 + 5cf645e31: drivers of the physics step and pair handlers native, motions of up to 32 quiet islands first (CHANGES THE ORDER); one merge, they only go together (read by a03b) | -0.2 to -0.35 (estimate) | link, game, ms; suspect if physics is odd or the stack is overwritten: revert this merge whole |
 
 ## If a run is red: what comes out first
 Newest first inside a line; one step = all merges of the line, then build again. Halve inside the line only after it is green.
