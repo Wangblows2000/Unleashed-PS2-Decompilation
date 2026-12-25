@@ -1129,6 +1129,10 @@ Matrix4_Multiply .42 (223) | .59 (346); packet close 0x537B60 .26 (633) | .44 (9
 - Matrix4_Multiply writes no VU0 register but vf10: 175 cycles a call (mat4_eq). Who reads what: tools/vu0_live.py (lists 29 functions and exits 1; it is a list to judge, not a gate).
 - Closed: mips_resolve (.10 | .14, 784 calls at EGB, about 36 cycles each).
 - vf10 claim checked by running the 29 listed functions with other leftovers (review): 26 the same memory; 0x5B0FF0 / 0x5B1388 differ in fourth lanes only, their caller 0x5B1620 never; 0x5AAB38 in 1 of 796 runs (a y lane stored at 0x5B0458), a dependence the original has too. For 0x5B3F70, 0x5B2E90, 0x5AFA40, 0x5AAB38 many random runs broke off (188 to 796 valid ones).
+Night of 2026-12-25, comparisons with the originals only (no controls, no game run, no timing; the ms are estimates):
+- d2d78889b chip draw passes 0.2-0.4 ms; e427e5e51 + 87cae3667 palette matrix kept in VU memory 0.1-0.4; 6f13f2bc0 object draw set-up in one native 0.05-0.15.
+- dc_matobj.c: d8bb87a37 object transform 0x1EF2E0 0.1-0.25 at Dragon Road; f27117745 area flags 0x2DADB0 0.1. Left out: the vector helpers 0x1F9590, 0x1F9600, 0x1F9670, 0xDB420, 0x1FA590, 0x1FA620 (633158fda), natives in src/game/asm_c already.
+- Closed by reading: projection set-up 0x521160 / 0x521B10 / 0x528C40 is kept for 8 views already (dc_gfx_policy.c); material 0x52AF30 already native, the game leaves out repeated materials itself.
 State 2026-12-24 23:45 (tomorrow's first batch):
 1. Done: th-matobj, th-gspacket, th-drawsub, th-particle, gspacket_sh4, drawsub_sh4, mat4_eq pass; review: no fault.
 2. Not done: no game run, no timing; th-gamefast was stopped before its first result (this branch does not change dc_gamefast.c).
