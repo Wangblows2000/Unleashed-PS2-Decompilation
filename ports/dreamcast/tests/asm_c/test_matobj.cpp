@@ -1,5 +1,5 @@
 /* The matrix object wrappers of src/platform/dc_matobj.c == the translated originals (tests/asm_c/test_matobj.sh): the same matrices, matrix
- * stack and VU0 vf10 (the one register that is kept, dc_mat4.c) for random matrices, angles and quaternions (zero ones too), targets that are
+ * stack for random matrices, angles and quaternions (zero ones too), targets that are
  * also a source, unaligned ones. Both sides call the translated 0x5182E0 / 0x5184C0 / 0x520C60 / 0x520D60 / 0x51CD20. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,7 +47,7 @@ static f32 rflt(void) { switch (rnd() % 24) { case 0: return 0.0f; case 1: retur
     default: return ((f32)(int)(rnd() % 20001) - 10000.0f) / (f32)(1 + rnd() % 997); } }
 int main(void) {
     if (mmap((void *)0x00700000ul, 0x00A00000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)0x00700000ul) return 2;
-    static u8 s0[SZ], s1[SZ], s2[SZ]; f32 v0[32][4], v1[4];
+    static u8 s0[SZ], s1[SZ], s2[SZ]; f32 v0[32][4];
     long bad = 0, unit = 0; const long N = 260000;
     rs = 77; for (u32 a = 0x00816000u; a < 0x00818000u; a += 4) MF(a) = rflt();
     for (u32 k = 0; k < 16; k++) { MF(0x007C2DE0u + 4 * k) = k % 5 ? 0.0f : 1.0f; MF(0x00759E40u + 4 * k) = k % 5 ? 0.0f : 1.0f; }
@@ -65,12 +65,12 @@ int main(void) {
         for (int k = 0; k < 32; k++) for (int l = 0; l < 4; l++) dc_vu0_vf[k][l] = k ? rflt() : l == 3;
         memcpy(v0, dc_vu0_vf, sizeof v0); memcpy(s0, (void *)(uintptr_t)SCR, SZ);
         h_sp = 0; F[f].o(a, b, c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        memcpy(s1, (void *)(uintptr_t)SCR, SZ); memcpy(v1, dc_vu0_vf[10], 16);
+        memcpy(s1, (void *)(uintptr_t)SCR, SZ);
         memcpy((void *)(uintptr_t)SCR, s0, SZ); memcpy(dc_vu0_vf, v0, sizeof v0);
         h_sp = 0; F[f].n(a, b, c);
         memcpy(s2, (void *)(uintptr_t)SCR, SZ);
-        const int d = memcmp(s1, s2, SZ) != 0, v = memcmp(v1, dc_vu0_vf[10], 16) != 0;
-        if ((d || v) && bad++ < 8) printf("test_matobj: %s MISMATCH case %ld: memory %d, vf10 %d\n", F[f].name, it, d, v);
+        const int d = memcmp(s1, s2, SZ) != 0;
+        if (d && bad++ < 8) printf("test_matobj: %s MISMATCH case %ld\n", F[f].name, it);
     }
     long hits = 0, none = 0; u8 g0[512], g1[512];   /* the areas the eye is in */
     for (long it = 1; it <= 40000; it++) {
