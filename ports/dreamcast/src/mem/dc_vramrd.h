@@ -79,36 +79,45 @@ static inline void dc_vram_wr_lines(void *dst, const void *src, uint32_t lines) 
 static inline uint32_t dc_vram_eq_lines(const void *vram, const void *src, uint32_t lines) {
 #ifdef __sh__
     const uint32_t *d = (const uint32_t *)(((uintptr_t)vram & 0x1FFFFFFFu) | 0x80000000u), *s = (const uint32_t *)src;
-    uint32_t left = lines, x, a, b, c, e;
+    uint32_t left = lines, a, b, c, e, f, g, h, i, t;
     if (!lines) return 0;
-    __asm__ volatile(                                    /* pairs: a load with a mov / xor / or */
+    /* The whole VRAM line first, then the source: the operand cache is direct-mapped, and with both in one set (page copies: one in four) every
+     * change from one to the other is a new line fill. Then an xor / or with the next load; a register is loaded again once it is in a. */
+    __asm__ volatile(
         "1:\n\t"
-        "mov.l @%[d]+,%[a]\n\t"  "mov #0,%[x]\n\t"
-        "mov.l @%[s]+,%[b]\n\t"
+        "mov.l @%[d]+,%[a]\n\t"
+        "mov.l @%[d]+,%[b]\n\t"
         "mov.l @%[d]+,%[c]\n\t"
-        "mov.l @%[s]+,%[e]\n\t"  "xor %[a],%[b]\n\t"
-        "mov.l @%[d]+,%[a]\n\t"  "or %[b],%[x]\n\t"
-        "mov.l @%[s]+,%[b]\n\t"  "xor %[c],%[e]\n\t"
-        "mov.l @%[d]+,%[c]\n\t"  "or %[e],%[x]\n\t"
-        "mov.l @%[s]+,%[e]\n\t"  "xor %[a],%[b]\n\t"
-        "mov.l @%[d]+,%[a]\n\t"  "or %[b],%[x]\n\t"
-        "mov.l @%[s]+,%[b]\n\t"  "xor %[c],%[e]\n\t"
-        "mov.l @%[d]+,%[c]\n\t"  "or %[e],%[x]\n\t"
-        "mov.l @%[s]+,%[e]\n\t"  "xor %[a],%[b]\n\t"
-        "mov.l @%[d]+,%[a]\n\t"  "or %[b],%[x]\n\t"
-        "mov.l @%[s]+,%[b]\n\t"  "xor %[c],%[e]\n\t"
-        "mov.l @%[d],%[c]\n\t"   "or %[e],%[x]\n\t"
-        "mov.l @%[s]+,%[e]\n\t"  "xor %[a],%[b]\n\t"
-        "ocbi @%[d]\n\t"         "or %[b],%[x]\n\t"
-        "xor %[c],%[e]\n\t"
-        "or %[e],%[x]\n\t"
-        "tst %[x],%[x]\n\t"
+        "mov.l @%[d]+,%[e]\n\t"
+        "mov.l @%[d]+,%[f]\n\t"
+        "mov.l @%[d]+,%[g]\n\t"
+        "mov.l @%[d]+,%[h]\n\t"
+        "mov.l @%[d],%[i]\n\t"
+        "ocbi @%[d]\n\t"
+        "mov.l @%[s]+,%[t]\n\t"
+        "xor %[t],%[a]\n\t"  "mov.l @%[s]+,%[t]\n\t"
+        "xor %[t],%[b]\n\t"  "mov.l @%[s]+,%[t]\n\t"
+        "or %[b],%[a]\n\t"  "mov.l @%[s]+,%[b]\n\t"
+        "xor %[t],%[c]\n\t"  "mov.l @%[s]+,%[t]\n\t"
+        "or %[c],%[a]\n\t"  "mov.l @%[s]+,%[c]\n\t"
+        "xor %[b],%[e]\n\t"  "mov.l @%[s]+,%[b]\n\t"
+        "or %[e],%[a]\n\t"  "mov.l @%[s]+,%[e]\n\t"
+        "xor %[t],%[f]\n\t"
+        "or %[f],%[a]\n\t"
+        "xor %[c],%[g]\n\t"
+        "or %[g],%[a]\n\t"
+        "xor %[b],%[h]\n\t"
+        "or %[h],%[a]\n\t"
+        "xor %[e],%[i]\n\t"
+        "or %[i],%[a]\n\t"
+        "tst %[a],%[a]\n\t"
         "bf/s 2f\n\t"
         "add #4,%[d]\n\t"
         "dt %[n]\n\t"
         "bf 1b\n"
         "2:"
-        : [d] "+r"(d), [s] "+r"(s), [n] "+r"(left), [x] "=&r"(x), [a] "=&r"(a), [b] "=&r"(b), [c] "=&r"(c), [e] "=&r"(e) : : "memory", "t");
+        : [d] "+r"(d), [s] "+r"(s), [n] "+r"(left), [a] "=&r"(a), [b] "=&r"(b), [c] "=&r"(c), [e] "=&r"(e), [f] "=&r"(f), [g] "=&r"(g), [h] "=&r"(h), [i] "=&r"(i), [t] "=&r"(t)
+        : : "memory", "t");
     return lines - left;
 #else
     uint32_t k = 0;
