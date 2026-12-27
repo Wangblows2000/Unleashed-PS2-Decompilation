@@ -230,7 +230,7 @@ GAME_WRAPS += func_0051D590 func_0051D470 func_00518EE0 func_00517A20 func_00517
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
 GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0 func_000F60E0
 # effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, model draw 0x101120, particle update 0x1054A0
-GAME_WRAPS += func_00101890 func_00101120 func_001054A0
+GAME_WRAPS += func_00101890 func_00101120 func_001054A0 func_00101E20
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
@@ -643,7 +643,7 @@ th-motion:
 	sh tests/asm_c/test_motion.sh
 test-host: th-motion
 # particle draw preparation and update (src/platform/dc_particle.c) == the translated originals
-th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh
+th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh && sh tests/asm_c/test_fxlate.sh
 test-host: th-particle
 # its quad packet drawn without the VU1 kernels (src/platform/dc_quad.c) == the kernels' TA entries; needs the host objects of tests/vu1/Makefile
 th-quad: ; if ls build-vu1/obj/vu1_gen_*.o >/dev/null 2>&1; then sh tests/vu1/quad_eq.sh; else echo "quad_eq: SKIP (no build-vu1/obj)"; fi

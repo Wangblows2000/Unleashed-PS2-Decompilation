@@ -18,6 +18,8 @@
  * func_001054A0 (effect, a1, a2, updates a second): one step of all of an effect's particle nodes (linear motion with acceleration, the key
  *   frame tracks of size, turn, colour and texture offset, matrices of layout 2, age and removal), then the new nodes of its emitters.
  *   The game's own functions make a node (00104DB0, 00104E30, 00102DC0: random numbers in the same order) and delete it.
+ *   The steps of a node and the rest of its set-up wait until the effect is drawn (LATE, func_00101E20): an effect outside the view, or one
+ *   the graphics policy leaves out, needs only the ages and numbers of its nodes.  Adabat night at 9 s: 24 effects updated, 6 drawn.
  * Anything else (mesh model, another class, full stack, lit drawing 0x873DC0 1 / 3) goes to the original. */
 #include <stdint.h>
 #include <string.h>
@@ -45,7 +47,9 @@ float func_0067B090(float);   /* floor */
 void *mips_resolve(uint32_t);
 typedef uint32_t (*pt_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float);
 extern uint32_t func_00104E30(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float);
-extern uint32_t func_00102DC0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float);
+uint32_t dc_emit_late(uint32_t, uint32_t, uint32_t, uint32_t);   /* func_00102DC0 in two steps: src/game/asm_c/emit_00102DC0.cpp */
+void dc_emit_now(uint32_t, uint32_t);
+uint32_t __real_func_00101E20(uint32_t);
 #define REST 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0   /* a2.. of the 16 argument call */
 uint32_t Matrix4_Multiply(uint32_t d, uint32_t a, uint32_t b);   /* dc_mat4.c */
 
@@ -188,9 +192,9 @@ static inline void pt_delete(uint32_t n) { ((pt_fn)mips_resolve(W(W(n) + 8)))(n,
 /* a track of keys {time, -, -, -, value V4, step V4, step of the step V4}; k = the current key */
 static inline const float *pt_key(uint32_t keys, uint32_t k) { return FP(keys + (k << 6)); }
 
-static void pt_step(uint32_t n) {
+static void pt_step(uint32_t n, const int32_t age) {
     float *p = FP(n);
-    const int32_t age = SI(n + 0xC), parts = SI(n + 0x11C);
+    const int32_t parts = SI(n + 0x11C);
     p[8] += p[12]; p[9] += p[13]; p[10] += p[14];
     p[12] += p[16]; p[13] += p[17];
     const float vz = p[14] + p[18];
@@ -236,6 +240,22 @@ static void pt_step(uint32_t n) {
     }
 }
 
+/* node+0x5C, a word the game does not use: the steps the node is behind; top bit: the rest of its set-up as well */
+#define LATE(n) W((n) + 0x5C)
+#define UNBORN 0x80000000u
+static void pt_settle(uint32_t fx, uint32_t n) {
+    const uint32_t late = LATE(n);
+    if (!late) return;
+    LATE(n) = 0;
+    const int32_t now = SI(n + 0xC);
+    if (late & UNBORN) dc_emit_now(n, W(fx + 0x10) + W(n + 0x144) * 0xBE0u);
+    for (int32_t age = now - (int32_t)(late & ~UNBORN); age < now; age++) pt_step(n, age);
+}
+uint32_t __wrap_func_00101E20(uint32_t fx) {   /* the draw of an effect */
+    for (uint32_t n = W(fx + 0x14); n; n = W(n + 0x13C)) pt_settle(fx, n);
+    return __real_func_00101E20(fx);
+}
+
 uint32_t __wrap_func_001054A0(uint32_t fx, uint32_t a1, uint32_t a2, uint32_t rate) {
     int32_t count = 0;
     uint32_t alive = 0, active = 0;
@@ -244,7 +264,7 @@ uint32_t __wrap_func_001054A0(uint32_t fx, uint32_t a1, uint32_t a2, uint32_t ra
     for (uint32_t n = W(fx + 0x14), next; n; n = next, count++) {
         const int32_t life = SI(n + 0x10);
         next = W(n + 0x13C);
-        if (life) pt_step(n);
+        if (life) LATE(n) = LATE(n) + 1;
         const int32_t age = SI(n + 0xC) + 1;
         SI(n + 0xC) = age;
         if (age < life) continue;
@@ -297,7 +317,7 @@ uint32_t __wrap_func_001054A0(uint32_t fx, uint32_t a1, uint32_t a2, uint32_t ra
             if (!W(n + 0x148)) { pt_delete(n); continue; }
             W(fx + 0x1C) = W(fx + 0x1C) | 0x80;
             W(n + 0x130) = W(W(fx + 0x10) + off);
-            func_00102DC0(n, W(fx + 0x10) + off, a1, a2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            LATE(n) = dc_emit_late(n, W(fx + 0x10) + off, a1, a2) ? UNBORN : 0;
             W(n + 0x144) = i;
             func_001053F0(fx, n);
             count++;
@@ -307,6 +327,7 @@ uint32_t __wrap_func_001054A0(uint32_t fx, uint32_t a1, uint32_t a2, uint32_t ra
     const int32_t t = SI(fx + 4) + 1, last = SI(fx + 8);
     SI(fx + 4) = t;
     if (last >= 0 && t >= last) {
+        if (W(fx + 0x10)) for (uint32_t n = W(fx + 0x14); n; n = W(n + 0x13C)) if (LATE(n) & UNBORN) pt_settle(fx, n);   /* needs the emitters */
         if (W(fx + 0x10)) func_000D6C10(W(fx + 0x10));
         if (W(fx + 0x18)) func_000D6C10(W(fx + 0x18));
         W(fx + 0x10) = 0; W(fx + 0x18) = 0; W(fx + 0xC) = 0;
