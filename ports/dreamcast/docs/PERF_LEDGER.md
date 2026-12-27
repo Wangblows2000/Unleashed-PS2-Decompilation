@@ -1461,3 +1461,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Now 0x41D8B0 (a ring's draw) and 0x41C2F0 (the list's draw) are natives in dc_nncull.c: the product with the view is made once, straight in the palette; the size is judged from it, for one scale a kind; the library's node set-up runs for the last ring only (a model of one node that adds nothing). Another model, mode or projection goes the old way.
 - Estimate: 1,300 -> about 350 instructions a ring; late 0x07 about -0.4 ms, every stage in proportion to the rings in view. Same rings drawn, same order, same matrices.
 - Size test for whole models under 1 pixel, counted and NOT made: the captured pictures of 0x4E (4, 9, 14 s) hold 18 vertices in draws up to 2 pixels; 0x06 (hop6_a) 1,137, of which at least 868 are Sonic himself, 88 units from a far camera, 2 x 3 pixels, 2,988 vertices in 6 draws: he has to stay. Enemies and gimmicks under 3 pixels in radius already leave (dc_nncull.c, "Small objects").
+
+## hw-nearest (2026-12-27): the nearest path point without working out every step. NOT run in the game yet, ms NOT measured
+- 0x238880 (enemies that follow a path; four classes, up to 100 units before and behind in steps of 1): late in stage 0x07 two searches an update with 65 steps each, 0.22 ms (table), 54,000 instructions an update; at the start none.
+- The path is straight between two nodes, so a step's distance to the enemy is known from below; the step at the cursor is worked out first, others only when they can beat it. Same result bits; closed paths, other path classes and the first 64 points (debug list 0x885630) go the old way.
+- Estimate: -0.17 ms late in 0x07.
