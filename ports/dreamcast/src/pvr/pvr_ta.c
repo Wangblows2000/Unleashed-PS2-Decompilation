@@ -965,11 +965,20 @@ void ta_release(int l) {
     if (ta_wp[l]) {
         uint32_t incur = (uint32_t)(ta_wp[l] - (ta_we[l] - 8 * TA_CHUNK)) >> 3;   /* entries in the current chunk */
         uint32_t nch = (ta_cnt[l] - incur) / TA_CHUNK + 1;
+#if TA_NCHUNKS <= 32                        /* (a bit a chunk: sorting them in took 280 steps a call) */
+        uint32_t m = 0, nf = 0;
+        for (uint32_t k = 0; k < ta_nfree; k++) m |= 1u << ta_freec[k];
+        for (uint32_t k = 0; k < nch; k++) m |= 1u << ta_chunk[l][k];
+        m <<= 32 - TA_NCHUNKS;
+        for (uint32_t c = TA_NCHUNKS - 1; m; c--, m <<= 1) if ((int32_t)m < 0) ta_freec[nf++] = (uint16_t)c;
+        ta_nfree = nf;
+#else
         for (uint32_t k = 0; k < nch; k++) {
             uint16_t c = ta_chunk[l][k]; uint32_t j = ta_nfree++;
             while (j && ta_freec[j - 1] < c) { ta_freec[j] = ta_freec[j - 1]; j--; }
             ta_freec[j] = c;
         }
+#endif
     }
     ta_cnt[l] = ta_less[l] = ta_opb_i[l] = ta_farn[l] = 0; ta_farz[l] = 0; ta_wp[l] = ta_we[l] = NULL;
 }
