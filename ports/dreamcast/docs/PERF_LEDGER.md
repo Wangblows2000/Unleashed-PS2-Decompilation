@@ -1344,3 +1344,8 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 - Only at night (the werehog's animations). Traces of 24 Dec, three updates each: 0.33 / 0.7 decodes an update of about 130 tracks = 0.62 ms (n3) / 1.26 ms (m60) by the cost model, about 1,960 instructions a track of 8 values (0x5465C0 270, 0x5469F0 395, 0x547380 1,164, 0x53FA20 130).
 - Now counted from the code: about 400 instructions a track with 8-bit codes, 510 with others. No temporary buffers, the output's lines are taken with MOVCA.L. Estimate -0.4 / -0.9 ms an update in those two traces, most of it in the updates that decode (about 1.9 -> 0.5 ms each).
 - Values bit-equal to the original's but for the sign of a zero (th-hkachunk, random blocks). Not converted: vector / matrix / quaternion leaves 0x516E00-0x519000: 0.2-0.39 ms together, mostly minimal code already, at most 0.1 ms to gain.
+
+## hw-tabatch (2026-12-27): kept meshes read from their record. ms NOT measured
+- Two passes: header, uv, fog, colour and alpha table of a kept mesh come from its record, not through the present state and back; the GS vertex registers once behind the last mesh. Estimate -0.05 to -0.1 ms an update.
+- VU1 program change (`pm_map`): the resident list is no longer moved up by one entry. The model gave dc_vu1_prog with it 0.11-0.17 ms in five places, 0.38-0.61 in the other five; the part saved is not known.
+- TA lists equal on 48 frames of four corpora (tests/pvr/run_eq.sh, 1,608 lines). Both sides must run on one machine: one ELF gives 1,314 different lines between the Deck and the laptop.

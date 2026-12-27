@@ -38,7 +38,7 @@ uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
 uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; dc_vu1_ta_t *const k = &dc_vu1n_fb_k; if (k->d == k->dend) gs_pvr_vu_grow(k); else commit(k->d); return 420 + rnd() % 600; }
 static float kl, kh, step;                                        /* the depth range known, the batch's depth step */
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)n; if (k->npos) { if (k->qlo < kl) kl = k->qlo; if (k->qhi > kh) kh = k->qhi; k->qlo = kl; k->qhi = kh; } return 1; }
-void gs_pvr_tp_flush(void) {} uint32_t dc_tp_n; void gs_pvr_vu_cull_end(void) {}
+dc_tp_t *gs_pvr_tp_new(uint32_t n, uint32_t a, const float *z) { (void)n; (void)a; (void)z; return NULL; } void gs_pvr_tp_flush(void) {} uint32_t dc_tp_n; void gs_pvr_vu_cull_end(void) {}
 int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; memcpy(r, win, sizeof win); return 1; }
 int gs_pvr_vu_run(uint32_t p, dc_strip_s_t *s, int need) { (void)p; (void)need; memcpy(s->nw, win, 16); s->qlo = kl; s->qhi = kh; return 420 + rnd() % 600; }
 static uint8_t al[256], c8[256];
@@ -64,7 +64,7 @@ int main(int argc, char **argv) {
         ta_farn[0] = 0; ta_farz[0] = 0; ta_cnt[0] = at0; ta_wp[0] = pool + 8 * at0; ta_less[0] = 0;
         k->d = ta_wp[0]; k->dend = pool + 8 * CH; k->less = &ta_less[0]; k->zf = 1; k->kx = k->ky = 1.0f / 16; k->ofx = k->ofy = 0; k->ua = k->va = 1; k->alut = al; k->c8 = c8; k->fogmask = 0xFF000000u; k->vs = 24;
         h.grid[0] = h.grid[1] = h.grid[2] = -8; h.grid[3] = 16.0f / 65535;
-        const float sp = rnd() & 1 ? 16000 : 1500;                    /* a compact mesh: often whole() */
+        const float sp = rnd() & 1 ? 16000 : 1500;                    /* a compact mesh: often whole (kin) */
         const uint32_t nt = 1 + rnd() % 40; uint32_t *p = rec;
         for (uint32_t i = 0; i < nt; i++) {
             const uint32_t n = 3 + rnd() % (DC_NM1_VMAX - 2), r = (uint32_t)(int32_t)rf(200, 6000); uint32_t s = rnd() & rnd() & rnd() & ((1u << n) - 1) & ~7u;
@@ -80,7 +80,7 @@ int main(int argc, char **argv) {
             float m = 0; uint32_t rm = 0;
             for (uint32_t i = 0; i < nt; i++) { float l = 0; for (int j = 0; j < 3; j++) { const float x = (float)(int32_t)pk[i].q[j] - 32768; l += x * x; } l = __builtin_sqrtf(l) + (float)(int32_t)pk[i].r; if (l > m) m = l; if (pk[i].r > rm) rm = pk[i].r; }
             H.all.am = 255; H.all.q[0] = H.all.q[1] = H.all.q[2] = 32768; H.all.r2 = (uint16_t)(int32_t)(m * 0.501f + 2); H.all.rsmin = 200; H.all.rmax = (uint16_t)rm;
-            h.nb = nt; H.h = h; S.r->wok = 0; const int fr = gs_pvr_vu_run(0x1C, &S, 0); inside += whole(&H.h); got = plain_go(&H.h, fr, &pp); plain += got; } else got = strip_run(&v, DC_STRIP_CLIP, &h, pk, nt, &pp, top, 0);
+            h.nb = nt; H.h = h; S.r->wok = 0; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0); inside += kin; got = plain_go(&H.h, fr, &pp, kin); plain += got; } else got = strip_run(&v, DC_STRIP_CLIP, &h, pk, nt, &pp, top, 0);
         taken += got; runs_++;
         const uint32_t e1 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); uint32_t f0 = 0, m0 = 0, st0 = at0; float lim = TA_FAR_Q; { const int32_t z = ta_farz[0] + 4; float f; memcpy(&f, &z, 4); if (ta_farz[0] && f > lim) lim = f; } near_ += ta_farz[0] != 0; if (lim > 1.0005f / S.r->lo) bad++;
         for (uint32_t i = at0; i < e1; i++) if (pool[8 * i] >> 28 & 1) { uint32_t f = 1; for (uint32_t j = st0; j <= i; j++) f &= ((f32a *)pool)[8 * j + 3] < TA_FAR_Q; if (f) f0 += i + 1 - st0; st0 = i + 1; }

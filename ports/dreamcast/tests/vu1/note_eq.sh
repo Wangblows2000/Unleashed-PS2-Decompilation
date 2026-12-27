@@ -30,7 +30,7 @@ neg "no registers before a handler" dc_vu1.c '/^static.* int sd_run_fp/,/^}/s/^ 
 neg "no registers before a plain UNPACK" dc_vu1.c 's/if (kc_hit(addr, last)) NOTE_SYNC();/;/'
 neg "221 not watched" dc_vu1.c 's/(addr <= 221 ||/(addr <= 220 ||/;s/HIT(218, 221)/HIT(218, 220)/'
 neg "the environment map's fog registers" dc_vu1_native.c 's/fog = kind == 4 ? 28 : 24/fog = 24/'
-neg "matrix rows" dc_strip.c 's/q\[4\] = y \* sy/q[4] = y * sx/'
+neg "matrix rows" dc_strip.c 's/b = f\[1\] \* sy/b = f[1] * sx/'
 neg "far limit" dc_strip.c 's/hi = m\[507\].f\[3\]/hi = m[506].f[3] * 2/'
 neg "colour factors" dc_strip.c 's/(i < 12 ? fc : fa)/(i < 8 ? fc : fa)/'
 neg "alpha cap" dc_strip.c 's/capa = m\[two ? 503 : 499\].f\[2\]/capa = m[499].f[3]/'
