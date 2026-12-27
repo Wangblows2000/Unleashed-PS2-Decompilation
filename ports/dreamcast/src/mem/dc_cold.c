@@ -1448,7 +1448,6 @@ uint32_t __wrap_func_000E7DC0(uint32_t self) {               /* MActionSonic_vfu
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
     left = 1; play_on = 0;                                    /* play_watch unpins at its next tick */
-    dc_vm_mix(NULL);
     for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) if (page_away(pg)) n += page_ahead(pg);
     printf("cold: stage left: %u of %lu pages read ahead in %lu ms, hang report after %d s\n", n, (unsigned long)warm_n, (unsigned long)(timer_ms_gettime64() - t0), dc_hw_limit ? dc_hw_limit() : 0);
     return __real_func_000E7DC0(self);
@@ -1545,12 +1544,12 @@ static void play_watch(void) {
             core_pages = first_pages(pg);
             for (uint32_t k = 0; k < core_pages; k++) { (void)*(volatile uint32_t *)(uintptr_t)pg[k]; core_pinned += (uint32_t)dc_vm_pin(pg[k], 1, 1); }
             printf("cold: before the play: %lu of %lu pages pinned\n", (unsigned long)core_pinned, (unsigned long)core_pages);
+            dc_vm_mix(l2_victim, 8);                          /* fewer where the pins leave no two frames beside them */
         }
         return;
     }
     ok = 1;
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
-        dc_vm_mix(NULL);
         uint32_t key = m == MODE_ACTION ? (ok && ms && ms < MS_PLAY ? 0x100u : 0u) : m == 6 || m == 14 || m == 15 ? m : 0;   /* adventure, world, scenario */
         int warm = key && key != warm_key && (other || m != MODE_ACTION);
         warm_key = key;
@@ -1580,6 +1579,9 @@ static void play_watch(void) {
 #endif
         if (active) { left = 1; memset(next_try, 0, sizeof next_try); pl_flush(); play_pages(); printf("cold: play end (%u pinned head pages held: slots still lent)\n", (unsigned)__builtin_popcount(keep)); }   /* tests/mem/faultphase.py: stage play spans */
         core_pinned = 0; core_pages = 0; active = 0; play_on = 0; next_go = next_due = 0; ps_ok = 0; lend_pg = keep; lend_tick = 0;
+        /* The update that restarts a stage, a load's and a menu's run 40 pages, about 5 of 16 parts of each, more than there are frames: they went round
+         * (0x18, restart after a fall: one update of 2 s, three pages in turn).  So parts here too, in more frames than the play leaves */
+        dc_vm_mix(l2_victim, 8);
         if (key || m != MODE_ACTION) left = 0;
         else if (left && ms == MS_RESULT) left_keep();            /* not in state 10: a miss goes back to play without a load */
         if (warm) warm_load(m);
@@ -1588,6 +1590,7 @@ static void play_watch(void) {
     if (!other) return;
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0; warm_key = 0;
+        dc_vm_mix(NULL, 0);                                   /* the pins need the frames */
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
         list_stage();                                         /* the load's asks do not count */
         l2_play_start();
@@ -1630,7 +1633,7 @@ static void play_watch(void) {
     }
     dc_vm_pin_sample();
     ps_ok = next >= core_pages;
-    if (ps_ok && play_on) dc_vm_mix(l2_victim);               /* the frames left over: parts of many pages */
+    if (ps_ok && play_on) dc_vm_mix(l2_victim, 4);             /* the frames left over: parts of many pages */
     if (next >= core_pages && !(++hot_tick & 7)) play_hot(0); /* list done: every 2 s (8 reporter ticks) */
     if (next >= core_pages && lend_tick < PH_LEND && ++lend_tick == PH_LEND) l2_lend();   /* (a pause does not lend) */
     if (lend_tick >= PH_LEND) { next_go = 1; next_keep(); }
