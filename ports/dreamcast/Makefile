@@ -309,7 +309,7 @@ GAME_WRAPS += func_001F7B00
 GAME_WRAPS += func_00109E00 func_0010BFA0 func_00109F00   # the last two only note that there may be a timer
 # 0x509500 / 0x5096A0 texture-swap list lookups (paged, 10 / 16 callers)
 GAME_WRAPS += func_00509500 func_005096A0 func_0050A020 func_0050A0E0 func_0050A170   # erase / insert: the lookup memo is dropped
-# 0x5465C0 / 0x5469F0 / 0x547380 Havok wavelet block decode / dequantise / inverse transform (night; bin2asm units)
+# 0x5465C0 / 0x5469F0 / 0x547380 Havok wavelet block decode / dequantise / inverse transform (bin2asm units; for what __wrap_func_0053FA20 leaves, and 0x53D510)
 GAME_WRAPS += func_005465C0 func_005469F0 func_00547380
 # 0x28C0A0 CSD scene update walk with 0x28C150 / 0x28C200 inlined; 0x28C810 texlist getter fast path (all paged)
 GAME_WRAPS += func_0028C0A0 func_0028C810
@@ -347,6 +347,8 @@ GAME_WRAPS += func_00636AB0
 GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0
 # course / scenery model draw: displayer to object draw, empty passes left at once (src/platform/dc_chipdraw.c, host test th-chipdraw)
 GAME_WRAPS += func_00113570 func_00113790 func_00113A20 func_000D9580
+# model file bind: resident copy of the object's sphere, for the tests of both files above (src/platform/dc_nnsphere.c)
+GAME_WRAPS += func_0029E220 func_00108680
 # GS / VIF packet builder leaves of every draw set-up (src/platform/dc_gspacket.c, host test th-gspacket): open / close,
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
@@ -358,8 +360,8 @@ GAME_WRAPS += func_00528A10 func_00509D80 func_0051EDE0   # a model's textures: 
 GAME_WRAPS += func_000DF3A0   # the fog of a draw
 GAME_WRAPS += func_005381A0 func_00522E50   # a tag, the matrices of a skin part
 # 0x540010 / 0x53FE40 wavelet animation sampling with decoded blocks kept between updates (src/platform/dc_hkachunk.c,
-# host test th-hkachunk)
-GAME_WRAPS += func_00540010 func_0053FE40
+# host test th-hkachunk); 0x53FA20 the decode of a block in one go
+GAME_WRAPS += func_00540010 func_0053FE40 func_0053FA20
 GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_0052C660 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_00533680 func_00533220   # dc_meshcull.c: NN rigid mesh-set loops with their cull (docs/VU1.md "Mesh-set cull")
 GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)

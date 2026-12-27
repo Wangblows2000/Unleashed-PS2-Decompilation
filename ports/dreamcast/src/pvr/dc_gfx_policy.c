@@ -418,6 +418,7 @@ uint32_t __wrap_func_000F62A0(uint32_t a0, uint32_t a1, uint32_t a2, float f12, 
 }
 
 #ifndef DC_NOSTATS
+void dc_ns_report(void) __attribute__((weak));   /* dc_nnsphere.c */
 void dc_gfx_owner_report(void) {   /* called by dc_gfx_report (gs_pvr.c) when this file is linked */
     char b[DC_GFX_HIST * 32 + 8]; int n = 0;
     const uint32_t tf = hist_tframes ? hist_tframes : 1;
@@ -426,6 +427,7 @@ void dc_gfx_owner_report(void) {   /* called by dc_gfx_report (gs_pvr.c) when th
     if (n) printf("GFX: draw owners since the last report (vptr:draws/us per timed frame, %u timed)%s\n", (unsigned)hist_tframes, b);
     for (int i = 0; i < DC_GFX_HIST; i++) { hist[i].vt = hist[i].n = 0; hist[i].ns = 0; }
     hist_tframes = 0;
+    if (dc_ns_report) dc_ns_report();
     if (cap_game)
         printf("GFX: particles cap %u (game %u), most effects drawn in a frame %u | PARTICLE heap %u B: used %u, peak %u "
                "since the layout switch, smallest largest-free %u (%u samples)\n",

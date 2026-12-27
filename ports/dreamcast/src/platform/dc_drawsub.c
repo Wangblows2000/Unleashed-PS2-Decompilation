@@ -1,7 +1,7 @@
 /* Native, exact replacements of the NN library's node-matrix walk and its VU0 macro helpers (draw submission; ld --wrap,
  * Makefile GAME_WRAPS; same contract as src/platform/dc_gamefast.c: each returns what the translated original returns and
  * writes the same memory, with every float operation of the translation in the same order, separately rounded
- * (fp-contract off)). Of the VU0 register file the originals leave only vf10 is kept: nobody reads the rest
+ * (fp-contract off)). The VU0 register file is not kept: no result depends on what the originals leave there
  * (dc_mat4.c, tools/vu0_live.py). Host test tests/asm_c/test_drawsub.sh against bin2asm + mips2c of the originals.
  *
  * VU0 helpers (src/gameplay/s171_*.cpp, t65_func_00518590.cpp; lqc2 / sqc2 ignore address bits 0-3):
@@ -30,7 +30,6 @@
 #define DS_W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define DS_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
 #define DS_F32(a) (*(volatile float *)(uintptr_t)(a))
-extern float dc_vu0_vf[32][4];
 
 #define NN_NODES  0x00873C7Cu   /* gp - 0x42F4: node table, 0x90 B per node {flags, s16 palette, s16 child +8, s16 next +0xA, matrix +0x30} */
 #define NN_TRS    0x00873C80u   /* gp - 0x42F0: 0x30 B per node {translate, quaternion +0x10, scale +0x20} */
@@ -157,7 +156,7 @@ static __attribute__((noinline)) void ds_quat(uint32_t d, uint32_t m, uint32_t q
     for (int l = 0; l < 4; l++) {
         const float a = S[l], b = S[4 + l], c = S[8 + l], e = S[12 + l];
         const float r0 = (a * r[0] + b * r[1]) + c * r[2];
-        D[l] = r0; dc_vu0_vf[10][l] = r0;
+        D[l] = r0;
         D[4 + l] = (a * r[3] + b * r[4]) + c * r[5];
         D[8 + l] = (a * r[6] + b * r[7]) + c * r[8];
         D[12 + l] = e;
@@ -189,7 +188,7 @@ uint32_t __wrap_func_0051CD90(uint32_t a0) { ds_pop(a0); return 0; }
 
 /* ds_trans + ds_quat + ds_scale of one node in one pass (the same products and sums in the same order; vf0 = {0,0,0,1},
  * so the sums with its lanes are written out): d = the pushed matrix, s = the parent's (d == s allowed: a column is read
- * before it is written). The VU0 file (vf10) is not touched: ds_tree says when that shows. */
+ * before it is written). */
 __attribute__((optimize("fp-contract=off")))
 static void ds_node(uint32_t d, uint32_t s, uint32_t trs) {
     const float *T = (const float *)(uintptr_t)trs, *S = (const float *)(uintptr_t)(s & ~15u);
@@ -281,22 +280,16 @@ static void ds_node(uint32_t d, uint32_t s, uint32_t trs) {
     }
 #endif
 }
-/* follow: the node walked after n's subtree (-1: none). What a node leaves in vf10 (row 0 of its last product: rotation or palette)
- * only shows when no other plain node comes next: at the end of the walk, and at a node handed to func_0051DE70 / func_0051E0E0
- * (translated code). `keep` = that case: a node without the palette product then takes the steps apart (ds_node leaves no vf10).
- * The per-node callees 0x516C70 / 0x5165D0 have no VU0 code; 0x518AB0 / 0x51A470 read no register they have not written. */
-static void ds_tree(uint32_t n, int32_t follow) {
+static void ds_tree(uint32_t n) {
     for (;;) {
         const uint32_t nd = DS_W32(NN_NODES) + n * 0x90u, trs = DS_W32(NN_TRS) + n * 0x30u;
         const uint32_t fl = DS_W32(nd);
         if (fl & 0x4000) { ds_push(DS_W32(NN_STACK), 0); func_0051DE70(n); ds_pop(DS_W32(NN_STACK)); return; }
         if (fl & 0x8000) { ds_push(DS_W32(NN_STACK), 0); func_0051E0E0(n); ds_pop(DS_W32(NN_STACK)); return; }
-        const int32_t child = DS_S16(nd + 8), next = DS_S16(nd + 0xA), then = next != -1 ? next : follow;
-        const int32_t up = child != -1 ? child : then;
-        const int keep = up == -1 || (DS_W32(DS_W32(NN_NODES) + (uint32_t)up * 0x90u) & 0xC000u);
+        const int32_t child = DS_S16(nd + 8), next = DS_S16(nd + 0xA);
         const int32_t pal = DS_S16(nd + 4);
         uint32_t top;
-        if ((fl & 0x1C1000u) || (keep && (pal == -1 || (fl & 8)))) {
+        if (fl & 0x1C1000u) {
             ds_push(DS_W32(NN_STACK), 0);
             top = DS_W32(DS_W32(NN_STACK) + 0xC);
             ds_trans(top, top, DS_F32(trs), DS_F32(trs + 4), DS_F32(trs + 8));
@@ -327,13 +320,13 @@ static void ds_tree(uint32_t n, int32_t follow) {
             if (!n && DS_W32(NN_CBARG)) DS_F32(NN_SCALE) = func_00516C70(top);
             func_005165D0(DS_W32(NN_CBOBJ), DS_W32(NN_NODES), n, top, DS_W32(NN_CBARG), DS_F32(NN_SCALE));
         }
-        if (child != -1) ds_tree((uint32_t)child, then);
+        if (child != -1) ds_tree((uint32_t)child);
         ds_pop(DS_W32(NN_STACK));
         if (next == -1) return;
         n = (uint32_t)next;
     }
 }
-uint32_t __wrap_func_0051D6D0(uint32_t a0) { ds_tree(a0, -1); return 0; }
+uint32_t __wrap_func_0051D6D0(uint32_t a0) { ds_tree(a0); return 0; }
 
 /* ---- objects without motion: func_00518B00 with the angles' sine and cosine ---- */
 #define NB_BASE  0x00873C20u   /* gp - 0x4350: base matrix */
@@ -377,7 +370,7 @@ uint32_t __wrap_func_005186D0(uint32_t d, uint32_t m, int32_t ang) {   /* about 
     return 0;
 }
 /* func_00518450 (d, m): the inverse of a rotation with a position. func_00518310 (d, m): the inverse by cofactors; 0 and a zero matrix when
- * the determinant is 0 (or too small to be a normal number); row 0 stays in vf10. */
+ * the determinant is 0 (or too small to be a normal number). */
 __attribute__((optimize("fp-contract=off")))
 uint32_t __wrap_func_00518450(uint32_t d, uint32_t m) {
     const ds_f *S = DS_P(m & ~15u); ds_f *D = DS_P(d & ~15u);
@@ -407,7 +400,6 @@ uint32_t __wrap_func_00518310(uint32_t d, uint32_t m) {
         const float det = (a * r[0] + e * r[1]) + h * r[2];
         union { float f; uint32_t u; } q = { det };
         if (!(q.u & 0x7F800000u)) {
-            dc_vu0_vf[10][0] = r[0]; dc_vu0_vf[10][1] = r[1]; dc_vu0_vf[10][2] = r[2]; dc_vu0_vf[10][3] = 0.0f;
             for (int k = 0; k < 16; k++) DS_W32((d & ~15u) + 4 * k) = 0;
             return 0;
         }
@@ -418,10 +410,9 @@ uint32_t __wrap_func_00518310(uint32_t d, uint32_t m) {
     const float x = o - S[12], y = o - S[13], z = o - S[14];
     for (int k = 0; k < 3; k++) {
         const float a = r[k], b = r[3 + k], c = r[6 + k];
-        dc_vu0_vf[10][k] = a;
         D[k] = a; D[4 + k] = b; D[8 + k] = c; D[12 + k] = (a * x + b * y) + c * z;
     }
-    dc_vu0_vf[10][3] = 0.0f; D[3] = 0.0f; D[7] = 0.0f; D[11] = 0.0f; D[15] = 1.0f;
+    D[3] = 0.0f; D[7] = 0.0f; D[11] = 0.0f; D[15] = 1.0f;
     return 1;
 }
 uint32_t __wrap_func_00518B00(uint32_t n) {

@@ -2852,6 +2852,11 @@ static int mx_page(uint32_t va, int drop) {               /* has the page at va 
     if (fl) tlb_flush_dyn();
     return n;
 }
+static uint8_t mx_lent;                                   /* frame + 1 that dc_vm_frame_take has out of them */
+static void mx_add(unsigned i) {                          /* IRQs masked; CCR.ICI comes before its first part (mx_miss) */
+    if (!mx_n) { mx_cur = 0; memset(mx_cnt, 4, sizeof mx_cnt); }   /* the first miss begins a frame */
+    memset(mx_own[mx_n], 0, sizeof mx_own[0]); mx_ld[mx_n] = 0; fr[i].busy = 3; mx_f[mx_n++] = (uint8_t)i;
+}
 static int mx_miss(region_t *r, uint32_t va) {            /* TLB-miss exception, the page has no frame: 1 = the part is mapped */
     const uint32_t a = va & ~(DC_VM_PART - 1), c = a >> 12 & 3u, base = a & ~(DC_VM_FRAME - 1);
     uint32_t m;
@@ -3074,6 +3079,11 @@ int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     region_t *r = find(va);
     if (!r || r->kind != K_PAGED || !size) return 0;
     uint32_t p = (va - r->va) / DC_VM_FRAME, e = (va + size - 1 - r->va) / DC_VM_FRAME, np = r->size / DC_VM_FRAME;
+    unsigned held = 0;
+    if (on) {
+        for (unsigned i = 0; i < nfr; i++) held += fr[i].busy == 2;
+        if (held + DC_VM_PIN_SPARE >= nfr) return 0;     /* none could be pinned: no copies for nothing */
+    }
     if (on) for (uint32_t q = p; q <= e && q < np; q++) {
         if (mx_n && r->part && r->pt[q] == NONE) {        /* out of the mixed frames, into one of its own */
             mx_solid = r->va + q * DC_VM_FRAME;
@@ -3086,7 +3096,7 @@ int dc_vm_pin(uint32_t va, uint32_t size, int on) {
         pg_whole(r, q);
     }   /* a pinned page lends its L2 slot (dc_cold.c l2_lend): the frame must hold all of it */
     int n = 0, o = irq_disable();
-    unsigned held = 0;
+    held = 0;
     for (unsigned i = 0; i < nfr; i++) held += fr[i].busy == 2;
     for (; p <= e && p < np; p++) {
         uint16_t i = r->pt[p];
@@ -3105,24 +3115,37 @@ int dc_vm_pin(uint32_t va, uint32_t size, int on) {
 void *dc_vm_frame_take(void (*out)(void *frame)) {
     mutex_lock(&pager_mtx);
     int o = irq_disable();
-    unsigned i = pick_victim();
-    if (i < nfr) { evict(i); fr[i].busy = 1; }
+    unsigned i;
+    if (mx_n == MX_N && !mx_lent) {                       /* one of the mixed frames: with 6 left over the pins, whole pages keep 2 during the read, not 1
+                                                           * (code on one page that reads another: each fill would evict the other until the disc is done) */
+        mx_empty(mx_n - 1);
+        i = mx_f[--mx_n]; mx_lent = (uint8_t)(i + 1);
+        if (mx_cur == mx_n) { mx_cur--; memset(mx_cnt, 4, sizeof mx_cnt); }   /* it was the one being filled: the next miss begins another */
+        fr[i].busy = 1;
+    } else {
+        i = pick_victim();
+        if (i < nfr) { evict(i); fr[i].busy = 1; }
+    }
     irq_restore(o);
     void *f = i < nfr ? pool + i * DC_VM_FRAME : NULL;
     if (f) out(f);
     mutex_unlock(&pager_mtx);
     return f;
 }
-void dc_vm_frame_give(void *frame) { fr[((uint8_t *)frame - (uint8_t *)pool) / DC_VM_FRAME].busy = 0; }   /* holds no page: the next victim */
+void dc_vm_frame_give(void *frame) {                      /* holds no page: back to the mixed frames, or the next victim */
+    const unsigned i = ((uint8_t *)frame - (uint8_t *)pool) / DC_VM_FRAME;
+    int o = irq_disable();
+    fr[i].busy = 0;
+    if (mx_lent == i + 1) { mx_lent = 0; if (mx_n && mx_n < MX_N) mx_add(i); }
+    irq_restore(o);
+}
 void dc_vm_mix(void (*out)(void *frame)) {
     int o;
-    for (uint32_t k = 0; out && k < MX_N && mx_n < MX_N; k++) {
-        uint8_t *f = dc_vm_frame_take(out);
+    for (uint32_t k = 0; out && k < MX_N && mx_n + (mx_lent != 0) < MX_N; k++) {
+        uint8_t *f = dc_vm_frame_take(out);              /* fewer than MX_N there: never one of them */
         if (!f) return;
         o = irq_disable();
-        const uint32_t i = (uint32_t)(f - pool) / DC_VM_FRAME;
-        if (!mx_n) { mx_cur = 0; memset(mx_cnt, 4, sizeof mx_cnt); }   /* the first miss begins a frame: CCR.ICI */
-        memset(mx_own[mx_n], 0, sizeof mx_own[0]); mx_ld[mx_n] = 0; fr[i].busy = 3; mx_f[mx_n++] = (uint8_t)i;
+        mx_add((unsigned)(f - pool) / DC_VM_FRAME);
         irq_restore(o);
     }
     if (out || !mx_n) return;

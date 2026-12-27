@@ -11,7 +11,7 @@ TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_nncull.XXXXXX); [ -n "$KEE
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['00516C70', '005160C0', '005157C0', '00516800', '005165D0', '005169E0', '005325B0']
+todo = ['0029E220', '00108680', '00516C70', '005160C0', '005157C0', '00516800', '005165D0', '005169E0', '005325B0']
 stub = {'0051A0B0', '00519A10', '00519BD0', '00519D90', '00518450', '00518310', '005184C0'}   # in the harness
 while todo:
     a = todo.pop()
@@ -31,13 +31,14 @@ done
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Isrc/platform -Wl,-Ttext-segment=0x58000000"
 H=""; for f in tests/asm_c/test_nncull.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; $CXX -c -o $o $f; H="$H $o"; done   # once; a mutant compiles only the native and links
 nat() { gcc -O2 -fstrict-aliasing -ffp-contract=off -w -fno-pie -Isrc/platform -c -o $2 $1; }   # the native file with the target's aliasing rules
-nat src/platform/dc_nncull.c $T/n.o
-$CXX -o $T/t $H $T/n.o -lm
+nat src/platform/dc_nncull.c $T/n.o; nat src/platform/dc_nnsphere.c $T/s.o
+$CXX -o $T/t $H $T/n.o $T/s.o -lm
 $T/t
-neg() {   # neg NAME SED-EXPR: the mutant must fail
-  sed "$2" src/platform/dc_nncull.c > $T/mut.c
-  if cmp -s src/platform/dc_nncull.c $T/mut.c; then echo "test_nncull: negative control ($1) did not apply"; exit 1; fi
-  if nat $T/mut.c $T/mut.o && $CXX -o $T/m $H $T/mut.o -lm && ! CASES=300000 $T/m > $T/mut.out; then echo "test_nncull: negative control ($1) FAILs as required"
+neg() {   # neg NAME SED-EXPR [FILE]: the mutant must fail
+  F=${3:-src/platform/dc_nncull.c}; O=$T/s.o; [ -z "$3" ] || O=$T/n.o
+  sed "$2" $F > $T/mut.c
+  if cmp -s $F $T/mut.c; then echo "test_nncull: negative control ($1) did not apply"; exit 1; fi
+  if nat $T/mut.c $T/mut.o && $CXX -o $T/m $H $O $T/mut.o -lm && ! CASES=300000 $T/m > $T/mut.out; then echo "test_nncull: negative control ($1) FAILs as required"
   else echo "test_nncull: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 neg "near test equality" 's/!(z <= n + r)/!(z < n + r)/'
@@ -80,3 +81,13 @@ neg "nodes: scale of the first one only" 's/if (!i \&\& a3) scale/if (a3) scale/
 neg "nodes: centre sum order" 's/(sy \* y + sx \* x + sz \* z)/(sx * x + sz * z + sy * y)/'
 neg "nodes: flag order" 's/if (f \& 8) m = a2 \& ~15u;/if ((f \& 8) \&\& !(f \& 0x40)) m = a2 \& ~15u;/'
 neg "nodes: bind matrix kind" 's/if (f \& 0x80) func_00518450/if (f \& 0x100) func_00518450/'
+S=src/platform/dc_nnsphere.c
+neg "resident: a replaced file" 's/!= 0x23456789u) ns_purge/== 0x23456789u) ns_purge/' $S
+neg "resident: a replaced effect file" 's/ns_purge(file, W(file + 0x14));/;/' $S
+neg "resident: a replaced root" 's/if (ns_rkey\[i\] - from < size) ns_rkey\[i\] = 0;/;/' $S
+neg "resident: moved root" 's/(W(t) \& 0xBu) != 0xBu/(W(t) \& 0x3u) != 0x3u/' $S
+neg "resident: root size" 's/(uintptr_t)t, 0x70)/(uintptr_t)t, 0x6C)/' $S
+neg "resident: entry shift" 's/memcpy(sph\[w\], sph\[w - 1\], 16); }/}/' $S
+neg "resident: type pairs" 's/if (ty \& 0x200u) f |=/if (ty \& 0x300u) f |=/' $S
+neg "resident: no sub-objects" 's/n ? 0 : NS_EMPTY/0/' $S
+neg "resident: file read" 's/if (!sph) { sph = NC_P(a0); t = NC_W(a0 + 0x30); }/if (!sph) sph = NC_P(a0); t = NC_W(a0 + 0x30); if (0) {}/'

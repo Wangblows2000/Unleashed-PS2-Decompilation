@@ -299,10 +299,27 @@ static uint32_t vram_move(void *dst, const void *src);
  * the page came in (disc: cold_fill; L2: l2_get against a slot sum that is this same value), so hashing the frame again
  * here bought nothing (one 64 KiB pass per victim write, slot take-back and boot head page) and a frame damaged in RAM
  * since its page-in would have been filed with a matching sum; now its read back fails and the page comes from the disc.
- * Overlay keys (>= the .cold pages) and builds without COLDSUM.BIN keep the sum of the frame. */
+ * Overlay keys (>= the .cold pages) and builds without COLDSUM.BIN keep the sum of the frame.
+ * An overlay page also keeps the sums of its 16 parts, so that it is copied out a part at a time like a .cold page (0x18 area C: 20-47 whole
+ * overlay pages a second through the few free frames). A row per page of the two enemy overlays, which share theirs, and of a boss one. */
+static uint16_t ov_sum[DC_OVL_MAXPG + 8][16], ov_key[DC_OVL_MAXPG + 8];   /* ov_key: whose sums they are, 0 = nobody's */
+static uint32_t ov_row(uint32_t pg) { const uint32_t k = pg - DC_OVL_L2KEY; return k < 2 * DC_OVL_MAXPG ? k % DC_OVL_MAXPG : DC_OVL_MAXPG + k % 8; }
+static const uint16_t *part_sums(uint32_t pg) {          /* NULL: whole copies only */
+    if (pg < pg_nsum) return &pg_sum[pg * 16];
+    return pg >= DC_OVL_L2KEY && pg < FK_BASE && ov_key[ov_row(pg)] == pg ? ov_sum[ov_row(pg)] : NULL;
+}
+static uint32_t key_va(uint32_t pg) { return pg < DC_OVL_L2KEY ? cold_lo + pg * DC_VM_FRAME : DC_OVL_VA + (pg - DC_OVL_L2KEY) * DC_VM_FRAME; }
+static uint32_t ov_note(uint32_t pg, const void *src) {   /* its sum64k; the page's slot is not in l2_of yet, or holds these same bytes */
+    const uint32_t r = ov_row(pg);
+    uint32_t s = 0;
+    if (ov_key[r] != pg) { const int old = irq_disable(); ov_key[r] = 0; irq_restore(old); }
+    for (uint32_t k = 0; k < 16; k++) s = sum_join(s, ov_sum[r][k] = (uint16_t)sum_part((const uint8_t *)src + k * DC_VM_PART));
+    const int old = irq_disable(); ov_key[r] = (uint16_t)pg; irq_restore(old);
+    return s;
+}
 static void l2_write(uint32_t s, uint32_t pg, const void *src) {
     vram_put(l2s[s], src);
-    l2_sum[s] = pg < pg_nsum ? page_sum(pg) : sum64k(src);
+    l2_sum[s] = pg < pg_nsum ? page_sum(pg) : pg >= DC_OVL_L2KEY && pg < FK_BASE ? ov_note(pg, src) : sum64k(src);
 }
 /* L2 hit: VRAM slot -> frame, a 4 KiB part, returning sum_part of the copy (dc_coldsum.h, the same function). The sum is taken per 256-byte block right after that block's copy:
  * movca.l has just allocated the block's 8 lines in the operand cache, so the hash reads the cache, not a second pass
@@ -357,7 +374,7 @@ static int l2_partly(uint32_t s) {            /* slot s has what a frame still l
 }
 /* the frame with parts of slot s's page gets the others (at most 15 x 0.1 ms, IRQs let in between: who drops a slot calls this before it masks
  * them, the call in l2_drop is for a page that came in since). A page no frame maps yet: the pager asks again (cold_part, no frame) */
-static void l2_whole(uint32_t s) { if (l2_partly(s)) dc_vm_whole(cold_lo + l2_page[s] * DC_VM_FRAME); }
+static void l2_whole(uint32_t s) { if (l2_partly(s)) dc_vm_whole(key_va(l2_page[s])); }
 /* slot s loses its page (IRQs masked). A page can have two slots for a while (l2_done): only the slot l2_of names clears
  * l2_of, or dropping the spare copy would lose the good one. A frame with parts of the page takes the rest first: the slot rules below count a
  * page in a frame as held, whole or not. */
@@ -559,17 +576,17 @@ pick:
 #ifndef DC_NOSTATS
 volatile uint32_t dc_l2_poke;                 /* test pads: the next L2 hit finds 1 a damaged slot, 2 a misread */
 #endif
-/* part k (4 KiB) of .cold page pg from its slot into dst: 0, or -1 when L2 does not hold the page (any context) */
+/* part k (4 KiB) of code page pg from its slot into dst: 0, or -1 when L2 does not hold the page (any context) */
 static int l2_part(uint32_t pg, uint32_t k, void *dst) {
-    if (pg >= pg_nsum) return -1;
     int old = irq_disable();
-    uint32_t s = l2_of[pg];
+    const uint16_t *sums = part_sums(pg);
+    const uint32_t want = sums ? sums[k] : 0;             /* now: ov_note may give the row to another overlay's page */
+    uint32_t s = sums ? l2_of[pg] : 0;
     if (s) l2_busy[s - 1]++;
     irq_restore(old);
     if (!s--) return -1;
     uint64_t t0 = DC_STAT_NS();
     const void *src = l2s[s] + k * DC_VM_PART;
-    const uint32_t want = pg_sum[pg * 16 + k];
     uint32_t got = l2_copy_part(dst, src);
 #ifndef DC_NOSTATS
     if (dc_l2_poke) { if (dc_l2_poke == 1) *(volatile uint32_t *)src ^= 0x100u; got ^= 1u; dc_l2_poke = 0; }
@@ -594,13 +611,13 @@ static int l2_part(uint32_t pg, uint32_t k, void *dst) {
 static int l2_away(uint32_t pg) { return pg < l2_head && pg < 32 && l2_of[pg] != pg + 1 && !(l2_lent >> pg & 1u); }   /* a head page out of its own slot: l2_page_in */
 static uint32_t l2_parts;
 static int cold_part(void *frame, uint32_t va, int last) {
-    const uint32_t pg = (va - cold_lo) / DC_VM_FRAME, off = va % DC_VM_FRAME, pt0 = (uint32_t)timer_us_gettime64();
-    if (!frame) return l2_of[pg] && !(last && l2_away(pg)) ? 0 : -1;
+    const uint32_t pg = va - DC_OVL_VA < DC_OVL_VSIZE ? DC_OVL_L2KEY + (va - DC_OVL_VA) / DC_VM_FRAME : (va - cold_lo) / DC_VM_FRAME, off = va % DC_VM_FRAME, pt0 = (uint32_t)timer_us_gettime64();
+    if (!frame) return pg < sizeof l2_of && l2_of[pg] && part_sums(pg) && !(last && l2_away(pg)) ? 0 : -1;
     const int rc = l2_part(pg, off / DC_VM_PART, (uint8_t *)frame + off);
     dc_perf_add(DCP_COLD, (uint32_t)timer_us_gettime64() - pt0);
     if (rc) return rc;
     if (last == 1) ftag[((uint8_t *)frame - fpool) / DC_VM_FRAME] = (uint16_t)pg;
-    if (last == 2) { l2_note(pg); play_count(pg); l2_hits++; pl_add(pg, va); }   /* a page-in, as cold_fill_ */
+    if (last == 2) { l2_note(pg); play_count(pg); l2_hits++; if (pg < DC_OVL_L2KEY) pl_add(pg, va); }   /* a page-in, as cold_fill_ */
     else l2_parts++;
     return 0;
 }
@@ -649,16 +666,14 @@ static int l2_page_in(uint32_t pg, uint32_t foff, void *dst) {
 }
 /* Pages of another PAGED region sharing the frame pool (code overlays, src/platform/dc_overlay.c), keyed above the
  * .cold pages (key < 512). get: the frame's page leaves to an L2 victim slot (as on a .cold refill, else the frame's
- * stale tag would later file the new contents in L2 as that page), then L2 copies page `key` in (0: tagged, no disc
- * read) or -1 (untagged: the caller reads it). put: the caller's verified read of `key` is in the frame. A tagged frame
+ * stale tag would later file the new contents in L2 as that page), then L2 copies page `key` in (0, or
+ * DC_VM_FILL_PART = the 4 KiB that faulted: tagged, no disc read) or -1 (untagged: the caller reads it). put: the caller's verified read of `key` is in the frame. A tagged frame
  * is filed in L2 when it is taken again, so overlay code cycles through VRAM like .cold code. */
-int dc_cold_frame_get(void *dst, uint32_t key) {
+int dc_cold_frame_get(void *dst, uint32_t key, uint32_t foff) {   /* foff: the byte that faulted */
     l2_victim(dst);
     if (!ftag || key < (cold_hi - cold_lo) / DC_VM_FRAME || key >= sizeof l2_of) return -1;
     l2_note(key); play_count(key);
-    if (l2_get(key, dst)) return -1;
-    ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key;
-    return 0;
+    return l2_page_in(key, foff, dst);
 }
 void dc_cold_frame_put(void *dst, uint32_t key) {
     if (ftag && key >= (cold_hi - cold_lo) / DC_VM_FRAME && key < sizeof l2_of) { ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key; }
@@ -1377,7 +1392,7 @@ static void next_poll(void) {                             /* every tick, in play
     dc_vm_frame_give(next_f); next_f = NULL;
     printf("cold: page %lu read ahead in %lu ms%s\n", (unsigned long)pg, (unsigned long)((uint32_t)timer_ms_gettime64() - next_t0), ok ? "" : ", not kept");
 }
-static int page_away(uint32_t pg) { return !l2_of[pg] && !dc_vm_resident(pg >= DC_OVL_L2KEY ? DC_OVL_VA + (pg - DC_OVL_L2KEY) * DC_VM_FRAME : cold_lo + pg * DC_VM_FRAME); }
+static int page_away(uint32_t pg) { return !l2_of[pg] && !dc_vm_resident(key_va(pg)); }
 static int next_read(uint32_t pg, int spare) {             /* queue the read of one page (none is under way) if L2 has room for it; 1: a frame was taken for it */
     if (!l2_room(pg, spare)) return 0;
     void *f = dc_vm_frame_take(l2_victim);
@@ -1729,6 +1744,7 @@ int dc_cold_init(const char *path, unsigned nframes) {
     dc_vm_noblock_thread("gdrom");                       /* dc_disc reader: a page-in there would wait for itself */
     uint32_t size = (cold_hi - cold_lo + DC_VM_FRAME - 1) & ~(DC_VM_FRAME - 1);
     if (dc_vm_add_paged(cold_lo, size, NULL, cold_fill, NULL) != 0 || dc_vm_set_part(cold_lo, cold_part) != 0) { printf("cold: add_paged failed\n"); return -1; }
+    dc_vm_set_part(DC_OVL_VA, cold_part);                 /* there is none in builds without overlays */
     /* Stacks: a rate line (printf) plus play_watch's page touches (a cold-code or dropped-page fault runs the pager on
      * this stack, ~3 KiB) need far less than the KOS default 32 KiB: 12 KiB (cold-rate 8 KiB: g57 high water 908 B), canary-guarded (docs/MEMORY_FIT.md 21,
      * i14; PROF builds print the high water as "stk: cold-rate"). */
