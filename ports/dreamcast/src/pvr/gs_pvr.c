@@ -5108,7 +5108,7 @@ static int opb_fits(int si) {
     uint32_t ns, np;
     opb_lim = TA_NCHUNKS;
     /* No register: the sampled runs cut strips short, which makes their boxes too small (up to a fifth of the pointers missing). */
-#define OPB_RES(w) (known ? (w) : (w) + (w) / 5u)
+#define OPB_RES(w) (reg ? (w) : (w) + (w) / 5u)            /* (also where the register says 0: then all of it is the sample's) */
     for (int coarse = known && !opb_fine; ; coarse = 0) {
         const uint32_t n = opb_scan(si, coarse ? TA_OPB_RUN / 4 : TA_OPB_RUN), p = opb_p[0] + opb_p[1] + opb_p[2];
         const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_draw : 0) + n;
