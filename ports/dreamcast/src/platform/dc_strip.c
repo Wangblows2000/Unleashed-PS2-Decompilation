@@ -35,6 +35,8 @@ void dc_strip_xm(const float *m);
 void dc_lit_l(const uint32_t *nrm, float *l, uint32_t n);                                /* dc_skin_sh4.c */
 void dc_lit_e(const uint32_t *nrm, float *l, uint32_t n, uint32_t *d, const float *vrow);
 void dc_skin_c(const float *C, const float *l, uint32_t *d, uint32_t n, uint32_t or_);
+void dc_skin_uv(uint32_t *d, uint32_t n);
+uint32_t dc_skin_rng(const uint32_t *x, uint32_t n, float *r);
 
 static dc_rows_t rk[DC_TP_MAX + 1];                               /* the rows: a kept mesh each at most, and the present ones */
 static const dc_rows_t *rkept;                                    /* the last kept mesh's */
@@ -323,6 +325,9 @@ NI void ptab(uint32_t *d, uint32_t n) {
     do { *a = t[(*a + 1u) >> 1]; a += 32; } while (--n);
 }
 AI void uv_pack(uint32_t *d, uint32_t n) {
+#if defined(__sh__)
+    dc_skin_uv(d, n); return;
+#endif
     do { const uint32_t u = d[4] + 0x8000u, w = d[5] + 0x8000u; d[4] = (u & 0xFFFF0000u) | w >> 16; d += 8; } while (--n);
 }
 /* what n entries still in the cache get behind the loops: the punch-through list's alpha, 16-bit u v */
@@ -1449,6 +1454,7 @@ void dc_skin_nl(float *l, uint32_t n);
 void dc_skin_e(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
 void dc_skin_e1(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
 void dc_skin_e3(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *m);
+void dc_skin_e13(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t *d2, uint32_t n, const float *uv, const float *m);
 void dc_skin_e2(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, int32_t w);
 void dc_skin_cu(const float *C, const float *l, uint32_t *u, uint32_t n, uint32_t or_);
 /* bone matrices (VU columns, lane 3 free): out[b] = m bone[b], 64 bytes each at a line's start (all written: MOVCA.L); unit = 1: its 3 x 3 part without its scale, the fourth
@@ -1590,6 +1596,9 @@ AI void fresh(void *const p, const uint32_t b) {
 }
 /* 1: a vertex is not in front, or lies beyond the GS range; the depth range into ur2 */
 AI uint32_t u_range(void) {             /* (as words: a positive float's order is its word's; not a number is above every bound) */
+#if defined(__sh__)
+    return dc_skin_rng(U + 1, part->nu, ur2);
+#endif
     const u32a *q = (const u32a *)U + 1, *const e = q + UW * part->nu;
     int32_t a = (int32_t)q[2], b = a; uint32_t m = 0;
     do {
@@ -2164,10 +2173,12 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             c = t - p;
             if (c > w2) c = w2;
             if (c > w1) c = w1;
-            if (env) U_ENV(r, U, d2, c); else dc_skin_e3(r, U, d2, c, m2);
+            if (env) { U_ENV(r, U, d2, c); if (s1 > 0) dc_skin_e(r, U, d1, c, uv1); }
+            else if (s1 > 0) dc_skin_e13(r, U, d1, d2, c, uv1, m2);
+            else dc_skin_e3(r, U, d2, c, m2);
             if (p2) uv_pack(d2, c);
             k->d = d2 + 8 * c;
-            if (s1 > 0) { if (env) dc_skin_e(r, U, d1, c, uv1); else dc_skin_e1(r, U, d1, c, uv1); if (p1) uv_pack(d1, c); A.d = d1 + 8 * c; }
+            if (s1 > 0) { if (p1) uv_pack(d1, c); A.d = d1 + 8 * c; }
             ends(&e, ns, nb, p, c, d2, d1);
         }
         *k->less += 40 * p - (k->vs * e.g + 12 * e.u);

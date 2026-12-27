@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FE, LS, EX, MT, BR, CO = range(6)
 UN = {}
 for u, s in ((FE, 'fadd fsub fmul fdiv fmac fcmp/gt fcmp/eq float ftrc fsqrt fsrra fipr ftrv'), (LS, 'fmov fmov.s fabs fneg fldi0 fldi1 flds fsts lds sts mov.l mov.w mov.b movca.l pref'),
-             (EX, 'add addc sub and or xor shld shad shll shll2 shll8 shll16 shlr shlr2 shlr8 shlr16 rotr rotl rotcl rotcr dt extu.b extu.w exts.w not neg movt swap.w'), (MT, 'cmp/eq cmp/gt cmp/hi tst nop')):
+             (EX, 'add addc sub and or xor shld shad shll shll2 shll8 shll16 shlr shlr2 shlr8 shlr16 rotr rotl rotcl rotcr dt extu.b extu.w exts.w not neg movt swap.w xtrct'), (MT, 'cmp/eq cmp/gt cmp/hi tst nop')):
     for x in s.split(): UN[x] = u
 def num(r):
     if r == 'T': return 48
@@ -34,7 +34,7 @@ def parse(l, sz):
         elif x.startswith('@-'): k = num(x[2:]); d['inc'] = (k, -size); d['adr'] = (k, -size)
         elif x.endswith('+'): k = num(x[1:-1]); d['inc'] = (k, size); d['adr'] = (k, 0)
         else: d['adr'] = (num(x[1:]), 0)
-    two = {'fadd', 'fsub', 'fmul', 'fdiv', 'add', 'addc', 'sub', 'and', 'or', 'xor', 'shld', 'shad', 'fipr'}
+    two = {'xtrct', 'fadd', 'fsub', 'fmul', 'fdiv', 'add', 'addc', 'sub', 'and', 'or', 'xor', 'shld', 'shad', 'fipr'}
     if op == 'pref': mem(a[0], 0)
     elif op == 'movca.l': d['src'] = [0]; mem(a[1], 1); d['movca'] = 1
     elif op == 'ftrv': d['src'] = reg(a[1]); d['dst'] = reg(a[1]); d['lat'] = 7; d['lock'] = 4
