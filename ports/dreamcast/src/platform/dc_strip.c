@@ -27,10 +27,10 @@ dc_skin_stats_t dc_skin_stats;
 #define EOL 0xF0000000u
 typedef uint32_t __attribute__((may_alias)) u32a;
 typedef float __attribute__((may_alias)) f32a;
-void dc_strip_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
-void dc_strip_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
-void dc_lit_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);   /* DC_NM1_LIT records, no colour */
-void dc_lit_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
+void dc_strip_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
+void dc_strip_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
+void dc_lit_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);   /* DC_NM1_LIT records, no colour */
+void dc_lit_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
 void dc_strip_xm(const float *m);
 void dc_lit_l(const uint32_t *nrm, float *l, uint32_t n);                                /* dc_skin_sh4.c */
 void dc_lit_e(const uint32_t *nrm, float *l, uint32_t n, uint32_t *d, const float *vrow);
@@ -246,6 +246,8 @@ AI uint32_t less(uint32_t ss, const uint32_t n, const uint32_t vs) {
     } while (ss);
     return 40 * n - (vs * (x + 2 * u) + 12 * u);                  /* (40: gs_pvr.c TA_ENTRY_VRAM) */
 }
+/* one batch, or a part of one: ss = strip starts | 1 << entries */
+AI void strip1(const uint32_t *const r, uint32_t *const d, const uint32_t ss) { const uint32_t e[2] = { ss >> 1, 0 }; S.fn(&S.k, r, d, e); }
 /* the punch-through list: its alpha (the GS alpha + 128 - the test's reference) in n written entries; the records hold min(255, 2 alpha) */
 NI void ptab(uint32_t *d, uint32_t n) {
     uint8_t *a = (uint8_t *)d + 27;
@@ -564,7 +566,7 @@ NI int inside(const uint32_t *d, uint32_t n) {
 NI uint32_t plain(const dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t *const r, const uint32_t n, const uint32_t ss, const uint32_t look) {
     uint32_t *const d = *dd;
     if (d + 8 * n > k->dend) return 0;
-    S.fn(&S.k, r, d, ss | 1u << n);
+    strip1(r, d, ss | 1u << n);
     if (look && !inside(d, n)) return 0;
     if (S.r->fam & DC_STRIP_LIT) light(r, d, n); else if (S.at) ptab(d, n);
     *dd = d + 8 * n;
@@ -593,7 +595,7 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
         const uint32_t c = v1 - v + 1, all = ((1u << c) - 1u) << v;
         if (!(all & ~ft) && plain(k, dd, r + sw * v, c, starts >> v & ((1u << c) - 1u), out & all)) return c;
     }
-    S.fn(&S.k, r + sw * v0, NE + 8 * v0, 2u << (v1 - v0));
+    strip1(r + sw * v0, NE + 8 * v0, 2u << (v1 - v0));
     NE[8 * v1] = 0xE0000000u;
     uint32_t in = ft;                                             /* in front and inside the clipper's window */
     for (uint32_t b = m & ft & out; b; b &= b - 1) {
@@ -794,19 +796,19 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
             if (__builtin_expect(d + 8 * n > dend, 0)) {          /* across the chunk's end: m entries, the rest in the next one */
                 const uint32_t m = (uint32_t)(dend - d) >> 3;
                 if (m) {
-                    S.fn(&S.k, pos, d, (ss & ((1u << m) - 1u)) | 1u << m);
+                    strip1(pos, d, (ss & ((1u << m) - 1u)) | 1u << m);
                     if (lit) { light(pos, d, m); dc_strip_xm(S.M); } else if (S.at) ptab(d, m);
                     if (S.od) zdep(pos, d, m, sw);
                     d += 8 * m;
                     if (!(ss >> m & 1)) d[-8] = 0xE0000000u;      /* (the strip goes on) */
                 }
                 k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend;
-                S.fn(&S.k, pos + sw * m, d, ss >> m);
+                strip1(pos + sw * m, d, ss >> m);
                 if (lit) light(pos + sw * m, d, n - m); else if (S.at) ptab(d, n - m);
                 if (S.od) zdep(pos + sw * m, d, n - m, sw);
                 d += 8 * (n - m); fr -= (int32_t)TA_CHUNK;
             } else {
-                S.fn(&S.k, pos, d, ss);
+                strip1(pos, d, ss);
                 if (lit) light(pos, d, n); else if (__builtin_expect(S.at != NULL, 0)) ptab(d, n);
                 if (__builtin_expect(S.od, 0)) zdep(pos, d, n, sw);
                 d += 8 * n;
@@ -987,7 +989,7 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
         uint32_t m = (uint32_t)(L->dend - d) >> 3, i = 0;
         if (m < n) {                                              /* across the chunk's end: m entries, the rest in the next one */
             if (m) {
-                S.fn(&S.k, pos, d, (ss & ((1u << m) - 1u)) | 1u << m);
+                strip1(pos, d, (ss & ((1u << m) - 1u)) | 1u << m);
                 if (S.at) ptab(d, m);
                 d += 8 * m;
                 if (!(ss >> m & 1)) d[-8] = 0xE0000000u;          /* (the strip goes on) */
@@ -995,7 +997,7 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
             k->d = d; d = gs_pvr_vu_grow(k); L->dend = k->dend; L->fr -= (int32_t)TA_CHUNK;
             i = m;
         }
-        S.fn(&S.k, pos + 5 * i, d, ss >> i);
+        strip1(pos + 5 * i, d, ss >> i);
         if (S.at) ptab(d, n - i);
         d += 8 * (n - i);
         L->ne += n; L->lu += t->z >> 8 & 15; L->lb += t->z >> 12;
@@ -1016,6 +1018,37 @@ void dc_strip_regs(void) {
     f[0] = e[4]; f[1] = e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = cl >> 25;
     f[8] = f[9] = f[10] = f[11] = 0;
 }
+/* batches side by side in the records and in one chunk go to the vertex loop together: there the next one costs some 6 cycles, a call of its own about 100 */
+typedef struct { const uint32_t *r; uint32_t *d, *e, *c, o, ends[TA_CHUNK / 3 + 3]; } chain_t;       /* first record, first entry, the end of the entries and of the words so far, tests() of the batch that is no more in it; dc_strip_sh4.c's words (a batch has 3 entries or more, but for the rest of one at the chunk's start) */
+/* the batches from t on that need no look (in: tests() is 1) and end in this chunk go into q; returns the first that does not, or te */
+NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const dc_nnmesh_pk_t *t, const dc_nnmesh_pk_t *const te, const uint32_t in) {
+    uint32_t *d = q->e, *c = q->c, *const dend = L->dend;
+    const uint32_t am = L->am;
+    uint32_t o = 1, a = 0, b = 0;
+    for (; t < te; t++) {
+        const uint32_t ns = t->ns, n = ns >> 26, z = t->z;
+        uint32_t *const e = d + 8 * n;
+        __builtin_prefetch(t + 4);                                /* (two batches a line) */
+        if (!in) { o = tests(t); if (o != 1) break; }
+        if (e > dend) break;
+        if ((uint8_t)z < am) break;
+        *c++ = ((ns & 0x3FFFFFFu) | 1u << n) >> 1;
+        d = e; a += z >> 8; b += z >> 12;
+    }
+    q->e = d; q->c = c; q->o = o;
+    L->lu += a - 16 * b; L->lb += b;
+    return t;
+}
+/* drawn, what q holds; returns the record behind it */
+NI const uint32_t *chain(chain_t *const q, plain_t *const L) {
+    uint32_t *const d = q->e, *const c = q->c;
+    const uint32_t n = (uint32_t)(d - q->d) >> 3;
+    *c = 0;
+    L->nd += (uint32_t)(c - q->ends); L->ne += n; L->nv += n; L->d = d;
+    S.fn(&S.k, q->r, q->d, q->ends);
+    if (__builtin_expect(S.at != NULL, 0)) ptab(q->d, n);
+    return q->r + 5 * n;
+}
 /* h's batches on the rows in S, fr entries in unused chunks at least; in: every batch is certain to pass tests() (keep's kin); *pp: its first record, then that of the first batch not done.  Returns the batches done */
 NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t **const pp, const uint32_t in) {
     plain_t L = { .fr = fr };
@@ -1025,30 +1058,47 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
         if ((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != 1) | (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3])) planes(grid, S.nw);
         range();
     }
-    const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const t0 = t, *const te = t + h->nb;
+    const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const t0 = t, *te = t + h->nb;
     const uint32_t *p = *pp, *lc = NULL;
-    dc_vu1n_fb_k.own = 1;                                         /* mine(1), no batch open */
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    k->own = 1;                                                   /* mine(1), no batch open */
     if (in) plain_open(&L);                                       /* (each batch is drawn: the first one need not go through plain_rare) */
+    chain_t q;
+    uint32_t rest = 0, rn = 0;                                    /* the part behind the chunk's end of the batch before t: its strips' ends, its entries */
     do {
-        const uint32_t ns = t->ns, n = ns >> 26, o = in ? 1 : tests(t), z = t->z;
-        const uint32_t *const pos = p;
-        uint32_t *const d = L.d, *const e = d + 8 * n;
-        __builtin_prefetch(t + 2);                                /* (two batches a line: the next one's while this one's strips are made) */
-        if ((o & 6) == 0 && o >> 3) { p += 5 * n; continue; }     /* beyond an edge */
-        if (__builtin_expect((uint32_t)(o != 1) | (uint32_t)(e > L.dend) | (uint32_t)((uint8_t)z < L.am), 0)) {
-            const uint32_t r = plain_rare(&L, t, pos, o, grid);
-            if (!r) break;
+        uint32_t *const dend = L.dend;
+        q.r = p; q.d = q.e = L.d; q.c = q.ends;
+        if (rest) { *q.c++ = rest; q.e += 8 * rn; rest = 0; }
+        t = scan(&q, &L, t, te, in);
+        uint32_t ns = 0, n = 0, m = 0, cut = 0;
+        const uint32_t o = q.o;
+        if (t < te) {
+            const uint32_t z = t->z;
+            ns = t->ns; n = ns >> 26;
+            cut = (uint32_t)(o == 1) & (uint32_t)(L.d != NULL) & (uint32_t)((uint8_t)z >= L.am);
+            if (cut) {                                            /* across the chunk's end: m entries, the rest in the next one */
+                m = (uint32_t)(dend - q.e) >> 3;
+                if (m) { *q.c++ = ((ns & ((1u << m) - 1u)) | 1u << m) >> 1; q.e = dend; L.nd--; }
+                L.lu += z >> 8 & 15; L.lb += z >> 12;
+            }
+        }
+        if (q.c != q.ends) { p = chain(&q, &L); lc = p - 1; }
+        if (t >= te) break;
+        t++;
+        if (cut) {
+            const uint32_t ss = (ns & 0x3FFFFFFu) | 1u << n;
+            if (m && !(ss >> m & 1)) dend[-8] = 0xE0000000u;      /* (the strip goes on) */
+            k->d = dend; L.d = gs_pvr_vu_grow(k); L.dend = k->dend; L.fr -= (int32_t)TA_CHUNK;
+            rest = ss >> m >> 1; rn = n - m;
+        } else if ((o & 6) == 0 && o >> 3) p += 5 * n;            /* beyond an edge */
+        else {
+            const uint32_t r = plain_rare(&L, t - 1, p, o, grid);
+            if (!r) { t--; break; }
             p += 5 * n;
             if (r == 2) lc = p - 1;
-            if (L.fr < ROOM) { t++; break; }                      /* the lists' room again: strip_run */
-            continue;
         }
-        S.fn(&S.k, pos, d, (ns & 0x3FFFFFFu) | 1u << n);
-        if (__builtin_expect(S.at != NULL, 0)) ptab(d, n);
-        L.d = e; p += 5 * n; lc = p - 1;
-        L.ne += n; L.nv += n; L.nd++; L.lu += z >> 8 & 15; L.lb += z >> 12;
-    } while (++t < te);
-    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+        if (__builtin_expect(L.fr < ROOM, 0)) te = t;             /* the lists' room again: strip_run */
+    } while ((t < te) | (uint32_t)(rest != 0));
     const uint32_t c = (uint32_t)(t - t0);
     uint32_t *const d = L.d;
     if (L.nd) k->d = d;

@@ -14,7 +14,7 @@
 #include STRIP_C
 #define CH 128
 #define NC 64
-static uint32_t pool[NC * CH * 8] __attribute__((aligned(32)));
+static uint32_t pool[NC * CH * 8] __attribute__((aligned(32))), pool2[NC * CH * 8];
 uint32_t dc_vu1n_ivb[8 * DC_VU1N_IVMAX] __attribute__((aligned(32)));
 uint32_t ta_less[3], ta_farn[3]; int32_t ta_farz[3]; uint32_t ta_cnt[3], *ta_wp[3]; uint16_t ta_farr[3][TA_FAR_MAX][2];
 uint32_t dc_vu1_kgen; volatile uint32_t dc_vu1_ta_sopen; int dc_vu1_ta_on; uint32_t dc_vu1n_fb_gen, dc_vu1n_fb_last[12]; const uint32_t *dc_vu1n_fb_g; uint32_t dc_vu1n_fb_n; dc_vu1_ta_t dc_vu1n_fb_k;
@@ -42,12 +42,18 @@ dc_tp_t *gs_pvr_tp_new(uint32_t n, uint32_t a, const float *z) { (void)n; (void)
 int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; memcpy(r, win, sizeof win); return 1; }
 int gs_pvr_vu_run(uint32_t p, dc_strip_s_t *s, int need) { (void)p; (void)need; memcpy(s->nw, win, 16); s->qlo = kl; s->qhi = kh; return 420 + rnd() % 600; }
 static uint8_t al[256], c8[256];
+static void anew(const uint32_t at0) {                           /* the list with at0 entries, no batch open */
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k; memset(k, 0, sizeof *k);
+    ta_farn[0] = 0; ta_farz[0] = 0; ta_cnt[0] = at0; ta_wp[0] = pool + 8 * at0; ta_less[0] = 0;
+    k->d = ta_wp[0]; k->dend = pool + 8 * CH; k->less = &ta_less[0]; k->zf = 1; k->kx = k->ky = 1.0f / 16; k->ofx = k->ofy = 0; k->ua = k->va = 1; k->alut = al; k->c8 = c8; k->fogmask = 0xFF000000u; k->vs = 24;
+    dc_vu1_ta_sopen = 0; S.nq = 0; S.grid = NULL; S.tgen = ~0u; S.at = NULL;
+}
 void gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) { dc_vu1_ta_sopen = 1; dc_vu1n_fb_gen++; k->zf = step; s->av = 1; consts(k); }
 static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; } H; static dc_nnmesh_pk_t *const pk = H.pk; static uint32_t rec[40 * 5 * DC_NM1_VMAX + 32] __attribute__((aligned(32)));
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | 1u | 1u << 18);
-    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0;
+    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0;
     for (int i = 0; i < 256; i++) al[i] = c8[i] = (uint8_t)i;
     for (int c = 0; c < CASES; c++) {
         static dc_vu1_t v; dc_nm1_t h; memset(&h, 0, sizeof h);
@@ -59,10 +65,9 @@ int main(int argc, char **argv) {
         for (int j = 0; j < 4; j++) { const float a = j < 3 ? R[0][j] : T[0], b = j < 3 ? R[1][j] : T[1], w = j < 3 ? R[2][j] : T[2];
             S.r->R[0][j] = a * fx + 2048 * w; S.r->R[1][j] = b * fy + 2048 * w; S.r->R[2][j] = w * 1000.0f; S.r->R[3][j] = w; }
         win[0] = 1728; win[1] = 2368; win[2] = 1824; win[3] = 2272; win[4] = rf(0.01f, 0.5f); win[5] = rf(0.3f, 1.5f); kl = win[4]; kh = win[5];
-        dc_vu1_ta_t *const k = &dc_vu1n_fb_k; memset(k, 0, sizeof *k);
+        dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
         const uint32_t at0 = rnd() % CH;
-        ta_farn[0] = 0; ta_farz[0] = 0; ta_cnt[0] = at0; ta_wp[0] = pool + 8 * at0; ta_less[0] = 0;
-        k->d = ta_wp[0]; k->dend = pool + 8 * CH; k->less = &ta_less[0]; k->zf = 1; k->kx = k->ky = 1.0f / 16; k->ofx = k->ofy = 0; k->ua = k->va = 1; k->alut = al; k->c8 = c8; k->fogmask = 0xFF000000u; k->vs = 24;
+        anew(at0);
         h.grid[0] = h.grid[1] = h.grid[2] = -8; h.grid[3] = 16.0f / 65535;
         const float sp = rnd() & 1 ? 16000 : 1500;                    /* a compact mesh: often whole (kin) */
         const uint32_t nt = 1 + rnd() % 40; uint32_t *p = rec;
@@ -80,7 +85,13 @@ int main(int argc, char **argv) {
             float m = 0; uint32_t rm = 0;
             for (uint32_t i = 0; i < nt; i++) { float l = 0; for (int j = 0; j < 3; j++) { const float x = (float)(int32_t)pk[i].q[j] - 32768; l += x * x; } l = __builtin_sqrtf(l) + (float)(int32_t)pk[i].r; if (l > m) m = l; if (pk[i].r > rm) rm = pk[i].r; }
             H.all.am = 255; H.all.q[0] = H.all.q[1] = H.all.q[2] = 32768; H.all.r2 = (uint16_t)(int32_t)(m * 0.501f + 2); H.all.rsmin = 200; H.all.rmax = (uint16_t)rm;
-            h.nb = nt; H.h = h; S.r->wok = 0; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0); inside += kin; got = plain_go(&H.h, fr, &pp, kin); plain += got; } else got = strip_run(&v, DC_STRIP_CLIP, &h, pk, nt, &pp, top, 0);
+            h.nb = nt; H.h = h;
+            const float l0 = kl, h0 = kh; const uint32_t c2 = strip_run(&v, DC_STRIP_CLIP, &h, pk, nt, &pp, top, 0);      /* the same mesh by strip_run first: the same entries, as far as plain_go goes */
+            const uint32_t e2 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3);
+            memcpy(pool2, pool, 32 * e2); memset(pool + 8 * at0, 0xA5, 32 * (e2 - at0)); kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
+            S.r->wok = 0; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0); inside += kin; got = plain_go(&H.h, fr, &pp, kin); plain += got;
+            const uint32_t e3 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); uint32_t w = 8 * at0; while (w < 8 * e3 && pool[w] == pool2[w]) w++;
+            if (w < 8 * e3 || got > c2 || (got == c2 && e3 != e2)) { if (other++ < 6) printf("FAR_EQ case %d: plain_go %lu batches, %lu entries, strip_run %lu, %lu; first other word %lu\n", c, (unsigned long)got, (unsigned long)(e3 - at0), (unsigned long)c2, (unsigned long)(e2 - at0), (unsigned long)w); } } else got = strip_run(&v, DC_STRIP_CLIP, &h, pk, nt, &pp, top, 0);
         taken += got; runs_++;
         const uint32_t e1 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); uint32_t f0 = 0, m0 = 0, st0 = at0; float lim = TA_FAR_Q; { const int32_t z = ta_farz[0] + 4; float f; memcpy(&f, &z, 4); if (ta_farz[0] && f > lim) lim = f; } near_ += ta_farz[0] != 0; if (lim > 1.0005f / S.r->lo) bad++;
         for (uint32_t i = at0; i < e1; i++) if (pool[8 * i] >> 28 & 1) { uint32_t f = 1; for (uint32_t j = st0; j <= i; j++) f &= ((f32a *)pool)[8 * j + 3] < TA_FAR_Q; if (f) f0 += i + 1 - st0; st0 = i + 1; }
@@ -96,7 +107,7 @@ int main(int argc, char **argv) {
     }
     printf("FAR_EQ %lu runs (%lu mixed), %lu batches taken, %lu entries, %lu in strips below %d/10000, %lu marked; most ranges a run %lu; pool faults %lu; bad %lu\n", (unsigned long)runs_, (unsigned long)mixed, (unsigned long)taken,
            (unsigned long)ents, (unsigned long)far, (int)(TA_FAR_Q * 10000), (unsigned long)marked, (unsigned long)most, (unsigned long)fault, (unsigned long)bad);
-    printf("FAR_EQ %lu runs with a bound, %lu batches by plain_go, %lu meshes whole\n", (unsigned long)near_, (unsigned long)plain, (unsigned long)inside);
+    printf("FAR_EQ %lu runs with a bound, %lu batches by plain_go, %lu meshes whole; other entries than strip_run %lu\n", (unsigned long)near_, (unsigned long)plain, (unsigned long)inside, (unsigned long)other);
     printf("FAR_EQ DONE\n");
     for (;;) thd_sleep(100);
 }
