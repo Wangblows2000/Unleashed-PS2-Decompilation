@@ -757,13 +757,15 @@ int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
     return ok;
 }
 /* does a slot hold the file page (1), so that its return needs no disc? in: 1 = an ANON frame holds its bytes now, 0 = none
- * does, -1 = no news (only asked) */
+ * does, 2 = none does and it was in use (it went because every page was): the game wants it back at once, so its slot counts as one asked for
+ * twice and no code page read ahead takes it; -1 = no news (only asked) */
 int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) {
     if (!l2s[0] || !sa) return 0;
     int old = irq_disable();
     uint32_t k = fk_find(sa, eo);
     int r = k < FK_N && l2_of[FK_BASE + k];
-    if (k < FK_N && in >= 0) fk_in[k] = (uint8_t)in;
+    if (k < FK_N && in >= 0) fk_in[k] = in == 1;
+    if (k < FK_N && in == 2 && play_on) fk_pl[k] = 2;
     irq_restore(old);
     return r;
 }
