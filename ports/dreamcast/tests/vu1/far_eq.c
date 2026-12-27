@@ -37,6 +37,11 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)k; (void)n; return 1
 int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; memcpy(r, win, sizeof win); return 1; }
 static uint8_t al[256], c8[256];
 static dc_nnmesh_pk_t pk[40]; static uint32_t rec[40 * 5 * DC_NM1_VMAX + 32] __attribute__((aligned(32)));
+#ifdef FAR_OLD                       /* (dc_strip.c of 2cdfc4890) */
+#define FOG(a, b) (S.fog[0] = (a), S.fog[1] = (b))
+#else
+#define FOG(a, b) (S.k.fa = (a), S.fb = (b))
+#endif
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | 1u | 1u << 18);
@@ -46,7 +51,7 @@ int main(int argc, char **argv) {
         static dc_vu1_t v; dc_nm1_t h; memset(&h, 0, sizeof h);
         v.tpc = 24; dc_vu1_ta_on = 1; dc_vu1_ta_sopen = 1;
         S.gen = dc_vu1_kgen; S.fam = DC_STRIP_CLIP; S.gz = S.gw = 0; S.cull = PVR_CULLING_SMALL; S.orth = 0; S.grid = NULL; S.tgen = ~0u; S.at = NULL;
-        S.lo = rf(0.3f, 0.9f); S.hi = 1e5f; S.fog[0] = 100; S.fog[1] = 10; S.uv[0] = S.uv[2] = 1.0f / 4096; S.uv[1] = S.uv[3] = S.xu = S.xv = 0;
+        S.lo = rf(0.3f, 0.9f); S.hi = 1e5f; FOG(100, 10); S.uv[0] = S.uv[2] = 1.0f / 4096; S.uv[1] = S.uv[3] = S.xu = S.xv = 0;
         float R[3][3]; for (int i = 0; i < 3; i++) { float l = 0; for (int j = 0; j < 3; j++) { R[i][j] = rf(-1, 1); l += R[i][j] * R[i][j]; } l = 1 / __builtin_sqrtf(l + 1e-6f); for (int j = 0; j < 3; j++) R[i][j] *= l; }
         const float fx = rf(200, 700), fy = rf(200, 700), T[3] = { rf(-2, 2), rf(-2, 2), rf(0.5f, 6) };
         for (int j = 0; j < 4; j++) { const float a = j < 3 ? R[0][j] : T[0], b = j < 3 ? R[1][j] : T[1], w = j < 3 ? R[2][j] : T[2];
