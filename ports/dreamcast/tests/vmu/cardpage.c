@@ -114,8 +114,10 @@ int main(int c, char **v) {
         }
         if (!rnd(3)) {
             int live = 0;
-            run_worker(2);                                  /* (one writes, the next finds nothing) */
-            for (int k = 0; k < 2; k++) live |= P[k].card && P[k].card->mounted && mcc_dirty(P[k].card);
+            for (int i = 0; i < 2; i++) {                   /* (one writes, the next finds nothing: a commit in the second tick is looked at once more) */
+                run_worker(1);
+                for (int k = 0; k < 2; k++) live |= P[k].card && P[k].card->mounted && mcc_dirty(P[k].card);
+            }
             if (!live && page) { mprotect(page, 0x10000, PROT_NONE); gone++; }
             run_worker(1 + (int)rnd(12));
             if (page) mprotect(page, 0x10000, PROT_READ | PROT_WRITE);

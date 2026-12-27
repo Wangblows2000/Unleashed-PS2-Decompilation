@@ -31,7 +31,7 @@ static int kept(uint32_t sum, uint32_t which) {
 }
 static void packet(uint32_t p, uint32_t q) {
     const uint32_t n = W(p) & 0x7FFF;
-    if (W(p + 4) != 0x10000000u || W(p + 8) != 0xE || n + 1 != q) { if (W(p + 8) != 0x412) memset(gk, 0, sizeof gk);   /* it may have set any register */ printf("packet"); for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", W(p + 4 * i)); puts(""); return; }
+    if (W(p + 4) != 0x10000000u || W(p + 8) != 0xE || n + 1 != q) { for (uint32_t i = 0; i < q; i += (W(p + 16 * i) & 0x7FFF) * (W(p + 16 * i + 4) >> 28) + 1) if (W(p + 16 * i + 8) != 0x412) { memset(gk, 0, sizeof gk); break; }   /* it may have set any register */ printf("packet"); for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", W(p + 4 * i)); puts(""); return; }
     for (uint32_t i = 1; i <= n; i++) ad(W(p + 16 * i + 8), W(p + 16 * i) | (uint64_t)W(p + 16 * i + 4) << 32);
 }
 static void code0(uint32_t c) { if (c && c >> 24 != 0x11) printf("code %08x\n", c); }
@@ -81,11 +81,15 @@ int main(int argc, char **argv) {
                 for (uint32_t j = 0; j < 22; j++) if (W(at + 16 * j + 8) | W(at + 16 * j + 12)) { puts("a mark is left"); return 1; }
                 break; }
             case 13: if (!rnd(3)) W(c + 0x48) = 0x13000000u; break;   /* a code that does something waits */
-            case 11: {           /* a packet the game fills: vertices, or a tag with registers in it */
-                const uint32_t g = G, d = __wrap_func_00537960(g, 0), bad = !rnd(4), m = 1 + rnd(3);
-                W(d) = 0x8000 | m; W(d + 4) = (bad ? 2u : 3u) << 28; W(d + 8) = bad ? 0x6E : 0x412; W(d + 12) = 0;
-                for (uint32_t i = 0; i < m * (bad ? 2 : 3); i++) { W(d + 16 + 16 * i) = rnd(9); W(d + 20 + 16 * i) = rnd(3); W(d + 24 + 16 * i) = 0x47; W(d + 28 + 16 * i) = 0; }
-                extern uint32_t __wrap_func_00537B60(uint32_t, uint32_t); __wrap_func_00537B60(g, d + 16 + 16 * m * (bad ? 2 : 3)); break; }
+            case 11: {           /* a packet the game fills: one to four tags of vertices, or a tag with registers among them */
+                const uint32_t g = G, nt = rnd(2) ? 1 : 1 + rnd(4), at = rnd(4) ? ~0u : rnd(nt); uint32_t d = __wrap_func_00537960(g, 0);
+                for (uint32_t t = 0; t < nt; t++) {
+                    const uint32_t bad = t == at, m = 1 + rnd(3), l = m * (bad ? 2 : 3);
+                    W(d) = 0x8000 | m; W(d + 4) = (bad ? 2u : 3u) << 28; W(d + 8) = bad ? 0x6E : 0x412; W(d + 12) = 0;
+                    for (uint32_t i = 0; i < l; i++) { W(d + 16 + 16 * i) = rnd(9); W(d + 20 + 16 * i) = rnd(3); W(d + 24 + 16 * i) = 0x47; W(d + 28 + 16 * i) = 0; }
+                    d += 16 + 16 * l;
+                }
+                extern uint32_t __wrap_func_00537B60(uint32_t, uint32_t); __wrap_func_00537B60(g, d); break; }
             default: switch (rnd(4)) {
                 case 0: dc_gp_reg0(0x1A); break;
                 case 1: __wrap_func_005371F0(); break;
