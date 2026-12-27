@@ -464,6 +464,7 @@ NI uint32_t *putp(uint32_t *const d, const pv_t *const a) {
     return d + 8;
 }
 AI uint32_t mixc(const uint32_t a, const uint32_t b, const float u) {
+    if (a == b) return a;                                         /* (what the sums give, for any i) */
     const uint32_t i = (uint32_t)(int32_t)(u * 256.0f);
     return (((a >> 8 & 0xFF00FFu) * (256 - i) + (b >> 8 & 0xFF00FFu) * i) & 0xFF00FF00u)
          | (((a & 0xFF00FFu) * (256 - i) + (b & 0xFF00FFu) * i) >> 8 & 0xFF00FFu);
@@ -632,10 +633,12 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
     strip1(r + sw * v0, NE + 8 * v0, 2u << (v1 - v0));
     NE[8 * v1] = 0xE0000000u;
     uint32_t in = ft;                                             /* in front and inside the clipper's window */
-    for (uint32_t b = m & ft & out; b; b &= b - 1) {
-        const uint32_t v = top1(b & -b);
-        const f32a *const e = (const f32a *)NE + 8 * v;
-        if (beyond(e[1], e[2])) in ^= 1u << v;
+    {
+        const float g0 = S.g[0], g1 = S.g[1], g2 = S.g[2], g3 = S.g[3];
+        const f32a *e = (const f32a *)NE + 8 * v0 + 1;
+        uint32_t bit = 1u << v0;
+        for (uint32_t b = (m & ft & out) >> v0; b; b >>= 1, bit <<= 1, e += 8)
+            if (b & 1) { const float x = e[0], y = e[1]; if (x < g0 || x > g1 || y < g2 || y > g3) in ^= bit; }
     }
     if (lit) { light(r + sw * v0, NE + 8 * v0, v1 - v0 + 1); dc_strip_xm(S.M); }
     dr |= dr << 1 & dr >> 1 & (in & in >> 1 & in >> 2);           /* one left out between two drawn ones: the strip goes on */
