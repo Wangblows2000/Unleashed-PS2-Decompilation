@@ -471,7 +471,7 @@ build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list buil
 COLD_LD  = build/cold.ld
 comma := ,
 # highest _end of a release game ELF: a merge that passes it fails here instead of in play (docs/MEMORY_FIT.md "KOS heap"); a build with a dev option (below) only prints it
-END_LIMIT = 8c257000
+END_LIMIT = 8c237000
 PLACECHECK = python3 tools/place.py check $@ build/cold.placed $(1) $(if $(filter 1,$(PROF) $(DIAG) $(BENCH) $(HEAPLOG) $(VU1PROF) $(DEVHEAP) $(DBGRING) $(SQCHECK) $(FPUDETECT)),,$(END_LIMIT))
 # cold.hot.ld (.hotdata: the placed .data / .rodata objects) as the script in front, the KOS script with .cold as the default one
 COLD_LDF = KOS_LDFLAGS="$(subst -T$(KOS_BASE)/utils/ldscripts/shlelf.xc,-Wl$(comma)-dT$(comma)$(abspath build/cold.ld) -Wl$(comma)-T$(comma)$(abspath build/cold.hot.ld),$(KOS_LDFLAGS))"

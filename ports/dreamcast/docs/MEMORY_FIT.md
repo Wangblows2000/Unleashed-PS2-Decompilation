@@ -1818,3 +1818,7 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
   resident first key of each page picks the page, an answer reads one. `dc_entry_amb` (26 KB, tools/entry_amb.py) had no reader left: gone.
   235 KB together; END_LIMIT 8c287000 -> 8c257000, three frames more for the pool. Host test: every address of 0xD0000..0x8CEA00,
   0 wrong. Computed for late1: _end about 8c24ed00, 33 KB below the new limit.
+- 2026-12-27 (hw-coll), second part, 149 KB: the 1,935 destructor and 154 constructor wrappers of gamelink's stubs.c share one body per
+  kind (dc_mwdt, dc_mwct; 122,876 -> 33,520 bytes); static constructors of cold objects (.text.startup, 15 KB) in .cold; the operand
+  cache purge without KOS's 16 KiB buffer; movie tables with the movie (13 KB), 1,024 wave records (8 KB), 16-bit ring chunks (8 KB).
+  END_LIMIT 8c257000 -> 8c237000, five frames under late1's. Computed for late1: _end about 8c22a700, 50 KB below the limit; no link yet.
