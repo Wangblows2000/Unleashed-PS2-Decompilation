@@ -3551,9 +3551,10 @@ again:
     anon_used_update();
     irq_restore(o);
     uint64_t t0 = timer_ns_gettime64();
+    uint32_t hv = 0;                                     /* hash of what came */
     int vr = 0;                                          /* from VRAM (the hash of the read confirms it), no disc */
     if (!t2 && !(one && f)) rc = -1;
-    else if (!disc && dc_cold_file_get && !dc_cold_file_get(sa, eo + (uint32_t)own, (void *)(uintptr_t)f, 1) && fhash(f) == want) { vr = 1; fs.vrr++; fs.own += (uint32_t)own; }
+    else if (!disc && dc_cold_file_get && !dc_cold_file_get(sa, eo + (uint32_t)own, (void *)(uintptr_t)f, 1) && (hv = fhash(f)) == want) { vr = 1; fs.vrr++; fs.own += (uint32_t)own; }
     else if (one) {                                      /* the slot went meanwhile, or its copy was bad: from the disc */
         o = irq_disable();
         afree[nafree++] = f | 0x80000000u;
@@ -3563,12 +3564,14 @@ again:
         goto again;
     } else {
         if (dc_cold_file_missed) dc_cold_file_missed(sa, eo);
-        for (unsigned tr = 0; tr < 2; tr++) {
-            if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2))) break;
-            fs.rr_retry++;
+        for (unsigned tr = 0; tr < 6; tr++) {            /* a page that is not what the first read brought is read again, and never used */
+            if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2)) && (hv = fhash(f)) == want) break;
+            fs.rr_retry++; dc_perf_gd[2]++;
+            dbglog(DBG_ERROR, "dc_vmem: re-read of page %08lx %s (file %08lx/%08lx+%lx), read %u\n", (unsigned long)(r->va + (pg << 16)), rc ? "failed" : "is wrong",
+                   (unsigned long)sa, (unsigned long)sb, (unsigned long)eo, tr + 1);
+            rc = -1;
         }
     }
-    uint32_t hv = rc ? 0 : fhash(f);
     if (!rc && !vr && hv == r->fhs[pg] && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* it came back once */
     if (!rc) dcache_wback_range(f, DC_VM_FRAME);          /* DMA readers of the page (dc_dma wbacks too) */
     int on = !rc && !vr && adxf_dc_refill_on && dc_cold_file_ahead && dc_cold_playing && dc_cold_playing()
@@ -3626,7 +3629,7 @@ again:
         if (rc) {
             fs.rr_fail++;
             dbglog(DBG_ERROR, "dc_vmem: re-read of page %08lx failed: %s (file %08lx/%08lx+%lx; waited %lu ms, frames free %lu, zframes %lu, "
-                   "squeezes %lu found %lu)\n", (unsigned long)(r->va + (pg << 16)), t2 ? "reader error, twice" : "no frames", (unsigned long)sa,
+                   "squeezes %lu found %lu)\n", (unsigned long)(r->va + (pg << 16)), t2 ? "failed or wrong each time" : "no frames", (unsigned long)sa,
                    (unsigned long)sb, (unsigned long)eo, (unsigned long)waited, (unsigned long)((abytes - aused) / DC_VM_FRAME + nafree),
                    (unsigned long)dc_zr_frames(), (unsigned long)zs.squeeze, (unsigned long)zs.squeezed);
         }

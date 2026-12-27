@@ -38,6 +38,7 @@ enum { DCV_UPL, DCV_LATE, DCV_L2, DCV_L2RD, DCV_DMA, DCV_ANON, DCV_ANBAD, DCV_AN
 __attribute__((weak)) volatile uint32_t dc_perf_vf[DCV_N];
 __attribute__((weak)) volatile uint32_t dc_perf_vtest;   /* stats builds: read-back self-test at boot (dc_zvram.c): 0 not run, 1 ok, 2 failed */
 __attribute__((weak)) volatile uint32_t dc_perf_fifo;    /* CPU bursts to the TA / texture port that found its FIFO not empty (dc_dma.c) */
+__attribute__((weak)) volatile uint32_t dc_perf_gd[3];   /* GD-ROM since boot: repeated reads, drive starts, pages wrong after a good read (read again) */
 __attribute__((weak)) volatile uint32_t dc_perf_lost;    /* draws that lost their texture for want of VRAM or palette units, blocks freed early (gs_pvr.c) */
 /* Microseconds spent in checks that look at a few scenes only (src/pvr/ta_itp.h: about 5 ms each, never in a release): not part of an update's
  * time. The clock updates are timed with stands still meanwhile. */

@@ -758,6 +758,9 @@ test-host: th-csdplace
 # CSD cast draw 0028C2D0 / 0028C400 / 0028CA20 / 00525760 (src/platform/dc_csddraw.c) == the translated walk 0028C0A0
 th-csddraw: ; sh tests/asm_c/test_csddraw.sh
 test-host: th-csddraw
+# GD-ROM commands (src/platform/dc_gdread.h) with a fake BIOS: failed, half, short, late, endless reads, disc change
+th-gdread: ; sh tests/gdrom/gdread_host.sh
+test-host: th-gdread
 # text lines 0034CDA0 / 0034DA10 (src/platform/dc_csddraw.c): the same quads and registers as the originals, one packet a line
 th-textline: ; sh tests/asm_c/test_textline.sh
 test-host: th-textline
