@@ -38,6 +38,7 @@ CF="-O1 -w -fno-pie -fno-strict-aliasing -ffp-contract=off -Isrc/platform"
 CXX="g++ $CF -no-pie -Wl,-Ttext-segment=0x58000000 $W"
 H=""   # the harness and the originals, compiled once; each mutant only compiles dc_meshcull.c and links
 for f in tests/asm_c/test_meshcull.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; g++ $CF -c -o $o $f; H="$H $o"; done
+gcc $CF -c -o $T/occl.o tests/asm_c/occl_stub.c; H="$H $T/occl.o"
 H="$H -x c"
 $CXX -o $T/t $H src/platform/dc_meshcull.c -lm
 $T/t
@@ -89,6 +90,8 @@ neg "orthographic projection" 's/return mc_cam.ok \&\& MC_W(D_ORTHO) != 1u;/retu
 neg "projection form" 's/if (MC_W(D_PROJ + 0x2C) != 0xBF800000u) return;/;/'
 neg "camera cache key" 's/if (d) mc_cam_build();/if (!mc_cam.key[16]) mc_cam_build();/'
 neg "projection near ignored" 's/if (pn < zn) zn = pn;/;/'
+neg "projection near for the occlusion test" 's/if (pn > zn) mc_cam_nr = pn;/;/'
+neg "near word for the occlusion test" 's/ || mc_cam_nr > OC_NEAR) return 0;/) return 0;/'
 neg "projection far ignored" 's/if (pf > zf) zf = pf;/;/'
 neg "object: type mask" 's/if (mask != 0x80000000u \&\& !((ty \& mask \& 7u) \&\& (ty \& mask \& 0x300u))) continue;/;/'
 neg "object: skinned sub-objects" 's/if (ty \& 0x200u) { if (pal) return 0; continue; }/;/'

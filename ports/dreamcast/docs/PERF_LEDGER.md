@@ -1344,3 +1344,10 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 - Only at night (the werehog's animations). Traces of 24 Dec, three updates each: 0.33 / 0.7 decodes an update of about 130 tracks = 0.62 ms (n3) / 1.26 ms (m60) by the cost model, about 1,960 instructions a track of 8 values (0x5465C0 270, 0x5469F0 395, 0x547380 1,164, 0x53FA20 130).
 - Now counted from the code: about 400 instructions a track with 8-bit codes, 510 with others. No temporary buffers, the output's lines are taken with MOVCA.L. Estimate -0.4 / -0.9 ms an update in those two traces, most of it in the updates that decode (about 1.9 -> 0.5 ms each).
 - Values bit-equal to the original's but for the sign of a zero (th-hkachunk, random blocks). Not converted: vector / matrix / quaternion leaves 0x516E00-0x519000: 0.2-0.39 ms together, mostly minimal code already, at most 0.1 ms to gain.
+
+## hw-occl (2026-12-27): mesh sets behind the course are not drawn. NOT run in the game yet, ms NOT measured
+- RAM images of c20, the C kernel and the patches of faces.py on the drawn meshes, back faces culled; hidden mesh sets / vertices with the best 8 patches: 0x06 d2 51 / 4,103 of 22,150, d6 43 / 2,587 of 22,183, d4 13 / 1,388 of 20,211, d5 3 / 24, d0 0; Dragon Road b0 10 / 412, c0 0, c1 0 (5 / 281 with 16). No set with a visible pixel was hidden.
+- The rule that picks 12 of them by looks finds 48-51, 42 and 13-16 sets in d2, d6 and d4, none in b0 and c1.
+- Upper bound (aa48e675184142b14, TA data of 0x06): 9-73 % of the vertices belong to draws without a visible pixel.
+- Value: table-c19 gives 0.08-0.17 ms a mesh and 0.33-0.69 us a vertex, so an estimated 6 / 5 / 2 ms in d2 / d6 / d4 less about 0.4 ms for the test (estimate too), nothing elsewhere.
+- Flat convex faces alone, the first idea, hide 0-20 sets in 0x06; patches may be uneven, concave and holed.

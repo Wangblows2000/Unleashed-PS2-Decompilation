@@ -8,6 +8,7 @@
  * Host tests: tests/asm_c/test_nncull.sh (every verdict, the file unreadable), tests/asm_c/test_chipdraw.sh. */
 #include <string.h>
 #include "dc_nnsphere.h"
+#include "dc_occl.h"
 
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define NS_ROOTS 40u
@@ -27,6 +28,7 @@ uint32_t dc_ns_root(uint32_t obj) {
 static void ns_purge(uint32_t from, uint32_t size) {
     for (uint32_t s = 0; s < NS_SETS; s++) for (uint32_t w = 0; w < NS_WAYS; w++) if ((dc_ns_key[s][w] >> 9 << 2) - from < size) dc_ns_key[s][w] = 0;
     for (uint32_t i = 0; i < NS_ROOTS; i++) if (ns_rkey[i] - from < size) ns_rkey[i] = 0;
+    dc_occl_purge(from, size);
 }
 static void ns_bind(uint32_t obj) {
     if (obj - 4u >= 0x01FFFFFCu || (obj & 3u)) return;
@@ -35,6 +37,7 @@ static void ns_bind(uint32_t obj) {
     uint32_t w = 0;
     while (w < NS_WAYS && (key[w] ^ obj << 7) >= 0x200u) w++;
     if (w < NS_WAYS && (!(key[w] & NS_MOVED) || dc_ns_root(obj))) return;
+    dc_occl_bind(obj);
     if (w == NS_WAYS) for (w = 0; w < NS_WAYS - 1 && key[w]; w++) {}   /* a free place, or the oldest one's */
     for (; w; w--) { key[w] = key[w - 1]; memcpy(sph[w], sph[w - 1], 16); }
 
