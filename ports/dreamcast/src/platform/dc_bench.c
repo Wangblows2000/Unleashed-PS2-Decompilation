@@ -191,6 +191,8 @@ static void add_row(const char *fmt, ...) {
     printf("BENCH| %s\n", rows[nrows]);
     nrows++;
 }
+/* A test run plays only some rows: the first one and how many (0: to the end), poked by its pad before the title (tests/input/bench/rows.pad); a console plays all */
+volatile uint32_t dc_bench_first, dc_bench_count;
 void dc_bench_tick(void) {
     static int st = ST_BOOT, k;
     static run_t run;
@@ -211,6 +213,7 @@ void dc_bench_tick(void) {
     switch (st) {
     case ST_BOOT:
         if (!run_steps(&run, bench_boot, NELEM(bench_boot), now)) return;
+        if (dc_bench_first < NSTAGE) k = (int)dc_bench_first;
         st = ST_POKE;
         return;
     case ST_POKE:
@@ -323,7 +326,7 @@ next:
     measuring = 0;
     p_btn = 0; p_lx = p_ly = 0;
     memset(&run, 0, sizeof run);
-    if (++k < NSTAGE) { st = ST_POKE; return; }
+    if (++k < NSTAGE && (!dc_bench_count || (uint32_t)k < dc_bench_first + dc_bench_count)) { st = ST_POKE; return; }
     k = 0;
     note[0] = 0;
     snprintf(pass_row, sizeof pass_row, "PASS2 running: 1 to 4 passes, errors before: %lx", (unsigned long)dc_holly_err);   /* the hang report's S is the test's */
