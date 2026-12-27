@@ -64,6 +64,7 @@ Delete this file when the batch is through.
 | 44867fb28 | node tree of an object without motion 0x518B00, 0x5189D0, 0x518750 native (hw-prep4, with the link check 85d4dc59f; read by ac11) | -0.05 to -0.15, m60 most | NOT in the c21 discs. Link check fixed by 4e3933c33 |
 | 0da8b0384 | turns 0x518650 / 0x5186D0, inverses 0x518450 / 0x518310 native (hw-prep4; read by ac11) | -0.05 all | NOT in the c21 discs. Of the VU registers only vf10 is left as the original does |
 | e39af6569 | the link check for 64-bit arguments of wrapped functions walks lines now (hw-prep4; read by ac11) | 0 | NOT in the c21 discs; run on the real rows, not in a whole link: may stop the link with a list |
+| 2fb404f49 | value handles 0x286430, 0x2862A0, 0x2865A0, 0x286560 native (hw-solver; read by a246) | -0.05 DR / EGB / TUT, -0.1 CHN | NOT in the c21 discs |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
