@@ -427,6 +427,13 @@ own capture now stays in it (PVR.md). A stage without a list reads on in the ent
 Tests: `tests/mem/fileorder_host.sh` (list of one sweep, misses of another: 35 and 62 % of the waits spared with 8 slots), `rapass_host.sh` (the reader: a busy
 re-read counts for no page, a page is filed twice at most, given up four times at most), `host_rf.c`, `deltatest.c` "list_*".
 
+**Past the end of the list (hw-coll, 2026-12-27).** The lists come from the first ~35 s of 15 stages, and a stage with a list read on in an entry
+only for listed pages: later in the stage nothing was read ahead. Now, after a re-read of the game's own and with nothing of the list left to read, the run
+goes on in the entry, 4 pages at most, only under the head (no seek) and only into a slot that costs nothing. Expected gain is small: in 42 plays (24 Dec, first 35 s)
+137 pages were asked for the first time after 5 s; the 1, 2, 4 pages after an earlier ask covered 23, 33, 39 of them, and at least 6-9 % of the guesses were right
+(pages still in RAM count as wrong there). Late in a stage: unknown, not run yet. Counters: "read ahead .. (not of the list N used M)". Test: `rapass_host.sh`.
+Stats builds print "anon: file SECTOR at ADDRESS+LENGTH page offset N" for every loaded file with whole pages, for a chunk grid cut at the pages.
+
 **Arithmetic deltas in play (hw-adstall, 2026-12-22).** The stall was the drive, not `refill_mtx` (no file re-read waited in the gap) and
 not the IRQ-off part (4-5 ms): an AD reads its file page with 2 commands (216-591 ms in Flycast, 230-370 ms projected on the
 console), and a code page-in queued behind it waits that long too. In play an AD is now made only from file bytes in VRAM; the ways

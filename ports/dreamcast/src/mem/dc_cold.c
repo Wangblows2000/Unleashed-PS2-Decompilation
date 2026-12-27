@@ -670,7 +670,7 @@ void dc_cold_frame_put(void *dst, uint32_t key) {
  * A key's identity changes only while no slot holds it and no copy of it is running (fk_busy). */
 static struct { uint32_t sa, eo; } fkey[FK_N];
 static uint8_t fk_busy[FK_N];
-static uint32_t fk_hand, fk_hits, fk_miss, fk_puts, fk_ref, fk_nah, fk_uah;   /* .. read ahead, of these asked for later */
+static uint32_t fk_hand, fk_hits, fk_miss, fk_puts, fk_ref, fk_nah, fk_uah, fk_nan, fk_uan;   /* .. read ahead, of these asked for later; the same of pages not in the stage's list */
 static uint32_t fk_find(uint32_t sa, uint32_t eo) {      /* key index or FK_N; IRQs off */
     uint32_t k = 0;
     while (k < FK_N && !(fkey[k].sa == sa && fkey[k].eo == eo)) k++;
@@ -696,7 +696,7 @@ int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst, int game) {
         if (k < FK_N) {
             const int ah = fk_ah[k] && l2_of[FK_BASE + k];
             fk_pl[k] = fk_pl[k] || (l2_of[FK_BASE + k] && !ah) ? 2 : 1;   /* read ahead: this is the first ask, as if from the disc */
-            fk_ah[k] = 0; fk_uah += (uint32_t)ah;
+            fk_ah[k] = 0; fk_uah += (uint32_t)ah; fk_uan += ah && !fk_ls[k];
         }
         while (a < fk_npl && !(fk_ask[a].sa == sa && fk_ask[a].eo == eo)) a++;
         if (a == fk_npl && a < FK_MANY) { fk_ask[a].sa = sa; fk_ask[a].eo = eo; fk_npl++; }
@@ -734,7 +734,7 @@ int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
     irq_restore(old);
     const int ok = l2_file(FK_BASE + k, src);
     old = irq_disable(); fk_busy[k]--; if (!ok) fk_ah[k] = 0; irq_restore(old);
-    fk_nah += (uint32_t)ok;
+    fk_nah += (uint32_t)ok; fk_nan += ok && !fk_ls[k];
     return ok;
 }
 /* does a slot hold the file page (1), so that its return needs no disc? in: 1 = an ANON frame holds its bytes now, 0 = none
@@ -1621,7 +1621,7 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each, +%lu parts) victims %lu (%lu us each, refused %lu, over spare copies %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, moved %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu, read ahead %lu used %lu | sum bad l2 %lu disc %lu\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each, +%lu parts) victims %lu (%lu us each, refused %lu, over spare copies %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, moved %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu, read ahead %lu used %lu (not of the list %lu used %lu) | sum bad l2 %lu disc %lu\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_parts, (unsigned long)l2_victims,
@@ -1629,7 +1629,7 @@ static void *rate_reporter(void *a) {
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
                    (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_span, (unsigned long)l2_floor_hits, (unsigned long)l2_moved,
                    (unsigned long)(l2_keep >> 10), (unsigned long)(l2_keep_max >> 10), (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",
-                   (unsigned long)fk_hits, (unsigned long)fk_miss, (unsigned long)fk_puts, (unsigned long)fk_ref, (unsigned long)fk_nah, (unsigned long)fk_uah, (unsigned long)l2_bad_r, (unsigned long)pg_bad);
+                   (unsigned long)fk_hits, (unsigned long)fk_miss, (unsigned long)fk_puts, (unsigned long)fk_ref, (unsigned long)fk_nah, (unsigned long)fk_uah, (unsigned long)fk_nan, (unsigned long)fk_uan, (unsigned long)l2_bad_r, (unsigned long)pg_bad);
             l2_nv_min = l2_nv_max = l2_nv; l2_keep_max = l2_keep;
             last = n;
         }

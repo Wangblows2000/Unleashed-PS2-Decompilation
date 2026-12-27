@@ -1395,6 +1395,14 @@ after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against
 - "changed pages back from VRAM N" at the end of the "anon: rate" line. Tests: `deltatest.c` play_own (4 cases), `l2file_host.c` (filed again).
 - The "slow:" line names the time of the disc page-ins of the overlays, a line "OVL: pi PAGE ADDRESS disc" each of them (`overlays.py hot` reads it).
 
+### 19.28 "In use" goes by game updates, not only by the wall clock (2026-12-27, hw-coll)
+In play a file page seen in the last second (FWARM_MS) is no victim as long as another page can go, a refused re-read one for 10 s (FCOLD_MS).
+By the wall clock a page used once in every update is "unseen for a second" as soon as an update takes one: it left, came back from the disc
+(188-198 ms) and kept the next update long. `use64()`, the clock of `fseen`, takes at most 5 units (335 ms) for one update in play: 1 s is at
+least two whole updates, 10 s about 30. Below 335 ms an update nothing changes. 6 bytes of state, one call per flip.
+Test: tests/mem/filedrop_host.sh, 34 pages in use in 32 frames, updates of 2 s: 29 file pages dropped and 16 disc reads before, 0 and 0 now.
+That the console enters this loop late in a stage is a hypothesis; no run or console number yet.
+
 ### 20.12 Code pages come in by 4 KiB parts (2026-12-25, hw-preplay)
 **Why.** A copy of a 64 KiB code page out of VRAM costs 2.06 ms: 2,048 bursts of 0.61 us (1.25 ms), the checksum, the write-back. Of the bursts only fewer bytes save
 time. The pages that go round the 6 free frames run very little of themselves before they leave again: replay of the block logs (tests/mem/coldreplay.py's

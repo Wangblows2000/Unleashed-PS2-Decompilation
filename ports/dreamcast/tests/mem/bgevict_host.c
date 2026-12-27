@@ -52,7 +52,7 @@ static int kept_frame(void) { return 0; }
 static int play_raw(void) { return 1; }
 static uint32_t zr_reclaim(void) { squeezed++; return 0x100000u; }
 static uint32_t zr_reclaim_(unsigned *v, uint32_t *h) { *v = picks++ % ZN; *h = 1; fref[*v] = 0; return 0; }
-static uint16_t now64(void) { return 0; }
+static uint16_t use64(void) { return 0; }
 static uint32_t now_ms(void) { return clk; }
 static uint64_t timer_ns_gettime64(void) { return 0; }
 static uint32_t dc_zr_free_blocks(void) { return 0; }
