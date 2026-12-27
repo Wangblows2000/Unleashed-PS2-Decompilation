@@ -1366,3 +1366,8 @@ one a call; 142 calls ended at the depth test (Q = 1, depth ~1: a sample of the 
 - quad_run takes such a quad when Q = 1 lies inside the fit's known range (or the state takes no samples): the sample changes nothing there. Outside it, the general way as before.
 - The tag comparison ignores EOP, so a packet's last quad stays in the run.
 Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the general way, controls fail as they must. Estimate ~-1 ms at x 1493-1889 of 0x06, ~0 at its start; NOT measured.
+
+## hw-uvpf (2026-12-27): uv16 fetches ahead. ms NOT measured
+- Start of Adabat night (0x4E, c21c, cache model): scenes near the vertex buffer's end; uv16 reads about 8,000 vertices an update, a cache line each, and waits 0.50-0.54 of its 1.3 ms for them. Now the first round prefetches two vertices ahead, as strip_look does.
+  Estimate: at most -0.5 ms an update there; nothing in scenes that need no 16-bit coordinates (0x4E from 9 s on, 0x06). Output cannot change (a hint only).
+- tz_pass (4.4 ms raw in that trace) is not the present code: that disc is older than 8c2939aa5, which leaves far and near strips unread. To be counted again on the next disc.

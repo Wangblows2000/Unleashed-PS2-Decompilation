@@ -4876,6 +4876,7 @@ static __attribute__((noinline)) uint32_t uv16(int l, uint32_t i, uint32_t e, ui
         for (uint32_t j = i + 1; j < e; j++) {
             uint32_t *const p = b && (j & (TA_CHUNK - 1)) ? (uint32_t *)(uintptr_t)(b + 8) : ta_at(l, j);
             b = p;
+            if (!put) __builtin_prefetch(p + 16);           /* (a line a vertex; the second round finds them in the cache) */
             if (p[0] >> 29 != 7) break;
             if (put) p[4] = ((p[4] + 0x8000u) & 0xFFFF0000u) | (p[5] + 0x8000u) >> 16;
             else if ((p[4] & 0x7FFFFFFFu) > mu || (p[5] & 0x7FFFFFFFu) > mv) return h[0];
