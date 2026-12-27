@@ -361,7 +361,7 @@ def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
             owner_of[h] = key[0]
             for e, o, ln, _ in occ[h]: plan.setdefault(e, {})[o] = (ln, h)
         for e in key[1:]: n_reads[e] = n_reads.get(e, 0) + 1
-    hdr = 8 + 8 * (n + 1); pos = (hdr + 2047) & ~2047
+    pos = data_start(n); full = {}
     table = [None] * n; where = {}; tot = {'raw': 0, 'dcz2': 0, 'nseg_max': 0, 'hdr_max': 0, 'shared': 0, 'skip': 0}
     keys = {}
     cov = {}
@@ -387,7 +387,7 @@ def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
             tot['raw'] += rawlen
             if segs is None:
                 f.write(data); f.write(b'\0' * (-len(data) % 2048))
-                table[i] = (pos, len(data)); pos += len(data) + (-len(data) % 2048); continue
+                table[i] = (pos, len(data)); full[table[i]] = rawlen; pos += len(data) + (-len(data) % 2048); continue
             pl = plan.get(i, {}); nseg = len(segs); hb = 16 + 16 * nseg
             inline, owned_streams, rows = [], [], []
             cur = pos + hb
@@ -413,16 +413,14 @@ def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
             head = TAG2 + struct.pack('<III', rawlen, nseg, hb) + b''.join(struct.pack('<IIII', *r) for r in rows)
             data = head + b''.join(inline) + b''.join(owned_streams)
             f.write(data); f.write(b'\0' * (-len(data) % 2048))
-            table[i] = (pos, len(data)); pos += len(data) + (-len(data) % 2048)
+            table[i] = (pos, len(data)); full[table[i]] = rawlen; pos += len(data) + (-len(data) % 2048)
             assert all(r[1] <= CHUNK for r in rows if r[2] != SKIP_SRC)
             tot['dcz2'] += 1; tot['nseg_max'] = max(tot['nseg_max'], nseg); tot['hdr_max'] = max(tot['hdr_max'], hb)
             tot['shared'] += sum(len(z) for z in owned_streams)
         for i, b in dup_of.items(): table[i] = table[b]
         for i, b in alias.items(): table[i] = table[b]
         assert all(t is not None for t in table)
-        f.seek(0); f.write(b'AFS\0' + struct.pack('<I', n))
-        for o, sz in table: f.write(struct.pack('<II', o, sz))
-        f.write(struct.pack('<II', 0, 0))
+        write_table(f, table, full)
     os.replace(out + '.tmp', out)
     v = sorted(n_reads.get(i, 0) for i in first.values())
     print(f'{out}: {n} ids, {len(first)} stored, {len(alias)} language-aliased, {len(dup_of)} duplicate-aliased, '
@@ -431,6 +429,20 @@ def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
           f'segments ({tot["hdr_max"]} header bytes); extra reads per entry median {v[len(v)//2]}, p90 {v[int(len(v)*.9)]}, '
           f'p99 {v[int(len(v)*.99)]}, max {v[-1]}; {tot["skip"]/1e6:.1f} MB in skip segments')
     return cov, keys
+
+def data_start(n):
+    """first byte behind the table (n entries + the directory entry) and the size list, each from a sector on"""
+    return (8 + 8 * (n + 1) + 2047 & ~2047) + (8 + 4 * n + 2047 & ~2047)
+
+def write_table(f, table, full):
+    """AFS table, then from the next sector on the size list: 'USZ1', entry count, inflated bytes / 32 of every entry (0 = not a
+    multiple of 32, or too large: the port then waits for the entry's own header). cri_adxf_dc.c load_partition keeps it resident:
+    the game asks for a file's size in the update that opens it, and the disc need not answer."""
+    n = len(table); u = [full[t] // 32 if not full[t] % 32 and full[t] < 1 << 25 else 0 for t in table]
+    assert all(not o % 2048 and o >> 31 == 0 and s < 1 << 24 for o, s in table), 'AFS: a value does not fit the port\'s packed table'
+    f.seek(0); f.write(b'AFS\0' + struct.pack('<I', n) + b''.join(struct.pack('<II', *t) for t in table) + struct.pack('<II', 0, 0))
+    f.write(b'\0' * (-f.tell() % 2048) + b'USZ1' + struct.pack('<%dI' % (n + 1), n, *u))
+    print(f'size list: {sum(x > 0 for x in u)} of {n} entries')
 
 def load_plugins(a):
     """--plugin FILE.py ... in order: each module's CONVERTERS updates (and may chain) the ones loaded before it."""
@@ -452,6 +464,7 @@ def conv_tags(a):
     flags = ('leaf-share %s' % a[a.index('--leaf-share') + 1] if '--leaf-share' in a else '') + (' dedupe' if '--dedupe' in a else '')
     flags += ' order ' + hashlib.sha1(open(os.path.join(a[0], ORDER), 'rb').read()).hexdigest()[:12]
     flags += ' grid ' + hashlib.sha1(open(os.path.join(a[0], GRID), 'rb').read()).hexdigest()[:12]
+    flags += ' USZ1'                                      # the size list (write_table)
     return ['%s\t%s' % kv for kv in sorted((k, v[0]) for k, v in CONVERTERS.items())] + \
            ['encoder\t' + ENC_TAG.decode(), 'flags\t' + flags]
 
@@ -505,7 +518,7 @@ def main(a):
         write_packs(out, keys)
         write_tags(a)
         return
-    hdr = 8 + 8 * (n + 1); pos = (hdr + 2047) & ~2047
+    pos = data_start(n); full = {}
     table = [None] * n
     grid = page_grid(assets, alias)
     todo = [(int(r['afs_index']), os.path.join(ex, 'raw', r['raw_file']), texdir, cache, grid.get(int(r['afs_index']), 0))
@@ -527,13 +540,11 @@ def main(a):
                 table[i] = seen[digest]; tot['dup'] += 1; tot['dup_bytes'] += len(data) if isinstance(data, bytes) else 0; continue
             if not isinstance(data, bytes): data = dcz2_inline(pos, rawlen, data)   # entry with skip ranges
             f.write(data); f.write(b'\0' * (-len(data) % 2048))
-            table[i] = (pos, len(data)); seen[digest] = table[i]
+            table[i] = (pos, len(data)); seen[digest] = table[i]; full[table[i]] = rawlen
             pos += len(data) + (-len(data) % 2048)
         for i, b in alias.items(): table[i] = table[b]
         assert all(t is not None for t in table)
-        f.seek(0); f.write(b'AFS\0' + struct.pack('<I', n))
-        for o, s in table: f.write(struct.pack('<II', o, s))
-        f.write(struct.pack('<II', 0, 0))
+        write_table(f, table, full)
     os.replace(out + '.tmp', out)
     write_coverage(assets, cov)
     write_packs(out, keys)

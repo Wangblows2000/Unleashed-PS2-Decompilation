@@ -1439,3 +1439,14 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   and three that no log names.
 - Expected, not measured: two frames less pinned in a play, two reads less at each play start and restart, none in play for a80b1877. A play that does fall back, or runs a program not listed, pays one page read.
 - The programs come from 93 serials (c20 to c23 and the draw distance runs before them), which do not reach all 45 stages.
+
+## hw-afssize (2026-12-27): the size of a file is known at its open. NOT run in the game, ms NOT measured
+- The game opens a file, asks its size and allocates in the same update. The size stood only in the entry's header on the disc (stored sizes are packed sizes), so the size query, or the read, waited for the
+  drive on the game's thread. In play that hits every area start: with the pictures of six c23 starts 170-230 ms where two files open (0x07, 0x18), 0-117 ms in the others (upper bounds).
+- ONEPS2.AFS now carries a list of all inflated sizes behind its table (10 sectors for 4,783 entries; the data moves back by as much). It is read once with the table, at boot (one read of 20 KiB, no seek), and lies in
+  bits of the resident table that were free: no RAM. Over all 4,783 entries of the c20 disc: largest start sector 100,766 (17 of 20 bits), largest stored size 2,236,765 B (22 of 24), largest inflated 3,322,304 B (22 of 25,
+  every one a multiple of 32). The reader and the builder refuse an archive that does not fit.
+- `ADXF_ReadNw` of the game no longer waits for the header either: the job does, on the worker. The game polls the status in any case and ignores ReadNw's result.
+- Checked on the host: for all 4,783 entries of the c20 disc the listed size equals the header's (the real first sectors behind a rebuilt table). tests/gdrom/adxf_async_host.sh runs the Dreamcast half on threads:
+  stored entries, unlisted sizes, an archive without the list, pieces, Close and Stop at any point, a first read that fails (game and music), eight files at once; six controls.
+- The time until the data is there does not change: only the game's thread goes on meanwhile. .text +946 B.
