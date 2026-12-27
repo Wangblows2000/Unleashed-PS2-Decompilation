@@ -3825,7 +3825,11 @@ int gs_pvr_vu_mark(dc_vu1_mark_t *const m, const uint32_t a) {
 }
 int gs_pvr_vu_two(dc_vu1_out_t *const o, const dc_vu1_mark_t *const m, dc_vu1_ta_t *const k, const uint32_t a, const uint32_t n) {
     const int l = cur.list, f = m->l;
-    if (a < cur.avmin || lserial[l] != cur.serial || m->draw != draw_ctr || ta_free_chunks() * TA_CHUNK < 2 * (n + TA_CHUNK)) return 0;   /* (draw_ctr: a segment opened or resumed) */
+    if (a < cur.avmin || lserial[l] != cur.serial || m->draw != draw_ctr) return 0;   /* (draw_ctr: a segment opened or resumed) */
+    {   /* the new chunks that both take at most, and one: with skin_two's room (2 n + 3 chunks before the headers came) always there */
+        const uint32_t q = ta_room(l), p = ta_room(f), x = f == l ? 2 * n + 1 : n, y = f == l ? 0 : n;
+        if (ta_free_chunks() < (x > q ? (x - q + TA_CHUNK - 1) / TA_CHUNK : 0) + (y > p ? (y - p + TA_CHUNK - 1) / TA_CHUNK : 0) + 1) return 0;
+    }
     o->l = f; o->s = m->cnt; o->n = 0;
     if (f != l) {
         if (lserial[f] != m->serial || ta_cnt[f] != m->cnt) return 0;

@@ -1551,7 +1551,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
  * layer's vertex alpha is 1 (else not taken), so this differs only where the first layer itself is blended by its texels' alpha (the game's are opaque), behind translucent texels of a
  * nearer batch.  It reads every constant from memory for each batch */
 NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32_t nb, const uint32_t set, const dc_nm1_ev_t *r) {
-    enum { MOST = 184 };                                          /* entries of a layer in one go: with the other one's and what stays unused 8 chunks (SLICE_V's reason) */
+    enum { MOST = 304 };                                          /* entries of a layer in one go: with the other one's, two headers and what gs_pvr_vu_two asks for 8 chunks (SLICE_V's reason) */
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
     const uint32_t pc = v->tpc & 0x7FF, cont = SKIN_CONT(fam), env = fam & DC_STRIP_ENV;
     if ((pc != 2) & (pc != cont)) { ST(dc_strip_stats.r_state++); return 0; }
@@ -1576,7 +1576,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         if (nv + (ns[i] >> 26) > MOST) { nb = i; again = 1; break; }
         nv += ns[i] >> 26;
     }
-    const uint32_t room = 2 * nv + 5 * TA_CHUNK, ro[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
+    const uint32_t room = 2 * nv + 3 * TA_CHUNK, ro[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
     dc_vu1_ta_t k1;
     dc_vu1_mark_t mk;
