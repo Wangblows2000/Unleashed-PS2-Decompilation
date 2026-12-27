@@ -90,7 +90,7 @@ def main():
         if bad: print(e); return 1
         M = [('k = kb | (((', 'k = (kb & ~4u) | ((('), ('cont) << 18;', 'cont) * 0;'), ('(e->te ^ t2)', '0'), ('(e->al ^ a0)', '0'), ('a1 = ah;', 'a1 = 0;'), ('((uint32_t)g->clamp & 15) | ', ''),
              ('((uint32_t)gs.c[1].alpha & 0x30) << 12', '0'), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('((uint32_t)(zb >> 32) & 1) << 20', '0'), ('geo.ok = 0; gs_pvr_hot.kl = NULL;', 'geo.ok = 0;'), ('    h[1] = e->h1;\n', ''),
-             ('(0xF | 0x1Cu << 11)', '0xF'), ('(0xF | 0x1Cu << 11)', '(0x1Cu << 11)'), ('(k ^ ord_bits()) & 0x70)', '0)'), (' | (geo.chg != 0)', ''), ('geo.chg |= ch', 'geo.chg = ch'), (' | (c ^ geo.c)', ''),
+             ('(0xF | 0x1EFu << 7)', '0xF'), ('(0xF | 0x1EFu << 7)', '(0x1EFu << 7)'), ('(0xF | 0x1EFu << 7)', '(0xF | 0x1CFu << 7)'), ('(0xF | 0x1EFu << 7)', '(0xF | 0x1E0u << 7)'), ('(k ^ ord_bits()) & 0x70)', '0)'), (' | (geo.chg != 0)', ''), ('geo.chg |= ch & D_GEO', 'geo.chg = ch & D_GEO'), (' | (c ^ geo.c)', ''),
              ('& 0x21) != (1u', '& 0x20) != (0u'), (' | ((te & 15) == 1)', ''), (' | ((te & 0x70000) == 0x10000)', ''), (' | (cur.gk >> 19 & 1)', ''), ('if (ch & (D_LOOK | D_ZB)) { state_key(V, kb); return; }', ''), ('cur.gk ^= x << 20;', ''), ('((uint32_t)geo.zb ^ (uint32_t)zb)', '0'), ('if (__builtin_expect(!was, 0)) state_first();', ''),
              ('if (__builtin_expect(e->l >> 8 & 1, 0)) fk_alut();', ''), (' | gs_pvr_hot.odd', ''), ('(uint32_t)cur.stq << cur.ztest', '(uint32_t)cur.stq'),
              ('    if (__builtin_expect(cur.late, 0)) late_off();\n', ''),
