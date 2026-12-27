@@ -1,0 +1,84 @@
+Console traps Flycast lets pass, reported on stderr: MISALIGN (2, 4, 8 byte access off its boundary, before the address lookup, constant addresses at
+compile time) and FPMODE (rts with FPSCR.PR, SZ or FR set); once a code address, again at 1,000 and 1,000,000. On the sources of flycast-keep2
+(branch fast-draw + state + keep). Used by tools/input/traps.py.
+--- a/core/rec-x64/rec_x64.cpp
++++ b/core/rec-x64/rec_x64.cpp
+@@ -115,6 +115,24 @@
+ constexpr u32 STACK_ALIGN = 8;
+ #endif
+ 
++static u32 DYNACALL trapNote(u32 addr, u32 pc, u32 what)
++{
++	static struct { u32 pc, what, n; } t[4096];
++	for (u32 h = pc * 2654435761u >> 20, k = 0; k < 4096; k++, h = (h + 1) & 4095)
++	{
++		if (t[h].n && (t[h].pc != pc || t[h].what != what)) continue;
++		t[h].pc = pc; t[h].what = what;
++		if (!t[h].n++ || t[h].n == 1000 || t[h].n == 1000000)
++		{
++			if (what & 0x1000) fprintf(stderr, "FPMODE pc %08x fpscr %08x pr %08x n %u\n", pc, addr, Sh4cntx.pr, t[h].n);
++			else fprintf(stderr, "MISALIGN pc %08x addr %08x size %u %s pr %08x n %u\n", pc, addr, what & 0xFF, what >> 8 ? "store" : "load", Sh4cntx.pr, t[h].n);
++			fflush(stderr);
++		}
++		break;
++	}
++	return addr;
++}
++
+ class BlockCompiler : public BaseXbyakRec<BlockCompiler, true>
+ {
+ public:
+@@ -512,6 +530,19 @@
+ 			mov(rdx, (size_t)&sh4ctx.jdyn);
+ 			mov(edx, dword[rdx]);
+ 			mov(dword[rax], edx);
++			if (block->BlockType == BET_DynamicRet)
++			{
++				Xbyak::Label usual;
++				mov(rdx, (size_t)&sh4ctx.fpscr.full);
++				mov(edx, dword[rdx]);
++				test(edx, 0x380000);
++				jz(usual, T_NEAR);
++				mov(call_regs[0], edx);
++				mov(call_regs[1], block->vaddr + block->sh4_code_size - 4);
++				mov(call_regs[2], 0x1000);
++				GenCall(trapNote);
++				L(usual);
++			}
+ 			break;
+ 
+ 		case BET_DynamicIntr:
+@@ -812,6 +843,17 @@
+ private:
+ 	void genMmuLookup(const RuntimeBlockInfo* block, const shil_opcode& op, u32 write)
+ 	{
++		if (op.size > 1)
++		{
++			Xbyak::Label aligned;
++			test(call_regs[0], op.size - 1);
++			jz(aligned, T_NEAR);
++			mov(call_regs[1], block->vaddr + op.guest_offs - (op.delay_slot ? 2 : 0));
++			mov(call_regs[2], op.size | write << 8);
++			GenCall(trapNote);
++			mov(call_regs[0], eax);
++			L(aligned);
++		}
+ 		if (mmu_enabled())
+ 		{
+ #ifdef FAST_MMU
+@@ -849,6 +891,7 @@
+ 	{
+ 		if (!op.rs1.is_imm())
+ 			return false;
++		if (op.size > 1 && (op.rs1._imm & (op.size - 1))) trapNote(op.rs1._imm, block->vaddr + op.guest_offs, op.size | 0 << 8);
+ 		void *ptr;
+ 		bool isram;
+ 		u32 addr;
+@@ -972,6 +1015,7 @@
+ 	{
+ 		if (!op.rs1.is_imm())
+ 			return false;
++		if (op.size > 1 && (op.rs1._imm & (op.size - 1))) trapNote(op.rs1._imm, block->vaddr + op.guest_offs, op.size | 1 << 8);
+ 		void *ptr;
+ 		bool isram;
+ 		u32 addr;
