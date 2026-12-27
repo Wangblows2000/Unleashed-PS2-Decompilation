@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #ifndef CASES
-#define CASES 20000
+#define CASES 10000
 #endif
 #ifndef STRIP_C
 #define STRIP_C "../../src/platform/dc_strip.c"

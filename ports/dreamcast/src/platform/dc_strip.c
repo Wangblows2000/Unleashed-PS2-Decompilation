@@ -1129,8 +1129,9 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
         const uint32_t o = q.o;
         if (t < te) {
             const uint32_t z = t->z;
+            if ((uint32_t)(o == 1) & (uint32_t)(L.d == NULL)) { plain_open(&L); continue; }        /* the first one to draw: it goes with the ones behind it */
             ns = t->ns; n = ns >> 26;
-            cut = (uint32_t)(o == 1) & (uint32_t)(L.d != NULL) & (uint32_t)((uint8_t)z >= L.am);
+            cut = (uint32_t)(o == 1) & (uint32_t)((uint8_t)z >= L.am);
             if (cut) {                                            /* across the chunk's end: m entries, the rest in the next one */
                 m = (uint32_t)(dend - q.e) >> 3;
                 if (m) { *q.c++ = ((ns & ((1u << m) - 1u)) | 1u << m) >> 1; q.e = dend; L.nd--; }
