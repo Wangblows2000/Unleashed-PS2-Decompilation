@@ -4,7 +4,7 @@
 
 - **c21 discs** (Deck, hw-ui2, started 11:16): hw-c21 571b2431a. The rows marked "NOT in the c21 discs" came later.
 - **Second link c21b** (scripts-1224/c21/c21b_go.sh, after the c21 gates): those rows plus the late-stage fix. Still to come:
-  1. hw-irqsafe (printf in a handler can hang the console): NOT e66bee94d, it resets in a loop at boot (weak __real_puts is address 0, a666d228725675362); wait for the corrected commit.
+  1. hw-twice 5f0757903 (three faults of the kind "changes between look and use" in dc_vmem.c, dc_disc.c, dc_dma.c): needs a28a969d9769d3419's reading.
   2. Late-stage fixes: hw-late 7eadc800f + 4835c0c5f (compiled, not run: wait for the author) and hw-coll 6d3eba51c, 73a3559bb, 970c59547 (read by a28a969d9769d3419; wait for one clean run; NOT 1ea44d565, unread), then a new cold order from late-play logs.
   3. hw-repack cb1a55756 (mixed code frames; read by a666d228725675362): goes with 2, not before.
   4. hw-kos21 a56b91159 (stage file streams cut at their RAM pages: fewer sectors a re-read page): needs a246e3b152b244188's reading; the next build then redoes the AFS stage.
