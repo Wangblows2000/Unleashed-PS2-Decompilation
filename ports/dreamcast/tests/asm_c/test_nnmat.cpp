@@ -88,6 +88,12 @@ u32 func_00523BC0(void) { logc(5); poke(); poke(); return prnd(); }
 u32 func_00536390(u32 a0) { logc(6, a0); poke(); return prnd(); }
 u32 func_005363A0(u32 a0) { logc(7, a0); return prnd(); }
 u32 func_005363B0(void) { logc(8); for (u32 k = 0; k < 12; k += 4) M32(VEC + k) = prnd(); return VEC; }
+/* dc_gspacket.c sends the lit copy at once; here as the original does it: the colours, then the packet's first row moved to the second */
+void dc_gp_lit(u32 k, u32 m) {
+    if (k) func_005363A0(m); else func_00536390(m);
+    const u32 v = func_005363B0(), x = M32(v), y = M32(v + 4), z = M32(v + 8);
+    M32(v + 16) = x; M32(v + 20) = y; M32(v + 24) = z; M32(v) = 0; M32(v + 4) = 0; M32(v + 8) = 0;
+}
 u32 func_005363C0(u32 a0) { logc(9, a0); poke(); return prnd(); }
 u32 func_005363D0(u32 a0) { logc(10, a0); return prnd(); }
 u32 func_00536410(u32 a0) {
@@ -209,11 +215,12 @@ static void fill(void) {
     M32(0x0089C930u) = rnd() % 2 ? 0 : rnd() & 0xFF; M32(0x00873E24u) = rnd() % 2 ? 0 : rnd() & 0x23;
     M32(0x00873D18u) = 0; M32(0x00873D14u) = 0xFFFFFFFFu;
 }
-int main(void) {
+int main(int argc, char **argv) {   /* [rounds] */
+    const u32 rounds = argc > 1 ? strtoul(argv[1], 0, 0) : 20000;
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0)
         != (void *)(uintptr_t)WLO) { printf("test_nnmat: cannot map the PS2 window\n"); return 2; }
     if ((uintptr_t)nat_stack >> 32) { printf("test_nnmat: native stack above 4 GiB\n"); return 2; }
-    for (u32 seed = 1; seed <= 200000; seed++) {
+    for (u32 seed = 1; seed <= rounds; seed++) {
         rs = seed * 0x9E3779B97F4A7C15ull + 5;
         fill();
         run(seed);

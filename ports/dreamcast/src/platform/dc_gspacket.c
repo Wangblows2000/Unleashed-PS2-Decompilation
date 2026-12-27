@@ -164,7 +164,8 @@ static __attribute__((noinline)) uint32_t gp_const(uint32_t g, uint32_t c, uint3
  * The data pointer stays, the tag count goes on. Every chain of these builders goes to VIF1 with TTE (0x5376A0). ---- */
 #ifndef GP_NO_REC   /* (host tests: the packets in full) */
 #define GP_RECS 4
-static struct { uint32_t ok; uint8_t at[0x50]; uint32_t v[GP_REGS][2]; } gp_gs __attribute__((aligned(32))) = { 0, GP_REG_AT, { { 0 } } };   /* at: 1 + place of a register that is kept */
+dc_gp_gs_t dc_gp_gs __attribute__((aligned(32))) = { 0, { { 0 } }, GP_REG_AT };
+#define gp_gs dc_gp_gs
 GP_INLINE void gp_gs_off(void) { gp_gs.ok = 0; }
 /* the n registers at p {value, register, -}: 1: done, nothing is left to send; 0: the caller sends them all */
 static __attribute__((noinline)) uint32_t gp_regs(uint32_t g, uint32_t p, uint32_t n) {
@@ -216,6 +217,38 @@ static __attribute__((noinline)) uint32_t gp_regs(uint32_t g, uint32_t p, uint32
     __builtin_prefetch((const void *)(uintptr_t)(t + 32));
     return 1;
 }
+/* one new value: its record, as gp_regs writes it */
+__attribute__((noinline)) void dc_gp_new(uint32_t what, uint32_t lo, uint32_t hi) {
+    const uint32_t c = gp_chan(GP_CTX), t = GP_W(c + 0x24), k = what >> 8, r = what & 0xFF;
+    __builtin_prefetch((const void *)(uintptr_t)(t + 32));
+    gp_gs.ok |= 1u << k; gp_gs.v[k][0] = lo; gp_gs.v[k][1] = hi;
+    GP_W(t + 4) = lo; GP_W(t + 8) = GP_W(c + 0x48);
+    if (hi <= 0xFF) { GP_W(t) = 0x30000000u; GP_W(t + 0xC) = 0x08000000u | hi << 16 | r; }
+    else { GP_W(t) = 0x30000000u | r << 8 | hi >> 24; GP_W(t + 0xC) = 0x09000000u | (hi & 0xFFFFFFu); }
+    gp_seen(t, 16);
+    GP_W(c + 0x24) = t + 16; GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1; GP_W(c + 0x48) = 0;
+}
+__attribute__((noinline)) void dc_gp_begin(void) {
+    const uint32_t g = GP_CTX, c = gp_chan(g), t = GP_W(c + 0x24), v = GP_W(c + 0x48);
+    gp_known(t);
+    if (__builtin_expect(GP_W(0x0089EE10u) | GP_W(0x0089EF08u), 0)) gp_gs_off();            /* as in gp_regs */
+    GP_W(c + 0x30) = GP_W(c + 0x2C); GP_W(c + 0x44) = 1; GP_W(g + 0x10) = 0;
+    if (__builtin_expect(v != 0 && v != 0x11000000u, 0)) {                                  /* a waiting code that does something: now, once */
+        GP_W(t) = 0x30000000u; GP_W(t + 4) = 0; GP_W(t + 8) = v; GP_W(t + 0xC) = 0;
+        gp_seen(t, 16);
+        GP_W(c + 0x24) = t + 16; GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1; GP_W(c + 0x48) = 0;
+    }
+}
+#ifndef DC_NOSTATS
+void dc_gp_end(void) {
+    const uint32_t c = gp_chan(GP_CTX), t = GP_W(c + 0x24);
+    uint32_t x = 0;
+    for (uint32_t i = 0; i < GP_REGS; i++) if (gp_gs.ok >> i & 1) x = GP_SUM(x, gp_gs.v[i][0], gp_gs.v[i][1]);
+    GP_W(t) = 0x30000000u; GP_W(t + 4) = x; GP_W(t + 8) = GP_W(c + 0x48); GP_W(t + 0xC) = 0x0A000000u | gp_gs.ok;
+    gp_seen(t, 16);
+    GP_W(c + 0x24) = t + 16; GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1; GP_W(c + 0x48) = 0;
+}
+#endif
 #else
 GP_INLINE void gp_gs_off(void) { }
 #endif
@@ -333,6 +366,16 @@ uint32_t __wrap_func_00536960(uint32_t adr, uint32_t s, uint32_t n) { return gp_
 uint32_t __wrap_func_00536B00(uint32_t m) { return gp_unpack(GP_CTX, 0x1FC, m, 4); }
 uint32_t __wrap_func_00536390(uint32_t s) { return gp_unpack(GP_CTX, 0x1F0, s, 4); }
 uint32_t __wrap_func_005363A0(uint32_t s) { return gp_unpack(GP_CTX, 0x1F4, s, 4); }
+/* func_00536390 / 0x5363A0 and what 0x52AF30 then does to the packet at func_005363B0: sent as it is meant.  (With a constant that is left out there is no packet: that
+ * pointer is an older one's, and what VU1 has is not what the game sent.) */
+void dc_gp_lit(uint32_t layer, uint32_t m) {
+    static uint32_t q[16] __attribute__((aligned(32)));
+    m &= ~15u;
+    q[0] = q[1] = q[2] = 0; q[3] = GP_W(m + 12);
+    for (uint32_t i = 0; i < 3; i++) q[4 + i] = GP_W(m + 4 * i);
+    for (uint32_t i = 7; i < 16; i++) q[i] = GP_W(m + 4 * i);
+    gp_unpack(GP_CTX, 0x1F0 + 4 * layer, (uint32_t)(uintptr_t)q, 4);
+}
 uint32_t __wrap_func_00536410(uint32_t s) { return gp_unpack(GP_CTX, 0x1F8, s, 2); }
 uint32_t __wrap_func_00536420(uint32_t i) {   /* the Z write state's constant into the row at 0x76BA10 */
     GP_W(0x0076BA18u) = GP_W(0x0076BA30u + 4 * (i & 0xFF));
