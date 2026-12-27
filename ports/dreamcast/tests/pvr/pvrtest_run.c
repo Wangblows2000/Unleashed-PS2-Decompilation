@@ -55,16 +55,17 @@ void __wrap_ta_scene(pvr_ptr_t r, uint32_t w, uint32_t h, uint32_t st, ta_seg_t 
 uint32_t __wrap_ta_send_list(int l, const ta_seg_t *s, int n, int o) { sent("list", l, s, n); return __real_ta_send_list(l, s, n, o); }
 
 /* ---- every second frame: some of the runs go back to the calls they stand for */
-static uint32_t mix, took, left_, copen, ccull, cclip, ctab, cavm, cgone, corth, cflat, cread, cend, clate;
+static uint32_t mix, took, left_, copen, ccull, cclip, ctab, cavm, cgone, corth, cflat, cread, cend, clate, cstep;
 #ifdef DC_STRIP_S_H
 int __real_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need); void __real_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s);
+static int rmin = 1 << 28;
 int __wrap_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need) {
     if (mix && rs2 >> 30 == 0) return 0;                                             /* (rs2: one draw a mesh, so that two builds that ask another number of times choose the same) */
-    const int r = __real_gs_pvr_vu_run(prim, s, need); if (r) took++; else left_++; return r;
+    const int r = __real_gs_pvr_vu_run(prim, s, need); if (r) { took++; if (r < rmin) rmin = r; } else { left_++; } return r;
 }
 void __wrap_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) {
     __real_gs_pvr_vu_run_open(k, s);
-    copen++; ccull += s->r->cull != PVR_CULLING_SMALL; cclip += cur.clip_en; ctab += s->at != NULL; cavm += s->av != 0; cgone += strm >= 0; corth += s->r->orth; cflat += !cur.textured; cread += cur.reads != 0; cend += strm_done != 0; clate += cur.late != 0;
+    copen++; ccull += s->r->cull != PVR_CULLING_SMALL; cclip += cur.clip_en; ctab += s->at != NULL; cavm += s->av != 0; cgone += strm >= 0; corth += s->r->orth; cflat += !cur.textured; cread += cur.reads != 0; cend += strm_done != 0; clate += cur.late != 0; cstep += rs_z != 1.0f;
 }
 #endif
 
@@ -159,8 +160,9 @@ static void line(int f, uint32_t i, uint32_t key) {
         if (f * 1000 + (int)i == RUN_DUMP) { printf("RD list %d: %lu entries, less %lu, far", l, (unsigned long)ta_cnt[l], (unsigned long)ta_less[l]); for (uint32_t j = 0; j < ta_farn[l]; j++) printf(" %u-%u", ta_farr[l][j][0], ta_farr[l][j][1]); printf("\n"); }
         if (l == 0 && f * 1000 + (int)i <= RUN_DUMP) printf("RD vn %d open %d last %08lx on %d end %lu list %d\n", vn, strip_open, strip_open ? (unsigned long)strip_last[0] : 0ul, vb.on, (unsigned long)vq_end, vq_list);
 #endif
-        if (wsent == nsent && ta_cnt[l] >= was[l]) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = ta_entry(l, j); if (again(hd[l], p)) { if (twice[l] < 2048) twl[l][twice[l]++] = (uint16_t)j; ntwice++; continue; } e++; for (int x = 0; x < N_(p); x++) h = FNV(h, p[x]); }
-        if (wsent != nsent) { memset(hd[l], 0, 16); if (anew || ta_cnt[l] < was[l]) twice[l] = 0; }   /* (a new list) */
+        const int now = wsent == nsent, on = ta_cnt[l] >= was[l] && (now || (!anew && l != strm_l && was[l]));   /* on: the list only grew, though another one may have been sent */
+        if (on) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = ta_entry(l, j); if (again(hd[l], p)) { if (twice[l] < 2048) twl[l][twice[l]++] = (uint16_t)j; ntwice++; continue; } if (now) { e++; for (int x = 0; x < N_(p); x++) h = FNV(h, p[x]); } }
+        else { memset(hd[l], 0, 16); if (anew || ta_cnt[l] < was[l]) twice[l] = 0; }   /* (a new list) */
         was[l] = ta_cnt[l]; s = FNV(FNV(s, ta_cnt[l] - twice[l]), ta_less[l] - twice[l] * TA_ENTRY_VRAM);
         uint32_t to = ~0u;
         for (uint32_t j = 0; j < ta_farn[l]; j++) { const uint32_t b = at_(l, ta_farr[l][j][0]); if (b != to) s = FNV(FNV(s, to), b); to = at_(l, ta_farr[l][j][1]); }
@@ -248,7 +250,7 @@ int main(int argc, char **argv) {
 #ifdef DC_TP_MAX
     klen[krun]++; printf("PVRNEW: kept %lu, queues of 1 to 8:", (unsigned long)nkept); for (int i = 1; i <= (int)DC_TP_MAX; i++) printf(" %lu", (unsigned long)klen[i]); printf("\n");
 #endif
-    printf("PVRNEW: opened with a list ended %lu, of these in the translucent list instead of their own %lu\n", (unsigned long)cend, (unsigned long)clate);
+    printf("PVRNEW: opened with a list ended %lu, of these in the translucent list instead of their own %lu; with a depth step %lu; room given, at the least %d\n", (unsigned long)cend, (unsigned long)clate, (unsigned long)cstep, rmin);
     dc_strip_report();
     printf("PVRRUN: done\n");
     for (;;) thd_sleep(100);

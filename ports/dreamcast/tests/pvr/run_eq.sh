@@ -38,7 +38,7 @@ def rd(f):
         if l.startswith('RM '): n = int(l.split()[1]); d.setdefault(n, []).append(l)
         elif l.startswith('RS '): d.setdefault(n, []).append(l)
     return d, any(l.startswith('PVRRUN: done') for l in f)
-(a, x), (b, y) = rd(sys.argv[1]), rd(sys.argv[2]); N = 'less clip cull cullser table lowest range window seen reads close last regs orth turn prim fog scene late order list room'.split(); bad = not x
+(a, x), (b, y) = rd(sys.argv[1]), rd(sys.argv[2]); N = 'less clip cull cullser table lowest range window seen reads close last regs orth turn prim fog scene late order list step rows room'.split(); bad = not x
 for i, n in enumerate(N):
     f = [sum(p != q for p, q in zip(a.get(k, []), b.get(k, []))) + abs(len(a.get(k, [])) - len(b.get(k, []))) for k in range(16 * i, 16 * i + 16)]
     ok = sum(f[:12]) > 0 and (not sum(f[14:]) or (n == 'room' and not y)); bad |= not ok

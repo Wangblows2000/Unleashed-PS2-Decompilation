@@ -3699,17 +3699,12 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     VU_FGEN(VB_GATE_NOW(l));
     return 1;
 }
-/* dc_vu1_ta.h: an ordinary strip run's state, room, drawn area; then its header and constants, straight into dc_strip.c's.  What is not usual (run_ended, no
+/* dc_vu1_ta.h: an ordinary strip run's state, room, drawn area; then its header and constants, straight into dc_strip.c's.  What is not usual (no list for it, no
  * scene, no room, a depth from Z) is 0: the calls above and below, nothing done but the state, which they find clean */
 #pragma GCC push_options
 #pragma GCC optimize("Os")
-/* A list of the streamed scene has ended: 1 = the state's draw asks for a further pass, or its depths are moved by a step (strm_order).  Else it goes into its own list or, as
- * list_front has it, into the translucent one: gs_pvr_vu_run_open */
-static __attribute__((noinline)) int run_ended(const tgt_t *const T) {
-    if (rs_n) return 1;
-    if (T->open != strm) return 0;
-    return strm_done >> cur.list & 1 ? !late_ok() : cur.list == TA_PT && rs_late;
-}
+/* The state's list has ended at the TA and the translucent one cannot take its draws (gs_pvr_vu_run_open: late_tr): new lists or a new scene, list_front's */
+static __attribute__((noinline)) int run_ended(const tgt_t *const T) { return T->open == strm && (strm_done >> cur.list & 1) && !late_ok(); }
 __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *const s, const int need) {
     if (gif.left) return 0;
     gs_pvr_vu_fgen = 0;
@@ -3719,8 +3714,9 @@ __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *c
     if (__builtin_expect(kept != dc_tp_n, 0)) prim_reset();   /* the build ran the kept meshes, behind gs_prim */
     const tgt_t *const T = &tg[cur.tgt];
     const int seg = cur_seg, fr = (int)(ta_lim - ta_used + ta_nfree) * (int)TA_CHUNK;
-    if (__builtin_expect(strm_done | rs_n, 0) && run_ended(T)) return 0;
-    if ((cur.ok == 0) | (seg < 0) | ((fk.mode | !cur.textured) == 0) | (fr < need + 16 + 2 * (int)TA_CHUNK) | (seg_scn[seg] != T->open)) return 0;
+    if (__builtin_expect(strm_done, 0) && run_ended(T)) return 0;
+    const int g = (ta_room(cur.list) < 7) | (strm_done != 0) ? (int)TA_CHUNK : 0;   /* what run_open may take: 5 entries of a clip, the header, one of the first strip, all in the list's chunk or all in the next (a list has ended: perhaps another list's) */
+    if ((cur.ok == 0) | (seg < 0) | ((fk.mode | !cur.textured) == 0) | (fr - g < need + 16) | (seg_scn[seg] != T->open)) return 0;
     if (fk.geo & 2) {
         const float x = fk.ofx * (1.0f / 16.0f), y = fk.ofy * (1.0f / 16.0f);
         float *const w = s->nw;
@@ -3729,7 +3725,7 @@ __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *c
     }
     s->qlo = 3.0e38f; s->qhi = -3.0e38f;
     if (zc.n) { s->qlo = zc.qlo; s->qhi = zc.qhi; }
-    return fr - 2 * (int)TA_CHUNK;                  /* (the clip, the header and a full chunk behind it take two at most) */
+    return fr - g;
 }
 typedef uint32_t __attribute__((may_alias)) u32a;
 static __attribute__((noinline)) void run_rare(const dc_vu1_ta_t *const k, dc_strip_s_t *const s) {   /* a turned second layer; orthographic: the depth from Z */
@@ -3738,7 +3734,7 @@ static __attribute__((noinline)) void run_rare(const dc_vu1_ta_t *const k, dc_st
 }
 static const dc_tp_t *tp_go PVR_HOT = NULL;          /* the kept mesh whose strips are being made (gs_pvr_tp_flush) */
 __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
-    if (__builtin_expect(strm_done, 0)) { late_tr(); strm_order(); }       /* (as list_ready; run_ended: rs_z stays 1; no kept mesh: gs_pvr_tp_new) */
+    if (__builtin_expect(strm_done, 0)) late_tr();              /* (list_front's; no kept mesh then: gs_pvr_tp_new) */
     const int l = cur.list;
     const dc_rows_t *const r = s->r;
     uint32_t *d = ta_wp[l];
@@ -3746,6 +3742,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     const uint32_t *h = q ? q->hdr : (const uint32_t *)&cur.hdr, c0 = h[0];
     const uint32_t cu = r->cull << PVR_TA_PM1_CULLING_SHIFT;       /* (culling: a batch and a header of its own) */
     if (lserial[l] != cur.serial || r->cull != PVR_CULLING_SMALL) {
+        if (__builtin_expect(strm_done | rs_n, 0)) strm_order();
         scn_t *const sn = &scn[seg_scn[cur_seg]];
         lserial[l] = r->cull != PVR_CULLING_SMALL ? 0 : cur.serial;
         if (cur.clip_en ? (sn->cm[l] ^ 2) | (cur.cr ^ sn->cr[l]) : sn->cm[l] ^ 1) { clip_to(sn, l, cur.clip, cur.clip_en); d = ta_wp[l]; }
@@ -3785,10 +3782,15 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     if (at != c8lut) { if (at != alut_k) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)alut_kv << 24; } }   /* (fk_alut: alut_p rises from under 128 to over 127, alut_k is alut_kv) */
     s->od = 0; s->av = cur.avmin | (cur.avmin == 0);       /* (1: alpha 0 is told by a batch, dc_strip.c far_to) */
     k->zf = s->zi = s->zf = 1.0f; s->ln = r->lo;
+    if (__builtin_expect(rs_z != 1.0f, 0)) {                     /* a depth step: as consts, the matrix by 1 / rs_z (not the next mesh's) */
+        const float zi = 1.0f / rs_z;
+        for (int i = 0; i < 16; i++) s->M[i] *= zi;
+        k->zf = s->zf = rs_z; s->zi = zi; s->ln = r->lo * zi; c->fb *= zi; s->mr = NULL;
+    }
     if (__builtin_expect(r->orth | (*(const u32a *)&r->xu | *(const u32a *)&r->xv), 0)) run_rare(k, s);
     vb.on = vb.drawn = 1; vb.fan = vb.nv = vb.npos = 0;
     vb.t0 = 0x8000u; vb.t1 = 0x300E4000u; vb.t2 = 0x412u; vb.t3 = 0;    /* dc_strip.c rt */
-    VU_FGEN(7u);
+    VU_FGEN(rs_z != 1.0f ? 0u : 7u);                             /* VB_GATE_NOW */
     s->tgen = ++dc_vu1n_fb_gen;
     dc_vu1_ta_sopen = 1;
 }
@@ -3817,7 +3819,7 @@ static float tp_za, tp_zb;                           /* over the kept ones: the 
 __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a, const float *const zl) {
     const scn_t *const sn = &scn[seg_scn[cur_seg]];
     const uint32_t n = dc_tp_n, all = need + (n ? tp_need : 0), fr = ta_free_chunks();
-    if ((n == DC_TP_MAX) | (strm_done != 0) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(4); return NULL; }
+    if ((n == DC_TP_MAX) | ((strm_done | rs_n) != 0) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(4); return NULL; }
     if ((cur.list == TA_TR && !sn->tr_seen) || (cur.list == TA_PT && !sn->pt_seen)) { TP_NO(5); return NULL; }
     if (!n) { tp_za = -3.0e38f; tp_zb = 3.0e38f; }
     if (zl) {
