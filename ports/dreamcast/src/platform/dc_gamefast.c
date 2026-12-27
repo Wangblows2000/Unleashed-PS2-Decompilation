@@ -455,6 +455,11 @@ static inline uint32_t sap_q(uint32_t bound, uint32_t off, uint32_t sc, uint32_t
     union { float f; uint32_t u; } w; w.f = v;
     return (w.u >> 7) & 0xFFFFu;
 }
+/* one handle's update with its keys known and no trips noted (dc_proxy.c px_walk) */
+void dc_sap_one(uint32_t sap, uint32_t id, const uint32_t *nk, uint32_t add, uint32_t rem) {
+    dc_sw_key = 0;
+    sap_move(sap, id, nk, add, rem, 0);
+}
 uint32_t __wrap_func_006093C0(GF_ARGS) {
     uint32_t v0 = 0;
     if (dc_px_on) dc_px_moved(a0, a1, a3);

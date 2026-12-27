@@ -143,22 +143,53 @@ static void px_was(uint32_t ph, const uint32_t *box) {
     }
 }
 /* A move to the six keys the phantom's edges already have: no edge leaves its slot, no pair is made or ended, nothing is
- * told to anybody. Sensors of resting things are set to the same place every update (position, then transform). Not with
- * trips of its own noted, in a locked world or with calls queued (the original runs those at the end). */
-static int px_still(uint32_t ph, const uint32_t *box) {
+ * told to anybody (px_at below). Sensors of resting things are set to the same place every update (position, then
+ * transform). Not with trips of its own noted, in a locked world or with calls queued (the original runs those at the end). */
+static uint32_t px_open(uint32_t ph) {   /* the broadphase of a world where the phantom can be moved at once, or 0 */
     const uint32_t w = S32(ph + 8);
     if (!w || dc_px_on == ph || (S32(w + 0x84) | S32(w + 0x88) | S32(w + 0x80))) return 0;
     const uint32_t sap = S32(w + 0x54);
-    if (S32(sap) != PX_SVT || S32(sap + 0x10)) return 0;
-    px_key k;
-    px_keys(sap, (uint32_t)(uintptr_t)box, &k);
-    if (!px_at(ph, sap, &k)) return 0;
-    px_was(ph, box);
-    return 1;
+    return S32(sap) == PX_SVT && !S32(sap + 0x10) ? sap : 0;
 }
 static uint32_t px_move(uint32_t ph, const uint32_t *box) {   /* the original move */
     px_was(ph, box);
     return __real_func_005DA130(ph, (uint32_t)(uintptr_t)box, PX_Z);
+}
+/* The move itself with the keys known, no trips noted: func_005DA130 with the broadphase's update of one handle in place
+ * (the two pair lists on the stack allocator, as there). */
+#define PX_STK 0x00872F58u   /* the stack allocator: +0xC its top, +0x14 its start, +0x18 its end */
+extern uint32_t func_005838C0(uint32_t, uint32_t), func_00583840(uint32_t, uint32_t, uint32_t), func_005F3800(uint32_t);
+extern uint32_t func_00583770(uint32_t, uint32_t, uint32_t, uint32_t), func_00552AF0(uint32_t, uint32_t, uint32_t, uint32_t);
+extern void dc_sap_one(uint32_t sap, uint32_t id, const uint32_t *nk, uint32_t add, uint32_t rem);
+static uint32_t px_walk(uint32_t ph, uint32_t sap, const uint32_t *box, const px_key *k) {
+    const uint32_t w = S32(ph + 8), a = S32(PX_STK), n = S32(w + 0x2FC), top = S32(a + 0xC), size = (n * 8 + 16) & ~15u;
+    if (S32(a + 0x18) < top + 2 * size || top == S32(a + 0x14)) return px_move(ph, box);
+    static volatile px_u32 l[2][4] __attribute__((aligned(16)));   /* made, ended: {data, size, capacity} (the world is locked: no second walk inside) */
+    const uint32_t nk[6] = { k->lo[0], k->lo[1], k->lo[2], k->hi[0], k->hi[1], k->hi[2] };
+    px_was(ph, box);
+    S32(w + 0x84) = S32(w + 0x84) + 1;
+    for (uint32_t i = 0; i < 2; i++) { l[i][0] = top + i * size; l[i][1] = 0; l[i][2] = n | 0x80000000u; }
+    S32(a + 0xC) = top + 2 * size;
+    dc_sap_one(sap, S32(ph + 0x24), nk, (uint32_t)(uintptr_t)l[0], (uint32_t)(uintptr_t)l[1]);
+    if (l[0][1] | l[1][1]) {
+        func_005838C0((uint32_t)(uintptr_t)l[0], (uint32_t)(uintptr_t)l[1]);
+        func_00583840(S32(w + 0x58), l[1][0], l[1][1]);
+        const uint32_t f = S32(w + 0x70);
+        func_00583770(S32(w + 0x58), l[0][0], l[0][1], f ? f + 8 : 0);
+        for (int32_t i = (int32_t)S32(ph + 0x84) - 1; i >= 0; i--) {   /* listeners that left meanwhile */
+            if (S32(S32(ph + 0x80) + 4 * i)) continue;
+            S32(ph + 0x84) = S32(ph + 0x84) - 1;
+            for (int32_t j = i; j < (int32_t)S32(ph + 0x84); j++) { const uint32_t e = S32(ph + 0x80) + 4 * j; S32(e) = S32(e + 4); }
+        }
+    }
+    const uint32_t locks = S32(w + 0x84) - 1;
+    S32(w + 0x84) = locks;
+    if (!locks && S32(w + 0x80) && !*(const uint8_t *)(uintptr_t)(w + 0x8C)) func_005F3800(w);
+    for (uint32_t i = 2; i-- > 0;) {
+        S32(S32(PX_STK) + 0xC) = top + i * size;
+        if (!(l[i][2] & 0x80000000u)) func_00552AF0(S32(PX_STK), l[i][0], (l[i][2] & 0x3FFFFFFFu) << 3, 0x16);
+    }
+    return 0;
 }
 /* make the noted moves, one after the other as the original did. The world may be locked by now (it was not when they
  * were noted): its counters are put aside, so that the moves are made and not queued, and what is queued stays queued */
@@ -324,8 +355,14 @@ uint32_t __wrap_func_005DA130(GF_ARGS) {
     (void)f12; (void)f13; (void)f14; (void)f15; (void)f16; (void)f17; (void)f18; (void)f19;
     const uint32_t set = px_set;
     px_set = 0;
-    if (px_still(a0, (const uint32_t *)(uintptr_t)a1)) return 0;
+    const uint32_t *const box = (const uint32_t *)(uintptr_t)a1, sap = px_open(a0);
+    px_key k;
+    if (sap) {
+        px_keys(sap, a1, &k);
+        if (px_at(a0, sap, &k)) { px_was(a0, box); return 0; }
+    }
     if (set && px_note(a0, a1)) return 0;
+    if (sap && !dc_px_on) return px_walk(a0, sap, box, &k);
     if (dc_px_on == a0 && a0) {
         const uint32_t w = S32(a0 + 8);
         if (w && !(S32(w + 0x84) + S32(w + 0x88))) return px_go(a0, a1);
