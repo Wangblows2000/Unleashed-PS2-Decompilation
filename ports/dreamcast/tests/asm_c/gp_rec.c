@@ -96,18 +96,21 @@ static int run_all(void) {
         memset(sk, 0, sizeof sk); memset(vk, 0, sizeof vk); memset(vs, 0, sizeof vs);
         W(0x00873CC8u) = 0x00B7E000u; W(0x00B7E004u) = 0x00B80000u; W(0x00873D48u) = 0x00123450u; W(0x0089C964u) = ~0u; W(0x00873E24u) = 0x20; W(0x00768C88u) = 0x31000118u; W(0x00768C90u) = 0x31000118u; W(0x00768C94u) = 1; W(0x0089C6A0u) = 5;
         for (uint32_t i = 0; i < 10; i++) for (uint32_t j = 4; j < 20; j++) W(0x00B80000u + 80 * i + 4 * j) = j == 19 ? rnd(2) << 12 : j == 4 ? rnd(3) << 2 | 0x20 : j & 1 ? 0x20000000u + rnd(3) : 0x1000 * i + j;   /* a new chain: as the kick does */
-        const uint32_t c = G + 64 * rnd(2), T = 0x00900000, B = 0x00A00000, S = 0x00B00000;
+        uint32_t c = G + 64 * rnd(2); const uint32_t c1st = c, T = 0x00900000, B = 0x00A00000, S = 0x00B00000;
         W(0x00873F48u) = G; W(G) = 2; W(G + 4) = (c != G); W(c + 0x24) = T; uint32_t un = !rnd(8);
 #ifdef DC_NOSTATS
         un = 0;   /* off 64 bytes the slow way keeps no constants, so the two builds would leave out different ones; the statistics pair has these starts */
 #endif
         W(c + 0x2C) = B + 16 * un;
+        const uint32_t cb = 2 * G + 64 - c, sw = rnd(3) ? ~0u : rnd(30), kick = rnd(2);   /* a third of the runs change to the other channel before call sw: behind a kick, as the game does, or with values waiting */
+        W(cb + 0x24) = T + 0x80000; W(cb + 0x2C) = B + 0x80000;
         W(0x00873E80u) = 0x0089EB40u; W(0x0076BA1Cu) = 0x3F800000u;
         const uint32_t odd = !rnd(6);      /* the end packet of the textures: TEXFLUSH, or another one */
         W(0x0089EB40u) = 0x8001 + (odd && rnd(2)); W(0x0089EB44u) = 0x10000000u; W(0x0089EB48u) = 0xE; W(0x0089EB58u) = odd ? 0x3D : 0x3F; W(0x0089EB68u) = 0x47;
         for (uint32_t i = 0; i < 64; i++) W(S + 0x4000 + 4 * i) = rnd(1u << 31);
         for (uint32_t k = 0, n = 1 + rnd(40); k < n; k++) {
             const uint32_t s = S + 0x100 * k;
+            if (k == sw) { if (kick) dc_gp_flush(); c = cb; W(G + 4) = (c != G); }
             if (mrun && rnd(3)) { if (W(c + 0x48) != 0x11000000u) W(c + 0x48) = 0; material(s); continue; }
             switch (rnd(14)) {
             case 0: case 1: case 2: {
@@ -157,11 +160,13 @@ static int run_all(void) {
             }
         }
         dc_gp_flush();                       /* 0x537650 */
-        const uint32_t e = W(c + 0x24);
-        if (W(c + 0x3C) * 16 != e - T) { printf("run %u: tag count\n", run); return 1; }
-        printf("run %u open %u kind %u\n", run, W(c + 0x44), W(c + 0x44) ? W(G + 0x10) & 0 : 0);
+        for (uint32_t part = 0; part <= (c != c1st); part++) {   /* the chain of each channel; the second one with nothing known of the first */
+        const uint32_t ch = part ? c : c1st, t0 = part ? T + 0x80000 : T, e = W(ch + 0x24);
+        if (part) { un = 0; memset(sk, 0, sizeof sk); }
+        if (W(ch + 0x3C) * 16 != e - t0) { printf("run %u: tag count\n", run); return 1; }
+        printf("run %u open %u kind %u\n", run, W(ch + 0x44), W(ch + 0x44) ? W(G + 0x10) & 0 : 0);
         memset(gk, 0, sizeof gk);
-        for (uint32_t t = T; t < e; t += 16) {
+        for (uint32_t t = t0; t < e; t += 16) {
             const uint32_t q = W(t) & 0xFFFF, id = W(t) >> 28, a = W(t + 4), c0 = W(t + 8) >> 24 == 0x11 ? 0x11000000u : W(t + 8); /* (test builds: a sum in a material's FLUSH) */ uint32_t c1 = W(t + 12);
             nt++;
             if (c0 & 0x80FFFFFFu || !(0xB00C1u >> (c0 >> 24) & 1)) { printf("first code %08x\n", c0); return 1; }
@@ -191,7 +196,8 @@ static int run_all(void) {
                    printf("ref %u code %08x", q, c1); /* the mark "VU1 has these already": a start off 64 bytes (the game has none) is aligned by the first packet, not by a record, and until then the slow way marks nothing */
                    for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", un && i == 1 && W(a + 4) == 0x5A4D ? 0 : W(a + 4 * i)); puts(""); }
         }
-        code0(W(c + 0x48)); draw();
+        code0(W(ch + 0x48)); draw();
+        }
     }
     fprintf(stderr, "%u tags, %u records, %u comparisons, %u constants\n", nt, nr, nc, nk);
     return 0;

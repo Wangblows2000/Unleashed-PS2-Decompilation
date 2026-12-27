@@ -60,7 +60,8 @@ neg "what waits at a mesh" '/uint32_t fl, uint32_t call) {/,/gp_late/s/^    gp_l
 neg "what waits at a program start" 's/^    if (!what) gp_late();$//'
 neg "what waits before a packet nobody has read" 's/gp_known(GP_W(c + 0x24)); gp_late(); gp_gs_off();/gp_known(GP_W(c + 0x24)); gp_gs_off();/'
 neg "what waits at a packet of the game" 's/if (dc_gp_flush) dc_gp_flush();//' $T/gf.c
-# (a change of channel with values waiting: not in these runs, a run has one channel; in the game it changes behind the kick, which has sent them)
+neg "what waits at a change of channel" 's/if (gp_l.c != c) { gp_late(); gp_l.c = c; }/gp_l.c = c;/'
+neg "values of the other channel's chain, at a change of channel" 's/^    if (__builtin_expect(c != gp_chan(GP_CTX), 0)) gp_gs_off();.*$//'
 neg "the records as known tags (constants sent already)" 's/^    gp_seen(t0, t - t0);//'
 neg "a waiting code with nothing to send" 's/if (__builtin_expect(v != 0 \&\& v != 0x11000000u, 0)) {/if (0) {/'
 neg "a waiting code at the textures' end packet" 's/only \&\& (!v || v == 0x11000000u)/only/'
