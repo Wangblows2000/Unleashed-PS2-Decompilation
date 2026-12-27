@@ -1,5 +1,5 @@
-/* Does the console draw a scene of several passes (pvr_ta.h TA_PASS_MAX) as one scene? BENCH=1 discs only (dc_bench.c, one line in the table)
- * and tests/pvr/pvrtest_pass.c. A 256 x 32 target, one check a tile; scenes of 1 (the test itself), 2, 3 and 4 passes in turn, read back by the CPU.
+/* Does the console draw a scene of several passes (pvr_ta.h TA_PASS_MAX) as one scene? It hung a console on 27 Dec 2026 (bench disc a99b0f7dd).
+ * Run only by tests/pvr/pvrtest_pass.c. A 256 x 32 target, one check a tile; scenes of 1 (the test itself), 2, 3 and 4 passes in turn, read back by the CPU.
  *   A  near in the first pass, far in the last one: hidden (region array bit 30, depth kept)       E  drawn in the last pass only
  *   B  far, then near: covered                                                                   F  a punch-through strip in front of the first pass's layer
  *   C  a half transparent layer of the last pass over the first one's colour (bit 28, no flush)     G  the same behind it: hidden
