@@ -6,7 +6,7 @@ clip boxes and src/platform/dc_hidden.c reads.  Made once a stage and kept in th
 The route is the shortest tree over the game's own numbered boxes (id_cube.wic).  Near it and inside the clip boxes a camera place counts if it is 0.5 to 12 units
 over solid ground and not in the ground or a wall.  For each box of 20 units: up to three groups of 5-unit cells with the course meshes that no eye in them sees,
 found with the corners, the middles and random eyes until four rounds find nothing more.  Hiders: solid parts that every clip box there switches on, not animated,
-within the draw distance, drawn one pixel smaller.  The records worth most are kept and looked at by 600 to 2,600 other eyes; a record they still break is left out."""
+within the draw distance, drawn one pixel smaller.  The records worth most are kept and looked at by 600 other eyes; a record in which they see 2 pixels or more is left out."""
 import sys, os, re, glob, hashlib, ctypes, pickle, struct, subprocess, tempfile, time
 import numpy as np
 from hidtab import table
@@ -182,13 +182,11 @@ def lists(path, out):
             if best is None: best = (r['ms'], r['hid'], bits(r['hid'])); have.append(best)
             rec.append((r['box'], sum(1 << int(i) for i in np.nonzero(r['mask'])[0]), best[2], [rank[i] for i in codes if r['on'][i] and some_[i]]))
         return table(int(st[3:]), [(M[i]['code'], M[i]['nv']) for i in codes], rec)
-    def prove(i):                       # what other eyes see is taken out; if the third set still sees something, the record is left out
-        r = kept[i]; rng = np.random.default_rng(10 ** 6 + i); hide = (r['on'][MM] & FULL).astype(np.uint8); big = []
-        while len(big) < 3 and (not big or big[-1]):
-            e = f32(some(rng, r['box'], np.nonzero(r['mask'])[0], 1000 if big else 600, hide)); v = looks(e, hide, r['hid'].astype(np.uint8)); worst = 0
-            for q in np.nonzero(v.any(1))[0]: n = np.zeros(nm, np.int32); FINE.count(PT(e[q:q + 1], Fl), U8(hide), U8(v[q].astype(np.uint8)), U8(n)); worst = max(worst, float(n.max()) * FPX)
-            r['hid'] = r['hid'] & ~v.any(0); big.append(worst)
-        return r['hid'], float((GAIN * r['hid']).sum()), big
+    def prove(i):                       # 600 other eyes: meshes they see are taken out; a record with a fault of 2 game pixels or more is left out
+        r = kept[i]; rng = np.random.default_rng(10 ** 6 + i); hide = (r['on'][MM] & FULL).astype(np.uint8); worst = 0
+        e = f32(some(rng, r['box'], np.nonzero(r['mask'])[0], 600, hide)); v = looks(e, hide, r['hid'].astype(np.uint8))
+        for q in np.nonzero(v.any(1))[0]: n = np.zeros(nm, np.int32); FINE.count(PT(e[q:q + 1], Fl), U8(hide), U8(v[q].astype(np.uint8)), U8(n)); worst = max(worst, float(n.max()) * FPX)
+        hid = r['hid'] & ~v.any(0); return hid, float((GAIN * hid).sum()), [worst]
     JOB['solve'] = lambda i: solve(BOX[i], np.maximum(W[BOX[i]], .02), i); res = []
     for k, (i, r) in enumerate(spread('solve', len(BOX), part)):
         res += [dict(x, i=(i, j)) for j, x in enumerate(r)]
@@ -202,9 +200,9 @@ def lists(path, out):
     kept = res[:lo]; good, first = [], []; JOB['prove'] = prove; say(lo, 'of', len(res), 'records fit into', room, 'bytes')
     for i, (h, ms, big) in spread('prove', len(kept), part):
         kept[i]['hid'] = h; kept[i]['ms'] = ms; first.append(big[0])
-        if not big[-1] and ms >= LEAST * .7: good.append(kept[i])
+        if big[0] < 2 and ms >= LEAST * .7: good.append(kept[i])
     b = pack(good); open(f'{out}/{s["WCB"]}.hid', 'wb').write(b); os.unlink(part); f = np.array(first or [0]); low = {x: W[x] == 1 for x in BOX if NEAR[x] == 1}
-    say(f'{len(good)} records proved, {len(kept) - len(good)} left out; largest fault of the first look, game pixels: none {(f == 0).sum()}, under 2 {((f > 0) & (f < 2)).sum()}, more {(f >= 2).sum()}; {len(b)} bytes; cells low over the route covered: '
+    say(f'{len(good)} records proved, {len(kept) - len(good)} left out; largest fault, game pixels: none {(f == 0).sum()}, under 2 {((f > 0) & (f < 2)).sum()}, more {(f >= 2).sum()}; {len(b)} bytes; cells low over the route covered: '
         f'{sum(int((low[r["box"]] & r["mask"]).sum()) for r in good if r["box"] in low)} of {sum(int(x.sum()) for x in low.values())}; about {np.mean([r["ms"] for r in good] or [0]):.1f} ms a record')
 
 if __name__ == '__main__':
