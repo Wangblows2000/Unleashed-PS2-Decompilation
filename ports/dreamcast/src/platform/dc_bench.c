@@ -59,7 +59,7 @@ static int nsplit;
 static char note[56];
 /* Holly's error bits (SB_ISTERR: 4 vertices past TA_ISP_LIMIT, 8 object pointers past TA_OL_LIMIT) of each stage, its load too: "holly errors: 8 CHNd EGBd c SEAn".
  * dc_holly_err starts at 0 for every stage, so a HANG report's S in a bench disc is that stage's; the table's end puts the bits since boot back. */
-extern uint32_t dc_holly_err;                       /* dc_kosfast.c */
+extern uint32_t dc_holly_err, dc_holly_start;       /* dc_kosfast.c; start: bits from before the first scene, "(start: 8)" */
 static char holly[2][56];
 static int nholly;
 static uint32_t holly_all, holly_last;
@@ -221,6 +221,7 @@ void dc_bench_tick(void) {
     case ST_BOOT:
         if (!run_steps(&run, bench_boot, NELEM(bench_boot), now)) return;
         if (dc_bench_first < NSTAGE) k = (int)dc_bench_first;
+        if (dc_holly_start) snprintf(holly[nholly++], sizeof holly[0], "holly errors: (start: %lx)", (unsigned long)dc_holly_start);
         holly_row("boot");
         st = ST_POKE;
         return;
