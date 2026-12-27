@@ -11,7 +11,7 @@
  *   is not in it. Bodies without an entry (most calls: a placed body in the air or at rest) leave nothing to do, so no map.
  * 0x636540 (simulation, step): the collision half: old contacts dropped, new step info, then 0x636AB0 for the bodies and
  *   0x6372C0 for the pairs of every island; both stop when the memory guard has fired.
- * 0x5838C0 (made, lost) drops pairs that are in both lists; from 32 pairs on the original does it with its hash table.
+ * 0x5838C0 (made, lost) drops pairs that are in both lists.
  * 0x583840 / 0x583770 (table, pairs, n, filter): the handler of the two types for each pair lost / made.
  * 0x592E30: a transform shape hands the ray with a collector on to its child; 0x592A40 the same for its box.
  * 0x5999E0 (box shape, matrix, out, margin): the box round a turned box.
@@ -260,29 +260,40 @@ uint32_t __wrap_func_00636540(uint32_t sim, uint32_t step) {
     return 0;
 }
 
+/* The original compares every lost pair with every made one while one list has less than 32 (Lancer 0x28: about 154 x 170 an update, 4.3 ms); with 32
+ * and more in both it has its hash table.  Here the shorter list goes into a small table and the longer one is read once.  A pair takes the first equal one that is
+ * left, so in lists with equal pairs the same ones stay, in the same order; what lies behind the new ends is not the original's. */
+static inline __attribute__((always_inline)) uint32_t ki_pkey(uint32_t x, uint32_t y) { const uint32_t h = x + y; return (h >> 4 ^ h >> 10) & 63; }   /* the same for (y, x) */
 uint32_t __wrap_func_005838C0(uint32_t made, uint32_t lost) {
-    const int32_t nl = (int32_t)W(lost + 4);
-    int32_t nm = (int32_t)W(made + 4), keep = 0;
-    if (nm >= 32 || nl >= 32) return __real_func_005838C0(made, lost);
-    const uint32_t m = W(made), l = W(lost);
-    for (int32_t j = 0; j < nl; j++) {
-        const uint32_t x = W(l + 8 * (uint32_t)j), y = W(l + 8 * (uint32_t)j + 4);
-        int32_t i = 0;
-        for (; i < nm; i++) {
-            const uint32_t p = W(m + 8 * (uint32_t)i), q = W(m + 8 * (uint32_t)i + 4);
-            if ((p == x && q == y) || (q == x && p == y)) break;
+    const uint32_t nl = W(lost + 4), nm = W(made + 4), swap = nl > nm, ns = swap ? nm : nl, nb = swap ? nl : nm;
+    uint32_t keep = nl;
+    if ((int32_t)ns >= 32) return __real_func_005838C0(made, lost);
+    if ((int32_t)ns > 0) {
+        uint32_t *const s = (uint32_t *)(uintptr_t)W(swap ? made : lost), *const b = (uint32_t *)(uintptr_t)W(swap ? lost : made);
+        uint32_t head[16], left = 0xFFFFFFFFu >> (32 - ns), k = 0;
+        uint8_t next[32], *const at = (uint8_t *)head;
+        for (uint32_t i = 0; i < 16; i++) head[i] = 0xFFFFFFFFu;
+        for (uint32_t i = ns; i-- > 0;) { const uint32_t h = ki_pkey(s[2 * i], s[2 * i + 1]); next[i] = at[h]; at[h] = (uint8_t)i; }
+        for (uint32_t i = 0; i < nb; i++) {
+            const uint32_t x = b[2 * i], y = b[2 * i + 1];
+            uint32_t c = at[ki_pkey(x, y)];
+            for (; c != 255; c = next[c]) {
+                const uint32_t p = s[2 * c], q = s[2 * c + 1];
+                if (((p == x && q == y) || (q == x && p == y)) && left >> c & 1) break;
+            }
+            if (__builtin_expect(c != 255, 0)) { left &= ~(1u << c); continue; }
+            if (k != i) { b[2 * k] = x; b[2 * k + 1] = y; }
+            k++;
         }
-        if (i >= nm) {
-            if (keep != j) { W(l + 8 * (uint32_t)keep) = x; W(l + 8 * (uint32_t)keep + 4) = y; }
-            keep++;
-        } else {
-            W(made + 4) = (uint32_t)--nm;
-            for (uint32_t d = m + 8 * (uint32_t)i; i < nm; i++, d += 8) { W(d) = W(d + 8); W(d + 4) = W(d + 12); }
-        }
+        uint32_t n = 0;
+        if (k != nb) for (uint32_t i = 0; i < ns; i++) if (left >> i & 1) { if (n != i) { s[2 * n] = s[2 * i]; s[2 * n + 1] = s[2 * i + 1]; } n++; }
+        if (k == nb) n = ns;
+        W(made + 4) = swap ? n : k;
+        keep = swap ? k : n;
     }
-    const int32_t cap = (int32_t)(W(lost + 8) & 0x3FFFFFFFu);
-    if (cap < keep) func_005483E0(lost, (uint32_t)(keep < 2 * cap ? 2 * cap : keep), 8);
-    W(lost + 4) = (uint32_t)keep;
+    const uint32_t cap = W(lost + 8) & 0x3FFFFFFFu;
+    if ((int32_t)cap < (int32_t)keep) func_005483E0(lost, keep < 2 * cap ? 2 * cap : keep, 8);
+    W(lost + 4) = keep;
     return 0;
 }
 typedef uint32_t (*ki_call2)(uint32_t, uint32_t);
