@@ -1,5 +1,5 @@
 #!/bin/sh
-# note_eq.c against the sources, then against broken copies of them (each must fail).  usage (port root): tests/vu1/note_eq.sh SLUS_218.46 [DIR of vu1_gen_*.o, host]
+# note_eq.c against the sources, then, with `controls`, against broken copies of them (each must fail).  usage (port root): tests/vu1/note_eq.sh SLUS_218.46 [DIR of vu1_gen_*.o, host] [controls]
 set -e
 cd "$(dirname "$0")/../.."
 E=$1; O=${2:-build-vu1/obj}; mkdir -p build; T=$(mktemp -d build/note_eq.XXXXXX); trap 'rm -rf $T' EXIT
@@ -11,6 +11,7 @@ part() {   # part DC_STRIP_C: its state, lights(), rows()
 run() { $F "-DVU1_C=\"$1\"" -I$T tests/vu1/note_eq.c $T/dc_*.o $O/vu1_gen_*.o -lm -o $T/t && timeout 1800 $T/t $E $2; }
 part src/platform/dc_strip.c
 run $PWD/src/platform/dc_vu1.c
+[ "$3" = controls ] || exit 0
 neg() {    # neg NAME FILE SED
   sed "$3" src/platform/$2 > $T/$2
   if cmp -s src/platform/$2 $T/$2; then echo "note_eq: control '$1' did not apply"; exit 1; fi

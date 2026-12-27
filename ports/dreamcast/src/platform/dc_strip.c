@@ -802,6 +802,13 @@ AI uint32_t beyond_q(dc_vu1_ta_t *const k, const float w0, const float w1) {
 }
 /* a batch whose nearest w is w: a depth of 1 or nearer? */
 AI void near_q(const float w) { if (!(w > TA_FAR_W)) { const float q = 1.0f / w; if (q > S.nq) S.nq = q; } }
+/* tests() of t was 5: near the eye, else nothing.  1: wholly in front of the near plane, not across the clipper's window and inside the depth range known: drawn like any other */
+AI uint32_t close_by(const dc_nnmesh_pk_t *const t) {
+    const float r = (float)t->r, w = (((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3]) - (r * S.n + S.e);
+    if (!((uint32_t)(w > S.r->lo) & (uint32_t)(w >= S.gk * r) & (uint32_t)(w * S.qhi > 1.000001f))) return 0;
+    near_q(w);
+    return 1;
+}
 AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2], const uint32_t c0) {
     const float *const grid = h->grid;
     const uint32_t lit = fam & DC_STRIP_LIT, nc = (fam & 7) == DC_STRIP_NC, key = lit ? fam | (uint32_t)h->fmt << 8 : fam, sw = lit ? 6 : 5;
@@ -950,8 +957,8 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                     const dc_nnmesh_pk_t *const u = t + 1;
                     const uint32_t us = u->ns, un = us >> 26;
                     if (d + 8 * (m + un) > dend) break;
-                    if (!in && (tk = u, ok = pe ? over(u, pe) : tests(u)) != 1) break;
                     if (((uint8_t)u->z | la) < am) break;
+                    if (!in && (tk = u, ok = pe ? over(u, pe) : tests(u)) != 1 && !(ok == 5 && close_by(u))) break;
                     __builtin_prefetch(u + 3);
                     *cp++ = ((us & 0x3FFFFFFu) | 1u << un) >> 1;
                     lu += t->z >> 8 & 15; lb += t->z >> 12;
@@ -1180,7 +1187,7 @@ NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const dc_nnmes
         const uint32_t ns = t->ns, n = ns >> 26, z = t->z;
         uint32_t *const e = d + 8 * n;
         __builtin_prefetch(t + 4);                                /* (two batches a line) */
-        if (pe != S.p[0]) { o = pe ? over(t, pe) : tests(t); if (o != 1) break; }
+        if (pe != S.p[0]) { o = pe ? over(t, pe) : tests(t); if (o != 1 && !(o == 5 && close_by(t))) break; o = 1; }
         if (e > dend) break;
         if ((uint8_t)z < am) break;
         *c++ = ((ns & 0x3FFFFFFu) | 1u << n) >> 1;
