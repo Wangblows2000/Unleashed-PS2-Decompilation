@@ -100,6 +100,7 @@ Delete this file when the batch is through.
 | d34afc60b | litpack: after the link, pool words that are read together share cache lines, near calls without a literal (hw-litpack 0ab6ba67c; read by a666; Makefile conflict: entry_amb.py stays out, ac11) | 0.2-0.35 (estimate, replay of five traces) | NOT in c21b; NEVER BOOTED: at a gate fault take its Makefile line out first (relink only); link, game, console |
 | a44c0d738 | skinned parts: the other batches go out in one row; VU1 UNPACK V4-32 with MOVCA.L (hw-skin2 e92a4d177, 55016b3aa; read by a666) | not measured | NOT in c21b; NEEDS v14; host tests only; gate: also one skinned scene with many characters; link, game, console |
 | 35ab98f8c | Frame Skip Auto: a single stall no longer raises the skip for seconds; N on the perf line (hw-coll; read by a666) | 0 (Off and fixed N unchanged); Auto: more pictures after stalls | NOT in c21b. CHANGES Auto on purpose: a lasting slowdown raises N 0.15-0.85 s later; extra cost in fewer than half the updates is not skipped away any more (a666's model, 30 ms drawn / 12 undrawn, +60 ms in 10 % of updates: 34.9 instead of 28.6 ms an update, 25.9 instead of 18.8 pictures/s). So slower updates with more pictures under Auto where page-ins are frequent are this change, not a regression elsewhere. Compare discs with Frame Skip Off |
+| 5dfb789d5 | stats builds print the game heap's free list every 20 s (hw-late2; read by a666) | 0 (stats builds only) | NOT in c21b |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
