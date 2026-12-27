@@ -455,6 +455,13 @@ int dc_disc_read_on(uint32_t lba, uint32_t nsct, void *buf, int seek) {
     return dc_disc_wait(&r);
 }
 
+int dc_disc_idle(void) {
+    mutex_lock(&g_q);
+    const int idle = !g_head && !g_run;
+    mutex_unlock(&g_q);
+    return idle;
+}
+
 int dc_disc_read(const dc_disc_file *f, uint32_t sct, uint32_t nsct, void *buf) {
     return dc_disc_read_lba(f->lba + sct, nsct, buf);
 }

@@ -1382,6 +1382,11 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Counted in the display lists of three real 0x06 frames (RAM images, not a run of this code): 12, 8 and 12 rings of 113 vertices sent, one behind the other with equal constants, so 10, 6 and 10 are copied (1,130 / 678 / 1,130 vertices):
   about -0.24 / -0.14 / -0.24 ms at 0.024 a ring. The -0.45 above needs 20 rings in view. The first ring of a picture sets the key, the second is kept.
 - Test: tests/vu1/light_memo.sh (host): 519,838 batches, 91,470 from the kept colours, 0 differ; 9 negative controls fail. The assembly loops are stand-ins there; real rings not compared.
+## hw-kos21 (2026-12-27): cold code that runs all the time on one page, 48 functions resident. Host replay only, NOT run in the game yet, ms NOT measured
+- Replay of c20 block logs, 25 frames, one pass, page copies in play, old -> new cold_order.txt: boss 0x2E (104 s) 7,233 -> 502; stage 0x11 section 2 (5 tries) 7,855 -> 1,703. Disc page-ins: play 2 -> 0, loads 24 -> 3. The order was learned from these logs.
+- Learned without them: stage 0x11 7,367 -> 6,943, the boss 14,846 -> 20,666 (worse; mean of 6 settings). 0x18 area C has a serial but no block log: not replayed.
+- 45 more functions resident (hot.txt), same logs, mean of 6 settings: 1,496 -> 1,269 and 877 -> 785.
+- Correction to 1e9e49037 (0x62F5E0, 0x630FE0, 0x5D46C0 resident): "page 79 came in 255 times" is a counter that stops at 255, so at least 255.
 ## hw-kern2 (2026-12-27): a plain mesh's batches in one call of the vertex loop. ms NOT measured
 - Before: a call a batch (prologue, a first vertex alone in the pipeline, epilogue, about 100 cycles). Now a word a batch in a list, up to the chunk's end; the next batch costs the loop about 6 cycles, collecting it about 30. Estimate -0.2 ms an update in the dr corpora (400 batches), -0.4 to -0.5 in play (about 900).
 - TA lists equal on 48 frames of four corpora (run_eq, 1,608 lines), entries equal to strip_run's on 10,000 random meshes (far_eq). Only plain_go's meshes: strip_run, cut and second-layer batches still have a call each.
@@ -1411,3 +1416,14 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Upper bound (aa48e675184142b14, TA data of 0x06): 9-73 % of the vertices belong to draws without a visible pixel.
 - Value: table-c19 gives 0.08-0.17 ms a mesh and 0.33-0.69 us a vertex, so an estimated 6 / 5 / 2 ms in d2 / d6 / d4 less about 0.4 ms for the test (estimate too), nothing elsewhere.
 - Flat convex faces alone, the first idea, hide 0-20 sets in 0x06; patches may be uneven, concave and holed.
+
+## hw-event (2026-12-27): play code that runs only on an event is read ahead (tier event). NOT run in the game yet, ms NOT measured
+- What costs: a code page from the disc in play is 0.12-0.2 s. In 18 c21b serials 98 such reads were of tier rare: springs, dash rings, quick step, homing attack. Apotos 0x06 at x 722 (dash ring): five in a row.
+- `tools/cold_event.py` writes `#tier event` (between warm and rare) of src/mem/cold_order.txt from the program itself: the functions of those moves, the player's classes, the object types the stages' set files name,
+  three calls deep; `--learn` puts what runs named in front. 4,639 names, 651 KiB. One list for all stages: every stage with a set file has something on every page of it. The other tiers did not change.
+- Held out (no run learned from): 75 of the 98 reads lie in the tier; for the two newest runs, 31 of 40, but that dash rings and quick step go first was decided after seeing them. With --learn all 98, which proves nothing.
+- Layout with the objects of c22 (coldsplit.py, no link): event 40.49-50.67. The first 32 KiB, all learned functions, lie on page 40, which warm_load reads anyway; ten pages are left for the read-ahead.
+- Pager (dc_cold.c next_keep): after the next and warm tiers and the enemy overlay, one page at a time, 500 ms apart, only while the drive is idle, over slots of file pages nobody asked for; two tries a page and play.
+  Demanded pages, the stage list's read-ahead and the raw tier take the slots back at once. A stream that asks just after such a read began waits for that one read.
+- The order file and the pager go together: without the pager change warm_load reads the ten pages in the load too (estimate +0.6 s).
+- Open: page-ins of 0x4E with and without the tier, load time, a run through x 722.

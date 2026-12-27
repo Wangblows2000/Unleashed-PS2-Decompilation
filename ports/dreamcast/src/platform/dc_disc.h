@@ -13,6 +13,7 @@ int dc_disc_open(const char *path, dc_disc_file *out);        /* '/' or '\\' sep
 int dc_disc_read(const dc_disc_file *f, uint32_t sct, uint32_t nsct, void *buf); /* sectors rel. to file; 0 ok */
 int dc_disc_read_lba(uint32_t lba, uint32_t nsct, void *buf); /* absolute LBA; 0 ok */
 int dc_disc_read_on(uint32_t lba, uint32_t nsct, void *buf, int seek);  /* only if the drive is idle and (seek 0) stands at lba: else 1, nothing read */
+int dc_disc_idle(void);                                             /* no request waits or runs */
 /* Byte-granular read (head/tail sectors through a small sector cache, whole sectors straight to buf); 0 ok. */
 int dc_disc_read_bytes(const dc_disc_file *f, uint32_t off, uint32_t len, void *buf);
 /* Whole file into dst (capacity cap): a DCZ1 file ('DCZ1', u32 raw size, u32 deflate size, u32 0, raw deflate) is
