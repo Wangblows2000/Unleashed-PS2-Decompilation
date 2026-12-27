@@ -1757,7 +1757,10 @@ static __attribute__((noinline)) void note_run(void) {
     const uint32_t un = dc_vu1_glue.undo_n;
     note_lost += dc_vu1_cnew;
     dc_vu1_noted = 0; dc_vu1_glue.undo_n = 0;
-    for (uint32_t i = un; i--;) { const dc_vq_t t = dc_vu1.mem[nu.a[i]]; dc_vu1.mem[nu.a[i]] = nu.q[i]; nu.q[i] = t; }   /* (newest first: the oldest value stays) */
+    for (uint32_t i = un; i--;) {                                 /* (newest first: the oldest value stays; word by word: a copy of 16 bytes is a call of memcpy) */
+        uint32_t *const x = dc_vu1.mem[nu.a[i]].u, *const y = nu.q[i].u;
+        for (int j = 0; j < 4; j++) { const uint32_t p = x[j], q = y[j]; x[j] = q; y[j] = p; }
+    }
     if (un) dc_vu1_kgen++;                                        /* (nothing kept from the present constants is taken for these, or the other way round) */
     const uint32_t fp = fpscr_enter();
     dc_vu1n_init_regs(&dc_vu1, (int)k);

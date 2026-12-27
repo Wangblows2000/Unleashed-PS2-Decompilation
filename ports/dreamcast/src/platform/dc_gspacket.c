@@ -20,6 +20,7 @@
 #include <stdint.h>
 #include "dc_nnmesh.h"                    /* dc_nnmesh_is */
 #include "dc_gspacket.h"
+#include <stddef.h>
 
 #define GP_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define GP_H(a) (*(volatile uint16_t *)(uintptr_t)(a))
@@ -75,7 +76,7 @@ GP_INLINE void gp_next(uint32_t c) {
  * the double buffer only and leave STCYCL 4/4, as the constants' own packets do; a mesh still in VIF codes does not count.  0x3F0-0x3F7 (environment map) is not kept: programs write there.
  * Test builds (statistics on) send the packet with GP_SAME in its first NOP: dc_vu1.c compares it with VU1 memory. */
 __attribute__((weak)) uint32_t dc_gp_at;
-static struct { uint32_t ok, w[9][16], in[32]; } gp_vu __attribute__((aligned(32)));   /* ok: bit = slot, 9: the last product's inputs (in: b, a) */
+static struct { uint32_t ok, w[9][16] __attribute__((aligned(8))), in[32]; } gp_vu __attribute__((aligned(32)));   /* ok: bit = slot, 9: the last product's inputs (in: b, a); w: gp_same's 8-byte moves (another address is an address error on the console, not in the emulator) */
 enum { GP_MTX = 3, GP_IN = 1 << 9 };
 GP_INLINE void gp_seen(uint32_t t, uint32_t n) { if (dc_gp_at == t) dc_gp_at = t + n; }        /* n bytes of harmless tags at t */
 GP_INLINE void gp_gs_off(void);
@@ -95,25 +96,33 @@ GP_INLINE void gp_other(uint32_t adr, uint32_t n) {
 /* 1: slot k has the n qwords at s; else it has them now, for the packet that follows */
 static __attribute__((noinline)) uint32_t gp_same(uint32_t k, uint32_t s, uint32_t n) {
     uint32_t *q = gp_vu.w[k], j = n;
+    _Static_assert(!(offsetof(__typeof__(gp_vu), w) & 7), "gp_same: fmov pairs");
     const uint32_t bit = 1u << k;
     if (gp_vu.ok & bit) {
-        uint32_t x = 0, a = s;
+        uint32_t x = 0;
         do {
             __builtin_prefetch(q + 8);                            /* (both lie in more than one line, and nearly all are the same to the end) */
-            const uint32_t c = GP_W(a), d = GP_W(a + 4), e = GP_W(a + 8), f = GP_W(a + 12);
+            const uint32_t c = GP_W(s), d = GP_W(s + 4), e = GP_W(s + 8), f = GP_W(s + 12);
             x = (q[0] ^ c) | (q[1] ^ d) | (q[2] ^ e) | (q[3] ^ f);
-            q += 4; a += 16;
+            q += 4; s += 16;
         } while (!x && --j);
         if (!x) return 1;
-        q = gp_vu.w[k]; j = n;
+        q -= 4; s -= 16;   /* those before it are there */
     }
     if (k == GP_MTX) gp_vu.ok &= ~(uint32_t)GP_IN;
     gp_vu.ok |= bit;
+#ifdef __sh__
+    __asm__ __volatile__(
+        "fschg\n"
+        "1: fmov @%0+,dr0\n   add #16,%1\n   fmov @%0+,dr2\n   dt %2\n   fmov dr2,@-%1\n   fmov dr0,@-%1\n   bf.s 1b\n   add #16,%1\n"
+        "fschg" : "+r"(s), "+r"(q), "+r"(j) : : "fr0", "fr1", "fr2", "fr3", "t", "memory");
+#else
     do {
         const uint32_t c = GP_W(s), d = GP_W(s + 4), e = GP_W(s + 8), f = GP_W(s + 12);
         q[0] = c; q[1] = d; q[2] = e; q[3] = f;
         q += 4; s += 16;
     } while (--j);
+#endif
     return 0;
 }
 
