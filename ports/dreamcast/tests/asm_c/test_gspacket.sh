@@ -20,9 +20,10 @@ while todo:
     open(f'{T}/a_{a}.cpp', 'w').write(src)
     todo += re.findall(r'\b(?:jal|j)\s+func_([0-9A-F]{8})\b', src)
 EOF
+# wide_rows.txt: the rows of argmask_eff.txt with 64-bit arguments / results (their upper halves would be lost without)
 for f in $T/a_*.cpp; do
   o=$T/m_${f##*/a_}
-  MIPS2C_TRACE=0 python3 tools/mips2c.py $f $o
+  MIPS2C_TRACE=0 MIPS2C_MASKS=tests/asm_c/wide_rows.txt python3 tools/mips2c.py $f $o
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done

@@ -16,6 +16,10 @@
  *   (+0x20), the palette slot (node +4, s16; -1 none) = top (flag 8) or top * node matrix (+0x30), the optional
  *   per-node callback func_005165D0 (and func_00516C70's scale for node 0), the child (+8), pop, next sibling (+0xA).
  *   Its v0 is the last callee's (no caller reads it): 0 here.
+ * func_005189D0 (angle, &sin, &cos): from the quarter sine table 0x816C10 (1025 values, 16 steps between two), 65536 a turn.
+ * func_00518750 (d, m, angle): d = m turned about z. func_00518B00 (node): the node tree of an object without motion: as
+ *   0051D6D0, but translate, three angles (+0x18, their order from flags & 0xF00) and scale stand in the node; flags 1 / 2 / 4 leave
+ *   them out, 0x2000 takes the position from the base matrix. Inlined: 0x51A0B0, 0x518040, 0x5188F0, 0x519A10, 0x519BD0, 0x519D90, 0x51A290.
  * b105 DR PROF (windows 10-12): 0051D6D0 0.14 ms/frame self, 00518590 0.08, 0051CD20 0.07, 005182E0 0.03. */
 #include <stdint.h>
 #include <string.h>
@@ -328,3 +332,111 @@ static void ds_tree(uint32_t n, int32_t follow) {
     }
 }
 uint32_t __wrap_func_0051D6D0(uint32_t a0) { ds_tree(a0, -1); return 0; }
+
+/* ---- objects without motion: func_00518B00 with the angles' sine and cosine ---- */
+#define NB_BASE  0x00873C20u   /* gp - 0x4350: base matrix */
+#define NB_PAL   0x00873C30u   /* gp - 0x4340 */
+#define NB_CBOBJ 0x00873C34u   /* gp - 0x433C */
+#define NB_CBARG 0x00873C38u   /* gp - 0x4338 */
+#define NB_NODES 0x00873C3Cu   /* gp - 0x4334 */
+#define NB_STACK 0x00873C40u   /* gp - 0x4330 */
+#define NB_SCALE 0x0087287Cu   /* gp - 0x56F4: float */
+typedef struct { float s, c; } ds_sc;
+__attribute__((optimize("fp-contract=off")))
+static inline __attribute__((always_inline)) ds_sc ds_sincos(int32_t a) {   /* func_005189D0; the table has no -0 */
+    const float *const T = (const float *)(uintptr_t)0x00816C10u;
+    const uint32_t i = (uint32_t)a >> 4 & 0x3FF, k = (uint32_t)a & 15;
+    const float *p = T + i, *q = T + 1024 - i;
+    float s = *p, c = *q;
+    if (k) { const float f = (float)(int32_t)k * 0.0625f; s = s + f * (p[1] - s); c = c + f * (q[-1] - c); }
+    const uint32_t h = (uint32_t)a >> 14 & 3;
+    if (h & 1) { const float t = s; s = c; c = -t; }
+    if (h & 2) { s = -s; c = -c; }
+    return (ds_sc){ s, c };
+}
+uint32_t __wrap_func_005189D0(int32_t a, uint32_t ps, uint32_t pc) {
+    const ds_sc r = ds_sincos(a);
+    DS_F32(ps) = r.s; DS_F32(pc) = r.c;
+    return 0;
+}
+/* rows a and b (xyz) turned by the angle: a = b s + a c, b = b c - a s */
+__attribute__((optimize("fp-contract=off")))
+static __attribute__((noinline)) void ds_turn(ds_f *a, ds_f *b, int32_t ang) {
+    const ds_sc r = ds_sincos(ang);
+    const float s = r.s, c = r.c;
+    const float a0 = a[0], b0 = b[0], a1 = a[1], b1 = b[1], a2 = a[2], b2 = b[2];
+    a[0] = b0 * s + a0 * c; b[0] = b0 * c - a0 * s;
+    a[1] = b1 * s + a1 * c; b[1] = b1 * c - a1 * s;
+    a[2] = b2 * s + a2 * c; b[2] = b2 * c - a2 * s;
+}
+uint32_t __wrap_func_00518750(uint32_t d, uint32_t m, int32_t ang) {
+    d &= ~15u; m &= ~15u;
+    if (d != m) ds_copy(d, m);
+    ds_turn(DS_P(d), DS_P(d) + 4, ang);
+    return 0;
+}
+uint32_t __wrap_func_00518B00(uint32_t n) {
+    for (;;) {
+        const uint32_t nd = DS_W32(NB_NODES) + n * 0x90u;
+        ds_push(DS_W32(NB_STACK), 0);
+        const uint32_t top = DS_W32(DS_W32(NB_STACK) + 0xC);
+        ds_f *const M = DS_P(top);
+        uint32_t f = DS_W32(nd);
+        if (!(f & 1)) {
+            float x, y, z;
+            dc_xfpoint(f & 0x2000 ? (const float *)(uintptr_t)DS_W32(NB_BASE) : (const float *)(uintptr_t)top, DS_F32(nd + 0xC), DS_F32(nd + 0x10), DS_F32(nd + 0x14), &x, &y, &z);
+            M[12] = x; M[13] = y; M[14] = z;
+            if (!(f & 0x2000)) M[15] = 1.0f;
+        }
+        if (f & 0x1000) {
+            const uint32_t b = DS_W32(NB_BASE);
+            for (uint32_t k = 0; k < 0x30; k += 16) { DS_W32(top + k) = DS_W32(b + k); DS_W32(top + k + 4) = DS_W32(b + k + 4); DS_W32(top + k + 8) = DS_W32(b + k + 8); }
+        } else if (f & 0x1C0000u) {
+            if (f & 0x40000u) func_0051A470(top, 0);
+            if (DS_W32(nd) & 0x80000u) func_0051A470(top, 1);
+            if (DS_W32(nd) & 0x100000u) func_0051A470(top, 2);
+            f = DS_W32(nd);
+        }
+        if (!(f & 2)) {
+            const int32_t x = (int32_t)DS_W32(nd + 0x18), y = (int32_t)DS_W32(nd + 0x1C), z = (int32_t)DS_W32(nd + 0x20);
+            const uint32_t o = f & 0xF00;
+            ds_f *const Y = M + 4, *const Z = M + 8;
+            if (o == 0x400) {
+                if (y) ds_turn(Z, M, y);
+                if (x) ds_turn(Y, Z, x);
+                if (z) ds_turn(M, Y, z);
+            } else if (o == 0x100) {
+                if (y) ds_turn(Z, M, y);
+                if (z) ds_turn(M, Y, z);
+                if (x) ds_turn(Y, Z, x);
+            } else {
+                if (z) ds_turn(M, Y, z);
+                if (y) ds_turn(Z, M, y);
+                if (x) ds_turn(Y, Z, x);
+            }
+        }
+        if (!(f & 4)) {
+            const float x = DS_F32(nd + 0x24), y = DS_F32(nd + 0x28), z = DS_F32(nd + 0x2C);
+            M[0] = M[0] * x; M[1] = M[1] * x; M[2] = M[2] * x; M[3] = 0.0f;
+            M[4] = M[4] * y; M[5] = M[5] * y; M[6] = M[6] * y; M[7] = 0.0f;
+            M[8] = M[8] * z; M[9] = M[9] * z; M[10] = M[10] * z; M[11] = 0.0f;
+        }
+        __asm__ __volatile__("" : : : "memory");
+        const int32_t pal = DS_S16(nd + 4);
+        if (pal != -1) {
+            const uint32_t d = DS_W32(NB_PAL) + ((uint32_t)pal << 6);
+            if (f & 8) ds_copy(d, top);
+            else Matrix4_Multiply(d, top, nd + 0x30);
+        }
+        if (DS_W32(NB_CBOBJ)) {
+            if (!n && DS_W32(NB_CBARG)) DS_F32(NB_SCALE) = func_00516C70(top);
+            func_005165D0(DS_W32(NB_CBOBJ), DS_W32(NB_NODES), n, top, DS_W32(NB_CBARG), DS_F32(NB_SCALE));
+        }
+        const int32_t child = DS_S16(nd + 8);
+        if (child != -1) __wrap_func_00518B00((uint32_t)child);
+        ds_pop(DS_W32(NB_STACK));
+        const int32_t next = DS_S16(nd + 0xA);
+        if (next == -1) return 0;
+        n = (uint32_t)next;
+    }
+}
