@@ -7,8 +7,8 @@
   1. hw-irqsafe e66bee94d (printf in a handler can hang the console): needs a28a969d9769d3419's reading and a666d228725675362's test.
   2. Late-stage fixes: hw-late 7eadc800f + 4835c0c5f with hw-coll 970c59547 (compiled, not run: wait for the author), then a new cold order from late-play logs.
   3. hw-repack cb1a55756 (mixed code frames; read by a666d228725675362): goes with 2, not before.
-- **Not to be merged**: hw-skin2 / hw-skin3 (7e93278af, c7e8feaea, 9f4468b34): fault on the Deck bench, 22,610 entries written where hw-c21 writes 107,573; cause open.
-- **Later, one batch, because each rebuilds every game unit and needs a new block list**: ba1469c2e (translator; blocks_tr.txt from a trace) and hw-tail 02dd3bcf5 (tail calls, about -0.1 all, an estimate; no second reader yet).
+- **Waits for the coordinator**: hw-skin4 d5dd7eb9a (skin format, needs a new model bake) and 866418d9e + the commit on top (light, both or neither). Counted on the Deck: skinned functions 14.1 % less, just under the 15 % asked; the lost entries were matrix stores GCC dropped, fixed. No game run. hw-skin2 / hw-skin3 have that fault: never merge them.
+- **Later, one batch, because each rebuilds every game unit and needs a new block list**: ba1469c2e (translator; blocks_tr.txt from a trace) and hw-tail (tail calls, about -0.1 all, an estimate): NOT 02dd3bcf5 as it is, translated overlay units would get unsafe tail calls (aee75e2d167766e50); wait for the fix.
 - **Left out**: 5dd6df4b1, 16f6edac8 (duplicates), 637029138 (24c75ca41 has the same), 1ddbcb102 (96e1fb9a5 instead).
 - **Stick (user's request, 26195c6d6)**: diagonal blind pads may take another path.
 
