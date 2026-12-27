@@ -105,6 +105,12 @@ Delete this file when the batch is through.
 | d7a288694 | text_order.txt: dc_vu1_ta_sopen and dc_dma_chain_serial in the cache line of gs_pvr_vu_fgen (hw-sys3; list only, read by ac11) | 0.05 raw (cache model of 24 Dec) | NOT in c21b; at the link: both must follow gs_pvr_vu_fgen directly in the map (slot @6260, 32 bytes), else take it out |
 | 5180967c5 | pager: out of play the evictor makes room for the lent head slots (hw-coll; read by a28a) | late-stage / after a pause, not measured | NOT in c21b; watch: short faults after a pause (up to about 14 pages stored in idle time), 'l2 held pins' reaches 0 sooner after a play end |
 | fa43f489c | view culling: plane tests of a box (0x5157C0) and a sphere (0x5160C0) in SH-4 assembly, next mesh set prefetched (hw-prep4 37ccc9d12, e9cfe63fe, fabcf0f8a; read by a666, who also compared old and new objects in an own model: 5,600 cases, 0 different) | 0.01 for the prefetch; culling not measured (instruction counts equal) | NOT in c21b; never run on an emulator: look for missing models at the picture's edge, or drawn although outside; at a fault take 37ccc9d12 out |
+| 52b38d41b | TLB-miss vector: .cold pages go straight to the paged regions, no counters on NOSTATS discs (hw-coll; read by a666 and ac11) | 0.05-0.15 (estimate) | NOT in c21b; release builds return two instructions after LDTLB (nop, rte): the SH7750 manual asks for one between, Flycast cannot show a fault: a TLB crash or random wrong code on the console = take this out first. Tests that compare the counters need a build without NOSTATS |
+| 7b7dcaf2a | stats line: which skinned paths ran | 0 (stats builds only) | never seen in a run |
+| b62df55ce | Frame Skip: the saved setting decides, Off draws every update | 0 (Auto no longer runs under a saved Off) | run with a loaded save (goes on the c21c disc first) |
+| a1cfcc153 | hw-kos22: store-queue entries only on a new destination, page-in drops the I-cache alone, short mutex_unlock | ~0.1-0.25 estimated (cache model), more with many page-ins | never linked or run; textures or sound broken on the console only: take fc6a70812 out first |
+| 78c841246 | hw-kos22: memset under 64 B of whole words at the entry | 0.02-0.08 estimated | never linked or run on a disc |
+| 4874c0029 | hw-sys3: CRI vblank check looks at used slots only (8dfccb334, f1d84ed36); INTC masks (f4fab0d6d) | 0.1-0.2 estimated (cache model) | never linked or run; the disc file's create 0x6B9850 in no host session |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.

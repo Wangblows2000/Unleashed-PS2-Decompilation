@@ -1349,3 +1349,9 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 - Two passes: header, uv, fog, colour and alpha table of a kept mesh come from its record, not through the present state and back; the GS vertex registers once behind the last mesh. Estimate -0.05 to -0.1 ms an update.
 - VU1 program change (`pm_map`): the resident list is no longer moved up by one entry. The model gave dc_vu1_prog with it 0.11-0.17 ms in five places, 0.38-0.61 in the other five; the part saved is not known.
 - TA lists equal on 48 frames of four corpora (tests/pvr/run_eq.sh, 1,608 lines). Both sides must run on one machine: one ELF gives 1,314 different lines between the Deck and the laptop.
+
+## hw-sys3 (2026-12-27): sound, IOP, PS2 kernel, what is left of table-c19's 1.8-3.2 ms. ms NOT measured
+- c20 by function (cache model x 1.22, one window each, 0x2E / 0x06): 0.94 / 0.60 ms an update for the whole layer. The vblank check of dc_critick.c 0.33 / 0.15 (with dc_rna_quiet), threads and mutex wrap 0.17 / 0.10, FlushCache and its
+  purge 0.09 / 0.06 (gone in c21), INTC thread 0.09 / 0.06, sound driver with its IOP side 0.05 / 0.10, the rest below 0.05 each. Switches: about 47 sleep / wake pairs a second, one a main loop.
+- The vblank check read 319 cache lines a tick, about 190 of them slots nobody uses. Now the slots in use are known by a bit; the 11 create functions say when to look again. Estimate from the line counts: -0.2 / -0.09 ms an update.
+- Test: th-critick; new in it: every store that takes a slot falls inside a create function, every used slot has its bit; without the notes it fails. The disc file's create function (0x6B9850) runs in none of the sessions.

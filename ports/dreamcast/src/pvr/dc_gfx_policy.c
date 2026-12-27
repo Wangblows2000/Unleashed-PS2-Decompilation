@@ -204,6 +204,7 @@ void __wrap_func_00500E10(uint32_t self) {
     fs_held += (uint32_t)(dc_perf_clock() - t);
 }
 extern void dc_perf_slow(uint64_t t) __attribute__((weak));   /* src/prof/dc_hud.c: what a slow update waited for (dev builds) */
+extern void dc_fskip_sync(void) __attribute__((weak));   /* the game's setting -> dc_fskip_mode (src/platform/dc_fskip_menu.c) */
 int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its GS work is a skipped frame's (dropped) */
     if (!fs_calls) {                     /* no displayer calls: the pending frame's packets, if this window ran any */
         if (!busy) return 0;
@@ -226,9 +227,10 @@ int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its
         static uint32_t bu;
         if (++bu % 60 == 0) printf("BENCH u=%u t=%u fs=%u\n", (unsigned)bu, (unsigned)(t / 1000), (unsigned)fs_n);
     }
-    if (++fs_phase >= fs_n) {            /* new cycle: draw this frame, pick N for the cycle */
+    if (dc_fskip_sync) dc_fskip_sync();
+    const int m = dc_fskip_mode;
+    if (!m || ++fs_phase >= fs_n) {      /* new cycle: draw this frame, pick N for the cycle; Off: every frame, at once */
         fs_phase = 0;
-        const int m = dc_fskip_mode;
         fs_n = m < 0 ? fs_auto_n() : m >= 2 && m <= 16 ? (uint32_t)m : 1u;
         dc_perf_skip = fs_n;
     }

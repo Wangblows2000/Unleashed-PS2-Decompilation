@@ -636,7 +636,20 @@ static uint32_t anon_frame(void) {                      /* a frame for a fault o
     return f;
 }
 dc_vm_stats_t dc_vm_stats;
-extern void cache_write_ccr(uint32_t clear, uint32_t set);   /* KOS cache.s: CCR write from P2 */
+/* Nothing of a frame's old content in the I-cache any more: CCR.ICI alone, IRQs masked, from P2 as the SH-4 asks (8 instructions before the
+ * return to cached code). Not KOS's cache_write_ccr: it empties the operand cache first, 512 lines by a loop that is itself fetched from
+ * RAM, 0.2 ms a page-in with IRQs masked, and the game loads what it had there again. The new content is in RAM by then
+ * (dcache_wback_range, all callers); loads of it through any view find the same physical lines. */
+static void __attribute__((noinline)) icache_drop_p2(void) {
+    volatile uint32_t *ccr = (volatile uint32_t *)0xFF00001Cu;
+    *ccr |= 0x800u;
+    __asm__ volatile("nop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop" ::: "memory");
+}
+static void icache_drop(void) {
+    const int o = irq_disable();
+    ((void (*)(void))((uintptr_t)icache_drop_p2 | 0xA0000000u))();
+    irq_restore(o);
+}
 
 static inline uint32_t pg_bytes(int sz) { return sz == DC_VM_1K ? 1u << 10 : sz == DC_VM_4K ? 4u << 10 : sz == DC_VM_64K ? 64u << 10 : 1u << 20; }
 
@@ -2286,9 +2299,15 @@ __asm__(
 "    mov.l   .Lvb_fast,r2\n"
 "    mov.l   .Lvb_tea,r1\n"
 "    mov.l   @r1,r1\n"
+"    mov     r1,r0\n"
+"    shlr16  r0\n"
+"    shlr8   r0\n"
+"    cmp/eq  #0x40,r0\n"                /* .cold (0x40xxxxxx, no ANON region there): half of the misses, straight to the PAGED regions */
+"    bt      .Lvb_go\n"
 "    mov.l   @r2,r0\n"
 "    tst     r0,r0\n"
 "    bt      .Lvb_an\n"
+".Lvb_go:\n"
 "    bra     .Lvb_pg\n"                    /* ANON fast path off: the PAGED regions still are served */
 "    nop\n"
 ".Lvb_an:\n"
@@ -2386,6 +2405,7 @@ __asm__(
 "    mov.l   r0,@(52,r6)\n"              /* PTEA */
 "    ldtlb\n"
 "    nop\n"
+#ifndef DC_NOSTATS
 "    mov.l   @(32,r2),r6\n"
 "    mov.l   @r6,r0\n"
 "    add     #1,r0\n"
@@ -2393,6 +2413,7 @@ __asm__(
 "    mov.l   @(40,r2),r0\n"
 "    add     #1,r0\n"
 "    mov.l   r0,@(40,r2)\n"             /* dc_vm_fast.hits++ */
+#endif
 "    rte\n"
 "    nop\n"
 ".Lvb_slow:\n"
@@ -2469,6 +2490,7 @@ __asm__(
 "    mov.l   r0,@(52,r6)\n"              /* PTEA */
 "    ldtlb\n"
 "    nop\n"
+#ifndef DC_NOSTATS
 "    mov.l   @(16,r2),r6\n"
 "    mov.l   @r6,r0\n"
 "    add     #1,r0\n"
@@ -2476,6 +2498,7 @@ __asm__(
 "    mov.l   @(24,r2),r0\n"
 "    add     #1,r0\n"
 "    mov.l   r0,@(24,r2)\n"              /* dc_vm_fpg.hits++ */
+#endif
 "    rte\n"
 "    nop\n"
 "    .align 2\n"
@@ -2885,7 +2908,7 @@ static int mx_miss(region_t *r, uint32_t va) {            /* TLB-miss exception,
         if (mx_cnt[c] == 4) {
             mx_cur = (mx_cur + 1) % mx_n;
             mx_empty(mx_cur); memset(mx_cnt, 0, sizeof mx_cnt);
-            cache_write_ccr(0, 0x800);                    /* no translation leads there: nothing of the frame comes back into the I-cache */
+            icache_drop();                                /* no translation leads there: nothing of the frame comes back into the I-cache */
         }
         const uint32_t s = c + 4u * mx_cnt[c];
         m = mx_cur; d = pool + mx_f[m] * DC_VM_FRAME + s * DC_VM_PART;
@@ -2929,7 +2952,7 @@ static void evict(unsigned i) {
  * on (~50 us of IRQ masking per page-in otherwise: 2048 lines + CCR.ICI) */
 static void frame_clean(unsigned i) {
     dcache_wback_range((uintptr_t)(pool + i * DC_VM_FRAME), DC_VM_FRAME);
-    cache_write_ccr(0, 0x800);                          /* CCR.ICI: invalidate the whole I-cache (blocks IRQs itself) */
+    icache_drop();
 }
 static void frame_map(unsigned i, region_t *r, uint32_t page) {
     if (mx_n) mx_page(r->va + page * DC_VM_FRAME, 1);
@@ -3282,7 +3305,7 @@ static void pager_entry(fault_t *f) {
         dc_vm_stats.thread_fill_ns += DC_STAT_NS() - t0;
         DC_CRUMB(CR_PAGER, f->va, 0x2);
         const uint32_t k = f->va >> 12 & 15u;
-        if (rc) { dcache_wback_range((uintptr_t)(pool + i * DC_VM_FRAME + k * DC_VM_PART), DC_VM_PART); cache_write_ccr(0, 0x800); }
+        if (rc) { dcache_wback_range((uintptr_t)(pool + i * DC_VM_FRAME + k * DC_VM_PART), DC_VM_PART); icache_drop(); }
         else frame_clean(i);
         DC_CRUMB(CR_PAGER, f->va, 0x3);
         o = irq_disable();
