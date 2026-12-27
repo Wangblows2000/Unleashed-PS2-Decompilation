@@ -1048,9 +1048,11 @@ XBASE = 0x30F     # a0-a3 f12 f13: always passed to a vtable-slot callee (regist
 # cache depends on that file): one listed there without `f` (new in this link) has a column 3 from its MIPS body, so
 # its call sites keep every register (AFULL). Read by load_tables (gamelink's spawned pool workers start after the write).
 NATNEW = set()
+GIVEN = {}        # func -> ARGR bits some caller gives it (argmask `given`, last column `g....`); missing = all
 if os.environ.get('MIPS2C_MAYDEF'):   # argmask_x.py ARGMASK_MAYDEF_OUT (same bit order: a0-a3 t0-t3 f12-f19)
     MAYDEF = {l.split()[0]: int(l.split()[1], 16) for l in open(os.environ['MIPS2C_MAYDEF']) if l.strip() and not l.startswith('slot')}
     OWNIN = {p[0]: int(p[2], 16) for p in (l.split() for l in open(os.environ['MIPS2C_MAYDEF'])) if len(p) >= 3}
+    GIVEN = {p[0]: int(p[-1][1:], 16) for p in (l.split() for l in open(os.environ['MIPS2C_MAYDEF'])) if p[-1][0] == 'g'}
 def natnew_load():
     NATNEW.clear(); md = os.environ.get('MIPS2C_MAYDEF')
     nf = os.path.join(os.path.dirname(os.path.abspath(md)), 'argmask_fixed.txt') if md else None
@@ -1203,11 +1205,15 @@ def x_analyse(body, jt, ret_float, name=None):
         calls = {i: (d, k & AFULL) for i, (d, k) in calls.items()}
     # staleness (forward, must; both rules at once): set by a call's kill, cleared by any (may-)definition
     TOP = -1; st = [TOP] * n
-    if n: st[0] = 0
+    # a register beyond the function's own row holds nothing at its entry: no caller gives it, or nothing reads it (argmask.py
+    # `given`, docs/ABI_AUDIT.md section 46); a later computed call then gets no made-up 0 for it
+    ab = 0
+    if name in MASKS: ab = AFULL & ~(((1 << MASKS[name][0]) - 1) | (((1 << MASKS[name][1]) - 1) << 8))
+    if n: st[0] = ab | ab << 16 | (AFULL & ~GIVEN.get(NAME2F.get(name, name), AFULL)) << 32
     work = [0] if n else []
     def out(i, s):
-        s &= ~(dfn[i] | dfn[i] << 16)
-        if i in dslot and dslot[i] in calls: s |= calls[dslot[i]][1]
+        s &= ~(dfn[i] | dfn[i] << 16 | dfn[i] << 32)
+        if i in dslot and dslot[i] in calls: k = calls[dslot[i]][1]; s |= k | (k & AFULL) << 32
         return s
     while work:
         i = work.pop(); o = out(i, st[i])
@@ -1221,9 +1227,14 @@ def x_analyse(body, jt, ret_float, name=None):
     for i, (d, k) in calls.items():
         kill[i] = k & AFULL
         sd = st[d] if st[d] != TOP else 0
-        sd = sd & ~(dfn[d] | dfn[d] << 16) if st[i] != TOP else 0   # at the call: after its delay slot, before its own kill
+        sd = sd & ~(dfn[d] | dfn[d] << 16 | dfn[d] << 32) if st[i] != TOP else 0   # at the call: after its delay slot, before its own kill
         # a convention leftover stays an argument only for a callee whose own code reads that register (x_calluse)
         stale[i] = (sd & AFULL) | (sd >> 16 & AFULL & ~x_calluse(body, i, lab))
+        # a computed call: arguments fill a0.. and f12.. in order. What lies above a register that holds no argument (written by
+        # an earlier call, or not given to this function: argmask.py `given`, bits 32-47) is scratch
+        if not held and body[i][1] == 'jalr':
+            h = sd >> 32
+            for m in (0x00FF, 0xFF00): stale[i] |= m & -(h & m & -(h & m))
     return kill, stale
 
 XGI = '({ u32 g_; __asm__("" : "=r"(g_)); g_; })'   # unspecified value: no instruction, no live range before the call

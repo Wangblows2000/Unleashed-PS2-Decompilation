@@ -2546,3 +2546,25 @@ host arithmetic), NaN results old -> new: sin 17,137 -> 0, cos 35,333 -> 0, tan 
 - 79 bool parameters rewritten to whole-register tests, 0 written or address-taken, so that class has no gap.
 - `tools/audit/void_ret.py` does not cover `src/overlays` (translated anyway).
 - c657aae4: the object store keeps `<obj>.uninit` / `.layout`; entries stored before it show as `.noside` (not covered).
+
+## 46. Arguments no caller gives (`tools/argmask.py` `given`, mips2c x_analyse, 2026-12-27)
+
+A computed call makes all 8 + 8 argument registers live in the function around it, and through it in every caller: 13,994 of
+29,322 rows were 8 / 8. Most of these parameters are leftovers that nobody set. Three rules, together with the liveness:
+
+1. Return edges keep only what E1 passes on: what the function's own code reads after the call, or what the next callee reads
+   (column 3). A function with such an own read (E1X, hand-written) keeps all the call cannot write.
+2. `given`, per function: (a) what no call site holds is no parameter. A site holds what was written on some path since the last
+   call, what a call in between cannot write, and the caller's own parameters still in their registers. (b) A direct call passes
+   every parameter, so what one direct site does not hold is none. (c) Arguments fill a0.. and f12.. in order: a gap ends them.
+   Exceptions: what the function's own code, or a direct callee it hands the register on to, reads stays; an address-taken
+   function gets a0-a3 and what its vtable slots' sites hold, one with a pointer elsewhere or without a call site what any
+   computed call holds.
+3. mips2c: a register beyond the function's own row starts as a leftover, so a computed call gets no made-up 0 for it, and
+   nothing above the first gap at a computed call is passed (last column `g....` of the may-def file).
+
+Call sites no entry reaches (391 direct ones, 270 targets) say nothing under (b): `this` thunks no list names (0x1F32B0:
+`j func_1F2170 / addiu a0,-0xC`) looked like callers that pass a0 alone. Their targets count as reached by any computed call.
+
+Check against the 3,367 natives with a prototype: no declared parameter lost. Without the exception for reads seven are:
+0x534E70, 0x67EB10, 0x67ECC8 (read by the own code), 0x6B47A0, 0x6B4888, 0x6C4808, 0x6C4868 (universal 8 + 8 lists).

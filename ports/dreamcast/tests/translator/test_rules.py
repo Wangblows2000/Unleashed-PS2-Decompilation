@@ -700,6 +700,36 @@ if mode == 'L':   # 64-bit scans over the whole function extent: LC reads LR's v
     fa = os.path.join(outd, 'fa.txt'); open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(F)))
     sys.argv = ['argmask.py', os.path.join(outd, 'am.txt'), '-', fa]
     A.main(); sys.exit(0)
+if mode == 'G':   # `given` (section 46): X.. are all-live (a computed call through a pointer in memory); P.. call them, each after CL,
+    # which writes every argument register
+    def mt(k): return (17 << 26) | (4 << 21) | (k << 11)   # mtc1 zero, f<k>
+    def set_(*rs): return [r3(0x21, r, 'zero', 'zero') for r in rs]
+    CC = [i(0x23, 't9', 'zero', 0x40), (R['t9'] << 21) | (31 << 11) | 9, NOP, JR, NOP]   # lw t9; jalr t9
+    n = lambda k: B0 + 0x80 * k
+    CL, LEAF, RD, X1, X2, X3, X4, X5, X6 = (n(k) for k in range(9))
+    def call(f, *rs): return [jal(CL), NOP] + set_(*rs) + [jal(f), NOP]
+    R['t1'] = 9
+    F = {CL: set_('a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3') + [mt(k) for k in range(12, 20)] + [JR, NOP],
+         LEAF: [r3(0x21, 'v0', 'a0', 'zero'), JR, NOP], RD: [r3(0x21, 'v0', 'a1', 'zero'), JR, NOP],
+         X1: CC, X2: [r3(0x21, 'v0', 'a1', 'zero')] + CC, X3: [jal(RD), NOP] + CC, X4: CC, X5: CC, X6: CC,
+         n(9): call(X1, 'a0', 'a1') + call(X1, 'a0') + [JR, NOP],       # a1 only at one of the two sites
+         n(10): call(X2, 'a0', 'a1') + call(X2, 'a0') + [JR, NOP],      # the same, X2 reads a1 itself
+         n(11): call(X3, 'a0', 'a1') + call(X3, 'a0') + [JR, NOP],      # the same, X3 hands a1 to RD
+         n(12): call(X4, 'a0', 'a2') + [JR, NOP],                       # a gap: a2 is scratch
+         n(13): [jal(CL), NOP] + set_('a0', 'a1') + [jal(LEAF), NOP] + set_('a0', 'a2') + [jal(X5), NOP, JR, NOP]}   # LEAF leaves a1 alone
+    F[n(13)] += [NOP, (2 << 26) | (X6 >> 2), r3(0x21, 'a0', 'zero', 'zero')]   # a thunk no list names: j X6
+    F[n(14)] = call(X6, 'a0', 'a1', 'a2') + [JR, NOP]; F[n(15)] = CC
+    U = n(14) + 0x40; F[U] = [r3(0x21, 'v0', 'a0', 'a1'), r3(0x21, 'v0', 'a2', 't3'), (17 << 26) | (16 << 21) | (19 << 16) | (19 << 11), JR, NOP]   # a callback: the union of the computed calls
+    img = bytearray(0x900); struct.pack_into('<I', img, 0x840, U)
+    for a, ws in F.items():
+        for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
+    A.B.ELF, A.B.BASE, A.B.FOFF = bytes(img), B0, 0
+    A.TEXT_END, A.DATA_END = B0 + 0x800, B0 + 0x900
+    os.makedirs(os.path.join(outd, 'L'), exist_ok=True); os.environ['UNLEASHED_GAME'] = os.path.join(outd, 'L')
+    os.environ['ARGMASK_MAYDEF_OUT'] = os.path.join(outd, 'md.txt')
+    fa = os.path.join(outd, 'fa.txt'); open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(F)))
+    sys.argv = ['argmask.py', os.path.join(outd, 'am.txt'), '-', fa]
+    A.main(); sys.exit(0)
 img = bytearray(0x340)
 for a, ws in F.items():
     for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
@@ -726,12 +756,18 @@ if os.path.exists(vpy):
     open(os.path.join(tmp, 'src', 'game', 'mw_vtables.csv'), 'w').write('class_symbol,vtable_address\n')
     open(os.path.join(tmp, 't.py'), 'w').write(AM_SRC)
     rows = {}
-    for mode in ('0', '1', '0f', 'L'):
+    for mode in ('0', '1', '0f', 'L', 'G'):
         r = subprocess.run([vpy, os.path.join(tmp, 't.py'), ampy, os.path.join(PORT, 'tools'), tmp, mode], capture_output=True, text=True)
         rows[mode] = {l.split()[0][5:]: (int(l.split()[1]), int(l.split()[2])) for l in open(os.path.join(tmp, 'am.txt'))} if r.returncode == 0 else {}
         if mode == 'L': rawL = {l.split()[0][5:]: l.split()[3:] for l in open(os.path.join(tmp, 'am.txt'))} if r.returncode == 0 else {}
         if r.returncode: print(r.stderr[-800:])
     d, c = rows['0'], rows['1']
+    gr = [rows['G'].get(f'{0x00100000 + 0x80 * k:08X}') for k in (3, 4, 5, 6, 7, 8, 15)]
+    for k, (want, why) in enumerate((((1, 0), 'a register one direct call site does not hold is no parameter'), ((2, 0), '... unless the function reads it itself'),
+                                     ((2, 0), '... or hands it to a direct callee that reads it'), ((1, 0), 'a register above a gap is scratch'),
+                                     ((3, 0), 'a register held over a leaf that leaves it alone is no gap'), ((3, 0), 'a thunk no list names does not count as a caller without arguments'),
+                                     ((8, 8), 'a function nothing calls keeps its row'))):
+        check('argmask given: ' + why, gr[k] == want, str(gr[k]))
     check('argmask: secondary vtable {rtti, -0x20, slot0} joins the slot-0 union (vcall caller reads t0)', d.get('00100240') == (5, 0), str(d.get('00100240')))
     check('argmask: a main function only an overlay vtable holds joins its slot (slot 1: G + H reads t3)', d.get('00100260') == (8, 0), str(d.get('00100260')))
     check('argmask: an overlay entry joins its vtable slot with its own liveness (slot 2: OVF reads t2)', d.get('00100280') == (7, 0), str(d.get('00100280')))
@@ -1152,6 +1188,16 @@ try:
     check('E1: the register the callee\'s own code reads is still passed (t1), the rest are unspecified / dropped',
           b.count(XI) == 5 and 't1' in b and 'f12' not in b and '(u32, u32, u32, u32, u32, u32))&func_00200200)' in b, b)
     check('E1: no call before it -> the full row', c.count('u32') >= 16 and 'f19' in c and XI not in c, c)
+    # section 46: a computed call after a gap; the function's row is (1, 0), a2 is written, a1 given (its row lacks it: unread) or not
+    srcj = os.path.join(tmp, 'func_00100F00.cpp'); dstj = os.path.join(tmp, 'oj.cpp')
+    open(srcj, 'w').write('#include "common.h"\nextern "C" asm void func_00100F00(void) {\n    addiu sp, sp, -0x20\n    sd ra, 0x10(sp)\n    lw t9, 0x40(a0)\n'
+                          '    addiu a2, zero, 5\n    jalr t9\n    nop\n    ld ra, 0x10(sp)\n    jr ra\n    addiu sp, sp, 0x20\n}\n')
+    mips2c.MASKS['func_00100F00'] = (1, 0, 0); jc = {}
+    for gv in (0x0001, 0x0003):
+        mips2c.GIVEN = {'func_00100F00': gv}; mips2c.translate_file(srcj, dstj); jc[gv] = [l for l in open(dstj).read().splitlines() if 'mips_resolve((u32)r_jt)' in l][0]
+    mips2c.GIVEN = {}; del mips2c.MASKS['func_00100F00']
+    check('given: a computed call passes nothing above a register its function was not given', '(u32 (*)(u32))(' in jc[1] and 'r_a2' not in jc[1], jc[1])
+    check('given: a register given but in no row (unread) is no gap: a2 is passed, a1 unspecified', 'r_a2' in jc[3] and jc[3].count(XI) == 1, jc[3])
     # E2: a tail call (`j`) after a call drops its leftovers the same way
     srct = os.path.join(tmp, 'func_00100800.cpp'); dstt = os.path.join(tmp, 'ot.cpp')
     open(srct, 'w').write('#include "common.h"\nextern "C" void func_00200000(void);\nextern "C" void func_00200100(void);\n'
