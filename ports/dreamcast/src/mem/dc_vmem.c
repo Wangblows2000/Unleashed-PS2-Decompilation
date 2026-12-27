@@ -1572,7 +1572,7 @@ static inline int frec(unsigned i) {                    /* frame i holds a page 
 extern void dc_cold_file_missed(uint32_t sa, uint32_t eo) __attribute__((weak));   /* src/mem/dc_cold.c, stats builds: the "fp:" line */
 extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst, int game) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
 extern void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* the VRAM L2 slots */
-extern int dc_cold_l2_spare(void) __attribute__((weak));
+extern int dc_cold_l2_spare(uint32_t vram_free) __attribute__((weak));
 extern uint32_t dc_cold_file_far(void) __attribute__((weak));
 extern int dc_cold_file_keep(uint32_t sa, uint32_t eo, uint32_t far) __attribute__((weak));   /* dropped now it would come back from the disc */
 extern int dc_cold_in_play(void) __attribute__((weak));   /* stage play (dc_cold.c play_watch): the disc is the music's */
@@ -2072,7 +2072,7 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     const int cycle = rs != rs0;
     rs0 = rs;
     use_update();
-    const int spare = dc_cold_l2_spare && play_raw() ? dc_cold_l2_spare() : 0x7FFF;   /* slots the code can do without */
+    const int spare = dc_cold_l2_spare && play_raw() ? dc_cold_l2_spare(vram_free) : 0x7FFF;   /* slots the code can do without */
     if (spare < 0 && nrt) {                              /* the play has asked for more pages since: one back a flip, an empty one first */
         const uint32_t ms = rt_rel_ms, u = rt_rel_u;
         const int ok = dc_vm_vraw_release(DC_VM_FRAME) != 0;
