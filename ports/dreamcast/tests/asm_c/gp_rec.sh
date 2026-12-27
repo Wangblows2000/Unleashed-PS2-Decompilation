@@ -52,7 +52,7 @@ def cut(a, b): i = s.index(a); return s[i:s.index(b, i)]
 g = cut('/* ---------------- GS state ---------------- */', '/* ---------------- frame clock')
 w = cut('#define GW_NOP 0xFF', '/* ---------------- GIF parser')
 r = cut('static __attribute__((noinline)) void regs_new(', "/* p: a tag, none open.  A quad's (quad_run)")
-setr = re.search(r'^#define SETR.*\n', s, re.M)[0]
+setr = '#define D_ALL 1u\n' + cut('#define SETR(', 'static void gs_trxdir')
 open(sys.argv[1] + '/r.c', 'w').write('''#include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -67,11 +67,18 @@ static void gs_prim(uint32_t v) { abort(); }
 ''' + w + '''static void dc_gs_gif_stream(const uint64_t *p, uint32_t q) { if ((p[0] & 0x7FFF) + 1 != q || p[0] >> 60 != 1) abort(); for (uint32_t i = 1; i < q; i++) gs_write_ad(p[2 * i + 1] & 0xFF, p[2 * i]); }
 ''' + r + '''int main(void) { static const uint8_t R[] = { 0x14, 0x15, 0x18, 0x19, 0x1A, 0x1B, 0x3B, 0x3D, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x47, 0x48, 0x4C, 0x4D, 0x4E, 0x4F }; int bad = 0;
  for (int i = 0; i < 2000000; i++) { const uint32_t r = R[rand() % sizeof R], p = (r == 0x40 || r == 0x42 || r == 0x47 || r == 0x4C || r == 0x4E || r == 0x3F) && rand() % 2, hi = rand() % 3 ? 0 : rand() % 3, lo = rand() % 3;
-  __typeof__(gs) g0, g1; uint32_t d0; int l0; dirty = rand() % 4; pt_lock = rand() % 2; gif.left = rand() % 8 == 0; const uint32_t d = dirty; const int l = pt_lock; g0 = gs;
-  gs_write_ad(r, (uint64_t)hi << 32 | lo); if (p) gs_write_ad(r + 1, (uint64_t)hi << 32 | lo); g1 = gs; d0 = dirty; l0 = pt_lock; gs = g0; dirty = d; pt_lock = l; closed = 0;
+  __typeof__(gs) g0, g1; uint32_t d0; int l0; static uint64_t w0[32]; memcpy(w0, gw_was, sizeof w0); dirty = rand() % 4; pt_lock = rand() % 2; gif.left = rand() % 8 == 0; const uint32_t d = dirty; const int l = pt_lock; g0 = gs;
+  gs_write_ad(r, (uint64_t)hi << 32 | lo); if (p) gs_write_ad(r + 1, (uint64_t)hi << 32 | lo); g1 = gs; d0 = dirty; l0 = pt_lock; gs = g0; dirty = d; pt_lock = l; memcpy(gw_was, w0, sizeof w0); closed = 0;
   if (!p && rand() % 2) gs_pvr_reg(lo, hi, r); else gs_pvr_regs(lo, 8u << 24 | hi << 16 | p << 8 | r); const int ch = memcmp(&g0, &g1, sizeof g0) != 0;
   bad += memcmp(&g1, &gs, sizeof g1) || d0 != dirty || l0 != pt_lock || (ch && !closed && !gif.left); }
- printf("gs_pvr_regs: %d of 2000000 differ\\n", bad); return bad != 0; }
+ printf("gs_pvr_regs: %d of 2000000 differ\\n", bad);
+ /* gw_set: a word's bit is set exactly while it differs from its value at the last build; a lock that ends, or anything else, asks for a build whatever comes */
+ static const uint8_t D[] = { 0x06, 0x14, 0x42, 0x47, 0x4E, 0x4F, 0x1A, 0x1B, 0x18, 0x40 }; int wrong = 0, back = 0; uint64_t bl[32]; uint32_t all = 0; dirty = 0; pt_lock = 0; gif.left = 0; memcpy(bl, &gs, sizeof bl);
+ for (int i = 0; i < 2000000; i++) { if (rand() % 6 == 0) { dirty = 0; all = 0; pt_lock = rand() % 5 == 0; memcpy(bl, &gs, sizeof bl); } if (rand() % 40 == 0) { dirty = 1; all = 1; }
+  const uint32_t r = D[rand() % sizeof D]; const uint64_t v = r == 0x1A || r == 0x1B ? rand() % 2 : (uint64_t)(rand() % 2) << 32 | rand() % 2; const int same = ((uint64_t *)&gs)[(gw_reg[r] & (GW_CALL - 1)) - 1] == v; const uint32_t was = dirty;
+  if (pt_lock && !same) all = 1; gs_write_ad(r, v); if (!same && pt_lock) wrong++;
+  uint32_t x = all; for (int j = 0; j < 22; j++) if (bl[j] != ((uint64_t *)&gs)[j]) x |= 2u << j; wrong += all ? !(dirty & 1) : x != dirty; back += was && !dirty; }
+ printf("gw_set: %d of 2000000 wrong, %d times back to the built state\\n", wrong, back); return bad || wrong; }
 ''')
 EOF
 gcc -O1 -w -Isrc/platform -o $T/r $T/r.c && $T/r

@@ -29,7 +29,9 @@ def cut(s):
     j = re.search(r'\n\} cur( __attribute__\(\(aligned\(32\)\)\))?;', s); o += s[s.rindex('\nstatic struct {', 0, j.start()):j.end()] + '\n'
     j = s.index('\n} fk_t;'); o += s[s.rindex('\ntypedef struct {', 0, j):j + 9] + 'static fk_t fk;\nstatic int pt_lock;\n' + ('' if HOT else 'static uint32_t serial_ctr = 1;\n')
     o += re.search(r'^#define D_ALL 1u\n(#define D_.*\n)*(static uint32_t dirty.*\n)?', s, re.M)[0] if '#define D_ALL' in s else 'static int dirty = 1;\n#define D_UPL 1\n'
-    m = re.search(r'^#define SETR.*\n', s, re.M); o += m[0]
+    m = re.search(r'^#define SETR.*\n', s, re.M)
+    # (gw_set takes a bit back at the last build's value: gp_rec.sh; here every write asks for a build)
+    o += '#define SETR(R, V) do { uint64_t v_ = (V); if ((uint64_t)(R) != v_) { (R) = v_; dirty |= 2u << (&(R) - (uint64_t *)&gs); pt_lock = 0; } } while (0)\n' if 'gw_set' in m[0] else m[0]
     old_ = 'static void build_full(void);' in s
     if old_: o += re.search(r'^static struct \{ uint32_t epoch.*\} bm;\n', s, re.M)[0] + re.search(r'^static struct \{ unsigned hits.*\} bm_n;', s, re.M)[0] + '\n'
     elif HOT:
