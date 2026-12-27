@@ -80,6 +80,7 @@ Delete this file when the batch is through.
 | 9eb598500 | hot.txt: the collision tree walks 0x62F5E0, 0x630FE0 and the motion step 0x5D46C0 are resident again (they were on the last rare page, read again and again in play) | late-stage; not measured | link (_end + 13.4 KiB), game, console |
 | d6639c909 | register records: TEXFLUSH paired with SCISSOR_1 of the same value keeps the SCISSOR_1 write (hw-regrec; read by ac11) | 0 (fault not seen in game data) | game, console |
 | 4e71735d8 | late-stage: warm code tier keeps its slots and comes back in one sweep, page ages by game updates, mixed 4 KiB code frames, enemy overlay in the sweep (hw-late2 = hw-late + hw-coll + hw-repack; read by a666) | late-stage; not measured | game, console: no clean run yet (asked of a28a). Suspect for hangs, wrong code after a page change, slow loads |
+| fe7788ee1 | list_ready: a state's header in 12 code lines, not 16 (hw-sys3; read by a666) | small, estimate | game, console |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
