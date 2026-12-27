@@ -71,6 +71,7 @@ static void pvr_list_finish(void) { static const uint32_t end[8]; idle("end of l
 /* fog colour / render start of pvr_ta.c: no render runs here, ta_release may write the registers (nothing to model) */
 static uint32_t ta_fogcol, fog_q;
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));
+static void fog_next(void) { }
 static void render_regs(void) { (void)fog_q; }
 static void ta_depths(int l, const ta_seg_t *s, int n, int k) {}
 #define ITP_ENTRIES(p, n) ((void)0)
