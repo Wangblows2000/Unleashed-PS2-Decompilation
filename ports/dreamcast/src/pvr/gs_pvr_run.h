@@ -184,7 +184,7 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         N.blk = rcx[x].blk; N.span = rcx[x].span; N.check = rcx[x].check; N.nrec = rcx[x].nrec;
         if (!k) s0 = ub[i].set; else if (ub[i].set != s0) s0 = 0;
     }
-    N.next = (uint8_t)ictx.next; N.ser = &dc_dma_chain_serial ? dc_dma_chain_serial : 0;
+    N.ser = &dc_dma_chain_serial ? dc_dma_chain_serial : 0;
     if (s0 && (rs[s0 - 1].n != N.n || rs[s0 - 1].nz || rs[s0 - 1].xpos != N.xpos || rs_differ(&rs[s0 - 1], &N))) s0 = 0;
     if (!s0) {
         for (uint32_t k = 0; k < N.n; k++) if (ub[N.slot[k]].set) rs_free(ub[N.slot[k]].set - 1u, PF_PARK);
@@ -198,7 +198,7 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         uint32_t wt = 0;
         for (uint32_t k = 0; k < N.n; k++) { const upl_t *U = &upl[N.slot[k]]; wt += U->vbytes / 32 + (U->cdat ? U->cn & 0x1FF : 0u); }
         rs_wt[s0 - 1] = (uint16_t)(wt < 0xFFFF ? wt : 0xFFFF);
-        rs[s0 - 1] = N; rs_tick[s0 - 1] = (uint8_t)park_tick; rs_used[(s0 - 1) / 32] |= 1u << (s0 - 1) % 32; rc_s.made++;
+        rs[s0 - 1] = N; rs_next[s0 - 1] = (uint8_t)ictx.next; rs_tick[s0 - 1] = (uint8_t)park_tick; rs_used[(s0 - 1) / 32] |= 1u << (s0 - 1) % 32; rc_s.made++;
         rs[s0 - 1].nx = sh[SH_H(N.stub)]; sh[SH_H(N.stub)] = (uint8_t)s0;
         for (uint32_t k = 0; k < N.n; k++) {
             const int i = N.slot[k];
@@ -223,7 +223,7 @@ static __attribute__((noinline)) void rl_put(void) {
     gs.trxdir = 0;
     xfer.u = -1; xfer.same = 0;
     ictx.stub = (const uint8_t *)(uintptr_t)S1->stub; ictx.blk = NULL; ictx.ba = ictx.stub + S1->blk; ictx.span = S1->span; ictx.check = S1->check;
-    ictx.nrec = S1->nrec; ictx.next = S1->next;
+    ictx.nrec = S1->nrec; ictx.next = rs_next[S1 - rs];
     if (&dc_dma_chain_serial) ictx.ser = S1->ser;
 }
 static __attribute__((noinline)) int run_stub(rset_t *S1, uint32_t *sv) {   /* is the asset still the set's? sv: its rs_sv */
@@ -283,7 +283,8 @@ static inline __attribute__((always_inline)) uint32_t run_take(rset_t *S1, const
         if (__builtin_expect(pd_n == PD_N, 0)) pd_sync_run();
         pd[pd_n].lo = (uint16_t)lo; pd[pd_n].hi = (uint16_t)hi; pd[pd_n++].s = (uint16_t)s;
         S1->nz |= PD_BIT;
-        ubh[DBH(lo)].slot = (uint16_t)(S1->slot[n - 1] + 1);     /* its texture, the lower one: tex_view looks there (and asks its b0) */
+        const uint32_t t = S1->slot[n - 1];                      /* its texture, sent last: tex_view looks under its block (and asks its b0) */
+        ubh[DBH(ub[t].b0)].slot = (uint16_t)(t + 1);
         dirty |= D_UPL;
         DC_STAT(rc_s.put++);
     }

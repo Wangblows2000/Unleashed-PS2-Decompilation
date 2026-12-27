@@ -13,6 +13,8 @@
 #define DC_NOSTATS 1
 #define DC_STAT(...) ((void)0)
 #define UPL_MAX 32
+#define VIEW_MAX 384
+#define RC_MAX 384
 #define RS_N 24u
 #define RS_T 2u
 #define PARK_TICKS 2
@@ -20,11 +22,12 @@ enum { PF_FULL = 0, PF_AGE, PF_VRAM, PF_N, PF_PARK = -1 };
 typedef struct { uint32_t hhi, hlo; } pvtx_rec_t;
 typedef struct { uint16_t vhead, cn, nr; uint8_t vk; uint32_t vstamp, vbytes, vfp, cfp; void *vram; uint32_t *cdat; const pvtx_rec_t *r0; } upl_t;
 static upl_t upl[UPL_MAX];
-typedef struct { uint16_t b0, b1; uint8_t set, hv, st, rsv; } ub_t;
+typedef struct { uint16_t b0, b1; uint8_t set, hv, st, pu; } ub_t;
 static ub_t ub[UPL_MAX];
 enum { US_FREE = 0, US_LIVE, US_ASLEEP };
 static uint16_t us[UPL_MAX], uo[UPL_MAX];
 static int nus, upl_hi, us_keep, npark;
+static uint32_t pd_n, view_live, rc_live;
 static uint32_t us_gen, us_repl, uu[UPL_MAX / 32], bs_epoch, park_tick;
 static struct { uint32_t inl_park; } gs_pvr_tex_stats;
 static void park_put(const upl_t *U, uint32_t s, uint16_t g) { (void)U; (void)s; (void)g; }
