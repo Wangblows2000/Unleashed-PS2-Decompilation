@@ -99,7 +99,7 @@ extern __typeof__(gs_pvr_tp_flush) gs_pvr_tp_flush __attribute__((weak));
 static uint32_t note_lost;                             /* asked for after its constants had changed, with no new init */
 /* the constants a noted init read and that were written since: old values, oldest first (put_const); note_run runs the init on them */
 #define NOTE_UNDO 32
-static struct { uint32_t a[NOTE_UNDO]; dc_vq_t q[NOTE_UNDO]; } nu;   /* dc_vu1_glue.undo_n of them */
+static struct { dc_vq_t q[NOTE_UNDO]; uint32_t a[NOTE_UNDO]; } nu __attribute__((aligned(32)));   /* dc_vu1_glue.undo_n of them */
 static void note_run(void);
 #define NOTE_SYNC() do { if (__builtin_expect(dc_vu1_noted != 0, 0)) note_run(); } while (0)
 /* [addr, last] holds a constant an init or a kernel reads: 218-221 (221: the inits write it), 496-511, 730-731, 1008- (504-505: the PRMODE packet, which is none) */
@@ -1660,15 +1660,15 @@ static inline __attribute__((always_inline)) void mvp_check(dc_vq_t *const m) {
  * value changed (the game sends a mesh its light, fog and matrix again for every material); what a noted init read is kept (nu) */
 static __attribute__((noinline)) void put_const(const uint32_t addr, const uint32_t *s, uint32_t n) {   /* one copy: two callers a mesh */
     dc_vq_t *d = &dc_vu1.mem[addr];
-    uint32_t x = 0, k = n;
+    uint32_t x, k = n;
     DC_STAT(dc_vu1_stats.unpack++);
-    do {
-        __builtin_prefetch(s + 8);                                /* (the packet's next line: it is read here for the first time) */
-        const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
-        x |= ((d->u[0] ^ a) | (d->u[1] ^ b)) | ((d->u[2] ^ c) | (d->u[3] ^ f));
+    __builtin_prefetch(s + 8);                                    /* (the packet's next line: it is read here for the first time) */
+    do {                                                          /* mostly the first one differs (a matrix) */
+        x = ((d->u[0] ^ s[0]) | (d->u[1] ^ s[1])) | ((d->u[2] ^ s[2]) | (d->u[3] ^ s[3]));
         s += 4; d++;
-    } while (--k);
+    } while (!x && --k);
     if (!x) return;
+    s -= 4 * (n - k + 1); d -= n - k + 1;
     /* kc_hit and kc_gen in one, without branches. HIT: [addr, addr + n - 1] meets [lo, hi] */
     x = addr + n - 1;
 #define HIT(lo, hi) ((uint32_t)(x - (lo) < n + ((hi) - (lo))))
@@ -1680,13 +1680,29 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
         else o = &nu.q[dc_vu1_glue.undo_n];
     }
 #undef HIT
-    s -= 4 * n; d -= n; x = addr;
-    do {
-        if (o) { nu.a[dc_vu1_glue.undo_n++] = x++; *o++ = *d; }
-        const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
-        d->u[0] = a; d->u[1] = b; d->u[2] = c; d->u[3] = f;
-        s += 4; d++;
-    } while (--n);
+    if (o) {
+        uint32_t *at = &nu.a[dc_vu1_glue.undo_n];
+        dc_vu1_glue.undo_n += n; x = addr; k = n;
+        do *at++ = x++; while (--k);
+#ifdef __sh__
+        __asm__ __volatile__(                                     /* the old words to o, the new ones into their place */
+            "fschg\n"
+            "1: fmov @%0+,dr0\n   fmov @%0+,dr2\n   fmov @%1+,dr4\n   add #16,%2\n   fmov @%1+,dr6\n   dt %3\n"
+            "   fmov dr2,@-%1\n   fmov dr6,@-%2\n   fmov dr0,@-%1\n   add #16,%1\n   fmov dr4,@-%2\n   bf.s 1b\n   add #16,%2\n"
+            "fschg" : "+r"(s), "+r"(d), "+r"(o), "+r"(n) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "t", "memory");
+#else
+        do { *o++ = *d; memcpy(d++, s, 16); s += 4; } while (--n);
+#endif
+    } else {
+#ifdef __sh__
+        __asm__ __volatile__(
+            "fschg\n"
+            "1: fmov @%0+,dr0\n   add #16,%1\n   fmov @%0+,dr2\n   dt %2\n   fmov dr2,@-%1\n   fmov dr0,@-%1\n   bf.s 1b\n   add #16,%1\n"
+            "fschg" : "+r"(s), "+r"(d), "+r"(n) : : "fr0", "fr1", "fr2", "fr3", "t", "memory");
+#else
+        do { memcpy(d++, s, 16); s += 4; } while (--n);
+#endif
+    }
     if (m508) mvp_check(&dc_vu1.mem[508]);
     dc_vu1_kgen += g; dc_vu1_cnew |= g;
 }
