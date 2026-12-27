@@ -5152,6 +5152,8 @@ static uint32_t strm_ow, strm_ptrs;   /* overflow words and pointers of the stre
 static int strm_more;   /* opb_fits: for one pass more */
 static int opb_scn = -1;   /* scene and run of what ta_opb_i, ta_opb_pool and opb_p hold */
 static uint32_t opb_run;
+static int opb_off;   /* the last opb_fits did not look (ta_opb_quiet) */
+static uint32_t strm_in;                 /* (below) */
 /* reads run entries of each chunk (TA_OPB_RUN: of what came since the last scan) -> pool entries of the scene */
 static uint32_t opb_scan(int si, uint32_t run) {
     uint32_t n = 0;
@@ -5174,6 +5176,7 @@ static uint32_t opb_scan(int si, uint32_t run) {
     return n;
 }
 static int opb_fits(int si) {
+    if ((opb_off = ta_opb_quiet(strm >= 0 ? strm_in : 0, (ta_used - ta_nfree) * TA_CHUNK)) != 0) { opb_lim = TA_NCHUNKS; if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile); return 1; }
     if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile);
     const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, ow = strm >= 0 ? strm_ow : 0;
     uint32_t cap = TA_OPB_CAPP(strm >= 0 ? ta_pass + (uint32_t)strm_more : 0) - TA_OPB_OP * TA_TILES;
@@ -5284,8 +5287,9 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
         for (uint32_t j = 0; j < ns; j++) strm_draw += sg[j].e[l] - sg[j].s[l];
     }
     DC_STAT(S.pack_ns += DC_STAT_NS() - t0);
-    strm_ptr += opb_p[l]; opb_p[l] = ta_opb_draw[l] = 0; ta_opb_i[l] = 0;
-    if (strm >= 0) ta_opb_add(l);   /* < 0: closing */
+    const uint32_t op = opb_p[l];
+    strm_ptr += op; opb_p[l] = ta_opb_draw[l] = 0; ta_opb_i[l] = 0;
+    if (strm >= 0 && op) ta_opb_add(l);   /* < 0: closing */
     end_clips(&scn[si]);
     strm_bytes += ta_send_list(l, sg, ns, keep_open);
 }
@@ -5550,7 +5554,7 @@ static int strm_known(void) {
     if (strm < 0 || strm_l != TA_TR || ta_pass + 1 < TA_GAME_PASSES || strm_wc) return 0;
     strm_shut(1);
     strip_end(); vq_sync(); seg_close();
-    opb_scan(strm, TA_OPB_RUN);                             /* to the lists' ends: what came since the last one is moved below ta_opb_i, and would never be counted */
+    if (!opb_off) opb_scan(strm, TA_OPB_RUN);                             /* to the lists' ends: what came since the last one is moved below ta_opb_i, and would never be counted */
     const tgt_t *const T = &tg[scn[strm].tgt];
     for (int l = 0; l < TA_TR; l++) {
         ta_seg_t sg[SEG_MAX]; const uint32_t ns = seg_ranges(strm, sg); uint32_t n0 = 0, n = 0, k = 0;
