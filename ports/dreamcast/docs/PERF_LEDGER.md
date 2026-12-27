@@ -1366,3 +1366,8 @@ one a call; 142 calls ended at the depth test (Q = 1, depth ~1: a sample of the 
 - quad_run takes such a quad when Q = 1 lies inside the fit's known range (or the state takes no samples): the sample changes nothing there. Outside it, the general way as before.
 - The tag comparison ignores EOP, so a packet's last quad stays in the run.
 Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the general way, controls fail as they must. Estimate ~-1 ms at x 1493-1889 of 0x06, ~0 at its start; NOT measured.
+
+## hw-camset (2026-12-27): the scene camera is set up once, not twice (0xF60E0). NOT run in the game yet, ms NOT measured
+- Counts, c21b statistics build, stage 0x06, cache model: 0xF60E0 3 times an update standing, 11-12 moving (0x4D59D0 / 0x4D5DC0: an object with its own camera, three passes). Camera set-up in all 0.25 ms standing, about 0.8 moving, with 0x29DA80 (0.05 / 0.17).
+- Estimate: half of 0x521160, 0x521B10, 0x528C40 and 0x29DA80 of these calls goes, and most of the view and planes by the kept ones: -0.3 ms moving, -0.07 standing.
+- Model draw preparation otherwise: about 45 functions, none above 0.5 ms. Families (start / standing / highest): mesh set loops .66 / .96 / 1.07, materials .56 / .94 / .99, object tests .47 / .78 / .94, posed trees .48 / .58 / .90.

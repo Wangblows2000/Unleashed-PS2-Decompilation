@@ -228,7 +228,7 @@ GAME_WRAPS += func_00518B00 func_005189D0 func_00518650 func_005186D0 func_00518
 GAME_WRAPS += func_0051D590 func_0051D470 func_00518EE0 func_00517A20 func_00517B50 func_00517C80
 # the game's matrix object wrappers over them: built in place, not in a frame and copied (src/platform/dc_matobj.c, host test th-matobj)
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
-GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0
+GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0 func_000F60E0
 # effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, model draw 0x101120, particle update 0x1054A0
 GAME_WRAPS += func_00101890 func_00101120 func_001054A0
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
@@ -668,7 +668,7 @@ th-gspacket:
 	sh tests/asm_c/gp_rec.sh   # the register records do what the packets they replace do
 test-host: th-gspacket
 # the matrix object wrappers (src/platform/dc_matobj.c) == the translated originals
-th-matobj: ; sh tests/asm_c/test_matobj.sh
+th-matobj: ; sh tests/asm_c/test_matobj.sh; sh tests/asm_c/test_camset.sh
 test-host: th-matobj
 # CSD native exact replacements (src/platform/dc_csdfast.c) == the translated originals (bin2asm + mips2c, game masks)
 th-csdfast:
