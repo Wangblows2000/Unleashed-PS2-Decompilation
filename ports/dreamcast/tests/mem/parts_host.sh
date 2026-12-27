@@ -12,7 +12,7 @@ V=${DC_VMEM:-src/mem/dc_vmem.c}
   awk '/^int dc_vm_resident\(/{f=1} f{print} f&&/^}/{exit}' "$V"
   awk '/^static uint8_t pin_use\[256\];/{f=1} /^\/\* A frame of the PAGED pool for work of the caller/{exit} f{print}' "$V"
   awk '/^void \*dc_vm_frame_take\(/{f=1} f{print} f&&/^}/{exit}' "$V"
-  awk '/^void dc_vm_frame_give/{print; exit}' "$V"
+  awk '/^void dc_vm_frame_give/{f=1} f{print} f&&/^}/{exit}' "$V"
   awk '/^void dc_vm_mix\(/{f=1} f{print} f&&/^}/{exit}' "$V"
   echo 'static void pager_fill(region_t *r, uint32_t page, uint32_t va) { struct { uint32_t va; int ctx; } f_ = { va, 0 }, *f = &f_;'
   awk '/^static void pager_entry\(/{g=1} g&&/^    for \(;;\) \{/{f=1} f&&/mutex_unlock/{exit} f{print}' "$V"

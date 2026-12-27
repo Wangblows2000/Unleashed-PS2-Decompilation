@@ -106,11 +106,13 @@ static void run(uint32_t va, uint32_t *miss) {             /* a fetch or a liter
 }
 static uint32_t missed;
 static void pg_touch(uint32_t va) { run(va, &missed); }
+static void *held; static uint32_t n_lent;
+static void lend_wipe(uint32_t i) { for (uint32_t k = 0; k < 16; k++) { mem[i][k] = 0; dirty[i][k] = 1; } }
 int main(void) {
     uint32_t miss = 0, npin = 0, whole = 0;
     reg[0] = (region_t){ 0x40000000u, NP * DC_VM_FRAME, K_PAGED, pt_, 0, fill, part };
     for (uint32_t seed = 1; seed <= 200 && !fails; seed++) {
-        rng = seed * 2654435761u | 1u; hand = 0; mx_n = 0; tlb_flush_dyn();
+        rng = seed * 2654435761u | 1u; hand = 0; mx_n = 0; mx_lent = 0; held = NULL; tlb_flush_dyn();
         memset(ic, 0, sizeof ic); memset(mem, 0, sizeof mem);
         for (uint32_t i = 0; i < NF; i++) fr[i] = (frame_t){ -1, 0, 0, 0, 0, 0 };
         for (uint32_t p = 0; p < NP; p++) { pt_[p] = NONE; in_l2[p] = (uint8_t)rnd(2); }
@@ -122,7 +124,13 @@ int main(void) {
             case 1: irq_off = rnd(2); dc_vm_whole(va); irq_off = 0; whole++; in_l2[page] = 0; break;   /* l2_drop: masked */
             case 2: tlb_flush_dyn(); break;
             case 8: dc_vm_mix(rnd(6) ? out : NULL); break;
-            case 9: { void *f = dc_vm_frame_take(out); if (f) { for (uint32_t k = 0; k < 16; k++) { uint32_t z, i = fidx_(f, &z); mem[i][k] = 0; dirty[i][k] = 1; } run(va, &miss); dc_vm_frame_give(f); } break; }
+case 9: case 10: case 11:                                     /* lent for a disc read, or the read is done: the frame's bytes are the drive's all the while */
+                if (!held) { if ((held = dc_vm_frame_take(out)) != NULL) { n_lent += mx_lent != 0; uint32_t z, i = fidx_(held, &z); lend_wipe(i); } }
+                else { uint32_t z, i = fidx_(held, &z);
+                    for (uint32_t k = 0; k < 16; k++) if (mem[i][k]) FAIL("frame %u part %u was filled while lent", i, k);
+                    if (fr[i].busy != 1) FAIL("frame %u lent, busy %u", i, fr[i].busy);
+                    lend_wipe(i); dc_vm_frame_give(held); held = NULL; }
+                break;
             case 3: case 4: {
                 run(va, &miss);
                 const int on = dc_vm_pin(va, 1, 1);
@@ -137,6 +145,6 @@ int main(void) {
         if (fails) printf("seed %u\n", seed);
     }
     printf("parts_host: %u misses, %u page-ins of one part, %u further parts, %u pages from the disc, %u pins, %u fills on a lost slot, entries %u of 4 KiB, %u of 64 KiB, %u parts in mixed frames: %s\n", miss, n_first, n_part,
-           n_disc, npin, whole, n4k, n64k, n_mix, fails || !n_mix || !n_first || !n_part || !n_disc || !npin || !n4k || !n64k ? "FAILED" : "all pass");
+           n_disc, npin, whole, n4k, n64k, n_mix, fails || !n_lent || !n_mix || !n_first || !n_part || !n_disc || !npin || !n4k || !n64k ? "FAILED" : "all pass");
     return fails != 0;
 }
