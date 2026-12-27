@@ -3907,6 +3907,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     const uint8_t *const at = k->alut;
     c->cm = ~0u; c->co = tl; c->fogmask = fog; s->fn = s->fns[fog != 0]; s->at = NULL;
     if (at != c8lut) { if (at != alut_k) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)alut_kv << 24; } }   /* (fk_alut: alut_p rises from under 128 to over 127, alut_k is alut_kv) */
+    if (uv && !(fog | (c0 & 4)) && !s->at) s->u16 = 2;
     s->od = 0; s->av = cur.avmin | (cur.avmin == 0);       /* (1: alpha 0 is told by a batch, dc_strip.c far_to) */
     k->zf = s->zi = s->zf = 1.0f; s->ln = r->lo;
     if (__builtin_expect(rs_z != 1.0f, 0)) {                     /* a depth step: as consts, the matrix by 1 / rs_z (not the next mesh's) */

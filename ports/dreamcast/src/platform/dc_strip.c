@@ -31,6 +31,7 @@ void dc_strip_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const u
 void dc_strip_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
 void dc_lit_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);   /* DC_NM1_LIT records, no colour */
 void dc_lit_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
+void dc_strip_h(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);   /* dc_strip_n, 16-bit u v */
 void dc_strip_xm(const float *m);
 void dc_lit_l(const uint32_t *nrm, float *l, uint32_t n);                                /* dc_skin_sh4.c */
 void dc_lit_e(const uint32_t *nrm, float *l, uint32_t n, uint32_t *d, const float *vrow);
@@ -1022,9 +1023,10 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 *cp = 0;
                 nv += m - n; ne += m - n; p = pos + sw * m;
                 if (!lit) lc = p - 1;
-                S.fn(&S.k, pos, d, ends);
+                const int own = !lit && S.u16 == 2;
+                (own ? dc_strip_h : S.fn)(&S.k, pos, d, ends);
                 if (lit) for (uint32_t i = 0; i < m; i += LIGHT_MAX) light(pos + sw * i, d + 8 * i, m - i < LIGHT_MAX ? m - i : LIGHT_MAX);
-                if (POST) post(d, m);
+                if (!own && POST) post(d, m);
                 if (__builtin_expect(S.od, 0)) zdep(pos, d, m, sw);
                 d += 8 * m;
             }
@@ -1054,7 +1056,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         far_to(d, ne, am);
         if (lu) *k->less += 40 * (nv - ncut) - (k->vs * (nv - ncut + 2 * lb) + 12 * lu);   /* (less(), summed: the packet has each batch's units; an older converter's has none: nothing is taken off) */
         const uint32_t cl = lc ? *lc : e[6];
-        f[0] = S.u16 ? e[4] & 0xFFFF0000u : e[4]; f[1] = e[5]; f[2] = S.r->orth ? 0x3F800000u : fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = lit ? la : cl >> 25;
+        f[0] = S.u16 ? e[4] & 0xFFFF0000u : e[4]; f[1] = S.u16 ? e[4] << 16 : e[5]; f[2] = S.r->orth ? 0x3F800000u : fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = lit ? la : cl >> 25;
         f[8] = f[9] = f[10] = f[11] = 0;
         dc_vu1n_fb_g = f; dc_vu1n_fb_n = 1;
 #ifndef DC_NOSTATS
@@ -1230,7 +1232,7 @@ void dc_strip_regs(void) {
     uint32_t *const f = dc_vu1n_fb_last;
     const uint32_t cl = *LR.c;
     LR.e = NULL;
-    f[0] = e[4] & LR.m; f[1] = e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = cl >> 25;
+    f[0] = e[4] & LR.m; f[1] = ~LR.m ? e[4] << 16 : e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = cl >> 25;
     f[8] = f[9] = f[10] = f[11] = 0;
 }
 /* batches side by side in the records and in one chunk go to the vertex loop together: there the next one costs some 6 cycles, a call of its own about 100 */
@@ -1260,8 +1262,8 @@ NI const uint32_t *chain(chain_t *const q, plain_t *const L) {
     const uint32_t n = (uint32_t)(d - q->d) >> 3;
     *c = 0;
     L->nd += (uint32_t)(c - q->ends); L->ne += n; L->nv += n; L->d = d;
-    S.fn(&S.k, q->r, q->d, q->ends);
-    if (POST) post(q->d, n);
+    if (__builtin_expect(S.u16 == 2, 0)) dc_strip_h(&S.k, q->r, q->d, q->ends);
+    else { S.fn(&S.k, q->r, q->d, q->ends); if (POST) post(q->d, n); }
     return q->r + 5 * n;
 }
 /* h's batches on the rows in S, fr entries in unused chunks at least; kn: keep's kin; *pp: its first record, then that of the first batch not done.  Returns the batches done */
