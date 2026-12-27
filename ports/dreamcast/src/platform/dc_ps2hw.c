@@ -291,7 +291,8 @@ static inline __attribute__((always_inline)) void vif1_data(const uint32_t *w, u
         if (q == qwc) return;
         w += 4 * q; qwc -= q;
     }
-    if (qwc && w[0] == DC_QUADS) { dc_vu1_packet(w, qwc, &s->cl, &s->wl); return; }
+    if (qwc && !s->need && w[0] == DC_QUADS) {   /* (not the data of an unfinished UNPACK) */
+        dc_vu1_packet(w, qwc, &s->cl, &s->wl); return; }
     vif1_packet(w, qwc * 4);
 }
 static inline __attribute__((always_inline)) void dma_data(int ch, uint32_t addr, uint32_t qwc) {

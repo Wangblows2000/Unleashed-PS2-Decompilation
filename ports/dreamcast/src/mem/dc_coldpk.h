@@ -136,6 +136,7 @@ static int pk_add(uint8_t *p) {
  * Its VRAM, NULL = none could go (a copy runs). Texture backend thread, the only one that adds or takes blocks */
 static uint8_t *pk_shrink(uint32_t lo, uint32_t hi) {
     int old = irq_disable();
+    if (pk_out != PK_BLK) { irq_restore(old); return NULL; }   /* one is under way (the movie player takes slots too) */
     uint32_t b = PK_BLK;
     for (uint32_t i = 0; i < PK_BLK; i++) {
         const uint32_t a = (uint32_t)(uintptr_t)pk_b[i];
