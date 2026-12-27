@@ -966,7 +966,7 @@ uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     return c;
 }
 
-/* dc_strip_run for nearly every mesh (rigid, vertex colours, one layer; no batch open): gs_pvr_vu_run's state, a loop for the batches that are plainly inside, everything
+/* dc_strip_run for nearly every mesh (rigid, vertex colours, one layer; an open batch is ended first): gs_pvr_vu_run's state, a loop for the batches that are plainly inside, everything
  * else in plain_rare.  strip_run's result to the bit; what only that one does ends the run, and it goes on from there (dc_vu1.c dc_nnmesh_run).
  * The constants hold for the run: the depth step (k->zf) and dc_vu1n_fb_gen change only where a batch opens. VF16, VI6 and VI7 are not left as ran() leaves them:
  * the caller asks dc_vu1_noted != 0 */
