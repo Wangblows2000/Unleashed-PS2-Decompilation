@@ -1403,6 +1403,20 @@ least two whole updates, 10 s about 30. Below 335 ms an update nothing changes. 
 Test: tests/mem/filedrop_host.sh, 34 pages in use in 32 frames, updates of 2 s: 29 file pages dropped and 16 disc reads before, 0 and 0 now.
 That the console enters this loop late in a stage is a hypothesis; no run or console number yet.
 
+### 19.29 Every rule that decides by time, looked through for slow updates (2026-12-27, hw-coll)
+Question for each: does an update of 1-2 s make it take away what every update uses? Changed (`dc_vm_quiet`: the time, and in play 8 flips too, or
+four times the time):
+- raw ANON slots in VRAM (RT_CALM_MS 2 s) and the store's VRAM zframes (DC_ZV_CALM_MS 2 s): given back to textures and taken again in every update;
+- the empty spill arena of the KOS heap (KSP_KEEP_MS 2 s): a spill once an update carved it anew each time (a carve may compress pages);
+- the evictor's wait after two wasted compressions (BG_WAIT_MS 300 ms): in play also until the next update. Host test, 6 updates of 2 s with every
+  page in use: 80 compressions thrown away before, 2 an update now (tests/mem/bgevict_host.sh);
+- a prefetched page counted as stale (PF_TTL64) within the update that asked for it: 4 -> 6 units of `use64()`, one update is 5.
+
+Right as they are: code slots (L2_IDLE_FLIPS, EP_FLIPS, PH_KEEP), texture copies (PARK_TICKS) and textures (`last_used`) count flips; the L2 window needs
+8 flips or 4 s, and a peak of every update is seen in each window; an unused screen capture buffer (3 s) is looked at once a flip against its last use, and
+the time doubles when it is wanted back; PIN_MS / RF_WAIT_MS are DMA safety; ADXF_IDLE_MS (3 s) gives back load buffers; sound, disc and VU1 waits follow the
+hardware's clock. TRK64 is a census. No run or console number for these changes yet.
+
 ### 20.12 Code pages come in by 4 KiB parts (2026-12-25, hw-preplay)
 **Why.** A copy of a 64 KiB code page out of VRAM costs 2.06 ms: 2,048 bursts of 0.61 us (1.25 ms), the checksum, the write-back. Of the bursts only fewer bytes save
 time. The pages that go round the 6 free frames run very little of themselves before they leave again: replay of the block logs (tests/mem/coldreplay.py's

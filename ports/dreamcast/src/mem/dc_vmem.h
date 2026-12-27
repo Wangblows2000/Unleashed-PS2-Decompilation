@@ -97,6 +97,12 @@ void dc_vm_zram_report(void);                       /* one "zram:" stats line (c
  * RAM frames the clock can give) until `bytes` were released; returns the bytes released. */
 #define DC_VM_VRAW_KEEP (320u << 10)
 unsigned dc_vm_vraw_grow(uint32_t vram_free);
+/* "Not needed for ms": a time alone says nothing once an update of the game takes as long, what every update takes and gives back then goes
+ * and comes back in each of them. dc_vm_updates: flips so far (dc_vm_vraw_grow counts them). dc_vm_quiet: ms have passed since the stamps
+ * (t: ms, u: dc_vm_updates), in stage play DC_VM_QUIET_UPD flips too, or four times ms. */
+#define DC_VM_QUIET_UPD 8u
+uint32_t dc_vm_updates(void);
+int dc_vm_quiet(uint32_t t, uint32_t u, uint32_t ms);
 uint32_t dc_vm_vraw_release(uint32_t bytes);
 void dc_vm_census(const char *tag);                 /* one "census" line: backed pages by class (other / clean / dirtied), per MiB */
 void dc_vm_anon_report(void);                          /* "vmem: anon ..." line: pages, frames, zero-fill time, misses */
