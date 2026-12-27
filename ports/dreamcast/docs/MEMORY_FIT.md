@@ -1417,6 +1417,17 @@ Right as they are: code slots (L2_IDLE_FLIPS, EP_FLIPS, PH_KEEP), texture copies
 the time doubles when it is wanted back; PIN_MS / RF_WAIT_MS are DMA safety; ADXF_IDLE_MS (3 s) gives back load buffers; sound, disc and VU1 waits follow the
 hardware's clock. TRK64 is a census. No run or console number for these changes yet.
 
+### 19.30 Which page goes when every page is in use (2026-12-27, hw-coll)
+Replay with the real `zr_reclaim_` and `prot_admit` (tests/mem/victim_host.sh: 160 frames, every page used once an update or more). Two faults of the
+order of victims, not of the protected set (its size and the rule that swaps its members changed nothing in the replay):
+- the evictor, which only wants 3 free frames in reserve, took protected pages after its fourth sweep: `fseen` was not kept for them, so the test
+  "seen in the last second" let them through. It takes none now, and their uses are noted. 2 pages over: 8.7 -> 5.5 stores an update;
+- a file page with its bytes in VRAM was held for a second like one that has to come from the disc, and compressed pages went instead. For a fault it
+  is a victim like any other now. 8 pages over: 26.5 stores -> none, 24 copies from VRAM instead of 5. A copy is about 2 ms (20.12), a store and a
+  restore 12 ms and more in the emulator (console: not measured).
+The return of such a page rests on its VRAM slot: when a code page takes the slot meanwhile, it comes from the disc (190 ms). Watch `max reread` in
+"anon: rate". Host replay only so far, no run.
+
 ### 20.12 Code pages come in by 4 KiB parts (2026-12-25, hw-preplay)
 **Why.** A copy of a 64 KiB code page out of VRAM costs 2.06 ms: 2,048 bursts of 0.61 us (1.25 ms), the checksum, the write-back. Of the bursts only fewer bytes save
 time. The pages that go round the 6 free frames run very little of themselves before they leave again: replay of the block logs (tests/mem/coldreplay.py's
