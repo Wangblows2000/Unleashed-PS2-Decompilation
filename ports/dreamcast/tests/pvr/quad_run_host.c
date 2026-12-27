@@ -11,15 +11,18 @@ enum { TA_OP, TA_PT, TA_TR };
 typedef struct { float x, y, z, u, v; uint32_t argb, oargb; } pv_t;
 static struct { uint32_t prim, u, v, r, g, b, a, fog; float s, t, q; } gs;
 static struct { uint8_t nreg, rid[16]; uint32_t key; } gif = { 3, { 2, 1, 4 }, 0x12u | 3u << 12 | 1u << 16 };
-static struct { float zscale; int list, avmin, use_fix, fixalpha, force_a, textured, decal, tgt, ztest; } cur;
+static struct { float zscale; int list, avmin, pt_need, use_fix, fixalpha, force_a, textured, decal, tgt, ztest; } cur;
 static struct { uint32_t verts, fastv, prims, zfit; } S;
 static struct { int n, ok; float qlo, zlo, qhi, zhi, a, b, inv_b; } zc;
 static struct { int open; } tg[1]; static struct { int cov_bad; } scn[1];
 typedef struct {
-    float kx, ky, ofx, ofy, ua, ub, va, vb, uf, vf, zsub, zmul, zadd;
+    float kx, ky, ofx, ofy, ua, ub, va, vb, uf, vf, zsub, zmul, zadd, zscale;
     uint32_t fogmask, rgbor; const uint8_t *alut; int mode, zok; uint32_t zmax;
 } fk_t;
 static fk_t fk;
+#define TA_GAME_PASSES 1u
+#define DC_TP_SYNC() ((void)0)
+static uint32_t strm_done, ta_pass; static int strm = -1;
 static uint32_t frame_prims, vq_end; static int vn, vq_list, strip_open; static uint32_t *strip_last;
 static uint32_t pool[64 * TA_CHUNK * 8], *ta_wp[3], *ta_we[3], ta_cnt[3], used, lim;
 static uint32_t ta_room(int l) { return (uint32_t)(ta_we[l] - ta_wp[l]) >> 3; }
@@ -53,7 +56,7 @@ int main(void) {
         memset(pool, 0xA5, sizeof pool); used = 1; lim = 1 + rnd() % 3;
         ta_wp[2] = pool; ta_we[2] = pool + 8 * TA_CHUNK; ta_cnt[2] = 0;
         ta_commit(2, rnd() % (TA_CHUNK + 1));
-        cur.zscale = 1e-7f; cur.list = 2; cur.avmin = 0; fk.mode = 1 + rnd() % 2; cur.ztest = fk.mode == 2;
+        fk.zscale = 1e-7f; cur.list = 2; cur.avmin = 0; fk.mode = 1 + rnd() % 2; cur.ztest = fk.mode == 2;
         zc.n = 1; zc.ok = rnd() % 16 != 0; zc.qlo = 0.001f; zc.qhi = 0.5f + (rnd() % 3) * 0.4f; zc.b = 1.0e6f + rnd() % 15000000; zc.a = -(float)(rnd() % 5000);
         zc.inv_b = 1.0f / zc.b; zc.zlo = zc.a + zc.b * zc.qlo; zc.zhi = zc.a + zc.b * zc.qhi;
         fk.kx = 1.0f / 16; fk.ky = 0.9f / 16; fk.ofx = 1728 * 16; fk.ofy = 1824 * 16; fk.ua = (rnd() % 1000) / 500.0f; fk.ub = (rnd() % 100) / 700.0f; fk.va = 0.7f; fk.vb = 0.01f;

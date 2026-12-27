@@ -69,7 +69,7 @@ build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GS
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
 # native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
-build/obj/platform/dc_drawsub.o build/obj/platform/dc_matobj.o build/obj/platform/dc_gspacket.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_drawsub.o build/obj/platform/dc_matobj.o build/obj/platform/dc_gspacket.o build/obj/platform/dc_motion.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_particle.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
@@ -98,7 +98,7 @@ build/obj/platform/dc_ee_math.o build/obj/platform/dc_strip.o: KOS_CFLAGS += $(S
 build/obj/platform/dc_quad.o: KOS_CFLAGS += -Os -Isrc/pvr   # as dc_strip.o: 2.2 KB, not 2.7
 # code that runs once a mesh, draw or packet: its size decides, not its instructions (docs/SH4_PERF.md "Size of the native code"); gs_pvr.c keeps its loops at -O2 (#pragma GCC optimize)
 build/obj/pvr/gs_pvr.o build/obj/pvr/dc_gfx_policy.o build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_ps2hw.o build/obj/platform/dc_gamefast.o build/obj/platform/dc_meshcull.o \
-build/obj/platform/dc_nncull.o build/obj/platform/dc_drawsub.o build/obj/platform/dc_nntex.o build/obj/platform/dc_csddraw.o build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -Os
+build/obj/platform/dc_nncull.o build/obj/platform/dc_drawsub.o build/obj/platform/dc_nntex.o build/obj/platform/dc_csddraw.o build/obj/platform/dc_csdfast.o build/obj/platform/dc_motion.o: KOS_CFLAGS += -Os
 # the kernel, sound, file and heap services: no loop of weight in them (36 KB less code, 0.15 ms of I-misses)
 build/obj/platform/dc_ps2k_thread.o build/obj/platform/dc_ps2k_intc.o build/obj/platform/dc_mips_rt.o build/obj/platform/dc_sprintf.o build/obj/platform/cri_adxlock_dc.o build/obj/platform/cri_adxf_dc.o build/obj/platform/dc_rna.o build/obj/platform/dc_rpc_mc.o build/obj/platform/dc_rpc_pad.o build/obj/platform/dc_cridtr.o build/obj/mem/dc_heapshadow.o build/obj/mem/dc_csdmemo.o build/obj/mem/dc_pvrmem.o build/obj/mem/dc_heaprel.o build/obj/aica/iop_env.o build/obj/aica/cri_adxt_dc.o build/obj/aica/aica_ast.o build/obj/dma/dc_dma.o: KOS_CFLAGS += -Os
 build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
@@ -170,6 +170,7 @@ GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr mess
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
 # stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
 GAME_WRAPS += arch_abort arch_reboot
+GAME_WRAPS += printf puts   # from an exception, an interrupt or with interrupts masked: to the console writer without newlib's stdout lock (dc_dbgio.c)
 GAME_WRAPS += mmu_set_sq_addr   # store-queue retarget from P2 with the MMU on (src/platform/dc_sqmmu.c: KOS writes the UTLB from P1)
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
@@ -220,6 +221,10 @@ GAME_WRAPS += func_00167170
 # 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
 # scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
 GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
+# 0x518B00: the node tree of an object without motion; sine and cosine 0x5189D0, turns about x / y / z, inverses 0x518450 (of a rotation), 0x518310
+GAME_WRAPS += func_00518B00 func_005189D0 func_00518650 func_005186D0 func_00518750 func_00518450 func_00518310
+# the poses of a moving object from its key frames (src/platform/dc_motion.c, host test th-motion): all nodes 0x51D590, one 0x51D470
+GAME_WRAPS += func_0051D590 func_0051D470 func_00518EE0 func_00517A20 func_00517B50 func_00517C80
 # the game's matrix object wrappers over them: built in place, not in a frame and copied (src/platform/dc_matobj.c, host test th-matobj)
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
 GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0
@@ -376,6 +381,7 @@ build/blkpack.so: tools/gccplugin/blkpack.cc
 	  { echo 'blkpack: the plugin does not compile here: functions keep the block order of GCC'; : > $@; }
 
 build/game/objs.list: build/psdata.bin build/mwret.so build/blkpack.so src/mem/blocks.txt tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt src/game/hot_indirect.txt src/game/unit_order.txt src/mem/hot.txt src/mem/demote.txt $(wildcard src/game/asm_c/*) build/game.stamp
+	python3 tools/native_names.py   # names no unit will define: now, not at the link 50 minutes later
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platform/dc_resolve_memo.h
 	kos-cc -c build/game/stubs.c -o $@
@@ -472,6 +478,7 @@ EMIT_RELOCS = -Wl,--emit-relocs
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
 $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/entry_amb.py tools/cold_head_check.py tools/movca_order.py | build/coldlz   # GAME_WRAPS
+	python3 tools/native_names.py
 	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not)
 	$(GAME_LINK)
@@ -615,6 +622,10 @@ test-host: th-libmfast
 th-drawsub:
 	sh tests/asm_c/test_drawsub.sh
 test-host: th-drawsub
+# motion sampling native exact replacements (src/platform/dc_motion.c) == the translated originals
+th-motion:
+	sh tests/asm_c/test_motion.sh
+test-host: th-motion
 # particle draw preparation and update (src/platform/dc_particle.c) == the translated originals
 th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh
 test-host: th-particle
@@ -631,6 +642,7 @@ test-host: th-chipdraw
 # GS / VIF packet builder native exact replacements (src/platform/dc_gspacket.c) == the translated originals
 th-gspacket:
 	sh tests/asm_c/test_gspacket.sh
+	sh tests/asm_c/gp_rec.sh   # the register records do what the packets they replace do
 test-host: th-gspacket
 # the matrix object wrappers (src/platform/dc_matobj.c) == the translated originals
 th-matobj: ; sh tests/asm_c/test_matobj.sh
@@ -688,6 +700,12 @@ th-hkbox: ; sh tests/asm_c/test_hkbox.sh
 test-host: th-hkbox
 th-hkboxman: ; sh tests/asm_c/test_hkboxman.sh
 test-host: th-hkboxman
+th-sapout: ; sh tests/asm_c/test_sapout.sh
+test-host: th-sapout
+th-lights: ; sh tests/asm_c/test_lights.sh
+test-host: th-lights
+th-handle: ; sh tests/asm_c/test_handle.sh
+test-host: th-handle
 # proxy solver 005B1620, nearest-point parts 0061E8A0 / 00620900, turned ray 0059FF00 (src/game/asm_c) == the originals
 th-simplex: ; sh tests/asm_c/test_simplex.sh
 th-gsktri: ; sh tests/asm_c/test_gsktri.sh

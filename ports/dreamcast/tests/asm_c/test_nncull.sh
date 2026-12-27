@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_nncull: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_nncull.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
+TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_nncull.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
@@ -21,14 +21,15 @@ while todo:
     open(f'{T}/a_{a}.cpp', 'w').write(src)
     todo += re.findall(r'\b(?:jal|j)\s+func_([0-9A-F]{8})\b', src)
 EOF
+# wide_rows.txt: the rows of argmask_eff.txt with 64-bit arguments / results (their upper halves would be lost without)
 for f in $T/a_*.cpp; do
   o=$T/m_${f##*/a_}
-  MIPS2C_TRACE=0 python3 tools/mips2c.py $f $o
+  MIPS2C_TRACE=0 MIPS2C_MASKS=tests/asm_c/wide_rows.txt python3 tools/mips2c.py $f $o
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Isrc/platform -Wl,-Ttext-segment=0x58000000"
-H="tests/asm_c/test_nncull.cpp $T/m_*.cpp"
+H=""; for f in tests/asm_c/test_nncull.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; $CXX -c -o $o $f; H="$H $o"; done   # once; a mutant compiles only the native and links
 nat() { gcc -O2 -fstrict-aliasing -ffp-contract=off -w -fno-pie -Isrc/platform -c -o $2 $1; }   # the native file with the target's aliasing rules
 nat src/platform/dc_nncull.c $T/n.o
 $CXX -o $T/t $H $T/n.o -lm

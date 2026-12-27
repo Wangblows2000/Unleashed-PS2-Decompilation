@@ -11,8 +11,8 @@ s = open('src/pvr/gs_pvr.c').read()
 def cut(a, b):
     i = s.index(a); return s[i:s.index(b, i)]
 o = [cut('static void zfit_solve(void) {', '/* ---------------- state build'),
-     cut('static uint8_t c8lut[256];', '/* Fast path entry:'),
-     cut('#define PF_REG(R, W)', 'static void fk_build(void) {').replace('((gs.tex0[cur.ctx] >> 34) & 1)', '0'),
+     cut('static uint8_t c8lut[256];\n/* 1/q', '/* Fast path entry:'),
+     cut('#define PF_REG(R, W)', 'static void fk_build(void) {').replace('((gs.c[cur.ctx].tex0 >> 34) & 1)', '0'),
      cut('#define PFU __attribute__', '/* 2D quads (HUD,'),
      cut('/* 2D quads (HUD,', '/* ---------------- VU1 direct TA path')]
 open(sys.argv[1] + '/cut.h', 'w').write('\n'.join(o))

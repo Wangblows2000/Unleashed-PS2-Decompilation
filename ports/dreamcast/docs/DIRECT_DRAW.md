@@ -172,6 +172,9 @@ the first translucent or punch-through mesh of a scene (`ord_bits` asks for them
 another target, offset or scissor (`geo_build`); another alpha table (`fk_alut`); the end of a segment (`seg_close`: all cuts, VRAM drains, seals); the end of the chain; `dc_strip_run`, `dc_skin_run`,
 `dc_quad_draw`; before any VU1 program or kernel starts (`dc_vu1_run`, `sd_run_fp`: they use the same record buffer and batch constants).
 
+**In a stats build** the report has two lines "two passes": how long the queues were, why a mesh was not kept, who ran the queue (return address, times, meshes; `sh-elf-addr2line`). `VU1-GUARD kept mesh`
+must never print: the rest of such a mesh is missing (the chain's gate counts every GUARD line as red).
+
 **RAM** (PROF=0 NOSTATS=1): .bss 1,676 bytes, code 3,300 bytes: 5.1 KB of the ~28 KB left.
 
 **Compared** (`tests/pvr/run_eq.sh`, Flycast, sources of hw-c20 4a1f3f470 against these; corpora dr_bf, dr_nc, dr, corpus_close_bf through `vmc_nm1.py`; 48 frames, 3,624 meshes): every TA list sent is the

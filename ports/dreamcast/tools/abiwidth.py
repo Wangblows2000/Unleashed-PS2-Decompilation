@@ -124,6 +124,26 @@ def mismatch(dr, fr):
         if a != b: return g, a, b
     return None
 
+def wrap_mismatches(rows, wraps, files):
+    """rows: argmask_eff lines (split); wraps: {func_XXXXXXXX: names the link wraps it by}; files: C sources of the port.
+    -> [(function, row, what its __wrap_ definition says)]: a 64-bit argument / result of the function that the native
+    does not declare 64-bit, or the other way round (hw-prep4 580700ba9: a register's upper word lost)"""
+    defs = {}
+    for f in files:
+        t = STRIP.sub(' ', open(f, errors='replace').read())
+        if '__wrap_' in t:
+            for n, ret, ps, k in sigs(t):
+                if k == 'def' and n.startswith('__wrap_'): defs[n[7:]] = (ret, ps)
+    out = []
+    for p in rows:
+        for n in wraps.get(p[0], ()) if len(p) >= 5 else ():
+            d = defs.get(n); r = regs(*d) if d else None
+            w64 = len(p) >= 6 and p[5] == 'w'
+            if d is None or r is None:
+                if p[4] != '-' or w64: out.append((n, ' '.join(p), 'no readable prototype'))
+            elif eff_row(p, r) is not None or w64 != (cls(d[0], True) == 'L'): out.append((n, ' '.join(p), f'{d[0]} ({" ".join(d[1].split())})'))
+    return out
+
 def decl_def_mismatches(units, natives):
     """units: [(path, inst)] linked decomp C/C++ units; natives: {name: (path, inst)} = the unit linked for name.
     -> [(decl unit, name, reg, decl class, def class)] for names whose declaration or definition has a 64-bit int arg"""

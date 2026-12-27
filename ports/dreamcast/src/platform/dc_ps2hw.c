@@ -330,11 +330,19 @@ done:
 }
 /* VIF1 chain with TTE: the call / ret stack and the stop flag of the walk */
 typedef struct { uint32_t asr[2], asp, done; } dma_cs_t;
+#define GS_REC_CODE 0x08u          /* second VIFcode of a register record: dc_gspacket.c gp_rec */
+void gs_pvr_regs(uint32_t lo, uint32_t rec);
 /* One tag of a VIF1 TTE chain outside dma_chain1's fast case: its two VIFcodes (vif1_tag), its data and the next tag
  * address, as the generic walk takes the tag; cs->done where that walk stops (refe, ret on an empty stack, end; tadr
  * then stays at the tag). Out of line: the fast loop keeps a small frame. */
 static __attribute__((noinline)) uint32_t tag1_slow(const uint32_t *tag, uint32_t tadr, dma_cs_t *cs) {
     const uint32_t qwc = tag[0] & 0xFFFF, id = (tag[0] >> 28) & 7, addr = tag[1], next = tadr + 16;
+    if (tag[3] >> 24 == GS_REC_CODE && id == 3 && !qwc) {   /* a register record behind a first code that does something: that code, then the record */
+        const uint32_t t[4] = { tag[0], tag[1], tag[2], 0 };
+        vif1_tag(t);
+        gs_pvr_regs(addr, tag[3]);
+        return next;
+    }
     vif1_tag(tag);
     switch (id) {
     case 0: dma_data(1, addr, qwc); cs->done = 1; return tadr;                       /* refe */
@@ -437,6 +445,12 @@ next:
             tadr = to;
             NEXT();
         }
+        if (m1 == GS_REC_CODE) {                                      /* a register record (dc_gspacket.c): always ref, QWC 0 */
+            DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++);
+            tadr = to;
+            gs_pvr_regs(tag[1], c1);
+            NEXT();
+        }
         if (__builtin_expect(m1 != 0, 0) && !vif1_count_only(m1)) goto other;
         /* both codes count-only: the packet to vif1_data, which in this state is vif1_packet (no DIRECT owed) */
         DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++; st.bytes[1] += qwc * 16);
@@ -476,8 +490,10 @@ bad:    st.bad++;
     R10(0x10009030u) = tadr;
 }
 #pragma GCC pop_options
+__attribute__((weak)) uint32_t dc_gp_at;              /* dc_gspacket.h */
 static __attribute__((noinline)) void dma_run(int ch) {
     if (ch == 1) {
+        dc_gp_at = 0;                                 /* (the next chain sends its constants itself) */
         const uint32_t chcr = R10(0x10009000u);
         if (((chcr >> 2) & 3) && ((chcr >> 6) & 1)) { DC_STAT(st.kicks[1]++; maybe_report()); dma_chain1(chcr); }
         else dma_chain(1);
@@ -525,7 +541,7 @@ uint32_t dc_hw_r32(uint32_t a) {
 }
 void dc_hw_w32(uint32_t a, uint64_t v64) {
     uint32_t v = (uint32_t)v64;
-    if (a >= 0x11000000u && a < 0x11010000u) { uint32_t *p = dc_vu_ee_ptr(a); if (p) *p = v; else st.bad++; return; }
+    if (a >= 0x11000000u && a < 0x11010000u) { uint32_t *p = dc_vu_ee_ptr(a); dc_gp_at = 0; if (p) *p = v; else st.bad++; return; }
     if (a >= 0x12000000u && a < 0x12002000u) {
         uint64_t *g = gs_reg(a); int sh = (a & 4) * 8;
         if (a == 0x12001000u) { *g &= ~((uint64_t)(v & 0x1F)); *g = (*g & ~0xFFFFFFE0ull) | (v & 0xFFFFFFE0u & ~0x200u); return; }

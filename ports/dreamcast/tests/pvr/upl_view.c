@@ -86,6 +86,8 @@ static void pvr_txr_load(const void *s, void *d, uint32_t n){ memcpy(d,s,n); }
 #include "pvrtex.h"
 #include "dc_stats.h"
 #define VU_SCLOSE() ((void)0)
+#define VU_SCLOSE1() ((void)0)
+#define DC_TP_SYNC() ((void)0)
 #define ZV_RUN_MIN (512u<<10)
 #define SCN_MAX_ 1
 volatile uint32_t dc_dma_chain_serial;

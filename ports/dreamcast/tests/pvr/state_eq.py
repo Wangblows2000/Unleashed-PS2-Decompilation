@@ -20,13 +20,20 @@ def st(s, end):                           # static struct { ... } NAME
     return s[i:s.index('\n', j + 1)] + '\n'
 def cut(s):
     o = ''
+    if ' c[2];' in s: o += '#define GS_BY_CTX\n'
+    HOT = '} gs_pvr_hot __attribute__' in s   # the scalars in one struct (their old names are macros), view_t.kb / ns / sz
+    if HOT:
+        i = s.index('static struct {\n    union { struct { uint8_t tgr_chg_'); j = s.index('#define park_tick', i)
+        o += '#define HOT 1\n' + s[i:s.index('\n', j)] + '\n'
     j = s.index('\n} gs'); o += s[s.rindex('\nstatic struct {', 0, j):s.index('\n', j + 1)] + '\n'
-    j = s.index('\n} cur;'); o += s[s.rindex('\nstatic struct {', 0, j):j + 8] + '\n'
-    j = s.index('\n} fk_t;'); o += s[s.rindex('\ntypedef struct {', 0, j):j + 9] + 'static fk_t fk;\nstatic int pt_lock; static uint32_t serial_ctr = 1;\n'
-    o += re.search(r'^#define D_ALL 1u\n(#define D_.*\n)*static uint32_t dirty.*\n', s, re.M)[0] if '#define D_ALL' in s else 'static int dirty = 1;\n#define D_UPL 1\n'
+    j = re.search(r'\n\} cur( __attribute__\(\(aligned\(32\)\)\))?;', s); o += s[s.rindex('\nstatic struct {', 0, j.start()):j.end()] + '\n'
+    j = s.index('\n} fk_t;'); o += s[s.rindex('\ntypedef struct {', 0, j):j + 9] + 'static fk_t fk;\nstatic int pt_lock;\n' + ('' if HOT else 'static uint32_t serial_ctr = 1;\n')
+    o += re.search(r'^#define D_ALL 1u\n(#define D_.*\n)*(static uint32_t dirty.*\n)?', s, re.M)[0] if '#define D_ALL' in s else 'static int dirty = 1;\n#define D_UPL 1\n'
     m = re.search(r'^#define SETR.*\n', s, re.M); o += m[0]
     old_ = 'static void build_full(void);' in s
     if old_: o += re.search(r'^static struct \{ uint32_t epoch.*\} bm;\n', s, re.M)[0] + re.search(r'^static struct \{ unsigned hits.*\} bm_n;', s, re.M)[0] + '\n'
+    elif HOT:
+        i = s.index('#define KST_S'); o += s[i:s.index('\n', s.index('static kst_t kt[', i))] + '\nstatic struct { unsigned kt; } rc_s;\n#define HAVE_KB\n'
     else: o += re.search(r'^typedef struct \{ uint32_t k, te.*\} kst_t;.*\n#define KT_LG.*\n.*\n.*kl PVR_HOT.*\n', s, re.M)[0] + 'static struct { unsigned kt; } rc_s;\n#define HAVE_KB\n'
     o += re.search(r'^static struct \{ uint64_t fr, sc.*\} geo;', s, re.M)[0] + '\n'
     # policy and render-target textures: stand-ins with the same effects
@@ -43,10 +50,11 @@ static void fk_build(void); static void fk_z(void);
     cur.rtt = 1; if (r % 5 == 0) return 0;
     cur.reads = 1u << (si & 3); H->ptr = (void *)(uintptr_t)(0xA4000000u + (r & 0xFFE0)); H->w = 512; H->h = 256; H->fmt = 1u << 27; fk.ua = (float)ox; fk.ub = 1.5f; fk.va = (float)oy; fk.vb = 2.5f; return 1; }
 '''
-    o += 'static uint8_t alut_k[256]; static int alut_kv = -1; static uint8_t alut_p[256]; static int alut_pv = -1;\n' + fn(s, 'static uint32_t fix_a(')
+    o += 'static void fk_alut(void); static uint8_t alut_k[256]; static int alut_kv = -1; static uint8_t alut_p[256]; static int alut_pv = -1;\n' + fn(s, 'static uint32_t fix_a(')
     if old_: o += 'static void build_full(void);\n' + 'static void build_state(void) { build_full(); }\n' + fn(s, 'static void build_full(void) {')
-    else: o += fn(s, 'static inline __attribute__((always_inline)) void cur_new(') + fn(s, 'static __attribute__((noinline)) void state_off(') + fn(s, 'static __attribute__((noinline)) void state_make(') + TV + ''.join(fn(s, x) for x in ('static inline __attribute__((always_inline)) void state_words(', 'static __attribute__((noinline)) int view_pal(', 'static inline __attribute__((always_inline)) view_t *state_view(', 'static inline __attribute__((always_inline)) uint32_t ord_bits(',
-        'static __attribute__((noinline)) void state_key(', 'static __attribute__((noinline)) void state_full(', 'static void build_state(void) {'))
+    else: o += fn(s, 'static inline __attribute__((always_inline)) void cur_new(') + ('#define HIDE(p) __asm__("" : "+r"(p))\n' if HOT else '') + fn(s, 'static __attribute__((noinline)) void state_off(') + fn(s, 'static __attribute__((noinline)) void state_make(') + (TV.replace('(const uint64_t t0)', '(const uint64_t t0, const int any)') if HOT else TV) + ''.join(fn(s, x) for x in (['static inline __attribute__((always_inline)) void state_words(', 'static __attribute__((noinline)) int view_pal(', 'static inline __attribute__((always_inline)) view_t *state_view(']
+        + (['static __attribute__((noinline)) uint32_t ord_bits(', 'static __attribute__((noinline)) void state_first('] if HOT else ['static inline __attribute__((always_inline)) uint32_t ord_bits(']) + ['static __attribute__((noinline)) void state_key(']
+        + (['static __attribute__((noinline)) int look_ok('] if HOT else []) + ['static __attribute__((noinline)) void state_full(', 'static void build_state(void) {']))
     o += fn(s, 'static void fk_z(void) {') + fn(s, 'static __attribute__((noinline)) void fk_alut(') + fn(s, 'static void fk_build(void) {')
     o += fn(s, 'static __attribute__((noinline)) void gs_prim(') + fn(s, 'void gs_pvr_vu_cull(') + fn(s, 'static int late_ok(') + fn(s, 'static void late_tr(') + fn(s, 'static void late_end(')
     return o
@@ -55,7 +63,7 @@ TV = '''static view_t *tex_view(const uint64_t t0) {    /* the look-ups of the v
     view_t *V; int ci;
     if ((psm == 0x13 || psm == 0x14) && ((t0 >> 55) & 1)) return NULL;
     if (psm == 0x13) { ci = clut_upl(cbp, cpsm); V = ci < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ci].seq); }
-    else { V = view_get(tbp0, psm, tw, th, 0, 0, 0, 0, 0); if (!V && view_t4baked) { ci = clut_upl(cbp, cpsm); V = ci < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ci].seq); if (V) S.t4baked++; } }
+    else { V = view_get(tbp0, psm, tw, th, 0, 0, 0, 0, 0); if (!V && t4b()) { ci = clut_upl(cbp, cpsm); V = ci < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ci].seq); if (V) S.t4baked++; } }
     if (!V) S.no_tex++;
     return V;
 }
@@ -78,10 +86,11 @@ def main():
         bad = a != b
         print('state_eq: %d builds, %s: %s' % (sum(x.count('\n') for x in a), e, 'FAIL ' + str([x for x in df if x][:2]) if bad else 'PASS'))
         if bad: print(e); return 1
-        M = [('0) << 2 | tex_lv, a0', '0) << 2, a0'), ('(uint32_t)(gs.prmodecont != 0)) << 18;', '(uint32_t)(gs.prmodecont != 0)) * 0;'), ('(e->te ^ t2)', '0'), ('(e->al ^ a0)', '0'), ('a1 = ah;', 'a1 = 0;'), ('((uint32_t)gs.clamp[c] & 15) | ', ''),
-             ('((uint32_t)gs.alpha[1] & 0x30) << 12', '0'), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('zmsk << 20', '0'), ('geo.ok = 0; kl = NULL;', 'geo.ok = 0;'), ('cur.late_l = cur.list; kl = NULL;', 'cur.late_l = cur.list;'), ('    h[1] = e->h1;\n', ''),
-             ('(0x7F | 0x1Cu << 11)', '0x7F'), ('(0x7F | 0x1Cu << 11)', '(0x1Cu << 11)'), (' | (geo.chg != 0)', ''), ('geo.chg |= ch', 'geo.chg = ch'), (' | (c ^ geo.c)', ''),
-             ('& 0x21) != (1u', '& 0x20) != (0u'), (' | ((te & 15) == 1)', ''), (' | ((te & 0x70000) == 0x10000)', ''), ('if (ch & D_LOOK) { state_key(T, V, lv); return; }', '')]
+        M = [('k = kb | (((', 'k = (kb & ~4u) | ((('), ('cont) << 18;', 'cont) * 0;'), ('(e->te ^ t2)', '0'), ('(e->al ^ a0)', '0'), ('a1 = ah;', 'a1 = 0;'), ('((uint32_t)g->clamp & 15) | ', ''),
+             ('((uint32_t)gs.c[1].alpha & 0x30) << 12', '0'), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('((uint32_t)(zb >> 32) & 1) << 20', '0'), ('geo.ok = 0; gs_pvr_hot.kl = NULL;', 'geo.ok = 0;'), ('cur.late_l = cur.list; gs_pvr_hot.kl = NULL;', 'cur.late_l = cur.list;'), ('    h[1] = e->h1;\n', ''),
+             ('(0xF | 0x1Cu << 11)', '0xF'), ('(0xF | 0x1Cu << 11)', '(0x1Cu << 11)'), ('(k ^ ord_bits()) & 0x70)', '0)'), (' | (geo.chg != 0)', ''), ('geo.chg |= ch', 'geo.chg = ch'), (' | (c ^ geo.c)', ''),
+             ('& 0x21) != (1u', '& 0x20) != (0u'), (' | ((te & 15) == 1)', ''), (' | ((te & 0x70000) == 0x10000)', ''), (' | (cur.gk >> 19 & 1)', ''), ('if (ch & D_LOOK) { state_key(V, kb); return; }', ''), ('if (__builtin_expect(!was, 0)) state_first();', ''),
+             ('if (__builtin_expect(e->l >> 8 & 1, 0)) fk_alut();', ''), (' | gs_pvr_hot.odd', ''), ('(uint32_t)cur.stq << cur.ztest', '(uint32_t)cur.stq')]
         if len(sys.argv) < 4: M = []                      # controls: a third argument
         for i, (x, y) in enumerate(M):
             if new.count(x) != 1: raise SystemExit('state_eq: control anchor: ' + x)
