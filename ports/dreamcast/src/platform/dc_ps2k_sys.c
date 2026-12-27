@@ -10,11 +10,18 @@
 #include <stdio.h>
 #include <string.h>
 
-/* The one out-of-line copy of KOS's data-cache purge (bss_trim, docs/MEMORY_FIT.md section 10): the inline
- * arch_dcache_purge_all() keeps a 16 KiB static line buffer in EVERY translation unit that expands it (directly or
- * through dcache_purge_range() above 39936 bytes). dc_ps2libc.c and src/dma/dc_dma.c call these instead. */
-void dc_dcache_purge_all(void) { dcache_purge_all(); }
-void dc_dcache_purge_range(uintptr_t start, size_t count) { dcache_purge_range(start, count); }
+/* The whole operand cache written back and emptied: 0 into each of the 512 entries of its address array with A = 0 (not
+ * associative: the write goes to the entry itself, no tag compare, so no look-up in the UTLB; an entry with U and V set is
+ * written back first). Not KOS's arch_dcache_purge_all(): that one costs a 16 KiB line buffer in .bss, and the -Os form of
+ * it and arch_dcache_wback_all() write with A = 1 (src/dma/dc_dma.c). */
+void dc_dcache_purge_all(void) {
+    volatile uint32_t *oca = (volatile uint32_t *)0xF4000000u;
+    for (unsigned i = 512; i; i -= 4, oca += 32) { oca[0] = 0; oca[8] = 0; oca[16] = 0; oca[24] = 0; }
+}
+void dc_dcache_purge_range(uintptr_t start, size_t count) {
+    if (count >= 39936) { dc_dcache_purge_all(); return; }   /* KOS's bound */
+    for (uintptr_t a = start & ~31u; a < start + count; a += 32) __asm__ __volatile__("ocbp @%0" : : "r"(a) : "memory");
+}
 
 uint32_t ps2_cop0_status(void);   /* dc_ps2kernel.c */
 uint32_t ps2_cop0_count(void);

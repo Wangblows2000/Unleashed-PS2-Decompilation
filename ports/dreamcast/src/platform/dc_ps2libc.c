@@ -56,7 +56,7 @@ uint32_t dc_ps2_sbrk(uint32_t incr) {
  * to an SH-4 purge (writeback + invalidate) of the same range: data is preserved, real DC DMA (PVR/AICA/G2) that
  * reads the range afterwards sees memory. */
 #include <arch/cache.h>
-void dc_dcache_purge_range(uintptr_t start, size_t count);   /* dc_ps2k_sys.c: one copy of the KOS purge buffer */
+void dc_dcache_purge_range(uintptr_t start, size_t count);   /* dc_ps2k_sys.c */
 int dc_vm_anon_peek(uint32_t va, uint32_t *pa);   /* src/mem/dc_vmem.c: -1 not ANON, 0 ANON not backed, 1 backed */
 static void dc_dcache_range(uint32_t lo, uint32_t hi) {
     uint32_t end, pe, pa;
