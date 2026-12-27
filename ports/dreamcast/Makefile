@@ -347,6 +347,8 @@ GAME_WRAPS += func_00611EC0 func_00587470 func_005F37A0
 GAME_WRAPS += func_001F2890
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
+# poses nobody reads: 0x39C150 marks its sample, the readers 0x51D960 / 0x529110 / 0x39C9E0 ask for it (dc_gamefast.c)
+GAME_WRAPS += func_0039C150 func_0039C9E0 func_00529110
 # 0x5F3840 TtSimulate per-element buffer maximum; 0x5CABB0 batch entity AABB update (bin2asm units, MW -O0 Havok)
 GAME_WRAPS += func_005F3840 func_005CABB0
 # 0x636AB0 broadphase update of an entity batch (bin2asm unit, MW -O0 Havok; timer entries up to the mfc0 trap)

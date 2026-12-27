@@ -1916,7 +1916,7 @@ static NN_O2 uint32_t gf_nn_rots(uint32_t o, uint32_t ch, int32_t n, float t) {
     } while (--n);
     return v0;
 }
-uint32_t __wrap_func_0039BAD0(GF_ARGS) {
+static uint32_t gf_pose_sample(GF_ARGS) {
 #ifdef __sh__
     float kf_;   /* 0x518EE0's key-frame output: a stack slot, as the original's */
     const uint32_t kfa = (uint32_t)(uintptr_t)&kf_;
@@ -1938,6 +1938,53 @@ uint32_t __wrap_func_0039BAD0(GF_ARGS) {
     NF(mo + 8) = fr;
     return v0;
 }
+
+/* ---- Poses nobody reads.  func_0039C150 moves an enemy's (or object's) motion on by one update and samples the pose at its new frame, drawn
+ * or not.  Every reader hands the pose's address to func_0051D960 (the node walk) or func_00529110 (matrices from a pose), and both ask
+ * dc_pose_read first, as does func_0039C9E0 (a new motion: the blend starts from a copy of the pose).  So: a pose that was not read since its last
+ * sample is left for later and made when it is read, at the frame it was asked for: what is drawn is the same as before.  The motion itself (frame, loops, end, the root's own numbers) moves in every update.  Every
+ * fourth sample in a row is made all the same, for a reader that takes the numbers straight from the buffer.
+ * At once, as before: blending motions; a motion that takes the root's way out of a node of the pose (+0x24; in play it is -1).
+ * The owner's fields are asked again before a late sample: another pose, model or motion by then, and nothing is written.
+ * NNOptMotionObject: model +4, root on +0x20, node +0x24, pose +0xF0, frame +0x110, motion +0x118 (last frame +8), blending +0x12C. */
+static struct { uint32_t pose, own, mo, obj, last, n; float fr; } gf_ps[32];   /* n: 0 read since the sample, 1 not yet, 2.. samples left out + 1 */
+static uint32_t gf_ps_own;   /* the object func_0039C150 is at work on */
+#define GF_PS(p) (&gf_ps[(p) * 2654435761u >> 27])
+uint32_t __real_func_0039C150(GF_ARGS);
+uint32_t __wrap_func_0039C150(GF_ARGS) {
+    if (S32(a0 + 0x12C)) {   /* blending writes the pose itself */
+        const uint32_t p = S32(a0 + 0xF0);
+        if (GF_PS(p)->pose == p) GF_PS(p)->pose = 0;
+    } else if (!U8M(a0 + 0x20) || S32(a0 + 0x24) == 0xFFFFFFFFu) gf_ps_own = a0;
+    const uint32_t v0 = __real_func_0039C150(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+    gf_ps_own = 0;
+    return v0;
+}
+uint32_t __wrap_func_0039BAD0(GF_ARGS) {
+    __typeof__(&gf_ps[0]) const e = GF_PS(a0);
+    const uint32_t own = gf_ps_own;
+    if (own && a0) {
+        if (e->pose == a0 && e->own == own && e->mo == a2 && e->obj == a1 && e->last == S32(a2 + 8) && e->n - 1u < 3u) { e->n++; e->fr = f12; return 0; }
+        const uint32_t v0 = gf_pose_sample(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        e->pose = a0; e->own = own; e->mo = a2; e->obj = a1; e->last = S32(a2 + 8); e->n = 1;
+        return v0;
+    }
+    if (e->pose == a0) e->pose = 0;
+    return gf_pose_sample(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
+void dc_pose_read(uint32_t pose) {
+    __typeof__(&gf_ps[0]) const e = GF_PS(pose);
+    if (e->pose != pose || !pose) return;
+    const uint32_t n = e->n, o = e->own, mo = e->mo;
+    e->n = 0;
+    if (n < 2 || S32(o + 0xF0) != pose || S32(o + 4) != e->obj || S32(o + 0x118) != mo || S32(o + 0x12C)) return;
+    gf_pose_sample(pose, e->obj, mo, 0, 0, 0, 0, 0, e->fr, 0, 0, 0, 0, 0, 0, 0);
+    e->last = S32(mo + 8);
+}
+uint32_t __real_func_0039C9E0(GF_ARGS);
+uint32_t __wrap_func_0039C9E0(GF_ARGS) { dc_pose_read(S32(a0 + 0xF0)); return __real_func_0039C9E0(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19); }
+uint32_t __real_func_00529110(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_00529110(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { dc_pose_read(a2); return __real_func_00529110(a0, a1, a2, a3); }
 
 #define GF_MQ_FIXED 0x40000000u   /* in a capacity word: rb_mopp's array, which does not grow (word +0xC: it was full); src/game/asm_c/mopp_box_00630FE0.cpp */
 /* ---- 0x5F3840 (called from the TtSimulate step 0x5DD240): the largest per-element buffer size over this+0x28[0..n)
