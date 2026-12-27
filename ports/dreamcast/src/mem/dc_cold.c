@@ -264,6 +264,8 @@ static inline void fp_flush(void) { }
 static uint8_t play_win[512];                /* the same, since play_hot last looked (2 s) */
 int dc_cold_in_play(void) { return play_on || left; }
 int dc_cold_playing(void) { return (int)play_on; }
+static uint8_t quit;                                     /* the stage was left on purpose (__wrap_func_000E7DC0) */
+int dc_cold_restarting(void) { return left && !play_on && !quit; }   /* after a death, until the next play start */
 #define PS_MIN 16u                           /* page-ins within 2 * EP_FLIPS flips from which play_storm runs */
 static uint32_t ps_ok, ps_n, ps_gen;                /* the stage list is pinned; their count, and dc_vm_tlb_gen() at its start */
 #define EP_FLIPS 4u
@@ -1541,7 +1543,7 @@ extern uint32_t __real_func_000E7DC0(uint32_t);
 uint32_t __wrap_func_000E7DC0(uint32_t self) {               /* MActionSonic_vfunc02 */
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
-    left = 1; play_on = 0;                                    /* play_watch unpins at its next tick */
+    quit = 1; left = 1; play_on = 0;                          /* play_watch unpins at its next tick */
     for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) if (page_away(pg)) n += page_ahead(pg);
     printf("cold: stage left: %u of %lu pages read ahead in %lu ms, hang report after %d s\n", n, (unsigned long)warm_n, (unsigned long)(timer_ms_gettime64() - t0), dc_hw_limit ? dc_hw_limit() : 0);
     return __real_func_000E7DC0(self);
@@ -1693,7 +1695,7 @@ static void play_watch(void) {
         sl.u0 = game_word(SL_UPD_VA, &ok); sl.on = 1;
         sl_look(&sl.e[0], &sl.d[0], &sl.n[0]);
 #endif
-        ph_n = ph_tot = 0; ps_ok = 0; ps_n = 0; ps_gen = dc_vm_tlb_gen(); play_on = 1; left = 0;
+        ph_n = ph_tot = 0; ps_ok = 0; ps_n = 0; ps_gen = dc_vm_tlb_gen(); play_on = 1; left = 0; quit = 0;
         memset(ph_gone, 0, sizeof ph_gone);
         ph_unlent = 0; memset(next_try, 0, sizeof next_try); memset(ev_try, 0, sizeof ev_try);
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;

@@ -394,6 +394,7 @@ static void start_reader(void) {
 }
 
 extern void dc_vm_note_write(uint32_t va, uint32_t len) __attribute__((weak));   /* src/mem/dc_vmem.c */
+extern void dc_vm_disc_asked(void) __attribute__((weak));   /* same file: its optional reads in a load give way */
 int dc_disc_submit(dc_disc_req *r, int front) {
     if (!g_reader) start_reader();
     if (!g_reader) return -1;
@@ -402,6 +403,7 @@ int dc_disc_submit(dc_disc_req *r, int front) {
      * their first submit / the ADXF read start) */
     if (dc_vm_note_write && (uintptr_t)r->buf < 0x80000000u && thd_get_current() != g_reader)
         dc_vm_note_write((uint32_t)(uintptr_t)r->buf, r->nsct * 2048u);
+    if (dc_vm_disc_asked) dc_vm_disc_asked();
     mutex_lock(&g_q);
     r->state = DC_DISC_REQ_QUEUED;
     r->next = 0;
