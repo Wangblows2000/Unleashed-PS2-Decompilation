@@ -90,7 +90,7 @@ open(sys.argv[1] + '/r.c', 'w').write('''#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "dc_gspacket.h"
-static uint32_t dirty; static int pt_lock, closed; static struct { uint32_t left; uint8_t ri; } gif;
+static uint32_t dirty, gif_left; static int pt_lock, closed; static struct { uint8_t ri; } gif;
 #define DC_TP_SYNC() ((void)0)
 #define VU_SCLOSE1() (closed = 1)
 ''' + g + setr + '''static void gs_write(unsigned r, uint64_t v) { switch (r) { case 0x1A: SETR(gs.prmodecont, v & 1); break; case 0x1B: SETR(gs.prmode, v & 0x7FF); break; case 0x3D: gs.fogcol = v; break; default: abort(); } }

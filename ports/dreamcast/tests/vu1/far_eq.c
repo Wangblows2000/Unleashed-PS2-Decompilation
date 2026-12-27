@@ -51,9 +51,13 @@ static void anew(const uint32_t at0) {                           /* the list wit
     dc_vu1_ta_sopen = 0; S.nq = 0; S.grid = NULL; S.tgen = ~0u; S.at = NULL;
 }
 static uint32_t t16;                                              /* the header says 16-bit u v */
-void gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) { dc_vu1_ta_sopen = 1; dc_vu1n_fb_gen++; k->zf = step; s->av = 1; consts(k); s->u16 = t16; }
-/* o has the words of p (float u v), n entries from at, u v as 16-bit floats */
-static uint32_t eq16(const uint32_t *o, const uint32_t *p, uint32_t at, uint32_t n) { for (uint32_t i = 8 * at; i < 8 * (at + n); i++) if (o[i] != ((i & 7) == 4 ? ((p[i] + 0x8000u) & 0xFFFF0000u) | (p[i + 1] + 0x8000u) >> 16 : p[i])) return 0; return 1; }
+void gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) { dc_vu1_ta_sopen = 1; dc_vu1n_fb_gen++; k->zf = step; s->av = 1; consts(k); s->u16 = t16; if (t16 == 2) s->at = NULL; }
+/* o has the words of p (float u v), n entries from at, u v as 16-bit floats.  t16 2 (dc_strip_h): words 5 and 7 are not written, and the run has no alpha table, which p had */
+static uint32_t eq16(const uint32_t *o, const uint32_t *p, uint32_t at, uint32_t n) {
+    static const uint32_t m2[8] = { ~0u, ~0u, ~0u, ~0u, ~0u, 0, 0xFFFFFF, 0 };
+    for (uint32_t i = 8 * at; i < 8 * (at + n); i++) if ((o[i] ^ ((i & 7) == 4 ? ((p[i] + 0x8000u) & 0xFFFF0000u) | (p[i + 1] + 0x8000u) >> 16 : p[i])) & (t16 == 2 ? m2[i & 7] : ~0u)) return 0;
+    return 1;
+}
 /* the triangles of the entries [at, e) of p that are not wholly 2 pixels or more beyond one edge of the drawn area (win), whatever strips they are in: their number, and in h a sum of
  * their vertices' words.  A batch with a vertex beyond the clipper's window that does not fit its chunk goes triangle by triangle, and only that way leaves out those beyond an edge */
 static uint32_t seen(const uint32_t *const p, uint32_t at, const uint32_t e, uint32_t *const h) {
@@ -152,12 +156,12 @@ int main(int argc, char **argv) {
                         c6 = cc; e6 = ee; memcpy(pool3, pool, 32 * ee); }
                     memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
                 }
-                t16 = 1; S.r->fam = DC_STRIP_CLIP;
-                for (int i = 0; i < 2; i++) {                     /* a plain mesh with them, by strip_run and by plain_go: pool2's words */
+                S.r->fam = DC_STRIP_CLIP;
+                for (int j = 0; j < 4; j++) { const int i = j & 1; t16 = 1 + (j >> 1);                      /* a plain mesh with them, by strip_run and by plain_go: pool2's words */
                     kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec; S.r->wok = 0;
                     if (!i) { H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0; } else H.all = A;
                     const uint32_t cc = i ? plain_go(&H.h, gs_pvr_vu_run(0x1C, &S, 0), &pp, 0) : strip_run(&v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0), ee = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3);
-                    if (cc > c2 || (cc == c2 && ee != e2) || !eq16(pool, pool2, at0, ee - at0)) if (lbad++ < 6) printf("FAR_EQ case %d: %s, 16-bit u v: %lu batches, %lu entries, else %lu, %lu\n", c, i ? "plain_go" : "strip_run", (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)c2, (unsigned long)(e2 - at0));
+                    if (cc > c2 || (cc == c2 && ee != e2) || !eq16(pool, pool2, at0, ee - at0)) if (lbad++ < 6) printf("FAR_EQ case %d: %s, 16-bit u v (%lu): %lu batches, %lu entries, else %lu, %lu\n", c, i ? "plain_go" : "strip_run", (unsigned long)t16, (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)c2, (unsigned long)(e2 - at0));
                     memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
                 }
                 t16 = 0; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;

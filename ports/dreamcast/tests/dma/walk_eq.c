@@ -29,6 +29,9 @@
 #endif
 #include "dc_vu1.h"
 #include "vmc.h"
+/* dc_quad.c is not linked: the chains here hold no DC_QUADS packet */
+void dc_quads_one(const uint32_t *w, uint32_t i, uint32_t *o);
+void dc_quads_one(const uint32_t *w, uint32_t i, uint32_t *o) { (void)w; (void)i; (void)o; abort(); }
 
 const dc_vu1_prog_t dc_vu0_progs[1]; const unsigned dc_vu0_nprogs = 0;
 float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i; uint32_t dc_vu0_vi[32];
@@ -184,7 +187,7 @@ static void material(vmc_t *v, const vmc_mesh_t *m) {
         uint32_t h[260 * 4], n;
         const int chg = rnd(3) == 0;
         for (int k = rnd(5); k; k--) {
-            const uint32_t at = ad[rnd(13)], q = at == 200 ? 30 : 1 + rnd(4) > 1024 - at ? 1024 - at : 1 + rnd(4);
+            const uint32_t at = ad[rnd(13)], r = 1 + rnd(4), q = at == 200 ? 30 : r > 1024 - at ? 1024 - at : r;
             h[0] = 0x01000404u; h[1] = h[2] = 0; h[3] = 0x6C000000u | q << 16 | at;
             memcpy(h + 4, dc_vu1.mem[at].u, 16 * q);
             if (chg && at != 504 && at != 220) { const uint32_t w = rnd(4 * q); if ((h[4 + w] & 0x7F800000u) - 0x30000000u < 0x20000000u) h[4 + w] ^= 1u << rnd(20); }

@@ -31,10 +31,13 @@ void dc_strip_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const u
 void dc_strip_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
 void dc_lit_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);   /* DC_NM1_LIT records, no colour */
 void dc_lit_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
+void dc_strip_h(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);   /* dc_strip_n, 16-bit u v */
 void dc_strip_xm(const float *m);
 void dc_lit_c(const float *C, const uint32_t *nrm, uint32_t *d, uint32_t n, uint32_t or_); /* dc_skin_sh4.c */
 void dc_lit_e(const uint32_t *nrm, float *l, uint32_t n, uint32_t *d, const float *vrow);
 void dc_skin_c(const float *C, const float *l, uint32_t *d, uint32_t n, uint32_t or_);
+void dc_skin_uv(uint32_t *d, uint32_t n);
+uint32_t dc_skin_rng(const uint32_t *x, uint32_t n, float *r);
 
 static dc_rows_t rk[DC_TP_MAX + 1];                               /* the rows: a kept mesh each at most, and the present ones */
 static const dc_rows_t *rkept;                                    /* the last kept mesh's */
@@ -323,6 +326,9 @@ NI void ptab(uint32_t *d, uint32_t n) {
     do { *a = t[(*a + 1u) >> 1]; a += 32; } while (--n);
 }
 AI void uv_pack(uint32_t *d, uint32_t n) {
+#if defined(__sh__)
+    dc_skin_uv(d, n); return;
+#endif
     do { const uint32_t u = d[4] + 0x8000u, w = d[5] + 0x8000u; d[4] = (u & 0xFFFF0000u) | w >> 16; d += 8; } while (--n);
 }
 /* what n entries still in the cache get behind the loops: the punch-through list's alpha, 16-bit u v */
@@ -1017,9 +1023,10 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 *cp = 0;
                 nv += m - n; ne += m - n; p = pos + sw * m;
                 if (!lit) lc = p - 1;
-                S.fn(&S.k, pos, d, ends);
+                const int own = !lit && S.u16 == 2;
+                (own ? dc_strip_h : S.fn)(&S.k, pos, d, ends);
                 if (lit) for (uint32_t i = 0, g = fam & DC_STRIP_ENV ? LIGHT_MAX : m; i < m; i += g) light(pos + sw * i, d + 8 * i, m - i < g ? m - i : g);
-                if (POST) post(d, m);
+                if (!own && POST) post(d, m);
                 if (__builtin_expect(S.od, 0)) zdep(pos, d, m, sw);
                 d += 8 * m;
             }
@@ -1049,7 +1056,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         far_to(d, ne, am);
         if (lu) *k->less += 40 * (nv - ncut) - (k->vs * (nv - ncut + 2 * lb) + 12 * lu);   /* (less(), summed: the packet has each batch's units; an older converter's has none: nothing is taken off) */
         const uint32_t cl = lc ? *lc : e[6];
-        f[0] = S.u16 ? e[4] & 0xFFFF0000u : e[4]; f[1] = e[5]; f[2] = S.r->orth ? 0x3F800000u : fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = lit ? la : cl >> 25;
+        f[0] = S.u16 ? e[4] & 0xFFFF0000u : e[4]; f[1] = S.u16 ? e[4] << 16 : e[5]; f[2] = S.r->orth ? 0x3F800000u : fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = lit ? la : cl >> 25;
         f[8] = f[9] = f[10] = f[11] = 0;
         dc_vu1n_fb_g = f; dc_vu1n_fb_n = 1;
 #ifndef DC_NOSTATS
@@ -1225,7 +1232,7 @@ void dc_strip_regs(void) {
     uint32_t *const f = dc_vu1n_fb_last;
     const uint32_t cl = *LR.c;
     LR.e = NULL;
-    f[0] = e[4] & LR.m; f[1] = e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = cl >> 25;
+    f[0] = e[4] & LR.m; f[1] = ~LR.m ? e[4] << 16 : e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = cl >> 25;
     f[8] = f[9] = f[10] = f[11] = 0;
 }
 /* batches side by side in the records and in one chunk go to the vertex loop together: there the next one costs some 6 cycles, a call of its own about 100 */
@@ -1255,8 +1262,8 @@ NI const uint32_t *chain(chain_t *const q, plain_t *const L) {
     const uint32_t n = (uint32_t)(d - q->d) >> 3;
     *c = 0;
     L->nd += (uint32_t)(c - q->ends); L->ne += n; L->nv += n; L->d = d;
-    S.fn(&S.k, q->r, q->d, q->ends);
-    if (POST) post(q->d, n);
+    if (__builtin_expect(S.u16 == 2, 0)) dc_strip_h(&S.k, q->r, q->d, q->ends);
+    else { S.fn(&S.k, q->r, q->d, q->ends); if (POST) post(q->d, n); }
     return q->r + 5 * n;
 }
 /* h's batches on the rows in S, fr entries in unused chunks at least; kn: keep's kin; *pp: its first record, then that of the first batch not done.  Returns the batches done */
@@ -1449,6 +1456,7 @@ void dc_skin_nl(float *l, uint32_t n);
 void dc_skin_e(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
 void dc_skin_e1(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
 void dc_skin_e3(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *m);
+void dc_skin_e13(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t *d2, uint32_t n, const float *uv, const float *m);
 void dc_skin_e2(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, int32_t w);
 void dc_skin_cu(const float *C, const float *l, uint32_t *u, uint32_t n, uint32_t or_);
 /* bone matrices (VU columns, lane 3 free): out[b] = m bone[b], 64 bytes each at a line's start (all written: MOVCA.L); unit = 1: its 3 x 3 part without its scale, the fourth
@@ -1590,6 +1598,9 @@ AI void fresh(void *const p, const uint32_t b) {
 }
 /* 1: a vertex is not in front, or lies beyond the GS range; the depth range into ur2 */
 AI uint32_t u_range(void) {             /* (as words: a positive float's order is its word's; not a number is above every bound) */
+#if defined(__sh__)
+    return dc_skin_rng(U + 1, part->nu, ur2);
+#endif
     const u32a *q = (const u32a *)U + 1, *const e = q + UW * part->nu;
     int32_t a = (int32_t)q[2], b = a; uint32_t m = 0;
     do {
@@ -1993,14 +2004,14 @@ full:
  * layer's vertex alpha is 1 (else not taken), so this differs only where the first layer itself is blended by its texels' alpha (the game's are opaque), behind translucent texels of a
  * nearer batch.  It reads every constant from memory for each batch */
 NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32_t nb, const uint32_t set, const dc_nm1_ev_t *r) {
-    enum { MOST = 304 };                                          /* entries of a layer in one go: with the other one's, two headers and what gs_pvr_vu_two asks for 8 chunks (SLICE_V's reason) */
+    enum { MOST = 304, WIDE = 640 };                              /* entries of a layer in one go: with the other one's, two headers and what gs_pvr_vu_two asks for 8 chunks (SLICE_V's reason) */
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
     const uint32_t pc = v->tpc & 0x7FF, cont = SKIN_CONT(fam), env = fam & DC_STRIP_ENV;
     if ((pc != 2) & (pc != cont)) { ST(dc_strip_stats.r_state++); return 0; }
     /* the second layer's colour matrix, uv matrix, alpha; which bones scale evenly.  kept: the last slice of the same mesh made these, S, SL, SE.b, mb and lb (skin_all: nothing came between) */
     static float C2[16] __attribute__((aligned(32))), M2[6], win[5];
     static uint32_t a2, even;
-    const uint32_t had = kept | dc_skin_mesh >> 1;                /* (2: the part before was this mesh's) */
+    uint32_t had = kept | dc_skin_mesh >> 1;                      /* (2: the part before was this mesh's) */
     kept = 0; dc_skin_mesh = 0;
     if (!had) {
         if (!two_ok(v, !env)) return 0;                           /* (leaves the second one's colour matrix) */
@@ -2013,11 +2024,22 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         }
         if (!rows(v, fam)) { ST(dc_strip_stats.r_rows++); return 0; }
     }
-    const uint32_t nall = nb;
+    uint32_t nall = nb;
     uint32_t nv = 0;
     for (uint32_t i = 0; i < nb; i++) {
         if (nv + (ns[i] >> 26) > MOST) { nb = i; again = 1; break; }
         nv += ns[i] >> 26;
+    }
+    /* the mesh's next parts under the same two states, bones and lights: as many as WIDE entries and the pool's room take without a list going to the TA for it */
+    const dc_nm1_part_t *next = part;
+    uint32_t parts = 0, done = 0;
+    if (nb == nall) while (parts < dc_skin_more) {
+        const dc_nm1_part_t *const q = parts ? (const dc_nm1_part_t *)((const uint32_t *)next + next->words) : (const dc_nm1_part_t *)((const uint32_t *)part + part->words);
+        const uint32_t *const m = (const uint32_t *)(q + 1);
+        uint32_t t = nv;
+        for (uint32_t i = 0; i < q->nb; i++) t += m[i] >> 26;
+        if (t > WIDE || gs_pvr_vu_low(2 * t + 5 * TA_CHUNK)) break;
+        nv = t; next = q; parts++;
     }
     const uint32_t room = 2 * nv + 3 * TA_CHUNK, ro[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
@@ -2057,7 +2079,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         if (t) goto no;
     }
     if (s1 < 0) k1 = *k;
-    if ((fu(k1.kx) ^ fu(k->kx)) | (fu(k1.ky) ^ fu(k->ky)) | (fu(k1.ofx) ^ fu(k->ofx)) | (fu(k1.ofy) ^ fu(k->ofy)) | (fu(k1.zf) ^ fu(k->zf)) | (k1.fogmask ^ k->fogmask) | (uint32_t)(!k1.mode != !k->mode)) nb = 0;   /* (2: textured, 1: untextured with a depth fit) */
+    if ((fu(k1.kx) ^ fu(k->kx)) | (fu(k1.ky) ^ fu(k->ky)) | (fu(k1.ofx) ^ fu(k->ofx)) | (fu(k1.ofy) ^ fu(k->ofy)) | (fu(k1.zf) ^ fu(k->zf)) | (k1.fogmask ^ k->fogmask) | (uint32_t)(!k1.mode != !k->mode)) nb = parts = 0;   /* (2: textured, 1: untextured with a depth fit) */
     consts(&k1);
     S.tgen = ~0u;                                                 /* (the open batch is the second state's) */
     dc_skin_k_t K = { S.k.fa, S.k.fb, 0.0f, 0.0f, 4.0e6f, 1.0f / 65535.0f, S.k.fogmask, S.k.x80 };
@@ -2079,7 +2101,8 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     const float far = hi < TA_FAR_Q ? hi : TA_FAR_Q;              /* (as skin_run's) */
     float w[6] __attribute__((aligned(8)));
     if (gs_pvr_vu_window(rt, w)) { ql = w[4]; qh = w[5]; }
-    uint32_t i = 0;
+    uint32_t i = 0, ne = 0, nt = 0, ask = 1;
+    for (;;) {                                                    /* a part */
     const uint32_t known = qh > 0.0f;
     {
         const dc_nm1_sk_t *const ur = dc_nm1_verts(part, 0);
@@ -2102,7 +2125,6 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     }
     uint32_t all;
     const uint32_t chk = u_look(known, lo, hi, &all);
-    uint32_t ne = 0, nt = 0, ask = 1;
     for (; i < nb; i++) {
         const uint32_t n = ns[i] >> 26, x1 = s1 < 0 || A.d + 8 * n > A.dend, x2 = k->d + 8 * n > k->dend;
         uint32_t *const o1 = x1 ? aside : A.d, *const o2 = x2 ? aside + 8 * (DC_NM1_VMAX + 2) : k->d;
@@ -2164,10 +2186,12 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             c = t - p;
             if (c > w2) c = w2;
             if (c > w1) c = w1;
-            if (env) U_ENV(r, U, d2, c); else dc_skin_e3(r, U, d2, c, m2);
+            if (env) { U_ENV(r, U, d2, c); if (s1 > 0) dc_skin_e(r, U, d1, c, uv1); }
+            else if (s1 > 0) dc_skin_e13(r, U, d1, d2, c, uv1, m2);
+            else dc_skin_e3(r, U, d2, c, m2);
             if (p2) uv_pack(d2, c);
             k->d = d2 + 8 * c;
-            if (s1 > 0) { if (env) dc_skin_e(r, U, d1, c, uv1); else dc_skin_e1(r, U, d1, c, uv1); if (p1) uv_pack(d1, c); A.d = d1 + 8 * c; }
+            if (s1 > 0) { if (p1) uv_pack(d1, c); A.d = d1 + 8 * c; }
             ends(&e, ns, nb, p, c, d2, d1);
         }
         *k->less += 40 * p - (k->vs * e.g + 12 * e.u);
@@ -2177,10 +2201,15 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         i = nb;
         break;
     }
+    if (!parts | (uint32_t)(i < nb)) break;
+    parts--; done += i; i = 0; had = 1; uset = 0;                  /* (uset: U is the part's before) */
+    part = (const dc_nm1_part_t *)((const uint32_t *)part + part->words);
+    ns = (const uint32_t *)(part + 1); nb = nall = part->nb; r = (const dc_nm1_ev_t *)(dc_nm1_verts(part, 0) + part->nu);
+    }
     if (s1 > 0) { if (S.nq > 0.0f) ta_far_z(k1.less, S.nq * S.zf); gs_pvr_vu_two_end(&A, k, c1 >> 24 ? 3 : 1); }
     if (i < nb) again = 0;
     if (!ne) gs_pvr_vu_cancel();
-    if (!i) return 0;
+    if (!(done += i)) return 0;
     if (ne) {
         const uint32_t *const e = k->d - 8;
         uint32_t *const f = dc_vu1n_fb_last;
@@ -2194,8 +2223,8 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     v->tpc = cont;
     kept = (uint32_t)again;                                       /* (cut at MOST: skin_all asks for the rest at once) */
     dc_skin_mesh = 2;
-    ST(dc_skin_stats.skruns += 2; dc_skin_stats.skbatches += 2 * i; dc_skin_stats.skverts += 2 * ne; dc_skin_stats.sktwo++; dc_skin_stats.skbig += ne > 184);
-    return i;
+    ST(dc_skin_stats.skruns += 2; dc_skin_stats.skbatches += 2 * done; dc_skin_stats.skverts += 2 * ne; dc_skin_stats.sktwo++; dc_skin_stats.skbig += ne > 184);
+    return done;                                                  /* (more than nb: the next parts' too) */
 no:
     again = 0;
     ST(dc_strip_stats.r_state++);
@@ -2209,7 +2238,7 @@ NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             dc_vu1_ta_close(); gs_pvr_vu_cull(PVR_CULLING_SMALL);
             if (uv_on) { gs_pvr_vu_uv16(3.0e38f, 0.0f); uv_on = 0; }
         }
-        for (uint32_t i = 0; i < n; i++) rec += ns[c + i] >> 26;
+        for (uint32_t i = 0; i < n && c + i < nb; i++) rec += ns[c + i] >> 26;   /* (n may count the next parts': skin_two) */
         c += n;
         if (!n) break;                                                /* (refused: the program draws the next one) */
     } while (__builtin_expect((again != 0) & (uint32_t)(c < nb), 0));
