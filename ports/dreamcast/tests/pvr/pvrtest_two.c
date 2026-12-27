@@ -52,6 +52,8 @@ static void close_(uint32_t ne) {
     k.pre = 3; k.last = k.d - 8; k.nput = ne; if (ne) ta_far(k.less, k.d, ne, 1);
     gs_pvr_vu_end(&k, (const uint32_t *)lastv, 1);
 }
+/* the words of an entry that the chip reads: a polygon header with packed colours has four, the rest is whatever lay there */
+static int words(const uint32_t *e) { return e[0] >> 29 == 4 && !(e[0] >> 4 & 3) ? 4 : 8; }
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     dc_gs_pvr_init();
@@ -111,9 +113,20 @@ int main(int argc, char **argv) {
         }
         uint32_t h = 2166136261u;
         for (int l = 0; l < TA_NLISTS; l++) {
-            for (uint32_t i = 0; i < ta_cnt[l]; i++) { const uint32_t *e = ta_entry(l, i); for (int j = 0; j < 8; j++) h = (h ^ e[j]) * 16777619u; }
+            for (uint32_t i = 0; i < ta_cnt[l]; i++) { const uint32_t *e = ta_entry(l, i); const int w = words(e); for (int j = 0; j < w; j++) h = (h ^ e[j]) * 16777619u; }
             for (uint32_t i = 0; i < ta_farn[l]; i++) h = ((h ^ ta_farr[l][i][0]) * 16777619u ^ ta_farr[l][i][1]) * 16777619u;
             h = (h ^ ta_less[l]) * 16777619u;
+        }
+        static uint32_t was[TA_NLISTS][3400][8]; static uint32_t wf[TA_NLISTS][3];
+        for (int l = 0; l < TA_NLISTS; l++) {                     /* where they differ first */
+            uint32_t said = 0;
+            const uint32_t t[3] = { ta_farn[l], ta_less[l], ta_farn[l] ? (uint32_t)ta_farr[l][0][0] << 16 | ta_farr[l][0][1] : 0 };
+            for (int j = 0; j < 3; j++) { if (two && wf[l][j] != t[j]) printf("PVRTWO: list %d far n / less / first: %lx, was %lx\n", l, (unsigned long)t[j], (unsigned long)wf[l][j]); wf[l][j] = t[j]; }
+            for (uint32_t i = 0; i < ta_cnt[l] && i < 3400; i++) for (int j = 0; j < words(ta_entry(l, i)); j++) {
+                const uint32_t x = ta_entry(l, i)[j];
+                if (two && was[l][i][j] != x && said++ < 4) printf("PVRTWO: list %d entry %lu word %d: %08lx, was %08lx\n", l, (unsigned long)i, j, (unsigned long)x, (unsigned long)was[l][i][j]);
+                was[l][i][j] = x;
+            }
         }
         const uint32_t u = ta_used - ta_nfree;
         if (!two) { hA = h; uA = u; memcpy(nA, ta_cnt, sizeof nA); }
