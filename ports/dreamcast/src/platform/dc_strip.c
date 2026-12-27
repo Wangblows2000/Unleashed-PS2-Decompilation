@@ -262,9 +262,10 @@ NI void turn(const uint32_t *r, const uint32_t sw, uint32_t *const d, uint32_t n
     const float a = S.yu, b = S.yv;
     for (; n; n--, r += sw, q += 8) { const int32_t w = (int32_t)*r; q[0] += a * (float)(w >> 16); q[1] += b * (float)(int16_t)w; }
 }
-/* n DC_NM1_LIT records' colours (and the environment map's u v) into the entries at d */
+/* n DC_NM1_LIT records' colours (and the environment map's u v) into the entries at d; LIGHT_MAX at most: their lights and the records stay in the cache together, LK_N holds them */
+#define LIGHT_MAX 64u
 NI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
-    static float l[3 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));   /* (dc_skin_c reads 6 floats past the batch) */
+    static float l[3 * (LIGHT_MAX + 2)] __attribute__((aligned(32)));     /* (dc_skin_c reads 6 floats past the last) */
     uint32_t i = 0, *q = NULL;
     if (LK.on) {
         i = (uint32_t)((uintptr_t)rec - (uintptr_t)LK.base) / 24;
@@ -882,11 +883,12 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
     uint32_t nd = 0, ne = 0, nv = 0, am = 256, xm = 0, lu = 0, lb = 0, ncut = 0;   /* am: the smallest alpha accepted (S.av is 1 at least: 0 only if a batch has it); xm: XMTRX stays ours; lu, lb: units, units - strips drawn whole; ncut: vertices of the cut batches */
     const uint32_t *lc = NULL;                                    /* the last drawn vertex's colour */
+    const dc_nnmesh_pk_t *tk = NULL; uint32_t ok = 0;             /* a batch looked at already, its tests */
     for (; t < te; t++) {
         const uint32_t ns = t->ns, n = ns >> 26, z = (uint8_t)t->z | la, *const pos = p, *const pn = p + sw * n;
         uint32_t near = 0, behind = 0;                            /* near: to be cut (near plane, clipper's window) */
         float w0 = 0.0f, w1 = 0.0f;                               /* (a: the sphere's nearest and farthest w) */
-        const uint32_t o = in ? 1 : pe ? over(t, pe) : tests(t), a = o & 6;
+        const uint32_t o = in ? 1 : t == tk ? ok : pe ? over(t, pe) : tests(t), a = o & 6;
         if (__builtin_expect(o != 1, 0)) {
             if (a) {
                 const float w = ((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3], e = (float)t->r * S.n + S.e;
@@ -949,18 +951,35 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 if (lit) light(pos + sw * m, d, n - m); else if (S.at) ptab(d, n - m);
                 if (S.od) zdep(pos + sw * m, d, n - m, sw);
                 d += 8 * (n - m); fr -= (int32_t)TA_CHUNK;
-            } else {
-                strip1(pos, d, ss);
-                if (lit) light(pos, d, n); else if (__builtin_expect(S.at != NULL, 0)) ptab(d, n);
-                if (__builtin_expect(S.od, 0)) zdep(pos, d, n, sw);
-                d += 8 * n;
+            } else {                                              /* the batches behind it that need nothing else go with it, in this chunk: one call of each loop */
+                uint32_t ends[TA_CHUNK / 3 + 3], *cp = ends, m = n;
+                *cp++ = ss >> 1;
+                while (t + 1 < te) {
+                    const dc_nnmesh_pk_t *const u = t + 1;
+                    const uint32_t us = u->ns, un = us >> 26;
+                    if (d + 8 * (m + un) > dend) break;
+                    if (!in && (tk = u, ok = pe ? over(u, pe) : tests(u)) != 1) break;
+                    if (((uint8_t)u->z | la) < am) break;
+                    __builtin_prefetch(u + 3);
+                    *cp++ = ((us & 0x3FFFFFFu) | 1u << un) >> 1;
+                    lu += t->z >> 8 & 15; lb += t->z >> 12;
+                    m += un; nd++; t = u;
+                }
+                *cp = 0;
+                nv += m - n; ne += m - n; p = pos + sw * m;
+                if (!lit) lc = p - 1;
+                S.fn(&S.k, pos, d, ends);
+                if (lit) for (uint32_t i = 0; i < m; i += LIGHT_MAX) light(pos + sw * i, d + 8 * i, m - i < LIGHT_MAX ? m - i : LIGHT_MAX);
+                else if (__builtin_expect(S.at != NULL, 0)) ptab(d, m);
+                if (__builtin_expect(S.od, 0)) zdep(pos, d, m, sw);
+                d += 8 * m;
             }
             lu += t->z >> 8 & 15; lb += t->z >> 12;
 #ifndef DC_NOSTATS
             {   /* the mesh packet's units are the strips' (assets/tools/sno/afs_plugin.py) */
                 static uint32_t bad;
-                const uint32_t u = t->z >> 8 & 15, a = 40 * n - (k->vs * (n + 2 * (t->z >> 12)) + 12 * u), b = less(ss, n, k->vs);
-                if (u && a != b && ++bad <= 4) printf("PVR-GUARD mesh packet's strip units #%lu: %04x, strips %08lx\n", (unsigned long)bad, t->z, (unsigned long)ns);
+                const uint32_t n = t->ns >> 26, u = t->z >> 8 & 15, a = 40 * n - (k->vs * (n + 2 * (t->z >> 12)) + 12 * u), b = less((t->ns & 0x3FFFFFFu) | 1u << n, n, k->vs);
+                if (u && a != b && ++bad <= 4) printf("PVR-GUARD mesh packet's strip units #%lu: %04x, strips %08lx\n", (unsigned long)bad, t->z, (unsigned long)t->ns);
             }
 #endif
         }

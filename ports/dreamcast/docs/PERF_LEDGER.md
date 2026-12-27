@@ -1397,6 +1397,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Estimate -0.2 to -0.5 ms an update in stages with many lit or two-layer meshes; the share of whole meshes there is not known.
 - Also here: a plain mesh behind an open batch in the same state goes the two-pass way (its own commit).
 - A batch near the camera or with the farthest depths asked gs_pvr_vu_fuse_done for its depth range every time; now only if it lies beyond the range known (`beyond_q`, two products in place of two divisions and the call). 0x06 late (c21b, cost model): 275 batches an update asked, none lay beyond. Estimate -0.3 ms there, up to -0.5 late; it overlaps with what whole meshes save, do not add the two.
+- `strip_run`: batches that need no look (inside, no new alpha minimum, in the same chunk) go to the vertex loop, the light and the depth loop together, as plain_go's do; lights in groups of up to 64 vertices. Stage 0x2E (c22, cost model): 578 batches an update in `runs`, about 240 cycles each besides the vertices. Estimate -0.4 to -0.7 ms there; lit, environment-mapped and two-layer meshes everywhere.
 
 ## hw-uvpf (2026-12-27): uv16 fetches ahead. ms NOT measured
 - Start of Adabat night (0x4E, c21c, cache model): scenes near the vertex buffer's end; uv16 reads about 8,000 vertices an update, a cache line each, and waits 0.50-0.54 of its 1.3 ms for them. Now the first round prefetches two vertices ahead, as strip_look does.

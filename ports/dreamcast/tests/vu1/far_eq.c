@@ -53,7 +53,7 @@ static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; } H; static
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | 1u | 1u << 18);
-    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0, two = 0, tdeep = 0, tgrew = 0, tbad = 0;
+    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0, two = 0, tdeep = 0, tgrew = 0, tbad = 0, lits = 0, lbad = 0;
     for (int i = 0; i < 256; i++) al[i] = c8[i] = (uint8_t)i;
     for (int c = 0; c < CASES; c++) {
         static dc_vu1_t v; dc_nm1_t h; memset(&h, 0, sizeof h);
@@ -113,6 +113,23 @@ int main(int argc, char **argv) {
                 }
                 S.r->fam = DC_STRIP_CLIP; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
             }
+            {   /* a lit mesh, half of them with an environment map: batch by batch, a call each, then in one call (batches that need no look go together): the same entries */
+                static uint32_t rl[40 * 6 * DC_NM1_VMAX + 32]; const uint32_t FL = DC_STRIP_CLIP | DC_STRIP_LIT | (rnd() & 1 ? DC_STRIP_ENV : 0), nv6 = (uint32_t)(p - rec) / 5; uint32_t e5 = 0, l5 = 0, c5 = 0;
+                for (uint32_t i = 0; i < nv6; i++) { memcpy(rl + 6 * i, rec + 5 * i, 16); rl[6 * i + 4] = rnd(); rl[6 * i + 5] = rnd(); }
+                for (int i = 0; i < 16; i++) { SL.N[i] = i % 4 < 3 && i < 12 ? rf(-1, 1) / 32768 : 0; SL.C[i] = rf(0, 60) * 0x1p23f; } for (int i = 0; i < 4; i++) { SL.V[i] = rf(-1, 1) / 32768; S.E[0][i] = SL.N[4 * i]; S.E[1][i] = SL.V[i]; }
+                SL.a = 255; const dc_nm1_all_t A = H.all;
+                for (int i = 0; i < 2; i++) {
+                    kl = l0; kh = h0; anew(at0); v.tpc = 34; pp = rl; S.r->fam = FL; S.r->wok = 0; LK.base = NULL; if (!i) { H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0; } else H.all = A;
+                    uint32_t cc = 0;
+                    if (i) cc = strip_run(&v, FL, &H.h, pk, nt, &pp, top, 0); else while (cc < nt && strip_run(&v, FL, &H.h, pk + cc, 1, &pp, top, cc)) cc++;
+                    const uint32_t ee = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3);
+                    if (!i) { c5 = cc; e5 = ee; l5 = ta_less[0]; memcpy(pool3, pool, 32 * ee); lits += ee - at0; }
+                    else { uint32_t w = 8 * at0; while (w < 8 * ee && pool[w] == pool3[w]) w++; if (ee != at0 || e5 == at0 || cc != nt) if (cc != c5 || ee != e5 || w < 8 * ee || ta_less[0] != l5) if (lbad++ < 6)
+                        printf("FAR_EQ case %d: lit %lu, %lu batches, %lu entries, else %lu, %lu; first other word %lu, less %lu %lu\n", c, (unsigned long)FL, (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)c5, (unsigned long)(e5 - at0), (unsigned long)(w - 8 * at0), (unsigned long)ta_less[0], (unsigned long)l5); }
+                    memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
+                }
+                S.r->fam = DC_STRIP_CLIP; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
+            }
             S.r->wok = 0; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0); inside += (kin & W_IN) != 0; deep += (kin & (W_DEEP | W_IN)) == W_DEEP; got = plain_go(&H.h, fr, &pp, kin); plain += got;
             const uint32_t e3 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); uint32_t w = 8 * at0; while (w < 8 * e3 && pool[w] == pool2[w]) w++;
             if (w < 8 * e3 || got > c2 || (got == c2 && e3 != e2)) { if (other++ < 6) printf("FAR_EQ case %d: plain_go %lu batches, %lu entries, strip_run %lu, %lu; first other word %lu\n", c, (unsigned long)got, (unsigned long)(e3 - at0), (unsigned long)c2, (unsigned long)(e2 - at0), (unsigned long)w); } } else got = strip_run(&v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0);
@@ -134,6 +151,7 @@ int main(int argc, char **argv) {
     printf("FAR_EQ %lu runs with a bound, %lu batches by plain_go, %lu meshes whole; other entries than strip_run %lu\n", (unsigned long)near_, (unsigned long)plain, (unsigned long)inside, (unsigned long)other);
     printf("FAR_EQ strip_run: %lu meshes whole, %lu only across an edge, %lu wholly outside (%lu of them drew something batch by batch)\n", (unsigned long)in_, (unsigned long)deep, (unsigned long)out_, (unsigned long)outd);
     printf("FAR_EQ second layer: %lu meshes, %lu whole or only across an edge, %lu of them with a depth beyond the range of its scene; other entries or range than else %lu\n", (unsigned long)two, (unsigned long)tdeep, (unsigned long)tgrew, (unsigned long)tbad);
+    printf("FAR_EQ lit: %lu entries batch by batch; meshes with other ones in one call %lu\n", (unsigned long)lits, (unsigned long)lbad);
     printf("FAR_EQ DONE\n");
     for (;;) thd_sleep(100);
 }
