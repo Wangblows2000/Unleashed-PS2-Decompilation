@@ -44,6 +44,7 @@ neg "a mesh without its program start" 's/GP_W(s + 4), 1, GP_CALL_CODE << 24);/G
 neg "a waiting code sent once for start and mesh" 's/if (__builtin_expect(!v || v == 0x11000000u, 1)) {/{/'
 neg "another end packet" 's/ \&\& GP_W(e + 24) == 0x3F//'
 neg "the registers in a packet of the game" 's/if (dc_gp_gs_off) dc_gp_gs_off();//' $T/gf.c
+neg "a tag behind the first one" 's/} while (left);/} while (0);/' $T/gf.c
 python3 - $T <<'EOF'
 import sys, re
 s = open('src/pvr/gs_pvr.c').read()

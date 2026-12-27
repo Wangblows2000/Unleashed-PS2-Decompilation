@@ -1112,9 +1112,13 @@ uint32_t __wrap_func_00537B60(uint32_t a0, uint32_t a1) {
         S32(tg) = 0x30000000u | (n & 0xFFFF); S32(tg + 4) = t1; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = n | 0x51000000u;
         S32(v1 + 0x28) = 0;
         if (dc_gp_at == tg) dc_gp_at = tg + 16;       /* GIF data: VU1's constants stay (dc_gspacket.c) */
-        /* and the GS registers, if it is one PACKED tag of ST, RGBAQ and XYZ2 at most */
-        const uint32_t h = S32(t1 + 4), r = S32(t1 + 8);
-        if (!((r == 0x412 && h >> 26 == 3 << 2) || ((r == 0x41 || r == 0x42) && h >> 26 == 2 << 2)) || (h >> 28) * (S32(t1) & 0x7FFF) + 1 != n) { if (dc_gp_gs_off) dc_gp_gs_off(); }
+        /* and the GS registers, if it is PACKED tags of ST, RGBAQ and XYZ2 at most (particles: up to 12 quads, a tag each) */
+        uint32_t p = t1, left = n;
+        do {
+            const uint32_t h = S32(p + 4), r = S32(p + 8), l = (h >> 28) * (S32(p) & 0x7FFF) + 1;
+            if (!((r == 0x412 && h >> 26 == 3 << 2) || ((r == 0x41 || r == 0x42) && h >> 26 == 2 << 2)) || l > left) { if (dc_gp_gs_off) dc_gp_gs_off(); break; }
+            p += 16 * l; left -= l;
+        } while (left);
     }
     S32(v1 + 4) = tg + 16;
     __builtin_prefetch((const void *)(uintptr_t)(tg + 32));   /* the tags are written in rows */
