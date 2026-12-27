@@ -20,6 +20,7 @@
  *   4 type (getter 0x6C5298 has no caller), DTX exchange counter 0x790648 and its sequence numbers.
  * Test: tests/asm_c/test_critick.sh (the original middleware interpreted, sessions with and without the skip). */
 #include <stdint.h>
+#include <kos.h>
 #include "dc_rna.h"
 
 extern int adxt_dc_reissue(void);   /* src/aica/cri_adxt_dc.c */
@@ -58,19 +59,25 @@ static volatile uint8_t making_stale = 1, making;   /* a slot may have been take
 static __attribute__((noinline)) int find_used(void) {
     /* ADXF handles: native here (cri_adxf_dc.c), the original table stays empty (its create 0x6A1310 is not in the game link) */
     for (uint32_t h = 0x00781620u, i = 16; i; i--, h += 0x34) if (S8(h)) return 0;
+    /* before the look, not after it: the look may sleep on a page that is away, and a create function that runs meanwhile leaves its note */
+    making_stale = 0;
+    if (making) making_stale = 1;
     for (int t = 0; t < T_N; t++) {
         uint32_t b = 0;
         for (uint32_t i = 0, h = tab[t].base; i < tab[t].n; i++, h += tab[t].stride) if (t == T_DEV ? W(h) != 0 : S8(h) == 1) b |= 1u << i;
         used[t] = b;
     }
-    if (!making) making_stale = 0;
     return 1;
 }
 typedef uint32_t create_t(uint32_t, uint32_t, uint32_t, uint32_t);   /* none of them reads more, all 32 bits */
 static __attribute__((noinline)) uint32_t create(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, create_t *f) {
+    int o = irq_disable();          /* two threads may create at once */
     making++; making_stale = 1;
+    irq_restore(o);
     const uint32_t r = f(a0, a1, a2, a3);
-    making_stale = 1; making--;     /* in this order: a tick in between leaves the note standing */
+    o = irq_disable();
+    making_stale = 1; making--;
+    irq_restore(o);
     return r;
 }
 create_t __real_func_006AAE38, __real_func_006A7298, __real_func_006C0430, __real_func_006B88E0, __real_func_006B8D78, __real_func_006C46B8,
