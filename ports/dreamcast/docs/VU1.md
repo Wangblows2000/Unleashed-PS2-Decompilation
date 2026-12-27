@@ -2612,7 +2612,7 @@ texture is another, so a record would hold what `cur` has. Check: `tests/pvr/run
 ## Constants sent once (dc_gspacket.c `gp_vu`, 2026-12-27)
 
 A constant packet whose words are the ones sent last to the same VU1 address in the same chain is not built, so nothing of it is walked or compared either. In the c19 traces `put_const` found nothing
-changed in 74 % of its calls at Dragon Road, 56 % at Eggmanland: about 110 packets and 80 materials an update. Materials go by reference (0x536980) and are still sent.
+changed in 74 % of its calls at Dragon Road, 56 % at Eggmanland: about 110 packets and 80 materials an update. Materials go by reference (0x536980): below.
 
 - **Known tags.** `dc_gp_at` follows the channel's tag pointer over every tag that leaves the constants alone. Any other tag leaves it behind and the next constant finds all slots unknown. The kick clears it.
 - **Which addresses.** 0x1F0, 0x1F4, 0x1F8 (2), 0x1FA (2), 0x1FC, 0x3F8, 0x3FC, 0xDA (3), 0x2DA (2). Not 0x3F0-0x3F7: programs keep a stack at 1013-1015.
@@ -2621,3 +2621,9 @@ changed in 74 % of its calls at Dragon Road, 56 % at Eggmanland: about 110 packe
 - **STCYCL.** The packets left out also set STCYCL 4/4; a native mesh leaves 4/4, a mesh in VIF codes makes all slots unknown.
 - **Check.** Builds with statistics send such a packet marked `GP_SAME`; `dc_vu1_packet` compares it and prints "VU1-GUARD constant left out" if VU1 had other words. That line must never appear.
   `tests/asm_c/test_gspacket.sh`: random chains, originals against natives, walked with a model of VU1 memory.
+- **Materials by reference** (0x536980 from 0x5363C0 / 0x5363D0, to 0x1F0 / 0x1F4). The game sends a material it changes as a copy (0x536390 / 0x5363A0) and one that stays by reference, read when the
+  chain runs. The comparison is made at the draw, so it is right only while nobody writes to a material between its draw and the kick. That is not proven by reading. Builds with statistics send all of them,
+  marked, and look at the kick (`dc_vu1_ref_check`): "VU1-GUARD material left out" = VU1 had other words, the picture would be wrong; "VU1 material ... written to between draw and kick" = the assumption is
+  broken although nothing went wrong there: find the writer before a build without statistics.
+- **What must have run** in a build with statistics, without a VU1-GUARD line and with counts above 0 in "VU1 constants left out" and "VU1 materials by reference": the chains A-F of
+  `tests/stage/sweep_chains.txt` (all day, night, boss and entrance stages), Dragon Road, the tutorial with its results, title and menus, pause. The ten places' trace disc (NOSTATS) cannot show it.
