@@ -15,9 +15,9 @@ typedef struct {   /* first line: all a known packet and a draw ask; second: the
     uint32_t stub;                             /* the asset's stub: address, = the source of the first transfer */
     uint32_t bb0;                              /* BITBLTBUF high word of the first transfer */
     uint16_t slot[RS_T], lo, hi;               /* the transfers' uploads; all their blocks lie in [lo, hi) */
-    uint8_t n, nz, sn, mv, xpos, nrec, next, nx; /* transfers (0: free entry), asleep (PD_BIT: see pd); sn: see rs_sv; mv: 1 +
-                                                * the place of the view last drawn with (tex_view), 0: none; xpos: transfers that write
-                                                * TRXPOS (bits); ictx.nrec / .next after the packet; nx: see sh */
+    uint16_t mv;                               /* 1 + the place of the view last drawn with (tex_view), 0: none */
+    uint8_t n, nz, sn, xpos, nrec, nx;         /* transfers (0: free entry), asleep (PD_BIT: see pd); sn: see rs_sv; xpos: transfers that write
+                                                * TRXPOS (bits); ictx.nrec after the packet; nx: see sh */
     uint32_t check, span; int32_t blk;         /* the stub's contents */
     uint32_t rr[RS_T];                         /* TRXREG: RRW | RRH << 16 */
     uint32_t bb1, src1;                        /* second transfer: BITBLTBUF high word, source */
@@ -31,6 +31,7 @@ static rset_t rs[RS_N];
 static uint32_t rs_used[(RS_N + 31) / 32];      /* bit: rs[].n (run_learn: the first free entry; rs_age) */
 static uint32_t rs_sv[RS_N];                    /* rs[].sn: the page of the set's stub was out when the stub was last read (dc_vm_snap_set), this its snapshot's number */
 static uint16_t rs_wt[RS_N];                    /* what the set holds asleep: VRAM + 8 x its CLUT copies' bytes (main RAM is dearer), 32-byte units (run_learn) */
+static uint8_t rs_next[RS_N];                   /* ictx.next after the packet (rl_put) */
 static uint8_t rs_tick[RS_N];                   /* park_tick of the set's newest sleeper; close together, for rs_age and rs_evict ask all sets */
 static uint8_t uvh[(UPL_MAX + 3) & ~3u] __attribute__((aligned(4)));   /* by slot: VFP_H of the texture data its upload got last (inl_attach; not cleared: ask the upload) */
 #define VFP_H(fp) ((uint8_t)((fp) ^ (fp) >> 8 ^ (fp) >> 16 ^ (fp) >> 24))
@@ -138,14 +139,15 @@ static __attribute__((noinline)) void rs_wake_gen(rset_t *S1) {
     }
     S1->nz = 0;
 }
-/* The same for nearly every packet: a CLUT and its texture, both asleep, over uploads of sets.  The texture lies below the CLUT; what leaves
+/* The same for nearly every packet: a CLUT and its texture, both asleep, over uploads of sets.  The CLUT is sent first and lies below its texture
+ * (all 386 packets of two transfers in memory images of the first stage and of Dragon Road); what leaves
  * begins where the last search for that base ended (ubh.pos), and an upload that starts at the base itself needs no look at the one before
  * it; one that reaches past the woken ones ends the run without a look at the next.  Anything else: rs_wake_gen. */
 typedef uint32_t __attribute__((may_alias)) ub_w;
 #define UB_R(i) (*(const ub_w *)&ub[i])         /* an upload's block range: b0 | b1 << 16 */
 static __attribute__((noinline)) void rs_wake(rset_t *S1) {
     _Static_assert(sizeof(ub_t) == 8, "UB_R");
-    uint32_t s0 = S1->slot[1], s1 = S1->slot[0];
+    const uint32_t s0 = S1->slot[0], s1 = S1->slot[1];
     if (__builtin_expect(S1->n != 2 || S1->nz != 2, 0)) goto gen;
     const uint32_t r0 = UB_R(s0), r1 = UB_R(s1), b0 = r0 & 0xFFFF, m1 = r1 & 0xFFFF, m0 = r0 >> 16, e = r1 >> 16;
     if (__builtin_expect(m1 < b0, 0)) goto gen;              /* the other way round */
@@ -210,6 +212,23 @@ static __attribute__((noinline)) void pd_sync_run(void) {
         if (!(S1->nz & PD_BIT)) continue;              /* a newer packet of the same set */
         S1->nz &= (uint8_t)~PD_BIT; rs_tick[S1 - rs] = (uint8_t)park_tick;
         uint32_t live = 0;
+        const uint32_t lo = pd[n].lo, hi = pd[n].hi;   /* first as a whole: nearly every set lies inside what newer ones wrote, or beside it */
+        {
+            uint32_t j, hit = 0, at = nc;
+            for (j = 0; j < nc; j++) {
+                if (lo > c[j].hi || c[j].lo > hi) continue;
+                if (lo >= c[j].lo && hi <= c[j].hi) break;
+                at = j; hit |= (uint32_t)(lo < c[j].hi && c[j].lo < hi);
+            }
+            if (j < nc) continue;                      /* covered */
+            const uint32_t a = UB_R(S1->slot[0]), b = UB_R(S1->slot[S1->n - 1]);
+            if (!hit && (S1->n == 1 || a >> 16 == (b & 0xFFFF) || b >> 16 == (a & 0xFFFF))) {   /* no gap in it */
+                if (at == nc) { c[nc].lo = (uint16_t)lo; c[nc++].hi = (uint16_t)hi; }
+                else { if (lo < c[at].lo) c[at].lo = (uint16_t)lo; if (hi > c[at].hi) c[at].hi = (uint16_t)hi; }
+                w[nw] = (uint8_t)s; m[nw++] = (uint8_t)((1u << S1->n) - 1);
+                continue;
+            }
+        }
         for (uint32_t k = 0; k < S1->n; k++) {
             const uint32_t b0 = ub[S1->slot[k]].b0, b1 = ub[S1->slot[k]].b1;
             uint32_t j, hit = 0, in = 0, at = nc;
@@ -238,11 +257,13 @@ static __attribute__((noinline)) void pd_sync_run(void) {
 static inline __attribute__((always_inline)) void pd_sync(void) { if (__builtin_expect(pd_n != 0, 0)) pd_sync_run(); }
 /* set s, its uploads inside [lo, hi): all of them live, as things stand after the packets written down?  0: no, or not known */
 static inline __attribute__((always_inline)) uint32_t pd_live(uint32_t s, uint32_t lo, uint32_t hi) {
+    const uint32_t z = rs[s].nz;                       /* PD_BIT: it is written down */
+    if (z && !(z & PD_BIT)) return 0;
     for (uint32_t k = pd_n; k--; ) {
         if (pd[k].s == s) return 1;
         if (lo < pd[k].hi && pd[k].lo < hi) return 0;
     }
-    return !rs[s].nz;
+    return 1;
 }
 static void rs_span(rset_t *S1) {
     const ub_t *const A = &ub[S1->slot[0]], *const B = &ub[S1->slot[S1->n - 1]];
@@ -273,7 +294,7 @@ static void rs_free(unsigned s, int why) {
         if (U->cdat) { const pvtx_rec_t *C = &U->r0[U->cn >> 12]; cdat_put(U->cdat, U->cn & 0x1FF, C->hhi, C->hlo, U->cfp); }
         rc_put(U->r0, U->nr);
         ub[i].st = US_FREE; uu[i / 32] &= ~(1u << (i % 32));
-        memset(U, 0, sizeof *U); ub[i].b0 = ub[i].b1 = 0; ub[i].hv = 0;
+        memset(U, 0, sizeof *U); ub[i].b0 = ub[i].b1 = 0; ub[i].hv = 0; ub[i].pu = 0;
     }
     S1->nz = 0;
     while (upl_hi && !ub[upl_hi - 1].b1) upl_hi--;
