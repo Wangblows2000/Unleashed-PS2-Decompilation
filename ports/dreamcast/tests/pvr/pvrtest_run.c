@@ -55,7 +55,7 @@ void __wrap_ta_scene(pvr_ptr_t r, uint32_t w, uint32_t h, uint32_t st, ta_seg_t 
 uint32_t __wrap_ta_send_list(int l, const ta_seg_t *s, int n, int o) { sent("list", l, s, n); return __real_ta_send_list(l, s, n, o); }
 
 /* ---- every second frame: some of the runs go back to the calls they stand for */
-static uint32_t mix, took, left_, copen, ccull, cclip, ctab, cavm, cgone, corth, cflat, cread;
+static uint32_t mix, took, left_, copen, ccull, cclip, ctab, cavm, cgone, corth, cflat, cread, cend, clate;
 #ifdef DC_STRIP_S_H
 int __real_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need); void __real_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s);
 int __wrap_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need) {
@@ -64,7 +64,7 @@ int __wrap_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need) {
 }
 void __wrap_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) {
     __real_gs_pvr_vu_run_open(k, s);
-    copen++; ccull += s->r->cull != PVR_CULLING_SMALL; cclip += cur.clip_en; ctab += s->at != NULL; cavm += s->av != 0; cgone += strm >= 0; corth += s->r->orth; cflat += !cur.textured; cread += cur.reads != 0;
+    copen++; ccull += s->r->cull != PVR_CULLING_SMALL; cclip += cur.clip_en; ctab += s->at != NULL; cavm += s->av != 0; cgone += strm >= 0; corth += s->r->orth; cflat += !cur.textured; cread += cur.reads != 0; cend += strm_done != 0; clate += cur.late != 0;
 }
 #endif
 
@@ -248,6 +248,7 @@ int main(int argc, char **argv) {
 #ifdef DC_TP_MAX
     klen[krun]++; printf("PVRNEW: kept %lu, queues of 1 to 8:", (unsigned long)nkept); for (int i = 1; i <= (int)DC_TP_MAX; i++) printf(" %lu", (unsigned long)klen[i]); printf("\n");
 #endif
+    printf("PVRNEW: opened with a list ended %lu, of these in the translucent list instead of their own %lu\n", (unsigned long)cend, (unsigned long)clate);
     dc_strip_report();
     printf("PVRRUN: done\n");
     for (;;) thd_sleep(100);

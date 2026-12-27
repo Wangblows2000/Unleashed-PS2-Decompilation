@@ -2167,6 +2167,7 @@ static void masks_put(scn_t *s, const uint32_t *e, uint32_t n) {
 static void batch_flush(int pool);
 static void pool_short(uint32_t need, int all);
 static void late_tr(void), late_end(void), strm_flush(void);
+static int late_ok(void), rs_late;
 static __attribute__((noinline)) void strm_order(void);
 /* rs_n: depth steps in the streamed scene (strm_order); rs_z: what they make of the current state's depths: every writer of vertices multiplies by it */
 static int pass_next(void);
@@ -3698,10 +3699,17 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     VU_FGEN(VB_GATE_NOW(l));
     return 1;
 }
-/* dc_vu1_ta.h: an ordinary strip run's state, room, drawn area; then its header and constants, straight into dc_strip.c's.  What is not usual (a list has ended, no
+/* dc_vu1_ta.h: an ordinary strip run's state, room, drawn area; then its header and constants, straight into dc_strip.c's.  What is not usual (run_ended, no
  * scene, no room, a depth from Z) is 0: the calls above and below, nothing done but the state, which they find clean */
 #pragma GCC push_options
 #pragma GCC optimize("Os")
+/* A list of the streamed scene has ended: 1 = the state's draw asks for a further pass, or its depths are moved by a step (strm_order).  Else it goes into its own list or, as
+ * list_front has it, into the translucent one: gs_pvr_vu_run_open */
+static __attribute__((noinline)) int run_ended(const tgt_t *const T) {
+    if (rs_n) return 1;
+    if (T->open != strm) return 0;
+    return strm_done >> cur.list & 1 ? !late_ok() : cur.list == TA_PT && rs_late;
+}
 __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *const s, const int need) {
     if (gif.left) return 0;
     gs_pvr_vu_fgen = 0;
@@ -3711,7 +3719,8 @@ __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *c
     if (__builtin_expect(kept != dc_tp_n, 0)) prim_reset();   /* the build ran the kept meshes, behind gs_prim */
     const tgt_t *const T = &tg[cur.tgt];
     const int seg = cur_seg, fr = (int)(ta_lim - ta_used + ta_nfree) * (int)TA_CHUNK;
-    if ((cur.ok == 0) | (strm_done | rs_n) | (seg < 0) | ((fk.mode | !cur.textured) == 0) | (fr < need + 16 + 2 * (int)TA_CHUNK) | (seg_scn[seg] != T->open)) return 0;
+    if (__builtin_expect(strm_done | rs_n, 0) && run_ended(T)) return 0;
+    if ((cur.ok == 0) | (seg < 0) | ((fk.mode | !cur.textured) == 0) | (fr < need + 16 + 2 * (int)TA_CHUNK) | (seg_scn[seg] != T->open)) return 0;
     if (fk.geo & 2) {
         const float x = fk.ofx * (1.0f / 16.0f), y = fk.ofy * (1.0f / 16.0f);
         float *const w = s->nw;
@@ -3729,6 +3738,7 @@ static __attribute__((noinline)) void run_rare(const dc_vu1_ta_t *const k, dc_st
 }
 static const dc_tp_t *tp_go PVR_HOT = NULL;          /* the kept mesh whose strips are being made (gs_pvr_tp_flush) */
 __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
+    if (__builtin_expect(strm_done, 0)) { late_tr(); strm_order(); }       /* (as list_ready; run_ended: rs_z stays 1; no kept mesh: gs_pvr_tp_new) */
     const int l = cur.list;
     const dc_rows_t *const r = s->r;
     uint32_t *d = ta_wp[l];
@@ -3807,7 +3817,7 @@ static float tp_za, tp_zb;                           /* over the kept ones: the 
 __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a, const float *const zl) {
     const scn_t *const sn = &scn[seg_scn[cur_seg]];
     const uint32_t n = dc_tp_n, all = need + (n ? tp_need : 0), fr = ta_free_chunks();
-    if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(4); return NULL; }
+    if ((n == DC_TP_MAX) | (strm_done != 0) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(4); return NULL; }
     if ((cur.list == TA_TR && !sn->tr_seen) || (cur.list == TA_PT && !sn->pt_seen)) { TP_NO(5); return NULL; }
     if (!n) { tp_za = -3.0e38f; tp_zb = 3.0e38f; }
     if (zl) {
