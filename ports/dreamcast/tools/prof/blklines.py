@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """src/mem/blocks.txt for the native C files without a new trace: what ran in an older trace, carried over by source line.
 
-usage (port root, env.sh sourced; tools/prof/blocklist.sh does it all): blklines.py OLD_COMMIT|SOURCES.tgz OLD.elf PREFIX [PREFIX...] [--tmp DIR] [--share 0.25] [--only FILE,FILE] [--check]
+usage (port root, env.sh sourced; tools/prof/blocklist.sh does it all): blklines.py OLD_COMMIT|SOURCES.tgz OLD.elf PREFIX [PREFIX...] [--tmp DIR] [--share 0.25] [--only FILE,FILE] [--check] [--old-vars VARS]
 OLD.elf + PREFIX.trc: a cache simulator trace (docs/SH4_PERF.md) of a build of OLD_COMMIT.  Each src/*.c whose functions run in it is compiled as
-OLD_COMMIT had it, with its flags of then: same sizes as in OLD.elf, so an address of the trace is a line and column of the source.  The present file is compiled with
+OLD_COMMIT had it, with its flags of then (--old-vars NOSTATS=0: a build with statistics; the default is a release build): same sizes as in OLD.elf, so an address of the trace is a line and column of the source.  The present file is compiled with
 the block list open (blkpack.cc), and each of its blocks gets the share of the calls that ran its lines (the median of its instructions; new lines count
 as run).  The lines of those functions in blocks.txt are replaced; game functions keep theirs.  Two sets of objects are linked by themselves, order as GCC
 made it and packed, for blkcheck.py: DIR/open.elf, DIR/new.elf.  --check: the present sources are OLD_COMMIT's; prints how well the lines repeat the trace.
@@ -17,6 +17,7 @@ import blocks
 PORT = blocks.PORT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
 ap = argparse.ArgumentParser(usage=__doc__); ap.add_argument('old'); ap.add_argument('elf'); ap.add_argument('runs', nargs='+'); ap.add_argument('--tmp', default='/dev/shm/blklines')
 ap.add_argument('--share', type=float, default=0.25); ap.add_argument('--only', default=''); ap.add_argument('--check', action='store_true'); ap.add_argument('--jobs', type=int, default=2)
+ap.add_argument('--old-vars', default='NOSTATS=1', help='make variables OLD.elf was built with')
 o = ap.parse_args(); T = o.tmp; os.makedirs(T, exist_ok=True)
 
 
@@ -86,10 +87,10 @@ def linetab(elf):
     return list(e.values())
 
 
-def commands(tree):
+def commands(tree, var='NOSTATS=1'):
     """{src/FILE.c: compile command without output}, from the tree's Makefile"""
     c = sorted(f for d in os.listdir(tree + '/src') if os.path.isdir(tree + '/src/' + d) for f in [d + '/' + x for x in os.listdir(tree + '/src/' + d) if x.endswith('.c')])
-    r = run(['make', '-n', '-k', '-B', 'NOSTATS=1'] + ['build/obj/%s.o' % f[:-2] for f in c], cwd=tree).stdout; k = {}
+    r = run(['make', '-n', '-k', '-B'] + var.split() + ['build/obj/%s.o' % f[:-2] for f in c], cwd=tree).stdout; k = {}
     for l in r.splitlines():
         m = re.match(r'(kos-cc .*) -c (src/\S+\.c) ', l)
         if m: k[m[2]] = re.sub(r' -MMD| -fplugin\S*', '', m[1])
@@ -140,14 +141,18 @@ def main():
         else:
             dirs = [d for d in ('src/platform', 'src/pvr', 'src/mem', 'src/aica', 'src/dma', 'src/prof', 'src/vmu', 'src/gametext', 'src/game/include', 'third_party/sh4zam', 'Makefile') if run(['git', 'cat-file', '-e', o.old + ':./' + d], cwd=PORT).returncode == 0]
             subprocess.run('git archive %s %s src/*.h | tar -x -C %s' % (o.old, ' '.join(dirs), old), shell=True, check=True, cwd=PORT)
-    co, cn = commands(old), commands(PORT); text = {}
+    co, cn = commands(old, o.old_vars), commands(PORT); text = {}
     names = {n.lstrip('_') for n in ran}
     def uses(t, f):
         s = open(t + '/' + f, errors='replace').read(); text[t, f] = s
         w = set(re.findall(r'[A-Za-z_]\w*', s)); return sum(1 for n in names if n.split('.')[0] in w)
     only = set(o.only.split(',')) - {''}
     fo = [f for f in co if (not only or os.path.basename(f) in only) and uses(old, f) >= 1]; fn = [f for f in cn if (not only or os.path.basename(f) in only)]
-    print('blklines: %d old files' % len(fo), flush=True); fo = sorted(compile_all(old, co, fo, T + '/o', keep=True))
+    pl = PORT + '/build/blkpack.so'
+    if not (os.path.exists(pl) and os.path.getsize(pl)): pl = T + '/blkpack.so'; subprocess.run('g++ -shared -fPIC -fno-rtti -O2 -I$(sh-elf-g++ -print-file-name=plugin)/include -I$HOME/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$HOME/src/gmpdev/root/usr/include -o %s %s/tools/gccplugin/blkpack.cc' % (pl, PORT), shell=True, check=True)
+    print('blklines: %d old files' % len(fo), flush=True)
+    lo = old + '/src/mem/blocks.txt'   # (the traced build had the blocks of its own list behind the others)
+    fo = sorted(compile_all(old, co, fo, T + '/o', ' -fplugin=%s -fplugin-arg-blkpack-list=%s' % (pl, lo) if os.path.exists(lo) else '', keep=True))
     # keys: (file, line, column) with the outer function, and without
     C = {}; E = {}; seen = set(); size = [0, 0]
     for f in fo:
@@ -179,8 +184,6 @@ def main():
                 m = {}
                 for i, j, n in difflib.SequenceMatcher(None, x, y, autojunk=False).get_matching_blocks() if len(x) * len(y) < 6e7 else (): m.update((j + q + 1, i + q + 1) for q in range(n))
                 back[b] = m
-    pl = PORT + '/build/blkpack.so'
-    if not (os.path.exists(pl) and os.path.getsize(pl)): pl = T + '/blkpack.so'; subprocess.run('g++ -shared -fPIC -fno-rtti -O2 -I$(sh-elf-g++ -print-file-name=plugin)/include -I$HOME/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$HOME/src/gmpdev/root/usr/include -o %s %s/tools/gccplugin/blkpack.cc' % (pl, PORT), shell=True, check=True)
     # every name of a present object is open: a first compile gives them
     ok = compile_all(PORT, cn, fn, T + '/n', '-g0'); fn = [f for f in fn if f in ok]; N = set()
     for f in fn: N.update(p[2] for p in (l.split() for l in run(['sh-elf-nm', '%s/n/%s.o' % (T, f[4:-2].replace('/', '_'))]).stdout.splitlines()) if len(p) == 3 and p[1] in 'tTwW')
