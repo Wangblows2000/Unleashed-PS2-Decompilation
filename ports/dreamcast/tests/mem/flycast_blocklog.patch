@@ -1,6 +1,6 @@
 --- a/core/hw/sh4/dyna/driver.cpp
 +++ b/core/hw/sh4/dyna/driver.cpp
-@@ -12,6 +12,11 @@
+@@ -12,6 +12,12 @@
  #include "ngen.h"
  #include "decoder.h"
  #include "oslib/virtmem.h"
@@ -8,11 +8,12 @@
 +#include <cstdio>
 +#include <cstdlib>
 +#include <algorithm>
++#include <string>
 +#include <vector>
  
  #if FEAT_SHREC != DYNAREC_NONE
  
-@@ -158,6 +163,32 @@
+@@ -158,6 +164,39 @@
  {
  	const u32 pc = Sh4cntx.pc;
  
@@ -20,8 +21,10 @@
 +	 * FLYCAST_BLOCKLOG_MS (default 1000) emulated ms, so each interval lists all code that ran in it.
 +	 * FLYCAST_BLOCKLOG_FN=TABLE (u32 function starts, ascending; tests/mem/blockfn.py): instead one record a function and interval, its start
 +	 * and the interval's first ms, in the order they first ran; code before the first start of the table is left out. A few MB a run.
-+	 * FLYCAST_BLOCKLOG_FROM=MS: nothing before this emulated ms */
-+	static FILE *blog; static int binit; static u64 bnext, bstep, bfrom; static std::vector<u32> bfn, bseen; static u32 bepoch, bms;
++	 * FLYCAST_BLOCKLOG_FROM=MS: nothing before this emulated ms
++	 * FLYCAST_BLOCKLOG_DUTY=ON/ALL (with a table): intervals only in the first ON ms of every ALL ms; making all blocks again ten times a second
++	 * takes most of the run. What is compiled in between (code the last interval did not run) goes to FILE.off with the same records */
++	static FILE *blog; static int binit; static u64 bnext, bstep, bfrom; static std::vector<u32> bfn, bseen; static u32 bepoch, bms, bon, ball; static bool boff; static FILE *blog2;
 +	if (!binit) {
 +		binit = 1;
 +		const char *e = getenv("FLYCAST_BLOCKLOG"), *m = getenv("FLYCAST_BLOCKLOG_MS"), *t = getenv("FLYCAST_BLOCKLOG_FN"), *f = getenv("FLYCAST_BLOCKLOG_FROM");
@@ -29,17 +32,22 @@
 +		bstep = m ? strtoul(m, nullptr, 0) : 1000;
 +		if (f) bnext = bfrom = strtoul(f, nullptr, 0);
 +		if (FILE *g = t && *t ? fopen(t, "rb") : nullptr) { u32 v; while (fread(&v, 4, 1, g) == 1) bfn.push_back(v); fclose(g); bseen.resize(bfn.size()); }
++		if (const char *d = getenv("FLYCAST_BLOCKLOG_DUTY")) if (blog && !bfn.empty() && sscanf(d, "%u/%u", &bon, &ball) == 2 && ball) blog2 = fopen((std::string(e) + ".off").c_str(), "wb");
 +		if (blog && t && *t && bfn.empty()) { fprintf(stderr, "FLYCAST_BLOCKLOG_FN: no table %s\n", t); exit(1); }
 +	}
 +	if (blog) {
 +		const u64 ms = sh4_sched_now64() / (SH4_MAIN_CLOCK / 1000);
-+		if (ms >= bnext) { if (bnext) Sh4Recompiler::Instance->ResetCache(); bnext = ms + bstep; bms = (u32)ms; bepoch++; }
++		if (ms >= bnext) {
++			if (bnext) { bm_Periodical_1s(); Sh4Recompiler::Instance->ResetCache(); }   /* first the blocks taken down an interval ago: once a second alone is 200 MB */
++			const u32 at = blog2 && ms >= bfrom ? (u32)((ms - bfrom) % ball) : 0;
++			boff = at >= bon && blog2; bnext = ms + (boff ? ball - at : bstep); bms = (u32)ms; bepoch++;
++		}
 +		u32 r[2] = { pc, (u32)ms };
 +		if (ms < bfrom) ;
 +		else if (bfn.empty()) fwrite(r, 4, 2, blog);
 +		else {
 +			const size_t k = std::upper_bound(bfn.begin(), bfn.end(), pc) - bfn.begin();
-+			if (k && pc < 0x80000000 && bseen[k - 1] != bepoch) { bseen[k - 1] = bepoch; r[0] = bfn[k - 1]; r[1] = bms; fwrite(r, 4, 2, blog); }
++			if (k && pc < 0x80000000 && bseen[k - 1] != bepoch) { bseen[k - 1] = bepoch; r[0] = bfn[k - 1]; r[1] = boff ? (u32)ms : bms; fwrite(r, 4, 2, boff ? blog2 : blog); }
 +		}
 +	}
  	if (codeBuffer.getFreeSpace() < 32_KB || pc == 0x8c0000e0 || pc == 0xac010000 || pc == 0xac008300)

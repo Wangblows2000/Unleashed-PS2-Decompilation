@@ -606,7 +606,7 @@ u32 emulated ms).
 
     # a hundredth of the size: one record a function and interval (first ms of the interval, the function's start) instead of every block
     python3 tests/mem/blockfn.py OUT.fn ELF build/overlays/img/*.elf      # function starts of .cold and the overlay images
-    FLYCAST_BLOCKLOG_FN=$PWD/OUT.fn FLYCAST_BLOCKLOG_MS=100 FLYCAST_BLOCKLOG_FROM=94000 (nothing before this ms: the boot) ...
+    FLYCAST_BLOCKLOG_FN=$PWD/OUT.fn FLYCAST_BLOCKLOG_MS=100 FLYCAST_BLOCKLOG_FROM=94000 FLYCAST_BLOCKLOG_DUTY=2000/8000 ...   # nothing before 94 s (the boot); steps in 2 of every 8 s, what ran in the rest in OUT.blk.off
 
     python3 tests/mem/coldexec.py ELF OLD_ORDER NEW_ORDER --day 18=W0.txt,OTHER.elf:OUT.blk ... --night 4E=... --head 20.2 --fault SERIAL...
 
