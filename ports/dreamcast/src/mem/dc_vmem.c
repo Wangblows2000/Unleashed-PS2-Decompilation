@@ -137,8 +137,11 @@ static struct { uint32_t drops, rereads, rr_fail, rr_bad, forgot, prefill, hashm
  * page dropped once at its first eviction although a sibling page had been re-read already. */
 #define FHOT_N 16u
 static uint32_t fhot[FHOT_N], fhotn;
+static uint32_t fhotb;                  /* a bit per entry's address (fhot_bit; bits of overwritten entries stay): the clock asks for every page it passes */
+static inline uint32_t fhot_bit(uint32_t sa) { return 1u << ((sa ^ sa >> 5 ^ sa >> 10) & 31u); }
 static struct { uint32_t add, kept; } fh;
 static inline int fhot_has(uint32_t sa) {
+    if (!(fhotb & fhot_bit(sa))) return 0;
     for (unsigned k = 0; k < FHOT_N; k++) if (fhot[k] == sa) return sa != 0;
     return 0;
 }
@@ -1740,6 +1743,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
     const int play = play_raw();
     play_edge();
     uint32_t far = 1;                                     /* file_keep: not asked yet */
+    int room = -1;                                        /* rt_room() for refused pages the hand passes; -1: to be asked (again) */
     for (unsigned k = 0; k < zn * 6 && !out; k++) {   /* file pages need up to 4 visits */
         unsigned i = zhand;
         zhand = zhand + 1 == zn ? 0 : zhand + 1;
@@ -1769,7 +1773,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
             }
             else if (!nz || !(fref[i] & FR_RR) || (uint16_t)(n64 - fseen[i]) >= FCOLD64 || k >= zn * 4) {   /* nothing else after 4 sweeps: dropped anyway */
                 int raw = nz && reg[fown[i] >> 16].rti && play_raw() && rt_room();
-                if (!(nz && (adpend(i) || ad_stay(i))) && fdrop(i, nz && !raw ? 1 : 0)) { changed = 1; far = 1; if (nafree) out = afree[--nafree]; continue; }
+                if (!(nz && (adpend(i) || ad_stay(i))) && fdrop(i, nz && !raw ? 1 : 0)) { changed = 1; far = 1; room = -1; if (nafree) out = afree[--nafree]; continue; }
                 if (raw) {                                       /* stored to since the read (hash, or queued for its AD) */
                     if (frec(i)) fforget(&reg[fown[i] >> 16], fown[i] & 0xFFFFu);
                     if (rt_store(i)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }
@@ -1781,7 +1785,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
         if (fref[i] & FR_NZ) {                                   /* refused and unchanged since: compressing it again is waste */
             if (fref[i] & FR_REF) { fref[i] &= ~FR_REF; cleared = 1; zs.nzref++; }   /* census: was it touched since the last pass */
             else if (!frec(i) && !(fprot && fprot[i] == 1 && pown[i] == fown[i] && k < zn * 4 && zs.stored - flr[i] < PROT_COLD)
-                     && rt_store(i)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }   /* unused for a pass: raw tier */
+                     && (room < 0 ? (room = rt_room()) : room) && (room = -1, rt_store(i))) { changed = 1; if (nafree) out = afree[--nafree]; continue; }   /* unused for a pass: raw tier */
             zs.nzskip++; continue;
         }
         if (fprot && fprot[i] == 1 && pown[i] == fown[i] && (bgv || k < zn * 4)) {   /* protected: its uses are noted, it is not a victim (for the
@@ -1806,6 +1810,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
         uint32_t ab[2 * NSUBB];
         if (bgv && !zr_cheap(i, bgh, ab)) { *bgv = i; changed = 1; break; }   /* compressed by anon_evict with IRQs on */
         int st = zr_store_p(i, 1, NULL, 0, bgv ? ab : NULL, 0);
+        room = -1;
         if (st == 0) {                                           /* incompressible: D=0 from the next miss */
             fref[i] = FR_REF | FR_NZ | (fref[i] & FR_RR); fseen[i] = n64; cleared = 1;
             if (fnzw) fnzw[i] = dc_lz_why == 1 ? 1u : (uint8_t)(dc_lz_est > 253u ? 255u : 2u + dc_lz_est);
@@ -3685,7 +3690,7 @@ again:
         if (dh && !vr && playing()) adu[r->fsi[pg] - 1u] = 1;
         if (!dh && dc_cold_file_held) dc_cold_file_held(sa, eo, 1);   /* its VRAM copy is a spare one now (with an AD: the base) */
         fref[fidx(f)] = vr ? FR_REF : FR_REF | FR_RR;    /* RR (compress, not drop, next time) is the price of a disc read */
-        if (!vr && !fhot_has(sa)) { fhot[fhotn++ % FHOT_N] = sa; fh.add++; }   /* its entry's other pages: not dropped from now on */
+        if (!vr && !fhot_has(sa)) { fhot[fhotn++ % FHOT_N] = sa; fhotb |= fhot_bit(sa); fh.add++; }   /* its entry's other pages: not dropped from now on */
         bg_mark(fidx(f));
         fseen[fidx(f)] = use64();
         dc_vm_stats.anon_pages++;
