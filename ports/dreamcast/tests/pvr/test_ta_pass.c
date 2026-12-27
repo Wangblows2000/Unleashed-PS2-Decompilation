@@ -25,7 +25,26 @@ static uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2]; static uint32_t ta_farn[TA_NL
 #include "../../src/pvr/ta_pass.h"
 /* tz_pass with the far entries' ranges (pvr_ta.h ta_far) and without: the same entries and the same state after it. The ranges: the whole strips of
  * depths below 0.9985 in the segments, cut at random, some left out, across segments and headerless joints as dc_strip.c gives them */
-static long far_bad, far_hold, far_n, far_skip, far_read;
+static long far_bad, far_hold, far_n, far_skip, far_read, far_kept, far_one;
+/* Skipped entries count as depth 1, whatever they hold: a run with a strip that would not pass against 1 may keep the test it came with, also when its other strips
+ * lie nearer. was: before, all: with every entry read, got: with the ranges.  1 = nothing else differs */
+static int far_only(int l, const uint32_t *was, const uint32_t *all, const uint32_t *got, uint32_t n) {
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t *const h = got + 8 * i, f = h[1] >> 29;
+        if (!memcmp(all + 8 * i, h, 32)) continue;
+        if (h[0] >> 29 != 4 || memcmp(h, was + 8 * i, 32) || all[8 * i + 1] >> 29 != 7 || (f != PVR_DEPTHCMP_GEQUAL && f != PVR_DEPTHCMP_GREATER)) return 0;
+        int fails = 0;
+        for (uint32_t k = i + 1; k < n; k++) {
+            const uint32_t *const p = got + 8 * k;
+            if (p[0] >> 29 == 1 && l != TA_TR) continue;    /* (a clip rectangle ends a run in the TR list only) */
+            if (p[0] >> 29 != 7) break;
+            fails |= (int32_t)p[3] < 0x3F800000 || (f == PVR_DEPTHCMP_GREATER && (int32_t)p[3] - TZ_ULP <= 0x3F800000);
+        }
+        if (!fails) return 0;
+        far_kept++;
+    }
+    return 1;
+}
 static void tz_both(int l, const ta_seg_t *seg, int nseg, int keep) {
     uint32_t lo = ~0u, hi = 0, k = 0;
     for (int i = 0; i < nseg; i++) if (seg[i].e[l] > seg[i].s[l]) { if (seg[i].s[l] < lo) lo = seg[i].s[l]; if (seg[i].e[l] > hi) hi = seg[i].e[l]; }
@@ -51,7 +70,9 @@ static void tz_both(int l, const ta_seg_t *seg, int nseg, int keep) {
     ta_farn[l] = k; const uint32_t s1 = tz_sk, r1 = tz_rd; (void)s0;
     tz_pass(l, seg, nseg, keep); SAVE(c); far_n++; if (c.hold < b.hold) { far_hold++; b.hold = c.hold; tz_hold = c.hold; }   /* (a far TR strip of one depth is 3D, no 2D layer to hold for) */
     far_skip += tz_sk - s1; far_read += tz_rd - r1; (void)r0;
-    if ((memcmp(b1, base, z) || memcmp(&b, &c, sizeof b)) && !far_bad++) printf("first difference with far entries: list %d, %u ranges, max %08x / %08x\n", l, (unsigned)k, (unsigned)b.max, (unsigned)c.max);
+    int ok = !memcmp(b1, base, z);
+    if (k && a.max < 0x3F800000) { ok = far_only(l, b0, b1, base, hi); if (b.max < c.max && c.max == 0x3F800000) { far_one++; b.max = c.max; } }
+    if ((!ok || memcmp(&b, &c, sizeof b)) && !far_bad++) printf("first difference with far entries: list %d, %u ranges, max %08x / %08x\n", l, (unsigned)k, (unsigned)b.max, (unsigned)c.max);
     ta_farn[l] = 0;
 }
 #define tz_pass tz_both
@@ -159,7 +180,7 @@ static int far(void) {
             if (rand() % 3 == 0) { tz_pass(l, g, 1, 1); tz_pass(l, g + 1, 2, 0); } else tz_pass(l, g, 3, 0);
         }
     }
-    printf("self: far entries: %ld lists with and without their ranges, %ld entries skipped, %ld read, %ld lists differ (%ld not held), %u ranges wrong\n", far_n, far_skip, far_read, far_bad, far_hold, (unsigned)tz_bad);
+    printf("self: far entries: %ld lists with and without their ranges, %ld entries skipped, %ld read, %ld lists differ (%ld not held, %ld runs with a strip not above depth 1 keep their test, %ld lists counted as 1), %u ranges wrong\n", far_n, far_skip, far_read, far_bad, far_hold, far_kept, far_one, (unsigned)tz_bad);
     return far_bad != 0 || tz_bad || !far_skip;
 }
 /* tz_lead: random lists of runs whose strips cover, blend or test. Each strip is one layer; one that the PVR draws without a trace of
