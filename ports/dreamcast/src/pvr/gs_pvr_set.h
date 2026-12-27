@@ -275,7 +275,7 @@ static void rs_free(unsigned s, int why) {
         if (U->cdat) { const pvtx_rec_t *C = &U->r0[U->cn >> 12]; cdat_put(U->cdat, U->cn & 0x1FF, C->hhi, C->hlo, U->cfp); }
         rc_put(U->r0, U->nr);
         ub[i].st = US_FREE; uu[i / 32] &= ~(1u << (i % 32));
-        memset(U, 0, sizeof *U); ub[i].b0 = ub[i].b1 = 0; ub[i].hv = 0;
+        memset(U, 0, sizeof *U); ub[i].b0 = ub[i].b1 = 0; ub[i].hv = 0; ub[i].pu = 0;
     }
     S1->nz = 0;
     while (upl_hi && !ub[upl_hi - 1].b1) upl_hi--;

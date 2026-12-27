@@ -454,7 +454,7 @@ static void rc_put(const pvtx_rec_t *r, int n) {
  * 0xFFFF, above every block address), with what else a texture swap asks of a slot in the same 8 bytes; dtm = DT-bound views (bit per view index), upl[].vhead = the upload's views, in
  * ascending view index: a lookup finds the live upload that holds TBP0, then the view in its chain, so an upload that
  * leaves GS memory or comes back changes no index of views. */
-typedef struct { uint16_t b0, b1; uint8_t set, hv, st, rsv; } ub_t;   /* st: US_* (gs_pvr_us.h) */
+typedef struct { uint16_t b0, b1; uint8_t set, hv, st, pu; } ub_t;   /* st: US_* (gs_pvr_us.h); pu: the palette its CLUT was bound to last (pal_bind) */
 static ub_t ub[UPL_MAX] __attribute__((aligned(32)));
 enum { US_FREE = 0, US_LIVE, US_ASLEEP };   /* in us[] / kept by its set */
 /* upl_hi: 1 + the highest live upload slot. Slots are taken lowest-free-first and every slot at or above upl_hi is
@@ -760,7 +760,7 @@ static __attribute__((noinline)) void upl_release(int i) {
     if (U->cdat) { const pvtx_rec_t *C = &U->r0[U->cn >> 12]; cdat_put(U->cdat, U->cn & 0x1FF, C->hhi, C->hlo, U->cfp); }   /* its record */
     if (U->inl) rc_put(U->r0, U->nr);
     us_del(i);
-    memset(U, 0, sizeof *U); ub[i].b0 = ub[i].b1 = 0; ub[i].hv = 0;
+    memset(U, 0, sizeof *U); ub[i].b0 = ub[i].b1 = 0; ub[i].hv = 0; ub[i].pu = 0;
     while (upl_hi && !ub[upl_hi - 1].b1) upl_hi--;
 }
 #pragma GCC push_options
@@ -1432,12 +1432,17 @@ static void xfer_feed(const void *p, uint32_t n) {
 
 /* ---------------- CLUT / palette banks ---------------- */
 /* tv_ci: first upload of the set tex_view just found live (its CLUT as a rule), for the palette bind right after; -1: none */
-static int clut_upl(uint32_t cbp, uint32_t cpsm) {   /* complete CLUT-sized upload at CBP with a PSM matching CPSM */
-    int i = tv_ci;                                   /* the only live upload starting at CBP */
-    if (i < 0 || ub[i].b0 != cbp) { pd_sync(); i = us_base(cbp); }
+static inline int clut_at(uint32_t cbp) {            /* the only live upload starting at CBP, -1: none */
+    const int i = tv_ci;
+    if (i >= 0 && ub[i].b0 == cbp) return i;
+    pd_sync();
+    return us_base(cbp);
+}
+static int clut_ok(int i, uint32_t cpsm) {           /* i, if it is a complete CLUT-sized upload with a PSM matching CPSM; else -1 */
     if (i >= 0 && upl[i].done && (cpsm == 0 ? upl[i].psm == 0 : upl[i].psm == 2 || upl[i].psm == 10) && upl[i].rrw * upl[i].rrh <= 256) return i;
     return -1;
 }
+static int clut_upl(uint32_t cbp, uint32_t cpsm) { return clut_ok(clut_at(cbp), cpsm); }
 static const pvtx_rec_t *rec_clut(const upl_t *U) {
     for (uint32_t k = 0; U->r0 && k < U->nr; k++) if (U->r0[k].kind == PVTX_CLUT) return &U->r0[k];
     return NULL;
@@ -1454,13 +1459,14 @@ static uint32_t unit_last[64];                                                  
  * hit is the entry the search over all 64 would return. */
 #define PBM_N 32u
 static uint8_t pbm[PBM_N];
+#define PU(f, cpsm) ((uint8_t)((f) + 1 + ((cpsm) != 0) * 128))   /* ub_t.pu: first unit, whether CPSM was a 16-bit one (clut_ok) */
 static inline unsigned pbm_slot(uint64_t id, uint32_t csa, unsigned ncol) {
     const uint32_t x = (uint32_t)id ^ (uint32_t)(id >> 32) ^ csa * 0x9E3779B1u ^ ncol;
     return (x ^ x >> 5 ^ x >> 13 ^ x >> 21) & (PBM_N - 1);
 }
-static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
+static __attribute__((noinline)) int pal_bind_new(int ui, uint32_t csa, uint32_t cpsm, unsigned ncol) {   /* ui: clut_at's */
     int nunit = ncol == 256 ? 16 : 1;
-    int ui = clut_upl(cbp, cpsm);
+    ui = clut_ok(ui, cpsm);
     if (ui < 0) { warn_once(6, "CLUT upload not found for TEX0 (CBP)"); return -2; }
     const upl_t *U = &upl[ui];
     const pvtx_rec_t *C = rec_clut(U);
@@ -1476,7 +1482,7 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
     if (!(f >= 0 && pb[f].valid && pb[f].id == id && pb[f].csa == csa && pb[f].ncol == ncol))
         for (f = 0; f < 64 && !(pb[f].valid && pb[f].id == id && pb[f].csa == csa && pb[f].ncol == ncol); f++) {}
     if (f < 64) {
-        pbm[ms] = (uint8_t)(f + 1);
+        pbm[ms] = (uint8_t)(f + 1); ub[ui].pu = PU(f, cpsm);
         for (int k = 0; k < nunit; k++) unit_last[f + k] = frame_no;
         DC_STAT(S.pal_hit++);
         return f;
@@ -1509,10 +1515,27 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
     }
     for (int u = 0; u < 64; u++)                       /* entries overlapping the chosen units become invalid */
         if (pb[u].valid) { int n = pb[u].ncol == 256 ? 16 : 1; if (u < best + nunit && best < u + n) pb[u].valid = 0; }
+    for (int i = 0; i < upl_hi; i++) if (ub[i].pu && !pb[(ub[i].pu & 127) - 1].valid) ub[i].pu = 0;   /* (those of units not rewritten are valid) */
+    ub[ui].pu = PU(best, cpsm);
     pb[best].id = id; pb[best].csa = csa; pb[best].ncol = ncol; pb[best].valid = 1; pbm[ms] = (uint8_t)(best + 1);
     for (int k = 0; k < nunit; k++) unit_last[best + k] = frame_no;
     S.pal_new++;
     return best;
+}
+/* An upload's CLUT and its record stay as they are until its slot is given back (asleep or not), so the units it was bound to last (ub[].pu, 0: none) still
+ * hold it if none of them was written since (pal_bind_new clears pu then) and CSA and size are the same: nothing of upl[], the records or the key is read. */
+static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
+    const int i = clut_at(cbp);
+    const uint32_t u = i >= 0 ? ub[i].pu : 0;
+    if (__builtin_expect(u != 0, 1) && u >> 7 == (cpsm != 0)) {
+        const uint32_t f = (u & 127) - 1;
+        if (pb[f].csa == csa && pb[f].ncol == ncol) {
+            for (uint32_t k = f + (ncol == 256 ? 16 : 1); k-- > f; ) unit_last[k] = frame_no;
+            DC_STAT(S.pal_hit++);
+            return (int)f;
+        }
+    }
+    return pal_bind_new(i, csa, cpsm, ncol);
 }
 
 /* Bind a build-time record. Pack: native data straight from the pack into VRAM (re-creatable after eviction).
