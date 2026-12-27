@@ -4294,9 +4294,9 @@ typedef uint32_t __attribute__((may_alias)) rec32;
 void gs_pvr_regs(const uint32_t lo, const uint32_t rec) {
     const uint32_t hi = rec >> 16 & 0xFF, g = gw_reg[rec & 0xFF];
     if (__builtin_expect(!gif.left, 1)) {
-        if (g == GW_NOP) return;
+        if (g == GW_NOP && !(rec >> 8 & 1)) return;
         const rec32 *const w = (const rec32 *)&gs + 2 * ((g & (GW_CALL - 1)) - 1);
-        if (g && w[0] == lo && w[1] == hi) {
+        if (g - 1 < GW_NOP - 1 && w[0] == lo && w[1] == hi) {
             if (!(rec >> 8 & 1)) return;
             const uint32_t g1 = gw_reg[(rec & 0xFF) + 1];
             const rec32 *const w1 = (const rec32 *)&gs + 2 * ((g1 & (GW_CALL - 1)) - 1);

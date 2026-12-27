@@ -459,6 +459,11 @@ build/obj/mem/dc_fileorder.o: build/file_order.inc
 # keeps them does not make the split again
 build/game/wide_ind.o: build/game/stubs.o ;   # made by the rule of stubs.o
 # stubs.o last: a listed stub has a size too (unsized, two of them took 100 bytes of a slot of 64 and the link stopped)
+# "make listcheck" before a long build: the objects text_order.txt names against the compiled hand-written files (about a minute); the link says the same 40 minutes later
+.PHONY: listcheck
+listcheck: $(OBJS)
+	python3 tools/native_names.py
+	python3 tools/place.py names src/gametext/text_order.txt $(filter build/obj/%.o,$(OBJS))
 build/native_secs.txt: $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/wide_ind.o build/game/stubs.o tools/place.py Makefile
 	python3 tools/place.py secs $@ $(filter %.o %.a,$^) $(KOS_BASE)/lib/dreamcast/libkallisti.a $(wildcard $(shell sh-elf-gcc -m4-single -ml -print-file-name=libc.a))
 build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
