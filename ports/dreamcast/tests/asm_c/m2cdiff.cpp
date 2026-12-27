@@ -97,12 +97,23 @@ static void trw(u32 w) { if (ntr >= TRMAX) siglongjmp(jb, O_CALLS); tr[ntr++] = 
 extern "C" u64 h_call_v(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf, int ap);
 static u64 last_call_ret;   /* return value of the last recorded call (M2CDIFF_VEC report) */
 extern "C" u64 h_call(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf) { return h_call_v(id, rt, i, ni, f, nf, 1); }
+// M2CDIFF_GIVEN=<argmask may-def file, last column `g<mask>`> (with S1): for a translation that drops what no caller holds.
+// Registers outside the tested function's mask enter as leftovers; an argument that is still a leftover (S1_CLOBBER) in the
+// reference records as unspecified there, and so does whatever the patched variant passes in that place. An argument
+// the patched variant drops while the reference has a defined value still differs.
+static bool leftover = false; static const std::vector<u32> *reft = 0;
+static u32 unspec(u32 b) {
+    if (!leftover) return b;
+    if ((b & 0xFF000008u) == 0x5A000000u || (b & 0xFF800008u) == 0xBA800000u) return 0xC3C3C3C3u;
+    if (b == 0xB89D4952u) return 0xC3C3C3C3u;   // XGFV, -7.5e-5f
+    return reft && (size_t)ntr < reft->size() && (*reft)[ntr] == 0xC3C3C3C3u ? 0xC3C3C3C3u : b;
+}
 extern "C" u64 h_call_v(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf, int ap) {
     if (++ncalls > MAXCALLS) siglongjmp(jb, O_CALLS);
     u64 h = mix(seed ^ id);
     trw(id); trw((u32)ni | (u32)nf << 8 | (u32)(u8)rt << 16);
-    for (int k = 0; k < ni; k++) { trw(i[k]); h = mix(h ^ i[k]); }
-    for (int k = 0; k < nf; k++) { u32 b; memcpy(&b, &f[k], 4); trw(b); h = mix(h ^ b); }
+    for (int k = 0; k < ni; k++) { u32 b = unspec(i[k]); trw(b); h = mix(h ^ b); }
+    for (int k = 0; k < nf; k++) { u32 b; memcpy(&b, &f[k], 4); b = unspec(b); trw(b); h = mix(h ^ b); }
     trw(ap ? dc_mips_argsp : 0xA59A59A5u); h = mix(h ^ (u64)ncalls);
     return last_call_ret = (u64)word(h) | ((u64)(u32)(mix(h) >> 32) << 32);
 }
@@ -312,6 +323,13 @@ int main(int argc, char **argv) {
         while (fscanf(f, "%255s %x", nm, &mk) == 2) imask.push_back({nm, (u32)mk});
         fclose(f);
     }
+    std::vector<std::pair<std::string, u32>> gmask;
+    if (const char *pg = getenv("M2CDIFF_GIVEN")) {
+        FILE *f = fopen(pg, "r"); char ln[256];
+        if (!f) { perror(pg); return 2; }
+        while (fgets(ln, sizeof ln, f)) { char *g = strstr(ln, " g"); if (g) { *strchr(ln, ' ') = 0; gmask.push_back({ln, (u32)strtoul(g + 2, 0, 16)}); } }
+        fclose(f); leftover = true;
+    }
     for (const char *pp = getenv("M2CDIFF_POKE"); pp && *pp && npoke < 8;) {
         unsigned long pa; unsigned pv2; int used = 0;
         if (sscanf(pp, "%lx=%x%n", &pa, &pv2, &used) != 2) break;
@@ -349,13 +367,19 @@ int main(int argc, char **argv) {
         if (filt && !strstr(F.name, filt)) continue;
         ind_mask = 0xFFFFu;
         if (const char *fn = strchr(F.name, ':')) for (auto &e : imask) if (e.first == fn + 1) ind_mask = e.second;
+        u32 giv = 0xFFFFu; if (const char *fn = strchr(F.name, ':')) for (auto &e : gmask) if (e.first == fn + 1) giv = e.second;
+        for (u32 m : {0x00FFu, 0xFF00u}) { const u32 gap = ~giv & m; giv &= ~(m & -(gap & -gap)); }   // arguments fill a0.. / f12.. in order: a gap ends them
         fns++; int fok = 0;
         for (int s = 0; s < seeds; s++) {
             seed = mix(((u64)fi << 24) ^ (u64)s ^ 0xD1FFull);
             u32 ia[16]; f32 fa[16]; u64 h = mix(seed ^ 0xA5A5ull);
             for (int k = 0; k < F.ni; k++) { h = mix(h); ia[k] = (k == 0 && (h & 1)) ? 0x20000000u + (u32)((h >> 8) & 0xFFFF0u) : word(h >> 1); }
             for (int k = 0; k < F.nf; k++) { h = mix(h); fa[k] = (h & 7) == 0 ? 0.0f : (h & 7) == 1 ? 1.0f : h_f32(h >> 3); }
-            run(F, 0, ia, fa, A); run(F, self ? 0 : 1, ia, fa, B); runs++;   // M2CDIFF_SELF=1: A twice (determinism control)
+            for (int k = 0; k < 8 && leftover; k++) {
+                if (k < F.ni && !(giv >> k & 1)) ia[k] = 0x5A000000u | (u32)k;
+                if (k < F.nf && !(giv >> (8 + k) & 1)) { const u32 b = 0xBA800000u | (u32)k; memcpy(&fa[k], &b, 4); }
+            }
+            reft = 0; run(F, 0, ia, fa, A); reft = &A.tr; run(F, self ? 0 : 1, ia, fa, B); runs++;   // M2CDIFF_SELF=1: A twice (determinism control)
             if (A.out == O_FAULT && !A.fwr && A.fault < 0x10000 && (B.out == O_OK || B.out == O_CALLS)
                 && A.tr.size() <= B.tr.size() && std::equal(A.tr.begin(), A.tr.end(), B.tr.begin())) {
                 // the reference faults READING the null page (unmappable) and the patched code completes, after the

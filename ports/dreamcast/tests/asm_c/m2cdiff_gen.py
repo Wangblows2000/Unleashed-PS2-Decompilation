@@ -46,6 +46,8 @@ dummies = set()
 # callee's column 3 (what the callee or a call it forwards to reads; a callee whose M2CDIFF_VIEW row has 64-bit
 # arguments, or without a row: all). With the column 3 of a corrected argmask as the reference, an E1 translation that
 # drops a leftover its callee forwards (tools/argmask.py forwarding, docs/ABI_AUDIT.md section 43) fails.
+# M2CDIFF_GIVEN=<may-def file> (argmask `given`, section 46): an argument that is a leftover in the reference is unspecified
+# in both variants (m2cdiff.cpp); one the reference defines and the patched variant drops still fails.
 S1 = os.environ.get('M2CDIFF_S1') == '1'
 S1CALL = re.compile(r'&H_[a-z]_[if]*_\w+\)+\(|h_resolve(?:_w)?_[IF]\(|\bHRW?_[a-z]_[if]*\(')
 S1DEF = ('extern "C" unsigned h_s1n(void);\n'
@@ -129,6 +131,8 @@ def rewrite(src):
     # mips2c XGI / XGF (an unspecified argument value, SH-4 inline asm "=f" has no host form): a fixed poison value in
     # both variants (a stub records it only where the callee view says the callee reads that argument)
     src = src.replace('({ u32 g_; __asm__("" : "=r"(g_)); g_; })', f'((u32){XGIV})').replace('({ f32 g_; __asm__("" : "=f"(g_)); g_; })', f'({XGFV})')
+    # a linked address (>= 0x40000000) called without a lookup (mips2c resolver of a hot function): the lookup in both variants
+    src = re.sub(r'\(\(s32\)\(\(u32\)r_jt << 1 \| \(u32\)r_jt\) < 0 \? \(void \*\)\(u32\)r_jt : (mips_ic\(&\w+, \(u32\)r_jt\))\)', r'\1', src)
     if KVF: src = KVC.sub(lambda m: '' if m.group(1) in KVF else m.group(0), src)
     if APF: src = apub(src)
     # B56-S: a tail call at the entry sp forwards the caller's dc_mips_argsp; the harness has no MIPS caller frame (the
@@ -150,6 +154,9 @@ def rewrite(src):
         for k, l in enumerate(ls):
             if S1CALL.search(l) and l.rstrip().endswith(';') and not l.lstrip().startswith(('extern', '#', 'typedef')): ls[k] = l + ' S1_CLOBBER;'
         src = '\n'.join(ls)
+    if S1 and os.environ.get('M2CDIFF_GIVEN'):   # an argument register outside a function's row holds a leftover on entry, not the C local's 0
+        src = re.sub(r'^  r_a0=.*$', lambda m: re.sub(r'r_([at])([0-3])=0;', lambda q: f'r_{q[1]}{q[2]}=0x5A00000{int(q[2]) + 4 * (q[1] == "t")}u;', m[0]), src, flags=re.M)
+        src = re.sub(r'^  f32 f0=0,.*$', lambda m: re.sub(r'f1([2-9])=0,', lambda q: f'f1{q[1]}=h_s1f({int(q[1]) - 2}),', m[0]), src, flags=re.M)
     body = src.split('#define ULD_R', 1)[-1]
     if re.search(r'mips_resolve(_w)?\(|mips_ic(_w)?\(&', body): raise SystemExit('m2cdiff_gen: unrewritten mips_resolve call')
     for _, n, _ in defs:
