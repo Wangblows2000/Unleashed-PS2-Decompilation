@@ -3,10 +3,10 @@
 usage: gamelink.py ROOT_SYMBOL... -> build/game/{obj/*.o, objs.list, syms.ld, stubs.c, report.txt}
 Undefined func refs -> decomp file by address; D_XXXXXXXX -> absolute symbol (PS2 data window, see dc_psmem.h);
 SDK refs -> src/game/sdk_map.txt aliases; anything unresolved -> trap stub (reported, prints and halts)."""
-import os, re, subprocess, sys
+import functools, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mwmangle
-import abiwidth
+import abiwidth, unitcc
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(HERE); REPO = os.path.dirname(os.path.dirname(PORT))
 SRC = os.path.join(REPO, 'src'); OUT = os.path.join(PORT, 'build', 'game')
 # Keys, stamps and caches spell paths relative to REPO, so a tree seeded with another tree's build/ (deck.sh DECK_TREE,
@@ -74,6 +74,7 @@ def blk_idents(n):   # the identifiers of an nm name that the unit's source must
         i += len(m[0]); r.append(n[i:i + int(m[0])]); i += int(m[0])
     return [x for x in r if x.isidentifier()] or [n]
 _BLK = {}
+@functools.lru_cache(16)   # unit_input and unit_key ask for the same text, the instances of a family file too
 def blk_lines(txt):
     """the lines of blocks.txt that can concern this unit: all identifiers of the name occur in its text"""
     if not _BLK:
@@ -82,7 +83,7 @@ def blk_lines(txt):
             if l.strip() and l[0] != '#': ids = blk_idents(l.split()[0]); d.setdefault(ids[-1], []).append((ids, l.strip()))
         _BLK['d'] = d
     w = set(re.findall(r'[A-Za-z_]\w*', txt))
-    return sorted(l for k in w & _BLK['d'].keys() for ids, l in _BLK['d'][k] if w.issuperset(ids))
+    return tuple(sorted(l for k in w & _BLK['d'].keys() for ids, l in _BLK['d'][k] if w.issuperset(ids)))
 # port include dir first: src/game/include/common.h wraps the decomp header with PS2 EABI 64-bit alignment
 XARGS_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'include', 'xargs.h')
 COMMON_WRAP = os.path.join(PORT, 'src', 'game', 'include', 'common.h')
@@ -475,17 +476,33 @@ def _timed_run(cmd, *a, **k):
 subprocess.run = _timed_run
 def stat_add(key, dt=0.0):
     with STAT_LOCK: e = STAT[key]; e[0] += 1; e[1] += dt
-# mips2c runs in persistent worker processes (module + function tables loaded once per worker) instead of one Python
-# process per unit: ~10 ms instead of ~200 ms per unit, byte-identical output (mips2c.translate_file resets per-file
-# state). Created on first use, after main() has published MIPS2C_FUNCS / MIPS2C_MASKS in the environment.
+# Everything a unit costs in Python or starts as a process runs in persistent worker processes: the mips2c translation
+# (~10 ms instead of ~200 ms per unit with one Python process each, byte-identical: mips2c.translate_file resets per-file
+# state), the text rewrites and the content key (unit_input), the compiler, nm, objcopy. The JOBS threads of this process
+# only wait for them. In the threads that work ran one unit at a time (Python's lock): the rewrites of a family file of
+# 1.6 MB take 1.7 s, and compile_one asks for them once per instance, 209 times (c24 on the Deck: 1-2.5 units/s for
+# 15 minutes with idle compilers). Created on first use, after main() has published MIPS2C_FUNCS / MIPS2C_MASKS in the environment.
 _M2C = None; _M2C_LOCK = threading.Lock()
+_VTK = [frozenset()]   # vtable addresses (main): obj_info reports the words of an object that are one
+def _worker_init(vtk):
+    import mips2c; mips2c.pool_init(); _VTK[0] = vtk
+def _worker_job(fn, a):
+    STAT.clear(); r = fn(*a); return r, dict(STAT)
+def in_worker(fn, *a):
+    """fn(*a) in a worker process; its stage accounting is added to this one's"""
+    r, st = m2c_pool().submit(_worker_job, fn, a).result()
+    with STAT_LOCK:
+        for k, (n, dt) in st.items(): e = STAT[k]; e[0] += n; e[1] += dt
+    return r
+def run_cmd(cmd):   # in_worker
+    r = subprocess.run(cmd, capture_output=True, text=True); return r.returncode, r.stdout, r.stderr
 def m2c_pool():   # spawn context: never fork this multi-threaded process
     global _M2C
     with _M2C_LOCK:
         if _M2C is None:
-            import multiprocessing, mips2c
+            import multiprocessing
             from concurrent.futures import ProcessPoolExecutor
-            _M2C = ProcessPoolExecutor(JOBS, mp_context=multiprocessing.get_context('spawn'), initializer=mips2c.pool_init)
+            _M2C = ProcessPoolExecutor(JOBS, mp_context=multiprocessing.get_context('spawn'), initializer=_worker_init, initargs=(_VTK[0],))
         return _M2C
 def reexec():
     """Run this script again in place. The worker pool is shut down first: exec keeps no Python state, so its processes
@@ -792,8 +809,7 @@ def compile_one(path, inst, addr=None):
     if '/asm_c/' in path:
         loc = [p for n in re.findall(r'^#include "([^"]+)"', open(path, errors='surrogateescape').read(), re.M) if os.path.exists(p := os.path.join(os.path.dirname(path), n))]
         if loc: deps.append(content_stamp('loc-' + os.path.basename(loc[0]), loc))
-    xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
-    if uses_x: xinc = ['-include', XARGS_H]; deps.append(content_stamp('xargs-h', [XARGS_H]))
+    if uses_x: deps.append(content_stamp('xargs-h', [XARGS_H]))
     om = mtime(obj)
     vt_src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp')) if is_mw and not is_asm else None
     if vt_src and not os.path.exists(vt_src + '.mwkey') and os.path.exists(vt_src):   # output made before content keys:
@@ -828,70 +844,20 @@ def compile_one(path, inst, addr=None):
                 stat_add('cache: mwabi output')
             else:
                 t = time.time()
-                r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src + '.new'] + defs + [f'--vtables={VTCSV}'] * os.path.exists(VTCSV),
-                                   capture_output=True, text=True)
+                rc, _, err = in_worker(run_cmd, [os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src + '.new'] + defs + [f'--vtables={VTCSV}'] * os.path.exists(VTCSV))
                 stat_add('mwabi.py', time.time() - t)
-                if r.returncode: return None, 'mwabi: ' + r.stderr.strip()[-160:]
+                if rc: return None, 'mwabi: ' + err.strip()[-160:]
                 if os.path.exists(src) and open(src, 'rb').read() == open(src + '.new', 'rb').read():
                     os.remove(src + '.new'); stat_add('cache: mwabi output unchanged')
                 else: os.replace(src + '.new', src)
-                put_text(src + '.diag', ''.join(l + '\n' for l in r.stderr.splitlines() if l.startswith('mwabi: ')))
+                put_text(src + '.diag', ''.join(l + '\n' for l in err.splitlines() if l.startswith('mwabi: ')))
                 put_text(src + '.mwkey', mk)
             if vt_new is not None:   # record the slice only once the output matches it (an interrupted run re-checks)
                 with open(src + '.vtkey', 'w') as fh: fh.write(vt_new)
             if (bad := mwabi_bad(src)): return None, bad
-        txt = open(src, errors='replace').read()
-        # translation-derived asm_c (src/game/asm_c/m2c_*: mips2c output, hand-tightened and m2cdiff-proven) compiles
-        # exactly like a translation: no decomp rewrites, mips2c flags (build-xlate/REVIEW.md B57-C)
-        m2c = '/mips2c/' in src or os.path.basename(path).startswith('m2c_')
-        if not m2c:
-            txt2, nhw = hw_rewrite(txt)
-            if re.search(r'#\s*include\s*[<"]common\.h[">]', txt2):   # 64-bit members: EABI alignment (COMMON_WRAP)
-                for rx, ty in W64:
-                    txt2, k = rx.subn(ty, txt2); nhw += k
-                txt2, k = long64(txt2); nhw += k
-            # EE `sync` barriers in inline asm: not SH-4 assembly; a compiler/memory barrier keeps the ordering intent
-            txt2, nsy = re.subn(SYNC_RE, '__sync_synchronize();', txt2)
-            nhw += nsy
-            ntp = 0
-            if src.endswith('.cpp'):   # MW layout: derived fields start at sizeof(base), no tail-padding reuse
-                txt2, ntp = tailpad(txt2); nhw += ntp
-            txt2, nrl = reclayout(txt2); nhw += nrl; ntp += nrl   # MW: pack(push) / record packed ignored, 1-byte zero-size records
-            txt2, nds = dsym_abs(txt2); nhw += nds   # D_ data symbols: absolute-address accesses (overlapping carved objects)
-            if nhw:   # literal PS2 hardware register accesses -> dc_ps2hw.c
-                # one file per unit + instance: basenames repeat across directories (overlays, 2,815 in src/)
-                src2 = os.path.join(OUT, 'hw', rel + tag + os.path.splitext(src)[1]); os.makedirs(os.path.dirname(src2), exist_ok=True)
-                put_text(src2, txt2); src = src2; txt = txt2
-        if '__int128' in txt:   # same EE quadword type spelled __int128: value type with identical size/alignment
-            txt = (TI_Q128 + re.sub(r'(?:unsigned\s+|signed\s+)?__int128(?:_t)?', 'dc_q128', txt))
-            src2 = os.path.join(OUT, 'ti', rel + tag + os.path.splitext(src)[1]); os.makedirs(os.path.dirname(src2), exist_ok=True)
-            put_text(src2, txt); src = src2
-        if 'mode(TI)' in txt:   # EE 128-bit integer (quadword): TI_STRUCT
-            src2 = os.path.join(OUT, 'ti', rel + tag + os.path.splitext(src)[1]); os.makedirs(os.path.dirname(src2), exist_ok=True)
-            txt = re.sub(r'typedef\s+(?:unsigned\s+)?int\s+(\w+)\s+__attribute__\(\(mode\(TI\)\)\);',
-                         lambda m: TI_STRUCT.format(m.group(1)), txt)
-            put_text(src2, txt); src = src2
-        # decomp C/C++: MW aggregate-return ABI (hidden result pointer = first argument; tools/gccplugin/mwret.cc)
-        # MW returns normally when a non-void function flows off its end (matched decomp relies on it: v0 = whatever);
-        # GCC C++ marks that path __builtin_unreachable and merges it into unrelated code (0x1F5A30: a failed sq_call
-        # looped back into sq_call -> unbounded script recursion). -fsanitize=unreachable suppresses the inserted
-        # unreachable (cp_maybe_instrument_return); trap mode needs no runtime and turns explicit ones into traps.
-        abi = M2C_FLAGS if m2c else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
-        lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
-        cmd = [CXX] + ([('-O2' if f == '-Os' else f) for f in FLAGS] if o2 else FLAGS) + abi + ([] if m2c else xinc) + defs + lang + [src, '-o', obj]
-        if m2c and STACK_PARAM_RX.search(txt): cmd[1:1] = ['-fno-optimize-sibling-calls']
-        if not m2c and os.path.basename(path) in INLINE_MEMCPY: cmd[1:1] = ['-finline-stringops=memcpy']
-        blk = blk_lines(txt)
-        if blk and os.path.exists(BLKPACK) and os.path.getsize(BLKPACK): cmd[1:1] = ['-fplugin=' + BLKPACK, '-fplugin-arg-blkpack-list=' + BLOCKS]
-        # content key: the exact compiler input (generated source text), command line, shared headers/plugin/compiler
-        # identity and the post-processing recipe. A dependency touched without a content change (tool edit that does
-        # not alter this unit's output, header re-saved) costs only the cheap source generation, never a recompile.
-        key = unit_key(cmd, txt)   # txt == contents of src on every path above
-        if loc: key = __import__('hashlib').sha1((key + _files_sha(loc, '')).encode()).hexdigest()
-        old = open(obj + '.key').read() if os.path.exists(obj) and os.path.exists(obj + '.key') else None
-        if old is not None and old != key and not loc and any(old == unit_key(cmd, txt, r) for r in OLD_ROOTS):
-            open(obj + '.key', 'w').write(key); old = key; stat_add('cache: absolute-path key migrated')   # only .key: obj carries the walk's fixups
-        if old == key:
+        cmd, key, state = in_worker(unit_input, path, src, rel, tag, obj, o2, uses_x, defs, loc)
+        if state == 'moved': open(obj + '.key', 'w').write(key); stat_add('cache: absolute-path key migrated')   # only .key: obj carries the walk's fixups
+        if state:
             st0 = os.stat(obj); os.utime(obj); nm_carry(obj, st0)   # same bytes: the nm cache entry stays valid
             o2_mark(obj, o2); stat_add('cache: content key unchanged'); return obj, None
         if ocache_get(key, obj):   # these exact inputs were compiled before (flag / plugin / header revert); restores reports
@@ -900,7 +866,7 @@ def compile_one(path, inst, addr=None):
         fail = obj + '.fail'   # deterministic error for exactly these inputs: not recompiled on every run
         if os.path.exists(fail) and open(fail).read().split('\n', 1)[0] == key:
             stat_add('cache: known compile failure'); return None, open(fail).read().split('\n', 1)[1]
-        r = UCC[0].compile(cmd, txt) if UCC else subprocess.run(cmd, capture_output=True, text=True)   # tools/unitcc.py
+        r = UCC[0].compile(cmd, open(cmd[-3], errors='replace').read() if '/mips2c/' in cmd[-3] else '') if UCC else unitcc.Done(*in_worker(run_cmd, cmd)[::2])   # tools/unitcc.py
         if r.returncode:
             el = [l for l in r.stderr.splitlines() if 'error:' in l]
             err = el[0].split('error:', 1)[1].strip() if el else (r.stderr.strip().splitlines() or ['error'])[-1]
@@ -911,28 +877,92 @@ def compile_one(path, inst, addr=None):
         un = [l for l in r.stderr.splitlines() if l.startswith('mwret-uninit:')]   # uninitialised locals (tools/audit/mwsem.py uninit)
         if un or os.path.exists(obj + '.uninit'): open(obj + '.uninit', 'w').write(''.join(l + '\n' for l in un))
         if os.path.exists(obj + '.noside'): os.remove(obj + '.noside')   # reports are current again
-        # decomp files may each define the game's operator new/delete (identical bodies): keep one
-        # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
-        # one listing for both uses below (defined = 3 fields, as --defined-only): the objcopy in between only weakens
-        # symbols and drops .ctors/.init_array/.dtors/.fini_array, which define no named symbol (one nm per unit fewer)
-        syms = [l.split() for l in subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout.splitlines() if l.split()]
-        dsyms = [p[-1] for p in syms if len(p) == 3 and re.match(r'^_D_[0-9A-F]{8}$', p[-1])]
-        subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol={w}' for w in ('__Znwj', '__Znaj', '__ZdlPv', '__ZdaPv', '__ZdlPvj')]
-                       + [f'--weaken-symbol={w}' for w in dsyms]
-                       # static construction is done by the ORIGINAL sinit table (run by game main via
-                       # func_00539FB0); GCC's own constructors for decomp globals must not also run at boot
-                       + ['--remove-section=.ctors', '--remove-section=.init_array', '--remove-section=.dtors',
-                          '--remove-section=.fini_array'] + [obj])
-        # a static-initializer unit (src/sinit, sinit families): GCC's local __GLOBAL__sub_I_* function IS the
-        # original __sinit at `addr` -> export it as func_<addr> so the original sinit table calls it
-        if addr is not None:
-            loc = [p[-1] for p in syms if p[-1].startswith('__GLOBAL__sub_I_')]
-            if len(loc) == 1:
-                subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
+        in_worker(finish_obj, obj, addr)
         open(obj + '.key', 'w').write(key); ocache_put(key, obj); o2_mark(obj, o2)
         if os.path.exists(obj + '.fail'): os.remove(obj + '.fail')
     return obj, None
 
+def decomp_text(txt, cpp):
+    """the source rewrites of a decomp unit -> (text, number of changes)"""
+    txt2, nhw = hw_rewrite(txt)
+    if re.search(r'#\s*include\s*[<"]common\.h[">]', txt2):   # 64-bit members: EABI alignment (COMMON_WRAP)
+        for rx, ty in W64:
+            txt2, k = rx.subn(ty, txt2); nhw += k
+        txt2, k = long64(txt2); nhw += k
+    # EE `sync` barriers in inline asm: not SH-4 assembly; a compiler/memory barrier keeps the ordering intent
+    txt2, nsy = re.subn(SYNC_RE, '__sync_synchronize();', txt2)
+    nhw += nsy
+    if cpp:   # MW layout: derived fields start at sizeof(base), no tail-padding reuse
+        txt2, ntp = tailpad(txt2); nhw += ntp
+    txt2, nrl = reclayout(txt2); nhw += nrl   # MW: pack(push) / record packed ignored, 1-byte zero-size records
+    txt2, nds = dsym_abs(txt2); nhw += nds   # D_ data symbols: absolute-address accesses (overlapping carved objects)
+    return txt2, nhw
+shared_text = functools.lru_cache(16)(decomp_text)   # a family file: one text for all its instances (mwabi output differs per instance)
+def unit_input(path, src, rel, tag, obj, o2, uses_x, defs, loc):
+    """in_worker: from a unit's source (src: mips2c / mwabi output, or path itself) to what the compiler gets. Writes the
+    rewritten source. -> (command line, content key, state of the object in the tree: 'same' = built from exactly this,
+    'moved' = so, under a key that spells the tree's absolute path, '' = another one or none)"""
+    txt = open(src, errors='replace').read()
+    # translation-derived asm_c (src/game/asm_c/m2c_*: mips2c output, hand-tightened and m2cdiff-proven) compiles
+    # exactly like a translation: no decomp rewrites, mips2c flags (build-xlate/REVIEW.md B57-C)
+    m2c = '/mips2c/' in src or os.path.basename(path).startswith('m2c_')
+    if not m2c:
+        txt2, nhw = (shared_text if src == path and '/families/' in path else decomp_text)(txt, src.endswith('.cpp'))
+        if nhw:   # literal PS2 hardware register accesses -> dc_ps2hw.c
+            # one file per unit + instance: basenames repeat across directories (overlays, 2,815 in src/)
+            src2 = os.path.join(OUT, 'hw', rel + tag + os.path.splitext(src)[1]); os.makedirs(os.path.dirname(src2), exist_ok=True)
+            put_text(src2, txt2); src = src2; txt = txt2
+    if '__int128' in txt:   # same EE quadword type spelled __int128: value type with identical size/alignment
+        txt = (TI_Q128 + re.sub(r'(?:unsigned\s+|signed\s+)?__int128(?:_t)?', 'dc_q128', txt))
+        src2 = os.path.join(OUT, 'ti', rel + tag + os.path.splitext(src)[1]); os.makedirs(os.path.dirname(src2), exist_ok=True)
+        put_text(src2, txt); src = src2
+    if 'mode(TI)' in txt:   # EE 128-bit integer (quadword): TI_STRUCT
+        src2 = os.path.join(OUT, 'ti', rel + tag + os.path.splitext(src)[1]); os.makedirs(os.path.dirname(src2), exist_ok=True)
+        txt = re.sub(r'typedef\s+(?:unsigned\s+)?int\s+(\w+)\s+__attribute__\(\(mode\(TI\)\)\);',
+                     lambda m: TI_STRUCT.format(m.group(1)), txt)
+        put_text(src2, txt); src = src2
+    # decomp C/C++: MW aggregate-return ABI (hidden result pointer = first argument; tools/gccplugin/mwret.cc)
+    # MW returns normally when a non-void function flows off its end (matched decomp relies on it: v0 = whatever);
+    # GCC C++ marks that path __builtin_unreachable and merges it into unrelated code (0x1F5A30: a failed sq_call
+    # looped back into sq_call -> unbounded script recursion). -fsanitize=unreachable suppresses the inserted
+    # unreachable (cp_maybe_instrument_return); trap mode needs no runtime and turns explicit ones into traps.
+    xinc = ['-include', XARGS_H] if uses_x else []   # GCC-ABI renames for translated callees with stack args
+    abi = M2C_FLAGS if m2c else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
+    lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
+    cmd = [CXX] + ([('-O2' if f == '-Os' else f) for f in FLAGS] if o2 else FLAGS) + abi + ([] if m2c else xinc) + defs + lang + [src, '-o', obj]
+    if m2c and STACK_PARAM_RX.search(txt): cmd[1:1] = ['-fno-optimize-sibling-calls']
+    if not m2c and os.path.basename(path) in INLINE_MEMCPY: cmd[1:1] = ['-finline-stringops=memcpy']
+    blk = blk_lines(txt)
+    if blk and os.path.exists(BLKPACK) and os.path.getsize(BLKPACK): cmd[1:1] = ['-fplugin=' + BLKPACK, '-fplugin-arg-blkpack-list=' + BLOCKS]
+    # content key: the exact compiler input (generated source text), command line, shared headers/plugin/compiler
+    # identity and the post-processing recipe. A dependency touched without a content change (tool edit that does
+    # not alter this unit's output, header re-saved) costs only the cheap source generation, never a recompile.
+    key = unit_key(cmd, txt)   # txt == contents of src on every path above
+    if loc: key = __import__('hashlib').sha1((key + _files_sha(loc, '')).encode()).hexdigest()
+    old = open(obj + '.key').read() if os.path.exists(obj) and os.path.exists(obj + '.key') else None
+    if old is not None and old != key and not loc and any(old == unit_key(cmd, txt, r) for r in OLD_ROOTS):
+        return cmd, key, 'moved'
+    return cmd, key, 'same' if old == key else ''
+def finish_obj(obj, addr):
+    """in_worker: symbol and section changes to a fresh object"""
+    # decomp files may each define the game's operator new/delete (identical bodies): keep one
+    # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
+    # one listing for both uses below (defined = 3 fields, as --defined-only): the objcopy in between only weakens
+    # symbols and drops .ctors/.init_array/.dtors/.fini_array, which define no named symbol (one nm per unit fewer)
+    syms = [l.split() for l in subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout.splitlines() if l.split()]
+    dsyms = [p[-1] for p in syms if len(p) == 3 and re.match(r'^_D_[0-9A-F]{8}$', p[-1])]
+    subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol={w}' for w in ('__Znwj', '__Znaj', '__ZdlPv', '__ZdaPv', '__ZdlPvj')]
+                   + [f'--weaken-symbol={w}' for w in dsyms]
+                   # static construction is done by the ORIGINAL sinit table (run by game main via
+                   # func_00539FB0); GCC's own constructors for decomp globals must not also run at boot
+                   + ['--remove-section=.ctors', '--remove-section=.init_array', '--remove-section=.dtors',
+                      '--remove-section=.fini_array'] + [obj])
+    # a static-initializer unit (src/sinit, sinit families): GCC's local __GLOBAL__sub_I_* function IS the
+    # original __sinit at `addr` -> export it as func_<addr> so the original sinit table calls it
+    if addr is not None:
+        loc = [p[-1] for p in syms if p[-1].startswith('__GLOBAL__sub_I_')]
+        if len(loc) == 1:
+            subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
 # Content keys scoped to what a unit's compile reads (docs/BUILD_PERF.md "Game objects"). Every unit: command line,
 # generated source text, OBJ_RECIPE (post-processing), compiler identity. Decomp units (-fplugin= on the command
 # line): the plugin's bytes and the project headers (src/game/include, include/; xargs.h only where -include'd).
@@ -1150,7 +1180,7 @@ def put_text(p, txt):   # generated source shared by family instances: identical
     try:
         if open(p, errors='replace').read() == txt: return
     except OSError: pass
-    t = f'{p}.{threading.get_ident()}.tmp'; open(t, 'w').write(txt); os.replace(t, p)
+    t = f'{p}.{os.getpid()}.{threading.get_ident()}.tmp'; open(t, 'w').write(txt); os.replace(t, p)
 class UnitPool:
     """Compile workers for the closure walk. The walk needs units one at a time in DFS order, so an executor fed only
     by the prefetch window ran ~1-2 compiles at a time (docs/BUILD_PERF.md). The previous run's linked units are queued
@@ -1210,6 +1240,14 @@ def nm_carry(obj, st0):
     with _NMC_LOCK:
         _nmc_load(); e = _NMC.get(obj)
         if e and e[0] == (st0.st_mtime_ns, st0.st_size): _NMC[obj] = ((st.st_mtime_ns, st.st_size), e[1]); _NMC_DIRTY[0] = True
+def nm_run(obj):
+    out = subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout
+    return tuple((p[1] if len(p) == 3 else 'U', p[-1]) for p in (l.split() for l in out.splitlines()) if len(p) in (2, 3))
+def obj_info(obj, k):
+    """in_worker: (mtime_ns, size) of obj, its symbols (None when that equals k: the caller has them), its words that are
+    vtable addresses"""
+    st = os.stat(obj); k2 = (st.st_mtime_ns, st.st_size)
+    return k2, None if k2 == k else nm_run(obj), obj_words(obj) & _VTK[0]
 def nm_all(obj):
     import pickle
     v = _NMV.get(obj)
@@ -1218,8 +1256,7 @@ def nm_all(obj):
     with _NMC_LOCK:
         _nmc_load(); e = _NMC.get(obj)
     if e and e[0] == k: stat_add('cache: nm'); _NMV[obj] = e[1]; return e[1]
-    out = subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout
-    syms = tuple((p[1] if len(p) == 3 else 'U', p[-1]) for p in (l.split() for l in out.splitlines()) if len(p) in (2, 3))
+    syms = nm_run(obj)
     with _NMC_LOCK: _NMC[obj] = (k, syms); _NMC_DIRTY[0] = True
     _NMV[obj] = syms
     return syms
@@ -1338,8 +1375,9 @@ def obj_words(obj):
     for k in range(shnum):
         _, typ, _, _, off, size = struct.unpack_from('<IIIIII', d, shoff + k * shentsize)
         if typ == 1:   # SHT_PROGBITS
-            for o in range(off, off + size - 3, 2):   # SH literals are 4-aligned in the section; 2 covers odd placement
-                out.add(struct.unpack_from('<I', d, o)[0])
+            for o in (off, off + 2):   # SH literals are 4-aligned in the section; 2 covers odd placement
+                n = (off + size - o) // 4
+                if n > 0: out.update(struct.unpack_from(f'<{n}I', d, o))
     return out
 
 def mw_slot_addrs(img, a):
@@ -1839,8 +1877,8 @@ def main(roots):
     ovlref = {}   # overlay-region code (tools/overlays.py images, not the main image): symbol -> PS2 address
     # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);
     # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
-    import unitcc, mips2c
-    UCC.append(unitcc.UnitCC(OUT, JOBS, CXX, INC_DIRS, mips2c.PRELUDE, stat_add))
+    import mips2c
+    UCC.append(unitcc.UnitCC(OUT, JOBS, CXX, INC_DIRS, mips2c.PRELUDE, stat_add, run=lambda cmd: in_worker(run_cmd, cmd)[::2]))
     pool = UnitPool(JOBS + UCC[0].extra_threads()); unit_addr = {}; linked_units = []   # (path, inst) -> address its build was given
     import bisect
     inv_sorted2 = sorted(inv); builds_in = {}; dref_cache = {}; walk_cache = {}; inv_set2 = set(inv)
@@ -1854,16 +1892,21 @@ def main(roots):
         if path.startswith(os.path.join(OUT, 'bin2asm')):   # no decomp source: translate the original binary
             if not os.path.exists(path) or os.path.getmtime(path) < os.path.getmtime(content_stamp('bin2asm-src', [os.path.join(HERE, 'bin2asm.py')])):
                 os.makedirs(os.path.dirname(path), exist_ok=True)
-                r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'bin2asm.py'), f'{a:08X}'],
-                                   capture_output=True, text=True)
-                if r.returncode: return None, 'bin2asm: ' + r.stderr.strip()[-160:]
-                open(path, 'w').write(r.stdout)
+                rc, out, err = in_worker(run_cmd, [os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'bin2asm.py'), f'{a:08X}'])
+                if rc: return None, 'bin2asm: ' + err.strip()[-160:]
+                open(path, 'w').write(out)
         r = compile_one(path, inst, a)
         if r[0]: _NMV.pop(r[0], None); unit_post(r[0])   # memo only: an up-to-date object keeps its nm cache entry
         return r
-    VTK = frozenset(vtabs); vtw = {}   # object -> ((mtime_ns, size), its words that are vtable addresses)
-    def unit_post(obj):   # in the worker thread
-        try: st = os.stat(obj); nm_all(obj); vtw[obj] = ((st.st_mtime_ns, st.st_size), obj_words(obj) & VTK)
+    VTK = _VTK[0] = frozenset(vtabs); vtw = {}   # object -> ((mtime_ns, size), its words that are vtable addresses)
+    def unit_post(obj):   # in the thread that built the unit
+        try:
+            with _NMC_LOCK: _nmc_load(); e = _NMC.get(obj)
+            k, syms, w = in_worker(obj_info, obj, e and e[0])
+            if syms is None: syms = e[1]; stat_add('cache: nm')
+            else:
+                with _NMC_LOCK: _NMC[obj] = (k, syms); _NMC_DIRTY[0] = True
+            _NMV[obj] = syms; vtw[obj] = (k, w)
         except Exception: pass   # the walk reads it itself (and fails there as before)
     def unit(path, inst, a, urgent=True):
         k = (path, inst); unit_addr.setdefault(k, a)   # first request's address, as before
