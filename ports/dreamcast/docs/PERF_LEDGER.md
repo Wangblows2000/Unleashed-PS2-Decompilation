@@ -1494,3 +1494,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Estimate: about 1 ms an orb -> 0.2..0.3; the fill of 17 overlapping translucent quads stays. The other effects (sparks, hits, glows) are particle nodes: hw-quads.
 - Many orbs: the trail is light added to light, so points that nearly coincide in the picture are one quad at their weighted middle with the sum of their light (as far as a quad carries it); past 6 orbs in the picture the farther ones get a quad for every two points; points under 1 pixel and quads beyond the picture go. Host test, light at every quad's place against the original's: 34,378 quads -> 8,594, off by 0.04 of full at most (up to 5 orbs); 77,340 -> 19,278, 0.23 at most, 0.0007 on average (up to 20). Estimate for 20 orbs: about 90 to 200 quads, 0.8 to 1.5 ms with the update (6.5 us a quad, read off the code).
 - Host: tests/asm_c/test_orb.sh.
+
+## hw-pairs (2026-12-27): pairs lost and made at once (0x5838C0) through a table. NOT run in the game yet, ms NOT measured
+- Boss stage 0x28 (Egg Lancer, c23ks, cache model, 5 updates): 4.31 ms an update in the original's loop, 26,215 comparisons for 154 lost pairs. The native version of dc_island.c gave way as soon as one list had 32 pairs; the original has its hash table only when both have.
+- Now the shorter list (under 32) goes into 64 chains and the longer one is read once. Estimate: 4.3 -> about 0.1 ms there; nothing where the lists are short.
+- Host: tests/asm_c/test_pairs.sh, 20,000 cases against the translated original, 4 controls fail as required.
