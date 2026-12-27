@@ -52,7 +52,8 @@ def check(elf, placed, hole_f=None, limit=None):
         k, name, off, size = l.split(); w = base[k] + int(off, 16); a = at.get(name) or glob.get(name.rpartition('.o:')[2])
         if not a: gone += 1; bad += ['data %s is not in the ELF' % name] if k == 'd' else []; continue      # collected by --gc-sections or a name of an assembler file
         n[k] = n.get(k, 0) + 1
-        if w not in a and not (k == 'g' and any(w < x < w + int(size) for x in a)): bad.append('%s (%s bytes) is at %s, its place is %x' % (name, size, ' '.join('%x' % x for x in sorted(a)[:3]), w))
+        if w not in a and not (k in 'gd' and any(w < x < w + int(size) for x in a)):   # g: a function behind others of its group, d: behind small ones of the same section
+            bad.append('%s (%s bytes) is at %s, its place is %x' % (name, size, ' '.join('%x' % x for x in sorted(a)[:3]), w))
     end = min(at['end']); used = [sec[x] for x in ('.data', '.got', '.holebss') if x in sec]; top = max(x + y for x, y in used); left = (hd[0] if hd else bss) - top
     print('order_check: %d items at their place%s, %d behind the list%s; %d bytes of .bss in the padding, %d left; _end %x: %d KiB of RAM behind it'
           % (sum(n.values()) - len(bad), ' (%d native, %d game, %d .bss, %d data; %d not in the ELF)' % (n.get('t', 0), n.get('g', 0), n.get('b', 0), n.get('d', 0), gone), len(gone_l), ': ' + ', '.join(gone_l) if gone_l else '',
