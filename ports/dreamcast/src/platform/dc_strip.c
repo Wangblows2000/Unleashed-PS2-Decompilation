@@ -86,6 +86,7 @@ AI float len3(const float a, const float b, const float c) {     /* within 2^-20
     __asm__("fsrra %0" : "+f"(i));
     return w * i;
 }
+static struct { float n[4], w, P, win[4]; uint32_t ok; } WM;      /* whole()'s */
 /* rows' result is for another program or for constants that changed since: the generation (dc_vu1.c: UNPACKs to 218-220, 730-731, 1008-1023, an init with new
  * inputs), and the guard band qword, which the programs' later batches read from memory with no init */
 #define STALE(v, k) (((S.gen ^ dc_vu1_kgen) | (S.fam ^ (k)) | (S.gz ^ (v)->mem[506].u[2]) | (S.gw ^ (v)->mem[506].u[3])) != 0)
@@ -96,7 +97,7 @@ NI int rows(const dc_vu1_t *v, const uint32_t key) {
     const float us = lit && (key >> 8 & DC_NM1_UV11) ? 1.0f / 2048.0f : 1.0f / 4096.0f;
     const dc_vq_t *const m = v->mem;
     const float *const f1 = m[508].f, *const f24 = m[218].f, *const f25 = m[219].f, *const f26 = m[730].f, *const f27 = m[731].f;
-    S.gen = dc_vu1_kgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
+    S.gen = dc_vu1_kgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.tgen = ~0u; S.grid = NULL; WM.ok = 0; S.cull = PVR_CULLING_SMALL;
     if (dc_vu1_cnew && !(skin && (fam & (DC_STRIP_ENV | DC_STRIP_TWO)))) return 0;   /* (two layers: the program loads them for each batch) */
     for (int j = 0; j < 4; j++) {
         const float w = f1[4 * j + 3];
@@ -318,6 +319,41 @@ AI uint32_t tests(const dc_nnmesh_pk_t *const t) {
 #undef R
 #undef P
     return o;
+}
+/* Lengths of the rows across the drawn area's edges (x0 x1 y0 y1) and of w, by a unit of the model; P: planes'.  Made once for the rows (ok: with S.grid) and the drawn area */
+NI void wm_make(void) {
+    const float *const W = S.R[3];
+    for (int i = 0; i < 4; i++) {
+        const float *const A = S.R[i >> 1], e = WM.win[i] = S.nw[i];
+        WM.n[i] = len3(A[0] - e * W[0], A[1] - e * W[1], A[2] - e * W[2]) * 1.001f;
+    }
+    WM.w = len3(W[0], W[1], W[2]) * 1.001f; WM.P = 0.0f; WM.ok = 1;
+    for (int i = 0; i < 4; i++) if (!(fabsf(WM.win[i] - GSC) < GSW - 1.0f)) WM.w = 1.0e30f;   /* a drawn area not inside the clipper's window: never whole */
+    if ((S.fam & 7) != DC_STRIP_NC) return;
+    const float ww = dot3(W[0], W[1], W[2], W[0], W[1], W[2]), iw = ww > 0.0f ? 1.0f / ww : 0.0f;
+    float P = 0.0f;
+    for (const float *A = S.R[0]; A != S.R[2]; A += 4) {
+        const float dt = dot3(A[0], A[1], A[2], W[0], W[1], W[2]) * iw, x = A[0] - dt * W[0], y = A[1] - dt * W[1], z = A[2] - dt * W[2], l = dot3(x, y, z, x, y, z);
+        if (l > P) P = l;
+    }
+    WM.P = root(P) * 0.999f;
+}
+/* 1: tests() would be 1 for every batch, asked of the whole mesh's sphere without planes and range: inside the drawn area (so inside the clipper's window), between the near plane, the far
+ * limit and the depth range known, none small.  (The edges' rounding decides only whether a batch just outside is drawn) */
+NI uint32_t whole(const dc_nm1_t *const h) {
+    const u32a *const N = (const u32a *)S.nw, *const O = (const u32a *)WM.win;
+    if (__builtin_expect((uint32_t)(WM.ok == 0) | (N[0] ^ O[0]) | (N[1] ^ O[1]) | (N[2] ^ O[2]) | (N[3] ^ O[3]), 0)) wm_make();
+    const dc_nm1_all_t *const m = dc_nm1_all(h);
+    const float *const g = h->grid, *const W = S.R[3], s = g[3], r = 2.0f * (float)m->r2 * s;
+    const float x = g[0] + (float)m->q[0] * s, y = g[1] + (float)m->q[1] * s, z = g[2] + (float)m->q[2] * s;
+    const float w = dot3(W[0], W[1], W[2], x, y, z) + W[3], d = r * WM.w + ((fabsf(W[0] * x) + fabsf(W[1] * y)) + (fabsf(W[2] * z) + fabsf(W[3]))) * SLACK;
+    const float b = w - d, f = w + d;                             /* range's limits, without its divisions: b beyond S.lo, TA_FAR_W and 1 / qhi, f below S.hi and 1 / qlo */
+    if (!(b > S.lo) || !(b > TA_FAR_W) || !(b * S.qhi > 1.0f) || !(f < S.hi) || !(f * S.qlo < 1.0f)) return 0;
+    for (int i = 0; i < 2; i++) {
+        const float *const A = S.R[i], *const e = WM.win + 2 * i, *const n = WM.n + 2 * i, v = dot3(A[0], A[1], A[2], x, y, z) + A[3];
+        if (!(v - e[0] * w > r * n[0]) || !(e[1] * w - v > r * n[1])) return 0;
+    }
+    return (S.fam & 7) != DC_STRIP_NC || (float)m->rsmin * s * WM.P > SD_SMALL_PX * f;
 }
 /* The entries of a batch across the near plane or the clipper's window: a strip triangle inside both goes on with its strip, any other is
  * cut as the program's clipper cuts it (dc_vu1_native.c c_near_isect, c_xy_isect) and drawn as a strip of its own: first at w = S.lo, uv and
@@ -940,13 +976,16 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
     plain_t L = { .fr = fr };
     const float *const grid = h->grid;
     const u32a *const R = (const u32a *)S.nw, *const Q = (const u32a *)S.win;
-    if ((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != 1) | (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3])) planes(grid, S.nw);
-    range();
+    const uint32_t in = whole(h);
+    if (!in) {
+        if ((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != 1) | (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3])) planes(grid, S.nw);
+        range();
+    }
     const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const t0 = t, *const te = t + h->nb;
     const uint32_t *p = *pp, *lc = NULL;
     dc_vu1n_fb_k.own = 1;                                         /* mine(1), no batch open */
     do {
-        const uint32_t ns = t->ns, n = ns >> 26, o = tests(t), z = t->z;
+        const uint32_t ns = t->ns, n = ns >> 26, o = in ? 1 : tests(t), z = t->z;
         const uint32_t *const pos = p;
         uint32_t *const d = L.d, *const e = d + 8 * n;
         if ((o & 6) == 0 && o >> 3) { p += 5 * n; continue; }     /* beyond an edge */
@@ -1021,10 +1060,18 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * 0x1p-15f, n = len3(w0, w1, w2) * 1.001f;
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
-    const float lo = S.lo, h0 = 0.999f / S.qlo, l0 = 1.001f / S.qhi, gb = K->gb * s;
-    float bm = 3.0e38f, fm = 0.0f;                                /* the nearest and the farthest w drawn */
-    const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const te = t + h->nb;
+    const float lo = S.lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
     uint32_t need = h->nv + 8 + TA_CHUNK, am = 255;               /* (a header, a clip rectangle and the strip before it; the chunk's rest) */
+    float bm = 3.0e38f, fm = 0.0f, zl[2];                         /* the nearest and the farthest w drawn */
+    const dc_nm1_all_t *const m = dc_nm1_all(h);
+    uint32_t wide = 0;                                            /* some depth beyond the range known (0.1 % before its ends) */
+    {                                                             /* the whole mesh first: most have no batch near the near plane or the window's edge */
+        const float c = ((w0 * (float)m->q[0] + w1 * (float)m->q[1]) + w2 * (float)m->q[2]) + wc, d = 2.0f * (float)m->r2 * n + e, b = c - d, f = c + d;
+        if (!nc && f < lo) return 1;                              /* behind: nothing to draw later either */
+        if ((uint32_t)(f < S.hi) & (uint32_t)(b > lo) & (uint32_t)(b > gb * (float)m->rmax) & (uint32_t)(f * qlo < 0.999f) & (uint32_t)(b * qhi > 1.001f)) { am = m->am; goto kept; }
+    }
+    am = 255;
+    const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const te = t + h->nb;
     do {
         const float r = (float)t->r, c = ((w0 * (float)t->q[0] + w1 * (float)t->q[1]) + w2 * (float)t->q[2]) + wc, d = r * n + e, b = c - d, f = c + d;
         const uint32_t z = (uint8_t)t->z;
@@ -1041,9 +1088,10 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
         }
         if (f > fm) fm = f;
     } while (++t < te);
-    float zl[2];
-    const uint32_t wide = (uint32_t)(!(fm < h0)) | (uint32_t)(!(bm > l0));
+    if (!(fm > 0.0f)) return 1;                                   /* every one behind */
+    wide = (uint32_t)(!(fm * qlo < 0.999f)) | (uint32_t)(!(bm * qhi > 1.001f));
     if (wide && !zends(zl, bm, fm)) { TP_NO(3); return 0; }
+kept:;
     dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
     if (!q) return 0;
     q->h = h; q->K = K; tkn += mk;
@@ -1076,7 +1124,7 @@ void dc_strip_go(const dc_tp_t *const q) {
     if (KDIFF(K)) {                                               /* as rows leaves them */
         for (int i = 0; i < 4; i++) { float *const r = S.R[i]; const float *const d = K->R + 4 * i; r[0] = d[0]; r[1] = d[1]; r[2] = d[2]; r[3] = d[3]; S.uv[i] = K->uv[i]; }
         S.fb = K->fb; S.k.fa = K->fa; S.k.x80 = 0x80000000u; S.lo = K->lo; S.hi = K->hi; S.gen = K->gen; S.fam = K->fam; S.gz = K->gz; S.gw = K->gw; S.cull = K->cull;
-        S.xu = S.xv = S.yu = S.yv = 0.0f; S.orth = 0; S.tgen = ~0u; S.grid = NULL;
+        S.xu = S.xv = S.yu = S.yv = 0.0f; S.orth = 0; S.tgen = ~0u; S.grid = NULL; WM.ok = 0;
     }
     const uint32_t *p = (const uint32_t *)(dc_nm1_batches(h) + h->nb);
     const uint32_t c = plain_go(h, 1 << 28, &p);                  /* (its room is kept free: gs_pvr_tp_new) */
