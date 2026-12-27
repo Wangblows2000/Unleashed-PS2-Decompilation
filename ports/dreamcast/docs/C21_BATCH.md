@@ -83,6 +83,7 @@ Delete this file when the batch is through.
 | fe7788ee1 | list_ready: a state's header in 12 code lines, not 16 (hw-sys3; read by a666) | small, estimate | game, console |
 | 2d977ee7d | late-stage, second part: a lent frame comes from the mixed frames during a disc read, overlay pages by 4 KiB parts (hw-late2; 51d058430, a02b3d253, d9cdd1619 read by a666, db2a82ffa by ac11) | late-stage; not measured | game, console. Watch 'read ahead ... not kept', l2_bad_r, 'OVL:' |
 | 6934fbb62 | bounding spheres of bound models stay resident (hw-sphere ce7d67669 + 1d0021d6a + 722df48f0, all or none; read by a666) | late-stage; 3-190 ms per avoided page-in (estimate) | game, console. 'GFX: model spheres: ... different N' has to be 0; 16 KB resident |
+| 608b102bc | materials VU1 already has are left out (hw-const; read by af4b) | 0.05-0.1 (estimate) | game, console. Unproven: nobody writes a material between draw and kick; red if a stats run prints 'VU1-GUARD material' or 'written to between draw and kick' |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
