@@ -1097,6 +1097,7 @@ uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
  * whose result is v0. Same loads / stores in the same order (the translation's 64-bit p & 0x0FFFFFFF as a mask).
  * g75 W10 DR: 0.26 ms/frame. */
 uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t);
+__attribute__((weak)) uint32_t dc_gp_at;
 uint32_t __wrap_func_00537B60(uint32_t a0, uint32_t a1) {
     while (a1 & 15) { S32(a1) = 0; a1 += 4; }
     const uint32_t c = a0 + ((uint32_t)S16(a0 + 4) << 6), t0f = S32(a0 + 0x10), t1 = S32(c + 0x30);
@@ -1109,6 +1110,7 @@ uint32_t __wrap_func_00537B60(uint32_t a0, uint32_t a1) {
     } else {
         S32(tg) = 0x30000000u | (n & 0xFFFF); S32(tg + 4) = t1; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = n | 0x51000000u;
         S32(v1 + 0x28) = 0;
+        if (dc_gp_at == tg) dc_gp_at = tg + 16;       /* GIF data: VU1's constants stay (dc_gspacket.c) */
     }
     S32(v1 + 4) = tg + 16;
     __builtin_prefetch((const void *)(uintptr_t)(tg + 32));   /* the tags are written in rows */
