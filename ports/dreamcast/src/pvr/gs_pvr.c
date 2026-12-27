@@ -198,12 +198,14 @@ static void warn_once(int id, const char *msg) {
 
 /* ---------------- GS state ---------------- */
 static struct {
-    uint64_t prim, prmode, tex0[2], tex1[2], clamp[2], xyoff[2], scissor[2], alpha[2], test[2], frame[2], zbuf[2];
-    uint64_t texa, fogcol, prmodecont, bitbltbuf, trxpos, trxreg, trxdir;      /* (64 bits each: gw_reg) */
+    /* By use, a cache line each: attributes and fog colour | a material's four | test, buffers, scissor. Context 2 (c[1]) is only a two-layer material's */
+    uint64_t prim, prmode, prmodecont, fogcol;                                 /* (64 bits each: gw_reg) */
+    struct { uint64_t tex0, tex1, clamp, alpha, test, zbuf, frame, scissor, xyoff; } c[2];
+    uint64_t texa, bitbltbuf, trxpos, trxreg, trxdir;
     float s, t, q;
     uint32_t u, v, r, g, b, a, fog;
     uint32_t disp_w, disp_h, last_fbp[2], disp_fbp;
-} gs = { .prmodecont = 1, .q = 1.0f };
+} gs __attribute__((aligned(32))) = { .prmodecont = 1, .q = 1.0f };
 
 /* ---------------- frame clock (resource retirement) ----------------
  * frame_no = index of the frame being built (1-based; incremented when a frame with an on-screen scene is
@@ -287,9 +289,9 @@ static fk_t fk;
 #define D_ALL 1u
 #define D_UPL (1u << 31)
 #define D_BIT(f) (1u << (offsetof(__typeof__(gs), f) / 8 + 1))
-#define D_TEX (D_UPL | D_BIT(tex0[0]) | D_BIT(tex0[1]))
-#define D_LOOK (D_BIT(prim) | D_BIT(prmode) | D_BIT(prmodecont) | D_BIT(tex1[0]) | D_BIT(tex1[1]) | D_BIT(clamp[0]) | D_BIT(clamp[1]) | D_BIT(alpha[0]) | D_BIT(alpha[1]) | D_BIT(test[0]) | D_BIT(test[1]))   /* what state_key compares, besides the texture */
-#define D_GEO (D_ALL | D_BIT(frame[0]) | D_BIT(frame[1]) | D_BIT(zbuf[0]) | D_BIT(zbuf[1]) | D_BIT(scissor[0]) | D_BIT(scissor[1]) | D_BIT(xyoff[0]) | D_BIT(xyoff[1]))
+#define D_TEX (D_UPL | D_BIT(c[0].tex0) | D_BIT(c[1].tex0))
+#define D_LOOK (D_BIT(prim) | D_BIT(prmode) | D_BIT(prmodecont) | D_BIT(c[0].tex1) | D_BIT(c[1].tex1) | D_BIT(c[0].clamp) | D_BIT(c[1].clamp) | D_BIT(c[0].alpha) | D_BIT(c[1].alpha) | D_BIT(c[0].test) | D_BIT(c[1].test))   /* what state_key compares, besides the texture */
+#define D_GEO (D_ALL | D_BIT(c[0].frame) | D_BIT(c[1].frame) | D_BIT(c[0].zbuf) | D_BIT(c[1].zbuf) | D_BIT(c[0].scissor) | D_BIT(c[1].scissor) | D_BIT(c[0].xyoff) | D_BIT(c[1].xyoff))
 static uint32_t dirty PVR_HOT = D_ALL;
 static int pt_lock;                 /* a vertex below cur.avmin: the state stays PT until a draw register changes */
 static uint32_t serial_ctr = 1;
@@ -2525,11 +2527,11 @@ static __attribute__((noinline)) void state_off(void) { cur.ok = 0; cur_new(); }
 static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *const V, const int gk, const int si, const unsigned tex_lv, kst_t *const e, const uint32_t *const K) {
     const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode);
     const int c = cur.ctx, tme = (pa >> 4) & 1, fge = (pa >> 5) & 1, abe = (pa >> 6) & 1, fst = (pa >> 8) & 1;
-    const uint64_t fr = gs.frame[c], t0 = gs.tex0[c];
-    const uint32_t te = (uint32_t)gs.test[c], al = (uint32_t)gs.alpha[c], ah = (uint32_t)(gs.alpha[c] >> 32), cl = (uint32_t)gs.clamp[c], bil = (uint32_t)gs.tex1[c] & 0x20;
+    const uint64_t fr = gs.c[c].frame, t0 = gs.c[c].tex0;
+    const uint32_t te = (uint32_t)gs.c[c].test, al = (uint32_t)gs.c[c].alpha, ah = (uint32_t)(gs.c[c].alpha >> 32), cl = (uint32_t)gs.c[c].clamp, bil = (uint32_t)gs.c[c].tex1 & 0x20;
     const unsigned atst = (te >> 1) & 7, ate = te & 1, ztst = (te >> 17) & 3, zte = (te >> 16) & 1, tfx = (t0 >> 35) & 3, tcc = (t0 >> 34) & 1;
     const int rgb_masked = ((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF;
-    const uint32_t zmsk = (uint32_t)(gs.zbuf[c] >> 32) & 1;
+    const uint32_t zmsk = (uint32_t)(gs.c[c].zbuf >> 32) & 1;
     hdr_in_t H; int tex_alpha = 0;
     cur_new();
     DC_STAT(const unsigned o0 = S.pt_op, k0 = S.pt_keep);
@@ -2579,13 +2581,13 @@ static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *c
     else if (ate && atst >= 2 && atst <= 4) warn_once(17, "alpha test LESS/LEQUAL/EQUAL ignored");
     if (rgb_masked) { list = TA_TR; src = PVR_BLEND_ZERO; dst = PVR_BLEND_ONE; }
     else if (abe) {
-        const uint32_t b = blend_of(blend_sel(gs.alpha[c], fr));
+        const uint32_t b = blend_of(blend_sel(gs.c[c].alpha, fr));
         src = b & 7; dst = b >> 3 & 7; fix = b >> 6 & 1;
         list = TA_TR;
         if (src == PVR_BLEND_ONE && dst == PVR_BLEND_ZERO) {
             /* FIX 0x80 is a two-layer material's first layer.  If the second one (context 2, its registers are written before both) blends by Ad: in its
              * place in the translucent list and with its own alpha, which stays in the tile buffer, whatever was drawn there before */
-            if ((al >> 4 & 3) != 2 || c || gs.prmodecont || ((uint32_t)gs.alpha[1] >> 4 & 3) != 1) list = pt ? TA_PT : TA_OP;
+            if ((al >> 4 & 3) != 2 || c || gs.prmodecont || ((uint32_t)gs.c[1].alpha >> 4 & 3) != 1) list = pt ? TA_PT : TA_OP;
         }
     }
     else if (pt) list = TA_PT;
@@ -2671,14 +2673,14 @@ static inline __attribute__((always_inline)) uint32_t ord_bits(tgt_t *const T) {
 static __attribute__((noinline)) void state_key(tgt_t *const T, const view_t *const V, const uint32_t tex_lv) {
     const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode);
     const int c = cur.ctx, fge = (pa >> 5) & 1, abe = (pa >> 6) & 1, fst = (pa >> 8) & 1;
-    const uint64_t fr = gs.frame[c], t0 = gs.tex0[c];
-    const uint32_t te = (uint32_t)gs.test[c], ztst = (te >> 17) & 3, zte = (te >> 16) & 1, zmsk = (uint32_t)(gs.zbuf[c] >> 32) & 1;
+    const uint64_t fr = gs.c[c].frame, t0 = gs.c[c].tex0;
+    const uint32_t te = (uint32_t)gs.c[c].test, ztst = (te >> 17) & 3, zte = (te >> 16) & 1, zmsk = (uint32_t)(gs.c[c].zbuf >> 32) & 1;
     const int rgb_masked = ((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF;
     uint32_t K[4];
     uint32_t k = 8 | (uint32_t)(V->alpha != 0) << 2 | tex_lv, a0 = 0, a1 = 0;
-    const uint32_t ah = (uint32_t)(gs.alpha[c] >> 32), ord = (uint32_t)(!(zte && ztst >= 2)) | zmsk;
-    k |= (((uint32_t)gs.clamp[c] & 15) | ((uint32_t)gs.tex1[c] & 0x20) | (uint32_t)(t0 >> 32 & 0x1C) << 4) << 7 | ((pa & 0x7F8) | (uint32_t)(gs.prmodecont != 0)) << 18;
-    if (abe) { k |= ((uint32_t)gs.alpha[1] & 0x30) << 12; a0 = (uint32_t)gs.alpha[c]; a1 = ah; }
+    const uint32_t ah = (uint32_t)(gs.c[c].alpha >> 32), ord = (uint32_t)(!(zte && ztst >= 2)) | zmsk;
+    k |= (((uint32_t)gs.c[c].clamp & 15) | ((uint32_t)gs.c[c].tex1 & 0x20) | (uint32_t)(t0 >> 32 & 0x1C) << 4) << 7 | ((pa & 0x7F8) | (uint32_t)(gs.prmodecont != 0)) << 18;
+    if (abe) { k |= ((uint32_t)gs.c[1].alpha & 0x30) << 12; a0 = (uint32_t)gs.c[c].alpha; a1 = ah; }
     if (ord) k |= ord_bits(T);
     const uint32_t t2 = (te & 0x7FFFF) | (uint32_t)rgb_masked << 19 | zmsk << 20 | (uint32_t)(((uint32_t)fr >> 24 & 0x3F) == 1) << 21 | (uint32_t)(cur.clip_en != 0) << 22;
     kst_t *const e = &kt[((k ^ t2 << 3 ^ a0 << 11 ^ a1) * 0x9E3779B1u) >> (32 - KT_LG)];
@@ -2704,8 +2706,8 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
     const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode);
     /* with PRMODECONT 0 the attributes are PRMODE's, CTXT among them: a two-layer material's second layer (NN 0x800) has registers of its own */
     const int c = cur.ctx = (pa >> 9) & 1, tme = (pa >> 4) & 1;
-    const uint64_t fr = gs.frame[c], zb = gs.zbuf[c], t0 = gs.tex0[c];
-    const uint32_t te = (uint32_t)gs.test[c];
+    const uint64_t fr = gs.c[c].frame, zb = gs.c[c].zbuf, t0 = gs.c[c].tex0;
+    const uint32_t te = (uint32_t)gs.c[c].test;
     geo.chg |= ch & D_GEO;
     cur.ok = 1; cur.late = 0;
     unsigned atst = (te >> 1) & 7, ate = te & 1, ztst = (te >> 17) & 3, zte = (te >> 16) & 1;
@@ -2714,7 +2716,7 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
         state_off(); return;
     }
     if (__builtin_expect(!geo.ok | (geo.chg != 0) | (c ^ geo.c), 0)) {
-        if ((!geo.ok || (geo.fr ^ fr) | (geo.zb ^ zb) | (geo.sc ^ gs.scissor[c]) | (geo.xy ^ gs.xyoff[c])) && !geo_build(fr, zb, gs.scissor[c], gs.xyoff[c])) { state_off(); return; }
+        if ((!geo.ok || (geo.fr ^ fr) | (geo.zb ^ zb) | (geo.sc ^ gs.c[c].scissor) | (geo.xy ^ gs.c[c].xyoff)) && !geo_build(fr, zb, gs.c[c].scissor, gs.c[c].xyoff)) { state_off(); return; }
         geo.chg = 0; geo.c = c;
     }
     const int ti = cur.tgt;
@@ -2753,11 +2755,11 @@ static void build_state(void) {
     dirty = 0; cur.serial = ++serial_ctr;
     if (e && !(ch & ~(D_TEX | D_LOOK))) {
         const int c = cur.ctx;
-        const uint64_t t0 = gs.tex0[c];
+        const uint64_t t0 = gs.c[c].tex0;
         if (ch & D_LOOK) {   /* the same context, textured; neither test NEVER; colour is written (else ZTE decides whether anything is) */
-            const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode), te = (uint32_t)gs.test[c];
+            const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode), te = (uint32_t)gs.c[c].test;
             if (__builtin_expect((((pa >> 4) & 0x21) != (1u | (uint32_t)c << 5)) | ((te & 15) == 1) | ((te & 0x70000) == 0x10000)
-                                 | (((uint32_t)(gs.frame[c] >> 32) & 0xFFFFFF) == 0xFFFFFF), 0)) goto full;
+                                 | (((uint32_t)(gs.c[c].frame >> 32) & 0xFFFFFF) == 0xFFFFFF), 0)) goto full;
         }
         if (__builtin_expect(!tgr_chg && ((uint32_t)t0 & 0x3FFF) - tgr_lo >= tgr_hi - tgr_lo, 1)) {   /* (plain) */
             tgt_t *const T = &tg[cur.tgt];
@@ -2807,7 +2809,7 @@ static void conv_vertex(pv_t *o, uint32_t X, uint32_t Y, uint32_t Z, uint32_t F)
         float z = zc.ok ? (zd - zc.a) * zc.inv_b : 1e-6f + zd * fk.zscale;
         o->z = z > ZMIN ? z : ZMIN;
     }
-    if (cur.textured && cur.decal) { r = g = b = 255; if (((gs.tex0[cur.ctx] >> 34) & 1)) a = 255; }
+    if (cur.textured && cur.decal) { r = g = b = 255; if (((gs.c[cur.ctx].tex0 >> 34) & 1)) a = 255; }
     o->argb = (a << 24) | (r << 16) | (g << 8) | b;
     o->oargb = cur.fge ? ((255u - (F & 255)) << 24) : 0;
 }
@@ -2900,7 +2902,7 @@ static void emit_sprite(const pv_t *a, const pv_t *b) {
     /* a clear that writes Z (ZTST ALWAYS) as the first draw after a flush: the masks carried over hide nothing any more;
      * without them it goes to the OP list, a clear as any other (no background copy, later opaque geometry shows) */
     const int c = cur.ctx;
-    if (clear && cur.promoted == 2 && T->open < 0 && (gs.test[c] >> 16 & 7) == 3 && !(gs.zbuf[c] >> 32 & 1)) {
+    if (clear && cur.promoted == 2 && T->open < 0 && (gs.c[c].test >> 16 & 7) == 3 && !(gs.c[c].zbuf >> 32 & 1)) {
         if (T->latest >= 0) ta_zdrop(*tgt_bufp(T, T->latest));
         DC_STAT(S.promoted--); dirty = 1; build_state();
     }
@@ -3019,7 +3021,7 @@ static __attribute__((noinline)) void gs_prim(uint32_t v) {
     gs.prim = v;
     dirty |= D_BIT(prim); pt_lock = 0;  /* SETR */
 }
-static void gs_write(unsigned reg, uint64_t v) {
+static void gs_write(unsigned reg, uint64_t v) {   /* from gs_write_ad only: the registers that are one word of gs are stored there (gw_reg) */
     int c;
     switch (reg) {
     case 0x00: gs_prim(v); break;
@@ -3031,21 +3033,11 @@ static void gs_write(unsigned reg, uint64_t v) {
     case 0x05: vertex_kick(v & 0xFFFF, (v >> 16) & 0xFFFF, v >> 32, gs.fog, 1); break;
     case 0x0C: gs.fog = v >> 56; vertex_kick(v & 0xFFFF, (v >> 16) & 0xFFFF, (v >> 32) & 0xFFFFFF, gs.fog, 0); break;
     case 0x0D: vertex_kick(v & 0xFFFF, (v >> 16) & 0xFFFF, v >> 32, gs.fog, 0); break;
-    case 0x06: case 0x07: SETR(gs.tex0[reg - 6], v); break;
-    case 0x08: case 0x09: SETR(gs.clamp[reg - 8], v); break;
     case 0x0A: gs.fog = v >> 56; break;
-    case 0x14: case 0x15: SETR(gs.tex1[reg - 0x14], v); break;
-    case 0x16: case 0x17: { c = reg - 0x16; uint64_t m = (0x3Full << 20) | (~0ull << 37); SETR(gs.tex0[c], (gs.tex0[c] & ~m) | (v & m)); } break;
-    case 0x18: case 0x19: SETR(gs.xyoff[reg - 0x18], v); break;
+    case 0x16: case 0x17: { c = reg - 0x16; uint64_t m = (0x3Full << 20) | (~0ull << 37); SETR(gs.c[c].tex0, (gs.c[c].tex0 & ~m) | (v & m)); } break;
     case 0x1A: SETR(gs.prmodecont, v & 1); break;
     case 0x1B: SETR(gs.prmode, v & 0x7FF); break;
-    case 0x3B: gs.texa = v; break;
     case 0x3D: gs.fogcol = v; ta_fogcol = 0xFF000000u | (uint32_t)(v & 0xFFFFFF); break;   /* (the register: when the render starts) */
-    case 0x40: case 0x41: SETR(gs.scissor[reg - 0x40], v); break;
-    case 0x42: case 0x43: SETR(gs.alpha[reg - 0x42], v); break;
-    case 0x47: case 0x48: SETR(gs.test[reg - 0x47], v); break;
-    case 0x4C: case 0x4D: SETR(gs.frame[reg - 0x4C], v); break;
-    case 0x4E: case 0x4F: SETR(gs.zbuf[reg - 0x4E], v); break;
     case 0x50: rl_sync(); gs.bitbltbuf = v; break;
     case 0x51: rl_sync(); gs.trxpos = v; break;
     case 0x52: rl_sync(); gs.trxreg = v; break;
@@ -3067,9 +3059,9 @@ static void gs_write(unsigned reg, uint64_t v) {
 #define GWP(r, f) [r] = (offsetof(__typeof__(gs), f) / 8 + 1) | GW_PLAIN
 #define GWC(r, f) [r] = (offsetof(__typeof__(gs), f) / 8 + 1) | GW_CALL
 static const uint8_t gw_reg[256] = {
-    GW(0x06, tex0[0]), GW(0x07, tex0[1]), GW(0x08, clamp[0]), GW(0x09, clamp[1]), GW(0x14, tex1[0]), GW(0x15, tex1[1]),
-    GW(0x18, xyoff[0]), GW(0x19, xyoff[1]), GW(0x40, scissor[0]), GW(0x41, scissor[1]), GW(0x42, alpha[0]), GW(0x43, alpha[1]),
-    GW(0x47, test[0]), GW(0x48, test[1]), GW(0x4C, frame[0]), GW(0x4D, frame[1]), GW(0x4E, zbuf[0]), GW(0x4F, zbuf[1]),
+    GW(0x06, c[0].tex0), GW(0x07, c[1].tex0), GW(0x08, c[0].clamp), GW(0x09, c[1].clamp), GW(0x14, c[0].tex1), GW(0x15, c[1].tex1),
+    GW(0x18, c[0].xyoff), GW(0x19, c[1].xyoff), GW(0x40, c[0].scissor), GW(0x41, c[1].scissor), GW(0x42, c[0].alpha), GW(0x43, c[1].alpha),
+    GW(0x47, c[0].test), GW(0x48, c[1].test), GW(0x4C, c[0].frame), GW(0x4D, c[1].frame), GW(0x4E, c[0].zbuf), GW(0x4F, c[1].zbuf),
     GWP(0x3B, texa), GWC(0x1A, prmodecont), GWC(0x1B, prmode), GWC(0x3D, fogcol),
     [0x0B] = GW_NOP, [0x0E] = GW_NOP, [0x0F] = GW_NOP, [0x10 ... 0x13] = GW_NOP, [0x1C ... 0x3A] = GW_NOP, [0x3C] = GW_NOP,
     [0x3E ... 0x3F] = GW_NOP, [0x44 ... 0x46] = GW_NOP, [0x49 ... 0x4B] = GW_NOP, [0x55 ... 0xFF] = GW_NOP,
@@ -3246,7 +3238,7 @@ static uint32_t fix_a(uint32_t a) {   /* vertex alpha with FIX / forced-opaque /
     uint32_t ca = c8lut[a & 255];
     if (cur.use_fix) ca = c8lut[cur.fixalpha & 255];
     if (cur.force_a) ca = 255;
-    if (cur.textured && cur.decal && ((gs.tex0[cur.ctx] >> 34) & 1)) ca = 255;
+    if (cur.textured && cur.decal && ((gs.c[cur.ctx].tex0 >> 34) & 1)) ca = 255;
     return ca;
 }
 static uint8_t alut_k[256]; static int alut_kv = -1;   /* constant alpha table for the override cases of fix_a */
@@ -3640,7 +3632,7 @@ int gs_pvr_vu_state(const uint32_t *tag) {
     if (!cur.ok) { VSC(r_off); vu_off_hist(tag[0] & 0x7FFF); return -1; }
     return 1 + (ds != 0);
 }
-int gs_pvr_vu_depth(void) { return dc_vu1_ta_depth2(gs.test, gs.zbuf); }    /* dc_vu1_ta.h */
+int gs_pvr_vu_depth(void) { const uint64_t te[2] = { gs.c[0].test, gs.c[1].test }, zb[2] = { gs.c[0].zbuf, gs.c[1].zbuf }; return dc_vu1_ta_depth2(te, zb); }    /* dc_vu1_ta.h */
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     int l = cur.list;
 #ifdef GS_PVR_PROFILE
