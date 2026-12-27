@@ -21,6 +21,8 @@
 #include "stringpool.h"
 #include "output.h"
 #include "memmodel.h"
+#include "insn-config.h"
+#include "recog.h"
 #include "emit-rtl.h"
 #include "diagnostic-core.h"
 #include <map>
@@ -119,6 +121,41 @@ struct blkpack : rtl_opt_pass {
     blkpack() : rtl_opt_pass(pd, g) {}
     unsigned execute(function *) final override { return pack(); }
 };
+/* Short constants without a literal pool word: `mov.w lit,rN` (2 bytes + a 2 byte word, a data-cache line of its own beside the code) becomes
+ * mov #k,rN + one of add rN,rN / shll2 / shll8 / shll16 / extu.b / extu.w (4 bytes; none of them touches T). Before sched2, which
+ * then places the two; same register, same value. */
+static bool two_step(HOST_WIDE_INT v, HOST_WIDE_INT &k, int &op) {   /* op: shift count, or -1 extu.b, -2 extu.w */
+    static const int sh[] = {1, 2, 8, 16};
+    if (v >= -128 && v <= 127) return false;                         /* one mov */
+    for (int n : sh) { k = v >> n; if (k >= -128 && k <= 127 && k * (HOST_WIDE_INT_1 << n) == v) { op = n; return true; } }
+    if (v >= 128 && v <= 255) { k = v - 256; op = -1; return true; }
+    if (v >= 0xFF80 && v <= 0xFFFF) { k = v - 65536; op = -2; return true; }
+    return false;
+}
+static unsigned short_constants() {
+    basic_block b; rtx_insn *i, *nx;
+    FOR_EACH_BB_FN(b, cfun) FOR_BB_INSNS_SAFE(b, i, nx) {
+        if (!NONJUMP_INSN_P(i) || RTX_FRAME_RELATED_P(i)) continue;
+        rtx s = PATTERN(i);
+        if (GET_CODE(s) != SET || !REG_P(SET_DEST(s)) || !CONST_INT_P(SET_SRC(s)) || REGNO(SET_DEST(s)) > 14) continue;
+        machine_mode m = GET_MODE(SET_DEST(s)); HOST_WIDE_INT k; int op;
+        if ((m != SImode && m != HImode) || !two_step(INTVAL(SET_SRC(s)), k, op)) continue;
+        rtx r = gen_rtx_REG(SImode, REGNO(SET_DEST(s)));
+        rtx x = op > 0 ? gen_rtx_ASHIFT(SImode, r, GEN_INT(op)) : gen_rtx_ZERO_EXTEND(SImode, gen_rtx_REG(op == -1 ? QImode : HImode, REGNO(r)));
+        start_sequence();
+        rtx_insn *a = emit_insn(gen_rtx_SET(r, GEN_INT(k))), *c = emit_insn(gen_rtx_SET(copy_rtx(r), x));
+        bool ok = recog_memoized(a) >= 0 && recog_memoized(c) >= 0;
+        rtx_insn *q = get_insns(); end_sequence();
+        if (!ok) continue;
+        emit_insn_before_setloc(q, i, INSN_LOCATION(i)); delete_insn(i);
+    }
+    return 0;
+}
+static const pass_data pds = {RTL_PASS, "shortconst", OPTGROUP_NONE, TV_NONE, 0, 0, 0, 0, TODO_df_finish};
+struct shortconst : rtl_opt_pass {
+    shortconst() : rtl_opt_pass(pds, g) {}
+    unsigned execute(function *) final override { return short_constants(); }
+};
 int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
     if (!plugin_default_version_check(ver, &gcc_version)) return 1;
     for (int i = 0; i < info->argc; i++) {
@@ -134,6 +171,8 @@ int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
     }
     register_pass_info rp; rp.pass = new blkpack; rp.reference_pass_name = "sched2"; rp.ref_pass_instance_number = 1; rp.pos_op = PASS_POS_INSERT_AFTER;
     register_callback(info->base_name, PLUGIN_PASS_MANAGER_SETUP, NULL, &rp);
+    register_pass_info rs; rs.pass = new shortconst; rs.reference_pass_name = "sched2"; rs.ref_pass_instance_number = 1; rs.pos_op = PASS_POS_INSERT_BEFORE;
+    register_callback(info->base_name, PLUGIN_PASS_MANAGER_SETUP, NULL, &rs);
     if (!targetm.asm_out.unwind_emit) {   /* unused on SH; needed for the block addresses only */
         targetm.asm_out.unwind_emit = note;
         register_callback(info->base_name, PLUGIN_ALL_PASSES_END, done, NULL);

@@ -1847,5 +1847,23 @@ check('word_copies: a label between load and store', not wc35(LD35, 'L1:;', ST35
 check('word_copies: float result', not mips2c.word_copies([LD35, ST35, 'return RET;'], 'f0'))
 check('word_copies: call argument', not wc35(LD35.replace('f0', 'f12'), ST35.replace('f0', 'f12'), 'r_v0 = func_X(ARGS);')[0])
 
+# 36. two_step (tools/gccplugin/blkpack.cc): every constant it splits comes out as it was, and it takes the ones a word would be loaded for
+d36 = tempfile.mkdtemp(); f36 = re.search(r'^static bool two_step.*?^}\n', open(os.path.join(PORT, 'tools', 'gccplugin', 'blkpack.cc')).read(), re.M | re.S).group(0)
+open(os.path.join(d36, 't.cpp'), 'w').write('#include <cstdio>\n#include <cstdint>\n#define HOST_WIDE_INT long long\n#define HOST_WIDE_INT_1 1LL\n' + f36 + """
+int main() {
+    int n = 0, bad = 0;
+    for (long long v = -0x900000; v <= 0x900000; v++) {
+        long long k; int op;
+        if (!two_step(v, k, op)) continue;
+        const uint32_t m = (uint32_t)k, r = op > 0 ? m << op : op == -1 ? m & 255 : m & 65535;
+        n++; bad += k < -128 || k > 127 || r != (uint32_t)v;
+    }
+    printf("%d %d", n, bad);
+}
+""")
+r36 = subprocess.run(f'g++ -O2 -o {d36}/t {d36}/t.cpp && {d36}/t', shell=True, capture_output=True, text=True)
+check('blkpack two_step: 955 constants, none wrong', r36.stdout == '955 0', r36.stdout + r36.stderr[-300:])
+shutil.rmtree(d36, ignore_errors=True)
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
