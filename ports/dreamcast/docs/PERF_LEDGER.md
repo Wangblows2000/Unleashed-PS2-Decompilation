@@ -1279,6 +1279,8 @@ Next: block logs of all stages (functions per 100 ms), kept with their ELF in MA
 - Result pass after the solver 0x5B71C8 (`hk_export_005B71C8.cpp`): the model gives the original 0.17 / 0.09 ms, about half should go.
 Tests: th-hkcontact, th-hkagents, th-hkdepth, th-hkexport: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.
 
+## hw-inittag (2026-12-27): program starts and masks in the tags. NOT run in the game, ms NOT measured
+- Count in RAM dumps of Dragon Road (c20 disc): about 136 program starts and 26 masks an update, each a packet of one quadword: a cache line written, a tag, both read again. Now a code in the mesh's own tag, or a tag alone. Estimate -0.08 to -0.12 ms at Dragon Road.
 ## hw-solver (2026-12-25): MOPP tree walks rewritten. ms NOT measured yet
 Box walk 0x630FE0 and ray walk 0x62F5E0 (`src/game/asm_c/mopp_*.cpp`): the model gave the literal versions 0.48 / 0.53 ms at PTR, 0.23 / 0.35 at EUC, 0.09 / 0.36 at SEA. Expected: a third to a half of that gone.
 Box bounds 0x594AF0, box-box set-up 0x5F4700, island walk 0x6372C0 (`hk_boxaabb_*`, `hk_boxbox_*`, `hk_island_*`): the model gave the originals 0.42 / 0.25 ms at PTR / EUC; expected 0.25 / 0.15 less (the island walk ran an empty constructor over 256 points, 35 times an update). Not converted: box-box 0x605750 with 0x603330 (3,800 + 800 instructions, 0.22 / 0.15 ms).

@@ -10,7 +10,7 @@
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define G 0x008A4260u
 uint32_t __wrap_func_00538210(uint32_t), __wrap_func_00536B00(uint32_t), __wrap_func_00537220(uint32_t, uint32_t, uint32_t), __wrap_func_00537210(uint32_t), __wrap_func_000DF3A0(uint32_t),
-    __wrap_func_00528A10(uint32_t), __wrap_func_00527CE0(float, float, float), dc_gp_reg0(uint32_t), __wrap_func_005371F0(void), __wrap_func_005380D0(uint32_t), __wrap_func_00537960(uint32_t, uint32_t);
+    __wrap_func_00528A10(uint32_t), __wrap_func_00527CE0(float, float, float), dc_gp_reg0(uint32_t), __wrap_func_005371F0(void), __wrap_func_00523B80(void), __wrap_func_00523060(uint32_t), __wrap_func_005380D0(uint32_t), __wrap_func_00537960(uint32_t, uint32_t);
 uint32_t __real_func_00522E50(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t __real_func_00528A10(uint32_t a) { abort(); } uint32_t __real_func_0052CF60(uint32_t a) { abort(); }
 uint32_t __real_func_004E4930(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t __real_func_004E5E40(uint32_t a) { abort(); } uint32_t func_00222AB0(uint32_t a) { abort(); }
 uint32_t func_00537AE0(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t func_005184C0(uint32_t a, uint32_t b, uint32_t c) { abort(); } void *mips_resolve(uint32_t a) { abort(); }
@@ -86,7 +86,12 @@ int main(int argc, char **argv) {
                 W(d) = 0x8000 | m; W(d + 4) = (bad ? 2u : 3u) << 28; W(d + 8) = bad ? 0x6E : 0x412; W(d + 12) = 0;
                 for (uint32_t i = 0; i < m * (bad ? 2 : 3); i++) { W(d + 16 + 16 * i) = rnd(9); W(d + 20 + 16 * i) = rnd(3); W(d + 24 + 16 * i) = 0x47; W(d + 28 + 16 * i) = 0; }
                 extern uint32_t __wrap_func_00537B60(uint32_t, uint32_t); __wrap_func_00537B60(g, d + 16 + 16 * m * (bad ? 2 : 3)); break; }
-            default: if (rnd(2)) dc_gp_reg0(0x1A); else __wrap_func_005371F0(); break;
+            default: switch (rnd(4)) {
+                case 0: dc_gp_reg0(0x1A); break;
+                case 1: __wrap_func_005371F0(); break;
+                case 2: __wrap_func_00523B80(); break;
+                default: W(0x0089C934u) = 0x1C000u; W(s + 4) = s + 0x20; W(s + 0x20) = 0; W(s + 0x24) = 4; W(s + 0x28) = S + 0x4000; __wrap_func_00523060(s); break;   /* a mesh */
+                } break;
             }
         }
         const uint32_t e = W(c + 0x24);
@@ -94,7 +99,7 @@ int main(int argc, char **argv) {
         printf("run %u open %u kind %u\n", run, W(c + 0x44), W(c + 0x44) ? W(G + 0x10) & 0 : 0);
         memset(gk, 0, sizeof gk);
         for (uint32_t t = T; t < e; t += 16) {
-            const uint32_t q = W(t) & 0xFFFF, id = W(t) >> 28, a = W(t + 4), c0 = W(t + 8), c1 = W(t + 12);
+            const uint32_t q = W(t) & 0xFFFF, id = W(t) >> 28, a = W(t + 4), c0 = W(t + 8); uint32_t c1 = W(t + 12);
             nt++;
             if (c0 & 0x80FFFFFFu || !(0xB00C1u >> (c0 >> 24) & 1)) { printf("first code %08x\n", c0); return 1; }
             code0(c0);
@@ -104,7 +109,12 @@ int main(int argc, char **argv) {
             else if (id == 3 && !q && !c1 && c0) ;                    /* the waiting code alone */
             else if (id == 5) printf("call %08x\n", a);
             else if (c1 >> 24 == 0x51) { if ((c1 & 0xFFFF) != q) return 1; packet(a, q); }
-            else { printf("ref %u code %08x", q, c1); /* the mark "VU1 has these already": a start off 64 bytes (the game has none) is aligned by the first packet, not by a record, and until then the slow way marks nothing */
+            else {
+                   if (c1 >> 24 == 0x0B) {                               /* a program start or a mask, then the data: as the packet and a tag of the data */
+                       if (id != 3 || c1 & 0xFFFFFE) return 1;
+                       puts(c1 & 1 ? "ref 1 code 00000000 20000000 00000000 00000000 00000000" : "ref 1 code 00000000 03000000 02000200 14000000 00000000");
+                       nr++; if (!q) continue; c1 = 0; }
+                   printf("ref %u code %08x", q, c1); /* the mark "VU1 has these already": a start off 64 bytes (the game has none) is aligned by the first packet, not by a record, and until then the slow way marks nothing */
                    for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", un && i == 1 && W(a + 4) == 0x5A4D ? 0 : W(a + 4 * i)); puts(""); }
         }
         code0(W(c + 0x48));
