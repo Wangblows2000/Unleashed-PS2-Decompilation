@@ -55,14 +55,17 @@ static struct { uint32_t calls, str, hits, miss, stores, skip, inval, chk, mism,
 /* The addresses entries die by (bsearch table starts, scene map tree headers and returned nodes), each in the slot that
  * belongs to its entry, chained by 256-byte piece of memory (address bits 8-15). A free walks the chains of the pieces it
  * touches and compares the addresses themselves; one of more than IX_SPAN pieces goes through all slots. The slot of an
- * entry that was dropped otherwise stays until the entry is filled again or its memory is freed. */
+ * entry that was dropped otherwise stays until the entry is filled again or its memory is freed. A scene map's tree is shared
+ * by many entries (98 in one late Chun-nan image) and has one slot for all of them (ix_tree). */
 #define CSDM_PN 128u           /* scene key entries: 32 sets x 4 ways (a night update makes ~94 lookups; with 2 ways one
                                 * in three missed, 97,832 of 300,001) */
 #define CSDM_MN 64u            /* scene map entries: 32 sets x 2 ways */
-#define IX_PK(e, k) ((uint32_t)((e) - pk) * 3u + (k))                    /* k: 0 tree, 1 lower, 2 upper */
-#define IX_MM(e, k) (CSDM_PN * 3u + (uint32_t)((e) - mm) * 3u + (k))
-#define IX_CM(e)    ((CSDM_PN + CSDM_MN) * 3u + (uint32_t)((e) - cm))
-#define IX_S    ((CSDM_PN + CSDM_MN) * 3u + CSDM_N)
+#define IX_PK(e, k) ((uint32_t)((e) - pk) * 2u + (k))                    /* k: 0 lower, 1 upper */
+#define IX_MM(e, k) (CSDM_PN * 2u + (uint32_t)((e) - mm) * 2u + (k))
+#define IX_CM(e)    ((CSDM_PN + CSDM_MN) * 2u + (uint32_t)((e) - cm))
+#define IX_T0   ((CSDM_PN + CSDM_MN) * 2u + CSDM_N)
+#define IX_TN   16u            /* trees; a 17th takes the place of the one that came first, whose entries go */
+#define IX_S    (IX_T0 + IX_TN)
 #define IX_SH   8u
 #define IX_N    256u
 #define IX_SPAN 128u
@@ -80,6 +83,15 @@ static void ix_set(uint32_t s, uint32_t a) {
     if (!a) return;
     uint16_t *h = &ix_head[(a >> IX_SH) & (IX_N - 1u)];
     ix_at[s] = a; ix_next[s] = *h; *h = (uint16_t)(s + 1u);
+}
+static void tr_drop(uint32_t a);
+static void ix_tree(uint32_t a) {
+    static uint32_t turn;
+    for (uint32_t c = ix_head[(a >> IX_SH) & (IX_N - 1u)]; c; c = ix_next[c - 1u])
+        if (c > IX_T0 && ix_at[c - 1u] == a) return;
+    const uint32_t s = IX_T0 + turn++ % IX_TN, o = ix_at[s];
+    if (o) tr_drop(o);
+    ix_set(s, a);
 }
 
 extern int func_00288FC0();
@@ -221,10 +233,10 @@ static void mm_bound(uint32_t out, uint32_t tree, uint32_t key, int ub) {
         if (!e) e = &mm[set + (mm[set].valid && (!mm[set + 1].valid || mm[set + 1].use < mm[set].use))];
         e->tree = tree; e->cnt = cnt; e->has = 0; e->len = (uint8_t)len;
         memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
-        ix_set(IX_MM(e, 0), tree); ix_off(IX_MM(e, 1)); ix_off(IX_MM(e, 2));
+        ix_tree(tree); ix_off(IX_MM(e, 0)); ix_off(IX_MM(e, 1));
     }
     if (ub) e->ub = r; else e->lb = r;
-    ix_set(IX_MM(e, ub ? 2u : 1u), r);
+    ix_set(IX_MM(e, ub ? 1u : 0u), r);
     e->has |= bit; e->use = ++mm_clock;
 }
 void __wrap_func_00285930(uint32_t out, uint32_t tree, uint32_t key) { mm_bound(out, tree, key, 0); }
@@ -339,7 +351,7 @@ static uint32_t pk_look(uint32_t m, uint32_t key, uint32_t *ref) {
             e->tree = tree; e->cnt = cnt; e->lb = lb; e->ub = ub; e->use = ++pk_clock;
             memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
             e->nw = (uint8_t)(len >> 2); e->last = 0xFFFFFFFFu >> (24u - 8u * (len & 3u));
-            ix_set(IX_PK(e, 0), tree); ix_set(IX_PK(e, 1), lb); ix_set(IX_PK(e, 2), ub);
+            ix_tree(tree); ix_set(IX_PK(e, 0), lb); ix_set(IX_PK(e, 1), ub);
         }
     }
     if (lb == ub) { *ref = 0; return 1; }
@@ -405,12 +417,17 @@ void __wrap_func_002191E0(uint32_t t, uint32_t key, float p, float q, float r, f
     a[0] = 0x00850390u; a[1] = ref;
     func_000D1620((uint32_t)(uintptr_t)a, p, q, r, s);
 }
-/* the memory behind slot s is gone: its entry dies */
-static void ix_drop(uint32_t s) {
-    if (s < CSDM_PN * 3u) { pk_ent *e = &pk[s / 3u]; ps.inval += e->valid; e->valid = 0; return; }
-    s -= CSDM_PN * 3u;
-    if (s < CSDM_MN * 3u) { mm_ent *e = &mm[s / 3u]; ms.inval += e->valid; e->valid = 0; return; }
-    s -= CSDM_MN * 3u;
+static void tr_drop(uint32_t a) {   /* every entry of the tree a dies */
+    for (uint32_t i = 0; pk && i < CSDM_PN; i++) if (pk[i].valid && pk[i].tree == a) { pk[i].valid = 0; ps.inval++; }
+    for (uint32_t i = 0; mm && i < CSDM_MN; i++) if (mm[i].valid && mm[i].tree == a) { mm[i].valid = 0; ms.inval++; }
+}
+/* the memory at address a behind slot s is gone: its entry dies */
+static void ix_drop(uint32_t s, uint32_t a) {
+    if (s >= IX_T0) { tr_drop(a); return; }
+    if (s < CSDM_PN * 2u) { pk_ent *e = &pk[s / 2u]; ps.inval += e->valid; e->valid = 0; return; }
+    s -= CSDM_PN * 2u;
+    if (s < CSDM_MN * 2u) { mm_ent *e = &mm[s / 2u]; ms.inval += e->valid; e->valid = 0; return; }
+    s -= CSDM_MN * 2u;
     cs.inval += cm[s].valid; cm[s].valid = 0;
 }
 /* Heap memory [lo, hi) was freed (or laid out again): entries whose table starts inside it die; scene map entries
@@ -425,13 +442,13 @@ void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
     const uint32_t e = (hi - 1u) >> IX_SH;
     if (e - g >= IX_SPAN) {
         for (uint32_t s = 0; s < IX_S; s++)
-            if (ix_at[s] && ix_at[s] - lo < hi - lo) { ix_off(s); ix_drop(s); }
+            if (ix_at[s] && ix_at[s] - lo < hi - lo) { const uint32_t a = ix_at[s]; ix_off(s); ix_drop(s, a); }
         return;
     }
     for (; g <= e; g++)
         for (uint16_t *p = &ix_head[g & (IX_N - 1u)]; *p;) {
             const uint32_t s = *p - 1u;
-            if (ix_at[s] - lo < hi - lo) { *p = ix_next[s]; ix_at[s] = 0; ix_drop(s); }
+            if (ix_at[s] - lo < hi - lo) { const uint32_t a = ix_at[s]; *p = ix_next[s]; ix_at[s] = 0; ix_drop(s, a); }
             else p = &ix_next[s];
         }
 }

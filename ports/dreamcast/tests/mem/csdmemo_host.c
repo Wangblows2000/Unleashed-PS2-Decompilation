@@ -47,16 +47,17 @@ static int ix_in(uint32_t s, uint32_t a) {
     for (uint32_t c = ix_head[(a >> IX_SH) & (IX_N - 1u)]; c && n <= IX_S; c = ix_next[c - 1u], n++) if (c == s + 1u) return 1;
     return 0;
 }
+static int tr_in(uint32_t a) { int n = 0; for (uint32_t s = IX_T0; s < IX_S; s++) n += ix_at[s] == a && ix_in(s, a); return n == 1; }   /* one slot a tree */
 static long ix_inv(void) {
     long bad = 0;
     for (uint32_t i = 0; pk && i < CSDM_PN; i++)
-        if (pk[i].valid) bad += !ix_in(i * 3u, pk[i].tree) + !ix_in(i * 3u + 1u, pk[i].lb) + !ix_in(i * 3u + 2u, pk[i].ub);
+        if (pk[i].valid) bad += !tr_in(pk[i].tree) + !ix_in(i * 2u, pk[i].lb) + !ix_in(i * 2u + 1u, pk[i].ub);
     for (uint32_t i = 0; mm && i < CSDM_MN; i++) {
-        mm_ent *e = &mm[i]; const uint32_t s = (CSDM_PN + i) * 3u;
+        mm_ent *e = &mm[i]; const uint32_t s = (CSDM_PN + i) * 2u;
         if (!e->valid) continue;
-        bad += !ix_in(s, e->tree) + ((e->has & 1) && !ix_in(s + 1u, e->lb)) + ((e->has & 2) && !ix_in(s + 2u, e->ub));
+        bad += !tr_in(e->tree) + ((e->has & 1) && !ix_in(s, e->lb)) + ((e->has & 2) && !ix_in(s + 1u, e->ub));
     }
-    for (uint32_t i = 0; cm && i < CSDM_N; i++) bad += cm[i].valid && !ix_in((CSDM_PN + CSDM_MN) * 3u + i, cm[i].base);
+    for (uint32_t i = 0; cm && i < CSDM_N; i++) bad += cm[i].valid && !ix_in((CSDM_PN + CSDM_MN) * 2u + i, cm[i].base);
     if (bad) printf("FAIL chains: %ld memoised addresses not in their chain\n", bad);
     return bad;
 }
@@ -327,33 +328,40 @@ static void build(int t) {   /* table t in its block: sorted names (some duplica
 }
 /* the chains alone: random addresses set and taken out of random slots, random ranges freed (byte ends, 1 B to 60 KiB, now
  * and then everything): exactly the entries with an address inside die, exactly those slots are emptied */
-static uint8_t *ent_valid(uint32_t s) {
-    if (s < CSDM_PN * 3u) return &pk[s / 3u].valid;
-    s -= CSDM_PN * 3u;
-    return s < CSDM_MN * 3u ? &mm[s / 3u].valid : &cm[s - CSDM_MN * 3u].valid;
-}
+#define NTR (CSDM_PN + CSDM_MN)   /* entries with a tree */
+static uint32_t ent(uint32_t s) { return s < NTR * 2u ? s / 2u : s - NTR; }
+static uint8_t *ent_valid(uint32_t e) { return e < CSDM_PN ? &pk[e].valid : e < NTR ? &mm[e - CSDM_PN].valid : &cm[e - NTR].valid; }
 static int piece_test(void) {
-    static uint32_t ad[IX_S]; static uint8_t dead[IX_S]; long bad = 0, hits = 0, frees = 0;
+    static uint32_t ad[IX_T0], tr[NTR], T[IX_TN], tree[24]; static uint8_t v[NTR + CSDM_N]; long bad = 0, hits = 0, frees = 0, evict = 0; uint32_t turn = 0;
     pk = calloc(CSDM_PN, sizeof *pk); mm = calloc(CSDM_MN, sizeof *mm); cm = calloc(CSDM_N, sizeof *cm);
+    for (uint32_t i = 0; i < 24; i++) tree[i] = i < 12 ? 0x00B12300u + i * 0x50u : 0x00A00000u + (((uint32_t)rand() * 32768u + (uint32_t)rand()) & 0x3FFFCu);
     for (uint32_t t = 0; t < 400000; t++) {
-        const uint32_t s = (uint32_t)rand() % IX_S;
-        if (rand() % 8) { ix_set(s, ad[s] = 0x00A00000u + (((uint32_t)rand() * 32768u + (uint32_t)rand()) & 0x3FFFCu)); *ent_valid(s) = 1; }
+        const uint32_t s = (uint32_t)rand() % IX_T0;
+        if (rand() % 8) { ix_set(s, ad[s] = 0x00A00000u + (((uint32_t)rand() * 32768u + (uint32_t)rand()) & 0x3FFFCu)); *ent_valid(ent(s)) = v[ent(s)] = 1; }
         else { ix_off(s); ad[s] = 0; }
+        if (rand() % 3 == 0) {   /* an entry of one of 24 trees, 16 of them kept */
+            const uint32_t x = (uint32_t)rand() % NTR, a = tree[(uint32_t)rand() % (rand() % 16 ? 14 : 24)]; uint32_t k = 0;
+            while (k < IX_TN && T[k] != a) k++;
+            if (k == IX_TN) { k = turn++ % IX_TN; for (uint32_t i = 0; T[k] && i < NTR; i++) if (tr[i] == T[k]) evict += v[i], v[i] = 0; T[k] = a; }
+            if (x < CSDM_PN) pk[x].tree = a; else mm[x - CSDM_PN].tree = a;
+            *ent_valid(x) = v[x] = 1; tr[x] = a; ix_tree(a);
+        }
         if (rand() % 4) continue;
-        uint32_t n = 1u + ((uint32_t)rand() % (rand() & 1 ? 700u : 61440u)), lo = ad[(uint32_t)rand() % IX_S] - (uint32_t)rand() % (n + 600u), hi = lo + n;
+        uint32_t n = 1u + ((uint32_t)rand() % (rand() & 1 ? 700u : 61440u)), lo = (rand() % 8 ? ad[(uint32_t)rand() % IX_T0] : tree[(uint32_t)rand() % 24]) - (uint32_t)rand() % (n + 600u), hi = lo + n;
         if (lo > 0x01000000u) lo = 0x00A00000u, hi = lo + n;
         if (rand() % 1000 == 0) { lo = 0; hi = 0xFFFFFFFFu; }
-        for (uint32_t i = 0; i < IX_S; i++) dead[i] = *ent_valid(i) ? 0 : 2;
-        for (uint32_t i = 0; i < IX_S; i++) if (ad[i] && ad[i] >= lo && ad[i] < hi) { ad[i] = 0; hits++;
-            for (uint32_t k = 0; k < IX_S; k++) if (ent_valid(k) == ent_valid(i)) dead[k] = 2; }
+        for (uint32_t i = 0; i < IX_T0; i++) if (ad[i] && ad[i] >= lo && ad[i] < hi) { ad[i] = 0; hits++; v[ent(i)] = 0; }
+        for (uint32_t k = 0; k < IX_TN; k++) if (T[k] && T[k] >= lo && T[k] < hi) { hits++; for (uint32_t i = 0; i < NTR; i++) if (tr[i] == T[k]) v[i] = 0; T[k] = 0; }
         dc_csdmemo_freed(lo, hi); frees++;
-        for (uint32_t i = 0; i < IX_S; i++) bad += ix_at[i] != ad[i] || !*ent_valid(i) != (dead[i] == 2) || (ad[i] && !ix_in(i, ad[i]));
+        for (uint32_t i = 0; i < IX_T0; i++) bad += ix_at[i] != ad[i] || (ad[i] && !ix_in(i, ad[i]));
+        for (uint32_t k = 0; k < IX_TN; k++) bad += ix_at[IX_T0 + k] != T[k] || (T[k] && !tr_in(T[k]));
+        for (uint32_t i = 0; i < NTR + CSDM_N; i++) bad += *ent_valid(i) != v[i];
     }
     dc_csdmemo_freed(0, 0xFFFFFFFFu);
     for (uint32_t i = 0; i < IX_N; i++) bad += ix_head[i] != 0;
     free(pk); free(mm); free(cm); pk = 0; mm = 0; cm = 0;
     memset(&cs, 0, sizeof cs); memset(&ms, 0, sizeof ms); memset(&ps, 0, sizeof ps);
-    printf("csdmemo_host chains: %ld frees, %ld addresses inside, %ld wrong: %s\n", frees, hits, bad, bad ? "FAIL" : "PASS");
+    printf("csdmemo_host chains: %ld frees, %ld addresses inside, %ld entries of trees put out, %ld wrong: %s\n", frees, hits, evict, bad, bad ? "FAIL" : "PASS");
     return bad != 0;
 }
 int main(void) {
