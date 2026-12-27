@@ -219,6 +219,21 @@ NI void lk_key(void) {
     LK.on = !x && gs_pvr_frame_no && !((fu(S.yu) | fu(S.yv)) << 1);
     if (x) LK.base = NULL;
 }
+/* a lit mesh's part of the constants: one alpha for the mesh (the colour words are dc_skin_c's), the environment map's rows, the second layer's turn, light()'s kept results, the loop.
+ * All that is left to do where gs_pvr_vu_run_open has opened the batch */
+NI void lit_k(const dc_vu1_ta_t *const k) {
+    S.at = NULL;
+    S.yu = S.r->xu * k->ua; S.yv = S.r->xv * k->va;
+    S.k.cm = 0x00FFFFFFu; S.k.co = k->rgbor | (uint32_t)k->alut[SL.a] << 24;
+    LK.on = 0;
+    if (S.r->fam & DC_STRIP_ENV) {
+        for (int j = 0; j < 4; j++) {
+            SL.N[4 * j + 3] = S.E[0][j] * k->ua + (j == 3 ? k->ub : 0.0f); SL.V[j] = S.E[1][j] * k->va + (j == 3 ? k->vb : 0.0f);
+        }
+        if ((S.r->fam & 7) < DC_STRIP_SKIN2) lk_key();
+    }
+    S.fn = k->fogmask ? dc_lit_f : dc_lit_n;
+}
 /* the open batch's conversion constants (dc_vu1n_fb_gen's) on the rows */
 NI void consts(const dc_vu1_ta_t *const k) {
     float *const M = S.M;
@@ -237,22 +252,18 @@ NI void consts(const dc_vu1_ta_t *const k) {
     S.zi = zi; S.zf = k->zf; S.ln = S.r->lo * zi;
     dc_strip_k_t *const c = &S.k;
     c->ua = S.r->uv[0] * k->ua; c->ub = S.r->uv[1] * k->ua + k->ub; c->va = S.r->uv[2] * k->va; c->vb = S.r->uv[3] * k->va + k->vb;
-    S.yu = S.r->xu * k->ua; S.yv = S.r->xv * k->va;
     c->fa = S.r->fa; c->fb = S.r->fb * zi;
-    S.at = NULL; S.u16 = 0;                                       /* (strip_run: a lit run's own again) */
+    S.at = NULL; S.u16 = 0;
     S.oq = (k->mode != 0) & (k->flat == 0); S.od = S.r->orth & ((S.oq ^ 1) | (uint32_t)(k->zadd == 0.0f)); S.zs = k->zsub; S.zm = k->zmul; S.za = k->zadd;   /* (zadd: no depth fit, 1 / w then) */
-    if (S.r->fam & DC_STRIP_LIT) {         /* one alpha for the mesh; the colour words are dc_skin_c's */
-        c->cm = 0x00FFFFFFu; c->co = k->rgbor | (uint32_t)k->alut[SL.a] << 24;
-        if (S.r->fam & DC_STRIP_ENV) for (int j = 0; j < 4; j++) {
-            SL.N[4 * j + 3] = S.E[0][j] * k->ua + (j == 3 ? k->ub : 0.0f); SL.V[j] = S.E[1][j] * k->va + (j == 3 ? k->vb : 0.0f);
-        }
-    } else if (k->alut == k->c8) { c->cm = ~0u; c->co = k->rgbor; }
-    else if (k->alut[0] != k->alut[255]) { c->cm = ~0u; c->co = k->rgbor; S.at = k->alut; }   /* gs_pvr.c alut_p */
-    else { c->cm = 0x00FFFFFFu; c->co = k->rgbor | (uint32_t)k->alut[0] << 24; }
     c->fogmask = k->fogmask;
-    LK.on = 0;
-    if ((S.r->fam & (DC_STRIP_LIT | DC_STRIP_ENV)) == (DC_STRIP_LIT | DC_STRIP_ENV) && (S.r->fam & 7) < DC_STRIP_SKIN2) lk_key();
-    S.fn = S.r->fam & DC_STRIP_LIT ? (k->fogmask ? dc_lit_f : dc_lit_n) : k->fogmask ? dc_strip_f : dc_strip_n;
+    if (S.r->fam & DC_STRIP_LIT) lit_k(k);
+    else {
+        if (k->alut == k->c8) { c->cm = ~0u; c->co = k->rgbor; }
+        else if (k->alut[0] != k->alut[255]) { c->cm = ~0u; c->co = k->rgbor; S.at = k->alut; }   /* gs_pvr.c alut_p */
+        else { c->cm = 0x00FFFFFFu; c->co = k->rgbor | (uint32_t)k->alut[0] << 24; }
+        LK.on = 0; S.yu = S.r->xu * k->ua; S.yv = S.r->xv * k->va;
+        S.fn = k->fogmask ? dc_strip_f : dc_strip_n;
+    }
     S.tgen = dc_vu1n_fb_gen; S.mr = NULL;
     NQ.ok = 0;
 }
@@ -863,11 +874,12 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     if (STALE(v, key) && !rows(v, key)) { ST(dc_strip_stats.r_rows++); return 0; }
     const uint32_t la = lit ? SL.a : 0;                           /* (an entry's z is 0 there) */
     const uint32_t cull = S.r->cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
-    if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
-    if (dc_vu1_ta_sopen && (fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM) { dc_vu1_ta_close(); fr = 0; }   /* no room, the chunk just full, another tag's batch: a new one
-                                                                   * below, never the kernels (layers share a path) */
+    if (dc_vu1_ta_sopen && (cull || (fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM)) {   /* no room, the chunk just full, another state's batch: a new one below, never the kernels (layers share a path) */
+        if ((fr = gs_pvr_vu_run(0x1C, &S, (int)(pair > ROOM ? pair : ROOM)))) { st = 3; pair = 0; }
+        else if (dc_vu1_ta_sopen) dc_vu1_ta_close();
+    }
     if (!dc_vu1_ta_sopen && st != 3) {
-        if (!st && (st = gs_pvr_vu_state(rt)) <= 0) { ST(dc_strip_stats.r_state++); return 0; }   /* (a batch was open: the same state) */
+        if (!st && (st = gs_pvr_vu_state(rt)) <= 0) { ST(dc_strip_stats.r_state++); return 0; }   /* (a batch was open) */
         if (gs_pvr_vu_room(pair > ROOM ? pair : ROOM)) ST(dc_strip_stats.room++);
         pair = 0;
     }
@@ -930,13 +942,12 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
             if (!(o & 1) && !near && small(t, grid)) { p = pn; ST(dc_strip_stats.small++); continue; }
         }
         if (__builtin_expect(st | (int)(S.tgen ^ dc_vu1n_fb_gen), 0)) {
-            uint32_t u16 = 0;
-            if (__builtin_expect(st == 3, 1)) { gs_pvr_vu_run_open(k, &S); u16 = S.u16; d = k->d; dend = k->dend; if (S.av < am) am = S.av; if (lit) S.tgen = ~0u; }
+            if (__builtin_expect(st == 3, 1)) { gs_pvr_vu_run_open(k, &S); d = k->d; dend = k->dend; if (S.av < am) am = S.av; if (lit) lit_k(k); }
             else if (st) {
                 if (!dc_vu1n_run_open(ro, st)) { if (gs_pvr_vu_low(ROOM)) ST(dc_strip_stats.r_room++); else ST(dc_strip_stats.r_state++); break; }
                 d = k->d; dend = k->dend;
             }
-            if (S.tgen != dc_vu1n_fb_gen) { consts(k); S.u16 = u16; }
+            if (S.tgen != dc_vu1n_fb_gen) consts(k);
         }
         const float wn = behind ? S.r->lo : w0;
         const uint32_t np = a && beyond_q(k, wn, w1);

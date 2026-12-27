@@ -1399,6 +1399,9 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - A batch near the camera or with the farthest depths asked gs_pvr_vu_fuse_done for its depth range every time; now only if it lies beyond the range known (`beyond_q`, two products in place of two divisions and the call). 0x06 late (c21b, cost model): 275 batches an update asked, none lay beyond. Estimate -0.3 ms there, up to -0.5 late; it overlaps with what whole meshes save, do not add the two.
 - `strip_run`: batches that need no look (inside, no new alpha minimum, in the same chunk) go to the vertex loop, the light and the depth loop together, as plain_go's do; lights in groups of up to 64 vertices. Stage 0x2E (c22, cost model): 578 batches an update in `runs`, about 240 cycles each besides the vertices. Estimate -0.4 to -0.7 ms there; lit, environment-mapped and two-layer meshes everywhere.
 
+- `strip_run` behind an open batch of another state (a second layer, a mesh with culling: 56 of 58 runs an update in stage 0x2E, c22) asked for state, room and drawn area in four calls and made all constants twice. Now `gs_pvr_vu_run` and `gs_pvr_vu_run_open`
+  as for the first run of a state, and of the constants only the lights' part (`lit_k`): the matrix stays for the next layer. Estimate -0.2 to -0.4 ms in 0x2E. Such runs may now also take the PVR's fog table and 16-bit u v.
+
 ## hw-uvpf (2026-12-27): uv16 fetches ahead. ms NOT measured
 - Start of Adabat night (0x4E, c21c, cache model): scenes near the vertex buffer's end; uv16 reads about 8,000 vertices an update, a cache line each, and waits 0.50-0.54 of its 1.3 ms for them. Now the first round prefetches two vertices ahead, as strip_look does.
   Estimate: at most -0.5 ms an update there; nothing in scenes that need no 16-bit coordinates (0x4E from 9 s on, 0x06). Output cannot change (a hint only).
