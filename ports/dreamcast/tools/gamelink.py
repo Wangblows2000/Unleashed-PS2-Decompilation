@@ -2036,7 +2036,7 @@ def main(roots):
     wn = collections.defaultdict(set)   # 64-bit arguments / results of wrapped functions: the native must declare them 64-bit
     for a2 in wraps: wn[f'func_{a2:08X}'] |= {f'func_{a2:08X}'} | rev_names[a2]
     nat_c = [os.path.join(d, f) for sub in ('platform', 'pvr', 'prof') for d, _, fs in os.walk(os.path.join(PORT, 'src', sub)) for f in sorted(fs) if f.endswith('.c')]
-    if wm := abiwidth.wrap_mismatches([l.split() for l in eff], wn, nat_c):
+    if wm := abiwidth.wrap_mismatches([l.split() for l in eff.splitlines()], wn, nat_c):
         sys.exit('64-bit arguments / results of wrapped functions (argmask columns 5, 6) that their natives do not take so:\n'
                  + '\n'.join(f'  {n}: row `{r}`, native {d}' for n, r, d in wm))
     il = []
