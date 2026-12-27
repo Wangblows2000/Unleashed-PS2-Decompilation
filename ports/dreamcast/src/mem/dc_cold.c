@@ -203,7 +203,7 @@ static void pl_add(uint32_t pg, uint32_t va) {
         if (!pl[h].n) { pl[h].va = va; pl[h].pg = (uint16_t)pg; pl[h].n = 1; pl_used++; break; }
     }
     irq_restore(old);
-    if (k == 8 && !irq_inside_int()) printf("cold: pi %lu %08lx l2\n", (unsigned long)pg, (unsigned long)va);
+    if (k == 8 && !irq_inside_int()) printf("%s: pi %lu %08lx l2\n", pg >= DC_OVL_L2KEY ? "ovl" : "cold", (unsigned long)pg, (unsigned long)va);
 }
 static void pl_flush(void) {   /* reporter thread */
     static struct { uint32_t va; uint16_t pg, n; } t[PL_N];
@@ -213,13 +213,16 @@ static void pl_flush(void) {   /* reporter thread */
     irq_restore(old);
     if (!m) return;
     char line[176];
-    int k = snprintf(line, sizeof line, "cold: pl");
+    for (uint32_t ov = 0; ov < 2; ov++) {                /* pages of the overlays apart, "ovl: pl", for tools/overlays.py's hot list */
+    const char *tag = ov ? "ovl: pl" : "cold: pl";
+    int k = snprintf(line, sizeof line, "%s", tag);
     for (uint32_t i = 0; i < PL_N; i++) {
-        if (!t[i].n) continue;
+        if (!t[i].n || (t[i].pg >= DC_OVL_L2KEY) != ov) continue;
         k += snprintf(line + k, sizeof line - (size_t)k, " %u:%08lx:%u", (unsigned)t[i].pg, (unsigned long)t[i].va, (unsigned)t[i].n);
-        if (k > 150) { printf("%s\n", line); k = snprintf(line, sizeof line, "cold: pl"); }
+        if (k > 150) { printf("%s\n", line); k = snprintf(line, sizeof line, "%s", tag); }
     }
     if (k > 8) printf("%s\n", line);
+    }
 }
 #ifndef DC_NOSTATS
 /* "fp: STAGE SECTOR:OFFSET ..": the file pages the game waited for the disc for, in order, from "cold: play start" on (countdown too; repeats
@@ -617,7 +620,7 @@ static int cold_part(void *frame, uint32_t va, int last) {
     dc_perf_add(DCP_COLD, (uint32_t)timer_us_gettime64() - pt0);
     if (rc) return rc;
     if (last == 1) ftag[((uint8_t *)frame - fpool) / DC_VM_FRAME] = (uint16_t)pg;
-    if (last == 2) { l2_note(pg); play_count(pg); l2_hits++; if (pg < DC_OVL_L2KEY) pl_add(pg, va); }   /* a page-in, as cold_fill_ */
+    if (last == 2) { l2_note(pg); play_count(pg); l2_hits++; pl_add(pg, va); }   /* a page-in, as cold_fill_ */
     else l2_parts++;
     return 0;
 }
@@ -673,7 +676,9 @@ int dc_cold_frame_get(void *dst, uint32_t key, uint32_t foff) {   /* foff: the b
     l2_victim(dst);
     if (!ftag || key < (cold_hi - cold_lo) / DC_VM_FRAME || key >= sizeof l2_of) return -1;
     l2_note(key); play_count(key);
-    return l2_page_in(key, foff, dst);
+    const int rc = l2_page_in(key, foff, dst);
+    if (rc >= 0) pl_add(key, key_va(key) + foff);
+    return rc;
 }
 void dc_cold_frame_put(void *dst, uint32_t key) {
     if (ftag && key >= (cold_hi - cold_lo) / DC_VM_FRAME && key < sizeof l2_of) { ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key; }
@@ -757,13 +762,15 @@ int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
     return ok;
 }
 /* does a slot hold the file page (1), so that its return needs no disc? in: 1 = an ANON frame holds its bytes now, 0 = none
- * does, -1 = no news (only asked) */
+ * does, 2 = none does and it was in use (it went because every page was): the game wants it back at once, so its slot counts as one asked for
+ * twice and no code page read ahead takes it; -1 = no news (only asked) */
 int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) {
     if (!l2s[0] || !sa) return 0;
     int old = irq_disable();
     uint32_t k = fk_find(sa, eo);
     int r = k < FK_N && l2_of[FK_BASE + k];
-    if (k < FK_N && in >= 0) fk_in[k] = (uint8_t)in;
+    if (k < FK_N && in >= 0) fk_in[k] = in == 1;
+    if (k < FK_N && in == 2 && play_on) fk_pl[k] = 2;
     irq_restore(old);
     return r;
 }
