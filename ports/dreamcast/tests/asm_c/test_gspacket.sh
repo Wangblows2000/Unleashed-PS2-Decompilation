@@ -27,22 +27,28 @@ for f in $T/a_*.cpp; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
+CXX="g++ -O1 -w -Isrc/platform -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 for f in $T/m_*.cpp tests/asm_c/test_gspacket.cpp; do o=${f##*/}; $CXX -c -o $T/${o%.cpp}.o $f; done
 # the native packet close, alone out of dc_gamefast.c
-{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t);'
+{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at;'
   sed -n '/^uint32_t __wrap_func_00537B60/,/^}/p' src/platform/dc_gamefast.c; } > $T/gf.c
 gcc -O1 -w -fno-pie -fno-strict-aliasing -c -o $T/gf.o $T/gf.c
 H="$T/test_gspacket.o $T/m_*.o $T/gf.o -x c"
-$CXX -o $T/t $H src/platform/dc_gspacket.c
+$CXX -DDC_NOSTATS -o $T/t $H src/platform/dc_gspacket.c
 $T/t
 neg() {   # neg NAME SED-EXPR: the mutant must fail
   sed "$2" src/platform/dc_gspacket.c > $T/mut.c
   if cmp -s src/platform/dc_gspacket.c $T/mut.c; then echo "test_gspacket: negative control ($1) did not apply"; exit 1; fi
-  if $CXX -o $T/m $H $T/mut.c && ! CASES=260000 $T/m > $T/mut.out; then echo "test_gspacket: negative control ($1) FAILs as required"
+  if $CXX -DDC_NOSTATS -o $T/m $H $T/mut.c && ! CASES=260000 $T/m > $T/mut.out; then echo "test_gspacket: negative control ($1) FAILs as required"
   else echo "test_gspacket: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 [ "$NEG" = 0 ] && exit 0
+neg "constants: another cut of the addresses" 's/<= 0x3F8))) gp_vu.ok = 0;/<= 0x3F8))) ;/'
+neg "constants: skin matrices over them" 's/if (n > 28) gp_vu.ok = 0;//'
+neg "constants: tags of others" 's/if (dc_gp_at != t) { dc_gp_at = t; gp_vu.ok = 0; }/dc_gp_at = t;/'
+neg "constants: a mesh in VIF codes" 's/(!(fl \& 1) || dc_nnmesh_is([^;]*)) dc_gp_at/1) dc_gp_at/'
+neg "constants: a material by reference" 's/if (k < 0) gp_other(adr, qwc); else gp_vu.ok \&= [^;]*;//'
+neg "constants: a product over a matrix" 's/if (k == GP_MTX) gp_vu.ok \&= ~(uint32_t)GP_IN;//'
 neg "skin matrices: row" 's/GP_QW(d + 16, s + 32);/GP_QW(d + 16, s + 48);/'
 neg "tag: room" 's/if (room < (n << 4) + 16)/if (room <= (n << 4) + 16)/'
 neg "fog: kept too long" 's/d |= x ^ gp_fog.k\[i\]; //'
