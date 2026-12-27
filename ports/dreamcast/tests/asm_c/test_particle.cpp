@@ -40,6 +40,8 @@ u32 __real_func_00101890(u32 a, u32 b, u32 c, u32 d) { back++; return func_00101
 u32 __real_func_00101120(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h) { back++; return func_00101120(a, b, c, d, e, f, g, h, 0, 0, 0, 0, 0, 0, 0, 0); }
 u32 NeParticle_Model_vfunc05(u32 a, u32 b, u32 c, u32 d) { return func_000FF6E0(a, b, c, d); }
 u32 __wrap_func_00537B60(u32 a, u32 b) { return func_00537B60(a, b); }
+u32 func_00101AB0(u32, u32, u32, u32); u32 __wrap_func_00101AB0(u32, u32, u32, u32);
+u32 __real_func_00101AB0(u32 a, u32 b, u32 c, u32 d) { back++; return func_00101AB0(a, b, c, d); }
 #define ST(n) u32 n(u32 a, u32 b) { other++; M32(0x00C17000u + 4 * (other & 63)) = 1; return 0; }
 /* another class' draw, and callees only it reaches */
 ST(func_0051E4E0) ST(func_00536840) ST(func_00526050) ST(func_005265A0) ST(func_005267A0) ST(func_00527EB0) ST(func_00527F50) ST(func_00528130) ST(func_00525660) ST(func_00525EF0) ST(func_00537AE0)
@@ -87,9 +89,23 @@ static f32 r01(void) { return rnd() % 5 ? (f32)(rnd() % 1001) * 0.001f : rf(); }
 #define RSZ 0x00018000u
 static void mat(u32 a) { for (int k = 0; k < 16; k++) MF(a + 4 * k) = rf(); if (rnd() & 1) { MF(a + 12) = MF(a + 28) = MF(a + 44) = 0.0f; MF(a + 60) = 1.0f; } }
 struct cap { u32 n, type; u8 node[0x140]; f32 size, turn; f32 vert[32], uv[8]; u8 e[8 * 0xC0]; f32 k[16], proj[16], top[16]; };
-static __attribute__((noinline)) void native(u32 seed, int one, u32 col, u32 ofs) {   /* at every stack alignment */
+#define PARTM 0x00C0D000u
+/* 0x101AB0 (one case in 3): its matrices are products by FTRV and in another order: equal within 2e-5 of the largest element; then the native's take the original's bits */
+static long spaces, off;
+static void smat(u32 a) { for (int k = 0; k < 16; k++) MF(a + 4 * k) = (k & 3) == 3 ? (k == 15 ? 1.0f : 0.0f) : ((int)(rnd() % 40001) - 20000) * (k > 11 ? 1e-3f : 1e-4f); }
+static void near_mats(const u8 *a, u8 *b, u32 n) {
+    static const u32 h[4] = { 0x01000404u, 0, 0, 0x6C0401FCu };
+    for (u32 i = 0; i + 80 <= n; i += 16) {
+        if (memcmp(a + i, h, 16) || memcmp(b + i, h, 16)) continue;
+        const f32 *x = (const f32 *)(a + i + 16), *y = (const f32 *)(b + i + 16); f32 top = 0, d = 0;
+        for (int k = 0; k < 16; k++) { if (fabsf(x[k]) > top) top = fabsf(x[k]); if (!(fabsf(x[k] - y[k]) <= d)) d = fabsf(x[k] - y[k]); }
+        if (d <= 2e-5f * top) memcpy(b + i + 16, a + i + 16, 64); else if (off++ < 3) printf("matrix off by %g of %g\n", d, top);
+        i += 64;
+    }
+}
+static __attribute__((noinline)) void native(u32 seed, int one, const int sp, u32 col, u32 ofs) {   /* at every stack alignment */
     volatile u8 *room = (volatile u8 *)__builtin_alloca(4 + 4 * (seed & 15)); room[0] = 0;
-    if (one) __wrap_func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0); else __wrap_func_00101890(1, NODE, MODEL, 0);
+    if (one) __wrap_func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0); else if (sp) __wrap_func_00101AB0(1, NODE, MODEL, 0); else __wrap_func_00101890(1, NODE, MODEL, 0);
 }
 static u8 s0[RSZ], s1[RSZ], g0[0x2000], g1[0x2000];
 static void save(u8 *r, u8 *g) { memcpy(r, (void *)(uintptr_t)RLO, RSZ); memcpy(g, (void *)(uintptr_t)0x00872000u, 0x2000); }
@@ -155,6 +171,14 @@ static int run(int argc, char **argv) {
         const int one = !cc && !(rnd() & 3); const u32 col = NODE + 0x400, ofs = NODE + 0x420;
         if (one) for (u32 k = 0; k < 0x40; k += 4) MF(col + k) = rnd() & 1 ? r01() : rf();
         const int handed = !cc && odd >= 1 && odd <= 5;
+        const int sp = !cc && !one && seed % 3 == 0;
+        const auto draw = [&]() { if (sp) func_00101AB0(1, NODE, MODEL, 0); else func_00101890(1, NODE, MODEL, 0); };
+        if (sp) {
+            spaces++; z = 0; M32(NODE + 0x124) = PARTM; for (int k = 0; k < 3; k++) smat(PARTM + 64 * k);
+            for (u32 i = 0; i < n; i++) { smat(ARR + 0xC0 * i); M32(ARR + 0xC0 * i + 0x64) = rnd() % 3; }
+            smat(0x0087F750u); smat(SBUF + 0x40 * cnt); for (int k = 0; k < 16; k++) MF(0x0089C6E0u + 4 * k) = ((int)(rnd() % 40001) - 20000) * 1e-4f;
+            for (u32 k = 0; k < 0x80; k += 4) MF(VERT + k) = ((int)(rnd() % 40001) - 20000) * 1e-4f;
+        }
         save(s0, g0);
         /* the matrix the original sends for each quad alone -> behind the eye? */
         const auto hid = [&]() {
@@ -165,7 +189,7 @@ static int run(int argc, char **argv) {
         int gone1 = 0;
         if (!handed && one) { M32(0x00873DCCu) = 0; func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0); gone1 = hid(); load(s0, g0); behind += gone1; }
         if (!handed && !one && cnt < cap) for (u32 i = 0; i < np; i++) {
-            M32(0x00873DCCu) = 0; M32(NODE + 0x128) = 1; M32(NODE + 0x12C) = ARR + 0xC0 * i; func_00101890(1, NODE, MODEL, 0);
+            M32(0x00873DCCu) = 0; M32(NODE + 0x128) = 1; M32(NODE + 0x12C) = ARR + 0xC0 * i; draw();
             if (!(z >> i & 1) && hid()) { z |= 1u << i; behind++; }
             load(s0, g0);
         }
@@ -179,12 +203,13 @@ static int run(int argc, char **argv) {
         if (one && gone1) {   /* only its clamped colour and the flush */
             func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0); u8 cl[16]; memcpy(cl, (void *)(uintptr_t)col, 16); load(s0, g0); memcpy((void *)(uintptr_t)col, cl, 16);
             if (M32(0x00873DCCu)) { func_00537B60(GCTX, M32(0x00873DCCu)); M32(0x00873DCCu) = 0; } M32(0x00873DC8u) = 1; single++;
-        } else if (one) func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), single++; else func_00101890(1, NODE, MODEL, 0), parts += np;
+        } else if (one) func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), single++; else draw(), parts += np;
         save(s1, g1); load(s0, g0); other = 0;
-        native(seed, one, col, ofs);
+        native(seed, one, sp, col, ofs);
         save(e1, eg);
         /* not compared: the stack above the top, the particle list (closed up above) */
         for (u8 *r : { s1, e1 }) { memset(r + (SBUF - RLO) + 0x40 * (cnt + 1), 0, 0x40); memset(r + (ARR - RLO), 0, 0xC0 * 8); memset(r + (NODE - RLO) + 0x128, 0, 4); }
+        if (sp) near_mats(s1 + (PKT - RLO), e1 + (PKT - RLO), 0x2000);
         /* layout 4: the native's one DMA tag a quad against the original's three: the same codes in a row, then the rest of memory without tags, packets and their counters */
         if (!handed && M32(MODEL + 0x14) == 4) {
             static u8 q[2][0x2000]; u32 qn[2] = { 0, 0 }, tn[2] = { 0, 0 }, fl[2], mx[2], less = 0, nodes = 0;   /* fl: the last tag's VIF code; mx: ctx+0x14, the last matrix in its packet */
@@ -211,6 +236,7 @@ static int run(int argc, char **argv) {
                     memcpy(q[k] + qn[k], r + at, n); qn[k] += n; fl[k] = ((u32 *)t)[2];
                 }
             }
+            if (sp) { near_mats(q[0], q[1], qn[0]); mx[1] = mx[0]; }
             if (qn[0] != qn[1] || memcmp(q[0], q[1], qn[0]) || fl[0] != fl[1] || mx[0] != mx[1] || tn[0] - tn[1] != less || nodes > 1) { if (bad++ < 5) printf("seed %u: packets of layout 4: %u %u bytes, %u %u tags\n", seed, qn[0], qn[1], tn[0], tn[1]); for (u32 j = 0; j < qn[0]; j += 4) if (*(u32 *)(q[0] + j) != *(u32 *)(q[1] + j)) { printf("  word %u of a quad: %08x %08x\n", j % 352 / 4, *(u32 *)(q[0] + j), *(u32 *)(q[1] + j)); break; } continue; }
             joined += (less + nodes) / 3;
             for (u8 *r : { s1, e1 }) {
@@ -223,6 +249,7 @@ static int run(int argc, char **argv) {
         }
     }
     printf("test_particle: %s, %u cases (%ld particles, %ld single draws, %ld lists shortened, %ld quads behind the eye, %ld captured nodes, %ld quads in one packet), %ld handed to the original, %ld differ\n", bad ? "FAIL" : "OK", N, parts, single, zero, behind, caps, joined, back, bad);
+    printf("test_particle: %ld lists of particles in space, %ld matrices off\n", spaces, off);
     return bad != 0;
 }
 #ifdef __sh__
