@@ -16,20 +16,24 @@ for a in 00113570 00113790 00113A20 001139B0 001142C0 000D9580 000D9530 000D9720
   $CXX -c -o $T/m_$a.o $T/m_$a.cpp
 done
 $CXX -c -o $T/h.o tests/asm_c/test_chipdraw.cpp
-build() { gcc -O2 -w -fno-pie -fstrict-aliasing -c -o $T/n.o $1 && $CXX -o $2 $T/h.o $T/m_*.o $T/n.o; }
+build() { gcc -O2 -w -fno-pie -fstrict-aliasing -Isrc/platform -c -o $T/n.o $1 && gcc -O2 -w -fno-pie -c -o $T/s.o src/platform/dc_nnsphere.c && $CXX -o $2 $T/h.o $T/m_*.o $T/n.o $T/s.o; }
 build src/platform/dc_chipdraw.c $T/t
 $T/t
 [ "$NEG" = 0 ] && exit 0
 neg() {   # neg NAME SED-EXPR: the mutant must fail
   sed "$2" src/platform/dc_chipdraw.c > $T/mut.c
   if cmp -s src/platform/dc_chipdraw.c $T/mut.c; then echo "test_chipdraw: negative control ($1) did not apply"; exit 1; fi
-  if build $T/mut.c $T/m && ! $T/m > $T/mut.out; then echo "test_chipdraw: negative control ($1) FAILs as required"
+  if build $T/mut.c $T/m && ! CASES=8000 $T/m > $T/mut.out; then echo "test_chipdraw: negative control ($1) FAILs as required"
   else echo "test_chipdraw: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 neg "empty test: type bits" 's/(ty \& a) \&\& (ty \& b)/(ty \& a)/'
 neg "empty test: flags" 's/flags \& 0x1101u/flags \& 0x1001u/'
+neg "resident types" 's/a << 3 : 0/a : 0/'
+neg "resident types: none" 's/if (f \& NS_EMPTY) return 0;/;/'
+neg "resident radius: file read" 's/if (!sph) sph = /sph = /'
 neg "empty test: repeat pass" 's/ || W(CD_REPEAT)) return 1/) return 1/'
-neg "second object" 's/W(model + 4) : W(c + 0x110), mask/W(model + 4) : W(model + 4), mask/'
+neg "copied object: a released file's entry" 's/if (!cd_any(W(model + 4), mask/if (!cd_any(kind == 2 ? W(model + 4) : W(c + 0x110), mask/'
+neg "second model" 's/kind \& 2u ? 0x70 : 0x68/0x68/'
 neg "object outside" 's/if (func_005169E0(obj, m) == 1) return 1;/func_005169E0(obj, m);/'
 neg "node status cleared" 's/W(st + 4 \* (uint32_t)i) = 0;/;/'
 neg "draw by flags" 's/flags \& ~2u ?/flags ?/'

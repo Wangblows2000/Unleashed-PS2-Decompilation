@@ -168,6 +168,7 @@ static int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     return 0;
 }
 static void play_count(uint32_t pg) { (void)pg; }
+static void pl_add(uint32_t pg, uint32_t va) { (void)pg; (void)va; }
 static int qprintf(const char *f, ...) { (void)f; return 0; }
 #define printf qprintf
 /* next_keep / next_poll: the frame taken, the read queued, its end */

@@ -3,19 +3,24 @@
 #include "m1v_tables.h"
 #include <string.h>
 
-/* ---------------- VLC lookup tables (built once) ---------------- */
+/* ---------------- VLC lookup tables (built at m1v_init) ---------------- */
 #define T_LEN(e) ((e) >> 8)
-static uint16_t t_mba[2048];      /* 11-bit peek: value 1..33, 34 escape, 35 stuffing | len << 8 */
-static uint16_t t_cbp[512];       /* 9-bit peek */
-static uint16_t t_mv[1024];       /* 10-bit peek: magnitude 0..16 (sign bit follows) */
-static uint16_t t_dcl[128];       /* 7-bit peek */
-static uint16_t t_dcc[256];       /* 8-bit peek */
+/* they lie behind the frames in the decoder's own memory (m1v_mem_size), so they cost nothing while no movie plays */
+static struct m1v_tab {
+    uint32_t dct1[256], dct2[1024];
+    uint16_t mba[2048], cbp[512], mv[1024], dcl[128], dcc[256];
+} *tab;
+#define t_mba (tab->mba)                /* 11-bit peek: value 1..33, 34 escape, 35 stuffing | len << 8 */
+#define t_cbp (tab->cbp)          /* 9-bit peek */
+#define t_mv (tab->mv)            /* 10-bit peek: magnitude 0..16 (sign bit follows) */
+#define t_dcl (tab->dcl)          /* 7-bit peek */
+#define t_dcc (tab->dcc)          /* 8-bit peek */
 /* DCT coefficients: 16-bit peek v; v >= 0x400 -> t_dct1[v >> 8] (codes <= 8 bits), else t_dct2[v & 0x3FF] (10..16 bits).
  * entry: level | run << 8 | len << 16 | flags << 24 (len excludes the sign bit) */
 #define DCT_EOB (1u << 24)
 #define DCT_ESC (2u << 24)
-static uint32_t t_dct1[256], t_dct2[1024];
-static int tables_ready;
+#define t_dct1 (tab->dct1)
+#define t_dct2 (tab->dct2)
 
 static void vfill(uint16_t *t, int nbits, uint32_t code, int len, int val) {
     int sh = nbits - len;
@@ -28,8 +33,9 @@ static void dfill(uint32_t code, int len, uint32_t e) {
     if (len <= 8) { for (i = 0; i < (1u << (8 - len)); i++) t_dct1[(code << (8 - len)) + i] = e; }
     else { uint32_t b = (code << (16 - len)) & 0x3FF; for (i = 0; i < (1u << (16 - len)); i++) t_dct2[b + i] = e; }
 }
-static void build_tables(void) {
+static void build_tables(void) {   /* a code that is none reads 0 */
     int i;
+    memset(tab, 0, sizeof *tab);
     for (i = 0; i < 33; i++) vfill(t_mba, 11, m1v_mba_vlc[i][0], m1v_mba_vlc[i][1], i + 1);
     vfill(t_mba, 11, M1V_MBA_ESCAPE, 11, 34);
     vfill(t_mba, 11, M1V_MBA_STUFFING, 11, 35);
@@ -40,7 +46,6 @@ static void build_tables(void) {
     for (i = 0; i < M1V_DCT_N; i++) dfill(m1v_dct_vlc[i][0], m1v_dct_vlc[i][1], m1v_dct_level[i] | (uint32_t)m1v_dct_run[i] << 8);
     dfill(M1V_DCT_ESC_CODE, 6, DCT_ESC);
     dfill(M1V_DCT_EOB_CODE, 2, DCT_EOB);
-    tables_ready = 1;
 }
 
 /* ---------------- bit reader: cache holds `bits` valid bits, MSB-aligned ---------------- */
@@ -490,14 +495,13 @@ int m1v_probe(const uint8_t *p, size_t n, int *w, int *h, int *rate) {
 
 size_t m1v_mem_size(int w, int h) {
     size_t mbw = (size_t)(w + 15) / 16, mbh = (size_t)(h + 15) / 16;
-    return 2 * (mbw * mbh * 384) + 64;   /* + alignment and the aligned over-read of row_words at the plane end */
+    return 2 * (mbw * mbh * 384) + 64 + sizeof *tab;   /* + alignment and the aligned over-read of row_words at the plane end */
 }
 
 int m1v_init(m1v_dec *d, int w, int h, void *mem) {
     uint8_t *m = (uint8_t *)(((uintptr_t)mem + 31) & ~(uintptr_t)31);
     size_t ysz, csz;
     int k;
-    if (!tables_ready) build_tables();
     memset(d, 0, sizeof *d);
     d->width = w; d->height = h;
     d->mbw = (w + 15) / 16; d->mbh = (h + 15) / 16;
@@ -509,6 +513,8 @@ int m1v_init(m1v_dec *d, int w, int h, void *mem) {
         memset(d->fr[k].y, 16, ysz);
         memset(d->fr[k].cb, 128, csz * 2);
     }
+    tab = (struct m1v_tab *)(m + 32);        /* + 32: the over-read at the last plane's end */
+    build_tables();
     memcpy(d->intra_q, m1v_default_intra_q, 64);
     memset(d->nonintra_q, 16, 64);
     return 0;

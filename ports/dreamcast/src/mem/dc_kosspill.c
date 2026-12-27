@@ -34,6 +34,8 @@ void *ksp_carve(uint32_t bytes);
 int ksp_uncarve(void *p);
 size_t ksp_usable(void *p);
 extern uint32_t ksp_host_ms;
+#define KSP_UPD()     0u
+#define KSP_QUIET()   (ksp_host_ms - kept_ms >= KSP_KEEP_MS)
 #define KSP_LOCK()    0
 #define KSP_UNLOCK(o) ((void)(o))
 #define KSP_IN_IRQ()  0
@@ -59,6 +61,8 @@ extern uint32_t ksp_host_ms;
 #include <arch/timer.h>
 #include <kos/thread.h>
 #define KSP_NOW_MS()   ((uint32_t)timer_ms_gettime64())
+#define KSP_UPD()      dc_vm_updates()
+#define KSP_QUIET()    dc_vm_quiet(kept_ms, kept_u, KSP_KEEP_MS)   /* a spill in every update keeps it */
 #define KSP_WAIT()     thd_sleep(1)
 #define KSP_SELF()     ((void *)thd_current)
 #define KSP_SAY        1
@@ -76,7 +80,7 @@ static struct { uint32_t spills, fails, carves, uncarves, live, peak, arenas_pea
 static void *carver;                                         /* thread running the carve */
 static volatile uint32_t ksp_floor = 0xFFFFFFFFu;            /* smallest size the KOS allocator refused since its last free */
 static int kept = -1;                                         /* emptied arena kept for reuse, since kept_ms */
-static uint32_t kept_ms;
+static uint32_t kept_ms, kept_u;
 static struct { uint32_t pc, n, kib; } kpc[KSP_NPC];          /* spilling callers (space-saving top list) */
 
 static int ksp_slot(uint32_t p) {
@@ -200,7 +204,7 @@ again:
 static void ksp_trim(void) {
     void *gone = NULL;
     int o = KSP_LOCK();
-    if (kept >= 0 && !carving && KSP_NOW_MS() - kept_ms >= KSP_KEEP_MS) {
+    if (kept >= 0 && !carving && KSP_QUIET()) {
         if (ksp_empty(kept)) { gone = (void *)(uintptr_t)ar[kept].lo; ar[kept].size = 0; ar[kept].lo = 0; nar--; ks.uncarves++; }
         kept = -1;
     }
@@ -213,7 +217,7 @@ static void ksp_free(void *p) {
     int o = KSP_LOCK();
     int i = ksp_slot(b);
     if (i >= 0 && H(b, 2) == KSP_MAGIC && (H(b, 0) & 1) && ksp_release(i, b)) {   /* empty arena */
-        if (kept < 0 || kept == i) { kept = i; kept_ms = KSP_NOW_MS(); }   /* kept a while for the next spills */
+        if (kept < 0 || kept == i) { kept = i; kept_ms = KSP_NOW_MS(); kept_u = KSP_UPD(); }   /* kept a while for the next spills */
         else if (kept != i) { gone = (void *)(uintptr_t)ar[i].lo; ar[i].size = 0; ar[i].lo = 0; nar--; ks.uncarves++; }
     }
     KSP_UNLOCK(o);

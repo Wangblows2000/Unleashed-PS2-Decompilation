@@ -18,6 +18,6 @@ neg() {
   echo "host_rna_full: control ($1) FAILs as required"
 }
 neg "chunk dropped when full" 's/if (R->qn == MAXCK) return 0;/if (R->qn == MAXCK) return 1;/'
-neg "tail not extended" 's/if (t->off + t->len == off)/if (0)/'
+neg "tail not extended" 's/if ((uint32_t)t->off + t->len == off)/if (0)/'
 neg "no entry kept for the wrap" 's/if (R->qn >= MAXCK - 1) {/if (R->qn >= MAXCK) {/'
 neg "not sent back" 's/reply_chunk(R, 1, off, len); }/}/'
