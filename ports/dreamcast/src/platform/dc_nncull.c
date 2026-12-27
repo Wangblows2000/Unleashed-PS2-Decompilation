@@ -305,6 +305,7 @@ uint32_t __wrap_func_005169E0(uint32_t a0, uint32_t a1) {
     NC_AUTO float buf[16] __attribute__((aligned(16)));
     uint32_t f, t = 0, m = a1 & ~15u;
     const float *sph = dc_ns_find(a0, &f);   /* the model file is not read when its sphere is resident */
+    dc_ns_check(a0, sph);
     if (!sph) { sph = NC_P(a0); t = NC_W(a0 + 0x30); }
     else if ((f & NS_MOVED) && !(t = dc_ns_root(a0))) t = NC_W(a0 + 0x30);
     if (t && (NC_W(t) & 0xB) != 0xB) {

@@ -72,3 +72,35 @@ void __wrap_func_00108680(uint32_t obj, uint32_t list, uint32_t file) {   /* rel
     __real_func_00108680(obj, list, file);
     if (obj) ns_bind(W(obj));
 }
+
+#if defined(__sh__) && !defined(DC_NOSTATS)
+#include <stdio.h>
+#include <arch/irq.h>
+#include "../mem/dc_vmem.h"
+static struct { uint32_t hit, miss, seen, diff, obj, what; } ns_st;
+/* [va, va + n) without a page-in: 0 when it is out, or on two pages */
+static const void *ns_peek(uint32_t va, uint32_t n) {
+    uint32_t pa;
+    if ((va & 0xFFFFu) + n > 0x10000u || dc_vm_anon_peek(va, &pa) != 1) return 0;
+    return (const void *)(uintptr_t)(pa | 0x80000000u);
+}
+void dc_ns_check(uint32_t obj, const float *sph) {
+    if (!sph) { ns_st.miss++; return; }
+    if (ns_st.hit++ & 7u) return;
+    const int irq = irq_disable();   /* no eviction between the look and the compare */
+    const uint32_t *o = ns_peek(obj, 0x40);
+    if (o) {
+        const uint32_t root = dc_ns_root(obj);
+        const uint32_t *t = root ? ns_peek(o[12], 0x70) : 0;   /* its flags: those the test reads (the game sets others) */
+        const uint32_t bad = memcmp(o, sph, 16) ? 1 : t && (((*t ^ W(root)) & 0xF0Bu) || memcmp(t + 3, (const void *)(uintptr_t)(root + 12), 0x64)) ? 2 : 0;
+        ns_st.seen++;
+        if (bad) { ns_st.diff++; ns_st.obj = obj; ns_st.what = bad; }
+    }
+    irq_restore(irq);
+}
+void dc_ns_report(void) {
+    printf("GFX: model spheres: %lu tests without the file, %lu with; compared with a resident file %lu, different %lu (last %08lx, %s)\n",
+           (unsigned long)ns_st.hit, (unsigned long)ns_st.miss, (unsigned long)ns_st.seen, (unsigned long)ns_st.diff, (unsigned long)ns_st.obj,
+           ns_st.what == 2 ? "root" : ns_st.what ? "sphere" : "none");
+}
+#endif

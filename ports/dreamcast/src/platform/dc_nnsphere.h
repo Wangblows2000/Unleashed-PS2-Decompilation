@@ -25,4 +25,9 @@ static inline const float *dc_ns_find(uint32_t obj, uint32_t *flags) {
 }
 /* the first 0x70 bytes of the object's root node (flags, +0xC translate, +0x18 rotate, +0x30 matrix), or 0 */
 uint32_t dc_ns_root(uint32_t obj);
+#if defined(__sh__) && !defined(DC_NOSTATS)
+void dc_ns_check(uint32_t obj, const float *sph);   /* stats builds: sph (0: not resident) against the file, where its page is in memory anyway */
+#else
+#define dc_ns_check(obj, sph) ((void)0)
+#endif
 #endif
