@@ -512,9 +512,11 @@ VU1 kernels), and then the scene fits by the bound and nothing is read. Left in 
 undrawn triangles, about 14 clocks each at 100 MHz (1,500 of them, a quarter of a 10,000-entry scene: 0.2 ms; an estimate),
 and their TA transfer.
 
-Object pointers, coarse first (hw-onepath2, 2026-12-25): with the TA's register (console; the emulator has none) each decision after a scene's first reads one
-run in four chunks and is taken if the forecast is below half the cap, else all runs, for the rest of the scene. Normal scenes need a fifth of the cap. Host, `ta_pack_host.c` case 4
-with the register, 448 frames: 138 cuts (before 141), most words 54,176 of 60,000 both. Coarse without the register: a scene past the cap (64,816), so not there.
+Object pointers past the limit (hw-tahold, 2026-12-27): a console showed SB_ISTERR bit 3 in play. The TA then stores no more pointers, but the lists link to the blocks it left out,
+and the PVR follows whatever lies there. So such a scene is not rendered (`pvr_ta.c` `scene_over`, asked in the PVR interrupt where KOS starts a render: bits 2 and 3, pending ones too,
+and both positions of the TA): the last picture stays, overlay `K`. For some seconds after one, the bound leaves two eighths of the room free and decides twice as often (`ta_tight`).
+The bound itself: no coarse first look any more (one run in 512 entries missed walls close by; console only, the emulator has no register), the fifth for strips cut short also
+with the register, a position past the limit counts as full, and chunks with an object of 30 tiles or more in the sampled run, or written by the near-plane path, are read whole.
 
 Object pointers (`opb_fits`): the forecast for the next pool was the scene's mean density, which entries sent unread and undrawn
 lower. Now twice the larger of mean and pool density; if a whole pool does not fit that way, the next decision comes after a

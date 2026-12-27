@@ -44,6 +44,8 @@ static void vid_set_start(uint32_t b) { view = b; }
 #define irq_restore(o) (void)(o)
 #define arch_abort() (printf("FAIL ABORT\n"), exit(3))
 #include "buf.inc"
+static int woken; static uint32_t dc_perf_held, dc_perf_held_why;
+#define genwait_wake_all(p) (woken = 1)
 /* the clock: a render lasts dur ms; a scene closed while one runs waits for it */
 static uint64_t now; static uint64_t t_end; static uint32_t dur;
 uint64_t timer_us_gettime64(void) { return now * 1000; }
@@ -158,6 +160,28 @@ static void reg(int mode, int sh, uint32_t adv, uint32_t want) {   /* adv: words
     rg[PVR_TA_OPB_POS] += adv * (mode ? 4 : 1);
     if (opb_sh != sh || ta_opb_sent() != want) BAD("pointer register, mode %d: shift %d, %u words, expected %d, %u", mode, opb_sh, ta_opb_sent(), sh, want);
 }
+/* a scene for which the TA ran out of room: by the interrupt's bits, by either position; the room left free afterwards, and given back */
+static void over(void) {
+    static const struct { uint32_t err, o, v, why; } C[] = { { 0, 0, 0, 0 }, { 0, TA_OPB_CAP, 0, 0 }, { 8, 0, 0, 8 }, { 4, 0, 0, 4 }, { 1u << 20, 0, 0, 0 }, { 0, TA_OPB_CAP + 16, 0, 1 }, { 8, TA_OPB_CAP + 16, 0, 9 }, { 0, 0, 1, 2 }, { 12, 0, 0, 12 } };
+    for (int set = 0; set < 2; set++) for (unsigned i = 0; i < sizeof C / sizeof *C; i++) {
+        pos_mode = 0; pvr_state.ta_target = set; reading = -1; ta_pass = 0; pvr_sync_reg_buffer(); opb_unit();
+        rg[PVR_TA_OPB_POS] += set ? C[i].o / TA_OPB_OVF * TA_OPB_OVF1 + (C[i].o % TA_OPB_CAP) : C[i].o; rg[PVR_TA_VERTBUF_POS] = rg[C[i].v ? PVR_TA_VERTBUF_END : PVR_TA_VERTBUF_START] + 32 * C[i].v;
+        ta_tight = 0; pvr_state.render_busy = 1;
+        const uint32_t n = dc_perf_held, w = scene_over(C[i].err);
+        if (w != C[i].why || dc_perf_held - n != (w != 0) || ta_tight != 2u * (w != 0)) BAD("scene %u of set %d: %u, expected %u", i, set, w, C[i].why);
+        held_end(); if (pvr_state.render_busy || !woken) BAD("held_end"); woken = 0;
+    }
+    odd = 0; ta_tight = 0;
+    rg[PVR_TA_VERTBUF_POS] = rg[PVR_TA_VERTBUF_START]; rg[PVR_TA_OPB_POS] = rg[PVR_TA_OPB_END] >> 2;
+    for (int i = 0; i < 99; i++) if (scene_over(8) != 8) BAD("bit 3 at the limit, scene %d", i);
+    if (odd) BAD("odd %u", odd);
+    rg[PVR_TA_OPB_POS] = rg[PVR_TA_OPB_INIT] >> 2;
+    for (unsigned i = 1; i < 99; i++) if ((scene_over(8) != 0) != (i < ODD_MAX)) BAD("bit 3 with room, scene %u", i);
+    ta_tight = TIGHT_MAX; tight_n = 0;
+    if (ta_tight != TIGHT_MAX) BAD("ta_tight %u", ta_tight);
+    for (unsigned i = 0; i < TIGHT_MAX * TIGHT_N; i++) { if (!ta_tight) BAD("ta_tight back too early"); scene_over(0); }
+    if (ta_tight) BAD("ta_tight %u after good scenes", ta_tight);
+}
 /* ---- 4 */
 static int dma_on, dma_clean, dma_end;                         /* the channel's last transfer is a texture upload: ta_sync, which knows the TA's alone, does not wait for it */
 static dc_dma_ticket dc_dma_last(int e) { return (dc_dma_ticket)dma_on * 7u; }
@@ -245,7 +269,8 @@ int main(void) {
     scenes("SSS", 250, 0, 2, 4, 0);
     scenes("L.SLL", 30, 1, 2, 4, 0);          /* a large scene waits in set 0 while set 1 is rendered: not to be written over */
     scenes("LL", 2500, 1, 24, 24, 1);
-    reg(0, 2, 0, 0); reg(0, 2, 1600, 1600); reg(0, 2, TA_OPB_CAP, TA_OPB_CAP);
+    reg(0, 2, 0, 0); reg(0, 2, 1600, 1600); reg(0, 2, TA_OPB_CAP, TA_OPB_CAP); reg(0, 2, TA_OPB_CAP + 16, 2 * TA_OPB_CAP);
+    over();
     reg(1, 0, 0, 0); reg(1, 0, 1600, 1600); reg(2, -1, 1600, 0); reg(3, -1, 0, 0);
     pos_mode = 0;
     for (uint32_t k = 0; k < 9; k++) passes(k % 5 % TA_PASS_MAX + 1);

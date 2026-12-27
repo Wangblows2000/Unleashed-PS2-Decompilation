@@ -21,15 +21,22 @@ static void run(const asic_evt_handler_entry_t *e, uint32_t m, uint32_t code) { 
  * other two are read when SB_ISTNRM says that they hold something, or holds nothing itself: whatever a summary bit might miss is
  * still pending then, so the interrupt comes again at once with nothing in SB_ISTNRM, and all three are read. */
 uint32_t dc_holly_err;               /* every SB_ISTERR bit seen since boot, for the hang report: acknowledged here, most without a handler */
+uint32_t dc_ta_err;                  /* its bits TA_ERR (src/pvr/pvr_ta.c) since the last render was due: of the scene in the TA */
+void (*dc_holly_end)(void);          /* run once, when the handlers of the interrupt that set it have returned */
+uint32_t dc_holly_own;               /* holly_irq is installed: dc_holly_end will be run */
 static void holly_irq(irq_t src, irq_context_t *ctx, void *data) {
     (void)src; (void)ctx;
     const asic_evt_handler_entry_t (*const tab)[32] = data;
     const uint32_t n = ISTNRM;
     uint32_t m;
-    if (n) { ISTNRM = n; run(tab[0], n & 0x3FFFFFFFu, 0); }
+    if (n) {
+        ISTNRM = n; run(tab[0], n & 0x3FFFFFFFu, 0);
+        void (*const f)(void) = dc_holly_end;
+        if (f) { dc_holly_end = 0; f(); }
+    }
     if (n && !(n >> 30)) return;
     if ((m = ISTEXT) != 0) { ISTEXT = m; run(tab[1], m, 0x100); }
-    if ((m = ISTERR) != 0) { ISTERR = m; dc_holly_err |= m; run(tab[2], m, 0x200); }
+    if ((m = ISTERR) != 0) { ISTERR = m; dc_holly_err |= m; dc_ta_err |= m; run(tab[2], m, 0x200); }
 }
 
 /* ---------------- uptime ---------------- */
@@ -67,7 +74,7 @@ void dc_kosfast_init(void) {
     const irq_mask_t old = irq_disable();
     for (int i = 0; i < 3; i++) {
         const irq_cb_t cb = irq_get_handler(ext[i]);
-        if (cb.hdl && cb.data) irq_set_handler(ext[i], holly_irq, cb.data);   /* KOS's handler table is its argument */
+        if (cb.hdl && cb.data) { irq_set_handler(ext[i], holly_irq, cb.data); dc_holly_own = 1; }   /* KOS's handler table is its argument */
     }
     kos_tmu2 = irq_get_handler(EXC_TMU2_TUNI2);
     for (;;) {
