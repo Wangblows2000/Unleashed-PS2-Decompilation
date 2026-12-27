@@ -33,6 +33,7 @@ extern "C" {
 #endif
 DC_PVRMEM_WEAK void *dc_pvrmem_alloc_top(uint32_t bytes);   /* NULL when no hole fits (a probe: not counted as refused) */
 DC_PVRMEM_WEAK void *dc_pvrmem_alloc_code(uint32_t bytes);  /* the same, a code cache slot */
+DC_PVRMEM_WEAK int dc_pvrmem_trim(void *p, uint32_t bytes);   /* block p keeps its first bytes, the rest goes back; 0: not done */
 DC_PVRMEM_WEAK void dc_pvrmem_not_code(void *p);            /* a code cache slot given to another tenant */
 DC_PVRMEM_WEAK uint32_t dc_pvrmem_other_peak(uint32_t *now);   /* most bytes held by all but the code slots since the last call; now: held now */
 DC_PVRMEM_WEAK uint32_t dc_pvrmem_largest(void);

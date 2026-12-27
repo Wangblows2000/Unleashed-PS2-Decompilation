@@ -873,7 +873,7 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     /* one slot at a time only when one slot can be enough: a larger request emptied every spare one down to the floor, file pages read ahead
      * included (a disc read each), and still found no hole; it takes one run with code pages below (tests/mem/l2span_host.c) */
     while (!p && bytes <= (64u << 10) && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_try(bytes);
-    /* a large target (screen capture buffer, 600 KiB) needs one contiguous hole: scattered 64 KiB L2 slots, textures and
+    /* a large target (screen capture buffer, 480 or 600 KiB) needs one contiguous hole: scattered 64 KiB L2 slots, textures and
      * raw pages seldom make it (g105 DR: 25 L2 slots and the raw tier went for nothing, then 10 zvram zframes did), a run
      * of adjacent zvram zframes does by itself (src/mem/dc_zvram.c) */
     if (!p && !is_tex && bytes >= ZV_RUN_MIN && dc_zvram_release_run && dc_zvram_release_run(bytes)) p = vram_try(bytes);
@@ -1858,19 +1858,20 @@ typedef struct {
     uint8_t flat;                  /* content = one colour (a clear-only scene, not rendered): flat_col */
     uint32_t flat_col;
     uint8_t gcls;                  /* graphics policy class (GC_*, offscreen targets; sticky while the slot lives) */
+    uint8_t wide;                  /* screen: the open scene was drawn into with an extent above SCR_NARROW (its capture's width) */
     uint8_t gpend;                 /* draws dropped by the policy: content the game expects, never rendered */
 } tgt_t;
 /* clear tracking: clr_n = TA entries written by clear pieces (opaque untextured sprites without depth test, full
  * target height, one colour clr_col, left to right without gaps up to cov_x), bg_n = entries before what is drawn: the strip every
  * scene starts with (emit_none), background copy / flat quad, cov_bad = anything else drawn (sprites; other primitives show up as extra entries at the seal) */
-typedef struct { int8_t tgt, src, dst; uint8_t self, tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; uint16_t reads; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; uint32_t cr[TA_NLISTS]; uint8_t cm[TA_NLISTS]; float fl[2]; } scn_t;   /* fl: fog_tab; cr, cm: clip_to; sent: at the TA already (streamed); reads: screen capture buffers it samples (bits) */
+typedef struct { int8_t tgt, src, dst; uint8_t self, tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; uint16_t reads; int order; uint16_t w; uint32_t clr_n, bg_n, clr_col; float cov_x; uint32_t cr[TA_NLISTS]; uint8_t cm[TA_NLISTS]; float fl[2]; } scn_t;   /* fl: fog_tab; cr, cm: clip_to; sent: at the TA already (streamed); reads: screen capture buffers it samples (bits) */
 static tgt_t tg[TGT_MAX];
 /* Committed content state per target: where its content lives (latest capture / flat colour) as of the last rendered
  * flip. A skipped game frame (frame skip, src/pvr/dc_gfx_policy.c) builds scenes that are dropped, so the latest /
  * flat / flat_col values its seals and clear-only scenes set describe renders that never happen; skip_flip() puts the
  * committed values back. Real GS memory changes keep both in step: an upload over a target (tgt_invalidate_range) and
  * a slot made anew (tgt_get). */
-static struct { int8_t latest; uint8_t flat; uint32_t flat_col; } tk[TGT_MAX];
+static struct { int8_t latest; uint8_t flat; uint16_t w; uint32_t flat_col; } tk[TGT_MAX];   /* w: scr_w of latest */
 /* tgr0 / tgr1: tgt_range of every used target (unused: empty), for the two range tests each IMAGE upload makes over the
  * table (b190p Dragon Road: 0.47 ms per frame walking the 92-byte entries); recomputed after used / fbp / fbw / psm /
  * gh of a target changed (tgt_get, tgt_geometry, build_full: every store to them sets tgr_chg) */
@@ -1892,19 +1893,26 @@ static uint32_t pow2_at_least(uint32_t v) { uint32_t p = 8; while (p < v) p <<= 
  * stays open and samples a target again after each redraw holds them all, up to SCR_N); one or two in every game log. (A
  * buffer per target, by turns, gave the back buffer and the display copy, both open at a flush, the same one: the later
  * capture replaced the earlier, picture squeezed to the back buffer's 512 columns, or black.) A capture is the
- * 640x480 render area only (600 KiB, render pitch 640 pixels) and is sampled as a stride texture (PVR_TXRFMT_X32_STRIDE,
- * TEXTURE_MODULO = 640 / 32, the only stride width in use): texture size and UVs stay 1024x512 as for the former
- * 1024x512 buffers (1 MiB each; the 384 columns / 32 rows outside the render area were never written). Offscreen
- * targets keep power-of-two buffers. */
+ * render area only. A scene whose GS extent is at most 512 PVR pixels wide (the back buffer: FBW 8 under a 640-pixel DISPLAY; tgt_wext):
+ * 512x480, 480 KiB, sampled as a plain 512x512 texture. Any other: 640x480, 600 KiB, a 1024x512 stride texture
+ * (PVR_TXRFMT_X32_STRIDE). TEXTURE_MODULO is one register for a whole render: 640 / 32 is the only stride in use, so a scene
+ * can read captures of both widths. Offscreen targets keep power-of-two buffers.
+ * scr_w: width (= pitch) of what buffer k holds, set with the scene that draws it (scn_t.w); scr_a: width it is allocated for. */
 #define SCR_STRIDE 640u
+#define SCR_NARROW 512u
 #define SCR_N (TGT_MAX + 1)
 static pvr_ptr_t scr_buf[SCR_N];
 static uint32_t scr_stamp[SCR_N];
+static uint16_t scr_w[SCR_N], scr_a[SCR_N];
 static inline pvr_ptr_t *tgt_bufp(tgt_t *T, int k) { return T->screen ? &scr_buf[k] : &T->buf[k]; }
 static inline uint32_t *tgt_stampp(tgt_t *T, int k) { return T->screen ? &scr_stamp[k] : &T->stamp[k]; }
-static inline uint32_t tgt_pitch(const tgt_t *T) { return T->screen ? SCR_STRIDE : T->tw; }             /* render pitch, px */
-static inline uint32_t tgt_bytes(const tgt_t *T) { return T->screen ? SCR_STRIDE * T->ph * 2 : T->tw * T->th * 2; }
-static inline uint32_t tgt_txfmt(const tgt_t *T) { return PVR_TXRFMT_RGB565 | PVR_TXRFMT_NONTWIDDLED | (T->screen ? PVR_TXRFMT_X32_STRIDE : 0); }
+static inline uint32_t scr_bytes(uint32_t w) { return w * 480u * 2u; }   /* 614400 or 491520 */
+static inline int tgt_narrow(const tgt_t *T, int k) { return T->screen && scr_w[k] == SCR_NARROW; }
+static inline uint32_t tgt_tw(const tgt_t *T, int k) { return tgt_narrow(T, k) ? SCR_NARROW : T->tw; }   /* texture width of buffer k */
+static inline uint32_t tgt_txfmt(const tgt_t *T, int k) { return PVR_TXRFMT_RGB565 | PVR_TXRFMT_NONTWIDDLED | (T->screen && !tgt_narrow(T, k) ? PVR_TXRFMT_X32_STRIDE : 0); }
+/* width of the target's GS extent in PVR pixels (a screen-class target narrower than the display, e.g. FBW 8 = 512
+ * pixels under a 640-pixel DISPLAY, renders 1:1 into the left part of the picture) */
+static float tgt_wext(const tgt_t *T) { float w = T->fbw * 64.0f * T->sx; return w < T->pw ? w : T->pw; }
 
 static void tgt_geometry(tgt_t *T) {
     if (T->screen) {
@@ -1912,6 +1920,7 @@ static void tgt_geometry(tgt_t *T) {
         T->sx = 640.0f / sw; T->sy = 480.0f / sh; T->pw = 640; T->ph = 480;
         if (!T->gw) T->gw = (uint16_t)sw;
         if (!T->gh) { T->gh = (uint16_t)sh; tgr_chg = 1; }
+        T->wide |= tgt_wext(T) > (float)SCR_NARROW;
     } else {
         T->sx = T->sy = 1.0f;
         T->pw = T->gw > 640 ? 640 : T->gw; T->ph = T->gh > 480 ? 480 : T->gh;
@@ -1959,31 +1968,39 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
  * each buffer then stood unused for minutes in the place of nine code slots. Dragon Road, 90 s: 22+45 -> 22+18.)
  * g55 Dragon Road: two background copies at the start of play made the 2nd 1 MiB buffer, then unused but kept - L2
  * code slots 18+32 -> 18+13, 14 disc page-ins/s. */
-static inline uint32_t scr_bytes(void) { return SCR_STRIDE * 480u * 2u; }   /* = tgt_bytes() of a screen target: 640x480 stride buffer, 614400 B */
+static uint32_t scr_tail[SCR_N], scr_wide_ms;   /* frame in which the columns from SCR_NARROW on were used last; when a wide capture was made last */
 #define SCR_IDLE_MS 3000u
 static uint32_t scr_seen[SCR_N], scr_ms[SCR_N], scr_idle_ms = SCR_IDLE_MS, scr_freed, scr_free_ms;   /* scr_free_ms: when the last one went back */
 static int scr_held(int k) {   /* screen buffer k holds the newest content of a used screen target, or a screen scene is open */
     for (int i = 0; i < TGT_MAX; i++) if (tg[i].used && tg[i].screen && (tg[i].latest == k || tg[i].open >= 0)) return 1;
     return 0;
 }
+static void scr_free(int k) { const uint32_t b = scr_bytes(scr_a[k]); vfree(scr_buf[k], b, scr_stamp[k]); vram_rtt -= b; scr_buf[k] = NULL; }
 static void scr_idle_free(void) {
     uint32_t now = (uint32_t)timer_ms_gettime64();
     for (int k = 0; k < SCR_N; k++) {
         if (!scr_buf[k]) continue;
+        /* a wide buffer that holds narrow captures now (the menus' in a stage): its end goes back, the picture stays where it is */
+        if (dc_pvrmem_trim && scr_a[k] > SCR_NARROW && scr_w[k] == SCR_NARROW && scr_tail[k] <= retired() && now - scr_wide_ms >= scr_idle_ms &&
+            dc_pvrmem_trim(scr_buf[k], scr_bytes(SCR_NARROW))) {
+            vram_rtt -= scr_bytes(scr_a[k]) - scr_bytes(SCR_NARROW); scr_a[k] = SCR_NARROW;
+            printf("GS-PVR: screen capture buffer %d now %lu KiB\n", k, (unsigned long)(scr_bytes(SCR_NARROW) >> 10));
+        }
         if (!scr_ms[k] || scr_stamp[k] != scr_seen[k]) { scr_seen[k] = scr_stamp[k]; scr_ms[k] = now | 1; continue; }
         if (now - scr_ms[k] < scr_idle_ms) continue;
         if (scr_held(k)) continue;
-        vfree(scr_buf[k], scr_bytes(), scr_stamp[k]); vram_rtt -= scr_bytes(); scr_buf[k] = NULL;
+        scr_free(k);
         printf("GS-PVR: screen capture buffer %d (%lu KiB) back to the VRAM heap after %lu ms unused (%lu given back)\n", k,
-               (unsigned long)(scr_bytes() >> 10), (unsigned long)(now - scr_ms[k]), (unsigned long)++scr_freed);
+               (unsigned long)(scr_bytes(scr_a[k]) >> 10), (unsigned long)(now - scr_ms[k]), (unsigned long)++scr_freed);
         scr_ms[k] = 0; scr_free_ms = now;
     }
 }
-static int tgt_buf(tgt_t *T, int k) {
+static int tgt_buf(tgt_t *T, int k, uint32_t w) {   /* w: a screen capture's width */
     pvr_ptr_t *p = tgt_bufp(T, k);
     if (*p) return 1;
-    *p = vram_alloc(tgt_bytes(T), 0);
+    *p = vram_alloc(T->screen ? scr_bytes(w) : T->tw * T->th * 2u, 0);
     if (!*p) { warn_once(22, "PVR VRAM exhausted for render target"); return 0; }
+    if (T->screen) scr_a[k] = (uint16_t)w;
     if (T->screen && scr_freed) {
         if ((uint32_t)timer_ms_gettime64() - scr_free_ms >= scr_idle_ms) scr_idle_ms = SCR_IDLE_MS;
         else if (scr_idle_ms < 4 * SCR_IDLE_MS) scr_idle_ms *= 2;
@@ -2025,27 +2042,41 @@ static int scn_dst(int si) {
             else need |= 1u << U->latest;
         }
         const uint32_t busy = need | open | s->reads;
-        k = s->src >= 0 && !s->self && scr_buf[s->src] && !((need | open) >> s->src & 1) ? s->src : -1;
-        if (k >= 0) gs_pvr_stats.cap_own++;
-        if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!((busy | old) >> j & 1) && scr_buf[j]) k = j;
-        if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!(busy >> j & 1) && scr_buf[j]) k = j;
+        uint32_t w = T->wide ? SCR_STRIDE : SCR_NARROW, small = 0;   /* small: buffers too narrow for it */
+        if (T->wide) { scr_wide_ms = (uint32_t)timer_ms_gettime64(); for (int j = 0; j < SCR_N; j++) if (scr_buf[j] && scr_a[j] < w) small |= 1u << j; }
+        k = s->src >= 0 && !s->self && scr_buf[s->src] && scr_w[s->src] >= w && !((need | open) >> s->src & 1) ? s->src : -1;
+        if (k >= 0) { gs_pvr_stats.cap_own++; w = scr_w[k]; }      /* read and written at one pitch */
+        if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!((busy | old | small) >> j & 1) && scr_buf[j]) k = j;
+        if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!((busy | small) >> j & 1) && scr_buf[j]) k = j;
+        /* too narrow, unused in this frame (no scene waiting to be sent draws into it or reads it): made anew instead of one more */
+        if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if ((small & ~busy) >> j & 1 && scr_stamp[j] != frame_no) k = j;
+        if (k >= 0 && small >> k & 1) {
+            scr_free(k);
+            for (int i = 0; i < TGT_MAX; i++) if (tg[i].screen) { if (tg[i].latest == k) tg[i].latest = -1; if (tk[i].latest == k) tk[i].latest = -1; }
+        }
         if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!(busy >> j & 1) && !scr_buf[j]) k = j;
-        if (k >= 0 && !tgt_buf(T, k)) k = -1;
+        if (k >= 0 && !tgt_buf(T, k, w)) k = -1;
         if (k < 0) {
-            const uint32_t m[2] = { ~open & s->reads, ~open };
-            for (int q = 0; q < 2 && k < 0; q++) for (int j = SCR_N - 1; j >= 0; j--) if ((m[q] >> j & 1) && scr_buf[j]) k = j;
+            const uint32_t m[4] = { ~open & s->reads & ~small, ~open & ~small, ~open & s->reads, ~open };
+            for (int q = 0; q < 4 && k < 0; q++) for (int j = SCR_N - 1; j >= 0; j--) if ((m[q] >> j & 1) && scr_buf[j]) k = j;
             if (k < 0) return 0;
             gs_pvr_stats.cap_other++;
+            if (w > scr_a[k]) w = scr_a[k];                        /* no VRAM for a wide one: without the columns on the right */
         }
+        if (w > SCR_NARROW) scr_tail[k] = frame_no;
+        else if (scr_w[k] > SCR_NARROW) scr_tail[k] = scr_stamp[k];
+        scr_w[k] = s->w = (uint16_t)w;
         for (int i = 0; i < TGT_MAX; i++) if (i != s->tgt && tg[i].screen) {
             if (tg[i].latest == k) tg[i].latest = -1;
             if (tk[i].latest == k) tk[i].latest = -1;
         }
         s->dst = (int8_t)k;
-    } else if (!tgt_buf(T, k)) return 0;
+    } else if (!tgt_buf(T, k, 0)) return 0;
     ta_zdrop(*tgt_bufp(T, k));   /* what the kept masks hid there is drawn anew (a scene that goes on has its own already) */
     return 1;
 }
+static uint32_t scn_w(const scn_t *s) { const tgt_t *T = &tg[s->tgt]; return T->screen ? s->w : T->pw; }          /* render width of a capture, px */
+static uint32_t scn_pitch(const scn_t *s) { const tgt_t *T = &tg[s->tgt]; return T->screen ? s->w : T->tw; }
 /* GS memory occupied by a target, in 256-byte blocks */
 static void tgt_range(const tgt_t *T, uint32_t *b0, uint32_t *b1) {
     const uint32_t h = T->gh ? T->gh : 32;                      /* page rows: 64 (PSMCT16 / 16S) or 32 lines */
@@ -2118,9 +2149,6 @@ static void seg_close(void) {
     for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].e[l] = ta_cnt[l]; segs[cur_seg].le[l] = ta_less[l]; }
     cur_seg = cur_scn = cur_sgt = -1;
 }
-/* width of the target's GS extent in PVR pixels (a screen-class target narrower than the display, e.g. FBW 8 = 512
- * pixels under a 640-pixel DISPLAY, renders 1:1 into the left part of its capture) */
-static float tgt_wext(const tgt_t *T) { float w = T->fbw * 64.0f * T->sx; return w < T->pw ? w : T->pw; }
 static uint32_t scn_entries(int si) {
     uint32_t n = 0;
     for (int j = 0; j < nseg; j++) if (seg_scn[j] == si) for (int l = 0; l < TA_NLISTS; l++) n += segs[j].e[l] - segs[j].s[l];
@@ -2243,7 +2271,7 @@ static int seg_ensure(int ti, int clear) {
         if (prior >= 0 && !clear) { s->src = prior; s->dst = prior ^ 1; }
         else { s->src = -1; s->dst = prior < 0 ? 0 : (T->sampled ? prior ^ 1 : prior); }
         if (T->screen) { s->dst = -1; if (s->src >= 0) s->reads = (uint16_t)(1u << s->src); }   /* dst: scn_dst */
-        T->open = si; T->nscenes++;
+        T->open = si; T->nscenes++; T->wide = tgt_wext(T) > (float)SCR_NARROW;
         /* GS memory under the target is overwritten: textures uploaded there are gone */
         uint32_t b0, b1; tgt_range(T, &b0, &b1);
         pd_sync();
@@ -2279,14 +2307,14 @@ static void emit_bg(int si) {
     pvr_ptr_t src = *tgt_bufp(T, s->src);
     if (!src || !ta_avail(TA_OP, 5)) { DC_STAT(ta_guard_bg(src != NULL)); return; }   /* header + 4 vertices, never a partial strip */
     pvr_poly_cxt_t cx; pvr_poly_hdr_t h;
-    pvr_poly_cxt_txr(&cx, PVR_LIST_OP_POLY, tgt_txfmt(T), T->tw, T->th, src, PVR_FILTER_NEAREST);
+    pvr_poly_cxt_txr(&cx, PVR_LIST_OP_POLY, tgt_txfmt(T, s->src), tgt_tw(T, s->src), T->th, src, PVR_FILTER_NEAREST);
     cx.gen.culling = PVR_CULLING_NONE;
     cx.depth.comparison = PVR_DEPTHCMP_ALWAYS; cx.depth.write = PVR_DEPTHWRITE_DISABLE;
     cx.txr.env = PVR_TXRENV_REPLACE;
     hdr_compile(&h, &cx);
     if (!ta_put32(TA_OP, (const uint32_t *)&h)) return;
-    float u1 = (float)T->pw / T->tw, v1 = (float)T->ph / T->th;
-    float xs[4] = { 0, (float)T->pw, 0, (float)T->pw }, ys[4] = { 0, 0, (float)T->ph, (float)T->ph };
+    const float w = tgt_narrow(T, s->src) ? (float)SCR_NARROW : (float)T->pw, u1 = w / tgt_tw(T, s->src), v1 = (float)T->ph / T->th;
+    float xs[4] = { 0, w, 0, w }, ys[4] = { 0, 0, (float)T->ph, (float)T->ph };
     float us[4] = { 0, u1, 0, u1 }, vs[4] = { 0, 0, v1, v1 };
     for (int i = 0; i < 4; i++) {
         uint32_t d[8];
@@ -2523,6 +2551,7 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
         if (gh > T->gh) { T->gh = gh; tgr_chg = 1; }
     }
     tgt_geometry(T);
+    if (T->wide && strm >= 0 && T->open == strm && T->screen && scn[strm].w == SCR_NARROW) scene_seal(strm, 0, 0);   /* streams into a narrow capture: goes on in a wide one */
     geo.none = x1 <= x0 || y1 <= y0;
     cur.tgt = ti; T->dxy = xy; T->dsc = sc;
     fk.kx = T->sx / 16.0f; fk.ky = T->sy / 16.0f; fk.geo = 3;
@@ -2584,8 +2613,8 @@ static __attribute__((noinline)) int tex_target(tgt_t *T, const int gk, const in
     if (TT->latest < 0) { warn_once(27, "sampled render target has no content (previous frame / dropped)"); S.no_tex++; return 0; }
     TT->sampled = 1; *tgt_stampp(TT, TT->latest) = frame_no;
     if (TT->screen) cur.reads = 1u << TT->latest;
-    H->ptr = *tgt_bufp(TT, TT->latest); H->w = TT->tw; H->h = TT->th; H->fmt = tgt_txfmt(TT);
-    fk.ua = (float)(1u << tw) * TT->sx / TT->tw; fk.ub = ox * TT->sx / TT->tw;
+    H->ptr = *tgt_bufp(TT, TT->latest); H->w = tgt_tw(TT, TT->latest); H->h = TT->th; H->fmt = tgt_txfmt(TT, TT->latest);
+    fk.ua = (float)(1u << tw) * TT->sx / H->w; fk.ub = ox * TT->sx / H->w;
     fk.va = (float)(1u << th) * TT->sy / TT->th; fk.vb = oy * TT->sy / TT->th;
     return 1;
 }
@@ -2697,6 +2726,7 @@ static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *c
         H.bilinear = bil >> 5;
         H.noalpha = !tcc || !tex_alpha || cur.use_fix || list == TA_OP || cur.force_a;
         H.uvclamp = (uint32_t)(wu == 1 || wu == 2) << 1 | (uint32_t)(wv == 1 || wv == 2);   /* PVR_UVCLAMP_U 2, _V 1 */
+        if (cur.reads && H.w == SCR_NARROW) H.uvclamp |= 2;            /* a narrow capture ends at u = 1: the filter must not reach column 0 */
     }
     if (gk == GK_BLOB) { H.noalpha = 0; H.uvclamp = PVR_UVCLAMP_UV; H.znowr = 1; }
     hdr_words((uint32_t *)&cur.hdr, &H);
@@ -4711,7 +4741,7 @@ static int batch_submit(void) {
         tgt_t *T = &tg[scn[si].tgt];
         end_clips(&scn[si]);
         if (scn[si].to_fb) { ta_scene(NULL, 0, 0, 0, sg, ns); on_screen = 1; }
-        else { ta_scene(*tgt_bufp(T, scn[si].dst), T->pw, T->ph, tgt_pitch(T), sg, ns); S.rtt_scenes++; }
+        else { ta_scene(*tgt_bufp(T, scn[si].dst), scn_w(&scn[si]), T->ph, scn_pitch(&scn[si]), sg, ns); S.rtt_scenes++; }
         S.scenes++; S.frame_scenes++;
     }
     return on_screen;
@@ -5270,7 +5300,7 @@ static void sealed_send(void) {   /* the sealed scenes not sent yet, now (their 
         int k = ord[q]; ta_seg_t g2[SEG_MAX]; uint32_t n2 = seg_ranges(k, g2); tgt_t *U = &tg[scn[k].tgt];
         end_clips(&scn[k]);
         if (scn[k].to_fb) ta_scene(NULL, 0, 0, 0, g2, n2);
-        else { ta_scene(*tgt_bufp(U, scn[k].dst), U->pw, U->ph, tgt_pitch(U), g2, n2); S.rtt_scenes++; }
+        else { ta_scene(*tgt_bufp(U, scn[k].dst), scn_w(&scn[k]), U->ph, scn_pitch(&scn[k]), g2, n2); S.rtt_scenes++; }
         scn[k].sent = 1; S.scenes++; S.frame_scenes++;
     }
 }
@@ -5306,7 +5336,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
 #ifndef DC_NOSTATS
         ta_strm_open = 1;
 #endif
-        if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T), 0)) return 0;   /* not kicked: batch_flush instead */
+        if (!ta_open(*tgt_bufp(T, s->dst), scn_w(s), T->ph, scn_pitch(s), 0)) return 0;   /* not kicked: batch_flush instead */
         strm = si; strm_bytes = strm_vram = strm_in = strm_bd = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
         ta_strm_begin();
     }
@@ -5582,8 +5612,9 @@ static void skip_flip(void) {
         scn[si].drop = 1;
     }
     for (int i = 0; i < TGT_MAX; i++) {
-        if (i == keep) { tk[i].latest = tg[i].latest; tk[i].flat = tg[i].flat; tk[i].flat_col = tg[i].flat_col; continue; }
+        if (i == keep) { tk[i].latest = tg[i].latest; tk[i].flat = tg[i].flat; tk[i].flat_col = tg[i].flat_col; if (tg[i].latest >= 0) tk[i].w = scr_w[tg[i].latest]; continue; }
         tg[i].latest = tk[i].latest; tg[i].flat = tk[i].flat; tg[i].flat_col = tk[i].flat_col;
+        if (tg[i].screen && tk[i].latest >= 0) scr_w[tk[i].latest] = tk[i].w;
         if (tg[i].latest >= 0 && !*tgt_bufp(&tg[i], tg[i].latest)) tg[i].latest = tk[i].latest = -1;   /* buffer gone */
     }
     gs_pvr_stats.scenes = 0; S.frame_scenes = 0; S.fskip++;
@@ -5650,7 +5681,7 @@ void dc_gs_pvr_flip(void) {
     DC_STAT(cut_stat());
     ta_frame_end();
     batch_reset();
-    for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; tk[i].latest = tg[i].latest; tk[i].flat = tg[i].flat; tk[i].flat_col = tg[i].flat_col; }
+    for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; tk[i].latest = tg[i].latest; tk[i].flat = tg[i].flat; tk[i].flat_col = tg[i].flat_col; if (tg[i].latest >= 0) tk[i].w = scr_w[tg[i].latest]; }
     frame_prims = 0; dirty = 1; geo.ok = 0; pt_lock = 0; vn = 0; vq_end = 0; zc.n = 0;
     if (on_screen) { fc_snap[frame_no & 7] = pvr_flips(); frame_no++; dc_gfx_stats.part_prev = dc_gfx_stats.part_frame; dc_gfx_stats.part_frame = 0;
                      dc_gfx_stats.frames++; if (dc_gfx_stats.part_prev > dc_gfx_stats.part_hw) dc_gfx_stats.part_hw = dc_gfx_stats.part_prev; }
