@@ -45,7 +45,11 @@ int main(int argc, char **argv) {
     for (uint32_t run = 0; run < 3000; run++) {
         rs = run + 77; memset((void *)(uintptr_t)lo, 0, sz); dc_gp_at = 0;   /* a new chain: as the kick does */
         const uint32_t c = G + 64 * rnd(2), T = 0x00900000, B = 0x00A00000, S = 0x00B00000;
-        W(0x00873F48u) = G; W(G) = 2; W(G + 4) = (c != G); W(c + 0x24) = T; const uint32_t un = !rnd(8); W(c + 0x2C) = B + 16 * un;
+        W(0x00873F48u) = G; W(G) = 2; W(G + 4) = (c != G); W(c + 0x24) = T; uint32_t un = !rnd(8);
+#ifdef DC_NOSTATS
+        un = 0;   /* off 64 bytes the slow way keeps no constants, so the two builds would leave out different ones; the statistics pair has these starts */
+#endif
+        W(c + 0x2C) = B + 16 * un;
         W(0x00873E80u) = 0x0089EB40u; W(0x0076BA1Cu) = 0x3F800000u;
         const uint32_t odd = !rnd(6);      /* the end packet of the textures: TEXFLUSH, or another one */
         W(0x0089EB40u) = 0x8001 + (odd && rnd(2)); W(0x0089EB44u) = 0x10000000u; W(0x0089EB48u) = 0xE; W(0x0089EB58u) = odd ? 0x3D : 0x3F; W(0x0089EB68u) = 0x47;

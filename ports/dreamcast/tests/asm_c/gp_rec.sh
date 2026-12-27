@@ -11,14 +11,16 @@ CC="gcc -O1 -w -Isrc/platform -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-s
 $CC -DGP_NO_REC -o $T/a tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/a > $T/a.out
 $CC -o $T/b tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/b > $T/b.out
 cmp $T/a.out $T/b.out
+$CC -DGP_NO_REC -DDC_NOSTATS -o $T/d tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/d > $T/d.out   # (it leaves out VU1 constants, with or without records)
 $CC -DDC_NOSTATS -o $T/c tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/c > $T/c.out   # the console's build: no comparison tags
-cmp $T/a.out $T/c.out; echo "gp_rec: chains equal"
+cmp $T/d.out $T/c.out; echo "gp_rec: chains equal"
 neg() {   # NAME SED-EXPR [FILE]
   F=${3:-src/platform/dc_gspacket.c}; sed "$2" $F > $T/mut.c
   if cmp -s $F $T/mut.c; then echo "gp_rec: negative control ($1) did not apply"; exit 1; fi
   if [ -n "$3" ]; then S="src/platform/dc_gspacket.c $T/mut.c"; else S="$T/mut.c $T/gf.c"; fi
+  R=$T/a.out; [ -z "$4" ] || R=$T/d.out
   $CC $4 -o $T/m tests/asm_c/gp_rec.c $S
-  if $T/m > $T/m.out 2>/dev/null && cmp -s $T/a.out $T/m.out; then echo "gp_rec: negative control passed: $1"; exit 1; fi; echo "gp_rec: control ($1) differs, as it must"
+  if $T/m > $T/m.out 2>/dev/null && cmp -s $R $T/m.out; then echo "gp_rec: negative control passed: $1"; exit 1; fi; echo "gp_rec: control ($1) differs, as it must"
 }
 neg "a value's upper half" 's/ && w\[0\] == lo && w\[1\] == hi)/ \&\& w[0] == lo)/'
 neg "a register nothing was sent to yet" 's/if ((gp_gs.ok & b) && w/if (w/'
