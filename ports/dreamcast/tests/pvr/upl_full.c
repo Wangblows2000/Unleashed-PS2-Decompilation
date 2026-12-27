@@ -19,7 +19,8 @@
 #define RS_T 2u
 #define PARK_TICKS 2
 enum { PF_FULL = 0, PF_AGE, PF_VRAM, PF_N, PF_PARK = -1 };
-typedef struct { uint32_t hhi, hlo; } pvtx_rec_t;
+typedef struct { uint32_t hhi, hlo, kind; } pvtx_rec_t;
+enum { PVTX_CLUT = 2 };
 typedef struct { uint16_t vhead, cn, nr; uint8_t vk; uint32_t vstamp, vbytes, vfp, cfp; void *vram; uint32_t *cdat; const pvtx_rec_t *r0; } upl_t;
 static upl_t upl[UPL_MAX];
 typedef struct { uint16_t b0, b1; uint8_t set, hv, st, pu; } ub_t;

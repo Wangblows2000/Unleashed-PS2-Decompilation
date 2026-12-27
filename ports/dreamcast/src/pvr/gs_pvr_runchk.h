@@ -115,11 +115,13 @@ static void run_chk(const rset_t *S1, const uint32_t *q, const void *ic) {
     }
     if (ictx.stub != keep.stub || ictx.next != keep.next || ictx.check != keep.check || ictx.nrec != keep.nrec || ictx.span != keep.span || ictx.ba != keep.ba)
         ck_bad("sequence", (uint32_t)(uintptr_t)ictx.stub, ictx.next, keep.next);
-    if (nus != ncm) ck_bad("table size", (uint32_t)nus, (uint32_t)ncm, S1->stub);
-    for (int k = 0; k < nus && k < ncm; k++) {
-        const int u = us[k];
-        if (cm[k].b0 != ub[u].b0 || cm[k].b1 != ub[u].b1 || (cm[k].hlo | cm[k].hhi) != ((uint32_t)upl[u].id | (uint32_t)(upl[u].id >> 32)) || !upl_live_at(u) || upl_asleep(u)) { ck_bad("table", cm[k].b0, ub[u].b0, S1->stub); break; }
-        if (k && ub[u].b0 < ub[us[k - 1]].b1) { ck_bad("order", (uint32_t)k, ub[u].b0, 0); break; }
+    int j = 0;
+    for (int k = 0; k < ncm; k++) {                    /* (a CLUT, 4 blocks at most, can be gone before its blocks are written over: rs_pic) */
+        const int u = j < nus ? us[j] : -1;
+        if (u >= 0 && cm[k].b0 == ub[u].b0 && cm[k].b1 == ub[u].b1 && (cm[k].hlo | cm[k].hhi) == ((uint32_t)upl[u].id | (uint32_t)(upl[u].id >> 32)) && upl_live_at(u) && !upl_asleep(u)) { j++; continue; }
+        if (cm[k].b1 - cm[k].b0 > 4) { ck_bad("table", cm[k].b0, u >= 0 ? ub[u].b0 : 0, S1->stub); break; }
     }
+    if (j != nus) ck_bad("table: more", (uint32_t)j, (uint32_t)nus, S1->stub);
+    for (int k = 1; k < nus; k++) if (ub[us[k]].b0 < ub[us[k - 1]].b1) { ck_bad("order", (uint32_t)k, ub[us[k]].b0, 0); break; }
     (void)kb;
 }
