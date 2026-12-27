@@ -1417,6 +1417,17 @@ Right as they are: code slots (L2_IDLE_FLIPS, EP_FLIPS, PH_KEEP), texture copies
 the time doubles when it is wanted back; PIN_MS / RF_WAIT_MS are DMA safety; ADXF_IDLE_MS (3 s) gives back load buffers; sound, disc and VU1 waits follow the
 hardware's clock. TRK64 is a census. No run or console number for these changes yet.
 
+### 19.30 Which page goes when every page is in use (2026-12-27, hw-coll)
+Replay with the real `zr_reclaim_` and `prot_admit` (tests/mem/victim_host.sh: 160 frames, every page used once an update or more). Two faults of the
+order of victims, not of the protected set (its size and the rule that swaps its members changed nothing in the replay):
+- the evictor, which only wants 3 free frames in reserve, took protected pages after its fourth sweep: `fseen` was not kept for them, so the test
+  "seen in the last second" let them through. It takes none now, and their uses are noted. 2 pages over: 8.7 -> 5.5 stores an update;
+- a file page with its bytes in VRAM was held for a second like one that has to come from the disc, and compressed pages went instead. For a fault it
+  is a victim like any other now. 8 pages over: 26.5 stores -> none, 24 copies from VRAM instead of 5. A copy is about 2 ms (20.12), a store and a
+  restore 12 ms and more in the emulator (console: not measured).
+The return of such a page rests on its VRAM slot: when a code page takes the slot meanwhile, it comes from the disc (190 ms). Watch `max reread` in
+"anon: rate". Host replay only so far, no run.
+
 ### 20.12 Code pages come in by 4 KiB parts (2026-12-25, hw-preplay)
 **Why.** A copy of a 64 KiB code page out of VRAM costs 2.06 ms: 2,048 bursts of 0.61 us (1.25 ms), the checksum, the write-back. Of the bursts only fewer bytes save
 time. The pages that go round the 6 free frames run very little of themselves before they leave again: replay of the block logs (tests/mem/coldreplay.py's
@@ -1818,3 +1829,7 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
   resident first key of each page picks the page, an answer reads one. `dc_entry_amb` (26 KB, tools/entry_amb.py) had no reader left: gone.
   235 KB together; END_LIMIT 8c287000 -> 8c257000, three frames more for the pool. Host test: every address of 0xD0000..0x8CEA00,
   0 wrong. Computed for late1: _end about 8c24ed00, 33 KB below the new limit.
+- 2026-12-27 (hw-coll), second part, 149 KB: the 1,935 destructor and 154 constructor wrappers of gamelink's stubs.c share one body per
+  kind (dc_mwdt, dc_mwct; 122,876 -> 33,520 bytes); static constructors of cold objects (.text.startup, 15 KB) in .cold; the operand
+  cache purge without KOS's 16 KiB buffer; movie tables with the movie (13 KB), 1,024 wave records (8 KB), 16-bit ring chunks (8 KB).
+  END_LIMIT 8c257000 -> 8c237000, five frames under late1's. Computed for late1: _end about 8c22a700, 50 KB below the limit; no link yet.
