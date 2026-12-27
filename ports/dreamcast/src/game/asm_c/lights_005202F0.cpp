@@ -2,7 +2,7 @@
  * list by kind (0 parallel, 3 the last), the vertex program that takes them (table 0x768C30, 32 bytes: id, most of each kind, all, two
  * marks), up to max[0] colours and directions, then func_00536940 sends the last four rows.
  * Lights: 8 x 0x84 bytes at 0x89C190: on, type 4, kind 8, colour 0xC, colour times strength 0x1C, direction 0x30, place 0x3C, aim 0x48,
- * angles 0x60, order 0x6C. All off, as after 0x51F240, is the common case.
+ * angles 0x60, order 0x6C. Kinds are 0-3: above, the lists would overlap, and the original then reads kind and count again. All off, as after 0x51F240, is the common case.
  * Verification: tests/asm_c/test_lights.sh (translated original against this, host). */
 #pragma GCC optimize("Os", "no-tree-loop-distribute-patterns")
 #include <stdint.h>
