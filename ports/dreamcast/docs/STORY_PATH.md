@@ -23,8 +23,10 @@ Story structure seen so far: stg011 (Windmill Isle, stage id 6) is played as con
 the result (S_RESULT voice, JINGLE/CLEAR.ADX), autosaves (MAutoSave 19) and loads the next section of the same stage.
 
 State (2026-12-21 05:45): the hub (town / world map) is not reached yet. stg011 section 1 clears and autosaves
-(b199p, b201p with the entry_amb fix); section 2 teaches boost ("If you press the X button..."): holding X from before
-the lesson never boosts, re-pressing X does (story_to_hub_e.pad), and Sonic then reaches the town part of the stage
+(b199p, b201p with the entry_amb fix); section 2 was read as a boost lesson for X. That is wrong: the PS2 text says
+circle = Sonic Boost ("Once it's full, press the circle button to do a Sonic Boost!"), square = slide, cross = homing attack; the action
+table 0x7542D0 has the ground boost (bit 0x8) on circle too, and in act 1 B takes 15.5 of 60 energy, X none (c21cgame). So on the
+Dreamcast B boosts and X slides, and the prompts are right. With X pressed again and again (story_to_hub_e.pad) Sonic then reaches the town part of the stage
 but gets stuck at fences (E: field 19800). Next: story_to_hub_e/g from build-story/vmu_s1a (section-1 card) on the
 Deck once it is open, several in parallel, and keep the best; once a card is saved in the hub, story_hub_explore.pad
 (town / world map pointer sweep). Pause menu items are not drawn on b201p and item 1 acts as Continue (ws-vram).

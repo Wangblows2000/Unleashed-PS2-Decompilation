@@ -202,7 +202,7 @@ Historical first run: the 93fa61db snapshot stopped at HEAP EXHAUSTED TEMP. Part
 | `new_game.pad` | Start Game on a fresh VMU → savemain\|adventure → cutscenes skipped → first playable mode → first VMU save. Parked until gameplay runs at speed (cannot reach playable within the 2-minute step cap) |
 | `vmu_save_load.pad` | after options/new_game with the same `--system DIR`: autoload finds the save (`VMU: getdir icon.sys -> 1`), Start Game → savemain (game data) or scenario SELECT FILE (SYS only) |
 | `opening_chip.pad` / `opening_skip.pad` / `tutorial.pad` (+ `common/new_game_to_movie.pad`) | story path after Start Game: opening movie M0_06 -> Chip dialogue (MAdventure) -> first stage; played through with A, skipped with Start (src/platform/dc_cutskip.c), and on into the first tutorial prompts |
-| `gameplay_smoke.pad` | in the first stage: stick run, Cross jump, Square boost, L1/R1 quick step, Start pause/resume (PNGs + rumble log; unverified) |
+| `gameplay_smoke.pad` | in the first stage: stick run, Cross jump, Square slide, L1/R1 quick step, Start pause/resume (PNGs + rumble log; unverified) |
 
 Assumptions to confirm on the first full run:
 - MTitle +0x40 really is the state word: confirmed (b18, state 3 at title + 97 fields).
