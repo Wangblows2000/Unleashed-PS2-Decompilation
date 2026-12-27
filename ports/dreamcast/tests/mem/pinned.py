@@ -32,7 +32,7 @@ The dc_disc reader / adxf worker / sound RPC threads run no game code (no mips_r
 cri_adxf_dc.c, dc_rpc_sound.c, dc_adx.c), so they add no roots.
 What is not linked does not run: a handler root or a masked function outside the link gives no seed (dc_ps2k_intc.c skips
 such a handler; the CRI / SDK vertical blank servers whose start is native are not in the link), and a computed call that
-resolves to such a function ends there. A DIRECT call from linked code to one means native code took its place: its PS2
+resolves to such a function ends there, unless src/game/sdk_map.txt names a native function for it. A DIRECT call from linked code to one means native code took its place: its PS2
 edges are still followed, with all direct calls below it, because the native code may call the same functions.
 Mapping to the link: game_funcs[] (PS2 address -> SH-4 entry) and nm -S of the linked ELF; functions replaced by
 native platform code (src/game/sdk_map.txt dc_*) are not in game_funcs and are resident anyway.
@@ -766,11 +766,16 @@ def _close(funcs, D, fstarts, linked):
     unres_sites = defaultdict(set)
     via = {}                                       # ps2 addr -> edge kind it was first reached by (BFS)
     parent = {}                                    # ps2 addr -> the function whose call first reached it
-    def close(seeds, why):
-        q = deque((x, 'root', None) for x in seeds)
+    native = {int(l.split()[0], 16) for l in open(os.path.join(HERE, '..', '..', 'src', 'game', 'sdk_map.txt')) if l.startswith('0x')}
+    ended = defaultdict(set)                       # function outside the link with a native one in its place -> who gets to it by a computed call
+    def close(seeds, why):                         # seeds: (function, 'root' or 'd': called directly)
+        q = deque((x, k, None) for x, k in seeds)
         while q:
             x, k, frm = q.popleft()
-            if x in pinned or x not in fstarts or (x not in linked and k != 'd'): continue
+            if x in pinned or x not in fstarts: continue
+            if x not in linked and k != 'd':
+                if x not in native: continue
+                ended[x].add(frm)
             pinned[x] = why; via[x] = k; parent[x] = frm
             es, un = edges(x)
             for u in un: unres_sites[x].add(u)
@@ -779,13 +784,14 @@ def _close(funcs, D, fstarts, linked):
         ts = [x for x in resolve(k, [], cat.get(fa)) if x in fstarts]
         for x in ts: roots[x].add(cls)
         if not ts: unresolved_reg.append((fa, 4 * i, cls, 'loaded %s (%s %s) unresolved' % (rn, k[0], k[1] if isinstance(k[1], str) else '%X' % k[1])))
-    close(sorted(roots), 'intc')
-    mseeds = {x for x in masked_funcs if x in linked}
+    close([(x, 'root') for x in sorted(roots)], 'intc')
+    mseeds = {(x, 'root') for x in masked_funcs if x in linked}
     for fa, ts in masked_calls.items():
         for t in ts:
-            if t[0] == 'd': mseeds.add(t[1])
-            else: mseeds |= set(resolve(t[1:], [], cat.get(fa)))
+            if t[0] == 'd': mseeds.add((t[1], 'd' if fa in linked else 'root'))
+            else: mseeds |= {(x, 'root') for x in resolve(t[1:], [], cat.get(fa))}
     close(sorted(mseeds), 'masked')
+    log('computed calls to natively replaced functions: %d %s' % (len(ended), ' '.join('%08X<-%s' % (x, '/'.join('%08X' % y if y else 'seed' for y in sorted(ended[x], key=str))) for x in sorted(ended))))
     vk = defaultdict(int); vkey = defaultdict(int)
     for x, k in via.items():
         vk[k if k in ('d', 'root') else k[0]] += 1
