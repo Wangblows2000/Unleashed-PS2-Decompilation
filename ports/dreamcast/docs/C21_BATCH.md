@@ -4,11 +4,11 @@
 
 - **c21 discs** (Deck, hw-ui2, started 11:16): hw-c21 571b2431a. The rows marked "NOT in the c21 discs" came later.
 - **Second link c21b** (scripts-1224/c21/c21b_go.sh, after the c21 gates): those rows plus the late-stage fix. Still to come:
-  1. hw-irqsafe e66bee94d (printf in a handler can hang the console): needs a28a969d9769d3419's reading and a666d228725675362's test.
-  2. Late-stage fixes of a28a969d9769d3419 and a246e3b152b244188.
-  3. hw-repack 4911a871c (mixed code frames, with the fix for the print in the TLB-miss exception): goes with 2; the fix has had no second reader.
-- **Not to be merged**: hw-skin2 / hw-skin3 (7e93278af, c7e8feaea, 9f4468b34): fault on the Deck bench, 22,610 entries written where hw-c21 writes 107,573; cause open.
-- **Later**: ba1469c2e (translator), needs blocks_tr.txt from a trace.
+  1. Late-stage fixes: hw-late 9ad9bd00b (7eadc800f + 4835c0c5f read by a666d228725675362, 9ad9bd00b is the change asked for, unread; compiled, not run: wait for the author) and hw-coll 6d3eba51c, 73a3559bb, 970c59547 (read by a28a969d9769d3419; wait for one clean run; NOT 1ea44d565, unread; NOT e49a4800e until a28a969d9769d3419 says so), then a new cold order from late-play logs.
+  2. hw-repack cb1a55756 (mixed code frames; read by a666d228725675362): goes with 1, not before.
+  3. hw-const 3bd9d170e (VU1 constants the chain has already sent are left out, about -0.4 all, an estimate): needs af4b07fcbbea246ab's reading. Red if a stats run prints "VU1-GUARD constant left out"; look at the pictures of a NOSTATS run too, only that build leaves them out.
+- **Waits for the coordinator**: hw-skin4 d5dd7eb9a (skin format, needs a new model bake) and 866418d9e + the commit on top (light, both or neither). Counted on the Deck: skinned functions 14.1 % less, just under the 15 % asked; the lost entries were matrix stores GCC dropped, fixed. No game run. hw-skin2 / hw-skin3 have that fault: never merge them.
+- **Later, one batch, because each rebuilds every game unit and needs a new block list**: ba1469c2e (translator; blocks_tr.txt from a trace) and hw-tail (tail calls, about -0.1 all, an estimate): 02dd3bcf5 only together with 76e1af8dd (overlay units), which nobody but its author has read.
 - **Left out**: 5dd6df4b1, 16f6edac8 (duplicates), 637029138 (24c75ca41 has the same), 1ddbcb102 (96e1fb9a5 instead).
 - **Stick (user's request, 26195c6d6)**: diagonal blind pads may take another path.
 
@@ -61,6 +61,14 @@ Delete this file when the batch is through.
 | 99aa10f24 | lights 0x5202F0 + reset 0x51F240 native (hw-solver; read by a246) | -0.04 DR / TUT, -0.1 EGB, -0.05 CHN | NOT in the c21 discs; differs only for a light kind over 3 |
 | 3ae0e09a9 | comment: the range of light kinds (hw-solver) | 0 | - |
 | 5f9d27d1b | dc_near_m: two vertices a round (hw-kern; read by a666) | -0.04 to -0.06 all | NOT in the c21 discs, from c21b on; game, console (near_eq complete 0 bad) |
+| 44867fb28 | node tree of an object without motion 0x518B00, 0x5189D0, 0x518750 native (hw-prep4, with the link check 85d4dc59f; read by ac11) | -0.05 to -0.15, m60 most | NOT in the c21 discs. Link check fixed by 4e3933c33 |
+| 0da8b0384 | turns 0x518650 / 0x5186D0, inverses 0x518450 / 0x518310 native (hw-prep4; read by ac11) | -0.05 all | NOT in the c21 discs. Of the VU registers only vf10 is left as the original does |
+| e39af6569 | the link check for 64-bit arguments of wrapped functions walks lines now (hw-prep4; read by ac11) | 0 | NOT in the c21 discs; run on the real rows, not in a whole link: may stop the link with a list |
+| 2fb404f49 | value handles 0x286430, 0x2862A0, 0x2865A0, 0x286560 native (hw-solver; read by a246) | -0.05 DR / EGB / TUT, -0.1 CHN | NOT in the c21 discs |
+| a719a5393 | poses from key frames native: 0x51D590, 0x51D470, 0x518EE0, 0x517A20 / 0x517B50 / 0x517C80 (hw-prep4; read by ac11) | -0.05 to -0.1 EGB / TUT, -0.01 DR | NOT in the c21 discs. A wrong pose of a character or object: this one first |
+| cc6a06848 | printf / puts from an interrupt, exception or masked thread no longer take the stdout lock (hw-irqsafe e66bee94d + ad3853fdc, both or neither; read by a28a the first, ac11 both) | 0 (hang) | NOT in the c21 discs. The first version looped at boot: no boot = this one first |
+| d92a12001 | stage file streams of ONEPS2.AFS cut where their RAM pages start (hw-kos21; read by a246) | about -17 a re-read stage-file page (model), 0 without such reads | NOT in the c21 discs. The next build redoes the AFS stage; no full AFS build yet |
+| fe9e28436 | three faults of the kind 'changes between look and use': dc_vmem.c, dc_disc.c, dc_dma.c (hw-twice; read by a28a) | 0 (fault) | NOT in the c21 discs. Emulator and console not run |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.

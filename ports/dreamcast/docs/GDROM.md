@@ -502,6 +502,13 @@ What changed (same files, same order of requests, same data: `afs_equiv` 4,783 i
   lies together. The groups that change with every link are rounded up, so a rebuild does not move the rest.
 - `build_dc_afs.py` stores the entries in the order of `assets/afs_order.txt`: shared stage files first, then each stage's
   files in load order (`tests/gdrom/afs_order.py assets/manifest.csv > assets/afs_order.txt`).
+- (2026-12-27) The files that are paged in play are cut into streams where their RAM pages start (`assets/afs_grid.txt`, written by
+  `assets/tools/afs_grid.py` from the heap table): a page re-read is one stream. The 107 pages of the two page lists, read by the
+  reader of the game on the host: 31.7 -> 17.6 sectors and 1.11 -> 1.00 commands a page (2.00 -> 1.01 streams). AFS +0.13 MB. A file at another address than the table
+  says costs what it did before. After a change of a heap size: change `CFG` in afs_grid.py and write the table again.
+- Looked at and not done (2026-12-27): stage music between the stage groups of the AFS. By the seek model a page read after a music read
+  gets 30 ms (day) / 50 ms (night) shorter, but COLD.BIN is then further from the stages: a code page +8 / +14 ms. About 10-20 ms a read is
+  left on a seek model that no console has confirmed, for files that share sectors in the ISO and a CDI with the music twice.
 - SEBANK.BIN parts in load order, bank reads rounded up to whole sectors (no extra command for the tail).
 - `BIN/*.SH4` (DCO3): header and tables first, then the code: one command instead of one per table.
 - File table and read-ahead: see Design.

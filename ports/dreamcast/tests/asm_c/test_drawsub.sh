@@ -8,14 +8,15 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_drawsub: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_drawsub.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
+TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_drawsub.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['0051D6D0', '005182E0', '005188A0', '00518850', '00518590', '0051CD00', '0051CD20', '0051CD90']
+todo = ['00518B00', '005189D0', '00518750', '00518650', '005186D0', '00518450', '00518310', '0051D6D0', '005182E0', '005188A0', '00518850', '00518590', '0051CD00', '0051CD20', '0051CD90']
 stub = {'0051DE70', '0051E0E0', '00518AB0', '0051A470', '00516C70', '005165D0'}   # recording stubs in the harness
 # VU0 macro code from the matched decomp sources: bin2asm (rabbitizer) prints VU0 ops without their dest masks
-dsrc = {'005188A0': 's171_func_005188A0', '00518850': 's171_func_00518850', '00518590': 't65_func_00518590',
+dsrc = {'00518750': 't60_func_00518750', '00518650': 't45_func_00518650', '005186D0': 't60_func_005186D0', '00518450': 't43_func_00518450',
+        '00518310': 't87_func_00518310', '005188A0': 's171_func_005188A0', '00518850': 's171_func_00518850', '00518590': 't65_func_00518590',
         '005182E0': 's171_func_005182E0', '005184C0': 'Matrix4_Multiply_005184C0'}
 todo.append('005184C0')
 while todo:
@@ -26,17 +27,24 @@ while todo:
     else: src = subprocess.run([sys.executable, 'tools/bin2asm.py', a], capture_output=True, text=True, check=True).stdout
     open(f'{T}/a_{a}.cpp', 'w').write(src)
     todo += re.findall(r'\b(?:jal|j)\s+func_([0-9A-F]{8})\b', src)
+# the sine tables of the original: 0x768BB0 (16 floats), 0x816C10 (1025)
+d = open('../../orig/SLUS_218.46', 'rb').read()
+open(f'{T}/sine.bin', 'wb').write(d[0x200 + 0x768BB0 - 0xD0000:][:64] + d[0x200 + 0x816C10 - 0xD0000:][:4100])
 EOF
+# wide_rows.txt: the rows of argmask_eff.txt with 64-bit arguments / results (their upper halves would be lost without)
 for f in $T/a_*.cpp; do
   o=$T/m_${f##*/a_}
-  MIPS2C_TRACE=0 python3 tools/mips2c.py $f $o
+  MIPS2C_TRACE=0 MIPS2C_MASKS=tests/asm_c/wide_rows.txt python3 tools/mips2c.py $f $o
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Isrc/platform -Wl,-Ttext-segment=0x58000000"
-H="tests/asm_c/test_drawsub.cpp $T/m_*.cpp -x c"
+H=""; for f in tests/asm_c/test_drawsub.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; $CXX -c -o $o $f; H="$H $o"; done   # once; a mutant compiles only the native and links
+H="$H -x c"
 $CXX -o $T/t $H src/platform/dc_drawsub.c
+export SINE=$T/sine.bin
 $T/t
+[ "$NEG" = 0 ] && exit 0
 neg() {   # neg NAME SED-EXPR: the mutant must fail
   sed "$2" src/platform/dc_drawsub.c > $T/mut.c
   if cmp -s src/platform/dc_drawsub.c $T/mut.c; then echo "test_drawsub: negative control ($1) did not apply"; exit 1; fi
@@ -64,3 +72,13 @@ neg "walk palette copy flag" 's/if (DS_W32(nd) \& 8) ds_copy/if (fl \& 8) ds_cop
 neg "walk root-only scale" 's/if (!n \&\& DS_W32(NN_CBARG))/if (DS_W32(NN_CBARG))/'
 neg "walk 0x8000 ends the walk" 's/func_0051E0E0(n); ds_pop(DS_W32(NN_STACK)); return; }/func_0051E0E0(n); ds_pop(DS_W32(NN_STACK)); }/'
 neg "walk billboard excludes normalise" 's/        else if (f2 \& 0x1C0000u) {/        if (f2 \& 0x1C0000u) {/'
+neg "turn about y: rows" 's/ds_turn(DS_P(d) + 8, DS_P(d), ang);/ds_turn(DS_P(d), DS_P(d) + 8, ang);/'
+neg "inverse: zero determinant" 's/if (!(q.u \& 0x7F800000u)) {/if (!q.u) {/'
+neg "inverse: row 0 stays in vf10" 's/dc_vu0_vf\[10\]\[k\] = a;/;/'
+neg "inverse of a rotation: position" 's/D\[13\] = oy - /D[13] = oy + /'
+neg "turn direction" 's/b\[1\] = b1 \* c - a1 \* s;/b[1] = b1 * c + a1 * s;/'
+neg "order of the angles 0x400" 's/if (o == 0x400) {/if (o == 0x500) {/'
+neg "order of the angles 0x100" 's/} else if (o == 0x100) {/} else if (o == 0x200) {/'
+neg "node position from the base" 's/f \& 0x2000 ?/f \& 0x2001 \&\& 0 ?/'
+neg "node scale w" 's/M\[7\] = 0.0f;/;/'
+neg "node flags not read again" 's/^            f = DS_W32(nd);$/            ;/'
