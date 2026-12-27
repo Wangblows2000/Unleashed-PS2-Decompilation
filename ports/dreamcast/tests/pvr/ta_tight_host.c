@@ -8,7 +8,7 @@
 #include "pvr_ta.h"
 #define ta_udiv(a, b) ((a) / (b))
 uint8_t ta_pool[TA_NCHUNKS << (TA_CHUNK_SHIFT + 5)] __attribute__((aligned(32))); static uint8_t orig[sizeof ta_pool];
-uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS]; uint32_t ta_cnt[TA_NLISTS], ta_pass;
+uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS]; ta_hot_t ta_hot;
 enum { PVR_TA_OPB_START, PVR_TA_OPB_END, PVR_TA_OPB_INIT };
 #define PVR_GET(r) ((r) == PVR_TA_OPB_INIT ? 0u : 4u * TA_OPB_CAP)
 static uint32_t dc_perf_held_why;
