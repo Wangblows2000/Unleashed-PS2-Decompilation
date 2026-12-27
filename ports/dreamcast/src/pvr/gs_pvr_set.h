@@ -190,7 +190,6 @@ gen:
 #define PD_N 64u
 #define PD_BIT 0x80u
 static struct { uint16_t lo, hi, s, rsv; } pd[PD_N];   /* span of the set's uploads, its place */
-static uint32_t pd_n PVR_HOT = 0;
 typedef struct { uint16_t lo, hi; } iv_t;
 static void pd_drop(uint32_t b0, uint32_t b1) {        /* nothing live in [b0, b1) */
     const int kl = us_lt(b1), no = us_overlap_k(kl, b0, uo);
