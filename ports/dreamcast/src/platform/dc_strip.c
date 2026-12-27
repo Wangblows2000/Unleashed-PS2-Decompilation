@@ -33,7 +33,7 @@ void dc_lit_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uin
 void dc_lit_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
 void dc_strip_h(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);   /* dc_strip_n, 16-bit u v */
 void dc_strip_xm(const float *m);
-void dc_lit_l(const uint32_t *nrm, float *l, uint32_t n);                                /* dc_skin_sh4.c */
+void dc_lit_c(const float *C, const uint32_t *nrm, uint32_t *d, uint32_t n, uint32_t or_); /* dc_skin_sh4.c */
 void dc_lit_e(const uint32_t *nrm, float *l, uint32_t n, uint32_t *d, const float *vrow);
 void dc_skin_c(const float *C, const float *l, uint32_t *d, uint32_t n, uint32_t or_);
 void dc_skin_uv(uint32_t *d, uint32_t n);
@@ -63,7 +63,7 @@ AI float iroot(const float x) { return 1.0f / root(x); }
 #endif
 
 /* the lit programs' light matrix (columns, lane 3: 0 0 0 1) and colour matrix, as dc_skin_n / dc_skin_c want them; 0 = other ones.
- * N, V: a rigid mesh's (dc_lit_l, dc_lit_e): L for the records' normals, the environment map's u in lane 3 and v */
+ * N, V: a rigid mesh's (dc_lit_c, dc_lit_e): L for the records' normals, the environment map's u in lane 3 and v */
 static struct { float L[16], C[16], N[16], V[4]; uint32_t a; } SL __attribute__((aligned(32)));
 NI int lights(const dc_vu1_t *v, const int two) {           /* two: the second layer's factors and caps */
     const dc_vq_t *const m = v->mem;
@@ -282,7 +282,7 @@ NI void turn(const uint32_t *r, const uint32_t sw, uint32_t *const d, uint32_t n
     const float a = S.yu, b = S.yv;
     for (; n; n--, r += sw, q += 8) { const int32_t w = (int32_t)*r; q[0] += a * (float)(w >> 16); q[1] += b * (float)(int16_t)w; }
 }
-/* n DC_NM1_LIT records' colours (and the environment map's u v) into the entries at d; LIGHT_MAX at most: their lights and the records stay in the cache together, LK_N holds them */
+/* n DC_NM1_LIT records' colours (and the environment map's u v) into the entries at d; with the environment map LIGHT_MAX at most: their lights and the records stay in the cache together, LK_N holds them */
 #define LIGHT_MAX 64u
 NI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
     static float l[3 * (LIGHT_MAX + 2)] __attribute__((aligned(32)));     /* (dc_skin_c reads 6 floats past the last) */
@@ -300,8 +300,8 @@ NI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
         }
     }
     dc_strip_xm(SL.N);
-    if (S.r->fam & DC_STRIP_ENV) dc_lit_e(rec + 4, l, n, d, SL.V); else dc_lit_l(rec + 4, l, n);
-    dc_skin_c(SL.C, l, d, n, S.k.co);
+    if (S.r->fam & DC_STRIP_ENV) { dc_lit_e(rec + 4, l, n, d, SL.V); dc_skin_c(SL.C, l, d, n, S.k.co); }
+    else dc_lit_c(SL.C, rec + 4, d, n, S.k.co);
     if (__builtin_expect((S.yu != 0.0f) | (S.yv != 0.0f), 0)) turn(rec, 6, d, n);
     if (q) for (uint32_t v = i, *e = d; v != i + n; v++, q += 3, e += 8) { q[0] = e[4]; q[1] = e[5]; q[2] = e[6]; LK.ok[v >> 5] |= 1u << (v & 31); }
 }
@@ -1025,7 +1025,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 if (!lit) lc = p - 1;
                 const int own = !lit && S.u16 == 2;
                 (own ? dc_strip_h : S.fn)(&S.k, pos, d, ends);
-                if (lit) for (uint32_t i = 0; i < m; i += LIGHT_MAX) light(pos + sw * i, d + 8 * i, m - i < LIGHT_MAX ? m - i : LIGHT_MAX);
+                if (lit) for (uint32_t i = 0, g = fam & DC_STRIP_ENV ? LIGHT_MAX : m; i < m; i += g) light(pos + sw * i, d + 8 * i, m - i < g ? m - i : g);
                 if (!own && POST) post(d, m);
                 if (__builtin_expect(S.od, 0)) zdep(pos, d, m, sw);
                 d += 8 * m;
