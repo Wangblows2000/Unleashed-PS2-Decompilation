@@ -1900,8 +1900,8 @@ void dc_strip_report(void) {
     printf("skinned: runs %lu, batches %lu, vertices %lu, near plane / window %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts, (unsigned long)dc_skin_stats.sksome);
 #ifndef DC_NOSTATS
     printf("two passes: queues of 1 to %u:", DC_TP_MAX); for (uint32_t i = 1; i <= DC_TP_MAX; i++) printf(" %lu", (unsigned long)dc_tp_stats.len[i]);
-    static const char *const why[8] = { "no depth range", "far limit", "near plane", "depth line", "room / alpha / reads", "first of its list", "depth fit", "state / rows / orthographic" };
-    printf("; not kept:"); for (int i = 0; i < 8; i++) printf(" %s %lu%s", why[i], (unsigned long)dc_tp_stats.no[i], i < 7 ? "," : "\n");
+    static const char *const why[10] = { "no depth range", "far limit", "near plane", "depth line", "room", "first of its list", "depth fit", "state / rows / orthographic", "alpha", "reads" };
+    printf("; not kept:"); for (int i = 0; i < 10; i++) printf(" %s %lu%s", why[i], (unsigned long)dc_tp_stats.no[i], i < 9 ? "," : "\n");
     printf("two passes: run by (address runs meshes):"); for (int i = 0; i < 16 && dc_tp_stats.by[i].n; i++) printf(" %lx %lu %lu", (unsigned long)dc_tp_stats.by[i].pc, (unsigned long)dc_tp_stats.by[i].n, (unsigned long)dc_tp_stats.by[i].m);
     printf("\n");
 #endif
