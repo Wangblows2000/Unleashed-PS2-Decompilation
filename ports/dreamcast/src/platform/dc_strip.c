@@ -985,6 +985,7 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
         const uint32_t ns = t->ns, n = ns >> 26, o = tests(t), z = t->z;
         const uint32_t *const pos = p;
         uint32_t *const d = L.d, *const e = d + 8 * n;
+        __builtin_prefetch(t + 2);                                /* (two batches a line: the next one's while this one's strips are made) */
         if ((o & 6) == 0 && o >> 3) { p += 5 * n; continue; }     /* beyond an edge */
         if (__builtin_expect((uint32_t)(o != 1) | (uint32_t)(e > L.dend) | (uint32_t)((uint8_t)z < L.am), 0)) {
             const uint32_t r = plain_rare(&L, t, pos, o, grid);

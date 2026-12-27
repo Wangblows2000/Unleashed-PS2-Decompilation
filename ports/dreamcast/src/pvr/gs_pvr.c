@@ -283,7 +283,7 @@ typedef struct {
     uint32_t fogmask, rgbor; const uint8_t *alut, *c8; uint32_t mode; int zok;   /* zok: depth fit (zsub, zmul = a, 1 / b) */
     float uf, vf, zscale;
     uint32_t zmax;                  /* largest Z the Z buffer format stores (ZBUF.PSM): the GS clamps vertex Z to it */
-    uint32_t geo;                   /* kx .. ofy are others than gs_pvr_vu_run_open's last */
+    uint32_t geo;                   /* kx .. ofy or the target's size are others than, bit 0: gs_pvr_vu_run_open's last, bit 1: gs_pvr_vu_run's */
 } fk_t;
 static fk_t fk;
 /* draw state to rebuild, and why: bit 1 + n for the n-th 64-bit word of gs (gw_reg's index), D_UPL: textures were sent, D_ALL: anything */
@@ -1854,6 +1854,7 @@ static void tgt_geometry(tgt_t *T) {
         T->pw = T->gw > 640 ? 640 : T->gw; T->ph = T->gh > 480 ? 480 : T->gh;
         if (T->gw > 640 || T->gh > 480) warn_once(20, "offscreen target larger than 640x480: clipped");
     }
+    fk.geo |= 2;
     uint32_t tw = pow2_at_least(T->pw), th = pow2_at_least(T->ph);
     if (tw != T->tw || th != T->th) {      /* size change: buffers re-created, content lost */
         if (!T->screen) for (int i = 0; i < 2; i++) if (T->buf[i]) { vfree(T->buf[i], T->tw * T->th * 2, T->stamp[i]); vram_rtt -= T->tw * T->th * 2; T->buf[i] = NULL; }
@@ -2450,7 +2451,7 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
     tgt_geometry(T);
     geo.none = x1 <= x0 || y1 <= y0;
     cur.tgt = ti; T->dxy = xy; T->dsc = sc;
-    fk.kx = T->sx / 16.0f; fk.ky = T->sy / 16.0f; fk.geo = 1;
+    fk.kx = T->sx / 16.0f; fk.ky = T->sy / 16.0f; fk.geo = 3;
     fk.ofx = (float)(xy & 0xFFFF);
     /* Interlace field offset: the game alternates OFY by 8 (half a GS line: 1824.0 / 1824.5) every frame for the PS2's
      * interlaced output. The PVR shows each frame whole and progressive, so on screen targets that half line is a
@@ -3665,9 +3666,12 @@ __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *c
     const tgt_t *const T = &tg[cur.tgt];
     const int seg = cur_seg, fr = (int)(ta_lim - ta_used + ta_nfree) * (int)TA_CHUNK;
     if ((cur.ok == 0) | (strm_done | rs_n) | (seg < 0) | ((fk.mode | !cur.textured) == 0) | (fr < need + 16 + 2 * (int)TA_CHUNK) | (seg_scn[seg] != T->open)) return 0;
-    const float x = fk.ofx * (1.0f / 16.0f), y = fk.ofy * (1.0f / 16.0f);
-    float *const w = s->nw;
-    w[0] = x - 2.0f; w[1] = x + (float)T->pw / T->sx + 2.0f; w[2] = y - 2.0f; w[3] = y + (float)T->ph / T->sy + 2.0f;
+    if (fk.geo & 2) {
+        const float x = fk.ofx * (1.0f / 16.0f), y = fk.ofy * (1.0f / 16.0f);
+        float *const w = s->nw;
+        w[0] = x - 2.0f; w[1] = x + (float)T->pw / T->sx + 2.0f; w[2] = y - 2.0f; w[3] = y + (float)T->ph / T->sy + 2.0f;
+        fk.geo &= ~2u;
+    }
     s->qlo = 3.0e38f; s->qhi = -3.0e38f;
     if (zc.n) { s->qlo = zc.qlo; s->qhi = zc.qhi; }
     return fr - 2 * (int)TA_CHUNK;                  /* (the clip, the header and a full chunk behind it take two at most) */
@@ -3702,13 +3706,13 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     const uint32_t flat = !cur.textured, fog = k->fogmask, tl = k->rgbor;
     k->flat = flat; if (zc.ok) k->mode |= flat;
     k->nput = k->fan = k->ntri = k->pre = 0; k->last = NULL;
-    if ((s->mr != r) | fk.geo) {                                 /* (a third to half of the meshes have the rows of the one before) */
+    if ((s->mr != r) | (fk.geo & 1)) {                           /* (a third to half of the meshes have the rows of the one before) */
         const float *f = &fk.kx, *q = r->R[0];
         const float fx = *f++, fy = *f++, kx = 16.0f * fx, ox = -(*f++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*f + 0.5f) * fy;
         float *m = s->M;
         int j = 4;
         do { const float w = q[12]; *m++ = q[0] * kx + ox * w; *m++ = q[4] * ky + oy * w; *m++ = q[8]; *m++ = w; q++; } while (--j);
-        s->mr = r; fk.geo = 0;
+        s->mr = r; fk.geo &= ~1u;
     }
     const float *f = &fk.ua, *q = r->uv;
     const float ua = *f++, ub = *f++, va = *f++, vb_ = *f;
