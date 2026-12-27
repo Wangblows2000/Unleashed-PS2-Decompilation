@@ -33,7 +33,7 @@ static uint8_t zscratch[16];
 static uint32_t f_word[ZN + 1], clk = 100000, play = 1, sdm[4], sdh[4], adv[4]; static uint16_t adh[4]; static uint8_t adq[4]; static uint32_t fhot[FHOT_N], fhotn;
 static struct { uint32_t stored, nzref, nzskip, full, pcur, zcur, bytes, refused, squeeze, squeezed, dcur, dbytes; uint64_t max_recl; } zs;
 static struct { uint32_t kept, add; } fh; static struct { uint32_t adm, swap, rej, cold, np, ret; } prs; static struct { uint32_t cur, bytes; } ad;
-static struct { uint32_t drops, rereads, rr_bad, rr_fail, rr_wait, rr_retry, vrr, drr, own, warm; uint64_t rr_ns, rr_max; } fs;
+static struct { uint32_t drops, keep, rereads, rr_bad, rr_fail, rr_wait, rr_retry, vrr, drr, own, warm; uint64_t rr_ns, rr_max; } fs;
 static struct { uint32_t anon_pages; } dc_vm_stats;
 static struct { uint32_t va, pc; int tid; } rre[16]; static uint32_t rren;
 static struct { region_t *r; uint32_t pg, t1, t2, on, sa, eo, wait; } ra; static uint32_t dc_vm_ahead_asked, dc_vm_ahead_stop; static mutex_t ra_mtx, refill_mtx; static condvar_t ra_cv; static semaphore_t ra_sem;
@@ -46,7 +46,7 @@ static int play_raw(void) { return (int)play; }
 static uint32_t F(unsigned i) { return (i + 1) << 16; } static uint32_t fidx(uint32_t f) { return ((f & 0x1FFFFFFFu) >> 16) - 1; }
 static int frec(unsigned i) { return fown[i] != NOWN && v_sa[fown[i]] && v_pst[fown[i]]; }
 static int ffile(unsigned i) { return frec(i) && v_pst[fown[i]] == PST_CLEAN; }
-static int fhot_has(uint32_t sa) { (void)sa; return 0; } static int adpend(unsigned i) { (void)i; return 0; } static int rt_room(void) { return 0; } static int rt_store(unsigned i) { (void)i; return 0; }
+static int fhot_has(uint32_t sa) { (void)sa; return 0; } static int adpend(unsigned i) { (void)i; return 0; } static int ad_stay(unsigned i) { (void)i; return 0; } static void play_edge(void) {} static int file_keep(unsigned i, uint32_t *f) { (void)i; (void)f; return 0; } static int rt_room(void) { return 0; } static int rt_store(unsigned i) { (void)i; return 0; }
 static void fforget(region_t *r, uint32_t p) { (void)r; v_sa[p] = 0; } static int zr_cheap(unsigned i, uint32_t *h, uint32_t *ab) { (void)i; (void)h; (void)ab; return 0; }
 static uint32_t dropped[NPG], stored[NPG];
 static uint32_t alu[NPG]; static uint8_t ever[NPG];
