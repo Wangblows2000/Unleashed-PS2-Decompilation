@@ -103,10 +103,12 @@ int main(void) {
         const u32 neg = (int32_t)M32(CHIP + 0x40) < 0;
         static const u32 ms[5] = {0x307, 0x302, 0x101, 0x80000000, 0x204}, fs[6] = {0, 2, 0x60, 0x100, 0x1001, 0x62};
         const u32 mask = what < 2 ? (neg ? 0x305 : 0x307) : what == 2 ? 0x302 : ms[rnd() % 5], flags = what < 2 ? (neg ? 0x60 : 0) : what == 2 ? 0 : fs[rnd() % 6];
-        const bool a = any(obj, mask, flags); mute = !a;
         const bool res = seed & 1;   /* the objects' resident entries (dc_nnsphere.c): then no read of a model that is not drawn */
         memset(dc_ns_key, 0, sizeof dc_ns_key);
         for (u32 i = 0; i < 3; i++) { M32(OBJ(i) + 0x30) = SUBS(i) + 0x80; M32(SUBS(i) + 0x80) = 0xB; if (res) __wrap_func_00108680(CAM + 0x200, 0, OBJ(i)); }
+        /* the object at chip + 0x110: a copy of the chip's model with its sub-object list; the entry at its address is a released file's */
+        M32(OBJ(2) + 0x38) = M32(OBJ(M32(CHIP + 0x24) >> 1 & 1) + 0x38); M32(OBJ(2) + 0x3C) = M32(OBJ(M32(CHIP + 0x24) >> 1 & 1) + 0x3C);
+        const bool a = any(obj, mask, flags); mute = !a;
         memcpy(s0, (void *)(uintptr_t)LO, SZ);
         for (pass_ = 0; pass_ < 2; pass_++) {
             memcpy((void *)(uintptr_t)LO, s0, SZ); nl[pass_] = 0; h_sp = 0;

@@ -3,6 +3,7 @@
 #define DC_NNSPHERE_H
 #include <stdint.h>
 
+/* The game's main thread only: a bind moves the entries of a set. Look up only objects that a bind gave (a model's +4), no copies of one. */
 #define NS_SETS 64u
 #define NS_WAYS 8u
 #define NS_MOVED 0x40u   /* the root node moves the object: its transform is in dc_ns_root() or in the file */

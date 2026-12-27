@@ -74,7 +74,8 @@ uint32_t __wrap_func_000D9580(uint32_t mtx, uint32_t model, uint32_t mask, uint3
 uint32_t __wrap_func_00113A20(uint32_t c, uint32_t mask, uint32_t flags) {
     const uint32_t kind = W(c + 0x24) & 3u, m = c + 0x120, model = W(c + (kind & 2u ? 0x70 : 0x68));
     if (!kind) return __wrap_func_000D9580(m, model, mask, flags);
-    if (!cd_any(kind == 2 ? W(model + 4) : W(c + 0x110), mask, flags)) return 0;
+    /* the object at c + 0x110 (kind & 1) is a copy for animated materials, made at c's start: the same sub-object list, but not a bound file */
+    if (!cd_any(W(model + 4), mask, flags)) return 0;
     if (kind == 1) return func_000D9650(m, model, c + 0x110, mask, flags, 0, 0, 0, F8);
     if (kind == 2) return func_000D9740(m, model, model, mask, flags, 1, 0, 0, F8);
     return func_000D9B00(m, model, c + 0x110, mask, flags, 0, 0, 0, F8);
