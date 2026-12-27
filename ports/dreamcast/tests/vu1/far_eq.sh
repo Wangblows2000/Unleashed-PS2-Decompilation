@@ -9,7 +9,7 @@ for k in src/platform/dc_strip_sh4 src/platform/dc_skin_sh4 src/platform/dc_stri
 run() { kos-cc $F -DSTRIP_C="\"$1\"" -c tests/vu1/far_eq.c -o $O/t.o
     sh-elf-gcc -ml -m4-single -nostdlib -nostartfiles -Wl,-Ttext=0x8C010000,-e,__start,--gc-sections -o $O/t.elf $O/t.o $O/dc_*.o $O/bare.o -lm -lc -lgcc; $O/sh4run -a $O/t.elf; }
 C=$O/c.c; cp src/platform/dc_strip.c $C                    # (the tree may go on changing)
-run $C | tee $O/r; grep -q 'pool faults 0; bad 0$' $O/r && grep -q 'than strip_run 0$' $O/r && grep -q 'second layer.* else 0$' $O/r && grep -q 'FAR_EQ DONE' $O/r || { echo "FAR_EQ FAIL"; exit 1; }
+run $C | tee $O/r; grep -q 'pool faults 0; bad 0$' $O/r && grep -q 'than strip_run 0$' $O/r && grep -q 'second layer.* else 0$' $O/r && grep -q 'in one call 0$' $O/r && grep -q 'FAR_EQ DONE' $O/r || { echo "FAR_EQ FAIL"; exit 1; }
 [ "$1" = faults ] || { echo "FAR_EQ PASS"; exit 0; }
 n=0; F="$F -DCASES=1000"   # enough for a fault
 while IFS='|' read -r a b; do
