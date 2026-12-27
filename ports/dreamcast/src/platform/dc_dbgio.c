@@ -41,6 +41,7 @@
 #include <arch/irq.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdarg.h>
 #include <errno.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -247,6 +248,35 @@ void __wrap_arch_abort(void) {
     dc_dbgio_sync(); __real_arch_abort();
 }
 void __wrap_arch_reboot(void) { DC_CRUMB(CR_ABORT, 0xEB0, (uint32_t)(uintptr_t)__builtin_return_address(0)); dc_dbgio_sync(); __real_arch_reboot(); }
+/* -Wl,--wrap=printf,--wrap=puts (Makefile; KOS's dbglog is printf): text from an exception or interrupt handler, or from a thread
+ * with interrupts masked, goes straight to the console writer above, which never waits. newlib's stdout has a spin lock: a handler
+ * that finds another thread in it spins for ever (KOS thd_pass returns at once in an interrupt), and a thread with interrupts masked
+ * gives the CPU away in the middle of the change it masks them for. The memory pager reports a full pool from the TLB-miss exception
+ * (dc_vmem.c zr_reclaim_, zr_squeeze), KOS a refused rumble command from the Maple interrupt. A line of more than 511 bytes is cut. */
+int __real_puts(const char *s) __attribute__((weak));
+static int no_wait(void) {
+    uint32_t sr;
+    __asm__ volatile("stc sr,%0" : "=r"(sr));
+    return irq_inside_int() || (sr & 0xF0u);
+}
+int __wrap_printf(const char *fmt, ...) {
+    static char line[512];   /* not on the 4 KiB exception stack; one user at a time: interrupts are masked here */
+    va_list ap;
+    int n;
+    va_start(ap, fmt);
+    if (no_wait()) {
+        n = vsnprintf(line, sizeof line, fmt, ap);
+        if (n >= (int)sizeof line) line[sizeof line - 2] = '\n';
+        if (n > 0) dbgio_write_str(line);
+    } else n = vprintf(fmt, ap);
+    va_end(ap);
+    return n;
+}
+int __wrap_puts(const char *s) {
+    if (!no_wait()) return __real_puts(s);
+    dbgio_write_str(s); dbgio_write_str("\n");
+    return 1;
+}
 #endif
 
 /* Replace the console device when it is KOS's scif (dcload / framebuffer consoles are left alone). Call first in
