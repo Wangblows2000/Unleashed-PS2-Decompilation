@@ -107,6 +107,7 @@ Delete this file when the batch is through.
 | fa43f489c | view culling: plane tests of a box (0x5157C0) and a sphere (0x5160C0) in SH-4 assembly, next mesh set prefetched (hw-prep4 37ccc9d12, e9cfe63fe, fabcf0f8a; read by a666, who also compared old and new objects in an own model: 5,600 cases, 0 different) | 0.01 for the prefetch; culling not measured (instruction counts equal) | NOT in c21b; never run on an emulator: look for missing models at the picture's edge, or drawn although outside; at a fault take 37ccc9d12 out |
 | 52b38d41b | TLB-miss vector: .cold pages go straight to the paged regions, no counters on NOSTATS discs (hw-coll; read by a666 and ac11) | 0.05-0.15 (estimate) | NOT in c21b; release builds return two instructions after LDTLB (nop, rte): the SH7750 manual asks for one between, Flycast cannot show a fault: a TLB crash or random wrong code on the console = take this out first. Tests that compare the counters need a build without NOSTATS |
 | 7b7dcaf2a | stats line: which skinned paths ran | 0 (stats builds only) | never seen in a run |
+| b62df55ce | Frame Skip: the saved setting decides, Off draws every update | 0 (Auto no longer runs under a saved Off) | run with a loaded save (goes on the c21c disc first) |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
