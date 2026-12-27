@@ -15,14 +15,16 @@ S=${1:-src/platform/dc_strip.c}; T=$(mktemp -d); trap 'rm -r "${T:?}"' EXIT
 #define DC_STRIP_TWO 0x100u
 #define PVR_CULLING_SMALL 1
 typedef struct { int x; } dc_vu1_t; typedef struct { int x; } dc_nm1_ev_t;
-static struct { uint32_t cull; } S; static int again; static uint32_t closed, small;
+static struct { uint32_t cull; } R; static struct { __typeof__(R) *r; } S = { &R }; static int again; static uint32_t closed, small, uv_on, flt;
 static void dc_vu1_ta_close(void) { closed++; } static void gs_pvr_vu_cull(uint32_t m) { small += m == PVR_CULLING_SMALL; }
-static uint32_t plan[64][2], calls, bad; static const uint32_t *ns0; static const dc_nm1_ev_t *r0;
+static uint32_t gs_pvr_vu_uv16(float s, float t) { flt += s > 1e30f && t == 0; return 0; }
+static uint32_t plan[64][2], calls, bad, uvs, any; static const uint32_t *ns0; static const dc_nm1_ev_t *r0;
 static uint32_t skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb, uint32_t set, const dc_nm1_ev_t *r) {
     (void)v; (void)fam; (void)set;
     uint32_t e = 0; for (const uint32_t *p = ns0; p < ns; p++) e += *p >> 26;
     bad += r != r0 + e || again;
     const uint32_t k = calls++ & 63, n = plan[k][0] < nb ? plan[k][0] : nb;
+    uv_on = calls * 2654435761u >> 31; uvs += uv_on; any += uv_on | (S.r->cull != PVR_CULLING_SMALL);
     again = (int)plan[k][1]; return n;
 }
 #define skin_two skin_run
@@ -37,9 +39,9 @@ int main(void) {
         for (uint32_t i = 0; i < nb; i++) ns[i] = (3u + (uint32_t)rand() % 24) << 26;
         for (int i = 0; i < 64; i++) { plan[i][0] = (uint32_t)rand() % 9; plan[i][1] = rand() % 4 != 0; }
         do { const uint32_t n = plan[wc][0] < nb - want ? plan[wc][0] : nb - want; want += n; wc++; if (!n) break; } while (plan[wc - 1][1] && want < nb);
-        S.cull = (uint32_t)rand() % 2 + 1; calls = closed = small = 0;
-        const uint32_t c = skin_all(&v, t & 1 ? DC_STRIP_ENV : 0, ns, nb, 0, rec), k = S.cull != PVR_CULLING_SMALL ? wc : 0;
-        bad += c != want || calls != wc || closed != k || small != k;
+        S.r->cull = (uint32_t)rand() % 2 + 1; calls = closed = small = flt = uvs = any = 0;
+        const uint32_t c = skin_all(&v, t & 1 ? DC_STRIP_ENV : 0, ns, nb, 0, rec), k = any;
+        bad += c != want || calls != wc || closed != k || small != k || flt != uvs || uv_on;
     }
     printf("skin_all: %s\n", bad ? "FAIL" : "PASS"); return bad != 0;
 }

@@ -54,3 +54,4 @@ neg "setter done bit" dc_csdfast.c 's/\& ~(bits | 0x80000u);/\& ~0x80000u;/'
 neg "position units" dc_csdfast.c 's/x = x - CS_F32(0x008813D0u);//'
 neg "transform change, round toward zero" dc_gamefast.c 's/(p2 ^ S32(a0 + 0x34))/0/' "1500 tz"
 neg "position units, round toward zero" dc_csdfast.c 's/x = x - CS_F32(0x008813D0u);//' "1500 tz"
+neg "unchanged scene under a cast" dc_csdfast.c 's/(!CS_R32(s2 + 0x84) \&\& !(/(!(/'

@@ -23,7 +23,7 @@ typedef struct {
     /* the open batch's (consts, gs_pvr_vu_run_open) */
     float M[16] __attribute__((aligned(32)));   /* columns: TA x, TA y, GS z, w of position x y z 1 */
     dc_strip_k_t k;                     /* (x80: never written) */
-    void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
+    void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, const uint32_t *);
     const uint8_t *at;                  /* the punch-through list's alpha table or NULL */
     uint32_t tgen, od, av;              /* od: the depth is the GS Z, mapped as gs_pvr.c does (zdep); av: the smallest vertex alpha the state takes (gs_pvr_vu_run_open) */
     float ln;                           /* r->lo in M's units */
@@ -33,7 +33,7 @@ typedef struct {
     float zi, zf;                       /* 1 / k->zf (depth steps: M is divided by it, so 1 / w is k->zf times that of r->R) */
     float nq;                           /* far_to: more than any depth of the open run's batches that may reach 1, 0: none does */
     int wk;
-    void (*fns[2])(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);   /* fn without / with fog */
+    void (*fns[2])(const dc_strip_k_t *, const uint32_t *, uint32_t *, const uint32_t *);   /* fn without / with fog */
     const dc_rows_t *mr;                /* M is these rows' with gs_pvr.c's present scale and offset, undivided; NULL: not known */
     uint32_t wgen;                      /* counts the changes of nw, from 1 */
     /* the rare ones */
@@ -73,7 +73,7 @@ dc_tp_t *gs_pvr_tp_new(uint32_t need, uint32_t a, const float *zl);
 void gs_pvr_tp_flush(void);
 #ifndef DC_NOSTATS
 /* report only (dc_strip_report "two passes"): lengths of the queues run, meshes not kept by reason, who ran the queue (return address: sh-elf-addr2line) */
-typedef struct { uint32_t len[DC_TP_MAX + 1], no[8]; struct { uint32_t pc, n, m; } by[16]; } dc_tp_stats_t;
+typedef struct { uint32_t len[DC_TP_MAX + 1], no[10]; struct { uint32_t pc, n, m; } by[16]; } dc_tp_stats_t;
 __attribute__((weak)) dc_tp_stats_t dc_tp_stats;
 #define TP_NO(i) (dc_tp_stats.no[i]++)
 #else

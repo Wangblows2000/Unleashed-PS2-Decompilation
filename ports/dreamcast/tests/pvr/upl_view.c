@@ -23,7 +23,7 @@
 #define UPL_MAX 352
 #endif
 #ifndef VIEW_MAX
-#define VIEW_MAX 384
+#define VIEW_MAX 256
 #endif
 #ifndef VRAMSZ
 #define VRAMSZ (512u<<10)

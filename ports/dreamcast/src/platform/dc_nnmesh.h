@@ -39,7 +39,7 @@ typedef struct { uint32_t am; uint16_t q[3], r2, rsmin, rmax; } dc_nm1_all_t;
 #define DC_NM1_SKIN  0x40u                  /* fmt: a skinned mesh, below; DC_NM1_BONE1: its vertex list's flags are 0x31, not 0x11 */
 #define DC_NM1_BONE1 0x04u
 typedef struct dc_nnmesh_pk { uint32_t ns; uint16_t q[3], r, rs, z; } dc_nnmesh_pk_t;
-/* DC_NM1_SKIN: a vertex that several strips have is there once.  The header's grid[0] is the set of bones used (bit b), grid[1] the number of parts; then the parts, each
+/* DC_NM1_SKIN: a vertex that several strips have is there once.  The header's grid[0] is the set of bones used (bit b), grid[1] the number of parts, grid[2] and [3] the largest |u| and |v| (floats, uv's units; 0 0: not said); then the parts, each
  *   dc_nm1_part_t; a word ns a batch; the runs (vertices of one bone, a = b, before those of two); with DC_NM1_TA a u16 a batch, its smallest GS alpha byte, and up to 4 bytes;
  *   the vertices; the batches' strips, dc_nm1_ev_t, and one of zeros (dc_skin_e reads one ahead); up to 4 bytes. */
 #define DC_NM1_UMAX 128u                    /* vertices of a part: its entries, lights and records share the 16 KB cache with the strips' output */

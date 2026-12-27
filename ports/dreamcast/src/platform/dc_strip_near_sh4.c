@@ -8,8 +8,13 @@
  * position behind the last record is read and not used (its line is one that PREF has asked for already).  PREF: 64 bytes ahead in the records, as dc_strip_f does.
  * r0 front, r1-r3 r7 edges: bit 31 = the last vertex; r4 a record's bytes, FPUL n - 32.  XMTRX only read, SZ = 0 throughout */
 #if defined(__sh__)
+/* every loop in a section of its own, with a size: so tools/prof/order_text.py can give it a fixed place in the instruction cache. In plain .text each link
+ * put them elsewhere, for whole discs into the lines of the function that calls them (dc_strip.c runs) */
+#define SEC(n) "	.section .text." #n ",\"ax\",@progbits\n	.type _" #n ",@function\n"
+#define END(n) "	.size _" #n ",.-_" #n "\n"
 __asm__(
-    "	.text\n"
+    "	.pushsection .text\n"
+    SEC(dc_near_m)
     "	.align 5\n"
     "	.global _dc_near_m\n"
     "_dc_near_m:\n"
@@ -132,6 +137,8 @@ __asm__(
     "	shld	r4,r1\n"
     "	rts\n"
     "	mov.l	r1,@(4,r6)\n"
+    END(dc_near_m)
+    "	.popsection\n"
 );
 #endif
 /* dc_strip.c planes' loop: float dc_near_p(const float *grid, const float *R, const float *ek, float *G): grid = origin x y z, step; R = the rows x, y, z, w
@@ -140,7 +147,8 @@ __asm__(
  * the grid (|e| < 4096) x 2^-17, above what FIPR and FMAC round away.  Returns the largest |p| x ek's factor.  XMTRX not touched */
 #if defined(__sh__)
 __asm__(
-    "	.text\n"
+    "	.pushsection .text\n"
+    SEC(dc_near_p)
     "	.align 5\n"
     "	.global _dc_near_p\n"
     "_dc_near_p:\n"
@@ -303,5 +311,7 @@ __asm__(
     "	fmov.s	@r15+,fr13\n"
     "	rts\n"
     "	fmov.s	@r15+,fr12\n"
+    END(dc_near_p)
+    "	.popsection\n"
 );
 #endif

@@ -65,6 +65,11 @@
 #define TIE  0x80u
 
 #ifndef DC_DBGIO_RING
+#ifdef DC_NOSTATS
+#define DC_DBGIO_RING 8192u          /* game disc: no census lines, the static ring only; 64 KiB more for the game's pages */
+#endif
+#endif
+#ifndef DC_DBGIO_RING
 #define DC_DBGIO_RING 65536u         /* power of two, KOS heap: g55 DR census peak ~110 KB / 10 s, PROF window <= 100 KB */
 #endif
 #define RING0 (DC_DBGIO_RING < 8192u ? DC_DBGIO_RING : 8192u)   /* static: before init, and if the heap has no room */
@@ -258,6 +263,10 @@ static int no_wait(void) {
     __asm__ volatile("stc sr,%0" : "=r"(sr));
     return irq_inside_int() || (sr & 0xF0u);
 }
+/* The disc reader never waits for stdout: a thread that faults inside printf (a string on a page that is not there) holds the lock while
+ * the pager waits for this reader. */
+extern int dc_disc_on_reader(void) __attribute__((weak));
+static inline int on_reader(void) { return dc_disc_on_reader && dc_disc_on_reader(); }
 int __wrap_printf(const char *fmt, ...) {
     static char line[512];   /* not on the 4 KiB exception stack; one user at a time: interrupts are masked here */
     va_list ap;
@@ -267,12 +276,17 @@ int __wrap_printf(const char *fmt, ...) {
         n = vsnprintf(line, sizeof line, fmt, ap);
         if (n >= (int)sizeof line) line[sizeof line - 2] = '\n';
         if (n > 0) dbgio_write_str(line);
+    } else if (on_reader()) {
+        static char rline[512];
+        n = vsnprintf(rline, sizeof rline, fmt, ap);
+        if (n >= (int)sizeof rline) rline[sizeof rline - 2] = '\n';
+        if (n > 0) dbgio_write_str(rline);
     } else n = vprintf(fmt, ap);
     va_end(ap);
     return n;
 }
 int __wrap_puts(const char *s) {
-    if (!no_wait()) return fprintf(stdout, "%s\n", s);   /* not __real_puts: with every puts wrapped nothing takes the real one out of libc.a */
+    if (!no_wait() && !on_reader()) return fprintf(stdout, "%s\n", s);   /* not __real_puts: with every puts wrapped nothing takes the real one out of libc.a */
     dbgio_write_str(s); dbgio_write_str("\n");
     return 1;
 }

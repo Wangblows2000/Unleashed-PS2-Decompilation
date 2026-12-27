@@ -21,6 +21,7 @@
  * func_00518B00 (node): the node tree of an object without motion: as
  *   0051D6D0, but translate, three angles (+0x18, their order from flags & 0xF00) and scale stand in the node; flags 1 / 2 / 4 leave
  *   them out, 0x2000 takes the position from the base matrix. Inlined: 0x51A0B0, 0x518040, 0x5188F0, 0x519A10, 0x519BD0, 0x519D90, 0x51A290.
+ * func_00527500 (m, object, node, trs): one node's matrix through the nodes above it (called by 0x527A30, which sets the base matrix).
  * b105 DR PROF (windows 10-12): 0051D6D0 0.14 ms/frame self, 00518590 0.08, 0051CD20 0.07, 005182E0 0.03. */
 #include <stdint.h>
 #include <string.h>
@@ -327,6 +328,122 @@ static void ds_tree(uint32_t n) {
     }
 }
 uint32_t __wrap_func_0051D6D0(uint32_t a0) { ds_tree(a0); return 0; }
+
+/* func_0051D960 (palette, status, object, TRS, base matrix, stack, opts): sets the walk's globals and poses the tree from node 0.
+ * Kept pose: an object drawn in several passes of one picture (Chip in the talk box, 0x4D5F00: opaque, 0x304, translucent) is posed again for
+ * each pass from the same numbers.  When everything the walk reads is as it was at the last pose into this palette in this picture, and the
+ * palette still holds what that pose left, only the status words, the globals and the stack's top are written.  Read by the walk: base
+ * matrix, TRS, node flags (a delegated subtree, 0xC000, is never kept), status words, view planes, near / far, projection kind; the
+ * remaining node data is the model's.  Compared by a 64-bit sum, and only within one picture.  A pose is only summed when the picture
+ * before (or this one) posed its palette more than once, so other trees pay a table look-up.  Not rewritten: the stack above its top,
+ * which every push fills before it is read. */
+extern uint32_t dc_nncull_pic;   /* counts pictures (dc_nncull.c) */
+#define DK_NODES 48u
+typedef struct { uint32_t a, b; } dk_sum;
+static struct { uint32_t pal, pic, n, before; } dk_seen[16];   /* poses into a palette in this picture and the one before */
+static struct { uint32_t pal, st, obj, trs, opts, pic, n, scale; dk_sum in, out; uint32_t w[DK_NODES]; } dk_kept[4];
+static uint32_t dk_next;
+static inline dk_sum dk_add(dk_sum s, uint32_t p, uint32_t n) {
+    const uint32_t *w = (const uint32_t *)(uintptr_t)p;
+    __asm__ __volatile__("" : : : "memory");
+    while (n--) { s.a = (s.a << 1 | s.a >> 31) + *w++; s.b += s.a; }
+    return s;
+}
+/* everything the walk reads; *slots: palette slots up to the last one used, 0: this tree is not kept */
+static dk_sum dk_input(uint32_t st, uint32_t nodes, uint32_t trs, uint32_t base, uint32_t n, uint32_t *slots) {
+    dk_sum s = {0, 0};
+    int32_t top = -1;
+    for (uint32_t i = 0; i < n; i++, nodes += 0x90) {
+        const uint32_t f = DS_W32(nodes);
+        const int32_t p = DS_S16(nodes + 4);
+        if (f & 0xC000u) { *slots = 0; return s; }
+        if (p > top) top = p;
+        s = dk_add(s, nodes, 1);
+    }
+    *slots = (uint32_t)(top + 1);
+    s = dk_add(s, trs, n * 12);
+    s = dk_add(s, base & ~15u, 16);
+    if (st) {
+        s = dk_add(s, st, n);
+        s = dk_add(s, 0x0089C0A0u, 16);   /* view planes */
+        s = dk_add(s, 0x0089C790u, 2);    /* far, near */
+        s = dk_add(s, 0x00873CD0u, 1);    /* projection kind */
+    }
+    return s;
+}
+uint32_t __wrap_func_0051D960(uint32_t pal, uint32_t st, uint32_t obj, uint32_t trs, uint32_t base, uint32_t stack, uint32_t opts) {
+    const uint32_t nodes = DS_W32(obj + 0x30), n = DS_W32(obj + 0x28), pic = dc_nncull_pic;
+    if (!base) base = 0x00816B60u;   /* unit matrix */
+    DS_W32(NN_BBOARD) = base;
+    ds_copy(DS_W32(stack + 0xC), base);   /* func_0051CD10 */
+    DS_W32(NN_PAL) = pal; DS_W32(NN_CBOBJ) = st; DS_W32(NN_CBARG) = opts;
+    DS_W32(NN_TRS) = trs; DS_W32(NN_NODES) = nodes; DS_W32(NN_STACK) = stack;
+
+    uint32_t k = pal * 2654435761u >> 28;
+    if (dk_seen[k].pal != pal) { dk_seen[k].pal = pal; dk_seen[k].before = 0; dk_seen[k].n = 0; dk_seen[k].pic = pic; }
+    else if (dk_seen[k].pic != pic) { dk_seen[k].before = pic - dk_seen[k].pic == 1 ? dk_seen[k].n : 0; dk_seen[k].n = 0; dk_seen[k].pic = pic; }
+    if ((++dk_seen[k].n < 2 && dk_seen[k].before < 2) || n - 1u >= DK_NODES || ((trs | st) & 3)) { ds_tree(0); return 0; }
+
+    uint32_t slots;
+    const dk_sum in = dk_input(st, nodes, trs, base, n, &slots);
+    if (!slots) { ds_tree(0); return 0; }
+    for (k = 0; k < 4 && dk_kept[k].pal != pal; k++) ;
+    if (k < 4 && dk_kept[k].pic == pic && dk_kept[k].in.a == in.a && dk_kept[k].in.b == in.b && dk_kept[k].st == st && dk_kept[k].obj == obj
+        && dk_kept[k].trs == trs && dk_kept[k].opts == opts && dk_kept[k].n == n) {
+        const dk_sum z = {0, 0}, out = dk_add(z, pal & ~15u, slots * 16);
+        if (dk_kept[k].out.a == out.a && dk_kept[k].out.b == out.b) {
+            if (st) {
+                for (uint32_t i = 0; i < n; i++) DS_W32(st + 4 * i) = dk_kept[k].w[i];
+                if (opts) DS_W32(NN_SCALE) = dk_kept[k].scale;
+                DS_W32(0x00873C10u) = st; DS_W32(0x00873C14u) = nodes;   /* func_005165D0's own */
+            }
+            return 0;
+        }
+    }
+    ds_tree(0);
+    if (k == 4) k = dk_next++ & 3;
+    dk_kept[k].pal = pal; dk_kept[k].st = st; dk_kept[k].obj = obj; dk_kept[k].trs = trs; dk_kept[k].opts = opts; dk_kept[k].pic = pic;
+    dk_kept[k].n = n; dk_kept[k].in = in; dk_kept[k].scale = DS_W32(NN_SCALE);
+    {   const dk_sum z = {0, 0}; dk_kept[k].out = dk_add(z, pal & ~15u, slots * 16); }
+    if (st) for (uint32_t i = 0; i < n; i++) dk_kept[k].w[i] = DS_W32(st + 4 * i);
+    return 0;
+}
+
+/* func_00527500 (m, object, n, trs): the matrix of one node: those above it (node +6, s16; -1: the base matrix) from the top down, each as in the
+ * walk above.  A node of an arm or leg that is bent to a target (flags 0x1E000): the original, for it and what is above it. */
+#define NM_BASE 0x00873E20u    /* gp - 0x4150: base matrix */
+uint32_t __real_func_00527500(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_00527500(uint32_t m, uint32_t obj, uint32_t n, uint32_t trs) {   /* argmask: 4 0 0 - */
+    const uint32_t tab = DS_W32(obj + 0x30), d = m & ~15u;
+    uint32_t up[16], k = 0, s = d;
+    for (;;) {
+        const uint32_t nd = tab + n * 0x90u;
+        if (DS_W32(nd) & 0x1E000u) { __real_func_00527500(m, obj, n, trs); break; }
+        up[k++] = n;
+        n = (uint32_t)(int32_t)DS_S16(nd + 6);
+        if (n == ~0u) {
+            s = DS_W32(NM_BASE) & ~15u;             /* (it may overlap m: every step reads its source before it writes) */
+            break;
+        }
+        if (k == 16) { __wrap_func_00527500(m, obj, n, trs); break; }
+    }
+    while (k) {
+        const uint32_t i = up[--k], nd = tab + i * 0x90u, t = trs + i * 0x30u, f = DS_W32(nd);
+        if (f & 0x1C1000u) {
+            ds_trans(d, s, DS_F32(t), DS_F32(t + 4), DS_F32(t + 8));
+            if (f & 0x1000) func_00518AB0(m, DS_W32(NM_BASE));
+            else {
+                if (f & 0x40000u) func_0051A470(m, 0);
+                if (DS_W32(nd) & 0x80000u) func_0051A470(m, 1);
+                if (DS_W32(nd) & 0x100000u) func_0051A470(m, 2);
+            }
+            ds_quat(d, d, t + 0x10);
+            ds_scale(d, d, DS_F32(t + 0x20), DS_F32(t + 0x24), DS_F32(t + 0x28));
+        } else ds_node(d, s, t);
+        s = d;
+    }
+    return 0;
+}
 
 /* ---- objects without motion: func_00518B00 with the angles' sine and cosine ---- */
 #define NB_BASE  0x00873C20u   /* gp - 0x4350: base matrix */

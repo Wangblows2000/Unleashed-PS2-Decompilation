@@ -152,16 +152,16 @@ static void draw_distance(void) {
 }
 /* small objects (no original), an own model of the rule in double: enemy / gimmick classes in mode 4; the owner's sphere (all its models of
  * the last picture) at its nearest one, 3 pixels, never within 116 units, back in at 1 / 1.2; whole or not at all; the ring list keeps its order */
-extern "C" { extern u32 dc_nncull_own, dc_nncull_pic, dc_nncull_small; u32 __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
+extern "C" { extern u32 dc_nncull_own, dc_nncull_pic, dc_nncull_small; void dc_nncull_classes_new(void); u32 __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
 static u32 rl[600], rn, rcalls; u32 __real_func_005339B0(u32, u32 l, u32 st, u32 a3, u32, u32 n, u32) { rcalls++; rn = n; if (st || a3 != 0x105) rn = ~0u; for (u32 i = 0; i < n; i++) rl[i] = M32(l + 4 * i); return 7; } }
 static void small_objects(void) {
     static const char *const nm[] = { "EnmSpinner", "GimSonicSpring", "StaticGimRing", "CSonic", "BossPhoenix", "EnmDarkGaiaEye", "StaticX", "CEnm" };
-    const u32 own = HEAP + 0x3400u, vt = HEAP + 0x3500u, ti = HEAP + 0x3510u, str = HEAP + 0x3520u, ob = HEAP + 0x3600u, tr = HEAP + 0x3640u;
+    const u32 own = HEAP + 0x3400u, vt = HEAP + 0x3480u, ti = HEAP + 0x3510u, str = HEAP + 0x3540u, ob = HEAP + 0x3600u, tr = HEAP + 0x3640u;
     long n[2] = {0, 0}, held = 0, seen = 0, multi = 0, gaps = 0; u32 want = 0;
-    M32(own + 0x1C) = vt; M32(vt) = ti; M32(ti) = str; M32(ob + 0x30) = tr; M32(tr) = 0xB; M32(ob + 0x28) = 0;
+    for (int k = 0; k < 8; k++) { M32(vt + 16 * k) = ti + 4 * k; M32(ti + 4 * k) = str + 16 * k; strcpy((char *)(uintptr_t)(str + 16 * k), nm[k]); } M32(ob + 0x30) = tr; M32(tr) = 0xB; M32(ob + 0x28) = 0;
     dc_nncull_small = 0;
     for (int i = 0; i < 100000; i++) {
-        const int c = rnd() % 3 ? rnd() % 3 : rnd() % 8, mode = rnd() % 6 ? 4 : 6, parts = rnd() & 1 ? 1 : 2 + rnd() % 3; strcpy((char *)(uintptr_t)str, nm[c]); M32(0x0087099Cu) = mode;
+        const int c = rnd() % 3 ? rnd() % 3 : rnd() % 8, mode = rnd() % 6 ? 4 : 6, parts = rnd() & 1 ? 1 : 2 + rnd() % 3; M32(own + 0x1C) = vt + 16 * c; M32(0x0087099Cu) = mode;
         matrix(MTX, 2); view(); MF(0x0089C794u) = 1.0f; MF(0x0089C790u) = 6000.0f;
         for (int k = 0; k < 3; k++) MF(MTX + 48 + 4 * k) = 0;
         const double p11 = 1.2 + 2.0 * (rnd() % 1000) / 1000.0, r = exp(un() * 2), wide = parts > 1 ? exp(un() * 2) : 0; MF(0x0089C6F4u) = (f32)p11; MF(ob + 0xC) = (f32)r;
@@ -190,6 +190,22 @@ static void small_objects(void) {
         }
     }
     if (n[0] < 1000 || n[1] < 1000 || held < 1000 || seen < 1000 || multi < 1000 || !gaps || dc_nncull_small != want) { printf("test_nncull: small objects: kept %ld, cut %ld (%u counted, %u expected), held %ld, near %ld, of several models %ld\n", n[0], n[1], dc_nncull_small, want, held, seen, multi); fails++; }
+    {   /* two classes that share a place in the kept answers, in turn in every picture; then the first vtable with another class after a gap */
+        const u32 va = vt, own2 = own + 0x40; u32 vb = HEAP + 0x3800u; while (vb * 2654435761u >> 27 != va * 2654435761u >> 27) vb += 4;
+        M32(vb) = ti + 4 * 3; M32(own + 0x1C) = va; M32(own2 + 0x1C) = vb; M32(0x0087099Cu) = 4;   /* EnmSpinner, CSonic */
+        for (int k = 0; k < 16; k++) { MF(MTX + 4 * k) = k % 5 ? 0.0f : 1.0f; MF(0x0089C0A0u + 4 * k) = (f32)(k & 1); }   /* everything before the eye is in the view */
+        M32(0x00873CD0u) = 0; MF(0x0089C794u) = 1.0f; MF(0x0089C790u) = 6000.0f; MF(0x0089C6F4u) = 1.5f;
+        for (int k = 0; k < 3; k++) { MF(MTX + 48 + 4 * k) = 0; MF(ob + 4 * k) = k == 2 ? -2000.0f : 0; } MF(ob + 0xC) = 0.5f;
+        for (int part = 0; part < 3; part++) {   /* 2: another overlay with no picture between */
+            if (part < 2) dc_nncull_pic += 5; if (part == 2) dc_nncull_classes_new(); M32(va) = ti + 4 * (part == 1 ? 3 : 0);
+            for (int q = 0; q < 4; q++) {
+                dc_nncull_pic++; u32 c0 = dc_nncull_small; dc_nncull_own = own2; if (!part) __wrap_func_005169E0(ob, MTX); const u32 b = dc_nncull_small - c0;
+                c0 = dc_nncull_small; dc_nncull_own = own; __wrap_func_005169E0(ob, MTX); const u32 a = dc_nncull_small - c0; dc_nncull_own = 0; cases++;   /* the first vtable last: its answer stays */
+                if (a != (u32)(q && part != 1) || b) if (fails++ < 10) printf("test_nncull: kept class: part %d picture %d: %u %u\n", part, q, a, b);
+            }
+        }
+        M32(va) = ti;
+    }
     /* rings: the same places in other matrix slots from call to call */
     M32(0x0087099Cu) = 4; M32(0x00873CD0u) = 0; MF(ob + 0xC) = 0.4f; for (int k = 0; k < 3; k++) MF(ob + 4 * k) = 0;
     long rk[2] = {0, 0};

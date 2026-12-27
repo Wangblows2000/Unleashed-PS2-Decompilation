@@ -374,6 +374,10 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
 - Uploads and inits (hw-top 2026-12-23, step 1a / 1b of docs/DIRECT_DRAW.md). An upload packet inside the game's image is known by its address (`dc_vu1_prog`): its words
   are hashed once, later neither they nor its header are read (program data of the image is never written; stats builds hash every time and print "program words changed",
   must stay 0). The loaded chunks are a list of at most 32 (`pm`), an upload takes out whole every chunk it touches. The 16 KiB word cache and the 2048-entry map are gone.
+- Programs in two parts (over 256 instructions: the skinned ones with a second layer or an environment map) are known by address as well (hw-prog2 2026-12-27). Before, their
+  packet went code by code, and as the second part's words begin 2056 bytes behind the first's, both had the same place among the 64 of `pk`: each upload hashed both (c21b, m60:
+  11.2 hashes of 303 words an update, 0.27 ms, and 0.1 ms for the codes; 0 on stages without such meshes). An entry point that ends at once (`E` in the first pair, no operation:
+  the init of 132 programs, these among them) returns before the registers are read (`tools/vu1c.py`). note_eq.c takes both kinds of packets.
 - MSCAL 0 of a program the strips draw is noted (`note_init`): TOP, ITOP, TPC, mem[221] and the PRMODE write are done, the registers are not. PRMODE unchanged leaves an open
   strip batch open. The strips take their constants from VU memory (`rows`, `lights`); a batch handler, a translated program or an EE read of VU memory first runs the init
   (`note_run`). A constant changed since the last init sets `dc_vu1_cnew`: the strips decline, and the
@@ -1781,6 +1785,12 @@ once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run
   culled sets, one sphere test each, nothing written; `mc_draw`: a drawn set), the loop starts at the set the whole-object test stopped at, the
   camera words are compared once per loop, the wraps of 0x523900 / 0x52BEB0 and the census (`mc_census`, `mc_count`) are gone, and the instanced
   cull (0x533680 / 0x533220, below) is in GAME_WRAPS for the first time.
+- Box (hw-box, 2026-12-27): a set whose sphere crosses a plane with the centre outside it is then asked by its box (`mc_box`: half sizes along the model's
+  axes about the sphere's centre, near and side planes). The converter (sno-nm1-v16, `box_word`) stores them in the rigid vertex list's word + 0x10,
+  the palette pointer of skinned lists, 0 and not relocated in every rigid one; without the word (0) nothing changes. No cost for a set with its
+  centre inside. The recorded spheres are as small as they can be (median 0.994 of the smallest possible, 4 stages), so tighter ones gain nothing.
+  Found in RAM images of play (ad0f411641a379bda): Dragon Road 1-3 more sets of 99-137, 0x06 0-3 early and 6 of 117 late (1.7 % of the vertices; the vertices
+  themselves: 11 sets). Half sizes along the diagonals too: at most 2 sets more, not taken. Random camera directions (offline; DR, EGB, EUC, SEA): 9-14 % of the kept sets. Worth about 0.1 ms a set (estimate). Not measured in a game run.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
   frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,
@@ -2086,6 +2096,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   `skin_run` / `skin_two`: `u_pos`, `u_nrm`, `dc_skin_cu` work the part out into U (24 bytes a vertex), one matrix load a run (two for two bones), `dc_skin_e` copies the strips' entries from it.
   U, U2 and the lights `nl` are allocated with MOVCA.L (written whole each time). With nothing left to ask (`u_look` 0) all batches after the first go out in one row, cut only where a chunk ends;
   `ends` marks the ends of the strips behind it and sums `less` (`two_rest.sh`, host).
+  A part whose vertices all lie beyond one edge of the drawn area, with depths inside the depth fit's range, ends after its positions (`u_off`; `u_off.sh`, host).
   Range tests are in `dc_skin_p1` / `_p2` (one FIPR a vertex); a part with a vertex that may lie outside gets the test batch by batch. 1 / w is FSRRA(w) ^ 2 as in `dc_strip_f`.
   The loops' orders: `tests/vu1/looporder.py`. Tests: `near_eq.sh` "skin" (each loop against 5b081e326's), `nm1_check.py`, `skinc_test.py`,
   `stripbench.sh` with SBCMP: a corpus through `vmc_nm1.py --keep` against the same through `--rigid` (the file's packets). SBCMP with two converted ones compares the strips with themselves.

@@ -29,7 +29,7 @@ f32 t_sin(FA) { trig++; return sinf(f12); }
 f32 n_cos(f32 x) { trig++; return cosf(x); }
 f32 n_sin(f32 x) { trig++; return sinf(x); }
 u32 func_0028A380(FA); u32 nat_func_0028A380(u32, u32, u32, u32);
-static long back; u32 back_0028A380(u32 a, u32 b, u32 c, u32 d) { back++; return func_0028A380(a, b, c, d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+static long back; static int only; u32 back_0028A380(u32 a, u32 b, u32 c, u32 d) { back++; if (only) return 0; return func_0028A380(a, b, c, d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 }
 static u64 rs;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
@@ -49,8 +49,8 @@ static u8 s0[SZ], s1[SZ];
 #define SLOT 0x00873164u
 int main(void) {
     if (mmap((void *)(uintptr_t)LO, SZ + 0x1000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)(uintptr_t)LO) { printf("map\n"); return 2; }
-    long bad = 0, placed = 0, handed = 0;
-    for (u32 seed = 1; seed <= 600000; seed++) {
+    long bad = 0, placed = 0, handed = 0, still = 0;
+    for (u32 seed = 1; seed <= 600000 && bad < 6; seed++) {   /* a wrong version has shown itself */
         rs = seed * 0x9E3779B97F4A7C15ull;
         memset((void *)(uintptr_t)LO, 0, SZ);
         for (u32 a : { 0x008813C0u, 0x008813C4u, 0x008813D0u, 0x008813D4u, 0x008813F8u, 0x00871410u, 0x00871414u, 0x00870058u, 0x00870060u }) MF(a) = rnd() % 3 ? 1.0f + (rnd() % 7) * 0.125f : rf();
@@ -71,7 +71,12 @@ int main(void) {
         const u32 st = M32(n + 0x94) ? 20 : 12;
         for (u32 k = 0; k < q * 4 * st; k += 4) { MF(VIN + k) = rf(); M32(VOUT + k) = rnd(); }
         M32(SLOT) = VEC; M32(VEC) = 8; M32(VEC + 4) = 2; M32(VEC + 8) = STK; M32(STK) = NODE(0); M32(STK + 4) = n; M32(SLOT + 4) = NODE(0); M32(SLOT + 8) = n;
-        int odd = 0;
+        int odd = 0;   /* handed back: chain matrices, or something of the node below not inherited */
+        if (rnd() % 8) { M32(n + 0x18) = 0; M32(n + 0x1C) = 0; M32(ANIM + 0x34) |= 0xC02; if (rnd() & 1) M32(NODE(0) + 0x18) = M32(NODE(0) + 0x1C) = 0; }
+        else if (rnd() & 1) { M32(ANIM + 0x34) |= 0xC02; if (rnd() & 1) M32(n + 0x18) = 0; else M32(n + 0x1C) = 0; odd = 1; }
+        else odd = 1;
+        if (!M32(n + 0x18)) M32(NODE(2) + 0x18) = 0;   /* the original copies from one to the other without a look */
+        if (!M32(n + 0x1C)) M32(NODE(2) + 0x1C) = 0;
         switch (rnd() % 40) {   /* stacks the native does not take */
         case 0: M32(STK + 4) = NODE(2); odd = 1; break;
         case 1: M32(SLOT + 8) = NODE(2); odd = 1; break;
@@ -80,15 +85,25 @@ int main(void) {
         const u32 par = rnd() % 4 ? NODE(0) : 0;
         placed += M32(n + 0x7C) >> 16 & 1; handed += odd && (M32(n + 0x7C) & 0x10000);
         memcpy(s0, (void *)(uintptr_t)LO, SZ);
+        if (seed % 64 == 0) {   /* no chain matrices, but not everything inherited: the original goes through address 0, so only that it is asked counts */
+            static const u32 part[3] = { 0xC00, 0x402, 0x802 };
+            const long was = back;
+            M32(n + 0x18) = M32(n + 0x1C) = 0; M32(n + 0x7C) |= 0x10000; M32(ANIM + 0x34) = (M32(ANIM + 0x34) & ~0xC02u) | part[rnd() % 3];
+            only = 1; nat_func_0028A380(n, ANIM, par, CTX); only = 0;
+            if (back != was + 1) { if (bad++ < 6) printf("test_csdplace: seed %u: layout %08x without chain matrices not handed back\n", seed, M32(ANIM + 0x34)); }
+            back = was; memcpy((void *)(uintptr_t)LO, s0, SZ);
+        }
         h_sp = 0; trig = 0; func_0028A380(n, ANIM, par, CTX, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         const u32 tg = trig;
         memcpy(s1, (void *)(uintptr_t)LO, SZ); memcpy((void *)(uintptr_t)LO, s0, SZ);
         h_sp = 0; trig = 0; nat_func_0028A380(n, ANIM, par, CTX);
+        const f32 rot = *(f32 *)(s0 + 0x60) * *(f32 *)(s0 + n - LO + 0x34);
+        if (rot == 0.0f && !odd && trig == 0) { still += tg != 0; trig = tg; }   /* no turn: no calls */
         if ((tg != trig || memcmp(s1, (void *)(uintptr_t)LO, SZ)) && bad++ < 6) {
             u32 k = 0; while (k < SZ && s1[k] == *(u8 *)(uintptr_t)(LO + k)) k++; k &= ~3u;
             printf("test_csdplace: seed %u differs at %08x: %08x native %08x (flags %08x dirty %08x kind %u)\n", seed, LO + k, *(u32 *)(s1 + k), k < SZ ? M32(LO + k) : 0, *(u32 *)(s0 + ANIM - LO + 0x34), *(u32 *)(s0 + n - LO + 0x7C), *(u32 *)(s0 + ANIM - LO));
         }
     }
-    printf("test_csdplace: 600000 casts (%ld placed, %ld handed to the original), %ld different: %s\n", placed, back, bad, bad || back != handed ? "FAIL" : "PASS");
-    return bad != 0 || back != handed;
+    printf("test_csdplace: 600000 casts (%ld placed, %ld of them not turned, %ld handed to the original), %ld different: %s\n", placed, still, back, bad, bad || back != handed || !still ? "FAIL" : "PASS");
+    return bad != 0 || back != handed || !still;
 }

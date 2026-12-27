@@ -14,7 +14,8 @@
 #include <sys/mman.h>
 float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i; uint32_t dc_vu0_vi[32]; const dc_vu1_prog_t dc_vu0_progs[1]; const unsigned dc_vu0_nprogs = 0;
 static uint32_t h, prm, n_noted;
-static void hw(const void *p, size_t n) { const uint32_t *w = p; for (n /= 4; n; n--) h = (h ^ *w++) * 16777619u; }
+/* (a NaN, which no VU has: a garbage batch wrote over a constant: which of two operands gives its bits is the host compiler's choice) */
+static void hw(const void *p, size_t n) { const uint32_t *w = p; for (n /= 4; n; n--, w++) h = (h ^ ((*w << 1) > 0xFF000000u ? 0x7FC00000u : *w)) * 16777619u; }
 int gs_pvr_prmode(uint32_t v) { prm = v & 0x7FF; return 1; }
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) { if (qwc == 2 && (uint8_t)p[3] == 0x1B) prm = p[2] & 0x7FF; else hw(p, qwc * 16); }
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *a, const struct dc_nnmesh_pk *t, uint32_t n, const uint32_t **p, const uint32_t o[2]) { return 0; }
@@ -27,7 +28,7 @@ static void ref_up(uint32_t a, uint32_t n, int idx) {
     for (uint32_t i = 0; i < n; i++) { const uint16_t o = ref[(a + i) & 2047]; if (o != 0xFFFF) for (int j = 0; j < 2048; j++) if (ref[j] == o) ref[j] = 0xFFFF; }
     if (idx >= 0) for (uint32_t i = 0; i < n; i++) ref[(a + i) & 2047] = (uint16_t)idx;
 }
-static uint32_t cl = 4, wl = 4;
+static uint32_t cl = 4, wl = 4, n_two;
 static int kind;
 static void cons(uint32_t ad, uint32_t n) {
     uint32_t w[4 * 40]; w[0] = 0x01000404u; w[1] = w[2] = 0; w[3] = 0x6C000000u | n << 16 | ad;
@@ -210,10 +211,17 @@ static void pass(const int note, const uint32_t seed) {
             dc_vu1_vifcode(0x4A000000u | (k & 0xFF) << 16 | a, w + 1, 2 * k); ref_up(a, k, -1);
         }
         if (r < 4) {
-            const uint32_t *p = pr[rn() % 4 ? rn() % np : rn() % 6 * 7 % np], n = p[0] & 0xFFFF, d = p[7];
-            if (dc_vu1_prog(p + 4, n) != 1) abort();
-            const uint32_t k = d >> 16 & 0xFF ? d >> 16 & 0xFF : 256;
-            ref_up(d & 0xFFFF, k, find_prog(hash_chunk(d & 0xFFFF, p + 8, 2 * k)));
+            const uint32_t two = rn() % 3 == 0, *p = two ? mp[rn() % 2 ? rn() % nmp : rn() % 4 * 5 % nmp] : pr[rn() % 4 ? rn() % np : rn() % 6 * 7 % np], n = p[0] & 0xFFFF;
+            const uint32_t parts = two ? walk(p, 0) : 1, *q = p + 7; uint32_t m = 0;
+            for (uint32_t i = 0; i < parts; i++) {   /* (MPG at an odd word, its data at an even one) */
+                while (!*q) q++;
+                const uint32_t k = *q >> 16 & 0xFF ? *q >> 16 & 0xFF : 256;
+                ref_up(*q & 0xFFFF, k, find_prog(hash_chunk(*q & 0xFFFF, q + 1, 2 * k))); q += 1 + 2 * k; m += k;
+            }
+            const uint32_t g = dc_vu1_prog(p + 4, n);
+            if (g != (parts > 2 ? 0 : m)) { printf("dc_vu1_prog %p: %u of %u instructions\n", (void *)p, g, m); abort(); }
+            if (!g) walk(p, 1);                      /* (the library: its codes one by one) */
+            n_two += parts == 2;
             if (rn() % 4 == 0) for (uint32_t a = 0; a < 2048; a++) bad_map += ref[a] != prog_at(a) || ref[a] != prog_at(a + 2048);
         } else if (r < 6) cons(508, 4); else if (r == 6) cons(1016, 8); else if (r == 7) cons(496, 4 + rn() % 5);
         else if (r == 8) { cons(218, 2); cons(730, 2); cons(1008, 4); } else if (r == 9) { cons(506, 2); const uint32_t w[4] = { 0x20000000u, rn(), 0, 0 }; dc_vu1_packet(w, 1, &cl, &wl); }
@@ -298,7 +306,7 @@ int main(int c, char **v) {
         for (uint32_t i = 0; i < nout; i++) if (o2[i] != out[i]) { if (!bad) printf("seed %u snapshot %u of %u\n", s, i, nout); bad++; }
         n += nout;
     }
-    printf("note_eq: %u programs, %u noted inits, %u snapshots, %u differing; micro memory map: %u differing; words %u\n", np, n_noted, n, bad, bad_map, pk_bad);
+    printf("note_eq: %u programs, %u noted inits, %u snapshots, %u differing; micro memory map: %u differing (%u uploads in two parts); words %u\n", np, n_noted, n, bad, bad_map, n_two, pk_bad);
     printf("  batches behind an init %u, after strips %u, constants changed in between %u (asked for %u), other inits %u; rows() %u, differing %u, declined %u\n", n_batch, n_after, n_late, note_lost, n_other,
            n_rows, n_rowbad, n_rowno);
     printf("  constants by a plain UNPACK %u; batches for a handler %u, for programs without one %u\n", n_plain, n_sd, n_sdno);

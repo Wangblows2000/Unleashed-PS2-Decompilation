@@ -19,8 +19,9 @@
  * Cost: every TR entry is read (about 35 cycles each, estimate); an OP / PT list over TZ_SMALL entries (3D) only while
  * depth-writing 2D strips were seen in the last TZ_HOLD scenes, else its depth counts as unknown and nothing changes (the
  * first frame of a box over a 3D scene is left to the hardware).
- * Far entries (pvr_ta.h ta_far): their writer knows each depth to be below TA_FAR_Q. Once something at 1 or nearer is written (the clear is) they
- * cannot raise tz_max, and disqualify their run, whatever they hold: not read. In the TR list the run's first strip (its first four vertices,
+ * Far entries (pvr_ta.h ta_far): their writer knows each depth to be below TA_FAR_Q. They disqualify their run, whatever they hold, and are not read:
+ * written ones count as depth 1. (Until 2026-12-27 only once something at 1 or nearer was written, as the clear is; stage 0x2E's scenes have no such clear,
+ * every entry was read, 5.3 ms an update.) In the TR list the run's first strip (its first four vertices,
  * varying depth) is read only while invisible runs wait (tv.n: nothing else of tv_run asks for it; an ALWAYS run that writes depth has zk_on 2), and none is left out where the kept depth takes every strip; their alphas are above 0, all tv_run asks for; one that has a single depth by chance does not count as 2D (TZ_HOLD).
  * Nearer ones are in the ranges too, with one bound for a list's (ta_farz): written depth counts up to it from the first range on. It may be too large, never
  * too small: a 2D run between the true depth and the bound keeps its test. */
@@ -173,7 +174,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     const uint16_t (*const f0)[2] = ta_farr[l], (*const fe)[2] = f0 + ta_farn[l], (*fr)[2] = f0;   /* far entries: ascending ranges */
     const int32_t fz = ta_farz[l] - TZ_ULP;
     uint32_t at = 0;
-#define TZ_FAR (max >= 0x3F800000 && (l != TA_TR || (zk_on != 2 && (!tv.n || (rd && nv >= 4)))))
+#define TZ_FAR (l != TA_TR || (zk_on != 2 && (!tv.n || (rd && nv >= 4))))
     for (int i = 0; i < nseg; i++) {
         uint32_t s = seg[i].s[l], e = seg[i].e[l];
         if (s < at) fr = f0;
@@ -187,7 +188,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                 if (in && first && TZ_FAR && (ta_entry(l, lim - 1)[0] >> 28 & 1)) {   /* (a range holds vertices only; its last strip may have been left open) */
                     DC_STAT((tz_far_chk(l, s, lim), tz_sk += lim - s));
                     q = 0; s = lim; aor |= 1u << 24; nv |= 4;
-                    if (w && fz > max) max = fz;
+                    if (w && max < (fz > 0x3F800000 ? fz : 0x3F800000)) max = fz > 0x3F800000 ? fz : 0x3F800000;
                     continue;
                 }
             }

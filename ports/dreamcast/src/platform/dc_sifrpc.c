@@ -10,7 +10,9 @@
 #define MAX_SRV 32
 static struct { uint32_t id; dc_rpc_fn *fn; const char *name; uint32_t calls; } srv[MAX_SRV];
 static int nsrv;
+#ifndef DC_NOSTATS
 static uint32_t fcount[16][32];   /* per-server call histogram by fno (low 5 bits), watchdog diagnostics */
+#endif
 
 void dc_sifrpc_register(uint32_t rpc_id, dc_rpc_fn *fn, const char *name) {
     if (nsrv < MAX_SRV) { srv[nsrv].id = rpc_id; srv[nsrv].fn = fn; srv[nsrv].name = name; nsrv++; }
@@ -104,7 +106,9 @@ uint32_t dc_sceSifCallRpc(uint32_t cd, uint32_t fno, uint32_t mode, uint32_t sen
         return (uint32_t)-1;
     }
     srv[k].calls++;
+#ifndef DC_NOSTATS
     if (k < 16) fcount[k][fno & 31]++;
+#endif
     uint32_t ef_arg = end_func ? *(volatile uint32_t *)(uintptr_t)dc_mips_argsp : 0;   /* arg 9: caller's stack */
     if (end_func) { CD(0x1C) = end_func; CD(0x20) = ef_arg; }
     int c = -1;
@@ -143,7 +147,9 @@ void dc_sifrpc_stats(void) {
     for (int i = 0; i < nsrv && i < 16; i++) {
         if (!srv[i].calls) continue;
         printf("SIFRPC %08x %-8s calls %lu:", (unsigned)srv[i].id, srv[i].name ? srv[i].name : "?", (unsigned long)srv[i].calls);
+#ifndef DC_NOSTATS
         for (int f = 0; f < 32; f++) if (fcount[i][f]) printf(" f%d=%lu", f, (unsigned long)fcount[i][f]);
+#endif
         printf("\n");
     }
 }

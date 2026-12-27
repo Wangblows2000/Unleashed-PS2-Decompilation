@@ -28,6 +28,7 @@ neg "a note survives another init" dc_vu1.c 's/else dc_vu1_noted = dc_vu1_cnew =
 neg "registers after strips" dc_vu1.c 's/if (pc != note_pc\[k\] \&\& k != 3 \&\& k != 5)/if (0)/'
 neg "no registers before a handler" dc_vu1.c '/^static.* int sd_run_fp/,/^}/s/^    NOTE_SYNC();//'
 neg "no registers before a plain UNPACK" dc_vu1.c 's/if (kc_hit(addr, last)) NOTE_SYNC();/;/'
+neg "a program's second part not loaded" dc_vu1.c 's/if (n2 \&\& ((pm_n < 2) | (pm\[1\].idx != pq\[j\].idx2)))/if (0)/'
 neg "221 not watched" dc_vu1.c 's/(addr <= 221 ||/(addr <= 220 ||/;s/HIT(218, 221)/HIT(218, 220)/'
 neg "the environment map's fog registers" dc_vu1_native.c 's/fog = kind == 4 ? 28 : 24/fog = 24/'
 neg "matrix rows" dc_strip.c 's/b = f\[1\] \* sy/b = f[1] * sx/'

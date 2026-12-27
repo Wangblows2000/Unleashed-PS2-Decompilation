@@ -55,6 +55,7 @@ static __attribute__((noinline)) int quad_cut(qcut_t *q, const uint32_t *in, con
             int m = 0;
             if (neg < (uint32_t)n) for (int i = 0; i < n; i++) {
                 const int j = i + 1 == n ? 0 : i + 1, a = d[i] > 0.0f, b = d[j] > 0.0f;
+                if (m + a + (a != b) > CUT) { m = 0; break; }   /* (a sliver that rounding cuts into more pieces than there are: nothing of it is drawn) */
                 if (a) t[m++] = o[i];
                 if (a == b) continue;
                 const qv_t *const f = a ? &o[i] : &o[j], *const g = a ? &o[j] : &o[i];   /* from the inside: both triangles make the same corner */

@@ -87,9 +87,11 @@ deps)
         python3 -I -c "import numpy, PIL" 2>/dev/null || echo "deck: MISSING system numpy/PIL (sudo apt-get install -y python3-numpy python3-pil)"
         [ -f /usr/lib/llvm-19/lib/libclang-19.so ] || echo "deck: MISSING libclang-19 (sudo apt-get install -y libclang-19-dev)"' ;;
 sync)
-  src=$R
+  src=$R; how=()
+  # a commit's files all come out of git archive with one new time: by time every asset stage ran again after each sync (extract .. AFS, 36 min on the Deck, 27 Dec 2026).
+  # So they are compared by content; what is equal keeps its time there, what is not gets the time it arrives
   if [ -n "${DECK_REF:-}" ]; then src=$(mktemp -d "${TMPDIR:-/tmp}/deckref.XXXXXX"); trap 'rm -rf "$src"' EXIT
-    git -C "$R" archive "$DECK_REF" | tar -x -C "$src"; cp "$R/.gitignore" "$src/" 2>/dev/null || true; fi
+    git -C "$R" archive "$DECK_REF" | tar -x -C "$src"; cp "$R/.gitignore" "$src/" 2>/dev/null || true; how=(--checksum --no-times); fi
   ssh_ "mkdir -p '$P/$J'"
   if [ "$R" != "$MR" ]; then   # new worktree tree: seed build/, assets and orig/ from the main Deck tree
     # Detached on the Deck (a dropped ssh link must not kill the copy) and polled; mkdir = atomic start marker; the copy
@@ -103,7 +105,7 @@ sync)
   exec 7>"${XDG_RUNTIME_DIR:-/tmp}/dcport-deck-sync.lock"; flock 7   # one laptop-side tree walk at a time (HDD)
   # --delete-after: deletions are decided with the .gitignore merge files just sent (a freshly seeded tree has none yet,
   # and with plain --delete its build/, build-*/ and converted assets were deleted)
-  rs --delete-after --filter=':- .gitignore' --exclude=/.git --exclude=/.claude/ --exclude="/ports/dreamcast/$J/" \
+  rs "${how[@]}" --delete-after --filter=':- .gitignore' --exclude=/.git --exclude=/.claude/ --exclude="/ports/dreamcast/$J/" \
      --exclude='__pycache__/' --rsync-path="flock '$P/$J/build.lock' rsync" "$src/" "$DECK:$R/" \
      | grep -E 'Number of regular files transferred' | tr '\n' ' '; rc=${PIPESTATUS[0]}; echo
   [ "$rc" = 0 ] || { echo "deck: sync FAILED (rsync rc $rc after retries)" >&2; exit 1; }

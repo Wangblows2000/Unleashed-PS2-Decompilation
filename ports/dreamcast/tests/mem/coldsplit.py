@@ -369,10 +369,13 @@ def main():
     # (asynchronous EE preemption range, src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 34)
     body += ['    __cold_game_end = .;']
     pos_game = pos
-    # [__cold_vu1_play, __cold_vu1_play_end) = the VU1 microcode ranked in the gameplay tiers (before "#tier menu"): run
-    # every frame of stage play, pinned with the gameplay cluster (dc_cold.c play_watch; g67 DR: 7 of them on 2 pages
-    # past the game code, outside every tier)
+    # [__cold_vu1_play, __cold_vu1_play_end) = the VU1 microcode ranked in the gameplay tiers (before "#tier menu"): the
+    # programs a play runs that have no native version (dc_vu1_natives), read and pinned at the play start (dc_cold.c
+    # first_pages). They start a page if they would cross one: each page of theirs is a frame of every play
     vplay = [fs for fs in cold_secs if srank(fs) < menu_rank]
+    vb = sum(info.get(f, {}).get(sec, (0, 1))[0] + 31 & ~31 for f, sec in vplay)
+    if (pos & 0xFFFF) + vb > 0x10000 >= vb: body.append('    . = ALIGN(0x10000);'); pos = (pos | 0xFFFF) + 1
+    print('coldsplit: VU1 microcode of the plays: %d programs, %d B from page %.2f' % (len(vplay), vb, (pos - VMA) / 65536.0))
     body += ['    __cold_vu1_play = .;']
     segment(vplay, body)
     body += ['    __cold_vu1_play_end = .;']

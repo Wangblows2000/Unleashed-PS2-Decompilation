@@ -8,8 +8,13 @@ chain of its stores): both must store the same values at the same places in the 
 same arguments, branch on the same condition to ways that match again, and return the same. A register may differ only while nothing
 uses it (GCC's delay slot pass picks other instructions for the slots when the blocks lie in another order). For the new function alone:
 every branch ends in the function, every pc-relative load reads data and not code, no delay slot holds a branch or a pc-relative load.
-(A displacement out of range stops the assembler.)"""
-import collections, multiprocessing, os, subprocess, sys
+(A displacement out of range stops the assembler.)
+
+       blkcheck.py --litpack NEW.elf OLD.elf    (make litcheck: the program before and after tools/litpack.py)
+All functions whose bytes differ: stretch by stretch (blockwise) where the code lies at the same places, else, or where that is too little, as
+above. One kind of difference is accepted and counted: r0 / r1 at a return is the address of a function in OLD (the literal of a call that is a
+near call or the callee itself now; a function returns no such thing by accident). Anything else ends with an error."""
+import collections, gc, multiprocessing, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blocks
 RTS, RTE = 0x000B, 0x002B
@@ -84,7 +89,7 @@ class Elf:
                 if a and s not in ('.bss', '.sbss', '.stack'): f.seek(o); self.img.append((a, f.read(z), s))
         self.fn = collections.defaultdict(list); self.at = {}; every = blocks.functions(path)
         for a, z, n in every: self.fn[n].append((a, z)); self.at.setdefault(a, n)
-        self.size = {}; self.where = {}; self.a_dead = {}
+        self.peer = None; self.size = {}; self.where = {}; self.few = {}; self.a_dead = {}
         for l in subprocess.run(['sh-elf-nm', '-S', path], capture_output=True, text=True).stdout.splitlines():
             p = l.split()
             if len(p) < 3: continue
@@ -98,11 +103,39 @@ class Elf:
         for b, d, _ in self.img:
             if b <= a <= b + len(d) - n: return int.from_bytes(d[a - b:a - b + n], 'little')
         raise Bad('read outside the program at %#x' % a)
+    def function(self, t):
+        """the address of a function's first instruction?"""
+        return t[0] == 'lit' and isinstance(t[1], tuple) and t[1][0] == 'sym' and t[1][2:] in ((), (0,)) and t[1][1] in self.fn
     def const(self, a):
         s, v = self.rel.get(a, '.').split()[0], self.rd(a, 4)
         if s[0] != '.': return 'sym', s, signed(v - self.where.get(s, 0))
         n = self.name(v)                                                 # against a section: only the address says what is meant
         return ('sym', s, 'outside') if n == v and a in self.rel else n  # an array's address less a constant can lie outside every section
+    def small(self, to):
+        """(target behind callees that only pass the call on, the addresses of its instructions when they are few and have no branch or call)"""
+        if self.peer: return self.peer.small(to)                          # (what callees are is read in one ELF for both sides: each callee is proven for itself)
+        t = TERM[to]; a = self.where.get(t[1][1]) if t[0] == 'lit' and isinstance(t[1], tuple) and len(t[1]) == 2 and t[1][0] == 'sym' else None
+        if a is None: return to, None
+        for _ in range(6):
+            if a not in self.few: self.few[a] = self.look(a)
+            k, v = self.few[a]
+            if k != 'on': break
+            a = v
+        return mk('lit', self.name(a)), v if k == 'leaf' else None
+    def look(self, a):
+        n = max([z for s, z in self.fn.get(self.at.get(a), []) if s == a], default=0) // 2; w = [self.rd(a + 2 * i, 2) for i in range(min(n, 21))]; out = []
+        for i in range(len(w) - 1):
+            if w[i] == RTS: return 'leaf', [p for p in out + [a + 2 * i + 2] if self.rd(p, 2) != 9]
+            if w[i] >> 8 in (0x89, 0x8B, 0x8D, 0x8F) or w[i] >> 12 in (10, 11) or w[i] & 0xF0FF in (3, 0x23, 0x400B, 0x402B) or w[i] == RTE or len(out) > 5: break
+            out.append(a + 2 * i)
+        # only a call: load [pr saved, before or after it], jsr / jmp, nop, [pr back, rts, nop]
+        c = [x for x in w if x != 9]; j = 0x4F22 in c[:2]
+        if j: c.remove(0x4F22)
+        if len(c) > 1 and c[0] >> 12 == 13 and c[1] == (0x400B if j else 0x402B) | c[0] & 0xF00 and (not j or c[2:4] == [0x4F26, RTS]):
+            i = next(i for i, x in enumerate(w) if x >> 12 == 13); k = next(i for i, x in enumerate(w) if x == c[1])
+            v = self.rd((a + 2 * i & ~3) + 4 + 4 * (w[i] & 255), 4)
+            if w[k + 1] == 9 and v in self.at: return 'on', v
+        return 'far', a
     def name(self, v):
         """a constant that is an address of the program: by symbol, or by what lies there"""
         import bisect
@@ -130,8 +163,9 @@ class Side:
     def __init__(self, e, a, z):
         import bisect
         i = bisect.bisect_right(e.sorted, a); n = e.sorted[i] if i < len(e.sorted) else a + z
-        self.e, self.a, self.z = e, a, z if n < a + z or n > a + z + 256 else n - a; self.code = set(); self.data = set(); self.table = 0; self.called = set(); self.calls = []; self.behind = []
+        self.e, self.a, self.z = e, a, z if n < a + z or n > a + z + 256 else n - a; self.code = set(); self.data = set(); self.table = 0; self.called = set(); self.calls = []; self.behind = []; self.away = False
     def op(self, pc):
+        if self.away: return self.e.rd(pc, 2)
         if not self.a <= pc < self.a + self.z: raise Bad('leaves the function at %#x' % pc)
         self.code.add(pc); return self.e.rd(pc, 2)
     def plain(self, st, pc, slot=False):
@@ -208,7 +242,9 @@ class Side:
                 if pc in seen: return ('loop',)
                 seen.add(pc); continue
             if w >> 12 == 0xB or w & 0xF0FF in (0x400B, 0x0003):
-                to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else self.target(w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); self.call(st, to); pc += 4; self.behind.append(pc); k = TERM[to]
+                to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else self.target(w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); to, small = self.e.small(to)
+                if small is not None: self.inside(st, small); pc += 4; continue
+                self.call(st, to); pc += 4; self.behind.append(pc); k = TERM[to]
                 if k[0] == 'jsr': k = TERM[k[2]]
                 if k[0] == 'lit' and k[1][0] == 'sym': self.called.add(k)
                 if k in NORETURN: return ('stop', 'a call that does not come back')
@@ -228,11 +264,20 @@ class Side:
                 seen.add(pc); continue
             self.plain(st, pc); pc += 2
     def tail(self, st, pc, to):
-        self.plain(st, pc + 2, True); self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS'])); return ('stop', to)
+        self.plain(st, pc + 2, True); to, small = self.e.small(to)
+        if small is not None: self.inside(st, small); return ('stop', 'rts')
+        self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS'])); return ('stop', to)
+    def inside(self, st, pcs):
+        """a callee of a few instructions, on the caller's state: the same whether it is called or stands in the caller"""
+        self.away = True; e = self.e; self.e = e.peer or e
+        try:
+            for p in pcs: self.plain(st, p)
+        finally: self.away = False; self.e = e
     def target(self, kind, v):
         """what a call through a register calls: the function itself when the register holds the address of one, so that it equals a bsr"""
         t = TERM[v]
-        if t[0] == 'lit' and isinstance(t[1], tuple) and t[1][0] == 'sym':
+        if t[0] == 'lit' and not isinstance(t[1], tuple): raise Bad('a call to a number')
+        if t[0] == 'lit' and t[1][0] == 'sym':
             a = t[1][1]; k = t[1][2] if len(t[1]) > 2 else 0
             if a in self.e.where and k == 0 and self.e.where[a] in self.e.at: return mk('lit', self.e.name(self.e.where[a]))
         return mk('jsr', kind, v) if kind else v
@@ -362,14 +407,34 @@ def index(v):
     return v
 
 
+def limit(x, base, load):
+    """number of ways, from the test in front of the table: mov #k,Rm / .. / cmp/hi Rm,Rn / bt / mova / mov.b @(r0,Rn), with nothing but plain code
+    between; 0: not that form"""
+    n = load >> 4 & 15; w = [x.e.rd(p, 2) for p in range(max(x.a, base - 48), base - 4, 2)]
+    for i in range(len(w) - 1, -1, -1):
+        v = w[i]
+        if v & 0xF00F == 0x3006 and v >> 8 & 15 == n and i + 1 < len(w) and w[i + 1] >> 8 in (0x89, 0x8D):
+            for u in reversed(w[:i]):
+                if u >> 8 == 0xE0 | v >> 4 & 15: return (u & 255) + 1 if u & 255 < 128 else 0
+                d = decode(u)
+                if d is None or R[v >> 4 & 15] in d[3]: return 0             # (a branch, a call, a constant: decode knows none of them)
+            return 0
+        if v >> 12 in (9, 13) and v >> 8 & 15 != n or v == 9 or v >> 8 in (0x89, 0x8D, 0xC7): continue
+        d = decode(v)                                                        # behind the test Rn may only become the table's entry
+        if d is None or R[n] in d[3] and v & 0xF00F not in (0x000C, 0x000D, 0x600C, 0x600D): return 0
+    return 0
+
+
 def cases(x, base):
     """ways of a switch: the table at mova's address up to the first way behind it"""
     t = x.table; w = [x.e.rd(p, 2) for p in range(base - 4 - 24, base, 2)]; ld = [i for i, v in enumerate(w) if v & 0xF00F in (0x000C, 0x000D, 0x000E)]
     if not ld or not x.a < t < x.a + x.z: raise Bad('a computed jump without a table')
     n = 1 << (w[ld[-1]] & 3); out = []; end = x.a + x.z; us = any(v & 0xF00F == (0x600C if n == 1 else 0x600D) for v in w[ld[-1]:])
+    k = limit(x, base, w[ld[-1]])
+    if k: end = min(end, t + n * k)
     while t + n <= end:
         v = x.e.rd(t, n); v = v if us or v < 1 << 8 * n - 1 else v - (1 << 8 * n); c = base + v
-        if not x.a <= c < x.a + x.z or c & 1 or base <= c < x.table: break                                      # padding behind the last entry
+        if not x.a <= c < x.a + x.z or c & 1 or base <= c < x.table or x.table <= c < t + n: break         # padding behind the last entry (a way inside the table is none)
         if c >= t: end = min(end, c)
         out.append(c); x.data.update(range(t & ~1, t + n, 2)); t += n
     return out
@@ -377,6 +442,40 @@ def cases(x, base):
 
 SWAP = {0x300C, 0x2009, 0x200A, 0x200B, 0x2008, 0x3000, 0x0007, 0x200E, 0x200F, 0x300D, 0x3005}     # both operands alike
 SAVED = R[8:16] + FR[12:16] + ['FPSCR', 'SYS', 'GBR', 'SZ', 'mem']
+
+
+def blockwise(x, y):
+    """the same code at the same places but for a few instructions: every stretch between two branches, from a state nothing is known of, must do
+    the same and leave the same in all registers"""
+    if x.z != y.z: raise Bad('another size')
+    todo, seen = [0], set()
+    for s in (x, y):
+        w = [s.e.rd(p, 2) for p in range(s.a, s.a + s.z - 1, 2)]; s.sz = s.pairs = 0xF3FD in w or 0xFBFD in w or any(k & 0xF0FF in (0x406A, 0x4066) for k in w)
+    while todo:
+        p = todo.pop()
+        if p in seen: continue
+        seen.add(p); MEMO.clear(); TERM.clear(); end = []; st = []
+        for s in (x, y):
+            f = {r: mk('entry', r) for r in ALL}; f['mem'] = mk('in', 'mem'); s.calls, s.behind, s.table = [], [], 0; st.append(f)
+            if not s.sz: f['SZ'] = mk('lit', 0)
+            try: t = s.segment(s.a + p, f)
+            except Bad as e:                                                 # runs out of the function behind a call that does not come back
+                if not ran_out(e) or not s.calls: raise
+                t = 'out', int(str(e).rsplit(' ', 1)[1], 16) - s.a
+            if s.table and t[0] != 'table': raise Bad('constants read through mova')
+            end.append(t)
+        (a, b), (u, v) = end, st
+        if x.calls != y.calls: raise Bad('another call from %#x' % (x.a + p))
+        if a[0] != b[0] or u != v: raise Bad('other registers or stores from %#x' % (x.a + p))
+        if a[0] == 'cond':
+            if a[3] != b[3]: raise Bad('another condition')
+            c, d = a[1:3], b[1:3]
+        elif a[0] == 'table': c, d = cases(x, a[1]), cases(y, b[1])
+        elif a[1:] != b[1:]: raise Bad('another end')
+        else: continue
+        c, d = [i - x.a for i in c], [i - y.a for i in d]
+        if c != d: raise Bad('other ways')
+        todo += c
 
 
 def ran_out(e): return 'leaves the function' in str(e) or 'literal outside' in str(e)
@@ -493,7 +592,7 @@ def walk(x, y, deep, paths):
             if a[1] == b[1] and isinstance(a[1], str) and a[1][0] == 'a': continue
             if a[1] != b[1] or any(sx[r] != sy[r] for r in SAVED): raise Bad('another return or saved register' + at)
             for r in ('r0', 'r1', 'f0'):
-                if sx[r] != sy[r]: notes.add(r + ' ' + NOTE)
+                if sx[r] != sy[r]: notes.add(r + (' ' + CALLEE if y.e.function(TERM[sy[r]]) else '') + ' ' + NOTE)
             continue
         if a[0] == 'cond' and a[-1] != b[-1] or a[0] == 'table' and index(a[-1]) != index(b[-1]): raise Bad('another condition' + at)
         if a[0] == 'cond': ways = [(a[1], b[1]), (a[2], b[2])]
@@ -518,12 +617,18 @@ def walk(x, y, deep, paths):
 
 def one(t):
     n, a, z, b, y = t; new, old = ELFS; moved = z != y or any(new.rd(a + k, 2) != old.rd(b + k, 2) for k in range(0, z, 2))
+    err = ''
+    if LIT:
+        try: blockwise(Side(new, a, z), Side(old, b, y)); return n, moved, (), '', ()
+        except Bad as e: err = 'by stretches: %s; as a whole: ' % e
     try: return n, moved, compare(Side(new, a, z), Side(old, b, y)), '', NORETURN
-    except Bad as e: return n, moved, (), str(e), ()
+    except Bad as e: return n, moved, (), err + str(e), ()
 
 
+CALLEE = 'called address'
 ARGD = 'differs at a call that may read it'
 NOTE = 'differs at a return (no result?)'
+LIT = False
 def results(elf):
     """name of a C function -> registers its result may be in (none, r0, or all three), those its arguments are in; over all its declarations (DWARF)"""
     fn = []; typ = {}; d = {}; cur = None
@@ -568,19 +673,29 @@ def results(elf):
 
 
 def main():
-    global ELFS
-    v = '-v' in sys.argv; arg = [p for p in sys.argv[1:] if p != '-v'] + [blocks.PORT + '/src/mem/blocks.txt']; ELFS = new, old = [Elf(p) for p in arg[:2]]; res = collections.Counter(); bad = []; todo = []; never = set()
-    for l in open(arg[2]):
+    global ELFS, LIT
+    v = '-v' in sys.argv; LIT = '--litpack' in sys.argv; arg = [p for p in sys.argv[1:] if p not in ('-v', '--litpack')] + [blocks.PORT + '/src/mem/blocks.txt']; ELFS = new, old = [Elf(p) for p in arg[:2]]; new.peer = old if LIT else None; res = collections.Counter(); bad = []; todo = []; never = set()
+    if LIT:
+        for n, p in new.fn.items():
+            q = old.fn.get(n, [])
+            if len(p) != len(q): res['not in both'] += 1; bad.append((n, 'not in both')); continue
+            todo += [(n, *i, *j) for i, j in zip(p, q) if i != j or any(new.rd(i[0] + k, 2) != old.rd(j[0] + k, 2) for k in range(0, i[1] - 1, 2))]
+    for l in () if LIT else open(arg[2]):
         if l[0] == '#' or not l.strip(): continue
         n = l.split()[0]; p, q = new.fn.get(n, []), old.fn.get(n, [])
         if not p or len(p) != len(q): res['not in both'] += 1; continue
         todo += [(n, *i, *j) for i, j in zip(p, q)]
     soft = []
-    with multiprocessing.get_context('fork').Pool() as pool:
+    gc.collect(); gc.freeze()                                             # the two workers share what is read; each needs up to 350 MB, so no more of them
+    with multiprocessing.get_context('fork').Pool(2) as pool:
         for n, moved, t, e, k in pool.imap_unordered(one, todo, 4):
             never |= {i[1][1] for i in k if len(i[1]) < 3 or not i[1][2]}
             if not e and t: e = '; '.join(sorted(t))                     # what the walk could only note is not proven
             q = e.split('; ') if e and moved else []
+            if LIT and t:
+                for i in list(q):
+                    if i.split(' ', 1)[0] in ('r0', 'r1') and CALLEE in i: q.remove(i); res['  of these: r0 / r1 at a return: the address of a function called before'] += 1
+                e = '; '.join(q)
             if q and all(i.endswith((NOTE, ARGD)) for i in q): soft.append((n, e, q)); continue
             if e and moved: bad.append((n, e))
             res[('NOT SHOWN TO BE THE SAME' if e else 'the same program') if moved else 'bytes unchanged'] += 1

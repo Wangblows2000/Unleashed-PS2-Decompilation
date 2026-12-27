@@ -204,11 +204,12 @@ static void fill(void) {
     M32(ANIM2 + 0x24) = (u32)((int)(rnd() % 10) - 1); M32(ANIM2 + 0x28) = A28;
     M32(S3 + 4) = S3A; M32(FPB + 4) = FPA;
     M32(PAR + 0x7C) = rnd() & ~(rnd() % 2 ? 0x8000u : 0);
+    if (rnd() % 4) M32(PAR + 0x84) = 0;   /* a cast of the same scene */
 }
 int main(void) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0)
         != (void *)(uintptr_t)WLO) { printf("test_csdfast: cannot map the PS2 window\n"); return 2; }
-    for (u32 seed = 1; seed <= 300000; seed++) {
+    for (u32 seed = 1; seed <= 300000 && fails < 12; seed++) {
         rs = seed * 0x9E3779B97F4A7C15ull + 5;
         fill();
         run(seed % 3, seed);

@@ -182,6 +182,8 @@ extern int dc_ps2k_hang_hdr(char *b, int n) __attribute__((weak));
 extern int dc_ps2k_cur_thread(void) __attribute__((weak));
 extern int dc_dma_diag(char *b, int n) __attribute__((weak));
 extern int dc_disc_diag(char *b, int n) __attribute__((weak));
+extern int dc_disc_diag2(char *b, int n) __attribute__((weak));
+extern int dc_disc_slow(void) __attribute__((weak));      /* the drive works on one read for more than 2 s */
 extern int dc_pvr_diag(char *b, int n) __attribute__((weak));
 extern int dc_pvr_diag2(char *b, int n) __attribute__((weak));
 extern volatile uint32_t dc_cri_seen[2] __attribute__((weak));   /* dc_critick.c: game vblank ticks (stands still: no handler runs), main waits for one (1) */
@@ -272,7 +274,7 @@ extern volatile int dc_bench_final;
 static int build(const char *const *pre, int npre, uint32_t beat) {
     rn = 0;
 #ifdef DC_BENCH
-    for (int i = 0; dc_bench_row(i); i++) line("%s", dc_bench_row(i));   /* stages done stay on screen */
+    for (int i = 0; !dc_bench_final && dc_bench_row(i); i++) line("%s", dc_bench_row(i));   /* stages done stay on screen; the whole table takes turns with the report */
 #endif
     for (int i = 0; i < npre; i++) line("%s", pre[i]);
     char b[96];
@@ -291,7 +293,7 @@ static int build(const char *const *pre, int npre, uint32_t beat) {
     }
     { char d[64] = "", c[64] = ""; if (dc_dma_diag) dc_dma_diag(d, sizeof d); if (dc_disc_diag) dc_disc_diag(c, sizeof c);
       if (&dc_cri_seen) line("%s vs%lu w%lx", d, (unsigned long)dc_cri_seen[0], (unsigned long)dc_cri_seen[1]); else line("%s", d);
-      line("%s", c); }
+      line("%s", c); if (dc_disc_diag2) { dc_disc_diag2(c, sizeof c); line("%s", c); } }
     { char p[64] = "pvr -"; if (dc_pvr_diag) dc_pvr_diag(p, sizeof p); line("%s", p); if (dc_pvr_diag2) { dc_pvr_diag2(p, sizeof p); line("%s", p); } }
     line("perf %s", dc_hud_text && dc_hud_text()[0] ? dc_hud_text() : "-");
     /* threads: main, the EE token holder, every other thread not parked on its EE gate; gate-parked ones on one line */
@@ -320,7 +322,17 @@ static int build(const char *const *pre, int npre, uint32_t beat) {
 static uint32_t rep_sof;                       /* FB_SOF1 with the report on it */
 /* Paint (and print) the report: pre lines (e.g. pvr_ta.c's PVR HANG) first, then the snapshot. Watcher thread or the
  * thread that calls it; the snapshot is taken with IRQs masked (threads do not move while their stacks are scanned). */
+#ifdef DC_BENCH
+static volatile int bench_rep;                 /* rows of the report the pass test ended in */
+#endif
+static void ser_room(uint64_t t0) {              /* a report is not dropped for want of room: at most 1 s in all, then as it comes */
+    extern int dc_dbgio_room(void) __attribute__((weak));
+    while (dc_dbgio_room && dc_dbgio_room() < 256 && !irq_inside_int() && timer_ms_gettime64() - t0 < 1000) ;
+}
 static void paint(const char *const *pre, int npre, uint32_t beat) {
+#ifdef DC_BENCH
+    if (bench_rep) return;                      /* the first one stays */
+#endif
     int o = irq_disable();
     nsn = 0;
     thd_each(snap_cb, NULL);
@@ -336,15 +348,20 @@ static void paint(const char *const *pre, int npre, uint32_t beat) {
     }
     /* Serial, after the screen and through dbgio_write_str: it takes no lock and never waits (dc_dbgio.c). printf takes
      * the stdout lock, which a thread stuck inside printf holds for good. */
-    for (int i = 0; i < n; i++) { dbgio_write_str(rl[i]); dbgio_write_str("\n"); }
+    const uint64_t t0 = timer_ms_gettime64();
+    for (int i = 0; i < n; i++) { ser_room(t0); dbgio_write_str(rl[i]); dbgio_write_str("\n"); }
     for (int i = 0; i < nsn; i++) {             /* every thread's whole chain, full addresses */
         char b[192];
         int m = snprintf(b, sizeof b, "%s thread %-8.8s p%d s%d %.40s %p ee %08lx:", rep_tag, sn[i].label, sn[i].prio, sn[i].state,
                          sn[i].msg ? sn[i].msg : "-", sn[i].obj, (unsigned long)sn[i].ee);
         for (int j = 0; j < sn[i].nch; j++) m += snprintf(b + m, sizeof b - (size_t)m, " %08lx", (unsigned long)sn[i].ch[j]);
         snprintf(b + m, sizeof b - (size_t)m, "\n");
+        ser_room(t0);
         dbgio_write_str(b);
     }
+#ifdef DC_BENCH
+    if (dc_bench_final) bench_rep = n;
+#endif
 }
 #ifdef DC_BENCH
 /* Black screen with these rows only (BENCH table at the end of the sweep). */
@@ -355,11 +372,26 @@ static void bench_screen(const char *const *l, int n) {
     fb_clear();
     for (int i = 0; i < n && i < ROWS; i++) fb_text(i, l[i]);
 }
+static int bench_rows(const char **l) { int n = 0; while (n < ROWS && (l[n] = dc_bench_row(n))) n++; return n; }
+void dc_bench_show(void) {                      /* game thread, before the pass test */
+    const char *l[ROWS];
+    bench_screen(l, bench_rows(l));
+}
+/* The pass test hung: report and table in turn, 15 s each. */
+static void bench_hung(void) {
+    const char *l[ROWS], *h[ROWS];
+    int n = bench_rows(l), m = bench_rep;
+    for (int i = 0; i < m; i++) h[i] = rl[i];
+    for (int k = 0;; k ^= 1) {
+        if (k) bench_screen(l, n); else bench_screen(h, m);
+        uint64_t t = timer_ms_gettime64();
+        while (timer_ms_gettime64() - t < 15000) ;
+    }
+}
 /* BENCH sweep over: this thread (above every game thread) keeps the CPU, so the table stays on screen. */
 static void bench_table(void) {
     const char *l[ROWS];
-    int n = 0;
-    while (n < ROWS && (l[n] = dc_bench_row(n))) n++;
+    int n = bench_rows(l);
     for (;;) {
         uint64_t t = timer_ms_gettime64();
         while (timer_ms_gettime64() - t < 500) ;    /* a render already queued flips first */
@@ -387,7 +419,7 @@ static char *put_x(char *p, const char *e, uint32_t v) {
  * thread stack list would push the dump off the screen).
  * Rows: (BENCH=1: the table so far,) reason, registers (exceptions only), thread, perf line, then the last console text
  * (it names the trap). */
-void dc_hw_fatal(const char *why, uint32_t addr) {
+static void fatal_paint(const char *why, uint32_t addr) {
     static int calls, keep;
     static char head[3][COLS + 8];
     irq_disable();
@@ -433,6 +465,13 @@ void dc_hw_fatal(const char *why, uint32_t addr) {
     }
     for (int i = 0; i < TN; i++) fb_text(T0 + i, rl[(r + 1 + i) % TN]);
 }
+extern void dc_dbgio_sync(void) __attribute__((weak));
+void dc_hw_fatal(const char *why, uint32_t addr) {
+    fatal_paint(why, addr);
+    /* The queued text onto the line now, and all that follows straight to it: interrupts are off, so the ring no longer empties by
+     * itself, and what did not fit was dropped (the dump's last lines name the fault). Bounded waits (dc_dbgio.c). */
+    if (dc_dbgio_sync) dc_dbgio_sync();
+}
 
 /* Test hook, values 2..5 (tests/input/game/fatal_*.pad): really stop the way a fatal error would, to see the FATAL screen.
  * 2 illegal instruction (dc_fault_hook), 3 port trap (null virtual slot), 4 the same with our handler
@@ -462,11 +501,17 @@ int dc_hw_limit(void) { return dc_hw_beat && dc_cold_playing && dc_cold_playing(
 static void *watch(void *arg) {
     (void)arg;
     uint32_t last = 0;
-    int still = 0;
+    int still = 0, held = 0;
     for (;;) {
         thd_sleep(1000);
 #ifdef DC_BENCH
-        if (dc_bench_final) bench_table();
+        if (dc_bench_final == 1) bench_table();
+        if (dc_bench_final) {                   /* the pass test draws no frames: 45 s at most when all is well. A hang outside a render wait, or after 20 timeouts in the stages, is reported here */
+            static int pt; if (!pt) { pt = 1; still = 0; }
+            if (!bench_rep && ++still >= 60) paint(NULL, 0, dc_hw_beat);
+            if (bench_rep) bench_hung();
+            continue;
+        }
 #endif
         if (dc_hw_report_test) { uint32_t k = dc_hw_report_test; dc_hw_report_test = 0; if (k == 1) report_test(); else fatal_test(k); }
         uint32_t b = dc_hw_beat;
@@ -475,8 +520,11 @@ static void *watch(void *arg) {
             /* A load of more than 60 s without a frame paints the report too. Frames are back and one of them replaced the
              * report on screen: the perf line resumes (it stayed off for the rest of the run before). */
             if (dc_hw_reported && FB_SOF1 != rep_sof) dc_hw_reported = 0;
-            last = b; still = 0; continue;
+            last = b; still = held = 0; continue;
         }
+        /* A slow or repeated read is not a hang: it ends by itself, in the read or on the FATAL screen. Up to a minute of it does not count;
+         * then the report comes (its "gd" line tells the repeats) and the read goes on under it. */
+        if (dc_disc_slow && dc_disc_slow() && held < 60) { held++; continue; }
         int trig = dc_hw_limit();
         if (++still >= trig && (still - trig) % 10 == 0) paint(NULL, 0, b);
     }

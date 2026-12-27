@@ -55,8 +55,8 @@ static void ldtlb(uint32_t va, uint32_t pa, int sz, int pr, int c) {
 static uint32_t mem[NF][16], dirty[NF][16], ic[NF][16];
 static uint32_t fidx_(const void *p, uint32_t *k) { const uint32_t o = (uint32_t)((uintptr_t)p - (uintptr_t)pool); *k = o % DC_VM_FRAME / DC_VM_PART; return o / DC_VM_FRAME; }
 static void dcache_wback_range(uintptr_t a, uint32_t n) { for (uint32_t o = 0; o < n; o += DC_VM_PART) { uint32_t k, i = fidx_((void *)(a + o), &k); dirty[i][k] = 0; } }
-static void cache_write_ccr(uint32_t off, uint32_t on) { if (off || on != 0x800) FAIL("CCR"); memset(ic, 0, sizeof ic); }
-static void frame_clean(unsigned i) { dcache_wback_range((uintptr_t)pool + i * DC_VM_FRAME, DC_VM_FRAME); cache_write_ccr(0, 0x800); }
+static void icache_drop(void) { memset(ic, 0, sizeof ic); }
+static void frame_clean(unsigned i) { dcache_wback_range((uintptr_t)pool + i * DC_VM_FRAME, DC_VM_FRAME); icache_drop(); }
 static void fatal(const char *why, uint32_t va, void *c) { (void)c; FAIL("%s at %08x", why, va); exit(1); }
 static void fatal_r(int r, const char *why, uint32_t va, void *c) { (void)r; fatal(why, va, c); }
 /* the L2 side: which pages have a slot; a lost slot: the page comes whole from the disc */
@@ -112,7 +112,7 @@ int main(void) {
     uint32_t miss = 0, npin = 0, whole = 0;
     reg[0] = (region_t){ 0x40000000u, NP * DC_VM_FRAME, K_PAGED, pt_, 0, fill, part };
     for (uint32_t seed = 1; seed <= 200 && !fails; seed++) {
-        rng = seed * 2654435761u | 1u; hand = 0; mx_n = 0; mx_lent = 0; held = NULL; tlb_flush_dyn();
+        rng = seed * 2654435761u | 1u; hand = 0; mx_n = 0; mx_want = 0; mx_lent = 0; held = NULL; tlb_flush_dyn();
         memset(ic, 0, sizeof ic); memset(mem, 0, sizeof mem);
         for (uint32_t i = 0; i < NF; i++) fr[i] = (frame_t){ -1, 0, 0, 0, 0, 0 };
         for (uint32_t p = 0; p < NP; p++) { pt_[p] = NONE; in_l2[p] = (uint8_t)rnd(2); }
@@ -123,7 +123,7 @@ int main(void) {
             case 0: in_l2[page] = 0; break;                              /* its slot is gone, the frame not filled up (a damaged slot) */
             case 1: irq_off = rnd(2); dc_vm_whole(va); irq_off = 0; whole++; in_l2[page] = 0; break;   /* l2_drop: masked */
             case 2: tlb_flush_dyn(); break;
-            case 8: dc_vm_mix(rnd(6) ? out : NULL); break;
+            case 8: dc_vm_mix(rnd(6) ? out : NULL, rnd(10)); break;
 case 9: case 10: case 11:                                     /* lent for a disc read, or the read is done: the frame's bytes are the drive's all the while */
                 if (!held) { if ((held = dc_vm_frame_take(out)) != NULL) { n_lent += mx_lent != 0; uint32_t z, i = fidx_(held, &z); lend_wipe(i); } }
                 else { uint32_t z, i = fidx_(held, &z);

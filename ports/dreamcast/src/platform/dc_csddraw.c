@@ -15,6 +15,11 @@
  *   it; here it goes into the packet buffer directly.
  * The quad is func_00525A30 (1, points, 4, [0x8713FC]) with its depth kept while its inputs stay, and with the 4th word of
  * the ST quadword (never written there, ignored by the GS) as 0, so that whole lines are written.
+ * Text lines (the subtitles of a voice line, menus): func_0034CDA0 (line, font, x, y), its glyphs func_0034D150 and their draw
+ *   func_0034DA10.  The original sends the 8 registers of 00525760 and a packet for every glyph, the same for a whole line; here
+ *   a line is one packet: the registers once, then the quads, and again only when the texture or its entry changes or the
+ *   font's texture swap 00509500 has something to do.  A turned glyph (font style +0x28, glyph +4) goes to 0034D150, whose
+ *   draw joins the packet.  Between the glyphs of a line nothing else writes packets.
  * Anything else (no texture, another draw object, options bit 0, the texture callback 0x873D48) goes to the original. */
 #include <stdint.h>
 #include <string.h>
@@ -68,9 +73,9 @@ static inline float cd_rcp(float b) {      /* EE 1 / b: +-Fmax for a zero / deno
     if ((u & 0x7F800000u) == 0x7F800000u) { u = (u & 0x80000000u) | 0x7F7FFFFFu; memcpy(&q, &u, 4); }
     return q;
 }
-static __attribute__((noinline)) uint32_t cd_depth(void) {
+static __attribute__((noinline)) uint32_t cd_depth(const uint32_t bz) {
     static uint32_t kz, k6, k2, kd, z, on;
-    const uint32_t bz = W(0x008713FCu), b6 = W(0x008A4348u), b2 = W(0x008A4338u), bd = W(0x00873CD0u);   /* camera block words 6, 2 */
+    const uint32_t b6 = W(0x008A4348u), b2 = W(0x008A4338u), bd = W(0x00873CD0u);   /* camera block words 6, 2 */
     if (on && !((bz ^ kz) | (b6 ^ k6) | (b2 ^ k2) | (bd ^ kd))) return z;
     float f, c6, c2;
     memcpy(&f, &bz, 4); memcpy(&c6, &b6, 4); memcpy(&c2, &b2, 4);
@@ -82,9 +87,9 @@ static __attribute__((noinline)) uint32_t cd_depth(void) {
     kz = bz; k6 = b6; k2 = b2; kd = bd; on = 1;
     return z;
 }
-static __attribute__((noinline)) void cd_quad(uint32_t p) {
-    if (W(0x00873DB0u) == 1) { func_00525A30(1, p, 4, WF(0x008713FCu)); return; }
-    const uint32_t z = cd_depth(), tg = W(CUR);
+static __attribute__((noinline)) void cd_quad(uint32_t p, uint32_t depth) {
+    if (W(0x00873DB0u) == 1) { float f; memcpy(&f, &depth, 4); func_00525A30(1, p, 4, f); return; }
+    const uint32_t z = cd_depth(depth), tg = W(CUR);
     const float ox = 0.0f + WF(0x0089C7B0u), sx = WF(0x0089C7B4u), oy = 0.0f + WF(0x0089C7B8u), sy = WF(0x0089C7BCu);
     uint32_t last = 0, c0 = 0, c1 = 0, c2 = 0, c3 = 0, t = tg + 16;
     cd_lines(tg, 208);
@@ -130,7 +135,7 @@ uint32_t __wrap_func_0028C2D0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     cd_options(o, a1, a3);
     cd_set(o, 0x2C, 1);
     if (W(o + 8)) func_0028CA20(o);
-    cd_quad(W(a3 + 0x90));
+    cd_quad(W(a3 + 0x90), W(0x008713FCu));
     return 0;
 }
 uint32_t __wrap_func_0028C400(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0) {
@@ -146,7 +151,7 @@ uint32_t __wrap_func_0028C400(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
         cd_set(o, 0x2C, 1);
         cd_texture(o, a2, W(p + 4 * i));
         if (W(o + 8)) func_0028CA20(o);
-        cd_quad(W(t0 + 0x90) + 80 * i);
+        cd_quad(W(t0 + 0x90) + 80 * i, W(0x008713FCu));
     }
     return 0;
 }
@@ -205,5 +210,117 @@ uint32_t __wrap_func_0028CA20(uint32_t o) {
     __wrap_func_00525760(2, W(o + 0x28));
     W(o + 0x40) = W(o + 0x34); W(o + 0x44) = W(o + 0x38); W(o + 0x48) = W(o + 0x3C);
     W(o + 0x30) = W(o + 0x2C); W(o + 4) = 1; W(o + 8) = 0;
+    return 0;
+}
+
+/* ---- text lines ---- */
+uint32_t func_005256E0(uint32_t, uint32_t);
+uint32_t func_00525710(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_00343BB0(uint32_t);
+void func_00345370(uint32_t, uint32_t);
+float func_0034D150(uint32_t, uint32_t, float, float, float, uint32_t);
+static uint8_t tl_line, tl_open;      /* inside func_0034CDA0; its packet is open */
+
+static void tl_end(void) {            /* 00525EC0 */
+    const uint32_t tg = W(TAG);
+    tl_open = 0;
+    if (tg) W(tg) = W(tg) | 0x8000u;
+    func_00537B60(W(CTX), W(CUR));
+}
+static __attribute__((noinline)) void tl_begin(uint32_t tex, uint32_t i) {
+    if (tl_open) tl_end();
+    func_00525660(1);
+    func_005256E0(tex, i);
+    func_00525710(0, 0, 0, 0);
+    __wrap_func_00525760(2, 1);
+    tl_open = 1;
+}
+static inline void tl_quad(uint32_t v, uint32_t tex, uint32_t i, uint32_t depth) {
+    if (!tl_open || W(0x00873D88u) != tex || W(0x00873D8Cu) != i) tl_begin(tex, i);
+    cd_quad(v, depth);
+}
+uint32_t __wrap_func_0034DA10(uint32_t e, uint32_t v, uint32_t tex, uint32_t i, float colour, float depth) {
+    (void)e; (void)colour;            /* not used by the original either */
+    tl_quad(v, tex, i, cd_bits(depth));
+    if (!tl_line) tl_end();
+    return 0;
+}
+/* the font's texture swap (00345370, 00509500 (swap, font + 0x64, i)) has something to do: it may send packets */
+static inline int tl_swaps(uint32_t font, uint32_t i) {
+    const uint32_t key = W(font + 0x64), s = W(0x00873C08u);
+    if (key == W(0x00815CA0u)) return 0;
+    return !s || (key && W(s + 0x14) && (W(s + 0xC) != key || W(s + 0x10) != i));
+}
+static inline float tl_size(uint32_t *k, float *inv, uint32_t n) {   /* 1 / (float)n of a texture's side */
+    if (*k != n || !n) { *inv = cd_rcp((float)(int32_t)n); *k = n; }
+    return *inv;
+}
+/* func_0034D150 (glyph, font, x, y, 1.0, ruby): draws a glyph, returns its advance.  Glyph: +0 shown, +4 turn, +8 scale, +0xC
+ * colour, +0x10 code + 10, +0x14 / +0x18 size, +0x1C gap.  Font: +0x48 textures, +0x54 characters {texture, u0, v0, u1, v1},
+ * +0x98 alpha, +0xA0 style, +0xB8 / +0xBC styles of 0x50 bytes {+4 vertical place, +0x18 origin, +0x28 turn, +0x3C depth}. */
+static float tl_glyph(uint32_t g, uint32_t font, float x, float y, uint32_t ruby) {
+    static uint32_t kw, kh; static float iw, ih;
+    const uint32_t code = W(g + 0x10), st = W(font + 0xA0);
+    if (!code) return 0.0f;
+    if (*(volatile uint8_t *)(uintptr_t)g) {
+        const uint32_t s = W(font + 0xBC) + 0x50 * st, ch = W(W(font + 0x54) + 8 * (code - 10)), page = W(ch), tx = W(W(font + 0x48) + 8 * page);
+        const int swaps = tl_swaps(font, page);
+        if (swaps && tl_open) tl_end();
+        if (st >= W(font + 0xB8) || WF(s + 0x28) != 0.0f || WF(g + 4) != 0.0f || (int32_t)(W(tx + 0x38) | W(tx + 0x3C)) <= 0)
+            return func_0034D150(g, font, x, y, 1.0f, ruby);
+        const uint32_t c = W(g + 0xC);
+        int32_t a = (int32_t)((float)(int32_t)(c >> 24) * WF(font + 0x98));
+        a = a < 0 ? 0 : a > 255 ? 255 : a;
+        const float w = WF(g + 0x14), h = WF(g + 0x18), sc = WF(g + 8), ox = WF(s + 0x18), hw = w * 0.5f, hh = h * 0.5f;
+        float px = hw + ((0.0f + ox) + (x - ox)), py = y + hh;
+        if (ruby) { py = py - h; px = px + WF(g + 0x1C); }
+        else if (W(s + 4) == 1) py = py - hh;
+        else if (W(s + 4) == 2) py = py - h;
+        px = 0.0f + px; py = 0.0f + py;
+        const float dx = hw * sc, dy = hh * sc;
+        const float du = tl_size(&kw, &iw, W(tx + 0x38)), dv = tl_size(&kh, &ih, W(tx + 0x3C));
+        static uint32_t tl_v[20] __attribute__((aligned(32)));   /* 4 points {x, y, colour, u, v} */
+        const uint32_t q = (uint32_t)(uintptr_t)tl_v;
+        const float u0 = WF(ch + 4) - du, v0 = WF(ch + 8) - dv, u1 = WF(ch + 0xC) - du, v1 = WF(ch + 0x10) - dv;
+        const float x0 = px - dx, x1 = px + dx, y0 = py - dy, y1 = py + dy;
+        const uint32_t col = c << 8 | (uint32_t)a;
+        for (uint32_t i = 0; i < 4; i++) {
+            const uint32_t p = q + 20 * i;
+            WF(p) = i & 1 ? x1 : x0; WF(p + 4) = i & 2 ? y1 : y0; W(p + 8) = col; WF(p + 12) = i & 1 ? u1 : u0; WF(p + 16) = i & 2 ? v1 : v0;
+        }
+        uint32_t tex = W(font + 0x60);
+        if (W(font + 0x64) != W(0x00815CA0u)) {
+            if (swaps) func_00345370(font, page);
+            tex = func_00343BB0(font);
+        }
+        tl_quad(q, tex, page, W(s + 0x3C));
+    }
+    return WF(g + 0x14) + WF(g + 0x1C);
+}
+/* func_0034CDA0 (line, font, x, y).  Line: +0 left / centre / right, +4 the ruby's place, +0x10 glyphs, +0x14 -> 0x30 bytes each
+ * (+0x18 size, +0x24 / +0x28 ruby glyphs, +0x2C > 0: has them), +0x20 width, +0x38 ruby distance. */
+uint32_t __wrap_func_0034CDA0(uint32_t l, uint32_t font, float x, float y) {
+    const uint32_t al = W(l), n = W(l + 0x10);
+    if (al == 1 || al == 2) {
+        float w = 0.0f;
+        uint32_t g = W(l + 0x14);
+        for (uint32_t i = 0; i < n; i++, g += 0x30) w += i == n - 1 ? WF(g + 0x14) : WF(g + 0x14) + WF(g + 0x1C);
+        w = WF(l + 0x20) - w;
+        x += al == 1 ? w * 0.5f : w;
+    }
+    tl_line = 1;
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t g = W(l + 0x14) + 0x30 * i;
+        if (*(volatile uint8_t *)(uintptr_t)g == 1 && (int32_t)W(g + 0x2C) > 0) {
+            const uint32_t at = W(l + 4), m = W(g + 0x24);
+            const float d = WF(l + 0x38), h = WF(g + 0x18) * WF(g + 8);
+            const float cy = y + (at == 0 ? -d : at == 1 ? -d - h * 0.5f : at == 2 ? (0.0f + -d) - h : 0.0f);
+            float cx = x;
+            for (uint32_t j = 0; j < m; j++) cx += tl_glyph(W(g + 0x28) + 0x30 * j, font, cx, cy, 1);
+        }
+        x += tl_glyph(g, font, x, y, 0);
+    }
+    if (tl_open) tl_end();
+    tl_line = 0;
     return 0;
 }
