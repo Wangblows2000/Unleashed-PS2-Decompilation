@@ -5581,9 +5581,6 @@ void dc_gs_pvr_flip(void) {
     if (dc_cold_l2_grow && dc_cold_l2_grow(av_snap)) vram_snap();   /* free VRAM above a margin -> code-page cache (src/mem/dc_cold.c) */
     S.frames++;
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
-#ifdef DC_BENCH
-    dc_bench_flip();
-#endif
 }
 
 /* Display log (make GSDISP=N: DC_GSDISP_LOG = number of DISPFB writes covered; off by default): every new PMODE / SMODE2 / DISPFB1/2 /
