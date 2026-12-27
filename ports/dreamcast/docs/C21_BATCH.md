@@ -69,6 +69,7 @@ Delete this file when the batch is through.
 | a719a5393 | poses from key frames native: 0x51D590, 0x51D470, 0x518EE0, 0x517A20 / 0x517B50 / 0x517C80 (hw-prep4; read by ac11) | -0.05 to -0.1 EGB / TUT, -0.01 DR | NOT in the c21 discs. A wrong pose of a character or object: this one first |
 | cc6a06848 | printf / puts from an interrupt, exception or masked thread no longer take the stdout lock (hw-irqsafe e66bee94d + ad3853fdc, both or neither; read by a28a the first, ac11 both) | 0 (hang) | NOT in the c21 discs. The first version looped at boot: no boot = this one first |
 | d92a12001 | stage file streams of ONEPS2.AFS cut where their RAM pages start (hw-kos21; read by a246) | about -17 a re-read stage-file page (model), 0 without such reads | NOT in the c21 discs. The next build redoes the AFS stage; no full AFS build yet |
+| fe9e28436 | three faults of the kind 'changes between look and use': dc_vmem.c, dc_disc.c, dc_dma.c (hw-twice; read by a28a) | 0 (fault) | NOT in the c21 discs. Emulator and console not run |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
