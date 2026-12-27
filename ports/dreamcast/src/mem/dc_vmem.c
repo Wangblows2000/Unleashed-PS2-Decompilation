@@ -1572,7 +1572,8 @@ static inline int frec(unsigned i) {                    /* frame i holds a page 
 extern void dc_cold_file_missed(uint32_t sa, uint32_t eo) __attribute__((weak));   /* src/mem/dc_cold.c, stats builds: the "fp:" line */
 extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst, int game) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
 extern void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* the VRAM L2 slots */
-extern int dc_cold_file_keep(uint32_t sa, uint32_t eo) __attribute__((weak));   /* dropped now it would come back from the disc */
+extern uint32_t dc_cold_file_far(void) __attribute__((weak));
+extern int dc_cold_file_keep(uint32_t sa, uint32_t eo, uint32_t far) __attribute__((weak));   /* dropped now it would come back from the disc */
 extern int dc_cold_in_play(void) __attribute__((weak));   /* stage play (dc_cold.c play_watch): the disc is the music's */
 extern uint32_t dc_cold_l2_yield(void) __attribute__((weak));   /* one L2 slot's VRAM block, for good (rt_last) */
 /* Stage play: a refused page stored to since its file read goes to the raw tier with its record forgotten (0.4 ms there,
@@ -1690,6 +1691,13 @@ static int zr_cheap(unsigned i, uint32_t *h, uint32_t *ab) {
 }
 /* bgv != NULL (anon_evict): a victim that needs a full compress is not stored but returned in *bgv (hash in *bgh), its
  * UTLB entry flushed so any touch from now on sets FR_REF; 0 is returned */
+/* a clean file page in frame i that no VRAM slot would hold after a drop. *far: 1 = to be asked (again after a drop), the ranks are 0 or more than that */
+static int file_keep(unsigned i, uint32_t *far) {
+    const region_t *r = &reg[fown[i] >> 16];
+    if (!dc_cold_file_keep || !dc_cold_file_far) return 0;
+    if (*far == 1u) *far = dc_cold_file_far();
+    return dc_cold_file_keep(r->fsa[fown[i] & 0xFFFFu], r->feo[fown[i] & 0xFFFFu], *far);
+}
 static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh);
 static uint32_t zr_reclaim(void) { return zr_reclaim_(NULL, NULL); }
 static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
@@ -1699,6 +1707,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
     uint16_t n64 = use64();
     int cleared = 0, changed = 0;
     const int play = play_raw();
+    uint32_t far = 1;                                     /* file_keep: not asked yet */
     for (unsigned k = 0; k < zn * 6 && !out; k++) {   /* file pages need up to 4 visits */
         unsigned i = zhand;
         zhand = zhand + 1 == zn ? 0 : zhand + 1;
@@ -1716,20 +1725,19 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
                 && (bgv || !base_held(&reg[fown[i] >> 16], fown[i] & 0xFFFFu, -1))) { fs.warm++; continue; }
             /* Dropping costs nothing now, but without a VRAM slot for the file's bytes the return is a disc read, 200 times that of a compressed page (0x18
              * late, one burst: 8 clean pages of one file went, 3 of them twice, 2 s of reads). So it goes as other pages do, compressed or to the raw tier */
-            if (play && (nz ? k < zn * 4 : !(fref[i] & FR_RR)) && dc_cold_file_keep && dc_cold_file_keep(reg[fown[i] >> 16].fsa[fown[i] & 0xFFFFu], reg[fown[i] >> 16].feo[fown[i] & 0xFFFFu])) {
-                fs.keep++;
+            if (play && (nz ? k < zn * 4 && !adpend(i) && reg[fown[i] >> 16].pst[fown[i] & 0xFFFFu] != PST_DIRTIED : !(fref[i] & FR_RR)) && file_keep(i, &far)) {
                 if (nz) {
                     if (reg[fown[i] >> 16].rti && rt_room() && (uint16_t)(n64 - fseen[i]) >= FWARM64) {
                         fforget(&reg[fown[i] >> 16], fown[i] & 0xFFFFu);
-                        if (rt_store(i)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }
+                        if (rt_store(i)) { fs.keep++; changed = 1; if (nafree) out = afree[--nafree]; continue; }
                     }
                     zs.nzskip++; continue;
                 }
-                fref[i] = FR_RR;                                 /* compressed below */
+                fs.keep++; fref[i] = FR_RR;                      /* compressed below */
             }
             else if (!nz || !(fref[i] & FR_RR) || (uint16_t)(n64 - fseen[i]) >= FCOLD64 || k >= zn * 4) {   /* nothing else after 4 sweeps: dropped anyway */
                 int raw = nz && reg[fown[i] >> 16].rti && play_raw() && rt_room();
-                if (!(nz && adpend(i)) && fdrop(i, nz && !raw ? 1 : 0)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }
+                if (!(nz && adpend(i)) && fdrop(i, nz && !raw ? 1 : 0)) { changed = 1; far = 1; if (nafree) out = afree[--nafree]; continue; }
                 if (raw) {                                       /* stored to since the read (hash, or queued for its AD) */
                     if (frec(i)) fforget(&reg[fown[i] >> 16], fown[i] & 0xFFFFu);
                     if (rt_store(i)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }
@@ -2017,10 +2025,13 @@ static unsigned rt_demand(unsigned *now) {               /* *now: those alone; r
                                                          * (stage play: or stored to since the file read, + RT_SPARE ahead) */
     int play = play_raw();
     unsigned n = play ? RT_SPARE : 0;
+    const uint16_t n64 = use64();
+    uint32_t far = 1;
     int o = irq_disable();
     for (unsigned i = 0; i < zn; i++) {
         if (fown[i] == NOWN || (fref[i] & (FR_NZ | FR_REF)) != FR_NZ) continue;
-        if (frec(i) && !(play && (adpend(i) || reg[fown[i] >> 16].pst[fown[i] & 0xFFFFu] == PST_DIRTIED))) continue;
+        if (frec(i) && !(play && (adpend(i) || reg[fown[i] >> 16].pst[fown[i] & 0xFFFFu] == PST_DIRTIED
+                                  || ((uint16_t)(n64 - fseen[i]) >= FWARM64 && file_keep(i, &far))))) continue;   /* or it would come back from the disc */
         n += reg[fown[i] >> 16].rti != NULL;
     }
     irq_restore(o);

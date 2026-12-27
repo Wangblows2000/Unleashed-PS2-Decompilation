@@ -31,7 +31,7 @@ static int refill(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, 
 static int c_play, c_held, c_in = -2, c_slots;
 static unsigned c_gets;
 int dc_cold_in_play(void) { return c_play; }
-static int c_keep; int dc_cold_file_keep(uint32_t sa, uint32_t eo) { (void)eo; return c_keep && sa == 7; }   /* no slot for a dropped page */
+static int c_keep; uint32_t dc_cold_file_far(void) { return c_keep ? 0 : ~0u; } int dc_cold_file_keep(uint32_t sa, uint32_t eo, uint32_t far) { (void)eo; return !far && sa == 7; }   /* no slot for a dropped page */
 static volatile uint32_t a_mask;         /* pages of entry 7 read ahead, in "VRAM" */
 static int o_on, o_puts; static uint32_t o_eo = ~0u, o_pg[PGB / 4];   /* the slot of a changed page (odd offsets) */
 int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { if (eo & 1u) return o_on && sa == 7 && o_eo == eo; if (in >= 0) c_in = in; return sa == 7 && (c_held || (a_mask >> (eo / PGB) & 1u)); }
@@ -1220,32 +1220,36 @@ play:;
             CHECK("raw_grow_full", !gn && n1 == RT_MAX && v1 == v0, "added %u slots %u VRAM %lu -> %lu", gn, n1, (unsigned long)v0, (unsigned long)v1);
         }
         /* the clock at an old clean file page in play. A slot may take it: dropped. None (dc_cold_file_keep): refused = kept, or into the raw tier when that has room; compressible = compressed */
+        uint32_t *soft = memalign(32, PGB);                  /* a compressible page; its neighbour in each case: the victim when page 0 stays */
+        for (uint32_t w = 0; w < 16384; w++) soft[w] = (w & 63u) < 6u ? xr() : 0;
         for (int c = 0; c < 4; c++) {
-            const uint32_t *src = c == 3 ? file2 : (uint32_t *)file; int bad = 0;
+            const uint32_t *src = c == 3 ? soft : (uint32_t *)file; int bad = 0;
             dc_vm_anon_release(VA11, NQ * PGB);
             for (uint32_t w = 0; w < 16384; w++) wrw(VA11 + 4 * w, src[w]);
+            for (uint32_t w = 0; w < 16384; w++) wrw(VA11 + PGB + 4 * w, soft[w] ^ 1u);
             dc_vm_note_file(VA11, PGB, 7, 0, 0);
             c_keep = c != 0; c_slots = 0;
             if (c == 2) { void *vp = DC_PVRMEM_TOP(DC_VM_FRAME); if (!vp || !rt_add(vp)) bad |= 8; }
             const uint32_t fk0 = fs.keep, rh0 = rts.held; const unsigned nr0 = nrt;
             o = irq_disable();
             i0 = fidx(reg[qid].apt[0]); fref[i0] = (c == 3 ? 0 : FR_NZ) | FAGE_DROP; fseen[i0] = (uint16_t)(use64() - FCOLD64); tlb_flush_dyn();
-            for (unsigned q = 0; q < zn; q++) if (q != i0 && fown[q] != NOWN) fref[q] |= FR_REF;   /* nothing else goes in the first look */
+            for (unsigned q = 0; q < zn; q++) if (q != i0 && fown[q] != NOWN) fref[q] |= FR_REF;   /* nothing else goes in the first look .. */
+            fref[fidx(reg[qid].apt[1])] = 0;                 /* .. but this one */
             zhand = i0;
             uint32_t fr = zr_reclaim();
-            if (fr) { fown[fidx(fr)] = NOWN; afree[nafree++] = fr; }
+            if (fr) afree[nafree++] = fr | 0x80000000u;
             const int dr = fdropped(&reg[qid], 0), res = reg[qid].apt[0] != 0;
             irq_restore(o);
             if (c == 0) bad = !dr || fs.keep != fk0;
-            if (c == 1) bad = dr || !res || fs.keep == fk0;
+            if (c == 1) bad = dr || !res || reg[qid].apt[1];
             if (c == 2) bad = dr || res || rts.held != rh0 + 1;
-            if (c == 3) bad = dr || res || rts.held != rh0;
+            if (c == 3) bad = dr || res || rts.held != rh0 || fs.keep != fk0 + 1;
             rf1 = nrefill;
-            for (uint32_t w = 0; w < 16384; w++) if (rdw(VA11 + 4 * w) != src[w]) { bad |= 2; break; }
+            for (uint32_t w = 0; w < 16384; w++) if (rdw(VA11 + 4 * w) != src[w] || rdw(VA11 + PGB + 4 * w) != (soft[w] ^ 1u)) { bad |= 2; break; }
             bad |= (nrefill != rf1 + (c == 0)) << 2;
             CHECK("play_keep", !bad, "case %d: bad %d drop %d resident %d kept %lu raw %lu slots %u -> %u refills %u", c, bad, dr, res, (unsigned long)(fs.keep - fk0), (unsigned long)(rts.held - rh0), nr0, nrt, (unsigned)(nrefill - rf1));
         }
-        c_keep = 0;
+        c_keep = 0; free(soft);
         c_play = 0; c_held = 0;
         /* reading on: page 0 comes from the disc, the pages dropped with it follow by themselves; every frame comes back each time */
         {
