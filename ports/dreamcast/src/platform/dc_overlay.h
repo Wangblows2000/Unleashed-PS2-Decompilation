@@ -12,6 +12,7 @@
 #ifndef DC_OVERLAY_H
 #define DC_OVERLAY_H
 #include <stdint.h>
+#include "dc_disc.h"
 #define DC_OVL_LO 0x008CEA00u
 #define DC_OVL_HI 0x009A6980u
 #define DC_OVL_VA    0x60000000u   /* paged windows of the SH-4 images (tools/overlays.py WIN) */
@@ -47,6 +48,11 @@ void *dc_ovl_thunk_target(uint32_t ps2addr);
 /* Page addresses (64 KiB) of the hot blocks of the resident overlays, up to max: src/mem/dc_cold.c pins them with the
  * gameplay core at play start (an overlay's hot page is refilled at every eviction otherwise: ovl_fill at night). */
 unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max);
+/* For the sweep of missing code pages (dc_cold.c next_keep): the pages of the resident enemy overlay (their number, *key = L2 key of the first;
+ * 0 = none), the read of one into a frame, and whether it arrived whole (0 also when the overlay was replaced meanwhile). */
+unsigned dc_overlay_pages(uint32_t *key);
+int dc_overlay_page_submit(uint32_t key, void *dst, dc_disc_req *q);
+int dc_overlay_page_ok(uint32_t key, void *dst);
 /* image trap stub target (main function the overlay calls that the main link does not hold): reports and halts. */
 void dc_ovl_missing(const char *name);
 #endif

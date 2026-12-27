@@ -193,6 +193,35 @@ static int ovl_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     printf("OVL: fault at %08lx: no attached overlay holds that window (call into a detached overlay)\n", (unsigned long)va);
     return -1;
 }
+unsigned dc_overlay_pages(uint32_t *key) {
+    if (!res[0].on) return 0;
+    *key = DC_OVL_L2KEY + (res[0].h.va - DC_OVL_VA) / DC_VM_FRAME;
+    return res[0].h.npages;
+}
+static uint32_t ahead_len(uint32_t key, uint32_t *pg) {   /* bytes of code on the page, 0 = not of the resident enemy overlay */
+    uint32_t k0 = 0;
+    const unsigned n = dc_overlay_pages(&k0);
+    *pg = key - k0;
+    if (*pg >= n) return 0;
+    const uint32_t left = res[0].h.code - *pg * DC_VM_FRAME;
+    return left < DC_VM_FRAME ? left : DC_VM_FRAME;
+}
+int dc_overlay_page_submit(uint32_t key, void *dst, dc_disc_req *q) {
+    uint32_t pg;
+    const uint32_t len = ahead_len(key, &pg);
+    if (!len) return -1;
+    memset(q, 0, sizeof *q);
+    q->lba = res[0].f.lba + (res[0].h.code_off + pg * DC_VM_FRAME) / 2048; q->nsct = (len + 2047) / 2048; q->buf = dst;
+    return dc_disc_submit(q, 0);
+}
+int dc_overlay_page_ok(uint32_t key, void *dst) {
+    uint32_t pg, s = 0;
+    const uint32_t len = ahead_len(key, &pg), end = (len + 2047) / 2048 * 2048;
+    if (!len) return 0;
+    if (end < DC_VM_FRAME) memset((uint8_t *)dst + end, 0, DC_VM_FRAME - end);
+    for (const uint32_t *w = dst, *e = w + len / 4; w < e; w++) s += *w;
+    return s == res[0].h.sum[pg];
+}
 /* registered before main (no TLB miss can see a half-written region entry); frames come from dc_cold_init's pool */
 __attribute__((constructor)) static void ovl_region(void) {
     if (dc_vm_add_paged(DC_OVL_VA, DC_OVL_VSIZE, NULL, ovl_fill, NULL)) printf("OVL: paged region setup failed\n");

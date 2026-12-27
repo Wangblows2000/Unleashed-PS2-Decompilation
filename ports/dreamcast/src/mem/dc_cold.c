@@ -149,6 +149,7 @@ static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are seria
 static uint8_t fk_in[FK_N];                  /* 1: an ANON frame holds the page too (dc_cold_file_held): its slot is a spare copy */
 static uint32_t l2_dupt;                     /* slots taken from a page some frame holds too (l2_file) */
 static uint32_t warm_pg, warm_n, vu_pg, vu_n;   /* .cold pages of the next and warm tiers and of the gameplay VU1 microcode (tiers_init) */
+static uint32_t ovl_k0, ovl_n;                /* L2 keys of the resident enemy overlay's pages, while a play sweeps (next_keep) */
 static uint32_t next_pg, next_n;             /* pages of the next tier past the head: stage play code outside the pinned tiers (next_keep) */
 static uint8_t play_pi[FK_BASE];             /* page-ins since the play start (play_count) */
 static volatile uint32_t play_on;
@@ -179,6 +180,7 @@ static uint32_t l2_due(uint32_t pg) {
         if (play_on && play_pi[pg]) return 0x7FFBu;
         if (pg - next_pg < next_n || (play_on && pg - warm_pg < warm_n)) return 0x7FFDu;
         if (pg < L2_HEAD || pg - vu_pg < vu_n || pg - warm_pg < warm_n) return 0x7FFFu;
+        if (play_on && pg - ovl_k0 < ovl_n) return 0x7FFEu;   /* enemies that did not appear yet: in one update up to three of these pages came from the disc */
         return (play_on || (left && pg >= DC_OVL_L2KEY)) && cd_gen[pg] == fk_now ? 0x7FFFu : ~0u;
     }
     return per > age ? per - age : 0;
@@ -1159,6 +1161,9 @@ extern char __cold_vu1_play[] __asm__("__cold_vu1_play") __attribute__((weak)); 
 extern char __cold_vu1_play_end[] __asm__("__cold_vu1_play_end") __attribute__((weak));  /* microcode of the gameplay tiers */
 extern unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max) __attribute__((weak));   /* src/platform/dc_overlay.c */
 extern int dc_overlay_contains(uint32_t a) __attribute__((weak));
+extern unsigned dc_overlay_pages(uint32_t *key) __attribute__((weak));
+extern int dc_overlay_page_submit(uint32_t key, void *dst, dc_disc_req *q) __attribute__((weak));
+extern int dc_overlay_page_ok(uint32_t key, void *dst) __attribute__((weak));
 #define MODE_VA     0x0087099Cu
 #define MODE_ACTION 4u
 #define STAGE_VA    0x0087F7B0u
@@ -1355,7 +1360,7 @@ static void tiers_init(void) {
  * took the slot after warm_load) is read again, one at a time in disc order (the next as soon as one is in: one seek for all of them), while L2 has a slot for it that holds nothing worth as much. Nothing waits
  * for a read: it is queued here and filed later (next_poll, every 20 ms while one is under way), so play_watch stays on time. It is not urgent and
  * holds no pager lock: a page-in of the game goes on beside it, its disc read goes first (of the same page too: that is read twice). */
-static uint8_t next_try[32];                              /* frames taken for a page in this play (after it: left_keep): again only into a spare slot (textures took the
+static uint8_t next_try[32 + DC_OVL_MAXPG];                              /* frames taken for a page in this play (after it: left_keep): again only into a spare slot (textures took the
                                                            * slot and gave it back; at night the file pages have it, and keep it), 4 at most */
 static dc_disc_req next_rq;
 static void *next_f;                                      /* the frame being read into; NULL: no read under way */
@@ -1366,25 +1371,30 @@ int dc_cold_code_due(void) { return next_due; }           /* the file read-ahead
 static void next_poll(void) {                             /* every tick, in play or not */
     if (!next_f || (next_rq.state != DC_DISC_REQ_OK && next_rq.state != DC_DISC_REQ_ERR)) return;
     const uint32_t pg = next_rd;
-    int ok = next_rq.state == DC_DISC_REQ_OK && dc_lzp_page_finish(pg, next_f) >= 0 && (pg >= pg_nsum || sum64k(next_f) == page_sum(pg));
+    int ok = next_rq.state == DC_DISC_REQ_OK && (pg >= DC_OVL_L2KEY ? dc_overlay_page_ok(pg, next_f)
+        : dc_lzp_page_finish(pg, next_f) >= 0 && (pg >= pg_nsum || sum64k(next_f) == page_sum(pg)));
     if (ok) ok = l2_file(pg, next_f);
     dc_vm_frame_give(next_f); next_f = NULL;
     printf("cold: page %lu read ahead in %lu ms%s\n", (unsigned long)pg, (unsigned long)((uint32_t)timer_ms_gettime64() - next_t0), ok ? "" : ", not kept");
 }
-static int page_away(uint32_t pg) { return !l2_of[pg] && !dc_vm_resident(cold_lo + pg * DC_VM_FRAME); }
+static int page_away(uint32_t pg) { return !l2_of[pg] && !dc_vm_resident(pg >= DC_OVL_L2KEY ? DC_OVL_VA + (pg - DC_OVL_L2KEY) * DC_VM_FRAME : cold_lo + pg * DC_VM_FRAME); }
 static int next_read(uint32_t pg, int spare) {             /* queue the read of one page (none is under way) if L2 has room for it; 1: a frame was taken for it */
     if (!l2_room(pg, spare)) return 0;
     void *f = dc_vm_frame_take(l2_victim);
     if (!f) return -1;
     /* asked again: the page this frame held was filed just now and may have that slot */
-    if (!l2_room(pg, spare) || dc_lzp_page_submit(&cold_file, pg, f, &next_rq) != 0) dc_vm_frame_give(f);
+    if (!l2_room(pg, spare) || (pg >= DC_OVL_L2KEY ? dc_overlay_page_submit(pg, f, &next_rq) : dc_lzp_page_submit(&cold_file, pg, f, &next_rq)) != 0) dc_vm_frame_give(f);
     else { next_rd = pg; next_t0 = (uint32_t)timer_ms_gettime64(); next_f = f; }
     return 1;
 }
 static void next_keep(void) {
     if (next_f) return;
-    for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) {   /* the next tier, then the rest of the warm one */
-        uint8_t *t = &next_try[(pg - warm_pg) & 31];
+    uint32_t k0 = 0;
+    const uint32_t on = dc_overlay_pages ? dc_overlay_pages(&k0) : 0;
+    ovl_n = 0; ovl_k0 = k0; ovl_n = on;                    /* l2_due may look in between */
+    for (uint32_t k = 0; k < warm_n + on; k++) {          /* the next tier, the rest of the warm one, then the enemy overlay */
+        const uint32_t pg = k < warm_n ? warm_pg + k : k0 + (k - warm_n);
+        uint8_t *t = &next_try[k < warm_n ? k & 31 : 32 + ((k - warm_n) & (DC_OVL_MAXPG - 1))];
         if (*t >= 4 || !page_away(pg)) continue;
         if (!l2_room(pg, *t > 0)) continue;
         next_due = 1;                                     /* first the word, then the look: ra_pass does the same, so one of the two waits */
