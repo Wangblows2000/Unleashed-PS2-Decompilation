@@ -108,12 +108,12 @@ static void tgt_invalidate_range(uint32_t a,uint32_t b){}
 #define tg0 tgr_lo
 #define tg1 tgr_hi
 static int tgt_overlaps_range(uint32_t a,uint32_t b){ return a<tg1&&tg0<b; }
-static struct { uint32_t left, words; uint8_t flg,nreg,ri,fast; uint32_t key; uint64_t regs; uint8_t rid[16]; } gif;
+static uint32_t gif_left; static struct { uint32_t words; uint8_t flg,nreg,ri,fast; uint32_t key; uint64_t regs; uint8_t rid[16]; } gif;
 #include "upl_view_gif.inc"
 void dc_gs_gif_stream(const uint64_t *p, uint32_t q){
-  while(q){ if(gif.left){ uint32_t n=gif.left<q?gif.left:q; xfer_feed(p,n*16); gif.left-=n; p+=2*n; q-=n; continue; }
+  while(q){ if(gif_left){ uint32_t n=gif_left<q?gif_left:q; xfer_feed(p,n*16); gif_left-=n; p+=2*n; q-=n; continue; }
     const uint32_t *w=(const uint32_t*)p; uint32_t nl=w[0]&0x7FFF, flg=w[1]>>26&3;
-    if(flg==2){ gif_layout(0,2,16); gif.left=nl; p+=2; q--; continue; }
+    if(flg==2){ gif_layout(0,2,16); gif_left=nl; p+=2; q--; continue; }
     p+=2;q--; for(;nl;nl--,p+=2,q--) switch(((uint32_t*)p)[2]&255){ case 0x50: rl_sync(); gs.bitbltbuf=p[0];break; case 0x51: gs.trxpos=p[0];break; case 0x52: gs.trxreg=p[0];break; case 0x53: rl_sync(); gs.trxdir=p[0]; xfer_begin(); break; } } }
 #include "gs_pvr_run.h"
 #ifdef GS_PVR_RUN_CHECK
@@ -178,11 +178,18 @@ static void lists(int a){ int b=rnd(NA); asset*X=&A[a],*Y=&A[b];
 static void reword(int a,int p){ asset*X=&A[a]; if(X->ntr==2&&X->built>>p&1){ X->other^=1<<p; build(X,a,p); } }
 static void patch(int a,int p){ asset*X=&A[a]; int d=0x1000+(int)rnd(10)*24+(int)rnd(9)-X->pd[p][0]; uint32_t*q=X->pkt[p]; if(!(X->built>>p&1)||(X->ntr==2&&(X->pd[p][1]+d<0x1000||X->pd[p][1]+d>0x1100))) return;
   for(int i=0;i<X->ntr;i++){ X->pd[p][i]+=d; q[9]+=d; q=SPLIT(X)?X->pkt[p]+36:q+28+((q[0]&2)<<1); } }
+/* packets go out alone or, in a burst, as one row (a model's texture list): the ones gs_pvr_upl_run stops at tag by tag, as dc_ps2hw.c tex_list does */
+#ifndef ONE
+#define ONE 0   /* 1: every packet by its own call, as before the rows: the same result for a seed */
+#endif
+static struct { uint32_t q[64]; asset *X[64]; uint8_t i0[64],i1[64],xp[64]; int n,open; } row; static int nrow,nstop;
+static void row_out(void){ int k=0; while(k<row.n){
+  uint32_t t=0; if(rnd(CALM>1?400:12)){ if(ONE) while(k+t<(uint32_t)row.n&&gs_pvr_upl_run(row.q+k+t,1)) t++; else t=gs_pvr_upl_run(row.q+k,row.n-k); } k+=t; nrun+=t; nrow+=t>1; if(k==row.n) break; nstop+=t>0;
+  uint32_t*q=(uint32_t*)(uintptr_t)row.q[k]; asset*X=row.X[k];
+  for(int i=row.i0[k];i<row.i1[k];i++){ uint32_t x=row.xp[k]&&!i; dc_gs_gif_stream((uint64_t*)(q+4),5+x); q+=24+4*x; dc_gs_gif_stream((uint64_t*)(uintptr_t)q[1],X->nl[i]); q+=4; } k++; } row.n=0; }
 static void packet(int a,int p){ asset*X=&A[a]; if(!(X->built>>p&1)) build(X,a,p);
   const int xp=(a+p)&1, np=SPLIT(X)?2:1;
-  for(int h=0;h<np;h++){ uint32_t *q=X->pkt[p]+36*h; npk_++;
-  uint32_t n=rnd(CALM>1?400:12)?gs_pvr_upl_run(q):0; nrun+=n!=0;
-  if(!n) for(int i=h;i<(np==2?h+1:X->ntr);i++){ uint32_t x=xp&&!i; dc_gs_gif_stream((uint64_t*)(q+4),5+x); q+=24+4*x; dc_gs_gif_stream((uint64_t*)(uintptr_t)q[1],X->nl[i]); q+=4; } }
+  for(int h=0;h<np;h++){ npk_++; const int k=row.n++; row.q[k]=(uint32_t)(uintptr_t)(X->pkt[p]+36*h); row.X[k]=X; row.xp[k]=xp; row.i0[k]=h; row.i1[k]=np==2?h+1:X->ntr; if(!row.open||row.n==64) row_out(); }
   for(int i=0;i<X->ntr;i++){ uint32_t b=X->pd[p][i]; if(dt_on&&b<dt_at+40&&dt_at<b+X->blocks[i]) dt_on=0; m_cut(b,b+X->blocks[i],0); M[nm].b0=b;M[nm].b1=b+X->blocks[i];M[nm].a=a;M[nm].k=i;M[nm].snap=*X;M[nm].gen=npk_;if(i&&X->other>>p&1)M[nm].snap.kind=K_T8NC;nm++; } }
 static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp,unsigned csa){
   view_t *V; const unsigned cpsm=rnd(16)?0:2; ndraw++; int unit=-3; uint32_t vf0=S.vram_fail, vs0=S.vram_short;
@@ -229,7 +236,7 @@ int main(int c,char**v){ tgr_chg=0; tg0=tg1=0; rng=c>1?atoi(v[1]):1; long ops=c>
   for(int a=0;a<NA;a++) SETP(a)
   int win=0; static dc_tex dt={(void*)64,3u<<27,512,256,0,0}; int bound=0;
   for(long o=0;o<ops;o++){ uint32_t w=rnd(100);
-    if(w<45){ int a=(win+rnd(CALM?12:24))%NA; packet(a,rnd(rnd(3)?2:8)); if(CALM&&rnd(2)) for(int r=rnd(CALM>1?60:24);r--;) packet((win+rnd(CALM>1?16:6))%NA,CALM>1?rnd(3):0);   /* more textures than draws: put off (pd); 2: an asset's packets for several addresses, its uploads always as far apart, as the game's (pd_off) */
+    if(w<45){ int a=(win+rnd(CALM?12:24))%NA; packet(a,rnd(rnd(3)?2:8)); if(rnd(2)){ row.open=rnd(3)!=0; for(int r=rnd(CALM>1?60:CALM?24:8);r--;) packet((win+rnd(CALM>1?16:6))%NA,CALM>1?rnd(3):0); row_out(); row.open=0; }   /* more textures than draws: put off (pd); 2: an asset's packets for several addresses, its uploads always as far apart, as the game's (pd_off) */
       if(rnd(3)){ int m=nm-1; if(m>=0){ asset*X=&M[m].snap; int t=X->ntr==2&&X->kind!=K_BAND; uint32_t tb=M[m].b0, cb=tb; if(X->kind==K_BAND) tb=M[m-1].b0; else if(t) cb=M[m-1].b0; draw(tb,X->psmt,X->tw,X->th,cb,X->kind==K_PAL8&&!rnd(4)?rnd(3):0); } } }
     else if(w<85){ if(nm){ int m=rnd(nm),k=rnd(nm); asset*X=&M[m].snap; draw(rnd(20)?M[m].b0:M[m].b0+rnd(4),rnd(20)?X->psmt:0x13,X->tw-(rnd(20)==0),X->th,M[k].b0,rnd(8)?0:rnd(4)); } }
     else if(w<92) dc_dma_chain_serial++;

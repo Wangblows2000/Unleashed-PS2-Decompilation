@@ -13,8 +13,8 @@ int  dc_gs_pvr_init(void);
 
 /* Stateful GIF parser: accepts any number of quadwords of GIF stream (tags may be split across calls). */
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc);
-/* a called sub-chain at q: a texture's whole upload packet done here -> its transfers; 0: something else, nothing done (src/pvr/gs_pvr_run.h) */
-uint32_t gs_pvr_upl_run(const uint32_t *q);
+/* n called sub-chains, their addresses at pic: textures' upload packets, done here one after the other up to one that is something else -> how many were (src/pvr/gs_pvr_run.h) */
+uint32_t gs_pvr_upl_run(const uint32_t *pic, uint32_t n);
 
 /* Called by dc_ps2hw.c after every write to the GS privileged registers (0x12000000..). `gspriv` is the shadow
  * array (64-bit regs). A changed DISPFB1/2.FBP is the double-buffer flip: finishes the PVR scene. */

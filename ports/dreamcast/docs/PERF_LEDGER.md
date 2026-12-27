@@ -1508,3 +1508,12 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - hw-anon: zr_reclaim_ asks once a call for an empty raw slot and passes re-read files by a bit (0x18's burst: 26,900 and 14,600 looks an update before; same victims, host model, 161,232 decisions); a page stored in parts is read from RAM once.
 - hw-keeplate2: rigid meshes are kept (two passes) also after a list has ended and behind depth steps. Guess, not measured: 0.3-1 ms in 0x4E.
 - 0x18's bursts (c23): a picture cut for want of TA pool -> second 600 KiB capture -> 10 zframes from VRAM into main RAM -> pages compressed, 153 and 240 ms in the two updates after it. 76 pages stored in parts, 45 made whole again in the run up to there: keeping their old blobs would save little on average. The cut is the cause.
+## hw-texlist (2026-12-27): a model's texture list is one tag of the chain, not one call tag a texture. NOT run in the game yet, ms NOT measured
+- Night 0x42 (c21b, cache model, 5 updates each): 41.8 ms at 15 s, 49.4 at 25 s, 0x30 beside it 45.6. What grows is drawing: meshes 93 -> 138, texture packets 255 -> 403 an update (0x30: 201), about 100 textures drawn with. Skins,
+  enemies, physics, effects do not grow. The game uploads a model's whole texture list before it draws the model (`func_00528A10`), whichever meshes are then in view.
+- A packet cost 2.4 us in `gs_pvr_upl_run` and 0.6 us for its tag in `dma_chain1`, of 0.67 ms (raw) for all 1,192 tags. Now `func_00528A10` writes one cnt tag with the packets' addresses (dc_gspacket.h GP_TEX_CODE) for lists of
+  two and more, and `gs_pvr_upl_run` takes the row in one loop and fetches the next packet's two lines while it works on one. Same packets, same order, same tests for each; what it does not know goes tag by tag up to its ret, then the row goes on.
+- Not done: to put a list off as a whole and look at it when a draw asks. Lists overlap in part, packets are moved without notice (`func_00539180`), and unknown packets must be learned in order.
+- Estimate, from instructions and misses in that trace: -0.3..-0.5 ms late in 0x42, -0.15..-0.3 elsewhere.
+- Host: tests/pvr/upl_view.c sends rows: results equal to the byte with and without them (-DONE=1); tests/asm_c/gp_rec.sh: the chain with the record does what the call tags do.
+  upl_view.c ends with "FAIL table size" for some seeds, in hw-c25's own form of the test too (2 of 18 runs of 40,000 steps); with -DCALM=1 one seed in three ends with a wrong texture, the same with single packets: open.

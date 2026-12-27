@@ -321,21 +321,28 @@ static int pk_chk(const uint32_t *q, const rset_t *S1) {   /* a known packet com
     return 1;
 }
 #endif
-/* The upload packet at q, called by the VIF1 chain. Returns its transfers when all of it
- * was done here, 0: not an upload packet, nothing done. */
-uint32_t gs_pvr_upl_run(const uint32_t *q) {
-    if (q[0] - 0x10000005u > 1 || (q[3] ^ q[0]) != 0x41000000u || gif_left) return 0;
-    __builtin_prefetch(q + 8);           /* (the address, read behind the batch's end) */
-    VU_SCLOSE1();                        /* (a known set: bookkeeping.  An upload that leaves frees its VRAM under its views' last frame, this one for a kept mesh's: vfree puts it off) */
-    const uint32_t uid = q[1], s = uid & 255;
-    rset_t *const S1 = &rs[s];
-    if (uid && s < RS_N && S1->uid == uid && !(dtm_chg | dtm_any)) {   /* known: its first address is read */
-        const uint32_t d = q[9] ^ S1->bb0;
-        if (!(d & ~0x3FFFu) && (!d || ((S1->nz == S1->n || pd_off(S1)) && rs_shift(S1, (int32_t)(q[9] - S1->bb0)))) && PK_OK(q, S1)) {
-            const uint32_t n = run_take(S1, q);
-            if (n) return n;
+/* n sub-chains the VIF1 chain calls, addresses at pic (0..2^31: game memory). Returns how many, from the first on, were upload packets done here; the
+ * one behind them is something else, nothing of it is done. A model's textures come in one row (func_00528A10): while one is taken, the lines of the
+ * next ones are fetched. */
+#ifndef UP_AT
+#define UP_AT(a) ((const uint32_t *)(uintptr_t)((a) & 0x0FFFFFF0u))      /* as dc_ps2hw.c dma_ptr */
+#endif
+uint32_t gs_pvr_upl_run(const uint32_t *pic, const uint32_t n) {
+    uint32_t i = 0;
+    if (gif_left) return 0;
+    for (; i < n; i++) {
+        const uint32_t *const q = UP_AT(pic[i]);
+        if (i + 1 < n) { const uint32_t *const q1 = UP_AT(pic[i + 1]); __builtin_prefetch(q1); __builtin_prefetch(q1 + 8); }
+        if (q[0] - 0x10000005u > 1 || (q[3] ^ q[0]) != 0x41000000u) break;
+        if (!i) VU_SCLOSE1();            /* (a known set: bookkeeping.  An upload that leaves frees its VRAM under its views' last frame, this one for a kept mesh's: vfree puts it off) */
+        const uint32_t uid = q[1], s = uid & 255;
+        rset_t *const S1 = &rs[s];
+        if (uid && s < RS_N && S1->uid == uid && !(dtm_chg | dtm_any)) {   /* known: its first address is read */
+            const uint32_t d = q[9] ^ S1->bb0;
+            if (!(d & ~0x3FFFu) && (!d || ((S1->nz == S1->n || pd_off(S1)) && rs_shift(S1, (int32_t)(q[9] - S1->bb0)))) && PK_OK(q, S1) && run_take(S1, q)) continue;
         }
+        DC_TP_SYNC();
+        if (!run_new(q)) break;
     }
-    DC_TP_SYNC();
-    return run_new(q);
+    return i;
 }
