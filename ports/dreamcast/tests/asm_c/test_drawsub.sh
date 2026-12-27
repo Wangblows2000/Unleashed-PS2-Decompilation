@@ -12,10 +12,11 @@ TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_drawsub.XXXXXX); [ -n "$KE
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['00518B00', '005189D0', '00518750', '0051D6D0', '005182E0', '005188A0', '00518850', '00518590', '0051CD00', '0051CD20', '0051CD90']
+todo = ['00518B00', '005189D0', '00518750', '00518650', '005186D0', '00518450', '00518310', '0051D6D0', '005182E0', '005188A0', '00518850', '00518590', '0051CD00', '0051CD20', '0051CD90']
 stub = {'0051DE70', '0051E0E0', '00518AB0', '0051A470', '00516C70', '005165D0'}   # recording stubs in the harness
 # VU0 macro code from the matched decomp sources: bin2asm (rabbitizer) prints VU0 ops without their dest masks
-dsrc = {'00518750': next(f[:-4] for f in __import__('os').listdir('../../src/gameplay') if f.endswith('func_00518750.cpp')), '005188A0': 's171_func_005188A0', '00518850': 's171_func_00518850', '00518590': 't65_func_00518590',
+dsrc = {'00518750': 't60_func_00518750', '00518650': 't45_func_00518650', '005186D0': 't60_func_005186D0', '00518450': 't43_func_00518450',
+        '00518310': 't87_func_00518310', '005188A0': 's171_func_005188A0', '00518850': 's171_func_00518850', '00518590': 't65_func_00518590',
         '005182E0': 's171_func_005182E0', '005184C0': 'Matrix4_Multiply_005184C0'}
 todo.append('005184C0')
 while todo:
@@ -38,7 +39,8 @@ for f in $T/a_*.cpp; do
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Isrc/platform -Wl,-Ttext-segment=0x58000000"
-H="tests/asm_c/test_drawsub.cpp $T/m_*.cpp -x c"
+H=""; for f in tests/asm_c/test_drawsub.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; $CXX -c -o $o $f; H="$H $o"; done   # once; a mutant compiles only the native and links
+H="$H -x c"
 $CXX -o $T/t $H src/platform/dc_drawsub.c
 export SINE=$T/sine.bin
 $T/t
@@ -70,8 +72,10 @@ neg "walk palette copy flag" 's/if (DS_W32(nd) \& 8) ds_copy/if (fl \& 8) ds_cop
 neg "walk root-only scale" 's/if (!n \&\& DS_W32(NN_CBARG))/if (DS_W32(NN_CBARG))/'
 neg "walk 0x8000 ends the walk" 's/func_0051E0E0(n); ds_pop(DS_W32(NN_STACK)); return; }/func_0051E0E0(n); ds_pop(DS_W32(NN_STACK)); }/'
 neg "walk billboard excludes normalise" 's/        else if (f2 \& 0x1C0000u) {/        if (f2 \& 0x1C0000u) {/'
-neg "sine quadrant" 's/if (h \& 2) { s = -s; c = -c; }/if (h \& 2) { s = -s; }/'
-neg "sine between two steps" 's/f \* (q\[-1\] - c)/f * (q[1] - c)/'
+neg "turn about y: rows" 's/ds_turn(DS_P(d) + 8, DS_P(d), ang);/ds_turn(DS_P(d), DS_P(d) + 8, ang);/'
+neg "inverse: zero determinant" 's/if (!(q.u \& 0x7F800000u)) {/if (!q.u) {/'
+neg "inverse: row 0 stays in vf10" 's/dc_vu0_vf\[10\]\[k\] = a;/;/'
+neg "inverse of a rotation: position" 's/D\[13\] = oy - /D[13] = oy + /'
 neg "turn direction" 's/b\[1\] = b1 \* c - a1 \* s;/b[1] = b1 * c + a1 * s;/'
 neg "order of the angles 0x400" 's/if (o == 0x400) {/if (o == 0x500) {/'
 neg "order of the angles 0x100" 's/} else if (o == 0x100) {/} else if (o == 0x200) {/'
