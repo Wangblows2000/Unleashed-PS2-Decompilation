@@ -1391,7 +1391,7 @@ static void next_keep(void) {
     if (next_f) return;
     uint32_t k0 = 0;
     const uint32_t on = dc_overlay_pages ? dc_overlay_pages(&k0) : 0;
-    ovl_n = 0; ovl_k0 = k0; ovl_n = on;                    /* l2_due may look in between */
+    if (ovl_k0 != k0 || ovl_n != on) { const int old = irq_disable(); ovl_k0 = k0; ovl_n = on; irq_restore(old); }   /* l2_due reads both, in any context */
     for (uint32_t k = 0; k < warm_n + on; k++) {          /* the next tier, the rest of the warm one, then the enemy overlay */
         const uint32_t pg = k < warm_n ? warm_pg + k : k0 + (k - warm_n);
         uint8_t *t = &next_try[k < warm_n ? k & 31 : 32 + ((k - warm_n) & (DC_OVL_MAXPG - 1))];
