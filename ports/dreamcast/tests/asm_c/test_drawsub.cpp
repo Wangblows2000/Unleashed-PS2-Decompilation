@@ -48,6 +48,10 @@ u32 func_00518850(u32, u32, f32, f32, f32); u32 __wrap_func_00518850(u32, u32, f
 /* the translation's full signature (no argmask masks here): a3 / t0-t3 get poison, so a read of an old register (the
  * ldl / ldr pair loads t0 / t1) is a deterministic mismatch, not whatever the host left in those argument registers */
 u32 func_00518590(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 __wrap_func_00518590(u32, u32, u32);
+u32 func_00518B00(u32); u32 __wrap_func_00518B00(u32); u32 func_005189D0(u32, u32, u32); u32 __wrap_func_005189D0(int, u32, u32);
+u32 func_00518650(u32, u32, u32); u32 __wrap_func_00518650(u32, u32, int); u32 func_005186D0(u32, u32, u32); u32 __wrap_func_005186D0(u32, u32, int);
+u32 func_00518450(u32, u32); u32 __wrap_func_00518450(u32, u32); u32 func_00518310(u32, u32); u32 __wrap_func_00518310(u32, u32);
+u32 func_00518750(u32, u32, u32); u32 __wrap_func_00518750(u32, u32, int);
 u32 func_0051CD00(u32); u32 __wrap_func_0051CD00(u32);
 u32 func_0051CD20(u32, u32); u32 __wrap_func_0051CD20(u32, u32);
 u32 func_0051CD90(u32); u32 __wrap_func_0051CD90(u32);
@@ -96,7 +100,7 @@ static int differ(const St &a, const St &b) {
 static u32 lg[2][LOGN][8], nlg[2], pass_;
 static u64 ps;   /* perturbation generator, reset per pass */
 static u32 prnd(void) { ps ^= ps << 13; ps ^= ps >> 7; ps ^= ps << 17; return (u32)(ps >> 16); }
-static u32 nnodes;
+static u32 nnodes, gcb = 0x00873C74u, garg = 0x00873C78u, gsc = 0x00872880u;   /* callback object, argument, scale of the walk under test */
 static void logc(u32 id, u32 a, u32 b, u32 c, u32 d, u32 e, u32 mat) {
     if (nlg[pass_] >= LOGN) return;
     u32 *L = lg[pass_][nlg[pass_]++];
@@ -109,9 +113,9 @@ static void perturb(u32 mat, u32 deleg = 0x4000u) {   /* deleg: node flags of th
     if (r & 2) dc_vu0_acc[prnd() % 4] = fbits(prnd() & 0xBFFFFFFFu);
     if ((r & 4) && mat) MF((mat & ~15u) + 4 * (prnd() % 16)) = fbits(0x3F800000u + (prnd() & 0xFFFF));
     if ((r & 8) && nnodes) M32(M32(0x00873C7Cu) + 0x90 * (prnd() % nnodes)) ^= (prnd() % 3 == 0 ? deleg : 0) | 0x80000u | 0x100000u | 8u | 0x1000u;
-    if (r & 16) M32(0x00873C74u) = M32(0x00873C74u) ? 0 : 0x00C0B000u;
-    if (r & 32) M32(0x00873C78u) = prnd() & 1 ? 0 : 0x00CA0000u;
-    if (r & 64) MF(0x00872880u) = fbits(prnd() & 0xBFFFFFFFu);
+    if (r & 16) M32(gcb) = M32(gcb) ? 0 : 0x00C0B000u;
+    if (r & 32) M32(garg) = prnd() & 1 ? 0 : 0x00CA0000u;
+    if (r & 64) MF(gsc) = fbits(prnd() & 0xBFFFFFFFu);
 }
 extern "C" {
 u32 func_0051DE70(u32 a0) { logc(1, a0, 0, 0, 0, 0, M32(M32(0x00873C84u) + 0xC)); perturb(M32(M32(0x00873C84u) + 0xC)); return 0x11; }
@@ -143,10 +147,15 @@ static void test_helpers(void) {
         rs = seed * 0x9E3779B97F4A7C15ull + 7;
         rmem(SCR, 0x400); rvu();
         for (u32 k = 0x300; k < 0x360; k++) *(volatile u8 *)(uintptr_t)(SCR + k) = rnd() & 0xBF;   /* any 4-byte window: no NaN */
-        const u32 which = seed % 7;
+        const u32 which = seed % 13; const int ang = rnd() % 3 ? (int)(rnd() % 0x20000) - 0x10000 : (int)rnd() * (int)(rnd() % 2);
         const u32 d = SCR + 0x40 * (rnd() % 8) + (rnd() % 4 == 0 ? 4 * (rnd() % 4) : 0);
         const u32 s = rnd() % 5 == 0 ? d : SCR + 0x200 + 0x40 * (rnd() % 4) + (rnd() % 4 == 0 ? 4 * (rnd() % 4) : 0);
         const u32 q = SCR + 0x300 + rnd() % 64;
+        if (which == 12) {   /* inverses: ordinary numbers, some rows alike, zero or tiny */
+            for (u32 k = 0; k < 16; k++) MF((s & ~15u) + 4 * k) = ((f32)(int)(rnd() % 20001) - 10000.0f) / 1000.0f;
+            const u32 z = rnd() % 6, row = 16 * (rnd() % 3);
+            if (z < 3) for (u32 k = 0; k < 12; k += 4) MF((s & ~15u) + row + k) = z == 0 ? 0.0f : z == 1 ? MF((s & ~15u) + k) : fbits(0x00800000u + (rnd() & 0x3FFFFFu));
+        }
         const f32 x = rflt(), y = rflt(), z = rflt();
         u32 st = STK, cap = rnd() % 4 == 0 ? (rnd() | 0x80000000u) : rnd() % 8, cnt = rnd() % 3 == 0 ? (rnd() | 0x80000000u) : rnd() % 9;
         M32(st) = cap; M32(st + 4) = cnt; M32(st + 8) = rnd(); M32(st + 0xC) = SBUF + 0x40 * (rnd() % 8) + (rnd() % 4 == 0 ? 8 : 0);
@@ -163,13 +172,19 @@ static void test_helpers(void) {
             case 3: r[p] = p ? __wrap_func_00518590(d, s, q) : func_00518590(d, s, q, pz, pz, ~pz, pz ^ 0x5A5A5A5Au, ~pz, 0, 0, 0, 0, 0, 0, 0, 0); break;
             case 4: r[p] = (p ? __wrap_func_0051CD00 : func_0051CD00)(st); break;
             case 5: (p ? __wrap_func_0051CD20 : func_0051CD20)(st, src); r[p] = 0; break;
+            case 7: (p ? __wrap_func_005189D0 : (u32 (*)(int, u32, u32))func_005189D0)(ang, SCR + 0x40, SCR + 0x44 + 4 * (rnd() * 0)); r[p] = 0; break;
+            case 9: (p ? __wrap_func_00518650 : (u32 (*)(u32, u32, int))func_00518650)(d, s, ang); r[p] = 0; break;
+            case 10: (p ? __wrap_func_005186D0 : (u32 (*)(u32, u32, int))func_005186D0)(d, s, ang); r[p] = 0; break;
+            case 11: (p ? __wrap_func_00518450 : func_00518450)(d, s); r[p] = 0; break;
+            case 12: r[p] = (p ? __wrap_func_00518310 : func_00518310)(d, s); break;
+            case 8: (p ? __wrap_func_00518750 : (u32 (*)(u32, u32, int))func_00518750)(d, s, ang); r[p] = 0; break;
             default: (p ? __wrap_func_0051CD90 : func_0051CD90)(st); r[p] = 0; break;
             }
             save(p ? s1 : sref);
         }
         cases++;
         const int dd = differ(sref, s1);
-        static const char *nm[7] = { "005182E0", "005188A0", "00518850", "00518590", "0051CD00", "0051CD20", "0051CD90" };
+        static const char *nm[13] = { "005182E0", "005188A0", "00518850", "00518590", "0051CD00", "0051CD20", "0051CD90", "005189D0", "00518750", "00518650", "005186D0", "00518450", "00518310" };
         if (dd || r[0] != r[1]) report(nm[which], seed, dd, r[0], r[1]);
         if (getenv("DS_DBG") && (u32)atoi(getenv("DS_DBG")) == seed) {
             printf("dbg seed %u which %u d %08x s %08x q %08x\n", seed, which, d, s, q);
@@ -206,7 +221,8 @@ static void build_tree(void) {
     }
 }
 static long ncall[8], npush;
-static void test_walk(void) {
+static void test_walk(const int nb) {   /* nb: func_00518B00, objects without motion */
+    if (nb) { gcb = 0x00873C34u; garg = 0x00873C38u; gsc = 0x0087287Cu; }
     for (u32 seed = 1; seed <= 20000; seed++) {
         rs = seed * 0xD1B54A32D192ED03ull + 3;
         memset((void *)(uintptr_t)HEAP, 0, HSZ);
@@ -218,6 +234,16 @@ static void test_walk(void) {
         M32(0x00873C70u) = PAL + (rnd() % 4 == 0 ? 4 : 0);
         M32(0x00873C74u) = rnd() % 2 ? 0x00C0B000u : 0; M32(0x00873C78u) = rnd() % 2 ? 0x00CA0000u : 0;
         MF(0x00872880u) = rflt();
+        if (nb) {
+            for (u32 k = 0; k < nnodes; k++) {
+                u32 f = M32(NODES + 0x90 * k) & ~0xF07u; if (rnd() % 4 == 0) f |= 1; if (rnd() % 4 == 0) f |= 2; if (rnd() % 3 == 0) f |= 4;
+                if (rnd() % 5 == 0) f |= 0x2000;
+                M32(NODES + 0x90 * k) = f | (rnd() % 8 ? (const u32[]){ 0, 0x100, 0x400 }[rnd() % 3] : rnd() & 0xF00);
+                for (u32 l = 0; l < 3; l++) M32(NODES + 0x90 * k + 0x18 + 4 * l) = rnd() % 4 == 0 ? 0 : rnd() % 2 ? rnd() % 0x10000 : rnd() * 3u;
+            }
+            M32(0x00873C3Cu) = NODES; M32(0x00873C40u) = STK; M32(0x00873C20u) = BB; M32(0x00873C30u) = M32(0x00873C70u);
+            M32(gcb) = M32(0x00873C74u); M32(garg) = M32(0x00873C78u); MF(gsc) = rflt();
+        }
         rvu();
         dc_vu0_vf[0][0] = dc_vu0_vf[0][1] = dc_vu0_vf[0][2] = 0.0f; dc_vu0_vf[0][3] = 1.0f;   /* the hardware's constant */
         const u32 root = rnd() % 5 == 0 ? rnd() % nnodes : 0;
@@ -225,7 +251,7 @@ static void test_walk(void) {
         u32 rv[2];
         for (int p = 0; p < 2; p++) {
             load(s0); h_sp = 0; pass_ = p; nlg[p] = 0; ps = seed * 0x2545F4914F6CDD1Dull + 1;
-            rv[p] = (p ? __wrap_func_0051D6D0 : func_0051D6D0)(root);
+            rv[p] = nb ? (p ? __wrap_func_00518B00 : func_00518B00)(root) : (p ? __wrap_func_0051D6D0 : func_0051D6D0)(root);
             save(p ? s1 : sref);
         }
         cases++;
@@ -233,15 +259,18 @@ static void test_walk(void) {
         npush += M32(STK + 4) != cnt;
         const int dd = differ(sref, s1);
         const int dl = nlg[0] != nlg[1] || memcmp(lg[0], lg[1], sizeof lg[0][0] * nlg[0]);
-        if (dd || dl) { report(dl ? "0051D6D0 calls" : "0051D6D0", seed, dd, rv[0], rv[1]); }
+        if (dd || dl) { report(nb ? dl ? "00518B00 calls" : "00518B00" : dl ? "0051D6D0 calls" : "0051D6D0", seed, dd, rv[0], rv[1]); }
     }
 }
 int main(void) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0)
         != (void *)(uintptr_t)WLO) { printf("test_drawsub: cannot map the PS2 window\n"); return 2; }
+    {   FILE *f = fopen(getenv("SINE"), "rb");
+        if (!f || fread((void *)(uintptr_t)0x00768BB0u, 1, 64, f) != 64 || fread((void *)(uintptr_t)0x00816C10u, 1, 4100, f) != 4100) { printf("test_drawsub: no sine table\n"); return 2; }
+        fclose(f); }
     test_helpers();
     const long hc = cases; cases = 0;
-    test_walk();
+    test_walk(0); test_walk(1);
     printf("test_drawsub: %ld helper calls, %ld node walks (stub calls: 51DE70 %ld, 51E0E0 %ld, 518AB0 %ld, 51A470 %ld, "
            "516C70 %ld, 5165D0 %ld; %ld walks end with another stack depth), %s (%ld mismatches)\n", hc, cases, ncall[1],
            ncall[2], ncall[3], ncall[4], ncall[5], ncall[6], npush, fails ? "FAIL" : "PASS", fails);

@@ -18,6 +18,8 @@
  *   0x5371F0: MSCAL 0; func_00523B80: STMASK 0; func_00527CE0 (r, g, b): FOGCOL.
  * func_00523060 / 0x52CF60 (a): the program call if the key 0x89C934 with the mesh's bits is not the last one (0x89C954), MSCAL 0, the mesh's packet. */
 #include <stdint.h>
+#include "dc_nnmesh.h"                    /* dc_nnmesh_is */
+#include "dc_gspacket.h"
 
 #define GP_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define GP_H(a) (*(volatile uint16_t *)(uintptr_t)(a))
@@ -64,6 +66,55 @@ GP_INLINE void gp_next(uint32_t c) {
     GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1;
 }
 
+/* ---- constants VU1 has already ----
+ * 60-70 % of the constants a draw sends (materials, matrices, fog, light, PRMODE and Z word) are the words sent last to the same VU1 address: such a packet is left out.
+ * dc_gp_at: the channel's tag pointer up to which this file knows every tag behind the constants in gp_vu.  Who adds a tag that leaves them alone moves it along (gp_seen);
+ * whatever adds one without saying so (a packet the game fills by itself, another context or buffer, a new chain) leaves it behind, and all are unknown again.
+ * The kick of a chain clears it too (dc_ps2hw.c), so only packets of the same chain count.
+ * Leave the constants alone: GIF data, a program's upload, MSCAL / MSCNT of any program (docs/VU1.md "Constants sent once"), and native mesh packets, which hold vertices for
+ * the double buffer only and leave STCYCL 4/4, as the constants' own packets do; a mesh still in VIF codes does not count.  0x3F0-0x3F7 (environment map) is not kept: programs write there.
+ * Test builds (statistics on) send the packet with GP_SAME in its first NOP: dc_vu1.c compares it with VU1 memory. */
+__attribute__((weak)) uint32_t dc_gp_at;
+static struct { uint32_t ok, w[9][16], in[32], row[4]; } gp_vu __attribute__((aligned(32)));   /* ok: bit = slot, 9: the last product's inputs (in: b, a), its row 0 in row */
+enum { GP_MTX = 3, GP_IN = 1 << 9 };
+GP_INLINE void gp_seen(uint32_t t, uint32_t n) { if (dc_gp_at == t) dc_gp_at = t + n; }        /* n bytes of harmless tags at t */
+GP_INLINE void gp_known(uint32_t t) { if (dc_gp_at != t) { dc_gp_at = t; gp_vu.ok = 0; } }
+GP_INLINE int gp_slot(uint32_t adr, uint32_t n) {
+    if (n == 4) {
+        if (adr - 0x1F0u < 16 && !(adr & 3) && adr != 0x1F8) return (int)(adr >> 2 & 3);          /* 0, 1, 3 */
+        return adr == 0x3F8 ? 5 : adr == 0x3FC ? 6 : -1;
+    }
+    if (n == 2) return adr == 0x1F8 ? 2 : adr == 0x1FA ? 4 : adr == 0x2DA ? 8 : -1;
+    return n == 3 && adr == 0xDA ? 7 : -1;
+}
+/* n qwords to adr that no slot stands for: may they stay? (another cut of the same addresses: no) */
+GP_INLINE void gp_other(uint32_t adr, uint32_t n) {
+    if (!((adr >= 0xDD && adr + n <= 0x1F0) || (adr >= 0x3F0 && adr + n <= 0x3F8))) gp_vu.ok = 0;
+}
+/* 1: slot k has the n qwords at s; else it has them now, for the packet that follows */
+static __attribute__((noinline)) uint32_t gp_same(uint32_t k, uint32_t s, uint32_t n) {
+    uint32_t *q = gp_vu.w[k], j = n;
+    const uint32_t bit = 1u << k;
+    if (gp_vu.ok & bit) {
+        uint32_t x = 0, a = s;
+        do {
+            const uint32_t c = GP_W(a), d = GP_W(a + 4), e = GP_W(a + 8), f = GP_W(a + 12);
+            x = (q[0] ^ c) | (q[1] ^ d) | (q[2] ^ e) | (q[3] ^ f);
+            q += 4; a += 16;
+        } while (!x && --j);
+        if (!x) return 1;
+        q = gp_vu.w[k]; j = n;
+    }
+    if (k == GP_MTX) gp_vu.ok &= ~(uint32_t)GP_IN;
+    gp_vu.ok |= bit;
+    do {
+        const uint32_t c = GP_W(s), d = GP_W(s + 4), e = GP_W(s + 8), f = GP_W(s + 12);
+        q[0] = c; q[1] = d; q[2] = e; q[3] = f;
+        q += 4; s += 16;
+    } while (--j);
+    return 0;
+}
+
 /* The packet of n qwords that starts at v (on 64 bytes) and is already written: open and close. kind as func_00537960. */
 #define GP_FAST(v) __builtin_expect(!((v) & 0xF000003Fu), 1)
 uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t);
@@ -74,6 +125,7 @@ static __attribute__((noinline)) uint32_t gp_shut(uint32_t g, uint32_t c, uint32
     if (nk >> 20 & 1) GP_W(t + 0xC) = 0;
     else { GP_W(t + 0xC) = n | 0x51000000u; GP_W(c + 0x48) = 0; }
     GP_W(c + 0x24) = t + 16;
+    gp_seen(t, 16);
     GP_W(c + 0x2C) = v + sz; GP_W(c + 0x30) = v;
     GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1;
     const uint32_t tot = GP_W(c + 0x40) + sz;
@@ -116,10 +168,20 @@ static __attribute__((noinline)) uint32_t gp_unpack(uint32_t g, uint32_t adr, ui
     const uint32_t c = gp_chan(g), v = GP_W(c + 0x2C);
     if (GP_FAST(v) && n - 1 < 0x7FFF) {
         const uint32_t d = v | 0x30000000u;
+        const int k = gp_slot(adr, n);
+        uint32_t same = 0;
         s &= ~15u;
+        gp_known(GP_W(c + 0x24));
+        if (k < 0) gp_other(adr, n);
+        else if (gp_same((uint32_t)k, s, n)) {
+#ifdef DC_NOSTATS
+            return 0;
+#endif
+            same = GP_SAME;
+        }
         const uint32_t x = GP_W(s), y = GP_W(s + 4), z = GP_W(s + 8), w = GP_W(s + 12);
         gp_line((volatile uint32_t *)(uintptr_t)d);
-        GP_W(d) = 0x01000404u; GP_W(d + 4) = 0; GP_W(d + 8) = 0; GP_W(d + 0xC) = adr | (n << 16) | 0x6C000000u;
+        GP_W(d) = 0x01000404u; GP_W(d + 4) = same; GP_W(d + 8) = 0; GP_W(d + 0xC) = adr | (n << 16) | 0x6C000000u;
         GP_W(d + 0x10) = x; GP_W(d + 0x14) = y; GP_W(d + 0x18) = z; GP_W(d + 0x1C) = w;
         GP_W(g + 0x14) = d + 16;
         gp_fill(d + 32, s + 16, n - 1);
@@ -190,6 +252,17 @@ uint32_t __wrap_func_00536A60(uint32_t kind, uint32_t m) {
 }
 /* camera or projection product a * b straight into the packet of func_00536B00 (dc_meshcull.c) */
 uint32_t func_005184C0(uint32_t, uint32_t, uint32_t);   /* dc_mat4.c */
+extern float dc_vu0_vf[32][4];                          /* the product leaves its row 0 in vf10 */
+static __attribute__((noinline)) uint32_t gp_in(uint32_t a, uint32_t b) {   /* the last product's inputs? else they are now (b's last row differs first) */
+    const volatile uint32_t *const p = (const volatile uint32_t *)(uintptr_t)(b & ~15u), *const q = (const volatile uint32_t *)(uintptr_t)(a & ~15u);
+    uint32_t *const w = gp_vu.in, y = !(gp_vu.ok & GP_IN);
+    for (int i = 15; !y && i >= 0; i--) y = p[i] ^ w[i];
+    for (int i = 15; !y && i >= 0; i--) y = q[i] ^ w[16 + i];
+    if (!y) return 1;
+    for (int i = 0; i < 16; i++) { w[i] = p[i]; w[16 + i] = q[i]; }
+    gp_vu.ok = (gp_vu.ok & ~(1u << GP_MTX)) | GP_IN;
+    return 0;
+}
 uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
     const uint32_t g = GP_CTX, c = gp_chan(g), v = GP_W(c + 0x2C), d = v | 0x30000000u;
     if (__builtin_expect(v & 0xF000003Fu, 0)) {
@@ -200,13 +273,23 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
         func_005184C0(l + 16, a, b);
         return __wrap_func_00537B60(g, q + 80);
     }
+    uint32_t same = 0;
+    gp_known(GP_W(c + 0x24));
+    if (gp_in(a, b)) {
+#ifdef DC_NOSTATS
+        for (int i = 0; i < 4; i++) ((uint32_t *)(void *)dc_vu0_vf[10])[i] = gp_vu.row[i];
+        return 0;
+#endif
+        same = GP_SAME;
+    }
     gp_line((volatile uint32_t *)(uintptr_t)d); gp_line((volatile uint32_t *)(uintptr_t)(d + 32));
 #ifdef __sh__   /* its second half is padding */
     gp_line((volatile uint32_t *)(uintptr_t)(d + 64));
 #endif
-    GP_W(d) = 0x01000404u; GP_W(d + 4) = 0; GP_W(d + 8) = 0; GP_W(d + 0xC) = 0x6C0401FCu;
+    GP_W(d) = 0x01000404u; GP_W(d + 4) = same; GP_W(d + 8) = 0; GP_W(d + 0xC) = 0x6C0401FCu;
     GP_W(g + 0x14) = d + 16;
     func_005184C0(d + 16, a, b);
+    for (int i = 0; i < 4; i++) gp_vu.row[i] = ((const uint32_t *)(const void *)dc_vu0_vf[10])[i];
     return gp_shut(g, c, v, 5 | 1 << 20);
 }
 /* func_005371C0 (GS register, 0) */
@@ -226,6 +309,7 @@ extern uint32_t __real_func_00522E50(uint32_t, uint32_t, uint32_t);
 uint32_t __wrap_func_00522E50(uint32_t m, uint32_t l, uint32_t n) {
     const uint32_t g = GP_CTX, c = gp_chan(g), v = GP_W(c + 0x2C);
     if (!GP_FAST(v) || n - 1 >= 0x1FFF) return __real_func_00522E50(m, l, n);
+    if (n > 28) gp_vu.ok = 0;                                     /* (0x180 + 4 n: into the constants) */
     uint32_t d = v | 0x30000000u, k = n, s = (m + (GP_W(l) << 6)) & ~15u;
     gp_line((volatile uint32_t *)(uintptr_t)d);
     GP_W(d) = 0x01000404u; GP_W(d + 4) = 0; GP_W(d + 8) = 0; GP_W(d + 0xC) = n << 18 | 0x6C000180u;
@@ -297,20 +381,24 @@ uint32_t __wrap_func_00536110(uint32_t id) {
     }
     const uint32_t p = GP_W(t + 4 * (id & 0xFFF)), c = gp_chan(GP_CTX);
     gp_tag(c, 0x3000, GP_H(p), p + 16, 0x11000000u, 0);
+    gp_seen(GP_W(c + 0x24), 16);
     gp_next(c);
     return 0;
 }
 
 uint32_t __wrap_func_00537210(uint32_t a) {
     const uint32_t c = gp_chan(GP_CTX);
-    gp_tag(c, 0x5000, 0, a, GP_W(c + 0x48), 0);
+    gp_tag(c, 0x5000, 0, a, GP_W(c + 0x48), 0);                   /* (its only callers send pictures: 0x538EC0) */
+    gp_seen(GP_W(c + 0x24), 16);
     GP_W(c + 0x48) = 0;
     gp_next(c);
     return 0;
 }
 uint32_t __wrap_func_00537220(uint32_t a, uint32_t qwc, uint32_t fl) {
     const uint32_t c = gp_chan(GP_CTX);
+    const uint32_t t = GP_W(c + 0x24);
     gp_tag(c, 0x3000, qwc, a, GP_W(c + 0x48), fl & 1 ? 0 : qwc | 0x51000000u);
+    if (dc_gp_at == t && (!(fl & 1) || dc_nnmesh_is((const uint32_t *)(uintptr_t)a, (qwc & 0xFFFF) * 4))) dc_gp_at = t + 16;
     gp_next(c);
     GP_W(c + 0x48) = 0x11000000u;
     return 0;
@@ -318,6 +406,9 @@ uint32_t __wrap_func_00537220(uint32_t a, uint32_t qwc, uint32_t fl) {
 uint32_t __wrap_func_00536980(uint32_t adr, uint32_t a, uint32_t qwc) {
     const uint32_t c = gp_chan(GP_CTX);
     gp_tag(c, 0x3000, qwc, a, 0x11000000u, adr | (qwc << 16) | 0x6C000000u);
+    const int k = gp_slot(adr, qwc);                               /* read when the chain runs: unknown now */
+    if (k < 0) gp_other(adr, qwc); else gp_vu.ok &= ~(k == GP_MTX ? GP_IN | 1u << GP_MTX : 1u << k);
+    gp_seen(GP_W(c + 0x24), 16);
     GP_W(c + 0x48) = 0;
     gp_next(c);
     return 0;
@@ -395,6 +486,7 @@ uint32_t __wrap_func_00528A10(uint32_t l) {
     }
     const uint32_t e = GP_W(0x00873E80u), q = (GP_W(e) & 0x7FFFu) + 1;
     GP_W(t) = 0x30000000u | (q & 0xFFFFu); GP_W(t + 4) = e; GP_W(t + 8) = v; GP_W(t + 0xC) = q | 0x51000000u;
+    gp_seen(GP_W(c + 0x24), 16 * n + 16);
     GP_W(c + 0x24) = t + 16;
     GP_W(c + 0x3C) = GP_W(c + 0x3C) + n + 1;
     GP_W(c + 0x48) = 0x11000000u;

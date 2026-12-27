@@ -2608,3 +2608,16 @@ texture is another, so a record would hold what `cur` has. Check: `tests/pvr/run
   `dc_vu_ee_ptr` (dc_vumem.h); `dc_gif_stream` non-static.
 - Runtime diagnostics: `dc_vu1_stats` (mpg_unknown / dispatch_miss with last_unknown_key / last_miss_key / last_miss_pc);
   with build-vu1/vu1use.patch also `progs_used`, `dc_vu1_prog_calls[]` and the VU1MPG / VU1USE / VU1CTX serial lines.
+
+## Constants sent once (dc_gspacket.c `gp_vu`, 2026-12-27)
+
+A constant packet whose words are the ones sent last to the same VU1 address in the same chain is not built, so nothing of it is walked or compared either. In the c19 traces `put_const` found nothing
+changed in 74 % of its calls at Dragon Road, 56 % at Eggmanland: about 110 packets and 80 materials an update. Materials go by reference (0x536980) and are still sent.
+
+- **Known tags.** `dc_gp_at` follows the channel's tag pointer over every tag that leaves the constants alone. Any other tag leaves it behind and the next constant finds all slots unknown. The kick clears it.
+- **Which addresses.** 0x1F0, 0x1F4, 0x1F8 (2), 0x1FA (2), 0x1FC, 0x3F8, 0x3FC, 0xDA (3), 0x2DA (2). Not 0x3F0-0x3F7: programs keep a stack at 1013-1015.
+- **Do programs write them?** A flow analysis of all 247 translated chunks (constant addresses followed through every register) finds one store: 220.z, by the clip library 68b5f971, which only it reads.
+  Not proven by it: 1,451 of 10,325 stores go through a register set in another chunk (92 chunks), about 200 in three chunks could not be followed. Native mesh packets hold at most 26 vertices a batch, so their GIF output ends below 218.
+- **STCYCL.** The packets left out also set STCYCL 4/4; a native mesh leaves 4/4, a mesh in VIF codes makes all slots unknown.
+- **Check.** Builds with statistics send such a packet marked `GP_SAME`; `dc_vu1_packet` compares it and prints "VU1-GUARD constant left out" if VU1 had other words. That line must never appear.
+  `tests/asm_c/test_gspacket.sh`: random chains, originals against natives, walked with a model of VU1 memory.

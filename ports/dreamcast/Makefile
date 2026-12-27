@@ -69,7 +69,7 @@ build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GS
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
 # native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
-build/obj/platform/dc_drawsub.o build/obj/platform/dc_matobj.o build/obj/platform/dc_gspacket.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_drawsub.o build/obj/platform/dc_matobj.o build/obj/platform/dc_gspacket.o build/obj/platform/dc_motion.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_particle.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
@@ -98,7 +98,7 @@ build/obj/platform/dc_ee_math.o build/obj/platform/dc_strip.o: KOS_CFLAGS += $(S
 build/obj/platform/dc_quad.o: KOS_CFLAGS += -Os -Isrc/pvr   # as dc_strip.o: 2.2 KB, not 2.7
 # code that runs once a mesh, draw or packet: its size decides, not its instructions (docs/SH4_PERF.md "Size of the native code"); gs_pvr.c keeps its loops at -O2 (#pragma GCC optimize)
 build/obj/pvr/gs_pvr.o build/obj/pvr/dc_gfx_policy.o build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_ps2hw.o build/obj/platform/dc_gamefast.o build/obj/platform/dc_meshcull.o \
-build/obj/platform/dc_nncull.o build/obj/platform/dc_drawsub.o build/obj/platform/dc_nntex.o build/obj/platform/dc_csddraw.o build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -Os
+build/obj/platform/dc_nncull.o build/obj/platform/dc_drawsub.o build/obj/platform/dc_nntex.o build/obj/platform/dc_csddraw.o build/obj/platform/dc_csdfast.o build/obj/platform/dc_motion.o: KOS_CFLAGS += -Os
 # the kernel, sound, file and heap services: no loop of weight in them (36 KB less code, 0.15 ms of I-misses)
 build/obj/platform/dc_ps2k_thread.o build/obj/platform/dc_ps2k_intc.o build/obj/platform/dc_mips_rt.o build/obj/platform/dc_sprintf.o build/obj/platform/cri_adxlock_dc.o build/obj/platform/cri_adxf_dc.o build/obj/platform/dc_rna.o build/obj/platform/dc_rpc_mc.o build/obj/platform/dc_rpc_pad.o build/obj/platform/dc_cridtr.o build/obj/mem/dc_heapshadow.o build/obj/mem/dc_csdmemo.o build/obj/mem/dc_pvrmem.o build/obj/mem/dc_heaprel.o build/obj/aica/iop_env.o build/obj/aica/cri_adxt_dc.o build/obj/aica/aica_ast.o build/obj/dma/dc_dma.o: KOS_CFLAGS += -Os
 build/obj/platform/dc_strip.o: KOS_CFLAGS += -Os   # its two run loops, 7.1 KB at -O2, 5.7 so: they share an 8 KB code cache with what they call
@@ -170,6 +170,7 @@ GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr mess
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
 # stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
 GAME_WRAPS += arch_abort arch_reboot
+GAME_WRAPS += printf puts   # from an exception, an interrupt or with interrupts masked: to the console writer without newlib's stdout lock (dc_dbgio.c)
 GAME_WRAPS += mmu_set_sq_addr   # store-queue retarget from P2 with the MMU on (src/platform/dc_sqmmu.c: KOS writes the UTLB from P1)
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
@@ -220,6 +221,10 @@ GAME_WRAPS += func_00167170
 # 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
 # scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
 GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
+# 0x518B00: the node tree of an object without motion; sine and cosine 0x5189D0, turns about x / y / z, inverses 0x518450 (of a rotation), 0x518310
+GAME_WRAPS += func_00518B00 func_005189D0 func_00518650 func_005186D0 func_00518750 func_00518450 func_00518310
+# the poses of a moving object from its key frames (src/platform/dc_motion.c, host test th-motion): all nodes 0x51D590, one 0x51D470
+GAME_WRAPS += func_0051D590 func_0051D470 func_00518EE0 func_00517A20 func_00517B50 func_00517C80
 # the game's matrix object wrappers over them: built in place, not in a frame and copied (src/platform/dc_matobj.c, host test th-matobj)
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
 GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0
@@ -615,6 +620,10 @@ test-host: th-libmfast
 th-drawsub:
 	sh tests/asm_c/test_drawsub.sh
 test-host: th-drawsub
+# motion sampling native exact replacements (src/platform/dc_motion.c) == the translated originals
+th-motion:
+	sh tests/asm_c/test_motion.sh
+test-host: th-motion
 # particle draw preparation and update (src/platform/dc_particle.c) == the translated originals
 th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh
 test-host: th-particle
@@ -692,6 +701,8 @@ th-sapout: ; sh tests/asm_c/test_sapout.sh
 test-host: th-sapout
 th-lights: ; sh tests/asm_c/test_lights.sh
 test-host: th-lights
+th-handle: ; sh tests/asm_c/test_handle.sh
+test-host: th-handle
 # proxy solver 005B1620, nearest-point parts 0061E8A0 / 00620900, turned ray 0059FF00 (src/game/asm_c) == the originals
 th-simplex: ; sh tests/asm_c/test_simplex.sh
 th-gsktri: ; sh tests/asm_c/test_gsktri.sh
@@ -825,7 +836,7 @@ $(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
 # The AICA plugin also splits every SE bank: its wave data (SPU part) goes to $(DISC)/SEBANK.BIN, written by the same run
 # (plugin PACK); the AFS leaf keeps a stub and DCZ2 SKIP segments the reader never writes (docs/AICA.md "SE bank pack").
-$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/afs_order.txt $(A)/tools/sno/afs_plugin.py | $(A)/manifest.csv
+$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/afs_order.txt $(A)/afs_grid.txt $(A)/tools/sno/afs_plugin.py | $(A)/manifest.csv
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) --tags $@ && touch $@
 # The stamp holds the converter tags the AFS was built with; AFS_TAGCHECK fails when they differ from the tree's (a seeded or
