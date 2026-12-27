@@ -22,7 +22,7 @@ compacted (packets are 16-byte aligned, nothing else moves relative to its neigh
 list, the chunk sizes and the header offsets follow, so the original loader and draw code read it unchanged.
 tests/vu1/nm1_check.py proves every model: the same strips with the same vertex words in the same order.
 """
-import math, os, struct
+import hashlib, math, os, struct
 
 MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
 TA, SKIN, BONE1, LIT, UV11 = 0x80, 0x40, 4, 0x100, 0x200   # src/platform/dc_nnmesh.h DC_NM1_TA, _SKIN, _BONE1, _LIT, _UV11
@@ -371,4 +371,6 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v16', convert)}
+# The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest this file's hash: two branches that both
+# changed the converter can not take each other's models, whatever number they gave
+CONVERTERS = {'.sno': ('sno-nm1-v16-' + hashlib.sha1(open(os.path.abspath(__file__), 'rb').read()).hexdigest()[:8], convert)}
