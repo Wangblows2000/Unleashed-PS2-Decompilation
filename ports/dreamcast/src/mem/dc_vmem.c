@@ -1309,7 +1309,7 @@ static void prot_admit(unsigned fi, uint32_t d) {      /* frame fi: a page resto
 static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf) {   /* pf: a prefetch (anon_evict), not a fault */
     uint32_t page = off >> 16, f = pf ? anon_frame_opt() : anon_frame();
     if (!f) return 0;
-    uint64_t t0 = DC_STAT_NS();
+    uint64_t t0 = timer_ns_gettime64();
     uint16_t h = r->czh[page];
     uint32_t ab[2 * NSUBB];
     int bad = 0;                                         /* damaged in VRAM (counted: perf line field X), no other copy */
@@ -1349,9 +1349,9 @@ static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf) {   /* 
     }
     if (ftrk) { ftrk[fidx(f)] = !pf && r->atm ? ((((uint32_t)(r - reg) << 16) | page) + 1u) << 16 : 0; ftrt[fidx(f)] = now64(); }
     pev_add(r, page, PE_RESTORE, pf != 0);
-    if (pf) { pfs.ns += DC_STAT_NS() - t0; pfs.pf++; }
+    if (pf) { pfs.ns += timer_ns_gettime64() - t0; pfs.pf++; }
     else {
-        { uint64_t d = DC_STAT_NS() - t0; zs.dns += d; if (d > zs.max_rest) zs.max_rest = d; }
+        { uint64_t d = timer_ns_gettime64() - t0; zs.dns += d; if (d > zs.max_rest) zs.max_rest = d; }
         zs.restored++; zs.restore_win++;
         if (r->ars) { r->ars[page]++; r->apc[page] = cur_pc; }
         rd_note(r, page, zs.stored);
@@ -1448,7 +1448,7 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
     region_t *r = &reg[own >> 16];
     uint32_t f = (uint32_t)(uintptr_t)apool + (i << 16);
     const uint32_t *w = (const uint32_t *)f;
-    uint64_t t0 = DC_STAT_NS();
+    uint64_t t0 = timer_ns_gettime64();
     uint32_t k;
     if (fref[i] & FR_PF) pfs.waste++;                    /* prefetched, never touched */
     bg_mark(i);
@@ -1474,7 +1474,7 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
             fforget(r, page);
             dc_vm_stats.anon_pages--;
             rd_stamp(r, page, zs.stored); lu_stamp(r, page, i);
-            zs.stored++; zs.store_win++; zs.cns += DC_STAT_NS() - t0;
+            zs.stored++; zs.store_win++; zs.cns += timer_ns_gettime64() - t0;
             return 1;
         }
         zs.kmiss++;
@@ -1502,7 +1502,7 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
                 spm = (len = pt_make_to(f, 0xFFFFu, ab, zscratch, DC_ZR_MAXLEN)) != 0;
             }
             if (spm) { if (pre) { zsrc = pre; len = plen; } }
-            else if (!(len = pre ? plen : dc_lz_compress((const uint8_t *)f, zscratch, DC_ZR_MAXLEN - ZT_AB))) { zs.refused++; zs.rns += DC_STAT_NS() - t0; return 0; }
+            else if (!(len = pre ? plen : dc_lz_compress((const uint8_t *)f, zscratch, DC_ZR_MAXLEN - ZT_AB))) { zs.refused++; zs.rns += timer_ns_gettime64() - t0; return 0; }
             else {                                           /* + the trailer: the page's hash sums */
                 if (pre) zsrc = pre;
                 if (!have_ab) { if (pab) memcpy(ab, pab, ZT_AB); else fhash_ab(f, ab); }
@@ -1546,7 +1546,7 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
     fforget(r, page);
     dc_vm_stats.anon_pages--;
     rd_stamp(r, page, zs.stored); lu_stamp(r, page, i);
-    zs.stored++; zs.store_win++; zs.cns += DC_STAT_NS() - t0;
+    zs.stored++; zs.store_win++; zs.cns += timer_ns_gettime64() - t0;
     if (zs.pcur + zs.zcur > zs.hw_pcur) zs.hw_pcur = zs.pcur + zs.zcur;
     return 1;
 }
