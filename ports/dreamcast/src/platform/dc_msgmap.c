@@ -11,6 +11,8 @@
  *   follow a clear at once (checked over the whole main program: 212 clears, 67 insert functions each called right after one, types all of the main program,
  *   func_000FC2A0 frees nodes for nobody else). The wrap below drops the map's entries after each clear.
  * - Only types and maps of the main program are kept (below the overlays' lowest address): an overlay's memory changes its content.
+ *   The overlays clear their own 77 maps with functions of their own (all maps at 0x948110 and above): never kept. Overlay code named in
+ *   the main program's data is patched to 0x60xxxxxx: not kept either.
  * - A walk that was interrupted by a clear is not kept (mm_gen).
  * - A store is one step with interrupts masked; a lookup accepts an entry only when its first word, which holds a store count in
  *   the low 4 bits (maps are 16-aligned), reads the same before and after.
@@ -68,7 +70,7 @@ static __attribute__((noinline)) uint32_t miss(uint32_t self, uint32_t msg, uint
         h = W(at + 0x10);
         const uint32_t vt = W(h), t = W(vt + 0xC);
         fn = target(t);
-        if (vt - OVL_LO < 0x40000000u - OVL_LO || t - OVL_LO < 0x40000000u - OVL_LO) goto out;   /* an overlay's handler */
+        if (vt - OVL_LO < 0x40000000u - OVL_LO || t - OVL_LO < 0x40000000u - OVL_LO || t >> 24 == 0x60) goto out;   /* an overlay's handler */
     }
     if (map < OVL_LO && type < OVL_LO && !(map & 15)) {
         ent_t *e = set_of(map, type);
