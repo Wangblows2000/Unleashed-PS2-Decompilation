@@ -118,6 +118,7 @@ Delete this file when the batch is through.
 | 34e85e73f | hw-emitnew: creation of particle emitters 0x106E70 native | ~0.07 DR, ~0.11 EGB estimated | never linked or run; helpers rest on the host test; effects missing or odd = suspect |
 | 2b8a2edb8 | Frame Skip: check of a release disc with a saved setting (fskip_save.sh) | 0 (test only) | - |
 | 0d5c4dbec | hw-matrec + hw-inittag: material records, register tags, 0x5380D0 | 0.35-0.45 DR estimated (hw-inittag's share not in it) | never run in the game; no GS-GUARD register left out / VU1-GUARD constant or material left out in the first stats run |
+| 4b8fe2eb5 | hw-kernm: VU1 kernels + strip table (hw-tabatch without 5c1479780) | see PERF_LEDGER, estimates | run_eq / near_eq of the merge still running at a03b: differs = back out this whole merge |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
