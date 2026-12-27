@@ -4,9 +4,13 @@
  * The original menu code is unchanged; the vibration byte (settings singleton func_0047D8A0 +3, lb/sb, saved with the
  * game's settings) now holds 0 = Off, 1 = Auto, N = draw 1 of N frames (2..16).
  *   func_0047DB50 (setter): the original item 0 (ON) writes 1 -> the value item 1 shows (Auto or N); item 1 (OFF) 0.
- *                 Every write maps the byte to dc_fskip_mode (0 -> 0, 1 -> -1, N -> N).
- *   func_0047DB40 (getter): a read that sees a byte different from the last one seen maps it (a settings save loaded
- *                 from the VMU takes effect at the next read), without overriding other writers on every call.
+ *                 Only for the settings themselves: func_0047D8B0 also gives a new save record its defaults (func_0034DCD0).
+ *   dc_fskip_sync: at every counted frame end (dc_gfx_policy.c dc_fskip_flip) a byte different from the last one seen is mapped to
+ *                 dc_fskip_mode (0 -> 0, 1 -> -1, N -> N); a test's poke of dc_fskip_mode stays until the byte changes. The byte
+ *                 itself decides, not who wrote it: a loaded save is copied over the settings (func_0034E2A0, 7 bytes), and
+ *                 the getter, where this was looked at before, is read by the options screen and by rumble only. So a saved
+ *                 Off stood in the menu and Auto ran in the stages (disc 8682dc014 on the console), and every new save record
+ *                 put Auto back.
  *   func_00453DA0 (UpdateOptionMenu, per frame): with the cursor on row 3 (+0x174) and item 1 (+0x17C == 0), D-pad
  *                 Left / Right cycle Auto, Off, 2, 4 .. 16 and store it at once; item 1's picture follows.
  * Picture: the CSD sub-image records {u32 tex, f32 u0, v0, u1, v1} of the loaded project that show ON
@@ -29,17 +33,18 @@ uint16_t dc_rpc_pad_told(void);    /* dc_rpc_pad.c: the buttons the game's last 
     float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19
 #define FS_PASS a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19
 #define FS_F8   0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f
-#define FS_GET(o)    ((int)(int8_t)__real_func_0047DB40((o), 0, 0, 0, 0, 0, 0, 0, FS_F8))
+#ifndef FS_SETTINGS
+#define FS_SETTINGS 0x008737F8u    /* the game's settings (func_0047D8A0) */
+#endif
+#define FS_BYTE()    ((int)*(volatile int8_t *)(uintptr_t)(FS_SETTINGS + 3))
 #define FS_SET(o, v) __real_func_0047DB50((o), (uint32_t)(v), 0, 0, 0, 0, 0, 0, FS_F8)
 
 uint32_t __real_func_0047DB50(FS_ARGS);
-uint32_t __real_func_0047DB40(FS_ARGS);
 uint32_t __real_func_00453DA0(FS_ARGS);
 
 static const int8_t fs_cycle[10] = { 1, 0, 2, 4, 6, 8, 10, 12, 14, 16 };
 static int fs_seen = -2;           /* last byte mapped */
 static int fs_shown = 1;           /* value item 1 shows (0 only while Off was picked with Left / Right) */
-static uint32_t fs_single;         /* settings singleton (a0 of the accessors) */
 static int fs_row3;                /* cursor was on row 3 last frame */
 static uint32_t fs_pad;            /* last D-pad bits */
 #define FS_MAXREC 64
@@ -109,19 +114,14 @@ static void fs_show(void)
 
 uint32_t __wrap_func_0047DB50(FS_ARGS)
 {
-    fs_single = a0;
-    if ((int8_t)a1 == 1) a1 = (uint32_t)fs_shown;     /* original item 0 'ON' -> the value item 1 shows */
-    uint32_t r = __real_func_0047DB50(FS_PASS);
-    fs_apply((int8_t)a1);
-    return r;
+    if (a0 == FS_SETTINGS && (int8_t)a1 == 1) a1 = (uint32_t)fs_shown;     /* original item 0 'ON' -> the value item 1 shows */
+    return __real_func_0047DB50(FS_PASS);
 }
 
-uint32_t __wrap_func_0047DB40(FS_ARGS)
+void dc_fskip_sync(void)
 {
-    uint32_t r = __real_func_0047DB40(FS_PASS);
-    fs_single = a0;
-    if ((int)(int8_t)r != fs_seen) fs_apply((int8_t)r);
-    return r;
+    const int v = FS_BYTE();
+    if (v != fs_seen) fs_apply(v);
 }
 
 uint32_t __wrap_func_00453DA0(FS_ARGS)
@@ -130,20 +130,19 @@ uint32_t __wrap_func_00453DA0(FS_ARGS)
     int row3 = *(volatile int32_t *)(uintptr_t)(a0 + 0x174) == 3;
     const uint32_t pad = dc_rpc_pad_told() & (FS_LEFT | FS_RIGHT);
     if (row3 && !fs_row3) {                     /* entering the Frame Skip row: find the records, show the value */
-        int v = fs_single ? FS_GET(fs_single) : 1;
+        const int v = FS_BYTE();
         fs_shown = v ? v : fs_shown ? fs_shown : 1;
         fs_scan();
         fs_show();
     }
-    if (row3 && *(volatile int32_t *)(uintptr_t)(a0 + 0x17C) == 0 && fs_single) {
+    if (row3 && *(volatile int32_t *)(uintptr_t)(a0 + 0x17C) == 0) {
         uint32_t edge = pad & ~fs_pad;
         if (edge) {
-            int i = 0, cur = FS_GET(fs_single);
+            int i = 0, cur = FS_BYTE();
             while (i < 10 && fs_cycle[i] != cur) i++;
             if (i == 10) i = 0;
             i = (edge & FS_RIGHT) ? (i + 1) % 10 : (i + 9) % 10;
-            FS_SET(fs_single, fs_cycle[i]);
-            fs_apply(fs_cycle[i]);
+            FS_SET(FS_SETTINGS, fs_cycle[i]);
             fs_shown = fs_cycle[i];             /* Off picked here: item 1 shows OFF (Cross on it keeps Off) */
             fs_show();
         }
