@@ -52,17 +52,20 @@ uint32_t Matrix4_Multiply(uint32_t, uint32_t, uint32_t);
 static inline int ds_apart(uint32_t a, uint32_t b) { return (a & ~15u) - (b & ~15u) + 63u > 126u; }
 
 /* func_005182E0: the four lq read all 64 source bytes before the first sq. Ranges apart (nearly always): in pairs of floats,
- * moved as bits; the same range: nothing changes; ranges that overlap: through a buffer. */
+ * moved as bits; the same range: nothing changes; ranges that overlap: through a buffer.  A destination on a line's start:
+ * its two lines are taken without a read (all 64 bytes are written; no source byte lies in them). */
 static inline void ds_copy(uint32_t d, uint32_t s) {
     d &= ~15u; s &= ~15u;
     if (__builtin_expect(ds_apart(d, s), 1)) {
 #ifdef __sh__
+        register uint32_t l __asm__("r0") = d;
         __asm__ __volatile__(
+            "tst #16,%2\n bf 1f\n movca.l %2,@%0\n add #32,%2\n movca.l %2,@%2\n1:\n"
             "fschg\n fmov @%1+,dr0\n fmov @%1+,dr2\n fmov @%1+,dr4\n fmov @%1+,dr6\n add #32,%0\n"
             "fmov dr6,@-%0\n fmov dr4,@-%0\n fmov dr2,@-%0\n fmov dr0,@-%0\n"
             "fmov @%1+,dr0\n fmov @%1+,dr2\n fmov @%1+,dr4\n fmov @%1+,dr6\n add #64,%0\n"
             "fmov dr6,@-%0\n fmov dr4,@-%0\n fmov dr2,@-%0\n fmov dr0,@-%0\n fschg"
-            : "+r"(d), "+r"(s) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory");
+            : "+r"(d), "+r"(s), "+z"(l) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "t", "memory");
 #else
         for (int k = 0; k < 64; k += 4) DS_W32(d + k) = DS_W32(s + k);
 #endif
