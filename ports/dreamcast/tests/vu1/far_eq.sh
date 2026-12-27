@@ -20,7 +20,7 @@ open(sys.argv[2],"w").write(s.replace(a,b))' $C $O/f.c
     n=$((n + 1))
 done <<'X'
 if (q > S.nq) S.nq = q;|
-near_q(behind ? S.lo : w0)|near_q(w0 * 1.01f)
+near_q(behind ? S.r->lo : w0)|near_q(w0 * 1.01f)
 ta_far(k->less, d, ne,|ta_far(k->less, d, ne + 1,
 X
 echo "FAR_EQ PASS, $n faults seen"

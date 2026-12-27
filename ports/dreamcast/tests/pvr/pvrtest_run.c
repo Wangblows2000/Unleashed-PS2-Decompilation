@@ -64,7 +64,7 @@ int __wrap_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need) {
 }
 void __wrap_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) {
     __real_gs_pvr_vu_run_open(k, s);
-    copen++; ccull += s->cull != PVR_CULLING_SMALL; cclip += cur.clip_en; ctab += s->at != NULL; cavm += s->av != 0; cgone += strm >= 0; corth += s->orth; cflat += !cur.textured; cread += cur.reads != 0;
+    copen++; ccull += s->r->cull != PVR_CULLING_SMALL; cclip += cur.clip_en; ctab += s->at != NULL; cavm += s->av != 0; cgone += strm >= 0; corth += s->r->orth; cflat += !cur.textured; cread += cur.reads != 0;
 }
 #endif
 
@@ -181,6 +181,9 @@ static void line(int f, uint32_t i, uint32_t key) {
     printf("RM %d %lu %08lx %lu %08lx cnt %08lx gs %08lx vq %08lx z %08lx scn %08lx tri %lu\n", f, (unsigned long)i, (unsigned long)key, (unsigned long)e, (unsigned long)h, (unsigned long)s, (unsigned long)g, (unsigned long)q,
            (unsigned long)z, (unsigned long)c, (unsigned long)frame_prims);
 }
+#ifdef RUN_PERF
+volatile uint32_t run_upd;
+#endif
 #ifndef RUN_FRAMES
 #define RUN_FRAMES 48
 #endif
@@ -197,6 +200,18 @@ int main(int argc, char **argv) {
     dc_vu1_ta_on = 1; dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
     textures();
     uint32_t meshes = 0, streams = 0;
+#ifdef RUN_PERF          /* the corpora's meshes in their order, again and again, nothing else: for the cache simulator (run_eq.sh perf) */
+    extern volatile uint32_t run_upd;
+    for (;;) {
+        run_upd++;
+        target(0); ad1(0x1A, 0); ad1(0x42, 0x44); ad1(0x47, 5ull << 16); ad1(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad1(0x14, 0); ad1(0x08, 0); flush();
+        for (uint32_t c = 0; c < nc; c++) {
+            for (uint32_t j = 0; j < 4; j++) if (j != c) v[j].cur_prog = ~0u;
+            for (uint32_t m = 0; m < v[c].h->nmesh; m++) { if (m % 5 == 4) { ad1(0x42, m % 10 == 4 ? 0x48 : 0x44); flush(); } kick(&v[c], m); }
+        }
+        VU_SCLOSE(); dc_gs_pvr_flip();
+    }
+#endif
     for (int f = 0; f < RUN_FRAMES; f++) {
 #ifdef RUN_BREAK
         brk = f % 16 < 12 ? f / 16 + 1 : 0;

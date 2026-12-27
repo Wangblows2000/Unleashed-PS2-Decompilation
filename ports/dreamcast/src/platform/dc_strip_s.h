@@ -1,60 +1,73 @@
 /* dc_strip.c's constants of a run; src/pvr/gs_pvr.c gs_pvr_vu_run_open writes the open batch's straight into them. */
 #ifndef DC_STRIP_S_H
 #define DC_STRIP_S_H
+#include <stddef.h>
 #include <stdint.h>
 typedef struct {                        /* dc_strip_sh4.c: this order */
     float fa, fb, ua, ub, va, vb;
     uint32_t cm, co, fogmask, x80;
 } dc_strip_k_t;
-/* what a run needs, rebuilt when the VU constants (dc_vu1_kgen), the program (fam: with the records' format), the grid or the open TA batch's state change */
+/* what the VU constants give (dc_strip.c rows): five cache lines, written once a matrix and read where they are.  A kept mesh's stay until it is drawn (dc_tp_t K) */
+typedef struct {
+    float R[4][4];                      /* rows: GS x, y, z numerators, w */
+    float uv[4], fb, fa, lo, hi;        /* s = uv[0] raw + uv[1], t; fog = fa, fb / w; batches with lo < w < hi are drawn whole */
+    uint32_t gen, fam, gz, gw;          /* made from these constants (dc_vu1_kgen, mem[506]) for this program (with the records' format); fam 0: for none */
+    uint8_t cull, orth, r_[2];          /* PVR_CULLING_*; w = 1 on every vertex */
+    float xu, xv, wa;                   /* a turned second layer (strip_two): s += xu raw t, t += xv raw s; wa: with wok, keep's slack a step of the grid */
+    float en[4], wl, P, gb;             /* dc_strip.c lengths, for the drawn area of wok; gb: a sphere nearer than gb r may cross the clipper's window */
+    uint32_t wok;                       /* S.wgen they were made at; 0: not made */
+} __attribute__((aligned(32))) dc_rows_t;
+_Static_assert(sizeof(dc_rows_t) == 160, "five lines");
+/* what a run needs, rebuilt when the rows (r), the grid or the open TA batch's state change.  In the order an ordinary mesh reads it: up to fns, six lines */
 typedef struct {
     /* the open batch's (consts, gs_pvr_vu_run_open) */
     float M[16] __attribute__((aligned(32)));   /* columns: TA x, TA y, GS z, w of position x y z 1 */
-    dc_strip_k_t k;                     /* (fa, x80: rows) */
+    dc_strip_k_t k;                     /* (x80: never written) */
     void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
     const uint8_t *at;                  /* the punch-through list's alpha table or NULL */
     uint32_t tgen, od, av;              /* od: the depth is the GS Z, mapped as gs_pvr.c does (zdep); av: the smallest vertex alpha the state takes (gs_pvr_vu_run_open) */
-    float zi, zf, ln;                   /* 1 / k->zf (depth steps: S.M is divided by it, so 1 / w is k->zf times that of S.R); S.lo in S.M's units */
-    float yu, yv, zs, zm, za; uint32_t oq;
-    float g[4];                         /* near_batch: the clipper's window in TA pixels x0 x1 y0 y1 */
-    /* the matrices' (rows) */
-    float R[4][4];                      /* rows: GS x, y, z numerators, w */
-    float uv[4], xu, xv;                /* s = uv[0] raw + uv[1], t; a turned second layer (strip_two): s += xu raw t, t += xv raw s; yu, yv: times the texture's size */
-    float fb, lo, hi;                   /* fog = k.fa, fb / w; batches with lo < w < hi are drawn whole */
-    uint32_t orth;                      /* w = 1 on every vertex */
-    void (*fns[2])(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);   /* fn without / with fog */
-    float E[2][4];                      /* environment map: s, t of a record's normal */
-    uint32_t gen, fam, gz, gw, cull;    /* cull: PVR_CULLING_* */
-    /* the grid's (planes) */
+    float ln;                           /* r->lo in M's units */
+    dc_rows_t *r;                       /* the rows */
+    const float *grid;                  /* the planes' */
     float nw[4], qlo, qhi;              /* gs_pvr_vu_run: the drawn area; the depth range known so far */
-    float win[4], ek[19];               /* ek: dc_near_p's: 65536, 4096, SLACK; of each edge: win, 1e-15, -1.0001, -2.01 / the way on to the clipper's window's edge */
+    float zi, zf;                       /* 1 / k->zf (depth steps: M is divided by it, so 1 / w is k->zf times that of r->R) */
+    float nq;                           /* far_to: more than any depth of the open run's batches that may reach 1, 0: none does */
+    int wk;
+    void (*fns[2])(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);   /* fn without / with fog */
+    const dc_rows_t *mr;                /* M is these rows' with gs_pvr.c's present scale and offset, undivided; NULL: not known */
+    uint32_t wgen;                      /* counts the changes of nw, from 1 */
+    /* the rare ones */
+    float yu, yv, zs, zm, za; uint32_t oq;      /* yu, yv: r->xu, xv times the texture's size */
+    float win[4], ek[19];               /* dc_near_p: G, mg, p in this order.  ek: 65536, 4096, SLACK; of each edge: win, 1e-15, -1.0001, -2.01 / the way on to the clipper's window's edge */
     float G[3][4], mg[4];               /* dc_near_p's: the x, y, w rows' x y z times the grid's step, their values at its origin; [2]: the w row's magnitude over the grid */
     float p[7][5];                      /* sphere tests in grid units, plane . centre and radius > [4]: beyond the edge x0 x1 y0 y1 of the drawn area; its
                                          * nearest / farthest w outside the known depth range; its largest strip over a pixel */
     float n, e;                         /* W = G[2]: w in grid units, its length, the float slack */
-    float gn[2], gk;                    /* the clipper's window's planes' lengths; w0 > gk r: a sphere on the screen is inside it */
-    const float *grid; int wk, gnok;
-    float nq;                           /* far_to: more than any depth of the open run's batches that may reach 1, 0: none does */
+    int gnok;
+    float gk, gn[2];                    /* w0 > gk r: a sphere on the screen is inside the clipper's window; that window's planes' lengths */
+    float g[4];                         /* near_batch: the clipper's window in TA pixels x0 x1 y0 y1 */
+    float E[2][4];                      /* environment map: s, t of a record's normal */
 } dc_strip_s_t;
+_Static_assert(offsetof(dc_strip_s_t, mg) == offsetof(dc_strip_s_t, G) + 48 && offsetof(dc_strip_s_t, p) == offsetof(dc_strip_s_t, G) + 64, "dc_near_p");
 extern dc_strip_s_t dc_strip_s;
 /* Instead of gs_pvr_vu_state, room, window, open and consts (dc_vu1_ta.h), no batch open, for an ordinary run.
  *   gs_pvr_vu_run(prim, s, need)   the state, room for need entries, the drawn area (nw), the depth range (qlo, qhi).  Entries left in unused chunks, at least; 0: the calls it stands for decide
  *   gs_pvr_vu_run_open(k, s)       before the first batch drawn: header, k, s; the batch is open */
 /* Meshes kept (docs/DIRECT_DRAW.md "Two passes"): the DMA chain and the GS state of up to DC_TP_MAX meshes first, their strips after, so that the two sets of code do not
  * push each other out of the 8 KB code cache at every mesh.  A record: what the state build left in cur and fk (everything else of them is the same for all records:
- * a change of target, offset or scissor runs the queue first) and the mesh; K: the constants rows() made for it, shared by meshes that have the same.
- *   gs_pvr_tp_new(need, a, zl)   behind a gs_pvr_vu_run that gave room: a record for the state as it stands, need entries at most, a: its smallest vertex alpha, zl: gs_pvr.c, for a mesh with depths beyond the range known, else NULL; the caller fills h, K and counts it (dc_tp_n).  NULL: not this one
+ * a change of target, offset or scissor runs the queue first) and the mesh; K: the constants rows() made for it, where it made them, shared by meshes that have the same.
+ *   gs_pvr_tp_new(need, a, zl)   behind a gs_pvr_vu_run that gave room: a record for the state as it stands, need entries at most, a: its smallest vertex alpha, zl: gs_pvr.c, for a mesh with depths beyond the range known, else NULL; the caller fills h, K, in and counts it (dc_tp_n).  NULL: not this one
  *   gs_pvr_tp_flush()        the records' strips, in order; before anything that draws, cuts or ends a scene, writes a vertex register, starts a list or runs a VU program (its kernel's
  *                            records and batch constants lie in the same buffers: before it starts, not when it draws) */
 #define DC_TP_MAX 8u
-typedef struct { float R[16], uv[4], fb, fa, lo, hi; uint32_t gen, fam, gz, gw, cull; float gb; } dc_tpk_t;   /* gb: a sphere nearer than gb r may cross the clipper's window */
 typedef struct {
     uint32_t hdr[8];
     float ua, ub, va, vb;
     uint32_t fogmask, rgbor; const uint8_t *alut; uint32_t mode;
     uint32_t list, serial, textured, avmin;
-    const struct dc_nm1 *h; const dc_tpk_t *K;
-} dc_tp_t;
+    const struct dc_nm1 *h; const dc_rows_t *K;
+    uint32_t in;                        /* dc_strip.c kin: every batch is inside the drawn area it was kept with (K->wok) */
+} __attribute__((aligned(32))) dc_tp_t;
 extern uint32_t dc_tp_n;                          /* records waiting */
 dc_tp_t *gs_pvr_tp_new(uint32_t need, uint32_t a, const float *zl);
 void gs_pvr_tp_flush(void);
@@ -67,6 +80,7 @@ __attribute__((weak)) dc_tp_stats_t dc_tp_stats;
 #define TP_NO(i) ((void)0)
 #endif
 void dc_strip_go(const dc_tp_t *q);               /* dc_strip.c: one record's strips, its state in cur and fk */
+void dc_strip_regs(void);                         /* dc_strip.c: dc_vu1n_fb_last is the last kept mesh's that was drawn */
 #define DC_TP_SYNC() do { if (__builtin_expect(dc_tp_n != 0, 0)) gs_pvr_tp_flush(); } while (0)
 struct dc_vu1_ta;
 int gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need);

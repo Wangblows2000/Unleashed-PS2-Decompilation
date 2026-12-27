@@ -1349,6 +1349,11 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 - Now counted from the code: about 400 instructions a track with 8-bit codes, 510 with others. No temporary buffers, the output's lines are taken with MOVCA.L. Estimate -0.4 / -0.9 ms an update in those two traces, most of it in the updates that decode (about 1.9 -> 0.5 ms each).
 - Values bit-equal to the original's but for the sign of a zero (th-hkachunk, random blocks). Not converted: vector / matrix / quaternion leaves 0x516E00-0x519000: 0.2-0.39 ms together, mostly minimal code already, at most 0.1 ms to gain.
 
+## hw-tabatch (2026-12-27): kept meshes read from their record. ms NOT measured
+- Two passes: header, uv, fog, colour and alpha table of a kept mesh come from its record, not through the present state and back; the GS vertex registers once behind the last mesh. Estimate -0.05 to -0.1 ms an update.
+- VU1 program change (`pm_map`): the resident list is no longer moved up by one entry. The model gave dc_vu1_prog with it 0.11-0.17 ms in five places, 0.38-0.61 in the other five; the part saved is not known.
+- TA lists equal on 48 frames of four corpora (tests/pvr/run_eq.sh, 1,608 lines). Both sides must run on one machine: one ELF gives 1,314 different lines between the Deck and the laptop.
+
 ## hw-sys3 (2026-12-27): sound, IOP, PS2 kernel, what is left of table-c19's 1.8-3.2 ms. ms NOT measured
 - c20 by function (cache model x 1.22, one window each, 0x2E / 0x06): 0.94 / 0.60 ms an update for the whole layer. The vblank check of dc_critick.c 0.33 / 0.15 (with dc_rna_quiet), threads and mutex wrap 0.17 / 0.10, FlushCache and its
   purge 0.09 / 0.06 (gone in c21), INTC thread 0.09 / 0.06, sound driver with its IOP side 0.05 / 0.10, the rest below 0.05 each. Switches: about 47 sleep / wake pairs a second, one a main loop.
