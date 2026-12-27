@@ -1740,6 +1740,9 @@ int dc_cold_raw(uint32_t *v) {   /* for dc_vmem.c raw_line, tools/prof/pgline.py
     return 0;
 }
 #endif
+#ifndef DC_NOSTATS
+extern void dc_maskwatch_report(void);
+#endif
 static void *rate_reporter(void *a) {
     (void)a;
     uint32_t tick = 0;
@@ -1773,6 +1776,7 @@ static void *rate_reporter(void *a) {
         if (++tick & 7) continue;
         pl_flush(); fp_flush();
 #ifndef DC_NOSTATS
+        dc_maskwatch_report();
         uint32_t n = pageins, h = l2_hits; uint64_t t1 = timer_ms_gettime64();
         if (n != last || h != last_h) {
             last_h = h;

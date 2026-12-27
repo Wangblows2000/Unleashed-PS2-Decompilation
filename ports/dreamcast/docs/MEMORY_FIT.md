@@ -1854,3 +1854,19 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
 - Held out (page copies in play, replay, mean of 6 settings): stage 0x11 section 2 7,367 -> 6,943, boss 0x2E 14,846 -> 20,666.
   **A stage without a log can lose up to 40 %.** A block log or a serial with "cold: pl" lines of each kind of stage is what helps.
 - Page borders follow the function sizes. Run the tool on an ELF of the present sources, older logs with "OTHER.elf:" in front.
+- 2026-12-27 (hw-frame), never-paged game code 163 -> 46 KB, 75 KiB of it leaves RAM (tests/mem/pinned.py). 148 KB were held as "called by an interrupt
+  handler", nearly all below three handlers the link does not contain (0065B7B0, 00663350, 006893E0: CRI / SDK vertical blank servers, their start is
+  native). Now nothing outside the link gives a seed, and a computed call ends at such a function; direct calls through natively replaced functions are
+  still followed. The CRI servers that dc_critick.c only compares addresses with are no edge either (`COMPARED`). Checked in c22's game disc: the three
+  callback pointers the analysis cannot resolve (873C04, 873F54, 77FEDC) have no setter in the link; no native interrupt handler reaches a game function
+  through its relocations. Of the 535 game functions 78 ran in the 20 play traces of c21b; those and 80 more stay resident by hot.txt. The others now lie together at the end
+  of .cold. Computed for c22's game disc with the above and the reports out: about 12556 KiB, 187 frames with 28 KiB over. No link yet, not run.
+  Rule after a second reading: direct calls made with interrupts masked are followed through native replacements as well; computed calls that end at a
+  natively replaced function are logged and followed (c22: none). No linked PS2 function calls through a pointer while interrupts are masked.
+  Watch on the stats discs: `src/mem/unpinned.txt` (396 functions), stubs of 8 bytes in front of them (tools/maskwatch.py, 5 KB, not on the game disc),
+  src/platform/dc_maskwatch.c. "maskwatch: .. entered with interrupts masked / on the interrupt thread" must never come, whether the page is there or not;
+  "maskwatch: ran (play): .." names the ones that ran in play (candidates for hot.txt). Not seen: functions a native file wraps, and what
+  hot.txt keeps resident anyway. Stub test: tests/sh4/maskwatch.sh.
+  Sound: streams are read by the native worker (cri_adxt_dc.c), which calls no game function while it plays and shares no lock with game code held over a
+  page read; the disc reader runs no game code, so no read waits for itself. A page read is one more command in front of a refill, against a ring of 1.0-1.5 s.
+  The CRI server threads can wait for a page at the start or end of a track: the game waits with them, the sound does not.

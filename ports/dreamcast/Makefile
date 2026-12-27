@@ -371,6 +371,15 @@ GAME_WRAPS += func_00540010 func_0053FE40 func_0053FA20
 GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_0052C660 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_00533680 func_00533220   # dc_meshcull.c: NN rigid mesh-set loops with their cull (docs/VU1.md "Mesh-set cull")
 GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
+# Stats discs: stubs in front of the functions pinned.py lets go to .cold, which look whether one is entered with interrupts masked or on the
+# interrupt thread (src/platform/dc_maskwatch.c). Functions a native file wraps are left out: their callers come to the native one.
+MASKWATCH := $(if $(filter 1,$(NOSTATS)),,$(filter-out $(GAME_WRAPS),$(shell grep -v '^\#' src/mem/unpinned.txt)))
+OBJS += $(if $(MASKWATCH),build/obj/maskwatch.o)
+build/maskwatch.S: src/mem/unpinned.txt tools/maskwatch.py Makefile
+	python3 tools/maskwatch.py $@ $(MASKWATCH)
+build/obj/maskwatch.o: build/maskwatch.S
+	@mkdir -p $(dir $@)
+	kos-cc -c $< -o $@
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
 # line (GAME_WRAPS), never the game objects (docs/BUILD_PERF.md).
@@ -489,10 +498,10 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # GAMETEXT: markers around the game objects: every resident game object's text lies between them (input-file order),
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
-GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
+GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS) $(MASKWATCH),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
 $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/litpack.py tools/lit/elf_lit.py tools/lit/paste.py src/mem/lit_reads.xz tools/cold_head_check.py tools/movca_order.py | build/coldlz build/litopt   # GAME_WRAPS
 	python3 tools/native_names.py
-	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
+	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS) $(MASKWATCH)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not)
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
@@ -789,6 +798,7 @@ th-meshcull:
 # assembly kernels (dc_xfpoint.h, dc_drawsub.c, dc_meshcull.c) on a small SH-4 interpreter, no emulator
 th-sh4kern:
 	sh tests/sh4/kern.sh
+	sh tests/sh4/maskwatch.sh
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
 # BENCH=1 disc: ms per update averaging (src/platform/dc_bench_stat.h) on made-up update times
