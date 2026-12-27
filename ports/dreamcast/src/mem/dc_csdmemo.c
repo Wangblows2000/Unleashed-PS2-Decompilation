@@ -18,8 +18,8 @@
  * keep the memo on, counting). Counts: "csdmemo:" after the "heaprel:" line, and in PROF windows.
  * Other comparators, tables outside the heap block and keys of CSDM_KL or more bytes go to the original unchanged.
  * Cost: 128 entries x 68 B = 8.5 KiB KOS heap (calloc at the first lookup; none: original searches).
- * i25: dc_csdmemo_freed runs on every game heap free (block and pool frees): it tests a page filter (cf below) and
- * scans the entries only when the freed range holds a page of a memoised address ("frees N, M scanned" in the report).
+ * dc_csdmemo_freed runs on every game heap free (block and pool frees): the addresses an entry dies by are kept in short
+ * chains by 256-byte piece (ix below), so a free looks only at the addresses in its own pieces.
  * i21: the scene multimap walks of CsdmProject_GetSceneByKey are memoised too (section below).
  * gamecut 2: tables and trees in the CSD arena (src/mem/dc_csdarena.h, never paged, TEMP's lifetime) are memoised like
  * those in the heap block; CsdmProject_GetSceneByKey is native with one probe per call keyed by the name pointer. */
@@ -51,31 +51,35 @@ static inline uint32_t cm_room(uint32_t a) {
     if (a - CA_VA < CA_SIZE) return CA_SIZE - (a - CA_VA);
     return 0;
 }
-static struct { uint32_t calls, str, hits, miss, stores, skip, inval, chk, mism, frees, scans; } cs;
-/* Free filter (i25): one bit per 2 KiB page (address bits 11-23: a 16 MiB window, addresses 16 MiB apart share a bit,
- * which costs a scan, never a miss) for every address an entry dies by: bsearch table starts, scene map tree headers
- * and returned nodes. Set when an entry stores the address; cleared only by a rebuild after each scan (bits of entries
- * evicted or dropped since then stay set: a stale bit costs a scan). A free of more than CF_SPAN pages scans.
- * Inside a page whose bit is set, a second map of 256-byte pieces (address bits 8-20, the same rules): the CSD nodes
- * share their pages with small blocks that come and go every update (Dragon Road: 3,011 scans, 179 entries dropped). */
-#define CF_SH   11u
-#define CF_N    8192u
-#define CF_SPAN 32u
-#define CG_SH   8u
-static uint32_t cf[CF_N / 32], cg[CF_N / 32];   /* 1 KiB each */
-static inline void cf_set(uint32_t a) { uint32_t p = (a >> CF_SH) & (CF_N - 1u); cf[p >> 5] |= 1u << (p & 31u);
-                                      p = (a >> CG_SH) & (CF_N - 1u); cg[p >> 5] |= 1u << (p & 31u); }
-static inline int cf_has(uint32_t p) { p &= CF_N - 1u; return (int)(cf[p >> 5] >> (p & 31u) & 1u); }
-/* [lo, last] may hold a memoised address */
-static int cf_hit(uint32_t lo, uint32_t last) {
-    for (uint32_t p = lo >> CF_SH; p <= last >> CF_SH; p++) {
-        if (!cf_has(p)) continue;
-        uint32_t g = p << (CF_SH - CG_SH), e = g + (1u << (CF_SH - CG_SH)) - 1u;
-        if (g < lo >> CG_SH) g = lo >> CG_SH;
-        if (e > last >> CG_SH) e = last >> CG_SH;
-        for (; g <= e; g++) if (cg[(g & (CF_N - 1u)) >> 5] >> (g & 31u) & 1u) return 1;
-    }
-    return 0;
+static struct { uint32_t calls, str, hits, miss, stores, skip, inval, chk, mism, frees; } cs;
+/* The addresses entries die by (bsearch table starts, scene map tree headers and returned nodes), each in the slot that
+ * belongs to its entry, chained by 256-byte piece of memory (address bits 8-15). A free walks the chains of the pieces it
+ * touches and compares the addresses themselves; one of more than IX_SPAN pieces goes through all slots. The slot of an
+ * entry that was dropped otherwise stays until the entry is filled again or its memory is freed. */
+#define CSDM_PN 128u           /* scene key entries: 32 sets x 4 ways (a night update makes ~94 lookups; with 2 ways one
+                                * in three missed, 97,832 of 300,001) */
+#define CSDM_MN 64u            /* scene map entries: 32 sets x 2 ways */
+#define IX_PK(e, k) ((uint32_t)((e) - pk) * 3u + (k))                    /* k: 0 tree, 1 lower, 2 upper */
+#define IX_MM(e, k) (CSDM_PN * 3u + (uint32_t)((e) - mm) * 3u + (k))
+#define IX_CM(e)    ((CSDM_PN + CSDM_MN) * 3u + (uint32_t)((e) - cm))
+#define IX_S    ((CSDM_PN + CSDM_MN) * 3u + CSDM_N)
+#define IX_SH   8u
+#define IX_N    256u
+#define IX_SPAN 128u
+static uint32_t ix_at[IX_S];                        /* 0: slot not in a chain */
+static uint16_t ix_head[IX_N], ix_next[IX_S];       /* slot + 1, 0 ends the chain */
+static void ix_off(uint32_t s) {
+    if (!ix_at[s]) return;
+    uint16_t *p = &ix_head[(ix_at[s] >> IX_SH) & (IX_N - 1u)];
+    while (*p != s + 1u) p = &ix_next[*p - 1u];
+    *p = ix_next[s]; ix_at[s] = 0;
+}
+static void ix_set(uint32_t s, uint32_t a) {
+    if (ix_at[s] == a) return;
+    ix_off(s);
+    if (!a) return;
+    uint16_t *h = &ix_head[(a >> IX_SH) & (IX_N - 1u)];
+    ix_at[s] = a; ix_next[s] = *h; *h = (uint16_t)(s + 1u);
 }
 
 extern int func_00288FC0();
@@ -138,7 +142,7 @@ uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t 
     cm_ent *e = &cm[set + (cm[set].valid && (!cm[set + 1].valid || cm[set + 1].use < cm[set].use))];
     e->base = base; e->n = n; e->size = size; e->cmp = cmp; e->res = r; e->len = (uint8_t)len; e->use = ++cm_clock;
     memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1; cs.stores++;
-    cf_set(base);
+    ix_set(IX_CM(e), base);
     return r;
 #undef REAL
 }
@@ -154,7 +158,6 @@ uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t 
  * (dc_csdmemo_freed). An erase only changes the bounds that returned the erased node, and that node is freed.
  * Checked like the bsearch memo: 1 hit in 64 (DIAG: every hit) also walks and compares; a mismatch returns the walk's
  * node and turns this memo off for good. Trees outside the game heap block and names of CSDM_ML or more bytes walk. */
-#define CSDM_MN 64u            /* entries: 32 sets x 2 ways */
 #define CSDM_ML 32u            /* name bytes kept (incl. NUL) */
 typedef struct { uint32_t tree, cnt, lb, ub, use; uint8_t has, len, valid, pad; char key[CSDM_ML]; } mm_ent;
 static mm_ent *mm;
@@ -218,10 +221,10 @@ static void mm_bound(uint32_t out, uint32_t tree, uint32_t key, int ub) {
         if (!e) e = &mm[set + (mm[set].valid && (!mm[set + 1].valid || mm[set + 1].use < mm[set].use))];
         e->tree = tree; e->cnt = cnt; e->has = 0; e->len = (uint8_t)len;
         memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
-        cf_set(tree);
+        ix_set(IX_MM(e, 0), tree); ix_off(IX_MM(e, 1)); ix_off(IX_MM(e, 2));
     }
     if (ub) e->ub = r; else e->lb = r;
-    cf_set(r);
+    ix_set(IX_MM(e, ub ? 2u : 1u), r);
     e->has |= bit; e->use = ++mm_clock;
 }
 void __wrap_func_00285930(uint32_t out, uint32_t tree, uint32_t key) { mm_bound(out, tree, key, 0); }
@@ -254,8 +257,6 @@ void __wrap_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { m
  * mismatch turns this memo off for good. The pointer returned is filled in here (constructor + assign to an empty
  * pointer); func_00286560 is the decomp's. Trees outside the heap block
  * and the arena, null names, names of CSDM_ML or more bytes, and everything once off: the original function. */
-#define CSDM_PN 128u           /* entries: 32 sets x 4 ways (a night update makes ~94 lookups; with 2 ways one in
-                                * three missed, 97,832 of 300,001) */
 #define CSDM_PW 4u
 typedef uint32_t __attribute__((may_alias)) pk_w;
 /* nw: whole words in front of the word with the name's NUL, last: that word's bytes up to the NUL */
@@ -338,7 +339,7 @@ static uint32_t pk_look(uint32_t m, uint32_t key, uint32_t *ref) {
             e->tree = tree; e->cnt = cnt; e->lb = lb; e->ub = ub; e->use = ++pk_clock;
             memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
             e->nw = (uint8_t)(len >> 2); e->last = 0xFFFFFFFFu >> (24u - 8u * (len & 3u));
-            cf_set(tree); cf_set(lb); cf_set(ub);
+            ix_set(IX_PK(e, 0), tree); ix_set(IX_PK(e, 1), lb); ix_set(IX_PK(e, 2), ub);
         }
     }
     if (lb == ub) { *ref = 0; return 1; }
@@ -404,61 +405,42 @@ void __wrap_func_002191E0(uint32_t t, uint32_t key, float p, float q, float r, f
     a[0] = 0x00850390u; a[1] = ref;
     func_000D1620((uint32_t)(uintptr_t)a, p, q, r, s);
 }
-static void pk_freed(uint32_t lo, uint32_t hi) {
-    if (pk_state <= 0) return;
-    for (uint32_t i = 0; i < CSDM_PN; i++) {
-        pk_ent *e = &pk[i];
-        if (e->valid && ((e->tree >= lo && e->tree < hi) || (e->lb >= lo && e->lb < hi) || (e->ub >= lo && e->ub < hi))) {
-            e->valid = 0; ps.inval++;
-        }
-    }
-}
-static void mm_freed(uint32_t lo, uint32_t hi) {
-    pk_freed(lo, hi);
-    if (mm_state <= 0) return;
-    for (uint32_t i = 0; i < CSDM_MN; i++) {
-        mm_ent *e = &mm[i];
-        if (e->valid && ((e->tree >= lo && e->tree < hi) || ((e->has & 1) && e->lb >= lo && e->lb < hi) ||
-                         ((e->has & 2) && e->ub >= lo && e->ub < hi))) { e->valid = 0; ms.inval++; }
-    }
+/* the memory behind slot s is gone: its entry dies */
+static void ix_drop(uint32_t s) {
+    if (s < CSDM_PN * 3u) { pk_ent *e = &pk[s / 3u]; ps.inval += e->valid; e->valid = 0; return; }
+    s -= CSDM_PN * 3u;
+    if (s < CSDM_MN * 3u) { mm_ent *e = &mm[s / 3u]; ms.inval += e->valid; e->valid = 0; return; }
+    s -= CSDM_MN * 3u;
+    cs.inval += cm[s].valid; cm[s].valid = 0;
 }
 /* Heap memory [lo, hi) was freed (or laid out again): entries whose table starts inside it die; scene map entries
- * whose tree header or returned node lies inside it die. The filter first; a scan rebuilds it from the entries left. */
+ * whose tree header or returned node lies inside it die. */
 extern uint32_t dc_hkachunk_live __attribute__((weak));   /* decoded animation blocks (src/platform/dc_hkachunk.c) */
 extern void dc_hkachunk_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
 void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
     if (&dc_hkachunk_live && dc_hkachunk_live) dc_hkachunk_freed(lo, hi);
-    if ((cm_state <= 0 && mm_state <= 0 && pk_state <= 0) || hi <= lo) return;
+    if (hi <= lo) return;
     cs.frees++;
-    if (((hi - 1u) >> CF_SH) - (lo >> CF_SH) < CF_SPAN && !cf_hit(lo, hi - 1u)) return;
-    cs.scans++;
-    mm_freed(lo, hi);
-    memset(cf, 0, sizeof cf); memset(cg, 0, sizeof cg);
-    if (pk_state > 0)
-        for (uint32_t i = 0; i < CSDM_PN; i++)
-            if (pk[i].valid) { cf_set(pk[i].tree); cf_set(pk[i].lb); cf_set(pk[i].ub); }
-    if (mm_state > 0)
-        for (uint32_t i = 0; i < CSDM_MN; i++) {
-            mm_ent *e = &mm[i];
-            if (!e->valid) continue;
-            cf_set(e->tree);
-            if (e->has & 1) cf_set(e->lb);
-            if (e->has & 2) cf_set(e->ub);
-        }
-    if (cm_state <= 0) return;
-    for (uint32_t i = 0; i < CSDM_N; i++) {
-        cm_ent *e = &cm[i];
-        if (!e->valid) continue;
-        if (e->base >= lo && e->base < hi) { e->valid = 0; cs.inval++; continue; }
-        cf_set(e->base);
+    uint32_t g = lo >> IX_SH;
+    const uint32_t e = (hi - 1u) >> IX_SH;
+    if (e - g >= IX_SPAN) {
+        for (uint32_t s = 0; s < IX_S; s++)
+            if (ix_at[s] && ix_at[s] - lo < hi - lo) { ix_off(s); ix_drop(s); }
+        return;
     }
+    for (; g <= e; g++)
+        for (uint16_t *p = &ix_head[g & (IX_N - 1u)]; *p;) {
+            const uint32_t s = *p - 1u;
+            if (ix_at[s] - lo < hi - lo) { *p = ix_next[s]; ix_at[s] = 0; ix_drop(s); }
+            else p = &ix_next[s];
+        }
 }
 void dc_csdmemo_report(void) {
     printf("csdmemo: %s; bsearch %lu calls, %lu by name: %lu hits, %lu misses, %lu not memoised, %lu dropped by frees; "
-           "%lu hits checked, %lu mismatches; frees %lu, %lu scanned\n", cm_state > 0 ? "on" : cm_state ? "off" : "idle",
+           "%lu hits checked, %lu mismatches; frees %lu\n", cm_state > 0 ? "on" : cm_state ? "off" : "idle",
            (unsigned long)cs.calls, (unsigned long)cs.str, (unsigned long)cs.hits, (unsigned long)cs.miss,
            (unsigned long)cs.skip, (unsigned long)cs.inval, (unsigned long)cs.chk, (unsigned long)cs.mism,
-           (unsigned long)cs.frees, (unsigned long)cs.scans);
+           (unsigned long)cs.frees);
     printf("csdmemo: scene map %s; %lu bounds: %lu hits, %lu misses, %lu walked as is, %lu dropped by frees, %lu flushes "
            "(insert / erase); %lu hits checked, %lu mismatches\n", mm_state > 0 ? "on" : mm_state ? "off" : "idle",
            (unsigned long)ms.calls, (unsigned long)ms.hits, (unsigned long)ms.miss, (unsigned long)ms.skip,
