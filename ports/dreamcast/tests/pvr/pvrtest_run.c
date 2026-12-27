@@ -14,6 +14,8 @@ static int brk;
 #include "dc_vu1.h"
 #include "dc_sd.h"
 #include "dc_strip.h"
+/* src/platform/dc_quad.c is not linked: the recorded packets hold no quads (one would end the run here) */
+__attribute__((weak)) void dc_quads_one(const uint32_t *w, uint32_t i, uint32_t *o) { (void)w; (void)i; (void)o; printf("PVRRUN: a quads packet\n"); abort(); }
 KOS_INIT_FLAGS(INIT_DEFAULT);
 const dc_vu1_prog_t dc_vu0_progs[1];
 const unsigned dc_vu0_nprogs = 0;
