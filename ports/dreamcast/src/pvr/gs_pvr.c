@@ -3853,7 +3853,7 @@ __attribute__((noinline)) void gs_pvr_tp_flush(void) {
         tp_set(q->list, q->serial, q->textured, q->avmin, q->mode);
         dc_strip_go(q);
         if (++q != e) { __builtin_prefetch(q->h); __builtin_prefetch(q->K); __builtin_prefetch((const char *)q->K + 32); }     /* (while this one's end is written) */
-        if (!dc_vu1_ta_sopen) continue;
+        if (!dc_vu1_ta_sopen) { if (q != e && vn) prim_reset(); continue; }      /* (vn: a batch with a culling of its own, closed by gs_pvr_vu_cull_end) */
         if (vu_plain(k)) { l = (uint32_t)cur.list; vu_take(k, l); lp = k->last; regs = 1; }
         else {
             dc_strip_regs();
