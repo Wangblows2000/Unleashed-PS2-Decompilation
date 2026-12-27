@@ -330,11 +330,19 @@ done:
 }
 /* VIF1 chain with TTE: the call / ret stack and the stop flag of the walk */
 typedef struct { uint32_t asr[2], asp, done; } dma_cs_t;
+#define GS_REC_CODE 0x08u          /* second VIFcode of a register record: dc_gspacket.c gp_rec */
+void gs_pvr_regs(uint32_t lo, uint32_t rec);
 /* One tag of a VIF1 TTE chain outside dma_chain1's fast case: its two VIFcodes (vif1_tag), its data and the next tag
  * address, as the generic walk takes the tag; cs->done where that walk stops (refe, ret on an empty stack, end; tadr
  * then stays at the tag). Out of line: the fast loop keeps a small frame. */
 static __attribute__((noinline)) uint32_t tag1_slow(const uint32_t *tag, uint32_t tadr, dma_cs_t *cs) {
     const uint32_t qwc = tag[0] & 0xFFFF, id = (tag[0] >> 28) & 7, addr = tag[1], next = tadr + 16;
+    if (tag[3] >> 24 == GS_REC_CODE && id == 3 && !qwc) {   /* a register record behind a first code that does something: that code, then the record */
+        const uint32_t t[4] = { tag[0], tag[1], tag[2], 0 };
+        vif1_tag(t);
+        gs_pvr_regs(addr, tag[3]);
+        return next;
+    }
     vif1_tag(tag);
     switch (id) {
     case 0: dma_data(1, addr, qwc); cs->done = 1; return tadr;                       /* refe */
@@ -435,6 +443,12 @@ next:
             if (id != 3 || qwc - 1 >= 255 || !dc_vu1_tag_unpack(c1, w, qwc)) goto other;
             DC_STAT(st.tags++; st.tag_id[3]++; st.vif[m0]++; st.vif[0x60]++; st.bytes[1] += qwc * 16; st.vif_bytes_unpack += qwc * 16);
             tadr = to;
+            NEXT();
+        }
+        if (m1 == GS_REC_CODE) {                                      /* a register record (dc_gspacket.c): always ref, QWC 0 */
+            DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++);
+            tadr = to;
+            gs_pvr_regs(tag[1], c1);
             NEXT();
         }
         if (__builtin_expect(m1 != 0, 0) && !vif1_count_only(m1)) goto other;
