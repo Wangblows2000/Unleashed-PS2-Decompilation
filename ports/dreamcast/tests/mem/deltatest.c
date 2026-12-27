@@ -452,7 +452,7 @@ int main(int argc, char **argv) {
         { uint32_t pa2 = reg[id].apt[2]; unsigned fi = pa2 ? fidx(pa2 | 0x80000000u) : 0;
           printf("INFO ad_stale: q %lu made %lu raced %lu refused %lu nofit %lu dbig %lu adq %u adh %u fref %x seen %u ago (fcold %u) hashmiss %lu\n", (unsigned long)ad.q,
                  (unsigned long)ad.made, (unsigned long)ad.raced, (unsigned long)ad.refused, (unsigned long)ad.nofit, (unsigned long)fs.dbig, adq[s2], adh[s2],
-                 pa2 ? fref[fi] : 0xFFu, pa2 ? (unsigned)(uint16_t)(now64() - fseen[fi]) : 0u, (unsigned)FCOLD64, (unsigned long)fs.hashmiss); }
+                 pa2 ? fref[fi] : 0xFFu, pa2 ? (unsigned)(uint16_t)(use64() - fseen[fi]) : 0u, (unsigned)FCOLD64, (unsigned long)fs.hashmiss); }
         CHECK("ad_stale", ad.made > m0 && ad.drops > d0a && !reg[id].apt[2], "made %lu -> %lu drops %lu -> %lu apt2 %lx",
               (unsigned long)m0, (unsigned long)ad.made, (unsigned long)d0a, (unsigned long)ad.drops, (unsigned long)reg[id].apt[2]);
         CHECK("contents_ad2", verify(2) && fs.rr_bad == 0, "rr_bad %lu", (unsigned long)fs.rr_bad);
@@ -650,7 +650,7 @@ int main(int argc, char **argv) {
             uint32_t pa_ = pfs.pf, wa_ = pfs.waste;
             thd_sleep(40);
             unsigned out = 0, res = 0;
-            for (unsigned q = 0; q < zn; q++) out += fown[q] != NOWN && (fref[q] & FR_PF) && (uint16_t)(now64() - fseen[q]) < PF_TTL64;
+            for (unsigned q = 0; q < zn; q++) out += fown[q] != NOWN && (fref[q] & FR_PF) && (uint16_t)(use64() - fseen[q]) < PF_TTL64;
             for (unsigned k = 0; k < 4; k++) res |= (reg[id].apt[fpg[k]] != 0) << k;
             printf("INFO prefetch cycle %u: hits %lu restores %lu | slept: prefetched %lu wasted %lu, untouched %u, A-D resident %x, free %lu, last %lx cur %lx left %u\n", cyc,
                    (unsigned long)(pfs.hit - h0), (unsigned long)(zs.restored - r0), (unsigned long)(pfs.pf - pa_), (unsigned long)(pfs.waste - wa_), out, res,
@@ -1072,7 +1072,7 @@ play:;
         c_slots = 0;
         unsigned i0 = fidx(reg[qid].apt[0]), sl = QSLOT(0);
         int d1 = fdrop(i0, 1), q1 = adq[sl], h1 = adh[sl] != 0;   /* too many changes: queued */
-        fref[i0] = FR_NZ; fseen[i0] = (uint16_t)(now64() - FCOLD64);
+        fref[i0] = FR_NZ; fseen[i0] = (uint16_t)(use64() - FCOLD64);
         tlb_flush_dyn();
         irq_restore(o);
         uint32_t rf1 = nrefill; md0 = ad.made;
@@ -1107,7 +1107,7 @@ play:;
         #define FRESH(n_) do { dc_vm_anon_release(VA11, NQ * PGB); for (uint32_t w_ = 0; w_ < 16384; w_++) wrw(VA11 + 4 * w_, ((uint32_t *)file)[w_]); \
             dc_vm_note_file(VA11, PGB, 7, 0, 0); for (uint32_t w_ = 5; w_ < (n_) * 1024u; w_ += 512) wrw(VA11 + 4 * w_, QF(0, w_)); sl = QSLOT(0); } while (0)
         #define FCHECK(n_) ({ int ok_ = 1; for (uint32_t w_ = 0; w_ < 16384 && ok_; w_++) ok_ = rdw(VA11 + 4 * w_) == (w_ < (n_) * 1024u ? QF(0, w_) : ((uint32_t *)file)[w_]); ok_; })
-        #define COLD0() do { i0 = fidx(reg[qid].apt[0]); fref[i0] = FR_NZ; fseen[i0] = (uint16_t)(now64() - FCOLD64); tlb_flush_dyn(); } while (0)
+        #define COLD0() do { i0 = fidx(reg[qid].apt[0]); fref[i0] = FR_NZ; fseen[i0] = (uint16_t)(use64() - FCOLD64); tlb_flush_dyn(); } while (0)
         c_held = 1; c_in = -2;
         FRESH(0u);
         o = irq_disable(); int g1 = fdrop(fidx(reg[qid].apt[0]), 1); tlb_flush_dyn(); irq_restore(o);
