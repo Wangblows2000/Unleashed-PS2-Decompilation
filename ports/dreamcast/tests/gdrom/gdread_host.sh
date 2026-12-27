@@ -16,6 +16,8 @@ MK='s/if (i < 8) break;/break;/'
 ctl "as KOS: asked twice, not found = good, no mark" "$NF;$Q2;$MK"
 ctl "no mark at the end" "$MK"
 ctl "DMA left on" 's/GD_REG(GD_DMA_EN) = 0;//'
+ctl "DMA enable not given back" 's/if (!(GD_REG(GD_DMA_ST) & 1u)) GD_REG(GD_DMA_EN) = en;//'
+ctl "nothing at a DMA end before the BIOS is ready" 's/else if (data && !gd_end) gd_end = 1;//'
 ctl "second query overwrites the answer" "$Q2"
 ctl "no BIOS reset" 's/syscall_gdrom_reset(); syscall_gdrom_init();//'
 ctl "bus not given back" 's/^    sem_signal(&_g1_ata_sem);$//'

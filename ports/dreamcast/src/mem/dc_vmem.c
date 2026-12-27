@@ -3564,8 +3564,16 @@ again:
         goto again;
     } else {
         if (dc_cold_file_missed) dc_cold_file_missed(sa, eo);
-        for (unsigned tr = 0; tr < 6; tr++) {            /* a page that is not what the first read brought is read again, and never used */
-            if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2)) && (hv = fhash(f)) == want) break;
+        /* A page that is not what the first read brought is read again. The same other bytes twice in a row: the disc is right and the page's
+         * record was wrong (a store before dc_vm_note_file): taken, and counted below. Else it is never used. */
+        uint32_t last = want;
+        for (unsigned tr = 0; tr < 6; tr++) {
+            if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2))) {
+                hv = fhash(f);
+                if (hv == want) break;
+                if (tr && hv == last) { dc_perf_gd[2]--; break; }   /* (its first read was counted as wrong) */
+                last = hv;
+            } else last = want;
             fs.rr_retry++; dc_perf_gd[2]++;
             dbglog(DBG_ERROR, "dc_vmem: re-read of page %08lx %s (file %08lx/%08lx+%lx), read %u\n", (unsigned long)(r->va + (pg << 16)), rc ? "failed" : "is wrong",
                    (unsigned long)sa, (unsigned long)sb, (unsigned long)eo, tr + 1);
