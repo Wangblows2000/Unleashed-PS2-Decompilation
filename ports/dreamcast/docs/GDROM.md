@@ -29,13 +29,16 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
 - `dc_disc.c`: a single reader thread `gdrom` (prio PRIO_DEFAULT-1) issues every drive command. Requests are
   `dc_disc_req` {lba, nsct, buf, done-callback}, queued FIFO; synchronous reads go to the front of the queue.
   - Transfer mode per request:
-    - G1 DMA straight into the buffer (`cdrom_read_sectors_ex(..., true)`) if it is 32-byte aligned and in
-      P1/P2. KOS invalidates the dcache range and sleeps on the DMA semaphore, so the CPU is free.
+    - G1 DMA straight into the buffer (`gd_read`, src/platform/dc_gdread.h) if it is 32-byte aligned and in
+      P1/P2. The reader sleeps until the DMA's end interrupt, so the CPU is free.
     - TLB-mapped PS2 addresses (P0, 32-byte aligned): `dc_dma_phys` (src/dma) gives the physical address and the
       contiguous length; the range is purged from the operand cache through its own virtual address, and the
       DMA goes to the uncached P2 alias, split at physical page breaks. Needs `src/dma/dc_dma.c` in the link (weak
       symbols); without it, or for unaligned buffers, the transfer uses the 32 KiB bounce buffer plus memcpy.
-  - Errors are retried 3 times, with `cdrom_reinit` on DISC_CHG/NO_DISC/TIMEOUT.
+  - Every read is judged by the BIOS's first answer (it gives it once, then "not found", which KOS takes for good) and by a mark in the
+    last 32 bytes. A failed, lost, short or endless read (15 s + 10 ms a sector) is aborted and repeated up to 8 times, with drive
+    restarts. One that stays bad stops the game with file and sector on the screen; a read-ahead only fails. `gd rt.. f..` in the hang
+    report and `G a/b/c` in the perf overlay count repeats, drive starts, wrong pages. Host test: `make th-gdread` (fake BIOS).
   - A 5-sector LRU cache serves partial head/tail sectors (`dc_disc_read_bytes`).
   - File table: `dc_disc_init` reads every directory once (one pass, breadth first as `make_gdi.py` lays them out) into a
     table path hash -> lba, size (345 files, ~4 KiB); `dc_disc_open` never reads the disc. The directories lie at the
@@ -250,7 +253,7 @@ Boot list + largest AFS entry (id 735, 2.0 MB -> 3.7 MB), 11 files, 6.6 MiB out,
    flycast has no cache model). A failure shows as 0xA5 bytes in the data or a FAIL line.
 5. KOS wakeup latency of the reader/worker threads (10 ms tick) under game load: ADXF stats "caller blocked".
 6. PSDATA.BIN load time raw vs DCZ1 (`psmem:` timestamps; expected ~3.2 s -> ~1.0 s at 1.2 MB/s).
-7. Disc-change / no-disc error path (retry + cdrom_reinit) by opening the lid during a load.
+7. Disc-change / no-disc error path (repeats + drive restart) by opening the lid during a load.
 
 ## In-game boot (EMULATOR, RAM32, lead GDI copy, game objects snapshot 2026-12-07 23:17)
 
