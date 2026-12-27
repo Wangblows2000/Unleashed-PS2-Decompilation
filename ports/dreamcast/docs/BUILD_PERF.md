@@ -628,3 +628,7 @@ On b8 it passes:
 - **More passes in the same plugin** (every native C file, and the game units on the list):
   - *Short constants.* GCC loads a constant outside -128..127 from a literal word beside the code: 4 bytes in all, and a data-cache line of its own. `two_step` builds 955 of them as `mov #k` + one of `add rN,rN / shll2 / shll8 / shll16 / extu.b / extu.w`, also 4 bytes, without T. It runs before `sched2`. `blkcheck.py` folds these pairs, so it can compare a build with them against one without.
 - **Order inside code pages:** `tools/prof/order_text.py --pages src/mem/cold_order.txt` keeps every function in its page and searches the order inside it. Run it after the page list is final.
+
+## Register names
+`-frename-registers` for the C files of `src/` (`RENREG` in the Makefile; the translated units have it in `M2C_FLAGS`). Issue and result waits of the traced C functions over c21b's traces, no console figure: m60 -4.6 % (-0.18 ms), k06.1 -3.8 % (-0.19), egb -5.0 % (-0.22), j18.1 -3.9 % (-0.17). 327 of 328 functions keep their flow graph (blocks.txt stays valid), code 0.2 % smaller. `-fschedule-insns -fsched-pressure` on top: k06.1 -4.9 % over the 214 functions that keep their graph, 27 others change it and lose their block layout; not used.
+An asm statement that reads XMTRX or FPSCR without naming it must be `volatile`: otherwise the scheduler may move it past the statement that sets them.
