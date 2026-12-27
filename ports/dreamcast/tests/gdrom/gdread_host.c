@@ -97,7 +97,7 @@ static int syscall_gdrom_send_command(cd_cmd_code_t c, void *p) {
     }
     if (c == CD_CMD_INIT) ninit++;
     C.id = next_id++; C.cmd = c; C.st = 1;
-    C.due = now_us + (C.mode == M_LATE ? 6500000 : 70000);
+    C.due = now_us + (C.mode == M_LATE ? 12000000 : 70000);
     return C.id;
 }
 static void syscall_gdrom_exec_server(void) { if (!irqs_off) BAD("BIOS call with interrupts on"); }
@@ -138,7 +138,7 @@ static int run(const char *nm, int mode, int count, int err, int want_rc, int mi
             if (want_rc && k + 1 == which) { if (rc != want_rc) BAD("%s: read %d: rc %d, want %d", nm, k + 1, rc, want_rc); break; }
             if (rc) BAD("%s: read %d: rc %d (%s)", nm, k + 1, rc, gd_name[-rc]);
             else if (!good(R[k].off, R[k].lba, R[k].n)) BAD("%s: read %d called good, data wrong", nm, k + 1);
-            if (now_us - t > 200000000) BAD("%s: read %d took %u s", nm, k + 1, (unsigned)((now_us - t) / 1000000));
+            if (now_us - t > 300000000) BAD("%s: read %d took %u s", nm, k + 1, (unsigned)((now_us - t) / 1000000));
         }
         if (notes < min_retry) BAD("%s: %d repeats counted, want %d", nm, notes, min_retry);
         const uint64_t t = now_us;                              /* a minute later: has a DMA given up on written after all? */
@@ -166,7 +166,7 @@ int main(void) {
     run("half, then failed", M_HALF, 1, 3, 0, 1);
     run("short, 'completed'", M_SHORT, 2, 0, 0, 2);
     run("answer lost", M_GONE, 1, 0, 0, 1);
-    run("late (6.5 s)", M_LATE, 1, 0, 0, 0);
+    run("late (12 s)", M_LATE, 3, 0, 0, 0); if (notes) BAD("a slow healthy read was given up");
     run("never ends", M_HANG, 1, 0, 0, 1);
     run("never ends, no abort", M_DEAD, 2, 0, 0, 2);
     run("disc changed", M_CHG, 1, 6, 0, 1);

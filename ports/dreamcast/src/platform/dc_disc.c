@@ -356,6 +356,9 @@ int dc_disc_diag2(char *b, int n) {
                     (unsigned long)gd_st.lba);
 }
 
+/* The drive holds the game up: a read (with its repeats) runs for more than 2 s. Bounded (dc_gdread.h), so no hang yet. */
+int dc_disc_slow(void) { const uint32_t t0 = g_cmd_t0; return t0 && (uint32_t)timer_us_gettime64() - t0 > 2000000u; }
+
 static mutex_t g_cm;
 static void start_reader(void) {
     static kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT - 1, .label = "gdrom" };

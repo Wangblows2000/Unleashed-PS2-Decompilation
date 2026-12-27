@@ -121,7 +121,8 @@ static int gd_reinit(void) {
 /* n sectors at FAD fad, once. dma: buf 32-byte aligned, P1 or P2 (P2: the caller purges its own cached view). */
 static int gd_read(uint32_t fad, uint32_t n, void *buf, int dma) {
     cd_read_params_t p = { .start_sec = fad, .num_sec = n, .buffer = buf, .is_test = 0 };
-    const uint32_t bytes = n * 2048u, ms = 8000u + n * 10u;
+    /* Far above any healthy read: a disc that stands must spin up first, and KOS allows the drive 10 s for its whole start (INIT). */
+    const uint32_t bytes = n * 2048u, ms = 15000u + n * 10u;
     if (!dma) return gd_cmd(CD_CMD_PIOREAD, &p, 0, ms);
     /* A mark in the last 32 bytes: still there after a "completed" read = the DMA did not fill the buffer. */
     static uint32_t salt;
