@@ -41,10 +41,10 @@ static void (*bg_mid)(unsigned v);
 static int dc_lz_aborted; static int (*dc_lz_yield)(void);
 static enum { COLD, HOT, READY, REFUSED } mode;
 static uint32_t picks, squeezed, fails;
-static jmp_buf out; static uint32_t wakes, clk = 5000;
+static jmp_buf out; static uint32_t wakes, clk = 5000, upd_n, upd_ms;   /* upd_ms: length of an update, 0 = none ever ends */
 static int irq_disable(void) { return 0; }
 static void irq_restore(int o) { (void)o; }
-static void thd_sleep(int ms) { clk += (uint32_t)ms; game.state = 0; if (!wakes--) longjmp(out, 1); }
+static void thd_sleep(int ms) { clk += (uint32_t)ms; if (upd_ms) upd_n = clk / upd_ms; game.state = 0; if (!wakes--) longjmp(out, 1); }
 static int thd_each(int (*cb)(kthread_t *, void *), void *d) { return cb(&me, d) || cb(&game, d); }
 static uint32_t frames_free(void) { return nafree; }
 static uint32_t anon_frame_raw(void) { return nafree ? afree[--nafree] : 0; }
@@ -95,7 +95,7 @@ static void run(uint32_t n) { wakes = n; if (!setjmp(out)) anon_evict(NULL); }
 static void start(int m, uint32_t ff) { memset(&bg, 0, sizeof bg); mode = m; nafree = ff; for (uint32_t k = 0; k < ff; k++) afree[k] = 0x300000u; picks = polls = 0; bg_wn = 0; bg_wff = 0; bg_wms = 0; for (unsigned i = 0; i < ZN; i++) fown[i] = i; }
 int main(void) {
     static const char *const nm[] = { "cold", "hot", "ready", "refused" };
-    me.prio = PRIO_MAX; game.prio = 10;
+    upd_ms = 1; me.prio = PRIO_MAX; game.prio = 10;
     start(COLD, 1); run(100);
     CHECK(nafree == BG_RESERVE && bg.ev == 2 && !bg.held, "cold: free %u, stored %u, waits %u", nafree, bg.ev, bg.held);
     for (int m = HOT; m <= REFUSED; m++) {
@@ -112,6 +112,12 @@ int main(void) {
         if (m == READY) CHECK(bg.ev >= 1 && nafree >= 2, "ready: the last free frame waits (stored %u, free %u)", bg.ev, nafree);
         else CHECK(p0 == BG_WASTE && picks == p0 + BG_WASTE, "%s: %u picks, %u after a frame went (want %u each)", nm[m], p0, picks - p0, BG_WASTE);
     }
+    upd_ms = 2000;                                        /* updates of 2 s: whatever is in use is used once in each */
+    for (int m = HOT; m <= REFUSED; m += REFUSED - HOT) {
+        start(m, 2); run(4000);                           /* 12 s, 6 updates */
+        CHECK(picks <= 8 * BG_WASTE && picks >= 5 * BG_WASTE && nafree == 2, "%s, updates of 2 s: %u picks in 6 updates (want %u each), free %u", nm[m], picks, BG_WASTE, nafree);
+    }
+    upd_ms = 1;
     start(HOT, 0); run(10);
     CHECK(squeezed > 0, "no frame at all: nothing stored");
     printf("bgevict_host: %u failures\n", fails);

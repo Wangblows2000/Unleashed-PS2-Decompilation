@@ -338,7 +338,8 @@ static uint16_t pth[DC_ZR_NENT], ptm[DC_ZR_NENT];
  * (its retained copy makes that free). At most PF_MAX untouched prefetched pages at a time. */
 #define PF_DEPTH 6u
 #define PF_MAX 4u
-#define PF_TTL64 4u                     /* 64 ms units: after ~0.27 s untouched a prefetch is stale (anon_evict may take it back) */
+#define PF_TTL64 6u                     /* units of use64(): after ~0.4 s, and in play not within one update (USE_UPD), an untouched prefetch is
+                                         * stale (anon_evict may take it back) */
 static uint32_t pf_last = 0xFFFFFFFFu, pf_cur = 0xFFFFFFFFu;   /* own of the last event; chain position to prefetch from */
 static unsigned pf_left;
 static struct { uint32_t pf, hit, waste; uint64_t ns; } pfs;
@@ -587,7 +588,13 @@ static uint16_t use64(void) {
     irq_restore(o);
     return u;
 }
-static void use_update(void) { int o = irq_disable(); use64(); us_left = USE_UPD; irq_restore(o); }
+static volatile uint32_t upd_n;
+static void use_update(void) { int o = irq_disable(); use64(); us_left = USE_UPD; upd_n++; irq_restore(o); }
+uint32_t dc_vm_updates(void) { return upd_n; }
+int dc_vm_quiet(uint32_t t, uint32_t u, uint32_t ms) {
+    const uint32_t d = now_ms() - t;
+    return d >= ms && (!play_raw() || upd_n - u >= DC_VM_QUIET_UPD || d >= 4u * ms);
+}
 static uint32_t anon_frame_raw(void) {                   /* one 64 KiB frame (P1), 0 when the pool is exhausted */
     uint32_t f;
     if (nafree) f = afree[--nafree];
@@ -1859,18 +1866,18 @@ static int bg_yield(void) {                     /* dc_lz_yield during anon_evict
 /* Compresses thrown away because of the page (touched meanwhile, or refused) since a frame came or went. One pick sweeps the clock until
  * it finds a victim, so with a pool in use all over it takes a page the game wants back at once, again and again (bench29b, night SNW:
  * 2-3 frames free and nobody asking for one). After BG_WASTE of them the evictor waits until the number of free frames changes, or
- * BG_WAIT_MS: by then other pages may be out of use. Another thread that wants the CPU (yield) says nothing about the page. */
+ * BG_WAIT_MS, in play also until the next update: by then other pages may be out of use. Another thread that wants the CPU (yield) says nothing about the page. */
 #define BG_WASTE 2u
 #define BG_WAIT_MS 300u
-static uint32_t bg_wn, bg_wff, bg_wms;
+static uint32_t bg_wn, bg_wff, bg_wms, bg_wu;
 static int bg_wait(uint32_t ff) {                /* IRQs off, ff frames free (not 0) */
     if (ff != bg_wff) { bg_wff = ff; bg_wn = 0; }
     if (bg_wn < BG_WASTE) return 0;
-    if (now_ms() - bg_wms >= BG_WAIT_MS) { bg_wn = 0; return 0; }
+    if (now_ms() - bg_wms >= BG_WAIT_MS && (upd_n != bg_wu || !play_raw())) { bg_wn = 0; return 0; }
     bg.held++;
     return 1;
 }
-static void bg_wasted(void) { if (++bg_wn == BG_WASTE) bg_wms = now_ms(); }
+static void bg_wasted(void) { if (++bg_wn == BG_WASTE) { bg_wms = now_ms(); bg_wu = upd_n; } }
 static void *anon_evict(void *a) {
     (void)a;
     for (;;) {
@@ -1958,8 +1965,8 @@ static void *anon_evict(void *a) {
     return NULL;
 }
 /* ---- raw tier slots: the texture backend thread (pvr_mem_* has no lock), see dc_vmem.h ---- */
-#define RT_CALM_MS 2000u                /* no new slots this long after texture pressure took some back */
-static uint32_t rt_rel_ms;
+#define RT_CALM_MS 2000u                /* no new slots this long (dc_vm_quiet) after texture pressure took some back */
+static uint32_t rt_rel_ms, rt_rel_u;
 static unsigned rt_demand(void) {                       /* resident refused pages the clock found unused, no file record
                                                          * (stage play: or stored to since the file read, + RT_SPARE ahead) */
     int play = play_raw();
@@ -1992,7 +1999,7 @@ static void *rt_take(unsigned s) {                      /* slot s (empty) leaves
 }
 unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     use_update();
-    if (!fown || !zn || (rt_rel_ms && (uint32_t)(now_ms() - rt_rel_ms) < RT_CALM_MS)) return 0;
+    if (!fown || !zn || (rt_rel_ms && !dc_vm_quiet(rt_rel_ms, rt_rel_u, RT_CALM_MS))) return 0;
     unsigned want = rt_demand(), empty = 0, n = 0;
     for (unsigned q = 0; q < RT_MAX; q++) empty += rta[q] && rto[q] == NOWN;
     if (rtb.on) {                                        /* backoff after a failed malloc */
@@ -2034,7 +2041,7 @@ uint32_t dc_vm_vraw_release(uint32_t bytes) {
                 if (!pa) { rts.migfail++; irq_restore(o); return got; }
             }
             void *p = rt_take(s);
-            rt_rel_ms = now_ms() | 1u;
+            rt_rel_ms = now_ms() | 1u; rt_rel_u = upd_n;
             irq_restore(o);
             pvr_mem_free(p);
             got += DC_VM_FRAME;
