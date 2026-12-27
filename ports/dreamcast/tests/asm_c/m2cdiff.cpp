@@ -22,6 +22,7 @@
 #include <sys/mman.h>
 #include <sys/time.h>
 #include <vector>
+#include <map>
 #include <string>
 #include <algorithm>
 typedef int32_t s32; typedef uint8_t u8;
@@ -100,10 +101,14 @@ extern "C" u64 h_call(u32 id, char rt, const u32 *i, int ni, const f32 *f, int n
 // M2CDIFF_GIVEN=<argmask may-def file, last column `g<mask>`> (with S1): for a translation that drops what no caller holds.
 // Registers outside the tested function's mask enter as leftovers; an argument that is still a leftover (S1_CLOBBER) in the
 // reference records as unspecified there, and so does whatever the patched variant passes in that place. An argument
-// the patched variant drops while the reference has a defined value still differs.
+// the patched variant drops while the reference has a defined value is listed (DROPPED function: callee id/place in its stub) and
+// taken over from the reference, so that the rest of the run is still compared: harmless only if the callee does not read it.
 static bool leftover = false; static const std::vector<u32> *reft = 0;
-static u32 unspec(u32 b) {
+static bool b_unspecified(u32 b) { return b == 0xC3C3C3C3u || b == 0xB89D4952u; }
+static std::map<std::pair<u32, int>, long> dropped;   // of the function under test
+static u32 unspec(u32 b, u32 id, int k) {
     if (!leftover) return b;
+    if (reft && b_unspecified(b) && (size_t)ntr < reft->size() && (*reft)[ntr] != 0xC3C3C3C3u) { dropped[{id, k}]++; return (*reft)[ntr]; }
     if ((b & 0xFF000008u) == 0x5A000000u || (b & 0xFF800008u) == 0xBA800000u) return 0xC3C3C3C3u;
     if (b == 0xB89D4952u) return 0xC3C3C3C3u;   // XGFV, -7.5e-5f
     return reft && (size_t)ntr < reft->size() && (*reft)[ntr] == 0xC3C3C3C3u ? 0xC3C3C3C3u : b;
@@ -112,8 +117,8 @@ extern "C" u64 h_call_v(u32 id, char rt, const u32 *i, int ni, const f32 *f, int
     if (++ncalls > MAXCALLS) siglongjmp(jb, O_CALLS);
     u64 h = mix(seed ^ id);
     trw(id); trw((u32)ni | (u32)nf << 8 | (u32)(u8)rt << 16);
-    for (int k = 0; k < ni; k++) { u32 b = unspec(i[k]); trw(b); h = mix(h ^ b); }
-    for (int k = 0; k < nf; k++) { u32 b; memcpy(&b, &f[k], 4); b = unspec(b); trw(b); h = mix(h ^ b); }
+    for (int k = 0; k < ni; k++) { u32 b = unspec(i[k], id, k); trw(b); h = mix(h ^ b); }
+    for (int k = 0; k < nf; k++) { u32 b; memcpy(&b, &f[k], 4); b = unspec(b, id, ni + k); trw(b); h = mix(h ^ b); }
     trw(ap ? dc_mips_argsp : 0xA59A59A5u); h = mix(h ^ (u64)ncalls);
     return last_call_ret = (u64)word(h) | ((u64)(u32)(mix(h) >> 32) << 32);
 }
@@ -360,7 +365,8 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
-    long cnt[O_N] = {0}; long bad = 0, runs = 0, deadld = 0; int deadshown = 0; int fns = 0, fns_cmp = 0, shown = 0;
+    long cnt[O_N] = {0}; long bad = 0, runs = 0, deadld = 0; int deadshown = 0; int fns = 0, fns_cmp = 0, shown = 0, drops = 0;
+    std::string untested;   // no seed ran to the end in both variants: nothing was compared
     Snap A, B; char why[256];
     for (int fi = 0; fi < h_nfns; fi++) {
         const HFn &F = h_fns[fi];
@@ -369,7 +375,7 @@ int main(int argc, char **argv) {
         if (const char *fn = strchr(F.name, ':')) for (auto &e : imask) if (e.first == fn + 1) ind_mask = e.second;
         u32 giv = 0xFFFFu; if (const char *fn = strchr(F.name, ':')) for (auto &e : gmask) if (e.first == fn + 1) giv = e.second;
         for (u32 m : {0x00FFu, 0xFF00u}) { const u32 gap = ~giv & m; giv &= ~(m & -(gap & -gap)); }   // arguments fill a0.. / f12.. in order: a gap ends them
-        fns++; int fok = 0;
+        fns++; int fok = 0; long fbad = 0; dropped.clear();
         for (int s = 0; s < seeds; s++) {
             seed = mix(((u64)fi << 24) ^ (u64)s ^ 0xD1FFull);
             u32 ia[16]; f32 fa[16]; u64 h = mix(seed ^ 0xA5A5ull);
@@ -389,16 +395,19 @@ int main(int argc, char **argv) {
                 deadld++; if (deadshown++ < 8) printf("m2cdiff: note %s seed %d: reference-only null-page read fault at %lx\n", F.name, s, (unsigned long)A.fault);
             } else if (!same(A, B, why, sizeof why)) {
                 bad++;
-                if (shown++ < 40) printf("m2cdiff: MISMATCH %s seed %d: %s\n", F.name, s, why);
+                if (!fbad++) printf("m2cdiff: MISMATCH %s seed %d: %s\n", F.name, s, why);   // the first of a function
             } else { cnt[A.out]++; if (A.out == O_OK || A.out == O_CALLS) fok++; }
         }
-        fns_cmp += fok > 0;
+        fns_cmp += fok > 0; if (fbad) shown++;
+        if (!dropped.empty()) { drops++; printf("m2cdiff: DROPPED %s:", F.name); for (auto &d : dropped) printf(" %08X/%d", d.first.first, d.first.second); printf("\n"); }
+        if (!fok) untested += std::string(" ") + (strchr(F.name, ':') ? strchr(F.name, ':') + 1 : F.name);
     }
-    printf("m2cdiff: %d functions x %d seeds = %ld runs per variant; %ld mismatches\n", fns, seeds, runs, bad);
+    printf("m2cdiff: %d functions x %d seeds = %ld runs per variant; %ld mismatches in %d functions; %d functions with dropped arguments\n", fns, seeds, runs, bad, shown, drops);
     printf("m2cdiff: compared byte-exact: %ld (ok %ld, call-cap %ld) in %d functions; inconclusive with equal outcome:"
            " page-cap %ld, time-cap %ld, fault %ld, sigfpe %ld\n", cnt[O_OK] + cnt[O_CALLS], cnt[O_OK], cnt[O_CALLS], fns_cmp,
            cnt[O_PAGES], cnt[O_TIME], cnt[O_FAULT], cnt[O_FPE]);
+    if (!untested.empty()) printf("m2cdiff: NOT TESTED (every run inconclusive or differing):%s\n", untested.c_str());
     if (deadld) printf("m2cdiff: reference-only null-page read faults (loads made dead by the patch): %ld runs\n", deadld);
-    printf("m2cdiff: %s\n", bad ? "FAIL" : "PASS");
-    return bad ? 1 : 0;
+    printf("m2cdiff: %s\n", bad ? "FAIL" : drops ? "PASS if no callee reads its dropped arguments" : "PASS");
+    return bad ? 1 : drops ? 3 : 0;
 }
