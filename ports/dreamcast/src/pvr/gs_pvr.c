@@ -169,7 +169,7 @@ static struct {
              promoted, zfit, fastv,
              fog_t, fog_v /* runs opened with the table's fog, with the vertices' */, flush_scn, flush_pool, flush_done /* pool full, no scene open: nothing cut */, flush_opb /* of flush_pool: the scene's object pointers (opb_ok) */, flush_split, dispfb_w, dispfb_chg, dispfb_tick, flip_empty, frame_scenes, l2l,   /* mid-frame flushes */
              pt_op, pt_keep, pt_lock, t4baked,   /* alpha tests that cannot fail -> OP (states), PT kept, PT forced by a vertex */
-             spills, strm_scenes, strm_kib, present, late, late_pt /* of them punch-through with holes */, shut /* strm_shut */, raise, clip_n /* strips before a clip change (clip_to) */, passes /* streamed scenes gone on with new lists (pass_next) */, uv16 /* headers (uv16) */, flush_vb,   /* list streaming (list_spill); opaque states drawn after their list's end (late_tr), punch-through ones behind those (strm_order); of flush_pool: the scene's vertex buffer full */
+             spills, strm_scenes, strm_kib, present, late, again /* headers not sent again (state_again) */, late_pt /* of them punch-through with holes */, shut /* strm_shut */, raise, clip_n /* strips before a clip change (clip_to) */, passes /* streamed scenes gone on with new lists (pass_next) */, uv16 /* headers (uv16) */, flush_vb,   /* list streaming (list_spill); opaque states drawn after their list's end (late_tr), punch-through ones behind those (strm_order); of flush_pool: the scene's vertex buffer full */
              zq_wait, zq_force,   /* deferred-free queue full: waited for the PVR / freed the oldest early */
              flush_vram,          /* VRAM short, deferred frees of this frame: everything rendered mid-frame (vram_drain) */
              fskip,               /* skipped game frames (skip_flip: nothing rendered, presented or aged) */
@@ -2191,7 +2191,7 @@ static void masks_put(scn_t *s, const uint32_t *e, uint32_t n) {
 }
 static void batch_flush(int pool);
 static void pool_short(uint32_t need, int all);
-static void late_tr(void), late_end(void), strm_flush(void);
+static void late_tr(void), late_end(void), late_off(void), strm_flush(void);
 static int late_ok(void), rs_late;
 static __attribute__((noinline)) void strm_order(void);
 /* rs_n: depth steps in the streamed scene (strm_order); rs_z: what they make of the current state's depths: every writer of vertices multiplies by it */
@@ -2410,6 +2410,9 @@ static void zfit_batch(float qlo, float zlo, float qhi, float zhi) {
 typedef struct kst { uint32_t k, te, al, ah, h0, h1, h2, l; uint32_t s[KST_S]; } kst_t;
 _Static_assert(offsetof(__typeof__(cur), pt_need) - offsetof(__typeof__(cur), stq) == 4 * (KST_S - 1), "kst_t.s");
 #define KT_LG 4
+/* The last state of each list: its serial, entry and header.  A build that ends in the same again (a material's two layers, one list each; a texture sent anew) takes
+ * the serial back where that header is still the list's last one (lserial): it is not sent again.  Not once a list of the scene has ended: the state's depth step is found at its header (strm_order).  e: NULL: none; the clip and the constants change by state_full only. */
+static struct { const kst_t *e; uint32_t serial, h[4], rsv[2]; } lh[3] __attribute__((aligned(32)));
 static kst_t kt[1u << KT_LG] __attribute__((aligned(32)));
 /* ---------------- graphics policy (dc_gfx_policy.h): shadow / post-processing render targets ----------------
  * Offscreen (non screen-class) targets get a class at their first draw that is not a clear (untextured sprite):
@@ -2699,6 +2702,7 @@ static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *c
     fk_build();
     if (e) {
         const uint32_t *const h = (const uint32_t *)&cur.hdr;
+        lh[0].e = lh[1].e = lh[2].e = NULL;
         e->k = K[0]; e->te = K[1]; e->al = K[2]; e->ah = K[3]; e->h0 = h[0]; e->h1 = h[1]; e->h2 = h[2] & ~63u;
         e->l = (uint32_t)cur.list | (uint32_t)((cur.pt_need | (uint32_t)cur.use_fix | (uint32_t)cur.force_a | (uint32_t)cur.decal) != 0) << 8;
         memcpy(e->s, &cur.stq, sizeof e->s);
@@ -2747,6 +2751,11 @@ static __attribute__((noinline)) void state_first(void) {
     fk_z();
 }
 static __attribute__((noinline)) void fk_alut(void);
+static inline __attribute__((always_inline)) void state_again(const kst_t *const e) {   /* the state is that of the last header in its list */
+    const __typeof__(lh[0]) *const L = &lh[cur.list];
+    const uint32_t *const h = (const uint32_t *)&cur.hdr;
+    if (L->e == e && !((L->serial ^ lserial[cur.list]) << 1) /* (TAB_SER: whoever opens asks) */ && !(strm_done | rs_n) && !((L->h[2] ^ h[2]) | (L->h[3] ^ h[3]) | (L->h[0] ^ h[0]) | (L->h[1] ^ h[1]))) { cur.serial = L->serial; DC_STAT(S.again++); }
+}
 /* The state of an uploaded texture V (kb: its view_t.kb) on a screen target, no alpha lock: from kt, or made.
  * CT16 texels / CLUTs: level of the converted alpha (bit 15 -> 255, else 0; TEXA is not applied by this
  * backend), i.e. what the PVR draws and PT-tests: the promotion keeps the PT output exactly. */
@@ -2779,6 +2788,7 @@ static __attribute__((noinline)) void state_key(const view_t *const V, const uin
         if (__builtin_expect(e->l >> 8 & 1, 0)) fk_alut();
     }
     state_words(e, V);
+    state_again(e);
 }
 /* another material on the same target (D_LOOK): the same context, textured; neither test NEVER; colour is written (else ZTE decides whether anything is) */
 static __attribute__((noinline)) int look_ok(const int c) {
@@ -2793,6 +2803,7 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
     const uint64_t fr = gs.c[c].frame, zb = gs.c[c].zbuf, t0 = gs.c[c].tex0;
     const uint32_t te = (uint32_t)gs.c[c].test;
     geo.chg |= ch & D_GEO;
+    lh[0].e = lh[1].e = lh[2].e = NULL;
     cur.ok = 1; cur.late = 0;
     unsigned atst = (te >> 1) & 7, ate = te & 1, ztst = (te >> 17) & 3, zte = (te >> 16) & 1;
     if (ate && atst == 0) {                      /* alpha test NEVER: with AFAIL KEEP nothing is written; the others still write colour or depth */
@@ -2831,12 +2842,18 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
     state_make(T, V, gk, si, kb & 3, NULL, NULL);
 }
 /* Every second build has another texture and nothing else (dirty): the state cur holds, entry kl, stays if the new one's alpha, its TFX and TCC and the order bits
- * are the same.  kl stands for a drawn state of an uploaded texture on a screen target, not locked, not in another list (late_tr).
+ * are the same.  kl stands for a drawn state of an uploaded texture on a screen target, not locked (one that late_tr moved to another list comes back first: late_off).
  * Another material (D_LOOK) on the same target goes to the table at once: of state_full's tests only those on these registers are left (look_ok). */
 static void build_state(void) {
     const uint32_t ch = dirty;
     const kst_t *const e = gs_pvr_hot.kl;
+    if (e && !cur.late) {                                   /* (serial 0 is no state's: gs_pvr_vu_run_open's culling) */
+        __typeof__(lh[0]) *const L = &lh[cur.list];
+        const uint32_t *const h = (const uint32_t *)&cur.hdr, h0 = h[0], h1 = h[1], h2 = h[2], h3 = h[3];
+        L->e = e; L->serial = cur.serial; L->h[0] = h0; L->h[1] = h1; L->h[2] = h2; L->h[3] = h3;
+    }
     dirty = 0; cur.serial = ++serial_ctr;
+    if (__builtin_expect(cur.late, 0)) late_off();
     if (__builtin_expect(!e, 0) || __builtin_expect((ch & ~(D_TEX | D_LOOK)) | gs_pvr_hot.odd, 0)) goto full;
     const int c = cur.ctx;
     const uint64_t t0 = gs.c[c].tex0;
@@ -2850,6 +2867,7 @@ static void build_state(void) {
     const uint32_t k = e->k;
     if (__builtin_expect((k ^ (kb | ((uint32_t)(t0 >> 32) & 0x1C) << 11)) & (0xF | 0x1Cu << 11), 0) || (__builtin_expect(k & 1u << 4, 0) && (k ^ ord_bits()) & 0x70)) { state_key(V, kb); return; }
     state_words(e, V);
+    state_again(e);
     return;
 full:
     state_full(ch);
@@ -3080,7 +3098,19 @@ static void vertex_kick(uint32_t X, uint32_t Y, uint32_t Z, uint32_t F, int draw
 /* Draw-state register write. Rewriting a register with its current value (games re-send PRIM/TEX0/ALPHA per strip)
  * does not rebuild the state: the TA header already in the list stays valid. Anything that changes what build_state()
  * would see without a register change (uploads, flips, texture binds, scene switches) sets dirty / resets lserial. */
-#define SETR(R, V) do { uint64_t v_ = (V); if ((uint64_t)(R) != v_) { (R) = v_; dirty |= 2u << (&(R) - (uint64_t *)&gs); pt_lock = 0; } } while (0)
+#define SETR(R, V) do { const uint64_t v_ = (V); if ((uint64_t)(R) != v_) gw_set(&(R), v_); } while (0)
+/* A new value for a draw-state word of gs.  Back to the value of the last build before anything was drawn (the game sets TEST, ZBUF and PRMODECONT to their defaults
+ * behind a mesh, and for the next one as before): its bit goes again, and with no other the state, its header and an open strip stay as they are.
+ * gw_was: a word's value at the last build, kept with its bit */
+static uint64_t gw_was[32];
+static __attribute__((noinline)) void gw_set(uint64_t *const w, const uint64_t v) {
+    const uint32_t i = (uint32_t)(w - (uint64_t *)&gs), b = 2u << i;
+    uint32_t d = dirty;
+    if (!(d & b)) { gw_was[i] = *w; d |= b; } else if (gw_was[i] == v) d &= ~b;
+    *w = v;
+    if (__builtin_expect(pt_lock, 0)) { pt_lock = 0; d |= D_ALL; }     /* (the state is built again without it, whatever comes) */
+    dirty = d;
+}
 static void gs_trxdir(uint64_t v) {   /* TRXDIR write */
     rl_sync();
     gs.trxdir = v;
@@ -3090,10 +3120,7 @@ static void gs_trxdir(uint64_t v) {   /* TRXDIR write */
 static __attribute__((noinline)) void gs_prim(uint32_t v) {
     v &= 0x7FF;
     prim_reset();
-    const uint32_t x = (uint32_t)gs.prim ^ v;
-    if (!x) return;                     /* same PRIM again: restart only, keep state / header */
-    gs.prim = v;
-    dirty |= D_BIT(prim); pt_lock = 0;  /* SETR */
+    SETR(gs.prim, v);                   /* same PRIM again: restart only, keep state / header */
 }
 static void gs_write(unsigned reg, uint64_t v) {   /* from gs_write_ad only: the registers that are one word of gs are stored there (gw_reg) */
     int c;
@@ -3122,7 +3149,7 @@ static void gs_write(unsigned reg, uint64_t v) {   /* from gs_write_ad only: the
 }
 /* A+D writes straight into the register block: the registers whose gs_write case is one 64-bit store of the value.
  * gw_reg[r]: 1 + index of the 64-bit gs word of r, for a draw-state register (SETR: a new value sets dirty and clears
- * pt_lock, the same value changes nothing); the same | GW_PLAIN for a register gs_write only stores (TEXA: no
+ * pt_lock, gw_set; the same value changes nothing); the same | GW_PLAIN for a register gs_write only stores (TEXA: no
  * dirty); GW_NOP: no case in gs_write; | GW_CALL: gs_write, but the value it has already changes nothing (PRMODE*, FOGCOL: sent again with every
  * material); 0: gs_write (PRIM, vertex registers, TEX2, the transfer registers,
  * HWREG: masks, kicks, transfers). */
@@ -3151,8 +3178,7 @@ static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* = gs_write(reg, 
     uint64_t *const w = &((uint64_t *)&gs)[(g & (GW_CALL - 1)) - 1];
     if (*w == v) return;
     if (__builtin_expect(g & GW_CALL, 0)) { gs_write(reg, v); return; }
-    *w = v;
-    if (!(g & GW_PLAIN)) { dirty |= 1u << g; pt_lock = 0; }   /* SETR */
+    if (g & GW_PLAIN) *w = v; else gw_set(w, v);
 }
 
 /* ---------------- GIF parser ---------------- */
@@ -5292,19 +5318,23 @@ static int late_ok(void) { return !(strm_done >> TA_TR & 1) && (cur.list == TA_O
 static void late_tr(void) {
     if (!(strm_done >> cur.list & 1) || tg[cur.tgt].open != strm || !late_ok()) return;
     uint32_t *const h = (uint32_t *)&cur.hdr;
-    cur.late = (h[0] >> 24 & 7) + 1; cur.late_l = cur.list; gs_pvr_hot.kl = NULL;
+    cur.late = (h[0] >> 24 & 7) + 1; cur.late_l = cur.list;
     h[0] = (h[0] & ~(7u << 24)) | (uint32_t)PVR_LIST_TR_POLY << 24;
     if (cur.pt_need) fk.alut = c8lut, fk_alut();            /* (cur.list: not yet the translucent one, for late_end) */
     cur.list = TA_TR; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
     DC_STAT(S.late++; S.late_pt += cur.pt_need != 0);
 }
+/* cur back in its own list (late_tr: list type, list, alpha table), as kl has it.  The next state may be the same but for its texture: without this each one behind a list's end was made anew */
+static __attribute__((noinline)) void late_off(void) {
+    uint32_t *const h = (uint32_t *)&cur.hdr;
+    h[0] = (h[0] & ~(7u << 24)) | (cur.late - 1u) << 24;
+    cur.list = cur.late_l; cur.late = 0;
+    if (cur.pt_need) fk_alut();
+}
 /* The batch is submitted (batch_reset): in the next scene the state, if it goes on, belongs in its own list again. */
 static void late_end(void) {
     if (!cur.late) return;
-    uint32_t *const h = (uint32_t *)&cur.hdr;
-    h[0] = (h[0] & ~(7u << 24)) | (cur.late - 1u) << 24;
-    cur.list = cur.late_l; cur.late = 0; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
-    if (cur.pt_need) fk_alut();
+    late_off(); cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
 }
 /* Room while the streamed list alone gives none: end it, stream another. The translucent list, which takes the opaque draws
  * still to come: only punch-through entries have to wait in the pool from then on. Where those already hold more than half of

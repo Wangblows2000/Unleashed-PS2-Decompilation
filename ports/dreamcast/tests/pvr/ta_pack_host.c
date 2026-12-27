@@ -27,12 +27,12 @@ uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS], ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS], ta_used, ta_peak, ta_nfree, ta_ovf;
 uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2]; int32_t ta_farz[TA_NLISTS];
 ta_frame_stats_t ta_last, ta_cur;
-uint32_t ta_strm_open, ta_strm_est, ta_strm_ref, ta_end_clip[TA_NLISTS];
+uint32_t ta_strm_open, ta_strm_est, ta_strm_ref, ta_end_clip[TA_NLISTS];  float ta_fogl[2];
 #include "pool.inc"
 /* ---- the parts of gs_pvr.c around the streaming code */
 #define SCN_MAX 4
 #define SEG_MAX 96
-typedef struct { int tgt, dst, order, sent, drop, to_fb, tr_seen, pt_seen; uint32_t cr[TA_NLISTS]; uint8_t cm[TA_NLISTS]; } scn_t;
+typedef struct { int tgt, dst, order, sent, drop, to_fb, tr_seen, pt_seen; uint32_t cr[TA_NLISTS]; uint8_t cm[TA_NLISTS]; float fl[2]; } scn_t;
 typedef struct { int open, pw, ph; } tgt_t;
 static scn_t scn[SCN_MAX]; static tgt_t tg[1]; static int nscn;
 static ta_seg_t segs[SEG_MAX]; static int seg_scn[SEG_MAX], nseg, cur_seg = -1;
@@ -62,6 +62,8 @@ static pvr_ptr_t *tgt_bufp(tgt_t *T, int b) { (void)T; (void)b; return &bufp; }
 static uint32_t tgt_pitch(const tgt_t *T) { return (uint32_t)T->pw; }
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }
 void ta_scene(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p, ta_seg_t *g, int n) { (void)t; (void)w; (void)h; (void)p; (void)g; (void)n; abort(); }
+/* a list's words by counting its pointers, not by ta_opb_words' reciprocals */
+static uint32_t opb_tile_words(uint32_t q, uint32_t B) { const uint32_t n = (q + 3) / 4; return n < B ? 0 : (n - 1) / (B - 1) * B; }
 uint32_t ta_opb_sent(void);
 static void batch_flush(int why);
 static int seg_ensure(int ti, int clear);

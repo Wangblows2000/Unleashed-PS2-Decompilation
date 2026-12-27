@@ -19,7 +19,7 @@ SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics tra
 SRCS   += $(wildcard src/aica/*.c)   # AICA audio (docs/AICA.md)
 SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI Sofdec replacement (docs/MOVIE.md; sdk_map.txt MWSFD block)
 # BENCH=1 (dev only): on-console autoplay benchmark over act 1 of every area (src/platform/dc_bench.c, docs/HW_DIAG.md).
-# BENCH_STAGES=0x06,0x12: subset (stage ids).
+# BENCH_STAGES=0x06,0x12: subset (stage ids); BENCH_STAGES=boss: the nine bosses.
 BENCH  ?= 0
 # PROF=1 (dev only): SH-4 sampling profiler, src/prof/dc_prof.c (TMU1 interrupt, started by a constructor; prints a
 #   PROF window to serial every PROF_PERIOD ms, or every PROF_FRAMES rendered frames when set; host side
@@ -230,7 +230,7 @@ GAME_WRAPS += func_0051D590 func_0051D470 func_00518EE0 func_00517A20 func_00517
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
 GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0 func_000F60E0
 # effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, model draw 0x101120, particle update 0x1054A0
-GAME_WRAPS += func_00101890 func_00101120 func_001054A0
+GAME_WRAPS += func_00101890 func_00101120 func_001054A0 func_00101E20
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
@@ -350,7 +350,7 @@ GAME_WRAPS += func_005F3840 func_005CABB0
 GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
 # scale, sphere and box against the view volume, per-node cull word; seven leaves inlined
-GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0
+GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0 func_0041C2F0 func_0041D8B0
 # course / scenery model draw: displayer to object draw, empty passes left at once (src/platform/dc_chipdraw.c, host test th-chipdraw)
 GAME_WRAPS += func_00113570 func_00113790 func_00113A20 func_000D9580
 # model file bind: resident copy of the object's sphere, for the tests of both files above (src/platform/dc_nnsphere.c)
@@ -508,6 +508,7 @@ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list buil
 	$(call PLACECHECK,build/hole.txt) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(call PLACECHECK,-); } || { rm -f $@; false; }   # the listed functions and objects lie at their cache indexes; the padding of .bss is used; _end below END_LIMIT
 	cp -f $@ build/prelit.elf   # for make litcheck: one file, overwritten by every link
 	python3 tools/litpack.py $@ src/mem/lit_reads.xz build/litopt || { rm -f $@; false; }   # the pool words a run reads side by side, near calls without a literal
+	-python3 tools/prof/blkmiss.py $@   # names the hot functions without the block layout of src/mem/blocks.txt; ends no build
 	python3 tools/cold_head_check.py $@ || { rm -f $@; false; }   # play..load tiers inside the pinned VRAM head (dc_cold.c L2_HEAD)
 	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \
 	  [ ! -s build/wraps.miss ] || { echo "GAME_WRAPS nothing calls (vtable-only functions are named func_XXXXXXXX in fnptr.c):" `cat build/wraps.miss`; rm -f $@; false; }
@@ -657,7 +658,7 @@ th-motion:
 	sh tests/asm_c/test_motion.sh
 test-host: th-motion
 # particle draw preparation and update (src/platform/dc_particle.c) == the translated originals
-th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh
+th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh && sh tests/asm_c/test_fxlate.sh
 test-host: th-particle
 # its quad packet drawn without the VU1 kernels (src/platform/dc_quad.c) == the kernels' TA entries; needs the host objects of tests/vu1/Makefile
 th-quad: ; if ls build-vu1/obj/vu1_gen_*.o >/dev/null 2>&1; then sh tests/vu1/quad_eq.sh; else echo "quad_eq: SKIP (no build-vu1/obj)"; fi
@@ -666,6 +667,9 @@ test-host: th-quad
 th-nncull:
 	sh tests/asm_c/test_nncull.sh
 test-host: th-nncull
+# rings: their draws in the same file == the translated originals
+th-rings: ; sh tests/asm_c/test_rings.sh
+test-host: th-rings
 # chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
 th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
 test-host: th-chipdraw

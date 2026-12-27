@@ -1452,3 +1452,19 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Checked on the host: for all 4,783 entries of the c20 disc the listed size equals the header's (the real first sectors behind a rebuilt table). tests/gdrom/adxf_async_host.sh runs the Dreamcast half on threads:
   stored entries, unlisted sizes, an archive without the list, pieces, Close and Stop at any point, a first read that fails (game and music), eight files at once; six controls.
 - The time until the data is there does not change: only the game's thread goes on meanwhile. .text +946 B.
+## hw-fxlazy (2026-12-27): effects are set up and stepped only when drawn. NOT run in the game yet, ms NOT measured
+- Adabat night (0x4E) against Shamar night (0x48) at 9 s, statistics build c21c, calls an update: effects updated 23.6 / 6.8, effects drawn 6.4 / 2.5, emissions set up 5.0 / 0.5. The update costs 1.52 / 0.18 ms (0x1054A0 with all it calls; 2.25 ms at 4 s), of it 0.82 ms set-up at about 0.16 ms an emission.
+- Not drawn: effects outside the view (0x243870), and the ones the graphics policy leaves out (1 in 3 drawn above four effects), which it did only after the whole update.
+- Now the update keeps ages, numbers, lifetimes and the random generator; the draw (0x101E20) does the rest of the set-up and the steps a node is behind. A node that dies unseen costs neither. Effects that end their emission (0x1054A0 frees the emitters) are set up at that moment.
+- Estimate for 0x4E: -0.9 ms at 9 s, -1.3 at 4 s (share of undrawn effects 73 % / 79 %, taken as the share of the nodes too). An effect that comes into view pays its nodes' steps in one picture, at most their lifetime (15 to 75 steps in the RAM image). Same work as before for an effect drawn in every picture.
+
+## hw-rings (2026-12-27): rings too small to see are left out before their set-up. NOT run in the game yet, ms NOT measured
+- Stage 0x07, standing still in the last area against the start (traces k07.1 / s07, statistics build c21b, 3 updates each): 61 / 12 rings an update in the list; at the end 47 of the 61 left it for their size (1.5 pixels, 0x5339B0) after they had been tested, multiplied and set up (0x518E40). Rings cost 123,000 / 48,000 instructions an update, 46,000 / 34,000 of them the drawing itself; about 1,300 a ring before it.
+- Now 0x41D8B0 (a ring's draw) and 0x41C2F0 (the list's draw) are natives in dc_nncull.c: the product with the view is made once, straight in the palette; the size is judged from it, for one scale a kind; the library's node set-up runs for the last ring only (a model of one node that adds nothing). Another model, mode or projection goes the old way.
+- Estimate: 1,300 -> about 350 instructions a ring; late 0x07 about -0.4 ms, every stage in proportion to the rings in view. Same rings drawn, same order, same matrices.
+- Size test for whole models under 1 pixel, counted and NOT made: the captured pictures of 0x4E (4, 9, 14 s) hold 18 vertices in draws up to 2 pixels; 0x06 (hop6_a) 1,137, of which at least 868 are Sonic himself, 88 units from a far camera, 2 x 3 pixels, 2,988 vertices in 6 draws: he has to stay. Enemies and gimmicks under 3 pixels in radius already leave (dc_nncull.c, "Small objects").
+
+## hw-nearest (2026-12-27): the nearest path point without working out every step. NOT run in the game yet, ms NOT measured
+- 0x238880 (enemies that follow a path; four classes, up to 100 units before and behind in steps of 1): late in stage 0x07 two searches an update with 65 steps each, 0.22 ms (table), 54,000 instructions an update; at the start none.
+- The path is straight between two nodes, so a step's distance to the enemy is known from below; the step at the cursor is worked out first, others only when they can beat it. Same result bits; closed paths, other path classes and the first 64 points (debug list 0x885630) go the old way.
+- Estimate: -0.17 ms late in 0x07.

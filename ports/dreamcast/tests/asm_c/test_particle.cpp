@@ -59,7 +59,7 @@ NO(u32, __wrap_func_00518850, u32, u32, f32, f32, f32)
 #else   /* dc_drawsub.c is linked: what its node walk calls */
 NO(u32, func_0051DE70, u32) NO(u32, func_0051E0E0, u32) NO(u32, func_00518AB0, u32, u32) NO(u32, func_0051A470, u32, u32) NO(f32, func_00516C70, u32) NO(u32, func_005165D0, u32, u32, u32, u32, u32, f32)
 #endif
- NO(f32, func_0067B090, f32) NO(u32, func_00102DC0, A16)
+ NO(f32, func_0067B090, f32) NO(u32, dc_emit_late, u32, u32, u32, u32) void dc_emit_now(u32, u32) { abort(); } NO(u32, __real_func_00101E20, u32)
 NO(u32, func_001053F0, u32, u32) NO(u32, func_000D6BD0, u32) NO(u32, func_00104DB0, u32) NO(u32, func_00104E30, A16) NO(u32, func_000D6C10, u32)
 }
 static u64 rs;
