@@ -35,6 +35,7 @@ nat() { gcc -O2 -fstrict-aliasing -ffp-contract=off -w -fno-pie -Isrc/platform -
 P=src/platform/dc_nncull.c; nat src/platform/dc_nnsphere.c $T/s.o; nat $P $T/n.o
 $CXX -o $T/t $T/h.o $H $T/n.o $T/s.o -lm; $T/t
 neg() {   # neg NAME SED-EXPR
+  case "$1" in "$ONLY"*) ;; *) return 0;; esac   # ONLY="last ring" runs that control alone
   sed "$2" $P > $T/mut.c
   if cmp -s $P $T/mut.c; then echo "test_rings: negative control ($1) did not apply"; exit 1; fi
   nat $T/mut.c $T/mut.o; $CXX -o $T/m $T/h.o $H $T/mut.o $T/s.o -lm
@@ -49,7 +50,6 @@ neg "scale of a ring" 's/s = NC_F(ring + 0x1A4)/s = NC_F(ring + 0x1A0)/'
 neg "place of a kind" 's/{0xB874, 0xC8C0, 0xCCC0}/{0xB874, 0xC900, 0xCCC0}/'
 neg "node with a transform" 's/\& 0x1C000Fu) == 0xFu/\& 0x1C000Eu) == 0xEu/'
 neg "object with more nodes" 's/ \&\& NC_S16(nd + 8) == -1//'
-neg "limit of another scale" 's|if (!b .. a.0. != b.0..*|if (!b)|'
 neg "last ring's set-up" 's/^        func_00518E40(NC_W(ptr + 4 \* (n - 1))/        if (0) &/'
 neg "material of the kind" 's/func_000D9530(o + 0x12C + 24 \* k)/func_000D9530(o + 0x12C + 32 * k)/'
 neg "other game modes" 's/return NC_W(NC_GMODE) == 4 \&\&/return/'

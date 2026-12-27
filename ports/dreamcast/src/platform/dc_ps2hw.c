@@ -26,6 +26,7 @@ void dc_ps2k_dmac_unmask(void);
 #include "dc_vu1.h"
 #include "dc_vumem.h"
 #include "dc_nnmesh.h"
+#include "dc_quad.h"
 #include "dc_gspacket.h"
 
 /* EE register page 0x10000000..0x1000FFFF. Only the 256-byte blocks that hold registers are backed (EE register map:
@@ -290,6 +291,7 @@ static inline __attribute__((always_inline)) void vif1_data(const uint32_t *w, u
         if (q == qwc) return;
         w += 4 * q; qwc -= q;
     }
+    if (qwc && w[0] == DC_QUADS) { dc_vu1_packet(w, qwc, &s->cl, &s->wl); return; }
     vif1_packet(w, qwc * 4);
 }
 static inline __attribute__((always_inline)) void dma_data(int ch, uint32_t addr, uint32_t qwc) {
@@ -486,11 +488,12 @@ next:
             dc_nnmesh_run(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
             NEXT();
         }
-        if (qwc < 32) {                                               /* a constant, an init call, a mask: most packets */
+        if (qwc < 32 || w[0] == DC_QUADS) {                           /* a constant, an init call, a mask: most packets */
             const uint32_t k = dc_vu1_packet(w, qwc, &s->cl, &s->wl);
             if (k) {
                 DC_STAT(if (k == DC_PKT_CONST) { st.vif[1]++; st.vif[0] += 2; st.vif[0x60]++; st.vif_bytes_unpack += (qwc - 1) * 16; }
                         else if (k == DC_PKT_QUAD) { st.vif[1] += 2; st.vif[0] += 8; st.vif[0x60] += 2; st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0x17]++; st.vif_bytes_unpack += 18 * 16; }
+                        else if (k == DC_PKT_QUADS) { const uint32_t q = w[1]; st.vif[1] += 2 * q; st.vif[0] += 8 * q; st.vif[0x60] += 2 * q; st.vif[3] += q; st.vif[2] += q; st.vif[0x14] += q; st.vif[0x17] += q; st.vif_bytes_unpack += 18 * 16 * q; }
                         else if (k == DC_PKT_INIT) { st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0]++; }
                         else { st.vif[0x20]++; st.vif[0] += 2; });
                 NEXT();

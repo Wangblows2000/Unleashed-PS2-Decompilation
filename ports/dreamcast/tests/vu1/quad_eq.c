@@ -103,8 +103,25 @@ static void zline(void) {
     for (int i = 0; i < 2; i++) { const double e = 8388607.0 * (ZA + (double)ZB * w[i]) + 8388607.0, d = fabs(e - z[i]); zl_n++; if (d > zl_max) zl_max = d;
         if (d > 64 && zl_bad++ < 4) printf("  depth: near %g, 1/w %g: %.0f, the line has %.0f\n", nr, w[i], z[i], e); }
 }
+/* the quads in one DC_QUADS packet: the corners and texture places of the first */
+static const uint32_t *many(const uint32_t *q, uint32_t n) {
+    static uint32_t w[DC_QUADS_HEAD + 64 * DC_QUADS_EACH] __attribute__((aligned(16)));
+    w[0] = DC_QUADS; w[1] = n; w[2] = w[3] = 0;
+    for (int i = 0; i < 4; i++) { memcpy(w + 4 + 3 * i, q + 36 + 12 * i, 12); w[16 + i] = q[44 + 12 * i]; w[20 + i] = q[45 + 12 * i]; }
+    uint32_t *d = w + DC_QUADS_HEAD;
+    for (uint32_t i = 0; i < n; i++, q += 88, d += DC_QUADS_EACH) {
+        memcpy(d, q + 4, 64); d[16] = q[40] | q[41] << 8 | q[42] << 16 | q[43] << 24; d[17] = d[18] = d[19] = 0;
+        ((float *)d)[17] = (float)(i & 3) * .25f; ((float *)d)[18] = (float)(i % 3) * .5f;
+    }
+    return w;
+}
 static uint32_t run(const uint32_t *q, int n, int one, uint32_t *out, uint32_t *state) {
     ta_stub_reset(); gifs = 0;
+    if (one == 4) {
+        if (dc_vu1_packet(many(q, n), (DC_QUADS_HEAD + DC_QUADS_EACH * n) / 4, &cl, &wl) != DC_PKT_QUADS) { printf("quad_eq: node packet not recognised\n"); exit(1); }
+        if (dc_vu1_ta_sopen && dc_vu1n_fb_k.d > dc_vu1n_fb_k.dend) { printf("quad_eq: beyond the chunk\n"); exit(1); }
+        n = 0;
+    }
     for (int i = 0; i < n; i++, q += 88) {
         const uint32_t cq = dc_quad_stats.cut, dq = dc_quad_stats.drawn;
         if (one >= 2) {
@@ -184,7 +201,7 @@ static int picture(const uint32_t *a, uint32_t na, const uint32_t *b, uint32_t n
     return bad;
 }
 int main(int c, char **v) {
-    static uint32_t q[88 * 60], S0[64], S1[64]; const int N = c > 1 ? atoi(v[1]) : 3000; long quads = 0, bad = 0, ent = 0, stepbad = 0, sbad = 0, sdrawn = 0, ubad = 0, udrawn = 0; float du = 0; long cuts = 0;
+    static uint32_t q[88 * 60], S0[64], S1[64]; const int N = c > 1 ? atoi(v[1]) : 3000; long quads = 0, bad = 0, ent = 0, stepbad = 0, sbad = 0, sdrawn = 0, ubad = 0, udrawn = 0, mbad = 0, mdrawn = 0; float du = 0; long cuts = 0;
     dc_vu1_init(); dc_vu1.vf[0][3] = 1.0f; dc_vu1_ta_on = 1;
     for (unsigned i = 0; i < dc_vu1_nprogs; i++) if (dc_vu1_progs[i].key == 0xd8dd38e2u) {
         pm[0].a = (uint16_t)dc_vu1_progs[i].addr; pm[0].n = (uint16_t)dc_vu1_progs[i].num; pm[0].idx = (uint16_t)i; pm_n = 1; dc_vu1_prog_calls[i] = 1;
@@ -212,6 +229,13 @@ int main(int c, char **v) {
         material(r, cull); const uint32_t un = seen(D, run(q, n, 3, D, S2)); udrawn += dc_quad_stats.drawn - dr3;
         if ((kind == 2) | cut) S2[4] = S0[4], S2[38] = S0[38];
         if (un != b || memcmp(D, B, 32 * b) || memcmp(S0, S2, sizeof S0)) { if (ubad++ < 3) printf("round %d: as one UNPACK: entries %u %u, state %d\n", r, b, un, memcmp(S0, S2, sizeof S0)); }
+        /* one packet a node against a packet a quad */
+        static uint32_t q1[88 * 64], E[8 * 4096], S3[64]; const uint32_t *const mw = many(q, n), dr4 = dc_quad_stats.drawn;
+        for (int i = 0; i < n; i++) dc_quads_one(mw, i, q1 + 88 * i);
+        material(r, cull); const uint32_t mn = seen(D, run(q, n, 4, D, S2)); mdrawn += dc_quad_stats.drawn - dr4;
+        material(r, cull); const uint32_t sn = seen(E, run(q1, n, 1, E, S3));
+        if (mn != sn || memcmp(D, E, 32 * mn) || memcmp(S2, S3, sizeof S2)) { if (mbad++ < 5) { printf("round %d kind %d cull %d n %d: one packet a node: entries %u %u, state %d\n", r, kind, cull, n, sn, mn, memcmp(S2, S3, sizeof S2));
+            for (int i = 0; i < 64; i++) if (S2[i] != S3[i]) printf("  S %d %08x %08x\n", i, S3[i], S2[i]); } }
         for (uint32_t i = 0; !es && i < 8 * b; i++) { float y; memcpy(&y, &B[i], 4); y *= 1.0f + 8.0f / 32768.0f; es = (i & 7) == 3 ? memcmp(&C[i], &y, 4) : C[i] != B[i]; }
         if (es && stepbad++ < 3) printf("round %d: entries %u %u behind the steps differ\n", r, b, c);
         for (uint32_t i = 0; !e && !cut && i < a; i++) for (int j = 0; j < 8; j++) {
@@ -229,6 +253,7 @@ int main(int c, char **v) {
     printf("quad_eq: %u depth samples of cut quads, %u off the line, largest distance %g of 2^24; %u corners beyond the window; %u quads of four colours\n", zl_n, zl_bad, zl_max, zl_far, col_n);
     printf("quad_eq: behind depth steps: %ld rounds differ\n", stepbad);
     printf("quad_eq: as streams: %ld rounds differ, %ld quads direct\n", sbad, sdrawn);
+    printf("quad_eq: one packet a node: %ld rounds differ, %ld quads direct\n", mbad, mdrawn);
     printf("quad_eq: as one UNPACK: %ld rounds differ, %ld quads direct\n", ubad, udrawn);
-    return bad != 0 || zl_bad || zl_far || zl_n < 1000 || col_n < N / 10 || stepbad || sbad || !sdrawn || ubad || udrawn != sdrawn || !s->drawn || !s->out || !s->cut || px_cov < 1000;
+    return bad != 0 || zl_bad || zl_far || zl_n < 1000 || col_n < N / 10 || stepbad || sbad || !sdrawn || ubad || mbad || !mdrawn || udrawn != sdrawn || !s->drawn || !s->out || !s->cut || px_cov < 1000;
 }
