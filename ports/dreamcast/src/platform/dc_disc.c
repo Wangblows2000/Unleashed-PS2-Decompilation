@@ -192,7 +192,7 @@ static void io_account(uint32_t lba, uint32_t n, uint64_t emu_us) {
 static volatile uint32_t g_at = ~0u;        /* the sector after the last command: where the drive stands (~0 unknown) */
 static volatile uint32_t g_cmd_t0, g_cmd_lba, g_cmd_n;   /* hang report: running drive command, start us | 1 (0 = none) */
 static uint32_t g_nfile;                    /* files known (files_load): the disc is up */
-static int g_opt;                           /* the reader's request is optional: a read that stays bad is its caller's to drop */
+static int g_opt;                           /* dc_disc_req.opt of the reader's request */
 static void where(char *b, size_t n, uint32_t lba);
 static void bad_note(int rc, int k, uint32_t lba, uint32_t n) {
     char w[32];
@@ -205,7 +205,8 @@ static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
     const uint64_t t0 = timer_us_gettime64();
     DC_CRUMB(CR_DISC, lba, (uint32_t)(uintptr_t)buf | (dma ? 1u : 0u));
     g_cmd_lba = lba; g_cmd_n = n; g_cmd_t0 = (uint32_t)t0 | 1u;
-    const int r = gd_read_sure(lba, n, buf, dma, bad_note);
+    const int k = g_opt >= DC_DISC_TRY ? g_opt - DC_DISC_TRY : 0;
+    const int r = gd_read_sure(lba, n, buf, dma, bad_note, k, g_opt >= DC_DISC_TRY ? k + 1 : g_opt ? 2 : GD_TRIES);
     g_cmd_t0 = 0;
     g_at = !r ? lba + n : ~0u;
     io_account(lba, n, timer_us_gettime64() - t0);
@@ -347,7 +348,8 @@ int dc_disc_diag(char *b, int n) {
                     (unsigned long)g_cmd_n, q, (unsigned long)g_done_seq);
 }
 
-/* Second line, always there: what the drive did wrong since boot (all 0: nothing). rt repeated reads, fail / lost / short / tmo by kind,
+/* Second line, always there: what the drive did wrong since boot (all 0: nothing). rt repeated reads, fail / lost / short / tmo by kind
+ * (f and l without rt: "recovered error", no answer, but the data was there),
  * rst BIOS resets, init drive starts, pg pages wrong after a good read; the last failure's codes and sector. */
 int dc_disc_diag2(char *b, int n) {
     return snprintf(b, (size_t)n, "gd rt%lu f%lu l%lu s%lu t%lu r%lu i%lu pg%lu e%ld/%ld @%lu", (unsigned long)dc_disc_stats.retries,
