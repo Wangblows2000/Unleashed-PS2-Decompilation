@@ -1098,12 +1098,13 @@ uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
  * g75 W10 DR: 0.26 ms/frame. */
 uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t);
 __attribute__((weak)) uint32_t dc_gp_at;
-extern void dc_gp_gs_off(void) __attribute__((weak));     /* dc_gspacket.c */
+extern void dc_gp_gs_off(void) __attribute__((weak)), dc_gp_flush(void) __attribute__((weak));     /* dc_gspacket.c */
 uint32_t __wrap_func_00537B60(uint32_t a0, uint32_t a1) {
     while (a1 & 15) { S32(a1) = 0; a1 += 4; }
     const uint32_t c = a0 + ((uint32_t)S16(a0 + 4) << 6), t0f = S32(a0 + 0x10), t1 = S32(c + 0x30);
     uint32_t n = ((a1 & 0x0FFFFFFFu) - t1) >> 4;
     if (!n) return 0;
+    if (dc_gp_flush) dc_gp_flush();                       /* GS registers that waited for the next tag that draws */
     const uint32_t v1 = c + 0x20, tg = S32(v1 + 4);
     if (t0f & 1) {
         if (t0f & 2) { n++; S32(a1) = 0x17000000u; S32(a1 + 4) = 0; S32(a1 + 8) = 0; S32(a1 + 0xC) = 0; }

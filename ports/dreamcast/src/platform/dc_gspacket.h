@@ -17,20 +17,18 @@ extern uint32_t dc_gp_at;
 #define GP_REG_AT { [0x06] = 1, [0x08] = 2, [0x14] = 3, [0x3B] = 4, [0x42] = 5, [0x47] = 6, [0x4E] = 7, [0x3D] = 8, [0x1A] = 9, [0x48] = 10, [0x4F] = 11, \
     [0x07] = 12, [0x09] = 13, [0x15] = 14, [0x43] = 15, [0x18] = 16, [0x19] = 17, [0x40] = 18, [0x41] = 19, [0x4C] = 20, [0x4D] = 21 }
 #define GP_SUM(x, lo, hi) (((x) << 5 | (x) >> 27) + ((lo) ^ (hi) * 0x9E3779B1u))
-/* The registers of a material straight from its set-up (dc_nnmat.c, dc_nntex.c): compared in place with what the chain has, a new value is its record at once; no packet to write, to
- * copy and to take apart.  dc_gp_begin first, and again after a call of the game's (it may add tags of its own); dc_gp_put (GP_K_x, register, value); dc_gp_end: test builds, the comparison tag. */
-typedef struct { uint32_t ok, v[GP_REGS][2]; uint8_t at[0x50]; } dc_gp_gs_t;   /* at: 1 + place of a register that is kept */
+/* The registers of a material straight from its set-up (dc_nnmat.c, dc_nntex.c): compared in place with the last value given; no packet to write, to copy and to take apart.
+ * dc_gp_begin first, and again after a call of the game's (it may add tags of its own); dc_gp_put (GP_K_x, register, value).  A new value waits for the next tag that draws
+ * (dc_gp_flush); dc_gp_late: the values that wait. */
+extern uint32_t dc_gp_late;
+void dc_gp_flush_now(void);
+typedef struct { uint32_t ok, v[GP_REGS + 1][2]; uint8_t at[0x50]; } dc_gp_gs_t;   /* at: 1 + place of a register that is kept; the last place: PRMODE, never kept */
 extern dc_gp_gs_t dc_gp_gs;
 enum { GP_K_TEX0, GP_K_CLAMP, GP_K_TEX1, GP_K_TEXA, GP_K_ALPHA, GP_K_TEST, GP_K_ZBUF };   /* GP_REG_AT - 1 */
 void dc_gp_begin(void), dc_gp_new(uint32_t what, uint32_t lo, uint32_t hi);              /* what: place << 8 | register */
 static inline __attribute__((always_inline)) void dc_gp_put(uint32_t k, uint32_t reg, uint32_t lo, uint32_t hi) {
     if (!(dc_gp_gs.ok >> k & 1) || ((dc_gp_gs.v[k][0] ^ lo) | (dc_gp_gs.v[k][1] ^ hi))) dc_gp_new(k << 8 | reg, lo, hi);
 }
-#ifdef DC_NOSTATS
-static inline void dc_gp_end(void) { }
-#else
-void dc_gp_end(void);
-#endif
 void dc_gp_lit(uint32_t layer, uint32_t m);   /* a material's colours lit: its first row moved to the second, the first 0 */
 /* a material's reference in test builds, low half of its FLUSH: 15: same words as sent last, 14: marked, 0-13 the sum */
 static inline uint32_t gp_ref_sum(const uint32_t *w, uint32_t n) {
