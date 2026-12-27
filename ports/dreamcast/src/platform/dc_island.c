@@ -7,6 +7,7 @@
  *   motion and writes the boxes of its own bodies. An island with constraints may touch a keyframed body of another island:
  *   it ends the run. With island listeners (world +0x15C) a run is one island.
  * 0x5DDC30 (bodies, n, world): new boxes of n bodies into the broadphase, then the pairs lost and made.
+ * 0x5D1490 (body): a body at another place; see there.
  * 0x5DF450 (dispatcher, bodies, n, input, filter, mode): puts the bodies in a hash map, then collides every contact entry whose other body
  *   is not in it. Bodies without an entry (most calls: a placed body in the air or at rest) leave nothing to do, so no map.
  * 0x636540 (simulation, step): the collision half: old contacts dropped, new step info, then 0x636AB0 for the bodies and
@@ -274,6 +275,42 @@ uint32_t __real_func_005DF450(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, 
 uint32_t __wrap_func_005DF450(uint32_t d, uint32_t bodies, uint32_t n, uint32_t in, uint32_t filter, uint32_t mode) {
     for (uint32_t i = 0; (int32_t)i < (int32_t)n; i++)
         if ((int32_t)W(W(bodies + 4 * i) + 0x60) > 0) return __real_func_005DF450(d, bodies, n, in, filter, mode);
+    return 0;
+}
+
+/* 0x5D1490 (body): the body was given another place: its contact entries looked at anew (0x636310 -> 0x5DF3D0 -> 0x5DF450), its box marked stale, contacts
+ * that wait dropped (0x637C50), then its new box into the broadphase and the island woken. 82 calls an update in Lancer (0x28), seven small functions each, most
+ * with nothing to do. In a locked world the original queues it. Test: tests/asm_c/test_setpose.sh. */
+#ifdef __sh__
+uint32_t func_00636310(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+#define KI_636310(a) ((a) == 0x00636310u || (a) == A32(func_00636310))
+#else
+#define KI_636310(a) ((a) == 0x00636310u)
+#endif
+uint32_t __real_func_005D1490(uint32_t);
+uint32_t func_005DF450(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t), func_00637C50(uint32_t, uint32_t), func_005DDC30(uint32_t, uint32_t, uint32_t);
+uint32_t func_005CF460(uint32_t), func_005E3A30(uint32_t, uint32_t);
+uint32_t __wrap_func_005D1490(uint32_t b) {
+    KI_BUF uint32_t one;
+    const uint32_t w = W(b + 8);
+    if (!w) return 0;
+    if (W(w + 0x84)) return __real_func_005D1490(b);
+    W(w + 0x84) = 1;
+    one = b;
+    const uint32_t sim = W(w + 8), v = W(W(sim) + 0x28);
+    if (KI_636310(v)) {
+        if ((int32_t)W(b + 0x60) > 0) func_005DF450(sim, A32(&one), 1, W(w + 0x6C), 0x00777338u, 0);
+        W(b + 0x30) = 1;
+        W(b + 0x40) = 0;
+        if ((int32_t)W(sim + 0x34) > 0) func_00637C50(sim, b);
+    } else ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))ki_to(v))(sim, A32(&one), 1, w, 0);
+    if (W(b + 0x10)) func_005DDC30(A32(&one), 1, w);
+    const uint32_t is = W(b + 0xB8);
+    if (!is || !(B(is + 0x28) & 12)) {
+        if (B(w + 0xC6) && B(b + 0xD8) != 7) func_005CF460(b);
+        if ((int32_t)W(w + 0x138) > 0) func_005E3A30(w, b);
+    }
+    ki_unlock(w);
     return 0;
 }
 

@@ -159,9 +159,9 @@ static void world(u32 seed, int steps) {
     W32(V_SHAPE + 0x24) = C_AABB; W32(V_LIS + 0x10) = C_LIS; W32(V_EV + 0x28) = C_EV; W32(V_MEM + 0x68) = C_MEM; W32(W32(0x00872F64u)) = V_MEM;
     const u32 n = 1 + rnd() % 6, lis = al(16), ev = al(16), M = al(64 * 8), one = al(64);
     W32(lis) = V_LIS; W32(ev) = V_EV; W32(W + 0x134) = al(16); W32(W32(W + 0x134)) = lis; W32(SIM + 0x30) = al(0x70 * 4);
-    u32 E[6]; std::vector<Han> H;
+    u32 E[6], S[6]; std::vector<Han> H;
     for (u32 i = 0; i < n; i++) {
-        const u32 e = E[i] = al(0x200), s = al(0x40), c = e + 0x10; const bool fixed = rnd() % 4 != 0;
+        const u32 e = E[i] = al(0x200), s = S[i] = al(0x40), c = e + 0x10; const bool fixed = rnd() % 4 != 0;
         W32(s) = V_SHAPE; for (int k = 0; k < 3; k++) FL(s + 0x20 + 4 * k) = frnd(1, 20);
         W32(e + 8) = W; W32(c) = s; W32(c + 8) = e + 0xE0; W8(c + 0x10) = 0xF0; W8(c + 0x18) = 1; W8(c + 0x19) = 0xEC;
         W32(e + 0xD0) = 0x00860BB0u; W8(e + 0xD8) = fixed ? 7 : 2; W32(e + 0xB8) = al(0x40); FL(e + 0x17C) = 0; FL(e + 0x180) = frnd(1, 5);
@@ -174,12 +174,17 @@ static void world(u32 seed, int steps) {
         if (k == 0) pose(M + 64 * i, true); else if (k == 1) pose(M + 64 * i, false);
         else if (k == 2) FL(M + 64 * i + 4 * (rnd() % 16)) += 0.001f;
         else if (k == 3) W32(e + 0xE0 + 4 * (rnd() % 28)) ^= 1u << (rnd() % 20);   /* the body's pose written by someone else */
-        else if (k == 4) FL(W32(e + 0x10) + 0x20 + 4 * (rnd() % 3 ? 0 : 1)) += 0.5f, W32(W32(e + 0x10) + 0x10)++;   /* its shape */
+        else if (k == 4 && W32(e + 0x10)) FL(W32(e + 0x10) + 0x20 + 4 * (rnd() % 3 ? 0 : 1)) += 0.5f, W32(W32(e + 0x10) + 0x10)++;   /* its shape */
         else if (k == 5) { const u32 b = al(32), v = al(64); for (int q = 0; q < 3; q++) { FL(b + 4 * q) = frnd(-500, 500); FL(b + 0x10 + 4 * q) = FL(b + 4 * q) + 20; }   /* moved in the broadphase */
             W32(one) = e + 0x24; W32(v) = al(8 * 256); W32(v + 8) = 256; W32(v + 16) = al(8 * 256); W32(v + 24) = 256; h_sp = 0; func_006093C0(SAP, one, b, 1, v, v + 16, 0, 0, F8); }
         else if (k == 6) W32(W + 0x138) = rnd() % 2;   /* a world listener */
         else if (k == 7) { const u32 p = W32(SIM + 0x30); W32(SIM + 0x34) = 1; W32(p + 4) = e; W32(p + 8) = E[rnd() % n]; W32(p + 0x10) = ev; }   /* a contact event */
         else if (k == 8) W32(e + 0x30) = 1, W32(e + 0x40) = 0;
+        else if (k == 9 && W32(e + 0xB8)) W8(W32(e + 0xB8) + 0x28) = rnd(), W8(W + 0xC6) = rnd() % 2;   /* the island's state; are bodies woken */
+        else if (k == 10) W32(e + 0x10) = W32(e + 0x10) ? 0 : S[i];   /* no shape */
+        else if (k == 11) W32(e + 0xB8) = W32(e + 0xB8) ? 0 : al(0x40);
+        if (getenv("LOCKED")) W32(W + 0x84) = 1;
+        if (getenv("QUEUE")) W32(W + 0x80) = 1, W8(W + 0x8C) = st == 0;
         if (getenv("CONTACT")) {   /* an entry whose other body is not in the call */
             const u32 o = al(0x40), l = al(16), b = al(0x200); W8(b + 0x20) = 0xF0; W32(b + 0xB8) = al(0x40);
             W32(o + 0x10) = e + 0x10; W32(o + 0x14) = b + 0x10; W32(l) = o; W32(l + 4) = b + 0x10; W32(e + 0x5C) = l; W32(e + 0x60) = 1;
