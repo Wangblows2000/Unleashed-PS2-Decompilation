@@ -61,6 +61,7 @@ Delete this file when the batch is through.
 | 8bd9e9a25 | body out of the broadphase 0x60CA10 + 0x60CCC0 native (hw-solver; read by a246) | -0.05 EGB | NOT in the c21 discs, from c21b on |
 | 99aa10f24 | lights 0x5202F0 + reset 0x51F240 native (hw-solver; read by a246) | -0.04 DR / TUT, -0.1 EGB, -0.05 CHN | NOT in the c21 discs; differs only for a light kind over 3 |
 | 3ae0e09a9 | comment: the range of light kinds (hw-solver) | 0 | - |
+| 5f9d27d1b | dc_near_m: two vertices a round (hw-kern; read by a666) | -0.04 to -0.06 all | NOT in the c21 discs, from c21b on; game, console (near_eq complete 0 bad) |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
