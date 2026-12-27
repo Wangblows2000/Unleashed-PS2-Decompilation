@@ -118,6 +118,18 @@ int main(void) {
         while (nafree < 3) { const uint32_t f = zr_reclaim(); CHECK(f, "no victim"); if (!f) break; afree[nafree++] = f; }
     }
     CHECK(fs.drops <= 1 && sum(stored + 24, 8) >= 2 && !disc, "unused: %u drops, %u stored", (unsigned)fs.drops, (unsigned)sum(stored + 24, 8));
+    /* slow updates (2 s), pages in use two over the pool, sweeps all through the update: a page used once an update is in use. The one that
+     * leaves is no file page as long as others can go (by the wall clock every file page was "1 s unseen": disc reads) */
+    for (int slow = 0; slow < 2; slow++) {
+        reset(16, 16);
+        for (uint32_t p = 0; p < 16; p++) slot[p] = 0;   /* VRAM has none of them */
+        for (int u = 0; u < 60; u++) {
+            use_update();
+            for (uint32_t p = 0; p < 34; p++) { clk += slow ? 60 : 3; touch(p < 32 ? p : p + 8); }
+        }
+        printf("filedrop_host: %s updates, 2 pages over: %u file pages in use dropped, %d disc reads\n", slow ? "slow" : "quick", (unsigned)fs.drops, disc);
+        CHECK(!fs.drops && !disc, "%s updates: %u drops, %d disc reads", slow ? "slow" : "quick", (unsigned)fs.drops, disc);
+    }
     play = 1;
     reset(32, 0);                                        /* nothing but file pages in use */
     for (uint32_t p = 0; p < 32; p++) touch(p);

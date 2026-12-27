@@ -56,6 +56,8 @@ uint32_t dc_adxf_entry_lba(uint32_t part, uint32_t idx) { (void)part; return 100
 /* the reader below adxf_dc_refill_on; the mutex is the game's `lock` times */
 #define ADXF_SCT_SIZE 2048u
 static struct { uint32_t lba, n; uint8_t *buf; } rf_last;
+static int due_n;                                        /* code pages the sweep wants: after so many looks there are some, < 0 = always */
+int dc_cold_code_due(void) { return due_n < 0 || (due_n && !--due_n && (due_n = -1)); }
 static int rf_on, lock, reads[NPG], bad, stop_in, g_rtc_mtx, nread;
 static int mutex_trylock(mutex_t *m) { (void)m; if (lock > 0) { lock--; r_lock++; return -1; } return 0; }
 static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eo, uint8_t *t1, uint8_t *t2);
@@ -76,7 +78,7 @@ static void start(void) {
     ra_thd = &me; dc_fo_stage(0x7777); dc_fo_stage(1);
     memset(held, 0, sizeof held); memset(reads, 0, sizeof reads); memset(v_apt, 0, sizeof v_apt);
     nafree = 0; for (uint32_t i = 1; i <= 8; i++) afree[nafree++] = i << 16 | 0x80000000u;
-    room = 8; churn = lock = bad = filed = stop_in = nread = r_lock = 0;
+    room = 8; churn = due_n = lock = bad = filed = stop_in = nread = r_lock = 0;
     for (uint32_t p = 0; p < NPG; p++) { v_sa[p] = 100 + p / 6; v_sb[p] = 0; v_eo[p] = p % 6 * DC_VM_FRAME; v_hs[p] = 1000 + p; }
 }
 static void end(const char *w) { if (nafree != 8 || r_irq || ra.on || me.real_prio != PRIO_DEFAULT) FAIL("%s: %u frames, irq %d, on %u, prio %d", w, (unsigned)nafree, r_irq, (unsigned)ra.on, me.real_prio); }
@@ -124,6 +126,40 @@ int main(void) {
     room = 8; for (int t = 0; t < 10; t++) ra_pass();
     if (nread != n) FAIL("a slot again: %d reads", nread);
     end("room");
+    /* after the game's own re-read of page 7 or 2 (its two frames left): the list first; with nothing of it left, on in the entry, RA_MORE pages at most */
+#define REREAD(p) do { ra.r = reg; ra.pg = (p); ra.t1 = afree[--nafree] & 0x7FFFFFFFu; ra.t2 = afree[--nafree] & 0x7FFFFFFFu; ra_pass(); } while (0)
+    start(); REREAD(8);
+    if (reads[9] || nread != n) FAIL("list first: %d reads, page 9 %d", nread, reads[9]);
+    end("list first");
+    REREAD(8);
+    if (reads[9] != 1 || reads[10] != 1 || reads[11] != 1 || nread != n + 3 || !held[11]) FAIL("on: %d reads", nread);
+    end("on");
+    REREAD(8); REREAD(2);                                /* 9 is in VRAM; 3 is not, 4 is the list's and done */
+    if (reads[9] != 1 || reads[3] != 1 || reads[4] != 1 || nread != n + 4) FAIL("on, held: %d reads", nread);
+    end("on, held");
+    start(); room = 4; REREAD(8); REREAD(8);
+    if (nread != n) FAIL("on, no slot: %d reads", nread);
+    end("on, no slot");
+    start(); for (int t = 0; t < 4; t++) ra_pass();
+    v_sa[6] = v_sa[7] = v_sa[8] = v_sa[9] = v_sa[10] = v_sa[11] = 300; for (uint32_t p = 6; p < NPG; p++) v_eo[p] = (p - 6) * DC_VM_FRAME, held[p] = 0;
+    nread = 0; REREAD(6);
+    if (nread != RA_MORE || reads[11]) FAIL("on, the limit: %d reads", nread);
+    end("on, the limit");
+    /* code first: no page while the sweep wants some, whenever that begins; none counts as tried; the list goes on afterwards */
+    start(); due_n = -1; for (int t = 0; t < 10; t++) { ra_pass(); REREAD(8); }
+    if (nread || fl_due()) FAIL("code: %d reads", nread);
+    end("code");
+    due_n = 0; for (int t = 0; t < 10; t++) ra_pass();
+    if (nread != n) FAIL("code, after: %d reads", nread);
+    end("code, after");
+    for (int at = 1; at < 9; at++) {
+        start(); due_n = at; ra_pass(); const int r0 = nread;
+        for (int t = 0; t < 6; t++) ra_pass();
+        if (nread != r0 || r0 >= at || dc_vm_ahead_on()) FAIL("code at look %d: %d, then %d reads", at, r0, nread);
+        end("code at a look");
+        due_n = 0; for (int t = 0; t < 10; t++) ra_pass();
+        if (nread != n) FAIL("code at look %d: %d reads in the end", at, nread);
+    }
     printf("rapass_host: %d failures\n", fails);
     return fails != 0;
 }
