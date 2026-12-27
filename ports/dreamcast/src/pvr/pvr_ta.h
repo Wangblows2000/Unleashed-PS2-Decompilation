@@ -194,7 +194,6 @@ extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILE
 uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent);
 /* Overflow words the TA has used for the open scene (TA_NEXT_OPB); 0 when the register is not modelled (Flycast). */
 uint32_t ta_opb_sent(void);
-extern int ta_opb_moves;                                  /* the register was seen to count: 0 from ta_opb_sent means that nothing overflowed */
 void ta_strm_begin(void);                                /* after ta_open: more passes may come, the render waits for ta_strm_last */
 int ta_pass_begin(void);                                 /* the three lists have ended (ta_send_list): the scene goes on with new ones; 0: it cannot, close it */
 void ta_strm_last(void);                                 /* before the last pass's first list end: rendered when its lists are in */
