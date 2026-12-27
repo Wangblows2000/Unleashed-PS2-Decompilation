@@ -1095,7 +1095,7 @@ NI uint32_t bones(const float *const m, const float *b, float *o, uint32_t set, 
     dc_strip_xm(m);
     for (; set; set >>= 1, b += 16, o += 16) {
         if (!(set & 1)) continue;
-        const float *p = b; float *q = o;
+        const float *p = b; float *q = o;                        /* (volatile below: nobody reads p and q afterwards, and GCC threw the stores away with them) */
         if (unit) {
             float s = 1.0f;
             if (unit == 1) {
@@ -1111,7 +1111,7 @@ NI uint32_t bones(const float *const m, const float *b, float *o, uint32_t set, 
             __asm__("fsrra %0" : "+f"(s));
             p = b;
             }
-            __asm__("movca.l %3,@%1\n"
+            __asm__ __volatile__("movca.l %3,@%1\n"
                     COL3("fr0", "fr1", "fr2", "fr3", "0", "fmul %2,fr0\n fmul %2,fr1\n fmul %2,fr2\n ") "ftrv xmtrx,fv0\n"
                     COL3("fr4", "fr5", "fr6", "fr7", "0", "fmul %2,fr4\n fmul %2,fr5\n fmul %2,fr6\n ") "ftrv xmtrx,fv4\n"
                     COL3("fr8", "fr9", "fr10", "fr11", "0", "fmul %2,fr8\n fmul %2,fr9\n fmul %2,fr10\n ") UP4("fr0", "fr1", "fr2", "fr3") "ftrv xmtrx,fv8\n" UP4("fr4", "fr5", "fr6", "fr7")
@@ -1119,7 +1119,7 @@ NI uint32_t bones(const float *const m, const float *b, float *o, uint32_t set, 
                     : "+r"(p), "+r"(q) : "f"(s), "z"(0) : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11", "memory");
             q[0] = m[12]; q[1] = m[13]; q[2] = m[14]; q[3] = m[15];
         } else
-            __asm__("movca.l %2,@%1\n"
+            __asm__ __volatile__("movca.l %2,@%1\n"
                     COL3("fr0", "fr1", "fr2", "fr3", "0", "") "ftrv xmtrx,fv0\n"
                     COL3("fr4", "fr5", "fr6", "fr7", "0", "") "ftrv xmtrx,fv4\n"
                     COL3("fr8", "fr9", "fr10", "fr11", "0", "") UP4("fr0", "fr1", "fr2", "fr3") "ftrv xmtrx,fv8\n"
