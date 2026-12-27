@@ -563,6 +563,17 @@ pick:
         if (ah) d = fk_ls[pg - FK_BASE] && !fk_pl[pg - FK_BASE] ? DUE_NEXT : ~0u - 1u;   /* read ahead: an empty slot or a spare copy's, else none; a page of
                                                            * the stage's list: also that of a page behind the next tier (l2_ahead) */
         else if (d > DUE_FILE_IDLE) d = DUE_FILE_IDLE;
+        /* a file page the play drops now: rather than none, the slot of the file page unused longest that the play has not come back for either (nor one of
+         * its list). Refused, it came back from the disc within seconds (0x18 late: 300-600 ms each) beside 18 pages of the load nobody had asked for */
+        if (pg >= FK_BASE && !ah && play_on && fk_pl[pg - FK_BASE] < 2 && s != ~0u && l2_page[s] != 0xFFFF && d >= far) {
+            uint32_t o = ~0u;
+            for (uint32_t i = L2_HEAD; i < L2_MAX; i++) {
+                const uint32_t k = (uint32_t)l2_page[i] - FK_BASE;
+                if (!l2s[i] || l2_busy[i] || k >= FK_N || fk_gen[k] != fk_now || fk_pl[k] > 1 || fk_ah[k] || (fk_ls[k] && !fk_pl[k])) continue;
+                if (o == ~0u || l2_use[i] < l2_use[o]) o = i;
+            }
+            if (o != ~0u) { s = o; far = ~0u; }
+        }
         if (s != ~0u && l2_page[s] != 0xFFFF && d >= far) { s = ~0u; l2_refused++; }   /* not sooner */
         else if (s != ~0u && l2_page[s] != 0xFFFF && dup) l2_dupt++;
     }

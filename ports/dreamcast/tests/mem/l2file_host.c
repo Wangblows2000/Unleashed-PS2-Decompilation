@@ -608,7 +608,7 @@ static void readahead(void) {
     play_on = 0; memset(play_pi, 0, sizeof play_pi); memset(fk_ah, 0, sizeof fk_ah);
 }
 /* the raw tier of the data pages asks for slots in play (dc_cold_l2_give(0, ~0)): code pages idle for long that the play did not ask for, never a file page of the
- * load; the sweep does not fetch them back over another page. */
+ * load; the sweep does not fetch them back over another page. A file page dropped in play takes the slot of one nobody came back for */
 static void slot_new(uint32_t pg, uint32_t idle) {
     uint32_t s = L2_HEAD; while (l2s[s]) s++;
     l2s[s] = vm_alloc(); l2_nv++; l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); vtag[blk(l2s[s])] = l2_sum[s] = pg < FK_BASE ? PTAG(pg) : FTAG(fkey[pg - FK_BASE].sa); l2_fl[s] = l2_flip - idle; l2_use[s] = ++l2_clock;
@@ -633,6 +633,13 @@ static void rawslots(void) {
     if (n_read != r0 || !l2_of[F + 1] || !l2_of[F + 2]) FAIL("raw: the sweep fetched the page back over a file page");
     l2_fl[l2_of[41] - 1u] = l2_flip - 500u; fk_npl = FK_MANY;   /* .. also in a play that comes back for its file pages */
     if (!slot_give() || l2_of[41] || slot_give()) FAIL("raw: a file page given, FK_MANY");
+    for (int c = 0; c < 2; c++) {                         /* no slot is worth less by rank (FK_MANY), or as much */
+        const uint32_t sa = 777 + (uint32_t)c;
+        fk_npl = c ? 0 : FK_MANY;
+        file_src = 0; dc_cold_file_get(sa, 0, &file_src, 1); fk_npl = c ? 0 : FK_MANY;   /* asked for once, from the disc */
+        file_src = FTAG(sa); dc_cold_file_put(sa, 0, &file_src);
+        if (!dc_cold_file_held(sa, 0, -1) || l2_of[F + 1 + (uint32_t)c] || !l2_of[F] || !l2_of[50]) FAIL("drop %d: refused, or over the wrong page", c);
+    }
     l2_nv -= L2_FLOOR;
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     memset(fk_pl, 0, sizeof fk_pl); memset(play_pi, 0, sizeof play_pi); memset(next_try, 0, sizeof next_try); memset(fkey, 0, sizeof fkey); fk_npl = 0;
