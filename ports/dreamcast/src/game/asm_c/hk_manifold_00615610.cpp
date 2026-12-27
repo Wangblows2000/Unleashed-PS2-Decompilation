@@ -32,7 +32,7 @@ extern "C" void func_00615610(u32 ctx, u32 agent, u32 head, u32 c, u32 man, u32 
     if (func_006209F0(P(&w.q), c, plane, P(w.pt)) == 1) { if (U8(man + 2)) func_0061A670(man, disp, U32(res + 4)); return; }
     cp4(w.pl, FP(plane));
     if (U32(sb + 12) == 5) {   /* triangle: may turn the normal */
-        const u32 r = ((fn7)VSLOT(sb, 0x40))(sb, c + 2 * U8(c + 8), c + 9, P(w.pt), U32(b + 8), sa, U32(a + 8));
+        const u32 r = ((fn8)VSLOT(sb, 0x40))(sb, c + 2 * U8(c + 8), c + 9, P(w.pt), U32(b + 8), sa, U32(a + 8), P(w.pl));   /* reads and writes the plane */
         if (!r) { func_0061A670(man, disp, U32(res + 4)); return; }
         if (r == 1) U8(head + 11) |= 0x10;
     }
