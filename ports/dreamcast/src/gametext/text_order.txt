@@ -691,6 +691,8 @@ bss:pvr_ta.o:ta_farn @5ea0
 +bss:gs_pvr.o:rc_peak
 bss:dc_vu1.o:dc_vu1_in_run @5ec0
 +bss:dc_vu1.o:dc_vu1_run_fpscr
++bss:gs_pvr.o:strip_open
++bss:gs_pvr.o:strip_last
 bss:gs_pvr.o:vb @5ee0
 bss:ta_chunk @6020
 bss:gs_pvr.o:zc @60e0
@@ -701,8 +703,8 @@ bss:pvr_ta.o:ta_pass @6260
 +bss:pvr_ta.o:ta_tails
 +bss:pvr_ta.o:ta_lead
 +bss:gs_pvr.o:gs_pvr_vu_fgen
-+bss:gs_pvr.o:strip_open
-+bss:gs_pvr.o:strip_last
++bss:dc_vu1_native.o:dc_vu1_ta_sopen
++bss:dc_ps2hw.o:dc_dma_chain_serial
 +bss:gs_pvr.o:vn
 bss:dc_vu1n_fb_k @6280
 bss:dc_rna.o:obj @6360
@@ -867,8 +869,7 @@ bss:gs_pvr.o:upl @47680
 bss:dc_csdmemo.o:cs @4d400
 bss:dc_dma.o:eng @4d460
 bss:pvr_ta.o:zk_e @4e4a0
-bss:dc_ps2hw.o:dc_dma_chain_serial @4f0a0
-+bss:dc_nncull.o:dc_nncull_own
+bss:dc_nncull.o:dc_nncull_own @4f0a0
 +bss:dc_nncull.o:dc_nncull_chip
 +bss:dc_nncull.o:nc_scope
 +bss:dc_nncull.o:dc_nncull_pic
