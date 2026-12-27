@@ -42,7 +42,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     for (uint32_t k = 0; k < 4 * qwc; k++) GH = (GH ^ w[k]) * 16777619u;
 }
 void dc_gs_pvr_report(void) {}
-uint32_t gs_pvr_upl_run(const uint32_t *q) { (void)q; return 0; }   /* no upload packets: tag by tag */
+uint32_t gs_pvr_upl_run(const uint32_t *pic, uint32_t n) { (void)pic; (void)n; return 0; }   /* no upload packets: tag by tag */
 /* a register record (dc_gspacket.c gp_rec) counts as the packet it stands for; -DWALK_PKT: the chains hold that packet (sd.mk recwalk) */
 static uint32_t reg_pkt(uint32_t *w, uint32_t lo, uint32_t rec) {
     const uint32_t n = 1 + (rec >> 8 & 1);

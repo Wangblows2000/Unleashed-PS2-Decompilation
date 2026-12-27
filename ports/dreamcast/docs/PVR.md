@@ -151,7 +151,7 @@ pack. Residency, identity, disc and RAM follow from that.
   PVR waits caused none. `PARK_MAX` 128, per drawn update: night 29.9 loads / 67 KB / 2.95 ms -> 0.1 / 0.1 KB / 0.03 ms,
   Dragon Road 14.5 / 76 KB / 1.62 ms -> 0 (Flycast times; DMA is instant there). Watch `peak N of 128`.
 - Upload sets (hw-uplid 2026-12-22; `gs_pvr_run.h`, `gs_pvr_set.h`): the game writes one called sub-chain per texture (one or
-  two transfers: CLUT, image) and calls it again for every use. The VIF1 walker offers each call to `gs_pvr_upl_run`; a packet
+  two transfers: CLUT, image) and calls it again for every use. The VIF1 walker offers each call, and each row of them (a model's texture list in one tag, dc_gspacket.h `GP_TEX_CODE`), to `gs_pvr_upl_run`; a packet
   whose uploads are held by a set is taken in one step, without GIF parsing or identification of its transfers.
   - Taken only if: every word of the packet with a meaning equals the set's (addresses, formats, sizes, sources); the
     asset's stub (magic, check, block offset, span), read once per DMA chain (`dc_dma_chain_serial`), is the one the set was
