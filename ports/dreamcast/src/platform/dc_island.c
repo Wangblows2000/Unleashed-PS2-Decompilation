@@ -62,57 +62,87 @@ static void ki_unlock(uint32_t w) {   /* the last one out makes the waiting chan
     if (!n && W(w + 0x80) && !B(w + 0x8C)) func_005F3800(w);
 }
 
-/* Boxes of keyframed bodies that stand still. The game keeps such bodies awake (sleep counter 255: spear traps, moving platforms at
- * rest), and 0x5CABB0 made the same box from the same words at every step. All it reads of a body without child boxes is kept
- * beside the box it made: shape and the shape's first sixteen words (radius, half sizes), transform, both centres, turning radius and angle, and the
- * input's tolerance and quantisation. All of it and the box itself the same: nothing to do. A body that moved, or a box somebody else
- * wrote or marked stale (max < min), is made again. Not looked at: vertices behind a shape's pointers, which the game does not change. */
-#define KI_STILL 32   /* 192 bytes each; late 0x18 has 27 */
+/* Keyframed bodies that stand still. The game keeps them awake (platforms, traps, gates: 221 of the 225 bodies of an Eggmanland day), and each step moved them by
+ * nothing (0x5D46C0), made the same box from the same words (0x5CABB0) and put it where it was in the broadphase (0x636AB0).
+ * A body of type 6 without velocity and child boxes: a sum (two words) over all that the two functions read or write of it is taken before and after its step:
+ * the motion's matrix .. angular velocity, but the time in the fourth word of the old centre, the box, the shape and the shape's first sixteen words. Equal: the step
+ * is one that changes nothing, and as long as the sum stays the same only that time is written and the counts for falling asleep go on (hk_motion_rest).
+ * Whoever moves the body, gives it a velocity, a shape or a box, or marks its box stale changes the sum. Not looked at: vertices behind a shape's pointers,
+ * which the game does not change. One word changed always shows in the sum's first half. The input's tolerance and quantisation, and the
+ * step's 1 / dt (a word of the results), are the same for all bodies: ki_in; another one makes all anew. */
+#define KI_STILL 256   /* by the island's number: a list that loses one moves only its last */
 typedef uint32_t __attribute__((may_alias)) ki_w;
-typedef struct { uint32_t shape[16], xf[16], c0[3], c1[3], turn[2], box[8]; } ki_still;
-static ki_still ki_s[KI_STILL];
-static uint32_t ki_key[KI_STILL], ki_in[13], ki_now;
-static uint8_t ki_used[KI_STILL];
-static int ki_same(const uint32_t *a, uint32_t b_, int n) {
-    const ki_w *b = (const ki_w *)(uintptr_t)b_;
-    do if (*a++ != *b++) return 0; while (--n);
-    return 1;
+typedef struct { uint32_t a, b; } ki_sum;
+static struct { uint32_t body; ki_sum s; } ki_s[KI_STILL];
+static uint32_t ki_in[14];
+int32_t hk_motion_rest(uint32_t, uint32_t, int32_t);
+static __attribute__((noinline, optimize("O2"))) ki_sum ki_add(ki_sum s, uint32_t p_, int n8) {
+    const ki_w *p = (const ki_w *)(uintptr_t)p_;
+    uint32_t a = s.a, b = s.b;
+#define KI_1 a = (a << 1 | a >> 31) ^ *p++; b += a;
+    do { __builtin_prefetch(p + 8); KI_1 KI_1 KI_1 KI_1 KI_1 KI_1 KI_1 KI_1 } while (--n8);
+#undef KI_1
+    s.a = a; s.b = b;
+    return s;
 }
-static void ki_keep(uint32_t *a, uint32_t b_, int n) {
-    const ki_w *b = (const ki_w *)(uintptr_t)b_;
-    do *a++ = *b++; while (--n);
+static ki_sum ki_of(uint32_t b) {
+    const uint32_t t = W(b + 0x12C), sh = W(b + 0x10);
+    ki_sum s = { b, sh };
+    W(b + 0x12C) = 0;
+    s = ki_add(s, b + 0xE0, 7);
+    W(b + 0x12C) = t;
+    return ki_add(ki_add(s, b + 0x30, 1), sh, 2);
 }
-static void ki_box(uint32_t in, uint32_t list, uint32_t n) {
-    const uint32_t b = W(list);
-    if (n != 1 || B(b + 0xD8) != 6 || *(volatile uint16_t *)(uintptr_t)(b + 0x50)) { func_005CABB0(in, list, n); return; }
-    if (ki_in[0] != W(in + 4) || !ki_same(ki_in + 1, in + 0x20, 12)) {
-        ki_in[0] = W(in + 4); ki_keep(ki_in + 1, in + 0x20, 12);
-        for (int i = 0; i < KI_STILL; i++) ki_key[i] = 0;
+/* the island's body when it is one, of this world, and may stand still; else 0 */
+static uint32_t ki_quiet(uint32_t w, uint32_t is) {
+    if (W(is + 0x50) != 1 || W(is + 0x18) != w) return 0;
+    const uint32_t b = W(W(is + 0x4C));
+    if (B(b + 0xD8) != 6 || *(volatile uint16_t *)(uintptr_t)(b + 0x50)) return 0;
+    return (W(b + 0x1A0) | W(b + 0x1A4) | W(b + 0x1A8) | W(b + 0x1AC) | W(b + 0x1B0) | W(b + 0x1B4) | W(b + 0x1B8) | W(b + 0x1BC)) << 1 ? 0 : b;
+}
+static void ki_input(uint32_t w) {
+    const uint32_t in = W(w + 0x6C);
+    uint32_t d = 0;
+    for (int i = 0; i < 14; i++) {
+        const uint32_t v = i == 0 ? W(in + 4) : i == 13 ? W(w + 0x19C) : W(in + 0x1C + 4 * (uint32_t)i);
+        d |= v ^ ki_in[i]; ki_in[i] = v;
     }
-    const uint32_t sh = W(b + 0x10);
-    int k = 0, old = -1;
-    for (; k < KI_STILL && ki_key[k] != b; k++)
-        if (old < 0 && (!ki_key[k] || (uint8_t)(ki_now - ki_used[k]) > 1)) old = k;
-    if (k < KI_STILL) {
-        const ki_still *m = &ki_s[k];
-        ki_used[k] = (uint8_t)ki_now;
-        if (ki_same(m->c1, b + 0x130, 3) && ki_same(m->box, b + 0x30, 8) && ki_same(m->xf, b + 0xE0, 16) && ki_same(m->c0, b + 0x120, 3) &&
-            ki_same(m->turn, b + 0x17C, 2) && ki_same(m->shape, sh, 16)) return;
-    } else k = old;
-    func_005CABB0(in, list, n);
-    if (k < 0) return;   /* more of them than places: these are made every time */
-    ki_still *m = &ki_s[k];
-    ki_key[k] = b; ki_used[k] = (uint8_t)ki_now;
-    ki_keep(m->shape, sh, 16); ki_keep(m->xf, b + 0xE0, 16); ki_keep(m->c0, b + 0x120, 3); ki_keep(m->c1, b + 0x130, 3);
-    ki_keep(m->turn, b + 0x17C, 2); ki_keep(m->box, b + 0x30, 8);
+    if (d) for (int i = 0; i < KI_STILL; i++) ki_s[i].body = 0;
+}
+/* 0x60A860's broadphase, and the body's six end points have the keys of its box already: the update (0x636AB0) passes nobody and writes what is there.
+ * Noted moves of the player are looked at as there (dc_px_moved, dc_px_tie) */
+extern uint32_t dc_px_on;
+void dc_px_moved(uint32_t sap, uint32_t ids, uint32_t n);
+void dc_px_tie(uint32_t sap, const uint32_t *nk);
+#define H(a) (*(volatile uint16_t *)(uintptr_t)(a))
+static int ki_placed(uint32_t w, uint32_t b) {
+    const uint32_t bp = W(w + 0x54);
+    if (W(bp) != 0x00861130u || W(bp + 0x10)) return 0;
+    uint32_t nk[6];
+    const uint32_t sh = B(b + 0x3F) & 31u;
+    for (uint32_t k = 0; k < 3; k++) {
+        const uint32_t lo = W(b + 0x30 + 4 * k), hi = W(b + 0x40 + 4 * k);
+        if (!k && hi < lo) return 0;                                      /* no box yet */
+        nk[k] = (lo - ((uint32_t)B(b + 0x3C + k) << sh)) >> 15 & 0xFFFEu;
+        nk[3 + k] = (hi + ((uint32_t)B(b + 0x4C + k) << sh)) >> 15 | 1u;
+    }
+    uint32_t h = W(bp + 0xA0) + (W(b + 0x24) << 4) + 8, L = bp + 0xAC;
+    for (uint32_t k = 0; k < 3; k++, L += 12) {
+        const uint32_t l = W(L), p = H(h), e = H(h + (k ? 4 : 2));
+        if (e <= p || H(l + 4 * p) != nk[k] || H(l + 4 * e) != nk[3 + k]) return 0;
+        h -= k ? -2 : 8;
+    }
+    if (dc_px_on) { KI_BUF uint32_t id; id = b + 0x24; dc_px_moved(bp, A32(&id), 1); if (dc_px_on) dc_px_tie(bp, nk); }
+    return 1;
 }
 
 uint32_t __wrap_func_005DE980(uint32_t sim, uint32_t step) {
     KI_BUF float in[28] __attribute__((aligned(16)));   /* 0x5C8470 writes up to +0x58; the original keeps 0x6C bytes */
     int32_t still[KI_RUN];
+    ki_sum was[KI_RUN];
+    uint8_t how[KI_RUN];   /* 0: moves, 1: stands still, 2: its first step without velocity, or the last one still changed it */
     const uint32_t w = W(sim + 8), info = w + 0x1A0;
     ki_mon("func_005DE980");
-    ki_now++;
     for (uint32_t k = 0; k < 16; k += 4) W(w + 0x190 + k) = W(step + k);
     F(w + 0x2AC) = F(w + 0x2C0) * F(step + 8);
     F(w + 0x2B0) = (float)(int32_t)W(w + 0x2B4) * F(step + 12);
@@ -141,12 +171,24 @@ uint32_t __wrap_func_005DE980(uint32_t sim, uint32_t step) {
         in[5] = m; in[6] = m * n; in[7] = F(w + 0x1F4) * i; in[8] = F(w + 0x1A8); in[9] = F(w + 0x1FC) * i;
         in[16] = F(w + 0x1A4); in[17] = F(w + 0x1A8);
     }
+    ki_input(w);
     for (int32_t i = (int32_t)W(w + 0x2C) - 1; i >= 0;) {
         const int32_t most = W(w + 0x15C) ? 1 : KI_RUN;
         int32_t n = 0;
         for (; n < most && n <= i; n++) {
             const uint32_t is = W(W(w + 0x28) + 4 * (uint32_t)(i - n));
             if (W(is + 12)) break;
+            const uint32_t b = ki_quiet(w, is);
+            how[n] = 0;
+            if (b) {
+                const uint32_t m = (uint32_t)(i - n) % KI_STILL;
+                how[n] = 2; was[n] = ki_of(b);
+                if (ki_s[m].body == b && ki_s[m].s.a == was[n].a && ki_s[m].s.b == was[n].b) {
+                    how[n] = 1; W(b + 0x12C) = W(w + 0x190);
+                    still[n] = hk_motion_rest(info, b + 0xD0, 0x7FFFFFFF);
+                    continue;
+                }
+            }
             still[n] = (int32_t)func_005D46C0(info, w + 0x190, w + 0x1C0, W(is + 0x4C), W(is + 0x50), 0xD0);
         }
         const int32_t run = n ? n : 1;
@@ -155,7 +197,12 @@ uint32_t __wrap_func_005DE980(uint32_t sim, uint32_t step) {
             int32_t s;
             if (n) {
                 s = still[k];
-                ki_box(W(W(is + 0x18) + 0x6C), W(is + 0x4C), W(is + 0x50));
+                if (how[k] != 1) func_005CABB0(W(W(is + 0x18) + 0x6C), W(is + 0x4C), W(is + 0x50));
+                if (how[k] == 2) {
+                    const uint32_t b = W(W(is + 0x4C)), m = (uint32_t)i % KI_STILL;
+                    const ki_sum t = ki_of(b);
+                    ki_s[m].body = t.a == was[k].a && t.b == was[k].b ? b : 0; ki_s[m].s = t;
+                }
             } else s = (int32_t)func_005C8470(w + 0x190, info, A32(in), is, W(is + 0x4C), W(is + 0x50));
             if (s >= 6 && (B(is + 0x28) & 0xC) && B(W(is + 0x18) + 0xC5)) func_005EABE0(W(is + 0x18), is);
             if (W(w + 0x15C)) func_005E34F0(w, is, step);
@@ -245,7 +292,8 @@ uint32_t __wrap_func_00636540(uint32_t sim, uint32_t step) {
     W(w + 0x84) = W(w + 0x84) + 1;
     for (int32_t i = 0; i < (int32_t)W(w + 0x2C); i++) {
         const uint32_t is = W(W(w + 0x28) + 4 * (uint32_t)i);
-        func_00636AB0(sim, W(is + 0x4C), W(is + 0x50), w, 0);
+        const uint32_t l = W(is + 0x4C), n = W(is + 0x50);
+        if (n != 1 || !ki_placed(w, W(l))) func_00636AB0(sim, l, n, w, 0);
         if (KI_FULL()) { ki_unlock(w); return 0; }
     }
     ki_unlock(w);
