@@ -136,6 +136,7 @@ uint32_t dc_vm_zv_yield(void) {
 }
 static uint32_t inuse(void) { uint32_t vt; dc_zr_vblocks(&vt); return dc_zr_frames() * 32 + vt - dc_zr_free_blocks(); }
 static uint16_t put_fit(uint32_t len);
+static uint16_t put_ref(uint32_t len);
 static void test_yield(void) {
     uint16_t v[32];
     uint32_t vt, vu;
@@ -280,6 +281,30 @@ static void test_trim_lent(void) {
     for (unsigned k = 0; k < NE; k++) { CHECK(check_ref(v[k]), "trim lent: entry %u at the end", k); free_ref(v[k]); }
     reap_all();
     printf("zvram_rt: given to the code slots: %u zframes, back %u, at most %u a call; pool frames %u -> 0 at the end\n", t, g, most, f0);
+}
+/* empty zframes all over the range, some given to the code slots: the rest is still one run, and a 600 KiB request finds it */
+static void test_trim_run(void) {
+    uint16_t v[2 * NVF]; uint32_t vt; unsigned t = 0, g = 0, n = 0;
+    for (unsigned k = 0; k < 2 * NVF; k++) v[k] = put_ref(16 * 2048 - 4 * k);   /* two a zframe */
+    for (unsigned k = 0; k < NVF; k++) if (k % 3 == 1 || k == 8 || k == 11) { free_ref(v[2 * k]); free_ref(v[2 * k + 1]); v[2 * k] = v[2 * k + 1] = 0; }
+    while (t < 99 && dc_zvram_trim()) t++;
+    dc_zr_vblocks(&vt);
+    CHECK(t == 3 && vt == (NVF - t) * 32 && NVF - t >= 10, "trim run: %u went, %u blocks", t, vt);
+    CHECK(dc_zvram_release_run(600u << 10) >= 600u << 10, "trim run: no run of 600 KiB after %u trims", t);
+    for (unsigned k = 0; k < 2 * NVF; k++) CHECK(!v[k] || check_ref(v[k]), "trim run: entry %u", k);
+    zv_host_ms += DC_ZV_CALM_MS;
+    for (int k = 0; k < 80; k++) { g += dc_zvram_grow(8u << 20); while (dc_zr_compact()) reap_all(); zv_host_ms += DC_ZV_CALM_MS; }
+    dc_zr_vblocks(&vt);
+    CHECK(dc_zr_frames() == 0 && g >= 10, "trim run: %u back, %u pool frames", g, dc_zr_frames());
+    for (; n < 64 && vt < NVF * 32; n++) {               /* all back for the tests below: the store has to fill */
+        static uint16_t w[64];
+        w[n] = put_fit(30000); dc_zvram_grow(8u << 20); dc_zr_vblocks(&vt);
+        if (vt == NVF * 32 || n == 63) for (unsigned k = 0; k <= n; k++) { CHECK(check_ref(w[k]), "trim run: filler %u", k); free_ref(w[k]); }
+    }
+    CHECK(vt == NVF * 32, "trim run: %u blocks at the end", vt);
+    for (unsigned k = 0; k < 2 * NVF; k++) free_ref(v[k]);
+    reap_all();
+    printf("zvram_rt: %u zframes given from one end: 600 KiB in one run beside them\n", t);
 }
 /* a large VRAM request refused for fragmentation (gs_pvr.c: a 600 KiB screen capture buffer): dc_zvram_release_run
  * through a dc_vm_zv_yield_at stand-in (src/mem/dc_vmem.c's loop over the test's pool frames) */
@@ -532,6 +557,7 @@ int main(void) {
     test_yield();
     test_lend();
     test_trim_lent();
+    test_trim_run();
     test_run();
     test_probe();
     test_code_slots();
