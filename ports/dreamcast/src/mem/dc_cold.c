@@ -1541,10 +1541,11 @@ static void play_watch(void) {
         /* The stage is set up: what the play runs first comes now, pinned, while the game still loads. Read at the play start it was a drive
          * command each in the first two updates (300-480 ms); kept in VRAM through the load it cost the slots of the stage's file pages. */
         if (!core_pinned && !core_pages) {
+            dc_vm_mix(NULL, 0);                               /* as at the stage entry */
             core_pages = first_pages(pg);
             for (uint32_t k = 0; k < core_pages; k++) { (void)*(volatile uint32_t *)(uintptr_t)pg[k]; core_pinned += (uint32_t)dc_vm_pin(pg[k], 1, 1); }
             printf("cold: before the play: %lu of %lu pages pinned\n", (unsigned long)core_pinned, (unsigned long)core_pages);
-            dc_vm_mix(l2_victim, 8);                          /* fewer where the pins leave no two frames beside them */
+            dc_vm_mix(l2_victim, l2_nv ? 8 : 0);                          /* fewer where the pins leave no two frames beside them */
         }
         return;
     }
@@ -1581,7 +1582,7 @@ static void play_watch(void) {
         core_pinned = 0; core_pages = 0; active = 0; play_on = 0; next_go = next_due = 0; ps_ok = 0; lend_pg = keep; lend_tick = 0;
         /* The update that restarts a stage, a load's and a menu's run 40 pages, about 5 of 16 parts of each, more than there are frames: they went round
          * (0x18, restart after a fall: one update of 2 s, three pages in turn).  So parts here too, in more frames than the play leaves */
-        dc_vm_mix(l2_victim, 8);
+        dc_vm_mix(l2_victim, l2_nv ? 8 : 0);                 /* (a movie takes the slots: then all pages come whole, from the disc) */
         if (key || m != MODE_ACTION) left = 0;
         else if (left && ms == MS_RESULT) left_keep();            /* not in state 10: a miss goes back to play without a load */
         if (warm) warm_load(m);
