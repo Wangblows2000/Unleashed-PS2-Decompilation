@@ -1887,11 +1887,14 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
 }
 /* A screen capture buffer that holds no screen target's newest content, with no screen scene open, unused (rendered into,
  * copied from or sampled) for scr_idle_ms goes back to the VRAM heap (the code-page cache grows into it at the same flip,
- * src/mem/dc_cold.c); tgt_buf makes it again when a scene needs it, and scr_idle_ms doubles (no ping-pong).
+ * src/mem/dc_cold.c); tgt_buf makes it again when a scene needs it. Needed again within scr_idle_ms of that: the wait doubles, up to 12 s
+ * (no ping-pong); needed later: 3 s again. (It doubled at every return, up to 192 s, and never fell: after a few pictures cut in a stage
+ * each buffer then stood unused for minutes in the place of nine code slots. Dragon Road, 90 s: 22+45 -> 22+18.)
  * g55 Dragon Road: two background copies at the start of play made the 2nd 1 MiB buffer, then unused but kept - L2
  * code slots 18+32 -> 18+13, 14 disc page-ins/s. */
 static inline uint32_t scr_bytes(void) { return SCR_STRIDE * 480u * 2u; }   /* = tgt_bytes() of a screen target: 640x480 stride buffer, 614400 B */
-static uint32_t scr_seen[SCR_N], scr_ms[SCR_N], scr_idle_ms = 3000, scr_freed;
+#define SCR_IDLE_MS 3000u
+static uint32_t scr_seen[SCR_N], scr_ms[SCR_N], scr_idle_ms = SCR_IDLE_MS, scr_freed, scr_free_ms;   /* scr_free_ms: when the last one went back */
 static int scr_held(int k) {   /* screen buffer k holds the newest content of a used screen target, or a screen scene is open */
     for (int i = 0; i < TGT_MAX; i++) if (tg[i].used && tg[i].screen && (tg[i].latest == k || tg[i].open >= 0)) return 1;
     return 0;
@@ -1906,7 +1909,7 @@ static void scr_idle_free(void) {
         vfree(scr_buf[k], scr_bytes(), scr_stamp[k]); vram_rtt -= scr_bytes(); scr_buf[k] = NULL;
         printf("GS-PVR: screen capture buffer %d (%lu KiB) back to the VRAM heap after %lu ms unused (%lu given back)\n", k,
                (unsigned long)(scr_bytes() >> 10), (unsigned long)(now - scr_ms[k]), (unsigned long)++scr_freed);
-        scr_ms[k] = 0;
+        scr_ms[k] = 0; scr_free_ms = now;
     }
 }
 static int tgt_buf(tgt_t *T, int k) {
@@ -1914,7 +1917,10 @@ static int tgt_buf(tgt_t *T, int k) {
     if (*p) return 1;
     *p = vram_alloc(tgt_bytes(T), 0);
     if (!*p) { warn_once(22, "PVR VRAM exhausted for render target"); return 0; }
-    if (T->screen && scr_freed && scr_idle_ms < 192000) scr_idle_ms *= 2;
+    if (T->screen && scr_freed) {
+        if ((uint32_t)timer_ms_gettime64() - scr_free_ms >= scr_idle_ms) scr_idle_ms = SCR_IDLE_MS;
+        else if (scr_idle_ms < 4 * SCR_IDLE_MS) scr_idle_ms *= 2;
+    }
     return 1;
 }
 static int strm = -1, strm_l = -1;   /* scene whose list strm_l streams to the TA (list_spill), -1 none */
