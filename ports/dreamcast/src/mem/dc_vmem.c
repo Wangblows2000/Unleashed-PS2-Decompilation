@@ -2818,6 +2818,63 @@ void dc_vm_anon_report(void) {
     dc_vm_census("report");
 }
 
+/* ---- mixed frames (docs/MEMORY_FIT.md 20.12) ----
+ * A code page that cycles runs 1.8 of its 16 parts per stay, so a frame given to one page is nearly empty. In stage play, once the stage list is
+ * pinned, MX_N frames hold 4 KiB parts of any pages that L2 holds: 64 parts instead of 4 pages. A part keeps bits 12-13 of its address (cache
+ * colour), so each frame has 4 places per colour. They are filled in turn; when the colour is full the frame filled longest ago gives up
+ * all its parts: one UTLB flush and one CCR.ICI per 4-16 parts, not per page. What is dropped is still in L2, nothing is written. A page has
+ * its parts here or a frame of its own (frame_map), never both: SH-4 stops on two UTLB entries for one address. */
+#define MX_N 4u
+static uint8_t mx_f[MX_N], mx_cnt[4];                     /* their frames (busy 3); places taken per colour in the one being filled */
+static uint32_t mx_n, mx_cur, mx_ld[MX_N], mx_own[MX_N][16];   /* mx_own: address of the part, 0 = none; mx_ld as fr[].ld */
+static uint32_t mx_solid;                                 /* page that is to get a frame of its own (dc_vm_pin) */
+static uint8_t *mx_at(uint32_t va, uint32_t *m) {         /* where the part at va is, NULL = in no mixed frame */
+    for (*m = 0; *m < mx_n; ++*m)
+        for (uint32_t s = va >> 12 & 3u; s < 16; s += 4) if (mx_own[*m][s] == (va & ~(DC_VM_PART - 1))) return pool + mx_f[*m] * DC_VM_FRAME + s * DC_VM_PART;
+    return NULL;
+}
+static void mx_empty(uint32_t m) {                        /* IRQs masked, as all below */
+    memset(mx_own[m], 0, sizeof mx_own[m]);
+    if (mx_ld[m] == tlb_gen) tlb_flush_dyn();
+}
+static void mx_off(void) {
+    for (uint32_t m = 0; m < mx_n; m++) { mx_empty(m); fr[mx_f[m]].busy = 0; }
+    mx_n = 0;
+}
+static int mx_page(uint32_t va, int drop) {               /* has the page at va parts here (drop: no longer) */
+    int n = 0, fl = 0;
+    for (uint32_t m = 0; m < mx_n; m++)
+        for (uint32_t s = 0; s < 16; s++) {
+            if ((mx_own[m][s] ^ va) >= DC_VM_FRAME) continue;
+            n++;
+            if (drop) { mx_own[m][s] = 0; fl |= mx_ld[m] == tlb_gen; }
+        }
+    if (fl) tlb_flush_dyn();
+    return n;
+}
+static int mx_miss(region_t *r, uint32_t va) {            /* TLB-miss exception, the page has no frame: 1 = the part is mapped */
+    const uint32_t a = va & ~(DC_VM_PART - 1), c = a >> 12 & 3u, base = a & ~(DC_VM_FRAME - 1);
+    uint32_t m;
+    if (!mx_n || !r->part) return 0;
+    uint8_t *d = mx_at(a, &m);
+    if (!d) {
+        if (base == mx_solid || r->part(NULL, a, 1)) return 0;
+        if (mx_cnt[c] == 4) {
+            mx_cur = (mx_cur + 1) % mx_n;
+            mx_empty(mx_cur); memset(mx_cnt, 0, sizeof mx_cnt);
+            cache_write_ccr(0, 0x800);                    /* no translation leads there: nothing of the frame comes back into the I-cache */
+        }
+        const uint32_t s = c + 4u * mx_cnt[c];
+        m = mx_cur; d = pool + mx_f[m] * DC_VM_FRAME + s * DC_VM_PART;
+        if (r->part(d - (a - base), a, mx_page(base, 0) ? 0 : 2)) return 0;
+        dcache_wback_range((uintptr_t)d, DC_VM_PART);
+        mx_own[m][s] = a; mx_cnt[c]++;
+    }
+    ldtlb(a, (uintptr_t)d & 0x1FFFFFFFu, DC_VM_4K, DC_VM_RO, 1);
+    mx_ld[m] = tlb_gen;
+    return 1;
+}
+
 /* clock replacement; frames being filled by a thread are skipped */
 /* second chance, and for two turns of the hand a frame loaded into the UTLB since the last flush also counts as used
  * (it is: and evicting it costs a flush, i.e. a refill of every dynamic translation) */
@@ -2831,7 +2888,9 @@ static unsigned pick_victim(void) {
         if (f->ld == tlb_gen && spins < 2 * nfr) continue;
         return i;
     }
-    return nfr;
+    if (!mx_n) return nfr;
+    hand = mx_f[0]; mx_off();                             /* every other frame is busy */
+    return pick_victim();
 }
 static void evict(unsigned i) {
     frame_t *f = &fr[i];
@@ -2850,6 +2909,7 @@ static void frame_clean(unsigned i) {
     cache_write_ccr(0, 0x800);                          /* CCR.ICI: invalidate the whole I-cache (blocks IRQs itself) */
 }
 static void frame_map(unsigned i, region_t *r, uint32_t page) {
+    if (mx_n) mx_page(r->va + page * DC_VM_FRAME, 1);
     fr[i].region = (int16_t)(r - reg); fr[i].page = (uint16_t)page; fr[i].ref = 1; fr[i].busy = 0; fr[i].have = 0xFFFF;
     r->pt[page] = (uint16_t)i;
 }
@@ -2862,7 +2922,9 @@ static void frame_publish(unsigned i, region_t *r, uint32_t page) { frame_clean(
  * SH-4 stops on two UTLB entries for one address: a frame filled up goes to its 64 KiB entry only after a flush since its last load (ld). */
 static int pg_has(const region_t *r, uint32_t page, uint32_t va) {
     const uint32_t p = r->pt[page];
-    return !(p & PT_PART) || (p != NONE && (fr[p & ~PT_PART].have >> (va >> 12 & 15u) & 1u));
+    uint32_t m;
+    if (p == NONE) return mx_at(va, &m) != NULL;
+    return !(p & PT_PART) || (fr[p & ~PT_PART].have >> (va >> 12 & 15u) & 1u);
 }
 static int part_fill(region_t *r, uint32_t page, unsigned i, uint32_t k) {   /* IRQs masked; 1 = part k is there */
     frame_t *f = &fr[i];
@@ -2983,22 +3045,46 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
         return (r->pa + (va - r->va)) & 0x1FFFFFFFu;
     }
     uint32_t page = (va - r->va) / DC_VM_FRAME, off = (va - r->va) % DC_VM_FRAME;
-    if (!pg_has(r, page, va)) return 0xFFFFFFFFu;
-    const uint32_t i = r->pt[page] & ~PT_PART;
-    if (run) *run = r->pt[page] & PT_PART ? DC_VM_PART - off % DC_VM_PART : DC_VM_FRAME - off;
-    return (((uintptr_t)pool + i * DC_VM_FRAME) & 0x1FFFFFFFu) + off;
+    uint32_t pa = 0xFFFFFFFFu, n = 0;
+    const int o = irq_disable();                          /* one look: in between, the page can leave and come back without this part */
+    if (pg_has(r, page, va)) {
+        const uint16_t p = r->pt[page];
+        const uint32_t part = off % DC_VM_PART;
+        if (p == NONE) {                                  /* a part in a mixed frame */
+            uint32_t m;
+            const uint8_t *d = mx_at(va, &m);
+            if (d) { pa = ((uintptr_t)d & 0x1FFFFFFFu) + part; n = DC_VM_PART - part; }
+        } else {
+            pa = (((uintptr_t)pool + (p & ~PT_PART) * DC_VM_FRAME) & 0x1FFFFFFFu) + off;
+            n = p & PT_PART ? DC_VM_PART - part : DC_VM_FRAME - off;
+        }
+    }
+    irq_restore(o);
+    if (run && n) *run = n;
+    return pa;
 }
 int dc_vm_resident(uint32_t va) {
     region_t *r = find(va);
     return r && r->kind == K_PAGED && pg_has(r, (va - r->va) / DC_VM_FRAME, va);
 }
+static void pg_touch(uint32_t va) { (void)*(volatile uint32_t *)(uintptr_t)va; }
 /* pinned frame: busy 2 (pick_victim skips busy frames; a thread fill marks its frame busy 1 until frame_publish) */
 static uint8_t pin_use[256];                            /* per code frame: dc_vm_pin_sample; a new pin starts high, judged from the next window on */
 int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     region_t *r = find(va);
     if (!r || r->kind != K_PAGED || !size) return 0;
     uint32_t p = (va - r->va) / DC_VM_FRAME, e = (va + size - 1 - r->va) / DC_VM_FRAME, np = r->size / DC_VM_FRAME;
-    if (on) for (uint32_t q = p; q <= e && q < np; q++) pg_whole(r, q);   /* a pinned page lends its L2 slot (dc_cold.c l2_lend): the frame must hold all of it */
+    if (on) for (uint32_t q = p; q <= e && q < np; q++) {
+        if (mx_n && r->part && r->pt[q] == NONE) {        /* out of the mixed frames, into one of its own */
+            mx_solid = r->va + q * DC_VM_FRAME;
+            int o = irq_disable();
+            mx_page(mx_solid, 1);
+            irq_restore(o);
+            pg_touch(mx_solid);
+            mx_solid = 0;
+        }
+        pg_whole(r, q);
+    }   /* a pinned page lends its L2 slot (dc_cold.c l2_lend): the frame must hold all of it */
     int n = 0, o = irq_disable();
     unsigned held = 0;
     for (unsigned i = 0; i < nfr; i++) held += fr[i].busy == 2;
@@ -3028,6 +3114,22 @@ void *dc_vm_frame_take(void (*out)(void *frame)) {
     return f;
 }
 void dc_vm_frame_give(void *frame) { fr[((uint8_t *)frame - (uint8_t *)pool) / DC_VM_FRAME].busy = 0; }   /* holds no page: the next victim */
+void dc_vm_mix(void (*out)(void *frame)) {
+    int o;
+    for (uint32_t k = 0; out && k < MX_N && mx_n < MX_N; k++) {
+        uint8_t *f = dc_vm_frame_take(out);
+        if (!f) return;
+        o = irq_disable();
+        const uint32_t i = (uint32_t)(f - pool) / DC_VM_FRAME;
+        if (!mx_n) { mx_cur = 0; memset(mx_cnt, 4, sizeof mx_cnt); }   /* the first miss begins a frame: CCR.ICI */
+        memset(mx_own[mx_n], 0, sizeof mx_own[0]); mx_ld[mx_n] = 0; fr[i].busy = 3; mx_f[mx_n++] = (uint8_t)i;
+        irq_restore(o);
+    }
+    if (out || !mx_n) return;
+    o = irq_disable();
+    mx_off();
+    irq_restore(o);
+}
 /* Use of the pinned code frames: a sample every 250 ms (dc_cold.c play_watch) counts the frames whose translation was
  * loaded after one of the last two flushes, i.e. code run in the last few frames (a flush empties the UTLB, every page of
  * the current frame loads again). 8 samples = one window of play_hot. */
@@ -3530,7 +3632,7 @@ static void miss(irq_t code, irq_context_t *ctx, void *data) {
         ldtlb(r->va + page * DC_VM_FRAME, ((uintptr_t)pool + i * DC_VM_FRAME) & 0x1FFFFFFFu, DC_VM_64K, DC_VM_RO, 1);
         dc_vm_stats.miss_paged_resident++;
         return;
-    }
+    } else if (mx_miss(r, va)) { dc_vm_stats.miss_paged_resident++; return; }
     /* a page-in is needed: may this context block? */
     int blk = ctx->sr & 0x10000000u ? DC_VM_F_BL : ctx->sr & 0xF0u ? DC_VM_F_MASKED : is_noblock() ? DC_VM_F_NOBLOCK : 0;
     if (r->thread_fill && !blk) {                        /* redirect the thread to the pager */

@@ -1437,6 +1437,11 @@ does the same for ANON pages). Pages from the disc, overlay pages and builds wit
 coldsum_host; on the emulator tests/mem vmtest ("part_*") and coldtest.
 **Log.** "cold: rate ... l2 hits N (.. us each, +M parts)": N page-ins, M further parts; "us each" is the time of both by N.
 
+Mixed frames (2026-12-25, hw-repack). In stage play, once the stage list is pinned, four of the six free frames hold 4 KiB parts of any .cold pages
+that L2 holds, 16 places a frame, 4 per cache colour (`mx_miss`, src/mem/dc_vmem.c). Replay of 35 plays (estimate): page-ins 18.2 -> 6.6 a 100 ms step,
+parts copied 76 -> 54 (sums over the plays). Overlay pages, pages from the disc and pinned pages still take whole frames, so two free frames are
+left for them; when both are busy the four go back to the clock (`pick_victim`).
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**
