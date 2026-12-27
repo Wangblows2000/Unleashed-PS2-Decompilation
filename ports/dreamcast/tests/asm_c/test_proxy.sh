@@ -40,19 +40,22 @@ $T/nat ../../orig/SLUS_218.46 $N $ST > $T/nat.txt
 cmp $T/ref.txt $T/nat.txt || { diff $T/ref.txt $T/nat.txt | head -8; echo "test_proxy: FAILED"; exit 1; }
 echo "test_proxy: $(wc -l < $T/ref.txt) casts and rays of $N worlds equal"
 # how often each way was taken: the short way, the trips after all, the way back to W, moves made for another access
-sed -e 's/^static uint32_t px_set;.*/&\nunsigned long px_c[4]; __attribute__((destructor)) static void px_say(void) { extern int dprintf(int, const char *, ...); dprintf(2, "short %lu trips %lu back %lu forced %lu\\n", px_c[0], px_c[1], px_c[2], px_c[3]); }/' \
+sed -e 's/^static uint32_t px_set;.*/&\nunsigned long px_c[5]; __attribute__((destructor)) static void px_say(void) { extern int dprintf(int, const char *, ...); dprintf(2, "short %lu trips %lu back %lu forced %lu still %lu\\n", px_c[0], px_c[1], px_c[2], px_c[3], px_c[4]); }/' \
     -e 's/^        px.n = 0;$/        px.n = 0; px_c[0]++;/' -e 's/^trips:$/trips: px_c[1]++;/' -e 's/^    px_move(ph, wb);/    px_c[2]++; px_move(ph, wb);/' \
-    -e 's/^    if (!ph) return;/    if (!ph) return; px_c[3]++;/' src/platform/dc_proxy.c > $T/cov.c
+    -e 's/^        if (px_at(a0, sap, &k)) { /& px_c[4]++; /' -e 's/^    if (!ph) return;/    if (!ph) return; px_c[3]++;/' src/platform/dc_proxy.c > $T/cov.c
 new $T/cov $T/cov.c
 $T/cov ../../orig/SLUS_218.46 $N $ST 2> $T/cov.txt > /dev/null; echo "test_proxy: $(tail -1 $T/cov.txt)"
-awk '/^short/ { exit !($2 > 1000 && $4 > 100 && $6 > 20 && $8 > 100) }' $T/cov.txt || { echo "test_proxy: a way is not tested"; exit 1; }
+awk '/^short/ { exit !($2 > 1000 && $4 > 100 && $6 > 20 && $8 > 100 && $10 > 1000) }' $T/cov.txt || { echo "test_proxy: a way is not tested"; exit 1; }
+$T/ref ../../orig/SLUS_218.46 $((N / 8)) $ST > $T/ref8.txt
 neg() {   # neg NAME SED-EXPR [FILE]
   f=${3:-dc_proxy}; sed "$2" src/platform/$f.c > $T/mut.c
   if cmp -s $T/mut.c src/platform/$f.c; then echo "test_proxy: control ($1) changes nothing"; exit 1; fi
   if [ $f = dc_proxy ]; then new $T/mut $T/mut.c; else $CXX -x c -ffunction-sections -fdata-sections -c -o $T/gfm.o $T/mut.c; new $T/mut src/platform/dc_proxy.c $T/gfm.o; fi
-  rc=0; timeout 1200 $T/mut ../../orig/SLUS_218.46 $N $ST > $T/mut.txt 2>/dev/null || rc=$?
-  if [ $rc = 124 ]; then echo "test_proxy: control ($1) ran out of time: nothing shown"; exit 1; fi
-  if [ $rc = 0 ] && cmp -s $T/ref.txt $T/mut.txt; then echo "test_proxy: negative control passed: the test cannot see a wrong $1"; exit 1; fi
+  for n in $((N / 8)) $N; do   # most show in the first worlds
+    [ $n = $N ] && r=$T/ref.txt || r=$T/ref8.txt; rc=0; timeout 1200 $T/mut ../../orig/SLUS_218.46 $n $ST > $T/mut.txt 2>/dev/null || rc=$?
+    if [ $rc = 124 ]; then echo "test_proxy: control ($1) ran out of time: nothing shown"; exit 1; fi
+    if [ $rc = 0 ] && cmp -s $r $T/mut.txt; then [ $n != $N ] || { echo "test_proxy: negative control passed: the test cannot see a wrong $1"; exit 1; }; else break; fi
+  done
   if [ $rc = 0 ]; then echo "test_proxy: negative control ($1) FAILs as required"; else echo "test_proxy: negative control ($1) FAILs as required (ends with rc $rc)"; fi
 }
 neg "ray that sees the proxy between move and cast" 's/^    dc_px_flush();$/    ;/'
@@ -68,6 +71,8 @@ neg "agent that keeps a state" 's/ || !PX_IS(S32(S32(S32(l)) + 0x1C), func_0055F
 neg "phantom with listeners on the way" 's/if (px_meets(&e, k)) return 1;//'
 neg "pair with another phantom" 's/(S32(S32(l + 4) + 0x18) \& 0xFFu) != 1 || //'
 neg "place of the proxy after another phantom's move" 's/ == PX_VT \&\& !dc_px_on) {/ == PX_VT) {/'
+neg "still phantom by its lower edges alone" 's/ | (uint32_t)(e.k.hi\[i\] ^ k->hi\[i\])//'
+neg "still phantom with trips noted" 's/ || dc_px_on == ph || (S32/ || (S32/'
 neg "side of equal keys" 's/^        px_ties(sap, ph, &wk, &nk);//'
 neg "body that comes to a key of the parked proxy" 's/^    if (t) dc_px_flush();//'
 neg "other access" 's/{ if (dc_px_on) dc_px_flush(); return __real_/{ return __real_/'
