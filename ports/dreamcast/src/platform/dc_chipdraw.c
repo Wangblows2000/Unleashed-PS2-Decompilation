@@ -13,6 +13,7 @@
  * Host test tests/asm_c/test_chipdraw.sh. */
 #include <stdint.h>
 #include "dc_nnsphere.h"
+#include "dc_hidden.h"
 
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define B(a) (*(volatile uint8_t *)(uintptr_t)(a))
@@ -93,6 +94,7 @@ static inline void cd_fog(uint32_t on) {   /* func_00527C90 */
 static uint32_t cd_draw(uint32_t c, uint32_t opaque) {
     if (!W(c + 0x194) || !B(c + 0x28)) return 0;
     if (B(c + 0x2E) == 1 && (int32_t)W(c + 0x40) >= 0) return 0;
+    if (dc_hid_part(c)) { B(c + 0x28) = 0; return 0; }   /* whole behind the course: as one outside the view.  First, so that every part is known before one is switched off */
     if (opaque && W(c + 0x4C) != 8) {   /* func_001139B0: outside the view: off until the next update */
         const uint32_t cam = W(0x00872CACu);
         const uint32_t m = ((cd_fn)mips_resolve(W(W(cam) + 0x24)))(cam, R1);
@@ -100,7 +102,7 @@ static uint32_t cd_draw(uint32_t c, uint32_t opaque) {
         uint32_t f;
         const float *sph = dc_ns_find(obj, &f);
         if (!sph) sph = (const float *)(uintptr_t)obj;
-        if (func_005160C0(c + 0x160, m, sph[3]) == 0x10) { B(c + 0x28) = 0; return 0; }
+        if (func_005160C0(c + 0x160, m, sph[3]) == 0x10) { B(c + 0x28) = 0; dc_hid_end(); return 0; }
     }
     /* func_001142C0 */
     const uint32_t p = W(CD_OWNER), q = W(p), o = q ? W(q) : 0;
@@ -132,6 +134,7 @@ static uint32_t cd_draw(uint32_t c, uint32_t opaque) {
         if (near) __wrap_func_00113A20(c, 0x307, 0); else __wrap_func_00113A20(c, 0x305, 0x60);
         W(CD_HOOK) = hook;
     }
+    dc_hid_end();
     if (B(c + 0x2B) == 1) {
         if (o || !opaque) B(CD_LIGHT + 3) = (uint8_t)on;
         if (o) { cd_shadow(o, on); cd_fog(on); }
