@@ -1,11 +1,11 @@
-/* Does the console draw a scene of several passes (pvr_ta.h TA_PASS_MAX) as one scene? It hung a console on 27 Dec 2026 (bench disc a99b0f7dd).
- * Run only by tests/pvr/pvrtest_pass.c. A 256 x 32 target, one check a tile; scenes of 1 (the test itself), 2, 3 and 4 passes in turn, read back by the CPU.
+/* Does the console draw a scene of several passes (pvr_ta.h TA_PASS_MAX) as one scene? BENCH=1 discs only (dc_bench.c, one line in the table)
+ * and tests/pvr/pvrtest_pass.c. A 256 x 32 target, one check a tile; scenes of 1 (the test itself), 2, 3 and 4 passes in turn, read back by the CPU.
  *   A  near in the first pass, far in the last one: hidden (region array bit 30, depth kept)       E  drawn in the last pass only
  *   B  far, then near: covered                                                                   F  a punch-through strip in front of the first pass's layer
  *   C  a half transparent layer of the last pass over the first one's colour (bit 28, no flush)     G  the same behind it: hidden
  *   D  drawn in the first pass only: stays (positions kept by TA_LIST_CONT)                        H  overflow blocks of object pointers in every pass
  * Game thread, no scene open, pool empty (else 0: ask again later). out: "PASS2 ok", the tiles that are wrong for each number of passes (0: that
- * scene wrote nothing), or "no answer": no scene wrote anything, one pass neither (an emulator that keeps render targets to itself). */
+ * scene wrote nothing) and "e" with the error interrupts of the test's scenes (SB_ISTERR: 8 pointers past TA_OL_LIMIT, 4 vertices past theirs), or "no answer": no scene wrote anything, one pass neither (an emulator that keeps render targets to itself). */
 #include <stdio.h>
 #include <string.h>
 #include "pvr_ta.h"
@@ -73,13 +73,19 @@ static uint32_t pt_scene(pvr_ptr_t to, uint32_t n) {   /* bit t: tile t is wrong
     return bad | (old == 72 ? 1024u : 2048u | wrong);
 }
 _Static_assert(TA_PASS_MAX == 4, "ta_passtest");
+extern uint32_t dc_holly_err __attribute__((weak));      /* error bits since boot (dc_kosfast.c); from the test's start only its own, so a hang report's S tells them apart */
+static inline int ta_passtest_ready(void) { return !(ta_is_open || ta_cnt[0] | ta_cnt[1] | ta_cnt[2] || ta_free_chunks() < TA_NCHUNKS); }
 static int ta_passtest(char *out, size_t size) {
-    if (ta_is_open || ta_cnt[0] | ta_cnt[1] | ta_cnt[2] || ta_free_chunks() < TA_NCHUNKS) return 0;
+    if (!ta_passtest_ready()) return 0;
     pvr_ptr_t to = pvr_mem_malloc(PT_W * PT_H * 2);
     if (!to) { snprintf(out, size, "PASS2 not run: no VRAM"); return 1; }
     uint32_t clip[TA_NLISTS], bad[TA_PASS_MAX] = { 0 }, any = 0;
     memcpy(clip, ta_end_clip, sizeof clip); memset(ta_end_clip, 0, sizeof clip);
+    uint32_t err = 0;
+    const uint32_t err0 = &dc_holly_err ? dc_holly_err : 0;
+    if (&dc_holly_err) dc_holly_err = 0;
     for (int r = 0; r < 25; r++) for (uint32_t n = 1; n <= TA_PASS_MAX; n++) bad[n - 1] |= pt_scene(to, n);
+    if (&dc_holly_err) { err = dc_holly_err; dc_holly_err |= err0; }
     memcpy(ta_end_clip, clip, sizeof clip);
     pvr_mem_free(to);
     if ((bad[0] | bad[1] | bad[2] | bad[3]) == 1024) {     /* no scene wrote anything, one pass neither: says nothing about passes */
@@ -93,6 +99,8 @@ static int ta_passtest(char *out, size_t size) {
         s[k] = 0; any |= (uint32_t)k;
         if (k && o < (int)size) o += snprintf(out + o, size - (size_t)o, " %lu:%s", (unsigned long)n + 1, s);
     }
+    any |= err;
+    if (err && o < (int)size) o += snprintf(out + o, size - (size_t)o, " e%lx", (unsigned long)err);
     if (o < (int)size) snprintf(out + o, size - (size_t)o, any ? " BAD" : " ok (1 to %u passes, 100 scenes)", TA_PASS_MAX);
     return 1;
 }

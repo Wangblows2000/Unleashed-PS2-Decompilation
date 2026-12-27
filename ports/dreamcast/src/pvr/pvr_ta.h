@@ -75,8 +75,9 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 #define TA_PASS_MAX 4u
 /* Passes a scene of the game may have. 1: none is continued, a scene that needs more is cut (gs_pvr.c strm_flush). A console stopped in the only
  * picture of 415 s that had a second pass (disc 1fd5a3342: "L1/0", render never over), and none has confirmed yet that it draws such scenes.
- * 27 Dec 2026: the console test (ta_passtest.h, then the bench disc's last row, disc a99b0f7dd) hung as well: 20 render timeouts on scenes of
- * 1 to 4 passes. Stays 1 until tests/pvr/pvrtest_pass.c passes on a console. */
+ * 27 Dec 2026: the bench disc a99b0f7dd hung in the test as well (20 render timeouts, 2 passes); hw-ollimit is the likely cure, not proven.
+ * TA_PASS_MAX again once the last row of a bench disc, which always tries 1 to 4 passes (ta_passtest.h), says "PASS2 ok" on a console AND the bins
+ * of the passes have a hard guard: now only opb_ok's estimate keeps a pass's overflow blocks off bins written before (pvr_ta.c ta_pass_begin). */
 #ifndef TA_GAME_PASSES   /* (tests/pvr try both) */
 #define TA_GAME_PASSES 1u
 #endif
@@ -87,7 +88,7 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
     ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 896u + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
 #define TA_TILES 300u                                    /* 640 x 480 */
 #define TA_OPB_CAP ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * TA_OPB_OVF)   /* words of set 0's overflow area */
-#define TA_OPB_GAP (4u * TA_OPB_OP)                       /* between a pass's limit and the bins behind it: the largest overflow block (OP, TR), should the TA store one at the limit (not known) */
+#define TA_OPB_GAP (4u * TA_OPB_OP)                       /* between the overflow words a pass may use, by the count, and the bins behind them: the largest overflow block (OP, TR). TA_OL_LIMIT is not there but behind all bins (ta_pass_begin) */
 #define TA_OPB_CAPP(p) (TA_OPB_CAP - (p) * ((TA_BINS_BYTES + TA_OPB_GAP) / 4u))   /* the same after p further passes */
 /* Strip length of a polygon header (PCW bits 19-18, group enable bit 23): the TA cuts a strip into objects of at most
  * 1 / 2 / 4 / 6 triangles; each object costs one pointer per tile of its box, 12 bytes and its own copy of the shared
