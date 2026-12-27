@@ -13,6 +13,18 @@ save=['\tfmov.s\tfr12,@-r15','\tfmov.s\tfr13,@-r15','\tfmov.s\tfr14,@-r15','\tfm
 rest=['\tmov.l\t@r15+,r8','\tfmov.s\t@r15+,fr15','\tfmov.s\t@r15+,fr14','\tfmov.s\t@r15+,fr13','\trts','\tfmov.s\t@r15+,fr12']
 consts=['\tfmov.s\t@r4+,fr10','\tfmov.s\t@r4+,fr11','\tfmov.s\t@r4+,fr12','\tfmov.s\t@r4+,fr13','\tfmov.s\t@r4+,fr14','\tfmov.s\t@r4+,fr15','\tmov.l\t@r4+,r0','\tmov.l\t@r4+,r8','\tmov\t#0,r2','\tmov\t#0,r3']
 def fn(n): return ['\t.align 5','\t.global _'+n,'_'+n+':']
+ab=['\tfmov.s\t@r7+,fr8','\tfmov.s\t@r7+,fr9','\tfmov.s\t@r7+,fr10','\tfmov.s\t@r7+,fr11','\tadd\t#8,r5']
+B=[]                                                             # behind dc_skin_e2, each in a section of its own (SEC .. END)
+B+=[fn('dc_skin_v1')+ab+loop('v1.out',{'r5':'r4','r6':'r5'},'r6')+['\trts','\tnop']]
+B+=[fn('dc_skin_v2')+ab+loop('v2.out',{'r6':'r5'},'r6')+['\trts','\tnop']]
+B+=[fn('dc_skin_e2')+['\tmov.l\t@r15,r1','\tmov.l\tr9,@-r15','\tmov\tr4,r3','\tadd\t#32,r3','\tadd\t#-8,r1','\tfschg']+loop('e2.out',{'r6':'r4','r4':'r6'},'r7')+['\tfschg','\trts','\tmov.l\t@r15+,r9']]
+B+=[fn('dc_skin_e12')+['\tmov.l\tr8,@-r15','\tmov.l\tr9,@-r15','\tmov.l\tr10,@-r15','\tfmov.s\tfr12,@-r15','\tfmov.s\tfr13,@-r15','\tmov\tr15,r0','\tadd\t#20,r0','\tmov.l\t@r0+,r8','\tmov.l\t@r0+,r10','\tmov.l\t@r0,r0',
+  '\tfmov.s\t@r0+,fr8','\tfmov.s\t@r0+,fr9','\tfmov.s\t@r0+,fr10','\tfmov.s\t@r0+,fr11','\tadd\t#-8,r10','\tmov\tr4,r3','\tadd\t#32,r3','\tfschg']+loop('e12.out',{'r6':'r4','r4':'r6'},'r7')+['\tfschg','\tfmov.s\t@r15+,fr13',
+  '\tfmov.s\t@r15+,fr12','\tmov.l\t@r15+,r10','\tmov.l\t@r15+,r9','\trts','\tmov.l\t@r15+,r8']]
+if len(sys.argv)>2:                                              # gen.py DIR env: these alone
+    for b in B:
+        n=b[2][1:-1]; print('    SEC(%s)\n'%n+''.join('    "%s\\n"\n'%l for l in b)+'    END(%s)'%n)
+    sys.exit()
 A=[]
 # dc_skin_p1(k r4, u r5, U r6, n r7)
 R={'r10':'r0','r11':'r8','r7':'r2','r8':'r3','r13':'r4'}
