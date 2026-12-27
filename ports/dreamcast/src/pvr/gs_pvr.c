@@ -3460,7 +3460,7 @@ static uint32_t packed_fast(const uint64_t *p, uint32_t ngroups) {
  * Q = 1, one depth): the quad at w and those that follow it in the packet under the same tag, each with what the tag
  * (gs_prim, same PRIM: the strip ends, a new one starts), fast_ready and packed_fast do for it.  tag: the one before w;
  * called after fast_ready said 1 for the first.  Stops before a quad that is not the plain case, which goes the general
- * way: ADC, Q other than 1, a depth that counts as a sample of the depth fit, fewer than 8 entries left in the chunk
+ * way: ADC, Q other than 1, a depth that would move the depth fit, fewer than 8 entries left in the chunk
  * (a new strip's checks in fast_ready).  Returns the number of quads: 13 n - 1 qwords. */
 #define QUAD_KEY (0x12u | 3u << 12 | 1u << 16)
 static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t qwc) {
@@ -3479,8 +3479,10 @@ static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t q
         if (w[10] != zw) {
             const uint32_t zr = (w[10] >> 4) & 0xFFFFFF;
             const float zq = ((float)(int32_t)((zr > fk.zmax ? fk.zmax : zr) >> 1) * 2.0f - fk.zsub) * fk.zmul;
-            if (zq > 0.99f && zq < 1.01f) break;
-            z = (zq > ZMIN ? zq : ZMIN) * rs_z;
+            if (zq > 0.99f && zq < 1.01f) {     /* Q is its depth, and a sample of the fit: one inside the range known changes nothing there */
+                if (fk.mode == 2 && !(zc.n && zc.qlo <= 1.0f && zc.qhi >= 1.0f)) break;
+                z = rs_z;
+            } else z = (zq > ZMIN ? zq : ZMIN) * rs_z;
             zw = w[10];
         }
         for (const uint32_t *e = w + 48; w != e; w += 12, d += 8) {
@@ -3498,7 +3500,7 @@ static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t q
         }
         n++;
         qwc -= 12;
-        if (qwc < 13 || ((w[0] ^ t0) | (w[1] ^ t1) | (w[2] ^ t2) | (w[3] ^ t3))) { w += 4; break; }
+        if (qwc < 13 || (((w[0] ^ t0) & ~0x8000u) | (w[1] ^ t1) | (w[2] ^ t2) | (w[3] ^ t3))) { w += 4; break; }      /* (EOP, the last quad's, means nothing here) */
         qwc--; w += 4;
         d[-8] = PVR_CMD_VERTEX_EOL;     /* the next tag's PRIM ends this strip; taken back below when that quad is not taken */
     }
