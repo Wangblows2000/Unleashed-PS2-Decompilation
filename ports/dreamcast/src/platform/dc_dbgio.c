@@ -253,7 +253,6 @@ void __wrap_arch_reboot(void) { DC_CRUMB(CR_ABORT, 0xEB0, (uint32_t)(uintptr_t)_
  * that finds another thread in it spins for ever (KOS thd_pass returns at once in an interrupt), and a thread with interrupts masked
  * gives the CPU away in the middle of the change it masks them for. The memory pager reports a full pool from the TLB-miss exception
  * (dc_vmem.c zr_reclaim_, zr_squeeze), KOS a refused rumble command from the Maple interrupt. A line of more than 511 bytes is cut. */
-int __real_puts(const char *s) __attribute__((weak));
 static int no_wait(void) {
     uint32_t sr;
     __asm__ volatile("stc sr,%0" : "=r"(sr));
@@ -273,7 +272,7 @@ int __wrap_printf(const char *fmt, ...) {
     return n;
 }
 int __wrap_puts(const char *s) {
-    if (!no_wait()) return __real_puts(s);
+    if (!no_wait()) return fprintf(stdout, "%s\n", s);   /* not __real_puts: with every puts wrapped nothing takes the real one out of libc.a */
     dbgio_write_str(s); dbgio_write_str("\n");
     return 1;
 }
