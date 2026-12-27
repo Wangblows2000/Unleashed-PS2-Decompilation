@@ -381,7 +381,12 @@ def main():
                       + '; game code ends at %.2f' % ((pos_game - VMA) / 65536.0))
     print('coldsplit: no unit straddles a 64 KiB page: %d units moved up to fill page ends (same tier), %d page starts '
           'moved, %d bytes of padding (computed end %#x)' % (moved, pads, pad_b, pos))
-    body += ['    . = ALIGN(0x10000);', '    __cold_end = .;', '  }', '  . = LOAD_OFFSET;']
+    # static constructors of the cold objects (GCC puts them into .text.startup, the statements above name .text): run once at boot. A
+    # pinned or hot object is not linked through the farm and keeps its own resident. They share one page; coldcross.py stops a link
+    # in which they outgrow it
+    body += ['    . = ALIGN(0x10000);', '    *.lnk/*(.text.startup .text.startup.*)']
+    # tables that are read almost never (.coldro: gamelink's game_funcs), behind all code
+    body += ['    . = ALIGN(0x10000);', '    *(.coldro .coldro.*)', '    . = ALIGN(0x10000);', '    __cold_end = .;', '  }', '  . = LOAD_OFFSET;']
     # link farm: runs of game-object statements -> one sorted pattern per segment (same order: rank = emission order)
     base = out_ld[:-3] if out_ld.endswith('.ld') else out_ld
     farm, objs_out = os.path.abspath(base + '.lnk'), base + '.objs'

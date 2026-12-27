@@ -1684,6 +1684,29 @@ def data_entries(img, word, known):
     return out
 OVL_LO, OVL_HI = 0x008CEA00, 0x009A6980   # MWo3 overlay regions (tools/overlays.py); not in the SLUS image
 def ovl_code(a): return OVL_LO <= a < OVL_HI   # overlay code: per-overlay SH-4 images (tools/overlays.py), not the main closure
+# MWCC constructors return this; destructors take (this, short flag), delete the object when flag > 0 and return this. The GCC members
+# do neither, so each address the game calls needs a wrapper. One body per kind, r1 = the member; a wrapper is 16 bytes (about 2,100
+# of them, 44 and 60 bytes each when every one had its own body: 90 KB of resident code).
+#   dc_mwdt: T = (r4 == 0) from the wrapper's delay slot. 12 bytes of stack, r5 kept over the member.
+#   dc_mwct: the four stack words (arguments 5 to 8) are passed on, registers r4-r7 and fr4-fr11 as they came.
+MW_BODIES = r"""__asm__(".section .text.dc_mwdt,\"ax\"\n.align 5\n.global _dc_mwdt\n.type _dc_mwdt,@function\n_dc_mwdt:\n"
+"\tbt 1f\n\tsts.l pr,@-r15\n\tmov.l r4,@-r15\n\tjsr @r1\n\tmov.l r5,@-r15\n"
+"\tmov.l @r15+,r5\n\texts.w r5,r5\n\tcmp/pl r5\n\tbf 2f\n\tmov.l 3f,r1\n\tjsr @r1\n\tmov.l @r15,r4\n"
+"2:\tmov.l @r15+,r0\n\tlds.l @r15+,pr\n\trts\n\tnop\n1:\trts\n\tmov r4,r0\n"
+".align 2\n3:\t.long _func_000D6BF0\n.size _dc_mwdt,.-_dc_mwdt\n"
+".section .text.dc_mwct,\"ax\"\n.align 5\n.global _dc_mwct\n.type _dc_mwct,@function\n_dc_mwct:\n"
+"\tsts.l pr,@-r15\n\tmov.l r4,@-r15\n"
+"\tmov.l @(20,r15),r0\n\tmov.l r0,@-r15\n\tmov.l @(20,r15),r0\n\tmov.l r0,@-r15\n"
+"\tmov.l @(20,r15),r0\n\tmov.l r0,@-r15\n\tmov.l @(20,r15),r0\n\tjsr @r1\n\tmov.l r0,@-r15\n"
+"\tadd #16,r15\n\tmov.l @r15+,r0\n\tlds.l @r15+,pr\n\trts\n\tnop\n.size _dc_mwct,.-_dc_mwct\n.text\n");
+"""
+def mw_stub_asm(u, x, kind):
+    """wrapper _u of the GCC member _x"""
+    b = '_dc_mwct' if kind == 'ctor' else '_dc_mwdt'
+    return (f'__asm__(".section .text.{u},\\"ax\\"\\n.align 2\\n.global _{u}\\n.type _{u},@function\\n_{u}:\\n'
+            f'\\tmov.l 1f,r1\\n\\tmov.l 2f,r0\\n\\tjmp @r0\\n\\ttst r4,r4\\n1:\\t.long _{x}\\n2:\\t.long {b}\\n'
+            f'.size _{u},.-_{u}\\n.text\\n");\n')
+
 def ovl_thunk_asm(k, s, a):
     """stubs.c thunk for overlay function s (PS2 address a) named by main code: r1 = a, jump to dc_ovl_tramp
     (src/platform/dc_overlay.c), which enters the resident overlay's SH-4 function with the caller's arguments and PR"""
@@ -2398,16 +2421,8 @@ def main(roots):
             c = re.sub(r'\W', '_', g)   # wrapper named after the GCC symbol it defines (unique per symbol)
             f.write(f'extern void *{t}(void *, int);\nvoid __mwdt_{c}(void *p) __asm__("_{g}");\n'
                     f'void __mwdt_{c}(void *p) {{ {t}(p, {fl}); }}\n')
-        U = 'unsigned a1, unsigned a2, unsigned a3, unsigned t0, unsigned t1, unsigned t2, unsigned t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19'
-        A = 'a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19'
-        if cwrap: f.write('extern void func_000D6BF0(void *);  /* game operator delete (__dl__FPv) */\n')
-        for u, x, kind in cwrap:
-            if kind == 'ctor':   # MW constructors return this; GCC ones return void
-                f.write(f'typedef void (*{u}_t)(void *, {U});\nextern void {u}_impl(void) __asm__("_{x}");\n'
-                        f'void *{u}(void *p, {U}) {{ (({u}_t){u}_impl)(p, {A}); return p; }}\n')
-            else:                # MW destructor (this, short flag): flag>0 -> delete; returns this
-                f.write(f'extern void {u}_impl(void *) __asm__("_{x}");\n'
-                        f'void *{u}(void *p, int flag) {{ if (p) {{ {u}_impl(p); if ((short)flag > 0) func_000D6BF0(p); }} return p; }}\n')
+        if cwrap: f.write(MW_BODIES)
+        for u, x, kind in cwrap: f.write(mw_stub_asm(u, x, kind))
         f.write('void dc_trace_dump(void);\nstatic void trap(const char *n) { dc_trace_dump(); printf("GAME: MISSING %s\\n", n); arch_exit(); }\n')
         for k, (s, a) in enumerate(othunk): f.write(ovl_thunk_asm(k, s, a))   # overlay functions named by main code
         for m in trapped:
@@ -2439,14 +2454,13 @@ def main(roots):
         tab = sorted(addr_sym.items()); pat_names = {x for _, x in pats}   # built once (per entry: ~70 CPU-s a run)
         for a2, n in tab:
             if n not in pat_names: f.write(f'extern void {n}(void);\n')
-        f.write('const struct { uint32_t ps2; void (*fn)(void); } game_funcs[] = {\n')
+        # read only when a raw PS2 address is called and mips_resolve's memo misses: paged (coldsplit.py puts .coldro at the end of
+        # .cold), 8,192 rows a page, with the first key of each page resident
+        f.write('const struct { uint32_t ps2; void (*fn)(void); } game_funcs[] __attribute__((section(".coldro.game_funcs"), aligned(65536))) = {\n')
         for a2, n in tab: f.write(f'  {{0x{a2:08X}u, {n}}},\n')
         f.write('};\nconst unsigned game_funcs_count = sizeof game_funcs / sizeof game_funcs[0];\n')
-        # entries mips_resolve's slow path must recognise (src/platform/dc_mips_rt.c): word 0 = count, then sorted SH-4
-        # addresses, written into the linked ELF by tools/entry_amb.py (Makefile link rule). Capacity 1/4 of the
-        # entries: 1,450 is usual, but 4,294 of 26,084 were measured when a much-called cold function lay at an address whose low
-        # half reads as bsr (0x4002B42C: the last constant in front of 2,283 entries); entry_amb.py fails the link beyond it.
-        f.write(f'const uint32_t dc_entry_amb[1 + {len(tab) // 4 + 64}] __attribute__((section(".rodata.dc_entry_amb"))) = {{0}};\n')
+        f.write('const uint32_t game_funcs_key[] = {' + ', '.join(f'0x{a:08X}u' for a, _ in tab[::8192]) + '};\n')
+        f.write('const unsigned game_funcs_pages = sizeof game_funcs_key / sizeof game_funcs_key[0];\n')
     nm_save()
     with open(os.path.join(OUT, 'report.txt'), 'w') as f:
         f.write(f'fnptr_patches {len(pats)} fragments_skipped {nfrag} not_code_pointer {sum(map(len, fnskip.values()))}\n')

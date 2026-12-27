@@ -79,6 +79,9 @@ static int cmp_sym(const void *a, const void *b) {
 static void sym_init(void) {
     if (!game_funcs || !&game_funcs_count || !game_funcs_count) return;
     symtab = malloc(game_funcs_count * sizeof *symtab);
+}
+/* main.c, after dc_cold_init: game_funcs lies in .cold (the memory above is taken before the pool gets the rest of the heap) */
+void dc_fpu_ee_syms(void) {
     if (!symtab) return;
     for (unsigned k = 0; k < game_funcs_count; k++) { symtab[k][0] = (uint32_t)(uintptr_t)game_funcs[k].fn; symtab[k][1] = game_funcs[k].ps2; }
     qsort(symtab, game_funcs_count, sizeof *symtab, cmp_sym); nsym = game_funcs_count;
@@ -194,7 +197,7 @@ void dc_fpu_ee_init(uint32_t enables) {
     armed = enables & FPSCR_EN;
     irq_set_handler(EXC_FPU, fpu_exc, NULL);
     __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~(FPSCR_EN | FPSCR_CAUSE)) | FPSCR_DN | armed);
-    char b[96]; snprintf(b, sizeof b, "FPUEE armed enables %03lx, %u game symbols\n", (unsigned long)(armed >> 7), nsym);
+    char b[96]; snprintf(b, sizeof b, "FPUEE armed enables %03lx\n", (unsigned long)(armed >> 7));
     dbgio_write_str(b);
 }
 void dc_fpu_ee_tick(void) {

@@ -2,6 +2,8 @@
  * against src/platform/dc_chipdraw.c, on random chips. The object / node tests, posed draws, matrix product, texture and shadow
  * functions are stubs that log their arguments (matrices by content). A model with no sub-object of the pass's type: the
  * translation's model calls are left out of its log and its node status is not compared; the native must make none. */
+#include <signal.h>
+#include <unistd.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,6 +33,10 @@ void mips_trap_insn(const char *, const char *) { abort(); }
 u32 func_00113570(FT); u32 func_00113790(FT); u32 func_00113A20(FT); u32 func_000D9580(FT);
 u32 __wrap_func_00113570(u32); u32 __wrap_func_00113790(u32); u32 __wrap_func_00113A20(u32, u32, u32); u32 __wrap_func_000D9580(u32, u32, u32, u32);
 }
+extern "C" { void __wrap_func_00108680(u32, u32, u32); extern u32 dc_ns_key[64][8]; void __real_func_0029E220(u32, u32, u32) { abort(); }
+void __real_func_00108680(u32 o, u32, u32 f) { M32(o) = f; } }   /* here a "file" is its object */
+static void touched(int) { static const char m[] = "test_chipdraw: a model not drawn: its file was read\n"; (void)!write(1, m, sizeof m - 1); _exit(1); }
+static void files(int on) { mprotect((void *)(uintptr_t)OBJ(0), 0x2000, on ? PROT_READ | PROT_WRITE : PROT_NONE); }   /* the pages of OBJ and SUBS */
 static u64 rs;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
 static u32 lg[2][4096], nl[2], pass_, mute, seed_;
@@ -47,7 +53,7 @@ static bool any(u32 obj, u32 mask, u32 flags) {
 #define QUIET if (mute && !pass_) return 0
 extern "C" {
 u32 func_005184C0(FA) { for (int i = 0; i < 16; i++) M32(a0 + 4 * i) = hsh(M32(a1 + 4 * i), M32(a2 + 4 * i)); QUIET; L(1); L(a1); L(a2); return 0; }
-u32 func_005169E0(FA) { QUIET; L(2); L(a0); LM(a1); return hsh(seed_, 2) % 5; }
+u32 func_005169E0(FA) { QUIET; L(2); L(a0); LM(a1); const u32 r = hsh(seed_, 2) % 5; if (pass_ && r != 1) files(1); return r; }
 u32 func_005325B0(FA) { QUIET; L(3); L(a0); L(a1); LM(a2); L(a3); for (int i = 0; i < 16; i++) L(M32(a0 + 4 * i)); return 0; }
 u32 func_00532A40(FA) { QUIET; L(4); L(a0); LM(a1); L(a2); L(a3); L(t0); return 0; }
 u32 func_00532F30(FA) { QUIET; L(5); L(a0); LM(a1); L(a2); L(a3); L(t0); return 0; }
@@ -68,8 +74,10 @@ void *dc_ic_miss_w(void *, u32 a, u32, u32, u32) { return mips_resolve(a); }
 static u8 s0[SZ], s1[SZ];
 int main(void) {
     if (mmap((void *)(uintptr_t)LO, SZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)(uintptr_t)LO) { printf("map\n"); return 2; }
+    signal(SIGSEGV, touched);
     long bad = 0, words = 0, empty = 0, drawn = 0;
-    for (u32 seed = 1; seed <= 60000; seed++) {
+    const u32 N = getenv("CASES") ? atoi(getenv("CASES")) : 60000;
+    for (u32 seed = 1; seed <= N; seed++) {
         rs = seed * 0x9E3779B97F4A7C15ull; seed_ = seed;
         memset((void *)(uintptr_t)LO, 0, SZ);
         for (u32 a = CHIP; a < CHIP + 0x200; a += 4) M32(a) = rnd();
@@ -95,10 +103,16 @@ int main(void) {
         const u32 neg = (int32_t)M32(CHIP + 0x40) < 0;
         static const u32 ms[5] = {0x307, 0x302, 0x101, 0x80000000, 0x204}, fs[6] = {0, 2, 0x60, 0x100, 0x1001, 0x62};
         const u32 mask = what < 2 ? (neg ? 0x305 : 0x307) : what == 2 ? 0x302 : ms[rnd() % 5], flags = what < 2 ? (neg ? 0x60 : 0) : what == 2 ? 0 : fs[rnd() % 6];
+        const bool res = seed & 1;   /* the objects' resident entries (dc_nnsphere.c): then no read of a model that is not drawn */
+        memset(dc_ns_key, 0, sizeof dc_ns_key);
+        for (u32 i = 0; i < 3; i++) { M32(OBJ(i) + 0x30) = SUBS(i) + 0x80; M32(SUBS(i) + 0x80) = 0xB; if (res) __wrap_func_00108680(CAM + 0x200, 0, OBJ(i)); }
+        /* the object at chip + 0x110: a copy of the chip's model with its sub-object list; the entry at its address is a released file's */
+        M32(OBJ(2) + 0x38) = M32(OBJ(M32(CHIP + 0x24) >> 1 & 1) + 0x38); M32(OBJ(2) + 0x3C) = M32(OBJ(M32(CHIP + 0x24) >> 1 & 1) + 0x3C);
         const bool a = any(obj, mask, flags); mute = !a;
         memcpy(s0, (void *)(uintptr_t)LO, SZ);
         for (pass_ = 0; pass_ < 2; pass_++) {
             memcpy((void *)(uintptr_t)LO, s0, SZ); nl[pass_] = 0; h_sp = 0;
+            if (pass_ && res) files(0);
             if (!pass_) switch (what) {
                 case 0: case 1: func_00113570(CHIP, 0, 0, 0, 0, 0, 0, 0, Z8); break;
                 case 2: func_00113790(CHIP, 0, 0, 0, 0, 0, 0, 0, Z8); break;
@@ -110,13 +124,14 @@ int main(void) {
                 case 3: __wrap_func_00113A20(CHIP, mask, flags); break;
                 case 4: __wrap_func_000D9580(CHIP + 0x120, MODEL(0), mask, flags); break;
             }
+            if (pass_) files(1);
             if (!a) memset((void *)(uintptr_t)STAT(0), 0, 0x300);
             if (!pass_) memcpy(s1, (void *)(uintptr_t)LO, SZ);
         }
         words += nl[0]; empty += !a; drawn += nl[0] > 20;
         if ((nl[0] != nl[1] || memcmp(lg[0], lg[1], nl[0] * 4) || memcmp(s1, (void *)(uintptr_t)LO, SZ)) && bad++ < 5) printf("test_chipdraw: seed %u call %u kind %u DIFFERENT (log %u / %u)\n", seed, what, kind, nl[0], nl[1]);
     }
-    if (empty < 5000 || drawn < 5000) bad++;
-    printf("test_chipdraw: 60000 calls, %ld log words, %ld with nothing to draw, %ld drawn, %ld different: %s\n", words, empty, drawn, bad, bad ? "FAIL" : "PASS");
+    if (empty < N / 12 || drawn < N / 12) bad++;
+    printf("test_chipdraw: %u calls, %ld log words, %ld with nothing to draw, %ld drawn, %ld different: %s\n", N, words, empty, drawn, bad, bad ? "FAIL" : "PASS");
     return bad != 0;
 }

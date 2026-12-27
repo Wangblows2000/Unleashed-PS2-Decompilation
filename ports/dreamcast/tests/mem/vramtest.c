@@ -17,6 +17,8 @@
 #include "dma/dc_dma.h"
 extern volatile uint32_t dc_zv_poke;
 uint32_t dc_vm_zv_yield(void) { return 0; }
+uint32_t dc_vm_updates(void) { return 0; }
+int dc_vm_quiet(uint32_t t, uint32_t u, uint32_t ms) { (void)u; return (uint32_t)timer_ms_gettime64() - t >= ms; }
 KOS_INIT_FLAGS(INIT_DEFAULT);
 static uint8_t src[70000] __attribute__((aligned(32))), back[70000] __attribute__((aligned(32))), meta[DC_ZR_META] __attribute__((aligned(4)));
 static unsigned fails;

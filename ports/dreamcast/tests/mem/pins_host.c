@@ -18,7 +18,7 @@ static int irq_disable(void) { return 0; }
 static void irq_restore(int o) { (void)o; }
 /* --- dc_vmem.c --- */
 typedef struct { int16_t region; uint8_t ref, busy; uint16_t page, have; uint32_t ld; } frame_t;
-typedef struct { uint32_t va, size; int kind; uint16_t pt[512]; } region_t;
+typedef struct { uint32_t va, size; int kind; uint16_t pt[512]; void *part; } region_t;
 static region_t reg[2] = { { 0x40000000u, 200u << 16, K_PAGED, {0} }, { DC_OVL_VA, 256u << 16, K_PAGED, {0} } };
 static region_t *find(uint32_t va) { for (int i = 0; i < 2; i++) if (va - reg[i].va < reg[i].size) return &reg[i]; return 0; }
 static frame_t fr[32];
@@ -28,6 +28,11 @@ static struct { uint32_t done, skip; } tfs;
 static struct { uint32_t evictions; } dc_vm_stats;
 static void tlb_flush_dyn(void) { tlb_gen++; }
 static void pg_whole(region_t *r, uint32_t page) { (void)r; (void)page; }   /* every frame here is whole */
+/* no mixed frames here (parts_host) */
+static uint32_t mx_n, mx_solid; static uint8_t mx_f[4];
+static void mx_off(void) { }
+static void pg_touch(uint32_t va) { (void)va; }
+static int mx_page(uint32_t va, int drop) { (void)va; (void)drop; return 0; }
 #include "pins_vm.inc"
 /* --- dc_cold.c --- */
 static uint32_t cold_lo = 0x40000000u, cold_hi = 0x40000000u + (200u << 16);

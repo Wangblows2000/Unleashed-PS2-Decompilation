@@ -45,7 +45,9 @@ u32 func_00618550(A m, A i) { kinds[7]++; put(7); put(m); put(i); if (M8(m + 2))
 u32 func_00619B60(A m, A a, A b, A e, A r, A c, A t, A f) { kinds[8]++; put(8); put(m); put(a); put(b); put(e); put(r); put(c); put(t); put(f); put(M32(dc_mips_argsp)); put(M32(dc_mips_argsp + 8)); puts4(t, 8); M32(t + 0x20) = ans() % 3 ? 0xFFFF : ans() % 100; return ans() % 2 ? 4 : ans() % 7; }
 }
 static u32 v_corners(A s, A c, A n, A o) { kinds[9]++; put(9); put(s); put(c); put(n); for (u32 i = 0; i < n; i++) { put(M16(c + 2 * i)); for (int k = 0; k < 3; k++) MF(o + 16 * i + 4 * k) = af(5); M32(o + 16 * i + 12) = 0x3F000000 + M16(c + 2 * i); } return 0; }
-static u32 v_turn(A s, A c, A n, A p, A mb, A sa, A ma) { kinds[10]++; put(10); put(s); put(c); put(n); puts4(p, 4); put(mb); put(sa); put(ma); MF(p + 4) = af(1); return ans() % 3; }
+/* slot 0x40 (triangle: 0x59E800): the eighth argument is the plane, read and written (the normal is turned at an edge) */
+static u32 v_turn(A s, A c, A n, A p, A mb, A sa, A ma, A pl) { kinds[10]++; put(10); put(s); put(c); put(n); puts4(p, 4); put(mb); put(sa); put(ma); puts4(pl, 4);
+    MF(p + 4) = af(1); if (ans() % 2) for (int i = 0; i < 4; i++) MF(pl + 4 * i) = af(1); return ans() % 3; }
 static u32 v_room(A d, A n) { kinds[11]++; put(11); put(d); put(n); return ans() % 2; }
 static u32 v_id(A d, A a, A b, A e, A r, A c, A t) { kinds[12]++; put(12); put(d); put(a); put(b); put(e); put(r); put(c); put(t); return ans() % 4 ? 0xABC0000 + ans() % 1000 : 0xFFFF; }
 struct memo { u32 k; void *f; };

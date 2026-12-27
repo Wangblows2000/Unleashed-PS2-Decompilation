@@ -1,7 +1,7 @@
 /* Matrix4_Multiply in SH-4 assembly (src/platform/dc_mat4.c) against its C form (tests/asm_c/mat4_ref.c, which
  * th-gamefast (m4) compares with the translated original), on the SH-4: random matrices (mixed magnitudes, +-0, inf, NaN,
  * denormals), unaligned addresses, dst = a, = b, overlapping either; compared: 1 KiB of memory around the matrices,
- * vf10 (the one VU0 register that is kept, dc_mat4.c), v0, and that FPSCR, fr12-15 and the XF bank come back (memfast_probe.s). FPSCR 0x00040001 (game threads)
+ * v0 (the VU0 registers are not kept, dc_mat4.c), and that FPSCR, fr12-15 and the XF bank come back (memfast_probe.s). FPSCR 0x00040001 (game threads)
  * and 0. Every NaN equals every NaN (Flycast passes the host's payload on; the SH-4 has one). Three wrong versions of
  * the inputs must be seen (the harness' own check). Then the cycles of both, hot.
  * Run: OUT=build-mem/run_mat4 tools/run_flycast.sh build-mem/mat4_eq.elf 3000 "MAT4_EQ DONE" */
@@ -57,7 +57,7 @@ static int one(int bad) {   /* bad: 1-3 = a wrong input for the second run */
         memfast_probe(v ? (m & 0x100000 ? (void *)__wrap_Matrix4_Multiply : (void *)__wrap_func_005184C0) : (void *)mat4_ref, in, out[v]);
         memcpy(mem[v], work, sizeof work); memcpy(vf[v], dc_vu0_vf, sizeof vf[v]); memcpy(ac[v], dc_vu0_acc, 16);
     }
-    return same(mem[0], mem[1], N) && same(vf[0] + 40, vf[1] + 40, 4) && out[0][1] == out[1][1] &&
+    return same(mem[0], mem[1], N) && out[0][1] == out[1][1] &&
            out[1][0] == in[3] && !memcmp(out[1] + 14, in + 16, 16) && !memcmp(out[1] + 18, in + 20, 64);
 }
 int main(void) {

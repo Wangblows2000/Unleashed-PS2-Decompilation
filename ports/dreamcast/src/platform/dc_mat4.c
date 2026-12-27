@@ -3,16 +3,16 @@
  * Row j of dst = a's row 0 * b[j].x + row 1 * b[j].y + row 2 * b[j].z + row 3 * b[j].w: every product rounded, then added in that
  * order (no FTRV or FMAC, whose results differ). lqc2 / sqc2: addresses rounded down to 16 bytes. All inputs are read before
  * dst is written: dst may overlap a and b. Returns 0.
- * The original also leaves its inputs, ACC and the result in the VU0 register file (vf1-vf8, vf10-vf13). Only vf10 (row 0 of the
- * result) is kept: no game function reads another of them before it writes it (tools/vu0_live.py: func_005364D0 reads vf10; the
- * Havok solver 0x5AA000-0x5B6000 moves lanes it has not set out of whole registers and uses the lanes it has set).
+ * The original also leaves its inputs, ACC and the result in the VU0 register file (vf1-vf8, vf10-vf13); none is kept here nor in the
+ * other natives: no game function's result depends on a register it has not written (tools/vu0_live.py). The Havok solver
+ * 0x5AA000-0x5B6000 moves lanes it has not set out of whole registers and uses the lanes it has set; func_005364D0 transposes three
+ * rows with vf10 as the fourth, whose products end in the row it does not store (tests/asm_c/test_drawsub.cpp).
  * Callers use both names (syms.ld aliases func_005184C0 to it, so both are wrapped); only the first has a size: tools/prof/order_text.py
  * must take the name of the section.
  * FMOV.D moves bits only; FPSCR.SZ is set inside and clear again at return, PR and SZ are 0 on entry (all game code).
  * tests/mem/mat4_eq.c (SH-4) against the C form in tests/asm_c/mat4_ref.c, which th-gamefast (m4) compares with the
  * translated original. */
 #include <stdint.h>
-extern float dc_vu0_vf[32][4];
 uint32_t __wrap_Matrix4_Multiply(uint32_t d, uint32_t a, uint32_t b);
 /* dst over b, or over a part of a: the product of copies (the stack is less than 16-byte aligned) */
 __attribute__((used, noinline)) uint32_t dc_mat4_near(uint32_t d, uint32_t a, uint32_t b) {
@@ -26,7 +26,7 @@ __attribute__((used, noinline)) uint32_t dc_mat4_near(uint32_t d, uint32_t a, ui
  * scratch. The result is left in (x y); the row before's, in (u v), is stored here, three cycles in, when it is ready. (s t) gets
  * the next row's x y, fr14/15 its z w: the next row is M4ROW s t u v x y. SZ is 1: every FMOV moves a pair. 15 cycles. */
 __asm__(
-"	.macro	M4ROW x y s t u v first second last\n"
+"	.macro	M4ROW x y s t u v first last\n"
 "	fmov	dr\\x,dr\\s\n"
 "	fmul	fr0,fr\\x\n"
 "	fmul	fr1,fr\\s\n"
@@ -34,9 +34,6 @@ __asm__(
 "	fmov	dr\\u,@r4\n"
 "	.endif\n"
 "	fmul	fr2,fr\\t\n"
-"	.if	\\second\n"
-"	fmov	dr\\u,@r7\n"
-"	.endif\n"
 "	fmul	fr3,fr\\y\n"
 "	fmov	dr14,dr\\u\n"
 "	fmul	fr4,fr14\n"
@@ -84,8 +81,7 @@ __asm__(
 "	add	#63,r0\n"
 "	cmp/hi	r1,r0\n"
 "	bf	8f\n"
-"0:	mov.l	2f,r7\n"
-"	fmov	fr12,@-r15\n"
+"0:	fmov	fr12,@-r15\n"
 "	mov	#2,r0\n"
 "	fmov	fr13,@-r15\n"
 "	fmov	fr14,@-r15\n"
@@ -102,12 +98,11 @@ __asm__(
 "	fmov	@r6+,dr8\n"
 "	dt	r0\n"
 "	fmov	@r6+,dr14\n"
-"	M4ROW 8 9 10 11 12 13 1 0 0\n"
-"	M4ROW 10 11 12 13 8 9 0 1 0\n"
-"	M4ROW 12 13 8 9 10 11 0 0 0\n"
-"	M4ROW 8 9 10 11 12 13 0 0 1\n"
+"	M4ROW 8 9 10 11 12 13 1 0\n"
+"	M4ROW 10 11 12 13 8 9 0 0\n"
+"	M4ROW 12 13 8 9 10 11 0 0\n"
+"	M4ROW 8 9 10 11 12 13 0 1\n"
 "	add	#-64,r6\n"
-"	add	#8,r7\n"
 "	fmov	dr8,@r4\n"
 "	bf.s	1b\n"
 "	add	#-40,r4\n"
@@ -121,7 +116,6 @@ __asm__(
 "	jmp	@r1\n"
 "	nop\n"
 "	.align 2\n"
-"2:	.long	_dc_vu0_vf+160\n"
 "3:	.long	_dc_mat4_near\n"
 "	.size ___wrap_Matrix4_Multiply,.-___wrap_Matrix4_Multiply\n"
 "	.purgem M4ROW\n"

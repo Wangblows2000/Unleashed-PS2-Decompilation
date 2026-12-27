@@ -162,7 +162,7 @@ static uint32_t rd32(const unsigned char *b) {
  *  - DCZ1 (entries <= 64 KiB): inflated bytes [eoff, eoff + 64 KiB) of the entry, zero past its raw size (run_z
  *    zero-fills there).
  *  - DCZ2 (entries without SKIP segments): the same, from the segments that overlap the page. build_dc_afs.py cuts every
- *    stream to <= 64 KiB of output (inline runs at entry offsets k * 64 KiB), so the segment table is a chunk index.
+ *    stream to <= 64 KiB of output (inline runs at entry offsets g + k * 64 KiB, g from assets/afs_grid.txt), so the segment table is a chunk index.
  * A GD-ROM command costs ~14 ms whatever its length (emulator, b46 DR) and a seek far more on a real drive, so commands,
  * not sectors, are minimised: a page costs ONE read covering the compressed span of every stream it overlaps (up to
  * RF_ISCT sectors, the common case; else one read per cluster of streams within RF_ISCT sectors; the stream holding
