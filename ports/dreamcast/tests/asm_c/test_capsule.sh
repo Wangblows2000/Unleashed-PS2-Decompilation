@@ -30,6 +30,12 @@ neg "nearest of the edges" capsule_tri_006331D0 's/o\[7\] <= keep\[7\]/o[7] >= k
 neg "side of the face" capsule_tri_006331D0 's/(up ? rb : -rb) - g/(up ? -rb : rb) - g/'
 neg "plane test" capsule_tri_00566950 's/lim < g \&\& lim < h/lim < g || lim < h/'
 neg "nearer contact" capsule_tri_00566950 's/w.o\[7\] < w.o\[15\]/w.o[7] > w.o[15]/'
+neg "kept answer: tolerance" capsule_tri_00566950 's/if (e->none ? tol <= e->tol : .*) {$/{/'
+neg "kept answer: larger tolerance, none before" capsule_tri_00566950 's/e->none ? tol <= e->tol :/e->none ? 1 :/'
+neg "kept answer: triangle" capsule_tri_00566950 's/ MEMO_W(v\[4\]);//'
+neg "kept answer: place of the body" capsule_tri_00566950 's/i < 4; i++, m += 4/i < 3; i++, m += 4/'
+neg "kept answer: radii" capsule_tri_00566950 's/ MEMO_W(r\[0\]);//'
+neg "kept answer: segment" capsule_tri_00566950 's/ MEMO_W(p\[4\]);//'
 neg "normal across" capsule_gap_00632E60 's/k = least/k = 0/'
 neg "bodies" capsule_pair_00564CC0 's/w.ab\[0\] = a; w.ab\[1\] = b;/w.ab[0] = b; w.ab[1] = a;/'
 echo "test_capsule: PASS"
