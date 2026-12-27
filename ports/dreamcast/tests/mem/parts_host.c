@@ -60,16 +60,21 @@ static void frame_clean(unsigned i) { dcache_wback_range((uintptr_t)pool + i * D
 static void fatal(const char *why, uint32_t va, void *c) { (void)c; FAIL("%s at %08x", why, va); exit(1); }
 static void fatal_r(int r, const char *why, uint32_t va, void *c) { (void)r; fatal(why, va, c); }
 /* the L2 side: which pages have a slot; a lost slot: the page comes whole from the disc */
-static uint8_t in_l2[NP]; static uint32_t n_part, n_first, n_disc, fault_va;
-static void put(void *f, uint32_t page, uint32_t k) { uint32_t z, i = fidx_(f, &z); mem[i][k] = page + 1; dirty[i][k] = 1; }
+static uint32_t part_no[NF][16], n_mix; static uint8_t in_l2[NP]; static uint32_t n_part, n_first, n_disc, fault_va;
+static void put(void *f, uint32_t page, uint32_t k) { uint32_t z, i = fidx_(f, &z); mem[i][k] = page + 1; dirty[i][k] = 1; part_no[i][k] = k; }
 static int part(void *frame, uint32_t va, int last) {
     const uint32_t page = (va - reg[0].va) / DC_VM_FRAME, k = va % DC_VM_FRAME / DC_VM_PART;
     if (!irq_off) FAIL("part with interrupts on");
     if (!frame && in_l2[page] && rnd(20) == 0) in_l2[page] = 0;   /* its slot went before the frame was mapped */
     if (!in_l2[page]) return -1;
     if (!frame) return 0;
-    uint32_t z; const frame_t *f = &fr[fidx_(frame, &z)];
-    if (z || last != (__builtin_popcount(f->have) == 15)) FAIL("last %d with parts %04x", last, f->have);
+    uint32_t z, i = fidx_((uint8_t *)frame + k * DC_VM_PART, &z);
+    if (fr[i].busy == 3) {
+        if (z % 4 != k % 4 || last == 1) FAIL("place %u for part %u, last %d", z, k, last);
+        mem[i][z] = page + 1; dirty[i][z] = 1; part_no[i][z] = k; n_mix++;
+        return rnd(50) ? 0 : -1;                             /* a damaged slot */
+    }
+    if (z != k || last != (__builtin_popcount(fr[i].have) == 15)) FAIL("last %d with parts %04x", last, fr[i].have);
     put(frame, page, k); n_part++;
     return 0;
 }
@@ -81,13 +86,16 @@ static int fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     n_disc += !in_l2[page]; in_l2[page] = 1;
     return 0;
 }
+static int pager_mtx; static void mutex_lock(int *m) { (void)m; } static void mutex_unlock(int *m) { (void)m; }
+static void pg_touch(uint32_t va);
+static void out(void *f) { if (irq_off) FAIL("out masked"); (void)f; }
 #include "parts_vm.inc"
 static void run(uint32_t va, uint32_t *miss) {             /* a fetch or a literal read at va */
     region_t *r = &reg[0]; const uint32_t page = (va - r->va) / DC_VM_FRAME, k = va % DC_VM_FRAME / DC_VM_PART;
     for (int pass = 0; pass < 2; pass++)
         for (uint32_t e = 0; e < 64; e++) if (tlb[e].size && va - tlb[e].va < tlb[e].size) {
-            const uint32_t pa = tlb[e].pa + (va - tlb[e].va), o = pa - ((uint32_t)(uintptr_t)pool & 0x1FFFFFFFu), i = o / DC_VM_FRAME;
-            if (i >= NF || o % DC_VM_FRAME != va % DC_VM_FRAME) { FAIL("%08x maps to %08x", va, pa); return; }
+            const uint32_t pa = tlb[e].pa + (va - tlb[e].va), o = pa - ((uint32_t)(uintptr_t)pool & 0x1FFFFFFFu), i = o / DC_VM_FRAME, part = k, k = o % DC_VM_FRAME / DC_VM_PART;
+            if (i >= NF || (pa ^ va) & 0x3FFFu || part_no[i][k] != part || (k != part && fr[i].busy != 3)) { FAIL("%08x maps to %08x", va, pa); return; }
             if (mem[i][k] != page + 1) FAIL("page %u part %u: the frame holds page %d", page, k, (int)mem[i][k] - 1);
             if (dirty[i][k]) FAIL("page %u part %u fetched before its write-back", page, k);
             if (ic[i][k] && ic[i][k] != page + 1) FAIL("page %u part %u: I-cache lines of page %u", page, k, ic[i][k] - 1);
@@ -96,11 +104,13 @@ static void run(uint32_t va, uint32_t *miss) {             /* a fetch or a liter
         } else if (e == 63) { fault_va = va; irq_off = 1; ++*miss; page_miss(r, page, va); irq_off = 0; }
     FAIL("no translation of %08x after its miss", va);
 }
+static uint32_t missed;
+static void pg_touch(uint32_t va) { run(va, &missed); }
 int main(void) {
     uint32_t miss = 0, npin = 0, whole = 0;
     reg[0] = (region_t){ 0x40000000u, NP * DC_VM_FRAME, K_PAGED, pt_, 0, fill, part };
     for (uint32_t seed = 1; seed <= 200 && !fails; seed++) {
-        rng = seed * 2654435761u | 1u; hand = 0; tlb_flush_dyn();
+        rng = seed * 2654435761u | 1u; hand = 0; mx_n = 0; tlb_flush_dyn();
         memset(ic, 0, sizeof ic); memset(mem, 0, sizeof mem);
         for (uint32_t i = 0; i < NF; i++) fr[i] = (frame_t){ -1, 0, 0, 0, 0, 0 };
         for (uint32_t p = 0; p < NP; p++) { pt_[p] = NONE; in_l2[p] = (uint8_t)rnd(2); }
@@ -111,6 +121,8 @@ int main(void) {
             case 0: in_l2[page] = 0; break;                              /* its slot is gone, the frame not filled up (a damaged slot) */
             case 1: irq_off = rnd(2); dc_vm_whole(va); irq_off = 0; whole++; in_l2[page] = 0; break;   /* l2_drop: masked */
             case 2: tlb_flush_dyn(); break;
+            case 8: dc_vm_mix(rnd(6) ? out : NULL); break;
+            case 9: { void *f = dc_vm_frame_take(out); if (f) { for (uint32_t k = 0; k < 16; k++) { uint32_t z, i = fidx_(f, &z); mem[i][k] = 0; dirty[i][k] = 1; } run(va, &miss); dc_vm_frame_give(f); } break; }
             case 3: case 4: {
                 run(va, &miss);
                 const int on = dc_vm_pin(va, 1, 1);
@@ -124,7 +136,7 @@ int main(void) {
         }
         if (fails) printf("seed %u\n", seed);
     }
-    printf("parts_host: %u misses, %u page-ins of one part, %u further parts, %u pages from the disc, %u pins, %u fills on a lost slot, entries %u of 4 KiB, %u of 64 KiB: %s\n", miss, n_first, n_part,
-           n_disc, npin, whole, n4k, n64k, fails || !n_first || !n_part || !n_disc || !npin || !n4k || !n64k ? "FAILED" : "all pass");
+    printf("parts_host: %u misses, %u page-ins of one part, %u further parts, %u pages from the disc, %u pins, %u fills on a lost slot, entries %u of 4 KiB, %u of 64 KiB, %u parts in mixed frames: %s\n", miss, n_first, n_part,
+           n_disc, npin, whole, n4k, n64k, n_mix, fails || !n_mix || !n_first || !n_part || !n_disc || !npin || !n4k || !n64k ? "FAILED" : "all pass");
     return fails != 0;
 }

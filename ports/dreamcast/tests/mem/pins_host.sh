@@ -6,7 +6,7 @@ mkdir -p build-mem
 C=${DC_COLD:-src/mem/dc_cold.c} V=${DC_VMEM:-src/mem/dc_vmem.c}
 { awk '/^static unsigned pick_victim\(/{f=1} f{print} f&&/^}/{exit}' "$V"
   awk '/^static void evict\(unsigned/{f=1} f{print} f&&/^}/{exit}' "$V"
-  awk '/^static uint8_t pin_use\[256\];/{f=1} /^\/\* A frame of the PAGED pool for work of the caller/{exit} f{print}' "$V"
+  awk '/^static uint8_t pin_use\[256\];/{f=1} /^\/\* A frame of the PAGED pool for work of the caller/{exit} f&&!/pg_touch\(uint32_t/{print}' "$V"
   awk '/^void dc_vm_pin_sample\(/{f=1} /^\/\* Unserviceable fault/{exit} f{print}' "$V"; } > build-mem/pins_vm.inc
 awk '/^unsigned dc_cold_l2_grow\(/{f=1} f&&/^    if \(!l2s\[0\]\)/{exit} f&&/^    (l2_flip|if|    )|^    }/{print}' "$C" > build-mem/pins_flip.inc
 { grep -E '^#define (PS_MIN|EP_FLIPS) |^static uint32_t ep_gen' "$C"

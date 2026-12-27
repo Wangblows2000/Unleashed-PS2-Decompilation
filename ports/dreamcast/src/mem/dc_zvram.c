@@ -14,14 +14,19 @@ extern uint32_t zv_host_ms;
 #define pvr_mem_free(p) zv_host_free(p)
 #define DC_PVRMEM_TOP(n) zv_host_alloc(n)
 #define ZV_NOW_MS() zv_host_ms
+#define ZV_UPD() 0u
+#define ZV_QUIET() (zv_host_ms - zv_rel_ms >= DC_ZV_CALM_MS)
 #else
 #include <kos.h>
 #include "dc_pvrmem.h"      /* zframes from the top of VRAM (DC_PVRMEM_TOP), with the other tenants */
+#include "dc_vmem.h"
 #define ZV_NOW_MS() ((uint32_t)timer_ms_gettime64())
+#define ZV_UPD() dc_vm_updates()
+#define ZV_QUIET() dc_vm_quiet(zv_rel_ms, zv_rel_u, DC_ZV_CALM_MS)
 #endif
 
 static uint32_t zv_a[DC_ZV_MAX];              /* zframe slot -> VRAM address, 0 = released */
-static uint32_t zv_n, zv_have, zv_rel_ms;     /* slots, zframes held, last release (ms | 1) */
+static uint32_t zv_n, zv_have, zv_rel_ms, zv_rel_u;   /* slots, zframes held, last release (ms | 1, update) */
 /* grow probes (i30): VRAM is taken back only inside the boot blocks' range [zv_lo, zv_hi) (a block KOS places elsewhere
  * goes straight back: zframes never scatter through texture space), and after a failed probe (KOS refused: it prints
  * "out of PVR memory" each time; or a block outside the range) the next one waits until vram_free is DC_ZV_BLK above
@@ -80,7 +85,7 @@ uint32_t dc_zvram_release(uint32_t bytes) {
         zv_have--;
         pvr_mem_free((void *)(uintptr_t)a);
         got += DC_ZV_FRAME;
-        zv_rel_ms = ZV_NOW_MS() | 1u;
+        zv_rel_ms = ZV_NOW_MS() | 1u; zv_rel_u = ZV_UPD();
     }
     return got;
 }
@@ -118,7 +123,7 @@ uint32_t dc_zvram_release_run(uint32_t bytes) {
         zv_have--;
         pvr_mem_free((void *)(uintptr_t)a);
         got += DC_ZV_FRAME;
-        zv_rel_ms = ZV_NOW_MS() | 1u;
+        zv_rel_ms = ZV_NOW_MS() | 1u; zv_rel_u = ZV_UPD();
     }
     printf("zvram: %lu adjacent zframes from %p for a %lu B VRAM request (%lu blocks moved), %lu held\n", (unsigned long)(got / DC_ZV_FRAME),
            (void *)(uintptr_t)s[best], (unsigned long)bytes, (unsigned long)bu, (unsigned long)zv_have);
@@ -137,7 +142,7 @@ static int zv_wanted(void) {
 unsigned dc_zvram_grow(uint32_t vram_free) {
     unsigned n = 0;
     int heap = 1;
-    if (zv_have == zv_n || !dc_zr_vadd || (zv_rel_ms && ZV_NOW_MS() - zv_rel_ms < DC_ZV_CALM_MS)) return 0;
+    if (zv_have == zv_n || !dc_zr_vadd || (zv_rel_ms && !ZV_QUIET())) return 0;
     if (zv_fail) {                                       /* backoff after a failed probe */
         if (vram_free < zv_fail) zv_fail = vram_free ? vram_free : 1u;
         if (vram_free < zv_fail + DC_ZV_BLK && ++zv_fail_n < ZV_FAIL_FLIPS) heap = 0;
