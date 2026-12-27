@@ -246,6 +246,7 @@ typedef struct {
 #define TA_STATS_LISTS 1
 } ta_frame_stats_t;
 extern uint32_t ta_fogcol;               /* fog colour of the scene being built */
+extern float ta_fogl[2];                 /* its fog table's line (ta_fog.h: fa, fb), fb 0: none of its headers asks for the table */
 void ta_pal(uint32_t unit, const uint32_t *e);   /* 16 palette colours, never while the PVR draws */
 extern ta_frame_stats_t ta_last, ta_cur;
 
