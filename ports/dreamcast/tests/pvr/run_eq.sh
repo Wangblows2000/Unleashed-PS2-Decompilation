@@ -37,12 +37,13 @@ def rd(f):
     for l in f:
         if l.startswith('RM '): n = int(l.split()[1]); d.setdefault(n, []).append(l)
         elif l.startswith('RS '): d.setdefault(n, []).append(l)
-    return d, any(l.startswith('PVRRUN: done') for l in f)
-(a, x), (b, y) = rd(sys.argv[1]), rd(sys.argv[2]); N = 'less clip cull cullser table lowest range window seen reads close last regs orth turn prim fog scene late order list step rows room'.split(); bad = not x
+    return d, any(l.startswith('PVRRUN: done') for l in f), {int(l.split()[1]): l for l in f if l.startswith('RF ')}
+(a, x, p_), (b, y, q_) = rd(sys.argv[1]), rd(sys.argv[2]); N = 'less clip cull cullser table lowest range window seen reads close last regs orth turn prim fog scene late order list step rows room'.split(); bad = not x
 for i, n in enumerate(N):
     f = [sum(p != q for p, q in zip(a.get(k, []), b.get(k, []))) + abs(len(a.get(k, [])) - len(b.get(k, []))) for k in range(16 * i, 16 * i + 16)]
-    ok = sum(f[:12]) > 0 and (not sum(f[14:]) or (n == 'room' and not y)); bad |= not ok
-    print('run_eq: %-8s %5d lines differ, as it was again: %d: %s' % (n, sum(f[:12]), sum(f[14:]), 'fails as it must' if ok else 'NOT SHOWN' if not sum(f[:12]) else 'STAYS'))
+    s = [p_.get(k) != q_.get(k) for k in range(16 * i, 16 * i + 16)]     # frames as shown (RF): the counters may stay another way when a cut has moved
+    ok = sum(s[:12] if n in ('late', 'order', 'list', 'step', 'rows') else f[:12]) > 0 and (not sum(s[14:]) or (n == 'room' and not y)); bad |= not ok
+    print('run_eq: %-8s %5d lines and %2d of 12 frames as shown differ, as it was again: %d: %s' % (n, sum(f[:12]), sum(s[:12]), sum(s[14:]), 'fails as it must' if ok else 'STAYS' if sum(s[14:]) else 'NOT SHOWN'))
 if not y: end = max(b, default=0) < 16 * (len(N) - 1); bad |= end; print('run_eq: the broken run ended in frame %d%s' % (max(b, default=0), '' if end else ': lists over the pool (room), as it must'))
 sys.exit(bad)
 P
@@ -53,6 +54,9 @@ import sys
 a, b = [[l for l in open(f, errors='replace').read().split('\n') if l[:3] in ('RS ', 'RM ') or l.startswith('PVRRUN')] for f in sys.argv[1:3]]
 if not a or not a[-1].startswith('PVRRUN: done') or not b[-1].startswith('PVRRUN: done'): print('run_eq: a run did not end'); sys.exit(1)
 d = [i for i in range(min(len(a), len(b))) if a[i] != b[i]]
+F = [{l.split()[1]: l.split() for l in open(f, errors='replace').read().split('\n') if l.startswith('RF ')} for f in sys.argv[1:3]]
+fd = [k for k in F[0] if F[0][k] != F[1].get(k)]
+print('run_eq: %d frames as shown (vertices in order in each list, headers and clips over them, cuts left out): %d differ%s' % (len(F[0]), len(fd), ': ' + ', '.join(k + (' (the same but for list, order or depth)' if F[0][k][-2:] == F[1].get(k, [0, 0])[-2:] else ' (other vertices)') for k in fd) if fd else ''))
 print('run_eq: %d and %d lines, %d differ: %s' % (len(a), len(b), len(d), 'FAIL' if d or len(a) != len(b) else 'PASS'))
 for i in d[:int(3)]: print(' <', a[i]); print(' >', b[i])
 sys.exit(1 if d or len(a) != len(b) else 0)

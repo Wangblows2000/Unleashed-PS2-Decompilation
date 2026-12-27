@@ -44,9 +44,26 @@ static int again(uint32_t *o, const uint32_t *p) {
     if (p[0] >> 29 != 4) return 0;
     const int e = !memcmp(o, p, 16); memcpy(o, p, 16); return e;
 }
+/* what a frame shows, wherever its lists and scenes were cut: a list's vertices in the order sent, each with the header and the clip it lies under (a header twice, one that draws
+ * nothing and ta_none's strips do not count), fr_[l]; and all of them without order, list and depth, fall */
+static struct { uint32_t n, h, hd[4], cl[4]; } fr_[TA_NLISTS]; static uint32_t fall, fn_; static int curf;
+static void shown(int l, const uint32_t *p) {
+    const uint32_t c = p[0] >> 29;
+    if (c == 4) { memcpy(fr_[l].hd, p, 16); return; }
+    if (c == 1) { memcpy(fr_[l].cl, p + 4, 16); return; }
+    if (fr_[l].hd[1] >> 29 == 0) return;                       /* (PVR_DEPTHCMP_NEVER) */
+    const int in = (fr_[l].hd[0] >> 16 & 3) != 0; uint32_t h = 2166136261u, a = h;
+    for (int j = 0; j < 4; j++) { h = FNV(h, fr_[l].hd[j]); a = FNV(a, j ? fr_[l].hd[j] : fr_[l].hd[0] & ~(7u << 24)); if (in) { h = FNV(h, fr_[l].cl[j]); a = FNV(a, fr_[l].cl[j]); } }
+    for (int j = 0; j < 8; j++) { h = FNV(h, p[j]); if (j && j != 3) a = FNV(a, p[j]); }
+#ifdef RUN_SHOWN         /* a frame: list 2's vertices, one line each (place, header, clip word, vertex) */
+    if (curf == RUN_SHOWN && l == TA_TR) printf("RV %lu %08lx %08lx %08lx %08lx %lx,%lx,%lx,%lx %08lx %08lx %08lx %08lx %08lx %08lx %08lx %08lx\n", (unsigned long)fr_[l].n, (unsigned long)fr_[l].hd[0], (unsigned long)fr_[l].hd[1], (unsigned long)fr_[l].hd[2], (unsigned long)fr_[l].hd[3],
+        in ? (unsigned long)fr_[l].cl[0] : 0ul, in ? (unsigned long)fr_[l].cl[1] : 0ul, in ? (unsigned long)fr_[l].cl[2] : 0ul, in ? (unsigned long)fr_[l].cl[3] : 0ul, (unsigned long)p[0], (unsigned long)p[1], (unsigned long)p[2], (unsigned long)p[3], (unsigned long)p[4], (unsigned long)p[5], (unsigned long)p[6], (unsigned long)p[7]);
+#endif
+    fr_[l].h = FNV(fr_[l].h, h); fr_[l].n++; fall += a ^ a >> 15; fn_++;
+}
 static void sent(const char *w, int l, const ta_seg_t *s, int n) {
     uint32_t h = 2166136261u, c = 0, o[4] = { 0 };
-    for (int i = 0; i < n; i++) for (uint32_t e = s[i].s[l]; e < s[i].e[l]; e++) { const uint32_t *p = ta_entry(l, e); if (again(o, p)) continue; c++; for (int j = 0; j < N_(p); j++) h = FNV(h, p[j]); }
+    for (int i = 0; i < n; i++) for (uint32_t e = s[i].s[l]; e < s[i].e[l]; e++) { const uint32_t *p = ta_entry(l, e); shown(l, p); if (again(o, p)) continue; c++; for (int j = 0; j < N_(p); j++) h = FNV(h, p[j]); }
     nsent++; hsent = FNV(FNV(hsent, h), c);
     if (c) printf("RS %s %d %lu %08lx\n", w, l, (unsigned long)c, (unsigned long)h);
 }
@@ -219,7 +236,7 @@ int main(int argc, char **argv) {
         brk = f % 16 < 12 ? f / 16 + 1 : 0;
 #endif
         rr = 77u + (uint32_t)(f / 2) * 7919u; mix = f & 1; rs2 = (uint32_t)f;
-        target(0); cfix = 0;
+        curf = f; target(0); cfix = 0;
         ad1(0x1A, 0); ad1(0x42, 0x44); ad1(0x47, 5ull << 16); ad1(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad1(0x14, 0); ad1(0x08, 0); flush();
         for (int l = 0; l < TA_NLISTS; l++) { was[l] = ta_cnt[l]; twice[l] = 0; memset(hd[l], 0, 16); }
         wsent = fsent = nsent;
@@ -243,6 +260,8 @@ int main(int argc, char **argv) {
         }
         VU_SCLOSE(); line(f, 999, 0);
         dc_gs_pvr_flip();
+        printf("RF %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %lu %08lx", (unsigned long)fr_[l].n, (unsigned long)fr_[l].h);
+        printf(" all %lu %08lx\n", (unsigned long)fn_, (unsigned long)fall); memset(fr_, 0, sizeof fr_); fall = fn_ = 0;
     }
     printf("PVRRUN: frames %d meshes %lu hash %08lx lists sent %lu\n", RUN_FRAMES, (unsigned long)meshes, (unsigned long)hsent, (unsigned long)nsent);
     printf("PVRNEW: runs %lu, left to the old calls %lu, opened %lu: culled %lu, clipped %lu, alpha table %lu, lowest alpha %lu, streaming %lu, orthographic %lu, untextured %lu, the screen's copy %lu; meshes behind a stream %lu, flushes %lu, headers twice %lu\n", (unsigned long)took,
