@@ -178,6 +178,12 @@ static void *resolve_slow(uint32_t addr) {
     }
     /* game_funcs lies in .cold (coldsplit.py), 8,192 rows a 64 KiB page: the resident first keys choose the page, so an answer
      * reads one page. Only thread context comes here, on its way into game code, which is paged as well. */
+#ifndef DC_NOSTATS   /* a page-in is fatal with interrupts masked, and blocks half-way through a handler on the dispatcher: no such call is known */
+    {   uint32_t sr; __asm__ volatile("stc sr,%0" : "=r"(sr));
+        if (sr & 0xF0u || (thd_get_current() && !strcmp(thd_get_current()->label, "intc")))
+            printf("GAME: raw PS2 address %08lx resolved %s (caller %p)\n", (unsigned long)addr, sr & 0xF0u ? "masked" : "on intc", __builtin_return_address(0));
+    }
+#endif
     unsigned pg = 0;
     while (pg + 1 < game_funcs_pages && game_funcs_key[pg + 1] <= addr) pg++;
     unsigned lo = pg << 13, hi = lo + 8192 < game_funcs_count ? lo + 8192 : game_funcs_count;
