@@ -1428,6 +1428,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - The list still had the microcode of g67, before the native versions. In all c22/c23 serials with a play `fb 0` (no native version ever fell back) and the translated programs ran 0-0.35 % of the runs outside 0x2E
   (0 in 0x07, 0x3C, 0x4E, Dragon Road), 1.2 % in 0x2E. Yet first_pages read pages 79-81 at every play start and pinned them: three frames, up to three seeks, again after a restart. Page 82 (a80b1877) came from the disc in play.
 - Now `[__cold_vu1_play, __cold_vu1_play_end)` holds the eight programs without a native version that a play was seen to run: 64,000 B by section size. coldsplit.py starts them on a page if they would cross one, and prints where they lie.
-  Natives' translated versions left the list. Seven programs without a native version that no play ran (82b9cf29: 0x2E and 0x58, from the load on) follow behind.
+  Natives' translated versions left the list. On the page behind, not read ahead: 82b9cf29 (0x2E, 0x58), 404d6534 (night 0x4E on c21c / c22), 8a6fabee, 755c86fc and the bosses' 95a108bb (older discs only); then bca5ca92 (boss)
+  and three that no log names.
 - Expected, not measured: two frames less pinned in a play, two reads less at each play start and restart, none in play for a80b1877. A play that does fall back, or runs a program not listed, pays one page read.
-- The programs come from the stages in the serials (0x06, 0x07, 0x18, 0x2E, 0x3C, 0x4E, 0x58, Dragon Road), not from all 45.
+- The programs come from 93 serials (c20 to c23 and the draw distance runs before them), which do not reach all 45 stages.

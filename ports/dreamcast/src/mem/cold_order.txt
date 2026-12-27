@@ -6841,10 +6841,12 @@ _func_003B2CA0
 __ZN11CD_000FC930D2Ev
 #tier load
 _vu1c_82b9cf29
+_vu1c_404d6534
 _vu1c_8a6fabee
 _vu1c_755c86fc
+_vu1c_95a108bb
+_vu1c_bca5ca92
 _vu1c_641dc91d
-_vu1c_404d6534
 _vu1c_2f77f5b7
 _vu1c_82fefe1a
 _func_000EAF00
@@ -10722,8 +10724,6 @@ __ZN27CSonicStateSpinStartingDemoD1Ev
 _vu1c_4428160b
 _vu1c_e06fa48a
 _vu1c_dc3bcfb6
-_vu1c_bca5ca92
-_vu1c_95a108bb
 _boost_detail_sp_counted_impl_p_CSonicPostureDrift_vfunc01
 _boost_detail_sp_counted_impl_p_CSonicStateDrift_vfunc01
 __ZN18CSonicPostureDriftD2Ev
