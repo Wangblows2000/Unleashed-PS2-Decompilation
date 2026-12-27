@@ -81,6 +81,7 @@ Delete this file when the batch is through.
 | d6639c909 | register records: TEXFLUSH paired with SCISSOR_1 of the same value keeps the SCISSOR_1 write (hw-regrec; read by ac11) | 0 (fault not seen in game data) | game, console |
 | 4e71735d8 | late-stage: warm code tier keeps its slots and comes back in one sweep, page ages by game updates, mixed 4 KiB code frames, enemy overlay in the sweep (hw-late2 = hw-late + hw-coll + hw-repack; read by a666) | late-stage; not measured | game, console: no clean run yet (asked of a28a). Suspect for hangs, wrong code after a page change, slow loads |
 | fe7788ee1 | list_ready: a state's header in 12 code lines, not 16 (hw-sys3; read by a666) | small, estimate | game, console |
+| 2d977ee7d | late-stage, second part: a lent frame comes from the mixed frames during a disc read, overlay pages by 4 KiB parts (hw-late2; 51d058430, a02b3d253, d9cdd1619 read by a666, db2a82ffa by ac11) | late-stage; not measured | game, console. Watch 'read ahead ... not kept', l2_bad_r, 'OVL:' |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
