@@ -618,8 +618,12 @@ update. Movies: 0 guard lines, SEGA logo 117 of 117 pictures.
 
 ### Several passes in one scene (hw-pool2, 2026-12-23)
 **Off in the game since 2026-12-25** (`TA_GAME_PASSES` 1, pvr_ta.h). A console (disc 1fd5a3342, VGA, chip 11 / system bus b) stopped at 415 s in Apotos day: the PVR
-never finished a render, and the perf line said `L1/0`: one further pass since boot. Likely the cause, not proven: nothing in the code or in Sega's register
-notes was found broken, and it was not reproduced. No console had confirmed passes before. A scene that needs more than one is cut as
+never finished a render, and the perf line said `L1/0`: one further pass since boot. On 2026-12-27 bench disc a99b0f7dd hung in the first scene of two passes of its
+last row: the same fault on demand. **Fault found (hw-ollimit):** `ta_pass_begin` moved `TA_OL_LIMIT` to 64 bytes below the new pass's bins (the report's
+`offfd1880/ffffffc0`: limit less base is -0x40). The TA compares every address it stores an object pointer at with that limit; beyond it nothing is stored and SB_ISTERR bit 3 is
+raised (System Architecture 8.4.3 and 3.7.6.1; the report says `S8`). So no bin of a further pass was ever written, not even its end of list, and the PVR followed what lay
+there. The rest of the scene was right: 26 overflow blocks, as counted by hand for both passes. Now the limit stays behind all bins. Flycast ignores the register.
+Proven: the wrong order of the addresses, on the console too. Very likely, until a console has drawn it: that this is what stops the render (`S` counts since boot, so bit 3 could be older). A scene that needs more than one is cut as
 before hw-pool2 (`strm_flush`): colour goes on from a copy, depth is lost but for the masks, so for one picture things behind may show in front.
 `TA_PASS_MAX` again once a bench disc's last row says `PASS2 ok` on a console: it always tries 1 to 4 passes, through the same functions, matrix and flags.
 The rest of this section says how passes work.
@@ -646,7 +650,8 @@ has, and cut. The GS order holds between passes whatever the list, so a PT draw 
   pass list at a tile entry without an opaque list. It covers 640 x 480 whatever the target's size: the tile matrix always has 300 tiles.
 - The empty first entry of every tile matrix is pre-sorted like the others (0x30000000; KOS writes 0x10000000): the bug list says drawing may hang where the
   sort mode changes between tiles.
-- `TA_OL_LIMIT` is an address the TA may store at, so it must be no other area's (register notes). 128 unused bytes lie behind set 0's overflow area; in
+- `TA_OL_LIMIT` lies behind the bins of every pass and does not move (above). So the TA itself no longer keeps overflow blocks off a further pass's bins: `opb_ok` and
+  `ta_pass_begin` do, by the count. It is an address the TA may store at, so it must be no other area's (register notes). 128 unused bytes lie behind set 0's overflow area; in
   set 1 it is KOS's unused header before the tile matrix.
 - `ta_pass.h`: a list that ends while a further pass is possible (`ta_keepz`: by `pass_next`, or before it by `strm_next`) keeps its invisible depth-writing
   runs: what comes may depend on them. Until the review of aa80d1cbd those of a list ended by `strm_next` were dropped.
@@ -655,7 +660,8 @@ has, and cut. The GS order holds between passes whatever the list, so a PT draw 
 - Counters: `new lists in the scene N times` (GS-PVR line), `ta_last.passes`.
 - Tests: `ta_sets.sh` (registers, bins and limits apart, tile matrix of 1 to 4 passes, the render not started between), `ta_pack.sh` (random scenes, each pass
   compared by itself, passes refused by the TA; all of it with passes and as the game, without; frames near the buffer's size: 24 cuts -> 0), `pvrtest_strm` 28 to 30 (1 and 3 passes: depth kept, no flush; more than there are: a flush).
-- Not proven on a console. Flycast draws the passes but ignores the region array's Z clear bit (without it all 32 cases pass too): only `ta_sets.sh` checks the bit.
+- Not proven on a console. Flycast draws the passes but ignores the region array's Z clear bit (without it all 32 cases pass too) and `TA_OL_LIMIT`: only `ta_sets.sh` checks the bit, and that all bins lie below the limit.
+  The bench row adds `eN`, the error interrupts of its own scenes; its running line has those before it, and a hang report's `S` then has the test's alone.
   `tools/flycast/0007-ta-dump.patch` writes the first pass only.
 
 Pixels the cut spoiled in the battle, before the change (three pictures captured at the TA, disc 56b662c54 + counters, `pvr_fill -c 0` against `-c 1`):

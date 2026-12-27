@@ -5,7 +5,7 @@
  *     a clock: the TA is never started on, and never writes, the set being rendered or the one waiting to be; a scene over
  *     TA_SET1_MAX goes to set 0; usual order: no wait; renders of 250 ms and 2.5 s: each timeout counted, one hang report at the 20th.
  *  4. A scene of 1 to TA_PASS_MAX passes: the registers at each TA_LIST_CONT, written only after the three lists have ended; the
- *     bins of the passes apart from each other, the limit below them; the tile matrix the render gets; KOS starts it after the last pass.
+ *     bins of the passes apart from each other, the limit (the TA stores no pointer from there on) behind them all; the tile matrix the render gets; KOS starts it after the last pass.
  *  3. The pointer register in words, in bytes, not advancing (Flycast), and with something else in it at the start. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -188,8 +188,9 @@ static void passes(uint32_t n) {
         bins[p] = rg[PVR_TA_OPB_START];
         const uint32_t lim = rg[PVR_TA_OPB_END];
         if (rg[PVR_TA_VERTBUF_END] != ta_multi - 128u) BAD("pass %u: the TA may store vertices up to %06x, the matrix is at %06x", p, rg[PVR_TA_VERTBUF_END], ta_multi);
-        if (lim + 4 * TA_OPB_OP != bins[p] || /* an overflow block at the limit ends before the bins */ bins[p] + TA_BINS_BYTES > (p > 1 ? bins[p - 1] : lim0) || bins[p] & 31) BAD("pass %u: bins %06x limit %06x", p, bins[p], lim);
-        if ((lim - rg[PVR_TA_OPB_INIT]) / 4 < TA_OPB_CAPP(p)) BAD("pass %u: %u overflow words, cap %u", p, (lim - rg[PVR_TA_OPB_INIT]) / 4, TA_OPB_CAPP(p));
+        if (bins[p] + TA_BINS_BYTES > lim) BAD("pass %u: bins %06x to %06x beyond the TA's limit %06x: not stored", p, bins[p], bins[p] + TA_BINS_BYTES, lim);
+        if (lim != lim0 || bins[p] + TA_BINS_BYTES > (p > 1 ? bins[p - 1] : lim0) || bins[p] & 31) BAD("pass %u: bins %06x limit %06x", p, bins[p], lim);
+        if ((bins[p] - 4 * TA_OPB_OP - rg[PVR_TA_OPB_INIT]) / 4 < TA_OPB_CAPP(p)) BAD("pass %u: %u overflow words, cap %u", p, (bins[p] - 4 * TA_OPB_OP - rg[PVR_TA_OPB_INIT]) / 4, TA_OPB_CAPP(p));
     }
     if (dc_perf_rtmo - t0 != (slow ? 3 * (n - 1) : 0) || dc_perf_pass_waits - w0 != n - 1 || dc_perf_passes - np0 != n - 1 || dc_perf_pass_us != (n > 1 ? 39000u * (uint32_t)slow : 0)) BAD("%u passes: %u timeouts, %u waits, longest %u us", n, dc_perf_rtmo - t0, dc_perf_pass_waits - w0, dc_perf_pass_us);
     const int wr = n > 1;                                      /* the matrix is written: not before the last spill's DMA has ended */

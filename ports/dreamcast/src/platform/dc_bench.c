@@ -305,7 +305,7 @@ next:
     memset(&run, 0, sizeof run);
     if (++k < NSTAGE) { st = ST_POKE; return; }
     k = 0;
-    snprintf(note, sizeof note, "PASS2 running: scenes of 1 to 4 passes");   /* stays above the report if the chip hangs in it */
+    snprintf(note, sizeof note, "PASS2 running: 1 to 4 passes, errors before: %lx", (unsigned long)dc_holly_err);   /* stays above the report if the chip hangs in it; the report's S is the test's */
     t_state = now;
     pass_st = 1;
     st = ST_PASS;
