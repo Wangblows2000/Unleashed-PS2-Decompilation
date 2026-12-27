@@ -2,11 +2,10 @@
 
 ## State 2026-12-27
 
-- **c21 discs** (Deck, hw-ui2, started 11:16): hw-c21 571b2431a. The rows marked "NOT in the c21 discs" came later.
+- **c21 discs**: the first try (571b2431a, 11:16) did not link: dc_particle.c named 0xFF6E0 by its decomp name, the native defines only func_000FF6E0. Second try with the present tip, so all rows are in; "NOT in the c21 discs" in the table is out of date.
 - **Second link c21b** (scripts-1224/c21/c21b_go.sh, after the c21 gates): those rows plus the late-stage fix. Still to come:
   1. Late-stage fixes: hw-late 9ad9bd00b (7eadc800f + 4835c0c5f read by a666d228725675362, 9ad9bd00b is the change asked for, unread; compiled, not run: wait for the author) and hw-coll 6d3eba51c, 73a3559bb, 970c59547 (read by a28a969d9769d3419; wait for one clean run; NOT 1ea44d565, unread; NOT e49a4800e until a28a969d9769d3419 says so), then a new cold order from late-play logs.
   2. hw-repack cb1a55756 (mixed code frames; read by a666d228725675362): goes with 1, not before.
-  3. hw-tex2 08b115c9f (up to 64 KiB of textures out of view stay in VRAM; read by a666d228725675362): can cost a code slot, so only with a28a969d9769d3419's word. __end grows by about 840 B.
 - **Waits for the coordinator**: hw-skin4 d5dd7eb9a (skin format, needs a new model bake) and 866418d9e + the commit on top (light, both or neither). Counted on the Deck: skinned functions 14.1 % less, just under the 15 % asked; the lost entries were matrix stores GCC dropped, fixed. No game run. hw-skin2 / hw-skin3 have that fault: never merge them.
 - **Later, one batch, because each rebuilds every game unit and needs a new block list**: ba1469c2e (translator; blocks_tr.txt from a trace) and hw-tail (tail calls, about -0.1 all, an estimate): 02dd3bcf5 only together with 76e1af8dd (overlay units), which nobody but its author has read.
 - **Left out**: 5dd6df4b1, 16f6edac8 (duplicates), 637029138 (24c75ca41 has the same), 1ddbcb102 (96e1fb9a5 instead).
