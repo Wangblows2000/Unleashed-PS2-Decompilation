@@ -1759,7 +1759,7 @@ static __attribute__((noinline)) uint32_t quad_packet(const uint32_t *w, uint32_
 }
 #endif
 #ifndef DC_NOSTATS
-static uint32_t same_n, same_bad;
+static uint32_t same_n, same_bad, ref_n, ref_same, ref_bad, ref_new;
 /* a packet dc_gspacket.c leaves out in the builds without statistics: VU1 must have its words already, and STCYCL be 4/4 */
 static __attribute__((noinline)) void same_check(const uint32_t *w, const uint32_t n) {
     const uint32_t ad = w[3] & 0x3FF;
@@ -1769,6 +1769,17 @@ static __attribute__((noinline)) void same_check(const uint32_t *w, const uint32
     if ((bad | (vif.cl ^ 4) | (vif.wl ^ 4) | vif.mode) && ++same_bad <= 16)
         printf("VU1-GUARD constant left out: %#lx, %lu qwords, %s, STCYCL %lu/%lu, prog %u\n", (unsigned long)ad, (unsigned long)n, bad ? "other words" : "same words",
                (unsigned long)vif.cl, (unsigned long)vif.wl, dc_vu1_cur_prog);
+}
+/* a material by reference, at the kick: written to since the draw? (a line, no fault by itself)  marked "same": VU1 must have its words */
+void dc_vu1_ref_check(const uint32_t flush, const uint32_t code, const uint32_t *w, const uint32_t qwc) {
+    const uint32_t ad = code & 0x3FF;
+    if (flush >> 24 != 0x11 || !(flush & 0x4000) || ad + qwc > 1024) return;
+    ref_n++;
+    if (((flush ^ gp_ref_sum(w, qwc)) & 0x3FFF) && ++ref_new <= 8) printf("VU1 material %p for %#lx written to between draw and kick\n", (const void *)w, (unsigned long)ad);
+    if (!(flush & 0x8000)) return;
+    ref_same++;
+    if (memcmp(&dc_vu1.mem[ad], w, 16 * qwc) && ++ref_bad <= 16)
+        printf("VU1-GUARD material left out: %p for %#lx, other words, prog %u\n", (const void *)w, (unsigned long)ad, dc_vu1_cur_prog);
 }
 #endif
 uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
@@ -1888,6 +1899,7 @@ void dc_vu1_report(void) {
            s->runs, s->native, s->native_fallback, s->native_lib, s->lib_clip, s->ta_direct, s->xgkick, s->unpack, s->mscal,
            s->dispatch_miss, s->progs_used, s->native_cull, s->cull_lib, s->cull_bf, s->cull_bf_tris, s->ta_tris, s->ta_adc);
     DC_STAT(printf("VU1 constants left out without statistics: %lu, not the same %lu\n", (unsigned long)same_n, (unsigned long)same_bad));
+    DC_STAT(printf("VU1 materials by reference: %lu, left out without statistics %lu, not the same %lu, written to before the kick %lu\n", (unsigned long)ref_n, (unsigned long)ref_same, (unsigned long)ref_bad, (unsigned long)ref_new));
     DC_STAT(printf("VU1 noted inits: registers asked for after a constant had changed %u | program words changed %u | in micro memory %u\n", (unsigned)note_lost, (unsigned)pk_bad, (unsigned)pm_n));
 #if DC_VU1_NATIVE
     if (dc_vu1n_bf_report) dc_vu1n_bf_report();    /* weak here: dc_vu1.c alone (tests/vu1 vif1run_eq, unpack_eq) links */

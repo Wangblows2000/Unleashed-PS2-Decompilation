@@ -138,7 +138,7 @@ static u32 seq(u64 seed, int nat, u32 (*tags)[2]) {
 #define C(o, n, ...) (nat ? (void)__wrap_func_##n(__VA_ARGS__) : (void)o)
 #define Z4 0, 0, 0, 0
 #define Z8 0, 0, 0, 0, 0, 0, 0, 0
-    u32 np = 0;
+    u32 np = 0, refd = 0;
     const u64 keep = rs; rs = seed;
     const u32 g = CTX + 0x80; u32 ch = rnd() % 2, c = g + 64 * ch;
     M32(0x00873F48u) = g; M32(g) = 0; M16(g + 4) = (u16)ch;
@@ -146,7 +146,7 @@ static u32 seq(u64 seed, int nat, u32 (*tags)[2]) {
     M32(0x00872894u) = 1; M32(0x00872898u) = 2;
     u32 from = M32(c + 0x24);
     for (u32 i = 0, room = 0; i < 70 && room < 0x1700; i++, room += 192) {   /* (room: the same calls for both) */
-        const u32 op = rnd() % 26, s = SRC + 0x40 * (rnd() % 3), z = rnd();
+        const u32 op = rnd() % 28, s = SRC + 0x40 * (rnd() % 3), z = rnd();
         h_sp = 0;
         switch (op) {
         case 0: case 1: C(func_00536B00(s, 0, Z4, 0, 0, Z8), 00536B00, s, 0, 0, 0); break;
@@ -167,7 +167,9 @@ static u32 seq(u64 seed, int nat, u32 (*tags)[2]) {
         case 16: C(func_00537EA0(g, 0, Z4, 0, 0, Z8), 00537EA0, g, 0, 0, 0); break;
         case 17: C(func_00523B80(0, 0, Z4, 0, 0, Z8), 00523B80, 0, 0, 0, 0); break;
         case 18: case 19: case 20: { const u32 a = z % 5 ? MESH : MESH + 0x100; C(func_00537220(a, 4, 1, 0, Z4, Z8), 00537220, a, 4, 1, 0); break; }
-        case 21: C(func_005363C0(s, 0, Z4, 0, 0, Z8), 005363C0, s, 0, 0, 0); break;
+        case 21: case 26: case 27: refd |= 1u << (s - SRC) / 0x40;     /* the reference is read at the kick: nobody writes there from now on (test builds look) */
+            if (z & 1) C(func_005363C0(s, 0, Z4, 0, 0, Z8), 005363C0, s, 0, 0, 0); else C(func_005363D0(s, 0, Z4, 0, 0, Z8), 005363D0, s, 0, 0, 0);
+            break;
         case 22: {   /* a packet the game fills: the matrix */
             if (z % 3) break;
             const u32 d = nat ? __wrap_func_00537960(g, 1, 0, 0) : func_00537960(g, 1, 0, 0, Z4, Z8);
@@ -179,7 +181,7 @@ static u32 seq(u64 seed, int nat, u32 (*tags)[2]) {
         case 24: if (z % 4) break;   /* the other buffer */
             tags[np][0] = from; tags[np++][1] = M32(c + 0x24); if (np == 2) goto out;
             ch ^= 1; c = g + 64 * ch; M16(g + 4) = (u16)ch; from = M32(c + 0x24); break;
-        case 25: { const u32 k = SRC + 0x40 * (z % 3) + 4 * (z >> 8 & 15); M32(k) = M32(k) ^ (z >> 12 & 1); break; }   /* (the ones refs point to change for both alike) */
+        case 25: { const u32 k = SRC + 0x40 * (z % 3) + 4 * (z >> 8 & 15); if (!(refd >> z % 3 & 1)) M32(k) = M32(k) ^ (z >> 12 & 1); break; }
         }
     }
     tags[np][0] = from; tags[np++][1] = M32(c + 0x24);
@@ -195,6 +197,7 @@ static long chains(const long N) {
         rs = seed;
         for (int k = 0; k < NR; k++) for (u32 a = R[k].a; a < R[k].a + R[k].n; a += 4) M32(a) = rnd();
         for (u32 k = 1; k < 5; k++) for (u32 j = 0; j < 16; j++) if (rnd() % 4) M32(SRC + 64 * k + 4 * j) = M32(SRC + 4 * j);
+        if (rnd() & 1) for (u32 j = 0; j < 16; j++) M32(SRC + 0x40 + 4 * j) = M32(SRC + 4 * j);   /* two materials alike */
         M32(MESH) = 0x004E4D31u; M32(MESH + 4) = 16; M32(MESH + 0x100) = 0x01000404u;
         save(S0);
         for (int nat = 0; nat < 2; nat++) {
@@ -249,7 +252,8 @@ int main(void) {
             for (u32 t = 0x0076BC00u; t < 0x0076C800u; t += 4) M32(t) = SRC + 4 * (rnd() % 1024);
             break;
         case 11: a[0] &= 0x3FF; a[1] = src; a[2] = len = 1 + rnd() % 8; break;
-        case 12: case 13: case 16: a[0] = src; break;
+        case 10: a[1] = src; if (rnd() % 2) { a[0] = 0x1F0 + 4 * (rnd() % 2); a[2] = 4; } break;
+        case 12: case 13: case 14: case 15: case 16: a[0] = src; break;
         case 17: a[0] = rnd() % 3 | (rnd() & 0xFFFFFF00u); break;
         case 20: a[0] = (rnd() & 0xFFFFFF00u) | rnd() % 5; a[1] = src; break;
         case 21: a[0] = g; break;
