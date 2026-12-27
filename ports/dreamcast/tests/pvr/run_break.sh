@@ -1,6 +1,6 @@
 #!/bin/bash
-# tests/pvr/run_break.sh DIR : src/ in DIR with 20 parts of an ordinary strip run's calls (gs_pvr.c gs_pvr_vu_run, run_open, vu_close) that pvrtest_run.c breaks one after the other (brk).
-#   RUNFL=-DRUN_BREAK=20 for this and the old sources: run_eq.sh build bold OLD ...; build bnew DIR ...; WALL=900 TMO=900 FIELDS=30000 run each; run_eq.sh brk bold bnew
+# tests/pvr/run_break.sh DIR : src/ in DIR with 24 parts of an ordinary strip run's calls (gs_pvr.c gs_pvr_vu_run, run_open, vu_close) that pvrtest_run.c breaks one after the other (brk).
+#   RUNFL=-DRUN_BREAK=24 for this and the old sources: run_eq.sh build bold OLD ...; build bnew DIR ...; WALL=900 TMO=900 FIELDS=30000 run each; run_eq.sh brk bold bnew
 set -e
 cd "$(dirname "$0")/../.."
 D=$1; rm -rf $D; mkdir -p $D; cp -r src $D/; n=$D/src/pvr/gs_pvr.c
@@ -25,5 +25,9 @@ g turn "$A s/s->yu = s->r->xu \* k->ua;/s->yu = s->r->xu * (brk == 15 ? 1.5f : k
 g prim "$T s/ frame_prims += nt;/ if (brk != 16) frame_prims += nt;/"
 g fog "$R s/s->fns\[fog != 0\]/s->fns[brk != 17 \&\& fog != 0]/"
 g scene "$Q s/ | (seg_scn\[seg\] != T->open)/ | (brk != 18 \&\& seg_scn[seg] != T->open)/"
-g list "$Q s/ | (strm_done | rs_n)/ | (brk == 19 ? 0 : strm_done | rs_n)/"
-g room "$Q s/ | (fr < need + 16 + 2 \* (int)TA_CHUNK)/ | (brk != 20 \&\& fr < need + 16 + 2 * (int)TA_CHUNK)/"
+g late "$R s/if (__builtin_expect(strm_done, 0)) late_tr();/if (brk != 19 \&\& strm_done) late_tr();/"
+g order "$R s/0)) strm_order();/0) \&\& brk != 20) strm_order();/"
+g list "$Q s/ \&\& run_ended(T)) return 0;/ \&\& brk != 21 \&\& run_ended(T)) return 0;/"
+g step "$R s/if (__builtin_expect(rs_z != 1.0f, 0)) {/if (brk != 22 \&\& rs_z != 1.0f) {/"
+g rows "$R s/c->fb \*= zi; s->mr = NULL;/c->fb *= zi; if (brk != 23) s->mr = NULL;/"
+g room "$Q s/ | (fr - g < need + 16)/ | (brk != 24 \&\& fr - g < need + 16)/"

@@ -44,9 +44,26 @@ static int again(uint32_t *o, const uint32_t *p) {
     if (p[0] >> 29 != 4) return 0;
     const int e = !memcmp(o, p, 16); memcpy(o, p, 16); return e;
 }
+/* what a frame shows, wherever its lists and scenes were cut: a list's vertices in the order sent, each with the header and the clip it lies under (a header twice, one that draws
+ * nothing and ta_none's strips do not count), fr_[l]; and all of them without order, list and depth, fall */
+static struct { uint32_t n, h, hd[4], cl[4]; } fr_[TA_NLISTS]; static uint32_t fall, fn_; static int curf;
+static void shown(int l, const uint32_t *p) {
+    const uint32_t c = p[0] >> 29;
+    if (c == 4) { memcpy(fr_[l].hd, p, 16); return; }
+    if (c == 1) { memcpy(fr_[l].cl, p + 4, 16); return; }
+    if (fr_[l].hd[1] >> 29 == 0) return;                       /* (PVR_DEPTHCMP_NEVER) */
+    const int in = (fr_[l].hd[0] >> 16 & 3) != 0; uint32_t h = 2166136261u, a = h;
+    for (int j = 0; j < 4; j++) { h = FNV(h, fr_[l].hd[j]); a = FNV(a, j ? fr_[l].hd[j] : fr_[l].hd[0] & ~(7u << 24)); if (in) { h = FNV(h, fr_[l].cl[j]); a = FNV(a, fr_[l].cl[j]); } }
+    for (int j = 0; j < 8; j++) { h = FNV(h, p[j]); if (j && j != 3) a = FNV(a, p[j]); }
+#ifdef RUN_SHOWN         /* a frame: list 2's vertices, one line each (place, header, clip word, vertex) */
+    if (curf == RUN_SHOWN && l == TA_TR) printf("RV %lu %08lx %08lx %08lx %08lx %lx,%lx,%lx,%lx %08lx %08lx %08lx %08lx %08lx %08lx %08lx %08lx\n", (unsigned long)fr_[l].n, (unsigned long)fr_[l].hd[0], (unsigned long)fr_[l].hd[1], (unsigned long)fr_[l].hd[2], (unsigned long)fr_[l].hd[3],
+        in ? (unsigned long)fr_[l].cl[0] : 0ul, in ? (unsigned long)fr_[l].cl[1] : 0ul, in ? (unsigned long)fr_[l].cl[2] : 0ul, in ? (unsigned long)fr_[l].cl[3] : 0ul, (unsigned long)p[0], (unsigned long)p[1], (unsigned long)p[2], (unsigned long)p[3], (unsigned long)p[4], (unsigned long)p[5], (unsigned long)p[6], (unsigned long)p[7]);
+#endif
+    fr_[l].h = FNV(fr_[l].h, h); fr_[l].n++; fall += a ^ a >> 15; fn_++;
+}
 static void sent(const char *w, int l, const ta_seg_t *s, int n) {
     uint32_t h = 2166136261u, c = 0, o[4] = { 0 };
-    for (int i = 0; i < n; i++) for (uint32_t e = s[i].s[l]; e < s[i].e[l]; e++) { const uint32_t *p = ta_entry(l, e); if (again(o, p)) continue; c++; for (int j = 0; j < N_(p); j++) h = FNV(h, p[j]); }
+    for (int i = 0; i < n; i++) for (uint32_t e = s[i].s[l]; e < s[i].e[l]; e++) { const uint32_t *p = ta_entry(l, e); shown(l, p); if (again(o, p)) continue; c++; for (int j = 0; j < N_(p); j++) h = FNV(h, p[j]); }
     nsent++; hsent = FNV(FNV(hsent, h), c);
     if (c) printf("RS %s %d %lu %08lx\n", w, l, (unsigned long)c, (unsigned long)h);
 }
@@ -55,16 +72,17 @@ void __wrap_ta_scene(pvr_ptr_t r, uint32_t w, uint32_t h, uint32_t st, ta_seg_t 
 uint32_t __wrap_ta_send_list(int l, const ta_seg_t *s, int n, int o) { sent("list", l, s, n); return __real_ta_send_list(l, s, n, o); }
 
 /* ---- every second frame: some of the runs go back to the calls they stand for */
-static uint32_t mix, took, left_, copen, ccull, cclip, ctab, cavm, cgone, corth, cflat, cread;
+static uint32_t mix, took, left_, copen, ccull, cclip, ctab, cavm, cgone, corth, cflat, cread, cend, clate, cstep;
 #ifdef DC_STRIP_S_H
 int __real_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need); void __real_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s);
+static int rmin = 1 << 28;
 int __wrap_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need) {
     if (mix && rs2 >> 30 == 0) return 0;                                             /* (rs2: one draw a mesh, so that two builds that ask another number of times choose the same) */
-    const int r = __real_gs_pvr_vu_run(prim, s, need); if (r) took++; else left_++; return r;
+    const int r = __real_gs_pvr_vu_run(prim, s, need); if (r) { took++; if (r < rmin) rmin = r; } else { left_++; } return r;
 }
 void __wrap_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) {
     __real_gs_pvr_vu_run_open(k, s);
-    copen++; ccull += s->r->cull != PVR_CULLING_SMALL; cclip += cur.clip_en; ctab += s->at != NULL; cavm += s->av != 0; cgone += strm >= 0; corth += s->r->orth; cflat += !cur.textured; cread += cur.reads != 0;
+    copen++; ccull += s->r->cull != PVR_CULLING_SMALL; cclip += cur.clip_en; ctab += s->at != NULL; cavm += s->av != 0; cgone += strm >= 0; corth += s->r->orth; cflat += !cur.textured; cread += cur.reads != 0; cend += strm_done != 0; clate += cur.late != 0; cstep += rs_z != 1.0f;
 }
 #endif
 
@@ -159,8 +177,9 @@ static void line(int f, uint32_t i, uint32_t key) {
         if (f * 1000 + (int)i == RUN_DUMP) { printf("RD list %d: %lu entries, less %lu, far", l, (unsigned long)ta_cnt[l], (unsigned long)ta_less[l]); for (uint32_t j = 0; j < ta_farn[l]; j++) printf(" %u-%u", ta_farr[l][j][0], ta_farr[l][j][1]); printf("\n"); }
         if (l == 0 && f * 1000 + (int)i <= RUN_DUMP) printf("RD vn %d open %d last %08lx on %d end %lu list %d\n", vn, strip_open, strip_open ? (unsigned long)strip_last[0] : 0ul, vb.on, (unsigned long)vq_end, vq_list);
 #endif
-        if (wsent == nsent && ta_cnt[l] >= was[l]) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = ta_entry(l, j); if (again(hd[l], p)) { if (twice[l] < 2048) twl[l][twice[l]++] = (uint16_t)j; ntwice++; continue; } e++; for (int x = 0; x < N_(p); x++) h = FNV(h, p[x]); }
-        if (wsent != nsent) { memset(hd[l], 0, 16); if (anew || ta_cnt[l] < was[l]) twice[l] = 0; }   /* (a new list) */
+        const int now = wsent == nsent, on = ta_cnt[l] >= was[l] && (now || (!anew && l != strm_l && was[l]));   /* on: the list only grew, though another one may have been sent */
+        if (on) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = ta_entry(l, j); if (again(hd[l], p)) { if (twice[l] < 2048) twl[l][twice[l]++] = (uint16_t)j; ntwice++; continue; } if (now) { e++; for (int x = 0; x < N_(p); x++) h = FNV(h, p[x]); } }
+        else { memset(hd[l], 0, 16); if (anew || ta_cnt[l] < was[l]) twice[l] = 0; }   /* (a new list) */
         was[l] = ta_cnt[l]; s = FNV(FNV(s, ta_cnt[l] - twice[l]), ta_less[l] - twice[l] * TA_ENTRY_VRAM);
         uint32_t to = ~0u;
         for (uint32_t j = 0; j < ta_farn[l]; j++) { const uint32_t b = at_(l, ta_farr[l][j][0]); if (b != to) s = FNV(FNV(s, to), b); to = at_(l, ta_farr[l][j][1]); }
@@ -217,7 +236,7 @@ int main(int argc, char **argv) {
         brk = f % 16 < 12 ? f / 16 + 1 : 0;
 #endif
         rr = 77u + (uint32_t)(f / 2) * 7919u; mix = f & 1; rs2 = (uint32_t)f;
-        target(0); cfix = 0;
+        curf = f; target(0); cfix = 0;
         ad1(0x1A, 0); ad1(0x42, 0x44); ad1(0x47, 5ull << 16); ad1(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad1(0x14, 0); ad1(0x08, 0); flush();
         for (int l = 0; l < TA_NLISTS; l++) { was[l] = ta_cnt[l]; twice[l] = 0; memset(hd[l], 0, 16); }
         wsent = fsent = nsent;
@@ -241,6 +260,8 @@ int main(int argc, char **argv) {
         }
         VU_SCLOSE(); line(f, 999, 0);
         dc_gs_pvr_flip();
+        printf("RF %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %lu %08lx", (unsigned long)fr_[l].n, (unsigned long)fr_[l].h);
+        printf(" all %lu %08lx\n", (unsigned long)fn_, (unsigned long)fall); memset(fr_, 0, sizeof fr_); fall = fn_ = 0;
     }
     printf("PVRRUN: frames %d meshes %lu hash %08lx lists sent %lu\n", RUN_FRAMES, (unsigned long)meshes, (unsigned long)hsent, (unsigned long)nsent);
     printf("PVRNEW: runs %lu, left to the old calls %lu, opened %lu: culled %lu, clipped %lu, alpha table %lu, lowest alpha %lu, streaming %lu, orthographic %lu, untextured %lu, the screen's copy %lu; meshes behind a stream %lu, flushes %lu, headers twice %lu\n", (unsigned long)took,
@@ -248,6 +269,7 @@ int main(int argc, char **argv) {
 #ifdef DC_TP_MAX
     klen[krun]++; printf("PVRNEW: kept %lu, queues of 1 to 8:", (unsigned long)nkept); for (int i = 1; i <= (int)DC_TP_MAX; i++) printf(" %lu", (unsigned long)klen[i]); printf("\n");
 #endif
+    printf("PVRNEW: opened with a list ended %lu, of these in the translucent list instead of their own %lu; with a depth step %lu; room given, at the least %d\n", (unsigned long)cend, (unsigned long)clate, (unsigned long)cstep, rmin);
     dc_strip_report();
     printf("PVRRUN: done\n");
     for (;;) thd_sleep(100);
