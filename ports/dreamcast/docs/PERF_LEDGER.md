@@ -1395,3 +1395,10 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Counts an update (c21b statistics build, stage 0x06; start / h4 / h5 / h6 / standing): trees posed 6.8 / 6.8 / 7.4 / 12.4 / 7.0, nodes 65 / 86 / 79 / 134 / 82, about 5 us a node; three of the trees are Chip's while he talks.
 - Estimate: -0.08 ms while Chip talks, 0 otherwise. Posed and then culled: none, every caller tests the object first.
 - Object tests 18 / 33 / 31 / 53 / 50 an update, about 30 of the 53 answer "outside". The sphere is tested first; the box only for nodes marked for it, without a sphere before it. While the camera moves no answer can be kept.
+
+- Left: about 150 material packets of 6-8 registers, of which mostly only TEX0 changes.
+
+## hw-nodes (2026-12-27): matrix of one node 0x527500 native. NOT run in the game, ms NOT measured
+- The original calls itself for every node above the asked one and takes four calls a node (translate, turn, scale, flags); now a loop with the kernel of the tree walk (`ds_node`), bit-equal. Bent arms and legs (flags 0x1E000) stay with the original.
+- Nodes an update in the traces of 24 Dec: 60 at MYK night, 13 at EGB, 2-3 elsewhere. Estimate 4-4.6 us a node: -0.25 ms / -0.06 ms / about 0.
+- Looked at and left: FTRV for matrix products that only feed drawing (0.03-0.06 ms): other bits than the exact product, so two passes over one mesh could differ in depth.
