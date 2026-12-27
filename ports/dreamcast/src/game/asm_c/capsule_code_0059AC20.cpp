@@ -17,7 +17,7 @@ extern "C" void func_0059AC20(u32 s_, u32 d_, u32 o_) {   /* argmask: 3 0 0 - */
     if (!(v < 0.0f)) c |= 0x40;
     if (!(u < 0.0f)) c |= 0x20;
     if (av <= au) { c |= 0x10; lo = av; }
-    c += (int)(0.05f + (lo * step.f + 1.0f));
+    c += (int)(0.05f + (lo * step.f - *(const f32 *)(uintptr_t)0x00772358u));   /* a variable: -1.0 in the file, set to -0.009999 by the first capsule's constructor (0x59A838, 0x59A9A0) */
     const f32 a = ((f32)(int)(c & 15) + 0.5f) * back.f, b = ee_root(1.0f - a * a);
     f32 cu, cv;
     if (c & 0x10) { cu = b; cv = a; } else { cu = a; cv = b; }

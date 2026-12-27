@@ -110,6 +110,7 @@ struct ADXF_OBJ {
     volatile int cancel, busy, open_pend, open_err;
     int      ra_wait;          /* open completes through the boot read-ahead (wait_open waits on g_acv) */
     int      no_ra;            /* platform caller (ADXF_DcReadSync): its reads do not drive the read-ahead */
+    int      soft;             /* music (ADXF_DcReadTry): 1 + try number of the current read; a failure is the caller's, never the end */
     int      skipped;          /* current read had DCZ2 SKIP bytes (zero, not in the file): its pages are not file-backed */
     int32_t  ptid, flid;       /* AFS entry (ptid -1: ADXF_Open by name) */
     uint32_t pf_sct;           /* > 0: sectors [0, pf_sct) of the entry are in g_pf (open prefetch) */
@@ -1066,7 +1067,7 @@ static void start_job(ADXF f) {
     f->busy = 1;
     if (!f->zsize) {                                   /* stored data: chained DMA on the reader thread */
         memset(&f->rreq, 0, sizeof f->rreq);
-        f->rreq.done = raw_done; f->rreq.user = f;
+        f->rreq.done = raw_done; f->rreq.user = f; f->rreq.opt = f->soft ? (uint8_t)(DC_DISC_TRY + f->soft - 1) : 0;
         raw_next(&f->rreq, f);
         /* platform reads (ADXF_DcReadSync: the AICA stream worker's ring refills) go ahead of queued game loads, as
          * dc_disc.h intends for audio streaming: behind a load burst a refill waited for every queued command (on a
@@ -1150,7 +1151,7 @@ static void ra_done(dc_disc_req *r) {  /* reader thread */
     TRACE("ADXF T %u ra done lba %u x%u %s%s\n", (unsigned)(now_us() / 1000), (unsigned)r->lba,
           (unsigned)r->nsct, ok ? "ok" : "ERR", f ? " (claimed)" : "");
     if (!f) return;
-    if (!ok) ok = !dc_disc_read_lba(r->lba, r->nsct, r->buf);   /* it is the open's own read now: again, no longer optional */
+    if (!ok && !f->soft) ok = !dc_disc_read_lba(r->lba, r->nsct, r->buf);   /* it is the open's own read now: again, no longer optional */
     hdr_parse(f, ok);                  /* f owns g_pf: nothing else touches it or g_ra_req until f releases */
     mutex_lock(&g_am);
     f->open_pend = 0;
@@ -1328,7 +1329,7 @@ ADXF ADXF_Open(const char *fname, void *atr) {
     return f;
 }
 
-ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
+static ADXF open_afs(int32_t ptid, int32_t flid, int soft) {
     PART *pt;
     ADXF f;
     if (ptid < 0 || ptid >= ADXF_PART_MAX) return 0;
@@ -1340,7 +1341,7 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
         return 0;
     }
     if (!(f = alloc_handle())) { printf("ADXF: OpenAfs(%ld, %ld): no free handle\n", (long)ptid, (long)flid); return 0; }
-    f->io = &pt->io; f->own_io = 0; f->ptid = ptid; f->flid = flid;
+    f->io = &pt->io; f->own_io = 0; f->ptid = ptid; f->flid = flid; f->soft = soft;
     f->base_sct = pt->base_sct[flid]; f->size_byte = pt->size_byte[flid];
     adxf_stats.opens++;
     TRACE("ADXF T %u openafs %ld %p sct %u bytes %u\n", (unsigned)(now_us() / 1000), (long)flid, (void *)f,
@@ -1366,7 +1367,7 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
         if (ra) TRACE("ADXF T %u ra hit %p%s\n", (unsigned)(now_us() / 1000), (void *)f, ra == 1 ? " (in flight)" : "");
         if (ra == 2) { hdr_parse(f, 1); f->open_pend = 0; }
         else if (!ra) {
-            f->hreq.done = hdr_done; f->hreq.user = f;
+            f->hreq.done = hdr_done; f->hreq.user = f; f->hreq.opt = (uint8_t)f->soft;
             if (dc_disc_submit(&f->hreq, 1)) { f->open_pend = 0; f->open_err = 1; }
         }
 #else
@@ -1380,6 +1381,10 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
     }
     return f;
 }
+
+ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) { return open_afs(ptid, flid, 0); }
+/* Music: a header sector that cannot be read is no reason to stop; ADXF_DcReadTry reads it again. */
+ADXF ADXF_DcOpenAfsSoft(int32_t ptid, int32_t flid) { return open_afs(ptid, flid, 1); }
 
 int32_t ADXF_Stop(ADXF f) {
     if (!f) return -3;
@@ -1484,6 +1489,24 @@ int32_t ADXF_DcReadSync(ADXF f, int32_t nsct, void *buf) {
     r = ADXF_ReadNw(f, nsct, buf);
     if (r > 0) wait_job(f);
     return r > 0 && f->stat == ADXF_STAT_READEND ? r : (r > 0 ? -1 : r);
+}
+
+/* The same for music, one try, the k-th of this piece: < 0 = failed, the caller pauses and repeats or goes on without. */
+int32_t ADXF_DcReadTry(ADXF f, int32_t nsct, void *buf, int k) {
+    if (!f) return -3;
+    f->soft = 1 + k;
+#ifdef _arch_dreamcast
+    wait_open(f);
+    if (f->open_err && HDR(f)) {
+        dc_disc_req r;
+        memset(&r, 0, sizeof r);
+        r.lba = f->io->f.lba + f->base_sct; r.nsct = 1; r.buf = HDR(f); r.opt = (uint8_t)(DC_DISC_TRY + k);
+        if (dc_disc_submit(&r, 1) || dc_disc_wait(&r)) return -1;
+        f->open_err = 0;
+        hdr_parse(f, 1);
+    }
+#endif
+    return ADXF_DcReadSync(f, nsct, buf);
 }
 
 void ADXF_DcStatsPrint(const char *tag) {
