@@ -20,6 +20,7 @@ typedef struct { float x, y, z, w, s, t, c[4], fog; } qv_t;   /* a corner in cli
 enum { CUT = 9 };                        /* corners of a triangle cut by five planes, with one to spare */
 typedef struct { qv_t v[2 * CUT]; int n[2]; } qcut_t;
 static inline float clampf(float f) { return f > 0.0f ? f < 255.0f ? f : 255.0f : 0.0f; }
+static inline float zcap(float z) { return z < 16777214.0f ? z : 16777214.0f; }
 static float cut_d(const qv_t *a, int k, const float *A, const float *B, float lo) {   /* > 0: inside */
     switch (k) {
     case 0: return a->w - lo;
@@ -64,7 +65,7 @@ static __attribute__((noinline)) int quad_cut(qcut_t *q, const uint32_t *in, con
                 e->s = f->s + (g->s - f->s) * u; e->t = f->t + (g->t - f->t) * u;
                 for (int l = 0; l < 4; l++) e->c[l] = f->c[l] + (g->c[l] - f->c[l]) * u;
                 e->fog = f->fog + (g->fog - f->fog) * u;
-                if (!k) { e->w = lo; e->z = 1.0f; e->fog = clampf(nfog); }   /* (z, fog: the library's constants there) */
+                if (!k) { e->w = lo; e->fog = clampf(nfog); }   /* (fog: the library's constant there; its z, 1, is right for a near plane at 1 only) */
             }
             for (int i = 0; i < m; i++) o[i] = t[i];
             n = m;
@@ -180,7 +181,8 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
     for (int i = 0; i < 4; i++) { const uint32_t a = in[15 + 12 * i] & 255; if (a < am) am = a; }
     /* (k->own is 0 here: gs_pvr.c puts the depth steps into the entries when it takes them, as for the kernels) */
     k->npos = (uint32_t)nv; k->ndraw = far | back ? (uint32_t)nv - 2 * ((cut.n[0] != 0) + (cut.n[1] != 0)) : 2; k->amin = am; k->qlo = ql; k->qhi = qh;
-#define ZF(i) ((float)(int32_t)(((uint32_t)(int32_t)(((far | back ? cut.v[i].z : zz(M, (const float *)in + 8 + 12 * (i))) * A[2] * q[i] + B[2]) * 16.0f) >> 4 & 0xFFFFFF) >> 1) * 2.0f)
+#define ZF(i) ((float)(int32_t)(((uint32_t)(int32_t)(ZG(i) * 16.0f) >> 4 & 0xFFFFFF) >> 1) * 2.0f)
+#define ZG(i) (far | back ? zcap(cut.v[i].z * A[2] * q[i] + B[2]) : zz(M, (const float *)in + 8 + 12 * (i)) * A[2] * q[i] + B[2])   /* (a corner on the near plane: the last value, not round it) */
 #define zz(M, p) (((M[2] * (p)[0] + M[6] * (p)[1]) + M[10] * (p)[2]) + M[14])
     k->zlo = k->zhi = 0.0f;
     if (!((ql >= il) & (qh <= ih))) { k->zlo = ZF(l); k->zhi = ZF(h); }   /* (inside the known range nobody reads them) */

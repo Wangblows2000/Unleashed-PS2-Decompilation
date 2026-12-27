@@ -29,23 +29,41 @@ static void con(uint32_t ad, const void *p, uint32_t n) {
     static uint32_t w[4 * 40]; w[0] = 0x01000404u; w[1] = w[2] = 0; w[3] = 0x6C000000u | n << 16 | ad; memcpy(w + 4, p, 16 * n);
     if (dc_vu1_packet(w, n + 1, &cl, &wl) != DC_PKT_CONST) abort();
 }
+static float nr = 1;                           /* the near plane; the depth's line: clip z / w = 1 there, -1 at 65536 */
+#define ZB (2 / (1 / nr - 1 / 65536.0f))
+#define ZA (1 - ZB / nr)
 static void material(int seed, int cull) {
     srand(seed);
     float f[4][4] = { { 0 } }; uint32_t u[2][4] = { { 0x8001, 0x10000000, 0xE, 0 }, { 0, 0, 0x1B, 0 } };
     con(504, u, 2);
-    const float g[2][4] = { { 0, 0, cull ? cull > 0 ? 1 : -1 : 0, 1.0f }, { 4095, 4095, 2048, 65536.0f } }; con(506, g, 2);
+    const float g[2][4] = { { 0, 0, cull ? cull > 0 ? 1 : -1 : 0, nr }, { 4095, 4095, 2048, 65536.0f } }; con(506, g, 2);
     const float s[2][4] = { { 320, -224, 8388607, 1 }, { 2048, 2048, 8388607, 2040 } }; con(730, s, 2);
     float o[2][4] = { { rf(-1, 1), rf(-1, 1), 0, rf(200, 400) }, { rf(.5, 2), rf(.5, 2), 0, rf(-2000, 100) } }; if (seed & 1) { o[0][3] = 200; o[1][3] = 0; } con(218, o, 2);
     f[0][0] = 0; uint32_t on[4] = { 1, 0x3002C000u, 0, seed & 1 ? 0x43480000u : 0x437F0000u }; con(220, on, 1);   /* (y, w: the library's polygons, a fan, and their fog) */
     const float c[4][4] = { { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, { 0 }, { 0, 128, 128, 0 } }; con(496, c, 4);
     float id[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 }; con(1008, id, 4); con(1016, id, 4); con(1020, id, 4);
 }
+static uint32_t col_n;                         /* quads through the near plane with four colours */
+/* what is left of the quad behind the near plane lies inside the clipper's window */
+static int near_only(const float *m, const uint32_t *w) {
+    float c[4][3]; int in = 0, cut = 0;
+    for (int i = 0; i < 4; i++) { const float *f = (const float *)(w + 36 + 12 * i); for (int k = 0; k < 3; k++) { const int l = k == 2 ? 3 : k; c[i][k] = m[l] * f[0] + m[4 + l] * f[1] + m[12 + l]; } in += c[i][2] > nr; }
+#define WIN(x, y, w) (fabsf(320 * (x)) < 1900 * (w) && fabsf(224 * (y)) < 1900 * (w))
+    if (!in || in == 4) return 0;
+    for (int i = 0; i < 4; i++) {
+        if (c[i][2] > nr && !WIN(c[i][0], c[i][1], c[i][2])) return 0;
+        for (int j = 0; j < i; j++) if ((c[i][2] > nr) != (c[j][2] > nr)) { const float u = (nr - c[i][2]) / (c[j][2] - c[i][2]); cut++;
+            if (!WIN(c[i][0] + (c[j][0] - c[i][0]) * u, c[i][1] + (c[j][1] - c[i][1]) * u, nr)) return 0; }
+    }
+    return cut > 0;
+}
 static void quad(uint32_t *w, int kind) {      /* kind: 0 on the screen, 1 anywhere, 2 through the near plane */
     memset(w, 0, 88 * 4);
     float *m = (float *)w + 4;
-    const float d = kind == 2 ? rf(-2, 4) : rf(5, 900), sz = rf(.1f, 60), a = rf(0, 6.28f), e = kind ? 3 : .7f;
-    m[0] = sz * cosf(a); m[1] = sz * sinf(a); m[4] = -sz * sinf(a); m[5] = sz * cosf(a); m[10] = 1; m[3] = rf(-.02f, .02f) * sz; m[7] = rf(-.02f, .02f) * sz;
-    m[12] = rf(-e, e) * d; m[13] = rf(-e, e) * d; m[14] = -d * .9f; m[15] = d;
+    const int steep = kind == 2 && rand() % 3 == 0;   /* small and close: the near plane alone cuts most of these */
+    const float sz = steep ? rf(.5f, 4) * nr : rf(.1f, 60), d = steep ? nr + rf(-.3f, .3f) * sz : kind == 2 ? rf(-2, 4) : rf(5, 900), a = rf(0, 6.28f), e = kind ? 3 : .7f, tl = steep ? .8f : .02f;
+    m[0] = sz * cosf(a); m[1] = sz * sinf(a); m[4] = -sz * sinf(a); m[5] = sz * cosf(a); m[10] = 1; m[3] = rf(-tl, tl) * sz; m[7] = rf(-tl, tl) * sz;
+    m[12] = rf(-e, e) * d; m[13] = rf(-e, e) * d; m[2] = ZA * m[3]; m[6] = ZA * m[7]; m[14] = ZA * d + ZB; m[15] = d;
     w[0] = 0x01000404u; w[3] = 0x6C0401FCu; w[20] = 0x03000000u; w[21] = 0x02000200u; w[22] = 0x14000000u; w[24] = 0x01000404u; w[27] = 0x6C0E0200u;
     w[28] = 4; w[31] = 832; w[32] = 0x8004; w[33] = 0x30024000u; w[34] = 0x412;
     for (int i = 0; i < 4; i++) {
@@ -53,6 +71,9 @@ static void quad(uint32_t *w, int kind) {      /* kind: 0 on the screen, 1 anywh
         f[0] = i & 2 ? .5f : -.5f; f[1] = i & 1 ? .5f : -.5f; f[8] = i & 2 ? 1 : 0; f[9] = i & 1; f[8] += rf(0, 1); f[9] += rf(0, 1);
         for (int j = 0; j < 4; j++) v[4 + j] = i ? w[40 + j] : rand() % 129;
     }
+    /* four colours only where the near plane alone cuts: at the window's edges the library takes colour (as fog, see picture) along the edge on the
+     * screen, dc_quad.c in space, as the PVR does for the uncut quad */
+    if (kind == 2 && near_only(m, w)) { col_n++; for (int i = 1; i < 4; i++) for (int j = 0; j < 4; j++) w[40 + 12 * i + j] = rand() % 129; }
     w[84] = 0x17000000u;
 }
 /* the same quad as the game's three streams (VIF codes), PRIM as the meshes' */
@@ -66,13 +87,26 @@ static void streams(const uint32_t *q) {
     dc_vu1_vif1_run(c + 3, (uint32_t)(d - (c + 3)), vc, &ub, &mb, &cl, &wl);
 }
 static uint32_t A[8 * 4096], B[8 * 4096], C[8 * 4096];
+/* the depth samples a cut quad gives to the scene's fit: on the line of the projection */
+static uint32_t zl_n, zl_bad, zl_far; static float zl_max;
+static void zline(void) {
+    const dc_vu1_ta_t *k = &dc_vu1n_fb_k;
+    for (const float *f = (const float *)(k->d - 8 * k->npos); f < (const float *)k->d && dc_vu1_ta_sopen; f += 8)   /* the corners: inside the clipper's window */
+        if (f[1] < -1721 || f[1] > 2361 || f[2] < -1947 || f[2] > 2427) zl_far++;
+    const float z[2] = { k->zlo, k->zhi }, w[2] = { k->qlo, k->qhi };
+    if (z[0] == 0 && z[1] == 0) return;
+    for (int i = 0; i < 2; i++) { const double e = 8388607.0 * (ZA + (double)ZB * w[i]) + 8388607.0, d = fabs(e - z[i]); zl_n++; if (d > zl_max) zl_max = d;
+        if (d > 64 && zl_bad++ < 4) printf("  depth: near %g, 1/w %g: %.0f, the line has %.0f\n", nr, w[i], z[i], e); }
+}
 static uint32_t run(const uint32_t *q, int n, int one, uint32_t *out, uint32_t *state) {
     ta_stub_reset(); gifs = 0;
     for (int i = 0; i < n; i++, q += 88) {
+        const uint32_t cq = dc_quad_stats.cut, dq = dc_quad_stats.drawn;
         if (one == 2) {
             if (dc_vu1_packet(q, 5, &cl, &wl) != DC_PKT_CONST || dc_vu1_packet(q + 20, 1, &cl, &wl) != DC_PKT_INIT) abort();
             streams(q); cl = wl = 4;
         } else if (one) { if (dc_vu1_packet(q, 22, &cl, &wl) != DC_PKT_QUAD) { printf("quad_eq: packet not recognised\n"); exit(1); }
+            if (dc_quad_stats.cut != cq && dc_quad_stats.drawn != dq) zline();
             if (dc_vu1_ta_sopen && dc_vu1n_fb_k.d > dc_vu1n_fb_k.dend) { printf("quad_eq: beyond the chunk\n"); exit(1); } }
         else {
             if (dc_vu1_packet(q, 5, &cl, &wl) != DC_PKT_CONST || dc_vu1_packet(q + 20, 1, &cl, &wl) != DC_PKT_INIT) abort();
@@ -153,6 +187,7 @@ int main(int c, char **v) {
         const int n = 1 + r % 50, kind = r % 3, cull = r % 7 == 3 ? 1 : r % 7 == 5 ? -1 : 0;
         ta_stub_off = r % 41 == 40;
         ta_stub_win[4] = r % 5 == 1 ? 3.0e38f : 1e-5f; ta_stub_win[5] = r % 5 == 1 ? -3.0e38f : .9f;
+        nr = r / 3 % 3 == 0 ? 1 : r / 3 % 3 == 1 ? .3f : .15f;
         srand(r + 1); for (int i = 0; i < n; i++) quad(q + 88 * i, kind);
         material(r, cull); const uint32_t a = seen(A, run(q, n, 0, A, S0)), cut0 = dc_quad_stats.cut;
         material(r, cull); const uint32_t b = seen(B, run(q, n, 1, B, S1)); const int cut = dc_quad_stats.cut != cut0;
@@ -181,7 +216,8 @@ int main(int c, char **v) {
     printf("quad_eq: %s: %d rounds, %ld quads, %ld entries, largest u v difference %g; direct %u, outside %u, undrawn %u; to the kernels: near %u, state %u, other %u\n", bad ? "FAIL" : "PASS", N, quads, ent, du,
            s->drawn, s->out, s->undrawn, s->near, s->state, s->other);
     printf("quad_eq: %ld rounds with cut quads (%u quads): %u points, %u triangles over them, %u left out at an edge, %u differ; largest difference 1/w %g, u v %g, colour %g, fog %g\n", cuts, s->cut, px_n, px_cov, px_skip, px_bad, px_dq, px_du, px_dc, px_df);
+    printf("quad_eq: %u depth samples of cut quads, %u off the line, largest distance %g of 2^24; %u corners beyond the window; %u quads of four colours\n", zl_n, zl_bad, zl_max, zl_far, col_n);
     printf("quad_eq: behind depth steps: %ld rounds differ\n", stepbad);
     printf("quad_eq: as streams: %ld rounds differ, %ld quads direct\n", sbad, sdrawn);
-    return bad != 0 || stepbad || sbad || !sdrawn || !s->drawn || !s->out || !s->cut || px_cov < 1000;
+    return bad != 0 || zl_bad || zl_far || zl_n < 1000 || col_n < N / 10 || stepbad || sbad || !sdrawn || !s->drawn || !s->out || !s->cut || px_cov < 1000;
 }
