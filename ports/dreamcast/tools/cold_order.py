@@ -171,7 +171,8 @@ def main(a):
                 return unit[ad[i]] if i >= 0 and pc < ad[i] + fs[i][1] else None
             S[e] = fs, unit, at
         return S[e]
-    order = [(t, list(ns)) for t, ns in read_order(src) if t]; tier, rank = {}, {}
+    order = [(t, list(ns)) for t, ns in read_order(src) if t]; ev = next((ns for t, ns in order if t == 'event'), []); tier, rank = {}, {}
+    order = [(t, ev + ns if t == 'rare' else ns) for t, ns in order if t != 'event']       # the tier event is made afresh from the result: cold_event.py
     for t, ns in order:
         for n in ns: tier.setdefault(n, t); rank.setdefault(n, len(rank))
     of = {k: j for j, g in enumerate(lay.obj) for k in g}; count = collections.Counter(n for l in lay.rankby for n in set(l))
