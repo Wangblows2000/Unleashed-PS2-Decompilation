@@ -41,6 +41,8 @@ u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_sta
 void mips_bad_jump(const char *fn, u32 t) { printf("bad jump %s %08x\n", fn, t); abort(); }
 void mips_trap_insn(const char *i, const char *fn) { printf("trap %s %s\n", i, fn); abort(); }
 void dc_mips_cache_line(u32) {}
+u32 dc_nncull_pic;
+u32 func_0051D960(u32, u32, u32, u32, u32, u32, u32); u32 __wrap_func_0051D960(u32, u32, u32, u32, u32, u32, u32);
 u32 func_0051D6D0(u32); u32 __wrap_func_0051D6D0(u32);
 u32 func_005182E0(u32, u32); u32 __wrap_func_005182E0(u32, u32);
 u32 func_005188A0(u32, u32, f32, f32, f32); u32 __wrap_func_005188A0(u32, u32, f32, f32, f32);
@@ -61,8 +63,9 @@ u32 func_005184C0(u32 a, u32 b, u32 c) { return Matrix4_Multiply(a, b, c); }
 static u64 rs = 0x9E3779B97F4A7C15ull;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
 static f32 fbits(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
+static int tame;   /* no infinities, so no NaN from the products */
 static f32 rflt(void) {
-    switch (rnd() % 40) {
+    switch (tame ? 9 : rnd() % 40) {
     case 0: return 0.0f;
     case 1: return -0.0f;
     case 2: return fbits(0x7F7FFFFFu | ((rnd() & 1) << 31));       /* +-max (no NaN inputs: their payload order is the compiler's) */
@@ -117,14 +120,23 @@ static void perturb(u32 mat, u32 deleg = 0x4000u) {   /* deleg: node flags of th
     if (r & 32) M32(garg) = prnd() & 1 ? 0 : 0x00CA0000u;
     if (r & 64) MF(gsc) = fbits(prnd() & 0xBFFFFFFFu);
 }
+/* kept poses: callees with fixed results of what the real ones read, no log (0x5165D0 leaves before it uses the scale when its options are 0) */
+static int calm; static long ncalm[2], ndeleg;
+static void cmat(u32 a0, u32 k) { a0 &= ~15u; const u32 h = fnv((void *)(uintptr_t)a0, 64) + k; MF(a0 + 4 * (h % 11)) = fbits(0x3F800000u + (h >> 12)); }
 extern "C" {
-u32 func_0051DE70(u32 a0) { logc(1, a0, 0, 0, 0, 0, M32(M32(0x00873C84u) + 0xC)); perturb(M32(M32(0x00873C84u) + 0xC)); return 0x11; }
-u32 func_0051E0E0(u32 a0) { logc(2, a0, 0, 0, 0, 0, M32(M32(0x00873C84u) + 0xC)); perturb(M32(M32(0x00873C84u) + 0xC)); return 0x12; }
-u32 func_00518AB0(u32 a0, u32 a1) { logc(3, a0, a1, 0, 0, 0, a0); perturb(a0, 0); return 0x13; }
-u32 func_0051A470(u32 a0, u32 a1) { logc(4, a0, a1, 0, 0, 0, a0); perturb(a0, 0); return 0x14; }
-f32 func_00516C70(u32 a0) { logc(5, a0, 0, 0, 0, 0, a0); perturb(a0, 0); return fbits(0x3F000000u + (prnd() & 0xFFFFF)); }
+u32 func_0051DE70(u32 a0) { if (calm) { M32(PAL + 0x7C0) += 3; ndeleg++; return 0; } logc(1, a0, 0, 0, 0, 0, M32(M32(0x00873C84u) + 0xC)); perturb(M32(M32(0x00873C84u) + 0xC)); return 0x11; }
+u32 func_0051E0E0(u32 a0) { if (calm) { M32(PAL + 0x7C0) += 5; ndeleg++; return 0; } logc(2, a0, 0, 0, 0, 0, M32(M32(0x00873C84u) + 0xC)); perturb(M32(M32(0x00873C84u) + 0xC)); return 0x12; }
+u32 func_00518AB0(u32 a0, u32 a1) { if (calm) { cmat(a0, fnv((void *)(uintptr_t)a1, 48)); return 0; } logc(3, a0, a1, 0, 0, 0, a0); perturb(a0, 0); return 0x13; }
+u32 func_0051A470(u32 a0, u32 a1) { if (calm) { cmat(a0, a1); return 0; } logc(4, a0, a1, 0, 0, 0, a0); perturb(a0, 0); return 0x14; }
+f32 func_00516C70(u32 a0) { if (calm) return fbits(0x3F000000u + (fnv((void *)(uintptr_t)a0, 64) & 0xFFFFF)); logc(5, a0, 0, 0, 0, 0, a0); perturb(a0, 0); return fbits(0x3F000000u + (prnd() & 0xFFFFF)); }
 u32 func_005165D0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, f32 f12) {
     u32 fb; memcpy(&fb, &f12, 4);
+    if (calm) {
+        ncalm[pass_]++; M32(0x00873C10u) = a0; M32(0x00873C14u) = a1;
+        const u32 w = M32(a0 + 4 * a2);
+        if (!(w & 0x401)) M32(a0 + 4 * a2) = w | (fnv((void *)0x0089C0A0u, 64, fnv((void *)0x0089C790u, 8, fnv((void *)(uintptr_t)a3, 64, M32(a1 + 0x90 * a2) + t0 * 7 + (t0 ? fb : 0)))) + M32(0x00873CD0u) * 0x100) << 1;
+        return 0;
+    }
     logc(6, a0, a1, a2, a3, t0 ^ fb * 31u, a3); perturb(a3, 0); return 0x16;
 }
 }
@@ -264,15 +276,71 @@ static void test_walk(const int nb) {   /* nb: func_00518B00, objects without mo
         if (dd || dl) { report(nb ? dl ? "00518B00 calls" : "00518B00" : dl ? "0051D6D0 calls" : "0051D6D0", seed, dd, rv[0], rv[1]); }
     }
 }
+/* func_0051D960 several times into the same palette over three pictures: between two calls nothing, or one of the things a pose reads or has
+ * written, is changed; every state after a call is compared (without the stack above its top) */
+static u32 fnvw(const void *p, u32 n, u32 h) { const u32 *w = (const u32 *)p; for (n /= 4; n--; w++) { h = (h ^ *w) * 16777619u; h ^= h >> 15; } return h; }
+static void test_kept(void) {
+    const u32 N = getenv("KEPT") ? atoi(getenv("KEPT")) : 8000;
+    static u32 sum[2][16]; long kept = 0, all = 0;
+    const u32 OBJ = SCR + 0x200, ST = SCR + 0x240;
+    calm = 1; pass_ = 0; tame = 1; rvu();
+    for (u32 seed = 1; seed <= N; seed++) {
+        rs = seed * 0xA0761D6478BD642Full + 5;
+        memset((void *)(uintptr_t)HEAP, 0, HSZ);
+        build_tree();
+        for (u32 k = 0; k < nnodes; k++) if (seed % 8) M32(NODES + 0x90 * k) &= ~0xC000u;
+        rmem(PAL, 0x40 * 32); rmem(BB, 0x40); rmem(0x0089C0A0u, 64); rmem(0x0089C790u, 8); M32(0x00873CD0u) = rnd() % 2;
+        M32(STK) = 64; M32(STK + 4) = 0; M32(STK + 0xC) = SBUF; M32(OBJ + 0x28) = nnodes; M32(OBJ + 0x30) = NODES;
+        const u32 base = rnd() % 8 ? BB : 0, st = rnd() % 8 ? ST : 0; u32 opts = rnd() % 4 ? 1 + rnd() % 3 : 0;
+        const u64 seq = rs; const u32 opt0 = opts;
+        save(s0); u8 view[80]; memcpy(view, (void *)0x0089C0A0u, 64); memcpy(view + 64, (void *)0x0089C790u, 8);
+        for (int p = 0; p < 2; p++) {
+            load(s0); for (int k = 0; k < 16; k++) M32(0x00816B60u + 4 * k) = k % 5 ? 0 : 0x3F800000u;
+            memcpy((void *)0x0089C0A0u, view, 64); memcpy((void *)0x0089C790u, view + 64, 8); rs = seq; pass_ = p; opts = opt0; dc_nncull_pic += 7;
+            u32 init = 0;
+            for (int c = 0; c < 12; c++) {
+                if (c % 4 == 0) dc_nncull_pic++;
+                h_sp = 0;
+                for (u32 k = 0x00873C60u; k < 0x00873C88u; k += 4) M32(k) = rnd();   /* another object's walk */
+                M32(0x00872880u) = rnd(); M32(0x00873C10u) = rnd(); M32(0x00873C14u) = rnd(); rmem(SBUF, 64);
+                const u32 k = rnd() % nnodes;
+                if (c) switch (rnd() % 20) {
+                case 0: M32(TRS + 0x30 * k + 4 * (rnd() % 3)) ^= rnd() % 2 ? 0x80000000u : 1u << (rnd() % 23); break;
+                case 1: M32(TRS + 0x30 * k + 0x10 + 4 * (rnd() % 4)) ^= rnd() % 2 ? 0x80000000u : 1u << (rnd() % 23); break;
+                case 2: M32((base ? BB : 0x00816B60u) + 4 * (rnd() % 12)) ^= 0x00100000u; break;
+                case 3: init ^= 0x400u; break;
+                case 4: M32(0x0089C0A0u + 4 * (rnd() % 16)) ^= 1u << (rnd() % 32); break;
+                case 5: M32(0x0089C790u + 4 * (rnd() % 2)) ^= 1u << (rnd() % 32); break;
+                case 6: M32(0x00873CD0u) ^= 1; break;
+                case 7: M32(NODES + 0x90 * k) ^= 8; break;
+                case 8: if (M16(NODES + 0x90 * k + 4) >= 0) M32(PAL + 0x40 * M16(NODES + 0x90 * k + 4) + 4 * (rnd() % 16)) ^= 1u << (rnd() % 32); break;
+                case 9: opts = opts ? opts + 1 : 1; break;
+                }
+                if (st) for (u32 i = 0; i < nnodes; i++) M32(st + 4 * i) = i % 3 ? 0 : init;
+                const long before = ncalm[p];
+                (p ? __wrap_func_0051D960 : func_0051D960)(PAL, st, OBJ, TRS, base, STK, opts);
+                if (p && st) { all++; kept += ncalm[1] == before; }
+                memset((void *)(uintptr_t)(SBUF + 64), 0, 0x40 * 65);
+                save(s1); sum[p][c] = fnvw(s1.glob, GSZ, fnvw(s1.heap, HSZ, 2166136261u));
+            }
+        }
+        cases++;
+        for (int c = 0; c < 12; c++) if (sum[0][c] != sum[1][c]) { if (fails++ < 12) printf("test_drawsub: 0051D960 MISMATCH seed %u call %d\n", seed, c); break; }
+    }
+    printf("test_drawsub: 0051D960: %ld calls with status words, %ld kept, %ld delegated subtrees\n", all, kept, ndeleg);
+    if (kept < all / 4 || !ndeleg) { printf("test_drawsub: too few kept poses\n"); fails++; }
+    calm = 0; tame = 0;
+}
 int main(void) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0)
         != (void *)(uintptr_t)WLO) { printf("test_drawsub: cannot map the PS2 window\n"); return 2; }
     {   FILE *f = fopen(getenv("SINE"), "rb");
         if (!f || fread((void *)(uintptr_t)0x00768BB0u, 1, 64, f) != 64 || fread((void *)(uintptr_t)0x00816C10u, 1, 4100, f) != 4100) { printf("test_drawsub: no sine table\n"); return 2; }
         fclose(f); }
+    if (getenv("KEPT")) { test_kept(); return fails != 0; }
     test_helpers();
     const long hc = cases; cases = 0;
-    test_walk(0); test_walk(1);
+    test_walk(0); test_walk(1); test_kept();
     printf("test_drawsub: %ld helper calls, %ld node walks (stub calls: 51DE70 %ld, 51E0E0 %ld, 518AB0 %ld, 51A470 %ld, "
            "516C70 %ld, 5165D0 %ld; %ld walks end with another stack depth), %s (%ld mismatches)\n", hc, cases, ncall[1],
            ncall[2], ncall[3], ncall[4], ncall[5], ncall[6], npush, fails ? "FAIL" : "PASS", fails);

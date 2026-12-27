@@ -22,6 +22,7 @@ static uint8_t ta_pool[TA_NCHUNKS * TA_CHUNK * 32] __attribute__((aligned(4096))
 static uint8_t ram[sizeof ta_pool];                                                  /* what the DMA reads */
 static uint16_t ta_chunk[3][TA_NCHUNKS], ta_freec[TA_NCHUNKS];
 static uint32_t *ta_wp[3], *ta_we[3], ta_cnt[3], ta_less[3], ta_opb_i[3], ta_farn[3], ta_used, ta_nfree, ta_lim = TA_NCHUNKS;
+static int32_t ta_farz[3];
 static int ta_mode = TA_SUBMIT_DMA;
 static struct { uint32_t bytes, xfers, dma_xfers, lbytes[3]; uint64_t dmawait_ns, submit_ns; } ta_cur;
 static const int list_id[3] = { 0, 4, 2 };
@@ -181,6 +182,12 @@ static void itp(void) {
         uint32_t b = 0; int tri = T[t].nv - 2;
         for (; tri > 0; tri -= T[t].max) b += 12 + (uint32_t)(((tri < T[t].max ? tri : T[t].max) + 2) * T[t].vs);
         if (T[t].out) off += b; else sum += b;
+    }
+    static const float D[3][6] = { { 600, -100, 760, 60, 760, -100 }, { 180, 180, 190, 190, 200, 200 }, { 500, -100, 760, 160, 760, -100 } };
+    for (int k = 0; k < 3; k++) {                                                                        /* past a corner, its box on the target; no area; over the corner */
+        L[0] = 0x808C0008; n++;
+        for (int v = 0; v < 3; v++) { L[0] = 0xE0000000u | (v == 2 ? 1u << 28 : 0); fl(L + 1, D[k][2 * v]); fl(L + 2, D[k][2 * v + 1]); fl(L + 3, 1); n++; }
+        if (k == 2) sum += 12 + 3 * 24; else off += 12 + 3 * 24;
     }
     const uint32_t C[][3] = { { sum, 0, 1 }, { sum + off, 0, 1 }, { sum - 24, 1, 1 }, { 0, 0, 0 }, { 0xFFC00000u, 0, 0 } };   /* stored; short?; a reading? */
     for (unsigned c = 0; c < 5; c++) {

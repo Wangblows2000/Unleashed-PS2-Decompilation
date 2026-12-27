@@ -221,7 +221,7 @@ GAME_WRAPS += func_00167170
 # draw submission native exact replacements (src/platform/dc_drawsub.c, host test th-drawsub): the NN node-matrix walk
 # 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
 # scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
-GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
+GAME_WRAPS += func_0051D6D0 func_0051D960 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
 # 0x518B00: the node tree of an object without motion; sine and cosine 0x5189D0, turns about x / y / z, inverses 0x518450 (of a rotation), 0x518310
 GAME_WRAPS += func_00518B00 func_005189D0 func_00518650 func_005186D0 func_00518750 func_00518450 func_00518310
 # the poses of a moving object from its key frames (src/platform/dc_motion.c, host test th-motion): all nodes 0x51D590, one 0x51D470
@@ -235,7 +235,7 @@ GAME_WRAPS += func_00101890 func_00101120 func_001054A0
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
 # the cast draw below the walk 0x28C0A0 (src/platform/dc_csddraw.c, host test th-csddraw): texlist state, batch change, quads
-GAME_WRAPS += func_0028C2D0 func_0028C400 func_0028CA20 func_00525760
+GAME_WRAPS += func_0028C2D0 func_0028C400 func_0028CA20 func_00525760 func_0034CDA0 func_0034DA10
 GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60 func_00280F70
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
 # ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078,
@@ -758,6 +758,9 @@ test-host: th-csdplace
 # CSD cast draw 0028C2D0 / 0028C400 / 0028CA20 / 00525760 (src/platform/dc_csddraw.c) == the translated walk 0028C0A0
 th-csddraw: ; sh tests/asm_c/test_csddraw.sh
 test-host: th-csddraw
+# text lines 0034CDA0 / 0034DA10 (src/platform/dc_csddraw.c): the same quads and registers as the originals, one packet a line
+th-textline: ; sh tests/asm_c/test_textline.sh
+test-host: th-textline
 # 2D quads of the GIF parser (src/pvr/gs_pvr.c quad_run) == packed_fast, quad by quad
 th-quadrun: ; sh tests/pvr/quad_run.sh
 test-host: th-quadrun

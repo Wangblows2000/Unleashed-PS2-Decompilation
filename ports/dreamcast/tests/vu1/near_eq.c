@@ -288,16 +288,19 @@ static void skin(void) {
     printf("NEAR_EQ skin: 8000 runs, %lu vertices, %lu inside, %lu behind or near; position / fog %lu wrong (at most %lu, two bones %lu steps), inside %lu, normals %lu, colours %lu, entries %lu, second layer %lu + %lu differ\n", (unsigned long)vs, (unsigned long)good, (unsigned long)far,
            (unsigned long)dp, (unsigned long)most[0], (unsigned long)most[1], (unsigned long)dk, (unsigned long)dn, (unsigned long)dc, (unsigned long)de, (unsigned long)de1, (unsigned long)de3);
 }
-/* dc_strip_f / _n, dc_lit_f / _n against the loops with a divide: x, y, 1 / w within 4 float steps (FSRRA), the fog byte within 1, the rest equal */
-typedef void (*vloop_t)(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
+/* dc_strip_f / _n, dc_lit_f / _n (the batch cut into up to four, in one call) against the loops with a divide: x, y, 1 / w within 4 float steps (FSRRA), the fog byte within 1, the rest equal */
+typedef void (*vloop_t)(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol); typedef void (*vnew_t)(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
 void ref_dc_strip_f(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t); void ref_dc_strip_n(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 void ref_dc_lit_f(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t); void ref_dc_lit_n(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 static void vloops(void) {
-    static const vloop_t F[4][2] = { { ref_dc_strip_f, dc_strip_f }, { ref_dc_strip_n, dc_strip_n }, { ref_dc_lit_f, dc_lit_f }, { ref_dc_lit_n, dc_lit_n } };
+    static const struct { vloop_t a; vnew_t b; } F[4] = { { ref_dc_strip_f, dc_strip_f }, { ref_dc_strip_n, dc_strip_n }, { ref_dc_lit_f, dc_lit_f }, { ref_dc_lit_n, dc_lit_n } };
     static uint32_t A[8 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32))), B[8 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));
     uint32_t diff = 0, vs = 0, st = 0, fg = 0;
     for (int c = 0; c < 20000; c++) {
-        const uint32_t v = rnd() & 3, n = 1 + rnd() % DC_NM1_VMAX, eol = (rnd() & rnd() & ((1u << n) - 1u)) | 1u << n;
+        const uint32_t v = rnd() & 3, n = 1 + rnd() % DC_NM1_VMAX, cut = rnd() & rnd() & rnd() & ((1u << n) - 1u) & ~1u, eol = (rnd() & rnd() & ((1u << n) - 1u)) | 1u << n | cut;
+        uint32_t ends[DC_NM1_VMAX + 2], ne = 0;
+        for (uint32_t a = 0, b = 1; b <= n; b++) if ((cut | 1u << n) >> b & 1) { ends[ne++] = eol >> (a + 1) & ((1u << (b - a)) - 1u); a = b; }
+        ends[ne] = 0;
         dc_strip_k_t K = S.k; f32a *const kf = (f32a *)&K;
         for (int i = 0; i < 6; i++) kf[i] = rf(-3, 3);
         kf[0] = rf(-1e9f, 1e9f); kf[1] = rf(-1e9f, 1e9f); K.cm = rnd(); K.co = rnd(); K.fogmask = v & 1 ? 0 : 0xFF000000u; K.x80 = 0x80000000u;
@@ -305,7 +308,7 @@ static void vloops(void) {
         for (uint32_t i = 0; i < 6 * (DC_NM1_VMAX + 4); i++) rec[i] = rnd();
         for (uint32_t i = 0; i < n; i++) for (int j = 1; j < 4; j++) ((f32a *)rec)[(v < 2 ? 5 : 6) * i + (uint32_t)j] = rf(-10, 10);
         for (uint32_t i = 0; i < 8 * (DC_NM1_VMAX + 2); i++) A[i] = B[i] = rnd();
-        dc_strip_xm(S.M); F[v][0](&K, rec, A + 8, eol); dc_strip_xm(S.M); F[v][1](&K, rec, B + 8, eol); vs += n;
+        dc_strip_xm(S.M); F[v].a(&K, rec, A + 8, eol); dc_strip_xm(S.M); F[v].b(&K, rec, B + 8, ends); vs += n;
         if (v > 1) for (uint32_t i = 1; i <= n; i++) A[8 * i + 6] = B[8 * i + 6] = 0;   /* the lit ones leave the colour word: whatever MOVCA.L had there */
         for (uint32_t i = 1; i <= n; i++) {
             for (uint32_t j = 1; j < 4; j++) { const uint32_t e = dist(A[8 * i + j], B[8 * i + j]); if (e > st) st = e; if (e <= 4) A[8 * i + j] = B[8 * i + j]; }
