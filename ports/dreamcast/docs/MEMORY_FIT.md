@@ -1737,17 +1737,14 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
 - dc_csdmemo_freed runs on every game heap free: block frees, pool frees, plus layouts.
   - Before: each call walked the 64 scene-map entries. A free inside the bounds of the bsearch memo's tables (most of
     the heap) also walked the 128 bsearch entries.
-  - Now: a 1 KiB filter with one bit per 2 KiB page (address bits 11-23) covers every address an entry dies by: table
-    starts, tree headers and returned nodes. A store sets its bit.
-  - A free whose pages have no bit returns after one to two word tests. A hit, or a range of more than 32 pages, scans
-    as before and rebuilds the filter from the entries left.
-  - The cm_lo / cm_hi bounds are gone.
-  - Report: "csdmemo: ... frees N, M scanned". M / N is the filter's hit rate in play.
+  - Now: the addresses entries die by (table starts, tree headers, returned nodes) are chained by 256-byte piece of memory;
+    a free walks the chains of its own pieces and compares the addresses, one of 128 pieces or more goes through all
+    528 slots. A tree has one slot for all its entries. 3.6 KiB .bss.
+  - Report: "csdmemo: ... frees N".
   - Host test csdmemo_host:
-    - adds 300 k frees between the memoised blocks: 0 scanned;
-    - checks the filter invariant every 1000 operations: every live entry's addresses have their bit.
-    - All 8 mutations are detected: no bit at table / tree / node store, no rebuild of the bsearch or bound bits, skip
-      always, last page unchecked, wrong bit index.
+    - adds 300 k frees between the memoised blocks: none drops an entry;
+    - random chains and frees against a plain model; every 1000 operations each live entry's addresses are in their chain.
+    - tests/mem/csdmemo_neg.sh: 12 mutants, all must fail.
 - VRAM order under texture pressure, agreed with the src/pvr owner (sh4zam i10 wires it in gs_pvr.c vram_alloc,
   shortfall and fragmented paths):
   1. L2 slots that cost nothing: empty, or their page is also in a RAM frame.
@@ -1792,7 +1789,6 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
   - 10 of 11 mutations are detected. The one not detected is the room pre-check: without it the move is partial,
     and the same frame-add retry completes it.
 - **Gate checks.**
-  - "csdmemo: ... frees N, M scanned" with M / N small.
   - "zram: rate ... (yielded N, back M)": yields only around texture peaks.
   - "cold: ... released" down from g62's 67 per night run.
   - No "Out of memory. Requested sbrk_base" line; "kosspill:" failed 0.
