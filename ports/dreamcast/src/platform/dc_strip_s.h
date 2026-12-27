@@ -7,15 +7,17 @@ typedef struct {                        /* dc_strip_sh4.c: this order */
     float fa, fb, ua, ub, va, vb;
     uint32_t cm, co, fogmask, x80;
 } dc_strip_k_t;
-/* what the VU constants give (dc_strip.c rows): four cache lines, written once a matrix and read where they are.  A kept mesh's stay until it is drawn (dc_tp_t K) */
+/* what the VU constants give (dc_strip.c rows): five cache lines, written once a matrix and read where they are.  A kept mesh's stay until it is drawn (dc_tp_t K) */
 typedef struct {
     float R[4][4];                      /* rows: GS x, y, z numerators, w */
     float uv[4], fb, fa, lo, hi;        /* s = uv[0] raw + uv[1], t; fog = fa, fb / w; batches with lo < w < hi are drawn whole */
     uint32_t gen, fam, gz, gw;          /* made from these constants (dc_vu1_kgen, mem[506]) for this program (with the records' format); fam 0: for none */
     uint8_t cull, orth, r_[2];          /* PVR_CULLING_*; w = 1 on every vertex */
-    float gb, xu, xv;                   /* gb: a sphere nearer than gb r may cross the clipper's window (keep); a turned second layer (strip_two): s += xu raw t, t += xv raw s */
+    float xu, xv, r2_;                  /* a turned second layer (strip_two): s += xu raw t, t += xv raw s */
+    float en[4], wl, P, gb;             /* dc_strip.c lengths, for the drawn area of wok; gb: a sphere nearer than gb r may cross the clipper's window */
+    uint32_t wok;                       /* S.wgen they were made at; 0: not made */
 } __attribute__((aligned(32))) dc_rows_t;
-_Static_assert(sizeof(dc_rows_t) == 128, "four lines");
+_Static_assert(sizeof(dc_rows_t) == 160, "five lines");
 /* what a run needs, rebuilt when the rows (r), the grid or the open TA batch's state change.  In the order an ordinary mesh reads it: up to fns, six lines */
 typedef struct {
     /* the open batch's (consts, gs_pvr_vu_run_open) */
@@ -33,7 +35,7 @@ typedef struct {
     int wk;
     void (*fns[2])(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);   /* fn without / with fog */
     const dc_rows_t *mr;                /* M is these rows' with gs_pvr.c's present scale and offset, undivided; NULL: not known */
-    int gnok;
+    uint32_t wgen;                      /* counts the changes of nw, from 1 */
     /* the rare ones */
     float yu, yv, zs, zm, za; uint32_t oq;      /* yu, yv: r->xu, xv times the texture's size */
     float win[4], ek[19];               /* dc_near_p: G, mg, p in this order.  ek: 65536, 4096, SLACK; of each edge: win, 1e-15, -1.0001, -2.01 / the way on to the clipper's window's edge */
@@ -41,6 +43,7 @@ typedef struct {
     float p[7][5];                      /* sphere tests in grid units, plane . centre and radius > [4]: beyond the edge x0 x1 y0 y1 of the drawn area; its
                                          * nearest / farthest w outside the known depth range; its largest strip over a pixel */
     float n, e;                         /* W = G[2]: w in grid units, its length, the float slack */
+    int gnok;
     float gk, gn[2];                    /* w0 > gk r: a sphere on the screen is inside the clipper's window; that window's planes' lengths */
     float g[4];                         /* near_batch: the clipper's window in TA pixels x0 x1 y0 y1 */
     float E[2][4];                      /* environment map: s, t of a record's normal */

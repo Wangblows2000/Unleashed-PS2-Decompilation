@@ -3700,7 +3700,7 @@ __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *c
         const float x = fk.ofx * (1.0f / 16.0f), y = fk.ofy * (1.0f / 16.0f);
         float *const w = s->nw;
         w[0] = x - 2.0f; w[1] = x + (float)T->pw / T->sx + 2.0f; w[2] = y - 2.0f; w[3] = y + (float)T->ph / T->sy + 2.0f;
-        fk.geo &= ~2u;
+        s->wgen++; fk.geo &= ~2u;
     }
     s->qlo = 3.0e38f; s->qhi = -3.0e38f;
     if (zc.n) { s->qlo = zc.qlo; s->qhi = zc.qhi; }
