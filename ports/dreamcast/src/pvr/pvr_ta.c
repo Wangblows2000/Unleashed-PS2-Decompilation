@@ -399,7 +399,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
     while (s < e) {
         uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
         if (n > e - s) n = e - s;
-        uint32_t m = n < run && !ta_whole[ta_chunk[l][s >> TA_CHUNK_SHIFT]] ? run : n;
+        uint32_t m = n > run && !ta_whole[ta_chunk[l][s >> TA_CHUNK_SHIFT]] ? run : n;
         uint32_t big = 0, neg = 0;                                  /* neg: the run once more, taken off again */
     again:;
         const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
