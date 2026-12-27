@@ -8,9 +8,13 @@
 #define SCT 300
 typedef struct { int pos; } *ADXF; static struct { int pos; } F;
 typedef struct { ADXF f; uint8_t *cache; uint32_t c_off, c_len, c_max; int bad; uint32_t gen, wgen; char name[8]; } slot_t;
-static uint64_t now, stop_at; static int tries, sleeps, bad_lo, bad_hi, heal; static slot_t S; static uint8_t cache[65536];
+static uint64_t now, stop_at; static int tries, sleeps, bad_lo, bad_hi, heal; 
+#define NSLOT 6
+static slot_t g_slot[NSLOT]; static int who;
+#define S g_slot[0]
+static uint8_t cache[65536];
 static uint64_t timer_ms_gettime64(void) { return now; }
-static void thd_sleep(unsigned ms) { now += ms; sleeps++; if (stop_at && now >= stop_at) S.gen++, stop_at = 0; }
+static void thd_sleep(unsigned ms) { now += ms; sleeps++; if (stop_at && now >= stop_at) g_slot[who].gen++, stop_at = 0; }
 static int32_t ADXF_Seek(ADXF f, int32_t p, int t) { (void)t; if (p > SCT) p = SCT; f->pos = p; return p; }
 static int32_t ADXF_GetFsizeSct(ADXF f) { (void)f; return SCT; }
 static uint8_t byte(uint32_t o) { return (uint8_t)(o * 2654435761u >> 24); }
@@ -26,7 +30,7 @@ static int bad;
 #define CK(c, ...) do { if (!(c)) { bad++; printf("  BAD: " __VA_ARGS__); printf("\n"); } } while (0)
 static void whole(const char *nm, int lo, int hi, int h, uint64_t stop, int want_sil, int want_tries, uint64_t max_ms) {
     static uint8_t d[4096]; int sil = 0, end = 0; uint32_t o;
-    memset(&S, 0, sizeof S); S.f = (ADXF)&F; S.cache = cache; S.c_max = sizeof cache; F.pos = 0; bad_lo = lo; bad_hi = hi; heal = h; tries = sleeps = 0; now = 1000; stop_at = stop;
+    memset(g_slot, 0, sizeof g_slot); S.f = (ADXF)&F; S.cache = cache; S.c_max = sizeof cache; F.pos = 0; bad_lo = lo; bad_hi = hi; heal = h; tries = sleeps = 0; now = 1000; stop_at = stop;
     for (o = 0; o < SCT * 2048u; o += 4096) {
         memset(d, 0xEE, sizeof d);
         if (rd_adxf(&S, o, d, 4096) != 4096) { end = 1; break; }
@@ -44,6 +48,9 @@ int main(void) {
     whole("bad to the end", 100, 300, 1 << 30, 0, 204, 3 + 6 + 6 * 2, 5800);
     whole("no first piece", 0, 1, 1 << 30, 0, 0, 6, 4200);
     whole("stopped while it pauses", 100, 101, 1 << 30, 3000, 32, 14, 2900);
+    who = 3;
+    whole("another stream stops", 100, 101, 1 << 30, 3000, 32, 14, 2900);
+    whole("the same, first piece", 0, 1, 1 << 30, 2000, 0, 4, 1500); CK(S.bad == 2, "first piece: bad %d", S.bad);
     printf(bad ? "rdpiece: FAIL (%d)\n" : "rdpiece: PASS\n", bad);
     return bad != 0;
 }

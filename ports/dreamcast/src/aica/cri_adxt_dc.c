@@ -111,7 +111,7 @@ typedef struct {
     uint32_t wgen; int ph;
     ADXF f; aica_ast_t *p;
     uint8_t *cache; uint32_t c_off, c_len, c_max;
-    int bad;                           /* the last piece could not be read */
+    int bad;                           /* the last piece could not be read; 2: the first one, broken off for another stream */
     int vol, trvol[AST_MAXCH], pause, mono, loop;   /* last applied */
     uint64_t go_ms;                    /* key-on time, logged outside g_mx */
 } slot_t;
@@ -132,7 +132,9 @@ static int peek(U h) { if (!h) return 0; for (int i = 0; i < NSLOT; i++) if (g_s
 
 /* ---------------- worker ---------------- */
 /* One piece from the disc. A bad one is tried up to six times within some seconds, twice if the piece before was given up. The pauses are made
- * here, not on the drive's thread: code pages and everybody else read meanwhile. A Stop or a new Start ends them. */
+ * here, not on the drive's thread: code pages and everybody else read meanwhile. A Start, Stop or Destroy ends them, of any stream: this thread
+ * serves them all, and a Destroy waits for it (the piece then counts as given up; a stream's first one is read later, open_stream). */
+static int slot_changed(void) { for (int i = 0; i < NSLOT; i++) if (*(volatile uint32_t *)&g_slot[i].gen != g_slot[i].wgen) return 1; return 0; }
 static int32_t rd_piece(slot_t *s, int32_t sct) {
     static const uint16_t pause[5] = { 0, 100, 300, 1000, 2000 };   /* ms */
     const uint64_t t0 = timer_ms_gettime64();
@@ -143,7 +145,7 @@ static int32_t rd_piece(slot_t *s, int32_t sct) {
         const uint64_t t = timer_ms_gettime64();
         if (k == 5 || (k && (s->bad || t - t0 > 8000))) break;
         do {
-            if (*(volatile uint32_t *)&s->gen != s->wgen) return -1;
+            if (slot_changed()) { s->bad = sct ? 1 : 2; return -1; }
             if (pause[k]) thd_sleep(20);
         } while (timer_ms_gettime64() - t < pause[k]);
     }
@@ -169,7 +171,7 @@ static int rd_adxf(void *ctx, uint32_t off, void *dst, uint32_t n) {   /* AST re
             const int32_t left = ADXF_GetFsizeSct(s->f) - sct, max = (int32_t)(s->c_max / ADXF_SCT_SIZE);
             r = left < max ? left : max;
             memset(s->cache, 0x80, s->c_max);
-            if (s->bad) printf("AICA-ADXT: %s: sectors %ld+%ld not readable, silence\n", s->name, (long)sct, (long)r);
+            if (*(volatile uint32_t *)&s->gen == s->wgen) printf("AICA-ADXT: %s: sectors %ld+%ld not readable, silence\n", s->name, (long)sct, (long)r);
         }
         if (r <= 0) break;
         s->c_off = (uint32_t)sct * ADXF_SCT_SIZE; s->c_len = (uint32_t)r * ADXF_SCT_SIZE;
@@ -224,7 +226,8 @@ static void open_stream(slot_t *s, uint32_t g) {       /* g_mx not held; s->f is
     s->cache = memalign(32, s->c_max);
     if (!s->cache && s->c_max > RCACHE) s->cache = memalign(32, s->c_max = RCACHE);
     if (!s->cache) miss = 1;
-    else if (rd_adxf(s, 0, magic, 4) != 4) miss = !s->bad;   /* not readable: ERROR below, nothing for the original decoder either */
+    else if (rd_adxf(s, 0, magic, 4) != 4 && s->bad == 2) { free(s->cache); s->cache = NULL; return; }   /* still PH_OPEN: again at the next service */
+    else if (!s->c_len) miss = !s->bad;   /* not readable: ERROR below, nothing for the original decoder either */
     else if (memcmp(magic, "AST1", 4)) miss = 1;
     else if ((p = aica_ast_open(rd_adxf, s))) {
         mutex_lock(&g_mx);
