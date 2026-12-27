@@ -179,6 +179,7 @@ static uint32_t l2_due(uint32_t pg) {
         if (pg >= FK_BASE) { const uint32_t k = pg - FK_BASE; return fk_gen[k] != fk_now ? ~0u : fk_ls[k] && !fk_pl[k] ? (!play_on ? 0x7FF9u : fk_ah[k] ? 0x7FFEu : 0x7FFCu) : fk_ah[k] ? ~0u : !play_on || fk_pl[k] > 1 ? 0x7FFAu : !fk_pl[k] && fk_npl >= FK_MANY ? 0x7FFCu : 0x7FFEu; }
         if (play_on && play_pi[pg]) return 0x7FFBu;
         if (pg - next_pg < next_n || (play_on && pg - warm_pg < warm_n)) return 0x7FFDu;
+        if (left && pg - vu_pg < vu_n) return 0;          /* the play's microcode after a play: a restart wants it at once (3 disc reads in its first updates, 0.13 s) */
         if (pg < L2_HEAD || pg - vu_pg < vu_n || pg - warm_pg < warm_n) return 0x7FFFu;
         if (play_on && pg - ovl_k0 < ovl_n) return 0x7FFEu;   /* enemies that did not appear yet: in one update up to three of these pages came from the disc */
         return (play_on || (left && pg >= DC_OVL_L2KEY)) && cd_gen[pg] == fk_now ? 0x7FFFu : ~0u;
