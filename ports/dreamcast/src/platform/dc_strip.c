@@ -60,18 +60,29 @@ NI int lights(const dc_vu1_t *v, const int two) {           /* two: the second l
     const dc_vq_t *const m = v->mem;
     const float *const L = m[1016].f, *const c0 = m[1020].f, *const fc = m[two ? 500 : 496].f, *const fa = m[two ? 501 : 497].f;
     const float cap = m[two ? 503 : 499].f[1], capa = m[two ? 503 : 499].f[2];
-    float C[16];
-    for (int i = 0; i < 16; i++) C[i] = c0[i] * (i < 12 ? fc : fa)[i & 3];
-    uint32_t bad = (uint32_t)!(cap >= 128.0f) | (fu(L[15]) ^ 0x3F800000u);   /* (a byte over 127 is 255 on the PVR) */
-    for (int j = 0; j < 4; j++) {
-        if (j < 3) bad |= (fu(L[4 * j + 3]) | fu(C[4 * j + 3])) << 1;
-        for (int i = 0; i < 4; i++) {
-            SL.L[4 * j + i] = L[4 * j + i];
-            SL.C[4 * j + i] = C[4 * j + i] * (j < 3 ? 0x1p23f : 0x1p24f);   /* (dc_skin_n doubles the lights) */
-            bad |= fu(C[4 * j + i]) > 0x80000000u;                /* (negative: FTRC would not end at 0) */
+    const u32a *const Lu = (const u32a *)L;
+    uint32_t bad = (uint32_t)!(cap >= 128.0f) | (Lu[15] ^ 0x3F800000u), neg = 0;   /* (a byte over 127 is 255 on the PVR) */
+#ifdef __sh__
+    { register uint32_t z __asm__("r0") = 0; __asm__("movca.l %2,@%3\n\tmovca.l %2,@%4\n\tmovca.l %2,@%5\n\tmovca.l %2,@%6" : "=m"(SL.L), "=m"(SL.C) : "z"(z), "r"(SL.L), "r"(SL.L + 8), "r"(SL.C), "r"(SL.C + 8)); }
+#endif
+    {
+        u32a *const l = (u32a *)SL.L;
+        const float k0 = fc[0] * 0x1p23f, k1 = fc[1] * 0x1p23f, k2 = fc[2] * 0x1p23f, k3 = fc[3] * 0x1p23f;   /* (dc_skin_n doubles the lights; a power of two: the same bits as behind the product) */
+        for (int j = 0; j < 16; j += 4) {
+            const uint32_t a0 = Lu[j], a1 = Lu[j + 1], a2 = Lu[j + 2], a3 = Lu[j + 3];
+            l[j] = a0; l[j + 1] = a1; l[j + 2] = a2; l[j + 3] = a3;
+            if (j < 12) {
+                bad |= a3 << 1;
+                SL.C[j] = c0[j] * k0; SL.C[j + 1] = c0[j + 1] * k1; SL.C[j + 2] = c0[j + 2] * k2; SL.C[j + 3] = c0[j + 3] * k3;
+            }
         }
     }
-    float a = C[15];
+    float a = c0[15] * fa[3];
+    SL.C[12] = c0[12] * fa[0] * 0x1p24f; SL.C[13] = c0[13] * fa[1] * 0x1p24f; SL.C[14] = c0[14] * fa[2] * 0x1p24f; SL.C[15] = a * 0x1p24f;
+    const u32a *const c = (const u32a *)SL.C;
+    bad |= (c[3] | c[7] | c[11]) << 1;
+    for (int j = 0; j < 16; j += 4) neg |= c[j] | c[j + 1] | c[j + 2] | c[j + 3];
+    if (neg >> 31) for (int j = 0; j < 16; j++) bad |= c[j] > 0x80000000u;   /* (negative, not -0: FTRC would not end at 0) */
     if (!(capa > a)) a = capa;
     SL.a = a > 0.0f ? (uint32_t)(int32_t)a : 0;
     return !bad && SL.a < 256;
@@ -211,6 +222,11 @@ NI void lk_key(void) {
 /* the open batch's conversion constants (dc_vu1n_fb_gen's) on the rows */
 NI void consts(const dc_vu1_ta_t *const k) {
     float *const M = S.M;
+    __builtin_prefetch(&k->va);
+#ifdef __sh__
+    { register uint32_t z __asm__("r0") = 0; __asm__("movca.l %2,@%3\n\tmovca.l %2,@%4\n\tmovca.l %2,@%5" : "=m"(S.M), "=m"(*(float (*)[8])(void *)&S.k) : "z"(z), "r"(M), "r"(M + 8), "r"(M + 16)); }   /* M and k up to co: written whole below */
+#endif
+    __builtin_prefetch(&k->rgbor);
     const float zi = k->zf == 1.0f ? 1.0f : 1.0f / k->zf;
     const float kx = 16.0f * k->kx, ox = -(k->ofx + 0.5f) * k->kx, ky = 16.0f * k->ky, oy = -(k->ofy + 0.5f) * k->ky;   /* (0.5: the GS value's cut to 1/16) */
     for (int j = 0; j < 4; j++) {
@@ -523,6 +539,7 @@ NI uint32_t *putp(uint32_t *const d, const pv_t *const a) {
     return d + 8;
 }
 AI uint32_t mixc(const uint32_t a, const uint32_t b, const float u) {
+    if (a == b) return a;                                         /* (what the sums give, for any i) */
     const uint32_t i = (uint32_t)(int32_t)(u * 256.0f);
     return (((a >> 8 & 0xFF00FFu) * (256 - i) + (b >> 8 & 0xFF00FFu) * i) & 0xFF00FF00u)
          | (((a & 0xFF00FFu) * (256 - i) + (b & 0xFF00FFu) * i) >> 8 & 0xFF00FFu);
@@ -691,10 +708,12 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
     strip1(r + sw * v0, NE + 8 * v0, 2u << (v1 - v0));
     NE[8 * v1] = 0xE0000000u;
     uint32_t in = ft;                                             /* in front and inside the clipper's window */
-    for (uint32_t b = m & ft & out; b; b &= b - 1) {
-        const uint32_t v = top1(b & -b);
-        const f32a *const e = (const f32a *)NE + 8 * v;
-        if (beyond(e[1], e[2])) in ^= 1u << v;
+    {
+        const float g0 = S.g[0], g1 = S.g[1], g2 = S.g[2], g3 = S.g[3];
+        const f32a *e = (const f32a *)NE + 8 * v0 + 1;
+        uint32_t bit = 1u << v0;
+        for (uint32_t b = (m & ft & out) >> v0; b; b >>= 1, bit <<= 1, e += 8)
+            if (b & 1) { const float x = e[0], y = e[1]; if (x < g0 || x > g1 || y < g2 || y > g3) in ^= bit; }
     }
     if (lit) { light(r + sw * v0, NE + 8 * v0, v1 - v0 + 1); dc_strip_xm(S.M); }
     dr |= dr << 1 & dr >> 1 & (in & in >> 1 & in >> 2);           /* one left out between two drawn ones: the strip goes on */
@@ -1041,6 +1060,7 @@ AI void mine(const uint32_t on) {
 }
 uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
     DC_TP_SYNC();
+    if (dc_vu1_ta_sopen && (gs_pvr_vu_fgen & 7) == 4) dc_vu1_ta_close();   /* (a run with the table's fog, gs_pvr_vu_run_open: a new one asks again, under the same header if it may) */
     mine(1);
     const uint32_t c = fam & DC_STRIP_TWO ? strip_two(v, fam, h, t, nt, pp, top) : runs(v, fam, h, t, nt, pp, top);
     mine(0);

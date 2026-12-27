@@ -1427,4 +1427,27 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Pager (dc_cold.c next_keep): after the next and warm tiers and the enemy overlay, one page at a time, 500 ms apart, only while the drive is idle, over slots of file pages nobody asked for; two tries a page and play.
   Demanded pages, the stage list's read-ahead and the raw tier take the slots back at once. A stream that asks just after such a read began waits for that one read.
 - The order file and the pager go together: without the pager change warm_load reads the ten pages in the load too (estimate +0.6 s).
-- Open: page-ins of 0x4E with and without the tier, load time, a run through x 722.
+- Two c23 serials the list was not made from (late 0x18, 0x4E): 21 disc page-ins of code in play, 10 of them of functions that were in rare, all 10 in the tier. 0x18 is a stage --learn had seen in an older run.
+  The other 11: 5 next, 2 warm, 4 VU1 microcode and head. In late 0x18 only 5 slots held file pages nobody asked for, 0 after 20 s: little room for the tier there.
+- Host tests: l2policy and l2file_host pass on the merge with hw-c23 6c40be2de. Controls on 9513d1732 (rank, try limit, idle check removed one by one): l2file_host fails on each.
+- Open: page-ins of 0x4E with and without the tier (until 4 file pages are asked for, the tier may take up to ten slots of file pages not asked for yet), load time, a run through x 722.
+
+## hw-vu1page (2026-12-27): the play's VU1 microcode is one page, not four. NOT linked, NOT run, ms NOT measured
+- The list still had the microcode of g67, before the native versions. In all c22/c23 serials with a play `fb 0` (no native version ever fell back) and the translated programs ran 0-0.35 % of the runs outside 0x2E
+  (0 in 0x07, 0x3C, 0x4E, Dragon Road), 1.2 % in 0x2E. Yet first_pages read pages 79-81 at every play start and pinned them: three frames, up to three seeks, again after a restart. Page 82 (a80b1877) came from the disc in play.
+- Now `[__cold_vu1_play, __cold_vu1_play_end)` holds the eight programs without a native version that a play was seen to run: 64,000 B by section size. coldsplit.py starts them on a page if they would cross one, and prints where they lie.
+  Natives' translated versions left the list. On the page behind, not read ahead: 82b9cf29 (0x2E, 0x58), 404d6534 (night 0x4E on c21c / c22), 8a6fabee, 755c86fc and the bosses' 95a108bb (older discs only); then bca5ca92 (boss)
+  and three that no log names.
+- Expected, not measured: two frames less pinned in a play, two reads less at each play start and restart, none in play for a80b1877. A play that does fall back, or runs a program not listed, pays one page read.
+- The programs come from 93 serials (c20 to c23 and the draw distance runs before them), which do not reach all 45 stages.
+
+## hw-afssize (2026-12-27): the size of a file is known at its open. NOT run in the game, ms NOT measured
+- The game opens a file, asks its size and allocates in the same update. The size stood only in the entry's header on the disc (stored sizes are packed sizes), so the size query, or the read, waited for the
+  drive on the game's thread. In play that hits every area start: with the pictures of six c23 starts 170-230 ms where two files open (0x07, 0x18), 0-117 ms in the others (upper bounds).
+- ONEPS2.AFS now carries a list of all inflated sizes behind its table (10 sectors for 4,783 entries; the data moves back by as much). It is read once with the table, at boot (one read of 20 KiB, no seek), and lies in
+  bits of the resident table that were free: no RAM. Over all 4,783 entries of the c20 disc: largest start sector 100,766 (17 of 20 bits), largest stored size 2,236,765 B (22 of 24), largest inflated 3,322,304 B (22 of 25,
+  every one a multiple of 32). The reader and the builder refuse an archive that does not fit.
+- `ADXF_ReadNw` of the game no longer waits for the header either: the job does, on the worker. The game polls the status in any case and ignores ReadNw's result.
+- Checked on the host: for all 4,783 entries of the c20 disc the listed size equals the header's (the real first sectors behind a rebuilt table). tests/gdrom/adxf_async_host.sh runs the Dreamcast half on threads:
+  stored entries, unlisted sizes, an archive without the list, pieces, Close and Stop at any point, a first read that fails (game and music), eight files at once; six controls.
+- The time until the data is there does not change: only the game's thread goes on meanwhile. .text +946 B.

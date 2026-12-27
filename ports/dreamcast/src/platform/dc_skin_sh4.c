@@ -15,8 +15,13 @@
  * Orders: tests/vu1/looporder.py over tests/vu1/loops (a vertex's steps lie in up to four rounds), cycles a vertex by the timing model: p1 21, h 13, p2 40, n1 18, na 14, nb 27, nl 17,
  * e1 15, e3 19, e 14 (it fetches the strips' words ahead), e2 10.  So they read up to 3 vertices past the last (dc_skin_e one index, which must be good: the converter's zeros), and p1, p2 write x .. fog of one more entry. */
 #if defined(__sh__)
+/* every loop in a section of its own, with a size: so tools/prof/order_text.py can give it a fixed place in the instruction cache. In plain .text each link
+ * put them elsewhere, for whole discs into the lines of the function that calls them (dc_strip.c runs) */
+#define SEC(n) "	.section .text." #n ",\"ax\",@progbits\n	.type _" #n ",@function\n"
+#define END(n) "	.size _" #n ",.-_" #n "\n"
 __asm__(
-    "	.text\n"
+    "	.pushsection .text\n"
+    SEC(dc_skin_p1)
     "	.align 5\n"
     "	.global _dc_skin_p1\n"
     "_dc_skin_p1:\n"
@@ -140,6 +145,8 @@ __asm__(
     "	fmov.s	@r15+,fr13\n"
     "	rts\n"
     "	fmov.s	@r15+,fr12\n"
+    END(dc_skin_p1)
+    SEC(dc_skin_p2)
     "	.align 5\n"
     "	.global _dc_skin_p2\n"
     "_dc_skin_p2:\n"
@@ -270,6 +277,8 @@ __asm__(
     "	fmov.s	@r15+,fr13\n"
     "	rts\n"
     "	fmov.s	@r15+,fr12\n"
+    END(dc_skin_p2)
+    SEC(dc_skin_h)
     "	.align 5\n"
     "	.global _dc_skin_h\n"
     "_dc_skin_h:\n"
@@ -290,6 +299,8 @@ __asm__(
     "	add	#36,r5\n"
     "	rts\n"
     "	nop\n"
+    END(dc_skin_h)
+    SEC(dc_skin_n1)
     "	.align 5\n"
     "	.global _dc_skin_n1\n"
     "_dc_skin_n1:\n"
@@ -357,6 +368,8 @@ __asm__(
     "	add	#14,r4\n"
     "	rts\n"
     "	nop\n"
+    END(dc_skin_n1)
+    SEC(dc_skin_na)
     "	.align 5\n"
     "	.global _dc_skin_na\n"
     "_dc_skin_na:\n"
@@ -393,6 +406,8 @@ __asm__(
     "	add	#24,r5\n"
     "	rts\n"
     "	nop\n"
+    END(dc_skin_na)
+    SEC(dc_skin_nb)
     "	.align 5\n"
     "	.global _dc_skin_nb\n"
     "_dc_skin_nb:\n"
@@ -491,6 +506,8 @@ __asm__(
     "	add	#24,r5\n"
     "	rts\n"
     "	nop\n"
+    END(dc_skin_nb)
+    SEC(dc_skin_nl)
     "	.align 5\n"
     "	.global _dc_skin_nl\n"
     "_dc_skin_nl:\n"
@@ -534,6 +551,8 @@ __asm__(
     "	fadd	fr2,fr6\n"
     "	rts\n"
     "	nop\n"
+    END(dc_skin_nl)
+    SEC(dc_skin_e)
     "	.align 5\n"
     "	.global _dc_skin_e\n"
     "_dc_skin_e:\n"
@@ -589,6 +608,8 @@ __asm__(
     "	fmul	fr10,fr1\n"
     "	rts\n"
     "	fschg\n"
+    END(dc_skin_e)
+    SEC(dc_skin_e1)
     "	.align 5\n"
     "	.global _dc_skin_e1\n"
     "_dc_skin_e1:\n"
@@ -644,6 +665,8 @@ __asm__(
     "	fschg\n"
     "	rts\n"
     "	mov.l	@r15+,r8\n"
+    END(dc_skin_e1)
+    SEC(dc_skin_e3)
     "	.align 5\n"
     "	.global _dc_skin_e3\n"
     "_dc_skin_e3:\n"
@@ -709,6 +732,8 @@ __asm__(
     "	mov.l	@r15+,r9\n"
     "	rts\n"
     "	mov.l	@r15+,r8\n"
+    END(dc_skin_e3)
+    SEC(dc_skin_e2)
     "	.align 5\n"
     "	.global _dc_skin_e2\n"
     "_dc_skin_e2:\n"
@@ -742,6 +767,7 @@ __asm__(
     "	add	#6,r4\n"
     "	rts\n"
     "	fschg\n"
+    END(dc_skin_e2)
     ".macro LITN name, env\n"
     "	.align 5\n"
     "	.global \\name\n"
@@ -794,8 +820,12 @@ __asm__(
     "	rts\n"
     "	nop\n"
     ".endm\n"
+    SEC(dc_lit_l)
     "	LITN _dc_lit_l, 0\n"
+    END(dc_lit_l)
+    SEC(dc_lit_e)
     "	LITN _dc_lit_e, 1\n"
+    END(dc_lit_e)
     ".macro SKC name, off, step\n"
     "	.align	5\n"
     "	.global	\\name\n"
@@ -904,7 +934,12 @@ __asm__(
     "	rts\n"
     "	mov.l	@r15+,r8\n"
     ".endm\n"
+    SEC(dc_skin_c)
     "	SKC _dc_skin_c, 24, 32\n"
+    END(dc_skin_c)
+    SEC(dc_skin_cu)
     "	SKC _dc_skin_cu, 16, 24\n"
+    END(dc_skin_cu)
+    "	.popsection\n"
 );
 #endif

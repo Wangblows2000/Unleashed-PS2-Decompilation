@@ -695,15 +695,29 @@ nobody takes stand between the used ones. The step after PINCHECK / PLACECHECK w
 - `mov.l lit,Rn / jsr @Rn` (jmp) with a target within 4 KB becomes `nop / bsr` (bra), only when the target does not read Rn and nothing behind the call counts on it. libgcc's `___moddi3` calls twice through one r3
   because its helper leaves r3 alone, GCC's -fipa-ra does the same: the first version missed that and the disc crashed at boot.
 
+Before that, tools/lit/paste.py works on the calls themselves, again without moving anything:
+- a function of one or two instructions goes into the place of the call to it (`mov.l lit,Rn / jsr @Rn / slot`); one that starts with a constant takes over the load and its pool word.
+- a function that only passes the call on is skipped: the pool word gets the place it goes to, when every load of that word is a call.
+c20: 4,188 calls replaced, 2,107 sent on. **Estimate, not measured in a run** (replay of the five traces, instruction side only): 1,800-2,400 instructions and 190-260 missed lines
+an update less, 0.037-0.051 ms in every stage. `__vfprintf_r` is left out: too many ways to prove.
+The link rule keeps the ELF from before the step (build/prelit.elf); `make litcheck` runs `blkcheck.py --litpack` on the pair and fails on every difference that is not a known kind. Whole c20: 7,712 changed functions
+the same program, none left over (1,127 of them leave the address of a function called before in r0 / r1 at a return, counted and allowed). 120 functions damaged on purpose: 107 refused, the other 13 read by hand: the
+damaged instruction's register is not read again, no result changes. About 25 minutes with two processes on the busy laptop, so it is run before a merge and not in every link.
+Three refusals since: a word that code outside the functions taking part may load stays (c20: 5), a function some table enters in the middle stays (2), and only words that were free to move may change.
+
+Looked at and left: filling the empty delay slots (0.6 % of the instructions run are nops, about 0.02 ms could be had); Matrix4_Multiply for matrices whose last column is 0 0 0 1 (~30 of its
+145 cycles, and zeros would change sign); func_00172120 as a native (its own 781 instructions run once an update, 0.01-0.02 ms: the time under it is the character proxy's and the ray casts').
+
 Functions tools/lit/elf_lit.py does not understand completely stay as they are (84 of 31,413 in c20). The tool compares every load of the result with the ELF it got and writes nothing after a difference.
-`blkcheck.py NEW OLD LIST` (LIST: the changed functions) proves the same independently, registers kept over calls included. c20, all 4,088 changed
-functions (names with several copies counted per copy): 4,008 proven the same, 122 not: 111 differ only in the r0 / r1 left at a return (the address that is no longer loaded, no result), 10 have a switch table
-whose padding byte the walk takes for a way, `__vfprintf_r` has too many ways. A few of each kind were read by hand. The version with the `___moddi3` fault is caught. coldpack.py and coldsum.py copy bytes and run afterwards.
+`make litcheck` (above) proves the same independently, registers kept over calls included; the version with the `___moddi3` fault is caught. coldpack.py and coldsum.py copy bytes and run afterwards.
 pinned.py follows relocations: run it on the ELF before litpack (the Makefile does), a bsr has none.
 
 **Estimate, not measured in a run**: replay of the five traces of 24 Dec: 14 % fewer missed literal lines on their own (c20: 101,218 -> 87,225), 0.2-0.35 ms an update.
 The profile names functions and values, so it survives a rebuild; litpack prints how many of its reads it found (c20: 55 %, the tree it was traced in: 95 %). Make it again when a new trace set exists:
 `tools/prof/litprof.py src/mem/lit_reads.xz sym.elf dr.trc:3 egb.trc:3 n3.trc:4 m60.trc:2 tut.trc:2`
+Remade from ten c21b traces (dr:3 egb:3 n3:4 m60:2 tut:2 euc:4 ptr:4 s07:4 k18:4 i18:16). Missed literal lines on c21b's ELF, the last 400,000 runs of each trace, layout as linked / the file before / this file:
+dr 14791 / 13122 / 10955, egb 13483 / 12236 / 10302, m60 15776 / 14516 / 13122, tut 16491 / 14845 / 12116, euc 8677 / 7787 / 6703, s07 13963 / 12730 / 11019; traces it was not made from: j18 6803 / 5776 / 5293,
+k07 14157 / 12819 / 10728, l06 15763 / 14179 / 12179, ptr.1 16073 / 14610 / 12599, s06 15395 / 13766 / 11737. **Replay only, not run.**
 
 ### Tables, hw-int 2026-12-22 (release flags; ms per game update at 200 MHz)
 | Window | instructions | issue | I-stall (misses) | D-stall (read / write misses, write-backs) | uncached | busy |

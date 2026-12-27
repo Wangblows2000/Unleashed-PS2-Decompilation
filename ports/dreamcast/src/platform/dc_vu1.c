@@ -243,7 +243,10 @@ static void pm_map(const int idx, const uint32_t a, const uint32_t n) {
  * address is met.  Words from elsewhere (a packet cut by the DMA walk, tests) are hashed each time. */
 #define PK_N 64
 static struct { const uint32_t *w; uint32_t at; int idx; } pk[PK_N];
-static struct { const uint32_t *w; uint32_t qwc; uint16_t idx, a, n, z; } pq[PK_N];   /* whole packets, by theirs: not even the header is read */
+static struct { const uint32_t *w; uint16_t qwc, idx, a, n, idx2, n2; } pq[PK_N];   /* whole packets, by theirs: not even the header is read.  n2: a program in two parts, the second one behind the first (0: one) */
+/* a chunk's place in pk: the second part of a program begins 2056 bytes behind the first, which without its address in VU memory was the same place (each part put the other out, and
+ * every upload of a two-layer skinned program was hashed whole) */
+#define PK_AT(w, addr) ((((uint32_t)(uintptr_t)(w) >> 4) + ((addr) >> 4)) & (PK_N - 1))
 #ifndef DC_NOSTATS
 static uint32_t pk_bad;                               /* words under a known address that were not the ones hashed there: must stay 0 */
 #endif
@@ -258,7 +261,7 @@ static __attribute__((noinline)) int pk_miss(const uint32_t addr, const uint32_t
 #endif
         return idx;
     }
-    if (pk_image(w)) { const uint32_t j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1); pk[j].w = w; pk[j].at = addr | n << 16; pk[j].idx = idx; }
+    if (pk_image(w)) { const uint32_t j = PK_AT(w, addr); pk[j].w = w; pk[j].at = addr | n << 16; pk[j].idx = idx; }
 #ifndef DC_VU1_NO_TRACE
     static uint8_t up_seen[DC_VU1_MAXPROG];         /* first upload of each program: the loaded set (hot/cold split) */
     if (idx < DC_VU1_MAXPROG && !up_seen[idx]) {
@@ -269,33 +272,44 @@ static __attribute__((noinline)) int pk_miss(const uint32_t addr, const uint32_t
     return idx;
 }
 static void mpg(uint32_t imm, const uint32_t *w, uint32_t nwords) {
-    const uint32_t n = nwords / 2, addr = imm & 0xFFFF, j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1);
+    const uint32_t n = nwords / 2, addr = imm & 0xFFFF, j = PK_AT(w, addr);
     DC_STAT(dc_vu1_stats.mpg++);
     const int idx = (pk[j].w == w) & (pk[j].at == (addr | n << 16)) & (n != 0) ? pk[j].idx : pk_miss(addr, w, n);
     if (idx >= 0 && pm[0].idx == idx && pm[0].n == n) return;     /* there already, in front */
     if (n) pm_map(idx, addr, n);
 }
-/* a packet that is one program's upload (three NOPs, MPG, its words, NOPs to the quadword); 0: another packet, nothing done */
+/* a packet that is one program's upload (three NOPs, MPG, its words, NOPs to the quadword; a longer program: a NOP, MPG, the rest's words before those); 0: another packet, nothing
+ * done; else its instructions */
 static __attribute__((noinline)) uint32_t prog_first(const uint32_t *w, const uint32_t qwc) {
-    const uint32_t d = w[3], n = d >> 16 & 0xFF ? d >> 16 & 0xFF : 256, k = 4 + 2 * n, e = 4 * qwc;
-    uint32_t x = (w[0] | w[1] | w[2]) | (d >> 24 ^ 0x4A) | (uint32_t)(k > e) | (uint32_t)(e - k > 3);
-    for (uint32_t i = k; !x && i < e; i++) x = w[i];
-    if (x) return 0;
-    TAIL_SYNC();
-    mpg(d & 0xFFFF, w + 4, 2 * n);
-    if (pk_image(w) && pm_n && pm[0].n == n && pm[0].a == (d & 0x7FF)) {
-        const uint32_t j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1);
-        pq[j].w = w; pq[j].qwc = qwc; pq[j].idx = pm[0].idx; pq[j].a = pm[0].a; pq[j].n = (uint16_t)n;
+    const uint32_t d = w[3], n = d >> 16 & 0xFF ? d >> 16 & 0xFF : 256, e = 4 * qwc, a = d & 0xFFFF;
+    uint32_t x = (w[0] | w[1] | w[2]) | (d >> 24 ^ 0x4A), k = 4 + 2 * n, n2 = 0;
+    if (x | (uint32_t)(k > e)) return 0;
+    if (k + 2 < e && w[k + 1] == (0x4A000000u | (w[k + 1] & 0xFF0000u) | (a + n))) {
+        x = w[k]; n2 = w[k + 1] >> 16 & 0xFF ? w[k + 1] >> 16 & 0xFF : 256;
+        k += 2 + 2 * n2;
     }
-    return 1;
+    if (x | (uint32_t)(k > e) | (uint32_t)(e - k > 3)) return 0;
+    for (uint32_t i = k; i < e; i++) if (w[i]) return 0;
+    TAIL_SYNC();
+    if (n2) mpg(a + n, w + 6 + 2 * n, 2 * n2);                    /* (the first part, where the program starts, in front) */
+    const uint32_t i2 = pm[0].idx, ok = (uint32_t)(n2 == 0) | (uint32_t)(pm_n && pm[0].n == n2 && pm[0].a == ((a + n) & 0x7FF));
+    mpg(a, w + 4, 2 * n);
+    if (ok && pk_image(w) && pm_n && pm[0].n == n && pm[0].a == (a & 0x7FF)) {
+        const uint32_t j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1);
+        pq[j].w = w; pq[j].qwc = (uint16_t)qwc; pq[j].idx = pm[0].idx; pq[j].a = pm[0].a; pq[j].n = (uint16_t)n; pq[j].idx2 = (uint16_t)i2; pq[j].n2 = (uint16_t)n2;
+    }
+    return n + n2;
 }
 uint32_t dc_vu1_prog(const uint32_t *w, const uint32_t qwc) {
     const uint32_t j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1);
     if ((pq[j].w != w) | (pq[j].qwc != qwc)) return w[3] >> 24 == 0x4A ? prog_first(w, qwc) : 0;
-    DC_STAT(dc_vu1_stats.mpg++; pk_bad += hash_chunk(w[3] & 0xFFFF, w + 4, 2 * pq[j].n) != dc_vu1_progs[pq[j].idx].key);
+    const uint32_t n = pq[j].n, n2 = pq[j].n2;
+    DC_STAT(dc_vu1_stats.mpg += 1 + (n2 != 0); pk_bad += hash_chunk(w[3] & 0xFFFF, w + 4, 2 * n) != dc_vu1_progs[pq[j].idx].key;
+            if (n2) pk_bad += hash_chunk((w[3] & 0xFFFF) + n, w + 6 + 2 * n, 2 * n2) != dc_vu1_progs[pq[j].idx2].key);
     TAIL_SYNC();
-    if ((pm[0].idx != pq[j].idx) | (pm[0].n == 0)) pm_map(pq[j].idx, pq[j].a, pq[j].n);
-    return 1;
+    if (n2 && ((pm_n < 2) | (pm[1].idx != pq[j].idx2))) pm_map(pq[j].idx2, pq[j].a + n, n2);      /* (mostly behind the first; elsewhere: again, which is the same) */
+    if ((pm[0].idx != pq[j].idx) | (pm[0].n == 0)) pm_map(pq[j].idx, pq[j].a, n);
+    return n + n2;
 }
 
 /* ---------------------------------------------------------------- execution */
@@ -1258,8 +1272,10 @@ static inline __attribute__((always_inline)) int sd_run_fp(sd_m_t *const m, cons
 #endif
     return 1;
 }
-/* a single quad of d8dd38e2 as three streams, its program's init noted and its constants unchanged since: dc_quad.c, no init, no kernel */
+/* a single quad of d8dd38e2 as three streams, its program's init noted and its constants unchanged since: dc_quad.c, no init, no kernel.
+ * (As one V4-32 UNPACK, shape S, its words are dc_quad_draw's input as they stand: what the game writes itself, vertex by vertex.) */
 static __attribute__((noinline)) int sd_quad(const dc_sd_batch_t *const b) {
+    if (b->fmt == DC_SD_SHAPE_S) return dc_quad_draw(&dc_vu1, b->hdr);
     uint32_t in[56] __attribute__((aligned(8)));
     const float *const uv = (const float *)b->uv;
     memcpy(in, b->hdr, 16); memcpy(in + 4, b->tag, 16);
@@ -1274,7 +1290,7 @@ static __attribute__((noinline)) int sd_quad(const dc_sd_batch_t *const b) {
 }
 static __attribute__((noinline)) int sd_run(sd_m_t *const m, const uint32_t cl, const uint32_t wl, const uint32_t st, const uint32_t nu) {
     const uint32_t fp = sd_fpscr(), s = m->s;
-    if ((dc_vu1_noted == 1) & (uint32_t)(m->b.n == 4) & !dc_vu1_cnew & !(m->b.fmt & ~(uint32_t)DC_SD_COL_USN) & (uint32_t)(fp == (fp | 1u | (1u << 18)))
+    if ((dc_vu1_noted == 1) & (uint32_t)(m->b.n == 4) & !dc_vu1_cnew & (!(m->b.fmt & ~(uint32_t)DC_SD_COL_USN) | (m->b.fmt == DC_SD_SHAPE_S)) & (uint32_t)(fp == (fp | 1u | (1u << 18)))
         && dc_vu1_progs[s].key == 0xd8dd38e2u && dc_quad_draw) {
         TAIL_SYNC();
         if (sd_quad(&m->b)) {

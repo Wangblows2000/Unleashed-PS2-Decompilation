@@ -17,8 +17,10 @@
  *    KOS priority below the EE threads, so it uses idle time; when a caller busy-waits on the result (two GetStat
  *    polls < BUSY_MS apart) it is raised above them until the job ends.
  *  - OpenAfs: the entry's first sector (DCZ1 header: inflated size) is read asynchronously, queued ahead of bulk
- *    transfers; IsOpenDone is 1 at once (CRI: AFS entry opens need no disc access), size queries, ReadNw and
- *    Close wait for the header (synchronous results). The read
+ *    transfers; IsOpenDone is 1 at once (CRI: AFS entry opens need no disc access). The inflated size is resident as in
+ *    CRI (size list behind the AFS table, build_dc_afs.py), so size queries answer at once and a ReadNw of the game
+ *    returns at once: its job waits for the header on the worker. Close, platform reads and entries without a listed
+ *    size wait for the header. The read
  *    covers the first PF_SCT sectors when the shared prefetch buffer exists (carved while a load runs) and is free
  *    (see open prefetch); what it read is used as the start of the stream (no sector is read twice).
  * Differences vs CRI: buffers need not be 64-byte aligned (CRI returns -3; DMA needs 32, others bounce);
@@ -87,9 +89,12 @@ typedef struct {
     int      used, stat;
     IOH      io;
     uint32_t nfiles;
-    uint32_t *base_sct;        /* start sector of each entry (nfiles, KOS heap: sized by the real table) */
-    uint32_t *size_byte;       /* exact byte size of each entry */
+    uint32_t (*ent)[2];        /* packed (nfiles, KOS heap: sized by the real table): { start sector : 20, inflated bytes / 32 low : 12 },
+                                * { stored bytes : 24, inflated bytes / 32 high : 8 }; inflated 0 = not known */
 } PART;
+#define ENT_SCT(p, i)   ((p)->ent[i][0] & 0xFFFFFu)
+#define ENT_BYTES(p, i) ((p)->ent[i][1] & 0xFFFFFFu)
+#define ENT_FULL(p, i)  (((p)->ent[i][0] >> 20 | (p)->ent[i][1] >> 24 << 12) << 5)
 
 struct ADXF_OBJ {
     int      used, own_io;
@@ -103,6 +108,7 @@ struct ADXF_OBJ {
     IOH      own;
     IOH     *io;
     uint32_t base_sct, size_byte;
+    uint32_t full;             /* inflated bytes from the size list, 0 = not known: the answer while the header is on its way */
     volatile uint32_t pos_sct, nread_sct;
     /* current request */
     uint8_t *jbuf;
@@ -110,6 +116,7 @@ struct ADXF_OBJ {
     volatile int cancel, busy, open_pend, open_err;
     int      ra_wait;          /* open completes through the boot read-ahead (wait_open waits on g_acv) */
     int      no_ra;            /* platform caller (ADXF_DcReadSync): its reads do not drive the read-ahead */
+    int      soft;             /* music (ADXF_DcReadTry): 1 + try number of the current read; a failure is the caller's, never the end */
     int      skipped;          /* current read had DCZ2 SKIP bytes (zero, not in the file): its pages are not file-backed */
     int32_t  ptid, flid;       /* AFS entry (ptid -1: ADXF_Open by name) */
     uint32_t pf_sct;           /* > 0: sectors [0, pf_sct) of the entry are in g_pf (open prefetch) */
@@ -352,7 +359,7 @@ static void rf_top(void) {
         int32_t id = -1;
         PART *pt = &g_part[0];
         if (pt->stat == ADXF_STAT_READEND)
-            for (uint32_t i = 0; i < pt->nfiles; i++) if (pt->io.f.lba + pt->base_sct[i] == rfe[best].sa) { id = (int32_t)i; break; }
+            for (uint32_t i = 0; i < pt->nfiles; i++) if (pt->io.f.lba + ENT_SCT(pt, i) == rfe[best].sa) { id = (int32_t)i; break; }
         o += snprintf(b + o, o < (int)sizeof b ? sizeof b - o : 0, " %s %ld %s n %lu again %lu %lu ms;", id >= 0 ? "id" : "lba",
                       id >= 0 ? (long)id : (long)rfe[best].sa, kn[rfe[best].kind & 3], (unsigned long)rfe[best].n,
                       (unsigned long)rfe[best].again, (unsigned long)(rfe[best].us / 1000));
@@ -362,7 +369,7 @@ static void rf_top(void) {
 /* first sector of an archive entry (src/mem/dc_fileorder.c), 0 = none */
 uint32_t dc_adxf_entry_lba(uint32_t part, uint32_t idx) {
     const PART *pt = &g_part[part < ADXF_PART_MAX ? part : 0];
-    return part < ADXF_PART_MAX && pt->used && pt->stat == ADXF_STAT_READEND && idx < pt->nfiles ? pt->io.f.lba + pt->base_sct[idx] : 0;
+    return part < ADXF_PART_MAX && pt->used && pt->stat == ADXF_STAT_READEND && idx < pt->nfiles ? pt->io.f.lba + ENT_SCT(pt, idx) : 0;
 }
 static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, uint8_t *t1, uint8_t *t2);
 static mutex_t g_rtc_mtx;                      /* index cache: re-reads (caller thread) vs prefills (worker, trylock) */
@@ -1015,6 +1022,10 @@ static void hdr_parse(ADXF f, int ok) {               /* ok: entry sector 0 is i
             else if (f->pf_sct) pf_release(f);          /* stored entry: prefetch unused (DCZ2 streams from it) */
         }
     }
+    if (ok && f->full && f->full != f->size_byte) {        /* a list of another disc: the file's own header counts */
+        static unsigned told;
+        if (told++ < 4) printf("ADXF: entry %ld: %u bytes listed, %u in the file\n", (long)f->flid, (unsigned)f->full, (unsigned)f->size_byte);
+    }
     TRACE("ADXF T %u open done %p bytes %u z %u\n", (unsigned)(now_us() / 1000), (void *)f, (unsigned)f->size_byte, (unsigned)f->zsize);
 }
 
@@ -1035,6 +1046,20 @@ static void raw_done(dc_disc_req *r) {
     if (f->cancel) finish(f, ADXF_STAT_STOP);
     else if (f->jdone < f->jsct) { raw_next(r, f); dc_disc_submit(r, f->no_ra); }
     else finish(f, ADXF_STAT_READEND);
+}
+
+static void start_raw(ADXF f) {                        /* stored data: chained DMA on the reader thread */
+    memset(&f->rreq, 0, sizeof f->rreq);
+    f->rreq.done = raw_done; f->rreq.user = f; f->rreq.opt = f->soft ? (uint8_t)(DC_DISC_TRY + f->soft - 1) : 0;
+    raw_next(&f->rreq, f);
+    /* platform reads (ADXF_DcReadSync: the AICA stream worker's ring refills) go ahead of queued game loads, as
+     * dc_disc.h intends for audio streaming: behind a load burst a refill waited for every queued command (on a
+     * GD-ROM about 0.1-0.3 s of seek each) and the 1.5 s sound RAM ring ran dry */
+    if (dc_disc_submit(&f->rreq, f->no_ra)) finish(f, ADXF_STAT_ERROR);
+}
+static void wait_hdr(ADXF f) {                          /* the entry's first sector is here, or has failed */
+    if (f->ra_wait) { mutex_lock(&g_am); while (f->open_pend) cond_wait(&g_acv, &g_am); mutex_unlock(&g_am); }
+    else dc_disc_wait(&f->hreq);
 }
 
 static ADXF g_wq_head, g_wq_tail;
@@ -1058,20 +1083,19 @@ static void *worker(void *arg) {
         f = g_wq_head;
         if (f) { g_wq_head = f->qnext; if (!g_wq_head) g_wq_tail = 0; }
         mutex_unlock(&g_am);
-        if (f) run_z(f);
+        if (!f) continue;
+        if (f->open_pend) wait_hdr(f);                     /* the read was asked for before the entry's header was there */
+        if (f->open_err) finish(f, ADXF_STAT_ERROR);
+        else if (f->cancel) finish(f, ADXF_STAT_STOP);
+        else if (f->zsize) run_z(f);
+        else start_raw(f);
     }
     return 0;
 }
 static void start_job(ADXF f) {
     f->busy = 1;
-    if (!f->zsize) {                                   /* stored data: chained DMA on the reader thread */
-        memset(&f->rreq, 0, sizeof f->rreq);
-        f->rreq.done = raw_done; f->rreq.user = f;
-        raw_next(&f->rreq, f);
-        /* platform reads (ADXF_DcReadSync: the AICA stream worker's ring refills) go ahead of queued game loads, as
-         * dc_disc.h intends for audio streaming: behind a load burst a refill waited for every queued command (on a
-         * GD-ROM about 0.1-0.3 s of seek each) and the 1.5 s sound RAM ring ran dry */
-        if (dc_disc_submit(&f->rreq, f->no_ra)) finish(f, ADXF_STAT_ERROR);
+    if (!f->open_pend && (f->open_err || !f->zsize)) {
+        if (f->open_err) finish(f, ADXF_STAT_ERROR); else start_raw(f);     /* (the header failed since ReadNw looked) */
         return;
     }
     if (!g_worker) {
@@ -1150,7 +1174,7 @@ static void ra_done(dc_disc_req *r) {  /* reader thread */
     TRACE("ADXF T %u ra done lba %u x%u %s%s\n", (unsigned)(now_us() / 1000), (unsigned)r->lba,
           (unsigned)r->nsct, ok ? "ok" : "ERR", f ? " (claimed)" : "");
     if (!f) return;
-    if (!ok) ok = !dc_disc_read_lba(r->lba, r->nsct, r->buf);   /* it is the open's own read now: again, no longer optional */
+    if (!ok && !f->soft) ok = !dc_disc_read_lba(r->lba, r->nsct, r->buf);   /* it is the open's own read now: again, no longer optional */
     hdr_parse(f, ok);                  /* f owns g_pf: nothing else touches it or g_ra_req until f releases */
     mutex_lock(&g_am);
     f->open_pend = 0;
@@ -1169,9 +1193,9 @@ static int32_t stage_next(const PART *pt, int32_t after) {      /* the entry a s
     if (!g_ra_left || g_ra_left > 5 + !ra_own(after) || last < 0) return -1;     /* space.bin: the player comes 4 s later */
     if (!ra_own(after) && !RA_IN(after, 4654, 4655) && !RA_IN(after, 4666, 4682)) return -1;
     if (after == last && RA_IN(after, 4683, 4708)) return g_ra_night ? 4666 : 4676;
-    at = pt->base_sct[last];
+    at = ENT_SCT(pt, last);
     for (uint32_t i = 0; i < pt->nfiles; i++)
-        if (pt->base_sct[i] > at && pt->base_sct[i] < best && pt->size_byte[i] >= 16) { best = pt->base_sct[i]; id = (int32_t)i; }
+        if (ENT_SCT(pt, i) > at && ENT_SCT(pt, i) < best && ENT_BYTES(pt, i) >= 16) { best = ENT_SCT(pt, i); id = (int32_t)i; }
     return id;
 }
 static void ra_kick(int32_t ptid, int32_t after) {      /* game thread or worker: read end / Close / partition load */
@@ -1184,10 +1208,10 @@ static void ra_kick(int32_t ptid, int32_t after) {      /* game thread or worker
     if (pt->stat != ADXF_STAT_READEND) return;
     for (i = 0; i < g_ra_npairs; i++) if (g_ra_tab[2 * i] == after) { id = g_ra_tab[2 * i + 1]; break; }
     if (id < 0) id = stage_next(pt, after);
-    if (id < 0 || (uint32_t)id >= pt->nfiles || pt->size_byte[id] < 16) return;
-    n = (pt->size_byte[id] + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
+    if (id < 0 || (uint32_t)id >= pt->nfiles || ENT_BYTES(pt, id) < 16) return;
+    n = (ENT_BYTES(pt, id) + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
     if (n > PF_SCT) n = PF_SCT;
-    lba = pt->io.f.lba + pt->base_sct[id];
+    lba = pt->io.f.lba + ENT_SCT(pt, id);
     mutex_lock(&g_am);
     if (g_pf_owner || g_ra_busy || (g_ra_n && g_ra_lba == lba) || !pf_get()) { mutex_unlock(&g_am); return; }
     g_ra_busy = 1; g_ra_lba = lba; g_ra_n = n;
@@ -1229,8 +1253,7 @@ static void wait_open(ADXF f) {
     uint64_t t0;
     if (!f->open_pend) return;
     t0 = now_us();
-    if (f->ra_wait) { mutex_lock(&g_am); while (f->open_pend) cond_wait(&g_acv, &g_am); mutex_unlock(&g_am); }
-    else dc_disc_wait(&f->hreq);
+    wait_hdr(f);
     adxf_stats.blocked_us += now_us() - t0;
     TRACE("ADXF T %u wait open %p %u us\n", (unsigned)(now_us() / 1000), (void *)f, (unsigned)(now_us() - t0));
     adxf_stats.open_waits++;
@@ -1256,7 +1279,7 @@ static int32_t load_partition(unsigned char *hdr, int32_t ptid, const char *fnam
     if (ptid < 0 || ptid >= ADXF_PART_MAX || !fname) return -1;
     pt = &g_part[ptid];
     if (pt->io.open) io_close(&pt->io);
-    free(pt->base_sct);
+    free(pt->ent);
     memset(pt, 0, sizeof *pt);
     pt->used = 1;
     pt->stat = ADXF_STAT_ERROR;
@@ -1264,13 +1287,26 @@ static int32_t load_partition(unsigned char *hdr, int32_t ptid, const char *fnam
     if (io_read_sct(&pt->io, 0, 1, hdr) || memcmp(hdr, "AFS", 4) != 0) return -1;  /* "Illigal format(not AFS)" */
     pt->nfiles = rd32(hdr + 4);
     if (pt->nfiles == 0 || pt->nfiles > 8191) return -1;                         /* "Illigal number of file" */
-    if (!(pt->base_sct = malloc(pt->nfiles * 8u))) { printf("ADXF: no memory for %u-entry table\n", (unsigned)pt->nfiles); return -1; }
-    pt->size_byte = pt->base_sct + pt->nfiles;
+    if (!(pt->ent = malloc(pt->nfiles * 8u))) { printf("ADXF: no memory for %u-entry table\n", (unsigned)pt->nfiles); return -1; }
     tsct = (8 + pt->nfiles * 8 + 2047) / 2048;
     if (tsct > 1 && io_read_sct(&pt->io, 1, tsct - 1, hdr + 2048)) return -1;
     for (i = 0; i < pt->nfiles; i++) {
-        pt->base_sct[i]  = rd32(hdr + 8 + i * 8) / ADXF_SCT_SIZE;
-        pt->size_byte[i] = rd32(hdr + 12 + i * 8);
+        const uint32_t sct = rd32(hdr + 8 + i * 8) / ADXF_SCT_SIZE, n = rd32(hdr + 12 + i * 8);
+        if (sct >> 20 || n >> 24) { printf("ADXF: entry %u: sector %u, %u bytes do not fit the table\n", (unsigned)i, (unsigned)sct, (unsigned)n); return -1; }
+        pt->ent[i][0] = sct; pt->ent[i][1] = n;
+    }
+    /* size list (build_dc_afs.py), from the next sector on: 'USZ1', entry count, inflated bytes / 32 of each (0 = not known).
+     * An archive without it (tests): every size comes from the entry's header, after a wait */
+    {
+        const uint32_t at = (8 + (pt->nfiles + 1) * 8 + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE, n = (8 + pt->nfiles * 4 + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
+        uint32_t known = 0;
+        if (io_size(&pt->io) / ADXF_SCT_SIZE >= at + n && !io_read_sct(&pt->io, at, n, hdr) && !memcmp(hdr, "USZ1", 4) && rd32(hdr + 4) == pt->nfiles)
+            for (i = 0; i < pt->nfiles; i++) {
+                const uint32_t u = rd32(hdr + 8 + i * 4);
+                if (u >> 20) continue;
+                pt->ent[i][0] |= u << 20; pt->ent[i][1] |= u >> 12 << 24; known += u != 0;
+            }
+        printf("ADXF: %u of %u inflated sizes resident\n", (unsigned)known, (unsigned)pt->nfiles);
     }
     pt->stat = ADXF_STAT_READEND;
     return 0;
@@ -1328,7 +1364,7 @@ ADXF ADXF_Open(const char *fname, void *atr) {
     return f;
 }
 
-ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
+static ADXF open_afs(int32_t ptid, int32_t flid, int soft) {
     PART *pt;
     ADXF f;
     if (ptid < 0 || ptid >= ADXF_PART_MAX) return 0;
@@ -1340,8 +1376,8 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
         return 0;
     }
     if (!(f = alloc_handle())) { printf("ADXF: OpenAfs(%ld, %ld): no free handle\n", (long)ptid, (long)flid); return 0; }
-    f->io = &pt->io; f->own_io = 0; f->ptid = ptid; f->flid = flid;
-    f->base_sct = pt->base_sct[flid]; f->size_byte = pt->size_byte[flid];
+    f->io = &pt->io; f->own_io = 0; f->ptid = ptid; f->flid = flid; f->soft = soft;
+    f->base_sct = ENT_SCT(pt, flid); f->size_byte = ENT_BYTES(pt, flid); f->full = f->size_byte >= 16 ? ENT_FULL(pt, flid) : 0;
     adxf_stats.opens++;
     TRACE("ADXF T %u openafs %ld %p sct %u bytes %u\n", (unsigned)(now_us() / 1000), (long)flid, (void *)f,
           (unsigned)f->base_sct, (unsigned)f->size_byte);
@@ -1366,7 +1402,7 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
         if (ra) TRACE("ADXF T %u ra hit %p%s\n", (unsigned)(now_us() / 1000), (void *)f, ra == 1 ? " (in flight)" : "");
         if (ra == 2) { hdr_parse(f, 1); f->open_pend = 0; }
         else if (!ra) {
-            f->hreq.done = hdr_done; f->hreq.user = f;
+            f->hreq.done = hdr_done; f->hreq.user = f; f->hreq.opt = (uint8_t)f->soft;
             if (dc_disc_submit(&f->hreq, 1)) { f->open_pend = 0; f->open_err = 1; }
         }
 #else
@@ -1380,6 +1416,10 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
     }
     return f;
 }
+
+ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) { return open_afs(ptid, flid, 0); }
+/* Music: a header sector that cannot be read is no reason to stop; ADXF_DcReadTry reads it again. */
+ADXF ADXF_DcOpenAfsSoft(int32_t ptid, int32_t flid) { return open_afs(ptid, flid, 1); }
 
 int32_t ADXF_Stop(ADXF f) {
     if (!f) return -3;
@@ -1412,8 +1452,13 @@ void ADXF_Close(ADXF f) {
  * counter at gp-0x52F8): returning 0 until the header DMA (>= 1 vblank) had landed made it reopen forever.
  * NULL returns 0 like the original; a failed header read reports 0 once known. */
 int32_t ADXF_DcIsOpenDone(ADXF f) { return f && f->used && !f->open_err ? 1 : 0; }
-int32_t ADXF_GetFsizeSct(ADXF f)  { if (!f) return -1; wait_open(f); return (int32_t)((f->size_byte + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE); }
-int32_t ADXF_GetFsizeByte(ADXF f) { if (!f) return -1; wait_open(f); return (int32_t)f->size_byte; }
+static uint32_t fsize(ADXF f) {                         /* the listed size while the header is on its way: what the header will say */
+    if (f->open_pend && f->full) return f->full;
+    wait_open(f);
+    return f->size_byte;
+}
+int32_t ADXF_GetFsizeSct(ADXF f)  { return f ? (int32_t)((fsize(f) + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE) : -1; }
+int32_t ADXF_GetFsizeByte(ADXF f) { return f ? (int32_t)fsize(f) : -1; }
 int32_t ADXF_Tell(ADXF f)         { return f ? (int32_t)f->pos_sct : -1; }
 int32_t ADXF_GetNumReadSct(ADXF f){ return f ? (int32_t)f->nread_sct : -3; }
 
@@ -1454,8 +1499,8 @@ int32_t ADXF_ReadNw(ADXF f, int32_t nsct, void *buf) {
     int32_t avail;
     if (!f || !buf || nsct < 0 || nsct > 0xFFFFF) return -3;                  /* "'nsct' is negative" etc. */
     if (f->stat == ADXF_STAT_READING) return 0;
-    wait_open(f);
-    if (f->open_err) { f->stat = ADXF_STAT_ERROR; return -1; }
+    if (!f->full || f->no_ra) wait_open(f);            /* else the job waits, not the game: in the original an open asks the disc for nothing */
+    if (!f->open_pend && f->open_err) { f->stat = ADXF_STAT_ERROR; return -1; }
     avail = ADXF_GetFsizeSct(f) - (int32_t)f->pos_sct;
     if (nsct > avail) nsct = avail;
     f->nread_sct = 0;
@@ -1484,6 +1529,24 @@ int32_t ADXF_DcReadSync(ADXF f, int32_t nsct, void *buf) {
     r = ADXF_ReadNw(f, nsct, buf);
     if (r > 0) wait_job(f);
     return r > 0 && f->stat == ADXF_STAT_READEND ? r : (r > 0 ? -1 : r);
+}
+
+/* The same for music, one try, the k-th of this piece: < 0 = failed, the caller pauses and repeats or goes on without. */
+int32_t ADXF_DcReadTry(ADXF f, int32_t nsct, void *buf, int k) {
+    if (!f) return -3;
+    f->soft = 1 + k;
+#ifdef _arch_dreamcast
+    wait_open(f);
+    if (f->open_err && HDR(f)) {
+        dc_disc_req r;
+        memset(&r, 0, sizeof r);
+        r.lba = f->io->f.lba + f->base_sct; r.nsct = 1; r.buf = HDR(f); r.opt = (uint8_t)(DC_DISC_TRY + k);
+        if (dc_disc_submit(&r, 1) || dc_disc_wait(&r)) return -1;
+        f->open_err = 0;
+        hdr_parse(f, 1);
+    }
+#endif
+    return ADXF_DcReadSync(f, nsct, buf);
 }
 
 void ADXF_DcStatsPrint(const char *tag) {

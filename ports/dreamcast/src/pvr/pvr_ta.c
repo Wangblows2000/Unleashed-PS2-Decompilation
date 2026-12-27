@@ -8,6 +8,7 @@
 #include <arch/timer.h>
 #include <dc/pvr.h>
 #include "pvr_ta.h"
+#include "ta_fog.h"
 #include "../dma/dc_dma.h"
 #include "../platform/dc_hwwatch.h"
 #include <../hardware/pvr/pvr_internal.h>   /* KOS pvr_state: ta_sets (relative to its kernel/arch/dreamcast/include) */
@@ -82,6 +83,19 @@ extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* tes
  * colour as the scene's last list ended (ta_send_list); no scene is opened before the one before has started, so one word is enough. */
 uint32_t ta_fogcol = 0xFF000000u;
 static uint32_t fog_q = 0xFF000000u;
+/* The fog table (ta_fog.h), as the colours: made as a list ends, written as the render starts, none running: a changed line can touch neither the picture before nor half of
+ * this one.  Unchanged: only its scale and colour are written (pvr_init sets those) */
+float ta_fogl[2];
+static float fog_l[2];
+static uint16_t fog_t[128];
+static uint32_t fog_d;
+static uint8_t fog_new;
+static void fog_next(void) {
+    fog_q = ta_fogcol;
+    if (ta_fogl[1] == 0.0f || (ta_fogl[0] == fog_l[0] && ta_fogl[1] == fog_l[1])) return;
+    fog_l[0] = ta_fogl[0]; fog_l[1] = ta_fogl[1];
+    fog_d = ta_fog_make(fog_t, fog_l[0], fog_l[1]); fog_new = 1;
+}
 #define PAL_Q 32u                           /* palette units (16 colours) that wait for the next render */
 static uint32_t pal_q[PAL_Q][16], pal_n;
 static uint8_t pal_u[PAL_Q];
@@ -91,6 +105,9 @@ static void render_regs(void) {             /* interrupts off */
     memcpy(&u, &cv, 4);
     PVR_SET(PVR_OBJECT_CLIP, u);
     PVR_SET(PVR_FOG_VERTEX_COLOR, fog_q);
+    PVR_SET(PVR_FOG_TABLE_COLOR, fog_q);
+    if (fog_d) PVR_SET(PVR_FOG_DENSITY, fog_d);
+    if (fog_new) { for (uint32_t i = 0; i < 128; i++) PVR_SET(PVR_FOG_TABLE_BASE + 4 * i, fog_t[i]); fog_new = 0; }
     for (uint32_t i = 0; i < pal_n; i++) pal_put(pal_u[i], pal_q[i]);
     pal_n = 0;
 }
@@ -905,7 +922,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     } else if (!keep_open && ta_end_clip[l]) send_none(l, ta_end_clip[l]);
     if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
-    if (!keep_open) { fog_q = ta_fogcol; if (!__real_pvr_begin_queued_render) render_regs(); }   /* before the list's end: the last one starts the render */
+    if (!keep_open) { fog_next(); if (!__real_pvr_begin_queued_render) render_regs(); }   /* before the list's end: the last one starts the render */
     if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */
     else pvr_list_finish();                 /* blank header if empty + end-of-list */
     if (keep_open) ta_cur.submit_ns += DC_STAT_NS() - t0;   /* outside ta_open..ta_close timing */

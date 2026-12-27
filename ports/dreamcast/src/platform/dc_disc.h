@@ -28,6 +28,7 @@ long dc_disc_read_file_z(const dc_disc_file *f, void *dst, uint32_t cap);
  * small reads: file headers, audio streaming). */
 enum { DC_DISC_REQ_IDLE = 0, DC_DISC_REQ_QUEUED, DC_DISC_REQ_BUSY, DC_DISC_REQ_OK, DC_DISC_REQ_ERR };
 typedef struct dc_disc_req dc_disc_req;
+#define DC_DISC_TRY 2
 struct dc_disc_req {
     uint32_t lba, nsct;
     void *buf;
@@ -35,7 +36,8 @@ struct dc_disc_req {
     void *user;
     volatile int32_t state;
     dc_disc_req *next;
-    uint8_t opt;          /* 1: may fail (a read-ahead). 0: a read that stays bad stops the game on the hang screen */
+    uint8_t opt;          /* 0: a read that stays bad (about 30 s of tries) stops the game on the hang screen. 1: may fail (a read-ahead), two
+                           * tries at once. DC_DISC_TRY + k: may fail, one try, the caller's k-th: it pauses, others read meanwhile (music) */
 };
 int  dc_disc_submit(dc_disc_req *r, int front);   /* 0 queued, -1 no reader thread */
 int  dc_disc_wait(dc_disc_req *r);                /* blocks (not for IRQ context) until OK/ERR; 0 = OK */

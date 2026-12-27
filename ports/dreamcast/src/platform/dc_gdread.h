@@ -8,7 +8,7 @@
  *  - KOS waits without a limit for the end of a DMA, and its own time limit (INIT, 10 s) aborts by taking the G1
  *    semaphore it already holds: asleep for ever.
  * A command that does not end is aborted (BIOS reset if that fails too) and the G1 DMA switched off before anyone reuses the
- * buffer; dc_disc.c then starts the drive again and repeats the read. Every such case is counted (gd_st, hang report and
+ * buffer; gd_read_sure then starts the drive again and repeats the read. Every such case is counted (gd_st, hang report and
  * perf line). Called on the reader thread, and by dc_disc_init before there is one. */
 #ifndef GD_REG
 #define GD_REG(a) (*(volatile uint32_t *)(a))
@@ -70,6 +70,9 @@ static int gd_wait(uint32_t ms) {            /* 1 = the command ended */
         if (busy) thd_sleep(1); else sem_wait_timed(&gd_sem, 20);
     }
 }
+/* A DMA read that may have worked all the same: no answer (what KOS took for "good"), or "recovered error" (sense key 1: the drive got the
+ * data at last). The mark at the buffer's end decides (gd_read). */
+static int gd_maybe(int rc) { return rc == GD_LOST || (rc == GD_FAILED && gd_cs.err1 == 1); }
 /* After a failure, the bus held: nothing may land in the buffer later. The enable bit goes back once the DMA stands (as a normal end leaves
  * it): that the BIOS sets it for every read is not known. */
 static void gd_dma_off(void) {
@@ -112,7 +115,7 @@ static int gd_cmd(cd_cmd_code_t cmd, void *param, int dma, uint32_t ms) {
             gd_st.resets++;
         }
     }
-    if (rc) gd_dma_off();
+    if (rc && !(dma && gd_maybe(rc))) gd_dma_off();
     sem_signal(&_g1_ata_sem);
     return rc;
 }
@@ -124,7 +127,7 @@ static int gd_reinit(void) {
         rc = gd_cmd(CD_CMD_INIT, NULL, 0, 15000);
         if (rc != GD_FAILED || gd_cs.err1 != 6) break;
     }
-    return rc ? rc : cdrom_change_datatype(CDROM_READ_DEFAULT, -1, -1);
+    return rc && rc != GD_LOST ? rc : cdrom_change_datatype(CDROM_READ_DEFAULT, -1, -1);
 }
 /* n sectors at FAD fad, once. dma: buf 32-byte aligned, P1 or P2 (P2: the caller purges its own cached view). */
 static int gd_read(uint32_t fad, uint32_t n, void *buf, int dma) {
@@ -132,7 +135,7 @@ static int gd_read(uint32_t fad, uint32_t n, void *buf, int dma) {
     /* Far above any healthy read: a disc that stands must spin up first, and KOS allows the drive 10 s for its whole start (INIT). */
     const uint32_t bytes = n * 2048u, ms = 15000u + n * 10u;
     if (!dma) return gd_cmd(CD_CMD_PIOREAD, &p, 0, ms);
-    /* A mark in the last 32 bytes: still there after a "completed" read = the DMA did not fill the buffer. */
+    /* A mark in the last 32 bytes: still there after a "completed" read = the DMA did not fill the buffer. One that still runs is let run. */
     static uint32_t salt;
     volatile uint32_t *const end = (volatile uint32_t *)(((uintptr_t)buf | 0x20000000u) + bytes - 32u);
     const uint32_t m = (salt += 0x9E3779B9u) ^ fad;
@@ -141,16 +144,21 @@ static int gd_read(uint32_t fad, uint32_t n, void *buf, int dma) {
     (void)end[7];
     p.buffer = (void *)((uintptr_t)buf & 0x1FFFFFFFu);
     int rc = gd_cmd(CD_CMD_DMAREAD, &p, 1, ms);
-    if (!rc) {
+    if (!rc || gd_maybe(rc)) {
+        const int ans = rc;
         const uint64_t t0 = timer_us_gettime64();
         for (;;) {
             uint32_t i = 0;
             while (i < 8 && end[i] == m + i * 0x01000193u) i++;
-            if (i < 8) break;
-            if (timer_us_gettime64() - t0 > 2000) { rc = GD_SHORT; break; }
+            if (i < 8) { rc = GD_OK; break; }
+            const uint64_t dt = timer_us_gettime64() - t0;
+            if (dt > 2000 && (dt > 200000 || !(GD_REG(GD_DMA_ST) & 1u))) { if (!rc) rc = GD_SHORT; break; }
+            if (dt > 2000) thd_sleep(1);
         }
+        if (!rc && ans == GD_LOST) gd_st.lost++;     /* counted, not repeated */
+        else if (!rc && ans) gd_st.failed++;
     }
-    if (rc == GD_SHORT) { sem_wait(&_g1_ata_sem); gd_dma_off(); sem_signal(&_g1_ata_sem); }
+    if (rc == GD_SHORT || gd_maybe(rc)) { sem_wait(&_g1_ata_sem); gd_dma_off(); sem_signal(&_g1_ata_sem); }
     return rc;
 }
 static void gd_count(int rc, uint32_t lba) {
@@ -163,19 +171,27 @@ static void gd_count(int rc, uint32_t lba) {
     }
     gd_st.err1 = gd_cs.err1; gd_st.err2 = gd_cs.err2; gd_st.lba = lba;
 }
-#define GD_TRIES 8
-/* The read, repeated until it is good; the drive is started again after a change of disc, a command without an end, and from the third
- * failure on. 0, or the last failure. */
-static int gd_read_sure(uint32_t lba, uint32_t n, void *buf, int dma, void (*note)(int rc, int k, uint32_t lba, uint32_t n)) {
-    int rc = 0;
-    for (int k = 0; k < GD_TRIES; k++) {
-        if (!(rc = gd_read(lba + 150, n, buf, dma))) return 0;   /* FAD = LBA + 150 */
-        const int e = gd_cs.err1;
+/* The read, repeated until it is good: tries k .. end - 1, a pause after each that grows. GD_TRIES from 0: given up after about 30 s (a drive that
+ * starts up answers its errors at once). One try alone (end = k + 1): the caller pauses itself, others read meanwhile. The drive is started
+ * again after a change of disc, "not ready" and a command without an end, and from the third failure on (one try alone: at the third only).
+ * 0, or the last failure. */
+#define GD_TRIES 9
+#define GD_GIVE_UP 30000u                    /* ms; not before the fourth failure */
+static int gd_read_sure(uint32_t lba, uint32_t n, void *buf, int dma, void (*note)(int rc, int k, uint32_t lba, uint32_t n), int k, int end) {
+    static const uint16_t pause[GD_TRIES - 1] = { 0, 100, 300, 1000, 2000, 4000, 8000, 15000 };   /* ms, the drive's start included */
+    const int alone = end == k + 1;
+    const uint64_t t0 = timer_ms_gettime64();
+    for (;; k++) {
+        const int rc = gd_read(lba + 150, n, buf, dma);      /* FAD = LBA + 150 */
+        if (!rc) return 0;
+        const uint64_t t = timer_ms_gettime64();
+        const int e = gd_cs.err1, last = k + 1 >= end || (k >= 3 && t - t0 >= GD_GIVE_UP);
         gd_count(rc, lba);
         if (note) note(rc, k + 1, lba, n);
-        if (k + 1 == GD_TRIES) break;
-        if (rc <= GD_TIMEOUT || (rc == GD_FAILED && (e == 2 || e == 6)) || k >= 2) gd_reinit();
-        if (k >= 2) thd_sleep(100);
+        if (last && !alone) return rc;
+        if (rc <= GD_TIMEOUT || (rc == GD_FAILED && (e == 2 || e == 6)) || k == 2 || (k > 2 && !alone)) gd_reinit();
+        if (last) return rc;
+        const uint64_t dt = timer_ms_gettime64() - t;
+        if (dt < pause[k]) thd_sleep((unsigned)(pause[k] - dt));
     }
-    return rc;
 }
