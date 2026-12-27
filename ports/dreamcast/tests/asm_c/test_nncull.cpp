@@ -57,6 +57,7 @@ u32 func_005184C0(u32 d, u32 a, u32 b) {
     for (int k = 0; k < 16; k++) MF(d + 4 * k) = t[k];
     return d;
 }
+u32 func_000D9530(u32) { return 0; } u32 func_00518E40(u32, u32, u32, u32, u32, u32) { return 0; }   /* the rings' draws: test_rings.sh */
 extern u32 dc_nncull_chip, dc_nncull_dist;
 u32 func_0029E220(IA, FA), func_00108680(IA, FA);
 void __wrap_func_0029E220(u32, u32, u32); void __wrap_func_00108680(u32, u32, u32);
