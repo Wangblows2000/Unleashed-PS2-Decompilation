@@ -79,6 +79,7 @@ static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uin
 static uint32_t clip_of(uint32_t c, int i, int l) { return 0xC0000000u + c * 64 + (uint32_t)(i * 4 + l); }   /* line i of the strip that ends a clipped list */
 static void ta_none(uint32_t *e, int l, uint32_t c) { for (int i = 0; i < 32; i++) e[i] = clip_of(c, i / 8, l); }
 static struct { uint32_t s, n, end; } tl;   /* ta_pass.h: no lead here */
+static void fog_next(void) { }                    /* (the fog table of the scene: registers only) */
 #include "ta.inc"
 /* ---- the game: strips into three lists; a list goes when the pool is full ---- */
 static uint32_t val = 1, base[3];
