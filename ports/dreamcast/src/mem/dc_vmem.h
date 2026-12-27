@@ -93,7 +93,7 @@ void dc_vm_zram_report(void);                       /* one "zram:" stats line (c
 /* Raw tier (docs/MEMORY_FIT.md 19.20): 64 KiB VRAM slots that hold ANON pages the codec refuses, uncompressed (a restore
  * is a copy back). Called by the texture backend thread only (the owner of pvr_mem_*, which has no lock).
  * dc_vm_vraw_grow: once per flip, before dc_cold_l2_grow, with the free VRAM: takes slots for the refused pages the clock
- * found unused (at most 4 a call, leaving DC_VM_VRAW_KEEP free), gives back spare empty ones; returns the slots added.
+ * found unused (at most 4 a call, leaving DC_VM_VRAW_KEEP free; in play, while pages come back, from the code cache), gives back spare empty ones; returns the slots added.
  * dc_vm_vraw_release: texture pressure: frees slots (empty ones, then copies of resident pages, then pages moved back into
  * RAM frames the clock can give) until `bytes` were released; returns the bytes released. */
 #define DC_VM_VRAW_KEEP (320u << 10)

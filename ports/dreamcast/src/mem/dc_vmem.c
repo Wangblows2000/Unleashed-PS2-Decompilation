@@ -1999,7 +1999,7 @@ static void *anon_evict(void *a) {
 /* ---- raw tier slots: the texture backend thread (pvr_mem_* has no lock), see dc_vmem.h ---- */
 #define RT_CALM_MS 2000u                /* no new slots this long (dc_vm_quiet) after texture pressure took some back */
 static uint32_t rt_rel_ms, rt_rel_u;
-static unsigned rt_demand(void) {                       /* resident refused pages the clock found unused, no file record
+static unsigned rt_demand(unsigned *now) {               /* *now: those alone; resident refused pages the clock found unused, no file record
                                                          * (stage play: or stored to since the file read, + RT_SPARE ahead) */
     int play = play_raw();
     unsigned n = play ? RT_SPARE : 0;
@@ -2010,6 +2010,7 @@ static unsigned rt_demand(void) {                       /* resident refused page
         n += reg[fown[i] >> 16].rti != NULL;
     }
     irq_restore(o);
+    *now = n - (play ? RT_SPARE : 0);
     /* play: enough ahead for the clock (called once per flip), not one per waiting page: 22 slots stood for 8 pages, and
      * texture pressure took the VRAM back from the code cache (0x3C: 21 -> 9..13 victim slots) */
     return play && n > RT_STEP ? RT_STEP : n;
@@ -2029,10 +2030,24 @@ static void *rt_take(unsigned s) {                      /* slot s (empty) leaves
     rta[s] = 0; rtbad[s] = 0; nrt--; rts.freed++;
     return p;
 }
+static int rt_add(void *p) {                            /* a block of VRAM becomes an empty slot */
+    int o = irq_disable();
+    unsigned q = 0;
+    while (q < RT_MAX && rta[q]) q++;
+    if (q < RT_MAX) { rta[q] = (uint32_t)(uintptr_t)p; rto[q] = NOWN; nrt++; }
+    irq_restore(o);
+    if (q == RT_MAX) pvr_mem_free(p);                    /* a fault's rt_last took the last index in between */
+    return q < RT_MAX;
+}
+extern uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) __attribute__((weak));   /* src/mem/dc_cold.c: a code slot that costs little */
 unsigned dc_vm_vraw_grow(uint32_t vram_free) {
+    static uint32_t rs0;                                 /* pages that came back (restored, read again) until the last call */
+    const uint32_t rs = zs.restored + fs.rereads;
+    const int cycle = rs != rs0;
+    rs0 = rs;
     use_update();
     if (!fown || !zn || (rt_rel_ms && !dc_vm_quiet(rt_rel_ms, rt_rel_u, RT_CALM_MS))) return 0;
-    unsigned want = rt_demand(), empty = 0, n = 0;
+    unsigned now, want = rt_demand(&now), empty = 0, n = 0;
     for (unsigned q = 0; q < RT_MAX; q++) empty += rta[q] && rto[q] == NOWN;
     if (rtb.on) {                                        /* backoff after a failed malloc */
         if (vram_free < rtb.low) rtb.low = vram_free;
@@ -2041,14 +2056,18 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     while (!rtb.on && want > empty + n && n < RT_STEP && nrt < RT_MAX && vram_free >= DC_VM_VRAW_KEEP + RT_BLK) {
         void *p = DC_PVRMEM_TOP(DC_VM_FRAME);           /* 32-byte aligned; top of VRAM with the other tenants */
         if (!p) { rtb.on = 1; rtb.low = vram_free; rtb.calls = 0; rts.gfail++; break; }
-        int o = irq_disable();
-        unsigned q = 0;
-        while (q < RT_MAX && rta[q]) q++;
-        if (q < RT_MAX) { rta[q] = (uint32_t)(uintptr_t)p; rto[q] = NOWN; nrt++; }
-        irq_restore(o);
-        if (q == RT_MAX) { pvr_mem_free(p); break; }    /* a fault's rt_last took the last index since the test above */
+        if (!rt_add(p)) break;
         vram_free -= RT_BLK; n++; rts.grown++;
     }
+    /* The code cache fills the VRAM down to less than DC_VM_VRAW_KEEP + a slot, so in play the tier never got one: 20-27 of the 183 frames held
+     * refused pages untouched for seconds, no way out, and the pages in use went round in the rest (night 0x4E, first 9 s of play: 50 stores + 40
+     * restores per 2 s).  While pages come back, a code slot that costs little (an empty one, a spare copy, a page idle for long) goes to one of them */
+    if (cycle && play_raw() && dc_cold_l2_give)
+        while (now > empty + n && n < RT_STEP && nrt < RT_MAX) {
+            void *p = (void *)(uintptr_t)dc_cold_l2_give(0, ~0u);
+            if (!p || !rt_add(p)) break;
+            n++; rts.taken++;
+        }
     if (!n && empty > want + RT_SPARE) {                /* spare empty slots: one back to VRAM (the L2 victims, textures) */
         int o = irq_disable();
         unsigned s = rt_victim(0);

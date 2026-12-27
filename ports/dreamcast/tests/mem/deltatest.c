@@ -76,6 +76,8 @@ void *dc_pvrmem_alloc_top(uint32_t n) { if (c_top) c_top(); return pvr_mem_mallo
 static void top_last(void) { for (unsigned q = 0; q < RT_MAX; q++) if (!rta[q]) { rta[q] = 0xA5000000u; rto[q] = 0; nrt++; } }   /* rt_last ends the free indices */
 static void *ad_thread(void *a) { (void)a; ad_pass(); return NULL; }
 uint32_t dc_cold_l2_yield(void) { return c_slots ? (c_slots--, (uint32_t)(uintptr_t)pvr_mem_malloc(PGB)) : 0; }
+static int c_give;
+uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) { (void)lo; (void)hi; return c_give ? (c_give--, (uint32_t)(uintptr_t)pvr_mem_malloc(PGB)) : 0; }
 static uint32_t rnd = 12345;
 static uint32_t xr(void) { rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5; return rnd; }
 int dc_zvram_write(void *vdst, const void *src, uint32_t n) { memcpy(vdst, src, n); return 1; }   /* lent "VRAM": plain RAM here */
@@ -972,9 +974,21 @@ int main(int argc, char **argv) {
             if (!st[k]) fref[i] = FR_NZ;
         }
         tlb_flush_dyn();
-        unsigned dm = rt_demand();
+        unsigned nw, dm = rt_demand(&nw);
         irq_restore(o);
         CHECK("raw_refused", okr && !st[0] && !st[1] && !st[2] && dm >= NR && !nrt, "rid %d store rc %d %d %d demand %u slots %u", rid, st[0], st[1], st[2], dm, nrt);
+        {   /* stage play, no free VRAM: a slot of the code cache, only while pages come back, and no more than there are pages for */
+            c_play = 1; c_give = 8;
+            dc_vm_vraw_grow(0);
+            const unsigned g0 = dc_vm_vraw_grow(0), n0 = nrt;
+            zs.restored++;
+            const unsigned g1 = dc_vm_vraw_grow(0), n1 = nrt;
+            zs.restored++;
+            const unsigned g2 = dc_vm_vraw_grow(0);
+            CHECK("raw_code_slot", !g0 && !n0 && g1 >= NR && n1 == g1 && g1 <= RT_STEP && !g2 && c_give == 8 - (int)g1, "slots %u, then %u, then %u; left %d", g0, g1, g2, c_give);
+            c_play = 0; c_give = 0;
+            dc_vm_vraw_release(0xFFFFFFFFu); rt_rel_ms = 0;
+        }
         unsigned add = dc_vm_vraw_grow((uint32_t)pvr_mem_available());
         CHECK("raw_grow", add >= NR && nrt == add && rta[0] && !(rta[0] & 31u), "added %u slots %u at %08lx (VRAM free %lu KiB)", add, nrt,
               (unsigned long)rta[0], (unsigned long)(pvr_mem_available() >> 10));
