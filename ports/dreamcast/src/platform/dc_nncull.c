@@ -163,9 +163,12 @@ NC_INLINE int nc_past(nc_v3 p, float r) {
  * tested in the last picture (in the view or not; a wheel's cabins, a rope's links), at the distance of the nearest one, so it is drawn whole or not at all.
  * An owner without a last picture is drawn. Back in at 1 / NC_IN of the distance it left at, so that nothing flickers; rings have no
  * identity from one picture to the next (their matrices are listed anew, those in view only): one limit, no hold. Characters, bosses,
- * the HUD's models, every other class and every other mode: untouched. */
+ * the HUD's models, every other class and every other mode: untouched.
+ * The parts of one that is drawn: a rigid mesh set under NC_PART_PX in radius (dc_meshcull.c mc_tiny, dc_nncull_part), from NC_SEEN on, by its own sphere.  Late in 0x06
+ * three robots of 10 pixels are 60 of the picture's 202 meshes, 45 of them a pixel wide, each at the price of a wall. */
 #define NC_OBJ_PX  3.0f
 #define NC_RING_PX 1.5f
+#define NC_PART_PX 0.75f
 #define NC_IN      1.2f
 #define NC_SEEN    116.0f
 #define NC_GMODE   0x0087099Cu
@@ -218,6 +221,11 @@ static int nc_small(nc_v3 p, float r) {
     } else e->out = 0;
     e->own = dc_nncull_own; e->pic = dc_nncull_pic; e->p = p; e->r = r; e->d2 = d2;
     return (int)e->out;
+}
+/* for the owner whose draw runs: a mesh set of radius r is left out from the distance r x this on; 0: none of its */
+float dc_nncull_part(void) {
+    if (dc_nncull_chip || NC_W(NC_MODE) == 1 || !nc_small_class(dc_nncull_own)) return 0.0f;
+    return NC_F(NC_PROJ11) * (240.0f / NC_PART_PX);
 }
 /* c: the centre, at a0 or its resident copy */
 static uint32_t nc_test(uint32_t a0, const float *c, uint32_t a1, float r) {
