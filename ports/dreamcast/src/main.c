@@ -95,6 +95,9 @@ int main(int argc, char **argv) {
 #endif
     if (dc_psmem_init("PSDATA.BIN") == 0) {
         dc_cold_init("COLD.BIN", DC_COLD_FRAMES);   /* .cold code pager (no-op without COLD=1); before the first call into game code */
+#ifdef DC_FPU_DETECT
+        { extern void dc_fpu_ee_syms(void); dc_fpu_ee_syms(); }
+#endif
 #ifndef DC_RELEASE
         /* GetFileIdByPath table at 0x00811DA0: {char* path; int id}; pointers are original PS2 addresses. */
         const uint32_t *t = (const uint32_t *)0x00811DA0u;
