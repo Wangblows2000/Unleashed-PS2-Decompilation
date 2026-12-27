@@ -1848,6 +1848,9 @@ once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run
     D_0089C890), no repeat pass, no primitive list, vertex flags exactly 0x11 / 0x31, render state D_0089C934 |
     D_0089C938 == 0 and no 0x2000 (D_0089C900 && D_0089C940): key 0x820 / 0x860, no environment matrix upload; in
     0x52C2E0 also D_0089C924 & 0xFE == 0 (0x52CD10's other programs / 0x529FC0). Anything else: the original result.
+  - Since hw-skcull (2026-12-27) also with render state 1 and 3 (a second layer over the same positions) and, with one bone, 0x10 (environment
+    map). There the loop would still do D_0089C934 |= D_0089C938 and upload the environment matrix (0x536A60, slot 3 or 2) before the leaf: the wrap
+    does both, so the result is the original's without the leaf for these states too. th-meshcull compares it: 1,889 / 1,853 / 960 sets culled.
   - Test `dc_meshcull_skin_test`: the rigid sphere test per bone palette[mtxpal[i]], i < nmtx, as a plane mask; cull
     when one plane has the sphere outside under EVERY bone. Radius x Gershgorin stretch bound per bone (>= the largest
     axis scale) x 1.02 + 1e-4 L1. Kept: nmtx outside 1..28, palette index >= obj + 0x34, any non-finite value.

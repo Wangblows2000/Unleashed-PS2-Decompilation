@@ -323,8 +323,9 @@ uint32_t __wrap_func_00533220(uint32_t st) {
  *   - vertex list without primitive list, flags exactly 0x11 (2-bone) or 0x31 (1-bone): the lit programs 51e3322a /
  *     3c86d23c (docs/VU1.md), whose position is MVP x blend(bone x pos) with MVP = the projection D_0089C6E0 (uploaded
  *     by the loop: 0x536A60 slot 1). 0x12 / 0x32 (15 sets on the disc, other programs) are not culled;
- *   - render state D_0089C934 | D_0089C938 == 0 and no 0x2000 (so key = 0x820 / 0x860, no environment upload, and
- *     the |= above changes nothing); in 0x52C2E0 also D_0089C924 & 0xFE == 0 (0x52CD10's other programs and its
+ *   - render state D_0089C934 | D_0089C938 0, 1, 3 (a second layer over the same positions: 82b9cf29 / dc3bcfb6, 404d6534 /
+ *     4428160b) or, with one bone, 0x10 (environment map: b434991b), and no 0x2000; for 1, 3 and 0x10 the wrap does the |=
+ *     and the environment upload of the loop too, so only the leaf is left out; in 0x52C2E0 also D_0089C924 & 0xFE == 0 (0x52CD10's other programs and its
  *     0x529FC0 draw);
  *   - dc_meshcull_skin_test: one plane with the sphere outside under every bone of the vertex list. */
 #define D_VENT   0x0089C890u   /* loop state: vertex-list entry of the mesh set */
@@ -332,6 +333,7 @@ uint32_t __wrap_func_00533220(uint32_t st) {
 #define D_MSTATE 0x0089C938u   /* the material's render state bits */
 #define D_LIGHT  0x0089C698u   /* light matrix reload pending */
 #define D_LIGHTM 0x00768BF0u
+#define D_ENVM   0x00873C90u   /* the environment matrix (gp - 0x42E0) */
 struct dc_meshcull_skin_stats { uint32_t seen, tested, cull_near, cull_far, cull_side, state, fmt, nocam, nomatch, repeat; } dc_meshcull_skin;
 static int mc_skin_decide(void) {
     struct dc_meshcull_skin_stats *k = &dc_meshcull_skin;
@@ -350,7 +352,9 @@ static int mc_skin_decide(void) {
     if (!mc_ptr(p)) { k->nomatch++; return 0; }
     const uint32_t fl = MC_W(p);
     if (fl != 0x11u && fl != 0x31u) { k->fmt++; return 0; }
-    if ((MC_W(D_RSTATE) | MC_W(D_MSTATE)) || (MC_W(0x0089C900u) && MC_W(0x0089C940u))) { k->state++; return 0; }
+    const uint32_t rs = MC_W(D_RSTATE) | MC_W(D_MSTATE);
+    if (rs && rs != 1u && rs != 3u && !(rs == 0x10u && fl == 0x31u)) { k->state++; return 0; }
+    if (MC_W(0x0089C900u) && MC_W(0x0089C940u)) { k->state++; return 0; }
     if (mc_kind == 5 && (MC_W(0x0089C924u) & 0xFEu)) { k->state++; return 0; }
     const uint32_t mp = MC_W(p + 0x10);
     if (!mc_ptr(mp)) { k->nomatch++; return 0; }
@@ -364,11 +368,19 @@ static int mc_skin_decide(void) {
 }
 uint32_t __real_func_00522D50(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_00522D90(MC_ARGS) __attribute__((weak));
-uint32_t func_00523300(uint32_t), func_0052BAA0(uint32_t);
+uint32_t func_00523300(uint32_t), func_0052BAA0(uint32_t), func_00536A60(uint32_t, uint32_t);
+/* what both loops do after the light reload and before the leaf, for the states mc_skin_decide lets through */
+static void mc_skin_env(void) {
+    const uint32_t m = MC_W(D_MSTATE) & 0x1Fu;
+    MC_W(D_RSTATE) |= MC_W(D_MSTATE);
+    if (m == 3u) func_00536A60(3, MC_W(D_ENVM));
+    else if (m == 0x10u) func_00536A60(2, MC_W(D_ENVM));
+}
 uint32_t __wrap_func_00522D50(MC_ARGS) {
     const uint32_t v = __real_func_00522D50(MC_PASS);
     if (v && mc_kind == 4 && mc_skin_decide()) {
         if (MC_W(D_LIGHT)) func_00523300(D_LIGHTM);
+        mc_skin_env();
         return 0;
     }
     return v;
@@ -377,6 +389,7 @@ uint32_t __wrap_func_00522D90(MC_ARGS) {
     const uint32_t v = __real_func_00522D90(MC_PASS);
     if (v && mc_kind == 5 && mc_skin_decide()) {
         if (MC_W(D_LIGHT)) func_0052BAA0(D_LIGHTM);
+        mc_skin_env();
         return 0;
     }
     return v;
