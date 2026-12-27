@@ -182,6 +182,8 @@ extern int dc_ps2k_hang_hdr(char *b, int n) __attribute__((weak));
 extern int dc_ps2k_cur_thread(void) __attribute__((weak));
 extern int dc_dma_diag(char *b, int n) __attribute__((weak));
 extern int dc_disc_diag(char *b, int n) __attribute__((weak));
+extern int dc_disc_diag2(char *b, int n) __attribute__((weak));
+extern int dc_disc_slow(void) __attribute__((weak));      /* the drive works on one read for more than 2 s */
 extern int dc_pvr_diag(char *b, int n) __attribute__((weak));
 extern int dc_pvr_diag2(char *b, int n) __attribute__((weak));
 extern volatile uint32_t dc_cri_seen[2] __attribute__((weak));   /* dc_critick.c: game vblank ticks (stands still: no handler runs), main waits for one (1) */
@@ -291,7 +293,7 @@ static int build(const char *const *pre, int npre, uint32_t beat) {
     }
     { char d[64] = "", c[64] = ""; if (dc_dma_diag) dc_dma_diag(d, sizeof d); if (dc_disc_diag) dc_disc_diag(c, sizeof c);
       if (&dc_cri_seen) line("%s vs%lu w%lx", d, (unsigned long)dc_cri_seen[0], (unsigned long)dc_cri_seen[1]); else line("%s", d);
-      line("%s", c); }
+      line("%s", c); if (dc_disc_diag2) { dc_disc_diag2(c, sizeof c); line("%s", c); } }
     { char p[64] = "pvr -"; if (dc_pvr_diag) dc_pvr_diag(p, sizeof p); line("%s", p); if (dc_pvr_diag2) { dc_pvr_diag2(p, sizeof p); line("%s", p); } }
     line("perf %s", dc_hud_text && dc_hud_text()[0] ? dc_hud_text() : "-");
     /* threads: main, the EE token holder, every other thread not parked on its EE gate; gate-parked ones on one line */
@@ -486,7 +488,7 @@ int dc_hw_limit(void) { return dc_hw_beat && dc_cold_playing && dc_cold_playing(
 static void *watch(void *arg) {
     (void)arg;
     uint32_t last = 0;
-    int still = 0;
+    int still = 0, held = 0;
     for (;;) {
         thd_sleep(1000);
 #ifdef DC_BENCH
@@ -505,8 +507,11 @@ static void *watch(void *arg) {
             /* A load of more than 60 s without a frame paints the report too. Frames are back and one of them replaced the
              * report on screen: the perf line resumes (it stayed off for the rest of the run before). */
             if (dc_hw_reported && FB_SOF1 != rep_sof) dc_hw_reported = 0;
-            last = b; still = 0; continue;
+            last = b; still = held = 0; continue;
         }
+        /* A slow or repeated read is not a hang: it ends by itself, in the read or on the FATAL screen. Up to a minute of it does not count;
+         * then the report comes (its "gd" line tells the repeats) and the read goes on under it. */
+        if (dc_disc_slow && dc_disc_slow() && held < 60) { held++; continue; }
         int trig = dc_hw_limit();
         if (++still >= trig && (still - trig) % 10 == 0) paint(NULL, 0, b);
     }

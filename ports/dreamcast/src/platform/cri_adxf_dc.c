@@ -1150,6 +1150,7 @@ static void ra_done(dc_disc_req *r) {  /* reader thread */
     TRACE("ADXF T %u ra done lba %u x%u %s%s\n", (unsigned)(now_us() / 1000), (unsigned)r->lba,
           (unsigned)r->nsct, ok ? "ok" : "ERR", f ? " (claimed)" : "");
     if (!f) return;
+    if (!ok) ok = !dc_disc_read_lba(r->lba, r->nsct, r->buf);   /* it is the open's own read now: again, no longer optional */
     hdr_parse(f, ok);                  /* f owns g_pf: nothing else touches it or g_ra_req until f releases */
     mutex_lock(&g_am);
     f->open_pend = 0;
@@ -1194,7 +1195,7 @@ static void ra_kick(int32_t ptid, int32_t after) {      /* game thread or worker
     adxf_stats.ra_issued++;
     TRACE("ADXF T %u ra issue %ld lba %u x%u\n", (unsigned)(now_us() / 1000), (long)id, (unsigned)lba, (unsigned)n);
     memset(&g_ra_req, 0, sizeof g_ra_req);
-    g_ra_req.lba = lba; g_ra_req.nsct = n; g_ra_req.buf = g_pf; g_ra_req.done = ra_done;
+    g_ra_req.lba = lba; g_ra_req.nsct = n; g_ra_req.buf = g_pf; g_ra_req.done = ra_done; g_ra_req.opt = 1;
     if (dc_disc_submit(&g_ra_req, 0)) { g_ra_req.state = DC_DISC_REQ_ERR; ra_done(&g_ra_req); }
 }
 /* Worker, no job for ADXF_IDLE_MS: the ring (no DMA left after slot_drain) and g_pf (no owner, no read-ahead in flight;
