@@ -56,7 +56,7 @@ static void fk_build(void); static void fk_z(void);
         + (['static __attribute__((noinline)) uint32_t ord_bits(', 'static __attribute__((noinline)) void state_first('] if HOT else ['static inline __attribute__((always_inline)) uint32_t ord_bits(']) + ['static __attribute__((noinline)) void state_key(']
         + (['static __attribute__((noinline)) int look_ok('] if HOT else []) + ['static __attribute__((noinline)) void state_full(', 'static void build_state(void) {']))
     o += fn(s, 'static void fk_z(void) {') + fn(s, 'static __attribute__((noinline)) void fk_alut(') + fn(s, 'static void fk_build(void) {')
-    o += fn(s, 'static __attribute__((noinline)) void gs_prim(') + fn(s, 'void gs_pvr_vu_cull(') + fn(s, 'static int late_ok(') + fn(s, 'static void late_tr(') + fn(s, 'static void late_end(')
+    o += fn(s, 'static __attribute__((noinline)) void gs_prim(') + fn(s, 'void gs_pvr_vu_cull(') + fn(s, 'static int late_ok(') + fn(s, 'static void late_tr(') + (fn(s, 'static __attribute__((noinline)) void late_off(') if 'void late_off(' in s else '') + fn(s, 'static void late_end(')
     return o
 TV = '''static view_t *tex_view(const uint64_t t0) {    /* the look-ups of the version before tex_view */
     const unsigned tbp0 = t0 & 0x3FFF, psm = (t0 >> 20) & 0x3F, tw = (t0 >> 26) & 15, th = (t0 >> 30) & 15, cbp = (t0 >> 37) & 0x3FFF, cpsm = (t0 >> 51) & 15, csa = (t0 >> 56) & 31;
@@ -87,10 +87,11 @@ def main():
         print('state_eq: %d builds, %s: %s' % (sum(x.count('\n') for x in a), e, 'FAIL ' + str([x for x in df if x][:2]) if bad else 'PASS'))
         if bad: print(e); return 1
         M = [('k = kb | (((', 'k = (kb & ~4u) | ((('), ('cont) << 18;', 'cont) * 0;'), ('(e->te ^ t2)', '0'), ('(e->al ^ a0)', '0'), ('a1 = ah;', 'a1 = 0;'), ('((uint32_t)g->clamp & 15) | ', ''),
-             ('((uint32_t)gs.c[1].alpha & 0x30) << 12', '0'), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('((uint32_t)(zb >> 32) & 1) << 20', '0'), ('geo.ok = 0; gs_pvr_hot.kl = NULL;', 'geo.ok = 0;'), ('cur.late_l = cur.list; gs_pvr_hot.kl = NULL;', 'cur.late_l = cur.list;'), ('    h[1] = e->h1;\n', ''),
+             ('((uint32_t)gs.c[1].alpha & 0x30) << 12', '0'), ('(uint32_t)(tr_before(T) != 0) << 5', '0'), ('((uint32_t)(zb >> 32) & 1) << 20', '0'), ('geo.ok = 0; gs_pvr_hot.kl = NULL;', 'geo.ok = 0;'), ('    h[1] = e->h1;\n', ''),
              ('(0xF | 0x1Cu << 11)', '0xF'), ('(0xF | 0x1Cu << 11)', '(0x1Cu << 11)'), ('(k ^ ord_bits()) & 0x70)', '0)'), (' | (geo.chg != 0)', ''), ('geo.chg |= ch', 'geo.chg = ch'), (' | (c ^ geo.c)', ''),
              ('& 0x21) != (1u', '& 0x20) != (0u'), (' | ((te & 15) == 1)', ''), (' | ((te & 0x70000) == 0x10000)', ''), (' | (cur.gk >> 19 & 1)', ''), ('if (ch & D_LOOK) { state_key(V, kb); return; }', ''), ('if (__builtin_expect(!was, 0)) state_first();', ''),
-             ('if (__builtin_expect(e->l >> 8 & 1, 0)) fk_alut();', ''), (' | gs_pvr_hot.odd', ''), ('(uint32_t)cur.stq << cur.ztest', '(uint32_t)cur.stq')]
+             ('if (__builtin_expect(e->l >> 8 & 1, 0)) fk_alut();', ''), (' | gs_pvr_hot.odd', ''), ('(uint32_t)cur.stq << cur.ztest', '(uint32_t)cur.stq'),
+             ('    if (__builtin_expect(cur.late, 0)) late_off();\n', '')]
         if len(sys.argv) < 4: M = []                      # controls: a third argument
         for i, (x, y) in enumerate(M):
             if new.count(x) != 1: raise SystemExit('state_eq: control anchor: ' + x)
