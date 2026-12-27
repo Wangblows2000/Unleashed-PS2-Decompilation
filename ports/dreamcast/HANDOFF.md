@@ -38,9 +38,8 @@ DECK_NOSYNC=1 tools/deck/deck.sh build NAMEgame MOVIES=1 NOSTATS=1 gdi    # game
 - Flycast milliseconds are for regression checks only. Cache model: factor x 1.22 +-0.03 to console ms (`NOSTATS=1` traces).
 
 ## Open
-- Console results for tonight's discs (the disc README lists what to photograph): bench table with its `PASS2` row, perf
+- Console results for tonight's discs (the disc README lists what to photograph): bench table with its `holly errors` row, perf
   line in tutorial / Dragon Road / Eggmanland, night radar, VMU save and load, any HANG or FATAL screen.
-- No night stage and no `PASS2` row has been photographed yet.
 - Repack of thin code pages (planned tool `tests/mem/coldfit.py`, not on hw-c19 yet; needs block logs of all stages).
 - hw-sys3 (IRQ dispatcher, PVR DMA start): reviewed by reading, first on the c20 disc; a hang there shows only on a console.
 - Where the next ms are: last section of docs/HW_33MS_PLAN.md (budget per stage, ranked list).

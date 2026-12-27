@@ -125,7 +125,7 @@ $(B)/obj/two_t.o: $(ROOT)/tests/pvr/pvrtest_two.c $(ROOT)/tests/pvr/Makefile
 	kos-cc $(CFLAGS) -MMD -c $< -o $@
 $(B)/pvrtest_two.elf: $(B)/obj/two_t.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
 	kos-cc -o $@ $^ -lm
-# ---- the bench disc's check of scenes with several passes (src/pvr/ta_passtest.h; run line in pvrtest_pass.c); pvrtest_pass_bad must report tiles
+# ---- the check of scenes with several passes (src/pvr/ta_passtest.h; run line in pvrtest_pass.c); pvrtest_pass_bad must report tiles
 $(B)/obj/pass_t.o $(B)/obj/pass_bad_t.o: $(ROOT)/tests/pvr/pvrtest_pass.c $(PVRSRC)/ta_passtest.h $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) $(if $(findstring bad,$@),-DBREAK) -MMD -c $< -o $@

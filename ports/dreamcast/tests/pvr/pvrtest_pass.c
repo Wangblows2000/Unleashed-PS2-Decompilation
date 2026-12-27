@@ -1,4 +1,4 @@
-/* The bench disc's check of scenes with several passes (src/pvr/ta_passtest.h), run by itself: what it must say when all is right.
+/* The check of scenes with several passes (src/pvr/ta_passtest.h), run by itself: what it must say when all is right.
  * -DBREAK=1: the last pass is left out of the tile matrix; it must say so (Flycast ignores the depth bits, so those cannot be broken here).
  * XOPT: the emulator keeps render targets out of VRAM otherwise, and all tiles are wrong.
  *   XOPT='--opt reicast_enable_rttb=enabled' OUT=build-pvr/run_pass WALL=200 TMO=300 tools/run_flycast.sh build-pvr/pvrtest_pass.elf 600 'PASSTEST: done' */

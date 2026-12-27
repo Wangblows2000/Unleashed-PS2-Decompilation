@@ -110,12 +110,10 @@ First line under the header, `fpu/10 mul6 A div B +mul6 C sqrt D +mul6 E`: CPU c
 FSQRT, both. C about B and E about D: other FPU instructions run beside FDIV / FSQRT, as the manual says (they hold stage F3 only). C about
 B + 60: they wait for it. Emulators count neither; only a console's line means anything.
 
-Last row, `PASS2 ok` or `PASS2 2:AC .. BAD` (src/pvr/ta_passtest.h, drawn once after the last stage, 100 small scenes read back by the CPU): does this
-console draw a scene of 1, 2, 3, 4 passes as one? Number of passes : wrong tiles. A depth is not kept from pass to pass (region array bit 30), B opaque of the last
-pass over the first, C translucent of the last pass over the first (bit 28), D first pass lost (TA_LIST_CONT), E last pass not drawn, F / G punch-through before /
-behind the first pass's layer, H overflow pointer blocks, ? scene refused, ! pass refused. Only `1:` wrong: the test itself. No row and a HANG report under
-`PASS2 running`: the chip hung in it. `PASS2 no answer: no picture written to VRAM`: not even one pass was; says nothing about passes (Flycast without
-`reicast_enable_rttb`; bench_wait.pad switches it on. `2:0`: only the scenes of two passes wrote nothing. Flycast ignores bits 28 and 30, so A, C, F, G are proven on a console only.
+Row under the table, `holly errors: 8 CHNd EGBd c SEAn` or `holly errors: none`: Holly's error interrupts (SB_ISTERR, hex) of each stage with its load, a
+value stands for all names up to the next value. 4 vertices past TA_ISP_LIMIT, 8 object pointers past TA_OL_LIMIT; `boot` before the first stage; ` +` more
+stages than fit in two rows (serial has them all, `BENCH: holly <stage> <bits>`). In a bench disc the `S` of a HANG report is that of the stage it hung in. The
+test of scenes with several passes (src/pvr/ta_passtest.h) is no longer on the disc, only in tests/pvr: a console hung in it.
 
 Very last line, `DONE 1400s c cap ! left ? lost gd 1234, 812/75s`: the sweep's length, the marks in short, and the GD drive since boot: its longest read
 that was good at the first try (ms), then the first good read after its longest pause (ms / seconds of the pause; a drive that had stopped spinning
