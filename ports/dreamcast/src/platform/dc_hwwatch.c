@@ -491,7 +491,12 @@ static void *watch(void *arg) {
         thd_sleep(1000);
 #ifdef DC_BENCH
         if (dc_bench_final == 1) bench_table();
-        if (dc_bench_final) { if (bench_rep) bench_hung(); still = 0; continue; }   /* the pass test draws no frames: no report for that */
+        if (dc_bench_final) {                   /* the pass test draws no frames: 45 s at most when all is well. A hang outside a render wait, or after 20 timeouts in the stages, is reported here */
+            static int pt; if (!pt) { pt = 1; still = 0; }
+            if (!bench_rep && ++still >= 60) paint(NULL, 0, dc_hw_beat);
+            if (bench_rep) bench_hung();
+            continue;
+        }
 #endif
         if (dc_hw_report_test) { uint32_t k = dc_hw_report_test; dc_hw_report_test = 0; if (k == 1) report_test(); else fatal_test(k); }
         uint32_t b = dc_hw_beat;
