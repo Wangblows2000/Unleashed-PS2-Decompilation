@@ -35,7 +35,8 @@ static void fforget(region_t *r, uint32_t pg) { if (fdropped(r, pg)) lost++; r->
 static uint32_t anon_back(region_t *r, uint32_t off, int purge) { (void)purge; const uint32_t p = off >> 16; if (r->apt[p]) return r->apt[p]; fforget(r, p); zeros++; return r->apt[p] = 0x0C100000u + (p << 16); }
 static void dc_vm_flush(void) { }
 static int pg_has(const region_t *r, uint32_t p, uint32_t va) { (void)r; (void)p; (void)va; return 0; }
-static uint8_t *pool; enum { PT_PART = 0x8000, DC_VM_PART = 4096 };
+static uint8_t *pool; enum { NONE = 0xFFFF, PT_PART = 0x8000, DC_VM_PART = 4096 };
+static uint8_t *mx_at(uint32_t va, uint32_t *m) { (void)va; (void)m; return NULL; }
 #include "twice_vm.inc"
 static void set(void) { for (int i = 0; i < NP; i++) { apt[i] = 0x0C100000u + ((uint32_t)i << 16); fsa[i] = 1; pst[i] = PST_CLEAN; } zeros = rereads = lost = 0; hook = 1; }
 int main(void) {
