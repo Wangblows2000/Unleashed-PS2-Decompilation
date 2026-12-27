@@ -52,6 +52,7 @@ static uint32_t g_next_lba = 0xFFFFFFFFu;     /* drive head model for the benchm
 
 /* src/dma/dc_dma.h (DMA workstream); weak so builds without dc_dma.c keep linking (bounce path) */
 extern uint32_t dc_dma_phys(const void *p, size_t *contig) __attribute__((weak));
+extern void dc_vm_hold(uint32_t pa, uint32_t n, int on) __attribute__((weak));   /* src/mem/dc_vmem.c */
 extern void dc_dma_purge(const void *p, size_t n) __attribute__((weak));
 
 /* ---- low level: called on the reader thread only ---- */
@@ -235,7 +236,9 @@ static int raw_read(uint32_t lba, uint32_t n, void *buf) {
             if (k > left) k = left;
             if (k) {
                 dc_dma_purge(d, k * 2048u);          /* no dirty line may land on the DMA'd data later */
+                if (dc_vm_hold) dc_vm_hold(pa, k * 2048u, 1);   /* a command can take longer than the pin of dc_dma_phys lasts */
                 r = cmd_read(lba, k, (void *)(uintptr_t)(0xA0000000u | pa), 1);
+                if (dc_vm_hold) dc_vm_hold(pa, k * 2048u, 0);
                 dc_dma_purge(d, k * 2048u);          /* nor a line that a prefetch loaded while the DMA ran stay */
                 dc_disc_stats.p0_sectors += k;
             } else {                                 /* physical page break inside this sector */
