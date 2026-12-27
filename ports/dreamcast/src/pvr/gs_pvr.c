@@ -220,7 +220,26 @@ static struct {
 /* the words a texture packet and the draw after it read and write (gs_pvr_run.h, gs_pvr_set.h, view_get), side by side: a few cache
  * lines instead of one each */
 #define PVR_HOT __attribute__((section(".data.gs_pvr_hot")))
-static uint32_t frame_no PVR_HOT = 1;
+/* what every state build and texture look-up asks, in one cache line (one base address in the code); the second line: the uploads' tables */
+static struct {
+    union { struct { uint8_t tgr_chg_, dtm_any_, dtm_chg_; }; uint32_t odd; };   /* odd 0: no DT binding, the targets' span is right */
+    uint32_t dirty_, tgr_lo_, tgr_hi_, serial_ctr_, pd_n_, frame_no_; const struct kst *kl;
+    int tv_ci_, nus_, view_t4baked_; uint32_t us_gen_, park_tick_;
+} gs_pvr_hot __attribute__((aligned(32))) = { .tgr_chg_ = 1, .dtm_chg_ = 1, .dirty_ = 1u /* D_ALL */, .tgr_lo_ = 0xFFFFFFFFu, .serial_ctr_ = 1, .frame_no_ = 1, .tv_ci_ = -1 };
+#define tgr_chg gs_pvr_hot.tgr_chg_
+#define dtm_any gs_pvr_hot.dtm_any_
+#define dtm_chg gs_pvr_hot.dtm_chg_
+#define dirty gs_pvr_hot.dirty_
+#define tgr_lo gs_pvr_hot.tgr_lo_
+#define tgr_hi gs_pvr_hot.tgr_hi_
+#define serial_ctr gs_pvr_hot.serial_ctr_
+#define pd_n gs_pvr_hot.pd_n_
+#define frame_no gs_pvr_hot.frame_no_
+#define tv_ci gs_pvr_hot.tv_ci_
+#define nus gs_pvr_hot.nus_
+#define view_t4baked gs_pvr_hot.view_t4baked_
+#define us_gen gs_pvr_hot.us_gen_
+#define park_tick gs_pvr_hot.park_tick_
 static uint32_t ret_frames, fc_snap[8];
 static uint32_t pvr_flips(void) { pvr_stats_t st; pvr_get_stats(&st); return (uint32_t)st.frame_count; }
 static uint32_t retired(void) {
@@ -267,18 +286,23 @@ void gs_pvr_vfree(pvr_ptr_t p, uint32_t bytes) { DC_STAT(vthd()); vfree(p, bytes
 /* ---------------- prepared vertex / draw state ---------------- */
 typedef struct { float x, y, z, u, v; uint32_t argb, oargb; } pv_t;
 static struct {
-    int ok, list, textured, stq, decal, fge, tgt, ztest, promoted, rtt;   /* promoted: 2 an opaque state in TR; rtt: samples a render target */
-    uint32_t reads;                 /* the screen capture buffer it samples (bit) */
     pvr_poly_hdr_t hdr;
-    uint32_t clip[8]; int clip_en;   /* the user clip entry (tiles) */
-    uint32_t cr;                    /* the same in one word, as scn_t.cr; 0: none */
-    float scx0, scy0, scx1, scy1;   /* scissor in PVR pixels */
-    uint32_t fixalpha; int use_fix, force_a, ctx;   /* ctx: register context (CTXT of PRIM, or of PRMODE) */
-    uint32_t late; int late_l;     /* late_tr: header list type + 1 and list of the state while it draws in the translucent list */
-    uint32_t serial;
+    int list;
+    int stq, decal, ztest, promoted, use_fix, force_a;   /* stq .. pt_need: kst_t.s; promoted: 2 an opaque state in TR */
     uint32_t avmin;                 /* alpha test moved to OP: lowest GS vertex alpha that keeps it unfailable (0: none) */
     uint32_t pt_need;               /* PT alpha test: lowest passing GS fragment alpha (fk_build's alpha table; 0: none) */
-} cur;
+    uint32_t serial;
+    int clip_en;
+    uint32_t cr;                    /* clip in one word, as scn_t.cr; 0: none */
+    uint32_t reads;                 /* the screen capture buffer it samples (bit) */
+    int ok, tgt, ctx;               /* ctx: register context (CTXT of PRIM, or of PRMODE) */
+    int textured, fge, rtt;         /* rtt: samples a render target */
+    uint32_t gk;                    /* what kst_t.te says of FRAME, ZBUF and the clip (geo_build) */
+    uint32_t fixalpha;
+    uint32_t late; int late_l;      /* late_tr: header list type + 1 and list of the state while it draws in the translucent list */
+    uint32_t clip[8];               /* the user clip entry (tiles) */
+    float scx0, scy0, scx1, scy1;   /* scissor in PVR pixels */
+} cur __attribute__((aligned(32)));
 /* fk: the current state's vertex conversion constants (build_state, fk_build).  kx .. mode in dc_vu1_ta_t's order (fk_copy) */
 typedef struct {
     float kx, ky, ofx, ofy, ua, ub, va, vb, fu0, fv0, zsub, zmul, zadd;   /* ua .. vb: 0 without a texture; fu0, fv0: 0 (vu_consts) */
@@ -294,9 +318,7 @@ static fk_t fk;
 #define D_TEX (D_UPL | D_BIT(c[0].tex0) | D_BIT(c[1].tex0))
 #define D_LOOK (D_BIT(prim) | D_BIT(prmode) | D_BIT(prmodecont) | D_BIT(c[0].tex1) | D_BIT(c[1].tex1) | D_BIT(c[0].clamp) | D_BIT(c[1].clamp) | D_BIT(c[0].alpha) | D_BIT(c[1].alpha) | D_BIT(c[0].test) | D_BIT(c[1].test))   /* what state_key compares, besides the texture */
 #define D_GEO (D_ALL | D_BIT(c[0].frame) | D_BIT(c[1].frame) | D_BIT(c[0].zbuf) | D_BIT(c[1].zbuf) | D_BIT(c[0].scissor) | D_BIT(c[1].scissor) | D_BIT(c[0].xyoff) | D_BIT(c[1].xyoff))
-static uint32_t dirty PVR_HOT = D_ALL;
 static int pt_lock;                 /* a vertex below cur.avmin: the state stays PT until a draw register changes */
-static uint32_t serial_ctr = 1;
 static uint32_t frame_prims;
 
 /* ---------------- textures ---------------- */
@@ -364,8 +386,8 @@ typedef struct {   /* three cache lines: what a draw takes from its view; what f
     int16_t upl; uint16_t w, h;
     uint16_t amask;                          /* PAL4: used indices (0 unknown) */
     uint8_t state, band, alpha, pal;         /* band: of an upload with a banded level: drawable or not hangs on other uploads (view_get) */
-    uint8_t amin;                            /* lowest texel alpha level (pvrtex.h FL_AMIN) */
-    uint8_t nsu, nsv;                        /* texture diet (pvrtex.h PVTX_FMT_NS): PVR texture (w >> nsu, h >> nsv);
+    uint8_t kb;                              /* kst_t.k's low bits: 8 | alpha << 2 | lowest texel alpha level (pvrtex.h FL_AMIN); 0: DT */
+    uint8_t ns, sz;                          /* nsu | nsv << 2, and the header's size bits; texture diet (pvrtex.h PVTX_FMT_NS): PVR texture (w >> nsu, h >> nsv);
                                               * UVs stay normalized to w / h = the game's TEX0 TW / TH */
     uint8_t borrow;                          /* vram belongs to the upload (native leaf), not to the view */
     pvr_ptr_t vram; int32_t toff;            /* texture address = vram + toff (VQ small codebook) */
@@ -445,8 +467,6 @@ static int upl_hi;
  * gameplay: ~175 IMAGE uploads per frame, two scans each). Several matches are handled in ascending slot order, the
  * scans' order (release order = VRAM free / park order). uu: slots taken (bit per slot: live or asleep), for the lowest free one. */
 static uint16_t us[UPL_MAX], uo[UPL_MAX];
-static uint32_t us_gen PVR_HOT = 0;
-static int nus PVR_HOT = 0;
 static uint32_t uu[UPL_MAX / 32];
 /* Upload sets (gs_pvr_set.h): ub[].set: 1 + the set an upload slot belongs to (0: none); ub[].hv: the slot's upl_t holds VRAM or
  * views; US_ASLEEP: slots out of us[] and of every lookup like a released upload, but the slot, its records, CLUT copy, VRAM
@@ -474,7 +494,7 @@ static int vfm_first(void) {
     return -1;
 }
 static uint32_t dtm[(VIEW_MAX + 31) / 32];
-static uint8_t dtm_any PVR_HOT = 0, dtm_chg PVR_HOT = 1;   /* dt_any(): any dtm bit, recomputed after a bit changed */
+/* dtm_any, dtm_chg: dt_any(): any dtm bit, recomputed after a bit changed */
 #define DT_EACH(k) for (unsigned dw_ = 0; dw_ < (VIEW_MAX + 31) / 32; dw_++) \
     for (uint32_t dm_ = dtm[dw_], k; dm_ && (k = dw_ * 32 + __builtin_ctz(dm_), 1); dm_ &= dm_ - 1)
 static void ul_link(view_t *v) {
@@ -559,7 +579,6 @@ _Static_assert(sizeof(pvr_ptr_t) != 4 || sizeof(park_t) == 48, "park_t: 48 bytes
 static park_t park[PARK_MAX];
 static uint32_t park_k[PARK_MAX];   /* hlo ^ fp of park[j]: park_take's first test, 4 bytes per entry (park_t is 48) */
 static int npark;
-static uint32_t park_tick PVR_HOT = 0;
 /* park_k index: chains of entries by key hash (head / next: index + 1, 0 = end), so park_take tests the entries with
  * its key instead of all of them (b196p Dragon Road: ~365 takes a frame over a full table of 64, 0.4 ms/frame) */
 #define PARK_HN 64u
@@ -1412,7 +1431,7 @@ static void xfer_feed(const void *p, uint32_t n) {
 #pragma GCC pop_options
 
 /* ---------------- CLUT / palette banks ---------------- */
-static int tv_ci PVR_HOT = -1;                       /* first upload of the set tex_view just found live (its CLUT as a rule), for the palette bind right after; -1: none */
+/* tv_ci: first upload of the set tex_view just found live (its CLUT as a rule), for the palette bind right after; -1: none */
 static int clut_upl(uint32_t cbp, uint32_t cpsm) {   /* complete CLUT-sized upload at CBP with a PSM matching CPSM */
     int i = tv_ci;                                   /* the only live upload starting at CBP */
     if (i < 0 || ub[i].b0 != cbp) { pd_sync(); i = us_base(cbp); }
@@ -1509,10 +1528,10 @@ static int view_from_rec(view_t *V, const pvtx_rec_t *R) {
         if (rec_vram(R, src, 0, &V->vram, &V->bytes, &V->toff)) return -2;
         V->rec = R;
     }
-    V->fmt = R->fmt & ~PVTX_FMT_NS; V->nsu = (uint8_t)(R->fmt & 3); V->nsv = (uint8_t)((R->fmt >> 2) & 3);
+    V->fmt = R->fmt & ~PVTX_FMT_NS; V->ns = (uint8_t)(R->fmt & 15); V->sz = (uint8_t)(((V->tw - 3u - (V->ns & 3u)) & 7) << 3 | ((V->th - 3u - (V->ns >> 2)) & 7));
     V->pal = (R->psm == 0x14 && !(R->flags & PVTX_FL_BAKED)) ? 4 : (R->psm == 0x13 && !(R->flags & PVTX_FL_BAKED)) ? 8 : 0;
     V->alpha = (R->flags & PVTX_FL_KIND) != 0;
-    V->amin = (R->flags & PVTX_FL_AMIN) >> PVTX_FL_AMIN_SHIFT;
+    V->kb = (uint8_t)(8 | (uint32_t)V->alpha << 2 | (R->flags & PVTX_FL_AMIN) >> PVTX_FL_AMIN_SHIFT);
     V->amask = V->pal == 4 && (R->aux & PVTX_PAL4_MASK) ? (uint16_t)R->aux : 0;
     TS.tex_hit++; TS.upload_ns += DC_STAT_NS() - t0;
     return 0;
@@ -1606,7 +1625,7 @@ static int view_valloc(void) {
     if (++view_live > view_peak) view_peak = view_live;
     return k;
 }
-static int view_t4baked PVR_HOT = 0;   /* last view_get: NULL because the T4 view is baked (view_load -3): get it with its CLUT */
+/* view_t4baked: last view_get: NULL because the T4 view is baked (view_load -3): get it with its CLUT */
 /* the rest of view_get: anything but a view that is there and drawn before (kept apart: it does not share that path's cache lines) */
 static __attribute__((noinline)) view_t *view_get_new(int ui, uint32_t ofs, view_t *v, view_t *g, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq) {
     if (v) {
@@ -1702,7 +1721,7 @@ static view_t *view_get_chk(uint32_t tbp0, unsigned psm, unsigned tw, unsigned t
  *  - a view freed is cleared, one bound to another CLUT upload loses its key; the view must be the upload's and loaded, its texture address
  *    is read from it as ever;
  *  - no DT binding exists, and views of banded levels are never noted. */
-static inline uint32_t tv_khi(const uint32_t lo, const uint32_t hi) { const uint32_t p = lo >> 20 & 0x3F; return p == 0x13 || p == 0x14 ? hi - ((lo & 0x3FFF) << 5) : hi; }
+static inline __attribute__((always_inline)) uint32_t tv_khi(const uint32_t lo, const uint32_t hi) { const uint32_t p = lo >> 20 & 0x3F; return p == 0x13 || p == 0x14 ? hi - ((lo & 0x3FFF) << 5) : hi; }
 #define TV_KLO(lo) ((lo) >> 14 | 1u << 31)
 static __attribute__((noinline)) view_t *tv_find(const uint64_t t0) {
     const unsigned tbp0 = t0 & 0x3FFF, psm = (t0 >> 20) & 0x3F, tw = (t0 >> 26) & 15, th = (t0 >> 30) & 15;
@@ -1728,23 +1747,27 @@ static __attribute__((noinline)) view_t *tv_find(const uint64_t t0) {
     }
     return V;
 }
-static inline __attribute__((always_inline)) view_t *tex_view(const uint64_t t0) {
+#define HIDE(p) __asm__("" : "+r"(p))   /* p stays in its register: GCC would work out the address again for every field */
+static __attribute__((noinline)) uint32_t tv_live(const uint32_t s) { return pd_live(s, rs[s].lo, rs[s].hi); }
+/* any: DT bindings are possible (else the caller has asked gs_pvr_hot.odd) */
+static inline __attribute__((always_inline)) view_t *tex_view(const uint64_t t0, const int any) {
     const uint32_t lo = (uint32_t)t0, b = lo & 0x3FFF;
     const int i = (int)ubh[DBH(b)].slot - 1;
-    if (i >= 0 && ub[i].b0 == b && ub[i].set && !(dtm_chg | dtm_any)) {
-        const uint32_t s = ub[i].set - 1u;
-        const rset_t *const S1 = &rs[s];
-        view_t *const V = &views[(int)S1->mv - 1];
-        uint32_t live = pd_n ? pd[pd_n - 1].s == s : !S1->nz;      /* sent last: nothing over it */
-        if (pd_n && !live) live = pd_live(s, S1->lo, S1->hi);
-        if (S1->mv && live && V->upl == i && V->klo == TV_KLO(lo) && V->khi == tv_khi(lo, (uint32_t)(t0 >> 32)) && V->state == 1) {
-            DC_STAT(rc_s.tv++; S.hits++; S.t4baked += V->baked && V->psm == 0x14);
-            V->last_used = frame_no; tv_ci = S1->slot[0];
+    if (__builtin_expect(i >= 0, 1) && __builtin_expect(ub[i].b0 == b, 1) && !(any && (dtm_chg | dtm_any))) {
+        const uint32_t s1 = ub[i].set, n = pd_n;
+        const rset_t *const S1 = &rs[s1 - 1u];
+        if (__builtin_expect(s1 != 0, 1) && __builtin_expect(n ? pd[n - 1].s == s1 - 1u || tv_live(s1 - 1u) : !S1->nz, 1)) {      /* sent last: nothing over it */
+            view_t *V = &views[(int)S1->mv - 1];
+            HIDE(V);
+            if (__builtin_expect(S1->mv != 0, 1) && __builtin_expect(V->upl == i && V->klo == TV_KLO(lo) && V->khi == tv_khi(lo, (uint32_t)(t0 >> 32)) && V->state == 1, 1)) {
+                DC_STAT(rc_s.tv++; S.hits++; S.t4baked += V->baked && V->psm == 0x14);
+                V->last_used = frame_no; if (V->pal) tv_ci = S1->slot[0];
 #ifdef GS_PVR_RUN_CHECK
-            view_t4baked = 0; pd_sync();
-            view_chk(V, b, V->psm, V->tw, V->th, V->baked, (uint32_t)(t0 >> 37) & 0x3FFF, (uint32_t)(t0 >> 56) & 31, (uint32_t)(t0 >> 51) & 15);
+                view_t4baked = 0; pd_sync();
+                view_chk(V, b, V->psm, V->tw, V->th, V->baked, (uint32_t)(t0 >> 37) & 0x3FFF, (uint32_t)(t0 >> 56) & 31, (uint32_t)(t0 >> 51) & 15);
 #endif
-            return V;
+                return V;
+            }
         }
     }
     return tv_find(t0);
@@ -1783,7 +1806,7 @@ typedef struct {
     uint8_t used, screen, psm, sampled;
     uint16_t fbp, fbw, gw, gh;     /* GS FRAME + extent (pixels) */
     uint16_t pw, ph, tw, th;       /* PVR render size, texture allocation (power of two) */
-    uint32_t dstates, dsamp;       /* display log: draw states since the last DISPFB write, targets sampled (bits) */
+    uint32_t dstates, dsamp;       /* display log: draw states since the last DISPFB write (not counted with DC_NOSTATS), targets sampled (bits) */
     uint64_t dxy, dsc;             /* display log: last XYOFFSET / SCISSOR drawn with */
     float sx, sy;                  /* PVR pixels per GS pixel */
     pvr_ptr_t buf[2];
@@ -1810,11 +1833,9 @@ static struct { int8_t latest; uint8_t flat; uint32_t flat_col; } tk[TGT_MAX];
  * table (b190p Dragon Road: 0.47 ms per frame walking the 92-byte entries); recomputed after used / fbp / fbw / psm /
  * gh of a target changed (tgt_get, tgt_geometry, build_full: every store to them sets tgr_chg) */
 static uint32_t tgr0[TGT_MAX], tgr1[TGT_MAX];
-static uint8_t tgr_chg PVR_HOT = 1;
 /* [tgr_lo, tgr_hi): the span of every entry that can pass a range test (tgr1 > 0): an upload range or TBP0 outside it
  * passes none, so the per-target loops are skipped (b196p Dragon Road: two range tests per upload, ~730 uploads a frame,
  * and the TBP0 lookup of every state build; tgt_lookup_tex_any alone 0.66 ms/frame) */
-static uint32_t tgr_lo PVR_HOT = 0xFFFFFFFFu, tgr_hi PVR_HOT __attribute__((aligned(32))) = 0;
 static scn_t scn[SCN_MAX];
 static int nscn, seal_ctr, draw_ctr;
 static ta_seg_t segs[SEG_MAX];
@@ -1891,11 +1912,14 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
 }
 /* A screen capture buffer that holds no screen target's newest content, with no screen scene open, unused (rendered into,
  * copied from or sampled) for scr_idle_ms goes back to the VRAM heap (the code-page cache grows into it at the same flip,
- * src/mem/dc_cold.c); tgt_buf makes it again when a scene needs it, and scr_idle_ms doubles (no ping-pong).
+ * src/mem/dc_cold.c); tgt_buf makes it again when a scene needs it. Needed again within scr_idle_ms of that: the wait doubles, up to 12 s
+ * (no ping-pong); needed later: 3 s again. (It doubled at every return, up to 192 s, and never fell: after a few pictures cut in a stage
+ * each buffer then stood unused for minutes in the place of nine code slots. Dragon Road, 90 s: 22+45 -> 22+18.)
  * g55 Dragon Road: two background copies at the start of play made the 2nd 1 MiB buffer, then unused but kept - L2
  * code slots 18+32 -> 18+13, 14 disc page-ins/s. */
 static inline uint32_t scr_bytes(void) { return SCR_STRIDE * 480u * 2u; }   /* = tgt_bytes() of a screen target: 640x480 stride buffer, 614400 B */
-static uint32_t scr_seen[SCR_N], scr_ms[SCR_N], scr_idle_ms = 3000, scr_freed;
+#define SCR_IDLE_MS 3000u
+static uint32_t scr_seen[SCR_N], scr_ms[SCR_N], scr_idle_ms = SCR_IDLE_MS, scr_freed, scr_free_ms;   /* scr_free_ms: when the last one went back */
 static int scr_held(int k) {   /* screen buffer k holds the newest content of a used screen target, or a screen scene is open */
     for (int i = 0; i < TGT_MAX; i++) if (tg[i].used && tg[i].screen && (tg[i].latest == k || tg[i].open >= 0)) return 1;
     return 0;
@@ -1910,7 +1934,7 @@ static void scr_idle_free(void) {
         vfree(scr_buf[k], scr_bytes(), scr_stamp[k]); vram_rtt -= scr_bytes(); scr_buf[k] = NULL;
         printf("GS-PVR: screen capture buffer %d (%lu KiB) back to the VRAM heap after %lu ms unused (%lu given back)\n", k,
                (unsigned long)(scr_bytes() >> 10), (unsigned long)(now - scr_ms[k]), (unsigned long)++scr_freed);
-        scr_ms[k] = 0;
+        scr_ms[k] = 0; scr_free_ms = now;
     }
 }
 static int tgt_buf(tgt_t *T, int k) {
@@ -1918,7 +1942,10 @@ static int tgt_buf(tgt_t *T, int k) {
     if (*p) return 1;
     *p = vram_alloc(tgt_bytes(T), 0);
     if (!*p) { warn_once(22, "PVR VRAM exhausted for render target"); return 0; }
-    if (T->screen && scr_freed && scr_idle_ms < 192000) scr_idle_ms *= 2;
+    if (T->screen && scr_freed) {
+        if ((uint32_t)timer_ms_gettime64() - scr_free_ms >= scr_idle_ms) scr_idle_ms = SCR_IDLE_MS;
+        else if (scr_idle_ms < 4 * SCR_IDLE_MS) scr_idle_ms *= 2;
+    }
     return 1;
 }
 static int strm = -1, strm_l = -1;   /* scene whose list strm_l streams to the TA (list_spill), -1 none */
@@ -2337,12 +2364,13 @@ static void zfit_batch(float qlo, float zlo, float qhi, float zhi) {
  * Key  k: bit 3, bits 0-2 the texture's lowest level and alpha; 4-6 a state without depth order, and what the scene held then; 7-17 CLAMP's modes, TEX1's filter,
  *      TFX and TCC, the second context's blend factor; 18-28 PRMODECONT and PRIM.  te: TEST, 19 colour masked, 20 depth masked, 21 target without alpha, 22 clipped.
  *      al, ah: ALPHA, 0 without blending.
- * h0-h2: header words (h2 without the texture's size).  r: 0-7 avmin, 8-16 pt_need, 17-18 list, 19-20 promoted, 21 use_fix, 22 force_a; 24, 25 counted as pt_op,
- *      pt_keep.  kl: the entry cur and fk hold now (NULL: none; the target's constants are new, or a header bit is another). */
-typedef struct { uint32_t k, te, al, ah, h0, h1, h2, r; } kst_t;
+ * h0-h2: header words (h2 without the texture's size).  l: 0-1 list, 8 another alpha table than c8lut (fk_alut); 24, 25 counted as pt_op, pt_keep.
+ * s: cur's stq .. pt_need.  gs_pvr_hot.kl: the entry cur and fk hold now (NULL: none; the target's constants are new, or a header bit is another). */
+#define KST_S 8
+typedef struct kst { uint32_t k, te, al, ah, h0, h1, h2, l; uint32_t s[KST_S]; } kst_t;
+_Static_assert(offsetof(__typeof__(cur), pt_need) - offsetof(__typeof__(cur), stq) == 4 * (KST_S - 1), "kst_t.s");
 #define KT_LG 4
 static kst_t kt[1u << KT_LG] __attribute__((aligned(32)));
-static const kst_t *kl PVR_HOT = NULL;
 /* ---------------- graphics policy (dc_gfx_policy.h): shadow / post-processing render targets ----------------
  * Offscreen (non screen-class) targets get a class at their first draw that is not a clear (untextured sprite):
  * sampling a render target -> POSTFX (SHADOW when the sampled target is a shadow: blur of a shadow map), untextured
@@ -2437,7 +2465,7 @@ static inline __attribute__((always_inline)) void hdr_words(uint32_t *h, const h
 static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t zb, const uint64_t sc, const uint64_t xy) {
     const unsigned fbw = (fr >> 16) & 0x3F, fbp = fr & 0x1FF, fpsm = (fr >> 24) & 0x3F;
     DC_TP_SYNC();                                  /* the kept meshes: what is the same for all of them changes */
-    geo.ok = 0; kl = NULL;
+    geo.ok = 0; gs_pvr_hot.kl = NULL;
     if (!fbw) return 0;
     const int ti = tgt_get(fbp, fbw, fpsm);
     if (ti < 0) { warn_once(25, "render target table full"); return 0; }
@@ -2474,6 +2502,7 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
         cur.clip[0] = PVR_CMD_USERCLIP; cur.clip[4] = tx0; cur.clip[5] = ty0; cur.clip[6] = tx1; cur.clip[7] = ty1;
     }
     cur.cr = cur.clip_en ? 1u << 31 | cur.clip[4] << 15 | cur.clip[5] << 10 | cur.clip[6] << 5 | cur.clip[7] : 0;
+    cur.gk = (uint32_t)(((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF) << 19 | ((uint32_t)(zb >> 32) & 1) << 20 | (uint32_t)(fpsm == 1) << 21 | (uint32_t)cur.clip_en << 22;
     geo.fr = fr; geo.zb = zb; geo.sc = sc; geo.xy = xy; geo.ok = T->screen != 0;
     return 1;
 }
@@ -2523,7 +2552,7 @@ static __attribute__((noinline)) void never_state(const uint32_t te, const uint6
     printf("GS-PVR: alpha test NEVER with AFAIL %lu not drawn: TEST %05lx FBP %lx PSM %lx FBMSK %08lx ZMSK %lu PRIM %03lx\n", (unsigned long)(te >> 12 & 3), (unsigned long)te,
            (unsigned long)(fr & 0x1FF), (unsigned long)(fr >> 24 & 0x3F), (unsigned long)(fr >> 32), (unsigned long)(zb >> 32 & 1), (unsigned long)(pa & 0x7FF));
 }
-static inline __attribute__((always_inline)) void cur_new(void) { kl = NULL; cur.promoted = 0; cur.avmin = 0; cur.pt_need = 0; cur.rtt = 0; cur.reads = 0; }
+static inline __attribute__((always_inline)) void cur_new(void) { gs_pvr_hot.kl = NULL; cur.promoted = 0; cur.avmin = 0; cur.pt_need = 0; cur.rtt = 0; cur.reads = 0; }
 static __attribute__((noinline)) void state_off(void) { cur.ok = 0; cur_new(); }   /* not drawn */
 /* a state not in kt, or none of its kind: V its upload's view (NULL: no texture, a target's, or gk), e: where it goes, with key K (NULL: nowhere) */
 static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *const V, const int gk, const int si, const unsigned tex_lv, kst_t *const e, const uint32_t *const K) {
@@ -2547,7 +2576,7 @@ static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *c
             if (!tex_target(T, gk, si, t0, ox, oy, &H)) { cur.ok = 0; return; }
             tex_alpha = gk == GK_BLOB;
         } else {
-            H.ptr = (uint8_t *)V->vram + V->toff; H.w = V->w >> V->nsu; H.h = V->h >> V->nsv; tex_alpha = V->alpha;
+            H.ptr = (uint8_t *)V->vram + V->toff; H.w = V->w >> (V->ns & 3); H.h = V->h >> (V->ns >> 2); tex_alpha = V->alpha;
             H.fmt = V->dt ? (PVR_TXRFMT_RGB565 | PVR_TXRFMT_TWIDDLED) : V->pal ? V->fmt : (V->fmt | PVR_TXRFMT_TWIDDLED);
             fk.uf = 1.0f / (16.0f * V->w); fk.vf = 1.0f / (16.0f * V->h);
             if (V->dt && V->dus > 0.0f) {   /* UV-mapped DT binding: TEX0-normalized coordinates -> DC texture */
@@ -2631,22 +2660,23 @@ static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *c
     if (e) {
         const uint32_t *const h = (const uint32_t *)&cur.hdr;
         e->k = K[0]; e->te = K[1]; e->al = K[2]; e->ah = K[3]; e->h0 = h[0]; e->h1 = h[1]; e->h2 = h[2] & ~63u;
-        e->r = cur.avmin | cur.pt_need << 8 | (uint32_t)cur.list << 17 | (uint32_t)cur.promoted << 19 | (uint32_t)cur.use_fix << 21 | (uint32_t)cur.force_a << 22;
-        DC_STAT(e->r |= (uint32_t)(S.pt_op != o0) << 24 | (uint32_t)(S.pt_keep != k0) << 25);
-        kl = e;
+        e->l = (uint32_t)cur.list | (uint32_t)((cur.pt_need | (uint32_t)cur.use_fix | (uint32_t)cur.force_a | (uint32_t)cur.decal) != 0) << 8;
+        memcpy(e->s, &cur.stq, sizeof e->s);
+        DC_STAT(e->l |= (uint32_t)(S.pt_op != o0) << 24 | (uint32_t)(S.pt_keep != k0) << 25);
+        gs_pvr_hot.kl = e;
     }
 }
 /* what of a header and of the texture coordinates' scale is the texture's; the state's words from e */
 static inline __attribute__((always_inline)) void state_words(const kst_t *const e, const view_t *const V) {
     uint32_t *const h = (uint32_t *)&cur.hdr;
-    union { float f; uint32_t u; } w, v; w.f = (float)(int32_t)V->w; v.f = (float)(int32_t)V->h;      /* 1 << TW, 1 << TH (view_get_new) */
+    union { uint32_t u; float f; } w, v;
     h[1] = e->h1;
-    h[2] = e->h2 | ((w.u >> 23) - 130 - V->nsu) << 3 | ((v.u >> 23) - 130 - V->nsv);
+    h[2] = e->h2 | V->sz;
     h[3] = V->fmt | (V->pal ? 0 : PVR_TXRFMT_TWIDDLED) | ((uint32_t)(uintptr_t)((uint8_t *)V->vram + V->toff) & 0x7FFFFF) >> 3;
-    w.u = 0x7D000000u - w.u; v.u = 0x7D000000u - v.u; fk.uf = w.f; fk.vf = v.f;                          /* 1 / (16 w), 1 / (16 h): powers of two */
-    DC_STAT(rc_s.kt++; S.pt_op += e->r >> 24 & 1; S.pt_keep += e->r >> 25 & 1; S.promoted += cur.promoted != 0);
+    w.u = 0x3D800000u - ((uint32_t)V->tw << 23); v.u = 0x3D800000u - ((uint32_t)V->th << 23); fk.uf = w.f; fk.vf = v.f;      /* 1 / (16 << TW), 1 / (16 << TH) */
+    DC_STAT(rc_s.kt++; S.pt_op += e->l >> 24 & 1; S.pt_keep += e->l >> 25 & 1; S.promoted += cur.promoted != 0);
 }
-/* texture t0's view with its palette bound, *lv: lowest GS texel alpha level (pvrtex.h FL_AMIN): 0 unknown / some 0, 1 >= 1, 2 >= 0x80.  NULL: not drawn */
+/* the palette of t0 bound: view_t.kb of V with it, the level: 0 unknown / some 0, 1 >= 1, 2 >= 0x80.  -1: not drawn */
 static __attribute__((noinline)) int view_pal(view_t *const V, const uint64_t t0) {
     const unsigned ncol = V->pal == 8 ? 256 : 16;
     const int unit = pal_bind((t0 >> 37) & 0x3FFF, (t0 >> 56) & 31, (t0 >> 51) & 15, ncol);
@@ -2654,54 +2684,66 @@ static __attribute__((noinline)) int view_pal(view_t *const V, const uint64_t t0
     V->alpha = 1;
     V->fmt = (V->pal == 8 ? PVR_TXRFMT_PAL8BPP | PVR_TXRFMT_8BPP_PAL(unit / 16) : PVR_TXRFMT_PAL4BPP | PVR_TXRFMT_4BPP_PAL(unit));
     if (V->pal == 4 && V->amask)   /* bound entries' converted alpha (CT16: bit 15 -> 255 / 0) */
-        return !(V->amask & ~pb[unit].ge80) ? 2 : !(V->amask & ~pb[unit].ge1) ? 1 : 0;
-    return 0;
+        return !(V->amask & ~pb[unit].ge80) ? 14 : !(V->amask & ~pb[unit].ge1) ? 13 : 12;
+    return 12;
 }
-static inline __attribute__((always_inline)) view_t *state_view(const uint64_t t0, uint32_t *const lv) {
-    view_t *const V = tex_view(t0);
-    int a = 0;
-    if (!V) return NULL;
-    if (V->pal) { a = view_pal(V, t0); if (a < 0) return NULL; }
-    else if (!V->dt) a = V->amin;
-    *lv = (uint32_t)a;
+/* texture t0's view with its palette bound, *kb: its view_t.kb.  NULL: not drawn */
+static inline __attribute__((always_inline)) view_t *state_view(const uint64_t t0, uint32_t *const kb, const int any) {
+    view_t *const V = tex_view(t0, any);
+    if (__builtin_expect(!V, 0)) return NULL;
+    int a = V->kb;
+    if (__builtin_expect(V->pal != 0, 0)) { a = view_pal(V, t0); if (a < 0) return NULL; }
+    *kb = (uint32_t)a;
     return V;
 }
 /* a state without depth order (no depth test, or ZBUF.ZMSK: no depth write), which cannot occlude through depth: only the GS submission order places it against
  * earlier primitives; what the scene held then, key bits 4-6 */
-static inline __attribute__((always_inline)) uint32_t ord_bits(tgt_t *const T) { return 1u << 4 | (uint32_t)(tr_before(T) != 0) << 5 | (uint32_t)(T->open >= 0 && scn[T->open].pt_seen) << 6; }
-/* The state of an uploaded texture V (level tex_lv) on a screen target, no alpha lock: from kt, or made.
+static __attribute__((noinline)) uint32_t ord_bits(void) { tgt_t *const T = &tg[cur.tgt]; return 1u << 4 | (uint32_t)(tr_before(T) != 0) << 5 | (uint32_t)(T->open >= 0 && scn[T->open].pt_seen) << 6; }
+static uint8_t c8lut[256];
+/* cur and fk held another kind of state than kt's */
+static __attribute__((noinline)) void state_first(void) {
+    cur.textured = 1; cur.rtt = 0; cur.reads = 0;
+    fk.ua = fk.va = 1.0f; fk.ub = fk.vb = 0.0f; fk.c8 = c8lut;
+    fk_z();
+}
+static __attribute__((noinline)) void fk_alut(void);
+/* The state of an uploaded texture V (kb: its view_t.kb) on a screen target, no alpha lock: from kt, or made.
  * CT16 texels / CLUTs: level of the converted alpha (bit 15 -> 255, else 0; TEXA is not applied by this
  * backend), i.e. what the PVR draws and PT-tests: the promotion keeps the PT output exactly. */
-static __attribute__((noinline)) void state_key(tgt_t *const T, const view_t *const V, const uint32_t tex_lv) {
-    const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode);
-    const int c = cur.ctx, fge = (pa >> 5) & 1, abe = (pa >> 6) & 1, fst = (pa >> 8) & 1;
-    const uint64_t fr = gs.c[c].frame, t0 = gs.c[c].tex0;
-    const uint32_t te = (uint32_t)gs.c[c].test, ztst = (te >> 17) & 3, zte = (te >> 16) & 1, zmsk = (uint32_t)(gs.c[c].zbuf >> 32) & 1;
-    const int rgb_masked = ((uint32_t)(fr >> 32) & 0xFFFFFF) == 0xFFFFFF;
-    uint32_t K[4];
-    uint32_t k = 8 | (uint32_t)(V->alpha != 0) << 2 | tex_lv, a0 = 0, a1 = 0;
-    const uint32_t ah = (uint32_t)(gs.c[c].alpha >> 32), ord = (uint32_t)(!(zte && ztst >= 2)) | zmsk;
-    k |= (((uint32_t)gs.c[c].clamp & 15) | ((uint32_t)gs.c[c].tex1 & 0x20) | (uint32_t)(t0 >> 32 & 0x1C) << 4) << 7 | ((pa & 0x7F8) | (uint32_t)(gs.prmodecont != 0)) << 18;
-    if (abe) { k |= ((uint32_t)gs.c[1].alpha & 0x30) << 12; a0 = (uint32_t)gs.c[c].alpha; a1 = ah; }
-    if (ord) k |= ord_bits(T);
-    const uint32_t t2 = (te & 0x7FFFF) | (uint32_t)rgb_masked << 19 | zmsk << 20 | (uint32_t)(((uint32_t)fr >> 24 & 0x3F) == 1) << 21 | (uint32_t)(cur.clip_en != 0) << 22;
-    kst_t *const e = &kt[((k ^ t2 << 3 ^ a0 << 11 ^ a1) * 0x9E3779B1u) >> (32 - KT_LG)];
-    if (__builtin_expect(!((e->k ^ k) | (e->te ^ t2) | (e->al ^ a0) | (e->ah ^ a1)), 1)) {
-        uint32_t *const h = (uint32_t *)&cur.hdr;
-        cur.fixalpha = ah & 0xFF;
-        if (e != kl) {
-            const uint32_t r = e->r;
-            cur.avmin = r & 255; cur.pt_need = r >> 8 & 511; cur.list = r >> 17 & 3; cur.promoted = r >> 19 & 3; cur.use_fix = r >> 21 & 1; cur.force_a = r >> 22 & 1;
-            cur.rtt = 0; cur.reads = 0; cur.ztest = zte && ztst >= 2; cur.textured = 1; cur.stq = !fst; cur.decal = (uint32_t)(t0 >> 35 & 3) == 1; cur.fge = fge;
-            fk.ua = fk.va = 1.0f; fk.ub = fk.vb = 0.0f;
-            h[0] = e->h0; kl = e;
-            fk_build();
-        }
-        state_words(e, V);
+static __attribute__((noinline)) void state_key(const view_t *const V, const uint32_t kb) {
+    const int c = cur.ctx;
+    const uint32_t cont = (uint32_t)gs.prmodecont, pa = (uint32_t)(cont ? gs.prim : gs.prmode);      /* PRMODECONT: 0 or 1 (gs_write) */
+    const __typeof__(gs.c[0]) *g = &gs.c[c]; HIDE(g);
+    const uint32_t t2 = ((uint32_t)g->test & 0x7FFFF) | cur.gk, ah = (uint32_t)(g->alpha >> 32);
+    uint32_t a0 = 0, a1 = 0, k = kb | (((uint32_t)g->clamp & 15) | ((uint32_t)g->tex1 & 0x20) | ((uint32_t)(g->tex0 >> 32) & 0x1C) << 4) << 7 | ((pa & 0x7F8) | cont) << 18;
+    if (pa & 0x40) { k |= ((uint32_t)gs.c[1].alpha & 0x30) << 12; a0 = (uint32_t)g->alpha; a1 = ah; }
+    if (__builtin_expect((t2 & (5u << 16 | 1u << 20)) != 5u << 16, 0)) k |= ord_bits();      /* no depth test (ZTE, ZTST 2, 3), or no depth write */
+    kst_t *e = &kt[((k ^ t2 << 3 ^ a0 << 11 ^ a1) * 0x9E3779B1u) >> (32 - KT_LG)];
+    HIDE(e);
+    if (__builtin_expect((e->k ^ k) | (e->te ^ t2) | (e->al ^ a0) | (e->ah ^ a1), 0)) {
+        const uint32_t K[4] = { k, t2, a0, a1 };
+        state_make(&tg[cur.tgt], V, GK_KEEP, -1, kb & 3, e, K);
         return;
     }
-    K[0] = k; K[1] = t2; K[2] = a0; K[3] = a1;
-    state_make(T, V, GK_KEEP, -1, tex_lv, e, K);
+    cur.fixalpha = ah & 0xFF;
+    const kst_t *const was = gs_pvr_hot.kl;
+    if (e != was) {
+        if (__builtin_expect(!was, 0)) state_first();
+        gs_pvr_hot.kl = e;
+        const uint32_t *f = e->s; uint32_t *d = (uint32_t *)&cur.stq; int n = KST_S;
+        do { *d++ = *f++; __asm__ volatile(""); } while (--n);     /* (no memcpy call) */
+        const uint32_t fge = pa >> 5 & 1;
+        cur.fge = (int)fge; cur.list = (int)(e->l & 3);
+        *(uint32_t *)&cur.hdr = e->h0;
+        fk.fogmask = (0u - fge) << 24; fk.rgbor = (0u - (uint32_t)cur.decal) >> 8; fk.mode = (uint32_t)cur.stq << cur.ztest; fk.alut = c8lut;
+        if (__builtin_expect(e->l >> 8 & 1, 0)) fk_alut();
+    }
+    state_words(e, V);
+}
+/* another material on the same target (D_LOOK): the same context, textured; neither test NEVER; colour is written (else ZTE decides whether anything is) */
+static __attribute__((noinline)) int look_ok(const int c) {
+    const uint32_t pa = (uint32_t)((uint32_t)gs.prmodecont ? gs.prim : gs.prmode), te = (uint32_t)gs.c[c].test;
+    return !((((pa >> 4) & 0x21) != (1u | (uint32_t)c << 5)) | ((te & 15) == 1) | ((te & 0x70000) == 0x10000) | (cur.gk >> 19 & 1));
 }
 /* everything looked at; ch: dirty */
 static __attribute__((noinline)) void state_full(const uint32_t ch) {
@@ -2737,50 +2779,38 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
     /* no pixel can be written: depth test NEVER, colour and depth both masked, empty scissor.  Not drawn, as alpha test NEVER above: the VU1 paths ask before they compute
      * a packet (gs_pvr_vu_off, gs_pvr_vu_state), and no scene, header, texture or list order comes from it */
     if (__builtin_expect((gk == GK_KEEP) & ((int)(zte & (ztst == 0)) | (rgb_masked & (int)(zmsk | !zte)) | geo.none), 0)) { state_off(); return; }
-    T->dstates++;
+    DC_STAT(T->dstates++);
     /* texture */
-    view_t *V = NULL; uint32_t tex_lv = 0, ox, oy;
+    view_t *V = NULL; uint32_t kb = 0, ox, oy;
     const int si = plain || !tme || gk == GK_BLOB ? -1 : tgt_lookup_tex((uint32_t)t0 & 0x3FFF, &ox, &oy), rt = si >= 0 || gk == GK_BLOB;
     if (tme && __builtin_expect(!rt, 1)) {
-        V = state_view(t0, &tex_lv);
+        V = state_view(t0, &kb, 1);
         if (!V) { state_off(); return; }
-        if (__builtin_expect(plain && !pt_lock && !V->dt, 1)) { state_key(T, V, tex_lv); return; }
+        if (__builtin_expect(plain && !pt_lock && !V->dt, 1)) { state_key(V, kb); return; }
     }
-    state_make(T, V, gk, si, tex_lv, NULL, NULL);
+    state_make(T, V, gk, si, kb & 3, NULL, NULL);
 }
 /* Every second build has another texture and nothing else (dirty): the state cur holds, entry kl, stays if the new one's alpha, its TFX and TCC and the order bits
  * are the same.  kl stands for a drawn state of an uploaded texture on a screen target, not locked, not in another list (late_tr).
- * Another material (D_LOOK) on the same target goes to the table at once: of state_full's tests only those on these registers are left. */
+ * Another material (D_LOOK) on the same target goes to the table at once: of state_full's tests only those on these registers are left (look_ok). */
 static void build_state(void) {
     const uint32_t ch = dirty;
-    const kst_t *const e = kl;
+    const kst_t *const e = gs_pvr_hot.kl;
     dirty = 0; cur.serial = ++serial_ctr;
-    if (e && !(ch & ~(D_TEX | D_LOOK))) {
-        const int c = cur.ctx;
-        const uint64_t t0 = gs.c[c].tex0;
-        if (ch & D_LOOK) {   /* the same context, textured; neither test NEVER; colour is written (else ZTE decides whether anything is) */
-            const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode), te = (uint32_t)gs.c[c].test;
-            if (__builtin_expect((((pa >> 4) & 0x21) != (1u | (uint32_t)c << 5)) | ((te & 15) == 1) | ((te & 0x70000) == 0x10000)
-                                 | (((uint32_t)(gs.c[c].frame >> 32) & 0xFFFFFF) == 0xFFFFFF), 0)) goto full;
-        }
-        if (__builtin_expect(!tgr_chg && ((uint32_t)t0 & 0x3FFF) - tgr_lo >= tgr_hi - tgr_lo, 1)) {   /* (plain) */
-            tgt_t *const T = &tg[cur.tgt];
-            uint32_t lv;
-            view_t *const V = state_view(t0, &lv);
-            T->dstates++;
-            if (__builtin_expect(!V, 0)) { state_off(); return; }
-            if (__builtin_expect(!V->dt, 1)) {
-                if (ch & D_LOOK) { state_key(T, V, lv); return; }
-                uint32_t k = 8 | (uint32_t)(V->alpha != 0) << 2 | lv | ((uint32_t)(t0 >> 32) & 0x1C) << 11;
-                if (e->k & 1u << 4) k |= ord_bits(T);
-                if (__builtin_expect(!((e->k ^ k) & (0x7F | 0x1Cu << 11)), 1)) { state_words(e, V); return; }
-                state_key(T, V, lv);
-                return;
-            }
-            state_make(T, V, GK_KEEP, -1, lv, NULL, NULL);
-            return;
-        }
-    }
+    if (__builtin_expect(!e, 0) || __builtin_expect((ch & ~(D_TEX | D_LOOK)) | gs_pvr_hot.odd, 0)) goto full;
+    const int c = cur.ctx;
+    const uint64_t t0 = gs.c[c].tex0;
+    if (__builtin_expect(((uint32_t)t0 & 0x3FFF) - tgr_lo < tgr_hi - tgr_lo, 0)) goto full;           /* (plain) */
+    if ((ch & D_LOOK) && !look_ok(c)) goto full;
+    uint32_t kb;
+    view_t *const V = state_view(t0, &kb, 0);                     /* (no DT view: odd) */
+    DC_STAT(tg[cur.tgt].dstates++);
+    if (__builtin_expect(!V, 0)) { state_off(); return; }
+    if (ch & D_LOOK) { state_key(V, kb); return; }
+    const uint32_t k = e->k;
+    if (__builtin_expect((k ^ (kb | ((uint32_t)(t0 >> 32) & 0x1C) << 11)) & (0xF | 0x1Cu << 11), 0) || (__builtin_expect(k & 1u << 4, 0) && (k ^ ord_bits()) & 0x70)) { state_key(V, kb); return; }
+    state_words(e, V);
+    return;
 full:
     state_full(ch);
 }
@@ -5082,7 +5112,7 @@ static int late_ok(void) { return !(strm_done >> TA_TR & 1) && (cur.list == TA_O
 static void late_tr(void) {
     if (!(strm_done >> cur.list & 1) || tg[cur.tgt].open != strm || !late_ok()) return;
     uint32_t *const h = (uint32_t *)&cur.hdr;
-    cur.late = (h[0] >> 24 & 7) + 1; cur.late_l = cur.list; kl = NULL;
+    cur.late = (h[0] >> 24 & 7) + 1; cur.late_l = cur.list; gs_pvr_hot.kl = NULL;
     h[0] = (h[0] & ~(7u << 24)) | (uint32_t)PVR_LIST_TR_POLY << 24;
     if (cur.pt_need) fk.alut = c8lut, fk_alut();            /* (cur.list: not yet the translucent one, for late_end) */
     cur.list = TA_TR; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;

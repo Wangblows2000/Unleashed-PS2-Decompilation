@@ -66,7 +66,7 @@ u32 __real_func_00528A10(u32 a) { tr[2] ^= a; return 0; }
 u32 func_00537310(SIG) { return 0; }   /* mode 1: not run here */
 }
 extern "C" { u32 func_000DF3A0(SIG); u32 __wrap_func_000DF3A0(u32); }
-extern "C" { u32 func_005381A0(SIG); u32 func_00522E50(SIG);
+extern "C" { extern u32 dc_gp_at; u32 func_005381A0(SIG); u32 func_00522E50(SIG);
 u32 __wrap_func_005381A0(u32, u32, u32); u32 __wrap_func_00522E50(u32, u32, u32);
 u32 __real_func_00522E50(u32 a, u32 b, u32 c) { return func_00522E50(a, b, c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); } }
 static u32 n_tag(u32 a, u32 b, u32 c, u32) { return __wrap_func_005381A0(a, b, c); }
@@ -103,6 +103,112 @@ enum { NR = sizeof R / sizeof *R };
 static u8 S0[NR][0xC000], S1[NR][0xC000], S2[NR][0xC000];
 static void save(u8 (*d)[0xC000]) { for (int k = 0; k < NR; k++) memcpy(d[k], (void *)(uintptr_t)R[k].a, R[k].n); }
 static void load(u8 (*d)[0xC000]) { for (int k = 0; k < NR; k++) memcpy((void *)(uintptr_t)R[k].a, d[k], R[k].n); }
+/* Chains: the same calls by the originals and by the natives, which leave out constants VU1 has.  Both chains are walked with a model of VU1 memory: every tag that is no
+ * constant must come in the same order with the same words and find the same constants (0x3F0-0x3F7 is overwritten by "programs"). */
+#define MESH (SRC + 0x3000)
+static u32 vu[1024][4], hv, ntag, nconst;
+static void hx(u32 x) { hv = (hv ^ x) * 0x01000193u; hv ^= hv >> 15; }
+static void ev(void) {
+    static const u32 w[][2] = { { 0xDA, 3 }, { 0x1F0, 16 }, { 0x2DA, 2 }, { 0x3F8, 8 } };
+    for (auto &q : w) for (u32 i = q[0]; i < q[0] + q[1]; i++) for (u32 k = 0; k < 4; k++) hx(vu[i][k]);
+    ntag++;
+}
+static int unp(u32 code, u32 s, u32 n) {
+    if ((code & 0x6F000000u) != 0x6C000000u) return 0;
+    for (u32 i = 0, a = code & 0x3FF; i < n; i++, a++) for (u32 k = 0; k < 4; k++) vu[a & 1023][k] = M32(s + 16 * i + 4 * k);
+    nconst++;
+    return 1;
+}
+static void walk(u32 t, u32 e, int deep) {
+    for (; t != e; t += 16) {
+        const u32 id = M32(t) >> 28, n = M32(t) & 0xFFFF, a = M32(t + 4), v1 = M32(t + 12);
+        if (id == 5) { if (M32(a) == 0x43414C4Cu) walk(a + 16, a + 32, 1); else { ev(); hx(a); hx(M32(t + 8)); } continue; }
+        if (id == 6) return;
+        if (unp(v1, a, n)) continue;                               /* a material */
+        if (!v1 && M32(a) == 0x01000404u && unp(M32(a + 12), a + 16, n - 1)) continue;
+        ev(); hx(M32(t + 8)); hx(v1); hx(n);
+        if ((a & 0x0FFFFFFF) >= BUF && (a & 0x0FFFFFFF) < SRC) { for (u32 k = 0; k < 4 * n; k++) hx(M32(a + 4 * k)); } else hx(a);
+        if (!v1) {
+            if (a == MESH + 0x100) unp(0x6C0201F8u, SRC + 0x40, 2);     /* a mesh in VIF codes that writes a constant */
+            for (u32 k = 0; k < 8; k++) vu[0x3F0 + k][ntag & 3] = ntag;
+        }
+    }
+}
+static u32 seq(u64 seed, int nat, u32 (*tags)[2]) {
+#define C(o, n, ...) (nat ? (void)__wrap_func_##n(__VA_ARGS__) : (void)o)
+#define Z4 0, 0, 0, 0
+#define Z8 0, 0, 0, 0, 0, 0, 0, 0
+    u32 np = 0;
+    const u64 keep = rs; rs = seed;
+    const u32 g = CTX + 0x80; u32 ch = rnd() % 2, c = g + 64 * ch;
+    M32(0x00873F48u) = g; M32(g) = 0; M16(g + 4) = (u16)ch;
+    for (u32 k = 0; k < 2; k++) { const u32 q = g + 64 * k; M32(q + 0x24) = TAG + 0x800 * k; M32(q + 0x2C) = M32(q + 0x30) = BUF + 0x2000 * k; M32(q + 0x48) = 0; }
+    M32(0x00872894u) = 1; M32(0x00872898u) = 2;
+    u32 from = M32(c + 0x24);
+    for (u32 i = 0, room = 0; i < 70 && room < 0x1700; i++, room += 192) {   /* (room: the same calls for both) */
+        const u32 op = rnd() % 26, s = SRC + 0x40 * (rnd() % 3), z = rnd();
+        h_sp = 0;
+        switch (op) {
+        case 0: case 1: C(func_00536B00(s, 0, Z4, 0, 0, Z8), 00536B00, s, 0, 0, 0); break;
+        case 2: C(func_00536390(s, 0, Z4, 0, 0, Z8), 00536390, s, 0, 0, 0); break;
+        case 3: C(func_005363A0(s, 0, Z4, 0, 0, Z8), 005363A0, s, 0, 0, 0); break;
+        case 4: C(func_00536410(s, 0, Z4, 0, 0, Z8), 00536410, s, 0, 0, 0); break;
+        case 5: C(func_00536420(z & 1, 0, Z4, 0, 0, Z8), 00536420, z & 1, 0, 0, 0); break;
+        case 6: C(func_00536940(0, 0, Z4, 0, 0, Z8), 00536940, 0, 0, 0, 0); break;
+        case 7: C(func_00536CE0(0, 0, Z4, 0, 0, Z8), 00536CE0, 0, 0, 0, 0); break;
+        case 8: C(func_00536A60(1 + z % 3, s, Z4, 0, 0, Z8), 00536A60, 1 + z % 3, s, 0, 0); break;
+        case 9: { static const u32 A[][2] = { { 0x2DA, 2 }, { 0x1F0, 8 }, { 0x1F8, 4 }, { 0x1FB, 1 }, { 0x3F6, 3 }, { 0x100, 5 }, { 0xD8, 4 }, { 0x2D0, 12 }, { 0x1EF, 2 }, { 0x3F8, 4 }, { 0xDA, 3 }, { 0xDA, 2 } };
+            const u32 *q = A[z % 12]; C(func_00537D40(g, q[0], s, q[1], Z4, Z8), 00537D40, g, q[0], s, q[1]); break; }
+        case 10: case 11: case 12: if (nat) dc_gp_mvp(z & 1 ? SRC + 0xC0 : SRC + 0x100, s); else { h_sp = 0; o_mvp(z & 1 ? SRC + 0xC0 : SRC + 0x100, s, 0, 0, 0, 0, 0, 0, Z8); } break;
+        case 13: if (nat) __wrap_func_00523300(s); else func_00523300(s, 0, Z4, 0, 0, Z8); break;
+        case 14: { const u32 n = z % 8 ? 1 + z % 3 : 27 + z % 5, l = SRC + 0x2000; room += 64 * n; for (u32 k = 0; k < n; k++) M32(l + 4 * k) = (z >> (k & 7)) % 5;
+            if (nat) __wrap_func_00522E50(SRC, l, n); else func_00522E50(SRC, l, n, 0, Z4, Z8); break; }
+        case 15: { M32(SRC + 0x2100) = 0x8000u | (1 + z % 3); C(func_00538210(SRC + 0x2100, 0, Z4, 0, 0, Z8), 00538210, SRC + 0x2100, 0, 0, 0); break; }
+        case 16: C(func_00537EA0(g, 0, Z4, 0, 0, Z8), 00537EA0, g, 0, 0, 0); break;
+        case 17: C(func_00523B80(0, 0, Z4, 0, 0, Z8), 00523B80, 0, 0, 0, 0); break;
+        case 18: case 19: case 20: { const u32 a = z % 5 ? MESH : MESH + 0x100; C(func_00537220(a, 4, 1, 0, Z4, Z8), 00537220, a, 4, 1, 0); break; }
+        case 21: C(func_005363C0(s, 0, Z4, 0, 0, Z8), 005363C0, s, 0, 0, 0); break;
+        case 22: {   /* a packet the game fills: the matrix */
+            if (z % 3) break;
+            const u32 d = nat ? __wrap_func_00537960(g, 1, 0, 0) : func_00537960(g, 1, 0, 0, Z4, Z8);
+            M32(d) = 0x01000404u; M32(d + 4) = M32(d + 8) = 0; M32(d + 12) = 0x6C0401FCu; for (u32 k = 0; k < 16; k++) M32(d + 16 + 4 * k) = M32(s + 4 * k);
+            h_sp = 0; if (nat) __wrap_func_00537B60(g, d + 80); else func_00537B60(g, d + 80, 0, 0, Z4, Z8); break; }
+        case 23: if (z % 3) break; {   /* another chain called: its PRMODE */
+            const u32 t = M32(c + 0x24), q = SRC + 0x2200; M32(q) = 0x43414C4Cu; M32(q + 16) = 0x30000002u; M32(q + 20) = s; M32(q + 24) = 0; M32(q + 28) = 0x6C0201F8u;
+            M32(t) = 0x50000000u; M32(t + 4) = q; M32(t + 8) = M32(c + 0x48); M32(t + 12) = 0; M32(c + 0x48) = 0; M32(c + 0x24) = t + 16; M32(c + 0x3C) = M32(c + 0x3C) + 1; break; }
+        case 24: if (z % 4) break;   /* the other buffer */
+            tags[np][0] = from; tags[np++][1] = M32(c + 0x24); if (np == 2) goto out;
+            ch ^= 1; c = g + 64 * ch; M16(g + 4) = (u16)ch; from = M32(c + 0x24); break;
+        case 25: { const u32 k = SRC + 0x40 * (z % 3) + 4 * (z >> 8 & 15); M32(k) = M32(k) ^ (z >> 12 & 1); break; }   /* (the ones refs point to change for both alike) */
+        }
+    }
+    tags[np][0] = from; tags[np++][1] = M32(c + 0x24);
+out:
+    rs = keep; if (nat) dc_gp_at = 0;
+    return np;
+}
+static long chains(const long N) {
+    long bad = 0; u64 all = 0, sent = 0;
+    for (long it = 1; it <= N; it++) {
+        const u64 seed = (u64)it * 0x9E3779B97F4A7C15ull + 5;
+        u32 h[2], n[2], np[2], tg[4][2];
+        rs = seed;
+        for (int k = 0; k < NR; k++) for (u32 a = R[k].a; a < R[k].a + R[k].n; a += 4) M32(a) = rnd();
+        for (u32 k = 1; k < 5; k++) for (u32 j = 0; j < 16; j++) if (rnd() % 4) M32(SRC + 64 * k + 4 * j) = M32(SRC + 4 * j);
+        M32(MESH) = 0x004E4D31u; M32(MESH + 4) = 16; M32(MESH + 0x100) = 0x01000404u;
+        save(S0);
+        for (int nat = 0; nat < 2; nat++) {
+            load(S0); np[nat] = seq(seed, nat, tg);
+            memset(vu, 0, sizeof vu); hv = 1; ntag = nconst = 0;
+            for (u32 k = 0; k < np[nat]; k++) { walk(tg[k][0], tg[k][1], 0); hx(77); }
+            ev(); h[nat] = hv; n[nat] = ntag; (nat ? sent : all) += nconst;
+        }
+        if ((h[0] != h[1] || n[0] != n[1] || np[0] != np[1]) && bad++ < 5) printf("test_gspacket: chain %ld: tags %u / %u, hash %08x / %08x\n", it, n[0], n[1], h[0], h[1]);
+        if (bad && getenv("CASES")) break;
+    }
+    printf("test_gspacket: %ld chains, constants %llu, sent %llu, %s (%ld differ)\n", N, (unsigned long long)all, (unsigned long long)sent, bad ? "FAIL" : "PASS", bad);
+    return bad;
+}
 int main(void) {
     const int fd = memfd_create("w", 0);
     if (fd < 0 || ftruncate(fd, WSZ)) return 2;
@@ -188,7 +294,7 @@ int main(void) {
         tr[0] = 0; h_sp = 0;
         const u32 r0 = F[f].o(a[0], a[1], a[2], a[3], rnd(), rnd(), rnd(), rnd(), x[0], x[1], x[2], 0, 0, 0, 0, 0);
         u32 t0[4]; memcpy(t0, tr, 16); save(S1); load(S0);
-        tr[0] = 0;
+        tr[0] = 0; dc_gp_at = 0;
         const u32 r1 = F[f].f ? F[f].f(x[0], x[1], x[2]) : F[f].n(a[0], a[1], a[2], a[3]);
         save(S2);
         per[f]++; notice += t0[0];
@@ -198,5 +304,6 @@ int main(void) {
             printf("test_gspacket: %s MISMATCH case %ld: v0 %08x / %08x, notices %u / %u, memory %s\n", F[f].name, it, r0, r1, t0[0], tr[0], d ? "differs" : "same");
     }
     printf("test_gspacket: %ld calls (%ld each), %ld with the shared-buffer notice, %ld kicks of the last program, %s (%ld mismatches)\n", N, per[1], notice, same, bad ? "FAIL" : "PASS", bad);
+    if (!bad || !getenv("CASES")) bad += chains(getenv("CASES") ? 40000 : 200000);
     return bad != 0;
 }

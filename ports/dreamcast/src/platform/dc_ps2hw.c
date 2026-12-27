@@ -476,8 +476,10 @@ bad:    st.bad++;
     R10(0x10009030u) = tadr;
 }
 #pragma GCC pop_options
+__attribute__((weak)) uint32_t dc_gp_at;              /* dc_gspacket.h */
 static __attribute__((noinline)) void dma_run(int ch) {
     if (ch == 1) {
+        dc_gp_at = 0;                                 /* (the next chain sends its constants itself) */
         const uint32_t chcr = R10(0x10009000u);
         if (((chcr >> 2) & 3) && ((chcr >> 6) & 1)) { DC_STAT(st.kicks[1]++; maybe_report()); dma_chain1(chcr); }
         else dma_chain(1);
@@ -525,7 +527,7 @@ uint32_t dc_hw_r32(uint32_t a) {
 }
 void dc_hw_w32(uint32_t a, uint64_t v64) {
     uint32_t v = (uint32_t)v64;
-    if (a >= 0x11000000u && a < 0x11010000u) { uint32_t *p = dc_vu_ee_ptr(a); if (p) *p = v; else st.bad++; return; }
+    if (a >= 0x11000000u && a < 0x11010000u) { uint32_t *p = dc_vu_ee_ptr(a); dc_gp_at = 0; if (p) *p = v; else st.bad++; return; }
     if (a >= 0x12000000u && a < 0x12002000u) {
         uint64_t *g = gs_reg(a); int sh = (a & 4) * 8;
         if (a == 0x12001000u) { *g &= ~((uint64_t)(v & 0x1F)); *g = (*g & ~0xFFFFFFE0ull) | (v & 0xFFFFFFE0u & ~0x200u); return; }
