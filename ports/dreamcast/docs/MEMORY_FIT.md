@@ -397,6 +397,7 @@ delta only from file bytes that an L2 slot in VRAM holds. The frame of a page in
 | not queued (`adq` 0), stored to all over | the first drop attempt queues it |
 | queued (`adq` 1, `adh` 0), raw slot free | clock: record forgotten, page to the raw tier (19.20) |
 | queued, no raw slot, file bytes in VRAM | `ad_pass`: AD from VRAM (3.5 ms, no disc), then the AD drop |
+| the same, and pages come back (restored or read again since the last flip) | `dc_vm_vraw_grow` takes a code slot that costs little (`dc_cold_l2_give`: empty, a spare copy, idle for 64 flips; never below 8) for the raw tier (2026-12-27) |
 | queued, no raw slot, bytes not in VRAM | stays resident; after play the AD is made from the disc; if a demand fault finds no other frame: `rt_last` |
 | stored to in at most DELTA_MAX sub-blocks, bytes in VRAM | delta drop; the return is a copy + the sub-blocks |
 | the same, bytes not in VRAM | delta drop too; the return reads the disc once (on purpose, below) |
