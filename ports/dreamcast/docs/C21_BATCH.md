@@ -63,6 +63,7 @@ Delete this file when the batch is through.
 | 5f9d27d1b | dc_near_m: two vertices a round (hw-kern; read by a666) | -0.04 to -0.06 all | NOT in the c21 discs, from c21b on; game, console (near_eq complete 0 bad) |
 | 44867fb28 | node tree of an object without motion 0x518B00, 0x5189D0, 0x518750 native (hw-prep4, with the link check 85d4dc59f; read by ac11) | -0.05 to -0.15, m60 most | NOT in the c21 discs. The link check of 85d4dc59f never reports (it walks characters): author's fix to come |
 | 0da8b0384 | turns 0x518650 / 0x5186D0, inverses 0x518450 / 0x518310 native (hw-prep4; read by ac11) | -0.05 all | NOT in the c21 discs. Of the VU registers only vf10 is left as the original does |
+| e39af6569 | the link check for 64-bit arguments of wrapped functions walks lines now (hw-prep4; read by ac11) | 0 | NOT in the c21 discs; run on the real rows, not in a whole link: may stop the link with a list |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
