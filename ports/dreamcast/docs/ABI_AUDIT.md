@@ -115,6 +115,12 @@ Decomp-side indirect calls with l/W/d: 2. One is sqstd_printcallstack (variadic 
 w19 vcall26 {f32,0} pair, which is benign because a non-wide target ignores r6.
 Fix: candidate sites call `mips_resolve_w(addr, hi(a1)|0, hi(a2)|0, hi(a3)|0)`. For the 8 targets it publishes `dc_wide_hi[]` and
 returns a universal adapter that calls the real slot layout. Any other target resolves exactly like mips_resolve.
+Since 27 Dec 2026 the vtable words of the 8 targets (12 words; no other data word of the executable or the overlays and no lui/addiu pair of the executable holds
+such an address) are patched to the adapters `W_func_X` themselves (gamelink.py), so a word >= 0x40000000 is called as it is once the
+halves are published: inline at the sites of src/game/hot_indirect.txt (mips2c `mips_rs_w`), in the first line of mips_resolve_w
+elsewhere. mips2c.py stops the build when code builds the address of one of the 8.
+A matched C++ unit that calls such a virtual itself would hand its halves over in registers, not in dc_wide_hi: none does (virtuals
+with a 64-bit or by-value parameter in src/ and include/: slots 3, 26, 46, 47); a new one has to call through mips_resolve_w.
 Targets are weak references, so nothing is pulled into the link closure. Measured on 6 sample units: 33 sites cost +204 B of text,
 about 6.2 B per site, so about 26 KB over 4,176 sites. wide_ind.o is 592 B. The adapter disassembly is checked in tests 6.
 
@@ -425,7 +431,8 @@ Fixes (`tools/audit/ret_patch.py` writes both patches against the current lead f
     The others: 0x16E230, 0x16E260 (32 callers), 0x16E290, 0x16E480, 0x16E820, 0x16E830, 0x16EB70, 0x182E40, 0x1F7C90,
     0x34B8B0, 0x3E43E0.
 - Not proposed: the 247 accidental 3a rows. They work because the decomp body ends in the same call as the original
-  and gamelink compiles with -fno-optimize-sibling-calls; `gcc_ret` re-verifies them on each run.
+  and nothing after it writes r0 (as a tail call the callee's r0 is the result all the more); `gcc_ret` re-verifies them on
+  each run (it must read `jmp @Rn` as the end of such a body).
 
 Test `tests/audit/retabi/run.py` (53 checks, 0 failures):
 - both patches apply to copies of the current files;
@@ -2562,3 +2569,25 @@ Run (about 20 minutes on a busy laptop, `NC_CACHE=file` keeps the original's hal
 - 79 bool parameters rewritten to whole-register tests, 0 written or address-taken, so that class has no gap.
 - `tools/audit/void_ret.py` does not cover `src/overlays` (translated anyway).
 - c657aae4: the object store keeps `<obj>.uninit` / `.layout`; entries stored before it show as `.noside` (not covered).
+
+## 46. Arguments no caller gives (`tools/argmask.py` `given`, mips2c x_analyse, 2026-12-27)
+
+A computed call makes all 8 + 8 argument registers live in the function around it, and through it in every caller: 13,994 of
+29,322 rows were 8 / 8. Most of these parameters are leftovers that nobody set. Three rules, together with the liveness:
+
+1. Return edges keep only what E1 passes on: what the function's own code reads after the call, or what the next callee reads
+   (column 3). A function with such an own read (E1X, hand-written) keeps all the call cannot write.
+2. `given`, per function: (a) what no call site holds is no parameter. A site holds what was written on some path since the last
+   call, what a call in between cannot write, and the caller's own parameters still in their registers. (b) A direct call passes
+   every parameter, so what one direct site does not hold is none. (c) Arguments fill a0.. and f12.. in order: a gap ends them.
+   Exceptions: what the function's own code, or a direct callee it hands the register on to, reads stays; an address-taken
+   function gets a0-a3 and what its vtable slots' sites hold, one with a pointer elsewhere or without a call site what any
+   computed call holds.
+3. mips2c: a register beyond the function's own row starts as a leftover, so a computed call gets no made-up 0 for it, and
+   nothing above the first gap at a computed call is passed (last column `g....` of the may-def file).
+
+Call sites no entry reaches (391 direct ones, 270 targets) say nothing under (b): `this` thunks no list names (0x1F32B0:
+`j func_1F2170 / addiu a0,-0xC`) looked like callers that pass a0 alone. Their targets count as reached by any computed call.
+
+Check against the 3,367 natives with a prototype: no declared parameter lost. Without the exception for reads seven are:
+0x534E70, 0x67EB10, 0x67ECC8 (read by the own code), 0x6B47A0, 0x6B4888, 0x6C4808, 0x6C4868 (universal 8 + 8 lists).

@@ -64,9 +64,9 @@ static void setup(void) {
     M32(BA + 12) = rnd() % 3 ? 0 : BA + 0x60; M32(BA + 0x6C) = rnd() % 2 ? 0 : BA + 0x90; M32(BA + 0x9C) = 0; M32(BB + 12) = rnd() % 3 ? 0 : BB + 0x60; M32(BB + 0x6C) = 0;
     M32(SA) = M32(SB) = M32(DISP) = VT; M32(VT + 0x3C) = 0x1000; M32(VT + 0x40) = 0x1010; M32(VT + 0x18) = 0x1020; M32(VT + 0x14) = 0x1030; M32(SB + 12) = rnd() % 2 ? 5 : 3; M32(SA + 12) = 3; MF(SA + 0x10) = fabsf(rf(0.2f)); MF(SB + 0x10) = fabsf(rf(0.2f));
     M32(ENV + 0x60) = SET; M8(ENV + 0x68) = rnd() % 2; M32(SET + 0x10) = rnd() % 3 == 0; if (rnd() % 2) MF(SET + 12) = -1; if (rnd() % 2) MF(SET + 4) = MF(SET + 8) = 3;
-    const u32 res = RES0; M32(res) = H + 0x1800 + 48 * (rnd() % 3); M32(res + 4) = 0x444; M32(res + 0x3080) = rnd() % 3 ? POT : 0; M32(POT) = POT + 0x20; M32(POT + 4) = POT + 0x80;
+    const u32 res = RES0; M32(res) = H + 0x1800 + 48 * (rnd() % 3); M32(res + 4) = 0x444; M32(res + 0x3080) = rnd() % 3 ? POT : 0; M32(POT) = POT + 0x20; M32(POT + 4) = POT + 0x80; if (rnd() % 8 == 0) M32(POT) = POT + 0x20 + 12 * (rnd() % 8);
     man_ = which_ == 2 || rnd() % 2 ? CACHE + 12 : CACHE + 0x80; head_ = rnd() % 4 ? HEAD : 0; if (which_ == 3 && !head_) head_ = HEAD; agent_ = which_ == 3 && rnd() % 3 == 0 ? 0 : AGENT;
-    const u32 m = man_, n = rnd() % 5, na = 1 + rnd() % 5, nb = 1 + rnd() % 5; M8(m) = na; M8(m + 1) = nb; M8(m + 2) = n; M8(m + 3) = 0;
+    const u32 m = man_, n = rnd() % 5, most = rnd() % 4 ? 5 : 8, na = 1 + rnd() % most, nb = 1 + rnd() % most; M8(m) = na; M8(m + 1) = nb; M8(m + 2) = n; M8(m + 3) = 0;
     for (u32 i = 0; i < na + nb; i++) M16(m + 4 + 8 * n + 2 * i) = rnd() % 5;
     for (u32 i = 0; i < n; i++) { const u32 e = m + 4 + 8 * i, x = 1 + rnd() % 3, y = 1 + rnd() % (4 - x); M8(e) = x; M8(e + 1) = y; M16(e + 2) = rnd(); for (u32 k = 0; k < 4; k++) M8(e + 4 + k) = 8 * 2 * (k < x ? rnd() % na : na + rnd() % nb) + rnd() % 8; }
     const u32 c = CACHE, x = 1 + rnd() % 3, y = 1 + rnd() % (4 - x); M8(c + 8) = x; M8(c + 9) = y; M8(c + 10) = rnd(); M8(c + 11) = rnd(); for (int i = 0; i < 4; i++) M16(c + 2 * i) = rnd() % 5;

@@ -26,6 +26,10 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
   own build/gdi); `GDI=path/disc.gdi [ELF=...]` tests an existing image without a snapshot (on the Deck use
   `GDI=build/gdi/disc.gdi`, no 1 GB snapshot copy). User rule: delete superseded Deck runs / snapshots
   (`build/run_bN`, `build-snap/*`) once their results are fetched (`tools/deck/deck.sh fetch build/run_bN`).
+- Before every console disc: `tools/input/traps.py ELF GDI PAD...` runs pads on a core that reports what the console traps and Flycast
+  lets pass (unaligned 2, 4 and 8 byte accesses, a function that returns with FPSCR.PR / SZ / FR set). Wanted: `traps: 0 places`. Pads: the
+  bench table, the stage chains of `tests/stage/sweep_chains.txt` (`sweep_pad.py`), hub, menus, saving. A run of another check counts if it is made with this
+  core (then `--read OUT`).
 - Inputs: the tree's converted assets, the repo's git-ignored orig/ links and ~/Desktop/game (a fresh worktree has
   none: Deck trees get them from `deck.sh` seeding). test-host never starts an asset stage. Serial check after the
   runs: FATAL / HEAP EXHAUSTED / not IOP memory anywhere, KOS "Out of memory" only after the boot pool sizing

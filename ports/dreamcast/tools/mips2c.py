@@ -1048,9 +1048,11 @@ XBASE = 0x30F     # a0-a3 f12 f13: always passed to a vtable-slot callee (regist
 # cache depends on that file): one listed there without `f` (new in this link) has a column 3 from its MIPS body, so
 # its call sites keep every register (AFULL). Read by load_tables (gamelink's spawned pool workers start after the write).
 NATNEW = set()
+GIVEN = {}        # func -> ARGR bits some caller gives it (argmask `given`, last column `g....`); missing = all
 if os.environ.get('MIPS2C_MAYDEF'):   # argmask_x.py ARGMASK_MAYDEF_OUT (same bit order: a0-a3 t0-t3 f12-f19)
     MAYDEF = {l.split()[0]: int(l.split()[1], 16) for l in open(os.environ['MIPS2C_MAYDEF']) if l.strip() and not l.startswith('slot')}
     OWNIN = {p[0]: int(p[2], 16) for p in (l.split() for l in open(os.environ['MIPS2C_MAYDEF'])) if len(p) >= 3}
+    GIVEN = {p[0]: int(p[-1][1:], 16) for p in (l.split() for l in open(os.environ['MIPS2C_MAYDEF'])) if p[-1][0] == 'g'}
 def natnew_load():
     NATNEW.clear(); md = os.environ.get('MIPS2C_MAYDEF')
     nf = os.path.join(os.path.dirname(os.path.abspath(md)), 'argmask_fixed.txt') if md else None
@@ -1203,11 +1205,15 @@ def x_analyse(body, jt, ret_float, name=None):
         calls = {i: (d, k & AFULL) for i, (d, k) in calls.items()}
     # staleness (forward, must; both rules at once): set by a call's kill, cleared by any (may-)definition
     TOP = -1; st = [TOP] * n
-    if n: st[0] = 0
+    # a register beyond the function's own row holds nothing at its entry: no caller gives it, or nothing reads it (argmask.py
+    # `given`, docs/ABI_AUDIT.md section 46); a later computed call then gets no made-up 0 for it
+    ab = 0
+    if name in MASKS: ab = AFULL & ~(((1 << MASKS[name][0]) - 1) | (((1 << MASKS[name][1]) - 1) << 8))
+    if n: st[0] = ab | ab << 16 | (AFULL & ~GIVEN.get(NAME2F.get(name, name), AFULL)) << 32
     work = [0] if n else []
     def out(i, s):
-        s &= ~(dfn[i] | dfn[i] << 16)
-        if i in dslot and dslot[i] in calls: s |= calls[dslot[i]][1]
+        s &= ~(dfn[i] | dfn[i] << 16 | dfn[i] << 32)
+        if i in dslot and dslot[i] in calls: k = calls[dslot[i]][1]; s |= k | (k & AFULL) << 32
         return s
     while work:
         i = work.pop(); o = out(i, st[i])
@@ -1221,13 +1227,58 @@ def x_analyse(body, jt, ret_float, name=None):
     for i, (d, k) in calls.items():
         kill[i] = k & AFULL
         sd = st[d] if st[d] != TOP else 0
-        sd = sd & ~(dfn[d] | dfn[d] << 16) if st[i] != TOP else 0   # at the call: after its delay slot, before its own kill
+        sd = sd & ~(dfn[d] | dfn[d] << 16 | dfn[d] << 32) if st[i] != TOP else 0   # at the call: after its delay slot, before its own kill
         # a convention leftover stays an argument only for a callee whose own code reads that register (x_calluse)
         stale[i] = (sd & AFULL) | (sd >> 16 & AFULL & ~x_calluse(body, i, lab))
+        # a computed call: arguments fill a0.. and f12.. in order. What lies above a register that holds no argument (written by
+        # an earlier call, or not given to this function: argmask.py `given`, bits 32-47) is scratch
+        if not held and body[i][1] == 'jalr':
+            h = sd >> 32
+            for m in (0x00FF, 0xFF00): stale[i] |= m & -(h & m & -(h & m))
     return kill, stale
 
 XGI = '({ u32 g_; __asm__("" : "=r"(g_)); g_; })'   # unspecified value: no instruction, no live range before the call
 XGF = '({ f32 g_; __asm__("" : "=f"(g_)); g_; })'
+
+# ---------------- word copies through an FPR (lwc1 fX, a; swc1 fX, b) ----------------
+# SH-4 has no fmov.s with a displacement: each float load / store builds its address first (mov rA,rB; add #k,rB), a
+# mov.l does not. A straight-line lwc1 whose value is only stored again is loaded as a 32-bit word and stored from that
+# word. The FPR local still gets the same bits, so a reader this pass overlooked reads the same value: the tests below
+# only decide where it pays (the value is dead after the last store and GCC drops the FPR copy), not whether it is
+# right. Same accesses, same width, same order.
+WC_WIN = 6   # emitted lines between load and store at most: a word kept longer costs a scarce integer register
+WC_LD = re.compile(r'(f\d+) = \*\(f32\*\)([^;]*);')
+WC_ST = re.compile(r'\*\(f32\*\)([^;{}=]*) = (f\d+);')
+WC_F = re.compile(r'\bf(?:[12]?\d|3[01])\b(?!\.)')
+def word_copies(out, ret):
+    """rewrite such pairs in the emitted lines; -> the word locals to declare"""
+    rd = []; wr = []
+    for l in out:
+        t = l.replace('RET', ret).replace('ARGS', 'f12 f13 f14 f15 f16 f17 f18 f19'); r = set(); w = set()
+        for m in WC_F.finditer(t): (w if re.match(r' = ', t[m.end():]) else r).add(m[0])
+        rd.append(r); wr.append(w)
+    exposed = set(); have = set()   # FPRs some line reads without a write before it since the last label
+    for l, r, w in zip(out, rd, wr):
+        if ':;' in l: have = set()
+        exposed |= r - have; have |= w
+    names = []
+    for i, l in enumerate(out):
+        m = WC_LD.fullmatch(l)
+        if not m: continue
+        f = m[1]; st = []; ok = False
+        for j in range(i + 1, len(out)):
+            if ':;' in out[j]: ok = f not in exposed; break
+            if f in rd[j]:
+                s = WC_ST.findall(out[j])
+                if j - i > WC_WIN or len(s) != 1 or s[0][1] != f or len(re.findall(rf'\b{f}\b', out[j].replace('RET', ret))) != 1: break
+                st.append(j)
+            if f in wr[j]: ok = True; break
+            if re.search(r'\b(?:goto|RET|switch)\b', out[j]): ok = f not in exposed; break
+        if not ok or not st: continue
+        n = f'wc{len(names)}'; names.append(n)
+        out[i] = f'{f} = dc_ee_f({n} = *(u32*){m[2]});'
+        for j in st: out[j] = WC_ST.sub(lambda q: f'*(u32*){q[1]} = {n};', out[j])
+    return names
 
 LAZYP = True
 LZMAX = 2   # B53-P: param loads per t-param at most (100 units: cap 1/2/3/none = -876/-900/-880/-420 B)
@@ -1704,7 +1755,6 @@ def translate_func(name, body, decls, ret_float):
         if fl: return f'{sp}f0 = {fn}({args});'
         if kv: return f'{sp}{fn}({args});'
         return f'{sp}r_v0 = (u64)(s64)(s32){fn}({args});'
-    ICS = {}   # B56-I: body index -> this function's inline-cache variable (hot functions only)
     def resolver(i):
         """Resolve expression for the indirect call at body[i] (jalr / jr). Slot = `lw R, 8+4N(Y)` defining the jump
         register in the same straight-line block (MW virtual call); other definitions (callback, label between)
@@ -1721,11 +1771,9 @@ def translate_func(name, body, decls, ret_float):
             need = set().union(*[w for sl, w in WIDE_ROWS if slot is None or sl is None or slot in sl])
             if need:   # only the upper halves a reachable row uses (others 0: one mov each)
                 hs = ', '.join(f'(u32)(r_{r} >> 32)' if r in need else '0u' for r in ('a1', 'a2', 'a3'))
-                if name in HOTIND: return f'mips_ic_w(&{ICS.setdefault(i, f"dc_ic_{name}_{len(ICS)}")}, (u32)r_jt, {hs})'
+                if name in HOTIND: return f'mips_rs_w({sum({"a1": 1, "a2": 2, "a3": 4}[r] for r in need)}, (u32)r_jt, {hs})'
                 return f'mips_resolve_w((u32)r_jt, {hs})'
-        # a word >= 0x40000000 is the linked function's own address (vtables are patched at build time, make_psdata --fnptr): no lookup
-        if name in HOTIND: return f'((s32)((u32)r_jt << 1 | (u32)r_jt) < 0 ? (void *)(u32)r_jt : mips_ic(&{ICS.setdefault(i, f"dc_ic_{name}_{len(ICS)}")}, (u32)r_jt))'
-        return 'mips_resolve((u32)r_jt)'
+        return f'{"mips_rs" if name in HOTIND else "mips_resolve"}((u32)r_jt)'
     def tailcall(i=None):
         PUBAT[:] = [i, None]
         fn = f'((MIPS_FN_{"F" if ret_float else "I"})({resolver(i)}))'
@@ -1744,7 +1792,7 @@ def translate_func(name, body, decls, ret_float):
         v = (his[0] << 16) + (num(ops[2]) if mn == 'addiu' else num(ops[2]) & 0xFFFF)
         v &= 0xFFFFFFFF
         if v not in FUNCS: return None
-        f = f'func_{v:08X}'; calls.add(f)
+        wide_addr(v); f = f'func_{v:08X}'; calls.add(f)
         return f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'
     jt = jt_target_labels(body, addr_of) if addr_of is not None else None
     XDROP, XREST = x_saves(body, jt) if XSAVE else (set(), {})
@@ -1876,7 +1924,7 @@ def translate_func(name, body, decls, ret_float):
             # a lone lui can build a 64 KiB-aligned function address: valid if no addiu/ori completes it
             v = (num(ops[1]) & 0xFFFF) << 16
             if (ops[0].strip(), num(ops[1]) & 0xFFFF) in LUI_FACTS and num(ops[1]) & 0xFFFF not in LUI_BAD:
-                f = f'func_{v:08X}'; calls.add(f)
+                wide_addr(v); f = f'func_{v:08X}'; calls.add(f)
                 out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); KNOWN.pop(ops[0], None); i += 1; continue
         if JTLW and addr_of is not None and addr_of.get(i) in JTLW:
             kk, xr, off = JTLW[addr_of[i]]; JEA.add(kk)
@@ -1889,10 +1937,12 @@ def translate_func(name, body, decls, ret_float):
     for m in re.finditer(r'\bq_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
     if name in QARG: used_q.add(QARG[name])
     ret = 'f0' if ret_float else 'r_v0' if name in WRET else '(u32)r_v0'
+    wcs = word_copies(out, ret)
     rtype = 'f32' if ret_float else 'u64' if name in WRET else 'u32'
     regs = ', '.join(['r_' + r for r in REGS[1:] if not NARROW >> REGS.index(r) & 1] + ['r_jt'])
     regs32 = ', '.join('r_' + r for r in REGS[1:] if NARROW >> REGS.index(r) & 1)
     if regs32: regs += f'; dc_sx {regs32}'
+    if wcs: regs += '; u32 ' + ', '.join(wcs)
     qs = ''.join(f' u64 q_{q} = 0;' for q in sorted(used_q) if q != 'zero') + ''.join(f' u32 jea{k:08X} = 0;' for k in sorted(JEA))
     ni, nf = (MASKS[name][0], MASKS[name][1]) if name in MASKS else (8, 8)
     sl = gcc_slots(ARGI[:ni], WIDE.get(name, ()))
@@ -1946,7 +1996,7 @@ def translate_func(name, body, decls, ret_float):
         head.insert(0, f'#error "mips2c: {name} reads incoming stack args up to +{inarg} > INARG_RMAX {INARG_RMAX}"')
     if ARGSP_SEL and uses_inargs and MASKS.get(NAME2F.get(name, name), (0, 0, 1))[2] == 0:
         head.insert(0, f'#error "mips2c: {name} reads incoming stack args (+{min(inoffs) - own}..+{max(inoffs) - own}) but its argmask column 4 is 0: callers skip dc_mips_argsp"')
-    return ''.join(f'static dc_ic_t {v};\n' for v in ICS.values()) + '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls
+    return '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls
 
 # MW runtime pointer-to-member call helpers take $t9 (= &pmf) as a hidden input that the universal 8+8 call ABI
 # drops; call sites pass it explicitly to the native equivalents in src/platform/dc_ptmf.c
@@ -1992,19 +2042,19 @@ extern "C" void ps2_di(void); extern "C" void ps2_ei(void); extern "C" int ps2_c
 extern "C" u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0);
 extern "C" void *mips_resolve(u32 addr);
 extern "C" void *mips_resolve_w(u32 addr, u32 hi_a1, u32 hi_a2, u32 hi_a3);
-/* per-site inline cache of a hot computed call (build-xlate/REVIEW.md B56-I): {key, fn} read key, fn, key like
- * dc_rmemo_get; a miss resolves in dc_ic_miss[_w] (wide_ind.c), which stores the answer only when mips_resolve
- * memoised that same pointer (exact) */
-typedef struct { volatile u32 key; void *volatile fn; } dc_ic_t;
-extern "C" void *dc_ic_miss(dc_ic_t *ic, u32 addr);
-extern "C" void *dc_ic_miss_w(dc_ic_t *ic, u32 addr, u32 hi_a1, u32 hi_a2, u32 hi_a3);
-static inline __attribute__((always_inline)) void *mips_ic(dc_ic_t *ic, u32 a) {
-    u32 k1 = ic->key; void *f = ic->fn; u32 k2 = ic->key;
-    return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss(ic, a);
+/* hot computed call (src/game/hot_indirect.txt): a word >= 0x40000000 is the code itself (make_psdata --fnptr puts linked addresses,
+ * or a wide function's W_ adapter, into the vtables at build time): no lookup. mips_rs_w publishes the upper halves a
+ * reachable adapter reads: need = 1 a1 | 2 a2 | 4 a3, a literal of the translator (a half may be a constant and needed all the same). Anything else goes to the resolver (dc_mips_rt.c, wide_ind.c). */
+extern "C" volatile u32 dc_wide_hi[4];
+static inline __attribute__((always_inline)) void *mips_rs(u32 a) {
+    return __builtin_expect((s32)(a << 1 | a) < 0, 1) ? (void *)a : mips_resolve(a);
 }
-static inline __attribute__((always_inline)) void *mips_ic_w(dc_ic_t *ic, u32 a, u32 h1, u32 h2, u32 h3) {
-    u32 k1 = ic->key; void *f = ic->fn; u32 k2 = ic->key;
-    return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss_w(ic, a, h1, h2, h3);
+static inline __attribute__((always_inline)) void *mips_rs_w(int need, u32 a, u32 h1, u32 h2, u32 h3) {
+    if (__builtin_expect((s32)(a << 1 | a) >= 0, 0)) return mips_resolve_w(a, h1, h2, h3);
+    if (need & 1) dc_wide_hi[1] = h1;
+    if (need & 2) dc_wide_hi[2] = h2;
+    if (need & 4) dc_wide_hi[3] = h3;
+    return (void *)a;
 }
 /* always_inline: at -Os GCC kept an out-of-line copy of dc_ee_divf / dc_ee_rsqrtf in 215 units (b17), so a division
  * cost a call and the spills of every live caller-saved register around it (build-sh4/perf/eeinline, docs/SH4_PERF.md).
@@ -2053,8 +2103,13 @@ QARG = {'func_005B6DE8': 't0'}
 # (src/game/wide_indirect.txt, generated by tools/audit/jalr_wide.py; docs/ABI_AUDIT.md class 2). A jalr / computed
 # tail call whose vtable slot can reach one resolves through mips_resolve_w(addr, hi(a1), hi(a2), hi(a3)): for those
 # targets it returns a universal-signature adapter (tools/audit/gen_wide_ind.py -> wide_ind.c) that re-inserts the
-# upper halves the universal call drops; any other target resolves exactly as mips_resolve.
+# upper halves the universal call drops; any other target resolves exactly as mips_resolve. (The vtable words hold the
+# adapters since 27 Dec 2026: a word >= 0x40000000 is called as it is, with the halves published.)
 WIDE_ROWS = []   # (vtable slots or None = any, wide registers) per wide_indirect.txt row
+WIDEFN = set()   # their PS2 addresses. A pointer to one must be its W_ adapter: gamelink puts that into the vtable words, the only
+                 # places that hold such a pointer in the PS2 code and data; code that builds one stops the build here
+def wide_addr(v):
+    if v in WIDEFN: raise SystemExit(f'mips2c: code builds the address of the wide function {v:08X} (src/game/wide_indirect.txt): use its W_ adapter')
 TRACE = True     # per-function entry store dc_trace[dc_trace_i++ & 31] = addr (fault reports: dc_trace_dump); MIPS2C_TRACE=0 omits it
 ARGSP_SEL = False   # MIPS2C_ARGSP=sel (gamelink default): publish dc_mips_argsp only where the callee may read stack args
 XARGS = set()    # src/game/include/xargs.h names (translated callees with stack args called through GCC-ABI entries)
@@ -2066,8 +2121,8 @@ BZERO = True     # MWCC byte-clear loops -> memset (bzero_loop); MIPS2C_BZERO=0 
 FRET = set()     # functions returning float in f0 (src/game/fret.txt, tools/audit/ret_abi.py): defined with an f32 return
 INLINE = {}      # B56-L (gamelink MIPS2C_INLINE): func -> (tail-call target or None, core [(mn, ops)]) of a tiny translated
                  # leaf / tail-call thunk; a direct call to it is replaced by its core (+ the call to the target)
-HOTIND = set()   # B56-I (gamelink MIPS2C_HOTIND, src/game/hot_indirect.txt): functions whose computed calls get a
-                 # per-site inline cache
+HOTIND = set()   # B56-I (gamelink MIPS2C_HOTIND, src/game/hot_indirect.txt): functions whose computed calls
+                 # test the word inline (mips_rs[_w]) instead of calling the resolver
 SYM2F = {}       # config/symbols.txt name -> func_XXXXXXXX (named `jal` operands of src/asm units, B56-L)
 INL_MAX = 8      # B56-L: at most this many core instructions (besides own frame / ra save-restore and nops); 4 until
                  # ws-cg (2026-12-21): with the matched decomp C/C++ callees (gamelink) most sites are 1-4 instructions
@@ -2234,12 +2289,13 @@ def load_tables():
                 if m: SYM2F[m.group(1)] = f'func_{int(m.group(2), 16):08X}'
     fa = os.environ.get('MIPS2C_FUNCS')   # file of PS2 function start addresses (written by gamelink.py)
     if fa and os.path.exists(fa): FUNCS = {int(l, 16) for l in open(fa) if l.strip()}
-    WIDE_ROWS.clear()
+    WIDE_ROWS.clear(); WIDEFN.clear()
     wi = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'wide_indirect.txt')
     if os.path.exists(wi):
         for l in open(wi):
             p = l.split('#')[0].split()
             if len(p) >= 5:
+                WIDEFN.add(int(p[0][5:], 16))
                 WIDE_ROWS.append((None if p[4] == '-' else {int(x) for x in p[4].split(',')},
                                   set() if p[3] == '-' else set(p[3].split(','))))
     FRET.clear()

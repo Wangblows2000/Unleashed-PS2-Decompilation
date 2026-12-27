@@ -1,9 +1,7 @@
-# Translated functions whose computed calls (jalr / computed tail jumps) are hot: each such site gets a per-site inline
-# cache (mips2c B56-I, build-xlate/REVIEW.md): the resolved SH-4 pointer is checked inline (key, fn, key) and the
-# resolver runs only on a miss (dc_ic_miss[_w], wide_ind.c). Exact for any list: a miss resolves as before and only
-# answers mips_resolve memoises are cached. A site that keeps missing (megamorphic) stops refilling for the rest of a
-# window (wide_ind.c fill budget), so listing one adds no masked store per call. Cost ~40 B of code per site, so a
-# function is listed only when its resolver samples reach 2 per computed-call site.
+# Translated functions whose computed calls (jalr / computed tail jumps) are hot: each such site tests inline whether the word is
+# linked code (>= 0x40000000: the vtables hold SH-4 addresses since the build patches them) and calls it; only another word goes to
+# mips_resolve[_w] (mips2c prelude, mips_rs / mips_rs_w). Exact for any list. Costs some 10 B of code per site against the plain
+# resolver call, so a function is listed only when it is hot.
 # Source: g84 PROF runs of b84 (Dragon Road act 1, night stage n3c), samples in mips_resolve / mips_resolve_w /
 # dc_ic_miss[_w] / dc_ic_fill by calling function (the memo-hit path is a leaf and dc_ic_fill a tail call: PR = the
 # call site). Functions listed before (b52 data) are kept while translated: a working inline cache hides their samples.
@@ -54,3 +52,18 @@ func_005D1490
 func_005D1680
 func_0059FF00
 func_0041B620
+# Computed-call sites found by the 24 Dec traces (tools: resolver calls by caller), 2-10 calls an update each
+func_001BC3A0
+func_001084F0
+func_000D17E0
+func_0028DF20
+func_00222D80
+func_00388EA0
+func_00108500
+func_005DDB70
+func_005DAD30
+func_000DEC80
+func_005D95D0
+func_005DAA10
+func_0055F480
+func_000FFD20

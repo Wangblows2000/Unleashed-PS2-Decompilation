@@ -1,9 +1,10 @@
 /* Host test of build/game/wide_ind.c (tools/audit/gen_wide_ind.py): mips_resolve_w with its memo, and the miss path
- * of the per-site inline caches mips2c emits at hot computed calls (dc_ic_miss / dc_ic_miss_w, with the inline hit
- * paths mips_ic / mips_ic_w copied from the tools/mips2c.py prelude). tests/asm_c/test_resolve_w.sh builds it against
+ * of the natives' per-site inline caches (dc_ic_miss / dc_ic_miss_w, with the inline hit paths of gf_ic / gf_ic_w in
+ * src/platform/dc_gamefast.c as mips_ic / mips_ic_w). tests/asm_c/test_resolve_w.sh builds it against
  * a generated wide_ind.c, the real src/game/wide_indirect.txt rows and stub targets that record their row index.
  * mips_resolve is modelled with its memo (dc_resolve_memo.h) and the answer classes the inline caches must respect:
- *   wide   the PS2 and the SH-4 form of each wide row's function: answer = that function (memoised)
+ *   wide   each wide row's PS2 address (answer = that function, memoised) and its adapter's own address, as the vtable words
+ *          hold it: answered as it is, never kept by a site, the halves published on every call
  *   plain  game functions: answer = a fixed pointer (memoised)
  *   ovl    overlay code: the answer changes with residency (an epoch flipped every 997 calls), never memoised
  *   bad    corrupt targets: the bad-call stub, never memoised; and 0
@@ -26,7 +27,7 @@ void *mips_resolve_w(uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3);
 typedef struct { volatile uint32_t key; void *volatile fn; } dc_ic_t;
 void *dc_ic_miss(dc_ic_t *ic, uint32_t addr);
 void *dc_ic_miss_w(dc_ic_t *ic, uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3);
-static inline void *mips_ic(dc_ic_t *ic, uint32_t a) {   /* = tools/mips2c.py prelude */
+static inline void *mips_ic(dc_ic_t *ic, uint32_t a) {   /* = gf_ic, without its test of the word */
     uint32_t k1 = ic->key; void *f = ic->fn; uint32_t k2 = ic->key;
     return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss(ic, a);
 }
@@ -34,9 +35,14 @@ static inline void *mips_ic_w(dc_ic_t *ic, uint32_t a, uint32_t h1, uint32_t h2,
     uint32_t k1 = ic->key; void *f = ic->fn; uint32_t k2 = ic->key;
     return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss_w(ic, a, h1, h2, h3);
 }
-extern void *t_wide[]; extern int t_nwide; extern volatile int t_hit;   /* test_resolve_w stubs (generated) */
+extern void *t_adapt[]; extern void *t_wide[]; extern int t_nwide; extern volatile int t_hit;   /* test_resolve_w stubs (generated) */
 typedef uint32_t (*ufn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                         float, float, float, float, float, float, float, float);
+
+/* the inline form at translated hot sites, text of the mips2c.py prelude (prelude.h, cut out by test_resolve_w.sh) */
+typedef uint32_t u32; typedef int32_t s32; typedef uint64_t u64; typedef int64_t s64;
+void *mips_resolve(uint32_t addr);
+#include "prelude.h"
 
 #define NP 400
 #define NO 40
@@ -56,6 +62,7 @@ static int cls(uint32_t a, int *ix) {
     *ix = 0; return 'b';
 }
 static void *ref(uint32_t a) {   /* mips_resolve's answer */
+    if (a >= 0x40000000u) return (void *)(uintptr_t)a;   /* linked code: the word itself */
     int i, c = a ? cls(a, &i) : 'b';
     switch (c) {
     case 'w': return t_wide[i];
@@ -66,6 +73,7 @@ static void *ref(uint32_t a) {   /* mips_resolve's answer */
 }
 void *mips_resolve(uint32_t a) {   /* model: memo, slow path, store only memoisable answers (dc_mips_rt.c) */
     void *f;
+    if (a >= 0x40000000u) return ref(a);
     if (a && (f = dc_rmemo_get(a))) return f;
     f = ref(a);
     int i; int c = a ? cls(a, &i) : 'b';
@@ -104,7 +112,8 @@ static void check_w(int s, uint32_t a, void *r, uint32_t h1, uint32_t h2, uint32
 int main(int argc, char **argv) {
     int budget = argc > 1 && atoi(argv[1]);
     if (t_nwide < 2 || t_nwide > 64) { printf("FAIL: %d wide rows\n", t_nwide); return 1; }
-    for (int i = 0; i < t_nwide; i++) { wa[i][0] = 0x00100000u + 0x40u * (uint32_t)i; wa[i][1] = 0x8C100000u + 0x40u * (uint32_t)i; }
+    for (int i = 0; i < t_nwide; i++) { wa[i][0] = 0x00100000u + 0x40u * (uint32_t)i; wa[i][1] = (uint32_t)(uintptr_t)t_adapt[i];
+        if (wa[i][1] < 0x40000000u) { printf("FAIL: adapter below 0x40000000 (link with -Ttext-segment)\n"); return 1; } }
     /* plain addresses: many share memo sets with each other and with the wide ones */
     for (int i = 0; i < NP; i++) pa[i] = (i & 1 ? 0x00200000u : 0x8C200000u) + 4u * (rnd() % 0x20000u) + (i % 3 ? 0 : 0x40000u * (uint32_t)(i % 7));
     for (int i = 0; i < NO; i++) oa[i] = 0x01000000u + 4u * (rnd() % 0x4000u);
@@ -138,6 +147,17 @@ int main(int argc, char **argv) {
             uint32_t b = pick(rnd() % NS, 0); h1 = rnd(); r = mips_resolve_w(b, h1, h2, h3); check_w(-1, b, r, h1, h2, h3);
         }
     }
+    /* translated hot sites: halves known at compile time are published like others when needed; the others stay as they were */
+#define SITE(a, need, r1, r2, r3, e1, e2, e3) do { const u64 r_a1 = (u64)(s64)(s32)(r1), r_a2 = (u64)(s64)(s32)(r2), r_a3 = (u64)(s64)(s32)(r3); \
+        dc_wide_hi[1] = dc_wide_hi[2] = dc_wide_hi[3] = 0x55u; n++; \
+        void *r = mips_rs_w(need, a, (u32)(r_a1 >> 32), (u32)(r_a2 >> 32), (u32)(r_a3 >> 32)); \
+        if ((uintptr_t)r != (a)) fail("inline site: answer", -2, a, r, 0); \
+        if (dc_wide_hi[1] != (e1) || dc_wide_hi[2] != (e2) || dc_wide_hi[3] != (e3)) fail("inline site: halves", -2, a, r, 0); } while (0)
+    for (int i = 0; i < t_nwide; i++) { const u32 a = wa[i][1]; volatile s32 v = -7;
+        SITE(a, 1, 5, 6, 7, 0u, 0x55u, 0x55u); SITE(a, 1, -5, v, 7, 0xFFFFFFFFu, 0x55u, 0x55u); SITE(a, 3, 5, v, 7, 0u, 0xFFFFFFFFu, 0x55u);
+        SITE(a, 2, v, -1, 7, 0x55u, 0xFFFFFFFFu, 0x55u); SITE(a, 7, v, 0, -1, 0xFFFFFFFFu, 0u, 0xFFFFFFFFu);
+        const u32 b = wa[i][0], h = rnd(); void *r = mips_rs_w(1, b, h, 0u, 0u); check_w(-3, b, r, h, 0u, 0u);   /* PS2 address: the resolver */
+        if (mips_rs(a) != (void *)(uintptr_t)a || mips_rs(pa[1]) != ref(pa[1])) fail("mips_rs", -4, a, 0, 0); }
     unsigned long mm = 0, mf = 0, mc = 0, mh = 0;
     for (int s = 0; s < NS; s++) {
         if (styp[s] == 3 || styp[s] == 6) { mm += smiss[s]; mf += sfill[s]; }

@@ -21,11 +21,15 @@ names=$(sed -n 's/^extern [a-z0-9_]* \(func_[0-9A-Fa-f]*\)(.*__attribute__((weak
 { echo 'volatile int t_hit;'; i=0
   for nm in $names; do echo "void $nm(void) { t_hit = $i; }"; i=$((i + 1)); done
   printf 'void *t_wide[] = {'; for nm in $names; do printf '(void *)%s, ' $nm; done; echo '0};'
+  for nm in $names; do echo "extern void W_$nm(void);"; done
+  printf 'void *t_adapt[] = {'; for nm in $names; do printf '(void *)W_%s, ' $nm; done; echo '0};'
   echo "int t_nwide = $i;"; } > $O/stubs.c
+sed -n '/^static inline .*void \*mips_rs(u32 a) {/,/^\/\* always_inline/p' tools/mips2c.py | sed '$d' > $O/prelude.h   # mips_rs, mips_rs_w
+grep -q mips_rs_w $O/prelude.h || { echo "test_resolve_w: mips_rs_w not found in the mips2c.py prelude"; exit 1; }
 BUD=0; grep -q IC_FILLS $O/wide_ind.c && BUD=1
-CC="cc -O2 -w -fno-pie -no-pie"
+CC="cc -O2 -w -fno-pie -no-pie -Wl,-Ttext-segment=0x50000000"   # adapters lie above 0x40000000, as SH-4 code does
 run() {   # $1 = generated file; prints the result line, returns the test's status
-  $CC -DRMEMO_HDR="\"$HA\"" tests/asm_c/test_resolve_w.c $1 $O/stubs.c -o $O/t || { echo "test_resolve_w: compile failed"; return 2; }
+  $CC -I$O -DRMEMO_HDR="\"$HA\"" tests/asm_c/test_resolve_w.c $1 $O/stubs.c -o $O/t || { echo "test_resolve_w: compile failed"; return 2; }
   $O/t $BUD | tail -n 3 | tr '\n' ' '; echo; $O/t $BUD > /dev/null
 }
 rc=0
@@ -43,6 +47,13 @@ if [ $BUD = 1 ]; then
   mut 2 "W_ adapter cached in the site" '/never cached/{n;s/return (void \*)(t \& ~(uintptr_t)1u); }/dc_ic_store(ic, (void *)(t \& ~(uintptr_t)1u), addr); return (void *)(t \& ~(uintptr_t)1u); }/}'
   mut 3 "no fill budget" '/>= IC_FILLS) return 0;/d'
   mut 4 "inline dc_wmemo hit without the key test" "s/k1 == addr \&\& k2 == addr \&\& addr != 0, 1)) {   \/\* mips_resolve_w's memo hit/k1 != 0 \&\& addr != 0, 1)) {   \/* mips_resolve_w's memo hit/"
+  cp $O/prelude.h $O/prelude.ok; sed -i 's/if (need \& 1)/if (!__builtin_constant_p(h1))/' $O/prelude.h
+  cmp -s $O/prelude.h $O/prelude.ok && { echo "test_resolve_w: mutant 9 did not apply"; rc=1; }
+  if run $O/wide_ind.c > $O/m9.log 2>&1; then echo "test_resolve_w: mutant 9 (constant half dropped at a hot site) passed: not detected"; rc=1
+  else echo "test_resolve_w: mutant 9 (constant half dropped at a hot site) FAILs as required: $(grep -m1 FAIL $O/m9.log | cut -c1-90)"; fi
+  mv $O/prelude.ok $O/prelude.h
+  mut 7 "adapter word cached by the miss path" 's/if (k == sizeof w_tab \/ sizeof w_tab\[0\] \&\& /if (/'
+  mut 8 "SH-4 word called without its halves" 's/if (__builtin_expect(SH4_CODE(addr), 1)) { dc_wide_hi\[1\] = h1;/if (__builtin_expect(SH4_CODE(addr), 1)) {/'
   mut 5 "inline dc_rmemo probe of another address" 's/(p = dc_rmemo_get(addr)) != 0/(p = dc_rmemo_get(addr ^ 0x40u)) != 0/'
   mut 6 "overlay answer cached (any answer mips_resolve gives now)" 's/if (addr \&\& p \&\& (addr >= 0x40000000u ? (uintptr_t)p == addr : dc_rmemo_get(addr) == p) \&\& dc_ic_budget(ic))/if (addr \&\& p \&\& (dc_rmemo_get(addr) == p || mips_resolve(addr) == p) \&\& dc_ic_budget(ic))/'
 fi

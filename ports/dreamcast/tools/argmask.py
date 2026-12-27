@@ -230,14 +230,22 @@ def main():
     for k in range(nslot):
         succ[SLOT0 + k] = () if os.environ.get('ARGMASK_NOINDIRECT') else tuple(ix(f) for f in slotf.get(k, ())) + tuple(sorted(slotn.get(k, ())))
     # ---- decode main text and overlay images
-    dec = [('?', [], None)] * total
-    for n in range(N):
-        try: dec[n] = decode(B.BASE + 4 * n)
-        except Exception: dec[n] = ('?', [], None)
+    dec = [('?', [], None)] * total; same = {}   # same: word -> its decode, shared (an instruction without a target
+    for n in range(N):                           # does not depend on its address)
+        x = w(B.BASE + 4 * n); d = same.get(x)
+        if d is None:
+            try: d = decode(B.BASE + 4 * n)
+            except Exception: d = ('?', [], None)
+            if d[2] is None: same[x] = d
+        dec[n] = d
     for j, (lo, te, fe, img, sl, sh) in enumerate(ovl):
         for a in range(lo + 0x40, fe, 4):
-            try: dec[onode(j, a)] = decode(a, B.rz.Instruction(oread[j](a), vram=a, category=B.rz.InstrCategory.R5900))
-            except Exception: pass
+            x = oread[j](a); d = same.get(x)
+            if d is None:
+                try: d = decode(a, B.rz.Instruction(x, vram=a, category=B.rz.InstrCategory.R5900))
+                except Exception: continue
+                if d[2] is None: same[x] = d
+            dec[onode(j, a)] = d
     import bisect
     def lo_of(n): return 0 if n < N else OB[bisect.bisect_right(OB, n) - 1]
     def tgt_ok(t): return t is not None and B.BASE <= t < TEXT_END and not t & 3
@@ -372,7 +380,7 @@ def main():
         for s in succ[n]: preds[s].append(n)
     # ---- ARGMASK_CLOBBER: callee may-def summaries and own-code reads after calls (intra-procedural: a call's delay
     # slot continues at its return point, callee entries and union nodes left out), then the return-edge masks
-    retmask = {}
+    retmask = {}; given = None
     MDOUT = os.environ.get('ARGMASK_MAYDEF_OUT')
     if CLOBBER or MDOUT:
         # may-def: argument registers a call can write in the ORIGINAL program (the callee's own definitions, its calls,
@@ -549,14 +557,132 @@ def main():
                     fm = sorted(f for f in slotf.get(k, ()) if not (fk(f) >= 0 and addrs[fk(f)] == f) or oin[fk(f)] == FULL)
                     print(f'slot {k}: {sown[k]:04x}; FULL members {len(fm)} main ({" ".join(f"{f:08X}{chr(33) if f in excl else chr(64) if f in fixed else chr(32)}" for f in fm[:12])}), '
                           f'{sum(1 for n in slotn.get(k, ()) if ovn[n] == FULL)} of {len(slotn.get(k, ()))} overlay')
+            # ---- the rows follow what mips2c passes on (E1, docs/ABI_AUDIT.md section 46). A value an argument register
+            # holds before a call reaches a later call only when that callee reads it (Y: column 3) or the function's own
+            # code reads it after the call (own); in a function with such an own read (E1X: hand-written code) all the
+            # call cannot write stays. So a return edge keeps just that, for the liveness below and for `given`.
+            hand = {fk(d) for d, x, _ in rets if d < N and own[x] & FULL}
+            for d, x, c in rets:
+                k = own[x] | (~callmd(c) if d < N and fk(d) in hand else Y[x] & ~callmd(c))
+                retmask[(d, x)] = retmask.get((d, x), 0) | (k & FULL)
+            retmask = {k: v | ~FULL for k, v in retmask.items()}
+            # given: the argument registers a function's callers hand it. (a) A register no call site holds (written since
+            # its last call, or given to the caller itself and still there) is no parameter. (b) Every direct call site
+            # hands over every parameter, so a register one of them does not hold is none either. (c) Arguments fill a0..
+            # and f12.. in order: a gap ends them. Against (b), a caller that leaves an argument out (C without
+            # prototypes): what the function, or a direct callee it forwards to, reads stays (`reads`). An address-taken
+            # function also gets a0-a3 (kernel: threads, handlers), one with a pointer outside the vtables or without any
+            # call site what any computed call gives. Checked against the 3,367 prototypes of natives (section 46).
+            low = [next((1 << b) - 1 for b in range(9) if not m >> b & 1) for m in range(256)]   # the set bits below the first gap
+            ent = {ix(a) for a in addrs}
+            for n in range(total):
+                if n == CBNODE or SLOT0 <= n < OVB or n in rds: ent.update(x for x in succ[n] if code(x) and x not in rds.get(n, ()))
+            ent.update(n for n in range(total) if code(n) and not preds[n] and (use[n] or dfn[n]))   # code nothing reaches
+            ent = sorted(ent); isent = set(ent); owner = [0] * total; k = 0
+            for n in range(total):
+                while k + 1 < len(ent) and ent[k + 1] <= n: k += 1
+                owner[n] = k
+            def tail(n, x): return isds[n] and x in isent and x != n + 1 and owner[x] != owner[n]
+            # sm2[n]: bits 0-15 written on some path since the last call, 16-31 the function's own entry value still there
+            # over a call only what it can write is lost: MWCC does hold a register over a leaf that leaves it alone (section 43)
+            kept = {(d, x): (own[x] | ~callmd(c)) & FULL for d, x, c in rets}; sm2 = [0] * total
+            for n in ent: sm2[n] = FULL << 16
+            work = [n for n in range(total) if code(n) and (sm2[n] or dfn[n] & FULL)]; inw = bytearray(total)
+            for n in work: inw[n] = 1
+            while work:
+                n = work.pop(); inw[n] = 0
+                o = sm2[n] | dfn[n] & FULL; r = rds.get(n)
+                for x in succ[n]:
+                    if not code(x) or (x not in r if r is not None else tail(n, x)): continue
+                    v = o
+                    if r is not None: m = kept[(n, x)]; v &= m | m << 16
+                    if owner[x] != owner[n]: v = (v | v >> 16) & FULL   # flow into the next function's extent: as if given
+                    v |= sm2[x]
+                    if v != sm2[x]:
+                        sm2[x] = v
+                        if not inw[x]: inw[x] = 1; work.append(x)
+            # a call site no entry reaches (`this` thunks no list names, targets of an unread jump table) says nothing about what
+            # it holds: left out, and its target counts as one any computed call may reach
+            rch = bytearray(total); work = list(ent); odd = set()
+            for n in work: rch[n] = 1
+            while work:
+                n = work.pop(); r = rds.get(n)
+                for x in succ[n]:
+                    if code(x) and not rch[x] and (r is None or x in r): rch[x] = 1; work.append(x)
+            dsite = {}; csite = {}   # entry -> its direct sites, slot / callback node -> its sites: (caller, written, passed on)
+            for n in range(total):
+                if not code(n): continue
+                r = rds.get(n)
+                for x in succ[n]:
+                    if x == FULLNODE or (x in r if r is not None else code(x) and not tail(n, x)): continue
+                    if not rch[n]:
+                        if code(x): odd.add(owner[x])
+                        continue
+                    o = sm2[n] | dfn[n] & FULL
+                    (dsite if code(x) else csite).setdefault(owner[x] if code(x) else x, []).append((owner[n], o & FULL, o >> 16))
+            memb = {}
+            for n in [CBNODE] + list(range(SLOT0, OVB)):
+                for x in succ[n]: memb.setdefault(owner[x], []).append(n)
+            vword = set()
+            for v in starts:
+                k = 0
+                while v + 8 + 4 * k < DATA_END and w(v + 8 + 4 * k) in fset: vword.add(v + 8 + 4 * k); k += 1
+            plain = {w(a) for a in range(TEXT_END & ~3, DATA_END, 4) if a not in vword} & fset | (taken - {w(a) for a in vword})
+            unk = {k for k in range(len(ent)) if k not in dsite and k not in memb}   # no call site
+            anyp = {owner[ix(a)] for a in plain} | unk | odd
+            giv = [0] * len(ent)
+            def hold(site): o = site[1] | site[2] & giv[site[0]]; return low[o & 0xFF] | low[o >> 8] << 8
+            for cut in (False, True):   # (a) least fixed point upwards, then (b) downwards from it
+                ch = True
+                while ch:
+                    ch = False; un = {}; al = 0
+                    for n, l in csite.items():
+                        v = 0
+                        for x in l: v |= hold(x)
+                        un[n] = v; al |= v
+                    for k in range(len(ent)):
+                        ds = dsite.get(k); v = giv[k] if cut and ds else 0
+                        if ds:
+                            for x in ds: v = v & hold(x) if cut else v | hold(x)
+                        if not (cut and ds):
+                            if k in memb:
+                                v |= bits(ARGI[:4])
+                                for n in memb[k]: v |= un.get(n, 0)
+                            if k in anyp: v |= al | bits(ARGI[:4])
+                        v = v & giv[k] if cut else v | giv[k]
+                        if v != giv[k]: giv[k] = v; ch = True
+            # reads: at an entry, what the function's own code or a direct callee it hands the register on to reads
+            rdn = [0] * total; ecol = {n: own[n] & FULL for n in ent}; users = {}
+            for a, (ni, nf2) in fixed.items(): ecol[ix(a)] |= bits(ARGI[:ni] + ARGF[:nf2])
+            for d, cn in cnodes.items():
+                for x in cn:
+                    if code(x): users.setdefault(x, []).append(d)
+            work = list(cnodes); inw = bytearray(total)
+            for n in work: inw[n] = 1
+            while work:
+                n = work.pop(); inw[n] = 0
+                o = 0
+                for x in cnodes.get(n, ()): o |= FULL if x == FULLNODE else ecol[x] | rdn[x] if code(x) else 0
+                for x in (rds[n] if n in rds else succ[n]):
+                    if code(x): o |= rdn[x]
+                v = o & ~dfn[n] & FULL
+                if v != rdn[n]:
+                    rdn[n] = v
+                    for q in preds[n]:
+                        if code(q) and not inw[q] and (q not in rds or n in rds[q]): inw[q] = 1; work.append(q)
+                    for q in users.get(n, ()):
+                        if not inw[q]: inw[q] = 1; work.append(q)
+            given = {n: FULL if owner[n] in unk else giv[owner[n]] | ecol[n] | rdn[n] for n in ent}
+            print(f'argmask: given: {len(hand)} functions read an argument register after a call; {len(unk)} entries without a call site; '
+                  f'{sum(1 for a in addrs if given[ix(a)] == FULL)} of {len(addrs)} functions given everything')
             with open(MDOUT, 'w') as fh:
-                for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x} {oin[k]:04x}{" f" if a in fixed else ""}\n')
+                for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x} {oin[k]:04x}{" f" if a in fixed else ""} g{given[ix(a)]:04x}\n')
                 for k in range(nslot): fh.write(f'slot{k} ffff {sown[k]:04x}\n')
     # ---- ARGMASK_FIXED: liveness graph with the call edges to fixed entries redirected to their proxy nodes
     lsucc, lpreds, luse, ldfn, ltot, nred = succ, preds, use, dfn, total, 0
     if fixed:
         prox = {}
-        luse = list(use); ldfn = list(dfn); lsucc = list(succ)
+        luse = list(use); ldfn = list(dfn); lsucc = list(succ); moved = {}
         for a, (ni, nf) in sorted(fixed.items()):
             prox[ix(a)] = len(luse); luse.append(bits(ARGI[:ni] + ARGF[:nf])); ldfn.append(0); lsucc.append(())
         for p in range(total):
@@ -566,10 +692,11 @@ def main():
             else: call = False
             if not call: continue
             lsucc[p] = tuple(prox[x] if x in prox and x != p + 1 else x for x in succ[p])   # p + 1: a jal's return point
-            nred += sum(1 for x in succ[p] if x in prox and x != p + 1)
-        ltot = len(luse); lpreds = [[] for _ in range(ltot)]
-        for n in range(ltot):
-            for x in lsucc[n]: lpreds[x].append(n)
+            for x in succ[p]:
+                if x in prox and x != p + 1: nred += 1; moved.setdefault(x, set()).add(p)
+        ltot = len(luse); lpreds = preds + [[] for _ in range(ltot - total)]
+        for x, ps in moved.items():
+            lpreds[x] = [p for p in preds[x] if p not in ps]; lpreds[prox[x]].extend(ps)
     # ---- worklist least fixed point
     live = [0] * ltot; live[FULLNODE] = luse[FULLNODE]; rmn = {d for d, _ in retmask}
     work = list(range(ltot)); inw = bytearray(b'\1') * ltot
@@ -953,7 +1080,8 @@ def main():
         return (max([i + 1 for i in range(8) if m >> i & 1] + [0]), max([i + 1 for i in range(8) if m >> (8 + i) & 1] + [0]))
     lines = []; si = sf = full = 0
     for k, a in enumerate(addrs):
-        ni, nf = counts(live[ix(a)]); si += ni; sf += nf; full += live[ix(a)] == FULL
+        lv = live[ix(a)] & (given[ix(a)] if given else FULL)
+        ni, nf = counts(lv); si += ni; sf += nf; full += lv == FULL
         if a in excl: continue
         wd = ','.join(r for r in ARGI[:ni] if r in wide[a]) or '-'
         lines.append(f'func_{a:08X} {ni} {nf} {inargs(k, a)} {wd}' + (' w' if a in wret else ' k' if a in keepv0 else '') + '\n')

@@ -201,6 +201,10 @@ class Side:
         if self.sz and w & 0xF0FF in (0x406A, 0x4066):                               # FPSCR written: as it was but for PR (GCC's change of precision), or anything
             t = TERM[st[R[w >> 8 & 15]]]; o = TERM[t[2]] if t[0] == 'of' else ('',); l = [TERM[k] for k in o[3:]]
             if not (w & 0xF0FF == 0x406A and o[0] == 'op' and o[1] in (0x200A, 0x200B) and ('lit', 0x80000) in l and any(k[0] == 'of' and TERM[k[2]][:2] == ('op', 0x006A) and TERM[k[2]][3] == st['FPSCR'] for k in l)): st['SZ'] = mk('op', 0x406A, 1, st['SZ'], st[R[w >> 8 & 15]])
+        c = CONST.get(w & 0xF00F) if h == 6 or h == 3 and w >> 8 & 15 == w >> 4 & 15 else CONST.get(w & 0xF0FF) if h == 4 else None
+        if c:                                                          # a constant built in two steps (blkpack.cc, two_step)
+            t = TERM[st[R[w >> (4 if h == 6 else 8) & 15]]]
+            if t[0] == 'lit' and isinstance(t[1], int): st[R[w >> 8 & 15]] = mk('lit', c(t[1]) & 0xFFFFFFFF); return
         d = decode(w)
         if d and self.pairs and h == 15 and (self.sz or w & 15 < 6 or w & 15 > 12):                              # fmov may move pairs here (FPSCR.SZ): both halves, and the step of @r+ / @-r with it
             m, op, rd, wr, imm = d; two = lambda l: [x for r in l for x in ((r, FR[FR.index(r) ^ 1]) if r in FR else (r,))]
@@ -304,6 +308,7 @@ def mk(*t):      # equal terms have equal numbers
     return MEMO[t]
 
 
+CONST = {0x300C: lambda v: v * 2, 0x4008: lambda v: v << 2, 0x4018: lambda v: v << 8, 0x4028: lambda v: v << 16, 0x600C: lambda v: v & 255, 0x600D: lambda v: v & 65535}
 STEP = {0x2004: -1, 0x2005: -2, 0x2006: -4, 0x6004: 1, 0x6005: 2, 0x6006: 4}
 
 

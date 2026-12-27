@@ -23,11 +23,11 @@ DEF = re.compile(r'^extern "C" (u32|u64|f32) (\w+)\((.*)\) \{$', re.M)
 CAST = re.compile(r'\(\((u32|f32|u64) \(\*\)\(([^()]*)\)\)&(\w+)\)\(')
 FNP = re.compile(r'\(\(MIPS_FN_([IF])\)\(&(\w+)\)\)\(')
 RES = re.compile(r'\(\(MIPS_FN_([IF])\)\(mips_resolve(_w)?\(')
-RESIC = re.compile(r'\(\(MIPS_FN_([IF])\)\(mips_ic(_w)?\(&\w+, ')
+RESIC = re.compile(r'\(\(MIPS_FN_([IF])\)\((?:mips_ic(_w)?\(&\w+, |mips_rs(?:(_w)\(\d, |\())')
 # a computed call cast to its narrowed prototype (mips2c: union row of the site): a typed recording thunk HT_<sig> of
 # exactly that prototype, returned by HR[W]_<sig> (records the address like h_resolve[_w]_I/F)
-RESC = re.compile(r'\(\((u32|f32|u64) \(\*\)\(([^()]*)\)\)\((?:mips_resolve(_w)?\(|mips_ic(_w)?\(&\w+, )')
-tres = {}   # HR name -> (rt, [arg types], wide)   # mips2c B56-I per-site inline cache: same arguments after &ic
+RESC = re.compile(r'\(\((u32|f32|u64) \(\*\)\(([^()]*)\)\)\((?:mips_resolve(_w)?\(|mips_ic(_w)?\(&\w+, |mips_rs(?:(_w)\(\d, |\())')
+tres = {}   # HR name -> (rt, [arg types], wide)   # mips_ic[_w] / mips_rs[_w]: the inline forms at hot sites (until / since 27 Dec 2026), same arguments
 FRAME = re.compile(r'u8 frame\[(\d+)\] __attribute__\(\(aligned\((?:16|4)\)\)\);')   # 4: no 128-bit frame access (mips2c B55-R)
 U8F8 = ', '.join(['u32'] * 8 + ['f32'] * 8)
 stubs = {}     # stub name -> (rt, [arg types], callee)
@@ -46,6 +46,8 @@ dummies = set()
 # callee's column 3 (what the callee or a call it forwards to reads; a callee whose M2CDIFF_VIEW row has 64-bit
 # arguments, or without a row: all). With the column 3 of a corrected argmask as the reference, an E1 translation that
 # drops a leftover its callee forwards (tools/argmask.py forwarding, docs/ABI_AUDIT.md section 43) fails.
+# M2CDIFF_GIVEN=<may-def file> (argmask `given`, section 46): an argument that is a leftover in the reference is unspecified
+# in both variants (m2cdiff.cpp); one the reference defines and the patched variant drops still fails.
 S1 = os.environ.get('M2CDIFF_S1') == '1'
 S1CALL = re.compile(r'&H_[a-z]_[if]*_\w+\)+\(|h_resolve(?:_w)?_[IF]\(|\bHRW?_[a-z]_[if]*\(')
 S1DEF = ('extern "C" unsigned h_s1n(void);\n'
@@ -129,6 +131,8 @@ def rewrite(src):
     # mips2c XGI / XGF (an unspecified argument value, SH-4 inline asm "=f" has no host form): a fixed poison value in
     # both variants (a stub records it only where the callee view says the callee reads that argument)
     src = src.replace('({ u32 g_; __asm__("" : "=r"(g_)); g_; })', f'((u32){XGIV})').replace('({ f32 g_; __asm__("" : "=f"(g_)); g_; })', f'({XGFV})')
+    # a linked address (>= 0x40000000) called without a lookup (mips2c resolver of a hot function): the lookup in both variants
+    src = re.sub(r'\(\(s32\)\(\(u32\)r_jt << 1 \| \(u32\)r_jt\) < 0 \? \(void \*\)\(u32\)r_jt : (mips_ic\(&\w+, \(u32\)r_jt\))\)', r'\1', src)
     if KVF: src = KVC.sub(lambda m: '' if m.group(1) in KVF else m.group(0), src)
     if APF: src = apub(src)
     # B56-S: a tail call at the entry sp forwards the caller's dc_mips_argsp; the harness has no MIPS caller frame (the
@@ -137,9 +141,9 @@ def rewrite(src):
     src = CAST.sub(lambda m: f'(({m.group(1)} (*)({m.group(2)}))&{stub(m.group(1), m.group(2), m.group(3))})(', src)
     src = FNP.sub(lambda m: f'((MIPS_FN_{m.group(1)})(&{stub("u32" if m.group(1) == "I" else "f32", U8F8, m.group(2))}))(', src)
     src = RES.sub(lambda m: f'((MIPS_FN_{m.group(1)})(h_resolve{m.group(2) or ""}_{m.group(1)}(', src)
-    src = RESIC.sub(lambda m: f'((MIPS_FN_{m.group(1)})(h_resolve{m.group(2) or ""}_{m.group(1)}(', src)
+    src = RESIC.sub(lambda m: f'((MIPS_FN_{m.group(1)})(h_resolve{m.group(2) or m.group(3) or ""}_{m.group(1)}(', src)
     def rc(m):
-        s_, a_ = sig(m.group(1), m.group(2)); w_ = bool(m.group(3) or m.group(4))
+        s_, a_ = sig(m.group(1), m.group(2)); w_ = bool(m.group(3) or m.group(4) or m.group(5))
         n_ = f'HR{"W" if w_ else ""}_{s_}'; tres[n_] = (m.group(1), a_, w_)
         return f'(({m.group(1)} (*)({m.group(2)}))({n_}('
     src = RESC.sub(rc, src)
@@ -150,8 +154,11 @@ def rewrite(src):
         for k, l in enumerate(ls):
             if S1CALL.search(l) and l.rstrip().endswith(';') and not l.lstrip().startswith(('extern', '#', 'typedef')): ls[k] = l + ' S1_CLOBBER;'
         src = '\n'.join(ls)
+    if S1 and os.environ.get('M2CDIFF_GIVEN'):   # an argument register outside a function's row holds a leftover on entry, not the C local's 0
+        src = re.sub(r'^  r_a0=.*$', lambda m: re.sub(r'r_([at])([0-3])=0;', lambda q: f'r_{q[1]}{q[2]}=0x5A00000{int(q[2]) + 4 * (q[1] == "t")}u;', m[0]), src, flags=re.M)
+        src = re.sub(r'^  f32 f0=0,.*$', lambda m: re.sub(r'f1([2-9])=0,', lambda q: f'f1{q[1]}=h_s1f({int(q[1]) - 2}),', m[0]), src, flags=re.M)
     body = src.split('#define ULD_R', 1)[-1]
-    if re.search(r'mips_resolve(_w)?\(|mips_ic(_w)?\(&', body): raise SystemExit('m2cdiff_gen: unrewritten mips_resolve call')
+    if re.search(r'mips_resolve(_w)?\(|mips_ic(_w)?\(&|mips_rs(_w)?\(', body): raise SystemExit('m2cdiff_gen: unrewritten mips_resolve call')
     for _, n, _ in defs:
         src = re.sub(r'&' + n + r'\b', '&HADDR_' + n, src); dummies.add('HADDR_' + n)
     decl = ''.join(f'extern "C" void HADDR_{n}(void);\n' for _, n, _ in defs)

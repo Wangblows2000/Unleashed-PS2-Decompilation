@@ -115,7 +115,10 @@ DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-w
 # tools/gccplugin/mwret.cc (MW semantics, docs/COMPATIBILITY.md); polling loads: tools/mips2c.py poll_loads.
 # -ffp-contract=off: no FMAC (fused, one rounding) for a*b+c; the EE rounds the product first (MADD.S, MUL.S + ADD.S),
 # as the VU code already is (Makefile VU_CFLAGS). docs/ABI_AUDIT.md section 17.
-FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-ffp-contract=off', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
+# Tail calls (jmp): only from a function without stack arguments (docs/COMPATIBILITY.md). Decomp units and natives: mwret.cc refuses
+# the others; a translated unit has one function, whose stack parameters are the `volatile` ones (STACK_PARAM_RX): switched off whole.
+STACK_PARAM_RX = re.compile(r'^extern "C" \w+ \w+\([^)\n]*\bvolatile [^)\n]*\) \{', re.M)
+FLAGS = ['-c', '-Os', '-ffp-contract=off', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
          '-I' + os.path.dirname(COMMON_WRAP), '-I' + os.path.join(REPO, 'include')]
 # mips2c units only: -fno-math-errno inlines FSQRT for sqrt.s / vsqrt / dc_ee_rsqrtf instead of calling newlib's software
 # sqrtf (~37.6 k calls per boot). mips2c always emits sqrtf(fabsf(x)), so errno was never set; the result is the same bit
@@ -128,7 +131,10 @@ FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-ffp-contract=off', '-fno-
 # -fno-caller-saves -fira-loop-pressure (B55-G): translated functions keep many MIPS registers live across calls; with
 # caller-saves IRA parks them in call-clobbered registers and saves / restores them around every call (r15 traffic).
 # 150 translated units: .text -1.1%, fewer r15 operands (build-xlate/REVIEW.md Round 4). Code generation only.
-M2C_FLAGS = ['-fno-math-errno', '-mno-ieee', '-fno-caller-saves', '-fira-loop-pressure']
+# -frename-registers: the last scheduling pass finds more pairs for the two pipes when neighbours do not reuse one register. 120 hot
+# units, blocks weighted by the t18 traces: -2.0 % issue + latency cycles, .text -0.4 %. Code generation only. It changes the flow
+# graph of one unit in eight (fewer merged tails): src/mem/blocks.txt has to be written from a build that has it.
+M2C_FLAGS = ['-fno-math-errno', '-mno-ieee', '-fno-caller-saves', '-fira-loop-pressure', '-frename-registers']
 # raw 64-bit types in decomp sources -> the 8-byte-aligned typedefs (struct layout = MW PS2 EABI; see COMMON_WRAP)
 W64 = ((re.compile(r'\bunsigned\s+long\s+long(?:\s+int)?\b'), 'u64'), (re.compile(r'\b(?:signed\s+)?long\s+long(?:\s+int)?\b'), 's64'),
        (re.compile(r'\b(?<!long )double\b'), 'f64'))
@@ -873,6 +879,7 @@ def compile_one(path, inst, addr=None):
         abi = M2C_FLAGS if m2c else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
         lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
         cmd = [CXX] + ([('-O2' if f == '-Os' else f) for f in FLAGS] if o2 else FLAGS) + abi + ([] if m2c else xinc) + defs + lang + [src, '-o', obj]
+        if m2c and STACK_PARAM_RX.search(txt): cmd[1:1] = ['-fno-optimize-sibling-calls']
         if not m2c and os.path.basename(path) in INLINE_MEMCPY: cmd[1:1] = ['-finline-stringops=memcpy']
         blk = blk_lines(txt)
         if blk and os.path.exists(BLKPACK) and os.path.getsize(BLKPACK): cmd[1:1] = ['-fplugin=' + BLKPACK, '-fplugin-arg-blkpack-list=' + BLOCKS]
@@ -2439,6 +2446,10 @@ def main(roots):
     for m in undef - defined:
         if re.match(r'^func_[0-9A-F]{8}$', m) and m not in aliases: addr_sym.setdefault(int(m[5:], 16), m)
     t = time.time(); pats, fnskip, nfrag = fnptr_select(img, elf, inv_sorted2, addr_sym, dref_cache); stat_add('fnptr select', time.time() - t)
+    # a wide function (src/game/wide_indirect.txt) is reached through its adapter (tools/audit/gen_wide_ind.py): the word names it
+    wide = {int(l.split()[0][5:], 16) for l in open(os.path.join(PORT, 'src', 'game', 'wide_indirect.txt')) if l.startswith('func_')}
+    wname = {addr_sym[a]: f'W_func_{a:08X}' for a in wide if a in addr_sym}
+    pats = [(at, wname.get(n, n)) for at, n in pats]
     # SDK aliases named by code (lui/addiu-built pointers such as the CRI ADXPS2 lock callbacks, direct calls): their
     # PS2 address -> the native function in game_funcs, so mips_resolve knows the SH-4 address as an entry point (else
     # its call+delay-slot return-address test reads whatever the linker put before the native function) and the raw
