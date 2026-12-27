@@ -381,6 +381,7 @@ build/blkpack.so: tools/gccplugin/blkpack.cc
 	  { echo 'blkpack: the plugin does not compile here: functions keep the block order of GCC'; : > $@; }
 
 build/game/objs.list: build/psdata.bin build/mwret.so build/blkpack.so src/mem/blocks.txt tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt src/game/hot_indirect.txt src/game/unit_order.txt src/mem/hot.txt src/mem/demote.txt $(wildcard src/game/asm_c/*) build/game.stamp
+	python3 tools/native_names.py   # names no unit will define: now, not at the link 50 minutes later
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platform/dc_resolve_memo.h
 	kos-cc -c build/game/stubs.c -o $@
@@ -477,6 +478,7 @@ EMIT_RELOCS = -Wl,--emit-relocs
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
 $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/entry_amb.py tools/cold_head_check.py tools/movca_order.py | build/coldlz   # GAME_WRAPS
+	python3 tools/native_names.py
 	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not)
 	$(GAME_LINK)
