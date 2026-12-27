@@ -1495,20 +1495,23 @@ static int nm_two(const uint32_t s, const uint32_t one) {
     const uint32_t f = prog_at(2), k = one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2, u = sd_rn[s] == (k | DC_STRIP_TWO);
     return (u || sd_rn[s] == (k | DC_STRIP_ENV)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == part1[u][one != 0];
 }
-uint32_t dc_skin_mesh; float dc_skin_uvmax[2];
+uint32_t dc_skin_mesh, dc_skin_more; float dc_skin_uvmax[2];
 static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     const uint32_t one = h->fmt & DC_NM1_BONE1, color = h->fmt & DC_NM1_TA;
     const uint32_t plain = color ? one ? DC_STRIP_SKINC1 : DC_STRIP_SKINC2 : one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2;
     const dc_nm1_part_t *p = (const dc_nm1_part_t *)(h + 1);
-    uint32_t ask;
+    uint32_t ask, over = 0;                                       /* over: batches of the next parts that a run took too */
     dc_skin_mesh = 0; dc_skin_uvmax[0] = h->grid[2]; dc_skin_uvmax[1] = h->grid[3];
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     for (uint32_t np = w[5]; np; np--, p = (const dc_nm1_part_t *)((const uint32_t *)p + p->words)) {
     const uint32_t *const ns = (const uint32_t *)(p + 1), nb = p->nb;
     const dc_nm1_ev_t *r = (const dc_nm1_ev_t *)(dc_nm1_verts(p, color) + p->nu);
-    ask = 1;                                                      /* (0: a run ended before its part did) */
-    for (uint32_t i = 0; i < nb;) {
+    if (over >= nb) { over -= nb; continue; }
+    uint32_t i = 0;
+    ask = !over;                                                  /* (0: a run ended before its part did) */
+    for (; over; over--) r += ns[i++] >> 26;
+    while (i < nb) {
         sd_m_t m;
         const uint32_t s = nm_prog(&m), top = vif.tops_cur;
         if (ask & (uint32_t)(m.fn != 0) && ((sd_rn[s] & ~(uint32_t)(DC_STRIP_SKNC | DC_STRIP_SKENV)) == plain || (!color && nm_two(s, one))) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
@@ -1516,14 +1519,15 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
             uint32_t c = 0;
             if ((dc_vu1_tail != 0) & !sd_tb[s]) { tail_run(); dc_skin_mesh = 0; }
             const uint32_t fp = sd_fpscr();
-            dc_vu1_cur_prog = (uint16_t)s;
+            dc_vu1_cur_prog = (uint16_t)s; dc_skin_more = np - 1;
             if (tb[0] == top && fp == (fp | 1u | (1u << 18)) && (c = dc_skin_run(&dc_vu1, sd_rn[s], ns + i, nb - i, w[4], r, tb, p))) {
                 dc_vu1.itop = vif.itops;
                 vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
                 vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;
                 *x->cl = 4; *x->wl = 4;
                 DC_STAT(dc_vu1_prog_calls[s] += c; dc_vu1_stats.mscal += c; dc_vu1_stats.runs += c; dc_vu1_stats.native += c; dc_vu1_stats.unpack += c; x->vifcnt[0x17] += c);
-                for (; c; c--) r += ns[i++] >> 26;
+                if (c > nb - i) { over = c - (nb - i); i = nb; }
+                else for (; c; c--) r += ns[i++] >> 26;
                 ask = 0;
                 continue;
             }

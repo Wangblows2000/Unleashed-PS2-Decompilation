@@ -10,7 +10,7 @@
 #ifndef STRIP_C
 #define STRIP_C "../../src/platform/dc_strip.c"
 #endif
-uint32_t dc_skin_mesh;                  /* (dc_vu1.c's) */
+uint32_t dc_skin_mesh, dc_skin_more;                  /* (dc_vu1.c's) */
 #include STRIP_C
 #include "near_ref.h"
 #define CH 128
