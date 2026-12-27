@@ -151,7 +151,7 @@ static void dz_free(region_t *r, uint32_t pg);
 static int fdelta(const region_t *r, uint32_t pg);
 extern int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) __attribute__((weak));   /* a slot holds the page (in: a frame does) */
 /* in: 1 = the VRAM copy of the page's file bytes is a spare one (a frame holds them, or nobody needs them), 0 = it is the only
- * one (the page was stored to: a later delta needs it), -1 = only asked. At most FK_N compares, IRQs off (iwrite calls it) */
+ * one (the page was stored to: a later delta needs it), 2 = that, and the page was in use when it went, -1 = only asked. At most FK_N compares, IRQs off (iwrite calls it) */
 static inline int base_held(const region_t *r, uint32_t pg, int in) { return dc_cold_file_held && dc_cold_file_held(r->fsa[pg], r->feo[pg], in); }
 /* a page dropped with a delta while VRAM does not hold the file's bytes: a slot has the page as it was then, under the name offset + 1 */
 static inline int own_held(const region_t *r, uint32_t pg, int in) { return dc_cold_file_held && dc_cold_file_held(r->fsa[pg], r->feo[pg] + 1u, in); }
@@ -1570,6 +1570,8 @@ extern uint32_t dc_cold_l2_yield(void) __attribute__((weak));   /* one L2 slot's
  * bytes or not; if not, the page itself goes to a slot beside its delta (own_held), and only without that slot its return reads the disc. Held back like the others, such pages filled the pool where the
  * raw tier had no VRAM to grow (night 0x3C, one run of three: 260 file pages/s dropped and re-read for 8 s). */
 static int play_raw(void) { return dc_cold_in_play && dc_cold_in_play(); }
+#define FWARM_MS 1000u
+#define FWARM64 ((uint16_t)((uint64_t)FWARM_MS * 1000000u >> 26))
 static int fdrop_(unsigned i, int mode);
 static int fdrop(unsigned i, int mode) {                /* + snapshot of the page's wanted lines (dc_vm_peek) */
     if (!frec(i)) return 0;
@@ -1587,7 +1589,7 @@ static int fdrop_(unsigned i, int mode) {
     region_t *r = &reg[own >> 16];
     uint32_t f = (uint32_t)(uintptr_t)apool + (i << 16), cur[NSUBB], h = fhash_sub(f, cur);
     uint16_t dh = 0;
-    int conv = 0;
+    int conv = 0, own2 = 0;
     if (h != r->fhs[page]) {
         if (r->pst[page] == PST_CLEAN || r->pst[page] == PST_TEX) { r->pst[page] = PST_DIRTIED; dc_vm_dirtied++; fs.hashmiss++; }
         if (!r->fsi || !r->fsi[page]) { fforget(r, page); return 0; }
@@ -1617,7 +1619,7 @@ static int fdrop_(unsigned i, int mode) {
             n = (uint32_t)__builtin_popcount(m) << 12;
             for (unsigned k = 0; k < NSUBB; k++) if (m & (1u << k)) { memcpy(zscratch + q, (const void *)(uintptr_t)(f + (k << 12)), 4096); q += 4096; }
             if (!dc_zr_fits(n) && mode != 1) return 0;
-            if (!held && dc_cold_file_put) dc_cold_file_put(r->fsa[page], r->feo[page] + 1u, (const void *)(uintptr_t)f);   /* else its return reads the disc */
+            if (!held && dc_cold_file_put) { dc_cold_file_put(r->fsa[page], r->feo[page] + 1u, (const void *)(uintptr_t)f); own2 = 1; }   /* else its return reads the disc */
             if (!dc_zr_fits(n)) {
                 conv = 1;                                /* the frame becomes a zframe (its sub-blocks are in the scratch) */
                 fown[i] = NOWN;
@@ -1631,6 +1633,9 @@ static int fdrop_(unsigned i, int mode) {
         }
     }
     if (!dh && dc_cold_file_put) dc_cold_file_put(r->fsa[page], r->feo[page], (const void *)(uintptr_t)f);   /* the file's bytes, unchanged */
+    if ((uint16_t)(use64() - fseen[i]) < FWARM64) {      /* it goes although it is in use: no code page read ahead may take its slot */
+        base_held(r, page, 2); if (own2) own_held(r, page, 2);
+    }
     zr_unkeep(r, page);
     r->apt[page] = 0; r->pst[page] = PST_NONE; r->czh[page] = dh;
     fown[i] = NOWN; fref[i] = 0;
@@ -1648,8 +1653,6 @@ static int fdrop_(unsigned i, int mode) {
  * now), the third by a drop of the next one, 20-45 a second for as long as the stage ran.
  * With its bytes in VRAM it goes for a fault as any page does: with every page in use one has to, and its return is a copy (about 2 ms), that of a
  * compressed page a store and a restore. */
-#define FWARM_MS 1000u
-#define FWARM64 ((uint16_t)((uint64_t)FWARM_MS * 1000000u >> 26))
 /* frame i (a clock victim): stored without a full compress? (retained copy unchanged or patchable, or an all-zero page;
  * zr_store_ decides the same way). Else *h = its hash, for anon_evict's commit check. IRQs off. */
 static int zr_cheap(unsigned i, uint32_t *h) {
