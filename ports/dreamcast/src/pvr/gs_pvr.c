@@ -91,11 +91,14 @@ extern dc_vu1_ta_t dc_vu1n_fb_k __attribute__((weak)); extern uint32_t dc_vu1n_f
 /* VU1 strip batch (dc_vu1_ta.h): the kernel keeps a batch open across VU program runs, with entries behind k->d not
  * committed yet.  Every external entry that can touch the GS state, the TA pool or the counters ends it first
  * (gs_pvr_vu_* excepted: the kernel's own calls).  Weak fallbacks for builds without the kernel side. */
+/* the words a texture packet and the draw after it read and write (gs_pvr_run.h, gs_pvr_set.h, view_get), and those every run asks when it opens, side by side: a few
+ * cache lines instead of one each */
+#define PVR_HOT __attribute__((section(".data.gs_pvr_hot")))
 __attribute__((weak)) volatile uint32_t dc_vu1_ta_sopen;
 __attribute__((weak)) void dc_vu1_ta_close(void) { }
 /* vb_gate: the open VU1 batch's state word, for gs_pvr_vu_next / gs_pvr_vu_fuse.  Bit 0: a batch is open (vb.on) and
  * nothing but gs_pvr_vu_next / fuse / grow ran since the begin or next that set it, so what they left still holds: a
- * clean draw state (dirty 0), on-target (cur.ok), the parser between tags (gif.left 0).  Bit 1: the list header of that
+ * clean draw state (dirty 0), on-target (cur.ok), the parser between tags (gif_left 0).  Bit 1: the list header of that
  * state is in the current segment (list_ready would write nothing).  Every external entry clears it here (all of them
  * but the gs_pvr_vu_* calls and the ones that touch no draw / list / parser state: leaf-size queries, reports of
  * counters, init), as do gs_pvr_vu_off / begin / end; with the word clear next and fuse make the full tests, as before.
@@ -110,7 +113,7 @@ __attribute__((weak)) void dc_vu1_ta_close(void) { }
  * whole word after an external entry (all register writes, draws, uploads, flips, flushes come through one) and after
  * off / end / end_iv / skip.  A fuse that succeeds while the serial is 0 takes a new one, so the kernel never caches
  * the value 0, and no nonzero value comes twice. */
-uint32_t gs_pvr_vu_fgen;
+extern uint32_t gs_pvr_vu_fgen;
 uint32_t gs_pvr_vu_froom;   /* dc_vu1_ta.h: ta_free_chunks() * TA_CHUNK as fuse / fuse2 saw it */
 #define vb_gate (gs_pvr_vu_fgen & 7u)
 #define VU_FGEN(g) (gs_pvr_vu_fgen = (++vu_fser << 3) | (g))
@@ -218,9 +221,6 @@ static struct {
  * GS_PVR_FLIP_MARGIN (3) more flips were counted. Safe with renders submitted by other code (KOS direct users),
  * which a plain "flips since init" count is not; costs up to two frames of extra resource lifetime. */
 #define GS_PVR_FLIP_MARGIN 3
-/* the words a texture packet and the draw after it read and write (gs_pvr_run.h, gs_pvr_set.h, view_get), side by side: a few cache
- * lines instead of one each */
-#define PVR_HOT __attribute__((section(".data.gs_pvr_hot")))
 /* what every state build and texture look-up asks, in one cache line (one base address in the code); the second line: the uploads' tables */
 static struct {
     union { struct { uint8_t tgr_chg_, dtm_any_, dtm_chg_; }; uint32_t odd; };   /* odd 0: no DT binding, the targets' span is right */
@@ -3182,7 +3182,7 @@ static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* = gs_write(reg, 
 }
 
 /* ---------------- GIF parser ---------------- */
-static struct { uint32_t left; uint32_t words; uint8_t flg, nreg, ri, fast; uint32_t key; uint64_t regs; uint8_t rid[16]; } gif;   /* rid: register id per slot (no 64-bit shifts per quadword) */
+static struct { uint32_t words; uint8_t flg, nreg, ri, fast; uint32_t key; uint64_t regs; uint8_t rid[16]; } gif; static uint32_t gif_left PVR_HOT = 0;   /* rid: register id per slot (no 64-bit shifts per quadword) */
 
 /* PACKED vertex fast path. Used for tags whose register groups are {RGBAQ, ST, UV, FOG}* + XYZ2/XYZF2 while the
  * draw state is clean and the current strip / triangle list is already open (header in the list): each GS vertex
@@ -3341,7 +3341,7 @@ static uint32_t fix_a(uint32_t a) {   /* vertex alpha with FIX / forced-opaque /
     if (cur.textured && cur.decal && ((gs.c[cur.ctx].tex0 >> 34) & 1)) ca = 255;
     return ca;
 }
-static uint8_t alut_k[256]; static int alut_kv = -1;   /* constant alpha table for the override cases of fix_a */
+static uint8_t alut_k[256]; static int alut_kv PVR_HOT = -1;   /* constant alpha table for the override cases of fix_a */
 /* PT alpha table: the PVR keeps a punch-through fragment when its alpha >= PT_ALPHA_REF (0x80, one value per render),
  * the GS when its alpha >= need (TEST AREF: GEQUAL aref, GREATER / NOTEQUAL aref + 1).  Vertex alpha a -> a + 128 - need
  * (clamped): a vertex-alpha ramp over opaque texels is cut where the GS cuts it (the map is affine between the clamps,
@@ -3614,7 +3614,7 @@ static void vu_off_hist(uint32_t n) {
 int gs_pvr_vu_off(const uint32_t *tag) {
     DC_TP_SYNC();
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
-    if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
+    if (gif_left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (ty != 4 && ty != 5)) return 0;
     gs_pvr_vu_fgen = 0;
     gs_prim((w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
@@ -3631,7 +3631,7 @@ int gs_pvr_vu_off(const uint32_t *tag) {
  * every Q > 0 strictly between them (lo > hi: none yet, any Q > 0 changes the fit); 0 = not known (nothing changed) */
 int gs_pvr_vu_window(const uint32_t *tag, float *r) {
     DC_TP_SYNC();
-    if (dirty || gif.left || !cur.ok || (gs.prim & 0x7FF) != ((tag[1] >> 15) & 0x7FF)) return 0;
+    if (dirty || gif_left || !cur.ok || (gs.prim & 0x7FF) != ((tag[1] >> 15) & 0x7FF)) return 0;
     const tgt_t *T = &tg[cur.tgt];
     if (!(T->sx > 0.0f) || !(T->sy > 0.0f) || !T->pw || !T->ph) return 0;
     if (!vb.on && T->open < 0) return 0;          /* the packet's first draw would open the scene (a capture, a clear) */
@@ -3647,7 +3647,7 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
  * not, by a kernel or by dc_strip.c, get equal depths.  (No depth fit yet: an untextured vertex keeps the Z rule, fk_z's, as orthographic ones need it) */
 #define VU_STQ (fk.mode || !cur.textured)
 /* the word for the state as it is now (after begin's / next's own list_ready, which may have flushed the batch); none behind a depth step: vu_commit */
-#define VB_GATE_NOW(l) (dirty || gif.left || !cur.ok || rs_z != 1.0f ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u) \
+#define VB_GATE_NOW(l) (dirty || gif_left || !cur.ok || rs_z != 1.0f ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u) \
                                                            | (!vb.fan && VU_STQ ? 4u : 0u))
 static inline __attribute__((always_inline)) void fk_copy(dc_vu1_ta_t *const k) {
 #if defined(__sh__)
@@ -3684,7 +3684,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     /* one tag (EOP), PACKED, NREG 3 = ST RGBAQ XYZF2, PRE, triangle strip (or fan), >= 3 vertices; the parser between tags */
     const int fan = ((w1 >> 15) & 7) == 5;
     gs_pvr_vu_fgen = 0;
-    if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
+    if (gif_left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (((w1 >> 15) & 7) != 4 && !fan)) { VSC(r_tag); return 0; }
     const uint32_t room = fan ? 3 * n + 16 : 2 * n + 16;   /* entries: strip <= 1.5 n + 2, fan 3 (n - 2); header */
     if (ta_free_chunks() * TA_CHUNK < room)        /* the unused chunks alone cover every list */
@@ -3726,7 +3726,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
 /* dc_vu1_ta.h: begin in three parts for a run of packets */
 int gs_pvr_vu_state(const uint32_t *tag) {
     DC_TP_SYNC();
-    if (gif.left) return 0;
+    if (gif_left) return 0;
     gs_pvr_vu_fgen = 0;
     gs_prim((tag[1] >> 15) & 0x7FF);
     const int ds = dirty;
@@ -3759,7 +3759,7 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
 /* The state's list has ended at the TA and the translucent one cannot take its draws (gs_pvr_vu_run_open: late_tr): new lists or a new scene, list_front's */
 static __attribute__((noinline)) int run_ended(const tgt_t *const T) { return T->open == strm && (strm_done >> cur.list & 1) && !late_ok(); }
 __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *const s, const int need) {
-    if (gif.left) return 0;
+    if (gif_left) return 0;
     if (dc_vu1_ta_sopen) vu_close();                /* (the mesh before, in the same state: no header again, and this one can be kept) */
     gs_pvr_vu_fgen = 0;
     const uint32_t kept = dc_tp_n;
@@ -3800,6 +3800,7 @@ static __attribute__((noinline)) uint32_t fog_other(scn_t *const s, const float 
 }
 #define UV_SER 0x40000000u                           /* lserial: with 16-bit texture coordinates */
 #define TAB_SER 0x80000000u                          /* lserial: the state's header with the table's fog in place of the vertices' */
+uint32_t gs_pvr_vu_fgen PVR_HOT = 0;                 /* (here for its place in memory: GCC puts what is defined last first) */
 static const dc_tp_t *tp_go PVR_HOT = NULL;          /* the kept mesh whose strips are being made (gs_pvr_tp_flush) */
 __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
     if (__builtin_expect(strm_done, 0)) late_tr();              /* (list_front's; no kept mesh then: gs_pvr_tp_new) */
@@ -4072,7 +4073,7 @@ void gs_pvr_vu_two_end(dc_vu1_out_t *const o, dc_vu1_ta_t *const k, const int fa
  * history come from it; the kernel may as well skip the call for n = 0).  n = 1, 2 (not produced by the clipper): 0.
  * Fans: what follows. */
 static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta_t *k);
-/* With vb_gate set the tests on dirty / gif.left / cur.ok / vb.on (and, strips, the header-in-segment test) are known:
+/* With vb_gate set the tests on dirty / gif_left / cur.ok / vb.on (and, strips, the header-in-segment test) are known:
  * the join in the full function's order (commit, depth-fit merge, the previous strip's EOL) when neither list_ready
  * nor ta_grow would run and the unused chunks cover the room; anything else, from the same state, the full function. */
 static uint32_t fd_scr[4];   /* scratch for the conditional stores of gs_pvr_vu_next / gs_pvr_vu_fuse_done */
@@ -4125,7 +4126,7 @@ static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta
     VU_FGEN(vb_gate);
     if (!n && vb.on) { VSC(n_ok); return 1; }   /* NLOOP 0: the parser skips the tag */
     if (vb.on != 1 || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3
-        || dirty || gif.left || !cur.ok || k->amin < cur.avmin || (k->npos && VU_ORTHO(k))) { VSC(n_ref); return 0; }   /* avmin 0: none */
+        || dirty || gif_left || !cur.ok || k->amin < cur.avmin || (k->npos && VU_ORTHO(k))) { VSC(n_ref); return 0; }   /* avmin 0: none */
     int l = cur.list;
     vu_commit(k, l);
     const uint32_t room = vb.fan ? 3 * n + 16 : 2 * n + 16;   /* as begin (the unused chunks alone: every list) */
@@ -4163,7 +4164,7 @@ static __attribute__((noinline)) uint32_t *vu_fuse_full(const uint32_t *tag, dc_
     const int l = cur.list;
     if (__builtin_expect((g & 7) != 7, 0)) {   /* gate 7: a strip batch with VU_STQ, and the four tests below, are known */
         if (vb.fan || !VU_STQ) return NULL;
-        if ((g & 3) != 3 && (vb.on != 1 || dirty || gif.left || !cur.ok
+        if ((g & 3) != 3 && (vb.on != 1 || dirty || gif_left || !cur.ok
                              || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial))) return NULL;
     }
     vu_commit(k, l);                                /* as next: the batch's entries so far */
@@ -4312,7 +4313,7 @@ void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec) {
 void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*pfx)[8]) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
     VU_SCLOSE();
-    if (gif.left || n < 3 || ((w1 >> 15) & 7) != 4 || !((w1 >> 14) & 1)) return;   /* not such a packet: nothing (the caller's contract) */
+    if (gif_left || n < 3 || ((w1 >> 15) & 7) != 4 || !((w1 >> 14) & 1)) return;   /* not such a packet: nothing (the caller's contract) */
     gs_prim((w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
     const int ds = dirty;
     if (ds) { strip_end(); build_state(); }         /* the first vertex_kick */
@@ -4352,8 +4353,8 @@ static void gif_list(unsigned reg, uint64_t w) {
 
 /* GS_PVR_PROFILE (dev): per-packet time into S.build_ns ("frame: gif N us"); off, two timer reads per packet saved and
  * the field reads 0 (the loading screen sent ~60 packets per frame).
- * The parser position (gif.left, gif.ri) stays in locals for the whole call, written back at the end: no handler reads
- * it (gs_pvr_vu_* read gif.left, only from the VU1 kernels, never from inside a GS write). */
+ * The parser position (gif_left, gif.ri) stays in locals for the whole call, written back at the end: no handler reads
+ * it (gs_pvr_vu_* read gif_left, only from the VU1 kernels, never from inside a GS write). */
 static void gif_layout(uint64_t t1, uint32_t flg, uint32_t nreg) {   /* a tag with another register layout than the last */
     gif.flg = (uint8_t)flg; gif.nreg = (uint8_t)nreg; gif.regs = t1; gif.fast = 0;
     { uint32_t lo = (uint32_t)t1, hi = (uint32_t)(t1 >> 32); for (unsigned k = 0; k < nreg; k++) gif.rid[k] = (k < 8 ? lo >> (4 * k) : hi >> (4 * (k - 8))) & 15; }
@@ -4378,7 +4379,7 @@ static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_
  * the parser with the rest of the packet, from the state the parser would have there.
  * gif_front_ok: the packet starts with one of the three (a vertex packet pays these few tests, no frame). */
 static inline int gif_front_ok(const uint64_t *p, uint32_t qwc) {
-    if (gif.left) return gif.flg == 2;
+    if (gif_left) return gif.flg == 2;
     const uint32_t t0h = ((const uint32_t *)p)[1], nloop = ((const uint32_t *)p)[0] & 0x7FFF, flg = (t0h >> 26) & 3;
     if (!nloop) return 0;
     return flg == 2 || (flg == 0 && (t0h >> 28) == 1 && (((const uint32_t *)p)[2] & 15) == 0xE && nloop < qwc);
@@ -4387,12 +4388,12 @@ static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc)
 #ifdef GS_PVR_PROFILE
     const uint64_t tp0 = DC_STAT_NS();
 #endif
-    if (gif.left && gif.flg == 2 && qwc) {
-        const uint32_t left = gif.left, n = left < qwc ? left : qwc;
+    if (gif_left && gif.flg == 2 && qwc) {
+        const uint32_t left = gif_left, n = left < qwc ? left : qwc;
         xfer_feed(p, n * 16);
-        p += 2 * n; qwc -= n; gif.left = left - n;
+        p += 2 * n; qwc -= n; gif_left = left - n;
     }
-    if (!gif.left && qwc) {
+    if (!gif_left && qwc) {
         const uint32_t q0 = qwc;
         do {
             const uint32_t t0l = ((const uint32_t *)p)[0], t0h = ((const uint32_t *)p)[1], nloop = t0l & 0x7FFF;
@@ -4412,7 +4413,7 @@ static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc)
                 const uint32_t n = nloop < qwc - 1 ? nloop : qwc - 1;
                 if (n) xfer_feed(p + 2, n * 16);
                 p += 2 * (n + 1); qwc -= n + 1;
-                gif.left = nloop - n;                    /* > 0: the packet ends here */
+                gif_left = nloop - n;                    /* > 0: the packet ends here */
             } else break;
         } while (qwc);
         if (qwc != q0) gif.ri = 0;
@@ -4427,7 +4428,7 @@ static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc)
  * goes to xfer_feed from here too. Anything else, and whatever follows, goes on as before. */
 /* A PRMODE write alone (dc_vu1.c note_init), as a packet of it: the same value again changes nothing, and an open strip batch goes on.  0: inside a GIF tag */
 int gs_pvr_prmode(const uint32_t v) {
-    if (gif.left) return 0;
+    if (gif_left) return 0;
     if (gs.prmode == (v & 0x7FF)) return 1;
     VU_SCLOSE1();
     SETR(gs.prmode, v & 0x7FF); gif.ri = 0;
@@ -4437,7 +4438,7 @@ int gs_pvr_prmode(const uint32_t v) {
  * packet of these A+D writes does.  Values that are there already change nothing, and an open strip batch goes on (as gs_pvr_prmode): most of them */
 static __attribute__((noinline)) void regs_new(const uint32_t lo, const uint32_t hi, const uint32_t r, const uint32_t n) {
     const uint64_t v = (uint64_t)hi << 32 | lo;
-    if (gif.left) {                                     /* inside a GIF tag: the packet */
+    if (gif_left) {                                     /* inside a GIF tag: the packet */
         const uint64_t p[6] = { 0x1000000000008000ull | n, 0xE, v, r, v, r + 1 };
         dc_gs_gif_stream(p, n + 1);
         return;
@@ -4450,7 +4451,7 @@ static __attribute__((noinline)) void regs_new(const uint32_t lo, const uint32_t
 typedef uint32_t __attribute__((may_alias)) rec32;
 void gs_pvr_regs(const uint32_t lo, const uint32_t rec) {
     const uint32_t hi = rec >> 16 & 0xFF, g = gw_reg[rec & 0xFF];
-    if (__builtin_expect(!gif.left, 1)) {
+    if (__builtin_expect(!gif_left, 1)) {
         if (g == GW_NOP && !(rec >> 8 & 1)) return;
         const rec32 *const w = (const rec32 *)&gs + 2 * ((g & (GW_CALL - 1)) - 1);
         if (g - 1 < GW_NOP - 1 && w[0] == lo && w[1] == hi) {
@@ -4494,7 +4495,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     VU_SCLOSE1();
     if (!qwc) return;
 next:
-    if (!gif.left) {
+    if (!gif_left) {
         const uint32_t *w = (const uint32_t *)p;
         uint32_t n = w[0] & 0x7FFF;
         if ((((w[1] & 0xFC004000u) ^ 0x10000000u) | ((w[2] & 15) ^ 0xE)) == 0 && n - 1 < qwc - 1) {   /* 0 < n < qwc */
@@ -4506,16 +4507,16 @@ next:
         }
     } else if (gif.flg == 2) {   /* the rest of an IMAGE tag's data (gif_front's first step); what follows: its tag loop */
         DC_TP_SYNC();
-        const uint32_t left = gif.left, n = left < qwc ? left : qwc;
+        const uint32_t left = gif_left, n = left < qwc ? left : qwc;
         xfer_feed(p, n * 16);
-        gif.left = left - n;
+        gif_left = left - n;
         if (n == qwc) return;
         gif_front(p + 2 * n, qwc - n);
         return;
     }
     DC_TP_SYNC();
     if (gif_front_ok(p, qwc)) { gif_front(p, qwc); return; }
-    if (!gif.left) {
+    if (!gif_left) {
         const uint32_t n = quad_tag(p, qwc);
         if (n) { p += 2 * n; qwc -= n; if (qwc) goto next; return; }
     }
@@ -4532,7 +4533,7 @@ static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_
 #ifdef GS_PVR_PROFILE
     uint64_t t0 = DC_STAT_NS();
 #endif
-    uint32_t left = gif.left, ri = gif.ri;
+    uint32_t left = gif_left, ri = gif.ri;
     const uint64_t *vt = NULL;                  /* the data of the last tag read here */
     while (qwc) {
         if (!left) {
@@ -4620,7 +4621,7 @@ static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_
             p += n * 2; qwc -= n; left -= n;
         }
     }
-    gif.left = left; gif.ri = (uint8_t)ri;
+    gif_left = left; gif.ri = (uint8_t)ri;
 #ifdef GS_PVR_PROFILE
     S.build_ns += timer_ns_gettime64() - t0;
 #endif
