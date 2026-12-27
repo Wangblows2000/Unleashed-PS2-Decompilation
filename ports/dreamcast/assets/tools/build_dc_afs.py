@@ -201,11 +201,11 @@ def stored_bytes(buf, cache):
     return out
 
 def work(job):
-    i, rawpath, texdir, cache = job
+    i, rawpath, texdir, cache, grid = job
     for k in STATS: STATS[k] = 0
     COV.clear()
     buf, skips, keys = rebuild_ex(open(rawpath, 'rb').read(), texdir)
-    data = chunked(buf, cache) if not skips else segments(buf, [], set(), skips, cache)
+    data = chunked(buf, cache, grid) if not skips else segments(buf, [], set(), skips, cache, grid)
     return i, len(buf), hashlib.sha1(buf).digest(), data, dict(STATS), {k: list(v) for k, v in COV.items()}, keys
 
 def zstream(buf, cache):
@@ -252,14 +252,15 @@ def pieces(a, b, grid):
         q = min(b, grid + ((a - grid) // CHUNK + 1) * CHUNK); r.append((a, q - a)); a = q
     return r
 
-def segments(buf, refs, owned, skips, cache):
-    """DCZ2 segment list: inline streams between the marks (cut at entry offsets k * CHUNK), the shared units (refs,
+def segments(buf, refs, owned, skips, cache, grid=0):
+    """DCZ2 segment list: inline streams between the marks (cut at entry offsets grid + k * CHUNK:
+    where the RAM pages of the loaded file start, see GRID), the shared units (refs,
     cut at unit offsets k * CHUNK, streams only where owned) and the skip ranges (no stream; never overlap a unit,
     see units()). Every stream is independently decodable and inflates to <= CHUNK bytes."""
     marks = sorted([(o, n, 0) for o, n in refs] + [(o, n, 1) for o, n in skips])
     segs, p = [], 0
     def gap(a, b):
-        for x, n in pieces(a, b, 0): segs.append((x, n, zstream(buf[x:x + n], cache)))
+        for x, n in pieces(a, b, grid): segs.append((x, n, zstream(buf[x:x + n], cache)))
     for o, n, sk in marks:
         if o < p: raise RuntimeError('overlapping DCZ2 marks at %#x' % o)
         gap(p, o)
@@ -271,11 +272,11 @@ def segments(buf, refs, owned, skips, cache):
     gap(p, len(buf))
     return segs
 
-def chunked(buf, cache):
+def chunked(buf, cache, grid=0):
     """Stored form of an entry without shared units / skips: <= CHUNK -> DCZ1 or raw (stored_bytes); larger -> its
     CHUNK streams (DCZ2 written by the caller) or the raw entry when that is not smaller."""
     if len(buf) <= CHUNK: return stored_bytes(buf, cache)
-    segs = segments(buf, [], set(), [], cache)
+    segs = segments(buf, [], set(), [], cache, grid)
     return buf if 16 + 16 * len(segs) + sum(len(z) for _, _, z in segs) >= len(buf) else segs
 
 def dcz2_inline(pos, rawlen, segs):
@@ -289,16 +290,16 @@ def dcz2_inline(pos, rawlen, segs):
     return TAG2 + struct.pack('<III', rawlen, nseg, hb) + b''.join(struct.pack('<IIII', *r) for r in rows) + b''.join(inline)
 
 def work_segments(job):         # pass 2: DCZ1/raw entry, or own inline streams + streams of the units it owns + skips
-    i, rawpath, texdir, cache, refs, owned = job       # refs: sorted [(off, n)]; owned: {off}
+    i, rawpath, texdir, cache, refs, owned, grid = job # grid: see GRID; refs: sorted [(off, n)]; owned: {off}
     for k in STATS: STATS[k] = 0
     COV.clear()
     buf, skips, keys = rebuild_ex(open(rawpath, 'rb').read(), texdir)
     st, cv = dict(STATS), {k: list(v) for k, v in COV.items()}
     if not refs and not skips:
-        d = chunked(buf, cache)
+        d = chunked(buf, cache, grid)
         if isinstance(d, bytes): return i, len(buf), d, None, st, cv, keys
         return i, len(buf), None, d, st, cv, keys
-    return i, len(buf), None, segments(buf, refs, owned, skips, cache), st, cv, keys
+    return i, len(buf), None, segments(buf, refs, owned, skips, cache, grid), st, cv, keys
 
 def write_coverage(assets, cov):
     names = {k: v[0] for k, v in CONVERTERS.items()}
@@ -322,11 +323,22 @@ def placement(assets, alias):
     for i in ids: rank.setdefault(alias.get(i, i), len(rank))
     return lambda i: (rank.get(i, len(rank)), i)
 
+GRID = 'afs_grid.txt'            # in ASSETS_DIR (afs_grid.py): 'offset: ids'. A 64 KiB RAM page of a file that is dropped
+                                 # and read again in play starts at offset + k * 64 KiB of the file: with the streams
+                                 # cut there a page is one stream (17.6 sectors read) and not two (31.7 sectors)
+def page_grid(assets, alias):
+    """id -> offset of the stream cuts; ids not listed: 0"""
+    g = {}
+    for l in open(os.path.join(assets, GRID)):
+        off, _, ids = l.split('#')[0].partition(':')
+        for i in map(int, ids.split()): g[alias.get(i, i)] = int(off) % CHUNK
+    return g
+
 def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
     min_share = int(a[a.index('--leaf-share') + 1])
     min_unit = int(a[a.index('--min-unit') + 1]) if '--min-unit' in a else 2048
     n = len(entries)
-    at = placement(assets, alias)
+    at = placement(assets, alias); grid = page_grid(assets, alias)
     stored = [(int(r['afs_index']), os.path.join(ex, 'raw', r['raw_file'])) for r in entries if int(r['afs_index']) not in alias]
     stored.sort(key=lambda s: at(s[0]))
     first, dup_of, occ = {}, {}, {}
@@ -363,7 +375,7 @@ def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
             for o, ln in refs:
                 h = pl[o][1]
                 if owner_of[h] == i and h not in seen: owned.add(o); seen.add(h)
-            yield i, p, texdir, cache, refs, owned
+            yield i, p, texdir, cache, refs, owned, grid.get(i, 0)
     with open(out + '.tmp', 'wb') as f, Pool(jobs) as pool:
         f.write(b'\0' * pos)
         for i, rawlen, data, segs, st, cv, ks in pool.imap(work_segments, jobs2(), chunksize=4):
@@ -439,6 +451,7 @@ def conv_tags(a):
     class tables), the stream encoder and the layout flags"""
     flags = ('leaf-share %s' % a[a.index('--leaf-share') + 1] if '--leaf-share' in a else '') + (' dedupe' if '--dedupe' in a else '')
     flags += ' order ' + hashlib.sha1(open(os.path.join(a[0], ORDER), 'rb').read()).hexdigest()[:12]
+    flags += ' grid ' + hashlib.sha1(open(os.path.join(a[0], GRID), 'rb').read()).hexdigest()[:12]
     return ['%s\t%s' % kv for kv in sorted((k, v[0]) for k, v in CONVERTERS.items())] + \
            ['encoder\t' + ENC_TAG.decode(), 'flags\t' + flags]
 
@@ -494,7 +507,8 @@ def main(a):
         return
     hdr = 8 + 8 * (n + 1); pos = (hdr + 2047) & ~2047
     table = [None] * n
-    todo = [(int(r['afs_index']), os.path.join(ex, 'raw', r['raw_file']), texdir, cache)
+    grid = page_grid(assets, alias)
+    todo = [(int(r['afs_index']), os.path.join(ex, 'raw', r['raw_file']), texdir, cache, grid.get(int(r['afs_index']), 0))
             for r in entries if int(r['afs_index']) not in alias]
     todo.sort(key=lambda t, at=placement(assets, alias): at(t[0]))
     seen = {}; tot = {'raw': 0, 'dup': 0, 'dup_bytes': 0}; keys = {}

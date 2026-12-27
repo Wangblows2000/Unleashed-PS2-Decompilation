@@ -1,6 +1,6 @@
 /* Host test: the dc_vmem page re-read of an AFS entry (refill_page in src/platform/cri_adxf_dc.c, a Dreamcast-only
  * block, extracted by tests/gdrom/rf_extract.py into build-gdrom/rf_extract.inc) over a real ONEPS2.AFS file: every
- * 64 KiB page of every compressed entry without SKIP segments (as dc_vmem asks for it: aligned, in order, so the
+ * 64 KiB page of every compressed entry without SKIP segments (as dc_vmem asks for it: from the stream cuts, in order, so the
  * segment-index cache hits), plus unaligned pages in random order (cache misses, the stream that starts before the
  * page), each compared with the whole-entry read of the ADXF reader (zero past the raw size). As on the DC, the whole
  * read of a DCZ2/4 entry prefills the segment-index cache (rf_tc_prefill) unless the third argument is 0.
@@ -52,7 +52,7 @@ int main(int argc, char **argv) {
     n = ADXF_GetPtNumFiles(0);
     for (i = 0; i < n; i++) {
         uint8_t hdr[2048], *whole;
-        uint32_t off, kind, raw, sa, ns, k, nrow = 0, *rows = 0;
+        uint32_t off, kind, raw, sa, ns, k, nrow = 0, *rows = 0, grid = 0;
         int nsct, nb;
         ADXF f;
         fseek(g_afs, 8 + 8 * i, SEEK_SET);
@@ -71,6 +71,11 @@ int main(int argc, char **argv) {
             if (fread(rows, 16, nrow, g_afs) != nrow) return 2;
             for (k = 0; k < nrow; k++) sk |= rows[4 * k + 2] == 0xFFFFFFFFu;
             if (sk) { free(rows); skipped++; continue; }
+            for (k = sk = 0; k < nrow; k++) {            /* where most streams start (assets/afs_grid.txt): there the pages start */
+                uint32_t q, c = 0;
+                for (q = 0; q < nrow; q++) c += rows[4 * q] && rows[4 * q] % RF_PAGE == rows[4 * k] % RF_PAGE;
+                if (c > sk) { sk = c; grid = rows[4 * k] % RF_PAGE; }
+            }
         }
         raw = rd32(hdr + 4); sa = off / 2048; ns = (raw + RF_PAGE - 1) / RF_PAGE;
         f = ADXF_OpenAfs(0, i); nsct = ADXF_GetFsizeSct(f); nb = ADXF_GetFsizeByte(f);
@@ -84,7 +89,7 @@ int main(int argc, char **argv) {
         for (k = 0; k < ns + per; k++) {
             uint32_t eoff;
             uint64_t t0;
-            if (k < ns) eoff = k * RF_PAGE;              /* aligned, in order */
+            if (k < ns) { eoff = grid + k * RF_PAGE; if (eoff >= raw) eoff = 0; }   /* as dc_vmem asks: at the cuts, in order */
             else { seed = seed * 1103515245u + 12345u; eoff = (seed >> 8) % (raw + 4096); eoff &= ~2047u; una++; }
             memset(page, 0xA5, sizeof page);
             t0 = now_us();

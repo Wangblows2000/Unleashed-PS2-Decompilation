@@ -1,0 +1,5 @@
+# tests/asm_c/dbgio/stdout_lock.c
+set timeout 900
+wait_serial "LOCK start" 1200
+wait_serial "LOCK DONE" 600
+end
