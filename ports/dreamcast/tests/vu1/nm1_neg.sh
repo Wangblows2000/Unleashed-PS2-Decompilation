@@ -1,6 +1,6 @@
 #!/bin/sh
 # Negative controls of tests/vu1/nm1_check.py: a converter with one fault in its new strips must be found.  usage (port root): sh tests/vu1/nm1_neg.sh MODEL.sno ...
-# (models with a rigid, a skinned and a blending mesh, and one with a new strip over 26 vertices: stg075_o_C21, stg033_o_A01; for the mesh sets: stg161_o_D10, stg011_o_A12, stg075_o_C10; for the last two: brht_m); exit 1: the converter as it is differs, or a fault was not found
+# (models with a rigid, a skinned and a blending mesh, and one with a new strip over 26 vertices: stg075_o_C21, stg033_o_A01; for the mesh sets: stg161_o_D10, stg011_o_A12, stg075_o_C10; for the last one: DarkPhoenix_h); exit 1: the converter as it is differs, or a fault was not found
 D=$(mktemp -d build/nm1_neg.XXXXXX) || exit 1; trap 'rm -r "$D"' EXIT; rc=0
 mkdir -p "$D/assets/tools/sno" "$D/tests/vu1"; cp tests/vu1/nm1_check.py "$D/tests/vu1/"
 run() { python3 -B "$D/tests/vu1/nm1_check.py" --jobs 1 "$@" > "$D/log" 2>&1; }
@@ -20,6 +20,6 @@ neg "largest u rounded down" afs_plugin.py 's/(x + k - 1) \/\/ k)) for x in big/
 neg "mesh sets that cover each other in any order" strips.c 's/if (!\*x) \*x = /if (0) *x = /' "$@"
 neg "mesh sets of a sub-object that blends sorted" afs_plugin.py 's/ and not u(m + 0x44) \& 0x40 and/ and/' "$@"
 neg "mesh sets of two nodes mixed" afs_plugin.py 's/e < n and node\[e\] == node\[k\]/e < n/' "$@"
-neg "a mesh whose blend reads the background in any order" afs_plugin.py 's/not (alpha == 0x8000A8 and/not (True and/' "$@"
+neg "a mesh whose blend reads the background in any order" afs_plugin.py 's/return prmode \& 0x40 != 0 and not/return False and not/' "$@"
 neg "a skinned sheet's two sides in any order" afs_plugin.py 's/L = levels(st, place) if free and new else/L =/' "$@"
 exit $rc
