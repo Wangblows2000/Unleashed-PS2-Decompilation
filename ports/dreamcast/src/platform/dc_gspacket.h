@@ -8,6 +8,9 @@ extern uint32_t dc_gp_at;
 /* Second VIFcode of a ref tag (does not exist on the PS2): what the game's one-quadword packets do, without the packet; then the tag's data, if it has any.
  * | 0: BASE 0, OFFSET 0x200, MSCAL 0 (0x537EA0); | 1: STMASK 0 (0x523B80) */
 #define GP_CALL_CODE 0x0Bu
+/* with 0, a mesh's tag: since the mesh before it in the chain nothing but registers of its texture has changed (same program, constants, state, target) */
+#define GP_CALL_NEXT 2u
+#define GP_CALL_NEXTM 4u   /* the same, but its matrix (0x1FC) and light matrix (0x3F8) may be new too */
 /* Constants for VU1, the tag's data: code << 24 | qwords << 16 | VU address = STCYCL 4/4 and UNPACK V4-32, without a packet's first quadword to write, fetch and decode.
  * Bit 15 (test builds): GP_SAME */
 #define GP_CONST_CODE 0x0Cu

@@ -723,14 +723,14 @@ uint32_t __wrap_func_0051EDE0(uint32_t names) {
 }
 
 /* ---- the kick of one rigid mesh: a+4 = {flags, qwords, address of its packet} ---- */
-static __attribute__((noinline)) uint32_t gp_kick(uint32_t a) {
+static __attribute__((noinline)) uint32_t gp_kick(uint32_t a, uint32_t next) {
     const uint32_t s = GP_W(a + 4), n0 = GP_W(s);
     uint32_t k = GP_W(0x0089C934u);
     if ((k & 0x1C000u) != 0x1C000u) {
         if (GP_W(0x0089C900u) && GP_W(0x0089C940u)) GP_W(0x0089C934u) = k |= 0x2000u;
         k |= (n0 & 3) << 11 | (n0 & 8) << 28;
         if (GP_W(0x0089C954u) != k) {
-            GP_W(0x0089C954u) = k;
+            GP_W(0x0089C954u) = k; next = 0;
             const uint32_t t = k & 0x80000000u ? GP_W(0x0076AF30u + 4 * ((k & 0x3FF00u) >> 8)) : GP_W(0x0076A2B0u + 4 * (k >> 8));
             __wrap_func_00536110(GP_W(t + 4 * (k & 0x7F)));
         }
@@ -738,16 +738,17 @@ static __attribute__((noinline)) uint32_t gp_kick(uint32_t a) {
 #ifndef GP_NO_REC
     {   /* the program's start in the mesh's own tag; a waiting code other than FLUSH went out in front of both */
         const uint32_t g = GP_CTX, c = gp_chan(g), v = GP_W(c + 0x48);
-        if (__builtin_expect(!v || v == 0x11000000u, 1)) { gp_called(g, c, 9); return gp_ref(c, GP_W(s + 8), GP_W(s + 4), 1, GP_CALL_CODE << 24); }
+        if (__builtin_expect(!v || v == 0x11000000u, 1)) { gp_called(g, c, 9); return gp_ref(c, GP_W(s + 8), GP_W(s + 4), 1, GP_CALL_CODE << 24 | next); }
     }
 #endif
     __wrap_func_00537EA0(GP_CTX);
     return __wrap_func_00537220(GP_W(s + 8), GP_W(s + 4), 1);
 }
-uint32_t __wrap_func_00523060(uint32_t a) { return gp_kick(a); }
+uint32_t __wrap_func_00523060(uint32_t a) { return gp_kick(a, 0); }
+uint32_t dc_gp_kick_next(uint32_t a, uint32_t mark) { return gp_kick(a, mark); }   /* 0x523060 / 0x52CF60 in the ordinary mode, for a mesh with the constants of the one before (dc_meshcull.c mc_again) */
 extern uint32_t __real_func_0052CF60(uint32_t);
 uint32_t __wrap_func_0052CF60(uint32_t a) {   /* the draw modes 0x89C924 & 0xFC (shadow, silhouette and others): the original */
-    return __builtin_expect(GP_W(0x0089C924u) & 0xFC, 0) ? __real_func_0052CF60(a) : gp_kick(a);
+    return __builtin_expect(GP_W(0x0089C924u) & 0xFC, 0) ? __real_func_0052CF60(a) : gp_kick(a, 0);
 }
 
 /* func_00537650 (context, flags): the chain gets its end and is kicked: what still waits belongs to it */
