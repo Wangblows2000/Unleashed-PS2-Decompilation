@@ -1,12 +1,13 @@
 #!/bin/sh
-# Host test of the perf line's drawing (src/prof/dc_hud.c); see test_hudline.c.
+# Host test of the perf line's texture (src/prof/dc_hud.c); see test_hudline.c.
 set -e
 cd "$(dirname "$0")/../.."
-mkdir -p build; T=$(mktemp -d build/test_hudline.XXXXXX); trap 'rm -rf $T' EXIT
+mkdir -p build; T=$(mktemp -d ${TMPDIR:-build}/test_hudline.XXXXXX); trap 'rm -rf $T' EXIT
 mkdir -p $T/arch $T/dc
 echo 'static inline uint64_t timer_us_gettime64(void) { return now_us; } static inline uint64_t timer_ms_gettime64(void) { return now_us / 1000; }' > $T/arch/timer.h
-echo 'int vblank_handler_add(void *, void *);' > $T/dc/vblank.h
-sed -e 's|"\.\./platform/|"|' -e 's/\*(volatile uint32_t \*)(d + /writes++, &/' src/prof/dc_hud.c > $T/hud.c
+echo '#include <stddef.h>
+void *pvr_mem_malloc(size_t);' > $T/dc/pvr.h
+sed -e 's|"\.\./platform/|"|' src/prof/dc_hud.c > $T/hud.c
 build() { gcc -O1 -w -DDC_NOSTATS -DHUD_C="\"$1\"" -I $T -I src/platform -o $T/t tests/asm_c/test_hudline.c; }
 build hud.c; $T/t
 neg() {
@@ -15,6 +16,5 @@ neg() {
   build mut.c
   if $T/t > /dev/null; then echo "test_hudline: negative control passed: the test cannot see ($1)"; exit 1; else echo "test_hudline: negative control ($1) FAILs as required"; fi
 }
-neg "older line not cleared" 's/        full = (m .*/        full = 0;/'
-neg "every mark taken for the current one" 's/if (m == mark) return;/if ((m \& 0xFFFF) == MARK) return;/'
-neg "a stall keeps the old text" 's/if (late \&\& sof == drawn_sof)/if (0)/'
+neg "a shorter text keeps the old end" 's/for (uint32_t i = 0; i < NCH; i++) {/for (uint32_t i = 0; i < nc; i++) {/'
+neg "no shadow" 's/ & ~l;/ \& 0;/'

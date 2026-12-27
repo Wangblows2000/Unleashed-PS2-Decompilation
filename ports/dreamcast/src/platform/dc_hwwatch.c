@@ -515,5 +515,5 @@ void dc_hw_watch_start(void) {
     static const kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = 1, .label = "hwwatch" };
     watch_thd = dc_thd_create(&at, watch, NULL);   /* above every port thread: a spinning thread cannot starve it */
     extern void dc_hud_start(void) __attribute__((weak));
-    if (dc_hud_start) dc_hud_start();           /* perf line: its vblank handler after KOS PVR's (sees each flip at once) */
+    if (dc_hud_start) dc_hud_start();           /* perf line: its texture */
 }
