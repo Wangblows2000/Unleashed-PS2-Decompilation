@@ -217,24 +217,24 @@ volatile uint32_t dc_zv_poke;
 #else
 #define ZV_POKE(k) 0
 #endif
-static int wr_check(uint8_t *d, const void *src, uint32_t lines) {   /* interrupts masked; 1 = VRAM holds the lines */
-    uint32_t ln[8] __attribute__((aligned(32)));
+static __attribute__((noinline)) int wr_again(uint8_t *d, const uint8_t *s, int stuck) {   /* the line differed */
+    dc_perf_vf[DCV_ANON]++;                              /* lines, not attempts */
+    for (int t = 0; t < 3; t++) {
+        dc_vram_wr_lines(d, s, 1);
+        if (stuck) *VP2(d) ^= 0x100u;
+        if (dc_vram_eq_lines(d, s, 1)) return 1;
+    }
+    dc_perf_vf[DCV_ANSTUCK]++;
+    return 0;
+}
+static inline int wr_check(uint8_t *d, const void *src, uint32_t lines) {   /* interrupts masked; 1 = VRAM holds the lines */
     const uint8_t *s = src;
-    int ok = 1;
-    for (; lines; lines--, d += 32, s += 32) {
-        const uint32_t *w = (const uint32_t *)(const void *)s;
-        const int stuck = ZV_POKE(2);
-        if (stuck || ZV_POKE(1)) *VP2(d) ^= 0x100u;
-        for (int t = 0; ; t++) {
-            uint32_t x = 0;
-            dc_vram_rd_lines(ln, d, 1);
-            for (int i = 0; i < 8; i++) x |= ln[i] ^ w[i];
-            if (!x) break;
-            if (!t) dc_perf_vf[DCV_ANON]++;              /* lines, not attempts */
-            if (t == 3) { dc_perf_vf[DCV_ANSTUCK]++; ok = 0; break; }
-            dc_vram_wr_lines(d, s, 1);
-            if (stuck) *VP2(d) ^= 0x100u;
-        }
+    int ok = 1, stuck = ZV_POKE(2);
+    if (stuck || ZV_POKE(1)) *VP2(d) ^= 0x100u;
+    for (uint32_t k; (k = dc_vram_eq_lines(d, s, lines)) < lines; stuck = 0) {
+        ok &= wr_again(d + 32 * k, s + 32 * k, stuck);
+        if (!(lines -= ++k)) break;
+        d += 32 * k; s += 32 * k;
     }
     return ok;
 }
