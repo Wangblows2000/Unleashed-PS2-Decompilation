@@ -934,6 +934,13 @@ uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
 typedef struct { uint32_t *d, *dend; int32_t fr; uint32_t ne, nv, nd, ncut, lu, lb, am; } plain_t;    /* d NULL: no batch open yet; the rest as in strip_run */
 #pragma GCC push_options
 #pragma GCC optimize("Os")
+/* before the first batch drawn */
+NI void plain_open(plain_t *const L) {
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    gs_pvr_vu_run_open(k, &S);
+    L->d = k->d; L->dend = k->dend; L->am = S.av;
+    dc_strip_xm(S.M);
+}
 /* 0: the run ends before this batch; 1: done, not drawn or cut; 2: drawn whole */
 NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const uint32_t *const pos, const uint32_t o, const float *const grid) {
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
@@ -950,11 +957,7 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
     if (o >> 3) return 1;
     if (a) near = behind || (w0 < S.gk * (float)t->r && !inwin(t, grid));
     if (!(o & 1) && !near && small(t, grid)) return 1;
-    if (!L->d) {                                                  /* the first one drawn */
-        gs_pvr_vu_run_open(k, &S);
-        L->d = k->d; L->dend = k->dend; L->am = S.av;
-        dc_strip_xm(S.M);
-    }
+    if (!L->d) plain_open(L);
     if (a | (uint32_t)(z < L->am)) {                              /* (as strip_run) */
         k->npos = 0; k->ndraw = n - 2; k->amin = z;
         if (a) {
@@ -1011,6 +1014,7 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
     const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const t0 = t, *const te = t + h->nb;
     const uint32_t *p = *pp, *lc = NULL;
     dc_vu1n_fb_k.own = 1;                                         /* mine(1), no batch open */
+    if (in) plain_open(&L);                                       /* (each batch is drawn: the first one need not go through plain_rare) */
     do {
         const uint32_t ns = t->ns, n = ns >> 26, o = in ? 1 : tests(t), z = t->z;
         const uint32_t *const pos = p;
