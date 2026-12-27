@@ -187,9 +187,13 @@ gen:
  *  - whoever reads or changes us[], ub[].st, rset_t.nz or uploads as live calls pd_sync first: every way into them does (xfer_begin,
  *    run_new, tv_find, clut_upl, seg_ensure, tex_evict, rs_evict, rs_steal, detach, flip, report);
  *  - tex_view answers without that when no later packet touched the span of its set (pd_live), the usual case: the texture sent last;
- *  - a set written down has PD_BIT in nz: it is neither live nor asleep for anybody else, does not end before pd_sync and does not move, but by pd_leave.
+ *  - a set written down has PD_BIT in nz: it is neither live nor asleep for anybody else, does not end before pd_sync and does not move, but by pd_off.
  * What pd_sync leaves = the packets one after the other: from the newest back, an upload is live if no newer one touches its blocks; its
- * blocks lose what lay there in any case. */
+ * blocks lose what lay there in any case.
+ * A set whose texture a later packet has written over is asleep in the end, wherever it was: it moves (pd_off), nothing else is brought up to date.  Its older
+ * entry stays: something was written there, though nothing of it is live.  (The game sends a texture to another address in 190 of 322 packets of a picture of
+ * 0x4E, 83 times soon after the last one.)  So of a set's entries the newest is the set (PD_BIT), others at another place count as written only.
+ * A full list first loses what later entries cover (pd_pack). */
 #define PD_N 64u
 #define PD_BIT 0x80u
 static struct { uint16_t lo, hi, s, rsv; } pd[PD_N];   /* span of the set's uploads, its place */
@@ -200,48 +204,47 @@ static void pd_drop(uint32_t b0, uint32_t b1) {        /* nothing live in [b0, b
     upl_leave(no);
     us_run_drop(kl - no, no, uo);
 }
+/* what the entries looked at so far have written, newest first: [lo, hi) of entry n against it. 1: covered; else *hit: some of it, *at: the interval it touches (nc: none) */
+static inline __attribute__((always_inline)) uint32_t pd_in(const iv_t *c, const uint32_t nc, const uint32_t lo, const uint32_t hi, uint32_t *hit, uint32_t *at) {
+    *hit = 0; *at = nc;
+    for (uint32_t j = 0; j < nc; j++) {
+        if (lo > c[j].hi || c[j].lo > hi) continue;
+        *at = j;
+        *hit |= (uint32_t)(lo < c[j].hi && c[j].lo < hi);
+        if (lo >= c[j].lo && hi <= c[j].hi) return 1;
+    }
+    return 0;
+}
+static inline __attribute__((always_inline)) uint32_t pd_add(iv_t *c, const uint32_t nc, const uint32_t lo, const uint32_t hi, const uint32_t at) {
+    if (at == nc) { c[nc].lo = (uint16_t)lo; c[nc].hi = (uint16_t)hi; return nc + 1; }
+    if (lo < c[at].lo) c[at].lo = (uint16_t)lo;
+    if (hi > c[at].hi) c[at].hi = (uint16_t)hi;
+    return nc;
+}
+static inline __attribute__((always_inline)) uint32_t rs_full(const rset_t *S1) {   /* no gap between its uploads */
+    const uint32_t a = UB_R(S1->slot[0]), b = UB_R(S1->slot[S1->n - 1]);
+    return S1->n == 1 || a >> 16 == (b & 0xFFFF) || b >> 16 == (a & 0xFFFF);
+}
 static __attribute__((noinline)) void pd_sync_run(void) {
     iv_t c[2 * PD_N];                                  /* blocks written by newer packets */
     uint8_t w[PD_N], m[PD_N];                          /* sets with live uploads, which (bits) */
-    uint32_t nc = 0, nw = 0, n = pd_n;
+    uint32_t nc = 0, nw = 0, n = pd_n, hit, at;
     pd_n = 0;
     DC_STAT(rc_s.sync++);
     while (n--) {
-        const uint32_t s = pd[n].s;
+        const uint32_t s = pd[n].s, lo = pd[n].lo, hi = pd[n].hi;
         rset_t *const S1 = &rs[s];
-        if (!(S1->nz & PD_BIT)) continue;              /* a newer packet of the same set */
-        S1->nz &= (uint8_t)~PD_BIT; rs_tick[S1 - rs] = (uint8_t)park_tick;
+        const uint32_t is = S1->nz & PD_BIT;
+        if (is) { S1->nz &= (uint8_t)~PD_BIT; rs_tick[S1 - rs] = (uint8_t)park_tick; }
+        else if (lo == S1->lo) continue;               /* a newer packet of the same set */
+        if (pd_in(c, nc, lo, hi, &hit, &at)) continue; /* covered: as a whole first, nearly every set lies inside what newer ones wrote, or beside it */
         uint32_t live = 0;
-        const uint32_t lo = pd[n].lo, hi = pd[n].hi;   /* first as a whole: nearly every set lies inside what newer ones wrote, or beside it */
-        {
-            uint32_t j, hit = 0, at = nc;
-            for (j = 0; j < nc; j++) {
-                if (lo > c[j].hi || c[j].lo > hi) continue;
-                if (lo >= c[j].lo && hi <= c[j].hi) break;
-                at = j; hit |= (uint32_t)(lo < c[j].hi && c[j].lo < hi);
-            }
-            if (j < nc) continue;                      /* covered */
-            const uint32_t a = UB_R(S1->slot[0]), b = UB_R(S1->slot[S1->n - 1]);
-            if (!hit && (S1->n == 1 || a >> 16 == (b & 0xFFFF) || b >> 16 == (a & 0xFFFF))) {   /* no gap in it */
-                if (at == nc) { c[nc].lo = (uint16_t)lo; c[nc++].hi = (uint16_t)hi; }
-                else { if (lo < c[at].lo) c[at].lo = (uint16_t)lo; if (hi > c[at].hi) c[at].hi = (uint16_t)hi; }
-                w[nw] = (uint8_t)s; m[nw++] = (uint8_t)((1u << S1->n) - 1);
-                continue;
-            }
-        }
-        for (uint32_t k = 0; k < S1->n; k++) {
-            const uint32_t b0 = ub[S1->slot[k]].b0, b1 = ub[S1->slot[k]].b1;
-            uint32_t j, hit = 0, in = 0, at = nc;
-            for (j = 0; j < nc; j++) {
-                if (b0 > c[j].hi || c[j].lo > b1) continue;
-                at = j;                                /* touches: one interval with it */
-                if (b0 < c[j].hi && c[j].lo < b1) hit = 1;
-                if (b0 >= c[j].lo && b1 <= c[j].hi) { in = 1; break; }
-            }
-            if (!hit) live |= 1u << k; else if (!in) pd_drop(b0, b1);
-            if (in) continue;
-            if (at == nc) { c[nc].lo = (uint16_t)b0; c[nc++].hi = (uint16_t)b1; }
-            else { if (b0 < c[at].lo) c[at].lo = (uint16_t)b0; if (b1 > c[at].hi) c[at].hi = (uint16_t)b1; }
+        if (is && !hit && rs_full(S1)) { nc = pd_add(c, nc, lo, hi, at); live = (1u << S1->n) - 1; }
+        else for (uint32_t k = 0; k < S1->n; k++) {
+            const uint32_t b0 = ub[S1->slot[k]].b0 - S1->lo + lo, b1 = ub[S1->slot[k]].b1 - S1->lo + lo;
+            if (pd_in(c, nc, b0, b1, &hit, &at)) continue;
+            if (is && !hit) live |= 1u << k; else pd_drop(b0, b1);
+            nc = pd_add(c, nc, b0, b1, at);
         }
         if (live) { w[nw] = (uint8_t)s; m[nw++] = (uint8_t)live; }
     }
@@ -254,6 +257,49 @@ static __attribute__((noinline)) void pd_sync_run(void) {
     }
     DC_STAT(if (nus > upl_peak) upl_peak = (uint16_t)nus);
 }
+/* set S1 is asleep as a whole, whatever of it was live: its texture was written over */
+static void pd_down(rset_t *S1) {
+    S1->nz &= (uint8_t)~PD_BIT; rs_tick[S1 - rs] = (uint8_t)park_tick;
+    if (S1->nz != S1->n) for (uint32_t j = 0; j < S1->n; j++) if (!upl_asleep(S1->slot[j])) upl_sleep(S1->slot[j]);
+}
+/* set S1 is one texture, or a CLUT and its texture: when the texture is written over the CLUT is of no use, every TEX0 names a picture's own CLUT (177 of 177
+ * draws of a picture of 0x4E).  (Two packets of one picture, the texture of each over the other's but not over its CLUT, made a new set each time: 12,000
+ * instructions, four times a picture.) */
+static uint32_t rs_pic(const rset_t *S1) { return S1->n == 1 || (upl[S1->slot[0]].r0 && upl[S1->slot[0]].r0->kind == PVTX_CLUT); }
+static uint32_t rs_idle(const rset_t *S1) { return S1->nz == S1->n || (S1->nz == 1 && upl_asleep(S1->slot[1]) && rs_pic(S1)); }   /* (after pd_sync) free to move */
+/* set S1, not asleep as a whole, is wanted at another address: 1: it is asleep now; 0: its texture is live */
+static __attribute__((noinline)) uint32_t pd_off(rset_t *S1) {
+    if (!(S1->nz & PD_BIT) && rs_idle(S1)) { pd_down(S1); return 1; }   /* (written over before the list began) */
+    if (pd_n && rs_pic(S1)) {
+        const uint32_t s = (uint32_t)(S1 - rs), r = UB_R(S1->slot[S1->n - 1]), lo = r & 0xFFFF, hi = r >> 16;
+        for (uint32_t k = pd_n; k--; ) {
+            if (pd[k].s == s) break;
+            if (lo < pd[k].hi && pd[k].lo < hi && rs_full(&rs[pd[k].s])) { pd_down(S1); return 1; }
+        }
+    }
+    pd_sync_run();
+    if (!rs_idle(S1)) return 0;
+    pd_down(S1);
+    return 1;
+}
+/* the list is full: without what newer entries cover; still nearly full: brought up to date */
+static __attribute__((noinline)) void pd_pack(void) {
+    iv_t c[2 * PD_N];
+    uint32_t nc = 0, w = PD_N, hit, at, dn[(RS_N + 31) / 32];   /* dn: sets whose newest entry was seen; the entries kept move to the end */
+    for (uint32_t k = 0; k < sizeof dn / sizeof *dn; k++) dn[k] = 0;
+    for (uint32_t k = pd_n; k--; ) {
+        const uint32_t s = pd[k].s, lo = pd[k].lo, hi = pd[k].hi, first = ~dn[s / 32] >> s % 32 & 1;
+        dn[s / 32] |= 1u << s % 32;
+        if (!first && lo == rs[s].lo) continue;
+        if (pd_in(c, nc, lo, hi, &hit, &at)) { if (first && rs[s].nz & PD_BIT) pd_down(&rs[s]); continue; }
+        pd[--w] = pd[k];
+        if (rs_full(&rs[s])) nc = pd_add(c, nc, lo, hi, at);
+    }
+    uint32_t n = 0;
+    while (w < PD_N) pd[n++] = pd[w++];
+    pd_n = (__typeof__(pd_n))n;
+    if (n > PD_N * 3 / 4) pd_sync_run();
+}
 static inline __attribute__((always_inline)) void pd_sync(void) { if (__builtin_expect(pd_n != 0, 0)) pd_sync_run(); }
 /* set s, its uploads inside [lo, hi): all of them live, as things stand after the packets written down?  0: no, or not known */
 static inline __attribute__((always_inline)) uint32_t pd_live(uint32_t s, uint32_t lo, uint32_t hi) {
@@ -264,24 +310,6 @@ static inline __attribute__((always_inline)) uint32_t pd_live(uint32_t s, uint32
         if (lo < pd[k].hi && pd[k].lo < hi) return 0;
     }
     return 1;
-}
-/* Set S1, written down but asleep before (nz: all its uploads and PD_BIT), and one newer packet without a gap lies over all of its span: what
- * pd_sync would leave of it is a set asleep, and the newer packet stands for its blocks.  It is asleep as a whole again: 1.  (Its notes stay:
- * without PD_BIT pd_sync passes them by; sent again, its new note comes first.)  Else 0, nothing done.  The game sends an asset to another
- * address nearly every time: 171 of 354 packets an update late in the first stage, 135 of them from under such a packet. */
-static __attribute__((noinline)) uint32_t pd_leave(rset_t *S1) {
-    const uint32_t s = (uint32_t)(S1 - rs), lo = S1->lo, hi = S1->hi;
-    if (S1->nz != (S1->n | PD_BIT)) return 0;
-    for (uint32_t k = pd_n; k--; ) {
-        if (pd[k].s == s) return 0;
-        if (pd[k].lo > lo || pd[k].hi < hi) continue;
-        const rset_t *const T = &rs[pd[k].s];
-        const uint32_t a = UB_R(T->slot[0]), b = UB_R(T->slot[T->n - 1]);
-        if (T->n != 1 && a >> 16 != (b & 0xFFFF) && b >> 16 != (a & 0xFFFF)) continue;      /* (a set moves as a whole: as it was when it was sent) */
-        S1->nz = S1->n; rs_tick[s] = (uint8_t)park_tick;
-        return 1;
-    }
-    return 0;
 }
 static void rs_span(rset_t *S1) {
     const ub_t *const A = &ub[S1->slot[0]], *const B = &ub[S1->slot[S1->n - 1]];

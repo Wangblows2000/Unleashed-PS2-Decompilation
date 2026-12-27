@@ -94,16 +94,18 @@ static rset_t *run_find(const uint32_t *q) {
         if (S1->stub != src) continue;
         const uint32_t d = S1->bb0 == bb ? run_diff(q, S1) : RD_DBP;
         if (!d) return S1;
-        if (d == RD_DBP && S1->nz == S1->n) M = S1;
+        if (d == RD_DBP && rs_idle(S1)) M = S1;
     }
     if (M && run_diff(q, M) != RD_DBP) {   /* another form of the source's packets (TRXPOS or not, other second transfer): the last that fits */
         M = NULL;
         for (unsigned s = sh[SH_H(src)]; s; s = rs[s - 1].nx) {
             rset_t *S1 = &rs[s - 1];
-            if (S1->stub == src && S1->nz == S1->n && run_diff(q, S1) == RD_DBP) M = S1;
+            if (S1->stub == src && rs_idle(S1) && run_diff(q, S1) == RD_DBP) M = S1;
         }
     }
-    return M ? (rs_move(M, q) ? M : NULL) : run_twin(q);
+    if (!M) return run_twin(q);
+    pd_down(M);
+    return rs_move(M, q) ? M : NULL;
 }
 /* Two copies of one asset in memory, a packet for each: the uploads share the record's VRAM, so each packet, learned, ended the set of the
  * other (rs_steal), every time (Dragon Road: two packets of 12,000 instructions an update). run_learn notes the two sources; the set of
@@ -279,8 +281,8 @@ static inline __attribute__((always_inline)) uint32_t run_take(rset_t *S1, const
             }
             rc_s.run++; rc_s.xfer += n);
     const uint32_t s = (uint32_t)(S1 - rs);
-    if (!pd_live(s, lo, hi)) {                               /* else what it writes lies there already */
-        if (__builtin_expect(pd_n == PD_N, 0)) pd_sync_run();
+    if (pd_n ? pd[pd_n - 1].s != s : S1->nz) {               /* else what it writes lies there already */
+        if (__builtin_expect(pd_n == PD_N, 0)) pd_pack();
         pd[pd_n].lo = (uint16_t)lo; pd[pd_n].hi = (uint16_t)hi; pd[pd_n++].s = (uint16_t)s;
         S1->nz |= PD_BIT;
         const uint32_t t = S1->slot[n - 1];                      /* its texture, sent last: tex_view looks under its block (and asks its b0) */
@@ -328,7 +330,7 @@ uint32_t gs_pvr_upl_run(const uint32_t *q) {
     rset_t *const S1 = &rs[s];
     if (uid && s < RS_N && S1->uid == uid && !(dtm_chg | dtm_any)) {   /* known: its first address is read */
         const uint32_t d = q[9] ^ S1->bb0;
-        if (!(d & ~0x3FFFu) && (!d || ((S1->nz == S1->n || (pd_n && (pd_leave(S1) || (pd_sync_run(), S1->nz == S1->n)))) && rs_shift(S1, (int32_t)(q[9] - S1->bb0)))) && PK_OK(q, S1)) {
+        if (!(d & ~0x3FFFu) && (!d || ((S1->nz == S1->n || pd_off(S1)) && rs_shift(S1, (int32_t)(q[9] - S1->bb0)))) && PK_OK(q, S1)) {
             const uint32_t n = run_take(S1, q);
             if (n) return n;
         }
