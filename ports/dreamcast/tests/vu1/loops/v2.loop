@@ -1,0 +1,17 @@
+! the same from unit normals of 3 floats
+.ptr r4 12
+.ptr r6 24
+.last r6
+	fmov.s	@r4+,fr0
+	fmov.s	@r4+,fr1
+	fmov.s	@r4+,fr2
+	fldi1	fr3
+	ftrv	xmtrx,fv0
+	fmov	fr9,fr4
+	fmac	fr0,fr8,fr4
+	fmov	fr1,fr5
+	fmul	fr10,fr5
+	fadd	fr11,fr5
+	fmov.s	fr5,@-r6
+	fmov.s	fr4,@-r6
+	add	#32,r6

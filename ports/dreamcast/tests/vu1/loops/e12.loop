@@ -1,0 +1,41 @@
+! both layers' entries: the first one's (r4) as e.loop, the environment map's (r8) as e2.loop
+.sz 1
+.ptr r6 6
+.ptr r4 32
+.ptr r8 32
+.ptr r3 6
+	mov.w	@r6+,r0
+	mov.w	@r6+,r1
+	mov.w	@r6+,r2
+	add	r5,r0
+	pref	@r3
+	add	#6,r3
+	lds	r1,fpul
+	float	fpul,fr0
+	lds	r2,fpul
+	float	fpul,fr1
+	fmul	fr8,fr0
+	fmul	fr10,fr1
+	fadd	fr9,fr0
+	fadd	fr11,fr1
+	fmov	@r0+,fr2
+	fmov	@r0+,fr4
+	fmov	@r0,fr6
+	add	r10,r0
+	fmov	@r0+,fr12
+	mov.l	@r0,r9
+	movca.l	r0,@r4	!L
+	add	#32,r4
+	fmov	fr6,@-r4	!L
+	fmov	fr0,@-r4	!L
+	fmov	fr4,@-r4	!L
+	fmov	fr2,@-r4	!L
+	add	#32,r4
+	movca.l	r0,@r8	!L
+	add	#32,r8
+	fmov	fr6,@-r8	!L
+	mov.l	r9,@r8	!L
+	fmov	fr12,@-r8	!L
+	fmov	fr4,@-r8	!L
+	fmov	fr2,@-r8	!L
+	add	#32,r8

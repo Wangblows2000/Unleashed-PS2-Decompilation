@@ -68,7 +68,7 @@ static void u_window(dc_skin_k_t *K, float a, float b, uint32_t k, float f) { (v
 static uint32_t u_same(const ukey_t *k) { (void)k; const uint32_t r = uset; uset = 1; return r; }
 static void u_pos(const dc_skin_k_t *K, const dc_nm1_sk_t *r, uint32_t known) { (void)K; (void)known; uof = (uint32_t)r->n[0]; for (uint32_t i = 0; i < part->nu; i++) { U[6 * i] = 0xE0000000u; for (int j = 1; j < 6; j++) U[6 * i + j] = fu(r[i].p[0]) * 7u + (uint32_t)j; } ur2[0] = ur2[1] = 0.5f; }
 static uint32_t u_off(const float *w, const dc_vu1_ta_t *k, float a, float b) { (void)w; (void)k; (void)a; (void)b; return uof & 1; }
-static void u_env(const dc_nm1_sk_t *r, const float *m, const float *b, const dc_vu1_ta_t *k) { (void)r; (void)m; (void)b; (void)k; }
+static void u_env(const dc_nm1_sk_t *r, const float *e, const float *m, const float *b, const float *l, const dc_vu1_ta_t *k) { (void)r; (void)e; (void)m; (void)b; (void)l; (void)k; }
 static void u_nrm(const dc_nm1_sk_t *r, const float *m, const float *b, const float *l) { (void)r; (void)m; (void)b; (void)l; }
 static void dc_skin_cu(const float *C, const float *l, uint32_t *u, uint32_t n, uint32_t o) { (void)C; (void)l; (void)u; (void)n; (void)o; }
 static uint32_t u_look(uint32_t k, float a, float b, uint32_t *all) { (void)k; (void)a; (void)b; *all = 1; return uof >> 1 & 1; }
@@ -79,7 +79,7 @@ static void put(const dc_nm1_ev_t *r, const uint32_t *u, uint32_t *d, uint32_t n
 #define dc_skin_e(r, u, d, n, uv) put(r, u, d, n, 0)
 #define dc_skin_e1(r, u, d, n, uv) put(r, u, d, n, 0)
 #define dc_skin_e3(r, u, d, n, m) put(r, u, d, n, 9)
-#define dc_skin_e12(r, u, a, b, n, ...) (put(r, u, a, n, 0), put(r, u, b, n, 9))
+#define U_ENV2(r, u, a, b, n, uv) (put(r, u, a, n, 0), put(r, u, b, n, 9))
 #define dc_skin_e13(r, u, a, b, n, uv, m) (put(r, u, a, n, 0), put(r, u, b, n, 9))
 static void uv_pack(uint32_t *d, uint32_t n) { (void)d; (void)n; } static void ta_far_z(uint32_t *l, float z) { (void)l; (void)z; }
 static void eols(uint32_t *d, uint32_t n, uint32_t s) { for (; s; s &= s - 1) d[8 * (__builtin_ctz(s) - 1)] = EOL; d[8 * (n - 1)] = EOL; }
