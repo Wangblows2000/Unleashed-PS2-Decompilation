@@ -38,11 +38,6 @@ extern uint32_t dc_disc_bench[3];   /* dc_disc.c */
 
 static bstat_t upd;
 static volatile int measuring;
-/* After the last stage: does this console draw a scene of several passes (src/pvr/ta_passtest.h)? 1: asked for, 3: running, 2: over */
-#include "../pvr/ta_passtest.h"
-static volatile int pass_st;
-static char pass_row[56];                           /* "PASS2 running", then the result */
-void dc_bench_show(void);                           /* dc_hwwatch.c */
 static volatile int fs_seen;                        /* dc_fskip_mode the measured updates ran with (99: it changed) */
 void dc_bench_upd(uint32_t us) {                    /* game thread (dc_perf_update), at the end of an update */
     (void)us;                                       /* clamped to 1 s: timed here instead */
@@ -54,20 +49,6 @@ void dc_bench_upd(uint32_t us) {                    /* game thread (dc_perf_upda
     }
     irq_restore(o);
 }
-/* Game thread, end of dc_gs_pvr_flip: no scene open, pool empty. The whole table with the "P ms" block goes on the screen first and stays 20 s;
- * the scenes go to a texture, so it is still there when the chip hangs in one (dc_hwwatch.c then shows table and report in turn). */
-void dc_bench_flip(void) {
-    if (pass_st != 1 || !ta_passtest_ready()) return;
-    pass_st = 3;
-    thd_sleep(500);                                 /* a render already queued flips first */
-    dc_bench_show();
-    thd_sleep(20000);
-    char b[sizeof pass_row];
-    while (!ta_passtest(b, sizeof b)) thd_sleep(100);
-    memcpy(pass_row, b, sizeof b);
-    pass_st = 2;
-}
-
 /* ---------------- table ---------------- */
 static char rows[NSTAGE + 3][56];
 static int nrows = 1;                               /* row 0 = header, row 1 = the FPU line */
@@ -76,8 +57,34 @@ static void add_row(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static char split[(NSTAGE + 1) / 2][52];
 static int nsplit;
 static char note[56];
-volatile int dc_bench_final;                        /* 2: all stages done, the pass test comes or runs, 1: over */
-/* Rows on the screen; final: the stages, the "P ms" block, the pass test, DONE (nrows + 1 + 7 + 2 = 27 of 28 lines) */
+/* Holly's error bits (SB_ISTERR: 4 vertices past TA_ISP_LIMIT, 8 object pointers past TA_OL_LIMIT) of each stage, its load too: "holly errors: 8 CHNd EGBd c SEAn".
+ * dc_holly_err starts at 0 for every stage, so a HANG report's S in a bench disc is that stage's; the table's end puts the bits since boot back. */
+extern uint32_t dc_holly_err;                       /* dc_kosfast.c */
+static char holly[2][56];
+static int nholly;
+static uint32_t holly_all, holly_last;
+static void holly_row(const char *name) {
+    int o = irq_disable();
+    const uint32_t e = dc_holly_err;
+    dc_holly_err = 0;
+    irq_restore(o);
+    holly_all |= e;
+    if (!e) return;
+    printf("BENCH: holly %s %lx\n", name, (unsigned long)e);
+    if (!nholly) snprintf(holly[nholly++], sizeof holly[0], "holly errors:");
+    char w[24], *h = holly[nholly - 1];
+    if (h[strlen(h) - 1] == '+') return;
+    if (e == holly_last) snprintf(w, sizeof w, " %s", name); else snprintf(w, sizeof w, " %lx %s", (unsigned long)e, name);
+    if (strlen(h) + strlen(w) > 52) {
+        if (nholly == NELEM(holly)) { strcat(h, " +"); return; }
+        h = holly[nholly++];
+        snprintf(w, sizeof w, " %lx %s", (unsigned long)e, name);
+    }
+    strcat(h, w);
+    holly_last = e;
+}
+volatile int dc_bench_final;                        /* 1: all stages done, the table stays */
+/* Rows on the screen; final: the stages, the "P ms" block, the holly errors, DONE (nrows + 1 + 7 + 2 + 1 = 28 of 28 lines) */
 const char *dc_bench_row(int i) {
     if (!rows[0][0] || i < 0) return NULL;
     if (i < nrows) return rows[i];
@@ -86,8 +93,8 @@ const char *dc_bench_row(int i) {
         const int ns = nsplit ? 1 + (nsplit + 1) / 2 : 0;
         if (i < ns) return i ? split[i - 1] : "P ms   TA rend flip  upl  P ms   TA rend flip  upl";
         i -= ns;
-        if (!i) return pass_row;
-        i--;
+        if (i < nholly) return holly[i];
+        i -= nholly;
     }
     return !i && note[0] ? note : NULL;
 }
@@ -182,7 +189,7 @@ static const char *fs_name(void) {
     snprintf(b, sizeof b, "%d", fs_seen);
     return b;
 }
-enum { ST_BOOT, ST_POKE, ST_CLEAR, ST_LOAD, ST_COUNT, ST_RUN, ST_PASS, ST_DONE };
+enum { ST_BOOT, ST_POKE, ST_CLEAR, ST_LOAD, ST_COUNT, ST_RUN, ST_DONE };
 static uint32_t upto(uint32_t v, uint32_t max) { return v < max ? v : max; }
 static void add_row(const char *fmt, ...) {
     va_list ap; va_start(ap, fmt);
@@ -214,6 +221,7 @@ void dc_bench_tick(void) {
     case ST_BOOT:
         if (!run_steps(&run, bench_boot, NELEM(bench_boot), now)) return;
         if (dc_bench_first < NSTAGE) k = (int)dc_bench_first;
+        holly_row("boot");
         st = ST_POKE;
         return;
     case ST_POKE:
@@ -309,29 +317,22 @@ void dc_bench_tick(void) {
             nsplit++;
         }
         goto next; }
-    case ST_PASS:                                   /* the game thread draws them (dc_bench_flip) */
-        if (pass_st == 3 || (pass_st == 1 && now - t_state < 20000)) return;
-        if (pass_st == 1) { pass_st = 0; snprintf(pass_row, sizeof pass_row, "PASS2 not run: no frame in 20 s"); }
-        printf("BENCH| %s\n", pass_row);
-        st = ST_DONE;
-        /* gd: longest good read, ms; good read after the drive's longest pause, ms / s of the pause */
-        snprintf(note, sizeof note, "DONE %lus c cap ! left ? lost gd %lu, %lu/%lus", (unsigned long)upto((now - t_start) / 1000, 9999),
-                 (unsigned long)upto(dc_disc_bench[0], 99999), (unsigned long)upto(dc_disc_bench[1], 99999), (unsigned long)upto(dc_disc_bench[2], 999));
-        printf("BENCH| %s\n", note);
-        dc_bench_final = 1;                         /* the watcher thread takes the screen */
-        return;
     }
     return;
 next:
     measuring = 0;
+    holly_row(s->name);
     p_btn = 0; p_lx = p_ly = 0;
     memset(&run, 0, sizeof run);
     if (++k < NSTAGE && (!dc_bench_count || (uint32_t)k < dc_bench_first + dc_bench_count)) { st = ST_POKE; return; }
-    k = 0;
-    note[0] = 0;
-    snprintf(pass_row, sizeof pass_row, "PASS2 running: 1 to 4 passes, errors before: %lx", (unsigned long)dc_holly_err);   /* the hang report's S is the test's */
-    dc_bench_final = 2;
-    t_state = now;
-    pass_st = 1;
-    st = ST_PASS;
+    if (!nholly) snprintf(holly[nholly++], sizeof holly[0], "holly errors: none");
+    printf("BENCH| %s\n", holly[0]);
+    if (nholly > 1) printf("BENCH| %s\n", holly[1]);
+    int o = irq_disable(); dc_holly_err |= holly_all; irq_restore(o);      /* since boot again */
+    st = ST_DONE;
+    /* gd: longest good read, ms; good read after the drive's longest pause, ms / s of the pause */
+    snprintf(note, sizeof note, "DONE %lus c cap ! left ? lost gd %lu, %lu/%lus", (unsigned long)upto((now - t_start) / 1000, 9999),
+             (unsigned long)upto(dc_disc_bench[0], 99999), (unsigned long)upto(dc_disc_bench[1], 99999), (unsigned long)upto(dc_disc_bench[2], 999));
+    printf("BENCH| %s\n", note);
+    dc_bench_final = 1;                             /* the watcher thread takes the screen */
 }

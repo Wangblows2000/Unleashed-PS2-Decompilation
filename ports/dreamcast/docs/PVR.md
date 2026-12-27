@@ -634,7 +634,7 @@ raised (System Architecture 8.4.3 and 3.7.6.1; the report says `S8`). So no bin 
 there. The rest of the scene was right: 26 overflow blocks, as counted by hand for both passes. Now the limit stays behind all bins. Flycast ignores the register.
 Proven: the wrong order of the addresses, on the console too. Very likely, until a console has drawn it: that this is what stops the render (`S` counts since boot, so bit 3 could be older). A scene that needs more than one is cut as
 before hw-pool2 (`strm_flush`): colour goes on from a copy, depth is lost but for the masks, so for one picture things behind may show in front.
-`TA_PASS_MAX` again once a bench disc's last row says `PASS2 ok` on a console: it always tries 1 to 4 passes, through the same functions, matrix and flags.
+`TA_PASS_MAX` again only once a console has drawn such scenes: the check is src/pvr/ta_passtest.h (tests/pvr/pvrtest_pass.c, on no disc since the bench hung in it), 1 to 4 passes through the same functions, matrix and flags.
 The rest of this section says how passes work.
 
 The battle of 0x4E cannot be drawn in one pass from a pool of 4,096 entries: a frame has some 14,650 OP entries and 6,700 late ones, 7,900 to 9,700
