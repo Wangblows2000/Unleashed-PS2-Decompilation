@@ -502,6 +502,12 @@ What changed (same files, same order of requests, same data: `afs_equiv` 4,783 i
 - Looked at and not done (2026-12-27): stage music between the stage groups of the AFS. By the seek model a page read after a music read
   gets 30 ms (day) / 50 ms (night) shorter, but COLD.BIN is then further from the stages: a code page +8 / +14 ms. About 10-20 ms a read is
   left on a seek model that no console has confirmed, for files that share sectors in the ISO and a CDI with the music twice.
+- Looked at and not done (2026-12-27): a disc order of the COLD.BIN pages apart from their page numbers. 25 runs on c20 (faults by function
+  name, order learned from runs of another kind): in stage play it put 0 of 20 / 2 of 22 / 2 of 16 page-ins (Apotos route, egb, 0x2E) behind
+  the page before; only loads and mode changes repeat (all runs after the boot: 173 -> 786 of 1,034). The function order (cold_order.txt) does
+  the same and also lowers the number of pages. Each page is one stream that starts on a sector, so none straddles more than it needs.
+  Model per 5 s window with 8 or more pages (45 windows, 9.6 pages): one by one 995 ms, sorted by sector 769, also reading over gaps where
+  that beats the seek 694, all pages neighbours about 370.
 - SEBANK.BIN parts in load order, bank reads rounded up to whole sectors (no extra command for the tail).
 - `BIN/*.SH4` (DCO3): header and tables first, then the code: one command instead of one per table.
 - File table and read-ahead: see Design.

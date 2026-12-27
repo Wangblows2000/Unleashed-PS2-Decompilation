@@ -328,3 +328,6 @@ _func_000FF0F0
 _func_000FF080
 _func_001E0640
 _func_001E2EC0
+_func_0062F5E0
+_func_00630FE0
+_func_005D46C0
