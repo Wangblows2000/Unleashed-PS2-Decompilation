@@ -2286,9 +2286,15 @@ __asm__(
 "    mov.l   .Lvb_fast,r2\n"
 "    mov.l   .Lvb_tea,r1\n"
 "    mov.l   @r1,r1\n"
+"    mov     r1,r0\n"
+"    shlr16  r0\n"
+"    shlr8   r0\n"
+"    cmp/eq  #0x40,r0\n"                /* .cold (0x40xxxxxx, no ANON region there): half of the misses, straight to the PAGED regions */
+"    bt      .Lvb_go\n"
 "    mov.l   @r2,r0\n"
 "    tst     r0,r0\n"
 "    bt      .Lvb_an\n"
+".Lvb_go:\n"
 "    bra     .Lvb_pg\n"                    /* ANON fast path off: the PAGED regions still are served */
 "    nop\n"
 ".Lvb_an:\n"
@@ -2386,6 +2392,7 @@ __asm__(
 "    mov.l   r0,@(52,r6)\n"              /* PTEA */
 "    ldtlb\n"
 "    nop\n"
+#ifndef DC_NOSTATS
 "    mov.l   @(32,r2),r6\n"
 "    mov.l   @r6,r0\n"
 "    add     #1,r0\n"
@@ -2393,6 +2400,7 @@ __asm__(
 "    mov.l   @(40,r2),r0\n"
 "    add     #1,r0\n"
 "    mov.l   r0,@(40,r2)\n"             /* dc_vm_fast.hits++ */
+#endif
 "    rte\n"
 "    nop\n"
 ".Lvb_slow:\n"
@@ -2469,6 +2477,7 @@ __asm__(
 "    mov.l   r0,@(52,r6)\n"              /* PTEA */
 "    ldtlb\n"
 "    nop\n"
+#ifndef DC_NOSTATS
 "    mov.l   @(16,r2),r6\n"
 "    mov.l   @r6,r0\n"
 "    add     #1,r0\n"
@@ -2476,6 +2485,7 @@ __asm__(
 "    mov.l   @(24,r2),r0\n"
 "    add     #1,r0\n"
 "    mov.l   r0,@(24,r2)\n"              /* dc_vm_fpg.hits++ */
+#endif
 "    rte\n"
 "    nop\n"
 "    .align 2\n"
