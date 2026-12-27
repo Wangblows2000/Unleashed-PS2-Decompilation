@@ -23,7 +23,7 @@
 #include "pvr_ta.h"
 static int W = 64, H = 48;           /* target */
 uint8_t ta_pool[TA_POOL_ENTRIES * 32] __attribute__((aligned(32)));
-uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
+uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS]; uint32_t ta_tight;
 uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS], ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS], ta_used, ta_peak, ta_nfree, ta_ovf;
 uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2]; int32_t ta_farz[TA_NLISTS];
 ta_frame_stats_t ta_last, ta_cur;
