@@ -56,6 +56,7 @@ Delete this file when the batch is through.
 | 6ffc017cf | skin matrices 0x522E50 and register tag 0x5381A0 native (hw-prep4 580700ba9 + 74069517c; read by a666, the fix by ac11) | -0.05 to -0.1 with skinned models | the fix takes 0x537E30 / 0x5371C0 back to the translation |
 | 8da96fe29 | order_offline.sh: traces of hw-c21 itself, warns when the strip path is not in the list (hw-order21; tools only) | 0 | not read by a second reader |
 | fc51ab227 | stats report: two lines about the two passes (hw-mesh22; stats build only; read by ac11) | 0 | NOT in the c21 discs (chain already running): from the second link c21b on |
+| b366149da | GS registers lie by context: a material's writes in two cache lines (hw-iopq 4e3692394; read by ac11) | -0.03 to -0.06 all | NOT in the c21 discs, from c21b on. Suspect if blend, texture or depth of a material is wrong, above all two-layer ones |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
