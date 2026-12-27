@@ -1,6 +1,8 @@
 /* world.c (after world_gen.py's interpreter): steps of the physics world out of a RAM dump of a run, by the EE's own words; the chosen natives of src/game/asm_c
  * are run at each of their calls as well and compared: every word written, v0.  Usage and limits: world.sh */
 #include <sys/mman.h>
+#include <sys/personality.h>
+#include <unistd.h>
 #include <signal.h>
 #include <pthread.h>
 #include <ucontext.h>
@@ -25,15 +27,16 @@ u64 cthunk(u32 t,const u32*g,const u32*st){ const f32*x=(const f32*)(g+16); St k
   u32 sp=((u32)S.r[29].d[0]-0x400)&~15u; if(dc_mips_argsp>=0x10000)memcpy(M+sp,(void*)(uintptr_t)dc_mips_argsp,64); S.r[29].d[0]=sp; u32 as=dc_mips_argsp;
   callto(t); u64 v=S.r[2].d[0]; thunk_f=wf(S.f[0]); St e=S; vin(); S=k; memcpy(S.vf,e.vf,sizeof S.vf); memcpy(S.va,e.va,16); S.q=e.q; memcpy(S.vi,e.vi,sizeof S.vi); pc=opc; depth=d; dc_mips_argsp=as; return v; }
 static u8*jit; static u32 jt[4096]; static int nji;
-void*thunk_for(u32 a){ if(a>=0x40000000&&a<0x58000000)a=psaddr(a); else if(a>=0x58000000)return (void*)(uintptr_t)a; for(int i=0;i<nji;i++)if(jt[i]==a)return jit+16*i; if(nji>=4096)exit(1); u8*p=jit+16*nji; jt[nji++]=a; p[0]=0x41;p[1]=0xBB;memcpy(p+2,&a,4);p[6]=0xE9; s32 d=(s32)((u8*)shim-(p+11)); memcpy(p+7,&d,4); return p; }
+void*thunk_for(u32 a){ if((a>=0x40000000&&a<0x58000000)||a>=0x80000000)a=psaddr(a); else if(a>=0x58000000)return (void*)(uintptr_t)a; for(int i=0;i<nji;i++)if(jt[i]==a)return jit+16*i; if(nji>=4096)exit(1); u8*p=jit+16*nji; jt[nji++]=a; p[0]=0x41;p[1]=0xBB;memcpy(p+2,&a,4);p[6]=0xE9; s32 d=(s32)((u8*)shim-(p+11)); memcpy(p+7,&d,4); return p; }
 void*mips_resolve(u32 a){return thunk_for(a);} void*mips_resolve_w(u32 a,u32 x,u32 y,u32 z){return thunk_for(a);} void*dc_ic_miss(void*c,u32 a){return thunk_for(a);} void*dc_ic_miss_w(void*c,u32 a,u32 x,u32 y,u32 z){return thunk_for(a);}
 struct{volatile u32 key;void*volatile fn;} dc_rmemo[1024];
 void mips_bad_jump(const char*f,u32 t){F("bad jump");} void mips_trap_insn(const char*i,const char*f){F("trap in a native");}
 /* pages written by the native: a copy of each before its first write */
 static u8 pg[0x2000]; static u32 dl[0x2000]; static int ndl; static u8*bk; static int prot;
 static void segv(int s,siginfo_t*si,void*u){ uintptr_t a=(uintptr_t)si->si_addr; if(prot&&a>=0x10000&&a<HI){ u32 p=a>>12; if(!pg[p]){ pg[p]=1; dl[ndl++]=p; memcpy(bk+((u64)p<<12),(void*)((u64)p<<12),4096); mprotect((void*)((u64)p<<12),4096,3); return; } }
+  { greg_t*const ip=&((ucontext_t*)u)->uc_mcontext.gregs[REG_RIP]; const u32 t=(u32)*ip; if((uintptr_t)*ip==a&&((t>=0x40000000&&t<0x57000000)||t>=0x80000000)){ *ip=(greg_t)(uintptr_t)thunk_for(t); return; } }   /* a call straight to the console's code */
   printf("SEGV %lX rip %llX pc %X\n",(long)a,(long long)((ucontext_t*)u)->uc_mcontext.gregs[REG_RIP],pc); fflush(stdout); _exit(2); }
-static u32 SEL[64]; static int nsel; static struct{long n,bad,ret,stop;}CT[64]; static int stepno;
+static u32 SEL[64]; static int nsel; static struct{long n,bad,ret,stop,flt;}CT[64]; static int stepno;
 typedef struct{u64 v;f32 f;}SR; typedef SR(*nfn)(u32,u32,u32,u32,u32,u32,u32,u32,f32,f32,f32,f32,f32,f32,f32,f32);
 static int same(u32 x,u32 y){ return x==y||((x&0x7FFFFFFF)>0x7F800000&&(y&0x7FFFFFFF)>0x7F800000); }
 static int chk(u32 t){ int k=-1; if(inchk)return 0; for(int i=0;i<nsel;i++)if(SEL[i]==t)k=i; if(k<0)return 0;
@@ -51,7 +54,7 @@ static int chk(u32 t){ int k=-1; if(inchk)return 0; for(int i=0;i<nsel;i++)if(SE
   for(int i=n-1;i>=0;i--){ u32 a=EA[i]; if((a>=STK&&a<sp)||a>=0x58000000)continue; if(!same(g32(a),EV[i])){ if(show++<6&&CT[k].bad<20)printf("%s: [%X] ours %08X EE %08X (%g %g)\n",head,a,g32(a),EV[i],gf(a),wf(EV[i])); bad++; } }
   /* words only ours wrote: page against its copy, but for the EE's words */
   for(int q=0;q<ndl;q++){ u32 p=dl[q]; memcpy(ex,bk+((u64)p<<12),4096); for(int i=0;i<n;i++)if(EA[i]>>12==p)memcpy(ex+(EA[i]&4095),&EV[i],4); for(int i=0;i<1024;i++){ u32 a=(p<<12)+4*i,e; if(a>=STK&&a<sp)continue; memcpy(&e,ex+4*i,4); int w=0; if(g32(a)!=e){ for(int j=0;j<n&&!w;j++)w=EA[j]==a; if(!w){ if(show++<6&&CT[k].bad<20)printf("%s: [%X] ours %08X, the EE leaves %08X\n",head,a,g32(a),e); bad++; } } } }
-  if(bad)CT[k].bad++; if(!ns&&(u32)r.v!=(u32)s1.r[2].d[0])CT[k].ret++;
+  if(bad)CT[k].bad++; if(!ns&&(u32)r.v!=(u32)s1.r[2].d[0])CT[k].ret++; { u32 rf; memcpy(&rf,&r.f,4); f32 ef=wf(s1.f[0]); u32 e0; memcpy(&e0,&ef,4); if(!ns&&!same(rf,e0))CT[k].flt++; }
   /* go on with the EE's result */
   for(int q=0;q<ndl;q++){ u32 p=dl[q]; memcpy((void*)((u64)p<<12),bk+((u64)p<<12),4096); pg[p]=0; } for(int i=0;i<n;i++)memcpy(M+EA[i],&EV[i],4); S=s1; pc=pc0; depth=d0; memcpy(&jb,&sv,sizeof jb); inchk=0; return 1; }
 static int N;
@@ -63,13 +66,30 @@ static void next(const char*nm){ u8*B=calloc(1,HI); FILE*f=fopen(nm,"rb"); if(!f
   printf("words written %ld, other in the next dump %ld:",n,bad); for(int i=0;i<nh;i++)printf(" %06X %ld",h[i].f,h[i].n); printf("\n"); }
 /* bodies that move freely: user pointer, position */
 static void bodies(const u32 w){ for(int q=0;q<2;q++)for(u32 j=0;j<g32(w+(q?0x38:0x2C));j++){ const u32 s=g32(g32(w+(q?0x34:0x28))+4*j); for(u32 k=0;k<g32(s+0x50);k++){ const u32 b=g32(g32(s+0x4C)+4*k); if(M[b+0xD8]==2)printf(" %X%s:%.3f,%.3f,%.3f",g32(b+0xC),q?"z":"",gf(b+0x130),gf(b+0x134),gf(b+0x138)); } } printf("\n"); }
+/* PROXY=SELF,N,R,V: N moves of a character proxy (0x20F470, then what it stands on, 0x211A00), each from a place up to R metres (R/4 in height) from the dump's,
+ * with a velocity up to V m/s in any direction; the first with the dump's own place and velocity */
+static f32 pmrnd(void){ static u32 x=12345; x=x*1664525u+1013904223u; return (f32)(x>>8)*0x1p-23f-1.0f; }
+static void put(u32 a,f32 v){ memcpy(M+a,&v,4); }
+static void proxy(const char*e,f32 dt){ u32 self; int n; f32 R=0,V=0,p0[3]; if(sscanf(e,"%x,%d,%f,%f",&self,&n,&R,&V)<2){printf("PROXY?\n");exit(1);} for(int i=0;i<3;i++)p0[i]=gf(self+0x100+4*i);
+  const u32 out=STK+0xF0000,dn=out+0x40; int hit=0,on=0,stop=0; f32 far=0;
+  for(int q=0;q<n;q++){ if(q)for(int i=0;i<3;i++){ put(self+0x100+4*i,p0[i]+pmrnd()*(i==1?R/4:R)); put(self+0x110+4*i,pmrnd()*V); }
+    f32 b[3],l=0; for(int i=0;i<3;i++)b[i]=gf(self+0x100+4*i)+gf(self+0x110+4*i)*dt;
+    for(int k=0;k<2;k++){ memset(&S,0,sizeof S); S.r[28].d[0]=0x877F70; S.r[29].d[0]=STK+0xE0000; S.r[4].d[0]=self; S.f[12]=fw(dt); nins=0; depth=0; ncl=0; nca[0]=0; mode=0; stubs=0;
+      if(k){ for(int i=0;i<32;i++)put(out+4*i,0); put(dn+4,-1.0f); S.r[5].d[0]=out; S.r[6].d[0]=dn; S.r[7].d[0]=0; }
+      const int r=setjmp(jb); if(r){ if(stop++<5)printf("proxy %d: STOP %s pc %X %X\n",q,why,whya,whyb); break; } callto(k?0x211A00:0x20F470); }
+    for(int i=0;i<3;i++)l+=fabsf(gf(self+0x100+4*i)-b[i]); if(l>0.001f)hit++; if(l>far)far=l; if(g32(out))on++; }
+  printf("proxy moves %d: other than free flight %d (largest %g m), stands on something %d, stops %d\n",n,hit,far,on,stop); }
 static void*work(void*z){
-  u32 w=g32(g32(g32(0x872F48)+0x170)),sim=g32(w+8); printf("world %X sim %X vt %X active %d\n",w,sim,g32(sim),g32(w+0x2C)); f32 dt=wf(0x3D088888); fesetround(FE_TOWARDZERO); const int bod=getenv("BODIES")!=0; if(bod){printf("0:");bodies(w);}
+  u32 w=g32(g32(g32(0x872F48)+0x170)),sim=g32(w+8); printf("world %X sim %X vt %X active %d\n",w,sim,g32(sim),g32(w+0x2C)); f32 dt=wf(0x3D088888); fesetround(FE_TOWARDZERO); const int bod=getenv("BODIES")!=0; { const char*e=getenv("SHIFT"); int k; float d[3]; if(e&&sscanf(e,"%d,%f,%f,%f",&k,d,d+1,d+2)==4&&k>0){ int n=0,m=0; for(u32 j=0;j<g32(w+0x2C);j++){ const u32 s=g32(g32(w+0x28)+4*j); for(u32 i=0;i<g32(s+0x50);i++){ const u32 b=g32(g32(s+0x4C)+4*i);
+      if(!(gf(b+0x19C)>0)||n++%k)continue; m++; for(int o=0x130;o<=0x150;o+=16)for(int x=0;x<3;x++){ f32 y=gf(b+o+4*x)+d[x]; memcpy(M+b+o+4*x,&y,4); } } } printf("shifted %d of %d free bodies\n",m,n); } }
+  if(bod){printf("0:");bodies(w);}
   for(stepno=1;stepno<=N;stepno++){ memset(&S,0,sizeof S); S.r[28].d[0]=0x877F70; S.r[29].d[0]=STK+0xE0000; S.r[4].d[0]=sim; S.f[12]=fw(dt); nins=0; depth=0; ncl=0; nca[0]=0; mode=0; stubs=0;
     int r=setjmp(jb); if(r){printf("STOP %s pc %X %X after %ld\n",why,whya,whyb,nins); break;} run(0x5DDB70); if(bod){printf("%d: active %d",stepno,g32(w+0x2C));bodies(w);} }
-  for(int i=0;i<nsel;i++)printf("%06X calls %ld, memory differs %ld, v0 differs %ld (void: no meaning), native stops %ld\n",SEL[i],CT[i].n,CT[i].bad,CT[i].ret,CT[i].stop);
+  { const char*e=getenv("PROXY"); if(e)proxy(e,dt); }
+  for(int i=0;i<nsel;i++)printf("%06X calls %ld, memory differs %ld, v0 differs %ld, f0 differs %ld (only what the function returns has a meaning), native stops %ld\n",SEL[i],CT[i].n,CT[i].bad,CT[i].ret,CT[i].flt,CT[i].stop);
   if(getenv("NEXT"))next(getenv("NEXT")); printf("steps %d, calls from natives %ld, active %d\n",stepno-1,nthunk,g32(w+0x2C)); return 0; }
-int main(int c,char**v){ N=atoi(v[1]); for(int i=2;i<c;i++)if(nsel<64)SEL[nsel++]=strtoul(v[i],0,16); IMG=calloc(1,HI); FILE*f=fopen(getenv("EE_ELF"),"rb");
+int main(int c,char**v){ if(!(personality(0xffffffff)&ADDR_NO_RANDOMIZE)){ personality(ADDR_NO_RANDOMIZE); execv("/proc/self/exe",v); }   /* a random heap start can lie in the fixed blocks */
+  N=atoi(v[1]); for(int i=2;i<c;i++)if(nsel<64)SEL[nsel++]=strtoul(v[i],0,16); IMG=calloc(1,HI); FILE*f=fopen(getenv("EE_ELF"),"rb");
   fseek(f,0x7534E8-0xD0000+0x200,0); fread(MI,8,256,f); fseek(f,0x753CF0-0xD0000+0x200,0); fread(MI[256],8,45,f); fseek(f,0x200,0); fread(IMG+LO,1,8006656,f); imgend=LO+8006656; fclose(f);
   if(mmap((void*)0x10000,HI-0x10000,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED|MAP_NORESERVE,-1,0)!=(void*)0x10000){perror("mmap");return 1;} mmap((void*)0x70000000,0x4000,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED,-1,0);
   jit=mmap((void*)0x57000000,65536,7,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED,-1,0); void*stk=mmap((void*)0x5E000000,16<<20,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED|MAP_NORESERVE,-1,0); bk=mmap(0,HI,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
