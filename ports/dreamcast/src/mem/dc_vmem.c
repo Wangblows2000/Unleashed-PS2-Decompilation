@@ -419,11 +419,13 @@ static uint32_t pt_chk(const void *s, uint32_t n, const uint32_t *ab) {
     sum_run(&a, &b, s, n);
     return sum_fin(a, b);
 }
-static uint32_t pt_make_to(uint32_t f, uint32_t mask, const uint32_t *ab, uint8_t *dst, uint32_t cap0) {   /* -> dst; 0 = no fit */
+/* sum: the parts' sums are taken here, each just before its part is compressed (one read of the page from RAM, not two); 0 returned: ab is not whole */
+static uint32_t pt_make_to(uint32_t f, uint32_t mask, uint32_t *ab, uint8_t *dst, uint32_t cap0, int sum) {   /* -> dst; 0 = no fit */
     unsigned m = (unsigned)__builtin_popcount(mask);
     uint32_t o = (2u * m + 3u) & ~3u, cap = cap0 - PT_TR * m;
     uint16_t *len = (uint16_t *)dst;
     for (unsigned k = 0, j = 0; k < NSUBB; k++) if (mask >> k & 1u) {
+        if (sum) part_ab(f + (k << 12), ab + 2 * k);
         uint32_t n = o < cap ? dc_lz_compress_n((const uint8_t *)(uintptr_t)(f + (k << 12)), 4096u, dst + o, cap - o) : 0;
         if (!n) return 0;
         len[j++] = (uint16_t)n; o += n;
@@ -435,7 +437,7 @@ static uint32_t pt_make_to(uint32_t f, uint32_t mask, const uint32_t *ab, uint8_
     }
     return o + PT_TR * m;
 }
-static uint32_t pt_make(uint32_t f, uint32_t mask, const uint32_t *ab) { return pt_make_to(f, mask, ab, zscratch, PT_CAP); }   /* sub-blocks `mask` of frame f -> zscratch */
+static uint32_t pt_make(uint32_t f, uint32_t mask, uint32_t *ab) { return pt_make_to(f, mask, ab, zscratch, PT_CAP, 0); }   /* sub-blocks `mask` of frame f -> zscratch */
 static int pt_apply(uint16_t ph, uint32_t mask, uint32_t f, uint32_t *ab) {   /* decode patch ph over the sub-blocks `mask` of f; 1 = damaged */
     int bad;
     const uint8_t *p = dc_zr_data(ph, zscratch, &bad);
@@ -1509,8 +1511,8 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
         else {
             if (pre) spm = psp;
             else if (sp_ok(r, page)) {                       /* it came back once: its parts restore separately next time */
-                if (!have_ab) { fhash_ab(f, ab); have_ab = 1; }
-                spm = (len = pt_make_to(f, 0xFFFFu, ab, zscratch, DC_ZR_MAXLEN)) != 0;
+                spm = (len = pt_make_to(f, 0xFFFFu, ab, zscratch, DC_ZR_MAXLEN, !have_ab)) != 0;
+                have_ab |= spm;
             }
             if (spm) { if (pre) { zsrc = pre; len = plen; } }
             else if (!(len = pre ? plen : dc_lz_compress((const uint8_t *)f, zscratch, DC_ZR_MAXLEN - ZT_AB))) { zs.refused++; zs.rns += timer_ns_gettime64() - t0; return 0; }
@@ -2027,7 +2029,7 @@ static void *anon_evict(void *a) {
             uint64_t t0 = timer_ns_gettime64();
             uint32_t len = 0, ab[2 * NSUBB];
             dc_lz_aborted = 0; dc_lz_yield = bg_yield;
-            if (spv) { fhash_ab(f, ab); len = pt_make_to(f, 0xFFFFu, ab, (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN); }   /* SP blob */
+            if (spv) len = pt_make_to(f, 0xFFFFu, ab, (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN, 1);   /* SP blob */
             if (!len && !dc_lz_aborted) { spv = 0; len = dc_lz_compress((const uint8_t *)(uintptr_t)f, (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN - ZT_AB); }
             dc_lz_yield = NULL;
             bg.ns += timer_ns_gettime64() - t0;
