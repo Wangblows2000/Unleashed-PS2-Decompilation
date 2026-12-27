@@ -1,0 +1,107 @@
+# Apotos day act 1 from the title, then set before the second jump stand (x 655) and run on to x 1000: a code page comes from the disc there in play.
+# For tools/input/gdfault.py (drive faults). The waits are soft: the pad ends with PASS also when the game stands; gdfault.py reads the update counter.
+set timeout 3600
+expect_absent "HEAP EXHAUSTED"
+expect_absent "is not IOP memory"
+expect_absent "FATAL out of ANON frames"
+expect_absent "zram: full"
+expect_absent "psmem: static TLB map failed"
+expect_absent /^GAME: MISSING/
+expect_absent /^GAME: computed call to PS2 code .* not linked/
+expect_absent /^GAME: PS2 instruction/
+expect_absent /^AICA MISS stream/
+expect "MMU check ok"
+expect /VMU: close +-> 0,/
+trace 0x00872F48,0x94,0x170,0xDF0 rings
+trace 0x00872F48,0x94,0x170,0xDFC energy
+trace 0x00874524 updates
+trace 0x00875E50 px
+trace 0x00875E54 py
+trace 0x00875E58 pz
+trace 0x0087099C mode
+trace 0x00872CAC,0x1C ms_state
+trace 0x8c1ef3c0 S_frames
+trace 0x8c1ef420 S_flush_scn
+trace 0x8c1ef424 S_flush_pool
+trace 0x8c1ef428 S_flush_done
+trace 0x8c1ef42c S_flush_opb
+trace 0x8c1ef488 S_flush_vb
+trace 0x8c1ef494 S_flush_vram
+trace 0x8c1ef49c S_vram_short
+trace 0x8c1ef480 S_passes
+trace 0x8c1f4b38 skipN
+wait_serial "psmem: mapped" 1800
+mark boot: waiting for MAttract
+wait_mode attract 9000
+wait_mode autoload 5400
+wait 1950
+press LEFT
+wait 20
+press A
+wait 60
+press_until A mode attract|title every 30 timeout 1800
+press_until START mode title every 60 timeout 9000
+mark title: entered
+wait_serial /AICA-ADXT: ADXT .*TITLE\.ADX go/ 900
+wait 1500
+png title_menu
+mark enter
+poke 0x0087F838 0
+poke 0x0087F83C 0
+poke 0x0087F840 4294967295
+poke 0x0087F844 0
+poke 0x0087F848 0
+poke 0x0087F84C 0
+poke 0x0087F850 0
+poke 0x0087F854 0
+poke 0x0087F858 0
+poke 0x0087F85C 0
+poke 0x0087F860 0
+poke 0x0087F864 0
+poke 0x0087F868 0
+poke 0x0087F86C 0
+poke 0x0087F870 90
+poke 0x0087F7B0 6
+poke 0x0087F7B4 0
+poke 0x0087F7B8 11
+poke 0x0087F7BC 0
+poke 0x0087F7C0 0
+poke 0x0087F7C4 0
+poke 0x0087F7C8 0
+poke 0x0087F7D4 0
+poke 0x0087452C 4
+poke 0x0087F874 1
+wait_mem 0x0087F874 == 0 600
+wait_mem 0x00872CAC,0x1C <= 7 1200
+wait_mem 0x00872CAC,0x1C >= 8 7200
+wait 240
+mark lap J
+stick 0 0
+wait_mem 0x00872CAC,0x1C == 8 7200
+wait 5
+mark hop J0 x655 lat-125
+poke 0x00875DE4,0x50 0x4423C000
+poke 0x00875DE4,0x54 0xC2B00000
+poke 0x00875DE4,0x58 0xC2FA0000
+poke 0x00875DE4,0xB0 0x4423C000
+poke 0x00875DE4,0xB4 0xC2B00000
+poke 0x00875DE4,0xB8 0xC2FA0000
+wait 25
+stick 0 -124
+press_until UP mem 0x00875E50 >= 0x442D0000 every 300 timeout 400 soft
+mark J0 at 692
+stick 0 -124
+press_until UP mem 0x00875E50 >= 0x4434C000 every 300 timeout 400 soft
+mark J0 at 723
+press_until UP mem 0x00875E50 >= 0x44480000 every 300 timeout 600 soft
+mark J0 at 800
+png p800
+press_until UP mem 0x00875E50 >= 0x447A0000 every 300 timeout 900 soft
+mark J0 at 1000
+png p1000
+wait 900
+png late1
+wait 3600
+png late2
+mark gd end
+end
