@@ -70,8 +70,8 @@ def covering(T):
                 if v[0] < w[1] and w[0] < v[1] and v[2] < w[3] and w[2] < v[3] and (i, j) not in o and not apart(p, q): o.add((i, j))
     return o
 
-def match(X, Y, order, key, same, flat=True):
-    """the triangles X and Y: each once in the other (order: in its place; flat: two that cover each other on one plane in their order) -> such pairs.
+def match(X, Y, order, key, same):
+    """the triangles X and Y: each once in the other (order: in its place; two that cover each other on one plane in their order) -> such pairs.
     key: what must be equal bit for bit, same(x, y): the rest"""
     assert len(X) == len(Y), 'number of triangles'
     if order:
@@ -82,7 +82,7 @@ def match(X, Y, order, key, same, flat=True):
         c = at[key(x)]; k = next((k for k, i in enumerate(c) if same(x, Y[i])), None)
         assert k is not None, 'a triangle is gone'
         to.append(c.pop(k))
-    P = covering(X) if flat else ()
+    P = covering(X)
     assert all(to[i] < to[j] for i, j in P), 'triangles that cover each other changed places'
     return len(P)
 
@@ -164,7 +164,7 @@ def skin_check(a, b, one, color=0, order=0):
     used = [0]
     def eq(x, y):
         u = same([v[1] for v in x], [v[1] for v in y]); used[0] |= u or 0; return u is not None
-    match(tris([[(v[:12], v) for v in s] for s in S]), tris([[(v[2], v) for v in t] for t in T]), order, lambda t: tuple(v[0] for v in t), eq, False)
+    match(tris([[(v[:12], v) for v in s] for s in S]), tris([[(v[2], v) for v in t] for t in T]), order, lambda t: tuple(v[0] for v in t), eq)
     assert not used[0] & ~bones, 'bone set'
     return len(S), len(T), nb, sum(map(len, S)), nv
 
@@ -245,7 +245,9 @@ def check(fn):
             ss = U(a, o + 60) + B + 20 * i
             for k in range(U(a, ss + 4)):
                 ms = U(a, ss + 8) + B + 36 * k; mt = U(a, o + 20) + B + 8 * U(a, ms + 24)
-                if U(a, U(a, mt + 4) + B + 68) & 0x40: mixed.add(U(a, ms + 28))
+                m = U(a, mt + 4) + B; q = U(a, m + 72); f = q >> 16 & 255                # ABE; (A - B) C + D without Cd or Ad, C = 128 / 128, nearest seen and written: no blend
+                plain = (q & 3, q >> 2 & 3, q >> 4 & 3, q >> 6 & 3, f) == (0, 2, 2, 2, 128) and U(a, m + 60) >> 14 & 0x1F == 0x14 and not U(a, m + 60) & 1 and not U(a, m + 64) >> 16 & 1 and (not U(a, mt) & 0x800 or U(a, m + 172) >> 16 & 7 == 5)
+                if U(a, m + 68) & 0x40 and not plain: mixed.add(U(a, ms + 28))
                 if not U(a, ss) & 0x200: balls.setdefault(U(a, ms + 28), []).append(struct.unpack_from('<4f', a, ms))
         for k0, ((va, fa, sa, pa), (vb, fb, sb, pb)) in enumerate(zip(la, lb)):
             assert fa == fb or (fa, fb) == (6, 0xA) and U(b, pb) == 0x004E4D31 and U(b, pb + 8) >> 16 == 0x83, 'flags'

@@ -140,6 +140,12 @@ def new_strips(strips, key, place, free, pos=None):
             S += sorted(cut(R), key=lambda r: min(first[tuple(sorted(t))] for t in area(r)))
     return [[V[k] for k in r] for r in S] if sum(map(len, S)) < sum(map(len, strips)) else None
 
+def levels(st, place):
+    """skinned strips -> [strips] whose triangles do not cover each other on one plane as the model stands: such a pair (a thin sheet's two sides) has one depth, the later one is seen"""
+    T = [t for r in st for t in ((r[i + 1], r[i], r[i + 2]) if i & 1 else (r[i], r[i + 1], r[i + 2]) for i in range(len(r) - 2)) if len(set(map(place, t))) == 3]
+    level = (ctypes.c_int * len(T))(); n = lib().layers(len(T), b''.join(v[0][3][:12] for t in T for v in t), level)
+    return [[t for t, x in zip(T, level) if x == k] for k in range(n)] if n > 1 else [st]
+
 GROUP = int(os.environ.get('NM1_GROUP', VMAX))         # (tests: 0 = one strip per batch)
 BATCH, SEEN = 4.0, 0.25                                # groups: a batch's fixed cost in vertices; 1 / the radius always drawn
 def groups(strips, fmt, radius):
@@ -291,10 +297,12 @@ def skin(data, bone1, color=0, free=True, new=True):
         if w[p] != 0x17000000: return None
         p += 1; st.append(r)
     if not st: return None
-    fresh = new_strips(st, lambda v: v[:2], lambda v: v[0][:3] + (v[0][3][:12], v[0][3][18:]), free) if new else None
-    st = fresh or st
+    place = lambda v: v[0][:3] + (v[0][3][:12], v[0][3][18:])
+    L = levels(st, place) if free and new else [st]; N = [new_strips(x, lambda v: v[:2], place, free) if new else None for x in L]
+    fresh = len(L) == 1 and N[0]; L = [n or x for n, x in zip(N, L)]
+    st = [r for x in L for r in x]
     out, nb = [], 0
-    for g in parts(st, free):
+    for g in (g for x in L for g in parts(x, free)):       # (a level of its own parts)
         ns, zs, ev, at = [], [], [], {}
         for x in g:
             n = starts = 0; zs.append(min(v[2] for r in x for v in r))
@@ -398,6 +406,14 @@ def box_word(P, S):
         for j in range(3): h[j] = max(h[j], math.ceil(max(abs(p[j] - s[j]) for p in P) / s[3] * 1000 + 0.01))
     return 1 << 30 | h[2] << 20 | h[1] << 10 | h[0] if S and max(h) < 1024 else 0
 
+def reads_back(b, m, two):
+    """does the material at m need what is behind it: PRMODE's ABE (+ 0x44), but not where ALPHA (+ 0x48; FIX in the upper half) is Cs x 1.0 + 0, the texel itself as without ABE, and
+    TEST (+ 0x3C) is depth GEQUAL alone and the depth is written (+ 0x40): then the nearest triangle is seen, whatever the order.  two: a second layer (+ 0x70)
+    is drawn on the first; it is seen where its depth is the first one's, so GEQUAL for it too"""
+    prmode, alpha, test, flags = (struct.unpack_from('<I', b, m + k)[0] for k in (0x44, 0x48, 0x3C, 0x40))
+    return prmode & 0x40 != 0 and not (alpha == 0x8000A8 and test & 0x74001 == 0x50000 and not flags & 0x10000
+                                     and (not two or struct.unpack_from('<I', b, m + 0xAC)[0] & 0x70000 == 0x50000))
+
 def chunks(b):
     ch, p = [], 0
     while True:
@@ -455,7 +471,7 @@ def convert(b, name=''):
     op, on = ch[b'NSOB']; np_, nn = ch[b'NOF0']
     obj = u(op + 8) + B
     nvtx, pvtx = u(obj + 24), u(obj + 28)
-    blended = set()                                       # vertex lists drawn with a material that blends (PRMODE's ABE): their strips stay in order
+    blended = set()                                       # vertex lists drawn with a material that blends (reads_back): their strips stay in order
     balls = {}                                            # vertex list -> the spheres of the rigid mesh sets that draw it
     clamped = set()                                       # vertex lists drawn with a texture that does not repeat (material + 0x54), or with two
     for i in range(u(obj + 56)):
@@ -463,7 +479,7 @@ def convert(b, name=''):
         for k in range(u(ss + 4)):
             ms = u(ss + 8) + B + 36 * k; mt = u(obj + 20) + B + 8 * u(ms + 24)
             if u(mt) & 0x800 or u(u(mt + 4) + B + 0x54) & 0xFFFF: clamped.add(u(ms + 28))
-            if u(u(mt + 4) + B + 68) & 0x40: blended.add(u(ms + 28))
+            if reads_back(b, u(mt + 4) + B, u(mt) & 0x800): blended.add(u(ms + 28))
             if not u(ss) & 0x200: balls.setdefault(u(ms + 28), []).append(struct.unpack_from('<4f', b, ms))
     cnt = u(np_ + 8); ofs = struct.unpack_from('<%dI' % cnt, b, np_ + 16); moved = set(ofs)
     boxes = []                                            # (file offset of the word, box)
@@ -515,4 +531,4 @@ def convert(b, name=''):
 
 # The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest the hash of this file and strips.c: two branches
 # that both changed the converter can not take each other's models, whatever number they gave
-CONVERTERS = {'.sno': ('sno-nm1-v18-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v19-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}

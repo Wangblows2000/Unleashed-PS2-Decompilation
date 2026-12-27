@@ -2070,6 +2070,20 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   set that blends, has two layers or does not write or test depth in the usual way. No set passes one of another node, nor one it covers on one plane. Hidden lists name vertex lists, not sets: no change.
   Sets that follow one of the same state, whole models: 0x4E 495 -> 587 of 817, 0x06 155 -> 171 of 275, 0x18 470 -> 506 of 687. `nm1_check.py` proves it for every model.
   - `tests/vu1/nm1_check.py` (every model: the triangles, in the same order where a mesh blends; `nm1_neg.sh`: its controls). `vmc_nm1.py` sets `NEW = False`: the corpora are compared with the exporter's packets.
+- Order is free where the blend only copies (hw-replace 2026-12-27; sno-nm1-v19; afs_plugin.py `reads_back`). ABE on kept the triangles' order, but ALPHA 0xA8 with FIX 0x80 is Cs x 1.0 + 0: nothing behind is
+  read, and with depth GEQUAL, written, no alpha test, the nearest triangle is seen in any order. 24 skinned lists and a rigid one of 15 models: Moray, Gaia Keeper, the night enemies. Fewer parts, so fewer vertices worked out twice:
+  | model | vertices | bone runs | parts | strip entries | bytes |
+  |---|---|---|---|---|---|
+  | DarkMoray_h | 3900 -> 2325 | 309 -> 143 | 35 -> 22 | 5265 -> 4944 | 123312 -> 88912 |
+  | DarkGaiaKeeper_h | 3893 -> 3387 | 282 -> 182 | 42 -> 38 | 5988 -> 5874 | 132816 -> 121504 |
+  | recb_m | 1495 -> 958 | 256 -> 94 | 14 -> 9 | 1854 -> 1777 | 47680 -> 35728 |
+  | titn_m | 1327 -> 686 | 165 -> 56 | 12 -> 7 | 1811 -> 1766 | 44016 -> 30384 |
+  | nmag_m | 889 -> 533 | 93 -> 52 | 8 -> 6 | 1272 -> 1214 | 30560 -> 22880 |
+  | nmar_m | 786 -> 474 | 104 -> 54 | 8 -> 5 | 1082 -> 1031 | 27360 -> 20544 |
+  | msts_m | 612 -> 409 | 106 -> 59 | 7 -> 5 | 935 -> 871 | 24928 -> 20240 |
+  Cost with the cycles of skin_two's timing model (a vertex 85 / 155, a run 250 / 400, a part 4,000, an entry 36; not hardware): Moray -33 %, recb -37 %, titn -39 %, nmag -29 %, Keeper -12 %; the seven other enemies of the 15 -14 to +15 % (a few thousand cycles). The players and Gaia 1 have no such material.
+  - A weight for new bone pairs in `parts` (0 to 5 vertices a run) gave under 1.5 % and made some models worse: not kept.
+  - Skinned triangles that cover each other on one plane (a thin sheet's two sides; 14 models, the Phoenix's wings 129) go into later parts (`levels`), as the rigid ones' strips do; since v17 their order was open. Phoenix +5 % cycles for it.
 - What a stitched batch does not keep is the per-strip granularity of the drops: a batch goes only when all of it is
   outside the drawn area; the screen-size cull needs every strip under its size (largest strip radius rs, bounded over the
   batch's sphere). So a few strips that were dropped are sent, none of them visible.
