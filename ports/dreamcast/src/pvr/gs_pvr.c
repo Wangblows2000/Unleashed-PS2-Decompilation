@@ -3770,7 +3770,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
 /* the kept meshes: dc_strip_s.h */
 static dc_tp_t tpq[DC_TP_MAX] __attribute__((aligned(32)));
 uint32_t dc_tp_n PVR_HOT = 0;
-static uint32_t tp_need;                             /* entries they may take */
+static uint32_t tp_need, tp_lists;                   /* entries they may take; the lists they are in */
 extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
 static void tp_get(dc_tp_t *const q) {
     const uint32_t *h = (const uint32_t *)&cur.hdr;
@@ -3793,7 +3793,8 @@ static void tp_set(const dc_tp_t *const q) {
 static float tp_za, tp_zb;                           /* over the kept ones: the largest at qlo, the smallest at qhi */
 __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a, const float *const zl) {
     const scn_t *const sn = &scn[seg_scn[cur_seg]];
-    const uint32_t n = dc_tp_n, all = need + (n ? tp_need : 0), fr = ta_free_chunks();
+    const uint32_t n = dc_tp_n, ls = n ? tp_lists : 0, lb = 1u << cur.list, fr = ta_free_chunks();
+    const uint32_t all = need + (n ? tp_need : 0) + (ls & lb ? 0 : TA_CHUNK);   /* (each list ends in a chunk of its own) */
     if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(cur.reads ? 9 : a < cur.avmin ? 8 : 4); return NULL; }
     if ((cur.list == TA_TR && !sn->tr_seen) || (cur.list == TA_PT && !sn->pt_seen)) { TP_NO(5); return NULL; }
     if (!n) { tp_za = -3.0e38f; tp_zb = 3.0e38f; }
@@ -3803,7 +3804,7 @@ __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint
         tp_za = za; tp_zb = zb;
     }
     dc_tp_t *const q = &tpq[n];
-    tp_need = all;
+    tp_need = all; tp_lists = ls | lb;
     tp_get(q);
     return q;
 }

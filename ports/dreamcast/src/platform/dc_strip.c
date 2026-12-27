@@ -1085,6 +1085,9 @@ NI uint32_t zends(float *const o, const float b, const float f) {
     o[0] = A + B * S.qlo; o[1] = A + B * S.qhi;
     return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 16.0f * f) & (uint32_t)(A * b + B <= 16777200.0f * b);   /* (16: zf rounds another way) */
 }
+/* what a batch of n vertices may take if it is cut: 12 entries a triangle (the convex most) and 24 for rounding's; more of those only out of the chunks TP_LEFT leaves.
+ * Not NEAR_MAX and a chunk each: a list fills its chunks without a gap, and eight such batches asked for more than the pool holds, so meshes near the edge were never kept */
+#define NEAR_ENT(n) (12 * (n))
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     dc_rows_t *const K = S.r;
     const float *const W = S.r->R[3], *const g = h->grid, s = g[3];
@@ -1093,7 +1096,7 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * 0x1p-15f, n = len3(w0, w1, w2) * 1.001f;
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
     const float lo = K->lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
-    uint32_t need = h->nv + 8 + TA_CHUNK, am = 255;               /* (a header, a clip rectangle and the strip before it; the chunk's rest) */
+    uint32_t need = h->nv + 8, am = 255;                          /* (a header, a clip rectangle and the strip before it) */
     float bm = 3.0e38f, fm = 0.0f, zl[2];                         /* the nearest and the farthest w drawn */
     const dc_nm1_all_t *const m = dc_nm1_all(h);
     uint32_t wide = 0;                                            /* some depth beyond the range known (0.1 % before its ends) */
@@ -1113,10 +1116,10 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
             if (nc) { TP_NO(2); return 0; }
             if (f < lo) continue;                                 /* behind: not drawn */
             bm = lo;                                              /* (the nearest there is) */
-            need += NEAR_MAX + TA_CHUNK;
+            need += NEAR_ENT(t->ns >> 26);
         } else {
             if (b < bm) bm = b;
-            if (!(b > gb * r)) need += NEAR_MAX + TA_CHUNK;
+            if (!(b > gb * r)) need += NEAR_ENT(t->ns >> 26);
         }
         if (f > fm) fm = f;
     } while (++t < te);
