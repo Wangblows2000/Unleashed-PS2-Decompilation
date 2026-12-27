@@ -33,6 +33,31 @@ class Elf:
                 for k in range(q[5] // 12):
                     a, i = struct.unpack_from('<II', b, q[4] + 12 * k)
                     if i & 255 == 1: s.rel[a] = q[4] + 12 * k
+        s.out = set()                                # words that code outside the functions taking part may load: they stay
+    def entries(s):
+        """addresses in linked code that relocated words of loaded sections name"""
+        r = set()
+        for q in s.S:
+            if q[1] != 4: continue
+            _, ty, fl, v, o, z, *_ = s.S[q[7]]
+            if not fl & 2 or ty == 8: continue       # not loaded (debug), no bytes
+            for k in range(q[5] // 12):
+                a, i = struct.unpack_from('<II', s.b, q[4] + 12 * k)
+                if i & 255 == 1 and v <= a <= v + z - 4: r.add(struct.unpack_from('<I', s.b, o + a - v)[0])
+        return r
+    def others(s, took):
+        """words the code outside the functions `took` (address, size; sorted) reads, if what looks like a pc-relative load there is one"""
+        r = set(); st = [v for v, z in took]
+        for v, o, z in s.x:
+            c = struct.unpack_from('<%dH' % (z // 2), s.b, o); i = 0
+            while i < z // 2:
+                pc = v + 2 * i; k = bisect.bisect_right(st, pc) - 1
+                if k >= 0 and pc < took[k][0] + took[k][1]: i = (took[k][0] + took[k][1] - v + 1) // 2; continue
+                w = c[i]
+                if w >> 12 == 0xD or w >> 8 == 0xC7: r.add((pc & ~3) + 4 + 4 * (w & 255))
+                elif w >> 12 == 9: r.add(pc + 4 + 2 * (w & 255) & ~3)
+                i += 1
+        return r
     def cstr(s, o): return s.b[o:s.b.index(0, o)].decode()
     def off(s, a):
         for v, o, z in s.x:
@@ -135,8 +160,9 @@ def parse(e, v, z):
         known[k] = known[k + 1] = 1
     for i in range(n):
         if not known[i] and c[i] not in (NOP, 0): return 'unknown'
+    fix |= e.out & T
     f.move = sorted(T - fix); f.fixed = sorted((T | {x & ~3 for x in W}) & fix); f.W = W
-    f.free = [v + 2 * i for i in range(v // 2 % 2, n - 1, 2) if not known[i] and not known[i + 1] and c[i] == c[i + 1] == NOP]
+    f.free = [v + 2 * i for i in range(v // 2 % 2, n - 1, 2) if not known[i] and not known[i + 1] and c[i] == c[i + 1] == NOP and v + 2 * i not in e.out]
     return f
 def touches_r0(w):
     """may instruction w read or write r0 (besides what the caller looked at)? Branches count too."""

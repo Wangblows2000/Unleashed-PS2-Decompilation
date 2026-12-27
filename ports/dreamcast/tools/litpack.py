@@ -92,6 +92,15 @@ def main():
         f = parse(e, v, z)
         if isinstance(f, str): skip[f] += 1
         else: fs.append(f)
+    # an address in the middle that some table or literal names: code the walk has not seen may start there
+    st = [f.v for f in fs]; mid = set()
+    for a in e.entries():
+        k = bisect.bisect_right(st, a) - 1
+        if k >= 0 and st[k] < a < st[k] + fs[k].z: mid.add(st[k])
+    if mid: skip['entered in the middle'] = len(mid); fs = [f for f in fs if f.v not in mid]
+    # code left alone keeps every word it may load from the others
+    own = {t for f in fs for t in f.move + f.free}; e.out = e.others([(f.v, f.z) for f in fs]) & own
+    if e.out: fs = [parse(e, f.v, f.z) if any(f.v <= t < f.v + f.z for t in e.out) else f for f in fs]
     cold = [(v, v + z) for q, m in zip(e.S, e.nm) if m == '.cold' for v, z in ((q[3], q[5]),)]
     val = lambda a: (struct.unpack_from('<I', old, e.off(a))[0], a in e.rel)
     # names of the profile, before anything moves
@@ -167,8 +176,8 @@ def main():
             struct.pack_into('<H', b, o, struct.unpack_from('<H', old, o)[0] & 0xFF00 | d >> 2); moved += 1
     check(e, old, fs, calls, set(put), left)
     open(path, 'wb').write(b)
-    print('litpack: %d functions (%s left alone), %d small callees pasted, %d calls sent on, %d near calls, %d loads with a new place, %d of %d reads of the profile found' %
-          (len(fs), ', '.join('%d %s' % (n, k) for k, n in skip.items()) or 'none', pasted, sent, len(calls), moved, got, got + lost))
+    print('litpack: %d functions (%s left alone), %d small callees pasted, %d calls sent on, %d near calls, %d loads with a new place, %d of %d reads of the profile found, %d words kept for other code' %
+          (len(fs), ', '.join('%d %s' % (n, k) for k, n in skip.items()) or 'none', pasted, sent, len(calls), moved, got, got + lost, len(e.out)))
 def check(e, old, fs, calls, put, left):
     """the new image against the old one, from the bytes alone"""
     nw = Elf.__new__(Elf); nw.__dict__.update(e.__dict__); nw.rel = {}
@@ -194,6 +203,9 @@ def check(e, old, fs, calls, put, left):
                 t = (pc & ~3) + 4 + 4 * (n & 255); assert o >> 8 == n >> 8 and t not in left and word(old, e.rel, f.L[pc]) == word(e.b, nw.rel, t), 'load at %x' % pc
             else:
                 assert o == n, 'code changed at %x' % pc
+            if n >> 12 == 9: t = e.off(pc + 4 + 2 * (n & 255)); assert old[t:t + 2] == e.b[t:t + 2], 'mov.w word of %x' % pc
+    may = {t for f in fs for t in f.move + f.free}; put = {t for t in put - may if old[e.off(t):e.off(t) + 4] != e.b[e.off(t):e.off(t) + 4]}      # (an equal word may be read from a fixed one)
+    assert not put, 'a word that had to stay: %x' % min(put)
     ch = [k for k in range(0, len(old), 4096) if old[k:k + 4096] != e.b[k:k + 4096]]          # nothing outside code and relocations
     area = sorted([(o, o + z) for v, o, z in e.x] + [(q[4], q[4] + q[5]) for q in e.S if q[1] == 4 and e.nm[q[7]] in ('.text', '.cold')])
     cov = sorted((e.off(f.v), e.off(f.v) + f.z) for f in fs) + [a for a in area if a not in [(o, o + z) for v, o, z in e.x]]; cov.sort(); st = [a for a, _ in cov]
