@@ -1746,6 +1746,40 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             PUT_OVER(k->d, o2, (uint32_t)(k->dend - k->d), m, gs_pvr_vu_grow(k));
         } else k->d += 8 * m;
         r += n; nt += n - 2; ne += m;
+        if (chk || i + 1 == nb) continue;
+        /* nothing left to ask: the other batches in one go, both layers in pieces up to the next end of a chunk; the ends of the strips after each piece, both layers' at once.
+         * less(), summed: g the vertices, two again per unit, u the units */
+        uint32_t c = 0, p = 0, q = i + 1, b0 = 0, st = (ns[q] & 0x3FFFFFFu) | 1u << (ns[q] >> 26), v0 = 0, g = 0, u = 0;
+        for (uint32_t j = q; j < nb; j++) c += ns[j] >> 26;
+        for (const uint32_t end = c; p < end; p += c, r += c) {
+            if (k->d == k->dend) gs_pvr_vu_grow(k);
+            if (s1 > 0 && A.d == A.dend) gs_pvr_vu_two_grow(&A);
+            uint32_t *const d2 = k->d, *const d1 = s1 > 0 ? A.d : d2;        /* (no pixel of the first: the second's ends twice) */
+            const uint32_t w2 = (uint32_t)(k->dend - d2) >> 3, w1 = s1 > 0 ? (uint32_t)(A.dend - d1) >> 3 : w2;
+            c = end - p;
+            if (c > w2) c = w2;
+            if (c > w1) c = w1;
+            if (env) U_ENV(r, U, d2, c); else dc_skin_e3(r, U, d2, c, m2);
+            k->d = d2 + 8 * c;
+            if (s1 > 0) { if (env) dc_skin_e(r, U, d1, c, uv1); else dc_skin_e1(r, U, d1, c, uv1); A.d = d1 + 8 * c; }
+            while (q < nb) {
+                do {
+                    const uint32_t b = st & -st, x = top1(b), y = b0 + x - 1 - p;
+                    if (y >= c) goto piece;
+                    d1[8 * y] = EOL; d2[8 * y] = EOL;
+                    const uint32_t z = (x - v0 + 3) * 43 >> 8;
+                    u += z; g += x - v0 - 2 + 2 * z; v0 = x; st ^= b;
+                } while (st);
+                b0 += ns[q++] >> 26; v0 = 0;
+                if (q < nb) st = (ns[q] & 0x3FFFFFFu) | 1u << (ns[q] >> 26);
+            }
+        piece:;
+        }
+        *k->less += 40 * p - (k->vs * g + 12 * u);
+        if (s1 > 0) *k1.less += 40 * p - (k1.vs * g + 12 * u);
+        ne += p; nt += p - 2 * (nb - i - 1);
+        i = nb;
+        break;
     }
     if (s1 > 0) gs_pvr_vu_two_end(&A, k, nf ? 0 : c1 >> 24 ? 3 : 1);
     if (i < nb) again = 0;
