@@ -44,7 +44,7 @@ static uint32_t dirty; static int pt_lock, closed; static struct { uint32_t left
 static void gs_prim(uint32_t v) { abort(); }
 ''' + w + '''static void dc_gs_gif_stream(const uint64_t *p, uint32_t q) { if ((p[0] & 0x7FFF) + 1 != q || p[0] >> 60 != 1) abort(); for (uint32_t i = 1; i < q; i++) gs_write_ad(p[2 * i + 1] & 0xFF, p[2 * i]); }
 ''' + r + '''int main(void) { static const uint8_t R[] = { 0x14, 0x15, 0x18, 0x19, 0x1A, 0x1B, 0x3B, 0x3D, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x47, 0x48, 0x4C, 0x4D, 0x4E, 0x4F }; int bad = 0;
- for (int i = 0; i < 2000000; i++) { const uint32_t r = R[rand() % sizeof R], p = (r == 0x40 || r == 0x42 || r == 0x47 || r == 0x4C || r == 0x4E) && rand() % 2, hi = rand() % 3 ? 0 : rand() % 3, lo = rand() % 3;
+ for (int i = 0; i < 2000000; i++) { const uint32_t r = R[rand() % sizeof R], p = (r == 0x40 || r == 0x42 || r == 0x47 || r == 0x4C || r == 0x4E || r == 0x3F) && rand() % 2, hi = rand() % 3 ? 0 : rand() % 3, lo = rand() % 3;
   __typeof__(gs) g0, g1; uint32_t d0; int l0; dirty = rand() % 4; pt_lock = rand() % 2; gif.left = rand() % 8 == 0; const uint32_t d = dirty; const int l = pt_lock; g0 = gs;
   gs_write_ad(r, (uint64_t)hi << 32 | lo); if (p) gs_write_ad(r + 1, (uint64_t)hi << 32 | lo); g1 = gs; d0 = dirty; l0 = pt_lock; gs = g0; dirty = d; pt_lock = l; closed = 0;
   gs_pvr_regs(lo, 8u << 24 | hi << 16 | p << 8 | r); const int ch = memcmp(&g0, &g1, sizeof g0) != 0;
