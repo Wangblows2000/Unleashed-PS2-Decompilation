@@ -334,6 +334,7 @@ static fk_t fk;
 #define D_BIT(f) (1u << (offsetof(__typeof__(gs), f) / 8 + 1))
 #define D_TEX (D_UPL | D_BIT(c[0].tex0) | D_BIT(c[1].tex0))
 #define D_LOOK (D_BIT(prim) | D_BIT(prmode) | D_BIT(prmodecont) | D_BIT(c[0].tex1) | D_BIT(c[1].tex1) | D_BIT(c[0].clamp) | D_BIT(c[1].clamp) | D_BIT(c[0].alpha) | D_BIT(c[1].alpha) | D_BIT(c[0].test) | D_BIT(c[1].test))   /* what state_key compares, besides the texture */
+#define D_ZB (D_BIT(c[0].zbuf) | D_BIT(c[1].zbuf))
 #define D_GEO (D_ALL | D_BIT(c[0].frame) | D_BIT(c[1].frame) | D_BIT(c[0].zbuf) | D_BIT(c[1].zbuf) | D_BIT(c[0].scissor) | D_BIT(c[1].scissor) | D_BIT(c[0].xyoff) | D_BIT(c[1].xyoff))
 static int pt_lock;                 /* a vertex below cur.avmin: the state stays PT until a draw register changes */
 
@@ -2409,7 +2410,7 @@ static void zfit_batch(float qlo, float zlo, float qhi, float zhi) {
 #define KST_S 8
 typedef struct kst { uint32_t k, te, al, ah, h0, h1, h2, l; uint32_t s[KST_S]; } kst_t;
 _Static_assert(offsetof(__typeof__(cur), pt_need) - offsetof(__typeof__(cur), stq) == 4 * (KST_S - 1), "kst_t.s");
-#define KT_LG 4
+#define KT_LG 5     /* (a night stage has some 30 states: in 16 places most of them put each other out) */
 /* The last state of each list: its serial, entry and header.  A build that ends in the same again (a material's two layers, one list each; a texture sent anew) takes
  * the serial back where that header is still the list's last one (lserial): it is not sent again.  Not once a list of the scene has ended: the state's depth step is found at its header (strm_order).  e: NULL: none; the clip and the constants change by state_full only. */
 static struct { const kst_t *e; uint32_t serial, h[4], rsv[2]; } lh[3] __attribute__((aligned(32)));
@@ -2795,6 +2796,14 @@ static __attribute__((noinline)) int look_ok(const int c) {
     const uint32_t pa = (uint32_t)((uint32_t)gs.prmodecont ? gs.prim : gs.prmode), te = (uint32_t)gs.c[c].test;
     return !((((pa >> 4) & 0x21) != (1u | (uint32_t)c << 5)) | ((te & 15) == 1) | ((te & 0x70000) == 0x10000) | (cur.gk >> 19 & 1));
 }
+/* ZBUF of the current target is zb, all of the target's else as it was.  Another ZMSK alone (materials without depth write, every other mesh in places) is a bit of
+ * the table's key (gk), nothing of the target nor of what the kept meshes have in common; 0: another depth buffer or format (geo_build) */
+static inline __attribute__((always_inline)) int geo_zmsk(const uint64_t zb) {
+    const uint32_t x = (uint32_t)(geo.zb >> 32) ^ (uint32_t)(zb >> 32);
+    if (((uint32_t)geo.zb ^ (uint32_t)zb) | (x & ~1u)) return 0;
+    geo.zb = zb; cur.gk ^= x << 20;
+    return 1;
+}
 /* everything looked at; ch: dirty */
 static __attribute__((noinline)) void state_full(const uint32_t ch) {
     const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode);
@@ -2811,7 +2820,7 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
         state_off(); return;
     }
     if (__builtin_expect(!geo.ok | (geo.chg != 0) | (c ^ geo.c), 0)) {
-        if ((!geo.ok || (geo.fr ^ fr) | (geo.zb ^ zb) | (geo.sc ^ gs.c[c].scissor) | (geo.xy ^ gs.c[c].xyoff)) && !geo_build(fr, zb, gs.c[c].scissor, gs.c[c].xyoff)) { state_off(); return; }
+        if ((!geo.ok || (geo.fr ^ fr) | (geo.sc ^ gs.c[c].scissor) | (geo.xy ^ gs.c[c].xyoff) || !geo_zmsk(zb)) && !geo_build(fr, zb, gs.c[c].scissor, gs.c[c].xyoff)) { state_off(); return; }
         geo.chg = 0; geo.c = c;
     }
     const int ti = cur.tgt;
@@ -2854,16 +2863,16 @@ static void build_state(void) {
     }
     dirty = 0; cur.serial = ++serial_ctr;
     if (__builtin_expect(cur.late, 0)) late_off();
-    if (__builtin_expect(!e, 0) || __builtin_expect((ch & ~(D_TEX | D_LOOK)) | gs_pvr_hot.odd, 0)) goto full;
+    if (__builtin_expect(!e, 0) || __builtin_expect((ch & ~(D_TEX | D_LOOK | D_ZB)) | gs_pvr_hot.odd, 0)) goto full;
     const int c = cur.ctx;
     const uint64_t t0 = gs.c[c].tex0;
     if (__builtin_expect(((uint32_t)t0 & 0x3FFF) - tgr_lo < tgr_hi - tgr_lo, 0)) goto full;           /* (plain) */
-    if ((ch & D_LOOK) && !look_ok(c)) goto full;
+    if ((ch & (D_LOOK | D_ZB)) && (!look_ok(c) || ((ch & D_ZB) && ((geo.chg |= ch & D_ZB), !geo_zmsk(gs.c[c].zbuf))))) goto full;
     uint32_t kb;
     view_t *const V = state_view(t0, &kb, 0);                     /* (no DT view: odd) */
     DC_STAT(tg[cur.tgt].dstates++);
     if (__builtin_expect(!V, 0)) { state_off(); return; }
-    if (ch & D_LOOK) { state_key(V, kb); return; }
+    if (ch & (D_LOOK | D_ZB)) { state_key(V, kb); return; }
     const uint32_t k = e->k;
     if (__builtin_expect((k ^ (kb | ((uint32_t)(t0 >> 32) & 0x1C) << 11)) & (0xF | 0x1Cu << 11), 0) || (__builtin_expect(k & 1u << 4, 0) && (k ^ ord_bits()) & 0x70)) { state_key(V, kb); return; }
     state_words(e, V);
