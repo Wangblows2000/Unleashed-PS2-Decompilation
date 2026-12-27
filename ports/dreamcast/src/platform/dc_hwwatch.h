@@ -26,6 +26,7 @@ enum { DCP_PVR,     /* pvr_wait_ready / render done (pvr_ta.c) + dc_dma_wait on 
        DCP_N };   /* disc: dc_disc_stats.busy_us (dc_disc.c raw_read, already timed: drive busy incl. page-in reads) */
 __attribute__((weak)) volatile uint32_t dc_perf_us[DCP_N];
 __attribute__((weak)) volatile uint32_t dc_perf_upd_n, dc_perf_upd_us, dc_perf_upd_max;   /* game updates, sum / worst us */
+__attribute__((weak)) volatile uint32_t dc_perf_skip;   /* frame skip: one picture in so many updates now (dc_gfx_policy.c), 0: no update yet */
 __attribute__((weak)) volatile uint32_t dc_perf_rtmo;                                      /* PVR render timeouts since boot */
 __attribute__((weak)) volatile uint32_t dc_perf_passes, dc_perf_pass_waits, dc_perf_pass_us;   /* scenes gone on with new TA lists (pvr_ta.c ta_pass_begin), those that had to wait for the TA, the longest wait */
 /* VRAM faults since boot (perf line field X): texture wrong right after its upload / changed later (src/pvr/ta_texchk.h),
