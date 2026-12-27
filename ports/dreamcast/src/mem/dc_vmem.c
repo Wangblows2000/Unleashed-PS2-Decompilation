@@ -2993,18 +2993,23 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
         return (r->pa + (va - r->va)) & 0x1FFFFFFFu;
     }
     uint32_t page = (va - r->va) / DC_VM_FRAME, off = (va - r->va) % DC_VM_FRAME;
-    if (!pg_has(r, page, va)) return 0xFFFFFFFFu;
-    const uint16_t p = r->pt[page];                       /* once: the page can be evicted between two looks */
-    if (p == NONE) {
-        uint32_t m;
-        const uint8_t *d = mx_at(va, &m);                 /* its frame can turn after pg_has */
-        if (!d) return 0xFFFFFFFFu;
-        if (run) *run = DC_VM_PART - off % DC_VM_PART;
-        return ((uintptr_t)d & 0x1FFFFFFFu) + off % DC_VM_PART;
+    uint32_t pa = 0xFFFFFFFFu, n = 0;
+    const int o = irq_disable();                          /* one look: in between, the page can leave and come back without this part */
+    if (pg_has(r, page, va)) {
+        const uint16_t p = r->pt[page];
+        const uint32_t part = off % DC_VM_PART;
+        if (p == NONE) {                                  /* a part in a mixed frame */
+            uint32_t m;
+            const uint8_t *d = mx_at(va, &m);
+            if (d) { pa = ((uintptr_t)d & 0x1FFFFFFFu) + part; n = DC_VM_PART - part; }
+        } else {
+            pa = (((uintptr_t)pool + (p & ~PT_PART) * DC_VM_FRAME) & 0x1FFFFFFFu) + off;
+            n = p & PT_PART ? DC_VM_PART - part : DC_VM_FRAME - off;
+        }
     }
-    const uint32_t i = p & ~PT_PART;
-    if (run) *run = p & PT_PART ? DC_VM_PART - off % DC_VM_PART : DC_VM_FRAME - off;
-    return (((uintptr_t)pool + i * DC_VM_FRAME) & 0x1FFFFFFFu) + off;
+    irq_restore(o);
+    if (run && n) *run = n;
+    return pa;
 }
 int dc_vm_resident(uint32_t va) {
     region_t *r = find(va);
