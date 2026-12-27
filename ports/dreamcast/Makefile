@@ -699,6 +699,9 @@ test-host: th-csdfast
 # a message's handler by name (src/game/asm_c/msg_find_0010C6C0.cpp) == the translated original
 th-msgfind: ; sh tests/asm_c/test_msgfind.sh
 test-host: th-msgfind
+# CSD key track and range draw (src/game/asm_c/csd_track_0028B220.cpp, csd_range_002841E0.cpp, csd_step_00284150.cpp) == the translated originals
+th-csdtrack: ; sh tests/asm_c/test_csdtrack.sh
+test-host: th-csdtrack
 # CSD per-node transform native (src/game/asm_c/csd_node_0028A380.cpp) == the decomp units it folds into one
 th-csd-node: ; sh tests/asm_c/test_csd_node.sh
 # PS2 libc memcpy alias (src/platform/dc_ps2mem.c, sdk_map 0x0067EB10) == the translated original, overlaps included
