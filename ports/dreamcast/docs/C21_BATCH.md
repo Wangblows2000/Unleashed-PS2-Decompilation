@@ -120,6 +120,7 @@ Delete this file when the batch is through.
 | 0d5c4dbec | hw-matrec + hw-inittag: material records, register tags, 0x5380D0 | 0.35-0.45 DR estimated (hw-inittag's share not in it) | never run in the game; no GS-GUARD register left out / VU1-GUARD constant or material left out in the first stats run |
 | 4b8fe2eb5 | hw-kernm: VU1 kernels + strip table (hw-tabatch without 5c1479780) | see PERF_LEDGER, estimates | run_eq / near_eq of the merge still running at a03b: differs = back out this whole merge |
 | c3b9eebdb | hw-quad2d: 2D quads take the short way with depth 1 | not measured | never linked or run; HUD, menus, fades wrong = suspect |
+| 591006271 | hw-tex3: texture look-ups | 0.9-1.2 at 0x2E, 0.4-0.8 at 0x06 estimated | batch after c22; read by a1d68; never linked or run |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
