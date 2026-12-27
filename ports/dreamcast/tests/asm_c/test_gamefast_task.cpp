@@ -966,6 +966,9 @@ u32 func_0051EDE0(u32 a0) { T(0xEDE0); T(a0); return hsh(++ncall, a0); }
 static u8 txS[TX_SZ], txA[TX_SZ];
 extern "C" {   /* list changes: the native drops its lookup memo, the change itself is made by the test */
 u32 __real_func_0050A020(u32, u32, u32, u32) { return 0; }
+u32 __real_func_0039C150(u32, u32, u32, u32) { return 0; }   /* test_poselazy.sh */
+u32 __real_func_0039C9E0(u32, u32, u32, u32) { return 0; }
+u32 __real_func_00529110(u32, u32, u32, u32) { return 0; }
 u32 __real_func_0050A0E0(u32, u32, u32, u32) { return 0; }
 u32 __real_func_0050A170(u32, u32, u32, u32) { return 0; }
 u32 __wrap_func_0050A020(u32, u32, u32, u32); u32 __wrap_func_0050A0E0(u32, u32, u32, u32); u32 __wrap_func_0050A170(u32, u32, u32, u32);

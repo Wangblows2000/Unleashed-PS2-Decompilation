@@ -91,6 +91,9 @@ void dc_zvram_read(void *dst, const void *vsrc, uint32_t n) { memcpy(dst, vsrc, 
 void dc_zvram_read2(void *dst, const void *vsrc, uint32_t n) { memcpy(dst, vsrc, n); }
 static uint32_t rdw(uint32_t a) { uint32_t v = *(volatile uint32_t *)(uintptr_t)a; __asm__ volatile("" ::: "memory"); return v; }
 static void wrw(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; __asm__ volatile("" ::: "memory"); }
+/* a store into the page while its AD is compressed (ad_mid), interrupts on: there */
+static uint32_t am_va, am_n, am_on; static int am_irq;
+static void am_store(void) { const int o = irq_disable(); irq_restore(o); am_n++; am_irq |= (o & 0xF0) != 0; if (am_on) wrw(am_va, rdw(am_va) ^ 0x00400000u); }
 static uint32_t expect[FPG][16384];
 static uint32_t pexp[NPG][6][4];       /* pressure pages: word 16 q of sub-block j holds pexp[p][j][q], all other words are zero */
 static unsigned pround;
@@ -1196,6 +1199,23 @@ play:;
             dc_vm_note_file(VA11, PGB, 7, 0, 0); for (uint32_t w_ = 5; w_ < (n_) * 1024u; w_ += 512) wrw(VA11 + 4 * w_, QF(0, w_)); sl = QSLOT(0); } while (0)
         #define FCHECK(n_) ({ int ok_ = 1; for (uint32_t w_ = 0; w_ < 16384 && ok_; w_++) ok_ = rdw(VA11 + 4 * w_) == (w_ < (n_) * 1024u ? QF(0, w_) : ((uint32_t *)file)[w_]); ok_; })
         #define COLD0() do { i0 = fidx(reg[qid].apt[0]); fref[i0] = FR_NZ; fseen[i0] = (uint16_t)(use64() - FCOLD64); tlb_flush_dyn(); } while (0)
+        {   /* an AD made with interrupts on: a store meanwhile, or the page released, refuses it; else it is stored */
+            c_held = 1; c_play = 0;
+            FRESH(16u);
+            o = irq_disable(); COLD0(); adq[sl] = 1; irq_restore(o);
+            const uint32_t m0 = ad.made, r0 = ad.raced;
+            am_va = VA11 + 4 * 9000; am_n = 0; am_irq = 0; am_on = 1; ad_mid = am_store;
+            dc_vm_ahead_stop = 0; ad_pass();
+            const int n1 = am_n >= 1 && ad.made == m0 && ad.raced > r0 && !adh[sl] && !am_irq;
+            const int same = rdw(am_va) == (QF(0, 9000) ^ ((am_n & 1u) ? 0x00400000u : 0u));
+            am_on = 0;
+            if (am_n & 1u) wrw(am_va, QF(0, 9000));
+            for (int k = 0; k < 6 && !adh[sl]; k++) { o = irq_disable(); COLD0(); adq[sl] = 1; irq_restore(o); ad_pass(); }
+            ad_mid = NULL;
+            CHECK("ad_race", n1 && same && ad.made == m0 + 1 && adh[sl] && adv[sl] == fhash((uint32_t)(uintptr_t)apool + (fidx(reg[qid].apt[0]) << 16)) && FCHECK(16u),
+                  "calls %lu made %lu -> %lu raced %lu -> %lu adh %u irq %d same %d", (unsigned long)am_n, (unsigned long)m0, (unsigned long)ad.made, (unsigned long)r0, (unsigned long)ad.raced, adh[sl], am_irq, same);
+            c_play = 1;
+        }
         c_held = 1; c_in = -2;
         FRESH(0u);
         o = irq_disable(); int g1 = fdrop(fidx(reg[qid].apt[0]), 1); tlb_flush_dyn(); irq_restore(o);

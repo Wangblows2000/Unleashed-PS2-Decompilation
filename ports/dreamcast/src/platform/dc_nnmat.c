@@ -256,7 +256,6 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
             NM_BLEND1(m)
             nx_tex(s2 + 0x50, 1);
         }
-        dc_gp_end();
 #else
         const uint32_t i = g[gI], lo = nm_three(g, s2, i);
         if (s1 & 0x10) {
@@ -316,9 +315,7 @@ uint32_t __wrap_func_005246B0(NM_ARGS) {
         if (bit) { n[n938] |= bit; NM_W(G_C90) = 0x0076B530u; }
     }
     nm_end(g, n);
-#ifndef GP_NO_REC
-    dc_gp_end();
-#else
+#ifdef GP_NO_REC
     nm_send_to(PKT2);
 #endif
     return 1;
@@ -343,7 +340,6 @@ uint32_t dc_nm_texture(uint32_t q, uint32_t flags) {
     const uint32_t u = NM_W(0x0089C974u), v = NM_W(0x0089C978u);
     dc_gp_begin();
     nx_tex(q + 0x50, flags != 0);
-    dc_gp_end();
     return !((NM_W(0x0089C974u) ^ u) | (NM_W(0x0089C978u) ^ v));
 }
 #endif

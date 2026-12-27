@@ -348,6 +348,8 @@ GAME_WRAPS += func_00611EC0 func_00587470 func_005F37A0
 GAME_WRAPS += func_001F2890
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
+# poses nobody reads: 0x39C150 marks its sample, the readers 0x51D960 / 0x529110 / 0x39C9E0 ask for it (dc_gamefast.c)
+GAME_WRAPS += func_0039C150 func_0039C9E0 func_00529110
 # 0x5F3840 TtSimulate per-element buffer maximum; 0x5CABB0 batch entity AABB update (bin2asm units, MW -O0 Havok)
 GAME_WRAPS += func_005F3840 func_005CABB0
 # 0x636AB0 broadphase update of an entity batch (bin2asm unit, MW -O0 Havok; timer entries up to the mfc0 trap)
@@ -363,6 +365,7 @@ GAME_WRAPS += func_0029E220 func_00108680
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
 GAME_WRAPS += func_00536110 func_00537210 func_00537220 func_00536980
+GAME_WRAPS += func_00537650   # the end of a chain and its kick: register values that still wait go before it
 # the callers that only add constants to those, and the kick of a rigid mesh (0x523060 / 0x52CF60)
 GAME_WRAPS += func_00536960 func_00536390 func_005363A0 func_005363C0 func_005363D0 func_00536410 func_00536420 func_00536460 func_00536940
 GAME_WRAPS += func_00536CE0 func_00536A60 func_00537EA0 func_005371F0 func_00523B80 func_00527CE0 func_00523060 func_0052CF60 func_00523300 func_0052BAA0

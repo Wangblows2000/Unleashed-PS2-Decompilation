@@ -1,5 +1,7 @@
-/* (runs of kind "mat" also call the material set-ups 0x52AF30 / 0x5246B0 with their texture part, dc_nnmat.c and dc_nntex.c: the packet build against records from the
- * set-up itself, whose order among constants is free: there every draw prints the registers and constants that changed since the last one; uploads and TEX0 stay in order)
+/* A register's new value waits for the next tag that draws, and goes again if the old one comes back: every draw (a mesh, a packet, a program start) and the end of the chain
+ * print the registers that changed since the last one, whenever and however often they were written.
+ * (runs of kind "mat" also call the material set-ups 0x52AF30 / 0x5246B0 with their texture part, dc_nnmat.c and dc_nntex.c: the packet build against records from the
+ * set-up itself, whose order among constants is free: there the constants are printed that way too)
  * see gp_rec.sh: random calls of the packet builders, then the chain walked to the list of what it does, on stdout */
 #define _GNU_SOURCE
 #include <stdint.h>
@@ -16,22 +18,21 @@ uint32_t __wrap_func_00536390(uint32_t), __wrap_func_005363A0(uint32_t), __wrap_
 uint32_t __real_func_00522E50(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t __real_func_00528A10(uint32_t a) { abort(); } uint32_t __real_func_0052CF60(uint32_t a) { abort(); }
 uint32_t __real_func_004E4930(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t __real_func_004E5E40(uint32_t a) { abort(); } uint32_t func_00222AB0(uint32_t a) { abort(); }
 uint32_t func_00537AE0(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t func_005184C0(uint32_t d, uint32_t a, uint32_t b) { for (uint32_t i = 0; i < 64; i += 4) W(d + i) = W(a + i) * 3 + W(b + i); return d; } void *mips_resolve(uint32_t a) { abort(); }
-float dc_vu0_vf[32][4];
+float dc_vu0_vf[32][4]; void dc_gp_flush(void); uint32_t __real_func_00537650(uint32_t a, uint32_t b) { abort(); }
 static uint64_t rs; static uint32_t rnd(uint32_t n) { rs = rs * 6364136223846793005ull + 1442695040888963407ull; return (uint32_t)(rs >> 33) % n; }
 static const uint8_t at[0x50] = GP_REG_AT; static uint64_t gs[0x50]; static uint8_t gk[0x50];
 /* what a write changes (the registers gs_pvr.c drops equal values of): the same value again and TEXFLUSH are nothing */
 static int mrun; static uint64_t shown[0x50]; static uint8_t sk[0x50]; static uint32_t vm[1024][4], vs[1024][4]; static uint8_t vk[1024];
 static void draw(void) {   /* a run with materials: what this draw sees */
-    if (!mrun) return;
-    for (uint32_t r = 0; r < 0x50; r++) if (gk[r] && r != 6 && (!sk[r] || shown[r] != gs[r])) { printf("at draw: reg %02x %016llx\n", r, (unsigned long long)gs[r]); sk[r] = 1; shown[r] = gs[r]; }
-    for (uint32_t a = 0; a < 1024; a++) if (vk[a] == 1 && memcmp(vm[a], vs[a], 16)) { printf("at draw: vu %03x %08x %08x %08x %08x\n", a, vm[a][0], vm[a][1], vm[a][2], vm[a][3]); memcpy(vs[a], vm[a], 16); }
+    for (uint32_t r = 0; r < 0x50; r++) if (gk[r] && (!sk[r] || shown[r] != gs[r])) { printf("at draw: reg %02x %016llx\n", r, (unsigned long long)gs[r]); sk[r] = 1; shown[r] = gs[r]; }
+    if (mrun) for (uint32_t a = 0; a < 1024; a++) if (vk[a] == 1 && memcmp(vm[a], vs[a], 16)) { printf("at draw: vu %03x %08x %08x %08x %08x\n", a, vm[a][0], vm[a][1], vm[a][2], vm[a][3]); memcpy(vs[a], vm[a], 16); }
 }
 static void vu(uint32_t a, uint32_t q, uint32_t n) { for (uint32_t i = 0; i < n; i++) { memcpy(vm[a + i], (void *)(uintptr_t)(q + 16 * i), 16); vk[a + i] = 1; } }
 static void ad(uint32_t r, uint64_t v) {
     if (r == 0x3F) return;
     if (r < 0x50 && (at[r] || r == 0x1B)) { if (gk[r] && gs[r] == v) return; gk[r] = 1; gs[r] = v; }
     if (r - 0x16 < 2) { const uint64_t m = 0x3Full << 20 | ~0ull << 37; gs[r - 0x10] = (gs[r - 0x10] & ~m) | (v & m); }   /* TEX2: a part of TEX0 */
-    if (!mrun || r == 6 || r - 0x16 < 2) printf("reg %02x %016llx\n", r, (unsigned long long)v);
+    if (r >= 0x50 || !(at[r] || r == 0x1B)) printf("reg %02x %016llx\n", r, (unsigned long long)v);
 }
 static int kept(uint32_t sum, uint32_t which) {
     uint32_t x = 0;
@@ -95,18 +96,21 @@ static int run_all(void) {
         memset(sk, 0, sizeof sk); memset(vk, 0, sizeof vk); memset(vs, 0, sizeof vs);
         W(0x00873CC8u) = 0x00B7E000u; W(0x00B7E004u) = 0x00B80000u; W(0x00873D48u) = 0x00123450u; W(0x0089C964u) = ~0u; W(0x00873E24u) = 0x20; W(0x00768C88u) = 0x31000118u; W(0x00768C90u) = 0x31000118u; W(0x00768C94u) = 1; W(0x0089C6A0u) = 5;
         for (uint32_t i = 0; i < 10; i++) for (uint32_t j = 4; j < 20; j++) W(0x00B80000u + 80 * i + 4 * j) = j == 19 ? rnd(2) << 12 : j == 4 ? rnd(3) << 2 | 0x20 : j & 1 ? 0x20000000u + rnd(3) : 0x1000 * i + j;   /* a new chain: as the kick does */
-        const uint32_t c = G + 64 * rnd(2), T = 0x00900000, B = 0x00A00000, S = 0x00B00000;
+        uint32_t c = G + 64 * rnd(2); const uint32_t c1st = c, T = 0x00900000, B = 0x00A00000, S = 0x00B00000;
         W(0x00873F48u) = G; W(G) = 2; W(G + 4) = (c != G); W(c + 0x24) = T; uint32_t un = !rnd(8);
 #ifdef DC_NOSTATS
         un = 0;   /* off 64 bytes the slow way keeps no constants, so the two builds would leave out different ones; the statistics pair has these starts */
 #endif
         W(c + 0x2C) = B + 16 * un;
+        const uint32_t cb = 2 * G + 64 - c, sw = rnd(3) ? ~0u : rnd(30), kick = rnd(2);   /* a third of the runs change to the other channel before call sw: behind a kick, as the game does, or with values waiting */
+        W(cb + 0x24) = T + 0x80000; W(cb + 0x2C) = B + 0x80000;
         W(0x00873E80u) = 0x0089EB40u; W(0x0076BA1Cu) = 0x3F800000u;
         const uint32_t odd = !rnd(6);      /* the end packet of the textures: TEXFLUSH, or another one */
         W(0x0089EB40u) = 0x8001 + (odd && rnd(2)); W(0x0089EB44u) = 0x10000000u; W(0x0089EB48u) = 0xE; W(0x0089EB58u) = odd ? 0x3D : 0x3F; W(0x0089EB68u) = 0x47;
         for (uint32_t i = 0; i < 64; i++) W(S + 0x4000 + 4 * i) = rnd(1u << 31);
         for (uint32_t k = 0, n = 1 + rnd(40); k < n; k++) {
             const uint32_t s = S + 0x100 * k;
+            if (k == sw) { if (kick) dc_gp_flush(); c = cb; W(G + 4) = (c != G); }
             if (mrun && rnd(3)) { if (W(c + 0x48) != 0x11000000u) W(c + 0x48) = 0; material(s); continue; }
             switch (rnd(14)) {
             case 0: case 1: case 2: {
@@ -155,11 +159,14 @@ static int run_all(void) {
                 } break;
             }
         }
-        const uint32_t e = W(c + 0x24);
-        if (W(c + 0x3C) * 16 != e - T) { printf("run %u: tag count\n", run); return 1; }
-        printf("run %u open %u kind %u\n", run, W(c + 0x44), W(c + 0x44) ? W(G + 0x10) & 0 : 0);
+        dc_gp_flush();                       /* 0x537650 */
+        for (uint32_t part = 0; part <= (c != c1st); part++) {   /* the chain of each channel; the second one with nothing known of the first */
+        const uint32_t ch = part ? c : c1st, t0 = part ? T + 0x80000 : T, e = W(ch + 0x24);
+        if (part) { un = 0; memset(sk, 0, sizeof sk); }
+        if (W(ch + 0x3C) * 16 != e - t0) { printf("run %u: tag count\n", run); return 1; }
+        printf("run %u open %u kind %u\n", run, W(ch + 0x44), W(ch + 0x44) ? W(G + 0x10) & 0 : 0);
         memset(gk, 0, sizeof gk);
-        for (uint32_t t = T; t < e; t += 16) {
+        for (uint32_t t = t0; t < e; t += 16) {
             const uint32_t q = W(t) & 0xFFFF, id = W(t) >> 28, a = W(t + 4), c0 = W(t + 8) >> 24 == 0x11 ? 0x11000000u : W(t + 8); /* (test builds: a sum in a material's FLUSH) */ uint32_t c1 = W(t + 12);
             nt++;
             if (c0 & 0x80FFFFFFu || !(0xB00C1u >> (c0 >> 24) & 1)) { printf("first code %08x\n", c0); return 1; }
@@ -179,15 +186,18 @@ static int run_all(void) {
             else {
                    if (c1 >> 24 == 0x0B) {                               /* a program start or a mask, then the data: as the packet and a tag of the data */
                        if (id != 3 || c1 & 0xFFFFFE) return 1;
-                       draw(); puts(c1 & 1 ? "ref 1 code 00000000 20000000 00000000 00000000 00000000" : "ref 1 code 00000000 03000000 02000200 14000000 00000000");
+                       if (!(c1 & 1)) draw(); puts(c1 & 1 ? "ref 1 code 00000000 20000000 00000000 00000000 00000000" : "ref 1 code 00000000 03000000 02000200 14000000 00000000"); if (!(c1 & 1)) gk[0x1B] = sk[0x1B] = 0;   /* (the program sends PRMODE) */
                        nr++; if (!q) continue; c1 = 0; }
                    if (mrun && q && W(a) == 0x01000404u && W(a + 12) >> 24 == 0x6C && (W(a + 12) >> 16 & 0xFF) == q - 1) { vu(W(a + 12) & 0x3FF, a + 16, q - 1); continue; }   /* the packet of constants */
                    if (mrun && c1 >> 24 == 0x6C) { vu(c1 & 0x3FF, a, q); continue; }
-                   draw();
+                   const int mask = q == 1 && W(a) == 0x20000000u;
+                   if (!mask && W(a) != 0x01000404u) draw();
+                   if (q == 1 && W(a + 8) == 0x14000000u) gk[0x1B] = sk[0x1B] = 0;
                    printf("ref %u code %08x", q, c1); /* the mark "VU1 has these already": a start off 64 bytes (the game has none) is aligned by the first packet, not by a record, and until then the slow way marks nothing */
                    for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", un && i == 1 && W(a + 4) == 0x5A4D ? 0 : W(a + 4 * i)); puts(""); }
         }
-        code0(W(c + 0x48));
+        code0(W(ch + 0x48)); draw();
+        }
     }
     fprintf(stderr, "%u tags, %u records, %u comparisons, %u constants\n", nt, nr, nc, nk);
     return 0;

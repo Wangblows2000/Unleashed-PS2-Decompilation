@@ -24,6 +24,7 @@ uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
 }
 ta_hot_t ta_hot; uint32_t ta_farn[3]; uint16_t ta_farr[3][TA_FAR_MAX][2];
 uint8_t ta_whole[TA_NCHUNKS];                    /* pvr_ta.c: chunks ta_opb_est reads whole (ta_look) */
+uint8_t ta_pool[32] __attribute__((aligned(32)));                              /* its address only: ta_look */
 uint32_t dc_vu1_kgen; volatile uint32_t dc_vu1_ta_sopen; int dc_vu1_ta_on; uint32_t dc_vu1n_fb_gen, dc_vu1n_fb_last[12]; const uint32_t *dc_vu1n_fb_g; uint32_t dc_vu1n_fb_n; dc_vu1_ta_t dc_vu1n_fb_k;
 int dc_vu1n_run_open(const uint32_t *t, int s) { (void)t; (void)s; return 0; } uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; return 0; }
 void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_ta_close(void) {} void gs_pvr_vu_cancel(void) {} void gs_pvr_vu_cull(uint32_t c) { (void)c; } uint32_t gs_pvr_uv_next; uint32_t gs_pvr_vu_uv16(float s, float t) { (void)s; (void)t; return 0; } float dc_skin_uvmax[2];
@@ -79,7 +80,7 @@ static void corner_tri(uint32_t *const r, const uint32_t sw, const uint32_t *con
     for (uint32_t i = 0; i < 9; i++) r[sw * (i / 3) + 1 + i % 3] = t[5 + i];
 }
 /* more points than cut()'s arrays hold: said here, not called (it would write over the stack) */
-static uint32_t over(void) {
+static uint32_t over_chunk(void) {
     if (ref_most <= CUT_PTS) return 0;
     if (bad++ < 12) printf("NEAR_EQ case %lu: a cut of %lu points, the array holds %lu\n", (unsigned long)cases, (unsigned long)ref_most, (unsigned long)CUT_PTS);
     return 1;
@@ -150,7 +151,7 @@ static void one(const uint32_t *const corner) {
     uint64_t t0 = timer_ns_gettime64();
     ref_most = 0;
     const uint32_t a = n < 3 ? 0 : ref_near_batch(refb, rec, n, st);
-    if (over()) { cases++; return; }
+    if (over_chunk()) { cases++; return; }
     if (S.at && a) ptab(refb, a);
     uint64_t t1 = timer_ns_gettime64();
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
@@ -341,7 +342,7 @@ static void cuts(void) {
         ref_most = 0;
         const uint32_t a = (uint32_t)(ref_cut(refb, T, f, rev) - refb) >> 3, p = a ? (a >> 1) + 2 : 0, left = rnd() & 3 ? 288 : rnd() % 40, o = rnd() % (CH + 1);
         if (p > pts) pts = p;
-        if (over()) { diff++; continue; }
+        if (over_chunk()) { diff++; continue; }
         for (uint32_t i = 0; i < 8 * 40; i++) pool[8 * CH + i] = 0xDEADBEEF;
         uint32_t *const d = pool + 8 * o, *const x = cut(d, pool + 8 * CH, left, e, rec, 5, f, rev), *const w = a <= left && a > CH - o ? aside : d;
         const uint32_t want = a <= left ? a : 0; uint32_t k = x != w + 8 * want; not_ += a > left; asd += w != d;
