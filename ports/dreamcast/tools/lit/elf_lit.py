@@ -9,15 +9,16 @@ class Elf:
         s.S = [struct.unpack_from('<10I', b, sh + 40 * i) for i in range(n)]
         names = s.S[_][4]; s.nm = [s.cstr(names + q[0]) for q in s.S]
         s.x = [(q[3], q[4], q[5]) for q, m in zip(s.S, s.nm) if q[1] == 1 and m in ('.text', '.cold')]
-        s.sym = []; s.at = {}; f = {}; inner = []
+        s.sym = []; s.at = {}; s.mark = {}; f = {}; inner = []
         for q in s.S:
             if q[1] != 2: continue
             st = s.S[q[6]][4]
             for k in range(q[5] // 16):
                 nm, v, z, i, _, sn = struct.unpack_from('<IIIBBH', b, q[4] + 16 * k); t = i & 15
                 if t > 2 or not 0 < sn < 0xff00 or not nm: continue
-                if s.off(v) is None: continue
                 name = s.cstr(st + nm)
+                if name.strip('_') in ('dc_gametext_begin', 'dc_gametext_end', 'cold_start', 'cold_game_end'): s.mark[name.strip('_')] = v
+                if s.off(v) is None: continue
                 if name.startswith('.L'): continue
                 if t == 2: s.at.setdefault(v, name)
                 if t == 2 and z: f[v] = max(f.get(v, 0), z)
@@ -34,6 +35,9 @@ class Elf:
                     a, i = struct.unpack_from('<II', b, q[4] + 12 * k)
                     if i & 255 == 1: s.rel[a] = q[4] + 12 * k
         s.out = set()                                # words that code outside the functions taking part may load: they stay
+    def game(s, v):
+        """v in the text dc_ps2k_thread.c preempts at any instruction (ABI_AUDIT.md 34)? A native function is not, so what it loads, changes and stores is one step there"""
+        m = s.mark; return m['dc_gametext_begin'] <= v < m['dc_gametext_end'] or m['cold_start'] <= v < m['cold_game_end']
     def entries(s):
         """addresses in linked code that relocated words of loaded sections name"""
         r = set()

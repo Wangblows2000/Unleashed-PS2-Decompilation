@@ -2,6 +2,7 @@
 - A callee that only passes the call on: the literal names the real target, when all loads of that word are calls.
 - A callee of one or two instructions: `mov.l lit,Rn / ... / jsr @Rn / slot` has room for them: the slot's instruction, then the callee's. A callee that starts with
   a constant (mov.l / mov.w lit,Rk) takes over the load and its pool word. For jmp the rts comes along.
+- Not pasted: a native callee that both loads and stores memory, into game text (step).
 Nothing between the load and the call changes but its place (one up when all three places are needed)."""
 import struct
 from elf_lit import NOP, cond
@@ -17,6 +18,15 @@ def plain(w):
     if h == 8: return w >> 8 in (0x80, 0x81, 0x84, 0x85, 0x88)
     if h == 0xC: return w >> 8 in (0xC8, 0xC9, 0xCA, 0xCB)
     return h == 0xF and (d != 0xD or w & 0xFF in (0x0D, 0x1D, 0x2D, 0x3D, 0x4D, 0x5D, 0x8D, 0x9D))
+def loads(w):
+    h = w >> 12; d = w & 15
+    return h == 5 or h in (0, 6) and d in ((0xC, 0xD, 0xE) if h == 0 else (0, 1, 2, 4, 5, 6)) or h == 8 and w >> 8 in (0x84, 0x85) or h == 0xF and d in (6, 8, 9)
+def stores(w):
+    h = w >> 12; d = w & 15
+    return h == 1 or h in (0, 2) and d in ((4, 5, 6) if h == 0 else (0, 1, 2, 4, 5, 6)) or h == 8 and w >> 8 in (0x80, 0x81) or h == 0xF and d in (7, 0xA, 0xB)
+def step(e, f, to, b):
+    """a native callee that loads and stores memory, called from game text: in there another thread could come between the two"""
+    return any(loads(w) for _, w in b) and any(stores(w) for _, w in b) and e.game(f.v) and not e.game(to)
 def leaf(f):
     """what the function does until its rts, in order, without nops; None: not that simple"""
     o = []
@@ -72,7 +82,7 @@ def paste(e, fs):
                 last, = by[to].L.values(); to = val(last)[0]; hops += 1
             if to not in by: to = a if a in by else to
             jump = c[i] & 0xFF == 0x2B; b = lv.get(to); slot = [w for w in (c[i + 1],) if w != NOP]
-            if b is not None and i + 1 not in f.lab and spare(by, f, i, r, to, jump):
+            if b is not None and i + 1 not in f.lab and not step(e, f, to, b) and spare(by, f, i, r, to, jump):
                 lit = b[0] if b and pcrel(b[0][1]) else None; b = [w for _, w in b if not lit or w != lit[1] or _ != lit[0]]; g = by[to]
                 q = slot + b; ok = True
                 if jump:                                             # rts in front of the last one, which must not be what restores pr
