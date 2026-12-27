@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Tier "event" of src/mem/cold_order.txt: code that a stage may call for the first time in the middle of play, from the program alone.
 
-usage: cold_event.py ELF ORDER_IN ORDER_OUT --objs TABLE --psdata build/psdata.bin --sets DIR [--pages N] [--check [OTHER.elf:]RUN ..]
+usage: cold_event.py ELF ORDER_IN ORDER_OUT --objs TABLE --psdata build/psdata.bin --sets DIR [--pages N] [--learn [OTHER.elf:]RUN ..] [--check [OTHER.elf:]RUN ..]
   ELF     a linked port (any layout; functions count by name), TABLE: coldreplay.py --table build/game/objs.list TABLE
   DIR     the unpacked files of the disc with the stages' object lists (set_stageNNN.one.d/*/area_*.set)
-  RUN     a serial (page-ins from the disc in play) or a block log (.blk): only counted, nothing is learned from it
+  RUN     a serial (page-ins from the disc in play) or a block log (.blk). --learn: what ran there in play and lies in the tier rare comes first;
+          --check: only counted
 
 A spring, a homing attack or an enemy's first hit runs functions no log has: 1-8 pages of the tier rare, each a seek of 0.12-0.2 s on
 the faulting thread. dc_cold.c next_keep reads the tier in the background of a play instead.
-Roots, the likely ones first:
+First what the runs of --learn name, then the roots, the likely ones first:
+  0  springs, dash rings, quick step, homing attack: classes and messages by name
   1  the player: state, posture and message classes, by their names (naming of the PS2 program: config/symbols.txt, RTTI)
   2  the object types of the stages' lists (the table of types in the PS2 data names three functions a type), by the number of stages that
      have the type; classes of objects and enemies by name
@@ -22,6 +24,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../
 from coldexec import syms, read_order, stages, LO, HI
 from coldreplay import Layout, PG
 DEPTH = 3                                                                        # 4: 13 pages for 49 of 58, 3: 12 pages for 47
+MOVES = re.compile(r'Spring|DashCircle|DashRing|QuickStep|HomingAttack')
 PLAYER = re.compile(r'CPlayerSpeed|CSonic|CSSonic|CEvil|Message_Msg')
 OBJECT = re.compile(r'(?<![A-Za-z])(?:Gim|Enm)[A-Z]|\d(?:Gim|Enm)[A-Z]|_(?:Gim|Enm)[A-Z]')
 TYPES, TYPE_N, TYPE_SIZE, PS2 = 0x7BFE10, 145, 0x54, 0x600000                    # table of object types: +0x44 id, +0x48 three functions, +0x58 name
@@ -67,6 +70,8 @@ def main(a):
         i = a.index(n); v = a[i + 1]; del a[i:i + 2]; return v
     objs, psd, sets, most = opt('--objs'), opt('--psdata'), opt('--sets'), int(opt('--pages', 13)); runs = []
     if '--check' in a: i = a.index('--check'); runs = a[i + 1:]; del a[i:]
+    learn = []
+    if '--learn' in a: i = a.index('--learn'); learn = a[i + 1:]; del a[i:]
     if len(a) != 3 or not (objs and psd and sets): sys.exit(__doc__)
     elf, src, dst = a; lay = Layout(elf, objs); ng = len(lay.game); of = {k: j for j, g in enumerate(lay.obj) for k in g}
     calls, held, words = program(elf, lay); T = types(psd, sets); nst = {x for _, v in T.values() for x in v}; at = dict(words)
@@ -76,13 +81,33 @@ def main(a):
     home = lambda o: min(((rank[n], tier[n]) for n in lay.rankby[o] if n in rank), default=(1 << 30, None))[1]
     size = lambda o: lay.size[o] + 3 & ~3; names = {k: lay.names[a_] for k, (a_, _) in enumerate(lay.game)}
     by = lambda r: {k for k in range(ng) if any(r.search(n) for n in names[k])}
-    groups = [(0, by(PLAYER), nst)] + [(-len(v), {at[r + 4 * i] for i in range(3) if r + 4 * i in at}, v) for r, v in T.values() if v] + [(-1, by(OBJECT), nst)]
-    print('%d stages, %d object types in use, %d functions of player classes, %d of object classes' % (len(nst), len(groups) - 2, len(groups[0][1]), len(groups[-1][1])))
+    groups = [(0, by(MOVES), nst), (0, by(PLAYER), nst)] + [(-len(v), {at[r + 4 * i] for i in range(3) if r + 4 * i in at}, v) for r, v in T.values() if v] + [(-1, by(OBJECT), nst)]
+    print('%d stages, %d object types in use, %d functions of player classes, %d of object classes' % (len(nst), len(groups) - 3, len(groups[1][1]), len(groups[-1][1])))
+    S = {}
+    def ran(r):
+        """units a run names in play: every page-in of a serial, the set of a block log"""
+        e, _, p = r.rpartition(':'); e = e or elf
+        if e not in S: fs, nm = syms(e); S[e] = [x for x, _ in fs], [next((lay.unit[n] for n in nm[x] if n in lay.unit), None) for x, _ in fs]
+        ad, un = S[e]; f = lambda pc: un[bisect.bisect_right(ad, pc) - 1]
+        if p.endswith('.blk'):
+            b = np.fromfile(p, np.uint32); b = b[:len(b) & ~1].reshape(-1, 2); need = set()
+            for t0, p0, p1, _ in stages(p[:-4]): need |= {f(int(x)) for x in np.unique(b[(b[:, 1] >= p0) & (b[:, 1] < p1), 0]) if LO <= x < HI}
+            return need
+        play, need = 0, []
+        for l in open(p, errors='replace'):
+            l = re.sub(r'^\d+\t', '', l); play = 1 if l.startswith('cold: play start') else 0 if l.startswith('cold: play end') else play
+            m = re.match(r'cold: pi \d+ ([0-9a-f]{8}) disc', l)
+            if m and play: need.append(f(int(m[1], 16)))
+        return need
     best, where = {}, collections.defaultdict(set)
     for g, (n, roots, v) in enumerate(groups):
         for k, s in reach(roots, calls, held, words).items():
-            q = (g > 0, s, n); o = of[k]
+            q = (min(g, 2), s, n); o = of[k]
             if home(o) in ('rare', 'event', None): best[o] = min(q, best.get(o, q)); where[o] |= v
+    for r in learn:
+        for k in ran(r):
+            if k is not None and k < ng and home(of[k]) in ('rare', 'event', None): best[of[k]] = (-1, 0, 0); where[of[k]] |= nst
+    print('learned: %d objects, %.0f KiB; moves: %.0f KiB' % (sum(v[0] < 0 for v in best.values()), sum(size(o) for o, v in best.items() if v[0] < 0) / 1024, sum(size(o) for o, v in best.items() if v[0] == 0) / 1024))
     pick = sorted(best, key=lambda o: (best[o], min(lay.obj[o]))); room = most * PG; tierset = []
     for o in pick:
         if size(o) <= room: tierset.append(o); room -= size(o)
@@ -100,20 +125,9 @@ def main(a):
             w.write('#tier %s\n' % t + ''.join(n + '\n' for n in ns if n not in ev))
     cum = {}; z = 0
     for o in pick: z += size(o); cum[o] = z
-    S = {}; TOT = []
+    TOT = []
     for r in runs:
-        e, _, p = r.rpartition(':'); e = e or elf
-        if e not in S: fs, nm = syms(e); S[e] = [x for x, _ in fs], [next((lay.unit[n] for n in nm[x] if n in lay.unit), None) for x, _ in fs]
-        ad, un = S[e]; f = lambda pc: un[bisect.bisect_right(ad, pc) - 1]
-        if p.endswith('.blk'):
-            b = np.fromfile(p, np.uint32); b = b[:len(b) & ~1].reshape(-1, 2); cut = stages(p[:-4]); need = set()
-            for t0, p0, p1, _ in cut: need |= {f(int(x)) for x in np.unique(b[(b[:, 1] >= p0) & (b[:, 1] < p1), 0]) if LO <= x < HI}
-        else:
-            play, need = 0, []
-            for l in open(p, errors='replace'):
-                l = re.sub(r'^\d+\t', '', l); play = 1 if l.startswith('cold: play start') else 0 if l.startswith('cold: play end') else play
-                m = re.match(r'cold: pi \d+ ([0-9a-f]{8}) disc', l)
-                if m and play: need.append(f(int(m[1], 16)))
+        p = r.rpartition(':')[2]; need = ran(r)
         u = [of[k] for k in need if k is not None and k < ng]; u = [o for o in u if home(o) in ('rare', 'event', None)]; u = u if isinstance(need, list) else sorted(set(u))
         print('  %-44s of tier rare %3d, %s' % ('/'.join(p.split('/')[-2:])[-44:], len(u), ' '.join('%d:%d' % (q, sum(cum.get(o, 1 << 30) <= q * PG for o in u)) for q in (2, 4, 6, 8, 10, 12, 13, 16, 20, 40))))
         if not p.endswith('.blk'): TOT.append((len(u), [sum(cum.get(o, 1 << 30) <= q * PG for o in u) for q in (2, 4, 6, 8, 10, 12, 13, 16, 20, 40)]))
