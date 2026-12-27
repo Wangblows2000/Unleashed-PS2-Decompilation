@@ -45,6 +45,7 @@
  * the axes of the model, about the sphere's centre, one word the converter puts into the vertex list (assets/tools/sno/afs_plugin.py box_word). */
 #include <stdint.h>
 #include <stdio.h>
+#include "dc_hidden.h"
 #include "dc_xfpoint.h"
 #include "../pvr/dc_stats.h"
 
@@ -442,6 +443,7 @@ static __attribute__((noinline)) uint32_t mc_walk(uint32_t obj, uint32_t sub, ui
     float q = 0.0f, x, y, z;
     for (; (int32_t)k < (int32_t)n; k++, ms += 0x24u) {
         if (nst && (MC_W(nst + (MC_W(ms + 0x10) << 2)) & 1u)) continue;
+        if (dc_hid_set(MC_W(ms + 0x1C))) continue;                          /* behind the course from here (dc_hidden.c) */
         if (!(how & MC_CULL) || !mc_pos(MC_F(ms + 0xC))) return k;
         if (how & MC_PAL) m = mtx + (MC_W(ms + 0x14) << 6);
         mc_centre(ms, m, &x, &y, &z);
@@ -463,7 +465,7 @@ static __attribute__((noinline)) uint32_t mc_walk(uint32_t obj, uint32_t sub, ui
 /* the same; set k itself, mostly drawn, is looked at in place */
 static inline __attribute__((always_inline)) uint32_t mc_next(uint32_t obj, uint32_t sub, uint32_t mtx, uint32_t nst, uint32_t how, uint32_t k) {
     const uint32_t ms = MC_W(sub + 8) + k * 0x24u;
-    if ((how & MC_CULL) && (int32_t)k < (int32_t)MC_W(sub + 4) && !(nst && (MC_W(nst + (MC_W(ms + 0x10) << 2)) & 1u))) {
+    if ((how & MC_CULL) && (int32_t)k < (int32_t)MC_W(sub + 4) && !(nst && (MC_W(nst + (MC_W(ms + 0x10) << 2)) & 1u)) && !dc_hid_set(MC_W(ms + 0x1C))) {
         float x, y, z;
         mc_centre(ms, how & MC_PAL ? mtx + (MC_W(ms + 0x14) << 6) : mtx, &x, &y, &z);
         if (!mc_beyond(x, y, z)) { DC_STAT(if (mc_pos(MC_F(ms + 0xC))) dc_meshcull_st.tested++); return k; }

@@ -25,6 +25,7 @@ typedef uint32_t u32; typedef uint16_t u16; typedef uint8_t u8; typedef float f3
 #define OWNER 0x008A5000u
 #define CAM 0x008A6000u
 extern "C" {
+u32 dc_hid_cur[2]; int dc_hid_part(u32) { return 0; }   /* dc_hidden.c (test_hidden.sh): nothing hidden here */
 volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i, dc_rmemo[4096];
 static u8 h_stack[1 << 16] __attribute__((aligned(16))); u32 h_sp;
 u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_stack) abort(); return h_stack + sizeof h_stack - h_sp; }

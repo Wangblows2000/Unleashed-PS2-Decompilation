@@ -32,6 +32,8 @@
  *    own object, dc_meshcull_skin_test > 0. Compared: call logs, the globals pages (with the program key cache
  *    D_0089C954), v0. So a culled skinned mesh set is the iteration without its leaf, and nothing else differs. */
 #include <stdint.h>
+extern "C" { uint32_t dc_hid_cur[2]; }   /* dc_hidden.c: nothing hidden here */
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

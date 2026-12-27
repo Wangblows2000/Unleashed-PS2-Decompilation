@@ -1791,6 +1791,14 @@ once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run
   centre inside. The recorded spheres are as small as they can be (median 0.994 of the smallest possible, 4 stages), so tighter ones gain nothing.
   Found in RAM images of play (ad0f411641a379bda): Dragon Road 1-3 more sets of 99-137, 0x06 0-3 early and 6 of 117 late (1.7 % of the vertices; the vertices
   themselves: 11 sets). Half sizes along the diagonals too: at most 2 sets more, not taken. Random camera directions (offline; DR, EGB, EUC, SEA): 9-14 % of the kept sets. Worth about 0.1 ms a set (estimate). Not measured in a game run.
+- Hidden lists (hw-hid, 2026-12-27; src/platform/dc_hidden.c): course meshes that are behind other course from every place in the camera's cell of 5 units, in
+  every direction, worked out once a stage from the disc's data (assets/tools/sno/hidden.py -> assets/hidden/MD5.hid), put behind the clip boxes in
+  clip_cube.wcb by hidden_plugin.py, so the game loads and frees them with the stage.  `cd_draw` asks first of all (`dc_hid_part`: a part hidden whole is
+  treated like one outside the view), `mc_walk` / `mc_next` test one bit a set before any arithmetic.  A list counts only while every part it uses as a
+  hider is on (clip boxes, scripts, the pager); no record, another stage's names, a place off the route: nothing is hidden.  Animated parts, parts on a
+  path and the sky are neither hiders nor hidden.  The record's eyes: corners, middles and random places of its cells, then 1,000 to 3,000 others; what
+  they still see is taken out or the record is left out.  At exact places of play 24-54 of 44-83 meshes in view are hidden (3.8-10.4 ms, estimated from the
+  vertices), over a whole cell about half of that.  Test: tests/asm_c/test_hidden.sh (th-hidden), 10 controls.  Not measured on the console.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
   frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,
