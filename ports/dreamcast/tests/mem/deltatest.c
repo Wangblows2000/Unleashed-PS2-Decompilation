@@ -1228,7 +1228,7 @@ play:;
             for (uint32_t w = 0; w < 16384; w++) wrw(VA11 + 4 * w, src[w]);
             for (uint32_t w = 0; w < 16384; w++) wrw(VA11 + PGB + 4 * w, soft[w] ^ 1u);
             dc_vm_note_file(VA11, PGB, 7, 0, 0);
-            c_keep = c != 0; c_slots = 0;
+            c_keep = c != 0; c_slots = 0; memset(fhot, 0, sizeof fhot);   /* (case 0 reads the entry again: hot, none of its pages is dropped) */
             if (c == 2) { void *vp = DC_PVRMEM_TOP(DC_VM_FRAME); if (!vp || !rt_add(vp)) bad |= 8; }
             const uint32_t fk0 = fs.keep, rh0 = rts.held; const unsigned nr0 = nrt;
             o = irq_disable();
