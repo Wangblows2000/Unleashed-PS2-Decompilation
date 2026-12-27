@@ -96,6 +96,7 @@ Delete this file when the batch is through.
 | 21de40187 | skinned meshes with every vertex once, rigid meshes with one entry a mesh, depth test on the whole mesh first (hw-bake14 with hw-skin4, hw-mesh22; read by a666) | with the next row | NOT in c21b; NEEDS the sno-nm1-v14 bake; link, game (0x2E and DR against c21bs = its gate), console |
 | 3bef393e3 | skinned parts: up to 304 entries a slice, second layer straight from the vertices, MOVCA.L buffers (hw-skin2; read by a666) | 5-6 in 0x2E, a few tenths elsewhere (estimate) | NOT in c21b; NEEDS v14; last two commits host-tested only; link, game, console |
 | a26ee3076 | pager: a dropped page's slot rank (072c9fe85, read by a28a), a kept page hashed once with prefetch (ff99b1446, read by a666) (hw-coll) | late-stage paging, not measured | NOT in c21b; a28a's generation fix follows; host tests only; link, game, console |
+| 8c056cba3 | pager: a dropped page's slot always gets its new generation and rank; l2policy_host / l2file_host repaired (hw-late2; read by a666) | with hw-coll 072c9fe85 | NOT in c21b; host tests only; link, game, console |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
