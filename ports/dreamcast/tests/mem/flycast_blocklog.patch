@@ -53,3 +53,11 @@
  	if (codeBuffer.getFreeSpace() < 32_KB || pc == 0x8c0000e0 || pc == 0xac010000 || pc == 0xac008300)
  		Sh4Recompiler::Instance->ResetCache();
  
+@@ -182,6 +221,7 @@
+ 	bool block_check = !rbi->read_only;
+ 	sh4Dynarec->compile(rbi, block_check, do_opts);
+ 	verify(rbi->code != nullptr);
++	std::vector<shil_opcode>().swap(rbi->oplist);   /* only the block dumps read it: 4 KB a block, 1 GB with ten emptyings a second */
+ 
+ 	bm_AddBlock(rbi);
+ 
