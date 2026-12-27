@@ -1127,6 +1127,8 @@ goes back to an older commit keeps the newer objects (the source comes back with
   (u_depth 16 cycles a vertex, 6 of them misses); UNPACK V4-32 with MOVCA.L (40 cycles of misses a line); `skin_run`'s
   other batches in one row as well (host test only). Together perhaps 5 to 6 ms an update in the boss stage 0x2E (43,650 skinned entries a
   picture, nearly all two-layer), a few tenths elsewhere.
+- 2026-12-27, a skinned part wholly beyond one edge of the drawn area (`u_off`, asked when its positions are done, depths inside the depth fit's range) gets no lights and no entries. Gain unknown until the
+  stats line's "parts outside" has been read in a game; what a part inside pays is one vertex's test, as a rule.
 - The bench's memmove (10 cycles an entry) is the TA stub's, not the game's; nm_skin and dc_vu1n_sd_skin hardly run in a game (0 to 15 batches of a million).
 - Inline asm without `volatile` whose outputs nobody reads is deleted by GCC, a "memory" clobber does not help: bones() lost its 32 stores that way (fixed d5dd7eb9a). All 164 extended asm of src/ looked
   through: the only case.
