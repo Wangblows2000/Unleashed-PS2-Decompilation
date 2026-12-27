@@ -1020,7 +1020,7 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     } else K--;
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * 0x1p-15f, n = len3(w0, w1, w2) * 1.001f;
-    if (!(S.qlo <= S.qhi)) return 0;                              /* (no range yet) */
+    if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
     const float lo = S.lo, h0 = 0.999f / S.qlo, l0 = 1.001f / S.qhi, gb = K->gb * s;
     float bm = 3.0e38f, fm = 0.0f;                                /* the nearest and the farthest w drawn */
     const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const te = t + h->nb;
@@ -1029,9 +1029,9 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
         const float r = (float)t->r, c = ((w0 * (float)t->q[0] + w1 * (float)t->q[1]) + w2 * (float)t->q[2]) + wc, d = r * n + e, b = c - d, f = c + d;
         const uint32_t z = (uint8_t)t->z;
         if (z < am) am = z;
-        if (!(f < S.hi)) return 0;
+        if (!(f < S.hi)) { TP_NO(1); return 0; }
         if (!(b > lo)) {
-            if (nc) return 0;
+            if (nc) { TP_NO(2); return 0; }
             if (f < lo) continue;                                 /* behind: not drawn */
             bm = lo;                                              /* (the nearest there is) */
             need += NEAR_MAX + TA_CHUNK;
@@ -1043,7 +1043,7 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     } while (++t < te);
     float zl[2];
     const uint32_t wide = (uint32_t)(!(fm < h0)) | (uint32_t)(!(bm > l0));
-    if (wide && !zends(zl, bm, fm)) return 0;
+    if (wide && !zends(zl, bm, fm)) { TP_NO(3); return 0; }
     dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
     if (!q) return 0;
     q->h = h; q->K = K; tkn += mk;
@@ -1057,7 +1057,7 @@ uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h
     if (((pc != (nc ? 47u : 24u)) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0)) return 0;       /* (dc_strip_run runs the queue) */
     if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
     int32_t fr = gs_pvr_vu_run(0x1C, &S, ROOM);
-    if (!fr || (STALE(v, fam) && !rows(v, fam)) || S.orth) return 0;         /* (strip_run asks again: the state is clean, nothing is open) */
+    if (!fr || (STALE(v, fam) && !rows(v, fam)) || S.orth) { TP_NO(7); return 0; }   /* (strip_run asks again: the state is clean, nothing is open) */
     uint32_t c = h->nb;
     if (!keep(h, nc)) {
         if (dc_tp_n) {                                            /* the kept ones first, then its state again: clean, but the strip is theirs, and so are the rows */
@@ -1538,5 +1538,12 @@ void dc_strip_report(void) {
            (unsigned long)s->r_near, (unsigned long)s->r_far, (unsigned long)s->half, (unsigned long)s->undrawn);
     printf("lit strips: runs %lu, batches %lu, vertices %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts);
     printf("skinned: runs %lu, batches %lu, vertices %lu, near plane / window %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts, (unsigned long)dc_skin_stats.sksome);
+#ifndef DC_NOSTATS
+    printf("two passes: queues of 1 to %u:", DC_TP_MAX); for (uint32_t i = 1; i <= DC_TP_MAX; i++) printf(" %lu", (unsigned long)dc_tp_stats.len[i]);
+    static const char *const why[8] = { "no depth range", "far limit", "near plane", "depth line", "room / alpha / reads", "first of its list", "depth fit", "state / rows / orthographic" };
+    printf("; not kept:"); for (int i = 0; i < 8; i++) printf(" %s %lu%s", why[i], (unsigned long)dc_tp_stats.no[i], i < 7 ? "," : "\n");
+    printf("two passes: run by (address runs meshes):"); for (int i = 0; i < 16 && dc_tp_stats.by[i].n; i++) printf(" %lx %lu %lu", (unsigned long)dc_tp_stats.by[i].pc, (unsigned long)dc_tp_stats.by[i].n, (unsigned long)dc_tp_stats.by[i].m);
+    printf("\n");
+#endif
     if (dc_quad_report) dc_quad_report();
 }
