@@ -1450,3 +1450,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Checked on the host: for all 4,783 entries of the c20 disc the listed size equals the header's (the real first sectors behind a rebuilt table). tests/gdrom/adxf_async_host.sh runs the Dreamcast half on threads:
   stored entries, unlisted sizes, an archive without the list, pieces, Close and Stop at any point, a first read that fails (game and music), eight files at once; six controls.
 - The time until the data is there does not change: only the game's thread goes on meanwhile. .text +946 B.
+
+## hw-restart (2026-12-27): what a restart after a death runs stands together. NOT linked, NOT run, ms NOT measured
+- Three restarts in late 0x18 (c22 twice, c23) read 25 code pages from the disc, each with a seek, 0.9-2.9 s a restart. 17 of them lay past the tier warm, all at functions that no log had seen in a restart.
+- 17 functions, 3.5 KB, now stand at the head of warm (cold_order.txt): 15 came from the tier event, 2 from rare. From c22 / c23 serials (each with its own ELF) and the block logs of two restarts, which cover about a
+  quarter of the time: the list is not complete. The other 8 page reads were pages of next and warm that had lost their slot; this does not change them.
