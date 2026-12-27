@@ -524,6 +524,7 @@ static __attribute__((noinline)) void mc_reset_b(uint32_t st, uint32_t fl) {
 
 typedef uint32_t (*mc_fn)(MC_ARGS);
 #include "dc_mat4.h"
+#include "dc_gspacket.h"
 uint32_t func_00516560(uint32_t ms, uint32_t m, float r);
 uint32_t func_0052C270(uint32_t ms, uint32_t m);
 uint32_t func_0052C090(void);
@@ -546,7 +547,18 @@ void *mips_resolve_w(uint32_t, uint32_t, uint32_t, uint32_t);
 #define MC_CALL2(f, a, b) ((mc_fn)(f))(a, b, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)
 #define MC_CALL1(f, a) (f)(a, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)
 
-/* A set like the last drawn one but for its texture and vertices (dc_nnmat.c): neither the reset nor the material and its constants are made again, every word of
+/* the light matrix and the matrix of a set, sent where they are not there yet; m: its matrix */
+static __attribute__((noinline)) void mc_consts(uint32_t m, uint32_t how) {
+    MC_AUTO uint32_t buf[16] __attribute__((aligned(16)));
+    if (how & MC_PAL ? !MC_W(0x0089C914u) && (mc_pal.light != m || MC_W(D_LIGHT)) : MC_W(D_LIGHT) != 0) {
+        mc_pal.light = m;
+        uint32_t l = how & MC_FLAGS ? 0x0089EDD0u : 0x0089ED90u;
+        if (how & MC_PAL) { l = MC_BUF(buf); dc_mat4_x(l, 0x00768BF0u, m); }
+        if (how & MC_FLAGS) func_0052BAA0(l); else func_00523300(l);
+    }
+    if ((how & MC_PAL) && mc_pal.mvp != m) { dc_gp_mvp(D_PROJ, m); mc_pal.mvp = m; }
+}
+/* A set like the last drawn one but for its texture, its vertices and perhaps its matrix (dc_nnmat.c): neither the reset nor the material and its constants are made again, every word of
  * the draw state they write is as they would leave it.  m: the last drawn set's material block, 0: it was not drawn the ordinary way (an environment
  * map, two layers, a mode, a callback, a test of the draw's own, a primitive list, drawn again, the same material as before); fl: its vertex list's flags for the program */
 extern uint32_t dc_nm_alike(uint32_t, uint32_t) __attribute__((weak));   /* (not in the host test) */
@@ -554,7 +566,7 @@ extern uint32_t dc_nm_texture(uint32_t, uint32_t) __attribute__((weak));
 extern uint32_t dc_gp_kick_next(uint32_t, uint32_t) __attribute__((weak));
 static struct { uint32_t m, fl, st, mx; } mc_run;
 #define MC_VF 0xBu   /* gp_kick's bits */
-static __attribute__((noinline)) uint32_t mc_again(uint32_t obj, uint32_t ms, uint32_t how) {
+static __attribute__((noinline)) uint32_t mc_again(uint32_t obj, uint32_t ms, uint32_t mtx, uint32_t how) {
     const uint32_t mi = MC_W(ms + 0x18), vi = MC_W(ms + 0x1C), e = MC_W(obj + 0x14) + (mi << 3), ve = MC_W(obj + 0x1C) + (vi << 3);
     if (((MC_W(e) & 0xC00u) ^ 0x400u) | (MC_W(ve) & 0x00FF0000u)) return 0;
     const uint32_t q = MC_W(e + 4);
@@ -564,14 +576,16 @@ static __attribute__((noinline)) uint32_t mc_again(uint32_t obj, uint32_t ms, ui
     MC_D;
     D_(0x74) = D_(0x70); D_(0x7C) = D_(0x78);
     D_(0x70) = mi; D_(0x8C) = e; D_(0x78) = vi; D_(0x90) = ve;
-    uint32_t only = 1;
-    if (q != mc_run.m) { mc_run.m = q; only = dc_nm_texture(q, how & MC_FLAGS); }
+    uint32_t only = GP_CALL_NEXT;
+    if (q != mc_run.m) { mc_run.m = q; if (!dc_nm_texture(q, how & MC_FLAGS)) only = 0; }
+    if ((how & MC_PAL) && MC_W(ms + 0x14) != mc_run.mx) {             /* another node: its matrix too */
+        mc_run.mx = MC_W(ms + 0x14); mc_consts(mtx + (mc_run.mx << 6), how); only <<= 1;
+    }
     dc_gp_kick_next(ve, only);
     return 1;
 }
 /* the rest of an iteration behind the reset; returns the v0 the translation leaves */
 static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uint32_t mtx, uint32_t how) {
-    MC_AUTO uint32_t buf[16] __attribute__((aligned(16)));
     MC_D;
     const uint32_t m = how & MC_PAL ? mtx + (MC_W(ms + 0x14) << 6) : mtx;
     if ((how & MC_FLAGS) && D_(0x104) && !D_(0x100)) {   /* the draw's own mesh-set test (flag 0x10) */
@@ -602,18 +616,7 @@ static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uin
     const mc_fn mat = how & MC_FLAGS ? (MC_W(D_MATCB) ? func_00522D90 : func_0052AF30) : (MC_W(D_MATCB) ? func_00522D50 : func_005246B0);
     if (!MC_CALL1(mat, 0x0089C870u)) return 0;
     D_(0x134) = D_(0x134) | D_(0x138);
-    if (how & MC_PAL ? !D_(0x114) && (mc_pal.light != m || MC_W(D_LIGHT)) : MC_W(D_LIGHT) != 0) {
-        mc_pal.light = m;
-        uint32_t l = how & MC_FLAGS ? 0x0089EDD0u : 0x0089ED90u;
-        if (how & MC_PAL) { l = MC_BUF(buf); dc_mat4_x(l, 0x00768BF0u, m); }
-        if (how & MC_FLAGS) func_0052BAA0(l); else func_00523300(l);
-    }
-    if (how & MC_PAL) {
-        if (mc_pal.mvp != m) {
-            dc_gp_mvp(D_PROJ, m);
-            mc_pal.mvp = m;
-        }
-    }
+    mc_consts(m, how);
     switch (D_(0x138) & 0x1Fu) {
     case 2: func_0051E640(m, 3); break;
     case 8: func_0051E640(m, 2); break;
@@ -657,7 +660,7 @@ static __attribute__((noinline)) uint32_t mc_loop(uint32_t obj, uint32_t sub, ui
         __builtin_prefetch((const void *)(uintptr_t)(MC_W(obj + 0x14) + (MC_W(ms + 0x18) << 3)));   /* mc_draw's material and vertex entries */
         __builtin_prefetch((const void *)(uintptr_t)(MC_W(obj + 0x1C) + (MC_W(ms + 0x1C) << 3)));
         MC_W(D_MSIDX) = k; MC_W(D_NODE) = nd;
-        if (mc_run.m && mc_run.st == st && !known && (!(how & MC_PAL) || MC_W(ms + 0x14) == mc_run.mx) && mc_again(obj, ms, how)) {
+        if (mc_run.m && mc_run.st == st && !known && mc_again(obj, ms, mtx, how)) {
             v = 0; k++;
             MC_W(D_MSIDX) = k;
             if (k >= n) { mc_run.m = 0; return v; }

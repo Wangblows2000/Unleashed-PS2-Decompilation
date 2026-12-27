@@ -63,7 +63,7 @@ static u32 sum(u32 h, u32 v) { return (h ^ v) * 0x01000193u ^ h >> 13; }
 static void mat(u32 a) { for (int k = 0; k < 16; k++) F(a + 4 * k) = ((int)(rnd() % 2001) - 1000) * 1e-3f; }
 extern u32 texrun_n;
 /* what the chain leaves in the GS registers and in VU1's memory, summed at each mesh; the uploads in their order */
-static u64 gsr[128]; static u32 vu[1024 * 4], prog, chain_h, chain_n; static int chain_show; static u32 marks, badmarks;
+static u64 gsr[128]; static u32 vu[1024 * 4], prog, chain_h, chain_n; static int chain_show; static u32 marks, badmarks, marks4;
 static void gs(u32 r, u32 lo, u32 hi) { if (r != 0x3F) gsr[r & 127] = (u64)hi << 32 | lo; }
 static void chain(u32 t) {
     const u32 a = W(t), q = a & 0xFFFF, ad = W(t + 4), x = W(t + 12);
@@ -74,7 +74,8 @@ static void chain(u32 t) {
     if (x >> 24 == 0x0B) {
         if (!(x & 1)) {
             static u64 g0[128]; static u32 v0[1024 * 4], p0;                                     /* a mesh marked as the one before but for its texture */
-            if (x & 2) {
+            if (x & 6) {
+                if (x & 4) { memcpy(v0 + 4 * 0x1FC, vu + 4 * 0x1FC, 64); memcpy(v0 + 4 * 0x3F8, vu + 4 * 0x3F8, 64); marks4++; }
                 int bad = !chain_n || p0 != prog || memcmp(v0, vu, sizeof vu);
                 for (u32 k = 0; k < 128; k++) if (gsr[k] != g0[k] && k != 0x06 && k != 0x08 && k != 0x14 && k != 0x34 && k != 0x36 && k != 0x3B) bad = 1;
                 marks++; badmarks += bad;
@@ -133,7 +134,8 @@ static int run(int c, char **v) {
         static u32 nd, mx;
         for (u32 i = 0; i < n; i++) {
             const u32 s = SETS + 0x24 * i;
-            if (!i || !(rnd() % 5)) { nd = rnd() % 6; mx = rnd() & 3; }
+            if (!i || !(rnd() % 5)) nd = rnd() % 6;
+            if (!i || !(rnd() % 4)) mx = rnd() & 3;
             F(s) = F(s + 4) = F(s + 8) = 0.1f * i; F(s + 0xC) = 1.0f; W(s + 0x10) = nd; W(s + 0x14) = mx; W(s + 0x18) = rnd() % 6 ? i : rnd() % nm; W(s + 0x1C) = rnd() % 64; W(s + 0x20) = i;
         }
         for (u32 i = 0; i < 6; i++) W(NST + 4 * i) = rnd() % 3 ? 0 : (rnd() & 0x423);
@@ -151,7 +153,7 @@ static int run(int c, char **v) {
         for (u32 a = 0x0089C840u; a < 0x0089C9C0u; a += 4) { if (seed == (u32)show) printf("S %x %x\n", a, W(a)); g = sum(g, W(a)); }
         printf("%u %u %08x %08x %08x\n", seed, tags, h, g, sum(sum(1, W(0x00873D24u)), W(0x00873C90u)));
     }
-    fprintf(stderr, "test_texrun: %u cases, %u sets the short way, %u marked, %u of them wrongly\n", N, texrun_n, marks, badmarks);
+    fprintf(stderr, "test_texrun: %u cases, %u sets the short way, %u marked (%u: with another matrix), %u of them wrongly\n", N, texrun_n, marks, marks4, badmarks);
     printf("%u\n", badmarks);
     return 0;
 }

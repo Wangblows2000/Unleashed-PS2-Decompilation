@@ -676,7 +676,7 @@ static __attribute__((noinline)) uint32_t gp_kick(uint32_t a, uint32_t next) {
     return __wrap_func_00537220(GP_W(s + 8), GP_W(s + 4), 1);
 }
 uint32_t __wrap_func_00523060(uint32_t a) { return gp_kick(a, 0); }
-uint32_t dc_gp_kick_next(uint32_t a, uint32_t only) { return gp_kick(a, only ? GP_CALL_NEXT : 0); }   /* 0x523060 / 0x52CF60 in the ordinary mode, for a mesh with the constants of the one before (dc_meshcull.c mc_again) */
+uint32_t dc_gp_kick_next(uint32_t a, uint32_t mark) { return gp_kick(a, mark); }   /* 0x523060 / 0x52CF60 in the ordinary mode, for a mesh with the constants of the one before (dc_meshcull.c mc_again) */
 extern uint32_t __real_func_0052CF60(uint32_t);
 uint32_t __wrap_func_0052CF60(uint32_t a) {   /* the draw modes 0x89C924 & 0xFC (shadow, silhouette and others): the original */
     return __builtin_expect(GP_W(0x0089C924u) & 0xFC, 0) ? __real_func_0052CF60(a) : gp_kick(a, 0);
