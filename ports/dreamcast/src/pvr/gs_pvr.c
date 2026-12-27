@@ -227,9 +227,9 @@ static struct {
     uint32_t dirty_, tgr_lo_, tgr_hi_, serial_ctr_, pd_n_, frame_no_; const struct kst *kl;
     int tv_ci_, nus_, view_t4baked_; uint32_t us_gen_, park_tick_;
     /* a strip run's begin and end (gs_pvr_vu_run .. gs_pvr_tp_flush), two lines */
-    int cur_seg_ __attribute__((aligned(32))); float rs_z_; uint32_t strm_done_, rs_n_, vu_fser_, lserial_[TA_NLISTS];
-    uint32_t *strip_last_; int strip_open_, vn_, vq_list_; uint32_t vq_end_, frame_prims_;
-} gs_pvr_hot __attribute__((aligned(32))) = { .tgr_chg_ = 1, .dtm_chg_ = 1, .dirty_ = 1u /* D_ALL */, .tgr_lo_ = 0xFFFFFFFFu, .serial_ctr_ = 1, .frame_no_ = 1, .tv_ci_ = -1, .cur_seg_ = -1, .rs_z_ = 1.0f };
+    int cur_sgt_ __attribute__((aligned(32))); float rs_z_; uint32_t strm_done_, rs_n_, vu_fser_, lserial_[TA_NLISTS];
+    uint32_t *strip_last_; int strip_open_, vn_, vq_list_; uint32_t vq_end_, frame_prims_; int cur_seg_, cur_scn_;
+} gs_pvr_hot __attribute__((aligned(32))) = { .tgr_chg_ = 1, .dtm_chg_ = 1, .dirty_ = 1u /* D_ALL */, .tgr_lo_ = 0xFFFFFFFFu, .serial_ctr_ = 1, .frame_no_ = 1, .tv_ci_ = -1, .cur_sgt_ = -1, .cur_scn_ = -1, .cur_seg_ = -1, .rs_z_ = 1.0f };
 #define tgr_chg gs_pvr_hot.tgr_chg_
 #define dtm_any gs_pvr_hot.dtm_any_
 #define dtm_chg gs_pvr_hot.dtm_chg_
@@ -245,6 +245,8 @@ static struct {
 #define us_gen gs_pvr_hot.us_gen_
 #define park_tick gs_pvr_hot.park_tick_
 #define cur_seg gs_pvr_hot.cur_seg_
+#define cur_scn gs_pvr_hot.cur_scn_              /* seg_scn[cur_seg]; -1 no segment open */
+#define cur_sgt gs_pvr_hot.cur_sgt_              /* that scene's target, whose open one it is (a sealed one's segment is closed: scene_seal); -1 */
 #define rs_z gs_pvr_hot.rs_z_
 #define strm_done gs_pvr_hot.strm_done_
 #define rs_n gs_pvr_hot.rs_n_
@@ -2114,7 +2116,7 @@ static void seg_close(void) {
     if (cur_seg < 0) return;
     if (__builtin_expect(dc_tp_n != 0, 0)) { gs_pvr_tp_flush(); strip_end(); vq_sync(); }   /* they belong to this segment */
     for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].e[l] = ta_cnt[l]; segs[cur_seg].le[l] = ta_less[l]; }
-    cur_seg = -1;
+    cur_seg = cur_scn = cur_sgt = -1;
 }
 /* width of the target's GS extent in PVR pixels (a screen-class target narrower than the display, e.g. FBW 8 = 512
  * pixels under a 640-pixel DISPLAY, renders 1:1 into the left part of its capture) */
@@ -2140,7 +2142,7 @@ static void strm_close(void);
 /* retry: no buffer for its capture (scn_dst): the scene stays open and 0 is returned, instead of a lost scene */
 static int scene_seal(int si, int to_fb, int retry) {
     scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
-    if (cur_seg >= 0 && seg_scn[cur_seg] == si) seg_close();
+    if (cur_scn == si) seg_close();
     s->order = ++seal_ctr;
     T->open = -1;
     if (si == strm) to_fb = 0;   /* rendering into its capture already (dc_gs_pvr_flip presents it) */
@@ -2214,13 +2216,13 @@ static int zcarry;   /* a mid-frame flush in this frame: a scene that goes on ta
  * whole target (no copy of the previous content needed). Returns 0 when nothing can be recorded. */
 static int seg_ensure(int ti, int clear) {
     tgt_t *T = &tg[ti];
-    if (cur_seg >= 0 && T->open >= 0 && seg_scn[cur_seg] == T->open) return 1;
+    if (cur_sgt == ti) return 1;
     if (nseg && T->open >= 0 && seg_scn[nseg - 1] == T->open) {   /* the last segment is this scene's and nothing came behind it (a list was spilled): it goes on. A new one each
                                                                    * time filled the table in boss stages: a cut in every frame for a while, each with the depth lost and a copy */
         const ta_seg_t *const g = &segs[nseg - 1];
         uint32_t x = 0;
         for (int l = 0; l < TA_NLISTS; l++) x |= (g->e[l] ^ ta_cnt[l]) | (g->le[l] ^ ta_less[l]);
-        if (!x) { cur_seg = nseg - 1; memset(lserial, 0, sizeof lserial); T->lastdraw = ++draw_ctr; return 1; }
+        if (!x) { cur_seg = nseg - 1; cur_scn = T->open; cur_sgt = ti; memset(lserial, 0, sizeof lserial); T->lastdraw = ++draw_ctr; return 1; }
     }
     if ((T->open < 0 && nscn >= SCN_MAX) || nseg >= SEG_MAX) batch_flush(0);   /* tables full: submit, go on */
     if (T->open < 0 && nscn && !ta_avail(TA_OP, 10)) {   /* no room for emit_none and a background: a new scene that no draw asked for
@@ -2251,7 +2253,7 @@ static int seg_ensure(int ti, int clear) {
         CM(cm_cut(b0, b1));
     }
     cur_seg = nseg++;
-    seg_scn[cur_seg] = si;
+    seg_scn[cur_seg] = (uint8_t)si; cur_scn = si; cur_sgt = ti;
     for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].s[l] = segs[cur_seg].e[l] = ta_cnt[l]; segs[cur_seg].ls[l] = segs[cur_seg].le[l] = ta_less[l]; lserial[l] = 0; }
     T->lastdraw = ++draw_ctr;
     if (created) {
@@ -2940,14 +2942,13 @@ static __attribute__((noinline)) int list_front(int clear) {
 /* the state's header, first in its list since the state was built (or since a new segment) */
 static __attribute__((noinline)) int list_ready(int clear) {   /* scene segment, room for a small primitive, header of the current state */
     int l = cur.list;
-    const int k = tg[cur.tgt].open;                    /* -1: no scene, no segment has that */
-    if (__builtin_expect((cur_seg < 0) | (strm_done >> l & 1), 0) || __builtin_expect(seg_scn[cur_seg] != k, 0) || __builtin_expect(ta_we[l] - ta_wp[l] < 8 * LIST_ROOM, 0)) {   /* else all is there, in the current chunk */
+    if (__builtin_expect((cur_sgt != cur.tgt) | (strm_done >> l & 1), 0) || __builtin_expect(ta_we[l] - ta_wp[l] < 8 * LIST_ROOM, 0)) {   /* else all is there, in the current chunk */
         if (!list_front(clear)) return 0;
         l = cur.list;
     }
     DC_STAT(ta_guard_type(l, cur.hdr.cmd));
     if (__builtin_expect(strm_done | rs_n, 0)) strm_order();
-    scn_t *s = &scn[seg_scn[cur_seg]]; HIDE(s);
+    scn_t *s = &scn[cur_scn]; HIDE(s);
     if (l != TA_OP) { if (l == TA_TR) s->tr_seen = 1; else s->pt_seen = 1; }
     if (__builtin_expect(lserial[l] != cur.serial, 1)) {
         lserial[l] = cur.serial;
@@ -3242,7 +3243,7 @@ static int fast_ready(const uint64_t *p, uint32_t avail) {
     const int type = gs.prim & 7, l = cur.list;
     /* header of the current state already in the current segment of list l (list_ready() ran for it: the scene's
      * TR/PT flags are set) */
-    const int hdr = cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial;
+    const int hdr = cur_sgt == cur.tgt && lserial[l] == cur.serial;
     if (type == 4) {
         if (vn == 3 && strip_open && strip_last) return hdr;
         if (vn != 0 || strip_open || avail < 3) return 0;
@@ -3658,7 +3659,7 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
  * not, by a kernel or by dc_strip.c, get equal depths.  (No depth fit yet: an untextured vertex keeps the Z rule, fk_z's, as orthographic ones need it) */
 #define VU_STQ (fk.mode || !cur.textured)
 /* the word for the state as it is now (after begin's / next's own list_ready, which may have flushed the batch); none behind a depth step: vu_commit */
-#define VB_GATE_NOW(l) (dirty || gif_left || !cur.ok || rs_z != 1.0f ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u) \
+#define VB_GATE_NOW(l) (dirty || gif_left || !cur.ok || rs_z != 1.0f ? 0u : 1u | (cur_sgt == cur.tgt && lserial[l] == cur.serial ? 2u : 0u) \
                                                            | (!vb.fan && VU_STQ ? 4u : 0u))
 static inline __attribute__((always_inline)) void fk_copy(dc_vu1_ta_t *const k) {
 #if defined(__sh__)
@@ -3718,7 +3719,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (tg[cur.tgt].open < 0 && ta_free_chunks() * TA_CHUNK < room + TA_CHUNK) { VSC(r_room); return 0; }
     if (fan) VSC(b_fan); else VSC(b_strip);
     int l = cur.list;
-    const int hdr = cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial;
+    const int hdr = cur_sgt == cur.tgt && lserial[l] == cur.serial;
     /* list_ready where the parser calls it: fast_ready at the first vertex (clean state, no header), else the first
      * drawn vertex's strip_begin (state built at the packet); never fails here (room checked, seg_ensure succeeds) */
     if (ds || fan ? k->ndraw != 0 : !hdr) { list_ready(0); l = cur.list; }   /* fan: the first emit_tri (no fast path) */
@@ -3753,7 +3754,7 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
 #endif
     if (ta_free_chunks() * TA_CHUNK < 2 * (tag[0] & 0x7FFF) + 16 + (tg[cur.tgt].open < 0 ? TA_CHUNK : 0)) return 0;   /* as begin: a new scene's background copy */
     VSC(b_strip);
-    if (st == 2 || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) { list_ready(0); l = cur.list; }
+    if (st == 2 || !(cur_sgt == cur.tgt && lserial[l] == cur.serial)) { list_ready(0); l = cur.list; }
     if (!ta_room(l)) ta_grow(l);
     k->d = ta_wp[l]; k->dend = ta_we[l];
     vu_consts(k);
@@ -3778,10 +3779,10 @@ __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *c
     if (dirty) build_state();                       /* (gs_prim has ended the strip) */
     if (__builtin_expect(kept != dc_tp_n, 0)) prim_reset();   /* the build ran the kept meshes, behind gs_prim */
     const tgt_t *const T = &tg[cur.tgt];
-    const int seg = cur_seg, fr = (int)(ta_lim - ta_used + ta_nfree) * (int)TA_CHUNK;
+    const int fr = (int)(ta_lim - ta_used + ta_nfree) * (int)TA_CHUNK;
     if (__builtin_expect(strm_done, 0) && run_ended(T)) return 0;
     const int g = (ta_room(cur.list) < 7) | (strm_done != 0) ? (int)TA_CHUNK : 0;   /* what run_open may take: 5 entries of a clip, the header, one of the first strip, all in the list's chunk or all in the next (a list has ended: perhaps another list's) */
-    if ((cur.ok == 0) | (seg < 0) | ((fk.mode | !cur.textured) == 0) | (fr - g < need + 16) | (seg_scn[seg] != T->open)) return 0;
+    if ((cur.ok == 0) | ((fk.mode | !cur.textured) == 0) | (fr - g < need + 16) | (cur_sgt != cur.tgt)) return 0;
     if (fk.geo & 2) {
         const float x = fk.ofx * (1.0f / 16.0f), y = fk.ofy * (1.0f / 16.0f);
         float *const w = s->nw;
@@ -3822,7 +3823,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     const uint32_t *h = q ? q->hdr : (const uint32_t *)&cur.hdr;
     uint32_t c0 = h[0];
     const uint32_t cu = r->cull << PVR_TA_PM1_CULLING_SHIFT;       /* (culling: a batch and a header of its own) */
-    scn_t *const sn = &scn[seg_scn[cur_seg]];
+    scn_t *const sn = &scn[cur_scn];
     uint32_t tab = 0, ser = cur.serial;
     if ((c0 & (PVR_TA_CMD_TXRENABLE | 4)) == (PVR_TA_CMD_TXRENABLE | 4) && !r->orth) {
         tab = (*(const u32a *)&r->fa ^ *(const u32a *)&sn->fl[0]) | (*(const u32a *)&r->fb ^ *(const u32a *)&sn->fl[1]) ? fog_other(sn, r->fa, r->fb) : 1;
@@ -3912,7 +3913,7 @@ static inline void tp_set(const uint32_t list, const uint32_t serial, const uint
  * extreme is zc's own or lies on a kept mesh's line below its value at zc.qlo, the near one zc's or above a line's at zc.qhi, so every pair of them rises if these do */
 static float tp_za, tp_zb;                           /* over the kept ones: the largest at qlo, the smallest at qhi */
 __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a, const float *const zl) {
-    const scn_t *const sn = &scn[seg_scn[cur_seg]];
+    const scn_t *const sn = &scn[cur_scn];
     const uint32_t n = dc_tp_n, ls = n ? tp_lists : 0, lb = 1u << cur.list, fr = ta_free_chunks();
     const uint32_t all = need + (n ? tp_need : 0) + (ls & lb ? 0 : TA_CHUNK);   /* (each list ends in a chunk of its own) */
     if ((n == DC_TP_MAX) | ((strm_done | rs_n) != 0) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(cur.reads ? 9 : a < cur.avmin ? 8 : 4); return NULL; }
@@ -4158,7 +4159,7 @@ static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta
     else {   /* strip: the tag's PRIM write (prim_reset: strip_end closes the previous packet's open strip), then the
               * first vertex as begin with a clean state (fast_ready: list_ready unless the header is in; packed_fast) */
         if (k->pre == 3 && k->last) k->last[0] = PVR_CMD_VERTEX_EOL;
-        if (!(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) { list_ready(0); l = cur.list; }
+        if (!(cur_sgt == cur.tgt && lserial[l] == cur.serial)) { list_ready(0); l = cur.list; }
         if (!ta_room(l)) ta_grow(l);
     }
     k->d = ta_wp[l]; k->dend = ta_we[l]; k->less = &ta_less[l]; k->zf = rs_z; k->alut = fk.alut;   /* (list_ready may have changed the list: late_tr; or cut the scene) */
@@ -4176,7 +4177,7 @@ static __attribute__((noinline)) uint32_t *vu_fuse_full(const uint32_t *tag, dc_
     if (__builtin_expect((g & 7) != 7, 0)) {   /* gate 7: a strip batch with VU_STQ, and the four tests below, are known */
         if (vb.fan || !VU_STQ) return NULL;
         if ((g & 3) != 3 && (vb.on != 1 || dirty || gif_left || !cur.ok
-                             || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial))) return NULL;
+                             || !(cur_sgt == cur.tgt && lserial[l] == cur.serial))) return NULL;
     }
     vu_commit(k, l);                                /* as next: the batch's entries so far */
     k->d = ta_wp[l];
@@ -4331,7 +4332,7 @@ void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*p
     if (!cur.ok) { vu_last_regs_iv(rec); vu_off_hist(n); return; }
     int l = cur.list;
     if (!ds) {
-        if (!(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) { list_ready(0); l = cur.list; }
+        if (!(cur_sgt == cur.tgt && lserial[l] == cur.serial)) { list_ready(0); l = cur.list; }
         if (!ta_room(l)) ta_grow(l);
     }
     vu_last_regs_iv(rec);
@@ -4717,7 +4718,7 @@ static int batch_submit(void) {
 }
 static void batch_reset(void) {
     if (strm >= 0) { printf("GS-PVR: internal: streamed scene left open\n"); strm_close(); }
-    nscn = 0; nseg = 0; cur_seg = -1;
+    nscn = 0; nseg = 0; cur_seg = cur_scn = cur_sgt = -1;
     for (int i = 0; i < TGT_MAX; i++) tg[i].open = -1;
     memset(lserial, 0, sizeof lserial);
     late_end();

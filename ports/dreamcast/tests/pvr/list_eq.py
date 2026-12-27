@@ -19,7 +19,7 @@ enum { TA_OP = 0, TA_PT = 1, TA_TR = 2, TA_NLISTS = 3 };
 #define ta_guard_type(l, c) ((void)0)
 SCN
 static scn_t scn[4]; static struct { int8_t open; char pad[91]; } tg[3];
-static uint8_t seg_scn[8]; static int nseg, cur_seg = -1, strm = -1; static uint32_t lserial[3], strm_done, rs_n, rs_late; static float rs_z = 1.0f;
+static uint8_t seg_scn[8]; static int nseg, cur_seg = -1, cur_scn = -1, cur_sgt = -1, strm = -1; static uint32_t lserial[3], strm_done, rs_n, rs_late; static float rs_z = 1.0f;
 static struct { struct { uint32_t cmd, m[7]; } hdr; int list; uint32_t serial; int clip_en; uint32_t cr, reads; int tgt; uint32_t late; int force_a; uint32_t clip[8]; } cur __attribute__((aligned(32)));
 static struct { uint32_t clip_n, raise; } S;
 static uint32_t pool[64 * TA_CHUNK * 8] __attribute__((aligned(32))), *ta_wp[3], *ta_we[3], ta_cnt[3], ta_less[3], ta_ovf, used, lim = 64;
@@ -36,8 +36,9 @@ static int fail_front;
 static __attribute__((noinline)) int list_front(int clear) {     /* its contract: a segment of the target's scene, a list that still takes entries, room in the pool */
     if (fail_front) return 0;
     if (strm_done >> cur.list & 1) { if (!(strm_done >> TA_TR & 1)) { cur.late = 1; cur.list = TA_TR; } else { strm_done = 0; strm = -1; } }
-    const int k = tg[cur.tgt].open < 0 ? (tg[cur.tgt].open = (int8_t)(cur.tgt + clear)) : tg[cur.tgt].open;
-    if (cur_seg < 0 || seg_scn[cur_seg] != k) { cur_seg = nseg++ & 7; seg_scn[cur_seg] = (uint8_t)k; memset(lserial, 0, sizeof lserial); }
+    const int k = tg[cur.tgt].open < 0 ? (tg[cur.tgt].open = (int8_t)cur.tgt) : tg[cur.tgt].open;
+    if (cur_seg < 0 || seg_scn[cur_seg] != k) { cur_seg = nseg++ & 7; seg_scn[cur_seg] = (uint8_t)k; cur_scn = k; memset(lserial, 0, sizeof lserial); }
+    cur_sgt = cur.tgt;
     return 1;
 }
 CUT_READY
@@ -51,7 +52,7 @@ int main(int argc, char **argv) {
         if (!rnd(12)) { cur.clip_en = (int)rnd(2); cur.cr = 0; for (int i = 0; i < 8; i++) cur.clip[i] = rnd(16); if (cur.clip_en) cur.cr = 1u << 31 | cur.clip[4] << 15 | cur.clip[5] << 10 | cur.clip[6] << 5 | cur.clip[7]; }
         if (!rnd(20)) cur.tgt = (int)rnd(3);
         if (!rnd(40)) { strm = (int)rnd(4) - 1; strm_done = strm < 0 ? 0 : rnd(8); rs_n = rnd(3) ? 0 : rnd(RS_MAX + 1); rs_late = rnd(2); }
-        if (!rnd(200)) { cur_seg = -1; for (int i = 0; i < 3; i++) tg[i].open = -1; memset(scn, 0, sizeof scn); for (int i = 0; i < 4; i++) scn[i].src = (int8_t)((int)rnd(5) - 1); used = 0; for (int i = 0; i < 3; i++) { ta_wp[i] = ta_we[i] = NULL; ta_cnt[i] = ta_less[i] = 0; } memset(lserial, 0, sizeof lserial); lim = rnd(6) ? 64 : 3; }
+        if (!rnd(200)) { cur_seg = cur_scn = cur_sgt = -1; for (int i = 0; i < 3; i++) tg[i].open = -1; memset(scn, 0, sizeof scn); for (int i = 0; i < 4; i++) scn[i].src = (int8_t)((int)rnd(5) - 1); used = 0; for (int i = 0; i < 3; i++) { ta_wp[i] = ta_we[i] = NULL; ta_cnt[i] = ta_less[i] = 0; } memset(lserial, 0, sizeof lserial); lim = rnd(6) ? 64 : 3; }
         fail_front = !rnd(50);
         const int l = cur.list; if (ta_wp[l] && ta_room(l)) { uint32_t k = rnd(ta_room(l) + 1); if (k > 8) k = 8; ta_wp[l] += 8 * k; ta_cnt[l] += k; }   /* vertices */
         const int r = list_ready((int)rnd(2));
@@ -86,7 +87,7 @@ def main():
             return [x.stdout + str(x.returncode) for x in r]
         a, b = run(old, 'old'), run(new, 'new'); bad = a != b
         print('list_eq: %d calls: %s' % (sum(x.count('\n') for x in a), 'FAIL ' + str([next((l for l in zip(x.split('\n'), y.split('\n')) if l[0] != l[1]), None) for x, y in zip(a, b)]) if bad else 'PASS'))
-        M = [(' | (strm_done >> l & 1)', ''), ('seg_scn[cur_seg] != k', '0'), ('< 8 * LIST_ROOM', '< 0'), ('        l = cur.list;\n', ''), ('strm_done | rs_n', 'strm_done'), ('strm_done | rs_n', 'rs_n'), ('s->tr_seen = 1;', ';'), ('s->pt_seen = 1', ''),
+        M = [(' | (strm_done >> l & 1)', ''), ('cur_sgt != cur.tgt', '0'), ('< 8 * LIST_ROOM', '< 0'), ('        l = cur.list;\n', ''), ('strm_done | rs_n', 'strm_done'), ('strm_done | rs_n', 'rs_n'), ('s->tr_seen = 1;', ';'), ('s->pt_seen = 1', ''),
              ('lserial[l] != cur.serial', '1'), ('(cur.cr ^ s->cr[l])', '0'), ('s->cm[l] ^ 1', '0'), ('if (__builtin_expect(d == ta_we[l], 0)) d = ta_grow(l);', ''), ('int i = 7; i', 'int i = 6; i'), ('ta_cnt[l]++', ''), ('        ta_less[l] += TA_ENTRY_VRAM;\n        if (__b', '        if (__b'), ('s->reads |= (uint16_t)cur.reads; ', ''), ('(cur.reads >> s->src & 1)', '0')]
         for i, (x, y) in enumerate(M if len(sys.argv) > 3 and not bad else []):
             f = fre(new, 'list_ready')
