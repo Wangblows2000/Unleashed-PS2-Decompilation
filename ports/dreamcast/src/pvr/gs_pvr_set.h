@@ -5,7 +5,7 @@
  * themselves).  An overwritten upload that belongs to a set falls asleep instead of being released: it leaves us[] and with
  * that every lookup, but its slot, records, CLUT copy, VRAM and views stay as they are; when its packet comes again
  * (gs_pvr_run.h) it is put back.  So a texture swap changes us[] and two bits per upload, nothing else (rs_wake).
- * Lifetime = the park's: asleep for PARK_TICKS presented frames, or VRAM / a slot / the same record elsewhere is needed,
+ * Lifetime: rs_age (as long as all sleepers weigh little), or VRAM / a slot / the same record elsewhere is needed,
  * and the set ends (rs_free): its sleeping uploads are freed or parked (their views freed, or ghosts of the parked copy), its
  * live ones are ordinary uploads again. */
 #include <stddef.h>
@@ -30,6 +30,7 @@ _Static_assert(offsetof(rset_t, check) == 32 && RS_T == 2, "rset_t: first line")
 static rset_t rs[RS_N];
 static uint32_t rs_used[(RS_N + 31) / 32];      /* bit: rs[].n (run_learn: the first free entry; rs_age) */
 static uint32_t rs_sv[RS_N];                    /* rs[].sn: the page of the set's stub was out when the stub was last read (dc_vm_snap_set), this its snapshot's number */
+static uint16_t rs_wt[RS_N];                    /* what the set holds asleep: VRAM + 8 x its CLUT copies' bytes (main RAM is dearer), 32-byte units (run_learn) */
 static uint8_t rs_tick[RS_N];                   /* park_tick of the set's newest sleeper; close together, for rs_age and rs_evict ask all sets */
 static uint8_t uvh[(UPL_MAX + 3) & ~3u] __attribute__((aligned(4)));   /* by slot: VFP_H of the texture data its upload got last (inl_attach; not cleared: ask the upload) */
 #define VFP_H(fp) ((uint8_t)((fp) ^ (fp) >> 8 ^ (fp) >> 16 ^ (fp) >> 24))
@@ -278,12 +279,29 @@ static void rs_free(unsigned s, int why) {
     S1->nz = 0;
     while (upl_hi && !ub[upl_hi - 1].b1) upl_hi--;
 }
-static void rs_age(void) {   /* once per flip, after the park's */
+/* Every 8th flip, after the park's: sleepers of PARK_TICKS flips and more stay while all of them weigh RS_KEEP at most, the oldest go first; at 200
+ * flips a set goes in any case (rs_tick has 8 bits). They went after two flips, whatever VRAM was free: a texture out of view for two pictures was
+ * loaded again (Dragon Road, 5 to 14 a second), its source page read from the disc when the pager had dropped it since (172 and 274 ms, seen twice in
+ * 130 s). VRAM needed: tex_evict takes them first, as before. */
+#define RS_KEEP (64u << 10)
+#define RS_OLD  200u
+static void rs_age(void) {
+    if (park_tick & 7) return;
+    uint32_t sum = 0;
+    uint8_t zs[RS_N]; unsigned n = 0;
     for (unsigned w = 0; w < sizeof rs_used / sizeof *rs_used; w++)
         for (uint32_t m = rs_used[w], s = w * 32; m; m >>= 1, s++)
             if (m & 1 && (uint8_t)(park_tick - rs_tick[s]) >= PARK_TICKS) {
-                if (rs[s].nz) rs_free(s, PF_AGE); else rs_tick[s] = (uint8_t)park_tick;   /* (awake: set anew when it falls asleep; not asked again at every flip) */
+                if (!rs[s].nz) rs_tick[s] = (uint8_t)park_tick;   /* (awake: set anew when it falls asleep) */
+                else if ((uint8_t)(park_tick - rs_tick[s]) >= RS_OLD) rs_free(s, PF_AGE);
+                else { zs[n++] = (uint8_t)s; sum += rs_wt[s]; }
             }
+    const uint32_t keep = view_live > VIEW_MAX / 4 * 3 || rc_live > RC_MAX / 4 * 3 ? 0 : RS_KEEP / 32;   /* (tables three quarters full, peaks were 144 and 218 of 384: as before) */
+    while (n && sum > keep) {
+        unsigned b = 0;
+        for (unsigned k = 1; k < n; k++) if ((uint8_t)(park_tick - rs_tick[zs[k]]) > (uint8_t)(park_tick - rs_tick[zs[b]])) b = k;
+        sum -= rs_wt[zs[b]]; rs_free(zs[b], PF_AGE); zs[b] = zs[--n];
+    }
 }
 /* the set with sleepers that went to sleep first ends; returns the VRAM given back (1: none, but a slot), 0: no such set */
 static uint32_t rs_evict(int why) {
