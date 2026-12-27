@@ -36,6 +36,8 @@ typedef struct {
     void (*fns[2])(const dc_strip_k_t *, const uint32_t *, uint32_t *, const uint32_t *);   /* fn without / with fog */
     const dc_rows_t *mr;                /* M is these rows' with gs_pvr.c's present scale and offset, undivided; NULL: not known */
     uint32_t wgen;                      /* counts the changes of nw, from 1 */
+    uint32_t u16;                       /* the open run's header says 16-bit texture coordinates (gs_pvr_vu_run_open) */
+    float um, vm;                       /* the mesh's largest |u|, |v| in its records' units; 3e38: not known, or not from its records */
     /* the rare ones */
     float yu, yv, zs, zm, za; uint32_t oq;      /* yu, yv: r->xu, xv times the texture's size */
     float win[4], ek[19];               /* dc_near_p: G, mg, p in this order.  ek: 65536, 4096, SLACK; of each edge: win, 1e-15, -1.0001, -2.01 / the way on to the clipper's window's edge */
