@@ -384,6 +384,33 @@ NI void lengths(void) {
     }
     r->P = P;
 }
+/* The whole mesh's sphere (dc_nm1_all) against the state's limits, without planes and range, on the rows S.r, the drawn area S.nw and the depth range known S.qlo, S.qhi.
+ * W_OUT: behind the near plane or beyond an edge, no batch shows anything.  W_NEAR: no batch is cut, beyond the far limit or outside the depth range (0.1 % before its ends).  W_IN, with it:
+ * tests() would be 1 for every batch: inside the drawn area (so inside the clipper's window), none small.  Holds for the rows' wok.  (The edges' rounding decides only whether a
+ * batch just outside is drawn) */
+enum { W_OUT = 1, W_NEAR = 2, W_IN = 4 };
+#pragma GCC push_options
+#pragma GCC optimize("Os")
+NI uint32_t whole(const dc_nm1_t *const h, const uint32_t nc) {
+    dc_rows_t *const K = S.r;
+    if (K->wok != S.wgen) lengths();
+    const float *const W = K->R[3], *const g = h->grid, s = g[3];
+    const dc_nm1_all_t *const m = dc_nm1_all(h);
+    const float r = 2.0f * (float)m->r2 * s, x = g[0] + (float)m->q[0] * s, y = g[1] + (float)m->q[1] * s, z = g[2] + (float)m->q[2] * s;
+    const float w = dot3(W[0], W[1], W[2], x, y, z) + W[3];
+    const float d = (r * K->wl + ((fabsf(W[0] * x) + fabsf(W[1] * y)) + (fabsf(W[2] * z) + fabsf(W[3]))) * KSLACK) + K->wa * s, b = w - d, f = w + d;
+    if (!nc && f < K->lo) return W_OUT;
+    if (!((uint32_t)(f < K->hi) & (uint32_t)(b > K->lo) & (uint32_t)(b > K->gb * s * (float)m->rmax) & (uint32_t)(f * S.qlo < 0.999f) & (uint32_t)(b * S.qhi > 1.001f))) return 0;
+    uint32_t o = (uint32_t)(b > TA_FAR_W) & ((nc ^ 1) | (uint32_t)((float)m->rsmin * s * K->P > SD_SMALL_PX * f));
+    const float *A = K->R[0], *e = S.nw, *n = K->en;
+    for (int i = 2; i; i--, A += 4, e += 2, n += 2) {              /* inside both edges; beyond one: so is every batch */
+        const float v = dot3(A[0], A[1], A[2], x, y, z) + A[3], p = v - e[0] * w, q = e[1] * w - v, lp = r * n[0], lq = r * n[1];
+        if ((uint32_t)(p < -lp) | (uint32_t)(q < -lq)) return W_OUT;
+        o &= (uint32_t)(p > lp) & (uint32_t)(q > lq);
+    }
+    return W_NEAR | o << 2;
+}
+#pragma GCC pop_options
 /* The entries of a batch across the near plane or the clipper's window: a strip triangle inside both goes on with its strip, any other is
  * cut as the program's clipper cuts it (dc_vu1_native.c c_near_isect, c_xy_isect) and drawn as a strip of its own: first at w = S.r->lo, uv and
  * colour linear in space; then at the window's edges with s/w, t/w, 1/w and the COLOUR linear on the screen.  The colour matters: the GS shades
@@ -720,16 +747,29 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     }
     if (cull & (uint32_t)(st != 3)) gs_pvr_vu_cull(S.r->cull);
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    uint32_t in;                                                  /* whole()'s W_IN: no planes, no range, no batch looked at */
     {
         float r6[6] __attribute__((aligned(8)));
         float *r = S.nw;
         int w = 1;
         if (__builtin_expect(st != 3, 0)) { r = r6; w = gs_pvr_vu_window(rt, r); S.qlo = 3.0e38f; S.qhi = -3.0e38f; if (w) { S.qlo = r[4]; S.qhi = r[5]; } }
-        const u32a *const R = (const u32a *)r, *const Q = (const u32a *)S.win;
-        if (__builtin_expect((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != w)
+        const u32a *const R = (const u32a *)r, *const Q = (const u32a *)S.win, *const N = (const u32a *)S.nw;
+        static uint32_t lin;                                      /* the first layer's: the same rows, area and mesh, a depth range that only grew */
+        in = 0;
+        if (fam & DC_STRIP_LAYER2) in = lin;
+        else if (((uint32_t)w & (S.r->orth ^ 1)) && !((R[0] ^ N[0]) | (R[1] ^ N[1]) | (R[2] ^ N[2]) | (R[3] ^ N[3]))) in = whole(h, nc);
+        lin = in &= W_IN | W_OUT;
+        if ((in & W_OUT) && nt == h->nb) {                        /* (a part of it: batch by batch) */
+            *pp += sw * h->nv;
+            ran(v, fam, nc, pc, first, cont, top[(c0 + nt - 1) & 1]);
+            ST(dc_strip_stats.runs++; dc_strip_stats.batches += nt; dc_strip_stats.out += nt);
+            return nt;
+        }
+        in >>= 2;
+        if (!in && __builtin_expect((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != w)
             | (w ? (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3]) : 0), 0)) planes(grid, w ? r : NULL);
         if (S.r->orth) { S.qlo = 1.0e-30f; S.qhi = 3.0e38f; }        /* (no samples for the depth fit) */
-        range();
+        if (!in) range();
     }
     if (__builtin_expect(S.zf != k->zf, 0)) S.tgen = ~0u;         /* (a batch cut into two scenes) */
     const dc_nnmesh_pk_t *const t0 = t, *const te = t + nt;
@@ -741,7 +781,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         const uint32_t ns = t->ns, n = ns >> 26, z = (uint8_t)t->z | la, *const pos = p, *const pn = p + sw * n;
         uint32_t near = 0, behind = 0;                            /* near: to be cut (near plane, clipper's window) */
         float w0 = 0.0f, w1 = 0.0f;                               /* (a: the sphere's nearest and farthest w) */
-        const uint32_t o = tests(t), a = o & 6;
+        const uint32_t o = in ? 1 : tests(t), a = o & 6;
         if (__builtin_expect(o != 1, 0)) {
             if (a) {
                 const float w = ((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3], e = (float)t->r * S.n + S.e;
@@ -1135,36 +1175,18 @@ NI uint32_t zends(float *const o, const float b, const float f) {
     o[0] = A + B * S.qlo; o[1] = A + B * S.qhi;
     return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 16.0f * f) & (uint32_t)(A * b + B <= 16777200.0f * b);   /* (16: zf rounds another way) */
 }
-static uint32_t kin;                    /* keep's other answer, kept or not: tests() would be 1 for every batch, asked of the whole mesh's sphere without planes and range: inside the drawn
-                                         * area (so inside the clipper's window), between the near plane, the far limit and the depth range known, none small.  Holds for the rows' wok.  (The edges'
-                                         * rounding decides only whether a batch just outside is drawn) */
+static uint32_t kin;                    /* keep's other answer, kept or not: whole()'s W_IN */
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     dc_rows_t *const K = S.r;
     const float *const W = K->R[3], *const g = h->grid, s = g[3];
     kin = 0;
-    if (K->wok != S.wgen) lengths();
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
+    const uint32_t in = whole(h, nc);                             /* most have no batch near the near plane or the window's edge */
+    if (in & W_OUT) return 1;                                     /* nothing to draw later either */
     const float lo = K->lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
     uint32_t need = h->nv + 8 + TA_CHUNK, am, wide = 0;           /* (a header, a clip rectangle and the strip before it; the chunk's rest).  wide: some depth beyond the range known (0.1 % before its ends) */
     float bm = 3.0e38f, fm = 0.0f, zl[2];                         /* the nearest and the farthest w drawn */
-    {                                                             /* the whole mesh first: most have no batch near the near plane or the window's edge */
-        const dc_nm1_all_t *const m = dc_nm1_all(h);
-        const float r = 2.0f * (float)m->r2 * s, x = g[0] + (float)m->q[0] * s, y = g[1] + (float)m->q[1] * s, z = g[2] + (float)m->q[2] * s;
-        const float w = dot3(W[0], W[1], W[2], x, y, z) + W[3];
-        const float d = (r * K->wl + ((fabsf(W[0] * x) + fabsf(W[1] * y)) + (fabsf(W[2] * z) + fabsf(W[3]))) * KSLACK) + K->wa * s, b = w - d, f = w + d;
-        if (!nc && f < lo) return 1;                              /* behind: nothing to draw later either */
-        if ((uint32_t)(f < K->hi) & (uint32_t)(b > lo) & (uint32_t)(b > gb * (float)m->rmax) & (uint32_t)(f * qlo < 0.999f) & (uint32_t)(b * qhi > 1.001f)) {
-            uint32_t o = (uint32_t)(b > TA_FAR_W) & ((nc ^ 1) | (uint32_t)((float)m->rsmin * s * K->P > SD_SMALL_PX * f));
-            const float *A = K->R[0], *e = S.nw, *n = K->en;
-            for (int i = 2; i; i--, A += 4, e += 2, n += 2) {      /* inside both edges; beyond one: so is every batch */
-                const float v = dot3(A[0], A[1], A[2], x, y, z) + A[3], p = v - e[0] * w, q = e[1] * w - v, lp = r * n[0], lq = r * n[1];
-                if ((uint32_t)(p < -lp) | (uint32_t)(q < -lq)) return 1;
-                o &= (uint32_t)(p > lp) & (uint32_t)(q > lq);
-            }
-            kin = o; am = m->am;
-            goto kept;
-        }
-    }
+    if (in) { kin = in >> 2; am = dc_nm1_all(h)->am; goto kept; }
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * KSLACK, n = len3(w0, w1, w2) * 1.001f;
     am = 255;
