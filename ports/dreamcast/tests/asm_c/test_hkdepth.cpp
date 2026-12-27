@@ -19,7 +19,8 @@ typedef uint32_t u32; typedef uint64_t u64; typedef float f32;
 #define FF f32, f32, f32, f32, f32, f32, f32, f32
 enum { H = 0x30000000, LEN = 0x1000, CTX = H, OUT = H + 0x100, SA = H + 0x200, SB = H + 0x400, PA = H + 0x600, PB = H + 0x640, PD = H + 0x680, STACK = H + 0x100000 };
 static u64 rs = 0x9E3779B97F4A7C15ull; static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
-static f32 rf(f32 m) { return ((int)(rnd() % 2000001) - 1000000) * 1e-6f * m; }
+static bool grid;   /* whole eighths: corners, edges and faces of the two shapes meet exactly, support points tie */
+static f32 rf(f32 m) { if (grid) { const int k = (int)(m * 8 + 0.999f); return ((int)(rnd() % (2 * k + 1)) - k) * 0.125f; } return ((int)(rnd() % 2000001) - 1000000) * 1e-6f * m; }
 static u32 calls, first, sup;
 extern "C" {
 u32 dc_mips_argsp; u64 dc_mips_qarg[2]; f32 dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4]; u32 dc_vu0_vi[32];
@@ -37,9 +38,9 @@ void *mips_resolve(u32 a) { if (a != 0x1010) { printf("test_hkdepth: jump to %x\
 void *mips_resolve_w(u32 a, u32, u32, u32) { return mips_resolve(a); }
 }
 static void shape(u32 s) {
-    const u32 k = rnd() % 5, v = H + 0x700; f32 r = 0.2f + (rnd() % 100) * 0.01f; M32(s) = v; M32(v + 0x38) = 0x1010; f32 c[3] = {rf(0.3f), rf(0.3f), rf(0.3f)}; u32 n;
-    if (k == 0) { n = 8; const f32 e[3] = {r, 0.1f + (rnd() % 100) * 0.01f, 0.5f}; for (u32 i = 0; i < 8; i++) for (int j = 0; j < 3; j++) MF(s + 16 + 16 * i + 4 * j) = c[j] + (i >> j & 1 ? e[j] : -e[j]); }
-    else { n = k == 1 ? 2 : k == 2 ? 3 : 5 + rnd() % 20; for (u32 i = 0; i < n; i++) for (int j = 0; j < 3; j++) MF(s + 16 + 16 * i + 4 * j) = c[j] + (rnd() % 30 == 0 && i ? 0.0f : rf(r)); }
+    const u32 k = rnd() % (grid ? 6 : 5), v = H + 0x700; f32 r = grid ? 0.5f : 0.2f + (rnd() % 100) * 0.01f; M32(s) = v; M32(v + 0x38) = 0x1010; f32 c[3] = {rf(0.3f), rf(0.3f), rf(0.3f)}; u32 n;
+    if (k == 0) { n = 8; const f32 e[3] = {r, grid ? 0.125f * (1 + rnd() % 8) : 0.1f + (rnd() % 100) * 0.01f, 0.5f}; for (u32 i = 0; i < 8; i++) for (int j = 0; j < 3; j++) MF(s + 16 + 16 * i + 4 * j) = c[j] + (i >> j & 1 ? e[j] : -e[j]); }
+    else { n = k == 5 ? 1 : k == 1 ? 2 : k == 2 ? 3 : 5 + rnd() % 20; for (u32 i = 0; i < n; i++) for (int j = 0; j < 3; j++) MF(s + 16 + 16 * i + 4 * j) = c[j] + (rnd() % 30 == 0 && i ? 0.0f : rf(r)); }
     M32(s + 4) = n; for (u32 i = 0; i < n; i++) M32(s + 28 + 16 * i) = rnd() % 40;
 }
 static bool orig_side; static u32 result; static long at_;
@@ -52,8 +53,8 @@ int main(int, char **v) {
     { static char alt[65536]; stack_t a = {alt, 0, sizeof alt}; sigaltstack(&a, 0); struct sigaction x = {}; x.sa_handler = crash; x.sa_flags = SA_ONSTACK; sigaction(SIGSEGV, &x, 0); }
     static unsigned char m0[LEN], m1[LEN]; long bad = 0, n = atol(v[2]), res[4] = {0}, again = 0, more = 0, sups = 0; u32 most = 0;
     for (long it = 0; it < n; it++) {
-        at_ = it; memset(PT(H), 0, LEN); shape(SA); shape(SB); f32 q[4], l = 0; for (int i = 0; i < 4; i++) { q[i] = rf(1); l += q[i] * q[i]; } l = 1 / sqrtf(l); for (int i = 0; i < 4; i++) q[i] *= l;
-        if (rnd() % 4 == 0) { q[0] = q[1] = q[2] = 0; q[3] = 1; }
+        at_ = it; memset(PT(H), 0, LEN); grid = it % 3 == 0; shape(SA); shape(SB); f32 q[4], l = 0; for (int i = 0; i < 4; i++) { q[i] = rf(1); l += q[i] * q[i]; } l = 1 / sqrtf(l); for (int i = 0; i < 4; i++) q[i] *= l;
+        if (rnd() % 4 == 0 || (grid && !(l < 10))) { q[0] = q[1] = q[2] = 0; q[3] = 1; } else if (grid && rnd() % 2) { const int j = rnd() % 3; q[0] = q[1] = q[2] = 0; q[j] = q[3] = 0.70710678f; }
         const f32 x = q[0], y = q[1], z = q[2], w = q[3], R[12] = {1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 0, 2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 0, 2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y), 0};
         memcpy(PT(CTX), R, 48); for (int i = 0; i < 3; i++) MF(CTX + 0x30 + 4 * i) = rf(0.4f); const f32 tol = rnd() % 4 ? 0.001f : rnd() % 2 ? 1e-6f : 0.0f; for (int i = 0; i < 4; i++) MF(CTX + 0x40 + 4 * i) = tol;
         M32(CTX + 0x54) = SA; M32(CTX + 0x58) = SB; M32(CTX + 0x5C) = 0; M32(CTX + 0x60) = PA; M32(CTX + 0x64) = PB; M32(CTX + 0x68) = PD;
