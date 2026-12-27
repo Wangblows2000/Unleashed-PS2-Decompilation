@@ -4,6 +4,7 @@
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 typedef uint32_t u32; typedef uint64_t u64; typedef float f32;
@@ -45,13 +46,17 @@ static void get(int k) { memcpy(q[k], PT(HEAP), SIZE); memcpy(q[k] + SIZE, PT(0x
 static void put(void) { memcpy(PT(HEAP), q[0], SIZE); memcpy(PT(0x885630), q[0] + SIZE, 0x400); memcpy(PT(0x87325C), q[0] + SIZE + 0x400, 4); }
 static void *run(void *) {
     static const char *nm[8] = { "fold 2276F0", "sample 2277B0", "move 229A20", "out 238F60", "dir 238F00", "foot 238770", "step 2385B0", "nearest 238880" };
-    long bad[8] = {}, inside = 0; const int N = 40000; fesetround(FE_TOWARDZERO);
+    long bad[8] = {}, inside = 0; const int N = getenv("CASES") ? atoi(getenv("CASES")) : 40000; fesetround(FE_TOWARDZERO);
     M(0x850570) = 0x2277B0; M(0x850574) = 0x227A70; M(0x850578) = 0x2276F0; FA(0x870450) = 0.001f; M(0x870064) = 0x7F7FFFFF; FA(0x87008C) = 0.01f; FA(0x87013C) = -0.01f; M(0x8700A4) = 0x358637BD;
     M(0x86FF98) = 0x88E368F1; M(0x86FF9C) = 0x3EE4F8B5; memset(PT(0x7C2DD0), 0, 16);
     for (int i = 0; i < N; i++) {
-        memset(PT(HEAP), 0, SIZE); for (u32 a = 0x885630; a < 0x885A30; a += 4) M(a) = rnd(); M(0x87325C) = rnd() % 5 ? rnd() % 64 : 60 + rnd() % 8;
+        memset(PT(HEAP), 0, SIZE); for (u32 a = 0x885630; a < 0x885A30; a += 4) M(a) = rnd(); M(0x87325C) = rnd() % 2 ? rnd() % 64 : 62 + rnd() % 6;
         const int n = rnd() % 25 ? 2 + rnd() % 20 : 0; f32 d = 0; M(VT2 + 0x10) = 0x111010; M(VT2 + 0x14) = 0x227A70; M(VT2 + 0x18) = 0x111018;
         for (int k = 0; k < 24; k++) { const u32 a = ND + 44 * k; FA(a) = d; if (rnd() % 12) d += rf(0.5f, 8); vec(a + 8, 40); vec(a + 0x14, 1); vec(a + 0x20, 1); }
+        if (rnd() % 2) {   /* a path as in the stages: a bend of even speed, far from the origin; the foot of q near it */
+            f32 g = rf(0, 6), x = rf(-3000, 3000), y = rf(-200, 200), z = rf(-3000, 3000); const f32 bend = rf(-0.1f, 0.1f), up = rf(-0.3f, 0.3f);
+            for (int k = 0; k < 24; k++) { const u32 a = ND + 44 * k; FA(a + 8) = x; FA(a + 12) = y; FA(a + 16) = z; const f32 l = FA(a + 44) - FA(a); if (k < 23 && l > 0) { x += l * cosf(g); z += l * sinf(g); y += l * up; g += bend * l; } }
+        }
         for (int k = 0; k < 24; k++) M(ND + 44 * k) = M(ND + 44 * k);
         M(PA) = rnd() % 8 ? 0x850560 : VT2; M(PA + 4) = ND; M(PA + 8) = rnd() % 9 ? rnd() % 2 : 2; M(PA + 12) = n; const f32 len = n ? FA(ND + 44 * (n - 1)) : 5; FA(PA + 16) = len;
         M(HO + 16) = PA; M(HO + 20) = CN; M(CN) = 1 + rnd() % 3; M(CN + 8) = 1;
