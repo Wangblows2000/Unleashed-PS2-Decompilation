@@ -146,6 +146,14 @@ uint32_t __wrap_func_002896A0(CS_ARGS) {
     const uint32_t s5 = a0, s4 = a1, s3 = a2, fp = a3, s6 = t0, s2 = t1;
     float f21 = f12;
     if (f21 < 0.0f) f21 = 0.0f;
+    /* nothing changed since the last update (most scenes): the time, both tables, the parent and the four pairs, all compared as below */
+    if (f21 - CS_F32(s5 + 0xC) == 0.0f && CS_R32(s5 + 0x3C) == s3 && CS_R32(s5 + 0x40) == s6 && !CS_R32(s5 + 0x38) && CS_R32(s5 + 0x14) == s2
+        && (!s2 || (!CS_R32(s2 + 0x84) && !(CS_R32(s2 + 0x7C) & 0x8000)))) {
+        const float x = CS_F32(0x008813C0u), y = CS_F32(0x008813C4u);
+        if (x == CS_F32(s5 + 0x18) && y == CS_F32(s5 + 0x1C) && CS_F32(0x008813E0u) == CS_F32(s5 + 0x20) && CS_F32(0x008813E4u) == CS_F32(s5 + 0x24)
+            && CS_F32(0x00871410u) == CS_F32(s5 + 0x30) && CS_F32(0x00871414u) == CS_F32(s5 + 0x34)
+            && CS_F32(0x008813D0u) * x == CS_F32(s5 + 0x28) && CS_F32(0x008813D4u) * y == CS_F32(s5 + 0x2C)) { CS_F32(s5 + 0xC) = f21; return 0; }
+    }
     const float f20 = f21 - CS_F32(s5 + 0xC);
     uint32_t s1 = 0, v0 = CS_R32(s5 + 0x3C), u;
     if (v0 != s3) s1 = 2;
