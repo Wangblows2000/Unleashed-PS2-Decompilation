@@ -13,7 +13,7 @@ TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_drawsub.XXXXXX); [ -n "$KE
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['00518B00', '005189D0', '00518750', '00518650', '005186D0', '00518450', '00518310', '0051D6D0', '005182E0', '005188A0', '00518850', '00518590', '0051CD00', '0051CD20', '0051CD90']
+todo = ['0051D960', '00518B00', '005189D0', '00518750', '00518650', '005186D0', '00518450', '00518310', '0051D6D0', '005182E0', '005188A0', '00518850', '00518590', '0051CD00', '0051CD20', '0051CD90']
 stub = {'0051DE70', '0051E0E0', '00518AB0', '0051A470', '00516C70', '005165D0'}   # recording stubs in the harness
 # VU0 macro code from the matched decomp sources: bin2asm (rabbitizer) prints VU0 ops without their dest masks
 dsrc = {'00518750': 't60_func_00518750', '00518650': 't45_func_00518650', '005186D0': 't60_func_005186D0', '00518450': 't43_func_00518450',
@@ -44,9 +44,10 @@ H=""; for f in tests/asm_c/test_drawsub.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; $CXX
 H="$H -x c"
 $CXX -o $T/t $H src/platform/dc_drawsub.c
 export SINE=$T/sine.bin
-$T/t
+if [ -n "$ONLY" ]; then KEPT=8000 $T/t; else $T/t; fi
 [ "$NEG" = 0 ] && exit 0
 neg() {   # neg NAME SED-EXPR: the mutant must fail
+  case "$1" in "$ONLY"*) ;; *) return 0;; esac   # ONLY="kept pose" runs those controls alone
   sed "$2" src/platform/dc_drawsub.c > $T/mut.c
   if cmp -s src/platform/dc_drawsub.c $T/mut.c; then echo "test_drawsub: negative control ($1) did not apply"; exit 1; fi
   if $CXX -o $T/m $H $T/mut.c && ! $T/m > $T/mut.out; then echo "test_drawsub: negative control ($1) FAILs as required"
@@ -79,3 +80,19 @@ neg "order of the angles 0x100" 's/} else if (o == 0x100) {/} else if (o == 0x20
 neg "node position from the base" 's/f \& 0x2000 ?/f \& 0x2001 \&\& 0 ?/'
 neg "node scale w" 's/M\[7\] = 0.0f;/;/'
 neg "node flags not read again" 's/^            f = DS_W32(nd);$/            ;/'
+export KEPT=1000   # only the test of the kept poses, so many seeds
+neg "kept pose: node positions" 's/s = dk_add(s, trs, n \* 12);/;/'
+neg "kept pose: last node" 's/s = dk_add(s, trs, n \* 12);/s = dk_add(s, trs, n * 12 - 12);/'
+neg "kept pose: base matrix" 's/s = dk_add(s, base \& ~15u, 16);/;/'
+neg "kept pose: node flags" 's/s = dk_add(s, nodes, 1);/;/'
+neg "kept pose: status words read" 's/s = dk_add(s, st, n);/;/'
+neg "kept pose: view planes" 's/s = dk_add(s, 0x0089C0A0u, 16);/;/'
+neg "kept pose: near and far" 's/s = dk_add(s, 0x0089C790u, 2);/;/'
+neg "kept pose: projection kind" 's/s = dk_add(s, 0x00873CD0u, 1);/;/'
+neg "kept pose: a changed palette" 's/if (dk_kept\[k\].out.a == out.a \&\& dk_kept\[k\].out.b == out.b) {/{/'
+neg "kept pose: status words written" 's/DS_W32(st + 4 \* i) = dk_kept\[k\].w\[i\];/;/'
+neg "kept pose: scale" 's/if (opts) DS_W32(NN_SCALE) = dk_kept\[k\].scale;/;/'
+neg "kept pose: options" 's/ \&\& dk_kept\[k\].opts == opts//'
+neg "kept pose: delegated subtree" 's/if (f \& 0xC000u) { \*slots = 0; return s; }/;/'
+neg "kept pose: stack top" 's/^    ds_copy(DS_W32(stack + 0xC), base);.*$/    ;/'
+neg "kept pose: never kept" 's/dk_kept\[k\].pic == pic \&\& dk_kept/0 \&\& dk_kept/'
