@@ -111,6 +111,7 @@ typedef struct {
     uint32_t wgen; int ph;
     ADXF f; aica_ast_t *p;
     uint8_t *cache; uint32_t c_off, c_len, c_max;
+    int bad;                           /* the last piece could not be read */
     int vol, trvol[AST_MAXCH], pause, mono, loop;   /* last applied */
     uint64_t go_ms;                    /* key-on time, logged outside g_mx */
 } slot_t;
@@ -130,6 +131,25 @@ static slot_t *find(U h) { for (int i = 0; i < NSLOT; i++) if (g_slot[i].h == h)
 static int peek(U h) { if (!h) return 0; for (int i = 0; i < NSLOT; i++) if (g_slot[i].h == h) return 1; return 0; }
 
 /* ---------------- worker ---------------- */
+/* One piece from the disc. A bad one is tried up to six times within some seconds, twice if the piece before was given up. The pauses are made
+ * here, not on the drive's thread: code pages and everybody else read meanwhile. A Stop or a new Start ends them. */
+static int32_t rd_piece(slot_t *s, int32_t sct) {
+    static const uint16_t pause[5] = { 0, 100, 300, 1000, 2000 };   /* ms */
+    const uint64_t t0 = timer_ms_gettime64();
+    for (int k = 0;; k++) {
+        if (ADXF_Seek(s->f, sct, ADXF_SEEK_SET) != sct) return 0;
+        const int32_t r = ADXF_DcReadTry(s->f, (int32_t)(s->c_max / ADXF_SCT_SIZE), s->cache, k);
+        if (r >= 0) { s->bad = 0; return r; }
+        const uint64_t t = timer_ms_gettime64();
+        if (k == 5 || (k && (s->bad || t - t0 > 8000))) break;
+        do {
+            if (*(volatile uint32_t *)&s->gen != s->wgen) return -1;
+            if (pause[k]) thd_sleep(20);
+        } while (timer_ms_gettime64() - t < pause[k]);
+    }
+    s->bad = 1;
+    return -1;
+}
 static int rd_adxf(void *ctx, uint32_t off, void *dst, uint32_t n) {   /* AST reads through a sector cache of c_max bytes */
     slot_t *s = ctx;
     uint8_t *d = dst;
@@ -144,8 +164,13 @@ static int rd_adxf(void *ctx, uint32_t off, void *dst, uint32_t n) {   /* AST re
             continue;
         }
         int32_t sct = (int32_t)(o / ADXF_SCT_SIZE);
-        if (ADXF_Seek(s->f, sct, ADXF_SEEK_SET) != sct) break;
-        int32_t r = ADXF_DcReadSync(s->f, (int32_t)(s->c_max / ADXF_SCT_SIZE), s->cache);
+        int32_t r = rd_piece(s, sct);
+        if (r < 0 && sct > 0) {                        /* silence (+0/-0 codes) in its place, the stream goes on; without its first piece none starts */
+            const int32_t left = ADXF_GetFsizeSct(s->f) - sct, max = (int32_t)(s->c_max / ADXF_SCT_SIZE);
+            r = left < max ? left : max;
+            memset(s->cache, 0x80, s->c_max);
+            if (s->bad) printf("AICA-ADXT: %s: sectors %ld+%ld not readable, silence\n", s->name, (long)sct, (long)r);
+        }
         if (r <= 0) break;
         s->c_off = (uint32_t)sct * ADXF_SCT_SIZE; s->c_len = (uint32_t)r * ADXF_SCT_SIZE;
     }
@@ -195,10 +220,12 @@ static void open_stream(slot_t *s, uint32_t g) {       /* g_mx not held; s->f is
     int miss = 0;
     int big = s->kind == K_AIXP || ADXF_GetFsizeSct(s->f) >= 256;
     for (int i = 0; i < NSLOT; i++) if (g_slot[i].cache && g_slot[i].c_max == RCACHE_BGM) big = 0;   /* (this thread owns the caches) */
-    s->c_max = big ? RCACHE_BGM : RCACHE; s->c_len = 0;
+    s->c_max = big ? RCACHE_BGM : RCACHE; s->c_len = 0; s->bad = 0;
     s->cache = memalign(32, s->c_max);
     if (!s->cache && s->c_max > RCACHE) s->cache = memalign(32, s->c_max = RCACHE);
-    if (!s->cache || rd_adxf(s, 0, magic, 4) != 4 || memcmp(magic, "AST1", 4)) miss = 1;
+    if (!s->cache) miss = 1;
+    else if (rd_adxf(s, 0, magic, 4) != 4) miss = !s->bad;   /* not readable: ERROR below, nothing for the original decoder either */
+    else if (memcmp(magic, "AST1", 4)) miss = 1;
     else if ((p = aica_ast_open(rd_adxf, s))) {
         mutex_lock(&g_mx);
         s->p = p;
@@ -215,7 +242,7 @@ static void open_stream(slot_t *s, uint32_t g) {       /* g_mx not held; s->f is
     } else if (!p) {
         r = detach(s); set_stat(s, ADXT_ERROR, AIXP_ERROR); adxt_dc_stats.errors++;
         if (s->kind == K_ADXT) S16(s->h, ADXT_ERR) = -1;
-        printf("AICA MISS stream %s %s: no AICA channel / sound RAM\n", kname(s->kind), s->name);
+        printf("AICA MISS stream %s %s: %s\n", kname(s->kind), s->name, s->bad ? "not readable" : "no AICA channel / sound RAM");
     } else {
         s->ph = PH_READY; s->ready = 1; adxt_dc_stats.native++;
         set_stat(s, ADXT_PLAYING, AIXP_PLAYING);        /* buffered: PLAYING + ready, output gated by pause */
@@ -366,7 +393,7 @@ static U start_fname(int kind, U h, U fname, U a2) {
 }
 static U start_afs(int kind, U h, U ptid, U fid) {
     char name[32];
-    ADXF f = ADXF_OpenAfs((int32_t)ptid, (int32_t)fid);
+    ADXF f = ADXF_DcOpenAfsSoft((int32_t)ptid, (int32_t)fid);
     if (!f) {
         adxt_dc_stats.nofile++;
         printf("AICA MISS stream %s afs %ld/%ld: no AFS entry, original start\n", kname(kind), (long)(int32_t)ptid, (long)(int32_t)fid);

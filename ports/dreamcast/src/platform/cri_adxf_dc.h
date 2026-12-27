@@ -49,6 +49,8 @@ int32_t ADXF_DcIsOpenDone(ADXF adxf);   /* 0x6A16B8 */
  * ADXF_STAT_READEND before using the data. Platform code that needs the data at once uses ADXF_DcReadSync
  * (= ReadNw + wait; returns sectors read, or <= 0 on error). */
 int32_t ADXF_DcReadSync(ADXF adxf, int32_t nsct, void *buf);
+int32_t ADXF_DcReadTry(ADXF adxf, int32_t nsct, void *buf, int k);   /* music: one try (k = 0, 1, ..), a failure stops nothing */
+ADXF    ADXF_DcOpenAfsSoft(int32_t ptid, int32_t flid);
 typedef struct {
     uint32_t opens, reads, read_sct, jobs, errors, open_waits, boosts, pf_hits, ra_issued, ra_hits;
     uint64_t job_us, job_max_us, inflate_us, blocked_us, zin_bytes, zout_bytes, zwait_us;

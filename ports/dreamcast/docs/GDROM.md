@@ -35,7 +35,8 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
       contiguous length; the range is purged from the operand cache through its own virtual address, and the
       DMA goes to the uncached P2 alias, split at physical page breaks. Needs `src/dma/dc_dma.c` in the link (weak
       symbols); without it, or for unaligned buffers, the transfer uses the 32 KiB bounce buffer plus memcpy.
-  - Errors are retried 3 times, with `cdrom_reinit` on DISC_CHG/NO_DISC/TIMEOUT.
+  - A failed read is repeated (`dc_gdread.h`): nine tries with growing pauses, about 30 s, the drive started again from the third failure on; then the FATAL screen.
+    A read-ahead gets two tries at once. Music (`rd_piece`, cri_adxt_dc.c) pauses on its own thread and plays silence for a piece that stays bad.
   - A 5-sector LRU cache serves partial head/tail sectors (`dc_disc_read_bytes`).
   - File table: `dc_disc_init` reads every directory once (one pass, breadth first as `make_gdi.py` lays them out) into a
     table path hash -> lba, size (345 files, ~4 KiB); `dc_disc_open` never reads the disc. The directories lie at the
