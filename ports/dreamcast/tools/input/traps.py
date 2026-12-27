@@ -16,6 +16,8 @@ def symbols(f):
     else: t = open(f).read()
     return sorted({(int(p[0], 16), p[-1]) for p in map(str.split, t.splitlines()) if len(p) > 2 and p[-2] in 'tTwW'})
 
+# libgcc's integer division: no FPU instruction in it, and GCC calls it in whatever mode the caller is in (aica_ast_go: doubles)
+HARMLESS = {'FPMODE': ('___udivsi3_i4i', '___sdivsi3_i4i')}
 LINE = re.compile(r'(MISALIGN|FPMODE) pc (\w+) (?:addr (\w+) size (\d+) (load|store)|fpscr (\w+)) pr (\w+) n (\d+)')
 
 def main(argv):
@@ -41,7 +43,9 @@ def main(argv):
         f = os.path.join(o, 'stderr.txt')
         if not os.path.exists(f): failed.append(f + ' is missing'); continue
         for m in LINE.finditer(open(f, errors='replace').read()):
-            kind, pc, addr, size, way, mode, pr, n = m.groups(); v = found.setdefault((kind, int(pc, 16)), [0, '', 0, []])
+            kind, pc, addr, size, way, mode, pr, n = m.groups()
+            if name(int(pc, 16)).split('+')[0] in HARMLESS.get(kind, ()): continue
+            v = found.setdefault((kind, int(pc, 16)), [0, '', 0, []])
             v[0] = max(v[0], int(n)); v[1] = v[1] or ('%s-byte %s at %s' % (size, way, addr) if addr else 'fpscr ' + mode); v[2] = v[2] or int(pr, 16)
             b = os.path.basename(os.path.normpath(o)); b in v[3] or v[3].append(b)
     for (kind, pc), (n, what, pr, where) in sorted(found.items(), key=lambda x: -x[1][0]):
