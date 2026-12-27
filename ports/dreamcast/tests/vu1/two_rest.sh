@@ -1,7 +1,7 @@
 #!/bin/bash
 # tests/vu1/two_rest.sh [dc_strip.c]: host test of the blocks of skin_two and skin_run that write the other batches in one go (text cut out of the source): random batches and strips, the
 # layers in chunks of 128 entries that begin anywhere, the first layer without pixels in one of five.  Every entry of both layers, the ends of the strips, ta_less of both (against less() a
-# batch), the counts and the record pointer must be those of a plain loop; nothing else may be written.  Controls (must FAIL): BREAK=end, BREAK=grow, BREAK=less, BREAK=pool.
+# batch), the counts and the record pointer must be those of a plain loop; nothing else may be written.  Controls (must FAIL): BREAK=end, BREAK=uv, BREAK=grow, BREAK=less, BREAK=pool.
 set -e
 cd "$(dirname "$0")/../.."
 S=${1:-src/platform/dc_strip.c}; T=$(mktemp -d); trap 'rm -r "${T:?}"' EXIT
@@ -27,13 +27,15 @@ static lay_t K_, A;
 static void grow(int l, lay_t *k) { bad += k->d != k->dend; k->d = chunk(l, ++used[l]); k->dend = k->d + 8 * CH; if (used[l] >= CHUNKS) { puts("too many chunks"); exit(1); } }
 #define gs_pvr_vu_grow(k) (grow(1, k), (k)->d)
 #define gs_pvr_vu_two_grow(a) grow(0, a)
-static void put(const dc_nm1_ev_t *r, uint32_t *d, uint32_t n, uint32_t l) { for (uint32_t i = 0; i < n; i++, d += 8) { d[0] = 0xE0000000u; for (uint32_t j = 1; j < 8; j++) d[j] = r[i].o * 16 + j + l; } }
+static void put(const dc_nm1_ev_t *r, uint32_t *d, uint32_t n, uint32_t l) { for (uint32_t i = 0; i < n; i++, d += 8) { d[0] = 0xE0000000u; for (uint32_t j = 1; j < 8; j++) d[j] = (r[i].o * 16 + j + l) * 2654435761u; } }
 #define U_ENV(r, u, d, n) put(r, d, n, 8)
 #define dc_skin_e3(r, u, d, n, m) put(r, d, n, 8)
 #define dc_skin_e(r, u, d, n, uv) put(r, d, n, 0)
 #define dc_skin_e1(r, u, d, n, uv) put(r, d, n, 0)
 C
 grep -m1 '^AI uint32_t top1(' $S
+echo 'static uint32_t p1, p2;   /* the layers with 16-bit u v: each of their entries is packed, and once */'
+sed -n '/^AI void uv_pack(/,/^}/p' $S
 sed -n '/^AI uint32_t less(/,/^}/p; /^typedef struct .* ends_t;/p; /^AI uint32_t ends_of(/p; /^AI void ends(/,/^}/p' $S
 cat <<'C'
 /* what is free in the pool: known only when asked (skin_run) */
@@ -44,7 +46,7 @@ static uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; asked++; const ui
 #define dc_skin_e(r, u, d, n, uv) put(r, d, n, 8)
 static uint32_t run1(const uint32_t *ns, const uint32_t nb, const uint32_t env, lay_t *const k, uint32_t *const pne, uint32_t *const pnt) {
     enum { ROOM = 78 };
-    const uint32_t chk = 0, ask = 0, col = 0, *const rt = NULL, uv = 0; (void)uv;
+    const uint32_t chk = 0, ask = 0, col = 0, uvs = p2, *const rt = NULL, uv = 0; (void)uv;
     uint32_t *d = k->d, *dend = k->dend, i = 0, ne = 0, nt = 0, again = 0; int32_t fr = 0; int st = 1; const dc_nm1_ev_t *r = RREC + (ns[0] >> 26);
     (void)st; (void)again;
     for (; i < nb; i++) {
@@ -53,7 +55,7 @@ static uint32_t run1(const uint32_t *ns, const uint32_t nb, const uint32_t env, 
             *k->less += less(m, n, k->vs);
             for (uint32_t j = 0; j < n; j++) {
                 if (d == dend) { k->d = d; gs_pvr_vu_grow(k); d = k->d; dend = k->dend; fr -= 128; if (fr < 0) { bad++; } }
-                put(r + j, d, 1, 8); if (m >> (j + 1) & 1) d[0] = EOL;
+                put(r + j, d, 1, 8); if (uvs) uv_pack(d, 1); if (m >> (j + 1) & 1) d[0] = EOL;
                 d += 8;
             }
             r += n; ne += n; nt += n - 2;
@@ -80,7 +82,7 @@ int main(void) {
         }
         lay_t *const k = &K_, k1 = { 0, 0, &l1, 32u + 4u * ((uint32_t)rand() % 5) };
         K_ = (lay_t){ 0, 0, &l2, 32u + 4u * ((uint32_t)rand() % 5) }; A = k1;
-        uint32_t at[2];
+        uint32_t at[2]; p1 = (uint32_t)rand() >> 7 & 1; p2 = (uint32_t)rand() >> 7 & 1;
         for (int l = 0; l < 2; l++) { used[l] = 0; at[l] = (uint32_t)rand() % (CH + 1); for (uint32_t i = 0; i < 8 * CH * CHUNKS; i++) pool[l][i] = ref[l][i] = 0xDEADBEEFu; }
         A.d = chunk(0, 0) + 8 * at[0]; A.dend = chunk(0, 0) + 8 * CH; k->d = chunk(1, 0) + 8 * at[1]; k->dend = chunk(1, 0) + 8 * CH;
         /* as it must be: a batch at a time (batch 0 is not this block's) */
@@ -89,7 +91,7 @@ int main(void) {
             uint32_t p = at[l]; const dc_nm1_ev_t *q = rec + (ns[0] >> 26);
             for (uint32_t i = 1; i < nb; i++) for (uint32_t j = 0, n = ns[i] >> 26, s = (ns[i] & 0x3FFFFFFu) | 1u << n; j < n; j++, p++, q++) {
                 uint32_t *const d = ref[l] + 8 * CH * (CHUNKS - 1 - p / CH) + 8 * (p % CH);
-                put(q, d, 1, l ? 8 : 0); if (s >> (j + 1) & 1) d[0] = EOL;
+                put(q, d, 1, l ? 8 : 0); if (l ? p2 : p1) d[4] = ((d[4] + 0x8000u) & 0xFFFF0000u) | (d[5] + 0x8000u) >> 16; if (s >> (j + 1) & 1) d[0] = EOL;
             }
         }
         for (uint32_t i = 1; i < nb; i++) { const uint32_t n = ns[i] >> 26, s = (ns[i] & 0x3FFFFFFu) | 1u << n; tot += n; nl_ += n - 2; w1 += less(s, n, k1.vs); w2 += less(s, n, k->vs); }
@@ -119,6 +121,7 @@ C
 } > $T/t.c
 case "$BREAK" in
 end) sed -i 's/if (y >= c) goto out;/if (y > c) goto out;/' $T/t.c ;;
+uv) sed -i 's/if (p1) uv_pack(d1, c);//' $T/t.c ;;
 grow) sed -i 's/if (c > w1) c = w1;//' $T/t.c ;;
 pool) sed -i 's/((uint32_t)fr \& ~(TA_CHUNK - 1))/3 * TA_CHUNK/' $T/t.c ;;
 less) sed -i 's/(x - e.v0 + 3) \* 43/(x - e.v0 + 4) * 43/' $T/t.c ;;

@@ -173,6 +173,8 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st) {
     return 1;
 }
 uint32_t ta_stub_cull;                                         /* the last culling asked for but SMALL */
+uint32_t gs_pvr_uv_next;            /* 0: u v as floats */
+uint32_t gs_pvr_vu_uv16(float s, float t) { (void)s; (void)t; return 0; }
 void gs_pvr_vu_cull(uint32_t mode) { gs_pvr_vu_fgen++; if (mode != 1) ta_stub_cull = mode; }
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen++; open_ = 0; }
 /* dc_strip_s.h: every run by the calls above and below (gs_pvr_vu_run's own: tests/pvr/run_eq.sh, with the real backend) */

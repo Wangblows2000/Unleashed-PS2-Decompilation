@@ -16,7 +16,7 @@ uint32_t dc_vu1n_ivb[8 * DC_VU1N_IVMAX] __attribute__((aligned(32)));
 uint32_t ta_less[3], ta_farn[3], ta_cnt[3], *ta_wp[3]; uint16_t ta_farr[3][TA_FAR_MAX][2];
 uint32_t dc_vu1_kgen; volatile uint32_t dc_vu1_ta_sopen; int dc_vu1_ta_on; uint32_t dc_vu1n_fb_gen, dc_vu1n_fb_last[12]; const uint32_t *dc_vu1n_fb_g; uint32_t dc_vu1n_fb_n; dc_vu1_ta_t dc_vu1n_fb_k;
 int dc_vu1n_run_open(const uint32_t *t, int s) { (void)t; (void)s; return 0; } 
-void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_ta_close(void) {} void gs_pvr_vu_cancel(void) {} void gs_pvr_vu_cull(uint32_t c) { (void)c; }
+void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_ta_close(void) {} void gs_pvr_vu_cancel(void) {} void gs_pvr_vu_cull(uint32_t c) { (void)c; } uint32_t gs_pvr_uv_next; uint32_t gs_pvr_vu_uv16(float s, float t) { (void)s; (void)t; return 0; } float dc_skin_uvmax[2];
 int gs_pvr_vu_depth(void) { return 0; }  int gs_pvr_vu_low(uint32_t n) { (void)n; return 0; }
 int gs_pvr_vu_mark(dc_vu1_mark_t *m, uint32_t a) { (void)m; (void)a; return 0; } int gs_pvr_vu_two(dc_vu1_out_t *o, const dc_vu1_mark_t *m, dc_vu1_ta_t *k, uint32_t a, uint32_t n) { (void)o; (void)m; (void)k; (void)a; (void)n; return 0; }
 void gs_pvr_vu_two_grow(dc_vu1_out_t *o) { (void)o; } void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int f) { (void)o; (void)k; (void)f; }

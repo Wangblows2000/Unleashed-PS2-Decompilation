@@ -175,12 +175,12 @@ def parts(st, free):
 def skin(data, bone1, color=0, free=True):
     """skinned mesh packet (vertex list flags 0x11: two bones, 0x31: one) -> native packet (dc_nnmesh.h DC_NM1_SKIN), None = not one: a vertex that several
     strips have is there once, all of one bone (or of one pair) together, and the strips say which one, with their uv.
-    header (the grid's first word: the bones used, bit by bit), then the parts: u16 batches, vertices, runs, words of the part; a word per batch (vertices, strip starts);
+    header (the grid's words: the bones used, bit by bit; the parts' number; floats, the largest |u| and |v| in the strips' units), then the parts: u16 batches, vertices, runs, words of the part; a word per batch (vertices, strip starts);
     a word per run: u8 bones A, B (the same: one bone), u16 vertices; color: a u16 per batch, its smallest GS alpha; 20 bytes a vertex: position, s16 unit
     normal / 32767, u16 weight of B / 65535; 6 bytes a strip vertex: u16 24 x its number, s16 uv / 2048; one more of zeros (dc_skin_e reads one ahead)
     color (flags 0x12, 0x32; format + TA): in the normal's place the colour as in DC_NM1_TA records, 0
     free: the strips may be drawn in another order (parts)"""
-    w = struct.unpack('<%dI' % (len(data) // 4), data); p, st, bones, top = 0, [], 0, 0x200
+    w = struct.unpack('<%dI' % (len(data) // 4), data); p, st, bones, top, big = 0, [], 0, 0x200, [0, 0]
     while any(w[p:]):
         while w[p] == 0: p += 1
         if w[p] != 0x01000404: return None
@@ -199,6 +199,7 @@ def skin(data, bone1, color=0, free=True):
             if a == b: wt = 0
             uv = [int(math.floor(x * 2048 + 0.5)) for x in f[8:10]]
             if max(map(abs, uv)) > 32767: return None
+            big = [max(x, abs(y)) for x, y in zip(big, uv)]
             z = 0
             if color:
                 c = w[q + 4:q + 8]                          # integers R G B A, the GIF packet's: a byte of each
@@ -235,7 +236,7 @@ def skin(data, bone1, color=0, free=True):
         b += b''.join(k[3] for k in U) + ev; b += bytes(-len(b) % 4)
         if len(b) // 4 + 2 > 0xFFFF: return None
         out.append(struct.pack('<4H', len(ns), len(U), len(run), len(b) // 4 + 2) + b); nb += len(ns)
-    b = struct.pack('<8I', MAGIC, 0, nb | (SKIN | (BONE1 if bone1 else 0) | (TA if color else 0)) << 16, sum(map(len, st)), bones, len(out), 0, 0) + b''.join(out)
+    b = struct.pack('<6I2f', MAGIC, 0, nb | (SKIN | (BONE1 if bone1 else 0) | (TA if color else 0)) << 16, sum(map(len, st)), bones, len(out), *big) + b''.join(out)
     b = bytearray(b + bytes(-len(b) % 16)); struct.pack_into('<I', b, 4, len(b) // 4)
     return bytes(b)
 
@@ -354,4 +355,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v14', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v15', convert)}

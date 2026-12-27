@@ -89,6 +89,7 @@ def skin_check(a, b, one, color=0, order=0):
         S.append([a[p + 32 + 48 * i:p + 80 + 48 * i] for i in range(n)]); p += 16 * num
     T, bones, nv, nb = skin_strips(b, one, color)
     assert len(S) == len(T) and sum(map(len, S)) == nv, 'strips'
+    assert struct.unpack_from('<2f', b, 24) == tuple(max(abs(v[k]) for t in T for v in t) for k in (5, 6)), 'largest |u|, |v|'
     def same(s, t):                                        # -> bones used, or None: another strip
         used = 0
         for v, (rb, ra, pos, nn, wt, u0, u1) in zip(s, t):

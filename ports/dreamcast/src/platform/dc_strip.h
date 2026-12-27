@@ -28,6 +28,7 @@ uint32_t dc_strip_run(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const s
 /* the same for a DC_NM1_SKIN packet: nb batches from the word ns on, their records at rec, bones: the set of bones used */
 struct dc_nm1_ev; struct dc_nm1_part;
 uint32_t dc_skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb, uint32_t bones, const struct dc_nm1_ev *rec, const uint32_t top[2], const struct dc_nm1_part *part);
+extern float dc_skin_uvmax[2];          /* dc_vu1.c: the mesh's largest |u|, |v| in dc_nm1_ev_t's units (0 0: not known, a packet of an older converter) */
 extern uint32_t dc_skin_mesh;           /* dc_vu1.c: 0 = the next part is another mesh's or the program ran in between; dc_skin_run's note of what it keeps for the next one */
 typedef struct { uint32_t skruns, skbatches, skverts, sksome; } dc_skin_stats_t;
 extern dc_skin_stats_t dc_skin_stats;
