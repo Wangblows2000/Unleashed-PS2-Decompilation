@@ -91,6 +91,7 @@ Delete this file when the batch is through.
 | dc743b718 | new cold order: 139 functions that run every update stand on one page (hw-kos21 a2a23b56f; the list only, checked by ac11) | late-stage; page copies in a replay 7,233 -> 502 (boss 0x2E), 7,855 -> 1,703 (0x11), learned from the same runs | IN c21b, sent to the Deck before its link. Risk: a stage without a log can get up to 40 % more page copies |
 | acf570ff2 | FPUDETECT=1: the symbol table is filled after dc_cold_init (hw-coll; read by ac11) | 0 (dev builds only) | a build with FPUDETECT=1 |
 | 4392683a3 | crash fix: 0x615610 hands the plane to the triangle's call (TLB miss in 0x59E800; c20 and c21 have the fault, every stage) (hw-tri; read by ac11 against the original code) | 0 (crash, wrong contact normals) | IN c21b. Game, console |
+| 763a3de3f | 45 small functions that run all the time are resident (hot.txt, hw-kos21; list checked by ac11) | late-stage; page copies in a replay 1,496 -> 1,269 (0x11), 877 -> 785 (0x2E) | NOT in c21b; link (5-12 KB), game, console |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
