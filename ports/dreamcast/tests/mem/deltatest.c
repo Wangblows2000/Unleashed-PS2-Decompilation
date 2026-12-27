@@ -1105,9 +1105,48 @@ play:;
         o = irq_disable();
         i0 = fidx(reg[qid].apt[0]);
         c_held = 0;
-        int d2 = fdrop(i0, 1), q2 = adq[sl], h2 = adh[sl] != 0;    /* the base left VRAM: not dropped, queued again */
+        int d2 = fdrop(i0, 1), q2 = adq[sl], h2 = adh[sl] != 0;    /* the base left VRAM: not dropped, the AD stays */
         irq_restore(o);
-        CHECK("play_ad_base_gone", !d2 && q2 == 1 && !h2 && reg[qid].apt[0], "drop %d adq %d adh %d", d2, q2, h2);
+        CHECK("play_ad_base_gone", !d2 && q2 == 1 && h2 && reg[qid].apt[0], "drop %d adq %d adh %d", d2, q2, h2);
+        {   /* no raw slot to be had and pages going round: a page out of use leaves as its AD alone, its return reads the disc */
+#define OLD0() (i0 = fidx(reg[qid].apt[0]), fref[i0] = FR_NZ, fseen[i0] = (uint16_t)(use64() - FCOLD64), play64 = (uint16_t)(use64() - FCOLD64), tlb_flush_dyn())
+#define DRY(on) (dry = (on), dry64 = use64())
+            a_on = 1; a_slots = 0;
+            o = irq_disable(); OLD0(); DRY(1); play64 = use64();
+            int g0 = fdrop(i0, 1);                       /* the play has just begun: stays */
+            OLD0(); DRY(0);
+            g0 |= fdrop(i0, 1) || !adh[sl];              /* the code cache may still give a slot: stays */
+            OLD0(); DRY(1);
+            const uint32_t rf2 = nrefill;
+            int g3 = fdrop(i0, 1) && !reg[qid].apt[0] && (sdm[sl] & SDM_AD);
+            irq_restore(o);
+            const int g4 = QCHECK(0) && nrefill == rf2 + 1 && adh[sl];
+            CHECK("play_list_drop", !g0 && g3 && g4, "early %d drop %d back %d refills %u", g0, g3, g4, (unsigned)(nrefill - rf2));
+            wrw(VA11 + 20, QF(0, 5) ^ 1u);               /* stored to since: the list is stale, the page stays */
+            o = irq_disable(); OLD0(); DRY(1);
+            const int g5 = !fdrop(i0, 1) && !adh[sl] && adq[sl] == 1 && reg[qid].apt[0];
+            irq_restore(o);
+            CHECK("play_list_stale", g5 && rdw(VA11 + 20) == (QF(0, 5) ^ 1u), "%d", g5);
+            wrw(VA11 + 20, QF(0, 5));
+            ra_thd = thd_current;
+            const int c0 = a_calls;
+            for (int k = 0; k < 3; k++) { o = irq_disable(); OLD0(); irq_restore(o); ad_ahead(); }
+            thd_set_prio(thd_current, PRIO_DEFAULT);
+            const int g6 = adh[sl] != 0;
+            CHECK("play_list_made", g6 && a_calls == c0 + 1, "adh %d reads %d starved %lu cut %lu free %lu", g6, a_calls - c0, (unsigned long)ad.starved, (unsigned long)ad.cut, (unsigned long)frames_free());
+            o = irq_disable(); OLD0(); DRY(1);
+            const int g7 = fdrop(i0, 1);
+            irq_restore(o);
+            a_on = 0; ad_back();                         /* the play has ended */
+            const int g8 = reg[qid].apt[0] != 0;
+            CHECK("play_list_back", g7 && g8 && QCHECK(0) && adh[sl], "drop %d back %d", g7, g8);
+            c_play = 0;
+            o = irq_disable(); OLD0(); fseen[i0] = use64();
+            const int g9 = fdrop(i0, 1);                 /* a load, the page just used: stays */
+            irq_restore(o);
+            c_play = 1; dry = 0;
+            CHECK("load_list_stays", !g9 && adh[sl] && reg[qid].apt[0], "%d", g9);
+        }
         c_held = 1;
         for (int k = 0; k < 3 && !adh[sl]; k++) ad_pass();
         o = irq_disable();
