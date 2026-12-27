@@ -119,6 +119,7 @@ Delete this file when the batch is through.
 | 2b8a2edb8 | Frame Skip: check of a release disc with a saved setting (fskip_save.sh) | 0 (test only) | - |
 | 0d5c4dbec | hw-matrec + hw-inittag: material records, register tags, 0x5380D0 | 0.35-0.45 DR estimated (hw-inittag's share not in it) | never run in the game; no GS-GUARD register left out / VU1-GUARD constant or material left out in the first stats run |
 | 4b8fe2eb5 | hw-kernm: VU1 kernels + strip table (hw-tabatch without 5c1479780) | see PERF_LEDGER, estimates | run_eq / near_eq of the merge still running at a03b: differs = back out this whole merge |
+| c3b9eebdb | hw-quad2d: 2D quads take the short way with depth 1 | not measured | never linked or run; HUD, menus, fades wrong = suspect |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
