@@ -61,7 +61,7 @@ u32 __real_func_00101E20(u32) { return 0; }
 /* the draw's callees: not reached here */
 #define NO(r, f, ...) r f(__VA_ARGS__) { abort(); }
 NO(u32, __real_func_00101890, u32, u32, u32, u32) NO(u32, __real_func_00101AB0, u32, u32, u32, u32) NO(u32, __real_func_00101120, u32, u32, u32, u32, u32, u32, u32, u32) NO(u32, func_000FFD20, u32)
-NO(u32, func_000FF6E0, u32, u32, u32, u32) NO(u32, __wrap_func_00537B60, u32, u32) NO(u32, Matrix4_Multiply, u32, u32, u32)
+NO(u32, func_000FF6E0, u32, u32, u32, u32) NO(u32, __wrap_func_00537B60, u32, u32) NO(u32, Matrix4_Multiply, u32, u32, u32) NO(u32, func_005184C0, u32, u32, u32)
 }
 static void emitter(u32 P, u32 id, u32 kind) {
     for (u32 a = P; a < P + 0xBE0; a += 4) MF(a) = rnd() % 8 ? rf(4) : 0;
