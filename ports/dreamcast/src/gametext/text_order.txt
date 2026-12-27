@@ -76,7 +76,9 @@ dc_nnmesh_run @74e0
 +g2_fifo_wait
 gs_pvr.o:conv_vertex @7760
 +IMP_intrman_18
-__wrap_func_0039BAD0 @7ac0
+dc_gamefast.o:gf_nn_rots @7ac0
+dc_gamefast.o:gf_nn_line @7c20
+__wrap_func_0039BAD0 @7d20
 +__wrap_func_0052C660
 cri_adxf_dc.o:rf_tc_fill @84a0
 +sip_shutdown
