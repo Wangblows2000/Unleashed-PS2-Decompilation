@@ -69,9 +69,9 @@ static void pvr_list_finish(void) { static const uint32_t end[8]; idle("end of l
 #define CHK_ENTRIES(l, p, n) ((void)0)
 #define chk_list_end(l, k) ((void)0)
 /* fog colour / render start of pvr_ta.c: no render runs here, ta_release may write the registers (nothing to model) */
-static uint32_t ta_fogcol, fog_q;
+static void fog_next(void) {}
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));
-static void render_regs(void) { (void)fog_q; }
+static void render_regs(void) {}
 static void ta_depths(int l, const ta_seg_t *s, int n, int k) {}
 #define ITP_ENTRIES(p, n) ((void)0)
 static void bus_free(const char *what); static void ta_sync(void);
