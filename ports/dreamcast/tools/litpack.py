@@ -5,6 +5,7 @@ usage: litpack.py ELF PROFILE.xz LITOPT          (LITOPT: tools/lit/litopt.c com
 A quarter of the operand cache misses of a frame were pc-relative loads (docs/SH4_PERF.md): GCC lays a pool out in the order of the
 code, so the words of paths nobody takes lie between the others, and neighbours do not share a line. In place, no code address and no
 size changes:
+0. tools/lit/paste.py: callees of one or two instructions go into the call's own place, a callee that only passes the call on is left out.
 1. mov.l word,Rn / jsr @Rn (jmp @Rn) in one straight run, Rn = r0..r3 that neither the target nor anything behind the call reads, target in reach -> nop / bsr (bra).
 2. Two pool words change places, or equal words are read from one place, where litopt expects fewer missed lines. Only the
    displacement of mov.l @(disp,pc) / mova and the pool words change; in .cold a word stays in its 4 KiB page. Relocation entries
@@ -13,6 +14,7 @@ Then every load is compared with the ELF as it came: same register, same value, 
 import bisect, collections, lzma, os, struct, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lit'))
 from elf_lit import Elf, parse, cond, NOP
+from paste import paste
 A = {chr(c): i for i, c in enumerate([c for c in range(35, 127) if c != 92][:90])}
 def uses(w, r):
     """can the instruction w read or write general register r? (yes when in doubt)"""
@@ -90,7 +92,7 @@ def main():
         f = parse(e, v, z)
         if isinstance(f, str): skip[f] += 1
         else: fs.append(f)
-    old = bytes(e.b); cold = [(v, v + z) for q, m in zip(e.S, e.nm) if m == '.cold' for v, z in ((q[3], q[5]),)]
+    cold = [(v, v + z) for q, m in zip(e.S, e.nm) if m == '.cold' for v, z in ((q[3], q[5]),)]
     val = lambda a: (struct.unpack_from('<I', old, e.off(a))[0], a in e.rel)
     # names of the profile, before anything moves
     txt = lzma.decompress(open(prof, 'rb').read()).decode().split('\n'); k = txt.index(''); names, runs = txt[:k], txt[k + 1:]
@@ -107,6 +109,10 @@ def main():
                     for x in f.move: d[e.key(x)].append(x)
                 l = memo[p[0]].get(p[1], ()); t = l[int(p[2])] if int(p[2]) < len(l) else l[0] if l else None
         where.append(t)
+    # 0. very small callees; what follows takes the result as the ELF it got
+    ch, sent, pasted = paste(e, fs); fs = [parse(e, f.v, f.z) if f.v in ch else f for f in fs]; old = bytes(e.b)
+    for f in fs: assert not isinstance(f, str), 'a changed function reads as: ' + f
+    keep = {t for f in fs for t in f.fixed + f.move}; where = [t if t in keep else None for t in where]
     # 1. calls
     calls = near(e, fs); code = {}
     for ld, pc, w in calls: code[ld] = NOP; code[pc] = w
@@ -161,8 +167,8 @@ def main():
             struct.pack_into('<H', b, o, struct.unpack_from('<H', old, o)[0] & 0xFF00 | d >> 2); moved += 1
     check(e, old, fs, calls, set(put), left)
     open(path, 'wb').write(b)
-    print('litpack: %d functions (%s left alone), %d near calls, %d loads with a new place, %d of %d reads of the profile found' %
-          (len(fs), ', '.join('%d %s' % (n, k) for k, n in skip.items()) or 'none', len(calls), moved, got, got + lost))
+    print('litpack: %d functions (%s left alone), %d small callees pasted, %d calls sent on, %d near calls, %d loads with a new place, %d of %d reads of the profile found' %
+          (len(fs), ', '.join('%d %s' % (n, k) for k, n in skip.items()) or 'none', pasted, sent, len(calls), moved, got, got + lost))
 def check(e, old, fs, calls, put, left):
     """the new image against the old one, from the bytes alone"""
     nw = Elf.__new__(Elf); nw.__dict__.update(e.__dict__); nw.rel = {}
@@ -194,4 +200,4 @@ def check(e, old, fs, calls, put, left):
     for k in ch:
         for j in range(k, min(k + 4096, len(old))):
             if old[j] != e.b[j]: p = bisect.bisect_right(st, j) - 1; assert p >= 0 and j < cov[p][1], 'byte %x changed' % j
-if __name__ == '__main__': main()
+if __name__ == '__main__': sys.modules['litpack'] = sys.modules['__main__']; main()

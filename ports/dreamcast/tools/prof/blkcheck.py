@@ -9,7 +9,7 @@ same arguments, branch on the same condition to ways that match again, and retur
 uses it (GCC's delay slot pass picks other instructions for the slots when the blocks lie in another order). For the new function alone:
 every branch ends in the function, every pc-relative load reads data and not code, no delay slot holds a branch or a pc-relative load.
 (A displacement out of range stops the assembler.)"""
-import collections, multiprocessing, os, subprocess, sys
+import collections, gc, multiprocessing, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blocks
 RTS, RTE = 0x000B, 0x002B
@@ -84,7 +84,7 @@ class Elf:
                 if a and s not in ('.bss', '.sbss', '.stack'): f.seek(o); self.img.append((a, f.read(z), s))
         self.fn = collections.defaultdict(list); self.at = {}; every = blocks.functions(path)
         for a, z, n in every: self.fn[n].append((a, z)); self.at.setdefault(a, n)
-        self.size = {}; self.where = {}; self.a_dead = {}
+        self.size = {}; self.where = {}; self.few = {}; self.a_dead = {}
         for l in subprocess.run(['sh-elf-nm', '-S', path], capture_output=True, text=True).stdout.splitlines():
             p = l.split()
             if len(p) < 3: continue
@@ -103,6 +103,30 @@ class Elf:
         if s[0] != '.': return 'sym', s, signed(v - self.where.get(s, 0))
         n = self.name(v)                                                 # against a section: only the address says what is meant
         return ('sym', s, 'outside') if n == v and a in self.rel else n  # an array's address less a constant can lie outside every section
+    def small(self, to):
+        """(target behind callees that only pass the call on, the addresses of its instructions when they are few and have no branch or call)"""
+        t = TERM[to]; a = self.where.get(t[1][1]) if t[0] == 'lit' and isinstance(t[1], tuple) and len(t[1]) == 2 and t[1][0] == 'sym' else None
+        if a is None: return to, None
+        for _ in range(6):
+            if a not in self.few: self.few[a] = self.look(a)
+            k, v = self.few[a]
+            if k != 'on': break
+            a = v
+        return mk('lit', self.name(a)), v if k == 'leaf' else None
+    def look(self, a):
+        n = max([z for s, z in self.fn.get(self.at.get(a), []) if s == a], default=0) // 2; w = [self.rd(a + 2 * i, 2) for i in range(min(n, 21))]; out = []
+        for i in range(len(w) - 1):
+            if w[i] == RTS: return 'leaf', [p for p in out + [a + 2 * i + 2] if self.rd(p, 2) != 9]
+            if w[i] >> 8 in (0x89, 0x8B, 0x8D, 0x8F) or w[i] >> 12 in (10, 11) or w[i] & 0xF0FF in (3, 0x23, 0x400B, 0x402B) or w[i] == RTE or len(out) > 5: break
+            out.append(a + 2 * i)
+        # only a call: load [pr saved, before or after it], jsr / jmp, nop, [pr back, rts, nop]
+        c = [x for x in w if x != 9]; j = 0x4F22 in c[:2]
+        if j: c.remove(0x4F22)
+        if len(c) > 1 and c[0] >> 12 == 13 and c[1] == (0x400B if j else 0x402B) | c[0] & 0xF00 and (not j or c[2:4] == [0x4F26, RTS]):
+            i = next(i for i, x in enumerate(w) if x >> 12 == 13); k = next(i for i, x in enumerate(w) if x == c[1])
+            v = self.rd((a + 2 * i & ~3) + 4 + 4 * (w[i] & 255), 4)
+            if w[k + 1] == 9 and v in self.at: return 'on', v
+        return 'far', a
     def name(self, v):
         """a constant that is an address of the program: by symbol, or by what lies there"""
         import bisect
@@ -130,8 +154,9 @@ class Side:
     def __init__(self, e, a, z):
         import bisect
         i = bisect.bisect_right(e.sorted, a); n = e.sorted[i] if i < len(e.sorted) else a + z
-        self.e, self.a, self.z = e, a, z if n < a + z or n > a + z + 256 else n - a; self.code = set(); self.data = set(); self.table = 0; self.called = set(); self.calls = []; self.behind = []
+        self.e, self.a, self.z = e, a, z if n < a + z or n > a + z + 256 else n - a; self.code = set(); self.data = set(); self.table = 0; self.called = set(); self.calls = []; self.behind = []; self.away = False
     def op(self, pc):
+        if self.away: return self.e.rd(pc, 2)
         if not self.a <= pc < self.a + self.z: raise Bad('leaves the function at %#x' % pc)
         self.code.add(pc); return self.e.rd(pc, 2)
     def plain(self, st, pc, slot=False):
@@ -208,7 +233,9 @@ class Side:
                 if pc in seen: return ('loop',)
                 seen.add(pc); continue
             if w >> 12 == 0xB or w & 0xF0FF in (0x400B, 0x0003):
-                to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else self.target(w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); self.call(st, to); pc += 4; self.behind.append(pc); k = TERM[to]
+                to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else self.target(w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); to, small = self.e.small(to)
+                if small is not None: self.inside(st, small); pc += 4; continue
+                self.call(st, to); pc += 4; self.behind.append(pc); k = TERM[to]
                 if k[0] == 'jsr': k = TERM[k[2]]
                 if k[0] == 'lit' and k[1][0] == 'sym': self.called.add(k)
                 if k in NORETURN: return ('stop', 'a call that does not come back')
@@ -228,7 +255,15 @@ class Side:
                 seen.add(pc); continue
             self.plain(st, pc); pc += 2
     def tail(self, st, pc, to):
-        self.plain(st, pc + 2, True); self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS'])); return ('stop', to)
+        self.plain(st, pc + 2, True); to, small = self.e.small(to)
+        if small is not None: self.inside(st, small); return ('stop', 'rts')
+        self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS'])); return ('stop', to)
+    def inside(self, st, pcs):
+        """a callee of a few instructions, on the caller's state: the same whether it is called or stands in the caller"""
+        self.away = True
+        try:
+            for p in pcs: self.plain(st, p)
+        finally: self.away = False
     def target(self, kind, v):
         """what a call through a register calls: the function itself when the register holds the address of one, so that it equals a bsr"""
         t = TERM[v]
@@ -576,7 +611,8 @@ def main():
         if not p or len(p) != len(q): res['not in both'] += 1; continue
         todo += [(n, *i, *j) for i, j in zip(p, q)]
     soft = []
-    with multiprocessing.get_context('fork').Pool() as pool:
+    gc.collect(); gc.freeze()                                             # the two workers share what is read; each needs up to 350 MB, so no more of them
+    with multiprocessing.get_context('fork').Pool(2) as pool:
         for n, moved, t, e, k in pool.imap_unordered(one, todo, 4):
             never |= {i[1][1] for i in k if len(i[1]) < 3 or not i[1][2]}
             if not e and t: e = '; '.join(sorted(t))                     # what the walk could only note is not proven

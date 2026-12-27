@@ -690,6 +690,18 @@ nobody takes stand between the used ones. The step after PINCHECK / PLACECHECK w
 - `mov.l lit,Rn / jsr @Rn` (jmp) with a target within 4 KB becomes `nop / bsr` (bra), only when the target does not read Rn and nothing behind the call counts on it. libgcc's `___moddi3` calls twice through one r3
   because its helper leaves r3 alone, GCC's -fipa-ra does the same: the first version missed that and the disc crashed at boot.
 
+Before that, tools/lit/paste.py works on the calls themselves, again without moving anything:
+- a function of one or two instructions goes into the place of the call to it (`mov.l lit,Rn / jsr @Rn / slot`); one that starts with a constant takes over the load and its pool word.
+- a function that only passes the call on is skipped: the pool word gets the place it goes to, when every load of that word is a call.
+c20: 4,188 calls replaced, 2,107 sent on. **Estimate, not measured in a run** (replay of the five traces, instruction side only): 1,800-2,400 instructions and 190-260 missed lines
+an update less, 0.037-0.051 ms in every stage. blkcheck.py, which now follows a passed-on
+call and looks into callees of a few instructions, over all changed functions of c20 (with litpack's own changes): 7,118 proven the same, 214 not: 199 differ only in the call's address left in
+r0 / r1 at a return, 13 have a switch table whose padding the walk takes for code, `__vfprintf_r` has too many ways, func_004CBF90 (one word, one call, a callee that only passes on) was read by hand. 60 functions damaged on purpose (call targets, pasted instructions): all flagged.
+Three refusals since: a word that code outside the functions taking part may load stays (c20: 5), a function some table enters in the middle stays (2), and only words that were free to move may change.
+
+Looked at and left: filling the empty delay slots (0.6 % of the instructions run are nops, about 0.02 ms could be had); Matrix4_Multiply for matrices whose last column is 0 0 0 1 (~30 of its
+145 cycles, and zeros would change sign); func_00172120 as a native (its own 781 instructions run once an update, 0.01-0.02 ms: the time under it is the character proxy's and the ray casts').
+
 Functions tools/lit/elf_lit.py does not understand completely stay as they are (84 of 31,413 in c20). The tool compares every load of the result with the ELF it got and writes nothing after a difference.
 `blkcheck.py NEW OLD LIST` (LIST: the changed functions) proves the same independently, registers kept over calls included. c20, all 4,088 changed
 functions (names with several copies counted per copy): 4,008 proven the same, 122 not: 111 differ only in the r0 / r1 left at a return (the address that is no longer loaded, no result), 10 have a switch table
