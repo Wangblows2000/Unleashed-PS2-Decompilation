@@ -168,7 +168,8 @@ static int ovl_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         const dc_ovl_hdr *h = &res[r].h;
         if (!res[r].on || va - h->va >= h->npages * DC_VM_FRAME) continue;
         uint32_t pg = (va - h->va) / DC_VM_FRAME, off = pg * DC_VM_FRAME, key = DC_OVL_L2KEY + (va - DC_OVL_VA) / DC_VM_FRAME;
-        if (len == DC_VM_FRAME && dc_cold_frame_get(dst, key) == 0) { l2ins++; rep_l2++; report(); return 0; }
+        int rc;
+        if (len == DC_VM_FRAME && (rc = dc_cold_frame_get(dst, key, dc_vm_fault_va - va)) >= 0) { l2ins++; rep_l2++; report(); return rc; }
         uint32_t n = h->code - off < len ? h->code - off : len, nsct = (n + 2047) / 2048, s = 0;
         uint64_t t0 = timer_ns_gettime64();
         if (disc_read(res[r].f.lba + (h->code_off + off) / 2048, nsct, dst)) {
