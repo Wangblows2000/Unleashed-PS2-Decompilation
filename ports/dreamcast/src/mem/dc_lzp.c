@@ -123,10 +123,16 @@ static int decode(uint32_t p, uint8_t *frame, const uint8_t *in, uint8_t *side) 
 
 /* where a page's sectors go: a plain page straight into place, a compressed one at the frame's end */
 static uint8_t *page_dst(uint32_t page, uint8_t *fr) { return page_raw(page) ? fr : fr + DC_LZP_PAGE - page_nsct(page) * 2048; }
+uint32_t dc_lzp_packed(uint32_t page) { return page < npg && !page_raw(page) ? page_nsct(page) : 0; }
+void (*dc_lzp_got)(uint32_t page, const uint8_t *data, uint32_t bytes);
 int dc_lzp_page_finish(uint32_t page, void *frame) {
+    if (dc_lzp_got && !page_raw(page)) dc_lzp_got(page, page_dst(page, frame), page_nsct(page) * 2048);
+    dc_lzp_stats.sct += page_nsct(page); dc_lzp_stats.plain_sct += (page_len(page) + 2047) / 2048;
+    return dc_lzp_page_unpack(page, frame);
+}
+int dc_lzp_page_unpack(uint32_t page, void *frame) {
     uint8_t *fr = frame;
     uint32_t len = page_len(page), nsct = page_nsct(page), end = len;
-    dc_lzp_stats.sct += nsct; dc_lzp_stats.plain_sct += (len + 2047) / 2048;
     if (page_raw(page)) { dc_lzp_stats.raw++; end = nsct * 2048; }
     else {
         uint8_t side[DC_LZP_SIDE] __attribute__((aligned(4)));

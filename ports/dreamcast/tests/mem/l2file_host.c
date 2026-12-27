@@ -193,13 +193,42 @@ static void *dc_vm_frame_take(void (*out)(void *)) {
 static void dc_vm_frame_give(void *f) { fpinned[((uintptr_t)f - FBASE) / DC_VM_FRAME] = 0; }
 static int dc_vm_resident(uint32_t va) { for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == (va - cold_lo) / DC_VM_FRAME) return 1; return 0; }
 static int dc_lzp_page_submit(const int *f, uint32_t pg, void *fr, dc_disc_req *r) { (void)f; (void)pg; (void)fr; r->state = DC_DISC_REQ_QUEUED; n_read++; return 0; }
-static int dc_lzp_page_finish(uint32_t pg, void *fr) { fhave[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0xFFFF; ftg[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0x1000u + pg; return 1; }
+static void disc_put(uint32_t pg, void *f);
+static int dc_lzp_page_finish(uint32_t pg, void *fr) { ftg[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0x1000u + pg; disc_put(pg, fr); fhave[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0xFFFF; ftg[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0x1000u + pg; return 1; }
 static unsigned dc_overlay_pages(uint32_t *key) { *key = DC_OVL_L2KEY; return 0; }   /* no overlay loaded: the sweep of its pages is not tested here (events() sets their rank itself) */
 static int dc_overlay_page_submit(uint32_t k, void *d, dc_disc_req *r) { (void)k; (void)d; (void)r; return -1; }
 static int dc_overlay_page_ok(uint32_t k, void *d) { (void)k; (void)d; return 0; }
 static uint32_t listed;                                   /* src/mem/dc_fileorder.c: this entry is in the stage's list */
 static int fo_find(uint32_t sa, uint32_t eo) { (void)eo; return sa && sa == listed ? 0 : -1; }
+/* packed pages (dc_coldpk.h): every 4 KiB unit of VRAM carries (page, unit of the page) */
+static uint32_t utag[NBLK][16], c_tag, n_pkget, n_pkbad;
+static uint8_t fbadu[NFR];
+static uint32_t dc_lzp_packed(uint32_t pg) { return pg >= NPG || pg % 13 == 5 ? 0 : 15 + pg * 7 % 15; }
+static uint32_t uat(const void *p, uint32_t *u) { const uint32_t a = (uint32_t)(uintptr_t)p - VBASE; *u = a / 4096 % 16; if (a / VPITCH >= NBLK) { FAIL("bad unit %p", p); return 0; } return a / VPITCH; }
+static uint32_t fru(const void *p, uint32_t pg) { return ((uint32_t)((uintptr_t)p - FBASE) % DC_VM_FRAME - (DC_VM_FRAME - dc_lzp_packed(pg) * 2048)) / 4096; }
+static void vram_put_n(uint8_t *d, const uint8_t *s, uint32_t n) {
+    uint32_t u; const uint32_t b = uat(d, &u); const uintptr_t a = (uintptr_t)s;
+    (void)n;
+    if (!vused[b]) FAIL("packed unit written to a free block");
+    if (a >= FBASE && a < FBASE + NFR * DC_VM_FRAME) {
+        const uint32_t pg = ftg[(a - FBASE) / DC_VM_FRAME] - 0x1000u;
+        utag[b][u] = 0; preempt();
+        if (!vused[b]) FAIL("block freed under a put");
+        utag[b][u] = pg * 32 + 1 + fru(s, pg);
+    } else utag[b][u] = c_tag;
+}
+static uint32_t rd_pg;
+static void dc_vram_rd_lines(void *d, const void *s, uint32_t lines) {
+    uint32_t u; const uint32_t b = uat(s, &u); const uintptr_t a = (uintptr_t)d;
+    (void)lines;
+    if (!vused[b]) FAIL("packed unit read from a free block");
+    if (a >= FBASE && a < FBASE + NFR * DC_VM_FRAME) { if (utag[b][u] != rd_pg * 32 + 1 + fru(d, rd_pg)) fbadu[(a - FBASE) / DC_VM_FRAME] = 1; }
+    else c_tag = utag[b][u];
+}
+static int dc_lzp_page_unpack(uint32_t pg, void *f) { const uint32_t k = (uint32_t)((uintptr_t)f - FBASE) / DC_VM_FRAME; ftg[k] = fbadu[k] ? 0xBADu : 0x1000u + pg; return 1; }
+static int dc_vm_resident(uint32_t va);
 #include "l2file_body.inc"
+static void disc_put(uint32_t pg, void *f) { if (pg < pg_nsum && dc_lzp_packed(pg)) pk_put(pg, (uint8_t *)f + DC_VM_FRAME - dc_lzp_packed(pg) * 2048, dc_lzp_packed(pg) * 2048); }
 #undef printf
 static uint16_t ftag_s[NFR];
 static int in_rep, in_tex, in_file, in_next, playing, corrupt_on;
@@ -226,6 +255,17 @@ static void check(const char *w) {
         if (s < L2_HEAD && l2_page[s] != s) FAIL("%s: head slot %u holds %u", w, s, l2_page[s]);
         if (l2_of[l2_page[s]] != s + 1) { n_spare++; if (s < L2_HEAD || !in_pager) FAIL("%s: slot %u holds %u, l2_of names %d (lost)", w, s, l2_page[s], (int)l2_of[l2_page[s]] - 1); }
     }
+    uint32_t own[PK_BLK] = { 0 }, nb = 0;
+    for (uint32_t i = 0; i < PK_PG; i++) for (uint32_t k = 0; k < pk_e[i].n; k++) {
+        const uint32_t pb = pk_e[i].u[k] / PK_UPB, pu = pk_e[i].u[k] % PK_UPB;
+        if (!pk_b[pb]) FAIL("%s: packed page %u has a unit in no block", w, pk_e[i].pg);
+        if (own[pb] >> pu & 1u) FAIL("%s: packed unit %u.%u twice", w, pb, pu);
+        if (pk_fr[pb] >> pu & 1u) FAIL("%s: packed unit %u.%u of page %u is free", w, pb, pu, pk_e[i].pg);
+        own[pb] |= 1u << pu;
+        if (!pk_e[i].dead && pk_e[i].busy == 0) { uint32_t u; const uint32_t vb = uat(pk_at(pk_e[i].u[k]), &u); if (utag[vb][u] != pk_e[i].pg * 32u + 1 + k && utag[vb][u] != 0xC0C0u) FAIL("%s: packed page %u unit %u holds %x", w, pk_e[i].pg, k, utag[vb][u]); }
+    }
+    for (uint32_t b = 0; b < PK_BLK; b++) { nb += pk_b[b] != NULL; if (!pk_b[b] && pk_fr[b]) FAIL("%s: free units without a block", w); if (pk_out == PK_BLK && pk_b[b] && (uint16_t)(own[b] | pk_fr[b]) != 0xFFFF) FAIL("%s: units of block %u lost (%04x free %04x)", w, b, own[b], pk_fr[b]); }
+    if (nb != pk_n) FAIL("%s: pk_n %u, %u blocks", w, pk_n, nb);
     if (nv != l2_nv) FAIL("%s: l2_nv %u, %u blocks", w, l2_nv, nv);
     if (copies > 6) FAIL("%s: %u copies running", w, copies);
 }
@@ -253,7 +293,13 @@ static int page_in(uint32_t pg) {
     int rc = l2_page_in(pg, j * DC_VM_PART + 8, dst);
     preempt();
     if (rc == DC_VM_FILL_PART && cold_part(NULL, cold_lo + pg * DC_VM_FRAME, 0)) { l2_victim(dst); rc = -1; n_gone++; }   /* pager_entry: L2 lost it before the frame was mapped */
-    if (rc < 0) { ftg[k] = PTAG(pg); ftag[k] = (uint16_t)pg; }   /* the disc */
+    if (rc < 0) {
+        fbadu[k] = 0; rd_pg = pg;
+        if (pg < pg_nsum && pk_get(pg, dst) == 0) { n_pkget++; if (ftg[k] != PTAG(pg)) { n_pkbad++; if (!corrupt_on) FAIL("packed page %u came out wrong", pg); pk_lose(pg); rc = -2; } }
+        else rc = -2;
+        if (rc == -2) { ftg[k] = PTAG(pg); disc_put(pg, dst); }
+        ftag[k] = (uint16_t)pg;                           /* the disc */
+    }
     fhave[k] = rc == DC_VM_FILL_PART ? (uint16_t)(1u << j) : 0xFFFF;
     if (ftg[k] != PTAG(pg)) FAIL("page-in of %u delivered %08x", pg, ftg[k]);
     fpg[k] = pg;
@@ -284,9 +330,9 @@ static void tex_op(void) {
     in_tex = 1;
     switch (rnd(9)) {
     case 8: if (rnd(4) == 0) {                            /* a slot in the compressed store's range (dc_zvram.c), back to VRAM at once here */
-            const uint32_t lo = VBASE + rnd(NBLK - 24) * VPITCH, hi = lo + 24 * VPITCH, nv = l2_nv, a = dc_cold_l2_give(lo, hi);
+            const uint32_t lo = VBASE + rnd(NBLK - 24) * VPITCH, hi = lo + 24 * VPITCH, nv = l2_nv, np = pk_n, a = dc_cold_l2_give(lo, hi);
             if (!a) break;
-            if (a < lo || a >= hi || l2_nv < L2_FLOOR || nv <= L2_FLOOR) FAIL("give: %x of %x..%x, slots %u -> %u", a, lo, hi, nv, l2_nv);
+            if (a < lo || a >= hi || l2_nv < L2_FLOOR || (nv <= L2_FLOOR && pk_n == np)) FAIL("give: %x of %x..%x, slots %u -> %u", a, lo, hi, nv, l2_nv);
             n_give++; pvr_mem_free((void *)(uintptr_t)a); } break;
     case 0: dc_cold_l2_release_idle(rnd(4) * DC_VM_FRAME); break;
     case 1: dc_cold_l2_release_keep(rnd(4) * DC_VM_FRAME); break;
@@ -303,6 +349,7 @@ static void tex_op(void) {
 }
 static void corrupt(void) {                               /* a VRAM word of a filed victim or head slot flips (row F) */
     uint32_t s = rnd(L2_MAX);
+    if (rnd(3) == 0) { const uint32_t i = rnd(PK_PG); if (pk_e[i].n && !pk_e[i].busy) { uint32_t u; const uint32_t b = uat(pk_at(pk_e[i].u[rnd(pk_e[i].n)]), &u); utag[b][u] = 0xC0C0u; } }
     if (l2s[s] && l2_page[s] != 0xFFFF && !l2_busy[s]) { vtag[blk(l2s[s])] = 0xC0220000u; n_corrupt++; }
 }
 static unsigned npin_vu(void) { unsigned n = 0; for (uint32_t k = 0; k < NFR; k++) n += fpinned[k] && fpg[k] - vu_pg < vu_n; return n; }
@@ -355,7 +402,7 @@ static void next_op(void) {
     if (next_f && next_rq.state == DC_DISC_REQ_QUEUED && rnd(2)) next_rq.state = rnd(50) ? DC_DISC_REQ_OK : DC_DISC_REQ_ERR;
     const uint32_t pg = next_rd; const int end = next_f && next_rq.state == DC_DISC_REQ_OK;
     next_poll();
-    if (end) { if (l2_of[pg]) n_next++; else n_lost++; }
+    if (end) { if (l2_of[pg] || pk_has(pg)) n_next++; else n_lost++; }
     if (playing) { if (rnd(8) == 0) { memset(next_try, 0, sizeof next_try); memset(ev_try, 0, sizeof ev_try); } next_keep(); }
     in_next = 0;
 }
@@ -381,6 +428,7 @@ static void run(uint32_t seed) {
     rng = seed * 2654435761u | 1u; started = 0; irq_off = 0; depth = 0;
     in_pager = in_rep = in_tex = in_file = in_next = playing = 0; next_pg = 24; next_n = 5; warm_pg = 24; warm_n = 15; ev_pg = 39; ev_n = 6; play_on = 0;
     memset(play_pi, 0, sizeof play_pi); memset(cd_gen, 0, sizeof cd_gen); for (uint32_t i = 0; i < 6; i++) play_pi[rnd(NPG)] = 1; corrupt_on = seed & 1;
+    memset(pk_e, 0, sizeof pk_e); memset(pk_b, 0, sizeof pk_b); memset(pk_fr, 0, sizeof pk_fr); pk_n = pk_short = 0; pk_out = PK_BLK;
     memset(l2s, 0, sizeof l2s); memset(l2_of, 0, sizeof l2_of); memset(l2_busy, 0, sizeof l2_busy); memset(l2_last, 0, sizeof l2_last);
     memset(fk_ah, 0, sizeof fk_ah); memset(l2_per, 0, sizeof l2_per); memset(fkey, 0, sizeof fkey); memset(fk_busy, 0, sizeof fk_busy); memset(fk_in, 0, sizeof fk_in);
     memset(vused, 0, sizeof vused); memset(vlent, 0, sizeof vlent); memset(fpinned, 0, sizeof fpinned);
@@ -398,6 +446,7 @@ static void run(uint32_t seed) {
     if (!corrupt_on && (l2_bad_r != bad0 || dc_perf_vf[DCV_L2RD] != vf0)) FAIL("seed %u: %u copies thrown away, no VRAM word was damaged", seed, l2_bad_r - bad0);
     if (next_f) { next_rq.state = DC_DISC_REQ_OK; next_poll(); }
     for (uint32_t s = 0; s < L2_MAX; s++) if (l2_busy[s]) FAIL("seed %u: slot %u left busy %u", seed, s, l2_busy[s]);
+    for (uint32_t i = 0; i < PK_PG; i++) if (pk_e[i].busy || pk_e[i].dead) FAIL("seed %u: packed entry %u left busy", seed, i);
     for (uint32_t k = 0; k < FK_N; k++) if (fk_busy[k]) FAIL("seed %u: key %u left busy", seed, k);
     for (int i = 0; i < 200 && (playing || l2_lent || held_pg); i++) { if (playing) { while (playing) rep_op(); } else { l2_reclaim(held_pg != 0); uint32_t keep = lend_pg & l2_lent; for (uint32_t p = 0; p < L2_HEAD; p++) if (!(keep >> p & 1u)) dc_vm_pin(cold_lo + p * DC_VM_FRAME, 1, 0); held_pg = lend_pg = keep; } }
     if (l2_lent) FAIL("seed %u: slots still lent %x", seed, l2_lent);
@@ -529,7 +578,7 @@ static void ranks(void) {
 }
 /* pages read ahead: 6 victim slots, 4 hold pages the game asked for or ran (file page, code, next tier, head), one a spare copy, one is empty */
 static void readahead(void) {
-    run(1); started = 0;
+    run(1); started = 0; memset(pk_e, 0, sizeof pk_e); memset(pk_b, 0, sizeof pk_b); memset(pk_fr, 0, sizeof pk_fr); pk_n = pk_short = 0;   /* these cases are about slots */
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(fkey, 0, sizeof fkey); memset(fk_in, 0, sizeof fk_in); memset(fk_ah, 0, sizeof fk_ah);
     memset(fk_pl, 0, sizeof fk_pl); memset(l2_of, 0, sizeof l2_of); memset(play_pi, 0, sizeof play_pi); vu_n = 0; play_on = 1; l2_play_start();
@@ -731,7 +780,7 @@ static void asked(void) {
 /* 12 victim slots hold the next tier and code this play ran once; 24 file pages of the load are asked for once each: none of those goes, before or
  * after FK_MANY; a page that comes back takes a slot */
 static void oneshot(void) {
-    run(1); started = 0;
+    run(1); started = 0; memset(pk_e, 0, sizeof pk_e); memset(pk_b, 0, sizeof pk_b); memset(pk_fr, 0, sizeof pk_fr); pk_n = pk_short = 0;   /* these cases are about slots */
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(fkey, 0, sizeof fkey); memset(fk_in, 0, sizeof fk_in); memset(fk_ah, 0, sizeof fk_ah); memset(l2_of, 0, sizeof l2_of);
     memset(play_pi, 0, sizeof play_pi); vu_n = 0; play_on = 1; l2_play_start();
@@ -759,7 +808,7 @@ static void oneshot(void) {
 }
 /* which slot l2_file takes: 6 victim slots, the frames hold pages 30..45 */
 static void policy(void) {
-    run(1); started = 0;
+    run(1); started = 0; memset(pk_e, 0, sizeof pk_e); memset(pk_b, 0, sizeof pk_b); memset(pk_fr, 0, sizeof pk_fr); pk_n = pk_short = 0;   /* these cases are about slots */
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(fkey, 0, sizeof fkey); memset(fk_in, 0, sizeof fk_in); memset(fk_ah, 0, sizeof fk_ah); memset(l2_of, 0, sizeof l2_of);
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) { l2s[s] = vm_alloc(); l2_page[s] = 0xFFFF; l2_nv++; }
@@ -815,6 +864,8 @@ int main(int argc, char **argv) {
     printf("l2file_host: %u further parts by their own miss, %u frames filled up, %u parts L2 had lost, %u pages lost before their frame was mapped\n", n_part, n_fillup, n_orphan, n_gone);
     if (!n_part || !n_fillup) FAIL("no part was copied");
     if (n_orphan > n_part / 1000) FAIL("%u parts lost: a slot went before its frame was filled up", n_orphan);   /* damaged slots, a drop during the page-in */
+    printf("l2file_host: packed pages: %u put, %u refused, %u gone, %u read (%u of them damaged), %u blocks taken, %u given back\n", pk_puts, pk_ref, pk_drops, pk_hits, n_pkbad, pk_ins, pk_outs);
+    if (!pk_puts || !pk_drops || !pk_hits || !n_pkbad || !pk_outs) FAIL("a way of the packed pages was not taken");
     printf("l2file_host: %u steps, %u stages, %u trades (%u of microcode pages), %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, given %u, moved %u, read ahead %u of %u (%u not kept): %s\n",
            n_step, stage_n, n_trade, n_vu, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, n_give, l2_moved, n_next, n_read, n_lost, fails || !n_vu || !n_give ? "FAILED" : "all pass");
     return fails != 0;

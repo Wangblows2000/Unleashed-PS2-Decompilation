@@ -159,9 +159,10 @@ static volatile uint32_t left;                /* a stage was played and nothing 
 /* a load or a play begins: the periods measured so far say nothing about it (load code comes back once a stage: a period of ~300 page-ins, and the
  * clock hardly moves in play, so it held its slot for the whole play in front of the file pages) */
 static void l2_phase(void) { memset(l2_last, 0, sizeof l2_last); memset(l2_per, 0, sizeof l2_per); }
+static void pk_play(void);
 static void l2_play_start(void) {
     static uint32_t gen = ~0u;
-    memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0; memset(l2_ceded, 0, sizeof l2_ceded);
+    memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0; pk_play(); memset(l2_ceded, 0, sizeof l2_ceded);
     if (gen != fk_now) { gen = fk_now; l2_phase(); }          /* not after a miss: back in play without a load, the stage's periods are still right */
 }
 /* page-ins until pg's expected next page-in; ~0 = unknown or overdue. The pages without a period, first the one whose loss costs most:
@@ -376,6 +377,7 @@ static uint32_t vram_move(void *dst, const void *src) {   /* slot -> slot, throu
     }
     return s;
 }
+#include "dc_coldpk.h"
 static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv > l2_nv_max) l2_nv_max = l2_nv; }
 #define FT_PART 0x8000u                       /* ftag: the frame holds only parts of its page (dc_vm_whole fills it up) */
 static int l2_partly(uint32_t s) {            /* slot s has what a frame still lacks of its page */
@@ -465,6 +467,7 @@ static void l2_held(uint8_t inf[sizeof l2_of / 8]) {
     memset(inf, 0, sizeof l2_of / 8);
     for (uint32_t k = 0; k < FK_N; k++) if (fk_ah[k] && !(fk_ls[k] && !fk_pl[k] && fk_gen[k] == fk_now)) inf[(FK_BASE + k) >> 3] |= (uint8_t)(1u << ((FK_BASE + k) & 7));
     if (ftag) for (uint32_t k = 0; k < nfpool; k++) { const uint32_t pg = ftag[k] & ~FT_PART; if (pg < sizeof l2_of) inf[pg >> 3] |= (uint8_t)(1u << (pg & 7)); }
+    if (pk_n) for (uint32_t k = 0; k < PK_PG; k++) if (pk_e[k].n && !pk_e[k].dead && pk_e[k].hits < PK_HOT) inf[pk_e[k].pg >> 3] |= (uint8_t)(1u << (pk_e[k].pg & 7));   /* packed too */
 }
 /* the victim slot whose loss costs least (IRQs masked; ~0 = none): empty, a spare copy (a frame holds the page too), else the page
  * expected latest, LRU among equals. Not a busy slot, not one of `skip` (a bit per slot). *far: when its page is due (~0 a spare copy) */
@@ -567,6 +570,7 @@ pick:
         uint32_t d = l2_due(pg);                          /* nothing known: it ran a moment ago, so before those but the file pages */
         if (ah) d = fk_ls[pg - FK_BASE] && !fk_pl[pg - FK_BASE] ? DUE_AHEAD : ~0u - 1u;   /* read ahead: an empty slot or a spare copy's, else none; a page of
                                                            * the stage's list: also that of a page behind the next tier (l2_ahead) */
+        else if (pk_cold(pg)) d = ~0u - 1u;               /* the packed copy stays: an empty slot or a spare copy's */
         else if (d > DUE_FILE_IDLE) d = DUE_FILE_IDLE;
         /* a file page the play drops now: rather than none, the slot of the file page unused longest that the play has not come back for either (nor one of
          * its list). Refused, it came back from the disc within seconds (0x18 late: 300-600 ms each) beside 18 pages of the load nobody had asked for */
@@ -827,7 +831,7 @@ static uint32_t l2_keep = L2_KEEP, l2_keep_max;           /* grow margin now, it
 static uint32_t l2_pk[2], l2_cap[2] = { ~0u, ~0u }, l2_win_flip, l2_win_ms;   /* this and the last L2_WIN flips: peak of the other VRAM users, slots after a release */
 static void l2_pressed(uint32_t got) {                    /* texture pressure took `got` bytes of victim slots: no more slots than are left
                                                            * for a window (a peak in bytes does not show a need for one large hole) */
-    if (got && l2_nv < l2_cap[0]) l2_cap[0] = l2_nv;
+    if (got && l2_nv + pk_n < l2_cap[0]) l2_cap[0] = l2_nv + pk_n;
 }
 static uint32_t l2_window(void) {                         /* once per flip: sets l2_keep, returns the slot cap */
     uint32_t now = 0, pk = dc_pvrmem_other_peak ? dc_pvrmem_other_peak(&now) : 0;
@@ -843,6 +847,37 @@ static uint32_t l2_window(void) {                         /* once per flip: sets
     return cap;
 }
 extern unsigned dc_zvram_trim(void) __attribute__((weak));   /* src/mem/dc_zvram.c */
+/* one victim slot becomes a block of packed pages: at most as many blocks as slots, and only for a page that costs little. The highest one: the
+ * slots below keep their run to the textures (dc_cold_l2_release_span) */
+static void pk_grow(void) {
+    uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8] = { 0 };
+    uint32_t far, s = ~0u; int dup;
+    pk_short = 0;
+    if (pk_n >= PK_BLK || pk_n + 2 > l2_nv || l2_nv <= L2_FLOOR) return;
+    l2_held(inf);
+    int old = irq_disable();
+    const uint32_t t = l2_cheapest(inf, NULL, &far, &dup);
+    for (uint32_t i = L2_HEAD; i < L2_MAX; i++) if (l2s[i] && !l2_busy[i] && (s == ~0u || l2s[i] > l2s[s])) s = i;
+    const uint32_t pg = s != ~0u ? l2_page[s] : 0xFFFF;
+    irq_restore(old);
+    if (t == ~0u || s == ~0u || far < DUE_EVENT) return;
+    const int costs = s != t && pg != 0xFFFF && !L2_BIT(inf, pg) && !(pg >= FK_BASE && fk_in[pg - FK_BASE]);
+    skip[s >> 3] = (uint8_t)(1u << (s & 7));
+    if (costs && !l2_move(s, skip)) return;
+    if (!costs) l2_whole(s);
+    old = irq_disable();
+    uint8_t *p = NULL;
+    if (l2s[s] && !l2_busy[s] && (l2_page[s] == 0xFFFF || (!costs && l2_page[s] == pg))) { p = l2s[s]; l2_drop(s); l2s[s] = NULL; l2_nv--; }
+    irq_restore(old);
+    if (p) pk_add(p);
+    l2_count();
+}
+static uint32_t pk_release(uint32_t lo, uint32_t hi) {       /* a block back to the textures: bytes */
+    uint8_t *p = pk_n ? pk_shrink(lo, hi) : NULL;
+    if (!p) return 0;
+    pvr_mem_free(p); l2_released++;
+    return DC_VM_FRAME;
+}
 unsigned dc_cold_l2_grow(uint32_t vram_free) {
     unsigned n = 0;
     l2_flip++;                                            /* the idle clock of dc_cold_l2_release_idle */
@@ -854,9 +889,10 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
     }
     if (!l2s[0]) return 0;                                /* no L2 (no .cold or no head block) */
     const uint32_t cap = l2_window();
+    if (pk_short && !(l2_flip & 3)) pk_grow();
     if (l2_gfail_flip && vram_free < l2_gfail_free + L2_BLK && l2_flip - l2_gfail_flip < 64) return 0;
     l2_gfail_flip = 0;
-    for (uint32_t s = L2_HEAD; s < L2_MAX && l2_nv < cap && vram_free >= l2_keep + L2_BLK; s++) {
+    for (uint32_t s = L2_HEAD; s < L2_MAX && l2_nv + pk_n < cap && vram_free >= l2_keep + L2_BLK; s++) {
         if (l2s[s]) continue;
         pvr_ptr_t p = DC_PVRMEM_CODE(DC_VM_FRAME);
         if (!p) { l2_gfail_free = vram_free; l2_gfail_flip = l2_flip; break; }
@@ -865,7 +901,7 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
         irq_restore(old);
         vram_free -= L2_BLK; n++;
     }
-    if (!n && l2_nv < cap && l2_nv < L2_MAX - L2_HEAD && vram_free >= l2_keep && vram_free < l2_keep + L2_BLK && dc_zvram_trim) {   /* one block short: an empty one of the store */
+    if (!n && l2_nv + pk_n < cap && l2_nv < L2_MAX - L2_HEAD && vram_free >= l2_keep && vram_free < l2_keep + L2_BLK && dc_zvram_trim) {   /* one block short: an empty one of the store */
         uint32_t e = L2_HEAD;
         while (e < L2_MAX && !(l2s[e] && l2_page[e] == 0xFFFF)) e++;
         if (e == L2_MAX && dc_zvram_trim()) return 1;     /* the next flip takes it */
@@ -888,6 +924,8 @@ static uint32_t l2_release(uint32_t bytes, int mode) {
     uint8_t inf[sizeof l2_of / 8];
     l2_held(inf);
     while (got < bytes) {
+        /* packed pages: a movie takes their blocks first, textures keep half of what is left packed */
+        if (mode != 1 && (!mode || pk_n + 2 > l2_nv || l2_nv <= L2_FLOOR)) { const uint32_t g = pk_release(0, ~0u); if (g) { got += g; l2_held(inf); continue; } }
         int old = irq_disable();
         uint32_t s = ~0u, sc = 0;
         for (uint32_t i = L2_HEAD; i < L2_MAX; i++) {
@@ -953,6 +991,11 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
         use[i] = l2_busy[sl] || (uniq && !code) ? ~0u : !uniq ? 0 : l2_use[sl] ? l2_use[sl] : 1;
     }
     const uint32_t need = dc_pvrmem_span(bytes, DC_VM_FRAME, at, use, n, &best);
+    if ((!need || n - need < L2_FLOOR) && code) {         /* the packed blocks lie between the slots, or hold what the floor misses: all of them go, then once more */
+        uint32_t g = 0, one;
+        while ((one = pk_release(0, ~0u)) != 0) g += one;
+        if (g) { l2_pressed(g); return dc_cold_l2_release_span(bytes, code); }
+    }
     if (!need) return 0;
     if (n - need < L2_FLOOR) { l2_floor_hits++; return 0; }
     uint8_t skip[L2_MAX / 8] = { 0 };
@@ -1014,9 +1057,10 @@ int dc_cold_l2_spare(uint32_t vram_free) {
     if (!l2s[0]) return 0x7FFF;
     for (uint32_t pg = l2_head; pg < FK_BASE; pg++) n -= play_pi[pg] != 0;
     const int old = irq_disable();
+    for (uint32_t k = 0; k < PK_PG; k++) n += pk_e[k].n && !pk_e[k].dead && pk_e[k].hits < PK_HOT && play_pi[pk_e[k].pg];   /* packed: needs no slot */
     for (uint32_t k = 0; k < FK_N; k++) n -= fk_pl[k] && !fk_in[k] && fk_gen[k] == fk_now;
     irq_restore(old);
-    if (n < 0 && (vram_free < l2_keep || l2_nv >= l2_cap[0] || l2_nv >= l2_cap[1])) n = 0;   /* dc_cold_l2_grow could not take a slot given back */
+    if (n < 0 && (vram_free < l2_keep || l2_nv + pk_n >= l2_cap[0] || l2_nv + pk_n >= l2_cap[1])) n = 0;   /* dc_cold_l2_grow could not take a slot given back */
     return n;
 }
 /* The compressed ANON store wants a VRAM zframe back and code slots stand where it was (dc_zvram_grow: they grow into it as soon as a
@@ -1028,7 +1072,15 @@ int dc_cold_l2_spare(uint32_t vram_free) {
 uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) {
     uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8];
     uint32_t s = ~0u, su = 0, far, a = 0; int dup;
-    if (!l2s[0] || l2_nv <= L2_FLOOR) return 0;
+    if (!l2s[0]) return 0;
+    if (pk_n && hi != ~0u) {                              /* a block of packed pages stands in the store's range: with units to spare elsewhere, or for the event tier */
+        const int o = irq_disable();
+        uint32_t d; const uint32_t f = pk_free(); const pk_ent *w = pk_worst(&d);
+        irq_restore(o);
+        uint8_t *p = f >= PK_UPB || (w && d >= DUE_EVENT) ? pk_shrink(lo, hi) : NULL;
+        if (p) { l2_released++; if (dc_pvrmem_not_code) dc_pvrmem_not_code(p); return (uint32_t)(uintptr_t)p; }
+    }
+    if (l2_nv <= L2_FLOOR) return 0;
     l2_held(inf);
     int old = irq_disable();
     const int raw = hi == ~0u;
@@ -1125,6 +1177,7 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         uint32_t s = l2_of[pg];
         if (s && !l2_busy[s - 1]) { l2_of[pg] = 0; l2_page[s - 1] = 0xFFFF; }   /* the slot's copy is bad too */
         irq_restore(old);
+        pk_lose(pg);
         rc = cold_read(pg, dst) < 0 ? -1 : 0;
     }
     dc_perf_add(DCP_COLD, (uint32_t)timer_us_gettime64() - pt0);   /* perf line (src/prof/dc_hud.c) */
@@ -1149,6 +1202,12 @@ static int cold_fill_(void *dst, uint32_t va, uint32_t len, void *arg) {
     }
     /* COLD.BIN (coldlz.c CLZ1 pages, or the plain image): the page's sectors into the frame, decoded in place */
     if (off >= cold_hi - cold_lo || len != DC_VM_FRAME) return -1;
+    if (pg < pg_nsum && pk_get(pg, dst) == 0) {              /* packed in VRAM: decoded; cold_fill checks the sum as after the disc */
+        if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)pg;
+        pl_add(pg, dc_vm_fault_va);
+        count_thread();
+        return 0;
+    }
     uint64_t t0 = timer_ns_gettime64();
     rc = cold_read(pg, dst);
     nsct = rc > 0 ? (uint32_t)rc : 0;
@@ -1407,7 +1466,7 @@ extern char __cold_tier_event[] __asm__("__cold_tier_event") __attribute__((weak
 extern char __cold_tier_rare[] __asm__("__cold_tier_rare") __attribute__((weak));
 static int warm_touch(uint32_t pg) {                          /* 1 = read from the disc */
     uint32_t va = cold_lo + pg * DC_VM_FRAME, n = pageins;
-    if (va >= cold_hi || l2_of[pg] || dc_vm_resident(va)) return 0;
+    if (va >= cold_hi || l2_of[pg] || pk_has(pg) || dc_vm_resident(va)) return 0;
     (void)*(volatile uint32_t *)(uintptr_t)va;
     return pageins != n;
 }
@@ -1478,17 +1537,19 @@ static void next_poll(void) {                             /* every tick, in play
     const uint32_t pg = next_rd;
     int ok = next_rq.state == DC_DISC_REQ_OK && (pg >= DC_OVL_L2KEY ? dc_overlay_page_ok(pg, next_f)
         : dc_lzp_page_finish(pg, next_f) >= 0 && (pg >= pg_nsum || sum64k(next_f) == page_sum(pg)));
-    if (ok) ok = l2_file(pg, next_f);
+    if (ok) ok = l2_file(pg, next_f) || pk_has(pg);
+    else pk_lose(pg);
     dc_vm_frame_give(next_f); next_f = NULL;
     printf("cold: page %lu read ahead in %lu ms%s\n", (unsigned long)pg, (unsigned long)((uint32_t)timer_ms_gettime64() - next_t0), ok ? "" : ", not kept");
 }
-static int page_away(uint32_t pg) { return !l2_of[pg] && !dc_vm_resident(key_va(pg)); }
+static int page_away(uint32_t pg) { return !l2_of[pg] && !pk_has(pg) && !dc_vm_resident(key_va(pg)); }
+static int any_room(uint32_t pg, int spare) { return pk_room(pg, spare) || l2_room(pg, spare); }
 static int next_read(uint32_t pg, int spare) {             /* queue the read of one page (none is under way) if L2 has room for it; 1: a frame was taken for it */
-    if (!l2_room(pg, spare)) return 0;
+    if (!any_room(pg, spare)) return 0;
     void *f = dc_vm_frame_take(l2_victim);
     if (!f) return -1;
     /* asked again: the page this frame held was filed just now and may have that slot */
-    if (!l2_room(pg, spare) || (pg >= DC_OVL_L2KEY ? dc_overlay_page_submit(pg, f, &next_rq) : dc_lzp_page_submit(&cold_file, pg, f, &next_rq)) != 0) dc_vm_frame_give(f);
+    if (!any_room(pg, spare) || (pg >= DC_OVL_L2KEY ? dc_overlay_page_submit(pg, f, &next_rq) : dc_lzp_page_submit(&cold_file, pg, f, &next_rq)) != 0) dc_vm_frame_give(f);
     else { next_rd = pg; next_t0 = (uint32_t)timer_ms_gettime64(); next_f = f; }
     return 1;
 }
@@ -1502,7 +1563,7 @@ static void next_keep(void) {
         uint8_t *t = &next_try[k < warm_n ? k & 31 : 32 + ((k - warm_n) & (DC_OVL_MAXPG - 1))];
         if (*t >= 4 || !page_away(pg)) continue;
         const int spare = *t > 0 || (l2_ceded[pg >> 5] >> (pg & 31) & 1u);
-        if (!l2_room(pg, spare)) continue;
+        if (!any_room(pg, spare)) continue;
         next_due = 1;                                     /* first the word, then the look: ra_pass does the same, so one of the two waits */
         if (dc_vm_ahead_on && dc_vm_ahead_on()) return;   /* the file page under way first; it is the last one */
         const int r = next_read(pg, spare);
@@ -1516,7 +1577,7 @@ static void next_keep(void) {
         uint8_t *t = &ev_try[k];
         if (*t >= 2 || !page_away(ev_pg + k)) continue;
         const int spare = *t > 0 || (l2_ceded[(ev_pg + k) >> 5] >> ((ev_pg + k) & 31) & 1u);
-        if (!l2_room(ev_pg + k, spare)) continue;
+        if (!any_room(ev_pg + k, spare)) continue;
         if ((uint32_t)timer_ms_gettime64() - next_t0 < EV_GAP_MS || (dc_disc_idle && !dc_disc_idle())) return;
         next_due = 1;                                     /* as above */
         const int r = dc_vm_ahead_on && dc_vm_ahead_on() ? 0 : next_read(ev_pg + k, spare);
@@ -1531,10 +1592,11 @@ static void next_keep(void) {
  * original too, and ran 10-14 pages of the next and warm tiers, one seek each. Read here first, in disc order: one seek. What has no slot
  * worth less stays away (a page-in as before). play_watch does the same a page per tick while the result screen is up. */
 static int page_ahead(uint32_t pg) {                         /* read now, on the calling thread; 1: kept */
-    void *f = l2_room(pg, 0) ? dc_vm_frame_take(l2_victim) : NULL;
+    void *f = any_room(pg, 0) ? dc_vm_frame_take(l2_victim) : NULL;
     if (!f) return 0;
-    int ok = l2_room(pg, 0) && dc_lzp_read_page(&cold_file, pg, f, 1) >= 0 && (pg >= pg_nsum || sum64k(f) == page_sum(pg));
-    if (ok) ok = l2_file(pg, f);
+    int ok = any_room(pg, 0) && dc_lzp_read_page(&cold_file, pg, f, 1) >= 0 && (pg >= pg_nsum || sum64k(f) == page_sum(pg));
+    if (ok) ok = l2_file(pg, f) || pk_has(pg);
+    else pk_lose(pg);
     dc_vm_frame_give(f);
     return ok;
 }
@@ -1737,7 +1799,7 @@ static void play_watch(void) {
 }
 #ifdef DC_NOSTATS
 int dc_cold_raw(uint32_t *v) {   /* for dc_vmem.c raw_line, tools/prof/pgline.py: pages from the disc, time in us, L2 hits, slots now, file pages found in L2, not found, 1 play / 2 after it */
-    v[0] = pageins; v[1] = (uint32_t)(fill_ns / 1000u); v[2] = l2_hits; v[3] = l2_head + l2_nv; v[4] = fk_hits; v[5] = fk_miss; v[6] = play_on ? 1 : dc_cold_in_play() ? 2 : 0;
+    v[0] = pageins; v[1] = (uint32_t)(fill_ns / 1000u); v[2] = l2_hits; v[3] = l2_head + l2_nv + pk_n; v[4] = fk_hits; v[5] = fk_miss; v[6] = play_on ? 1 : dc_cold_in_play() ? 2 : 0;
     return 0;
 }
 #endif
@@ -1782,6 +1844,7 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
+            pk_line();
             printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each, +%lu parts) victims %lu (%lu us each, refused %lu, over spare copies %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, moved %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu, read ahead %lu used %lu (not of the list %lu used %lu) | sum bad l2 %lu disc %lu\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
@@ -1843,6 +1906,7 @@ int dc_cold_init(const char *path, unsigned nframes) {
             if (dc_disc_read_bytes(&sf, 0, sf.size, pg_sum) == 0) pg_nsum = np; else { free(pg_sum); pg_sum = NULL; }
         }
     }
+    if (pg_nsum) dc_lzp_got = pk_put;                      /* unchecked bytes stay out */
     int lz = dc_lzp_open(&cold_file, cold_hi - cold_lo);   /* COLD.BIN = this ELF's .cold image, CLZ1-packed or plain */
     if (lz < 0) {
         printf("cold: %s is %lu bytes, not CLZ1 or the plain .cold of %lu (stale COLD.BIN?)\n", path,
