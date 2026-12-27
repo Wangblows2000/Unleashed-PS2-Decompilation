@@ -49,6 +49,8 @@ u32 func_00518850(u32, u32, f32, f32, f32); u32 __wrap_func_00518850(u32, u32, f
  * ldl / ldr pair loads t0 / t1) is a deterministic mismatch, not whatever the host left in those argument registers */
 u32 func_00518590(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 __wrap_func_00518590(u32, u32, u32);
 u32 func_00518B00(u32); u32 __wrap_func_00518B00(u32); u32 func_005189D0(u32, u32, u32); u32 __wrap_func_005189D0(int, u32, u32);
+u32 func_00518650(u32, u32, u32); u32 __wrap_func_00518650(u32, u32, int); u32 func_005186D0(u32, u32, u32); u32 __wrap_func_005186D0(u32, u32, int);
+u32 func_00518450(u32, u32); u32 __wrap_func_00518450(u32, u32); u32 func_00518310(u32, u32); u32 __wrap_func_00518310(u32, u32);
 u32 func_00518750(u32, u32, u32); u32 __wrap_func_00518750(u32, u32, int);
 u32 func_0051CD00(u32); u32 __wrap_func_0051CD00(u32);
 u32 func_0051CD20(u32, u32); u32 __wrap_func_0051CD20(u32, u32);
@@ -145,10 +147,15 @@ static void test_helpers(void) {
         rs = seed * 0x9E3779B97F4A7C15ull + 7;
         rmem(SCR, 0x400); rvu();
         for (u32 k = 0x300; k < 0x360; k++) *(volatile u8 *)(uintptr_t)(SCR + k) = rnd() & 0xBF;   /* any 4-byte window: no NaN */
-        const u32 which = seed % 9; const int ang = rnd() % 3 ? (int)(rnd() % 0x20000) - 0x10000 : (int)rnd() * (int)(rnd() % 2);
+        const u32 which = seed % 13; const int ang = rnd() % 3 ? (int)(rnd() % 0x20000) - 0x10000 : (int)rnd() * (int)(rnd() % 2);
         const u32 d = SCR + 0x40 * (rnd() % 8) + (rnd() % 4 == 0 ? 4 * (rnd() % 4) : 0);
         const u32 s = rnd() % 5 == 0 ? d : SCR + 0x200 + 0x40 * (rnd() % 4) + (rnd() % 4 == 0 ? 4 * (rnd() % 4) : 0);
         const u32 q = SCR + 0x300 + rnd() % 64;
+        if (which == 12) {   /* inverses: ordinary numbers, some rows alike, zero or tiny */
+            for (u32 k = 0; k < 16; k++) MF((s & ~15u) + 4 * k) = ((f32)(int)(rnd() % 20001) - 10000.0f) / 1000.0f;
+            const u32 z = rnd() % 6, row = 16 * (rnd() % 3);
+            if (z < 3) for (u32 k = 0; k < 12; k += 4) MF((s & ~15u) + row + k) = z == 0 ? 0.0f : z == 1 ? MF((s & ~15u) + k) : fbits(0x00800000u + (rnd() & 0x3FFFFFu));
+        }
         const f32 x = rflt(), y = rflt(), z = rflt();
         u32 st = STK, cap = rnd() % 4 == 0 ? (rnd() | 0x80000000u) : rnd() % 8, cnt = rnd() % 3 == 0 ? (rnd() | 0x80000000u) : rnd() % 9;
         M32(st) = cap; M32(st + 4) = cnt; M32(st + 8) = rnd(); M32(st + 0xC) = SBUF + 0x40 * (rnd() % 8) + (rnd() % 4 == 0 ? 8 : 0);
@@ -166,6 +173,10 @@ static void test_helpers(void) {
             case 4: r[p] = (p ? __wrap_func_0051CD00 : func_0051CD00)(st); break;
             case 5: (p ? __wrap_func_0051CD20 : func_0051CD20)(st, src); r[p] = 0; break;
             case 7: (p ? __wrap_func_005189D0 : (u32 (*)(int, u32, u32))func_005189D0)(ang, SCR + 0x40, SCR + 0x44 + 4 * (rnd() * 0)); r[p] = 0; break;
+            case 9: (p ? __wrap_func_00518650 : (u32 (*)(u32, u32, int))func_00518650)(d, s, ang); r[p] = 0; break;
+            case 10: (p ? __wrap_func_005186D0 : (u32 (*)(u32, u32, int))func_005186D0)(d, s, ang); r[p] = 0; break;
+            case 11: (p ? __wrap_func_00518450 : func_00518450)(d, s); r[p] = 0; break;
+            case 12: r[p] = (p ? __wrap_func_00518310 : func_00518310)(d, s); break;
             case 8: (p ? __wrap_func_00518750 : (u32 (*)(u32, u32, int))func_00518750)(d, s, ang); r[p] = 0; break;
             default: (p ? __wrap_func_0051CD90 : func_0051CD90)(st); r[p] = 0; break;
             }
@@ -173,7 +184,7 @@ static void test_helpers(void) {
         }
         cases++;
         const int dd = differ(sref, s1);
-        static const char *nm[9] = { "005182E0", "005188A0", "00518850", "00518590", "0051CD00", "0051CD20", "0051CD90", "005189D0", "00518750" };
+        static const char *nm[13] = { "005182E0", "005188A0", "00518850", "00518590", "0051CD00", "0051CD20", "0051CD90", "005189D0", "00518750", "00518650", "005186D0", "00518450", "00518310" };
         if (dd || r[0] != r[1]) report(nm[which], seed, dd, r[0], r[1]);
         if (getenv("DS_DBG") && (u32)atoi(getenv("DS_DBG")) == seed) {
             printf("dbg seed %u which %u d %08x s %08x q %08x\n", seed, which, d, s, q);

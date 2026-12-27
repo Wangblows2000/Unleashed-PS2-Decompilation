@@ -220,8 +220,8 @@ GAME_WRAPS += func_00167170
 # 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
 # scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
 GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
-# 0x518B00: the node tree of an object without motion; sine and cosine 0x5189D0, turn about z 0x518750
-GAME_WRAPS += func_00518B00 func_005189D0 func_00518750
+# 0x518B00: the node tree of an object without motion; sine and cosine 0x5189D0, turns about x / y / z, inverses 0x518450 (of a rotation), 0x518310
+GAME_WRAPS += func_00518B00 func_005189D0 func_00518650 func_005186D0 func_00518750 func_00518450 func_00518310
 # the game's matrix object wrappers over them: built in place, not in a frame and copied (src/platform/dc_matobj.c, host test th-matobj)
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
 GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0

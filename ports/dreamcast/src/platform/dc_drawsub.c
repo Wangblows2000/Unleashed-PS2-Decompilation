@@ -17,13 +17,15 @@
  *   per-node callback func_005165D0 (and func_00516C70's scale for node 0), the child (+8), pop, next sibling (+0xA).
  *   Its v0 is the last callee's (no caller reads it): 0 here.
  * func_005189D0 (angle, &sin, &cos): from the quarter sine table 0x816C10 (1025 values, 16 steps between two), 65536 a turn.
- * func_00518750 (d, m, angle): d = m turned about z. func_00518B00 (node): the node tree of an object without motion: as
+ * func_00518650 / 0x5186D0 / 0x518750 (d, m, angle): d = m turned about x / y / z. func_00518450, func_00518310: inverses.
+ * func_00518B00 (node): the node tree of an object without motion: as
  *   0051D6D0, but translate, three angles (+0x18, their order from flags & 0xF00) and scale stand in the node; flags 1 / 2 / 4 leave
  *   them out, 0x2000 takes the position from the base matrix. Inlined: 0x51A0B0, 0x518040, 0x5188F0, 0x519A10, 0x519BD0, 0x519D90, 0x51A290.
  * b105 DR PROF (windows 10-12): 0051D6D0 0.14 ms/frame self, 00518590 0.08, 0051CD20 0.07, 005182E0 0.03. */
 #include <stdint.h>
 #include <string.h>
 #include "dc_xfpoint.h"
+#include "dc_sincos.h"
 
 #define DS_W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define DS_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
@@ -341,19 +343,6 @@ uint32_t __wrap_func_0051D6D0(uint32_t a0) { ds_tree(a0, -1); return 0; }
 #define NB_NODES 0x00873C3Cu   /* gp - 0x4334 */
 #define NB_STACK 0x00873C40u   /* gp - 0x4330 */
 #define NB_SCALE 0x0087287Cu   /* gp - 0x56F4: float */
-typedef struct { float s, c; } ds_sc;
-__attribute__((optimize("fp-contract=off")))
-static inline __attribute__((always_inline)) ds_sc ds_sincos(int32_t a) {   /* func_005189D0; the table has no -0 */
-    const float *const T = (const float *)(uintptr_t)0x00816C10u;
-    const uint32_t i = (uint32_t)a >> 4 & 0x3FF, k = (uint32_t)a & 15;
-    const float *p = T + i, *q = T + 1024 - i;
-    float s = *p, c = *q;
-    if (k) { const float f = (float)(int32_t)k * 0.0625f; s = s + f * (p[1] - s); c = c + f * (q[-1] - c); }
-    const uint32_t h = (uint32_t)a >> 14 & 3;
-    if (h & 1) { const float t = s; s = c; c = -t; }
-    if (h & 2) { s = -s; c = -c; }
-    return (ds_sc){ s, c };
-}
 uint32_t __wrap_func_005189D0(int32_t a, uint32_t ps, uint32_t pc) {
     const ds_sc r = ds_sincos(a);
     DS_F32(ps) = r.s; DS_F32(pc) = r.c;
@@ -374,6 +363,66 @@ uint32_t __wrap_func_00518750(uint32_t d, uint32_t m, int32_t ang) {
     if (d != m) ds_copy(d, m);
     ds_turn(DS_P(d), DS_P(d) + 4, ang);
     return 0;
+}
+uint32_t __wrap_func_00518650(uint32_t d, uint32_t m, int32_t ang) {   /* about x */
+    d &= ~15u; m &= ~15u;
+    if (d != m) ds_copy(d, m);
+    ds_turn(DS_P(d) + 4, DS_P(d) + 8, ang);
+    return 0;
+}
+uint32_t __wrap_func_005186D0(uint32_t d, uint32_t m, int32_t ang) {   /* about y */
+    d &= ~15u; m &= ~15u;
+    if (d != m) ds_copy(d, m);
+    ds_turn(DS_P(d) + 8, DS_P(d), ang);
+    return 0;
+}
+/* func_00518450 (d, m): the inverse of a rotation with a position. func_00518310 (d, m): the inverse by cofactors; 0 and a zero matrix when
+ * the determinant is 0 (or too small to be a normal number); row 0 stays in vf10. */
+__attribute__((optimize("fp-contract=off")))
+uint32_t __wrap_func_00518450(uint32_t d, uint32_t m) {
+    const ds_f *S = DS_P(m & ~15u); ds_f *D = DS_P(d & ~15u);
+    const float a = S[0], b = S[1], c = S[2], e = S[4], f = S[5], g = S[6], h = S[8], i = S[9], j = S[10], x = S[12], y = S[13], z = S[14];
+    const uint32_t w = DS_W32((m & ~15u) + 60);
+    const float ox = x - x, oy = y - y, oz = z - z;
+    D[0] = a; D[1] = e; D[2] = h; D[3] = ox;
+    D[4] = b; D[5] = f; D[6] = i; D[7] = oy;
+    D[8] = c; D[9] = g; D[10] = j; D[11] = oz;
+    D[12] = ox - ((a * x + b * y) + c * z);
+    D[13] = oy - ((e * x + f * y) + g * z);
+    D[14] = oz - ((h * x + i * y) + j * z);
+    __asm__ __volatile__("" : : : "memory");
+    DS_W32((d & ~15u) + 60) = w;
+    return 0;
+}
+__attribute__((optimize("fp-contract=off")))
+uint32_t __wrap_func_00518310(uint32_t d, uint32_t m) {
+    const ds_f *S = DS_P(m & ~15u); ds_f *D = DS_P(d & ~15u);
+    const float o = 0.0f;
+    float r[9];
+    {   const float b = S[1], c = S[2], f = S[5], g = S[6], i = S[9], j = S[10];
+        r[0] = f * j - g * i; r[1] = o - (b * j - c * i); r[2] = b * g - c * f;
+        const float a = S[0], e = S[4], h = S[8];
+        r[3] = o - (e * j - g * h); r[4] = a * j - c * h; r[5] = o - (a * g - c * e);
+        r[6] = e * i - f * h; r[7] = o - (a * i - b * h); r[8] = a * f - b * e;
+        const float det = (a * r[0] + e * r[1]) + h * r[2];
+        union { float f; uint32_t u; } q = { det };
+        if (!(q.u & 0x7F800000u)) {
+            dc_vu0_vf[10][0] = r[0]; dc_vu0_vf[10][1] = r[1]; dc_vu0_vf[10][2] = r[2]; dc_vu0_vf[10][3] = 0.0f;
+            for (int k = 0; k < 16; k++) DS_W32((d & ~15u) + 4 * k) = 0;
+            return 0;
+        }
+        q.f = 1.0f / det;
+        if (q.f != q.f) q.u = (q.u & 0x80000000u) | 0x7F7FFFFFu;
+        for (int k = 0; k < 9; k++) r[k] = r[k] * q.f;
+    }
+    const float x = o - S[12], y = o - S[13], z = o - S[14];
+    for (int k = 0; k < 3; k++) {
+        const float a = r[k], b = r[3 + k], c = r[6 + k];
+        dc_vu0_vf[10][k] = a;
+        D[k] = a; D[4 + k] = b; D[8 + k] = c; D[12 + k] = (a * x + b * y) + c * z;
+    }
+    dc_vu0_vf[10][3] = 0.0f; D[3] = 0.0f; D[7] = 0.0f; D[11] = 0.0f; D[15] = 1.0f;
+    return 1;
 }
 uint32_t __wrap_func_00518B00(uint32_t n) {
     for (;;) {
