@@ -116,6 +116,9 @@ int main(int argc, char **argv) {
         printf("UNLEASHED-DC: entering original main\n");
         { extern void dc_watchdog_start(void); extern void dc_fault_hook_install(void); dc_watchdog_start(); dc_fault_hook_install(); extern void dc_stack_guard_main(void); dc_stack_guard_main(); }
 #endif
+        /* The game's thread makes a third of all data accesses to this stack, most of them to its top 2 to 10 KB, and the operand cache is direct mapped: 384 bytes further down
+         * those lines meet less of what else is used all the time (PS2 0x873000, dc_vu1, constants).  tools/prof/stk.c works it out from traces; 43.7 of the 64 KB were ever used */
+        __asm__ volatile("" : : "r"(__builtin_alloca(384)) : "memory");
         func_004FF610();
         printf("UNLEASHED-DC: original main returned\n");
     }
