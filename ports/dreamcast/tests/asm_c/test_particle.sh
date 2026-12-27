@@ -10,7 +10,7 @@ if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_particle: SK
 mkdir -p build; T=$(mktemp -d build/test_particle.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT
 $PY - $T <<'EOF'
 import re, subprocess, sys
-T = sys.argv[1]; seen = set(); todo = ['00101890', '00101120', '000FFD20', '000FF6E0']
+T = sys.argv[1]; seen = set(); todo = ['00101890', '00101AB0', '00101120', '000FFD20', '000FF6E0']
 stub = {'0051E4E0', '00536840', '00526050', '005265A0', '005267A0', '00527EB0', '00527F50', '00528130', '00525660', '00525EF0', '00537AE0'}   # not reached
 dsrc = {'005188A0': 's171_func_005188A0', '00518850': 's171_func_00518850', '005182E0': 's171_func_005182E0',
         '005184C0': 'Matrix4_Multiply_005184C0', '00518750': 't60_func_00518750'}   # VU0 macro code: bin2asm prints it without masks
@@ -24,7 +24,7 @@ while todo:
     todo += re.findall(r'\b(?:jal|j)\s+func_([0-9A-F]{8})\b', src)
 print('test_particle: originals', ' '.join(sorted(seen)))
 EOF
-printf 'func_00101890 4 0 0 -\nfunc_00101120 8 8 0 -\nfunc_000FFD20 8 8 0 -\nfunc_000FF6E0 4 0 0 -\nfunc_00101590 5 0 0 -\nfunc_00525F00 1 0 0 -\nfunc_00537F00 5 0 0 -\nfunc_00537B60 2 0 0 - k\nfunc_005189D0 3 0 0 - k\nfunc_000FEED0 0 3 0 -\nfunc_000FEC80 1 0 0 -\nfunc_00516E00 0 1 0 - k\n' > $T/masks.txt
+printf 'func_00101890 4 0 0 -\nfunc_00101AB0 4 0 0 -\nfunc_000FEDA0 1 0 0 -\nfunc_000FEE50 1 0 0 -\nfunc_000FEE90 1 0 0 -\nfunc_00101120 8 8 0 -\nfunc_000FFD20 8 8 0 -\nfunc_000FF6E0 4 0 0 -\nfunc_00101590 5 0 0 -\nfunc_00525F00 1 0 0 -\nfunc_00537F00 5 0 0 -\nfunc_00537B60 2 0 0 - k\nfunc_005189D0 3 0 0 - k\nfunc_000FEED0 0 3 0 -\nfunc_000FEC80 1 0 0 -\nfunc_00516E00 0 1 0 - k\n' > $T/masks.txt
 if [ -n "$SH4" ]; then   # SH4=1 (after . ./env.sh): the same comparison on the SH-4 (Flycast) with the real product (dc_mat4.c)
   F="-O2 -w -fno-strict-aliasing -ffp-contract=off -mno-ieee"
   for f in $T/a_*.cpp; do
@@ -64,6 +64,9 @@ neg() {   # neg NAME SED-EXPR
   if ! $T/m 20000 > $T/mut.out; then echo "test_particle: negative control ($1) FAILs as required"
   else echo "test_particle: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
+[ -z "$QUICK" ] || { echo "test_particle: QUICK: no controls"; exit 0; }
+neg "part of a particle" 's/const uint32_t part = W(e + 0x64);/const uint32_t part = 0;/'
+neg "move in front of the part" 's/N\[j\] = q\[j\] + P\[8\] \* w;/N[j] = q[j];/'
 neg "product order" 's/((a \* E\[0\] + b \* E\[1\]) + c \* E\[2\]) + d \* E\[3\]/(a * E[0] + b * E[1]) + (c * E[2] + d * E[3])/'
 neg "moved row" 's/((r0 \* tx + r1 \* ty) + r2 \* tz) + (/((r0 * tx + r1 * ty) + r2 * tz) + 0 * (/'
 neg "w of row 3" 's/ + K\[12 + l\];/;/'
