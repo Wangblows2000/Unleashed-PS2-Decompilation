@@ -1101,10 +1101,10 @@ static int cold_fill_(void *dst, uint32_t va, uint32_t len, void *arg) {
     }
     /* COLD.BIN (coldlz.c CLZ1 pages, or the plain image): the page's sectors into the frame, decoded in place */
     if (off >= cold_hi - cold_lo || len != DC_VM_FRAME) return -1;
-    uint64_t t0 = DC_STAT_NS();
+    uint64_t t0 = timer_ns_gettime64();
     rc = cold_read(pg, dst);
     nsct = rc > 0 ? (uint32_t)rc : 0;
-    fill_ns += DC_STAT_NS() - t0; fill_sct += nsct;
+    fill_ns += timer_ns_gettime64() - t0; fill_sct += nsct;
 #ifdef DC_COLD_DEBUG
     printf("cold: fill done rc %d first word %08lx\n", rc, (unsigned long)*(volatile uint32_t *)dst);
 #endif
@@ -1688,6 +1688,12 @@ static void play_watch(void) {
     if (lend_tick >= PH_LEND) { next_go = 1; next_keep(); }
     if (l2_lent) dc_vm_zr_migrate(4);                        /* RAM zframes into the lent VRAM, pool frames to ANON */
 }
+#ifdef DC_NOSTATS
+int dc_cold_raw(uint32_t *v) {   /* for dc_vmem.c raw_line, tools/prof/pgline.py: pages from the disc, time in us, L2 hits, slots now, file pages found in L2, not found, 1 play / 2 after it */
+    v[0] = pageins; v[1] = (uint32_t)(fill_ns / 1000u); v[2] = l2_hits; v[3] = l2_head + l2_nv; v[4] = fk_hits; v[5] = fk_miss; v[6] = play_on ? 1 : dc_cold_in_play() ? 2 : 0;
+    return 0;
+}
+#endif
 static void *rate_reporter(void *a) {
     (void)a;
     uint32_t tick = 0;
