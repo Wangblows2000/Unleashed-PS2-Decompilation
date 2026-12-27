@@ -212,6 +212,23 @@ static __attribute__((noinline)) void pd_sync_run(void) {
         if (!(S1->nz & PD_BIT)) continue;              /* a newer packet of the same set */
         S1->nz &= (uint8_t)~PD_BIT; rs_tick[S1 - rs] = (uint8_t)park_tick;
         uint32_t live = 0;
+        const uint32_t lo = pd[n].lo, hi = pd[n].hi;   /* first as a whole: nearly every set lies inside what newer ones wrote, or beside it */
+        {
+            uint32_t j, hit = 0, at = nc;
+            for (j = 0; j < nc; j++) {
+                if (lo > c[j].hi || c[j].lo > hi) continue;
+                if (lo >= c[j].lo && hi <= c[j].hi) break;
+                at = j; hit |= (uint32_t)(lo < c[j].hi && c[j].lo < hi);
+            }
+            if (j < nc) continue;                      /* covered */
+            const uint32_t a = UB_R(S1->slot[0]), b = UB_R(S1->slot[S1->n - 1]);
+            if (!hit && (S1->n == 1 || a >> 16 == (b & 0xFFFF) || b >> 16 == (a & 0xFFFF))) {   /* no gap in it */
+                if (at == nc) { c[nc].lo = (uint16_t)lo; c[nc++].hi = (uint16_t)hi; }
+                else { if (lo < c[at].lo) c[at].lo = (uint16_t)lo; if (hi > c[at].hi) c[at].hi = (uint16_t)hi; }
+                w[nw] = (uint8_t)s; m[nw++] = (uint8_t)((1u << S1->n) - 1);
+                continue;
+            }
+        }
         for (uint32_t k = 0; k < S1->n; k++) {
             const uint32_t b0 = ub[S1->slot[k]].b0, b1 = ub[S1->slot[k]].b1;
             uint32_t j, hit = 0, in = 0, at = nc;
@@ -240,11 +257,13 @@ static __attribute__((noinline)) void pd_sync_run(void) {
 static inline __attribute__((always_inline)) void pd_sync(void) { if (__builtin_expect(pd_n != 0, 0)) pd_sync_run(); }
 /* set s, its uploads inside [lo, hi): all of them live, as things stand after the packets written down?  0: no, or not known */
 static inline __attribute__((always_inline)) uint32_t pd_live(uint32_t s, uint32_t lo, uint32_t hi) {
+    const uint32_t z = rs[s].nz;                       /* PD_BIT: it is written down */
+    if (z && !(z & PD_BIT)) return 0;
     for (uint32_t k = pd_n; k--; ) {
         if (pd[k].s == s) return 1;
         if (lo < pd[k].hi && pd[k].lo < hi) return 0;
     }
-    return !rs[s].nz;
+    return 1;
 }
 static void rs_span(rset_t *S1) {
     const ub_t *const A = &ub[S1->slot[0]], *const B = &ub[S1->slot[S1->n - 1]];

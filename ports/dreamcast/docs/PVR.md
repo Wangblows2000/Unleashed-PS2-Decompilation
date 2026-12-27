@@ -170,7 +170,7 @@ pack. Residency, identity, disc and RAM follow from that.
     transfer sent another way needs them (`rl_sync`: a write of BITBLTBUF / TRXPOS / TRXREG / TRXDIR, image data, the set's end). The GIF
     parser's tag layout is not touched: the packet's tags are complete.
   - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`; slot, records, CLUT copy, VRAM and views stay
-    as they are. The packet's return wakes it (`rs_wake`: a texture and its CLUT over uploads of sets, every wake of the traces; `rs_wake_gen` the rest): one place in `us[]` for the whole set, the state byte of each upload, nothing else
+    as they are. The packet's return wakes it (`rs_wake`: a CLUT and its texture right above it, sent in this order, over uploads of sets: every packet of two transfers in the memory images looked at, 386; `rs_wake_gen` the rest): one place in `us[]` for the whole set, the state byte of each upload, nothing else
     (hw-upload3 2026-12-23); over set members only, i.e. nearly always, in one piece of code (hw-upl). What a swap asks of a slot (block range, set, live or asleep) is one 8-byte
     record, `ub[]`; the words every packet and draw touch lie together (`PVR_HOT`). VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
     GS addresses: a set asleep as a whole is moved to the address the packet names (`rs_move`).
@@ -184,6 +184,10 @@ pack. Residency, identity, disc and RAM follow from that.
   - `tex_view` (hw-tex2 2026-12-24) finds the view of a TEX0 by one note per set: `rset_t.mv`, the view it was last drawn with, and in that view the TEX0 (`klo`, `khi`; CBP as distance
     from TBP0, sets move as a whole). It holds while every upload of the set is live; a new set and a set with another distance start without one, a view freed or bound to another CLUT loses
     its key, a baked view is noted only if its CLUT is a member of the same set, banded levels never, and with any DT binding the note is not asked. Else `tv_find`: the look-ups below.
+    (hw-tex3 2026-12-27: `run_take` put the texture's slot under its CLUT's block in `ubh`, and `mv` had 8 bits while views take new places up to 384 before one is used again: the note missed
+    when the picture had a while behind it. Both gone.)
+  - `pal_bind` (hw-tex3) asks the CLUT's upload first: `ub[].pu`, the units it was bound to last. Its CLUT can not change while it has its slot, and `pal_bind_new` clears `pu` for units it
+    writes, so CSA and size are all there is to compare. Else the key (`pbm`), then the search of all 64.
   - A view of a banded level (`view_t.band`) asks `view_pick` at every use: whether it may be drawn hangs on the uploads of its other
     bands. A DT binding (movie) goes before any upload at its TBP0: an upload over it ends it, so one that is there is the newer.
   - Sets are found by the source address of their first transfer (`sh`). Tables: `RS_N` 176 sets of 64 bytes (`RS_T` 2 transfers; a longer packet counts as `other form`), `UPL_MAX` 352 slots, `RC_MAX` 384 records (peaks with larger tables: 138 / 279 / 279 over stg061 -> stg174 -> stg031, 117 / 235 / 235 in night 0x3C; with 96 / 288 / 192 night 0x3C kept ~27 packets a frame on the old path, records on the heap). A full table ends sets (`upl_take`, host test tests/pvr/upl_full.c).
