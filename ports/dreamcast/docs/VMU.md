@@ -109,8 +109,9 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
     (`mcc_t.work_get`, `dc_vm_anon_carve`; released after the call). In game the KOS heap has no 24 KiB hole left:
     with malloc the b19 DAT save failed ("Out of memory ... diff 24576", close -> -3 = libmc ENOSPC, nothing written,
     the RAM copy rolled back). No pool / no room: malloc (LZ tables missing -> body stored raw).
-  - Port 0's `mcc_t` is static. Port 1's (22.6 KiB) is malloc'd when its first card is seen and then kept. Without
-    memory, port 1 reports "no card".
+  - The two ports' `mcc_t` (22.6 KiB each) share a pageable 64 KiB page of their own (dc_vmem ANON, 0x52000000): it takes a frame at a
+    memory card call and leaves it like any unused page. The worker's 500 ms check looks at it only after a call, until nothing is left
+    to write (`busy[]`). Thread context only. Without an ANON pool (test ELFs) they come from malloc. Host test: tests/vmu/cardpage.sh.
 
 ## Ledger (PS2 operation -> DC replacement -> status -> evidence)
 | PS2 op | DC replacement | status | evidence |
