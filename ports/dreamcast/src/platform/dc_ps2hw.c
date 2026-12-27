@@ -496,8 +496,9 @@ next:
                 NEXT();
             }
         }
-        if (dc_vu1_prog(w, qwc)) {
-            DC_STAT(st.vif[0] += 3; st.vif[0x4A]++; st.mpg_bytes += (((w[3] >> 16) - 1 & 0xFF) + 1) * 8);
+        const uint32_t pn = dc_vu1_prog(w, qwc);
+        if (pn) {
+            DC_STAT(st.vif[0] += 3; st.vif[0x4A] += 1 + (pn > 256); st.mpg_bytes += pn * 8);
             NEXT();
         }
         vif_stream(1, w, qwc * 4, 0);

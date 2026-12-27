@@ -374,6 +374,10 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
 - Uploads and inits (hw-top 2026-12-23, step 1a / 1b of docs/DIRECT_DRAW.md). An upload packet inside the game's image is known by its address (`dc_vu1_prog`): its words
   are hashed once, later neither they nor its header are read (program data of the image is never written; stats builds hash every time and print "program words changed",
   must stay 0). The loaded chunks are a list of at most 32 (`pm`), an upload takes out whole every chunk it touches. The 16 KiB word cache and the 2048-entry map are gone.
+- Programs in two parts (over 256 instructions: the skinned ones with a second layer or an environment map) are known by address as well (hw-prog2 2026-12-27). Before, their
+  packet went code by code, and as the second part's words begin 2056 bytes behind the first's, both had the same place among the 64 of `pk`: each upload hashed both (c21b, m60:
+  11.2 hashes of 303 words an update, 0.27 ms, and 0.1 ms for the codes; 0 on stages without such meshes). An entry point that ends at once (`E` in the first pair, no operation:
+  the init of 132 programs, these among them) returns before the registers are read (`tools/vu1c.py`). note_eq.c takes both kinds of packets.
 - MSCAL 0 of a program the strips draw is noted (`note_init`): TOP, ITOP, TPC, mem[221] and the PRMODE write are done, the registers are not. PRMODE unchanged leaves an open
   strip batch open. The strips take their constants from VU memory (`rows`, `lights`); a batch handler, a translated program or an EE read of VU memory first runs the init
   (`note_run`). A constant changed since the last init sets `dc_vu1_cnew`: the strips decline, and the
