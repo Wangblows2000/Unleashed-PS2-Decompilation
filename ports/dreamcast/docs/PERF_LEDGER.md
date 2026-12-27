@@ -1355,3 +1355,10 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
   purge 0.09 / 0.06 (gone in c21), INTC thread 0.09 / 0.06, sound driver with its IOP side 0.05 / 0.10, the rest below 0.05 each. Switches: about 47 sleep / wake pairs a second, one a main loop.
 - The vblank check read 319 cache lines a tick, about 190 of them slots nobody uses. Now the slots in use are known by a bit; the 11 create functions say when to look again. Estimate from the line counts: -0.2 / -0.09 ms an update.
 - Test: th-critick; new in it: every store that takes a slot falls inside a create function, every used slot has its bit; without the notes it fails. The disc file's create function (0x6B9850) runs in none of the sessions.
+
+## hw-ringlit (2026-12-27): rings share their light. ms NOT measured, not run in the game yet
+- Every ring has the same rotation in an update, only the position differs, but each drawn ring had its colours and its environment map's u v worked out anew. Now dc_strip.c light() keeps them (LK, 128 vertices) when a lit,
+  environment-mapped mesh comes with the constants of the one before it in the same picture, and copies them for the next. Positions, depth and fog are still worked out for each ring: sharing them saves nothing (one transform a vertex either way).
+- The kept values are bit for bit those worked out anew. Key: normal, uv and colour matrices, alpha word, picture number; per vertex by the record's address. A mesh with a second uv matrix is left out.
+- Estimate from the cache model of 0x06's start (about 20 rings drawn, 2,203 vertices): dc_lit_e 0.34 + dc_skin_c 0.21 + light 0.04 ms, copying about 0.13: -0.45 ms an update, 0.024 a ring. Nothing where no ring is in view.
+- Test: tests/vu1/light_memo.sh (host): 519,838 batches, 91,470 from the kept colours, 0 differ; 9 negative controls fail. The assembly loops are stand-ins there; real rings not compared.

@@ -190,6 +190,24 @@ NI void range(void) {                   /* planes 4, 5: from the depth range kno
     const float lo = a > S.r->lo ? a : S.r->lo, hi = b < S.r->hi ? b : S.r->hi;
     S.p[4][4] = -(lo - S.G[2][3] + S.e); S.p[5][4] = -(S.G[2][3] - hi + S.e);
 }
+/* One mesh drawn many times with one rotation (the rings: a matrix each, that differs in the position only): what light() makes of its records, colour
+ * and environment map u v, is the same each time.  key: all it is made of but the records: SL.N, SL.V, SL.C, the alpha word, the picture's number (a model may
+ * be loaded over another between two).  on: this mesh has the constants of the lit mesh before it, so its results are kept, or there: ok, a bit a
+ * vertex, by the record's place from base on (a mesh's records lie one behind the other; another mesh with these constants moves base). */
+#define LK_N 128u
+extern uint32_t gs_pvr_frame_no(void) __attribute__((weak));
+static struct { uint32_t key[38], on, ok[LK_N / 32]; const uint32_t *base; uint32_t v[LK_N][3]; } LK __attribute__((aligned(32)));
+NI void lk_key(void) {
+    uint32_t x = LK.key[36] ^ S.k.co, f = gs_pvr_frame_no ? gs_pvr_frame_no() : 0;
+    x |= LK.key[37] ^ f;
+    LK.key[36] = S.k.co; LK.key[37] = f;
+    const uint32_t *const n = (const uint32_t *)(const void *)SL.N, *const c = (const uint32_t *)(const void *)SL.C;
+    uint32_t *const k = LK.key;
+    for (int i = 0; i < 20; i++) { x |= k[i] ^ n[i]; k[i] = n[i]; }       /* (N and V) */
+    for (int i = 0; i < 16; i++) { x |= k[20 + i] ^ c[i]; k[20 + i] = c[i]; }
+    LK.on = !x && gs_pvr_frame_no && !((fu(S.yu) | fu(S.yv)) << 1);
+    if (x) LK.base = NULL;
+}
 /* the open batch's conversion constants (dc_vu1n_fb_gen's) on the rows */
 NI void consts(const dc_vu1_ta_t *const k) {
     float *const M = S.M;
@@ -216,6 +234,8 @@ NI void consts(const dc_vu1_ta_t *const k) {
     else if (k->alut[0] != k->alut[255]) { c->cm = ~0u; c->co = k->rgbor; S.at = k->alut; }   /* gs_pvr.c alut_p */
     else { c->cm = 0x00FFFFFFu; c->co = k->rgbor | (uint32_t)k->alut[0] << 24; }
     c->fogmask = k->fogmask;
+    LK.on = 0;
+    if ((S.r->fam & (DC_STRIP_LIT | DC_STRIP_ENV)) == (DC_STRIP_LIT | DC_STRIP_ENV) && (S.r->fam & 7) < DC_STRIP_SKIN2) lk_key();
     S.fn = S.r->fam & DC_STRIP_LIT ? (k->fogmask ? dc_lit_f : dc_lit_n) : k->fogmask ? dc_strip_f : dc_strip_n;
     S.tgen = dc_vu1n_fb_gen; S.mr = NULL;
     NQ.ok = 0;
@@ -229,10 +249,24 @@ NI void turn(const uint32_t *r, const uint32_t sw, uint32_t *const d, uint32_t n
 /* n DC_NM1_LIT records' colours (and the environment map's u v) into the entries at d */
 NI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
     static float l[3 * (DC_NM1_VMAX + 2)] __attribute__((aligned(32)));   /* (dc_skin_c reads 6 floats past the batch) */
+    uint32_t i = 0, *q = NULL;
+    if (LK.on) {
+        i = (uint32_t)((uintptr_t)rec - (uintptr_t)LK.base) / 24;
+        if (!LK.base || i + n > LK_N || LK.base + 6 * i != rec) { LK.base = rec; i = 0; memset(LK.ok, 0, sizeof LK.ok); }
+        q = LK.v[i];
+        uint32_t v = i;
+        while (v != i + n && LK.ok[v >> 5] >> (v & 31) & 1) v++;
+        if (v == i + n) {
+            uint32_t *e = d, m = n;
+            do { const uint32_t a = q[0], b = q[1], c = q[2]; q += 3; e[4] = a; e[5] = b; e[6] = c; e += 8; } while (--m);
+            return;
+        }
+    }
     dc_strip_xm(SL.N);
     if (S.r->fam & DC_STRIP_ENV) dc_lit_e(rec + 4, l, n, d, SL.V); else dc_lit_l(rec + 4, l, n);
     dc_skin_c(SL.C, l, d, n, S.k.co);
     if (__builtin_expect((S.yu != 0.0f) | (S.yv != 0.0f), 0)) turn(rec, 6, d, n);
+    if (q) for (uint32_t v = i, *e = d; v != i + n; v++, q += 3, e += 8) { q[0] = e[4]; q[1] = e[5]; q[2] = e[6]; LK.ok[v >> 5] |= 1u << (v & 31); }
 }
 /* ta_less of a batch: n entries, bit v of ss: a strip starts at vertex v (v > 0; bit n: the end).  Strip of k: (k + 3) / 6 units of <= 6
  * triangles, 12 bytes each, the vertices, two again per further unit */
