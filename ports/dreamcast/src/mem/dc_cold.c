@@ -1381,10 +1381,12 @@ static int next_read(uint32_t pg, int spare) {             /* queue the read of 
 }
 static void next_keep(void) {
     if (next_f) return;
-    if (!next_due && dc_vm_ahead_on && dc_vm_ahead_on()) return;   /* the file page under way first; it is one */
     for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) {   /* the next tier, then the rest of the warm one */
         uint8_t *t = &next_try[(pg - warm_pg) & 31];
         if (*t >= 4 || !page_away(pg)) continue;
+        if (!l2_room(pg, *t > 0)) continue;
+        next_due = 1;                                     /* first the word, then the look: ra_pass does the same, so one of the two waits */
+        if (dc_vm_ahead_on && dc_vm_ahead_on()) return;   /* the file page under way first; it is the last one */
         const int r = next_read(pg, *t > 0);
         if (!r) continue;
         if (r > 0) ++*t;
