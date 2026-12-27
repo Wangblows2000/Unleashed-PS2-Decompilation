@@ -1010,8 +1010,17 @@ int __wrap_genwait_wait(void *obj, const char *mesg, unsigned int timeout) {
     return r;
 }
 extern int __real_mutex_unlock(mutex_t *m) __attribute__((weak));
+/* The usual case here, 35-50 times an update: a thread's own mutex, locked once. The same steps in the same order as KOS's (an interrupt between
+ * two of them finds what it finds there), without its four calls. Anything else is KOS's. */
 int __wrap_mutex_unlock(mutex_t *m) {
-    int r = __real_mutex_unlock(m);
+    kthread_t *const me = thd_current;
+    int r = 0;
+    if (me && m->holder == me && m->count == 1 && !irq_inside_int()) {
+        m->count = 0; __asm__ volatile("" ::: "memory");
+        m->holder = NULL; __asm__ volatile("" ::: "memory");
+        me->prio = me->real_prio; __asm__ volatile("" ::: "memory");
+        __wrap_genwait_wake_one(m);
+    } else r = __real_mutex_unlock(m);
     if (n_mutex_wait | pending) dc_ps2k_mutex_unlocked(m);   /* also a poll point for a deferred preemption */
     return r;
 }
