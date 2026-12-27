@@ -31,7 +31,7 @@ typedef struct {
     const float *grid;                  /* the planes' */
     float nw[4], qlo, qhi;              /* gs_pvr_vu_run: the drawn area; the depth range known so far */
     float zi, zf;                       /* 1 / k->zf (depth steps: M is divided by it, so 1 / w is k->zf times that of r->R) */
-    uint32_t nfe;                       /* far_to: entries of the open run up to the end of its last batch that may have a depth of 1 or nearer */
+    float nq;                           /* far_to: more than any depth of the open run's batches that may reach 1, 0: none does */
     int wk;
     void (*fns[2])(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);   /* fn without / with fog */
     const dc_rows_t *mr;                /* M is these rows' with gs_pvr.c's present scale and offset, undivided; NULL: not known */

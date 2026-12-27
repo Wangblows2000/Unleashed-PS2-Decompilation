@@ -3930,6 +3930,13 @@ static void *anon_rate(void *a) {
             if (!sem_wait_timed(&ra_sem, (int)w) || fl_due()) ra_pass();
         }
         ad_pass();
+#ifndef DC_NOSTATS
+        {   /* every 20 s: does the game's free list, and the walk an allocation makes over it, grow over a stage? */
+            extern void dc_heapshadow_report(void) __attribute__((weak));
+            static uint8_t hk;
+            if (dc_heapshadow_report && ++hk >= 10) { hk = 0; dc_heapshadow_report(); }
+        }
+#endif
         uint64_t t1 = timer_ms_gettime64(), cpu = zs.cns + zs.rns + zs.dns, rns = fs.rr_ns;
         uint32_t st = zs.stored, rs = zs.restored, dr = fs.drops, rr = fs.rereads, ms = (uint32_t)(t1 - t0), ma = dc_vm_stats.miss_anon, mv = dc_vm_fast.hits;
         if (ms && (st != l_st || rs != l_rs || dr != l_dr || rr != l_rr)) {
