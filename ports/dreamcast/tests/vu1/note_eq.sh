@@ -32,7 +32,7 @@ neg "221 not watched" dc_vu1.c 's/(addr <= 221 ||/(addr <= 220 ||/;s/HIT(218, 22
 neg "the environment map's fog registers" dc_vu1_native.c 's/fog = kind == 4 ? 28 : 24/fog = 24/'
 neg "matrix rows" dc_strip.c 's/b = f\[1\] \* sy/b = f[1] * sx/'
 neg "far limit" dc_strip.c 's/hi = m\[507\].f\[3\]/hi = m[506].f[3] * 2/'
-neg "colour factors" dc_strip.c 's/(i < 12 ? fc : fa)/(i < 8 ? fc : fa)/'
+neg "colour factors" dc_strip.c 's/c0\[12\] \* fa\[0\]/c0[12] * fc[0]/'
 neg "alpha cap" dc_strip.c 's/capa = m\[two ? 503 : 499\].f\[2\]/capa = m[499].f[3]/'
 neg "rows of changed constants" dc_strip.c 's/if (dc_vu1_cnew \&\& !(skin \&\& (fam .*TWO)))) return 0;//'
 exit $N
