@@ -88,6 +88,7 @@ Delete this file when the batch is through.
 | eb3007ccc | 235 KB less resident: game_funcs at the end of .cold, dc_entry_amb out, END_LIMIT 8c257000; cache purge (hw-coll ada2f5301, d19c64b0f, e9808f7ff, b35f576ca; read by a666) | late-stage: three more 64 KiB frames; not measured | link, game, console. Suspect for 'paged fault with interrupts masked' with pc in resolve_slow; the purge shows on a console only |
 | 4b1d7cfe3 | wavelet block decode 0x53FA20 native, night stages only (hw-wave; read by a666) | -0.4 (n3) to -0.9 (m60), estimate; day 0 | game, console |
 | 471d1298a | 104 KB less resident: constructor wrappers share bodies, static constructors in .cold; pager drops a file page with its bytes in VRAM first; END_LIMIT two frames lower (hw-coll b2fd223dc, 46a1d25ec, 7c20c7c89, 07ba27363 and a28a's 110d5df41, da0e010be; read by a666) | late-stage; not measured | NOT in c21b (from the next batch on); link, game, console. Look for 'GAME: raw PS2 address' |
+| dc743b718 | new cold order: 139 functions that run every update stand on one page (hw-kos21 a2a23b56f; the list only, checked by ac11) | late-stage; page copies in a replay 7,233 -> 502 (boss 0x2E), 7,855 -> 1,703 (0x11), learned from the same runs | IN c21b, sent to the Deck before its link. Risk: a stage without a log can get up to 40 % more page copies |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
