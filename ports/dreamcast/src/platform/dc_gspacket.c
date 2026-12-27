@@ -492,8 +492,52 @@ uint32_t __wrap_func_00522E50(uint32_t m, uint32_t l, uint32_t n) {
 /* func_00523300 / func_0052BAA0 (matrix): the light matrix by the game's function of the draw kind, to VU address 0x3F8 */
 void *mips_resolve(uint32_t);
 typedef uint32_t (*gp_fn3)(uint32_t, uint32_t, uint32_t);
+/* func_00523180 (d, l, m), det: func_0052B900: the three light directions l turned into the space of m and made unit vectors, as the columns of d.  With A B C the
+ * cross products of m's rows, a direction becomes (A.l, B.l, C.l), in 0x52B900 times m's determinant (a mirrored matrix: the other way round).
+ * The original adds in another order and divides: the last bits differ.  Uses XMTRX (dc_mat4.h).  About 80 a picture, 550 cycles each there */
+typedef float __attribute__((may_alias)) gp_f;
+__attribute__((noinline)) void dc_gp_light3(uint32_t d_, uint32_t l_, uint32_t m_, uint32_t det) {
+    gp_f *const d = (gp_f *)(uintptr_t)d_;
+    const gp_f *l = (const gp_f *)(uintptr_t)l_, *const m = (const gp_f *)(uintptr_t)m_;
+    float X[16] __attribute__((aligned(8)));                      /* columns: x of A B C, y, z, and a length's least value */
+    {
+        const float a0 = m[0], a1 = m[1], a2 = m[2], b0 = m[4], b1 = m[5], b2 = m[6], c0 = m[8], c1 = m[9], c2 = m[10];
+        float A0 = b1 * c2 - c1 * b2, A1 = c0 * b2 - b0 * c2, A2 = b0 * c1 - c0 * b1;
+        const int neg = det && !(A0 * a0 + A1 * a1 + A2 * a2 >= 0.0f);
+        X[1] = c1 * a2 - a1 * c2; X[5] = c2 * a0 - a2 * c0; X[9] = a1 * c0 - c1 * a0;
+        X[2] = b2 * a1 - a2 * b1; X[6] = a2 * b0 - b2 * a0; X[10] = b1 * a0 - a1 * b0;
+        X[0] = A0; X[4] = A1; X[8] = A2;
+        X[3] = X[7] = X[11] = X[12] = X[13] = X[14] = 0.0f; X[15] = 1.0e-15f;
+        if (neg) for (int i = 0; i < 11; i++) X[i] = -X[i];
+    }
+#ifdef __sh__
+    {
+        const float *x = X;
+        __asm__ __volatile__("frchg\n fmov.s @%0+,fr0\n fmov.s @%0+,fr1\n fmov.s @%0+,fr2\n fmov.s @%0+,fr3\n fmov.s @%0+,fr4\n fmov.s @%0+,fr5\n fmov.s @%0+,fr6\n fmov.s @%0+,fr7\n"
+                             " fmov.s @%0+,fr8\n fmov.s @%0+,fr9\n fmov.s @%0+,fr10\n fmov.s @%0+,fr11\n fmov.s @%0+,fr12\n fmov.s @%0+,fr13\n fmov.s @%0+,fr14\n fmov.s @%0+,fr15\n frchg"
+                             : "+r"(x) : "m"(X));
+    }
+#endif
+    for (int i = 0; i < 3; i++, l += 4) {
+#ifdef __sh__
+        register float x __asm__("fr0") = l[0], y __asm__("fr1") = l[1], z __asm__("fr2") = l[2], w __asm__("fr3") = 1.0f;
+        __asm__ __volatile__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
+        const float vx = x, vy = y, vz = z;
+        __asm__ __volatile__("fipr fv0,fv0\n fsrra fr3" : "+f"(w) : "f"(x), "f"(y), "f"(z));
+        const float q = w;
+#else
+        const float a = l[0], b = l[1], c = l[2], vx = X[0] * a + X[4] * b + X[8] * c, vy = X[1] * a + X[5] * b + X[9] * c, vz = X[2] * a + X[6] * b + X[10] * c;
+        const float q = 1.0f / __builtin_sqrtf(vx * vx + vy * vy + vz * vz + 1.0e-30f);
+#endif
+        d[i] = vx * q; d[4 + i] = vy * q; d[8 + i] = vz * q; d[12 + i] = l[3];
+    }
+    d[3] = d[7] = d[11] = 0.0f; d[15] = 1.0f;
+}
+extern uint32_t func_00523180(void) __attribute__((weak)), func_0052B900(void) __attribute__((weak));   /* (weak: not in the host tests) */
 static uint32_t gp_light(uint32_t fn, uint32_t m) {
-    ((gp_fn3)mips_resolve(GP_W(fn)))(0x008A4160u, 0x008A41E0u, m);
+    const uint32_t f = GP_W(fn), a = (uint32_t)(uintptr_t)func_00523180, b = (uint32_t)(uintptr_t)func_0052B900;
+    if (__builtin_expect((a && f == a) || (b && f == b), 1)) dc_gp_light3(0x008A4160u, 0x008A41E0u, m, f == b);
+    else ((gp_fn3)mips_resolve(f))(0x008A4160u, 0x008A41E0u, m);
     const uint32_t r = gp_unpack(GP_CTX, 0x3F8, 0x008A4160u, 4);
     GP_W(0x0089C698u) = 0;
     return r;

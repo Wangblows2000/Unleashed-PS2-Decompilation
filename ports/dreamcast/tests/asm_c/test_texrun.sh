@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/../.."
 N=${1:-60000}; mkdir -p build; T=$(mktemp -d build/test_texrun.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT
 C="gcc -O1 -w -fno-pie -fno-strict-aliasing -ffp-contract=off -DDC_NOSTATS -Isrc -Isrc/platform"
-{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at; extern void dc_gp_gs_off(void) __attribute__((weak));'
+{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at; extern void dc_gp_gs_off(void) __attribute__((weak)); extern void dc_gp_flush(void) __attribute__((weak));'
   sed -n '/^uint32_t __wrap_func_00537B60/,/^}/p' src/platform/dc_gamefast.c; } > $T/gf.c
 for f in dc_nntex dc_gspacket; do $C -c -o $T/$f.o src/platform/$f.c; done
 $C -c -o $T/gf.o $T/gf.c; $C -c -o $T/h.o tests/asm_c/test_texrun.c
