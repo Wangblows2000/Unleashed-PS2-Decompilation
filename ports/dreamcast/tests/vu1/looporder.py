@@ -4,7 +4,8 @@ r"""Order of an SH-4 loop's instructions over several rounds (software pipelinin
 usage: looporder.py FILE.loop [SECONDS] [SEED]      prints the loop, the rounds before it, its cycles
 FILE: one line an instruction, in the order of one vertex's work; `!` a comment;  `.sz 1`: FMOV moves pairs; `.free REG..`: registers whose value is not
 followed (an accumulator); `.ptr REG STEP`: a pointer, STEP bytes a vertex; `.last REG..`: stores through these and what is marked `!L` are the last round's
-(the loop may then start vertices past the end: they read, but write nothing).  DT and the branch are added.
+(the loop may then start vertices past the end: they read, but write nothing);  `!W50` .. `!R50` on two
+lines (50 .. 53): the second comes after the first (two stores to one address).  DT and the branch are added.
 An instruction may move over the loop's end into another round.  Every order tried is run symbolically for several rounds: each source must hold the value of its own
 vertex, each address its own offset.  Cost: flycast's cachesim.cpp issueOp (SH7750 manual, table 8.3), steady state.  The first rounds: the loop without what belongs to vertices before the first."""
 import os, re, subprocess, sys, tempfile
@@ -72,7 +73,7 @@ def main():
             elif k[0] == '.ptr': ptr[num(k[1])] = int(k[2])
             elif k[0] == '.last': last += map(num, k[1:])
             continue
-        I.append(parse(l, sz))
+        d = parse(l, sz); d['dst'] += [int(x) for x in re.findall(r'!W(\d+)', l)]; d['src'] += [int(x) for x in re.findall(r'!R(\d+)', l)]; I.append(d)
     for d in I: d['last'] |= bool(d.get('store') or d.get('movca')) and d['adr'][0] in last
     o = ['%d %s %d' % (len(I), seed, int(secs * 1000)), ' '.join(str(ptr.get(k, 0) if k in ptr else -9999) for k in range(16)), ' '.join('1' if k in free else '0' for k in range(54))]
     for d in I:

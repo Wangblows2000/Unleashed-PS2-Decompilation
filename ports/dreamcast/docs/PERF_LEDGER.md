@@ -1113,6 +1113,13 @@ goes back to an older commit keeps the newer objects (the source comes back with
 - `kept_light` (2026-12-25): lit parts under 50 pixels a metre and 64 pixels across get their light colours in every second picture; positions stay this picture's (so no lag of the body, no view matrix, 4 instead
   of 20 to 24 bytes a vertex kept: 11 KB fixed, 48 parts, 2,048 vertices). The light is about 0.35 to 0.45 ms of m60_t18 with the new format, so 0.15 to 0.2 ms an update there, perhaps 0.5 in the heavy run,
   0 by day: estimates. Keeping positions too would add at most about as much. The 2 to 4 ms of the plan's item 3 are not there. Test: tests/vu1/kept_light.sh (host). Sonic is not asked for by name: beyond about 11 m he is treated alike.
+- 2026-12-27, merged state (with hw-c21 21c2e5d31) counted on the Deck, 365 meshes, 11.4 whole passes, against hw-c21 itself, cycles an entry: whole bench 432.1 -> 411.3 (-4.8 %); functions with the skinned path's
+  names 135.8 -> 116.7 (-14.1 %, the bar was 15; without `dc_vu1n_sd_skin`, the translated programs' part that neither changes, 127.5 -> 108.6, -14.8 %). `gs_pvr_vu_fuse_done` and `zf` fall by 4.3 besides, for the part's
+  one depth question. A skinned entry: about 26 cycles less, so Dragon Road (3,871 an update) about 0.5 ms, m60_t18 about 0.4: estimates, no game run. Most is left in skin_two 19.0, dc_skin_e 15.2, nm_skin 11.7,
+  dc_skin_p1 9.6, skin_run 8.7, u_depth 5.8 (only where no depth range is known: each mesh of the bench, seldom in the game).
+  Against the programs (t3): PASS, 56 of 210,162 pixels differ (the old code's 56). near_eq: 0 differ, skin part and interrupts included. `kept_light` is not reached there (no picture number): host test only.
+  The fault of 25 December (a fifth of the entries) was aa9807dd4's `bones`: asm whose outputs nobody reads and without `volatile`, so GCC threw the matrix stores away. 46 entries less in the bench than hw-c21: the
+  first batch after a program's first use goes through the translated program, which the stub does not count.
 ## Small exact savings (hw-small, from 2026-12-24)
 
 Switch boxes, func_00363200: the boxes near the point are listed once and tested alone until the point has moved by 128 (32 with many boxes); before, all 312 / 735 box tests an update (DR / EGB) went through the sphere test. Estimate from the t18 recordings 0.06 / 0.17 ms, not measured. Exact: tests/asm_c/test_gamefast.sh "po", 30,000 calls of a walking point on two tables against the original, 0 mismatches; six controls for the list fail as they must.
