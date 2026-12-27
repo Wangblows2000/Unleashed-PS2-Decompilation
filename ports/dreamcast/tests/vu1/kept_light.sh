@@ -12,6 +12,7 @@ S=${1:-src/platform/dc_strip.c}; T=$(mktemp -d); trap 'rm -r "${T:?}"' EXIT
 #include <math.h>
 #define NI static __attribute__((noinline))
 #define AI static inline
+#define ST(x) ((void)0)
 #define UW 6u
 typedef float f32a; typedef struct { uint16_t nb, nu, nr, words; } dc_nm1_part_t; typedef struct { uint8_t a, b; uint16_t n; } dc_nm1_run_t;
 AI uint32_t fu(const float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
