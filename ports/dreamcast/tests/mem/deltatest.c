@@ -175,6 +175,9 @@ int main(int argc, char **argv) {
     pvr_init_defaults();
     goto play;
 #endif
+#ifdef RAW_ONLY                                         /* from the raw tier on */
+    goto raw;
+#endif
     {   /* aged copies give way to frames (kept_frame), first on the empty pool (the 9-frame pool has room for 5 dense pages
          * and their copies only before the other tests fill it): with a short cycle (rd16) and the aged copies' blocks + the
          * free ones at ZC_SLACK, copies go (oldest first) until a zframe empties, its frame back to the pool; with a long
@@ -955,6 +958,9 @@ int main(int argc, char **argv) {
         CHECK("cycle_contents", okc, "-");
 #endif
     }
+#ifdef RAW_ONLY
+raw:
+#endif
     {   /* raw tier (docs/MEMORY_FIT.md 19.20): refused pages go to VRAM slots uncompressed, come back by copy (the slot is
          * free again: no copy is kept, a store after a read can skip the D=0 exception in flycast), a release frees the
          * slot, texture pressure moves them back into frames */
@@ -1128,7 +1134,8 @@ play:;
         rf1 = nrefill;
         int g2 = FCHECK(0u) && c_in == 1;                /* back, from VRAM: a frame holds the bytes */
         for (uint32_t w = 5; w < 2048; w += 512) wrw(VA11 + 4 * w, QF(0, w));
-        o = irq_disable(); int g3 = fdrop(fidx(reg[qid].apt[0]), 1), g4 = c_in; tlb_flush_dyn(); irq_restore(o);
+        o = irq_disable(); fseen[fidx(reg[qid].apt[0])] = (uint16_t)(use64() - FCOLD64);   /* unused for long: a page in use says 2 */
+        int g3 = fdrop(fidx(reg[qid].apt[0]), 1), g4 = c_in; tlb_flush_dyn(); irq_restore(o);
         int g5 = FCHECK(2u);
         CHECK("play_flag_small", g1 && g2 && g3 && g4 == 0 && g5 && nrefill == rf1, "clean drop %d back %d delta drop %d in %d ok %d refills %u", g1, g2, g3, g4, g5, (unsigned)(nrefill - rf1));
         /* few changes, the file's bytes not in VRAM: the page itself goes there and comes back with no disc read; changed again, the new

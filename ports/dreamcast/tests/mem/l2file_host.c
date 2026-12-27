@@ -607,6 +607,44 @@ static void readahead(void) {
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     play_on = 0; memset(play_pi, 0, sizeof play_pi); memset(fk_ah, 0, sizeof fk_ah);
 }
+/* the raw tier of the data pages asks for slots in play (dc_cold_l2_give(0, ~0)): code pages idle for long that the play did not ask for, never a file page of the
+ * load; the sweep does not fetch them back over another page. A file page dropped in play takes the slot of one nobody came back for */
+static void slot_new(uint32_t pg, uint32_t idle) {
+    uint32_t s = L2_HEAD; while (l2s[s]) s++;
+    l2s[s] = vm_alloc(); l2_nv++; l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); vtag[blk(l2s[s])] = l2_sum[s] = pg < FK_BASE ? PTAG(pg) : FTAG(fkey[pg - FK_BASE].sa); l2_fl[s] = l2_flip - idle; l2_use[s] = ++l2_clock;
+}
+static int slot_give(void) { const uint32_t a = dc_cold_l2_give(0, ~0u); if (a) pvr_mem_free((void *)(uintptr_t)a); return a != 0; }
+static void sweep(uint32_t n) { while (n--) { if (!next_f) { fpg[0] = 47; ftag[0] = 0xFFFF; } next_keep(); if (next_f) { next_rq.state = DC_DISC_REQ_OK; next_poll(); } } }
+static void rawslots(void) {
+    const uint32_t np = next_pg, nn = next_n, wp = warm_pg, wn = warm_n, F = FK_BASE + 1;
+    for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
+    memset(l2_of, 0, sizeof l2_of); memset(play_pi, 0, sizeof play_pi); memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(next_try, 0, sizeof next_try);
+    memset(fk_pl, 0, sizeof fk_pl); memset(fk_ls, 0, sizeof fk_ls); memset(fk_ah, 0, sizeof fk_ah); memset(fk_in, 0, sizeof fk_in); memset(fkey, 0, sizeof fkey); fk_npl = 0; vu_n = 0;
+    for (uint32_t i = 1; i < 6; i++) { fkey[i].sa = 700 + i; fk_gen[i] = (uint8_t)fk_now; }
+    for (uint32_t k = 0; k < NFR; k++) { fpg[k] = 0xFFFFFFFFu; ftag[k] = 0xFFFF; fpinned[k] = 0; }
+    next_pg = warm_pg = 40; next_n = warm_n = 2; next_f = NULL; play_on = 1; l2_flip += 1000; l2_nv += L2_FLOOR; l2_play_start();
+    play_pi[50] = 1; fk_pl[1] = 2;
+    slot_new(50, 500); slot_new(F, 500); slot_new(F + 1, 500); slot_new(F + 2, 500); slot_new(40, 500); slot_new(41, 10);   /* code that ran, a file page asked for twice, two not, a next page idle, one in use */
+    if (!slot_give() || l2_of[40]) FAIL("raw: the idle page did not go");
+    if (slot_give()) FAIL("raw: a page in use, asked for, or a file page given");
+    if (!l2_of[50] || !l2_of[41] || !l2_of[F] || !l2_of[F + 1] || !l2_of[F + 2]) FAIL("raw: the wrong page went");
+    const uint32_t r0 = n_read;
+    sweep(20);
+    if (n_read != r0 || !l2_of[F + 1] || !l2_of[F + 2]) FAIL("raw: the sweep fetched the page back over a file page");
+    l2_fl[l2_of[41] - 1u] = l2_flip - 500u; fk_npl = FK_MANY;   /* .. also in a play that comes back for its file pages */
+    if (!slot_give() || l2_of[41] || slot_give()) FAIL("raw: a file page given, FK_MANY");
+    for (int c = 0; c < 2; c++) {                         /* no slot is worth less by rank (FK_MANY), or as much */
+        const uint32_t sa = 777 + (uint32_t)c;
+        fk_npl = c ? 0 : FK_MANY;
+        file_src = 0; dc_cold_file_get(sa, 0, &file_src, 1); fk_npl = c ? 0 : FK_MANY;   /* asked for once, from the disc */
+        file_src = FTAG(sa); dc_cold_file_put(sa, 0, &file_src);
+        if (!dc_cold_file_held(sa, 0, -1) || l2_of[F + 1 + (uint32_t)c] || !l2_of[F] || !l2_of[50]) FAIL("drop %d: refused, or over the wrong page", c);
+    }
+    l2_nv -= L2_FLOOR;
+    for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
+    memset(fk_pl, 0, sizeof fk_pl); memset(play_pi, 0, sizeof play_pi); memset(next_try, 0, sizeof next_try); memset(fkey, 0, sizeof fkey); fk_npl = 0;
+    next_pg = np; next_n = nn; warm_pg = wp; warm_n = wn;
+}
 /* a play counts every file page the game asks for once: the ones no slot holds too, not the bases of deltas, not a page twice whose key was given away */
 static void asked(void) {
     play_on = 1; fk_npl = 0; memset(fkey, 0, sizeof fkey); memset(fk_pl, 0, sizeof fk_pl);
@@ -690,7 +728,7 @@ static void policy(void) {
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) if (l2s[s] && l2_page[s] != 0xFFFF && l2_page[s] != 25) { l2_drop(s); l2_page[s] = (uint16_t)(24 + s - L2_HEAD + (24 + s - L2_HEAD >= 25)); l2_of[l2_page[s]] = (uint8_t)(s + 1); }
     next_n = 8;
     if (l2_room(31, 0)) FAIL("policy: a next page asks for the slot of another one");
-    next_n = 5; moves(); ranks(); asked(); ahead(); six(50, 51);
+    next_n = 5; moves(); ranks(); asked(); ahead(); rawslots(); six(50, 51);
     play_on = 0; next_n = 5;
     uint32_t n = 0;
     while (dc_cold_l2_yield()) n++;
