@@ -175,7 +175,12 @@ void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec);
  *                              (a list goes to the TA, or the scenes so far); 1 = it had to;
  *   gs_pvr_vu_cull(mode)       between state and open, no batch open: the header's triangle culling (PVR_CULLING_SMALL, as every
  *                              state is built; _CCW / _CW: small ones and those of that winding).  Back to SMALL, the batch ended,
- *                              before anything else draws */
+ *                              before anything else draws;
+ *   gs_pvr_vu_uv16(s, t)       there too, after cull: 1 = the header now says 16-bit texture coordinates (d[4] = u's upper half | v's >> 16), 0 = it says floats.  1 if
+ *                              gs_pvr_uv_next, the texture's texels are not by rows and |u| x width, |v| x height are 64 at most with |S / Q| <= s, |T / Q| <= t.  Back to floats,
+ *                              the batch ended (s = 3e38), before anything else draws */
+extern uint32_t gs_pvr_uv_next;      /* 1: the streamed scenes come near the vertex buffer's end, so the writers that can make 16-bit texture coordinates do */
+uint32_t gs_pvr_vu_uv16(float s, float t);
 int gs_pvr_vu_state(const uint32_t *tag);
 /* gs_pvr_vu_depth's rule, on TEST_1/2 and ZBUF_1/2 (a layer each); tests/vu1/ta_stub.c asks it of the corpus' materials.  ZTE, ZTST GEQUAL or GREATER in both; ZMSK 0 in the
  * first.  The second layer may have ZMSK 1 (Dark Gaia's: it only tests): its z are the first one's words, so it passes GEQUAL just where the first layer's pixel is still the nearest,

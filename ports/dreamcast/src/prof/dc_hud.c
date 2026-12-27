@@ -103,6 +103,7 @@ static void build(uint32_t now) {
     if (dc_perf_vtest != 1) *p++ = dc_perf_vtest ? '!' : '?';
     for (int k = 0; k < DCV_N; k++) if (dc_perf_vf[k]) { *p++ = (char)('a' + k); p = put_u(p, dc_perf_vf[k]); }
     if (dc_perf_fifo) { *p++ = ' '; *p++ = 'Q'; p = put_u(p, dc_perf_fifo); }
+    if (dc_perf_gd[0] | dc_perf_gd[2]) { *p++ = ' '; *p++ = 'G'; for (int k = 0; k < 3; k++) { if (k) *p++ = '/'; p = put_u(p, dc_perf_gd[k]); } }
     if (dc_perf_lost) { *p++ = ' '; *p++ = 'N'; p = put_u(p, dc_perf_lost); }
 #ifndef DC_NOSTATS
     if (!vf) { *p++ = ' '; *p++ = 'H'; if (self_n) p = put_u(p, self_us / self_n); else *p++ = '-'; }

@@ -25,7 +25,7 @@ ta_far(k->less, d, ne,|ta_far(k->less, d, ne + 1,
 if (m && !(ss >> m & 1)) dend[-8]|if (0) dend[-8]
 rest = ss >> m >> 1;|rest = ss >> m;
     const uint32_t deep = (uint32_t)(b > TA_FAR_W)|    const uint32_t deep = (uint32_t)(b > 0.0f)
-p[4] = i < 2 ? 1.0f : -1.0f;|p[4] = -1.0f;
+    dc_near_p(grid, S.r->R[0], S.ek, S.G[0]);|
 o &= (uint32_t)(p > lp) & (uint32_t)(q > lq);|o &= (uint32_t)(p > -lp) & (uint32_t)(q > -lq);
 if (!nc && f < K->lo) return W_OUT;|if (!nc && b < K->lo) return W_OUT;
 X

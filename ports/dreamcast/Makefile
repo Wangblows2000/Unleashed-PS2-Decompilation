@@ -79,6 +79,7 @@ build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkachunk.o build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_island.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_cast.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_msgmap.o: KOS_CFLAGS += -Os -fno-strict-aliasing
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
@@ -220,21 +221,21 @@ GAME_WRAPS += func_00167170
 # draw submission native exact replacements (src/platform/dc_drawsub.c, host test th-drawsub): the NN node-matrix walk
 # 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
 # scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
-GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
+GAME_WRAPS += func_0051D6D0 func_0051D960 func_00527500 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
 # 0x518B00: the node tree of an object without motion; sine and cosine 0x5189D0, turns about x / y / z, inverses 0x518450 (of a rotation), 0x518310
 GAME_WRAPS += func_00518B00 func_005189D0 func_00518650 func_005186D0 func_00518750 func_00518450 func_00518310
 # the poses of a moving object from its key frames (src/platform/dc_motion.c, host test th-motion): all nodes 0x51D590, one 0x51D470
 GAME_WRAPS += func_0051D590 func_0051D470 func_00518EE0 func_00517A20 func_00517B50 func_00517C80
 # the game's matrix object wrappers over them: built in place, not in a frame and copied (src/platform/dc_matobj.c, host test th-matobj)
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
-GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0
+GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0 func_000F60E0
 # effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, model draw 0x101120, particle update 0x1054A0
 GAME_WRAPS += func_00101890 func_00101120 func_001054A0
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
 # the cast draw below the walk 0x28C0A0 (src/platform/dc_csddraw.c, host test th-csddraw): texlist state, batch change, quads
-GAME_WRAPS += func_0028C2D0 func_0028C400 func_0028CA20 func_00525760
+GAME_WRAPS += func_0028C2D0 func_0028C400 func_0028CA20 func_00525760 func_0034CDA0 func_0034DA10
 GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0 func_00287DA0 func_00287E30 func_00287EE0 func_00287F60 func_00280F70
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
 # ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078,
@@ -245,6 +246,9 @@ GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8
 GAME_WRAPS += func_006A61B8 func_006A6310
 # the create functions of its handle tables (a slot was taken): ADXT, SJD, PS2RNA, DTR, DTX, SJX, AIXP, AIXT, CVFS device, disc file, ADXSTM
 GAME_WRAPS += func_006AAE38 func_006A7298 func_006C0430 func_006B88E0 func_006B8D78 func_006C46B8 func_006B0C70 func_006B3738 func_006B4F18 func_006B9850 func_006A8E60
+# message dispatch by type (src/platform/dc_msgmap.c, host test th-msgmap): lookup and call 0x10C1A0 with a memo that every map clear
+# (0xFAF80) drops, ProcessMessage of the player's classes
+GAME_WRAPS += func_000FAF80 func_0010C1A0 func_001BC3A0 func_00178AA0 func_00169BE0
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30 func_005246B0
@@ -651,6 +655,10 @@ test-host: th-nncull
 # chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
 th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
 test-host: th-chipdraw
+# creation of particle emitters (src/game/asm_c/emit_new_00106E70.cpp) == the translated originals
+th-emitnew:
+	sh tests/asm_c/test_emitnew.sh
+test-host: th-emitnew
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param
@@ -660,7 +668,7 @@ th-gspacket:
 	sh tests/asm_c/gp_rec.sh   # the register records do what the packets they replace do
 test-host: th-gspacket
 # the matrix object wrappers (src/platform/dc_matobj.c) == the translated originals
-th-matobj: ; sh tests/asm_c/test_matobj.sh
+th-matobj: ; sh tests/asm_c/test_matobj.sh; sh tests/asm_c/test_camset.sh
 test-host: th-matobj
 # CSD native exact replacements (src/platform/dc_csdfast.c) == the translated originals (bin2asm + mips2c, game masks)
 th-csdfast:
@@ -682,6 +690,10 @@ test-host: th-cridtr
 th-critick:
 	sh tests/asm_c/test_critick.sh
 test-host: th-critick
+# message dispatch by type (src/platform/dc_msgmap.c) == the translated originals
+th-msgmap:
+	sh tests/asm_c/test_msgmap.sh
+test-host: th-msgmap
 # NN material setup native exact replacement (src/platform/dc_nnmat.c) == the translated original
 th-nnmat:
 	sh tests/asm_c/test_nnmat.sh
@@ -746,6 +758,12 @@ test-host: th-csdplace
 # CSD cast draw 0028C2D0 / 0028C400 / 0028CA20 / 00525760 (src/platform/dc_csddraw.c) == the translated walk 0028C0A0
 th-csddraw: ; sh tests/asm_c/test_csddraw.sh
 test-host: th-csddraw
+# GD-ROM commands (src/platform/dc_gdread.h) with a fake BIOS: failed, half, short, late, endless reads, disc change
+th-gdread: ; sh tests/gdrom/gdread_host.sh
+test-host: th-gdread
+# text lines 0034CDA0 / 0034DA10 (src/platform/dc_csddraw.c): the same quads and registers as the originals, one packet a line
+th-textline: ; sh tests/asm_c/test_textline.sh
+test-host: th-textline
 # 2D quads of the GIF parser (src/pvr/gs_pvr.c quad_run) == packed_fast, quad by quad
 th-quadrun: ; sh tests/pvr/quad_run.sh
 test-host: th-quadrun

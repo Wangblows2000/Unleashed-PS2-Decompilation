@@ -1781,6 +1781,12 @@ once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run
   culled sets, one sphere test each, nothing written; `mc_draw`: a drawn set), the loop starts at the set the whole-object test stopped at, the
   camera words are compared once per loop, the wraps of 0x523900 / 0x52BEB0 and the census (`mc_census`, `mc_count`) are gone, and the instanced
   cull (0x533680 / 0x533220, below) is in GAME_WRAPS for the first time.
+- Box (hw-box, 2026-12-27): a set whose sphere crosses a plane with the centre outside it is then asked by its box (`mc_box`: half sizes along the model's
+  axes about the sphere's centre, near and side planes). The converter (sno-nm1-v16, `box_word`) stores them in the rigid vertex list's word + 0x10,
+  the palette pointer of skinned lists, 0 and not relocated in every rigid one; without the word (0) nothing changes. No cost for a set with its
+  centre inside. The recorded spheres are as small as they can be (median 0.994 of the smallest possible, 4 stages), so tighter ones gain nothing.
+  Found in RAM images of play (ad0f411641a379bda): Dragon Road 1-3 more sets of 99-137, 0x06 0-3 early and 6 of 117 late (1.7 % of the vertices; the vertices
+  themselves: 11 sets). Half sizes along the diagonals too: at most 2 sets more, not taken. Random camera directions (offline; DR, EGB, EUC, SEA): 9-14 % of the kept sets. Worth about 0.1 ms a set (estimate). Not measured in a game run.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
   frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,
@@ -1848,6 +1854,9 @@ once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run
     D_0089C890), no repeat pass, no primitive list, vertex flags exactly 0x11 / 0x31, render state D_0089C934 |
     D_0089C938 == 0 and no 0x2000 (D_0089C900 && D_0089C940): key 0x820 / 0x860, no environment matrix upload; in
     0x52C2E0 also D_0089C924 & 0xFE == 0 (0x52CD10's other programs / 0x529FC0). Anything else: the original result.
+  - Since hw-skcull (2026-12-27) also with render state 1 and 3 (a second layer over the same positions) and, with one bone, 0x10 (environment
+    map). There the loop would still do D_0089C934 |= D_0089C938 and upload the environment matrix (0x536A60, slot 3 or 2) before the leaf: the wrap
+    does both, so the result is the original's without the leaf for these states too. th-meshcull compares it: 1,889 / 1,853 / 960 sets culled.
   - Test `dc_meshcull_skin_test`: the rigid sphere test per bone palette[mtxpal[i]], i < nmtx, as a plane mask; cull
     when one plane has the sphere outside under EVERY bone. Radius x Gershgorin stretch bound per bone (>= the largest
     axis scale) x 1.02 + 1e-4 L1. Kept: nmtx outside 1..28, palette index >= obj + 0x34, any non-finite value.
@@ -2083,6 +2092,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   `skin_run` / `skin_two`: `u_pos`, `u_nrm`, `dc_skin_cu` work the part out into U (24 bytes a vertex), one matrix load a run (two for two bones), `dc_skin_e` copies the strips' entries from it.
   U, U2 and the lights `nl` are allocated with MOVCA.L (written whole each time). With nothing left to ask (`u_look` 0) all batches after the first go out in one row, cut only where a chunk ends;
   `ends` marks the ends of the strips behind it and sums `less` (`two_rest.sh`, host).
+  A part whose vertices all lie beyond one edge of the drawn area, with depths inside the depth fit's range, ends after its positions (`u_off`; `u_off.sh`, host).
   Range tests are in `dc_skin_p1` / `_p2` (one FIPR a vertex); a part with a vertex that may lie outside gets the test batch by batch. 1 / w is FSRRA(w) ^ 2 as in `dc_strip_f`.
   The loops' orders: `tests/vu1/looporder.py`. Tests: `near_eq.sh` "skin" (each loop against 5b081e326's), `nm1_check.py`, `skinc_test.py`,
   `stripbench.sh` with SBCMP: a corpus through `vmc_nm1.py --keep` against the same through `--rigid` (the file's packets). SBCMP with two converted ones compares the strips with themselves.

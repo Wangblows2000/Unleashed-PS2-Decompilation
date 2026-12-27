@@ -25,6 +25,11 @@ done
 $T/st ${CASES:-3000} $STATES || r=1
 # control: slots taken without the notes of the create functions must be seen (sim.c onslot())
 if NOHOOK=1 $T/ses 1 1 60 $T/l1 1 > $T/o1 2>&1; then echo "creates without their notes: NOT SEEN"; r=1; else echo "creates without their notes: $(tail -1 $T/o1)"; fi
+# control: the create functions run, but leave no note: the stream created last must be missed
+sed 's/making++; making_stale = 1;/making++;/; s/making_stale = 1; making--;/making--;/' src/platform/dc_critick.c > $T/nonote.c
+if [ $(grep -c 'making_stale = 1;' $T/nonote.c) -ge $(grep -c 'making_stale = 1;' src/platform/dc_critick.c) ]; then echo "control without a note did not apply"; r=1; fi
+bld nn sessions.c $T/nonote.c
+if $T/nn 1 1 60 $T/l1 1 > $T/o1 2>&1; then echo "a create function without a note: NOT SEEN"; r=1; else echo "a create function without a note: $(tail -1 $T/o1)"; fi
 if [ "$MUTANTS" != 0 ]; then
   python3 $D/mutants.py $T/all.c src/platform/dc_critick.c || exit 1
   bld stm states.c $T/all.c; bld sesm sessions.c $T/all.c
@@ -59,6 +64,7 @@ stm 4B
 manual servers
 started
 K
+  echo 'dtx reply' >> $T/known      # not caution: 0x6B8F98 hands the entries on. No session has a reply with entries while all else is idle, the states never make one
   [ -n "$STATES" ] || printf '%s\n' 'dec 3' 'sjd ac' dtr >> $T/known      # caught from memory images of real runs only
   X="0:0 1:0 2:1 3:1 5:1"; k=0
   for x in $X; do MUT=0; export MUT; one sesm ${x%:*} 400 ${x#*:} || { echo "copy 0 differs in session $x"; r=1; }; done      # the unchanged copy

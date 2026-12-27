@@ -1999,7 +1999,7 @@ static void *anon_evict(void *a) {
 /* ---- raw tier slots: the texture backend thread (pvr_mem_* has no lock), see dc_vmem.h ---- */
 #define RT_CALM_MS 2000u                /* no new slots this long (dc_vm_quiet) after texture pressure took some back */
 static uint32_t rt_rel_ms, rt_rel_u;
-static unsigned rt_demand(void) {                       /* resident refused pages the clock found unused, no file record
+static unsigned rt_demand(unsigned *now) {               /* *now: those alone; resident refused pages the clock found unused, no file record
                                                          * (stage play: or stored to since the file read, + RT_SPARE ahead) */
     int play = play_raw();
     unsigned n = play ? RT_SPARE : 0;
@@ -2010,6 +2010,7 @@ static unsigned rt_demand(void) {                       /* resident refused page
         n += reg[fown[i] >> 16].rti != NULL;
     }
     irq_restore(o);
+    *now = n - (play ? RT_SPARE : 0);
     /* play: enough ahead for the clock (called once per flip), not one per waiting page: 22 slots stood for 8 pages, and
      * texture pressure took the VRAM back from the code cache (0x3C: 21 -> 9..13 victim slots) */
     return play && n > RT_STEP ? RT_STEP : n;
@@ -2029,10 +2030,24 @@ static void *rt_take(unsigned s) {                      /* slot s (empty) leaves
     rta[s] = 0; rtbad[s] = 0; nrt--; rts.freed++;
     return p;
 }
+static int rt_add(void *p) {                            /* a block of VRAM becomes an empty slot */
+    int o = irq_disable();
+    unsigned q = 0;
+    while (q < RT_MAX && rta[q]) q++;
+    if (q < RT_MAX) { rta[q] = (uint32_t)(uintptr_t)p; rto[q] = NOWN; nrt++; }
+    irq_restore(o);
+    if (q == RT_MAX) pvr_mem_free(p);                    /* a fault's rt_last took the last index in between */
+    return q < RT_MAX;
+}
+extern uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) __attribute__((weak));   /* src/mem/dc_cold.c: a code slot that costs little */
 unsigned dc_vm_vraw_grow(uint32_t vram_free) {
+    static uint32_t rs0;                                 /* pages that came back (restored, read again) until the last call */
+    const uint32_t rs = zs.restored + fs.rereads;
+    const int cycle = rs != rs0;
+    rs0 = rs;
     use_update();
     if (!fown || !zn || (rt_rel_ms && !dc_vm_quiet(rt_rel_ms, rt_rel_u, RT_CALM_MS))) return 0;
-    unsigned want = rt_demand(), empty = 0, n = 0;
+    unsigned now, want = rt_demand(&now), empty = 0, n = 0;
     for (unsigned q = 0; q < RT_MAX; q++) empty += rta[q] && rto[q] == NOWN;
     if (rtb.on) {                                        /* backoff after a failed malloc */
         if (vram_free < rtb.low) rtb.low = vram_free;
@@ -2041,14 +2056,18 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     while (!rtb.on && want > empty + n && n < RT_STEP && nrt < RT_MAX && vram_free >= DC_VM_VRAW_KEEP + RT_BLK) {
         void *p = DC_PVRMEM_TOP(DC_VM_FRAME);           /* 32-byte aligned; top of VRAM with the other tenants */
         if (!p) { rtb.on = 1; rtb.low = vram_free; rtb.calls = 0; rts.gfail++; break; }
-        int o = irq_disable();
-        unsigned q = 0;
-        while (q < RT_MAX && rta[q]) q++;
-        if (q < RT_MAX) { rta[q] = (uint32_t)(uintptr_t)p; rto[q] = NOWN; nrt++; }
-        irq_restore(o);
-        if (q == RT_MAX) { pvr_mem_free(p); break; }    /* a fault's rt_last took the last index since the test above */
+        if (!rt_add(p)) break;
         vram_free -= RT_BLK; n++; rts.grown++;
     }
+    /* The code cache fills the VRAM down to less than DC_VM_VRAW_KEEP + a slot, so in play the tier never got one: 20-27 of the 183 frames held
+     * refused pages untouched for seconds, no way out, and the pages in use went round in the rest (night 0x4E, first 9 s of play: 50 stores + 40
+     * restores per 2 s).  While pages come back, a code slot that costs little (an empty one, a spare copy, a page idle for long) goes to one of them */
+    if (cycle && play_raw() && dc_cold_l2_give)
+        while ((now < RT_STEP ? now : RT_STEP) > empty + n && nrt < RT_MAX) {   /* no more empty ones than the clock fills in a flip */
+            void *p = (void *)(uintptr_t)dc_cold_l2_give(0, ~0u);
+            if (!p || !rt_add(p)) break;
+            n++; rts.taken++;
+        }
     if (!n && empty > want + RT_SPARE) {                /* spare empty slots: one back to VRAM (the L2 victims, textures) */
         int o = irq_disable();
         unsigned s = rt_victim(0);
@@ -2861,11 +2880,11 @@ void dc_vm_anon_report(void) {
 
 /* ---- mixed frames (docs/MEMORY_FIT.md 20.12) ----
  * A code page that cycles runs 1.8 of its 16 parts per stay, so a frame given to one page is nearly empty. In stage play, once the stage list is
- * pinned, MX_N frames hold 4 KiB parts of any pages that L2 holds: 64 parts instead of 4 pages. A part keeps bits 12-13 of its address (cache
- * colour), so each frame has 4 places per colour. They are filled in turn; when the colour is full the frame filled longest ago gives up
+ * pinned, 4 frames hold 4 KiB parts of any pages that L2 holds: 64 parts instead of 4 pages; outside play up to MX_N (dc_vm_mix: a stage's
+ * restart, a load and a menu run 40 pages, a few parts of each). A part keeps bits 12-13 of its address (cache colour), so each frame has 4 places per colour. They are filled in turn; when the colour is full the frame filled longest ago gives up
  * all its parts: one UTLB flush and one CCR.ICI per 4-16 parts, not per page. What is dropped is still in L2, nothing is written. A page has
  * its parts here or a frame of its own (frame_map), never both: SH-4 stops on two UTLB entries for one address. */
-#define MX_N 4u
+#define MX_N 8u
 static uint8_t mx_f[MX_N], mx_cnt[4];                     /* their frames (busy 3); places taken per colour in the one being filled */
 static uint32_t mx_n, mx_cur, mx_ld[MX_N], mx_own[MX_N][16];   /* mx_own: address of the part, 0 = none; mx_ld as fr[].ld */
 static uint32_t mx_solid;                                 /* page that is to get a frame of its own (dc_vm_pin) */
@@ -2893,6 +2912,7 @@ static int mx_page(uint32_t va, int drop) {               /* has the page at va 
     if (fl) tlb_flush_dyn();
     return n;
 }
+static uint32_t mx_want;                                  /* how many there are to be (dc_vm_mix) */
 static uint8_t mx_lent;                                   /* frame + 1 that dc_vm_frame_take has out of them */
 static void mx_add(unsigned i) {                          /* IRQs masked; CCR.ICI comes before its first part (mx_miss) */
     if (!mx_n) { mx_cur = 0; memset(mx_cnt, 4, sizeof mx_cnt); }   /* the first miss begins a frame */
@@ -3157,7 +3177,7 @@ void *dc_vm_frame_take(void (*out)(void *frame)) {
     mutex_lock(&pager_mtx);
     int o = irq_disable();
     unsigned i;
-    if (mx_n == MX_N && !mx_lent) {                       /* one of the mixed frames: with 6 left over the pins, whole pages keep 2 during the read, not 1
+    if (mx_n && mx_n == mx_want && !mx_lent) {           /* one of the mixed frames: with 6 left over the pins, whole pages keep 2 during the read, not 1
                                                            * (code on one page that reads another: each fill would evict the other until the disc is done) */
         mx_empty(mx_n - 1);
         i = mx_f[--mx_n]; mx_lent = (uint8_t)(i + 1);
@@ -3177,22 +3197,28 @@ void dc_vm_frame_give(void *frame) {                      /* holds no page: back
     const unsigned i = ((uint8_t *)frame - (uint8_t *)pool) / DC_VM_FRAME;
     int o = irq_disable();
     fr[i].busy = 0;
-    if (mx_lent == i + 1) { mx_lent = 0; if (mx_n && mx_n < MX_N) mx_add(i); }
+    if (mx_lent == i + 1) { mx_lent = 0; if (mx_n && mx_n < mx_want) mx_add(i); }
     irq_restore(o);
 }
-void dc_vm_mix(void (*out)(void *frame)) {
+void dc_vm_mix(void (*out)(void *frame), uint32_t want) {
     int o;
-    for (uint32_t k = 0; out && k < MX_N && mx_n + (mx_lent != 0) < MX_N; k++) {
-        uint8_t *f = dc_vm_frame_take(out);              /* fewer than MX_N there: never one of them */
+    uint32_t pins = 0;
+    if (want > MX_N) want = MX_N;
+    for (unsigned i = 0; i < nfr; i++) pins += fr[i].busy == 2;
+    if (pins + 2 + want > nfr) want = nfr > pins + 2 ? nfr - pins - 2 : 0;   /* two at least for whole pages (from the disc) */
+    if (!out || mx_n > want) {
+        o = irq_disable();
+        if (mx_n) mx_off();
+        irq_restore(o);
+    }
+    mx_want = out ? want : 0;
+    for (uint32_t k = 0; k < mx_want && mx_n + (mx_lent != 0) < mx_want; k++) {
+        uint8_t *f = dc_vm_frame_take(out);              /* fewer than wanted there: never one of them */
         if (!f) return;
         o = irq_disable();
         mx_add((unsigned)(f - pool) / DC_VM_FRAME);
         irq_restore(o);
     }
-    if (out || !mx_n) return;
-    o = irq_disable();
-    mx_off();
-    irq_restore(o);
 }
 /* Use of the pinned code frames: a sample every 250 ms (dc_cold.c play_watch) counts the frames whose translation was
  * loaded after one of the last two flushes, i.e. code run in the last few frames (a flush empties the UTLB, every page of
@@ -3525,9 +3551,10 @@ again:
     anon_used_update();
     irq_restore(o);
     uint64_t t0 = timer_ns_gettime64();
+    uint32_t hv = 0;                                     /* hash of what came */
     int vr = 0;                                          /* from VRAM (the hash of the read confirms it), no disc */
     if (!t2 && !(one && f)) rc = -1;
-    else if (!disc && dc_cold_file_get && !dc_cold_file_get(sa, eo + (uint32_t)own, (void *)(uintptr_t)f, 1) && fhash(f) == want) { vr = 1; fs.vrr++; fs.own += (uint32_t)own; }
+    else if (!disc && dc_cold_file_get && !dc_cold_file_get(sa, eo + (uint32_t)own, (void *)(uintptr_t)f, 1) && (hv = fhash(f)) == want) { vr = 1; fs.vrr++; fs.own += (uint32_t)own; }
     else if (one) {                                      /* the slot went meanwhile, or its copy was bad: from the disc */
         o = irq_disable();
         afree[nafree++] = f | 0x80000000u;
@@ -3537,12 +3564,22 @@ again:
         goto again;
     } else {
         if (dc_cold_file_missed) dc_cold_file_missed(sa, eo);
-        for (unsigned tr = 0; tr < 2; tr++) {
-            if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2))) break;
-            fs.rr_retry++;
+        /* A page that is not what the first read brought is read again. The same other bytes twice in a row: the disc is right and the page's
+         * record was wrong (a store before dc_vm_note_file): taken, and counted below. Else it is never used. */
+        uint32_t last = want;
+        for (unsigned tr = 0; tr < 6; tr++) {
+            if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2))) {
+                hv = fhash(f);
+                if (hv == want) break;
+                if (tr && hv == last) { dc_perf_gd[2]--; break; }   /* (its first read was counted as wrong) */
+                last = hv;
+            } else last = want;
+            fs.rr_retry++; dc_perf_gd[2]++;
+            dbglog(DBG_ERROR, "dc_vmem: re-read of page %08lx %s (file %08lx/%08lx+%lx), read %u\n", (unsigned long)(r->va + (pg << 16)), rc ? "failed" : "is wrong",
+                   (unsigned long)sa, (unsigned long)sb, (unsigned long)eo, tr + 1);
+            rc = -1;
         }
     }
-    uint32_t hv = rc ? 0 : fhash(f);
     if (!rc && !vr && hv == r->fhs[pg] && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* it came back once */
     if (!rc) dcache_wback_range(f, DC_VM_FRAME);          /* DMA readers of the page (dc_dma wbacks too) */
     int on = !rc && !vr && adxf_dc_refill_on && dc_cold_file_ahead && dc_cold_playing && dc_cold_playing()
@@ -3600,7 +3637,7 @@ again:
         if (rc) {
             fs.rr_fail++;
             dbglog(DBG_ERROR, "dc_vmem: re-read of page %08lx failed: %s (file %08lx/%08lx+%lx; waited %lu ms, frames free %lu, zframes %lu, "
-                   "squeezes %lu found %lu)\n", (unsigned long)(r->va + (pg << 16)), t2 ? "reader error, twice" : "no frames", (unsigned long)sa,
+                   "squeezes %lu found %lu)\n", (unsigned long)(r->va + (pg << 16)), t2 ? "failed or wrong each time" : "no frames", (unsigned long)sa,
                    (unsigned long)sb, (unsigned long)eo, (unsigned long)waited, (unsigned long)((abytes - aused) / DC_VM_FRAME + nafree),
                    (unsigned long)dc_zr_frames(), (unsigned long)zs.squeeze, (unsigned long)zs.squeezed);
         }

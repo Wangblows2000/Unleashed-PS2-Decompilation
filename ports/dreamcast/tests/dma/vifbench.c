@@ -43,6 +43,7 @@ int dc_vu0_vifcode(uint32_t code, const uint32_t *d, uint32_t avail) { return re
 void dc_vu1_init(void) {}
 void dc_vu1_report(void) {}
 /* every packet by its codes (the whole-packet forms: tests/dma/walk_eq.c, against the real dc_vu1.c) */
+void dc_vu1_call(uint32_t what) { (void)what; }
 uint32_t dc_vu1_packet(const uint32_t *w, uint32_t qwc, uint32_t *c, uint32_t *l) { (void)w; (void)qwc; (void)c; (void)l; return 0; }
 uint32_t dc_vu1_tag_unpack(uint32_t code, const uint32_t *w, uint32_t qwc) { (void)code; (void)w; (void)qwc; return 0; }
 void dc_vu1_ref_check(uint32_t flush, uint32_t code, const uint32_t *w, uint32_t qwc) { (void)flush; (void)code; (void)w; (void)qwc; }
@@ -71,6 +72,8 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) { mix(0x200); mix((uint32
 void dc_gs_pvr_report(void) {}
 uint32_t gs_pvr_upl_run(const uint32_t *q) { (void)q; return 0; }   /* no upload packets: tag by tag */
 void gs_pvr_regs(uint32_t lo, uint32_t rec) { (void)lo; (void)rec; }            /* no register records */
+void gs_pvr_reg(uint32_t lo, uint32_t hi, uint32_t r) { (void)lo; (void)hi; (void)r; }
+void gs_pvr_kept(uint32_t sum, uint32_t which) { (void)sum; (void)which; }
 void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *g) { (void)a; (void)g; }
 void dc_ps2k_dmac_complete(int ch) { (void)ch; }
 void dc_ps2k_dmac_unmask(void) { }

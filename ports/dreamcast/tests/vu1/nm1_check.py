@@ -7,6 +7,8 @@ Per distinct file, with a decoder of its own (nothing shared with the converter)
    words (records undone), hence the same triangles, winding and draw order; the entries' vertex counts and strip starts add up;
  - each batch's sphere, decoded as dc_nnmesh_sphere does, holds its vertices, and every strip is within the
    strip radius of its own centre (or that radius is the batch's);
+ - each rigid list's box word (dc_meshcull.c mc_box): every vertex within the half sizes about the centre of every mesh set that draws the list, and
+   none larger than needed by over 0.3 % of the radius;
  - the rest of the file: byte for byte the original once pointers, sizes and qwc are mapped (every NOF0 pointer reaches
    the byte it reached before).
 Exit 1 on the first model that differs."""
@@ -89,6 +91,7 @@ def skin_check(a, b, one, color=0, order=0):
         S.append([a[p + 32 + 48 * i:p + 80 + 48 * i] for i in range(n)]); p += 16 * num
     T, bones, nv, nb = skin_strips(b, one, color)
     assert len(S) == len(T) and sum(map(len, S)) == nv, 'strips'
+    assert struct.unpack_from('<2f', b, 24) == tuple(max(abs(v[k]) for t in T for v in t) for k in (5, 6)), 'largest |u|, |v|'
     def same(s, t):                                        # -> bones used, or None: another strip
         used = 0
         for v, (rb, ra, pos, nn, wt, u0, u1) in zip(s, t):
@@ -166,12 +169,13 @@ def check(fn):
         # dc_skin_sh4.c, dc_strip_sh4.c read up to 26 bytes behind a packet: the file must go on there
         assert eb <= len(b) and all(pb + sb + 32 <= eb for _, _, sb, pb in lb), 'no 32 bytes of the file behind a packet'
         ma, mb = bytearray(a), bytearray(b)                # the rest: pointers and sizes zeroed, packets removed
-        o = U(a, ca[b'NSOB'][0] + 8) + B; mixed = set()      # vertex lists of a material that blends
+        o = U(a, ca[b'NSOB'][0] + 8) + B; mixed = set(); balls = {}      # vertex lists of a material that blends; spheres of the rigid mesh sets of a list
         for i in range(U(a, o + 56)):
             ss = U(a, o + 60) + B + 20 * i
             for k in range(U(a, ss + 4)):
                 ms = U(a, ss + 8) + B + 36 * k; mt = U(a, o + 20) + B + 8 * U(a, ms + 24)
                 if U(a, U(a, mt + 4) + B + 68) & 0x40: mixed.add(U(a, ms + 28))
+                if not U(a, ss) & 0x200: balls.setdefault(U(a, ms + 28), []).append(struct.unpack_from('<4f', a, ms))
         for k0, ((va, fa, sa, pa), (vb, fb, sb, pb)) in enumerate(zip(la, lb)):
             assert fa == fb or (fa, fb) == (6, 0xA) and U(b, pb) == 0x004E4D31 and U(b, pb + 8) >> 16 == 0x83, 'flags'
             assert fa != 6 or fa != fb or U(b, pb) != 0x004E4D31 or not U(b, pb + 8) >> 16 & 0x80, 'flags 6 with s16 uvs'
@@ -197,6 +201,15 @@ def check(fn):
                         m = [round(k) for k in d[0]]; e = max(abs(k - l) for v in d for k, l in zip(v, m)); C['uv_moved'] += len(s) * any(m)
                         assert e <= 1 / 8192, 'uv'
                 else: assert x == y, 'strips differ'
+                w = U(b, vb + 16)
+                if w != U(a, va + 16):
+                    assert w >> 30 == 1 and U(a, va + 16) == U(a, va + 12) == U(b, vb + 12) == 0 and va + 16 not in na, 'box word'
+                    Q = [struct.unpack('<3f', v[0]) for t in y for v in t]
+                    for j in range(3):
+                        h = (w >> 10 * j & 1023) / 1000; d = [max(abs(p[j] - c[j]) for p in Q) / c[3] for c in balls[k0]]
+                        assert max(d) <= h <= max(d) + 0.003, 'box'
+                    mb[vb + 16:vb + 20] = bytes(4); C['boxes'] += 1
+                else: C['no_box'] += 1
                 f = 'f%x_' % fa; C[f + 'packets'] += 1; C[f + 'strips'] += len(x); C[f + 'batches'] += k; C[f + 'vertices'] += sum(map(len, x))
                 C[f + 'tris'] += sum(len(s) - 2 for s in x); C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
             else: assert a[pa:pa + sa] == b[pb:pb + sb]; C['f%x_kept' % fa] += 1

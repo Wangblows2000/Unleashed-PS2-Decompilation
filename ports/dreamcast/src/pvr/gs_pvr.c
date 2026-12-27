@@ -51,6 +51,7 @@
  *  - Scene: finished when DISPFB1/2.FBP changes (double buffer flip) or dc_gs_pvr_flip(). */
 #include "platform/dc_crumb.h"
 #include "platform/dc_hwwatch.h"   /* dc_perf_lost */
+#include "platform/dc_gspacket.h"
 #include "../mem/dc_vmem.h"
 #include "../mem/dc_cold.h"
 #include "../mem/dc_pvrmem.h"   /* the VRAM allocator (weak: harnesses keep KOS's) */
@@ -468,7 +469,7 @@ static void rc_put(const pvtx_rec_t *r, int n) {
  * 0xFFFF, above every block address), with what else a texture swap asks of a slot in the same 8 bytes; dtm = DT-bound views (bit per view index), upl[].vhead = the upload's views, in
  * ascending view index: a lookup finds the live upload that holds TBP0, then the view in its chain, so an upload that
  * leaves GS memory or comes back changes no index of views. */
-typedef struct { uint16_t b0, b1; uint8_t set, hv, st, rsv; } ub_t;   /* st: US_* (gs_pvr_us.h) */
+typedef struct { uint16_t b0, b1; uint8_t set, hv, st, pu; } ub_t;   /* st: US_* (gs_pvr_us.h); pu: the palette its CLUT was bound to last (pal_bind) */
 static ub_t ub[UPL_MAX] __attribute__((aligned(32)));
 enum { US_FREE = 0, US_LIVE, US_ASLEEP };   /* in us[] / kept by its set */
 /* upl_hi: 1 + the highest live upload slot. Slots are taken lowest-free-first and every slot at or above upl_hi is
@@ -774,7 +775,7 @@ static __attribute__((noinline)) void upl_release(int i) {
     if (U->cdat) { const pvtx_rec_t *C = &U->r0[U->cn >> 12]; cdat_put(U->cdat, U->cn & 0x1FF, C->hhi, C->hlo, U->cfp); }   /* its record */
     if (U->inl) rc_put(U->r0, U->nr);
     us_del(i);
-    memset(U, 0, sizeof *U); ub[i].b0 = ub[i].b1 = 0; ub[i].hv = 0;
+    memset(U, 0, sizeof *U); ub[i].b0 = ub[i].b1 = 0; ub[i].hv = 0; ub[i].pu = 0;
     while (upl_hi && !ub[upl_hi - 1].b1) upl_hi--;
 }
 #pragma GCC push_options
@@ -1446,12 +1447,17 @@ static void xfer_feed(const void *p, uint32_t n) {
 
 /* ---------------- CLUT / palette banks ---------------- */
 /* tv_ci: first upload of the set tex_view just found live (its CLUT as a rule), for the palette bind right after; -1: none */
-static int clut_upl(uint32_t cbp, uint32_t cpsm) {   /* complete CLUT-sized upload at CBP with a PSM matching CPSM */
-    int i = tv_ci;                                   /* the only live upload starting at CBP */
-    if (i < 0 || ub[i].b0 != cbp) { pd_sync(); i = us_base(cbp); }
+static inline int clut_at(uint32_t cbp) {            /* the only live upload starting at CBP, -1: none */
+    const int i = tv_ci;
+    if (i >= 0 && ub[i].b0 == cbp) return i;
+    pd_sync();
+    return us_base(cbp);
+}
+static int clut_ok(int i, uint32_t cpsm) {           /* i, if it is a complete CLUT-sized upload with a PSM matching CPSM; else -1 */
     if (i >= 0 && upl[i].done && (cpsm == 0 ? upl[i].psm == 0 : upl[i].psm == 2 || upl[i].psm == 10) && upl[i].rrw * upl[i].rrh <= 256) return i;
     return -1;
 }
+static int clut_upl(uint32_t cbp, uint32_t cpsm) { return clut_ok(clut_at(cbp), cpsm); }
 static const pvtx_rec_t *rec_clut(const upl_t *U) {
     for (uint32_t k = 0; U->r0 && k < U->nr; k++) if (U->r0[k].kind == PVTX_CLUT) return &U->r0[k];
     return NULL;
@@ -1468,13 +1474,14 @@ static uint32_t unit_last[64];                                                  
  * hit is the entry the search over all 64 would return. */
 #define PBM_N 32u
 static uint8_t pbm[PBM_N];
+#define PU(f, cpsm) ((uint8_t)((f) + 1 + ((cpsm) != 0) * 128))   /* ub_t.pu: first unit, whether CPSM was a 16-bit one (clut_ok) */
 static inline unsigned pbm_slot(uint64_t id, uint32_t csa, unsigned ncol) {
     const uint32_t x = (uint32_t)id ^ (uint32_t)(id >> 32) ^ csa * 0x9E3779B1u ^ ncol;
     return (x ^ x >> 5 ^ x >> 13 ^ x >> 21) & (PBM_N - 1);
 }
-static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
+static __attribute__((noinline)) int pal_bind_new(int ui, uint32_t csa, uint32_t cpsm, unsigned ncol) {   /* ui: clut_at's */
     int nunit = ncol == 256 ? 16 : 1;
-    int ui = clut_upl(cbp, cpsm);
+    ui = clut_ok(ui, cpsm);
     if (ui < 0) { warn_once(6, "CLUT upload not found for TEX0 (CBP)"); return -2; }
     const upl_t *U = &upl[ui];
     const pvtx_rec_t *C = rec_clut(U);
@@ -1490,7 +1497,7 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
     if (!(f >= 0 && pb[f].valid && pb[f].id == id && pb[f].csa == csa && pb[f].ncol == ncol))
         for (f = 0; f < 64 && !(pb[f].valid && pb[f].id == id && pb[f].csa == csa && pb[f].ncol == ncol); f++) {}
     if (f < 64) {
-        pbm[ms] = (uint8_t)(f + 1);
+        pbm[ms] = (uint8_t)(f + 1); ub[ui].pu = PU(f, cpsm);
         for (int k = 0; k < nunit; k++) unit_last[f + k] = frame_no;
         DC_STAT(S.pal_hit++);
         return f;
@@ -1523,10 +1530,27 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
     }
     for (int u = 0; u < 64; u++)                       /* entries overlapping the chosen units become invalid */
         if (pb[u].valid) { int n = pb[u].ncol == 256 ? 16 : 1; if (u < best + nunit && best < u + n) pb[u].valid = 0; }
+    for (int i = 0; i < upl_hi; i++) if (ub[i].pu && !pb[(ub[i].pu & 127) - 1].valid) ub[i].pu = 0;   /* (those of units not rewritten are valid) */
+    ub[ui].pu = PU(best, cpsm);
     pb[best].id = id; pb[best].csa = csa; pb[best].ncol = ncol; pb[best].valid = 1; pbm[ms] = (uint8_t)(best + 1);
     for (int k = 0; k < nunit; k++) unit_last[best + k] = frame_no;
     S.pal_new++;
     return best;
+}
+/* An upload's CLUT and its record stay as they are until its slot is given back (asleep or not), so the units it was bound to last (ub[].pu, 0: none) still
+ * hold it if none of them was written since (pal_bind_new clears pu then) and CSA and size are the same: nothing of upl[], the records or the key is read. */
+static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
+    const int i = clut_at(cbp);
+    const uint32_t u = i >= 0 ? ub[i].pu : 0;
+    if (__builtin_expect(u != 0, 1) && u >> 7 == (cpsm != 0)) {
+        const uint32_t f = (u & 127) - 1;
+        if (pb[f].csa == csa && pb[f].ncol == ncol) {
+            for (uint32_t k = f + (ncol == 256 ? 16 : 1); k-- > f; ) unit_last[k] = frame_no;
+            DC_STAT(S.pal_hit++);
+            return (int)f;
+        }
+    }
+    return pal_bind_new(i, csa, cpsm, ncol);
 }
 
 /* Bind a build-time record. Pack: native data straight from the pack into VRAM (re-creatable after eviction).
@@ -1753,10 +1777,10 @@ static __attribute__((noinline)) view_t *tv_find(const uint64_t t0) {
         DC_STAT(if (V && psm != 0x13) S.t4baked++);
     }
     if (!V) { S.no_tex++; return NULL; }
-    if (V->borrow && !V->band && !V->blk && V - views < 255 && ub[V->upl].set) {
+    if (V->borrow && !V->band && !V->blk && ub[V->upl].set) {
         rset_t *const S1 = &rs[ub[V->upl].set - 1u];
         if (!S1->nz && (ci < 0 || ub[ci].set == ub[V->upl].set)) {
-            S1->mv = (uint8_t)(V - views + 1); V->klo = TV_KLO((uint32_t)t0); V->khi = tv_khi((uint32_t)t0, (uint32_t)(t0 >> 32));
+            S1->mv = (uint16_t)(V - views + 1); V->klo = TV_KLO((uint32_t)t0); V->khi = tv_khi((uint32_t)t0, (uint32_t)(t0 >> 32));
         }
     }
     return V;
@@ -3459,7 +3483,7 @@ static uint32_t packed_fast(const uint64_t *p, uint32_t ngroups) {
  * Q = 1, one depth): the quad at w and those that follow it in the packet under the same tag, each with what the tag
  * (gs_prim, same PRIM: the strip ends, a new one starts), fast_ready and packed_fast do for it.  tag: the one before w;
  * called after fast_ready said 1 for the first.  Stops before a quad that is not the plain case, which goes the general
- * way: ADC, Q other than 1, a depth that counts as a sample of the depth fit, fewer than 8 entries left in the chunk
+ * way: ADC, Q other than 1, a depth that would move the depth fit, fewer than 8 entries left in the chunk
  * (a new strip's checks in fast_ready).  Returns the number of quads: 13 n - 1 qwords. */
 #define QUAD_KEY (0x12u | 3u << 12 | 1u << 16)
 static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t qwc) {
@@ -3478,8 +3502,10 @@ static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t q
         if (w[10] != zw) {
             const uint32_t zr = (w[10] >> 4) & 0xFFFFFF;
             const float zq = ((float)(int32_t)((zr > fk.zmax ? fk.zmax : zr) >> 1) * 2.0f - fk.zsub) * fk.zmul;
-            if (zq > 0.99f && zq < 1.01f) break;
-            z = (zq > ZMIN ? zq : ZMIN) * rs_z;
+            if (zq > 0.99f && zq < 1.01f) {     /* Q is its depth, and a sample of the fit: one inside the range known changes nothing there */
+                if (fk.mode == 2 && !(zc.n && zc.qlo <= 1.0f && zc.qhi >= 1.0f)) break;
+                z = rs_z;
+            } else z = (zq > ZMIN ? zq : ZMIN) * rs_z;
             zw = w[10];
         }
         for (const uint32_t *e = w + 48; w != e; w += 12, d += 8) {
@@ -3497,7 +3523,7 @@ static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t q
         }
         n++;
         qwc -= 12;
-        if (qwc < 13 || ((w[0] ^ t0) | (w[1] ^ t1) | (w[2] ^ t2) | (w[3] ^ t3))) { w += 4; break; }
+        if (qwc < 13 || (((w[0] ^ t0) & ~0x8000u) | (w[1] ^ t1) | (w[2] ^ t2) | (w[3] ^ t3))) { w += 4; break; }      /* (EOP, the last quad's, means nothing here) */
         qwc--; w += 4;
         d[-8] = PVR_CMD_VERTEX_EOL;     /* the next tag's PRIM ends this strip; taken back below when that quad is not taken */
     }
@@ -3786,7 +3812,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
 /* the kept meshes: dc_strip_s.h */
 static dc_tp_t tpq[DC_TP_MAX];
 uint32_t dc_tp_n PVR_HOT = 0;
-static uint32_t tp_need;                             /* entries they may take */
+static uint32_t tp_need, tp_lists;                   /* entries they may take; the lists they are in */
 extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak)); extern __typeof__(dc_strip_regs) dc_strip_regs __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
 static void tp_get(dc_tp_t *const q) {
     const uint32_t *h = (const uint32_t *)&cur.hdr;
@@ -3807,8 +3833,9 @@ static inline void tp_set(const uint32_t list, const uint32_t serial, const uint
 static float tp_za, tp_zb;                           /* over the kept ones: the largest at qlo, the smallest at qhi */
 __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a, const float *const zl) {
     const scn_t *const sn = &scn[seg_scn[cur_seg]];
-    const uint32_t n = dc_tp_n, all = need + (n ? tp_need : 0), fr = ta_free_chunks();
-    if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(4); return NULL; }
+    const uint32_t n = dc_tp_n, ls = n ? tp_lists : 0, lb = 1u << cur.list, fr = ta_free_chunks();
+    const uint32_t all = need + (n ? tp_need : 0) + (ls & lb ? 0 : TA_CHUNK);   /* (each list ends in a chunk of its own) */
+    if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(cur.reads ? 9 : a < cur.avmin ? 8 : 4); return NULL; }
     if ((cur.list == TA_TR && !sn->tr_seen) || (cur.list == TA_PT && !sn->pt_seen)) { TP_NO(5); return NULL; }
     if (!n) { tp_za = -3.0e38f; tp_zb = 3.0e38f; }
     if (zl) {
@@ -3817,7 +3844,7 @@ __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint
         tp_za = za; tp_zb = zb;
     }
     dc_tp_t *const q = &tpq[n];
-    tp_need = all;
+    tp_need = all; tp_lists = ls | lb;
     tp_get(q);
     return q;
 }
@@ -3897,6 +3924,17 @@ void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other
     if (*w == m) return;
     strip_end();
     *w = m; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
+}
+/* dc_vu1_ta.h.  The rule is uv16's (ta_pack), from bounds instead of the vertices */
+uint32_t gs_pvr_uv_next;
+uint32_t gs_pvr_vu_uv16(const float s, const float t) {
+    uint32_t *const h = (uint32_t *)&cur.hdr, c = h[0], on = 0;
+    if (gs_pvr_uv_next && s < 1.0e30f && (c & 8) && !((h[3] >> 27 & 7) < 5 && h[3] >> 26 & 1))
+        on = (uint32_t)(s * __builtin_fabsf(fk.ua) + __builtin_fabsf(fk.ub) <= u2f((130u - (h[2] >> 3 & 7)) << 23))
+           & (uint32_t)(t * __builtin_fabsf(fk.va) + __builtin_fabsf(fk.vb) <= u2f((130u - (h[2] & 7)) << 23));
+    if ((c & 1) != on) { strip_end(); h[0] = c ^ 1; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0; }
+    DC_STAT(S.uv16 += on);
+    return on;
 }
 void gs_pvr_vu_cull_end(void) { if (dc_vu1_ta_sopen) vu_close(); if (!lserial[cur.list]) strip_end(); if (!tp_go) gs_pvr_vu_cull(PVR_CULLING_SMALL); }   /* (run_open: a strip under the culling's header is not gone on with) */
 /* dc_vu1_ta.h: two states at once */
@@ -4329,9 +4367,8 @@ int gs_pvr_prmode(const uint32_t v) {
 }
 /* A register record (dc_gspacket.c gp_rec): value lo | bits 32-39 of it in rec << 32 to register rec & 0xFF, with bit 8 to the next one too: what the
  * packet of these A+D writes does.  Values that are there already change nothing, and an open strip batch goes on (as gs_pvr_prmode): most of them */
-static __attribute__((noinline)) void regs_new(const uint32_t lo, const uint32_t rec) {
-    const uint64_t v = (uint64_t)(rec >> 16 & 0xFF) << 32 | lo;
-    const uint32_t r = rec & 0xFF, n = 1 + (rec >> 8 & 1);
+static __attribute__((noinline)) void regs_new(const uint32_t lo, const uint32_t hi, const uint32_t r, const uint32_t n) {
+    const uint64_t v = (uint64_t)hi << 32 | lo;
     if (gif.left) {                                     /* inside a GIF tag: the packet */
         const uint64_t p[6] = { 0x1000000000008000ull | n, 0xE, v, r, v, r + 1 };
         dc_gs_gif_stream(p, n + 1);
@@ -4355,8 +4392,24 @@ void gs_pvr_regs(const uint32_t lo, const uint32_t rec) {
             if (g1 - 1 < GW_NOP - 1 && w1[0] == lo && w1[1] == hi) return;
         }
     }
-    regs_new(lo, rec);
+    regs_new(lo, hi, rec & 0xFF, 1 + (rec >> 8 & 1));
 }
+/* the same for one register and all 64 bits (TEX0: the commonest change) */
+void gs_pvr_reg(const uint32_t lo, const uint32_t hi, const uint32_t r) { regs_new(lo, hi, r, 1); }
+#ifndef DC_NOSTATS
+/* Test builds: the registers `which` as dc_gspacket.c believes they are, summed; they are what left-out packets counted on */
+void gs_pvr_kept(const uint32_t sum, const uint32_t which) {
+    static const uint8_t at[0x50] = GP_REG_AT;
+    static uint32_t bad;
+    uint8_t reg[GP_REGS]; uint32_t x = 0;
+    for (uint32_t r = 0; r < 0x50; r++) if (at[r]) reg[at[r] - 1] = (uint8_t)r;
+    for (uint32_t i = 0; i < GP_REGS; i++) if (which >> i & 1) {
+        const uint64_t v = ((const uint64_t *)&gs)[(gw_reg[reg[i]] & (GW_CALL - 1)) - 1];
+        x = GP_SUM(x, (uint32_t)v, (uint32_t)(v >> 32));
+    }
+    if (x != sum && bad++ < 8) printf("GS-GUARD register left out: kept %06x sum %08x, GS %08x\n", (unsigned)which, (unsigned)sum, (unsigned)x);
+}
+#endif
 /* p: a tag, none open.  A quad's (quad_run) in the last tag's layout: what gif_stream_full does for it, without its frame.  Returns the qwords
  * taken; 0: nothing is written, and the parser may do it all again (the same PRIM only ends the strip, the state is built). */
 static __attribute__((noinline)) uint32_t quad_tag(const uint64_t *p, uint32_t qwc) {
@@ -4859,6 +4912,7 @@ static __attribute__((noinline)) uint32_t uv16(int l, uint32_t i, uint32_t e, ui
         for (uint32_t j = i + 1; j < e; j++) {
             uint32_t *const p = b && (j & (TA_CHUNK - 1)) ? (uint32_t *)(uintptr_t)(b + 8) : ta_at(l, j);
             b = p;
+            if (!put) __builtin_prefetch(p + 16);           /* (a line a vertex; the second round finds them in the cache) */
             if (p[0] >> 29 != 7) break;
             if (put) p[4] = ((p[4] + 0x8000u) & 0xFFFF0000u) | (p[5] + 0x8000u) >> 16;
             else if ((p[4] & 0x7FFFFFFFu) > mu || (p[5] & 0x7FFFFFFFu) > mv) return h[0];
@@ -5058,9 +5112,11 @@ static int opb_ok(int si) {
 static int strm_ends;                    /* strm_end for a further pass (pass_next): it has raised the lists itself */
 static int strm_cut;                     /* the scene ends for want of room in the vertex buffer (pool_short) */
 static uint32_t strm_in, strm_last[2];   /* entries of the streamed scene so far, before packing; of the last two of more than a pool (0: none; ~0: cut for want of room) */
+static uint32_t strm_bd, strm_bdl[2];    /* what the bound says of those entries, bytes: of the streamed scene so far, of the last two (as strm_last; ~0: not known) */
 #define STRM_SMALL 16u
 extern uint32_t dc_game_stage(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
 static uint32_t strm_small, strm_stg;    /* small scenes in a row; the last one's stage */
+static uint32_t strm_bk;                 /* sixteenths more kept over strm_bdl's than the first: one for each cut it did not prevent */
 static uint32_t strm_pk, rd_n, rd_b;     /* bytes an entry is reckoned at over VB_PACKED; entries read in the scene, what they store */
 #define POOL_VRAM (TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM)   /* a full pool by the bound */
 /* Bytes to keep for the entries that follow in the scene: by the larger of the last two scenes of more than a pool, a sixteenth more; a full pool by
@@ -5072,13 +5128,16 @@ static uint32_t strm_pk, rd_n, rd_b;     /* bytes an entry is reckoned at over V
  * too little for a stage's entries, the next was cut again once two whole scenes had passed, every few pictures (the battle of 0x4E paused:
  * a flicker). So each such cut raises it, to what the scene's entries stored or by one (strm_flush): equal scenes end up cut never or, too
  * large even when read, always. Another stage sets it back, or STRM_SMALL scenes in a row of half the buffer by the bound (not one: a frame may stream a large scene and
- * a small one). */
+ * a small one).  Nor more than the bound says of what is to come, if it is as in those two scenes: with exact counts from the writers (ta_less) and 16-bit texture
+ * coordinates that is often less, and the entries need not be read. A cut all the same raises what is added to it (strm_bk), as strm_pk. */
 static uint32_t strm_rest(void) {
     uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
     if (m == ~0u) return VB_ROOM;
     if (!m) return VB_ROOM / 2;
     m += m / 16;
     m = m > strm_in ? (m - strm_in) * (VB_PACKED + strm_pk) : 0;
+    uint32_t bd = strm_bdl[0] > strm_bdl[1] ? strm_bdl[0] : strm_bdl[1];
+    if (bd != ~0u) { bd += bd / 16 * (1 + strm_bk); bd = bd > strm_bd ? bd - strm_bd : 0; if (bd < m) m = bd; }
     return m > POOL_VRAM ? m : POOL_VRAM;
 }
 /* A punch-through draw after a late opaque one (late_tr) comes before it on the PVR (lists OP, PT, TR), and where both have the same
@@ -5111,11 +5170,10 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
             if (strm < 0 && !(strm_ended >> c & 1)) a += (sg[j].e[c] - sg[j].s[c]) * TA_ENTRY_VRAM - (sg[j].le[c] - sg[j].ls[c]);
     }
     if (strm < 0) strm_ended |= 1u << l;
-    strm_in += n;
+    strm_in += n; strm_bd += b;
     if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_NOW) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
     else {
-        const uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
-        uv_want = m > VB_ROOM / 8 * 7 / (VB_PACKED + strm_pk) || strm_vram > VB_ROOM / 4 * 3;
+        uv_want = gs_pvr_uv_next || strm_vram > VB_ROOM / 4 * 3;
         const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
         strm_vram += r; rd_b += r; rd_n += n; DC_STAT(S.pack_n += n);
         for (uint32_t j = 0; j < ns; j++) strm_draw += sg[j].e[l] - sg[j].s[l];
@@ -5175,7 +5233,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
         ta_strm_open = 1;
 #endif
         if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T), 0)) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_bytes = strm_vram = strm_in = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
+        strm = si; strm_bytes = strm_vram = strm_in = strm_bd = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
         ta_strm_begin();
     }
     strm_l = l;
@@ -5319,10 +5377,15 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif
     strm_done = strm_ended = strm_wc = strm_wb = 0; rs_n = 0; rs_z = 1.0f;
-    if (strm_cut || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in; }
+    if (strm_cut || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in; strm_bdl[1] = strm_bdl[0]; strm_bdl[0] = strm_cut ? ~0u : strm_bd; }
     const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
     strm_small = !strm_cut && strm_in <= VB_ROOM / TA_ENTRY_VRAM / 2 ? strm_small + 1 : 0;
-    if (stg != strm_stg || strm_small >= STRM_SMALL) { strm_pk = 0; for (int i = 0; i < 2 && !strm_cut; i++) if (strm_last[i] == ~0u) strm_last[i] = 0; }   /* (a cut long ago) */
+    if (stg != strm_stg || strm_small >= STRM_SMALL) { strm_pk = strm_bk = 0; for (int i = 0; i < 2 && !strm_cut; i++) if (strm_last[i] == ~0u) strm_last[i] = 0; }   /* (a cut long ago) */
+    {
+        const uint32_t was = gs_pvr_uv_next;
+        gs_pvr_uv_next = (strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1]) > VB_ROOM / 8 * 7 / (VB_PACKED + strm_pk);   /* (uv16) */
+        if (was > gs_pvr_uv_next) strm_bdl[0] = strm_bdl[1] = ~0u;     /* (the entries to come store more than those did) */
+    }
     strm_stg = stg;
     strm_cut = 0;
     ta_strm_vram = strm_vram;
@@ -5349,6 +5412,7 @@ static void strm_flush(void) {
         p = r > p ? r : p + 1;
         if (p > TA_ENTRY_VRAM) p = TA_ENTRY_VRAM;
         if (p > VB_PACKED) strm_pk = p - VB_PACKED;
+        if (strm_bdl[0] != ~0u && strm_bdl[1] != ~0u && strm_bk < 15) strm_bk++;
     }
     DC_STAT(S.flush_vb += (unsigned)strm_cut);
     batch_flush(1);
@@ -5381,7 +5445,7 @@ static int strm_known(void) {
     const tgt_t *const T = &tg[scn[strm].tgt];
     for (int l = 0; l < TA_TR; l++) {
         ta_seg_t sg[SEG_MAX]; const uint32_t ns = seg_ranges(strm, sg); uint32_t n0 = 0, n = 0, k = 0;
-        for (uint32_t j = 0; j < ns; j++) n0 += sg[j].e[l] - sg[j].s[l];
+        for (uint32_t j = 0; j < ns; j++) { n0 += sg[j].e[l] - sg[j].s[l]; strm_bd -= sg[j].le[l] - sg[j].ls[l]; }
         if (!n0) continue;
         uv_want = 1;
         const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
@@ -5389,7 +5453,7 @@ static int strm_known(void) {
         for (int j = 0; j < nseg; j++) if (seg_scn[j] == strm) {
             segs[j].e[l] = sg[k].e[l]; segs[j].ls[l] = 0; segs[j].le[l] = k++ ? 0 : n * TA_ENTRY_VRAM - r;
         }
-        strm_in += n0 - n; strm_wb += r;
+        strm_in += n0 - n; strm_bd += n0 * TA_ENTRY_VRAM - r; strm_wb += r;   /* (strm_send counts n and r) */
         if (n) strm_wc += (ta_cnt[l] + TA_CHUNK - 1) / TA_CHUNK;   /* (none left: the scene does not hold the list any more) */
     }
     strm_lim();

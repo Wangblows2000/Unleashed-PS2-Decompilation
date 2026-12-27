@@ -10,7 +10,7 @@
 #include <string.h>
 
 #define UPL_MAX 512
-typedef struct { uint16_t b0, b1; uint8_t set, hv, st, rsv; } ub_t;
+typedef struct { uint16_t b0, b1; uint8_t set, hv, st, pu; } ub_t;
 static ub_t ub[UPL_MAX];
 enum { US_FREE = 0, US_LIVE, US_ASLEEP };
 static uint16_t us[UPL_MAX], uo[UPL_MAX];

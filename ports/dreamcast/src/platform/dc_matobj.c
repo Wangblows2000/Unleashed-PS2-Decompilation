@@ -108,3 +108,63 @@ uint32_t __wrap_func_000FEE90(uint32_t m) { const uint32_t t = MO_TOP; return fu
 uint32_t __wrap_func_000FF060(void) { return func_0051CD20(MO_W(0x00872D78u), 0); }
 uint32_t __wrap_func_000FF040(void) { return func_0051CD20(MO_W(0x00872D78u), 0x00759E40u); }
 uint32_t __wrap_func_0051CD10(uint32_t st, uint32_t s) { return func_005182E0(MO_W(st + 0xC), s); }
+
+/* func_000F60E0 (s): the scene's camera s+0xDC from s: eye +0x14C, up +0x158, target +0x164, half angle +0x170, turn +0x180; 3 times an update,
+ *   12 while an object with a camera of its own is drawn (0x4D59D0, 0x4D5DC0: three passes).  The original does it twice: func_0029D780 (from the
+ *   turn) and func_0029D950 (from the target) set the same projection, and the second one's view matrix (all 16 words, 0x522250), its inverse
+ *   (0x5202E0) and place and planes (0x29DA80) go over the first one's before anybody reads them.  Here the first leaves its fields only.
+ *   What the second computes depends on 13 words: kept for four cameras.  Host test tests/asm_c/test_camset.sh. */
+uint32_t __real_func_000F60E0(uint32_t);
+void func_005290F0(float, float);
+uint32_t func_00521160(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float);
+uint32_t func_00521B10(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_00521F40(uint32_t, uint32_t), func_005202E0(uint32_t), func_0029DA80(uint32_t), func_000DF3A0(uint32_t, uint32_t), func_0029E010(uint32_t, uint32_t);
+void *mips_resolve(uint32_t);
+#define MO_INV 0x00768BF0u   /* the inverse of the current view matrix */
+enum { CS_KEY = 13, CS_OUT = 36 };
+static struct { uint32_t set, k[CS_KEY], m[16], inv[16], o[CS_OUT]; } cs_kept[4]; static uint32_t cs_at;
+
+static void cs_view(uint32_t s, uint32_t c) {
+    uint32_t k[CS_KEY], i, j;
+    for (i = 0; i < 9; i++) k[i] = MO_W(s + 0x14C + 4 * i);
+    for (i = 0; i < 4; i++) k[9 + i] = MO_W(c + 0x9C + 4 * i);
+    for (i = 0; i < 4; i++) {
+        if (!cs_kept[i].set) continue;
+        for (j = 0; j < CS_KEY && cs_kept[i].k[j] == k[j]; j++) ;
+        if (j < CS_KEY) continue;
+        for (j = 0; j < 16; j++) MO_W(c + 0x100 + 4 * j) = cs_kept[i].m[j];
+        for (j = 0; j < 16; j++) MO_W(MO_INV + 4 * j) = cs_kept[i].inv[j];
+        for (j = 0; j < CS_OUT; j++) MO_W(c + 4 * j) = cs_kept[i].o[j];
+        return;
+    }
+    MO_BUF;                                  /* 0x521F40 reads eye +0x14, target +0x20, up +0x2C */
+    for (i = 0; i < 3; i++) { buf[5 + i] = k[i]; buf[8 + i] = k[6 + i]; buf[11 + i] = k[3 + i]; }
+    func_00521F40(c + 0x100, MO_A);
+    func_005202E0(c + 0x100);
+    func_0029DA80(c);
+    i = cs_at++ & 3; cs_kept[i].set = 1;
+    for (j = 0; j < CS_KEY; j++) cs_kept[i].k[j] = k[j];
+    for (j = 0; j < 16; j++) cs_kept[i].m[j] = MO_W(c + 0x100 + 4 * j);
+    for (j = 0; j < 16; j++) cs_kept[i].inv[j] = MO_W(MO_INV + 4 * j);
+    for (j = 0; j < CS_OUT; j++) cs_kept[i].o[j] = MO_W(c + 4 * j);
+}
+uint32_t __wrap_func_000F60E0(uint32_t s) {
+    const uint32_t a = MO_W(0x00872CC8u), c = MO_W(s + 0xDC);
+    if (!a) return __real_func_000F60E0(s);  /* the screen object is made by its first use */
+    /* 0x29D780: the fields now (+0x98: -, half angle, aspect, near, far, eye, kind, turn), then the last ones (+0xC8), the same */
+    if (MO_W(s + 0x170) != 0xFFFFFFFFu) MO_W(c + 0x9C) = MO_W(s + 0x170);
+    MO_W(c + 0xA0) = MO_W(a);
+    MO_W(c + 0xA4) = MO_W(c + 0xD4); MO_W(c + 0xA8) = MO_W(c + 0xD8);
+    for (uint32_t i = 0; i < 12; i += 4) { MO_W(c + 0xAC + i) = MO_W(s + 0x14C + i); MO_W(c + 0xBC + i) = MO_W(s + 0x180 + i); }
+    for (uint32_t i = 0; i < 0x30; i += 4) MO_W(c + 0xC8 + i) = MO_W(c + 0x98 + i);
+    /* 0x29D950 */
+    {   MO_BUF;
+        func_00521160(MO_A, MO_W(c + 0x9C), 0, 0, 0, 0, 0, 0, MO_F(c + 0xA0), MO_F(c + 0xA4), MO_F(c + 0xA8));
+        func_00521B10(MO_A, 0, 0, 0, 0, 0, 0, 0);
+    }
+    func_005290F0(MO_F(c + 0xA4), MO_F(c + 0xA8));
+    cs_view(s, c);
+    func_000DF3A0(s + 0x120, c);
+    const uint32_t v = MO_W(0x00872CACu);
+    return func_0029E010(((uint32_t (*)(uint32_t))mips_resolve(MO_W(MO_W(v) + 0x30)))(v), MO_W(s + 0xDC));
+}

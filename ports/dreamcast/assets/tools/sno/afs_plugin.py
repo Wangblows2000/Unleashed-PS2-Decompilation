@@ -17,12 +17,12 @@ none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC
 same triangles are drawn in the same order.
 Prelit vertex lists with float uvs (flags 6) become flags 0xA lists, the form of all other stage meshes, where every strip fits s16 uv / 4096 (short_uv): the
 game's own table then picks c7a466da / 6acba9e3, the same programs but for that division, in place of d8dd38e2 / c515657b.
-A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  The model file is
+A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  A rigid mesh's vertex list gets its box (box_word) in a word the game leaves 0.  The model file is
 compacted (packets are 16-byte aligned, nothing else moves relative to its neighbours) and every pointer in its NOF0
 list, the chunk sizes and the header offsets follow, so the original loader and draw code read it unchanged.
 tests/vu1/nm1_check.py proves every model: the same strips with the same vertex words in the same order.
 """
-import math, os, struct
+import hashlib, math, os, struct
 
 MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
 TA, SKIN, BONE1, LIT, UV11 = 0x80, 0x40, 4, 0x100, 0x200   # src/platform/dc_nnmesh.h DC_NM1_TA, _SKIN, _BONE1, _LIT, _UV11
@@ -175,12 +175,12 @@ def parts(st, free):
 def skin(data, bone1, color=0, free=True):
     """skinned mesh packet (vertex list flags 0x11: two bones, 0x31: one) -> native packet (dc_nnmesh.h DC_NM1_SKIN), None = not one: a vertex that several
     strips have is there once, all of one bone (or of one pair) together, and the strips say which one, with their uv.
-    header (the grid's first word: the bones used, bit by bit), then the parts: u16 batches, vertices, runs, words of the part; a word per batch (vertices, strip starts);
+    header (the grid's words: the bones used, bit by bit; the parts' number; floats, the largest |u| and |v| in the strips' units), then the parts: u16 batches, vertices, runs, words of the part; a word per batch (vertices, strip starts);
     a word per run: u8 bones A, B (the same: one bone), u16 vertices; color: a u16 per batch, its smallest GS alpha; 20 bytes a vertex: position, s16 unit
     normal / 32767, u16 weight of B / 65535; 6 bytes a strip vertex: u16 24 x its number, s16 uv / 2048; one more of zeros (dc_skin_e reads one ahead)
     color (flags 0x12, 0x32; format + TA): in the normal's place the colour as in DC_NM1_TA records, 0
     free: the strips may be drawn in another order (parts)"""
-    w = struct.unpack('<%dI' % (len(data) // 4), data); p, st, bones, top = 0, [], 0, 0x200
+    w = struct.unpack('<%dI' % (len(data) // 4), data); p, st, bones, top, big = 0, [], 0, 0x200, [0, 0]
     while any(w[p:]):
         while w[p] == 0: p += 1
         if w[p] != 0x01000404: return None
@@ -199,6 +199,7 @@ def skin(data, bone1, color=0, free=True):
             if a == b: wt = 0
             uv = [int(math.floor(x * 2048 + 0.5)) for x in f[8:10]]
             if max(map(abs, uv)) > 32767: return None
+            big = [max(x, abs(y)) for x, y in zip(big, uv)]
             z = 0
             if color:
                 c = w[q + 4:q + 8]                          # integers R G B A, the GIF packet's: a byte of each
@@ -235,7 +236,7 @@ def skin(data, bone1, color=0, free=True):
         b += b''.join(k[3] for k in U) + ev; b += bytes(-len(b) % 4)
         if len(b) // 4 + 2 > 0xFFFF: return None
         out.append(struct.pack('<4H', len(ns), len(U), len(run), len(b) // 4 + 2) + b); nb += len(ns)
-    b = struct.pack('<8I', MAGIC, 0, nb | (SKIN | (BONE1 if bone1 else 0) | (TA if color else 0)) << 16, sum(map(len, st)), bones, len(out), 0, 0) + b''.join(out)
+    b = struct.pack('<6I2f', MAGIC, 0, nb | (SKIN | (BONE1 if bone1 else 0) | (TA if color else 0)) << 16, sum(map(len, st)), bones, len(out), *big) + b''.join(out)
     b = bytearray(b + bytes(-len(b) % 16)); struct.pack_into('<I', b, 4, len(b) // 4)
     return bytes(b)
 
@@ -293,6 +294,15 @@ def packet(data, flags=0, repeat=False, free=True):
     struct.pack_into('<I', b, 4, len(b) // 4)
     return bytes(b)
 
+def box_word(P, S):
+    """the box of the positions P for src/platform/dc_meshcull.c mc_box: 1 << 30 | z << 20 | y << 10 | x, half sizes about the centre of the mesh set's sphere (x, y, z, radius) in 1/1000 of
+    its radius, rounded up; the largest of all spheres S that use the vertex list.  0: none"""
+    h = [0, 0, 0]
+    for s in S:
+        if not 0 < s[3] < math.inf: return 0
+        for j in range(3): h[j] = max(h[j], math.ceil(max(abs(p[j] - s[j]) for p in P) / s[3] * 1000 + 0.01))
+    return 1 << 30 | h[2] << 20 | h[1] << 10 | h[0] if S and max(h) < 1024 else 0
+
 def chunks(b):
     ch, p = [], 0
     while True:
@@ -310,6 +320,7 @@ def convert(b, name=''):
     obj = u(op + 8) + B
     nvtx, pvtx = u(obj + 24), u(obj + 28)
     blended = set()                                       # vertex lists drawn with a material that blends (PRMODE's ABE): their strips stay in order
+    balls = {}                                            # vertex list -> the spheres of the rigid mesh sets that draw it
     clamped = set()                                       # vertex lists drawn with a texture that does not repeat (material + 0x54), or with two
     for i in range(u(obj + 56)):
         ss = u(obj + 60) + B + 20 * i
@@ -317,6 +328,9 @@ def convert(b, name=''):
             ms = u(ss + 8) + B + 36 * k; mt = u(obj + 20) + B + 8 * u(ms + 24)
             if u(mt) & 0x800 or u(u(mt + 4) + B + 0x54) & 0xFFFF: clamped.add(u(ms + 28))
             if u(u(mt + 4) + B + 68) & 0x40: blended.add(u(ms + 28))
+            if not u(ss) & 0x200: balls.setdefault(u(ms + 28), []).append(struct.unpack_from('<4f', b, ms))
+    cnt = u(np_ + 8); ofs = struct.unpack_from('<%dI' % cnt, b, np_ + 16); moved = set(ofs)
+    boxes = []                                            # (file offset of the word, box)
     rep = []                                              # (file offset, old bytes, new packet, vertex list)
     for i in range(nvtx):
         vl = u(pvtx + B + 8 * i + 4) + B
@@ -325,6 +339,9 @@ def convert(b, name=''):
         if r is None: continue
         if pk < op + 8 or pk + 16 * qwc > op + 8 + on or pk & 15: raise ValueError('nm1: %s: packet %d' % (name, i))
         rep.append((pk, 16 * qwc, r, vl))
+        if i in balls and not u(vl + 12) and not u(vl + 16) and vl + 16 - B not in moved:
+            w = struct.unpack_from('<%dI' % (4 * qwc), b, pk); st = parse(w)
+            if st: boxes.append((vl + 16, box_word([struct.unpack_from('<3f', b, pk + 4 * (p + 3 * k)) for n, p, _, _ in st[1] for k in range(n)], balls[i])))
     if not rep: return None
     rep.sort()
     cuts = []                                             # (end of the old packet, bytes removed up to it; a single long lit strip grows)
@@ -340,7 +357,7 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep:
         struct.pack_into('<I', s, vl + 4, len(r) // 16)
         if u(vl) == 6 and struct.unpack_from('<I', r, 8)[0] >> 16 & TA: struct.pack_into('<I', s, vl, 0xA)
-    cnt = u(np_ + 8); ofs = struct.unpack_from('<%dI' % cnt, b, np_ + 16)
+    for o, w in boxes: struct.pack_into('<I', s, o, w)
     for k, o in enumerate(ofs):
         t = u(o + B)
         struct.pack_into('<I', s, o + B, new(t + B) - B)
@@ -354,4 +371,6 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v14', convert)}
+# The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest this file's hash: two branches that both
+# changed the converter can not take each other's models, whatever number they gave
+CONVERTERS = {'.sno': ('sno-nm1-v16-' + hashlib.sha1(open(os.path.abspath(__file__), 'rb').read()).hexdigest()[:8], convert)}

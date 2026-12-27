@@ -35,6 +35,7 @@ nat src/platform/dc_nncull.c $T/n.o; nat src/platform/dc_nnsphere.c $T/s.o
 $CXX -o $T/t $H $T/n.o $T/s.o -lm
 $T/t
 neg() {   # neg NAME SED-EXPR [FILE]: the mutant must fail
+  case "$1" in "$ONLY"*) ;; *) return 0;; esac   # ONLY="small objects" runs those controls alone
   F=${3:-src/platform/dc_nncull.c}; O=$T/s.o; [ -z "$3" ] || O=$T/n.o
   sed "$2" $F > $T/mut.c
   if cmp -s $F $T/mut.c; then echo "test_nncull: negative control ($1) did not apply"; exit 1; fi
@@ -69,6 +70,9 @@ neg "draw distance without the lens" 's/if (p11 > NC_DIST_P11) lim/if (0) lim/'
 neg "draw distance in a parallel projection" 's/ \&\& NC_W(NC_MODE) != 1 \&\& nc_past/ \&\& nc_past/'
 neg "small objects of every class" 's/ \&\& nc_small_class(dc_nncull_own)$//'
 neg "small objects in every mode" 's/NC_W(NC_GMODE) != 4 || own < 0x00100000u/own < 0x00100000u/'
+neg "small objects: class kept without its vtable" 's/if (nc_cls\[k\].vt != vt || /if (!nc_cls[k].vt || /'
+neg "small objects: class kept over an overlay" 's/{ memset(nc_cls, 0, sizeof nc_cls); }/{ }/'
+neg "small objects: class kept over a gap" 's/ || dc_nncull_pic - nc_cls\[k\].pic > 1) {/) {/'
 neg "small objects without the hold" 's/lim = e->out ? in : in \* NC_IN/lim = in * NC_IN/'
 neg "small objects near by" 's/return d < NC_SEEN ? NC_SEEN : d;/return d;/'
 neg "small mesh sets" 's/if (nc_scope == a0 \&\& /if (/'

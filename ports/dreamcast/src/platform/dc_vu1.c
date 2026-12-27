@@ -1478,14 +1478,14 @@ static int nm_two(const uint32_t s, const uint32_t one) {
     const uint32_t f = prog_at(2), k = one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2, u = sd_rn[s] == (k | DC_STRIP_TWO);
     return (u || sd_rn[s] == (k | DC_STRIP_ENV)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == part1[u][one != 0];
 }
-uint32_t dc_skin_mesh;
+uint32_t dc_skin_mesh; float dc_skin_uvmax[2];
 static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     const uint32_t one = h->fmt & DC_NM1_BONE1, color = h->fmt & DC_NM1_TA;
     const uint32_t plain = color ? one ? DC_STRIP_SKINC1 : DC_STRIP_SKINC2 : one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2;
     const dc_nm1_part_t *p = (const dc_nm1_part_t *)(h + 1);
     uint32_t ask;
-    dc_skin_mesh = 0;
+    dc_skin_mesh = 0; dc_skin_uvmax[0] = h->grid[2]; dc_skin_uvmax[1] = h->grid[3];
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     for (uint32_t np = w[5]; np; np--, p = (const dc_nm1_part_t *)((const uint32_t *)p + p->words)) {
     const uint32_t *const ns = (const uint32_t *)(p + 1), nb = p->nb;
@@ -1820,6 +1820,12 @@ uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint
     TAIL_SYNC();
     vif.mask = b;
     return DC_PKT_MASK;
+}
+void dc_vu1_call(const uint32_t what) {
+    TAIL_SYNC();
+    if (what) { vif.mask = 0; return; }
+    vif.base = vif.tops_cur = 0; vif.offset = 0x200; vif.dbf = 0;
+    if (!note_init()) start_program(0);
 }
 uint32_t dc_vu1_tag_unpack(const uint32_t code, const uint32_t *w, const uint32_t qwc) {
     const uint32_t ad = code & 0xFFFF;

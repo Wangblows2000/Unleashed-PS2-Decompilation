@@ -1127,6 +1127,8 @@ goes back to an older commit keeps the newer objects (the source comes back with
   (u_depth 16 cycles a vertex, 6 of them misses); UNPACK V4-32 with MOVCA.L (40 cycles of misses a line); `skin_run`'s
   other batches in one row as well (host test only). Together perhaps 5 to 6 ms an update in the boss stage 0x2E (43,650 skinned entries a
   picture, nearly all two-layer), a few tenths elsewhere.
+- 2026-12-27, a skinned part wholly beyond one edge of the drawn area (`u_off`, asked when its positions are done, depths inside the depth fit's range) gets no lights and no entries. Gain unknown until the
+  stats line's "parts outside" has been read in a game; what a part inside pays is one vertex's test, as a rule.
 - The bench's memmove (10 cycles an entry) is the TA stub's, not the game's; nm_skin and dc_vu1n_sd_skin hardly run in a game (0 to 15 batches of a million).
 - Inline asm without `volatile` whose outputs nobody reads is deleted by GCC, a "memory" clobber does not help: bones() lost its 32 stores that way (fixed d5dd7eb9a). All 164 extended asm of src/ looked
   through: the only case.
@@ -1327,6 +1329,8 @@ Next: block logs of all stages (functions per 100 ms), kept with their ELF in MA
 - Result pass after the solver 0x5B71C8 (`hk_export_005B71C8.cpp`): the model gives the original 0.17 / 0.09 ms, about half should go.
 Tests: th-hkcontact, th-hkagents, th-hkdepth, th-hkexport: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.
 
+## hw-inittag (2026-12-27): program starts and masks in the tags. NOT run in the game, ms NOT measured
+- Count in RAM dumps of Dragon Road (c20 disc): about 136 program starts and 26 masks an update, each a packet of one quadword: a cache line written, a tag, both read again. Now a code in the mesh's own tag, or a tag alone. Estimate -0.08 to -0.12 ms at Dragon Road.
 ## hw-solver (2026-12-25): MOPP tree walks rewritten. ms NOT measured yet
 Box walk 0x630FE0 and ray walk 0x62F5E0 (`src/game/asm_c/mopp_*.cpp`): the model gave the literal versions 0.48 / 0.53 ms at PTR, 0.23 / 0.35 at EUC, 0.09 / 0.36 at SEA. Expected: a third to a half of that gone.
 Box bounds 0x594AF0, box-box set-up 0x5F4700, island walk 0x6372C0 (`hk_boxaabb_*`, `hk_boxbox_*`, `hk_island_*`): the model gave the originals 0.42 / 0.25 ms at PTR / EUC; expected 0.25 / 0.15 less (the island walk ran an empty constructor over 256 points, 35 times an update). Not converted: box-box 0x605750 with 0x603330 (3,800 + 800 instructions, 0.22 / 0.15 ms).
@@ -1338,7 +1342,9 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 ## hw-iopq (2026-12-27): register records in the DMA tags. NOT run in the game yet, ms NOT measured
 - Count in a RAM dump of Dragon Road (older build): about 260 of some 400 register packets an update are one register or an equal pair: TEXFLUSH 78, FOGCOL 61, TEST_1/2 58, PRMODECONT 39, ZBUF_1/2 23, nearly all of a value that is set already.
 - They cost a packet each: built (gp_words / gp_fill + gp_shut, estimated 0.5-1 us), read again and parsed (dc_gs_gif_stream 0.74 ms for 390 packets in the t18 profile, 1.9 us each). Now a tag only. Estimate -0.35 to -0.4 ms.
-- Left: about 150 material packets of 6-8 registers, of which mostly only TEX0 changes.
+- Then the material packets (gp_regs): 171 packets of three registers and more, 1,058 registers, 206 of them new. By the rule of the code on two RAM dumps: 28 send nothing, 126 one to four records, 17 stay packets; of the 279 smaller ones 233 send nothing (before: a record each).
+  Three later Dragon Road frames (ad0f): 138-156 packets of six registers and more, 22 change nothing, 85-100 change one; 294-350 cache lines written before, 117-135 with changes only.
+  Estimate: 2-2.5 us for each of the 154 packets that go and 0.3 us for each of the 233 records: 0.35-0.45 ms at Dragon Road. Builds with statistics add a comparison tag for each packet that left something out, so they show less.
 
 ## hw-wave (2026-12-27): a block of a Havok wavelet animation decoded in one go (0x53FA20). NOT run in the game yet, ms NOT measured
 - Only at night (the werehog's animations). Traces of 24 Dec, three updates each: 0.33 / 0.7 decodes an update of about 130 tracks = 0.62 ms (n3) / 1.26 ms (m60) by the cost model, about 1,960 instructions a track of 8 values (0x5465C0 270, 0x5469F0 395, 0x547380 1,164, 0x53FA20 130).
@@ -1356,6 +1362,31 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 - The vblank check read 319 cache lines a tick, about 190 of them slots nobody uses. Now the slots in use are known by a bit; the 11 create functions say when to look again. Estimate from the line counts: -0.2 / -0.09 ms an update.
 - Test: th-critick; new in it: every store that takes a slot falls inside a create function, every used slot has its bit; without the notes it fails. The disc file's create function (0x6B9850) runs in none of the sessions.
 
+## hw-quad2d (2026-12-27, base hw-kernm dbe10778a): 2D quads at depth 1 stay in quad_run
+c20's cache trace of 0x06 (aa48), start -> x 1654: the drawing side grows by ~2.8 ms because of 2D quads in GIF packets (quad_run 56 -> 251 calls an update), at the same us a call. 88 quads were drawn
+one a call; 142 calls ended at the depth test (Q = 1, depth ~1: a sample of the depth fit) and ~128 quads went one by one through fast_ready / packed_fast.
+- quad_run takes such a quad when Q = 1 lies inside the fit's known range (or the state takes no samples): the sample changes nothing there. Outside it, the general way as before.
+- The tag comparison ignores EOP, so a packet's last quad stays in the run.
+Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the general way, controls fail as they must. Estimate ~-1 ms at x 1493-1889 of 0x06, ~0 at its start; NOT measured.
+
+## hw-camset (2026-12-27): the scene camera is set up once, not twice (0xF60E0). NOT run in the game yet, ms NOT measured
+- Counts, c21b statistics build, stage 0x06, cache model: 0xF60E0 3 times an update standing, 11-12 moving (0x4D59D0 / 0x4D5DC0: an object with its own camera, three passes). Camera set-up in all 0.25 ms standing, about 0.8 moving, with 0x29DA80 (0.05 / 0.17).
+- Estimate: half of 0x521160, 0x521B10, 0x528C40 and 0x29DA80 of these calls goes, and most of the view and planes by the kept ones: -0.3 ms moving, -0.07 standing.
+- Model draw preparation otherwise: about 45 functions, none above 0.5 ms. Families (start / standing / highest): mesh set loops .66 / .96 / 1.07, materials .56 / .94 / .99, object tests .47 / .78 / .94, posed trees .48 / .58 / .90.
+
+## hw-ringlit (2026-12-27): rings share their light. ms NOT measured, not run in the game yet
+- Every ring has the same rotation in an update, only the position differs, but each drawn ring had its colours and its environment map's u v worked out anew. Now dc_strip.c light() keeps them (LK, 128 vertices) when a lit,
+  environment-mapped mesh comes with the constants of the one before it in the same picture, and copies them for the next. Positions, depth and fog are still worked out for each ring: sharing them saves nothing (one transform a vertex either way).
+- The kept values are bit for bit those worked out anew. Key: normal, uv and colour matrices, alpha word, picture number; per vertex by the record's address. A mesh with a second uv matrix is left out.
+- Estimate from the cache model of 0x06's start (about 20 rings drawn, 2,203 vertices): dc_lit_e 0.34 + dc_skin_c 0.21 + light 0.04 ms, copying about 0.13: -0.45 ms an update, 0.024 a ring. Nothing where no ring is in view.
+- Counted in the display lists of three real 0x06 frames (RAM images, not a run of this code): 12, 8 and 12 rings of 113 vertices sent, one behind the other with equal constants, so 10, 6 and 10 are copied (1,130 / 678 / 1,130 vertices):
+  about -0.24 / -0.14 / -0.24 ms at 0.024 a ring. The -0.45 above needs 20 rings in view. The first ring of a picture sets the key, the second is kept.
+- Test: tests/vu1/light_memo.sh (host): 519,838 batches, 91,470 from the kept colours, 0 differ; 9 negative controls fail. The assembly loops are stand-ins there; real rings not compared.
+## hw-kos21 (2026-12-27): cold code that runs all the time on one page, 48 functions resident. Host replay only, NOT run in the game yet, ms NOT measured
+- Replay of c20 block logs, 25 frames, one pass, page copies in play, old -> new cold_order.txt: boss 0x2E (104 s) 7,233 -> 502; stage 0x11 section 2 (5 tries) 7,855 -> 1,703. Disc page-ins: play 2 -> 0, loads 24 -> 3. The order was learned from these logs.
+- Learned without them: stage 0x11 7,367 -> 6,943, the boss 14,846 -> 20,666 (worse; mean of 6 settings). 0x18 area C has a serial but no block log: not replayed.
+- 45 more functions resident (hot.txt), same logs, mean of 6 settings: 1,496 -> 1,269 and 877 -> 785.
+- Correction to 1e9e49037 (0x62F5E0, 0x630FE0, 0x5D46C0 resident): "page 79 came in 255 times" is a counter that stops at 255, so at least 255.
 ## hw-kern2 (2026-12-27): a plain mesh's batches in one call of the vertex loop. ms NOT measured
 - Before: a call a batch (prologue, a first vertex alone in the pipeline, epilogue, about 100 cycles). Now a word a batch in a list, up to the chunk's end; the next batch costs the loop about 6 cycles, collecting it about 30. Estimate -0.2 ms an update in the dr corpora (400 batches), -0.4 to -0.5 in play (about 900).
 - TA lists equal on 48 frames of four corpora (run_eq, 1,608 lines), entries equal to strip_run's on 10,000 random meshes (far_eq). Only plain_go's meshes: strip_run, cut and second-layer batches still have a call each.
@@ -1365,3 +1396,34 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 - `edge_planes`: such a mesh needs dc_near_p's four planes only, not range and the rest of planes (about 2 of 5 us). plain_go too.
 - Estimate -0.2 to -0.5 ms an update in stages with many lit or two-layer meshes; the share of whole meshes there is not known.
 - Also here: a plain mesh behind an open batch in the same state goes the two-pass way (its own commit).
+
+## hw-uvpf (2026-12-27): uv16 fetches ahead. ms NOT measured
+- Start of Adabat night (0x4E, c21c, cache model): scenes near the vertex buffer's end; uv16 reads about 8,000 vertices an update, a cache line each, and waits 0.50-0.54 of its 1.3 ms for them. Now the first round prefetches two vertices ahead, as strip_look does.
+  Estimate: at most -0.5 ms an update there; nothing in scenes that need no 16-bit coordinates (0x4E from 9 s on, 0x06). Output cannot change (a hint only).
+- tz_pass (4.4 ms raw in that trace) is not the present code: that disc is older than 8c2939aa5, which leaves far and near strips unread. To be counted again on the next disc.
+
+## hw-posekeep (2026-12-27): a tree posed for every pass of a picture is walked once. NOT run in the game yet, ms NOT measured
+- The object with its own camera is Chip in the talk box (TChipTalk's clConsoleModel): only while a hint is shown, not whenever the player moves. Passes: 0x4D5730 clears the depth and draws the opaque sub-objects (0x301), 0x4D5780 type 0x304, 0x4D57C0 the translucent ones (0x302); a fading Chip draws all three in the last. The passes draw different sub-objects, but each poses the same skeleton with the same camera.
+- Counts an update (c21b statistics build, stage 0x06; start / h4 / h5 / h6 / standing): trees posed 6.8 / 6.8 / 7.4 / 12.4 / 7.0, nodes 65 / 86 / 79 / 134 / 82, about 5 us a node; three of the trees are Chip's while he talks.
+- Estimate: -0.08 ms while Chip talks, 0 otherwise. Posed and then culled: none, every caller tests the object first.
+- Object tests 18 / 33 / 31 / 53 / 50 an update, about 30 of the 53 answer "outside". The sphere is tested first; the box only for nodes marked for it, without a sphere before it. While the camera moves no answer can be kept.
+
+## hw-nodes (2026-12-27): matrix of one node 0x527500 native. NOT run in the game, ms NOT measured
+- The original calls itself for every node above the asked one and takes four calls a node (translate, turn, scale, flags); now a loop with the kernel of the tree walk (`ds_node`), bit-equal. Bent arms and legs (flags 0x1E000) stay with the original.
+- Nodes an update in the traces of 24 Dec: 60 at MYK night, 13 at EGB, 2-3 elsewhere. Estimate 4-4.6 us a node: -0.25 ms / -0.06 ms / about 0.
+- Looked at and left: FTRV for matrix products that only feed drawing (0.03-0.06 ms): other bits than the exact product, so two passes over one mesh could differ in depth.
+
+## hw-posekeep, small objects' class (2026-12-27). NOT run in the game yet, ms NOT measured
+- The object test reads the owner's class name (vtable, type, name: three cache lines, up to four compares) for every object: 48 / 42 / 129 / 120 strncmp an update (h4 / h5 / h6 / standing). The answer is now kept by vtable while the class is tested in every picture. Estimate -0.03 ms at h4, up to -0.08 at h6 and standing.
+- Not worth code: list sorting (4-5 sorts, under 0.01 ms in all); the matrix product before a test that answers "outside" (about 25 x 1.4 us at h6, 0.035 ms: the scale taken before the product is not bit-equal, so the answer at the edge could change).
+
+## hw-event (2026-12-27): play code that runs only on an event is read ahead (tier event). NOT run in the game yet, ms NOT measured
+- What costs: a code page from the disc in play is 0.12-0.2 s. In 18 c21b serials 98 such reads were of tier rare: springs, dash rings, quick step, homing attack. Apotos 0x06 at x 722 (dash ring): five in a row.
+- `tools/cold_event.py` writes `#tier event` (between warm and rare) of src/mem/cold_order.txt from the program itself: the functions of those moves, the player's classes, the object types the stages' set files name,
+  three calls deep; `--learn` puts what runs named in front. 4,639 names, 651 KiB. One list for all stages: every stage with a set file has something on every page of it. The other tiers did not change.
+- Held out (no run learned from): 75 of the 98 reads lie in the tier; for the two newest runs, 31 of 40, but that dash rings and quick step go first was decided after seeing them. With --learn all 98, which proves nothing.
+- Layout with the objects of c22 (coldsplit.py, no link): event 40.49-50.67. The first 32 KiB, all learned functions, lie on page 40, which warm_load reads anyway; ten pages are left for the read-ahead.
+- Pager (dc_cold.c next_keep): after the next and warm tiers and the enemy overlay, one page at a time, 500 ms apart, only while the drive is idle, over slots of file pages nobody asked for; two tries a page and play.
+  Demanded pages, the stage list's read-ahead and the raw tier take the slots back at once. A stream that asks just after such a read began waits for that one read.
+- The order file and the pager go together: without the pager change warm_load reads the ten pages in the load too (estimate +0.6 s).
+- Open: page-ins of 0x4E with and without the tier, load time, a run through x 722.

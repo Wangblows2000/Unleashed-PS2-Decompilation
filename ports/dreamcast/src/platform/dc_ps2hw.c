@@ -26,6 +26,7 @@ void dc_ps2k_dmac_unmask(void);
 #include "dc_vu1.h"
 #include "dc_vumem.h"
 #include "dc_nnmesh.h"
+#include "dc_gspacket.h"
 
 /* EE register page 0x10000000..0x1000FFFF. Only the 256-byte blocks that hold registers are backed (EE register map:
  * timers 0x0000/0x0800/0x1000/0x1800, IPU 0x2000, GIF 0x3000, VIF0 0x3800-0x39FF, VIF1 0x3C00-0x3DFF, FIFOs
@@ -330,17 +331,37 @@ done:
 }
 /* VIF1 chain with TTE: the call / ret stack and the stop flag of the walk */
 typedef struct { uint32_t asr[2], asp, done; } dma_cs_t;
-#define GS_REC_CODE 0x08u          /* second VIFcode of a register record: dc_gspacket.c gp_rec */
+#define GS_REC_CODE 0x08u          /* second VIFcode of a register record, 0x08-0x0A: dc_gspacket.c gp_regs */
 void gs_pvr_regs(uint32_t lo, uint32_t rec);
+void gs_pvr_reg(uint32_t lo, uint32_t hi, uint32_t r);
+void gs_pvr_kept(uint32_t sum, uint32_t which);
+static inline __attribute__((always_inline)) void gs_rec(uint32_t t0, uint32_t v, uint32_t c1) {
+#ifndef DC_NOSTATS
+    if (c1 >> 24 == 0x0A) { gs_pvr_kept(v, c1 & 0xFFFFFF); return; }
+#endif
+    if (c1 >> 24 == GS_REC_CODE) gs_pvr_regs(v, c1);
+    else gs_pvr_reg(v, t0 << 24 | (c1 & 0xFFFFFF), t0 >> 8 & 0xFF);
+}
+static inline __attribute__((always_inline)) void vu_call(uint32_t c1) {   /* GP_CALL_CODE */
+    DC_STAT(if (c1 & 1) st.vif[0x20]++; else { st.vif[3]++; st.vif[2]++; st.vif[0x14]++; });
+    dc_vu1_call(c1 & 1);
+}
 /* One tag of a VIF1 TTE chain outside dma_chain1's fast case: its two VIFcodes (vif1_tag), its data and the next tag
  * address, as the generic walk takes the tag; cs->done where that walk stops (refe, ret on an empty stack, end; tadr
  * then stays at the tag). Out of line: the fast loop keeps a small frame. */
 static __attribute__((noinline)) uint32_t tag1_slow(const uint32_t *tag, uint32_t tadr, dma_cs_t *cs) {
     const uint32_t qwc = tag[0] & 0xFFFF, id = (tag[0] >> 28) & 7, addr = tag[1], next = tadr + 16;
-    if (tag[3] >> 24 == GS_REC_CODE && id == 3 && !qwc) {   /* a register record behind a first code that does something: that code, then the record */
+    if ((tag[3] >> 24) - GS_REC_CODE < 3 && id == 3) {   /* a register record behind a first code that does something: that code, then the record */
         const uint32_t t[4] = { tag[0], tag[1], tag[2], 0 };
         vif1_tag(t);
-        gs_pvr_regs(addr, tag[3]);
+        gs_rec(tag[0], addr, tag[3]);
+        return next;
+    }
+    if (tag[3] >> 24 == GP_CALL_CODE && id == 3) {       /* a program start or a mask likewise, then the tag's data */
+        const uint32_t t[4] = { tag[0], tag[1], tag[2], 0 };
+        vif1_tag(t);
+        vu_call(tag[3]);
+        dma_data(1, addr, qwc);
         return next;
     }
     vif1_tag(tag);
@@ -447,13 +468,16 @@ next:
             tadr = to;
             NEXT();
         }
-        if (m1 == GS_REC_CODE) {                                      /* a register record (dc_gspacket.c): always ref, QWC 0 */
+        if (m1 - GS_REC_CODE < 3) {                                   /* a register record (dc_gspacket.c): always ref, QWC no length */
             DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++);
             tadr = to;
-            gs_pvr_regs(tag[1], c1);
+            gs_rec(t0, tag[1], c1);
             NEXT();
         }
-        if (__builtin_expect(m1 != 0, 0) && !vif1_count_only(m1)) goto other;
+        if (m1 != 0) {
+            if (m1 == GP_CALL_CODE) vu_call(c1);                      /* a program start, mostly in its mesh's tag, or a mask */
+            else if (!vif1_count_only(m1)) goto other;
+        }
         /* both codes count-only: the packet to vif1_data, which in this state is vif1_packet (no DIRECT owed) */
         DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++; st.bytes[1] += qwc * 16);
         tadr = to;

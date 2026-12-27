@@ -111,6 +111,17 @@ Delete this file when the batch is through.
 | a1cfcc153 | hw-kos22: store-queue entries only on a new destination, page-in drops the I-cache alone, short mutex_unlock | ~0.1-0.25 estimated (cache model), more with many page-ins | never linked or run; textures or sound broken on the console only: take fc6a70812 out first |
 | 78c841246 | hw-kos22: memset under 64 B of whole words at the entry | 0.02-0.08 estimated | never linked or run on a disc |
 | 4874c0029 | hw-sys3: CRI vblank check looks at used slots only (8dfccb334, f1d84ed36); INTC masks (f4fab0d6d) | 0.1-0.2 estimated (cache model) | never linked or run; the disc file's create 0x6B9850 in no host session |
+| 657b97bb3 | hw-msgmap: message dispatch 0x10C1A0 with a memo (map, type) -> handler | ~0.08 estimated (Dragon Road) | never linked or run; hit rate in the game unknown |
+| ce8e80a08 | hw-msgmap: overlay handlers named in main-program data are not kept | 0 | as f161e64d3; read by ac11, host test passes |
+| 60b56de13 | hw-sys3: test_critick, one more session step and control | 0 (tests only) | - |
+| d20ef75c0 | hw-skcull: skinned set cull also for render states 1, 3 and 0x10 | unknown | never linked or run; characters or their shine missing at picture edges = first suspect |
+| 34e85e73f | hw-emitnew: creation of particle emitters 0x106E70 native | ~0.07 DR, ~0.11 EGB estimated | never linked or run; helpers rest on the host test; effects missing or odd = suspect |
+| 2b8a2edb8 | Frame Skip: check of a release disc with a saved setting (fskip_save.sh) | 0 (test only) | - |
+| 0d5c4dbec | hw-matrec + hw-inittag: material records, register tags, 0x5380D0 | 0.35-0.45 DR estimated (hw-inittag's share not in it) | never run in the game; no GS-GUARD register left out / VU1-GUARD constant or material left out in the first stats run |
+| 4b8fe2eb5 | hw-kernm: VU1 kernels + strip table (hw-tabatch without 5c1479780) | see PERF_LEDGER, estimates | run_eq / near_eq of the merge still running at a03b: differs = back out this whole merge |
+| c3b9eebdb | hw-quad2d: 2D quads take the short way with depth 1 | not measured | never linked or run; HUD, menus, fades wrong = suspect |
+| 591006271 | hw-tex3: texture look-ups | 0.9-1.2 at 0x2E, 0.4-0.8 at 0x06 estimated | batch after c22; read by a1d68; never linked or run |
+| c6fdad074 | hw-tex3: its host tests repaired | 0 | batch after c22; tests only |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.

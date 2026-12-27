@@ -102,6 +102,7 @@ u32 func_0052BEB0(u32, u32);
 u32 func_00516560(u32, u32, f32);
 u32 func_00529070(u32);
 int dc_meshcull_test(u32 ms, u32 m);
+int dc_meshcull_box(u32 ms, u32 m, u32 w);
 extern struct dc_meshcull_stats dc_meshcull_st;
 void dc_meshcull_report(void);
 f32 func_0067B078(f32 x) { return sqrtf(fabsf(x)); }   /* EE sqrtf */
@@ -174,7 +175,14 @@ static void mat_rand(double m[16], int kind) {   /* column major, like the game'
     if (kind == 2) for (int k = 0; k < 3; k++) m[4 + k] += m[k] * range(-1.5, 1.5), m[8 + k] += m[4 + k] * range(-1.5, 1.5);
     m[3] = m[7] = m[11] = 0; m[15] = 1; m[12] = m[13] = m[14] = 0;
 }
-static long a_cases, a_culled[4], a_orig10, a_tight;
+static long a_cases, a_culled[4], a_orig10, a_tight, a_box, a_boxtight, a_boxmore;
+static u64 bs = 0xD1B54A32D192ED03ull;   /* its own random numbers: the other parts keep their cases */
+static u32 brnd(void) { bs ^= bs << 13; bs ^= bs >> 7; bs ^= bs << 17; return (u32)(bs >> 16); }
+static u32 box_rand(double *h) {   /* a random box in the sphere, its half sizes in radii -> the vertex list's word */
+    u32 w = 1u << 30;
+    for (int k = 0; k < 3; k++) { h[k] = (brnd() & 0xFFFFFF) / 16777216.0 * (brnd() % 3 ? 1.0 : 0.02); w |= (u32)ceil(h[k] * 1000 + 0.01) << 10 * k; }
+    return w;
+}
 static void math_tests(void) {
     for (long it = 0; it < 400000; it++) {
         static Cam c; static Pl pl[6];
@@ -227,6 +235,26 @@ static void math_tests(void) {
         }
         if (r > 0 && !(best > 0.0))
             FAIL("culled (%d) a sphere that reaches into the frustum: it %ld kind %d aim %d best %g rad %g", r, it, kind, aim, best, fr);
+        {   /* the box: culled only with all eight corners outside one plane; kept only when no plane but the far one has them outside by the margin */
+            double h[3], bb = -1e300, bm = -1e300; const u32 w = box_rand(h);
+            const int b = dc_meshcull_box(MS1, MX1, w);
+            for (int i = 0; i < 6; i++) {
+                double lo = 1e300, ext = 0;
+                for (int q = 0; q < 8; q++) {
+                    double v = pl[i].d;
+                    for (int k = 0; k < 3; k++) { double t = cv[k]; for (int j = 0; j < 3; j++) t += fm[4 * j + k] * h[j] * fr * (q >> j & 1 ? 1 : -1); v += pl[i].n[k] * t; }
+                    if (v < lo) lo = v;
+                }
+                for (int j = 0; j < 3; j++) { double t = 0; for (int k = 0; k < 3; k++) t += fm[4 * j + k] * pl[i].n[k]; ext += fabs(t) * fr * (h[j] * 0.01 + 0.003); }
+                if (i != 5 && lo > bb) bb = lo;
+                const double mar = lo - ext - 1e-3 * (fabs(cv[0]) + fabs(cv[1]) + fabs(cv[2]));
+                if (i != 5 && mar > bm) bm = mar;
+            }
+            a_box += b > 0; a_boxmore += b > 0 && !r;
+            if (b > 0 && !(bb > 0.0)) FAIL("culled (%d) a box that reaches into the frustum: it %ld kind %d aim %d best %g rad %g", b, it, kind, aim, bb, fr);
+            if (bm > 0.0) { a_boxtight++; if (!b) FAIL("kept a box outside by the margin: it %ld kind %d aim %d margin %g rad %g", it, kind, aim, bm, fr); }
+            if (dc_meshcull_box(MS1, MX1, w & 0x3FFFFFFFu) || dc_meshcull_box(MS1, MX1, 0)) FAIL("a word without a box culled");
+        }
         if (kind == 0) {
             h_sp = 0; const u32 o = func_00516560(MS1, MX1, (f32)fr);
             a_orig10 += o == 0x10;
@@ -264,6 +292,8 @@ static void math_tests(void) {
     MF(MS1 + 8) = -1200.0f; if (dc_meshcull_test(MS1, MX1) != 2) FAIL("far cull missing");
     printf("meshcull math: %ld cases: kept %ld, near %ld, far %ld, side %ld; original 0x10 on %ld uniform cases, "
            "%ld outside by the margin\n", a_cases, a_culled[0], a_culled[1], a_culled[2], a_culled[3], a_orig10, a_tight);
+    printf("meshcull boxes: %ld culled, %ld of them not by the sphere, %ld outside by the margin\n", a_box, a_boxmore, a_boxtight);
+    if (a_boxmore < 5000 || a_boxtight < 5000) FAIL("box coverage too thin");
     if (a_culled[1] < 1000 || a_culled[2] < 1000 || a_culled[3] < 1000 || a_culled[0] < 1000 || a_tight < 1000)
         FAIL("math coverage too thin");
 }
@@ -272,6 +302,7 @@ static void math_tests(void) {
 #define LOGN 512
 static u32 lg[2][LOGN][6], nlg[2], pass_, lost;
 static u32 seed_case, rep_done[16], foreign_ret;
+static long b_box, c_box;
 static void logc(u32 id, u32 a = 0, u32 b = 0, u32 c = 0, u32 d = 0) {
     if (nlg[pass_] >= LOGN) { lost++; return; }
     u32 *L = lg[pass_][nlg[pass_]++];
@@ -291,11 +322,11 @@ u32 func_005184C0(u32 d, u32 a, u32 b) {   /* Matrix4_Multiply: d = a x b */
 }
 /* F: the material-setup calls of a skinned loop, numbered; hide[] = the calls whose mesh set the cull must take */
 #define MPL (HEAP + 0x0C00u)   /* 16 x 8 palette indices */
-static u32 skin_mode, mseq, hide[256], nhide, f_elig;
+static u32 skin_mode, mseq, hide[256], nhide, f_elig, f_state[32];   /* f_state: sets culled, by render state */
 static u32 vu_mvp, vu_light;   /* what the matrices in VU memory were made from: compared at every draw, not at the uploads */
 static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks the environment branch */
     const u32 h = hsh(id);
-    static const u32 env[8] = { 0, 2, 8, 0, 3, 0x10, 0, 0x12 };
+    static const u32 env[8] = { 0, 2, 8, 0, 3, 0x10, 1, 0x12 };
     M32(0x0089C938u) = (M32(0x0089C938u) & ~0x1Fu) | env[h & 3 ? h & 3 : (h >> 16) & 7];
     if (h >> 4 & 1) { M32(0x0089C698u) = 1; vu_light = h; }   /* -0x3968: light matrix reload: its place holds something else now */
     logc(id, M32(0x0089C870u), M32(0x0089C878u), M32(0x0089C88Cu), M32(0x0089C890u));
@@ -307,12 +338,13 @@ static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks th
         if (pass_ == 0) {
             u32 e = v && !M32(D_REPEAT) && M32(D_OBJ) == OBJ && i < 16;
             const u32 ms = MSETS + 0x24 * i, ve = VTXL + 8 * i, vd = VTXD + 0x20 * i;
-            e = e && !(M32(0x0089C934u) | M32(0x0089C938u)) && !(M32(0x0089C900u) && M32(0x0089C940u));
+            const u32 rs = M32(0x0089C934u) | M32(0x0089C938u);
+            e = e && (rs == 0 || rs == 1 || rs == 3 || (rs == 0x10 && M32(vd) == 0x31)) && !(M32(0x0089C900u) && M32(0x0089C940u));
             e = e && !(skin_mode == 5 && (M32(0x0089C924u) & 0xFEu));
             e = e && !(M32(ve) & 0x00FF0000u) && (M32(vd) == 0x11 || M32(vd) == 0x31);
             f_elig += e;
             hide[mseq] = e && dc_meshcull_skin_test(ms, PAL, MPL + 0x20 * i, M32(vd + 0xC), M32(OBJ + 0x34)) > 0;
-            nhide += hide[mseq];
+            nhide += hide[mseq]; f_state[rs & 31] += hide[mseq];
         }
     }
     return v;
@@ -439,14 +471,16 @@ static void loop_tests(void) {
             M32(ms + 0x10) = i; M32(ms + 0x14) = mi; M32(ms + 0x18) = rnd() % 16; M32(ms + 0x1C) = vi; M32(ms + 0x20) = rnd() % 16;
             vfl[i] = rnd() % 6 == 0 ? 0x00010000u | (rnd() & 1) : rnd() & 0x01000001u;
             M32(VTXL + 8 * vi) = vfl[i]; M32(VTXL + 8 * vi + 4) = VTXD + 0x20 * vi;
-            M32(VTXD + 0x20 * vi) = rnd() % 3; M32(VTXD + 0x20 * vi + 4) = 1 + rnd() % 900; M32(VTXD + 0x20 * vi + 8) = VTXD + 0x20 * vi + 0x10;
-            M32(VTXD + 0x20 * vi + 0x10) = rnd() % 2 ? 0x01000103u : 0x01000404u;
+            M32(VTXD + 0x20 * vi) = rnd() % 3; M32(VTXD + 0x20 * vi + 4) = 1 + rnd() % 900; M32(VTXD + 0x20 * vi + 8) = VTXD + 0x20 * vi + 0x18;
+            M32(VTXD + 0x20 * vi + 0x18) = rnd() % 2 ? 0x01000103u : 0x01000404u;
+            double bh[3]; const u32 bw = M32(VTXD + 0x20 * vi + 0x10) = brnd() % 3 ? box_rand(bh) : 0;
             st[i] = rnd() % 5 == 0 ? 1 | (rnd() & 0x422) : rnd() % 3 == 0 ? rnd() & 0x422 : 0;
             if (!use_list) st[i] = 0;
             rep_done[i] = 0;
             const int t = dc_meshcull_test(ms, mx);
             if (t < 0) FAIL("loop case without camera");
-            pred[i] = !outside && !(st[i] & 1) && !(vfl[i] & 0x00FF0000u) && t > 0;
+            const int bx = t == 0 && dc_meshcull_box(ms, mx, bw) > 0;
+            pred[i] = !outside && !(st[i] & 1) && !(vfl[i] & 0x00FF0000u) && (t > 0 || bx); b_box += pred[i] && bx;
             b_sets++; b_culled += pred[i]; b_hidden += st[i] & 1; b_prim += (vfl[i] & 0x00FF0000u) != 0;
         }
         const u32 a2 = palette ? PAL : mtx1;
@@ -490,6 +524,8 @@ static void loop_tests(void) {
     if (lost) FAIL("log overflow");
     printf("meshcull loops: %ld cases, %ld mesh sets: %ld culled, %ld hidden by status, %ld primitive-list, %ld repeat "
            "passes, %ld cases outside their draw\n", b_cases, b_sets, b_culled, b_hidden, b_prim, b_repeat, b_foreign);
+    printf("meshcull loops: %ld culled by the box\n", b_box);
+    if (b_box < 1000) FAIL("box coverage of the loops too thin");
     if (b_culled < 5000 || b_hidden < 5000 || b_prim < 5000 || b_repeat < 1000 || b_foreign < 1000 ||
         b_sets - b_culled - b_hidden < 5000) FAIL("loop coverage too thin");
 }
@@ -547,7 +583,9 @@ static void object_tests(void) {
                 M32(VTXL + 8 * g) = vf; M32(VTXL + 8 * g + 4) = VTXD + 0x20 * g;
                 st[g] = rnd() % 5 == 0 ? 1 | (rnd() & 0x422) : rnd() % 3 == 0 ? rnd() & 0x422 : 0;
                 rep_done[g] = 0;
-                pred[g] = !(st[g] & 1) && !(vf & 0x00FF0000u) && dc_meshcull_test(ms, mtx1) > 0;
+                double bh[3]; const u32 bw = M32(VTXD + 0x20 * g + 0x10) = brnd() % 3 ? box_rand(bh) : 0;
+                const int bx = dc_meshcull_test(ms, mtx1) == 0 && dc_meshcull_box(ms, mtx1, bw) > 0;
+                pred[g] = !(st[g] & 1) && !(vf & 0x00FF0000u) && (dc_meshcull_test(ms, mtx1) > 0 || bx); c_box += pred[g] && bx;
                 if (reached && !(st[g] & 1) && !pred[g]) allskip = 0;
             }
         }
@@ -595,6 +633,7 @@ static void object_tests(void) {
     if (dc_meshcull_st.objskip != k0 + 1) FAIL("object skipped with a repeat pass pending");
     M32(D_REPEAT) = 0;
     printf("meshcull objects: %ld cases: %ld skipped whole, %ld drawn, %ld all-skipped but kept for their flags\n", c_cases, c_skip, c_keep, c_flagkeep);
+    if (c_box < 1000) FAIL("box coverage of the objects too thin (%ld)", c_box);
     if (c_skip < 3000 || c_keep < 3000 || c_flagkeep < 500) FAIL("object coverage too thin");
 }
 
@@ -941,6 +980,8 @@ static void skin_loop_tests(void) {
     printf("meshcull skinned loops: %ld cases, %ld mesh sets: %ld culled (leaf skipped), %ld primitive-list, %ld other formats, "
            "%ld repeat passes; not tested: %u render state, %u format, %u mismatch, %u repeat\n", f_cases, f_sets, f_culled, f_prim,
            f_fmt, f_rep, k->state, k->fmt, k->nomatch, k->repeat);
+    printf("meshcull skinned loops: culled by render state: 0: %u, 1: %u, 3: %u, 0x10: %u\n", f_state[0], f_state[1], f_state[3], f_state[16]);
+    if (f_state[1] < 500 || f_state[3] < 500 || f_state[16] < 500) FAIL("skinned loop coverage of the render states too thin");
     if (f_culled < 5000 || f_prim < 5000 || f_fmt < 5000 || f_rep < 1000 || k->state < 5000 || k->fmt < 5000 || k->nomatch < 1000 ||
         k->repeat < 1000 || k->tested - f_culled < 5000) FAIL("skinned loop coverage too thin");
 }

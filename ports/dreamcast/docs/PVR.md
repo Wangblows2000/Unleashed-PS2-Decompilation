@@ -170,7 +170,7 @@ pack. Residency, identity, disc and RAM follow from that.
     transfer sent another way needs them (`rl_sync`: a write of BITBLTBUF / TRXPOS / TRXREG / TRXDIR, image data, the set's end). The GIF
     parser's tag layout is not touched: the packet's tags are complete.
   - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`; slot, records, CLUT copy, VRAM and views stay
-    as they are. The packet's return wakes it (`rs_wake`: a texture and its CLUT over uploads of sets, every wake of the traces; `rs_wake_gen` the rest): one place in `us[]` for the whole set, the state byte of each upload, nothing else
+    as they are. The packet's return wakes it (`rs_wake`: a CLUT and its texture right above it, sent in this order, over uploads of sets: every packet of two transfers in the memory images looked at, 386; `rs_wake_gen` the rest): one place in `us[]` for the whole set, the state byte of each upload, nothing else
     (hw-upload3 2026-12-23); over set members only, i.e. nearly always, in one piece of code (hw-upl). What a swap asks of a slot (block range, set, live or asleep) is one 8-byte
     record, `ub[]`; the words every packet and draw touch lie together (`PVR_HOT`). VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
     GS addresses: a set asleep as a whole is moved to the address the packet names (`rs_move`).
@@ -184,6 +184,10 @@ pack. Residency, identity, disc and RAM follow from that.
   - `tex_view` (hw-tex2 2026-12-24) finds the view of a TEX0 by one note per set: `rset_t.mv`, the view it was last drawn with, and in that view the TEX0 (`klo`, `khi`; CBP as distance
     from TBP0, sets move as a whole). It holds while every upload of the set is live; a new set and a set with another distance start without one, a view freed or bound to another CLUT loses
     its key, a baked view is noted only if its CLUT is a member of the same set, banded levels never, and with any DT binding the note is not asked. Else `tv_find`: the look-ups below.
+    (hw-tex3 2026-12-27: `run_take` put the texture's slot under its CLUT's block in `ubh`, and `mv` had 8 bits while views take new places up to 384 before one is used again: the note missed
+    when the picture had a while behind it. Both gone.)
+  - `pal_bind` (hw-tex3) asks the CLUT's upload first: `ub[].pu`, the units it was bound to last. Its CLUT can not change while it has its slot, and `pal_bind_new` clears `pu` for units it
+    writes, so CSA and size are all there is to compare. Else the key (`pbm`), then the search of all 64.
   - A view of a banded level (`view_t.band`) asks `view_pick` at every use: whether it may be drawn hangs on the uploads of its other
     bands. A DT binding (movie) goes before any upload at its TBP0: an upload over it ends it, so one that is there is the newer.
   - Sets are found by the source address of their first transfer (`sh`). Tables: `RS_N` 176 sets of 64 bytes (`RS_T` 2 transfers; a longer packet counts as `other form`), `UPL_MAX` 352 slots, `RC_MAX` 384 records (peaks with larger tables: 138 / 279 / 279 over stg061 -> stg174 -> stg031, 117 / 235 / 235 in night 0x3C; with 96 / 288 / 192 night 0x3C kept ~27 packets a frame on the old path, records on the heap). A full table ends sets (`upl_take`, host test tests/pvr/upl_full.c).
@@ -618,8 +622,12 @@ update. Movies: 0 guard lines, SEGA logo 117 of 117 pictures.
 
 ### Several passes in one scene (hw-pool2, 2026-12-23)
 **Off in the game since 2026-12-25** (`TA_GAME_PASSES` 1, pvr_ta.h). A console (disc 1fd5a3342, VGA, chip 11 / system bus b) stopped at 415 s in Apotos day: the PVR
-never finished a render, and the perf line said `L1/0`: one further pass since boot. Likely the cause, not proven: nothing in the code or in Sega's register
-notes was found broken, and it was not reproduced. No console had confirmed passes before. A scene that needs more than one is cut as
+never finished a render, and the perf line said `L1/0`: one further pass since boot. On 2026-12-27 bench disc a99b0f7dd hung in the first scene of two passes of its
+last row: the same fault on demand. **Fault found (hw-ollimit):** `ta_pass_begin` moved `TA_OL_LIMIT` to 64 bytes below the new pass's bins (the report's
+`offfd1880/ffffffc0`: limit less base is -0x40). The TA compares every address it stores an object pointer at with that limit; beyond it nothing is stored and SB_ISTERR bit 3 is
+raised (System Architecture 8.4.3 and 3.7.6.1; the report says `S8`). So no bin of a further pass was ever written, not even its end of list, and the PVR followed what lay
+there. The rest of the scene was right: 26 overflow blocks, as counted by hand for both passes. Now the limit stays behind all bins. Flycast ignores the register.
+Proven: the wrong order of the addresses, on the console too. Very likely, until a console has drawn it: that this is what stops the render (`S` counts since boot, so bit 3 could be older). A scene that needs more than one is cut as
 before hw-pool2 (`strm_flush`): colour goes on from a copy, depth is lost but for the masks, so for one picture things behind may show in front.
 `TA_PASS_MAX` again once a bench disc's last row says `PASS2 ok` on a console: it always tries 1 to 4 passes, through the same functions, matrix and flags.
 The rest of this section says how passes work.
@@ -646,7 +654,8 @@ has, and cut. The GS order holds between passes whatever the list, so a PT draw 
   pass list at a tile entry without an opaque list. It covers 640 x 480 whatever the target's size: the tile matrix always has 300 tiles.
 - The empty first entry of every tile matrix is pre-sorted like the others (0x30000000; KOS writes 0x10000000): the bug list says drawing may hang where the
   sort mode changes between tiles.
-- `TA_OL_LIMIT` is an address the TA may store at, so it must be no other area's (register notes). 128 unused bytes lie behind set 0's overflow area; in
+- `TA_OL_LIMIT` lies behind the bins of every pass and does not move (above). So the TA itself no longer keeps overflow blocks off a further pass's bins: `opb_ok` and
+  `ta_pass_begin` do, by the count. It is an address the TA may store at, so it must be no other area's (register notes). 128 unused bytes lie behind set 0's overflow area; in
   set 1 it is KOS's unused header before the tile matrix.
 - `ta_pass.h`: a list that ends while a further pass is possible (`ta_keepz`: by `pass_next`, or before it by `strm_next`) keeps its invisible depth-writing
   runs: what comes may depend on them. Until the review of aa80d1cbd those of a list ended by `strm_next` were dropped.
@@ -655,7 +664,8 @@ has, and cut. The GS order holds between passes whatever the list, so a PT draw 
 - Counters: `new lists in the scene N times` (GS-PVR line), `ta_last.passes`.
 - Tests: `ta_sets.sh` (registers, bins and limits apart, tile matrix of 1 to 4 passes, the render not started between), `ta_pack.sh` (random scenes, each pass
   compared by itself, passes refused by the TA; all of it with passes and as the game, without; frames near the buffer's size: 24 cuts -> 0), `pvrtest_strm` 28 to 30 (1 and 3 passes: depth kept, no flush; more than there are: a flush).
-- Not proven on a console. Flycast draws the passes but ignores the region array's Z clear bit (without it all 32 cases pass too): only `ta_sets.sh` checks the bit.
+- Not proven on a console. Flycast draws the passes but ignores the region array's Z clear bit (without it all 32 cases pass too) and `TA_OL_LIMIT`: only `ta_sets.sh` checks the bit, and that all bins lie below the limit.
+  The bench row adds `eN`, the error interrupts of its own scenes; its running line has those before it, and a hang report's `S` then has the test's alone.
   `tools/flycast/0007-ta-dump.patch` writes the first pass only.
 
 Pixels the cut spoiled in the battle, before the change (three pictures captured at the TA, disc 56b662c54 + counters, `pvr_fill -c 0` against `-c 1`):
@@ -709,6 +719,12 @@ Before a cut for the vertex buffer the waiting lists, which take no more by then
 16-bit texture coordinates near the buffer's end (`uv16` in `ta_pack`): where a scene's entries are read because the buffer may not hold them, a header's vertices
 get them (24 instead of 28 bytes stored) if every |u| x width and |v| x height is 64 at most: no texel moves by more than a quarter, half texels stay exact. Not for
 textures of pixels by rows. Only in scenes that need it (`uv_want`: the last whole ones came to 7/8 of the buffer by their entries, or were cut, or this one is past 3/4). How many headers qualify in play is not known (counter `headers with 16-bit texture coordinates`).
+
+Skinned meshes (dc_strip.c `skin_run`, `skin_two`) write them so at once in such scenes (`gs_pvr_uv_next`, decided at a scene's end for the next one): the converter puts
+the largest |u| and |v| of a mesh into its packet (words 6 and 7, since sno-nm1-v16), `gs_pvr_vu_uv16` asks once a state whether they stay within 64 texels' worth, environment maps
+by their formula's bound. The writers then tell the exact size (`ta_less`), and the room kept for the rest of a scene (`strm_rest`) is at most what the bound said of the last two scenes,
+a sixteenth more, one sixteenth more again for each cut that did not prevent (`strm_bk`): entries are read by `ta_pack` only if that does not fit. In the battle of 0x2E (c20,
+cache model) reading them was 17.3 of 89 ms an update (`uv16` 8.3, `ta_pack` 7.0, `ta_shift` 2.1), the other stages of the c21b runs read almost none. Estimate: -11 to -14 ms there; not run yet.
 
 ### TA rules of the chip's bug list (hw-ta, 2026-12-23)
 Dev.Box System Architecture, section 9, table 9-4. Flycast has none of these faults, so the rules are checked on the entries themselves.

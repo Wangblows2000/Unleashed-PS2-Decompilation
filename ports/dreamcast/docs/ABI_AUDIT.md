@@ -2539,6 +2539,23 @@ Rows changed: these three and 0x673E9C, 0x67A694, 0x67ABA8 (pieces of acos, cos,
 Host run (the translated functions, 200,000 arguments in -20..20 each, soft-float helpers and the pi / 2 reduction replaced by
 host arithmetic), NaN results old -> new: sin 17,137 -> 0, cos 35,333 -> 0, tan 52,470 -> 0; the rest within 2.3e-16.
 
+## 46. Our natives' calls and prototypes against the original (`tools/audit/native_calls.py`, 2026-12-27)
+
+Occasion: the native 0x615610 made a computed call with seven arguments, the original with eight (b88f1170e). The sections above cover
+translated and decomp code; this one covers `src/game/asm_c` and the C files of `src` that define or call `func_XXXXXXXX`.
+- Compared: registers and incoming stack words the original callee reads before it writes them (over all paths, through direct calls;
+  registers no prototype names included) against the prototype in force at each of our direct calls; our definitions against what the original
+  reads; result registers the original's direct callers read; the number of floats at computed calls; the stubs of `tests/asm_c`.
+- Integer arguments of the 404 computed calls: compared by a88 (not by this tool).
+- Result at hw-c21 690f3a1ec and later merges (198 files, 458 natives, 771 functions looked at): no further fault. Read by hand: 17 CALL, 21 CALL~, 10 DEF, 5 RET, 30 VCALL.
+- What it still prints and why it is right: a syscall is taken to read a0-a3 and t0 (0x65D770 family); stack words go through `dc_mips_argsp`
+  (0x619B60, 0x289BA0); 0x39B6B0 reads a2 only for a key kind that does not occur (note in the native); CALL~ = leftovers in a register at a computed call.
+- Not covered: results that only virtual callers read, by tool (17 `void` natives in tables read by hand: the originals leave scratch there);
+  stubs behind function pointers in the tests; overlay code.
+- Controls: a dropped int, a dropped float, a missing stack word and an int taken from a float function are each reported.
+Run (about 20 minutes on a busy laptop, `NC_CACHE=file` keeps the original's half, `NC_ONLY=regex` a few files):
+`tools/memguard.sh 1500 ~/src/venv/bin/python tools/audit/native_calls.py FUNCADDRS.txt` (`build/game/funcaddrs.txt`).
+
 ## Uninitialised-read class: audited, empty (2026-12-21; moved from docs/handover/stab.md)
 - All 12,894 decomp units (ws-stab plugin + GCC late warnings, MAINSTORAGE/dcport/tmp/stab_un): 0 definite reads.
   Maybe reads in 19 functions (switch / if without the default path, undefined on MW too); no force_bin entry.

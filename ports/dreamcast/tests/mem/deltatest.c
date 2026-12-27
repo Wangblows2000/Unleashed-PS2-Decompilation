@@ -76,6 +76,8 @@ void *dc_pvrmem_alloc_top(uint32_t n) { if (c_top) c_top(); return pvr_mem_mallo
 static void top_last(void) { for (unsigned q = 0; q < RT_MAX; q++) if (!rta[q]) { rta[q] = 0xA5000000u; rto[q] = 0; nrt++; } }   /* rt_last ends the free indices */
 static void *ad_thread(void *a) { (void)a; ad_pass(); return NULL; }
 uint32_t dc_cold_l2_yield(void) { return c_slots ? (c_slots--, (uint32_t)(uintptr_t)pvr_mem_malloc(PGB)) : 0; }
+static int c_give;
+uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) { (void)lo; (void)hi; return c_give ? (c_give--, (uint32_t)(uintptr_t)pvr_mem_malloc(PGB)) : 0; }
 static uint32_t rnd = 12345;
 static uint32_t xr(void) { rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5; return rnd; }
 int dc_zvram_write(void *vdst, const void *src, uint32_t n) { memcpy(vdst, src, n); return 1; }   /* lent "VRAM": plain RAM here */
@@ -172,6 +174,9 @@ int main(int argc, char **argv) {
 #ifdef PLAY_ONLY                                        /* only the stage-play section (seconds) */
     pvr_init_defaults();
     goto play;
+#endif
+#ifdef RAW_ONLY                                         /* from the raw tier on */
+    goto raw;
 #endif
     {   /* aged copies give way to frames (kept_frame), first on the empty pool (the 9-frame pool has room for 5 dense pages
          * and their copies only before the other tests fill it): with a short cycle (rd16) and the aged copies' blocks + the
@@ -953,6 +958,9 @@ int main(int argc, char **argv) {
         CHECK("cycle_contents", okc, "-");
 #endif
     }
+#ifdef RAW_ONLY
+raw:
+#endif
     {   /* raw tier (docs/MEMORY_FIT.md 19.20): refused pages go to VRAM slots uncompressed, come back by copy (the slot is
          * free again: no copy is kept, a store after a read can skip the D=0 exception in flycast), a release frees the
          * slot, texture pressure moves them back into frames */
@@ -972,9 +980,21 @@ int main(int argc, char **argv) {
             if (!st[k]) fref[i] = FR_NZ;
         }
         tlb_flush_dyn();
-        unsigned dm = rt_demand();
+        unsigned nw, dm = rt_demand(&nw);
         irq_restore(o);
         CHECK("raw_refused", okr && !st[0] && !st[1] && !st[2] && dm >= NR && !nrt, "rid %d store rc %d %d %d demand %u slots %u", rid, st[0], st[1], st[2], dm, nrt);
+        {   /* stage play, no free VRAM: a slot of the code cache, only while pages come back, and no more than there are pages for */
+            c_play = 1; c_give = 8;
+            dc_vm_vraw_grow(0);
+            const unsigned g0 = dc_vm_vraw_grow(0), n0 = nrt;
+            zs.restored++;
+            const unsigned g1 = dc_vm_vraw_grow(0), n1 = nrt;
+            zs.restored++;
+            const unsigned g2 = dc_vm_vraw_grow(0);
+            CHECK("raw_code_slot", !g0 && !n0 && g1 >= NR && n1 == g1 && g1 <= RT_STEP && !g2 && c_give == 8 - (int)g1, "slots %u, then %u, then %u; left %d", g0, g1, g2, c_give);
+            c_play = 0; c_give = 0;
+            dc_vm_vraw_release(0xFFFFFFFFu); rt_rel_ms = 0;
+        }
         unsigned add = dc_vm_vraw_grow((uint32_t)pvr_mem_available());
         CHECK("raw_grow", add >= NR && nrt == add && rta[0] && !(rta[0] & 31u), "added %u slots %u at %08lx (VRAM free %lu KiB)", add, nrt,
               (unsigned long)rta[0], (unsigned long)(pvr_mem_available() >> 10));
@@ -1114,7 +1134,8 @@ play:;
         rf1 = nrefill;
         int g2 = FCHECK(0u) && c_in == 1;                /* back, from VRAM: a frame holds the bytes */
         for (uint32_t w = 5; w < 2048; w += 512) wrw(VA11 + 4 * w, QF(0, w));
-        o = irq_disable(); int g3 = fdrop(fidx(reg[qid].apt[0]), 1), g4 = c_in; tlb_flush_dyn(); irq_restore(o);
+        o = irq_disable(); fseen[fidx(reg[qid].apt[0])] = (uint16_t)(use64() - FCOLD64);   /* unused for long: a page in use says 2 */
+        int g3 = fdrop(fidx(reg[qid].apt[0]), 1), g4 = c_in; tlb_flush_dyn(); irq_restore(o);
         int g5 = FCHECK(2u);
         CHECK("play_flag_small", g1 && g2 && g3 && g4 == 0 && g5 && nrefill == rf1, "clean drop %d back %d delta drop %d in %d ok %d refills %u", g1, g2, g3, g4, g5, (unsigned)(nrefill - rf1));
         /* few changes, the file's bytes not in VRAM: the page itself goes there and comes back with no disc read; changed again, the new

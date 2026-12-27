@@ -43,12 +43,11 @@ neg() {   # neg NAME SED-EXPR
   if ! $T/m > $T/mut.out; then echo "test_csdplace: negative control ($1) FAILs as required"
   else echo "test_csdplace: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
-neg "inherit both" 's/tx = sm->tx + (sm->b \* y + sm->a \* x)/tx = sm->tx + sm->b * y + sm->a * x/'
-neg "chain positions" 's/ na->ty = sa->ty; break;/ break;/'
-neg "inherit y" 's/case 0x200: ty = (0.0f + sm->ty) + sm->d \* y;/case 0x200: ty = sm->ty;/'
-neg "rotation chain reset" 's/ba = bd = 1.0f; bb = bc = 0.0f; }/}/'
-neg "scale only x" 's/ad = 1.0f; kx = aa; rescale = 1;/ad = 1.0f; rescale = 1;/'
-neg "zero sum of the rotation chain" 's/bb = (0.0f + t \* co) + ba \* si;/bb = t * co - ba * -si * 1.0000001f;/'
+neg "inherit both" 's/tx = sm->tx + (mb \* y + ma \* x)/tx = sm->tx + mb * y + ma * x/'
+neg "inherit y" 's/case 0x200: ty = (0.0f + sm->ty) + md \* y;/case 0x200: ty = sm->ty;/'
+neg "sine of a zero" 's/co = 1.0f, si = rot;/co = 1.0f, si = 0.0f;/'
+neg "nodes with a chain matrix" 's/ || CS_R32(n + 0x1C) || (fl/ || (fl/'
+neg "nodes that inherit less" 's/(fl & 0xC02) != 0xC02/!(fl \& 2)/'
 neg "stack word" 's/^    CS_R32(CSD_S) = n; .*$//'
 neg "aspect of the source y" 's/CS_F32(v + 4) = vy \* q;//'
 neg "unit scale kind" 's/kind < 3 ? 0x5C : 0x70/kind < 4 ? 0x5C : 0x70/'

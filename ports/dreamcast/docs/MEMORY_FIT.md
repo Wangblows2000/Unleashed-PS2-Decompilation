@@ -397,6 +397,7 @@ delta only from file bytes that an L2 slot in VRAM holds. The frame of a page in
 | not queued (`adq` 0), stored to all over | the first drop attempt queues it |
 | queued (`adq` 1, `adh` 0), raw slot free | clock: record forgotten, page to the raw tier (19.20) |
 | queued, no raw slot, file bytes in VRAM | `ad_pass`: AD from VRAM (3.5 ms, no disc), then the AD drop |
+| the same, and pages come back (restored or read again since the last flip) | `dc_vm_vraw_grow` takes a code slot that costs little (`dc_cold_l2_give`: empty, a spare copy, idle for 64 flips; never below 8) for the raw tier (2026-12-27) |
 | queued, no raw slot, bytes not in VRAM | stays resident; after play the AD is made from the disc; if a demand fault finds no other frame: `rt_last` |
 | stored to in at most DELTA_MAX sub-blocks, bytes in VRAM | delta drop; the return is a copy + the sub-blocks |
 | the same, bytes not in VRAM | delta drop too; the return reads the disc once (on purpose, below) |
@@ -1833,3 +1834,17 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
   kind (dc_mwdt, dc_mwct; 122,876 -> 33,520 bytes); static constructors of cold objects (.text.startup, 15 KB) in .cold; the operand
   cache purge without KOS's 16 KiB buffer; movie tables with the movie (13 KB), 1,024 wave records (8 KB), 16-bit ring chunks (8 KB).
   END_LIMIT 8c257000 -> 8c237000, five frames under late1's. Computed for late1: _end about 8c22a700, 50 KB below the limit; no link yet.
+
+## Order of cold code by what runs all the time, and by structure (tools/cold_order.py, 2026-12-27)
+- Class: a function of 12-300 bytes that runs every update stands on a .cold page with nothing else of the kind. The page is
+  thrown out and comes back update after update. In 0x18 area C 24 such functions, about 4 KB, made 85 % of the page returns.
+- Rule: such functions of next, warm, rare or no list go on one common page in front of the last page of next, those that run
+  most (over all runs) first. Those of the other tiers stay, because another kind of stage has them in a pinned page; the
+  small ones of these are in hot.txt (45, 4,888 bytes at -Os).
+- Code that no run touched is laid out by structure. Weights: a call 1 / sqrt(callers); two functions called by the same one
+  3 / what it calls; neighbours in a table of methods 0.3; neighbours by PS2 address 0.1 and less. Eight sets of weights were
+  tried with runs held out: with the 0x06 jumps held out, disc page-ins in play 14 -> 13 by address alone, 10-11 by structure.
+  2D mode (gate_ap7) gained nothing: 16 -> 14-16.
+- Held out (page copies in play, replay, mean of 6 settings): stage 0x11 section 2 7,367 -> 6,943, boss 0x2E 14,846 -> 20,666.
+  **A stage without a log can lose up to 40 %.** A block log or a serial with "cold: pl" lines of each kind of stage is what helps.
+- Page borders follow the function sizes. Run the tool on an ELF of the present sources, older logs with "OTHER.elf:" in front.

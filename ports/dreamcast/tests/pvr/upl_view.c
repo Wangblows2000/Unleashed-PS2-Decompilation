@@ -7,6 +7,8 @@
  *   sed -n '/^static void gif_layout/,/^}/p' src/pvr/gs_pvr.c > build-rh/upl_view_gif.inc
  *   cc -O2 -w -no-pie -fno-strict-aliasing -Ibuild-rh -Isrc/pvr -Isrc/platform tests/pvr/upl_view.c -o build-rh/upl_view && build-rh/upl_view [seed] [ops]
  * Planted faults it must catch: tex_view without nz, without khi, without the DT test, with a note for a banded view or for a CLUT outside the set;
+ * pal_bind without the CLUT format bit of ub_t.pu or CSA in its test; pal_bind_new that leaves pu of units it writes; upl_release or rs_free that leave pu; rs_wake without its test
+ * of the order; pd_sync_run that takes a set with a gap as one span; pd_live that takes a set asleep for a live one;
  * view_get_new without klo = 0; a page away whose snapshot keeps its number when the asset is written (snap_new out of mk).
  * Exit 0: all as expected. Run it also with -DCALM=1, -DVIEW_MAX=32 and 64 (view table full), -DGS_PVR_RUN_CHECK=1 (the self-check of
  * gs_pvr_runchk.h must agree with the oracle). */
@@ -102,9 +104,8 @@ int dc_gs_pvr_bind_dt_uv(uint32_t,uint32_t,const dc_tex*,float,float); void dc_g
 #include "upl_view_tex.inc"
 static int vram_drain(void){ return 0; }
 static void tgt_invalidate_range(uint32_t a,uint32_t b){} 
-static uint32_t tg0,tg1,tgr_chg;
-#define tgr_lo tg0
-#define tgr_hi tg1
+#define tg0 tgr_lo
+#define tg1 tgr_hi
 static int tgt_overlaps_range(uint32_t a,uint32_t b){ return a<tg1&&tg0<b; }
 static struct { uint32_t left, words; uint8_t flg,nreg,ri,fast; uint32_t key; uint64_t regs; uint8_t rid[16]; } gif;
 #include "upl_view_gif.inc"
@@ -181,23 +182,25 @@ static void packet(int a,int p){ asset*X=&A[a]; if(!(X->built>>p&1)) build(X,a,p
   if(!n) for(int i=h;i<(np==2?h+1:X->ntr);i++){ uint32_t x=xp&&!i; dc_gs_gif_stream((uint64_t*)(q+4),5+x); q+=24+4*x; dc_gs_gif_stream((uint64_t*)(uintptr_t)q[1],X->nl[i]); q+=4; } }
   for(int i=0;i<X->ntr;i++){ uint32_t b=X->pd[p][i]; if(dt_on&&b<dt_at+40&&dt_at<b+X->blocks[i]) dt_on=0; m_cut(b,b+X->blocks[i],0); M[nm].b0=b;M[nm].b1=b+X->blocks[i];M[nm].a=a;M[nm].k=i;M[nm].snap=*X;if(i&&X->other>>p&1)M[nm].snap.kind=K_T8NC;nm++; } }
 static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp,unsigned csa){
-  view_t *V; unsigned cpsm=0; ndraw++; int unit=-3; uint32_t vf0=S.vram_fail, vs0=S.vram_short;
-  V=tex_view(tbp0|(uint64_t)psm<<20|(uint64_t)tw<<26|(uint64_t)th<<30|(uint64_t)cbp<<37|(uint64_t)cpsm<<51|(uint64_t)csa<<56|(uint64_t)!rnd(8)<<34);
+  view_t *V; const unsigned cpsm=rnd(16)?0:2; ndraw++; int unit=-3; uint32_t vf0=S.vram_fail, vs0=S.vram_short;
+  V=tex_view(tbp0|(uint64_t)psm<<20|(uint64_t)tw<<26|(uint64_t)th<<30|(uint64_t)cbp<<37|(uint64_t)cpsm<<51|(uint64_t)csa<<56|(uint64_t)!rnd(8)<<34,1);
   if(V&&V->pal){ unit=pal_bind(cbp,csa,cpsm,V->pal==8?256:16); if(unit<0) V=NULL; else { V->alpha=1; V->fmt=unit; } }
   if(dt_on&&tbp0==dt_at&&psm!=0x13){ if(!V||!V->dt) wrong("movie not drawn",tbp0); return; }
   if(V&&V->dt){ wrong("movie drawn",tbp0); return; }
   /* what lies there: X the texture whose record this draw names, C its CLUT */
   int m=m_at(tbp0), c=m_at(cbp); const asset *X=m>=0&&M[m].b0==tbp0?&M[m].snap:NULL; if(X&&(M[m].k!=(X->ntr==2&&X->kind!=K_BAND?1:0))) X=NULL;
-  const asset*C=c>=0&&M[c].b0==cbp&&M[c].k==0&&M[c].snap.cn&&(M[c].snap.kind<=K_T4B)?&M[c].snap:NULL;
+  const asset*C=!cpsm&&c>=0&&   /* (every CLUT here is CT32: with a 16-bit CPSM there is none) */
+  M[c].b0==cbp&&M[c].k==0&&M[c].snap.cn&&(M[c].snap.kind<=K_T4B)?&M[c].snap:NULL;
   if(X&&(X->psmt!=psm||X->tw!=tw||X->th!=th)) X=NULL;
   if(X) switch(X->kind){ case K_T8B: case K_T4B: if(!C||C->clutid!=X->T.aux) X=NULL; break; case K_PAL8: case K_T4P: if(!C) X=NULL; break; case K_T8NC: X=NULL; break;
      case K_BAND: { int b=m_at(tbp0+X->blocks[0]); if(b<0||M[b].b0!=tbp0+X->blocks[0]||M[b].k!=1||M[b].snap.kind!=K_BAND||M[b].snap.id!=X->id) X=NULL; } }
   if(V&&!X){ wrong("drawn, nothing expected",tbp0); return; }
   if(!V&&X){ nmiss++; if(unit!=-1&&S.vram_fail==vf0&&S.vram_short==vs0&&view_live<VIEW_MAX) wrong("not drawn",tbp0); return; }   /* else: a table or VRAM full of this frame's */
   if(!V){ nneg++; return; }
+  tv_ci=-1;   /* (stale after a baked view found by its note: nothing binds a palette then) */
   if(V->baked&&(V->csa!=csa||V->cseq!=upl[clut_upl(cbp,0)].seq)) wrong("bound to another CLUT upload",tbp0);
   if(memcmp((uint8_t*)V->vram+V->toff,X->data,X->T.size)) wrong("texels",tbp0);
-  if(V->w!=1u<<tw||V->h!=1u<<th||V->amin!=(X->T.flags>>6)||V->nsu||V->nsv) wrong("view size / amin",tbp0);
+  if(V->w!=1u<<tw||V->h!=1u<<th||(V->kb&3)!=(X->T.flags>>6)||V->ns) wrong("view size / amin",tbp0);
   int wp=X->kind==K_PAL8?8:X->kind==K_T4P?4:0; if(V->pal!=wp){ wrong("palette kind",tbp0); return; }
   if(!wp&&(V->fmt!=(X->T.fmt)||V->alpha!=((X->T.flags&3)!=0))) wrong("format / alpha",tbp0);
   if(wp){ uint32_t nc=wp==8?256:16; for(uint32_t i=0;i<nc;i++){ uint32_t b=(C->cn>=256?csa*16:0)+i; if(pal[unit*16+i]!=(b<C->cn?C->cl[b]:0)){ wrong("palette",tbp0); break; } } if(wp==4&&V->amask!=(X->T.aux&0xffff)) wrong("amask",tbp0); }
@@ -211,13 +214,13 @@ static void inv(void){ pd_sync();
   if(lv!=view_live) die("view_live"); if(nus!=nm&&!(warned[0]&16)) die("table size");
   uint32_t vt=0; for(int i=0;i<UPL_MAX;i++) vt+=upl[i].vbytes; for(int j=0;j<npark;j++) vt+=park[j].b32*32; if(vt!=vram_tex) die("vram_tex"); if(vt+vram_zq!=VRAMSZ-vfreeb) {printf("vt %u zq %u used %u nzq %d\n",vt,vram_zq,VRAMSZ-vfreeb,nzq);die("vram leak");}; }
 static void flip(void){ flips+=rnd(4)?1:rnd(3); fc_snap[frame_no&7]=flips; frame_no++; pd_sync(); park_age(); zq_reap(); uint32_t r=retired(); int n=0; for(int i=0;i<nfl;i++) if(fl[i].fr>r) fl[n++]=fl[i]; nfl=n; }
-int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; int nbase=CALM?5:10, ids=80;
+int main(int c,char**v){ tgr_chg=0; tg0=tg1=0; rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; int nbase=CALM?5:10, ids=80;
   lo=mmap((void*)0x08000000,1<<21,3,MAP_SHARED|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0); if(lo!=MAP_FAILED&&mremap(lo,0,1<<21,MREMAP_MAYMOVE|MREMAP_FIXED,(void*)0x88000000ul)==MAP_FAILED) return 9; vram=mmap(0,VRAMSZ+65536,3,MAP_PRIVATE|MAP_ANONYMOUS|MAP_32BIT,-1,0); if(lo==MAP_FAILED||vram==MAP_FAILED) return 9;
   static uint32_t pb_[NA][8][80] __attribute__((aligned(16))); for(int i=0;i<VIEW_MAX;i++) views[i].upl=-1;
   for(int a=0;a<NA;a++){ A[a].leaf=lo+a*16384; for(int i=0;i<8192;i++) A[a].leaf[8192+i]=(uint8_t)(i*7+(i>>8)*31+a*13+0x55); mk(a,1+rnd(ids)); for(int p=0;p<8;p++) A[a].pkt[p]=pb_[a][p]; }
   uint32_t base[32]; for(int i=0;i<32;i++) base[i]=0x1000+i*24;
-  #define SETP(a) for(int p=0;p<8;p++){ asset*X=&A[a]; uint32_t b=base[rnd(nbase)]+(rnd(6)?0:rnd(9)); X->pd[p][0]=b; X->pd[p][1]=X->kind==K_BAND||rnd(2)?b+X->blocks[0]:base[rnd(nbase)]+12; if(X->pd[p][1]<X->pd[p][0]+(int)X->blocks[0]&&X->pd[p][0]<X->pd[p][1]+(int)X->blocks[1]) X->pd[p][1]=b+X->blocks[0]; \
-    if(X->ntr==2&&X->kind!=K_BAND&&rnd(4)){ X->pd[p][1]=b; X->pd[p][0]=b+X->blocks[1]+(rnd(3)?0:rnd(9)); } }   /* the game's layout: the texture below its CLUT */
+  #define SETP(a) for(int p=0;p<8;p++){ asset*X=&A[a]; uint32_t b=base[rnd(nbase)]+(rnd(6)?0:rnd(9)); X->pd[p][0]=b; X->pd[p][1]=X->kind==K_BAND||rnd(4)?b+X->blocks[0]:base[rnd(nbase)]+12; if(X->pd[p][1]<X->pd[p][0]+(int)X->blocks[0]&&X->pd[p][0]<X->pd[p][1]+(int)X->blocks[1]) X->pd[p][1]=b+X->blocks[0]; \
+    if(X->ntr==2&&X->kind!=K_BAND&&!rnd(4)){ X->pd[p][1]=b; X->pd[p][0]=b+X->blocks[1]+(rnd(3)?0:rnd(9)); } }   /* the game's layout: the CLUT first and lowest, its texture right behind it; one in four the other way round */
   for(int a=0;a<NA;a++) SETP(a)
   int win=0; static dc_tex dt={(void*)64,3u<<27,512,256,0,0}; int bound=0;
   for(long o=0;o<ops;o++){ uint32_t w=rnd(100);

@@ -146,6 +146,14 @@ uint32_t __wrap_func_002896A0(CS_ARGS) {
     const uint32_t s5 = a0, s4 = a1, s3 = a2, fp = a3, s6 = t0, s2 = t1;
     float f21 = f12;
     if (f21 < 0.0f) f21 = 0.0f;
+    /* nothing changed since the last update (most scenes): the time, both tables, the parent and the four pairs, all compared as below */
+    if (f21 - CS_F32(s5 + 0xC) == 0.0f && CS_R32(s5 + 0x3C) == s3 && CS_R32(s5 + 0x40) == s6 && !CS_R32(s5 + 0x38) && CS_R32(s5 + 0x14) == s2
+        && (!s2 || (!CS_R32(s2 + 0x84) && !(CS_R32(s2 + 0x7C) & 0x8000)))) {
+        const float x = CS_F32(0x008813C0u), y = CS_F32(0x008813C4u);
+        if (x == CS_F32(s5 + 0x18) && y == CS_F32(s5 + 0x1C) && CS_F32(0x008813E0u) == CS_F32(s5 + 0x20) && CS_F32(0x008813E4u) == CS_F32(s5 + 0x24)
+            && CS_F32(0x00871410u) == CS_F32(s5 + 0x30) && CS_F32(0x00871414u) == CS_F32(s5 + 0x34)
+            && CS_F32(0x008813D0u) * x == CS_F32(s5 + 0x28) && CS_F32(0x008813D4u) * y == CS_F32(s5 + 0x2C)) { CS_F32(s5 + 0xC) = f21; return 0; }
+    }
     const float f20 = f21 - CS_F32(s5 + 0xC);
     uint32_t s1 = 0, v0 = CS_R32(s5 + 0x3C), u;
     if (v0 != s3) s1 = 2;
@@ -238,10 +246,12 @@ uint32_t __wrap_func_00287E30(uint32_t a0, float x, float y) {   /* func_0028F5D
  * 0028DA40 / 0028D8F0 / 0028D7C0 by layout bits 0x300, inheritance bits 2 and 0xC00), turned by +0x34 degrees (0028DB90)
  * and scaled by +0x38 / +0x3C (0028DD60), then every vertex +0x8C through it into +0x90 (0028AA10, unit scale 0028BCD0); 0x20000
  * the hide word +0x20; 0x40000 the colour +0x24 (byte product with the parent's / 255) and the vertex tint 0028A8B0.
- * ~25 calls a cast in the original, the matrix words read and written back at each. Here the three matrices stay in
+ * ~25 calls a cast in the original, the matrix words read and written back at each. Here the matrix stays in
  * registers and are written once: float operations and their order as the translation's (madd = product, then sum),
  * divisions as its dc_ee_divf. As the original, 0028AA10 leaves the source y divided and multiplied by the aspect.
- * The translated function does it when the node is not the stack's top, sits on itself, or lacks a chain matrix. */
+ * Taken for a node without chain matrices that inherits rotation and both scales (0xC02): all 148 casts placed in the traces
+ * of 24 Dec (DR, EGB, tutorial, two nights). Until 27 Dec only nodes WITH chain matrices were taken, so none ever was.
+ * Any other node, one that is not the stack's top or sits on itself: src/game/asm_c/csd_node_0028A380.cpp. */
 #define CSD_S 0x00873168u   /* node below the top of the CSD node stack (vector at 0x873164, dc_gamefast.c gf_csd_push) */
 #define CSD_D 0x0087316Cu   /* top */
 uint32_t __real_func_0028A380(uint32_t, uint32_t, uint32_t, uint32_t);
@@ -280,59 +290,29 @@ static __attribute__((noinline)) void cs_unit(uint32_t an, uint32_t ctx, float *
 typedef struct { float a, b, tx, c, d, ty; } __attribute__((may_alias)) cs_m23;
 #define CS_M(p) ((cs_m23 *)(uintptr_t)(p))
 static __attribute__((noinline)) void cs_place(uint32_t n, uint32_t an, uint32_t ctx, uint32_t s) {
-    const uint32_t fl = CS_R32(an + 0x34);
-    cs_m23 *const nm = CS_M(n), *const na = CS_M(CS_R32(n + 0x18)), *const nb = CS_M(CS_R32(n + 0x1C));
-    const cs_m23 *const sm = CS_M(s), *const sa = CS_M(CS_R32(s + 0x18)), *const sb = CS_M(CS_R32(s + 0x1C));
+    cs_m23 *const nm = CS_M(n);
+    const cs_m23 *const sm = CS_M(s);
     const float asp = (int32_t)CS_R32(ctx) > 0 ? CS_F32(ctx + 0x40) : CS_F32(0x00870058u), unit = CS_F32(0x008813F8u);
     const float x = CS_F32(n + 0x2C) * CS_F32(0x008813C0u), y = CS_F32(n + 0x30) * CS_F32(0x008813C4u) * cs_div(unit, asp);
-    float tx = x, ty = y;
-    switch (fl & 0x300) {
-    case 0x300: tx = sm->tx + (sm->b * y + sm->a * x); ty = sm->ty + (sm->d * y + sm->c * x);
-                nb->tx = sb->tx; nb->ty = sb->ty; na->tx = sa->tx; na->ty = sa->ty; break;
-    case 0x200: ty = (0.0f + sm->ty) + sm->d * y; break;
-    case 0x100: tx = (0.0f + sm->tx) + sm->a * x; break;
+    float tx = x, ty = y, ma = sm->a, mb = sm->b, mc = sm->c, md = sm->d;
+    switch (CS_R32(an + 0x34) & 0x300) {
+    case 0x300: tx = sm->tx + (mb * y + ma * x); ty = sm->ty + (md * y + mc * x); break;
+    case 0x200: ty = (0.0f + sm->ty) + md * y; break;
+    case 0x100: tx = (0.0f + sm->tx) + ma * x; break;
     }
     nm->tx = tx; nm->ty = ty;
-    float ma, mb, mc, md, aa = sa->a, ab = sa->b, ac = sa->c, ad = sa->d, ba = sb->a, bb = sb->b, bc = sb->c, bd = sb->d, kx = 1.0f, ky = 1.0f;
-    const int own = !(fl & 2);   /* no rotation from below */
-    int rescale = 0;
-    if (own) { ma = aa; mb = ab; mc = ac; md = ad; ba = bd = 1.0f; bb = bc = 0.0f; }
-    else { ma = sm->a; mb = sm->b; mc = sm->c; md = sm->d; }
-    switch (fl & 0xC00) {
-    case 0x400:
-        if (own) { mb = mc = ab = ac = 0.0f; md = ad = 1.0f; }
-        else { ma = ba; mb = bb; mc = bc; md = bd; ad = 1.0f; kx = aa; rescale = 1; }
-        break;
-    case 0x800:
-        if (own) { mb = mc = ab = ac = 0.0f; ma = aa = 1.0f; }
-        else { ma = ba; mb = bb; mc = bc; md = bd; aa = 1.0f; ky = ad; rescale = 1; }
-        break;
-    case 0:
-        if (own) { ma = md = 1.0f; mb = mc = 0.0f; } else { ma = ba; mb = bb; mc = bc; md = bd; }
-        aa = ad = 1.0f; ab = ac = 0.0f;
-        break;
-    }
     CS_R32(CSD_S) = n;   /* func_0028D670 */
     const float rot = CS_F32(0x00870060u) * CS_F32(n + 0x34);
-    const float co = func_0067AFC8(rot), si = func_0067B2A0(rot), ns = -1.0f * si;
+    float co = 1.0f, si = rot;   /* cosf, sinf of a zero of either sign: most casts are not turned */
+    if (cs_bits(rot) << 1) { co = func_0067AFC8(rot); si = func_0067B2A0(rot); }
+    const float ns = -1.0f * si;
     float t = mb;
     mb = t * co + ma * si; ma = t * ns + ma * co;
     t = md;
     md = t * co + mc * si; mc = t * ns + mc * co;
-    t = bb;
-    bb = (0.0f + t * co) + ba * si; ba = (0.0f + t * ns) + ba * co;
-    t = bd;
-    bd = (0.0f + t * co) + bc * si; bc = (0.0f + t * ns) + bc * co;
-    nb->a = ba; nb->b = bb; nb->c = bc; nb->d = bd;
     const float sx = CS_F32(n + 0x38), sy = CS_F32(n + 0x3C);
     ma *= sx; mb *= sy; mc *= sx; md *= sy;
-    aa *= sx; ab *= sy; ac *= sx; ad *= sy;
-    if (rescale) {
-        ma *= kx; mb *= ky; mc *= kx; md *= ky;
-        aa *= kx; ab *= ky; ac *= kx; ad *= ky;
-    }
     nm->a = ma; nm->b = mb; nm->c = mc; nm->d = md;
-    na->a = aa; na->b = ab; na->c = ac; na->d = ad;
     /* func_0028AA10: the vertices */
     const float q = cs_div(asp, unit);
     const float ox = CS_F32(0x008813D0u) * CS_F32(0x008813C0u), oy = CS_F32(0x008813D4u) * CS_F32(0x008813C4u);
@@ -352,7 +332,7 @@ uint32_t __wrap_func_0028A380(uint32_t n, uint32_t an, uint32_t par, uint32_t ct
     const uint32_t w = CS_R32(n + 0x7C), fl = CS_R32(an + 0x34);
     if (w & 0x10000) {
         const uint32_t vec = CS_R32(CSD_S - 4), top = CS_R32(CS_R32(vec + 8) + (CS_R32(vec + 4) << 2) - 4), s = CS_R32(CSD_S);
-        if (top != n || CS_R32(CSD_D) != n || s == n || !CS_R32(n + 0x18) || !CS_R32(n + 0x1C)) return __real_func_0028A380(n, an, par, ctx);
+        if (top != n || CS_R32(CSD_D) != n || s == n || CS_R32(n + 0x18) || CS_R32(n + 0x1C) || (fl & 0xC02) != 0xC02) return __real_func_0028A380(n, an, par, ctx);
         cs_place(n, an, ctx, s);
     }
     if (w & 0x20000) {
