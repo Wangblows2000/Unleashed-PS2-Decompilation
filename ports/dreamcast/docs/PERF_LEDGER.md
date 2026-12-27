@@ -1385,3 +1385,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 ## hw-kern2 (2026-12-27): a plain mesh's batches in one call of the vertex loop. ms NOT measured
 - Before: a call a batch (prologue, a first vertex alone in the pipeline, epilogue, about 100 cycles). Now a word a batch in a list, up to the chunk's end; the next batch costs the loop about 6 cycles, collecting it about 30. Estimate -0.2 ms an update in the dr corpora (400 batches), -0.4 to -0.5 in play (about 900).
 - TA lists equal on 48 frames of four corpora (run_eq, 1,608 lines), entries equal to strip_run's on 10,000 random meshes (far_eq). Only plain_go's meshes: strip_run, cut and second-layer batches still have a call each.
+## hw-uvpf (2026-12-27): uv16 fetches ahead. ms NOT measured
+- Start of Adabat night (0x4E, c21c, cache model): scenes near the vertex buffer's end; uv16 reads about 8,000 vertices an update, a cache line each, and waits 0.50-0.54 of its 1.3 ms for them. Now the first round prefetches two vertices ahead, as strip_look does.
+  Estimate: at most -0.5 ms an update there; nothing in scenes that need no 16-bit coordinates (0x4E from 9 s on, 0x06). Output cannot change (a hint only).
+- tz_pass (4.4 ms raw in that trace) is not the present code: that disc is older than 8c2939aa5, which leaves far and near strips unread. To be counted again on the next disc.
