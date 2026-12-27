@@ -121,7 +121,8 @@ class Done:   # subprocess.CompletedProcess subset compile_one reads
 
 class UnitCC:
     """compile(cmd, txt): run a gamelink unit compile (cmd = [CXX] + flags + [src, '-o', obj]) on a free slot."""
-    def __init__(self, out, jobs, cxx, inc_dirs, prelude, stat, remote_jobs=6, server_argv=None):
+    def __init__(self, out, jobs, cxx, inc_dirs, prelude, stat, remote_jobs=6, server_argv=None, run=None):   # run(cmd) -> (exit status, stderr): how a local compile is started
+        self.run = run or (lambda cmd: (lambda r: (r.returncode, r.stderr))(subprocess.run(cmd, capture_output=True, text=True)))
         self.out, self.cxx, self.inc_dirs, self.stat = out, cxx, [os.path.realpath(d) for d in inc_dirs], stat
         self.hdr = sys_includes(prelude) if prelude else None; self.prelude = prelude
         self.hdr_names = sorted(set(INC_RE.findall(self.hdr))) if self.hdr else []
@@ -222,9 +223,9 @@ class UnitCC:
         try:
             h = self._local_pch(self._flags(cmd)) if ok else None
             run = cmd[:-3] + ['-include', h] + cmd[-3:] if h else cmd
-            t = time.time(); r = subprocess.run(run, capture_output=True, text=True)
+            t = time.time(); r = self.run(run)
             self.stat('cc: local' + (' (PCH)' if h else ''), time.time() - t)
-            return Done(r.returncode, r.stderr)
+            return Done(*r)
         finally: self._give('local')
     def _deck(self, rem, cmd, txt):
         if self._local_pch(self._flags(cmd)) is None: return None   # dependency closure not proven system-only

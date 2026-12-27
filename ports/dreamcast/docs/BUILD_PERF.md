@@ -340,6 +340,21 @@ cover the per-unit Python and I/O gaps. Before the work queue, the setting did n
   stubs.c and syms.ld varied with the Python hash seed. It now iterates `sorted(dd)`.
 - Main-thread nm_all cost: fixed by the follow-up patch below.
 
+### Follow-up: per-unit work in worker processes (2026-12-27)
+
+c24 on the Deck: 3,168 s for 24,700 units, 13 units/s at best, 1-2.5 for 15 minutes with idle compilers. compile_one's
+text rewrites ran in this process's threads, one unit at a time (Python's lock), and over the whole family file for
+every instance: 726 MB of text for 6,817 family units (boost_function0_from_fnptr.cpp alone 1.6 MB x 214), about 1 s per MB.
+
+- `in_worker(fn, *a)`: the rewrites and the content key (unit_input), the compiler, nm and objcopy (finish_obj), the
+  symbols and vtable words (obj_info), mwabi.py and bin2asm.py run in the mips2c worker processes. The JOBS threads wait.
+- A family file that mwabi does not touch keeps its rewritten text in the worker (shared_text): 477 of the 726 MB.
+  mwabi's output differs per instance.
+- Laptop, 195 units, 36 of them from the three largest family files, 3 jobs: main process 219 -> 11 ms per unit
+  (compiled), 217 -> 5 ms (object store); wall with every object in the store 269 -> 107 s. Generated sources, objects,
+  keys, symbols and vtable words equal. mwabi.py's own output varies with Python's hash seed (order of inserted
+  members): compare with PYTHONHASHSEED=0.
+
 ### Follow-up: nm memo (assets/tools/gamelink_nm_memo.patch)
 
 **Problem.** After the cache patch, nm_all still ran os.stat and took the nm-cache lock on every call: 171,303 calls

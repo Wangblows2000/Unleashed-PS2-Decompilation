@@ -28,6 +28,7 @@ for f in os.listdir(os.path.join(PORT, 'tools')):
 shutil.copy(GL, os.path.join(TT, 'gamelink.py'))
 for f in os.listdir(os.path.join(PORT, 'src', 'game')):
     if f != 'include': os.symlink(os.path.join(PORT, 'src', 'game', f), os.path.join(TP, 'src', 'game', f))
+os.symlink(os.path.join(PORT, 'src', 'mem'), os.path.join(TP, 'src', 'mem'))
 shutil.copytree(os.path.join(PORT, 'src', 'game', 'include'), os.path.join(TP, 'src', 'game', 'include'))
 shutil.copytree(os.path.join(REPO, 'include'), os.path.join(T, 'include'))
 os.symlink(os.path.join(REPO, 'config'), os.path.join(T, 'config'))
@@ -66,6 +67,7 @@ class Done:
     def __init__(self, v): self.v = v
     def result(self): return self.v
 gl.m2c_job = lambda path, dst: Done(mips2c.pool_job(path, dst))
+gl.in_worker = lambda fn, *a: fn(*a)   # the same functions, here
 
 def reset_run_caches():   # a new gamelink process: per-run caches start empty
     gl._MT.clear(); gl._RW[0] = None; gl._CS.clear()
@@ -203,7 +205,7 @@ if PATCHED:
     T2 = T + '_moved'; shutil.copytree(T, T2, symlinks=True)
     spec2 = importlib.util.spec_from_file_location('gamelink2', os.path.join(T2, 'ports', 'dreamcast', 'tools', 'gamelink.py'))
     gl2 = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(gl2); gl2.OCACHE = os.path.join(T2, 'ocache')
-    gl2.m2c_job = gl.m2c_job; gl2.DECOMP_FLAGS = gl.DECOMP_FLAGS; gl2.FLAGS = [f.replace(T, T2) for f in gl.FLAGS]
+    gl2.m2c_job = gl.m2c_job; gl2.in_worker = gl.in_worker; gl2.DECOMP_FLAGS = gl.DECOMP_FLAGS; gl2.FLAGS = [f.replace(T, T2) for f in gl.FLAGS]
     U2 = {k: (p.replace(T, T2), t) for k, (p, t) in U.items()}
     for p, _ in U2.values(): os.utime(p)   # a checkout / sync: new mtimes, same bytes
     n0 = len(COMPILES); res2 = {k: gl2.compile_one(p, None, None) for k, (p, _) in U2.items() if k != 'bad'}
@@ -229,16 +231,19 @@ if hasattr(gl, 'hot_o2'):
     gl._HOT_O2 = None
 
 # ---- Makefile: which variables re-run gamelink (make -q on a stub tree) ----
-M = os.path.join(T, 'mk'); os.makedirs(M)
+M = os.path.join(T, 'mk', 'ports', 'dreamcast'); os.makedirs(M); os.makedirs(os.path.join(T, 'mk', 'orig'))
+open(os.path.join(T, 'mk', 'orig', 'SLUS_218.46'), 'w').write(''); os.utime(os.path.join(T, 'mk', 'orig', 'SLUS_218.46'), (9e8, 9e8))
 shutil.copy(MK, os.path.join(M, 'Makefile'))
-deps = ['build/mwret.so'] + [f'tools/{x}.py' for x in ('gamelink', 'passthru_scan', 'mips2c', 'argmask', 'bin2asm', 'mwabi')] + \
+deps = ['build/mwret.so', 'build/blkpack.so', 'build/psdata.bin', 'src/mem/blocks.txt'] + [f'tools/{x}.py' for x in ('gamelink', 'passthru_scan', 'mips2c', 'argmask', 'bin2asm', 'mwabi')] + \
        [f'src/game/{x}' for x in ('sdk_map.txt', 'mw_vtables.csv', 'force_bin.txt', 'wide_indirect.txt', 'hot_indirect.txt', 'overlay_roots.txt', 'unit_order.txt')] + \
        ['src/mem/hot.txt', 'src/mem/demote.txt']
 for d in deps:
     os.makedirs(os.path.dirname(os.path.join(M, d)), exist_ok=True); open(os.path.join(M, d), 'w').write('')
     os.utime(os.path.join(M, d), (1e9, 1e9))
-os.makedirs(os.path.join(M, 'tools', 'gccplugin')); open(os.path.join(M, 'tools', 'gccplugin', 'mwret.cc'), 'w').write('')
-os.utime(os.path.join(M, 'tools', 'gccplugin', 'mwret.cc'), (9e8, 9e8)); os.utime(os.path.join(M, 'Makefile'), (1e9, 1e9))
+os.makedirs(os.path.join(M, 'tools', 'gccplugin'))
+for f in ('gccplugin/mwret.cc', 'gccplugin/blkpack.cc', 'make_psdata.py'):
+    open(os.path.join(M, 'tools', f), 'w').write(''); os.utime(os.path.join(M, 'tools', f), (9e8, 9e8))
+os.utime(os.path.join(M, 'Makefile'), (1e9, 1e9))
 def mq(*a):
     env = {k: v for k, v in os.environ.items() if k not in ('DIAG', 'WATCH', 'SQCHECK', 'FPUDETECT', 'ASM_C', 'GAME_ROOTS', 'TRACE', 'ARGSP', 'MAKEFLAGS', 'MAKELEVEL')}
     return subprocess.run(['make', '-q', '-C', M, 'build/game/objs.list'] + list(a), capture_output=True, text=True, env=env).returncode
