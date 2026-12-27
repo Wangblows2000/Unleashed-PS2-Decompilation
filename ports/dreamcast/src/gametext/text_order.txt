@@ -656,8 +656,6 @@ bss:dc_ps2k_intc.o:cpu_deadline_ns @5060
 bss:dc_mips_rt.o:dc_vu0_acc @5080
 +bss:dc_mips_rt.o:dc_mips_argsp
 +bss:dc_mips_rt.o:dc_vu0_q
-+bss:dc_vu1.o:dc_vu1_kgen
-+bss:dc_vu1.o:dc_vu1_tail
 bss:dc_vu1.o:nu @50a0
 bss:dc_gfx_stats @5340
 bss:gs_pvr.o:seg_scn @5380
@@ -691,15 +689,9 @@ bss:pvr_ta.o:ta_farn @5ea0
 +bss:pvr_ta.o:zk_n
 +bss:pvr_ta.o:tz_done
 +bss:gs_pvr.o:rc_peak
-bss:dc_vu1.o:dc_vu1_noted @5ec0
-+bss:dc_vu1.o:dc_vu1_cnew
-+bss:dc_vu1.o:ng
-+bss:dc_vu1.o:dc_vu1_in_run
-+bss:dc_vu1.o:dc_vu1_cur_prog
+bss:dc_vu1.o:dc_vu1_in_run @5ec0
 +bss:dc_vu1.o:dc_vu1_run_fpscr
-+bss:dc_vu1.o:pm_n
 bss:gs_pvr.o:vb @5ee0
-bss:dc_vu1.o:pm @5f20
 bss:ta_chunk @6020
 bss:gs_pvr.o:zc @60e0
 bss:dc_vu1n_fb_last @6140
@@ -917,7 +909,6 @@ bss:dc_vu1.o:dc_sd_bound @6b280
 +bss:dc_dbgio.o:async_on
 +bss:dc_dbgio.o:rep_w
 bss:gs_pvr.o:ictx @6b2c0
-bss:dc_vu1.o:vif @6b2e0
 bss:dc_ps2k_thread.o:st_hand @6b340
 +bss:dc_ps2k_thread.o:st_lzl
 +bss:dc_ps2k_thread.o:front_seq
@@ -982,7 +973,6 @@ data:dc_hud.o:lut.0 @3ec0
 +data:pvr_ta.o:ta_lim
 +data:pvr_ta.o:opb_sh
 +data:dc_vu1.o:dc_vu1_ta_on
-+data:dc_vu1.o:dc_vu1_native_on
 data:pvr_ta.o:list_id @3ee0
 +data:dc_vu1.o:note_pc
 +data:dc_ps2k_sys.o:sif_trid
