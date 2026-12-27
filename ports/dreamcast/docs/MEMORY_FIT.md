@@ -1395,6 +1395,39 @@ after 4 s even with fewer than 8 flips. Tests: tests/mem/pvrmem_host.sh (against
 - "changed pages back from VRAM N" at the end of the "anon: rate" line. Tests: `deltatest.c` play_own (4 cases), `l2file_host.c` (filed again).
 - The "slow:" line names the time of the disc page-ins of the overlays, a line "OVL: pi PAGE ADDRESS disc" each of them (`overlays.py hot` reads it).
 
+### 19.28 "In use" goes by game updates, not only by the wall clock (2026-12-27, hw-coll)
+In play a file page seen in the last second (FWARM_MS) is no victim as long as another page can go, a refused re-read one for 10 s (FCOLD_MS).
+By the wall clock a page used once in every update is "unseen for a second" as soon as an update takes one: it left, came back from the disc
+(188-198 ms) and kept the next update long. `use64()`, the clock of `fseen`, takes at most 5 units (335 ms) for one update in play: 1 s is at
+least two whole updates, 10 s about 30. Below 335 ms an update nothing changes. 6 bytes of state, one call per flip.
+Test: tests/mem/filedrop_host.sh, 34 pages in use in 32 frames, updates of 2 s: 29 file pages dropped and 16 disc reads before, 0 and 0 now.
+That the console enters this loop late in a stage is a hypothesis; no run or console number yet.
+
+### 19.29 Every rule that decides by time, looked through for slow updates (2026-12-27, hw-coll)
+Question for each: does an update of 1-2 s make it take away what every update uses? Changed (`dc_vm_quiet`: the time, and in play 8 flips too, or
+four times the time):
+- raw ANON slots in VRAM (RT_CALM_MS 2 s) and the store's VRAM zframes (DC_ZV_CALM_MS 2 s): given back to textures and taken again in every update;
+- the empty spill arena of the KOS heap (KSP_KEEP_MS 2 s): a spill once an update carved it anew each time (a carve may compress pages);
+- the evictor's wait after two wasted compressions (BG_WAIT_MS 300 ms): in play also until the next update. Host test, 6 updates of 2 s with every
+  page in use: 80 compressions thrown away before, 2 an update now (tests/mem/bgevict_host.sh);
+- a prefetched page counted as stale (PF_TTL64) within the update that asked for it: 4 -> 6 units of `use64()`, one update is 5.
+
+Right as they are: code slots (L2_IDLE_FLIPS, EP_FLIPS, PH_KEEP), texture copies (PARK_TICKS) and textures (`last_used`) count flips; the L2 window needs
+8 flips or 4 s, and a peak of every update is seen in each window; an unused screen capture buffer (3 s) is looked at once a flip against its last use, and
+the time doubles when it is wanted back; PIN_MS / RF_WAIT_MS are DMA safety; ADXF_IDLE_MS (3 s) gives back load buffers; sound, disc and VU1 waits follow the
+hardware's clock. TRK64 is a census. No run or console number for these changes yet.
+
+### 19.30 Which page goes when every page is in use (2026-12-27, hw-coll)
+Replay with the real `zr_reclaim_` and `prot_admit` (tests/mem/victim_host.sh: 160 frames, every page used once an update or more). Two faults of the
+order of victims, not of the protected set (its size and the rule that swaps its members changed nothing in the replay):
+- the evictor, which only wants 3 free frames in reserve, took protected pages after its fourth sweep: `fseen` was not kept for them, so the test
+  "seen in the last second" let them through. It takes none now, and their uses are noted. 2 pages over: 8.7 -> 5.5 stores an update;
+- a file page with its bytes in VRAM was held for a second like one that has to come from the disc, and compressed pages went instead. For a fault it
+  is a victim like any other now. 8 pages over: 26.5 stores -> none, 24 copies from VRAM instead of 5. A copy is about 2 ms (20.12), a store and a
+  restore 12 ms and more in the emulator (console: not measured).
+The return of such a page rests on its VRAM slot: when a code page takes the slot meanwhile, it comes from the disc (190 ms). Watch `max reread` in
+"anon: rate". Host replay only so far, no run.
+
 ### 20.12 Code pages come in by 4 KiB parts (2026-12-25, hw-preplay)
 **Why.** A copy of a 64 KiB code page out of VRAM costs 2.06 ms: 2,048 bursts of 0.61 us (1.25 ms), the checksum, the write-back. Of the bursts only fewer bytes save
 time. The pages that go round the 6 free frames run very little of themselves before they leave again: replay of the block logs (tests/mem/coldreplay.py's
@@ -1415,6 +1448,11 @@ does the same for ANON pages). Pages from the disc, overlay pages and builds wit
 coldsum_host; on the emulator tests/mem vmtest ("part_*") and coldtest.
 **Log.** "cold: rate ... l2 hits N (.. us each, +M parts)": N page-ins, M further parts; "us each" is the time of both by N.
 
+Mixed frames (2026-12-25, hw-repack). In stage play, once the stage list is pinned, four of the six free frames hold 4 KiB parts of any .cold pages
+that L2 holds, 16 places a frame, 4 per cache colour (`mx_miss`, src/mem/dc_vmem.c). Replay of 35 plays (estimate): page-ins 18.2 -> 6.6 a 100 ms step,
+parts copied 76 -> 54 (sums over the plays). Overlay pages, pages from the disc and pinned pages still take whole frames, so two free frames are
+left for them; when both are busy the four go back to the clock (`pick_victim`).
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**
@@ -1430,7 +1468,7 @@ coldsum_host; on the emulator tests/mem vmtest ("part_*") and coldtest.
 |---|---:|---:|---|
 | system area 0x8c000000-0x8c010000 | 64 | 1 | fixed |
 | ELF `.text` | 1,078 | 16.8 | game hot set 423; KOS, libc, platform 653 (largest: printf/scanf family ~55, VU0/VU1 microcode C ~40) |
-| ELF `.rodata` + `.eh_frame` | 291 | 4.5 | `game_funcs` 203 (PS2 -> SH-4 table, binary search in dc_mips_rt), `dc_entry_amb` 13 |
+| ELF `.rodata` + `.eh_frame` | 291 | 4.5 | `game_funcs` 203 (PS2 -> SH-4 table, binary search in dc_mips_rt), `dc_entry_amb` 13; both left the image on 2026-12-27, see "KOS heap low point and image size" |
 | ELF `.data` | 146 | 2.3 | `sndfi_img` 130 (SNDFI.IRX image) |
 | ELF `.bss` | 942 | 14.7 | `ta_pool` 128 (peak 128 at DR), cri_adxf `g_ring` 128 + `g_pf` 64 + `g_hdr` 32, gs_pvr `upl` 66 + `views` 35, aica_sd `wv` 64, dc_vmem `xln` 48 + `xw` 17 + `sbh` 8, `card0` 22, `rmt` 17, dc_vu1 33, psmem scratchpad 16, dc_disc 32, KOS cache-purge buffer 16 |
 | KOS heap used before psmem init | ~139 | 2.2 | KOS init (fs_iso9660 cache 64; i12 removes it), maple, gdrom/zram-rate threads |
@@ -1786,3 +1824,12 @@ coldsum_host; on the emulator tests/mem vmtest ("part_*") and coldtest.
 - Image, release profile: _end 8c292b30 (c18q) -> 8c283530 (69b45587f + hw-pin, hw-gif included): listed functions' empty slots filled, .bss
   alignment padding used (.holebss), KOS romdisk / ramdisk / urandom / vmu file systems and fs_pty out (they alone linked
   newlib's sscanf, strtod, localtime), scratch of skin_run and skin_two shared (docs/SH4_PERF.md "Placement").
+- 2026-12-27 (hw-coll): `game_funcs` (26,115 rows, 209 KB) lies at the end of .cold (section .coldro, coldsplit.py), four pages of its own.
+  Computed calls come with the SH-4 address (fa78ebdf2), so only a raw PS2 address that misses mips_resolve's memo reads it: the
+  resident first key of each page picks the page, an answer reads one. `dc_entry_amb` (26 KB, tools/entry_amb.py) had no reader left: gone.
+  235 KB together; END_LIMIT 8c287000 -> 8c257000, three frames more for the pool. Host test: every address of 0xD0000..0x8CEA00,
+  0 wrong. Computed for late1: _end about 8c24ed00, 33 KB below the new limit.
+- 2026-12-27 (hw-coll), second part, 149 KB: the 1,935 destructor and 154 constructor wrappers of gamelink's stubs.c share one body per
+  kind (dc_mwdt, dc_mwct; 122,876 -> 33,520 bytes); static constructors of cold objects (.text.startup, 15 KB) in .cold; the operand
+  cache purge without KOS's 16 KiB buffer; movie tables with the movie (13 KB), 1,024 wave records (8 KB), 16-bit ring chunks (8 KB).
+  END_LIMIT 8c257000 -> 8c237000, five frames under late1's. Computed for late1: _end about 8c22a700, 50 KB below the limit; no link yet.

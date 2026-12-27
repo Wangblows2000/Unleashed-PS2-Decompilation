@@ -48,6 +48,9 @@ class Layout:
                 g = [k for k in dict.fromkeys(g) if k not in seen]; seen.update(g)
                 if g: size[len(s.obj)] = int(z); more[len(s.obj)] = ns; s.obj.append(g)      # ranked by weak names another object defines too
             of = {k: j for j, g in enumerate(s.obj) for k in g}
+            for j, g in enumerate(s.obj):                                         # helpers without a name of their own in the table, in front of the named function: up to the object's size
+                left = size[j] - sum(s.game[k][1] + 3 & ~3 for k in g); k = min(g) - 1
+                while k >= 0 and k not in of and s.game[k][1] <= left + 3: of[k] = j; g.insert(0, k); left -= s.game[k][1] + 3 & ~3; k -= 1
             for k in range(len(s.game)):                                          # a static whose name other objects use too: part of the object in front of it
                 if k in of: continue
                 of[k] = of.get(k - 1, 0); s.obj[of[k]].append(k)

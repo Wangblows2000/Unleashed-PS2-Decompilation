@@ -1,0 +1,11 @@
+.ptr r4 64
+.free r3
+	fmov.s	@r4+,fr0
+	fmov.s	@r4,fr1
+	add	#28,r4
+	fmov.s	@r4+,fr2
+	fmov.s	@r4,fr3
+	fipr	fv0,fv0
+	fcmp/gt	fr3,fr5
+	addc	r2,r3
+	add	#28,r4

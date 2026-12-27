@@ -1083,6 +1083,54 @@ No measurable cost: the radar was drawn and sent before as well, only hidden by 
 Dragon Road update. PVR fill of the now visible radar (about 11,000 pixels) is not in these figures and not measured. The same ELF run twice gives 0.00 ms in all 148 pairs, so one run a side is enough. A first pair was void: make in a Deck tree that
 goes back to an older commit keeps the newer objects (the source comes back with its old time). Compare the md5 of the two ELFs before the runs.
 
+## hw-skin2 (2026-12-24): skinned meshes (docs/VU1.md "Native strips")
+- c0bfe2f21 `dc_skin_gs`, the GS range test two vertices at a time: bench corpus (363 meshes, 73,126 entries, equal before and after) over 11.66 whole passes in the cache simulator
+  609.7 -> 602.1 cycles an entry, about 6 cycles a skinned vertex; Dragon Road (3,871 vertices an update) about 0.1 ms, an estimate. The commit's own figure (466.9 -> 427.8) is wrong:
+  those runs took two thirds of a pass, not the same meshes. `stripbench.sh` needs SBN >= 12 for figures; SBN=1 only shows that it runs.
+- Every vertex once (sno-nm1-v12, WIP commits 9e9a882b0, 5a8882fd9, cc8b1afa9; not on a disc, no game run): 327 meshes, same method (11.4-11.9 passes), cycles an entry, whole bench:
+  672.0 old, 671.8 before the one depth question a part (cc8b1afa9), 661.4 with it: 1.6 %. The skinned functions 114.0 -> 109.3, `gs_pvr_vu_*` 18.7 -> 12.8. The kernels are far cheaper (dc_skin_p + n 56.0 -> p1 p2 h n1 na nb nl
+  about 23), but copying (dc_skin_e 19.0, of it 9.2 D-misses), nm_skin 16.4, skin_run 11.7, skin_two 9.7, u_range 9.7 and bones 6.7 take most of it back. An earlier "halved" came from runs of part of a pass: wrong.
+  Next: the range inside the kernels instead of u_range, prefetch of the unique vertices in dc_skin_e, set-up per part in nm_skin / bones.
+- Converter: nm1_check.py over all 8,362 model files (2,906 distinct): 0 differing.
+- Against the programs (stripbench SBCMP, 5a8882fd9): PASS, refused batches as with the old code, 56 of 210,162 pixels differ (old code 56). cc8b1afa9: comparison NOT read yet (run cmp4 on the Deck, t3.elf), so unproven.
+- Corpora and bench scripts: build-vu1/keep-sk (not in git).
+- aa9807dd4 (compiled for SH-4 only; no emulator, no console, not timed): parts of 128 vertices (sno-nm1-v13), bones and lights kept over a mesh's parts, `u_range` in whole words, MOVCA.L for the bone
+  matrices and the second layer's copy, `dc_skin_e` fetches the strips' words ahead (14 cycles a vertex, 13 before), `dc_skin_e2` for the environment map. Host cache sketch over 61 packets (line fill 15,
+  write-back 6 cycles assumed), waiting a strip vertex by the part's size: 48: 20.0, 64: 20.4, 96: 21.7, 128: 23.0, 192: 25.4, 256: 27.0; different vertices 0.55, 0.51, 0.47, 0.45, 0.43, 0.42 a strip vertex.
+  128: near the best, few parts. Converter at 128: 63 packets, 28,303 strip vertices, every one as in the original packet.
+- The bench's 672 cycles an entry are mostly rigid meshes and translated programs; the skinned functions are 114 of them. A gain of 5 % of the whole (34) would be 30 % of the skinned part.
+  The format stays if they need 15 % less (coordinator, 2026-12-25). The count for the morning (build-vu1/keep-sk/morning.sh) is over the same meshes in both formats.
+- m60 (trace m60_t18, 150 updates, ms x 1.22): skinning 4.4 ms (dc_skin_p 1.51, dc_skin_n 1.19, skin_all 0.89, dc_skin_c 0.51, bones 0.21), 7 packets and 200 batches an update; poses 1.3 ms
+  (Dragon Road 3.2 and 0.9, CHN 4.4 and 1.4). table-c19's 13.0 ms for m60 is another, heavier run: dc_skin_p 1.8 and dc_skin_c 2.8 times these; the two must not be subtracted.
+- Not made: far enemies' vertices worked out every second picture. The strips still have to be written every picture and the kept vertices moved with the camera; by the kernels' counts that leaves about half
+  of a far mesh's skinning, in every second picture: with 5 of m60's 7 packets far, about 0.5 to 0.8 ms in that trace (perhaps twice that in the heavy run) and less with the new format, not 2 to 4. It wants 24 bytes a vertex kept for each enemy
+  (about 50 KB for five; the low-water mark was 82 KiB) and shows as a lag of one picture. An estimate, nothing tried.
+- Looked at and left: the pose sample 0x39BAD0 (native already, dc_gamefast.c; Dragon Road 0.28 ms, 0.13 of it cache misses), the wavelet functions 0x5465C0..0x547380 (0.02 ms in m60 and CHN).
+- 72883510a: without a depth range known a part is tested against the far plane alone, then only its nearest and farthest vertex are looked for; 4637a6221: a part's batches after the first in one `dc_skin_e` call a
+  chunk (not with vertex colours, not in skin_two). Expected 3 cycles a strip vertex of a first part, 60 to 80 a batch: estimates from the loops. Compiled only, with near_eq.c and stripbench.c. The MOVCA.L uses
+  of aa9807dd4 were read by a second agent: no fault.
+- Thought through and left: normals and colours in one loop. Both matrices and the light vector need all 32 FPU registers, so the three FIPRs of a colour wait for each other: about 35 cycles against 31 for the two loops.
+- `kept_light` (2026-12-25): lit parts under 50 pixels a metre and 64 pixels across get their light colours in every second picture; positions stay this picture's (so no lag of the body, no view matrix, 4 instead
+  of 20 to 24 bytes a vertex kept: 11 KB fixed, 48 parts, 2,048 vertices). The light is about 0.35 to 0.45 ms of m60_t18 with the new format, so 0.15 to 0.2 ms an update there, perhaps 0.5 in the heavy run,
+  0 by day: estimates. Keeping positions too would add at most about as much. The 2 to 4 ms of the plan's item 3 are not there. Test: tests/vu1/kept_light.sh (host). Sonic is not asked for by name: beyond about 11 m he is treated alike.
+- 2026-12-27, merged state (with hw-c21 21c2e5d31) counted on the Deck, 365 meshes, 11.4 whole passes, against hw-c21 itself, cycles an entry: whole bench 432.1 -> 411.3 (-4.8 %); functions with the skinned path's
+  names 135.8 -> 116.7 (-14.1 %, the bar was 15; without `dc_vu1n_sd_skin`, the translated programs' part that neither changes, 127.5 -> 108.6, -14.8 %). `gs_pvr_vu_fuse_done` and `zf` fall by 4.3 besides, for the part's
+  one depth question. A skinned entry: about 26 cycles less, so Dragon Road (3,871 an update) about 0.5 ms, m60_t18 about 0.4: estimates, no game run. Most is left in skin_two 19.0, dc_skin_e 15.2, nm_skin 11.7,
+  dc_skin_p1 9.6, skin_run 8.7, u_depth 5.8 (only where no depth range is known: each mesh of the bench, seldom in the game).
+  Against the programs (t3): PASS, 56 of 210,162 pixels differ (the old code's 56). near_eq: 0 differ, skin part and interrupts included. `kept_light` is not reached there (no picture number): host test only.
+  The fault of 25 December (a fifth of the entries) was aa9807dd4's `bones`: asm whose outputs nobody reads and without `volatile`, so GCC threw the matrix stores away. 46 entries less in the bench than hw-c21: the
+  first batch after a program's first use goes through the translated program, which the stub does not count.
+- 2026-12-27, two-layer slices and misses. Bench of 159 skinned meshes (84,871 entries a pass, cache simulator, about 11.5 passes), cycles an entry, everything: 272.5 before, 266.9 with the second layer
+  written straight from the vertices (skin_two + its loops 45.0 -> 39.9). near_eq: 0 differ; picture comparison PASS (56 of 30,138 pixels, as before); pvrtest_two PASS, also with slices of 304.
+  NOT measured, estimates from the same run's per-instruction counts: slices of 304 instead of 184 (518 -> 355 slices); a slice's other batches in one row (165,000 cycles a pass of copies through
+  `aside` and about as much for two loops over the ends, of 1.69 million in skin_two); MOVCA.L for U and nl (first store to a U entry: 15 cycles a vertex); the depth range right after the positions
+  (u_depth 16 cycles a vertex, 6 of them misses); UNPACK V4-32 with MOVCA.L (40 cycles of misses a line); `skin_run`'s
+  other batches in one row as well (host test only). Together perhaps 5 to 6 ms an update in the boss stage 0x2E (43,650 skinned entries a
+  picture, nearly all two-layer), a few tenths elsewhere.
+- The bench's memmove (10 cycles an entry) is the TA stub's, not the game's; nm_skin and dc_vu1n_sd_skin hardly run in a game (0 to 15 batches of a million).
+- Inline asm without `volatile` whose outputs nobody reads is deleted by GCC, a "memory" clobber does not help: bones() lost its 32 stores that way (fixed d5dd7eb9a). All 164 extended asm of src/ looked
+  through: the only case.
+
 ## Small exact savings (hw-small, from 2026-12-24)
 
 Switch boxes, func_00363200: the boxes near the point are listed once and tested alone until the point has moved by 128 (32 with many boxes); before, all 312 / 735 box tests an update (DR / EGB) went through the sphere test. Estimate from the t18 recordings 0.06 / 0.17 ms, not measured. Exact: tests/asm_c/test_gamefast.sh "po", 30,000 calls of a walking point on two tables against the original, 0 mismatches; six controls for the list fail as they must.
@@ -1291,3 +1339,8 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 - Count in a RAM dump of Dragon Road (older build): about 260 of some 400 register packets an update are one register or an equal pair: TEXFLUSH 78, FOGCOL 61, TEST_1/2 58, PRMODECONT 39, ZBUF_1/2 23, nearly all of a value that is set already.
 - They cost a packet each: built (gp_words / gp_fill + gp_shut, estimated 0.5-1 us), read again and parsed (dc_gs_gif_stream 0.74 ms for 390 packets in the t18 profile, 1.9 us each). Now a tag only. Estimate -0.35 to -0.4 ms.
 - Left: about 150 material packets of 6-8 registers, of which mostly only TEX0 changes.
+
+## hw-wave (2026-12-27): a block of a Havok wavelet animation decoded in one go (0x53FA20). NOT run in the game yet, ms NOT measured
+- Only at night (the werehog's animations). Traces of 24 Dec, three updates each: 0.33 / 0.7 decodes an update of about 130 tracks = 0.62 ms (n3) / 1.26 ms (m60) by the cost model, about 1,960 instructions a track of 8 values (0x5465C0 270, 0x5469F0 395, 0x547380 1,164, 0x53FA20 130).
+- Now counted from the code: about 400 instructions a track with 8-bit codes, 510 with others. No temporary buffers, the output's lines are taken with MOVCA.L. Estimate -0.4 / -0.9 ms an update in those two traces, most of it in the updates that decode (about 1.9 -> 0.5 ms each).
+- Values bit-equal to the original's but for the sign of a zero (th-hkachunk, random blocks). Not converted: vector / matrix / quaternion leaves 0x516E00-0x519000: 0.2-0.39 ms together, mostly minimal code already, at most 0.1 ms to gain.

@@ -1,0 +1,19 @@
+.ptr r5 20
+.ptr r6 12
+.last r6
+	mov.w	@r5+,r1
+	mov.w	@r5+,r2
+	mov.w	@r5+,r3
+	add	#14,r5
+	lds	r1,fpul
+	float	fpul,fr0
+	lds	r2,fpul
+	float	fpul,fr1
+	lds	r3,fpul
+	float	fpul,fr2
+	fldi0	fr3
+	ftrv	xmtrx,fv0
+	fmov.s	fr2,@-r6
+	fmov.s	fr1,@-r6
+	fmov.s	fr0,@-r6
+	add	#24,r6

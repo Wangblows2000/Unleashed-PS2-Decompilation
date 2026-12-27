@@ -12,6 +12,7 @@
  * empty draw sends only set what the next draw sets again (dc_meshcull.c, "whole object").  Kept as before: flags & 0x1101, a repeat pass.
  * Host test tests/asm_c/test_chipdraw.sh. */
 #include <stdint.h>
+#include "dc_nnsphere.h"
 
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define B(a) (*(volatile uint8_t *)(uintptr_t)(a))
@@ -40,10 +41,16 @@ void *mips_resolve(uint32_t);
 
 /* does a draw of obj with these types and flags submit anything? */
 static inline int cd_any(uint32_t obj, uint32_t mask, uint32_t flags) {
+    const uint32_t a = mask & 7u, b = mask & 0x300u;
+    uint32_t f;
+    if (dc_ns_find(obj, &f)) {   /* without the model file */
+        if (f & NS_EMPTY) return 0;
+        if ((flags & 0x1101u) || mask == 0x80000000u || W(CD_REPEAT)) return 1;
+        return (f & ((b & 0x100u ? a : 0) | (b & 0x200u ? a << 3 : 0))) != 0;
+    }
     uint32_t n = W(obj + 0x38), sub = W(obj + 0x3C);
     if (!n) return 0;
     if ((flags & 0x1101u) || mask == 0x80000000u || W(CD_REPEAT)) return 1;
-    const uint32_t a = mask & 7u, b = mask & 0x300u;
     do {
         const uint32_t ty = W(sub);
         if ((ty & a) && (ty & b)) return 1;
@@ -67,7 +74,8 @@ uint32_t __wrap_func_000D9580(uint32_t mtx, uint32_t model, uint32_t mask, uint3
 uint32_t __wrap_func_00113A20(uint32_t c, uint32_t mask, uint32_t flags) {
     const uint32_t kind = W(c + 0x24) & 3u, m = c + 0x120, model = W(c + (kind & 2u ? 0x70 : 0x68));
     if (!kind) return __wrap_func_000D9580(m, model, mask, flags);
-    if (!cd_any(kind == 2 ? W(model + 4) : W(c + 0x110), mask, flags)) return 0;
+    /* the object at c + 0x110 (kind & 1) is a copy for animated materials, made at c's start: the same sub-object list, but not a bound file */
+    if (!cd_any(W(model + 4), mask, flags)) return 0;
     if (kind == 1) return func_000D9650(m, model, c + 0x110, mask, flags, 0, 0, 0, F8);
     if (kind == 2) return func_000D9740(m, model, model, mask, flags, 1, 0, 0, F8);
     return func_000D9B00(m, model, c + 0x110, mask, flags, 0, 0, 0, F8);
@@ -88,8 +96,11 @@ static uint32_t cd_draw(uint32_t c, uint32_t opaque) {
     if (opaque && W(c + 0x4C) != 8) {   /* func_001139B0: outside the view: off until the next update */
         const uint32_t cam = W(0x00872CACu);
         const uint32_t m = ((cd_fn)mips_resolve(W(W(cam) + 0x24)))(cam, R1);
-        const float r = *(volatile float *)(uintptr_t)(W(W(c + 0x68) + 4) + 0xC);
-        if (func_005160C0(c + 0x160, m, r) == 0x10) { B(c + 0x28) = 0; return 0; }
+        const uint32_t obj = W(W(c + 0x68) + 4);
+        uint32_t f;
+        const float *sph = dc_ns_find(obj, &f);
+        if (!sph) sph = (const float *)(uintptr_t)obj;
+        if (func_005160C0(c + 0x160, m, sph[3]) == 0x10) { B(c + 0x28) = 0; return 0; }
     }
     /* func_001142C0 */
     const uint32_t p = W(CD_OWNER), q = W(p), o = q ? W(q) : 0;

@@ -87,11 +87,11 @@ uint32_t dc_dma_phys(const void *p, size_t *contig) {
 }
 
 /* ================================================================ cache */
-/* game build: the shared out-of-line purge in dc_ps2k_sys.c (one 16 KiB KOS line buffer for the whole port). Weak, so
+/* game build: the out-of-line purge in dc_ps2k_sys.c. Weak, so
  * the standalone tests (tests/dma) link without it and write back / purge the range line by line instead (same result). */
 extern void dc_dcache_purge_all(void) __attribute__((weak));
-/* Large ranges: the whole-cache PURGE (movca.l + ocbi over a P1 buffer: every dirty line is written back on its
- * replacement), never KOS dcache_wback_all(). That one rewrites each OC address-array entry with A=1 (0xF4000008):
+/* Large ranges: the whole-cache PURGE (0 into every entry of the address array, not
+ * associative: every dirty line is written back), never KOS dcache_wback_all(). That one rewrites each OC address-array entry with A=1 (0xF4000008):
  * an associative write, whose tag operand the SH-4 translates through the UTLB when MMUCR.AT=1 (SH7750 hardware
  * manual, 4.6 "Memory-Mapped Cache", OC address array associative write). The tag is a physical address (0x0Cxxxxxx);
  * as a P0 virtual address it is unmapped here (dc_psmem/dc_vmem map the PS2 space), nothing matches and NO line is

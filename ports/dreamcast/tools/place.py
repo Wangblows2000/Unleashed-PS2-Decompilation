@@ -8,6 +8,9 @@
                                   exit 1 with the items that do not.  HOLE: the padding left in front of .hotdata may be 2 KiB; more: the
                                   number of .bss bytes that fits is written there, exit 3 (coldsplit.py and the link again; HOLE = - then).
                                   LIMIT: highest _end, so that no merge takes the KOS heap's last KiB unseen
+  place.py names ORDER OBJ...     before the game units are compiled: exit 1 where the link would stop 40 minutes later: a listed .bss / .data object that is
+                                  no section of its own any more (moved into a structure, an alias), a .data one that is gone or outgrew its slot.
+                                  Names in no object at all are only told (another build option may have them)
 """
 import os, re, subprocess, sys
 RE = os.environ.get('SH_ELF_READELF', 'sh-elf-readelf')
@@ -62,7 +65,37 @@ def check(elf, placed, hole_f=None, limit=None):
     if limit and end > int(limit, 16): sys.exit('place: _end is %x, the limit is %s (Makefile END_LIMIT): %d bytes too much .text / .data / .bss. Free some, or raise the limit knowingly' % (end, limit, end - int(limit, 16)))
 
 
+def names(order, files):
+    KIND = {'b': ('.bss.',), 'd': ('.data.rel.ro.local.', '.data.rel.ro.', '.data.', '.rodata.')}
+    base = lambda n: re.sub(r'\.\d+$', '', n)
+    size = {}; sym = {}; cur = ''
+    for i in range(0, len(files), 400):
+        for l in subprocess.run([RE, '-sSW'] + files[i:i + 400], capture_output=True, text=True, check=True).stdout.splitlines():
+            if l.startswith('File: '): cur = os.path.basename(l[6:].strip()); continue
+            p = l.replace('[ ', '[').split()
+            if len(p) > 7 and p[0][0] == '[' and re.match(r'\.(data|rodata|bss)\.', p[1]): size[cur, p[1]] = int(p[5], 16)
+            elif len(p) == 8 and p[0].endswith(':') and p[6].isdigit(): sym.setdefault((cur, base(p[7].lstrip('_'))), p[7])
+    objs = {o for o, _ in size}; bad = []; gone = []; slots = []
+    for l in open(order):
+        n, _, off = l.split('#')[0].strip().lstrip('+').partition(' @'); k = {'bss': 'b', 'dat': 'd'}.get(n[:3])
+        if not k or ':' not in n: continue
+        o, _, v = n.partition(':')[2].rpartition('.o:'); o = o and o + '.o'
+        if o and o not in objs: continue                                               # a library's or a generated object's: not compiled yet
+        hit = [z for (f, s), z in size.items() if (not o or f == o) and any(s.startswith(q) and base(s[len(q):]) == base(v) for q in KIND[k])]
+        if off and k == 'd': slots.append((int(off, 16), n, hit[0] if len(hit) == 1 else 0))
+        if hit: continue
+        alias = [f for f, s in sym if s == base(v.lstrip('_')) and (not o or f == o)]
+        if alias: bad.append('%s is no section of its own in %s any more (part of a structure?): list the structure' % (n, alias[0]))
+        elif o and k == 'd': bad.append('%s is gone from the object: drop its line' % n)
+        elif o: gone.append(n)
+    for a, b in zip(slots, slots[1:] + [(0x4000, 'the end', 0)]):
+        if a[0] + a[2] > b[0]: bad.append('%s has %d bytes, its slot %d' % (a[1], a[2], b[0] - a[0]))
+    print('list_check: %s: %d fault(s)%s' % (order, len(bad), '; in no object: ' + ', '.join(gone) if gone else ''))
+    if bad: sys.exit('  ' + '\n  '.join(bad))
+
+
 if __name__ == '__main__':
     if len(sys.argv) > 3 and sys.argv[1] == 'secs': secs(sys.argv[2], sys.argv[3:])
+    elif len(sys.argv) > 3 and sys.argv[1] == 'names': names(sys.argv[2], sys.argv[3:])
     elif 4 <= len(sys.argv) <= 6 and sys.argv[1] == 'check': check(*sys.argv[2:])
     else: sys.exit(__doc__)

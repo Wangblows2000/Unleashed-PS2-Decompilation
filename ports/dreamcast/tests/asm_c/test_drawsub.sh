@@ -2,7 +2,8 @@
 # Host check of the draw-submission native exact replacements (src/platform/dc_drawsub.c) against the original binary:
 # each original and its call closure = tools/bin2asm.py + tools/mips2c.py of SLUS_218.46 (needs ../../orig and the
 # rabbitizer venv, as gamelink), run side by side with the native code (tests/asm_c/test_drawsub.cpp). The node walk's
-# non-inlined callees are recording stubs that also perturb memory, node flags and the VU0 file.
+# non-inlined callees are recording stubs that also perturb memory and node flags. The VU0 register file is not compared: nobody's result depends on it (dc_mat4.c;
+# 0x5364D0 with two values of the register it reads first, here).
 # Negative controls must FAIL.  usage (from ports/dreamcast): sh tests/asm_c/test_drawsub.sh   (KEEP=1 keeps the dir)
 set -e
 cd "$(dirname "$0")/../.."
@@ -17,8 +18,8 @@ stub = {'0051DE70', '0051E0E0', '00518AB0', '0051A470', '00516C70', '005165D0'} 
 # VU0 macro code from the matched decomp sources: bin2asm (rabbitizer) prints VU0 ops without their dest masks
 dsrc = {'00518750': 't60_func_00518750', '00518650': 't45_func_00518650', '005186D0': 't60_func_005186D0', '00518450': 't43_func_00518450',
         '00518310': 't87_func_00518310', '005188A0': 's171_func_005188A0', '00518850': 's171_func_00518850', '00518590': 't65_func_00518590',
-        '005182E0': 's171_func_005182E0', '005184C0': 'Matrix4_Multiply_005184C0'}
-todo.append('005184C0')
+        '005182E0': 's171_func_005182E0', '005184C0': 'Matrix4_Multiply_005184C0', '005364D0': 't75_func_005364D0'}
+todo += ['005184C0', '005364D0']   # 0x5364D0: the one reader of a register it has not written
 while todo:
     a = todo.pop()
     if a in seen or a in stub: continue
@@ -54,7 +55,6 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
 neg "translate w term" 's/D\[3\] = 1.0f;/D[3] = 0.0f;/'
 neg "scale row 2" 's/D\[10\] = D\[10\] \* z;/D[10] = D[10] * y;/'
 neg "quaternion zero sign (0 + w)" 's/t = pw \* z - nx \* y; r\[1\]/t = w * z - nx * y; r[1]/'
-neg "vf10 of the rotation" 's/dc_vu0_vf\[10\]\[l\] = r0;//'
 neg "quaternion unaligned bytes" 's/\*(volatile uint8_t \*)(uintptr_t)(q + k);/*(volatile uint8_t *)(uintptr_t)((q \& ~3u) + k);/'
 neg "stack push bound" 's/if (DS_W32(s + 4) < DS_W32(s)) {/if (DS_W32(s + 4) <= DS_W32(s)) {/'
 neg "stack push signed bound" 's/if (DS_W32(s + 4) < DS_W32(s)) {/if ((int32_t)DS_W32(s + 4) < (int32_t)DS_W32(s)) {/'
@@ -64,17 +64,14 @@ neg "node rotation sign" 's/ny = o - y,/ny = y - o,/'
 neg "node w column scale" 's/if (l < 3) { r0 \*= k\[12\];/r0 *= k[12]; if (l < 3) {/'
 neg "node product order" 's/float r0 = (a \* k\[0\] + b \* k\[4\]) + c \* k\[8\]/float r0 = a * k[0] + (b * k[4] + c * k[8])/'
 neg "node translate row" 's/+ c \* k\[11\]) + e;/+ c * k[11]);/'
-neg "vf10 at the end of the walk" 's/const int keep = up == -1 || /const int keep = /'
-neg "vf10 before a delegated node" 's/ \& 0xC000u);/ \& 0x8000u);/'
-neg "following node after a subtree" 's/ds_tree((uint32_t)child, then);/ds_tree((uint32_t)child, -2 + 0 * then);/'
-neg "walk flags not re-read" 's/if (DS_W32(nd) \& 0x80000u)/if (f2 \& 0x80000u)/'
+neg "subtree of a node" 's/if (child != -1) ds_tree((uint32_t)child);/;/'
+neg "walk flags not re-read" '0,/if (DS_W32(nd) \& 0x80000u)/s//if (f2 \& 0x80000u)/'
 neg "walk palette copy flag" 's/if (DS_W32(nd) \& 8) ds_copy/if (fl \& 8) ds_copy/'
 neg "walk root-only scale" 's/if (!n \&\& DS_W32(NN_CBARG))/if (DS_W32(NN_CBARG))/'
 neg "walk 0x8000 ends the walk" 's/func_0051E0E0(n); ds_pop(DS_W32(NN_STACK)); return; }/func_0051E0E0(n); ds_pop(DS_W32(NN_STACK)); }/'
 neg "walk billboard excludes normalise" 's/        else if (f2 \& 0x1C0000u) {/        if (f2 \& 0x1C0000u) {/'
 neg "turn about y: rows" 's/ds_turn(DS_P(d) + 8, DS_P(d), ang);/ds_turn(DS_P(d), DS_P(d) + 8, ang);/'
 neg "inverse: zero determinant" 's/if (!(q.u \& 0x7F800000u)) {/if (!q.u) {/'
-neg "inverse: row 0 stays in vf10" 's/dc_vu0_vf\[10\]\[k\] = a;/;/'
 neg "inverse of a rotation: position" 's/D\[13\] = oy - /D[13] = oy + /'
 neg "turn direction" 's/b\[1\] = b1 \* c - a1 \* s;/b[1] = b1 * c + a1 * s;/'
 neg "order of the angles 0x400" 's/if (o == 0x400) {/if (o == 0x500) {/'

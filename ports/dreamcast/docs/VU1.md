@@ -2076,11 +2076,17 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   (`short_uv`), so the game's own program table picks c7a466da / 6acba9e3; no runtime code.  Error <= 1/8192 uv, 0.0616 texel at most (512 x 256 textures of stg174_o_S01);
   a strip beyond +-8 moves by whole textures if the texture repeats.  Four sets of stg174_o_S01 (1,253 vertices, a strip over 16 textures long) stay with the kernels.
   Tests: `nm1_check.py`, `uv16_test.py` (the programs' output before and after).
-- Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
-  vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
-  bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.
-  A set with a bone that scales unevenly (no light table): unit normals of the whole batch first, one load of the bone's matrix a run of vertices, then the light
-  matrix over all of them (same bits as before, `near_eq.sh` "normals").
+- Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31; hw-skin2 2026-12-24): a vertex that several strips have (position, normal, bones, weight; the uv is not asked) is in
+  the packet once: 39 % of the strips' vertices on five models (Sonic, Sonic the Werehog, Chip, Dark Gaia, a boy), 40-44 % with the parts below. `dc_nnmesh.h` DC_NM1_SKIN: parts of
+  up to 128 vertices (256 kept 6 % fewer, but their entries, lights and records then push each other out of the cache), those of one bone together, then those of two; the strips are 6 bytes a vertex {24 x number, s16 uv / 2048}. The converter (`afs_plugin.py parts`) puts a mesh's
+  strips in the order that reuses most (in the file's order a part of 256 has 60 %); a mesh whose material blends keeps its order. Those five models' packets: 859 -> 484 KB.
+  `skin_run` / `skin_two`: `u_pos`, `u_nrm`, `dc_skin_cu` work the part out into U (24 bytes a vertex), one matrix load a run (two for two bones), `dc_skin_e` copies the strips' entries from it.
+  U, U2 and the lights `nl` are allocated with MOVCA.L (written whole each time). With nothing left to ask (`u_look` 0) all batches after the first go out in one row, cut only where a chunk ends;
+  `ends` marks the ends of the strips behind it and sums `less` (`two_rest.sh`, host).
+  Range tests are in `dc_skin_p1` / `_p2` (one FIPR a vertex); a part with a vertex that may lie outside gets the test batch by batch. 1 / w is FSRRA(w) ^ 2 as in `dc_strip_f`.
+  The loops' orders: `tests/vu1/looporder.py`. Tests: `near_eq.sh` "skin" (each loop against 5b081e326's), `nm1_check.py`, `skinc_test.py`,
+  `stripbench.sh` with SBCMP: a corpus through `vmc_nm1.py --keep` against the same through `--rigid` (the file's packets). SBCMP with two converted ones compares the strips with themselves.
+  A set with a bone that scales unevenly (no light table): unit normals of the whole part first, then the light matrix over all of them.
 - Rigid, lit (hw-lit 2026-12-23): db955cfa / fa46111f no clip, 41493c4e / 5914e443 near clip, 7b747471 / 61ab6261 environment map, 3948d9ad / 45920168 the same without clip (render state 0x10;
   each pair: float / ITOF12 normals, flags 5 / 9). DC_NM1_LIT records of 24 bytes {s16 uv / 4096 (DC_NM1_UV11: / 2048), x y z, s16 normal, 0}; every
   packet of the disc with flags 5 or 9 (762 distinct, 154,916 vertices) takes the form: the float normals are unit vectors (/ 32767), |uv| < 16.
@@ -2099,9 +2105,9 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   (XGKICK) and those `gs_pvr_vu_begin` refuses (no room, orthographic, depth-fit samples that cannot be merged as a batch: `r_zhaz`), and all before the first fit.
   Textured with GS UV registers stays refused.
 - Skinned with vertex colours (hw-vc 2026-12-24; 1a472631 flags 0x12 two bones, eb12b6d1 flags 0x32 one bone; the 15 mesh sets of the three Dark Gaia bodies, the
-  eve heads and the tentacle).  Neither program has a light: colour and uv go through, only the position is blended.  Same 28-byte records with DC_NM1_TA set:
-  in the normal's place the colour as in DC_NM1_TA records and the smallest GS alpha of the batch (the alpha test's question, asked again when a batch goes under the last one).
-  `skin_run` does `dc_skin_p` and a colour store, no `dc_skin_n` / `dc_skin_c`, no light set-up.  Tests: `nm1_check.py`, `skinc_test.py` (host: programs before / after, random bones, four controls),
+  eve heads and the tentacle).  Neither program has a light: colour and uv go through, only the position is blended.  Same parts with DC_NM1_TA set:
+  in the normal's place the colour as in DC_NM1_TA records, and a table of the batches' smallest GS alpha (the alpha test's question, asked again when a batch goes under the last one).
+  `skin_run` does `u_pos` and a colour store, no light set-up.  Tests: `nm1_check.py`, `skinc_test.py` (host: programs before / after, random bones, four controls),
   `stripbench.sh` on `mesh_corpus.py --flags 0x12,0x32 --bones-seed 7` (control: `stripbreak.sh vcol`).
 - Skinned at the near plane (hw-nearskin 2026-12-24): the skinned programs' init stores 0 in mem[221].x, which turns the clip library's clipping off: a batch with a vertex behind the
   near plane or beyond the window keeps its triangles that are wholly inside, every other one is dropped, none is cut (meshrun: no clipped polygon in any skinned corpus; a version
@@ -2121,9 +2127,9 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 - Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
   (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_two` (hw-zam 2026-12-24) goes over the batches once and writes both layers' entries, the
-  second one's from the first one's while they are in the cache (`dc_skin_2`, then its own uv and colours); position and lights are made once.  In the lists all batches of the first layer come before
+  second one's from the same vertices with its own colours (in U's command words' place) and uv (one FTRV); position and lights are made once.  In the lists all batches of the first layer come before
   those of the second, as two runs: `gs_pvr_vu_two` keeps the first one's place before the second one's header, or in its own list; a run that ends early is closed up
-  (at most 184 vertices of a layer at a time: room for both, 8 chunks, is asked first; tests/pvr/pvrtest_two.c: the same entries as one state after the other).  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
+  (at most 304 vertices of a layer at a time: room for both, 8 chunks, is asked first; tests/pvr/pvrtest_two.c: the same entries as one state after the other).  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
   only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
   test or a first layer that does not write the depth (the second may not: Dark Gaia's; `gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  All that is asked before the first layer is drawn (hw-sil; a second layer refused
   later had its first one drawn twice; "first layers without a second" on the strips: line must stay 0; `stripbreak.sh q` / `late`).  A batch of which only the first
@@ -2614,7 +2620,7 @@ texture is another, so a record would hold what `cur` has. Check: `tests/pvr/run
 ## Constants sent once (dc_gspacket.c `gp_vu`, 2026-12-27)
 
 A constant packet whose words are the ones sent last to the same VU1 address in the same chain is not built, so nothing of it is walked or compared either. In the c19 traces `put_const` found nothing
-changed in 74 % of its calls at Dragon Road, 56 % at Eggmanland: about 110 packets and 80 materials an update. Materials go by reference (0x536980) and are still sent.
+changed in 74 % of its calls at Dragon Road, 56 % at Eggmanland: about 110 packets and 80 materials an update. Materials go by reference (0x536980): below.
 
 - **Known tags.** `dc_gp_at` follows the channel's tag pointer over every tag that leaves the constants alone. Any other tag leaves it behind and the next constant finds all slots unknown. The kick clears it.
 - **Which addresses.** 0x1F0, 0x1F4, 0x1F8 (2), 0x1FA (2), 0x1FC, 0x3F8, 0x3FC, 0xDA (3), 0x2DA (2). Not 0x3F0-0x3F7: programs keep a stack at 1013-1015.
@@ -2623,3 +2629,9 @@ changed in 74 % of its calls at Dragon Road, 56 % at Eggmanland: about 110 packe
 - **STCYCL.** The packets left out also set STCYCL 4/4; a native mesh leaves 4/4, a mesh in VIF codes makes all slots unknown.
 - **Check.** Builds with statistics send such a packet marked `GP_SAME`; `dc_vu1_packet` compares it and prints "VU1-GUARD constant left out" if VU1 had other words. That line must never appear.
   `tests/asm_c/test_gspacket.sh`: random chains, originals against natives, walked with a model of VU1 memory.
+- **Materials by reference** (0x536980 from 0x5363C0 / 0x5363D0, to 0x1F0 / 0x1F4). The game sends a material it changes as a copy (0x536390 / 0x5363A0) and one that stays by reference, read when the
+  chain runs. The comparison is made at the draw, so it is right only while nobody writes to a material between its draw and the kick. That is not proven by reading. Builds with statistics send all of them,
+  marked, and look at the kick (`dc_vu1_ref_check`): "VU1-GUARD material left out" = VU1 had other words, the picture would be wrong; "VU1 material ... written to between draw and kick" = the assumption is
+  broken although nothing went wrong there: find the writer before a build without statistics.
+- **What must have run** in a build with statistics, without a VU1-GUARD line and with counts above 0 in "VU1 constants left out" and "VU1 materials by reference": the chains A-F of
+  `tests/stage/sweep_chains.txt` (all day, night, boss and entrance stages), Dragon Road, the tutorial with its results, title and menus, pause. The ten places' trace disc (NOSTATS) cannot show it.
