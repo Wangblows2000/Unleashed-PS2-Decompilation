@@ -4,7 +4,7 @@ Written for disc cc29e8dd (2026-12-21); the perf line and the hang report are in
 
 ## Perf line (top left, always on)
 
-    U33.4/61 29.9/s F4.1 P120 D15 A3 C40 R11 X0 H250
+    U33.4/61 29.9/s F4.1/8 P120 D15 A3 C40 R11 X0 H250
 
 Values cover the last second (longer, up to 5 s, if no game update landed in it).
 
@@ -12,7 +12,7 @@ Values cover the last second (longer, up to 5 s, if no game update landed in it)
 |---|---|
 | U a/w | ms per game update: average / worst (`-`: no update, e.g. a movie) |
 | /s | game updates per second |
-| F | new pictures shown per second. With Frame Skip Auto (default) it is far below the updates per second; the drawn frame's own time is near U's worst value |
+| F | new pictures shown per second, then after `/` the frame skip at that moment: one picture in so many updates (`/1`: every update is drawn; discs before 27 Dec 2026 do not show it). With Frame Skip Auto (default) it is far below the updates per second; the drawn frame's own time is near U's worst value |
 | P | ms per second waiting on the PVR (render wait, TA / texture DMA) |
 | D | ms per second the GD-ROM drive was busy |
 | A | ms per second on AICA / G2 (sound RAM copies and DMA waits) |
