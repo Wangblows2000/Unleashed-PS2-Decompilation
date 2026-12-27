@@ -48,7 +48,10 @@ static void anew(const uint32_t at0) {                           /* the list wit
     k->d = ta_wp[0]; k->dend = pool + 8 * CH; k->less = &ta_less[0]; k->zf = 1; k->kx = k->ky = 1.0f / 16; k->ofx = k->ofy = 0; k->ua = k->va = 1; k->alut = al; k->c8 = c8; k->fogmask = 0xFF000000u; k->vs = 24;
     dc_vu1_ta_sopen = 0; S.nq = 0; S.grid = NULL; S.tgen = ~0u; S.at = NULL;
 }
-void gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) { dc_vu1_ta_sopen = 1; dc_vu1n_fb_gen++; k->zf = step; s->av = 1; consts(k); }
+static uint32_t t16;                                              /* the header says 16-bit u v */
+void gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) { dc_vu1_ta_sopen = 1; dc_vu1n_fb_gen++; k->zf = step; s->av = 1; consts(k); s->u16 = t16; }
+/* o has the words of p (float u v), n entries from at, u v as 16-bit floats */
+static uint32_t eq16(const uint32_t *o, const uint32_t *p, uint32_t at, uint32_t n) { for (uint32_t i = 8 * at; i < 8 * (at + n); i++) if (o[i] != ((i & 7) == 4 ? ((p[i] + 0x8000u) & 0xFFFF0000u) | (p[i + 1] + 0x8000u) >> 16 : p[i])) return 0; return 1; }
 static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; } H; static dc_nnmesh_pk_t *const pk = H.pk; static uint32_t rec[40 * 5 * DC_NM1_VMAX + 32] __attribute__((aligned(32)));
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
@@ -114,21 +117,31 @@ int main(int argc, char **argv) {
                 S.r->fam = DC_STRIP_CLIP; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
             }
             {   /* a lit mesh, half of them with an environment map: batch by batch, a call each, then in one call (batches that need no look go together): the same entries */
-                static uint32_t rl[40 * 6 * DC_NM1_VMAX + 32]; const uint32_t FL = DC_STRIP_CLIP | DC_STRIP_LIT | (rnd() & 1 ? DC_STRIP_ENV : 0), nv6 = (uint32_t)(p - rec) / 5; uint32_t e5 = 0, l5 = 0, c5 = 0;
+                static uint32_t rl[40 * 6 * DC_NM1_VMAX + 32]; const uint32_t FL = DC_STRIP_CLIP | DC_STRIP_LIT | (rnd() & 1 ? DC_STRIP_ENV : 0), nv6 = (uint32_t)(p - rec) / 5; uint32_t e5 = 0, l5 = 0, c5 = 0, c6 = 0, e6 = 0;
                 for (uint32_t i = 0; i < nv6; i++) { memcpy(rl + 6 * i, rec + 5 * i, 16); rl[6 * i + 4] = rnd(); rl[6 * i + 5] = rnd(); }
                 for (int i = 0; i < 16; i++) { SL.N[i] = i % 4 < 3 && i < 12 ? rf(-1, 1) / 32768 : 0; SL.C[i] = rf(0, 60) * 0x1p23f; } for (int i = 0; i < 4; i++) { SL.V[i] = rf(-1, 1) / 32768; S.E[0][i] = SL.N[4 * i]; S.E[1][i] = SL.V[i]; }
                 SL.a = 255; const dc_nm1_all_t A = H.all;
-                for (int i = 0; i < 2; i++) {
-                    kl = l0; kh = h0; anew(at0); v.tpc = 34; pp = rl; S.r->fam = FL; S.r->wok = 0; LK.base = NULL; if (!i) { H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0; } else H.all = A;
+                for (int i = 0; i < 3; i++) {
+                    t16 = i == 2; kl = l0; kh = h0; anew(at0); v.tpc = 34; pp = rl; S.r->fam = FL; S.r->wok = 0; LK.base = NULL; if (!i) { H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0; } else H.all = A;
                     uint32_t cc = 0;
                     if (i) cc = strip_run(&v, FL, &H.h, pk, nt, &pp, top, 0); else while (cc < nt && strip_run(&v, FL, &H.h, pk + cc, 1, &pp, top, cc)) cc++;
                     const uint32_t ee = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3);
-                    if (!i) { c5 = cc; e5 = ee; l5 = ta_less[0]; memcpy(pool3, pool, 32 * ee); lits += ee - at0; }
+                    if (i == 2) { if (cc != c6 || ee != e6 || !eq16(pool, pool3, at0, ee - at0)) if (lbad++ < 6) printf("FAR_EQ case %d: lit %lu, 16-bit u v: %lu entries, else %lu\n", c, (unsigned long)FL, (unsigned long)(ee - at0), (unsigned long)(e6 - at0)); }
+                    else if (!i) { c5 = cc; e5 = ee; l5 = ta_less[0]; memcpy(pool3, pool, 32 * ee); lits += ee - at0; }
                     else { uint32_t w = 8 * at0; while (w < 8 * ee && pool[w] == pool3[w]) w++; if (ee != at0 || e5 == at0 || cc != nt) if (cc != c5 || ee != e5 || w < 8 * ee || ta_less[0] != l5) if (lbad++ < 6)
-                        printf("FAR_EQ case %d: lit %lu, %lu batches, %lu entries, else %lu, %lu; first other word %lu, less %lu %lu\n", c, (unsigned long)FL, (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)c5, (unsigned long)(e5 - at0), (unsigned long)(w - 8 * at0), (unsigned long)ta_less[0], (unsigned long)l5); }
+                        printf("FAR_EQ case %d: lit %lu, %lu batches, %lu entries, else %lu, %lu; first other word %lu, less %lu %lu\n", c, (unsigned long)FL, (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)c5, (unsigned long)(e5 - at0), (unsigned long)(w - 8 * at0), (unsigned long)ta_less[0], (unsigned long)l5);
+                        c6 = cc; e6 = ee; memcpy(pool3, pool, 32 * ee); }
                     memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
                 }
-                S.r->fam = DC_STRIP_CLIP; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
+                t16 = 1; S.r->fam = DC_STRIP_CLIP;
+                for (int i = 0; i < 2; i++) {                     /* a plain mesh with them, by strip_run and by plain_go: pool2's words */
+                    kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec; S.r->wok = 0;
+                    if (!i) { H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0; } else H.all = A;
+                    const uint32_t cc = i ? plain_go(&H.h, gs_pvr_vu_run(0x1C, &S, 0), &pp, 0) : strip_run(&v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0), ee = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3);
+                    if (cc > c2 || (cc == c2 && ee != e2) || !eq16(pool, pool2, at0, ee - at0)) if (lbad++ < 6) printf("FAR_EQ case %d: %s, 16-bit u v: %lu batches, %lu entries, else %lu, %lu\n", c, i ? "plain_go" : "strip_run", (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)c2, (unsigned long)(e2 - at0));
+                    memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
+                }
+                t16 = 0; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
             }
             S.r->wok = 0; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0); inside += (kin & W_IN) != 0; deep += (kin & (W_DEEP | W_IN)) == W_DEEP; got = plain_go(&H.h, fr, &pp, kin); plain += got;
             const uint32_t e3 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); uint32_t w = 8 * at0; while (w < 8 * e3 && pool[w] == pool2[w]) w++;

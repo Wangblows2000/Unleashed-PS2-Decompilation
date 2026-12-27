@@ -726,6 +726,11 @@ by their formula's bound. The writers then tell the exact size (`ta_less`), and 
 a sixteenth more, one sixteenth more again for each cut that did not prevent (`strm_bk`): entries are read by `ta_pack` only if that does not fit. In the battle of 0x2E (c20,
 cache model) reading them was 17.3 of 89 ms an update (`uv16` 8.3, `ta_pack` 7.0, `ta_shift` 2.1), the other stages of the c21b runs read almost none. Estimate: -11 to -14 ms there; not run yet.
 
+Rigid meshes (dc_strip.c, 2026-12-27) do the same: `gs_pvr_vu_run_open` asks the rule of the mesh's largest |u| and |v| (its whole-mesh entry, sno-nm1-v17) and says so in the header it writes (`UV_SER`, as
+`TAB_SER` for the table's fog: the state itself stays with floats, no packet joins such a batch); `post` packs the entries behind the vertex loop, while they are in the cache. Not environment maps, not
+turned second layers, not meshes that take the old way. In the c21b traces about 2,000 to 2,500 vertices an update of late 0x18 and about 4,000 at the start of 0x4E passed the rule, skinned ones among them: at most 16 KiB of a
+scene. Estimate: up to -1 ms at the start of 0x4E (`uv16`), more only where a scene now just fits; nothing where `gs_pvr_uv_next` is 0. Not run yet.
+
 ### TA rules of the chip's bug list (hw-ta, 2026-12-23)
 Dev.Box System Architecture, section 9, table 9-4. Flycast has none of these faults, so the rules are checked on the entries themselves.
 

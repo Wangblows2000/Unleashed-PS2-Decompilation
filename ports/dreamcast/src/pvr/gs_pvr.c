@@ -2754,7 +2754,7 @@ static __attribute__((noinline)) void fk_alut(void);
 static inline __attribute__((always_inline)) void state_again(const kst_t *const e) {   /* the state is that of the last header in its list */
     const __typeof__(lh[0]) *const L = &lh[cur.list];
     const uint32_t *const h = (const uint32_t *)&cur.hdr;
-    if (L->e == e && !((L->serial ^ lserial[cur.list]) << 1) /* (TAB_SER: whoever opens asks) */ && !(strm_done | rs_n) && !((L->h[2] ^ h[2]) | (L->h[3] ^ h[3]) | (L->h[0] ^ h[0]) | (L->h[1] ^ h[1]))) { cur.serial = L->serial; DC_STAT(S.again++); }
+    if (L->e == e && !((L->serial ^ lserial[cur.list]) << 2) /* (TAB_SER, UV_SER: whoever opens asks) */ && !(strm_done | rs_n) && !((L->h[2] ^ h[2]) | (L->h[3] ^ h[3]) | (L->h[0] ^ h[0]) | (L->h[1] ^ h[1]))) { cur.serial = L->serial; DC_STAT(S.again++); }
 }
 /* The state of an uploaded texture V (kb: its view_t.kb) on a screen target, no alpha lock: from kt, or made.
  * CT16 texels / CLUTs: level of the converted alpha (bit 15 -> 255, else 0; TEXA is not applied by this
@@ -3798,6 +3798,7 @@ static __attribute__((noinline)) uint32_t fog_other(scn_t *const s, const float 
     const float a = fa - s->fl[0], b = (fa + 2147483648.0f) - fb * ((s->fl[0] + 2147483648.0f) / s->fl[1]), m = 8388608.0f;   /* at 1 / w = 0, and where the scene's line is 0 */
     return (a <= m) & (a >= -m) & (b <= m) & (b >= -m);
 }
+#define UV_SER 0x40000000u                           /* lserial: with 16-bit texture coordinates */
 #define TAB_SER 0x80000000u                          /* lserial: the state's header with the table's fog in place of the vertices' */
 static const dc_tp_t *tp_go PVR_HOT = NULL;          /* the kept mesh whose strips are being made (gs_pvr_tp_flush) */
 __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
@@ -3816,6 +3817,16 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
         if (tab) { c0 &= ~4u; ser |= TAB_SER; }
         DC_STAT(S.fog_t += tab); DC_STAT(S.fog_v += tab ^ 1);
     }
+    const float *f = q ? &q->ua : &fk.ua;
+    const float *u4 = r->uv;
+    const float ua = *f++, ub = *f++, va = *f++, vb_ = *f;
+    float u = *u4++ * ua, v = *u4++ * ua + ub, x = *u4++ * va, y = *u4++ * va + vb_;
+    uint32_t uv = 0;                                 /* 16-bit texture coordinates (dc_strip.c post): uv16's rule (ta_pack), from the mesh's bounds */
+    if (__builtin_expect(gs_pvr_uv_next != 0, 0) && s->um < 1.0e30f && (c0 & 8) && !((h[3] >> 27 & 7) < 5 && h[3] >> 26 & 1) && !((*(const u32a *)&r->xu | *(const u32a *)&r->xv) << 1)) {
+        uv = (uint32_t)(s->um * __builtin_fabsf(u) + __builtin_fabsf(v) <= u2f((130u - (h[2] >> 3 & 7)) << 23)) & (uint32_t)(s->vm * __builtin_fabsf(x) + __builtin_fabsf(y) <= u2f((130u - (h[2] & 7)) << 23));
+        if (uv) { c0 |= 1; ser |= UV_SER; DC_STAT(S.uv16++); }
+    }
+    s->u16 = uv;
     if (lserial[l] != ser || r->cull != PVR_CULLING_SMALL) {
         if (__builtin_expect(strm_done | rs_n, 0)) strm_order();      /* (twice for one state, the table's fog and the vertices', is as once) */
         lserial[l] = r->cull != PVR_CULLING_SMALL ? 0 : ser;
@@ -3832,8 +3843,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     if (d == ta_we[l]) d = ta_grow(l);
     k->d = d; k->dend = ta_we[l]; k->less = &ta_less[l];
     k->vs = 16 + (c0 >> 3 & 1 ? (c0 & 1 ? 4 : 8) : 0) + (c0 & 4);     /* as vu_consts */
-    const float *f = &fk.ua;
-    if (q) { f = &q->ua; k->fogmask = q->fogmask; k->rgbor = q->rgbor; k->alut = q->alut; k->mode = q->mode; }   /* (the rest of k: gs_pvr_tp_flush; k's own ua .. vb are not a kept mesh's: nobody asks) */
+    if (q) { k->fogmask = q->fogmask; k->rgbor = q->rgbor; k->alut = q->alut; k->mode = q->mode; }   /* (the rest of k: gs_pvr_tp_flush; k's own ua .. vb are not a kept mesh's: nobody asks) */
     else fk_copy(k);
     if (tab) k->fogmask = 0;
     const uint32_t flat = !cur.textured, fog = k->fogmask, tl = k->rgbor;
@@ -3847,9 +3857,6 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
         do { const float w = w4[12]; *m++ = w4[0] * kx + ox * w; *m++ = w4[4] * ky + oy * w; *m++ = w4[8]; *m++ = w; w4++; } while (--j);
         s->mr = r; fk.geo &= ~1u;
     }
-    const float *u4 = r->uv;
-    const float ua = *f++, ub = *f++, va = *f++, vb_ = *f;
-    float u = *u4++ * ua, v = *u4++ * ua + ub, x = *u4++ * va, y = *u4++ * va + vb_;
     dc_strip_k_t *const c = &s->k;
     c->ua = u; c->ub = v; c->va = x; c->vb = y;
     c->fb = *u4++; c->fa = *u4;
@@ -3864,9 +3871,9 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
         k->zf = s->zf = rs_z; s->zi = zi; s->ln = r->lo * zi; c->fb *= zi; s->mr = NULL;
     }
     if (__builtin_expect(r->orth | (*(const u32a *)&r->xu | *(const u32a *)&r->xv), 0)) run_rare(k, s);
-    vb.on = 1 + tab; vb.drawn = 1; vb.fan = vb.nv = vb.npos = 0;
+    vb.on = 1 + (tab | uv); vb.drawn = 1; vb.fan = vb.nv = vb.npos = 0;
     vb.t0 = 0x8000u; vb.t1 = 0x300E4000u; vb.t2 = 0x412u; vb.t3 = 0;    /* dc_strip.c rt */
-    VU_FGEN(tab ? 4u : rs_z != 1.0f ? 0u : 7u);                     /* (vb.on 2: the fog is the table's, no packet joins: its line may be another; the next run asks again, dc_strip_run) */
+    VU_FGEN(tab | uv ? 4u : rs_z != 1.0f ? 0u : 7u);                     /* (vb.on 2: the fog is the table's or u v are 16 bits, no packet joins: its line may be another; the next run asks again, dc_strip_run) */
     s->tgen = ++dc_vu1n_fb_gen;
     dc_vu1_ta_sopen = 1;
 }
