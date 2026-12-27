@@ -103,6 +103,7 @@ Delete this file when the batch is through.
 | 5dfb789d5 | stats builds print the game heap's free list every 20 s (hw-late2; read by a666) | 0 (stats builds only) | NOT in c21b |
 | 8c2939aa5 | tz_pass: strips of far runs and strips at depth 1 and nearer are not read any more, one bound a list (hw-sys3 d368c3189 + 139d7af6b; read by a666) | 0.05-0.1 DR for the first (estimate, raw); second not estimated | NOT in c21b; host tests only; skin loops' bound by reading only: red if a stats run prints 'PVR-GUARD far entry is none'; a fault = 2D picture parts in front of or behind the wrong thing; link, game, console |
 | d7a288694 | text_order.txt: dc_vu1_ta_sopen and dc_dma_chain_serial in the cache line of gs_pvr_vu_fgen (hw-sys3; list only, read by ac11) | 0.05 raw (cache model of 24 Dec) | NOT in c21b; at the link: both must follow gs_pvr_vu_fgen directly in the map (slot @6260, 32 bytes), else take it out |
+| 5180967c5 | pager: out of play the evictor makes room for the lent head slots (hw-coll; read by a28a) | late-stage / after a pause, not measured | NOT in c21b; watch: short faults after a pause (up to about 14 pages stored in idle time), 'l2 held pins' reaches 0 sooner after a play end |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
