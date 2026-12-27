@@ -80,6 +80,7 @@ __attribute__((weak)) dc_tp_stats_t dc_tp_stats;
 #define TP_NO(i) ((void)0)
 #endif
 void dc_strip_go(const dc_tp_t *q);               /* dc_strip.c: one record's strips, its state in cur and fk */
+void dc_strip_regs(void);                         /* dc_strip.c: dc_vu1n_fb_last is the last kept mesh's that was drawn */
 #define DC_TP_SYNC() do { if (__builtin_expect(dc_tp_n != 0, 0)) gs_pvr_tp_flush(); } while (0)
 struct dc_vu1_ta;
 int gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need);

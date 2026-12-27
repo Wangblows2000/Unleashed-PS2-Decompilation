@@ -1015,6 +1015,18 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
     return 2 - near;
 }
 enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };                       /* strip_run's */
+enum { KEPT = 1 << 28 };                                          /* fr of a kept mesh: its room is kept free (gs_pvr_tp_new) */
+/* the GS vertex registers at the end of plain_go's batch, from its last vertex: the entry, its colour before the state's */
+static struct { const uint32_t *e, *c; } LR;
+void dc_strip_regs(void) {
+    const uint32_t *const e = LR.e;
+    if (!e) return;
+    uint32_t *const f = dc_vu1n_fb_last;
+    const uint32_t cl = *LR.c;
+    LR.e = NULL;
+    f[0] = e[4]; f[1] = e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = cl >> 25;
+    f[8] = f[9] = f[10] = f[11] = 0;
+}
 /* h's batches on the rows in S, fr entries in unused chunks at least; in: whole(h); *pp: its first record, then that of the first batch not done.  Returns the batches done */
 NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t **const pp, const uint32_t in) {
     plain_t L = { .fr = fr };
@@ -1052,15 +1064,13 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
     if (L.nd) k->d = d;
     if (L.ne) {                                                   /* (as strip_run) */
         const uint32_t *const e = d - 8;
-        uint32_t *const f = dc_vu1n_fb_last;
         const uint32_t nv = L.nv - L.ncut;
         k->last = d - 8; k->pre = 3; k->nput += L.ne; k->ntri += L.nv - 2 * L.nd;
         far_to(d, L.ne, L.am);
         if (L.lu) *k->less += 40 * nv - (k->vs * (nv + 2 * L.lb) + 12 * L.lu);
-        const uint32_t cl = lc ? *lc : e[6];
-        f[0] = e[4]; f[1] = e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = cl >> 25;
-        f[8] = f[9] = f[10] = f[11] = 0;
-        dc_vu1n_fb_g = f; dc_vu1n_fb_n = 1;
+        LR.e = e; LR.c = lc ? lc : e + 6;
+        if (fr != KEPT || S.r->cull != PVR_CULLING_SMALL) dc_strip_regs();      /* (kept: once behind the last one; with a culling of its own the batch ends below) */
+        dc_vu1n_fb_g = dc_vu1n_fb_last; dc_vu1n_fb_n = 1;
 #ifndef DC_NOSTATS
         if (dc_vu1n_bfp.prog != dc_vu1_cur_prog) dc_vu1n_bf_flush();
         dc_vu1n_bfp.np += L.nd; dc_vu1n_bfp.tri += L.nv - 2 * L.nd;
@@ -1157,7 +1167,7 @@ void dc_strip_go(const dc_tp_t *const q) {
     const dc_nm1_t *const h = q->h;
     if (S.r != q->K) { S.r = (dc_rows_t *)q->K; S.tgen = ~0u; S.grid = NULL; }
     const uint32_t *p = (const uint32_t *)(dc_nm1_batches(h) + h->nb);
-    const uint32_t c = plain_go(h, 1 << 28, &p, S.r->wok == S.wgen ? q->in : whole(h));                  /* (its room is kept free: gs_pvr_tp_new) */
+    const uint32_t c = plain_go(h, KEPT, &p, S.r->wok == S.wgen ? q->in : whole(h));
 #ifndef DC_NOSTATS
     static uint32_t bad;
     if (c != h->nb && ++bad <= 8) printf("VU1-GUARD kept mesh: %lu of %u batches drawn #%lu\n", (unsigned long)c, h->nb, (unsigned long)bad);

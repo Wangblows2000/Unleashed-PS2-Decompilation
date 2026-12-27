@@ -3722,18 +3722,20 @@ static __attribute__((noinline)) void run_rare(const dc_vu1_ta_t *const k, dc_st
     s->yu = s->r->xu * k->ua; s->yv = s->r->xv * k->va;
     if (s->r->orth) { s->zs = k->zsub; s->zm = k->zmul; s->za = k->zadd; s->oq = (k->mode != 0) & (k->flat ^ 1); s->od = (s->oq ^ 1) | (uint32_t)(k->zadd == 0.0f); }
 }
+static const dc_tp_t *tp_go PVR_HOT = NULL;          /* the kept mesh whose strips are being made (gs_pvr_tp_flush) */
 __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
     const int l = cur.list;
     const dc_rows_t *const r = s->r;
     uint32_t *d = ta_wp[l];
+    const dc_tp_t *const q = tp_go;                  /* a kept mesh's: read where it lies */
+    const uint32_t *h = q ? q->hdr : (const uint32_t *)&cur.hdr, c0 = h[0];
     const uint32_t cu = r->cull << PVR_TA_PM1_CULLING_SHIFT;       /* (culling: a batch and a header of its own) */
     if (lserial[l] != cur.serial || r->cull != PVR_CULLING_SMALL) {
         scn_t *const sn = &scn[seg_scn[cur_seg]];
         lserial[l] = r->cull != PVR_CULLING_SMALL ? 0 : cur.serial;
         if (cur.clip_en ? (sn->cm[l] ^ 2) | (cur.cr ^ sn->cr[l]) : sn->cm[l] ^ 1) { clip_to(sn, l, cur.clip, cur.clip_en); d = ta_wp[l]; }
         if (d == ta_we[l]) d = ta_grow(l);
-        const uint32_t *h = (const uint32_t *)&cur.hdr;
-        ta_movca(d, h[0]);
+        ta_movca(d, c0);
         for (int i = 7; i; i--) { const uint32_t x = *++h; *++d = x; }
         d[-6] = (d[-6] & ~(uint32_t)PVR_TA_PM1_CULLING_MASK) | cu;
         d++; ta_wp[l] = d; ta_cnt[l]++; ta_less[l] += TA_ENTRY_VRAM;
@@ -3742,25 +3744,27 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     }
     if (d == ta_we[l]) d = ta_grow(l);
     k->d = d; k->dend = ta_we[l]; k->less = &ta_less[l];
-    { const uint32_t c = cur.hdr.cmd; k->vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4); }   /* as vu_consts */
-    fk_copy(k);
+    k->vs = 16 + (c0 >> 3 & 1 ? (c0 & 1 ? 4 : 8) : 0) + (c0 & 4);     /* as vu_consts */
+    const float *f = &fk.ua;
+    if (q) { f = &q->ua; k->fogmask = q->fogmask; k->rgbor = q->rgbor; k->alut = q->alut; k->mode = q->mode; }   /* (the rest of k: gs_pvr_tp_flush; k's own ua .. vb are not a kept mesh's: nobody asks) */
+    else fk_copy(k);
     const uint32_t flat = !cur.textured, fog = k->fogmask, tl = k->rgbor;
     k->flat = flat; if (zc.ok) k->mode |= flat;
     k->nput = k->fan = k->ntri = k->pre = 0; k->last = NULL;
     if ((s->mr != r) | (fk.geo & 1)) {                           /* (a third to half of the meshes have the rows of the one before) */
-        const float *f = &fk.kx, *q = r->R[0];
-        const float fx = *f++, fy = *f++, kx = 16.0f * fx, ox = -(*f++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*f + 0.5f) * fy;
+        const float *g = &fk.kx, *w4 = r->R[0];
+        const float fx = *g++, fy = *g++, kx = 16.0f * fx, ox = -(*g++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*g + 0.5f) * fy;
         float *m = s->M;
         int j = 4;
-        do { const float w = q[12]; *m++ = q[0] * kx + ox * w; *m++ = q[4] * ky + oy * w; *m++ = q[8]; *m++ = w; q++; } while (--j);
+        do { const float w = w4[12]; *m++ = w4[0] * kx + ox * w; *m++ = w4[4] * ky + oy * w; *m++ = w4[8]; *m++ = w; w4++; } while (--j);
         s->mr = r; fk.geo &= ~1u;
     }
-    const float *f = &fk.ua, *q = r->uv;
+    const float *u4 = r->uv;
     const float ua = *f++, ub = *f++, va = *f++, vb_ = *f;
-    float u = *q++ * ua, v = *q++ * ua + ub, x = *q++ * va, y = *q++ * va + vb_;
+    float u = *u4++ * ua, v = *u4++ * ua + ub, x = *u4++ * va, y = *u4++ * va + vb_;
     dc_strip_k_t *const c = &s->k;
     c->ua = u; c->ub = v; c->va = x; c->vb = y;
-    c->fb = *q++; c->fa = *q;
+    c->fb = *u4++; c->fa = *u4;
     const uint8_t *const at = k->alut;
     c->cm = ~0u; c->co = tl; c->fogmask = fog; s->fn = s->fns[fog != 0]; s->at = NULL;
     if (at != c8lut) { if (at != alut_k) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)alut_kv << 24; } }   /* (fk_alut: alut_p rises from under 128 to over 127, alut_k is alut_kv) */
@@ -3774,21 +3778,19 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     dc_vu1_ta_sopen = 1;
 }
 /* the kept meshes: dc_strip_s.h */
-static dc_tp_t tpq[DC_TP_MAX + 1];                   /* the last: gs_pvr_tp_flush */
+static dc_tp_t tpq[DC_TP_MAX];
 uint32_t dc_tp_n PVR_HOT = 0;
 static uint32_t tp_need;                             /* entries they may take */
-extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
+extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak)); extern __typeof__(dc_strip_regs) dc_strip_regs __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
 static void tp_get(dc_tp_t *const q) {
     const uint32_t *h = (const uint32_t *)&cur.hdr;
     for (int i = 0; i < 8; i++) q->hdr[i] = h[i];
     q->ua = fk.ua; q->ub = fk.ub; q->va = fk.va; q->vb = fk.vb; q->fogmask = fk.fogmask; q->rgbor = fk.rgbor; q->alut = fk.alut; q->mode = fk.mode;
     q->list = (uint32_t)cur.list; q->serial = cur.serial; q->textured = (uint32_t)cur.textured; q->avmin = cur.avmin;
 }
-static void tp_set(const dc_tp_t *const q) {
-    uint32_t *h = (uint32_t *)&cur.hdr;
-    for (int i = 0; i < 8; i++) h[i] = q->hdr[i];
-    fk.ua = q->ua; fk.ub = q->ub; fk.va = q->va; fk.vb = q->vb; fk.fogmask = q->fogmask; fk.rgbor = q->rgbor; fk.alut = q->alut; fk.mode = q->mode;
-    cur.list = (int)q->list; cur.serial = q->serial; cur.textured = (int)q->textured; cur.avmin = q->avmin;
+/* what the strips' calls ask of cur and fk; the header, uv, fog, colour and alpha table are gs_pvr_vu_run_open's alone and stay in the record (tp_go) */
+static inline void tp_set(const uint32_t list, const uint32_t serial, const uint32_t textured, const uint32_t avmin, const uint32_t mode) {
+    cur.list = (int)list; cur.serial = serial; cur.textured = (int)textured; cur.avmin = avmin; fk.mode = mode;
 }
 /* Kept: only a state whose own list needs nothing of the scene that an earlier kept mesh would still change.  ord_bits asks whether the scene has translucent or punch-through
  * entries, so the first mesh of such a list, and one that reads the screen, are drawn at once.  Room: the unused chunks, less what the kept ones may take and what a run asks for
@@ -3829,8 +3831,7 @@ static __attribute__((noinline)) void vu_regs(void) {
 }
 __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     const dc_tp_t *q = tpq, *const e = q + dc_tp_n;
-    dc_tp_t *const live = &tpq[DC_TP_MAX];
-    const uint32_t reads = cur.reads;                /* (a build under way may have set it: the kept ones read nothing) */
+    const uint32_t list = (uint32_t)cur.list, serial = cur.serial, textured = (uint32_t)cur.textured, avmin = cur.avmin, mode = fk.mode, reads = cur.reads;                /* (a build under way may have set it: the kept ones read nothing) */
 #ifndef DC_NOSTATS
     {
         dc_tp_stats_t *const t = &dc_tp_stats;
@@ -3841,26 +3842,31 @@ __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     }
 #endif
     dc_tp_n = 0; gs_pvr_vu_fgen = 0;
-    tp_get(live); cur.reads = 0;
+    cur.reads = 0;
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    fk_copy(k);                                      /* what all of them have */
     uint32_t *lp = NULL, regs = 0, l = 0;            /* lp: the last mesh's open strip; regs: the vertex registers are still to be written.  Nothing reads either between two meshes */
     prim_reset();                                    /* the first one's tag's PRIM */
     do {
         if (lp) { lp[0] = PVR_CMD_VERTEX_EOL; lp = NULL; }       /* the next one's */
-        tp_set(q);
+        tp_go = q;
+        tp_set(q->list, q->serial, q->textured, q->avmin, q->mode);
         dc_strip_go(q);
         if (++q != e) { __builtin_prefetch(q->h); __builtin_prefetch(q->K); __builtin_prefetch((const char *)q->K + 32); }     /* (while this one's end is written) */
         if (!dc_vu1_ta_sopen) continue;
         if (vu_plain(k)) { l = (uint32_t)cur.list; vu_take(k, l); lp = k->last; regs = 1; }
         else {
+            dc_strip_regs();
             if (regs) { vu_regs(); regs = 0; }
             dc_vu1_ta_close();
+            fk_copy(k);                              /* (the close may have moved the depth fit) */
             if (q != e) prim_reset();
         }
     } while (q != e);
-    if (regs) vu_regs();
+    tp_go = NULL;
+    if (regs) { dc_strip_regs(); vu_regs(); }
     if (lp) { vn = 3; vq_list = (int)l; strip_open = 1; strip_last = lp; vq_end = ta_cnt[l]; }
-    tp_set(live); cur.reads = reads;
+    tp_set(list, serial, textured, avmin, mode); cur.reads = reads;
 }
 /* The batch such a run left open ends (dc_vu1_ta.h gs_pvr_vu_end), no new depth sample in it; else dc_vu1_ta_close */
 __attribute__((noinline)) static void vu_close(void) {
@@ -3886,7 +3892,7 @@ void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other
     strip_end();
     *w = m; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
 }
-void gs_pvr_vu_cull_end(void) { if (dc_vu1_ta_sopen) vu_close(); if (!lserial[cur.list]) strip_end(); gs_pvr_vu_cull(PVR_CULLING_SMALL); }   /* (run_open: a strip under the culling's header is not gone on with) */
+void gs_pvr_vu_cull_end(void) { if (dc_vu1_ta_sopen) vu_close(); if (!lserial[cur.list]) strip_end(); if (!tp_go) gs_pvr_vu_cull(PVR_CULLING_SMALL); }   /* (run_open: a strip under the culling's header is not gone on with) */
 /* dc_vu1_ta.h: two states at once */
 int gs_pvr_vu_mark(dc_vu1_mark_t *const m, const uint32_t a) {
     const int l = cur.list;
