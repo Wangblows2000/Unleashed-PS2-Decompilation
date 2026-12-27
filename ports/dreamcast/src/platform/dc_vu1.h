@@ -57,6 +57,8 @@ int  dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
 enum { DC_PKT_NO, DC_PKT_CONST, DC_PKT_INIT, DC_PKT_MASK, DC_PKT_QUAD };   /* QUAD: dc_quad.h, 22 quadwords */
 /* the same two without a packet (dc_gspacket.h GP_CALL_CODE): 0: BASE 0, OFFSET 0x200, MSCAL 0; 1: STMASK 0 */
 void dc_vu1_call(uint32_t what);
+/* and constants whose UNPACK is in the tag (GP_CONST_CODE); 0: not taken (STMOD) */
+uint32_t dc_vu1_const(uint32_t code, const uint32_t *w, uint32_t *cl, uint32_t *wl);
 uint32_t dc_vu1_packet(const uint32_t *w, uint32_t qwc, uint32_t *cl, uint32_t *wl);
 /* The packet that is a program's upload: taken by its address once it is known; 0: another packet, nothing done */
 uint32_t dc_vu1_prog(const uint32_t *w, uint32_t qwc);

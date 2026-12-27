@@ -44,6 +44,10 @@ neg "a mesh without its program start" 's/GP_W(s + 4), 1, GP_CALL_CODE << 24);/G
 neg "a waiting code sent once for start and mesh" 's/if (__builtin_expect(!v || v == 0x11000000u, 1)) {/{/'
 neg "another end packet" 's/ \&\& GP_W(e + 24) == 0x3F//'
 neg "the registers in a packet of the game" 's/if (dc_gp_gs_off) dc_gp_gs_off();//' $T/gf.c
+neg "constants: qwords" 's/uint32_t gp_const(\(.*\)) {/uint32_t gp_const(\1) { code += 1 << 16;/'
+neg "constants: address" 's/| n << 16 | adr | (same/| n << 16 | (adr ^ 4) | (same/'
+neg "constants: a product at the camera's place" 's/4 << 16 | 0x1FC |/4 << 16 | 0x1F8 |/'
+neg "constants that do not fit the tag" 's/(n > 255) | (adr + n > 0x400)/0/'
 neg "a tag behind the first one" 's/} while (left);/} while (0);/' $T/gf.c
 python3 - $T <<'EOF'
 import sys, re
