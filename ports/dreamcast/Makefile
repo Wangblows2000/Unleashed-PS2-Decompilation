@@ -764,6 +764,8 @@ test-host: th-gdread
 # text lines 0034CDA0 / 0034DA10 (src/platform/dc_csddraw.c): the same quads and registers as the originals, one packet a line
 th-textline: ; sh tests/asm_c/test_textline.sh
 test-host: th-textline
+th-cardpage: ; bash tests/vmu/cardpage.sh
+test-host: th-cardpage
 # 2D quads of the GIF parser (src/pvr/gs_pvr.c quad_run) == packed_fast, quad by quad
 th-quadrun: ; sh tests/pvr/quad_run.sh
 test-host: th-quadrun

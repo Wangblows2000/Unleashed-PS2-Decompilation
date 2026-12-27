@@ -13,7 +13,7 @@
 #define DC_NOSTATS 1
 #define DC_STAT(...) ((void)0)
 #define UPL_MAX 32
-#define VIEW_MAX 384
+#define VIEW_MAX 256
 #define RC_MAX 384
 #define RS_N 24u
 #define RS_T 2u

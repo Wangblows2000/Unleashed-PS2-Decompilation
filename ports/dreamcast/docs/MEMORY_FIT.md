@@ -1834,6 +1834,12 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
   kind (dc_mwdt, dc_mwct; 122,876 -> 33,520 bytes); static constructors of cold objects (.text.startup, 15 KB) in .cold; the operand
   cache purge without KOS's 16 KiB buffer; movie tables with the movie (13 KB), 1,024 wave records (8 KB), 16-bit ring chunks (8 KB).
   END_LIMIT 8c257000 -> 8c237000, five frames under late1's. Computed for late1: _end about 8c22a700, 50 KB below the limit; no link yet.
+- 2026-12-27 (hw-frame), about 109 KiB on the game disc: the console ring is its static 8 KiB there, not 64 KiB of heap taken before the pool
+  is sized (dc_dbgio.c; a full ring drops text and says so, it never waits); the memory cards' state is pageable (docs/VMU.md); `views` 384 ->
+  256 (peak of live views in the logs of c20 to c22: 142; ghosts give way when the places run out); one driver of 0.1 KiB in place of KOS's
+  five for Maple devices the game does not use (dc_maple_none.c); no RPC histogram with NOSTATS. Computed for c22's game disc ("free before"
+  12367 KiB, 184 frames): about 12476, 186 frames with 12 KiB over. 186 needs 12464; the next is at 12528. No link yet.
+  Not the IOP's block for the cards: SNDFI fills its first page (62,260 bytes seen), the 7.9 KiB of one log line were an early state.
 
 ## Order of cold code by what runs all the time, and by structure (tools/cold_order.py, 2026-12-27)
 - Class: a function of 12-300 bytes that runs every update stands on a .cold page with nothing else of the kind. The page is
