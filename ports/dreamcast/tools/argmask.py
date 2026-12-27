@@ -230,14 +230,22 @@ def main():
     for k in range(nslot):
         succ[SLOT0 + k] = () if os.environ.get('ARGMASK_NOINDIRECT') else tuple(ix(f) for f in slotf.get(k, ())) + tuple(sorted(slotn.get(k, ())))
     # ---- decode main text and overlay images
-    dec = [('?', [], None)] * total
-    for n in range(N):
-        try: dec[n] = decode(B.BASE + 4 * n)
-        except Exception: dec[n] = ('?', [], None)
+    dec = [('?', [], None)] * total; same = {}   # same: word -> its decode, shared (an instruction without a target
+    for n in range(N):                           # does not depend on its address)
+        x = w(B.BASE + 4 * n); d = same.get(x)
+        if d is None:
+            try: d = decode(B.BASE + 4 * n)
+            except Exception: d = ('?', [], None)
+            if d[2] is None: same[x] = d
+        dec[n] = d
     for j, (lo, te, fe, img, sl, sh) in enumerate(ovl):
         for a in range(lo + 0x40, fe, 4):
-            try: dec[onode(j, a)] = decode(a, B.rz.Instruction(oread[j](a), vram=a, category=B.rz.InstrCategory.R5900))
-            except Exception: pass
+            x = oread[j](a); d = same.get(x)
+            if d is None:
+                try: d = decode(a, B.rz.Instruction(x, vram=a, category=B.rz.InstrCategory.R5900))
+                except Exception: continue
+                if d[2] is None: same[x] = d
+            dec[onode(j, a)] = d
     import bisect
     def lo_of(n): return 0 if n < N else OB[bisect.bisect_right(OB, n) - 1]
     def tgt_ok(t): return t is not None and B.BASE <= t < TEXT_END and not t & 3
@@ -674,7 +682,7 @@ def main():
     lsucc, lpreds, luse, ldfn, ltot, nred = succ, preds, use, dfn, total, 0
     if fixed:
         prox = {}
-        luse = list(use); ldfn = list(dfn); lsucc = list(succ)
+        luse = list(use); ldfn = list(dfn); lsucc = list(succ); moved = {}
         for a, (ni, nf) in sorted(fixed.items()):
             prox[ix(a)] = len(luse); luse.append(bits(ARGI[:ni] + ARGF[:nf])); ldfn.append(0); lsucc.append(())
         for p in range(total):
@@ -684,10 +692,11 @@ def main():
             else: call = False
             if not call: continue
             lsucc[p] = tuple(prox[x] if x in prox and x != p + 1 else x for x in succ[p])   # p + 1: a jal's return point
-            nred += sum(1 for x in succ[p] if x in prox and x != p + 1)
-        ltot = len(luse); lpreds = [[] for _ in range(ltot)]
-        for n in range(ltot):
-            for x in lsucc[n]: lpreds[x].append(n)
+            for x in succ[p]:
+                if x in prox and x != p + 1: nred += 1; moved.setdefault(x, set()).add(p)
+        ltot = len(luse); lpreds = preds + [[] for _ in range(ltot - total)]
+        for x, ps in moved.items():
+            lpreds[x] = [p for p in preds[x] if p not in ps]; lpreds[prox[x]].extend(ps)
     # ---- worklist least fixed point
     live = [0] * ltot; live[FULLNODE] = luse[FULLNODE]; rmn = {d for d, _ in retmask}
     work = list(range(ltot)); inw = bytearray(b'\1') * ltot
