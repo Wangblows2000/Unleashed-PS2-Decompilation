@@ -7,6 +7,8 @@
  *   motion and writes the boxes of its own bodies. An island with constraints may touch a keyframed body of another island:
  *   it ends the run. With island listeners (world +0x15C) a run is one island.
  * 0x5DDC30 (bodies, n, world): new boxes of n bodies into the broadphase, then the pairs lost and made.
+ * 0x5DF450 (dispatcher, bodies, n, input, filter, mode): puts the bodies in a hash map, then collides every contact entry whose other body
+ *   is not in it. Bodies without an entry (most calls: a placed body in the air or at rest) leave nothing to do, so no map.
  * 0x636540 (simulation, step): the collision half: old contacts dropped, new step info, then 0x636AB0 for the bodies and
  *   0x6372C0 for the pairs of every island; both stop when the memory guard has fired.
  * 0x5838C0 (made, lost) drops pairs that are in both lists; from 32 pairs on the original does it with its hash table.
@@ -169,6 +171,13 @@ uint32_t __wrap_func_005DDC30(uint32_t bodies, uint32_t n, uint32_t w) {
     }
     ki_drop(&l[1]);
     ki_drop(&l[0]);
+    return 0;
+}
+
+uint32_t __real_func_005DF450(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_005DF450(uint32_t d, uint32_t bodies, uint32_t n, uint32_t in, uint32_t filter, uint32_t mode) {
+    for (uint32_t i = 0; (int32_t)i < (int32_t)n; i++)
+        if ((int32_t)W(W(bodies + 4 * i) + 0x60) > 0) return __real_func_005DF450(d, bodies, n, in, filter, mode);
     return 0;
 }
 

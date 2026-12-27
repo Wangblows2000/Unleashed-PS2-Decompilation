@@ -2,6 +2,7 @@
 # Host check of the repeated pose of a fixed body (src/platform/dc_proxy.c func_005D1680): random poses on the translated
 # originals of SLUS_218.46 and on the native under ld --wrap, all memory of the world equal after every call
 # (tests/asm_c/test_setpose.cpp). Negative controls: each condition taken out must give another output.
+# Also 0x5DF450 (src/platform/dc_island.c), which every such call goes through.
 # usage (from ports/dreamcast): sh tests/asm_c/test_setpose.sh [SEEDS [STEPS]]
 set -e
 cd "$(dirname "$0")/../.."
@@ -33,7 +34,17 @@ echo "test_setpose: $(wc -l < $T/ref.txt) calls equal"
 sed 's/ st_same(st_c\[i\].sh, sh, 8)) return 0;/ st_same(st_c[i].sh, sh, 8)) { static int c; extern int dprintf(int, const char *, ...); dprintf(2, "%d\\n", ++c); return 0; }/' src/platform/dc_proxy.c > $T/cov.c
 nat $T/cov $T/cov.c
 $T/cov ../../orig/SLUS_218.46 $N $ST 2> $T/cov.txt > /dev/null; C=$(tail -1 $T/cov.txt); echo "test_setpose: $C calls left out"
-[ "${C:-0}" -gt 5000 ] || { echo "test_setpose: the short way is not tested"; exit 1; }
+[ "${C:-0}" -gt $((N * ST / 6)) ] || { echo "test_setpose: the short way is not tested"; exit 1; }
+# 0x5DF450 without a map when no body has a contact entry (src/platform/dc_island.c): the same calls, then one with an entry
+isl() { $CXX -x c -c -o $1.o $2 && $CXX -Wl,--unresolved-symbols=ignore-all -Wl,--wrap=func_005DF450 -o $1 $T/h.o $T/m_*.o $1.o; }
+isl $T/isl src/platform/dc_island.c
+$T/isl ../../orig/SLUS_218.46 $N $ST | cmp - $T/ref.txt || { echo "test_setpose: 0x5DF450 FAILED"; exit 1; }
+CONTACT=1 $T/ref ../../orig/SLUS_218.46 1 1 > $T/c_ref.txt || true; grep -q "TRAP contact" $T/c_ref.txt || { echo "test_setpose: the contact entry is not seen"; exit 1; }
+CONTACT=1 $T/isl ../../orig/SLUS_218.46 1 1 | cmp - $T/c_ref.txt || { echo "test_setpose: 0x5DF450 with an entry FAILED"; exit 1; }
+sed 's/ + 0x60) > 0) return/ + 0x60) > 1) return/' src/platform/dc_island.c > $T/imut.c; cmp -s $T/imut.c src/platform/dc_island.c && { echo "test_setpose: control changes nothing"; exit 1; }
+isl $T/imut $T/imut.c
+if CONTACT=1 $T/imut ../../orig/SLUS_218.46 1 1 | cmp -s - $T/c_ref.txt; then echo "test_setpose: negative control passed: contact entry"; exit 1; fi
+echo "test_setpose: 0x5DF450 equal, negative control (contact entry) FAILs as required"
 neg() {   # neg NAME SED-EXPR
   sed "$2" src/platform/dc_proxy.c > $T/mut.c
   if cmp -s $T/mut.c src/platform/dc_proxy.c; then echo "test_setpose: control ($1) changes nothing"; exit 1; fi
