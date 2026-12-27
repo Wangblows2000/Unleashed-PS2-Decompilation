@@ -1457,7 +1457,7 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
 |---|---:|---:|---|
 | system area 0x8c000000-0x8c010000 | 64 | 1 | fixed |
 | ELF `.text` | 1,078 | 16.8 | game hot set 423; KOS, libc, platform 653 (largest: printf/scanf family ~55, VU0/VU1 microcode C ~40) |
-| ELF `.rodata` + `.eh_frame` | 291 | 4.5 | `game_funcs` 203 (PS2 -> SH-4 table, binary search in dc_mips_rt), `dc_entry_amb` 13 |
+| ELF `.rodata` + `.eh_frame` | 291 | 4.5 | `game_funcs` 203 (PS2 -> SH-4 table, binary search in dc_mips_rt), `dc_entry_amb` 13; both left the image on 2026-12-27, see "KOS heap low point and image size" |
 | ELF `.data` | 146 | 2.3 | `sndfi_img` 130 (SNDFI.IRX image) |
 | ELF `.bss` | 942 | 14.7 | `ta_pool` 128 (peak 128 at DR), cri_adxf `g_ring` 128 + `g_pf` 64 + `g_hdr` 32, gs_pvr `upl` 66 + `views` 35, aica_sd `wv` 64, dc_vmem `xln` 48 + `xw` 17 + `sbh` 8, `card0` 22, `rmt` 17, dc_vu1 33, psmem scratchpad 16, dc_disc 32, KOS cache-purge buffer 16 |
 | KOS heap used before psmem init | ~139 | 2.2 | KOS init (fs_iso9660 cache 64; i12 removes it), maple, gdrom/zram-rate threads |
@@ -1813,3 +1813,8 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
 - Image, release profile: _end 8c292b30 (c18q) -> 8c283530 (69b45587f + hw-pin, hw-gif included): listed functions' empty slots filled, .bss
   alignment padding used (.holebss), KOS romdisk / ramdisk / urandom / vmu file systems and fs_pty out (they alone linked
   newlib's sscanf, strtod, localtime), scratch of skin_run and skin_two shared (docs/SH4_PERF.md "Placement").
+- 2026-12-27 (hw-coll): `game_funcs` (26,115 rows, 209 KB) lies at the end of .cold (section .coldro, coldsplit.py), four pages of its own.
+  Computed calls come with the SH-4 address (fa78ebdf2), so only a raw PS2 address that misses mips_resolve's memo reads it: the
+  resident first key of each page picks the page, an answer reads one. `dc_entry_amb` (26 KB, tools/entry_amb.py) had no reader left: gone.
+  235 KB together; END_LIMIT 8c287000 -> 8c257000, three frames more for the pool. Host test: every address of 0xD0000..0x8CEA00,
+  0 wrong. Computed for late1: _end about 8c24ed00, 33 KB below the new limit.
