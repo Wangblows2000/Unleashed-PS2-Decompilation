@@ -13942,6 +13942,8 @@ __ZN25CGameSetting_CNutsMissionC2Ev
 __ZN17std_runtime_errorD2Ev
 __ZN19CSonicHorizonCameraD2Ev
 #tier event
+__ZN13CD_CVector_29D1Ev
+_func_005830E0
 _func_003BB6D0
 _GimDroppedRing_vfunc02
 _func_001FA020
@@ -19812,7 +19814,6 @@ __ZN11PS2SkeletonD1Ev
 _func_005830F0
 _func_00583100
 _func_00583110
-_func_005830E0
 _func_005766B0
 _func_005618C0
 _func_005618A0
@@ -21321,7 +21322,6 @@ _func_001EB540
 _func_001EC3B0
 _func_001EA360
 _func_001EA350
-__ZN13CD_CVector_29D1Ev
 _func_001EA370
 _func_001EB100
 _func_001EB120
