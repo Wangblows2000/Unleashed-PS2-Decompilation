@@ -296,3 +296,27 @@ uint32_t __wrap_func_005246B0(NM_ARGS) {
     nm_send_to(PKT2);
     return 1;
 }
+
+/* ---- the next mesh set of a list whose material is that of the last drawn one but for the texture (dc_meshcull.c mc_again) ----
+ * About half of a stage's mesh sets.  Everything 0x52AF30 / 0x5246B0 works out and sends for it is there already (state words, colours, registers): only the
+ * texture's part is made.  alike: m, q: material blocks (0x70 bytes) of table entries with 0x400.  Compared at run time, a material may move: all words but the wrap mode, the
+ * texture's number, its u v offset, LOD words and clamp region (+0x54..0x6F), which 0x5242A0 / 0x52AAC0 read again. */
+uint32_t dc_nm_alike(uint32_t m, uint32_t q) {
+    const nm_u *a = (const nm_u *)(uintptr_t)m, *b = (const nm_u *)(uintptr_t)q;
+    if (m == q) return 1;
+    __builtin_prefetch(b + 8); __builtin_prefetch(b);
+    if ((a[16] ^ b[16]) | (a[17] ^ b[17]) | (a[18] ^ b[18]) | (a[19] ^ b[19]) | (a[20] ^ b[20])) return 0;
+    for (uint32_t i = 4; i; i--, a += 4, b += 4) if ((a[0] ^ b[0]) | (a[1] ^ b[1]) | (a[2] ^ b[2]) | (a[3] ^ b[3])) return 0;
+    return 1;
+}
+/* flags: 0x52AF30's, else 0x5246B0's.  1: nothing but registers went out; 0: the u v offset too (the texture of the set before was not to be had) */
+uint32_t dc_nm_texture(uint32_t q, uint32_t flags) {
+    if (!(NM_W(N97C) & 0x10)) return 1;                             /* the state word: no texture */
+    const uint32_t pkt = flags ? PKT : PKT2;
+    const uint32_t u = NM_W(0x0089C974u), v = NM_W(0x0089C978u);
+    NM_BASE(g, G_T);
+    g[gP] = pkt; g[gI] = 0;
+    if (flags) func_0052AAC0(q + 0x50, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f); else func_005242A0(q + 0x50);
+    nm_send_to(pkt);
+    return !((NM_W(0x0089C974u) ^ u) | (NM_W(0x0089C978u) ^ v));
+}

@@ -546,6 +546,29 @@ void *mips_resolve_w(uint32_t, uint32_t, uint32_t, uint32_t);
 #define MC_CALL2(f, a, b) ((mc_fn)(f))(a, b, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)
 #define MC_CALL1(f, a) (f)(a, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)
 
+/* A set like the last drawn one but for its texture and vertices (dc_nnmat.c): neither the reset nor the material and its constants are made again, every word of
+ * the draw state they write is as they would leave it.  m: the last drawn set's material block, 0: it was not drawn the ordinary way (an environment
+ * map, two layers, a mode, a callback, a test of the draw's own, a primitive list, drawn again, the same material as before); fl: its vertex list's flags for the program */
+extern uint32_t dc_nm_alike(uint32_t, uint32_t) __attribute__((weak));   /* (not in the host test) */
+extern uint32_t dc_nm_texture(uint32_t, uint32_t) __attribute__((weak));
+extern uint32_t dc_gp_kick_next(uint32_t, uint32_t) __attribute__((weak));
+static struct { uint32_t m, fl, st, mx; } mc_run;
+#define MC_VF 0xBu   /* gp_kick's bits */
+static __attribute__((noinline)) uint32_t mc_again(uint32_t obj, uint32_t ms, uint32_t how) {
+    const uint32_t mi = MC_W(ms + 0x18), vi = MC_W(ms + 0x1C), e = MC_W(obj + 0x14) + (mi << 3), ve = MC_W(obj + 0x1C) + (vi << 3);
+    if (((MC_W(e) & 0xC00u) ^ 0x400u) | (MC_W(ve) & 0x00FF0000u)) return 0;
+    const uint32_t q = MC_W(e + 4);
+    /* the same material: 0x52AF30 / 0x5246B0 leave at once, and the switches it would set (0x89C8F0, 914, 91C, 920) stay as the reset has them */
+    if (mi == MC_W(0x0089C870u) && ((MC_W(q + 0x40) & 0x1000009u) | (MC_W(q + 0x44) & 0x40u))) return 0;
+    if (((MC_W(MC_W(ve + 4)) & MC_VF) ^ mc_run.fl) || !dc_nm_alike(mc_run.m, q)) return 0;
+    MC_D;
+    D_(0x74) = D_(0x70); D_(0x7C) = D_(0x78);
+    D_(0x70) = mi; D_(0x8C) = e; D_(0x78) = vi; D_(0x90) = ve;
+    uint32_t only = 1;
+    if (q != mc_run.m) { mc_run.m = q; only = dc_nm_texture(q, how & MC_FLAGS); }
+    dc_gp_kick_next(ve, only);
+    return 1;
+}
 /* the rest of an iteration behind the reset; returns the v0 the translation leaves */
 static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uint32_t mtx, uint32_t how) {
     MC_AUTO uint32_t buf[16] __attribute__((aligned(16)));
@@ -599,6 +622,11 @@ static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uin
     default: break;
     }
     const uint32_t ve = D_(0x90);
+    if (dc_nm_alike && !((D_(0x138) & 0x1Fu) | (D_(0xA4) & 0x1FF00000u) | MC_W(D_MATCB) | MC_W(D_REPEAT) | ((MC_W(D_(0x8C)) & 0xC00u) ^ 0x400u) | (MC_W(ve) & 0x00FF0000u))
+        && D_(0x70) != D_(0x74)   /* (else the material was not made: what is set belongs to the set before, perhaps of another node) */
+        && !((how & MC_FLAGS) && (D_(0x104) | D_(0x124)))) {
+        mc_run.m = MC_W(D_(0x8C) + 4); mc_run.fl = MC_W(MC_W(ve + 4)) & MC_VF; mc_run.mx = MC_W(ms + 0x14);
+    }
     if (MC_W(ve) & 0x00FF0000u) return func_0052F940(ve, MC_W(obj + 0x24) + (MC_W(ms + 0x20) << 3));
     return how & MC_FLAGS ? func_0052CF60(ve) : func_00523060(ve);
 }
@@ -628,17 +656,25 @@ static __attribute__((noinline)) uint32_t mc_loop(uint32_t obj, uint32_t sub, ui
         const uint32_t st = nst ? MC_W(nst + (nd << 2)) : 0;
         __builtin_prefetch((const void *)(uintptr_t)(MC_W(obj + 0x14) + (MC_W(ms + 0x18) << 3)));   /* mc_draw's material and vertex entries */
         __builtin_prefetch((const void *)(uintptr_t)(MC_W(obj + 0x1C) + (MC_W(ms + 0x1C) << 3)));
-        __builtin_prefetch((const void *)(uintptr_t)(ms + 0x24)); __builtin_prefetch((const void *)(uintptr_t)(ms + 0x24 + 0x20));   /* the next set (past the last: harmless) */
         MC_W(D_MSIDX) = k; MC_W(D_NODE) = nd;
+        if (mc_run.m && mc_run.st == st && !known && (!(how & MC_PAL) || MC_W(ms + 0x14) == mc_run.mx) && mc_again(obj, ms, how)) {
+            v = 0; k++;
+            MC_W(D_MSIDX) = k;
+            if (k >= n) { mc_run.m = 0; return v; }
+            continue;
+        }
+        mc_run.m = 0; mc_run.st = st;
+        __builtin_prefetch((const void *)(uintptr_t)(ms + 0x24)); __builtin_prefetch((const void *)(uintptr_t)(ms + 0x24 + 0x20));   /* the next set (past the last: harmless) */
         if (how & MC_FLAGS) mc_reset_b(st, fl); else mc_reset_a(st, fl);
         v = mc_draw(obj, ms, mtx, how);
         known = MC_W(D_REPEAT);
         if (!known) {
             k++;
             MC_W(D_MSIDX) = k;
-            if (k >= n) return v;
+            if (k >= n) { mc_run.m = 0; return v; }
         }
     }
+    mc_run.m = 0;
     MC_W(D_NODE) = MC_W(sets + n * 0x24u - 0x14u);   /* the list ends on a set that is not drawn */
     MC_W(D_MSIDX) = n;
     if (how & MC_FLAGS) mc_reset_b(1, fl);
