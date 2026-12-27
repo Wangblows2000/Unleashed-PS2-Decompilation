@@ -137,6 +137,8 @@ static int ki_placed(uint32_t w, uint32_t b) {
     return 1;
 }
 
+static uint32_t ki_left_n;
+static void ki_left_look(uint32_t w);   /* see 0x5D1490 */
 uint32_t __wrap_func_005DE980(uint32_t sim, uint32_t step) {
     KI_BUF float in[28] __attribute__((aligned(16)));   /* 0x5C8470 writes up to +0x58; the original keeps 0x6C bytes */
     int32_t still[KI_RUN];
@@ -144,6 +146,7 @@ uint32_t __wrap_func_005DE980(uint32_t sim, uint32_t step) {
     uint8_t how[KI_RUN];   /* 0: moves, 1: stands still, 2: its first step without velocity, or the last one still changed it */
     const uint32_t w = W(sim + 8), info = w + 0x1A0;
     ki_mon("func_005DE980");
+    if (ki_left_n) ki_left_look(w);
     for (uint32_t k = 0; k < 16; k += 4) W(w + 0x190 + k) = W(step + k);
     F(w + 0x2AC) = F(w + 0x2C0) * F(step + 8);
     F(w + 0x2B0) = (float)(int32_t)W(w + 0x2B4) * F(step + 12);
@@ -280,16 +283,71 @@ uint32_t __wrap_func_005DF450(uint32_t d, uint32_t bodies, uint32_t n, uint32_t 
 
 /* 0x5D1490 (body): the body was given another place: its contact entries looked at anew (0x636310 -> 0x5DF3D0 -> 0x5DF450), its box marked stale, contacts
  * that wait dropped (0x637C50), then its new box into the broadphase and the island woken. 82 calls an update in Lancer (0x28), seven small functions each, most
- * with nothing to do. In a locked world the original queues it. Test: tests/asm_c/test_setpose.sh. */
+ * with nothing to do. In a locked world the original queues it.
+ * Switched off: a fixed body (motion type 7) without contact entries in layer 1, the layer that the filter lets meet nothing (func_001EF830: pairs, rays and casts alike).
+ * Where it stands in the broadphase cannot be seen, so there it is placed once and then left, its box marked stale. Lancer keeps 64 such shots at its own place and
+ * moves them with itself, each through the boxes of the others. Such bodies are listed (ki_left). func_001FBF60 / func_001EFD40, which change a body's layer, ask
+ * dc_body_place first (dc_proxy.c), and every step looks through the list (ki_left_look): one that is no longer switched off is placed there at the latest. A body in the
+ * list is only read once the broadphase's own table of handles says that it is there. Test: tests/asm_c/test_sift.sh. */
 #ifdef __sh__
 uint32_t func_00636310(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_001F32E0(uint32_t, uint32_t, uint32_t, uint32_t);
 #define KI_636310(a) ((a) == 0x00636310u || (a) == A32(func_00636310))
+#define KI_1F32E0(a) ((a) == 0x001F32E0u || (a) == A32(func_001F32E0))
 #else
 #define KI_636310(a) ((a) == 0x00636310u)
+#define KI_1F32E0(a) ((a) == 0x001F32E0u)
 #endif
 uint32_t __real_func_005D1490(uint32_t);
 uint32_t func_005DF450(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t), func_00637C50(uint32_t, uint32_t), func_005DDC30(uint32_t, uint32_t, uint32_t);
 uint32_t func_005CF460(uint32_t), func_005E3A30(uint32_t, uint32_t);
+static inline __attribute__((always_inline)) int ki_off(uint32_t w, uint32_t b) {
+    const uint32_t f = W(w + 0x70);
+    return W(b + 0x2C) == 1 && B(b + 0xD8) == 7 && B(b + 0x28) == 1 && (int32_t)W(b + 0x60) <= 0 && f && KI_1F32E0(W(W(f + 8) + 0xC));
+}
+#define KI_LEFT 128u
+#define KI_MARK 0x4F460000u   /* + its number, in the second word of the stale box: the body is ki_left[number] */
+static struct { uint32_t b, id; } ki_left[KI_LEFT];
+static uint32_t ki_left_n;   /* the numbers in use lie below it */
+uint32_t dc_left_late;       /* bodies that ki_left_look had to place: another way to change a layer (0 so far) */
+#define KI_STALE(b) (W((b) + 0x40) < W((b) + 0x30))
+static inline __attribute__((always_inline)) int ki_is_left(uint32_t b) {
+    const uint32_t m = W(b + 0x34) ^ KI_MARK;
+    return KI_STALE(b) && m < KI_LEFT && ki_left[m].b == b;
+}
+static __attribute__((noinline)) void ki_leave(uint32_t b) {   /* placed just now: from here on it stays */
+    uint32_t i = 0;
+    while (i < ki_left_n && ki_left[i].b && ki_left[i].b != b) i++;
+    if (i == KI_LEFT) return;
+    if (i == ki_left_n) ki_left_n++;
+    ki_left[i].b = b;
+    ki_left[i].id = W(b + 0x24);
+    W(b + 0x30) = 1;
+    W(b + 0x34) = KI_MARK + i;
+    W(b + 0x40) = 0;
+}
+static __attribute__((noinline)) void ki_left_look(uint32_t w) {
+    const uint32_t bp = W(w + 0x54), hb = W(bp + 0xA0), nh = W(bp + 0xA4);
+    uint32_t top = 0;
+    for (uint32_t i = 0; i < ki_left_n; i++) {
+        const uint32_t b = ki_left[i].b;
+        uint32_t id = ki_left[i].id;
+        if (!b) continue;
+        if (id >= nh || W(hb + 16 * id + 12) != b + 0x24) {   /* another number, or gone */
+            for (id = 0; id < nh && W(hb + 16 * id + 12) != b + 0x24; id++) ;
+            if (id == nh) { ki_left[i].b = 0; continue; }
+            ki_left[i].id = id;
+        }
+        if (W(b + 0x2C) == 1 && B(b + 0xD8) == 7 && KI_STALE(b) && W(b + 0x34) == KI_MARK + i) { top = i + 1; continue; }
+        ki_left[i].b = 0;
+        if (KI_STALE(b) && W(b + 0x34) == KI_MARK + i) { dc_left_late++; __real_func_005D1490(b); }
+    }
+    ki_left_n = top;
+}
+/* the layer of body b is about to change */
+void dc_body_place(uint32_t b) {
+    if (b && W(b + 8) && KI_STALE(b) && (W(b + 0x34) ^ KI_MARK) < KI_LEFT) __real_func_005D1490(b);   /* the list drops it by itself */
+}
 uint32_t __wrap_func_005D1490(uint32_t b) {
     KI_BUF uint32_t one;
     const uint32_t w = W(b + 8);
@@ -298,13 +356,17 @@ uint32_t __wrap_func_005D1490(uint32_t b) {
     W(w + 0x84) = 1;
     one = b;
     const uint32_t sim = W(w + 8), v = W(W(sim) + 0x28);
+    const int off = ki_off(w, b), left = off && ki_is_left(b);
     if (KI_636310(v)) {
         if ((int32_t)W(b + 0x60) > 0) func_005DF450(sim, A32(&one), 1, W(w + 0x6C), 0x00777338u, 0);
         W(b + 0x30) = 1;
         W(b + 0x40) = 0;
         if ((int32_t)W(sim + 0x34) > 0) func_00637C50(sim, b);
     } else ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))ki_to(v))(sim, A32(&one), 1, w, 0);
-    if (W(b + 0x10)) func_005DDC30(A32(&one), 1, w);
+    if (W(b + 0x10) && !left) {
+        func_005DDC30(A32(&one), 1, w);
+        if (off) ki_leave(b);
+    }
     const uint32_t is = W(b + 0xB8);
     if (!is || !(B(is + 0x28) & 12)) {
         if (B(w + 0xC6) && B(b + 0xD8) != 7) func_005CF460(b);

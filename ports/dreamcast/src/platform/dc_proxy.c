@@ -380,8 +380,11 @@ PX_ANY(func_005D9570) PX_ANY(func_005D8A50) PX_ANY(func_005D9AC0) PX_ANY(func_00
 PX_ANY(func_005D94C0) PX_ANY(func_005D8B90) PX_ANY(func_005D99C0) PX_ANY(func_005D9BE0)
 /* its world: add / remove */
 PX_ANY(func_005F0A80) PX_ANY(func_005F1070) PX_ANY(func_005F0BC0) PX_ANY(func_005F11D0)
-/* the game's layer setters: a phantom's, a body's (two) */
-PX_ANY(func_001FAF80) PX_ANY(func_001FBF60) PX_ANY(func_001EFD40)
+/* the game's layer setters: a phantom's, a body's (two; +0x20: the body, which may stand somewhere else than the broadphase has it, dc_island.c 0x5D1490) */
+PX_ANY(func_001FAF80)
+void dc_body_place(uint32_t b);
+#define PX_BODY(f) uint32_t __real_##f(uint32_t, uint32_t); uint32_t __wrap_##f(uint32_t a0, uint32_t a1) { if (dc_px_on) dc_px_flush(); dc_body_place(S32(a0 + 0x20)); return __real_##f(a0, a1); }
+PX_BODY(func_001FBF60) PX_BODY(func_001EFD40)
 /* func_005D1680 (hkpRigidBody::setTransform) of a fixed body (motion type 7) with the pose it already has: the game sends
  * it to resting platforms every update, and each call goes through the contact, box, broadphase and listener passes to
  * write what is there (DR: 2 of 7 calls, ~80 us each). A call is left out when it is a call made before, input for input,
