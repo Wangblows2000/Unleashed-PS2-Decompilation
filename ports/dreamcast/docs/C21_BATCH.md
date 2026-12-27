@@ -67,6 +67,7 @@ Delete this file when the batch is through.
 | e39af6569 | the link check for 64-bit arguments of wrapped functions walks lines now (hw-prep4; read by ac11) | 0 | NOT in the c21 discs; run on the real rows, not in a whole link: may stop the link with a list |
 | 2fb404f49 | value handles 0x286430, 0x2862A0, 0x2865A0, 0x286560 native (hw-solver; read by a246) | -0.05 DR / EGB / TUT, -0.1 CHN | NOT in the c21 discs |
 | a719a5393 | poses from key frames native: 0x51D590, 0x51D470, 0x518EE0, 0x517A20 / 0x517B50 / 0x517C80 (hw-prep4; read by ac11) | -0.05 to -0.1 EGB / TUT, -0.01 DR | NOT in the c21 discs. A wrong pose of a character or object: this one first |
+| cc6a06848 | printf / puts from an interrupt, exception or masked thread no longer take the stdout lock (hw-irqsafe e66bee94d + ad3853fdc, both or neither; read by a28a the first, ac11 both) | 0 (hang) | NOT in the c21 discs. The first version looped at boot: no boot = this one first |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
