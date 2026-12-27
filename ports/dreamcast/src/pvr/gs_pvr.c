@@ -3756,12 +3756,12 @@ static float tp_za, tp_zb;                           /* over the kept ones: the 
 __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a, const float *const zl) {
     const scn_t *const sn = &scn[seg_scn[cur_seg]];
     const uint32_t n = dc_tp_n, all = need + (n ? tp_need : 0), fr = ta_free_chunks();
-    if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) return NULL;
-    if ((cur.list == TA_TR && !sn->tr_seen) || (cur.list == TA_PT && !sn->pt_seen)) return NULL;
+    if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(4); return NULL; }
+    if ((cur.list == TA_TR && !sn->tr_seen) || (cur.list == TA_PT && !sn->pt_seen)) { TP_NO(5); return NULL; }
     if (!n) { tp_za = -3.0e38f; tp_zb = 3.0e38f; }
     if (zl) {
         const float za = zl[0] > tp_za ? zl[0] : tp_za, zb = zl[1] < tp_zb ? zl[1] : tp_zb, m = 1024.0f;   /* (m: the lines' rounding) */
-        if ((fk.mode != 2) | (zc.ok == 0) || !(zb > za + m && zc.zhi > za + m && zb > zc.zlo + m)) return NULL;
+        if ((fk.mode != 2) | (zc.ok == 0) || !(zb > za + m && zc.zhi > za + m && zb > zc.zlo + m)) { TP_NO(6); return NULL; }
         tp_za = za; tp_zb = zb;
     }
     dc_tp_t *const q = &tpq[n];
@@ -3773,6 +3773,15 @@ __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     const dc_tp_t *q = tpq, *const e = q + dc_tp_n;
     dc_tp_t live;
     const uint32_t reads = cur.reads;                /* (a build under way may have set it: the kept ones read nothing) */
+#ifndef DC_NOSTATS
+    {
+        dc_tp_stats_t *const t = &dc_tp_stats;
+        const uint32_t pc = (uint32_t)(uintptr_t)__builtin_return_address(0);
+        int i = 0;
+        while (i < 15 && t->by[i].n && t->by[i].pc != pc) i++;       /* (the last place: all others) */
+        t->len[dc_tp_n]++; t->by[i].pc = pc; t->by[i].n++; t->by[i].m += dc_tp_n;
+    }
+#endif
     dc_tp_n = 0; gs_pvr_vu_fgen = 0;
     tp_get(&live); cur.reads = 0;
     do {
