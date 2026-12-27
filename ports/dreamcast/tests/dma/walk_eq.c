@@ -40,6 +40,14 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
 }
 void dc_gs_pvr_report(void) {}
 uint32_t gs_pvr_upl_run(const uint32_t *q) { (void)q; return 0; }   /* no upload packets: tag by tag */
+/* a register record (dc_gspacket.c gp_rec) counts as the packet it stands for; -DWALK_PKT: the chains hold that packet (sd.mk recwalk) */
+static uint32_t reg_pkt(uint32_t *w, uint32_t lo, uint32_t rec) {
+    const uint32_t n = 1 + (rec >> 8 & 1);
+    w[0] = 0x8000u | n; w[1] = 0x10000000u; w[2] = 0xE; w[3] = 0;
+    for (uint32_t k = 1; k <= n; k++) { w[4 * k] = lo; w[4 * k + 1] = rec >> 16 & 0xFF; w[4 * k + 2] = (rec & 0xFF) + k - 1; w[4 * k + 3] = 0; }
+    return n + 1;
+}
+void gs_pvr_regs(uint32_t lo, uint32_t rec) { uint64_t p[6]; const uint32_t q = reg_pkt((uint32_t *)p, lo, rec); dc_gs_gif_stream(p, q); }
 void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *g) { (void)a; (void)g; }
 void dc_ps2k_dmac_complete(int ch) { (void)ch; }
 void dc_ps2k_dmac_unmask(void) { }
@@ -84,6 +92,19 @@ static void kickc(uint32_t tadr, uint32_t chcr) {
 static uint32_t a, d, s;                /* cursors: chain, data, subroutine area */
 static uint32_t put(uint32_t *at, const uint32_t *w, uint32_t q) { const uint32_t r = *at; memcpy(W(r), w, 16 * q); *at = r + 16 * q; return r; }
 static void gif_ref(void) {             /* ref NOP + DIRECT q: a GIF packet from the data area */
+#ifdef WALK_REC
+    if (rnd(2)) {
+        const uint32_t lo = rnd(3) ? rnd(0x10000) : 0xF0000000u | rnd(0x10000), rec = 0x08000000u | rnd(256) << 16 | rnd(2) << 8 | (0x40 + rnd(8)), q = reg_pkt(W(d), lo, rec),
+                       c = rnd(6) ? c0() : rnd(2) ? 0x01000404u : 0x03000000u | rnd(512);         /* a first code with an effect too: tag1_slow */
+#ifdef WALK_PKT
+        tag(a, 3, q, d, c, 0x51000000u | q);
+#else
+        tag(a, 3, 0, lo, c, rec);
+#endif
+        d += 16 * q; a += 16;
+        return;
+    }
+#endif
     const uint32_t q = 1 + rnd(6), r = d;
     for (uint32_t j = 0; j < 4 * q; j++) W(d)[j] = 0x5000 + j * 3 + rnd(7);
     d += 16 * q;

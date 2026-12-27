@@ -172,6 +172,14 @@ the first translucent or punch-through mesh of a scene (`ord_bits` asks for them
 another target, offset or scissor (`geo_build`); another alpha table (`fk_alut`); the end of a segment (`seg_close`: all cuts, VRAM drains, seals); the end of the chain; `dc_strip_run`, `dc_skin_run`,
 `dc_quad_draw`; before any VU1 program or kernel starts (`dc_vu1_run`, `sd_run_fp`: they use the same record buffer and batch constants).
 
+**The whole mesh first (hw-mesh22, NOT MEASURED).** The packet has one sphere around all batches (docs/VU1.md, `dc_nm1_all_t`). `keep`: that sphere between near plane and far limit, inside the
+known depth range and away from the clipper's window = every batch is, so the loop over the batches is skipped; wholly behind the near plane = nothing is kept or drawn. Any other mesh: the loop, as before.
+`plain_go` (`whole`): the sphere inside the drawn area, between the depth limits, no small batch possible = every batch would get `tests() == 1`: no `planes`, no `range`, no test per batch. It works in the
+model's units with lengths made once for the rows and the drawn area (`WM`, invalid with `S.grid = NULL`). A drawn area not inside the clipper's window never counts as whole.
+Compared (`run_eq.sh`, hw-c21 9556c5865 with v11 packets against this with v14 ones, 48 frames, 3,624 meshes): all 694 lists sent are the same word for word, so are each mesh's entries, depth fit and scene;
+727 meshes kept (737 before: 10 wholly behind the near plane). Two `vq` lines differ (frames 20 and 21, mesh 24), so the script says FAIL: a mesh behind the near plane no longer ends the strip of the drawn
+one before it, as without the queue (see "One difference stays" below).
+
 **In a stats build** the report has two lines "two passes": how long the queues were, why a mesh was not kept, who ran the queue (return address, times, meshes; `sh-elf-addr2line`). `VU1-GUARD kept mesh`
 must never print: the rest of such a mesh is missing (the chain's gate counts every GUARD line as red).
 

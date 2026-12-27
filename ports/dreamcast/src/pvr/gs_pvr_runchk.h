@@ -58,8 +58,8 @@ static void view_chk(const view_t *v, uint32_t tbp0, unsigned psm, unsigned tw, 
     const int pal = R->flags & PVTX_FL_BAKED ? 0 : R->psm == 0x14 ? 4 : R->psm == 0x13 ? 8 : 0;
     if (v->upl != u || v->state != 1 || v->ghost || v->last_used != frame_no || !v->borrow || R != &U->r0[U->vk]) ck_bad("view: upload", tbp0, (uint32_t)v->upl, (uint32_t)u);
     if (!U->vram || v->vram != U->vram || v->toff != U->vtoff) { ck_bad("view: VRAM", tbp0, (uint32_t)(uintptr_t)v->vram, (uint32_t)(uintptr_t)U->vram); return; }
-    if (v->psm != psm || v->w != 1u << tw || v->h != 1u << th || v->nsu != (R->fmt & 3) || v->nsv != (R->fmt >> 2 & 3) || v->pal != pal ||
-        v->amin != (R->flags & PVTX_FL_AMIN) >> PVTX_FL_AMIN_SHIFT || v->amask != (pal == 4 && (R->aux & PVTX_PAL4_MASK) ? (uint16_t)R->aux : 0) ||
+    if (v->psm != psm || v->w != 1u << tw || v->h != 1u << th || v->ns != (R->fmt & 15) || v->pal != pal ||
+        (v->kb & 3) != (R->flags & PVTX_FL_AMIN) >> PVTX_FL_AMIN_SHIFT || v->amask != (pal == 4 && (R->aux & PVTX_PAL4_MASK) ? (uint16_t)R->aux : 0) ||
         (!pal && (v->fmt != (R->fmt & ~PVTX_FMT_NS) || v->alpha != ((R->flags & PVTX_FL_KIND) != 0)))) ck_bad("view: record", tbp0, R->hlo, v->fmt);
     {   /* rec_fp over the VRAM copy */
         const uint32_t ns = R->fmt & PVTX_FMT_NS, wh = ((1u << tw) >> (ns & 3)) * ((1u << th) >> (ns >> 2)), n = R->size < 64 ? R->size : 64;

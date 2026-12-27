@@ -9,6 +9,7 @@
 #endif
 #include "dc_vu1.h"
 #include "dc_vumem.h"
+#include "dc_gspacket.h"
 #if defined(DC_VU_SH4) && !defined(DC_VU1_NO_TRACE)
 #include <kos/thread.h>
 #include <kos/irq.h>
@@ -1769,8 +1770,27 @@ static __attribute__((noinline)) uint32_t quad_packet(const uint32_t *w, uint32_
     return DC_PKT_QUAD;
 }
 #endif
+#ifndef DC_NOSTATS
+static uint32_t same_n, same_bad;
+/* a packet dc_gspacket.c leaves out in the builds without statistics: VU1 must have its words already, and STCYCL be 4/4 */
+static __attribute__((noinline)) void same_check(const uint32_t *w, const uint32_t n) {
+    const uint32_t ad = w[3] & 0x3FF;
+    uint32_t bad = 0;
+    same_n++;
+    for (uint32_t i = 0; i < 4 * n; i++) bad |= (dc_vu1.mem[ad].u[i] ^ w[4 + i]) & -(uint32_t)(ad + i / 4 != 220 || i % 4 != 2);   /* 220.z: the clip library's own word */
+    if ((bad | (vif.cl ^ 4) | (vif.wl ^ 4) | vif.mode) && ++same_bad <= 16)
+        printf("VU1-GUARD constant left out: %#lx, %lu qwords, %s, STCYCL %lu/%lu, prog %u\n", (unsigned long)ad, (unsigned long)n, bad ? "other words" : "same words",
+               (unsigned long)vif.cl, (unsigned long)vif.wl, dc_vu1_cur_prog);
+}
+#endif
 uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
-    const uint32_t a = w[0], b = w[1], c = w[2], d = w[3];
+#ifdef DC_NOSTATS
+    const uint32_t b = w[1];
+#else
+    uint32_t b = w[1];
+    if (b == GP_SAME && w[0] == 0x01000404u && qwc - 2 < 254) { same_check(w, qwc - 1); b = 0; }
+#endif
+    const uint32_t a = w[0], c = w[2], d = w[3];
     if (a == 0x01000404u) {                           /* STCYCL 4/4, NOP, NOP, UNPACK V4-32 of the rest */
         __builtin_prefetch(w + 8);                    /* a matrix lies in three lines; the walk has asked for the first */
 #if DC_VU1_NATIVE
@@ -1879,6 +1899,7 @@ void dc_vu1_report(void) {
            " libcull %u bf %u (%u tris) | TA tris %u adc %u\n",
            s->runs, s->native, s->native_fallback, s->native_lib, s->lib_clip, s->ta_direct, s->xgkick, s->unpack, s->mscal,
            s->dispatch_miss, s->progs_used, s->native_cull, s->cull_lib, s->cull_bf, s->cull_bf_tris, s->ta_tris, s->ta_adc);
+    DC_STAT(printf("VU1 constants left out without statistics: %lu, not the same %lu\n", (unsigned long)same_n, (unsigned long)same_bad));
     DC_STAT(printf("VU1 noted inits: registers asked for after a constant had changed %u | program words changed %u | in micro memory %u\n", (unsigned)note_lost, (unsigned)pk_bad, (unsigned)pm_n));
 #if DC_VU1_NATIVE
     if (dc_vu1n_bf_report) dc_vu1n_bf_report();    /* weak here: dc_vu1.c alone (tests/vu1 vif1run_eq, unpack_eq) links */
