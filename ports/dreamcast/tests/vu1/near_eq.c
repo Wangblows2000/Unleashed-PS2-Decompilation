@@ -59,7 +59,7 @@ static uint64_t tr, tn;
 static uint32_t most, big[20];           /* the largest cut polygon of the one-triangle batches; how often each size came */
 /* corner: a triangle whose cut has its points within 3 float steps of the clipper's window's corners: rounding makes more than a convex one's 8.
  * Found on the host: 2 x 10^8 random ones gave 9 points 807 times rounded to nearest, never rounded toward zero (the game's mode); 10 by changing those
- * by single float steps.  Window (S.g), S.lo, three x y w; points rounded to nearest */
+ * by single float steps.  Window (S.g), S.r->lo, three x y w; points rounded to nearest */
 static const uint32_t CT[][14] = {
     { 0xC4E8C4C1, 0x45240AF4, 0xC4D5399F, 0x4503FAE2, 0x3FC1DA44, 0x4ACFFE86, 0xCAB0F726, 0x00000000, 0xC5306FD1, 0x45481467, 0x3FC20BC9, 0xC726E07B, 0x473D3D18, 0x41B78830 },   /* 9 */
     { 0xC4B1E99E, 0x44F16409, 0xC4D7B0F9, 0x45060306, 0x3F2F3BB8, 0xC68D9C67, 0x46D555EE, 0x414BC3ED, 0xC4BB9AEF, 0xC43C3781, 0x3EDF6401, 0x46C02314, 0xC6ABAE6A, 0x414BC3EE },   /* 9 */
@@ -73,7 +73,7 @@ static void corner_tri(uint32_t *const r, const uint32_t sw, const uint32_t *con
     for (int i = 0; i < 16; i++) S.M[i] = 0;
     S.M[0] = S.M[5] = S.M[11] = 1; S.M[10] = 0.5f;                /* x y w = the record's x y z */
     for (int i = 0; i < 4; i++) S.g[i] = ff(t[i]);
-    S.lo = S.ln = ff(t[4]); S.wk = 0;
+    S.r->lo = S.ln = ff(t[4]); S.wk = 0;
     for (uint32_t i = 0; i < 9; i++) r[sw * (i / 3) + 1 + i % 3] = t[5 + i];
 }
 /* more points than cut()'s arrays hold: said here, not called (it would write over the stack) */
@@ -108,11 +108,11 @@ static uint32_t vdiff(const uint32_t *const x, const uint32_t *const y) {
 static float off_mid(const float k) { const uint32_t r = rnd() & 15; return r > 1 ? 0.0f : r ? rf(1800, 4500) * k : -rf(2400, 5000) * k; }
 static void one(const uint32_t *const corner) {
     const uint32_t form = rnd() % 5, lit = form >= 3, env = form == 4, rn = rnd() % 32, n = corner ? 3 : rn < 3 ? rn : rn == 3 ? DC_NM1_VMAX : 3 + rnd() % 24, sw = lit ? 6 : 5;
-    S.fam = lit ? DC_STRIP_CLIP | DC_STRIP_LIT | (env ? DC_STRIP_ENV : 0) : DC_STRIP_CLIP;
+    S.r->fam = lit ? DC_STRIP_CLIP | DC_STRIP_LIT | (env ? DC_STRIP_ENV : 0) : DC_STRIP_CLIP;
     const float kx = rf(0.8f, 1.3f), ky = rf(0.9f, 1.1f), ox = -rf(1700, 1740) * kx + off_mid(kx), oy = -rf(1800, 1840) * ky + off_mid(ky);
     S.g[0] = 8 * kx + ox; S.g[1] = 4088 * kx + ox; S.g[2] = 8 * ky + oy; S.g[3] = 4088 * ky + oy;
     S.wk = (rnd() & 7) != 0; S.win[0] = 1728; S.win[1] = 2368; S.win[2] = 1824; S.win[3] = 2272;
-    S.lo = S.ln = rf(0.5f, 3.0f); S.hi = 1e5f;
+    S.r->lo = S.ln = rf(0.5f, 3.0f); S.r->hi = 1e5f;
     /* rows: a camera at a random turn; x = (centre w + f p) */
     float R[3][3]; for (int i = 0; i < 3; i++) { float l = 0; for (int j = 0; j < 3; j++) { R[i][j] = rf(-1, 1); l += R[i][j] * R[i][j]; } l = 1 / root(l + 1e-6f); for (int j = 0; j < 3; j++) R[i][j] *= l; }
     float cx = 2048 * kx + ox, cy = 2048 * ky + oy;               /* (0 outside the window: the picture's middle between 0 and just inside the edge next to it) */
@@ -130,7 +130,7 @@ static void one(const uint32_t *const corner) {
     S.at = NULL; S.k.cm = ~0u; S.k.co = rnd() & 3 ? 0 : 0xFFFFFFu;
     if (lit || (rnd() & 3) == 0) { S.k.cm = 0xFFFFFFu; S.k.co |= (rnd() & 255) << 24; } else if (rnd() & 1) S.at = at;
     S.fn = lit ? (S.k.fogmask ? dc_lit_f : dc_lit_n) : S.k.fogmask ? dc_strip_f : dc_strip_n;
-    S.cull = rnd() & 1 ? PVR_CULLING_SMALL : PVR_CULLING_CW;
+    S.r->cull = rnd() & 1 ? PVR_CULLING_SMALL : PVR_CULLING_CW;
     for (int i = 0; i < 16; i++) { SL.N[i] = rf(-1, 1) * (i < 12 ? 1.0f / 32767 : 1.0f); SL.C[i] = rf(0, 40) * 0x1p23f; }
     SL.N[3] = rf(-1, 1) * 1e-4f; SL.N[7] = rf(-1, 1) * 1e-4f; SL.N[11] = rf(-1, 1) * 1e-4f; SL.N[15] = rf(-1, 1);
     for (int i = 0; i < 4; i++) SL.V[i] = rf(-1, 1) * (i < 3 ? 1e-4f : 1.0f);
@@ -176,7 +176,7 @@ static void one(const uint32_t *const corner) {
     cnt += a != b;
     /* triangle by triangle: the reference's, in its order, are all there; one more of ours has its vertices beyond one edge of the drawn area */
     static tri_t A[NEAR_MAX + DC_NM1_VMAX], B[NEAR_MAX + DC_NM1_VMAX];
-    const uint32_t na = tris(A, refb, 0, a, 0), nb = tris(B, pool, o0, b, 1), odd = S.cull != PVR_CULLING_SMALL;
+    const uint32_t na = tris(A, refb, 0, a, 0), nb = tris(B, pool, o0, b, 1), odd = S.r->cull != PVR_CULLING_SMALL;
     if (na == ~0u || nb == ~0u) { if (bad++ < 12) printf("NEAR_EQ case %lu: an open strip at the end\n", (unsigned long)cases); return; }
     uint32_t j = 0;
     for (uint32_t i = 0; i < nb; i++) for (int v = 0; v < 3; v++) for (int z = 0; z < 2; z++) {   /* nothing drawn from beyond the clipper's window */
@@ -303,7 +303,7 @@ static void cuts(void) {
             const float x = rnd() & 7 ? S.g[h & 1] + (h & 2 ? 100.0f : -100.0f) : rf(-9e3f, 9e3f), y = rnd() & 7 ? S.g[2 + (h >> 2 & 1)] + (h & 8 ? 100.0f : -100.0f) : rf(-9e3f, 9e3f);
             e[8 * i] = 0xE0000000u; v[1] = x; v[2] = y; v[3] = rf(0.01f, 1); v[4] = rf(-9, 9); v[5] = rf(-9, 9); e[8 * i + 6] = rnd(); e[8 * i + 7] = 0;
             const uint32_t m = rnd(); const int in = (int)(f >> i & 1);   /* the point at w = lo half way between a vertex in front and one at 0: anywhere */
-            q[1] = in ? 2 * S.lo * (S.g[m & 1] + (m & 2 ? 100.0f : -100.0f)) : 0; q[2] = in ? 2 * S.lo * (S.g[2 + (m >> 2 & 1)] + (m & 8 ? 100.0f : -100.0f)) : 0; q[3] = in ? 2 * S.lo : 0;
+            q[1] = in ? 2 * S.r->lo * (S.g[m & 1] + (m & 2 ? 100.0f : -100.0f)) : 0; q[2] = in ? 2 * S.r->lo * (S.g[2 + (m >> 2 & 1)] + (m & 8 ? 100.0f : -100.0f)) : 0; q[3] = in ? 2 * S.r->lo : 0;
             T[i].x = q[1]; T[i].y = q[2]; T[i].w = q[3]; T[i].u = v[4]; T[i].v = v[5]; T[i].c = e[8 * i + 6]; memcpy(T[i].e, e + 8 * i, 16); T[i].o = ref_beyond(x, y);
         }
         ref_most = 0;
@@ -330,10 +330,10 @@ static void plane_eq(void) {
     uint32_t bad_ = 0, less_ = 0; float md = 0, ms = 0; uint64_t to = 0, tn_ = 0;
     for (int c = 0; c < 20000; c++) {
         if (!(c & 255)) { w[0] = rf(-2, 1800); w[1] = w[0] + rf(100, 700); w[2] = rf(-2, 1800); w[3] = w[2] + rf(100, 700); }
-        S.fam = rnd() & 1 ? DC_STRIP_NC : DC_STRIP_CLIP;
+        S.r->fam = rnd() & 1 ? DC_STRIP_NC : DC_STRIP_CLIP;
         const float f = rf(200, 900), sc = rf(0.01f, 3), o = (rnd() & 15) ? 1.0f : 0.0f;       /* o 0: orthographic */
         for (int j = 0; j < 4; j++) { const float a = rf(-1, 1) * (j == 3 ? 300.0f : 1.0f), b = rf(-1, 1) * (j == 3 ? 300.0f : 1.0f), d = rf(-1, 1) * (j == 3 ? 300.0f : 1.0f) * o + (j == 3 ? 1.0f - o : 0.0f);
-            S.R[0][j] = (a * f + 2048 * d) * sc; S.R[1][j] = (b * f + 2048 * d) * sc; S.R[2][j] = d; S.R[3][j] = d * sc; }
+            S.r->R[0][j] = (a * f + 2048 * d) * sc; S.r->R[1][j] = (b * f + 2048 * d) * sc; S.r->R[2][j] = d; S.r->R[3][j] = d * sc; }
         for (int i = 0; i < 3; i++) g[i] = rf(-500, 500);
         g[3] = rf(0.0005f, 0.02f);
         const float *const win = rnd() & 31 ? w : NULL;
@@ -351,7 +351,7 @@ static void plane_eq(void) {
         k |= (uint32_t)!(fabsf(O.gk - S.gk) <= O.gk * 1e-5f || (O.gk > 1e25f && S.gk > 1e25f)) << 3 | (uint32_t)!(fabsf(O.n - S.n) <= O.n * 1e-5f + 1e-13f) << 4 | (uint32_t)!(fabsf(O.e - S.e) <= O.e * 1e-5f) << 5;
         dc_nnmesh_pk_t t = { .q = { 1, 2, 3 }, .r = 5 };
         inwin(&t, g); for (int i = 0; i < 2; i++) k |= (uint32_t)!(fabsf(O.gn[i] - S.gn[i]) <= O.gn[i] * 1e-5f) << 6;
-        if (k && bad_++ < 4) { printf("NEAR_EQ planes case %d: faults %lx, win %d fam %lu\n", c, (unsigned long)k, win != NULL, (unsigned long)S.fam);
+        if (k && bad_++ < 4) { printf("NEAR_EQ planes case %d: faults %lx, win %d fam %lu\n", c, (unsigned long)k, win != NULL, (unsigned long)S.r->fam);
             for (int i = 0; i < 7; i++) printf("  %d: %d %d %d %d %d / %d %d %d %d %d (10^-6)\n", i, (int)(S.p[i][0] * 1e6f), (int)(S.p[i][1] * 1e6f), (int)(S.p[i][2] * 1e6f), (int)(S.p[i][3] * 1e6f), (int)(S.p[i][4] * 1e6f), (int)(O.p[i][0] * 1e6f), (int)(O.p[i][1] * 1e6f), (int)(O.p[i][2] * 1e6f), (int)(O.p[i][3] * 1e6f), (int)(O.p[i][4] * 1e6f)); }
     }
     printf("NEAR_EQ planes: 20000 cases, %lu differ; a normal by %d/10^9 of its length, slack by up to %d/100 of the old, %lu a hair under it; ns %lu -> %lu\n", (unsigned long)bad_, (int)(md * 1e9f), (int)(ms * 100), (unsigned long)less_, (unsigned long)(to / 20000), (unsigned long)(tn_ / 20000));

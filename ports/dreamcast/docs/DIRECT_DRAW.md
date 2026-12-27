@@ -155,8 +155,10 @@ Why: the chain walk with the GS state build and the strip loop do not fit the 8 
 an update at Dragon Road and Eggmanland, up to 2.0 with an ideal order of the code (ad175709a0a27d540). Expected, not measured with this code.
 
 **How.** `dc_strip_plain` (families CLIP and NC, one layer, vertex colours) builds the state (`gs_pvr_vu_run`) and makes the rows as before; then `keep` looks at every batch's sphere and
-writes a record (`dc_tp_t`, 88 bytes: header, texture scale, tables, list, mesh) with the constants (`dc_tpk_t`, 120 bytes, shared by neighbours of equal constants). The mesh then counts as done.
-`gs_pvr_tp_flush` runs the records in order: `tp_set` puts a record's state into `cur` and `fk`, `dc_strip_go` its rows into `dc_strip_s`, `plain_go` draws as before; then the live state again.
+writes a record (`dc_tp_t`, 88 bytes: header, texture scale, tables, list, mesh) and points at the constants (`dc_rows_t`, 128 bytes, shared by neighbours of equal constants). The mesh then counts as done.
+`rows` writes them once, into four cache lines of their own (MOVCA.L, no read), and everything reads them there: `S.r`. While the last block belongs to a kept mesh, `rows` takes the next of nine; nothing is copied into a record or back.
+`S.M` is kept while the rows and the target's scale and offset stay (`S.mr`, `fk.geo`): a mesh with the rows of the one before does not compute it again.
+`gs_pvr_tp_flush` runs the records in order: `tp_set` puts a record's state into `cur` and `fk`, `dc_strip_go` points `S.r` at its rows, `plain_go` draws as before; then the live state again.
 
 **Only meshes that cannot fail are kept**, because later nothing can be asked again (registers and constants are the next meshes'). Every batch: nearer than the far limit; behind the near plane
 or across it only in CLIP; alpha not below what the state takes. A depth outside the range known (`zc`) is taken too (hw-mesh21): its sample is merged and the fit solved when the strips are made,

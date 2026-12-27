@@ -51,7 +51,7 @@ NI uint32_t *ref_cut(uint32_t *d, const ref_cv_t *const T, const uint32_t f, con
         }
         if ((f >> i ^ f >> j) & 1) {
             if (!(f >> i & 1)) { const ref_cv_t *const h = A; A = B; B = h; }   /* (A in front: the same point for both triangles of an edge) */
-            const float u = (A->w - S.lo) / (A->w - B->w), q = 1.0f / S.lo;
+            const float u = (A->w - S.r->lo) / (A->w - B->w), q = 1.0f / S.r->lo;
             ref_pv_t *const o = &a[n++];
             o->x = (A->x + (B->x - A->x) * u) * q; o->y = (A->y + (B->y - A->y) * u) * q; o->q = q;
             o->s = (A->u + (B->u - A->u) * u) * q; o->t = (A->v + (B->v - A->v) * u) * q; o->c = ref_mixc(A->c, B->c, u);
@@ -92,10 +92,10 @@ NI uint32_t *ref_cut(uint32_t *d, const ref_cv_t *const T, const uint32_t f, con
 NI uint32_t ref_near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, const uint32_t starts) {
     static ref_cv_t V[DC_NM1_VMAX] __attribute__((aligned(32)));
     static uint32_t le[8 * DC_NM1_VMAX] __attribute__((aligned(32)));
-    const uint32_t lit = S.fam & DC_STRIP_LIT, env = S.fam & DC_STRIP_ENV, sw = lit ? 6 : 5;
+    const uint32_t lit = S.r->fam & DC_STRIP_LIT, env = S.r->fam & DC_STRIP_ENV, sw = lit ? 6 : 5;
     if (lit) { light(r, le, n); dc_strip_xm(S.M); }
     const uint32_t *const d0 = d;
-    const float lo = S.lo;
+    const float lo = S.r->lo;
     /* the drawn area (2 pixels more; not known: the clipper's window) in XMTRX's units: a triangle with all three vertices ref_beyond one of its
      * edges shows nothing, also one across the near plane (the edge's plane goes through the eye: no division) */
     const float kx = (S.g[1] - S.g[0]) * (0.5f / GSW), ky = (S.g[3] - S.g[2]) * (0.5f / GSW), ox = S.g[0] - (GSC - GSW) * kx, oy = S.g[2] - (GSC - GSW) * ky;
@@ -129,7 +129,7 @@ NI uint32_t ref_near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, con
         if (ft >> i & 1) { ref_entry(o); in |= (uint32_t)!o->o << i; }
     }
     dr |= dr << 1 & dr >> 1 & (in & in >> 1 & in >> 2);           /* one left out between two drawn ones: the strip goes on */
-    const uint32_t odd = S.cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
+    const uint32_t odd = S.r->cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
     uint32_t open = 0, s0 = 0;                                    /* vertices i, i + 1 are the open strip's last two; s0: the strip's first */
     for (uint32_t i = 0; i + 2 < n; i++) {
         if (starts >> (i + 1) & 3) { if (open) d[-8] = EOL; open = 0; s0 = starts >> (i + 1) & 1 ? i + 1 : i + 2; continue; }
@@ -167,7 +167,7 @@ NI void ref_planes(const float *const grid, const float *const win) {
     const float m0 = fabsf(g0) + z, m1 = fabsf(g1) + z, m2 = fabsf(g2) + z;
     float G[3][4], mag[3];              /* a row's x y z times the step, its value at the grid's origin; its magnitude over the grid */
     for (int i = 0; i < 3; i++) {
-        const float *const r = S.R[i == 2 ? 3 : i], a = r[0], b = r[1], d = r[2];
+        const float *const r = S.r->R[i == 2 ? 3 : i], a = r[0], b = r[1], d = r[2];
         G[i][0] = a * s; G[i][1] = b * s; G[i][2] = d * s; G[i][3] = ((a * g0 + b * g1) + d * g2) + r[3];
         mag[i] = ((fabsf(a) * m0 + fabsf(b) * m1) + fabsf(d) * m2) + fabsf(r[3]);
     }
@@ -192,11 +192,11 @@ NI void ref_planes(const float *const grid, const float *const win) {
     for (int i = 0; i < 3; i++) { O.p[4][i] = -W[i]; O.p[5][i] = W[i]; }
     O.p[4][3] = O.n + O.gk; O.p[5][3] = O.n;
     for (int i = 0; i < 2; i++) {
-        const float a = S.R[i][0] - GSC * S.R[3][0], b = S.R[i][1] - GSC * S.R[3][1], c = S.R[i][2] - GSC * S.R[3][2];
-        O.gn[i] = (root((a * a + b * b) + c * c) + GSW * root((S.R[3][0] * S.R[3][0] + S.R[3][1] * S.R[3][1]) + S.R[3][2] * S.R[3][2])) * 1.001f;
+        const float a = S.r->R[i][0] - GSC * S.r->R[3][0], b = S.r->R[i][1] - GSC * S.r->R[3][1], c = S.r->R[i][2] - GSC * S.r->R[3][2];
+        O.gn[i] = (root((a * a + b * b) + c * c) + GSW * root((S.r->R[3][0] * S.r->R[3][0] + S.r->R[3][1] * S.r->R[3][1]) + S.r->R[3][2] * S.r->R[3][2])) * 1.001f;
     }
     float *const p = O.p[6];
-    if ((S.fam & 7) == DC_STRIP_NC) {   /* rs P - SD_SMALL_PX w(centre) > 0: certainly not small; P: the longer of the x / y rows' parts across w's */
+    if ((S.r->fam & 7) == DC_STRIP_NC) {   /* rs P - SD_SMALL_PX w(centre) > 0: certainly not small; P: the longer of the x / y rows' parts across w's */
         float P = 0.0f;
         const float iw = ww > 0.0f ? 1.0f / ww : 0.0f;
         for (int i = 0; i < 2; i++) {

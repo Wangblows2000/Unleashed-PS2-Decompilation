@@ -283,6 +283,7 @@ typedef struct {
     uint32_t fogmask, rgbor; const uint8_t *alut, *c8; uint32_t mode; int zok;   /* zok: depth fit (zsub, zmul = a, 1 / b) */
     float uf, vf, zscale;
     uint32_t zmax;                  /* largest Z the Z buffer format stores (ZBUF.PSM): the GS clamps vertex Z to it */
+    uint32_t geo;                   /* kx .. ofy are others than gs_pvr_vu_run_open's last */
 } fk_t;
 static fk_t fk;
 /* draw state to rebuild, and why: bit 1 + n for the n-th 64-bit word of gs (gw_reg's index), D_UPL: textures were sent, D_ALL: anything */
@@ -2449,7 +2450,7 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
     tgt_geometry(T);
     geo.none = x1 <= x0 || y1 <= y0;
     cur.tgt = ti; T->dxy = xy; T->dsc = sc;
-    fk.kx = T->sx / 16.0f; fk.ky = T->sy / 16.0f;
+    fk.kx = T->sx / 16.0f; fk.ky = T->sy / 16.0f; fk.geo = 1;
     fk.ofx = (float)(xy & 0xFFFF);
     /* Interlace field offset: the game alternates OFY by 8 (half a GS line: 1824.0 / 1824.5) every frame for the PS2's
      * interlaced output. The PVR shows each frame whole and progressive, so on screen targets that half line is a
@@ -3673,16 +3674,17 @@ __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *c
 }
 typedef uint32_t __attribute__((may_alias)) u32a;
 static __attribute__((noinline)) void run_rare(const dc_vu1_ta_t *const k, dc_strip_s_t *const s) {   /* a turned second layer; orthographic: the depth from Z */
-    s->yu = s->xu * k->ua; s->yv = s->xv * k->va;
-    if (s->orth) { s->zs = k->zsub; s->zm = k->zmul; s->za = k->zadd; s->oq = (k->mode != 0) & (k->flat ^ 1); s->od = (s->oq ^ 1) | (uint32_t)(k->zadd == 0.0f); }
+    s->yu = s->r->xu * k->ua; s->yv = s->r->xv * k->va;
+    if (s->r->orth) { s->zs = k->zsub; s->zm = k->zmul; s->za = k->zadd; s->oq = (k->mode != 0) & (k->flat ^ 1); s->od = (s->oq ^ 1) | (uint32_t)(k->zadd == 0.0f); }
 }
 __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
     const int l = cur.list;
+    const dc_rows_t *const r = s->r;
     uint32_t *d = ta_wp[l];
-    const uint32_t cu = s->cull << PVR_TA_PM1_CULLING_SHIFT;       /* (culling: a batch and a header of its own) */
-    if (lserial[l] != cur.serial || s->cull != PVR_CULLING_SMALL) {
+    const uint32_t cu = r->cull << PVR_TA_PM1_CULLING_SHIFT;       /* (culling: a batch and a header of its own) */
+    if (lserial[l] != cur.serial || r->cull != PVR_CULLING_SMALL) {
         scn_t *const sn = &scn[seg_scn[cur_seg]];
-        lserial[l] = s->cull != PVR_CULLING_SMALL ? 0 : cur.serial;
+        lserial[l] = r->cull != PVR_CULLING_SMALL ? 0 : cur.serial;
         if (cur.clip_en ? (sn->cm[l] ^ 2) | (cur.cr ^ sn->cr[l]) : sn->cm[l] ^ 1) { clip_to(sn, l, cur.clip, cur.clip_en); d = ta_wp[l]; }
         if (d == ta_we[l]) d = ta_grow(l);
         const uint32_t *h = (const uint32_t *)&cur.hdr;
@@ -3700,21 +3702,26 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     const uint32_t flat = !cur.textured, fog = k->fogmask, tl = k->rgbor;
     k->flat = flat; if (zc.ok) k->mode |= flat;
     k->nput = k->fan = k->ntri = k->pre = 0; k->last = NULL;
-    const float *f = &fk.kx, *r = s->R[0];
-    const float fx = *f++, fy = *f++, kx = 16.0f * fx, ox = -(*f++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*f++ + 0.5f) * fy;
-    float *m = s->M;
-    int j = 4;
-    do { const float w = r[12]; *m++ = r[0] * kx + ox * w; *m++ = r[4] * ky + oy * w; *m++ = r[8]; *m++ = w; r++; } while (--j);
+    if ((s->mr != r) | fk.geo) {                                 /* (a third to half of the meshes have the rows of the one before) */
+        const float *f = &fk.kx, *q = r->R[0];
+        const float fx = *f++, fy = *f++, kx = 16.0f * fx, ox = -(*f++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*f + 0.5f) * fy;
+        float *m = s->M;
+        int j = 4;
+        do { const float w = q[12]; *m++ = q[0] * kx + ox * w; *m++ = q[4] * ky + oy * w; *m++ = q[8]; *m++ = w; q++; } while (--j);
+        s->mr = r; fk.geo = 0;
+    }
+    const float *f = &fk.ua, *q = r->uv;
     const float ua = *f++, ub = *f++, va = *f++, vb_ = *f;
-    r += 12; m++;                                    /* uv; k.fb */
-    *m++ = s->fb; *m++ = *r++ * ua; *m++ = *r++ * ua + ub; *m++ = *r++ * va; *m = *r * va + vb_;
+    float u = *q++ * ua, v = *q++ * ua + ub, x = *q++ * va, y = *q++ * va + vb_;
     dc_strip_k_t *const c = &s->k;
+    c->ua = u; c->ub = v; c->va = x; c->vb = y;
+    c->fb = *q++; c->fa = *q;
     const uint8_t *const at = k->alut;
     c->cm = ~0u; c->co = tl; c->fogmask = fog; s->fn = s->fns[fog != 0]; s->at = NULL;
-    if (at != c8lut) { if (at[0] != at[255]) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)at[0] << 24; } }
+    if (at != c8lut) { if (at != alut_k) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)alut_kv << 24; } }   /* (fk_alut: alut_p rises from under 128 to over 127, alut_k is alut_kv) */
     s->od = 0; s->av = cur.avmin | (cur.avmin == 0);       /* (1: alpha 0 is told by a batch, dc_strip.c far_to) */
-    k->zf = s->zi = s->zf = 1.0f; s->ln = s->lo;
-    if (__builtin_expect(s->orth | (*(const u32a *)&s->xu | *(const u32a *)&s->xv), 0)) run_rare(k, s);
+    k->zf = s->zi = s->zf = 1.0f; s->ln = r->lo;
+    if (__builtin_expect(r->orth | (*(const u32a *)&r->xu | *(const u32a *)&r->xv), 0)) run_rare(k, s);
     vb.on = vb.drawn = 1; vb.fan = vb.nv = vb.npos = 0;
     vb.t0 = 0x8000u; vb.t1 = 0x300E4000u; vb.t2 = 0x412u; vb.t3 = 0;    /* dc_strip.c rt */
     VU_FGEN(7u);
