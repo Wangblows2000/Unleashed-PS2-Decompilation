@@ -387,7 +387,7 @@ build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platfor
 	kos-cc -c build/game/stubs.c -o $@
 	python3 tools/audit/gen_wide_ind.py src/game/wide_indirect.txt build/game/wide_ind.c   # docs/ABI_AUDIT.md class 2
 	kos-cc -c -O2 build/game/wide_ind.c -o build/game/wide_ind.o   # -O2: memo probes and fill budget inline in dc_ic_miss[_w] (P3)
-# fnptr.c (gamelink): game_funcs (PS2 -> SH-4 function, resident) and game_fnptr (code pointers in the data window).
+# fnptr.c (gamelink): game_funcs (PS2 -> SH-4 function, at the end of .cold) and game_fnptr (code pointers in the data window).
 # game_fnptr goes to the non-loaded section .fnptr_build: the link resolves it (--wrap included), tools/make_psdata.py
 # patches PSDATA.BIN from it, and it costs no RAM (was 166,808 B of .rodata plus a boot loop). make_psdata.py reads
 # that section, so it is a prerequisite here.
@@ -482,14 +482,13 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/entry_amb.py tools/cold_head_check.py tools/movca_order.py | build/coldlz   # GAME_WRAPS
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/cold_head_check.py tools/movca_order.py | build/coldlz   # GAME_WRAPS
 	python3 tools/native_names.py
 	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not)
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	$(call PLACECHECK,build/hole.txt) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(call PLACECHECK,-); } || { rm -f $@; false; }   # the listed functions and objects lie at their cache indexes; the padding of .bss is used; _end below END_LIMIT
-	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
 	python3 tools/cold_head_check.py $@ || { rm -f $@; false; }   # play..load tiers inside the pinned VRAM head (dc_cold.c L2_HEAD)
 	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \
 	  [ ! -s build/wraps.miss ] || { echo "GAME_WRAPS nothing calls (vtable-only functions are named func_XXXXXXXX in fnptr.c):" `cat build/wraps.miss`; rm -f $@; false; }

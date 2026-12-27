@@ -2439,14 +2439,13 @@ def main(roots):
         tab = sorted(addr_sym.items()); pat_names = {x for _, x in pats}   # built once (per entry: ~70 CPU-s a run)
         for a2, n in tab:
             if n not in pat_names: f.write(f'extern void {n}(void);\n')
-        f.write('const struct { uint32_t ps2; void (*fn)(void); } game_funcs[] = {\n')
+        # read only when a raw PS2 address is called and mips_resolve's memo misses: paged (coldsplit.py puts .coldro at the end of
+        # .cold), 8,192 rows a page, with the first key of each page resident
+        f.write('const struct { uint32_t ps2; void (*fn)(void); } game_funcs[] __attribute__((section(".coldro.game_funcs"), aligned(65536))) = {\n')
         for a2, n in tab: f.write(f'  {{0x{a2:08X}u, {n}}},\n')
         f.write('};\nconst unsigned game_funcs_count = sizeof game_funcs / sizeof game_funcs[0];\n')
-        # entries mips_resolve's slow path must recognise (src/platform/dc_mips_rt.c): word 0 = count, then sorted SH-4
-        # addresses, written into the linked ELF by tools/entry_amb.py (Makefile link rule). Capacity 1/4 of the
-        # entries: 1,450 is usual, but 4,294 of 26,084 were measured when a much-called cold function lay at an address whose low
-        # half reads as bsr (0x4002B42C: the last constant in front of 2,283 entries); entry_amb.py fails the link beyond it.
-        f.write(f'const uint32_t dc_entry_amb[1 + {len(tab) // 4 + 64}] __attribute__((section(".rodata.dc_entry_amb"))) = {{0}};\n')
+        f.write('const uint32_t game_funcs_key[] = {' + ', '.join(f'0x{a:08X}u' for a, _ in tab[::8192]) + '};\n')
+        f.write('const unsigned game_funcs_pages = sizeof game_funcs_key / sizeof game_funcs_key[0];\n')
     nm_save()
     with open(os.path.join(OUT, 'report.txt'), 'w') as f:
         f.write(f'fnptr_patches {len(pats)} fragments_skipped {nfrag} not_code_pointer {sum(map(len, fnskip.values()))}\n')
