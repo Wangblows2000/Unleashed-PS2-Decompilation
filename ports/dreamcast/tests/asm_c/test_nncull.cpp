@@ -207,17 +207,18 @@ static void small_objects(void) {
         }
         M32(va) = ti;
     }
-    /* rings: the same places in other matrix slots from call to call */
+    /* rings: the same places in other matrix slots from call to call, of two sizes in every other list; all kept in another mode of the game */
     M32(0x0087099Cu) = 4; M32(0x00873CD0u) = 0; MF(ob + 0xC) = 0.4f; for (int k = 0; k < 3; k++) MF(ob + 4 * k) = 0;
     long rk[2] = {0, 0};
     for (int i = 0; i < 20000; i++) {
-        const double p11 = rnd() & 1 ? 1.7 : 3.0; MF(0x0089C6F4u) = (f32)p11; const double fin = 0.4 * p11 * 240.0 / 1.5, lim = fin > 116.0 ? fin : 116.0;
-        const u32 L = HEAP + 0x1000u, m = 1 + rnd() % 20; double z[20]; for (u32 k = 0; k < m; k++) do z[k] = lim * (0.6 + 0.8 * (rnd() % 1000) / 1000.0); while (fabs(z[k] / lim - 1) < 1e-3);
+        const double p11 = rnd() & 1 ? 1.7 : 3.0; MF(0x0089C6F4u) = (f32)p11; const int other = !(rnd() & 7), sizes = rnd() & 1; M32(0x0087099Cu) = other ? 6 : 4;
+        const u32 L = HEAP + 0x1000u, m = 1 + rnd() % 20; double z[20], lim[20]; f32 sc[20];
+        for (u32 k = 0; k < m; k++) { sc[k] = sizes && (rnd() & 1) ? 1.5f : 1.0f; const double fin = 0.4 * sc[k] * p11 * 240.0 / 1.5; lim[k] = fin > 116.0 ? fin : 116.0; do z[k] = lim[k] * (0.6 + 0.8 * (rnd() % 1000) / 1000.0); while (fabs(z[k] / lim[k] - 1) < 1e-3); }
         for (int call = 0; call < 3; call++) {
             u32 w[20], wn = 0; const u32 rot = rnd() % m;
             for (u32 k = 0; k < m; k++) {
-                const u32 a = NODES + 0x40u * ((k + rot) % m); for (int q = 0; q < 16; q++) MF(a + 4 * q) = q % 5 ? 0.0f : 1.0f;
-                MF(a + 56) = (f32)-z[k]; M32(L + 4 * k) = a; if (z[k] < lim) w[wn++] = a; rk[z[k] < lim]++;
+                const u32 a = NODES + 0x40u * ((k + rot) % m); for (int q = 0; q < 16; q++) MF(a + 4 * q) = q % 5 ? 0.0f : q < 15 ? sc[k] : 1.0f;
+                MF(a + 56) = (f32)-z[k]; M32(L + 4 * k) = a; if (other || z[k] < lim[k]) w[wn++] = a; rk[z[k] < lim[k]]++;
             }
             rcalls = 0; const u32 v = __wrap_func_005339B0(ob, L, 0, 0x105, 0, m, 0); cases++;
             if (rcalls != (wn != 0) || (wn && (rn != wn || memcmp(rl, w, 4 * wn) || v != 7))) if (fails++ < 10) printf("test_nncull: rings: %u of %u kept, %u expected\n", rn, m, wn);
