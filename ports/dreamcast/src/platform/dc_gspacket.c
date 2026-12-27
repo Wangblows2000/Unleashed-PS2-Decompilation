@@ -202,6 +202,7 @@ __attribute__((noinline)) void dc_gp_flush_now(void) {
     gp_seen(t0, t - t0);
     GP_W(c + 0x24) = t; GP_W(c + 0x3C) = GP_W(c + 0x3C) + ((t - t0) >> 4);
     GP_W(c + 0x44) = 1;
+    if (__builtin_expect(c != gp_chan(GP_CTX), 0)) gp_gs_off();    /* the channel changed since: another chain, nothing is known of it */
     __builtin_prefetch((const void *)(uintptr_t)(t + 32));
 }
 /* a value other than the last one given */
