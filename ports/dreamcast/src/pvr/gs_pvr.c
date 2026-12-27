@@ -5129,19 +5129,20 @@ static int opb_fine;
 static int opb_fits(int si) {
     if (strm < 0) { memset(ta_opb_tile, 0, sizeof ta_opb_tile); opb_fine = 0; }
     const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, ow = strm >= 0 ? strm_ow : 0;
+    const int known = ta_opb_moves;                         /* reg is what was sent, also when it is 0: nothing yet, or no tile past its first block */
     const uint32_t cap = TA_OPB_CAPP(strm >= 0 ? ta_pass + (uint32_t)strm_more : 0) - TA_OPB_OP * TA_TILES;
     uint32_t ns, np;
     opb_lim = TA_NCHUNKS;
     /* No register: the sampled runs cut strips short, which makes their boxes too small (up to a fifth of the pointers missing). */
-#define OPB_RES(w) (reg ? (w) : (w) + (w) / 5u)
-    for (int coarse = reg && !opb_fine; ; coarse = 0) {
+#define OPB_RES(w) (reg ? (w) : (w) + (w) / 5u)            /* (also where the register says 0: then all of it is the sample's) */
+    for (int coarse = known && !opb_fine; ; coarse = 0) {
         const uint32_t n = opb_scan(si, coarse ? TA_OPB_RUN / 4 : TA_OPB_RUN), p = opb_p[0] + opb_p[1] + opb_p[2];
         const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_draw : 0) + n;
         const uint32_t held = (ta_used - ta_nfree) * TA_CHUNK;                   /* pool entries, whosever */
         ns = all > TA_POOL_ENTRIES ? all : TA_POOL_ENTRIES; np = (n > held ? n : held) + 64u;
         const uint32_t ds = (sp + p) / (ns / 64u), dp = p / (np / 64u), d = ds > dp ? ds : dp;   /* pointers per 64 entries */
         const uint32_t q = p + 2u * d * (TA_POOL_ENTRIES / 64u);
-        if (OPB_RES((reg ? reg : sp + sp / 7u + ow) + q + q / 7u) <= (coarse ? cap / 2 : cap)) return 1;
+        if (OPB_RES((known ? reg : sp + sp / 7u + ow) + q + q / 7u) <= (coarse ? cap / 2 : cap)) return 1;
         if (!coarse) break;
         opb_fine = 1;
     }
@@ -5150,7 +5151,7 @@ static int opb_fits(int si) {
         for (;;) {
             uint32_t sent;
             const uint32_t w = ta_opb_words(256u + e / ns, 256u + e / np, &sent);
-            if (OPB_RES((reg ? reg : sent + ow) + (w - sent)) <= cap) return 1;
+            if (OPB_RES((known ? reg : sent + ow) + (w - sent)) <= cap) return 1;
             if (all_read) break;
             opb_scan(si, TA_CHUNK); all_read = 1;
         }

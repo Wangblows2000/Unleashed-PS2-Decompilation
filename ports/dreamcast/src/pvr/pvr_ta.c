@@ -324,11 +324,14 @@ static void opb_unit(void) {                /* ta_open, for every scene */
     }
     opb_sh = sh;
 }
+int ta_opb_moves;
 uint32_t ta_opb_sent(void) {
     if (opb_sh < 0) return 0;
     ta_sync();                              /* what is still on its way is not in the register: the bound would be too low */
     const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << opb_sh;
-    return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
+    if (pos == init) return 0;              /* no block beyond the tiles' first ones yet, or a TA that does not count (Flycast): ta_opb_moves tells */
+    ta_opb_moves = pos > init && pos <= PVR_GET(PVR_TA_OPB_END);
+    return ta_opb_moves ? (pos - init) >> 2 : 0;
 }
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
  * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries, coarse (a quarter of it) 96. The user clip
