@@ -4,7 +4,10 @@
  * func_003D32F0 (self): an orb is 1 + 16 quads that face the camera (the body, then its trail in the second texture).  The original sends a matrix, a
  *   program start and a vertex packet for each, after three matrix products.  Here the quads of all orbs of a texture go in one DMA tag (DC_QUADS,
  *   dc_quad.h), and only row 3 of the matrix differs from one to the next: camera * translation * R, R the inverse of the camera's rotation.
- *   No packet for a quad with all corners at or behind the eye's plane.
+ *   No packet for a quad with all corners at or behind the eye's plane, or beyond an edge of the picture.
+ *   The trail is light added to light, its points at most 0.0875 apart and 0.315 wide: points that nearly coincide in the picture become one quad at their
+ *   weighted middle, with the sum of their light as long as a quad can carry it.  With more than NEAR orbs in the picture the farther ones get a quad for
+ *   every two points.  Points of less than SMALL pixels are left out, faded over the pixel before.
  * func_003D2BD0 (self, fields an update): flight, bounce, homing and the trail.  An orb that has bounced uses the ray's answer only while it falls:
  *   the ray is left out otherwise. */
 #include <stdint.h>
@@ -52,6 +55,54 @@ static inline uint32_t orb_colour(const uint32_t c) {   /* func_005265A0: r in t
     return (r + 1) >> 1 | ((g + 1) >> 1) << 8 | ((b + 1) >> 1) << 16 | a << 24;
 }
 
+#define SAME 0.12f             /* of a point's width: two of them are one (small ones: up to a pixel more) */
+#define SMALL 1.0f             /* pixels (480 lines) */
+#define EDGE 1.25f             /* of the half picture */
+#define NEAR 6
+typedef struct { pt_many_t many; uint32_t model[8]; const float *f; float q[4], x, y, sum, top, one; uint32_t n, c; } orb_run_t;
+static void orb_put(orb_run_t *u, const float *q, uint32_t colour) {
+    const uint32_t d = pt_many_slot(&u->many, P32(u->model));
+    float *const o = PF(d);
+    memcpy(o, u->f, 48);
+    o[12] = q[0]; o[13] = q[1]; o[14] = q[2]; o[15] = q[3];
+    W(d + 0x40) = colour; W(d + 0x44) = 0; W(d + 0x48) = 0; W(d + 0x4C) = 0;
+    pt_many_put(&u->many);
+}
+static void orb_flush(orb_run_t *u) {   /* the points kept so far, as one quad */
+    if (u->n == 1) orb_put(u, u->q, u->c);
+    else if (u->n) {
+        const float k = 1.0f / u->sum, a = u->sum < 128.0f ? u->sum : 128.0f, more = u->sum / a;
+        float q[4];
+        uint32_t c = (uint32_t)(int32_t)(a + 0.5f) << 24;
+        for (int l = 0; l < 4; l++) q[l] = u->q[l] * k;
+        for (int l = 0; l < 24; l += 8) { const float v = (float)(int32_t)(u->c >> l & 255) * more + 0.5f; c |= (uint32_t)(int32_t)(v < u->one ? v : u->one) << l; }
+        orb_put(u, q, c);
+    }
+    u->n = 0;
+}
+/* a point of the trail: q its middle in clip space, c its colour, wide its width times w in pixels */
+static void orb_point(orb_run_t *u, const float *q, uint32_t c, float wide, int far) {
+    if (!(q[3] > 0.25f)) { orb_flush(u); if (c >> 24) orb_put(u, q, c); return; }
+    const float iw = 1.0f / q[3], size = wide * iw, x = q[0] * iw * 320.0f, y = q[1] * iw * 240.0f;
+    if (size < SMALL) return;
+    if (size < SMALL + 1.0f) c = (c & 0xFFFFFF) | (uint32_t)(int32_t)((float)(int32_t)(c >> 24) * (size - SMALL)) << 24;
+    if (!(c >> 24)) return;
+    const float a = (float)(int32_t)(c >> 24);
+    if (u->n) {
+        const float dx = x - u->x, dy = y - u->y, lim = SAME * size + (size < 4.0f ? 1.0f - 0.25f * size : 0.0f);
+        if ((far && u->n == 1) || (dx * dx + dy * dy <= lim * lim && (u->sum + a) * u->top <= 128.0f * u->one)) {
+            if (u->n++ == 1) for (int l = 0; l < 4; l++) u->q[l] *= u->sum;
+            for (int l = 0; l < 4; l++) u->q[l] += q[l] * a;
+            u->sum += a;
+            return;
+        }
+        orb_flush(u);
+    }
+    const uint32_t r = c & 255, g = c >> 8 & 255, b = c >> 16 & 255, m = r > g ? r : g;
+    u->n = 1; u->c = c; u->x = x; u->y = y; u->sum = a; u->top = (float)(int32_t)(m > b ? m : b);
+    for (int l = 0; l < 4; l++) u->q[l] = q[l];
+}
+
 uint32_t __wrap_func_003D32F0(uint32_t self) {
     uint32_t list[32], n = 0;
     for (uint32_t i = 0; i < 32; i++) {
@@ -84,16 +135,24 @@ uint32_t __wrap_func_003D32F0(uint32_t self) {
     func_00527EB0(0);
     float h = F(0x008701B8u);
     const float tenth = F(0x0087046Cu);
+    float depth[32], last = 3.0e38f;                  /* of the bodies in the picture; beyond the last one: far */
+    for (uint32_t i = 0; i < n; i++) depth[i] = 3.0e38f;
     for (uint32_t pass = 0; pass < 2; pass++) {
+        if (pass && n > NEAR) for (uint32_t k = 0; k < n; k++) {   /* the NEAR-th smallest */
+            uint32_t less = 0, same = 0;
+            for (uint32_t i = 0; i < n; i++) { less += depth[i] < depth[k]; same += depth[i] == depth[k]; }
+            if (less < NEAR && less + same >= NEAR) last = depth[k];
+        }
         func_000DA6D0(self + 0x3AA8, 0, 0, pass);
         func_005256E0(func_000DA3B0(self + 0x3AA8), pass);
         if (pass) h *= F(0x00870310u);
         func_00526050(4, 1, 0, 0);
         const float x = h * f[3], y = h * f[7];
         const float wide = __builtin_fabsf(x) + __builtin_fabsf(y);   /* the nearest corner's w - the centre's */
-        pt_many_t many = { 0, 0, 0 };
-        uint32_t model[8];
-        model[7] = P32(UVS);
+        const float ex = h * (__builtin_fabsf(f[0]) + __builtin_fabsf(f[4])), ey = h * (__builtin_fabsf(f[1]) + __builtin_fabsf(f[5]));
+        const float size = 2.0f * h * 240.0f * __builtin_fabsf(P[5]);
+        orb_run_t run;
+        run.many.n = 0; run.n = 0; run.f = f; run.one = W(FULL) ? 128.0f : 255.0f; run.model[7] = P32(UVS);
         for (uint32_t i = 0; i < n; i++) {
             const uint32_t e = list[i];
             uint8_t *const b = (uint8_t *)(uintptr_t)e;
@@ -101,7 +160,7 @@ uint32_t __wrap_func_003D32F0(uint32_t self) {
             uint32_t c = kind;
             if (!b[0x1C9]) continue;                  /* faded out in the first pass */
             for (uint32_t k = 0; k < 4; k++) { const uint32_t v = e + 0x100 + 0x18 * k; F(v) = k < 2 ? -h : h; F(v + 4) = k & 1 ? -h : h; W(v + 8) = 0; }
-            model[6] = e + 0x100;
+            run.model[6] = e + 0x100;
             for (uint32_t j = 0; j < (pass ? 16u : 1u); j++) {
                 float a;
                 c = kind;
@@ -120,16 +179,13 @@ uint32_t __wrap_func_003D32F0(uint32_t self) {
                 for (int l = 0; l < 4; l++) m[l] = base[l] + r[15] * (((p[0] * C[l] + p[1] * C[4 + l]) + p[2] * C[8 + l]) + C[12 + l]);
                 for (int l = 0; l < 4; l++) q[l] = ((P[l] * m[0] + P[4 + l] * m[1]) + P[8 + l] * m[2]) + P[12 + l] * m[3];
                 if (wide + q[3] <= 0.0f) continue;
-                const uint32_t d = pt_many_slot(&many, P32(model));
-                float *const o = PF(d);
-                memcpy(o, f, 48);
-                o[12] = q[0]; o[13] = q[1]; o[14] = q[2]; o[15] = q[3];
-                W(d + 0x40) = orb_colour(c); W(d + 0x44) = 0; W(d + 0x48) = 0; W(d + 0x4C) = 0;
-                pt_many_put(&many);
+                if (q[3] > 0.0f && (__builtin_fabsf(q[0]) - ex > EDGE * q[3] || __builtin_fabsf(q[1]) - ey > EDGE * q[3])) continue;
+                if (pass) orb_point(&run, q, orb_colour(c), size, depth[i] > last); else { depth[i] = q[3]; orb_put(&run, q, orb_colour(c)); }
             }
+            orb_flush(&run);
             for (uint32_t k = 0; k < 4; k++) W(e + 0x10C + 0x18 * k) = c;
         }
-        pt_many_close(&many);
+        pt_many_close(&run.many);
         func_005267A0();
     }
     return 0;

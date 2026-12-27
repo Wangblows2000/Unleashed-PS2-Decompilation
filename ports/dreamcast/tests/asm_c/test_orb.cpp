@@ -1,6 +1,7 @@
 /* Host part of tests/asm_c/test_orb.sh: src/platform/dc_orb.c against the translated originals 003D32F0 (draw) and 003D2BD0 (update) with their call
  * trees, at their own addresses.  Draw: the packets the original sends, quad for quad, without those with all corners at w <= 0, in the same order between the
- * same state calls (each stub leaves a tag with its arguments).  Update: several in a row; the ray's answer follows from what it is asked. */
+ * same state calls (each stub leaves a tag with its arguments).  (With the
+ * trail's thinning switched off: test_orb.sh.  "picture": as it is, the light of both sides at every quad of the original's.)  Update: several in a row; the ray's answer follows from what it is asked. */
 #include <initializer_list>
 #include <math.h>
 #include <stdint.h>
@@ -29,7 +30,7 @@ static long rays[2], handed; static int side;
 extern "C" {
 volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i; u32 dc_ee_sa;
 f32 dc_vu0_vf[32][4] __attribute__((aligned(16))), dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4]; u32 dc_vu0_vi[32];
-static u8 h_stack[1 << 16] __attribute__((aligned(16))); u32 h_sp;
+static u8 h_stack[1 << 20] __attribute__((aligned(16))); u32 h_sp;
 u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_stack) abort(); return h_stack + sizeof h_stack - h_sp; }
 void mips_bad_jump(const char *f, u32 t) { printf("bad jump %s %08x\n", f, t); abort(); }
 void mips_trap_insn(const char *i, const char *f) { printf("trap %s %s\n", i, f); abort(); }
@@ -86,10 +87,28 @@ static u8 s0[RSZ], s1[RSZ], s2[RSZ], g0[0x2000], g1[0x2000], g2[0x2000];
 static void save(u8 *r, u8 *g) { memcpy(r, PTR(SELF), RSZ); memcpy(g, PTR(0x00872000u), 0x2000); }
 static void load(const u8 *r, const u8 *g) { memcpy(PTR(SELF), r, RSZ); memcpy(PTR(0x00872000u), g, 0x2000); }
 static u32 out[2][100000], on[2]; static long quads, hidden, tags[2];
+struct sprite { f32 x, y, half, c[3]; }; static sprite sp[2][2000]; static int sn[2], pict;   /* pixels */
+static void sprite_of(int k, const u32 *mtx, const u32 *v0, const u32 *rgba) {   /* v0: the first corner */
+    f32 m[16], h; memcpy(m, mtx, 64); memcpy(&h, v0 + 1, 4); if (m[15] <= 0.3f || sn[k] == 2000) return;
+    sprite &s = sp[k][sn[k]++]; s.x = m[12] / m[15] * 320; s.y = m[13] / m[15] * 240; s.half = fabsf(h) * 1.7f * 240 / m[15];
+    for (int c = 0; c < 3; c++) s.c[c] = rgba[c] / (M32(0x00873DDCu) ? 128.0f : 255.0f) * rgba[3] / 128.0f;
+}
+static double err[2][2], errs[2]; static long pts[2], shown[2][2];
+static void picture(int many) {   /* the framebuffer's sums, saturated */
+    for (int k = 0; k < 2; k++) shown[many][k] += sn[k];
+    for (int i = 0; i < sn[0]; i++) {
+        const sprite &at = sp[0][i]; if (fabsf(at.x) > 320 || fabsf(at.y) > 240 || at.half < 1.6f) continue;
+        for (int o = 0; o < 2; o++) {
+            const f32 x = at.x + (o ? 0.6f * at.half : 0), y = at.y; f32 I[2][3] = {{0}};
+            for (int k = 0; k < 2; k++) for (int j = 0; j < sn[k]; j++) { const sprite &q = sp[k][j]; const f32 d = 1 - ((q.x - x) * (q.x - x) + (q.y - y) * (q.y - y)) / (q.half * q.half); if (d > 0) for (int c = 0; c < 3; c++) I[k][c] += q.c[c] * d * d; }
+            for (int c = 0; c < 3; c++) { const double e = fabs(fminf(1, I[0][c]) - fminf(1, I[1][c])); pts[many]++; errs[many] += e; if (e > err[many][0]) err[many][0] = e; }
+        }
+    }
+}
 static void put(int k, const void *p, u32 words) { if (on[k] + words > 100000) abort(); memcpy(out[k] + on[k], p, 4 * words); on[k] += words; }
 /* the tags as a list of marks and quads {matrix, 4 x (x y z, r g b a, u v)}; hidden ones left out */
 static int flat(int k, const u8 *r) {
-    on[k] = 0; u32 mtx[16] = { 0 };
+    on[k] = 0; sn[k] = 0; u32 mtx[16] = { 0 };
     for (const u8 *t = r + (TAGS - SELF); *(u32 *)t != 0x5A5A5A5Au; t += 16) {
         const u32 *T = (const u32 *)t;
         if (T[0] >> 16 == 0xFFFF) { put(k, t, 2); continue; }
@@ -98,7 +117,7 @@ static int flat(int k, const u8 *r) {
         if (w[0] == 0x5155u) {
             if (n != 24 + 20 * w[1] || !w[1]) return printf("size of a packet\n"), 0;
             for (u32 i = 0; i < w[1]; i++) {
-                const u32 *q = w + 24 + 20 * i; put(k, q, 16);
+                const u32 *q = w + 24 + 20 * i, co[4] = { q[16] & 255, q[16] >> 8 & 255, q[16] >> 16 & 255, q[16] >> 24 }; sprite_of(k, q, w + 4, co); if (!co[3]) continue; put(k, q, 16);
                 for (int j = 0; j < 4; j++) { u32 v[9]; f32 uv[2], o[2]; memcpy(v, w + 4 + 3 * j, 12); for (int l = 0; l < 4; l++) v[3 + l] = q[16] >> 8 * l & 255; memcpy(uv, w + 16 + j, 4); memcpy(uv + 1, w + 20 + j, 4); memcpy(o, q + 17, 8); uv[0] += o[0]; uv[1] += o[1]; memcpy(v + 7, uv, 8); put(k, v, 9); }
             }
         } else if (n == 20 && w[3] == 0x6C0401FCu) memcpy(mtx, w + 4, 64);
@@ -108,7 +127,8 @@ static int flat(int k, const u8 *r) {
             f32 m[16]; memcpy(m, mtx, 64); int h = 1;
             for (int j = 0; j < 4; j++) { f32 v[3]; memcpy(v, w + 12 + 12 * j, 12); h &= ((v[0] * m[3] + v[1] * m[7]) + v[2] * m[11]) + m[15] <= 0.0f; }
             if (h) { hidden++; continue; }
-            quads++; put(k, mtx, 16);
+            if (!w[19]) continue;   /* light of no strength */
+            quads++; sprite_of(k, mtx, w + 12, w + 16); put(k, mtx, 16);
             for (int j = 0; j < 4; j++) { const u32 *v = w + 12 + 12 * j; put(k, v, 3); put(k, v + 4, 4); put(k, v + 8, 2); }
         } else return printf("tag of %u words, %08x %08x\n", n, w[0], w[3]), 0;
     }
@@ -117,7 +137,7 @@ static int flat(int k, const u8 *r) {
 static int run(int argc, char **argv) {
     char nm[] = "/tmp/toXXXXXX"; int fd = mkstemp(nm); unlink(nm); if (ftruncate(fd, WSZ)) return 2;
     for (u32 at : { WLO, 0x30000000u + WLO }) if (mmap(PTR(at), WSZ, 3, MAP_SHARED | MAP_FIXED_NOREPLACE, fd, 0) != PTR(at)) { printf("map\n"); return 2; }
-    dc_vu0_vf[0][3] = 1.0f;
+    dc_vu0_vf[0][3] = 1.0f; pict = argc > 2;
     const struct { u32 a, v; } K[] = { { 0x008701B8u, 0x3EB33333u }, { 0x00870310u, 0x3EE66666u }, { 0x0087046Cu, 0x3DCCCCCDu }, { 0x00870474u, 0x3DB33333u }, { 0x008700A4u, 0x358637BDu } };
     for (auto &k : K) M32(k.a) = k.v;
     MF(0x008701DCu) = 1.7f; MF(0x00870470u) = 0.09f; MF(0x008702E8u) = 1.3f; MF(0x00870478u) = 1.35f; MF(0x007F32F4u) = 1.0f; M32(0x007F32FCu) = 0x0084A2C0u;
@@ -132,15 +152,16 @@ static int run(int argc, char **argv) {
         M32(CAM) = CAM + 0x40; M32(CAM + 0x40 + 0x24) = 0x00123450u; M32(0x00872CACu) = CAM;
         { f32 m[16] = { cosf(ay), sinf(ax) * sinf(ay), cosf(ax) * sinf(ay), 0, 0, cosf(ax), -sinf(ax), 0, -sinf(ay), sinf(ax) * cosf(ay), cosf(ax) * cosf(ay), 0, 0, 0, 0, 1 };
           for (int l = 0; l < 3; l++) m[12 + l] = -(m[l] * cx[0] + m[4 + l] * cx[1] + m[8 + l] * cx[2]); memcpy(PTR(CAM + 0x100), m, 64);
-          f32 p[16] = { 512, 0, 0, 0, 0, -400, 0, 0, 2048, 2048, 8388608.0f, -1, 0, 0, -1000, 0 }; memcpy(PTR(0x0089C6E0u), p, 64); }
-        const u32 want = 1 + rnd() % 5; const f32 fields = rnd() % 16 ? 1 + rnd() % 4 : 10;   /* an update */
+          f32 p[16] = { 1.3f, 0, 0, 0, 0, 1.7f, 0, 0, 0, 0, 1.0f, -1, 0, 0, -1.0f, 0 }; memcpy(PTR(0x0089C6E0u), p, 64); }
+        const u32 want = 1 + rnd() % (pict && (rnd() & 1) ? 20 : 5); const f32 fields = rnd() % 16 ? 1 + rnd() % 4 : 10;   /* an update */
         M32(0x00872F48u) = PLAYER; M32(PLAYER + 0x170) = 0x00777000u; M32(0x00872FACu) = rnd(); for (int c = 0; c < 3; c++) MF(PLAYER + 0xF0 + 4 * c) = cx[c] + rr(-8, 8);
         M8(0x00873544u) = rnd() % 16 != 0; MF(0x007F32E0u) = 0; MF(0x007F32E4u) = -0.5f; MF(0x007F32E8u) = 0;
         for (u32 i = 0; i < 32; i++) for (u32 k = 0; k < 4; k++) { const u32 v = SELF + 0x50 + 0x1D0 * i + 0x110 + 0x18 * k; MF(v) = k & 1; MF(v + 4) = k >> 1; }
         for (u32 q = 0; q < want; q++) {
             const u32 e = SELF + 0x50 + 0x1D0 * (rnd() % 32); f32 p[3] = { MF(PLAYER + 0xF0) + rr(-w, w), MF(PLAYER + 0xF4) + rr(-3, 6), MF(PLAYER + 0xF8) + rr(-w, w) };
             if (!(rnd() % 6)) for (int c = 0; c < 3; c++) p[c] = MF(PLAYER + 0xF0 + 4 * c) + rr(-0.15f, 0.15f);
-            for (int j = 0; j < 16; j++) { for (int c = 0; c < 3; c++) MF(e + 16 * j + 4 * c) = p[c] + rr(-0.1f, 0.1f) * j; MF(e + 0x180 + 4 * j) = rnd() & 1 ? rr(0, 1) : 0.1f * (rnd() % 3); }
+            f32 t[3] = { p[0], p[1], p[2] }, to[3] = { rr(-1, 1), rr(-1, 1), rr(-1, 1) }; const f32 step = 0.0875f / 1.8f * rr(0, 1);   /* a trail */
+            for (int j = 0; j < 16; j++) { for (int c = 0; c < 3; c++) { MF(e + 16 * j + 4 * c) = t[c]; t[c] += step * to[c]; to[c] += rr(-0.3f, 0.3f); } MF(e + 0x180 + 4 * j) = rnd() & 1 ? rr(0, 1) : 0.1f * (rnd() % 3); }
             for (int c = 0; c < 3; c++) MF(e + 0x160 + 4 * c) = p[c], MF(e + 0x170 + 4 * c) = rr(-9, 9);
             MF(e + 0x1C0) = rr(0, 3); MF(e + 0x1C4) = rr(1, 9); M8(e + 0x1C9) = rnd() % 8 ? 1 + rnd() % 3 : 0; M8(e + 0x1C8) = 1 + rnd() % 3 + 16 * (rnd() & 1);
             if (odd) { if (rnd() & 1) M8(e + 0x1C8) = 4; else MF(e + 0x128) = 0.5f; }
@@ -159,6 +180,7 @@ static int run(int argc, char **argv) {
         int diff = 0;
         if (draw) {
             if (!flat(0, s1) || !flat(1, s2)) diff = 1;
+            else if (pict) picture(want > 5);
             else if (on[0] != on[1] || memcmp(out[0], out[1], 4 * on[0])) { diff = 2; u32 k = 0; while (k < on[0] && out[0][k] == out[1][k]) k++; if (!bad) printf("words %u %u, first %u: %08x %08x\n", on[0], on[1], k, out[0][k], out[1][k]); }
             for (u8 *r : { s1, s2 }) memset(r + (GCTX - SELF), 0, RSZ - (GCTX - SELF));
         } else { reached += *(u32 *)(s1 + 0x6000); }
@@ -168,6 +190,10 @@ static int run(int argc, char **argv) {
             if (bad < 3) for (u32 g = 0; g < 0x2000; g += 4) if (*(u32 *)(g1 + g) != *(u32 *)(g2 + g)) printf("global %x: %08x %08x\n", 0x00872000u + g, *(u32 *)(g1 + g), *(u32 *)(g2 + g));
         }
         if (diff) { if (bad < 3) printf("seed %u draw %d steps %u: difference %d\n", seed, draw, steps, diff); bad++; }
+    }
+    if (pict) {
+        for (int k = 0; k < 2; k++) { errs[k] /= pts[k] ? pts[k] : 1; if (err[k][0] > (k ? 0.3 : 0.06) || errs[k] > 0.002) bad++; }
+        printf("test_orb: picture: up to 5 orbs: %ld quads -> %ld, light off by %.4f at most, %.5f on average; up to 20: %ld -> %ld, %.4f, %.5f\n", shown[0][0], shown[0][1], err[0][0], errs[0], shown[1][0], shown[1][1], err[1][0], errs[1]);
     }
     printf("test_orb: %s, %u cases, %ld quads drawn, %ld hidden, tags %ld -> %ld; %ld orbs reached, rays %ld -> %ld, %ld handed back, %ld differ\n", bad ? "FAIL" : "OK", N, quads, hidden, tags[0], tags[1], reached, rays[0], rays[1], handed, bad);
     return bad != 0;

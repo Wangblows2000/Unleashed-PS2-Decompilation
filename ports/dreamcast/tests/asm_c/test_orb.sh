@@ -44,7 +44,11 @@ build() {
   $CXX -x c -O2 -Isrc -Isrc/platform -c -o $T/n.o $1
   $CXX -Wl,-Ttext-segment=0x58000000 -Wl,--gc-sections -o $2 $T/h.o $T/m_*.o $T/n.o $T/p.o
 }
-S=src/platform/dc_orb.c
+build src/platform/dc_orb.c $T/t; $T/t ${N:-6000} picture
+# every point of the trail by itself: the original's packets to the bit
+S=$T/all.c
+sed -e 's/^#define SMALL 1.0f /#define SMALL -9.0f /' -e 's/^#define EDGE 1.25f /#define EDGE 1e30f /' -e 's/^#define NEAR 6$/#define NEAR 99/' -e 's/u->top <= 128.0f \* u->one/u->top <= -1.0f/' src/platform/dc_orb.c > $S
+[ $(diff src/platform/dc_orb.c $S | grep -c '^>') = 4 ] || { echo "test_orb: the thinning is not off"; exit 1; }
 build $S $T/t; $T/t ${N:-6000}
 neg() {   # neg NAME SED-EXPR
   sed "$2" $S > $T/mut.c
@@ -57,7 +61,7 @@ neg "product order" 's/((p\[0\] \* C\[l\] + p\[1\] \* C\[4 + l\]) + p\[2\] \* C\
 neg "eye plane" 's/wide + q\[3\] <= 0.0f/wide + q[3] <= 1.0f/'
 neg "fade" 's/F(e + 0x180) < tenth/F(e + 0x180) < 0.05f/'
 neg "colour" 's/((b + 1) >> 1) << 16/(b >> 1) << 16/'
-neg "tag left open" 's/^        pt_many_close(&many);//'
+neg "tag left open" 's/^        pt_many_close(&run.many);//'
 neg "ray left out" 's/if (hit \&\& !(v\[1\] < 0.0f)) continue;/if (hit) continue;/'
 neg "trail" 's/j > 0; j--/j > 1; j--/'
 neg "early return" 's/b\[0x1C9\] = 3; return 0; }/b[0x1C9] = 3; continue; }/'
