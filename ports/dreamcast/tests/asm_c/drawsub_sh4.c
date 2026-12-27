@@ -15,6 +15,7 @@ float func_00516C70(uint32_t a) { return (float)a; }
 uint32_t func_005165D0(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e, float f) { return a + b + c + d + e + (uint32_t)f; }
 uint32_t Matrix4_Multiply(uint32_t a, uint32_t b, uint32_t c) { return __wrap_Matrix4_Multiply(a, b, c); }
 uint32_t dc_nncull_pic;
+void dc_pose_read(uint32_t p) { (void)p; }
 static uint32_t rs = 0x12345678u;
 static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 static float rf(float m) { return ((float)(int)(rnd() % 200001) - 100000.0f) * (m / 100000.0f); }
