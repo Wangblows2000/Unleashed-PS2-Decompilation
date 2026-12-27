@@ -107,7 +107,7 @@ int main(int argc, char **argv) {
                                    | (uint64_t)(rnd(9) != 0) << 34 | (uint64_t)(rnd(9) == 0) << 35 | (uint64_t)rnd(40) << 37 | (uint64_t)rnd(4) << 56); }
             else if (k < 44) { gen++; dirty |= D_UPL; }                                        /* a texture packet */
             else if (k < 47) SETR(GSC(test, c), te[rnd(9)]); else if (k < 50) SETR(GSC(alpha, c), al[rnd(8)] | (uint64_t)(rnd(2) ? 0x80 : rnd(256)) << 32);
-            else if (k < 52) SETR(GSC(clamp, c), rnd(16)); else if (k == 52) SETR(GSC(tex1, c), rnd(2) << 5);
+            else if (k < 52) SETR(GSC(clamp, c), rnd(16) | (uint64_t)rnd(3) << 14); else if (k == 52) SETR(GSC(tex1, c), rnd(2) << 5 | (uint64_t)rnd(3) << 32);
             else if (k == 53) SETR(GSC(frame, c), (rnd(6) ? 0xA0000 : 0xA0000 + rnd(8)) | (uint64_t)(rnd(4) ? 0 : 0xFFFFFF) << 32 | (uint64_t)rnd(2) << 24);
             else if (k == 54) SETR(GSC(zbuf, c), (uint64_t)(rnd(2) ? 0x31000000 : 0x30000000) | (uint64_t)rnd(2) << 32);
             else if (k == 55) SETR(GSC(scissor, c), (uint64_t)(rnd(2) ? 639 : 300) << 16 | (uint64_t)447 << 48);
