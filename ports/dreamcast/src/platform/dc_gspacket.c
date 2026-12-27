@@ -471,7 +471,8 @@ uint32_t __wrap_func_005380D0(uint32_t i) {   /* its length is only known at the
 #endif
     const uint32_t d = gp_open(GP_CTX, 0);
     o = d + 16 + 16 * n;
-    if (n) { gp_copy(d + 16, (uint32_t)(uintptr_t)b, n); GP_W(d) = n | 0x8000u; GP_W(d + 4) = 0x10000000u; GP_W(d + 8) = 0xE; GP_W(d + 12) = 0; }
+    for (uint32_t j = 0; j < 4 * n; j++) GP_W(d + 16 + 4 * j) = b[j];                       /* (not gp_copy: that rounds the address, 0x5380D0 does not) */
+    if (n) { GP_W(d) = n | 0x8000u; GP_W(d + 4) = 0x10000000u; GP_W(d + 8) = 0xE; GP_W(d + 12) = 0; }
     else o = d;
     return __wrap_func_00537B60(GP_CTX, o);
 }
