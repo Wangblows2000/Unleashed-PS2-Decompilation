@@ -1529,7 +1529,7 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
 /* the packet from batch t on, its records at p */
 static __attribute__((noinline)) uint32_t nm_rest(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t, const uint32_t *p, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
-    const dc_nnmesh_pk_t *const te = (const dc_nnmesh_pk_t *)(h + 1) + h->nb;
+    const dc_nnmesh_pk_t *const te = dc_nm1_batches(h) + h->nb;
     const uint32_t rec = h->fmt & (DC_NM1_TA | DC_NM1_LIT), lit = h->fmt & DC_NM1_LIT, fmt = h->fmt & DC_NM1_FMT, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
     const nm_ctx_t x = { vifcnt, ubytes, mbytes, cl, wl };
     sd_m_t m;
@@ -1603,7 +1603,7 @@ static __attribute__((noinline)) uint32_t nm_rest(const uint32_t *w, uint32_t nw
 uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     if (h->fmt & DC_NM1_SKIN) { const nm_ctx_t y = { vifcnt, ubytes, mbytes, cl, wl }; return nm_skin(w, nwords, &y); }
-    const dc_nnmesh_pk_t *const t = (const dc_nnmesh_pk_t *)(h + 1);
+    const dc_nnmesh_pk_t *const t = dc_nm1_batches(h);
     const uint32_t *p = (const uint32_t *)(t + h->nb), nb = h->nb, fmt = h->fmt, s = prog_at(dc_vu1.tpc), fp = sd_fpscr();
     uint32_t c = 0;
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb);

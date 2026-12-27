@@ -5,6 +5,7 @@ vertices) 17 words of VIF codes, header and GIF tag, the three vertex streams, M
 used to parse those codes into a table (nm_parse) and walk them again whenever the table was full.  Here the table is
 built once, at build time, and takes the place of the codes:
     w0 magic, w1 words in the packet, w2 batches | format << 16, w3 vertices, w4-7 sphere grid {origin xyz, step}
+    one 16-byte entry for the whole mesh (dc_nm1_all_t: u32 smallest alpha, u16 centre x y z, u16 radius / 2, u16 smallest strip radius, u16 largest batch radius)
     one 16-byte entry per batch (struct dc_nnmesh_pk in src/platform/dc_nnmesh.h):
         u32 vertices << 26 | strip starts (bit i: vertex i starts a new strip; the first strip's bit is not set)
         u16 centre x y z on the grid, u16 radius, u16 largest radius of one of its strips, u16 smallest alpha
@@ -270,7 +271,7 @@ def packet(data, flags=0, repeat=False, free=True):
     step = f32(max(max(ext, rmax) / 65535.0 * 1.0002, 1.0e-20))
     mag = max([ext] + [abs(x) + ext for x in org])         # the largest coordinate a decoded centre can have
     slop = mag * 2.0 ** -18                                # the decode's rounding in either FP mode
-    out = [struct.pack('<4I4f', MAGIC, 0, len(gs) | fmt << 16, sum(s[0] for s in strips), *org, step)]
+    out = [struct.pack('<4I4f', MAGIC, 0, len(gs) | fmt << 16, sum(s[0] for s in strips), *org, step), b'']; T = []
     for g, ps, q, (c, _) in zip(gs, P, Q, C):
         qc = [min(max(int((c[j] - org[j]) / step + 0.5), 0), 65535) for j in range(3)]
         r = int((dist(q, [org[j] + qc[j] * step for j in range(3)]) * 1.0001 + slop) / step) + 2
@@ -280,7 +281,11 @@ def packet(data, flags=0, repeat=False, free=True):
         for s in g: starts |= (1 << n) if n else 0; n += s[0]
         u = sum((s[0] + 3) // 6 for s in g); ub = u - len(g)   # pieces of <= 6 triangles
         if u > 15: raise ValueError('nm1: strip units')
-        out.append(struct.pack('<I6H', n << 26 | starts, *qc, r, rs, (min(b''.join(col(s) for s in g)[3::4]) if fmt & COL_USN else 0) | (u | ub << 4) << 8))
+        al = min(b''.join(col(s) for s in g)[3::4]) if fmt & COL_USN else 0
+        T.append((qc, r, rs, al)); out.append(struct.pack('<I6H', n << 26 | starts, *qc, r, rs, al | (u | ub << 4) << 8))
+    # the whole mesh: a sphere on the grid around the batches' spheres, its radius in two steps
+    qm = [min(max((min(q[j] - r for q, r, _, _ in T) + max(q[j] + r for q, r, _, _ in T)) // 2, 0), 65535) for j in range(3)]
+    out[1] = struct.pack('<I6H', min(t[3] for t in T), *qm, int((max(math.dist(q, qm) + r for q, r, _, _ in T) + 1) / 2) + 1, min(t[2] for t in T), max(t[1] for t in T))
     for g in gs:
         st = [b''.join(x) for x in zip(*((data[4 * s[1]:4 * (s[2] - 1)], col(s), data[4 * s[3]:4 * (s[3] + s[0] * (1 if fmt & UV16 else 2))]) for s in g))]
         out += [records(*st)] if fmt & TA else [lit(*st, fmt)] if fmt & LIT else st
@@ -349,4 +354,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v13', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v14', convert)}

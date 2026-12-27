@@ -942,7 +942,7 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
     const u32a *const R = (const u32a *)S.nw, *const Q = (const u32a *)S.win;
     if ((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != 1) | (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3])) planes(grid, S.nw);
     range();
-    const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const t0 = t, *const te = t + h->nb;
+    const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const t0 = t, *const te = t + h->nb;
     const uint32_t *p = *pp, *lc = NULL;
     dc_vu1n_fb_k.own = 1;                                         /* mine(1), no batch open */
     do {
@@ -1023,7 +1023,7 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
     const float lo = S.lo, h0 = 0.999f / S.qlo, l0 = 1.001f / S.qhi, gb = K->gb * s;
     float bm = 3.0e38f, fm = 0.0f;                                /* the nearest and the farthest w drawn */
-    const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const te = t + h->nb;
+    const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const te = t + h->nb;
     uint32_t need = h->nv + 8 + TA_CHUNK, am = 255;               /* (a header, a clip rectangle and the strip before it; the chunk's rest) */
     do {
         const float r = (float)t->r, c = ((w0 * (float)t->q[0] + w1 * (float)t->q[1]) + w2 * (float)t->q[2]) + wc, d = r * n + e, b = c - d, f = c + d;
@@ -1078,7 +1078,7 @@ void dc_strip_go(const dc_tp_t *const q) {
         S.fb = K->fb; S.k.fa = K->fa; S.k.x80 = 0x80000000u; S.lo = K->lo; S.hi = K->hi; S.gen = K->gen; S.fam = K->fam; S.gz = K->gz; S.gw = K->gw; S.cull = K->cull;
         S.xu = S.xv = S.yu = S.yv = 0.0f; S.orth = 0; S.tgen = ~0u; S.grid = NULL;
     }
-    const uint32_t *p = (const uint32_t *)((const dc_nnmesh_pk_t *)(h + 1) + h->nb);
+    const uint32_t *p = (const uint32_t *)(dc_nm1_batches(h) + h->nb);
     const uint32_t c = plain_go(h, 1 << 28, &p);                  /* (its room is kept free: gs_pvr_tp_new) */
 #ifndef DC_NOSTATS
     static uint32_t bad;
