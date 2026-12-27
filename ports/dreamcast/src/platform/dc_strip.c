@@ -640,8 +640,8 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
             open = whole >> (i + c) & 1;
         } else {
             left &= left - 1;
-            /* the batch's room is 12 entries a triangle (NEAR_MAX: the convex most); more, from rounding, only out of what others left */
-            x = cut(d, dend, 12 * (DC_NM1_VMAX - n + i + 1) - ne, e, r + sw * i, sw, ft >> i & 7, swp);
+            /* the batch's room is 12 entries a triangle (the convex most) and 24, at most NEAR_MAX (keep() asks NEAR_ENT of it); more, from rounding, only out of what others left */
+            x = cut(d, dend, 12 * (i + 1 + (n > DC_NM1_VMAX - 2 ? DC_NM1_VMAX - n : 2)) - ne, e, r + sw * i, sw, ft >> i & 7, swp);
             if (__builtin_expect((uint32_t)x - (uint32_t)aside <= 32 * CUT_MAX, 0)) w = aside;
             if (x == w) continue;
         }
