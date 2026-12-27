@@ -3750,11 +3750,20 @@ static void tp_set(const dc_tp_t *const q) {
  * entries, so the first mesh of such a list, and one that reads the screen, are drawn at once.  Room: the unused chunks, less what the kept ones may take and what a run asks for
  * (TP_LEFT chunks: dc_strip.c ROOM, a header, two part chunks), so that a cut falls where it falls without the queue */
 #define TP_LEFT 6u
-__attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a) {
+/* zl: the mesh has depths beyond zc's range: its GS Z line at zc.qlo and zc.qhi.  Its samples are merged when it is drawn, and vu_zmerge must not refuse one then: the far
+ * extreme is zc's own or lies on a kept mesh's line below its value at zc.qlo, the near one zc's or above a line's at zc.qhi, so every pair of them rises if these do */
+static float tp_za, tp_zb;                           /* over the kept ones: the largest at qlo, the smallest at qhi */
+__attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a, const float *const zl) {
     const scn_t *const sn = &scn[seg_scn[cur_seg]];
     const uint32_t n = dc_tp_n, all = need + (n ? tp_need : 0), fr = ta_free_chunks();
     if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) return NULL;
     if ((cur.list == TA_TR && !sn->tr_seen) || (cur.list == TA_PT && !sn->pt_seen)) return NULL;
+    if (!n) { tp_za = -3.0e38f; tp_zb = 3.0e38f; }
+    if (zl) {
+        const float za = zl[0] > tp_za ? zl[0] : tp_za, zb = zl[1] < tp_zb ? zl[1] : tp_zb, m = 1024.0f;   /* (m: the lines' rounding) */
+        if ((fk.mode != 2) | (zc.ok == 0) || !(zb > za + m && zc.zhi > za + m && zb > zc.zlo + m)) return NULL;
+        tp_za = za; tp_zb = zb;
+    }
     dc_tp_t *const q = &tpq[n];
     tp_need = all;
     tp_get(q);
