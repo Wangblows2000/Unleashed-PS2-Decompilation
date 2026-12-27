@@ -1437,6 +1437,27 @@ AI void eols(uint32_t *const o, const uint32_t n, uint32_t st) {
     o[8 * (n - 1)] = EOL;
     for (; __builtin_expect(st != 0, 0); st &= st - 1) o[8 * top1(st & -st) - 8] = EOL;
 }
+/* the same where the entries of the batches ns[q .. nb - 1] go out in pieces that a chunk's end cuts anywhere: the ends of strips in the piece [p, p + c) of that row, at d1 and at d2 unless
+ * NULL.  less(), summed: 40 entries - (vs g + 12 u); g the vertices of the triangles, two again per unit, u the units */
+typedef struct { uint32_t q, b0, st, v0, g, u; } ends_t;          /* b0: where batch q begins in the row; st: its ends to come; v0: the last one */
+AI uint32_t ends_of(const uint32_t n) { return (n & 0x3FFFFFFu) | 1u << (n >> 26); }
+AI void ends(ends_t *const E, const uint32_t *const ns, const uint32_t nb, const uint32_t p, const uint32_t c, uint32_t *const d1, uint32_t *const d2) {
+    ends_t e = *E;
+    while (e.q < nb) {
+        do {
+            const uint32_t b = e.st & -e.st, x = top1(b), y = e.b0 + x - 1 - p;
+            if (y >= c) goto out;
+            d1[8 * y] = EOL;
+            if (d2) d2[8 * y] = EOL;
+            const uint32_t z = (x - e.v0 + 3) * 43 >> 8;
+            e.u += z; e.g += x - e.v0 - 2 + 2 * z; e.v0 = x; e.st ^= b;
+        } while (e.st);
+        e.b0 += ns[e.q++] >> 26; e.v0 = 0;
+        if (e.q < nb) e.st = ends_of(ns[e.q]);
+    }
+out:
+    *E = e;
+}
 AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_ev_t *r) {
     enum { ROOM = 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
@@ -1566,26 +1587,34 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         } else d += 8 * m;
         *k->less += less(ss, m, k->vs);
         ROOM_CHK(fr);
-        if (__builtin_expect(fr < ROOM, 0)) {
-            k->d = d; dc_vu1_ta_sopen = 1; st = 0;
-            if ((fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM) { i++; again = 1; break; }
-            d = k->d; dend = k->dend;
+        for (uint32_t go = !(chk | ask | col);; go = 0) {
+            if (__builtin_expect(fr < ROOM, 0)) {
+                k->d = d; dc_vu1_ta_sopen = 1; st = 0;
+                if ((fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM) { i++; again = 1; goto full; }
+                d = k->d; dend = k->dend;
+            }
+            if (!go) break;
+            /* nothing left to ask: the batches that fit into this chunk and the free ones that are known, in one go, in pieces up to a chunk's end */
+            const uint32_t w = (uint32_t)(dend - d) / 8u + ((uint32_t)fr & ~(TA_CHUNK - 1));
+            uint32_t j = i + 1, t = 0;
+            for (uint32_t x; j < nb && t + (x = ns[j] >> 26) <= w; j++) t += x;
+            if (!t) break;
+            ends_t e = { i + 1, 0, ends_of(ns[i + 1]), 0, 0, 0 };
+            for (uint32_t p = 0, c; p < t; p += c, r += c) {
+                if (d == dend) { k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend; fr -= (int32_t)TA_CHUNK; }
+                c = (uint32_t)(dend - d) / 8u;
+                if (c > t - p) c = t - p;
+                if (__builtin_expect(env != 0, 0)) U_ENV(r, U, d, c); else dc_skin_e(r, U, d, c, uv);
+                ends(&e, ns, j, p, c, d, NULL);
+                d += 8 * c;
+            }
+            *k->less += 40 * t - (k->vs * e.g + 12 * e.u);
+            nt += t - 2 * (j - i - 1); ne += t;
+            i = j - 1;                                            /* (the loop's own step) */
+            if (j == nb) break;
         }
-        if (chk | ask | col) continue;
-        /* nothing left to ask: the batches that fit into this chunk in one go */
-        const uint32_t w = (uint32_t)(dend - d) / 8u;
-        uint32_t j = i + 1, c = 0, t = 0;
-        for (uint32_t x; j < nb && c + (x = ns[j] >> 26) <= w; j++) c += x;
-        if (!c) continue;
-        if (__builtin_expect(env != 0, 0)) U_ENV(r, U, d, c); else dc_skin_e(r, U, d, c, uv);
-        r += c; nt += c - 2 * (j - i - 1); ne += c;
-        while (++i < j) {
-            const uint32_t x = ns[i] >> 26, y = ns[i] & 0x3FFFFFFu;
-            eols(d, x, y); t += less(y | 1u << x, x, k->vs); d += 8 * x;
-        }
-        i--;                                                      /* (the loop's own step) */
-        *k->less += t;
     }
+full:
     if (!i) { if (st) gs_pvr_vu_cancel(); return 0; }
     if (!ne) { if (st) gs_pvr_vu_cancel(); }                      /* (nothing of it in sight: the open batch as it was) */
     else {
@@ -1757,36 +1786,25 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         } else k->d += 8 * m;
         r += n; nt += n - 2; ne += m;
         if (chk || i + 1 == nb) continue;
-        /* nothing left to ask: the other batches in one go, both layers in pieces up to the next end of a chunk; the ends of the strips after each piece, both layers' at once.
-         * less(), summed: g the vertices, two again per unit, u the units */
-        uint32_t c = 0, p = 0, q = i + 1, b0 = 0, st = (ns[q] & 0x3FFFFFFu) | 1u << (ns[q] >> 26), v0 = 0, g = 0, u = 0;
-        for (uint32_t j = q; j < nb; j++) c += ns[j] >> 26;
-        for (const uint32_t end = c; p < end; p += c, r += c) {
+        /* nothing left to ask: the other batches in one go, both layers in pieces up to the next end of a chunk */
+        uint32_t p = 0, t = 0;
+        for (uint32_t j = i + 1; j < nb; j++) t += ns[j] >> 26;
+        ends_t e = { i + 1, 0, ends_of(ns[i + 1]), 0, 0, 0 };
+        for (uint32_t c; p < t; p += c, r += c) {
             if (k->d == k->dend) gs_pvr_vu_grow(k);
             if (s1 > 0 && A.d == A.dend) gs_pvr_vu_two_grow(&A);
-            uint32_t *const d2 = k->d, *const d1 = s1 > 0 ? A.d : d2;        /* (no pixel of the first: the second's ends twice) */
+            uint32_t *const d2 = k->d, *const d1 = s1 > 0 ? A.d : NULL;
             const uint32_t w2 = (uint32_t)(k->dend - d2) >> 3, w1 = s1 > 0 ? (uint32_t)(A.dend - d1) >> 3 : w2;
-            c = end - p;
+            c = t - p;
             if (c > w2) c = w2;
             if (c > w1) c = w1;
             if (env) U_ENV(r, U, d2, c); else dc_skin_e3(r, U, d2, c, m2);
             k->d = d2 + 8 * c;
             if (s1 > 0) { if (env) dc_skin_e(r, U, d1, c, uv1); else dc_skin_e1(r, U, d1, c, uv1); A.d = d1 + 8 * c; }
-            while (q < nb) {
-                do {
-                    const uint32_t b = st & -st, x = top1(b), y = b0 + x - 1 - p;
-                    if (y >= c) goto piece;
-                    d1[8 * y] = EOL; d2[8 * y] = EOL;
-                    const uint32_t z = (x - v0 + 3) * 43 >> 8;
-                    u += z; g += x - v0 - 2 + 2 * z; v0 = x; st ^= b;
-                } while (st);
-                b0 += ns[q++] >> 26; v0 = 0;
-                if (q < nb) st = (ns[q] & 0x3FFFFFFu) | 1u << (ns[q] >> 26);
-            }
-        piece:;
+            ends(&e, ns, nb, p, c, d2, d1);
         }
-        *k->less += 40 * p - (k->vs * g + 12 * u);
-        if (s1 > 0) *k1.less += 40 * p - (k1.vs * g + 12 * u);
+        *k->less += 40 * p - (k->vs * e.g + 12 * e.u);
+        if (s1 > 0) *k1.less += 40 * p - (k1.vs * e.g + 12 * e.u);
         ne += p; nt += p - 2 * (nb - i - 1);
         i = nb;
         break;

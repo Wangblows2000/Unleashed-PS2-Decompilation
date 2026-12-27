@@ -539,47 +539,39 @@ void dc_vu1_prof_report(void) {
 /* ---------------------------------------------------------------- UNPACK */
 /* n >= 1 qwords from s to d (V4-32 with STCYCL n/n: the data is the VU memory image).  SH-4: FMOV.D pairs with FPSCR.SZ
  * set when both are 8-byte aligned (VIF data follows a 32-bit VIFcode, so the source may be only 4-byte aligned); KOS
- * saves / resets FPSCR on interrupt entry, so SZ set here never leaks into a handler.  Two qwords per iteration (an odd
- * one first): four pair loads, then four pre-decrement pair stores from the pair's end (5.5 instead of 8 instructions
- * per qword); FMOV.D moves bits unchanged and source / destination never overlap (VIF packet -> VU memory). */
+ * saves / resets FPSCR on interrupt entry, so SZ set here never leaks into a handler.  FMOV.D moves bits unchanged and
+ * source / destination never overlap (VIF packet -> VU memory).  Test: tests/vu1/qcopy.sh */
 static inline void qcopy(uint32_t *d, const uint32_t *s, uint32_t n) {
 #ifdef DC_VU_SH4
     if (!(((uintptr_t)d | (uintptr_t)s) & 7)) {
-        uint32_t fp, t;
-        __asm__ __volatile__(
-            "sts fpscr,%[fp]\n\t"
-            "mov %[fp],%[t]\n\t"
-            "or %[sz],%[t]\n\t"
-            "lds %[t],fpscr\n\t"
-            "shlr %[n]\n\t"
-            "bf 2f\n\t"
-            "fmov @%[s]+,dr0\n\t"
-            "fmov @%[s]+,dr2\n\t"
-            "fmov dr0,@%[d]\n\t"
-            "add #8,%[d]\n\t"
-            "fmov dr2,@%[d]\n\t"
-            "add #8,%[d]\n"
-            "2:\n\t"
-            "tst %[n],%[n]\n\t"
-            "bt 3f\n\t"
-            "add #32,%[d]\n"
+        /* two qwords at a time, a whole line of data memory: allocated with MOVCA.L (no read from RAM), the source's next line on its way */
+        if ((uintptr_t)d & 16) { const uint32_t a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; d += 4; s += 4; n--; }
+        uint32_t l = n >> 1, t;
+        if (l) __asm__ __volatile__(
+            "fschg\n\t"
+            "mov %[s],%[t]\n\t"
+            "add #32,%[t]\n"
             "1:\n\t"
+            "pref @%[t]\n\t"
+            "add #32,%[t]\n\t"
             "fmov @%[s]+,dr0\n\t"
             "fmov @%[s]+,dr2\n\t"
             "fmov @%[s]+,dr4\n\t"
             "fmov @%[s]+,dr6\n\t"
-            "dt %[n]\n\t"
+            "movca.l r0,@%[d]\n\t"
+            "add #32,%[d]\n\t"
+            "dt %[l]\n\t"
             "fmov dr6,@-%[d]\n\t"
             "fmov dr4,@-%[d]\n\t"
             "fmov dr2,@-%[d]\n\t"
             "fmov dr0,@-%[d]\n\t"
             "bf.s 1b\n\t"
-            "add #64,%[d]\n"
-            "3:\n\t"
-            "lds %[fp],fpscr\n"
-            : [s] "+r"(s), [d] "+r"(d), [n] "+r"(n), [fp] "=&r"(fp), [t] "=&r"(t)
-            : [sz] "r"(0x100000u)
+            "add #32,%[d]\n\t"
+            "fschg"
+            : [s] "+r"(s), [d] "+r"(d), [l] "+r"(l), [t] "=&r"(t)
+            :
             : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "t", "memory");
+        if (n & 1) { const uint32_t a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
         return;
     }
     do { const uint32_t a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; d += 4; s += 4; } while (--n);
