@@ -116,6 +116,7 @@ Delete this file when the batch is through.
 | 60b56de13 | hw-sys3: test_critick, one more session step and control | 0 (tests only) | - |
 | d20ef75c0 | hw-skcull: skinned set cull also for render states 1, 3 and 0x10 | unknown | never linked or run; characters or their shine missing at picture edges = first suspect |
 | 34e85e73f | hw-emitnew: creation of particle emitters 0x106E70 native | ~0.07 DR, ~0.11 EGB estimated | never linked or run; helpers rest on the host test; effects missing or odd = suspect |
+| 2b8a2edb8 | Frame Skip: check of a release disc with a saved setting (fskip_save.sh) | 0 (test only) | - |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
