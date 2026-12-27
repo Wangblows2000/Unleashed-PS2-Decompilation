@@ -211,17 +211,26 @@ extern uint32_t dc_vm_clean_notes, dc_vm_dirtied;
  * stores through that cache skip the D check (rec_x64 genMmuLookup / mmuAddressLUT), so a page read before it is
  * written is stored to without an initial-page-write exception (census "dirtied 0" in every run). About 0.3 ms per page. */
 #define NSUBB 16u                       /* 4 KiB sub-blocks of a 64 KiB page (file records: which parts a store changed) */
-static void fhash_ab(uint32_t p1, uint32_t *ab) {      /* per 4 KiB sub-block the running sums (a, b) the hashes are made of */
-    const uint32_t *w = (const uint32_t *)(uintptr_t)p1;
-    for (unsigned s = 0; s < NSUBB; s++, w += 1024) {
-        uint32_t a = 0, b = 0;
-        for (unsigned i = 0; i < 1024; i += 8) {
-            a += w[i]; b += a; a += w[i + 1]; b += a; a += w[i + 2]; b += a; a += w[i + 3]; b += a;
-            a += w[i + 4]; b += a; a += w[i + 5]; b += a; a += w[i + 6]; b += a; a += w[i + 7]; b += a;
-        }
-        ab[2 * s] = a; ab[2 * s + 1] = b;
+#ifdef __sh__
+#define HPREF(p) __asm__ volatile("pref @%0" :: "r"(p))
+#else
+#define HPREF(p) ((void)(p))
+#endif
+static void part_ab(uint32_t p1, uint32_t *ab) {        /* the running sums (a, b) of one 4 KiB part, which the hashes are made of */
+    const uint32_t *w = (const uint32_t *)(uintptr_t)p1, *const l = w + 1016;
+    uint32_t a = 0, b = 0;
+    for (;;) {                                           /* the next line comes in while this one is summed; never one past the part: a line of
+                                                          * the next frame in the cache would hide what a DMA writes there */
+        a += w[0]; b += a;
+        if (w != l) HPREF(w + 8);
+        a += w[1]; b += a; a += w[2]; b += a; a += w[3]; b += a;
+        a += w[4]; b += a; a += w[5]; b += a; a += w[6]; b += a; a += w[7]; b += a;
+        if (w == l) break;
+        w += 8;
     }
+    ab[0] = a; ab[1] = b;
 }
+static void fhash_ab(uint32_t p1, uint32_t *ab) { for (unsigned s = 0; s < NSUBB; s++) part_ab(p1 + (s << 12), ab + 2 * s); }
 static uint32_t ab_hash(const uint32_t *ab, uint32_t *sub) {   /* page hash; sub != NULL: also the hash of each sub-block */
     uint32_t A = 0, B = 0;
     for (unsigned s = 0; s < NSUBB; s++) {               /* one running (a, b) over the page = per-block sums combined */
@@ -924,15 +933,6 @@ static int sp_peek(const region_t *r, uint32_t pg, uint32_t po, uint32_t m, uint
     return 1;
 }
 static inline uint32_t sum_hash(const uint32_t *ab) { return ab[0] ^ (ab[1] * 0x9E3779B1u); }   /* = ab_hash's sub-block hash */
-static void part_ab(uint32_t p1, uint32_t *ab) {        /* fhash_ab of one 4 KiB part */
-    const uint32_t *w = (const uint32_t *)(uintptr_t)p1;
-    uint32_t a = 0, b = 0;
-    for (unsigned i = 0; i < 1024; i += 8) {
-        a += w[i]; b += a; a += w[i + 1]; b += a; a += w[i + 2]; b += a; a += w[i + 3]; b += a;
-        a += w[i + 4]; b += a; a += w[i + 5]; b += a; a += w[i + 6]; b += a; a += w[i + 7]; b += a;
-    }
-    ab[0] = a; ab[1] = b;
-}
 static inline int sp_ok(const region_t *r, uint32_t page) {   /* store this page as SP: evicted before (it came back), no file record */
     return r->spi && !r->spx[page] && r->aes && r->aes[page] && !(r->fsa && r->fsa[page]);
 }
@@ -1420,7 +1420,7 @@ static int rt_room(void) {                              /* rt_store has an empty
 /* compress frame i into the store; 1 = done (frame freed or turned into a zframe), 0 = page not compressible */
 static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const uint32_t *pab, int psp);
 /* + snapshot of the page's wanted lines (dc_vm_peek). pre: the page compressed beforehand (anon_evict; plen 0 = refused;
- * room for the ZT_AB trailer after it), pab: its hash sums; psp: pre is an SP blob (pt_make_to mask 0xFFFF, sums included) */
+ * room for the ZT_AB trailer after it), pab: the hash sums of the frame as it is now (or NULL); psp: pre is an SP blob (pt_make_to mask 0xFFFF, sums included) */
 static int zr_store_p(unsigned i, int conv, uint8_t *pre, uint32_t plen, const uint32_t *pab, int psp) {
     uint32_t own = fown[i], page = own & 0xFFFFu;
     region_t *r = &reg[own >> 16];
@@ -1451,7 +1451,8 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
         uint16_t kh = r->czh[page];
         kl = zr_len(kh);
         uint32_t cs[NSUBB], ch;
-        fhash_ab(f, ab); have_ab = 1;
+        if (pab) memcpy(ab, pab, ZT_AB); else fhash_ab(f, ab);
+        have_ab = 1;
         ch = ab_hash(ab, fks ? cs : NULL);
         if (ch == fkh[i]) {                                  /* unchanged: the copy is the page, no compression */
             zs.kcur--; zs.kbytes -= kl; zs.khit++; pev_add(r, page, PE_CLEAN, 0);
@@ -1488,7 +1489,7 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
                 spm = (len = pt_make_to(f, 0xFFFFu, ab, zscratch, DC_ZR_MAXLEN)) != 0;
             }
             if (spm) { if (pre) { zsrc = pre; len = plen; } }
-            else if (!(len = pre ? plen : dc_lz_compress((const uint8_t *)f, zscratch, DC_ZR_MAXLEN - ZT_AB))) { zs.refused++; zs.rns += timer_ns_gettime64() - t0; return 0; }
+            else if (!(len = pre ? plen : dc_lz_compress((const uint8_t *)f, zscratch, DC_ZR_MAXLEN - ZT_AB))) { zs.refused++; zs.rns += DC_STAT_NS() - t0; return 0; }
             else {                                           /* + the trailer: the page's hash sums */
                 if (pre) zsrc = pre;
                 if (!have_ab) { if (pab) memcpy(ab, pab, ZT_AB); else fhash_ab(f, ab); }
@@ -1654,13 +1655,13 @@ static int fdrop_(unsigned i, int mode) {
  * With its bytes in VRAM it goes for a fault as any page does: with every page in use one has to, and its return is a copy (about 2 ms), that of a
  * compressed page a store and a restore. */
 /* frame i (a clock victim): stored without a full compress? (retained copy unchanged or patchable, or an all-zero page;
- * zr_store_ decides the same way). Else *h = its hash, for anon_evict's commit check. IRQs off. */
-static int zr_cheap(unsigned i, uint32_t *h) {
+ * zr_store_ decides the same way). Else *h = its hash, for anon_evict's commit check. ab: its hash sums, for zr_store_p. IRQs off. */
+static int zr_cheap(unsigned i, uint32_t *h, uint32_t *ab) {
     uint32_t own = fown[i], page = own & 0xFFFFu, f = (uint32_t)(uintptr_t)apool + (i << 16), cs[NSUBB];
     const region_t *r = &reg[own >> 16];
     const uint32_t *w = (const uint32_t *)(uintptr_t)f;
     uint16_t kh = r->czh[page];
-    *h = kh && fks ? fhash_sub(f, cs) : fhash(f);
+    fhash_ab(f, ab); *h = ab_hash(ab, kh && fks ? cs : NULL);
     if (kh && kh < DC_ZR_NENT) {
         if (*h == fkh[i]) return 1;
         if (fks) {
@@ -1735,8 +1736,9 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
             if (bgv && (fref[i] & FR_CNT) == FR_CNT) continue;   /* anon_evict: hot pages are neither taken nor aged (the faults' clock ages them) */
             fref[i] -= FR_CNT1; continue;
         }
-        if (bgv && !zr_cheap(i, bgh)) { *bgv = i; changed = 1; break; }   /* compressed by anon_evict with IRQs on */
-        int st = zr_store(i, 1);
+        uint32_t ab[2 * NSUBB];
+        if (bgv && !zr_cheap(i, bgh, ab)) { *bgv = i; changed = 1; break; }   /* compressed by anon_evict with IRQs on */
+        int st = zr_store_p(i, 1, NULL, 0, bgv ? ab : NULL, 0);
         if (st == 0) {                                           /* incompressible: D=0 from the next miss */
             fref[i] = FR_REF | FR_NZ | (fref[i] & FR_RR); fseen[i] = n64; cleared = 1;
             if (fnzw) fnzw[i] = dc_lz_why == 1 ? 1u : (uint8_t)(dc_lz_est > 253u ? 255u : 2u + dc_lz_est);

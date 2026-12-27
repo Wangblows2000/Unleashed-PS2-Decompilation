@@ -50,11 +50,12 @@ static uint32_t F(unsigned i) { return (i + 1) << 16; } static uint32_t fidx(uin
 static int frec(unsigned i) { return fown[i] != NOWN && v_sa[fown[i]] && v_pst[fown[i]]; }
 static int ffile(unsigned i) { return frec(i) && v_pst[fown[i]] == PST_CLEAN; }
 static int fhot_has(uint32_t sa) { (void)sa; return 0; } static int adpend(unsigned i) { (void)i; return 0; } static int rt_room(void) { return 0; } static int rt_store(unsigned i) { (void)i; return 0; }
-static void fforget(region_t *r, uint32_t p) { (void)r; v_sa[p] = 0; } static int zr_cheap(unsigned i, uint32_t *h) { (void)i; (void)h; return 0; }
+static void fforget(region_t *r, uint32_t p) { (void)r; v_sa[p] = 0; } static int zr_cheap(unsigned i, uint32_t *h, uint32_t *ab) { (void)i; (void)h; (void)ab; return 0; }
 static uint32_t dropped[NPG], stored[NPG];
 static void leave(unsigned i) { v_apt[fown[i]] = 0; fown[i] = NOWN; fref[i] = 0; afree[nafree++] = F(i) | 0x80000000u; }
 static int fdrop(unsigned i, int m) { (void)m; if (!frec(i)) return 0; dropped[fown[i]]++; fs.drops++; v_pst[fown[i]] = PST_NONE; leave(i); return 1; }
 static int zr_store(unsigned i, int m) { (void)m; stored[fown[i]]++; zs.stored++; leave(i); return 1; }
+static int zr_store_p(unsigned i, int m, uint8_t *p, uint32_t n, const uint32_t *ab, int sp) { (void)p; (void)n; (void)ab; (void)sp; return zr_store(i, m); }
 static void tlb_flush_dyn(void) {} static uint32_t dc_zr_frames(void) { return 0; }
 static uint32_t anon_frame_raw(void) { return nafree ? afree[--nafree] : 0; }
 static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh);
