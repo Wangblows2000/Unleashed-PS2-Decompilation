@@ -20,8 +20,8 @@
  * depth-writing 2D strips were seen in the last TZ_HOLD scenes, else its depth counts as unknown and nothing changes (the
  * first frame of a box over a 3D scene is left to the hardware).
  * Far entries (pvr_ta.h ta_far): their writer knows each depth to be below TA_FAR_Q. Once something at 1 or nearer is written (the clear is) they
- * cannot raise tz_max, and disqualify their run, whatever they hold: not read. In the TR list only behind the run's first strip (its first four
- * vertices, varying depth), and where the kept depth does not take every strip; their alphas are above 0, all tv_run asks for; one that has a single depth by chance does not count as 2D (TZ_HOLD). */
+ * cannot raise tz_max, and disqualify their run, whatever they hold: not read. In the TR list the run's first strip (its first four vertices,
+ * varying depth) is read only while invisible runs wait (tv.n: nothing else of tv_run asks for it; an ALWAYS run that writes depth has zk_on 2), and none is left out where the kept depth takes every strip; their alphas are above 0, all tv_run asks for; one that has a single depth by chance does not count as 2D (TZ_HOLD). */
 #ifndef TZ_SMALL
 #define TZ_SMALL 256u
 #endif
@@ -169,7 +169,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     uint32_t col = 0, st = 0;               /* the strip: OR of its colours, first entry */
     const uint16_t (*const f0)[2] = ta_farr[l], (*const fe)[2] = f0 + ta_farn[l], (*fr)[2] = f0;   /* far entries: ascending ranges */
     uint32_t at = 0;
-#define TZ_FAR (max >= 0x3F800000 && (l != TA_TR || (zk_on != 2 && rd && nv >= 4)))
+#define TZ_FAR (max >= 0x3F800000 && (l != TA_TR || (zk_on != 2 && (!tv.n || (rd && nv >= 4)))))
     for (int i = 0; i < nseg; i++) {
         uint32_t s = seg[i].s[l], e = seg[i].e[l];
         if (s < at) fr = f0;
@@ -180,9 +180,9 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
             if (fr < fe) {
                 in = (*fr)[0] <= s;
                 if ((*fr)[in] < lim) lim = (*fr)[in];
-                if (in && first && TZ_FAR && ta_entry(l, s)[0] >> 29 == 7 && (ta_entry(l, lim - 1)[0] >> 28 & 1)) {
+                if (in && first && TZ_FAR && (ta_entry(l, lim - 1)[0] >> 28 & 1)) {   /* (a range holds vertices only; its last strip may have been left open) */
                     DC_STAT((tz_far_chk(l, s, lim), tz_sk += lim - s));
-                    q = 0; s = lim; aor |= 1u << 24;
+                    q = 0; s = lim; aor |= 1u << 24; nv |= 4;
                     continue;
                 }
             }
