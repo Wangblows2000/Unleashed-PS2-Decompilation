@@ -637,9 +637,15 @@ static void rawslots(void) {
     /* dropped in play it would come back from the disc: no slot holds it, none is worth less (dc_vmem.c then compresses it) */
     {   /* slots the play leaves over: less one for each page asked for past the head, and for a file page asked for that is out of RAM */
         uint8_t sp[sizeof play_pi]; memcpy(sp, play_pi, sizeof sp); memset(play_pi, 0, sizeof play_pi); fk_pl[1] = 0;
-        const int a = dc_cold_l2_spare(); play_pi[3] = 1; const int b = dc_cold_l2_spare(); play_pi[50] = 9; const int c = dc_cold_l2_spare();
-        fk_pl[1] = 1; const int d = dc_cold_l2_spare(); fk_in[1] = 1; const int e = dc_cold_l2_spare(); fk_in[1] = 0; fk_pl[1] = 2;
+        const int a = dc_cold_l2_spare(~0u); play_pi[3] = 1; const int b = dc_cold_l2_spare(~0u); play_pi[50] = 9; const int c = dc_cold_l2_spare(~0u);
+        fk_pl[1] = 1; const int d = dc_cold_l2_spare(~0u); fk_in[1] = 1; const int e = dc_cold_l2_spare(~0u); fk_in[1] = 0; fk_pl[1] = 2;
         if (a != (int)l2_nv - L2_SPARE || b != a || c != a - 1 || d != a - 2 || e != a - 1) FAIL("spare: %d %d %d %d %d of %u", a, b, c, d, e, l2_nv);
+        {   const uint32_t c0 = l2_cap[0], c1 = l2_cap[1];                                /* short, but the code cache could not take one: none comes back */
+            memset(play_pi, 1, sizeof play_pi); l2_cap[0] = l2_cap[1] = ~0u;
+            const int f = dc_cold_l2_spare(l2_keep), g = dc_cold_l2_spare(l2_keep - 1u); l2_cap[1] = l2_nv; const int h = dc_cold_l2_spare(~0u);
+            l2_cap[0] = c0; l2_cap[1] = c1;
+            if (f >= 0 || g || h) FAIL("spare: %d, VRAM short %d, at the cap %d", f, g, h);
+        }
         memcpy(play_pi, sp, sizeof sp);
     }
     #define KEEP(sa) dc_cold_file_keep(sa, 0, dc_cold_file_far())

@@ -31,7 +31,7 @@ static int refill(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, 
 static int c_play, c_held, c_in = -2, c_slots;
 static unsigned c_gets;
 int dc_cold_in_play(void) { return c_play; }
-static int c_keep; static int c_spare = 0x7FFF; int dc_cold_l2_spare(void) { return c_spare; }
+static int c_keep; static int c_spare = 0x7FFF; int dc_cold_l2_spare(uint32_t vram_free) { (void)vram_free; return c_spare; }
 uint32_t dc_cold_file_far(void) { return c_keep ? 0 : ~0u; } int dc_cold_file_keep(uint32_t sa, uint32_t eo, uint32_t far) { (void)eo; return !far && sa == 7; }   /* no slot for a dropped page */
 static volatile uint32_t a_mask;         /* pages of entry 7 read ahead, in "VRAM" */
 static int o_on, o_puts; static uint32_t o_eo = ~0u, o_pg[PGB / 4];   /* the slot of a changed page (odd offsets) */
