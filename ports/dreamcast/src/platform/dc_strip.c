@@ -565,10 +565,10 @@ NI uint32_t *cut(uint32_t *d, const uint32_t *const dend, const uint32_t left, c
             const int A = f >> i & 1 ? i : j, B = i + j - A;      /* (A in front: the same point for both triangles of an edge) */
             const f32a *const ea = (const f32a *)e + 8 * A, *const eb = (const f32a *)e + 8 * B, *const ra = (const f32a *)r + sw * A, *const rb = (const f32a *)r + sw * B;
             register float x __asm__("fr0") = ra[1], y __asm__("fr1") = ra[2], z __asm__("fr2") = ra[3], w __asm__("fr3") = 1.0f;
-            __asm__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
+            __asm__ __volatile__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
             const float ax = x, ay = y, aw = w;
             x = rb[1]; y = rb[2]; z = rb[3]; w = 1.0f;
-            __asm__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
+            __asm__ __volatile__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
             const float bx = x, by = y, bw = w, u = (aw - S.ln) / (aw - bw), q = 1.0f / S.ln;
             o->x = (ax + (bx - ax) * u) * q; o->y = (ay + (by - ay) * u) * q; o->q = q;
             o->s = (ea[4] + (eb[4] - ea[4]) * u) * q; o->t = (ea[5] + (eb[5] - ea[5]) * u) * q; o->c = mixc(e[8 * A + 6], e[8 * B + 6], u); o->e = NULL;

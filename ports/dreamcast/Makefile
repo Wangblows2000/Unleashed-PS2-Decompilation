@@ -108,12 +108,15 @@ build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4
 # docs/BUILD_PERF.md "Rare blocks"). Not in KOS_CFLAGS: that is exported to gamelink, which decides per game unit.
 # build/blkpack.so is empty where the plugin does not compile: the build goes on in GCC's own order.
 BLKPACK = $(if $(shell test -s build/blkpack.so && echo 1),-fplugin=$(CURDIR)/build/blkpack.so -fplugin-arg-blkpack-list=$(CURDIR)/src/mem/blocks.txt)
+# The last scheduling pass finds more pairs for the two pipes when neighbours do not reuse one register: -4 % of the native drawing code's cycles, flow graphs
+# unchanged (docs/BUILD_PERF.md "Register names"). Not in KOS_CFLAGS either: gamelink has it in its own flags.
+RENREG = -frename-registers
 build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -Isrc/platform -MMD -c $< -o $@
 build/obj/%.o: src/%.c build/config.stamp build/blkpack.so src/mem/blocks.txt
 	@mkdir -p $(dir $@)
-	kos-cc $(KOS_CFLAGS) $(BLKPACK) -MMD -c $< -o $@
+	kos-cc $(KOS_CFLAGS) $(RENREG) $(BLKPACK) -MMD -c $< -o $@
 build/obj/platform/dc_bench.o: KOS_CFLAGS += -Ibuild/bench
 build/obj/platform/dc_bench.o: build/bench/bench_tab.h
 build/bench/bench_tab.h: tools/bench/gen_bench.py tools/input/run_script.py tests/stage/stage_pad.py tests/input/game/common/boot_to_title.pad tests/input/bench/play.pad tests/input/bench/route06.pad build/config.stamp
