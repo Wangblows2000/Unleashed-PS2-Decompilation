@@ -98,6 +98,7 @@ Delete this file when the batch is through.
 | a26ee3076 | pager: a dropped page's slot rank (072c9fe85, read by a28a), a kept page hashed once with prefetch (ff99b1446, read by a666) (hw-coll) | late-stage paging, not measured | NOT in c21b; a28a's generation fix follows; host tests only; link, game, console |
 | 8c056cba3 | pager: a dropped page's slot always gets its new generation and rank; l2policy_host / l2file_host repaired (hw-late2; read by a666) | with hw-coll 072c9fe85 | NOT in c21b; host tests only; link, game, console |
 | d34afc60b | litpack: after the link, pool words that are read together share cache lines, near calls without a literal (hw-litpack 0ab6ba67c; read by a666; Makefile conflict: entry_amb.py stays out, ac11) | 0.2-0.35 (estimate, replay of five traces) | NOT in c21b; NEVER BOOTED: at a gate fault take its Makefile line out first (relink only); link, game, console |
+| a44c0d738 | skinned parts: the other batches go out in one row; VU1 UNPACK V4-32 with MOVCA.L (hw-skin2 e92a4d177, 55016b3aa; read by a666) | not measured | NOT in c21b; NEEDS v14; host tests only; gate: also one skinned scene with many characters; link, game, console |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
