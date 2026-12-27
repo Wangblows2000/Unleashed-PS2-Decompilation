@@ -301,7 +301,9 @@ static uint8_t *fref;                   /* FR_REF: UTLB entry loaded since the l
                                          * clock) then outlive the short gaps between touches; once-per-update pages go first */
 #define FR_CNT1 0x20u
 #define FR_PF  0x80u                    /* restored ahead by anon_evict (prefetch) and not touched since */
-static uint32_t *fpin;
+static uint32_t *fpin;                    /* ms of the last dc_vm_phys | 1; PIN_HELD: until dc_vm_hold gives it back */
+#define PIN_HELD 2u
+static inline int fpinned(unsigned i, uint32_t now) { const uint32_t p = fpin[i]; return p && (p == PIN_HELD || (uint32_t)(now - p) < PIN_MS); }
 /* Retained copies: zr_restore keeps the page's compressed copy (czh stays set while the page is resident) and the
  * frame's content hash in fkh. The next eviction re-hashes the frame (fhash, about 0.3 ms): unchanged = the copy is
  * still the page, the frame is freed without compressing (a store costs 3-4 ms). Changed = the copy is freed and the page
@@ -1255,7 +1257,7 @@ static void prot_admit(unsigned fi, uint32_t d) {      /* frame fi: a page resto
     for (unsigned k = 0; k < zn; k++) {
         if (fown[k] == NOWN || k == fi) continue;
         if (fprot[k] == 1 && pown[k] == fown[k]) { np++; if (zs.stored - flr[k] >= old) { old = zs.stored - flr[k]; v = k; } }
-        else if ((!(fref[k] & FR_NZ) || frec(k)) && !(fpin[k] && (uint32_t)(now - fpin[k]) < PIN_MS)) ev++;   /* the clock can take it */
+        else if ((!(fref[k] & FR_NZ) || frec(k)) && !fpinned(k, now)) ev++;   /* the clock can take it */
     }
     unsigned hir = zn / 16u > BG_RESERVE + 2u ? zn / 16u : BG_RESERVE + 2u;   /* unprotected evictable frames kept: the
                                                          * evictor's reserve comes from them, and the cycle's excess passes */
@@ -1656,7 +1658,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
         unsigned i = zhand;
         zhand = zhand + 1 == zn ? 0 : zhand + 1;
         if (fown[i] == NOWN) continue;
-        if ((uint32_t)(now - fpin[i]) < PIN_MS && fpin[i]) continue;
+        if (fpinned(i, now)) continue;
         if (flr && (fref[i] & FR_REF)) flr[i] = zs.stored;       /* a use seen (protected set: recency, reuse distance) */
         unsigned nz = fref[i] & FR_NZ;
         if (!(fref[i] & FR_RR) && frec(i) && fhot_has(reg[fown[i] >> 16].fsa[fown[i] & 0xFFFFu])) { fref[i] |= FR_RR; fh.kept++; }   /* hot entry */
@@ -1730,7 +1732,7 @@ static int rt_last(uint32_t now) {
     if (rt_hold) return 0;
     for (unsigned k = 0; k < 2 * zn && v == zn; k++) {
         unsigned i = (zhand + k) % zn;
-        if (fown[i] == NOWN || !(fref[i] & FR_NZ) || (k < zn && (fref[i] & FR_REF)) || (fpin[i] && (uint32_t)(now - fpin[i]) < PIN_MS)) continue;
+        if (fown[i] == NOWN || !(fref[i] & FR_NZ) || (k < zn && (fref[i] & FR_REF)) || fpinned(i, now)) continue;
         if (reg[fown[i] >> 16].rti) v = i;
     }
     if (v == zn) return 0;
@@ -1774,7 +1776,7 @@ static uint32_t zr_squeeze(void) {
     if (!(f = anon_frame_raw())) f = zr_reclaim();
     for (unsigned k = 0; !f && k < zn; k++) {
         unsigned i = zhand + k < zn ? zhand + k : zhand + k - zn;
-        if (!ffile(i) || (fpin[i] && (uint32_t)(now - fpin[i]) < PIN_MS)) continue;
+        if (!ffile(i) || fpinned(i, now)) continue;
         if (fdrop(i, 0)) { nd++; f = anon_frame_raw(); }
     }
     int rl = !f && rt_last(now);
@@ -1923,7 +1925,7 @@ static void *anon_evict(void *a) {
             }
             if (bg_mid) bg_mid(v);
             o = irq_disable();
-            if (fown[v] == own && !bg_touched && !(fref[v] & FR_REF) && !(fpin[v] && (uint32_t)(now_ms() - fpin[v]) < PIN_MS) && (fhash_ab(f, ab), ab_hash(ab, NULL)) == h1) {
+            if (fown[v] == own && !bg_touched && !(fref[v] & FR_REF) && !fpinned(v, now_ms()) && (fhash_ab(f, ab), ab_hash(ab, NULL)) == h1) {
                 int st = zr_store_p(v, 1, (uint8_t *)(uintptr_t)sf, len, ab, spv);
                 if (st > 0) { bg.ev++; pev_add(&reg[own >> 16], own & 0xFFFFu, PE_BGCOMMIT, 0); }
                 else if (!st) {
@@ -2534,7 +2536,7 @@ int dc_vm_anon_pool(void *p, uint32_t bytes, int grain) {
  * another thread took one of its frames. */
 static int carve_fit(unsigned i, const uint8_t *isfree) {   /* 2 free, 1 evictable, 0 neither */
     if (isfree[i]) return 2;
-    if (fown[i] == NOWN || (fpin[i] && (uint32_t)(now_ms() - fpin[i]) < PIN_MS)) return 0;
+    if (fown[i] == NOWN || fpinned(i, now_ms())) return 0;
     if ((fref[i] & FR_NZ) && !ffile(i)) return !frec(i) && rt_room() ? 1 : 0;   /* refused: the raw tier, else stuck */
     return 1;
 }
@@ -2618,7 +2620,7 @@ void *dc_vm_anon_carve(uint32_t bytes) {
                 unsigned ti = fidx(tf), k;
                 for (k = 0; k < nafree; k++) if ((afree[k] & 0x1FFFFFFFu) == (tf & 0x1FFFFFFFu)) break;
                 if (k < nafree) { afree[k] = afree[--nafree]; aused -= DC_VM_FRAME; continue; }
-                if (fown[ti] == NOWN || (fpin[ti] && (uint32_t)(now_ms() - fpin[ti]) < PIN_MS)) break;   /* zframe / sub frame / DMA page */
+                if (fown[ti] == NOWN || fpinned(ti, now_ms())) break;   /* zframe / sub frame / DMA page */
                 if (fdrop(ti, 2)) { moved = 1; continue; }  /* file-backed: dropped, the frame is on the free list */
                 int rc = zr_store(ti, 0);
                 if (rc < 0) {                                /* no room: another cold page makes a zframe first */
@@ -2892,6 +2894,17 @@ static int is_noblock(void) {
     return 0;
 }
 int dc_vm_owns(uint32_t va) { return find(va) != NULL; }
+static void pin_put(unsigned i, uint32_t stamp) { if (fpin[i] != PIN_HELD) fpin[i] = stamp; bg_mark(i); }
+/* The frames of [pa, pa + n) stay while a transfer into or out of them runs, however long (a drive command has no time limit: spin-up, repeated
+ * reads after an error); off: PIN_MS from now on, as any DMA page. For addresses of dc_vm_phys; one holder a frame (the disc reader). */
+void dc_vm_hold(uint32_t pa, uint32_t n, int on) {
+    const uint32_t lo = (uint32_t)(uintptr_t)apool & 0x1FFFFFFFu;
+    if (!fpin || !n) return;
+    const int o = irq_disable();
+    for (uint32_t f = (pa & 0x1FFFFFFFu) & ~0xFFFFu; f < (pa & 0x1FFFFFFFu) + n; f += DC_VM_FRAME)
+        if (f >= lo && (f - lo) >> 16 < zn) { fpin[(f - lo) >> 16] = on ? PIN_HELD : (now_ms() - 1u) | 1u; bg_mark((f - lo) >> 16); }
+    irq_restore(o);
+}
 /* Physical address of va for DMA engines (they bypass the MMU): DIRECT regions always (the UTLB holds only the
  * recently used part of them, so a UTLB scan is not enough), PAGED pages only while resident. *run = bytes physically
  * contiguous from va (to the region end / frame end). 0xFFFFFFFF = no backing. */
@@ -2902,6 +2915,8 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
         uint32_t sh = r->ashift, pg = 1u << sh, off = va - r->va, page = off >> sh, np = r->size >> sh;
         cur_pc = (uint32_t)(uintptr_t)__builtin_return_address(0) | 1u;   /* attribution: DMA / P1 copy path */
         if (r->atw) r->atw[page] = awin;
+        int o;
+    look:
         if (sh == 16 && fdropped(r, page)) {             /* DMA source/target is a DROPPED file page: re-read it first */
             uint32_t sr; __asm__ volatile("stc sr, %0" : "=r"(sr));
             int blk = can_block(sr);
@@ -2912,17 +2927,18 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
                 arch_abort();
             }
         }
-        int o = irq_disable();
+        o = irq_disable();
+        if (sh == 16 && fdropped(r, page)) { irq_restore(o); goto look; }   /* dropped since the look: anon_back would forget the file and give zeros */
         uint32_t had = r->apt[page], pa = anon_back(r, off, 1);
         if (!had && pa) dc_vm_stats.anon_dma_backed++;
         uint32_t stamp = pa && fpin && sh == 16 ? (now_ms() - 1u) | 1u : 0;   /* one clock read for the run (IRQs are off) */
-        if (stamp) { fpin[fidx(pa)] = stamp; bg_mark(fidx(pa)); }   /* DMA / P1 copy: not evictable for PIN_MS
+        if (stamp) pin_put(fidx(pa), stamp);   /* DMA / P1 copy: not evictable for PIN_MS
                                                          * (the stamp is never ahead of now_ms(): now | 1 was, for an even now) */
         if (pa && run) {                                 /* extend over following backed, physically adjacent pages */
             uint32_t n = pg - (off & (pg - 1));
             for (uint32_t q = page + 1; q < np && r->apt[q] == pa + (q - page) * pg; q++) {
                 n += pg;
-                if (stamp) { fpin[fidx(r->apt[q])] = stamp; bg_mark(fidx(r->apt[q])); }
+                if (stamp) pin_put(fidx(r->apt[q]), stamp);
             }
             *run = n;
         }
@@ -3560,6 +3576,8 @@ void dc_vm_note_write(uint32_t va, uint32_t len) {
         uint32_t pg = off >> 16;
         int whole = off >= a && off + DC_VM_FRAME <= b;
         if (!r->fsa[pg]) continue;
+        int o;
+    look:
         if (fdropped(r, pg) && !whole) {
             uint32_t sr; __asm__ volatile("stc sr, %0" : "=r"(sr));
             if (can_block(sr) || file_refill(r, pg, (uint32_t)(uintptr_t)__builtin_return_address(0) | 1u)) {
@@ -3570,7 +3588,8 @@ void dc_vm_note_write(uint32_t va, uint32_t len) {
             }
             fs.prefill++;
         }
-        int o = irq_disable();
+        o = irq_disable();
+        if (fdropped(r, pg) && !whole) { irq_restore(o); goto look; }   /* dropped since the look: the bytes beside the transfer would be lost */
         if (r->fsa[pg]) {
             fforget(r, pg);
             if (r->apt[pg] && (r->pst[pg] == PST_CLEAN || r->pst[pg] == PST_TEX)) { r->pst[pg] = PST_NONE; flush = 1; }
@@ -3615,7 +3634,7 @@ static void anon_attr(void) {
             if (r->apt[pg]) {
                 int t = r->atw[pg] == w, f = fref && (fref[fidx(r->apt[pg])] & FR_NZ);
                 res[o]++; tch[o] += t; cold[o] += (uint16_t)(w - r->atw[pg]) >= 4; nz[o] += f; nzt[o] += f && t;
-                { unsigned fi = fidx(r->apt[pg]); pin[o] += fpin && fpin[fi] && (uint32_t)(now - fpin[fi]) < PIN_MS; }
+                { unsigned fi = fidx(r->apt[pg]); pin[o] += fpin && fpinned(fi, now); }
             } else if ((r->czh && r->czh[pg]) || (r->rti && r->rti[pg])) z[o]++;
             if (r->fsa && r->fsa[pg]) { if (r->apt[pg]) fr[o]++; else fd[o]++; }
             if (!n) continue;

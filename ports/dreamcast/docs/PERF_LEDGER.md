@@ -1284,3 +1284,10 @@ Box walk 0x630FE0 and ray walk 0x62F5E0 (`src/game/asm_c/mopp_*.cpp`): the model
 Box bounds 0x594AF0, box-box set-up 0x5F4700, island walk 0x6372C0 (`hk_boxaabb_*`, `hk_boxbox_*`, `hk_island_*`): the model gave the originals 0.42 / 0.25 ms at PTR / EUC; expected 0.25 / 0.15 less (the island walk ran an empty constructor over 256 points, 35 times an update). Not converted: box-box 0x605750 with 0x603330 (3,800 + 800 instructions, 0.22 / 0.15 ms).
 Hull step 0x61AB00 with 0x61D200 / 0x61D400 inside, support vertex 0x61A8C0, MOPP starts 0x631CE0 / 0x592BF0 (`hk_epa_*`, `hk_support_*`, `mopp_start_*`, `mopp_rayq_*`): the model gave the originals 0.49 / 0.31 ms at PTR / EUC, 0.10 / 0.08 at SEA / MYK; expected about half of it less.
 Motion step after the solver 0x5D66B0 native; shares its body with 0x5D46C0, which moved from dc_gamefast.c to `hk_motion_005D46C0.cpp` (pointer-stepped reads, shared parts `hk_motion_move` / `_rest` / `_spin` / `_clamp`). The model gave 0x5D66B0 0.108 / 0.057 ms at PTR / EUC (4 calls), 0 at SEA / MYK; expected about half less. 4.6 KB of SH-4 code for both.
+## hw-kos21 (2026-12-27): file pages cut where the RAM pages start. ms NOT measured on the console
+A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.11 -> 1.00 disc commands (the game's reader on the host, 107 pages). Estimate at 1.2 ms a sector: about 17 ms less for each such page (150 ms now); nothing in updates without one.
+
+## hw-iopq (2026-12-27): register records in the DMA tags. NOT run in the game yet, ms NOT measured
+- Count in a RAM dump of Dragon Road (older build): about 260 of some 400 register packets an update are one register or an equal pair: TEXFLUSH 78, FOGCOL 61, TEST_1/2 58, PRMODECONT 39, ZBUF_1/2 23, nearly all of a value that is set already.
+- They cost a packet each: built (gp_words / gp_fill + gp_shut, estimated 0.5-1 us), read again and parsed (dc_gs_gif_stream 0.74 ms for 390 packets in the t18 profile, 1.9 us each). Now a tag only. Estimate -0.35 to -0.4 ms.
+- Left: about 150 material packets of 6-8 registers, of which mostly only TEX0 changes.

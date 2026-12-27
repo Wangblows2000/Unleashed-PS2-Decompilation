@@ -33,7 +33,7 @@ $CXX -c -o $T/h.o tests/asm_c/test_csddraw.cpp
 # as ld --wrap in the game: calls go to the native ones, __real_ to the originals
 W="0028C0A0 0028C2D0 0028C400 0028CA20 00525760 00525A30 0028C810 0028C620 005371A0 005371B0 00537B60 00537960 00538210"
 D=; for w in $W; do D="$D --redefine-sym func_$w=__wrap_func_$w --redefine-sym __real_func_$w=func_$w"; done
-nat() { $CXX -x c -ffunction-sections -c -o $2 $1; objcopy $D $2; }
+nat() { $CXX -DGP_NO_REC -x c -ffunction-sections -c -o $2 $1; objcopy $D $2; }
 nat src/platform/dc_gamefast.c $T/n_gf.o; objcopy --globalize-symbol=gf_csd_open $T/n_gf.o; nat src/platform/dc_gspacket.c $T/n_gp.o; nat src/platform/dc_csdfast.c $T/n_cf.o
 build() { nat $1 $T/n_cd.o; $CXX -Wl,-Ttext-segment=0x58000000 -Wl,--gc-sections -o $2 $T/h.o $T/m_*.o $T/n_*.o; }
 S=src/platform/dc_csddraw.c

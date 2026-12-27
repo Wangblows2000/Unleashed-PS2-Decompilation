@@ -10,7 +10,7 @@ TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_chipdraw.XXXXXX); trap 'rm
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 for a in 00113570 00113790 00113A20 001139B0 001142C0 000D9580 000D9530 000D9720 000F6260 000F6280 00527C90 00522DD0 00522DE0 0051E430; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
-  MIPS2C_TRACE=0 python3 tools/mips2c.py $T/a_$a.cpp $T/m_$a.cpp
+  MIPS2C_TRACE=0 MIPS2C_MASKS=tests/asm_c/wide_rows.txt python3 tools/mips2c.py $T/a_$a.cpp $T/m_$a.cpp
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $T/m_$a.cpp
   $CXX -c -o $T/m_$a.o $T/m_$a.cpp
