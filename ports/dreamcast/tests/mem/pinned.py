@@ -30,6 +30,10 @@ Edges (each indirect site resolved by its load shape; set worklists, no per-site
        module, or initialised in data, is missed (such sites are reported as unresolved).
 The dc_disc reader / adxf worker / sound RPC threads run no game code (no mips_resolve calls in dc_disc.c,
 cri_adxf_dc.c, dc_rpc_sound.c, dc_adx.c), so they add no roots.
+What is not linked does not run: a handler root or a masked function outside the link gives no seed (dc_ps2k_intc.c skips
+such a handler; the CRI / SDK vertical blank servers whose start is native are not in the link), and a computed call that
+resolves to such a function ends there. A DIRECT call from linked code to one means native code took its place: its PS2
+edges are still followed, with all direct calls below it, because the native code may call the same functions.
 Mapping to the link: game_funcs[] (PS2 address -> SH-4 entry) and nm -S of the linked ELF; functions replaced by
 native platform code (src/game/sdk_map.txt dc_*) are not in game_funcs and are resident anyway.
 SH-4 level supplement: every function a pinned linked function references in its SH-4 code (R_SH_DIR32 relocations
@@ -481,6 +485,9 @@ def elf_info(elf):
 
 # ---------------------------------------------------------------- main
 COLD_LO, COLD_HI = 0x40000000, 0x80000000    # .cold VMA (src/mem/dc_cold.c)
+# native function -> functions whose address it only compares with a pointer in PS2 memory, never calls: no edge of the
+# SH-4 supplement. __wrap_func_006A61B8: dc_critick.c cri_quiet, CRI_FN(): the CRI servers run in their threads.
+COMPARED = {'___wrap_func_006A61B8': {'_func_006B0878', '_func_006A3F70', '_func_006A3F90', '_func_006BDF60', '_func_006B95A8'}}
 
 def elf_relocs(elf):
     """sorted (r_offset, target) of the R_SH_DIR32 relocations kept by --emit-relocs (target = symbol + addend), or
@@ -537,7 +544,7 @@ def ps2_closure(ps2map, ovls=()):
     abs0 = absstore
     def fresh(): return defaultdict(set, {k: set(v) for k, v in abs0.items()})
     absstore = fresh()
-    out = {None: _close(funcs, D, set(funcs))}
+    out = {None: _close(funcs, D, set(funcs), ps2map)}
     for name, load, img, ext in ovls:
         OVL = (load, load + len(img), img)
         fk = dict(funcs); Dk = dict(D)
@@ -545,7 +552,7 @@ def ps2_closure(ps2map, ovls=()):
         fs = set(fk); absstore = fresh()
         for x in ext: Dk[x] = decode(x, fk[x][0], fs, None, set())
         log('%s: decoded %d overlay functions' % (name, len(ext)))
-        out[name] = _close(fk, Dk, fs)
+        out[name] = _close(fk, Dk, fs, set(ps2map) | set(ext))
     OVL = None
     return out if ovls else out[None]
 
@@ -575,8 +582,9 @@ def overlay_pins(ps2map, ovls, cache=None):
         os.replace(cache + '.tmp', cache)
     return res
 
-def _close(funcs, D, fstarts):
-    """roots, interrupt-mask summaries and the closure over decoded functions D (absstore: the decode's stores)"""
+def _close(funcs, D, fstarts, linked):
+    """linked: the functions in the link (an overlay's own included).
+    roots, interrupt-mask summaries and the closure over decoded functions D (absstore: the decode's stores)"""
     # module of each function (inventory category; functions only the linked ELF knows inherit the preceding one)
     cat = {}; last = 'UNKNOWN'
     for x in sorted(D):
@@ -762,7 +770,7 @@ def _close(funcs, D, fstarts):
         q = deque((x, 'root', None) for x in seeds)
         while q:
             x, k, frm = q.popleft()
-            if x in pinned or x not in fstarts: continue
+            if x in pinned or x not in fstarts or (x not in linked and k != 'd'): continue
             pinned[x] = why; via[x] = k; parent[x] = frm
             es, un = edges(x)
             for u in un: unres_sites[x].add(u)
@@ -772,7 +780,7 @@ def _close(funcs, D, fstarts):
         for x in ts: roots[x].add(cls)
         if not ts: unresolved_reg.append((fa, 4 * i, cls, 'loaded %s (%s %s) unresolved' % (rn, k[0], k[1] if isinstance(k[1], str) else '%X' % k[1])))
     close(sorted(roots), 'intc')
-    mseeds = set(masked_funcs)
+    mseeds = {x for x in masked_funcs if x in linked}
     for fa, ts in masked_calls.items():
         for t in ts:
             if t[0] == 'd': mseeds.add(t[1])
@@ -859,7 +867,7 @@ def main():
             nm, sz = syms[e]
             for k in range(bisect.bisect_left(roff, e), bisect.bisect_left(roff, e + sz)):
                 x = rel[k][1]
-                if (x in shset or COLD_LO <= x < COLD_HI) and x in fstart_sh and x not in lp:
+                if (x in shset or COLD_LO <= x < COLD_HI) and x in fstart_sh and x not in lp and syms[x][0] not in COMPARED.get(nm, ()):
                     lp[x] = 'literal'; work.append(x); nsup += 1
     else:
         log('WARNING: %s has no relocations (link with -Wl,--emit-relocs): word scan, link-dependent' % elf)

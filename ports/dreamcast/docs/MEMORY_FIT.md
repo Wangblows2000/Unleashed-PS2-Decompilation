@@ -1840,3 +1840,10 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
   five for Maple devices the game does not use (dc_maple_none.c); no RPC histogram with NOSTATS. Computed for c22's game disc ("free before"
   12367 KiB, 184 frames): about 12476, 186 frames with 12 KiB over. 186 needs 12464; the next is at 12528. No link yet.
   Not the IOP's block for the cards: SNDFI fills its first page (62,260 bytes seen), the 7.9 KiB of one log line were an early state.
+- 2026-12-27 (hw-frame), never-paged game code 163 -> 46 KB, 75 KiB of it leaves RAM (tests/mem/pinned.py). 148 KB were held as "called by an interrupt
+  handler", nearly all below three handlers the link does not contain (0065B7B0, 00663350, 006893E0: CRI / SDK vertical blank servers, their start is
+  native). Now nothing outside the link gives a seed, and a computed call ends at such a function; direct calls through natively replaced functions are
+  still followed. The CRI servers that dc_critick.c only compares addresses with are no edge either (`COMPARED`). Checked in c22's game disc: the three
+  callback pointers the analysis cannot resolve (873C04, 873F54, 77FEDC) have no setter in the link; no native interrupt handler reaches a game function
+  through its relocations. Of the 535 game functions 78 ran in the 20 play traces of c21b; those and 80 more stay resident by hot.txt. The others now lie together at the end
+  of .cold. Computed for c22's game disc with the above and the reports out: about 12556 KiB, 187 frames with 28 KiB over. No link yet, not run.
