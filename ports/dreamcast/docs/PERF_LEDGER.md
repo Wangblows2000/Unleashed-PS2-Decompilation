@@ -1361,4 +1361,6 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
   environment-mapped mesh comes with the constants of the one before it in the same picture, and copies them for the next. Positions, depth and fog are still worked out for each ring: sharing them saves nothing (one transform a vertex either way).
 - The kept values are bit for bit those worked out anew. Key: normal, uv and colour matrices, alpha word, picture number; per vertex by the record's address. A mesh with a second uv matrix is left out.
 - Estimate from the cache model of 0x06's start (about 20 rings drawn, 2,203 vertices): dc_lit_e 0.34 + dc_skin_c 0.21 + light 0.04 ms, copying about 0.13: -0.45 ms an update, 0.024 a ring. Nothing where no ring is in view.
+- Counted in the display lists of three real 0x06 frames (RAM images, not a run of this code): 12, 8 and 12 rings of 113 vertices sent, one behind the other with equal constants, so 10, 6 and 10 are copied (1,130 / 678 / 1,130 vertices):
+  about -0.24 / -0.14 / -0.24 ms at 0.024 a ring. The -0.45 above needs 20 rings in view. The first ring of a picture sets the key, the second is kept.
 - Test: tests/vu1/light_memo.sh (host): 519,838 batches, 91,470 from the kept colours, 0 differ; 9 negative controls fail. The assembly loops are stand-ins there; real rings not compared.
