@@ -347,6 +347,8 @@ GAME_WRAPS += func_00636AB0
 GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0
 # course / scenery model draw: displayer to object draw, empty passes left at once (src/platform/dc_chipdraw.c, host test th-chipdraw)
 GAME_WRAPS += func_00113570 func_00113790 func_00113A20 func_000D9580
+# model file bind: resident copy of the object's sphere, for the tests of both files above (src/platform/dc_nnsphere.c)
+GAME_WRAPS += func_0029E220 func_00108680
 # GS / VIF packet builder leaves of every draw set-up (src/platform/dc_gspacket.c, host test th-gspacket): open / close,
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
