@@ -634,6 +634,12 @@ static void rawslots(void) {
     if (n_read != r0 || !l2_of[F + 1] || !l2_of[F + 2]) FAIL("raw: the sweep fetched the page back over a file page");
     l2_fl[l2_of[41] - 1u] = l2_flip - 500u; fk_npl = FK_MANY;   /* .. also in a play that comes back for its file pages */
     if (!slot_give() || l2_of[41] || slot_give()) FAIL("raw: a file page given, FK_MANY");
+    /* dropped in play it would come back from the disc: no slot holds it, none is worth less (dc_vmem.c then compresses it) */
+    #define KEEP(sa) dc_cold_file_keep(sa, 0, dc_cold_file_far())
+    if (!KEEP(777)) FAIL("keep: no slot, but the page may go");
+    if (KEEP(fkey[2].sa)) FAIL("keep: a slot holds it");
+    { const uint32_t s0 = l2_of[F + 2] - 1u; l2_drop(s0); if (KEEP(777)) FAIL("keep: an empty slot"); pvr_mem_free(l2s[s0]); l2s[s0] = NULL; l2_nv--; slot_new(F + 2, 500);
+      play_on = 0; if (KEEP(777)) FAIL("keep: not in play"); play_on = 1; }
     for (int c = 0; c < 2; c++) {                         /* no slot is worth less by rank (FK_MANY), or as much */
         const uint32_t sa = 777 + (uint32_t)c;
         fk_npl = c ? 0 : FK_MANY;
