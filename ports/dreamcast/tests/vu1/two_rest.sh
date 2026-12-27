@@ -14,6 +14,7 @@ S=${1:-src/platform/dc_strip.c}; T=$(mktemp -d); trap 'rm -r "${T:?}"' EXIT
 #define UW 6
 #define TA_CHUNK 128u
 #define ROOM_CHK(f) ((void)0)
+#define ST(x) ((void)0)
 #define EOL 0xF0000000u
 typedef struct { uint32_t o; } dc_nm1_ev_t;
 typedef struct { uint32_t *d, *dend, *less, vs; } lay_t;

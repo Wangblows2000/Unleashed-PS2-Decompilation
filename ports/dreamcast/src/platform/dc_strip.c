@@ -1404,6 +1404,7 @@ NI uint32_t kept_light(const float *const rb, const uint32_t co, const int unit,
     uint32_t *c = KP.C + KP.e[i].at;
     if (old && (uint32_t)(KP.e[i].made == now - 1) & (uint32_t)(KP.e[i].key == key) & (uint32_t)(d < 0.03f * s)) {
         for (uint32_t *w = U + 4, *const e = w + UW * nu; w < e; w += UW) *w = *c++;
+        ST(dc_skin_stats.skkept++);
         return 1;
     }
     memcpy(KP.e[i].L, P, sizeof KP.e[i].L);
@@ -1610,6 +1611,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             }
             *k->less += 40 * t - (k->vs * e.g + 12 * e.u);
             nt += t - 2 * (j - i - 1); ne += t;
+            ST(dc_skin_stats.skrow += t);
             i = j - 1;                                            /* (the loop's own step) */
             if (j == nb) break;
         }
@@ -1806,6 +1808,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         *k->less += 40 * p - (k->vs * e.g + 12 * e.u);
         if (s1 > 0) *k1.less += 40 * p - (k1.vs * e.g + 12 * e.u);
         ne += p; nt += p - 2 * (nb - i - 1);
+        ST(dc_skin_stats.skrow += 2 * p);
         i = nb;
         break;
     }
@@ -1826,7 +1829,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     v->tpc = cont;
     kept = (uint32_t)again;                                       /* (cut at MOST: skin_all asks for the rest at once) */
     dc_skin_mesh = 2;
-    ST(dc_skin_stats.skruns += 2; dc_skin_stats.skbatches += 2 * i; dc_skin_stats.skverts += 2 * ne);
+    ST(dc_skin_stats.skruns += 2; dc_skin_stats.skbatches += 2 * i; dc_skin_stats.skverts += 2 * ne; dc_skin_stats.sktwo++; dc_skin_stats.skbig += ne > 184);
     return i;
 no:
     again = 0;
@@ -1869,6 +1872,7 @@ void dc_strip_report(void) {
            (unsigned long)s->r_near, (unsigned long)s->r_far, (unsigned long)s->half, (unsigned long)s->undrawn);
     printf("lit strips: runs %lu, batches %lu, vertices %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts);
     printf("skinned: runs %lu, batches %lu, vertices %lu, near plane / window %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts, (unsigned long)dc_skin_stats.sksome);
+    printf("skinned: two-layer slices %lu (over 184 entries: %lu), entries in one row %lu, parts with kept light %lu\n", (unsigned long)dc_skin_stats.sktwo, (unsigned long)dc_skin_stats.skbig, (unsigned long)dc_skin_stats.skrow, (unsigned long)dc_skin_stats.skkept);
 #ifndef DC_NOSTATS
     printf("two passes: queues of 1 to %u:", DC_TP_MAX); for (uint32_t i = 1; i <= DC_TP_MAX; i++) printf(" %lu", (unsigned long)dc_tp_stats.len[i]);
     static const char *const why[8] = { "no depth range", "far limit", "near plane", "depth line", "room / alpha / reads", "first of its list", "depth fit", "state / rows / orthographic" };
