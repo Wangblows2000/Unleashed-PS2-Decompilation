@@ -54,7 +54,7 @@ static void fk_build(void); static void fk_z(void);
 '''
     o += 'static void fk_alut(void); static uint8_t alut_k[256]; static int alut_kv = -1; static uint8_t alut_p[256]; static int alut_pv = -1;\n' + fn(s, 'static uint32_t fix_a(')
     if old_: o += 'static void build_full(void);\n' + 'static void build_state(void) { build_full(); }\n' + fn(s, 'static void build_full(void) {')
-    else: o += fn(s, 'static inline __attribute__((always_inline)) void cur_new(') + ('#define HIDE(p) __asm__("" : "+r"(p))\n' if HOT else '') + fn(s, 'static __attribute__((noinline)) void state_off(') + fn(s, 'static __attribute__((noinline)) void state_make(') + (TV.replace('(const uint64_t t0)', '(const uint64_t t0, const int any)') if HOT else TV) + ''.join(fn(s, x) for x in (['static inline __attribute__((always_inline)) void state_words(', 'static __attribute__((noinline)) int view_pal(', 'static inline __attribute__((always_inline)) view_t *state_view(']
+    else: o += fn(s, 'static inline __attribute__((always_inline)) void cur_new(') + ('#define HIDE(p) __asm__("" : "+r"(p))\n' if HOT else '') + fn(s, 'static __attribute__((noinline)) void state_off(') + fn(s, 'static __attribute__((noinline)) void state_make(') + (TV.replace('(const uint64_t t0)', '(const uint64_t t0, const int any)') if HOT else TV) + ''.join(fn(s, x) for x in (['static inline __attribute__((always_inline)) void state_words('] + (['static inline __attribute__((always_inline)) void state_again('] if 'void state_again(' in s else []) + ['static __attribute__((noinline)) int view_pal(', 'static inline __attribute__((always_inline)) view_t *state_view(']
         + (['static __attribute__((noinline)) uint32_t ord_bits(', 'static __attribute__((noinline)) void state_first('] if HOT else ['static inline __attribute__((always_inline)) uint32_t ord_bits(']) + ['static __attribute__((noinline)) void state_key(']
         + (['static __attribute__((noinline)) int look_ok('] if HOT else []) + ['static __attribute__((noinline)) void state_full(', 'static void build_state(void) {']))
     o += fn(s, 'static void fk_z(void) {') + fn(s, 'static __attribute__((noinline)) void fk_alut(') + fn(s, 'static void fk_build(void) {')
@@ -93,7 +93,8 @@ def main():
              ('(0xF | 0x1Cu << 11)', '0xF'), ('(0xF | 0x1Cu << 11)', '(0x1Cu << 11)'), ('(k ^ ord_bits()) & 0x70)', '0)'), (' | (geo.chg != 0)', ''), ('geo.chg |= ch', 'geo.chg = ch'), (' | (c ^ geo.c)', ''),
              ('& 0x21) != (1u', '& 0x20) != (0u'), (' | ((te & 15) == 1)', ''), (' | ((te & 0x70000) == 0x10000)', ''), (' | (cur.gk >> 19 & 1)', ''), ('if (ch & D_LOOK) { state_key(V, kb); return; }', ''), ('if (__builtin_expect(!was, 0)) state_first();', ''),
              ('if (__builtin_expect(e->l >> 8 & 1, 0)) fk_alut();', ''), (' | gs_pvr_hot.odd', ''), ('(uint32_t)cur.stq << cur.ztest', '(uint32_t)cur.stq'),
-             ('    if (__builtin_expect(cur.late, 0)) late_off();\n', '')]
+             ('    if (__builtin_expect(cur.late, 0)) late_off();\n', ''),
+             ('    lh[0].e = lh[1].e = lh[2].e = NULL;\n    cur.ok', '    cur.ok'), (' | (L->h[3] ^ h[3])', '')]
         if len(sys.argv) < 4: M = []                      # controls: a third argument
         for i, (x, y) in enumerate(M):
             if new.count(x) != 1: raise SystemExit('state_eq: control anchor: ' + x)
