@@ -281,10 +281,32 @@ static inline int chip_idle(uint32_t own, uint32_t f) {
     const volatile uint8_t *c = (const volatile uint8_t *)(uintptr_t)own;
     return !c[0x28] || (c[0x2E] == 1 && (int32_t)rd32(own + 0x40) >= 0) != near;
 }
+/* which of the n chips own[] the running list draws in the solid pass, if nothing changes before their turn (dc_occl.c: a face covers only when it is drawn): bits */
+static uint32_t list_run;
+uint32_t dc_disp_coming(const uint32_t *own, uint32_t n) {
+    uint32_t r = 0, set = 0;
+    for (uint32_t i = 0; i < n; i++) set |= 1u << (own[i] >> 5 & 31);
+    for (uint32_t d = list_run ? rd32(list_run + 0x1C) : 0; d; d = rd32(d + 0x10)) {
+        __builtin_prefetch((const void *)(uintptr_t)rd32(d + 0x10));
+        const uint32_t o = rd32(d + 0x28);
+        if (!(set >> (o >> 5 & 31) & 1)) continue;
+        uint32_t i = 0;
+        while (i < n && own[i] != o) i++;
+        if (i == n || (rd32(d + 4) & 1) || rd32(o + 0x1C) != VT_CSTAGECHIP || (*(volatile uint16_t *)(uintptr_t)(o + 4) & 0x11)) continue;
+        const uint32_t f = rd32(rd32(d + 0x18) + 0xC);
+        if ((f != (uint32_t)(uintptr_t)DisplayerBase_vfunc01 && f != DISP_BASE_V1) || rd32(d + 0x1C) || (int32_t)rd32(d + 0x20) >= 0) continue;
+        const uint32_t g = rd32(d + 0x24);
+        if (!IS_FN(g, func_00113570, 0x00113570u) || chip_idle(o, g)) continue;
+        for (; i < n; i++) if (own[i] == o) r |= 1u << i;
+    }
+    return r;
+}
 uint32_t __wrap_func_000D2E10(uint32_t a0) {
+    const uint32_t lrun = list_run;
     uint32_t n = rd32(a0 + 0x1C), last = ~0u, v0 = 0;
     *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = 0;
     if (rd32(a0 + 4) & 1) return 0;
+    list_run = a0;
     const uint32_t outer = dc_nncull_chip, oown = dc_nncull_own;   /* each draw puts them back */
     for (; n; n = rd32(n + 0x10)) {
         const uint32_t nx = rd32(n + 0x10);
@@ -313,6 +335,7 @@ uint32_t __wrap_func_000D2E10(uint32_t a0) {
         v0 = DISP_CALL(disp_resolve(g), self, n);
         dc_nncull_chip = outer; dc_nncull_own = oown;
     }
+    list_run = lrun;
     return v0;
 }
 _Static_assert(sizeof decor_vt == sizeof decor_vt[0], "the list walk above asks for one class of decoration");

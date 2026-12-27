@@ -1404,3 +1404,10 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 ## hw-posekeep, small objects' class (2026-12-27). NOT run in the game yet, ms NOT measured
 - The object test reads the owner's class name (vtable, type, name: three cache lines, up to four compares) for every object: 48 / 42 / 129 / 120 strncmp an update (h4 / h5 / h6 / standing). The answer is now kept by vtable while the class is tested in every picture. Estimate -0.03 ms at h4, up to -0.08 at h6 and standing.
 - Not worth code: list sorting (4-5 sorts, under 0.01 ms in all); the matrix product before a test that answers "outside" (about 25 x 1.4 us at h6, 0.035 ms: the scale taken before the product is not bit-equal, so the answer at the edge could change).
+
+## hw-occl (2026-12-27): mesh sets behind the course are not drawn. NOT run in the game yet, ms NOT measured
+- RAM images of c20, the C kernel and the patches of faces.py on the drawn meshes, back faces culled; hidden mesh sets / vertices with the best 8 patches: 0x06 d2 51 / 4,103 of 22,150, d6 43 / 2,587 of 22,183, d4 13 / 1,388 of 20,211, d5 3 / 24, d0 0; Dragon Road b0 10 / 412, c0 0, c1 0 (5 / 281 with 16). No set with a visible pixel was hidden.
+- The rule that picks 12 of them by looks finds 48-51, 42 and 13-16 sets in d2, d6 and d4, none in b0 and c1.
+- Upper bound (aa48e675184142b14, TA data of 0x06): 9-73 % of the vertices belong to draws without a visible pixel.
+- Value: table-c19 gives 0.08-0.17 ms a mesh and 0.33-0.69 us a vertex, so an estimated 6 / 5 / 2 ms in d2 / d6 / d4 less about 0.4 ms for the test (estimate too), nothing elsewhere.
+- Flat convex faces alone, the first idea, hide 0-20 sets in 0x06; patches may be uneven, concave and holed.

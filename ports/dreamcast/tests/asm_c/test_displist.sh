@@ -51,3 +51,8 @@ neg "owner flags in the walk" 's/(own + 4) \& 0x11) continue;/(own + 4) \& 1) co
 neg "near pass of a chip" 's/>= 0) != near;/>= 0) == near;/'
 neg "chip that is hidden" 's/return !c\[0x28\] || /return /'
 neg "chip of the draw distance" 's/dc_nncull_chip = chip ? own : 0;/dc_nncull_chip = 0;/'
+neg "chip to come, node flag" 's/if (i == n || (rd32(d + 4) \& 1) || /if (i == n || /'
+neg "chip to come, owner flags" 's/ != VT_CSTAGECHIP || (\*(volatile uint16_t \*)(uintptr_t)(o + 4) & 0x11)) continue;/ != VT_CSTAGECHIP) continue;/'
+neg "chip to come, idle" 's/0x00113570u) || chip_idle(o, g)) continue;/0x00113570u)) continue;/'
+neg "chip to come, pass" 's/if (!IS_FN(g, func_00113570, 0x00113570u) || chip_idle/if (chip_idle/'
+neg "chip to come, class of the node" 's/        if ((f != (uint32_t)(uintptr_t)DisplayerBase_vfunc01 \&\& f != DISP_BASE_V1) || rd32(d + 0x1C)/        if (rd32(d + 0x1C)/'

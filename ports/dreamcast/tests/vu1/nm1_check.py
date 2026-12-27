@@ -9,6 +9,7 @@ Per distinct file, with a decoder of its own (nothing shared with the converter)
    strip radius of its own centre (or that radius is the batch's);
  - each rigid list's box word (dc_meshcull.c mc_box): every vertex within the half sizes about the centre of every mesh set that draws the list, and
    none larger than needed by over 0.3 % of the radius;
+ - each face behind a packet (dc_occl.c): of a list drawn by solid sets only; a line its outlines go round once meets a triangle of the mesh that looks the same way, between the face's bounds;
  - the rest of the file: byte for byte the original once pointers, sizes and qwc are mapped (every NOF0 pointer reaches
    the byte it reached before).
 Exit 1 on the first model that differs."""
@@ -157,24 +158,55 @@ def lists(b):
     n0 = ch[b'NOF0'][0]
     return ch, r, [x + B for x in struct.unpack_from('<%dI' % U(b, n0 + 8), b, n0 + 16)], p + 8 + n
 
+def face_check(b, p, n, ctr, strips, two, C):
+    """n face records at p against the mesh's own triangles -> the end of them, padded"""
+    import numpy as np
+    T = np.array([(t[i], t[i + 1], t[i + 2]) if not i & 1 else (t[i + 1], t[i], t[i + 2]) for t in strips for i in range(len(t) - 2)], float); N = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); L = np.linalg.norm(N, axis=1)
+    T, N = T[L > 1e-4], N[L > 1e-4] / L[L > 1e-4, None]
+    rnd = np.random.default_rng(n)
+    for _ in range(n):
+        ar, k, tw, *q = struct.unpack_from('<HBB5h4B', b, p); nn = np.array(q[:3]) / 32767; lo, hi = (x / 32 + nn @ ctr for x in q[3:5]); ln = q[5:]
+        assert 3 <= k <= 32 and sum(ln) == k and all(x == 0 or x > 2 for x in ln) and tw <= two and abs(np.linalg.norm(nn) - 1) < 1e-3 and lo < hi, 'face'
+        c = np.array(struct.unpack_from('<%dh' % (3 * k), b, p + 32), float).reshape(k, 3) / 32 + ctr; p += 32 + 6 * k; S, i = [], 0
+        for x in ln:
+            if x: S.append(np.stack([c[i:i + x], np.roll(c[i:i + x], -1, 0)], 1)); i += x
+        S = np.concatenate(S); hit = 0
+        # lines from many sides: where the outlines go round one once, a triangle of the mesh that looks that way is on it, between the bounds
+        for _ in range(8):
+            d = nn + rnd.normal(size=3) * 0.4; d /= np.linalg.norm(d); ax = np.cross(d, np.eye(3)[np.argmin(np.abs(d))]); ax /= np.linalg.norm(ax); M = np.stack([ax, np.cross(d, ax)])
+            Q = S @ M.T; X = T @ M.T; f = N @ d > 0; w3 = rnd.dirichlet(np.ones(3) * .5, 12)
+            for w in w3:
+                o = w @ Q[rnd.integers(len(Q), size=3), 0]; u, v = Q[:, 0] - o, Q[:, 1] - o; e = v - u
+                if np.linalg.norm(u + np.clip(-(u * e).sum(1) / (e * e).sum(1).clip(1e-12), 0, 1)[:, None] * e, axis=1).min() < 0.05: continue
+                if round(float(np.arctan2(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0], (u * v).sum(1)).sum() / (2 * math.pi))) != 1: continue
+                g = X[f] - o; A = np.stack([g[:, (j + 1) % 3, 0] * g[:, (j + 2) % 3, 1] - g[:, (j + 1) % 3, 1] * g[:, (j + 2) % 3, 0] for j in range(3)], 1); h = (A.min(1) >= -1e-6 * np.abs(A).max(1)) & (A.sum(1) > 0)
+                z = ((A[h] / A[h].sum(1)[:, None])[:, :, None] * T[f][h]).sum(1) @ nn; hit += 1
+                assert ((z > lo) & (z < hi)).any(), 'a face where the mesh has none'
+        C['face_lines'] += hit
+        C['faces'] += 1; C['face_bytes'] += 32 + 6 * k
+    return p
+
 def check(fn):
     a = open(fn, 'rb').read(); C = collections.Counter(models=1, bytes_in=len(a))
     try:
         b = plug.convert(a, fn)
         if b is None: C['untouched'] += 1; C['bytes_out'] += len(a); return fn, hashlib.sha1(a).digest(), C, None
         C['bytes_out'] += len(b)
-        ca, la, na, ea = lists(a); cb, lb, nb, eb = lists(b)
+        ca, la, na, ea = lists(a); cb, lb, nb, eb = lists(b); fcs = []
         assert ea == len(a) - 0 or True
         assert len(la) == len(lb) and len(na) == len(nb) and list(ca) == list(cb)
         # dc_skin_sh4.c, dc_strip_sh4.c read up to 26 bytes behind a packet: the file must go on there
         assert eb <= len(b) and all(pb + sb + 32 <= eb for _, _, sb, pb in lb), 'no 32 bytes of the file behind a packet'
         ma, mb = bytearray(a), bytearray(b)                # the rest: pointers and sizes zeroed, packets removed
-        o = U(a, ca[b'NSOB'][0] + 8) + B; mixed = set(); balls = {}      # vertex lists of a material that blends; spheres of the rigid mesh sets of a list
+        o = U(a, ca[b'NSOB'][0] + 8) + B; mixed = set(); balls = {}; solid = {}; dirty = set()      # vertex lists of a material that blends; spheres of the rigid mesh sets of a list
         for i in range(U(a, o + 56)):
             ss = U(a, o + 60) + B + 20 * i
             for k in range(U(a, ss + 4)):
                 ms = U(a, ss + 8) + B + 36 * k; mt = U(a, o + 20) + B + 8 * U(a, ms + 24)
                 if U(a, U(a, mt + 4) + B + 68) & 0x40: mixed.add(U(a, ms + 28))
+                m = U(a, mt + 4) + B; good = U(a, ss) == 0x101 and not U(a, mt) & 0x800 and not U(a, m + 0x44) & 0x40 and not U(a, m + 0x40) & 0x10010 and U(a, m + 0x3C) >> 4 & 255 == 0
+                if good: solid[U(a, ms + 28)] = solid.get(U(a, ms + 28), 1) & U(a, m + 0x40) & 1
+                else: dirty.add(U(a, ms + 28))
                 if not U(a, ss) & 0x200: balls.setdefault(U(a, ms + 28), []).append(struct.unpack_from('<4f', a, ms))
         for k0, ((va, fa, sa, pa), (vb, fb, sb, pb)) in enumerate(zip(la, lb)):
             assert fa == fb or (fa, fb) == (6, 0xA) and U(b, pb) == 0x004E4D31 and U(b, pb + 8) >> 16 == 0x83, 'flags'
@@ -203,20 +235,25 @@ def check(fn):
                 else: assert x == y, 'strips differ'
                 w = U(b, vb + 16)
                 if w != U(a, va + 16):
-                    assert w >> 30 == 1 and U(a, va + 16) == U(a, va + 12) == U(b, vb + 12) == 0 and va + 16 not in na, 'box word'
+                    assert w >> 30 == 1 and U(a, va + 16) == U(a, va + 12) == 0 and va + 16 not in na, 'box word'
                     Q = [struct.unpack('<3f', v[0]) for t in y for v in t]
                     for j in range(3):
                         h = (w >> 10 * j & 1023) / 1000; d = [max(abs(p[j] - c[j]) for p in Q) / c[3] for c in balls[k0]]
                         assert max(d) <= h <= max(d) + 0.003, 'box'
                     mb[vb + 16:vb + 20] = bytes(4); C['boxes'] += 1
                 else: C['no_box'] += 1
+                if U(b, vb + 12):
+                    assert U(a, va + 12) == 0 and va + 12 not in na and k0 in solid and k0 not in dirty, 'faces of a mesh that does not cover'
+                    end = face_check(b, pb + sb, U(b, vb + 12), struct.unpack_from('<3f', a, o), [[struct.unpack('<3f', v[0]) for v in t] for t in y], k0 in solid and solid[k0], C)
+                    fcs.append((pb + sb, end)); mb[vb + 12:vb + 16] = bytes(4)
                 f = 'f%x_' % fa; C[f + 'packets'] += 1; C[f + 'strips'] += len(x); C[f + 'batches'] += k; C[f + 'vertices'] += sum(map(len, x))
                 C[f + 'tris'] += sum(len(s) - 2 for s in x); C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
             else: assert a[pa:pa + sa] == b[pb:pb + sb]; C['f%x_kept' % fa] += 1
             ma[va + 4:va + 8] = mb[vb + 4:vb + 8] = bytes(4)
             if fa != fb: C['f6_to_fa'] += 1; ma[va:va + 4] = mb[vb:vb + 4] = bytes(4)
         # map old -> new offsets by walking both files' packets in address order
-        cut = sorted((pa, sa, pb, sb) for (_, _, sa, pa), (_, _, sb, pb) in zip(la, lb))
+        fcs = {p: (e - p + 15) & ~15 for p, e in fcs}
+        cut = sorted((pa, sa, pb, sb + fcs.get(pb + sb, 0)) for (_, _, sa, pa), (_, _, sb, pb) in zip(la, lb))
         def mp(o):
             d = 0
             for pa, sa, pb, sb in cut:

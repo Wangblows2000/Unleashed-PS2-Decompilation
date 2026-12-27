@@ -17,12 +17,14 @@ none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC
 same triangles are drawn in the same order.
 Prelit vertex lists with float uvs (flags 6) become flags 0xA lists, the form of all other stage meshes, where every strip fits s16 uv / 4096 (short_uv): the
 game's own table then picks c7a466da / 6acba9e3, the same programs but for that division, in place of d8dd38e2 / c515657b.
-A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  A rigid mesh's vertex list gets its box (box_word) in a word the game leaves 0.  The model file is
+A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  A rigid mesh's vertex list gets its box (box_word) in a word the game leaves 0.  The
+largest flat faces of a course model's solid meshes (occluders, faces.py) follow the packet of their mesh, their number in another such word.  The model file is
 compacted (packets are 16-byte aligned, nothing else moves relative to its neighbours) and every pointer in its NOF0
 list, the chunk sizes and the header offsets follow, so the original loader and draw code read it unchanged.
 tests/vu1/nm1_check.py proves every model: the same strips with the same vertex words in the same order.
 """
-import hashlib, math, os, struct
+import hashlib, math, os, re, struct, sys
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
 TA, SKIN, BONE1, LIT, UV11 = 0x80, 0x40, 4, 0x100, 0x200   # src/platform/dc_nnmesh.h DC_NM1_TA, _SKIN, _BONE1, _LIT, _UV11
@@ -303,6 +305,39 @@ def box_word(P, S):
         for j in range(3): h[j] = max(h[j], math.ceil(max(abs(p[j] - s[j]) for p in P) / s[3] * 1000 + 0.01))
     return 1 << 30 | h[2] << 20 | h[1] << 10 | h[0] if S and max(h) < 1024 else 0
 
+def course(name): return bool(re.match(r'stg\d+_og?_', os.path.basename(name)))
+
+def occluders(b, u, obj, name, strips):
+    """{vertex list: [face records]}: the KEEP largest faces of the model that may cover what lies behind them (src/platform/dc_occl.c).  Only of a list that is
+    drawn by solid mesh sets alone: type 0x101, no blending, depth written, one texture without a hole (or none), no alpha near 0 (the
+    vertices' or the material's), every node shown"""
+    import faces
+    if any(u(u(obj + 48) + B + 0x90 * i) & 0x30 for i in range(u(obj + 40))): return {}
+    nm = []
+    for t, p, n in chunks(b):
+        if t == b'NSTL':
+            o = u(p + 8) + B; q = u(o + 4) + B
+            for i in range(u(o)): k = u(q + 20 * i + 4) + B; nm.append(b[k:b.index(b'\0', k)].decode('latin1'))
+    good = {}                                             # vertex list -> 0 no, 1 seen from the front, 2 from both sides
+    for i in range(u(obj + 56)):
+        ss = u(obj + 60) + B + 20 * i
+        for k in range(u(ss + 4)):
+            ms = u(ss + 8) + B + 36 * k; mt = u(obj + 20) + B + 8 * u(ms + 24); m = u(mt + 4) + B; v = u(ms + 28)
+            m40, m44, test, tx = u(m + 0x40), u(m + 0x44), u(m + 0x3C), u(m + 0x54) >> 16
+            ok = u(ss) == 0x101 and u(mt) & 0xFFFF == 0x400 and not m40 & 0x10010 and not m44 & 0x40 and test == 0x5000D and struct.unpack_from('<f', b, m + 0x1C)[0] >= 64
+            if ok and v in strips and good.get(v, 1): ok = not m44 & 0x10 or tx < len(nm) and faces.solid(nm[tx])
+            g = (2 if m40 & 1 else 1) if ok else 0
+            good[v] = min(good.get(v, g), g)
+    fs = []
+    for v, g in sorted(good.items()):
+        if g and v in strips:
+            for f in faces.faces(strips[v]):
+                q = faces.record(f, struct.unpack_from('<3f', b, obj), g == 2)
+                if q: fs.append((f[0], v, q))
+    out = {}
+    for ar, v, q in sorted(fs, key=lambda x: (-x[0], x[1]))[:faces.KEEP]: out.setdefault(v, []).append(q)
+    return out
+
 def chunks(b):
     ch, p = [], 0
     while True:
@@ -331,6 +366,8 @@ def convert(b, name=''):
             if not u(ss) & 0x200: balls.setdefault(u(ms + 28), []).append(struct.unpack_from('<4f', b, ms))
     cnt = u(np_ + 8); ofs = struct.unpack_from('<%dI' % cnt, b, np_ + 16); moved = set(ofs)
     boxes = []                                            # (file offset of the word, box)
+    size = {}                                             # vertex list -> bytes of its packet without the faces behind it
+    strips = {}                                           # vertex list whose alpha is never near 0 -> its strips' positions
     rep = []                                              # (file offset, old bytes, new packet, vertex list)
     for i in range(nvtx):
         vl = u(pvtx + B + 8 * i + 4) + B
@@ -341,8 +378,15 @@ def convert(b, name=''):
         rep.append((pk, 16 * qwc, r, vl))
         if i in balls and not u(vl + 12) and not u(vl + 16) and vl + 16 - B not in moved:
             w = struct.unpack_from('<%dI' % (4 * qwc), b, pk); st = parse(w)
-            if st: boxes.append((vl + 16, box_word([struct.unpack_from('<3f', b, pk + 4 * (p + 3 * k)) for n, p, _, _ in st[1] for k in range(n)], balls[i])))
+            if st:
+                S = [[struct.unpack_from('<3f', b, pk + 4 * (p + 3 * k)) for k in range(n)] for n, p, _, _ in st[1]]
+                boxes.append((vl + 16, box_word([v for t in S for v in t], balls[i])))
+                if vl + 12 - B not in moved and (not st[0] & COL_USN or struct.unpack_from('<I', r, 32)[0] >= 0x40): strips[i] = (S, len(rep) - 1)
     if not rep: return None
+    if course(name):
+        for i, q in occluders(b, u, obj, name, {k: v[0] for k, v in strips.items()}).items():
+            j = strips[i][1]; pk, sz, r, vl = rep[j]; q, n = b''.join(q), len(q)
+            rep[j] = (pk, sz, r + q + bytes(-len(q) % 16), vl); boxes.append((vl + 12, n)); size[vl] = len(r)
     rep.sort()
     cuts = []                                             # (end of the old packet, bytes removed up to it; a single long lit strip grows)
     tot = 0
@@ -355,7 +399,7 @@ def convert(b, name=''):
         return o - d
     s = bytearray(b)
     for pk, sz, r, vl in rep:
-        struct.pack_into('<I', s, vl + 4, len(r) // 16)
+        struct.pack_into('<I', s, vl + 4, size.get(vl, len(r)) // 16)
         if u(vl) == 6 and struct.unpack_from('<I', r, 8)[0] >> 16 & TA: struct.pack_into('<I', s, vl, 0xA)
     for o, w in boxes: struct.pack_into('<I', s, o, w)
     for k, o in enumerate(ofs):
@@ -371,6 +415,7 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-# The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest this file's hash: two branches that both
+# The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest the hash of this file and faces.py: two branches that both
 # changed the converter can not take each other's models, whatever number they gave
-CONVERTERS = {'.sno': ('sno-nm1-v16-' + hashlib.sha1(open(os.path.abspath(__file__), 'rb').read()).hexdigest()[:8], convert)}
+_SRC = (os.path.abspath(__file__), os.path.join(os.path.dirname(os.path.abspath(__file__)), 'faces.py'))
+CONVERTERS = {'.sno': ('sno-nm1-v17-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}
