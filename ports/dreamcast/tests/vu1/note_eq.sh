@@ -6,7 +6,7 @@ E=$1; O=${2:-build-vu1/obj}; mkdir -p build; T=$(mktemp -d build/note_eq.XXXXXX)
 F="gcc -O1 -ffp-contract=off -frounding-math -w -DDC_VU1_NO_TRACE -Isrc/platform"
 for f in dc_vu1_native dc_vu1_native2 dc_sd; do $F -c src/platform/$f.c -o $T/$f.o; done
 part() {   # part DC_STRIP_C: its state, lights(), rows()
-  { echo '#include "dc_strip.h"'; echo '#include "dc_nnmesh.h"'; echo '#include "dc_strip_s.h"'; echo 'enum { PVR_CULLING_NONE, PVR_CULLING_SMALL, PVR_CULLING_CCW, PVR_CULLING_CW };'; echo '#define ST(x) ((void)0)'; echo 'void dc_strip_f(const dc_strip_k_t *k, const uint32_t *r, uint32_t *d, uint32_t e) { } void dc_strip_n(const dc_strip_k_t *k, const uint32_t *r, uint32_t *d, uint32_t e) { }'
+  { echo '#include "dc_strip.h"'; echo '#include "dc_nnmesh.h"'; echo '#include "dc_strip_s.h"'; echo 'enum { PVR_CULLING_NONE, PVR_CULLING_SMALL, PVR_CULLING_CCW, PVR_CULLING_CW };'; echo '#define ST(x) ((void)0)'; echo 'void dc_strip_f(const dc_strip_k_t *k, const uint32_t *r, uint32_t *d, const uint32_t *e) { } void dc_strip_n(const dc_strip_k_t *k, const uint32_t *r, uint32_t *d, const uint32_t *e) { }'
     sed -n '/^#define AI /,/^NI void range/p' "$1" | sed '$d;s/"+f"/"+x"/g'; cat tests/vu1/note_ref.h; } > $T/strip_part.h; }
 run() { $F "-DVU1_C=\"$1\"" -I$T tests/vu1/note_eq.c $T/dc_*.o $O/vu1_gen_*.o -lm -o $T/t && timeout 1800 $T/t $E $2; }
 part src/platform/dc_strip.c
@@ -33,7 +33,7 @@ neg "221 not watched" dc_vu1.c 's/(addr <= 221 ||/(addr <= 220 ||/;s/HIT(218, 22
 neg "the environment map's fog registers" dc_vu1_native.c 's/fog = kind == 4 ? 28 : 24/fog = 24/'
 neg "matrix rows" dc_strip.c 's/b = f\[1\] \* sy/b = f[1] * sx/'
 neg "far limit" dc_strip.c 's/hi = m\[507\].f\[3\]/hi = m[506].f[3] * 2/'
-neg "colour factors" dc_strip.c 's/(i < 12 ? fc : fa)/(i < 8 ? fc : fa)/'
+neg "colour factors" dc_strip.c 's/c0\[12\] \* fa\[0\]/c0[12] * fc[0]/'
 neg "alpha cap" dc_strip.c 's/capa = m\[two ? 503 : 499\].f\[2\]/capa = m[499].f[3]/'
 neg "rows of changed constants" dc_strip.c 's/if (dc_vu1_cnew \&\& !(skin \&\& (fam .*TWO)))) return 0;//'
 exit $N
