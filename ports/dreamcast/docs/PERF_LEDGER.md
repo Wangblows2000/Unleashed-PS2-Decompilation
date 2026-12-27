@@ -1382,3 +1382,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Counted in the display lists of three real 0x06 frames (RAM images, not a run of this code): 12, 8 and 12 rings of 113 vertices sent, one behind the other with equal constants, so 10, 6 and 10 are copied (1,130 / 678 / 1,130 vertices):
   about -0.24 / -0.14 / -0.24 ms at 0.024 a ring. The -0.45 above needs 20 rings in view. The first ring of a picture sets the key, the second is kept.
 - Test: tests/vu1/light_memo.sh (host): 519,838 batches, 91,470 from the kept colours, 0 differ; 9 negative controls fail. The assembly loops are stand-ins there; real rings not compared.
+## hw-kos21 (2026-12-27): cold code that runs all the time on one page, 48 functions resident. Host replay only, NOT run in the game yet, ms NOT measured
+- Replay of c20 block logs, 25 frames, one pass, page copies in play, old -> new cold_order.txt: boss 0x2E (104 s) 7,233 -> 502; stage 0x11 section 2 (5 tries) 7,855 -> 1,703. Disc page-ins: play 2 -> 0, loads 24 -> 3. The order was learned from these logs.
+- Learned without them: stage 0x11 7,367 -> 6,943, the boss 14,846 -> 20,666 (worse; mean of 6 settings). 0x18 area C has a serial but no block log: not replayed.
+- 45 more functions resident (hot.txt), same logs, mean of 6 settings: 1,496 -> 1,269 and 877 -> 785.
+- Correction to 1e9e49037 (0x62F5E0, 0x630FE0, 0x5D46C0 resident): "page 79 came in 255 times" is a counter that stops at 255, so at least 255.

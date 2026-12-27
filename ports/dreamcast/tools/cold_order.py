@@ -11,14 +11,15 @@ play, day, night, pt, play2, menu and load stay as they are, and so do warm and 
 are gone, a new fit would lose the stages nobody records again. What moves goes to whole new pages in front of the last page of next:
   often  what runs all the time on a page that holds little else of the kind: such a page is thrown out and comes back update after update, one page for
          a function of 80 bytes. A block log shows them: run in OFTEN of the half seconds of a play, their page holds less than LONE bytes of such
-         code in it; so do the lines "cold: pl" of a serial (pages that came back, function, count): BACK and more in one print (2 s). From every tier
-         that the play does not pin. Those that run most, over all runs, first
+         code in it; so do the lines "cold: pl" of a serial (pages that came back, function, count): BACK and more in one print (2 s). Those that run most,
+         over all runs, first. Of next, warm, rare or no tier: one of play2, day or night stays, other stages have it in a pinned page
   next   objects of rare or no tier that stage play ran. What is in warm stays: its pages are in VRAM, and moving what one stage runs out of them
          gave the stages without a log 20 % more page copies (runs held out, replay)
   warm   objects of rare or no tier that ran outside play again and again: in two loads or two stretches between plays, or in two page-ins and more
          of one run; then others that ran outside play, as far as the last new page has room
 Idle objects (no run, no list names them) fill the places that become free, so every other page keeps what it holds.
-The small ones that run most belong into src/mem/hot.txt (resident): the first are printed, with their sizes.
+Printed: what runs all the time but is in one of the tiers that stay (another kind of stage has it in a pinned page). The small ones of these
+belong into src/mem/hot.txt (resident).
 rare:    first the other objects that ran, those of the same runs side by side; then the untouched ones, page by page (structure()): objects tied by
          calls, by standing side by side in a table of methods (vtable) and by their address in the PS2 program share a page.
 Functions that src/mem/hot.txt names are resident: left out, also where ELF still has them in .cold.
@@ -33,6 +34,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../tests/mem'))
 from coldexec import syms, read_order, stages, LO, HI
 from coldreplay import Layout, HEAD, PG
+BIG = ('play', 'day', 'night', 'pt', 'play2', 'menu', 'load')
 LIMIT, FRAMES, OFTEN, LONE, BACK, MOVES = 20, 10, .25, 4096, 15, ('often', 'next', 'warm', 'rare')
 
 def serial(path, at):
@@ -218,7 +220,7 @@ def main(a):
         if o in resident or o in heat or h not in (None, 'rare'): continue
         t = 'next' if o in played else 'warm' if o in back else 'rare'
         if t: new[t].append(o)
-    warmth = lambda o: sum(heat[o].values()); new['often'] = sorted((o for o in heat if o not in resident and home(o)[1] not in ('play', 'pt')), key=lambda o: (-warmth(o), o))
+    warmth = lambda o: sum(heat[o].values()); new['often'] = sorted((o for o in heat if o not in resident and home(o)[1] in (None, 'next', 'warm', 'rare')), key=lambda o: (-warmth(o), o))
     for t in MOVES[1:]: new[t].sort(key=lambda o: (-len(ran[o]), sorted(ran[o]), start[o]))
     gone = {o for l in new.values() for o in l}; used = set()
     free = [o for o in range(len(lay.obj)) if home(o)[1] in ('rare', None) and o not in ran and o not in heat and o not in resident]             # untouched
@@ -241,6 +243,7 @@ def main(a):
     vname = [n for n in vname if tier.get(n) in (None, 'menu', 'load', 'next', 'warm', 'rare')]
     taken = {n for o in gone | used | free | resident for n in lay.rankby[o]} | set(vname)
     def write(tail):
+        seen = set()
         with open(dst, 'w') as w:
             for t, ns in order:
                 out = [n for o in new['rare'] for n in names(o)] if t == 'rare' else []
@@ -251,7 +254,7 @@ def main(a):
                 if t == 'next' and spot is None: out += block
                 if t == 'play2': out += vname
                 if t == 'rare': out += [n for o in tail for n in names(o)]
-                w.writelines(n + '\n' for n in ['#tier ' + t] + list(dict.fromkeys(out)))
+                out = [n for n in dict.fromkeys(out) if n not in seen]; seen.update(out); w.writelines(n + '\n' for n in ['#tier ' + t] + out)
         return place(dst)
     p1, a1 = write([]); room = -(a1['rare'] + sum(map(size, new['rare']))) % PG                  # of the page where the untouched begin
     pages = structure(free, size, ties(elf, lay, of, free), room)
@@ -259,7 +262,7 @@ def main(a):
     for w, x in (('old', a0), ('new', a1)): print('%s: tiers at page %s; next + warm: %d pages past the head' % (w, ', '.join('%s %.2f' % (t, x[t] / PG) for t, _ in order), (x['rare'] - 1) // PG + 1 - HEAD))
     print('moved: %s; %d VU1 programs; %d untouched objects, %d KiB, by structure' % (', '.join('%d objects, %.1f KiB %s' % (len(l), sum(map(size, l)) / 1024, {'idle': 'as filler'}.get(t, 'to ' + t)) for t, l in new.items()),
           len(vname), len(free), sum(map(size, free)) >> 10))
-    for o in new['often'][:40]: print('  often %5.2f in %d runs, %5d bytes, now %-6s %s' % (warmth(o), len(heat[o]), size(o), home(o)[1], names(o)[0]))
+    for o in sorted((o for o in heat if o not in resident and home(o)[1] in BIG), key=lambda o: (-warmth(o), o)): print('  often %5.2f in %d runs, %5d bytes, now %-6s %s' % (warmth(o), len(heat[o]), size(o), home(o)[1], names(o)[0]))
     for p, learn, q in show:
         what = '/'.join(p.split('/')[-2:])[-40:], 'learned ' if learn else 'held out'
         if p.endswith('.blk'):
