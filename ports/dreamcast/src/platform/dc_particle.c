@@ -7,7 +7,7 @@
  *   + node+0x90 * e+0x70, texture offset e+0xA0 + node+0xC0 * e+0x90; then func_00101120; pop.  Of the two products only row 3 and the
  *   w column are left, so only those are computed: the same products and sums in the same order.
  * func_00101120 (ctx, model, material, colour, offset, int, flag): colour clamped to 0..1, then the model's draw with a copy of the top.
- *   A quad model (func_000FFD20 -> NeParticle_Model_vfunc05: model+0x10 0, +0x18 vertices, +0x14 layout 1..4 = position and
+ *   A quad model (func_000FFD20 -> func_000FF6E0 (NeParticle_Model vfunc05): model+0x10 0, +0x18 vertices, +0x14 layout 1..4 = position and
  *   texture / position and colour / position, texture, offset / position, colour, offset) is done here: matrix packet (func_00525F00),
  *   program start (func_005371F0), vertex packet (func_00537F00).
  * Matrices given to Matrix4_Multiply are 16 byte aligned.
@@ -35,7 +35,7 @@
 #define SENT 0x00873DC8u
 
 uint32_t func_000FFD20(uint32_t);
-uint32_t NeParticle_Model_vfunc05(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_000FF6E0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t __wrap_func_00537B60(uint32_t, uint32_t);
 uint32_t __real_func_00101890(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t __real_func_00101120(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
@@ -58,7 +58,7 @@ static inline float pt_unit(float v) { return !(v <= 1.0f) ? 1.0f : v < 0.0f ? 0
 static inline int pt_quad(uint32_t model) {   /* a model whose draw is ours */
     if (!model || W(model + 0x10) || !W(model + 0x18) || W(model + 0x14) - 1u > 3u) return 0;
     const uint32_t light = W(LIGHT), vt = W(model + 0x24);
-    return light != 1 && light != 3 && IS(W(vt + 0x28), func_000FFD20, 0x000FFD20u) && IS(W(vt + 0x1C), NeParticle_Model_vfunc05, 0x000FF6E0u);
+    return light != 1 && light != 3 && IS(W(vt + 0x28), func_000FFD20, 0x000FFD20u) && IS(W(vt + 0x1C), func_000FF6E0, 0x000FF6E0u);
 }
 static inline int pt_behind(uint32_t model, const float *m) {   /* all 4 corners at w <= 0 */
     const float *P = (const float *)(uintptr_t)PROJ, *v = (const float *)(uintptr_t)W(model + 0x18);
