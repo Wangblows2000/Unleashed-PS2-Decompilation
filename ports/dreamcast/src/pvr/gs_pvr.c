@@ -3081,7 +3081,19 @@ static void vertex_kick(uint32_t X, uint32_t Y, uint32_t Z, uint32_t F, int draw
 /* Draw-state register write. Rewriting a register with its current value (games re-send PRIM/TEX0/ALPHA per strip)
  * does not rebuild the state: the TA header already in the list stays valid. Anything that changes what build_state()
  * would see without a register change (uploads, flips, texture binds, scene switches) sets dirty / resets lserial. */
-#define SETR(R, V) do { uint64_t v_ = (V); if ((uint64_t)(R) != v_) { (R) = v_; dirty |= 2u << (&(R) - (uint64_t *)&gs); pt_lock = 0; } } while (0)
+#define SETR(R, V) do { const uint64_t v_ = (V); if ((uint64_t)(R) != v_) gw_set(&(R), v_); } while (0)
+/* A new value for a draw-state word of gs.  Back to the value of the last build before anything was drawn (the game sets TEST, ZBUF and PRMODECONT to their defaults
+ * behind a mesh, and for the next one as before): its bit goes again, and with no other the state, its header and an open strip stay as they are.
+ * gw_was: a word's value at the last build, kept with its bit */
+static uint64_t gw_was[32];
+static __attribute__((noinline)) void gw_set(uint64_t *const w, const uint64_t v) {
+    const uint32_t i = (uint32_t)(w - (uint64_t *)&gs), b = 2u << i;
+    uint32_t d = dirty;
+    if (!(d & b)) { gw_was[i] = *w; d |= b; } else if (gw_was[i] == v) d &= ~b;
+    *w = v;
+    if (__builtin_expect(pt_lock, 0)) { pt_lock = 0; d |= D_ALL; }     /* (the state is built again without it, whatever comes) */
+    dirty = d;
+}
 static void gs_trxdir(uint64_t v) {   /* TRXDIR write */
     rl_sync();
     gs.trxdir = v;
@@ -3091,10 +3103,7 @@ static void gs_trxdir(uint64_t v) {   /* TRXDIR write */
 static __attribute__((noinline)) void gs_prim(uint32_t v) {
     v &= 0x7FF;
     prim_reset();
-    const uint32_t x = (uint32_t)gs.prim ^ v;
-    if (!x) return;                     /* same PRIM again: restart only, keep state / header */
-    gs.prim = v;
-    dirty |= D_BIT(prim); pt_lock = 0;  /* SETR */
+    SETR(gs.prim, v);                   /* same PRIM again: restart only, keep state / header */
 }
 static void gs_write(unsigned reg, uint64_t v) {   /* from gs_write_ad only: the registers that are one word of gs are stored there (gw_reg) */
     int c;
@@ -3123,7 +3132,7 @@ static void gs_write(unsigned reg, uint64_t v) {   /* from gs_write_ad only: the
 }
 /* A+D writes straight into the register block: the registers whose gs_write case is one 64-bit store of the value.
  * gw_reg[r]: 1 + index of the 64-bit gs word of r, for a draw-state register (SETR: a new value sets dirty and clears
- * pt_lock, the same value changes nothing); the same | GW_PLAIN for a register gs_write only stores (TEXA: no
+ * pt_lock, gw_set; the same value changes nothing); the same | GW_PLAIN for a register gs_write only stores (TEXA: no
  * dirty); GW_NOP: no case in gs_write; | GW_CALL: gs_write, but the value it has already changes nothing (PRMODE*, FOGCOL: sent again with every
  * material); 0: gs_write (PRIM, vertex registers, TEX2, the transfer registers,
  * HWREG: masks, kicks, transfers). */
@@ -3152,8 +3161,7 @@ static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* = gs_write(reg, 
     uint64_t *const w = &((uint64_t *)&gs)[(g & (GW_CALL - 1)) - 1];
     if (*w == v) return;
     if (__builtin_expect(g & GW_CALL, 0)) { gs_write(reg, v); return; }
-    *w = v;
-    if (!(g & GW_PLAIN)) { dirty |= 1u << g; pt_lock = 0; }   /* SETR */
+    if (g & GW_PLAIN) *w = v; else gw_set(w, v);
 }
 
 /* ---------------- GIF parser ---------------- */
