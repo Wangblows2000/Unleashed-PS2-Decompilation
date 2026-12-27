@@ -115,6 +115,12 @@ Decomp-side indirect calls with l/W/d: 2. One is sqstd_printcallstack (variadic 
 w19 vcall26 {f32,0} pair, which is benign because a non-wide target ignores r6.
 Fix: candidate sites call `mips_resolve_w(addr, hi(a1)|0, hi(a2)|0, hi(a3)|0)`. For the 8 targets it publishes `dc_wide_hi[]` and
 returns a universal adapter that calls the real slot layout. Any other target resolves exactly like mips_resolve.
+Since 27 Dec 2026 the vtable words of the 8 targets (12 words; no other data word of the executable or the overlays and no lui/addiu pair of the executable holds
+such an address) are patched to the adapters `W_func_X` themselves (gamelink.py), so a word >= 0x40000000 is called as it is once the
+halves are published: inline at the sites of src/game/hot_indirect.txt (mips2c `mips_rs_w`), in the first line of mips_resolve_w
+elsewhere. mips2c.py stops the build when code builds the address of one of the 8.
+A matched C++ unit that calls such a virtual itself would hand its halves over in registers, not in dc_wide_hi: none does (virtuals
+with a 64-bit or by-value parameter in src/ and include/: slots 3, 26, 46, 47); a new one has to call through mips_resolve_w.
 Targets are weak references, so nothing is pulled into the link closure. Measured on 6 sample units: 33 sites cost +204 B of text,
 about 6.2 B per site, so about 26 KB over 4,176 sites. wide_ind.o is 592 B. The adapter disassembly is checked in tests 6.
 

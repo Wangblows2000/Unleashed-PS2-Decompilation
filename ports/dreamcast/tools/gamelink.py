@@ -2431,6 +2431,10 @@ def main(roots):
     for m in undef - defined:
         if re.match(r'^func_[0-9A-F]{8}$', m) and m not in aliases: addr_sym.setdefault(int(m[5:], 16), m)
     t = time.time(); pats, fnskip, nfrag = fnptr_select(img, elf, inv_sorted2, addr_sym, dref_cache); stat_add('fnptr select', time.time() - t)
+    # a wide function (src/game/wide_indirect.txt) is reached through its adapter (tools/audit/gen_wide_ind.py): the word names it
+    wide = {int(l.split()[0][5:], 16) for l in open(os.path.join(PORT, 'src', 'game', 'wide_indirect.txt')) if l.startswith('func_')}
+    wname = {addr_sym[a]: f'W_func_{a:08X}' for a in wide if a in addr_sym}
+    pats = [(at, wname.get(n, n)) for at, n in pats]
     # SDK aliases named by code (lui/addiu-built pointers such as the CRI ADXPS2 lock callbacks, direct calls): their
     # PS2 address -> the native function in game_funcs, so mips_resolve knows the SH-4 address as an entry point (else
     # its call+delay-slot return-address test reads whatever the linker put before the native function) and the raw

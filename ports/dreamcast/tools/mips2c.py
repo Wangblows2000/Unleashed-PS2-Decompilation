@@ -1755,7 +1755,6 @@ def translate_func(name, body, decls, ret_float):
         if fl: return f'{sp}f0 = {fn}({args});'
         if kv: return f'{sp}{fn}({args});'
         return f'{sp}r_v0 = (u64)(s64)(s32){fn}({args});'
-    ICS = {}   # B56-I: body index -> this function's inline-cache variable (hot functions only)
     def resolver(i):
         """Resolve expression for the indirect call at body[i] (jalr / jr). Slot = `lw R, 8+4N(Y)` defining the jump
         register in the same straight-line block (MW virtual call); other definitions (callback, label between)
@@ -1772,11 +1771,9 @@ def translate_func(name, body, decls, ret_float):
             need = set().union(*[w for sl, w in WIDE_ROWS if slot is None or sl is None or slot in sl])
             if need:   # only the upper halves a reachable row uses (others 0: one mov each)
                 hs = ', '.join(f'(u32)(r_{r} >> 32)' if r in need else '0u' for r in ('a1', 'a2', 'a3'))
-                if name in HOTIND: return f'mips_ic_w(&{ICS.setdefault(i, f"dc_ic_{name}_{len(ICS)}")}, (u32)r_jt, {hs})'
+                if name in HOTIND: return f'mips_rs_w({sum({"a1": 1, "a2": 2, "a3": 4}[r] for r in need)}, (u32)r_jt, {hs})'
                 return f'mips_resolve_w((u32)r_jt, {hs})'
-        # a word >= 0x40000000 is the linked function's own address (vtables are patched at build time, make_psdata --fnptr): no lookup
-        if name in HOTIND: return f'((s32)((u32)r_jt << 1 | (u32)r_jt) < 0 ? (void *)(u32)r_jt : mips_ic(&{ICS.setdefault(i, f"dc_ic_{name}_{len(ICS)}")}, (u32)r_jt))'
-        return 'mips_resolve((u32)r_jt)'
+        return f'{"mips_rs" if name in HOTIND else "mips_resolve"}((u32)r_jt)'
     def tailcall(i=None):
         PUBAT[:] = [i, None]
         fn = f'((MIPS_FN_{"F" if ret_float else "I"})({resolver(i)}))'
@@ -1795,7 +1792,7 @@ def translate_func(name, body, decls, ret_float):
         v = (his[0] << 16) + (num(ops[2]) if mn == 'addiu' else num(ops[2]) & 0xFFFF)
         v &= 0xFFFFFFFF
         if v not in FUNCS: return None
-        f = f'func_{v:08X}'; calls.add(f)
+        wide_addr(v); f = f'func_{v:08X}'; calls.add(f)
         return f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'
     jt = jt_target_labels(body, addr_of) if addr_of is not None else None
     XDROP, XREST = x_saves(body, jt) if XSAVE else (set(), {})
@@ -1927,7 +1924,7 @@ def translate_func(name, body, decls, ret_float):
             # a lone lui can build a 64 KiB-aligned function address: valid if no addiu/ori completes it
             v = (num(ops[1]) & 0xFFFF) << 16
             if (ops[0].strip(), num(ops[1]) & 0xFFFF) in LUI_FACTS and num(ops[1]) & 0xFFFF not in LUI_BAD:
-                f = f'func_{v:08X}'; calls.add(f)
+                wide_addr(v); f = f'func_{v:08X}'; calls.add(f)
                 out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); KNOWN.pop(ops[0], None); i += 1; continue
         if JTLW and addr_of is not None and addr_of.get(i) in JTLW:
             kk, xr, off = JTLW[addr_of[i]]; JEA.add(kk)
@@ -1999,7 +1996,7 @@ def translate_func(name, body, decls, ret_float):
         head.insert(0, f'#error "mips2c: {name} reads incoming stack args up to +{inarg} > INARG_RMAX {INARG_RMAX}"')
     if ARGSP_SEL and uses_inargs and MASKS.get(NAME2F.get(name, name), (0, 0, 1))[2] == 0:
         head.insert(0, f'#error "mips2c: {name} reads incoming stack args (+{min(inoffs) - own}..+{max(inoffs) - own}) but its argmask column 4 is 0: callers skip dc_mips_argsp"')
-    return ''.join(f'static dc_ic_t {v};\n' for v in ICS.values()) + '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls
+    return '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls
 
 # MW runtime pointer-to-member call helpers take $t9 (= &pmf) as a hidden input that the universal 8+8 call ABI
 # drops; call sites pass it explicitly to the native equivalents in src/platform/dc_ptmf.c
@@ -2045,19 +2042,19 @@ extern "C" void ps2_di(void); extern "C" void ps2_ei(void); extern "C" int ps2_c
 extern "C" u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0);
 extern "C" void *mips_resolve(u32 addr);
 extern "C" void *mips_resolve_w(u32 addr, u32 hi_a1, u32 hi_a2, u32 hi_a3);
-/* per-site inline cache of a hot computed call (build-xlate/REVIEW.md B56-I): {key, fn} read key, fn, key like
- * dc_rmemo_get; a miss resolves in dc_ic_miss[_w] (wide_ind.c), which stores the answer only when mips_resolve
- * memoised that same pointer (exact) */
-typedef struct { volatile u32 key; void *volatile fn; } dc_ic_t;
-extern "C" void *dc_ic_miss(dc_ic_t *ic, u32 addr);
-extern "C" void *dc_ic_miss_w(dc_ic_t *ic, u32 addr, u32 hi_a1, u32 hi_a2, u32 hi_a3);
-static inline __attribute__((always_inline)) void *mips_ic(dc_ic_t *ic, u32 a) {
-    u32 k1 = ic->key; void *f = ic->fn; u32 k2 = ic->key;
-    return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss(ic, a);
+/* hot computed call (src/game/hot_indirect.txt): a word >= 0x40000000 is the code itself (make_psdata --fnptr puts linked addresses,
+ * or a wide function's W_ adapter, into the vtables at build time): no lookup. mips_rs_w publishes the upper halves a
+ * reachable adapter reads: need = 1 a1 | 2 a2 | 4 a3, a literal of the translator (a half may be a constant and needed all the same). Anything else goes to the resolver (dc_mips_rt.c, wide_ind.c). */
+extern "C" volatile u32 dc_wide_hi[4];
+static inline __attribute__((always_inline)) void *mips_rs(u32 a) {
+    return __builtin_expect((s32)(a << 1 | a) < 0, 1) ? (void *)a : mips_resolve(a);
 }
-static inline __attribute__((always_inline)) void *mips_ic_w(dc_ic_t *ic, u32 a, u32 h1, u32 h2, u32 h3) {
-    u32 k1 = ic->key; void *f = ic->fn; u32 k2 = ic->key;
-    return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss_w(ic, a, h1, h2, h3);
+static inline __attribute__((always_inline)) void *mips_rs_w(int need, u32 a, u32 h1, u32 h2, u32 h3) {
+    if (__builtin_expect((s32)(a << 1 | a) >= 0, 0)) return mips_resolve_w(a, h1, h2, h3);
+    if (need & 1) dc_wide_hi[1] = h1;
+    if (need & 2) dc_wide_hi[2] = h2;
+    if (need & 4) dc_wide_hi[3] = h3;
+    return (void *)a;
 }
 /* always_inline: at -Os GCC kept an out-of-line copy of dc_ee_divf / dc_ee_rsqrtf in 215 units (b17), so a division
  * cost a call and the spills of every live caller-saved register around it (build-sh4/perf/eeinline, docs/SH4_PERF.md).
@@ -2106,8 +2103,13 @@ QARG = {'func_005B6DE8': 't0'}
 # (src/game/wide_indirect.txt, generated by tools/audit/jalr_wide.py; docs/ABI_AUDIT.md class 2). A jalr / computed
 # tail call whose vtable slot can reach one resolves through mips_resolve_w(addr, hi(a1), hi(a2), hi(a3)): for those
 # targets it returns a universal-signature adapter (tools/audit/gen_wide_ind.py -> wide_ind.c) that re-inserts the
-# upper halves the universal call drops; any other target resolves exactly as mips_resolve.
+# upper halves the universal call drops; any other target resolves exactly as mips_resolve. (The vtable words hold the
+# adapters since 27 Dec 2026: a word >= 0x40000000 is called as it is, with the halves published.)
 WIDE_ROWS = []   # (vtable slots or None = any, wide registers) per wide_indirect.txt row
+WIDEFN = set()   # their PS2 addresses. A pointer to one must be its W_ adapter: gamelink puts that into the vtable words, the only
+                 # places that hold such a pointer in the PS2 code and data; code that builds one stops the build here
+def wide_addr(v):
+    if v in WIDEFN: raise SystemExit(f'mips2c: code builds the address of the wide function {v:08X} (src/game/wide_indirect.txt): use its W_ adapter')
 TRACE = True     # per-function entry store dc_trace[dc_trace_i++ & 31] = addr (fault reports: dc_trace_dump); MIPS2C_TRACE=0 omits it
 ARGSP_SEL = False   # MIPS2C_ARGSP=sel (gamelink default): publish dc_mips_argsp only where the callee may read stack args
 XARGS = set()    # src/game/include/xargs.h names (translated callees with stack args called through GCC-ABI entries)
@@ -2119,8 +2121,8 @@ BZERO = True     # MWCC byte-clear loops -> memset (bzero_loop); MIPS2C_BZERO=0 
 FRET = set()     # functions returning float in f0 (src/game/fret.txt, tools/audit/ret_abi.py): defined with an f32 return
 INLINE = {}      # B56-L (gamelink MIPS2C_INLINE): func -> (tail-call target or None, core [(mn, ops)]) of a tiny translated
                  # leaf / tail-call thunk; a direct call to it is replaced by its core (+ the call to the target)
-HOTIND = set()   # B56-I (gamelink MIPS2C_HOTIND, src/game/hot_indirect.txt): functions whose computed calls get a
-                 # per-site inline cache
+HOTIND = set()   # B56-I (gamelink MIPS2C_HOTIND, src/game/hot_indirect.txt): functions whose computed calls
+                 # test the word inline (mips_rs[_w]) instead of calling the resolver
 SYM2F = {}       # config/symbols.txt name -> func_XXXXXXXX (named `jal` operands of src/asm units, B56-L)
 INL_MAX = 8      # B56-L: at most this many core instructions (besides own frame / ra save-restore and nops); 4 until
                  # ws-cg (2026-12-21): with the matched decomp C/C++ callees (gamelink) most sites are 1-4 instructions
@@ -2287,12 +2289,13 @@ def load_tables():
                 if m: SYM2F[m.group(1)] = f'func_{int(m.group(2), 16):08X}'
     fa = os.environ.get('MIPS2C_FUNCS')   # file of PS2 function start addresses (written by gamelink.py)
     if fa and os.path.exists(fa): FUNCS = {int(l, 16) for l in open(fa) if l.strip()}
-    WIDE_ROWS.clear()
+    WIDE_ROWS.clear(); WIDEFN.clear()
     wi = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'wide_indirect.txt')
     if os.path.exists(wi):
         for l in open(wi):
             p = l.split('#')[0].split()
             if len(p) >= 5:
+                WIDEFN.add(int(p[0][5:], 16))
                 WIDE_ROWS.append((None if p[4] == '-' else {int(x) for x in p[4].split(',')},
                                   set() if p[3] == '-' else set(p[3].split(','))))
     FRET.clear()

@@ -4,7 +4,9 @@ not one u32 slot per MIPS register (docs/ABI_AUDIT.md class 2), plus mips_resolv
 
 Translated jalr sites that can reach such a target (mips2c, vtable slot match) call
   mips_resolve_w(addr, hi(a1), hi(a2), hi(a3))
-instead of mips_resolve(addr). For a wide target it stores the three upper halves in dc_wide_hi[] and returns the
+instead of mips_resolve(addr) (hot sites: mips2c's inline mips_rs_w). The vtable words of the wide targets hold the adapter
+itself (gamelink.py writes W_<func> into fnptr.c), so an SH-4 word is called as it is, with the halves published.
+For a wide target's PS2 address it stores the three upper halves in dc_wide_hi[] and returns the
 adapter W_<func>(8 x u32, 8 x f32), which calls <func> with its real GCC slot layout (64-bit register -> lo, hi;
 pad when only r7 is left, as mips2c.gcc_slots). Every other target resolves exactly as mips_resolve. dc_wide_hi is a
 published global like dc_mips_argsp (one EE thread runs at a time; the INTC thread saves/restores it around handlers).
@@ -16,7 +18,7 @@ used to call mips_resolve and then compare the result with every wide target (8 
 call. An answer is stored only when mips_resolve's own memo holds it right after the slow path (exactly the answers
 mips_resolve memoises: never overlay residents, failed or null targets), so the result is a pure function of addr as
 before.
-dc_ic_miss[_w]: the miss path of the per-site inline caches mips2c emits at hot computed calls (build-xlate/REVIEW.md B56-I).
+dc_ic_miss[_w]: the miss path of the natives' per-site inline caches (gf_ic, hs_ic, cd_ic, nx_ic).
 A memo hit is answered there without a call; refills follow a per-site budget, so megamorphic sites stop refilling under
 irq_disable (P3, build-plan/nonrender_plan_b94.md #7). Host test: tests/asm_c/test_resolve_w.sh (every answer, the
 dc_wide_hi halves and the inline caches against a model of mips_resolve; negative controls).
@@ -55,7 +57,9 @@ def gen(rs):
         # real slot prototype (this TU only): translated targets return u32 v0 (forwarded); decomp rows are void
         # (v0 after a void call is garbage on MIPS too)
         o.append(f'extern {"void" if dec else "uint32_t"} {nm}({ty}) __attribute__((weak));')
-        o.append(f'static uint32_t W_{nm}({u}) {{ ' + (f'{nm}({args}); return 0; }}' if dec else f'return {nm}({args}); }}'))
+        o.append(f'uint32_t W_{nm}({u}) {{ ' + (f'{nm}({args}); return 0; }}' if dec else f'return {nm}({args}); }}'))
+    o.append('static void *const w_tab[] = {' + ', '.join(f'(void *)W_{r[0]}' for r in rs) + '};')
+    o.append('#define SH4_CODE(a) ((int32_t)((a) << 1 | (a)) < 0)   /* >= 0x40000000: the code itself (dc_mips_rt.c mips_resolve) */')
     o.append('#define WMEMO_N 256u   /* 2 KiB: addr -> returned pointer | 1 (W_ adapter) */')
     o.append('static struct { volatile uint32_t key; volatile uintptr_t fn; } dc_wmemo[WMEMO_N];')
     o.append('static inline uint32_t dc_wmemo_hash(uint32_t a) { return ((a >> 2) ^ (a >> 9)) & (WMEMO_N - 1); }')
@@ -65,15 +69,16 @@ def gen(rs):
         o.append(f'    {"else " if k else ""}if (p == (void *){nm}) w = (void *)W_{nm};')
     o.append('    uintptr_t t = (uintptr_t)(w ? w : p);')
     o.append('    /* memoised by mips_resolve -> a pure function of addr; bit 0 must be free for the adapter tag (SH-4 code) */')
-    # (an SH-4 address, >= 0x40000000, is mips_resolve's answer itself and is not in dc_rmemo)
-    o.append('    if (addr && p && (addr >= 0x40000000u || dc_rmemo_get(addr) == p) && !(t & 1u)) {')
+    o.append('    if (addr && p && dc_rmemo_get(addr) == p && !(t & 1u)) {')
     o.append('        uint32_t i = dc_wmemo_hash(addr);')
     o.append('        RMEMO_LOCK(); dc_wmemo[i].key = 0; dc_wmemo[i].fn = t | (w ? 1u : 0u); dc_wmemo[i].key = addr; RMEMO_UNLOCK();')
     o.append('    }')
     o.append('    if (w) { dc_wide_hi[1] = h1; dc_wide_hi[2] = h2; dc_wide_hi[3] = h3; return w; }')
     o.append('    return p;')
     o.append('}')
+    # the vtable words of the wide targets hold the adapter itself (gamelink.py wide_names): publish, and call the word
     o.append('void *mips_resolve_w(uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3) {')
+    o.append('    if (__builtin_expect(SH4_CODE(addr), 1)) { dc_wide_hi[1] = h1; dc_wide_hi[2] = h2; dc_wide_hi[3] = h3; return (void *)(uintptr_t)addr; }')
     o.append('    uint32_t i = dc_wmemo_hash(addr); uint32_t k1 = dc_wmemo[i].key; uintptr_t t = dc_wmemo[i].fn; uint32_t k2 = dc_wmemo[i].key;')
     o.append('    if (__builtin_expect(k1 == addr && k2 == addr && addr != 0, 1)) {   /* same concurrency rule as dc_rmemo_get */')
     o.append('        if (t & 1u) { dc_wide_hi[1] = h1; dc_wide_hi[2] = h2; dc_wide_hi[3] = h3; return (void *)(t & ~(uintptr_t)1u); }')
@@ -81,8 +86,7 @@ def gen(rs):
     o.append('    }')
     o.append('    return mips_resolve_w_slow(addr, h1, h2, h3);')
     o.append('}')
-    # per-site inline caches of hot computed calls (mips2c B56-I: mips_ic / mips_ic_w in every translated unit's
-    # prelude, src/game/hot_indirect.txt): a miss resolves as before and stores the answer in the site's {key, fn} only
+    # per-site inline caches of the natives (gf_ic, hs_ic, cd_ic, nx_ic and their _w forms): a miss resolves as before and stores the answer in the site's {key, fn} only
     # when mips_resolve memoised that very pointer (a pure function of addr: never an overlay resident, a failed or null
     # target, or a W_ adapter, which needs dc_wide_hi set on every call); same store protocol as dc_rmemo_put
     # A memo hit is answered in the miss function itself: dc_rmemo's answer is what mips_resolve returns first
@@ -93,7 +97,7 @@ def gen(rs):
     # sites); past that it only resolves until the window turns. Sites whose addresses hash alike share a budget
     # word. The budget decides only whether an answer is stored, never which answer is returned, so sharing or an
     # unlocked update that is lost changes only when a site refills.
-    o.append('typedef struct { volatile uint32_t key; void *volatile fn; } dc_ic_t;   /* = mips2c prelude, dc_gamefast.c gf_ic_t */')
+    o.append('typedef struct { volatile uint32_t key; void *volatile fn; } dc_ic_t;   /* = dc_gamefast.c gf_ic_t */')
     o.append('#define IC_FILLS 8u        /* refills per site per window */')
     o.append('#define IC_WIN_SHIFT 12    /* window = 4096 budget checks */')
     o.append('static uint32_t dc_ic_nchk;      /* budget checks (all sites) */')
@@ -121,6 +125,12 @@ def gen(rs):
     o.append('    return dc_ic_fill(ic, mips_resolve(addr), addr);')
     o.append('}')
     o.append('void *dc_ic_miss_w(dc_ic_t *ic, uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3) {')
+    o.append('    if (SH4_CODE(addr)) {')
+    o.append('        unsigned k = 0; while (k < sizeof w_tab / sizeof w_tab[0] && (uintptr_t)w_tab[k] != addr) k++;')
+    o.append('        dc_wide_hi[1] = h1; dc_wide_hi[2] = h2; dc_wide_hi[3] = h3;')
+    o.append('        if (k == sizeof w_tab / sizeof w_tab[0] && dc_ic_budget(ic)) dc_ic_store(ic, (void *)(uintptr_t)addr, addr);   /* no adapter */')
+    o.append('        return (void *)(uintptr_t)addr;')
+    o.append('    }')
     o.append('    uint32_t i = dc_wmemo_hash(addr); uint32_t k1 = dc_wmemo[i].key; uintptr_t t = dc_wmemo[i].fn; uint32_t k2 = dc_wmemo[i].key;')
     o.append('    if (__builtin_expect(k1 == addr && k2 == addr && addr != 0, 1)) {   /* mips_resolve_w\'s memo hit */')
     o.append('        /* W_ adapter: never cached (dc_wide_hi is set on every call) */')
