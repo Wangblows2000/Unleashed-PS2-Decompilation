@@ -1486,3 +1486,10 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Now `func_00101890` writes the quads of a node into one tag (DC_QUADS, dc_quad.h: the model's corners once, then matrix, colour and offset: 5 quadwords a quad), and dc_quads_draw asks state, room, window and depth range once for up to 15 quads. Same entries for the TA, bit for bit, same VU1 state afterwards; a quad that has to be cut, or one the direct way refuses, goes the old way alone.
 - Estimate: -1.5..-2.5 ms at 4 s, -0.4..-0.6 at 9 s; in every scene with effects in proportion to the quads a node (3.9 / 2.0 here). Not in the estimate: the list's own work (`pool_short`), which stays.
 - Host: tests/vu1/quad_eq.sh (one packet a node against one a quad), tests/asm_c/test_particle.sh (the packet against the original's codes).
+
+## hw-orb (2026-12-27): the experience orbs in one packet a texture. NOT run in the game yet, ms NOT measured
+- One orb (CExpOrb, user on dd8258d7f: about 4 ms in Rooftop Run night) is 17 quads: the body and a trail of 16 points in a second texture. The original draw 0x3D32F0 makes three matrix products and sends three tags (matrix, program start, 4 vertices) for each: at the 44 us of hw-quads' table about 0.75 ms an orb for the packets alone, the products and builder calls on top. No emitter, no texture or CLUT change per orb (two binds an update for all of them), no list change.
+- Now (src/platform/dc_orb.c) all orbs' quads of a texture go in one DC_QUADS tag (48 a tag), rows 0-2 of the matrix are made once an update and row 3 per quad; dc_quads_draw takes them in groups of 15. Quads wholly behind the eye are left out.
+- The update 0x3D2BD0 (flight, homing, 16 trail points with a square root and a division each) is native, too. An orb that has bounced used its ray only when it fell: the ray is cast only then (0.08 ms a ray in 0x4E).
+- Estimate: about 1 ms an orb -> 0.2..0.3; the fill of 17 overlapping translucent quads stays. The other effects (sparks, hits, glows) are particle nodes: hw-quads.
+- Host: tests/asm_c/test_orb.sh.

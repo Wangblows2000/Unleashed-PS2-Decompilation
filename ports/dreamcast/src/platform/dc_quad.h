@@ -7,6 +7,11 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in);
  * {matrix (16), colour r | g << 8 | b << 16 | a << 24, u v offset, 0} */
 #define DC_QUADS 0x00005155u             /* VIF code 0 (NOP) with a non-zero immediate: in no PS2 packet */
 enum { DC_QUADS_HEAD = 24, DC_QUADS_EACH = 20 };                  /* words */
+/* writing one (dc_particle.c, dc_orb.c); model+0x18 -> the corners, 0x18 bytes each, model+0x1C -> u (4), v (4) */
+typedef struct { uint32_t head, at, n; } pt_many_t;
+uint32_t pt_many_slot(pt_many_t *q, uint32_t model);
+void pt_many_put(pt_many_t *q);
+void pt_many_close(pt_many_t *q);
 uint32_t dc_quads_draw(dc_vu1_t *v, const uint32_t *w, uint32_t i);
 void dc_quads_one(const uint32_t *w, uint32_t i, uint32_t *o);    /* quad i as a packet of 88 words */
 typedef struct { uint32_t drawn, out, undrawn, near, state, other, cut; } dc_quad_stats_t;   /* cut: cut here (drawn, or refused after it); near, state, other: refused (the kernels drew it) */
