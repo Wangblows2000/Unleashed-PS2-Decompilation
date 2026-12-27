@@ -142,8 +142,8 @@ class Side:
             if slot: raise Bad('pc-relative load in the delay slot at %#x' % pc)
             if w >> 8 == 0xC7: self.table = (pc & ~3) + 4 + (w & 255) * 4; st['r0'] = mk('pool', self.table); return
             n = 2 if h == 9 else 4; a = pc + 4 + (w & 255) * 2 if n == 2 else (pc & ~3) + 4 + (w & 255) * 4
-            if not self.a <= a < self.a + self.z: raise Bad('literal outside the function at %#x' % pc)
-            self.data.update(range(a, a + n, 2)); v = self.e.rd(a, n); st[R[w >> 8 & 15]] = mk('lit', (v ^ 0x8000) - 0x8000 & 0xFFFFFFFF if n == 2 else self.e.const(a)); return
+            if self.a <= a < self.a + self.z: self.data.update(range(a, a + n, 2))       # (tools/litpack.py puts a word into a neighbour's pool, and compares its value)
+            v = self.e.rd(a, n); st[R[w >> 8 & 15]] = mk('lit', (v ^ 0x8000) - 0x8000 & 0xFFFFFFFF if n == 2 else self.e.const(a)); return
         if w == 9: return
         if h == 7: st[R[w >> 8 & 15]] = plus(st[R[w >> 8 & 15]], s8(w & 255)); return
         if w >> 12 == 6 and w & 15 == 3: st[R[w >> 8 & 15]] = st[R[w >> 4 & 15]]; return                # mov: the same value
@@ -202,17 +202,19 @@ class Side:
                 if pc in seen: return ('loop',)
                 seen.add(pc); continue
             if w >> 12 == 0xA:
-                self.plain(st, pc + 2, True); pc += 4 + s12(w & 4095) * 2
+                t = pc + 4 + s12(w & 4095) * 2
+                if t in self.e.at and not self.a <= t < self.a + self.z: return self.tail(st, pc, mk('lit', self.e.name(t)))    # jmp @Rn to a near function (tools/litpack.py)
+                self.plain(st, pc + 2, True); pc = t
                 if pc in seen: return ('loop',)
                 seen.add(pc); continue
             if w >> 12 == 0xB or w & 0xF0FF in (0x400B, 0x0003):
-                to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else mk('jsr', w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); self.call(st, to); pc += 4; self.behind.append(pc); k = TERM[to]
+                to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else self.target(w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); self.call(st, to); pc += 4; self.behind.append(pc); k = TERM[to]
                 if k[0] == 'jsr': k = TERM[k[2]]
                 if k[0] == 'lit' and k[1][0] == 'sym': self.called.add(k)
                 if k in NORETURN: return ('stop', 'a call that does not come back')
                 continue
             if w in (RTS, RTE): self.plain(st, pc + 2, True); return ('stop', 'rts' if w == RTS else 'rte')
-            if w & 0xF0FF == 0x402B: to = st[R[w >> 8 & 15]]; self.plain(st, pc + 2, True); self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS'])); return ('stop', to)
+            if w & 0xF0FF == 0x402B: return self.tail(st, pc, self.target(0, st[R[w >> 8 & 15]]))
             if w & 0xF0FF == 0x0023:
                 b = st[R[w >> 8 & 15]]; self.plain(st, pc + 2, True); t = TERM[b]
                 if t[0] != 'lit' or not isinstance(t[1], int): return ('table', pc + 4, b)
@@ -225,6 +227,15 @@ class Side:
                 if pc in seen: return ('loop',)
                 seen.add(pc); continue
             self.plain(st, pc); pc += 2
+    def tail(self, st, pc, to):
+        self.plain(st, pc + 2, True); self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS'])); return ('stop', to)
+    def target(self, kind, v):
+        """what a call through a register calls: the function itself when the register holds the address of one, so that it equals a bsr"""
+        t = TERM[v]
+        if t[0] == 'lit' and isinstance(t[1], tuple) and t[1][0] == 'sym':
+            a = t[1][1]; k = t[1][2] if len(t[1]) > 2 else 0
+            if a in self.e.where and k == 0 and self.e.where[a] in self.e.at: return mk('lit', self.e.name(self.e.where[a]))
+        return mk('jsr', kind, v) if kind else v
     def far(self, pc, w):
         """GCC's far jump without a free register: push Rm, Rm = distance, braf Rm, pop Rm in the slot. Nothing changes but the memory below the stack"""
         m = w >> 4 & 15
