@@ -2064,6 +2064,11 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
     The gain in ms is an estimate only: 0.5 to 0.95 ms per 1,000 entries, 0.5-1.5 ms in 0x4E, less elsewhere.
   - What is left is the models': pieces of 4-5 triangles. No strips of the same triangles and vertices need less than triangles + 2 a piece, -12..-15 %. Seams: textures' first, then colours'; the limit of 26
     vertices costs 0.1-0.5 %. Pieces that differ by whole textures only: 0-1.6 %, not done.
+- Mesh sets of one state follow each other (hw-parts 2026-12-27; sno-nm1-v18; afs_plugin.py `sort_sets`, strips.c `before`). In a picture 45-51 % of the mesh runs differ from another run of
+  the same model in the texture only (0x4E 84-86 of 187, 0x06 96 of 202, 0x18 56 of 110), 1-6 % in nothing. So meshes are not merged; the runs go behind each other, for one opening for all of them.
+  Order in a sub-object: the same material block but for the texture (+ 0x56, + 0x60-0x67), the same vertex-list flags & 0xB; among those the same texture. Not touched: skinned sub-objects, those with a
+  set that blends, has two layers or does not write or test depth in the usual way. No set passes one of another node, nor one it covers on one plane. Hidden lists name vertex lists, not sets: no change.
+  Sets that follow one of the same state, whole models: 0x4E 495 -> 587 of 817, 0x06 155 -> 171 of 275, 0x18 470 -> 506 of 687. `nm1_check.py` proves it for every model.
   - `tests/vu1/nm1_check.py` (every model: the triangles, in the same order where a mesh blends; `nm1_neg.sh`: its controls). `vmc_nm1.py` sets `NEW = False`: the corpora are compared with the exporter's packets.
 - What a stitched batch does not keep is the per-strip granularity of the drops: a batch goes only when all of it is
   outside the drawn area; the screen-size cull needs every strip under its size (largest strip radius rs, bounded over the

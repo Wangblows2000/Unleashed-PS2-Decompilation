@@ -202,6 +202,31 @@ def lists(b):
     n0 = ch[b'NOF0'][0]
     return ch, r, [x + B for x in struct.unpack_from('<%dI' % U(b, n0 + 8), b, n0 + 16)], p + 8 + n
 
+def sets(a, b, oa, ob, la, lb, C):
+    """the mesh sets of b against a's: the same ones; in another order only where a sub-object is rigid and opaque, each node's stay together, and two sets with triangles that cover each other
+    on one plane keep theirs.  -> [(offset in b, a's records)] to put back"""
+    back = []
+    for i in range(U(a, oa + 56)):
+        sa, sb = U(a, oa + 60) + B + 20 * i, U(b, ob + 60) + B + 20 * i; n = U(a, sa + 4); x, y = U(a, sa + 8) + B, U(b, sb + 8) + B
+        X = [a[x + 36 * k:x + 36 * k + 36] for k in range(n)]; Y = [b[y + 36 * k:y + 36 * k + 36] for k in range(n)]
+        mat = lambda r: U(a, U(a, oa + 20) + B + 8 * U(r, 24) + 4) + B
+        def key(r): m = mat(r); return a[m:m + 0x56], a[m + 0x58:m + 0x60], a[m + 0x68:m + 0x70], r[16:24], lb[U(r, 28)][1] & 0xB
+        joins = lambda Z: sum(key(p) == key(q) for p, q in zip(Z, Z[1:]))
+        C['sets'] += n; C['sets_joined_old'] += joins(X); C['sets_joined'] += joins(Y); C['sets_twins'] += n - len({key(r) for r in X})
+        if X == Y: continue
+        assert sorted(X) == sorted(Y) and len(set(X)) == n and [r[16:24] for r in X] == [r[16:24] for r in Y], 'mesh sets'
+        assert joins(Y) > joins(X) and not U(a, sa) & 0x200, 'mesh sets sorted for nothing'
+        for r in X:
+            m = mat(r); t = U(a, m + 0x3C)
+            assert U(a, m + 68) & 0x40 == U(a, m + 0x40) & 0x10000 == 0 and t >> 16 & 7 == 5 and not (t & 1 and t >> 12 & 3), 'mesh sets that blend or write no depth sorted'
+        T, S = [], []
+        for k, r in enumerate(X): v = la[U(r, 28)]; q = tris(vif_strips(a[v[3]:v[3] + v[2]])); T += q; S += [k] * len(q)
+        at = [Y.index(r) for r in X]
+        P = {(S[p], S[q]) for p, q in covering(T) if S[p] != S[q] and X[S[p]][16:24] == X[S[q]][16:24]}
+        assert all(at[p] < at[q] for p, q in P), 'mesh sets that cover each other changed places'
+        C['subs_sorted'] += 1; C['sets_covering'] += len(P); back.append((y, b''.join(X)))
+    return back
+
 def check(fn):
     a = open(fn, 'rb').read(); C = collections.Counter(models=1, bytes_in=len(a))
     try:
@@ -214,6 +239,7 @@ def check(fn):
         # dc_skin_sh4.c, dc_strip_sh4.c read up to 26 bytes behind a packet: the file must go on there
         assert eb <= len(b) and all(pb + sb + 32 <= eb for _, _, sb, pb in lb), 'no 32 bytes of the file behind a packet'
         ma, mb = bytearray(a), bytearray(b)                # the rest: pointers and sizes zeroed, packets removed
+        for q, r in sets(a, b, U(a, ca[b'NSOB'][0] + 8) + B, U(b, cb[b'NSOB'][0] + 8) + B, la, lb, C): mb[q:q + len(r)] = r
         o = U(a, ca[b'NSOB'][0] + 8) + B; mixed = set(); balls = {}      # vertex lists of a material that blends; spheres of the rigid mesh sets of a list
         for i in range(U(a, o + 56)):
             ss = U(a, o + 60) + B + 20 * i

@@ -18,7 +18,8 @@ Strips are stitched into batches of up to 26 vertices (groups; tiny strips apart
 none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC bit on its first two vertices).
 Prelit vertex lists with float uvs (flags 6) become flags 0xA lists, the form of all other stage meshes, where every strip fits s16 uv / 4096 (short_uv): the
 game's own table then picks c7a466da / 6acba9e3, the same programs but for that division, in place of d8dd38e2 / c515657b.
-A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  A rigid mesh's vertex list gets its box (box_word) in a word the game leaves 0.  The model file is
+A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  A rigid mesh's vertex list gets its box (box_word) in a word the game leaves 0.  Mesh sets of
+one state follow each other (sort_sets).  The model file is
 compacted (packets are 16-byte aligned, nothing else moves relative to its neighbours) and every pointer in its NOF0
 list, the chunk sizes and the header offsets follow, so the original loader and draw code read it unchanged.
 tests/vu1/nm1_check.py proves every model: the same triangles with the same vertex words, in the same order where the mesh blends.
@@ -78,6 +79,7 @@ def lib():
             os.makedirs(d, exist_ok=True); tmp = '%s.%d.tmp' % (so, os.getpid())       # (AFS workers may build it at once)
             subprocess.check_call(['cc', '-O2', '-shared', '-fPIC', '-o', tmp, _SRC[1]]); os.replace(tmp, so)
         _lib = ctypes.CDLL(so); _lib.strips.argtypes = [ctypes.c_int, ctypes.c_void_p] + [ctypes.c_int] * 3 + [ctypes.c_uint64, ctypes.c_void_p, ctypes.c_void_p]; _lib.layers.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_void_p]
+        _lib.before.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p]; _lib.before.restype = None
     return _lib
 
 def recode(T):
@@ -100,6 +102,7 @@ def recode(T):
         if new: out.append(cur); cur = []
     return out[::-1]
 
+SORT = True                                                # (nm1_check.py's count without: False)
 NEW = True                                                 # (tests that compare with the exporter's packets strip by strip: False)
 MOVES, TRIES = 60, 3                                       # strips.c: more finds under 0.1 % (docs/VU1.md "New strips")
 def new_strips(strips, key, place, free, pos=None):
@@ -403,6 +406,47 @@ def chunks(b):
         if tag == b'NEND': return ch
         p += 8 + n
 
+def set_order(K, first):
+    """mesh sets with keys K [(state, texture)] -> their new order: a next set of the same state and texture, else of the same state, else the first one left.  first[j]: the sets j has to follow"""
+    left, out = list(range(len(K))), []
+    while left:
+        c = [j for j in left if not first[j] & set(left)]; o = c[0]
+        if out:
+            l = K[out[-1]]
+            o = min(c, key=lambda j: (K[j] != l, K[j][0] != l[0], j))
+        out.append(o); left.remove(o)
+    return out
+
+def sort_sets(b, s, u, obj, tris):
+    """the mesh sets of each opaque sub-object: those whose materials differ in the texture only one behind the other (a49a's runs with several textures: one opening for all of
+    them), in s, the copy of the model file b.  A material is its block without the texture's words: + 0x56 its number, + 0x60-0x67 its LOD.  Not touched: skinned sub-objects, those with a
+    set that blends, has two layers, does not write or test depth in the usual way; sets of another node are not passed; two sets with triangles on one plane that cover
+    each other keep their order (the later one is seen).  Nothing else names a mesh set by its number"""
+    for i in range(u(obj + 56)):
+        ss = u(obj + 60) + B + 20 * i; n = u(ss + 4); at = u(ss + 8) + B
+        if n < 3 or u(ss) & 0x200: continue
+        K, node, ok = [], [], True
+        for k in range(n):
+            ms = at + 36 * k; mt = u(obj + 20) + B + 8 * u(ms + 24); m = u(mt + 4) + B; vl = u(u(obj + 28) + B + 8 * u(ms + 28) + 4) + B; test = u(m + 0x3C)
+            ok = ok and u(mt) == 0x400 and not u(m + 0x44) & 0x40 and not u(m + 0x40) & 0x10000 and test >> 16 & 7 == 5 and not (test & 1 and test >> 12 & 3)
+            if not ok: break
+            K.append(((b[m:m + 0x56], b[m + 0x58:m + 0x60], b[m + 0x68:m + 0x70], struct.unpack_from('<I', s, vl)[0] & 0xB), b[m + 0x56:m + 0x58])); node.append(b[ms + 16:ms + 24])
+        if not ok: continue
+        new, k = [], 0
+        while k < n:
+            e = k
+            while e < n and node[e] == node[k]: e += 1
+            K_ = K[k:e]; joins = lambda o: sum(K_[x][0] == K_[y][0] for x, y in zip(o, o[1:])); r = list(range(e - k))
+            if joins(r) < len(r) - len({x[0] for x in K_}):
+                T = [tris(u(at + 36 * (k + j) + 28)) for j in r]
+                if None not in T:
+                    m = ctypes.create_string_buffer(len(r) ** 2); N = [j for j in r for _ in range(len(T[j]) // 36)]
+                    lib().before(len(N), b''.join(T), (ctypes.c_int * len(N))(*N), len(r), m)
+                    o = set_order(K_, [{x for x in range(j) if m.raw[x * len(r) + j]} for j in r])
+                    if joins(o) > joins(r): r = o
+            new += [k + j for j in r]; k = e
+        for k, j in enumerate(new): s[at + 36 * k:at + 36 * k + 36] = b[at + 36 * j:at + 36 * j + 36]
+
 def convert(b, name=''):
     """.sno -> .sno with NM1 mesh packets; None = nothing to convert"""
     if b[:4] != b'NSIF': return None
@@ -450,6 +494,12 @@ def convert(b, name=''):
         struct.pack_into('<I', s, vl + 4, len(r) // 16)
         if u(vl) == 6 and struct.unpack_from('<I', r, 8)[0] >> 16 & TA: struct.pack_into('<I', s, vl, 0xA)
     for o, w in boxes: struct.pack_into('<I', s, o, w)
+    def tris(i):                                          # vertex list i -> its triangles' positions, None: no rigid packet
+        vl = u(pvtx + B + 8 * i + 4) + B; qwc, pk = u(vl + 4), u(vl + 8) + B; st = parse(struct.unpack_from('<%dI' % (4 * qwc), b, pk))
+        if st is None: return None
+        return b''.join(b[pk + 4 * (p + 3 * k):pk + 4 * (p + 3 * k) + 36] for n, p, _, _ in st[1] for k in range(n - 2))
+    if any(moved & set(range(u(ss + 8), u(ss + 8) + 36 * u(ss + 4), 4)) for ss in (u(obj + 60) + B + 20 * i for i in range(u(obj + 56)))): raise ValueError('nm1: %s: pointer in a mesh set' % name)
+    if SORT: sort_sets(b, s, u, obj, tris)
     for k, o in enumerate(ofs):
         t = u(o + B)
         struct.pack_into('<I', s, o + B, new(t + B) - B)
@@ -465,4 +515,4 @@ def convert(b, name=''):
 
 # The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest the hash of this file and strips.c: two branches
 # that both changed the converter can not take each other's models, whatever number they gave
-CONVERTERS = {'.sno': ('sno-nm1-v17-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v18-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}
