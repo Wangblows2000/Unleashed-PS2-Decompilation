@@ -115,7 +115,10 @@ DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-w
 # tools/gccplugin/mwret.cc (MW semantics, docs/COMPATIBILITY.md); polling loads: tools/mips2c.py poll_loads.
 # -ffp-contract=off: no FMAC (fused, one rounding) for a*b+c; the EE rounds the product first (MADD.S, MUL.S + ADD.S),
 # as the VU code already is (Makefile VU_CFLAGS). docs/ABI_AUDIT.md section 17.
-FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-ffp-contract=off', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
+# Tail calls (jmp): only from a function without stack arguments (docs/COMPATIBILITY.md). Decomp units and natives: mwret.cc refuses
+# the others; a translated unit has one function, whose stack parameters are the `volatile` ones (STACK_PARAM_RX): switched off whole.
+STACK_PARAM_RX = re.compile(r'^extern "C" \w+ \w+\([^)\n]*\bvolatile [^)\n]*\) \{', re.M)
+FLAGS = ['-c', '-Os', '-ffp-contract=off', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
          '-I' + os.path.dirname(COMMON_WRAP), '-I' + os.path.join(REPO, 'include')]
 # mips2c units only: -fno-math-errno inlines FSQRT for sqrt.s / vsqrt / dc_ee_rsqrtf instead of calling newlib's software
 # sqrtf (~37.6 k calls per boot). mips2c always emits sqrtf(fabsf(x)), so errno was never set; the result is the same bit
@@ -873,6 +876,7 @@ def compile_one(path, inst, addr=None):
         abi = M2C_FLAGS if m2c else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
         lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
         cmd = [CXX] + ([('-O2' if f == '-Os' else f) for f in FLAGS] if o2 else FLAGS) + abi + ([] if m2c else xinc) + defs + lang + [src, '-o', obj]
+        if m2c and STACK_PARAM_RX.search(txt): cmd[1:1] = ['-fno-optimize-sibling-calls']
         if not m2c and os.path.basename(path) in INLINE_MEMCPY: cmd[1:1] = ['-finline-stringops=memcpy']
         blk = blk_lines(txt)
         if blk and os.path.exists(BLKPACK) and os.path.getsize(BLKPACK): cmd[1:1] = ['-fplugin=' + BLKPACK, '-fplugin-arg-blkpack-list=' + BLOCKS]

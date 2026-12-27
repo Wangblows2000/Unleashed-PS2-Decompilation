@@ -187,6 +187,8 @@ static tree ee_walk(tree *tp, int *walk_sub, void *) {
 #include "tree-into-ssa.h"
 #include "ssa.h"
 #include "stor-layout.h"   /* value-range, SSA names, PHIs, immediate uses (mwret-uninit) */
+#include "memmodel.h"
+#include "emit-rtl.h"   /* crtl */
 #include <vector>
 static bool sa_on = true, sa_stats = false;
 static void sa_stack_params(tree fn, std::vector<tree> &outp) {
@@ -684,8 +686,16 @@ struct rs_pass : gimple_opt_pass {
     opt_pass *clone() final override { return new rs_pass(m_ctxt); }
 };
 }
+/* Tail calls (jmp @Rn): only from functions without stack arguments of their own. A caller that declares fewer arguments
+ * reserves no room for them, so a tail call that writes its own stack arguments there would hit the caller's frame
+ * (docs/COMPATIBILITY.md, 0x502660). With no incoming stack arguments GCC refuses every callee that needs some. */
+static bool (*sh_ok_for_sibcall)(tree, tree);
+static bool mw_ok_for_sibcall(tree decl, tree exp) {
+    return known_eq(crtl->args.size, 0) && sh_ok_for_sibcall(decl, exp);
+}
 int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
     if (!plugin_default_version_check(ver, &gcc_version)) return 1;
+    sh_ok_for_sibcall = targetm.function_ok_for_sibcall; targetm.function_ok_for_sibcall = mw_ok_for_sibcall;
     for (int i = 0; i < info->argc; i++) {
         if (!strcmp(info->argv[i].key, "no-eediv")) ee_on = false;
         else if (!strcmp(info->argv[i].key, "eediv-stats")) ee_stats = true;

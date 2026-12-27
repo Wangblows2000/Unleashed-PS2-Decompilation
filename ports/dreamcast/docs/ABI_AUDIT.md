@@ -425,7 +425,8 @@ Fixes (`tools/audit/ret_patch.py` writes both patches against the current lead f
     The others: 0x16E230, 0x16E260 (32 callers), 0x16E290, 0x16E480, 0x16E820, 0x16E830, 0x16EB70, 0x182E40, 0x1F7C90,
     0x34B8B0, 0x3E43E0.
 - Not proposed: the 247 accidental 3a rows. They work because the decomp body ends in the same call as the original
-  and gamelink compiles with -fno-optimize-sibling-calls; `gcc_ret` re-verifies them on each run.
+  and nothing after it writes r0 (as a tail call the callee's r0 is the result all the more); `gcc_ret` re-verifies them on
+  each run (it must read `jmp @Rn` as the end of such a body).
 
 Test `tests/audit/retabi/run.py` (53 checks, 0 failures):
 - both patches apply to copies of the current files;
