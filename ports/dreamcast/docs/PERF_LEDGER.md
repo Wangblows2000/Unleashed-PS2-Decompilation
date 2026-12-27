@@ -1450,3 +1450,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Checked on the host: for all 4,783 entries of the c20 disc the listed size equals the header's (the real first sectors behind a rebuilt table). tests/gdrom/adxf_async_host.sh runs the Dreamcast half on threads:
   stored entries, unlisted sizes, an archive without the list, pieces, Close and Stop at any point, a first read that fails (game and music), eight files at once; six controls.
 - The time until the data is there does not change: only the game's thread goes on meanwhile. .text +946 B.
+## hw-fxlazy (2026-12-27): effects are set up and stepped only when drawn. NOT run in the game yet, ms NOT measured
+- Adabat night (0x4E) against Shamar night (0x48) at 9 s, statistics build c21c, calls an update: effects updated 23.6 / 6.8, effects drawn 6.4 / 2.5, emissions set up 5.0 / 0.5. The update costs 1.52 / 0.18 ms (0x1054A0 with all it calls; 2.25 ms at 4 s), of it 0.82 ms set-up at about 0.16 ms an emission.
+- Not drawn: effects outside the view (0x243870), and the ones the graphics policy leaves out (1 in 3 drawn above four effects), which it did only after the whole update.
+- Now the update keeps ages, numbers, lifetimes and the random generator; the draw (0x101E20) does the rest of the set-up and the steps a node is behind. A node that dies unseen costs neither. Effects that end their emission (0x1054A0 frees the emitters) are set up at that moment.
+- Estimate for 0x4E: -0.9 ms at 9 s, -1.3 at 4 s (share of undrawn effects 73 % / 79 %, taken as the share of the nodes too). An effect that comes into view pays its nodes' steps in one picture, at most their lifetime (15 to 75 steps in the RAM image). Same work as before for an effect drawn in every picture.

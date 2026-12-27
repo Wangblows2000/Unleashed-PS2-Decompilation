@@ -1,7 +1,8 @@
 /* Host part of tests/asm_c/test_partupd.sh: __wrap_func_001054A0 (src/platform/dc_particle.c) against the translated original with its real
  * matrix, floor and list functions.  Random effects: 0-7 nodes with 1-3 parts, key tracks, links and emitter heads, 0-3 emitters; the
  * node's allocation, set-up, start and deletion are stand-ins that record their arguments and change the node the same way in both.
- * Compared: all memory of the effect, the call record, the rate globals, the result. */
+ * Compared: all memory of the effect, the call record, the rate globals, the result.  The native steps a node when the effect is drawn: its
+ * draw follows each update here, and the content of a deleted node does not count (test_fxlate.sh: many updates between draws). */
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -49,19 +50,22 @@ static void node(u32);
 u32 func_00104DB0(u32 n) { rec(3, n, 0, 0, 0); node(n); return n; }
 u32 func_00104E30(A16) { rec(4, a, b, 0, 0); M32(a + 0x148) = rnd() % 4 != 0; return 0; }
 u32 func_00102DC0(A16) { rec(5, a, b, c, d); MF(a + 0x20) = rf(); return 0; }
-u32 h_delete(A16) { rec(6, a, b, 0, 0); M32(a + 0x13C) = 0xDEAD0000u; M32(a + 0x140) = 0xDEAD0004u; return 0; }
+u32 dc_emit_late(u32 a, u32 b, u32 c, u32 d) { rec(5, a, b, c, d); MF(a + 0x20) = rf(); return 0; }
+void dc_emit_now(u32, u32) { abort(); }
+u32 __real_func_00101E20(u32) { return 0; } u32 __wrap_func_00101E20(u32);
+u32 h_delete(A16) { rec(6, a, b, 0, 0); memset((void *)(uintptr_t)(a + 4), 0, 0x3BC); M32(a + 0x13C) = 0xDEAD0000u; M32(a + 0x140) = 0xDEAD0004u; return 0; }
 void *mips_resolve(u32 t) { if (t == 0x00104D30) return (void *)h_delete; return (void *)(uintptr_t)t; }
 void *mips_resolve_w(u32 t, u32, u32, u32) { return mips_resolve(t); }
 /* the draw's callees: not reached here */
 #define NO(r, f, ...) r f(__VA_ARGS__) { abort(); }
 NO(u32, __real_func_00101890, u32, u32, u32, u32) NO(u32, __real_func_00101120, u32, u32, u32, u32, u32, u32, u32, u32) NO(u32, func_000FFD20, u32)
-NO(u32, NeParticle_Model_vfunc05, u32, u32, u32, u32) NO(u32, __wrap_func_00537B60, u32, u32) NO(u32, Matrix4_Multiply, u32, u32, u32)
+NO(u32, func_000FF6E0, u32, u32, u32, u32) NO(u32, __wrap_func_00537B60, u32, u32) NO(u32, Matrix4_Multiply, u32, u32, u32)
 }
 #define TRACK (KEYS + 0x100 * (rnd() % 64))
 static void node(u32 n) {
     for (u32 k = 0; k < 0x3C0; k += 4) MF(n + k) = rf();
     const u32 parts = 1 + rnd() % 3;
-    M32(n) = RLO + 0x80; M32(n + 4) = 1 + rnd() % 4; M32(n + 8) = 0;
+    M32(n + 0x5C) = 0; M32(n) = RLO + 0x80; M32(n + 4) = 1 + rnd() % 4; M32(n + 8) = 0;
     M32(n + 0x60) = rnd() & 7; M32(n + 0x11C) = parts; M32(n + 0x114) = rnd() % 4 == 0;
     M32(n + 0x64) = n + 0x150; M32(n + 0x68) = n + 0x180; M32(n + 0x74) = n + 0x1B0; M32(n + 0x78) = n + 0x1E0;
     M32(n + 0x6C) = n + 0x210; M32(n + 0x70) = n + 0x220; M32(n + 0x7C) = n + 0x230; M32(n + 0x80) = n + 0x240; M32(n + 0x124) = n + 0x280;
@@ -110,6 +114,7 @@ static int run(int argc, char **argv) {
         nodes += n; for (u32 k = 0; k < l0 && k < 256; k++) { const u32 c = *(u32 *)(s1 + (LOG - RLO) + 20 * k); gone += c == 6; born += c == 5; ends += c == 2; }
         rs = rs0; pool = pool0; logn = 0; h_sp = 0; M32(0x00870A24u) = M32(0x00870A28u) = M32(0x00870A2Cu) = 0;
         const u32 r1 = __wrap_func_001054A0(FX, a1, a2, rate);
+        __wrap_func_00101E20(FX);
         memcpy(e1, (void *)(uintptr_t)RLO, RSZ);
         const int g = g0 != M32(0x00870A24u) || g1 != M32(0x00870A28u) || g2 != M32(0x00870A2Cu) || l0 != logn;
         if (r0 != r1 || g || memcmp(s1, e1, RSZ)) {
