@@ -2191,7 +2191,7 @@ static void masks_put(scn_t *s, const uint32_t *e, uint32_t n) {
 }
 static void batch_flush(int pool);
 static void pool_short(uint32_t need, int all);
-static void late_tr(void), late_end(void), strm_flush(void);
+static void late_tr(void), late_end(void), late_off(void), strm_flush(void);
 static int late_ok(void), rs_late;
 static __attribute__((noinline)) void strm_order(void);
 /* rs_n: depth steps in the streamed scene (strm_order); rs_z: what they make of the current state's depths: every writer of vertices multiplies by it */
@@ -2831,12 +2831,13 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
     state_make(T, V, gk, si, kb & 3, NULL, NULL);
 }
 /* Every second build has another texture and nothing else (dirty): the state cur holds, entry kl, stays if the new one's alpha, its TFX and TCC and the order bits
- * are the same.  kl stands for a drawn state of an uploaded texture on a screen target, not locked, not in another list (late_tr).
+ * are the same.  kl stands for a drawn state of an uploaded texture on a screen target, not locked (one that late_tr moved to another list comes back first: late_off).
  * Another material (D_LOOK) on the same target goes to the table at once: of state_full's tests only those on these registers are left (look_ok). */
 static void build_state(void) {
     const uint32_t ch = dirty;
     const kst_t *const e = gs_pvr_hot.kl;
     dirty = 0; cur.serial = ++serial_ctr;
+    if (__builtin_expect(cur.late, 0)) late_off();
     if (__builtin_expect(!e, 0) || __builtin_expect((ch & ~(D_TEX | D_LOOK)) | gs_pvr_hot.odd, 0)) goto full;
     const int c = cur.ctx;
     const uint64_t t0 = gs.c[c].tex0;
@@ -5292,19 +5293,23 @@ static int late_ok(void) { return !(strm_done >> TA_TR & 1) && (cur.list == TA_O
 static void late_tr(void) {
     if (!(strm_done >> cur.list & 1) || tg[cur.tgt].open != strm || !late_ok()) return;
     uint32_t *const h = (uint32_t *)&cur.hdr;
-    cur.late = (h[0] >> 24 & 7) + 1; cur.late_l = cur.list; gs_pvr_hot.kl = NULL;
+    cur.late = (h[0] >> 24 & 7) + 1; cur.late_l = cur.list;
     h[0] = (h[0] & ~(7u << 24)) | (uint32_t)PVR_LIST_TR_POLY << 24;
     if (cur.pt_need) fk.alut = c8lut, fk_alut();            /* (cur.list: not yet the translucent one, for late_end) */
     cur.list = TA_TR; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
     DC_STAT(S.late++; S.late_pt += cur.pt_need != 0);
 }
+/* cur back in its own list (late_tr: list type, list, alpha table), as kl has it.  The next state may be the same but for its texture: without this each one behind a list's end was made anew */
+static __attribute__((noinline)) void late_off(void) {
+    uint32_t *const h = (uint32_t *)&cur.hdr;
+    h[0] = (h[0] & ~(7u << 24)) | (cur.late - 1u) << 24;
+    cur.list = cur.late_l; cur.late = 0;
+    if (cur.pt_need) fk_alut();
+}
 /* The batch is submitted (batch_reset): in the next scene the state, if it goes on, belongs in its own list again. */
 static void late_end(void) {
     if (!cur.late) return;
-    uint32_t *const h = (uint32_t *)&cur.hdr;
-    h[0] = (h[0] & ~(7u << 24)) | (cur.late - 1u) << 24;
-    cur.list = cur.late_l; cur.late = 0; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
-    if (cur.pt_need) fk_alut();
+    late_off(); cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
 }
 /* Room while the streamed list alone gives none: end it, stream another. The translucent list, which takes the opaque draws
  * still to come: only punch-through entries have to wait in the pool from then on. Where those already hold more than half of
