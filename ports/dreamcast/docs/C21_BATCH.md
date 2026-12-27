@@ -73,6 +73,7 @@ Delete this file when the batch is through.
 | 293f15cf9 | state build in fewer cache lines (hw-sys3; read by a666) | at most -0.12 DR | NOT in the c21 discs. text_order.txt loses serial_ctr: take that line out of the list the c21 chain makes, too |
 | bbe4490a1 | textures out of view stay in VRAM up to 64 KiB (hw-tex2; read by a666, taken by a28a's word) | stalls of 172 and 274 seen in DR | can cost one code slot; __end + 840 B |
 | d54ffddc9 | native_names.py: a build stops at once when native code uses a function name the link will not define | 0 (build check) | the two Makefile lines in a real make; read by a88c43bcc92aad9a1 |
+| 14dcfec96 | GS packets of one register or an equal pair as a record in their DMA tag (hw-regrec) | 0.35-0.4 (estimate) | in the game, console; TEXFLUSH + SCISSOR_1 with equal values would lose the SCISSOR_1 write (follow-up asked) |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
