@@ -34,7 +34,7 @@ for f in $T/a_*.cpp; do
 done
 $CXX -c -o $T/h.o tests/asm_c/test_partupd.cpp
 build() {   # build SOURCE OUT
-  $CXX -x c -O2 -c -o $T/n.o $1
+  $CXX -x c -O2 -Isrc/platform -c -o $T/n.o $1
   $CXX -Wl,-Ttext-segment=0x58000000 -o $2 $T/h.o $T/m_*.o $T/n.o
 }
 S=src/platform/dc_particle.c
