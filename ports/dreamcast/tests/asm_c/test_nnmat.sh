@@ -8,7 +8,7 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_nnmat: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_nnmat.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
+TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_nnmat.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
@@ -37,7 +37,8 @@ sed -i 's/func_00523BC0(void) {/orig_00523BC0(void) {/' $T/m_00523BC0.cpp   # th
 S=src/game/asm_c/state_update_00523BC0.cpp
 sed 's/func_00523BC0/nat_00523BC0/' $S > $T/s.cpp
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
-H="tests/asm_c/test_nnmat.cpp $T/m_*.cpp $T/s.cpp -x c"
+H=""; for f in tests/asm_c/test_nnmat.cpp $T/m_*.cpp $T/s.cpp; do o=$T/${f##*/}.o; $CXX -c -o $o $f; H="$H $o"; done   # once; a mutant compiles only the native and links
+H="$H -x c"
 $CXX -o $T/t $H src/platform/dc_nnmat.c
 $T/t
 neg() {   # neg NAME SED-EXPR: the mutant must fail
@@ -74,7 +75,7 @@ H0=$H
 negs() {   # the same for func_00523BC0
   sed "$2" $T/s.cpp > $T/s_mut.cpp
   if cmp -s $T/s.cpp $T/s_mut.cpp; then echo "test_nnmat: negative control ($1) did not apply"; exit 1; fi
-  H="tests/asm_c/test_nnmat.cpp $T/m_*.cpp $T/s_mut.cpp -x c"
+  $CXX -c -o $T/s_mut.o $T/s_mut.cpp; H=$(echo "$H0" | sed "s#$T/s.cpp.o#$T/s_mut.o#")
   if $CXX -o $T/m $H src/platform/dc_nnmat.c && ! $T/m > $T/mut.out; then echo "test_nnmat: negative control ($1) FAILs as required"
   else echo "test_nnmat: negative control passed: the test cannot see a wrong $1"; exit 1; fi
   H=$H0
