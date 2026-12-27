@@ -74,7 +74,7 @@ static void ta_sets(void) {
  * back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. */
 static uint32_t fbw_kos, fbw_now;
 extern uint32_t ta_strm_vram;
-static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
+static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est, scn; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
 /* Registers that must not be written while the PVR draws (Sega, "Notes concerning Drawing System Registers": FPU_CULL_VAL, FOG_COL_VERT, PALETTE_RAM
  * and more; TEXT_CONTROL is not among them). What it does then is not said. They are written here: before a render starts, none running. Fog: the
@@ -139,6 +139,18 @@ uint32_t ta_tight;                          /* gs_pvr.c opb_fits: eighths of the
 static uint32_t tight_n, odd;
 static struct { uint32_t n, why, tgt, o, v; } held;          /* the last one: words behind the start of the overflow area, bytes of vertices */
 static int opb_sh = -1;                     /* PVR_TA_OPB_POS << opb_sh = bytes; -1: not usable (opb_unit) */
+extern uint32_t dc_game_stage(void) __attribute__((weak)), dc_game_section(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
+static struct { uint32_t n, stage, section, tgt; } scn_ta;   /* the scene in the TA (ta_open): its number; an interrupt cannot ask the game */
+dc_holly_rec_t dc_holly_rec[DC_HOLLY_RECS];                  /* dc_hwwatch.h */
+volatile uint32_t dc_holly_recs;
+void dc_holly_new(uint32_t bits) {          /* interrupts off */
+    if (dc_holly_recs >= DC_HOLLY_RECS) return;
+    dc_holly_rec_t *const r = &dc_holly_rec[dc_holly_recs];
+    const uint32_t v0 = PVR_GET(PVR_TA_VERTBUF_START);
+    *r = (dc_holly_rec_t){ .bits = bits, .stage = scn_ta.stage, .section = scn_ta.section, .scene = scn_ta.n, .set = v0 >= 0x400000u, .pass = ta_pass, .tgt = scn_ta.tgt,
+        .o = opb_sh < 0 ? ~0u : ((PVR_GET(PVR_TA_OPB_POS) << opb_sh) - PVR_GET(PVR_TA_OPB_INIT)) >> 2, .v = PVR_GET(PVR_TA_VERTBUF_POS) - v0, .draws = pvr_state.render_busy ? rnd.scn : 0 };
+    dc_holly_recs++;
+}
 static uint32_t scene_over(uint32_t err) {
     const uint32_t v = PVR_GET(PVR_TA_VERTBUF_POS), pos = opb_sh < 0 ? 0 : PVR_GET(PVR_TA_OPB_POS) << opb_sh, lim = PVR_GET(ta_pass ? PVR_TA_OPB_START : PVR_TA_OPB_END);   /* (a further pass's bins lie at the end of the area) */
     const uint32_t vlim = PVR_GET(PVR_TA_VERTBUF_END), room = opb_sh >= 0 && pos + 4096u < lim && v + 4096u < vlim;
@@ -157,13 +169,13 @@ void __wrap_pvr_begin_queued_render(void) {
     render_regs();
     if (&dc_holly_own && dc_holly_own) {
         const uint32_t e = HOLLY_ERR & TA_ERR, a = dc_ta_err | e;
-        if (e) { HOLLY_ERR = e; dc_holly_err |= e; }
+        if (e) { HOLLY_ERR = e; if (e & ~dc_holly_err) dc_holly_new(e & ~dc_holly_err); dc_holly_err |= e; }
         dc_ta_err = 0;                      /* (the TA gets the next scene after this) */
         if (__builtin_expect(scene_over(a) != 0, 0)) { ta_strm_vram = 0; pvr_state.curr_to_texture = 1; dc_holly_end = held_end; return; }
     }
     const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
     if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
-    rnd.n++; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
+    rnd.n++; rnd.scn = scn_ta.n; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
     { const uint32_t v0 = PVR_GET(PVR_TA_VERTBUF_START); rnd.v = PVR_GET(PVR_TA_VERTBUF_POS) - v0; rnd.vm = PVR_GET(PVR_TA_VERTBUF_END) - v0; }
     rnd.o = PVR_GET(PVR_TA_OPB_POS); rnd.o0 = PVR_GET(PVR_TA_OPB_START); rnd.o1 = PVR_GET(PVR_TA_OPB_END);
     __real_pvr_begin_queued_render();
@@ -945,6 +957,7 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, int small)
     ta_pass = 0;
     if (!pvr_state.ta_target) pvr_state.ta_buffers[0].tile_matrix = ta_single;   /* (its last render has read the register) */
     opb_unit();
+    scn_ta.stage = dc_game_stage ? dc_game_stage() : 0; scn_ta.section = dc_game_section ? dc_game_section() : 0; scn_ta.tgt = rtt ? (uint32_t)(uintptr_t)rtt & 0x7FFFFFu : 0; scn_ta.n++;
     last_rtt = rtt != 0; lw = rw; lh = rh; ls = stride; last_n = open_n; open_n = 0;
     chk_open((uint32_t)(uintptr_t)rtt & 0x7FFFFFu, rtt ? stride * rh * 2u : 0, stride);
     open_t1 = DC_STAT_NS();

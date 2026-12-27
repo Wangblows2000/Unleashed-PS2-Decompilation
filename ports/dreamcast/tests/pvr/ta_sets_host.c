@@ -250,6 +250,17 @@ static void split(const char *n, int busy, int was_rtt, int completed, int rtt, 
     kos_wait(0); hook = NULL; pvr_state.render_busy = 0;
     if (pw[DCW_TA] != ta * 1000 || pw[DCW_REND] != rend * 1000 || pw[DCW_FLIP] != flip * 1000) BAD("wait split, %s: TA %u render %u flip %u us", n, pw[DCW_TA], pw[DCW_REND], pw[DCW_FLIP]);
 }
+static void record(void) {                                  /* dc_holly_new: the scene in the TA, its positions, nothing after DC_HOLLY_RECS entries */
+    static dc_holly_rec_t r; const uint32_t init = rg[PVR_TA_OPB_INIT], v0 = rg[PVR_TA_VERTBUF_START]; const int sh = opb_sh, busy = pvr_state.render_busy;
+    scn_ta.n = 77; scn_ta.stage = 0x18; scn_ta.section = 2; scn_ta.tgt = 0x5000; rnd.scn = 76; pvr_state.render_busy = 1; dc_holly_recs = 0;
+    opb_sh = 2; rg[PVR_TA_OPB_POS] = (init >> 2) + 5; rg[PVR_TA_VERTBUF_POS] = v0 + 0x123;
+    dc_holly_new(8); r = dc_holly_rec[0];
+    if (dc_holly_recs != 1 || r.bits != 8 || r.stage != 0x18 || r.section != 2 || r.scene != 77 || r.draws != 76 || r.tgt != 0x5000 || r.o != 5 || r.v != 0x123 || r.set != (v0 >= 0x400000u)) BAD("error record");
+    opb_sh = -1; pvr_state.render_busy = 0;
+    for (int i = 0; i < 9; i++) dc_holly_new(1u << i);
+    if (dc_holly_recs != DC_HOLLY_RECS || dc_holly_rec[1].bits != 1 || dc_holly_rec[1].o != ~0u || dc_holly_rec[1].draws || memcmp(&r, dc_holly_rec, sizeof r)) BAD("error records past the first");
+    opb_sh = sh; pvr_state.render_busy = busy;
+}
 int main(void) {
     split("render", 1, 1, 0, 1, 20, 0, 0, 0, 20, 0);
     split("render, then the flip", 1, 0, 0, 0, 20, 7, 0, 0, 20, 7);
@@ -270,7 +281,7 @@ int main(void) {
     scenes("L.SLL", 30, 1, 2, 4, 0);          /* a large scene waits in set 0 while set 1 is rendered: not to be written over */
     scenes("LL", 2500, 1, 24, 24, 1);
     reg(0, 2, 0, 0); reg(0, 2, 1600, 1600); reg(0, 2, TA_OPB_CAP, TA_OPB_CAP); reg(0, 2, TA_OPB_CAP + 16, 2 * TA_OPB_CAP);
-    over();
+    over(); record();
     reg(1, 0, 0, 0); reg(1, 0, 1600, 1600); reg(2, -1, 1600, 0); reg(3, -1, 0, 0);
     pos_mode = 0;
     for (uint32_t k = 0; k < 9; k++) passes(k % 5 % TA_PASS_MAX + 1);
