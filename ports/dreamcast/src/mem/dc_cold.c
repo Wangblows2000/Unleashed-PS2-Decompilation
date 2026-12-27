@@ -761,6 +761,31 @@ void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
     if (l2_file(FK_BASE + k, src)) fk_puts++; else fk_ref++;
     old = irq_disable(); fk_busy[k]--; irq_restore(old);
 }
+/* In play (and until the next load) a clean file page that is dropped now comes back from the disc (0.2 s; as a compressed page 1 ms) unless a slot takes it.
+ * far: how late the page of the cheapest slot is due, ~0 = any page finds a slot, or not in play; keep: 1 = no slot holds this page and none is worth less.
+ * Not asked: l2_file's second choice, the slot of another file page nobody came back for: that only changes which of the two is read again */
+uint32_t dc_cold_file_far(void) {
+    uint8_t inf[sizeof l2_of / 8];
+    uint32_t far; int dup;
+    if (!l2s[0] || !(play_on || left)) return ~0u;
+    l2_held(inf);
+    const int old = irq_disable();
+    const uint32_t s = l2_cheapest(inf, NULL, &far, &dup);
+    if (s == ~0u) far = 0;
+    else if (l2_page[s] == 0xFFFF) far = ~0u;
+    irq_restore(old);
+    return far;
+}
+int dc_cold_file_keep(uint32_t sa, uint32_t eo, uint32_t far) {
+    if (far == ~0u || !sa) return 0;
+    const int old = irq_disable();
+    const uint32_t k = fk_find(sa, eo);
+    const int in = k < FK_N && l2_of[FK_BASE + k];
+    uint32_t d = k < FK_N && fk_gen[k] == fk_now ? l2_due(FK_BASE + k) : fo_find(sa, eo) >= 0 ? (play_on ? DUE_LIST : DUE_LIST_LOAD) : DUE_FILE_IDLE;   /* as l2_file will rank it */
+    if (d > DUE_FILE_IDLE) d = DUE_FILE_IDLE;
+    irq_restore(old);
+    return !in && d >= far;
+}
 /* a page nobody asked for yet (dc_vmem.c ra_pass). src NULL: is it worth a read, 1 = not held, and a slot that costs nothing (for a page of the stage's list: or little) is there. Else its bytes: 1 = filed */
 int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
     if (!l2s[0] || !sa || !l2_room(0, fo_find(sa, eo) >= 0 ? 3 : 2)) return 0;
@@ -812,6 +837,7 @@ static uint32_t l2_window(void) {                         /* once per flip: sets
     }
     return cap;
 }
+extern unsigned dc_zvram_trim(void) __attribute__((weak));   /* src/mem/dc_zvram.c */
 unsigned dc_cold_l2_grow(uint32_t vram_free) {
     unsigned n = 0;
     l2_flip++;                                            /* the idle clock of dc_cold_l2_release_idle */
@@ -833,6 +859,11 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
         l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)p; l2_nv++;
         irq_restore(old);
         vram_free -= L2_BLK; n++;
+    }
+    if (!n && l2_nv < cap && l2_nv < L2_MAX - L2_HEAD && vram_free >= l2_keep && vram_free < l2_keep + L2_BLK && dc_zvram_trim) {   /* one block short: an empty one of the store */
+        uint32_t e = L2_HEAD;
+        while (e < L2_MAX && !(l2s[e] && l2_page[e] == 0xFFFF)) e++;
+        if (e == L2_MAX && dc_zvram_trim()) return 1;     /* the next flip takes it */
     }
     l2_grown += n; l2_count();
     return n;
@@ -967,6 +998,21 @@ uint32_t dc_cold_l2_yield(void) {
     irq_restore(old);
     if (a && dc_pvrmem_not_code) dc_pvrmem_not_code((void *)(uintptr_t)a);
     return a;
+}
+/* Slots the play leaves over: the victim slots less one for every page past the head and every file page out of RAM that it has asked for, less
+ * L2_SPARE for pages it asks for next.  The raw tier lives on these alone and gives the others back (dc_vm_vraw_grow): a slot saves a refused page its
+ * frame, some 5 ms when another page has to go and come, a code page without one is a disc read of 200 ms.  0x07 day: 19 slots with 16 pages, 6 of
+ * them ever asked for again, beside 17 code slots for 30 pages: 11 updates over 200 ms instead of 3.  < 0: that many are to come back. */
+#define L2_SPARE 8
+int dc_cold_l2_spare(uint32_t vram_free) {
+    int n = (int)l2_nv - L2_SPARE;
+    if (!l2s[0]) return 0x7FFF;
+    for (uint32_t pg = l2_head; pg < FK_BASE; pg++) n -= play_pi[pg] != 0;
+    const int old = irq_disable();
+    for (uint32_t k = 0; k < FK_N; k++) n -= fk_pl[k] && !fk_in[k] && fk_gen[k] == fk_now;
+    irq_restore(old);
+    if (n < 0 && (vram_free < l2_keep || l2_nv >= l2_cap[0] || l2_nv >= l2_cap[1])) n = 0;   /* dc_cold_l2_grow could not take a slot given back */
+    return n;
 }
 /* The compressed ANON store wants a VRAM zframe back and code slots stand where it was (dc_zvram_grow: they grow into it as soon as a
  * texture pressure is over, the store waits 2 s): one victim slot with its block in [lo, hi) leaves L2, the block goes to the caller.
