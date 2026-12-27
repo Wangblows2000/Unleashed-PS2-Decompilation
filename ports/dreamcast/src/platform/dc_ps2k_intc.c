@@ -36,7 +36,7 @@ void (*dc_ps2k_interrupt2iop_hook)(int cause);
 struct hnd { int used, cause, enabled, next; uint32_t addr, arg; void *fn; };   /* next: pool index+1, 0 = end */
 static struct hnd intc_h[MAX_HND], dmac_h[MAX_HND];
 static int intc_head[16], dmac_head[16];       /* first handler (index+1) per cause/channel */
-static int intc_enabled[16];                   /* INTC_MASK */
+static volatile uint32_t intc_on;              /* INTC_MASK: bit = cause enabled */
 static volatile uint32_t intc_stat;            /* pending INTC causes (I_STAT) */
 static volatile uint32_t dmac_pend;            /* pending DMAC channels */
 static volatile uint32_t sbus_pend;            /* pending SBUS causes */
@@ -161,10 +161,9 @@ static void process(void) {
     for (;;) {
         int did = 0;
         irq_mask_t m = irq_disable();
-        uint32_t ready = intc_stat;
+        const uint32_t ready = intc_stat & intc_on;   /* lowest cause first; causes and enables are 0-14 only */
         int cause = -1;
-        for (int c = 0; c < 15; c++) if (((ready >> c) & 1) && intc_enabled[c]) { cause = c; break; }
-        if (cause >= 0) intc_stat &= ~(1u << cause);
+        if (ready) { cause = 0; while (!((ready >> cause) & 1)) cause++; intc_stat &= ~(1u << cause); }
         irq_restore(m);
         if (cause >= 0) {
             did = 1;
@@ -177,8 +176,9 @@ static void process(void) {
         }
         m = irq_disable();
         int ch = -1;
-        for (int c = 0; c < 16; c++) if (((dmac_pend >> c) & 1) && dmac_en(c)) { ch = c; break; }
-        if (ch >= 0) dmac_pend &= ~(1u << ch);
+        uint32_t dp = dmac_pend;
+        if (dp) dp &= dc_hw_r32(D_STAT) >> 16;        /* one look for all channels: VIF1 and GIF stay pending, masked, all through play */
+        if (dp) { ch = 0; while (!((dp >> ch) & 1)) ch++; dmac_pend &= ~(1u << ch); }
         irq_restore(m);
         if (ch >= 0) { did = 1; run_list(dmac_h, dmac_head, ch); }
         if (post_head != post_tail) {
@@ -415,13 +415,13 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
         return (uint32_t)hnd_remove(dmac_h, dmac_head, (int)a0, (int)a1);
     case 0x14: case 0x1A: {   /* EnableIntc(cause) -> 1 if it was disabled */
         if (a0 > 14) return 0;
-        irq_mask_t m = irq_disable(); int was = intc_enabled[a0]; intc_enabled[a0] = 1; int pend = (intc_stat >> a0) & 1; irq_restore(m);
+        irq_mask_t m = irq_disable(); int was = (intc_on >> a0) & 1; intc_on |= 1u << a0; int pend = (intc_stat >> a0) & 1; irq_restore(m);
         if (pend) intc_kick();
         return (uint32_t)!was;
     }
     case 0x15: case 0x1B: {   /* DisableIntc(cause) -> 1 if it was enabled */
         if (a0 > 14) return 0;
-        int was = intc_enabled[a0]; intc_enabled[a0] = 0; return (uint32_t)was;
+        irq_mask_t m = irq_disable(); int was = (intc_on >> a0) & 1; intc_on &= ~(1u << a0); irq_restore(m); return (uint32_t)was;
     }
     case 0x16: case 0x1C: {   /* EnableDmac(cause): D_STAT mask bit 16+cause (written as a reverse-bit toggle) */
         if (a0 > 15) return 0;

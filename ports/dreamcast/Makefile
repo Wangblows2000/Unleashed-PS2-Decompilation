@@ -243,6 +243,8 @@ GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8
 # CRI server ticks only when they have work (src/platform/dc_critick.c, host test th-critick): vblank waker 0x6A61B8,
 # main-side server wake 0x6A6310
 GAME_WRAPS += func_006A61B8 func_006A6310
+# the create functions of its handle tables (a slot was taken): ADXT, SJD, PS2RNA, DTR, DTX, SJX, AIXP, AIXT, CVFS device, disc file, ADXSTM
+GAME_WRAPS += func_006AAE38 func_006A7298 func_006C0430 func_006B88E0 func_006B8D78 func_006C46B8 func_006B0C70 func_006B3738 func_006B4F18 func_006B9850 func_006A8E60
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30 func_005246B0
