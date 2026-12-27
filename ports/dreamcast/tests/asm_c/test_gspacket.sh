@@ -46,7 +46,7 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
 [ "$NEG" = 0 ] && exit 0
 neg "constants: another cut of the addresses" 's/<= 0x3F8))) gp_vu.ok = 0;/<= 0x3F8))) ;/'
 neg "constants: skin matrices over them" 's/if (n > 28) gp_vu.ok = 0;//'
-neg "constants: tags of others" 's/if (dc_gp_at != t) { dc_gp_at = t; gp_vu.ok = 0; }/dc_gp_at = t;/'
+neg "constants: tags of others" 's/if (dc_gp_at != t) { dc_gp_at = t; gp_vu.ok = 0; gp_gs_off(); }/dc_gp_at = t;/'
 neg "constants: a mesh in VIF codes" 's/(!(fl \& 1) || dc_nnmesh_is([^;]*)) dc_gp_at/1) dc_gp_at/'
 neg "constants: a material by reference" 's/if (k < 0) gp_other(adr, qwc); else gp_vu.ok \&= [^;]*;//'
 neg "constants: a product over a matrix" 's/if (k == GP_MTX) gp_vu.ok \&= ~(uint32_t)GP_IN;//'

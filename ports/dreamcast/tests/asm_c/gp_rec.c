@@ -21,6 +21,7 @@ static const uint8_t at[0x50] = GP_REG_AT; static uint64_t gs[0x50]; static uint
 static void ad(uint32_t r, uint64_t v) {
     if (r == 0x3F) return;
     if (r < 0x50 && (at[r] || r == 0x1B)) { if (gk[r] && gs[r] == v) return; gk[r] = 1; gs[r] = v; }
+    if (r - 0x16 < 2) { const uint64_t m = 0x3Full << 20 | ~0ull << 37; gs[r - 0x10] = (gs[r - 0x10] & ~m) | (v & m); }   /* TEX2: a part of TEX0 */
     printf("reg %02x %016llx\n", r, (unsigned long long)v);
 }
 static int kept(uint32_t sum, uint32_t which) {

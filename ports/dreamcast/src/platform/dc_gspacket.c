@@ -163,10 +163,11 @@ static __attribute__((noinline)) uint32_t gp_regs(uint32_t g, uint32_t p, uint32
             const uint32_t b = 1u << (a - 1);
             if ((gp_gs.ok & b) && w[0] == lo && w[1] == hi) { out = 1; continue; }
             w[0] = lo; w[1] = hi; gp_gs.ok |= b;
-        } else if (r != 0x1B) { if (r != 0x3F) all = 1; continue; }                    /* TEXFLUSH: nothing here waits for it */
+        } else if (r != 0x1B) { if (r != 0x3F) all |= r - 0x16 < 2 ? 3 : 1; continue; }   /* TEXFLUSH: nothing here waits for it */
         if (k < GP_RECS) e[k] = p;
         k++;
     }
+    if (all & 2) gp_gs_off();                                                               /* TEX2 writes a part of TEX0 */
     if (all | (k > GP_RECS)) return 0;                                                      /* (the packet sends every value: kept is right) */
     const uint32_t t0 = t;
     uint32_t v = GP_W(c + 0x48);
