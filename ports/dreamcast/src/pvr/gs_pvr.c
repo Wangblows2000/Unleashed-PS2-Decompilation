@@ -110,7 +110,6 @@ __attribute__((weak)) void dc_vu1_ta_close(void) { }
  * the value 0, and no nonzero value comes twice. */
 uint32_t gs_pvr_vu_fgen;
 uint32_t gs_pvr_vu_froom;   /* dc_vu1_ta.h: ta_free_chunks() * TA_CHUNK as fuse / fuse2 saw it */
-static uint32_t vu_fser;
 #define vb_gate (gs_pvr_vu_fgen & 7u)
 #define VU_FGEN(g) (gs_pvr_vu_fgen = (++vu_fser << 3) | (g))
 static void vu_close(void);
@@ -225,7 +224,10 @@ static struct {
     union { struct { uint8_t tgr_chg_, dtm_any_, dtm_chg_; }; uint32_t odd; };   /* odd 0: no DT binding, the targets' span is right */
     uint32_t dirty_, tgr_lo_, tgr_hi_, serial_ctr_, pd_n_, frame_no_; const struct kst *kl;
     int tv_ci_, nus_, view_t4baked_; uint32_t us_gen_, park_tick_;
-} gs_pvr_hot __attribute__((aligned(32))) = { .tgr_chg_ = 1, .dtm_chg_ = 1, .dirty_ = 1u /* D_ALL */, .tgr_lo_ = 0xFFFFFFFFu, .serial_ctr_ = 1, .frame_no_ = 1, .tv_ci_ = -1 };
+    /* a strip run's begin and end (gs_pvr_vu_run .. gs_pvr_tp_flush), two lines */
+    int cur_seg_ __attribute__((aligned(32))); float rs_z_; uint32_t strm_done_, rs_n_, vu_fser_, lserial_[TA_NLISTS];
+    uint32_t *strip_last_; int strip_open_, vn_, vq_list_; uint32_t vq_end_, frame_prims_;
+} gs_pvr_hot __attribute__((aligned(32))) = { .tgr_chg_ = 1, .dtm_chg_ = 1, .dirty_ = 1u /* D_ALL */, .tgr_lo_ = 0xFFFFFFFFu, .serial_ctr_ = 1, .frame_no_ = 1, .tv_ci_ = -1, .cur_seg_ = -1, .rs_z_ = 1.0f };
 #define tgr_chg gs_pvr_hot.tgr_chg_
 #define dtm_any gs_pvr_hot.dtm_any_
 #define dtm_chg gs_pvr_hot.dtm_chg_
@@ -240,6 +242,18 @@ static struct {
 #define view_t4baked gs_pvr_hot.view_t4baked_
 #define us_gen gs_pvr_hot.us_gen_
 #define park_tick gs_pvr_hot.park_tick_
+#define cur_seg gs_pvr_hot.cur_seg_
+#define rs_z gs_pvr_hot.rs_z_
+#define strm_done gs_pvr_hot.strm_done_
+#define rs_n gs_pvr_hot.rs_n_
+#define vu_fser gs_pvr_hot.vu_fser_
+#define lserial gs_pvr_hot.lserial_
+#define strip_last gs_pvr_hot.strip_last_
+#define strip_open gs_pvr_hot.strip_open_
+#define vn gs_pvr_hot.vn_
+#define vq_list gs_pvr_hot.vq_list_
+#define vq_end gs_pvr_hot.vq_end_
+#define frame_prims gs_pvr_hot.frame_prims_
 static uint32_t ret_frames, fc_snap[8];
 static uint32_t pvr_flips(void) { pvr_stats_t st; pvr_get_stats(&st); return (uint32_t)st.frame_count; }
 static uint32_t retired(void) {
@@ -318,7 +332,6 @@ static fk_t fk;
 #define D_LOOK (D_BIT(prim) | D_BIT(prmode) | D_BIT(prmodecont) | D_BIT(c[0].tex1) | D_BIT(c[1].tex1) | D_BIT(c[0].clamp) | D_BIT(c[1].clamp) | D_BIT(c[0].alpha) | D_BIT(c[1].alpha) | D_BIT(c[0].test) | D_BIT(c[1].test))   /* what state_key compares, besides the texture */
 #define D_GEO (D_ALL | D_BIT(c[0].frame) | D_BIT(c[1].frame) | D_BIT(c[0].zbuf) | D_BIT(c[1].zbuf) | D_BIT(c[0].scissor) | D_BIT(c[1].scissor) | D_BIT(c[0].xyoff) | D_BIT(c[1].xyoff))
 static int pt_lock;                 /* a vertex below cur.avmin: the state stays PT until a draw register changes */
-static uint32_t frame_prims;
 
 /* ---------------- textures ---------------- */
 /* id: pvr_hash of the completed transfer (native
@@ -1839,8 +1852,7 @@ static scn_t scn[SCN_MAX];
 static int nscn, seal_ctr, draw_ctr;
 static ta_seg_t segs[SEG_MAX];
 static uint8_t seg_scn[SEG_MAX];
-static int nseg, cur_seg = -1;
-static uint32_t lserial[TA_NLISTS];
+static int nseg;
 
 static uint32_t pow2_at_least(uint32_t v) { uint32_t p = 8; while (p < v) p <<= 1; return p; }
 /* Screen-class targets share the capture buffers scr_buf: a capture is rarely needed past the frame that made it (the
@@ -2086,7 +2098,7 @@ static uint32_t scn_entries(int si) {
 }
 static uint32_t strm_draw;               /* its entries sent that draw something: counted by ta_pack, of unread ones the sample's (ta_opb_draw) */
 static uint32_t strm_bytes, strm_vram;   /* streamed scene: TA input bytes sent, parameter bytes the TA stored for them */
-static uint32_t strm_done, strm_ended;   /* its lists that take no more entries (bit = list); those of them that have ended at the TA (the others wait in the pool: strm_shut) */
+static uint32_t strm_ended;       /* strm_done: its lists that take no more entries (bit = list); strm_ended: those of them that have ended at the TA (the others wait in the pool: strm_shut) */
 #ifndef DC_NOSTATS
 static uint32_t strm_less;               /* this frame: input less stored bytes of its streamed scenes */
 static void cut_stat(void) {             /* end of a frame, before ta_frame_end */
@@ -2153,8 +2165,7 @@ static void masks_put(scn_t *s, const uint32_t *e, uint32_t n) {
 static void batch_flush(int pool);
 static void pool_short(uint32_t need, int all);
 static void late_tr(void), late_end(void), strm_order(void), strm_flush(void);
-static uint32_t rs_n;                    /* depth steps in the streamed scene (strm_order) */
-static float rs_z = 1.0f;                /* what they make of the current state's depths: every writer of vertices multiplies by it */
+/* rs_n: depth steps in the streamed scene (strm_order); rs_z: what they make of the current state's depths: every writer of vertices multiplies by it */
 static int pass_next(void);
 /* The picture is rendered while the game computes the next one (dc_gs_pvr_chain_end, below strm_close) */
 #define CE_WARY 600
@@ -2849,7 +2860,7 @@ static void conv_vertex(pv_t *o, uint32_t X, uint32_t Y, uint32_t Z, uint32_t F)
 /* Vertices go straight into the arena; the last vertex of a strip gets its end-of-strip flag patched in strip_end()
  * (the line is still in the operand cache). strip_begin() reserves room for a complete small primitive so an arena
  * overflow can never leave a strip with fewer than 3 vertices. */
-static uint32_t *strip_last; static int strip_open;
+/* strip_last, strip_open: gs_pvr_hot */
 static inline uint32_t *put_vertex(int l, const pv_t *v) {
     uint32_t *d = ta_alloc(l);
     if (!d) return NULL;
@@ -2965,11 +2976,11 @@ static void emit_point(const pv_t *a) {
     strip_push(&p0); strip_push(&p1); strip_push(&p2); strip_push(&p3); strip_end(); S.prims++; frame_prims++;
 }
 
-static pv_t vq[3]; static int vn;
+static pv_t vq[3];
 /* After the fast path the GS strip history is the last three vertices of the open strip in its list (entries
  * vq_end-3 .. vq_end-1 of list vq_list, possibly in two pool chunks): copied into vq only when the generic path needs
  * it, without the depth steps. 0 = none. */
-static uint32_t vq_end; static int vq_list;
+/* vq_end, vq_list: gs_pvr_hot */
 static inline void vq_sync(void) {
     if (!vq_end) return;
     for (int k = 0; k < 3; k++) memcpy(&vq[k], ta_entry(vq_list, vq_end - 3 + k) + 1, sizeof(pv_t));
@@ -3763,7 +3774,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     dc_vu1_ta_sopen = 1;
 }
 /* the kept meshes: dc_strip_s.h */
-static dc_tp_t tpq[DC_TP_MAX] __attribute__((aligned(32)));
+static dc_tp_t tpq[DC_TP_MAX + 1];                   /* the last: gs_pvr_tp_flush */
 uint32_t dc_tp_n PVR_HOT = 0;
 static uint32_t tp_need;                             /* entries they may take */
 extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
@@ -3802,9 +3813,23 @@ __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint
     tp_get(q);
     return q;
 }
+/* an open batch's end in parts: may it end here; its entries are the list's; the GS vertex registers behind its last vertex */
+static inline uint32_t vu_plain(const dc_vu1_ta_t *const k) { return !((dc_vu1n_fb_g != dc_vu1n_fb_last) | (k->pre != 3) | (vb.npos != 0) | (rs_n != 0) | (dc_vu1n_fb_pfx != 0)); }
+static inline void vu_take(const dc_vu1_ta_t *const k, const uint32_t l) {
+    uint32_t *const d = k->d;
+    ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5; ta_wp[l] = d;
+    dc_vu1_ta_sopen = 0; vb.on = 0; gs_pvr_vu_fgen = 0;
+    const uint32_t nt = k->ntri;
+    DC_STAT(S.verts += k->nput; S.fastv += vb.nv; S.prims += nt); frame_prims += nt;
+}
+static __attribute__((noinline)) void vu_regs(void) {
+    const uint32_t *const f = dc_vu1n_fb_last;
+    gs.s = u2f(f[0]); gs.t = u2f(f[1]); gs.q = u2f(f[2]);
+    gs.r = f[4] & 255; gs.g = f[5] & 255; gs.b = f[6] & 255; gs.a = f[7] & 255; gs.fog = f[11] >> 4 & 255;
+}
 __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     const dc_tp_t *q = tpq, *const e = q + dc_tp_n;
-    dc_tp_t live;
+    dc_tp_t *const live = &tpq[DC_TP_MAX];
     const uint32_t reads = cur.reads;                /* (a build under way may have set it: the kept ones read nothing) */
 #ifndef DC_NOSTATS
     {
@@ -3816,29 +3841,35 @@ __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     }
 #endif
     dc_tp_n = 0; gs_pvr_vu_fgen = 0;
-    tp_get(&live); cur.reads = 0;
+    tp_get(live); cur.reads = 0;
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    uint32_t *lp = NULL, regs = 0, l = 0;            /* lp: the last mesh's open strip; regs: the vertex registers are still to be written.  Nothing reads either between two meshes */
+    prim_reset();                                    /* the first one's tag's PRIM */
     do {
+        if (lp) { lp[0] = PVR_CMD_VERTEX_EOL; lp = NULL; }       /* the next one's */
         tp_set(q);
-        prim_reset();                                /* its tag's PRIM */
         dc_strip_go(q);
-        if (dc_vu1_ta_sopen) vu_close();
-    } while (++q != e);
-    tp_set(&live); cur.reads = reads;
+        if (++q != e) { __builtin_prefetch(q->h); __builtin_prefetch(q->K); __builtin_prefetch((const char *)q->K + 32); }     /* (while this one's end is written) */
+        if (!dc_vu1_ta_sopen) continue;
+        if (vu_plain(k)) { l = (uint32_t)cur.list; vu_take(k, l); lp = k->last; regs = 1; }
+        else {
+            if (regs) { vu_regs(); regs = 0; }
+            dc_vu1_ta_close();
+            if (q != e) prim_reset();
+        }
+    } while (q != e);
+    if (regs) vu_regs();
+    if (lp) { vn = 3; vq_list = (int)l; strip_open = 1; strip_last = lp; vq_end = ta_cnt[l]; }
+    tp_set(live); cur.reads = reads;
 }
 /* The batch such a run left open ends (dc_vu1_ta.h gs_pvr_vu_end), no new depth sample in it; else dc_vu1_ta_close */
 __attribute__((noinline)) static void vu_close(void) {
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
-    const uint32_t *const f = dc_vu1n_fb_last;
-    if ((dc_vu1n_fb_g != f) | (k->pre != 3) | (vb.npos != 0) | (rs_n != 0) | (dc_vu1n_fb_pfx != 0)) { dc_vu1_ta_close(); return; }
-    const int l = cur.list;
-    uint32_t *const d = k->d;
-    ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5; ta_wp[l] = d;
-    dc_vu1_ta_sopen = 0; vb.on = 0; gs_pvr_vu_fgen = 0;
-    gs.s = u2f(f[0]); gs.t = u2f(f[1]); gs.q = u2f(f[2]);
-    gs.r = f[4] & 255; gs.g = f[5] & 255; gs.b = f[6] & 255; gs.a = f[7] & 255; gs.fog = f[11] >> 4 & 255;
-    const uint32_t nt = k->ntri;
-    S.verts += k->nput; S.fastv += vb.nv; S.prims += nt; frame_prims += nt;
-    vn = 3; vq_list = l; strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l];
+    if (!vu_plain(k)) { dc_vu1_ta_close(); return; }
+    const uint32_t l = (uint32_t)cur.list;
+    vu_take(k, l);
+    vu_regs();
+    vn = 3; vq_list = (int)l; strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l];
 }
 #pragma GCC pop_options
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen = 0; vb.on = 0; }

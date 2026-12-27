@@ -685,7 +685,8 @@ AI void ran(dc_vu1_t *const v, const uint32_t fam, const uint32_t nc, const uint
 }
 /* the entries from S.nfe to ne of a run whose next one goes to d: far ones (pvr_ta.h); a: no vertex of them has the GS alpha 0; S.nfe: entries of the run up to the end of its last batch that may have a depth of 1 or nearer */
 static __attribute__((noinline, noclone)) uint32_t far_to(const uint32_t *const d, const uint32_t ne, const uint32_t a) {   /* (its name is in text_order.txt) */
-    if (ne != S.nfe) ta_far(dc_vu1n_fb_k.less, d, ne - S.nfe, a && dc_vu1n_fb_k.alut[1]);   /* (the table rises, or is one value) */
+    const dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    if (ne != S.nfe) ta_far(k->less, d, ne - S.nfe, k->less != &ta_less[TA_TR] || (a && k->alut[1]));   /* (asked for that list only: the table is a line of its own; it rises, or is one value) */
     S.nfe = 0;
     return 1;
 }
@@ -1014,12 +1015,11 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
     return 2 - near;
 }
 enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };                       /* strip_run's */
-/* h's batches on the rows in S, fr entries in unused chunks at least; *pp: its first record, then that of the first batch not done.  Returns the batches done */
-NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t **const pp) {
+/* h's batches on the rows in S, fr entries in unused chunks at least; in: whole(h); *pp: its first record, then that of the first batch not done.  Returns the batches done */
+NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t **const pp, const uint32_t in) {
     plain_t L = { .fr = fr };
     const float *const grid = h->grid;
     const u32a *const R = (const u32a *)S.nw, *const Q = (const u32a *)S.win;
-    const uint32_t in = whole(h);
     if (!in) {
         if ((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != 1) | (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3])) planes(grid, S.nw);
         range();
@@ -1127,6 +1127,7 @@ kept:;
     dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
     if (!q) return 0;
     q->h = h; q->K = rkept = K;
+    q->in = wide ? 0 : whole(h);                                  /* (the range known only grows until it is drawn) */
     __asm__("" : : : "memory");
     dc_tp_n++;                                                    /* (last: the record is whole) */
     return 1;
@@ -1147,7 +1148,7 @@ uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h
             fr = gs_pvr_vu_run(0x1C, &S, ROOM);
             if (!fr || (STALE(v, fam) && !rows(v, fam))) return 0;
         }
-        c = plain_go(h, fr, pp);
+        c = plain_go(h, fr, pp, whole(h));
     }
     if (c) { v->tops = top[(c - 1) & 1]; v->tpc = cont; }         /* ran */
     return c;
@@ -1156,7 +1157,7 @@ void dc_strip_go(const dc_tp_t *const q) {
     const dc_nm1_t *const h = q->h;
     if (S.r != q->K) { S.r = (dc_rows_t *)q->K; S.tgen = ~0u; S.grid = NULL; }
     const uint32_t *p = (const uint32_t *)(dc_nm1_batches(h) + h->nb);
-    const uint32_t c = plain_go(h, 1 << 28, &p);                  /* (its room is kept free: gs_pvr_tp_new) */
+    const uint32_t c = plain_go(h, 1 << 28, &p, S.r->wok == S.wgen ? q->in : whole(h));                  /* (its room is kept free: gs_pvr_tp_new) */
 #ifndef DC_NOSTATS
     static uint32_t bad;
     if (c != h->nb && ++bad <= 8) printf("VU1-GUARD kept mesh: %lu of %u batches drawn #%lu\n", (unsigned long)c, h->nb, (unsigned long)bad);
