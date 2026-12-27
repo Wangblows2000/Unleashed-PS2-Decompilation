@@ -761,6 +761,21 @@ void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
     if (l2_file(FK_BASE + k, src)) fk_puts++; else fk_ref++;
     old = irq_disable(); fk_busy[k]--; irq_restore(old);
 }
+/* In play: 1 = the page, dropped now, would come back from the disc (0.2 s; as a compressed page 1 ms): no slot holds it and none is worth less */
+int dc_cold_file_keep(uint32_t sa, uint32_t eo) {
+    uint8_t inf[sizeof l2_of / 8];
+    uint32_t far, d = DUE_FILE_IDLE; int dup;
+    if (!l2s[0] || !sa || !(play_on || left)) return 0;
+    l2_held(inf);
+    const int old = irq_disable();
+    const uint32_t k = fk_find(sa, eo);
+    const int in = k < FK_N && l2_of[FK_BASE + k];
+    if (k < FK_N && fk_gen[k] == fk_now && l2_due(FK_BASE + k) < d) d = l2_due(FK_BASE + k);   /* the rank l2_file will give it */
+    const uint32_t s = in ? 0 : l2_cheapest(inf, NULL, &far, &dup);
+    const int keep = !in && (s == ~0u || d >= far);
+    irq_restore(old);
+    return keep;
+}
 /* a page nobody asked for yet (dc_vmem.c ra_pass). src NULL: is it worth a read, 1 = not held, and a slot that costs nothing (for a page of the stage's list: or little) is there. Else its bytes: 1 = filed */
 int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
     if (!l2s[0] || !sa || !l2_room(0, fo_find(sa, eo) >= 0 ? 3 : 2)) return 0;
