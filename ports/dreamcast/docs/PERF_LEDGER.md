@@ -1373,3 +1373,10 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Counts, c21b statistics build, stage 0x06, cache model: 0xF60E0 3 times an update standing, 11-12 moving (0x4D59D0 / 0x4D5DC0: an object with its own camera, three passes). Camera set-up in all 0.25 ms standing, about 0.8 moving, with 0x29DA80 (0.05 / 0.17).
 - Estimate: half of 0x521160, 0x521B10, 0x528C40 and 0x29DA80 of these calls goes, and most of the view and planes by the kept ones: -0.3 ms moving, -0.07 standing.
 - Model draw preparation otherwise: about 45 functions, none above 0.5 ms. Families (start / standing / highest): mesh set loops .66 / .96 / 1.07, materials .56 / .94 / .99, object tests .47 / .78 / .94, posed trees .48 / .58 / .90.
+
+## hw-ringlit (2026-12-27): rings share their light. ms NOT measured, not run in the game yet
+- Every ring has the same rotation in an update, only the position differs, but each drawn ring had its colours and its environment map's u v worked out anew. Now dc_strip.c light() keeps them (LK, 128 vertices) when a lit,
+  environment-mapped mesh comes with the constants of the one before it in the same picture, and copies them for the next. Positions, depth and fog are still worked out for each ring: sharing them saves nothing (one transform a vertex either way).
+- The kept values are bit for bit those worked out anew. Key: normal, uv and colour matrices, alpha word, picture number; per vertex by the record's address. A mesh with a second uv matrix is left out.
+- Estimate from the cache model of 0x06's start (about 20 rings drawn, 2,203 vertices): dc_lit_e 0.34 + dc_skin_c 0.21 + light 0.04 ms, copying about 0.13: -0.45 ms an update, 0.024 a ring. Nothing where no ring is in view.
+- Test: tests/vu1/light_memo.sh (host): 519,838 batches, 91,470 from the kept colours, 0 differ; 9 negative controls fail. The assembly loops are stand-ins there; real rings not compared.
