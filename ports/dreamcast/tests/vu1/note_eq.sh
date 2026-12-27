@@ -6,7 +6,7 @@ E=$1; O=${2:-build-vu1/obj}; mkdir -p build; T=$(mktemp -d build/note_eq.XXXXXX)
 F="gcc -O1 -ffp-contract=off -frounding-math -w -DDC_VU1_NO_TRACE -Isrc/platform"
 for f in dc_vu1_native dc_vu1_native2 dc_sd; do $F -c src/platform/$f.c -o $T/$f.o; done
 part() {   # part DC_STRIP_C: its state, lights(), rows()
-  { echo '#include "dc_strip.h"'; echo '#include "dc_nnmesh.h"'; echo '#include "dc_strip_s.h"'; echo 'enum { PVR_CULLING_NONE, PVR_CULLING_SMALL, PVR_CULLING_CCW, PVR_CULLING_CW };'; echo '#define ST(x) ((void)0)'; echo 'void dc_strip_f(const dc_strip_k_t *k, const uint32_t *r, uint32_t *d, uint32_t e) { } void dc_strip_n(const dc_strip_k_t *k, const uint32_t *r, uint32_t *d, uint32_t e) { }'
+  { echo '#include "dc_strip.h"'; echo '#include "dc_nnmesh.h"'; echo '#include "dc_strip_s.h"'; echo 'enum { PVR_CULLING_NONE, PVR_CULLING_SMALL, PVR_CULLING_CCW, PVR_CULLING_CW };'; echo '#define ST(x) ((void)0)'; echo 'void dc_strip_f(const dc_strip_k_t *k, const uint32_t *r, uint32_t *d, const uint32_t *e) { } void dc_strip_n(const dc_strip_k_t *k, const uint32_t *r, uint32_t *d, const uint32_t *e) { }'
     sed -n '/^#define AI /,/^NI void range/p' "$1" | sed '$d;s/"+f"/"+x"/g'; cat tests/vu1/note_ref.h; } > $T/strip_part.h; }
 run() { $F "-DVU1_C=\"$1\"" -I$T tests/vu1/note_eq.c $T/dc_*.o $O/vu1_gen_*.o -lm -o $T/t && timeout 1800 $T/t $E $2; }
 part src/platform/dc_strip.c
