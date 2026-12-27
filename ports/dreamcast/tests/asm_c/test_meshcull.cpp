@@ -291,11 +291,11 @@ u32 func_005184C0(u32 d, u32 a, u32 b) {   /* Matrix4_Multiply: d = a x b */
 }
 /* F: the material-setup calls of a skinned loop, numbered; hide[] = the calls whose mesh set the cull must take */
 #define MPL (HEAP + 0x0C00u)   /* 16 x 8 palette indices */
-static u32 skin_mode, mseq, hide[256], nhide, f_elig;
+static u32 skin_mode, mseq, hide[256], nhide, f_elig, f_state[32];   /* f_state: sets culled, by render state */
 static u32 vu_mvp, vu_light;   /* what the matrices in VU memory were made from: compared at every draw, not at the uploads */
 static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks the environment branch */
     const u32 h = hsh(id);
-    static const u32 env[8] = { 0, 2, 8, 0, 3, 0x10, 0, 0x12 };
+    static const u32 env[8] = { 0, 2, 8, 0, 3, 0x10, 1, 0x12 };
     M32(0x0089C938u) = (M32(0x0089C938u) & ~0x1Fu) | env[h & 3 ? h & 3 : (h >> 16) & 7];
     if (h >> 4 & 1) { M32(0x0089C698u) = 1; vu_light = h; }   /* -0x3968: light matrix reload: its place holds something else now */
     logc(id, M32(0x0089C870u), M32(0x0089C878u), M32(0x0089C88Cu), M32(0x0089C890u));
@@ -307,12 +307,13 @@ static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks th
         if (pass_ == 0) {
             u32 e = v && !M32(D_REPEAT) && M32(D_OBJ) == OBJ && i < 16;
             const u32 ms = MSETS + 0x24 * i, ve = VTXL + 8 * i, vd = VTXD + 0x20 * i;
-            e = e && !(M32(0x0089C934u) | M32(0x0089C938u)) && !(M32(0x0089C900u) && M32(0x0089C940u));
+            const u32 rs = M32(0x0089C934u) | M32(0x0089C938u);
+            e = e && (rs == 0 || rs == 1 || rs == 3 || (rs == 0x10 && M32(vd) == 0x31)) && !(M32(0x0089C900u) && M32(0x0089C940u));
             e = e && !(skin_mode == 5 && (M32(0x0089C924u) & 0xFEu));
             e = e && !(M32(ve) & 0x00FF0000u) && (M32(vd) == 0x11 || M32(vd) == 0x31);
             f_elig += e;
             hide[mseq] = e && dc_meshcull_skin_test(ms, PAL, MPL + 0x20 * i, M32(vd + 0xC), M32(OBJ + 0x34)) > 0;
-            nhide += hide[mseq];
+            nhide += hide[mseq]; f_state[rs & 31] += hide[mseq];
         }
     }
     return v;
@@ -941,6 +942,8 @@ static void skin_loop_tests(void) {
     printf("meshcull skinned loops: %ld cases, %ld mesh sets: %ld culled (leaf skipped), %ld primitive-list, %ld other formats, "
            "%ld repeat passes; not tested: %u render state, %u format, %u mismatch, %u repeat\n", f_cases, f_sets, f_culled, f_prim,
            f_fmt, f_rep, k->state, k->fmt, k->nomatch, k->repeat);
+    printf("meshcull skinned loops: culled by render state: 0: %u, 1: %u, 3: %u, 0x10: %u\n", f_state[0], f_state[1], f_state[3], f_state[16]);
+    if (f_state[1] < 500 || f_state[3] < 500 || f_state[16] < 500) FAIL("skinned loop coverage of the render states too thin");
     if (f_culled < 5000 || f_prim < 5000 || f_fmt < 5000 || f_rep < 1000 || k->state < 5000 || k->fmt < 5000 || k->nomatch < 1000 ||
         k->repeat < 1000 || k->tested - f_culled < 5000) FAIL("skinned loop coverage too thin");
 }
