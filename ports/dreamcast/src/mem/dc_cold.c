@@ -580,13 +580,13 @@ volatile uint32_t dc_l2_poke;                 /* test pads: the next L2 hit find
 static int l2_part(uint32_t pg, uint32_t k, void *dst) {
     int old = irq_disable();
     const uint16_t *sums = part_sums(pg);
+    const uint32_t want = sums ? sums[k] : 0;             /* now: ov_note may give the row to another overlay's page */
     uint32_t s = sums ? l2_of[pg] : 0;
     if (s) l2_busy[s - 1]++;
     irq_restore(old);
     if (!s--) return -1;
     uint64_t t0 = DC_STAT_NS();
     const void *src = l2s[s] + k * DC_VM_PART;
-    const uint32_t want = sums[k];
     uint32_t got = l2_copy_part(dst, src);
 #ifndef DC_NOSTATS
     if (dc_l2_poke) { if (dc_l2_poke == 1) *(volatile uint32_t *)src ^= 0x100u; got ^= 1u; dc_l2_poke = 0; }
