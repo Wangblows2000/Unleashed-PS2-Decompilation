@@ -2861,11 +2861,11 @@ void dc_vm_anon_report(void) {
 
 /* ---- mixed frames (docs/MEMORY_FIT.md 20.12) ----
  * A code page that cycles runs 1.8 of its 16 parts per stay, so a frame given to one page is nearly empty. In stage play, once the stage list is
- * pinned, MX_N frames hold 4 KiB parts of any pages that L2 holds: 64 parts instead of 4 pages. A part keeps bits 12-13 of its address (cache
- * colour), so each frame has 4 places per colour. They are filled in turn; when the colour is full the frame filled longest ago gives up
+ * pinned, 4 frames hold 4 KiB parts of any pages that L2 holds: 64 parts instead of 4 pages; outside play up to MX_N (dc_vm_mix: a stage's
+ * restart, a load and a menu run 40 pages, a few parts of each). A part keeps bits 12-13 of its address (cache colour), so each frame has 4 places per colour. They are filled in turn; when the colour is full the frame filled longest ago gives up
  * all its parts: one UTLB flush and one CCR.ICI per 4-16 parts, not per page. What is dropped is still in L2, nothing is written. A page has
  * its parts here or a frame of its own (frame_map), never both: SH-4 stops on two UTLB entries for one address. */
-#define MX_N 4u
+#define MX_N 8u
 static uint8_t mx_f[MX_N], mx_cnt[4];                     /* their frames (busy 3); places taken per colour in the one being filled */
 static uint32_t mx_n, mx_cur, mx_ld[MX_N], mx_own[MX_N][16];   /* mx_own: address of the part, 0 = none; mx_ld as fr[].ld */
 static uint32_t mx_solid;                                 /* page that is to get a frame of its own (dc_vm_pin) */
@@ -2893,6 +2893,7 @@ static int mx_page(uint32_t va, int drop) {               /* has the page at va 
     if (fl) tlb_flush_dyn();
     return n;
 }
+static uint32_t mx_want;                                  /* how many there are to be (dc_vm_mix) */
 static uint8_t mx_lent;                                   /* frame + 1 that dc_vm_frame_take has out of them */
 static void mx_add(unsigned i) {                          /* IRQs masked; CCR.ICI comes before its first part (mx_miss) */
     if (!mx_n) { mx_cur = 0; memset(mx_cnt, 4, sizeof mx_cnt); }   /* the first miss begins a frame */
@@ -3157,7 +3158,7 @@ void *dc_vm_frame_take(void (*out)(void *frame)) {
     mutex_lock(&pager_mtx);
     int o = irq_disable();
     unsigned i;
-    if (mx_n == MX_N && !mx_lent) {                       /* one of the mixed frames: with 6 left over the pins, whole pages keep 2 during the read, not 1
+    if (mx_n && mx_n == mx_want && !mx_lent) {           /* one of the mixed frames: with 6 left over the pins, whole pages keep 2 during the read, not 1
                                                            * (code on one page that reads another: each fill would evict the other until the disc is done) */
         mx_empty(mx_n - 1);
         i = mx_f[--mx_n]; mx_lent = (uint8_t)(i + 1);
@@ -3177,22 +3178,28 @@ void dc_vm_frame_give(void *frame) {                      /* holds no page: back
     const unsigned i = ((uint8_t *)frame - (uint8_t *)pool) / DC_VM_FRAME;
     int o = irq_disable();
     fr[i].busy = 0;
-    if (mx_lent == i + 1) { mx_lent = 0; if (mx_n && mx_n < MX_N) mx_add(i); }
+    if (mx_lent == i + 1) { mx_lent = 0; if (mx_n && mx_n < mx_want) mx_add(i); }
     irq_restore(o);
 }
-void dc_vm_mix(void (*out)(void *frame)) {
+void dc_vm_mix(void (*out)(void *frame), uint32_t want) {
     int o;
-    for (uint32_t k = 0; out && k < MX_N && mx_n + (mx_lent != 0) < MX_N; k++) {
-        uint8_t *f = dc_vm_frame_take(out);              /* fewer than MX_N there: never one of them */
+    uint32_t pins = 0;
+    if (want > MX_N) want = MX_N;
+    for (unsigned i = 0; i < nfr; i++) pins += fr[i].busy == 2;
+    if (pins + 2 + want > nfr) want = nfr > pins + 2 ? nfr - pins - 2 : 0;   /* two at least for whole pages (from the disc) */
+    if (!out || mx_n > want) {
+        o = irq_disable();
+        if (mx_n) mx_off();
+        irq_restore(o);
+    }
+    mx_want = out ? want : 0;
+    for (uint32_t k = 0; k < mx_want && mx_n + (mx_lent != 0) < mx_want; k++) {
+        uint8_t *f = dc_vm_frame_take(out);              /* fewer than wanted there: never one of them */
         if (!f) return;
         o = irq_disable();
         mx_add((unsigned)(f - pool) / DC_VM_FRAME);
         irq_restore(o);
     }
-    if (out || !mx_n) return;
-    o = irq_disable();
-    mx_off();
-    irq_restore(o);
 }
 /* Use of the pinned code frames: a sample every 250 ms (dc_cold.c play_watch) counts the frames whose translation was
  * loaded after one of the last two flushes, i.e. code run in the last few frames (a flush empties the UTLB, every page of

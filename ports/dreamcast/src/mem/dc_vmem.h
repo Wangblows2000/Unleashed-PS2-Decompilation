@@ -141,7 +141,7 @@ int dc_vm_resident(uint32_t va);                       /* the 4 KiB at va of a P
 int dc_vm_pin(uint32_t va, uint32_t size, int on);
 void *dc_vm_frame_take(void (*out)(void *frame));      /* a frame of the pool for the caller's own work, its page shown to out() first; NULL: none */
 void dc_vm_frame_give(void *frame);
-void dc_vm_mix(void (*out)(void *frame));             /* out as above: 4 frames hold 4 KiB parts of many pages from now on; NULL: no longer */
+void dc_vm_mix(void (*out)(void *frame), uint32_t want);   /* out as above: up to want frames (8 at most, two stay beside the pins) hold 4 KiB parts of many pages from now on; NULL: no longer */
 /* Adaptive pins (src/mem/dc_cold.c play_hot, b190). dc_vm_pin_sample: counts, for every pinned PAGED page, the samples in
  * which its code ran in the last few frames (UTLB load since the last two flushes); dc_vm_pin_window: counts to 0.
  * dc_vm_pin_cool: VA of the pinned page with the fewest such samples, at most `max`, skipping the first `skip`; 0 = none. */
