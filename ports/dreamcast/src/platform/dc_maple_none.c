@@ -13,3 +13,13 @@ static maple_driver_t none_drv = {
 };
 void lightgun_init(void) { if (!none_drv.drv_list.le_prev) maple_driver_reg(&none_drv); }
 void lightgun_shutdown(void) { maple_driver_unreg(&none_drv); }
+
+/* KOS lists a driver's or device's functions by name, with sprintf into 64 bytes and no bound (maple_utils.c, maple_pcaps). The 26 bits
+ * above need ~500, which overwrote malloc's state at boot; a device that answers with many bits would do the same later. The bits in
+ * hex instead (linked with --wrap) */
+const char *__wrap_maple_pcaps(uint32_t functions);
+const char *__wrap_maple_pcaps(uint32_t functions) {
+    static char hex[9];
+    for (int i = 0; i < 8; i++) hex[i] = "0123456789abcdef"[functions >> (28 - 4 * i) & 15];
+    return hex;
+}

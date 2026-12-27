@@ -202,6 +202,8 @@ GAME_WRAPS += func_002173B0 func_00217440 func_002178B0 func_002191E0
 GAME_WRAPS += malloc free calloc realloc memalign
 # KOS mm_sbrk prints on every refused increment: the same refusal, silent and counted (i24, src/mem/dc_kosspill.c)
 GAME_WRAPS += mm_sbrk
+# KOS maple_pcaps writes its name list into 64 bytes without a bound: in hex instead (src/platform/dc_maple_none.c)
+GAME_WRAPS += maple_pcaps
 # CSD library blocks bound for TEMP -> a never-paged 576 KiB arena (DIRECT, carved from the ANON pool) on a 13th heap
 # descriptor with TEMP's lifetime: the HUD's per-frame project / scene / cast reads stop faulting (src/mem/dc_csdarena.c)
 GAME_WRAPS += func_00222D40
