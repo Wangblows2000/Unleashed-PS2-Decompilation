@@ -90,6 +90,7 @@ def main():
     path, prof, opt = sys.argv[1:4]; e = Elf(path); fs = []; skip = collections.Counter()
     for v, z in e.fn:
         f = parse(e, v, z)
+        if e.at[v] == '__vfprintf_r': f = 'too large for blkcheck.py'
         if isinstance(f, str): skip[f] += 1
         else: fs.append(f)
     # an address in the middle that some table or literal names: code the walk has not seen may start there
