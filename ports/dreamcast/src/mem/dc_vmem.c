@@ -595,6 +595,7 @@ static void use_update(void) { int o = irq_disable(); use64(); us_left = USE_UPD
 uint32_t dc_vm_updates(void) { return upd_n; }
 int dc_vm_quiet(uint32_t t, uint32_t u, uint32_t ms) {
     const uint32_t d = now_ms() - t;
+    if ((int32_t)d < 0) return 0;                        /* a stamp with | 1 can lie 1 ms ahead */
     return d >= ms && (!play_raw() || upd_n - u >= DC_VM_QUIET_UPD || d >= 4u * ms);
 }
 static uint32_t anon_frame_raw(void) {                   /* one 64 KiB frame (P1), 0 when the pool is exhausted */
@@ -1933,7 +1934,7 @@ static void *anon_evict(void *a) {
             uint32_t own = v != ~0u ? fown[v] : NOWN, f = (uint32_t)(uintptr_t)apool + (v << 16), sf = own != NOWN ? anon_frame_raw() : 0;
             int spv = own != NOWN && sp_ok(&reg[own >> 16], own & 0xFFFFu);
             bg_v = sf ? v : ~0u; bg_touched = 0;         /* in flight: any change of the frame from now on rejects the commit */
-            if (own == NOWN && play_raw()) { bg_wn = BG_WASTE; bg_wms = now_ms(); }   /* every page is in use (FWARM_MS); out of play the next sweep may find one */
+            if (own == NOWN && play_raw()) { bg_wn = BG_WASTE; bg_wms = now_ms(); bg_wu = upd_n; }   /* every page is in use (FWARM_MS); out of play the next sweep may find one */
             irq_restore(o);
             if (!sf) break;
             uint64_t t0 = timer_ns_gettime64();
