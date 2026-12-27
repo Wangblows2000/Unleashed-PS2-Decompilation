@@ -334,10 +334,13 @@ int dc_dma_init(void) {
     return 0;
 }
 
+static dc_dma_ticket next_seq(engine_t *E) { if (!++E->issued_seq) ++E->issued_seq; return E->issued_seq; }   /* IRQs off; 0 is reserved */
 /* Who set the store queues last, and to the TA / texture port? Written with KOS's store queue mutex held. */
 static kthread_t *volatile sq_thd;
 static volatile uint8_t sq_port;
-static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind, int last, dc_dma_ticket seq,
+/* The request's ticket (last chunk; else 0), drawn with its place in the queue: two threads use the sound engine (stream worker, bank loads), and with
+ * tickets drawn before, one overtaken on the way here was "done" before its data was sent, and done_seq went back. */
+static dc_dma_ticket enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind, int last,
                    dc_dma_cb cb, void *arg, void *to_free) {
     engine_t *E = &eng[e];
     int held = 0;
@@ -354,6 +357,7 @@ static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind,
         if (e == DC_DMA_PVR) c2d_poll();
         if (E->tail - E->head < QN) {
             req_t *r = &E->q[E->tail % QN];
+            const dc_dma_ticket seq = last ? next_seq(E) : 0;
             r->src_pa = src_pa; r->dst = dst; r->len = len; r->kind = (uint8_t)kind; r->last = (uint8_t)last;
             r->seq = seq; r->cb = cb; r->arg = arg; r->to_free = to_free;
             E->tail++;
@@ -362,7 +366,7 @@ static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind,
             irq_restore(m);
             if (held) sq_unlock();
             dc_dma_stats.chunks[e]++;
-            return 0;
+            return seq;
         }
         if (E->stalled) { irq_restore(m); kick(e); continue; }
         engine_sleep(e, "dc_dma queue");   /* woken by irq_done (IRQs off: no lost wakeup) */
@@ -429,24 +433,22 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
                                                  * that left and came back after the write-back would have dirty lines again */
     if (!(flags & DC_DMA_CLEAN)) dc_dma_wback(src, len);
     DC_STAT(dc_dma_stats.wback_ns += timer_ns_gettime64() - t0);
-    dc_dma_ticket seq = ++eng[e].issued_seq;
-    if (!seq) seq = ++eng[e].issued_seq;        /* 0 is reserved */
+    dc_dma_ticket seq = 0;
     const uint8_t *p = (const uint8_t *)src;
     size_t left = len;
     while (left) {
         size_t contig;
         uint32_t pa = dc_dma_phys(p, &contig);
         if (pa == 0xFFFFFFFFu) {                 /* refused half way: what is queued ends first (the caller copies the whole range
-                                                  * itself now), and the ticket is done: dc_dma_last must not wait for it */
+                                                  * itself now); no ticket was drawn */
             engine_idle(e);
-            eng[e].done_seq = seq;
             dc_dma_stats.rejected++;
             return 0;
         }
         size_t n = left < contig ? left : contig;
         n &= ~(size_t)31;                        /* physical pages are >= 1 KiB: n stays > 0 */
         if (n == 0) n = left;
-        enqueue(e, pa, dst, (uint32_t)n, kind, n == left, seq, n == left ? cb : NULL, arg,
+        seq = enqueue(e, pa, dst, (uint32_t)n, kind, n == left, n == left ? cb : NULL, arg,
                 n == left && (flags & DC_DMA_FREE_SRC) ? (void *)src : NULL);
         if (e == DC_DMA_AICA || (kind != DC_DMA_TA && kind != DC_DMA_YUV)) dst += (uint32_t)n;   /* TA/YUV: FIFO, fixed address */
         p += n; left -= n;
@@ -471,10 +473,10 @@ dc_dma_ticket dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsign
     if (main) return submit(DC_DMA_AICA, src, aram_off & 0x1FFFFFu, main, 0, flags, cb, arg);
     /* tail only: complete in order (after everything queued before it) without the DMA */
     engine_t *E = &eng[DC_DMA_AICA];
-    dc_dma_wait(DC_DMA_AICA, E->issued_seq);
-    dc_dma_ticket seq = ++E->issued_seq;
-    if (!seq) seq = ++E->issued_seq;
-    E->done_seq = seq;
+    irq_mask_t m;
+    for (;;) { engine_idle(DC_DMA_AICA); m = irq_disable(); if (E->head == E->tail) break; irq_restore(m); }
+    const dc_dma_ticket seq = E->done_seq = next_seq(E);
+    irq_restore(m);
     if (cb) cb(arg);
     if (flags & DC_DMA_FREE_SRC) free((void *)src);
     dc_dma_stats.reqs[DC_DMA_AICA]++; dc_dma_stats.bytes[DC_DMA_AICA] += (uint32_t)len;
