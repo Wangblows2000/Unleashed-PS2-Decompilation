@@ -230,6 +230,7 @@ static void ki_drop(volatile ki_pairs *l) {
     ki_put(l->own);
     if (!(l->cap & 0x80000000u)) func_00552AF0(W(KI_ALLOC), l->p, (l->cap & 0x3FFFFFFFu) << 3, 22);
 }
+extern uint32_t dc_sap_w;
 uint32_t __wrap_func_005DDC30(uint32_t bodies, uint32_t n, uint32_t w) {
     KI_BUF volatile ki_pairs l[2];   /* made, lost */
     KI_BUF uint32_t one;
@@ -249,7 +250,9 @@ uint32_t __wrap_func_005DDC30(uint32_t bodies, uint32_t n, uint32_t w) {
         for (uint32_t k = 0; k < 32; k += 4) W(d + k) = W(e + 0x30 + k);
     }
     const uint32_t bp = W(w + 0x54);
+    dc_sap_w = w;   /* pairs that come to nothing are left out (dc_gamefast.c sap_sift) */
     ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))ki_to(W(W(bp) + 0x34)))(bp, ids, box, n, A32(&l[0]), A32(&l[1]));
+    dc_sap_w = 0;
     ki_put(ids);
     ki_put(box);
     if ((int32_t)(l[0].n + l[1].n) > 0) {

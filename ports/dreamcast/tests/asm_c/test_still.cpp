@@ -35,8 +35,8 @@ u32 func_005B6DC0() { return 0; } u32 func_005EA590(u32) { return 0; } u32 func_
 u32 func_005EABE0(u32, u32 is) { L(is); return 0; } u32 func_005E34F0(u32, u32, u32) { return 0; } u32 func_005E3170(u32, u32) { return 0; }
 u32 func_006372C0(u32, u32 is, u32) { L(is); return 0; } u32 func_005E36B0(u32, u32, u32) { return 0; }
 u32 func_006091A0(G16), func_00609290(G16), func_006090A0(G16), func_00609120(G16);
-#define PAIR(f) u32 f(u32 a, u32 b, u32 c, u32 d, u32, u32, u32, u32, FF) { L(a); L(b); L(c); return 0; }
-PAIR(func_006091A0) PAIR(func_00609290) PAIR(func_006090A0) PAIR(func_00609120)
+#define PAIR(f, k, x) u32 f(u32 a, u32 b, u32 c, u32 d, u32, u32, u32, u32, FF) { L(k); L(a); L(b); L(x); return 0; }   /* (the last argument is the list: a host address) */
+PAIR(func_006091A0, 1, d) PAIR(func_00609290, 2, d) PAIR(func_006090A0, 3, 0) PAIR(func_00609120, 4, 0)
 void dc_px_moved(u32 s, u32 ids, u32 n) { L(s); L(W(ids)); L(n); if (W(ids) % 7 == 0) dc_px_on = 0; }
 void dc_px_tie(u32 s, const u32 *k) { L(s); for (int i = 0; i < 6; i++) L(k[i]); }
 }
