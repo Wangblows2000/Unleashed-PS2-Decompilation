@@ -1021,10 +1021,18 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * 0x1p-15f, n = len3(w0, w1, w2) * 1.001f;
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
-    const float lo = S.lo, h0 = 0.999f / S.qlo, l0 = 1.001f / S.qhi, gb = K->gb * s;
-    float bm = 3.0e38f, fm = 0.0f;                                /* the nearest and the farthest w drawn */
-    const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const te = t + h->nb;
+    const float lo = S.lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
     uint32_t need = h->nv + 8 + TA_CHUNK, am = 255;               /* (a header, a clip rectangle and the strip before it; the chunk's rest) */
+    float bm = 3.0e38f, fm = 0.0f, zl[2];                         /* the nearest and the farthest w drawn */
+    const dc_nm1_all_t *const m = dc_nm1_all(h);
+    uint32_t wide = 0;                                            /* some depth beyond the range known (0.1 % before its ends) */
+    {                                                             /* the whole mesh first: most have no batch near the near plane or the window's edge */
+        const float c = ((w0 * (float)m->q[0] + w1 * (float)m->q[1]) + w2 * (float)m->q[2]) + wc, d = 2.0f * (float)m->r2 * n + e, b = c - d, f = c + d;
+        if (!nc && f < lo) return 1;                              /* behind: nothing to draw later either */
+        if ((uint32_t)(f < S.hi) & (uint32_t)(b > lo) & (uint32_t)(b > gb * (float)m->rmax) & (uint32_t)(f * qlo < 0.999f) & (uint32_t)(b * qhi > 1.001f)) { am = m->am; goto kept; }
+    }
+    am = 255;
+    const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const te = t + h->nb;
     do {
         const float r = (float)t->r, c = ((w0 * (float)t->q[0] + w1 * (float)t->q[1]) + w2 * (float)t->q[2]) + wc, d = r * n + e, b = c - d, f = c + d;
         const uint32_t z = (uint8_t)t->z;
@@ -1041,9 +1049,10 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
         }
         if (f > fm) fm = f;
     } while (++t < te);
-    float zl[2];
-    const uint32_t wide = (uint32_t)(!(fm < h0)) | (uint32_t)(!(bm > l0));
+    if (!(fm > 0.0f)) return 1;                                   /* every one behind */
+    wide = (uint32_t)(!(fm * qlo < 0.999f)) | (uint32_t)(!(bm * qhi > 1.001f));
     if (wide && !zends(zl, bm, fm)) { TP_NO(3); return 0; }
+kept:;
     dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
     if (!q) return 0;
     q->h = h; q->K = K; tkn += mk;
