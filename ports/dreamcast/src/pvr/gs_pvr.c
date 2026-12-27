@@ -280,6 +280,8 @@ static void vfree(pvr_ptr_t p, uint32_t bytes, uint32_t stamp) {
 static kthread_t *draw_thd;                 /* the free queue and the batch belong to it (dc_gs_pvr_flip) */
 static void vthd(void) { static uint32_t n; if (draw_thd && thd_get_current() != draw_thd && n++ < 8) { ta_guard_n++; printf("PVR-GUARD: VRAM freed by thread %s, which does not draw\n", thd_get_label(thd_get_current())); } }
 #endif
+uint32_t gs_pvr_frame_no(void);
+uint32_t gs_pvr_frame_no(void) { return frame_no; }             /* the picture being built (dc_strip.c kept_light) */
 void gs_pvr_vfree(pvr_ptr_t p, uint32_t bytes) { DC_STAT(vthd()); vfree(p, bytes, frame_no); }   /* another module's block, drawn up to now (movie) */
 
 /* ---------------- prepared vertex / draw state ---------------- */
@@ -2151,7 +2153,8 @@ static void masks_put(scn_t *s, const uint32_t *e, uint32_t n) {
 }
 static void batch_flush(int pool);
 static void pool_short(uint32_t need, int all);
-static void late_tr(void), late_end(void), strm_order(void), strm_flush(void);
+static void late_tr(void), late_end(void), strm_flush(void);
+static __attribute__((noinline)) void strm_order(void);
 static uint32_t rs_n;                    /* depth steps in the streamed scene (strm_order) */
 static float rs_z = 1.0f;                /* what they make of the current state's depths: every writer of vertices multiplies by it */
 static int pass_next(void);
@@ -2869,29 +2872,31 @@ static __attribute__((noinline)) int list_front(int clear) {
     if (!ta_avail(cur.list, LIST_ROOM - 3)) { ta_ovf++; return 0; }   /* the list is read last: each of these may cut the scene (seg_ensure: table full), and late_end changes the list and its header then */
     return 1;
 }
-static int list_ready(int clear) {   /* scene segment, room for a small primitive, header of the current state */
+/* the state's header, first in its list since the state was built (or since a new segment) */
+static __attribute__((noinline)) int list_ready(int clear) {   /* scene segment, room for a small primitive, header of the current state */
     int l = cur.list;
-    const int k = tg[cur.tgt].open;
-    if (__builtin_expect((k < 0) | (cur_seg < 0) | (strm_done >> l & 1), 0) || seg_scn[cur_seg] != k || ta_room(l) < LIST_ROOM) {   /* else all is there, in the current chunk */
+    const int k = tg[cur.tgt].open;                    /* -1: no scene, no segment has that */
+    if (__builtin_expect((cur_seg < 0) | (strm_done >> l & 1), 0) || __builtin_expect(seg_scn[cur_seg] != k, 0) || __builtin_expect(ta_we[l] - ta_wp[l] < 8 * LIST_ROOM, 0)) {   /* else all is there, in the current chunk */
         if (!list_front(clear)) return 0;
         l = cur.list;
     }
     DC_STAT(ta_guard_type(l, cur.hdr.cmd));
     if (__builtin_expect(strm_done | rs_n, 0)) strm_order();
-    scn_t *const s = &scn[seg_scn[cur_seg]];
-    if (l == TA_TR) s->tr_seen = 1; else if (l == TA_PT) s->pt_seen = 1;
-    if (lserial[l] != cur.serial) {
-        if (cur.clip_en ? (s->cm[l] ^ 2) | (cur.cr ^ s->cr[l]) : s->cm[l] ^ 1) clip_to(s, l, cur.clip, cur.clip_en);
+    scn_t *s = &scn[seg_scn[cur_seg]]; HIDE(s);
+    if (l != TA_OP) { if (l == TA_TR) s->tr_seen = 1; else s->pt_seen = 1; }
+    if (__builtin_expect(lserial[l] != cur.serial, 1)) {
+        lserial[l] = cur.serial;
+        if (__builtin_expect(cur.clip_en ? (s->cm[l] ^ 2) | (cur.cr ^ s->cr[l]) : s->cm[l] ^ 1, 0)) clip_to(s, l, cur.clip, cur.clip_en);
         uint32_t *d = ta_wp[l];
-        if (d != ta_we[l] || (d = ta_grow(l))) {
+        if (__builtin_expect(d == ta_we[l], 0)) d = ta_grow(l);          /* (list_front: the room is in the next chunk) */
+        if (__builtin_expect(d != NULL, 1)) {
             const uint32_t *h = (const uint32_t *)&cur.hdr;
             ta_movca(d, h[0]);
             for (int i = 7; i; i--) { const uint32_t x = *++h; *++d = x; }
             ta_wp[l] = d + 1; ta_cnt[l]++;
         } else ta_ovf++;
         ta_less[l] += TA_ENTRY_VRAM;
-        if (cur.reads) { s->reads |= (uint16_t)cur.reads; s->self |= s->src >= 0 && (cur.reads >> s->src & 1); }
-        lserial[l] = cur.serial;
+        if (__builtin_expect(cur.reads, 0)) { s->reads |= (uint16_t)cur.reads; s->self |= s->src >= 0 && (cur.reads >> s->src & 1); }
     }
     return 1;
 }
@@ -3854,7 +3859,11 @@ int gs_pvr_vu_mark(dc_vu1_mark_t *const m, const uint32_t a) {
 }
 int gs_pvr_vu_two(dc_vu1_out_t *const o, const dc_vu1_mark_t *const m, dc_vu1_ta_t *const k, const uint32_t a, const uint32_t n) {
     const int l = cur.list, f = m->l;
-    if (a < cur.avmin || lserial[l] != cur.serial || m->draw != draw_ctr || ta_free_chunks() * TA_CHUNK < 2 * (n + TA_CHUNK)) return 0;   /* (draw_ctr: a segment opened or resumed) */
+    if (a < cur.avmin || lserial[l] != cur.serial || m->draw != draw_ctr) return 0;   /* (draw_ctr: a segment opened or resumed) */
+    {   /* the new chunks that both take at most, and one: with skin_two's room (2 n + 3 chunks before the headers came) always there */
+        const uint32_t q = ta_room(l), p = ta_room(f), x = f == l ? 2 * n + 1 : n, y = f == l ? 0 : n;
+        if (ta_free_chunks() < (x > q ? (x - q + TA_CHUNK - 1) / TA_CHUNK : 0) + (y > p ? (y - p + TA_CHUNK - 1) / TA_CHUNK : 0) + 1) return 0;
+    }
     o->l = f; o->s = m->cnt; o->n = 0;
     if (f != l) {
         if (lserial[f] != m->serial || ta_cnt[f] != m->cnt) return 0;
@@ -5048,7 +5057,7 @@ static uint32_t strm_rest(void) {
  * at equal depth on the GS: it stays. Seen in play: one step a frame at most, stage 0x24. */
 #define RS_MAX 8                         /* steps in a scene; what follows the last one stays at it, also in its further passes */
 static int rs_late;                      /* a late opaque draw since the last step */
-static void strm_order(void) {           /* list_ready, before the state's header, once a list has ended (each state built has one: a new serial) */
+static __attribute__((noinline)) void strm_order(void) {           /* list_ready, before the state's header, once a list has ended (each state built has one: a new serial) */
     const int in = strm >= 0 && seg_scn[cur_seg] == strm;
     if (in && strm_done) {
         if (cur.late) rs_late = 1;                          /* (a punch-through one too: once those are late, none comes in its own list any more) */

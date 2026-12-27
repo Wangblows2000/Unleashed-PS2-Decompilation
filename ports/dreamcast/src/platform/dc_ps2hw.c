@@ -461,7 +461,9 @@ next:
         }
         /* a material: ref with a count-only code and the UNPACK V4-32 of its data */
         if ((c1 >> 16) == (0x6C00u | qwc)) {
-            if (id != 3 || qwc - 1 >= 255 || !dc_vu1_tag_unpack(c1, w, qwc)) goto other;
+            if (id != 3 || qwc - 1 >= 255) goto other;
+            DC_STAT(dc_vu1_ref_check(tag[2], c1, w, qwc));
+            if (!dc_vu1_tag_unpack(c1, w, qwc)) goto other;
             DC_STAT(st.tags++; st.tag_id[3]++; st.vif[m0]++; st.vif[0x60]++; st.bytes[1] += qwc * 16; st.vif_bytes_unpack += qwc * 16);
             tadr = to;
             NEXT();

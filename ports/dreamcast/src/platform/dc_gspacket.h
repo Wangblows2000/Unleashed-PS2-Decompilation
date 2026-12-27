@@ -13,4 +13,10 @@ extern uint32_t dc_gp_at;
 #define GP_REG_AT { [0x06] = 1, [0x08] = 2, [0x14] = 3, [0x3B] = 4, [0x42] = 5, [0x47] = 6, [0x4E] = 7, [0x3D] = 8, [0x1A] = 9, [0x48] = 10, [0x4F] = 11, \
     [0x07] = 12, [0x09] = 13, [0x15] = 14, [0x43] = 15, [0x18] = 16, [0x19] = 17, [0x40] = 18, [0x41] = 19, [0x4C] = 20, [0x4D] = 21 }
 #define GP_SUM(x, lo, hi) (((x) << 5 | (x) >> 27) + ((lo) ^ (hi) * 0x9E3779B1u))
+/* a material's reference in test builds, low half of its FLUSH: 15: same words as sent last, 14: marked, 0-13 the sum */
+static inline uint32_t gp_ref_sum(const uint32_t *w, uint32_t n) {
+    uint32_t h = 0;
+    for (n *= 4; n; n--) { h = (h ^ *w++) * 0x01000193u; h ^= h >> 15; }
+    return (h & 0x3FFF) | 0x4000;
+}
 #endif

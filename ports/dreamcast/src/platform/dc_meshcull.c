@@ -279,9 +279,8 @@ uint32_t __real_func_0052C2E0(MC_ARGS) __attribute__((weak));
 /* MC_PAL: the palette matrix whose light matrix (VU 0x3F8) and product with the projection (VU 0x1FC) are in VU memory, from the draw set-up
  * (material index -1) or a skinned sub-object (its bones) on. Mesh sets of one node follow each other: those two products, the normal matrix and both packets are
  * made once for them, as the one-matrix loops do for a whole object. Nothing else in these loops writes 0x1FC but func_0052C140; a
- * material that writes 0x3F8 asks for the reload (D_LIGHT). vf10: row 0 of the product, as the original leaves it. */
-extern float dc_vu0_vf[32][4];
-static struct { uint32_t mvp, light, obj, mtx, how; float row[4]; } mc_pal;
+ * material that writes 0x3F8 asks for the reload (D_LIGHT). */
+static struct { uint32_t mvp, light, obj, mtx, how; } mc_pal;
 
 #define MC_LOOP(name, kind_, pal_) \
 uint32_t __wrap_##name(MC_ARGS) { \
@@ -527,9 +526,8 @@ static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uin
     if (how & MC_PAL) {
         if (mc_pal.mvp != m) {
             dc_gp_mvp(D_PROJ, m);
-            for (int i = 0; i < 4; i++) mc_pal.row[i] = dc_vu0_vf[10][i];
             mc_pal.mvp = m;
-        } else for (int i = 0; i < 4; i++) dc_vu0_vf[10][i] = mc_pal.row[i];
+        }
     }
     switch (D_(0x138) & 0x1Fu) {
     case 2: func_0051E640(m, 3); break;

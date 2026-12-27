@@ -1,0 +1,29 @@
+! one bone: l = 2 max(L n + a, 0)
+.ptr r5 20
+.ptr r6 12
+.last r6
+	mov.w	@r5+,r1
+	mov.w	@r5+,r2
+	mov.w	@r5+,r3
+	add	#14,r5
+	lds	r1,fpul
+	float	fpul,fr0
+	lds	r2,fpul
+	float	fpul,fr1
+	lds	r3,fpul
+	float	fpul,fr2
+	fldi1	fr3
+	ftrv	xmtrx,fv0
+	fmov	fr0,fr4
+	fabs	fr4
+	fadd	fr0,fr4
+	fmov	fr1,fr5
+	fabs	fr5
+	fadd	fr1,fr5
+	fmov	fr2,fr6
+	fabs	fr6
+	fadd	fr2,fr6
+	fmov.s	fr6,@-r6
+	fmov.s	fr5,@-r6
+	fmov.s	fr4,@-r6
+	add	#24,r6

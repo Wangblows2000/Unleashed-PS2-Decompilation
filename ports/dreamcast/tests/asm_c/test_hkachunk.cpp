@@ -53,6 +53,25 @@ void *dc_ic_miss(void *, u32 a) { return target(a); }
 void *dc_ic_miss_w(void *, u32 a, u32, u32, u32) { return target(a); }
 u32 func_00546DE0(FA) { M8(0x008A4658u) = 1; return 0; }
 u32 __real_func_0053FD00(FT);
+u32 func_0053FA20(FT); u32 __wrap_func_0053FA20(u32, u32);
+static u32 reals, natives; static u8 wide[4 * 64 * 90 + 64] __attribute__((aligned(32)));
+/* the native could not: the original (it asks for the temporary buffers) */
+u32 h_real(u32 a0, u32 a1) { reals++; return func_0053FA20(a0, a1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+static long dbad;
+/* 0x53FA20 as 0x53FD00 calls it: update by the original; by the native with the original beside it */
+u32 h_decoder(FA) {
+    if (!pass_) return func_0053FA20(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+    f32 v0[32][4], a_[4], v1[32][4], a1_[4]; const u32 n = M32(a0) * M32(a0 + 4);
+    memcpy(v0, dc_vu0_vf, sizeof v0); memcpy(a_, dc_vu0_acc, 16);
+    const u32 w = (u32)(uintptr_t)wide + (a1 & 31), cur = M32(ALLOC + 0xC);
+    func_0053FA20(a0, w, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    memcpy(v1, dc_vu0_vf, sizeof v0); memcpy(a1_, dc_vu0_acc, 16); memcpy(dc_vu0_vf, v0, sizeof v0); memcpy(dc_vu0_acc, a_, 16);
+    natives++; __wrap_func_0053FA20(a0, a1);
+    u32 d = memcmp(v1, dc_vu0_vf, sizeof v1) || memcmp(a1_, dc_vu0_acc, 16) || cur != M32(ALLOC + 0xC);
+    for (u32 k = 0; k < n; k++) { const u32 x = M32(w + 4 * k), y = M32(a1 + 4 * k); if (x != y && (x | y) << 1) d |= 2; }
+    if (d && dbad++ < 4) printf("test_hkachunk: DECODER differs (%u): %u tracks x %u, raw %u\n", d, M32(a0), M32(a0 + 4), M8(a0 + 8));
+    return 0;
+}
 u32 __wrap_func_0053FD00(FA) { decodes[pass_]++; return __real_func_0053FD00(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19); }
 }
 static u16 masks[4][60];
@@ -71,25 +90,35 @@ static void load(u32 i, int same_shape) {   /* new contents for animation i at t
         }
         if (!nt) { masks[i][0] = 0x40; nt = 1; }
         M32(an + 0x2C) = nt;
-        M32(an + 0x28) = rnd(); M8(an + 0x28) = wid[rnd() % 8]; M8(an + 0x29) = rnd() % 6;
+        M32(an + 0x28) = rnd(); M8(an + 0x28) = wid[rnd() % 8]; M8(an + 0x29) = rnd() % 4 ? 4 * (rnd() % 2) : rnd() % 8;
         M32(an + 0x30) = 0x400; M32(an + 0x34) = 0x800; M32(an + 0x38) = 0xC00; M32(an + 0x3C) = 0x40; M32(an + 0x40) = 0x30000;
         M32(an + 0x44) = 0x100; M32(an + 0x4C) = 0x1000; M32(an + 0x54) = d;
     }
     for (u32 k = 0; k < NB; k++) M32(d + 0x100 + 4 * k) = k * 0x6000 + 4 * (rnd() % 8);
     for (u32 k = 0; k < 90; k++) {
-        M32(d + 0x400 + 4 * k) = fb((f32)(rnd() % 1000) * 0.01f - 5.0f); M32(d + 0x800 + 4 * k) = fb((f32)(1 + rnd() % 1000) * 0.01f);
+        const f32 s = (f32)(1 + rnd() % 1000) * 0.01f; M32(d + 0x800 + 4 * k) = fb(s);
+        M32(d + 0x400 + 4 * k) = fb(rnd() % 1000 ? s * (f32)(rnd() % 1001) * -0.001f : (f32)(rnd() % 1000) * 0.01f - 5.0f);   /* zero is one of the codes, but for a few */
         M8(d + 0xC00 + k) = wid[rnd() % 8];
     }
-    for (u32 k = 0x1000; k < 0x1000 + NB * 0x6000 + 0x40; k += 4) M32(d + k) = rnd();
+    for (u32 k = 0x1000; k < 0x1000 + NB * 0x6000 + 0x40; k += 4) M32(d + k) = rnd() & (rnd() % 20000 ? 0xBFBFBFBFu : ~0u);   /* (raw values are numbers) */
     for (u32 k = 0; k < 60; k++) *(volatile u16 *)(uintptr_t)(d + 0x40 + 2 * k) = masks[i][k];
     for (u32 k = 0; k < 60 * 11; k++) M32(d + 0x30000 + 4 * k) = rnd() % 6 == 0 ? fb(rnd() % 2 ? 2.0f : -2.0f) : fb((f32)(rnd() % 2000) * 0.001f - 1.0f);
 }
+static const f32 ty_[64] = {   /* the wavelet's coefficients, SLUS_218.46 0x819400 */
+    1, 1, 1, 1, -0.5f, -0.25f, 0, 0.25f, -0.5f, 0.0625f, 0.625f, 0.1875f, 0, -0.0625f, -0.125f, -0.1875f,
+    -0.5f, 0.625f, -0.25f, -0.125f, 0, -0.125f, -0.25f, 0.75f, 0, 0, 0, -0.125f, 0, 0, 0, 0,
+    1, 1, 1, 1, 0.5f, 0.5f, 0.5f, 0.5f, -0.25f, -0.25f, -0.25f, -0.25f, -0.25f, 0.25f, 0.75f, 0.75f,
+    0, 0, 0, 0, -0.25f, -0.125f, 0, 0, -0.25f, 0.75f, -0.25f, -0.25f, 0, -0.125f, -0.25f, 0.75f, };
 int main(void) {
     if (mmap((void *)0x00700000, 0x00900000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)0x00700000) return 2;
     rs = 0x9E3779B97F4A7C15ull;
     for (u32 k = 0; k < 0x400; k += 4) M32(0x00819390u + k) = fb((f32)(rnd() % 1000) * 0.001f - 0.5f);
-    for (u32 k = 1; k <= 20; k++) M32(0x00819390u + 4 * k) = fb(1.0f / (f32)((1u << k) - 1));
+    static const f32 tb[17] = { 1, .5f, .25f, .125f, .0625f, .03125f, .015625f, .0078125f, .00390625f, .001953125f, .0009765625f, .00048828125f, .000244140625f, .0001220703125f,
+        6.103515625e-05f, 3.0517578125e-05f, 1.52587890625e-05f }, *const ty = ty_;    /* 0x819390 and 0x819400-0x8194FF as the game has them */
+    for (u32 k = 0; k < 17; k++) M32(0x00819390u + 4 * k) = fb(tb[k]);
+    for (u32 k = 0; k < 64; k++) M32(0x00819400u + 4 * k) = fb(ty[k]);
     M32(0x00872F58u) = ALLOC; M32(0x00872F68u) = ALLOC + 0x40;
+    M8(0x008A4658u) = 1;
     M32(ALLOC) = 0x00F00100u; M32(0x00872C7Cu) = 0x00B00000u; M32(0x00872C80u) = 0x00100000u;
     M32(0x00F0001Cu) = (u32)(uintptr_t)func_0053F600;   /* as the build patches it */ M32(0x00F0011Cu) = 0x00F0011Cu; M32(0x00F00120u) = 0x00F00120u;
     dc_vu0_vf[0][3] = 1.0f;
@@ -99,7 +128,7 @@ int main(void) {
         const u32 i = rnd() % 64 ? (u >> 10) % 3 : rnd() % 4, an = ANIM(i), ev = rnd() % 512;
         if (ev < 2) { dc_hkachunk_freed(DATA(i) - 0x20, DATA(i) + 0x40000); load(i, ev); evs[ev]++; }   /* freed, loaded anew */
         else if (ev == 2) { M32(an + 0x30) = M32(an + 0x30) == 0x400 ? 0x404 : 0x400; evs[2]++; }      /* other animation words */
-        else if (ev == 3) { const u32 a = DATA(i) + 0x1000; for (u32 k = 0; k < NB * 0x6000; k += 4) M32(a + k) = rnd(); evs[3]++; }   /* rewritten in place */
+        else if (ev == 3) { const u32 a = DATA(i) + 0x1000; for (u32 k = 0; k < NB * 0x6000; k += 4) M32(a + k) = rnd() & 0xBFBFBFBFu; evs[3]++; }   /* rewritten in place */
         const u32 bs = M32(an + 0x24), nt = M32(an + 0x2C), nb = M32(an + 0x10), all = rnd() % 8 != 0;
         const u32 nframes = bs * NB - rnd() % 3; M32(an + 0x20) = nframes; const f32 dur = *(volatile f32 *)(uintptr_t)(an + 0xC);
         t[i] += dur / (f32)nframes * 0.4f; if (rnd() % 100 == 0) t[i] = dur * (f32)(rnd() % 1000) * 0.001f; if (t[i] > dur) t[i] = 0; if (rnd() % 60 == 0) t[i] = dur;   /* held on the last frame */
@@ -125,5 +154,7 @@ int main(void) {
     }
     printf("test_hkachunk: %ld updates (%ld + %ld reloads, %ld word changes, %ld rewrites), decodes %u -> %u, %ld different\n", n, evs[0], evs[1], evs[2], evs[3], decodes[0], decodes[1], bad);
     if (decodes[1] * 3 > decodes[0]) { printf("test_hkachunk: too many decodes\n"); return 1; }
-    return bad != 0;
+    printf("test_hkachunk: %u decodes by both, %u of them left to the original, %ld different\n", natives, reals, dbad);
+    if (reals * 2 > natives) { printf("test_hkachunk: too many left to the original\n"); return 1; }
+    return bad != 0 || dbad != 0;
 }

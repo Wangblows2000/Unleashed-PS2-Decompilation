@@ -62,6 +62,7 @@ uint32_t dc_vu1_packet(const uint32_t *w, uint32_t qwc, uint32_t *cl, uint32_t *
 uint32_t dc_vu1_prog(const uint32_t *w, uint32_t qwc);
 /* The data of an UNPACK V4-32 of qwc quadwords whose code ended the DMA tag; 0: not taken (MODE set, STCYCL, past the memory's end) */
 uint32_t dc_vu1_tag_unpack(uint32_t code, const uint32_t *w, uint32_t qwc);
+void dc_vu1_ref_check(uint32_t flush, uint32_t code, const uint32_t *w, uint32_t qwc);   /* statistics on: a material's reference against dc_gspacket.c's marks */
 /* VIF1: every complete code (+ payload) of w[0..nwords) as vif_stream's per-code path would handle it; returns the words
  * consumed (stops before DIRECT*, a split payload or an unhandled code).  cl / wl: the caller's snooped STCYCL. */
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,

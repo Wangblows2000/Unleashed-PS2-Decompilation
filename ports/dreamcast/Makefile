@@ -309,7 +309,7 @@ GAME_WRAPS += func_001F7B00
 GAME_WRAPS += func_00109E00 func_0010BFA0 func_00109F00   # the last two only note that there may be a timer
 # 0x509500 / 0x5096A0 texture-swap list lookups (paged, 10 / 16 callers)
 GAME_WRAPS += func_00509500 func_005096A0 func_0050A020 func_0050A0E0 func_0050A170   # erase / insert: the lookup memo is dropped
-# 0x5465C0 / 0x5469F0 / 0x547380 Havok wavelet block decode / dequantise / inverse transform (night; bin2asm units)
+# 0x5465C0 / 0x5469F0 / 0x547380 Havok wavelet block decode / dequantise / inverse transform (bin2asm units; for what __wrap_func_0053FA20 leaves, and 0x53D510)
 GAME_WRAPS += func_005465C0 func_005469F0 func_00547380
 # 0x28C0A0 CSD scene update walk with 0x28C150 / 0x28C200 inlined; 0x28C810 texlist getter fast path (all paged)
 GAME_WRAPS += func_0028C0A0 func_0028C810
@@ -347,6 +347,8 @@ GAME_WRAPS += func_00636AB0
 GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0
 # course / scenery model draw: displayer to object draw, empty passes left at once (src/platform/dc_chipdraw.c, host test th-chipdraw)
 GAME_WRAPS += func_00113570 func_00113790 func_00113A20 func_000D9580
+# model file bind: resident copy of the object's sphere, for the tests of both files above (src/platform/dc_nnsphere.c)
+GAME_WRAPS += func_0029E220 func_00108680
 # GS / VIF packet builder leaves of every draw set-up (src/platform/dc_gspacket.c, host test th-gspacket): open / close,
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
@@ -358,8 +360,8 @@ GAME_WRAPS += func_00528A10 func_00509D80 func_0051EDE0   # a model's textures: 
 GAME_WRAPS += func_000DF3A0   # the fog of a draw
 GAME_WRAPS += func_005381A0 func_00522E50   # a tag, the matrices of a skin part
 # 0x540010 / 0x53FE40 wavelet animation sampling with decoded blocks kept between updates (src/platform/dc_hkachunk.c,
-# host test th-hkachunk)
-GAME_WRAPS += func_00540010 func_0053FE40
+# host test th-hkachunk); 0x53FA20 the decode of a block in one go
+GAME_WRAPS += func_00540010 func_0053FE40 func_0053FA20
 GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_0052C660 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_00533680 func_00533220   # dc_meshcull.c: NN rigid mesh-set loops with their cull (docs/VU1.md "Mesh-set cull")
 GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
@@ -387,7 +389,7 @@ build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platfor
 	kos-cc -c build/game/stubs.c -o $@
 	python3 tools/audit/gen_wide_ind.py src/game/wide_indirect.txt build/game/wide_ind.c   # docs/ABI_AUDIT.md class 2
 	kos-cc -c -O2 build/game/wide_ind.c -o build/game/wide_ind.o   # -O2: memo probes and fill budget inline in dc_ic_miss[_w] (P3)
-# fnptr.c (gamelink): game_funcs (PS2 -> SH-4 function, resident) and game_fnptr (code pointers in the data window).
+# fnptr.c (gamelink): game_funcs (PS2 -> SH-4 function, at the end of .cold) and game_fnptr (code pointers in the data window).
 # game_fnptr goes to the non-loaded section .fnptr_build: the link resolves it (--wrap included), tools/make_psdata.py
 # patches PSDATA.BIN from it, and it costs no RAM (was 166,808 B of .rodata plus a boot loop). make_psdata.py reads
 # that section, so it is a prerequisite here.
@@ -459,6 +461,11 @@ build/obj/mem/dc_fileorder.o: build/file_order.inc
 # keeps them does not make the split again
 build/game/wide_ind.o: build/game/stubs.o ;   # made by the rule of stubs.o
 # stubs.o last: a listed stub has a size too (unsized, two of them took 100 bytes of a slot of 64 and the link stopped)
+# "make listcheck" before a long build: the objects text_order.txt names against the compiled hand-written files (about a minute); the link says the same 40 minutes later
+.PHONY: listcheck
+listcheck: $(OBJS)
+	python3 tools/native_names.py
+	python3 tools/place.py names src/gametext/text_order.txt $(filter build/obj/%.o,$(OBJS))
 build/native_secs.txt: $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/wide_ind.o build/game/stubs.o tools/place.py Makefile
 	python3 tools/place.py secs $@ $(filter %.o %.a,$^) $(KOS_BASE)/lib/dreamcast/libkallisti.a $(wildcard $(shell sh-elf-gcc -m4-single -ml -print-file-name=libc.a))
 build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
@@ -466,7 +473,7 @@ build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list buil
 COLD_LD  = build/cold.ld
 comma := ,
 # highest _end of a release game ELF: a merge that passes it fails here instead of in play (docs/MEMORY_FIT.md "KOS heap"); a build with a dev option (below) only prints it
-END_LIMIT = 8c287000
+END_LIMIT = 8c237000
 PLACECHECK = python3 tools/place.py check $@ build/cold.placed $(1) $(if $(filter 1,$(PROF) $(DIAG) $(BENCH) $(HEAPLOG) $(VU1PROF) $(DEVHEAP) $(DBGRING) $(SQCHECK) $(FPUDETECT)),,$(END_LIMIT))
 # cold.hot.ld (.hotdata: the placed .data / .rodata objects) as the script in front, the KOS script with .cold as the default one
 COLD_LDF = KOS_LDFLAGS="$(subst -T$(KOS_BASE)/utils/ldscripts/shlelf.xc,-Wl$(comma)-dT$(comma)$(abspath build/cold.ld) -Wl$(comma)-T$(comma)$(abspath build/cold.hot.ld),$(KOS_LDFLAGS))"
@@ -477,14 +484,14 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/entry_amb.py tools/cold_head_check.py tools/movca_order.py | build/coldlz   # GAME_WRAPS
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/litpack.py tools/lit/elf_lit.py src/mem/lit_reads.xz tools/cold_head_check.py tools/movca_order.py | build/coldlz build/litopt   # GAME_WRAPS
 	python3 tools/native_names.py
 	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not)
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	$(call PLACECHECK,build/hole.txt) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(call PLACECHECK,-); } || { rm -f $@; false; }   # the listed functions and objects lie at their cache indexes; the padding of .bss is used; _end below END_LIMIT
-	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
+	python3 tools/litpack.py $@ src/mem/lit_reads.xz build/litopt || { rm -f $@; false; }   # the pool words a run reads side by side, near calls without a literal
 	python3 tools/cold_head_check.py $@ || { rm -f $@; false; }   # play..load tiers inside the pinned VRAM head (dc_cold.c L2_HEAD)
 	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \
 	  [ ! -s build/wraps.miss ] || { echo "GAME_WRAPS nothing calls (vtable-only functions are named func_XXXXXXXX in fnptr.c):" `cat build/wraps.miss`; rm -f $@; false; }
@@ -493,6 +500,9 @@ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list buil
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
 	if [ -f build/COLD.plain ]; then mkdir -p $(DISC) && build/coldlz build/COLD.plain $(DISC)/COLD.BIN && python3 tools/coldsum.py build/COLD.plain $(DISC)/COLDSUM.BIN; else rm -f $(DISC)/COLD.BIN $(DISC)/COLDSUM.BIN; fi || { rm -f $@; false; }
+build/litopt: tools/lit/litopt.c
+	@mkdir -p build
+	cc -O2 -Wall -Wextra -o $@ $< -lm
 # the COLD.BIN packer (host); a new packer repacks the current image (the GDI depends on it)
 build/coldlz: src/mem/tools/coldlz.c src/mem/dc_lzp.c src/mem/dc_lzp.h
 	@mkdir -p build
@@ -639,6 +649,9 @@ test-host: th-nncull
 # chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
 th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
 test-host: th-chipdraw
+# parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
+th-param: ; sh tests/asm_c/test_param.sh
+test-host: th-param
 # GS / VIF packet builder native exact replacements (src/platform/dc_gspacket.c) == the translated originals
 th-gspacket:
 	sh tests/asm_c/test_gspacket.sh

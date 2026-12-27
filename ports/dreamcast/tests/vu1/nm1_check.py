@@ -41,11 +41,13 @@ def nm1_strips(d):
     """-> (strips, batches): the native packet, read from its documented layout"""
     mg, nw, nf, nv = struct.unpack_from('<4I', d, 0); g = struct.unpack_from('<4f', d, 16)
     assert mg == 0x004E4D31 and nw * 4 == len(d)
-    nb, fmt = nf & 0xFFFF, nf >> 16; q = 32 + 16 * nb; out = []; tv = 0
+    nb, fmt = nf & 0xFFFF, nf >> 16; q = 48 + 16 * nb; out = []; tv = 0; al = []
+    am, mx, my, mz, mr, mn, mm = struct.unpack_from('<I6H', d, 32)
     f32 = lambda x: struct.unpack('<f', struct.pack('<f', x))[0]
     for i in range(nb):
-        ns, qx, qy, qz, r, rs, z = struct.unpack_from('<I6H', d, 32 + 16 * i); n = ns >> 26; st = ns & 0x3FFFFFF
+        ns, qx, qy, qz, r, rs, z = struct.unpack_from('<I6H', d, 48 + 16 * i); n = ns >> 26; st = ns & 0x3FFFFFF
         assert 3 <= n <= 26 and not st & 1 and not st >> n
+        assert math.dist((qx, qy, qz), (mx, my, mz)) + r <= 2 * mr and mn <= rs and r <= mm, 'whole mesh sphere'; al.append((z & 255, rs, r))
         cs = 4 if not fmt & 16 else 6 if fmt & 32 else 12; us = 4 if fmt & 2 else 8
         cb = (n * cs + 3) & ~3
         if fmt & 0x100:                      # 24-byte records: s16 uv, position, s16 normal, 0: the exporter's words back, V3-32 / V2-32 as numbers
@@ -72,11 +74,12 @@ def nm1_strips(d):
             bx = [(min(p[j] for p in P[a:b]) + max(p[j] for p in P[a:b])) / 2 for j in range(3)]
             assert rs == r or max(math.dist(p, bx) for p in P[a:b]) <= rs * g[3], 'strip radius'
             out.append(V[a:b])
+    assert (am, mn, mm) == (min(a[0] for a in al), min(a[1] for a in al), max(a[2] for a in al)), 'whole mesh values'
     assert tv == nv and (q + 15) & ~15 == len(d) and not any(d[q:])
     return out, nb
 
-def skin_check(a, b, one, color=0):
-    """a skinned packet's V4-32 codes against its records (their documented layout): order and positions exact, uv, normal, weight rounded -> counts"""
+def skin_check(a, b, one, color=0, order=0):
+    """a skinned packet's V4-32 codes against its parts (their documented layout): every strip once (order: in its place), positions exact, uv, normal, weight rounded -> counts"""
     p, S = 0, []
     while p < len(a):
         c = U(a, p); p += 4; cmd, num = c >> 24 & 0x7F, c >> 16 & 0xFF
@@ -84,30 +87,60 @@ def skin_check(a, b, one, color=0):
         assert cmd == 0x6C, 'code %08x' % c
         n = U(a, p); assert num == 2 + 3 * n and U(a, p + 16) == 0x8000 | n
         S.append([a[p + 32 + 48 * i:p + 80 + 48 * i] for i in range(n)]); p += 16 * num
-    mg, nw, nf, nv, bones = struct.unpack_from('<5I', b, 0); nb = nf & 0xFFFF; q = 32 + 4 * nb; T = []; used = 0; low = []
-    assert mg == 0x004E4D31 and nw * 4 == len(b) and nf >> 16 == (0x44 if one else 0x40) | (0x80 if color else 0)
-    for i in range(nb):
-        ns = U(b, 32 + 4 * i); n = ns >> 26; st = ns & 0x3FFFFFF; assert 3 <= n <= 26 and not st & 1 and not st >> n
-        cut = [0] + [k for k in range(n) if st >> k & 1] + [n]
-        for x, y in zip(cut, cut[1:]): T.append([b[q + 28 * k:q + 28 * k + 28] for k in range(x, y)])
-        if color: low += [min(b[q + 28 * k + 23] + 1 >> 1 for k in range(n))] * n
-        q += 28 * n
-    assert (q + 15) & ~15 == len(b) and not any(b[q:]) and list(map(len, S)) == list(map(len, T)) and sum(map(len, S)) == nv, 'strips'
-    for s, t in zip(S, T):
-        for v, r in zip(s, t):
-            f = struct.unpack('<12f', v); w = struct.unpack('<12I', v); rb, ra, x, y, z, u0, u1, n0, n1, n2, wt = struct.unpack('<2H3f2h3hH', r)
-            assert (x, y, z) == f[:3] and abs(u0 / 2048 - f[8]) <= 1 / 4096 and abs(u1 / 2048 - f[9]) <= 1 / 4096, 'position / uv'
+    T, bones, nv, nb = skin_strips(b, one, color)
+    assert len(S) == len(T) and sum(map(len, S)) == nv, 'strips'
+    def same(s, t):                                        # -> bones used, or None: another strip
+        used = 0
+        for v, (rb, ra, pos, nn, wt, u0, u1) in zip(s, t):
+            f = struct.unpack('<12f', v); w = struct.unpack('<12I', v)
+            if pos != v[:12] or abs(u0 / 2048 - f[8]) > 1 / 4096 or abs(u1 / 2048 - f[9]) > 1 / 4096: return None
             assert (color or f[7] == 1) and (not one or f[10:] == (1, 1)), 'the 1s dc_nnmesh_run puts back'
-            if color: assert bytes(min(255, 2 * w[k]) for k in (6, 5, 4, 7)) + struct.pack('<H', low.pop(0)) == r[20:26], 'colour / smallest alpha'
-            else: l = math.sqrt(sum(k * k for k in f[4:7])); assert all(abs(p / 32767 - k / l) < 2e-5 for p, k in zip((n0, n1, n2), f[4:7])), 'normal'
+            if color:
+                if bytes(min(255, 2 * w[k]) for k in (6, 5, 4, 7)) + bytes(2) != nn: return None
+            else:
+                l = math.sqrt(sum(k * k for k in f[4:7]))
+                if any(abs(p / 32767 - k / l) >= 2e-5 for p, k in zip(struct.unpack('<3h', nn), f[4:7])): return None
             W = collections.Counter(); X = collections.Counter()
-            W[rb // 16] += wt / 65535; W[ra // 16] += 1 - wt / 65535
+            W[4 * rb] += wt / 65535; W[4 * ra] += 1 - wt / 65535
             if one: X[w[3]] += 1
             else: X[w[10]] += f[3]; X[w[11]] += 1 - f[3]
-            assert all(abs(W[k] - X[k]) < 1e-5 for k in set(W) | set(X)), 'bones'
-            used |= 1 << rb // 64 | 1 << ra // 64
+            if any(abs(W[k] - X[k]) >= 1e-5 for k in set(W) | set(X)): return None
+            used |= 1 << rb | 1 << ra
+        return used
+    at = collections.defaultdict(list); used = moved = 0
+    for i, t in enumerate(T): at[b''.join(v[2] for v in t)].append(i)
+    for i, s in enumerate(S):                               # each strip once, wherever it is
+        c = at[b''.join(v[:12] for v in s)]
+        for k in c:
+            u = same(s, T[k])
+            if u is not None: break
+        else: raise AssertionError('strip %d' % i)
+        c.remove(k); used |= u; moved += k != i
     assert used == bones, 'bone set'
+    assert not (order and moved), 'a blended mesh drawn in another order'
     return len(S), nb, nv
+
+def skin_strips(b, one, color):
+    """a skinned native packet (dc_nnmesh.h DC_NM1_SKIN) -> [strips of (bone B, bone A, position, normal / colour bytes, weight, u, v)], bone set, vertices, batches"""
+    mg, nw, nf, nv, bones, np = struct.unpack_from('<6I', b, 0); q = 32; T = []; total = 0
+    assert mg == 0x004E4D31 and nw * 4 == len(b) and nf >> 16 == (0x44 if one else 0x40) | (0x80 if color else 0)
+    for _ in range(np):
+        nb, nu, nr, words = struct.unpack_from('<4H', b, q); end = q + 4 * words; q += 8; total += nb; R = []
+        ns = struct.unpack_from('<%dI' % nb, b, q); q += 4 * nb
+        for i in range(nr): a, c, n = struct.unpack_from('<2BH', b, q); q += 4; R += [(c, a)] * n; assert n
+        k = [x != y for x, y in R]; assert len(R) == nu <= 256 and k == sorted(k), 'runs'
+        z = struct.unpack_from('<%dH' % nb, b, q) if color else (); q += 2 * len(z); q = q + 3 & ~3; V = []
+        for c, a in R: V.append((c, a, b[q:q + 12], b[q + 12:q + 18], struct.unpack_from('<H', b, q + 18)[0])); q += 20
+        for i, w in enumerate(ns):
+            n = w >> 26; st = w & 0x3FFFFFF; assert 3 <= n <= 26 and not st & 1 and not st >> n
+            r = []
+            for k in range(n):
+                o, u, v = struct.unpack_from('<H2h', b, q); q += 6; assert o % 24 == 0; r.append(V[o // 24] + (u, v))
+            if color: assert z[i] == min(x[3][3] + 1 >> 1 for x in r), 'smallest alpha'
+            cut = [0] + [k for k in range(n) if st >> k & 1] + [n]; T += [r[x:y] for x, y in zip(cut, cut[1:])]
+        assert q + 6 <= end < q + 10 and not any(b[q:end]); q = end
+    assert (q + 15) & ~15 == len(b) and not any(b[q:]) and total == nf & 0xFFFF and sum(map(len, T)) == nv, 'length'
+    return T, bones, nv, total
 
 def lists(b):
     ch, p = {}, 0
@@ -133,11 +166,17 @@ def check(fn):
         # dc_skin_sh4.c, dc_strip_sh4.c read up to 26 bytes behind a packet: the file must go on there
         assert eb <= len(b) and all(pb + sb + 32 <= eb for _, _, sb, pb in lb), 'no 32 bytes of the file behind a packet'
         ma, mb = bytearray(a), bytearray(b)                # the rest: pointers and sizes zeroed, packets removed
-        for (va, fa, sa, pa), (vb, fb, sb, pb) in zip(la, lb):
+        o = U(a, ca[b'NSOB'][0] + 8) + B; mixed = set()      # vertex lists of a material that blends
+        for i in range(U(a, o + 56)):
+            ss = U(a, o + 60) + B + 20 * i
+            for k in range(U(a, ss + 4)):
+                ms = U(a, ss + 8) + B + 36 * k; mt = U(a, o + 20) + B + 8 * U(a, ms + 24)
+                if U(a, U(a, mt + 4) + B + 68) & 0x40: mixed.add(U(a, ms + 28))
+        for k0, ((va, fa, sa, pa), (vb, fb, sb, pb)) in enumerate(zip(la, lb)):
             assert fa == fb or (fa, fb) == (6, 0xA) and U(b, pb) == 0x004E4D31 and U(b, pb + 8) >> 16 == 0x83, 'flags'
             assert fa != 6 or fa != fb or U(b, pb) != 0x004E4D31 or not U(b, pb + 8) >> 16 & 0x80, 'flags 6 with s16 uvs'
             if U(b, pb) == 0x004E4D31 and fa & 0x10:
-                x, k, y = skin_check(a[pa:pa + sa], b[pb:pb + sb], fa & 0x20, fa & 2); f = 'f%x_' % fa
+                x, k, y = skin_check(a[pa:pa + sa], b[pb:pb + sb], fa & 0x20, fa & 2, k0 in mixed); f = 'f%x_' % fa
                 C[f + 'packets'] += 1; C[f + 'strips'] += x; C[f + 'batches'] += k; C[f + 'vertices'] += y; C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
             elif U(b, pb) == 0x004E4D31:
                 x = vif_strips(a[pa:pa + sa]); y, k = nm1_strips(b[pb:pb + sb])

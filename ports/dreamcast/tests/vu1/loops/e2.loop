@@ -1,0 +1,18 @@
+.sz 1
+.ptr r6 6
+.ptr r4 32
+	mov.w	@r6,r0
+	add	#6,r6
+	add	r5,r0
+	fmov	@r0+,fr2
+	fmov	@r0,fr4
+	add	r1,r0
+	fmov	@r0+,fr0
+	fmov	@r0,fr6
+	movca.l	r0,@r4	!L
+	add	#32,r4
+	fmov	fr6,@-r4	!L
+	fmov	fr0,@-r4	!L
+	fmov	fr4,@-r4	!L
+	fmov	fr2,@-r4	!L
+	add	#32,r4

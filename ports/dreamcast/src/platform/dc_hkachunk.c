@@ -20,6 +20,8 @@
 
 #define S32(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define HC_ARENA 0x8000u
+#define U8(a) (*(volatile uint8_t *)(uintptr_t)(a))
+typedef float __attribute__((may_alias)) hc_f;
 #define HC_N 8u
 #define HC_ARGS uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, \
     float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19
@@ -55,6 +57,160 @@ static inline uint32_t hc_src(uint32_t *s, uint32_t p) {
     p &= ~3u;
     for (uint32_t i = 0; i < 8; i++) { const uint32_t v = S32(p + 4 * i); d |= s[i] ^ v; s[i] = v; }
     return d;
+}
+
+/* ---- the decoder of a block, func_0053FA20 (desc, out): every track's n values (n = the block's frames).
+ * desc: +0 tracks, +4 n, +8 u8 raw values, +9 u8 width of all or +0x14 a byte a track, +0xC offsets, +0x10 scales, +0x18 data. A track's data: its raw floats, a bit a value
+ * (1: the code of zero), the other values' codes as a little-endian bit stream. The original makes a byte buffer of all codes (0x5465C0), floats of that (0x5469F0) and the
+ * wavelet's inverse in place, a copy a level (0x547380, 0x5470A0); here the codes become floats at once and a level is written interleaved.
+ * Same operations in the same order, products rounded, but: a product with a power of two is exact, so FMAC does it (not below 2^-126); products with the coefficients that are 0
+ * (tables 0x819400 / 0x819480) are left out, so a zero may have the other sign. The rest (first use of the tables, sizes, widths and codes the game's data does not have):
+ * the original. */
+uint32_t __real_func_0053FA20(uint32_t, uint32_t);
+#define HC_FS(a) (*(hc_f *)(uintptr_t)(a))
+#define HC_P2(s, c, x) __builtin_fmaf((c), (x), (s))        /* s + c x, c a power of two */
+#ifdef __sh__
+#define HC_LINE(q) do { register uint32_t z_ __asm__("r0") = 0; __asm__ __volatile__("movca.l %0,@%1" : : "z"(z_), "r"(q) : "memory"); } while (0)
+#else
+#define HC_LINE(q) ((void)(q))
+#endif
+/* the values 0-7 from the first eight coefficients */
+static __attribute__((noinline)) void hc_first(hc_f *restrict o, const hc_f *restrict d) {
+    const float d1 = d[1], d2 = d[2], d3 = d[3], d4 = d[4], d5 = d[5], d6 = d[6], d7 = d[7], d0 = d[0];
+    float a, b;
+    o[0] = HC_P2(HC_P2(HC_P2(d0, -0.5f, d1), -0.5f, d2), -0.5f, d4);
+    a = HC_P2(HC_P2(HC_P2(d0, -0.25f, d1), 0.0625f, d2), -0.0625f, d3) + 0.625f * d4;
+    o[1] = HC_P2(a, -0.125f, d5);
+    a = d0 + 0.625f * d2;
+    o[2] = HC_P2(HC_P2(HC_P2(a, -0.125f, d3), -0.25f, d4), -0.25f, d5);
+    a = HC_P2(d0, 0.25f, d1) + 0.1875f * d2;
+    a = a + -0.1875f * d3;
+    a = HC_P2(a, -0.125f, d4) + 0.75f * d5;
+    o[3] = HC_P2(a, -0.125f, d6);
+    b = HC_P2(HC_P2(d0, 0.5f, d1), -0.25f, d2);
+    o[4] = HC_P2(HC_P2(HC_P2(b, -0.25f, d3), -0.25f, d5), -0.25f, d6);
+    a = HC_P2(HC_P2(b, 0.25f, d3), -0.125f, d5) + 0.75f * d6;
+    o[5] = HC_P2(a, -0.125f, d7);
+    b = HC_P2(b + 0.75f * d3, -0.25f, d6);
+    o[6] = HC_P2(b, -0.25f, d7);
+    o[7] = b + 0.75f * d7;
+}
+/* a level: s values lo and s differences hi -> 2 s values o */
+static inline __attribute__((always_inline)) void hc_level(hc_f *restrict o, const hc_f *restrict lo, const hc_f *restrict hi, uint32_t s) {
+    float h = hi[0], v;
+    hc_f *q = o;
+    const hc_f *l = lo, *g = hi;
+    uint32_t i = s - 1;
+    *q = HC_P2(*l++, -0.5f, h); g++;
+    do { const float h1 = *g++, sum = h + h1; q += 2; h = h1; *q = HC_P2(*l++, -0.25f, sum); } while (--i);
+    q = o; g = hi; i = s - 1; v = *q;
+    do { const float v1 = q[2], sum = v + v1; v = v1; q[1] = HC_P2(*g++, 0.5f, sum); q += 2; } while (--i);
+    q[1] = *g + v;
+}
+/* a track's 8-bit codes, a multiple of four, as the original's VU0 path has them: c + s q, in w c = (1 + c) - 1.  cq: the codes.  Returns the number of codes in the stream */
+static __attribute__((noinline)) uint32_t hc_bytes(hc_f *restrict v, const uint8_t *mp, uint32_t cnt, uint32_t fill, float c, float s, uint8_t *restrict cq) {
+    const uint8_t *p = mp + ((cnt + 7) >> 3), *const p0 = p;
+    const float c3 = (1.0f + c) - 1.0f;
+    uint32_t b = 0, k = 0;
+    fill = (uint8_t)fill;
+    for (; k < cnt; k += 4) {
+        uint32_t q0 = fill, q1 = fill, q2 = fill, q3 = fill;
+        if (!(k & 4)) b = *mp++;
+        if (!(b & 1)) q0 = *p++;
+        if (!(b & 2)) q1 = *p++;
+        if (!(b & 4)) q2 = *p++;
+        if (!(b & 8)) q3 = *p++;
+        b >>= 4;
+        cq[0] = (uint8_t)q0; cq[1] = (uint8_t)q1; cq[2] = (uint8_t)q2; cq[3] = (uint8_t)q3; cq += 4;
+        v[0] = c + (float)(int32_t)q0 * s; v[1] = c + (float)(int32_t)q1 * s; v[2] = c + (float)(int32_t)q2 * s; v[3] = c3 + (float)(int32_t)q3 * s; v += 4;
+    }
+    return (uint32_t)(p - p0);
+}
+/* any other width m (1..16): off + (q + 0.5) f3.  all: the codes with the padding's.  ~0: not here */
+static __attribute__((noinline)) uint32_t hc_codes(hc_f *restrict v, const uint8_t *mp, uint32_t cnt, uint32_t all, uint32_t m, uint32_t fill, float off, float f3) {
+    const uint8_t *p = mp + ((all + 7) >> 3);
+    const uint32_t mask = (1u << m) - 1, over = m == 8 || m == 16 ? 0 : fill & ~mask;
+    const float fv = off + (0.5f + (float)(int32_t)(fill & mask)) * f3;
+    uint32_t coded = 0, acc = 0, b = 0;
+    int32_t nb = 0, left = (int32_t)cnt;
+    for (uint32_t k = 0; k < all; k++, b >>= 1) {
+        float x = fv;
+        if (!(k & 7)) { b = *mp++; if (b && over) return ~0u; }           /* its upper bits would go into the next codes */
+        if (!(b & 1)) {
+            coded++;
+            while (nb < (int32_t)m) { acc |= (uint32_t)*p++ << nb; nb += 8; }
+            x = off + (0.5f + (float)(int32_t)(acc & mask)) * f3;
+            acc >>= m; nb -= (int32_t)m;
+        }
+        if (--left >= 0) *v++ = x;
+    }
+    return coded;
+}
+uint32_t __wrap_func_0053FA20(uint32_t a0, uint32_t a1) {   /* argmask: 2 0 0 - */
+    const uint32_t nt = S32(a0), n = S32(a0 + 4), raw = S32(a0 + 8) & 0xFF, wid = S32(a0 + 8) >> 8 & 0xFF, cnt = n - raw;
+    const hc_f *of = (const hc_f *)(uintptr_t)S32(a0 + 0xC), *sc = (const hc_f *)(uintptr_t)S32(a0 + 0x10);
+    const uint8_t *w = (const uint8_t *)(uintptr_t)S32(a0 + 0x14);
+    uint32_t src = S32(a0 + 0x18), out = a1, t;
+    hc_f va[64] __attribute__((aligned(32))), vb[64] __attribute__((aligned(32)));
+    uint8_t cq[64];
+    float vc7 = 0.0f, vs7 = 0.0f, vc = 0.0f, vs = 0.0f;                      /* for the VU0 registers */
+    uint32_t set = 0, last = 0;
+    if ((n != 8 && n != 16 && n != 32 && n != 64) || raw > n || !U8(0x008A4658u) || !U8(0x008A4660u) || !U8(0x008A4668u)) goto real;
+    for (t = 0; t < nt; t++, out += 4 * n) {
+        const uint32_t m = w ? *w++ : wid, left = (cnt * m + 7) >> 3;
+        const float o = *of++, s = *sc++;
+        float x;
+        uint32_t fill, all, coded, i;
+        if (m - 1 > 15 || (m == 8 && !(cnt & 3) && ((out | 4 * raw) & 15))) goto real;
+        if ((src & 0xFFF) < 0xFE0) __builtin_prefetch((const void *)(uintptr_t)(src + 32));   /* (not into the next page: it may be none) */
+        x = ((float)(int32_t)(1u << m) * -o) / s;                       /* the code of zero */
+        { union { float f; uint32_t u; } y = { x }; if ((y.u & 0x7F800000u) == 0x7F800000u) goto real; }
+        fill = 2147483648.0f <= x ? (uint32_t)(int32_t)(x - 2147483648.0f) | 0x80000000u : (uint32_t)(int32_t)x;
+        if (fill == 1u << m) fill--;
+        all = m == 8 ? cnt : (left << 3) / m;
+        for (i = 0; i < raw; i++) {
+            const uint8_t *const q = (const uint8_t *)(uintptr_t)(src + 4 * i);
+            const uint32_t u = q[0] | q[1] << 8 | q[2] << 16 | (uint32_t)q[3] << 24;
+            if ((u & 0x7F800000u) > 0x70000000u) goto real;                  /* no number to calculate with */
+            memcpy(&va[i], &u, 4);
+        }
+        {
+            const uint8_t *const mp = (const uint8_t *)(uintptr_t)(src + 4 * raw);
+            const float f3 = HC_FS(0x00819390u + 4 * m) * s;
+            if (m == 8 && !(cnt & 3)) {
+                vc7 = 0.5f * f3 + o; vs7 = f3; set = 1;
+                if (cnt) { vc = vc7; vs = vs7; last = cnt; }
+                coded = hc_bytes(va + raw, mp, cnt, fill, vc7, f3, cq);
+            } else if ((coded = hc_codes(va + raw, mp, cnt, all, m, fill, o, f3)) == ~0u) goto real;
+        }
+        src += (coded * m + 32 * raw + all + 7) >> 3;
+        {
+            hc_f *const d = (hc_f *)(uintptr_t)out, *lo = vb, *hi = va + 8;
+            uint32_t k = 8;
+            if (!(out & 31)) for (i = 0; i < n; i += 8) HC_LINE(d + i);
+            if (n == 8) { hc_first(d, va); continue; }          /* all the game has */
+            hc_first(vb, va);
+            hc_f vc[64] __attribute__((aligned(32)));
+            for (; 2 * k < n; k *= 2) { hc_f *const nx = lo == vb ? vc : vb; hc_level(nx, lo, hi, k); lo = nx; hi = va + 2 * k; }
+            hc_level(d, lo, hi, k);
+        }
+    }
+    if (set) {                                                  /* vf7 c, vf10 s: the last track's; vf8 q, vf9, ACC, vf11: the last one's that had codes */
+        for (int r = 7; r <= 10; r += 3) {
+            union { float f; int32_t i; } y = { r == 7 ? vc7 : vs7 };
+            int32_t *const f = (int32_t *)(void *)dc_vu0_vf[r];
+            f[0] = y.i; f[1] = y.i >> 31; f[2] = 0; f[3] = 0;
+        }
+        if (last) for (int l = 0; l < 4; l++) {
+            const uint32_t q = cq[last - 4 + l];
+            const float c = l == 3 ? (1.0f + vc) - 1.0f : vc, y = (float)(int32_t)q;
+            memcpy(&dc_vu0_vf[8][l], &q, 4);
+            dc_vu0_acc[l] = c; dc_vu0_vf[9][l] = y; dc_vu0_vf[11][l] = c + y * vs;
+        }
+    }
+    return 0;
+real:
+    return __real_func_0053FA20(a0, a1);
 }
 
 uint32_t func_0053FD00(HC_ARGS);
@@ -101,7 +257,6 @@ uint32_t __wrap_func_0053FE40(HC_ARGS) {
     return hc_block(a0, a1, a2);
 }
 
-typedef float __attribute__((may_alias)) hc_f;
 #define HC_F(a) (*(hc_f *)(uintptr_t)(a))
 /* func_00540010 for two frames of one kept block; 0 = not done. Tracks: u16 masks at anim+0x54 + +0x3C, bits 0-1 / 2-3 /
  * 4-5 = 2: no translation / rotation / scale; else one bit a component from bit 6 on: sampled (1) or the next constant of

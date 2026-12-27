@@ -539,47 +539,39 @@ void dc_vu1_prof_report(void) {
 /* ---------------------------------------------------------------- UNPACK */
 /* n >= 1 qwords from s to d (V4-32 with STCYCL n/n: the data is the VU memory image).  SH-4: FMOV.D pairs with FPSCR.SZ
  * set when both are 8-byte aligned (VIF data follows a 32-bit VIFcode, so the source may be only 4-byte aligned); KOS
- * saves / resets FPSCR on interrupt entry, so SZ set here never leaks into a handler.  Two qwords per iteration (an odd
- * one first): four pair loads, then four pre-decrement pair stores from the pair's end (5.5 instead of 8 instructions
- * per qword); FMOV.D moves bits unchanged and source / destination never overlap (VIF packet -> VU memory). */
+ * saves / resets FPSCR on interrupt entry, so SZ set here never leaks into a handler.  FMOV.D moves bits unchanged and
+ * source / destination never overlap (VIF packet -> VU memory).  Test: tests/vu1/qcopy.sh */
 static inline void qcopy(uint32_t *d, const uint32_t *s, uint32_t n) {
 #ifdef DC_VU_SH4
     if (!(((uintptr_t)d | (uintptr_t)s) & 7)) {
-        uint32_t fp, t;
-        __asm__ __volatile__(
-            "sts fpscr,%[fp]\n\t"
-            "mov %[fp],%[t]\n\t"
-            "or %[sz],%[t]\n\t"
-            "lds %[t],fpscr\n\t"
-            "shlr %[n]\n\t"
-            "bf 2f\n\t"
-            "fmov @%[s]+,dr0\n\t"
-            "fmov @%[s]+,dr2\n\t"
-            "fmov dr0,@%[d]\n\t"
-            "add #8,%[d]\n\t"
-            "fmov dr2,@%[d]\n\t"
-            "add #8,%[d]\n"
-            "2:\n\t"
-            "tst %[n],%[n]\n\t"
-            "bt 3f\n\t"
-            "add #32,%[d]\n"
+        /* two qwords at a time, a whole line of data memory: allocated with MOVCA.L (no read from RAM), the source's next line on its way */
+        if ((uintptr_t)d & 16) { const uint32_t a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; d += 4; s += 4; n--; }
+        uint32_t l = n >> 1, t;
+        if (l) __asm__ __volatile__(
+            "fschg\n\t"
+            "mov %[s],%[t]\n\t"
+            "add #32,%[t]\n"
             "1:\n\t"
+            "pref @%[t]\n\t"
+            "add #32,%[t]\n\t"
             "fmov @%[s]+,dr0\n\t"
             "fmov @%[s]+,dr2\n\t"
             "fmov @%[s]+,dr4\n\t"
             "fmov @%[s]+,dr6\n\t"
-            "dt %[n]\n\t"
+            "movca.l r0,@%[d]\n\t"
+            "add #32,%[d]\n\t"
+            "dt %[l]\n\t"
             "fmov dr6,@-%[d]\n\t"
             "fmov dr4,@-%[d]\n\t"
             "fmov dr2,@-%[d]\n\t"
             "fmov dr0,@-%[d]\n\t"
             "bf.s 1b\n\t"
-            "add #64,%[d]\n"
-            "3:\n\t"
-            "lds %[fp],fpscr\n"
-            : [s] "+r"(s), [d] "+r"(d), [n] "+r"(n), [fp] "=&r"(fp), [t] "=&r"(t)
-            : [sz] "r"(0x100000u)
+            "add #32,%[d]\n\t"
+            "fschg"
+            : [s] "+r"(s), [d] "+r"(d), [l] "+r"(l), [t] "=&r"(t)
+            :
             : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "t", "memory");
+        if (n & 1) { const uint32_t a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
         return;
     }
     do { const uint32_t a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; d += 4; s += 4; } while (--n);
@@ -1456,16 +1448,21 @@ static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t s
         i += n;
     }
 }
-/* a strip of n skinned records as the exporter's codes: STCYCL 4/4, NOP, NOP, UNPACK V4-32 to TOP, MSCNT */
-static void nm_skin_codes(const dc_nm1_sk_t *r, const uint32_t n, const uint32_t one, const uint32_t color, const nm_ctx_t *const x) {
+/* a strip of n vertices of a skinned part as the exporter's codes: STCYCL 4/4, NOP, NOP, UNPACK V4-32 to TOP, MSCNT */
+static void nm_skin_codes(const dc_nm1_part_t *const p, const dc_nm1_ev_t *e, const uint32_t n, const uint32_t one, const uint32_t color, const nm_ctx_t *const x) {
     uint32_t *const c = nm_tmp, *d = c + 12;
+    const dc_nm1_sk_t *const u = dc_nm1_verts(p, color);
     c[0] = 0x01000404u; c[1] = c[2] = 0; c[3] = 0x6C000000u | (2 + 3 * n) << 16 | (vif.tops_cur & 0x3FF); memcpy(c + 4, nm_ht[n], 32);
-    for (uint32_t i = 0; i < n; i++, r++, d += 12) {
+    for (uint32_t i = 0; i < n; i++, e++, d += 12) {
         float *const f = (float *)d;
-        const uint32_t b = r->b >> 4, a = r->a >> 4;
+        const dc_nm1_run_t *q = dc_nm1_runs(p);
+        uint32_t k = e->o / 24u;
+        const dc_nm1_sk_t *const r = u + k;
+        while (k >= q->n) k -= q++->n;
+        const uint32_t b = 4u * q->b, a = 4u * q->a;
         f[0] = r->p[0]; f[1] = r->p[1]; f[2] = r->p[2]; f[3] = (float)r->w * (1.0f / 65535.0f);
         f[4] = (float)r->n[0] * (1.0f / 32767.0f); f[5] = (float)r->n[1] * (1.0f / 32767.0f); f[6] = (float)r->n[2] * (1.0f / 32767.0f); f[7] = 1.0f;
-        f[8] = (float)r->uv[0] * (1.0f / 2048.0f); f[9] = (float)r->uv[1] * (1.0f / 2048.0f); d[10] = b; d[11] = a;
+        f[8] = (float)e->uv[0] * (1.0f / 2048.0f); f[9] = (float)e->uv[1] * (1.0f / 2048.0f); d[10] = b; d[11] = a;
         if (color) { const uint32_t c = dc_nm1_sk_col(r), h = (c >> 1 & 0x7F7F7F7Fu) + (c & 0x01010101u); d[4] = h >> 16 & 255; d[5] = h >> 8 & 255; d[6] = h & 255; d[7] = h >> 24; }
         if (one) { d[3] = b; f[10] = 1.0f; f[11] = 1.0f; }   /* uv 1 1 (a653623f: 1 / w = Q x the first 1; 4428160b sets that word itself, pc 111) */
     }
@@ -1478,23 +1475,29 @@ static int nm_two(const uint32_t s, const uint32_t one) {
     const uint32_t f = prog_at(2), k = one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2, u = sd_rn[s] == (k | DC_STRIP_TWO);
     return (u || sd_rn[s] == (k | DC_STRIP_ENV)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == part1[u][one != 0];
 }
+uint32_t dc_skin_mesh;
 static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
-    const uint32_t *const ns = (const uint32_t *)(h + 1), nb = h->nb, one = h->fmt & DC_NM1_BONE1, color = h->fmt & DC_NM1_TA;
+    const uint32_t one = h->fmt & DC_NM1_BONE1, color = h->fmt & DC_NM1_TA;
     const uint32_t plain = color ? one ? DC_STRIP_SKINC1 : DC_STRIP_SKINC2 : one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2;
-    const dc_nm1_sk_t *r = (const dc_nm1_sk_t *)(ns + nb);
-    uint32_t ask = 1;
-    DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb);
+    const dc_nm1_part_t *p = (const dc_nm1_part_t *)(h + 1);
+    uint32_t ask;
+    dc_skin_mesh = 0;
+    DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
+    for (uint32_t np = w[5]; np; np--, p = (const dc_nm1_part_t *)((const uint32_t *)p + p->words)) {
+    const uint32_t *const ns = (const uint32_t *)(p + 1), nb = p->nb;
+    const dc_nm1_ev_t *r = (const dc_nm1_ev_t *)(dc_nm1_verts(p, color) + p->nu);
+    ask = 1;                                                      /* (0: a run ended before its part did) */
     for (uint32_t i = 0; i < nb;) {
         sd_m_t m;
         const uint32_t s = nm_prog(&m), top = vif.tops_cur;
         if (ask & (uint32_t)(m.fn != 0) && ((sd_rn[s] & ~(uint32_t)(DC_STRIP_SKNC | DC_STRIP_SKENV)) == plain || (!color && nm_two(s, one))) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
             const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
             uint32_t c = 0;
-            if ((dc_vu1_tail != 0) & !sd_tb[s]) tail_run();
+            if ((dc_vu1_tail != 0) & !sd_tb[s]) { tail_run(); dc_skin_mesh = 0; }
             const uint32_t fp = sd_fpscr();
             dc_vu1_cur_prog = (uint16_t)s;
-            if (tb[0] == top && fp == (fp | 1u | (1u << 18)) && (c = dc_skin_run(&dc_vu1, sd_rn[s], ns + i, nb - i, w[4], r, tb))) {
+            if (tb[0] == top && fp == (fp | 1u | (1u << 18)) && (c = dc_skin_run(&dc_vu1, sd_rn[s], ns + i, nb - i, w[4], r, tb, p))) {
                 dc_vu1.itop = vif.itops;
                 vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
                 vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;
@@ -1505,20 +1508,21 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
                 continue;
             }
         }
-        ask = 1;
+        ask = 1; dc_skin_mesh = 0;
         for (uint32_t n = ns[i] >> 26, st = ns[i] & 0x3FFFFFFu, j = 0, e; j < n; j = e, st &= st - 1) {
             e = st ? (uint32_t)__builtin_ctz(st) : n;
-            nm_skin_codes(r, e - j, one, color, x);
+            nm_skin_codes(p, r, e - j, one, color, x);
             r += e - j;
         }
         i++;
+    }
     }
     return nwords;
 }
 /* the packet from batch t on, its records at p */
 static __attribute__((noinline)) uint32_t nm_rest(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t, const uint32_t *p, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
-    const dc_nnmesh_pk_t *const te = (const dc_nnmesh_pk_t *)(h + 1) + h->nb;
+    const dc_nnmesh_pk_t *const te = dc_nm1_batches(h) + h->nb;
     const uint32_t rec = h->fmt & (DC_NM1_TA | DC_NM1_LIT), lit = h->fmt & DC_NM1_LIT, fmt = h->fmt & DC_NM1_FMT, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
     const nm_ctx_t x = { vifcnt, ubytes, mbytes, cl, wl };
     sd_m_t m;
@@ -1592,7 +1596,7 @@ static __attribute__((noinline)) uint32_t nm_rest(const uint32_t *w, uint32_t nw
 uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     if (h->fmt & DC_NM1_SKIN) { const nm_ctx_t y = { vifcnt, ubytes, mbytes, cl, wl }; return nm_skin(w, nwords, &y); }
-    const dc_nnmesh_pk_t *const t = (const dc_nnmesh_pk_t *)(h + 1);
+    const dc_nnmesh_pk_t *const t = dc_nm1_batches(h);
     const uint32_t *p = (const uint32_t *)(t + h->nb), nb = h->nb, fmt = h->fmt, s = prog_at(dc_vu1.tpc), fp = sd_fpscr();
     uint32_t c = 0;
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb);
@@ -1759,7 +1763,7 @@ static __attribute__((noinline)) uint32_t quad_packet(const uint32_t *w, uint32_
 }
 #endif
 #ifndef DC_NOSTATS
-static uint32_t same_n, same_bad;
+static uint32_t same_n, same_bad, ref_n, ref_same, ref_bad, ref_new;
 /* a packet dc_gspacket.c leaves out in the builds without statistics: VU1 must have its words already, and STCYCL be 4/4 */
 static __attribute__((noinline)) void same_check(const uint32_t *w, const uint32_t n) {
     const uint32_t ad = w[3] & 0x3FF;
@@ -1769,6 +1773,17 @@ static __attribute__((noinline)) void same_check(const uint32_t *w, const uint32
     if ((bad | (vif.cl ^ 4) | (vif.wl ^ 4) | vif.mode) && ++same_bad <= 16)
         printf("VU1-GUARD constant left out: %#lx, %lu qwords, %s, STCYCL %lu/%lu, prog %u\n", (unsigned long)ad, (unsigned long)n, bad ? "other words" : "same words",
                (unsigned long)vif.cl, (unsigned long)vif.wl, dc_vu1_cur_prog);
+}
+/* a material by reference, at the kick: written to since the draw? (a line, no fault by itself)  marked "same": VU1 must have its words */
+void dc_vu1_ref_check(const uint32_t flush, const uint32_t code, const uint32_t *w, const uint32_t qwc) {
+    const uint32_t ad = code & 0x3FF;
+    if (flush >> 24 != 0x11 || !(flush & 0x4000) || ad + qwc > 1024) return;
+    ref_n++;
+    if (((flush ^ gp_ref_sum(w, qwc)) & 0x3FFF) && ++ref_new <= 8) printf("VU1 material %p for %#lx written to between draw and kick\n", (const void *)w, (unsigned long)ad);
+    if (!(flush & 0x8000)) return;
+    ref_same++;
+    if (memcmp(&dc_vu1.mem[ad], w, 16 * qwc) && ++ref_bad <= 16)
+        printf("VU1-GUARD material left out: %p for %#lx, other words, prog %u\n", (const void *)w, (unsigned long)ad, dc_vu1_cur_prog);
 }
 #endif
 uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
@@ -1894,6 +1909,7 @@ void dc_vu1_report(void) {
            s->runs, s->native, s->native_fallback, s->native_lib, s->lib_clip, s->ta_direct, s->xgkick, s->unpack, s->mscal,
            s->dispatch_miss, s->progs_used, s->native_cull, s->cull_lib, s->cull_bf, s->cull_bf_tris, s->ta_tris, s->ta_adc);
     DC_STAT(printf("VU1 constants left out without statistics: %lu, not the same %lu\n", (unsigned long)same_n, (unsigned long)same_bad));
+    DC_STAT(printf("VU1 materials by reference: %lu, left out without statistics %lu, not the same %lu, written to before the kick %lu\n", (unsigned long)ref_n, (unsigned long)ref_same, (unsigned long)ref_bad, (unsigned long)ref_new));
     DC_STAT(printf("VU1 noted inits: registers asked for after a constant had changed %u | program words changed %u | in micro memory %u\n", (unsigned)note_lost, (unsigned)pk_bad, (unsigned)pm_n));
 #if DC_VU1_NATIVE
     if (dc_vu1n_bf_report) dc_vu1n_bf_report();    /* weak here: dc_vu1.c alone (tests/vu1 vif1run_eq, unpack_eq) links */

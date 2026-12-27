@@ -2,7 +2,7 @@
 """Skinned meshes with vertex colours (flags 0x12 / 0x32: 1a472631 / eb12b6d1) as DC_NM1_SKIN records: the programs' output before and after.
 
 usage: skinc_test.py MESHRUN WORKDIR MODEL.sno...      (MESHRUN: tests/vu1/Makefile; host, no emulator; the strips themselves: tests/vu1/stripbench.sh)
-One corpus with random bones, the disc's packets and the converter's records (vmc_nm1.py), which dc_nnmesh_run gives the same programs as VIF codes.  meshrun checks
+One corpus with random bones, the disc's packets and the converter's parts (vmc_nm1.py --keep: the strips in their order), which dc_nnmesh_run gives the same programs as VIF codes.  meshrun checks
 the translation against the reference interpreter and keeps the GIF packets: every vertex must have the same colour (above 0x80 is the PVR's 255 like 0x80), ADC bit, fog and q,
 a one-bone vertex the same position, a two-bone one within 1 / 16 pixel (the weight in 1 / 65535), s / q and t / q within 1 / 4096.  Controls: a colour, a weight, a bone, a uv changed in the
 records must each fail."""
@@ -29,13 +29,13 @@ def broken(src, dst, bad):
     b = bytearray(open(src, 'rb').read()); M, so = meshes(src)
     for m in M:
         if m[8] not in (0x12, 0x32): continue
-        o = struct.unpack_from('<I', b, so + 16 * m[5])[0]; r = o + 32 + 4 * struct.unpack_from('<H', b, o + 8)[0]
-        if bad == 'colour': b[r + 21] ^= 8
-        elif bad == 'uv': b[r + 16] ^= 16
-        elif bad == 'bone': struct.pack_into('<2H', b, r, *[64 if x != 64 else 0 for x in struct.unpack_from('<2H', b, r)])
+        p = struct.unpack_from('<I', b, so + 16 * m[5])[0] + 32; nb, nu, nr, _ = struct.unpack_from('<4H', b, p); q = p + 8 + 4 * nb; r = q + 4 * nr + (2 * nb + 3 & ~3); e = r + 20 * nu
+        if bad == 'colour': b[r + 13] ^= 8                  # the first part's first vertex (in some strip), run, strip vertex; all weights
+        elif bad == 'uv': b[e + 2] ^= 16
+        elif bad == 'bone': b[q:q + 2] = [1 if x != 1 else 0 for x in b[q:q + 2]]
         elif bad == 'weight':
-            n = struct.unpack_from('<I', b, o + 12)[0]; k = [r + 28 * i for i in range(n)]; k = [x for x in k if struct.unpack_from('<2H', b, x)[0] != struct.unpack_from('<2H', b, x)[1]]
-            for x in k: b[x + 27] ^= 0x20
+            k = sum(n for x, y, n in struct.iter_unpack('<2BH', b[q:q + 4 * nr]) if x == y)
+            for x in range(k, nu): b[r + 20 * x + 19] ^= 0x20
     open(dst, 'wb').write(b)
 def compare(a, b, M):
     n = collections.Counter(); w = [0, 0.0]; err = ''
@@ -55,7 +55,7 @@ def compare(a, b, M):
     return n, w, err
 fail = 0
 for name, args in (('whole', []), ('close', ['--dist', '0.9']), ('turned', ['--yaw', '2.5'])):
-    c = os.path.join(work, name + '.vmc'); py('mesh_corpus.py', c, *args, '--bones-seed', '7', *models); py('vmc_nm1.py', c, c + '2'); M = meshes(c)[0]; A = gif(c)
+    c = os.path.join(work, name + '.vmc'); py('mesh_corpus.py', c, *args, '--bones-seed', '7', *models); py('vmc_nm1.py', c, c + '2', '--keep'); M = meshes(c)[0]; A = gif(c)
     for bad in ('',) + (('colour', 'uv', 'bone', 'weight') if name == 'whole' else ()):
         d = c + '2'
         if bad: broken(d, c + '3', bad); d = c + '3'

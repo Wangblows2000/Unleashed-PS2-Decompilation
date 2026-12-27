@@ -50,11 +50,12 @@ static uint32_t F(unsigned i) { return (i + 1) << 16; } static uint32_t fidx(uin
 static int frec(unsigned i) { return fown[i] != NOWN && v_sa[fown[i]] && v_pst[fown[i]]; }
 static int ffile(unsigned i) { return frec(i) && v_pst[fown[i]] == PST_CLEAN; }
 static int fhot_has(uint32_t sa) { (void)sa; return 0; } static int adpend(unsigned i) { (void)i; return 0; } static int rt_room(void) { return 0; } static int rt_store(unsigned i) { (void)i; return 0; }
-static void fforget(region_t *r, uint32_t p) { (void)r; v_sa[p] = 0; } static int zr_cheap(unsigned i, uint32_t *h) { (void)i; (void)h; return 0; }
+static void fforget(region_t *r, uint32_t p) { (void)r; v_sa[p] = 0; } static int zr_cheap(unsigned i, uint32_t *h, uint32_t *ab) { (void)i; (void)h; (void)ab; return 0; }
 static uint32_t dropped[NPG], stored[NPG];
 static void leave(unsigned i) { v_apt[fown[i]] = 0; fown[i] = NOWN; fref[i] = 0; afree[nafree++] = F(i) | 0x80000000u; }
 static int fdrop(unsigned i, int m) { (void)m; if (!frec(i)) return 0; dropped[fown[i]]++; fs.drops++; v_pst[fown[i]] = PST_NONE; leave(i); return 1; }
 static int zr_store(unsigned i, int m) { (void)m; stored[fown[i]]++; zs.stored++; leave(i); return 1; }
+static int zr_store_p(unsigned i, int m, uint8_t *p, uint32_t n, const uint32_t *ab, int sp) { (void)p; (void)n; (void)ab; (void)sp; return zr_store(i, m); }
 static void tlb_flush_dyn(void) {} static uint32_t dc_zr_frames(void) { return 0; }
 static uint32_t anon_frame_raw(void) { return nafree ? afree[--nafree] : 0; }
 static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh);
@@ -118,6 +119,18 @@ int main(void) {
         while (nafree < 3) { const uint32_t f = zr_reclaim(); CHECK(f, "no victim"); if (!f) break; afree[nafree++] = f; }
     }
     CHECK(fs.drops <= 1 && sum(stored + 24, 8) >= 2 && !disc, "unused: %u drops, %u stored", (unsigned)fs.drops, (unsigned)sum(stored + 24, 8));
+    /* slow updates (2 s), pages in use two over the pool, sweeps all through the update: a page used once an update is in use. The one that
+     * leaves is no file page as long as others can go (by the wall clock every file page was "1 s unseen": disc reads) */
+    for (int slow = 0; slow < 2; slow++) {
+        reset(16, 16);
+        for (uint32_t p = 0; p < 16; p++) slot[p] = 0;   /* VRAM has none of them */
+        for (int u = 0; u < 60; u++) {
+            use_update();
+            for (uint32_t p = 0; p < 34; p++) { clk += slow ? 60 : 3; touch(p < 32 ? p : p + 8); }
+        }
+        printf("filedrop_host: %s updates, 2 pages over: %u file pages in use dropped, %d disc reads\n", slow ? "slow" : "quick", (unsigned)fs.drops, disc);
+        CHECK(!fs.drops && !disc, "%s updates: %u drops, %d disc reads", slow ? "slow" : "quick", (unsigned)fs.drops, disc);
+    }
     play = 1;
     reset(32, 0);                                        /* nothing but file pages in use */
     for (uint32_t p = 0; p < 32; p++) touch(p);

@@ -682,6 +682,24 @@ upload sets, hashes, IMAGE data, PACKED vertices, ta_pack). gs_pvr.c 138.6 -> 11
 over these files, of it gs_pvr.c -0.69 / -0.59: an upper estimate, the extra instructions are not in it. gs_pvr.c: pvrtest_adc's lists are the same. The other files: bit-equal output is **still to be shown by ab.py**.
 gamelink's `hot_o2` units at -O2 are not worth a change: about 2,000 of 116,000 misses an update.
 
+### Literal pools after the link (tools/litpack.py, hw-litpack 2026-12-27)
+Pc-relative loads cost 5.0 / 6.7 ms of an update (Dragon Road / Egg Base, lod4h dumps), 3.6 / 4.9 ms of it operand cache misses: a pool lies in the order of the code, so words of paths
+nobody takes stand between the used ones. The step after PINCHECK / PLACECHECK works on the linked ELF, no address, size or section changes:
+- words that `src/mem/lit_reads.xz` (tools/prof/litprof.py, from cache simulator traces) shows as read close together change places so that they share lines; equal words are read from one place. A word stays
+  in reach of its loads and, in .cold, in its 4 KiB page.
+- `mov.l lit,Rn / jsr @Rn` (jmp) with a target within 4 KB becomes `nop / bsr` (bra), only when the target does not read Rn and nothing behind the call counts on it. libgcc's `___moddi3` calls twice through one r3
+  because its helper leaves r3 alone, GCC's -fipa-ra does the same: the first version missed that and the disc crashed at boot.
+
+Functions tools/lit/elf_lit.py does not understand completely stay as they are (84 of 31,413 in c20). The tool compares every load of the result with the ELF it got and writes nothing after a difference.
+`blkcheck.py NEW OLD LIST` (LIST: the changed functions) proves the same independently, registers kept over calls included. c20, all 4,088 changed
+functions (names with several copies counted per copy): 4,008 proven the same, 122 not: 111 differ only in the r0 / r1 left at a return (the address that is no longer loaded, no result), 10 have a switch table
+whose padding byte the walk takes for a way, `__vfprintf_r` has too many ways. A few of each kind were read by hand. The version with the `___moddi3` fault is caught. coldpack.py and coldsum.py copy bytes and run afterwards.
+pinned.py follows relocations: run it on the ELF before litpack (the Makefile does), a bsr has none.
+
+**Estimate, not measured in a run**: replay of the five traces of 24 Dec: 14 % fewer missed literal lines on their own (c20: 101,218 -> 87,225), 0.2-0.35 ms an update.
+The profile names functions and values, so it survives a rebuild; litpack prints how many of its reads it found (c20: 55 %, the tree it was traced in: 95 %). Make it again when a new trace set exists:
+`tools/prof/litprof.py src/mem/lit_reads.xz sym.elf dr.trc:3 egb.trc:3 n3.trc:4 m60.trc:2 tut.trc:2`
+
 ### Tables, hw-int 2026-12-22 (release flags; ms per game update at 200 MHz)
 | Window | instructions | issue | I-stall (misses) | D-stall (read / write misses, write-backs) | uncached | busy |
 |---|---|---|---|---|---|---|
