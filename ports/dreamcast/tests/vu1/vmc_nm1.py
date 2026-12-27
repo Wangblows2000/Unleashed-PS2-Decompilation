@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A mesh corpus with its mesh packets as native packets (NM1): vmc_nm1.py IN.vmc OUT.vmc
 IN.vmc OUT.vmc --rigid: the skinned meshes left as they are (their records round: tests/vu1/stripbench.sh compares them).  
+IN.vmc OUT.vmc --keep: skinned strips in the file's order.
 IN.vmc OUT.vmc --capped: tests/vu1/nntest.sh's reference.  The converter is the game's (assets/tools/sno/afs_plugin.py packet()); a packet it leaves alone stays."""
 import importlib.util, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,7 +19,7 @@ for i, (off, qwc, kind, key) in enumerate(st):
     if kind == 3:
         if '--capped' in sys.argv:      # the packets as they are; colours over 0x80 of those that become records cut to 0x80 (the PVR's 255 either way),
             # lit ones with the records' rounding
-            r = plug.packet(d, fl.get(i, 0))
+            r = plug.packet(d, fl.get(i, 0), free='--keep' not in sys.argv)
             if fl.get(i, 0) & 0x10: pass           # (skinned)
             elif r is not None and r[10] & plug.TA:
                 d = bytearray(d)
@@ -35,7 +36,7 @@ for i, (off, qwc, kind, key) in enumerate(st):
                         for k in range(2): g.pack_into(d, 4 * t + 8 * j + 4 * k, struct.unpack_from('<h', q, 24 * j + 2 * k)[0] / us)
                 d = bytes(d); conv += 1
             r = None
-        else: r = None if fl.get(i, 0) & 0x10 and '--rigid' in sys.argv else plug.packet(d, fl.get(i, 0))
+        else: r = None if fl.get(i, 0) & 0x10 and '--rigid' in sys.argv else plug.packet(d, fl.get(i, 0), free='--keep' not in sys.argv)
         if r is not None: d = r; conv += 1
     struct.pack_into('<4I', out, os_ + 16 * i, len(out), len(d) // 16, kind, key); out += d
 struct.pack_into('<I', out, 28, len(out))
