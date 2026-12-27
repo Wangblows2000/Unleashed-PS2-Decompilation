@@ -71,7 +71,7 @@ static void fforget(region_t *r, uint32_t p) { (void)r; (void)p; }
 static void xc_free(region_t *r, uint32_t p) { (void)r; (void)p; }
 static void fhash_ab(uint32_t f, uint32_t *ab) { (void)f; (void)ab; }
 static uint32_t ab_hash(const uint32_t *ab, void *x) { (void)ab; (void)x; return 1; }
-static uint32_t pt_make_to(uint32_t f, uint32_t m, const uint32_t *ab, uint8_t *d, uint32_t n) { (void)f; (void)m; (void)ab; (void)d; (void)n; return 0; }
+static uint32_t pt_make_to(uint32_t f, uint32_t m, uint32_t *ab, uint8_t *d, uint32_t n, int s) { (void)f; (void)m; (void)ab; (void)d; (void)n; (void)s; return 0; }
 static void pev_add(region_t *r, uint32_t p, int e, int x) { (void)r; (void)p; (void)e; (void)x; }
 static void tlb_flush_dyn(void) {}
 static uint32_t polls;                                    /* of one compress: 8 pieces */
