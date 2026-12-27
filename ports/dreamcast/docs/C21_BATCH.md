@@ -58,6 +58,7 @@ Delete this file when the batch is through.
 | fc51ab227 | stats report: two lines about the two passes (hw-mesh22; stats build only; read by ac11) | 0 | NOT in the c21 discs (chain already running): from the second link c21b on |
 | b366149da | GS registers lie by context: a material's writes in two cache lines (hw-iopq 4e3692394; read by ac11) | -0.03 to -0.06 all | NOT in the c21 discs, from c21b on. Suspect if blend, texture or depth of a material is wrong, above all two-layer ones |
 | c7b7cc8e6 | tests/pvr/quad_run.sh compiles again (hw-iopq 67dd68a42; tests only) | 0 | - |
+| 8bd9e9a25 | body out of the broadphase 0x60CA10 + 0x60CCC0 native (hw-solver; read by a246) | -0.05 EGB | NOT in the c21 discs, from c21b on |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
