@@ -1,4 +1,4 @@
-/* tools/maskwatch.py's stubs on sh4run: every argument, the result and r8-r14 pass through; hits only with IMASK or on the interrupt thread */
+/* tools/maskwatch.py's stubs on sh4run: every argument, the result and r8-r14 pass through; hits only with IMASK, with BL or on the interrupt thread */
 #include <stdint.h>
 int printf(const char *, ...);
 extern uint8_t dc_maskwatch_ran[]; extern const uint16_t dc_maskwatch_n;
@@ -20,12 +20,12 @@ uint32_t __real_f2(void) { return 9; }
 static void sr(uint32_t v) { register uint32_t r4 __asm__("r4") = v; __asm__ volatile("trapa #3" :: "r"(r4)); }
 int main(void) {
     uint32_t bad = 0, want = 0;
-    for (uint32_t t = 0; t < 24; t++) {
-        const int m = t & 3;                        /* 1: masked, 2: interrupt thread, 3: a bit beside IMASK only */
-        sr(0x40000000u | (m == 1 ? 0x10u << (t >> 3) : m == 3 ? 0x101u : 0)); thd_current = (void *)(m == 2 ? 2 : 1);
+    for (uint32_t t = 0; t < 40; t++) {
+        const int m = t % 5;                        /* 1: masked, 2: interrupt thread, 3: other bits only, 4: BL */
+        sr(0x40000000u | (m == 1 ? 0x10u << (t / 5 & 3) : m == 3 ? 0x20000101u : m == 4 ? 0x10000000u : 0)); thd_current = (void *)(m == 2 ? 2 : 1);
         const big r = __wrap_f0(t, 2, 3, 4, 5, 6, 1.f, 2.f, 3.f, 4.f, 5.f, 6.f, 7.f, 8.f);
         const uint32_t h0 = hits, f0 = fnseen; const uint32_t x = __wrap_f1(t, 7), h1 = hits;
-        if (m == 1 || m == 2) { want += 2; bad += f0 != (uint32_t)__real_f0 || fnseen != (uint32_t)__real_f1 || prseen - (uint32_t)main > 0x400 || !(srseen >> 30); }
+        if (m == 1 || m == 2 || m == 4) { want += 2; bad += f0 != (uint32_t)__real_f0 || fnseen != (uint32_t)__real_f1 || prseen - (uint32_t)main > 0x400 || !(srseen >> 30); }
         bad += h0 + (h1 - h0) != want || r.v[0] != t + 4 + 9 + 16 || r.v[1] != 35 || r.v[2] != 30 || r.v[3] != 133 || r.v[4] != 77 || x != t * 3 + 7;
     }
     bad += dc_maskwatch_n != 3 || dc_maskwatch_ran[0] != 1 || dc_maskwatch_ran[1] != 1 || dc_maskwatch_ran[2] != 0;

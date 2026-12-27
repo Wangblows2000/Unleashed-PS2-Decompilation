@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""maskwatch.py OUT.S FUNC ...: --wrap stubs for the stats discs (src/platform/dc_maskwatch.c). A stub is 8 bytes; r0, r1, r3 and T are free
-at a function's entry, every argument register, r2 and pr are left alone."""
+"""maskwatch.py OUT.S OUT.wraps closure.txt FUNC ...: --wrap stubs for the stats discs (src/platform/dc_maskwatch.c), for the names the game link
+defines (D in tools/gamelink.py's closure.txt; '-': all); OUT.wraps: their linker options, a response file. A stub is 8 bytes; r0, r1, r3 and T
+are free at a function's entry, every argument register, r2 and pr are left alone."""
 import sys
-out, *fn = sys.argv[1:]
+out, wraps, closure, *fn = sys.argv[1:]
+if closure != '-':
+    d = {l.split()[1] for l in open(closure) if l.startswith('D ')}
+    away = [f for f in fn if f not in d]; fn = [f for f in fn if f in d]
+    if away: print('maskwatch: %d functions not in the game link: %s' % (len(away), ' '.join(away)))
+if not fn: sys.exit('maskwatch: no function to watch')
 if len(fn) > 480: sys.exit('maskwatch: %d functions, a bsr reaches 4 KB of stubs' % len(fn))
 o = ['\t.text', '\t.align 2']
 for f in fn:
@@ -24,6 +30,10 @@ mw_all:	! r1: the caller's pr; pr: stub + 6
 	stc	sr,r0
 	tst	#0xF0,r0
 	bf	mw_hit
+	shll2	r0
+	shll	r0
+	shll	r0
+	bt	mw_hit
 	mov.l	mw_cur,r3
 	mov.l	@r3,r0
 	mov.l	mw_intc,r3
@@ -86,3 +96,4 @@ _dc_maskwatch_fn:''' % fn[0])
 o += ['\t.long ___real_%s' % f for f in fn]
 o += ['\t.globl _dc_maskwatch_n', '_dc_maskwatch_n:\t.word %d' % len(fn), '\t.bss', '\t.globl _dc_maskwatch_ran', '_dc_maskwatch_ran:\t.space %d' % len(fn), '']
 open(out, 'w').write('\n'.join(o))
+open(wraps, 'w').write(''.join('-Wl,--wrap=%s\n' % f for f in fn))

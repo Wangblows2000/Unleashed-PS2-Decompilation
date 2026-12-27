@@ -1849,8 +1849,8 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
   of .cold. Computed for c22's game disc with the above and the reports out: about 12556 KiB, 187 frames with 28 KiB over. No link yet, not run.
   Rule after a second reading: direct calls made with interrupts masked are followed through native replacements as well; computed calls that end at a
   natively replaced function are logged and followed (c22: none). No linked PS2 function calls through a pointer while interrupts are masked.
-  Watch on the stats discs: `src/mem/unpinned.txt` (396 functions), stubs of 8 bytes in front of them (tools/maskwatch.py, 5 KB, not on the game disc),
-  src/platform/dc_maskwatch.c. "maskwatch: .. entered with interrupts masked / on the interrupt thread" must never come, whether the page is there or not;
+  Watch on the stats discs: `src/mem/unpinned.txt` (396 functions; those of them the link has), stubs of 8 bytes in front of them (tools/maskwatch.py, 5 KB, not on the game disc),
+  src/platform/dc_maskwatch.c. "maskwatch: .. entered inside an interrupt / with interrupts masked / on the interrupt thread" must never come, whether the page is there or not;
   "maskwatch: ran (play): .." names the ones that ran in play (candidates for hot.txt). Not seen: functions a native file wraps, and what
   hot.txt keeps resident anyway. Stub test: tests/sh4/maskwatch.sh.
   Sound: streams are read by the native worker (cri_adxt_dc.c), which calls no game function while it plays and shares no lock with game code held over a
