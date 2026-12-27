@@ -145,6 +145,7 @@ static int run(int c, char **v) {
         W(0x00873E24u) = rnd() & 0x20; W(0x00873D08u) = !(rnd() % 12); W(0x0089C8ACu) = 0;
         const u32 nst = rnd() & 1 ? NST : 0;
         for (int pass = 0; pass < 2; pass++) (how == 0 ? __wrap_func_005327C0 : how == 1 ? __wrap_func_00523640 : how == 2 ? __wrap_func_00532C40 : __wrap_func_0052C660)(OBJ, SUBS, MTX, nst);
+        { extern void dc_gp_flush(void); dc_gp_flush(); }              /* what still waits belongs to this chain (0x537650) */
         chain_n = chain_h = 0; memset(gsr, 0, sizeof gsr); memset(vu, 0, sizeof vu); prog = 0; chain_show = seed == (u32)show;
         for (u32 t = TAG; t < W(CTX + 0x24); t += 16) chain(t);
         const u32 h = chain_h, tags = chain_n;
