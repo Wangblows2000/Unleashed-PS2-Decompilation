@@ -690,6 +690,8 @@ th-hkboxman: ; sh tests/asm_c/test_hkboxman.sh
 test-host: th-hkboxman
 th-sapout: ; sh tests/asm_c/test_sapout.sh
 test-host: th-sapout
+th-lights: ; sh tests/asm_c/test_lights.sh
+test-host: th-lights
 # proxy solver 005B1620, nearest-point parts 0061E8A0 / 00620900, turned ray 0059FF00 (src/game/asm_c) == the originals
 th-simplex: ; sh tests/asm_c/test_simplex.sh
 th-gsktri: ; sh tests/asm_c/test_gsktri.sh
