@@ -328,7 +328,7 @@ uint32_t gs_pvr_upl_run(const uint32_t *q) {
     rset_t *const S1 = &rs[s];
     if (uid && s < RS_N && S1->uid == uid && !(dtm_chg | dtm_any)) {   /* known: its first address is read */
         const uint32_t d = q[9] ^ S1->bb0;
-        if (!(d & ~0x3FFFu) && (!d || ((S1->nz == S1->n || (pd_n && (pd_sync_run(), S1->nz == S1->n))) && rs_shift(S1, (int32_t)(q[9] - S1->bb0)))) && PK_OK(q, S1)) {
+        if (!(d & ~0x3FFFu) && (!d || ((S1->nz == S1->n || (pd_n && (pd_leave(S1) || (pd_sync_run(), S1->nz == S1->n)))) && rs_shift(S1, (int32_t)(q[9] - S1->bb0)))) && PK_OK(q, S1)) {
             const uint32_t n = run_take(S1, q);
             if (n) return n;
         }
