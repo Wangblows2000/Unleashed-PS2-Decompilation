@@ -5,7 +5,7 @@ usage: blkalign.py OLD.elf NEW.elf PREFIX [PREFIX...] [--share 0.25] [--keep FIL
 OLD.elf: the program that was traced (PREFIX.trc, tools/prof/cachesim); NEW.elf: any later link whose list named the function, with that line or another (its blocks are in .debug_blk).
 A function of NEW without a valid line (blkmiss.py) is laid beside the one of the same name in OLD, registers and distances left out, what is over a second time (blocks OLD's own list
 had moved): a block of NEW gets the share of the calls that ran the matching instructions, and counts as run where more than half of it is new.
-Functions that ran often and have no line get an open one (name 0 0 0: GCC's order), so that the next link has their blocks.
+Functions that ran often and have no line, hot ones of text_order.txt and new ones get an open line (name 0 0 0: GCC's order), so that the next link has their blocks.
 --add: traces of other scenes (bosses) to a list that has the stages: a function with a valid line keeps it, and the blocks that run here join: often if often in either, few if they
 ran in either.  A block of NEW that OLD does not have adds nothing.
 --keep: OLD's counts, kept for the next call.  --check: takes the functions that did not change and those whose line is known, and prints how often the comparison says the same as the list.
@@ -145,7 +145,12 @@ def main():
     # functions without a line that ran often and have a part that never ran: open ones, so that the next link gives their blocks
     more = ['%s 0 0 0' % n for n, v in sorted(old.at.items()) if n not in have and len(v) == 1 and n in new.at and '.' not in n
             and ran.get(v[0], (0,))[0] >= 100 and old.size[v[0]] - 2 * len(ran[v[0]][1]) >= 64]
-    print('blkalign: %d functions that ran often are new on the list: open, their layout comes with the next list' % len(more)); lines += more
+    print('blkalign: %d functions that ran often are new on the list: open, their layout comes with the next list' % len(more)); lines += more; have.update({l.split()[0]: [] for l in more})
+    # and those the traces cannot know: hot by the text order, or in NEW's hot part and not in OLD
+    hot = {'_' + l.split()[0].lstrip('+').split(':')[-1] for l in open(os.path.join(blocks.PORT, 'src/gametext/text_order.txt')) if l.strip() and l[0] != '#'}
+    lo, z = new.img[0][0], len(new.img[0][1])
+    more = ['%s 0 0 0' % n for n, v in sorted(new.at.items()) if n not in have and max(new.size[a] for a in v) >= 96 and (n in hot or n not in old.at and lo <= v[0] < lo + z)]
+    print('blkalign: %d hot or new functions without a trace: open' % len(more)); lines += more
     out = sorted([l for l in lines if l.split()[0] not in put] + list(put.values()))
     with open(o.o, 'w') as f: f.write(blocks.HEAD + '\n'.join(out) + '\n')
     print('blkalign: %d lines -> %s' % (len(out), o.o))
