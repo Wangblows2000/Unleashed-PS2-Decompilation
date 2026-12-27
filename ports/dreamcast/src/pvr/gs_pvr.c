@@ -4238,6 +4238,36 @@ int gs_pvr_prmode(const uint32_t v) {
     SETR(gs.prmode, v & 0x7FF); gif.ri = 0;
     return 1;
 }
+/* A register record (dc_gspacket.c gp_rec): value lo | bits 32-39 of it in rec << 32 to register rec & 0xFF, with bit 8 to the next one too: what the
+ * packet of these A+D writes does.  Values that are there already change nothing, and an open strip batch goes on (as gs_pvr_prmode): most of them */
+static __attribute__((noinline)) void regs_new(const uint32_t lo, const uint32_t rec) {
+    const uint64_t v = (uint64_t)(rec >> 16 & 0xFF) << 32 | lo;
+    const uint32_t r = rec & 0xFF, n = 1 + (rec >> 8 & 1);
+    if (gif.left) {                                     /* inside a GIF tag: the packet */
+        const uint64_t p[6] = { 0x1000000000008000ull | n, 0xE, v, r, v, r + 1 };
+        dc_gs_gif_stream(p, n + 1);
+        return;
+    }
+    VU_SCLOSE1();
+    gif.ri = 0;
+    gs_write_ad(r, v);
+    if (n > 1) gs_write_ad(r + 1, v);
+}
+typedef uint32_t __attribute__((may_alias)) rec32;
+void gs_pvr_regs(const uint32_t lo, const uint32_t rec) {
+    const uint32_t hi = rec >> 16 & 0xFF, g = gw_reg[rec & 0xFF];
+    if (__builtin_expect(!gif.left, 1)) {
+        if (g == GW_NOP) return;
+        const rec32 *const w = (const rec32 *)&gs + 2 * ((g & (GW_CALL - 1)) - 1);
+        if (g && w[0] == lo && w[1] == hi) {
+            if (!(rec >> 8 & 1)) return;
+            const uint32_t g1 = gw_reg[(rec & 0xFF) + 1];
+            const rec32 *const w1 = (const rec32 *)&gs + 2 * ((g1 & (GW_CALL - 1)) - 1);
+            if (g1 - 1 < GW_NOP - 1 && w1[0] == lo && w1[1] == hi) return;
+        }
+    }
+    regs_new(lo, rec);
+}
 /* p: a tag, none open.  A quad's (quad_run) in the last tag's layout: what gif_stream_full does for it, without its frame.  Returns the qwords
  * taken; 0: nothing is written, and the parser may do it all again (the same PRIM only ends the strip, the state is built). */
 static __attribute__((noinline)) uint32_t quad_tag(const uint64_t *p, uint32_t qwc) {

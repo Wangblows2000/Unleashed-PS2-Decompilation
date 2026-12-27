@@ -26,7 +26,8 @@ for f in $T/a_*.cpp; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-CXX="g++ -O1 -w -Isrc/platform -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
+# -DGP_NO_REC: all packets in full, as the original writes them; the register records against those: gp_rec.sh
+CXX="g++ -DGP_NO_REC -O1 -w -Isrc/platform -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 for f in $T/m_*.cpp tests/asm_c/test_gspacket.cpp; do o=${f##*/}; $CXX -c -o $T/${o%.cpp}.o $f; done
 # the native packet close, alone out of dc_gamefast.c
 { sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at;'

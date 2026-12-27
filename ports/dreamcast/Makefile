@@ -631,6 +631,7 @@ test-host: th-chipdraw
 # GS / VIF packet builder native exact replacements (src/platform/dc_gspacket.c) == the translated originals
 th-gspacket:
 	sh tests/asm_c/test_gspacket.sh
+	sh tests/asm_c/gp_rec.sh   # the register records do what the packets they replace do
 test-host: th-gspacket
 # the matrix object wrappers (src/platform/dc_matobj.c) == the translated originals
 th-matobj: ; sh tests/asm_c/test_matobj.sh
