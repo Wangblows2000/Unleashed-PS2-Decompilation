@@ -4,9 +4,10 @@
 
 - **c21 discs** (Deck, hw-ui2, started 11:16): hw-c21 571b2431a. The rows marked "NOT in the c21 discs" came later.
 - **Second link c21b** (scripts-1224/c21/c21b_go.sh, after the c21 gates): those rows plus the late-stage fix. Still to come:
-  1. hw-twice 5f0757903 (three faults of the kind "changes between look and use" in dc_vmem.c, dc_disc.c, dc_dma.c): needs a28a969d9769d3419's reading.
+  1. hw-twice 5f0757903 (three faults of the kind "changes between look and use" in dc_vmem.c, dc_disc.c, dc_dma.c): held by a28a969d9769d3419: frames stay pinned 3 s after a direct disc read, a666d228725675362 changes that.
   2. Late-stage fixes: hw-late 7eadc800f + 4835c0c5f (compiled, not run: wait for the author) and hw-coll 6d3eba51c, 73a3559bb, 970c59547 (read by a28a969d9769d3419; wait for one clean run; NOT 1ea44d565, unread), then a new cold order from late-play logs.
   3. hw-repack cb1a55756 (mixed code frames; read by a666d228725675362): goes with 2, not before.
+  4. hw-const 3bd9d170e (VU1 constants the chain has already sent are left out, about -0.4 all, an estimate): needs af4b07fcbbea246ab's reading. Red if a stats run prints "VU1-GUARD constant left out"; look at the pictures of a NOSTATS run too, only that build leaves them out.
 - **Waits for the coordinator**: hw-skin4 d5dd7eb9a (skin format, needs a new model bake) and 866418d9e + the commit on top (light, both or neither). Counted on the Deck: skinned functions 14.1 % less, just under the 15 % asked; the lost entries were matrix stores GCC dropped, fixed. No game run. hw-skin2 / hw-skin3 have that fault: never merge them.
 - **Later, one batch, because each rebuilds every game unit and needs a new block list**: ba1469c2e (translator; blocks_tr.txt from a trace) and hw-tail (tail calls, about -0.1 all, an estimate): 02dd3bcf5 only together with 76e1af8dd (overlay units), which nobody but its author has read.
 - **Left out**: 5dd6df4b1, 16f6edac8 (duplicates), 637029138 (24c75ca41 has the same), 1ddbcb102 (96e1fb9a5 instead).
