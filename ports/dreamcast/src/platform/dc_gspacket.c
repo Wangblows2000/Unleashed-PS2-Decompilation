@@ -211,6 +211,41 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
 }
 /* func_005371C0 (GS register, 0) */
 uint32_t dc_gp_reg0(uint32_t reg) { return gp_words(GP_CTX, 0, 2, 0x8001u, 0x10000000u, 0xE, 0, 0, 0, reg, 0); }
+/* func_00537E30 / func_005371C0 (one register) stay translated: their value is a 64-bit argument (argmask column 5) */
+/* func_005381A0 (p, room, n): the tag of n registers at p; 0 if they do not fit */
+uint32_t __wrap_func_005381A0(uint32_t p, uint32_t room, uint32_t n) {
+    if (room < (n << 4) + 16) return 0;
+    GP_W(p) = n | 0x8000u; GP_W(p + 4) = 0x10000000u | (uint32_t)((int32_t)n >> 31);
+    GP_W(p + 8) = 0xE; GP_W(p + 12) = 0;
+    return p;
+}
+/* func_00522E50 (matrices, index list, n): the matrices of a skin part to VU address 0x180 */
+#define GP_QW(d, s) do { const uint32_t s_ = (s), x_ = GP_W(s_), y_ = GP_W(s_ + 4), z_ = GP_W(s_ + 8), w_ = GP_W(s_ + 12); \
+    GP_W(d) = x_; GP_W((d) + 4) = y_; GP_W((d) + 8) = z_; GP_W((d) + 12) = w_; } while (0)
+extern uint32_t __real_func_00522E50(uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_00522E50(uint32_t m, uint32_t l, uint32_t n) {
+    const uint32_t g = GP_CTX, c = gp_chan(g), v = GP_W(c + 0x2C);
+    if (!GP_FAST(v) || n - 1 >= 0x1FFF) return __real_func_00522E50(m, l, n);
+    uint32_t d = v | 0x30000000u, k = n, s = (m + (GP_W(l) << 6)) & ~15u;
+    gp_line((volatile uint32_t *)(uintptr_t)d);
+    GP_W(d) = 0x01000404u; GP_W(d + 4) = 0; GP_W(d + 8) = 0; GP_W(d + 0xC) = n << 18 | 0x6C000180u;
+    GP_W(g + 0x14) = d + 16;
+    GP_QW(d + 16, s);
+    for (;;) {   /* a line each: rows 1 and 2; row 3 and row 0 of the next */
+        d += 32; gp_line((volatile uint32_t *)(uintptr_t)d);
+        GP_QW(d, s + 16); GP_QW(d + 16, s + 32);
+        d += 32;
+#ifndef __sh__
+        if (k > 1)   /* host test: the last line's second half is the padding up to 64 bytes, free as after gp_fill */
+#endif
+        gp_line((volatile uint32_t *)(uintptr_t)d);
+        GP_QW(d, s + 48);
+        if (!--k) break;
+        l += 4; s = (m + (GP_W(l) << 6)) & ~15u;
+        GP_QW(d + 16, s);
+    }
+    return gp_shut(g, c, v, (n * 4 + 1) | 1 << 20);
+}
 /* func_00523300 / func_0052BAA0 (matrix): the light matrix by the game's function of the draw kind, to VU address 0x3F8 */
 void *mips_resolve(uint32_t);
 typedef uint32_t (*gp_fn3)(uint32_t, uint32_t, uint32_t);
@@ -290,6 +325,91 @@ uint32_t __wrap_func_00536980(uint32_t adr, uint32_t a, uint32_t qwc) {
 
 uint32_t __wrap_func_005363C0(uint32_t s) { return __wrap_func_00536980(0x1F0, s, 4); }
 uint32_t __wrap_func_005363D0(uint32_t s) { return __wrap_func_00536980(0x1F4, s, 4); }
+
+/* func_000DF3A0 (fog): fog of the next draws. +0: on; +0xC colour; +0x1C, +0x20 strength at the far and near distances +0x28, +0x24. Its state words
+ * 0x873E24 / 28, the ramp (func_00527E60, func_00536BF0) into the block 0x8A4300, sent, and the colour. The same fog comes back about 20 times an
+ * update: the ramp and the colour word of the last one are kept. */
+static inline __attribute__((always_inline)) float gp_div(float a, float b) {   /* mips2c dc_ee_divf */
+    union { float f; uint32_t u; } x = { a }, y = { b }, q;
+    if (!(y.u & 0x7F800000u)) { q.u = ((x.u ^ y.u) & 0x80000000u) | 0x7F7FFFFFu; return q.f; }
+    q.f = a / b;
+    if ((q.u & 0x7F800000u) == 0x7F800000u) q.u = (q.u & 0x80000000u) | 0x7F7FFFFFu;
+    return q.f;
+}
+static struct { uint32_t set, k[8]; float v[3]; uint32_t col; } gp_fog;
+static __attribute__((noinline)) void gp_fog_make(void) {
+    const union { uint32_t u[8]; float f[8]; } k = { { gp_fog.k[0], gp_fog.k[1], gp_fog.k[2], gp_fog.k[3], gp_fog.k[4], gp_fog.k[5], gp_fog.k[6], gp_fog.k[7] } };
+    const float r = k.f[0], g = k.f[1], b = k.f[2], n = k.f[5], f = k.f[6];
+    const float hi = 255.0f * (1.0f - k.f[4]), lo = 255.0f * (1.0f - k.f[3]), w = f - n;
+    const float s = gp_div((hi - lo) * (f + n), w), z = gp_div((hi + lo) + s, 2.0f), m = gp_div((f * n) * (lo - hi), w);
+    float e = z + gp_div(m, k.f[7]);
+    if (e < 0.0f) e = 0.0f;
+    if (!(e <= 255.0f)) e = 255.0f;
+    gp_fog.v[0] = z; gp_fog.v[1] = m; gp_fog.v[2] = e;
+    gp_fog.col = ((uint32_t)(int32_t)(r * 255.0f) & 0xFF) | ((uint32_t)(int32_t)(g * 255.0f) & 0xFF) << 8 | ((uint32_t)(int32_t)(b * 255.0f) & 0xFF) << 16;
+    gp_fog.set = 1;
+}
+uint32_t __wrap_func_000DF3A0(uint32_t o) {
+    if (!GP_W(o)) { GP_W(0x00873E24u) = 0; GP_W(0x00873E28u) = 0xFFFFFFDFu; return 0; }
+    static const uint8_t at[7] = { 0xC, 0x10, 0x14, 0x1C, 0x20, 0x24, 0x28 };
+    uint32_t d = !gp_fog.set;
+    for (uint32_t i = 0; i < 7; i++) { const uint32_t x = GP_W(o + at[i]); d |= x ^ gp_fog.k[i]; gp_fog.k[i] = x; }
+    {   const uint32_t x = GP_W(0x0076BA1Cu); d |= x ^ gp_fog.k[7]; gp_fog.k[7] = x; }
+    if (d) gp_fog_make();
+    volatile float *const q = (volatile float *)(uintptr_t)0x008A4300u;
+    q[7] = gp_fog.v[1]; q[3] = gp_fog.v[0]; q[11] = gp_fog.v[2];
+    gp_unpack(GP_CTX, 0xDA, 0x008A4300u, 3);
+    gp_words(GP_CTX, 0, 2, 0x8001u, 0x10000000u, 0xE, 0, gp_fog.col, 0, 0x3D, 0);
+    GP_W(0x00873E24u) = 0x20; GP_W(0x00873E28u) = 0xFFFFFFFFu;
+    return 1;
+}
+
+/* ---- the textures of a model: a call tag per picture to its upload packet, then the reference to the list's end packet ----
+ * func_00528A10 (list): pictures +0 (count) and +0xC (their pointers), its texture memory +4 (start), +8 (size): marks when it meets that of
+ *   the two buffers named below. In one go: 0x538EC0 / 0x537210 a picture, 0x5381F0 / 0x537220 at the end; 0x525210, 0x5341E0, 0x5341A0 read
+ *   in place. The mode *0x873E48 == 1 (packets by the other path) stays the original.
+ * func_00509D80 (set, i): the list (+0x20) of the set's kind (+0xC: 0 the first, 1 number i). func_0051EDE0 (names): the current names, no
+ *   texture known. */
+#define GP_BIT16(a) (*(volatile uint16_t *)(uintptr_t)(a))
+extern uint32_t __real_func_00528A10(uint32_t);
+uint32_t __wrap_func_00528A10(uint32_t l) {
+    if (__builtin_expect(GP_W(0x00873E48u) == 1, 0)) return __real_func_00528A10(l);
+    const uint32_t n = GP_W(l), lo = GP_W(l + 4), hi = lo + GP_W(l + 8) - 1, c = gp_chan(GP_CTX);
+    const volatile uint32_t *pic = (const volatile uint32_t *)(uintptr_t)GP_W(l + 0xC);
+    uint32_t t = GP_W(c + 0x24), v = GP_W(c + 0x48);
+    for (uint32_t i = 0; i < n; i++, t += 16, v = 0) {
+        __builtin_prefetch((const void *)(uintptr_t)(t + 32));
+        GP_W(t) = 0x50000000u; GP_W(t + 4) = *pic++ + 0x20; GP_W(t + 8) = v; GP_W(t + 0xC) = 0;
+    }
+    if (n) {
+        if ((GP_W(0x0089CAC0u) & 3u) && hi >= GP_W(0x0089CAC4u) && GP_W(0x0089CACCu + 4u * *(volatile uint8_t *)(uintptr_t)0x0089CAE4u) >= lo)
+            GP_BIT16(0x0089CAEAu) = 1;
+        if (GP_W(0x0089EE10u)) {
+            const uint32_t a = GP_W(0x0089EEECu);
+            if (hi >= a && a + GP_W(0x0089EEF0u) - 1 >= lo) {
+                GP_W(0x0089EF04u) = 1;
+                const uint32_t p = GP_W(0x0089EF08u);
+                if (p) { GP_W(p) = 0x30000005u; GP_W(p + 4) = 0x0089EF10u; GP_W(p + 0xC) = 0; }
+            }
+        }
+    }
+    const uint32_t e = GP_W(0x00873E80u), q = (GP_W(e) & 0x7FFFu) + 1;
+    GP_W(t) = 0x30000000u | (q & 0xFFFFu); GP_W(t + 4) = e; GP_W(t + 8) = v; GP_W(t + 0xC) = q | 0x51000000u;
+    GP_W(c + 0x24) = t + 16;
+    GP_W(c + 0x3C) = GP_W(c + 0x3C) + n + 1;
+    GP_W(c + 0x48) = 0x11000000u;
+    return 0;
+}
+uint32_t __wrap_func_00509D80(uint32_t s, uint32_t i) {
+    if (!GP_W(s + 0x24)) return 0;
+    const uint32_t k = GP_W(s + 0xC);
+    if (k == 1) { if (i >= GP_W(s + 0x1C)) return 0; } else if (k) return 0; else i = 0;
+    return __wrap_func_00528A10(GP_W(GP_W(s + 0x20) + 4 * i));
+}
+uint32_t __wrap_func_0051EDE0(uint32_t names) {
+    GP_W(0x0089C964u) = 0xFFFFFFFFu; GP_W(0x00873CC8u) = names; GP_W(0x0089C968u) = 0xFFFFFFFFu; GP_W(0x00873D90u) = 1;
+    return 1;
+}
 
 /* ---- the kick of one rigid mesh: a+4 = {flags, qwords, address of its packet} ---- */
 static __attribute__((noinline)) uint32_t gp_kick(uint32_t a) {

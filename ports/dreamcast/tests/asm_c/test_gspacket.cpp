@@ -60,6 +60,21 @@ void *mips_resolve_w(u32 a, u32, u32, u32) { return mips_resolve(a); }
 void *dc_ic_miss(void *, u32 a) { return mips_resolve(a); }
 void *dc_ic_miss_w(void *, u32 a, u32, u32, u32) { return mips_resolve(a); }
 }
+extern "C" {
+u32 func_00528A10(SIG); u32 func_00509D80(SIG); u32 func_0051EDE0(SIG); u32 __wrap_func_00528A10(u32); u32 __wrap_func_00509D80(u32, u32); u32 __wrap_func_0051EDE0(u32);
+u32 __real_func_00528A10(u32 a) { tr[2] ^= a; return 0; }
+u32 func_00537310(SIG) { return 0; }   /* mode 1: not run here */
+}
+extern "C" { u32 func_000DF3A0(SIG); u32 __wrap_func_000DF3A0(u32); }
+extern "C" { u32 func_005381A0(SIG); u32 func_00522E50(SIG);
+u32 __wrap_func_005381A0(u32, u32, u32); u32 __wrap_func_00522E50(u32, u32, u32);
+u32 __real_func_00522E50(u32 a, u32 b, u32 c) { return func_00522E50(a, b, c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); } }
+static u32 n_tag(u32 a, u32 b, u32 c, u32) { return __wrap_func_005381A0(a, b, c); }
+static u32 n_pal(u32 a, u32 b, u32 c, u32) { return __wrap_func_00522E50(a, b, c); }
+static u32 n_fog(u32 a, u32, u32, u32) { return __wrap_func_000DF3A0(a); }
+static u32 n_tx(u32 a, u32, u32, u32) { return __wrap_func_00528A10(a); }
+static u32 n_ts(u32 a, u32 b, u32, u32) { return __wrap_func_00509D80(a, b); }
+static u32 n_tn(u32 a, u32, u32, u32) { return __wrap_func_0051EDE0(a); }
 #define SG u32 a, u32 b, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32
 static u32 o_mvp(SG) { static u32 t[16] __attribute__((aligned(16))); func_005184C0((u32)(uintptr_t)t, a, b); return func_00536B00((u32)(uintptr_t)t, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 static u32 o_reg0(SG) { return func_005371C0(a, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
@@ -76,11 +91,14 @@ FNS
 #undef FX
     { "projection * matrix", o_mvp, n_mvp, 0, 1 }, { "register packet", o_reg0, n_reg0, 0, 1 },
     { "light 523300", func_00523300, n_l1, 0, 0 }, { "light 52BAA0", func_0052BAA0, n_l2, 0, 0 },
+    { "textures 528A10", func_00528A10, n_tx, 0, 0 }, { "textures 509D80", func_00509D80, n_ts, 0, 0 }, { "names 51EDE0", func_0051EDE0, n_tn, 0, 1 }, { "fog DF3A0", func_000DF3A0, n_fog, 0, 0 },
+    { "tag 5381A0", func_005381A0, n_tag, 0, 1 },
+    { "matrices 522E50", func_00522E50, n_pal, 0, 1 },
 };
 enum { NF = sizeof F / sizeof *F };
 static u64 rs;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
-static const struct { u32 a, n; } R[] = { { TBL, 0x3000 }, { GLO, 0x1000 }, { SHD, 0x2000 }, { CTX, END - CTX }, { NND, 0x1000 } };
+static const struct { u32 a, n; } R[] = { { TBL, 0x3000 }, { GLO, 0x1000 }, { SHD, 0x2000 }, { CTX, END - CTX }, { NND, 0x1000 }, { NND + 0x2000, 0x1000 } };
 enum { NR = sizeof R / sizeof *R };
 static u8 S0[NR][0xC000], S1[NR][0xC000], S2[NR][0xC000];
 static void save(u8 (*d)[0xC000]) { for (int k = 0; k < NR; k++) memcpy(d[k], (void *)(uintptr_t)R[k].a, R[k].n); }
@@ -130,6 +148,26 @@ int main(void) {
         case 20: a[0] = (rnd() & 0xFFFFFF00u) | rnd() % 5; a[1] = src; break;
         case 21: a[0] = g; break;
         case 28: a[0] = 0x0089C6E0u; a[1] = SRC + 16 * (rnd() % 256); break;
+        case 36: a[0] = SRC + 16 * (rnd() % 256); a[2] = rnd() % 8 ? rnd() % 40 : rnd(); a[1] = rnd() % 4 ? a[2] * 16 + 16 + rnd() % 3 - 1 : rnd() % 2 ? 0xFFFFFFFFu : rnd(); break;
+        case 37: a[0] = SRC; a[1] = SRC + 0x2000 + 4 * (rnd() % 16); a[2] = rnd() % 24; for (u32 k = 0; k < 24; k++) M32(a[1] + 4 * k) = rnd() % 100; break;
+        case 35: {   /* often the last fog again, or one word of it changed */
+            static u32 last[8]; volatile f32 *const o = (volatile f32 *)(uintptr_t)SRC; a[0] = SRC;
+            for (u32 k = 1; k < 12; k++) o[k] = (f32)(int)(rnd() % 1200 - 100) / 1000.0f;
+            o[9] = (f32)(rnd() % 50); o[10] = rnd() % 8 ? (f32)(rnd() % 5000) : o[9]; *(volatile f32 *)(uintptr_t)0x0076BA1Cu = rnd() % 16 ? (f32)(1 + rnd() % 4) : 0.0f;
+            if (rnd() % 2) for (u32 k = 3; k < 11; k++) if (k != 6 && rnd() % 12) M32(SRC + 4 * k) = last[k - 3];
+            for (u32 k = 3; k < 11; k++) last[k - 3] = M32(SRC + 4 * k);
+            M32(SRC) = rnd() % 4; break; }
+        case 32: case 33: {   /* list, set, the two buffers met or not */
+            const u32 l = SRC + 0x100, p = SRC + 0x200, s = SRC + 0x40;
+            for (u32 k = 0; k < 5; k++) { const u32 q = l + 16 * k; M32(q) = rnd() % 7; M32(q + 4) = rnd() % 64; M32(q + 8) = rnd() % 32; M32(q + 0xC) = p; }
+            for (u32 k = 0; k < 8; k++) M32(p + 4 * k) = SRC + 16 * (rnd() % 256);
+            M32(0x00873E48u) = 0; M32(0x00873E80u) = SRC + 0x300; M32(SRC + 0x300) = rnd();
+            M32(0x0089CAC0u) = rnd(); M32(0x0089CAC4u) = rnd() % 96; *(volatile u8 *)(uintptr_t)0x0089CAE4u = rnd() % 2; M32(0x0089CACCu) = rnd() % 96; M32(0x0089CAD0u) = rnd() % 96;
+            M32(0x0089EE10u) = rnd() % 2; M32(0x0089EEECu) = rnd() % 96; M32(0x0089EEF0u) = rnd() % 32; M32(0x0089EF08u) = rnd() % 3 ? SRC + 0x500 : 0;
+            a[0] = l;
+            if (f == 33) { a[0] = s; a[1] = rnd() % 5; M32(s + 0x24) = rnd() % 4; M32(s + 0xC) = rnd() % 4; M32(s + 0x1C) = rnd() % 5; M32(s + 0x20) = s + 0x40;
+                for (u32 k = 0; k < 5; k++) M32(s + 0x40 + 4 * k) = l + 16 * k; }
+            break; }
         case 30: case 31: a[0] = SRC + 16 * (rnd() % 256); break;
         case 24: case 25: {   /* the mesh's kick: key, tables of programs, last key, draw mode */
             a[0] = SRC + 0x40 * (rnd() % 16); const u32 m = SRC + 0x400 + 0x10 * (rnd() % 16); M32(a[0] + 4) = m; M32(m) = rnd() % 16; M32(m + 4) = rnd() % 300;

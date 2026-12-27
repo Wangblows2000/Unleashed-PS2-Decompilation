@@ -102,7 +102,7 @@ static void send(int l, int open) {
     ta_release(l);
 }
 static void scenes(int n, const char *what) {
-    ngot = nwant = 0; now = waited = 0; qh = qt = qi = 0; val = 1; memset(ta_tk, 0, sizeof ta_tk); ta_pending = 0; guards = 0;
+    ngot = nwant = 0; now = waited = 0; qh = qt = qi = 0; val = 1; memset(ta_tk, 0, sizeof ta_tk); ta_tkd = 0; ta_pending = 0; guards = 0;
     double all = 0;
     for (int s = 0; s < n; s++) {
         const int st = rand() % 3; uint32_t left = 2000 + (uint32_t)rand() % 26000;

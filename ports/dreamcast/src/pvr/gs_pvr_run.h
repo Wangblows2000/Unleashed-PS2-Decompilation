@@ -85,7 +85,7 @@ static inline __attribute__((always_inline)) uint32_t rs_shift(rset_t *S1, const
 /* the set of packet q, by the source of its first transfer and its address; else one asleep is moved to the packet's addresses.
  * The packet is compared with the one set these two name (Dragon Road: 1.7 comparisons a packet over all sets of the source). */
 static rset_t *run_twin(const uint32_t *q);
-static int run_stub(rset_t *S1);
+static int run_stub(rset_t *S1, uint32_t *sv);
 static rset_t *run_find(const uint32_t *q) {
     const uint32_t src = q[25 + ((q[0] & 2) << 1)], bb = q[9];
     rset_t *M = NULL;
@@ -120,9 +120,9 @@ static __attribute__((noinline)) rset_t *run_twin(const uint32_t *q) {
             rset_t *S1 = &rs[s - 1];
             if (S1->stub != o || S1->nz != S1->n) continue;
             rset_t T = *S1;
-            T.stub = src;
+            T.stub = src; T.sn = 0;
             if (T.n == 2) T.src1 += src - o;
-            if (run_diff(q, &T) == RD_NO || !run_stub(&T)) continue;
+            if (run_diff(q, &T) == RD_NO || !run_stub(&T, &rs_sv[s - 1])) continue;
             if (rl.set == S1) rl_put();
             uint8_t *h = &sh[SH_H(o)];
             while (*h != s) h = &rs[*h - 1].nx;
@@ -150,7 +150,7 @@ static int rs_differ(const rset_t *A, const rset_t *B) {   /* other transfers or
 static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
     rset_t N;
     const uint32_t *hd[RS_T];
-    N.n = 0; N.xpos = 0; N.mv = 0;
+    N.n = 0; N.xpos = 0; N.mv = 0; N.sn = 0;
     for (const uint32_t *p = q; p[0] != 0x60000000u; ) {
         const uint32_t x = p[0] - 0x10000005u, *r = p + (x ? 28 : 24);
         if (x > 1) return 0;
@@ -184,15 +184,16 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         N.blk = rcx[x].blk; N.span = rcx[x].span; N.check = rcx[x].check; N.nrec = rcx[x].nrec;
         if (!k) s0 = ub[i].set; else if (ub[i].set != s0) s0 = 0;
     }
-    N.next = (uint8_t)ictx.next; N.tick = 0; N.ser = &dc_dma_chain_serial ? dc_dma_chain_serial : 0;
+    N.next = (uint8_t)ictx.next; N.ser = &dc_dma_chain_serial ? dc_dma_chain_serial : 0;
     if (s0 && (rs[s0 - 1].n != N.n || rs[s0 - 1].nz || rs[s0 - 1].xpos != N.xpos || rs_differ(&rs[s0 - 1], &N))) s0 = 0;
     if (!s0) {
         for (uint32_t k = 0; k < N.n; k++) if (ub[N.slot[k]].set) rs_free(ub[N.slot[k]].set - 1u, PF_PARK);
-        for (unsigned s = 0; s < RS_N && !s0; s++) if (!rs[s].n) s0 = s + 1;
+        for (unsigned w = 0; w < sizeof rs_used / sizeof *rs_used && !s0; w++) if (~rs_used[w]) s0 = w * 32 + (unsigned)__builtin_ctz(~rs_used[w]) + 1;
+        if (s0 > RS_N) s0 = 0;
         if (!s0) { s0 = rs_hand + 1; rs_hand = (rs_hand + 1) % RS_N; rs_free(s0 - 1, PF_PARK); }
         N.uid = uid_new(s0 - 1);
         rs_span(&N);
-        rs[s0 - 1] = N; rc_s.made++;
+        rs[s0 - 1] = N; rs_tick[s0 - 1] = 0; rs_used[(s0 - 1) / 32] |= 1u << (s0 - 1) % 32; rc_s.made++;
         rs[s0 - 1].nx = sh[SH_H(N.stub)]; sh[SH_H(N.stub)] = (uint8_t)s0;
         for (uint32_t k = 0; k < N.n; k++) {
             const int i = N.slot[k];
@@ -220,8 +221,16 @@ static __attribute__((noinline)) void rl_put(void) {
     ictx.nrec = S1->nrec; ictx.next = S1->next;
     if (&dc_dma_chain_serial) ictx.ser = S1->ser;
 }
-static __attribute__((noinline)) int run_stub(rset_t *S1) {   /* is the asset still the set's? */
+static __attribute__((noinline)) int run_stub(rset_t *S1, uint32_t *sv) {   /* is the asset still the set's? sv: its rs_sv */
     pvn_stub_t st;
+    /* its page still out since the stub was read (nearly all of them at 0x3C: 190 looks an update, 3 us each by dc_vm_peek) */
+    if (S1->sn) {
+        if (*(const volatile uint32_t *)&dc_vm_snap_ser[S1->sn - 1] == *sv) {
+            if (&dc_dma_chain_serial) S1->ser = dc_dma_chain_serial;
+            return 1;
+        }
+        S1->sn = 0;
+    }
     /* 155 looks an update at Dragon Road, 3 us each by dc_vm_peek: in a resident page the four words are compared where they are. The
      * page's address is read again after them: a page that left meanwhile (another thread) is asked for the long way */
     const volatile uint32_t *const e = dc_vm_apt && !(S1->stub & 15) ? dc_vm_apt(S1->stub) : NULL;
@@ -235,8 +244,11 @@ static __attribute__((noinline)) int run_stub(rset_t *S1) {   /* is the asset st
             return 1;
         }
     }
+    const unsigned sn = dc_vm_snap_set ? dc_vm_snap_set(S1->stub) : 0;   /* asked before the read: the same number later, the same bytes */
+    const uint32_t v = sn ? *(const volatile uint32_t *)&dc_vm_snap_ser[sn - 1] : 0;
     lrd(&st, (const void *)(uintptr_t)S1->stub, sizeof st);
     if (st.magic != PVN_MAGIC || st.check != S1->check || st.blk != S1->blk || st.span != S1->span) return 0;
+    if (v) { S1->sn = (uint8_t)sn; *sv = v; }
     if (&dc_dma_chain_serial) S1->ser = dc_dma_chain_serial;
     return 1;
 }
@@ -248,7 +260,7 @@ static __attribute__((noinline)) int run_tgt(const rset_t *S1) {   /* a render t
  * (Calls for what is not done for every packet: inlined they cost this path its registers.) */
 static inline __attribute__((always_inline)) uint32_t run_take(rset_t *S1, const uint32_t *q) {
     const uint32_t n = S1->n;
-    if ((!&dc_dma_chain_serial || S1->ser != dc_dma_chain_serial) && !run_stub(S1)) return 0;   /* once a chain: nothing wrote game memory since */
+    if ((!&dc_dma_chain_serial || S1->ser != dc_dma_chain_serial) && !run_stub(S1, &rs_sv[S1 - rs])) return 0;   /* once a chain: nothing wrote game memory since */
     const uint32_t lo = S1->lo, hi = S1->hi;
     if ((tgr_chg || (lo < tgr_hi && tgr_lo < hi)) && run_tgt(S1)) return 0;   /* no target near (the span of all of them): nearly every packet */
 #ifdef GS_PVR_RUN_CHECK

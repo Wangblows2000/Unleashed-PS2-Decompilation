@@ -16,7 +16,54 @@
 
 dc_vu1_t dc_vu1;
 dc_vu1_stats_t dc_vu1_stats;
-uint16_t dc_vu1_cur_prog;                             /* dc_vu1_progs index of the running chunk (census) */
+/* What the walk's packets, the noted inits and dc_nnmesh_run read and write for every mesh, in three cache lines and behind one address (it was 14 variables in as
+ * many lines, each with a literal of its own).  The names below are what the code goes by; the global ones (dc_vu1.h) are symbols into it. */
+#define PM_MAX 32
+struct vifst {
+    uint32_t row[4], col[4];
+    uint32_t cl, wl, mode, offset, base, itops;       /* STCYCL, STMOD, OFFSET, BASE, ITOP (latched for next MSCAL) */
+    uint32_t tops_cur, dbf;                           /* TOPS (buffer receiving FLG=1 unpacks), DBF */
+    uint32_t mask;
+    uint32_t fast, st;                                /* VIF1: STCYCL / STMOD allow the mesh entry; its element stride */
+};
+struct dc_vu1_glue {
+    struct vifst v;
+    uint32_t kgen, noted, cnew, undo_n;
+    void (*tail)(dc_vu1_t *v);
+    int native_on;
+    struct { uint32_t gen, kind; } ng;                /* the generation the last noted init of `kind` stands for */
+    uint16_t cur_prog, ls, rs;                        /* cur_prog: dc_vu1_progs index of the running chunk (census); ls, rs: the programs lk = note_k and lr = sd_rn are of */
+    uint8_t lk, lr;
+    uint32_t pm_n;
+    struct { uint16_t a, n, idx, z; } pm[PM_MAX];
+} dc_vu1_glue __attribute__((aligned(32))) = { .native_on = 1, .ls = 0xFFFF, .rs = 0xFFFF };
+#define GL_STR(x) #x
+#define GL_STR1(x) GL_STR(x)
+#define GL_SYM(name, field, off, size) _Static_assert(offsetof(struct dc_vu1_glue, field) == off && sizeof dc_vu1_glue.field == size, #name); \
+    __asm__(".globl " GL_STR1(__USER_LABEL_PREFIX__) #name "\n.type " GL_STR1(__USER_LABEL_PREFIX__) #name ", %object\n.size " GL_STR1(__USER_LABEL_PREFIX__) #name ", " #size \
+            "\n.set " GL_STR1(__USER_LABEL_PREFIX__) #name ", " GL_STR1(__USER_LABEL_PREFIX__) "dc_vu1_glue + " #off)
+GL_SYM(dc_vu1_kgen, kgen, 76, 4);
+GL_SYM(dc_vu1_noted, noted, 80, 4);
+GL_SYM(dc_vu1_cnew, cnew, 84, 4);
+#ifdef DC_VU_SH4
+GL_SYM(dc_vu1_tail, tail, 92, 4);
+GL_SYM(dc_vu1_native_on, native_on, 96, 4);
+GL_SYM(dc_vu1_cur_prog, cur_prog, 108, 2);
+#else                                                 /* (the host's pointers are 8 bytes) */
+GL_SYM(dc_vu1_tail, tail, 96, 8);
+GL_SYM(dc_vu1_native_on, native_on, 104, 4);
+GL_SYM(dc_vu1_cur_prog, cur_prog, 116, 2);
+#endif
+#define vif dc_vu1_glue.v
+#define dc_vu1_kgen dc_vu1_glue.kgen
+#define dc_vu1_noted dc_vu1_glue.noted
+#define dc_vu1_cnew dc_vu1_glue.cnew
+#define dc_vu1_tail dc_vu1_glue.tail
+#define dc_vu1_native_on dc_vu1_glue.native_on
+#define dc_vu1_cur_prog dc_vu1_glue.cur_prog
+#define ng dc_vu1_glue.ng
+#define pm_n dc_vu1_glue.pm_n
+#define pm dc_vu1_glue.pm
 uint32_t dc_vu1_prog_calls[DC_VU1_MAXPROG];        /* chunk-function dispatches per dc_vu1_progs[] index */
 
 /* EE view of the VU memories (dc_vumem.h).  VU1 data IS dc_vu1.mem and VU0 data IS dc_vu0_data: no shadow copy.
@@ -39,9 +86,7 @@ static uint32_t *micro_word(uint32_t byteoff) {
 }
 /* Native-kernel constant cache generation (dc_vu1.h): bumped by every change to VU1 state a kernel may cache (translated
  * program runs, reset, EE access to VU1 data, UNPACK into the constant qwords). */
-uint32_t dc_vu1_kgen;
 /* dc_vu1.h "Lazy register tail" */
-void (*dc_vu1_tail)(dc_vu1_t *v);
 static void tail_run(void);
 #include "dc_strip_s.h"                  /* meshes kept: drawn before a program runs */
 __attribute__((weak)) uint32_t dc_tp_n;  /* (gs_pvr.c's) */
@@ -50,11 +95,10 @@ extern __typeof__(gs_pvr_tp_flush) gs_pvr_tp_flush __attribute__((weak));
 /* A program's init, noted instead of run (dc_vu1_packet): what it sets are registers made from the constants, and the strips (dc_strip.c) take the constants themselves.
  * dc_vu1_noted: its kind + 1 (dc_vu1_native.c dc_vu1n_init_regs).  Whoever reads registers calls note_run first.  dc_vu1_cnew: a constant changed since the
  * last init: memory no longer has what the registers have (dc_strip.c rows). */
-uint32_t dc_vu1_noted, dc_vu1_cnew;
 static uint32_t note_lost;                             /* asked for after its constants had changed, with no new init */
 /* the constants a noted init read and that were written since: old values, oldest first (put_const); note_run runs the init on them */
 #define NOTE_UNDO 32
-static struct { uint32_t n, a[NOTE_UNDO]; dc_vq_t q[NOTE_UNDO]; } nu;
+static struct { uint32_t a[NOTE_UNDO]; dc_vq_t q[NOTE_UNDO]; } nu;   /* dc_vu1_glue.undo_n of them */
 static void note_run(void);
 #define NOTE_SYNC() do { if (__builtin_expect(dc_vu1_noted != 0, 0)) note_run(); } while (0)
 /* [addr, last] holds a constant an init or a kernel reads: 218-221 (221: the inits write it), 496-511, 730-731, 1008- (504-505: the PRMODE packet, which is none) */
@@ -83,12 +127,6 @@ uint32_t *dc_vu_ee_ptr(uint32_t ea) {
 float dc_xm_host[16];          /* host model of the SH-4 XMTRX bank (dc_vu1_rt.h dc_xm_*) */
 #endif
 
-static struct vifst {
-    uint32_t cl, wl, mode, offset, base, itops;       /* STCYCL, STMOD, OFFSET, BASE, ITOP (latched for next MSCAL) */
-    uint32_t tops_cur, dbf;                           /* TOPS (buffer receiving FLG=1 unpacks), DBF */
-    uint32_t mask, row[4], col[4];
-    uint32_t fast, st;                                /* VIF1: STCYCL / STMOD allow the mesh entry; its element stride */
-} vif;
 static void vif_cyc(void) {                           /* after STCYCL / STMOD / reset: the mesh entry's state test */
     const uint32_t cl = vif.cl, wl = vif.wl ? vif.wl : 1;
     vif.fast = !vif.mode && cl >= wl && (cl == wl || wl == 1);
@@ -97,9 +135,6 @@ static void vif_cyc(void) {                           /* after STCYCL / STMOD / 
 /* The programs in micro memory (2048 instructions), the last uploaded first: index into dc_vu1_progs, its range.  Ranges never overlap: an
  * upload takes out whole every program it touches.  The library's four chunks and one or two of the current program are all there is in play. */
 #define SEG_NONE 0xFFFFu
-#define PM_MAX 32
-static struct { uint16_t a, n, idx, z; } pm[PM_MAX];
-static uint32_t pm_n;
 static __attribute__((noinline)) uint32_t prog_at_far(const uint32_t pc) {
     for (uint32_t i = 1; i < pm_n; i++) if (((pc - pm[i].a) & 0x7FF) < pm[i].n) return pm[i].idx;
     return SEG_NONE;
@@ -109,7 +144,6 @@ static inline __attribute__((always_inline)) uint32_t prog_at(const uint32_t pc)
     return prog_at_far(pc);
 }
 
-int dc_vu1_native_on = 1;
 int dc_vu1_ta_on = 1;
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
 /* VU1 profile (tests/vu1 meshview_<n>p; game: make VU1PROF=1, printed by dc_vu1_prof_report from the watchdog).
@@ -1475,8 +1509,7 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
                 vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
                 vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;
                 *x->cl = 4; *x->wl = 4;
-                dc_vu1_prog_calls[s] += c;
-                DC_STAT(dc_vu1_stats.mscal += c; dc_vu1_stats.runs += c; dc_vu1_stats.native += c; dc_vu1_stats.unpack += c; x->vifcnt[0x17] += c);
+                DC_STAT(dc_vu1_prog_calls[s] += c; dc_vu1_stats.mscal += c; dc_vu1_stats.runs += c; dc_vu1_stats.native += c; dc_vu1_stats.unpack += c; x->vifcnt[0x17] += c);
                 for (; c; c--) r += ns[i++] >> 26;
                 ask = 0;
                 continue;
@@ -1496,7 +1529,7 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
 /* the packet from batch t on, its records at p */
 static __attribute__((noinline)) uint32_t nm_rest(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t, const uint32_t *p, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
-    const dc_nnmesh_pk_t *const te = (const dc_nnmesh_pk_t *)(h + 1) + h->nb;
+    const dc_nnmesh_pk_t *const te = dc_nm1_batches(h) + h->nb;
     const uint32_t rec = h->fmt & (DC_NM1_TA | DC_NM1_LIT), lit = h->fmt & DC_NM1_LIT, fmt = h->fmt & DC_NM1_FMT, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
     const nm_ctx_t x = { vifcnt, ubytes, mbytes, cl, wl };
     sd_m_t m;
@@ -1570,13 +1603,15 @@ static __attribute__((noinline)) uint32_t nm_rest(const uint32_t *w, uint32_t nw
 uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     if (h->fmt & DC_NM1_SKIN) { const nm_ctx_t y = { vifcnt, ubytes, mbytes, cl, wl }; return nm_skin(w, nwords, &y); }
-    const dc_nnmesh_pk_t *const t = (const dc_nnmesh_pk_t *)(h + 1);
+    const dc_nnmesh_pk_t *const t = dc_nm1_batches(h);
     const uint32_t *p = (const uint32_t *)(t + h->nb), nb = h->nb, fmt = h->fmt, s = prog_at(dc_vu1.tpc), fp = sd_fpscr();
     uint32_t c = 0;
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb);
     /* nearly every rigid mesh: its program's init is noted, the strips take all its batches */
     if ((dc_vu1_noted != 0) & (uint32_t)(s < DC_VU1_MAXPROG) & (uint32_t)((vif.mode | vif.mask) == 0) & (uint32_t)((fmt & (DC_NM1_TA | DC_NM1_LIT)) != 0) & (uint32_t)(fp == (fp | 1u | (1u << 18)))) {
-        const uint32_t rn = sd_rn[s], fam = !(fmt & DC_NM1_LIT) ? 0 : fmt & DC_SD_N16 ? DC_STRIP_LIT | DC_STRIP_ITOF : DC_STRIP_LIT;
+        uint32_t rn = dc_vu1_glue.lr;
+        if (dc_vu1_glue.rs != s && (rn = sd_rn[s])) { dc_vu1_glue.rs = (uint16_t)s; dc_vu1_glue.lr = (uint8_t)rn; }   /* (0: not looked up yet, or none) */
+        const uint32_t fam = !(fmt & DC_NM1_LIT) ? 0 : fmt & DC_SD_N16 ? DC_STRIP_LIT | DC_STRIP_ITOF : DC_STRIP_LIT;
         const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
         if (rn && (rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam && tb[0] == vif.tops_cur) {
             dc_vu1_cur_prog = (uint16_t)s;
@@ -1587,8 +1622,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
                 vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
                 vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;     /* as sd_run_fp after a batch */
                 *cl = 4; *wl = 4;
-                dc_vu1_prog_calls[s] += c;
-                DC_STAT(dc_vu1_stats.mscal += c; dc_vu1_stats.runs += c; dc_vu1_stats.native += c; dc_vu1_stats.unpack += 4 * c;
+                DC_STAT(dc_vu1_prog_calls[s] += c; dc_vu1_stats.mscal += c; dc_vu1_stats.runs += c; dc_vu1_stats.native += c; dc_vu1_stats.unpack += 4 * c;
                         vifcnt[0x01] += 2 * c; vifcnt[0x60] += 4 * c; vifcnt[0x17] += c);
                 if (c == nb) { DC_STAT(*ubytes += 4 * nwords); return nwords; }
             }
@@ -1646,13 +1680,13 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     const uint32_t m508 = HIT(508, 511);
     dc_vq_t *o = NULL;
     if ((dc_vu1_noted != 0) & g) {
-        if (nu.n + n > NOTE_UNDO) note_run();
-        else o = &nu.q[nu.n];
+        if (dc_vu1_glue.undo_n + n > NOTE_UNDO) note_run();
+        else o = &nu.q[dc_vu1_glue.undo_n];
     }
 #undef HIT
     s -= 4 * n; d -= n; x = addr;
     do {
-        if (o) { nu.a[nu.n++] = x++; *o++ = *d; }
+        if (o) { nu.a[dc_vu1_glue.undo_n++] = x++; *o++ = *d; }
         const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
         d->u[0] = a; d->u[1] = b; d->u[2] = c; d->u[3] = f;
         s += 4; d++;
@@ -1663,36 +1697,37 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
 #if DC_VU1_NATIVE
 static const uint8_t note_pc[6] = { 24, 34, 33, 47, 34, 36 };  /* the kinds' batch entries (TPC after the init) */
 static uint8_t note_k[DC_VU1_MAXPROG];                /* 0: not looked up; 1: its init runs; kind + 2 */
-static struct { uint32_t gen, kind; } ng;             /* the generation the last noted init of `kind` stands for */
-static __attribute__((noinline)) uint32_t note_find(const uint32_t s) {
-    const int k = dc_vu1n_init_kind && dc_strip_run && gs_pvr_prmode ? dc_vu1n_init_kind(dc_vu1_progs[s].key) : -1;
-    return note_k[s] = (uint8_t)(k + 2);
+static __attribute__((noinline)) uint32_t note_find(const uint32_t s) {   /* another program than the last one's.  0: none, or one that has not run yet */
+    if (s >= DC_VU1_MAXPROG || !dc_vu1_native_on || !dc_vu1_prog_calls[s]) return 0;
+    const int k = note_k[s] ? note_k[s] - 2 : dc_vu1n_init_kind && dc_strip_run && gs_pvr_prmode ? dc_vu1n_init_kind(dc_vu1_progs[s].key) : -1;
+    dc_vu1_glue.ls = (uint16_t)s;
+    return dc_vu1_glue.lk = note_k[s] = (uint8_t)(k + 2);
 }
 /* MSCAL 0 of a program the strips draw: the PRMODE packet at 504 goes to the GS, the rest is noted.  0: not one of those, nothing done */
 static uint32_t note_init(void) {
     const uint32_t s = prog_at(0);
-    if (s >= DC_VU1_MAXPROG || !dc_vu1_native_on || !dc_vu1_prog_calls[s]) return 0;
-    const uint32_t k = note_k[s] ? note_k[s] : note_find(s);
+    const uint32_t k = dc_vu1_glue.ls == s ? dc_vu1_glue.lk : note_find(s);
     dc_vq_t *const m = dc_vu1.mem;
-    if (k < 2 || ((m[504].u[0] ^ 0x8001u) & 0xFFFFu) | ((m[504].u[1] ^ 0x10000000u) & 0xFC004000u) | (m[504].u[2] ^ 0xEu) | ((m[505].u[2] ^ 0x1Bu) & 0xFFu)) return 0;
+    if ((uint32_t)(k < 2) | (uint32_t)(dc_vu1_native_on == 0) | ((m[504].u[0] ^ 0x8001u) & 0xFFFFu) | ((m[504].u[1] ^ 0x10000000u) & 0xFC004000u) | (m[504].u[2] ^ 0xEu) | ((m[505].u[2] ^ 0x1Bu) & 0xFFu)) return 0;
     const uint32_t kind = k - 2;
     if (kind != 5 && !gs_pvr_prmode(m[505].u[0])) return 0;       /* (5: the batches send it) */
     dc_vu1.tops = vif.tops_cur; dc_vu1.itop = vif.itops;          /* start_program */
     vif.dbf ^= 1; vif.tops_cur = (vif.base + (vif.dbf ? vif.offset : 0)) & 0x3FF;
     DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.xgkick++);
-    dc_vu1_prog_calls[s]++; dc_vu1_cur_prog = (uint16_t)s;
+    DC_STAT(dc_vu1_prog_calls[s]++);                              /* (not its first call: note_find) */
+    dc_vu1_cur_prog = (uint16_t)s;
     if ((kind != 3) & (kind != 5)) m[221].u[0] = kind != 2;
     if (kind == 4) memcpy(dc_vu1.vf[28], &m[218], 32);            /* at once: other programs read VF28 / VF29 from before their init (note_eq.c live) */
     dc_vu1.tpc = note_pc[kind];          /* what is read of it without its registers */
     if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
-    dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; nu.n = 0;
+    dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; dc_vu1_glue.undo_n = 0;
     return 1;
 }
 static __attribute__((noinline)) void note_run(void) {
     const uint32_t k = dc_vu1_noted - 1, pc = dc_vu1.tpc;
-    const uint32_t un = nu.n;
+    const uint32_t un = dc_vu1_glue.undo_n;
     note_lost += dc_vu1_cnew;
-    dc_vu1_noted = 0; nu.n = 0;
+    dc_vu1_noted = 0; dc_vu1_glue.undo_n = 0;
     for (uint32_t i = un; i--;) { const dc_vq_t t = dc_vu1.mem[nu.a[i]]; dc_vu1.mem[nu.a[i]] = nu.q[i]; nu.q[i] = t; }   /* (newest first: the oldest value stays) */
     if (un) dc_vu1_kgen++;                                        /* (nothing kept from the present constants is taken for these, or the other way round) */
     const uint32_t fp = fpscr_enter();

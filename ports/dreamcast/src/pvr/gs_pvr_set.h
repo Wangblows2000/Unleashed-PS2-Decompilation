@@ -15,7 +15,7 @@ typedef struct {   /* first line: all a known packet and a draw ask; second: the
     uint32_t stub;                             /* the asset's stub: address, = the source of the first transfer */
     uint32_t bb0;                              /* BITBLTBUF high word of the first transfer */
     uint16_t slot[RS_T], lo, hi;               /* the transfers' uploads; all their blocks lie in [lo, hi) */
-    uint8_t n, nz, tick, mv, xpos, nrec, next, nx; /* transfers (0: free entry), asleep (PD_BIT: see pd), park_tick of the newest sleeper; mv: 1 +
+    uint8_t n, nz, sn, mv, xpos, nrec, next, nx; /* transfers (0: free entry), asleep (PD_BIT: see pd); sn: see rs_sv; mv: 1 +
                                                 * the place of the view last drawn with (tex_view), 0: none; xpos: transfers that write
                                                 * TRXPOS (bits); ictx.nrec / .next after the packet; nx: see sh */
     uint32_t check, span; int32_t blk;         /* the stub's contents */
@@ -28,6 +28,11 @@ typedef struct {   /* first line: all a known packet and a draw ask; second: the
 _Static_assert(sizeof(rset_t) == 64, "rset_t: two cache lines");
 _Static_assert(offsetof(rset_t, check) == 32 && RS_T == 2, "rset_t: first line");
 static rset_t rs[RS_N];
+static uint32_t rs_used[(RS_N + 31) / 32];      /* bit: rs[].n (run_learn: the first free entry; rs_age) */
+static uint32_t rs_sv[RS_N];                    /* rs[].sn: the page of the set's stub was out when the stub was last read (dc_vm_snap_set), this its snapshot's number */
+static uint8_t rs_tick[RS_N];                   /* park_tick of the set's newest sleeper; close together, for rs_age and rs_evict ask all sets */
+static uint8_t uvh[(UPL_MAX + 3) & ~3u] __attribute__((aligned(4)));   /* by slot: VFP_H of the texture data its upload got last (inl_attach; not cleared: ask the upload) */
+#define VFP_H(fp) ((uint8_t)((fp) ^ (fp) >> 8 ^ (fp) >> 16 ^ (fp) >> 24))
 #define SH_H(a) (((a) >> 5 ^ (a) >> 10 ^ (a) >> 16) & 255)
 static uint8_t sh[256];                         /* sets by the source of their first transfer: 1 + the first, then rset_t.nx */
 /* packets / transfers taken from a set, uploads woken; sets made, ended, ended for another upload of a record; upload packets
@@ -65,7 +70,7 @@ static void upl_sleep(int i) {   /* a live set member overwritten (the caller ke
     rset_t *S1 = &rs[ub[i].set - 1u];
     ub[i].st = US_ASLEEP;
     us_del(i);
-    S1->nz++; S1->tick = (uint8_t)park_tick;
+    S1->nz++; rs_tick[S1 - rs] = (uint8_t)park_tick;
     DC_STAT(sleep_stat(i));
 }
 static inline void upl_wake(int i) {   /* back at its GS address: put into us[] by the caller, which makes it US_LIVE */
@@ -119,7 +124,7 @@ static __attribute__((noinline)) void rs_wake_gen(rset_t *S1) {
         const uint32_t i = us[j];
         rset_t *L = &rs[ub[i].set - 1u];
         ub[i].st = US_ASLEEP;
-        L->nz++; L->tick = (uint8_t)park_tick;
+        L->nz++; rs_tick[L - rs] = (uint8_t)park_tick;
         DC_STAT(sleep_stat((int)i));
     }
     if (k - k0 != n) us_shift((int)k, (int)(n - (k - k0)));
@@ -160,7 +165,7 @@ static __attribute__((noinline)) void rs_wake(rset_t *S1) {
             ub_t *const U = &ub[*j];
             rset_t *const L = &rs[U->set - 1u];
             U->st = US_ASLEEP;
-            L->nz++; L->tick = (uint8_t)park_tick;
+            L->nz++; rs_tick[L - rs] = (uint8_t)park_tick;
             DC_STAT(sleep_stat(*j));
         } while (++j != q);
     }
@@ -203,7 +208,7 @@ static __attribute__((noinline)) void pd_sync_run(void) {
         const uint32_t s = pd[n].s;
         rset_t *const S1 = &rs[s];
         if (!(S1->nz & PD_BIT)) continue;              /* a newer packet of the same set */
-        S1->nz &= (uint8_t)~PD_BIT; S1->tick = (uint8_t)park_tick;
+        S1->nz &= (uint8_t)~PD_BIT; rs_tick[S1 - rs] = (uint8_t)park_tick;
         uint32_t live = 0;
         for (uint32_t k = 0; k < S1->n; k++) {
             const uint32_t b0 = ub[S1->slot[k]].b0, b1 = ub[S1->slot[k]].b1;
@@ -249,7 +254,7 @@ static void rs_free(unsigned s, int why) {
     rset_t *S1 = &rs[s];
     const unsigned n = S1->n;
     if (rl.set == S1) rl_put();
-    S1->n = 0; S1->uid = 0; rc_s.lost++;
+    S1->n = 0; S1->uid = 0; rs_used[s / 32] &= ~(1u << s % 32); rc_s.lost++;
     uint8_t *h = &sh[SH_H(S1->stub)];
     while (*h != s + 1) h = &rs[*h - 1].nx;
     *h = S1->nx;
@@ -274,14 +279,18 @@ static void rs_free(unsigned s, int why) {
     while (upl_hi && !ub[upl_hi - 1].b1) upl_hi--;
 }
 static void rs_age(void) {   /* once per flip, after the park's */
-    for (unsigned s = 0; s < RS_N; s++) if (rs[s].n && rs[s].nz && (uint8_t)(park_tick - rs[s].tick) >= PARK_TICKS) rs_free(s, PF_AGE);
+    for (unsigned w = 0; w < sizeof rs_used / sizeof *rs_used; w++)
+        for (uint32_t m = rs_used[w], s = w * 32; m; m >>= 1, s++)
+            if (m & 1 && (uint8_t)(park_tick - rs_tick[s]) >= PARK_TICKS) {
+                if (rs[s].nz) rs_free(s, PF_AGE); else rs_tick[s] = (uint8_t)park_tick;   /* (awake: set anew when it falls asleep; not asked again at every flip) */
+            }
 }
 /* the set with sleepers that went to sleep first ends; returns the VRAM given back (1: none, but a slot), 0: no such set */
 static uint32_t rs_evict(int why) {
     pd_sync();
     int b = -1; unsigned ba = 0;
     for (unsigned s = 0; s < RS_N; s++) {
-        const unsigned a = (uint8_t)(park_tick - rs[s].tick);
+        const unsigned a = (uint8_t)(park_tick - rs_tick[s]);
         if (rs[s].n && rs[s].nz && (b < 0 || a > ba)) { b = (int)s; ba = a; }
     }
     if (b < 0) return 0;
@@ -323,14 +332,19 @@ static int upl_take(uint32_t dbp, uint32_t n1, int *kl) {
 static uint32_t rs_stolen;                      /* source of the set rs_steal ended last (run_learn, run_twin) */
 static int rs_steal(const pvtx_rec_t *R, uint32_t fp) {
     pd_sync();
-    for (unsigned s = 0; s < RS_N; s++) {
-        if (!rs[s].n || !rs[s].nz) continue;
-        for (unsigned k = 0; k < rs[s].n; k++) {
-            const int i = rs[s].slot[k];
-            const upl_t *U = &upl[i];
-            if (upl_asleep(i) && ub[i].hv && U->vram && U->vfp == fp && U->r0[U->vk].hlo == R->hlo) { rs_stolen = rs[s].stub; rs_free(s, PF_PARK); rc_s.steal++; return 1; }
+    /* A texture new to the stage asks this once and finds nothing: over sets and uploads (two lines each) that was 60 us. Four slots at a time by a byte of
+     * the fingerprint; the set taken is the first one of rs[], as if all were asked. */
+    const uint32_t h = VFP_H(fp) * 0x01010101u, *const v = (const uint32_t *)(const void *)uvh, n = ((uint32_t)upl_hi + 3) / 4;
+    unsigned b = 0;
+    for (uint32_t w = 0; w < n; w++) {
+        const uint32_t x = v[w] ^ h;
+        if (__builtin_expect(!((x - 0x01010101u) & ~x & 0x80808080u), 1)) continue;
+        for (uint32_t i = 4 * w; i < 4 * w + 4 && i < UPL_MAX; i++) {
+            const upl_t *const U = &upl[i];
+            if (uvh[i] == (uint8_t)h && upl_asleep((int)i) && ub[i].hv && U->vram && U->vfp == fp && U->r0[U->vk].hlo == R->hlo && (!b || ub[i].set < b)) b = ub[i].set;
         }
     }
+    if (b) { rs_stolen = rs[b - 1].stub; rs_free(b - 1, PF_PARK); rc_s.steal++; return 1; }
     return 0;
 }
 #ifndef DC_NOSTATS

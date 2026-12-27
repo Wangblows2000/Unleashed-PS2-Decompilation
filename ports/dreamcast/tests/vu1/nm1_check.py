@@ -41,11 +41,13 @@ def nm1_strips(d):
     """-> (strips, batches): the native packet, read from its documented layout"""
     mg, nw, nf, nv = struct.unpack_from('<4I', d, 0); g = struct.unpack_from('<4f', d, 16)
     assert mg == 0x004E4D31 and nw * 4 == len(d)
-    nb, fmt = nf & 0xFFFF, nf >> 16; q = 32 + 16 * nb; out = []; tv = 0
+    nb, fmt = nf & 0xFFFF, nf >> 16; q = 48 + 16 * nb; out = []; tv = 0; al = []
+    am, mx, my, mz, mr, mn, mm = struct.unpack_from('<I6H', d, 32)
     f32 = lambda x: struct.unpack('<f', struct.pack('<f', x))[0]
     for i in range(nb):
-        ns, qx, qy, qz, r, rs, z = struct.unpack_from('<I6H', d, 32 + 16 * i); n = ns >> 26; st = ns & 0x3FFFFFF
+        ns, qx, qy, qz, r, rs, z = struct.unpack_from('<I6H', d, 48 + 16 * i); n = ns >> 26; st = ns & 0x3FFFFFF
         assert 3 <= n <= 26 and not st & 1 and not st >> n
+        assert math.dist((qx, qy, qz), (mx, my, mz)) + r <= 2 * mr and mn <= rs and r <= mm, 'whole mesh sphere'; al.append((z & 255, rs, r))
         cs = 4 if not fmt & 16 else 6 if fmt & 32 else 12; us = 4 if fmt & 2 else 8
         cb = (n * cs + 3) & ~3
         if fmt & 0x100:                      # 24-byte records: s16 uv, position, s16 normal, 0: the exporter's words back, V3-32 / V2-32 as numbers
@@ -72,6 +74,7 @@ def nm1_strips(d):
             bx = [(min(p[j] for p in P[a:b]) + max(p[j] for p in P[a:b])) / 2 for j in range(3)]
             assert rs == r or max(math.dist(p, bx) for p in P[a:b]) <= rs * g[3], 'strip radius'
             out.append(V[a:b])
+    assert (am, mn, mm) == (min(a[0] for a in al), min(a[1] for a in al), max(a[2] for a in al)), 'whole mesh values'
     assert tv == nv and (q + 15) & ~15 == len(d) and not any(d[q:])
     return out, nb
 

@@ -58,7 +58,8 @@ So the GS state part alone stays below 1 ms even if perfect; the parts pay only 
 1. 30 native files at -Os (Makefile), gs_pvr.c with its loops at -O2: pvrtest_adc gives the same lists as at -O2 in all 24 frames. Estimate -1.2 to -1.4 ms.
 2. Rare blocks behind the hot ones for every native function the traces run: `tools/prof/blocklist.sh` after the last merge (docs/BUILD_PERF.md "Rare blocks"), then the function order. Estimate -1.1 / -0.3 ms over hw-pgo2; overlaps with 1.
 3. Next: one trace run of that build (Dragon Road, Egg Base): the replay below again, one `ab.py` pair.
-4. Two passes, not built: chain and GS state of up to 16 meshes first, their strip loops after. Replay of the fr traces (code before dc_strip_plain): I-misses -1.0 / -1.1 ms with that layout, -1.8 / -2.0 with an ideal one. Header, list room and the textures' in-use marks would move into the second pass, the strip constants be kept per mesh. Only if the path of one mesh does not fit the 256 lines by itself.
+4. Two passes, not built: chain and GS state of 8 to 16 meshes first, their strip loops after. Replay of the fr traces (code before dc_strip_plain): I-misses -0.9 ms with 8 meshes, -1.0 / -1.1 with 16 in that layout, -1.8 / -2.0 in an ideal one. The often-run blocks of the present code by size: chain 76 lines, GS state up to 230 (about 120 when its table hits), set-up, loop and near plane 206: more than the cache's 256 together, each pass under it.
+   What it takes: per mesh the 32 bytes of header, `dc_strip_s`' rows and the fk constants kept; header, list room, `lserial` and the depth range (zc) in the second pass; room for the worst case asked for in the first one, because a mesh cannot fall back to `dc_strip_run` once the GS state is a later mesh's. The queue is drawn at once before: a state without depth order (`ord` in build_state reads tr_seen / pt_seen), any other draw (the vertex registers), a new target, scene or streamed list, a mesh that is not dc_strip_plain's, the end of the chain. First a trace of hw-c20 in the replay.
 5. Closed: hand-made cold splits, the plugin does them block by block; packing small functions without the 32-byte steps, about ten lines of ~450.
 
 **What is left of "VU1 native kernels, glue, clip"** (hw-glue, disc c18r = 4d71268cc, 150 updates each, x 1.14; c18r counts and checks: 0.43 / 0.48 ms of the program lookup are its test hash and are taken off, its other counters not)
@@ -158,7 +159,11 @@ writes a record (`dc_tp_t`, 88 bytes: header, texture scale, tables, list, mesh)
 `gs_pvr_tp_flush` runs the records in order: `tp_set` puts a record's state into `cur` and `fk`, `dc_strip_go` its rows into `dc_strip_s`, `plain_go` draws as before; then the live state again.
 
 **Only meshes that cannot fail are kept**, because later nothing can be asked again (registers and constants are the next meshes'). Every batch: nearer than the far limit; behind the near plane
-or across it only in CLIP; no depth outside the range known (`zc`), so the depth fit does not change; alpha not below what the state takes. Not kept: orthographic, a state that reads the screen,
+or across it only in CLIP; alpha not below what the state takes. A depth outside the range known (`zc`) is taken too (hw-mesh21): its sample is merged and the fit solved when the strips are made,
+before anything outside the queue reads `zc`. `vu_zmerge` refuses a sample only if the fit would fall; `gs_pvr_tp_new` rules that out beforehand: every such mesh's own Z line (`zends`) at the known far end lies
+below its and every other kept one's at the known near end, and below / above `zc`'s two samples, by 1,024. No fit yet, or a state without samples (`fk.mode` not 2): not kept.
+Compared with hw-c20 2b8591240 (694 lists sent, 3,624 meshes, 737 kept, 692 without this): one list differs, in the depth of one orthographic mesh right behind a widening one in the same state. There it
+joined the open batch and took the fit from before that batch's sample (frame 38: solved at mesh 9, now at mesh 7); now it takes the new one, as every later draw does. Plus the two `vq` lines below. Not kept: orthographic, a state that reads the screen,
 the first translucent or punch-through mesh of a scene (`ord_bits` asks for them), no scene open. Such a mesh runs the queue and is drawn as before.
 
 **Room**: vertices + 8 + a chunk a mesh, 288 + a chunk for each batch that may be cut, 6 chunks left over for the next run. No room: queue run, mesh drawn as before, so cuts fall as before.
@@ -166,6 +171,9 @@ the first translucent or punch-through mesh of a scene (`ord_bits` asks for them
 **What runs the queue** (`DC_TP_SYNC`): every entry of the backend with `VU_SCLOSE` but three that only change registers (A+D writes, PRMODE, a known upload packet); PRIM, vertex and transfer registers;
 another target, offset or scissor (`geo_build`); another alpha table (`fk_alut`); the end of a segment (`seg_close`: all cuts, VRAM drains, seals); the end of the chain; `dc_strip_run`, `dc_skin_run`,
 `dc_quad_draw`; before any VU1 program or kernel starts (`dc_vu1_run`, `sd_run_fp`: they use the same record buffer and batch constants).
+
+**In a stats build** the report has two lines "two passes": how long the queues were, why a mesh was not kept, who ran the queue (return address, times, meshes; `sh-elf-addr2line`). `VU1-GUARD kept mesh`
+must never print: the rest of such a mesh is missing (the chain's gate counts every GUARD line as red).
 
 **RAM** (PROF=0 NOSTATS=1): .bss 1,676 bytes, code 3,300 bytes: 5.1 KB of the ~28 KB left.
 

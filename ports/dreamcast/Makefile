@@ -69,7 +69,7 @@ build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GS
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
 # native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
-build/obj/platform/dc_drawsub.o build/obj/platform/dc_matobj.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
+build/obj/platform/dc_drawsub.o build/obj/platform/dc_matobj.o build/obj/platform/dc_gspacket.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_particle.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
@@ -220,6 +220,8 @@ GAME_WRAPS += func_00167170
 # 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
 # scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
 GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
+# 0x518B00: the node tree of an object without motion; sine and cosine 0x5189D0, turns about x / y / z, inverses 0x518450 (of a rotation), 0x518310
+GAME_WRAPS += func_00518B00 func_005189D0 func_00518650 func_005186D0 func_00518750 func_00518450 func_00518310
 # the game's matrix object wrappers over them: built in place, not in a frame and copied (src/platform/dc_matobj.c, host test th-matobj)
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
 GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0
@@ -349,6 +351,9 @@ GAME_WRAPS += func_00536110 func_00537210 func_00537220 func_00536980
 # the callers that only add constants to those, and the kick of a rigid mesh (0x523060 / 0x52CF60)
 GAME_WRAPS += func_00536960 func_00536390 func_005363A0 func_005363C0 func_005363D0 func_00536410 func_00536420 func_00536460 func_00536940
 GAME_WRAPS += func_00536CE0 func_00536A60 func_00537EA0 func_005371F0 func_00523B80 func_00527CE0 func_00523060 func_0052CF60 func_00523300 func_0052BAA0
+GAME_WRAPS += func_00528A10 func_00509D80 func_0051EDE0   # a model's textures: the tags in one go
+GAME_WRAPS += func_000DF3A0   # the fog of a draw
+GAME_WRAPS += func_005381A0 func_00522E50   # a tag, the matrices of a skin part
 # 0x540010 / 0x53FE40 wavelet animation sampling with decoded blocks kept between updates (src/platform/dc_hkachunk.c,
 # host test th-hkachunk)
 GAME_WRAPS += func_00540010 func_0053FE40
@@ -685,6 +690,14 @@ th-hkbox: ; sh tests/asm_c/test_hkbox.sh
 test-host: th-hkbox
 th-hkboxman: ; sh tests/asm_c/test_hkboxman.sh
 test-host: th-hkboxman
+th-sapout: ; sh tests/asm_c/test_sapout.sh
+test-host: th-sapout
+th-lights: ; sh tests/asm_c/test_lights.sh
+test-host: th-lights
+# proxy solver 005B1620, nearest-point parts 0061E8A0 / 00620900, turned ray 0059FF00 (src/game/asm_c) == the originals
+th-simplex: ; sh tests/asm_c/test_simplex.sh
+th-gsktri: ; sh tests/asm_c/test_gsktri.sh
+test-host: th-simplex th-gsktri
 # Havok hull step 0061AB00, support vertex 0061A8C0 (src/game/asm_c) == the originals
 th-hkepa: ; sh tests/asm_c/test_hkepa.sh
 test-host: th-hkepa

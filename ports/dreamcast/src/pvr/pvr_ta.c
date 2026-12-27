@@ -146,20 +146,31 @@ static uint32_t ck_lines(uint32_t c) {
 static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c);
 static void bus_free(const char *what);
 static void ta_sync(void);
+static dc_dma_ticket ta_tkd;                 /* a transfer known to be over, and all before it: one question a transfer, not one a chunk */
+static __attribute__((noinline)) uint32_t *grow_wait(uint32_t *const p, const dc_dma_ticket t) {
+    dc_dma_wait(DC_DMA_PVR, t);
+    ta_tkd = t;
+    return p;
+}
 uint32_t *ta_grow(int l) {
+    const uint32_t nf = ta_nfree, us = ta_used;
     uint32_t c;
-    if (ta_used - ta_nfree >= ta_lim) return NULL;          /* the streamed scene's budget (ta_free_chunks) */
-    if (ta_nfree) c = ta_freec[--ta_nfree];
-    else if (ta_used < TA_NCHUNKS) c = ta_used++;
+    if (us - nf >= ta_lim) return NULL;                     /* the streamed scene's budget (ta_free_chunks) */
+    if (nf) { ta_nfree = nf - 1; c = ta_freec[nf - 1]; }
+    else if (us < TA_NCHUNKS) { ta_used = us + 1; c = us; }
     else return NULL;
+    uint32_t *const p = (uint32_t *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5)));
+    ta_we[l] = p + 8 * TA_CHUNK; ta_wp[l] = p;
     ta_chunk[l][ta_cnt[l] >> TA_CHUNK_SHIFT] = (uint16_t)c;     /* ta_cnt[l] is a multiple of TA_CHUNK here */
-    uint32_t *p = (uint32_t *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5)));
-    ta_wp[l] = p; ta_we[l] = p + 8 * TA_CHUNK;
-    if (ta_tk[c]) {
-        dc_dma_wait(DC_DMA_PVR, ta_tk[c]);
-        DC_STAT(if (ck_on[c] && ck_lines(c) != ck_sum[c]) guard_line(++ck_n, "pool chunk written while the DMA reads it", c, (uint32_t)l, ta_tk[c]));
-        ta_tk[c] = 0;
+    const dc_dma_ticket t = ta_tk[c];
+#ifndef DC_NOSTATS
+    if (t) {
+        dc_dma_wait(DC_DMA_PVR, t);
+        if (ck_on[c] && ck_lines(c) != ck_sum[c]) guard_line(++ck_n, "pool chunk written while the DMA reads it", c, (uint32_t)l, t);
+        ta_tk[c] = 0;                                       /* (its sum is compared once; for the wait an old number does no harm) */
     }
+#endif
+    if (__builtin_expect((int32_t)(ta_tkd - t) < 0, 0) && t) return grow_wait(p, t);   /* (t 0: none; numbers are given out in order) */
     return p;
 }
 void ta_cut(int l, uint32_t n) {
@@ -694,7 +705,7 @@ static void bus_free(const char *what) {    /* dev builds: is a TA DMA running w
 #endif
 }
 static void ta_sync(void) {
-    if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); dc_dma_fifo(); ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
+    if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); dc_dma_fifo(); if ((int32_t)(ta_pending - ta_tkd) > 0) ta_tkd = ta_pending; ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
     bus_free("TA written beside its DMA");
 }
 /* n entries from entry `off` of pool chunk c on, chunks that follow each other */

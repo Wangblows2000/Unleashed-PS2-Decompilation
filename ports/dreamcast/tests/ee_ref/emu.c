@@ -15,7 +15,7 @@ extern f32 dc_vu0_vf[32][4];
 static u8 *I,*M; static u8 *K; static u32 *P,*WPC; static u32 *Dl; static int nd; // I initial image, M running copy, K known word, P provenance, WPC last writer
 static u8 *IMG; static u32 imgend; static jmp_buf jb; static const char*why; static u32 whya,whyb; static u32 patches[4096]; static int np;
 static u64 seed; static u32 rnd(void){seed^=seed<<13;seed^=seed>>7;seed^=seed<<17;return seed>>16;}
-static f32 rfl(void){u32 k=rnd()%24; if(k==0)return 0; if(k==1)return 1; if(k==2)return -1; f32 v=((rnd()&0xFFFFFF)/16777216.0f*2-1); return k<8?v*8:k<20?v:v*0.05f;}
+static f32 rfl(void){ static int big=-1; if(big<0)big=getenv("BIGF")!=0; if(big&&rnd()%4==0)return (f32)(rnd()%1000)*30000.0f; u32 k=rnd()%24; if(k==0)return 0; if(k==1)return 1; if(k==2)return -1; f32 v=((rnd()&0xFFFFFF)/16777216.0f*2-1); return k<8?v*8:k<20?v:v*0.05f;}
 static u32 narena; static u32 fresh(void){u32 a=ARENA+0x1000*(1+narena++%3000); return a;}
 u32 ld32(int m,u32 a){return 0;} void st32(int m,u32 a,u32 v,u32 k){} u32 code(u32 a){return 0;}
 static u32 cw(u32 a){u32 v;memcpy(&v,IMG+a,4);return v;}
@@ -31,7 +31,7 @@ static u32 clog_[4096][3]; static int ncl;
 static int ok(u32 a){return (a>=LO&&a<imgend+0xF0000)||(a>=ARENA&&a<HI);}
 enum{KI=1,KF,KB,KH};
 static void setw(u32 a,u32 v){memcpy(I+a,&v,4);}
-static void touch(u32 a,int k){ a&=~3u; if(K[a>>2])return; K[a>>2]=k; Dl[nd++]=a; u32 v; if(a>=STK)v=0; else if(k==KF)v=fw(rfl()); else if(k==KI)v=rnd()%4; else if(k==KB){v=0;for(int i=0;i<4;i++)v|=(rnd()%(rnd()&1?4:29))<<8*i;} else {u32 q=rnd()&1?4:29; v=(rnd()%q)|(rnd()%q)<<16;} setw(a,v); memcpy(M+a,&v,4); P[a>>2]=a; }
+static void touch(u32 a,int k){ a&=~3u; if(K[a>>2])return; K[a>>2]=k; Dl[nd++]=a; u32 v; if(a>=STK)v=0; else if(k==KF)v=fw(rfl()); else if(k==KI){ static int m; if(!m)m=getenv("KIM")?atoi(getenv("KIM")):4; v=rnd()%m; } else if(k==KB){v=0;for(int i=0;i<4;i++)v|=(rnd()%(rnd()&1?4:29))<<8*i;} else {u32 q=rnd()&1?4:29; v=(rnd()%q)|(rnd()%q)<<16;} setw(a,v); memcpy(M+a,&v,4); P[a>>2]=a; }
 static void patch(u32 p){ if(np>=4000)F("many patches"); u32 v=fresh(); if(p>=0x100&&p<0x200){ S.r[0].d[0]=0; extern u32 argv0[8]; if(getenv("ALIAS")&&rnd()%2){ int j=rnd()%4; if(ok(argv0[j]))v=argv0[j]; } argv0[(p-0x100)/4]=v; } else setw(p,v); np++; why=0; longjmp(jb,2); }
 static u32 val(u32 p){ extern u32 argv0[8]; if(p>=0x100&&p<0x200)return argv0[(p-0x100)/4]; u32 v;memcpy(&v,I+p,4);return v; }
 static u32 ea(u32 w,int n){ int b=w>>21&31; u32 a=(u32)S.r[b].d[0]+(s32)(int16_t)w; if(n==16)a&=~15u; if(!ok(a)||(a&(n-1))&&n<16){ for(int j_=0;j_<2;j_++){int j=pc==0x5827A8?1-j_:j_; u32 p=rp[b][j]; if(p&&!ok(val(p))){patch(p);} } if(ok(a))for(int j=0;j<2;j++){u32 p=rp[b][j]; if(p>=0x1000&&!ok(val(p))&&val(p)%16){ if(++np>4000)F("many patches"); setw(p,16*(val(p)&7)); longjmp(jb,2);} } whya=pc;whyb=a;F(ok(a)?"unaligned":"bad address"); } return a; }

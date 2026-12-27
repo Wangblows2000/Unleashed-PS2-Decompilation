@@ -1,5 +1,17 @@
 # hw-c21: what the batch holds, and what comes out first
 
+## State 2026-12-27
+
+- **c21 discs** (Deck, hw-ui2, started 11:16): hw-c21 571b2431a. The rows marked "NOT in the c21 discs" came later.
+- **Second link c21b** (scripts-1224/c21/c21b_go.sh, after the c21 gates): those rows plus the late-stage fix. Still to come:
+  1. hw-irqsafe e66bee94d (printf in a handler can hang the console): needs a28a969d9769d3419's reading and a666d228725675362's test.
+  2. Late-stage fixes: hw-late 7eadc800f + 4835c0c5f with hw-coll 970c59547 (compiled, not run: wait for the author), then a new cold order from late-play logs.
+  3. hw-repack cb1a55756 (mixed code frames; read by a666d228725675362): goes with 2, not before.
+- **Waits for the coordinator**: hw-skin4 d5dd7eb9a (skin format, needs a new model bake) and 866418d9e + the commit on top (light, both or neither). Counted on the Deck: skinned functions 14.1 % less, just under the 15 % asked; the lost entries were matrix stores GCC dropped, fixed. No game run. hw-skin2 / hw-skin3 have that fault: never merge them.
+- **Later, one batch, because each rebuilds every game unit and needs a new block list**: ba1469c2e (translator; blocks_tr.txt from a trace) and hw-tail (tail calls, about -0.1 all, an estimate): NOT 02dd3bcf5 as it is, translated overlay units would get unsafe tail calls (aee75e2d167766e50); wait for the fix.
+- **Left out**: 5dd6df4b1, 16f6edac8 (duplicates), 637029138 (24c75ca41 has the same), 1ddbcb102 (96e1fb9a5 instead).
+- **Stick (user's request, 26195c6d6)**: diagonal blind pads may take another path.
+
 Base: hw-c20 2b8591240. One merge per patch: `git revert -m 1 MERGE` takes it out again (the newest merge of a branch first). ms = the authors'
 estimates for an update, none measured in the game. Every merge compiles for the SH-4 and was read by a second agent unless marked.
 Delete this file when the batch is through.
@@ -16,11 +28,42 @@ Delete this file when the batch is through.
 | cfb272394 | character proxy: simplex solver 0x5B1620, 0x5B0D58 native (hw-coll; read by ac11) | -0.03 to -0.06 | callers of the resulting w (stale in the original too) |
 | 68edcf786 | PS2 DMAC: a chain's end on a masked channel does not wake the interrupt thread (hw-iopq 954d47654; read by a666) | -0.1 all | suspect for hangs, lost interrupts, missing pictures |
 | 5bed29743 | perf line: pixel pairs sorted by colour (hw-iopq 3e79a7aa6; read by ac11) | -0.1 all, less about 0.03 for the text build | - |
-| dda793103 | near batches' vertices proven inside the window by one FIPR each (hw-kern = hw-nearq; read by a03b) | -0.05 m60, up to -0.2 | near_eq with interrupts, rounding to nearest |
+| dda793103 | near batches' vertices proven inside the window by one FIPR each (hw-kern = hw-nearq; read by a03b) | -0.05 m60, up to -0.2 | game, console (near_eq complete: both roundings, with interrupts, 0 bad) |
 | 598549948 | Havok box manifold 0x605750 native (hw-solver; read by a246) | -0.07 to -0.09 PTR, -0.05 to -0.07 EUC | - |
 | 9886a61b9 | course models' update 0x112BF0, 0x112C90, 0x112D70, 0x115D70 native (hw-hot2; read by a246) | -0.03 to -0.05 all | - |
 | fd0ff5f6c | block list 0x1159E0 native (hw-hot2; read by a246) | -0.01 all | more than 32 blocks at once |
 | 64dc7eb75 | texture set 0xD9530 native (hw-hot2; read by a246, ac11) | -0.01 to -0.02 all | - |
+| acffd1c6e | Havok nearest points 0x61E8A0, 0x620900, turned ray 0x59FF00 native (hw-coll; read by aee7) | -0.05 to -0.08 TUT, -0.02 to -0.03 DR | - |
+| 728cc4282 | FlushCache no longer empties the operand cache (hw-iopq ea4324a35; read by a666) | -0.1 to -0.2 all | KOS's own drivers; FLYCAST CANNOT SHOW A FAULT: wrong textures, TA garbage or sound noise on the console: this one out first |
+| 13aaa208e | textures of a model native 0x528A10, 0x509D80, 0x51EDE0 (hw-prep4; read by a666) | -0.1 to -0.2 all | mode 1; comes out after the fog |
+| 6671e8958 | fog of a draw 0xDF3A0 native, last ramp kept (hw-prep4; read by ac11) | -0.1 to -0.15 DR | - |
+| d39de3b2d | particle model packet 0xFF6E0 native (hw-oth21 ac9045075; read by ac11) | -0.03 to -0.08 EGB / TUT | - |
+| f46fb1a46 | four half floats 0x399D50 native (hw-oth21 586632cec; read by ac11) | -0.1 TUT | - |
+| e2486d4c8 | pose record 0x1106F0 native (hw-oth21 495abf630; read by ac11) | -0.05 EGB, -0.01 else | - |
+| bc4647008 | tests/ee_ref: natives in the calls mode (hw-oth21 616f00070; tests only) | 0 | - |
+| ad25dece7 | dc_vu1.c: the glue's state in three cache lines (hw-tight; read by a666) | not estimated, all | - |
+| 489656d85 | perf line: no whole-box draws, one pass a row (hw-hudline2 24c75ca41; read by a666) | -0.05 to -0.1 all | one uncached VRAM read a picture in the vblank interrupt |
+| 904622599 | a new texture asks the sleeping sets by one byte a slot (hw-tex2; read by a666) | part of 0.5 DR | textures wrong or VRAM faults: this and the next first |
+| 9ccbaa5c4 | a texture whose stub's page is out is known by the page's snapshot number (hw-tex2; read by a666) | part of 0.45 at 0x3C | - |
+| 6872a7da1 | ta_grow asks the DMA once a transfer (hw-sys3; read by a666) | -0.05 to -0.1 all | ta_pack.sh had no verdict (time limit) |
+| 6ba5266ac | build_state: another material on the same target straight to the state table (hw-sys3; read by ac11) | -0.04 to -0.07 all | a fault would be a wrong or missing material |
+| 01e322b0a | ta_sync tells ta_grow which transfer is over (hw-sys3; read by ac11) | with a1ea757ff | out together with a1ea757ff |
+| 9cf8fd73f | blocks.txt: three lines of dc_vu1.c for its new block numbers (hw-tight2) | with 5241d6b9e -0.1 all | replaced by the chain's own list when blocklist.sh works; out together with 5241d6b9e |
+| baca1902a | stick direction for the Dreamcast's round stick, 0x503D20 native (hw-stick; the user asked for it; read by ac11) | 0 | CHANGES behaviour on purpose: diagonal blind pads may take another path |
+| d4a4ac1e0 | strip vertex loops, two vertices a round (hw-kern; read by a666) | -0.25 DR, -0.1 to -0.2 else | reads up to 24 bytes past a batch (4 before) (near_eq complete: both roundings, with interrupts, 0 bad) |
+| 2c7b0cf04 | two passes: meshes that widen the known depth range are kept too (hw-mesh21 da058d872 + 3401062d6; read by a666) | -0.3 to -0.8 with many rigid meshes (a guess) | small pool; one orthographic mesh's depth differs; takes out alone (both commits) |
+| 6ffc017cf | skin matrices 0x522E50 and register tag 0x5381A0 native (hw-prep4 580700ba9 + 74069517c; read by a666, the fix by ac11) | -0.05 to -0.1 with skinned models | the fix takes 0x537E30 / 0x5371C0 back to the translation |
+| 8da96fe29 | order_offline.sh: traces of hw-c21 itself, warns when the strip path is not in the list (hw-order21; tools only) | 0 | not read by a second reader |
+| fc51ab227 | stats report: two lines about the two passes (hw-mesh22; stats build only; read by ac11) | 0 | NOT in the c21 discs (chain already running): from the second link c21b on |
+| b366149da | GS registers lie by context: a material's writes in two cache lines (hw-iopq 4e3692394; read by ac11) | -0.03 to -0.06 all | NOT in the c21 discs, from c21b on. Suspect if blend, texture or depth of a material is wrong, above all two-layer ones |
+| c7b7cc8e6 | tests/pvr/quad_run.sh compiles again (hw-iopq 67dd68a42; tests only) | 0 | - |
+| 8bd9e9a25 | body out of the broadphase 0x60CA10 + 0x60CCC0 native (hw-solver; read by a246) | -0.05 EGB | NOT in the c21 discs, from c21b on |
+| 99aa10f24 | lights 0x5202F0 + reset 0x51F240 native (hw-solver; read by a246) | -0.04 DR / TUT, -0.1 EGB, -0.05 CHN | NOT in the c21 discs; differs only for a light kind over 3 |
+| 3ae0e09a9 | comment: the range of light kinds (hw-solver) | 0 | - |
+| 5f9d27d1b | dc_near_m: two vertices a round (hw-kern; read by a666) | -0.04 to -0.06 all | NOT in the c21 discs, from c21b on; game, console (near_eq complete 0 bad) |
+| 44867fb28 | node tree of an object without motion 0x518B00, 0x5189D0, 0x518750 native (hw-prep4, with the link check 85d4dc59f; read by ac11) | -0.05 to -0.15, m60 most | NOT in the c21 discs. Link check fixed by 4e3933c33 |
+| 0da8b0384 | turns 0x518650 / 0x5186D0, inverses 0x518450 / 0x518310 native (hw-prep4; read by ac11) | -0.05 all | NOT in the c21 discs. Of the VU registers only vf10 is left as the original does |
+| e39af6569 | the link check for 64-bit arguments of wrapped functions walks lines now (hw-prep4; read by ac11) | 0 | NOT in the c21 discs; run on the real rows, not in a whole link: may stop the link with a list |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
