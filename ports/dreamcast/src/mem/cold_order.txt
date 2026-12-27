@@ -2575,7 +2575,7 @@ _func_00507230
 _func_001161F0
 _func_000D98A0
 _func_00525F00
-_NeParticle_Model_vfunc05
+_func_000FF6E0
 _func_00101890
 _func_005B3F70
 _func_00601490
