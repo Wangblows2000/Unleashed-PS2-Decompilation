@@ -8,6 +8,10 @@ extern uint32_t dc_gp_at;
 /* Second VIFcode of a ref tag (does not exist on the PS2): what the game's one-quadword packets do, without the packet; then the tag's data, if it has any.
  * | 0: BASE 0, OFFSET 0x200, MSCAL 0 (0x537EA0); | 1: STMASK 0 (0x523B80) */
 #define GP_CALL_CODE 0x0Bu
+/* Constants for VU1, the tag's data: code << 24 | qwords << 16 | VU address = STCYCL 4/4 and UNPACK V4-32, without a packet's first quadword to write, fetch and decode.
+ * Bit 15 (test builds): GP_SAME */
+#define GP_CONST_CODE 0x0Cu
+#define GP_CONST_SAME 0x8000u
 /* GS registers a chain keeps the last value of (dc_gspacket.c gp_gs) and test builds compare (gs_pvr.c gs_pvr_kept) */
 #define GP_REGS 21
 #define GP_REG_AT { [0x06] = 1, [0x08] = 2, [0x14] = 3, [0x3B] = 4, [0x42] = 5, [0x47] = 6, [0x4E] = 7, [0x3D] = 8, [0x1A] = 9, [0x48] = 10, [0x4F] = 11, \

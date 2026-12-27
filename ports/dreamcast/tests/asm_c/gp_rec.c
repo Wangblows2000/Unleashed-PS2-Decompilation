@@ -9,11 +9,11 @@
 #include "dc_gspacket.h"
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define G 0x008A4260u
-uint32_t __wrap_func_00538210(uint32_t), __wrap_func_00536B00(uint32_t), __wrap_func_00537220(uint32_t, uint32_t, uint32_t), __wrap_func_00537210(uint32_t), __wrap_func_000DF3A0(uint32_t),
+uint32_t __wrap_func_00536390(uint32_t), __wrap_func_005363A0(uint32_t), __wrap_func_00536410(uint32_t), __wrap_func_00536960(uint32_t, uint32_t, uint32_t), dc_gp_mvp(uint32_t, uint32_t), __wrap_func_00538210(uint32_t), __wrap_func_00536B00(uint32_t), __wrap_func_00537220(uint32_t, uint32_t, uint32_t), __wrap_func_00537210(uint32_t), __wrap_func_000DF3A0(uint32_t),
     __wrap_func_00528A10(uint32_t), __wrap_func_00527CE0(float, float, float), dc_gp_reg0(uint32_t), __wrap_func_005371F0(void), __wrap_func_00523B80(void), __wrap_func_00523060(uint32_t), __wrap_func_005380D0(uint32_t), __wrap_func_00537960(uint32_t, uint32_t);
 uint32_t __real_func_00522E50(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t __real_func_00528A10(uint32_t a) { abort(); } uint32_t __real_func_0052CF60(uint32_t a) { abort(); }
 uint32_t __real_func_004E4930(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t __real_func_004E5E40(uint32_t a) { abort(); } uint32_t func_00222AB0(uint32_t a) { abort(); }
-uint32_t func_00537AE0(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t func_005184C0(uint32_t a, uint32_t b, uint32_t c) { abort(); } void *mips_resolve(uint32_t a) { abort(); }
+uint32_t func_00537AE0(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t func_005184C0(uint32_t d, uint32_t a, uint32_t b) { for (uint32_t i = 0; i < 64; i += 4) W(d + i) = W(a + i) * 3 + W(b + i); return d; } void *mips_resolve(uint32_t a) { abort(); }
 float dc_vu0_vf[32][4];
 static uint64_t rs; static uint32_t rnd(uint32_t n) { rs = rs * 6364136223846793005ull + 1442695040888963407ull; return (uint32_t)(rs >> 33) % n; }
 static const uint8_t at[0x50] = GP_REG_AT; static uint64_t gs[0x50]; static uint8_t gk[0x50];
@@ -41,7 +41,7 @@ int main(int argc, char **argv) {
     static const uint8_t regs[] = { 0x3F, 0x3D, 0x47, 0x47, 0x4E, 0x4E, 0x1A, 0x1B, 0x42, 0x06, 0x14, 0x40, 0x49, 0x00, 0x50, 0x53, 0x3B, 0x18, 0x4C, 0x08, 0x61, 0x48, 0x4F, 0x4B, 0x16, 0x07, 0x09, 0x15, 0x43, 0x19, 0x41, 0x4D };
     static const uint8_t mat[4][8] = { { 0x42, 0x47, 0x4E, 0x3B, 0x14, 0x06 }, { 0x42, 0x47, 0x4E, 0x3B, 0x08, 0x14, 0x06 }, { 0x42, 0x3B, 0x14, 0x06, 0x08, 0x1B, 0x47, 0x4E }, { 0x4C, 0x4E, 0x18, 0x40 } }, matn[4] = { 6, 7, 8, 4 };   /* the game's */
     static const uint8_t ok[] = { 0x14, 0x15, 0x18, 0x19, 0x1A, 0x1B, 0x3B, 0x3D, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x47, 0x48, 0x4C, 0x4D, 0x4E, 0x4F, 0x06, 0x07, 0x08, 0x09 };   /* what a record may name */
-    uint32_t nt = 0, nr = 0, nc = 0;
+    uint32_t nt = 0, nr = 0, nc = 0, nk = 0;
     for (uint32_t run = 0; run < 3000; run++) {
         rs = run + 77; memset((void *)(uintptr_t)lo, 0, sz); dc_gp_at = 0;   /* a new chain: as the kick does */
         const uint32_t c = G + 64 * rnd(2), T = 0x00900000, B = 0x00A00000, S = 0x00B00000;
@@ -62,7 +62,12 @@ int main(int argc, char **argv) {
                 W(s) = m | (rnd(2) ? 0x8000 : 0); W(s + 4) = rnd(12) ? 0x10000000u : 0x10004000u; W(s + 8) = 0xE;
                 for (uint32_t i = 0; i < m; i++) { W(s + 16 + 16 * i) = v ^ !rnd(12); W(s + 20 + 16 * i) = hi ^ !rnd(12); W(s + 24 + 16 * i) = r + (rnd(12) ? i : 0); }
                 __wrap_func_00538210(s); break; }
-            case 3: __wrap_func_00536B00(S + 0x4000); break;
+            case 3: {            /* constants at every address the game sends to, mostly the words sent last */
+                const uint32_t j = rnd(5), q = S + 0x4000 + 0x100 * j;
+                if (!rnd(3)) W(q + 4 * rnd(16)) = rnd(5);
+                if (j == 0) __wrap_func_00536B00(q); else if (j == 1) __wrap_func_00536390(q); else if (j == 2) __wrap_func_005363A0(q); else if (j == 3) __wrap_func_00536410(q);
+                else if (rnd(2)) __wrap_func_00536960(rnd(0x300), q, rnd(9) ? 1 + rnd(40) : 230 + rnd(60)); else dc_gp_mvp(q, S + 0x4000);
+                break; }
             case 4: __wrap_func_00537220(S + 0x4000, 4, rnd(2)); break;
             case 5: for (uint32_t i = 0; i < 9; i++) W(s + 0xC + 4 * i) = 0; W(s) = rnd(5) != 0;
                     { float *f = (float *)(uintptr_t)(s + 0xC); const float z = rnd(3) * 0.25f; f[0] = z; f[1] = 0.5f; f[2] = 0.8f; f[4] = 0.1f; f[5] = 0.7f; f[6] = 1.0f; f[7] = 100.0f + z; } __wrap_func_000DF3A0(s); break;
@@ -113,6 +118,11 @@ int main(int argc, char **argv) {
             else if (id == 3 && !q && !c1 && c0) ;                    /* the waiting code alone */
             else if (id == 5) printf("call %08x\n", a);
             else if (c1 >> 24 == 0x51) { if ((c1 & 0xFFFF) != q) return 1; packet(a, q); }
+            else if (c1 >> 24 == GP_CONST_CODE) {                     /* constants: as the packet with STCYCL and UNPACK in front */
+                nk++;
+                if (id != 3 || q != (c1 >> 16 & 0xFF) || !q || c1 & 0x7C00 || (c1 & 0x3FF) + q > 0x400 || a & 63) { printf("constants %08x\n", c1); return 1; }
+                printf("ref %u code 00000000 01000404 %08x 00000000 %08x", q + 1, c1 & GP_CONST_SAME && !un ? GP_SAME : 0, 0x6C000000u | (c1 & 0xFF03FF));
+                for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", W(a + 4 * i)); puts(""); }
             else {
                    if (c1 >> 24 == 0x0B) {                               /* a program start or a mask, then the data: as the packet and a tag of the data */
                        if (id != 3 || c1 & 0xFFFFFE) return 1;
@@ -123,6 +133,6 @@ int main(int argc, char **argv) {
         }
         code0(W(c + 0x48));
     }
-    fprintf(stderr, "%u tags, %u records, %u comparisons\n", nt, nr, nc);
+    fprintf(stderr, "%u tags, %u records, %u comparisons, %u constants\n", nt, nr, nc, nk);
     return 0;
 }

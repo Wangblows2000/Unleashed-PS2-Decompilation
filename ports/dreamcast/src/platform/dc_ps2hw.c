@@ -349,6 +349,16 @@ static inline __attribute__((always_inline)) void vu_call(uint32_t c1) {   /* GP
     DC_STAT(if (c1 & 1) st.vif[0x20]++; else { st.vif[3]++; st.vif[2]++; st.vif[0x14]++; });
     dc_vu1_call(c1 & 1);
 }
+static __attribute__((noinline)) void vu_const_codes(uint32_t c1, const uint32_t *w) {   /* the codes it stands for, then its data */
+    const uint32_t h[4] __attribute__((aligned(16))) = { 0x01000404u, 0, 0, 0x6C000000u | (c1 & 0xFF03FFu) };
+    vif_stream(1, h, 4, 0);
+    vif_stream(1, w, (c1 >> 16 & 0xFF) * 4, 0);
+}
+static inline __attribute__((always_inline)) void vu_const(uint32_t c1, const uint32_t *w) {   /* GP_CONST_CODE */
+    vif_state_t *s = &vifs[1];
+    DC_STAT(st.vif[1]++; st.vif[0x60]++; st.vif_bytes_unpack += (c1 >> 16 & 0xFF) * 16);
+    if (__builtin_expect(!dc_vu1_const(c1, w, &s->cl, &s->wl), 0)) vu_const_codes(c1, w);
+}
 /* One tag of a VIF1 TTE chain outside dma_chain1's fast case: its two VIFcodes (vif1_tag), its data and the next tag
  * address, as the generic walk takes the tag; cs->done where that walk stops (refe, ret on an empty stack, end; tadr
  * then stays at the tag). Out of line: the fast loop keeps a small frame. */
@@ -365,6 +375,12 @@ static __attribute__((noinline)) uint32_t tag1_slow(const uint32_t *tag, uint32_
         vif1_tag(t);
         vu_call(tag[3]);
         dma_data(1, addr, qwc);
+        return next;
+    }
+    if (tag[3] >> 24 == GP_CONST_CODE && id == 3) {
+        const uint32_t t[4] = { tag[0], tag[1], tag[2], 0 };
+        vif1_tag(t);
+        vu_const(tag[3], (const uint32_t *)dma_ptr(addr));
         return next;
     }
     vif1_tag(tag);
@@ -469,6 +485,12 @@ next:
             if (!dc_vu1_tag_unpack(c1, w, qwc)) goto other;
             DC_STAT(st.tags++; st.tag_id[3]++; st.vif[m0]++; st.vif[0x60]++; st.bytes[1] += qwc * 16; st.vif_bytes_unpack += qwc * 16);
             tadr = to;
+            NEXT();
+        }
+        if (m1 == GP_CONST_CODE) {                                    /* constants (dc_gspacket.c): always ref */
+            DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.bytes[1] += qwc * 16);
+            tadr = to;
+            vu_const(c1, w);
             NEXT();
         }
         if (m1 - GS_REC_CODE < 3) {                                   /* a register record (dc_gspacket.c): always ref, QWC no length */
