@@ -129,9 +129,9 @@ typedef struct { uint64_t start : 18, end : 18, loop : 18, repeat : 1; } wave_t;
 /* Live waves are the wave starts in the SE data last uploaded to each part of the mirrored SPU range (a VoiceTrans drops
  * the waves starting in its range first). SEBANK.BIN: 2025 waves in 60 parts, at most 171 in one part, at most 0.49
  * per KiB (966 if the densest part filled the whole range); the five parts with the most waves have 537 together, and
- * SPU RAM holds about five parts. 2048 leaves twice the whole-range bound (was 4096); the peak is printed in steps of
+ * SPU RAM holds about five parts. 1024 is above the whole-range bound (peak in runs: below 384); the peak is printed in steps of
  * 128 ("AICA-SD: wave table peak"). */
-#define MAXW 2048
+#define MAXW 1024
 static wave_t wv[MAXW];
 static int nw, nw_said;
 static int wave_find(uint32_t blk) {         /* last wave with start <= blk */

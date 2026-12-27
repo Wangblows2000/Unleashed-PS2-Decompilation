@@ -50,7 +50,7 @@ extern int  dc_sndf_setdma(uint32_t src, uint32_t dst, uint32_t size) __attribut
 #define MAXCK    64
 #define W32(p)   (*(volatile uint32_t *)(p))
 
-typedef struct { uint32_t off, len; } ck_t;          /* ring offset (IOP ring-relative), bytes */
+typedef struct { uint16_t off, len; } ck_t;          /* ring offset (IOP ring-relative), bytes: both at most RING, 16 KiB */
 typedef struct {
     int used; uint32_t work;                          /* IOP work addr (op 0x22 word 1); ring = work+0x100 */
     uint32_t aica;                                    /* AICA RAM ring buffer (0 = not yet allocated) */
@@ -114,10 +114,10 @@ static int rmt_of_dest(uint32_t d, uint32_t *off) {
 static int rmt_push(rmt_t *R, uint32_t off, uint32_t len) {
     if (R->qn >= MAXCK - 1) {
         ck_t *t = &R->q[(R->qh + R->qn - 1) % MAXCK];
-        if (t->off + t->len == off) { t->len += len; R->held += len; return 1; }
+        if ((uint32_t)t->off + t->len == off) { t->len += len; R->held += len; return 1; }
         if (R->qn == MAXCK) return 0;
     }
-    R->q[(R->qh + R->qn++) % MAXCK] = (ck_t){ off, len };
+    R->q[(R->qh + R->qn++) % MAXCK] = (ck_t){ (uint16_t)off, (uint16_t)len };
     R->held += len;
     return 1;
 }
