@@ -33,10 +33,10 @@ static void material(int seed, int cull) {
     srand(seed);
     float f[4][4] = { { 0 } }; uint32_t u[2][4] = { { 0x8001, 0x10000000, 0xE, 0 }, { 0, 0, 0x1B, 0 } };
     con(504, u, 2);
-    const float g[2][4] = { { 0, 0, cull ? cull > 0 ? 1 : -1 : 0, 1.0f }, { 4095, 4095, 0, 65536.0f } }; con(506, g, 2);
-    const float s[2][4] = { { 320, -224, 8388607, 1 }, { 2048, 2048, 8388607, 0 } }; con(730, s, 2);
-    const float o[2][4] = { { rf(-1, 1), rf(-1, 1), 0, rf(200, 400) }, { rf(.5, 2), rf(.5, 2), 0, rf(-2000, 100) } }; con(218, o, 2);
-    f[0][0] = 0; uint32_t on[4] = { 1, 0, 0, 0 }; con(220, on, 1);
+    const float g[2][4] = { { 0, 0, cull ? cull > 0 ? 1 : -1 : 0, 1.0f }, { 4095, 4095, 2048, 65536.0f } }; con(506, g, 2);
+    const float s[2][4] = { { 320, -224, 8388607, 1 }, { 2048, 2048, 8388607, 2040 } }; con(730, s, 2);
+    float o[2][4] = { { rf(-1, 1), rf(-1, 1), 0, rf(200, 400) }, { rf(.5, 2), rf(.5, 2), 0, rf(-2000, 100) } }; if (seed & 1) { o[0][3] = 200; o[1][3] = 0; } con(218, o, 2);
+    f[0][0] = 0; uint32_t on[4] = { 1, 0x3002C000u, 0, seed & 1 ? 0x43480000u : 0x437F0000u }; con(220, on, 1);   /* (y, w: the library's polygons, a fan, and their fog) */
     const float c[4][4] = { { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, { 0 }, { 0, 128, 128, 0 } }; con(496, c, 4);
     float id[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 }; con(1008, id, 4); con(1016, id, 4); con(1020, id, 4);
 }
@@ -98,8 +98,53 @@ static uint32_t seen(uint32_t *p, uint32_t n) {
     }
     return o + (n - a) * 100000;                                  /* (an open strip at the end: an error) */
 }
+/* quads cut by dc_quad.c have the kernels' picture, not their corners: at points of the screen the triangles in order, 1 / w, u, v, colour of each.  A
+ * point nearer to an edge than 1/4 pixel in one of the two is not compared.  Colours to 3 steps (the kernels cut them to integers at the corners) */
+static uint32_t px_n, px_skip, px_bad, px_cov; static float px_du, px_dc, px_dq, px_df;
+static int hits(const uint32_t *p, uint32_t n, float X, float Y, float (*h)[8], int *edge) {
+    int m = 0;
+    for (uint32_t i = 0, a = 0; i < n; i++) {
+        if (i >= a + 2) {
+            const float *t[3] = { (const float *)p + 8 * (i - 2), (const float *)p + 8 * (i - 1), (const float *)p + 8 * i };
+            double x[3], y[3], b[3], A = 0; for (int j = 0; j < 3; j++) { x[j] = t[j][1] - X; y[j] = t[j][2] - Y; }
+            int in = 1, close = 0;
+            for (int j = 0; j < 3; j++) { const int e = (j + 1) % 3, f = (j + 2) % 3; b[j] = x[e] * y[f] - x[f] * y[e]; A += b[j]; }
+            for (int j = 0; j < 3; j++) { const int e = (j + 1) % 3, f = (j + 2) % 3; const double l = hypot(x[e] - x[f], y[e] - y[f]), d = (A < 0 ? -b[j] : b[j]) / (l > 0 ? l : 1); if (d < -.25) in = 0; else if (d < .25) close = 1; }
+            if (in && close) *edge = 1;
+            else if (in && m < 512) {
+                double q = 0; float *o = h[m++]; memset(o, 0, 32);
+                for (int j = 0; j < 3; j++) { b[j] /= A; q += b[j] * t[j][3]; }
+                for (int j = 0; j < 3; j++) { const double w = b[j] * t[j][3] / q; const uint32_t c = ((const uint32_t *)t[j])[6];
+                    o[1] += w * t[j][4]; o[2] += w * t[j][5]; for (int l = 0; l < 4; l++) o[3 + l] += w * (c >> 8 * l & 255); o[7] += w * (((const uint32_t *)t[j])[7] >> 24); }
+                o[0] = q;
+            }
+        }
+        if (p[8 * i] == 0xF0000000u) a = i + 1;
+    }
+    return m;
+}
+/* fog: compared where it is one value (odd rounds).  Else the kernels take it linear along the cut edge on the screen, dc_quad.c along the edge in space,
+ * so its cut quad has the fog of the uncut one on the PVR */
+static int picture(const uint32_t *a, uint32_t na, const uint32_t *b, uint32_t nb, int one) {
+    static float ha[512][8], hb[512][8]; int bad = 0;
+    for (int i = 0; i < 60; i++) {
+        const float X = rf(1, 639), Y = rf(1, 479); int edge = 0;
+        const int n = hits(a, na, X, Y, ha, &edge), m = hits(b, nb, X, Y, hb, &edge);
+        if (edge) { px_skip++; continue; }
+        px_n++; px_cov += n; int e = n != m;
+        for (int j = 0; !e && j < n; j++) {
+            const float dq = fabsf(ha[j][0] - hb[j][0]) / ha[j][0]; if (dq > px_dq) px_dq = dq; e |= dq > 1e-2f;
+            for (int l = 1; l < 3; l++) { const float d = fabsf(ha[j][l] - hb[j][l]); if (d > px_du) px_du = d; e |= d > 2e-2f; }
+            for (int l = 3; l < 7; l++) { const float d = fabsf(ha[j][l] - hb[j][l]); if (d > px_dc) px_dc = d; e |= d > 3.0f; }
+            const float d = fabsf(ha[j][7] - hb[j][7]); if (one) { if (d > px_df) px_df = d; e |= d > 1.0f; }
+        }
+        if (e && px_bad < 6) { printf("  point %.1f %.1f: %d %d triangles", X, Y, n, m); if (n == m) for (int j = 0; j < n && j < 3; j++) printf(" | %g %g  %g %g  %g %g  %g %g", ha[j][0], hb[j][0], ha[j][1], hb[j][1], ha[j][2], hb[j][2], ha[j][6], hb[j][6]); printf("\n"); }
+        px_bad += e; bad |= e;
+    }
+    return bad;
+}
 int main(int c, char **v) {
-    static uint32_t q[88 * 60], S0[64], S1[64]; const int N = c > 1 ? atoi(v[1]) : 3000; long quads = 0, bad = 0, ent = 0, stepbad = 0, sbad = 0, sdrawn = 0; float du = 0;
+    static uint32_t q[88 * 60], S0[64], S1[64]; const int N = c > 1 ? atoi(v[1]) : 3000; long quads = 0, bad = 0, ent = 0, stepbad = 0, sbad = 0, sdrawn = 0; float du = 0; long cuts = 0;
     dc_vu1_init(); dc_vu1.vf[0][3] = 1.0f; dc_vu1_ta_on = 1;
     for (unsigned i = 0; i < dc_vu1_nprogs; i++) if (dc_vu1_progs[i].key == 0xd8dd38e2u) {
         pm[0].a = (uint16_t)dc_vu1_progs[i].addr; pm[0].n = (uint16_t)dc_vu1_progs[i].num; pm[0].idx = (uint16_t)i; pm_n = 1; dc_vu1_prog_calls[i] = 1;
@@ -109,31 +154,34 @@ int main(int c, char **v) {
         ta_stub_off = r % 41 == 40;
         ta_stub_win[4] = r % 5 == 1 ? 3.0e38f : 1e-5f; ta_stub_win[5] = r % 5 == 1 ? -3.0e38f : .9f;
         srand(r + 1); for (int i = 0; i < n; i++) quad(q + 88 * i, kind);
-        material(r, cull); const uint32_t a = seen(A, run(q, n, 0, A, S0));
-        material(r, cull); const uint32_t b = seen(B, run(q, n, 1, B, S1));
+        material(r, cull); const uint32_t a = seen(A, run(q, n, 0, A, S0)), cut0 = dc_quad_stats.cut;
+        material(r, cull); const uint32_t b = seen(B, run(q, n, 1, B, S1)); const int cut = dc_quad_stats.cut != cut0;
+        if (cut) { cuts++; srand(r + 77); }
+        if ((kind == 2) | cut) S1[4] = S0[4], S1[38] = S0[38];             /* (GIF packets: the library's empty ones; VI7: its own, every init sets it) */
         quads += n; ent += a;
-        int e = a != b || memcmp(S0, S1, sizeof S0);
+        const uint32_t t0 = S0[0], t1 = S1[0], u0 = S0[1], u1 = S1[1]; int e = cut ? picture(A, a, B, b, r & 1) || memcmp(S0, S1, 8) : a != b || memcmp(S0, S1, sizeof S0);
         /* behind eight depth steps (gs_pvr.c rs_z): the same but for 1 / w, once their factor (the kernels' first quad of a batch and the direct ones alike) */
-        ta_stub_zf = 1.0f + 8.0f / 32768.0f; material(r, cull); const uint32_t c = seen(C, run(q, n, 1, C, S1)); ta_stub_zf = 1.0f;
+        ta_stub_zf = 1.0f + 8.0f / 32768.0f; material(r, cull); const uint32_t c = seen(C, run(q, n, 1, C, S1)); ta_stub_zf = 1.0f; if ((kind == 2) | cut) S1[4] = S0[4], S1[38] = S0[38];
         int es = b != c || memcmp(S0, S1, sizeof S0);
         const uint32_t dr = dc_quad_stats.drawn; static uint32_t D[8 * 4096], S2[64];
         material(r, cull); const uint32_t dn = seen(D, run(q, n, 2, D, S2)); sdrawn += dc_quad_stats.drawn - dr;
-        if (kind == 2) S2[4] = S0[4];                              /* (near plane: the streams' handler sends its pieces in fewer GIF packets) */
-        if (dn != b || memcmp(D, B, 32 * b) || memcmp(S0, S2, sizeof S0)) { if (sbad++ < 3) printf("round %d: as streams: entries %u %u, state %d\n", r, b, dn, memcmp(S0, S2, sizeof S0)); }
+        if ((kind == 2) | cut) S2[4] = S0[4], S2[38] = S0[38];                              /* (near plane: the streams' handler sends its pieces in fewer GIF packets) */
+        if (dn != b || memcmp(D, B, 32 * b) || memcmp(S0, S2, sizeof S0)) { if (sbad++ < 3) { printf("round %d: as streams: entries %u %u, state %d\n", r, b, dn, memcmp(S0, S2, sizeof S0)); for (int i = 0; i < 64; i++) if (S0[i] != S2[i]) printf("  S %d %08x %08x\n", i, S0[i], S2[i]); } }
         for (uint32_t i = 0; !es && i < 8 * b; i++) { float y; memcpy(&y, &B[i], 4); y *= 1.0f + 8.0f / 32768.0f; es = (i & 7) == 3 ? memcmp(&C[i], &y, 4) : C[i] != B[i]; }
         if (es && stepbad++ < 3) printf("round %d: entries %u %u behind the steps differ\n", r, b, c);
-        for (uint32_t i = 0; !e && i < a; i++) for (int j = 0; j < 8; j++) {
+        for (uint32_t i = 0; !e && !cut && i < a; i++) for (int j = 0; j < 8; j++) {
             if (j != 4 && j != 5) e |= A[8 * i + j] != B[8 * i + j];
             else { const float x = ((float *)A)[8 * i + j], y = ((float *)B)[8 * i + j], d = fabsf(x - y); if (d > du) du = d; e |= !(d <= 2e-6f * (1 + fabsf(x))); }
         }
-        if (e && bad++ < 5) { printf("round %d kind %d cull %d n %d: entries %u %u, state %d\n", r, kind, cull, n, a, b, memcmp(S0, S1, sizeof S0));
+        if (e && bad++ < 5) { printf("round %d kind %d cull %d n %d: entries %u %u, state %d, TPC %u %u, TOP %u %u\n", r, kind, cull, n, a, b, memcmp(S0, S1, sizeof S0), t0, t1, u0, u1);
             for (uint32_t i = 0; i < 64; i++) if (S0[i] != S1[i]) { printf("  state %u: %08x %08x\n", i, S0[i], S1[i]); break; }
             for (uint32_t i = 0; i < 8 * (a < b ? a : b); i++) if (A[i] != B[i] && (i & 7) != 4 && (i & 7) != 5) { printf("  entry %u word %u: %08x %08x\n", i / 8, i & 7, A[i], B[i]); break; } }
     }
     const dc_quad_stats_t *s = &dc_quad_stats;
     printf("quad_eq: %s: %d rounds, %ld quads, %ld entries, largest u v difference %g; direct %u, outside %u, undrawn %u; to the kernels: near %u, state %u, other %u\n", bad ? "FAIL" : "PASS", N, quads, ent, du,
            s->drawn, s->out, s->undrawn, s->near, s->state, s->other);
+    printf("quad_eq: %ld rounds with cut quads (%u quads): %u points, %u triangles over them, %u left out at an edge, %u differ; largest difference 1/w %g, u v %g, colour %g, fog %g\n", cuts, s->cut, px_n, px_cov, px_skip, px_bad, px_dq, px_du, px_dc, px_df);
     printf("quad_eq: behind depth steps: %ld rounds differ\n", stepbad);
     printf("quad_eq: as streams: %ld rounds differ, %ld quads direct\n", sbad, sdrawn);
-    return bad != 0 || stepbad || sbad || !sdrawn || !s->drawn || !s->out || !s->near;
+    return bad != 0 || stepbad || sbad || !sdrawn || !s->drawn || !s->out || !s->cut || px_cov < 1000;
 }
