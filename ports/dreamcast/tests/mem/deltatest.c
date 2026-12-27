@@ -1217,18 +1217,24 @@ play:;
             for (uint32_t w = 5; w < 16384; w += 512) wrw(VA11 + PGB + 4 * w, QF(1, w));
             const unsigned s0 = QSLOT(0), s1 = QSLOT(1);
             const uint32_t st0 = ad.starved;
+            a_nlog = 0;
             const int bad0 = a_t1bad, r1 = reg[qid].fsi[0] && reg[qid].fsi[1] && s0 != s1;
             for (int full = 0; r1 && full < 2; full++) {
                 for (int k = 0; k < 4 && !(adh[s0] && adh[s1]); k++) {
                     o = irq_disable();
+                    if (!full && !nh) {                  /* room for both lists, or the first one ends the run (t1 to the store); a block in it keeps the frame there */
+                        const uint32_t zf = anon_frame_raw();
+                        if (zf) { dc_zr_addframe(zf); hh[nh++] = dc_zr_put((const uint8_t *)file, 2048); }
+                    }
                     if (full && k == 1) while (nh < 512 && dc_zr_fits(2048) && (hh[nh] = dc_zr_put((const uint8_t *)file, 2048))) nh++;
                     if (reg[qid].apt[0]) COLD1(0);
                     if (reg[qid].apt[1]) COLD1(1);
                     adt[s0] = adt[s1] = 0;
+                    adv[s0] = fhash(reg[qid].apt[0] | 0x80000000u); adv[s1] = fhash(reg[qid].apt[1] | 0x80000000u);   /* as after an earlier look */
                     tlb_flush_dyn(); irq_restore(o);
                     ad_quiet = 3; ad_ahead();
                     o = irq_disable();
-                    if (nh && adh[s0]) { DCHK(s0); while (nh) dc_zr_free(hh[--nh]); made1 = 1; for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u; anon_used_update(); }
+                    if (full && nh && adh[s0]) { DCHK(s0); while (nh) dc_zr_free(hh[--nh]); made1 = 1; for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u; anon_used_update(); }
                     irq_restore(o);
                 }
                 o = irq_disable();
@@ -1238,7 +1244,10 @@ play:;
                 irq_restore(o);
             }
             thd_set_prio(thd_current, PRIO_DEFAULT); ra_thd = rt1;
-            CHECK("load_list_pair", r1 && !bad && made1 && a_t1bad == bad0, "slots %u %u bad %u store full %u t1 overwritten %d starved %lu", s0, s1, bad, made1, a_t1bad - bad0, (unsigned long)(ad.starved - st0));
+            int pair = 0;                                /* page 1 right behind page 0 in one run, or the case says nothing about t1 */
+            for (int q = 1; q < a_nlog; q++) pair |= a_log[q] == 11 && a_log[q - 1] / 10 == 0;
+            printf("INFO load_list_pair: reads (page, seek)"); for (int q = 0; q < a_nlog; q++) printf(" %d", a_log[q]); printf("\n");
+            CHECK("load_list_pair", r1 && pair && !bad && made1 && a_t1bad == bad0, "pair %d slots %u %u bad %u store full %u t1 overwritten %d starved %lu", pair, s0, s1, bad, made1, a_t1bad - bad0, (unsigned long)(ad.starved - st0));
             c_held = 1; c_play = 1;
         }
         {   /* an AD made with interrupts on: a store meanwhile, or the page released, refuses it; else it is stored */
