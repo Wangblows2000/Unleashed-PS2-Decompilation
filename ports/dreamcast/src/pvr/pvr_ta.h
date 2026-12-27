@@ -200,6 +200,11 @@ extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILE
 uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent);
 /* Overflow words the TA has used for the open scene (TA_NEXT_OPB); 0 when the register is not modelled (Flycast). */
 uint32_t ta_opb_sent(void);
+/* The pointer room needs no look at the entries: the TA's register can be read, the last picture took less than TA_OPB_QUIET words, and so does this one so far:
+ * by the register, once all that was sent has arrived (sent entries; 0: no list is open), and for the entries that wait twice their share of that.  A scene that
+ * needs more all of a sudden is noticed on its way, at the latest by scene_over, which holds it back. */
+#define TA_OPB_QUIET (TA_OPB_CAP / 8u * 3u)
+int ta_opb_quiet(uint32_t sent, uint32_t wait);
 void ta_strm_begin(void);                                /* after ta_open: more passes may come, the render waits for ta_strm_last */
 int ta_pass_begin(void);                                 /* the three lists have ended (ta_send_list): the scene goes on with new ones; 0: it cannot, close it */
 void ta_strm_last(void);                                 /* before the last pass's first list end: rendered when its lists are in */
