@@ -46,6 +46,7 @@ static uint32_t serial_ctr, gs_pvr_vu_fgen;
 static uint64_t t_ns; static uint32_t strm_less;
 #define DC_STAT_NS() t_ns
 #define DC_STAT(...) __VA_ARGS__
+static uint32_t gs_pvr_uv_next;
 static int strm = -1, strm_l = -1; static uint32_t strm_bytes, strm_draw, strm_vram, strm_done, strm_ended;
 static void fk_alut(void) { if (cur.pt_need && cur.list == TA_PT && !(strm_done >> TA_PT & 1 && tg[cur.tgt].open == strm && ta_pass + 1 >= TA_GAME_PASSES)) fk.alut = alut_p; }
 static pvr_ptr_t bufp;
@@ -456,7 +457,7 @@ static void case6(void) {
     uint32_t nev = 0, alw = 0, mix = 0, first = 0;
     tg[0].pw = W = 640; tg[0].ph = H = 448; big = 1; raster = reg_on = 0; calm = 1; vb_packed = 16;   /* less than these entries store, as in the battle of 0x4E */
     for (int size = 130; size <= 210; size++) {
-        uint32_t cuts = 0; strm_last[0] = strm_last[1] = strm_pk = strm_small = 0;
+        uint32_t cuts = 0; strm_last[0] = strm_last[1] = strm_pk = strm_bk = strm_small = 0; strm_bdl[0] = strm_bdl[1] = ~0u;
         for (int f = 0; f < 25; f++) {
             srand((unsigned)size); n_cut = 0;
             for (uint32_t w = 0, a0 = serial, want = VB_ROOM / 32 * (uint32_t)size / 100; serial - a0 < want;) {

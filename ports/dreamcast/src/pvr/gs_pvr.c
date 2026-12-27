@@ -3923,6 +3923,17 @@ void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other
     strip_end();
     *w = m; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
 }
+/* dc_vu1_ta.h.  The rule is uv16's (ta_pack), from bounds instead of the vertices */
+uint32_t gs_pvr_uv_next;
+uint32_t gs_pvr_vu_uv16(const float s, const float t) {
+    uint32_t *const h = (uint32_t *)&cur.hdr, c = h[0], on = 0;
+    if (gs_pvr_uv_next && s < 1.0e30f && (c & 8) && !((h[3] >> 27 & 7) < 5 && h[3] >> 26 & 1))
+        on = (uint32_t)(s * __builtin_fabsf(fk.ua) + __builtin_fabsf(fk.ub) <= u2f((130u - (h[2] >> 3 & 7)) << 23))
+           & (uint32_t)(t * __builtin_fabsf(fk.va) + __builtin_fabsf(fk.vb) <= u2f((130u - (h[2] & 7)) << 23));
+    if ((c & 1) != on) { strip_end(); h[0] = c ^ 1; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0; }
+    DC_STAT(S.uv16 += on);
+    return on;
+}
 void gs_pvr_vu_cull_end(void) { if (dc_vu1_ta_sopen) vu_close(); if (!lserial[cur.list]) strip_end(); if (!tp_go) gs_pvr_vu_cull(PVR_CULLING_SMALL); }   /* (run_open: a strip under the culling's header is not gone on with) */
 /* dc_vu1_ta.h: two states at once */
 int gs_pvr_vu_mark(dc_vu1_mark_t *const m, const uint32_t a) {
@@ -5098,9 +5109,11 @@ static int opb_ok(int si) {
 static int strm_ends;                    /* strm_end for a further pass (pass_next): it has raised the lists itself */
 static int strm_cut;                     /* the scene ends for want of room in the vertex buffer (pool_short) */
 static uint32_t strm_in, strm_last[2];   /* entries of the streamed scene so far, before packing; of the last two of more than a pool (0: none; ~0: cut for want of room) */
+static uint32_t strm_bd, strm_bdl[2];    /* what the bound says of those entries, bytes: of the streamed scene so far, of the last two (as strm_last; ~0: not known) */
 #define STRM_SMALL 16u
 extern uint32_t dc_game_stage(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
 static uint32_t strm_small, strm_stg;    /* small scenes in a row; the last one's stage */
+static uint32_t strm_bk;                 /* sixteenths more kept over strm_bdl's than the first: one for each cut it did not prevent */
 static uint32_t strm_pk, rd_n, rd_b;     /* bytes an entry is reckoned at over VB_PACKED; entries read in the scene, what they store */
 #define POOL_VRAM (TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM)   /* a full pool by the bound */
 /* Bytes to keep for the entries that follow in the scene: by the larger of the last two scenes of more than a pool, a sixteenth more; a full pool by
@@ -5112,13 +5125,16 @@ static uint32_t strm_pk, rd_n, rd_b;     /* bytes an entry is reckoned at over V
  * too little for a stage's entries, the next was cut again once two whole scenes had passed, every few pictures (the battle of 0x4E paused:
  * a flicker). So each such cut raises it, to what the scene's entries stored or by one (strm_flush): equal scenes end up cut never or, too
  * large even when read, always. Another stage sets it back, or STRM_SMALL scenes in a row of half the buffer by the bound (not one: a frame may stream a large scene and
- * a small one). */
+ * a small one).  Nor more than the bound says of what is to come, if it is as in those two scenes: with exact counts from the writers (ta_less) and 16-bit texture
+ * coordinates that is often less, and the entries need not be read. A cut all the same raises what is added to it (strm_bk), as strm_pk. */
 static uint32_t strm_rest(void) {
     uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
     if (m == ~0u) return VB_ROOM;
     if (!m) return VB_ROOM / 2;
     m += m / 16;
     m = m > strm_in ? (m - strm_in) * (VB_PACKED + strm_pk) : 0;
+    uint32_t bd = strm_bdl[0] > strm_bdl[1] ? strm_bdl[0] : strm_bdl[1];
+    if (bd != ~0u) { bd += bd / 16 * (1 + strm_bk); bd = bd > strm_bd ? bd - strm_bd : 0; if (bd < m) m = bd; }
     return m > POOL_VRAM ? m : POOL_VRAM;
 }
 /* A punch-through draw after a late opaque one (late_tr) comes before it on the PVR (lists OP, PT, TR), and where both have the same
@@ -5151,11 +5167,10 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
             if (strm < 0 && !(strm_ended >> c & 1)) a += (sg[j].e[c] - sg[j].s[c]) * TA_ENTRY_VRAM - (sg[j].le[c] - sg[j].ls[c]);
     }
     if (strm < 0) strm_ended |= 1u << l;
-    strm_in += n;
+    strm_in += n; strm_bd += b;
     if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_NOW) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
     else {
-        const uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
-        uv_want = m > VB_ROOM / 8 * 7 / (VB_PACKED + strm_pk) || strm_vram > VB_ROOM / 4 * 3;
+        uv_want = gs_pvr_uv_next || strm_vram > VB_ROOM / 4 * 3;
         const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
         strm_vram += r; rd_b += r; rd_n += n; DC_STAT(S.pack_n += n);
         for (uint32_t j = 0; j < ns; j++) strm_draw += sg[j].e[l] - sg[j].s[l];
@@ -5215,7 +5230,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
         ta_strm_open = 1;
 #endif
         if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T), 0)) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_bytes = strm_vram = strm_in = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
+        strm = si; strm_bytes = strm_vram = strm_in = strm_bd = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
         ta_strm_begin();
     }
     strm_l = l;
@@ -5359,10 +5374,15 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif
     strm_done = strm_ended = strm_wc = strm_wb = 0; rs_n = 0; rs_z = 1.0f;
-    if (strm_cut || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in; }
+    if (strm_cut || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in; strm_bdl[1] = strm_bdl[0]; strm_bdl[0] = strm_cut ? ~0u : strm_bd; }
     const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
     strm_small = !strm_cut && strm_in <= VB_ROOM / TA_ENTRY_VRAM / 2 ? strm_small + 1 : 0;
-    if (stg != strm_stg || strm_small >= STRM_SMALL) { strm_pk = 0; for (int i = 0; i < 2 && !strm_cut; i++) if (strm_last[i] == ~0u) strm_last[i] = 0; }   /* (a cut long ago) */
+    if (stg != strm_stg || strm_small >= STRM_SMALL) { strm_pk = strm_bk = 0; for (int i = 0; i < 2 && !strm_cut; i++) if (strm_last[i] == ~0u) strm_last[i] = 0; }   /* (a cut long ago) */
+    {
+        const uint32_t was = gs_pvr_uv_next;
+        gs_pvr_uv_next = (strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1]) > VB_ROOM / 8 * 7 / (VB_PACKED + strm_pk);   /* (uv16) */
+        if (was > gs_pvr_uv_next) strm_bdl[0] = strm_bdl[1] = ~0u;     /* (the entries to come store more than those did) */
+    }
     strm_stg = stg;
     strm_cut = 0;
     ta_strm_vram = strm_vram;
@@ -5389,6 +5409,7 @@ static void strm_flush(void) {
         p = r > p ? r : p + 1;
         if (p > TA_ENTRY_VRAM) p = TA_ENTRY_VRAM;
         if (p > VB_PACKED) strm_pk = p - VB_PACKED;
+        if (strm_bdl[0] != ~0u && strm_bdl[1] != ~0u && strm_bk < 15) strm_bk++;
     }
     DC_STAT(S.flush_vb += (unsigned)strm_cut);
     batch_flush(1);
@@ -5421,7 +5442,7 @@ static int strm_known(void) {
     const tgt_t *const T = &tg[scn[strm].tgt];
     for (int l = 0; l < TA_TR; l++) {
         ta_seg_t sg[SEG_MAX]; const uint32_t ns = seg_ranges(strm, sg); uint32_t n0 = 0, n = 0, k = 0;
-        for (uint32_t j = 0; j < ns; j++) n0 += sg[j].e[l] - sg[j].s[l];
+        for (uint32_t j = 0; j < ns; j++) { n0 += sg[j].e[l] - sg[j].s[l]; strm_bd -= sg[j].le[l] - sg[j].ls[l]; }
         if (!n0) continue;
         uv_want = 1;
         const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
@@ -5429,7 +5450,7 @@ static int strm_known(void) {
         for (int j = 0; j < nseg; j++) if (seg_scn[j] == strm) {
             segs[j].e[l] = sg[k].e[l]; segs[j].ls[l] = 0; segs[j].le[l] = k++ ? 0 : n * TA_ENTRY_VRAM - r;
         }
-        strm_in += n0 - n; strm_wb += r;
+        strm_in += n0 - n; strm_bd += n0 * TA_ENTRY_VRAM - r; strm_wb += r;   /* (strm_send counts n and r) */
         if (n) strm_wc += (ta_cnt[l] + TA_CHUNK - 1) / TA_CHUNK;   /* (none left: the scene does not hold the list any more) */
     }
     strm_lim();
