@@ -696,6 +696,9 @@ th-csdscene:   # what the CSD natives leave out (redraws that change nothing): w
 	sh tests/asm_c/test_csdscene.sh
 test-host: th-csdscene
 test-host: th-csdfast
+# a message's handler by name (src/game/asm_c/msg_find_0010C6C0.cpp) == the translated original
+th-msgfind: ; sh tests/asm_c/test_msgfind.sh
+test-host: th-msgfind
 # CSD per-node transform native (src/game/asm_c/csd_node_0028A380.cpp) == the decomp units it folds into one
 th-csd-node: ; sh tests/asm_c/test_csd_node.sh
 # PS2 libc memcpy alias (src/platform/dc_ps2mem.c, sdk_map 0x0067EB10) == the translated original, overlaps included
