@@ -65,6 +65,7 @@ Delete this file when the batch is through.
 | 0da8b0384 | turns 0x518650 / 0x5186D0, inverses 0x518450 / 0x518310 native (hw-prep4; read by ac11) | -0.05 all | NOT in the c21 discs. Of the VU registers only vf10 is left as the original does |
 | e39af6569 | the link check for 64-bit arguments of wrapped functions walks lines now (hw-prep4; read by ac11) | 0 | NOT in the c21 discs; run on the real rows, not in a whole link: may stop the link with a list |
 | 2fb404f49 | value handles 0x286430, 0x2862A0, 0x2865A0, 0x286560 native (hw-solver; read by a246) | -0.05 DR / EGB / TUT, -0.1 CHN | NOT in the c21 discs |
+| a719a5393 | poses from key frames native: 0x51D590, 0x51D470, 0x518EE0, 0x517A20 / 0x517B50 / 0x517C80 (hw-prep4; read by ac11) | -0.05 to -0.1 EGB / TUT, -0.01 DR | NOT in the c21 discs. A wrong pose of a character or object: this one first |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
