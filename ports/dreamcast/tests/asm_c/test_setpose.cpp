@@ -180,6 +180,10 @@ static void world(u32 seed, int steps) {
         else if (k == 6) W32(W + 0x138) = rnd() % 2;   /* a world listener */
         else if (k == 7) { const u32 p = W32(SIM + 0x30); W32(SIM + 0x34) = 1; W32(p + 4) = e; W32(p + 8) = E[rnd() % n]; W32(p + 0x10) = ev; }   /* a contact event */
         else if (k == 8) W32(e + 0x30) = 1, W32(e + 0x40) = 0;
+        if (getenv("CONTACT")) {   /* an entry whose other body is not in the call */
+            const u32 o = al(0x40), l = al(16), b = al(0x200); W8(b + 0x20) = 0xF0; W32(b + 0xB8) = al(0x40);
+            W32(o + 0x10) = e + 0x10; W32(o + 0x14) = b + 0x10; W32(l) = o; W32(l + 4) = b + 0x10; W32(e + 0x5C) = l; W32(e + 0x60) = 1;
+        }
         h_sp = 0; theap = 0x00E00000u; func_005D1680(e, M + 64 * i, 0, 0, 0, 0, 0, 0, F8);
         printf("%u %08x %u\n", i, sum(), heard);
     }
