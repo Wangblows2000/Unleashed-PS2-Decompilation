@@ -965,7 +965,9 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         if (xm == 0) { xm = lit ^ DC_STRIP_LIT; dc_strip_xm(S.M); }
         if (__builtin_expect(near, 0)) {
             ST(dc_strip_stats.near++);
+            ta_look(k->dend);
             const uint32_t e = near_batch(k, &d, pos, n, ns & 0x3FFFFFFu, behind);
+            if (e) ta_look(k->dend);
             ncut += n; ne += e;
             if (dend != k->dend) { fr -= (int32_t)((e / TA_CHUNK + 1) * TA_CHUNK); dend = k->dend; }
         } else {
@@ -1176,7 +1178,9 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
     uint32_t *d = L->d;
     L->nd++; L->nv += n;
     if (near) {
+        ta_look(k->dend);
         const uint32_t e = near_batch(k, &d, pos, n, ns & 0x3FFFFFFu, behind);
+        if (e) ta_look(k->dend);
         L->ncut += n; L->ne += e;
         if (L->dend != k->dend) { L->fr -= (int32_t)((e / TA_CHUNK + 1) * TA_CHUNK); L->dend = k->dend; }
     } else {

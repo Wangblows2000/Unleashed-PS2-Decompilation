@@ -12,6 +12,7 @@
  *   A  ms per second on AICA / G2: G2 DMA waits + CPU copies to sound RAM (G2 FIFO)
  *   C  ms per second in .cold code page-ins (L2 VRAM copy or disc read + decode, dc_cold.c cold_fill)
  *   T  PVR render timeouts since boot, once there was one (pvr_wait_ready gave up; the 20th paints the hang report)
+ *   K  n/m: scenes not rendered because the TA ran out of room / why, all of them (src/pvr/pvr_ta.c scene_over: 8 pointers, 4 vertices, 1 2 by the registers)
  *   L  TA list continuations since boot / longest wait for the TA before one in us (pvr_ta.c ta_pass_begin), once there was one
  *   H  us this line itself costs per drawn frame (text rebuild + framebuffer writes, last window; 330 = 1% of 33 ms)
  *   X  VRAM faults since boot. No X = none, and the boot self-test proved that the read-back sees a damaged line; X? = it did
@@ -96,6 +97,7 @@ static void build(uint32_t now) {
     if (ams && !vf) { *p++ = ' '; *p++ = 'A'; p = put_u(p, ams); }
     if (cms) { *p++ = ' '; *p++ = 'C'; p = put_u(p, cms); }
     if (dc_perf_rtmo) { *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo); }
+    if (dc_perf_held) { *p++ = ' '; *p++ = 'K'; p = put_u(p, dc_perf_held); *p++ = '/'; p = put_u(p, dc_perf_held_why); }
     if (dc_perf_passes) { *p++ = ' '; *p++ = 'L'; p = put_u(p, dc_perf_passes); *p++ = '/'; p = put_u(p, dc_perf_pass_us); }
     const uint32_t rev = *(volatile uint32_t *)0xA05F689Cu & 15;       /* system bus revision: 8 to 10 have the texture bug, 11 not */
     if (rev != 11) { *p++ = ' '; *p++ = 'R'; p = put_u(p, rev); }

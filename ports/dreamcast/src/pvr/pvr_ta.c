@@ -122,8 +122,45 @@ void ta_pal(uint32_t unit, const uint32_t *e) {
     }
     irq_restore(o);
 }
+/* A scene for which the TA ran out of room must not be rendered. At TA_OL_LIMIT it raises SB_ISTERR bit 3 and stops storing object pointers, but the links to the
+ * blocks it did not write stand in the tiles' lists: the PVR follows whatever lies there, and the render may never end. Bit 2: the same for the vertices
+ * (TA_ISP_LIMIT). The bits may be pending still, for the last list's end comes in the same interrupt or before them; so they are read here as well, and the
+ * TA's positions too. The scene is dropped: nothing is written to the PVR, no picture is flipped, the last one stays, a target keeps its contents. KOS
+ * takes the render for started (it sets render_busy behind this call), held_end ends it when the interrupt's handlers have returned. The TA itself is set up
+ * anew by KOS for the next scene, as always. Returns why: 8 / 4 the interrupt's bits, 1 / 2 the position of the pointers / vertices; 0: render it. */
+#define TA_ERR (1u << 3 | 1u << 2)
+#define HOLLY_ERR (*(volatile uint32_t *)0xA05F6908u)
+extern uint32_t dc_holly_err __attribute__((weak)), dc_ta_err __attribute__((weak)), dc_holly_own __attribute__((weak));   /* src/platform/dc_kosfast.c */
+extern void (*dc_holly_end)(void) __attribute__((weak));
+uint32_t ta_tight;                          /* gs_pvr.c opb_fits: eighths of the pointer room taken off: 2 more for each scene held, 1 less after TIGHT_N good ones */
+#define TIGHT_MAX 5u
+#define TIGHT_N 256u
+#define ODD_MAX 32u                         /* so many scenes with a bit although both positions say that there was plenty of room: then the positions alone count, or no picture would ever come */
+static uint32_t tight_n, odd;
+static struct { uint32_t n, why, tgt, o, v; } held;          /* the last one: words behind the start of the overflow area, bytes of vertices */
+static int opb_sh = -1;                     /* PVR_TA_OPB_POS << opb_sh = bytes; -1: not usable (opb_unit) */
+static uint32_t scene_over(uint32_t err) {
+    const uint32_t v = PVR_GET(PVR_TA_VERTBUF_POS), pos = opb_sh < 0 ? 0 : PVR_GET(PVR_TA_OPB_POS) << opb_sh, lim = PVR_GET(ta_pass ? PVR_TA_OPB_START : PVR_TA_OPB_END);   /* (a further pass's bins lie at the end of the area) */
+    const uint32_t vlim = PVR_GET(PVR_TA_VERTBUF_END), room = opb_sh >= 0 && pos + 4096u < lim && v + 4096u < vlim;
+    if (room && (err & TA_ERR) && odd < ODD_MAX && ++odd == ODD_MAX) dc_perf_held_why |= 16;
+    if (room && odd == ODD_MAX) err = 0;
+    const uint32_t why = (err & TA_ERR) | (uint32_t)(pos > lim) | (uint32_t)(v > vlim) << 1;
+    if (!why) { if (ta_tight && ++tight_n >= TIGHT_N) { tight_n = 0; ta_tight--; } return 0; }
+    tight_n = 0; ta_tight = ta_tight + 2 < TIGHT_MAX ? ta_tight + 2 : TIGHT_MAX;
+    held.n++; held.why |= why; held.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0;
+    held.o = (pos - PVR_GET(PVR_TA_OPB_INIT)) >> 2; held.v = v - PVR_GET(PVR_TA_VERTBUF_START);
+    dc_perf_held++; dc_perf_held_why |= why;
+    return why;
+}
+static void held_end(void) { pvr_state.render_busy = 0; genwait_wake_all((void *)&pvr_state.render_busy); }
 void __wrap_pvr_begin_queued_render(void) {
     render_regs();
+    if (&dc_holly_own && dc_holly_own) {
+        const uint32_t e = HOLLY_ERR & TA_ERR, a = dc_ta_err | e;
+        if (e) { HOLLY_ERR = e; dc_holly_err |= e; }
+        dc_ta_err = 0;                      /* (the TA gets the next scene after this) */
+        if (__builtin_expect(scene_over(a) != 0, 0)) { ta_strm_vram = 0; pvr_state.curr_to_texture = 1; dc_holly_end = held_end; return; }
+    }
     const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
     if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
     rnd.n++; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
@@ -176,6 +213,7 @@ uint32_t *ta_grow(int l) {
     uint32_t *const p = (uint32_t *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5)));
     ta_we[l] = p + 8 * TA_CHUNK; ta_wp[l] = p;
     ta_chunk[l][ta_cnt[l] >> TA_CHUNK_SHIFT] = (uint16_t)c;     /* ta_cnt[l] is a multiple of TA_CHUNK here */
+    ta_whole[c] = 0;
     const dc_dma_ticket t = ta_tk[c];
 #ifndef DC_NOSTATS
     if (t) {
@@ -310,7 +348,6 @@ void ta_yuv_end(int complete) {
  * prints it << 2: words), so it is taken from the register itself: after the list init, before a scene's first data, it holds
  * the start value just written, in its own unit. Anything else there, or a value outside the overflow area: 0, the estimate
  * alone (Flycast: bytes, never advances). */
-static int opb_sh = -1;                     /* register value << opb_sh = bytes; -1: not usable */
 static void opb_unit(void) {                /* ta_open, for every scene */
     static int said;
     const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS);
@@ -325,13 +362,18 @@ uint32_t ta_opb_sent(void) {
     if (opb_sh < 0) return 0;
     ta_sync();                              /* what is still on its way is not in the register: the bound would be too low */
     const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << opb_sh;
-    return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
+    if (pos > PVR_GET(PVR_TA_OPB_END)) return 2u * TA_OPB_CAP;      /* full: nothing more fits (the scene will not be rendered: scene_over) */
+    return pos > init ? (pos - init) >> 2 : 0;
 }
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
- * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries, coarse (a quarter of it) 96. The user clip
- * is not applied (too high there). */
+ * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
+ * is not applied (too high there).
+ * Large objects lie together (a wall close by, the ground under the camera, an effect's layers), and one of them can stand for a hundred others. So a chunk is read
+ * whole where its run has one of OPB_BIG tiles or more, and where the near-plane path has written to it (ta_whole, dc_strip.c near_batch). */
 uint16_t ta_opb_tile[TA_NLISTS][TA_TILES] __attribute__((aligned(32))), ta_opb_pool[TA_NLISTS][TA_TILES] __attribute__((aligned(32)));
 uint32_t ta_opb_draw[TA_NLISTS];
+#define OPB_BIG 30u
+uint8_t ta_whole[TA_NCHUNKS];
 /* The larger boxes of one ta_opb_est as differences: + k at the first tile and behind the last one, - k behind each side; summed over
  * rows and columns they are the k's of every tile (modulo 2^16, as the counts). All 0 between two calls. */
 #define OPB_BOX_MIN 9u
@@ -350,20 +392,16 @@ static __attribute__((noinline)) void opb_boxes(uint16_t *h) {
 #define TA_OPB_FAR 3.0e38f
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
     int boxes = 0;
-    uint32_t sum = 0, qn = 0, qm = 0, q = 256, span = TA_CHUNK;       /* q: n / m, 1/256, rounded up; divided again only for others (most chunks are full) */
-    if (run < TA_OPB_RUN) { run *= 4; span *= 4; }                   /* the coarse scan: the same runs, one in four chunks */
+    uint32_t sum = 0, qn = 0, qm = 0, q = 256;       /* q: n / m, 1/256, rounded up; divided again only for others (most chunks are full) */
     while (s < e) {
-        uint32_t n = span - (s & (span - 1));
+        uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
         if (n > e - s) n = e - s;
-        uint32_t m = n < run ? n : run, at = s + (n - m) / 2;
-        const uint32_t c = (at | (TA_CHUNK - 1)) + 1;                /* a run lies in one chunk: at its edge the larger side */
-        if (__builtin_expect(at + m > c, 0)) {
-            if (s + n - c >= c - s) { at = c; if (m > s + n - c) m = s + n - c; if (m > TA_CHUNK) m = TA_CHUNK; }
-            else { if (m > c - s) m = c - s; if (m > TA_CHUNK) m = TA_CHUNK; at = c - m; }
-        }
-        const uint32_t *p = ta_entry(l, at), *const pe = p + 8 * m;
+        uint32_t m = n < run && !ta_whole[ta_chunk[l][s >> TA_CHUNK_SHIFT]] ? run : n;
+        uint32_t big = 0, neg = 0;                                  /* neg: the run once more, taken off again */
+    again:;
+        const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
         if (m == n) q = 256, qn = 0; else if ((n ^ qn) | (m ^ qm)) { qn = n; qm = m; q = ta_udiv(256u * n + m - 1, m); }
-        const uint16_t k = (uint16_t)(q >> 6);                      /* quarter pointers a sampled one stands for */
+        const uint16_t k = (uint16_t)(neg ? -(q >> 6) : q >> 6);                      /* quarter pointers a sampled one stands for */
         uint32_t t = 0, dv = 0, rep = 0, most = 8 * 8;   /* dv: vertices of the objects on the target; rep: of this object, the one before's last; most: words of the others */
         float ax = TA_OPB_FAR, ay = ax, bx = -ax, by = bx, vx = 0.0f, vy = 0.0f, px = 0.0f, py = 0.0f;   /* box, vertex, previous: pixels */
         do {
@@ -408,6 +446,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 const uint32_t nr = (y1 < 15 ? (uint32_t)y1 : 15) - r, nt = nr * c;
                 t += nt;
                 if (nt >= OPB_BOX_MIN) {
+                    if (nt >= OPB_BIG) big = 1;
                     uint16_t *const h = &opb_box[r][a], *const g = h + 21 * nr;
                     boxes = 1;
                     h[0] += k; h[c] -= k; g[0] -= k; g[c] += k;
@@ -426,6 +465,8 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 ax = vx < px ? vx : px; bx = vx < px ? px : vx; ay = vy < py ? vy : py; by = vy < py ? py : vy;
             } else { rep = 0; most = 8 * 8; ax = ay = TA_OPB_FAR; bx = by = -TA_OPB_FAR; }
         } while (p != pe);
+        if (neg) { neg = 0; m = n; goto again; }
+        if (__builtin_expect(big & (uint32_t)(m != n), 0)) { neg = 1; goto again; }
         sum += t * q >> 8;
         ta_opb_draw[l] += dv * q >> 8;
         s += n;
@@ -793,16 +834,17 @@ static uint32_t open_b0;
 /* Hang report lines (dc_hwwatch.c). 1: render timeouts, the scene that is opened last (render target WxH / stride, or the framebuffer), its pass / the lists the TA has
  * finished (bits: 1 opaque, 4 translucent, 10 punch-through); KOS's state: r render running (for good: the PVR never ended it), c its picture not shown yet,
  * b lists in and render not started, e lists it waits for (80: TA_HOLD); S: every SB_ISTERR bit since boot; KiB of the last frame by list.
+ *    Instead of the KiB, once a scene was not rendered (scene_over): K how many / why, t the last one's target, o its overflow words, v its vertices' bytes.
  * 2: the render started last: number, passes, target, bytes of its vertices / their room, object pointers' end - start / their room, the estimate its streaming went by. */
 uint32_t ta_strm_vram;                       /* gs_pvr.c strm_close */
-extern uint32_t dc_holly_err __attribute__((weak));
 int dc_pvr_diag(char *b, int n) {
     int o = snprintf(b, (size_t)n, "pvr tmo%lu p%lu/%lx ", (unsigned long)g_tmo, (unsigned long)ta_pass, (unsigned long)pvr_state.lists_transferred);
     if (last_rtt) o += snprintf(b + o, (size_t)(n - o), "rtt%lux%lu/%lu", (unsigned long)lw, (unsigned long)lh, (unsigned long)ls);
     else o += snprintf(b + o, (size_t)(n - o), "fb");
     if (o < n) o += snprintf(b + o, (size_t)(n - o), " r%dc%db%de%lx S%lx", pvr_state.render_busy != 0, pvr_state.render_completed != 0, pvr_state.ta_busy != 0,
                              (unsigned long)pvr_state.lists_enabled, (unsigned long)(&dc_holly_err ? dc_holly_err : 0));
-    if (o < n) o += snprintf(b + o, (size_t)(n - o), " %lu/%lu/%luK", (unsigned long)(ta_last.lbytes[0] >> 10),
+    if (held.n && o < n) o += snprintf(b + o, (size_t)(n - o), " K%lu/%lu t%lx o%lu v%lx", (unsigned long)held.n, (unsigned long)held.why, (unsigned long)held.tgt, (unsigned long)held.o, (unsigned long)held.v);
+    else if (o < n) o += snprintf(b + o, (size_t)(n - o), " %lu/%lu/%luK", (unsigned long)(ta_last.lbytes[0] >> 10),
                              (unsigned long)(ta_last.lbytes[1] >> 10), (unsigned long)(ta_last.lbytes[2] >> 10));
     return o;
 }

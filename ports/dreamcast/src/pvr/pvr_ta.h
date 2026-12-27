@@ -183,6 +183,12 @@ extern uint32_t ta_guard_own;                            /* those of a scene tha
 /* Object pointers the TA will need for entries [s, e) of list l, from one run of `run` entries per chunk (TA_OPB_RUN: an
  * estimate; TA_CHUNK: all entries); also added tile by tile to ta_opb_pool[l]. */
 #define TA_OPB_RUN 12u
+extern uint8_t ta_whole[TA_NCHUNKS];                     /* pool chunks ta_opb_est reads whole: large objects are known to be there; 0 when a chunk is handed out */
+static inline void ta_look(const uint32_t *end) {        /* end: behind an entry of the chunk (a chunk's end counts to it) */
+    const uint32_t c = (uint32_t)((uintptr_t)end - 32 - (uintptr_t)ta_pool) >> (TA_CHUNK_SHIFT + 5);
+    if (c < TA_NCHUNKS) ta_whole[c] = 1;
+}
+extern uint32_t ta_tight;                                /* scenes were not rendered for want of pointer room (pvr_ta.c scene_over): eighths of it to leave free */
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run);
 extern uint32_t ta_opb_draw[TA_NLISTS];                   /* += vertices of those entries in objects on the target (same sample) */
 extern uint32_t ta_opb_i[TA_NLISTS];                      /* entries of list l counted in ta_opb_pool (gs_pvr.c opb_scan); 0 with its chunks */
