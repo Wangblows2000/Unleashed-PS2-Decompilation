@@ -50,6 +50,7 @@ __attribute__((weak)) volatile uint32_t dc_perf_pw[DCW_N];
 static inline void dc_perf_pvr(int w, uint32_t us) { dc_perf_us[DCP_PVR] += us; dc_perf_pw[w] += us; }
 #ifdef DC_BENCH
 void dc_bench_upd(uint32_t us);   /* BENCH=1: dc_bench.c */
+void dc_bench_flip(void);
 #endif
 static inline void dc_perf_update(uint32_t us) {   /* one game update took us (dc_gfx_policy.c dc_fskip_flip) */
     dc_perf_upd_n++; dc_perf_upd_us += us;
