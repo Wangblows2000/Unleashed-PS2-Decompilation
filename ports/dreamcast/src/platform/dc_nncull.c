@@ -175,16 +175,26 @@ static uint32_t nc_scope;     /* the object under test in 0x5169E0 / 0x516B50 */
 uint32_t dc_nncull_pic;       /* counts pictures (dc_gfx_policy.c frame_tick) */
 typedef struct { uint32_t own, pic, out; nc_v3 p; float r, d2; } nc_own_t;   /* p: its first model in this picture; r: sphere around p; d2: nearest */
 static nc_own_t nc_owns[128];   /* hashed: two owners in one place are both drawn */
-static int nc_small_class(uint32_t own) {
-    if (NC_W(NC_GMODE) != 4 || own < 0x00100000u || own >= 0x02000000u) return 0;
-    const uint32_t vt = NC_W(own + 0x1C);
-    if (vt < 0x006FF200u || vt >= 0x02000000u || (vt & 3)) return 0;
+static uint32_t nc_small_name(uint32_t vt) {
     const uint32_t ti = NC_W(vt);
     if (ti < 0x006FF200u || ti >= 0x02000000u || (ti & 3)) return 0;
     const char *s = (const char *)(uintptr_t)NC_W(ti);
     if ((uint32_t)(uintptr_t)s - 0x006FF200u >= 0x01900E00u) return 0;
     if (!strncmp(s, "Static", 6)) s += 6;
     return (!strncmp(s, "Enm", 3) && strncmp(s + 3, "DarkGaia", 8)) || !strncmp(s, "Gim", 3);
+}
+/* the name of a class is read once, then its answer is kept while the class is tested in every picture (the test runs for each object: vtable,
+ * type and name are three cache lines, and up to four compares) */
+static struct { uint32_t vt, pic, small; } nc_cls[32];
+/* another overlay is loaded (dc_overlay.c): the picture count alone does not show it, no picture may lie between two areas */
+void dc_nncull_classes_new(void) { memset(nc_cls, 0, sizeof nc_cls); }
+static int nc_small_class(uint32_t own) {
+    if (NC_W(NC_GMODE) != 4 || own < 0x00100000u || own >= 0x02000000u) return 0;
+    const uint32_t vt = NC_W(own + 0x1C), k = vt * 2654435761u >> 27;
+    if (vt < 0x006FF200u || vt >= 0x02000000u || (vt & 3)) return 0;
+    if (nc_cls[k].vt != vt || dc_nncull_pic - nc_cls[k].pic > 1) { nc_cls[k].vt = vt; nc_cls[k].small = nc_small_name(vt); }
+    nc_cls[k].pic = dc_nncull_pic;
+    return (int)nc_cls[k].small;
 }
 /* the distance from which a sphere of radius r is under px pixels in radius, not below NC_SEEN */
 NC_INLINE float nc_small_at(float r, float px) {
