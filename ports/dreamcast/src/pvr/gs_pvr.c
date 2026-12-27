@@ -3704,6 +3704,7 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
 #pragma GCC optimize("Os")
 __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *const s, const int need) {
     if (gif.left) return 0;
+    if (dc_vu1_ta_sopen) vu_close();                /* (the mesh before, in the same state: no header again, and this one can be kept) */
     gs_pvr_vu_fgen = 0;
     const uint32_t kept = dc_tp_n;
     gs_prim(prim);
