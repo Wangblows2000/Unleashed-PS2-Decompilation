@@ -1411,3 +1411,11 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Upper bound (aa48e675184142b14, TA data of 0x06): 9-73 % of the vertices belong to draws without a visible pixel.
 - Value: table-c19 gives 0.08-0.17 ms a mesh and 0.33-0.69 us a vertex, so an estimated 6 / 5 / 2 ms in d2 / d6 / d4 less about 0.4 ms for the test (estimate too), nothing elsewhere.
 - Flat convex faces alone, the first idea, hide 0-20 sets in 0x06; patches may be uneven, concave and holed.
+
+## How much is skinned (2026-12-27): counted, nothing worth code found
+- Count build of c22, 0x2E (116 pictures) / 0x4E (315): 7,656 / 5,965 parts, 796,224 / 636,809 vertices, 1,451,392 / 1,304,752 entries.
+- Wholly out of the picture 0 / 35 parts (0.7 % of the vertices; the early-out of hw-skin4 takes them), turned away as a whole 0 / 0.
+- Drawn in two layers 3,828 / 0 parts: position, depth and light are made once, only the entries twice (dc_skin_e3, 28 cycles each).
+- All vertices on one bone 14 % / 40 %: one matrix a part already, 36 cycles a vertex against 92 with two bones (cache model).
+- Bone and light as in the last picture 7 % / 4 % of the vertices: kept colours would give an estimated 0.1-0.15 ms and cost RAM. Not done.
+- m60 not counted. An update that is not drawn skins nothing (by code).
