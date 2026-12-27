@@ -49,7 +49,7 @@ static int open_(const uint32_t *tag) {
     return 1;
 }
 static void close_(uint32_t ne) {
-    k.pre = 3; k.last = k.d - 8; k.nput = ne; if (ne) ta_far(k.less, k.d, ne);
+    k.pre = 3; k.last = k.d - 8; k.nput = ne; if (ne) ta_far(k.less, k.d, ne, 1);
     gs_pvr_vu_end(&k, (const uint32_t *)lastv, 1);
 }
 int main(int argc, char **argv) {
@@ -104,7 +104,7 @@ int main(int argc, char **argv) {
                     }
                     put(n, 1, i);
                 }
-                gs_pvr_vu_two_end(&o, &k, 1);
+                gs_pvr_vu_two_end(&o, &k, 3);
                 if (ne) close_(ne); else gs_pvr_vu_cancel();
                 break;
             }
