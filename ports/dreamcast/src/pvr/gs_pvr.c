@@ -51,6 +51,7 @@
  *  - Scene: finished when DISPFB1/2.FBP changes (double buffer flip) or dc_gs_pvr_flip(). */
 #include "platform/dc_crumb.h"
 #include "platform/dc_hwwatch.h"   /* dc_perf_lost */
+#include "platform/dc_gspacket.h"
 #include "../mem/dc_vmem.h"
 #include "../mem/dc_cold.h"
 #include "../mem/dc_pvrmem.h"   /* the VRAM allocator (weak: harnesses keep KOS's) */
@@ -4280,9 +4281,8 @@ int gs_pvr_prmode(const uint32_t v) {
 }
 /* A register record (dc_gspacket.c gp_rec): value lo | bits 32-39 of it in rec << 32 to register rec & 0xFF, with bit 8 to the next one too: what the
  * packet of these A+D writes does.  Values that are there already change nothing, and an open strip batch goes on (as gs_pvr_prmode): most of them */
-static __attribute__((noinline)) void regs_new(const uint32_t lo, const uint32_t rec) {
-    const uint64_t v = (uint64_t)(rec >> 16 & 0xFF) << 32 | lo;
-    const uint32_t r = rec & 0xFF, n = 1 + (rec >> 8 & 1);
+static __attribute__((noinline)) void regs_new(const uint32_t lo, const uint32_t hi, const uint32_t r, const uint32_t n) {
+    const uint64_t v = (uint64_t)hi << 32 | lo;
     if (gif.left) {                                     /* inside a GIF tag: the packet */
         const uint64_t p[6] = { 0x1000000000008000ull | n, 0xE, v, r, v, r + 1 };
         dc_gs_gif_stream(p, n + 1);
@@ -4306,8 +4306,24 @@ void gs_pvr_regs(const uint32_t lo, const uint32_t rec) {
             if (g1 - 1 < GW_NOP - 1 && w1[0] == lo && w1[1] == hi) return;
         }
     }
-    regs_new(lo, rec);
+    regs_new(lo, hi, rec & 0xFF, 1 + (rec >> 8 & 1));
 }
+/* the same for one register and all 64 bits (TEX0: the commonest change) */
+void gs_pvr_reg(const uint32_t lo, const uint32_t hi, const uint32_t r) { regs_new(lo, hi, r, 1); }
+#ifndef DC_NOSTATS
+/* Test builds: the registers `which` as dc_gspacket.c believes they are, summed; they are what left-out packets counted on */
+void gs_pvr_kept(const uint32_t sum, const uint32_t which) {
+    static const uint8_t at[0x50] = GP_REG_AT;
+    static uint32_t bad;
+    uint8_t reg[GP_REGS]; uint32_t x = 0;
+    for (uint32_t r = 0; r < 0x50; r++) if (at[r]) reg[at[r] - 1] = (uint8_t)r;
+    for (uint32_t i = 0; i < GP_REGS; i++) if (which >> i & 1) {
+        const uint64_t v = ((const uint64_t *)&gs)[(gw_reg[reg[i]] & (GW_CALL - 1)) - 1];
+        x = GP_SUM(x, (uint32_t)v, (uint32_t)(v >> 32));
+    }
+    if (x != sum && bad++ < 8) printf("GS-GUARD register left out: kept %06x sum %08x, GS %08x\n", (unsigned)which, (unsigned)sum, (unsigned)x);
+}
+#endif
 /* p: a tag, none open.  A quad's (quad_run) in the last tag's layout: what gif_stream_full does for it, without its frame.  Returns the qwords
  * taken; 0: nothing is written, and the parser may do it all again (the same PRIM only ends the strip, the state is built). */
 static __attribute__((noinline)) uint32_t quad_tag(const uint64_t *p, uint32_t qwc) {

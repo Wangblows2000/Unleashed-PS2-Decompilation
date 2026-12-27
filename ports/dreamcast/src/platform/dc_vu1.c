@@ -1818,6 +1818,12 @@ uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint
     vif.mask = b;
     return DC_PKT_MASK;
 }
+void dc_vu1_call(const uint32_t what) {
+    TAIL_SYNC();
+    if (what) { vif.mask = 0; return; }
+    vif.base = vif.tops_cur = 0; vif.offset = 0x200; vif.dbf = 0;
+    if (!note_init()) start_program(0);
+}
 uint32_t dc_vu1_tag_unpack(const uint32_t code, const uint32_t *w, const uint32_t qwc) {
     const uint32_t ad = code & 0xFFFF;
     if (!vif.fast | (vif.st != 1) | (ad + qwc > 1024)) return 0;

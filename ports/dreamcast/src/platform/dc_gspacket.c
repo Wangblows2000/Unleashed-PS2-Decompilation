@@ -78,7 +78,8 @@ __attribute__((weak)) uint32_t dc_gp_at;
 static struct { uint32_t ok, w[9][16], in[32]; } gp_vu __attribute__((aligned(32)));   /* ok: bit = slot, 9: the last product's inputs (in: b, a) */
 enum { GP_MTX = 3, GP_IN = 1 << 9 };
 GP_INLINE void gp_seen(uint32_t t, uint32_t n) { if (dc_gp_at == t) dc_gp_at = t + n; }        /* n bytes of harmless tags at t */
-GP_INLINE void gp_known(uint32_t t) { if (dc_gp_at != t) { dc_gp_at = t; gp_vu.ok = 0; } }
+GP_INLINE void gp_gs_off(void);
+GP_INLINE void gp_known(uint32_t t) { if (dc_gp_at != t) { dc_gp_at = t; gp_vu.ok = 0; gp_gs_off(); } }
 GP_INLINE int gp_slot(uint32_t adr, uint32_t n) {
     if (n == 4) {
         if (adr - 0x1F0u < 16 && !(adr & 3) && adr != 0x1F8) return (int)(adr >> 2 & 3);          /* 0, 1, 3 */
@@ -133,35 +134,76 @@ static __attribute__((noinline)) uint32_t gp_shut(uint32_t g, uint32_t c, uint32
     if (__builtin_expect(GP_W(g) & 0x80, 0)) return func_00537AE0(g, tot, sz);
     return 0;
 }
-/* ---- register records: a GIF packet of one register, or of the same value for both contexts' registers (r, r + 1), that needs 40 bits: no packet,
- * the value lies in its DMA tag. {ref, QWC 0 | value 0-31 | the pending VIFcode | 0x08 << 24 | value 32-39 << 16 | pair << 8 | register}: VIFcode
- * 0x08 does not exist on the PS2; dc_ps2hw.c's walk gives the tag to gs_pvr_regs (gs_pvr.c) in its place in the chain. About 260 of the 400
- * register packets of an update (Dragon Road): TEXFLUSH, FOGCOL, TEST_1/2, PRMODECONT, ZBUF_1/2, nearly all of a value that is set already. The
- * data pointer stays, the tag count goes on. Every chain of these builders goes to VIF1 with TTE (0x5376A0). ---- */
+/* ---- GS registers: only what changes goes into the chain, and that in a tag ----
+ * A material sends 6-8 registers in a GIF packet and mostly changes one, TEX0; fog, TEST, PRMODECONT mostly none. gp_gs keeps the value each register was
+ * sent last in this chain. A packet of registers (0x538210 and the one-register functions) is taken apart: a value sent already is left out, a new one goes
+ * as a record in its DMA tag, without a packet. More than GP_RECS new ones, or a register that is not kept: the packet, as before.
+ * Which tags leave the GS registers alone is known as for the VU1 constants above (dc_gp_at); a GIF packet of unknown registers says gp_gs_off, so does a
+ * packet the game closes by itself unless it is one tag of vertices (dc_gamefast.c). VU1 sends PRMODE itself (0x1F8): not kept, always sent.
+ * Dragon Road (two RAM dumps): of 171 packets of three registers and more 28 send nothing, 126 one to four records, 17 stay; of 279 smaller ones 233 nothing.
+ * Forms (ref; word 2 = the pending VIFcode; codes 0x08-0x0A do not exist on the PS2; dc_ps2hw.c's walk gives them to gs_pvr.c in their place in the chain):
+ *   {QWC 0, value 0-31, -, 0x08 << 24 | value 32-39 << 16 | pair << 8 | register}: pair: the next register too
+ *   {QWC register << 8 | value 56-63, value 0-31, -, 0x09 << 24 | value 32-55}
+ *   {QWC 0, sum, -, 0x0A << 24 | kept registers}: test builds (statistics on), at packets that left something out: gs_pvr.c compares its registers.
+ * The data pointer stays, the tag count goes on. Every chain of these builders goes to VIF1 with TTE (0x5376A0). ---- */
 #ifndef GP_NO_REC   /* (host tests: the packets in full) */
-#define GP_REC(hi, pair, reg) (0x08000000u | (hi) << 16 | (pair) << 8 | (reg))
-static __attribute__((noinline)) uint32_t gp_rec(uint32_t g, uint32_t v, uint32_t rec) {
+#define GP_RECS 4
+static struct { uint32_t ok; uint8_t at[0x50]; uint32_t v[GP_REGS][2]; } gp_gs __attribute__((aligned(32))) = { 0, GP_REG_AT, { { 0 } } };   /* at: 1 + place of a register that is kept */
+GP_INLINE void gp_gs_off(void) { gp_gs.ok = 0; }
+/* the n registers at p {value, register, -}: 1: done, nothing is left to send; 0: the caller sends them all */
+static __attribute__((noinline)) uint32_t gp_regs(uint32_t g, uint32_t p, uint32_t n) {
     const uint32_t c = gp_chan(g);
-    gp_tag(c, 0x3000, 0, v, GP_W(c + 0x48), rec);
-    gp_seen(GP_W(c + 0x24), 16);
-    GP_W(c + 0x48) = 0; GP_W(c + 0x30) = GP_W(c + 0x2C); GP_W(c + 0x44) = 1; GP_W(g + 0x10) = 0;
-    gp_next(c);
-    return 0;
-}
-/* registers a record may name: one word each of the GS state (gs_pvr.c gw_reg), or without effect */
-GP_INLINE int gp_rec_ok(uint32_t r) {
-    return r < 0x40 ? r >= 0x14 && ((1u << 0x14 | 1u << 0x15 | 1u << 0x18 | 1u << 0x19 | 1u << 0x1A | 1u << 0x1B) >> (r & 31) & (r < 0x20)) | (r == 0x3B) | (r == 0x3D) | (r == 0x3F)
-                    : r < 0x50 && (0xF18Fu >> (r & 15) & 1);
-}
-/* the packet at s (n = 2 or 3 qwords) as a record; 0: it is none */
-GP_INLINE uint32_t gp_rec_of(uint32_t s, uint32_t n) {
-    const uint32_t v = GP_W(s + 16), hi = GP_W(s + 20), r = GP_W(s + 24) & 0xFF;
-    if (GP_W(s + 4) != 0x10000000u || (GP_W(s + 8) & 15) != 0xE || hi > 0xFF || !gp_rec_ok(r)) return 0;
-    if (n == 2) return GP_REC(hi, 0, r);
-    if ((GP_W(s + 40) & 0xFF) != r + 1 || GP_W(s + 32) != v || GP_W(s + 36) != hi || !gp_rec_ok(r + 1)) return 0;
-    return GP_REC(hi, 1, r);
-}
+    uint32_t t = GP_W(c + 0x24), e[GP_RECS], k = 0, all = 0, out = 0;
+    gp_known(t);
+    if (__builtin_expect(GP_W(0x0089EE10u) | GP_W(0x0089EF08u), 0)) gp_gs_off();            /* 0x528A10 may still turn an earlier tag into a packet of registers */
+    for (; n; n--, p += 16) {
+        const uint32_t r = GP_W(p + 8) & 0xFF, lo = GP_W(p), hi = GP_W(p + 4), a = r < 0x50 ? gp_gs.at[r] : 0;
+        if (a) {
+            uint32_t *const w = gp_gs.v[a - 1];
+            const uint32_t b = 1u << (a - 1);
+            if ((gp_gs.ok & b) && w[0] == lo && w[1] == hi) { out = 1; continue; }
+            w[0] = lo; w[1] = hi; gp_gs.ok |= b;
+        } else if (r != 0x1B) { if (r != 0x3F) all |= r - 0x16 < 2 ? 3 : 1; continue; }   /* TEXFLUSH: nothing here waits for it */
+        if (k < GP_RECS) e[k] = p;
+        k++;
+    }
+    if (all & 2) gp_gs_off();                                                               /* TEX2 writes a part of TEX0 */
+    if (all | (k > GP_RECS)) return 0;                                                      /* (the packet sends every value: kept is right) */
+    const uint32_t t0 = t;
+    uint32_t v = GP_W(c + 0x48);
+    for (uint32_t i = 0; i < k; i++, t += 16, v = 0) {
+        const uint32_t q = e[i], r = GP_W(q + 8) & 0xFF, lo = GP_W(q), hi = GP_W(q + 4);
+        GP_W(t + 4) = lo; GP_W(t + 8) = v;
+        if (hi <= 0xFF) {
+            uint32_t two = 0;
+            if (i + 1 < k && (GP_W(e[i + 1] + 8) & 0xFF) == r + 1 && GP_W(e[i + 1]) == lo && GP_W(e[i + 1] + 4) == hi) { two = 1 << 8; i++; }
+            GP_W(t) = 0x30000000u; GP_W(t + 0xC) = 0x08000000u | hi << 16 | two | r;
+        } else { GP_W(t) = 0x30000000u | r << 8 | hi >> 24; GP_W(t + 0xC) = 0x09000000u | (hi & 0xFFFFFFu); }
+    }
+#ifndef DC_NOSTATS
+    if (out) {
+        uint32_t x = 0;
+        for (uint32_t i = 0; i < GP_REGS; i++) if (gp_gs.ok >> i & 1) x = GP_SUM(x, gp_gs.v[i][0], gp_gs.v[i][1]);
+        GP_W(t) = 0x30000000u; GP_W(t + 4) = x; GP_W(t + 8) = v; GP_W(t + 0xC) = 0x0A000000u | gp_gs.ok;
+        t += 16; v = 0;
+    }
 #endif
+    (void)out;
+    if (t == t0) {
+        if (!v || v == 0x11000000u) return 1;                                               /* FLUSH may wait for the next tag; another code goes now, once */
+        GP_W(t) = 0x30000000u; GP_W(t + 4) = 0; GP_W(t + 8) = v; GP_W(t + 0xC) = 0;
+        t += 16; v = 0;
+    }
+    gp_seen(t0, t - t0);
+    GP_W(c + 0x24) = t; GP_W(c + 0x3C) = GP_W(c + 0x3C) + ((t - t0) >> 4);
+    GP_W(c + 0x48) = v; GP_W(c + 0x30) = GP_W(c + 0x2C); GP_W(c + 0x44) = 1; GP_W(g + 0x10) = 0;
+    __builtin_prefetch((const void *)(uintptr_t)(t + 32));
+    return 1;
+}
+#else
+GP_INLINE void gp_gs_off(void) { }
+#endif
+void dc_gp_gs_off(void) { gp_gs_off(); }
 /* n qwords (0 too) from s to the cache line at d; the source is not in the packet buffer's free part. The lines are taken without reading them
  * from memory; behind an odd last qword that leaves the rest of its line undefined: padding up to the next packet, in no tag's count. */
 GP_INLINE void gp_fill(uint32_t d, uint32_t s, uint32_t n) {
@@ -248,7 +290,9 @@ static __attribute__((noinline)) uint32_t gp_send_open(uint32_t g, uint32_t s, u
 uint32_t __wrap_func_00538210(uint32_t s) {
     const uint32_t n = (GP_W(s) & 0x7FFF) + 1, g = GP_CTX, c = gp_chan(g), v = GP_W(c + 0x2C);
 #ifndef GP_NO_REC
-    if (n - 2 < 2) { const uint32_t p = s & ~15u, x = gp_rec_of(p, n); if (x) return gp_rec(g, GP_W(p + 16), x); }
+    if (n - 2 < 15 && GP_W(s + 4) == 0x10000000u && (GP_W(s + 8) & 15) == 0xE) {       /* registers and nothing else, no PRIM */
+        if (gp_regs(g, (s & ~15u) + 16, n - 1)) return 0;
+    } else { gp_known(GP_W(c + 0x24)); gp_gs_off(); }
 #endif
     if (GP_FAST(v)) {
         gp_fill(v | 0x30000000u, s, n);
@@ -321,9 +365,12 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
     func_005184C0(d + 16, a, b);
     return gp_shut(g, c, v, 5 | 1 << 20);
 }
-GP_INLINE uint32_t gp_reg(uint32_t v, uint32_t reg) {   /* a register that gp_rec_ok knows, value < 2^32 */
+GP_INLINE uint32_t gp_reg(uint32_t v, uint32_t reg) {   /* a register gp_gs keeps */
 #ifndef GP_NO_REC
-    return gp_rec(GP_CTX, v, GP_REC(0, 0, reg));
+    static uint32_t q[4] __attribute__((aligned(32)));
+    q[0] = v; q[2] = reg;
+    gp_regs(GP_CTX, (uint32_t)(uintptr_t)q, 1);
+    return 0;
 #else
     return gp_words(GP_CTX, 0, 2, 0x8001u, 0x10000000u, 0xE, 0, v, 0, reg, 0);
 #endif
@@ -377,18 +424,37 @@ static uint32_t gp_light(uint32_t fn, uint32_t m) {
 }
 uint32_t __wrap_func_00523300(uint32_t m) { return gp_light(0x00872894u, m); }
 uint32_t __wrap_func_0052BAA0(uint32_t m) { return gp_light(0x00872898u, m); }
+/* The two packets of one quadword that never differ, as the second code of a tag (GP_CALL_CODE): no packet to write, to close and to read again. About
+ * 136 program starts and 26 masks an update at Dragon Road. The channel is left as gp_shut leaves it, but for the data pointer and the byte count. */
+#ifndef GP_NO_REC
+GP_INLINE void gp_called(uint32_t g, uint32_t c, uint32_t kind) { GP_W(c + 0x30) = GP_W(c + 0x2C); GP_W(c + 0x44) = 1; GP_W(g + 0x10) = kind; }
+static uint32_t gp_call(uint32_t g, uint32_t kind, uint32_t what) {
+    const uint32_t c = gp_chan(g);
+    gp_tag(c, 0x3000, 0, 0, GP_W(c + 0x48), GP_CALL_CODE << 24 | what);
+    gp_seen(GP_W(c + 0x24), 16);
+    gp_next(c);
+    gp_called(g, c, kind);
+    return 0;
+}
+uint32_t __wrap_func_00537EA0(uint32_t g) { return gp_call(g, 9, 0); }
+#else
 uint32_t __wrap_func_00537EA0(uint32_t g) { return gp_words(g, 9, 1, 0x03000000u, 0x02000200u, 0x14000000u, 0, 0, 0, 0, 0); }
+#endif
 uint32_t __wrap_func_005371F0(void) { return __wrap_func_00537EA0(GP_CTX); }
+#ifndef GP_NO_REC
+uint32_t __wrap_func_00523B80(void) { return gp_call(GP_CTX, 1, 1); }
+#else
 uint32_t __wrap_func_00523B80(void) { return gp_words(GP_CTX, 1, 1, 0x20000000u, 0, 0, 0, 0, 0, 0, 0); }
+#endif
 uint32_t __wrap_func_00527CE0(float r, float g, float b) {
     const uint32_t x = (uint32_t)(int32_t)(r * 255.0f) & 0xFF, y = (uint32_t)(int32_t)(g * 255.0f) & 0xFF, z = (uint32_t)(int32_t)(b * 255.0f) & 0xFF;
     return gp_reg(x | y << 8 | z << 16, 0x3D);
 }
 
 uint32_t __wrap_func_005380D0(uint32_t i) {   /* its length is only known at the end */
-    uint32_t s = 0x008A4350u + (i & 0xFF) * 0x160u, n = 0;
-    const uint32_t d = gp_open(GP_CTX, 0), e = s + 0x160;
-    uint32_t o = d + 16;
+    static uint32_t b[22 * 4] __attribute__((aligned(32)));
+    uint32_t s = 0x008A4350u + (i & 0xFF) * 0x160u, n = 0, o = (uint32_t)(uintptr_t)b;
+    const uint32_t e = s + 0x160;
     do {
         const uint32_t r0 = GP_W(s + 8), r1 = GP_W(s + 12);
         if (r0 | r1) {
@@ -400,6 +466,12 @@ uint32_t __wrap_func_005380D0(uint32_t i) {   /* its length is only known at the
         }
         s += 16;
     } while (s != e);
+#ifndef GP_NO_REC
+    if (n && gp_regs(GP_CTX, (uint32_t)(uintptr_t)b, n)) return 0;
+#endif
+    const uint32_t d = gp_open(GP_CTX, 0);
+    o = d + 16 + 16 * n;
+    for (uint32_t j = 0; j < 4 * n; j++) GP_W(d + 16 + 4 * j) = b[j];                       /* (not gp_copy: that rounds the address, 0x5380D0 does not) */
     if (n) { GP_W(d) = n | 0x8000u; GP_W(d + 4) = 0x10000000u; GP_W(d + 8) = 0xE; GP_W(d + 12) = 0; }
     else o = d;
     return __wrap_func_00537B60(GP_CTX, o);
@@ -430,15 +502,16 @@ uint32_t __wrap_func_00537210(uint32_t a) {
     gp_next(c);
     return 0;
 }
-uint32_t __wrap_func_00537220(uint32_t a, uint32_t qwc, uint32_t fl) {
-    const uint32_t c = gp_chan(GP_CTX);
+GP_INLINE uint32_t gp_ref(uint32_t c, uint32_t a, uint32_t qwc, uint32_t fl, uint32_t call) {   /* call: the second code of data for VU1 */
     const uint32_t t = GP_W(c + 0x24);
-    gp_tag(c, 0x3000, qwc, a, GP_W(c + 0x48), fl & 1 ? 0 : qwc | 0x51000000u);
+    gp_tag(c, 0x3000, qwc, a, GP_W(c + 0x48), fl & 1 ? call : qwc | 0x51000000u);
+    if (!(fl & 1)) gp_gs_off();                                   /* a GIF packet nobody has read */
     if (dc_gp_at == t && (!(fl & 1) || dc_nnmesh_is((const uint32_t *)(uintptr_t)a, (qwc & 0xFFFF) * 4))) dc_gp_at = t + 16;
     gp_next(c);
     GP_W(c + 0x48) = 0x11000000u;
     return 0;
 }
+uint32_t __wrap_func_00537220(uint32_t a, uint32_t qwc, uint32_t fl) { return gp_ref(gp_chan(GP_CTX), a, qwc, fl, 0); }
 uint32_t __wrap_func_00536980(uint32_t adr, uint32_t a, uint32_t qwc) {
     const uint32_t c = gp_chan(GP_CTX);
     gp_tag(c, 0x3000, qwc, a, 0x11000000u, adr | (qwc << 16) | 0x6C000000u);
@@ -543,7 +616,7 @@ uint32_t __wrap_func_00528A10(uint32_t l) {
     }
     const uint32_t e = GP_W(0x00873E80u), q = (GP_W(e) & 0x7FFFu) + 1;
 #ifndef GP_NO_REC   /* TEXFLUSH alone (always, so far): nothing here waits for it, no tag */
-    if (q == 2 && GP_W(e + 24) == 0x3F && GP_W(e + 4) == 0x10000000u && (GP_W(e + 8) & 15) == 0xE) {
+    if (q == 2 && (!v || v == 0x11000000u) && GP_W(e + 24) == 0x3F && GP_W(e + 4) == 0x10000000u && (GP_W(e + 8) & 15) == 0xE) {
         gp_seen(GP_W(c + 0x24), 16 * n);
         GP_W(c + 0x24) = t;
         GP_W(c + 0x3C) = GP_W(c + 0x3C) + n;
@@ -552,6 +625,7 @@ uint32_t __wrap_func_00528A10(uint32_t l) {
     {
         GP_W(t) = 0x30000000u | (q & 0xFFFFu); GP_W(t + 4) = e; GP_W(t + 8) = v; GP_W(t + 0xC) = q | 0x51000000u;
         gp_seen(GP_W(c + 0x24), 16 * n + 16);
+        gp_gs_off();
         GP_W(c + 0x24) = t + 16;
         GP_W(c + 0x3C) = GP_W(c + 0x3C) + n + 1;
     }
@@ -582,6 +656,12 @@ static __attribute__((noinline)) uint32_t gp_kick(uint32_t a) {
             __wrap_func_00536110(GP_W(t + 4 * (k & 0x7F)));
         }
     }
+#ifndef GP_NO_REC
+    {   /* the program's start in the mesh's own tag; a waiting code other than FLUSH went out in front of both */
+        const uint32_t g = GP_CTX, c = gp_chan(g), v = GP_W(c + 0x48);
+        if (__builtin_expect(!v || v == 0x11000000u, 1)) { gp_called(g, c, 9); return gp_ref(c, GP_W(s + 8), GP_W(s + 4), 1, GP_CALL_CODE << 24); }
+    }
+#endif
     __wrap_func_00537EA0(GP_CTX);
     return __wrap_func_00537220(GP_W(s + 8), GP_W(s + 4), 1);
 }
