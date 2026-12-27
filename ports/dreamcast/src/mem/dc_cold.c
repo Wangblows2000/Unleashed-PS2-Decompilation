@@ -1445,6 +1445,20 @@ static void sl_look(uint32_t *e, uint32_t *d, uint32_t *n) {
         if (q == 0xFFFF) ++*e; else if (L2_BIT(inf, q) || (q >= FK_BASE && fk_in[q - FK_BASE])) ++*d;
     }
 }
+/* every 10 s of play: whose pages the victim slots hold (a page some frame holds too counts under "spare" only) */
+static void sl_who(void) {
+    uint8_t inf[sizeof l2_of / 8];
+    uint32_t c[9] = { 0 };
+    l2_held(inf);
+    for (uint32_t i = L2_HEAD; i < L2_MAX; i++) {
+        if (!l2s[i]) continue;
+        const uint32_t q = l2_page[i], k = q - FK_BASE;
+        ++c[q == 0xFFFF ? 0 : L2_BIT(inf, q) || (q >= FK_BASE && fk_in[k]) ? 1 : q >= FK_BASE ? (fk_pl[k] > 1 ? 8 : 6 + fk_pl[k])
+            : q >= DC_OVL_L2KEY ? 5 : q - next_pg < next_n ? 2 : q - warm_pg < warm_n ? 3 : 4];
+    }
+    printf("cold: slots of: empty %lu spare %lu | next %lu warm %lu other code %lu overlay %lu | file pages not asked %lu once %lu more %lu\n", (unsigned long)c[0],
+           (unsigned long)c[1], (unsigned long)c[2], (unsigned long)c[3], (unsigned long)c[4], (unsigned long)c[5], (unsigned long)c[6], (unsigned long)c[7], (unsigned long)c[8]);
+}
 static void sl_print(void) {
     if (sl.on == 2) printf("cold: free slots 0x%02lx: play start %lu+%lu of %lu | GO %lu+%lu of %lu | low 10 s %lu+%lu of %lu (empty + spare copy)\n",
         (unsigned long)fp_stage, (unsigned long)sl.e[0], (unsigned long)sl.d[0], (unsigned long)sl.n[0], (unsigned long)sl.e[1], (unsigned long)sl.d[1],
@@ -1612,6 +1626,7 @@ static void *rate_reporter(void *a) {
         due = timer_ms_gettime64() + 250;
 #ifndef DC_NOSTATS
         if (play_on) sl_tick();
+        if (play_on && !((tick + 1) % 40)) sl_who();
 #endif
         if (play_on && !((tick + 1) & 63)) play_pages();   /* every 16 s of stage play */
         if (++tick & 7) continue;
