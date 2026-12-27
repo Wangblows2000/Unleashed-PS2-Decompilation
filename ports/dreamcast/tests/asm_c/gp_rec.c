@@ -42,7 +42,7 @@ static int kept(uint32_t sum, uint32_t which) {
 static void packet(uint32_t p, uint32_t q) {
     const uint32_t n = W(p) & 0x7FFF;
     if (W(p + 4) != 0x10000000u || W(p + 8) != 0xE || n + 1 != q) draw();
-    if (W(p + 4) != 0x10000000u || W(p + 8) != 0xE || n + 1 != q) { for (uint32_t i = 0; i < q; i += (W(p + 16 * i) & 0x7FFF) * (W(p + 16 * i + 4) >> 28) + 1) if (W(p + 16 * i + 8) != 0x412) { memset(gk, 0, sizeof gk); break; }   /* it may have set any register */ printf("packet"); for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", W(p + 4 * i)); puts(""); return; }
+    if (W(p + 4) != 0x10000000u || W(p + 8) != 0xE || n + 1 != q) { for (uint32_t i = 0; i < q; i += (W(p + 16 * i) & 0x7FFF) * (W(p + 16 * i + 4) >> 28) + 1) if (W(p + 16 * i + 8) != 0x412) { memset(gk, 0, sizeof gk); memset(sk, 0, sizeof sk); break; }   /* it may have set any register: what comes next must be sent, equal or not */ printf("packet"); for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", W(p + 4 * i)); puts(""); return; }
     for (uint32_t i = 1; i <= n; i++) ad(W(p + 16 * i + 8), W(p + 16 * i) | (uint64_t)W(p + 16 * i + 4) << 32);
 }
 static void code0(uint32_t c) { if (c && c >> 24 != 0x11) printf("code %08x\n", c); }
