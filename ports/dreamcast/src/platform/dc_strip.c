@@ -204,7 +204,7 @@ NI int rows(const dc_vu1_t *v, const uint32_t key) {
 /* dc_near_m's constants, made with S.g when a batch needs them and the open batch's constants (tgen), the rows on them (consts) or the drawn area (ok) are others.  E: position x y z 1 to the way inside the drawn area's edges x0 x1 y0 y1, times w (2 pixels more; not
  * known: the clipper's window): a triangle with all three vertices beyond one of them shows nothing, also one across the near plane (the edge's plane goes through the
  * eye: no division).  c: the w row, S.ln.  m: the clipper's window's middle and half its size; r2: x x + y y below this lies inside it (0: the middle of the target does not); all: the drawn area is not inside it, or not known */
-static struct { float E[16], c[5], m[4], r2; uint32_t all, ok, tgen; } NQ __attribute__((aligned(32)));
+static struct { float E[16], c[5], m[4], r2, iln; uint32_t all, ok, tgen; } NQ __attribute__((aligned(32)));
 NI void range(void) {                   /* planes 4, 5: from the depth range known so far */
     const float a = S.r->orth ? 0.0f : S.qhi > 1.0f / TA_FAR_W ? TA_FAR_W : S.qhi > 0.0f ? 1.0f / S.qhi : 3.0e38f, b = S.qlo < 1.0e38f ? 1.0f / S.qlo : 0.0f;
     const float lo = a > S.r->lo ? a : S.r->lo, hi = b < S.r->hi ? b : S.r->hi;
@@ -579,9 +579,23 @@ NI uint32_t *putp(uint32_t *const d, const pv_t *const a) {
 }
 AI uint32_t mixc(const uint32_t a, const uint32_t b, const float u) {
     if (a == b) return a;                                         /* (what the sums give, for any i) */
-    const uint32_t i = (uint32_t)(int32_t)(u * 256.0f);
-    return (((a >> 8 & 0xFF00FFu) * (256 - i) + (b >> 8 & 0xFF00FFu) * i) & 0xFF00FF00u)
-         | (((a & 0xFF00FFu) * (256 - i) + (b & 0xFF00FFu) * i) >> 8 & 0xFF00FFu);
+    const uint32_t i = (uint32_t)(int32_t)(u * 256.0f), m = 0xFF00FFu, ah = a >> 8 & m, al = a & m;
+    return ((ah * 256 + ((b >> 8 & m) - ah) * i) & ~m) | ((al * 256 + ((b & m) - al) * i) >> 8 & m);   /* (ah (256 - i) + bh i, modulo 2^32 the same) */
+}
+/* o = A + (B - A) u, the first five words (x y q s t); the colour is the caller's */
+AI void lerp5(pv_t *const o, const pv_t *A, const pv_t *B, const float u) {
+#ifdef __sh__
+    float *d = &o->x;
+    register float k __asm__("fr0") = u;
+    __asm__("fmov.s @%[a]+,fr4\n fmov.s @%[b]+,fr9\n fmov.s @%[a]+,fr5\n fsub fr4,fr9\n fmov.s @%[b]+,fr10\n fmov.s @%[a]+,fr6\n fsub fr5,fr10\n fmov.s @%[b]+,fr11\n"
+            " fmac fr0,fr9,fr4\n fmov.s @%[a]+,fr7\n fsub fr6,fr11\n fmov.s @%[b]+,fr1\n fmac fr0,fr10,fr5\n fmov.s @%[a],fr8\n fsub fr7,fr1\n fmov.s @%[b],fr2\n"
+            " fmac fr0,fr11,fr6\n add #20,%[d]\n fsub fr8,fr2\n fmac fr0,fr1,fr7\n fmac fr0,fr2,fr8\n"
+            " fmov.s fr8,@-%[d]\n fmov.s fr7,@-%[d]\n fmov.s fr6,@-%[d]\n fmov.s fr5,@-%[d]\n fmov.s fr4,@-%[d]"
+            : [a] "+r"(A), [b] "+r"(B), [d] "+r"(d), "=m"(*(float (*)[5])&o->x) : "f"(k), "m"(*(const float (*)[5])&A->x), "m"(*(const float (*)[5])&B->x)
+            : "fr1", "fr2", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11");
+#else
+    o->x = A->x + (B->x - A->x) * u; o->y = A->y + (B->y - A->y) * u; o->q = A->q + (B->q - A->q) * u; o->s = A->s + (B->s - A->s) * u; o->t = A->t + (B->t - A->t) * u;
+#endif
 }
 enum { CUT_PTS = 19, CUT_NEW = 3 + 2 + 4 + 6 + 8 + 12, CUT_MAX = 2 * (CUT_PTS - 2) + 1 };           /* points of one triangle, cut, at most; entries of their fan */
 /* the triangle of entries e, records r (sw words each); rev: drawn the other way round; f: its vertices in front.  To d, or to `aside` when it does
@@ -589,7 +603,7 @@ enum { CUT_PTS = 19, CUT_NEW = 3 + 2 + 4 + 6 + 8 + 12, CUT_MAX = 2 * (CUT_PTS - 
  * leaves in + (sign changes round the polygon) <= in + 2 min(in, out) <= 3 n / 2 of n points, whatever the coordinates are */
 NI uint32_t *cut(uint32_t *d, const uint32_t *const dend, const uint32_t left, const uint32_t *const e, const uint32_t *const r, const uint32_t sw, const uint32_t f, const uint32_t rev) {
     pv_t P[CUT_NEW], *o = P;                                      /* the points made: the vertices, then each plane's (one a sign change: an even number <= n) */
-    const pv_t *L[2][CUT_PTS], **a = L[0], **b = L[1];            /* the polygon.  3 -> 4, 6, 9, 13, 19 (a convex one: 8; rounding makes 9 and 10) */
+    const pv_t *L[2][CUT_PTS + 1], **a = L[0], **b = L[1];            /* the polygon.  3 -> 4, 6, 9, 13, 19 (a convex one: 8; rounding makes 9 and 10) */
     uint32_t n = 0, any = 0, all = 15;
     for (int i = 0; i < 3; i++) {
         const int j = i == 2 ? 0 : i + 1;
@@ -608,7 +622,7 @@ NI uint32_t *cut(uint32_t *d, const uint32_t *const dend, const uint32_t left, c
             const float ax = x, ay = y, aw = w;
             x = rb[1]; y = rb[2]; z = rb[3]; w = 1.0f;
             __asm__ __volatile__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
-            const float bx = x, by = y, bw = w, u = (aw - S.ln) / (aw - bw), q = 1.0f / S.ln;
+            const float bx = x, by = y, bw = w, u = (aw - S.ln) / (aw - bw), q = NQ.iln;
             o->x = (ax + (bx - ax) * u) * q; o->y = (ay + (by - ay) * u) * q; o->q = q;
             o->s = (ea[4] + (eb[4] - ea[4]) * u) * q; o->t = (ea[5] + (eb[5] - ea[5]) * u) * q; o->c = mixc(e[8 * A + 6], e[8 * B + 6], u); o->e = NULL;
             const uint32_t v = beyond(o->x, o->y);
@@ -618,29 +632,30 @@ NI uint32_t *cut(uint32_t *d, const uint32_t *const dend, const uint32_t left, c
     if (all) return d;                                            /* beyond one edge */
     for (int k = 0; k < 4 && n >= 3; k++) {
         if (!(any >> k & 1)) continue;
-        const float g = S.g[k];
+        const float g = S.g[k], sg = k & 1 ? -1.0f : 1.0f;
+        const uint32_t xy = 4 * ((uint32_t)k >> 1);
         /* inside: >= 0 */
-#define DIST(p) (k & 1 ? g - (&(p)->x)[k >> 1] : (&(p)->x)[k >> 1] - g)
-        const float first = DIST(a[0]);
-        float da = first;
-        uint32_t m = 0;
-        for (uint32_t i = 0; i < n; i++) {
-            const pv_t *A = a[i], *B = a[i + 1 == n ? 0 : i + 1];
-            const float db = i + 1 == n ? first : DIST(B);
+#define DIST(p) ((*(const float *)((const char *)(p) + xy) - g) * sg)
+        const pv_t **i = a, **const e = a + n, **m = b, *A = *i;
+        *e = A;                                                   /* (round to the first one: L has a place more) */
+        float da = DIST(A);
+        do {
+            const pv_t *const B = *++i;
+            const float db = DIST(B);
             const int ia = da >= 0.0f, ib = db >= 0.0f;
-            if (ia) b[m++] = A;
+            if (ia) *m++ = A;
             if (ia != ib) {                                       /* (from the point inside: the same one for both triangles of an edge) */
-                float u;
-                if (ia) u = da / (da - db); else { const pv_t *const h = A; A = B; B = h; u = db / (db - da); }
-                o->x = A->x + (B->x - A->x) * u; o->y = A->y + (B->y - A->y) * u; o->q = A->q + (B->q - A->q) * u;
-                o->s = A->s + (B->s - A->s) * u; o->t = A->t + (B->t - A->t) * u; o->c = mixc(A->c, B->c, u); o->e = NULL;
-                (&o->x)[k >> 1] = g;
-                b[m++] = o++;
+                const pv_t *const I = ia ? A : B, *const O = ia ? B : A;
+                const float u = (ia ? da : db) / (ia ? da - db : db - da);
+                lerp5(o, I, O, u); o->c = mixc(I->c, O->c, u); o->e = NULL;
+                *(float *)((char *)o + xy) = g;
+                *m++ = o++;
             }
-            da = db;
-        }
+            da = db; A = B;
+        } while (i < e);
 #undef DIST
-        const pv_t **const h = a; a = b; b = h; n = m;
+        n = (uint32_t)(m - b);
+        const pv_t **const h = a; a = b; b = h;
     }
     if (n < 3) return d;
     const uint32_t c = 2 * (n - 2) + (n & 1);                     /* entries: a strip of 4 for two triangles, of 3 for the last odd one */
@@ -699,7 +714,7 @@ NI void near_edges(void) {
         float *const E = NQ.E + 4 * j;
         E[0] = x - e[0] * w; E[1] = e[1] * w - x; E[2] = y - e[2] * w; E[3] = e[3] * w - y; NQ.c[j] = w;
     }
-    NQ.c[4] = S.ln;
+    NQ.c[4] = S.ln; NQ.iln = 1.0f / S.ln;
 }
 /* n entries, all in front, all inside the clipper's window.  Nearly always every one lies in the circle NQ.r2, which lies in the window: one FIPR an entry; a vertex it does not
  * prove inside (not a number: neither) has all of them asked exactly.  The loop reads x and y of one entry more */
