@@ -92,6 +92,11 @@ int main()
 	Ord o; for (int i = 0; i < n; i++) { if (i == n - 1) { o.push_back({ -1, 0 }); o.push_back({ -2, 0 }); } o.push_back({ i, 0 }); }
 	deep = 0; if (!valid(o)) { printf("not valid in its own order\n"); return 1; }
 	deep = getenv("DEEP") ? atoi(getenv("DEEP")) : 3;
+	if (FILE* f = getenv("ORDER") ? fopen(getenv("ORDER"), "r") : NULL) {	// an order to start from: `instruction round` a line, as printed
+		Ord h; El e; while (fscanf(f, "%d %d", &e.i, &e.s) == 2) h.push_back(e);
+		fclose(f); if ((int)h.size() != (int)o.size() || !valid(h)) { printf("ORDER is not valid\n"); return 1; }
+		o = h;
+	}
 	std::mt19937 g(seed); auto t0 = std::chrono::steady_clock::now();
 	auto score = [](const Ord& q) { int m = 0; for (auto& e : q) m = std::max(m, e.s); return cost(q) * 1.0 + m * 0.3; };
 	Ord best = o; double cur = score(o), bs = cur; const int first = cost(o); double fr = 0; long tr = 0;

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Host check of dc_strip.c's kept colours (LK: lk_key, light): random runs of environment-mapped meshes, whole, in part and in any order, with constants that
-# stay or change, other meshes at an address in the next picture; every entry against one worked out anew.  The loops dc_lit_e, dc_lit_l, dc_skin_c are stand-ins that depend on
+# stay or change, other meshes at an address in the next picture; every entry against one worked out anew.  The loops dc_lit_e, dc_lit_c, dc_skin_c are stand-ins that depend on
 # every input.  Negative controls must FAIL.  usage (from ports/dreamcast): sh tests/vu1/light_memo.sh
 set -e
 cd "$(dirname "$0")/../.."
@@ -10,7 +10,8 @@ import sys
 s = open('src/platform/dc_strip.c').read()
 def cut(a, b): i = s.index(a); return s[i:s.index(b, i)]
 c = cut("    LK.on = 0;\n", "    S.fn = ")
-open(sys.argv[1] + '/cut.h', 'w').write(cut('/* One mesh drawn many times', '/* the open batch') + 'static void consts(void) {\n' + c + '}\n' + cut("/* n DC_NM1_LIT records' colours", '/* ta_less'))
+i = c.index("        for (int j = 0"); j = c.index("        }\n", i) + 10; c = c[:i] + c[j:]   # (the rows of the environment map: the test makes them)
+open(sys.argv[1] + '/cut.h', 'w').write(cut('/* One mesh drawn many times', "/* a lit mesh's part") + 'static void consts(void) {\n' + c + '}\n' + cut("/* n DC_NM1_LIT records' colours", '/* ta_less'))
 EOF
 CC="gcc -O1 -w"
 $CC -I$T -o $T/t tests/vu1/light_memo.c && $T/t
