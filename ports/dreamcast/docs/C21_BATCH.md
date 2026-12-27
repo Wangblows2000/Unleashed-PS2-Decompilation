@@ -87,6 +87,7 @@ Delete this file when the batch is through.
 | 112f77271 | the VU0 register vf10 is no longer kept: plain nodes of a walk go in one pass (hw-prep4 a6977357a; read by ac11) | 0.1-0.25 (estimate) | game, console. 37ccc9d12 (plane tests in assembly) is NOT in: waits for its emulator check |
 | eb3007ccc | 235 KB less resident: game_funcs at the end of .cold, dc_entry_amb out, END_LIMIT 8c257000; cache purge (hw-coll ada2f5301, d19c64b0f, e9808f7ff, b35f576ca; read by a666) | late-stage: three more 64 KiB frames; not measured | link, game, console. Suspect for 'paged fault with interrupts masked' with pc in resolve_slow; the purge shows on a console only |
 | 4b1d7cfe3 | wavelet block decode 0x53FA20 native, night stages only (hw-wave; read by a666) | -0.4 (n3) to -0.9 (m60), estimate; day 0 | game, console |
+| 471d1298a | 104 KB less resident: constructor wrappers share bodies, static constructors in .cold; pager drops a file page with its bytes in VRAM first; END_LIMIT two frames lower (hw-coll b2fd223dc, 46a1d25ec, 7c20c7c89, 07ba27363 and a28a's 110d5df41, da0e010be; read by a666) | late-stage; not measured | NOT in c21b (from the next batch on); link, game, console. Look for 'GAME: raw PS2 address' |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
