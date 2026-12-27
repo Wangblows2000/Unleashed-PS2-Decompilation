@@ -26,7 +26,7 @@ static pthread_mutex_t q = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t cv =
 static dc_disc_req *head, *tail; static int reader_up;
 static unsigned slow_us = 300; static uint32_t bad_lba, bad_n; static volatile int hold;   /* bad_n commands at bad_lba fail; hold: the drive stands still */
 static int xfer(uint32_t lba, uint32_t n, void *buf) {
-    while (hold) usleep(200);
+    for (const uint64_t t0 = timer_ms_gettime64(); hold; usleep(200)) if (timer_ms_gettime64() - t0 > 8000) { BAD("the game's thread waits for a drive that stands still"); exit(1); }
     usleep(slow_us + (unsigned)rand() % (slow_us + 1));
     if (bad_n && lba == bad_lba) { bad_n--; return -1; }
     if (lba < BASE || (uint64_t)(lba - BASE + n) * 2048 > disc_n) { BAD("read outside the archive: %u + %u", lba - BASE, n); return -1; }
