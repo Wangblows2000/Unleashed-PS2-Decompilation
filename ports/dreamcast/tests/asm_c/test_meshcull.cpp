@@ -176,9 +176,11 @@ static void mat_rand(double m[16], int kind) {   /* column major, like the game'
     m[3] = m[7] = m[11] = 0; m[15] = 1; m[12] = m[13] = m[14] = 0;
 }
 static long a_cases, a_culled[4], a_orig10, a_tight, a_box, a_boxtight, a_boxmore;
+static u64 bs = 0xD1B54A32D192ED03ull;   /* its own random numbers: the other parts keep their cases */
+static u32 brnd(void) { bs ^= bs << 13; bs ^= bs >> 7; bs ^= bs << 17; return (u32)(bs >> 16); }
 static u32 box_rand(double *h) {   /* a random box in the sphere, its half sizes in radii -> the vertex list's word */
     u32 w = 1u << 30;
-    for (int k = 0; k < 3; k++) { h[k] = rnd() % 3 ? range(0, 1) : range(0, 0.02); w |= (u32)ceil(h[k] * 1000 + 0.01) << 10 * k; }
+    for (int k = 0; k < 3; k++) { h[k] = (brnd() & 0xFFFFFF) / 16777216.0 * (brnd() % 3 ? 1.0 : 0.02); w |= (u32)ceil(h[k] * 1000 + 0.01) << 10 * k; }
     return w;
 }
 static void math_tests(void) {
@@ -470,7 +472,7 @@ static void loop_tests(void) {
             M32(VTXL + 8 * vi) = vfl[i]; M32(VTXL + 8 * vi + 4) = VTXD + 0x20 * vi;
             M32(VTXD + 0x20 * vi) = rnd() % 3; M32(VTXD + 0x20 * vi + 4) = 1 + rnd() % 900; M32(VTXD + 0x20 * vi + 8) = VTXD + 0x20 * vi + 0x18;
             M32(VTXD + 0x20 * vi + 0x18) = rnd() % 2 ? 0x01000103u : 0x01000404u;
-            double bh[3]; const u32 bw = M32(VTXD + 0x20 * vi + 0x10) = rnd() % 3 ? box_rand(bh) : 0;
+            double bh[3]; const u32 bw = M32(VTXD + 0x20 * vi + 0x10) = brnd() % 3 ? box_rand(bh) : 0;
             st[i] = rnd() % 5 == 0 ? 1 | (rnd() & 0x422) : rnd() % 3 == 0 ? rnd() & 0x422 : 0;
             if (!use_list) st[i] = 0;
             rep_done[i] = 0;
@@ -580,7 +582,7 @@ static void object_tests(void) {
                 M32(VTXL + 8 * g) = vf; M32(VTXL + 8 * g + 4) = VTXD + 0x20 * g;
                 st[g] = rnd() % 5 == 0 ? 1 | (rnd() & 0x422) : rnd() % 3 == 0 ? rnd() & 0x422 : 0;
                 rep_done[g] = 0;
-                double bh[3]; const u32 bw = M32(VTXD + 0x20 * g + 0x10) = rnd() % 3 ? box_rand(bh) : 0;
+                double bh[3]; const u32 bw = M32(VTXD + 0x20 * g + 0x10) = brnd() % 3 ? box_rand(bh) : 0;
                 const int bx = dc_meshcull_test(ms, mtx1) == 0 && dc_meshcull_box(ms, mtx1, bw) > 0;
                 pred[g] = !(st[g] & 1) && !(vf & 0x00FF0000u) && (dc_meshcull_test(ms, mtx1) > 0 || bx); c_box += pred[g] && bx;
                 if (reached && !(st[g] & 1) && !pred[g]) allskip = 0;
