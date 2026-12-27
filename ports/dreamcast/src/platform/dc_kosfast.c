@@ -21,6 +21,7 @@ static void run(const asic_evt_handler_entry_t *e, uint32_t m, uint32_t code) { 
  * other two are read when SB_ISTNRM says that they hold something, or holds nothing itself: whatever a summary bit might miss is
  * still pending then, so the interrupt comes again at once with nothing in SB_ISTNRM, and all three are read. */
 uint32_t dc_holly_err;               /* every SB_ISTERR bit seen since boot, for the hang report: acknowledged here, most without a handler */
+uint32_t dc_holly_start;             /* bits that were set before holly_irq was there, so before the first scene: not ours to explain, not in dc_holly_err */
 uint32_t dc_ta_err;                  /* its bits TA_ERR (src/pvr/pvr_ta.c) since the last render was due: of the scene in the TA */
 void (*dc_holly_end)(void);          /* run once, when the handlers of the interrupt that set it have returned */
 uint32_t dc_holly_own;               /* holly_irq is installed: dc_holly_end will be run */
@@ -74,6 +75,8 @@ timer_val_t __wrap___dreamcast_get_ticks(void) {
 void dc_kosfast_init(void) {
     static const irq_t ext[3] = { EXC_IRQ9, EXC_IRQB, EXC_IRQD };
     const irq_mask_t old = irq_disable();
+    /* KOS clears SB_ISTERR in asic_init, so nothing of the console's firmware is left; what is set now came while the PVR was set up */
+    if ((dc_holly_start = ISTERR) != 0) ISTERR = dc_holly_start;
     for (int i = 0; i < 3; i++) {
         const irq_cb_t cb = irq_get_handler(ext[i]);
         if (cb.hdl && cb.data) { irq_set_handler(ext[i], holly_irq, cb.data); dc_holly_own = 1; }   /* KOS's handler table is its argument */
