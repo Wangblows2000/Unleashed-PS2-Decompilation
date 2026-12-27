@@ -126,7 +126,7 @@ static void vu_close(void);
 #define UPL_MAX 352   /* GS uploads (textures + CLUTs in GS memory), live or asleep (gs_pvr_set.h; those give way); a table full of
                        live ones leaves new uploads unidentified (their textures undrawn). Peak 279 slots (stg061 -> stg174 -> stg031;
                        142 live), 235 in night 0x3C */
-#define VIEW_MAX 384
+#define VIEW_MAX 256   /* (live views' peak in the logs of c20 to c22: 142; a full table: view_valloc, view_palloc) */
 #define REPORT_FRAMES 120
 #define TGT_MAX 8
 /* PVR vertex buffer: one per KOS buffer set (at VRAM 0 and 0x400000), each holds one scene's parameter data; this is the large
@@ -464,7 +464,7 @@ static void rc_put(const pvtx_rec_t *r, int n) {
     if (k >= 0) rcu[k / 32] &= ~((n > 1 ? 3u : 1u) << (k % 32));
     else free((void *)r);
 }
-/* Indexes (no O(uploads x views) scans: 384 views x 80 B and 512 uploads x 140 B miss the 16 KiB D-cache on every
+/* Indexes (no O(uploads x views) scans: 256 views x 96 B and 512 uploads x 140 B miss the 16 KiB D-cache on every
  * IMAGE upload): ub[].b0/.b1 = GS block range [dbp, dbp + blocks) of each upload (b1 = 0: slot unused; capped at
  * 0xFFFF, above every block address), with what else a texture swap asks of a slot in the same 8 bytes; dtm = DT-bound views (bit per view index), upl[].vhead = the upload's views, in
  * ascending view index: a lookup finds the live upload that holds TBP0, then the view in its chain, so an upload that
