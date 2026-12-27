@@ -3,7 +3,7 @@
 # usage (from anywhere, after . ./env.sh): far_eq.sh [faults]   (the faults only when asked for: a compile each)
 set -e
 cd "$(dirname "$0")/../.."; O=$(mktemp -d "${TMPDIR:-/tmp}/far_eq.XXXXXX"); trap 'rm -r "${O:?}"' EXIT
-F="$KOS_CFLAGS -g0 -O2 -mdiv=call-div1 -DDC_NOSTATS -Isrc/platform -Isrc -Isrc/pvr -Itests/vu1 -isystem third_party/sh4zam/include -DNDEBUG -w"
+F="$KOS_CFLAGS -g0 -O2 -mdiv=call-div1 -DDC_NOSTATS -Isrc/platform -Isrc -Isrc/pvr -Itests/vu1 -isystem third_party/sh4zam/include -DNDEBUG -w $XF"
 gcc -O2 -w -o $O/sh4run tests/sh4/sh4run.c -lm
 for k in src/platform/dc_strip_sh4 src/platform/dc_skin_sh4 src/platform/dc_strip_near_sh4 tests/sh4/bare; do kos-cc $F -c $k.c -o $O/$(basename $k).o; done
 run() { kos-cc $F -DSTRIP_C="\"$1\"" -c tests/vu1/far_eq.c -o $O/t.o
