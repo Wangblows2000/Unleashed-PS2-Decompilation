@@ -129,21 +129,30 @@ static __attribute__((noinline)) uint32_t gp_same(uint32_t k, uint32_t s, uint32
 /* The packet of n qwords that starts at v (on 64 bytes) and is already written: open and close. kind as func_00537960. */
 #define GP_FAST(v) __builtin_expect(!((v) & 0xF000003Fu), 1)
 uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t);
-static __attribute__((noinline)) uint32_t gp_shut(uint32_t g, uint32_t c, uint32_t v, uint32_t nk) {   /* nk = n | kind << 20 */
-    const uint32_t n = nk & 0xFFFFF, t = GP_W(c + 0x24), sz = (n * 16 + 63) & ~63u;
+GP_INLINE uint32_t gp_close(uint32_t g, uint32_t c, uint32_t v, uint32_t n, uint32_t kind, uint32_t code) {   /* code: the tag's second one, for VU1's packets */
+    const uint32_t t = GP_W(c + 0x24), sz = (n * 16 + 63) & ~63u;
     __builtin_prefetch((const void *)(uintptr_t)(t + 32));
     GP_W(t) = 0x30000000u | n; GP_W(t + 4) = v; GP_W(t + 8) = GP_W(c + 0x48);
-    if (nk >> 20 & 1) GP_W(t + 0xC) = 0;
+    if (kind & 1) GP_W(t + 0xC) = code;
     else { GP_W(t + 0xC) = n | 0x51000000u; GP_W(c + 0x48) = 0; }
     GP_W(c + 0x24) = t + 16;
     gp_seen(t, 16);
     GP_W(c + 0x2C) = v + sz; GP_W(c + 0x30) = v;
     GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1;
     const uint32_t tot = GP_W(c + 0x40) + sz;
-    GP_W(c + 0x40) = tot; GP_W(c + 0x44) = 1; GP_W(g + 0x10) = nk >> 20;
+    GP_W(c + 0x40) = tot; GP_W(c + 0x44) = 1; GP_W(g + 0x10) = kind;
     if (__builtin_expect(GP_W(g) & 0x80, 0)) return func_00537AE0(g, tot, sz);
     return 0;
 }
+static __attribute__((noinline)) uint32_t gp_shut(uint32_t g, uint32_t c, uint32_t v, uint32_t nk) {   /* nk = n | kind << 20 */
+    return gp_close(g, c, v, nk & 0xFFFFF, nk >> 20, 0);
+}
+#ifndef GP_NO_REC
+/* n qwords for VU address adr, already at v: GP_CONST_CODE */
+static __attribute__((noinline)) uint32_t gp_const(uint32_t g, uint32_t c, uint32_t v, uint32_t code) {
+    return gp_close(g, c, v, code >> 16 & 0xFF, 1, code);
+}
+#endif
 /* ---- GS registers: only what changes goes into the chain, and that in a tag ----
  * A material sends 6-8 registers in a GIF packet and mostly changes one, TEX0; fog, TEST, PRMODECONT mostly none. gp_gs keeps the value each register was
  * sent last in this chain. A packet of registers (0x538210 and the one-register functions) is taken apart: a value sent already is left out, a new one goes
@@ -158,7 +167,8 @@ static __attribute__((noinline)) uint32_t gp_shut(uint32_t g, uint32_t c, uint32
  * The data pointer stays, the tag count goes on. Every chain of these builders goes to VIF1 with TTE (0x5376A0). ---- */
 #ifndef GP_NO_REC   /* (host tests: the packets in full) */
 #define GP_RECS 4
-static struct { uint32_t ok; uint8_t at[0x50]; uint32_t v[GP_REGS][2]; } gp_gs __attribute__((aligned(32))) = { 0, GP_REG_AT, { { 0 } } };   /* at: 1 + place of a register that is kept */
+dc_gp_gs_t dc_gp_gs __attribute__((aligned(32))) = { 0, { { 0 } }, GP_REG_AT };
+#define gp_gs dc_gp_gs
 GP_INLINE void gp_gs_off(void) { gp_gs.ok = 0; }
 /* the n registers at p {value, register, -}: 1: done, nothing is left to send; 0: the caller sends them all */
 static __attribute__((noinline)) uint32_t gp_regs(uint32_t g, uint32_t p, uint32_t n) {
@@ -210,6 +220,38 @@ static __attribute__((noinline)) uint32_t gp_regs(uint32_t g, uint32_t p, uint32
     __builtin_prefetch((const void *)(uintptr_t)(t + 32));
     return 1;
 }
+/* one new value: its record, as gp_regs writes it */
+__attribute__((noinline)) void dc_gp_new(uint32_t what, uint32_t lo, uint32_t hi) {
+    const uint32_t c = gp_chan(GP_CTX), t = GP_W(c + 0x24), k = what >> 8, r = what & 0xFF;
+    __builtin_prefetch((const void *)(uintptr_t)(t + 32));
+    gp_gs.ok |= 1u << k; gp_gs.v[k][0] = lo; gp_gs.v[k][1] = hi;
+    GP_W(t + 4) = lo; GP_W(t + 8) = GP_W(c + 0x48);
+    if (hi <= 0xFF) { GP_W(t) = 0x30000000u; GP_W(t + 0xC) = 0x08000000u | hi << 16 | r; }
+    else { GP_W(t) = 0x30000000u | r << 8 | hi >> 24; GP_W(t + 0xC) = 0x09000000u | (hi & 0xFFFFFFu); }
+    gp_seen(t, 16);
+    GP_W(c + 0x24) = t + 16; GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1; GP_W(c + 0x48) = 0;
+}
+__attribute__((noinline)) void dc_gp_begin(void) {
+    const uint32_t g = GP_CTX, c = gp_chan(g), t = GP_W(c + 0x24), v = GP_W(c + 0x48);
+    gp_known(t);
+    if (__builtin_expect(GP_W(0x0089EE10u) | GP_W(0x0089EF08u), 0)) gp_gs_off();            /* as in gp_regs */
+    GP_W(c + 0x30) = GP_W(c + 0x2C); GP_W(c + 0x44) = 1; GP_W(g + 0x10) = 0;
+    if (__builtin_expect(v != 0 && v != 0x11000000u, 0)) {                                  /* a waiting code that does something: now, once */
+        GP_W(t) = 0x30000000u; GP_W(t + 4) = 0; GP_W(t + 8) = v; GP_W(t + 0xC) = 0;
+        gp_seen(t, 16);
+        GP_W(c + 0x24) = t + 16; GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1; GP_W(c + 0x48) = 0;
+    }
+}
+#ifndef DC_NOSTATS
+void dc_gp_end(void) {
+    const uint32_t c = gp_chan(GP_CTX), t = GP_W(c + 0x24);
+    uint32_t x = 0;
+    for (uint32_t i = 0; i < GP_REGS; i++) if (gp_gs.ok >> i & 1) x = GP_SUM(x, gp_gs.v[i][0], gp_gs.v[i][1]);
+    GP_W(t) = 0x30000000u; GP_W(t + 4) = x; GP_W(t + 8) = GP_W(c + 0x48); GP_W(t + 0xC) = 0x0A000000u | gp_gs.ok;
+    gp_seen(t, 16);
+    GP_W(c + 0x24) = t + 16; GP_W(c + 0x3C) = GP_W(c + 0x3C) + 1; GP_W(c + 0x48) = 0;
+}
+#endif
 #else
 GP_INLINE void gp_gs_off(void) { }
 #endif
@@ -260,6 +302,16 @@ static __attribute__((noinline)) uint32_t gp_unpack(uint32_t g, uint32_t adr, ui
 #endif
             same = GP_SAME;
         }
+#ifndef GP_NO_REC
+        if (__builtin_expect((n > 255) | (adr + n > 0x400), 0)) {
+            const uint32_t t = GP_W(c + 0x24), r = gp_unpack_open(g, adr, s, n);
+            gp_seen(t, 16);
+            return r;
+        }
+        GP_W(g + 0x14) = d;
+        gp_fill(d, s, n);
+        return gp_const(g, c, v, GP_CONST_CODE << 24 | n << 16 | adr | (same ? GP_CONST_SAME : 0));
+#else
         const uint32_t x = GP_W(s), y = GP_W(s + 4), z = GP_W(s + 8), w = GP_W(s + 12);
         gp_line((volatile uint32_t *)(uintptr_t)d);
         GP_W(d) = 0x01000404u; GP_W(d + 4) = same; GP_W(d + 8) = 0; GP_W(d + 0xC) = adr | (n << 16) | 0x6C000000u;
@@ -267,6 +319,7 @@ static __attribute__((noinline)) uint32_t gp_unpack(uint32_t g, uint32_t adr, ui
         GP_W(g + 0x14) = d + 16;
         gp_fill(d + 32, s + 16, n - 1);
         return gp_shut(g, c, v, (n + 1) | 1 << 20);
+#endif
     }
     return gp_unpack_open(g, adr, s, n);
 }
@@ -316,6 +369,16 @@ uint32_t __wrap_func_00536960(uint32_t adr, uint32_t s, uint32_t n) { return gp_
 uint32_t __wrap_func_00536B00(uint32_t m) { return gp_unpack(GP_CTX, 0x1FC, m, 4); }
 uint32_t __wrap_func_00536390(uint32_t s) { return gp_unpack(GP_CTX, 0x1F0, s, 4); }
 uint32_t __wrap_func_005363A0(uint32_t s) { return gp_unpack(GP_CTX, 0x1F4, s, 4); }
+/* func_00536390 / 0x5363A0 and what 0x52AF30 then does to the packet at func_005363B0: sent as it is meant.  (With a constant that is left out there is no packet: that
+ * pointer is an older one's, and what VU1 has is not what the game sent.) */
+void dc_gp_lit(uint32_t layer, uint32_t m) {
+    static uint32_t q[16] __attribute__((aligned(32)));
+    m &= ~15u;
+    q[0] = q[1] = q[2] = 0; q[3] = GP_W(m + 12);
+    for (uint32_t i = 0; i < 3; i++) q[4 + i] = GP_W(m + 4 * i);
+    for (uint32_t i = 7; i < 16; i++) q[i] = GP_W(m + 4 * i);
+    gp_unpack(GP_CTX, 0x1F0 + 4 * layer, (uint32_t)(uintptr_t)q, 4);
+}
 uint32_t __wrap_func_00536410(uint32_t s) { return gp_unpack(GP_CTX, 0x1F8, s, 2); }
 uint32_t __wrap_func_00536420(uint32_t i) {   /* the Z write state's constant into the row at 0x76BA10 */
     GP_W(0x0076BA18u) = GP_W(0x0076BA30u + 4 * (i & 0xFF));
@@ -367,6 +430,11 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
         same = GP_SAME;
     }
     gp_line((volatile uint32_t *)(uintptr_t)d); gp_line((volatile uint32_t *)(uintptr_t)(d + 32));
+#ifndef GP_NO_REC
+    GP_W(g + 0x14) = d;
+    dc_mat4_x(d, a, b);
+    return gp_const(g, c, v, GP_CONST_CODE << 24 | 4 << 16 | 0x1FC | (same ? GP_CONST_SAME : 0));
+#else
 #ifdef __sh__   /* its second half is padding */
     gp_line((volatile uint32_t *)(uintptr_t)(d + 64));
 #endif
@@ -374,6 +442,7 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
     GP_W(g + 0x14) = d + 16;
     dc_mat4_x(d + 16, a, b);
     return gp_shut(g, c, v, 5 | 1 << 20);
+#endif
 }
 GP_INLINE uint32_t gp_reg(uint32_t v, uint32_t reg) {   /* a register gp_gs keeps */
 #ifndef GP_NO_REC

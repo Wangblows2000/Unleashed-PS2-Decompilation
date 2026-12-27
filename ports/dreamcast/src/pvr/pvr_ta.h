@@ -76,7 +76,7 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 /* Passes a scene of the game may have. 1: none is continued, a scene that needs more is cut (gs_pvr.c strm_flush). A console stopped in the only
  * picture of 415 s that had a second pass (disc 1fd5a3342: "L1/0", render never over), and none has confirmed yet that it draws such scenes.
  * 27 Dec 2026: the bench disc a99b0f7dd hung in the test as well (20 render timeouts, 2 passes); hw-ollimit is the likely cure, not proven.
- * TA_PASS_MAX again once the last row of a bench disc, which always tries 1 to 4 passes (ta_passtest.h), says "PASS2 ok" on a console AND the bins
+ * TA_PASS_MAX again once ta_passtest.h (tests/pvr/pvrtest_pass.c; on no disc any more) says "PASS2 ok" on a console AND the bins
  * of the passes have a hard guard: now only opb_ok's estimate keeps a pass's overflow blocks off bins written before (pvr_ta.c ta_pass_begin). */
 #ifndef TA_GAME_PASSES   /* (tests/pvr try both) */
 #define TA_GAME_PASSES 1u

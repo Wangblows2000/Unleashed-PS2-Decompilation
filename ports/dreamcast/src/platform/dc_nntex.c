@@ -13,6 +13,7 @@
  * 0x52AAC0 alone: 0x89C918 set = the fixed texture registers 0x89C0E0 / 0x89C110, no upload; and its TEX words come
  * from the texture the callback was given, not from the one it may have put in its place. */
 #include <stdint.h>
+#include "dc_gspacket.h"
 
 #define NX_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define NX_H(a) (*(volatile uint16_t *)(uintptr_t)(a))
@@ -27,13 +28,22 @@ uint32_t func_00537D40(uint32_t g, uint32_t vu, uint32_t s, uint32_t n);
 typedef uint32_t (*nx_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                           float, float, float, float, float, float, float, float);
 
+/* The original's packet entries, or (GP_NO_REC not set: the game) the registers as records at once, no packet: dc_gspacket.h dc_gp_put */
+#ifdef GP_NO_REC
+#define NX_PUT(k, reg, lo, hi) (o = nx_put(o, reg, lo, hi))
 static inline uint32_t nx_put(uint32_t e, uint32_t reg, uint32_t lo, uint32_t hi) {
     NX_W(e + 0x10) = lo; NX_W(e + 0x14) = hi;
     NX_W(e + 0x18) = reg; NX_W(e + 0x1C) = 0;
     return e + 16;
 }
+#else
+#define NX_PUT(k, reg, lo, hi) dc_gp_put(k, reg, lo, hi)
+#endif
 
-static __attribute__((noinline)) uint32_t nx_tex(uint32_t p, uint32_t b) {   /* b: 0x52AAC0 */
+__attribute__((noinline)) uint32_t nx_tex(uint32_t p, uint32_t b) {   /* b: 0x52AAC0 */
+#ifdef GP_NO_REC
+    uint32_t flush = 0;
+#endif
 #ifndef __sh__
     static   /* host test: an address below 4 GB */
 #endif
@@ -42,7 +52,7 @@ static __attribute__((noinline)) uint32_t nx_tex(uint32_t p, uint32_t b) {   /* 
     if (!tab) return (uint32_t)-1;
     const uint32_t t = NX_W(tab + 4);
     if (!t) return (uint32_t)-1;
-    uint32_t e = t + id * 80u, r = e, flush = 0;   /* e: the slot word; r: where the registers come from */
+    uint32_t e = t + id * 80u, r = e;   /* e: the slot word; r: where the registers come from */
     if (b && NX_W(0x0089C918u)) r = *(volatile uint8_t *)(uintptr_t)(e + 8) == 9 ? 0x0089C110u : 0x0089C0E0u;
     else {
         const uint32_t cb = NX_W(0x00873D48u);
@@ -56,23 +66,29 @@ static __attribute__((noinline)) uint32_t nx_tex(uint32_t p, uint32_t b) {   /* 
             if ((int32_t)v < 0) return v;
             e = *(volatile uint32_t *)slot;
             if (!b) r = e;
+#ifdef GP_NO_REC
             flush = v == 2;
+#else
+            dc_gp_begin();                                        /* (the callback has sent the picture; TEXFLUSH: nothing here waits for it) */
+#endif
         }
         NX_W(0x0089C964u) = id;
         NX_W(0x0089C968u) = 0xFFFFFFFFu;
     }
+#ifdef GP_NO_REC
     const uint32_t i0 = NX_W(NX_I), p0 = NX_W(NX_P) + (i0 << 4);
     uint32_t o = p0;
     if (flush) o = nx_put(o, 0x3F, 0, 0);
+#endif
     uint32_t x0l = NX_W(r + 0x10), x0h = NX_W(r + 0x14), x1h = NX_W(r + 0x1C);
     const uint32_t x1l = NX_W(r + 0x18), w = NX_W(p + 0x10), f = NX_W(p), c = NX_H(p + 4);
-    o = nx_put(o, 0x3B, w & 0xFFFF, (w >> 16) & 0xFF);
+    NX_PUT(GP_K_TEXA, 0x3B, w & 0xFFFF, (w >> 16) & 0xFF);
     if ((c & 0xA) || c != NX_W(0x0089C96Cu)) {
         uint32_t lo = c, hi = 0;
         NX_W(0x0089C96Cu) = c;
         if (c & 2) lo |= (uint32_t)NX_H(p + 0x18) << 4 | (uint32_t)NX_H(p + 0x1A) << 14;
         if (c & 8) { const uint32_t u = NX_H(p + 0x1C); lo |= u << 24; hi = u >> 8 | (uint32_t)NX_H(p + 0x1E) << 2; }
-        o = nx_put(o, 8, lo, hi);
+        NX_PUT(GP_K_CLAMP, 8, lo, hi);
     }
     if (f & 0x10) x1h &= ~4u;
     if (!(f & 1)) {
@@ -83,9 +99,11 @@ static __attribute__((noinline)) uint32_t nx_tex(uint32_t p, uint32_t b) {   /* 
         x0l = (x0l & ~0x00180001u) | (uint32_t)(NX_H(p + 0x14) & 3) << 19 | (f >> 6 & 1);
         x0h = (x0h & ~0xFFFu) | (NX_H(p + 0x16) & 0xFFFu);
     }
-    o = nx_put(o, 0x14, x0l, x0h);
-    o = nx_put(o, 6, x1l, x1h);
+    NX_PUT(GP_K_TEX1, 0x14, x0l, x0h);
+    NX_PUT(GP_K_TEX0, 6, x1l, x1h);
+#ifdef GP_NO_REC
     NX_W(NX_I) = i0 + ((o - p0) >> 4);
+#endif
     const int zero = (f & 0x20000000u) != 0;
     const float u = zero ? 0.0f : NX_F(p + 8), v = zero ? 0.0f : NX_F(p + 0xC);
     NX_W(NX_D24) = 0;
@@ -102,5 +120,7 @@ static __attribute__((noinline)) uint32_t nx_tex(uint32_t p, uint32_t b) {   /* 
     if (!zero) NX_W(NX_D24) = 1;
     return 1;
 }
+#ifdef GP_NO_REC   /* the packet form (test_nnmat, test_nntex); the game's only callers were the two set-ups in dc_nnmat.c, which take nx_tex */
 uint32_t __wrap_func_005242A0(uint32_t a0) { return nx_tex(a0, 0); }
 uint32_t __wrap_func_0052AAC0(uint32_t a0) { return nx_tex(a0, 1); }
+#endif

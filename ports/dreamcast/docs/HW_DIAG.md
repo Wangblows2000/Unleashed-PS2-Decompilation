@@ -18,7 +18,7 @@ Values cover the last second (longer, up to 5 s, if no game update landed in it)
 | A | ms per second on AICA / G2 (sound RAM copies and DMA waits) |
 | C | ms per second in code page-ins (includes their disc reads, also counted in D) |
 | T | PVR render timeouts since boot; only shown once there was one |
-| K | n/m: n scenes not rendered because the TA ran out of room; the last picture stayed. m, a sum over all of them: 8 object pointers past their limit (SB_ISTERR bit 3), 4 vertices (bit 2), 1 / 2 the TA's position of the pointers / vertices behind the limit, 16: 32 scenes had a bit although the positions said there was room, the bits are not heeded any more. Only shown once there was one |
+| K | n/m: n scenes not rendered because the TA ran out of room; the last picture stayed. m, a sum over all of them: 8 object pointers past their limit (SB_ISTERR bit 3), 4 vertices (bit 2), 1 / 2 the TA's position of the pointers / vertices behind the limit, 16: 32 scenes had a bit although the positions said there was room, the bits are not heeded any more, 32: large objects were left out of later scenes so that they fit. Only shown once there was one |
 | R | revision of the console's system bus chip (Holly), always the same on one console: 8 = 2.2, 9 = 2.3, 10 = 2.4 / 2.41, 11 = 2.42. **8 or 9 (10 in part): the chip itself can show and even store wrong texture data** (its maker's bug list, no. 28; VQ textures most), no program can prevent it. 11: ruled out |
 | X | faults in video memory (VRAM) since boot, see below |
 | Q | store-queue bursts to the graphics chip that found its FIFO not empty and waited, since boot; only shown once there was one. Not a fault |
@@ -110,12 +110,10 @@ First line under the header, `fpu/10 mul6 A div B +mul6 C sqrt D +mul6 E`: CPU c
 FSQRT, both. C about B and E about D: other FPU instructions run beside FDIV / FSQRT, as the manual says (they hold stage F3 only). C about
 B + 60: they wait for it. Emulators count neither; only a console's line means anything.
 
-Last row, `PASS2 ok` or `PASS2 2:AC .. BAD` (src/pvr/ta_passtest.h, drawn once after the last stage, 100 small scenes read back by the CPU): does this
-console draw a scene of 1, 2, 3, 4 passes as one? Number of passes : wrong tiles. A depth is not kept from pass to pass (region array bit 30), B opaque of the last
-pass over the first, C translucent of the last pass over the first (bit 28), D first pass lost (TA_LIST_CONT), E last pass not drawn, F / G punch-through before /
-behind the first pass's layer, H overflow pointer blocks, ? scene refused, ! pass refused. Only `1:` wrong: the test itself. No row and a HANG report under
-`PASS2 running`: the chip hung in it. `PASS2 no answer: no picture written to VRAM`: not even one pass was; says nothing about passes (Flycast without
-`reicast_enable_rttb`; bench_wait.pad switches it on. `2:0`: only the scenes of two passes wrote nothing. Flycast ignores bits 28 and 30, so A, C, F, G are proven on a console only.
+Row under the table, `holly errors: 8 CHNd EGBd c SEAn` or `holly errors: none`: Holly's error interrupts (SB_ISTERR, hex) of each stage with its load, a
+value stands for all names up to the next value. 4 vertices past TA_ISP_LIMIT, 8 object pointers past TA_OL_LIMIT; `boot` before the first stage; ` +` more
+stages than fit in two rows (serial has them all, `BENCH: holly <stage> <bits>`). In a bench disc the `S` of a HANG report is that of the stage it hung in. The
+test of scenes with several passes (src/pvr/ta_passtest.h) is no longer on the disc, only in tests/pvr: a console hung in it.
 
 Very last line, `DONE 1400s c cap ! left ? lost gd 1234, 812/75s`: the sweep's length, the marks in short, and the GD drive since boot: its longest read
 that was good at the first try (ms), then the first good read after its longest pause (ms / seconds of the pause; a drive that had stopped spinning

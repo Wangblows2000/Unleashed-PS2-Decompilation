@@ -1835,11 +1835,10 @@ static __attribute__((noinline)) uint32_t quads_packet(const uint32_t *w, uint32
 #ifndef DC_NOSTATS
 static uint32_t same_n, same_bad, ref_n, ref_same, ref_bad, ref_new;
 /* a packet dc_gspacket.c leaves out in the builds without statistics: VU1 must have its words already, and STCYCL be 4/4 */
-static __attribute__((noinline)) void same_check(const uint32_t *w, const uint32_t n) {
-    const uint32_t ad = w[3] & 0x3FF;
+static __attribute__((noinline)) void same_check(const uint32_t ad, const uint32_t *w, const uint32_t n) {
     uint32_t bad = 0;
     same_n++;
-    for (uint32_t i = 0; i < 4 * n; i++) bad |= (dc_vu1.mem[ad].u[i] ^ w[4 + i]) & -(uint32_t)(ad + i / 4 != 220 || i % 4 != 2);   /* 220.z: the clip library's own word */
+    for (uint32_t i = 0; i < 4 * n; i++) bad |= (dc_vu1.mem[ad].u[i] ^ w[i]) & -(uint32_t)(ad + i / 4 != 220 || i % 4 != 2);   /* 220.z: the clip library's own word */
     if ((bad | (vif.cl ^ 4) | (vif.wl ^ 4) | vif.mode) && ++same_bad <= 16)
         printf("VU1-GUARD constant left out: %#lx, %lu qwords, %s, STCYCL %lu/%lu, prog %u\n", (unsigned long)ad, (unsigned long)n, bad ? "other words" : "same words",
                (unsigned long)vif.cl, (unsigned long)vif.wl, dc_vu1_cur_prog);
@@ -1858,12 +1857,13 @@ void dc_vu1_ref_check(const uint32_t flush, const uint32_t code, const uint32_t 
 #endif
 uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
 #ifdef DC_NOSTATS
-    const uint32_t b = w[1];
+    const uint32_t b = w[1], d = w[3];
 #else
+    const uint32_t d = w[3];
     uint32_t b = w[1];
-    if (b == GP_SAME && w[0] == 0x01000404u && qwc - 2 < 254) { same_check(w, qwc - 1); b = 0; }
+    if (b == GP_SAME && w[0] == 0x01000404u && qwc - 2 < 254) { same_check(d & 0x3FF, w + 4, qwc - 1); b = 0; }
 #endif
-    const uint32_t a = w[0], c = w[2], d = w[3];
+    const uint32_t a = w[0], c = w[2];
     if (a == 0x01000404u) {                           /* STCYCL 4/4, NOP, NOP, UNPACK V4-32 of the rest */
         __builtin_prefetch(w + 8);                    /* a matrix lies in three lines; the walk has asked for the first */
 #if DC_VU1_NATIVE
@@ -1896,6 +1896,17 @@ void dc_vu1_call(const uint32_t what) {
     if (what) { vif.mask = 0; return; }
     vif.base = vif.tops_cur = 0; vif.offset = 0x200; vif.dbf = 0;
     if (!note_init()) start_program(0);
+}
+uint32_t dc_vu1_const(const uint32_t code, const uint32_t *w, uint32_t *cl, uint32_t *wl) {
+    const uint32_t n = code >> 16 & 0xFF, ad = code & 0x3FF;
+    if (__builtin_expect(vif.mode != 0, 0)) return 0;
+#ifndef DC_NOSTATS
+    if (code & GP_CONST_SAME) same_check(ad, w, n);
+#endif
+    TAIL_SYNC();
+    vif.cl = vif.wl = 4; vif.fast = 1; vif.st = 1; *cl = *wl = 4;
+    put_const(ad, w, n);
+    return 1;
 }
 uint32_t dc_vu1_tag_unpack(const uint32_t code, const uint32_t *w, const uint32_t qwc) {
     const uint32_t ad = code & 0xFFFF;

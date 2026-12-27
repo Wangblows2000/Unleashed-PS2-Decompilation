@@ -85,6 +85,13 @@ int main(void) {
             }
         } else if (nb) {
             int k = rand() % nb;
+            if (rand() % 8 == 0) {              /* a block gives its end back, or refuses (0: not smaller) */
+                const uint32_t n = 32u * (rand() % (blk[k].n / 32 + 2)), c = n > 0 && n < blk[k].n;
+                CHECK(dc_pvrmem_trim((void *)(uintptr_t)blk[k].a, n) == (int)c, "step %d: trim %u to %u", step, blk[k].n, n);
+                if (c) { for (uint32_t x = blk[k].a + n; x < blk[k].a + blk[k].n; x += 32) own[(x - pm_base) / 32] = 0; blk[k].n = n; }
+                verify();
+                continue;
+            }
             pvr_mem_free((pvr_ptr_t)(uintptr_t)blk[k].a);
             for (uint32_t x = blk[k].a; x < blk[k].a + blk[k].n; x += 32) own[(x - pm_base) / 32] = 0;
             blk[k] = blk[--nb];

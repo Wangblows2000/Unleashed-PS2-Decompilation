@@ -269,12 +269,12 @@ static uint32_t rep_no;
 static const char *rep_tag = "HANG";            /* "TESTHANG": report requested by a test pad (dc_hw_report_test) */
 #ifdef DC_BENCH
 extern const char *dc_bench_row(int i);   /* BENCH=1 table (dc_bench.c) */
-extern volatile int dc_bench_final;
+extern volatile int dc_bench_final;       /* the whole table is there */
 #endif
 static int build(const char *const *pre, int npre, uint32_t beat) {
     rn = 0;
 #ifdef DC_BENCH
-    for (int i = 0; !dc_bench_final && dc_bench_row(i); i++) line("%s", dc_bench_row(i));   /* stages done stay on screen; the whole table takes turns with the report */
+    for (int i = 0; dc_bench_row(i); i++) line("%s", dc_bench_row(i));   /* stages done stay on screen */
 #endif
     for (int i = 0; i < npre; i++) line("%s", pre[i]);
     char b[96];
@@ -295,6 +295,11 @@ static int build(const char *const *pre, int npre, uint32_t beat) {
       if (&dc_cri_seen) line("%s vs%lu w%lx", d, (unsigned long)dc_cri_seen[0], (unsigned long)dc_cri_seen[1]); else line("%s", d);
       line("%s", c); if (dc_disc_diag2) { dc_disc_diag2(c, sizeof c); line("%s", c); } }
     { char p[64] = "pvr -"; if (dc_pvr_diag) dc_pvr_diag(p, sizeof p); line("%s", p); if (dc_pvr_diag2) { dc_pvr_diag2(p, sizeof p); line("%s", p); } }
+    for (uint32_t i = 0; &dc_holly_recs && i < dc_holly_recs; i++) {   /* first of each error bit */
+        const dc_holly_rec_t *const r = &dc_holly_rec[i];
+        line("E%lx st%lx.%lx n%lu/%lu s%lup%lu t%lx o%lx v%lx", (unsigned long)r->bits, (unsigned long)r->stage, (unsigned long)r->section, (unsigned long)r->scene,
+             (unsigned long)r->draws, (unsigned long)r->set, (unsigned long)r->pass, (unsigned long)r->tgt, (unsigned long)r->o, (unsigned long)r->v);
+    }
     line("perf %s", dc_hud_text && dc_hud_text()[0] ? dc_hud_text() : "-");
     /* threads: main, the EE token holder, every other thread not parked on its EE gate; gate-parked ones on one line */
     int cur = dc_ps2k_cur_thread ? dc_ps2k_cur_thread() : 0, done[MAXT] = { 0 };
@@ -322,17 +327,11 @@ static int build(const char *const *pre, int npre, uint32_t beat) {
 static uint32_t rep_sof;                       /* FB_SOF1 with the report on it */
 /* Paint (and print) the report: pre lines (e.g. pvr_ta.c's PVR HANG) first, then the snapshot. Watcher thread or the
  * thread that calls it; the snapshot is taken with IRQs masked (threads do not move while their stacks are scanned). */
-#ifdef DC_BENCH
-static volatile int bench_rep;                 /* rows of the report the pass test ended in */
-#endif
 static void ser_room(uint64_t t0) {              /* a report is not dropped for want of room: at most 1 s in all, then as it comes */
     extern int dc_dbgio_room(void) __attribute__((weak));
     while (dc_dbgio_room && dc_dbgio_room() < 256 && !irq_inside_int() && timer_ms_gettime64() - t0 < 1000) ;
 }
 static void paint(const char *const *pre, int npre, uint32_t beat) {
-#ifdef DC_BENCH
-    if (bench_rep) return;                      /* the first one stays */
-#endif
     int o = irq_disable();
     nsn = 0;
     thd_each(snap_cb, NULL);
@@ -359,9 +358,6 @@ static void paint(const char *const *pre, int npre, uint32_t beat) {
         ser_room(t0);
         dbgio_write_str(b);
     }
-#ifdef DC_BENCH
-    if (dc_bench_final) bench_rep = n;
-#endif
 }
 #ifdef DC_BENCH
 /* Black screen with these rows only (BENCH table at the end of the sweep). */
@@ -373,21 +369,6 @@ static void bench_screen(const char *const *l, int n) {
     for (int i = 0; i < n && i < ROWS; i++) fb_text(i, l[i]);
 }
 static int bench_rows(const char **l) { int n = 0; while (n < ROWS && (l[n] = dc_bench_row(n))) n++; return n; }
-void dc_bench_show(void) {                      /* game thread, before the pass test */
-    const char *l[ROWS];
-    bench_screen(l, bench_rows(l));
-}
-/* The pass test hung: report and table in turn, 15 s each. */
-static void bench_hung(void) {
-    const char *l[ROWS], *h[ROWS];
-    int n = bench_rows(l), m = bench_rep;
-    for (int i = 0; i < m; i++) h[i] = rl[i];
-    for (int k = 0;; k ^= 1) {
-        if (k) bench_screen(l, n); else bench_screen(h, m);
-        uint64_t t = timer_ms_gettime64();
-        while (timer_ms_gettime64() - t < 15000) ;
-    }
-}
 /* BENCH sweep over: this thread (above every game thread) keeps the CPU, so the table stays on screen. */
 static void bench_table(void) {
     const char *l[ROWS];
@@ -505,13 +486,7 @@ static void *watch(void *arg) {
     for (;;) {
         thd_sleep(1000);
 #ifdef DC_BENCH
-        if (dc_bench_final == 1) bench_table();
-        if (dc_bench_final) {                   /* the pass test draws no frames: 45 s at most when all is well. A hang outside a render wait, or after 20 timeouts in the stages, is reported here */
-            static int pt; if (!pt) { pt = 1; still = 0; }
-            if (!bench_rep && ++still >= 60) paint(NULL, 0, dc_hw_beat);
-            if (bench_rep) bench_hung();
-            continue;
-        }
+        if (dc_bench_final) bench_table();
 #endif
         if (dc_hw_report_test) { uint32_t k = dc_hw_report_test; dc_hw_report_test = 0; if (k == 1) report_test(); else fatal_test(k); }
         uint32_t b = dc_hw_beat;

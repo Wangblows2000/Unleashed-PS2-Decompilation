@@ -16,12 +16,13 @@ for a in 005242A0 0052AAC0 005245F0 0052AE70 00536CA0 00536CE0 00538270; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $T/m_$a.cpp
 done
-CF="-O1 -w -fno-pie -fno-strict-aliasing -ffp-contract=off"
+CF="-DGP_NO_REC -Isrc/platform -O1 -w -fno-pie -fno-strict-aliasing -ffp-contract=off"
 H=""
 for f in tests/asm_c/test_nntex.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; g++ $CF -c -o $o $f; H="$H $o"; done
 CXX="g++ $CF -no-pie -Wl,-Ttext-segment=0x58000000"
 $CXX -o $T/t $H -x c src/platform/dc_nntex.c
 $T/t
+[ "$NEG" = 0 ] && exit 0
 neg() {   # neg NAME SED-EXPR: the mutant must fail
   sed "$2" src/platform/dc_nntex.c > $T/mut.c
   if cmp -s src/platform/dc_nntex.c $T/mut.c; then echo "test_nntex: negative control ($1) did not apply"; exit 1; fi

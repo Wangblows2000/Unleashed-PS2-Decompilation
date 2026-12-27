@@ -70,7 +70,7 @@ build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platfor
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
 # native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
 build/obj/platform/dc_drawsub.o build/obj/platform/dc_matobj.o build/obj/platform/dc_gspacket.o build/obj/platform/dc_motion.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
-build/obj/platform/dc_particle.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_particle.o build/obj/platform/dc_orb.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee   # flags of the translated units
@@ -108,12 +108,15 @@ build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4
 # docs/BUILD_PERF.md "Rare blocks"). Not in KOS_CFLAGS: that is exported to gamelink, which decides per game unit.
 # build/blkpack.so is empty where the plugin does not compile: the build goes on in GCC's own order.
 BLKPACK = $(if $(shell test -s build/blkpack.so && echo 1),-fplugin=$(CURDIR)/build/blkpack.so -fplugin-arg-blkpack-list=$(CURDIR)/src/mem/blocks.txt)
+# The last scheduling pass finds more pairs for the two pipes when neighbours do not reuse one register: -4 % of the native drawing code's cycles, flow graphs
+# unchanged (docs/BUILD_PERF.md "Register names"). Not in KOS_CFLAGS either: gamelink has it in its own flags.
+RENREG = -frename-registers
 build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -Isrc/platform -MMD -c $< -o $@
 build/obj/%.o: src/%.c build/config.stamp build/blkpack.so src/mem/blocks.txt
 	@mkdir -p $(dir $@)
-	kos-cc $(KOS_CFLAGS) $(BLKPACK) -MMD -c $< -o $@
+	kos-cc $(KOS_CFLAGS) $(RENREG) $(BLKPACK) -MMD -c $< -o $@
 build/obj/platform/dc_bench.o: KOS_CFLAGS += -Ibuild/bench
 build/obj/platform/dc_bench.o: build/bench/bench_tab.h
 build/bench/bench_tab.h: tools/bench/gen_bench.py tools/input/run_script.py tests/stage/stage_pad.py tests/input/game/common/boot_to_title.pad tests/input/bench/play.pad tests/input/bench/route06.pad build/config.stamp
@@ -231,6 +234,8 @@ GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA
 GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0 func_000F60E0
 # effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, quads in space 0x101AB0, model draw 0x101120, particle update 0x1054A0
 GAME_WRAPS += func_00101890 func_00101AB0 func_00101120 func_001054A0 func_00101E20
+# the experience orbs: draw 0x3D32F0 (the quads of all orbs in one tag), update 0x3D2BD0 (src/platform/dc_orb.c, host test th-orb)
+GAME_WRAPS += func_003D32F0 func_003D2BD0
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
@@ -252,8 +257,7 @@ GAME_WRAPS += func_000FAF80 func_0010C1A0 func_001BC3A0 func_00178AA0 func_00169
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30 func_005246B0
-# 0x5242A0 / 0x52AAC0 the texture part of a material's packet, one native body (src/platform/dc_nntex.c, host test th-nntex)
-GAME_WRAPS += func_005242A0 func_0052AAC0
+# (0x5242A0 / 0x52AAC0, the texture part of a material: src/platform/dc_nntex.c nx_tex, called by those two only; host test th-nntex)
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
 # 0x543FF0 (stack-allocator blocks, pose / weight clears, reference-pose fill inline)
 GAME_WRAPS += func_00543FF0
@@ -660,6 +664,9 @@ test-host: th-motion
 # particle draw preparation and update (src/platform/dc_particle.c) == the translated originals
 th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh && sh tests/asm_c/test_fxlate.sh
 test-host: th-particle
+# the experience orbs (src/platform/dc_orb.c) == the translated originals
+th-orb: ; sh tests/asm_c/test_orb.sh
+test-host: th-orb
 # its quad packet drawn without the VU1 kernels (src/platform/dc_quad.c) == the kernels' TA entries; needs the host objects of tests/vu1/Makefile
 th-quad: ; if ls build-vu1/obj/vu1_gen_*.o >/dev/null 2>&1; then sh tests/vu1/quad_eq.sh; else echo "quad_eq: SKIP (no build-vu1/obj)"; fi
 test-host: th-quad

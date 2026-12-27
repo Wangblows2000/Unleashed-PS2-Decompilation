@@ -15,6 +15,7 @@
  *   K  n/m: scenes not rendered because the TA ran out of room / why, all of them (src/pvr/pvr_ta.c scene_over: 8 pointers, 4 vertices, 1 2 by the registers)
  *   L  TA list continuations since boot / longest wait for the TA before one in us (pvr_ta.c ta_pass_begin), once there was one
  *   H  us this line itself costs per drawn frame (text rebuild + framebuffer writes, last window; 330 = 1% of 33 ms)
+ *   E  bits of SB_ISTERR that came for the first time / stage . section, all hexadecimal: the last such interrupt since boot (dc_hwwatch.h dc_holly_rec)
  *   X  VRAM faults since boot. No X = none, and the boot self-test proved that the read-back sees a damaged line; X? = it did
  *      not run, X! = it failed (a missing count proves nothing then). Else a letter and a count per kind, in place of A and H:
  *      a textures wrong right after upload, b textures changed later, c L2 pages (code, overlay, file) damaged in VRAM, d L2
@@ -46,7 +47,7 @@ extern uint16_t dc_hw_gly[95][16];
 #define X0   32                                 /* top left on screen (inside a TV's safe area) */
 #define Y0   24
 
-static char txt[128];                            /* NCH columns drawn */
+static char txt[160];                            /* NCH columns drawn */
 static uint32_t bm[BH][BWW], bw;                /* 1-bit rows, MSB = left; bw = width px (even) */
 /* What draw() writes: only the pixel pairs of the glyphs and their 1-row drop shadow (~half of the box, so ~half the
  * VRAM writes of a filled box), sorted by row and then by colour, so that the loop has nothing to look up: ent = byte offset of the pair at
@@ -74,6 +75,12 @@ static char *put_u(char *p, uint32_t v) {
     while (n) *p++ = t[--n];
     return p;
 }
+static char *put_x(char *p, uint32_t v) {
+    int s = 28;
+    while (s && !(v >> s)) s -= 4;
+    for (; s >= 0; s -= 4) *p++ = "0123456789ABCDEF"[v >> s & 15];
+    return p;
+}
 static char *put_d1(char *p, uint32_t v10) { p = put_u(p, v10 / 10); *p++ = '.'; return put_u(p, v10 % 10); }   /* x.y */
 
 static void build(uint32_t now) {
@@ -98,6 +105,10 @@ static void build(uint32_t now) {
     if (cms) { *p++ = ' '; *p++ = 'C'; p = put_u(p, cms); }
     if (dc_perf_rtmo) { *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo); }
     if (dc_perf_held) { *p++ = ' '; *p++ = 'K'; p = put_u(p, dc_perf_held); *p++ = '/'; p = put_u(p, dc_perf_held_why); }
+    if (&dc_holly_recs && dc_holly_recs) {      /* the last new error: bits, stage and section, hexadecimal */
+        const dc_holly_rec_t *const r = &dc_holly_rec[dc_holly_recs - 1];
+        *p++ = ' '; *p++ = 'E'; p = put_x(p, r->bits); *p++ = '/'; p = put_x(p, r->stage); *p++ = '.'; p = put_x(p, r->section);
+    }
     if (dc_perf_passes) { *p++ = ' '; *p++ = 'L'; p = put_u(p, dc_perf_passes); *p++ = '/'; p = put_u(p, dc_perf_pass_us); }
     const uint32_t rev = *(volatile uint32_t *)0xA05F689Cu & 15;       /* system bus revision: 8 to 10 have the texture bug, 11 not */
     if (rev != 11) { *p++ = ' '; *p++ = 'R'; p = put_u(p, rev); }

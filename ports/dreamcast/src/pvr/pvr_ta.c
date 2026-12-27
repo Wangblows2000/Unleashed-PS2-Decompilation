@@ -74,7 +74,7 @@ static void ta_sets(void) {
  * back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. */
 static uint32_t fbw_kos, fbw_now;
 extern uint32_t ta_strm_vram;
-static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
+static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est, scn; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
 /* Registers that must not be written while the PVR draws (Sega, "Notes concerning Drawing System Registers": FPU_CULL_VAL, FOG_COL_VERT, PALETTE_RAM
  * and more; TEXT_CONTROL is not among them). What it does then is not said. They are written here: before a render starts, none running. Fog: the
@@ -132,13 +132,25 @@ void ta_pal(uint32_t unit, const uint32_t *e) {
 #define HOLLY_ERR (*(volatile uint32_t *)0xA05F6908u)
 extern uint32_t dc_holly_err __attribute__((weak)), dc_ta_err __attribute__((weak)), dc_holly_own __attribute__((weak));   /* src/platform/dc_kosfast.c */
 extern void (*dc_holly_end)(void) __attribute__((weak));
-uint32_t ta_tight;                          /* gs_pvr.c opb_fits: eighths of the pointer room taken off: 2 more for each scene held, 1 less after TIGHT_N good ones */
+uint32_t ta_tight;                          /* gs_pvr.c opb_fits: eighths of the pointer room taken off: 2 more for each scene held, 1 less after TIGHT_N good ones. Not 0: scenes go in pieces (send_tight) */
 #define TIGHT_MAX 5u
 #define TIGHT_N 256u
 #define ODD_MAX 32u                         /* so many scenes with a bit although both positions say that there was plenty of room: then the positions alone count, or no picture would ever come */
 static uint32_t tight_n, odd;
 static struct { uint32_t n, why, tgt, o, v; } held;          /* the last one: words behind the start of the overflow area, bytes of vertices */
 static int opb_sh = -1;                     /* PVR_TA_OPB_POS << opb_sh = bytes; -1: not usable (opb_unit) */
+extern uint32_t dc_game_stage(void) __attribute__((weak)), dc_game_section(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
+static struct { uint32_t n, stage, section, tgt; } scn_ta;   /* the scene in the TA (ta_open): its number; an interrupt cannot ask the game */
+dc_holly_rec_t dc_holly_rec[DC_HOLLY_RECS];                  /* dc_hwwatch.h */
+volatile uint32_t dc_holly_recs;
+void dc_holly_new(uint32_t bits) {          /* interrupts off */
+    if (dc_holly_recs >= DC_HOLLY_RECS) return;
+    dc_holly_rec_t *const r = &dc_holly_rec[dc_holly_recs];
+    const uint32_t v0 = PVR_GET(PVR_TA_VERTBUF_START);
+    *r = (dc_holly_rec_t){ .bits = bits, .stage = scn_ta.stage, .section = scn_ta.section, .scene = scn_ta.n, .set = v0 >= 0x400000u, .pass = ta_pass, .tgt = scn_ta.tgt,
+        .o = opb_sh < 0 ? ~0u : ((PVR_GET(PVR_TA_OPB_POS) << opb_sh) - PVR_GET(PVR_TA_OPB_INIT)) >> 2, .v = PVR_GET(PVR_TA_VERTBUF_POS) - v0, .draws = pvr_state.render_busy ? rnd.scn : 0 };
+    dc_holly_recs++;
+}
 static uint32_t scene_over(uint32_t err) {
     const uint32_t v = PVR_GET(PVR_TA_VERTBUF_POS), pos = opb_sh < 0 ? 0 : PVR_GET(PVR_TA_OPB_POS) << opb_sh, lim = PVR_GET(ta_pass ? PVR_TA_OPB_START : PVR_TA_OPB_END);   /* (a further pass's bins lie at the end of the area) */
     const uint32_t vlim = PVR_GET(PVR_TA_VERTBUF_END), room = opb_sh >= 0 && pos + 4096u < lim && v + 4096u < vlim;
@@ -157,13 +169,13 @@ void __wrap_pvr_begin_queued_render(void) {
     render_regs();
     if (&dc_holly_own && dc_holly_own) {
         const uint32_t e = HOLLY_ERR & TA_ERR, a = dc_ta_err | e;
-        if (e) { HOLLY_ERR = e; dc_holly_err |= e; }
+        if (e) { HOLLY_ERR = e; if (e & ~dc_holly_err) dc_holly_new(e & ~dc_holly_err); dc_holly_err |= e; }
         dc_ta_err = 0;                      /* (the TA gets the next scene after this) */
         if (__builtin_expect(scene_over(a) != 0, 0)) { ta_strm_vram = 0; pvr_state.curr_to_texture = 1; dc_holly_end = held_end; return; }
     }
     const uint32_t w = pvr_state.curr_to_texture ? fbw_kos & ~8u : fbw_kos;
     if (w != fbw_now) { PVR_SET(PVR_FB_CFG_2, w); fbw_now = w; }
-    rnd.n++; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
+    rnd.n++; rnd.scn = scn_ta.n; rnd.pass = ta_pass; rnd.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0; rnd.est = ta_strm_vram; ta_strm_vram = 0;
     { const uint32_t v0 = PVR_GET(PVR_TA_VERTBUF_START); rnd.v = PVR_GET(PVR_TA_VERTBUF_POS) - v0; rnd.vm = PVR_GET(PVR_TA_VERTBUF_END) - v0; }
     rnd.o = PVR_GET(PVR_TA_OPB_POS); rnd.o0 = PVR_GET(PVR_TA_OPB_START); rnd.o1 = PVR_GET(PVR_TA_OPB_END);
     __real_pvr_begin_queued_render();
@@ -368,11 +380,12 @@ uint32_t ta_opb_sent(void) {
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
  * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
  * is not applied (too high there).
- * Large objects lie together (a wall close by, the ground under the camera, an effect's layers), and one of them can stand for a hundred others. So a chunk is read
- * whole where its run has one of OPB_BIG tiles or more, and where the near-plane path has written to it (ta_whole, dc_strip.c near_batch). */
+ * One large object can stand for a hundred others, and a wall close by comes from the near-plane path: the chunks this has written to are read whole (ta_whole,
+ * dc_strip.c near_batch). (Not those where the run shows a large object: they would no longer stand for the ones where it has just missed them, and the sum was
+ * half of the truth in ta_pack_host.c's dense scenes.) */
 uint16_t ta_opb_tile[TA_NLISTS][TA_TILES] __attribute__((aligned(32))), ta_opb_pool[TA_NLISTS][TA_TILES] __attribute__((aligned(32)));
 uint32_t ta_opb_draw[TA_NLISTS];
-#define OPB_BIG 30u
+#define OPB_BIG 30u                         /* tiles: send_tight leaves such objects out first */
 uint8_t ta_whole[TA_NCHUNKS];
 /* The larger boxes of one ta_opb_est as differences: + k at the first tile and behind the last one, - k behind each side; summed over
  * rows and columns they are the k's of every tile (modulo 2^16, as the counts). All 0 between two calls. */
@@ -397,11 +410,9 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
         uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
         if (n > e - s) n = e - s;
         uint32_t m = n > run && !ta_whole[ta_chunk[l][s >> TA_CHUNK_SHIFT]] ? run : n;
-        uint32_t big = 0, neg = 0;                                  /* neg: the run once more, taken off again */
-    again:;
         const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
         if (m == n) q = 256, qn = 0; else if ((n ^ qn) | (m ^ qm)) { qn = n; qm = m; q = ta_udiv(256u * n + m - 1, m); }
-        const uint16_t k = (uint16_t)(neg ? -(q >> 6) : q >> 6);                      /* quarter pointers a sampled one stands for */
+        const uint16_t k = (uint16_t)(q >> 6);                      /* quarter pointers a sampled one stands for */
         uint32_t t = 0, dv = 0, rep = 0, most = 8 * 8;   /* dv: vertices of the objects on the target; rep: of this object, the one before's last; most: words of the others */
         float ax = TA_OPB_FAR, ay = ax, bx = -ax, by = bx, vx = 0.0f, vy = 0.0f, px = 0.0f, py = 0.0f;   /* box, vertex, previous: pixels */
         do {
@@ -446,7 +457,6 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 const uint32_t nr = (y1 < 15 ? (uint32_t)y1 : 15) - r, nt = nr * c;
                 t += nt;
                 if (nt >= OPB_BOX_MIN) {
-                    if (nt >= OPB_BIG) big = 1;
                     uint16_t *const h = &opb_box[r][a], *const g = h + 21 * nr;
                     boxes = 1;
                     h[0] += k; h[c] -= k; g[0] -= k; g[c] += k;
@@ -465,8 +475,6 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 ax = vx < px ? vx : px; bx = vx < px ? px : vx; ay = vy < py ? vy : py; by = vy < py ? py : vy;
             } else { rep = 0; most = 8 * 8; ax = ay = TA_OPB_FAR; bx = by = -TA_OPB_FAR; }
         } while (p != pe);
-        if (neg) { neg = 0; m = n; goto again; }
-        if (__builtin_expect(big & (uint32_t)(m != n), 0)) { neg = 1; goto again; }
         sum += t * q >> 8;
         ta_opb_draw[l] += dv * q >> 8;
         s += n;
@@ -827,6 +835,63 @@ static void send_range(int l, uint32_t s, uint32_t e, int open) {
         s += n;
     }
 }
+/* After a scene was not rendered for want of pointer room (ta_tight): set 0's scenes go to the TA piece by piece, and its register says after each how much room is
+ * left. A piece that would need more than PART of it loses its large objects (all their vertices on one point outside the picture: no tile, no pointer; the strips,
+ * the headers and what follows stay), one that still would not fit loses all. So the picture that comes lacks a wall, but it comes, with the HUD (the last of the
+ * translucent list, small objects, for which the last eighth stays free). Words are counted from above: every tile of the piece starts a block. */
+static uint32_t tight_words(int l, uint32_t s, uint32_t e) {
+    const uint32_t B = l == TA_PT ? TA_OPB_PT : TA_OPB_OP;
+    uint32_t w = 0;
+    memset(ta_opb_pool[l], 0, sizeof ta_opb_pool[l]);
+    ta_opb_est(l, s, e, TA_CHUNK);
+    for (uint32_t t = 0; t < TA_TILES; t++) w += ((ta_opb_pool[l][t] + 3u) / 4u + B - 2u) / (B - 1u);
+    return w * B;
+}
+static uint32_t tight_tiles(const float *b) {   /* b: least x, y, largest x, y */
+    int v[4];
+    for (int i = 0; i < 4; i++) { const float m = i & 1 ? 480.0f : 640.0f, x = b[i] < -32.0f ? -32.0f : b[i] > m ? m : b[i]; v[i] = (int)(x * (1 / 32.0f) + 1.0f) - 1; }
+    const int x0 = v[0] < 0 ? 0 : v[0], y0 = v[1] < 0 ? 0 : v[1], x1 = v[2] > 19 ? 19 : v[2], y1 = v[3] > 14 ? 14 : v[3];
+    return x1 < x0 || y1 < y0 ? 0 : (uint32_t)((x1 - x0 + 1) * (y1 - y0 + 1));
+}
+static void tight_drop(int l, uint32_t s, uint32_t e, uint32_t least) {   /* the strips in [s, e) with an object of so many tiles or more */
+    uint32_t at = s, n = 0, most = 0;           /* the strip's first vertex; the object's vertices; tiles of its largest object */
+    float b[4] = { 0 };
+    for (uint32_t i = s; i < e; i++) {
+        const uint32_t *const p = ta_entry(l, i);
+        if (p[0] < 0xE0000000u) { at = i + 1; n = most = 0; continue; }
+        const float x = ((const float *)(const void *)p)[1], y = ((const float *)(const void *)p)[2];
+        if (!n++) { b[0] = b[2] = x; b[1] = b[3] = y; }
+        if (x < b[0]) b[0] = x;
+        if (y < b[1]) b[1] = y;
+        if (x > b[2]) b[2] = x;
+        if (y > b[3]) b[3] = y;
+        const uint32_t end = p[0] >= 0xF0000000u;
+        if (n < 8 && !end) continue;
+        const uint32_t t = tight_tiles(b);
+        if (t > most) most = t;
+        if (!end) { i -= 2; n = 0; continue; }  /* the next object repeats two vertices */
+        if (most >= least) for (; at <= i; at++) { float *const o = (float *)(void *)ta_entry(l, at); o[1] = o[2] = -64.0f; }
+        at = i + 1; n = most = 0;
+    }
+}
+static void send_tight(int l, uint32_t s, uint32_t e, int open) {
+    uint16_t keep[TA_TILES];
+    const uint32_t kd = ta_opb_draw[l], hard = ((PVR_GET(ta_pass ? PVR_TA_OPB_START : PVR_TA_OPB_END) - PVR_GET(PVR_TA_OPB_INIT)) >> 2) - TA_OPB_OP * TA_TILES;
+    const uint32_t part = l == TA_TR ? hard - hard / 8 : hard / 4 * 3;
+    memcpy(keep, ta_opb_pool[l], sizeof keep);
+    for (uint32_t b; s < e; s = b) {
+        b = (s | (TA_CHUNK - 1)) + 1;
+        if (b > e) b = e;
+        while (b < e && *ta_entry(l, b - 1) < 0xF0000000u) b++;     /* to a strip's end */
+        const uint32_t sent = ta_opb_sent();
+        if (sent + tight_words(l, s, b) > part) {
+            tight_drop(l, s, b, OPB_BIG); dc_perf_held_why |= 32;
+            if (sent + tight_words(l, s, b) > hard) tight_drop(l, s, b, 0);
+        }
+        send_range(l, s, b, open);
+    }
+    memcpy(ta_opb_pool[l], keep, sizeof keep); ta_opb_draw[l] = kd;
+}
 
 #include "ta_texchk.h"   /* are the textures in VRAM what was uploaded? (stats builds) */
 static uint64_t open_t0, open_t1;
@@ -945,6 +1010,7 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, int small)
     ta_pass = 0;
     if (!pvr_state.ta_target) pvr_state.ta_buffers[0].tile_matrix = ta_single;   /* (its last render has read the register) */
     opb_unit();
+    scn_ta.stage = dc_game_stage ? dc_game_stage() : 0; scn_ta.section = dc_game_section ? dc_game_section() : 0; scn_ta.tgt = rtt ? (uint32_t)(uintptr_t)rtt & 0x7FFFFFu : 0; scn_ta.n++;
     last_rtt = rtt != 0; lw = rw; lh = rh; ls = stride; last_n = open_n; open_n = 0;
     chk_open((uint32_t)(uintptr_t)rtt & 0x7FFFFFu, rtt ? stride * rh * 2u : 0, stride);
     open_t1 = DC_STAT_NS();
@@ -972,15 +1038,16 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     ta_depths(l, seg, nseg, keep_open);     /* before any byte of the list goes, and before the store queues are locked */
     pvr_list_begin(list_id[l]);             /* same list still open: continues it (store queues locked again) */
     ta_tails = TA_TAILS;
+    void (*const send)(int, uint32_t, uint32_t, int) = __builtin_expect(ta_tight != 0, 0) && opb_sh >= 0 && !pvr_state.ta_target ? send_tight : send_range;
     uint32_t rs = 0, re = 0; int open = 0;
     for (int i = 0; i < nseg; i++) {
         uint32_t s = seg[i].s[l], e = seg[i].e[l];
         if (e <= s) continue;
         if (open && s == re) { re = e; continue; }     /* adjacent: one transfer */
-        if (open) send_range(l, rs, re, keep_open);
+        if (open) send(l, rs, re, keep_open);
         rs = s; re = e; open = 1;
     }
-    if (open) send_range(l, rs, re, keep_open);
+    if (open) send(l, rs, re, keep_open);
     if (ta_lead) {
         send_none(l, ta_end_clip[l]);
         send_range(TA_TR, tl.s, tl.s + tl.n, 0);

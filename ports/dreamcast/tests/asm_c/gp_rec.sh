@@ -1,27 +1,48 @@
 #!/bin/sh
 # Host check of the register records (src/platform/dc_gspacket.c gp_rec): the same random builder calls with records and with all packets in full
 # (-DGP_NO_REC) must make chains that do the same, in the same order (TEXFLUSH, which does nothing here, left out).  Then gs_pvr.c gs_pvr_regs against the A+D
-# writes of the packet, on the register block.  Broken copies must FAIL.  usage (from ports/dreamcast): sh tests/asm_c/gp_rec.sh
+# writes of the packet, on the register block.  Broken copies must FAIL.  usage (from ports/dreamcast): sh tests/asm_c/gp_rec.sh   (NEG=0: no controls)
 set -e
 cd "$(dirname "$0")/../.."
-mkdir -p build; T=$(mktemp -d build/gp_rec.XXXXXX); trap 'rm -rf $T' EXIT
+mkdir -p build; T=$(mktemp -d build/gp_rec.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT
 { sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at; void dc_gp_gs_off(void);'
   sed -n '/^uint32_t __wrap_func_00537B60/,/^}/p' src/platform/dc_gamefast.c; } > $T/gf.c
+X=$(for a in 00537D40 005381A0 00538210 00536390 005363A0 005363C0 005363D0 00536410 00536420 0052AAC0 005242A0; do printf -- ' -Dfunc_%s=__wrap_func_%s' $a $a; done)
+mats() {   # NAME FLAGS [NNMAT NNTEX]: the material set-ups and their texture part (the names they call: the port's)
+  gcc -O1 -w -Isrc/platform $2 -fno-pie -fno-strict-aliasing $X -c -o $T/nm_$1.o ${3:-src/platform/dc_nnmat.c}
+  gcc -O1 -w -Isrc/platform $2 -fno-pie -fno-strict-aliasing $X -c -o $T/nx_$1.o ${4:-src/platform/dc_nntex.c}
+}
+mats a -DGP_NO_REC; mats b ""; mats d "-DGP_NO_REC -DDC_NOSTATS"; mats c -DDC_NOSTATS
 CC="gcc -O1 -w -Isrc/platform -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
-$CC -DGP_NO_REC -o $T/a tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/a > $T/a.out
-$CC -o $T/b tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/b > $T/b.out
+$CC -DGP_NO_REC -o $T/a tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c $T/nm_a.o $T/nx_a.o; $T/a > $T/a.out
+$CC -o $T/b tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c $T/nm_b.o $T/nx_b.o; $T/b > $T/b.out
 cmp $T/a.out $T/b.out
-$CC -DGP_NO_REC -DDC_NOSTATS -o $T/d tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/d > $T/d.out   # (it leaves out VU1 constants, with or without records)
-$CC -DDC_NOSTATS -o $T/c tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/c > $T/c.out   # the console's build: no comparison tags
+$CC -DGP_NO_REC -DDC_NOSTATS -o $T/d tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c $T/nm_d.o $T/nx_d.o; $T/d > $T/d.out   # (it leaves out VU1 constants, with or without records)
+$CC -DDC_NOSTATS -o $T/c tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c $T/nm_c.o $T/nx_c.o; $T/c > $T/c.out   # the console's build: no comparison tags
 cmp $T/d.out $T/c.out; echo "gp_rec: chains equal"
-neg() {   # NAME SED-EXPR [FILE]
+[ "$NEG" = 0 ] && exit 0
+neg() {   # NAME SED-EXPR [FILE]   (NEG=word: only the controls with it in their name)
+  case "$1" in *"$NEG"*) ;; *) return 0;; esac
   F=${3:-src/platform/dc_gspacket.c}; sed "$2" $F > $T/mut.c
   if cmp -s $F $T/mut.c; then echo "gp_rec: negative control ($1) did not apply"; exit 1; fi
   if [ -n "$3" ]; then S="src/platform/dc_gspacket.c $T/mut.c"; else S="$T/mut.c $T/gf.c"; fi
   R=$T/a.out; [ -z "$4" ] || R=$T/d.out
-  $CC $4 -o $T/m tests/asm_c/gp_rec.c $S
+  O="$T/nm_b.o $T/nx_b.o"; [ -z "$4" ] || O="$T/nm_c.o $T/nx_c.o"
+  $CC $4 -o $T/m tests/asm_c/gp_rec.c $S $O
   if $T/m > $T/m.out 2>/dev/null && cmp -s $R $T/m.out; then echo "gp_rec: negative control passed: $1"; exit 1; fi; echo "gp_rec: control ($1) differs, as it must"
 }
+negm() {   # NAME SED-EXPR FILE: a broken set-up (dc_nnmat, dc_nntex)
+  case "$1" in *"$NEG"*) ;; *) return 0;; esac
+  sed "$2" src/platform/$3.c > $T/mm.c; if cmp -s src/platform/$3.c $T/mm.c; then echo "gp_rec: negative control ($1) did not apply"; exit 1; fi
+  if [ $3 = dc_nnmat ]; then mats m "" $T/mm.c; else mats m "" "" $T/mm.c; fi
+  $CC -o $T/m tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c $T/nm_m.o $T/nx_m.o
+  if $T/m > $T/m.out 2>/dev/null && cmp -s $T/a.out $T/m.out; then echo "gp_rec: negative control passed: $1"; exit 1; fi; echo "gp_rec: control ($1) differs, as it must"
+}
+negm "a material's TEST at ZBUF's place" 's/GP_K_TEST, 0x47/GP_K_ZBUF, 0x47/' dc_nnmat
+negm "a lit material sent as it is" 's/if (__builtin_expect(s5, 0)) dc_gp_lit(0, s2);/if (s5) func_00536390(s2);/' dc_nnmat
+neg "a material's value that is not kept" 's/ gp_gs.v\[k\]\[0\] = lo; gp_gs.v\[k\]\[1\] = hi;$//'
+negm "a material's registers kept over tags of the upload callback" 's/^            dc_gp_begin();.*$//' dc_nntex
+negm "a material's texture: TEX1" 's/NX_PUT(GP_K_TEX1, 0x14, x0l, x0h)/NX_PUT(GP_K_TEX1, 0x14, x0l, 0)/' dc_nntex
 neg "a value's upper half" 's/ && w\[0\] == lo && w\[1\] == hi)/ \&\& w[0] == lo)/'
 neg "a register nothing was sent to yet" 's/if ((gp_gs.ok & b) && w/if (w/'
 neg "a new chain, tags of others" 's/gp_vu.ok = 0; gp_gs_off(); }/gp_vu.ok = 0; }/'
@@ -44,6 +65,10 @@ neg "a mesh without its program start" 's/GP_W(s + 4), 1, GP_CALL_CODE << 24);/G
 neg "a waiting code sent once for start and mesh" 's/if (__builtin_expect(!v || v == 0x11000000u, 1)) {/{/'
 neg "another end packet" 's/ \&\& GP_W(e + 24) == 0x3F//'
 neg "the registers in a packet of the game" 's/if (dc_gp_gs_off) dc_gp_gs_off();//' $T/gf.c
+neg "constants: qwords" 's/uint32_t gp_const(\(.*\)) {/uint32_t gp_const(\1) { code += 1 << 16;/'
+neg "constants: address" 's/| n << 16 | adr | (same/| n << 16 | (adr ^ 4) | (same/'
+neg "constants: a product at the camera's place" 's/4 << 16 | 0x1FC |/4 << 16 | 0x1F8 |/'
+neg "constants that do not fit the tag" 's/(n > 255) | (adr + n > 0x400)/0/'
 neg "a tag behind the first one" 's/} while (left);/} while (0);/' $T/gf.c
 python3 - $T <<'EOF'
 import sys, re

@@ -24,6 +24,7 @@ uint32_t dc_holly_err;               /* every SB_ISTERR bit seen since boot, for
 uint32_t dc_ta_err;                  /* its bits TA_ERR (src/pvr/pvr_ta.c) since the last render was due: of the scene in the TA */
 void (*dc_holly_end)(void);          /* run once, when the handlers of the interrupt that set it have returned */
 uint32_t dc_holly_own;               /* holly_irq is installed: dc_holly_end will be run */
+extern void dc_holly_new(uint32_t bits) __attribute__((weak));   /* src/pvr/pvr_ta.c: bits seen for the first time */
 static void holly_irq(irq_t src, irq_context_t *ctx, void *data) {
     (void)src; (void)ctx;
     const asic_evt_handler_entry_t (*const tab)[32] = data;
@@ -31,12 +32,13 @@ static void holly_irq(irq_t src, irq_context_t *ctx, void *data) {
     uint32_t m;
     if (n) {
         ISTNRM = n; run(tab[0], n & 0x3FFFFFFFu, 0);
-        void (*const f)(void) = dc_holly_end;
-        if (f) { dc_holly_end = 0; f(); }
+        if (!(n >> 30)) goto end;
     }
-    if (n && !(n >> 30)) return;
     if ((m = ISTEXT) != 0) { ISTEXT = m; run(tab[1], m, 0x100); }
-    if ((m = ISTERR) != 0) { ISTERR = m; dc_holly_err |= m; dc_ta_err |= m; run(tab[2], m, 0x200); }
+    if ((m = ISTERR) != 0) { ISTERR = m; if (__builtin_expect(m & ~dc_holly_err, 0) && dc_holly_new) dc_holly_new(m & ~dc_holly_err); dc_holly_err |= m; dc_ta_err |= m; run(tab[2], m, 0x200); }
+end:;
+    void (*const f)(void) = dc_holly_end;
+    if (f) { dc_holly_end = 0; f(); }
 }
 
 /* ---------------- uptime ---------------- */

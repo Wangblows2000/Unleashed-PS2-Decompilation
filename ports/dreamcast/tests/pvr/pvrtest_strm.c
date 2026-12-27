@@ -41,7 +41,7 @@
  * picture is in that capture; flush (it began without a capture). 17: as 16, but the back buffer goes on from the capture
  * itself, opened after the displayed one. 18: the displayed target alone, three parts (goes on from the capture: in place).
  * 19: as 18 with the back buffer open too: that one is lost, not the displayed one.
- * 23: as 16, with the back buffer's picture drawn at its own place. In 16 it is drawn 320 lines lower, over VRAM rows the scene
+ * 23: as 16, with a back buffer of FBW 10 and its picture drawn at its own place. In 16 it is drawn 320 lines lower, over VRAM rows the scene
  * has rewritten by then: Flycast's picture is right, a console's is not, so 16 must raise PVR-GUARD "scene samples its own
  * target" and 23 must not.
  * Case 20: the game's present copy cut by a flush: a 512 wide back buffer in eight colour bands is stretched to the 640 wide
@@ -274,9 +274,9 @@ static void frame4(int c) {
     const int own = c == 23; if (own) c = 16;
     begin3();
     if (c == 17) { clear3(1, 8); fill(TA_TR, 0, 1); }
-    if (c == 16) clear3(1, 8);
+    if (c == 16) clear3(1, own ? 10 : 8);       /* 23: of the same width (one pitch: each texel read at its own pixel) */
     clear3(0, 10);
-    if (c == 16) sample(t_fbp[1], 8, 0, own ? 0 : 320);
+    if (c == 16) sample(t_fbp[1], own ? 10 : 8, 0, own ? 0 : 320);
     if (c >= 18 && c < 20) { fill(TA_TR, 0, 1); mark3(0, 10, 128); }
     if (c == 17) mark3(1, 8, 128);
     if (c == 19) clear3(1, 8);
@@ -287,6 +287,7 @@ static void frame4(int c) {
 }
 /* cases 20, 21: back buffer (FBW 8) in 8 bands of 64 columns -> display target (FBW 10) x 1.25; flush; a mark; flip */
 static uint32_t band_col(int i) { return 0x80000000u | (i & 1 ? 0x70u : 0x10u) | (i & 2 ? 0x7000u : 0x1000u) | (i & 4 ? 0x700000u : 0x100000u); }
+static int whole5;   /* frame5 without its flush: the displayed target takes no capture */
 static void frame5(int ate) {
     ad1(ZBUF_1, 400); ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(PRMODECONT, 1); ad1(TEST_1, (1ull << 16) | (1ull << 17)); ad1(ALPHA_1, 0x44); flush();
     target(0, 8);
@@ -301,7 +302,7 @@ static void frame5(int ate) {
     }
     flush();
     if (ate) { ad1(TEST_1, (1ull << 16) | (1ull << 17)); flush(); }
-    fill(TA_TR, 0, 1);
+    if (!whole5) fill(TA_TR, 0, 1);
     target(0x70, 10); strip(4, 0x80808080, 0, 0, 400, 640, 448, 1000);
     gspriv[0x70 >> 3] = 0x70 | (10ull << 9); dc_gs_pvr_priv_write(0x12000070, gspriv);
 }
@@ -352,6 +353,28 @@ static int case5(int ate) {
     for (int i = 0; i < 8; i++) bad += !near565(px(80 * i + 40, 200), band_col(i));
     const int mark = near565(px(320, L(424)), 0x80808080), ok = !bad && mark && ta_guard_n == g0 && ta_last.flushes == 1;
     printf("PVRSTRM: case %d bands wrong %d mark %d guard %u flushes %u: %s\n", 20 + ate, bad, mark, (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
+/* 42: case 20's picture without the flush for 5 s: one narrow capture (512 columns) in use, a wide buffer gives its end back
+ * (dc_pvrmem_trim); then with the flush: a wide one is made again. The bands right in both, up to the seam at the right edge. */
+static int bands5(void) {
+    int bad = 0;
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    for (int i = 0; i < 8; i++) bad += !near565(px(80 * i + 40, 200), band_col(i));
+    return bad + !near565(px(1, 200), band_col(0)) + !near565(px(639, 200), band_col(7)) + !near565(px(320, 424 * 480 / 448), 0x80808080);
+}
+static int case_trim(void) {
+    const uint32_t g0 = ta_guard_n;
+    for (int i = 0; i < 6; i++) { frame5(0); vid_waitvbl(); }
+    const uint32_t a0 = pvr_mem_available();
+    whole5 = 1;
+    for (int i = 0; i < 420; i++) { frame5(0); vid_waitvbl(); }
+    const int b1 = bands5(); const uint32_t a1 = pvr_mem_available();
+    whole5 = 0;
+    for (int i = 0; i < 6; i++) { frame5(0); vid_waitvbl(); }
+    const int b2 = bands5(), ok = !b1 && !b2 && ta_guard_n == g0 && a1 >= a0 + 128u * 480 * 2;
+    printf("PVRSTRM: case 42 bands wrong %d, then %d; VRAM free %u -> %u -> %u guard %u: %s\n", b1, b2, (unsigned)a0, (unsigned)a1, (unsigned)pvr_mem_available(), (unsigned)(ta_guard_n - g0), ok ? "ok" : "FAIL");
     dc_gs_pvr_report();
     return !ok;
 }
@@ -854,6 +877,7 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 4; i++) { frame(4); vid_waitvbl(); }        /* fills the vertices of one pass, over the matrix for several: the next cases need it written again (a console only: Flycast stores no vertices) */
     bad += case28(28) + case28(29) + case28(30) + case31(31) + case31(32) + case33() + case34();
     bad += case5(0) + case5(1);
+    bad += case_trim();
     bad += case35();
     bad += case37();
     printf("PVRSTRM: %s\nPVRSTRM: done\n", bad ? "FAIL" : "PASS");

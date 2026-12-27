@@ -41,7 +41,6 @@ u32 func_0051E640(u32 a, u32 b) { return mark(a / 64 + b); } u32 func_0051E810(v
 u32 func_00522D50(u32 a) { return mark(W(a) + 77); } u32 func_00522D90(u32 a) { return mark(W(a) + 99); } u32 func_00531770(u32 a) { return 0; }
 u32 func_00524A50(u32 a) { return mark(W(a) + 1000); } u32 func_00529C50(float a, float b, float c, float d) { return 0; } u32 func_00529DB0(u32 a) { return 0; }
 u32 func_0052A450(u32 a, u32 b) { return mark(H(a + 6) * 3 + H(b + 6)); } u32 func_0052C140(u32 a, u32 b, u32 c, u32 d) { return mark(a / 8); } u32 func_0052F940(u32 a, u32 b) { return mark(a / 8 + 500); }
-static u32 *lit; u32 func_005363B0(void) { return (u32)(uintptr_t)lit; }
 u32 func_0052C090(void) { const u32 w = W(0x0089C8F4u) ? 2 : W(0x0089C8F0u) ? 0 : 1; if (W(0x0089C958u) != w) { __wrap_func_00536420(w); W(0x0089C958u) = w; } return 0; }
 u32 func_00523BC0(void) {
     const u32 a = W(0x0089C914u);
@@ -71,6 +70,7 @@ static void chain(u32 t) {
     if (x >> 24 == 8) { gs(x & 0xFF, ad, x >> 16 & 0xFF); if (x & 0x100) gs((x & 0xFF) + 1, ad, x >> 16 & 0xFF); return; }
     if (x >> 24 == 9) { gs(a >> 8 & 0xFF, ad, (a & 0xFF) << 24 | (x & 0xFFFFFF)); return; }
     if (x >> 24 == 0x0A) return;
+    if (x >> 24 == 0x0C) { for (u32 k = 0; k < 4 * q; k++) vu[((x & 0x3FF) * 4 + k) & 4095] = W(ad + 4 * k); return; }
     if (x >> 24 == 0x0B) {
         if (!(x & 1)) {
             static u64 g0[128]; static u32 v0[1024 * 4], p0;                                     /* a mesh marked as the one before but for its texture */
@@ -103,7 +103,6 @@ static int run(int c, char **v) {
     const u32 N = c > 1 ? atoi(v[1]) : 20000; const int show = c > 2 ? atoi(v[2]) : -1;
     int fd = memfd_create("w", 0); if (ftruncate(fd, WSZ)) return 2;
     for (u32 b = 0; b < 0x40000000u; b += 0x10000000u) if (b != 0x10000000u && mmap((void *)(uintptr_t)(b + WLO), WSZ, 3, MAP_SHARED | MAP_FIXED_NOREPLACE, fd, 0) != (void *)(uintptr_t)(b + WLO)) return 2;
-    lit = mmap(0, 4096, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
     for (u32 seed = 1; seed <= N; seed++) {
         rs = seed * 0x9E3779B97F4A7C15ull;
         memset((void *)(uintptr_t)0x00872000u, 0, 0x2000); memset((void *)(uintptr_t)0x0089C000u, 0, 0x3000); memset((void *)(uintptr_t)OBJ, 0, 0x10000);

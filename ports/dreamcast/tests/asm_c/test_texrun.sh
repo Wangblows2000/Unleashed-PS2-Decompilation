@@ -11,7 +11,7 @@ for f in dc_nntex dc_gspacket; do $C -c -o $T/$f.o src/platform/$f.c; done
 $C -c -o $T/gf.o $T/gf.c; $C -c -o $T/h.o tests/asm_c/test_texrun.c
 build() {   # build OUT MESHCULL NNMAT
   $C -c -o $T/mc.o $2; $C -c -o $T/nm.o $3
-  D=; for s in 00523060 0052CF60 00523300 0052BAA0 00523B80 005242A0 0052AAC0 005246B0 0052AF30 00536390 005363A0 005363C0 005363D0 00536410 00536420 00536A60 00537D40 00538210; do D="$D -Wl,--defsym=func_$s=__wrap_func_$s"; done
+  D=; for s in 00523060 0052CF60 00523300 0052BAA0 00523B80 005246B0 0052AF30 00536390 005363A0 005363C0 005363D0 00536410 00536420 00536A60 00537D40 00538210; do D="$D -Wl,--defsym=func_$s=__wrap_func_$s"; done   # (0x5242A0 / 0x52AAC0: nx_tex, dc_nntex.c)
   gcc -no-pie -Wl,-Ttext-segment=0x58000000 $D -o $1 $T/h.o $T/mc.o $T/nm.o $T/gf.o $T/dc_nntex.o $T/dc_gspacket.o -lm
 }
 M=src/platform/dc_meshcull.c; A=src/platform/dc_nnmat.c
