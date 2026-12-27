@@ -1120,6 +1120,17 @@ goes back to an older commit keeps the newer objects (the source comes back with
   Against the programs (t3): PASS, 56 of 210,162 pixels differ (the old code's 56). near_eq: 0 differ, skin part and interrupts included. `kept_light` is not reached there (no picture number): host test only.
   The fault of 25 December (a fifth of the entries) was aa9807dd4's `bones`: asm whose outputs nobody reads and without `volatile`, so GCC threw the matrix stores away. 46 entries less in the bench than hw-c21: the
   first batch after a program's first use goes through the translated program, which the stub does not count.
+- 2026-12-27, two-layer slices and misses. Bench of 159 skinned meshes (84,871 entries a pass, cache simulator, about 11.5 passes), cycles an entry, everything: 272.5 before, 266.9 with the second layer
+  written straight from the vertices (skin_two + its loops 45.0 -> 39.9). near_eq: 0 differ; picture comparison PASS (56 of 30,138 pixels, as before); pvrtest_two PASS, also with slices of 304.
+  NOT measured, estimates from the same run's per-instruction counts: slices of 304 instead of 184 (518 -> 355 slices); a slice's other batches in one row (165,000 cycles a pass of copies through
+  `aside` and about as much for two loops over the ends, of 1.69 million in skin_two); MOVCA.L for U and nl (first store to a U entry: 15 cycles a vertex); the depth range right after the positions
+  (u_depth 16 cycles a vertex, 6 of them misses); UNPACK V4-32 with MOVCA.L (40 cycles of misses a line); `skin_run`'s
+  other batches in one row as well (host test only). Together perhaps 5 to 6 ms an update in the boss stage 0x2E (43,650 skinned entries a
+  picture, nearly all two-layer), a few tenths elsewhere.
+- The bench's memmove (10 cycles an entry) is the TA stub's, not the game's; nm_skin and dc_vu1n_sd_skin hardly run in a game (0 to 15 batches of a million).
+- Inline asm without `volatile` whose outputs nobody reads is deleted by GCC, a "memory" clobber does not help: bones() lost its 32 stores that way (fixed d5dd7eb9a). All 164 extended asm of src/ looked
+  through: the only case.
+
 ## Small exact savings (hw-small, from 2026-12-24)
 
 Switch boxes, func_00363200: the boxes near the point are listed once and tested alone until the point has moved by 128 (32 with many boxes); before, all 312 / 735 box tests an update (DR / EGB) went through the sphere test. Estimate from the t18 recordings 0.06 / 0.17 ms, not measured. Exact: tests/asm_c/test_gamefast.sh "po", 30,000 calls of a walking point on two tables against the original, 0 mismatches; six controls for the list fail as they must.
