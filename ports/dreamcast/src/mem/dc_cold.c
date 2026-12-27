@@ -188,7 +188,8 @@ static uint32_t l2_due(uint32_t pg) {
  * play set, head hits included (the "cold: pi" lines name only the disc and victim page-ins). 8-bit saturating. */
 /* L2 page-ins by (page, faulting address), printed as "cold: pl PAGE:VA:N ..." lines with each 2 s rate line and at
  * stage play start / end (F1: one serial line per L2 page-in cost ~27 us of emulated serial each, g88 night ~20/s;
- * the disc page-ins keep their own "cold: pi PAGE VA disc" line). A full table falls back to the per-line format. */
+ * the disc page-ins keep their own "cold: pi PAGE VA disc" line). A full table falls back to the per-line format; in the TLB-miss
+ * exception (cold_part) the entry is lost: a print there would wait for good for a thread that holds the stdout lock. */
 #define PL_N 128u
 static struct { uint32_t va; uint16_t pg, n; } pl[PL_N];
 static uint32_t pl_used;
@@ -200,7 +201,7 @@ static void pl_add(uint32_t pg, uint32_t va) {
         if (!pl[h].n) { pl[h].va = va; pl[h].pg = (uint16_t)pg; pl[h].n = 1; pl_used++; break; }
     }
     irq_restore(old);
-    if (k == 8) printf("cold: pi %lu %08lx l2\n", (unsigned long)pg, (unsigned long)va);
+    if (k == 8 && !irq_inside_int()) printf("cold: pi %lu %08lx l2\n", (unsigned long)pg, (unsigned long)va);
 }
 static void pl_flush(void) {   /* reporter thread */
     static struct { uint32_t va; uint16_t pg, n; } t[PL_N];

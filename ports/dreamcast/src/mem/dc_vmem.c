@@ -2996,8 +2996,10 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
     if (!pg_has(r, page, va)) return 0xFFFFFFFFu;
     if (r->pt[page] == NONE) {
         uint32_t m;
+        const uint8_t *d = mx_at(va, &m);                 /* its frame can turn after pg_has */
+        if (!d) return 0xFFFFFFFFu;
         if (run) *run = DC_VM_PART - off % DC_VM_PART;
-        return ((uintptr_t)mx_at(va, &m) & 0x1FFFFFFFu) + off % DC_VM_PART;
+        return ((uintptr_t)d & 0x1FFFFFFFu) + off % DC_VM_PART;
     }
     const uint32_t i = r->pt[page] & ~PT_PART;
     if (run) *run = r->pt[page] & PT_PART ? DC_VM_PART - off % DC_VM_PART : DC_VM_FRAME - off;
