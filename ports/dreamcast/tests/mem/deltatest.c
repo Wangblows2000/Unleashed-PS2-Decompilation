@@ -31,7 +31,8 @@ static int refill(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, 
 static int c_play, c_held, c_in = -2, c_slots;
 static unsigned c_gets;
 int dc_cold_in_play(void) { return c_play; }
-static int c_keep; uint32_t dc_cold_file_far(void) { return c_keep ? 0 : ~0u; } int dc_cold_file_keep(uint32_t sa, uint32_t eo, uint32_t far) { (void)eo; return !far && sa == 7; }   /* no slot for a dropped page */
+static int c_keep; static int c_spare = 0x7FFF; int dc_cold_l2_spare(void) { return c_spare; }
+uint32_t dc_cold_file_far(void) { return c_keep ? 0 : ~0u; } int dc_cold_file_keep(uint32_t sa, uint32_t eo, uint32_t far) { (void)eo; return !far && sa == 7; }   /* no slot for a dropped page */
 static volatile uint32_t a_mask;         /* pages of entry 7 read ahead, in "VRAM" */
 static int o_on, o_puts; static uint32_t o_eo = ~0u, o_pg[PGB / 4];   /* the slot of a changed page (odd offsets) */
 int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { if (eo & 1u) return o_on && sa == 7 && o_eo == eo; if (in >= 0) c_in = in; return sa == 7 && (c_held || (a_mask >> (eo / PGB) & 1u)); }
@@ -1247,6 +1248,16 @@ play:;
             rf1 = nrefill;
             for (uint32_t w = 0; w < 16384; w++) if (rdw(VA11 + 4 * w) != src[w] || rdw(VA11 + PGB + 4 * w) != (soft[w] ^ 1u)) { bad |= 2; break; }
             bad |= (nrefill != rf1 + (c == 0)) << 2;
+            if (c == 2 && !bad) {                        /* the code wants its slot: the page goes back into a frame, no slot is added meanwhile */
+                FRESH(0u); COLD0();
+                o = irq_disable(); fforget(&reg[qid], 0); const int st = rt_store(i0); irq_restore(o);
+                const unsigned n1 = nrt; const uint32_t bk = rts.back;
+                c_spare = 0; dc_vm_vraw_grow(8u << 20); const unsigned n2 = nrt;
+                c_spare = -1; for (int q = 0; q < 40; q++) dc_vm_vraw_grow(8u << 20);
+                c_spare = 0x7FFF;
+                const int back = nrt == 0 && !rts.held && rts.back == bk + n1, frame = reg[qid].apt[0] != 0;
+                CHECK("play_raw_back", st && n2 == n1 && back && frame && FCHECK(0u), "stored %d slots %u -> %u -> %u in a frame %d", st, n1, n2, nrt, frame);
+            }
             CHECK("play_keep", !bad, "case %d: bad %d drop %d resident %d kept %lu raw %lu slots %u -> %u refills %u", c, bad, dr, res, (unsigned long)(fs.keep - fk0), (unsigned long)(rts.held - rh0), nr0, nrt, (unsigned)(nrefill - rf1));
         }
         c_keep = 0; free(soft);

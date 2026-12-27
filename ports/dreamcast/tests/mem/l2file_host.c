@@ -635,6 +635,13 @@ static void rawslots(void) {
     l2_fl[l2_of[41] - 1u] = l2_flip - 500u; fk_npl = FK_MANY;   /* .. also in a play that comes back for its file pages */
     if (!slot_give() || l2_of[41] || slot_give()) FAIL("raw: a file page given, FK_MANY");
     /* dropped in play it would come back from the disc: no slot holds it, none is worth less (dc_vmem.c then compresses it) */
+    {   /* slots the play leaves over: less one for each page asked for past the head, and for a file page asked for that is out of RAM */
+        uint8_t sp[sizeof play_pi]; memcpy(sp, play_pi, sizeof sp); memset(play_pi, 0, sizeof play_pi); fk_pl[1] = 0;
+        const int a = dc_cold_l2_spare(); play_pi[3] = 1; const int b = dc_cold_l2_spare(); play_pi[50] = 9; const int c = dc_cold_l2_spare();
+        fk_pl[1] = 1; const int d = dc_cold_l2_spare(); fk_in[1] = 1; const int e = dc_cold_l2_spare(); fk_in[1] = 0; fk_pl[1] = 2;
+        if (a != (int)l2_nv - L2_SPARE || b != a || c != a - 1 || d != a - 2 || e != a - 1) FAIL("spare: %d %d %d %d %d of %u", a, b, c, d, e, l2_nv);
+        memcpy(play_pi, sp, sizeof sp);
+    }
     #define KEEP(sa) dc_cold_file_keep(sa, 0, dc_cold_file_far())
     if (!KEEP(777)) FAIL("keep: no slot, but the page may go");
     if (KEEP(fkey[2].sa)) FAIL("keep: a slot holds it");

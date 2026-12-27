@@ -535,7 +535,7 @@ static uint32_t rta[RT_MAX];            /* slot -> VRAM address (32-byte aligned
 static uint32_t rto[RT_MAX];            /* slot -> owner (region << 16 | page) of the page it holds, NOWN = empty */
 static uint8_t rtw[RT_MAX];             /* fnzw of the page (census) */
 static unsigned nrt, rt_hold;           /* slots; rt_hold: dc_vm_vraw_release running (no new copies) */
-static struct { uint32_t st, rs, pf, mig, migfail, grown, freed, held, hw, gfail, taken; uint64_t sns, rns; } rts;
+static struct { uint32_t st, rs, pf, mig, migfail, grown, freed, held, hw, gfail, taken, back; uint64_t sns, rns; } rts;
 /* Grow backoff (g84: free VRAM above the keep threshold but no 64 KiB contiguous block, so every flip's grow failed and
  * KOS printed "out of PVR memory" each time; the rule shared with the L2 and zvram grows): after a failed pvr_mem_malloc,
  * no retry until vram_free is 64 KiB above the lowest value seen since the failure, or RT_BACKOFF grow calls passed. */
@@ -1572,6 +1572,7 @@ static inline int frec(unsigned i) {                    /* frame i holds a page 
 extern void dc_cold_file_missed(uint32_t sa, uint32_t eo) __attribute__((weak));   /* src/mem/dc_cold.c, stats builds: the "fp:" line */
 extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst, int game) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
 extern void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* the VRAM L2 slots */
+extern int dc_cold_l2_spare(void) __attribute__((weak));
 extern uint32_t dc_cold_file_far(void) __attribute__((weak));
 extern int dc_cold_file_keep(uint32_t sa, uint32_t eo, uint32_t far) __attribute__((weak));   /* dropped now it would come back from the disc */
 extern int dc_cold_in_play(void) __attribute__((weak));   /* stage play (dc_cold.c play_watch): the disc is the music's */
@@ -2071,6 +2072,14 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     const int cycle = rs != rs0;
     rs0 = rs;
     use_update();
+    const int spare = dc_cold_l2_spare && play_raw() ? dc_cold_l2_spare() : 0x7FFF;   /* slots the code can do without */
+    if (spare < 0 && nrt) {                              /* the play has asked for more pages since: one back a flip, an empty one first */
+        const uint32_t ms = rt_rel_ms, u = rt_rel_u;
+        const int ok = dc_vm_vraw_release(DC_VM_FRAME) != 0;
+        rt_rel_ms = ms; rt_rel_u = u;                    /* (no texture pressure) */
+        rts.back += (uint32_t)ok;
+        return (unsigned)ok;
+    }
     if (!fown || !zn || (rt_rel_ms && !dc_vm_quiet(rt_rel_ms, rt_rel_u, RT_CALM_MS))) return 0;
     unsigned now, want = rt_demand(&now), empty = 0, n = 0;
     for (unsigned q = 0; q < RT_MAX; q++) empty += rta[q] && rto[q] == NOWN;
@@ -2078,7 +2087,7 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
         if (vram_free < rtb.low) rtb.low = vram_free;
         if (vram_free >= rtb.low + DC_VM_FRAME || ++rtb.calls >= RT_BACKOFF) rtb.on = 0;
     }
-    while (!rtb.on && want > empty + n && n < RT_STEP && nrt < RT_MAX && vram_free >= DC_VM_VRAW_KEEP + RT_BLK) {
+    while (!rtb.on && want > empty + n && (int)n < spare && n < RT_STEP && nrt < RT_MAX && vram_free >= DC_VM_VRAW_KEEP + RT_BLK) {
         void *p = DC_PVRMEM_TOP(DC_VM_FRAME);           /* 32-byte aligned; top of VRAM with the other tenants */
         if (!p) { rtb.on = 1; rtb.low = vram_free; rtb.calls = 0; rts.gfail++; break; }
         if (!rt_add(p)) break;
@@ -2088,7 +2097,7 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
      * refused pages untouched for seconds, no way out, and the pages in use went round in the rest (night 0x4E, first 9 s of play: 50 stores + 40
      * restores per 2 s).  While pages come back, a code slot that costs little (an empty one, a spare copy, a page idle for long) goes to one of them */
     if (cycle && play_raw() && dc_cold_l2_give)
-        while ((now < RT_STEP ? now : RT_STEP) > empty + n && nrt < RT_MAX) {   /* no more empty ones than the clock fills in a flip */
+        while ((now < RT_STEP ? now : RT_STEP) > empty + n && (int)n < spare && nrt < RT_MAX) {   /* no more empty ones than the clock fills in a flip */
             void *p = (void *)(uintptr_t)dc_cold_l2_give(0, ~0u);
             if (!p || !rt_add(p)) break;
             n++; rts.taken++;
@@ -4088,11 +4097,11 @@ static void *anon_rate(void *a) {
             if (ra.n || ra.stop) printf("anon: read on: %lu pages, given up %lu, the game waited for %lu\n", (unsigned long)ra.n, (unsigned long)ra.stop, (unsigned long)ra.wait);
             if (nrt || rts.st) {                         /* raw tier: slots, pages in them, copies out and back */
                 printf("anon: raw %u VRAM slots, %lu pages held (hw %lu) | stores %lu (%lu us each), restores %lu (%lu us each) ahead %lu,"
-                       " moved back %lu (failed %lu), slots added %lu given back %lu, grow failed %lu, taken from the code cache %lu\n",
+                       " moved back %lu (failed %lu), slots added %lu given back %lu, grow failed %lu, taken from the code cache %lu back %lu\n",
                        nrt, (unsigned long)rts.held, (unsigned long)rts.hw, (unsigned long)rts.st, (unsigned long)(rts.st ? rts.sns / rts.st / 1000u : 0),
                        (unsigned long)rts.rs, (unsigned long)(rts.rs + rts.pf + rts.mig ? rts.rns / (rts.rs + rts.pf + rts.mig) / 1000u : 0),
                        (unsigned long)rts.pf, (unsigned long)rts.mig, (unsigned long)rts.migfail, (unsigned long)rts.grown, (unsigned long)rts.freed,
-                       (unsigned long)rts.gfail, (unsigned long)rts.taken);
+                       (unsigned long)rts.gfail, (unsigned long)rts.taken, (unsigned long)rts.back);
             }
             if (fnzw) {                                  /* resident refused pages: why, projected size, touched in this window, file */
                 unsigned c[7] = { 0 }, tw = 0, fl = 0, tot = 0;

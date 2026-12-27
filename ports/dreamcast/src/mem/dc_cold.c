@@ -1002,6 +1002,20 @@ uint32_t dc_cold_l2_yield(void) {
     if (a && dc_pvrmem_not_code) dc_pvrmem_not_code((void *)(uintptr_t)a);
     return a;
 }
+/* Slots the play leaves over: the victim slots less one for every page past the head and every file page out of RAM that it has asked for, less
+ * L2_SPARE for pages it asks for next.  The raw tier lives on these alone and gives the others back (dc_vm_vraw_grow): a slot saves a refused page its
+ * frame, some 5 ms when another page has to go and come, a code page without one is a disc read of 200 ms.  0x07 day: 19 slots with 16 pages, 6 of
+ * them ever asked for again, beside 17 code slots for 30 pages: 11 updates over 200 ms instead of 3. */
+#define L2_SPARE 8
+int dc_cold_l2_spare(void) {
+    int n = (int)l2_nv - L2_SPARE;
+    if (!l2s[0]) return 0x7FFF;
+    const int old = irq_disable();
+    for (uint32_t pg = l2_head; pg < FK_BASE; pg++) n -= play_pi[pg] != 0;
+    for (uint32_t k = 0; k < FK_N; k++) n -= fk_pl[k] && !fk_in[k] && fk_gen[k] == fk_now;
+    irq_restore(old);
+    return n;
+}
 /* The compressed ANON store wants a VRAM zframe back and code slots stand where it was (dc_zvram_grow: they grow into it as soon as a
  * texture pressure is over, the store waits 2 s): one victim slot with its block in [lo, hi) leaves L2, the block goes to the caller.
  * L2 pays with its cheapest page (l2_cheapest), and only with one that costs little: an empty slot, a spare copy, a page unused for
