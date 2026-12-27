@@ -9,14 +9,14 @@ for k in src/platform/dc_strip_sh4 src/platform/dc_skin_sh4 src/platform/dc_stri
 run() { kos-cc $F -DSTRIP_C="\"$1\"" -c tests/vu1/far_eq.c -o $O/t.o
     sh-elf-gcc -ml -m4-single -nostdlib -nostartfiles -Wl,-Ttext=0x8C010000,-e,__start,--gc-sections -o $O/t.elf $O/t.o $O/dc_*.o $O/bare.o -lm -lc -lgcc; $O/sh4run -a $O/t.elf; }
 C=$PWD/src/platform/dc_strip.c
-run $C | tee $O/r; grep -q 'pool faults 0; bad 0$' $O/r && grep -q 'than strip_run 0$' $O/r && grep -q 'FAR_EQ DONE' $O/r || { echo "FAR_EQ FAIL"; exit 1; }
+run $C | tee $O/r; grep -q 'pool faults 0; bad 0$' $O/r && grep -q 'than strip_run 0$' $O/r && grep -q 'second layer.* else 0$' $O/r && grep -q 'FAR_EQ DONE' $O/r || { echo "FAR_EQ FAIL"; exit 1; }
 n=0; F="$F -DCASES=1000"   # enough for a fault
 while IFS='|' read -r a b; do
     A="$a" B="$b" python3 -c 'import os,sys
 s=open(sys.argv[1]).read(); a,b=os.environ["A"],os.environ["B"]
 assert a in s, a
 open(sys.argv[2],"w").write(s.replace(a,b))' $C $O/f.c
-    run $O/f.c > $O/r; ! { grep -q 'bad 0$' $O/r && grep -q 'than strip_run 0$' $O/r; } || { echo "FAR_EQ FAIL: fault not seen: $a"; exit 1; }
+    run $O/f.c > $O/r; ! { grep -q 'bad 0$' $O/r && grep -q 'than strip_run 0$' $O/r && grep -q 'second layer.* else 0$' $O/r; } || { echo "FAR_EQ FAIL: fault not seen: $a"; exit 1; }
     n=$((n + 1))
 done <<'X'
 if (q > S.nq) S.nq = q;|
@@ -25,8 +25,11 @@ ta_far(k->less, d, ne,|ta_far(k->less, d, ne + 1,
 if (m && !(ss >> m & 1)) dend[-8]|if (0) dend[-8]
 rest = ss >> m >> 1;|rest = ss >> m;
     const uint32_t deep = (uint32_t)(b > TA_FAR_W)|    const uint32_t deep = (uint32_t)(b > 0.0f)
-    dc_near_p(grid, S.r->R[0], S.ek, S.G[0]);|
-o &= (uint32_t)(p > lp) & (uint32_t)(q > lq);|o &= (uint32_t)(p > -lp) & (uint32_t)(q > -lq);
+p[3] = len3(a, b, c) * s * -1.0001f;|p[3] = len3(a, b, c) * s * -0.8f;
+ks = k * s;|ks = -k * s;
+!(q > lq)|!(q > -lq)
+ << 1) << i;| << 1);
+S.qlo <= L1.lo && S.qhi >= L1.hi|1
 if (!nc && f < K->lo) return W_OUT;|if (!nc && b < K->lo) return W_OUT;
 X
 echo "FAR_EQ PASS, $n faults seen"

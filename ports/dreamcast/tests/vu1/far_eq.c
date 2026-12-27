@@ -14,7 +14,7 @@
 #include STRIP_C
 #define CH 128
 #define NC 64
-static uint32_t pool[NC * CH * 8] __attribute__((aligned(32))), pool2[NC * CH * 8];
+static uint32_t pool[NC * CH * 8] __attribute__((aligned(32))), pool2[NC * CH * 8], pool3[NC * CH * 8];
 uint32_t dc_vu1n_ivb[8 * DC_VU1N_IVMAX] __attribute__((aligned(32)));
 uint32_t ta_less[3], ta_farn[3]; int32_t ta_farz[3]; uint32_t ta_cnt[3], *ta_wp[3]; uint16_t ta_farr[3][TA_FAR_MAX][2];
 uint32_t dc_vu1_kgen; volatile uint32_t dc_vu1_ta_sopen; int dc_vu1_ta_on; uint32_t dc_vu1n_fb_gen, dc_vu1n_fb_last[12]; const uint32_t *dc_vu1n_fb_g; uint32_t dc_vu1n_fb_n; dc_vu1_ta_t dc_vu1n_fb_k;
@@ -53,7 +53,7 @@ static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; } H; static
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | 1u | 1u << 18);
-    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0;
+    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0, two = 0, tdeep = 0, tgrew = 0, tbad = 0;
     for (int i = 0; i < 256; i++) al[i] = c8[i] = (uint8_t)i;
     for (int c = 0; c < CASES; c++) {
         static dc_vu1_t v; dc_nm1_t h; memset(&h, 0, sizeof h);
@@ -97,6 +97,22 @@ int main(int argc, char **argv) {
                 if (o & W_OUT ? c4 != nt || e4 != at0 : c4 != c2 || e4 != e2 || w < 8 * e4 || pp != p2 || ta_less[0] != l2) { if (other++ < 6) printf("FAR_EQ case %d: whole %lu, %lu batches, %lu entries, else %lu, %lu; first other word %lu\n", c, (unsigned long)o, (unsigned long)c4, (unsigned long)(e4 - at0), (unsigned long)c2, (unsigned long)(e2 - at0), (unsigned long)w); }
                 memset(pool + 8 * at0, 0xA5, 32 * (e4 - at0)); kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
             }
+            {   /* a second layer behind the first, in half of the cases in another scene, whose depth range is narrower: entries and range as without the sphere */
+                const uint32_t F2 = DC_STRIP_CLIP | DC_STRIP_TWO | DC_STRIP_LAYER2; const dc_nm1_all_t A = H.all; float l1 = l0, h1 = h0, lr = 0, hr = 0; uint32_t cr = 0, er = 0, o = 0;
+                if (rnd() & 1) { l1 *= rf(1, 3); h1 *= rf(0.4f, 1); if (l1 > h1) l1 = h1; }
+                for (int i = 0; i < 2; i++) {
+                    if (i) H.all = A; else { H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0; }
+                    kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec; S.r->fam = DC_STRIP_CLIP; S.r->wok = 0; strip_run(&v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0);
+                    if (i) { S.nw[0] = win[0]; const float a = S.qlo, b = S.qhi; S.qlo = l0; S.qhi = h0; o = whole(&H.h, 0); S.qlo = a; S.qhi = b; }
+                    kl = l1; kh = h1; anew(at0); v.tpc = 36; pp = rec; S.r->fam = F2;
+                    const uint32_t cc = strip_run(&v, F2, &H.h, pk, nt, &pp, top, 0), ee = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3);
+                    if (!i) { cr = cc; er = ee; lr = kl; hr = kh; memcpy(pool3, pool, 32 * ee); }
+                    else { uint32_t w = 8 * at0; while (w < 8 * ee && pool[w] == pool3[w]) w++; two++; tdeep += (o & W_DEEP) != 0; tgrew += (o & W_DEEP) && (lr < l1 || hr > h1);
+                        if (o & W_OUT ? cc != nt || ee != at0 : cc != cr || ee != er || w < 8 * ee || kl != lr || kh != hr) if (tbad++ < 6) printf("FAR_EQ case %d: second layer, whole %lu: %lu batches, %lu entries, else %lu, %lu\n", c, (unsigned long)o, (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)cr, (unsigned long)(er - at0)); }
+                    memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
+                }
+                S.r->fam = DC_STRIP_CLIP; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
+            }
             S.r->wok = 0; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0); inside += (kin & W_IN) != 0; deep += (kin & (W_DEEP | W_IN)) == W_DEEP; got = plain_go(&H.h, fr, &pp, kin); plain += got;
             const uint32_t e3 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); uint32_t w = 8 * at0; while (w < 8 * e3 && pool[w] == pool2[w]) w++;
             if (w < 8 * e3 || got > c2 || (got == c2 && e3 != e2)) { if (other++ < 6) printf("FAR_EQ case %d: plain_go %lu batches, %lu entries, strip_run %lu, %lu; first other word %lu\n", c, (unsigned long)got, (unsigned long)(e3 - at0), (unsigned long)c2, (unsigned long)(e2 - at0), (unsigned long)w); } } else got = strip_run(&v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0);
@@ -117,6 +133,7 @@ int main(int argc, char **argv) {
            (unsigned long)ents, (unsigned long)far, (int)(TA_FAR_Q * 10000), (unsigned long)marked, (unsigned long)most, (unsigned long)fault, (unsigned long)bad);
     printf("FAR_EQ %lu runs with a bound, %lu batches by plain_go, %lu meshes whole; other entries than strip_run %lu\n", (unsigned long)near_, (unsigned long)plain, (unsigned long)inside, (unsigned long)other);
     printf("FAR_EQ strip_run: %lu meshes whole, %lu only across an edge, %lu wholly outside (%lu of them drew something batch by batch)\n", (unsigned long)in_, (unsigned long)deep, (unsigned long)out_, (unsigned long)outd);
+    printf("FAR_EQ second layer: %lu meshes, %lu whole or only across an edge, %lu of them with a depth beyond the range of its scene; other entries or range than else %lu\n", (unsigned long)two, (unsigned long)tdeep, (unsigned long)tgrew, (unsigned long)tbad);
     printf("FAR_EQ DONE\n");
     for (;;) thd_sleep(100);
 }
