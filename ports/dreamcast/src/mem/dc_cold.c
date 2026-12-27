@@ -168,17 +168,17 @@ static void l2_play_start(void) {
  * frame does not count until it comes back once); the next tier (in the load
  * too: its last update runs some of it); in play, the other file pages of the load; then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
  * the rest of their class is on the same pages of the rare tier). Once a play has asked for FK_MANY file pages, the ones it has not asked for go before the next
- * tier: no stage is known to do both. A period counts within a load or a play only (l2_phase). The warm tier is the code of loads and talk scenes: with those outside
- * play, behind them in play (0x8000). Between a stage and the next load the enemy overlay's pages keep their rank: most stage changes load the
+ * tier: no stage is known to do both. A period counts within a load or a play only (l2_phase). The warm tier is the code of loads and talk scenes, but also what
+ * builds the objects of the next part of a stage: outside play with those, in play with the next tier (behind the file pages it went first, and
+ * came back one seek a page when the play moved on). Between a stage and the next load the enemy overlay's pages keep their rank: most stage changes load the
  * same overlay again. */
 static uint32_t l2_due(uint32_t pg) {
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
         if (pg >= FK_BASE) { const uint32_t k = pg - FK_BASE; return fk_gen[k] != fk_now ? ~0u : fk_ls[k] && !fk_pl[k] ? (!play_on ? 0x7FF9u : fk_ah[k] ? 0x7FFEu : 0x7FFCu) : fk_ah[k] ? ~0u : !play_on || fk_pl[k] > 1 ? 0x7FFAu : !fk_pl[k] && fk_npl >= FK_MANY ? 0x7FFCu : 0x7FFEu; }
         if (play_on && play_pi[pg]) return 0x7FFBu;
-        if (pg - next_pg < next_n) return 0x7FFDu;
-        if (pg < L2_HEAD || pg - vu_pg < vu_n) return 0x7FFFu;
-        if (pg - warm_pg < warm_n) return play_on ? 0x8000u : 0x7FFFu;
+        if (pg - next_pg < next_n || (play_on && pg - warm_pg < warm_n)) return 0x7FFDu;
+        if (pg < L2_HEAD || pg - vu_pg < vu_n || pg - warm_pg < warm_n) return 0x7FFFu;
         return (play_on || (left && pg >= DC_OVL_L2KEY)) && cd_gen[pg] == fk_now ? 0x7FFFu : ~0u;
     }
     return per > age ? per - age : 0;
@@ -1349,15 +1349,18 @@ static void tiers_init(void) {
     tier_pages(__cold_tier_next, __cold_tier_warm, &next_pg, &next_n);
     tier_pages(__cold_vu1_play, __cold_vu1_play_end, &vu_pg, &vu_n);
 }
-/* In play, once the stage list is pinned: a page of the next tier that neither a frame nor L2 holds (the load's own code or its textures
- * took the slot after warm_load) is read again, one at a time, while L2 has a slot for it that holds nothing worth as much. Nothing waits
- * for the read (120-600 ms): it is queued here and filed by a later tick (next_poll), so play_watch stays on time. It is not urgent and
+/* In play, once the stage list is pinned: a page of the next or warm tier that neither a frame nor L2 holds (the load's own code or its textures
+ * took the slot after warm_load) is read again, one at a time in disc order (the next as soon as one is in: one seek for all of them), while L2 has a slot for it that holds nothing worth as much. Nothing waits
+ * for a read: it is queued here and filed later (next_poll, every 20 ms while one is under way), so play_watch stays on time. It is not urgent and
  * holds no pager lock: a page-in of the game goes on beside it, its disc read goes first (of the same page too: that is read twice). */
 static uint8_t next_try[32];                              /* frames taken for a page in this play (after it: left_keep): again only into a spare slot (textures took the
                                                            * slot and gave it back; at night the file pages have it, and keep it), 4 at most */
 static dc_disc_req next_rq;
 static void *next_f;                                      /* the frame being read into; NULL: no read under way */
 static uint32_t next_rd, next_t0;                         /* its page, start (ms) */
+static volatile uint8_t next_go, next_due;                /* the play's stage list is in place: the sweep may run; it still has pages to read */
+extern int dc_vm_ahead_on(void) __attribute__((weak));    /* dc_vmem.c: a file page is being read ahead */
+int dc_cold_code_due(void) { return next_due; }           /* the file read-ahead starts no page meanwhile: the drive stays with one sweep */
 static void next_poll(void) {                             /* every tick, in play or not */
     if (!next_f || (next_rq.state != DC_DISC_REQ_OK && next_rq.state != DC_DISC_REQ_ERR)) return;
     const uint32_t pg = next_rd;
@@ -1378,14 +1381,17 @@ static int next_read(uint32_t pg, int spare) {             /* queue the read of 
 }
 static void next_keep(void) {
     if (next_f) return;
-    for (uint32_t pg = next_pg; pg < next_pg + next_n; pg++) {
-        uint8_t *t = &next_try[(pg - next_pg) & 31];
+    if (!next_due && dc_vm_ahead_on && dc_vm_ahead_on()) return;   /* the file page under way first; it is one */
+    for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) {   /* the next tier, then the rest of the warm one */
+        uint8_t *t = &next_try[(pg - warm_pg) & 31];
         if (*t >= 4 || !page_away(pg)) continue;
         const int r = next_read(pg, *t > 0);
         if (!r) continue;
         if (r > 0) ++*t;
+        next_due = next_f != NULL;
         return;
     }
+    next_due = 0;
 }
 #define PW_MAX 24u   /* pages listed at stage entry: core first, then the rest of the gameplay cluster (pinned up to the
                       * pin limit, frames - DC_VM_PIN_SPARE; past it they are only copied in and the clock keeps them) */
@@ -1521,7 +1527,7 @@ static void play_watch(void) {
         if (active) { fp_flush(); sl_print(); }               /* play left within the 10 s */
 #endif
         if (active) { left = 1; memset(next_try, 0, sizeof next_try); pl_flush(); play_pages(); printf("cold: play end (%u pinned head pages held: slots still lent)\n", (unsigned)__builtin_popcount(keep)); }   /* tests/mem/faultphase.py: stage play spans */
-        core_pinned = 0; core_pages = 0; active = 0; play_on = 0; ps_ok = 0; lend_pg = keep; lend_tick = 0;
+        core_pinned = 0; core_pages = 0; active = 0; play_on = 0; next_go = next_due = 0; ps_ok = 0; lend_pg = keep; lend_tick = 0;
         if (key || m != MODE_ACTION) left = 0;
         else if (left && ms == MS_RESULT) left_keep();            /* not in state 10: a miss goes back to play without a load */
         if (warm) warm_load(m);
@@ -1574,7 +1580,7 @@ static void play_watch(void) {
     ps_ok = next >= core_pages;
     if (next >= core_pages && !(++hot_tick & 7)) play_hot(0); /* list done: every 2 s (8 reporter ticks) */
     if (next >= core_pages && lend_tick < PH_LEND && ++lend_tick == PH_LEND) l2_lend();   /* (a pause does not lend) */
-    if (lend_tick >= PH_LEND) next_keep();
+    if (lend_tick >= PH_LEND) { next_go = 1; next_keep(); }
     if (l2_lent) dc_vm_zr_migrate(4);                        /* RAM zframes into the lent VRAM, pool frames to ANON */
 }
 static void *rate_reporter(void *a) {
@@ -1587,9 +1593,17 @@ static void *rate_reporter(void *a) {
 #endif
     for (;;) {
         const uint64_t now = timer_ms_gettime64();
-        if (now < due && sem_wait_timed(&ps_wake, (unsigned)(due - now)) == 0) {
-            if (ps_ok && ps_n >= PS_MIN) play_storm();         /* ps_n: 0 after a look, so signals left over do nothing */
-            continue;
+        if (now < due) {
+            const unsigned w = (unsigned)(due - now), sw = next_f && w > 20 ? 20 : w;   /* a page of the sweep is under way: look often */
+            if (sem_wait_timed(&ps_wake, sw) == 0) {
+                if (ps_ok && ps_n >= PS_MIN) play_storm();     /* ps_n: 0 after a look, so signals left over do nothing */
+                continue;
+            }
+            if (sw < w) {
+                next_poll();
+                if (!next_f && next_go && play_on) next_keep();
+                continue;
+            }
         }
         next_poll();
         play_watch();
