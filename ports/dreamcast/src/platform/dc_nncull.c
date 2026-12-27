@@ -74,27 +74,55 @@ NC_INLINE nc_v3 nc_centre(const float *c, const float *m) {   /* func_00518230: 
     return p;
 }
 
+/* the four planes at pl against the sphere x, y, z: 0 no distance is over n, 1 one is, 2 one is over r as well (-|r| for n: outside) */
+NC_INLINE uint32_t nc_four(const float *pl, nc_v3 p, float n, float r) {
+#ifdef __sh__
+    float a, b, c, d, e, f, g, h; uint32_t v;   /* the products side by side: ~26 cycles when none is over n */
+    __asm__ __volatile__(
+        "fmov.s @%[p]+,%[a]\n  fmov.s @%[p]+,%[b]\n"
+        "fmov.s @%[p]+,%[c]\n  fmul %[y],%[a]\n"
+        "fmov.s @%[p]+,%[d]\n  fmul %[z],%[b]\n"
+        "fmov.s @%[p]+,%[e]\n  fmul %[y],%[c]\n"
+        "fmov.s @%[p]+,%[f]\n  fmul %[z],%[d]\n"
+        "fmov.s @%[p]+,%[g]\n  fmul %[x],%[e]\n"
+        "fmov.s @%[p]+,%[h]\n  fmul %[z],%[f]\n"
+        "fadd %[a],%[b]\n fmul %[x],%[g]\n fadd %[c],%[d]\n fmul %[z],%[h]\n fadd %[e],%[f]\n"
+        "fcmp/gt %[n],%[b]\n bt 1f\n fadd %[g],%[h]\n"
+        "fcmp/gt %[n],%[d]\n bt 2f\n fcmp/gt %[n],%[f]\n bt 2f\n fcmp/gt %[n],%[h]\n bt 2f\n"
+        "bra 9f\n mov #0,%[v]\n"
+        "1: fadd %[g],%[h]\n"
+        "2: fcmp/gt %[r],%[b]\n mov #2,%[v]\n bt 9f\n fcmp/gt %[r],%[d]\n bt 9f\n fcmp/gt %[r],%[f]\n bt 9f\n fcmp/gt %[r],%[h]\n bt 9f\n"
+        "mov #1,%[v]\n"
+        "9:"
+        : [p] "+r"(pl), [a] "=&f"(a), [b] "=&f"(b), [c] "=&f"(c), [d] "=&f"(d), [e] "=&f"(e), [f] "=&f"(f), [g] "=&f"(g), [h] "=&f"(h), [v] "=&r"(v)
+        : [x] "f"(p.x), [y] "f"(p.y), [z] "f"(p.z), [n] "f"(n), [r] "f"(r), "m"(*(const float (*)[8])pl) : "t");
+    return v;
+#else
+    float c = p.y;
+    uint32_t v = 0;
+    for (int i = 0; i < 4; i++, pl += 2) {
+        const float d = p.z * pl[1] + c * pl[0];
+        if (!(d <= r)) return 2;
+        if (!(d <= n)) v = 1;
+        if (i == 1) c = p.x;
+    }
+    return v;
+#endif
+}
 static uint32_t nc_sphere(nc_v3 p, float r) {
     const uint32_t dep = nc_depth(p.z, r);
     const float *pl = NC_P(NC_PL), n = -r;
     uint32_t cross = dep;
     if (dep == 0x10) return dep;
     if (NC_W(NC_MODE) != 1) {
-        float c = p.y;
-        for (int i = 0; i < 4; i++, pl += 2) {
-            const float d = p.z * pl[1] + c * pl[0];
-            if (!(d <= r)) return 0x10;
-            if (!(d <= n)) cross |= 1;
-            if (i == 1) c = p.x;
+        const float *const outer = pl + 8;
+        for (float a = -fabsf(r), b = r;; a = b = n, pl = outer) {
+            const uint32_t v = nc_four(pl, p, a, b);
+            if (pl == outer) return v ? 0 : 0x20;
+            if (v == 2) return 0x10;
+            if (!(dep | v)) return 2;
+            if (dep) return dep;
         }
-        if (!cross) return 2;
-        if (dep) return dep;
-        c = p.y;
-        for (int i = 0; i < 4; i++, pl += 2) {
-            if (!(p.z * pl[1] + c * pl[0] <= n)) return 0;
-            if (i == 1) c = p.x;
-        }
-        return 0x20;
     }
     float d = p.y - pl[0] - pl[1];
     if (!(d <= r)) return 0x10;
@@ -195,6 +223,53 @@ uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) {
     return v;
 }
 
+/* a box against the four planes at pl: k = its half axes along y and the centre's y, then the same along x; az, bz, cz, z along z.  0 inside, 1 across
+ * one, 2 outside one; outer: across one is enough, the rest is not looked at */
+NC_INLINE uint32_t nc_box4(const float *pl, const float *k, float az, float bz, float cz, float z, uint32_t outer) {
+#ifdef __sh__
+    float A, B, r, s, t, u, a, b, c, q; uint32_t v, n;   /* ~25 cycles a plane */
+    __asm__ __volatile__(
+        "mov #4,%[n]\n mov #0,%[v]\n"
+        "0: fmov.s @%[k]+,%[a]\n fmov.s @%[k]+,%[b]\n fmov.s @%[k]+,%[c]\n fmov.s @%[k]+,%[q]\n"
+        "1: fmov.s @%[p]+,%[A]\n fmov.s @%[p]+,%[B]\n fmov %[az],%[r]\n"
+        "fmul %[B],%[r]\n   fmov %[a],%[s]\n"
+        "fmul %[A],%[s]\n   fmov %[bz],%[t]\n"
+        "fmul %[B],%[t]\n   fmov %[b],%[u]\n"
+        "fmul %[A],%[u]\n   dt %[n]\n"
+        "fadd %[s],%[r]\n   fmov %[cz],%[s]\n"
+        "fmul %[B],%[s]\n"
+        "fadd %[u],%[t]\n   fmov %[c],%[u]\n"
+        "fmul %[A],%[u]\n   fabs %[r]\n"
+        "fmul %[z],%[B]\n"
+        "fmul %[q],%[A]\n   fabs %[t]\n"
+        "fadd %[u],%[s]\n"
+        "fadd %[t],%[r]\n"
+        "fadd %[A],%[B]\n"
+        "fabs %[s]\n"
+        "fadd %[s],%[r]\n"
+        "fcmp/gt %[r],%[B]\n bt 8f\n"
+        "fneg %[r]\n"
+        "fcmp/gt %[r],%[B]\n bt 5f\n"
+        "4: tst #1,%[n]\n bf 1b\n tst %[n],%[n]\n bf 0b\n bt 9f\n"
+        "5: tst %[w],%[w]\n bt/s 4b\n mov #1,%[v]\n bra 9f\n nop\n"
+        "8: mov #2,%[v]\n"
+        "9:"
+        : [p] "+r"(pl), [k] "+r"(k), [A] "=&f"(A), [B] "=&f"(B), [r] "=&f"(r), [s] "=&f"(s), [t] "=&f"(t), [u] "=&f"(u),
+          [a] "=&f"(a), [b] "=&f"(b), [c] "=&f"(c), [q] "=&f"(q), [v] "=&r"(v), [n] "=&z"(n)
+        : [az] "f"(az), [bz] "f"(bz), [cz] "f"(cz), [z] "f"(z), [w] "r"(outer), "m"(*(const float (*)[8])pl), "m"(*(const float (*)[8])k) : "t");
+    return v;
+#else
+    uint32_t v = 0;
+    for (int j = 0; j < 4; j++, pl += 2) {
+        if (j == 2) k += 4;
+        const float A = pl[0], B = pl[1];
+        const float r = fabsf(az * B + k[0] * A) + fabsf(bz * B + k[1] * A) + fabsf(cz * B + k[2] * A), d = z * B + k[3] * A;
+        if (!(d <= r)) return 2;
+        if (!(d <= -r)) { v = 1; if (outer) return 1; }
+    }
+    return v;
+#endif
+}
 uint32_t __wrap_func_005157C0(uint32_t a0, uint32_t a1, float hx, float hy, float hz) {
     const float *m = NC_P(a1), *pl = NC_P(NC_PL);
     const nc_v3 p = nc_centre(NC_P(a0), m);
@@ -203,24 +278,14 @@ uint32_t __wrap_func_005157C0(uint32_t a0, uint32_t a1, float hx, float hy, floa
     uint32_t cross = dep;
     if (dep == 0x10) return dep;
     if (NC_W(NC_MODE) != 1) {
-        /* i: 0 y, 1 x, 2 outer y, 3 outer x; two planes each */
-        for (int i = 0; i < 4; i++) {
-            const int k = !(i & 1);
-            const float a = hx * m[k], b = hy * m[4 + k], c = hz * m[8 + k], q = k ? p.y : p.x;
-            for (int j = 0; j < 2; j++, pl += 2) {
-                const float A = pl[0], B = pl[1];
-                const float r = fabsf(az * B + a * A) + fabsf(bz * B + b * A) + fabsf(cz * B + c * A), d = p.z * B + q * A;
-                if (i < 2) {
-                    if (!(d <= r)) return 0x10;
-                    if (!(d <= -r)) cross |= 1;
-                } else if (!(d <= -r)) return 0;
-            }
-            if (i == 1) {
-                if (!cross) return 2;
-                if (dep) return dep;
-            }
+        const float k[8] = {hx * m[1], hy * m[5], hz * m[9], p.y, hx * m[0], hy * m[4], hz * m[8], p.x};   /* y, x */
+        for (uint32_t outer = 0;; outer = 1, pl += 8) {
+            const uint32_t v = nc_box4(pl, k, az, bz, cz, p.z, outer);
+            if (outer) return v ? 0 : 0x20;
+            if (v == 2) return 0x10;
+            if (!(dep | v)) return 2;
+            if (dep) return dep;
         }
-        return 0x20;
     }
     const float rx = fabsf(hx * m[0]) + fabsf(hy * m[4]) + fabsf(hz * m[8]);
     const float ry = fabsf(hx * m[1]) + fabsf(hy * m[5]) + fabsf(hz * m[9]);
