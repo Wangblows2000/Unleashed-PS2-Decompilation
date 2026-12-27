@@ -715,6 +715,9 @@ pinned.py follows relocations: run it on the ELF before litpack (the Makefile do
 **Estimate, not measured in a run**: replay of the five traces of 24 Dec: 14 % fewer missed literal lines on their own (c20: 101,218 -> 87,225), 0.2-0.35 ms an update.
 The profile names functions and values, so it survives a rebuild; litpack prints how many of its reads it found (c20: 55 %, the tree it was traced in: 95 %). Make it again when a new trace set exists:
 `tools/prof/litprof.py src/mem/lit_reads.xz sym.elf dr.trc:3 egb.trc:3 n3.trc:4 m60.trc:2 tut.trc:2`
+Remade from ten c21b traces (dr:3 egb:3 n3:4 m60:2 tut:2 euc:4 ptr:4 s07:4 k18:4 i18:16). Missed literal lines on c21b's ELF, the last 400,000 runs of each trace, layout as linked / the file before / this file:
+dr 14791 / 13122 / 10955, egb 13483 / 12236 / 10302, m60 15776 / 14516 / 13122, tut 16491 / 14845 / 12116, euc 8677 / 7787 / 6703, s07 13963 / 12730 / 11019; traces it was not made from: j18 6803 / 5776 / 5293,
+k07 14157 / 12819 / 10728, l06 15763 / 14179 / 12179, ptr.1 16073 / 14610 / 12599, s06 15395 / 13766 / 11737. **Replay only, not run.**
 
 ### Tables, hw-int 2026-12-22 (release flags; ms per game update at 200 MHz)
 | Window | instructions | issue | I-stall (misses) | D-stall (read / write misses, write-backs) | uncached | busy |
