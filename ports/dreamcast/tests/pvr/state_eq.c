@@ -61,6 +61,11 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) { 
 static void fDtSetTAParameters(void *h, const void *f, const void *v) { ((uint32_t *)h)[3] ^= 0x55; }
 #define never_state(a, b, c, d) ((void)0)
 #include STATE_INC
+#ifdef GS_BY_CTX
+#define GSC(r, x) gs.c[x].r
+#else
+#define GSC(r, x) gs.r[x]                                    /* a version from before the registers lay by context */
+#endif
 static int gfx_ok;
 #define R(f) (uint32_t)(f)
 static void flush(void) { late_end(); tg[0].open = (int)(gen % 3) - 1; zk = gen & 1; if (tg[0].open >= 0) scn[tg[0].open].tr_seen = scn[tg[0].open].pt_seen = 0; }
@@ -74,23 +79,23 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 8; i++) { tg[i].screen = i < 3; tg[i].open = -1; tg[i].latest = i & 1 ? -1 : 0; tg[i].sx = 1.0f; tg[i].sy = 1.0714f; tg[i].pw = 640; tg[i].ph = 480; }
     for (int i = 0; i < 64; i++) { pb[i].ge1 = (uint16_t)h32(i) | (i & 1 ? 0xFFFF : 0); pb[i].ge80 = (uint16_t)h32(i + 99) & pb[i].ge1; }
     tgr_lo = 0x100; tgr_hi = 0x140;
-    for (int c = 0; c < 2; c++) { gs.frame[c] = 0xA0000; gs.scissor[c] = 639u << 16 | (uint64_t)447 << 48; gs.xyoff[c] = 0x7000 | (uint64_t)0x7200 << 32; gs.test[c] = 0x50000; gs.zbuf[c] = 0x31000000; }
+    for (int c = 0; c < 2; c++) { GSC(frame, c) = 0xA0000; GSC(scissor, c) = 639u << 16 | (uint64_t)447 << 48; GSC(xyoff, c) = 0x7000 | (uint64_t)0x7200 << 32; GSC(test, c) = 0x50000; GSC(zbuf, c) = 0x31000000; }
     gs.prmodecont = 1;
     long ok = 0;
     for (long t = 0; t < n; t++) {
         const int c = rnd(8) == 0;
         for (int w = rnd(4); w >= 0; w--) {
             const uint32_t k = rnd(64);
-            if (k < 30) { SETR(gs.tex0[c], (uint64_t)(rnd(30) ? 0x400 + rnd(6) * 64 : 0x100 + rnd(8)) | (uint64_t)(rnd(3) ? 0x13 : rnd(2) ? 0x14 : 0) << 20 | (uint64_t)(4 + rnd(4)) << 26 | (uint64_t)(4 + rnd(4)) << 30
+            if (k < 30) { SETR(GSC(tex0, c), (uint64_t)(rnd(30) ? 0x400 + rnd(6) * 64 : 0x100 + rnd(8)) | (uint64_t)(rnd(3) ? 0x13 : rnd(2) ? 0x14 : 0) << 20 | (uint64_t)(4 + rnd(4)) << 26 | (uint64_t)(4 + rnd(4)) << 30
                                    | (uint64_t)(rnd(9) != 0) << 34 | (uint64_t)(rnd(9) == 0) << 35 | (uint64_t)rnd(40) << 37 | (uint64_t)rnd(4) << 56); }
             else if (k < 44) { gen++; dirty |= D_UPL; }                                        /* a texture packet */
-            else if (k < 47) SETR(gs.test[c], te[rnd(8)]); else if (k < 50) SETR(gs.alpha[c], al[rnd(8)] | (uint64_t)(rnd(2) ? 0x80 : rnd(256)) << 32);
-            else if (k < 52) SETR(gs.clamp[c], rnd(16)); else if (k == 52) SETR(gs.tex1[c], rnd(2) << 5);
-            else if (k == 53) SETR(gs.frame[c], (rnd(6) ? 0xA0000 : 0xA0000 + rnd(8)) | (uint64_t)(rnd(4) ? 0 : 0xFFFFFF) << 32 | (uint64_t)rnd(2) << 24);
-            else if (k == 54) SETR(gs.zbuf[c], (uint64_t)(rnd(2) ? 0x31000000 : 0x30000000) | (uint64_t)rnd(2) << 32);
-            else if (k == 55) SETR(gs.scissor[c], (uint64_t)(rnd(2) ? 639 : 300) << 16 | (uint64_t)447 << 48);
+            else if (k < 47) SETR(GSC(test, c), te[rnd(8)]); else if (k < 50) SETR(GSC(alpha, c), al[rnd(8)] | (uint64_t)(rnd(2) ? 0x80 : rnd(256)) << 32);
+            else if (k < 52) SETR(GSC(clamp, c), rnd(16)); else if (k == 52) SETR(GSC(tex1, c), rnd(2) << 5);
+            else if (k == 53) SETR(GSC(frame, c), (rnd(6) ? 0xA0000 : 0xA0000 + rnd(8)) | (uint64_t)(rnd(4) ? 0 : 0xFFFFFF) << 32 | (uint64_t)rnd(2) << 24);
+            else if (k == 54) SETR(GSC(zbuf, c), (uint64_t)(rnd(2) ? 0x31000000 : 0x30000000) | (uint64_t)rnd(2) << 32);
+            else if (k == 55) SETR(GSC(scissor, c), (uint64_t)(rnd(2) ? 639 : 300) << 16 | (uint64_t)447 << 48);
             else if (k == 56 && !rnd(6)) SETR(gs.prmodecont, rnd(2)); else if (k == 57) SETR(gs.prmode, rnd(256) << 3);
-            else if (k == 58) SETR(gs.xyoff[c], (uint64_t)(0x7000 | rnd(2) << 4) | (uint64_t)0x7208 << 32); else gs_prim((rnd(5) ? 4 : rnd(7)) | (rnd(8) ? gs.prim & 0x7F8 : (uint32_t)rnd(256) << 3 | 0x10));
+            else if (k == 58) SETR(GSC(xyoff, c), (uint64_t)(0x7000 | rnd(2) << 4) | (uint64_t)0x7208 << 32); else gs_prim((rnd(5) ? 4 : rnd(7)) | (rnd(8) ? gs.prim & 0x7F8 : (uint32_t)rnd(256) << 3 | 0x10));
         }
         const uint32_t e = rnd(40);
         if (e == 0) { geo.ok = 0; dirty = 1; pt_lock = 0; }                               /* flip */

@@ -218,7 +218,7 @@ int main(int argc, char **argv) {
             streams += strm >= 0;
             if ((f & 2) && rn(8)) continue;                                           /* many meshes in a row: the queue fills */
             if (rn(3) == 0) { VU_SCLOSE(); }                                         /* the batch ends: as a register write does it, */
-            else if (rn(3) == 0) { ad1(0x42, gs.alpha[0]); flush(); dc_vu1_ta_close(); }
+            else if (rn(3) == 0) { ad1(0x42, gs.c[0].alpha); flush(); dc_vu1_ta_close(); }
             else if (rn(3) == 0) { VU_SCLOSE(); strip(1 + rn(3), 1); }                /* or a strip that goes on with its last vertices, */
             else continue;                                                            /* or the next mesh joins it, or does not */
             VU_SCLOSE();                                                              /* (behind register writes meshes may wait) */
