@@ -13,7 +13,7 @@ typedef struct {
     float uv[4], fb, fa, lo, hi;        /* s = uv[0] raw + uv[1], t; fog = fa, fb / w; batches with lo < w < hi are drawn whole */
     uint32_t gen, fam, gz, gw;          /* made from these constants (dc_vu1_kgen, mem[506]) for this program (with the records' format); fam 0: for none */
     uint8_t cull, orth, r_[2];          /* PVR_CULLING_*; w = 1 on every vertex */
-    float xu, xv, r2_;                  /* a turned second layer (strip_two): s += xu raw t, t += xv raw s */
+    float xu, xv, wa;                   /* a turned second layer (strip_two): s += xu raw t, t += xv raw s; wa: with wok, keep's slack a step of the grid */
     float en[4], wl, P, gb;             /* dc_strip.c lengths, for the drawn area of wok; gb: a sphere nearer than gb r may cross the clipper's window */
     uint32_t wok;                       /* S.wgen they were made at; 0: not made */
 } __attribute__((aligned(32))) dc_rows_t;
@@ -66,7 +66,7 @@ typedef struct {
     uint32_t fogmask, rgbor; const uint8_t *alut; uint32_t mode;
     uint32_t list, serial, textured, avmin;
     const struct dc_nm1 *h; const dc_rows_t *K;
-    uint32_t in;                        /* dc_strip.c whole: every batch is inside the drawn area it was kept with (K->wok) */
+    uint32_t in;                        /* dc_strip.c kin: every batch is inside the drawn area it was kept with (K->wok) */
 } __attribute__((aligned(32))) dc_tp_t;
 extern uint32_t dc_tp_n;                          /* records waiting */
 dc_tp_t *gs_pvr_tp_new(uint32_t need, uint32_t a, const float *zl);

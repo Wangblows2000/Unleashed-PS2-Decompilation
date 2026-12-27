@@ -41,6 +41,7 @@ static const dc_rows_t *rkept;                                    /* the last ke
 dc_strip_s_t dc_strip_s = { .r = rk, .k.x80 = 0x80000000u, .tgen = ~0u, .wgen = 1, .win = { 1.0e30f, 1.0e30f, 1.0e30f, 1.0e30f }, .fns = { dc_strip_n, dc_strip_f } };
 #define S dc_strip_s
 #define SLACK 0x1p-17f
+#define KSLACK 0x1p-15f                  /* keep's: above what plain_rare's tests of the same batches make of it */
 /* a cut batch: at most 24 triangles, a cut one (near plane and four window edges) at most a fan of 6 */
 #define NEAR_MAX (12 * (DC_NM1_VMAX - 2))
 /* The clipper's window (mem[731]: 2048 +- 2040 GS pixels; the GS has 0..4095).  No vertex beyond it may reach the TA: the CLX2 loses far
@@ -370,7 +371,7 @@ NI void lengths(void) {
     const uint32_t in = o < GSW - 1.0f;
     r->gb = in ? 2.05f * (m + o * wl) / (GSW - o) : 3.0e38f;
     r->wl = in ? wl : 1.0e30f;                                    /* a drawn area not inside the clipper's window: never whole */
-    r->wok = S.wgen;
+    r->wok = S.wgen; r->wa = (fabsf(W[0]) + fabsf(W[1]) + fabsf(W[2])) * (65536.0f * KSLACK);
     if ((r->fam & 7) == DC_STRIP_NC) {
         const float ww = dot3(W[0], W[1], W[2], W[0], W[1], W[2]), iw = ww > 0.0f ? 1.0f / ww : 0.0f;
         for (const float *A = r->R[0]; A != r->R[2]; A += 4) {
@@ -380,23 +381,6 @@ NI void lengths(void) {
         P = root(P) * 0.999f;
     }
     r->P = P;
-}
-/* 1: tests() would be 1 for every batch, asked of the whole mesh's sphere without planes and range: inside the drawn area (so inside the clipper's window), between the near plane, the far
- * limit and the depth range known, none small.  (The edges' rounding decides only whether a batch just outside is drawn) */
-NI uint32_t whole(const dc_nm1_t *const h) {
-    if (__builtin_expect(S.r->wok != S.wgen, 0)) lengths();
-    const dc_rows_t *const q = S.r;
-    const dc_nm1_all_t *const m = dc_nm1_all(h);
-    const float *const g = h->grid, *const W = q->R[3], s = g[3], r = 2.0f * (float)m->r2 * s;
-    const float x = g[0] + (float)m->q[0] * s, y = g[1] + (float)m->q[1] * s, z = g[2] + (float)m->q[2] * s;
-    const float w = dot3(W[0], W[1], W[2], x, y, z) + W[3], d = r * q->wl + ((fabsf(W[0] * x) + fabsf(W[1] * y)) + (fabsf(W[2] * z) + fabsf(W[3]))) * SLACK;
-    const float b = w - d, f = w + d;                             /* range's limits, without its divisions: b beyond q->lo, TA_FAR_W and 1 / qhi, f below q->hi and 1 / qlo */
-    if (!(b > q->lo) || !(b > TA_FAR_W) || !(b * S.qhi > 1.0f) || !(f < q->hi) || !(f * S.qlo < 1.0f)) return 0;
-    for (int i = 0; i < 2; i++) {
-        const float *const A = q->R[i], *const e = S.nw + 2 * i, *const n = q->en + 2 * i, v = dot3(A[0], A[1], A[2], x, y, z) + A[3];
-        if (!(v - e[0] * w > r * n[0]) || !(e[1] * w - v > r * n[1])) return 0;
-    }
-    return (q->fam & 7) != DC_STRIP_NC || (float)m->rsmin * s * q->P > SD_SMALL_PX * f;
 }
 /* The entries of a batch across the near plane or the clipper's window: a strip triangle inside both goes on with its strip, any other is
  * cut as the program's clipper cuts it (dc_vu1_native.c c_near_isect, c_xy_isect) and drawn as a strip of its own: first at w = S.r->lo, uv and
@@ -1015,7 +999,7 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
     return 2 - near;
 }
 enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };                       /* strip_run's */
-/* h's batches on the rows in S, fr entries in unused chunks at least; in: whole(h); *pp: its first record, then that of the first batch not done.  Returns the batches done */
+/* h's batches on the rows in S, fr entries in unused chunks at least; in: every batch is certain to pass tests() (keep's kin); *pp: its first record, then that of the first batch not done.  Returns the batches done */
 NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t **const pp, const uint32_t in) {
     plain_t L = { .fr = fr };
     const float *const grid = h->grid;
@@ -1085,23 +1069,38 @@ NI uint32_t zends(float *const o, const float b, const float f) {
     o[0] = A + B * S.qlo; o[1] = A + B * S.qhi;
     return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 16.0f * f) & (uint32_t)(A * b + B <= 16777200.0f * b);   /* (16: zf rounds another way) */
 }
+static uint32_t kin;                    /* keep's other answer, kept or not: tests() would be 1 for every batch, asked of the whole mesh's sphere without planes and range: inside the drawn
+                                         * area (so inside the clipper's window), between the near plane, the far limit and the depth range known, none small.  Holds for the rows' wok.  (The edges'
+                                         * rounding decides only whether a batch just outside is drawn) */
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     dc_rows_t *const K = S.r;
-    const float *const W = S.r->R[3], *const g = h->grid, s = g[3];
+    const float *const W = K->R[3], *const g = h->grid, s = g[3];
+    kin = 0;
     if (K->wok != S.wgen) lengths();
-    const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
-    const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * 0x1p-15f, n = len3(w0, w1, w2) * 1.001f;
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
     const float lo = K->lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
-    uint32_t need = h->nv + 8 + TA_CHUNK, am = 255;               /* (a header, a clip rectangle and the strip before it; the chunk's rest) */
+    uint32_t need = h->nv + 8 + TA_CHUNK, am, wide = 0;           /* (a header, a clip rectangle and the strip before it; the chunk's rest).  wide: some depth beyond the range known (0.1 % before its ends) */
     float bm = 3.0e38f, fm = 0.0f, zl[2];                         /* the nearest and the farthest w drawn */
-    const dc_nm1_all_t *const m = dc_nm1_all(h);
-    uint32_t wide = 0;                                            /* some depth beyond the range known (0.1 % before its ends) */
     {                                                             /* the whole mesh first: most have no batch near the near plane or the window's edge */
-        const float c = ((w0 * (float)m->q[0] + w1 * (float)m->q[1]) + w2 * (float)m->q[2]) + wc, d = 2.0f * (float)m->r2 * n + e, b = c - d, f = c + d;
+        const dc_nm1_all_t *const m = dc_nm1_all(h);
+        const float r = 2.0f * (float)m->r2 * s, x = g[0] + (float)m->q[0] * s, y = g[1] + (float)m->q[1] * s, z = g[2] + (float)m->q[2] * s;
+        const float w = dot3(W[0], W[1], W[2], x, y, z) + W[3];
+        const float d = (r * K->wl + ((fabsf(W[0] * x) + fabsf(W[1] * y)) + (fabsf(W[2] * z) + fabsf(W[3]))) * KSLACK) + K->wa * s, b = w - d, f = w + d;
         if (!nc && f < lo) return 1;                              /* behind: nothing to draw later either */
-        if ((uint32_t)(f < K->hi) & (uint32_t)(b > lo) & (uint32_t)(b > gb * (float)m->rmax) & (uint32_t)(f * qlo < 0.999f) & (uint32_t)(b * qhi > 1.001f)) { am = m->am; goto kept; }
+        if ((uint32_t)(f < K->hi) & (uint32_t)(b > lo) & (uint32_t)(b > gb * (float)m->rmax) & (uint32_t)(f * qlo < 0.999f) & (uint32_t)(b * qhi > 1.001f)) {
+            uint32_t o = (uint32_t)(b > TA_FAR_W) & ((nc ^ 1) | (uint32_t)((float)m->rsmin * s * K->P > SD_SMALL_PX * f));
+            const float *A = K->R[0], *e = S.nw, *n = K->en;
+            for (int i = 2; i; i--, A += 4, e += 2, n += 2) {      /* inside both edges; beyond one: so is every batch */
+                const float v = dot3(A[0], A[1], A[2], x, y, z) + A[3], p = v - e[0] * w, q = e[1] * w - v, lp = r * n[0], lq = r * n[1];
+                if ((uint32_t)(p < -lp) | (uint32_t)(q < -lq)) return 1;
+                o &= (uint32_t)(p > lp) & (uint32_t)(q > lq);
+            }
+            kin = o; am = m->am;
+            goto kept;
+        }
     }
+    const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
+    const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * KSLACK, n = len3(w0, w1, w2) * 1.001f;
     am = 255;
     const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const te = t + h->nb;
     do {
@@ -1127,7 +1126,7 @@ kept:;
     dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
     if (!q) return 0;
     q->h = h; q->K = rkept = K;
-    q->in = wide ? 0 : whole(h);                                  /* (the range known only grows until it is drawn) */
+    q->in = kin;                                                  /* (the range known only grows until it is drawn) */
     __asm__("" : : : "memory");
     dc_tp_n++;                                                    /* (last: the record is whole) */
     return 1;
@@ -1148,7 +1147,7 @@ uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h
             fr = gs_pvr_vu_run(0x1C, &S, ROOM);
             if (!fr || (STALE(v, fam) && !rows(v, fam))) return 0;
         }
-        c = plain_go(h, fr, pp, whole(h));
+        c = plain_go(h, fr, pp, S.r->wok == S.wgen ? kin : 0);
     }
     if (c) { v->tops = top[(c - 1) & 1]; v->tpc = cont; }         /* ran */
     return c;
@@ -1157,7 +1156,7 @@ void dc_strip_go(const dc_tp_t *const q) {
     const dc_nm1_t *const h = q->h;
     if (S.r != q->K) { S.r = (dc_rows_t *)q->K; S.tgen = ~0u; S.grid = NULL; }
     const uint32_t *p = (const uint32_t *)(dc_nm1_batches(h) + h->nb);
-    const uint32_t c = plain_go(h, 1 << 28, &p, S.r->wok == S.wgen ? q->in : whole(h));                  /* (its room is kept free: gs_pvr_tp_new) */
+    const uint32_t c = plain_go(h, 1 << 28, &p, S.r->wok == S.wgen ? q->in : 0);                  /* (its room is kept free: gs_pvr_tp_new) */
 #ifndef DC_NOSTATS
     static uint32_t bad;
     if (c != h->nb && ++bad <= 8) printf("VU1-GUARD kept mesh: %lu of %u batches drawn #%lu\n", (unsigned long)c, h->nb, (unsigned long)bad);
