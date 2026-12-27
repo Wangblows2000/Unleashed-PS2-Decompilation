@@ -1101,6 +1101,8 @@ void dc_skin_na(const int16_t *nrm, float *l, uint32_t n);
 void dc_skin_nb(const int16_t *nrm, float *l, uint32_t n, const float *w1);
 void dc_skin_nl(float *l, uint32_t n);
 void dc_skin_e(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
+void dc_skin_e1(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
+void dc_skin_e3(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *m);
 void dc_skin_e2(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, int32_t w);
 void dc_skin_cu(const float *C, const float *l, uint32_t *u, uint32_t n, uint32_t or_);
 /* bone matrices (VU columns, lane 3 free): out[b] = m bone[b], 64 bytes each at a line's start (all written: MOVCA.L); unit = 1: its 3 x 3 part without its scale, the fourth
@@ -1216,14 +1218,16 @@ COLD uint32_t skin_keep(uint32_t *const o, uint32_t dr, const uint32_t starts, u
     *ss = s | 1u << m;
     return m;
 }
-/* the part in work: its vertices once, as entries {command word, x, y, 1 / w, colour, fog}, which the strips' entries are copied from; U2: the second layer's (the colour; with an environment map only {-, -, u, v, colour, fog}).
+/* the part in work: its vertices once, as entries {command word, x, y, 1 / w, colour, fog}, which the strips' entries are copied from; U2: an environment map's {-, -, u, v, colour, fog}.
+ * A second layer without one has its colours in the command words' place (ucmd = 0: they are gone; dc_skin_e1, _e3).
  * Slices of one skin_all find them there when they are of the same part and state (uk) */
 #define UW 6u
-static uint32_t U[UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32))), U2[UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32)));
+static uint32_t U_[8 + UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32))), U2[UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32)));   /* (8: skin_two's dc_skin_cu starts 4 words before U) */
+#define U (U_ + 8)
 static const dc_nm1_part_t *part;
 typedef struct { float M[16]; dc_strip_k_t k; float qm, qc; uint32_t two, co; } ukey_t;
 static ukey_t uk;
-static uint32_t ubad, uset;                                       /* ubad: vertices that may lie outside; uset: uk is right */
+static uint32_t ubad, uset, ucmd;                                 /* ubad: vertices that may lie outside; uset: uk is right; ucmd: the command words are there */
 /* 1: they are there already; else k is noted */
 NI uint32_t u_same(const ukey_t *const k) {
     const uint32_t *const a = (const uint32_t *)k; uint32_t *const b = (uint32_t *)&uk, d = uset ^ 1;
@@ -1235,7 +1239,8 @@ NI uint32_t u_same(const ukey_t *const k) {
 NI uint32_t u_pos(const dc_skin_k_t *const K, const dc_nm1_sk_t *r) {
     uint32_t *u = U, good = 0;
     const dc_nm1_run_t *q = dc_nm1_runs(part), *const e = q + part->nr;
-    if (!U[0]) for (uint32_t i = 0; i < DC_NM1_UMAX; i++) U[UW * i] = 0xE0000000u;
+    if (!ucmd) for (uint32_t i = 0; i < DC_NM1_UMAX; i++) U[UW * i] = 0xE0000000u;
+    ucmd = 1;
     for (; q < e; q++) {
         const uint32_t n = q->n;
         dc_strip_xm(mb + 16 * q->a);
@@ -1620,9 +1625,8 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         even = bones(L, rb, lb, set, 1);
         if (env) even |= env_rows(&v->mem[1012], rb, set, 1) << 1;
     }
-    float m2[6] = { 0 };
-    const float uv2[4] = { m2[0] = M2[0] * (2.0f * k->ua), m2[1] = M2[1] * k->ua + k->ub, m2[2] = M2[2] * (2.0f * k->va), m2[3] = M2[3] * k->va + k->vb };   /* as consts, over the second state's texture */
-    m2[4] = M2[4] * k->ua; m2[5] = M2[5] * k->va;
+    /* u, v = m2 (u, v, 1, 0): as consts, over the second state's texture */
+    const float m2[16] __attribute__((aligned(8))) = { M2[0] * (2.0f * k->ua), M2[5] * k->va, 0, 0, M2[4] * k->ua, M2[2] * (2.0f * k->va), 0, 0, M2[1] * k->ua + k->ub, M2[3] * k->va + k->vb };
     const float lo = 1.0f / S.hi, hi = 1.0f / S.lo;
     const uint32_t c1 = k1.rgbor | (uint32_t)k1.alut[SL.a] << 24, c2 = k->rgbor | (uint32_t)k->alut[a2] << 24;
     float ql = 3.0e38f, qh = -3.0e38f, far = hi < TA_FAR_Q ? hi : TA_FAR_Q;
@@ -1638,11 +1642,11 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         for (int i = 0; i < 16; i++) y.M[i] = S.M[i];
         y.k = S.k; y.qm = K.qm; y.qc = K.qc; y.two = 1; y.co = c1 ^ c2 << 1;
         if (!(u_same(&y) & had)) {
+            ucmd |= (uint32_t)!env;                               /* (nobody reads them here) */
             ubad = u_pos(&K, ur);
             if (env) u_env(ur, even & 2 ? SE.b : NULL, rb, k);
             u_nrm(ur, even & 1 ? lb : NULL, rb, SL.L);
-            if (!env) for (uint32_t i = 0; i < UW * part->nu; i += 8) { __asm__("movca.l %1,@%0" : : "r"(U2 + i), "z"(0) : "memory"); shz_memcpy32_1(U2 + i, U + i); }
-            dc_skin_cu(C2, nl, U2, part->nu, c2);
+            if (env) dc_skin_cu(C2, nl, U2, part->nu, c2); else { dc_skin_cu(C2, nl, U - 4, part->nu, c2); ucmd = 0; }
             if (s1 > 0) dc_skin_cu(SL.C, nl, U, part->nu, c1);
         }
     }
@@ -1653,7 +1657,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         const uint32_t n = ns[i] >> 26, x1 = s1 < 0 || A.d + 8 * n > A.dend, x2 = k->d + 8 * n > k->dend;
         uint32_t *const o1 = x1 ? aside : A.d, *const o2 = x2 ? aside + 8 * (DC_NM1_VMAX + 2) : k->d;
         uint32_t some = 0, dr = 0, m = n, ss = (ns[i] & 0x3FFFFFFu) | 1u << n;   /* some: not every triangle, dr: these */
-        if (env) U_ENV(r, U, o2, n); else dc_skin_e(r, U2, o2, n, uv2);
+        if (env) U_ENV(r, U, o2, n); else dc_skin_e3(r, U, o2, n, m2);
         eols(o2, n, ns[i] & 0x3FFFFFFu);
         if (__builtin_expect((chk | ask) != 0, 0)) {              /* beyond the planes: some; the first batch, a new depth: gs_pvr's answer */
             const f32a *const q = (const f32a *)o2 + 3;
@@ -1681,14 +1685,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             ql = k->qlo; qh = k->qhi; ask = 0;
             if (!(qh < TA_FAR_Q)) { nf = 1; far = hi; }
         }
-        if (s1 > 0) { dc_skin_e(r, U, o1, n, uv1); eols(o1, n, ns[i] & 0x3FFFFFFu); }
-        if ((env == 0) & (uint32_t)((m2[4] != 0.0f) | (m2[5] != 0.0f))) {
-            f32a *e = (f32a *)o2 + 4;
-            for (uint32_t j = 0; j < n; j++, e += 8) {
-                const float a = (float)r[j].uv[0], b = (float)r[j].uv[1];
-                e[0] = (a * m2[0] + m2[1]) + m2[4] * b; e[1] = (b * m2[2] + m2[3]) + m2[5] * a;
-            }
-        }
+        if (s1 > 0) { if (env) dc_skin_e(r, U, o1, n, uv1); else dc_skin_e1(r, U, o1, n, uv1); eols(o1, n, ns[i] & 0x3FFFFFFu); }
         if (__builtin_expect(some, 0)) { m = skin_keep(o2, dr, ns[i] & 0x3FFFFFFu, &ss); if (s1 > 0) skin_keep(o1, dr, ns[i] & 0x3FFFFFFu, &ss); }   /* (both layers: the same triangles) */
         *k->less += less(ss, m, k->vs);
         if (s1 > 0) {

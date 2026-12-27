@@ -229,7 +229,7 @@ static void skin(void) {
     static float mm[8 * 16] __attribute__((aligned(32))), la[3 * (N + 4)] __attribute__((aligned(32))), LM[16] __attribute__((aligned(32))), one[16] __attribute__((aligned(32)));
     static orec_t r[N + 2]; static dc_nm1_sk_t q[N + 4]; static dc_nm1_ev_t e[N + 2];
     static uint32_t A[8 * (N + 3)] __attribute__((aligned(32))), B[8 * (N + 3)] __attribute__((aligned(32))), V[6 * (N + 4)] __attribute__((aligned(32)));
-    uint32_t dp = 0, dn = 0, dc = 0, de = 0, dk = 0, far = 0, most[2] = { 0, 0 }, vs = 0, good = 0;
+    uint32_t dp = 0, dn = 0, dc = 0, de = 0, dk = 0, de1 = 0, de3 = 0, far = 0, most[2] = { 0, 0 }, vs = 0, good = 0;
     static const float w1 = 1.0f / 65535.0f;
     for (int c = 0; c < 8000; c++) {
         const uint32_t n = 1 + rnd() % N, two = rnd() & 1, a = rnd() & 7, b = two ? (a + 1 + rnd() % 7) & 7 : a, o = rnd() & 0xFF000000u;
@@ -258,6 +258,21 @@ static void skin(void) {
         ref_dc_skin_c(one, la, A + 8, n, o); for (int i = 0; i < 16; i++) one[i] = SL.C[i];
         ref_dc_skin_c(one, la, A + 8, n, o); dc_skin_cu(one, nl, V, n, o);
         dc_skin_e(e, V, B + 8, n, uv);
+        {   /* dc_skin_e1, _e3: the colours of a second layer in the command words' place; e1 as e, e3's u v within FTRV's error of the products */
+            static uint32_t D[8 * (N + 3)] __attribute__((aligned(32))); static uint32_t W[6 * (N + 4)] __attribute__((aligned(32)));
+            const float M[16] __attribute__((aligned(8))) = { K.ua, K.fa * 1e-9f, 0, 0, K.fb * 1e-9f, K.va, 0, 0, K.ub, K.vb };
+            memcpy(W, V, sizeof W); for (uint32_t i = 0; i < n; i++) W[6 * i] = rnd();
+            for (uint32_t i = 0; i < 8 * (N + 3); i++) D[i] = i < 8 || i >= 8 + 8 * n ? B[i] : rnd();
+            dc_skin_e1(e, W, D + 8, n, uv); de1 += memcmp(B, D, sizeof D) != 0;
+            for (uint32_t i = 8; i < 8 + 8 * n; i++) D[i] = rnd();
+            dc_skin_e3(e, W, D + 8, n, M);
+            for (uint32_t i = 0; i < n; i++) {
+                const uint32_t *const y = D + 8 + 8 * i, *const v = W + 6 * i; const float *const f = (const float *)y, a = (float)e[i].uv[0], b = (float)e[i].uv[1];
+                const float gu = (a * M[0] + b * M[4]) + M[8], gv = (a * M[1] + b * M[5]) + M[9], t = 4.0e-7f * (fabsf(a) + fabsf(b) + 1.0f) * 3.0f;
+                de3 += y[0] != 0xE0000000u || y[1] != v[1] || y[2] != v[2] || y[3] != v[3] || y[6] != v[0] || y[7] != v[5] || !(fabsf(f[4] - gu) <= t && fabsf(f[5] - gv) <= t);
+            }
+            de3 += memcmp(B, D, 32) != 0 || memcmp(B + 8 + 8 * n, D + 8 + 8 * n, sizeof D - 32 - 32 * n) != 0;
+        }
         uint32_t out = 0;
         for (uint32_t i = 0; i < n; i++) {
             const uint32_t *const x = A + 8 + 8 * i, *const y = B + 8 + 8 * i; const float *const f = (const float *)y;
@@ -270,8 +285,8 @@ static void skin(void) {
         de += memcmp(A, B, 32) != 0 || memcmp(A + 8 + 8 * n, B + 8 + 8 * n, sizeof A - 32 - 32 * n) != 0;
         dk += ok > n - out; good += ok; vs += n;
     }
-    printf("NEAR_EQ skin: 8000 runs, %lu vertices, %lu inside, %lu behind or near; position / fog %lu wrong (at most %lu, two bones %lu steps), inside %lu, normals %lu, colours %lu, entries %lu differ\n", (unsigned long)vs, (unsigned long)good, (unsigned long)far,
-           (unsigned long)dp, (unsigned long)most[0], (unsigned long)most[1], (unsigned long)dk, (unsigned long)dn, (unsigned long)dc, (unsigned long)de);
+    printf("NEAR_EQ skin: 8000 runs, %lu vertices, %lu inside, %lu behind or near; position / fog %lu wrong (at most %lu, two bones %lu steps), inside %lu, normals %lu, colours %lu, entries %lu, second layer %lu + %lu differ\n", (unsigned long)vs, (unsigned long)good, (unsigned long)far,
+           (unsigned long)dp, (unsigned long)most[0], (unsigned long)most[1], (unsigned long)dk, (unsigned long)dn, (unsigned long)dc, (unsigned long)de, (unsigned long)de1, (unsigned long)de3);
 }
 /* dc_strip_f / _n, dc_lit_f / _n against the loops with a divide: x, y, 1 / w within 4 float steps (FSRRA), the fog byte within 1, the rest equal */
 typedef void (*vloop_t)(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
