@@ -75,7 +75,7 @@ GP_INLINE void gp_next(uint32_t c) {
  * the double buffer only and leave STCYCL 4/4, as the constants' own packets do; a mesh still in VIF codes does not count.  0x3F0-0x3F7 (environment map) is not kept: programs write there.
  * Test builds (statistics on) send the packet with GP_SAME in its first NOP: dc_vu1.c compares it with VU1 memory. */
 __attribute__((weak)) uint32_t dc_gp_at;
-static struct { uint32_t ok, w[9][16], in[32], row[4]; } gp_vu __attribute__((aligned(32)));   /* ok: bit = slot, 9: the last product's inputs (in: b, a), its row 0 in row */
+static struct { uint32_t ok, w[9][16], in[32]; } gp_vu __attribute__((aligned(32)));   /* ok: bit = slot, 9: the last product's inputs (in: b, a) */
 enum { GP_MTX = 3, GP_IN = 1 << 9 };
 GP_INLINE void gp_seen(uint32_t t, uint32_t n) { if (dc_gp_at == t) dc_gp_at = t + n; }        /* n bytes of harmless tags at t */
 GP_INLINE void gp_known(uint32_t t) { if (dc_gp_at != t) { dc_gp_at = t; gp_vu.ok = 0; } }
@@ -284,7 +284,6 @@ uint32_t __wrap_func_00536A60(uint32_t kind, uint32_t m) {
 }
 /* camera or projection product a * b straight into the packet of func_00536B00 (dc_meshcull.c) */
 uint32_t func_005184C0(uint32_t, uint32_t, uint32_t);   /* dc_mat4.c */
-extern float dc_vu0_vf[32][4];                          /* the product leaves its row 0 in vf10 */
 static __attribute__((noinline)) uint32_t gp_in(uint32_t a, uint32_t b) {   /* the last product's inputs? else they are now (b's last row differs first) */
     const volatile uint32_t *const p = (const volatile uint32_t *)(uintptr_t)(b & ~15u), *const q = (const volatile uint32_t *)(uintptr_t)(a & ~15u);
     uint32_t *const w = gp_vu.in, y = !(gp_vu.ok & GP_IN);
@@ -309,7 +308,6 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
     gp_known(GP_W(c + 0x24));
     if (gp_in(a, b)) {
 #ifdef DC_NOSTATS
-        for (int i = 0; i < 4; i++) ((uint32_t *)(void *)dc_vu0_vf[10])[i] = gp_vu.row[i];
         return 0;
 #endif
         same = GP_SAME;
@@ -321,7 +319,6 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
     GP_W(d) = 0x01000404u; GP_W(d + 4) = same; GP_W(d + 8) = 0; GP_W(d + 0xC) = 0x6C0401FCu;
     GP_W(g + 0x14) = d + 16;
     func_005184C0(d + 16, a, b);
-    for (int i = 0; i < 4; i++) gp_vu.row[i] = ((const uint32_t *)(const void *)dc_vu0_vf[10])[i];
     return gp_shut(g, c, v, 5 | 1 << 20);
 }
 GP_INLINE uint32_t gp_reg(uint32_t v, uint32_t reg) {   /* a register that gp_rec_ok knows, value < 2^32 */

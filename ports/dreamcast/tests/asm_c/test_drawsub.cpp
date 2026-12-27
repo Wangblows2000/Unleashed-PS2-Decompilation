@@ -7,10 +7,10 @@
  * func_0051D6D0: random node forests (1-24 nodes; child / sibling indices; flag mixes of 8, 0x1000, 0x4000, 0x8000,
  * 0x40000-0x100000; palette slots or -1), stacks near capacity, callback object / argument on or off. The callees not
  * inlined by the native (0051DE70, 0051E0E0, 00518AB0, 0051A470, 00516C70, 005165D0) are stubs that log their
- * arguments and a hash of the 64 bytes at the matrix argument (51DE70 / 51E0E0 also of vf10), then change
+ * arguments and a hash of the 64 bytes at the matrix argument, then change
  * matrices, the callback globals and VU0 registers (node flags too: flag 0x4000 only from 51DE70 / 51E0E0; the other
  * four store no node flag) from a per-pass generator (the same sequence when the calls match). vf0 = {0,0,0,1} in the walks.
- * Compared: memory (the heap region and the globals page), vf10, the call logs, v0 where defined. */
+ * Compared: memory (the heap region and the globals page), the call logs, v0 where defined. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -50,7 +50,7 @@ u32 func_00518850(u32, u32, f32, f32, f32); u32 __wrap_func_00518850(u32, u32, f
 u32 func_00518590(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 __wrap_func_00518590(u32, u32, u32);
 u32 func_00518B00(u32); u32 __wrap_func_00518B00(u32); u32 func_005189D0(u32, u32, u32); u32 __wrap_func_005189D0(int, u32, u32);
 u32 func_00518650(u32, u32, u32); u32 __wrap_func_00518650(u32, u32, int); u32 func_005186D0(u32, u32, u32); u32 __wrap_func_005186D0(u32, u32, int);
-u32 func_00518450(u32, u32); u32 __wrap_func_00518450(u32, u32); u32 func_00518310(u32, u32); u32 __wrap_func_00518310(u32, u32);
+u32 func_00518450(u32, u32); u32 __wrap_func_00518450(u32, u32); u32 func_00518310(u32, u32); u32 func_005364D0(u32, u32, u32); u32 __wrap_func_00518310(u32, u32);
 u32 func_00518750(u32, u32, u32); u32 __wrap_func_00518750(u32, u32, int);
 u32 func_0051CD00(u32); u32 __wrap_func_0051CD00(u32);
 u32 func_0051CD20(u32, u32); u32 __wrap_func_0051CD20(u32, u32);
@@ -92,7 +92,7 @@ static void load(const St &s) {
     memcpy(dc_vu0_vf, s.vf, sizeof s.vf); memcpy(dc_vu0_acc, s.acc, 16);
 }
 static int differ(const St &a, const St &b) {
-    return memcmp(a.heap, b.heap, HSZ) ? 1 : memcmp(a.glob, b.glob, GSZ) ? 2 : memcmp(a.vf[10], b.vf[10], 16) ? 3 : 0;   /* vf10 alone is kept (dc_mat4.c) */
+    return memcmp(a.heap, b.heap, HSZ) ? 1 : memcmp(a.glob, b.glob, GSZ) ? 2 : 0;
 }
 
 /* ---- recording / perturbing stubs ---- */
@@ -105,7 +105,7 @@ static void logc(u32 id, u32 a, u32 b, u32 c, u32 d, u32 e, u32 mat) {
     if (nlg[pass_] >= LOGN) return;
     u32 *L = lg[pass_][nlg[pass_]++];
     L[0] = id; L[1] = a; L[2] = b; L[3] = c; L[4] = d; L[5] = e;
-    L[6] = id > 2 ? 0 : fnv(dc_vu0_vf[10], 16); L[7] = mat ? fnv((void *)(uintptr_t)(mat & ~15u), 64) : 0;
+    L[6] = 0; L[7] = mat ? fnv((void *)(uintptr_t)(mat & ~15u), 64) : 0;
 }
 static void perturb(u32 mat, u32 deleg = 0x4000u) {   /* deleg: node flags of the delegated kind only from the two delegated walks */
     const u32 r = prnd();
@@ -137,7 +137,7 @@ static void report(const char *what, u32 seed, int d, u32 r0, u32 r1) {
                 u32 a, b; memcpy(&a, sref.heap + k, 4); memcpy(&b, s1.heap + k, 4);
                 printf("  first heap difference at %08x: %08x / %08x\n", HEAP + k, a, b); break;
             }
-    if (fails++ < 12) printf("test_drawsub: %s MISMATCH seed %u: state %d (1 heap 2 globals 3 vf10), v0 %08x / %08x, calls %u / %u\n",
+    if (fails++ < 12) printf("test_drawsub: %s MISMATCH seed %u: state %d (1 heap 2 globals), v0 %08x / %08x, calls %u / %u\n",
                              what, seed, d, r0, r1, nlg[0], nlg[1]);
 }
 
@@ -147,7 +147,7 @@ static void test_helpers(void) {
         rs = seed * 0x9E3779B97F4A7C15ull + 7;
         rmem(SCR, 0x400); rvu();
         for (u32 k = 0x300; k < 0x360; k++) *(volatile u8 *)(uintptr_t)(SCR + k) = rnd() & 0xBF;   /* any 4-byte window: no NaN */
-        const u32 which = seed % 13; const int ang = rnd() % 3 ? (int)(rnd() % 0x20000) - 0x10000 : (int)rnd() * (int)(rnd() % 2);
+        const u32 which = seed % 14; const int ang = rnd() % 3 ? (int)(rnd() % 0x20000) - 0x10000 : (int)rnd() * (int)(rnd() % 2);
         const u32 d = SCR + 0x40 * (rnd() % 8) + (rnd() % 4 == 0 ? 4 * (rnd() % 4) : 0);
         const u32 s = rnd() % 5 == 0 ? d : SCR + 0x200 + 0x40 * (rnd() % 4) + (rnd() % 4 == 0 ? 4 * (rnd() % 4) : 0);
         const u32 q = SCR + 0x300 + rnd() % 64;
@@ -177,6 +177,8 @@ static void test_helpers(void) {
             case 10: (p ? __wrap_func_005186D0 : (u32 (*)(u32, u32, int))func_005186D0)(d, s, ang); r[p] = 0; break;
             case 11: (p ? __wrap_func_00518450 : func_00518450)(d, s); r[p] = 0; break;
             case 12: r[p] = (p ? __wrap_func_00518310 : func_00518310)(d, s); break;
+            case 13: if (p) for (int l = 0; l < 4; l++) dc_vu0_vf[10][l] = x + (f32)l;   /* the original twice: its result does not depend on what it finds in vf10 */
+                     func_005364D0(d & ~15u, s & ~15u, SCR + 0x40 * (seed / 14 % 8)); r[p] = 0; break;
             case 8: (p ? __wrap_func_00518750 : (u32 (*)(u32, u32, int))func_00518750)(d, s, ang); r[p] = 0; break;
             default: (p ? __wrap_func_0051CD90 : func_0051CD90)(st); r[p] = 0; break;
             }
@@ -184,7 +186,7 @@ static void test_helpers(void) {
         }
         cases++;
         const int dd = differ(sref, s1);
-        static const char *nm[13] = { "005182E0", "005188A0", "00518850", "00518590", "0051CD00", "0051CD20", "0051CD90", "005189D0", "00518750", "00518650", "005186D0", "00518450", "00518310" };
+        static const char *nm[14] = { "005182E0", "005188A0", "00518850", "00518590", "0051CD00", "0051CD20", "0051CD90", "005189D0", "00518750", "00518650", "005186D0", "00518450", "00518310", "005364D0 (vf10)" };
         if (dd || r[0] != r[1]) report(nm[which], seed, dd, r[0], r[1]);
         if (getenv("DS_DBG") && (u32)atoi(getenv("DS_DBG")) == seed) {
             printf("dbg seed %u which %u d %08x s %08x q %08x\n", seed, which, d, s, q);
