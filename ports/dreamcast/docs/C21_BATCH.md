@@ -108,6 +108,7 @@ Delete this file when the batch is through.
 | 52b38d41b | TLB-miss vector: .cold pages go straight to the paged regions, no counters on NOSTATS discs (hw-coll; read by a666 and ac11) | 0.05-0.15 (estimate) | NOT in c21b; release builds return two instructions after LDTLB (nop, rte): the SH7750 manual asks for one between, Flycast cannot show a fault: a TLB crash or random wrong code on the console = take this out first. Tests that compare the counters need a build without NOSTATS |
 | 7b7dcaf2a | stats line: which skinned paths ran | 0 (stats builds only) | never seen in a run |
 | b62df55ce | Frame Skip: the saved setting decides, Off draws every update | 0 (Auto no longer runs under a saved Off) | run with a loaded save (goes on the c21c disc first) |
+| a1cfcc153 | hw-kos22: store-queue entries only on a new destination, page-in drops the I-cache alone, short mutex_unlock | ~0.1-0.25 estimated (cache model), more with many page-ins | never linked or run; textures or sound broken on the console only: take fc6a70812 out first |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
