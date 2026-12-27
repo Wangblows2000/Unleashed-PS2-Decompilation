@@ -112,6 +112,7 @@ Delete this file when the batch is through.
 | 78c841246 | hw-kos22: memset under 64 B of whole words at the entry | 0.02-0.08 estimated | never linked or run on a disc |
 | 4874c0029 | hw-sys3: CRI vblank check looks at used slots only (8dfccb334, f1d84ed36); INTC masks (f4fab0d6d) | 0.1-0.2 estimated (cache model) | never linked or run; the disc file's create 0x6B9850 in no host session |
 | 657b97bb3 | hw-msgmap: message dispatch 0x10C1A0 with a memo (map, type) -> handler | ~0.08 estimated (Dragon Road) | never linked or run; hit rate in the game unknown |
+| ce8e80a08 | hw-msgmap: overlay handlers named in main-program data are not kept | 0 | as f161e64d3; read by ac11, host test passes |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
