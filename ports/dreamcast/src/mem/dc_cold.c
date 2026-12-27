@@ -1056,17 +1056,22 @@ static void l2_init(void *pool, unsigned nframes) {
 
 static int cold_fill_(void *dst, uint32_t va, uint32_t len, void *arg);
 static int fill_from_l2;                        /* the last cold_fill_ was an L2 hit (verified in l2_get) */
-/* every page-in checked against COLDSUM.BIN: a corrupt page is read again from the disc (twice at most); row F */
+/* every page-in checked against COLDSUM.BIN: a page that is wrong or does not decode is read again from the disc. One that stays wrong is not
+ * run: the fault ends on the hang screen (dc_vmem.c "thread fill failed"). */
+#define COLD_TRIES 6
 static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     uint32_t pg = (va - cold_lo) / DC_VM_FRAME;
     fill_from_l2 = 0;
     uint32_t pt0 = (uint32_t)timer_us_gettime64();
     int rc = cold_fill_(dst, va, len, arg);
     /* an L2 hit was already checked against its slot sum (itself from a checked page): one hash per page-in */
-    for (int t = 0; rc == 0 && !fill_from_l2 && pg < pg_nsum && t < 3; t++) {
-        uint32_t got = sum64k(dst);
-        if (got == page_sum(pg)) break;
-        pg_bad++; DC_CRUMB(CR_L2R, (uint32_t)(0x20000000u + ((uint32_t)t << 24)) | pg, got);
+    for (int t = 0; !fill_from_l2 && pg < pg_nsum && rc <= 0; t++) {
+        const uint32_t got = rc ? 0 : sum64k(dst);
+        if (!rc && got == page_sum(pg)) break;
+        pg_bad++; dc_perf_gd[2]++; DC_CRUMB(CR_L2R, (uint32_t)(0x20000000u + ((uint32_t)t << 24)) | pg, got);
+        printf("cold: page %lu %s (sum %08lx, want %08lx), read %d\n", (unsigned long)pg, rc ? "does not decode" : "wrong", (unsigned long)got,
+               (unsigned long)page_sum(pg), t + 1);
+        if (t + 1 == COLD_TRIES) { rc = -1; break; }
         if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = 0xFFFF;   /* not filed in L2 */
         int old = irq_disable();
         uint32_t s = l2_of[pg];
