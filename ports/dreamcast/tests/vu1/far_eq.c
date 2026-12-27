@@ -54,11 +54,28 @@ static uint32_t t16;                                              /* the header 
 void gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) { dc_vu1_ta_sopen = 1; dc_vu1n_fb_gen++; k->zf = step; s->av = 1; consts(k); s->u16 = t16; }
 /* o has the words of p (float u v), n entries from at, u v as 16-bit floats */
 static uint32_t eq16(const uint32_t *o, const uint32_t *p, uint32_t at, uint32_t n) { for (uint32_t i = 8 * at; i < 8 * (at + n); i++) if (o[i] != ((i & 7) == 4 ? ((p[i] + 0x8000u) & 0xFFFF0000u) | (p[i + 1] + 0x8000u) >> 16 : p[i])) return 0; return 1; }
+/* the triangles of the entries [at, e) of p that are not wholly 2 pixels or more beyond one edge of the drawn area (win), whatever strips they are in: their number, and in h a sum of
+ * their vertices' words.  A batch with a vertex beyond the clipper's window that does not fit its chunk goes triangle by triangle, and only that way leaves out those beyond an edge */
+static uint32_t seen(const uint32_t *const p, uint32_t at, const uint32_t e, uint32_t *const h) {
+    uint32_t n = 0, s = at; *h = 0;
+    for (; at < e; at++) {
+        if (at - s >= 2) {
+            uint32_t o = 15, x = 0;
+            for (uint32_t i = at - 2; i <= at; i++) { const f32a *const v = (const f32a *)p + 8 * i; uint32_t y = 0;
+                o &= (uint32_t)(v[1] < win[0] - 2) | (uint32_t)(v[1] > win[1] + 2) << 1 | (uint32_t)(v[2] < win[2] - 2) << 2 | (uint32_t)(v[2] > win[3] + 2) << 3;
+                for (int j = 1; j < 7; j++) y = (y ^ p[8 * i + j]) * 0x9E3779B1u, y ^= y >> 15;
+                x += y; }
+            if (!o) { n++; x ^= x >> 13; *h += x * 0x85EBCA6Bu; }
+        }
+        if (p[8 * at] >> 28 & 1) s = at + 1;
+    }
+    return n;
+}
 static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; } H; static dc_nnmesh_pk_t *const pk = H.pk; static uint32_t rec[40 * 5 * DC_NM1_VMAX + 32] __attribute__((aligned(32)));
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | 1u | 1u << 18);
-    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0, two = 0, tdeep = 0, tgrew = 0, tbad = 0, lits = 0, lbad = 0;
+    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0, two = 0, tdeep = 0, tgrew = 0, tbad = 0, lits = 0, lbad = 0, lout = 0;
     for (int i = 0; i < 256; i++) al[i] = c8[i] = (uint8_t)i;
     for (int c = 0; c < CASES; c++) {
         static dc_vu1_t v; dc_nm1_t h; memset(&h, 0, sizeof h);
@@ -130,7 +147,7 @@ int main(int argc, char **argv) {
                     const uint32_t ee = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3);
                     if (i == 2) { if (cc != c6 || ee != e6 || !eq16(pool, pool3, at0, ee - at0)) if (lbad++ < 6) printf("FAR_EQ case %d: lit %lu, 16-bit u v: %lu entries, else %lu\n", c, (unsigned long)FL, (unsigned long)(ee - at0), (unsigned long)(e6 - at0)); }
                     else if (!i) { c5 = cc; e5 = ee; l5 = ta_less[0]; memcpy(pool3, pool, 32 * ee); lits += ee - at0; }
-                    else { uint32_t w = 8 * at0; while (w < 8 * ee && pool[w] == pool3[w]) w++; if (ee != at0 || e5 == at0 || cc != nt) if (cc != c5 || ee != e5 || w < 8 * ee || ta_less[0] != l5) if (lbad++ < 6)
+                    else { uint32_t w = 8 * at0, w1, w2; while (w < 8 * ee && pool[w] == pool3[w]) w++; if (ee != at0 || e5 == at0 || cc != nt) if (cc != c5 || ta_less[0] != l5 || ((ee != e5 || w < 8 * ee) && (lout++, seen(pool, at0, ee, &w1) != seen(pool3, at0, e5, &w2) || w1 != w2))) if (lbad++ < 6)
                         printf("FAR_EQ case %d: lit %lu, %lu batches, %lu entries, else %lu, %lu; first other word %lu, less %lu %lu\n", c, (unsigned long)FL, (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)c5, (unsigned long)(e5 - at0), (unsigned long)(w - 8 * at0), (unsigned long)ta_less[0], (unsigned long)l5);
                         c6 = cc; e6 = ee; memcpy(pool3, pool, 32 * ee); }
                     memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
@@ -166,7 +183,7 @@ int main(int argc, char **argv) {
     printf("FAR_EQ %lu runs with a bound, %lu batches by plain_go, %lu meshes whole; other entries than strip_run %lu\n", (unsigned long)near_, (unsigned long)plain, (unsigned long)inside, (unsigned long)other);
     printf("FAR_EQ strip_run: %lu meshes whole, %lu only across an edge, %lu wholly outside (%lu of them drew something batch by batch)\n", (unsigned long)in_, (unsigned long)deep, (unsigned long)out_, (unsigned long)outd);
     printf("FAR_EQ second layer: %lu meshes, %lu whole or only across an edge, %lu of them with a depth beyond the range of its scene; other entries or range than else %lu\n", (unsigned long)two, (unsigned long)tdeep, (unsigned long)tgrew, (unsigned long)tbad);
-    printf("FAR_EQ lit: %lu entries batch by batch; meshes with other ones in one call %lu\n", (unsigned long)lits, (unsigned long)lbad);
+    printf("FAR_EQ lit: %lu entries batch by batch; %lu meshes without some triangles beyond an edge; meshes with other ones in one call %lu\n", (unsigned long)lits, (unsigned long)lout, (unsigned long)lbad);
     printf("FAR_EQ DONE\n");
     for (;;) thd_sleep(100);
 }
