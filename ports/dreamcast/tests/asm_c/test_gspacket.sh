@@ -31,7 +31,7 @@ done
 CXX="g++ -DGP_NO_REC -O1 -w -Isrc/platform -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 for f in $T/m_*.cpp tests/asm_c/test_gspacket.cpp; do o=${f##*/}; $CXX -c -o $T/${o%.cpp}.o $f; done
 # the native packet close, alone out of dc_gamefast.c
-{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at;'
+{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at; extern void dc_gp_gs_off(void) __attribute__((weak));'
   sed -n '/^uint32_t __wrap_func_00537B60/,/^}/p' src/platform/dc_gamefast.c; } > $T/gf.c
 gcc -O1 -w -fno-pie -fno-strict-aliasing -c -o $T/gf.o $T/gf.c
 H="$T/test_gspacket.o $T/m_*.o $T/gf.o -x c"

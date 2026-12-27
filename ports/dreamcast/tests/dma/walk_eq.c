@@ -47,6 +47,8 @@ static uint32_t reg_pkt(uint32_t *w, uint32_t lo, uint32_t rec) {
     for (uint32_t k = 1; k <= n; k++) { w[4 * k] = lo; w[4 * k + 1] = rec >> 16 & 0xFF; w[4 * k + 2] = (rec & 0xFF) + k - 1; w[4 * k + 3] = 0; }
     return n + 1;
 }
+void gs_pvr_reg(uint32_t lo, uint32_t hi, uint32_t r) { const uint32_t p[8] = { 0x8001, 0x10000000u, 0xE, 0, lo, hi, r, 0 }; dc_gs_gif_stream((const uint64_t *)p, 2); }
+void gs_pvr_kept(uint32_t sum, uint32_t which) { GH ^= sum ^ which; }
 void gs_pvr_regs(uint32_t lo, uint32_t rec) { uint64_t p[6]; const uint32_t q = reg_pkt((uint32_t *)p, lo, rec); dc_gs_gif_stream(p, q); }
 void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *g) { (void)a; (void)g; }
 void dc_ps2k_dmac_complete(int ch) { (void)ch; }
@@ -94,12 +96,14 @@ static uint32_t put(uint32_t *at, const uint32_t *w, uint32_t q) { const uint32_
 static void gif_ref(void) {             /* ref NOP + DIRECT q: a GIF packet from the data area */
 #ifdef WALK_REC
     if (rnd(2)) {
-        const uint32_t lo = rnd(3) ? rnd(0x10000) : 0xF0000000u | rnd(0x10000), rec = 0x08000000u | rnd(256) << 16 | rnd(2) << 8 | (0x40 + rnd(8)), q = reg_pkt(W(d), lo, rec),
+        const uint32_t lo = rnd(3) ? rnd(0x10000) : 0xF0000000u | rnd(0x10000), hi = rnd(2) ? rnd(256) : rnd(0x10000) * 0x10001u, one = hi > 0xFF, r = 0x40 + rnd(8),
+                       rec = one ? 0x09000000u | (hi & 0xFFFFFF) : 0x08000000u | hi << 16 | rnd(2) << 8 | r, q = one ? 2 : reg_pkt(W(d), lo, rec),
                        c = rnd(6) ? c0() : rnd(2) ? 0x01000404u : 0x03000000u | rnd(512);         /* a first code with an effect too: tag1_slow */
+        if (one) { uint32_t *w = W(d); w[0] = 0x8001; w[1] = 0x10000000u; w[2] = 0xE; w[3] = 0; w[4] = lo; w[5] = hi; w[6] = r; w[7] = 0; }
 #ifdef WALK_PKT
         tag(a, 3, q, d, c, 0x51000000u | q);
 #else
-        tag(a, 3, 0, lo, c, rec);
+        tag(a, 3, one ? r << 8 | hi >> 24 : 0, lo, c, rec);
 #endif
         d += 16 * q; a += 16;
         return;

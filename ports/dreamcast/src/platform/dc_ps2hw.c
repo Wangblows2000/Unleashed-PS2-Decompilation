@@ -330,17 +330,26 @@ done:
 }
 /* VIF1 chain with TTE: the call / ret stack and the stop flag of the walk */
 typedef struct { uint32_t asr[2], asp, done; } dma_cs_t;
-#define GS_REC_CODE 0x08u          /* second VIFcode of a register record: dc_gspacket.c gp_rec */
+#define GS_REC_CODE 0x08u          /* second VIFcode of a register record, 0x08-0x0A: dc_gspacket.c gp_regs */
 void gs_pvr_regs(uint32_t lo, uint32_t rec);
+void gs_pvr_reg(uint32_t lo, uint32_t hi, uint32_t r);
+void gs_pvr_kept(uint32_t sum, uint32_t which);
+static inline __attribute__((always_inline)) void gs_rec(uint32_t t0, uint32_t v, uint32_t c1) {
+#ifndef DC_NOSTATS
+    if (c1 >> 24 == 0x0A) { gs_pvr_kept(v, c1 & 0xFFFFFF); return; }
+#endif
+    if (c1 >> 24 == GS_REC_CODE) gs_pvr_regs(v, c1);
+    else gs_pvr_reg(v, t0 << 24 | (c1 & 0xFFFFFF), t0 >> 8 & 0xFF);
+}
 /* One tag of a VIF1 TTE chain outside dma_chain1's fast case: its two VIFcodes (vif1_tag), its data and the next tag
  * address, as the generic walk takes the tag; cs->done where that walk stops (refe, ret on an empty stack, end; tadr
  * then stays at the tag). Out of line: the fast loop keeps a small frame. */
 static __attribute__((noinline)) uint32_t tag1_slow(const uint32_t *tag, uint32_t tadr, dma_cs_t *cs) {
     const uint32_t qwc = tag[0] & 0xFFFF, id = (tag[0] >> 28) & 7, addr = tag[1], next = tadr + 16;
-    if (tag[3] >> 24 == GS_REC_CODE && id == 3 && !qwc) {   /* a register record behind a first code that does something: that code, then the record */
+    if ((tag[3] >> 24) - GS_REC_CODE < 3 && id == 3) {   /* a register record behind a first code that does something: that code, then the record */
         const uint32_t t[4] = { tag[0], tag[1], tag[2], 0 };
         vif1_tag(t);
-        gs_pvr_regs(addr, tag[3]);
+        gs_rec(tag[0], addr, tag[3]);
         return next;
     }
     vif1_tag(tag);
@@ -445,10 +454,10 @@ next:
             tadr = to;
             NEXT();
         }
-        if (m1 == GS_REC_CODE) {                                      /* a register record (dc_gspacket.c): always ref, QWC 0 */
+        if (m1 - GS_REC_CODE < 3) {                                   /* a register record (dc_gspacket.c): always ref, QWC no length */
             DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++);
             tadr = to;
-            gs_pvr_regs(tag[1], c1);
+            gs_rec(t0, tag[1], c1);
             NEXT();
         }
         if (__builtin_expect(m1 != 0, 0) && !vif1_count_only(m1)) goto other;

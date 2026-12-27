@@ -1290,4 +1290,5 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 ## hw-iopq (2026-12-27): register records in the DMA tags. NOT run in the game yet, ms NOT measured
 - Count in a RAM dump of Dragon Road (older build): about 260 of some 400 register packets an update are one register or an equal pair: TEXFLUSH 78, FOGCOL 61, TEST_1/2 58, PRMODECONT 39, ZBUF_1/2 23, nearly all of a value that is set already.
 - They cost a packet each: built (gp_words / gp_fill + gp_shut, estimated 0.5-1 us), read again and parsed (dc_gs_gif_stream 0.74 ms for 390 packets in the t18 profile, 1.9 us each). Now a tag only. Estimate -0.35 to -0.4 ms.
-- Left: about 150 material packets of 6-8 registers, of which mostly only TEX0 changes.
+- Then the material packets (gp_regs): 171 packets of three registers and more, 1,058 registers, 206 of them new. By the rule of the code on two RAM dumps: 28 send nothing, 126 one to four records, 17 stay packets; of the 279 smaller ones 233 send nothing (before: a record each).
+  Estimate: 2-2.5 us for each of the 154 packets that go and 0.3 us for each of the 233 records: 0.35-0.45 ms at Dragon Road. Builds with statistics add a comparison tag for each packet that left something out, so they show less.
