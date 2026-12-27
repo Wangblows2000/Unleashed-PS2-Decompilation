@@ -62,6 +62,8 @@ static pvr_ptr_t *tgt_bufp(tgt_t *T, int b) { (void)T; (void)b; return &bufp; }
 static uint32_t tgt_pitch(const tgt_t *T) { return (uint32_t)T->pw; }
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }
 void ta_scene(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p, ta_seg_t *g, int n) { (void)t; (void)w; (void)h; (void)p; (void)g; (void)n; abort(); }
+/* a list's words by counting its pointers, not by ta_opb_words' reciprocals */
+static uint32_t opb_tile_words(uint32_t q, uint32_t B) { const uint32_t n = (q + 3) / 4; return n < B ? 0 : (n - 1) / (B - 1) * B; }
 uint32_t ta_opb_sent(void);
 static void batch_flush(int why);
 static int seg_ensure(int ti, int clear);
