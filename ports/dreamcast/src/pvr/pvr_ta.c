@@ -15,7 +15,7 @@
 uint8_t ta_pool[TA_NCHUNKS << (TA_CHUNK_SHIFT + 5)] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS];
-uint32_t ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS];
+uint32_t ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS]; int32_t ta_farz[TA_NLISTS];
 uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2];
 uint32_t ta_used, ta_peak;
 uint32_t ta_nfree;
@@ -29,7 +29,7 @@ static const pvr_list_t list_id[TA_NLISTS] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POL
 
 static void pool_reset(void) {
     if (ta_used > ta_cur.chunks) ta_cur.chunks = ta_used;
-    memset(ta_cnt, 0, sizeof ta_cnt); memset(ta_less, 0, sizeof ta_less); memset(ta_opb_i, 0, sizeof ta_opb_i); memset(ta_farn, 0, sizeof ta_farn);
+    memset(ta_cnt, 0, sizeof ta_cnt); memset(ta_less, 0, sizeof ta_less); memset(ta_opb_i, 0, sizeof ta_opb_i); memset(ta_farn, 0, sizeof ta_farn); memset(ta_farz, 0, sizeof ta_farz);
     for (int l = 0; l < TA_NLISTS; l++) ta_wp[l] = ta_we[l] = NULL;
     if (ta_used > ta_peak) ta_peak = ta_used;
     ta_used = 0; ta_nfree = 0;
@@ -953,7 +953,7 @@ void ta_release(int l) {
             ta_freec[j] = c;
         }
     }
-    ta_cnt[l] = ta_less[l] = ta_opb_i[l] = ta_farn[l] = 0; ta_wp[l] = ta_we[l] = NULL;
+    ta_cnt[l] = ta_less[l] = ta_opb_i[l] = ta_farn[l] = 0; ta_farz[l] = 0; ta_wp[l] = ta_we[l] = NULL;
 }
 
 void ta_frame_end(void) {
