@@ -517,9 +517,10 @@ and their TA transfer.
 
 Object pointers past the limit (hw-tahold, 2026-12-27): a console showed SB_ISTERR bit 3 in play. The TA then stores no more pointers, but the lists link to the blocks it left out,
 and the PVR follows whatever lies there. So such a scene is not rendered (`pvr_ta.c` `scene_over`, asked in the PVR interrupt where KOS starts a render: bits 2 and 3, pending ones too,
-and both positions of the TA): the last picture stays, overlay `K`. For some seconds after one, the bound leaves two eighths of the room free and decides twice as often (`ta_tight`).
+and both positions of the TA): the last picture stays, overlay `K`. For some seconds after one, the bound leaves two eighths of the room free and decides twice as often (`ta_tight`),
+and set 0's scenes go out in pieces with a look at the register before each: what does not fit loses its large objects (`send_tight`), the HUD and the lists' ends always go.
 The bound itself: no coarse first look any more (one run in 512 entries missed walls close by; console only, the emulator has no register), the fifth for strips cut short also
-with the register, a position past the limit counts as full, and chunks with an object of 30 tiles or more in the sampled run, or written by the near-plane path, are read whole.
+with the register, a position past the limit counts as full, and chunks written by the near-plane path are read whole.
 
 Object pointers (`opb_fits`): the forecast for the next pool was the scene's mean density, which entries sent unread and undrawn
 lower. Now twice the larger of mean and pool density; if a whole pool does not fit that way, the next decision comes after a

@@ -5147,7 +5147,6 @@ static int opb_fits(int si) {
     const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, ow = strm >= 0 ? strm_ow : 0;
     uint32_t cap = TA_OPB_CAPP(strm >= 0 ? ta_pass + (uint32_t)strm_more : 0) - TA_OPB_OP * TA_TILES;
     if (__builtin_expect(ta_tight != 0, 0)) cap -= cap / 8u * ta_tight;      /* the bound was too low lately, and a picture not drawn for it */
-    opb_lim = ta_tight ? TA_NCHUNKS / 2 : TA_NCHUNKS;
     /* The sampled runs cut strips short, which makes their boxes too small: up to a fifth of the pointers missing. Not in the register's part. */
 #define OPB_RES(sent, more) (reg ? reg + (more) + (more) / 5u : (sent) + (more) + ((sent) + (more)) / 5u)
     const uint32_t n = opb_scan(si, TA_OPB_RUN), p = opb_p[0] + opb_p[1] + opb_p[2];
@@ -5156,6 +5155,7 @@ static int opb_fits(int si) {
     const uint32_t ns = all > TA_POOL_ENTRIES ? all : TA_POOL_ENTRIES, np = (n > held ? n : held) + 64u;
     const uint32_t ds = (sp + p) / (ns / 64u), dp = p / (np / 64u), d = ds > dp ? ds : dp;   /* pointers per 64 entries */
     const uint32_t q = p + 2u * d * (TA_POOL_ENTRIES / 64u);
+    opb_lim = ta_tight ? TA_NCHUNKS / 2 : TA_NCHUNKS;
     if (OPB_RES(sp + sp / 7u + ow, q + q / 7u) <= cap) return 1;
     for (int all_read = 0; opb_lim >= OPB_LIM_MIN; opb_lim /= 2) {
         const uint32_t e = 512u * opb_lim * TA_CHUNK;
