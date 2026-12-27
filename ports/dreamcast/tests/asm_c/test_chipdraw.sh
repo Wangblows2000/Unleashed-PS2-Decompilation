@@ -16,8 +16,7 @@ for a in 00113570 00113790 00113A20 001139B0 001142C0 000D9580 000D9530 000D9720
   $CXX -c -o $T/m_$a.o $T/m_$a.cpp
 done
 $CXX -c -o $T/h.o tests/asm_c/test_chipdraw.cpp
-gcc -O2 -w -fno-pie -Isrc/platform -c -o $T/occl.o tests/asm_c/occl_stub.c
-build() { gcc -O2 -w -fno-pie -fstrict-aliasing -Isrc/platform -c -o $T/n.o $1 && gcc -O2 -w -fno-pie -c -o $T/s.o src/platform/dc_nnsphere.c && $CXX -o $2 $T/h.o $T/m_*.o $T/n.o $T/s.o $T/occl.o; }
+build() { gcc -O2 -w -fno-pie -fstrict-aliasing -Isrc/platform -c -o $T/n.o $1 && gcc -O2 -w -fno-pie -c -o $T/s.o src/platform/dc_nnsphere.c && $CXX -o $2 $T/h.o $T/m_*.o $T/n.o $T/s.o; }
 build src/platform/dc_chipdraw.c $T/t
 $T/t
 [ "$NEG" = 0 ] && exit 0

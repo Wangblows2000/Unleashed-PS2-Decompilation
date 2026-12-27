@@ -1787,23 +1787,6 @@ once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run
   centre inside. The recorded spheres are as small as they can be (median 0.994 of the smallest possible, 4 stages), so tighter ones gain nothing.
   Found in RAM images of play (ad0f411641a379bda): Dragon Road 1-3 more sets of 99-137, 0x06 0-3 early and 6 of 117 late (1.7 % of the vertices; the vertices
   themselves: 11 sets). Half sizes along the diagonals too: at most 2 sets more, not taken. Random camera directions (offline; DR, EGB, EUC, SEA): 9-14 % of the kept sets. Worth about 0.1 ms a set (estimate). Not measured in a game run.
-- Occlusion (hw-occl, 2026-12-27; `src/platform/dc_occl.c`, header `dc_occl.h`): a rigid mesh set of a course chip that the view keeps is left out when its box lies
-  wholly behind up to 12 patches of the course itself. `MC_BEHIND` in `mc_walk` / `mc_next`, before anything of the set is prepared. Objects and skinned models are
-  always drawn.
-  - Patch (`assets/tools/sno/faces.py`, since sno-nm1-v17, from the converter's `occluders`): joined triangles of a solid mesh with normals within 60 degrees of the first one's, at most
-    0.05 (flat) or 4 units (thick) off its plane, up to 32 corners in 4 outlines, 60 square units and more, the 24 largest of a model. Solid: sub type 0x101 only, no
-    blending, depth written, one texture with no transparent texel in any file of that name, no alpha near 0 (vertices, material), no hidden node. The records follow the
-    packet of their vertex list, whose word + 0x0C (0 in every original) is their number.
-  - Safe for any patch and view: a 64 x 48 cell counts only when no edge touches it (corner rounding included) and the outlines go round it exactly once: then a
-    triangle that looks at the eye is there. Its depth is the farthest point in the cell of a plane behind the whole patch. Cut at the near plane, cells between
-    the patch's two bounds there do not count. A box that reaches nearer than 1 unit is seen. Margin 0.1 unit on both.
-    A patch counts only under a matrix whose axes have length 1, and only when both near distances are at most 1 unit (0.15 and 0.3 in the images looked at).
-  - Which patches: those that look largest at the point nearest to where the camera looks, one chip in four a picture. The last camera only chooses; the cells are
-    drawn with this picture's camera and matrices, and only for chips that the running display list is about to draw (`dc_disp_coming`) and that pass the game's
-    own tests now; no chip that fades, poses or belongs to the sky.
-  - Off by itself: when 5 pictures running left out less than the test costs (estimates `OC_COST`, `OC_SET`, `OC_QW`), it rests 30 pictures, then tries one.
-  - Memory: 17.7 KB tables, 6 KB code. Checks: tests/asm_c/test_occl.sh (th-occl), random uneven walls with holes against rays, one fault for each rule;
-    tests/vu1/nm1_check.py, every record against the mesh's triangles.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
   frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,

@@ -46,7 +46,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "dc_xfpoint.h"
-#include "dc_occl.h"
 #include "../pvr/dc_stats.h"
 
 #define MC_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
@@ -105,10 +104,8 @@ static inline int mc_ge0(float f) { const uint32_t u = mc_bits(f); return u <= 0
 static inline int mc_le0(float f) { const uint32_t u = mc_bits(f); return (u >> 31 && u <= 0xFF7FFFFFu) || u == 0; }
 static inline int mc_zero(uint32_t a) { return (MC_W(a) << 1) == 0; }   /* +0 or -0 */
 
-static uint32_t mc_cam_n;   /* the camera's number: another one for every change */
-static float mc_cam_nr;     /* the farther of the two near distances: from there on everything is drawn */
 static __attribute__((noinline)) void mc_cam_build(void) {
-    mc_cam.ok = 0; mc_cam_n++;
+    mc_cam.ok = 0;
     for (int i = 0; i < MC_NKEY; i++) mc_cam.key[i] = mc_key_word(i);
     /* func_00521160's form: m[0], m[5], m[10], m[14], m[11] = -1, everything else 0 */
     if (MC_W(D_PROJ + 0x2C) != 0xBF800000u) return;
@@ -121,7 +118,6 @@ static __attribute__((noinline)) void mc_cam_build(void) {
     float zn = MC_F(D_NEAR), zf = MC_F(D_FAR);
     if (!(mc_fin(p22) && mc_fin(p32))) return;
     if (!(mc_pos(p00) && mc_pos(p11) && mc_pos(cx) && mc_pos(cy) && mc_pos(zn) && mc_pos(zf))) return;
-    mc_cam_nr = zn;
     if (mc_bits(zf) <= mc_bits(zn)) return;   /* both positive: the bit patterns order like the values */
     /* the rectangle must contain the view centre: every plane then has the eye on its inner side */
     if (!(mc_ge0(x1) && mc_le0(x0) && mc_ge0(y1) && mc_le0(y0))) return;
@@ -130,7 +126,6 @@ static __attribute__((noinline)) void mc_cam_build(void) {
     if (p22 < 0.0f && p32 < 0.0f) {
         const float pf = p32 / p22, pn = pf * p22 / (p22 - 1.0f);
         if (mc_pos(pf) && mc_pos(pn) && mc_bits(pf) > mc_bits(pn)) {
-            if (pn > zn) mc_cam_nr = pn;
             if (pn < zn) zn = pn;
             if (pf > zf) zf = pf;
         }
@@ -152,12 +147,6 @@ static inline int mc_cam_get(void) {
     for (int i = 0; i < MC_NKEY; i++) d |= mc_cam.key[i] ^ mc_key_word(i);
     if (d) mc_cam_build();
     return mc_cam.ok && MC_W(D_ORTHO) != 1u;
-}
-uint32_t dc_mc_proj(float *p) {
-    if (!mc_cam_get() || !mc_cam_n || mc_cam_nr > OC_NEAR) return 0;   /* a patch counts from OC_NEAR on: it must be drawn there */
-    p[0] = MC_F(D_PROJ) * MC_F(D_CX); p[1] = -MC_F(D_PROJ + 0x14) * MC_F(D_CY);
-    p[2] = MC_F(D_RX0); p[3] = MC_F(D_RX1); p[4] = MC_F(D_RY0); p[5] = MC_F(D_RY1);
-    return p[3] - p[2] > 1.0f && p[5] - p[4] > 1.0f ? mc_cam_n : 0;
 }
 
 /* The frustum planes the image of the mesh set's sphere under m lies wholly outside of: bit 0 near, 1 far, 2..5 the
@@ -446,25 +435,6 @@ uint32_t __wrap_func_00522D90(MC_ARGS) {
 #define MC_CULL  4u   /* the camera is usable and the loop state is the enclosing draw's */
 #define D_(o)    MC_W(0x0089C800u + (o))
 
-/* a set the view keeps, its centre at x y z in view space: 1 = it lies wholly behind the faces of dc_occl.c.  The cell of the centre answers for nearly all that are seen */
-static __attribute__((noinline)) int mc_behind(uint32_t obj, uint32_t ms, uint32_t a, float x, float y, float z) {
-    const uint32_t vi = MC_W(ms + 0x1C), ve = MC_W(obj + 0x1C) + vi * 8u;
-    if (vi >= MC_W(obj + 0x18) || (MC_W(ve) & 0x00FF0000u)) return 0;
-    const uint32_t vl = MC_W(ve + 4), w = MC_W(vl + 0x10);   /* the box: see mc_box */
-    if (w >> 30 != 1u) return 0;
-    const float *const m = (const float *)(uintptr_t)a;
-    const float s = MC_F(ms + 0xC) * (1.001f / 1000.0f);
-    float e[3][3];
-    for (int k = 0; k < 3; k++) {
-        const float h = s * (float)(int32_t)(w >> 10 * k & 0x3FFu);
-        for (int j = 0; j < 3; j++) e[k][j] = m[4 * k + j] * h;
-    }
-    if (!dc_occl_box(x, y, z, e)) return 0;
-    dc_occl_hid(MC_W(vl + 4));
-    return 1;
-}
-#define MC_BEHIND(ms, m) (dc_occl_live && dc_occl_live == mc_cam_n && dc_occl_may(x, y, z) && mc_behind(obj, ms, m, x, y, z))
-
 /* first mesh set >= k of the sub-object that is neither hidden by its node nor culled; n when none is left */
 static __attribute__((noinline)) uint32_t mc_walk(uint32_t obj, uint32_t sub, uint32_t mtx, uint32_t nst, uint32_t how, uint32_t k) {
     const uint32_t n = MC_W(sub + 4);
@@ -476,13 +446,13 @@ static __attribute__((noinline)) uint32_t mc_walk(uint32_t obj, uint32_t sub, ui
         if (how & MC_PAL) m = mtx + (MC_W(ms + 0x14) << 6);
         mc_centre(ms, m, &x, &y, &z);
         DC_STAT(dc_meshcull_st.tested++);
-        if (!mc_beyond(x, y, z)) { if (MC_BEHIND(ms, m)) continue; return k; }
+        if (!mc_beyond(x, y, z)) return k;
         if (m != last) { last = m; q = mc_stretch(m); }
         uint32_t p = mc_planes_at(MC_F(ms + 0xC), x, y, z, q);
         if (p == MC_UNUSABLE) return k;
         const uint32_t vi = MC_W(ms + 0x1C), ve = MC_W(obj + 0x1C) + vi * 8u;
         if (vi >= MC_W(obj + 0x18) || (MC_W(ve) & 0x00FF0000u)) return k;   /* primitive-list vertices (func_0052F940) are always drawn */
-        if (!p && !(p = mc_box(ms, m, MC_W(MC_W(ve + 4) + 0x10), x, y, z))) { if (MC_BEHIND(ms, m)) continue; return k; }
+        if (!p && !(p = mc_box(ms, m, MC_W(MC_W(ve + 4) + 0x10), x, y, z))) return k;
         DC_STAT(if (p & 1u) dc_meshcull_st.cull_near++;
         else if (p & 2u) dc_meshcull_st.cull_far++;
         else dc_meshcull_st.cull_side++);
@@ -495,13 +465,8 @@ static inline __attribute__((always_inline)) uint32_t mc_next(uint32_t obj, uint
     const uint32_t ms = MC_W(sub + 8) + k * 0x24u;
     if ((how & MC_CULL) && (int32_t)k < (int32_t)MC_W(sub + 4) && !(nst && (MC_W(nst + (MC_W(ms + 0x10) << 2)) & 1u))) {
         float x, y, z;
-        const uint32_t m = how & MC_PAL ? mtx + (MC_W(ms + 0x14) << 6) : mtx;
-        mc_centre(ms, m, &x, &y, &z);
-        if (!mc_beyond(x, y, z)) {
-            DC_STAT(if (mc_pos(MC_F(ms + 0xC))) dc_meshcull_st.tested++);
-            if (!MC_BEHIND(ms, m)) return k;
-            k++;
-        }
+        mc_centre(ms, how & MC_PAL ? mtx + (MC_W(ms + 0x14) << 6) : mtx, &x, &y, &z);
+        if (!mc_beyond(x, y, z)) { DC_STAT(if (mc_pos(MC_F(ms + 0xC))) dc_meshcull_st.tested++); return k; }
     }
     return mc_walk(obj, sub, mtx, nst, how, k);
 }
@@ -740,12 +705,10 @@ uint32_t __wrap_func_0052CA90(MC_ARGS5) { return mc_object(a0, a1, a2, a3, t0, M
 
 extern uint32_t dc_nncull_dist __attribute__((weak)), dc_nncull_small __attribute__((weak));   /* dc_nncull.c: the draw distance (not in the host test) */
 void dc_nnmesh_report(void) __attribute__((weak));   /* dc_vu1.c: the "nnmesh:" line */
-void dc_occl_report(void) __attribute__((weak));     /* dc_occl.c: "occl:" */
 void dc_strip_report(void) __attribute__((weak));    /* dc_strip.c: "strips:" */
 void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (src/platform/dc_gamecut.c) */
     if (dc_nnmesh_report) dc_nnmesh_report();
     if (dc_strip_report) dc_strip_report();
-    if (dc_occl_report) dc_occl_report();
     const struct dc_meshcull_stats *s = &dc_meshcull_st;
     printf("meshcull: %lu mesh sets tested, culled %lu near, %lu far, %lu side; not tested: %lu no camera, %lu loop "
            "state mismatch; one-matrix object draws %lu, skipped whole %lu; course models past the draw distance %lu, small objects %lu\n", (unsigned long)s->tested,

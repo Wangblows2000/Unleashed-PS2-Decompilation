@@ -102,7 +102,6 @@ u32 func_0052BEB0(u32, u32);
 u32 func_00516560(u32, u32, f32);
 u32 func_00529070(u32);
 int dc_meshcull_test(u32 ms, u32 m);
-u32 dc_mc_proj(f32 *p);
 int dc_meshcull_box(u32 ms, u32 m, u32 w);
 extern struct dc_meshcull_stats dc_meshcull_st;
 void dc_meshcull_report(void);
@@ -291,15 +290,6 @@ static void math_tests(void) {
     cam_set(c, 0.5, 100.0);                     /* projection narrower than the cull range: the cull range counts */
     MF(MS1 + 8) = -500.0f; if (dc_meshcull_test(MS1, MX1) != 0) FAIL("culled inside the cull range");
     MF(MS1 + 8) = -1200.0f; if (dc_meshcull_test(MS1, MX1) != 2) FAIL("far cull missing");
-    {   /* dc_mc_proj: a camera for the occlusion test only when everything from OC_NEAR = 1 on is drawn */
-        f32 p[6];
-        for (int k = 0; k < 4; k++) {
-            Cam o = c; o.zn = k & 1 ? 1.5 : 0.3;
-            const double pn = k & 2 ? 1.5 : 0.3;
-            cam_set(o, pn, 1000);
-            if ((dc_mc_proj(p) != 0) != !k) FAIL("projection given for near %g, the projection's own %g", o.zn, pn);
-        }
-    }
     printf("meshcull math: %ld cases: kept %ld, near %ld, far %ld, side %ld; original 0x10 on %ld uniform cases, "
            "%ld outside by the margin\n", a_cases, a_culled[0], a_culled[1], a_culled[2], a_culled[3], a_orig10, a_tight);
     printf("meshcull boxes: %ld culled, %ld of them not by the sphere, %ld outside by the margin\n", a_box, a_boxmore, a_boxtight);

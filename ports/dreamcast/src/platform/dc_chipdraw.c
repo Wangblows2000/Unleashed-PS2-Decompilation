@@ -13,7 +13,6 @@
  * Host test tests/asm_c/test_chipdraw.sh. */
 #include <stdint.h>
 #include "dc_nnsphere.h"
-#include "dc_occl.h"
 
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define B(a) (*(volatile uint8_t *)(uintptr_t)(a))
@@ -128,13 +127,11 @@ static uint32_t cd_draw(uint32_t c, uint32_t opaque) {
         else func_000DAB50(c + 0xF8, R1);
     }
     W(CD_TEXSET) = c + 0xF8;
-    dc_occl_chip(c, opaque);
     if (!opaque) __wrap_func_00113A20(c, 0x302, 0);
     else {
         if (near) __wrap_func_00113A20(c, 0x307, 0); else __wrap_func_00113A20(c, 0x305, 0x60);
         W(CD_HOOK) = hook;
     }
-    dc_occl_live = 0;
     if (B(c + 0x2B) == 1) {
         if (o || !opaque) B(CD_LIGHT + 3) = (uint8_t)on;
         if (o) { cd_shadow(o, on); cd_fog(on); }

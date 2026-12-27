@@ -31,7 +31,6 @@ done
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Isrc/platform -Wl,-Ttext-segment=0x58000000"
 H=""; for f in tests/asm_c/test_nncull.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; $CXX -c -o $o $f; H="$H $o"; done   # once; a mutant compiles only the native and links
 nat() { gcc -O2 -fstrict-aliasing -ffp-contract=off -w -fno-pie -Isrc/platform -c -o $2 $1; }   # the native file with the target's aliasing rules
-nat tests/asm_c/occl_stub.c $T/occl.o; H="$H $T/occl.o"
 nat src/platform/dc_nncull.c $T/n.o; nat src/platform/dc_nnsphere.c $T/s.o
 $CXX -o $T/t $H $T/n.o $T/s.o -lm
 $T/t
