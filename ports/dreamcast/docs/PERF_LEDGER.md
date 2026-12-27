@@ -1344,3 +1344,9 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 - Only at night (the werehog's animations). Traces of 24 Dec, three updates each: 0.33 / 0.7 decodes an update of about 130 tracks = 0.62 ms (n3) / 1.26 ms (m60) by the cost model, about 1,960 instructions a track of 8 values (0x5465C0 270, 0x5469F0 395, 0x547380 1,164, 0x53FA20 130).
 - Now counted from the code: about 400 instructions a track with 8-bit codes, 510 with others. No temporary buffers, the output's lines are taken with MOVCA.L. Estimate -0.4 / -0.9 ms an update in those two traces, most of it in the updates that decode (about 1.9 -> 0.5 ms each).
 - Values bit-equal to the original's but for the sign of a zero (th-hkachunk, random blocks). Not converted: vector / matrix / quaternion leaves 0x516E00-0x519000: 0.2-0.39 ms together, mostly minimal code already, at most 0.1 ms to gain.
+
+## hw-sys3 (2026-12-27): sound, IOP, PS2 kernel, what is left of table-c19's 1.8-3.2 ms. ms NOT measured
+- c20 by function (cache model x 1.22, one window each, 0x2E / 0x06): 0.94 / 0.60 ms an update for the whole layer. The vblank check of dc_critick.c 0.33 / 0.15 (with dc_rna_quiet), threads and mutex wrap 0.17 / 0.10, FlushCache and its
+  purge 0.09 / 0.06 (gone in c21), INTC thread 0.09 / 0.06, sound driver with its IOP side 0.05 / 0.10, the rest below 0.05 each. Switches: about 47 sleep / wake pairs a second, one a main loop.
+- The vblank check read 319 cache lines a tick, about 190 of them slots nobody uses. Now the slots in use are known by a bit; the 11 create functions say when to look again. Estimate from the line counts: -0.2 / -0.09 ms an update.
+- Test: th-critick; new in it: every store that takes a slot falls inside a create function, every used slot has its bit; without the notes it fails. The disc file's create function (0x6B9850) runs in none of the sessions.

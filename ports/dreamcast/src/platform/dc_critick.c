@@ -3,7 +3,7 @@
  * DTR / SJX / DTX / ADXSTM / AIXP objects under the CRI locks, and in play nothing is there to do (streams are native
  * AST1, src/aica/cri_adxt_dc.c). Before waking them, cri_quiet() reads the same state the servers would act on. Only if
  * no server would change anything but its own counters is the wake left out; any doubt = the original tick, the same
- * field. No timer and no memory of earlier ticks: a start / stop / pause / seek / volume / create / destroy / error
+ * field. No timer and no memory of earlier ticks but which handle slots are in use: a start / stop / pause / seek / volume / create / destroy / error
  * leaves its request in that state, so the next vblank ticks as the original does.
  *
  * func_006A61B8 (arg): vblank entry. vcount 0x784038 += 1; re-entry flag 0x784DFC; library started (0x784CE4 > 0): wakes
@@ -45,6 +45,47 @@ void *mips_resolve_w(uint32_t addr, uint32_t hi_a1, uint32_t hi_a2, uint32_t hi_
 #define TID_M 0x00784D8Cu   /* main-side server thread */
 #define SVM(type, slot) (0x008BC640u + 72u * (type) + 12u * (slot))   /* {fn, arg, name} */
 
+/* Slots in use, a bit each. The tables have 264 slots on 300 cache lines and about 60 of them are taken in play: only those are
+ * looked at. A slot is taken in one place per table, its create function (__wrap below); from its start until the first vblank
+ * after its return every tick looks the slots up again. A slot given back keeps its bit until then: its used byte is still tested. */
+enum { T_ADXT, T_SJD, T_RNA, T_DTR, T_DTX, T_SJX, T_AIXP, T_AIXT, T_DEV, T_CDV, T_CDV1, T_STM, T_STM1, T_N };
+static const struct { uint32_t base; uint16_t stride, n; } tab[T_N] = {
+    { 0x00784040, 0xC8, 16 }, { 0x0078C648, 0xB4, 16 }, { 0x0079AD40, 0x64, 16 }, { 0x0078FE30, 0x40, 32 }, { 0x00790650, 0x44, 16 },
+    { 0x007A17C0, 0x14, 32 }, { 0x0078E6A0, 0x27C, 4 }, { 0x0078F0A8, 0x32C, 4 }, { 0x008B9EB0, 0x10, 32 },
+    { 0x007912E0, 0x48, 32 }, { 0x007912E0 + 32 * 0x48, 0x48, 8 }, { 0x0078D1B0, 0x68, 32 }, { 0x0078D1B0 + 32 * 0x68, 0x68, 8 } };
+static uint32_t used[T_N];
+static volatile uint8_t making_stale = 1, making;   /* a slot may have been taken since find_used; create functions running */
+static __attribute__((noinline)) int find_used(void) {
+    /* ADXF handles: native here (cri_adxf_dc.c), the original table stays empty (its create 0x6A1310 is not in the game link) */
+    for (uint32_t h = 0x00781620u, i = 16; i; i--, h += 0x34) if (S8(h)) return 0;
+    for (int t = 0; t < T_N; t++) {
+        uint32_t b = 0;
+        for (uint32_t i = 0, h = tab[t].base; i < tab[t].n; i++, h += tab[t].stride) if (t == T_DEV ? W(h) != 0 : S8(h) == 1) b |= 1u << i;
+        used[t] = b;
+    }
+    if (!making) making_stale = 0;
+    return 1;
+}
+typedef uint32_t create_t(uint32_t, uint32_t, uint32_t, uint32_t);   /* none of them reads more, all 32 bits */
+static __attribute__((noinline)) uint32_t create(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, create_t *f) {
+    making++; making_stale = 1;
+    const uint32_t r = f(a0, a1, a2, a3);
+    making_stale = 1; making--;     /* in this order: a tick in between leaves the note standing */
+    return r;
+}
+create_t __real_func_006AAE38, __real_func_006A7298, __real_func_006C0430, __real_func_006B88E0, __real_func_006B8D78, __real_func_006C46B8,
+    __real_func_006B0C70, __real_func_006B3738, __real_func_006B4F18, __real_func_006B9850, __real_func_006A8E60;
+uint32_t __wrap_func_006AAE38(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006AAE38); }   /* ADXT */
+uint32_t __wrap_func_006A7298(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006A7298); }   /* SJD */
+uint32_t __wrap_func_006C0430(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006C0430); }   /* PS2RNA */
+uint32_t __wrap_func_006B88E0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006B88E0); }   /* DTR */
+uint32_t __wrap_func_006B8D78(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006B8D78); }   /* DTX */
+uint32_t __wrap_func_006C46B8(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006C46B8); }   /* SJX */
+uint32_t __wrap_func_006B0C70(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006B0C70); }   /* AIXP */
+uint32_t __wrap_func_006B3738(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006B3738); }   /* AIXT */
+uint32_t __wrap_func_006B4F18(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006B4F18); }   /* CVFS device */
+uint32_t __wrap_func_006B9850(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006B9850); }   /* disc file */
+uint32_t __wrap_func_006A8E60(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return create(a0, a1, a2, a3, __real_func_006A8E60); }   /* ADXSTM: the one way to 0x6A8B48, whose a3 is 64 bits */
 
 /* linked address of a function the game stores in memory (gamelink writes the linked one into code-built pointers) */
 #ifndef CRI_FN
@@ -67,59 +108,60 @@ static const uint32_t zero_w[] = {
     SVM(2, 2), SVM(2, 3), SVM(2, 4), SVM(2, 5), SVM(4, 1), SVM(4, 2), SVM(4, 3), SVM(4, 4), SVM(4, 5),   /* other servers */
 };
 static int cri_quiet(void) {
-    uint32_t o = 0, h, i;
+    uint32_t o = 0, h, i, m;
+    if (making_stale && !find_used()) return 0;
     for (i = 0; i < sizeof zero_w / sizeof *zero_w; i++) o |= W(zero_w[i]);
     if (o) return 0;
     if (W(SVM(2, 0)) != CRI_FN(006B0878) || W(SVM(2, 1)) != CRI_FN(006A3F70) || W(SVM(4, 0)) != CRI_FN(006A3F90)) return 0;
     /* ADXT 0x6B0208: status 1..5 has a step each; 0x6B0140 (stream ready), 0x6B00C0 (stream / decoder error) */
-    for (h = 0x00784040u, i = 16; i; i--, h += 0xC8) if (S8(h) == 1) {
+    for (h = 0x00784040u, m = used[T_ADXT]; m; m >>= 1, h += 0xC8) if ((m & 1) && S8(h) == 1) {
         if ((uint8_t)(S8(h + 1) - 1) < 5) return 0;
         const uint32_t st = W(h + 8), dc = W(h + 0x94);
         if (st && (S8(st + 1) == 3 || S8(st + 1) == 4 || S8(h + 2) == 2)) return 0;
         if (dc && S8(dc + 1) == 3) return 0;
     }
     /* SJD decoder 0x6A81F0 */
-    for (h = 0x0078C648u, i = 16; i; i--, h += 0xB4)
-        if (S8(h) == 1 && ((int32_t)W(h + 0xA8) > 0 || (int32_t)W(h + 0xAC) > 0 || S8(h + 1) == 1 || S8(h + 1) == 2)) return 0;
+    for (h = 0x0078C648u, m = used[T_SJD]; m; m >>= 1, h += 0xB4)
+        if ((m & 1) && S8(h) == 1 && ((int32_t)W(h + 0xA8) > 0 || (int32_t)W(h + 0xAC) > 0 || S8(h + 1) == 1 || S8(h + 1) == 2)) return 0;
     /* PS2RNA 0x6C0E90 / 0x6BF8B8: flush, and settings not yet sent (each value has the last sent one beside it) */
-    for (h = 0x0079AD40u, i = 16; i; i--, h += 0x64) if (S8(h) == 1) {
+    for (h = 0x0079AD40u, m = used[T_RNA]; m; m >>= 1, h += 0x64) if ((m & 1) && S8(h) == 1) {
         if (S8(h + 0x58) == 1 || S8(h + 0x5B) != S8(h + 0x5A) || S8(h + 0x54) != S8(h + 0x55) || S8(h + 0x56) != S8(h + 0x57)
             || S8(h + 0x52) != S8(h + 0x53) || U16(h + 0x50) == 0x100 || U16(h + 0x50) == 1) return 0;
         if (W(h + 0x30) != W(h + 0x34) || W(h + 0x38) != W(h + 0x3C) || W(h + 0x5C) != W(h + 0x60)
             || W(h + 0x40) != W(h + 0x48) || W(h + 0x44) != W(h + 0x4C)) return 0;
     }
     /* DTR transfer running */
-    for (h = 0x0078FE30u, i = 32; i; i--, h += 0x40) if (S8(h) == 1 && S8(h + 1) == 1) return 0;
+    for (h = 0x0078FE30u, m = used[T_DTR]; m; m >>= 1, h += 0x40) if ((m & 1) && S8(h) == 1 && S8(h + 1) == 1) return 0;
     /* DTX 0x6B8F98: switched off, no exchange under way (busy: its reply is there), or a reply that carries entries */
     if (W(0x0079063C) != 1) return 0;
-    for (h = 0x00790650u, i = 16; i; i--, h += 0x44)
-        if (S8(h) == 1 && (S8(h + 1) != 1 || S8(h + 2) != 1 || W(W(h + 0xC)))) return 0;
+    for (h = 0x00790650u, m = used[T_DTX]; m; m >>= 1, h += 0x44)
+        if ((m & 1) && S8(h) == 1 && (S8(h + 1) != 1 || S8(h + 2) != 1 || W(W(h + 0xC)))) return 0;
     /* SJX: a chunk waiting to be sent on the exchange's line */
-    for (h = 0x007A17C0u, i = 32; i; i--, h += 0x14)
-        if (S8(h) == 1 && (W(h + 0xC) >= 4 || W(W(h + 4) + 0x18 + 4 * W(h + 0xC)))) return 0;
+    for (h = 0x007A17C0u, m = used[T_SJX]; m; m >>= 1, h += 0x14)
+        if ((m & 1) && S8(h) == 1 && (W(h + 0xC) >= 4 || W(W(h + 4) + 0x18 + 4 * W(h + 0xC)))) return 0;
     /* the other end of DTX: channels playing (the ring position moves on), chunks to give back */
     if (!dc_rna_quiet()) return 0;
     /* a start of a file that is not AST1: the ADXT server's GetStat (0x6B0140) gives it to the original decoder */
     if (adxt_dc_reissue()) return 0;
     /* AIXP 0x6B2640, AIXT 0x6B47D0 (as adx_quiet, cri_adxlock_dc.c) */
-    for (h = 0x0078E6A0u, i = 4; i; i--, h += 0x27C) if (S8(h) == 1) {
+    for (h = 0x0078E6A0u, m = used[T_AIXP]; m; m >>= 1, h += 0x27C) if ((m & 1) && S8(h) == 1) {
         const uint32_t st = W(h + 0xC);
         if (S8(h + 1) == 1 || S8(h + 1) == 2 || (st && S8(st + 1) == 4)) return 0;
     }
-    for (h = 0x0078F0A8u, i = 4; i; i--, h += 0x32C)
-        if (S8(h) == 1 && (S8(h + 1) == 1 || (S8(h + 1) == 2 && !S8(h + 3) && W(h + 0x320) <= 1))) return 0;
+    for (h = 0x0078F0A8u, m = used[T_AIXT]; m; m >>= 1, h += 0x32C)
+        if ((m & 1) && S8(h) == 1 && (S8(h + 1) == 1 || (S8(h + 1) == 2 && !S8(h + 3) && W(h + 0x320) <= 1))) return 0;
     /* files: disc drive 0x6B7B48; CVFS devices 0x6B5988 (memory: does nothing, disc: 40 handles with a request);
      * ADXSTM 0x6A9A98: stop / start / seek requests, reading */
     if (S8(0x0078FD98 + 1) == 1 || S8(0x0078FD98 + 1) == 2) return 0;
-    for (h = 0x008B9EB0u, i = 32; i; i--, h += 0x10) {
+    for (h = 0x008B9EB0u, m = used[T_DEV]; m; m >>= 1, h += 0x10) if (m & 1) {
         const uint32_t d = W(h), f = d ? W(d) : 0;
         if (f && f != CRI_FN(006BDF60) && f != CRI_FN(006B95A8)) return 0;
     }
-    for (h = 0x007912E0u, i = 40; i; i--, h += 0x48) if (S8(h) == 1 && W(h + 0x1C)) return 0;
-    for (h = 0x0078D1B0u, i = 40; i; i--, h += 0x68)
-        if (S8(h) == 1 && (S8(h + 1) == 2 || (!S8(h + 2) && (S8(h + 0x49) == 1 || S8(h + 0x4A) == 1 || S8(h + 0x4B) == 1 || S8(h + 0x4C) == 1)))) return 0;
-    /* ADXF handles: native here (cri_adxf_dc.c), the original table stays empty */
-    for (h = 0x00781620u, i = 16; i; i--, h += 0x34) if (S8(h)) return 0;
+    for (i = 0; i < 2; i++)
+        for (h = 0x007912E0u + i * 32 * 0x48, m = used[T_CDV + i]; m; m >>= 1, h += 0x48) if ((m & 1) && S8(h) == 1 && W(h + 0x1C)) return 0;
+    for (i = 0; i < 2; i++)
+        for (h = 0x0078D1B0u + i * 32 * 0x68, m = used[T_STM + i]; m; m >>= 1, h += 0x68)
+            if ((m & 1) && S8(h) == 1 && (S8(h + 1) == 2 || (!S8(h + 2) && (S8(h + 0x49) == 1 || S8(h + 0x4A) == 1 || S8(h + 0x4B) == 1 || S8(h + 0x4C) == 1)))) return 0;
     return 1;
 }
 
