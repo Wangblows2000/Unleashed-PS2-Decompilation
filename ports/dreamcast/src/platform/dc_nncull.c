@@ -186,6 +186,8 @@ static uint32_t nc_small_name(uint32_t vt) {
 /* the name of a class is read once, then its answer is kept while the class is tested in every picture (the test runs for each object: vtable,
  * type and name are three cache lines, and up to four compares) */
 static struct { uint32_t vt, pic, small; } nc_cls[32];
+/* another overlay is loaded (dc_overlay.c): the picture count alone does not show it, no picture may lie between two areas */
+void dc_nncull_classes_new(void) { memset(nc_cls, 0, sizeof nc_cls); }
 static int nc_small_class(uint32_t own) {
     if (NC_W(NC_GMODE) != 4 || own < 0x00100000u || own >= 0x02000000u) return 0;
     const uint32_t vt = NC_W(own + 0x1C), k = vt * 2654435761u >> 27;

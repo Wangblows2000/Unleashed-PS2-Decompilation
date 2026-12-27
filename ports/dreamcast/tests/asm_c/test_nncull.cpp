@@ -152,7 +152,7 @@ static void draw_distance(void) {
 }
 /* small objects (no original), an own model of the rule in double: enemy / gimmick classes in mode 4; the owner's sphere (all its models of
  * the last picture) at its nearest one, 3 pixels, never within 116 units, back in at 1 / 1.2; whole or not at all; the ring list keeps its order */
-extern "C" { extern u32 dc_nncull_own, dc_nncull_pic, dc_nncull_small; u32 __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
+extern "C" { extern u32 dc_nncull_own, dc_nncull_pic, dc_nncull_small; void dc_nncull_classes_new(void); u32 __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
 static u32 rl[600], rn, rcalls; u32 __real_func_005339B0(u32, u32 l, u32 st, u32 a3, u32, u32 n, u32) { rcalls++; rn = n; if (st || a3 != 0x105) rn = ~0u; for (u32 i = 0; i < n; i++) rl[i] = M32(l + 4 * i); return 7; } }
 static void small_objects(void) {
     static const char *const nm[] = { "EnmSpinner", "GimSonicSpring", "StaticGimRing", "CSonic", "BossPhoenix", "EnmDarkGaiaEye", "StaticX", "CEnm" };
@@ -196,12 +196,12 @@ static void small_objects(void) {
         for (int k = 0; k < 16; k++) { MF(MTX + 4 * k) = k % 5 ? 0.0f : 1.0f; MF(0x0089C0A0u + 4 * k) = (f32)(k & 1); }   /* everything before the eye is in the view */
         M32(0x00873CD0u) = 0; MF(0x0089C794u) = 1.0f; MF(0x0089C790u) = 6000.0f; MF(0x0089C6F4u) = 1.5f;
         for (int k = 0; k < 3; k++) { MF(MTX + 48 + 4 * k) = 0; MF(ob + 4 * k) = k == 2 ? -2000.0f : 0; } MF(ob + 0xC) = 0.5f;
-        for (int part = 0; part < 2; part++) {
-            dc_nncull_pic += 5; if (part) M32(va) = ti + 4 * 3;
+        for (int part = 0; part < 3; part++) {   /* 2: another overlay with no picture between */
+            if (part < 2) dc_nncull_pic += 5; if (part == 2) dc_nncull_classes_new(); M32(va) = ti + 4 * (part == 1 ? 3 : 0);
             for (int q = 0; q < 4; q++) {
                 dc_nncull_pic++; u32 c0 = dc_nncull_small; dc_nncull_own = own2; if (!part) __wrap_func_005169E0(ob, MTX); const u32 b = dc_nncull_small - c0;
                 c0 = dc_nncull_small; dc_nncull_own = own; __wrap_func_005169E0(ob, MTX); const u32 a = dc_nncull_small - c0; dc_nncull_own = 0; cases++;   /* the first vtable last: its answer stays */
-                if (a != (u32)(q && !part) || b) if (fails++ < 10) printf("test_nncull: kept class: part %d picture %d: %u %u\n", part, q, a, b);
+                if (a != (u32)(q && part != 1) || b) if (fails++ < 10) printf("test_nncull: kept class: part %d picture %d: %u %u\n", part, q, a, b);
             }
         }
         M32(va) = ti;

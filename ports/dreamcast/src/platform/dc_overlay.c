@@ -303,6 +303,7 @@ static int load_image(const char *mwo3, uint32_t id, uint32_t load, int r) {
     return 0;
 }
 
+extern void dc_nncull_classes_new(void) __attribute__((weak));   /* dc_nncull.c: class answers kept by vtable address */
 static int attach(char *buf) {
     uint32_t *hd = (uint32_t *)buf, id = hd[1], load = hd[2];
     if (hd[0] != 0x336F574Du || load != (uint32_t)(uintptr_t)buf || load < DC_OVL_LO || load >= DC_OVL_HI) {
@@ -314,6 +315,7 @@ static int attach(char *buf) {
      * attach would make them, so only the words of its own data, which the read just rewrote, are set again. */
     const int same = res[r].on && h->id == id && h->load == load;
     if (!same) {
+        if (dc_nncull_classes_new) dc_nncull_classes_new();   /* other classes at the same addresses */
         keep = 0;
         detach(r);   /* the region's previous overlay: its PS2 image is being overwritten (as on the PS2) */
         if (load_image(buf + 0x20, id, load, r)) return -1;

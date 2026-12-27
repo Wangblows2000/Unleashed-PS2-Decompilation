@@ -71,6 +71,7 @@ neg "draw distance in a parallel projection" 's/ \&\& NC_W(NC_MODE) != 1 \&\& nc
 neg "small objects of every class" 's/ \&\& nc_small_class(dc_nncull_own)$//'
 neg "small objects in every mode" 's/NC_W(NC_GMODE) != 4 || own < 0x00100000u/own < 0x00100000u/'
 neg "small objects: class kept without its vtable" 's/if (nc_cls\[k\].vt != vt || /if (!nc_cls[k].vt || /'
+neg "small objects: class kept over an overlay" 's/{ memset(nc_cls, 0, sizeof nc_cls); }/{ }/'
 neg "small objects: class kept over a gap" 's/ || dc_nncull_pic - nc_cls\[k\].pic > 1) {/) {/'
 neg "small objects without the hold" 's/lim = e->out ? in : in \* NC_IN/lim = in * NC_IN/'
 neg "small objects near by" 's/return d < NC_SEEN ? NC_SEEN : d;/return d;/'
