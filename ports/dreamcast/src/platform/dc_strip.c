@@ -1450,6 +1450,9 @@ AI void u_depth(void) {
     const uint32_t b = a + w;
     memcpy(&ur2[0], &a, 4); memcpy(&ur2[1], &b, 4);
 }
+/* the matrix the run q's second or the next run's first step takes, fetched a line on each side of this step's dc_strip_xm: a second pref waits for the first one's line */
+AI const float *u_next(const float *const m, const dc_nm1_run_t *const q, const dc_nm1_run_t *const e) { return m + 16 * (q + 1 < e ? q[1].a : q->a); }
+AI void u_xm(const float *const m, const float *const next) { __builtin_prefetch(next); dc_strip_xm(m); __builtin_prefetch(next + 8); }
 /* positions, and the command words; ubad: how many may be outside the window of K or the GS range.  The depth range at once, while they are in the cache, if u_look will want it */
 NI void u_pos(const dc_skin_k_t *const K, const dc_nm1_sk_t *r, const uint32_t known) {
     uint32_t *u = U, good = 0;
@@ -1459,9 +1462,9 @@ NI void u_pos(const dc_skin_k_t *const K, const dc_nm1_sk_t *r, const uint32_t k
     }
     for (; q < e; q++) {
         const uint32_t n = q->n;
-        dc_strip_xm(mb + 16 * q->a);
-        if (q->a == q->b) good += dc_skin_p1(K, r, u, n);
-        else { dc_skin_h(r, u, n); dc_strip_xm(mb + 16 * q->b); good += dc_skin_p2(K, r, u, n); }
+        const float *const x = u_next(mb, q, e);
+        if (q->a == q->b) { u_xm(mb + 16 * q->a, x); good += dc_skin_p1(K, r, u, n); }
+        else { u_xm(mb + 16 * q->a, mb + 16 * q->b); dc_skin_h(r, u, n); u_xm(mb + 16 * q->b, x); good += dc_skin_p2(K, r, u, n); }
         r += n; u += UW * n;
     }
     ubad = part->nu - good; ur2k = ubad | (known ^ 1);
@@ -1490,11 +1493,12 @@ NI void u_nrm(const dc_nm1_sk_t *r, const float *const m, const float *const rb,
     fresh(nl, 12 * part->nu);
     for (; q < e; q++) {
         const uint32_t n = q->n, one = q->a == q->b;
-        if (one && m) { dc_strip_xm(m + 16 * q->a); dc_skin_n1(r->n, l, n); }
+        const float *const y = u_next(m && q + 1 < e && q[1].a == q[1].b ? m : rb, q, e);
+        if (one && m) { u_xm(m + 16 * q->a, y); dc_skin_n1(r->n, l, n); }
         else {
             if (!from) from = l;
-            dc_strip_xm(rb + 16 * q->a); dc_skin_na(r->n, l, n);
-            if (!one) { dc_strip_xm(rb + 16 * q->b); dc_skin_nb(r->n, l, n, &w1); }
+            u_xm(rb + 16 * q->a, one ? y : rb + 16 * q->b); dc_skin_na(r->n, l, n);
+            if (!one) { u_xm(rb + 16 * q->b, y); dc_skin_nb(r->n, l, n, &w1); }
             else for (float *x = l; x < l + 3 * n; x += 3) { const float s = 1.0f / root(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]); x[0] *= s; x[1] *= s; x[2] *= s; }
         }
         r += n; l += 3 * n;
