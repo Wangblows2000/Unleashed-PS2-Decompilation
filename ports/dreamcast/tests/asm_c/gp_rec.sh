@@ -5,7 +5,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 mkdir -p build; T=$(mktemp -d build/gp_rec.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT
-{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at; void dc_gp_gs_off(void);'
+{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at; void dc_gp_gs_off(void), dc_gp_flush(void);'
   sed -n '/^uint32_t __wrap_func_00537B60/,/^}/p' src/platform/dc_gamefast.c; } > $T/gf.c
 X=$(for a in 00537D40 005381A0 00538210 00536390 005363A0 005363C0 005363D0 00536410 00536420 0052AAC0 005242A0; do printf -- ' -Dfunc_%s=__wrap_func_%s' $a $a; done)
 mats() {   # NAME FLAGS [NNMAT NNTEX]: the material set-ups and their texture part (the names they call: the port's)
@@ -40,25 +40,30 @@ negm() {   # NAME SED-EXPR FILE: a broken set-up (dc_nnmat, dc_nntex)
 }
 negm "a material's TEST at ZBUF's place" 's/GP_K_TEST, 0x47/GP_K_ZBUF, 0x47/' dc_nnmat
 negm "a lit material sent as it is" 's/if (__builtin_expect(s5, 0)) dc_gp_lit(0, s2);/if (s5) func_00536390(s2);/' dc_nnmat
-neg "a material's value that is not kept" 's/ gp_gs.v\[k\]\[0\] = lo; gp_gs.v\[k\]\[1\] = hi;$//'
+neg "a value given that is not kept" 's/^    w\[0\] = lo; w\[1\] = hi; gp_gs.ok |= b;$/    gp_gs.ok |= b;/'
 negm "a material's registers kept over tags of the upload callback" 's/^            dc_gp_begin();.*$//' dc_nntex
 negm "a material's texture: TEX1" 's/NX_PUT(GP_K_TEX1, 0x14, x0l, x0h)/NX_PUT(GP_K_TEX1, 0x14, x0l, 0)/' dc_nntex
-neg "a value's upper half" 's/ && w\[0\] == lo && w\[1\] == hi)/ \&\& w[0] == lo)/'
-neg "a register nothing was sent to yet" 's/if ((gp_gs.ok & b) && w/if (w/'
+neg "the old value back, by its lower half" 's/ && o\[0\] == lo && o\[1\] == hi)/ \&\& o[0] == lo)/'
+neg "the old value back, never sent" 's/} else if ((gp_l.sent \& b) \&\& /} else if (/'
 neg "a new chain, tags of others" 's/gp_vu.ok = 0; gp_gs_off(); }/gp_vu.ok = 0; }/'
-neg "a pair of two values" 's/ && GP_W(e\[i + 1\]) == lo//'
-neg "a pair's second register" 's/(GP_W(e\[i + 1\] + 8) & 0xFF) == r + 1 && //'
+neg "a pair of two values" 's/ \&\& gp_gs.v\[k2\]\[0\] == lo//'
+neg "a pair's second register" 's/ \&\& (p >> k2 \& 1)//'
 neg "a value of more than 40 bits" 's/if (hi <= 0xFF) {/if (1) {/'
 neg "its top byte" 's/| r << 8 | hi >> 24;/| r << 8;/'
-neg "registers with effects" 's/if (r != 0x3F) all |= r - 0x16 < 2 ? 3 : 1; continue;/continue;/'
-neg "TEX2, which writes a part of TEX0" 's/if (all \& 2) gp_gs_off();//'
-neg "too many for records" 's/if (all | (k > GP_RECS)) return 0;/if (all) return 0; if (k > GP_RECS) k = GP_RECS;/'
-neg "PRMODE" 's/ else if (r != 0x1B) {/ else if (r == 0x1B) continue; else {/'
+neg "registers with effects" 's/^            all = 1;$//'
+neg "TEX2, which writes a part of TEX0" 's/if (r - 0x16 < 2) gp_gs_off();//'
+neg "what waits before a packet with effects" 's/if (!all) gp_late();  .*$//'
+neg "PRMODE, which VU1 sends too" 's/^    gp_gs.ok &= ~(1u << GP_REGS); .*$//'
 neg "PRE" 's/GP_W(s + 4) == 0x10000000u && (GP_W(s + 8)/(GP_W(s + 8)/'
 neg "a packet nobody has read" 's/if (!(fl & 1)) gp_gs_off();//'
+neg "what waits at a mesh" '/uint32_t fl, uint32_t call) {/,/gp_late/s/^    gp_late();$//'
+neg "what waits at a program start" 's/^    if (!what) gp_late();$//'
+neg "what waits before a packet nobody has read" 's/gp_known(GP_W(c + 0x24)); gp_late(); gp_gs_off();/gp_known(GP_W(c + 0x24)); gp_gs_off();/'
+neg "what waits at a packet of the game" 's/if (dc_gp_flush) dc_gp_flush();//' $T/gf.c
+# (a change of channel with values waiting: not in these runs, a run has one channel; in the game it changes behind the kick, which has sent them)
 neg "the records as known tags (constants sent already)" 's/^    gp_seen(t0, t - t0);//'
-neg "a waiting code with nothing to send" 's/if (!v || v == 0x11000000u) return 1;/return 1;/' "" -DDC_NOSTATS
-neg "a waiting code at the textures' end packet" 's/q == 2 \&\& (!v || v == 0x11000000u)/q == 2/'
+neg "a waiting code with nothing to send" 's/if (__builtin_expect(v != 0 \&\& v != 0x11000000u, 0)) {/if (0) {/'
+neg "a waiting code at the textures' end packet" 's/only \&\& (!v || v == 0x11000000u)/only/'
 neg "the marks of a shadow set" 's/ GP_W(s + 12) = 0;$/ ;/; s/GP_W(s + 8) = 0; //'
 neg "a program start taken for a mask" 's/return gp_call(g, 9, 0);/return gp_call(g, 9, 1);/'
 neg "a mesh without its program start" 's/GP_W(s + 4), 1, GP_CALL_CODE << 24);/GP_W(s + 4), 1, 0);/'

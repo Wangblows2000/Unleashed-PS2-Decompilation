@@ -358,6 +358,7 @@ GAME_WRAPS += func_0029E220 func_00108680
 # packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
 GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
 GAME_WRAPS += func_00536110 func_00537210 func_00537220 func_00536980
+GAME_WRAPS += func_00537650   # the end of a chain and its kick: register values that still wait go before it
 # the callers that only add constants to those, and the kick of a rigid mesh (0x523060 / 0x52CF60)
 GAME_WRAPS += func_00536960 func_00536390 func_005363A0 func_005363C0 func_005363D0 func_00536410 func_00536420 func_00536460 func_00536940
 GAME_WRAPS += func_00536CE0 func_00536A60 func_00537EA0 func_005371F0 func_00523B80 func_00527CE0 func_00523060 func_0052CF60 func_00523300 func_0052BAA0
