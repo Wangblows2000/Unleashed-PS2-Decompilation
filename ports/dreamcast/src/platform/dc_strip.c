@@ -960,6 +960,7 @@ AI void mine(const uint32_t on) {
 }
 uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
     DC_TP_SYNC();
+    if (dc_vu1_ta_sopen && (gs_pvr_vu_fgen & 7) == 4) dc_vu1_ta_close();   /* (a run with the table's fog, gs_pvr_vu_run_open: a new one asks again, under the same header if it may) */
     mine(1);
     const uint32_t c = fam & DC_STRIP_TWO ? strip_two(v, fam, h, t, nt, pp, top) : runs(v, fam, h, t, nt, pp, top);
     mine(0);
