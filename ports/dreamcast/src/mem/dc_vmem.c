@@ -3163,6 +3163,11 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
 extern int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2, int seek) __attribute__((weak));   /* src/platform/cri_adxf_dc.c */
 extern int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* src/mem/dc_cold.c */
 extern int dc_cold_playing(void) __attribute__((weak));
+/* The idle drive has two readers: the sweep that fetches code pages (dc_cold.c) and this one. Code goes first and keeps the drive until it is done: no
+ * page is begun here while dc_cold_code_due(), and the sweep begins only when dc_vm_ahead_on() is 0. Each sets its own mark before it looks at the other's. */
+extern int dc_cold_code_due(void) __attribute__((weak));   /* src/mem/dc_cold.c: code pages the sweep still wants */
+int dc_vm_ahead_on(void) { return ra.on != 0; }
+static inline int code_due(void) { return dc_cold_code_due && dc_cold_code_due(); }
 static void ra_set(uint32_t on, uint32_t sa, uint32_t eo) {
     mutex_lock(&ra_mtx);
     ra.on = on; ra.sa = sa; ra.eo = eo; dc_vm_ahead_asked = 0;
@@ -3203,7 +3208,7 @@ static int fl_next(region_t **rp, uint32_t *pp) {        /* the next page of the
 }
 static int fl_due(void) {                                /* anon thread: is there one, with frames to spare */
     region_t *r; uint32_t pg;
-    return adxf_dc_refill_on && dc_cold_file_ahead && dc_cold_playing && dc_cold_playing() && fo_count() && frames_free() >= BG_RESERVE && fl_next(&r, &pg) >= 0;
+    return adxf_dc_refill_on && dc_cold_file_ahead && dc_cold_playing && dc_cold_playing() && fo_count() && !code_due() && frames_free() >= BG_RESERVE && fl_next(&r, &pg) >= 0;
 }
 static int ra_give(void) {                               /* the frames left, back to the pool (IRQs off): 1 = there were some */
     if (!ra.t1) return 0;
@@ -3263,6 +3268,7 @@ static void ra_pass(void) {                              /* anon thread */
         int rc = -1;
         if (dc_cold_file_ahead(sa, eo, NULL)) {
             ra_set(1, sa, eo);
+            if (code_due()) { ra_set(0, 0, 0); o = irq_disable(); break; }   /* the page was not tried */
             rc = adxf_dc_refill_on((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2, seek);
             fresh = 0;
             const int busy = rc > 0;                     /* the game re-reads now: the run ends, the page was not tried */
