@@ -35,6 +35,7 @@
 #include <math.h>
 #include <string.h>
 #include "dc_xfpoint.h"
+#include "dc_nnsphere.h"
 
 #define NC_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define NC_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
@@ -180,8 +181,9 @@ static int nc_small(nc_v3 p, float r) {
     e->own = dc_nncull_own; e->pic = dc_nncull_pic; e->p = p; e->r = r; e->d2 = d2;
     return (int)e->out;
 }
-uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) {
-    const nc_v3 p = nc_centre(NC_P(a0), NC_P(a1));
+/* c: the centre, at a0 or its resident copy */
+static uint32_t nc_test(uint32_t a0, const float *c, uint32_t a1, float r) {
+    const nc_v3 p = nc_centre(c, NC_P(a1));
     const uint32_t v = nc_sphere(p, r);
     if (dc_nncull_chip && v != 0x10 && a0 != dc_nncull_chip + 0x160u && NC_W(NC_MODE) != 1 && nc_past(p, r)) {
         dc_nncull_dist++;
@@ -194,6 +196,7 @@ uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) {
     }
     return v;
 }
+uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) { return nc_test(a0, NC_P(a0), a1, r); }
 
 uint32_t __wrap_func_005157C0(uint32_t a0, uint32_t a1, float hx, float hy, float hz) {
     const float *m = NC_P(a1), *pl = NC_P(NC_PL);
@@ -300,9 +303,11 @@ uint32_t func_00518450(uint32_t d, uint32_t s), func_00518310(uint32_t d, uint32
 
 uint32_t __wrap_func_005169E0(uint32_t a0, uint32_t a1) {
     NC_AUTO float buf[16] __attribute__((aligned(16)));
-    const uint32_t t = NC_W(a0 + 0x30);
-    uint32_t m = a1 & ~15u;
-    if ((NC_W(t) & 0xB) != 0xB) {
+    uint32_t f, t = 0, m = a1 & ~15u;
+    const float *sph = dc_ns_find(a0, &f);   /* the model file is not read when its sphere is resident */
+    if (!sph) { sph = NC_P(a0); t = NC_W(a0 + 0x30); }
+    else if ((f & NS_MOVED) && !(t = dc_ns_root(a0))) t = NC_W(a0 + 0x30);
+    if (t && (NC_W(t) & 0xB) != 0xB) {
         for (int i = 0; i < 16; i++) buf[i] = NC_F(m + 4 * i);
         m = (uint32_t)(uintptr_t)buf;
         if (!(NC_W(t) & 1)) func_0051A0B0(m, NC_F(t + 0xC), NC_F(t + 0x10), NC_F(t + 0x14));
@@ -314,10 +319,10 @@ uint32_t __wrap_func_005169E0(uint32_t a0, uint32_t a1) {
         }
         if (!(NC_W(t) & 8)) func_005184C0(m, m, t + 0x30);
     }
-    const float sc = NC_F(a0 + 0xC);
+    const float sc = sph[3];
     if (0.0f == sc) return 0;
     nc_scope = a0;
-    const uint32_t r = __wrap_func_005160C0(a0, m, sc * __wrap_func_00516C70(m));
+    const uint32_t r = nc_test(a0, sph, m, sc * __wrap_func_00516C70(m));
     nc_scope = 0;
     return (r & 0x10 ? r | 1 : r) & 3;
 }
@@ -369,11 +374,13 @@ uint32_t __wrap_func_005339B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
 #else
     static uint32_t l[512];   /* host test: an address below 4 GB */
 #endif
-    uint32_t n = 0;
+    uint32_t n = 0, f;
+    const float *sph = dc_ns_find(a0, &f);
+    if (!sph) sph = NC_P(a0);
     for (uint32_t i = 0; i < t1; i++) {
         const uint32_t m = NC_W(a1 + 4 * i);
-        const nc_v3 p = nc_centre(NC_P(a0), NC_P(m));
-        const float lim = nc_small_at(NC_F(a0 + 0xC) * __wrap_func_00516C70(m), NC_RING_PX);
+        const nc_v3 p = nc_centre(sph, NC_P(m));
+        const float lim = nc_small_at(sph[3] * __wrap_func_00516C70(m), NC_RING_PX);
         if (p.x * p.x + p.y * p.y + p.z * p.z > lim * lim) dc_nncull_small++;
         else l[n++] = m;
     }

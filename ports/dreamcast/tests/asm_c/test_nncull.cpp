@@ -5,6 +5,8 @@
  * exact ties (a volume that touches a plane); special floats (signed zeros, denormals, +-max, Inf) mixed in, no NaN inputs. Both projection modes.
  * Compared: the return value's bits, the whole heap / globals area. Node trees: 1-40 nodes, chains and children. */
 #include <math.h>
+#include <signal.h>
+#include <unistd.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -56,6 +58,11 @@ u32 func_005184C0(u32 d, u32 a, u32 b) {
     return d;
 }
 extern u32 dc_nncull_chip, dc_nncull_dist;
+u32 func_0029E220(IA, FA), func_00108680(IA, FA);
+void __wrap_func_0029E220(u32, u32, u32); void __wrap_func_00108680(u32, u32, u32);
+void __real_func_0029E220(u32 a, u32 b, u32 c) { h_sp = 0; func_0029E220(a, b, c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+void __real_func_00108680(u32 a, u32 b, u32 c) { h_sp = 0; func_00108680(a, b, c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+u32 dc_ns_root(u32); extern u32 dc_ns_key[64][8];
 }
 static u64 rs = 0x9E3779B97F4A7C15ull;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
@@ -201,6 +208,72 @@ static void small_objects(void) {
     }
     if (rk[0] < 1000 || rk[1] < 1000) { printf("test_nncull: rings %ld %ld\n", rk[0], rk[1]); fails++; }
 }
+/* ---- the resident spheres (dc_nnsphere.c): model files loaded, bound, bound again, released and replaced in place; every object test with the
+ * file unreadable (a read is a SIGSEGV: fails) while its entry is there, against the original on the readable file */
+#define FILES 0x01200000u
+#define FSZ   0x2000u   /* a file: two pages; the second one holds the root node, the sub-objects and the relocation list */
+#define FMAX  700u
+static void touched(int) { static const char m[] = "test_nncull: resident spheres: the model file was read\n"; (void)!write(1, m, sizeof m - 1); _exit(1); }
+static u32 fobj[FMAX]; static u8 frel[FMAX];
+static void fload(u32 i, int kind) {   /* kind 0: another model; 1: the same sphere, another root node and types */
+    const u32 f = FILES + FSZ * i, b = f + 0x20, r = f + 0x1800u;
+    f32 keep[4]; memcpy(keep, (void *)(uintptr_t)(fobj[i] ? fobj[i] : f), 16);
+    memset((void *)(uintptr_t)f, 0xEE, FSZ);
+    if (!fobj[i] || !kind) fobj[i] = b + 0x40 + 0x10 * (rnd() % 0x80);
+    const u32 ob = fobj[i], nd = f + 0x1000u + 0x10 * (rnd() % 4), sb = f + 0x1400u; frel[i] = i % 4 == 0;
+    M32(f) = 0x4649534E; M32(f + 8) = 3; M32(f + 0xC) = 0x20; M32(f + 0x14) = r - f;
+    M32(b) = 0x4C54534E; M32(b + 4) = 4; M32(b + 8) = 0; M32(b + 0xC) = 0x424F534E; M32(b + 0x10) = 4; M32(b + 0x14) = ob - b; M32(b + 0x18) = 0x444E454E;
+    M32(r + 8) = 2; M32(r + 0xC) = 0; M32(r + 0x10) = ob + 0x30 - b; M32(r + 0x14) = ob + 0x3C - b;
+    for (int k = 0; k < 3; k++) MF(ob + 4 * k) = un() * 45;
+    MF(ob + 0xC) = rnd() % 8 ? fabsf(un()) * 20 : rnd() & 1 ? 0.0f : -0.0f;
+    if (kind) memcpy((void *)(uintptr_t)ob, keep, 16);
+    M32(ob + 0x30) = nd - b; M32(ob + 0x38) = rnd() % 5; M32(ob + 0x3C) = sb - b;
+    for (u32 k = 0; k < 5; k++) M32(sb + 0x14 * k) = rnd();
+    M32(nd) = rnd() % 10 ? rnd() | 0xB : rnd();
+    for (int k = 0; k < 3; k++) { MF(nd + 0xC + 4 * k) = un() * 20; M32(nd + 0x18 + 4 * k) = rnd(); }
+    matrix(nd + 0x30, 1);
+}
+static void fbind(u32 i, int again) {   /* every 4th file: the effect models' bind, which relocates at every call: bound once a load */
+    const u32 out = HEAP + 0x3F00u;
+    if (frel[i] && again) return;
+    (frel[i] ? __wrap_func_00108680 : __wrap_func_0029E220)(out, 0, FILES + FSZ * i); cases++;
+    if (M32(out) != fobj[i] && fails++ < 10) printf("test_nncull: resident spheres: bound %08x, not %08x\n", M32(out), fobj[i]);
+}
+static void resident(long N) {
+    if (mmap((void *)(uintptr_t)FILES, FSZ * FMAX, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)(uintptr_t)FILES) { printf("map files\n"); exit(2); }
+    signal(SIGSEGV, touched); dc_nncull_chip = 0; dc_nncull_own = 0;
+    long hit[2] = {0, 0}, miss[2] = {0, 0}, out[4] = {0, 0, 0, 0}, moved = 0;
+    for (int big = 0; big < 2; big++) {   /* as many models as a stage has, then more than the table holds */
+        const u32 n = big ? FMAX : 300; memset(fobj, 0, sizeof fobj); memset(dc_ns_key, 0, sizeof dc_ns_key);
+        for (u32 i = 0; i < n; i++) { fload(i, 0); fbind(i, 0); }
+        for (long c = 0; c < N; c++) {
+            const u32 i = rnd() % n, w = rnd() % 64;
+            if (w < 2) { fload(i, (int)w); fbind(i, 0); } else if (w == 2) fbind(i, 1);
+            matrix(MTX, 1 + (int)(rnd() % 2)); view();
+            const u32 ob = fobj[i], *fl = 0, *set = dc_ns_key[ob * 2654435761u >> 26];
+            for (int k = 0; k < 8 && !fl; k++) if ((set[k] ^ ob << 7) < 0x200u) fl = set + k;
+            const bool res = fl && (!(*fl & 0x40) || dc_ns_root(ob)); u32 v[2];
+            for (tp = 0; tp < 2; tp++) {
+                tn[tp] = 0; h_sp = 0;
+                if (tp && res) mprotect((void *)(uintptr_t)(FILES + FSZ * i), FSZ, PROT_NONE);
+                v[tp] = tp ? __wrap_func_005169E0(ob, MTX) : func_005169E0(ob, MTX, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            }
+            tp = 0; if (res) mprotect((void *)(uintptr_t)(FILES + FSZ * i), FSZ, PROT_READ | PROT_WRITE);
+            if (fl) {   /* the types: bit 3 q + p, some sub-object with type bits p and 8 + q */
+                u32 f = M32(ob + 0x38) ? 0 : 0x80;
+                for (u32 k = 0; k < M32(ob + 0x38); k++) for (u32 q = 0; q < 2; q++) for (u32 p = 0; p < 3; p++)
+                    { const u32 ty = M32(M32(ob + 0x3C) + 0x14 * k); if ((ty >> p & 1) && (ty >> (8 + q) & 1)) f |= 1u << (3 * q + p); }
+                chk("resident types", f, *fl & 0xBF, 0);
+            }
+            chk("resident 5169E0", v[0], v[1], tn[0] != tn[1] || memcmp(tlog[0], tlog[1], sizeof(u32) * (tn[0] < 512 ? tn[0] : 512)));
+            (res ? hit : miss)[big]++; out[v[0] & 3]++; moved += res && (*fl & 0x40);
+        }
+    }
+    signal(SIGSEGV, SIG_DFL);
+    if (!out[0] || !out[1] || !out[2] || !moved || !miss[1]) fails++;
+    printf("test_nncull: resident spheres: 300 models %ld of %ld tests without the file, %u models %ld of %ld; %ld with a moved root; results %ld %ld %ld\n",
+           hit[0], hit[0] + miss[0], FMAX, hit[1], hit[1] + miss[1], moved, out[0], out[1], out[2]);
+}
 int main(void) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) { perror("mmap"); return 2; }
     const f32 P = 7.5f;
@@ -315,6 +388,7 @@ int main(void) {
     if (!obj[0] || !obj[1] || !obj[2]) { printf("test_nncull: object results %ld %ld %ld %ld\n", obj[0], obj[1], obj[2], obj[3]); fails++; }
     draw_distance();
     small_objects();
+    resident(N / 10);
     printf("test_nncull: %ld checks, %ld mismatches; results perspective / parallel: 0 %ld/%ld 2 %ld/%ld 4 %ld/%ld 8 %ld/%ld C %ld/%ld 10 %ld/%ld 20 %ld/%ld; scale 1.0 %ld of %ld; node word changed %ld of %ld\n",
            cases, fails, hist[0][0], hist[1][0], hist[0][2], hist[1][2], hist[0][4], hist[1][4], hist[0][8], hist[1][8], hist[0][12], hist[1][12],
            hist[0][16], hist[1][16], hist[0][32], hist[1][32], hist[3][1], hist[3][0] + hist[3][1], hist[2][1], hist[2][0] + hist[2][1]);
