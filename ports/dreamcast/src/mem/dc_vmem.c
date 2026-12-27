@@ -636,7 +636,20 @@ static uint32_t anon_frame(void) {                      /* a frame for a fault o
     return f;
 }
 dc_vm_stats_t dc_vm_stats;
-extern void cache_write_ccr(uint32_t clear, uint32_t set);   /* KOS cache.s: CCR write from P2 */
+/* Nothing of a frame's old content in the I-cache any more: CCR.ICI alone, IRQs masked, from P2 as the SH-4 asks (8 instructions before the
+ * return to cached code). Not KOS's cache_write_ccr: it empties the operand cache first, 512 lines by a loop that is itself fetched from
+ * RAM, 0.2 ms a page-in with IRQs masked, and the game loads what it had there again. The new content is in RAM by then
+ * (dcache_wback_range, all callers); loads of it through any view find the same physical lines. */
+static void __attribute__((noinline)) icache_drop_p2(void) {
+    volatile uint32_t *ccr = (volatile uint32_t *)0xFF00001Cu;
+    *ccr |= 0x800u;
+    __asm__ volatile("nop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop" ::: "memory");
+}
+static void icache_drop(void) {
+    const int o = irq_disable();
+    ((void (*)(void))((uintptr_t)icache_drop_p2 | 0xA0000000u))();
+    irq_restore(o);
+}
 
 static inline uint32_t pg_bytes(int sz) { return sz == DC_VM_1K ? 1u << 10 : sz == DC_VM_4K ? 4u << 10 : sz == DC_VM_64K ? 64u << 10 : 1u << 20; }
 
@@ -1890,6 +1903,13 @@ static int bg_wait(uint32_t ff) {                /* IRQs off, ff frames free (no
     return 1;
 }
 static void bg_wasted(void) { if (++bg_wn == BG_WASTE) { bg_wms = now_ms(); bg_wu = upd_n; } }
+/* Out of play, while the store still holds lent head slots it had no room to give back (dc_vm_zr_reclaim): BG_LENT more. The
+ * evictor stops at BG_RESERVE and the reclaim takes only frames above it, so without this no slot came back but by chance, and
+ * the code pages pinned for them stayed pinned (0x18, restart after a fall: 13 of 14 at play end, 8 still 4.5 s later, three
+ * other code pages in turn through the frames left). Each slot wants one frame; four a tick of play_watch (250 ms). */
+#define BG_LENT 4u
+static uint8_t bg_lent;
+static uint32_t bg_goal(void) { return BG_RESERVE + (bg_lent && !play_raw() ? BG_LENT : 0u); }
 static void *anon_evict(void *a) {
     (void)a;
     for (;;) {
@@ -1899,7 +1919,7 @@ static void *anon_evict(void *a) {
             if (thd_each(ready_cb, NULL)) { irq_restore(o); break; }   /* another thread wants the CPU: not idle */
             uint32_t ff = frames_free(), x, h1 = 0;
             unsigned v = ~0u;
-            if (ff >= BG_RESERVE) {                      /* reserve full: restore the next pages of the sequence ahead */
+            if (ff >= bg_goal()) {                       /* reserve full: restore the next pages of the sequence ahead */
                 int did = 0;
                 unsigned out = 0;
                 uint16_t n64 = use64();
@@ -2086,13 +2106,15 @@ uint32_t dc_vm_zv_yield_at(uint32_t a) { return a ? zv_yield_(a) : 0; }
  * lend: such a slot joins the store as a zframe texture pressure never takes (dc_zr_vlend). migrate: RAM zframes move
  * into free VRAM, one dc_zr_compact per IRQ-off step (at most 31 x 2 KiB of block moves), their pool frames back to
  * ANON. reclaim: the lent zframe leaves the store (dc_zr_vtake); its blocks go to free blocks elsewhere, plus free pool
- * frames above the evictor's reserve, never a compress (no storm at a pause): 0 = no room now, ask again later. */
+ * frames above the evictor's reserve, never a compress here (no storm at a pause): 0 = no room now, ask again later; the
+ * evictor makes the room in idle time (bg_goal). */
 static struct { uint32_t lend, migr, take, nroom; } zls;   /* census: lent, zframes migrated, taken back, no room */
 int dc_vm_zr_lend(uint32_t a) {
     if (!fown || !a) return 0;
     int o = irq_disable(), ok = dc_zr_vlend(a);
     irq_restore(o);
     zls.lend += ok != 0;
+    bg_lent = 0;
     return ok;
 }
 unsigned dc_vm_zr_migrate(unsigned max) {
@@ -2121,6 +2143,7 @@ int dc_vm_zr_reclaim(uint32_t a) {
         dc_zr_addframe(f);
     }
     if (!got) { dc_zr_vabort(); zls.nroom++; } else zls.take++;
+    bg_lent = dc_zr_vlent() && (!got || bg_lent);
     for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
     anon_used_update();
     irq_restore(o);
@@ -2276,9 +2299,15 @@ __asm__(
 "    mov.l   .Lvb_fast,r2\n"
 "    mov.l   .Lvb_tea,r1\n"
 "    mov.l   @r1,r1\n"
+"    mov     r1,r0\n"
+"    shlr16  r0\n"
+"    shlr8   r0\n"
+"    cmp/eq  #0x40,r0\n"                /* .cold (0x40xxxxxx, no ANON region there): half of the misses, straight to the PAGED regions */
+"    bt      .Lvb_go\n"
 "    mov.l   @r2,r0\n"
 "    tst     r0,r0\n"
 "    bt      .Lvb_an\n"
+".Lvb_go:\n"
 "    bra     .Lvb_pg\n"                    /* ANON fast path off: the PAGED regions still are served */
 "    nop\n"
 ".Lvb_an:\n"
@@ -2376,6 +2405,7 @@ __asm__(
 "    mov.l   r0,@(52,r6)\n"              /* PTEA */
 "    ldtlb\n"
 "    nop\n"
+#ifndef DC_NOSTATS
 "    mov.l   @(32,r2),r6\n"
 "    mov.l   @r6,r0\n"
 "    add     #1,r0\n"
@@ -2383,6 +2413,7 @@ __asm__(
 "    mov.l   @(40,r2),r0\n"
 "    add     #1,r0\n"
 "    mov.l   r0,@(40,r2)\n"             /* dc_vm_fast.hits++ */
+#endif
 "    rte\n"
 "    nop\n"
 ".Lvb_slow:\n"
@@ -2459,6 +2490,7 @@ __asm__(
 "    mov.l   r0,@(52,r6)\n"              /* PTEA */
 "    ldtlb\n"
 "    nop\n"
+#ifndef DC_NOSTATS
 "    mov.l   @(16,r2),r6\n"
 "    mov.l   @r6,r0\n"
 "    add     #1,r0\n"
@@ -2466,6 +2498,7 @@ __asm__(
 "    mov.l   @(24,r2),r0\n"
 "    add     #1,r0\n"
 "    mov.l   r0,@(24,r2)\n"              /* dc_vm_fpg.hits++ */
+#endif
 "    rte\n"
 "    nop\n"
 "    .align 2\n"
@@ -2875,7 +2908,7 @@ static int mx_miss(region_t *r, uint32_t va) {            /* TLB-miss exception,
         if (mx_cnt[c] == 4) {
             mx_cur = (mx_cur + 1) % mx_n;
             mx_empty(mx_cur); memset(mx_cnt, 0, sizeof mx_cnt);
-            cache_write_ccr(0, 0x800);                    /* no translation leads there: nothing of the frame comes back into the I-cache */
+            icache_drop();                                /* no translation leads there: nothing of the frame comes back into the I-cache */
         }
         const uint32_t s = c + 4u * mx_cnt[c];
         m = mx_cur; d = pool + mx_f[m] * DC_VM_FRAME + s * DC_VM_PART;
@@ -2919,7 +2952,7 @@ static void evict(unsigned i) {
  * on (~50 us of IRQ masking per page-in otherwise: 2048 lines + CCR.ICI) */
 static void frame_clean(unsigned i) {
     dcache_wback_range((uintptr_t)(pool + i * DC_VM_FRAME), DC_VM_FRAME);
-    cache_write_ccr(0, 0x800);                          /* CCR.ICI: invalidate the whole I-cache (blocks IRQs itself) */
+    icache_drop();
 }
 static void frame_map(unsigned i, region_t *r, uint32_t page) {
     if (mx_n) mx_page(r->va + page * DC_VM_FRAME, 1);
@@ -3272,7 +3305,7 @@ static void pager_entry(fault_t *f) {
         dc_vm_stats.thread_fill_ns += DC_STAT_NS() - t0;
         DC_CRUMB(CR_PAGER, f->va, 0x2);
         const uint32_t k = f->va >> 12 & 15u;
-        if (rc) { dcache_wback_range((uintptr_t)(pool + i * DC_VM_FRAME + k * DC_VM_PART), DC_VM_PART); cache_write_ccr(0, 0x800); }
+        if (rc) { dcache_wback_range((uintptr_t)(pool + i * DC_VM_FRAME + k * DC_VM_PART), DC_VM_PART); icache_drop(); }
         else frame_clean(i);
         DC_CRUMB(CR_PAGER, f->va, 0x3);
         o = irq_disable();
@@ -3930,6 +3963,13 @@ static void *anon_rate(void *a) {
             if (!sem_wait_timed(&ra_sem, (int)w) || fl_due()) ra_pass();
         }
         ad_pass();
+#ifndef DC_NOSTATS
+        {   /* every 20 s: does the game's free list, and the walk an allocation makes over it, grow over a stage? */
+            extern void dc_heapshadow_report(void) __attribute__((weak));
+            static uint8_t hk;
+            if (dc_heapshadow_report && ++hk >= 10) { hk = 0; dc_heapshadow_report(); }
+        }
+#endif
         uint64_t t1 = timer_ms_gettime64(), cpu = zs.cns + zs.rns + zs.dns, rns = fs.rr_ns;
         uint32_t st = zs.stored, rs = zs.restored, dr = fs.drops, rr = fs.rereads, ms = (uint32_t)(t1 - t0), ma = dc_vm_stats.miss_anon, mv = dc_vm_fast.hits;
         if (ms && (st != l_st || rs != l_rs || dr != l_dr || rr != l_rr)) {

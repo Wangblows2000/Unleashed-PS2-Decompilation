@@ -1,11 +1,12 @@
 /* dc_hud: the always-on perf line (diagnostics disc; replaces the old L+R+Y toggled HUD). Top left of the picture:
- *   U33.4/61 29.9/s F4.1 P120 D15 A3 C40
+ *   U33.4/61 29.9/s F4.1/8 P120 D15 A3 C40
  * Every character costs VRAM writes in each picture (about 8 us), so what has nothing to say is not drawn: D, A, C at 0, R (system bus
  * revision) at 11, X when the boot self-test passed and there was no fault, H on discs with NOSTATS=1.
  *   U  ms per game update over the last second: average / worst (dc_fskip_flip: time between game updates)
  *   /s game updates per second
  *   F  new pictures shown per second (displayed buffer changes). Frame Skip Auto runs several updates per picture, so U
- *      and /s alone look better than what is on screen; the drawn frame's own time is near U's worst value
+ *      and /s alone look better than what is on screen; the drawn frame's own time is near U's worst value.
+ *      After the /: one picture in so many updates at this moment (1 = every update is drawn)
  *   P  ms per second waiting on the PVR: pvr_wait_ready / render done (pvr_ta.c) + TA / texture DMA waits (dc_dma_wait)
  *   D  ms per second the GD-ROM drive was busy (dc_disc_stats.busy_us; includes the reads of code page-ins)
  *   A  ms per second on AICA / G2: G2 DMA waits + CPU copies to sound RAM (G2 FIFO)
@@ -86,6 +87,7 @@ static void build(uint32_t now) {
     if (n) { p = put_d1(p, s / n / 100); *p++ = '/'; p = put_u(p, mx / 1000); } else *p++ = '-';
     *p++ = ' '; p = put_d1(p, (uint32_t)((uint64_t)n * 10000u / dt)); *p++ = '/'; *p++ = 's';
     *p++ = ' '; *p++ = 'F'; p = put_d1(p, (uint32_t)((uint64_t)pics * 10000u / dt)); pics = 0;
+    if (dc_perf_skip) { *p++ = '/'; p = put_u(p, dc_perf_skip); }
     *p++ = ' '; *p++ = 'P'; p = put_u(p, (pv[DCP_PVR] - p0[DCP_PVR]) / dt);
     const uint32_t dms = (uint32_t)(busy - busy0) / dt, ams = (pv[DCP_AICA] - p0[DCP_AICA]) / dt, cms = (pv[DCP_COLD] - p0[DCP_COLD]) / dt;
     if (dms) { *p++ = ' '; *p++ = 'D'; p = put_u(p, dms); }

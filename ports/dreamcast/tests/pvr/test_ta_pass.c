@@ -21,7 +21,7 @@ static uint32_t *ta_entry(int l, uint32_t i) { (void)l; return base + 8 * i; }
 static int ta_keepz;
 #include "../../src/pvr/dc_stats.h"
 #define TA_FAR_MAX 128u
-static uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2]; static uint32_t ta_farn[TA_NLISTS];
+static uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2]; static uint32_t ta_farn[TA_NLISTS]; static int32_t ta_farz[TA_NLISTS];
 #include "../../src/pvr/ta_pass.h"
 /* tz_pass with the far entries' ranges (pvr_ta.h ta_far) and without: the same entries and the same state after it. The ranges: the whole strips of
  * depths below 0.9985 in the segments, cut at random, some left out, across segments and headerless joints as dc_strip.c gives them */
@@ -225,8 +225,37 @@ static int lead(void) {
     printf("self: %ld random lists, opaque layers taken from the head of %ld, all of %ld, %ld lists wrong\n", cases, some, all, bad);
     return bad != 0 || !some;
 }
+/* Nearer strips in the ranges (ta_farz): any strip whose alphas are above 0 may be marked, the bound is at or above their depths. The headers may differ from those of a
+ * list read whole, the picture not. low: a control, no bound: pictures must differ. */
+#undef tz_pass
+static long nearer(int low) {
+    long bad = 0; const long cases = 300000; long sk = 0, rd = 0; srand(5); base = L;
+    for (long c = 0; c < cases; c++) {
+        static uint64_t a[300], b[300]; uint32_t at[9]; const int runs = 2 + rand() % 7; const uint32_t n = gen(runs, at, 0), cut = at[runs / 2]; uint32_t k = 0; int32_t m = 0;
+        draw(L, n, a, 0); scene();
+        const int many = 1 + rand() % 4, how = rand() % 3;
+        for (uint32_t i = 0; i < n; i++) {
+            const uint32_t *p = L + 8 * i; if (p[0] >> 29 != 7) continue;
+            uint32_t e = i; int z = 0; for (;; e++) { z |= !(L[8 * e + 6] >> 24); if (L[8 * e] >> 28 & 1) break; }
+            if (!z && rand() % 5 < many) {
+                if (k && ta_farr[TA_TR][k - 1][1] == i) ta_farr[TA_TR][k - 1][1] = (uint16_t)(e + 1); else { ta_farr[TA_TR][k][0] = (uint16_t)i; ta_farr[TA_TR][k++][1] = (uint16_t)(e + 1); }
+                for (uint32_t j = i; j <= e; j++) if ((int32_t)L[8 * j + 3] > m) m = (int32_t)L[8 * j + 3];
+            }
+            i = e;
+        }
+        ta_farn[TA_TR] = k; ta_farz[TA_TR] = low || !k ? 0 : m + 1 + TZ_ULP + (rand() % 3 ? 0 : rand() % 0x400000);   /* (2D depths here: no step off, unlike a 3D strip's) */
+        ta_seg_t g; memset(&g, 0, sizeof g); const uint32_t s0 = tz_sk, r0 = tz_rd;
+        if (!how) { g.e[TA_TR] = cut; tz_pass(TA_TR, &g, 1, 1); g.s[TA_TR] = cut; }
+        g.e[TA_TR] = n; tz_pass(TA_TR, &g, 1, 0); sk += tz_sk - s0; rd += tz_rd - r0;
+        draw(L, n, b, 0); if (memcmp(a, b, sizeof a)) { if (!bad++ && !low) printf("first difference with nearer entries: case %ld (%d runs)\n", c, runs); }
+    }
+    ta_farn[TA_TR] = 0; ta_farz[TA_TR] = 0;
+    printf("self: nearer entries%s: %ld random lists, %ld entries skipped, %ld read, %ld lists with a difference\n", low ? ", no bound (control)" : "", cases, sk, rd, bad);
+    return bad;
+}
+#define tz_pass tz_both
 int main(int argc, char **argv) {
-    if (argc == 2 && !strcmp(argv[1], "self")) return self() | lead() | far();
+    if (argc == 2 && !strcmp(argv[1], "self")) return self() | lead() | far() | (tz_bad = 0, nearer(0) != 0 || tz_bad) | (nearer(1) == 0);
     if (argc != 3) { fprintf(stderr, "usage: test_ta_pass IN.tad OUT.tad\n"); return 2; }
     FILE *f = fopen(argv[1], "rb"); if (!f) { perror(argv[1]); return 1; }
     fseek(f, 0, SEEK_END); long n = ftell(f), o = 0; rewind(f); uint8_t *b = malloc((size_t)n + 32); if (fread(b, 1, (size_t)n, f) != (size_t)n) return 1; fclose(f);
