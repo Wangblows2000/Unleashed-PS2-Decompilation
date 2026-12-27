@@ -319,10 +319,11 @@ def run_gen(args):
     return man, tab
 
 def gl_cmd():
-    """gamelink's compile command for mips2c units (same flags, so the overlay code is built like translated main code)"""
+    """gamelink's compile command for mips2c units (same flags, so the overlay code is built like translated main code);
+    no tail calls: a chunk holds many functions, some with stack parameters (gamelink.STACK_PARAM_RX)"""
     sys.path.insert(0, HERE)
     import gamelink as GL
-    return GL.CXX, GL.FLAGS + list(getattr(GL, 'M2C_FLAGS', []))
+    return GL.CXX, GL.FLAGS + list(getattr(GL, 'M2C_FLAGS', [])) + ['-fno-optimize-sibling-calls']
 
 DEF_RE = re.compile(r'^(extern "C" [^\n{;]*\bfunc_[0-9A-F]{8}\([^\n]*\)) \{$', re.M)
 def fwd_decls(txt):
