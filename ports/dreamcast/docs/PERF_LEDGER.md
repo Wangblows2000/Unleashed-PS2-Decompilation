@@ -1359,3 +1359,9 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 ## hw-kern2 (2026-12-27): a plain mesh's batches in one call of the vertex loop. ms NOT measured
 - Before: a call a batch (prologue, a first vertex alone in the pipeline, epilogue, about 100 cycles). Now a word a batch in a list, up to the chunk's end; the next batch costs the loop about 6 cycles, collecting it about 30. Estimate -0.2 ms an update in the dr corpora (400 batches), -0.4 to -0.5 in play (about 900).
 - TA lists equal on 48 frames of four corpora (run_eq, 1,608 lines), entries equal to strip_run's on 10,000 random meshes (far_eq). Only plain_go's meshes: strip_run, cut and second-layer batches still have a call each.
+
+## hw-whole (2026-12-27): strip_run asks the whole mesh's sphere first, and only the edges' planes where only an edge can say anything. ms NOT measured
+- `whole` (was the head of `keep`) answers for every rigid family: nothing to draw; every batch inside; only the drawn area's edges cross the mesh; look at each batch. strip_run (lit, 16-bit, two layers, meshes the queue refuses) made planes, dc_near_p and range for every mesh: 0.97 ms an update for 186 meshes in c21c's night windows (stage 0x4E, cost model), plus seven tests a batch. The second layer takes the first one's answer.
+- `edge_planes`: such a mesh needs dc_near_p's four planes only, not range and the rest of planes (about 2 of 5 us). plain_go too.
+- Estimate -0.2 to -0.5 ms an update in stages with many lit or two-layer meshes; the share of whole meshes there is not known.
+- Also here: a plain mesh behind an open batch in the same state goes the two-pass way (its own commit).

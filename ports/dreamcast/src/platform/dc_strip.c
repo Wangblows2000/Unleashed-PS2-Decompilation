@@ -308,6 +308,16 @@ NI void planes(const float *const grid, const float *const win) {
         p[4] = SD_SMALL_PX * (S.G[2][3] + S.e);
     } else { p[0] = p[1] = p[2] = p[3] = 0.0f; p[4] = -1.0f; }
 }
+/* planes and range for a mesh known to be W_DEEP: only the four edges can say anything.  The other tests answer as they would, from constants that stay while S.wk is 2 (the full
+ * planes, which cut, small and the near plane's path need, ask for 0 or 1) */
+NI void edge_planes(const float *const grid, const float *const win) {
+    if (__builtin_expect((win[0] != S.win[0]) | (win[1] != S.win[1]) | (win[2] != S.win[2]) | (win[3] != S.win[3]), 0)) edges(win);
+    dc_near_p(grid, S.r->R[0], S.ek, S.G[0]);
+    if (S.wk == 2) return;
+    float *p = S.p[4];
+    for (int i = 0; i < 3; i++, p += 5) { p[0] = p[1] = p[2] = p[3] = 0.0f; p[4] = i < 2 ? 1.0f : -1.0f; }
+    S.wk = 2;
+}
 /* every strip of the batch within SD_SMALL_PX of its centre's projection (dc_vu1_native2.c nc_small: the same test) */
 NI int small(const dc_nnmesh_pk_t *const t, const float *const grid) {
     float C[4];
@@ -386,9 +396,9 @@ NI void lengths(void) {
 }
 /* The whole mesh's sphere (dc_nm1_all) against the state's limits, without planes and range, on the rows S.r, the drawn area S.nw and the depth range known S.qlo, S.qhi.
  * W_OUT: behind the near plane or beyond an edge, no batch shows anything.  W_NEAR: no batch is cut, beyond the far limit or outside the depth range (0.1 % before its ends).  W_IN, with it:
- * tests() would be 1 for every batch: inside the drawn area (so inside the clipper's window), none small.  Holds for the rows' wok.  (The edges' rounding decides only whether a
+ * tests() would be 1 for every batch, W_DEEP: but for the area's edges: inside the drawn area (so inside the clipper's window), none small.  Holds for the rows' wok.  (The edges' rounding decides only whether a
  * batch just outside is drawn) */
-enum { W_OUT = 1, W_NEAR = 2, W_IN = 4 };
+enum { W_OUT = 1, W_NEAR = 2, W_DEEP = 4, W_IN = 8 };
 #pragma GCC push_options
 #pragma GCC optimize("Os")
 NI uint32_t whole(const dc_nm1_t *const h, const uint32_t nc) {
@@ -401,14 +411,15 @@ NI uint32_t whole(const dc_nm1_t *const h, const uint32_t nc) {
     const float d = (r * K->wl + ((fabsf(W[0] * x) + fabsf(W[1] * y)) + (fabsf(W[2] * z) + fabsf(W[3]))) * KSLACK) + K->wa * s, b = w - d, f = w + d;
     if (!nc && f < K->lo) return W_OUT;
     if (!((uint32_t)(f < K->hi) & (uint32_t)(b > K->lo) & (uint32_t)(b > K->gb * s * (float)m->rmax) & (uint32_t)(f * S.qlo < 0.999f) & (uint32_t)(b * S.qhi > 1.001f))) return 0;
-    uint32_t o = (uint32_t)(b > TA_FAR_W) & ((nc ^ 1) | (uint32_t)((float)m->rsmin * s * K->P > SD_SMALL_PX * f));
+    const uint32_t deep = (uint32_t)(b > TA_FAR_W) & ((nc ^ 1) | (uint32_t)((float)m->rsmin * s * K->P > SD_SMALL_PX * f));
+    uint32_t o = deep;
     const float *A = K->R[0], *e = S.nw, *n = K->en;
     for (int i = 2; i; i--, A += 4, e += 2, n += 2) {              /* inside both edges; beyond one: so is every batch */
         const float v = dot3(A[0], A[1], A[2], x, y, z) + A[3], p = v - e[0] * w, q = e[1] * w - v, lp = r * n[0], lq = r * n[1];
         if ((uint32_t)(p < -lp) | (uint32_t)(q < -lq)) return W_OUT;
         o &= (uint32_t)(p > lp) & (uint32_t)(q > lq);
     }
-    return W_NEAR | o << 2;
+    return W_NEAR | deep << 2 | o << 3;
 }
 #pragma GCC pop_options
 /* The entries of a batch across the near plane or the clipper's window: a strip triangle inside both goes on with its strip, any other is
@@ -758,18 +769,20 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         in = 0;
         if (fam & DC_STRIP_LAYER2) in = lin;
         else if (((uint32_t)w & (S.r->orth ^ 1)) && !((R[0] ^ N[0]) | (R[1] ^ N[1]) | (R[2] ^ N[2]) | (R[3] ^ N[3]))) in = whole(h, nc);
-        lin = in &= W_IN | W_OUT;
+        lin = in;
         if ((in & W_OUT) && nt == h->nb) {                        /* (a part of it: batch by batch) */
             *pp += sw * h->nv;
             ran(v, fam, nc, pc, first, cont, top[(c0 + nt - 1) & 1]);
             ST(dc_strip_stats.runs++; dc_strip_stats.batches += nt; dc_strip_stats.out += nt);
             return nt;
         }
-        in >>= 2;
-        if (!in && __builtin_expect((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != w)
+        const uint32_t deep = in & W_DEEP;
+        in &= W_IN;
+        if (deep) { if (!in) edge_planes(grid, r); }
+        else if (__builtin_expect((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != w)
             | (w ? (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3]) : 0), 0)) planes(grid, w ? r : NULL);
         if (S.r->orth) { S.qlo = 1.0e-30f; S.qhi = 3.0e38f; }        /* (no samples for the depth fit) */
-        if (!in) range();
+        if (!deep) range();
     }
     if (__builtin_expect(S.zf != k->zf, 0)) S.tgen = ~0u;         /* (a batch cut into two scenes) */
     const dc_nnmesh_pk_t *const t0 = t, *const te = t + nt;
@@ -1089,12 +1102,14 @@ NI const uint32_t *chain(chain_t *const q, plain_t *const L) {
     if (__builtin_expect(S.at != NULL, 0)) ptab(q->d, n);
     return q->r + 5 * n;
 }
-/* h's batches on the rows in S, fr entries in unused chunks at least; in: every batch is certain to pass tests() (keep's kin); *pp: its first record, then that of the first batch not done.  Returns the batches done */
-NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t **const pp, const uint32_t in) {
+/* h's batches on the rows in S, fr entries in unused chunks at least; kn: keep's kin; *pp: its first record, then that of the first batch not done.  Returns the batches done */
+NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t **const pp, const uint32_t kn) {
     plain_t L = { .fr = fr };
     const float *const grid = h->grid;
     const u32a *const R = (const u32a *)S.nw, *const Q = (const u32a *)S.win;
-    if (!in) {
+    const uint32_t in = kn & W_IN;
+    if ((kn & (W_DEEP | W_IN)) == W_DEEP) edge_planes(grid, S.nw);
+    else if (!in) {
         if ((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != 1) | (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3])) planes(grid, S.nw);
         range();
     }
@@ -1175,7 +1190,7 @@ NI uint32_t zends(float *const o, const float b, const float f) {
     o[0] = A + B * S.qlo; o[1] = A + B * S.qhi;
     return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 16.0f * f) & (uint32_t)(A * b + B <= 16777200.0f * b);   /* (16: zf rounds another way) */
 }
-static uint32_t kin;                    /* keep's other answer, kept or not: whole()'s W_IN */
+static uint32_t kin;                    /* keep's other answer, kept or not: whole()'s */
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     dc_rows_t *const K = S.r;
     const float *const W = K->R[3], *const g = h->grid, s = g[3];
@@ -1186,7 +1201,7 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     const float lo = K->lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
     uint32_t need = h->nv + 8 + TA_CHUNK, am, wide = 0;           /* (a header, a clip rectangle and the strip before it; the chunk's rest).  wide: some depth beyond the range known (0.1 % before its ends) */
     float bm = 3.0e38f, fm = 0.0f, zl[2];                         /* the nearest and the farthest w drawn */
-    if (in) { kin = in >> 2; am = dc_nm1_all(h)->am; goto kept; }
+    if (in) { kin = in; am = dc_nm1_all(h)->am; goto kept; }
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * KSLACK, n = len3(w0, w1, w2) * 1.001f;
     am = 255;
