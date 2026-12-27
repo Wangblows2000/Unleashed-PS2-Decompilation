@@ -21,7 +21,7 @@ typedef struct { int screen, open, latest, gcls; float sx, sy, pw, ph; uint32_t 
 typedef struct { int tr_seen, pt_seen; } scn_t;
 typedef struct { uint32_t seq; } upl_t;
 static tgt_t tg[8]; static scn_t scn[4]; static upl_t upl[64]; static struct { uint16_t ge1, ge80; } pb[64];
-static struct { unsigned promoted, pt_op, pt_keep, hits, pal_hit, t4baked, no_tex, late, late_pt; } S;
+static struct { unsigned promoted, pt_op, pt_keep, hits, pal_hit, t4baked, no_tex, late, again, late_pt; } S;
 static uint32_t ta_pass;
 #define TA_GAME_PASSES 1u
 #define DC_TP_SYNC() ((void)0)
@@ -30,6 +30,8 @@ static struct { unsigned shadow_drop, shadow_blob, postfx_drop; } dc_gfx_stats;
 static struct { float a, inv_b, b; int ok; } zc;
 enum { GK_KEEP = 0, GK_DROP_SHADOW, GK_DROP_POSTFX, GK_BLOB };
 static uint32_t tgr_lo, tgr_hi, tgr_chg, zcarry, strm_done, gs_pvr_vu_fgen, bs_epoch, frame_no; static int strm = 1, view_t4baked, zk;
+#define lserial gs_pvr_hot.lserial_
+#define rs_n gs_pvr_hot.rs_n_
 static uint8_t c8lut[256];
 static void strip_end(void) {} static void prim_reset(void) {}
 static void **tgt_bufp(tgt_t *T, int k) { static void *b; return &b; }
@@ -76,6 +78,16 @@ static int gfx_ok;
 static void flush(void) { late_end(); tg[0].open = (int)(gen % 3) - 1; zk = gen & 1; if (tg[0].open >= 0) scn[tg[0].open].tr_seen = scn[tg[0].open].pt_seen = 0; }
 static uint64_t rs = 1; static uint32_t rnd(uint32_t n) { rs = rs * 6364136223846793005ull + 1442695040888963407ull; return (uint32_t)(rs >> 33) % n; }
 static uint32_t fh(uint32_t h, const void *p, size_t n) { const uint8_t *b = p; while (n--) h = (h ^ *b++) * 16777619u; return h; }
+/* what a serial stands for: the state and its header; the constants without the depth fit's (fk_z), which move under a state that stays */
+enum { NV = 25 };
+static uint32_t sh[1u << 16][NV];
+static void snap(uint32_t *const v) {
+    const uint32_t *const h = (const uint32_t *)&cur.hdr; uint32_t z = 2166136261u;
+    if (cur.ok) { z = fh(z, &fk.kx, 4); z = fh(z, &fk.ofx, 4); z = fh(z, &fk.ofy, 4); z = fh(z, &fk.ua, 16); z = fh(z, &fk.fogmask, 8); z = fh(z, &fk.mode, 4); z = fh(z, fk.alut, 256); }
+    const uint32_t f[NV] = { cur.serial, z, cur.ok, cur.avmin, cur.late, cur.rtt, cur.reads, cur.promoted, cur.pt_need, cur.list, cur.textured, cur.stq, cur.decal, cur.fge, cur.tgt, cur.ztest, cur.clip_en,
+        cur.use_fix, cur.force_a, cur.ctx, cur.use_fix ? cur.fixalpha : 0 /* else nobody asks */, h[0], h[1], h[2], h[3] };
+    memcpy(v, f, sizeof f);
+}
 int main(int argc, char **argv) {
     const long dbg = getenv("DBG") ? atol(getenv("DBG")) : -1;   /* the fields after that step */
     const long n = atol(argv[1]); rs = strtoull(argv[2], 0, 0);
@@ -86,7 +98,7 @@ int main(int argc, char **argv) {
     tgr_lo = 0x100; tgr_hi = 0x140; tgr_set(0x100, 0x140); tgr_chg = 0;
     for (int c = 0; c < 2; c++) { GSC(frame, c) = 0xA0000; GSC(scissor, c) = 639u << 16 | (uint64_t)447 << 48; GSC(xyoff, c) = 0x7000 | (uint64_t)0x7200 << 32; GSC(test, c) = 0x50000; GSC(zbuf, c) = 0x31000000; }
     gs.prmodecont = 1;
-    long ok = 0;
+    long ok = 0, again = 0, again_bad = 0;
     for (long t = 0; t < n; t++) {
         const int c = rnd(8) == 0;
         for (int w = rnd(4); w >= 0; w--) {
@@ -114,10 +126,10 @@ int main(int argc, char **argv) {
         else if (e == 26) tgr_chg = rnd(6) == 0;
         else if (e == 27 && !rnd(3)) { dtv ^= 1; dirty = 1; }
 #ifdef HOT
-        dtm_any = (uint8_t)dtv; dtm_chg = 0;      /* (dt_any) */
+        dtm_any = (uint8_t)dtv; if (rnd(3)) lserial[cur.list] = cur.serial; if (!rnd(50)) lserial[rnd(3)] = 0; if (!rnd(9)) { strm_done = 0; lserial[0] = lserial[1] = lserial[2] = 0; }   /* (a new scene: as strm_close) */ dtm_chg = 0;      /* (dt_any) */
 #endif
         if (!dirty) continue;
-        const uint32_t s0 = cur.serial;
+        const uint32_t s0 = serial_ctr; snap(sh[cur.serial & 0xFFFF]);      /* (as the build finds it: culling, late_tr) */
         build_state();
         ok += cur.ok;
         uint32_t x = fh(2166136261u, &cur.ok, 4), y = 2166136261u;
@@ -129,10 +141,14 @@ int main(int argc, char **argv) {
             y = fh(y, &fk.zsub, 12); y = fh(y, &fk.zok, 4); y = fh(y, &fk.zscale, 4); y = fh(y, &fk.zmax, 4); y = fh(y, &fk.fogmask, 8); y = fh(y, &fk.mode, 4); y = fh(y, fk.alut, 256);
         }
         if (dbg == t) { const uint32_t *h = (const uint32_t *)&cur.hdr; fprintf(stderr, "ok %d avmin %u late %d rtt %d reads %x promoted %d pt_need %u list %d tex %d stq %d decal %d fge %d tgt %d zt %d clip %d fix %d fa %d ctx %d fixa %u hdr %08x %08x %08x %08x\n", (int)cur.ok, (unsigned)cur.avmin, (int)cur.late, (int)cur.rtt, (unsigned)cur.reads, (int)cur.promoted, (unsigned)cur.pt_need, cur.list, (int)cur.textured, (int)cur.stq, (int)cur.decal, (int)cur.fge, cur.tgt, (int)cur.ztest, (int)cur.clip_en, cur.use_fix, cur.force_a, cur.ctx, (unsigned)cur.fixalpha, h[0], h[1], h[2], h[3]); }
-        printf("%ld %08x %08x %u %u %u %u %u %u %u %u %d\n", t, x, y, S.promoted, S.pt_op, S.pt_keep, S.hits, S.pal_hit, S.no_tex, tg[0].dstates, dc_gfx_stats.shadow_blob, cur.serial > s0);
+        printf("%ld %08x %08x %u %u %u %u %u %u %u %u %d\n", t, x, y, S.promoted, S.pt_op, S.pt_keep, S.hits, S.pal_hit, S.no_tex, tg[0].dstates, dc_gfx_stats.shadow_blob, 1);
+        if (cur.serial <= s0) {   /* a serial that comes back stands for the same state */
+            uint32_t v[NV]; const uint32_t *const w = sh[cur.serial & 0xFFFF]; again++; snap(v);
+            if (memcmp(w, v, sizeof v)) { printf("%ld: serial %u for another state\n", t, cur.serial); again_bad++; }
+        }
     }
 #ifdef HAVE_KB
-    fprintf(stderr, "kept %u of %ld\n", rc_s.kt, ok);
+    fprintf(stderr, "kept %u of %ld, headers again %ld (%ld wrong)\n", rc_s.kt, ok, again, again_bad);
 #endif
     return 0;
 }

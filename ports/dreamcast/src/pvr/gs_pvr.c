@@ -168,7 +168,7 @@ static struct {
              promoted, zfit, fastv,
              flush_scn, flush_pool, flush_done /* pool full, no scene open: nothing cut */, flush_opb /* of flush_pool: the scene's object pointers (opb_ok) */, flush_split, dispfb_w, dispfb_chg, dispfb_tick, flip_empty, frame_scenes, l2l,   /* mid-frame flushes */
              pt_op, pt_keep, pt_lock, t4baked,   /* alpha tests that cannot fail -> OP (states), PT kept, PT forced by a vertex */
-             spills, strm_scenes, strm_kib, present, late, late_pt /* of them punch-through with holes */, shut /* strm_shut */, raise, clip_n /* strips before a clip change (clip_to) */, passes /* streamed scenes gone on with new lists (pass_next) */, uv16 /* headers (uv16) */, flush_vb,   /* list streaming (list_spill); opaque states drawn after their list's end (late_tr), punch-through ones behind those (strm_order); of flush_pool: the scene's vertex buffer full */
+             spills, strm_scenes, strm_kib, present, late, again /* headers not sent again (state_again) */, late_pt /* of them punch-through with holes */, shut /* strm_shut */, raise, clip_n /* strips before a clip change (clip_to) */, passes /* streamed scenes gone on with new lists (pass_next) */, uv16 /* headers (uv16) */, flush_vb,   /* list streaming (list_spill); opaque states drawn after their list's end (late_tr), punch-through ones behind those (strm_order); of flush_pool: the scene's vertex buffer full */
              zq_wait, zq_force,   /* deferred-free queue full: waited for the PVR / freed the oldest early */
              flush_vram,          /* VRAM short, deferred frees of this frame: everything rendered mid-frame (vram_drain) */
              fskip,               /* skipped game frames (skip_flip: nothing rendered, presented or aged) */
@@ -2408,6 +2408,9 @@ static void zfit_batch(float qlo, float zlo, float qhi, float zhi) {
 typedef struct kst { uint32_t k, te, al, ah, h0, h1, h2, l; uint32_t s[KST_S]; } kst_t;
 _Static_assert(offsetof(__typeof__(cur), pt_need) - offsetof(__typeof__(cur), stq) == 4 * (KST_S - 1), "kst_t.s");
 #define KT_LG 4
+/* The last state of each list: its serial, entry and header.  A build that ends in the same again (a material's two layers, one list each; a texture sent anew) takes
+ * the serial back where that header is still the list's last one (lserial): it is not sent again.  Not once a list of the scene has ended: the state's depth step is found at its header (strm_order).  e: NULL: none; the clip and the constants change by state_full only. */
+static struct { const kst_t *e; uint32_t serial, h[4], rsv[2]; } lh[3] __attribute__((aligned(32)));
 static kst_t kt[1u << KT_LG] __attribute__((aligned(32)));
 /* ---------------- graphics policy (dc_gfx_policy.h): shadow / post-processing render targets ----------------
  * Offscreen (non screen-class) targets get a class at their first draw that is not a clear (untextured sprite):
@@ -2697,6 +2700,7 @@ static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *c
     fk_build();
     if (e) {
         const uint32_t *const h = (const uint32_t *)&cur.hdr;
+        lh[0].e = lh[1].e = lh[2].e = NULL;
         e->k = K[0]; e->te = K[1]; e->al = K[2]; e->ah = K[3]; e->h0 = h[0]; e->h1 = h[1]; e->h2 = h[2] & ~63u;
         e->l = (uint32_t)cur.list | (uint32_t)((cur.pt_need | (uint32_t)cur.use_fix | (uint32_t)cur.force_a | (uint32_t)cur.decal) != 0) << 8;
         memcpy(e->s, &cur.stq, sizeof e->s);
@@ -2745,6 +2749,11 @@ static __attribute__((noinline)) void state_first(void) {
     fk_z();
 }
 static __attribute__((noinline)) void fk_alut(void);
+static inline __attribute__((always_inline)) void state_again(const kst_t *const e) {   /* the state is that of the last header in its list */
+    const __typeof__(lh[0]) *const L = &lh[cur.list];
+    const uint32_t *const h = (const uint32_t *)&cur.hdr;
+    if (L->e == e && L->serial == lserial[cur.list] && !(strm_done | rs_n) && !((L->h[2] ^ h[2]) | (L->h[3] ^ h[3]) | (L->h[0] ^ h[0]) | (L->h[1] ^ h[1]))) { cur.serial = L->serial; DC_STAT(S.again++); }
+}
 /* The state of an uploaded texture V (kb: its view_t.kb) on a screen target, no alpha lock: from kt, or made.
  * CT16 texels / CLUTs: level of the converted alpha (bit 15 -> 255, else 0; TEXA is not applied by this
  * backend), i.e. what the PVR draws and PT-tests: the promotion keeps the PT output exactly. */
@@ -2777,6 +2786,7 @@ static __attribute__((noinline)) void state_key(const view_t *const V, const uin
         if (__builtin_expect(e->l >> 8 & 1, 0)) fk_alut();
     }
     state_words(e, V);
+    state_again(e);
 }
 /* another material on the same target (D_LOOK): the same context, textured; neither test NEVER; colour is written (else ZTE decides whether anything is) */
 static __attribute__((noinline)) int look_ok(const int c) {
@@ -2791,6 +2801,7 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
     const uint64_t fr = gs.c[c].frame, zb = gs.c[c].zbuf, t0 = gs.c[c].tex0;
     const uint32_t te = (uint32_t)gs.c[c].test;
     geo.chg |= ch & D_GEO;
+    lh[0].e = lh[1].e = lh[2].e = NULL;
     cur.ok = 1; cur.late = 0;
     unsigned atst = (te >> 1) & 7, ate = te & 1, ztst = (te >> 17) & 3, zte = (te >> 16) & 1;
     if (ate && atst == 0) {                      /* alpha test NEVER: with AFAIL KEEP nothing is written; the others still write colour or depth */
@@ -2834,6 +2845,11 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
 static void build_state(void) {
     const uint32_t ch = dirty;
     const kst_t *const e = gs_pvr_hot.kl;
+    if (e && !cur.late) {                                   /* (serial 0 is no state's: gs_pvr_vu_run_open's culling) */
+        __typeof__(lh[0]) *const L = &lh[cur.list];
+        const uint32_t *const h = (const uint32_t *)&cur.hdr, h0 = h[0], h1 = h[1], h2 = h[2], h3 = h[3];
+        L->e = e; L->serial = cur.serial; L->h[0] = h0; L->h[1] = h1; L->h[2] = h2; L->h[3] = h3;
+    }
     dirty = 0; cur.serial = ++serial_ctr;
     if (__builtin_expect(cur.late, 0)) late_off();
     if (__builtin_expect(!e, 0) || __builtin_expect((ch & ~(D_TEX | D_LOOK)) | gs_pvr_hot.odd, 0)) goto full;
@@ -2849,6 +2865,7 @@ static void build_state(void) {
     const uint32_t k = e->k;
     if (__builtin_expect((k ^ (kb | ((uint32_t)(t0 >> 32) & 0x1C) << 11)) & (0xF | 0x1Cu << 11), 0) || (__builtin_expect(k & 1u << 4, 0) && (k ^ ord_bits()) & 0x70)) { state_key(V, kb); return; }
     state_words(e, V);
+    state_again(e);
     return;
 full:
     state_full(ch);
