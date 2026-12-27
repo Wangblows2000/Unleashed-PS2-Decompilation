@@ -52,3 +52,18 @@ func_005D1490
 func_005D1680
 func_0059FF00
 func_0041B620
+# Computed-call sites found by the 24 Dec traces (tools: resolver calls by caller), 2-10 calls an update each
+func_001BC3A0
+func_001084F0
+func_000D17E0
+func_0028DF20
+func_00222D80
+func_00388EA0
+func_00108500
+func_005DDB70
+func_005DAD30
+func_000DEC80
+func_005D95D0
+func_005DAA10
+func_0055F480
+func_000FFD20

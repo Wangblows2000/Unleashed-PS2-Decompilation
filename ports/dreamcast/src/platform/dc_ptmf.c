@@ -32,7 +32,8 @@ static uint32_t target(uint32_t pmf, uint32_t *thisp) {
 #define PARAMS uint32_t pmf, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, \
     uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19
 
-uint32_t dc_ptmf_scall(PARAMS) { uint32_t t = target(pmf, &a0); return ((fn_i)mips_resolve(t))(ARGS); }
-float dc_ptmf_scall_f(PARAMS) { uint32_t t = target(pmf, &a0); return ((fn_f)mips_resolve(t))(ARGS); }
-uint32_t dc_ptmf_scall4(PARAMS) { uint32_t t = target(pmf, &a1); return ((fn_i)mips_resolve(t))(ARGS); }
-float dc_ptmf_scall4_f(PARAMS) { uint32_t t = target(pmf, &a1); return ((fn_f)mips_resolve(t))(ARGS); }
+#define CODE(t) ((int32_t)((t) << 1 | (t)) < 0 ? (void *)(uintptr_t)(t) : mips_resolve(t))   /* the linked function itself (dc_mips_rt.c) */
+uint32_t dc_ptmf_scall(PARAMS) { uint32_t t = target(pmf, &a0); return ((fn_i)CODE(t))(ARGS); }
+float dc_ptmf_scall_f(PARAMS) { uint32_t t = target(pmf, &a0); return ((fn_f)CODE(t))(ARGS); }
+uint32_t dc_ptmf_scall4(PARAMS) { uint32_t t = target(pmf, &a1); return ((fn_i)CODE(t))(ARGS); }
+float dc_ptmf_scall4_f(PARAMS) { uint32_t t = target(pmf, &a1); return ((fn_f)CODE(t))(ARGS); }

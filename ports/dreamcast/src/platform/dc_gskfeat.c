@@ -232,7 +232,7 @@ static __attribute__((noinline)) int gk_far(const float *p, int32_t n, const flo
 static inline __attribute__((always_inline)) void gk_support(uint32_t o, const float *q, const float *out) {
     const uint32_t f = *(const volatile uint32_t *)(uintptr_t)(*(const volatile uint32_t *)(uintptr_t)o + 0x38);
     dc_mips_argsp = A32(q);
-    ((gk_fn)mips_resolve(f))(o, A32(q), A32(out), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    ((gk_fn)((int32_t)(f << 1 | f) < 0 ? (void *)(uintptr_t)f : mips_resolve(f)))(o, A32(q), A32(out), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 /* 0x59E4D0, a triangle's (vtable 0x85FA00) support point along q: corner 0-2, the extrusion (+0x50) added when it points
  * along q (number + 3); the number in the fourth word */
