@@ -200,9 +200,9 @@ void ta_cut(int l, uint32_t n);   /* list l ends after its first n entries (> 0;
 extern uint32_t ta_lim;                                  /* chunks that may be in use: TA_NCHUNKS, or less while a streamed
                                                           * scene's vertex-buffer budget bounds the pool (gs_pvr.c strm_lim) */
 /* Free entries in list l's current chunk (contiguous room for the fast vertex path). */
-static inline uint32_t ta_room(int l) { return (uint32_t)(ta_we[l] - ta_wp[l]) >> 3; }
+static inline __attribute__((always_inline)) uint32_t ta_room(int l) { return (uint32_t)(ta_we[l] - ta_wp[l]) >> 3; }
 /* Chunks ta_grow may still hand out. */
-static inline uint32_t ta_free_chunks(void) { const uint32_t u = ta_used - ta_nfree; return u < ta_lim ? ta_lim - u : 0; }
+static inline __attribute__((always_inline)) uint32_t ta_free_chunks(void) { const uint32_t u = ta_used - ta_nfree; return u < ta_lim ? ta_lim - u : 0; }
 /* Can list l take n more entries (current chunk + unused chunks)? */
 static inline int ta_avail(int l, uint32_t n) { return ta_room(l) + ta_free_chunks() * TA_CHUNK >= n; }
 /* Entry i (< ta_cnt[l]) of list l. */
@@ -210,7 +210,7 @@ static inline uint32_t *ta_entry(int l, uint32_t i) {
     return (uint32_t *)(ta_pool + ((uint32_t)ta_chunk[l][i >> TA_CHUNK_SHIFT] << (TA_CHUNK_SHIFT + 5)) + ((i & (TA_CHUNK - 1)) << 5));
 }
 /* After writing n entries at ta_wp[l] (n <= ta_room(l)). */
-static inline void ta_commit(int l, uint32_t n) { ta_wp[l] += 8 * n; ta_cnt[l] += n; }
+static inline __attribute__((always_inline)) void ta_commit(int l, uint32_t n) { ta_wp[l] += 8 * n; ta_cnt[l] += n; }
 
 /* 32-byte slot at the end of list l (NULL when the pool is full: counted in ta_ovf). The first longword is
  * written with MOVCA.L by ta_put_vertex() so the cache line is allocated without a read from RAM. */

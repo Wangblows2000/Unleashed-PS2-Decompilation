@@ -61,7 +61,7 @@ static inline void cd_lines(uint32_t d, uint32_t n) {
 #endif
 }
 static inline uint32_t cd_bits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
-static inline uint32_t cd_cvt(float f) {   /* cvt.w.s with the 2^31 split, as the translation */
+static inline __attribute__((always_inline)) uint32_t cd_cvt(float f) {   /* cvt.w.s with the 2^31 split, as the translation */
     const float c = 2147483648.0f;
     if (c <= f) { const float d = f - c; return (uint32_t)(int32_t)d | 0x80000000u; }
     return (uint32_t)(int32_t)f;
