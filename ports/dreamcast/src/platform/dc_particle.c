@@ -123,7 +123,6 @@ static __attribute__((noinline)) void pt_draw(uint32_t model, const float *col, 
 }
 
 /* the node's packet, open while its quads are written */
-typedef struct { uint32_t head, at, n; } pt_many_t;
 enum { MANY = 48 };                                  /* quads a tag at most (the buffer's unit is the original's: three packets a quad) */
 static void pt_many_open(pt_many_t *q, uint32_t model) {
     const uint32_t g = W(CTX), c = g + ((uint32_t)H(g + 4) << 6), d = pt_open(c, g, 1), s = W(model + 0x18), uv = W(model + 0x1C);
@@ -134,22 +133,28 @@ static void pt_many_open(pt_many_t *q, uint32_t model) {
         W(d + 64 + 4 * i) = W(uv + 4 * i); W(d + 80 + 4 * i) = W(uv + 16 + 4 * i);
     }
 }
-static void pt_many_close(pt_many_t *q) {
+void pt_many_close(pt_many_t *q) {
     if (!q->n) return;
     const uint32_t g = W(CTX), c = g + ((uint32_t)H(g + 4) << 6);
     W(q->head + 4) = q->n; q->n = 0;
     W(c + 0x44) = 0; W(c + 0x48) = 0x11000000u;
     __wrap_func_00537B60(g, q->at);
 }
-static void pt_many_add(pt_many_t *q, uint32_t model, const float *col, float du, float dv, const float *m, const int whole) {
+uint32_t pt_many_slot(pt_many_t *q, uint32_t model) {   /* the next quad's words: matrix, colour, offset (dc_quad.h) */
     if (!q->n) pt_many_open(q, model);
-    const uint32_t d = q->at;
-    W(W(CTX) + 0x14) = d;                            /* the matrix sent last */
+    W(W(CTX) + 0x14) = q->at;                        /* the matrix sent last */
+    return q->at;
+}
+void pt_many_put(pt_many_t *q) {                     /* they are written */
+    q->at += 4 * DC_QUADS_EACH;
+    if (++q->n == MANY) pt_many_close(q);
+}
+static void pt_many_add(pt_many_t *q, uint32_t model, const float *col, float du, float dv, const float *m, const int whole) {
+    const uint32_t d = pt_many_slot(q, model);
     pt_mat(d, m, whole);
     W(d + 0x40) = (uint32_t)(int32_t)(128.0f * col[0]) | (uint32_t)(int32_t)(128.0f * col[1]) << 8 | (uint32_t)(int32_t)(128.0f * col[2]) << 16 | (uint32_t)(int32_t)(128.0f * col[3]) << 24;
     F(d + 0x44) = du; F(d + 0x48) = dv; W(d + 0x4C) = 0;
-    q->at = d + 4 * DC_QUADS_EACH;
-    if (++q->n == MANY) pt_many_close(q);
+    pt_many_put(q);
 }
 
 uint32_t __wrap_func_00101120(uint32_t a0, uint32_t model, uint32_t mat, uint32_t col, uint32_t ofs, uint32_t t1, uint32_t t2, uint32_t t3) {
