@@ -521,7 +521,7 @@ static __attribute__((noinline)) void mc_reset_b(uint32_t st, uint32_t fl) {
 }
 
 typedef uint32_t (*mc_fn)(MC_ARGS);
-uint32_t func_005184C0(uint32_t d, uint32_t a, uint32_t b);
+#include "dc_mat4.h"
 uint32_t func_00516560(uint32_t ms, uint32_t m, float r);
 uint32_t func_0052C270(uint32_t ms, uint32_t m);
 uint32_t func_0052C090(void);
@@ -580,7 +580,7 @@ static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uin
     if (how & MC_PAL ? !D_(0x114) && (mc_pal.light != m || MC_W(D_LIGHT)) : MC_W(D_LIGHT) != 0) {
         mc_pal.light = m;
         uint32_t l = how & MC_FLAGS ? 0x0089EDD0u : 0x0089ED90u;
-        if (how & MC_PAL) { l = MC_BUF(buf); func_005184C0(l, 0x00768BF0u, m); }
+        if (how & MC_PAL) { l = MC_BUF(buf); dc_mat4_x(l, 0x00768BF0u, m); }
         if (how & MC_FLAGS) func_0052BAA0(l); else func_00523300(l);
     }
     if (how & MC_PAL) {
@@ -698,8 +698,8 @@ static __attribute__((noinline)) uint32_t mc_object(uint32_t obj, uint32_t mtx, 
         if (flags & 0x100u) func_0051E9E0(); else if (flags & 0x1000u) func_0051E810();
     }
     if (!(how & MC_PAL)) {
-        if (!(how & MC_FLAGS)) { func_005184C0(0x0089ED90u, D_LIGHTM, mtx); func_00523300(0x0089ED90u); }
-        else if (!D_(0x114)) { func_005184C0(0x0089EDD0u, D_LIGHTM, mtx); func_0052BAA0(0x0089EDD0u); }
+        if (!(how & MC_FLAGS)) { dc_mat4_x(0x0089ED90u, D_LIGHTM, mtx); func_00523300(0x0089ED90u); }
+        else if (!D_(0x114)) { dc_mat4_x(0x0089EDD0u, D_LIGHTM, mtx); func_0052BAA0(0x0089EDD0u); }
         dc_gp_mvp(D_PROJ, mtx);
     }
     uint32_t sub = MC_W(obj + 0x3C);
