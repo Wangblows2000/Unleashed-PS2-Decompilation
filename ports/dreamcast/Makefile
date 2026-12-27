@@ -351,6 +351,7 @@ GAME_WRAPS += func_00536960 func_00536390 func_005363A0 func_005363C0 func_00536
 GAME_WRAPS += func_00536CE0 func_00536A60 func_00537EA0 func_005371F0 func_00523B80 func_00527CE0 func_00523060 func_0052CF60 func_00523300 func_0052BAA0
 GAME_WRAPS += func_00528A10 func_00509D80 func_0051EDE0   # a model's textures: the tags in one go
 GAME_WRAPS += func_000DF3A0   # the fog of a draw
+GAME_WRAPS += func_005381A0 func_00522E50   # a tag, the matrices of a skin part
 # 0x540010 / 0x53FE40 wavelet animation sampling with decoded blocks kept between updates (src/platform/dc_hkachunk.c,
 # host test th-hkachunk)
 GAME_WRAPS += func_00540010 func_0053FE40
@@ -687,6 +688,10 @@ th-hkbox: ; sh tests/asm_c/test_hkbox.sh
 test-host: th-hkbox
 th-hkboxman: ; sh tests/asm_c/test_hkboxman.sh
 test-host: th-hkboxman
+th-sapout: ; sh tests/asm_c/test_sapout.sh
+test-host: th-sapout
+th-lights: ; sh tests/asm_c/test_lights.sh
+test-host: th-lights
 # proxy solver 005B1620, nearest-point parts 0061E8A0 / 00620900, turned ray 0059FF00 (src/game/asm_c) == the originals
 th-simplex: ; sh tests/asm_c/test_simplex.sh
 th-gsktri: ; sh tests/asm_c/test_gsktri.sh

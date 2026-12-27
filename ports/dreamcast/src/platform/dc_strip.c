@@ -994,8 +994,17 @@ static dc_tpk_t tk[DC_TP_MAX] __attribute__((aligned(32)));
 static uint32_t tkn;
 #define KDIFF(K) ((S.gen ^ (K)->gen) | (S.fam ^ (K)->fam) | (S.gz ^ (K)->gz) | (S.gw ^ (K)->gw))
 /* A record instead of the strips, on dc_strip_plain's state.  Later nothing can be asked again (the registers and the constants are the next meshes'), so only a mesh whose
- * every batch plain_go is certain to take: no far plane in it, no depth beyond the range known (a sample would change the fit), no alpha the state refuses, room for all of it.  A batch
+ * every batch plain_go is certain to take: no far plane in it, no alpha the state refuses, room for all of it, and with a depth beyond the range known (its sample then moves the fit
+ * when the strips are made, before anything else reads it) only where gs_pvr's merge cannot refuse it (zends, gs_pvr_tp_new).  A batch
  * behind the near plane, across it or across the clipper's window is taken, but its room asked for.  0: not one to keep, nothing done */
+/* the GS Z of the rows' line (zf's, not cut to 24 bits) at both ends of the range known; 0: it falls, or leaves the 24 bits between w = b and w = f */
+NI uint32_t zends(float *const o, const float b, const float f) {
+    const float *const Z = S.R[2], *const W = S.R[3], a0 = fabsf(W[0]), a1 = fabsf(W[1]), a2 = fabsf(W[2]);
+    const int j = a0 > a1 ? (a0 > a2 ? 0 : 2) : (a1 > a2 ? 1 : 2);
+    const float A = Z[j] / W[j], B = Z[3] - A * W[3];
+    o[0] = A + B * S.qlo; o[1] = A + B * S.qhi;
+    return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 16.0f * f) & (uint32_t)(A * b + B <= 16777200.0f * b);   /* (16: zf rounds another way) */
+}
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     if (!dc_tp_n) tkn = 0;
     dc_tpk_t *K = &tk[tkn];
@@ -1011,23 +1020,31 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     } else K--;
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * 0x1p-15f, n = len3(w0, w1, w2) * 1.001f;
-    const float lo = S.lo, h0 = S.qlo < 1.0e30f ? 0.999f / S.qlo : 0.0f, hi = h0 < S.hi ? h0 : S.hi, l0 = S.qhi > 0.0f ? 1.001f / S.qhi : 3.0e38f, gb = K->gb * s;
-    const uint32_t across = (uint32_t)(nc == 0) & (uint32_t)(l0 <= lo);
+    if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
+    const float lo = S.lo, h0 = 0.999f / S.qlo, l0 = 1.001f / S.qhi, gb = K->gb * s;
+    float bm = 3.0e38f, fm = 0.0f;                                /* the nearest and the farthest w drawn */
     const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const te = t + h->nb;
     uint32_t need = h->nv + 8 + TA_CHUNK, am = 255;               /* (a header, a clip rectangle and the strip before it; the chunk's rest) */
     do {
         const float r = (float)t->r, c = ((w0 * (float)t->q[0] + w1 * (float)t->q[1]) + w2 * (float)t->q[2]) + wc, d = r * n + e, b = c - d, f = c + d;
         const uint32_t z = (uint8_t)t->z;
         if (z < am) am = z;
-        if (!(f < hi)) return 0;
+        if (!(f < S.hi)) { TP_NO(1); return 0; }
         if (!(b > lo)) {
-            if (f < lo && !nc) continue;                          /* behind: not drawn */
-            if (!across) return 0;
+            if (nc) { TP_NO(2); return 0; }
+            if (f < lo) continue;                                 /* behind: not drawn */
+            bm = lo;                                              /* (the nearest there is) */
             need += NEAR_MAX + TA_CHUNK;
-        } else if (!(b > l0)) return 0;
-        else if (!(b > gb * r)) need += NEAR_MAX + TA_CHUNK;
+        } else {
+            if (b < bm) bm = b;
+            if (!(b > gb * r)) need += NEAR_MAX + TA_CHUNK;
+        }
+        if (f > fm) fm = f;
     } while (++t < te);
-    dc_tp_t *const q = gs_pvr_tp_new(need, am);
+    float zl[2];
+    const uint32_t wide = (uint32_t)(!(fm < h0)) | (uint32_t)(!(bm > l0));
+    if (wide && !zends(zl, bm, fm)) { TP_NO(3); return 0; }
+    dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
     if (!q) return 0;
     q->h = h; q->K = K; tkn += mk;
     __asm__("" : : : "memory");
@@ -1040,7 +1057,7 @@ uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h
     if (((pc != (nc ? 47u : 24u)) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0)) return 0;       /* (dc_strip_run runs the queue) */
     if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
     int32_t fr = gs_pvr_vu_run(0x1C, &S, ROOM);
-    if (!fr || (STALE(v, fam) && !rows(v, fam)) || S.orth) return 0;         /* (strip_run asks again: the state is clean, nothing is open) */
+    if (!fr || (STALE(v, fam) && !rows(v, fam)) || S.orth) { TP_NO(7); return 0; }   /* (strip_run asks again: the state is clean, nothing is open) */
     uint32_t c = h->nb;
     if (!keep(h, nc)) {
         if (dc_tp_n) {                                            /* the kept ones first, then its state again: clean, but the strip is theirs, and so are the rows */
@@ -1521,5 +1538,12 @@ void dc_strip_report(void) {
            (unsigned long)s->r_near, (unsigned long)s->r_far, (unsigned long)s->half, (unsigned long)s->undrawn);
     printf("lit strips: runs %lu, batches %lu, vertices %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts);
     printf("skinned: runs %lu, batches %lu, vertices %lu, near plane / window %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts, (unsigned long)dc_skin_stats.sksome);
+#ifndef DC_NOSTATS
+    printf("two passes: queues of 1 to %u:", DC_TP_MAX); for (uint32_t i = 1; i <= DC_TP_MAX; i++) printf(" %lu", (unsigned long)dc_tp_stats.len[i]);
+    static const char *const why[8] = { "no depth range", "far limit", "near plane", "depth line", "room / alpha / reads", "first of its list", "depth fit", "state / rows / orthographic" };
+    printf("; not kept:"); for (int i = 0; i < 8; i++) printf(" %s %lu%s", why[i], (unsigned long)dc_tp_stats.no[i], i < 7 ? "," : "\n");
+    printf("two passes: run by (address runs meshes):"); for (int i = 0; i < 16 && dc_tp_stats.by[i].n; i++) printf(" %lx %lu %lu", (unsigned long)dc_tp_stats.by[i].pc, (unsigned long)dc_tp_stats.by[i].n, (unsigned long)dc_tp_stats.by[i].m);
+    printf("\n");
+#endif
     if (dc_quad_report) dc_quad_report();
 }

@@ -159,7 +159,11 @@ writes a record (`dc_tp_t`, 88 bytes: header, texture scale, tables, list, mesh)
 `gs_pvr_tp_flush` runs the records in order: `tp_set` puts a record's state into `cur` and `fk`, `dc_strip_go` its rows into `dc_strip_s`, `plain_go` draws as before; then the live state again.
 
 **Only meshes that cannot fail are kept**, because later nothing can be asked again (registers and constants are the next meshes'). Every batch: nearer than the far limit; behind the near plane
-or across it only in CLIP; no depth outside the range known (`zc`), so the depth fit does not change; alpha not below what the state takes. Not kept: orthographic, a state that reads the screen,
+or across it only in CLIP; alpha not below what the state takes. A depth outside the range known (`zc`) is taken too (hw-mesh21): its sample is merged and the fit solved when the strips are made,
+before anything outside the queue reads `zc`. `vu_zmerge` refuses a sample only if the fit would fall; `gs_pvr_tp_new` rules that out beforehand: every such mesh's own Z line (`zends`) at the known far end lies
+below its and every other kept one's at the known near end, and below / above `zc`'s two samples, by 1,024. No fit yet, or a state without samples (`fk.mode` not 2): not kept.
+Compared with hw-c20 2b8591240 (694 lists sent, 3,624 meshes, 737 kept, 692 without this): one list differs, in the depth of one orthographic mesh right behind a widening one in the same state. There it
+joined the open batch and took the fit from before that batch's sample (frame 38: solved at mesh 9, now at mesh 7); now it takes the new one, as every later draw does. Plus the two `vq` lines below. Not kept: orthographic, a state that reads the screen,
 the first translucent or punch-through mesh of a scene (`ord_bits` asks for them), no scene open. Such a mesh runs the queue and is drawn as before.
 
 **Room**: vertices + 8 + a chunk a mesh, 288 + a chunk for each batch that may be cut, 6 chunks left over for the next run. No room: queue run, mesh drawn as before, so cuts fall as before.
@@ -167,6 +171,9 @@ the first translucent or punch-through mesh of a scene (`ord_bits` asks for them
 **What runs the queue** (`DC_TP_SYNC`): every entry of the backend with `VU_SCLOSE` but three that only change registers (A+D writes, PRMODE, a known upload packet); PRIM, vertex and transfer registers;
 another target, offset or scissor (`geo_build`); another alpha table (`fk_alut`); the end of a segment (`seg_close`: all cuts, VRAM drains, seals); the end of the chain; `dc_strip_run`, `dc_skin_run`,
 `dc_quad_draw`; before any VU1 program or kernel starts (`dc_vu1_run`, `sd_run_fp`: they use the same record buffer and batch constants).
+
+**In a stats build** the report has two lines "two passes": how long the queues were, why a mesh was not kept, who ran the queue (return address, times, meshes; `sh-elf-addr2line`). `VU1-GUARD kept mesh`
+must never print: the rest of such a mesh is missing (the chain's gate counts every GUARD line as red).
 
 **RAM** (PROF=0 NOSTATS=1): .bss 1,676 bytes, code 3,300 bytes: 5.1 KB of the ~28 KB left.
 
