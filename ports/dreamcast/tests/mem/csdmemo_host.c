@@ -40,19 +40,24 @@ void dc_csdmemo_freed(uint32_t lo, uint32_t hi);
 void dc_csdmemo_report(void);
 #include "../../src/mem/dc_csdmemo.c"
 static uint32_t rnd(void);
-/* i25 free filter invariant: every address a valid entry dies by has its page bit (a missing bit = a free that would
- * skip the scan and leave the entry alive) */
-static long cf_inv(void) {
+/* invariant: every address a valid entry dies by is in its slot, and that slot is in the chain of the address's piece */
+static int ix_in(uint32_t s, uint32_t a) {
+    uint32_t n = 0;
+    if (ix_at[s] != a) return 0;
+    for (uint32_t c = ix_head[(a >> IX_SH) & (IX_N - 1u)]; c && n <= IX_S; c = ix_next[c - 1u], n++) if (c == s + 1u) return 1;
+    return 0;
+}
+static long ix_inv(void) {
     long bad = 0;
     for (uint32_t i = 0; pk && i < CSDM_PN; i++)
-        if (pk[i].valid) bad += !cf_has(pk[i].tree >> CF_SH) + !cf_has(pk[i].lb >> CF_SH) + !cf_has(pk[i].ub >> CF_SH);
-    for (uint32_t i = 0; cm && i < CSDM_N; i++) if (cm[i].valid && !cf_has(cm[i].base >> CF_SH)) bad++;
+        if (pk[i].valid) bad += !ix_in(i * 3u, pk[i].tree) + !ix_in(i * 3u + 1u, pk[i].lb) + !ix_in(i * 3u + 2u, pk[i].ub);
     for (uint32_t i = 0; mm && i < CSDM_MN; i++) {
-        mm_ent *e = &mm[i];
+        mm_ent *e = &mm[i]; const uint32_t s = (CSDM_PN + i) * 3u;
         if (!e->valid) continue;
-        bad += !cf_has(e->tree >> CF_SH) + ((e->has & 1) && !cf_has(e->lb >> CF_SH)) + ((e->has & 2) && !cf_has(e->ub >> CF_SH));
+        bad += !ix_in(s, e->tree) + ((e->has & 1) && !ix_in(s + 1u, e->lb)) + ((e->has & 2) && !ix_in(s + 2u, e->ub));
     }
-    if (bad) printf("FAIL filter: %ld memoised addresses without their page bit\n", bad);
+    for (uint32_t i = 0; cm && i < CSDM_N; i++) bad += cm[i].valid && !ix_in((CSDM_PN + CSDM_MN) * 3u + i, cm[i].base);
+    if (bad) printf("FAIL chains: %ld memoised addresses not in their chain\n", bad);
     return bad;
 }
 
@@ -187,7 +192,7 @@ static int map_test(long iters) {
     uint8_t unh[MT] = { 0 };
     for (long it = 0; it < iters; it++) {
         uint32_t r = rnd() % 10000, t = rnd() % MT, tr = tree[t];
-        if (it % 1000 == 0 && cf_inv()) fails++;
+        if (it % 1000 == 0 && ix_inv()) fails++;
         if (r < 40) {                                             /* hooked insert */
             if (W(tr) < 200) { __wrap_RbTree_InsertNode_U32KeyScenePtr2(tr, names + (rnd() % 120) * 64, 0, 0, 0, 0, 0, 0,
                                                                        0, 0, 0, 0, 0, 0, 0, 0); memset(unh, 0, sizeof unh); }
@@ -320,27 +325,35 @@ static void build(int t) {   /* table t in its block: sorted names (some duplica
         free(tmp);
     }
 }
-/* the free filter alone: random memoised addresses, random ranges (byte ends, 1 B to 60 KiB): a range that holds one is
- * always a hit, a range with none in the 256-byte pieces it touches (nor in pieces that share their bits) never */
+/* the chains alone: random addresses set and taken out of random slots, random ranges freed (byte ends, 1 B to 60 KiB, now
+ * and then everything): exactly the entries with an address inside die, exactly those slots are emptied */
+static uint8_t *ent_valid(uint32_t s) {
+    if (s < CSDM_PN * 3u) return &pk[s / 3u].valid;
+    s -= CSDM_PN * 3u;
+    return s < CSDM_MN * 3u ? &mm[s / 3u].valid : &cm[s - CSDM_MN * 3u].valid;
+}
 static int piece_test(void) {
-    static uint32_t ad[64]; long bad = 0, hits = 0, near = 0;
-    for (uint32_t t = 0; t < 4000; t++) {
-        memset(cf, 0, sizeof cf); memset(cg, 0, sizeof cg);
-        for (int i = 0; i < 64; i++) cf_set(ad[i] = 0x00A00000u + (((uint32_t)rand() * 32768u + (uint32_t)rand()) & 0x3FFFFCu));
-        for (int k = 0; k < 200; k++) {
-            uint32_t n = 1u + ((uint32_t)rand() % (k & 1 ? 700u : 61440u)), lo = ad[rand() & 63] - (uint32_t)rand() % (n + 600u), last = lo + n - 1u;
-            int in = 0, touch = 0;
-            for (int i = 0; i < 64; i++) {
-                in |= ad[i] >= lo && ad[i] <= last;
-                for (uint32_t g = lo >> 8; g <= last >> 8; g++) touch |= ((g ^ ad[i] >> 8) & 8191u) == 0;
-            }
-            int h = cf_hit(lo, last);
-            hits += in; near += !in && h;
-            if ((in && !h) || (!touch && h)) bad++;
-        }
+    static uint32_t ad[IX_S]; static uint8_t dead[IX_S]; long bad = 0, hits = 0, frees = 0;
+    pk = calloc(CSDM_PN, sizeof *pk); mm = calloc(CSDM_MN, sizeof *mm); cm = calloc(CSDM_N, sizeof *cm);
+    for (uint32_t t = 0; t < 400000; t++) {
+        const uint32_t s = (uint32_t)rand() % IX_S;
+        if (rand() % 8) { ix_set(s, ad[s] = 0x00A00000u + (((uint32_t)rand() * 32768u + (uint32_t)rand()) & 0x3FFFCu)); *ent_valid(s) = 1; }
+        else { ix_off(s); ad[s] = 0; }
+        if (rand() % 4) continue;
+        uint32_t n = 1u + ((uint32_t)rand() % (rand() & 1 ? 700u : 61440u)), lo = ad[(uint32_t)rand() % IX_S] - (uint32_t)rand() % (n + 600u), hi = lo + n;
+        if (lo > 0x01000000u) lo = 0x00A00000u, hi = lo + n;
+        if (rand() % 1000 == 0) { lo = 0; hi = 0xFFFFFFFFu; }
+        for (uint32_t i = 0; i < IX_S; i++) dead[i] = *ent_valid(i) ? 0 : 2;
+        for (uint32_t i = 0; i < IX_S; i++) if (ad[i] && ad[i] >= lo && ad[i] < hi) { ad[i] = 0; hits++;
+            for (uint32_t k = 0; k < IX_S; k++) if (ent_valid(k) == ent_valid(i)) dead[k] = 2; }
+        dc_csdmemo_freed(lo, hi); frees++;
+        for (uint32_t i = 0; i < IX_S; i++) bad += ix_at[i] != ad[i] || !*ent_valid(i) != (dead[i] == 2) || (ad[i] && !ix_in(i, ad[i]));
     }
-    memset(cf, 0, sizeof cf); memset(cg, 0, sizeof cg);
-    printf("csdmemo_host free filter: %ld ranges with a memoised address, %ld without but scanned, %ld wrong: %s\n", hits, near, bad, bad ? "FAIL" : "PASS");
+    dc_csdmemo_freed(0, 0xFFFFFFFFu);
+    for (uint32_t i = 0; i < IX_N; i++) bad += ix_head[i] != 0;
+    free(pk); free(mm); free(cm); pk = 0; mm = 0; cm = 0;
+    memset(&cs, 0, sizeof cs); memset(&ms, 0, sizeof ms); memset(&ps, 0, sizeof ps);
+    printf("csdmemo_host chains: %ld frees, %ld addresses inside, %ld wrong: %s\n", frees, hits, bad, bad ? "FAIL" : "PASS");
     return bad != 0;
 }
 int main(void) {
@@ -357,12 +370,12 @@ int main(void) {
     long fails = 0, q = 0, found = 0, gapf = 0, gaps = 0;
     for (long it = 0; it < 3000000; it++) {
         uint32_t r = rnd() % 10000;
-        if (it % 1000 == 0 && cf_inv()) fails++;
-        if (r >= 9000) {   /* i25 filter: frees between the table blocks (other heap traffic) must not scan */
+        if (it % 1000 == 0 && ix_inv()) fails++;
+        if (r >= 9000) {   /* frees between the table blocks (other heap traffic) drop nothing */
             int t = rnd() % (NT - 1);
-            uint32_t lo = tb[t].base + 0x9000u + (rnd() % 0x6000u & ~15u), s0 = cs.scans;
+            uint32_t lo = tb[t].base + 0x9000u + (rnd() % 0x6000u & ~15u), s0 = cs.inval;
             dc_csdmemo_freed(lo, lo + 0x40u + (rnd() % 0x800u));
-            gapf++; gaps += cs.scans != s0;
+            gapf++; gaps += cs.inval != s0;
             continue;
         }
         if (r < 3) {                                            /* free + rebuild one table's block */
@@ -399,9 +412,8 @@ int main(void) {
         }
         if (tb[1].n && cs.hits == h0) { printf("csdmemo_host: FAIL arena table not memoised\n"); fails++; }
     }
-    printf("csdmemo_host filter: %ld frees outside memoised pages, %ld scanned: %s\n", gapf, gaps,
-           gaps * 100 > gapf ? "FAIL" : "PASS");
-    if (gaps * 100 > gapf) fails++;
+    printf("csdmemo_host: %ld frees between the tables, %ld dropped an entry: %s\n", gapf, gaps, gaps ? "FAIL" : "PASS");
+    if (gaps) fails++;
     int r = map_test(3000000) | free_test() | (fails != 0);
 #ifndef DC_DIAG
     if (cs.mism || ms.mism || ps.mism) { printf("csdmemo_host: FAIL checked hits mismatched\n"); r = 1; }
