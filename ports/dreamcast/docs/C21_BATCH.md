@@ -1,17 +1,16 @@
 # hw-c21: what the batch holds, and what comes out first
 
-## Stopped 2026-12-25 at 99 % weekly usage
+## State 2026-12-27
 
-- **Merged**: every row of the table below. Each native / resident file compiles for the SH-4; the batch was never linked, never run, not pushed.
-- **Stick (user's request, 26195c6d6)**: compiles alone. By reading: no other native or wrap for 0x503D20; 0x871348 is in the writable ANON window. Not shown: that the link takes it, any run. Diagonal blind pads may take another path.
-- **Still to merge, in this order**:
-  1. hw-mesh21 da058d872 + 3401062d6, both together (merge 3401062d6): read by a666d228725675362, no objection left. READY.
-  2. hw-prep4 580700ba9: FAULT (0x537E30 / 0x5371C0 drop the value's upper 32 bits). Only with the author's fix, read again.
-  3. hw-skin2 / hw-skin3 (7e93278af format, c7e8feaea + 9f4468b34 light): DO NOT MERGE. FAULT on the Deck bench: 22,610 entries written where hw-c21 writes 107,573 for the same meshes; cause open, no 15 % figure. The light patch needs the format, so it stays out too. Nothing of it is in hw-c21.
-  4. hw-repack df027625e + 9760f5b1b (mixed code frames): one emulator run PASS (mission 109, then 0x54; no ms, no console). Still needs a second reader (TLB / I-cache).
-  5. ba1469c2e (translator): needs blocks_tr.txt from the c20 trace.
+- **c21 discs** (Deck, hw-ui2, started 11:16): hw-c21 571b2431a. The rows marked "NOT in the c21 discs" came later.
+- **Second link c21b** (scripts-1224/c21/c21b_go.sh, after the c21 gates): those rows plus the late-stage fix. Still to come:
+  1. hw-irqsafe e66bee94d (printf in a handler can hang the console): needs a28a969d9769d3419's reading and a666d228725675362's test.
+  2. Late-stage fixes of a28a969d9769d3419 and a246e3b152b244188.
+  3. hw-repack 4911a871c (mixed code frames, with the fix for the print in the TLB-miss exception): goes with 2; the fix has had no second reader.
+- **Not to be merged**: hw-skin2 / hw-skin3 (7e93278af, c7e8feaea, 9f4468b34): fault on the Deck bench, 22,610 entries written where hw-c21 writes 107,573; cause open.
+- **Later**: ba1469c2e (translator), needs blocks_tr.txt from a trace.
 - **Left out**: 5dd6df4b1, 16f6edac8 (duplicates), 637029138 (24c75ca41 has the same), 1ddbcb102 (96e1fb9a5 instead).
-- **First step on resuming**: see that runs/c20-go.txt says the chain and trace have ended, merge what is ready above, run scripts-1224/c21/cc.sh, then scripts-1224/c21/c21_go.sh (it and c21_chain.sh are only syntax-checked).
+- **Stick (user's request, 26195c6d6)**: diagonal blind pads may take another path.
 
 Base: hw-c20 2b8591240. One merge per patch: `git revert -m 1 MERGE` takes it out again (the newest merge of a branch first). ms = the authors'
 estimates for an update, none measured in the game. Every merge compiles for the SH-4 and was read by a second agent unless marked.
