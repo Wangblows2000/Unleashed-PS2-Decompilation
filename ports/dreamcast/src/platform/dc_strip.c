@@ -860,7 +860,9 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         drew = 1;                                                 /* (strip_two: the second layer may) */
         return nt;
     }
+    __builtin_prefetch(t);                                        /* (the first batches, read behind the rows and the planes) */
     if (STALE(v, key) && !rows(v, key)) { ST(dc_strip_stats.r_rows++); return 0; }
+    __builtin_prefetch(*pp);
     const uint32_t la = lit ? SL.a : 0;                           /* (an entry's z is 0 there) */
     const uint32_t cull = S.r->cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
@@ -910,6 +912,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     const dc_nnmesh_pk_t *tk = NULL; uint32_t ok = 0;             /* a batch looked at already, its tests */
     for (; t < te; t++) {
         const uint32_t ns = t->ns, n = ns >> 26, z = (uint8_t)t->z | la, *const pos = p, *const pn = p + sw * n;
+        __builtin_prefetch(t + 4);                                /* (two batches a line) */
         uint32_t near = 0, behind = 0;                            /* near: to be cut (near plane, clipper's window) */
         float w0 = 0.0f, w1 = 0.0f;                               /* (a: the sphere's nearest and farthest w) */
         const uint32_t o = in ? 1 : t == tk ? ok : pe ? over(t, pe) : tests(t), a = o & 6;
@@ -1242,6 +1245,7 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
     const u32a *const R = (const u32a *)S.nw, *const Q = (const u32a *)S.win;
     const uint32_t in = kn & W_IN;
     const float *pe = NULL;
+    __builtin_prefetch(dc_nm1_batches(h));                        /* (read behind the planes) */
     if (kn & W_DEEP) pe = in ? S.p[0] : edge_planes(grid, kn >> 4);
     else {
         if ((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != 1) | (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3])) planes(grid, S.nw);
@@ -1341,11 +1345,13 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     uint32_t need = h->nv + 8, am, wide = 0;           /* (a header, a clip rectangle and the strip before it).  wide: some depth beyond the range known (0.1 % before its ends) */
     float bm = 3.0e38f, fm = 0.0f, zl[2];                         /* the nearest and the farthest w drawn */
     if (in) { kin = in; am = dc_nm1_all(h)->am; goto kept; }
+    __builtin_prefetch(dc_nm1_batches(h));
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * KSLACK, n = len3(w0, w1, w2) * 1.001f;
     am = 255;
     const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const te = t + h->nb;
     do {
+        __builtin_prefetch(t + 4);
         const float r = (float)t->r, c = ((w0 * (float)t->q[0] + w1 * (float)t->q[1]) + w2 * (float)t->q[2]) + wc, d = r * n + e, b = c - d, f = c + d;
         const uint32_t z = (uint8_t)t->z;
         if (z < am) am = z;
