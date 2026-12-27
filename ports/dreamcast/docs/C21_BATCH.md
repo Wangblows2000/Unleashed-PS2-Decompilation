@@ -54,6 +54,7 @@ Delete this file when the batch is through.
 | d4a4ac1e0 | strip vertex loops, two vertices a round (hw-kern; read by a666) | -0.25 DR, -0.1 to -0.2 else | reads up to 24 bytes past a batch (4 before); rounding to nearest |
 | 2c7b0cf04 | two passes: meshes that widen the known depth range are kept too (hw-mesh21 da058d872 + 3401062d6; read by a666) | -0.3 to -0.8 with many rigid meshes (a guess) | small pool; one orthographic mesh's depth differs; takes out alone (both commits) |
 | 6ffc017cf | skin matrices 0x522E50 and register tag 0x5381A0 native (hw-prep4 580700ba9 + 74069517c; read by a666, the fix by ac11) | -0.05 to -0.1 with skinned models | the fix takes 0x537E30 / 0x5371C0 back to the translation |
+| 8da96fe29 | order_offline.sh: traces of hw-c21 itself, warns when the strip path is not in the list (hw-order21; tools only) | 0 | not read by a second reader |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
