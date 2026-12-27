@@ -27,6 +27,7 @@
 #include <string.h>
 #include "dc_xfpoint.h"
 #include "dc_sincos.h"
+#include "dc_mat4.h"
 
 #define DS_W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define DS_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
@@ -212,78 +213,35 @@ static void ds_node(uint32_t d, uint32_t s, uint32_t trs) {
         t = ny * y - px * x; k[10] = (t + t) + one;
         k[3] = T[0]; k[7] = T[1]; k[11] = T[2]; k[12] = T[8]; k[13] = T[9]; k[14] = T[10];
     }
-#ifdef __sh__
-    {   const float *p = k; uint32_t n = 3;
-        __asm__ __volatile__(   /* paired for the SH7750 (LS / EX with FE), loads two issues before their use; ~33 cycles a column */
-        "1: fmov.s @%[s],fr8\n   add #16,%[s]\n"
-        "   fmov.s @%[p]+,fr0\n"
-        "   fmov.s @%[p]+,fr1\n  fmul fr8,fr0\n"
-        "   fmov.s @%[p]+,fr2\n  fmul fr8,fr1\n"
-        "   fmov.s @%[p]+,fr3\n  fmul fr8,fr2\n"
-        "   fmov.s @%[s],fr9\n   fmul fr8,fr3\n"
-        "   add #16,%[s]\n       fmov.s @%[p]+,fr4\n"
-        "   fmov.s @%[p]+,fr5\n  fmul fr9,fr4\n"
-        "   fmov.s @%[p]+,fr6\n  fmul fr9,fr5\n"
-        "   fmov.s @%[p]+,fr7\n  fmul fr9,fr6\n"
-        "   fmov.s @%[s],fr10\n  fmul fr9,fr7\n"
-        "   add #16,%[s]\n       fadd fr4,fr0\n"
-        "   fmov.s @%[p]+,fr4\n  fadd fr5,fr1\n"
-        "   fmov.s @%[p]+,fr5\n  fadd fr6,fr2\n"
-        "   fmov.s @%[p]+,fr6\n  fmul fr10,fr4\n"
-        "   fmov.s @%[p]+,fr8\n  fmul fr10,fr5\n"
-        "   fmov.s @%[s],fr11\n  fmul fr10,fr6\n"
-        "   add #-44,%[s]\n      fadd fr7,fr3\n"
-        "   dt %[n]\n            fmul fr10,fr8\n"
-        "   fadd fr4,fr0\n       fmov.s @%[p]+,fr4\n"
-        "   fadd fr5,fr1\n       fmov.s @%[p]+,fr5\n"
-        "   fadd fr6,fr2\n       fmov.s @%[p]+,fr6\n"
-        "   fadd fr8,fr3\n       add #-60,%[p]\n"
-        "   fmul fr4,fr0\n"
-        "   fmul fr5,fr1\n"
-        "   fmul fr6,fr2\n"
-        "   fadd fr11,fr3\n      fmov.s fr0,@%[d]\n"
-        "   add #16,%[d]\n"
-        "   fmov.s fr1,@%[d]\n   add #16,%[d]\n"
-        "   fmov.s fr2,@%[d]\n   add #16,%[d]\n"
-        "   fmov.s fr3,@%[d]\n"
-        "   bf.s 1b\n             add #-44,%[d]\n"
-        /* w: not scaled, 1 in the last row */
-        "   fmov.s @%[s],fr8\n   add #16,%[s]\n"
-        "   fmov.s @%[p]+,fr0\n"
-        "   fmov.s @%[p]+,fr1\n  fmul fr8,fr0\n"
-        "   fmov.s @%[p]+,fr2\n  fmul fr8,fr1\n"
-        "   fmov.s @%[s],fr9\n   fmul fr8,fr2\n"
-        "   add #4,%[p]\n        add #16,%[s]\n"
-        "   fmov.s @%[p]+,fr4\n"
-        "   fmov.s @%[p]+,fr5\n  fmul fr9,fr4\n"
-        "   fmov.s @%[p]+,fr6\n  fmul fr9,fr5\n"
-        "   fmov.s @%[s],fr10\n  fmul fr9,fr6\n"
-        "   add #4,%[p]\n        fldi1 fr3\n"
-        "   fadd fr4,fr0\n       fmov.s @%[p]+,fr4\n"
-        "   fadd fr5,fr1\n       fmov.s @%[p]+,fr5\n"
-        "   fadd fr6,fr2\n       fmov.s @%[p]+,fr6\n"
-        "   fmul fr10,fr4\n"
-        "   fmul fr10,fr5\n"
-        "   fmul fr10,fr6\n"
-        "   fadd fr4,fr0\n"
-        "   fadd fr5,fr1\n"
-        "   fadd fr6,fr2\n"
-        "   fmov.s fr0,@%[d]\n   add #16,%[d]\n"
-        "   fmov.s fr1,@%[d]\n   add #16,%[d]\n"
-        "   fmov.s fr2,@%[d]\n   add #16,%[d]\n"
-        "   fmov.s fr3,@%[d]\n"
-        : [s] "+r"(S), [d] "+r"(D), [p] "+r"(p), [n] "+r"(n) : "m"(k)
-        : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11", "t", "memory");
-    }
-#else   /* the same operations (host tests; tests/asm_c/drawsub_sh4.c compares the two on the SH-4) */
     for (int l = 0; l < 4; l++) {
         const float a = S[l], b = S[4 + l], c = S[8 + l], e = S[12 + l];
         float r0 = (a * k[0] + b * k[4]) + c * k[8], r1 = (a * k[1] + b * k[5]) + c * k[9], r2 = (a * k[2] + b * k[6]) + c * k[10], r3 = 1.0f;
         if (l < 3) { r0 *= k[12]; r1 *= k[13]; r2 *= k[14]; r3 = ((a * k[3] + b * k[7]) + c * k[11]) + e; }
         D[l] = r0; D[4 + l] = r1; D[8 + l] = r2; D[12 + l] = r3;
     }
-#endif
 }
+/* One node: d = s (translate, rotate, scale) and, unless p is 0, the palette's p = d m.  Only the picture reads them (and the visibility test behind). */
+#ifdef __sh__
+static __attribute__((noinline)) void ds_node2(uint32_t d, uint32_t s, uint32_t trs, uint32_t p, uint32_t m) {
+    const float *const T = (const float *)(uintptr_t)trs;
+    float room[17], *const l = (float *)(((uintptr_t)room + 7) & ~(uintptr_t)7);
+    const float x = T[4], y = T[5], z = T[6], w = T[7], sx = T[8], sy = T[9], sz = T[10], one = 1.0f, o = 0.0f;
+    const float x2 = x + x, y2 = y + y, z2 = z + z;
+    const float xx = x * x2, yy = y * y2, zz = z * z2, xy = x * y2, xz = x * z2, yz = y * z2, wx = w * x2, wy = w * y2, wz = w * z2;
+    l[0] = (one - (yy + zz)) * sx; l[1] = (xy + wz) * sx; l[2] = (xz - wy) * sx; l[3] = o;
+    l[4] = (xy - wz) * sy; l[5] = (one - (xx + zz)) * sy; l[6] = (yz + wx) * sy; l[7] = o;
+    l[8] = (xz + wy) * sz; l[9] = (yz - wx) * sz; l[10] = (one - (xx + yy)) * sz; l[11] = o;
+    l[12] = T[0]; l[13] = T[1]; l[14] = T[2]; l[15] = one;
+    __asm__ __volatile__("" : : "r"(l) : "memory");
+    dc_node_x(d, s, l, p, m);
+    __asm__ __volatile__("" : : : "memory");
+}
+#else
+static __attribute__((noinline)) void ds_node2(uint32_t d, uint32_t s, uint32_t trs, uint32_t p, uint32_t m) {
+    ds_node(d, s, trs);
+    if (p) Matrix4_Multiply(p, d, m);
+}
+#endif
 static void ds_tree(uint32_t n) {
     for (;;) {
         const uint32_t nd = DS_W32(NN_NODES) + n * 0x90u, trs = DS_W32(NN_TRS) + n * 0x30u;
@@ -313,13 +271,17 @@ static void ds_tree(uint32_t n) {
                 DS_W32(s + 0xC) = top = par + 0x40;
                 DS_W32(s + 4) = DS_W32(s + 4) + 1;
             }
-            ds_node(top, par, trs);
+            const uint32_t p = pal != -1 ? DS_W32(NN_PAL) + ((uint32_t)pal << 6) : 0;
+            ds_node2(top, par, trs, fl & 8 ? 0 : p, nd + 0x30);
+            if (p && (fl & 8)) ds_copy(p, top);
+            goto placed;
         }
         if (pal != -1) {
             const uint32_t d = DS_W32(NN_PAL) + ((uint32_t)pal << 6), m = nd + 0x30;
             if (DS_W32(nd) & 8) ds_copy(d, top);
-            else Matrix4_Multiply(d, top, m);
+            else dc_mat4_x(d, top, m);
         }
+    placed:
         if (DS_W32(NN_CBOBJ)) {
             if (!n && DS_W32(NN_CBARG)) DS_F32(NN_SCALE) = func_00516C70(top);
             func_005165D0(DS_W32(NN_CBOBJ), DS_W32(NN_NODES), n, top, DS_W32(NN_CBARG), DS_F32(NN_SCALE));
@@ -586,7 +548,7 @@ uint32_t __wrap_func_00518B00(uint32_t n) {
         if (pal != -1) {
             const uint32_t d = DS_W32(NB_PAL) + ((uint32_t)pal << 6);
             if (f & 8) ds_copy(d, top);
-            else Matrix4_Multiply(d, top, nd + 0x30);
+            else dc_mat4_x(d, top, nd + 0x30);
         }
         if (DS_W32(NB_CBOBJ)) {
             if (!n && DS_W32(NB_CBARG)) DS_F32(NB_SCALE) = func_00516C70(top);

@@ -328,7 +328,7 @@ uint32_t __wrap_func_00536A60(uint32_t kind, uint32_t m) {
     return 0;
 }
 /* camera or projection product a * b straight into the packet of func_00536B00 (dc_meshcull.c) */
-uint32_t func_005184C0(uint32_t, uint32_t, uint32_t);   /* dc_mat4.c */
+#include "dc_mat4.h"
 static __attribute__((noinline)) uint32_t gp_in(uint32_t a, uint32_t b) {   /* the last product's inputs? else they are now (b's last row differs first) */
     const volatile uint32_t *const p = (const volatile uint32_t *)(uintptr_t)(b & ~15u), *const q = (const volatile uint32_t *)(uintptr_t)(a & ~15u);
     uint32_t *const w = gp_vu.in, y = !(gp_vu.ok & GP_IN);
@@ -346,7 +346,7 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
         GP_W(l) = 0; GP_W(l + 4) = 0; GP_W(l + 8) = 0; GP_W(l + 0xC) = 0;
         GP_W(q) = 0x01000404u; GP_W(q + 0xC) = 0x6C0401FCu;
         GP_W(g + 0x14) = q + 16;
-        func_005184C0(l + 16, a, b);
+        dc_mat4_x(l + 16, a, b);
         return __wrap_func_00537B60(g, q + 80);
     }
     uint32_t same = 0;
@@ -363,7 +363,7 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
 #endif
     GP_W(d) = 0x01000404u; GP_W(d + 4) = same; GP_W(d + 8) = 0; GP_W(d + 0xC) = 0x6C0401FCu;
     GP_W(g + 0x14) = d + 16;
-    func_005184C0(d + 16, a, b);
+    dc_mat4_x(d + 16, a, b);
     return gp_shut(g, c, v, 5 | 1 << 20);
 }
 GP_INLINE uint32_t gp_reg(uint32_t v, uint32_t reg) {   /* a register gp_gs keeps */
