@@ -3846,7 +3846,7 @@ static __attribute__((noinline)) uint32_t fog_other(scn_t *const s, const float 
 uint32_t gs_pvr_vu_fgen PVR_HOT = 0;                 /* (here for its place in memory: GCC puts what is defined last first) */
 static const dc_tp_t *tp_go PVR_HOT = NULL;          /* the kept mesh whose strips are being made (gs_pvr_tp_flush) */
 __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
-    if (__builtin_expect(strm_done, 0)) late_tr();              /* (list_front's; no kept mesh then: gs_pvr_tp_new) */
+    if (__builtin_expect(strm_done, 0)) late_tr();              /* (list_front's; a kept mesh's state has gone already: gs_pvr_tp_new, and no list ends while they wait) */
     const int l = cur.list;
     const dc_rows_t *const r = s->r;
     uint32_t *d = ta_wp[l];
@@ -3872,7 +3872,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     }
     s->u16 = uv;
     if (lserial[l] != ser || r->cull != PVR_CULLING_SMALL) {
-        if (__builtin_expect(strm_done | rs_n, 0)) strm_order();      /* (twice for one state, the table's fog and the vertices', is as once) */
+        if (__builtin_expect((strm_done | rs_n) != 0 && !q, 0)) strm_order();      /* (kept: gs_pvr_tp_new.  Twice for one state, the table's fog and the vertices', is as once) */
         lserial[l] = r->cull != PVR_CULLING_SMALL ? 0 : ser;
         if (cur.clip_en ? (sn->cm[l] ^ 2) | (cur.cr ^ sn->cr[l]) : sn->cm[l] ^ 1) { clip_to(sn, l, cur.clip, cur.clip_en); d = ta_wp[l]; }
         if (d == ta_we[l]) d = ta_grow(l);
@@ -3930,7 +3930,7 @@ static void tp_get(dc_tp_t *const q) {
     const uint32_t *h = (const uint32_t *)&cur.hdr;
     for (int i = 0; i < 8; i++) q->hdr[i] = h[i];
     q->ua = fk.ua; q->ub = fk.ub; q->va = fk.va; q->vb = fk.vb; q->fogmask = fk.fogmask; q->rgbor = fk.rgbor; q->alut = fk.alut; q->mode = fk.mode;
-    q->list = (uint32_t)cur.list; q->serial = cur.serial; q->textured = (uint32_t)cur.textured; q->avmin = cur.avmin;
+    q->rz = rs_z; q->list = (uint32_t)cur.list; q->serial = cur.serial; q->textured = (uint32_t)cur.textured; q->avmin = cur.avmin;
 }
 /* what the strips' calls ask of cur and fk; the header, uv, fog, colour and alpha table are gs_pvr_vu_run_open's alone and stay in the record (tp_go) */
 static inline void tp_set(const uint32_t list, const uint32_t serial, const uint32_t textured, const uint32_t avmin, const uint32_t mode) {
@@ -3945,9 +3945,13 @@ static inline void tp_set(const uint32_t list, const uint32_t serial, const uint
 static float tp_za, tp_zb;                           /* over the kept ones: the largest at qlo, the smallest at qhi */
 __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a, const float *const zl) {
     const scn_t *const sn = &scn[cur_scn];
+    if (__builtin_expect(strm_done, 0)) {            /* as gs_pvr_vu_run_open; a punch-through state's alpha table would run the kept ones */
+        if ((strm_done >> cur.list & 1) && cur.pt_need) { TP_NO(5); return NULL; }
+        late_tr();
+    }
     const uint32_t n = dc_tp_n, ls = n ? tp_lists : 0, lb = 1u << cur.list, fr = ta_free_chunks();
     const uint32_t all = need + (n ? tp_need : 0) + (ls & lb ? 0 : TA_CHUNK);   /* (each list ends in a chunk of its own) */
-    if ((n == DC_TP_MAX) | ((strm_done | rs_n) != 0) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(cur.reads ? 9 : a < cur.avmin ? 8 : 4); return NULL; }
+    if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(cur.reads ? 9 : a < cur.avmin ? 8 : 4); return NULL; }
     if ((cur.list == TA_TR && !sn->tr_seen) || (cur.list == TA_PT && !sn->pt_seen)) { TP_NO(5); return NULL; }
     if (!n) { tp_za = -3.0e38f; tp_zb = 3.0e38f; }
     if (zl) {
@@ -3955,13 +3959,14 @@ __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint
         if ((fk.mode != 2) | (zc.ok == 0) || !(zb > za + m && zc.zhi > za + m && zb > zc.zlo + m)) { TP_NO(6); return NULL; }
         tp_za = za; tp_zb = zb;
     }
+    if (__builtin_expect(strm_done | rs_n, 0)) strm_order();   /* in the order of the draws, as with the header */
     dc_tp_t *const q = &tpq[n];
     tp_need = all; tp_lists = ls | lb;
     tp_get(q);
     return q;
 }
 /* an open batch's end in parts: may it end here; its entries are the list's; the GS vertex registers behind its last vertex */
-static inline __attribute__((always_inline)) uint32_t vu_plain(const dc_vu1_ta_t *const k) { return !((dc_vu1n_fb_g != dc_vu1n_fb_last) | (k->pre != 3) | (vb.npos != 0) | (rs_n != 0) | (dc_vu1n_fb_pfx != 0)); }
+static inline __attribute__((always_inline)) uint32_t vu_plain(const dc_vu1_ta_t *const k) { return !((dc_vu1n_fb_g != dc_vu1n_fb_last) | (k->pre != 3) | (vb.npos != 0) | ((k->zf != 1.0f) & (k->d != ta_wp[cur.list])) | (dc_vu1n_fb_pfx != 0)); }
 static inline __attribute__((always_inline)) void vu_take(const dc_vu1_ta_t *const k, const uint32_t l) {
     uint32_t *const d = k->d;
     ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5; ta_wp[l] = d;
@@ -3976,7 +3981,7 @@ static __attribute__((noinline)) void vu_regs(void) {
 }
 __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     const dc_tp_t *q = tpq, *const e = q + dc_tp_n;
-    const uint32_t list = (uint32_t)cur.list, serial = cur.serial, textured = (uint32_t)cur.textured, avmin = cur.avmin, mode = fk.mode, reads = cur.reads;                /* (a build under way may have set it: the kept ones read nothing) */
+    const uint32_t list = (uint32_t)cur.list, serial = cur.serial, textured = (uint32_t)cur.textured, avmin = cur.avmin, mode = fk.mode, reads = cur.reads; const float rz = rs_z;                /* (a build under way may have set it: the kept ones read nothing) */
 #ifndef DC_NOSTATS
     {
         dc_tp_stats_t *const t = &dc_tp_stats;
@@ -3995,7 +4000,7 @@ __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     do {
         if (lp) { lp[0] = PVR_CMD_VERTEX_EOL; lp = NULL; }       /* the next one's */
         tp_go = q;
-        tp_set(q->list, q->serial, q->textured, q->avmin, q->mode);
+        tp_set(q->list, q->serial, q->textured, q->avmin, q->mode); rs_z = q->rz;
         dc_strip_go(q);
         if (++q != e) { __builtin_prefetch(q->h); __builtin_prefetch(q->K); __builtin_prefetch((const char *)q->K + 32); }     /* (while this one's end is written) */
         if (!dc_vu1_ta_sopen) { if (q != e && vn) prim_reset(); continue; }      /* (vn: a batch with a culling of its own, closed by gs_pvr_vu_cull_end) */
@@ -4011,7 +4016,7 @@ __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     tp_go = NULL;
     if (regs) { dc_strip_regs(); vu_regs(); }
     if (lp) { vn = 3; vq_list = (int)l; strip_open = 1; strip_last = lp; vq_end = ta_cnt[l]; }
-    tp_set(list, serial, textured, avmin, mode); cur.reads = reads;
+    tp_set(list, serial, textured, avmin, mode); cur.reads = reads; rs_z = rz;
 }
 /* The batch such a run left open ends (dc_vu1_ta.h gs_pvr_vu_end), no new depth sample in it; else dc_vu1_ta_close */
 __attribute__((noinline)) static void vu_close(void) {
