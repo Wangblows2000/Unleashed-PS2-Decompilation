@@ -68,6 +68,7 @@ Delete this file when the batch is through.
 | 2fb404f49 | value handles 0x286430, 0x2862A0, 0x2865A0, 0x286560 native (hw-solver; read by a246) | -0.05 DR / EGB / TUT, -0.1 CHN | NOT in the c21 discs |
 | a719a5393 | poses from key frames native: 0x51D590, 0x51D470, 0x518EE0, 0x517A20 / 0x517B50 / 0x517C80 (hw-prep4; read by ac11) | -0.05 to -0.1 EGB / TUT, -0.01 DR | NOT in the c21 discs. A wrong pose of a character or object: this one first |
 | cc6a06848 | printf / puts from an interrupt, exception or masked thread no longer take the stdout lock (hw-irqsafe e66bee94d + ad3853fdc, both or neither; read by a28a the first, ac11 both) | 0 (hang) | NOT in the c21 discs. The first version looped at boot: no boot = this one first |
+| d92a12001 | stage file streams of ONEPS2.AFS cut where their RAM pages start (hw-kos21; read by a246) | about -17 a re-read stage-file page (model), 0 without such reads | NOT in the c21 discs. The next build redoes the AFS stage; no full AFS build yet |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
