@@ -114,6 +114,7 @@ Delete this file when the batch is through.
 | 657b97bb3 | hw-msgmap: message dispatch 0x10C1A0 with a memo (map, type) -> handler | ~0.08 estimated (Dragon Road) | never linked or run; hit rate in the game unknown |
 | ce8e80a08 | hw-msgmap: overlay handlers named in main-program data are not kept | 0 | as f161e64d3; read by ac11, host test passes |
 | 60b56de13 | hw-sys3: test_critick, one more session step and control | 0 (tests only) | - |
+| d20ef75c0 | hw-skcull: skinned set cull also for render states 1, 3 and 0x10 | unknown | never linked or run; characters or their shine missing at picture edges = first suspect |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
