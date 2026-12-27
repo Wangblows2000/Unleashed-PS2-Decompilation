@@ -449,6 +449,14 @@ uint32_t __wrap_func_00522D90(MC_ARGS) {
                  __asm__("" : "+r"(dw_)); __asm__("" : "+r"(dx_))
 #define MC_DX    volatile uint32_t *const dw_ = 0, *dx_ = (volatile uint32_t *)(uintptr_t)0x0089C900u; __asm__("" : "+r"(dx_)); (void)dw_
 
+/* the parts of a small object (dc_nncull.c "Small objects"): from the distance mc_part x radius on, and never nearer than MC_SEEN (NC_SEEN), a set is too small to see */
+extern float dc_nncull_part(void) __attribute__((weak));   /* (not in the host test) */
+static float mc_part;                                      /* the object's being drawn; 0: every set is drawn */
+#define MC_SEEN 116.0f
+static __attribute__((noinline)) int mc_tiny(uint32_t ms, uint32_t m, float x, float y, float z) {
+    const float d2 = x * x + y * y + z * z, r = MC_F(ms + 0xC) * mc_stretch(m) * mc_part;
+    return d2 > MC_SEEN * MC_SEEN && d2 > r * r;
+}
 /* first mesh set >= k of the sub-object that is neither hidden by its node nor culled; n when none is left */
 static __attribute__((noinline)) uint32_t mc_walk(uint32_t obj, uint32_t sub, uint32_t mtx, uint32_t nst, uint32_t how, uint32_t k) {
     const uint32_t n = MC_W(sub + 4);
@@ -461,6 +469,7 @@ static __attribute__((noinline)) uint32_t mc_walk(uint32_t obj, uint32_t sub, ui
         if (how & MC_PAL) m = mtx + (MC_W(ms + 0x14) << 6);
         mc_centre(ms, m, &x, &y, &z);
         DC_STAT(dc_meshcull_st.tested++);
+        if (__builtin_expect(mc_part > 0.0f, 0) && mc_tiny(ms, m, x, y, z)) continue;
         if (!mc_beyond(x, y, z)) return k;
         if (m != last) { last = m; q = mc_stretch(m); }
         uint32_t p = mc_planes_at(MC_F(ms + 0xC), x, y, z, q);
@@ -481,7 +490,7 @@ static inline __attribute__((always_inline)) uint32_t mc_next(uint32_t obj, uint
     if ((how & MC_CULL) && (int32_t)k < (int32_t)MC_W(sub + 4) && !(nst && (MC_W(nst + (MC_W(ms + 0x10) << 2)) & 1u)) && !dc_hid_set(MC_W(ms + 0x1C))) {
         float x, y, z;
         mc_centre(ms, how & MC_PAL ? mtx + (MC_W(ms + 0x14) << 6) : mtx, &x, &y, &z);
-        if (!mc_beyond(x, y, z)) { DC_STAT(if (mc_pos(MC_F(ms + 0xC))) dc_meshcull_st.tested++); return k; }
+        if (!(mc_part > 0.0f) && !mc_beyond(x, y, z)) { DC_STAT(if (mc_pos(MC_F(ms + 0xC))) dc_meshcull_st.tested++); return k; }
     }
     return mc_walk(obj, sub, mtx, nst, how, k);
 }
@@ -721,13 +730,14 @@ uint32_t __wrap_func_005233A0(MC_ARGS), __wrap_func_0052C2E0(MC_ARGS);
 static __attribute__((noinline)) uint32_t mc_object(uint32_t obj, uint32_t mtx, uint32_t nst, uint32_t mask, uint32_t flags, uint32_t how) {
     const uint32_t nsub = MC_W(obj + 0x38);
     if (!nsub) return 0;
-    if (mc_object_skipped(obj, mtx, nst, mask, flags, how & MC_PAL)) { DC_STAT(dc_meshcull_st.objskip++); return 0; }
+    mc_part = dc_nncull_part ? dc_nncull_part() : 0.0f;
+    if (mc_object_skipped(obj, mtx, nst, mask, flags, how & MC_PAL)) { DC_STAT(dc_meshcull_st.objskip++); mc_part = 0.0f; return 0; }
     DC_STAT(dc_meshcull_st.objdraw++);
     MC_D;
-    if (how == (MC_PAL | MC_FLAGS) && func_0052BC00(flags)) return 1;
+    if (how == (MC_PAL | MC_FLAGS) && func_0052BC00(flags)) { mc_part = 0.0f; return 1; }
     D_(0x94) = obj; D_(0x98) = mtx; D_(0x9C) = nst; D_(0xA0) = mask; D_(0xA4) = flags;
     D_(0x70) = 0xFFFFFFFFu; D_(0x78) = 0xFFFFFFFFu;
-    if (how == MC_FLAGS && func_0052BC00(flags)) return 1;
+    if (how == MC_FLAGS && func_0052BC00(flags)) { mc_part = 0.0f; return 1; }
     if (!(how & MC_FLAGS)) D_(0xC0) = flags >> 1 & 1;
     dc_gp_reg0(0x1A);
     MC_W(0x00873D20u) = 0;
@@ -754,6 +764,7 @@ static __attribute__((noinline)) uint32_t mc_object(uint32_t obj, uint32_t mtx, 
     if (how & MC_FLAGS) { D_(0x118) = 0; D_(0x124) = 0; }
     const uint32_t v = func_00523B80();
     mc_first.sub = 0;
+    mc_part = 0.0f;
     return v;
 }
 uint32_t __wrap_func_00532A40(MC_ARGS5) { return mc_object(a0, a1, a2, a3, t0, 0); }
