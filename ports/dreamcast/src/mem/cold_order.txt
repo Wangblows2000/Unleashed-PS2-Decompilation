@@ -2500,11 +2500,14 @@ __ZN9DisplayerD2Ev
 __ZN13DisplayerBaseD2Ev
 __ZN7TObjectD2Ev
 _func_00519A10
-_vu1c_8a6fabee
-_vu1c_61ab6261
-_vu1c_755c86fc
-_vu1c_641dc91d
-_vu1c_404d6534
+_vu1c_a80b1877
+_vu1c_264c204a
+_vu1c_68b5f971
+_vu1c_b434991b
+_vu1c_eb12b6d1
+_vu1c_1a472631
+_vu1c_7600187b
+_vu1c_a653623f
 __ZN11CD_000F4810D2Ev
 __ZN22NeParticle_CPlayEffectD2Ev
 __ZN10S60_266760C2ERKS_
@@ -3379,16 +3382,6 @@ _CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsDrift_vfunc01
 _CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHorzVelocity_vfunc01
 __ZN5Unk2D8__mw_v15Ev
 __ZN5Unk2D8__mw_v14Ev
-_vu1c_45920168
-_vu1c_b434991b
-_vu1c_264c204a
-_vu1c_68b5f971
-_vu1c_2f77f5b7
-_vu1c_82fefe1a
-_vu1c_db955cfa
-_vu1c_6acba9e3
-_vu1c_fa46111f
-_vu1c_c515657b
 _CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathRunningInfo_vfunc01
 __ZN36Message_MsgGetForwardPathRunningInfoD2Ev
 #tier night
@@ -6561,10 +6554,6 @@ _boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfStick_vfunc01
 _boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDemo_vfunc01
 __ZN45CPlayerSpeedPosture3DStandard_CStateHighSpeedD2Ev
 _boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateHighSpeed_vfunc01
-_vu1c_1a472631
-_vu1c_eb12b6d1
-_vu1c_82b9cf29
-_vu1c_a80b1877
 #tier menu
 _func_00216AC0
 _func_003654E0
@@ -6851,6 +6840,13 @@ _sq_rawset
 _func_003B2CA0
 __ZN11CD_000FC930D2Ev
 #tier load
+_vu1c_82b9cf29
+_vu1c_8a6fabee
+_vu1c_755c86fc
+_vu1c_641dc91d
+_vu1c_404d6534
+_vu1c_2f77f5b7
+_vu1c_82fefe1a
 _func_000EAF00
 _func_0022AF40
 _func_000E8DB0
@@ -10724,8 +10720,6 @@ __ZN11CD_002657D0D1Ev
 __ZN11CD_000ECFA0D1Ev
 __ZN27CSonicStateSpinStartingDemoD1Ev
 _vu1c_4428160b
-_vu1c_a653623f
-_vu1c_7600187b
 _vu1c_e06fa48a
 _vu1c_dc3bcfb6
 _vu1c_bca5ca92
