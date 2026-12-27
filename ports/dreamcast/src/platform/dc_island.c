@@ -60,11 +60,57 @@ static void ki_unlock(uint32_t w) {   /* the last one out makes the waiting chan
     if (!n && W(w + 0x80) && !B(w + 0x8C)) func_005F3800(w);
 }
 
+/* Boxes of keyframed bodies that stand still. The game keeps such bodies awake (sleep counter 255: spear traps, moving platforms at
+ * rest), and 0x5CABB0 made the same box from the same words at every step. All it reads of a body without child boxes is kept
+ * beside the box it made: shape and the shape's first sixteen words (radius, half sizes), transform, both centres, turning radius and angle, and the
+ * input's tolerance and quantisation. All of it and the box itself the same: nothing to do. A body that moved, or a box somebody else
+ * wrote or marked stale (max < min), is made again. Not looked at: vertices behind a shape's pointers, which the game does not change. */
+#define KI_STILL 32   /* 192 bytes each; late 0x18 has 27 */
+typedef uint32_t __attribute__((may_alias)) ki_w;
+typedef struct { uint32_t shape[16], xf[16], c0[3], c1[3], turn[2], box[8]; } ki_still;
+static ki_still ki_s[KI_STILL];
+static uint32_t ki_key[KI_STILL], ki_in[13], ki_now;
+static uint8_t ki_used[KI_STILL];
+static int ki_same(const uint32_t *a, uint32_t b_, int n) {
+    const ki_w *b = (const ki_w *)(uintptr_t)b_;
+    do if (*a++ != *b++) return 0; while (--n);
+    return 1;
+}
+static void ki_keep(uint32_t *a, uint32_t b_, int n) {
+    const ki_w *b = (const ki_w *)(uintptr_t)b_;
+    do *a++ = *b++; while (--n);
+}
+static void ki_box(uint32_t in, uint32_t list, uint32_t n) {
+    const uint32_t b = W(list);
+    if (n != 1 || B(b + 0xD8) != 6 || *(volatile uint16_t *)(uintptr_t)(b + 0x50)) { func_005CABB0(in, list, n); return; }
+    if (ki_in[0] != W(in + 4) || !ki_same(ki_in + 1, in + 0x20, 12)) {
+        ki_in[0] = W(in + 4); ki_keep(ki_in + 1, in + 0x20, 12);
+        for (int i = 0; i < KI_STILL; i++) ki_key[i] = 0;
+    }
+    const uint32_t sh = W(b + 0x10);
+    int k = 0, old = -1;
+    for (; k < KI_STILL && ki_key[k] != b; k++)
+        if (old < 0 && (!ki_key[k] || (uint8_t)(ki_now - ki_used[k]) > 1)) old = k;
+    if (k < KI_STILL) {
+        const ki_still *m = &ki_s[k];
+        ki_used[k] = (uint8_t)ki_now;
+        if (ki_same(m->c1, b + 0x130, 3) && ki_same(m->box, b + 0x30, 8) && ki_same(m->xf, b + 0xE0, 16) && ki_same(m->c0, b + 0x120, 3) &&
+            ki_same(m->turn, b + 0x17C, 2) && ki_same(m->shape, sh, 16)) return;
+    } else k = old;
+    func_005CABB0(in, list, n);
+    if (k < 0) return;   /* more of them than places: these are made every time */
+    ki_still *m = &ki_s[k];
+    ki_key[k] = b; ki_used[k] = (uint8_t)ki_now;
+    ki_keep(m->shape, sh, 16); ki_keep(m->xf, b + 0xE0, 16); ki_keep(m->c0, b + 0x120, 3); ki_keep(m->c1, b + 0x130, 3);
+    ki_keep(m->turn, b + 0x17C, 2); ki_keep(m->box, b + 0x30, 8);
+}
+
 uint32_t __wrap_func_005DE980(uint32_t sim, uint32_t step) {
     KI_BUF float in[28] __attribute__((aligned(16)));   /* 0x5C8470 writes up to +0x58; the original keeps 0x6C bytes */
     int32_t still[KI_RUN];
     const uint32_t w = W(sim + 8), info = w + 0x1A0;
     ki_mon("func_005DE980");
+    ki_now++;
     for (uint32_t k = 0; k < 16; k += 4) W(w + 0x190 + k) = W(step + k);
     F(w + 0x2AC) = F(w + 0x2C0) * F(step + 8);
     F(w + 0x2B0) = (float)(int32_t)W(w + 0x2B4) * F(step + 12);
@@ -107,7 +153,7 @@ uint32_t __wrap_func_005DE980(uint32_t sim, uint32_t step) {
             int32_t s;
             if (n) {
                 s = still[k];
-                func_005CABB0(W(W(is + 0x18) + 0x6C), W(is + 0x4C), W(is + 0x50));
+                ki_box(W(W(is + 0x18) + 0x6C), W(is + 0x4C), W(is + 0x50));
             } else s = (int32_t)func_005C8470(w + 0x190, info, A32(in), is, W(is + 0x4C), W(is + 0x50));
             if (s >= 6 && (B(is + 0x28) & 0xC) && B(W(is + 0x18) + 0xC5)) func_005EABE0(W(is + 0x18), is);
             if (W(w + 0x15C)) func_005E34F0(w, is, step);

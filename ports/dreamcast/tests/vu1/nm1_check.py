@@ -3,8 +3,8 @@
 
 usage: nm1_check.py [--jobs N] [MODEL.sno ...]      default: every .sno under assets/extracted/oneps2/unpacked
 Per distinct file, with a decoder of its own (nothing shared with the converter):
- - the vertex lists' strips: the same number in the same order, every vertex the same position, colour / normal and uv
-   words (records undone), hence the same triangles, winding and draw order; the entries' vertex counts and strip starts add up;
+ - the vertex lists' triangles (three different positions): each one as often as before, with its winding and every vertex's position, colour / normal and uv
+   words (records undone); in the same order where the material blends, and wherever two cover each other on one plane; not more strip vertices than before; the entries' vertex counts and strip starts add up;
  - each batch's sphere, decoded as dc_nnmesh_sphere does, holds its vertices, and every strip is within the
    strip radius of its own centre (or that radius is the batch's);
  - each rigid list's box word (dc_meshcull.c mc_box): every vertex within the half sizes about the centre of every mesh set that draws the list, and
@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 sp = importlib.util.spec_from_file_location('sno_plugin', os.path.join(ROOT, 'assets/tools/sno/afs_plugin.py'))
 plug = importlib.util.module_from_spec(sp); sp.loader.exec_module(plug)
 B = 0x20
+UVMAX = []                                         # (largest |uv|, vertices) of each mesh of records, for the counts
 U = lambda b, o: struct.unpack_from('<I', b, o)[0]
 
 def vif_strips(d):
@@ -39,11 +40,57 @@ def vif_strips(d):
     assert not cur
     return out
 
+def tris(S):
+    """strips of (position, ..) -> their triangles with an area to have, each from its smallest position on, winding undone"""
+    o = []
+    for s in S:
+        for i in range(len(s) - 2):
+            t = (s[i + 1], s[i], s[i + 2]) if i & 1 else (s[i], s[i + 1], s[i + 2])
+            if len({v[0] for v in t}) == 3: k = min(range(3), key=lambda k: t[k][0]); o.append(t[k:] + t[:k])
+    return o
+
+def covering(T):
+    """triangles from tris() -> pairs (i < j) that lie on one plane and share area there: the later one is seen"""
+    B = collections.defaultdict(list); o = set()
+    for i, t in enumerate(T):
+        a, b, c = (struct.unpack('<3f', v[0]) for v in t); u = [y - x for x, y in zip(a, b)]; v = [y - x for x, y in zip(a, c)]
+        n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; l = math.sqrt(sum(x * x for x in n))
+        if l < 1e-6: continue
+        m = max(range(3), key=lambda k: abs(n[k])); l = math.copysign(l, n[m]); n = [x / l for x in n]; j = [k for k in range(3) if k != m]; q = [(p[j[0]], p[j[1]]) for p in (a, b, c)]
+        w = (min(p[0] for p in q), max(p[0] for p in q), min(p[1] for p in q), max(p[1] for p in q)); d = sum(x * y for x, y in zip(n, a))
+        for h in (0, .5): B[(h, m, math.floor(d * 100 + h)) + tuple(math.floor(x * 512 + h) for x in n)].append((i, q, w))
+    def apart(p, q):
+        for t in (p, q):
+            for k in range(3):
+                (x0, y0), (x1, y1) = t[k], t[k - 1]; ex, ey = y0 - y1, x1 - x0; e = 3e-3 * math.hypot(ex, ey); r, s = ([(x - x0) * ex + (y - y0) * ey for x, y in z] for z in (p, q))
+                if max(r) <= min(s) + e or max(s) <= min(r) + e: return True
+    for L in B.values():
+        for y, (j, q, w) in enumerate(L):
+            for i, p, v in L[:y]:
+                if v[0] < w[1] and w[0] < v[1] and v[2] < w[3] and w[2] < v[3] and (i, j) not in o and not apart(p, q): o.add((i, j))
+    return o
+
+def match(X, Y, order, key, same, flat=True):
+    """the triangles X and Y: each once in the other (order: in its place; flat: two that cover each other on one plane in their order) -> such pairs.
+    key: what must be equal bit for bit, same(x, y): the rest"""
+    assert len(X) == len(Y), 'number of triangles'
+    if order:
+        assert all(key(x) == key(y) and same(x, y) for x, y in zip(X, Y)), 'triangles differ or changed places'; return 0
+    at = collections.defaultdict(list); to = []
+    for i, y in enumerate(Y): at[key(y)].append(i)
+    for x in X:
+        c = at[key(x)]; k = next((k for k, i in enumerate(c) if same(x, Y[i])), None)
+        assert k is not None, 'a triangle is gone'
+        to.append(c.pop(k))
+    P = covering(X) if flat else ()
+    assert all(to[i] < to[j] for i, j in P), 'triangles that cover each other changed places'
+    return len(P)
+
 def nm1_strips(d):
     """-> (strips, batches): the native packet, read from its documented layout"""
     mg, nw, nf, nv = struct.unpack_from('<4I', d, 0); g = struct.unpack_from('<4f', d, 16)
     assert mg == 0x004E4D31 and nw * 4 == len(d)
-    nb, fmt = nf & 0xFFFF, nf >> 16; q = 48 + 16 * nb; out = []; tv = 0; al = []
+    nb, fmt = nf & 0xFFFF, nf >> 16; q = 48 + 16 * nb; out = []; tv = 0; al = []; recs = []
     am, mx, my, mz, mr, mn, mm = struct.unpack_from('<I6H', d, 32)
     f32 = lambda x: struct.unpack('<f', struct.pack('<f', x))[0]
     for i in range(nb):
@@ -54,12 +101,12 @@ def nm1_strips(d):
         cb = (n * cs + 3) & ~3
         if fmt & 0x100:                      # 24-byte records: s16 uv, position, s16 normal, 0: the exporter's words back, V3-32 / V2-32 as numbers
             assert fmt & 0xDF == 0x10 | (fmt & 0x20 and 2) and not fmt & 0x220 == 0x220, 'record format'
-            R6 = [d[q + 24 * k:q + 24 * k + 24] for k in range(n)]; assert not any(any(x[22:]) for x in R6); us = 2048 if fmt & 0x200 else 4096
+            recs += range(q, q + 24 * n, 24); R6 = [d[q + 24 * k:q + 24 * k + 24] for k in range(n)]; assert not any(any(x[22:]) for x in R6); us = 2048 if fmt & 0x200 else 4096
             V = [(x[4:16], x[16:22] if fmt & 32 else tuple(k / 32767 for k in struct.unpack_from('<3h', x, 16)), x[:4] if fmt & 2 else tuple(k / us for k in struct.unpack('<2h', x[:4]))) for x in R6]
             cb, us = 4 * n, 8                                  # (24 n in all)
         elif fmt & 0x80:                       # 20-byte records: uv, position, PVR ARGB (every GS byte min(255, 2 x)): the GS colour back
             assert fmt & 0x3F == 3, 'record format'
-            R5 = [d[q + 20 * k:q + 20 * k + 20] for k in range(n)]; h = lambda x: 0x80 if x == 255 else x >> 1
+            recs += range(q, q + 20 * n, 20); R5 = [d[q + 20 * k:q + 20 * k + 20] for k in range(n)]; h = lambda x: 0x80 if x == 255 else x >> 1
             assert all(x == 255 or not x & 1 for r5 in R5 for x in r5[16:]), 'record colour'
             V = [(x[4:16], bytes((h(x[18]), h(x[17]), h(x[16]), h(x[19]))), x[:4]) for x in R5]
         else: V = [(d[q + 12 * k:q + 12 * k + 12], d[q + 12 * n + cs * k:q + 12 * n + cs * k + cs], d[q + 12 * n + cb + us * k:q + 12 * n + cb + us * k + us]) for k in range(n)]
@@ -76,12 +123,16 @@ def nm1_strips(d):
             bx = [(min(p[j] for p in P[a:b]) + max(p[j] for p in P[a:b])) / 2 for j in range(3)]
             assert rs == r or max(math.dist(p, bx) for p in P[a:b]) <= rs * g[3], 'strip radius'
             out.append(V[a:b])
+    if fmt & 0x180:                          # largest |u|, |v|
+        k = 2048 if fmt & 0x200 else 4096; w = [max(abs(struct.unpack_from('<h', d, o + 2 * j)[0]) for o in recs) for j in (0, 1)]
+        for x, m in zip(w, (am >> 8 & 0xFFF, am >> 20)): assert m == 4095 <= x * 256 / k or m == 1 > x or (m - 1) * k < x * 256 <= m * k, 'largest |u|, |v|'
+        am &= 255; UVMAX.append((max(w) / k, nv))
     assert (am, mn, mm) == (min(a[0] for a in al), min(a[1] for a in al), max(a[2] for a in al)), 'whole mesh values'
     assert tv == nv and (q + 15) & ~15 == len(d) and not any(d[q:])
     return out, nb
 
 def skin_check(a, b, one, color=0, order=0):
-    """a skinned packet's V4-32 codes against its parts (their documented layout): every strip once (order: in its place), positions exact, uv, normal, weight rounded -> counts"""
+    """a skinned packet's V4-32 codes against its parts (their documented layout): every triangle once (order: in its place), positions exact, uv, normal, weight rounded -> counts"""
     p, S = 0, []
     while p < len(a):
         c = U(a, p); p += 4; cmd, num = c >> 24 & 0x7F, c >> 16 & 0xFF
@@ -90,7 +141,7 @@ def skin_check(a, b, one, color=0, order=0):
         n = U(a, p); assert num == 2 + 3 * n and U(a, p + 16) == 0x8000 | n
         S.append([a[p + 32 + 48 * i:p + 80 + 48 * i] for i in range(n)]); p += 16 * num
     T, bones, nv, nb = skin_strips(b, one, color)
-    assert len(S) == len(T) and sum(map(len, S)) == nv, 'strips'
+    assert sum(map(len, S)) >= nv == sum(map(len, T)), 'strips'
     assert struct.unpack_from('<2f', b, 24) == tuple(max(abs(v[k]) for t in T for v in t) for k in (5, 6)), 'largest |u|, |v|'
     def same(s, t):                                        # -> bones used, or None: another strip
         used = 0
@@ -110,18 +161,12 @@ def skin_check(a, b, one, color=0, order=0):
             if any(abs(W[k] - X[k]) >= 1e-5 for k in set(W) | set(X)): return None
             used |= 1 << rb | 1 << ra
         return used
-    at = collections.defaultdict(list); used = moved = 0
-    for i, t in enumerate(T): at[b''.join(v[2] for v in t)].append(i)
-    for i, s in enumerate(S):                               # each strip once, wherever it is
-        c = at[b''.join(v[:12] for v in s)]
-        for k in c:
-            u = same(s, T[k])
-            if u is not None: break
-        else: raise AssertionError('strip %d' % i)
-        c.remove(k); used |= u; moved += k != i
-    assert used == bones, 'bone set'
-    assert not (order and moved), 'a blended mesh drawn in another order'
-    return len(S), nb, nv
+    used = [0]
+    def eq(x, y):
+        u = same([v[1] for v in x], [v[1] for v in y]); used[0] |= u or 0; return u is not None
+    match(tris([[(v[:12], v) for v in s] for s in S]), tris([[(v[2], v) for v in t] for t in T]), order, lambda t: tuple(v[0] for v in t), eq, False)
+    assert not used[0] & ~bones, 'bone set'
+    return len(S), len(T), nb, sum(map(len, S)), nv
 
 def skin_strips(b, one, color):
     """a skinned native packet (dc_nnmesh.h DC_NM1_SKIN) -> [strips of (bone B, bone A, position, normal / colour bytes, weight, u, v)], bone set, vertices, batches"""
@@ -180,27 +225,26 @@ def check(fn):
             assert fa == fb or (fa, fb) == (6, 0xA) and U(b, pb) == 0x004E4D31 and U(b, pb + 8) >> 16 == 0x83, 'flags'
             assert fa != 6 or fa != fb or U(b, pb) != 0x004E4D31 or not U(b, pb + 8) >> 16 & 0x80, 'flags 6 with s16 uvs'
             if U(b, pb) == 0x004E4D31 and fa & 0x10:
-                x, k, y = skin_check(a[pa:pa + sa], b[pb:pb + sb], fa & 0x20, fa & 2, k0 in mixed); f = 'f%x_' % fa
+                x, x2, k, y1, y = skin_check(a[pa:pa + sa], b[pb:pb + sb], fa & 0x20, fa & 2, k0 in mixed); f = 'f%x_' % fa; C[f + 'strips_new'] += x2; C[f + 'vertices_old'] += y1
                 C[f + 'packets'] += 1; C[f + 'strips'] += x; C[f + 'batches'] += k; C[f + 'vertices'] += y; C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
             elif U(b, pb) == 0x004E4D31:
                 x = vif_strips(a[pa:pa + sa]); y, k = nm1_strips(b[pb:pb + sb])
+                for m, n in UVMAX: C['uv_le_%s' % next((l for l in (0.25, 0.5, 1, 2, 4) if m <= l), 'more')] += n
+                UVMAX.clear()
                 if U(b, pb + 8) >> 16 & 0x80:                # records: a colour above 0x80 is the PVR's 255 like 0x80
                     C['f%x_bright' % fa] += any(max(v[1][:3]) > 0x80 for q in x for v in q)
                     x = [[(v[0], bytes(min(0x80, k) for k in v[1][:3]) + v[1][3:], v[2]) for v in q] for q in x]
+                pos = lambda t: tuple(v[0] for v in t); X, Y = tris(x), tris(y)
                 if U(b, pb + 8) >> 16 & 0x130 == 0x110:      # float normals and uvs: within the records' rounding
-                    assert [[v[0] for v in s] for s in x] == [[v[0] for v in s] for s in y], 'strips differ'
-                    for v, r in ((v, r) for s, t in zip(x, y) for v, r in zip(s, t)):
-                        C['lit_n'] = max(C['lit_n'], *(int(1e7 * abs(k - l)) for k, l in zip(struct.unpack('<3f', v[1]), r[1])))
-                        C['lit_uv'] = max(C['lit_uv'], *(int(1e7 * abs(k - l)) for k, l in zip(struct.unpack('<2f', v[2]), r[2])))
-                    assert C['lit_n'] <= 400 and C['lit_uv'] <= 2442, 'normal / uv'
-                    del C['lit_n'], C['lit_uv']
-                elif fa != fb:                               # float uvs as s16 / 4096, a strip moved by whole textures
-                    assert [[v[:2] for v in s] for s in x] == [[v[:2] for v in s] for s in y], 'strips differ'
-                    for s, t in zip(x, y):
-                        d = [[k - l / 4096 for k, l in zip(struct.unpack('<2f', v[2]), struct.unpack('<2h', r[2]))] for v, r in zip(s, t)]
-                        m = [round(k) for k in d[0]]; e = max(abs(k - l) for v in d for k, l in zip(v, m)); C['uv_moved'] += len(s) * any(m)
-                        assert e <= 1 / 8192, 'uv'
-                else: assert x == y, 'strips differ'
+                    C['covering'] += match(X, Y, k0 in mixed, pos, lambda t, r: all(abs(k - l) <= 4e-5 for v, w in zip(t, r) for k, l in zip(struct.unpack('<3f', v[1]), w[1]))
+                          and all(abs(k - l) <= 2.4425e-4 for v, w in zip(t, r) for k, l in zip(struct.unpack("<2f", v[2]), w[2])))
+                elif fa != fb:                               # float uvs as s16 / 4096, a triangle moved by whole textures
+                    def uv(t, r):
+                        d = [[k - l / 4096 for k, l in zip(struct.unpack('<2f', v[2]), struct.unpack('<2h', w[2]))] for v, w in zip(t, r)]; m = [round(k) for k in d[0]]
+                        return max(abs(k - l) for v in d for k, l in zip(v, m)) <= 1 / 8192
+                    C['covering'] += match(X, Y, k0 in mixed, lambda t: tuple(v[:2] for v in t), uv)
+                else: C['covering'] += match(X, Y, k0 in mixed, lambda t: t, lambda t, r: True)
+                assert sum(map(len, y)) <= sum(map(len, x)), 'more strip vertices'
                 w = U(b, vb + 16)
                 if w != U(a, va + 16):
                     assert w >> 30 == 1 and U(a, va + 16) == U(a, va + 12) == U(b, vb + 12) == 0 and va + 16 not in na, 'box word'
@@ -210,8 +254,8 @@ def check(fn):
                         assert max(d) <= h <= max(d) + 0.003, 'box'
                     mb[vb + 16:vb + 20] = bytes(4); C['boxes'] += 1
                 else: C['no_box'] += 1
-                f = 'f%x_' % fa; C[f + 'packets'] += 1; C[f + 'strips'] += len(x); C[f + 'batches'] += k; C[f + 'vertices'] += sum(map(len, x))
-                C[f + 'tris'] += sum(len(s) - 2 for s in x); C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
+                f = 'f%x_' % fa; C[f + 'packets'] += 1; C[f + 'strips'] += len(x); C[f + 'strips_new'] += len(y); C[f + 'batches'] += k; C[f + 'vertices_old'] += sum(map(len, x)); C[f + 'vertices'] += sum(map(len, y))
+                C[f + 'tris'] += len(X); C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
             else: assert a[pa:pa + sa] == b[pb:pb + sb]; C['f%x_kept' % fa] += 1
             ma[va + 4:va + 8] = mb[vb + 4:vb + 8] = bytes(4)
             if fa != fb: C['f6_to_fa'] += 1; ma[va:va + 4] = mb[vb:vb + 4] = bytes(4)

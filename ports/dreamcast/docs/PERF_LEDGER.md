@@ -1382,9 +1382,22 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Counted in the display lists of three real 0x06 frames (RAM images, not a run of this code): 12, 8 and 12 rings of 113 vertices sent, one behind the other with equal constants, so 10, 6 and 10 are copied (1,130 / 678 / 1,130 vertices):
   about -0.24 / -0.14 / -0.24 ms at 0.024 a ring. The -0.45 above needs 20 rings in view. The first ring of a picture sets the key, the second is kept.
 - Test: tests/vu1/light_memo.sh (host): 519,838 batches, 91,470 from the kept colours, 0 differ; 9 negative controls fail. The assembly loops are stand-ins there; real rings not compared.
+## hw-kos21 (2026-12-27): cold code that runs all the time on one page, 48 functions resident. Host replay only, NOT run in the game yet, ms NOT measured
+- Replay of c20 block logs, 25 frames, one pass, page copies in play, old -> new cold_order.txt: boss 0x2E (104 s) 7,233 -> 502; stage 0x11 section 2 (5 tries) 7,855 -> 1,703. Disc page-ins: play 2 -> 0, loads 24 -> 3. The order was learned from these logs.
+- Learned without them: stage 0x11 7,367 -> 6,943, the boss 14,846 -> 20,666 (worse; mean of 6 settings). 0x18 area C has a serial but no block log: not replayed.
+- 45 more functions resident (hot.txt), same logs, mean of 6 settings: 1,496 -> 1,269 and 877 -> 785.
+- Correction to 1e9e49037 (0x62F5E0, 0x630FE0, 0x5D46C0 resident): "page 79 came in 255 times" is a counter that stops at 255, so at least 255.
 ## hw-kern2 (2026-12-27): a plain mesh's batches in one call of the vertex loop. ms NOT measured
 - Before: a call a batch (prologue, a first vertex alone in the pipeline, epilogue, about 100 cycles). Now a word a batch in a list, up to the chunk's end; the next batch costs the loop about 6 cycles, collecting it about 30. Estimate -0.2 ms an update in the dr corpora (400 batches), -0.4 to -0.5 in play (about 900).
 - TA lists equal on 48 frames of four corpora (run_eq, 1,608 lines), entries equal to strip_run's on 10,000 random meshes (far_eq). Only plain_go's meshes: strip_run, cut and second-layer batches still have a call each.
+
+## hw-whole (2026-12-27): strip_run asks the whole mesh's sphere first, and only the edges' planes where only an edge can say anything. ms NOT measured
+- `whole` (was the head of `keep`) answers for every rigid family: nothing to draw; every batch inside; only the drawn area's edges cross the mesh; look at each batch. strip_run (lit, 16-bit, two layers, meshes the queue refuses) made planes, dc_near_p and range for every mesh: 0.97 ms an update for 186 meshes in c21c's night windows (stage 0x4E, cost model), plus seven tests a batch. The second layer takes the first one's answer.
+- `edge_planes`: such a mesh needs only the planes of the edges its sphere crosses (most often one): no dc_near_p, no range, and `over` tests a batch against those instead of seven. plain_go too. By counting instructions about 4 of the 5-6 us a mesh and 30 cycles a batch.
+- Estimate -0.2 to -0.5 ms an update in stages with many lit or two-layer meshes; the share of whole meshes there is not known.
+- Also here: a plain mesh behind an open batch in the same state goes the two-pass way (its own commit).
+- A batch near the camera or with the farthest depths asked gs_pvr_vu_fuse_done for its depth range every time; now only if it lies beyond the range known (`beyond_q`, two products in place of two divisions and the call). 0x06 late (c21b, cost model): 275 batches an update asked, none lay beyond. Estimate -0.3 ms there, up to -0.5 late; it overlaps with what whole meshes save, do not add the two.
+
 ## hw-uvpf (2026-12-27): uv16 fetches ahead. ms NOT measured
 - Start of Adabat night (0x4E, c21c, cache model): scenes near the vertex buffer's end; uv16 reads about 8,000 vertices an update, a cache line each, and waits 0.50-0.54 of its 1.3 ms for them. Now the first round prefetches two vertices ahead, as strip_look does.
   Estimate: at most -0.5 ms an update there; nothing in scenes that need no 16-bit coordinates (0x4E from 9 s on, 0x06). Output cannot change (a hint only).
@@ -1395,3 +1408,62 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Counts an update (c21b statistics build, stage 0x06; start / h4 / h5 / h6 / standing): trees posed 6.8 / 6.8 / 7.4 / 12.4 / 7.0, nodes 65 / 86 / 79 / 134 / 82, about 5 us a node; three of the trees are Chip's while he talks.
 - Estimate: -0.08 ms while Chip talks, 0 otherwise. Posed and then culled: none, every caller tests the object first.
 - Object tests 18 / 33 / 31 / 53 / 50 an update, about 30 of the 53 answer "outside". The sphere is tested first; the box only for nodes marked for it, without a sphere before it. While the camera moves no answer can be kept.
+
+## hw-nodes (2026-12-27): matrix of one node 0x527500 native. NOT run in the game, ms NOT measured
+- The original calls itself for every node above the asked one and takes four calls a node (translate, turn, scale, flags); now a loop with the kernel of the tree walk (`ds_node`), bit-equal. Bent arms and legs (flags 0x1E000) stay with the original.
+- Nodes an update in the traces of 24 Dec: 60 at MYK night, 13 at EGB, 2-3 elsewhere. Estimate 4-4.6 us a node: -0.25 ms / -0.06 ms / about 0.
+- Looked at and left: FTRV for matrix products that only feed drawing (0.03-0.06 ms): other bits than the exact product, so two passes over one mesh could differ in depth.
+
+## hw-posekeep, small objects' class (2026-12-27). NOT run in the game yet, ms NOT measured
+- The object test reads the owner's class name (vtable, type, name: three cache lines, up to four compares) for every object: 48 / 42 / 129 / 120 strncmp an update (h4 / h5 / h6 / standing). The answer is now kept by vtable while the class is tested in every picture. Estimate -0.03 ms at h4, up to -0.08 at h6 and standing.
+- Not worth code: list sorting (4-5 sorts, under 0.01 ms in all); the matrix product before a test that answers "outside" (about 25 x 1.4 us at h6, 0.035 ms: the scale taken before the product is not bit-equal, so the answer at the edge could change).
+
+## hw-event (2026-12-27): play code that runs only on an event is read ahead (tier event). NOT run in the game yet, ms NOT measured
+- What costs: a code page from the disc in play is 0.12-0.2 s. In 18 c21b serials 98 such reads were of tier rare: springs, dash rings, quick step, homing attack. Apotos 0x06 at x 722 (dash ring): five in a row.
+- `tools/cold_event.py` writes `#tier event` (between warm and rare) of src/mem/cold_order.txt from the program itself: the functions of those moves, the player's classes, the object types the stages' set files name,
+  three calls deep; `--learn` puts what runs named in front. 4,639 names, 651 KiB. One list for all stages: every stage with a set file has something on every page of it. The other tiers did not change.
+- Held out (no run learned from): 75 of the 98 reads lie in the tier; for the two newest runs, 31 of 40, but that dash rings and quick step go first was decided after seeing them. With --learn all 98, which proves nothing.
+- Layout with the objects of c22 (coldsplit.py, no link): event 40.49-50.67. The first 32 KiB, all learned functions, lie on page 40, which warm_load reads anyway; ten pages are left for the read-ahead.
+- Pager (dc_cold.c next_keep): after the next and warm tiers and the enemy overlay, one page at a time, 500 ms apart, only while the drive is idle, over slots of file pages nobody asked for; two tries a page and play.
+  Demanded pages, the stage list's read-ahead and the raw tier take the slots back at once. A stream that asks just after such a read began waits for that one read.
+- The order file and the pager go together: without the pager change warm_load reads the ten pages in the load too (estimate +0.6 s).
+- Two c23 serials the list was not made from (late 0x18, 0x4E): 21 disc page-ins of code in play, 10 of them of functions that were in rare, all 10 in the tier. 0x18 is a stage --learn had seen in an older run.
+  The other 11: 5 next, 2 warm, 4 VU1 microcode and head. In late 0x18 only 5 slots held file pages nobody asked for, 0 after 20 s: little room for the tier there.
+- Host tests: l2policy and l2file_host pass on the merge with hw-c23 6c40be2de. Controls on 9513d1732 (rank, try limit, idle check removed one by one): l2file_host fails on each.
+- Open: page-ins of 0x4E with and without the tier (until 4 file pages are asked for, the tier may take up to ten slots of file pages not asked for yet), load time, a run through x 722.
+
+## hw-vu1page (2026-12-27): the play's VU1 microcode is one page, not four. NOT linked, NOT run, ms NOT measured
+- The list still had the microcode of g67, before the native versions. In all c22/c23 serials with a play `fb 0` (no native version ever fell back) and the translated programs ran 0-0.35 % of the runs outside 0x2E
+  (0 in 0x07, 0x3C, 0x4E, Dragon Road), 1.2 % in 0x2E. Yet first_pages read pages 79-81 at every play start and pinned them: three frames, up to three seeks, again after a restart. Page 82 (a80b1877) came from the disc in play.
+- Now `[__cold_vu1_play, __cold_vu1_play_end)` holds the eight programs without a native version that a play was seen to run: 64,000 B by section size. coldsplit.py starts them on a page if they would cross one, and prints where they lie.
+  Natives' translated versions left the list. On the page behind, not read ahead: 82b9cf29 (0x2E, 0x58), 404d6534 (night 0x4E on c21c / c22), 8a6fabee, 755c86fc and the bosses' 95a108bb (older discs only); then bca5ca92 (boss)
+  and three that no log names.
+- Expected, not measured: two frames less pinned in a play, two reads less at each play start and restart, none in play for a80b1877. A play that does fall back, or runs a program not listed, pays one page read.
+- The programs come from 93 serials (c20 to c23 and the draw distance runs before them), which do not reach all 45 stages.
+
+## hw-afssize (2026-12-27): the size of a file is known at its open. NOT run in the game, ms NOT measured
+- The game opens a file, asks its size and allocates in the same update. The size stood only in the entry's header on the disc (stored sizes are packed sizes), so the size query, or the read, waited for the
+  drive on the game's thread. In play that hits every area start: with the pictures of six c23 starts 170-230 ms where two files open (0x07, 0x18), 0-117 ms in the others (upper bounds).
+- ONEPS2.AFS now carries a list of all inflated sizes behind its table (10 sectors for 4,783 entries; the data moves back by as much). It is read once with the table, at boot (one read of 20 KiB, no seek), and lies in
+  bits of the resident table that were free: no RAM. Over all 4,783 entries of the c20 disc: largest start sector 100,766 (17 of 20 bits), largest stored size 2,236,765 B (22 of 24), largest inflated 3,322,304 B (22 of 25,
+  every one a multiple of 32). The reader and the builder refuse an archive that does not fit.
+- `ADXF_ReadNw` of the game no longer waits for the header either: the job does, on the worker. The game polls the status in any case and ignores ReadNw's result.
+- Checked on the host: for all 4,783 entries of the c20 disc the listed size equals the header's (the real first sectors behind a rebuilt table). tests/gdrom/adxf_async_host.sh runs the Dreamcast half on threads:
+  stored entries, unlisted sizes, an archive without the list, pieces, Close and Stop at any point, a first read that fails (game and music), eight files at once; six controls.
+- The time until the data is there does not change: only the game's thread goes on meanwhile. .text +946 B.
+## hw-fxlazy (2026-12-27): effects are set up and stepped only when drawn. NOT run in the game yet, ms NOT measured
+- Adabat night (0x4E) against Shamar night (0x48) at 9 s, statistics build c21c, calls an update: effects updated 23.6 / 6.8, effects drawn 6.4 / 2.5, emissions set up 5.0 / 0.5. The update costs 1.52 / 0.18 ms (0x1054A0 with all it calls; 2.25 ms at 4 s), of it 0.82 ms set-up at about 0.16 ms an emission.
+- Not drawn: effects outside the view (0x243870), and the ones the graphics policy leaves out (1 in 3 drawn above four effects), which it did only after the whole update.
+- Now the update keeps ages, numbers, lifetimes and the random generator; the draw (0x101E20) does the rest of the set-up and the steps a node is behind. A node that dies unseen costs neither. Effects that end their emission (0x1054A0 frees the emitters) are set up at that moment.
+- Estimate for 0x4E: -0.9 ms at 9 s, -1.3 at 4 s (share of undrawn effects 73 % / 79 %, taken as the share of the nodes too). An effect that comes into view pays its nodes' steps in one picture, at most their lifetime (15 to 75 steps in the RAM image). Same work as before for an effect drawn in every picture.
+
+## hw-rings (2026-12-27): rings too small to see are left out before their set-up. NOT run in the game yet, ms NOT measured
+- Stage 0x07, standing still in the last area against the start (traces k07.1 / s07, statistics build c21b, 3 updates each): 61 / 12 rings an update in the list; at the end 47 of the 61 left it for their size (1.5 pixels, 0x5339B0) after they had been tested, multiplied and set up (0x518E40). Rings cost 123,000 / 48,000 instructions an update, 46,000 / 34,000 of them the drawing itself; about 1,300 a ring before it.
+- Now 0x41D8B0 (a ring's draw) and 0x41C2F0 (the list's draw) are natives in dc_nncull.c: the product with the view is made once, straight in the palette; the size is judged from it, for one scale a kind; the library's node set-up runs for the last ring only (a model of one node that adds nothing). Another model, mode or projection goes the old way.
+- Estimate: 1,300 -> about 350 instructions a ring; late 0x07 about -0.4 ms, every stage in proportion to the rings in view. Same rings drawn, same order, same matrices.
+- Size test for whole models under 1 pixel, counted and NOT made: the captured pictures of 0x4E (4, 9, 14 s) hold 18 vertices in draws up to 2 pixels; 0x06 (hop6_a) 1,137, of which at least 868 are Sonic himself, 88 units from a far camera, 2 x 3 pixels, 2,988 vertices in 6 draws: he has to stay. Enemies and gimmicks under 3 pixels in radius already leave (dc_nncull.c, "Small objects").
+
+## hw-nearest (2026-12-27): the nearest path point without working out every step. NOT run in the game yet, ms NOT measured
+- 0x238880 (enemies that follow a path; four classes, up to 100 units before and behind in steps of 1): late in stage 0x07 two searches an update with 65 steps each, 0.22 ms (table), 54,000 instructions an update; at the start none.
+- The path is straight between two nodes, so a step's distance to the enemy is known from below; the step at the cursor is worked out first, others only when they can beat it. Same result bits; closed paths, other path classes and the first 64 points (debug list 0x885630) go the old way.
+- Estimate: -0.17 ms late in 0x07.

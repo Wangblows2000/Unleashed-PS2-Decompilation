@@ -1,6 +1,6 @@
 /* sh4run [-a] ELF: runs a static little-endian SH-4 program without an emulator, for host tests of assembly kernels. Integer and single-precision instructions as GCC -m4-single writes them; FMOV pairs (SZ), denormals as zero (DN, as KOS
  * sets it). Memory: 16 MB at 0x8C000000 and 16 MB at 0 (the game's fixed addresses). No MMU, cache, interrupts, double precision, FTRV / FIPR / FSRRA / FSCA (approximations the hardware does not specify): an unknown
- * opcode stops with its address; with -a FTRV, FIPR and FSRRA are the rounded exact values: for tests that ask for no particular last bits. trapa #0: r4 = character out; trapa #1: exit r4; trapa #2: r0 = instructions run so far.
+ * opcode stops with its address; with -a FTRV, FIPR and FSRRA are the rounded exact values: for tests that ask for no particular last bits. trapa #0: r4 = character out; trapa #1: exit r4; trapa #2: r0 = instructions run so far; trapa #3: what stc sr gives = r4.
  * An instruction behind a delayed branch that is a branch itself stops too. */
 #include <stdint.h>
 #include <stdio.h>
@@ -9,7 +9,7 @@
 #include <math.h>
 #define BASE 0x8C000000u
 #define SIZE 0x01000000u
-static uint8_t *mem; static uint32_t r[16], pc, pr, mach, macl, gbr, fpul, T, fpscr = 0x40001; static uint64_t n;
+static uint8_t *mem; static uint32_t r[16], pc, pr, mach, macl, gbr, fpul, T, fpscr = 0x40001, sr = 0x40000000; static uint64_t n;
 static union { float f[16]; uint32_t u[16]; } F, X;
 static void die(const char *w) { fprintf(stderr, "sh4run: %s at pc %08x after %llu instructions\n", w, pc, (unsigned long long)n); exit(3); }
 static uint8_t *at(uint32_t a, uint32_t al) { const uint32_t p = a < SIZE ? a + SIZE : (a & 0x1FFFFFFFu) - (BASE & 0x1FFFFFFFu); if (p >= 2 * SIZE - 8 || a < 4096) { fprintf(stderr, "address %08x: ", a); die("bad address"); } if (a & (al - 1)) die("unaligned"); return mem + p; }
@@ -32,7 +32,7 @@ static void step(int slot) {
     switch (o >> 12) {
     case 0:
         switch (o & 15) {
-        case 2: if ((o & 0xF0) == 0x00) r[a] = 0x40000000; else if (b == 1) r[a] = gbr; else die("stc"); break;
+        case 2: if ((o & 0xF0) == 0x00) r[a] = sr; else if (b == 1) r[a] = gbr; else die("stc"); break;
         case 3: if (b == 0) { BR; const uint32_t t = p + 4 + r[a]; pr = p + 4; delay(t); return; } if (b == 2) { BR; delay(p + 4 + r[a]); return; }
                 if (b == 8) break;
                 if (b == 12) { R32(r[a]) = r[0]; break; }
@@ -107,7 +107,7 @@ static void step(int slot) {
     case 11: BR; pr = p + 4; delay(p + 4 + (uint32_t)((int32_t)((uint32_t)o << 20) >> 20) * 2); return;
     case 12:
         switch (a) {
-        case 3: if ((o & 0xFF) == 0) putchar(r[4]); else if ((o & 0xFF) == 1) { fflush(stdout); exit(r[4]); } else if ((o & 0xFF) == 2) r[0] = n; else die("trapa"); break;
+        case 3: if ((o & 0xFF) == 0) putchar(r[4]); else if ((o & 0xFF) == 1) { fflush(stdout); exit(r[4]); } else if ((o & 0xFF) == 2) r[0] = n; else if ((o & 0xFF) == 3) sr = r[4]; else die("trapa"); break;
         case 7: r[0] = (p & ~3u) + 4 + (o & 0xFF) * 4; break; case 8: T = !(r[0] & o & 0xFF); break; case 9: r[0] &= o & 0xFF; break; case 10: r[0] ^= o & 0xFF; break; case 11: r[0] |= o & 0xFF; break;
         default: die("opcode C");
         } break;

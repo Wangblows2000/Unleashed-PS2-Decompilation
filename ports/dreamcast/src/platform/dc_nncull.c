@@ -175,16 +175,26 @@ static uint32_t nc_scope;     /* the object under test in 0x5169E0 / 0x516B50 */
 uint32_t dc_nncull_pic;       /* counts pictures (dc_gfx_policy.c frame_tick) */
 typedef struct { uint32_t own, pic, out; nc_v3 p; float r, d2; } nc_own_t;   /* p: its first model in this picture; r: sphere around p; d2: nearest */
 static nc_own_t nc_owns[128];   /* hashed: two owners in one place are both drawn */
-static int nc_small_class(uint32_t own) {
-    if (NC_W(NC_GMODE) != 4 || own < 0x00100000u || own >= 0x02000000u) return 0;
-    const uint32_t vt = NC_W(own + 0x1C);
-    if (vt < 0x006FF200u || vt >= 0x02000000u || (vt & 3)) return 0;
+static uint32_t nc_small_name(uint32_t vt) {
     const uint32_t ti = NC_W(vt);
     if (ti < 0x006FF200u || ti >= 0x02000000u || (ti & 3)) return 0;
     const char *s = (const char *)(uintptr_t)NC_W(ti);
     if ((uint32_t)(uintptr_t)s - 0x006FF200u >= 0x01900E00u) return 0;
     if (!strncmp(s, "Static", 6)) s += 6;
     return (!strncmp(s, "Enm", 3) && strncmp(s + 3, "DarkGaia", 8)) || !strncmp(s, "Gim", 3);
+}
+/* the name of a class is read once, then its answer is kept while the class is tested in every picture (the test runs for each object: vtable,
+ * type and name are three cache lines, and up to four compares) */
+static struct { uint32_t vt, pic, small; } nc_cls[32];
+/* another overlay is loaded (dc_overlay.c): the picture count alone does not show it, no picture may lie between two areas */
+void dc_nncull_classes_new(void) { memset(nc_cls, 0, sizeof nc_cls); }
+static int nc_small_class(uint32_t own) {
+    if (NC_W(NC_GMODE) != 4 || own < 0x00100000u || own >= 0x02000000u) return 0;
+    const uint32_t vt = NC_W(own + 0x1C), k = vt * 2654435761u >> 27;
+    if (vt < 0x006FF200u || vt >= 0x02000000u || (vt & 3)) return 0;
+    if (nc_cls[k].vt != vt || dc_nncull_pic - nc_cls[k].pic > 1) { nc_cls[k].vt = vt; nc_cls[k].small = nc_small_name(vt); }
+    nc_cls[k].pic = dc_nncull_pic;
+    return (int)nc_cls[k].small;
 }
 /* the distance from which a sphere of radius r is under px pixels in radius, not below NC_SEEN */
 NC_INLINE float nc_small_at(float r, float px) {
@@ -430,25 +440,107 @@ uint32_t __wrap_func_00516B50(uint32_t a0, uint32_t a1, uint32_t a2, float f12) 
     return r;
 }
 
-/* func_005339B0 (object, matrix pointers, node status, mask, flags, count, repeat): every mesh set of the object once per instance; its only
- * caller is StaticGimRing's draw. The rings too small to see leave the list; the others keep their order. */
+/* ---- Rings ----
+ * GimRing's draw 0x41D8B0 (ring): a ring in view puts its matrix in the list of its kind; StaticGimRing's draw 0x41C2F0 (list) multiplies each
+ * with the view, sets up its nodes (0x518E40) and gives the lot to 0x5339B0 (object, matrix pointers, node status, mask, flags, count, repeat;
+ * its only caller), which draws every mesh set once per instance. The rings too small to see leave the list, the others keep their order; that is
+ * known from the product, before anything is set up. Inlined: 0x516560, 0x41CD90. Host test tests/asm_c/test_rings.sh. */
 extern uint32_t __real_func_005339B0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) __attribute__((weak));
-uint32_t __wrap_func_005339B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2) {
-    if (a2 || (int32_t)t1 <= 0 || t1 > 512 || NC_W(NC_GMODE) != 4 || NC_W(NC_MODE) == 1) return __real_func_005339B0(a0, a1, a2, a3, t0, t1, t2);
 #ifdef __sh__
-    uint32_t l[t1];
+#define NC_LIST(n) uint32_t l[n]
 #else
-    static uint32_t l[512];   /* host test: an address below 4 GB */
+#define NC_LIST(n) static uint32_t l[512]   /* host test: an address below 4 GB */
 #endif
-    uint32_t n = 0, f;
-    const float *sph = dc_ns_find(a0, &f);
-    if (!sph) sph = NC_P(a0);
+typedef struct { const float *sph, *last; float lim; } nc_ring_t;   /* last: the matrix lim was made from */
+static nc_ring_t nc_ring_of(uint32_t obj) {
+    uint32_t f; const float *const s = dc_ns_find(obj, &f);
+    const nc_ring_t r = { s ? s : NC_P(obj), 0, 0.0f };
+    return r;
+}
+NC_INLINE int nc_ring_seen(nc_ring_t *r, const float *m) {
+    const nc_v3 p = nc_centre(r->sph, m);
+    const uint32_t *const a = (const uint32_t *)m, *const b = (const uint32_t *)r->last;   /* rings of a kind turn as one: the same scale */
+    if (!b || a[0] != b[0] || a[1] != b[1] || a[2] != b[2] || a[4] != b[4] || a[5] != b[5] || a[6] != b[6] || a[8] != b[8] || a[9] != b[9] || a[10] != b[10])
+        r->lim = nc_small_at(r->sph[3] * __wrap_func_00516C70((uint32_t)(uintptr_t)m), NC_RING_PX);
+    r->last = m;
+    if (p.x * p.x + p.y * p.y + p.z * p.z > r->lim * r->lim) { dc_nncull_small++; return 0; }
+    return 1;
+}
+NC_INLINE int nc_ring_cut(void) { return NC_W(NC_GMODE) == 4 && NC_W(NC_MODE) != 1; }
+uint32_t __wrap_func_005339B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2) {
+    if (a2 || (int32_t)t1 <= 0 || t1 > 512 || !nc_ring_cut()) return __real_func_005339B0(a0, a1, a2, a3, t0, t1, t2);
+    NC_LIST(t1);
+    uint32_t n = 0;
+    nc_ring_t r = nc_ring_of(a0);
     for (uint32_t i = 0; i < t1; i++) {
         const uint32_t m = NC_W(a1 + 4 * i);
-        const nc_v3 p = nc_centre(sph, NC_P(m));
-        const float lim = nc_small_at(sph[3] * __wrap_func_00516C70(m), NC_RING_PX);
-        if (p.x * p.x + p.y * p.y + p.z * p.z > lim * lim) dc_nncull_small++;
-        else l[n++] = m;
+        if (nc_ring_seen(&r, NC_P(m))) l[n++] = m;
     }
     return n ? __real_func_005339B0(a0, (uint32_t)(uintptr_t)l, 0, a3, t0, n, t2) : 0;
+}
+
+uint32_t func_000D9530(uint32_t), func_00518E40(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+#define NC_VIEW   0x0087C1E0u
+#define NC_STACK  0x0087C190u   /* matrix stack: {size, count, -, top} */
+#define NC_RINGS  0x00873668u   /* the StaticGimRing */
+/* the seven kinds: pointers to the 0x100-byte palettes, matrices, count and size (s16) */
+static const struct { uint16_t ptr, mat, cnt; } nc_kind[7] = {
+    {0x0220, 0x8420, 0xA420}, {0xA424, 0xB470, 0xB870}, {0xB874, 0xC8C0, 0xCCC0}, {0xCCC4, 0xDD10, 0xE110},
+    {0xE114, 0xE940, 0xEB40}, {0xEB44, 0xF370, 0xF570}, {0xF574, 0xFDA0, 0xFFA0} };
+
+uint32_t __wrap_func_0041C2F0(uint32_t o) {
+    NC_AUTO float loc[16] __attribute__((aligned(16)));
+    const uint32_t lm = (uint32_t)(uintptr_t)loc;
+    for (uint32_t k = 0; k < 7; k++) {
+        const int32_t n = NC_S16(o + nc_kind[k].cnt);
+        if (n <= 0) continue;
+        const uint32_t obj = NC_W(o + 0x50 + 0x20 * k), ptr = o + nc_kind[k].ptr, mat = o + nc_kind[k].mat, nd = NC_W(obj + 0x30);
+        const uint32_t top = NC_W(NC_STACK + 0xC) & ~15u;
+        /* one node, its palette slot 0 a copy of the matrix it is given (nothing of its own to apply): the palette is the product */
+        const int plain = n <= 512 && nc_ring_cut() && (NC_W(nd) & 0x1C000Fu) == 0xFu && NC_S16(nd + 4) == 0 && NC_S16(nd + 8) == -1 && NC_S16(nd + 0xA) == -1
+            && NC_W(NC_STACK + 4) < NC_W(NC_STACK) && top - NC_VIEW + 0x7F > 0xBE;
+        if (!plain) {
+            for (int32_t i = 0; i < n; i++) {
+                func_005184C0(lm, NC_VIEW, mat + 64 * i);
+                func_00518E40(NC_W(ptr + 4 * i), 0, obj, lm, NC_STACK, 0);
+            }
+            func_000D9530(o + 0x12C + 24 * k);
+            __wrap_func_005339B0(obj, ptr, 0, 0x105, 0, (uint32_t)n, 0);
+            continue;
+        }
+        NC_LIST(n);
+        uint32_t seen = 0;
+        nc_ring_t r = nc_ring_of(obj);
+        for (int32_t i = 0; i < n; i++) {
+            const uint32_t m = NC_W(ptr + 4 * i);
+            func_005184C0(m, NC_VIEW, mat + 64 * i);
+            if (nc_ring_seen(&r, NC_P(m))) l[seen++] = m;
+        }
+        func_005184C0(lm, NC_VIEW, mat + 64 * (n - 1));   /* the last one the game's way: it leaves the library's words and the stack as they were left */
+        func_00518E40(NC_W(ptr + 4 * (n - 1)), 0, obj, lm, NC_STACK, 0);
+        func_000D9530(o + 0x12C + 24 * k);
+        if (seen) __real_func_005339B0(obj, (uint32_t)(uintptr_t)l, 0, 0x105, 0, seen, 0);
+    }
+    return 0;
+}
+
+uint32_t __wrap_func_0041D8B0(uint32_t ring) {
+    if (*(volatile uint16_t *)(uintptr_t)(ring + 4) & 8) return 0;
+    const float *const pos = NC_P(ring + 0xF0);
+    const uint32_t kind = NC_W(ring + 0x1A0);
+    const float rad = NC_F(0x007F8264u + 12 * kind);
+    if (!(rad == 0.0f) && nc_test(ring + 0xF0, pos, NC_VIEW, rad * __wrap_func_00516C70(NC_VIEW)) == 0x10) return 0;
+    if (kind >= 7) return 0;
+    const uint32_t o = NC_W(NC_RINGS), c = o + nc_kind[kind].cnt;
+    const int32_t n = NC_S16(c);
+    if (n >= NC_S16(c + 2)) return 0;
+    NC_S16(c) = (int16_t)(n + 1);
+    const float s = NC_F(ring + 0x1A4), *const a = NC_P(o + 0x1E0);
+    float *const d = (float *)(uintptr_t)(o + nc_kind[kind].mat + 64 * n);
+    for (int i = 0; i < 12; i += 4) {
+        const float x = a[i] * s, y = a[i + 1] * s, z = a[i + 2] * s, w = a[i + 3];
+        d[i] = x; d[i + 1] = y; d[i + 2] = z; d[i + 3] = w;
+    }
+    d[12] = pos[0]; d[13] = pos[1]; d[14] = pos[2]; d[15] = a[15];
+    return 0;
 }

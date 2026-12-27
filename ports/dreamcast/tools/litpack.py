@@ -5,6 +5,7 @@ usage: litpack.py ELF PROFILE.xz LITOPT          (LITOPT: tools/lit/litopt.c com
 A quarter of the operand cache misses of a frame were pc-relative loads (docs/SH4_PERF.md): GCC lays a pool out in the order of the
 code, so the words of paths nobody takes lie between the others, and neighbours do not share a line. In place, no code address and no
 size changes:
+0. tools/lit/paste.py: callees of one or two instructions go into the call's own place, a callee that only passes the call on is left out.
 1. mov.l word,Rn / jsr @Rn (jmp @Rn) in one straight run, Rn = r0..r3 that neither the target nor anything behind the call reads, target in reach -> nop / bsr (bra).
 2. Two pool words change places, or equal words are read from one place, where litopt expects fewer missed lines. Only the
    displacement of mov.l @(disp,pc) / mova and the pool words change; in .cold a word stays in its 4 KiB page. Relocation entries
@@ -13,6 +14,7 @@ Then every load is compared with the ELF as it came: same register, same value, 
 import bisect, collections, lzma, os, struct, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lit'))
 from elf_lit import Elf, parse, cond, NOP
+from paste import paste
 A = {chr(c): i for i, c in enumerate([c for c in range(35, 127) if c != 92][:90])}
 def uses(w, r):
     """can the instruction w read or write general register r? (yes when in doubt)"""
@@ -88,9 +90,19 @@ def main():
     path, prof, opt = sys.argv[1:4]; e = Elf(path); fs = []; skip = collections.Counter()
     for v, z in e.fn:
         f = parse(e, v, z)
+        if e.at[v] == '__vfprintf_r': f = 'too large for blkcheck.py'
         if isinstance(f, str): skip[f] += 1
         else: fs.append(f)
-    old = bytes(e.b); cold = [(v, v + z) for q, m in zip(e.S, e.nm) if m == '.cold' for v, z in ((q[3], q[5]),)]
+    # an address in the middle that some table or literal names: code the walk has not seen may start there
+    st = [f.v for f in fs]; mid = set()
+    for a in e.entries():
+        k = bisect.bisect_right(st, a) - 1
+        if k >= 0 and st[k] < a < st[k] + fs[k].z: mid.add(st[k])
+    if mid: skip['entered in the middle'] = len(mid); fs = [f for f in fs if f.v not in mid]
+    # code left alone keeps every word it may load from the others
+    own = {t for f in fs for t in f.move + f.free}; e.out = e.others([(f.v, f.z) for f in fs]) & own
+    if e.out: fs = [parse(e, f.v, f.z) if any(f.v <= t < f.v + f.z for t in e.out) else f for f in fs]
+    cold = [(v, v + z) for q, m in zip(e.S, e.nm) if m == '.cold' for v, z in ((q[3], q[5]),)]
     val = lambda a: (struct.unpack_from('<I', old, e.off(a))[0], a in e.rel)
     # names of the profile, before anything moves
     txt = lzma.decompress(open(prof, 'rb').read()).decode().split('\n'); k = txt.index(''); names, runs = txt[:k], txt[k + 1:]
@@ -107,6 +119,10 @@ def main():
                     for x in f.move: d[e.key(x)].append(x)
                 l = memo[p[0]].get(p[1], ()); t = l[int(p[2])] if int(p[2]) < len(l) else l[0] if l else None
         where.append(t)
+    # 0. very small callees; what follows takes the result as the ELF it got
+    ch, sent, pasted = paste(e, fs); fs = [parse(e, f.v, f.z) if f.v in ch else f for f in fs]; old = bytes(e.b)
+    for f in fs: assert not isinstance(f, str), 'a changed function reads as: ' + f
+    keep = {t for f in fs for t in f.fixed + f.move}; where = [t if t in keep else None for t in where]
     # 1. calls
     calls = near(e, fs); code = {}
     for ld, pc, w in calls: code[ld] = NOP; code[pc] = w
@@ -161,8 +177,8 @@ def main():
             struct.pack_into('<H', b, o, struct.unpack_from('<H', old, o)[0] & 0xFF00 | d >> 2); moved += 1
     check(e, old, fs, calls, set(put), left)
     open(path, 'wb').write(b)
-    print('litpack: %d functions (%s left alone), %d near calls, %d loads with a new place, %d of %d reads of the profile found' %
-          (len(fs), ', '.join('%d %s' % (n, k) for k, n in skip.items()) or 'none', len(calls), moved, got, got + lost))
+    print('litpack: %d functions (%s left alone), %d small callees pasted, %d calls sent on, %d near calls, %d loads with a new place, %d of %d reads of the profile found, %d words kept for other code' %
+          (len(fs), ', '.join('%d %s' % (n, k) for k, n in skip.items()) or 'none', pasted, sent, len(calls), moved, got, got + lost, len(e.out)))
 def check(e, old, fs, calls, put, left):
     """the new image against the old one, from the bytes alone"""
     nw = Elf.__new__(Elf); nw.__dict__.update(e.__dict__); nw.rel = {}
@@ -188,10 +204,13 @@ def check(e, old, fs, calls, put, left):
                 t = (pc & ~3) + 4 + 4 * (n & 255); assert o >> 8 == n >> 8 and t not in left and word(old, e.rel, f.L[pc]) == word(e.b, nw.rel, t), 'load at %x' % pc
             else:
                 assert o == n, 'code changed at %x' % pc
+            if n >> 12 == 9: t = e.off(pc + 4 + 2 * (n & 255)); assert old[t:t + 2] == e.b[t:t + 2], 'mov.w word of %x' % pc
+    may = {t for f in fs for t in f.move + f.free}; put = {t for t in put - may if old[e.off(t):e.off(t) + 4] != e.b[e.off(t):e.off(t) + 4]}      # (an equal word may be read from a fixed one)
+    assert not put, 'a word that had to stay: %x' % min(put)
     ch = [k for k in range(0, len(old), 4096) if old[k:k + 4096] != e.b[k:k + 4096]]          # nothing outside code and relocations
     area = sorted([(o, o + z) for v, o, z in e.x] + [(q[4], q[4] + q[5]) for q in e.S if q[1] == 4 and e.nm[q[7]] in ('.text', '.cold')])
     cov = sorted((e.off(f.v), e.off(f.v) + f.z) for f in fs) + [a for a in area if a not in [(o, o + z) for v, o, z in e.x]]; cov.sort(); st = [a for a, _ in cov]
     for k in ch:
         for j in range(k, min(k + 4096, len(old))):
             if old[j] != e.b[j]: p = bisect.bisect_right(st, j) - 1; assert p >= 0 and j < cov[p][1], 'byte %x changed' % j
-if __name__ == '__main__': main()
+if __name__ == '__main__': sys.modules['litpack'] = sys.modules['__main__']; main()

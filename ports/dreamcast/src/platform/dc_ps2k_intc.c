@@ -53,7 +53,7 @@ static struct { int used; uint16_t ticks; uint64_t deadline_ns; uint32_t addr, a
 static volatile int alarm_hi;
 
 static semaphore_t intc_wake;
-static kthread_t *intc_thr;
+kthread_t *dc_ps2k_intc_thr;   /* also dc_maskwatch.c */
 static volatile uint32_t vblank_count;
 static void intc_init(void);
 
@@ -328,7 +328,7 @@ static void intc_init(void) {
     {   /* g57 stk: hw 1772 B (DR + night, game handlers + a page-in): 8 KiB instead of the KOS default 32 KiB,
          * canary-guarded (docs/MEMORY_FIT.md 21, i23) */
         static const kthread_attr_t at = { .create_detached = false, .stack_size = 8192, .prio = 1, .label = "intc" };
-        intc_thr = dc_thd_create(&at, intc_thread, 0);
+        dc_ps2k_intc_thr = dc_thd_create(&at, intc_thread, 0);
         DC_HW_NAME(&intc_wake, "intc wk");
     }
     vblank_handler_add(vblank_irq, 0);

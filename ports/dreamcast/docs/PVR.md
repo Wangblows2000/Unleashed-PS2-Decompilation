@@ -349,7 +349,7 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | GS memory (4 MiB) | texture VRAM budget + LRU eviction of re-creatable views whose frames retired; frees deferred until retirement | 8 MiB VRAM | done | budget is soft: textures still used by unretired frames are kept | pressure run: 252 evictions, 12/12 |
 | ALPHA blend | Cs/Cd/0 x As/Ad/FIX -> PVR src/dst factors | TSP blend | partial | subtractive and other combinations approximated (SRCALPHA/INVSRCALPHA, warned); no overbright. Ad = destination alpha (tile buffer; 1 for a PSMCT24 target; lost over a mid-frame cut: the copied background has alpha 1), FIX 0x80 = 1 ("Two-layer materials") | cell (1,1) |
 | Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80, blend always SRCALPHA / INVSRCALPHA (hw-order 2026-12-22; was ONE / ZERO without GS blending) | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80; Flycast discards failing texels with any pair, so the pair is checked by the PVR-GUARD line, console check pending | cell (2,1); `pvrtest_strm` case 21 |
-| Fog (FGE) | vertex fog via offset colour alpha | TSP vertex fog | partial | fog table not programmed from FOGCOL yet | not tested |
+| Fog (FGE) | rigid meshes: the fog table (src/pvr/ta_fog.h), no fog word in their vertices; everything else, and a mesh whose fog line is not the scene's: vertex fog via offset colour alpha | TSP table and vertex fog | partial | skinned meshes and the VU1 kernels keep vertex fog | not tested |
 | Scissor | PVR user clip (32 px tiles, rounded outward) | TA user clip | partial | tile granular | cells clip correctly; no finer test. Changes: `clip_to` (chip bug 18) |
 | CLAMP | REPEAT / CLAMP per axis | TSP UV clamp | partial | REGION_* modes not emulated | |
 

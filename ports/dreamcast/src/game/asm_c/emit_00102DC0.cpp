@@ -190,18 +190,23 @@ static NOI void texture_scroll(u32 s, u32 p) {
     W(s + 0xD0) = W(t + 0x20); W(s + 0xD4) = W(t + 0x24);
 }
 
-extern "C" u32 func_00102DC0(u32 s, u32 p, u32 a2, u32 a3) {
+static NOI void head(u32 s, u32 p) {   /* kind, number of particles and their memory */
     W(s + 0xC) = 0; W(s + 4) = W(p + 0x278); W(s + 8) = W(p + 0x27C);
     const u32 lo = W(p + 0x168), n = lo + (((W(p + 0x16C) - lo) * rnd()) >> 15);
     W(s + 0x128) = n;
     W(s + 0x12C) = func_00108500(n * 0xC0u);
     W(s + 0x11C) = W(s + 4) == 2 ? W(p + 0x338) : 1u;
+}
+static NOI u32 life(u32 p) {
+    const f32 w = K_01 * I(p + 0x26C), l = ((0.0f + 1.0f) + 2.0f * (w * unit())) - w;
+    return (u32)(s32)(K_30 * (F(p + 0x268) * l));
+}
+static NOI void rest(u32 s, u32 p, u32 a2, u32 a3) {
     const u32 first = particles(s, p, a2, a3);
 
     const f32 len = K_30TH * ((0.0f + F(p + 0x354)) + F(p + 0x358) * unit());
     const f32 side = spread(p + 0x360), up = spread(p + 0x368);
-    const f32 w = K_01 * I(p + 0x26C), life = ((0.0f + 1.0f) + 2.0f * (w * unit())) - w;
-    W(s + 0x10) = (u32)(s32)(K_30 * (F(p + 0x268) * life));
+    W(s + 0x10) = life(p);
     W(s + 0x20) = W(s + 0x24) = W(s + 0x28) = 0;
     const u32 half = (u32)(s32)deg(I(p + 0x270));
     const u32 a = W(p + 0x35C) + first + (((half << 1) * (rnd() >> 4) - (half << 11)) >> 11);
@@ -225,5 +230,55 @@ extern "C" u32 func_00102DC0(u32 s, u32 p, u32 a2, u32 a3) {
     else { W(s + 0x114) = 0; texture_scroll(s, p); }
     W(s + 0x118) = 0;
     W(s + 0x134) = W(p + 4); W(s + 0x138) = W(p + 8);
-    return 0;
+}
+extern "C" u32 func_00102DC0(u32 s, u32 p, u32 a2, u32 a3) { head(s, p); rest(s, p, a2, a3); return 0; }
+
+/* The set-up in two steps (src/platform/dc_particle.c): most emissions are never drawn, their effect is outside the view or not drawn at all.
+ * dc_emit_late: what the update needs (kind, number, memory, lifetime) and the random numbers of the whole set-up taken from the
+ * generator, whose state is moved on by their count; what the rest reads is kept in the still empty memory of the particles. 0: all is
+ * done at once (no particle, so no memory to keep it in). dc_emit_now: the rest, with that generator state, matrix and rate. */
+#define STATE ((uint64_t *)(uintptr_t)(W(0x0077F760u) + 0xA8))
+#define TOP W(W(0x00872D78u) + 0xC)   /* top of the effects' matrix stack */
+struct Kept { u32 m[16]; f32 a2[3], a3[3]; uint64_t rnd; u32 rate[3]; };   /* <= 0xC0 */
+static uint64_t skip(uint64_t v, u32 n) {   /* n steps of rnd's generator: v = v * a + c for 1, 2, 4, .. steps */
+    uint64_t a = 0x5851F42D4C957F2Dull, c = 1;
+    for (; n; n >>= 1) { if (n & 1) v = v * a + c; c = c * a + c; a = a * a; }
+    return v;
+}
+extern "C" u32 dc_emit_late(u32 s, u32 p, u32 a2, u32 a3) {
+    head(s, p);
+    const u32 n = W(s + 0x128), q = W(s + 0x12C), mode = W(p + 0x164);
+    if ((s32)n <= 0 || !q) { rest(s, p, a2, a3); return 0; }
+    Kept *k = (Kept *)(uintptr_t)q;
+    const uint64_t v = *STATE;
+    k->rnd = v;
+    for (int i = 0; i < 16; i++) k->m[i] = W(TOP + 4 * i);
+    for (int i = 0; i < 3; i++) { k->a2[i] = F(a2 + 4 * i); k->a3[i] = F(a3 + 4 * i); k->rate[i] = W(0x00870A24u + 4 * i); }
+    /* numbers taken: 21 a particle, and by its position 0x1020D0: 7 (6 on a circle), 0x1025C0: 9 (8); 3 before the lifetime, 1 after it;
+     * 10 a stage, 4 for the colour, the texture's 1 or 2 */
+    const u32 one = W(p + 0x170) ? 1 : 0, each = 21 + (mode == 1 ? 6 + one : mode == 0 ? 8 + one : 0);
+    *STATE = skip(v, n * each + 3);
+    W(s + 0x10) = life(p);
+    const s32 parts = (s32)W(s + 0x11C);
+    *STATE = skip(*STATE, 1 + (parts > 0 ? 10 * (u32)parts : 0) + 4 + (W(p + 0x310) ? 1 : 2));
+    return 1;
+}
+extern "C" void dc_emit_now(u32 s, u32 p) {
+#ifdef __sh__
+    Kept k;
+#else
+    static Kept k;   /* host test: an address below 4 GB */
+#endif
+    k = *(const Kept *)(uintptr_t)W(s + 0x12C);
+    for (u32 i = 0; i < sizeof k; i += 4) W(W(s + 0x12C) + i) = 0;   /* the set-up leaves gaps, and a track without keys reads on into the first particle */
+    const uint64_t v = *STATE;
+    const u32 top = TOP;
+    u32 m[16], r[3];
+    for (int i = 0; i < 16; i++) { m[i] = W(top + 4 * i); W(top + 4 * i) = k.m[i]; }
+    for (int i = 0; i < 3; i++) { r[i] = W(0x00870A24u + 4 * i); W(0x00870A24u + 4 * i) = k.rate[i]; }
+    *STATE = k.rnd;
+    rest(s, p, (u32)(uintptr_t)k.a2, (u32)(uintptr_t)k.a3);
+    *STATE = v;
+    for (int i = 0; i < 16; i++) W(top + 4 * i) = m[i];
+    for (int i = 0; i < 3; i++) W(0x00870A24u + 4 * i) = r[i];
 }

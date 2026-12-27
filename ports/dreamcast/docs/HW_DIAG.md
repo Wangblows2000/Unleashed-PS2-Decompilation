@@ -116,6 +116,10 @@ behind the first pass's layer, H overflow pointer blocks, ? scene refused, ! pas
 `PASS2 running`: the chip hung in it. `PASS2 no answer: no picture written to VRAM`: not even one pass was; says nothing about passes (Flycast without
 `reicast_enable_rttb`; bench_wait.pad switches it on. `2:0`: only the scenes of two passes wrote nothing. Flycast ignores bits 28 and 30, so A, C, F, G are proven on a console only.
 
+Very last line, `DONE 1400s c cap ! left ? lost gd 1234, 812/75s`: the sweep's length, the marks in short, and the GD drive since boot: its longest read
+that was good at the first try (ms), then the first good read after its longest pause (ms / seconds of the pause; a drive that had stopped spinning
+shows here). The time limit of a read is 15 s (dc_gdread.h).
+
 Older bench discs (before this layout): a 1000 in avg / p90 / wst means "at least 1000 ms" (each update was clamped), and
 their countdown gave up after 30 s (slower than 200 ms per update: measured inside the countdown, not marked).
 

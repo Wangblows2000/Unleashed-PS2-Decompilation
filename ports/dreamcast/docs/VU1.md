@@ -374,6 +374,10 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
 - Uploads and inits (hw-top 2026-12-23, step 1a / 1b of docs/DIRECT_DRAW.md). An upload packet inside the game's image is known by its address (`dc_vu1_prog`): its words
   are hashed once, later neither they nor its header are read (program data of the image is never written; stats builds hash every time and print "program words changed",
   must stay 0). The loaded chunks are a list of at most 32 (`pm`), an upload takes out whole every chunk it touches. The 16 KiB word cache and the 2048-entry map are gone.
+- Programs in two parts (over 256 instructions: the skinned ones with a second layer or an environment map) are known by address as well (hw-prog2 2026-12-27). Before, their
+  packet went code by code, and as the second part's words begin 2056 bytes behind the first's, both had the same place among the 64 of `pk`: each upload hashed both (c21b, m60:
+  11.2 hashes of 303 words an update, 0.27 ms, and 0.1 ms for the codes; 0 on stages without such meshes). An entry point that ends at once (`E` in the first pair, no operation:
+  the init of 132 programs, these among them) returns before the registers are read (`tools/vu1c.py`). note_eq.c takes both kinds of packets.
 - MSCAL 0 of a program the strips draw is noted (`note_init`): TOP, ITOP, TPC, mem[221] and the PRMODE write are done, the registers are not. PRMODE unchanged leaves an open
   strip batch open. The strips take their constants from VU memory (`rows`, `lights`); a batch handler, a translated program or an EE read of VU memory first runs the init
   (`note_run`). A constant changed since the last init sets `dc_vu1_cnew`: the strips decline, and the
@@ -1996,7 +2000,7 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 - Converter: the AFS build plugin for `.sno` leaves. A rigid vertex list {flags 5 6 9 0xA, qwc, packet} gets, in place
   of the VIF1 codes, {magic, words, batches | format, vertices, sphere grid}, 16 bytes per batch {vertices << 26 | strip
   starts, sphere centre on a 16-bit grid, radius, largest strip radius}, before them (since sno-nm1-v14) one such entry for the
-  whole mesh {smallest alpha, centre, radius / 2 of a sphere around the batches' spheres, smallest strip radius, largest batch
+  whole mesh {smallest alpha (8 bits), largest |u| and |v| (12 bits each, x 256, rounded up; 0: not said), centre, radius / 2 of a sphere around the batches' spheres, smallest strip radius, largest batch
   radius} (`dc_nm1_all_t`; batches: `dc_nm1_batches`), and the batches' position / colour or normal / uv
   words, copied bit for bit. Dropped: per batch 17 words of codes, header and GIF tag plus alignment NOPs (the header and
   tag are functions of n: checked per batch, a packet with any other word stays VIF codes). The file is compacted: NOF0
@@ -2039,6 +2043,20 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   camera or near) does not decline a stitched batch: with every vertex inside, the library draws the same packet and
   leaves the mode, as sd_fast then does. Declined (a vertex behind the near plane, another
   state): strip by strip as before (nm_split).
+- New strips (hw-strips 2026-12-27; sno-nm1-v17; afs_plugin.py `new_strips`, `recode`, strips.c). The strips are no longer the exporter's. Same triangles (each with its winding and its vertices' words),
+  fewer entries: a strip costs its triangles + 2, a turned corner (a vertex sent again) 1.
+  - Meshes that do not blend: strips.c links neighbouring triangles (the same edge the other way round, all words of both vertices equal) and anneals the links, each joined piece by itself; 60 moves a
+    triangle, best of 3 runs (200 moves find under 0.1 % more). Its random numbers are its own and it uses no library functions: the same strips on every host. Order: by a strip's first
+    triangle in the exporter's order, so neighbours still share batches. A mesh whose entries do not fall keeps the exporter's strips.
+    Triangles that cover each other on one plane have the same depth there, the later one is seen: `layers` puts them on levels, drawn one after the other (17,153 such pairs on the disc).
+  - Meshes that blend: the triangles keep their order (`recode`); the exporter's joins over up to four empty triangles go where a new strip costs less.
+  - Whole disc (2,906 distinct models): flags 0xA 4,043,207 -> 3,838,747 entries (-5.1 %), 6 -9.2 %, 5 -4.2 %, 9 -8.8 %, 0x11 -4.9 %, 0x31 -6.1 %; strips +25 %.
+    Models in RAM 100,561,488 -> 95,991,536 bytes, none larger; deflated 39,031,779 -> 38,650,931.
+  - Meshes really drawn (host, RAM images; rigid ones, entries of the batches that the window's edges leave; before `layers`, which costs 0.1 %): 0x4E -3.1 / -3.2 %, 0x06 -2.0..-4.1 %; batches -1..-4 %, so they are not dropped less often.
+    The gain in ms is an estimate only: 0.5 to 0.95 ms per 1,000 entries, 0.5-1.5 ms in 0x4E, less elsewhere.
+  - What is left is the models': pieces of 4-5 triangles. No strips of the same triangles and vertices need less than triangles + 2 a piece, -12..-15 %. Seams: textures' first, then colours'; the limit of 26
+    vertices costs 0.1-0.5 %. Pieces that differ by whole textures only: 0-1.6 %, not done.
+  - `tests/vu1/nm1_check.py` (every model: the triangles, in the same order where a mesh blends; `nm1_neg.sh`: its controls). `vmc_nm1.py` sets `NEW = False`: the corpora are compared with the exporter's packets.
 - What a stitched batch does not keep is the per-strip granularity of the drops: a batch goes only when all of it is
   outside the drawn area; the screen-size cull needs every strip under its size (largest strip radius rs, bounded over the
   batch's sphere). So a few strips that were dropped are sent, none of them visible.

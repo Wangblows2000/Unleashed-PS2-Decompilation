@@ -16,7 +16,7 @@ Entry labels: each chunk's own (0, branch targets, E+2, pc+2 after branches) plu
 targets; written to <out>/entries_static.txt); entries.txt (optional): "<chunkid> <abs entry pc>" lines from a runtime
 miss log (dc_vu1_stats.last_miss_key/last_miss_pc).
 """
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vu1dec import *
 from vu1flow import *
@@ -526,6 +526,10 @@ class Gen:
             out.append('  v->vf[%d][0] = f%d[0]; v->vf[%d][1] = f%d[1]; v->vf[%d][2] = f%d[2]; v->vf[%d][3] = f%d[3];' % ((r,) * 8))
         out.append('  return rc;')
         out.append('}')
+        # an entry that ends at once (half of the programs' inits): without the registers in and out
+        ends = [(int(re.match(r'L(\d+):;$', x).group(1)), re.match(r'  v->tpc = (\d+); rc = -1; goto out;$', y).group(1)) for x, y in zip(out, out[1:])
+                if re.match(r'L\d+:;$', x) and re.match(r'  v->tpc = \d+; rc = -1; goto out;$', y)]
+        out[1:1] = ['  if (pc == %d) { v->tpc = %s; return -1; }' % (base + i, t) for i, t in ends]
         return out
 
 

@@ -56,7 +56,6 @@ void replay(int plays, const int *night, const int *off, const int *ms, const in
         int want[64], nw = 0, lo = MP, hi = MP; char in[MP] = {0};
         for (int k = b; k < c; k++) { int p = pageof(u[k], page); if (p >= 256 && p < 288 && p < lo) lo = p; if (p >= 288 && p < hi) hi = p; }
         if (lo < MP) want[nw++] = lo; if (hi < MP) want[nw++] = hi;
-        for (int p = vu0; p <= vu1 && p < vu0 + 3; p++) want[nw++] = p;
         for (int k = 0; k < nw; k++) in[want[k]] = 1;
         int r[3][2] = {{at[0], at[1]}, {night[s] ? at[2] : at[1], night[s] ? at[3] : at[2]}, {at[3], at[4]}};
         for (int g = 0; g < 3; g++) for (int p = r[g][0] / PG; p < (r[g][1] + PG - 1) / PG && nw < 64; p++) if (!in[p]) in[p] = 1, want[nw++] = p;
