@@ -56,7 +56,8 @@ int dc_vm_init(void *frame_pool, unsigned nframes);   /* pool: nframes x 64 KiB,
 int dc_vm_add_direct(uint32_t va, uint32_t phys, uint32_t size, int pgsz, int prot, int cached);
 int dc_vm_add_paged(uint32_t va, uint32_t size, dc_vm_fill_fn sync_fill, dc_vm_fill_fn thread_fill, void *arg);
 /* Partly filled frames (docs/MEMORY_FIT.md 20.12): the part function copies the 4 KiB part at va into its place in `frame`, in the TLB-miss
- * exception or a thread, IRQs masked, without blocking; last = the frame is whole with it. 0 = ok, else the page comes whole through thread_fill. */
+ * exception or a thread, IRQs masked, without blocking; last: 1 = the frame is whole with it, 2 = the first part of its page in a mixed frame
+ * (dc_vm_mix). frame NULL: could it (last 1: into a mixed frame). 0 = ok, else the page comes whole through thread_fill. */
 typedef int (*dc_vm_part_fn)(void *frame, uint32_t va, int last);
 int dc_vm_set_part(uint32_t va, dc_vm_part_fn part);
 void dc_vm_whole(uint32_t va);                         /* fill what is missing of the page's frame, if it has one */
@@ -140,6 +141,7 @@ int dc_vm_resident(uint32_t va);                       /* the 4 KiB at va of a P
 int dc_vm_pin(uint32_t va, uint32_t size, int on);
 void *dc_vm_frame_take(void (*out)(void *frame));      /* a frame of the pool for the caller's own work, its page shown to out() first; NULL: none */
 void dc_vm_frame_give(void *frame);
+void dc_vm_mix(void (*out)(void *frame));             /* out as above: 4 frames hold 4 KiB parts of many pages from now on; NULL: no longer */
 /* Adaptive pins (src/mem/dc_cold.c play_hot, b190). dc_vm_pin_sample: counts, for every pinned PAGED page, the samples in
  * which its code ran in the last few frames (UTLB load since the last two flushes); dc_vm_pin_window: counts to 0.
  * dc_vm_pin_cool: VA of the pinned page with the fewest such samples, at most `max`, skipping the first `skip`; 0 = none. */

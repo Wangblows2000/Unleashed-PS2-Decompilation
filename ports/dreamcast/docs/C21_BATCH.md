@@ -2,11 +2,13 @@
 
 ## State 2026-12-27
 
-- **c21 discs** (Deck, hw-ui2, started 11:16): hw-c21 571b2431a. The rows marked "NOT in the c21 discs" came later.
+- **c21 discs**: the first try (571b2431a, 11:16) did not link: dc_particle.c named 0xFF6E0 by its decomp name, the native defines only func_000FF6E0. Second try with the present tip, so all rows are in; "NOT in the c21 discs" in the table is out of date.
 - **Second link c21b** (scripts-1224/c21/c21b_go.sh, after the c21 gates): those rows plus the late-stage fix. Still to come:
   1. Late-stage fixes: hw-late 9ad9bd00b (7eadc800f + 4835c0c5f read by a666d228725675362, 9ad9bd00b is the change asked for, unread; compiled, not run: wait for the author) and hw-coll 6d3eba51c, 73a3559bb, 970c59547 (read by a28a969d9769d3419; wait for one clean run; NOT 1ea44d565, unread; NOT e49a4800e until a28a969d9769d3419 says so), then a new cold order from late-play logs.
   2. hw-repack cb1a55756 (mixed code frames; read by a666d228725675362): goes with 1, not before.
-  3. hw-const 3bd9d170e (VU1 constants the chain has already sent are left out, about -0.4 all, an estimate): needs af4b07fcbbea246ab's reading. Red if a stats run prints "VU1-GUARD constant left out"; look at the pictures of a NOSTATS run too, only that build leaves them out.
+- **State 12:40**: hw-late whole and hw-coll (with f3c46b482) are read by a666d228725675362 and a246e3b152b244188; one clean run of a disc with both is missing (asked of a28a969d9769d3419). Their one conflict: tests/mem/filedrop_host.sh, two awk lines, keep each once.
+- **Model tag v14, one bake for all**: hw-mesh22 a7fd03766, 5b7d673ea, c56d9fdff (rigid format; unread by a666d228725675362, no game run) only together with hw-bake14 of a49aeb109e53dcfd1 (skin format): code and models must both be v14, never one alone.
+- **Batch after c21b**: translator batch of a88c43bcc92aad9a1 (hw-solver: ba1469c2e, 09ec36513 folded in), then ad613984273316100's trace build, then blocks.txt and text order from that trace. hw-const 0a8817ac8 only after its statistics runs. hw-sphere waits for a fix.
 - **Waits for the coordinator**: hw-skin4 d5dd7eb9a (skin format, needs a new model bake) and 866418d9e + the commit on top (light, both or neither). Counted on the Deck: skinned functions 14.1 % less, just under the 15 % asked; the lost entries were matrix stores GCC dropped, fixed. No game run. hw-skin2 / hw-skin3 have that fault: never merge them.
 - **Later, one batch, because each rebuilds every game unit and needs a new block list**: ba1469c2e (translator; blocks_tr.txt from a trace) and hw-tail (tail calls, about -0.1 all, an estimate): 02dd3bcf5 only together with 76e1af8dd (overlay units), which nobody but its author has read.
 - **Left out**: 5dd6df4b1, 16f6edac8 (duplicates), 637029138 (24c75ca41 has the same), 1ddbcb102 (96e1fb9a5 instead).
@@ -69,6 +71,16 @@ Delete this file when the batch is through.
 | cc6a06848 | printf / puts from an interrupt, exception or masked thread no longer take the stdout lock (hw-irqsafe e66bee94d + ad3853fdc, both or neither; read by a28a the first, ac11 both) | 0 (hang) | NOT in the c21 discs. The first version looped at boot: no boot = this one first |
 | d92a12001 | stage file streams of ONEPS2.AFS cut where their RAM pages start (hw-kos21; read by a246) | about -17 a re-read stage-file page (model), 0 without such reads | NOT in the c21 discs. The next build redoes the AFS stage; no full AFS build yet |
 | fe9e28436 | three faults of the kind 'changes between look and use': dc_vmem.c, dc_disc.c, dc_dma.c (hw-twice; read by a28a) | 0 (fault) | NOT in the c21 discs. Emulator and console not run |
+| 9dd1cb14e | VU1 constants the chain has already sent are left out (hw-const; read by af4b) | -0.4 all | NOT in the c21 discs. Red if a stats run prints 'VU1-GUARD constant left out' (compare with 'matrix not finite'); only NOSTATS builds really leave them out: look at those pictures. Wrong matrix, light or clip on the console: this one first |
+| 45221090a | an unused 600 KiB capture buffer goes back to VRAM after 3 to 12 s, before up to 192 s (hw-tex2; read by a666) | 0 to fewer page-ins | NOT in the c21 discs |
+| 293f15cf9 | state build in fewer cache lines (hw-sys3; read by a666) | at most -0.12 DR | NOT in the c21 discs. text_order.txt loses serial_ctr: take that line out of the list the c21 chain makes, too |
+| bbe4490a1 | textures out of view stay in VRAM up to 64 KiB (hw-tex2; read by a666, taken by a28a's word) | stalls of 172 and 274 seen in DR | can cost one code slot; __end + 840 B |
+| d54ffddc9 | native_names.py: a build stops at once when native code uses a function name the link will not define | 0 (build check) | the two Makefile lines in a real make; read by a88c43bcc92aad9a1 |
+| 14dcfec96 | GS packets of one register or an equal pair as a record in their DMA tag (hw-regrec) | 0.35-0.4 (estimate) | in the game, console; TEXFLUSH + SCISSOR_1 with equal values would lose the SCISSOR_1 write (follow-up asked) |
+| 9eb598500 | hot.txt: the collision tree walks 0x62F5E0, 0x630FE0 and the motion step 0x5D46C0 are resident again (they were on the last rare page, read again and again in play) | late-stage; not measured | link (_end + 13.4 KiB), game, console |
+| d6639c909 | register records: TEXFLUSH paired with SCISSOR_1 of the same value keeps the SCISSOR_1 write (hw-regrec; read by ac11) | 0 (fault not seen in game data) | game, console |
+| 4e71735d8 | late-stage: warm code tier keeps its slots and comes back in one sweep, page ages by game updates, mixed 4 KiB code frames, enemy overlay in the sweep (hw-late2 = hw-late + hw-coll + hw-repack; read by a666) | late-stage; not measured | game, console: no clean run yet (asked of a28a). Suspect for hangs, wrong code after a page change, slow loads |
+| fe7788ee1 | list_ready: a state's header in 12 code lines, not 16 (hw-sys3; read by a666) | small, estimate | game, console |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
