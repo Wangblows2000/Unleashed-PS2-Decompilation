@@ -1739,10 +1739,10 @@ static __attribute__((noinline)) view_t *tv_find(const uint64_t t0) {
         DC_STAT(if (V && psm != 0x13) S.t4baked++);
     }
     if (!V) { S.no_tex++; return NULL; }
-    if (V->borrow && !V->band && !V->blk && V - views < 255 && ub[V->upl].set) {
+    if (V->borrow && !V->band && !V->blk && ub[V->upl].set) {
         rset_t *const S1 = &rs[ub[V->upl].set - 1u];
         if (!S1->nz && (ci < 0 || ub[ci].set == ub[V->upl].set)) {
-            S1->mv = (uint8_t)(V - views + 1); V->klo = TV_KLO((uint32_t)t0); V->khi = tv_khi((uint32_t)t0, (uint32_t)(t0 >> 32));
+            S1->mv = (uint16_t)(V - views + 1); V->klo = TV_KLO((uint32_t)t0); V->khi = tv_khi((uint32_t)t0, (uint32_t)(t0 >> 32));
         }
     }
     return V;
