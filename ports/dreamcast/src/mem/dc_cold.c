@@ -1596,7 +1596,7 @@ static void *rate_reporter(void *a) {
     for (;;) {
         const uint64_t now = timer_ms_gettime64();
         if (now < due) {
-            const unsigned w = (unsigned)(due - now), sw = next_f && w > 20 ? 20 : w;   /* a page of the sweep is under way: look often */
+            const unsigned w = (unsigned)(due - now), sw = (next_f || next_due) && w > 20 ? 20 : w;   /* a page of the sweep is under way, or it waits for a file page: look often */
             if (sem_wait_timed(&ps_wake, sw) == 0) {
                 if (ps_ok && ps_n >= PS_MIN) play_storm();     /* ps_n: 0 after a look, so signals left over do nothing */
                 continue;
