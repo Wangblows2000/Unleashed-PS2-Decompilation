@@ -926,6 +926,7 @@ in the logs so far), and 49 of the 69 overlay functions outside the hot block of
 - `src/mem/cold_order.txt`: what a fight runs in every update moved to the night tier (94 names), or to play when a day stage runs it too (34 names):
   the rule of coldexec.py, applied with coldpromote.py --files to the dumps at hand (night 0x4E, 0x3C; Dragon Road, tutorial, Cool Edge).
 - `src/platform/dc_overlay_hot.txt`: the overlay functions of the same dumps (`tools/overlays.py hot`).
+  The rest of the two enemy images stands by enemy type: `src/platform/dc_overlay_order.txt` (`tools/ovl_order.py`, by hand after a change of the hot list).
 - `tools/overlays.py`: the hot block has the functions a log saw run first, then their direct callees no log saw.
 
 **Result** (updates 4954-4973 of the same fight): 21 pages, 15 of them in every update (.cold 0-6, 10-16, 20-22, 81, 83; ENM_NIGH 0 and 1),

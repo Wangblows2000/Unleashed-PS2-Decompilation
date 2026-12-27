@@ -952,13 +952,14 @@ assets: $(ASSET_DEPS)
 # SH-4 images linked against $(TARGET) -> $(DISC)/BIN/<NAME>.SH4, next to the original <NAME>.BIN the game reads. The image
 # step proves no overlay code runs masked / in an interrupt handler (tests/mem/pinned.py overlay contexts, cached in
 # $(OVL)/pinned_ovl.pkl) and that the MIPS text is never read ($(OVL)/textproof.json): the images are demand-paged, the
-# hot functions of src/platform/dc_overlay_hot.txt (overlays.py hot, PROF samples) linked first in each window.
+# hot functions of src/platform/dc_overlay_hot.txt (overlays.py hot, PROF samples) linked first in each window, the rest of the
+# enemy images by enemy type (src/platform/dc_overlay_order.txt, tools/ovl_order.py).
 OVL = build/overlays
 # overlays.py imports rabbitizer (venv)
 VPY ?= $(HOME)/src/venv/bin/python
 $(OVL)/stamp: tools/overlays.py tools/mips2c.py build/game/objs.list build/game.stamp
 	$(VPY) tools/overlays.py build --out $(OVL) --funcs build/game/funcaddrs.txt --masks build/game/argmask_eff.txt --jobs 2 && touch $@
-$(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h src/platform/dc_overlay_hot.txt tests/mem/pinned.py
+$(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h src/platform/dc_overlay_hot.txt src/platform/dc_overlay_order.txt tests/mem/pinned.py
 	@mkdir -p $(ST)
 	$(VPY) tools/overlays.py image --out $(OVL) --elf $(TARGET) --disc $(DISC) && touch $@
 build/gdi/disc.gdi: $(TARGET) build/coldlz $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/validate_gdi.py

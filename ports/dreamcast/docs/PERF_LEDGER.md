@@ -1432,3 +1432,12 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   and three that no log names.
 - Expected, not measured: two frames less pinned in a play, two reads less at each play start and restart, none in play for a80b1877. A play that does fall back, or runs a program not listed, pays one page read.
 - The programs come from 93 serials (c20 to c23 and the draw distance runs before them), which do not reach all 45 stages.
+
+## hw-ovlorder (2026-12-27): the enemy overlays' code stands by enemy, not in link order. NOT run in the game, ms NOT measured
+- ENM_DAY is 13 pages of 64 KiB, ENM_NIGH 17. Behind the hot list (4 pages each with its callees) the code stood in link order: the enemies of one stage lay on nearly every page, and the first use of a page that is
+  not in memory is a seek (0.12-0.2 s) on the game's thread.
+- tools/ovl_order.py writes src/platform/dc_overlay_order.txt: what each enemy type reaches inside the overlay (calls, addresses, vtables), grouped by the set of types that use it, the groups placed by a search for the
+  fewest pages a stage needs, all stages counted alike. The types of a stage come from its object lists. No log, no per-stage rule. The hot list stays in front.
+- Counted from the binaries, not measured: pages a stage needs past the hot list, mean of 14 day stages 7.1 -> 4.4 (worst 9 -> 6), of 12 night stages 9.9 -> 6.9 (worst 13 -> 11).
+- Against the 20 c23 serials: enemy pages read from the disc in play 7 -> 6. Those runs read few of them, because all pages of the overlay are read ahead as far as slots are free. A gain is to be expected where slots are short,
+  and in the pages read ahead for nothing.

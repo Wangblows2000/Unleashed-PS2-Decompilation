@@ -409,6 +409,7 @@ SECTIONS {
 # spawn, a battle's start), 0 seen only outside the plays. The hot block (pinned frames) ends with the first kind; the others
 # only have to share few pages: each page is a read from the disc (150 ms and more) at its first use.
 HOT = os.path.join(PORT, 'src', 'platform', 'dc_overlay_hot.txt')
+ORDER = os.path.join(PORT, 'src', 'platform', 'dc_overlay_order.txt')   # what stands behind the hot functions (ovl_order.py)
 def read_hot():
     out = {}
     if os.path.exists(HOT):
@@ -416,6 +417,10 @@ def read_hot():
             f = l.split('#')[0].split()
             if len(f) >= 2: out.setdefault(f[0], {})[int(f[1], 16)] = int(f[2]) if len(f) > 2 else 1
     return out
+def read_order(name):
+    """[addresses]: the functions behind the hot list in the order of dc_overlay_order.txt (tools/ovl_order.py); empty: link order"""
+    if not os.path.exists(ORDER): return []
+    return [int(x, 16) for l in open(ORDER) if l.split('#')[0].split()[:1] == [name] for x in l.split('#')[0].split()[1:]]
 def fn_sections(objs):
     """function sections (.text.<name>, -ffunction-sections) of the overlay objects, in link order"""
     out = []
@@ -678,8 +683,10 @@ def run_image(args):
         if gone: print(f'overlays: {n}: {len(gone)} of {len(hotl[n])} hot names are no function of the image: ' + ' '.join(f'{a:08X}' for a in gone[:5]) + (' ..' if len(gone) > 5 else ''))
         hot = hot_closure(o, funcs, hotl.get(n, {}))
         hs = [f'.text.{o.sym(a)}' for a in hot]; hset = set(hs)
+        rank = {f'.text.{o.sym(a)}': k for k, a in enumerate(read_order(n))}   # x.part.N, x.constprop.N stand with x
+        rest = sorted((x for x in fn_sections(objs) if x not in hset), key=lambda x: rank.get('.'.join(x.split('.')[:3]), len(rank)))
         items = ([(x, f'    KEEP(*({x}))\n') for x in hs] + [('LIBGCC', '    *libgcc.a:(.text .text.*)\n')]
-                 + [(x, f'    KEEP(*({x}))\n') for x in fn_sections(objs) if x not in hset]
+                 + [(x, f'    KEEP(*({x}))\n') for x in rest]
                  + [('REST', '    KEEP(*ovl_*.o(.text .text.*))\n    *(.text .text.*)\n')])
         keys = {k for k, _ in items}
         lds = os.path.join(img, f'ovl_{n}.ld'); elf = os.path.join(img, f'{n}.elf'); brk = []
