@@ -105,6 +105,7 @@ static int px_listeners(uint32_t w) {
     px.nl = 0;
     for (uint32_t i = 0, l = S32(w + 0xE0); i < n; i++, l += 4) {
         const uint32_t p = S32(l);
+        if (i + 2 < n) __builtin_prefetch((const void *)(uintptr_t)(S32(l + 8) + 0x84));   /* (each object's word lies in a line of its own) */
         if (!p || !S32(p + 0x84)) continue;
         if (px.nl == PX_LIST) return 0;
         px.ls[px.nl++] = p;

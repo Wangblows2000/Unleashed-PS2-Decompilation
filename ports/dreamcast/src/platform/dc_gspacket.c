@@ -99,6 +99,7 @@ static __attribute__((noinline)) uint32_t gp_same(uint32_t k, uint32_t s, uint32
     if (gp_vu.ok & bit) {
         uint32_t x = 0, a = s;
         do {
+            __builtin_prefetch(q + 8);                            /* (both lie in more than one line, and nearly all are the same to the end) */
             const uint32_t c = GP_W(a), d = GP_W(a + 4), e = GP_W(a + 8), f = GP_W(a + 12);
             x = (q[0] ^ c) | (q[1] ^ d) | (q[2] ^ e) | (q[3] ^ f);
             q += 4; a += 16;
