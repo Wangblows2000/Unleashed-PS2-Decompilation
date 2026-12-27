@@ -138,7 +138,7 @@ int dc_lzp_page_finish(uint32_t page, void *frame) {
 int dc_lzp_page_submit(const dc_disc_file *f, uint32_t page, void *frame, dc_disc_req *r) {
     if (page >= npg) return -1;
     memset(r, 0, sizeof *r);
-    r->lba = f->lba + page_sct(page); r->nsct = page_nsct(page); r->buf = page_dst(page, frame);
+    r->lba = f->lba + page_sct(page); r->nsct = page_nsct(page); r->buf = page_dst(page, frame); r->opt = 1;   /* (a read-ahead) */
     return dc_disc_submit(r, 0);
 }
 int dc_lzp_read_page(const dc_disc_file *f, uint32_t page, void *frame, int urgent) {
