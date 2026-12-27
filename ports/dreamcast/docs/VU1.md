@@ -1781,6 +1781,12 @@ once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run
   culled sets, one sphere test each, nothing written; `mc_draw`: a drawn set), the loop starts at the set the whole-object test stopped at, the
   camera words are compared once per loop, the wraps of 0x523900 / 0x52BEB0 and the census (`mc_census`, `mc_count`) are gone, and the instanced
   cull (0x533680 / 0x533220, below) is in GAME_WRAPS for the first time.
+- Box (hw-box, 2026-12-27): a set whose sphere crosses a plane with the centre outside it is then asked by its box (`mc_box`: half sizes along the model's
+  axes about the sphere's centre, near and side planes). The converter (sno-nm1-v16, `box_word`) stores them in the rigid vertex list's word + 0x10,
+  the palette pointer of skinned lists, 0 and not relocated in every rigid one; without the word (0) nothing changes. No cost for a set with its
+  centre inside. The recorded spheres are as small as they can be (median 0.994 of the smallest possible, 4 stages), so tighter ones gain nothing.
+  Found in RAM images of play (ad0f411641a379bda): Dragon Road 1-3 more sets of 99-137, 0x06 0-3 early and 6 of 117 late (1.7 % of the vertices; the vertices
+  themselves: 11 sets). Half sizes along the diagonals too: at most 2 sets more, not taken. Random camera directions (offline; DR, EGB, EUC, SEA): 9-14 % of the kept sets. Worth about 0.1 ms a set (estimate). Not measured in a game run.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
   frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,

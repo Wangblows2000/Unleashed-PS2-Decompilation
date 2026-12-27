@@ -40,7 +40,9 @@
  * instance, reset 0x533220) and the skinned 0x5233A0 / 0x52C2E0 are the translated loops with the cull at a call they make.
  * Mesh-set spheres checked against every vertex of the disc's 8,362 .sno models: 37,797 rigid mesh sets, none outside
  * (tests/asm_c/meshcull_bounds.py).
- * The backend's depth fit sees fewer off-screen vertices (it can only get tighter). */
+ * The backend's depth fit sees fewer off-screen vertices (it can only get tighter).
+ * A sphere that crosses a plane says little about a long flat mesh, so behind the sphere test the rigid loops ask the mesh's box (mc_box): its half sizes along
+ * the axes of the model, about the sphere's centre, one word the converter puts into the vertex list (assets/tools/sno/afs_plugin.py box_word). */
 #include <stdint.h>
 #include <stdio.h>
 #include "dc_xfpoint.h"
@@ -211,6 +213,26 @@ static inline __attribute__((always_inline)) uint32_t mc_planes(uint32_t ms, uin
     mc_centre(ms, m, &x, &y, &z);
     return mc_planes_at(MC_F(ms + 0xC), x, y, z, q);
 }
+/* The box of a mesh set whose sphere (centre at x y z in view space) reaches inside every plane: 1 or 4 (mc_planes_at's bits) when it lies wholly behind the near plane or outside
+ * a side plane, else 0.  w: the vertex list's word at + 0x10, 1 << 30 | hz << 20 | hy << 10 | hx, each h a half size in 1/1000 of the radius, rounded up; 0 (as in every rigid list
+ * on the PS2 disc): no box.  Along a plane's normal the box reaches as far as its three half edges' parts together.  A box outside a plane has its centre outside
+ * too, so this is asked for sets that mc_beyond picks only, and only of the planes the centre is beyond. */
+static __attribute__((noinline)) uint32_t mc_box(uint32_t ms, uint32_t a, uint32_t w, float x, float y, float z) {
+    if (w >> 30 != 1u) return 0;
+    const float *const m = (const float *)(uintptr_t)a;
+    const float s = MC_F(ms + 0xC) * (1.001f / 1000.0f);   /* (0.1 %: the products' rounding) */
+    const float hx = s * (float)(int32_t)(w & 0x3FFu), hy = s * (float)(int32_t)(w >> 10 & 0x3FFu), hz = s * (float)(int32_t)(w >> 20 & 0x3FFu);
+    const float zx = m[2] * hx, zy = m[6] * hy, zz = m[10] * hz, e = MC_ABS_K * (__builtin_fabsf(x) + __builtin_fabsf(y) + __builtin_fabsf(z));
+    if (z + mc_cam.zn > __builtin_fabsf(zx) + __builtin_fabsf(zy) + __builtin_fabsf(zz) + e) return 1;
+#define MC_SIDE(c, t, sg) do { const float d_ = (t) * z sg (c); \
+        if (d_ > 0.0f && d_ > __builtin_fabsf((t) * zx sg c##x) + __builtin_fabsf((t) * zy sg c##y) + __builtin_fabsf((t) * zz sg c##z) + e * (1.0f + __builtin_fabsf(t))) return 4; } while (0)
+    const float xx = m[0] * hx, xy = m[4] * hy, xz = m[8] * hz;
+    MC_SIDE(x, mc_cam.xa, +); MC_SIDE(x, mc_cam.xb, -);
+    const float yx = m[1] * hx, yy = m[5] * hy, yz = m[9] * hz;
+    MC_SIDE(y, mc_cam.ya, +); MC_SIDE(y, mc_cam.yb, -);
+#undef MC_SIDE
+    return 0;
+}
 static inline int mc_code(uint32_t k) { return (k & 1u) ? 1 : (k & 2u) ? 2 : 3; }
 
 /* 0 keep; 1 behind the near plane, 2 beyond far, 3 outside a side plane; -1 no usable camera (keep).
@@ -221,6 +243,14 @@ int dc_meshcull_test(uint32_t ms, uint32_t m) {
     const uint32_t k = mc_planes(ms, m, mc_stretch(m));
     return k && k != MC_UNUSABLE ? mc_code(k) : 0;
 }
+#ifndef __sh__
+int dc_meshcull_box(uint32_t ms, uint32_t m, uint32_t w) {   /* host test: mc_box by itself */
+    float x, y, z;
+    if (!mc_cam_get()) return -1;
+    mc_centre(ms, m, &x, &y, &z);
+    return (int)mc_box(ms, m, w, x, y, z);
+}
+#endif
 
 /* Skinned mesh set: ms = mesh set (bind-pose sphere), pal = the matrix palette of the draw (0x40 per matrix, to view
  * space), mtxpal / nmtx = the vertex list's palette index list, npal = the object's palette size (obj + 0x34).
@@ -418,10 +448,11 @@ static __attribute__((noinline)) uint32_t mc_walk(uint32_t obj, uint32_t sub, ui
         DC_STAT(dc_meshcull_st.tested++);
         if (!mc_beyond(x, y, z)) return k;
         if (m != last) { last = m; q = mc_stretch(m); }
-        const uint32_t p = mc_planes_at(MC_F(ms + 0xC), x, y, z, q);
-        if (!p || p == MC_UNUSABLE) return k;
-        const uint32_t vi = MC_W(ms + 0x1C);   /* primitive-list vertices (func_0052F940) are always drawn */
-        if (vi >= MC_W(obj + 0x18) || (MC_W(MC_W(obj + 0x1C) + vi * 8u) & 0x00FF0000u)) return k;
+        uint32_t p = mc_planes_at(MC_F(ms + 0xC), x, y, z, q);
+        if (p == MC_UNUSABLE) return k;
+        const uint32_t vi = MC_W(ms + 0x1C), ve = MC_W(obj + 0x1C) + vi * 8u;
+        if (vi >= MC_W(obj + 0x18) || (MC_W(ve) & 0x00FF0000u)) return k;   /* primitive-list vertices (func_0052F940) are always drawn */
+        if (!p && !(p = mc_box(ms, m, MC_W(MC_W(ve + 4) + 0x10), x, y, z))) return k;
         DC_STAT(if (p & 1u) dc_meshcull_st.cull_near++;
         else if (p & 2u) dc_meshcull_st.cull_far++;
         else dc_meshcull_st.cull_side++);
