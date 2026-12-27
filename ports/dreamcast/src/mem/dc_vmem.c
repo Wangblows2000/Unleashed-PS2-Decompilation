@@ -4027,20 +4027,45 @@ static void raw_line(void) {
 static int ad_same(const region_t *r, uint32_t pg, unsigned slot, uint32_t sa, uint32_t eo) {   /* still that page, resident, without an AD (IRQs off) */
     return r->apt[pg] && r->fsa[pg] == sa && r->feo[pg] == eo && r->fsi[pg] == slot + 1u && !adh[slot];
 }
-static void ad_store(region_t *r, uint32_t pg, unsigned slot, uint32_t f, uint32_t *t2) {   /* f: the file's bytes, becomes the delta (IRQs off) */
-    uint32_t *dw = (uint32_t *)(uintptr_t)f, cp = r->apt[pg] | 0x80000000u, len;
-    const uint32_t *cw = (const uint32_t *)(uintptr_t)cp;
-    for (unsigned k = 0; k < DC_VM_FRAME / 4; k++) dw[k] = cw[k] - dw[k];
-    const uint32_t h = fhash(cp);
+/* The work of an AD, interrupts on (it was one stretch of about 5 ms with them off: subtract, two hashes, a full compress; no thread and no
+ * sound or disc interrupt got in). f: the file's bytes, becomes page - file; out: a frame of the caller's, the compressed delta. The page is
+ * read a 4 KiB part at a time with IRQs off, only while the frame is still this page's: a line of a frame read after it changed hands
+ * would stay in the cache over what a DMA brings. The game may store to the page between two parts: *h is the hash of the words that
+ * were subtracted (the sums a and b are linear: file + delta), and ad_store takes the delta only if the page still has that hash.
+ * *cp: its frame. Returns the length, 0 refused, -1 not that page (any more) / not the file's bytes. */
+static void (*ad_mid)(void);                            /* tests: called between the work and the commit */
+static int32_t ad_work(const region_t *r, uint32_t pg, unsigned slot, uint32_t sa, uint32_t eo, uint32_t f, uint32_t out, uint32_t *cp, uint32_t *h) {
+    uint32_t ab[2 * NSUBB], d[2];
+    fhash_ab(f, ab);
+    *h = ab_hash(ab, NULL); *cp = 0;
+    for (unsigned k = 0; k < NSUBB; k++) {
+        uint32_t *const dw = (uint32_t *)(uintptr_t)(f + (k << 12));
+        const int o = irq_disable();
+        if (!k && ad_same(r, pg, slot, sa, eo) && *h == r->fhs[pg]) *cp = r->apt[pg] | 0x80000000u;
+        const int ok = *cp && ad_same(r, pg, slot, sa, eo) && (r->apt[pg] | 0x80000000u) == *cp;
+        if (ok) { const uint32_t *const cw = (const uint32_t *)(uintptr_t)(*cp + (k << 12)); for (unsigned q = 0; q < 1024; q++) dw[q] = cw[q] - dw[q]; }
+        irq_restore(o);
+        if (!ok) return -1;
+        part_ab(f + (k << 12), d);
+        ab[2 * k] += d[0]; ab[2 * k + 1] += d[1];
+    }
+    *h = ab_hash(ab, NULL);
+    const uint32_t len = dc_lz_compress((const uint8_t *)(uintptr_t)f, (uint8_t *)(uintptr_t)out, DC_ZR_MAXLEN);
+    if (ad_mid) ad_mid();
+    return (int32_t)len;
+}
+static int ad_store(region_t *r, uint32_t pg, unsigned slot, uint32_t sa, uint32_t eo, uint32_t cp, uint32_t h, uint32_t out, uint32_t len, uint32_t *t2) {   /* 0: the page changed meanwhile (IRQs off) */
+    if (!ad_same(r, pg, slot, sa, eo) || (r->apt[pg] | 0x80000000u) != cp || fhash(cp) != h) return 0;
     r->pst[pg] = PST_DIRTIED;
-    if (!(len = dc_lz_compress((const uint8_t *)(uintptr_t)f, zscratch, DC_ZR_MAXLEN))) { adq[slot] = 2; ad.refused++; return; }
+    if (!len) { adq[slot] = 2; ad.refused++; return 1; }
     if (!dc_zr_fits(len)) { dc_zr_addframe(*t2); *t2 = 0; }   /* store full: a temp frame becomes a zframe (as zr_store conv) */
-    if (!(adh[slot] = dc_zr_put(zscratch, len))) { ad.nofit++; for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u; }
+    if (!(adh[slot] = dc_zr_put((const uint8_t *)(uintptr_t)out, len))) { ad.nofit++; for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u; }
     else { base_held(r, pg, 0); adv[slot] = h; ad.made++; ad.cur++; ad.bytes += len; }
+    return 1;
 }
 /* AD (see adq): make the deltas of queued pages FCOLD_MS unseen, at most 2 per call (anon thread, can block). The file's
  * bytes are re-read into a fresh frame (+ the 2 refill temps, as file_refill), then with IRQs off the page minus them is
- * stored compressed with the page hash. In stage play only with the bytes in VRAM: an AD's read is 2 drive commands (~370 ms
+ * stored compressed with the page hash (ad_work: IRQs on but for the look and the commit). In stage play only with the bytes in VRAM: an AD's read is 2 drive commands (~370 ms
  * with their seeks) in front of the code page-ins of the game thread, which wait for the drive (Dragon Road: one update of
  * 1.1 s, 3 page-ins behind a 590 ms AD). A page whose bytes are not there keeps its frame (rt_last if it is needed). */
 static void ad_pass(void) {
@@ -4072,9 +4097,10 @@ static void ad_pass(void) {
         if (vr) rc = 0;
         else if (t2 && !play) rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2);   /* else the disc */
         if (!rc && !vr && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* the base of this page's refill */
+        uint32_t cp, h;
+        const int32_t len = rc ? -1 : ad_work(r, pg, slot, sa, eo, f, t1, &cp, &h);
         o = irq_disable();
-        if (!rc && adq[slot] == 1 && ad_same(r, pg, slot, sa, eo) && fhash(f) == r->fhs[pg]) ad_store(r, pg, slot, f, &t2);
-        else ad.raced++;
+        if (len < 0 || adq[slot] != 1 || !ad_store(r, pg, slot, sa, eo, cp, h, t1, (uint32_t)len, &t2)) ad.raced++;
         if (t2) afree[nafree++] = t2 | 0x80000000u;
         if (t1) afree[nafree++] = t1 | 0x80000000u;
         if (f) afree[nafree++] = f | 0x80000000u;
@@ -4140,9 +4166,12 @@ static void ad_ahead(void) {                            /* anon thread */
             const int rc = adxf_dc_refill_on((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2, seek);
             ra_set(0, 0, 0);
             if (rc || dc_vm_ahead_pause()) { ad.cut++; break; }
+            uint32_t cp, h;
+            const int32_t len = ad_work(r, pg, slot, sa, eo, f, t1, &cp, &h);
             o = irq_disable();
-            if (r->fsi[pg] == slot + 1u && ad_same(r, pg, slot, sa, eo) && fhash(f) == r->fhs[pg]) { adq[slot] = 1; ad_store(r, pg, slot, f, &t2); }
-            else ad.raced++;
+            const uint8_t q0 = adq[slot];
+            adq[slot] = 1;
+            if (len < 0 || !ad_store(r, pg, slot, sa, eo, cp, h, t1, (uint32_t)len, &t2)) { adq[slot] = q0; ad.raced++; }
             if (r->fsi[pg] == slot + 1u && !adh[slot]) adt[slot]++;
             irq_restore(o);
         }
