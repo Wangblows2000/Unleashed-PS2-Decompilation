@@ -3850,6 +3850,7 @@ void dc_vm_note_write(uint32_t va, uint32_t len) {
  *  "anon: hot": the pages with the most restores + re-reads in the window: page:count@PC of the last one (PC | 1 = DMA path).
  *  "anon: rr": re-reads since the last line (page@PC/thread); "anon: delta": hash misses of file pages, changed sub-blocks. */
 static const char *const heapn[12] = { "HSM", "STATIC", "MESSAGE", "PLAYER", "CSD", "PARTICLE", "AREA1", "AREA2", "AREA3", "AREA4", "TEMP_SMALL", "TEMP" };
+#ifndef DC_NOSTATS
 static void anon_attr(void) {
     static uint32_t hd[12][2];                           /* heap descriptors (base, size), last readable values */
     enum { NO = 14 };
@@ -3931,6 +3932,28 @@ static void anon_attr(void) {
     }
     awin = (uint16_t)(w + 1);
 }
+#else
+/* Game disc: instead of the reports one line every 2 s, "pg" and these numbers in hex, totals since the start but where it says now;
+ * tools/prof/pgline.py names them (same order) and makes differences. No printf: it takes stdout's lock and 1 ms. */
+extern int dc_cold_raw(uint32_t *v) __attribute__((weak));   /* dc_cold.c: the last 7 */
+static void raw_line(void) {
+    uint32_t vb = 0, v[] = { (uint32_t)timer_ms_gettime64(), zs.stored, zs.restored, (uint32_t)((zs.cns + zs.rns + zs.dns) / 1000u),
+        fs.drops, fs.rereads, (uint32_t)(fs.rr_ns / 1000u), (uint32_t)(fs.rr_max / 1000u), fs.rr_wait, frames_free(),
+        dc_zr_frames(), dc_zr_vblocks(&vb), 0, bg.ev, nrt, rts.held, rts.taken, 0, 0, 0, 0, 0, 0, 0 };
+    char b[sizeof v / 4 * 9 + 4], *p = b;
+    v[12] = vb;
+    if (dc_cold_raw) dc_cold_raw(v + 17);
+    *p++ = 'p'; *p++ = 'g';
+    for (unsigned i = 0; i < sizeof v / 4; i++) {
+        int k = 28;
+        *p++ = ' ';
+        while (k && !(v[i] >> k)) k -= 4;
+        for (; k >= 0; k -= 4) *p++ = "0123456789abcdef"[v[i] >> k & 15];
+    }
+    *p++ = '\n'; *p = 0;
+    dbgio_write_str(b);
+}
+#endif
 /* Always on: one line every 2 s while the ANON store works ("anon: rate ..."): compressed stores / restores, file page
  * drops / re-reads per second and the CPU time they took (cumulative counters, window deltas). */
 /* AD (see adq): make the deltas of queued pages FCOLD_MS unseen, at most 2 per call (anon thread, can block). The file's
@@ -3992,8 +4015,10 @@ static void ad_pass(void) {
 }
 static void *anon_rate(void *a) {
     (void)a;
+#ifndef DC_NOSTATS
     uint32_t l_st = 0, l_rs = 0, l_dr = 0, l_rr = 0, l_ma = 0, l_mv = 0;
     uint64_t l_cpu = 0, l_rns = 0, t0 = timer_ms_gettime64();
+#endif
     for (;;) {
         for (uint64_t due = timer_ms_gettime64() + 2000, now; (now = timer_ms_gettime64()) < due; ) {
             const uint32_t w = dc_fo_n && due - now > 250 ? 250u : (uint32_t)(due - now);   /* look for a quiet moment for the stage's list 4 times a second */
@@ -4006,7 +4031,6 @@ static void *anon_rate(void *a) {
             static uint8_t hk;
             if (dc_heapshadow_report && ++hk >= 10) { hk = 0; dc_heapshadow_report(); }
         }
-#endif
         uint64_t t1 = timer_ms_gettime64(), cpu = zs.cns + zs.rns + zs.dns, rns = fs.rr_ns;
         uint32_t st = zs.stored, rs = zs.restored, dr = fs.drops, rr = fs.rereads, ms = (uint32_t)(t1 - t0), ma = dc_vm_stats.miss_anon, mv = dc_vm_fast.hits;
         if (ms && (st != l_st || rs != l_rs || dr != l_dr || rr != l_rr)) {
@@ -4100,6 +4124,9 @@ static void *anon_rate(void *a) {
             l_st = st; l_rs = rs; l_dr = dr; l_rr = rr;
         }
         l_cpu = cpu; l_rns = rns; t0 = t1; l_ma = ma; l_mv = mv;
+#else
+        raw_line();
+#endif
     }
     return NULL;
 }
