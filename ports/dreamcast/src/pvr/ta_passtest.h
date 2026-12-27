@@ -74,8 +74,9 @@ static uint32_t pt_scene(pvr_ptr_t to, uint32_t n) {   /* bit t: tile t is wrong
 }
 _Static_assert(TA_PASS_MAX == 4, "ta_passtest");
 extern uint32_t dc_holly_err __attribute__((weak));      /* error bits since boot (dc_kosfast.c); from the test's start only its own, so a hang report's S tells them apart */
+static inline int ta_passtest_ready(void) { return !(ta_is_open || ta_cnt[0] | ta_cnt[1] | ta_cnt[2] || ta_free_chunks() < TA_NCHUNKS); }
 static int ta_passtest(char *out, size_t size) {
-    if (ta_is_open || ta_cnt[0] | ta_cnt[1] | ta_cnt[2] || ta_free_chunks() < TA_NCHUNKS) return 0;
+    if (!ta_passtest_ready()) return 0;
     pvr_ptr_t to = pvr_mem_malloc(PT_W * PT_H * 2);
     if (!to) { snprintf(out, size, "PASS2 not run: no VRAM"); return 1; }
     uint32_t clip[TA_NLISTS], bad[TA_PASS_MAX] = { 0 }, any = 0;
