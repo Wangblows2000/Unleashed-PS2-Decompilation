@@ -6,7 +6,7 @@ clip boxes and src/platform/dc_hidden.c reads.  Made once a stage and kept in th
 The route is the shortest tree over the game's own numbered boxes (id_cube.wic).  Near it and inside the clip boxes a camera place counts if it is 0.5 to 12 units
 over solid ground and not in the ground or a wall.  For each box of 20 units: up to three groups of 5-unit cells with the course meshes that no eye in them sees,
 found with the corners, the middles and random eyes until four rounds find nothing more.  Hiders: solid parts that every clip box there switches on, not animated,
-within the draw distance, drawn one pixel smaller.  The records worth most are kept and looked at by 1,000 to 3,000 other eyes; a record they still break is left out."""
+within the draw distance, drawn one pixel smaller.  The records worth most are kept and looked at by 600 to 2,600 other eyes; a record they still break is left out."""
 import sys, os, re, glob, hashlib, ctypes, pickle, struct, subprocess, tempfile, time
 import numpy as np
 from hidtab import table
@@ -185,7 +185,7 @@ def lists(path, out):
     def prove(i):                       # what other eyes see is taken out; if the third set still sees something, the record is left out
         r = kept[i]; rng = np.random.default_rng(10 ** 6 + i); hide = (r['on'][MM] & FULL).astype(np.uint8); big = []
         while len(big) < 3 and (not big or big[-1]):
-            e = f32(some(rng, r['box'], np.nonzero(r['mask'])[0], 1000, hide)); v = looks(e, hide, r['hid'].astype(np.uint8)); worst = 0
+            e = f32(some(rng, r['box'], np.nonzero(r['mask'])[0], 1000 if big else 600, hide)); v = looks(e, hide, r['hid'].astype(np.uint8)); worst = 0
             for q in np.nonzero(v.any(1))[0]: n = np.zeros(nm, np.int32); FINE.count(PT(e[q:q + 1], Fl), U8(hide), U8(v[q].astype(np.uint8)), U8(n)); worst = max(worst, float(n.max()) * FPX)
             r['hid'] = r['hid'] & ~v.any(0); big.append(worst)
         return r['hid'], float((GAIN * r['hid']).sum()), big

@@ -1796,7 +1796,7 @@ once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run
   clip_cube.wcb by hidden_plugin.py, so the game loads and frees them with the stage.  `cd_draw` asks first of all (`dc_hid_part`: a part hidden whole is
   treated like one outside the view), `mc_walk` / `mc_next` test one bit a set before any arithmetic.  A list counts only while every part it uses as a
   hider is on (clip boxes, scripts, the pager); no record, another stage's names, a place off the route: nothing is hidden.  Animated parts, parts on a
-  path and the sky are neither hiders nor hidden.  The record's eyes: corners, middles and random places of its cells, then 1,000 to 3,000 others; what
+  path and the sky are neither hiders nor hidden.  The record's eyes: corners, middles and random places of its cells, then 600 to 2,600 others; what
   they still see is taken out or the record is left out.  At exact places of play 24-54 of 44-83 meshes in view are hidden (3.8-10.4 ms, estimated from the
   vertices), over a whole cell about half of that.  Test: tests/asm_c/test_hidden.sh (th-hidden), 10 controls.  Not measured on the console.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
