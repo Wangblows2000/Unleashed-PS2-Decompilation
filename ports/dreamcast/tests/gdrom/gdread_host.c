@@ -38,14 +38,16 @@ static void thd_sleep(unsigned ms) { if (irqs_off) BAD("sleep with interrupts of
 static uint64_t timer_ms_gettime64(void) { return now_us / 1000; }
 static uint64_t timer_us_gettime64(void) { if (!irqs_off) pass(5); return now_us; }
 static void dcache_inval_range(uintptr_t a, uint32_t n) { (void)a; (void)n; }
-static void asic_evt_set_handler(int e, void (*h)(uint32_t, void *), void *d) { (void)d; if (e == ASIC_EVT_GD_DMA) dma_h = h; }
+static void *dma_d;
+static void asic_evt_set_handler(int e, void (*h)(uint32_t, void *), void *d) { if (e == ASIC_EVT_GD_DMA) { dma_h = h; dma_d = d; } }
 static void asic_evt_enable(int e, int l) { (void)e; (void)l; }
 static void vblank_handler_add(void (*h)(uint32_t, void *), void *d) { (void)d; vbl = h; }
 /* ---- drive ---- */
 enum { M_OK, M_FAIL, M_HALF, M_SHORT, M_LATE, M_HANG, M_DEAD, M_CHG, M_NOSEND, M_GONE };
 static struct { int mode, first, count, err; } plan;           /* DMA reads number first .. first + count - 1 of the run go wrong */
-static int nread, ninit, attention;
-static struct { int id, cmd, st, fresh, mode; uint64_t due; cd_read_params_t p; } C;   /* st: 0 idle, 1 processing, 2 done, -1 failed */
+static int nread, ninit, attention, tail_us;                    /* tail_us: the BIOS needs that long after the DMA's end */
+static uint64_t done_at;
+static struct { int id, cmd, st, mode; uint64_t due; cd_read_params_t p; } C;   /* st: 0 idle, 1 processing, 2 done, -1 failed */
 static struct { int on; uint8_t *d; uint32_t fad, n, pos; uint64_t t; } D;  /* the G1 DMA */
 static int dead, next_id = 1;
 static uint32_t reg_en, reg_st, lost_reg;
@@ -63,8 +65,8 @@ static void dma_run(void) {                                     /* 1 sector / ms
     if (D.pos == D.n) {
         D.on = 0; reg_st = 0;
         if (C.st == 1 && C.cmd == CD_CMD_DMAREAD && C.mode != M_HANG && C.mode != M_DEAD) {
-            C.st = C.mode == M_HALF ? -1 : 2; C.fresh = 1;
-            if (C.mode != M_HALF && dma_h && !in_irq) { in_irq = 1; irqs_off++; dma_h(0, 0); irqs_off--; in_irq = 0; }
+            if (tail_us) done_at = now_us + (uint64_t)tail_us; else C.st = C.mode == M_HALF ? -1 : 2;
+            if (C.mode != M_HALF && dma_h && !in_irq) { in_irq = 1; irqs_off++; dma_h(0, dma_d); irqs_off--; in_irq = 0; }
         }
     }
 }
@@ -73,14 +75,16 @@ static void pass(uint32_t us) {
     if (irqs_off || in_irq) { now_us += us; return; }
     now_us += us;
     if (C.st == 1 && now_us >= C.due) {
-        if (C.cmd != CD_CMD_DMAREAD) { C.st = 2; C.fresh = 1; if (C.cmd == CD_CMD_INIT) { if (attention) { attention--; C.st = -1; } } }
-        else if (C.mode == M_FAIL || C.mode == M_CHG || C.mode == M_GONE) { C.st = C.mode == M_GONE ? 0 : -1; C.fresh = 1; }
+        if (C.cmd != CD_CMD_DMAREAD) { C.st = 2; if (C.cmd == CD_CMD_INIT) { if (attention) { attention--; C.st = -1; } } }
+        else if (C.mode == M_FAIL || C.mode == M_CHG || C.mode == M_GONE) { C.st = C.mode == M_GONE ? 0 : -1; }
         else if (!D.d) {
-            D.on = 1; reg_en = 1; reg_st = 1; D.d = (uint8_t *)C.p.buffer; D.fad = C.p.start_sec; D.pos = 0; D.t = now_us;
+            if (!reg_en) { nbad++; printf("  BAD: G1 DMA left disabled\n"); reg_en = 1; }   /* (this BIOS does not set it itself) */
+            D.on = 1; reg_st = 1; D.d = (uint8_t *)C.p.buffer; D.fad = C.p.start_sec; D.pos = 0; D.t = now_us;
             D.n = C.mode == M_HALF || C.mode == M_SHORT ? (uint32_t)C.p.num_sec / 2 : (uint32_t)C.p.num_sec;
             if (C.mode == M_HANG || C.mode == M_DEAD) D.t = now_us + 60000000;    /* it would still write, a minute later */
         }
     }
+    if (done_at && now_us >= done_at) { done_at = 0; if (C.st == 1) C.st = C.mode == M_HALF ? -1 : 2; }
     dma_run();
     if (now_us - lv >= 16683) { lv = now_us; if (vbl) { in_irq = 1; irqs_off++; vbl(0, 0); irqs_off--; in_irq = 0; } }
 }
@@ -158,9 +162,18 @@ int main(void) {
         void *m = mremap(a, 0, 0x100000, MREMAP_MAYMOVE | MREMAP_FIXED, (void *)(uintptr_t)v);
         if (m != (void *)(uintptr_t)v) { printf("no alias at %08x\n", v); return 3; }
     }
+    reg_en = 1;
     gd_setup();
     if (gd_reinit()) BAD("drive start");
     run("all good", M_OK, 0, 0, 0, 0);
+    for (int late = 0; late <= 3000; late += 1500) {            /* time from the DMA's end to the thread */
+        uint64_t sum = 0;
+        tail_us = late; plan.count = 0;
+        for (int k = 0; k < 40; k++) { for (int i = 0; i < 7 * k; i++) pass(337); const uint64_t t = now_us; gd_read(1000, 8, P1(0x10000), 1); sum += now_us - t - 78000 - (uint64_t)late; }
+        printf("BIOS ready %d us after the DMA: read ends %u us later on average\n", late, (unsigned)(sum / 40));
+        if (sum / 40 > 2500) BAD("time lost at the end of a DMA");
+    }
+    tail_us = 0;
     run("failed once", M_FAIL, 1, 3, 0, 1);
     run("failed 4 times", M_FAIL, 4, 3, 0, 4);
     run("half, then failed", M_HALF, 1, 3, 0, 1);

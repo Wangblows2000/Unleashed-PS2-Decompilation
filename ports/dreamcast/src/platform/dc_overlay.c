@@ -217,7 +217,7 @@ int dc_overlay_page_submit(uint32_t key, void *dst, dc_disc_req *q) {
     const uint32_t len = ahead_len(key, &pg);
     if (!len) return -1;
     memset(q, 0, sizeof *q);
-    q->lba = res[0].f.lba + (res[0].h.code_off + pg * DC_VM_FRAME) / 2048; q->nsct = (len + 2047) / 2048; q->buf = dst;
+    q->lba = res[0].f.lba + (res[0].h.code_off + pg * DC_VM_FRAME) / 2048; q->nsct = (len + 2047) / 2048; q->buf = dst; q->opt = 1;   /* (a read-ahead) */
     return dc_disc_submit(q, 0);
 }
 int dc_overlay_page_ok(uint32_t key, void *dst) {

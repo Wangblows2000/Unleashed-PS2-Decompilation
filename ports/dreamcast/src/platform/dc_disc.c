@@ -432,7 +432,7 @@ void dc_disc_wait_any(void) {
 int dc_disc_read_lba(uint32_t lba, uint32_t nsct, void *buf) {
     dc_disc_req r;
     if (!nsct) return 0;
-    if (thd_get_current() == g_reader && g_reader) return raw_read(lba, nsct, buf);   /* from a done() handler */
+    if (dc_disc_on_reader()) { g_opt = 0; return raw_read(lba, nsct, buf); }   /* from a done() handler */
     memset(&r, 0, sizeof r);
     r.lba = lba; r.nsct = nsct; r.buf = buf;
     if (dc_disc_submit(&r, 1)) return -1;
