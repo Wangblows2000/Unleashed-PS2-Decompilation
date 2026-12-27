@@ -711,7 +711,7 @@ get them (24 instead of 28 bytes stored) if every |u| x width and |v| x height i
 textures of pixels by rows. Only in scenes that need it (`uv_want`: the last whole ones came to 7/8 of the buffer by their entries, or were cut, or this one is past 3/4). How many headers qualify in play is not known (counter `headers with 16-bit texture coordinates`).
 
 Skinned meshes (dc_strip.c `skin_run`, `skin_two`) write them so at once in such scenes (`gs_pvr_uv_next`, decided at a scene's end for the next one): the converter puts
-the largest |u| and |v| of a mesh into its packet (words 6 and 7, sno-nm1-v15), `gs_pvr_vu_uv16` asks once a state whether they stay within 64 texels' worth, environment maps
+the largest |u| and |v| of a mesh into its packet (words 6 and 7, since sno-nm1-v16), `gs_pvr_vu_uv16` asks once a state whether they stay within 64 texels' worth, environment maps
 by their formula's bound. The writers then tell the exact size (`ta_less`), and the room kept for the rest of a scene (`strm_rest`) is at most what the bound said of the last two scenes,
 a sixteenth more, one sixteenth more again for each cut that did not prevent (`strm_bk`): entries are read by `ta_pack` only if that does not fit. In the battle of 0x2E (c20,
 cache model) reading them was 17.3 of 89 ms an update (`uv16` 8.3, `ta_pack` 7.0, `ta_shift` 2.1), the other stages of the c21b runs read almost none. Estimate: -11 to -14 ms there; not run yet.
