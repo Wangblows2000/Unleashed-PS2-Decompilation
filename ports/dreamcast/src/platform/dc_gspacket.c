@@ -189,7 +189,11 @@ static __attribute__((noinline)) uint32_t gp_regs(uint32_t g, uint32_t p, uint32
     }
 #endif
     (void)out;
-    if (t == t0) return 1;
+    if (t == t0) {
+        if (!v || v == 0x11000000u) return 1;                                               /* FLUSH may wait for the next tag; another code goes now, once */
+        GP_W(t) = 0x30000000u; GP_W(t + 4) = 0; GP_W(t + 8) = v; GP_W(t + 0xC) = 0;
+        t += 16; v = 0;
+    }
     gp_seen(t0, t - t0);
     GP_W(c + 0x24) = t; GP_W(c + 0x3C) = GP_W(c + 0x3C) + ((t - t0) >> 4);
     GP_W(c + 0x48) = v; GP_W(c + 0x30) = GP_W(c + 0x2C); GP_W(c + 0x44) = 1; GP_W(g + 0x10) = 0;
@@ -432,9 +436,9 @@ uint32_t __wrap_func_00527CE0(float r, float g, float b) {
 }
 
 uint32_t __wrap_func_005380D0(uint32_t i) {   /* its length is only known at the end */
-    uint32_t s = 0x008A4350u + (i & 0xFF) * 0x160u, n = 0;
-    const uint32_t d = gp_open(GP_CTX, 0), e = s + 0x160;
-    uint32_t o = d + 16;
+    static uint32_t b[22 * 4] __attribute__((aligned(32)));
+    uint32_t s = 0x008A4350u + (i & 0xFF) * 0x160u, n = 0, o = (uint32_t)(uintptr_t)b;
+    const uint32_t e = s + 0x160;
     do {
         const uint32_t r0 = GP_W(s + 8), r1 = GP_W(s + 12);
         if (r0 | r1) {
@@ -446,7 +450,12 @@ uint32_t __wrap_func_005380D0(uint32_t i) {   /* its length is only known at the
         }
         s += 16;
     } while (s != e);
-    if (n) { GP_W(d) = n | 0x8000u; GP_W(d + 4) = 0x10000000u; GP_W(d + 8) = 0xE; GP_W(d + 12) = 0; }
+#ifndef GP_NO_REC
+    if (n && gp_regs(GP_CTX, (uint32_t)(uintptr_t)b, n)) return 0;
+#endif
+    const uint32_t d = gp_open(GP_CTX, 0);
+    o = d + 16 + 16 * n;
+    if (n) { gp_copy(d + 16, (uint32_t)(uintptr_t)b, n); GP_W(d) = n | 0x8000u; GP_W(d + 4) = 0x10000000u; GP_W(d + 8) = 0xE; GP_W(d + 12) = 0; }
     else o = d;
     return __wrap_func_00537B60(GP_CTX, o);
 }
@@ -569,7 +578,7 @@ uint32_t __wrap_func_00528A10(uint32_t l) {
     }
     const uint32_t e = GP_W(0x00873E80u), q = (GP_W(e) & 0x7FFFu) + 1;
 #ifndef GP_NO_REC   /* TEXFLUSH alone (always, so far): nothing here waits for it, no tag */
-    if (q == 2 && GP_W(e + 24) == 0x3F && GP_W(e + 4) == 0x10000000u && (GP_W(e + 8) & 15) == 0xE) {
+    if (q == 2 && (!v || v == 0x11000000u) && GP_W(e + 24) == 0x3F && GP_W(e + 4) == 0x10000000u && (GP_W(e + 8) & 15) == 0xE) {
         gp_seen(GP_W(c + 0x24), 16 * n);
         GP_W(c + 0x24) = t;
         GP_W(c + 0x3C) = GP_W(c + 0x3C) + n;

@@ -10,12 +10,14 @@ mkdir -p build; T=$(mktemp -d build/gp_rec.XXXXXX); trap 'rm -rf $T' EXIT
 CC="gcc -O1 -w -Isrc/platform -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 $CC -DGP_NO_REC -o $T/a tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/a > $T/a.out
 $CC -o $T/b tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/b > $T/b.out
-cmp $T/a.out $T/b.out; echo "gp_rec: chains equal"
+cmp $T/a.out $T/b.out
+$CC -DDC_NOSTATS -o $T/c tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/c > $T/c.out   # the console's build: no comparison tags
+cmp $T/a.out $T/c.out; echo "gp_rec: chains equal"
 neg() {   # NAME SED-EXPR [FILE]
   F=${3:-src/platform/dc_gspacket.c}; sed "$2" $F > $T/mut.c
   if cmp -s $F $T/mut.c; then echo "gp_rec: negative control ($1) did not apply"; exit 1; fi
   if [ -n "$3" ]; then S="src/platform/dc_gspacket.c $T/mut.c"; else S="$T/mut.c $T/gf.c"; fi
-  $CC -o $T/m tests/asm_c/gp_rec.c $S
+  $CC $4 -o $T/m tests/asm_c/gp_rec.c $S
   if $T/m > $T/m.out 2>/dev/null && cmp -s $T/a.out $T/m.out; then echo "gp_rec: negative control passed: $1"; exit 1; fi; echo "gp_rec: control ($1) differs, as it must"
 }
 neg "a value's upper half" 's/ && w\[0\] == lo && w\[1\] == hi)/ \&\& w[0] == lo)/'
@@ -32,7 +34,10 @@ neg "PRMODE" 's/ else if (r != 0x1B) {/ else if (r == 0x1B) continue; else {/'
 neg "PRE" 's/GP_W(s + 4) == 0x10000000u && (GP_W(s + 8)/(GP_W(s + 8)/'
 neg "a packet nobody has read" 's/if (!(fl & 1)) gp_gs_off();//'
 neg "the records as known tags (constants sent already)" 's/^    gp_seen(t0, t - t0);//'
-neg "another end packet" 's/q == 2 \&\& GP_W(e + 24) == 0x3F/q == 2/'
+neg "a waiting code with nothing to send" 's/if (!v || v == 0x11000000u) return 1;/return 1;/' "" -DDC_NOSTATS
+neg "a waiting code at the textures' end packet" 's/q == 2 \&\& (!v || v == 0x11000000u)/q == 2/'
+neg "the marks of a shadow set" 's/ GP_W(s + 12) = 0;$/ ;/; s/GP_W(s + 8) = 0; //'
+neg "another end packet" 's/ \&\& GP_W(e + 24) == 0x3F//'
 neg "the registers in a packet of the game" 's/if (dc_gp_gs_off) dc_gp_gs_off();//' $T/gf.c
 python3 - $T <<'EOF'
 import sys, re

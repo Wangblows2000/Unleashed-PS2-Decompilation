@@ -10,7 +10,7 @@
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define G 0x008A4260u
 uint32_t __wrap_func_00538210(uint32_t), __wrap_func_00536B00(uint32_t), __wrap_func_00537220(uint32_t, uint32_t, uint32_t), __wrap_func_00537210(uint32_t), __wrap_func_000DF3A0(uint32_t),
-    __wrap_func_00528A10(uint32_t), __wrap_func_00527CE0(float, float, float), dc_gp_reg0(uint32_t), __wrap_func_005371F0(void), __wrap_func_00537960(uint32_t, uint32_t);
+    __wrap_func_00528A10(uint32_t), __wrap_func_00527CE0(float, float, float), dc_gp_reg0(uint32_t), __wrap_func_005371F0(void), __wrap_func_005380D0(uint32_t), __wrap_func_00537960(uint32_t, uint32_t);
 uint32_t __real_func_00522E50(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t __real_func_00528A10(uint32_t a) { abort(); } uint32_t __real_func_0052CF60(uint32_t a) { abort(); }
 uint32_t __real_func_004E4930(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t __real_func_004E5E40(uint32_t a) { abort(); } uint32_t func_00222AB0(uint32_t a) { abort(); }
 uint32_t func_00537AE0(uint32_t a, uint32_t b, uint32_t c) { abort(); } uint32_t func_005184C0(uint32_t a, uint32_t b, uint32_t c) { abort(); } void *mips_resolve(uint32_t a) { abort(); }
@@ -34,6 +34,7 @@ static void packet(uint32_t p, uint32_t q) {
     if (W(p + 4) != 0x10000000u || W(p + 8) != 0xE || n + 1 != q) { if (W(p + 8) != 0x412) memset(gk, 0, sizeof gk);   /* it may have set any register */ printf("packet"); for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", W(p + 4 * i)); puts(""); return; }
     for (uint32_t i = 1; i <= n; i++) ad(W(p + 16 * i + 8), W(p + 16 * i) | (uint64_t)W(p + 16 * i + 4) << 32);
 }
+static void code0(uint32_t c) { if (c && c >> 24 != 0x11) printf("code %08x\n", c); }
 int main(int argc, char **argv) {
     const int fd = memfd_create("m", 0); const uint32_t lo = 0x00700000, sz = 0x00800000; ftruncate(fd, sz);
     if (mmap((void *)(uintptr_t)lo, sz, 3, MAP_SHARED | MAP_FIXED, fd, 0) == MAP_FAILED || mmap((void *)(uintptr_t)(lo | 0x30000000u), sz, 3, MAP_SHARED | MAP_FIXED, fd, 0) == MAP_FAILED) return 2;
@@ -51,7 +52,7 @@ int main(int argc, char **argv) {
         for (uint32_t i = 0; i < 64; i++) W(S + 0x4000 + 4 * i) = rnd(1u << 31);
         for (uint32_t k = 0, n = 1 + rnd(40); k < n; k++) {
             const uint32_t s = S + 0x100 * k;
-            switch (rnd(12)) {
+            switch (rnd(14)) {
             case 0: case 1: case 2: {
                 const uint32_t m = 1 + rnd(rnd(3) ? 2 : 6), r = regs[rnd(sizeof regs)], v = rnd(4) ? 0x5000D : rnd(1u << 31), hi = rnd(3) ? rnd(3) : rnd(1024);
                 W(s) = m | (rnd(2) ? 0x8000 : 0); W(s + 4) = rnd(12) ? 0x10000000u : 0x10004000u; W(s + 8) = 0xE;
@@ -68,6 +69,14 @@ int main(int argc, char **argv) {
                 W(s) = 0x8000 | m; W(s + 4) = 0x10000000u; W(s + 8) = 0xE;
                 for (uint32_t j = 0; j < m; j++) { const uint32_t r = mat[i][j], x = rnd(r == 6 ? 2 : 9) ? 0 : 1 + rnd(3); W(s + 16 + 16 * j) = r * 77 + x; W(s + 20 + 16 * j) = r == 6 ? 0x20000000u + x : x == 3; W(s + 24 + 16 * j) = r; }
                 __wrap_func_00538210(s); break; }
+            case 12: {           /* the registers marked in a shadow set, now and then one that only a packet can hold */
+                const uint32_t i = rnd(2), at = 0x008A4350u + 0x160 * i;
+                for (uint32_t j = 0; j < 8; j++) if (rnd(4)) { const uint32_t w = at + 16 * (2 * j + i); W(w) = rnd(4) ? 0x5000D : rnd(1u << 31); W(w + 4) = rnd(3) ? 0xA0000005u : rnd(1u << 31) * 2;
+                                                               W(w + 8) = rnd(40) ? mat[2][j] + (i && mat[2][j] != 0x1B && mat[2][j] != 0x3B) : regs[rnd(sizeof regs)]; }
+                __wrap_func_005380D0(i);
+                for (uint32_t j = 0; j < 22; j++) if (W(at + 16 * j + 8) | W(at + 16 * j + 12)) { puts("a mark is left"); return 1; }
+                break; }
+            case 13: if (!rnd(3)) W(c + 0x48) = 0x13000000u; break;   /* a code that does something waits */
             case 11: {           /* a packet the game fills: vertices, or a tag with registers in it */
                 const uint32_t g = G, d = __wrap_func_00537960(g, 0), bad = !rnd(4), m = 1 + rnd(3);
                 W(d) = 0x8000 | m; W(d + 4) = (bad ? 2u : 3u) << 28; W(d + 8) = bad ? 0x6E : 0x412; W(d + 12) = 0;
@@ -84,14 +93,17 @@ int main(int argc, char **argv) {
             const uint32_t q = W(t) & 0xFFFF, id = W(t) >> 28, a = W(t + 4), c0 = W(t + 8), c1 = W(t + 12);
             nt++;
             if (c0 & 0x80FFFFFFu || !(0xB00C1u >> (c0 >> 24) & 1)) { printf("first code %08x\n", c0); return 1; }
+            code0(c0);
             if (c1 >> 24 == 0x08) { if (id != 3 || q) return 1; nr++; for (uint32_t k = 0; k <= (c1 >> 8 & 1); k++) if (!memchr(ok, (c1 & 0xFF) + k, sizeof ok)) { printf("record of register %02x\n", (c1 & 0xFF) + k); return 1; } else ad((c1 & 0xFF) + k, (uint64_t)(c1 >> 16 & 0xFF) << 32 | a); }
             else if (c1 >> 24 == 0x09) { nr++; if (id != 3 || !memchr(ok, q >> 8, sizeof ok)) return 1; ad(q >> 8, (uint64_t)((q & 0xFF) << 24 | (c1 & 0xFFFFFF)) << 32 | a); }
             else if (c1 >> 24 == 0x0A) { nc++; if (id != 3 || q || !kept(a, c1 & 0xFFFFFF)) { printf("run %u: kept registers differ\n", run); return 1; } }
+            else if (id == 3 && !q && !c1 && c0) ;                    /* the waiting code alone */
             else if (id == 5) printf("call %08x\n", a);
             else if (c1 >> 24 == 0x51) { if ((c1 & 0xFFFF) != q) return 1; packet(a, q); }
             else { printf("ref %u code %08x", q, c1); /* the mark "VU1 has these already": a start off 64 bytes (the game has none) is aligned by the first packet, not by a record, and until then the slow way marks nothing */
                    for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", un && i == 1 && W(a + 4) == 0x5A4D ? 0 : W(a + 4 * i)); puts(""); }
         }
+        code0(W(c + 0x48));
     }
     fprintf(stderr, "%u tags, %u records, %u comparisons\n", nt, nr, nc);
     return 0;
