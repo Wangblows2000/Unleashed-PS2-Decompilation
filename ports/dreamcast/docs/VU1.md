@@ -2000,7 +2000,7 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 - Converter: the AFS build plugin for `.sno` leaves. A rigid vertex list {flags 5 6 9 0xA, qwc, packet} gets, in place
   of the VIF1 codes, {magic, words, batches | format, vertices, sphere grid}, 16 bytes per batch {vertices << 26 | strip
   starts, sphere centre on a 16-bit grid, radius, largest strip radius}, before them (since sno-nm1-v14) one such entry for the
-  whole mesh {smallest alpha, centre, radius / 2 of a sphere around the batches' spheres, smallest strip radius, largest batch
+  whole mesh {smallest alpha (8 bits), largest |u| and |v| (12 bits each, x 256, rounded up; 0: not said), centre, radius / 2 of a sphere around the batches' spheres, smallest strip radius, largest batch
   radius} (`dc_nm1_all_t`; batches: `dc_nm1_batches`), and the batches' position / colour or normal / uv
   words, copied bit for bit. Dropped: per batch 17 words of codes, header and GIF tag plus alignment NOPs (the header and
   tag are functions of n: checked per batch, a packet with any other word stays VIF codes). The file is compacted: NOF0
