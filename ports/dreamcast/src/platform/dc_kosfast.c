@@ -31,12 +31,13 @@ static void holly_irq(irq_t src, irq_context_t *ctx, void *data) {
     uint32_t m;
     if (n) {
         ISTNRM = n; run(tab[0], n & 0x3FFFFFFFu, 0);
-        void (*const f)(void) = dc_holly_end;
-        if (f) { dc_holly_end = 0; f(); }
+        if (!(n >> 30)) goto end;
     }
-    if (n && !(n >> 30)) return;
     if ((m = ISTEXT) != 0) { ISTEXT = m; run(tab[1], m, 0x100); }
     if ((m = ISTERR) != 0) { ISTERR = m; dc_holly_err |= m; dc_ta_err |= m; run(tab[2], m, 0x200); }
+end:;
+    void (*const f)(void) = dc_holly_end;
+    if (f) { dc_holly_end = 0; f(); }
 }
 
 /* ---------------- uptime ---------------- */
