@@ -2994,15 +2994,16 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
     }
     uint32_t page = (va - r->va) / DC_VM_FRAME, off = (va - r->va) % DC_VM_FRAME;
     if (!pg_has(r, page, va)) return 0xFFFFFFFFu;
-    if (r->pt[page] == NONE) {
+    const uint16_t p = r->pt[page];                       /* once: the page can be evicted between two looks */
+    if (p == NONE) {
         uint32_t m;
         const uint8_t *d = mx_at(va, &m);                 /* its frame can turn after pg_has */
         if (!d) return 0xFFFFFFFFu;
         if (run) *run = DC_VM_PART - off % DC_VM_PART;
         return ((uintptr_t)d & 0x1FFFFFFFu) + off % DC_VM_PART;
     }
-    const uint32_t i = r->pt[page] & ~PT_PART;
-    if (run) *run = r->pt[page] & PT_PART ? DC_VM_PART - off % DC_VM_PART : DC_VM_FRAME - off;
+    const uint32_t i = p & ~PT_PART;
+    if (run) *run = p & PT_PART ? DC_VM_PART - off % DC_VM_PART : DC_VM_FRAME - off;
     return (((uintptr_t)pool + i * DC_VM_FRAME) & 0x1FFFFFFFu) + off;
 }
 int dc_vm_resident(uint32_t va) {
