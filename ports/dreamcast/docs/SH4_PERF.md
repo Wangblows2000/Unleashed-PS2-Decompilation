@@ -652,10 +652,18 @@ measures it after the link and, when more than 2 KiB are free, has the split and
 by byte, not in steps of 16 KiB. The same check fails the link when an item is not at its place, and when `_end` passes `END_LIMIT` (Makefile); its line in the log:
 `order_check: N items at their place ..., M behind the list: NAME size/room, ...; _end X: N KiB of RAM behind it`. Regenerate after a merge that changes many hot functions. Input: windows of the same release-flag ELF, one or more pads; ~8 minutes:
 
+    tools/prof/neworder.sh ELF native_secs.txt "TRACES" "HELD BACK" OUT [SECONDS] [SEEDS]     # once a batch, after newblocks.sh and a link: the order in the file is its head
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 OUT_TUT/cachesim_0 OUT_TUT/cachesim_1 --seconds 600 --seeds 3
     ... OTHER_ELF:OUT/cachesim_0        # a window of another ELF of the same sources, moved by symbol name
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 ... --check     # ELF's own layout against the order file
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 ... --data --seconds 120      # only the "data:" lines again (needs build/native_secs.txt of the tree)
+
+**The search** (`ilayout.cpp`, 2026-12-27): first a graph of line pairs (references to one with the other in between, each worth the chance that nothing else has hit the
+set already), where a move costs microseconds: 9 million moves in 600 s of processor time against 41,000 of the exact count alone. The exact count then judges the result and polishes it.
+Seven windows of c21b's traces (3 of them late): instruction misses 1,019k -> 733k, data cost -9 %. Held back: Egg Base 354k -> 252k (-29 %; the search before: -24 %), Spagonia -23.5 % (-17.6 %).
+Three starts end within 1 %: one is enough. What is left is nearly all code that comes back after more than 256 other lines: only less code a mesh helps there, not a better order.
+**Running the stages of the mesh path over groups of meshes** (all packets, then all state, then all strips) was replayed on late 0x06 with 64 bytes a mesh in a queue: with this order
+strips apart from the rest save 8.6k instruction misses an update and cost 11.9k data misses, all nine stages apart -23k and +22k. Not worth writing: each stage loads the mesh's data again.
 
 ### Code lines a mesh (hw-state 2026-12-24)
 An ordinary mesh runs ~330 lines of code (32 bytes each) against 256 in the instruction cache, so nearly every line is missed again at the next mesh. Count **lines a mesh**, not instructions:
