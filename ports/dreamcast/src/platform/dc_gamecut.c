@@ -41,6 +41,7 @@
 #define GC_ARGS uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, \
     float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19
 
+uint32_t dc_game_section(void) { return GC_W32(0x0087F7CCu); }   /* its section, + 0x1C */
 uint32_t dc_game_stage(void) { return GC_W32(0x0087F7B0u); }   /* CGameSetting stage id (PVR-PEAK line, src/pvr/pvr_ta.c) */
 
 #define HUD_MGR   0x00872C08u   /* D_00872C08 (gp-0x5368): mode manager, +0x28 = mode */

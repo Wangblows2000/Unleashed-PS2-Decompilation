@@ -295,6 +295,11 @@ static int build(const char *const *pre, int npre, uint32_t beat) {
       if (&dc_cri_seen) line("%s vs%lu w%lx", d, (unsigned long)dc_cri_seen[0], (unsigned long)dc_cri_seen[1]); else line("%s", d);
       line("%s", c); if (dc_disc_diag2) { dc_disc_diag2(c, sizeof c); line("%s", c); } }
     { char p[64] = "pvr -"; if (dc_pvr_diag) dc_pvr_diag(p, sizeof p); line("%s", p); if (dc_pvr_diag2) { dc_pvr_diag2(p, sizeof p); line("%s", p); } }
+    for (uint32_t i = 0; &dc_holly_recs && i < dc_holly_recs; i++) {   /* first of each error bit */
+        const dc_holly_rec_t *const r = &dc_holly_rec[i];
+        line("E%lx st%lx.%lx n%lu/%lu s%lup%lu t%lx o%lx v%lx", (unsigned long)r->bits, (unsigned long)r->stage, (unsigned long)r->section, (unsigned long)r->scene,
+             (unsigned long)r->draws, (unsigned long)r->set, (unsigned long)r->pass, (unsigned long)r->tgt, (unsigned long)r->o, (unsigned long)r->v);
+    }
     line("perf %s", dc_hud_text && dc_hud_text()[0] ? dc_hud_text() : "-");
     /* threads: main, the EE token holder, every other thread not parked on its EE gate; gate-parked ones on one line */
     int cur = dc_ps2k_cur_thread ? dc_ps2k_cur_thread() : 0, done[MAXT] = { 0 };

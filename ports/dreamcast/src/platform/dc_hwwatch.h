@@ -37,6 +37,13 @@ __attribute__((weak)) volatile uint32_t dc_perf_passes, dc_perf_pass_waits, dc_p
  * line still wrong after 3 rewrites, the page went elsewhere. Scene of which the TA stored less than was sent (src/pvr/ta_itp.h) */
 enum { DCV_UPL, DCV_LATE, DCV_L2, DCV_L2RD, DCV_DMA, DCV_ANON, DCV_ANBAD, DCV_ANRD, DCV_ANSTUCK, DCV_TASHORT, DCV_N };
 __attribute__((weak)) volatile uint32_t dc_perf_vf[DCV_N];
+/* When a SB_ISTERR bit came for the first time since boot (src/pvr/pvr_ta.c dc_holly_new): the new bits, stage and section of the game, the number of the scene that
+ * was in the TA (ta_open), its buffer set, passes ended, target (VRAM offset, 0: the display), words of its overflow area and bytes of vertices the TA had stored
+ * (its registers; ~0: not usable), and the scene that was being drawn (0: none; bits 1 and 2 are of that one). One entry an interrupt, the first DC_HOLLY_RECS. */
+#define DC_HOLLY_RECS 4
+typedef struct { uint32_t bits, stage, section, scene, set, pass, tgt, o, v, draws; } dc_holly_rec_t;
+extern dc_holly_rec_t dc_holly_rec[DC_HOLLY_RECS] __attribute__((weak));
+extern volatile uint32_t dc_holly_recs __attribute__((weak));
 __attribute__((weak)) volatile uint32_t dc_perf_vtest;   /* stats builds: read-back self-test at boot (dc_zvram.c): 0 not run, 1 ok, 2 failed */
 __attribute__((weak)) volatile uint32_t dc_perf_fifo;    /* CPU bursts to the TA / texture port that found its FIFO not empty (dc_dma.c) */
 __attribute__((weak)) volatile uint32_t dc_perf_gd[3];   /* GD-ROM since boot: repeated reads, drive starts, pages wrong after a good read (read again) */
