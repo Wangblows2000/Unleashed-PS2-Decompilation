@@ -39,7 +39,7 @@ static kthread_t me, game, *thd_current = &me, *bg_thd = &me;
 static unsigned bg_v = ~0u; static volatile uint8_t bg_touched;
 static void (*bg_mid)(unsigned v);
 static int dc_lz_aborted; static int (*dc_lz_yield)(void);
-static enum { COLD, HOT, READY, REFUSED } mode;
+static enum { COLD, HOT, READY, REFUSED, INUSE } mode;   /* INUSE: a sweep finds every page in use, no victim */
 static uint32_t picks, squeezed, fails;
 static jmp_buf out; static uint32_t wakes, clk = 5000, upd_n, upd_ms;   /* upd_ms: length of an update, 0 = none ever ends */
 static int irq_disable(void) { return 0; }
@@ -51,7 +51,7 @@ static uint32_t anon_frame_raw(void) { return nafree ? afree[--nafree] : 0; }
 static int kept_frame(void) { return 0; }
 static int play_raw(void) { return 1; }
 static uint32_t zr_reclaim(void) { squeezed++; return 0x100000u; }
-static uint32_t zr_reclaim_(unsigned *v, uint32_t *h) { *v = picks++ % ZN; *h = 1; fref[*v] = 0; return 0; }
+static uint32_t zr_reclaim_(unsigned *v, uint32_t *h) { if (mode == INUSE) { picks++; return 0; } *v = picks++ % ZN; *h = 1; fref[*v] = 0; return 0; }
 static uint16_t use64(void) { return 0; }
 static uint32_t now_ms(void) { return clk; }
 static uint64_t timer_ns_gettime64(void) { return 0; }
@@ -117,6 +117,8 @@ int main(void) {
         start(m, 2); run(4000);                           /* 12 s, 6 updates */
         CHECK(picks <= 8 * BG_WASTE && picks >= 5 * BG_WASTE && nafree == 2, "%s, updates of 2 s: %u picks in 6 updates (want %u each), free %u", nm[m], picks, BG_WASTE, nafree);
     }
+    start(INUSE, 2); run(4000);
+    CHECK(picks >= 5 && picks <= 8 && nafree == 2, "every page in use, updates of 2 s: %u sweeps in 6 updates (want one each)", picks);
     upd_ms = 1;
     start(HOT, 0); run(10);
     CHECK(squeezed > 0, "no frame at all: nothing stored");
