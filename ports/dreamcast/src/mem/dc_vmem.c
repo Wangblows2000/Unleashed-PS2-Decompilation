@@ -1890,6 +1890,13 @@ static int bg_wait(uint32_t ff) {                /* IRQs off, ff frames free (no
     return 1;
 }
 static void bg_wasted(void) { if (++bg_wn == BG_WASTE) { bg_wms = now_ms(); bg_wu = upd_n; } }
+/* Out of play, while the store still holds lent head slots it had no room to give back (dc_vm_zr_reclaim): BG_LENT more. The
+ * evictor stops at BG_RESERVE and the reclaim takes only frames above it, so without this no slot came back but by chance, and
+ * the code pages pinned for them stayed pinned (0x18, restart after a fall: 13 of 14 at play end, 8 still 4.5 s later, three
+ * other code pages in turn through the frames left). Each slot wants one frame; four a tick of play_watch (250 ms). */
+#define BG_LENT 4u
+static uint8_t bg_lent;
+static uint32_t bg_goal(void) { return BG_RESERVE + (bg_lent && !play_raw() ? BG_LENT : 0u); }
 static void *anon_evict(void *a) {
     (void)a;
     for (;;) {
@@ -1899,7 +1906,7 @@ static void *anon_evict(void *a) {
             if (thd_each(ready_cb, NULL)) { irq_restore(o); break; }   /* another thread wants the CPU: not idle */
             uint32_t ff = frames_free(), x, h1 = 0;
             unsigned v = ~0u;
-            if (ff >= BG_RESERVE) {                      /* reserve full: restore the next pages of the sequence ahead */
+            if (ff >= bg_goal()) {                       /* reserve full: restore the next pages of the sequence ahead */
                 int did = 0;
                 unsigned out = 0;
                 uint16_t n64 = use64();
@@ -2086,13 +2093,15 @@ uint32_t dc_vm_zv_yield_at(uint32_t a) { return a ? zv_yield_(a) : 0; }
  * lend: such a slot joins the store as a zframe texture pressure never takes (dc_zr_vlend). migrate: RAM zframes move
  * into free VRAM, one dc_zr_compact per IRQ-off step (at most 31 x 2 KiB of block moves), their pool frames back to
  * ANON. reclaim: the lent zframe leaves the store (dc_zr_vtake); its blocks go to free blocks elsewhere, plus free pool
- * frames above the evictor's reserve, never a compress (no storm at a pause): 0 = no room now, ask again later. */
+ * frames above the evictor's reserve, never a compress here (no storm at a pause): 0 = no room now, ask again later; the
+ * evictor makes the room in idle time (bg_goal). */
 static struct { uint32_t lend, migr, take, nroom; } zls;   /* census: lent, zframes migrated, taken back, no room */
 int dc_vm_zr_lend(uint32_t a) {
     if (!fown || !a) return 0;
     int o = irq_disable(), ok = dc_zr_vlend(a);
     irq_restore(o);
     zls.lend += ok != 0;
+    bg_lent = 0;
     return ok;
 }
 unsigned dc_vm_zr_migrate(unsigned max) {
@@ -2121,6 +2130,7 @@ int dc_vm_zr_reclaim(uint32_t a) {
         dc_zr_addframe(f);
     }
     if (!got) { dc_zr_vabort(); zls.nroom++; } else zls.take++;
+    bg_lent = dc_zr_vlent() && (!got || bg_lent);
     for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
     anon_used_update();
     irq_restore(o);
