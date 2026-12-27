@@ -31,6 +31,7 @@ static void grow(int l, lay_t *k) { bad += k->d != k->dend; k->d = chunk(l, ++us
 static void put(const dc_nm1_ev_t *r, uint32_t *d, uint32_t n, uint32_t l) { for (uint32_t i = 0; i < n; i++, d += 8) { d[0] = 0xE0000000u; for (uint32_t j = 1; j < 8; j++) d[j] = (r[i].o * 16 + j + l) * 2654435761u; } }
 #define U_ENV(r, u, d, n) put(r, d, n, 8)
 #define dc_skin_e3(r, u, d, n, m) put(r, d, n, 8)
+#define dc_skin_e13(r, u, d1, d2, n, uv, m) (put(r, d1, n, 0), put(r, d2, n, 8))
 #define dc_skin_e(r, u, d, n, uv) put(r, d, n, 0)
 #define dc_skin_e1(r, u, d, n, uv) put(r, d, n, 0)
 C

@@ -1,0 +1,17 @@
+! two entries' u v as 16-bit floats, rounded, u in the upper half
+.ptr r4 64
+	mov.l	@(16,r4),r1	!R50
+	mov.l	@(20,r4),r2
+	mov.l	@(48,r4),r6	!R51
+	mov.l	@(52,r4),r7
+	add	r3,r1
+	add	r3,r2
+	swap.w	r1,r1
+	add	r3,r6
+	add	r3,r7
+	swap.w	r6,r6
+	xtrct	r1,r2
+	xtrct	r6,r7
+	mov.l	r2,@(16,r4)	!L
+	mov.l	r7,@(48,r4)	!L
+	add	#64,r4
