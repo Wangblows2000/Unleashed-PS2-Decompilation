@@ -182,7 +182,7 @@ static uint32_t l2_due(uint32_t pg) {
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
         if (pg >= FK_BASE) { const uint32_t k = pg - FK_BASE; return fk_gen[k] != fk_now ? ~0u : fk_ls[k] && !fk_pl[k] ? (!play_on ? DUE_LIST_LOAD : fk_ah[k] ? DUE_AHEAD : DUE_LIST) : fk_ah[k] ? ~0u : !play_on || fk_pl[k] > 1 ? DUE_FILE : !fk_pl[k] && fk_npl >= FK_MANY ? DUE_LIST : DUE_FILE_IDLE; }
         if (play_on && play_pi[pg]) return DUE_RAN;
-        if (pg - next_pg < next_n || (play_on && pg - warm_pg < warm_n)) return DUE_NEXT;
+        if (pg - next_pg < next_n || (play_on && (pg - warm_pg < warm_n || pg - vu_pg < vu_n))) return DUE_NEXT;
         if (left && pg - vu_pg < vu_n) return 0;          /* the play's microcode after a play: a restart wants it at once (3 disc reads in its first updates, 0.13 s) */
         if (pg < L2_HEAD || pg - vu_pg < vu_n || pg - warm_pg < warm_n) return DUE_LAST;
         if (play_on && pg - ev_pg < ev_n) return DUE_EVENT;
@@ -1611,16 +1611,12 @@ static void sl_tick(void) {                              /* reporter thread, in 
 }
 #endif
 /* What every play runs first and no load does: the resident overlays' hot blocks (ENM_NIGH at night: ovl_fill refilled its hot page at every
- * eviction), then the gameplay VU1 microcode (run every frame; placed past the game code, outside the cluster): <= 3 pages */
-static uint32_t first_pages(uint32_t *pg) {
-    uint32_t n = dc_overlay_hot_pages ? dc_overlay_hot_pages(pg, PW_MAX / 4) : 0;
-    if (__cold_vu1_play && __cold_vu1_play_end)
-        for (uint32_t va = (uint32_t)(uintptr_t)__cold_vu1_play & ~(DC_VM_FRAME - 1), k = 0;
-             va < (uint32_t)(uintptr_t)__cold_vu1_play_end && k < 3 && n < PW_MAX; va += DC_VM_FRAME, k++) pg[n++] = va;
-    return n;
-}
+ * eviction). The gameplay VU1 microcode is only read before the play, not pinned: the programs still in it are those without a native version,
+ * which a play runs now and then; its page leaves its frame for a VRAM slot (1 ms back) and has the rank of the next tier there (l2_due). */
+static uint32_t first_pages(uint32_t *pg) { return dc_overlay_hot_pages ? dc_overlay_hot_pages(pg, PW_MAX / 4) : 0; }
 static void play_watch(void) {
     static uint32_t other, next, tries, active, hot_tick, lend_tick, pg[PW_MAX];
+    static uint8_t ready;                                     /* the block below was done in this load */
     static uint32_t warm_key;                                 /* mode (+ stage load) the warm tier was loaded for; 0 in play */
     if (!__cold_tier_play || !__cold_tier_night || !__cold_tier_play2 || !cold_lo) return;
     int ok;
@@ -1634,8 +1630,10 @@ static void play_watch(void) {
     if (mp && ok && ms == MS_INIT && other && !active && game_word(mp + 0x20, &ok) == 8u && ok) {
         /* The stage is set up: what the play runs first comes now, pinned, while the game still loads. Read at the play start it was a drive
          * command each in the first two updates (300-480 ms); kept in VRAM through the load it cost the slots of the stage's file pages. */
-        if (!core_pinned && !core_pages) {
+        if (!ready && !core_pinned && !core_pages) {
+            ready = 1;
             dc_vm_mix(NULL, 0);                               /* as at the stage entry */
+            for (uint32_t k = 0; k < vu_n; k++) (void)*(volatile uint32_t *)(uintptr_t)(cold_lo + (vu_pg + k) * DC_VM_FRAME);
             core_pages = first_pages(pg);
             for (uint32_t k = 0; k < core_pages; k++) { (void)*(volatile uint32_t *)(uintptr_t)pg[k]; core_pinned += (uint32_t)dc_vm_pin(pg[k], 1, 1); }
             printf("cold: before the play: %lu of %lu pages pinned\n", (unsigned long)core_pinned, (unsigned long)core_pages);
@@ -1643,6 +1641,7 @@ static void play_watch(void) {
         }
         return;
     }
+    ready = 0;
     ok = 1;
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
         uint32_t key = m == MODE_ACTION ? (ok && ms && ms < MS_PLAY ? 0x100u : 0u) : m == 6 || m == 14 || m == 15 ? m : 0;   /* adventure, world, scenario */
