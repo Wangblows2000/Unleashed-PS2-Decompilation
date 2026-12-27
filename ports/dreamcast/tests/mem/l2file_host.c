@@ -616,7 +616,8 @@ static void slot_new(uint32_t pg, uint32_t idle) {
 static int slot_give(void) { const uint32_t a = dc_cold_l2_give(0, ~0u); if (a) pvr_mem_free((void *)(uintptr_t)a); return a != 0; }
 static void sweep(uint32_t n) { while (n--) { if (!next_f) { fpg[0] = 47; ftag[0] = 0xFFFF; } next_keep(); if (next_f) { next_rq.state = DC_DISC_REQ_OK; next_poll(); } } }
 static void rawslots(void) {
-    const uint32_t np = next_pg, nn = next_n, wp = warm_pg, wn = warm_n, F = FK_BASE + 1;
+    const uint32_t np = next_pg, nn = next_n, wp = warm_pg, wn = warm_n, en = ev_n, F = FK_BASE + 1;
+    ev_n = 0;                                             /* 39..44 in the random part: a link's tiers do not overlap */
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     memset(l2_of, 0, sizeof l2_of); memset(play_pi, 0, sizeof play_pi); memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(next_try, 0, sizeof next_try);
     memset(fk_pl, 0, sizeof fk_pl); memset(fk_ls, 0, sizeof fk_ls); memset(fk_ah, 0, sizeof fk_ah); memset(fk_in, 0, sizeof fk_in); memset(fkey, 0, sizeof fkey); fk_npl = 0; vu_n = 0;
@@ -643,7 +644,7 @@ static void rawslots(void) {
     l2_nv -= L2_FLOOR;
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     memset(fk_pl, 0, sizeof fk_pl); memset(play_pi, 0, sizeof play_pi); memset(next_try, 0, sizeof next_try); memset(fkey, 0, sizeof fkey); fk_npl = 0;
-    next_pg = np; next_n = nn; warm_pg = wp; warm_n = wn;
+    next_pg = np; next_n = nn; warm_pg = wp; warm_n = wn; ev_n = en;
 }
 static int d_busy; int dc_disc_idle(void) { return !d_busy; }
 /* the event tier: read last, over file pages nobody asked for only; the raw tier takes its slots back at once, and then the drive comes to rest */
