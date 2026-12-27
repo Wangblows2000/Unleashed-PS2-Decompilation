@@ -2063,7 +2063,7 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
      * refused pages untouched for seconds, no way out, and the pages in use went round in the rest (night 0x4E, first 9 s of play: 50 stores + 40
      * restores per 2 s).  While pages come back, a code slot that costs little (an empty one, a spare copy, a page idle for long) goes to one of them */
     if (cycle && play_raw() && dc_cold_l2_give)
-        while (now > empty + n && n < RT_STEP && nrt < RT_MAX) {
+        while ((now < RT_STEP ? now : RT_STEP) > empty + n && nrt < RT_MAX) {   /* no more empty ones than the clock fills in a flip */
             void *p = (void *)(uintptr_t)dc_cold_l2_give(0, ~0u);
             if (!p || !rt_add(p)) break;
             n++; rts.taken++;
