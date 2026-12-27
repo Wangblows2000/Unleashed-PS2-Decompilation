@@ -3825,6 +3825,8 @@ void dc_vm_note_write(uint32_t va, uint32_t len) {
         if (fdropped(r, pg) && !whole) {
             uint32_t sr; __asm__ volatile("stc sr, %0" : "=r"(sr));
             if (can_block(sr) || file_refill(r, pg, (uint32_t)(uintptr_t)__builtin_return_address(0) | 1u)) {
+                extern void dc_dbgio_sync(void) __attribute__((weak));
+                if (dc_dbgio_sync) dc_dbgio_sync();   /* the text goes straight to the line */
                 dbglog(DBG_DEAD, "dc_vmem: FATAL dropped file page %08lx partly rewritten by a transfer: %s (thread '%s')\n",
                        (unsigned long)(r->va + off), can_block(sr) ? "thread cannot block" : "re-read failed", thd_current ? thd_current->label : "?");
                 dc_vm_stats.fatal++;
