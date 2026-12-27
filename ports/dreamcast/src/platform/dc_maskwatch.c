@@ -2,6 +2,7 @@
  * interrupts masked, or on the interrupt thread (dc_ps2k_intc.c)?  There a page that is away is fatal, or leaves a handler
  * half done; whether it is away at that moment is chance, so every entry is looked at, page there or not.  The link wraps the
  * functions with stubs (tools/maskwatch.py -> build/maskwatch.S); an entry that is wrong comes here before the function runs.
+ * Inside a real interrupt SR.BL is set and IMASK as it was; there a TLB miss resets the machine: looked at too.
  * Expected: no "maskwatch: ... entered" line. The report names those that ran. The game disc has none of this. */
 #ifndef DC_NOSTATS
 #include <kos.h>
@@ -19,9 +20,12 @@ void dc_maskwatch_hit(uint32_t fn, uint32_t pr, uint32_t sr) {
     const int fresh = i == n && n < 32;
     if (fresh) { was[n].fn = fn; was[n].pr = pr; n++; }
     irq_restore(o);
-    if (fresh) printf("maskwatch: %08lx entered %s, sr %08lx, from %08lx, thread '%s'\n", (unsigned long)fn,
-                      sr & 0xF0u ? "with interrupts masked" : "on the interrupt thread", (unsigned long)sr, (unsigned long)pr,
-                      thd_current ? thd_current->label : "?");
+    if (!fresh) return;
+    char b[160];                             /* (no printf: stdout's lock cannot be waited for here) */
+    snprintf(b, sizeof b, "maskwatch: %08lx entered %s, sr %08lx, from %08lx, thread '%.24s'\n", (unsigned long)fn,
+             sr >> 28 & 1u ? "inside an interrupt" : sr & 0xF0u ? "with interrupts masked" : "on the interrupt thread", (unsigned long)sr, (unsigned long)pr,
+             thd_current ? thd_current->label : "?");
+    dbgio_write_str(b);
 }
 extern int dc_cold_playing(void);
 void dc_maskwatch_report(void);

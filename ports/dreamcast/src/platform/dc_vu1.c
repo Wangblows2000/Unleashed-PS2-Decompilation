@@ -1272,8 +1272,10 @@ static inline __attribute__((always_inline)) int sd_run_fp(sd_m_t *const m, cons
 #endif
     return 1;
 }
-/* a single quad of d8dd38e2 as three streams, its program's init noted and its constants unchanged since: dc_quad.c, no init, no kernel */
+/* a single quad of d8dd38e2 as three streams, its program's init noted and its constants unchanged since: dc_quad.c, no init, no kernel.
+ * (As one V4-32 UNPACK, shape S, its words are dc_quad_draw's input as they stand: what the game writes itself, vertex by vertex.) */
 static __attribute__((noinline)) int sd_quad(const dc_sd_batch_t *const b) {
+    if (b->fmt == DC_SD_SHAPE_S) return dc_quad_draw(&dc_vu1, b->hdr);
     uint32_t in[56] __attribute__((aligned(8)));
     const float *const uv = (const float *)b->uv;
     memcpy(in, b->hdr, 16); memcpy(in + 4, b->tag, 16);
@@ -1288,7 +1290,7 @@ static __attribute__((noinline)) int sd_quad(const dc_sd_batch_t *const b) {
 }
 static __attribute__((noinline)) int sd_run(sd_m_t *const m, const uint32_t cl, const uint32_t wl, const uint32_t st, const uint32_t nu) {
     const uint32_t fp = sd_fpscr(), s = m->s;
-    if ((dc_vu1_noted == 1) & (uint32_t)(m->b.n == 4) & !dc_vu1_cnew & !(m->b.fmt & ~(uint32_t)DC_SD_COL_USN) & (uint32_t)(fp == (fp | 1u | (1u << 18)))
+    if ((dc_vu1_noted == 1) & (uint32_t)(m->b.n == 4) & !dc_vu1_cnew & (!(m->b.fmt & ~(uint32_t)DC_SD_COL_USN) | (m->b.fmt == DC_SD_SHAPE_S)) & (uint32_t)(fp == (fp | 1u | (1u << 18)))
         && dc_vu1_progs[s].key == 0xd8dd38e2u && dc_quad_draw) {
         TAIL_SYNC();
         if (sd_quad(&m->b)) {

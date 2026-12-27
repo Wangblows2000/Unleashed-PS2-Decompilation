@@ -849,14 +849,19 @@ def main():
         if p2 in entry_of: lp[entry_of[p2]] = why
     # --wrap (Makefile GAME_WRAPS): game_funcs maps the PS2 address to the platform's __wrap_X, which calls the
     # translated original through __real_X = X. X is no game_funcs entry, so neither the mapping nor the literal
-    # supplement below reaches it: pin X with its wrapper (its PS2 callees are already in the closure).
+    # supplement below reaches it: pin X with its wrapper (its PS2 callees are already in the closure); the same for a
+    # wrapper the supplement finds (a stats disc's maskwatch stub has no literal of its own to its original).
     byname = {v[0]: k for k, v in syms.items() if isinstance(k, int) and isinstance(v, tuple)}
     nwrap = 0
-    for e in list(lp):
+    def original(e):
         nm = syms[e][0]
         if nm.startswith('___wrap_') and '_' + nm[len('___wrap_'):] in byname:
             r = byname['_' + nm[len('___wrap_'):]]
-            if r not in lp: lp[r] = 'wrapped'; nwrap += 1
+            if r not in lp: return r
+        return None
+    for e in list(lp):
+        r = original(e)
+        if r is not None: lp[r] = 'wrapped'; nwrap += 1
     if nwrap: log('wrapped originals of pinned __wrap_ functions: %d' % nwrap)
     # SH-4 supplement (fixed point): functions a pinned function references in its SH-4 code (translated direct
     # calls and function pointers go through literal-pool words). With relocations in the ELF (link with
@@ -871,6 +876,8 @@ def main():
         while work:
             e = work.pop()
             nm, sz = syms[e]
+            r = original(e)
+            if r is not None: lp[r] = 'wrapped'; work.append(r); nsup += 1
             for k in range(bisect.bisect_left(roff, e), bisect.bisect_left(roff, e + sz)):
                 x = rel[k][1]
                 if (x in shset or COLD_LO <= x < COLD_HI) and x in fstart_sh and x not in lp and syms[x][0] not in COMPARED.get(nm, ()):
@@ -880,6 +887,8 @@ def main():
         while work:
             e = work.pop()
             nm, sz = syms[e]
+            r = original(e)
+            if r is not None: lp[r] = 'wrapped'; work.append(r); nsup += 1
             b = rd(e, (sz + 3) & ~3) or b''
             for k in range(0, len(b) - 3, 4):
                 x = struct.unpack_from('<I', b, k)[0]
