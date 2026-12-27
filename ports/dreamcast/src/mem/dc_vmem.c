@@ -257,6 +257,8 @@ static inline int raw_delta(const region_t *r, uint32_t pg) { return r->czh && r
 static uint16_t adh[NSBH];
 static uint32_t adv[NSBH];
 static uint8_t adq[NSBH];
+static uint8_t adt[NSBH];               /* ad_ahead: tries that brought no AD (other bytes on the disc, no handle); 2 = given up */
+static uint8_t adu[NSBH];               /* the page left as its AD alone and the play asked for it again: it stays for the rest of this play */
 static struct { uint32_t q, made, refused, nofit, raced, drops, cur, bytes, ms, starved, cut, back; } ad;
 static int fdelta(const region_t *r, uint32_t pg) {     /* DELTA-DROPPED: record, not backed, delta stored (czh) */
     return r->fsa && r->fsa[pg] && !r->apt[pg] && r->fsi && r->fsi[pg] && sdm[r->fsi[pg] - 1] && r->czh && r->czh[pg];
@@ -268,7 +270,7 @@ static void fsub_free(region_t *r, uint32_t pg) { if (r->fsi && r->fsi[pg]) { ad
 static uint32_t *fsub_get(region_t *r, uint32_t pg) {
     if (!r->fsi) return NULL;
     if (r->fsi[pg]) return sbh[r->fsi[pg] - 1];
-    for (unsigned k = 0; k < NSBH; k++) if (!sbo[k]) { sbo[k] = ((uint32_t)(r - reg) << 16 | pg) + 1; sdm[k] = 0; r->fsi[pg] = (uint8_t)(k + 1); return sbh[k]; }
+    for (unsigned k = 0; k < NSBH; k++) if (!sbo[k]) { adt[k] = adu[k] = 0; sbo[k] = ((uint32_t)(r - reg) << 16 | pg) + 1; sdm[k] = 0; r->fsi[pg] = (uint8_t)(k + 1); return sbh[k]; }
     sbfull++;
     return NULL;
 }
@@ -1604,9 +1606,17 @@ static int fdrop_(unsigned i, int mode);
 static uint16_t play64, dry64;          /* use64() at the play start (clock), when a raw slot was refused last */
 static uint8_t dry;                     /* one was, in this play */
 static int cold_use(unsigned i) { const uint16_t n = use64(); return (uint16_t)(n - fseen[i]) >= FCOLD64 && (uint16_t)(n - play64) >= FCOLD64; }
+static int playing(void) { return dc_cold_playing && dc_cold_playing(); }
+static void play_edge(void) {                           /* a play begins (also the one after a death: play_raw() stays 1 over the restart). IRQs off */
+    static int was;
+    const int on = playing();
+    if (on && !was) { play64 = use64(); dry = 0; memset(adu, 0, sizeof adu); }
+    was = on;
+}
 static int list_ok(unsigned i) {
     if (!play_raw()) return (uint16_t)(use64() - fseen[i]) >= FCOLD64;
-    return dry && (uint16_t)(use64() - dry64) < FWARM64 && dc_cold_playing && dc_cold_playing() && cold_use(i);
+    const uint32_t s = reg[fown[i] >> 16].fsi[fown[i] & 0xFFFFu];
+    return dry && s && !adu[s - 1u] && (uint16_t)(use64() - dry64) < FWARM64 && playing() && cold_use(i);
 }
 static inline int ad_stay(unsigned i) {                 /* a page with its AD that may not go now (a drop attempt is a hash for nothing) */
     return ad_has(i) && !list_ok(i) && !base_held(&reg[fown[i] >> 16], fown[i] & 0xFFFFu, -1);
@@ -1728,9 +1738,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
     uint16_t n64 = use64();
     int cleared = 0, changed = 0;
     const int play = play_raw();
-    static int was;
-    if (play && !was) { play64 = n64; dry = 0; }
-    was = play;
+    play_edge();
     uint32_t far = 1;                                     /* file_keep: not asked yet */
     for (unsigned k = 0; k < zn * 6 && !out; k++) {   /* file pages need up to 4 visits */
         unsigned i = zhand;
@@ -3663,6 +3671,7 @@ again:
         r->pst[pg] = dh ? PST_DIRTIED : PST_CLEAN;       /* CLEAN: D=0 from the next miss, a store makes it DIRTIED */
         fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | pg;
         if (own) own_held(r, pg, 1);
+        if (dh && !vr && playing()) adu[r->fsi[pg] - 1u] = 1;
         if (!dh && dc_cold_file_held) dc_cold_file_held(sa, eo, 1);   /* its VRAM copy is a spare one now (with an AD: the base) */
         fref[fidx(f)] = vr ? FR_REF : FR_REF | FR_RR;    /* RR (compress, not drop, next time) is the price of a disc read */
         if (!vr && !fhot_has(sa)) { fhot[fhotn++ % FHOT_N] = sa; fh.add++; }   /* its entry's other pages: not dropped from now on */
@@ -4040,8 +4049,11 @@ static void ad_pass(void) {
     }
 }
 /* The same from the disc, in the drive's and the CPU's idle time (as ra_pass: 8 sectors a command, the end when the game reads or memory is
- * short): in a load for every refused page the game has stored to all over and left alone since the last look (a list made too early shows at the
- * drop: hash), page after page of a file; in play for one that is out of use (cold_use) and has none yet. */
+ * short; in a load it begins when nobody has asked for the drive for three looks, 250 ms each, and any request ends it): in a load for every
+ * refused page the game has stored to all over and left alone since the last look (a list made too early shows at the drop: hash), page after page
+ * of a file; in play for one that is out of use (cold_use) and has none yet. */
+static volatile uint8_t ad_load, ad_quiet;              /* ad_ahead runs in a load; looks since the last request for the drive */
+void dc_vm_disc_asked(void) { ad_quiet = 0; if (ad_load) dc_vm_ahead_stop = 1; }   /* src/platform/dc_disc.c: somebody asks for sectors */
 static int ad_due(uint32_t *rg, uint32_t *pgp) {        /* the next such page from (rg, pg) on, in the order of the files: 1 = there is one */
     const int play = play_raw();
     for (; *rg < (uint32_t)nreg; ++*rg, *pgp = 0) {
@@ -4054,7 +4066,7 @@ static int ad_due(uint32_t *rg, uint32_t *pgp) {        /* the next such page fr
             uint32_t cur[NSUBB], n = 0;
             int o = irq_disable();
             const uint32_t pa = r->apt[pg], slot = r->fsi[pg] - 1u;
-            int ok = pa && r->fsa[pg] && r->fsi[pg] && !adh[slot] && adq[slot] != 2 && (fref[fidx(pa)] & FR_NZ) && (!play || cold_use(fidx(pa)));
+            int ok = pa && r->fsa[pg] && r->fsi[pg] && !adh[slot] && adq[slot] != 2 && adt[slot] < 2 && (fref[fidx(pa)] & FR_NZ) && (!play || cold_use(fidx(pa)));
             if (ok) {
                 const uint32_t h = fhash_sub(pa | 0x80000000u, cur);
                 for (unsigned k = 0; k < NSUBB; k++) n += cur[k] != sbh[slot][k];
@@ -4069,11 +4081,13 @@ static int ad_due(uint32_t *rg, uint32_t *pgp) {        /* the next such page fr
 }
 static void ad_ahead(void) {                            /* anon thread */
     uint32_t rg = 0, pg = 0, f = 0, t1 = 0, t2 = 0;
-    if (!adxf_dc_refill_on || !fown || !afree || code_due() || (play_raw() && !(dc_cold_playing && dc_cold_playing())) || !ad_due(&rg, &pg)) return;
+    if (!adxf_dc_refill_on || !fown || !afree || code_due() || (play_raw() && !playing()) || !ad_due(&rg, &pg)) return;
     int o = irq_disable();
     if (frames_free() >= BG_RESERVE) { f = anon_frame_raw(); t1 = f ? anon_frame_raw() : 0; t2 = t1 ? anon_frame_raw() : 0; }
     anon_used_update();
     dc_vm_ahead_stop = 0;
+    ad_load = !play_raw();
+    if (ad_load && !ad_quiet) dc_vm_ahead_stop = 1;      /* asked for since the look */
     irq_restore(o);
     if (!t2) ad.starved++;
     uint64_t t0 = timer_ns_gettime64();
@@ -4086,17 +4100,20 @@ static void ad_ahead(void) {                            /* anon thread */
         irq_restore(o);
         if (ok) {
             ra_set(1, ~0u, 0);                           /* the sweep for code pages waits its turn; no fault waits for this */
+            if (code_due()) { ra_set(0, 0, 0); break; }  /* each reader sets its mark before it looks at the other's */
             const int rc = adxf_dc_refill_on((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2, seek);
             ra_set(0, 0, 0);
             if (rc || dc_vm_ahead_pause()) { ad.cut++; break; }
             o = irq_disable();
             if (r->fsi[pg] == slot + 1u && ad_same(r, pg, slot, sa, eo) && fhash(f) == r->fhs[pg]) { adq[slot] = 1; ad_store(r, pg, slot, f, &t2); }
             else ad.raced++;
+            if (r->fsi[pg] == slot + 1u && !adh[slot]) adt[slot]++;
             irq_restore(o);
         }
         pg++;
         if (!ad_due(&rg, &pg)) break;
     }
+    ad_load = 0;
     thd_set_prio(ra_thd, PRIO_DEFAULT);
     o = irq_disable();
     if (t2) afree[nafree++] = t2 | 0x80000000u;
@@ -4106,23 +4123,26 @@ static void ad_ahead(void) {                            /* anon thread */
     irq_restore(o);
     ad.ms += (uint32_t)((timer_ns_gettime64() - t0) / 1000000u);
 }
-/* The play has ended (death: the fade, then the restart asks for all of them at once): the pages that left as lists come back, one behind the
- * other as they lie on the disc, for AD_BACK_MS at most; the rest at their next touch. */
+/* A death: the fade, then the restart asks for all of them at once.  The pages that left as lists come back, one behind the other as they lie on
+ * the disc, for AD_BACK_MS in all; the rest at their next touch.  Not when the stage was left (goal, menu). */
 #define AD_BACK_MS 1000u
-static void ad_back(void) {                             /* anon thread */
-    const uint32_t t0 = now_ms();
+extern int dc_cold_restarting(void) __attribute__((weak));   /* src/mem/dc_cold.c */
+static void ad_back(void) {                             /* anon thread, every 250 ms */
+    static uint32_t t0;
+    static uint8_t on;
+    if (!dc_cold_restarting || !dc_cold_restarting()) { on = 0; return; }
+    if (!on) { on = 1; t0 = now_ms(); }
     for (int i = 0; i < nreg; i++) {
         region_t *r = &reg[i];
         int dup = 0;
         for (int k = 0; k < i; k++) dup |= reg[k].fsa == r->fsa;
         if (dup || r->kind != K_ANON || !r->fsa || !r->fsi) continue;
         for (uint32_t pg = 0; pg < r->size >> 16; pg++) {
+            if (now_ms() - t0 >= AD_BACK_MS || code_due() || !dc_cold_restarting()) return;
             int o = irq_disable();
             const int go = fdelta(r, pg) && (sdm[r->fsi[pg] - 1u] & SDM_AD);
             irq_restore(o);
-            if (!go) continue;
-            if (now_ms() - t0 >= AD_BACK_MS || !play_raw() || (dc_cold_playing && dc_cold_playing())) return;
-            if (!file_refill(r, pg, 0)) ad.back++;
+            if (go && !file_refill(r, pg, 0)) ad.back++;
         }
     }
 }
@@ -4132,9 +4152,12 @@ static void *anon_rate(void *a) {
     uint64_t l_cpu = 0, l_rns = 0, t0 = timer_ms_gettime64();
     for (;;) {
         for (uint64_t due = timer_ms_gettime64() + 2000, now; (now = timer_ms_gettime64()) < due; ) {
-            static uint8_t tick;
-            if (!play_raw()) { if (!(++tick & 3)) ad_ahead(); }   /* a load: once a second */
-            else if (dc_cold_playing && !dc_cold_playing()) ad_back();
+            const int oi = irq_disable();
+            play_edge();
+            ad_quiet = ad_quiet < 250 ? ad_quiet + 1 : 247;
+            irq_restore(oi);
+            if (!play_raw()) { if (ad_quiet > 2 && (ad_quiet & 3) == 3) ad_ahead(); }   /* a load: once a second, the drive free */
+            ad_back();
             const uint32_t w = due - now > 250 ? 250u : (uint32_t)(due - now);   /* look for a quiet moment for the stage's list 4 times a second */
             if (!sem_wait_timed(&ra_sem, (int)w) || fl_due()) ra_pass();
         }

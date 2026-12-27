@@ -39,6 +39,9 @@ int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { if (eo & 1u) return o_
 /* .. and cri_adxf_dc.c for the read-on (ra_pass): off unless a_on. The drive gives 8 KiB every a_ms ms, a look at the other threads before each */
 static volatile int a_on, a_slots, a_ms = 5, a_bad, a_calls, a_hog;
 int dc_cold_playing(void) { return a_on; }
+static int c_restart, c_due; int dc_cold_restarting(void) { return c_restart; }
+int dc_cold_code_due(void) { return c_due && !--c_due; }   /* n: true at the n-th look */
+static uint32_t a_xor;                   /* the disc holds other bytes than the record says */
 int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
     if (!a_on || sa != 7 || eo + PGB > FPG * PGB || a_slots <= 0 || (a_mask >> (eo / PGB) & 1u)) return 0;
     if (!src) return 1;
@@ -63,6 +66,7 @@ int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *
         if (dc_vm_ahead_pause()) return -1;
         thd_sleep(a_ms);
         memcpy((uint8_t *)dst + k * 8192, file + eoff + k * 8192, 8192);
+        if (!k) *(uint32_t *)dst ^= a_xor;
     }
     for (uint32_t k = 0; k < PGB; k += 4096) if (((uint8_t *)t1)[k] != 0x55 || ((uint8_t *)t2)[k] != 0x55) a_bad++;
     return 0;
@@ -1124,6 +1128,14 @@ play:;
             irq_restore(o);
             const int g4 = QCHECK(0) && nrefill == rf2 + 1 && adh[sl];
             CHECK("play_list_drop", !g0 && g3 && g4, "early %d drop %d back %d refills %u", g0, g3, g4, (unsigned)(nrefill - rf2));
+            o = irq_disable(); OLD0(); DRY(1);
+            const int k0 = !fdrop(i0, 1) && adh[sl];     /* asked for again in this play: stays */
+            a_on = 0; play_edge(); a_on = 1; play_edge();   /* a death and the next play: play_raw() was 1 all the time */
+            const int k1 = !dry && !cold_use(i0);        /* its clock starts again */
+            OLD0(); DRY(1);
+            const int k2 = fdrop(i0, 1) && !reg[qid].apt[0];
+            irq_restore(o);
+            CHECK("play_list_used_again", k0 && k1 && k2 && QCHECK(0), "kept %d new play %d goes %d", k0, k1, k2);
             wrw(VA11 + 20, QF(0, 5) ^ 1u);               /* stored to since: the list is stale, the page stays */
             o = irq_disable(); OLD0(); DRY(1);
             const int g5 = !fdrop(i0, 1) && !adh[sl] && adq[sl] == 1 && reg[qid].apt[0];
@@ -1132,16 +1144,30 @@ play:;
             wrw(VA11 + 20, QF(0, 5));
             kthread_t *const rt0 = ra_thd;
             ra_thd = thd_current;
-            const int c0 = a_calls;
+            int c0 = a_calls;
+            a_xor = 1;                                   /* not the file's bytes: two tries, then never again */
+            for (int k = 0; k < 6; k++) { o = irq_disable(); OLD0(); irq_restore(o); ad_ahead(); }
+            const int nt = a_calls - c0;
+            CHECK("play_list_gives_up", !adh[sl] && nt == 2, "adh %u reads %d", adh[sl], nt);
+            a_xor = 0; adt[sl] = 0; c0 = a_calls;
+            o = irq_disable(); OLD0(); irq_restore(o);
+            c_due = 3; ad_ahead();                       /* the sweep for code pages asks between this reader's look and its mark */
+            CHECK("play_list_code_first", !adh[sl] && a_calls == c0 && !c_due && !ra.on, "adh %u reads %d due %d", adh[sl], a_calls - c0, c_due);
+            c_play = 0; ad_quiet = 0;
+            o = irq_disable(); OLD0(); irq_restore(o); ad_ahead();
+            CHECK("load_list_gives_way", !adh[sl] && !ad_load, "adh %u", adh[sl]);   /* the drive was asked for since the look */
+            c_play = 1; ad_quiet = 3; c0 = a_calls;
             for (int k = 0; k < 3; k++) { o = irq_disable(); OLD0(); irq_restore(o); ad_ahead(); }
             thd_set_prio(thd_current, PRIO_DEFAULT); ra_thd = rt0;
             const int g6 = adh[sl] != 0;
             CHECK("play_list_made", g6 && a_calls == c0 + 1, "adh %d reads %d starved %lu cut %lu free %lu", g6, a_calls - c0, (unsigned long)ad.starved, (unsigned long)ad.cut, (unsigned long)frames_free());
-            o = irq_disable(); OLD0(); DRY(1);
+            o = irq_disable(); a_on = 0; play_edge(); a_on = 1; play_edge(); OLD0(); DRY(1);
             const int g7 = fdrop(i0, 1);
             irq_restore(o);
-            a_on = 0; ad_back();                         /* the play has ended */
-            const int g8 = reg[qid].apt[0] != 0;
+            a_on = 0; ad_back();                         /* left through the goal: stays away */
+            const int g7b = reg[qid].apt[0] == 0;
+            c_restart = 1; ad_back(); c_restart = 0; ad_back();   /* a death */
+            const int g8 = g7b && reg[qid].apt[0] != 0;
             CHECK("play_list_back", g7 && g8 && QCHECK(0) && adh[sl], "drop %d back %d", g7, g8);
             c_play = 0;
             o = irq_disable(); OLD0(); fseen[i0] = use64();
