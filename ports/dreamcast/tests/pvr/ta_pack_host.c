@@ -64,7 +64,7 @@ static int scene_cmp_order(const void *a, const void *b) { return scn[*(const in
 void ta_scene(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p, ta_seg_t *g, int n) { (void)t; (void)w; (void)h; (void)p; (void)g; (void)n; abort(); }
 /* a list's words by counting its pointers, not by ta_opb_words' reciprocals */
 static uint32_t opb_tile_words(uint32_t q, uint32_t B) { const uint32_t n = (q + 3) / 4; return n < B ? 0 : (n - 1) / (B - 1) * B; }
-uint32_t ta_opb_sent(void);
+uint32_t ta_opb_sent(void); int ta_opb_moves;
 static void batch_flush(int why);
 static int seg_ensure(int ti, int clear);
 static uint32_t stage; uint32_t dc_game_stage(void) { return stage; }
@@ -197,6 +197,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *g, int ns, int keep) {
 static uint32_t reg_words, reg_past; static int reg_at[TA_NLISTS], hold;   /* reg_past: words of the passes that have ended */
 uint32_t ta_opb_sent(void) {                                    /* the register: overflow words of what was sent */
     static img_t g[TA_NLISTS];
+    ta_opb_moves = reg_on;
     if (!reg_on) return 0;
     reg_words = reg_past;
     for (int l = 0; l < TA_NLISTS; l++) {
