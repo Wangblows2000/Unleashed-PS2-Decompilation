@@ -770,7 +770,7 @@ int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) {
     uint32_t k = fk_find(sa, eo);
     int r = k < FK_N && l2_of[FK_BASE + k];
     if (k < FK_N && in >= 0) fk_in[k] = in == 1;
-    if (k < FK_N && in == 2 && play_on) fk_pl[k] = 2;
+    if (k < FK_N && in == 2 && play_on) { fk_pl[k] = 2; fk_ah[k] = 0; fk_gen[k] = fk_now; }   /* (a page that goes with a delta over a slot it had: no put) */
     irq_restore(old);
     return r;
 }

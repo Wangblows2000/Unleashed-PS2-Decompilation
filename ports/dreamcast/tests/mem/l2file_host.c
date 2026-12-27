@@ -15,6 +15,8 @@
 typedef void *pvr_ptr_t;
 #define DC_OVL_VA 0x60000000u
 #define DC_OVL_L2KEY 256u                                  /* src/platform/dc_overlay.h */
+#define DC_OVL_MAXPG 32u
+#define DC_OVL_VSIZE 0x01000000u
 #define DC_VM_FRAME 65536u
 #define DC_VM_PART 4096u
 #define DC_VM_FILL_PART 1
@@ -104,6 +106,8 @@ static uint32_t vram_move(void *dst, const void *src) {   /* slot -> slot (l2_mo
     return vtag[d] = rd_tag(t);
 }
 static uint32_t sum64k(const void *p) { return src_tag(p); }
+static uint32_t sum_part(const void *p) { return src_tag((const void *)((uintptr_t)p & ~(uintptr_t)(DC_VM_FRAME - 1))); }
+static uint32_t sum_join(uint32_t s, uint32_t part) { (void)s; return part; }
 #define PTAG(pg) (0x1000u + (pg))
 static uint16_t pg_sum[NPG * 16]; static uint32_t pg_nsum;   /* a part's sum is its page's tag; 0 pages: no COLDSUM.BIN, whole copies */
 static uint32_t page_sum(uint32_t pg) { return PTAG(pg); }
@@ -190,6 +194,9 @@ static void dc_vm_frame_give(void *f) { fpinned[((uintptr_t)f - FBASE) / DC_VM_F
 static int dc_vm_resident(uint32_t va) { for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == (va - cold_lo) / DC_VM_FRAME) return 1; return 0; }
 static int dc_lzp_page_submit(const int *f, uint32_t pg, void *fr, dc_disc_req *r) { (void)f; (void)pg; (void)fr; r->state = DC_DISC_REQ_QUEUED; n_read++; return 0; }
 static int dc_lzp_page_finish(uint32_t pg, void *fr) { fhave[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0xFFFF; ftg[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0x1000u + pg; return 1; }
+static unsigned dc_overlay_pages(uint32_t *key) { *key = DC_OVL_L2KEY; return 0; }   /* no overlay loaded: the sweep of its pages is not tested here */
+static int dc_overlay_page_submit(uint32_t k, void *d, dc_disc_req *r) { (void)k; (void)d; (void)r; return -1; }
+static int dc_overlay_page_ok(uint32_t k, void *d) { (void)k; (void)d; return 0; }
 static uint32_t listed;                                   /* src/mem/dc_fileorder.c: this entry is in the stage's list */
 static int fo_find(uint32_t sa, uint32_t eo) { (void)eo; return sa && sa == listed ? 0 : -1; }
 #include "l2file_body.inc"
@@ -479,9 +486,11 @@ static void ahead(void) {
     if (!l2_of[40] || n_read != r0 || next_f || fpinned[0]) FAIL("ahead: read %u, frame %s", n_read - r0, next_f || fpinned[0] ? "held" : "given back");
     l2_drop(L2_HEAD); fpg[0] = 47; ftag[0] = 0xFFFF;   /* an empty slot: read, and kept when the disc is done */
     next_keep(); next_keep(); next_poll();
-    if (n_read != r0 + 1 || !next_f || l2_of[25]) FAIL("ahead: %u reads for one page", n_read - r0);
+    const uint32_t rd = next_rd;                          /* the sweep begins at the first page of next + warm that is away */
+    if (n_read != r0 + 1 || !next_f || rd != warm_pg || l2_of[rd]) FAIL("ahead: %u reads for one page", n_read - r0);
     next_rq.state = DC_DISC_REQ_OK; next_poll();
-    if (!l2_of[25] || next_f || fpinned[0]) FAIL("ahead: the page was not filed");
+    if (next_f || fpinned[0]) FAIL("ahead: the frame was not given back");
+    if (!l2_of[rd] || vtag[blk(l2s[l2_of[rd] - 1])] != PTAG(rd)) FAIL("ahead: page %u was not filed", rd);
     next_pg = 24; next_n = 5;
 }
 /* the ranks of pages without a period, first the one whose loss costs most */
@@ -489,9 +498,10 @@ static void ranks(void) {
     const uint32_t play = 50, next = next_pg, warm = next_pg + next_n, old = 58, fa = FK_BASE + 1, fl = FK_BASE + 2;
     memset(play_pi, 0, sizeof play_pi); memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(cd_gen, 0, sizeof cd_gen);
     fk_now = 7; fk_gen[1] = fk_gen[2] = 7; fk_pl[1] = 2; fk_pl[2] = 0; fk_npl = 1; play_pi[play] = 1; vu_n = 0;
-    play_on = 1;                                          /* file page this play asked for, code it ran, next tier, other file pages of the load, head, warm */
-    const uint32_t p[] = { fa, play, next, fl, 0, warm, old };
+    play_on = 1;                                          /* file page this play asked for, code it ran, next tier, other file pages of the load, head */
+    const uint32_t p[] = { fa, play, next, fl, 0, old };
     for (uint32_t i = 0; i + 1 < sizeof p / sizeof *p; i++) if (l2_due(p[i]) >= l2_due(p[i + 1])) FAIL("ranks: in play page %u not before %u", p[i], p[i + 1]);
+    if (l2_due(warm) != l2_due(next)) FAIL("ranks: in play the warm tier is not kept like the next one");
     fk_npl = FK_MANY;                                     /* a stage that comes back for its file pages: all of them before the next tier */
     if (l2_due(play) >= l2_due(fl) || l2_due(fl) >= l2_due(next)) FAIL("ranks: the load's file pages in a play that asks for them");
     fk_pl[2] = 1;                                         /* asked for once, no slot held it: nothing says it comes back */
@@ -507,7 +517,7 @@ static void ranks(void) {
     fk_npl = 0; l2_per[warm] = 400; l2_last[warm] = (uint16_t)(l2_fc - 1u);
     if (l2_due(warm) >= 0x7FFAu) FAIL("ranks: a known period does not count");
     l2_phase();
-    if (l2_due(warm) != 0x8000u) FAIL("ranks: a period of the load counts in play");
+    if (l2_due(warm) != l2_due(next)) FAIL("ranks: a period of the load counts in play");
     play_on = 0;                                          /* the load: its file pages, next tier, then warm and head alike */
     if (l2_due(fl) >= l2_due(next) || l2_due(next) >= l2_due(warm) || l2_due(warm) != l2_due(0) || l2_due(0) >= l2_due(old)) FAIL("ranks: in the load");
     const uint32_t ov = DC_OVL_L2KEY + 2, ovo = DC_OVL_L2KEY + 3;   /* the stage is left: its overlay's pages like warm ones, one of an older stage and rare code last */
