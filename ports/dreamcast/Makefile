@@ -255,8 +255,7 @@ GAME_WRAPS += func_000FAF80 func_0010C1A0 func_001BC3A0 func_00178AA0 func_00169
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30 func_005246B0
-# 0x5242A0 / 0x52AAC0 the texture part of a material's packet, one native body (src/platform/dc_nntex.c, host test th-nntex)
-GAME_WRAPS += func_005242A0 func_0052AAC0
+# (0x5242A0 / 0x52AAC0, the texture part of a material: src/platform/dc_nntex.c nx_tex, called by those two only; host test th-nntex)
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
 # 0x543FF0 (stack-allocator blocks, pose / weight clears, reference-pose fill inline)
 GAME_WRAPS += func_00543FF0

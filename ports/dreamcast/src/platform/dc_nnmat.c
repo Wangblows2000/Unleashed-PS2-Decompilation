@@ -22,6 +22,7 @@
  * b105 DR PROF (windows 10-12, self): 0.25 ms/frame.
  * func_005246B0 (obj): the same for the other draw list (0x522D50 / 0x29BCB0, about 50 an update), without modes and state masks: below. */
 #include <stdint.h>
+#include "dc_gspacket.h"
 
 #define NM_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define NM_U8(a) (*(volatile uint8_t *)(uintptr_t)(a))
@@ -37,7 +38,6 @@ uint32_t func_0052C090(void);
 uint32_t func_00523BC0(void);
 uint32_t func_00536390(uint32_t);
 uint32_t func_005363A0(uint32_t);
-uint32_t func_005363B0(void);
 uint32_t func_005363C0(uint32_t);
 uint32_t func_005363D0(uint32_t);
 uint32_t func_00536410(uint32_t);
@@ -108,16 +108,24 @@ static __attribute__((noinline)) void nm_gs(uint32_t *b, uint32_t x, uint32_t y)
     b[5] = y; b[4] = x; b[6] = 0x1B; b[7] = 0;
     func_00536410(NM_A(b));
 }
-static inline __attribute__((always_inline)) void nm_lit(uint32_t v) {   /* the translation moved to +0x10 */
-    nm_u *const t = (nm_u *)(uintptr_t)v;
-    const uint32_t x = t[0], y = t[1], z = t[2];
-    t[4] = x; t[5] = y; t[6] = z;
-    t[0] = 0; t[1] = 0; t[2] = 0;
-}
 #define NM_BLEND1(x) { const uint32_t m_ = (x) & 0x7F00;                                                         \
         if (m_ == 0x2000) { NM_W(N938) = NM_W(N938) | 8; NM_W(G_C90) = NM_W(G_T); }                                \
         else if (m_ == 0x400) { NM_W(N938) = NM_W(N938) | 0x10; NM_W(G_C90) = NM_W(G_T); } }
 /* a material's three packet entries {0x42 alpha, 0x47 m+0x3C, 0x4E table}, the index moved on once; returns the table's low word */
+#ifndef GP_NO_REC
+/* the material's own three registers, as records; then those of its texture (dc_nntex.c), without the packet at PKT */
+uint32_t nx_tex(uint32_t p, uint32_t b);
+static inline __attribute__((always_inline)) void nm_regs(const uint32_t m) {
+    const nm_u *const t = (const nm_u *)(uintptr_t)m;
+    dc_gp_begin();
+    const uint32_t x = t[18], y = t[15];
+    const nm_u *const q = (const nm_u *)(uintptr_t)(TAB64 + ((uint32_t)!(t[16] & 0x10000u) << 3));
+    const uint32_t lo = q[0], hi = q[1];
+    dc_gp_put(GP_K_ALPHA, 0x42, x & 0xFF, (x >> 16) & 0xFF);
+    dc_gp_put(GP_K_TEST, 0x47, y, 0);
+    dc_gp_put(GP_K_ZBUF, 0x4E, lo, hi);
+}
+#else
 static inline __attribute__((always_inline)) uint32_t nm_three(nm_u *const g, const uint32_t m, const uint32_t i) {
     nm_u *const e = (nm_u *)(uintptr_t)(g[gP] + (i << 4) + 0x10);
     const nm_u *const t = (const nm_u *)(uintptr_t)m;
@@ -130,6 +138,7 @@ static inline __attribute__((always_inline)) uint32_t nm_three(nm_u *const g, co
     g[gI] = i + 3;
     return lo;
 }
+#endif
 /* The two rare parts of 0x52AF30, out of the usual path's code lines.
  * The mode byte: 0 draw, 1 done (returns 1), 2 draw and a 0-state GS write behind it, 3 draw the default material */
 static __attribute__((noinline, cold)) int nm_mode(const uint32_t mode, const uint32_t s1, const uint32_t s2, const uint32_t s4) {
@@ -168,10 +177,8 @@ static __attribute__((noinline, cold)) void nm_two(const uint32_t s3, const uint
     nm_gs(b, s2, s1);
     NM_W(N97C) = s2; NM_W(N980) = s1;
     if (s5) {
-        func_00536390(s3);
-        nm_lit(func_005363B0());
-        func_005363A0(s3 + 0x70);
-        nm_lit(func_005363B0());
+        dc_gp_lit(0, s3);
+        dc_gp_lit(1, s3 + 0x70);
     } else if (s0 == 1) { func_00536390(s3); func_005363A0(s3 + 0x70); }
     else { func_005363C0(s3); func_005363D0(s3 + 0x70); }
     const uint32_t m1 = NM_W(s3 + 0x50), m2 = NM_W(s3 + 0xC0);
@@ -239,11 +246,18 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
             s1 = g[gO] | c;
             if (s1 != l[l97C]) { nm_gs(b, s1, 0); l[l97C] = s1; l[l980] = 0; }
         }
-        if (s5 || s0) {
-            func_00536390(s2);
-            const uint32_t v = func_005363B0();
-            if (s5) nm_lit(v);
-        } else func_005363C0(s2);
+        if (__builtin_expect(s5, 0)) dc_gp_lit(0, s2);
+        else if (s0) func_00536390(s2);
+        else func_005363C0(s2);
+#ifndef GP_NO_REC
+        nm_regs(s2);
+        if (s1 & 0x10) {
+            const uint32_t m = NM_W(s2 + 0x50) & 0x7F00;
+            NM_BLEND1(m)
+            nx_tex(s2 + 0x50, 1);
+        }
+        dc_gp_end();
+#else
         const uint32_t i = g[gI], lo = nm_three(g, s2, i);
         if (s1 & 0x10) {
             const uint32_t m = NM_W(s2 + 0x50) & 0x7F00;
@@ -251,6 +265,7 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
             func_0052AAC0(s2 + 0x50, i + 2, 0x4E, lo, i + 1, t1, t2, t3, NM_F);
         }
         nm_send();
+#endif
     } else if (s1 & 0x800) nm_two(NM_W(s3 + 4), s5, s0, NM_F);
     nm_end(g, n);
     if (__builtin_expect(s6, 0)) nm_gs(b, 0, 0);
@@ -286,13 +301,25 @@ uint32_t __wrap_func_005246B0(NM_ARGS) {
     const uint32_t c = (NM_W(0x00873E24u) & ~(m40 & 0x20)) | NM_W(m + 0x44) | n[n930];
     if (c != l[l97C]) { nm_gs(b, c, 0); l[l97C] = c; l[l980] = 0; }
     if (forced) func_00536390(m); else func_005363C0(m);
+#ifndef GP_NO_REC
+    nm_regs(m);
+#else
     nm_three(g, m, g[gI]);
+#endif
     if (c & 0x10) {
+#ifndef GP_NO_REC
+        nx_tex(m + 0x50, 0);
+#else
         func_005242A0(m + 0x50);
+#endif
         const uint32_t k = NM_W(m + 0x50) & 0x7F00, bit = k == 0x2000 ? 8 : k == 0x400 ? 0x10 : 0;
         if (bit) { n[n938] |= bit; NM_W(G_C90) = 0x0076B530u; }
     }
     nm_end(g, n);
+#ifndef GP_NO_REC
+    dc_gp_end();
+#else
     nm_send_to(PKT2);
+#endif
     return 1;
 }
