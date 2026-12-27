@@ -1396,6 +1396,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - `edge_planes`: such a mesh needs only the planes of the edges its sphere crosses (most often one): no dc_near_p, no range, and `over` tests a batch against those instead of seven. plain_go too. By counting instructions about 4 of the 5-6 us a mesh and 30 cycles a batch.
 - Estimate -0.2 to -0.5 ms an update in stages with many lit or two-layer meshes; the share of whole meshes there is not known.
 - Also here: a plain mesh behind an open batch in the same state goes the two-pass way (its own commit).
+- A batch near the camera or with the farthest depths asked gs_pvr_vu_fuse_done for its depth range every time; now only if it lies beyond the range known (`beyond_q`, two products in place of two divisions and the call). 0x06 late (c21b, cost model): 275 batches an update asked, none lay beyond. Estimate -0.3 ms there, up to -0.5 late; it overlaps with what whole meshes save, do not add the two.
 
 ## hw-uvpf (2026-12-27): uv16 fetches ahead. ms NOT measured
 - Start of Adabat night (0x4E, c21c, cache model): scenes near the vertex buffer's end; uv16 reads about 8,000 vertices an update, a cache line each, and waits 0.50-0.54 of its 1.3 ms for them. Now the first round prefetches two vertices ahead, as strip_look does.
