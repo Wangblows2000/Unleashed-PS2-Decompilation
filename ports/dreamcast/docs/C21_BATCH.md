@@ -69,6 +69,7 @@ Delete this file when the batch is through.
 | d92a12001 | stage file streams of ONEPS2.AFS cut where their RAM pages start (hw-kos21; read by a246) | about -17 a re-read stage-file page (model), 0 without such reads | NOT in the c21 discs. The next build redoes the AFS stage; no full AFS build yet |
 | fe9e28436 | three faults of the kind 'changes between look and use': dc_vmem.c, dc_disc.c, dc_dma.c (hw-twice; read by a28a) | 0 (fault) | NOT in the c21 discs. Emulator and console not run |
 | 9dd1cb14e | VU1 constants the chain has already sent are left out (hw-const; read by af4b) | -0.4 all | NOT in the c21 discs. Red if a stats run prints 'VU1-GUARD constant left out' (compare with 'matrix not finite'); only NOSTATS builds really leave them out: look at those pictures. Wrong matrix, light or clip on the console: this one first |
+| 45221090a | an unused 600 KiB capture buffer goes back to VRAM after 3 to 12 s, before up to 192 s (hw-tex2; read by a666) | 0 to fewer page-ins | NOT in the c21 discs |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
