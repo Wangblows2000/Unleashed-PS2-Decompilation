@@ -125,11 +125,23 @@ typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS], ls[TA_NLISTS], le[TA_NLIST
 
 extern uint8_t ta_pool[];
 extern uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
-extern uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS];   /* next free slot / end of the list's current chunk */
-extern uint32_t ta_cnt[TA_NLISTS];                       /* entries of each list this frame */
+/* what every writer of entries reads and writes, in two cache lines */
+typedef struct {
+    uint32_t *wp[TA_NLISTS]; uint32_t cnt[TA_NLISTS], nfree, used;
+    uint32_t *we[TA_NLISTS]; uint32_t less[TA_NLISTS], lim, pass;
+} ta_hot_t;
+extern ta_hot_t ta_hot;
+#define ta_wp ta_hot.wp                                  /* next free slot */
+#define ta_we ta_hot.we                                  /* end of the list's current chunk */
+#define ta_cnt ta_hot.cnt                                /* entries of each list this frame */
+#define ta_less ta_hot.less
+#define ta_nfree ta_hot.nfree                            /* released chunks (ta_release) available for reuse */
+#define ta_used ta_hot.used                              /* chunks handed out this frame */
+#define ta_lim ta_hot.lim                                /* chunks that may be in use: TA_NCHUNKS, or less while a streamed
+                                                          * scene's vertex-buffer budget bounds the pool (gs_pvr.c strm_lim) */
+#define ta_pass ta_hot.pass                              /* pass of the open scene, 0 first */
 /* Parameter bytes the entries of list l in the pool certainly store less than TA_VRAM_NUM / TA_VRAM_DEN of their input: added by
- * the writers that know (headers and clips store nothing; dc_strip.c: its strips' lengths), never too much. */
-extern uint32_t ta_less[TA_NLISTS];
+ * the writers that know (headers and clips store nothing; dc_strip.c: its strips' lengths), never too much: ta_less. */
 /* Entries of list l whose writer knows that they are vertices of whole strips with a depth below TA_FAR_Q, or at most ta_farz[l], as ascending ranges [s, e) (ta_pass.h
  * tz_pass need not read them), in the translucent list also with an alpha above 0. Below 1 also after gs_pvr.c rs_z (8 steps of 2^-15). Full: the rest is read. */
 #define TA_FAR_MAX 128u
@@ -157,8 +169,7 @@ static inline void ta_far_z(const uint32_t *less, float q) {   /* ... whose dept
     __builtin_memcpy(&b, &q, 4);
     if (b > *z) *z = b;
 }
-extern uint32_t ta_used, ta_peak;                        /* chunks handed out this frame / most in one frame */
-extern uint32_t ta_nfree;                                /* released chunks (ta_release) available for reuse */
+extern uint32_t ta_peak;                                 /* most chunks in one frame */
 extern uint32_t ta_ovf;
 extern int ta_mode;
 extern int ta_is_open;                                   /* between ta_open and ta_close */
@@ -186,7 +197,6 @@ uint32_t ta_opb_sent(void);
 void ta_strm_begin(void);                                /* after ta_open: more passes may come, the render waits for ta_strm_last */
 int ta_pass_begin(void);                                 /* the three lists have ended (ta_send_list): the scene goes on with new ones; 0: it cannot, close it */
 void ta_strm_last(void);                                 /* before the last pass's first list end: rendered when its lists are in */
-extern uint32_t ta_pass;                                 /* pass of the open scene, 0 first */
 extern uint32_t ta_strm_vram;                            /* bytes the streamed scene being closed is reckoned to store (hang report) */
 extern int ta_keepz;                                     /* the scene may go on with a further pass after the list being ended: what it writes to the depth buffer counts (ta_pass.h) */
 #ifndef DC_NOSTATS
@@ -197,8 +207,6 @@ extern uint32_t ta_strm_ref;                             /* streamed scenes ende
 uint32_t *ta_grow(int l);   /* new current chunk for list l (its current one is full); NULL when the pool is used up */
 void ta_cut(int l, uint32_t n);   /* list l ends after its first n entries (> 0; those behind are of the open batch: nothing has read them): the chunks behind are free again */
 
-extern uint32_t ta_lim;                                  /* chunks that may be in use: TA_NCHUNKS, or less while a streamed
-                                                          * scene's vertex-buffer budget bounds the pool (gs_pvr.c strm_lim) */
 /* Free entries in list l's current chunk (contiguous room for the fast vertex path). */
 static inline uint32_t ta_room(int l) { return (uint32_t)(ta_we[l] - ta_wp[l]) >> 3; }
 /* Chunks ta_grow may still hand out. */

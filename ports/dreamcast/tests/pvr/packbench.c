@@ -5,7 +5,7 @@
 #include "pvr_ta.h"
 uint8_t ta_pool[TA_POOL_ENTRIES * 32] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
-uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS], ta_cnt[TA_NLISTS], ta_used, ta_peak, ta_nfree, ta_ovf;
+uint32_t ta_peak, ta_ovf;
 #include "pool.inc"
 #include "pack.inc"
 extern const uint32_t pb_data[], pb_end[];   /* per pool: entries, then 32 bytes each (first word: count, rest of the line 0) */

@@ -24,15 +24,15 @@
 static int W = 64, H = 48;           /* target */
 uint8_t ta_pool[TA_POOL_ENTRIES * 32] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
-uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS], ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS], ta_used, ta_peak, ta_nfree, ta_ovf;
+uint32_t ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS], ta_peak, ta_ovf;
 uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2]; int32_t ta_farz[TA_NLISTS];
 ta_frame_stats_t ta_last, ta_cur;
-uint32_t ta_strm_open, ta_strm_est, ta_strm_ref, ta_end_clip[TA_NLISTS];
+uint32_t ta_strm_open, ta_strm_est, ta_strm_ref, ta_end_clip[TA_NLISTS]; float ta_fogl[2];
 #include "pool.inc"
 /* ---- the parts of gs_pvr.c around the streaming code */
 #define SCN_MAX 4
 #define SEG_MAX 96
-typedef struct { int tgt, dst, order, sent, drop, to_fb, tr_seen, pt_seen; uint32_t cr[TA_NLISTS]; uint8_t cm[TA_NLISTS]; } scn_t;
+typedef struct { int tgt, dst, order, sent, drop, to_fb, tr_seen, pt_seen; uint32_t cr[TA_NLISTS]; uint8_t cm[TA_NLISTS]; float fl[2]; } scn_t;
 typedef struct { int open, pw, ph; } tgt_t;
 static scn_t scn[SCN_MAX]; static tgt_t tg[1]; static int nscn;
 static ta_seg_t segs[SEG_MAX]; static int seg_scn[SEG_MAX], nseg, cur_seg = -1;
@@ -171,7 +171,7 @@ static int o_late, o_n; static uint32_t n_step;                 /* the order as 
 #define LOG 131072
 #define BIG(n) ((int)((n) * (uint64_t)VB_ROOM / (624u << 10)))    /* strip counts chosen for a buffer of 640 KiB */
 #define BIGP(n) ((int)((n) * (uint64_t)TA_OPB_CAP / 24000u))     /* and for 24,000 overflow words */
-uint32_t ta_pass; static uint32_t n_full, n_near; int ta_keepz; static int refuse, refused, n_ref;   /* every 3rd pass refused by the TA's position; the scene must be closed */
+static uint32_t n_full, n_near; int ta_keepz; static int refuse, refused, n_ref;   /* every 3rd pass refused by the TA's position; the scene must be closed */
 static uint32_t rec[TA_NLISTS][8 * LOG], got[TA_NLISTS][8 * LOG], nrec[TA_NLISTS], ngot[TA_NLISTS];
 static int ended[TA_NLISTS], ta_isopen; static uint32_t endc[TA_NLISTS];
 static uint32_t n_shut, n_pass, n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;

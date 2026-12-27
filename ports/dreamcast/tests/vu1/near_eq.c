@@ -22,7 +22,7 @@ uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     if (k->d != k->dend) printf("NEAR_EQ grow before the chunk's end\n");
     nextc += 2; k->d = pool + 8 * CH * nextc; k->dend = k->d + 8 * CH; return k->d;      /* every second chunk: a write past the end shows */
 }
-uint32_t ta_less[3], ta_farn[3], ta_cnt[3], *ta_wp[3]; uint16_t ta_farr[3][TA_FAR_MAX][2];
+ta_hot_t ta_hot; uint32_t ta_farn[3]; uint16_t ta_farr[3][TA_FAR_MAX][2];
 uint32_t dc_vu1_kgen; volatile uint32_t dc_vu1_ta_sopen; int dc_vu1_ta_on; uint32_t dc_vu1n_fb_gen, dc_vu1n_fb_last[12]; const uint32_t *dc_vu1n_fb_g; uint32_t dc_vu1n_fb_n; dc_vu1_ta_t dc_vu1n_fb_k;
 int dc_vu1n_run_open(const uint32_t *t, int s) { (void)t; (void)s; return 0; } uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; return 0; }
 void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_ta_close(void) {} void gs_pvr_vu_cancel(void) {} void gs_pvr_vu_cull(uint32_t c) { (void)c; } uint32_t gs_pvr_uv_next; uint32_t gs_pvr_vu_uv16(float s, float t) { (void)s; (void)t; return 0; } float dc_skin_uvmax[2];

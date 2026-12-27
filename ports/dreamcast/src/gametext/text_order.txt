@@ -689,17 +689,22 @@ bss:pvr_ta.o:ta_farn @5ea0
 +bss:gs_pvr.o:rc_peak
 bss:dc_vu1.o:dc_vu1_in_run @5ec0
 +bss:dc_vu1.o:dc_vu1_run_fpscr
++bss:gs_pvr.o:gs_pvr_vu_froom
++bss:dc_vu1_native.o:dc_vu1n_fb_pfx
++bss:dc_strip.o:again
++bss:dc_strip.o:pair
++bss:dc_strip.o:kept
 bss:gs_pvr.o:vb @5ee0
 bss:ta_chunk @6020
 bss:gs_pvr.o:zc @60e0
 bss:dc_vu1n_fb_last @6140
++bss:dc_vu1_native.o:dc_vu1n_fb_gen
++bss:dc_vu1_native.o:dc_vu1n_fb_g
++bss:dc_vu1_native.o:dc_vu1n_fb_n
 bss:dc_strip.o:SL @6180
-bss:pvr_ta.o:ta_pass @6260
-+bss:pvr_ta.o:tz_w
+bss:pvr_ta.o:tz_w @6260
 +bss:pvr_ta.o:ta_tails
 +bss:pvr_ta.o:ta_lead
-+bss:gs_pvr.o:gs_pvr_vu_fgen
-+bss:dc_vu1_native.o:dc_vu1_ta_sopen
 +bss:dc_ps2hw.o:dc_dma_chain_serial
 bss:dc_vu1n_fb_k @6280
 bss:dc_rna.o:obj @6360
@@ -757,16 +762,10 @@ bss:dc_strip.o:lb @7220
 bss:scif.o:recvbuf @7920
 bss:ta_opb_pool @7d20
 bss:gs_pvr.o:tg @8440
-bss:pvr_ta.o:ta_we @8720
-+bss:pvr_ta.o:ta_less
-+bss:pvr_ta.o:ta_tkd
+bss:pvr_ta.o:ta_tkd @8720
 +bss:pvr_ta.o:zk_hd
 +bss:pvr_ta.o:zk_on
 +bss:pvr_ta.o:ta_pending
-bss:pvr_ta.o:ta_wp @8740
-+bss:pvr_ta.o:ta_cnt
-+bss:pvr_ta.o:ta_nfree
-+bss:pvr_ta.o:ta_used
 bss:pvr_dma.o:dma_done @8780
 +bss:dc_rna.o:rcount
 +bss:dc_rna.o:rmax
@@ -793,7 +792,6 @@ bss:dc_strip.o:win.1 @8aa0
 +bss:sndfi_gen.o:G_130c0
 +bss:sndfi_gen.o:G_130c8
 bss:gs_pvr.o:pt_lock @8ac0
-+bss:gs_pvr.o:gs_pvr_vu_froom
 +bss:gs_pvr.o:far_e
 bss:dc_meshcull.o:mc @8ae0
 +bss:dc_ps2k_intc.o:dmac_pend
@@ -846,11 +844,8 @@ bss:timer.o:timer_ms_countdown @42520
 +bss:dc_dma.o:free_head
 bss:dc_dbgio.o:drop_w @42540
 +bss:dc_dbgio.o:drop_b
-+bss:dc_vu1_native.o:dc_vu1n_fb_gen
 +bss:dc_vu1_native.o:ta_c8ok
 +bss:dc_vu1_native.o:fb_fok
-+bss:dc_vu1_native.o:dc_vu1n_fb_g
-+bss:dc_vu1_native.o:dc_vu1n_fb_n
 +bss:dc_vu1_native.o:ta_offc
 bss:wide_ind.o:dc_wmemo @42560
 bss:dc_ps2k_sys.o:buffer.8 @42d60
@@ -911,10 +906,7 @@ bss:gs_pvr.o:S @6b3c0
 bss:dc_gamefast.o:gf_tx_list @6b4e0
 +bss:dc_gamefast.o:gf_csd_val
 +bss:dc_gamefast.o:gf_ic_rc
-+bss:dc_strip.o:again
 +bss:dc_strip.o:drew
-+bss:dc_strip.o:pair
-+bss:dc_strip.o:kept
 bss:dc_csdmemo.o:cm_clock @6b500
 +bss:dc_csdmemo.o:cm
 +bss:iop_env.o:tm_next
@@ -931,6 +923,7 @@ bss:dc_heapshadow.o:hp @6b5c0
 data:dc_ps2hw.o:vifs @280
 data:dc_zram.o:lz_dec_lut @22e0
 data:gs_pvr.o:gs_pvr_hot @2500
+data:pvr_ta.o:ta_hot @2640
 data:dc_vu1_native.o:kc @26c0
 data:dc_ps2hw.o:blk10 @2860
 data:dc_meshcull.o:mc_cam @2980
@@ -961,7 +954,6 @@ data:vu1_gen_tab.o:dc_vu1_progs @32e0
 data:dc_vu1_native.o:dc_vu1n_fzc @3ea0
 +data:dc_vu1_native.o:fb_fgen
 data:dc_hud.o:lut.0 @3ec0
-+data:pvr_ta.o:ta_lim
 +data:pvr_ta.o:opb_sh
 +data:dc_vu1.o:dc_vu1_ta_on
 data:pvr_ta.o:list_id @3ee0

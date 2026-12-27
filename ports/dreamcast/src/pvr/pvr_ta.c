@@ -15,11 +15,10 @@
 
 uint8_t ta_pool[TA_NCHUNKS << (TA_CHUNK_SHIFT + 5)] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
-uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS];
-uint32_t ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS]; int32_t ta_farz[TA_NLISTS];
+ta_hot_t ta_hot __attribute__((aligned(32))) = { .lim = TA_NCHUNKS };
+uint32_t ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS]; int32_t ta_farz[TA_NLISTS];
 uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2];
-uint32_t ta_used, ta_peak;
-uint32_t ta_nfree;
+uint32_t ta_peak;
 static uint16_t ta_freec[TA_NCHUNKS];
 uint32_t ta_ovf;
 int ta_mode = TA_SUBMIT_DMA;
@@ -74,7 +73,6 @@ static void ta_sets(void) {
  * Dither (FB_W_CTRL bit 3) for the screen only: each copy of a capture moved its colours one more RGB565 step; without it a copy gives
  * back the same pixels. ld --wrap: KOS starts every render here, in the PVR interrupt, with none running. */
 static uint32_t fbw_kos, fbw_now;
-uint32_t ta_pass;
 extern uint32_t ta_strm_vram;
 static struct { uint32_t n, pass, tgt, v, vm, o, o0, o1, est; } rnd;   /* the render started last (dc_pvr_diag2); the TA's registers are still its own here */
 extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* test programs without the wrap */
@@ -145,7 +143,6 @@ void ta_init(void) {
     ta_ovf = 0;
     printf("PVR-TA: chip revision %lx, system bus %lx\n", (unsigned long)(PVR_GET(PVR_REVISION) & 0xFFFF), (unsigned long)(*(volatile uint32_t *)0xA05F689Cu & 0xFF));   /* (also in the hang report) */
 }
-uint32_t ta_lim = TA_NCHUNKS;
 /* The CPU goes on while the TA DMA of a spill runs; a released chunk may still be its source. ta_grow, the only place that hands out a
  * chunk, waits for the last transfer that reads it: ta_tk[] (0: none). Whose turn a chunk is, is decided as if the transfer were over
  * (ta_release), so the pictures do not depend on its speed. */
