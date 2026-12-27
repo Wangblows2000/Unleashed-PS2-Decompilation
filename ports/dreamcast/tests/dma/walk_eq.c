@@ -162,6 +162,20 @@ static void stream(const uint32_t *w, uint32_t q) {
         if (q > at) piece(w + 4 * at, q - at);
     } else if (q) piece(w, q);
 }
+#ifdef WALK_REC
+/* a program start (0) or a mask of 0 (1), q quadwords of a mesh behind it in the same tag (0: none): as dc_gspacket.c's second code, or as the packet and the data */
+static void call_tag(uint32_t what, const uint32_t *w, uint32_t q) {
+    static const uint32_t pk[2][4] = { { 0x03000000u, 0x02000200u, 0x14000000u, 0 }, { 0x20000000u, 0, 0, 0 } };
+    const uint32_t p = put(&d, pk[what], 1), c = rnd(6) ? c0() : 0x01000404u;     /* a first code with an effect too: tag1_slow */
+    if (q) put(&d, w, q);
+#ifdef WALK_PKT
+    tag(a, 3, q + 1, p, c, 0);
+#else
+    tag(a, 3, q, p + 16, c, 0x0B000000u | what);
+#endif
+    a += 16;
+}
+#endif
 /* the next material of the mesh and its strips again, in the game's small packets: some constants as they were, some with a
  * word changed; UNPACK as a packet (STCYCL 4/4, NOP, NOP) or with its code in the ref tag, a mask, BASE / OFFSET / MSCAL 0 */
 static void material(vmc_t *v, const vmc_mesh_t *m) {
@@ -178,6 +192,10 @@ static void material(vmc_t *v, const vmc_mesh_t *m) {
             else { tag(a, 3, q, put(&d, h + 4, q), rnd(2) ? 0x01000404u : c0(), h[3]); a += 16; }
         }
         if (rnd(2)) { h[0] = 0x20000000u; h[1] = rnd(2) ? 0 : 0x55u; h[2] = h[3] = 0; tag(a, 1, 1, 0, c0(), c0()); a += 16; put(&a, h, 1); }
+#ifdef WALK_REC
+        if (rnd(4) == 0) call_tag(1, 0, 0);
+        if (rnd(2)) { if (rnd(3)) { const uint32_t *w = vmc_stream(v, m->s_mesh, &n); call_tag(0, w, n / 4); } else call_tag(0, 0, 0); }
+#endif
         if (rnd(5)) { h[0] = 0x03000000u; h[1] = 0x02000200u; h[2] = 0x14000000u; h[3] = 0; tag(a, 1, 1, 0, c0(), c0()); a += 16; put(&a, h, 1); }
         if (rnd(3)) { const uint32_t *w = vmc_stream(v, m->s_mesh, &n); tag(a, 3, n / 4, put(&d, w, n / 4), c0(), c0()); a += 16; }
     }

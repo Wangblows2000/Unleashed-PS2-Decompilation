@@ -5,6 +5,9 @@
 /* The channel's tag pointer behind the last tag known to leave VU1's constants alone; 0: none.  Weak in every file that has it: tests link them alone */
 extern uint32_t dc_gp_at;
 #define GP_SAME 0x00005A4Du               /* NOP: these constants are in VU1 memory (test builds: dc_vu1.c dc_vu1_packet looks) */
+/* Second VIFcode of a ref tag (does not exist on the PS2): what the game's one-quadword packets do, without the packet; then the tag's data, if it has any.
+ * | 0: BASE 0, OFFSET 0x200, MSCAL 0 (0x537EA0); | 1: STMASK 0 (0x523B80) */
+#define GP_CALL_CODE 0x0Bu
 /* GS registers a chain keeps the last value of (dc_gspacket.c gp_gs) and test builds compare (gs_pvr.c gs_pvr_kept) */
 #define GP_REGS 21
 #define GP_REG_AT { [0x06] = 1, [0x08] = 2, [0x14] = 3, [0x3B] = 4, [0x42] = 5, [0x47] = 6, [0x4E] = 7, [0x3D] = 8, [0x1A] = 9, [0x48] = 10, [0x4F] = 11, \
