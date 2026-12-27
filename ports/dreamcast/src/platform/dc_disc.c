@@ -201,13 +201,32 @@ static void bad_note(int rc, int k, uint32_t lba, uint32_t n) {
     printf("DISC: read lba %u x%u (%s) failed: %s %ld/%ld, try %d\n", (unsigned)lba, (unsigned)n, w, gd_name[-rc], (long)gd_cs.err1, (long)gd_cs.err2, k);
     dc_perf_gd[1] = gd_st.inits;
 }
+#ifdef DC_BENCH
+/* Bench disc, last line: the longest read that was good at once; the drive's longest pause and the good read after it (ms, ms, s). */
+uint32_t dc_disc_bench[3];
+static void bench_read(uint64_t t0, uint32_t bad0, int r) {
+    static uint64_t end;
+    const uint64_t t = timer_us_gettime64();
+    const uint32_t ms = (uint32_t)(t - t0) / 1000u, idle = end ? (uint32_t)((t0 - end) / 1000000u) : 0;
+    end = t;
+    if (r || dc_disc_stats.retries != bad0) return;
+    if (ms > dc_disc_bench[0]) dc_disc_bench[0] = ms;
+    if (idle > dc_disc_bench[2]) { dc_disc_bench[2] = idle; dc_disc_bench[1] = ms; }
+}
+#endif
 static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
     const uint64_t t0 = timer_us_gettime64();
     DC_CRUMB(CR_DISC, lba, (uint32_t)(uintptr_t)buf | (dma ? 1u : 0u));
     g_cmd_lba = lba; g_cmd_n = n; g_cmd_t0 = (uint32_t)t0 | 1u;
     const int k = g_opt >= DC_DISC_TRY ? g_opt - DC_DISC_TRY : 0;
+#ifdef DC_BENCH
+    const uint32_t bad0 = dc_disc_stats.retries;
+#endif
     const int r = gd_read_sure(lba, n, buf, dma, bad_note, k, g_opt >= DC_DISC_TRY ? k + 1 : g_opt ? 2 : GD_TRIES);
     g_cmd_t0 = 0;
+#ifdef DC_BENCH
+    bench_read(t0, bad0, r);
+#endif
     g_at = !r ? lba + n : ~0u;
     io_account(lba, n, timer_us_gettime64() - t0);
 #ifdef DC_ADXF_TRACE   /* ADXFTRACE=1: every drive command (tests/gdrom/load_phases.py) */

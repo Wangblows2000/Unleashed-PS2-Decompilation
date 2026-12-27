@@ -34,6 +34,7 @@ typedef struct { const char *name; uint8_t id, area; uint16_t no; uint8_t night,
  * day act 1 where the console hung (user 2026-12-25). Mark '?': a wait ran out, the place was not reached. */
 
 extern int dc_fskip_mode;
+extern uint32_t dc_disc_bench[3];   /* dc_disc.c */
 
 static bstat_t upd;
 static volatile int measuring;
@@ -310,8 +311,9 @@ void dc_bench_tick(void) {
         if (pass_st == 1) { pass_st = 0; snprintf(pass_row, sizeof pass_row, "PASS2 not run: no frame in 20 s"); }
         printf("BENCH| %s\n", pass_row);
         st = ST_DONE;
-        snprintf(note, sizeof note, "DONE %d st, %lu s. c=countdown !=left ?=lost", NSTAGE,
-                 (unsigned long)((now - t_start) / 1000));
+        /* gd: longest good read, ms; good read after the drive's longest pause, ms / s of the pause */
+        snprintf(note, sizeof note, "DONE %lus c cap ! left ? lost gd %lu, %lu/%lus", (unsigned long)upto((now - t_start) / 1000, 9999),
+                 (unsigned long)upto(dc_disc_bench[0], 99999), (unsigned long)upto(dc_disc_bench[1], 99999), (unsigned long)upto(dc_disc_bench[2], 999));
         printf("BENCH| %s\n", note);
         dc_bench_final = 1;                         /* the watcher thread takes the screen */
         return;
