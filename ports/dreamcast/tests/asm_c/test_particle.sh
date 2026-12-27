@@ -32,7 +32,7 @@ if [ -n "$SH4" ]; then   # SH4=1 (after . ./env.sh): the same comparison on the 
   done
   kos-c++ $F -c -o $T/h.o tests/asm_c/test_particle.cpp; kos-cc $F -Isrc -Isrc/platform -c -o $T/d.o src/platform/dc_mat4.c
   sh4() {   # sh4 SOURCE NAME: 0 = PASS
-    kos-cc $F -fno-math-errno -c -o $T/n.o $1; kos-c++ -o $T/$2.elf $T/h.o $T/d.o $T/m_*.o $T/n.o -Wl,--wrap=Matrix4_Multiply
+    kos-cc $F -Isrc -Isrc/platform -fno-math-errno -c -o $T/n.o $1; kos-c++ -o $T/$2.elf $T/h.o $T/d.o $T/m_*.o $T/n.o -Wl,--wrap=Matrix4_Multiply
     OUT=$T/$2.run sh tools/run_flycast.sh $T/$2.elf 30000 "PARTICLE_SH4 DONE" > $T/$2.log 2>&1 || true
     grep -aE "test_particle|seed|^  c" $T/$2.run/serial.txt | tail -4; grep -aq "PARTICLE_SH4 DONE" $T/$2.run/serial.txt || { echo "test_particle: SH-4 run did not finish"; exit 1; }
     grep -aq "test_particle: OK" $T/$2.run/serial.txt
@@ -52,7 +52,7 @@ for f in $T/a_*.cpp; do
 done
 $CXX -c -o $T/h.o tests/asm_c/test_particle.cpp
 build() {   # build SOURCE OUT
-  $CXX -x c -O2 -c -o $T/n.o $1
+  $CXX -x c -O2 -Isrc -Isrc/platform -c -o $T/n.o $1
   $CXX -Wl,-Ttext-segment=0x58000000 -o $2 $T/h.o $T/m_*.o $T/n.o
 }
 S=src/platform/dc_particle.c
@@ -79,8 +79,12 @@ neg "texture offset" 's/F(uv + 16 + 4 \* i) + dv/F(uv + 16 + 4 * i)/'
 neg "vertex step" 's/type == 3 ? 0x20 : 0x18/type == 3 ? 0x20 : 0x20/'
 neg "pending packet" 's/W(PENDING) = 0; }/}/'
 neg "buffer side" 's/W(c + 0x44) = 0;//'
-neg "size 0" 's/if (s == 0.0f) { pt_begin(); continue; }//'
+neg "size 0" 's|if (s == 0.0f) { if (!many.n) pt_begin(); continue; }||'
 neg "full stack" 's/W(stk + 4) >= W(stk) ||//'
 neg "eye plane" 's/+ w\[3\] <= 0.0f)) return 0;/+ w[3] <= 100.0f)) return 0;/'
 neg "corner count" 's/for (int i = 0; i < 4; i++, v += step) if/for (int i = 0; i < 3; i++, v += step) if/'
+neg "node packet: corner" 's/W(d + 16 + 12 \* i + k) = W(s + 0x18 \* i + k)/W(d + 16 + 12 * i + k) = W(s + 0x14 * i + k)/'
+neg "node packet: number" 's/W(q->head + 4) = q->n; q->n = 0;/W(q->head + 4) = 1; q->n = 0;/'
+neg "node packet: v offset" 's/F(d + 0x48) = dv;/F(d + 0x48) = du;/'
+neg "node packet: left open" 's/^    pt_many_close(&many);//'
 neg "matrix alignment (SH-4 stack)" 's/float room\[19\], \*const m = (float \*)(((uintptr_t)room + 15) \& ~(uintptr_t)15);/float room[24], *const m = (float *)((((uintptr_t)room + 15) \& ~(uintptr_t)15) + 4);/'

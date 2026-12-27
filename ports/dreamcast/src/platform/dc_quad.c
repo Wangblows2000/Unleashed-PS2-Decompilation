@@ -4,7 +4,8 @@
  * faces by the sign of VF16.z), but for the last bits of u v, on the host: tests/vu1/quad_eq.sh.  The SH-4 build contracts to fmac, so there x y can
  * be 1/16 GS pixel off the kernels'.
  * A quad through the near plane or past the GS's coordinates (an effect round the camera) is cut here as well, a strip a triangle: through the library
- * path each cost ~90 us (c21b, Shamar day, 25 an update).  Same picture, other corners: cut at x y 8 / 4088, not at the library's window. */
+ * path each cost ~90 us (c21b, Shamar day, 25 an update).  Same picture, other corners: cut at x y 8 / 4088, not at the library's window.
+ * dc_quads_draw: the quads of one effect node (DC_QUADS, dc_quad.h) in groups of up to GROUP: state, room, window and depth range asked once a group. */
 #include <stdio.h>
 #include <string.h>
 #include "dc_vu1.h"
@@ -114,12 +115,11 @@ static __attribute__((noinline)) void quad_put_cut(dc_vu1_ta_t *const k, const q
 
 /* in: header {4, -, -, 4 * 208}, GIF tag, 4 x {x y z -, r g b a (integers), s t - -}.  The program's init is noted (dc_vu1.c note_init), its constants are
  * those in memory.  1 = done (drawn, or nothing of it to be seen); 0 = nothing changed: the packet's codes one by one */
-int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
-    DC_TP_SYNC();
+static __attribute__((noinline)) int quad_one(dc_vu1_t *v, const uint32_t *in, const float *const M) {   /* M: the matrix, which VU1 memory has at 508 */
     /* (PRIM: the particles' or the meshes', PRMODE has the rest of it) */
     const uint32_t rt[4] = { 0x8004u, in[5], 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, in[5], 0x412u, 0 };
     const dc_vq_t *const m = v->mem;
-    const float *const M = m[508].f, *const A = m[730].f, *const B = m[731].f, *const f24 = m[218].f, *const f25 = m[219].f, *const g = m[506].f;
+    const float *const A = m[730].f, *const B = m[731].f, *const f24 = m[218].f, *const f25 = m[219].f, *const g = m[506].f;
     if (((in[0] ^ 4) | (in[3] ^ 832) | (in[4] ^ rt[0]) | (uint32_t)((in[5] != 0x30024000u) & (in[5] != 0x300E4000u)) | (in[6] ^ rt[2]) | in[7]) || !(m[220].u[0] & m[221].u[0] & 0xFFFF)
         || A[3] != 1.0f || !dc_vu1_ta_on) { dc_quad_stats.other++; return 0; }
     const float lo = g[3], hi = m[507].f[3];
@@ -230,6 +230,149 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) {
 done:
     v->tpc = 96;
     return 1;
+}
+int dc_quad_draw(dc_vu1_t *v, const uint32_t *in) { DC_TP_SYNC(); return quad_one(v, in, v->mem[508].f); }
+
+/* quad i of a DC_QUADS packet as dc_particle.c's packet of 22 quadwords */
+void dc_quads_one(const uint32_t *w, uint32_t i, uint32_t *o) {
+    const uint32_t *const q = w + DC_QUADS_HEAD + DC_QUADS_EACH * i, *c = w + 4, k = q[16];
+    const float *const uv = (const float *)w + 16, *const d = (const float *)q + 17;
+    memset(o, 0, 4 * 88);
+    o[0] = 0x01000404u; o[3] = 0x6C0401FCu;
+    memcpy(o + 4, q, 64);
+    o[20] = 0x03000000u; o[21] = 0x02000200u; o[22] = 0x14000000u;
+    o[24] = 0x01000404u; o[27] = 0x6C0E0200u; o[28] = 4; o[31] = 832; o[32] = 0x8004u; o[33] = 0x30024000u; o[34] = 0x412u;
+    uint32_t *p = o + 36;
+    for (int j = 0; j < 4; j++, p += 12, c += 3) {
+        p[0] = c[0]; p[1] = c[1]; p[2] = c[2];
+        p[4] = k & 255; p[5] = k >> 8 & 255; p[6] = k >> 16 & 255; p[7] = k >> 24;
+        ((float *)p)[8] = d[0] + uv[j]; ((float *)p)[9] = uv[4 + j] + d[1];
+    }
+    o[84] = 0x17000000u;
+}
+/* quads i.. of the packet; the number of the first one that is left to the kernels (the packet's count: none).  As dc_quad_draw: the program's init noted.
+ * A quad that has to be cut, or a group whose depth range is refused, goes through quad_one. */
+enum { GROUP = 15 };                                              /* 60 entries: inside ROOM */
+uint32_t dc_quads_draw(dc_vu1_t *v, const uint32_t *w, uint32_t i) {
+    DC_TP_SYNC();
+    static const uint32_t rt[4] = { 0x8004u, 0x30024000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x30024000u, 0x412u, 0 };
+    const uint32_t n = w[1];
+    const dc_vq_t *const m = v->mem;
+    const float *const A = m[730].f, *const B = m[731].f, *const f24 = m[218].f, *const f25 = m[219].f, *const g = m[506].f;
+    const float lo = g[3], hi = m[507].f[3], side = g[2];
+    if (!(m[220].u[0] & m[221].u[0] & 0xFFFF) || A[3] != 1.0f || !dc_vu1_ta_on || !((lo > 1.0e-6f) & (hi > lo))) return i;
+    const float *const c = (const float *)w + 4, *const uv = c + 12;
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    v->tpc = 96;
+    while (i < n) {
+        float x[4 * GROUP], y[4 * GROUP], q[4 * GROUP], r[6] __attribute__((aligned(8)));
+        const uint32_t *of[GROUP];
+        uint32_t cnt = 0, am = 255, alone = 0, j = i;
+        int st = 0, il = 0, ih = 0;
+        if (!dc_vu1_ta_sopen && (st = gs_pvr_vu_state(rt)) <= 0) {
+            if (!st) return i;
+            dc_quad_stats.undrawn += n - i;
+            return n;
+        }
+        if (dc_vu1_ta_sopen && dc_vu1n_run_room(rt) < ROOM) dc_vu1_ta_close();
+        if (!dc_vu1_ta_sopen) {
+            if (!st && (st = gs_pvr_vu_state(rt)) <= 0) return i;
+            gs_pvr_vu_room(ROOM);
+        }
+        const int win = gs_pvr_vu_window(rt, r);
+        for (; j < n && cnt < GROUP; j++) {
+            const uint32_t *const e = w + DC_QUADS_HEAD + DC_QUADS_EACH * j;
+            const float *const M = (const float *)e, *p = c;
+            float *const X = x + 4 * cnt, *const Y = y + 4 * cnt, *const Q = q + 4 * cnt;
+            uint32_t bad = 0;
+            __builtin_prefetch(e + DC_QUADS_EACH); __builtin_prefetch(e + DC_QUADS_EACH + 8);
+            for (int a = 0; a < 4; a++, p += 3) {
+                const float z = ((M[3] * p[0] + M[7] * p[1]) + M[11] * p[2]) + M[15], t = 1.0f / z;
+                const float c0 = ((M[0] * p[0] + M[4] * p[1]) + M[8] * p[2]) + M[12], c1 = ((M[1] * p[0] + M[5] * p[1]) + M[9] * p[2]) + M[13];
+                const float xx = c0 * A[0] * t + B[0], yy = c1 * A[1] * t + B[1];
+                Q[a] = t; X[a] = xx; Y[a] = yy;
+                bad |= (uint32_t)!((lo < z) & (z < hi) & (xx > 8.0f) & (xx < 4088.0f) & (yy > 8.0f) & (yy < 4088.0f));
+            }
+            const float c2 = ((X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0])) * -side, c3 = ((X[2] - X[1]) * (Y[3] - Y[1]) - (X[3] - X[1]) * (Y[2] - Y[1])) * side;
+            if (bad | (uint32_t)(c2 >= __FLT_MIN__) | (uint32_t)(c3 >= __FLT_MIN__)) { alone = 1; break; }
+            if (win) {                                            /* beyond one edge, the depth fit left alone: not drawn */
+                uint32_t o = 15;
+                for (int a = 0; a < 4; a++) o &= (uint32_t)(X[a] < r[0]) | (uint32_t)(X[a] > r[1]) << 1 | (uint32_t)(Y[a] < r[2]) << 2 | (uint32_t)(Y[a] > r[3]) << 3;
+                for (int a = 0; a < 4; a++) o &= -(uint32_t)((Q[a] > r[4]) & (Q[a] < r[5]));
+                if (o) { dc_quad_stats.out++; continue; }
+            }
+            if (e[16] >> 24 < am) am = e[16] >> 24;
+            of[cnt++] = e;
+        }
+        if (cnt) {
+            const uint32_t nv = 4 * cnt;
+            for (uint32_t a = 1; a < nv; a++) { if (q[a] < q[il]) il = (int)a; if (q[a] > q[ih]) ih = (int)a; }
+            if (st && !dc_vu1n_run_open(ro, st)) return i;
+            if (!k->mode) { if (st) gs_pvr_vu_cancel(); return i; }
+            k->npos = nv; k->ndraw = 2 * cnt; k->amin = am; k->qlo = q[il]; k->qhi = q[ih]; k->zlo = k->zhi = 0.0f;
+            if (!win || !((q[il] >= r[4]) & (q[ih] <= r[5]))) {
+                for (int h = 0; h < 2; h++) {
+                    const int a = h ? ih : il;
+                    const float *const M = (const float *)of[a >> 2], *const p = c + 3 * (a & 3);
+                    const float z = zz(M, p) * A[2] * q[a] + B[2], f = (float)(int32_t)(((uint32_t)(int32_t)(z * 16.0f) >> 4 & 0xFFFFFF) >> 1) * 2.0f;
+                    if (h) k->zhi = f; else k->zlo = f;
+                }
+            }
+            if (!gs_pvr_vu_fuse_done(k, nv)) {                    /* one by one: some of them may pass */
+                static uint32_t o[88] __attribute__((aligned(16)));
+                if (st) gs_pvr_vu_cancel();
+                for (; i < j; i++) { dc_quads_one(w, i, o); if (!quad_one(v, o + 28, (const float *)o + 4)) return i; }
+            } else {
+                const uint8_t *const c8 = k->c8, *const al = k->alut;
+                uint32_t t = 0;
+                for (uint32_t b = 0; b < cnt; b++) {
+                    uint32_t e[32] __attribute__((aligned(32)));
+                    const int over = k->d + 32 > k->dend;
+                    uint32_t *const o = over ? e : k->d;
+                    const float *const X = x + 4 * b, *const Y = y + 4 * b, *const Q = q + 4 * b, *const d = (const float *)of[b] + 17;
+                    const uint32_t rgba = of[b][16], a = al[rgba >> 24];
+                    const uint32_t col = a << 24 | k->rgbor | (uint32_t)c8[rgba & 255] << 16 | (uint32_t)c8[rgba >> 8 & 255] << 8 | c8[rgba >> 16 & 255];
+                    uint32_t near = 0;
+                    for (int h = 0; h < 4; h++) {
+                        float *const f = (float *)(o + 8 * h);
+                        const float fog = clampf(f24[3] + f25[3] * Q[h]);
+                        o[8 * h] = h == 3 ? EOL : VTX;
+                        f[1] = ((float)(int32_t)(X[h] * 16.0f) - k->ofx) * k->kx; f[2] = ((float)(int32_t)(Y[h] * 16.0f) - k->ofy) * k->ky;
+                        f[3] = Q[h];
+                        f[4] = ((d[0] + uv[h]) * f25[0] + f24[0]) * k->ua + k->ub; f[5] = ((uv[4 + h] + d[1]) * f25[1] + f24[1]) * k->va + k->vb;
+                        o[8 * h + 6] = col;
+                        o[8 * h + 7] = (255u - (uint32_t)(int32_t)fog) << 24 & k->fogmask;
+                        near |= (uint32_t)(Q[h] >= 1.0f / TA_FAR_W);
+                    }
+                    if (over) {
+                        t = (uint32_t)(k->dend - k->d);
+                        memcpy(k->d, e, 4 * t); k->d = k->dend; gs_pvr_vu_grow(k);
+                        memcpy(k->d, e + t, 4 * (32 - t)); k->d += 32 - t;
+                    } else k->d += 32;
+                    *k->less += 160 - (4 * k->vs + 12);
+                    if (!near) ta_far(k->less, k->d, 4, ~(a - 1u) >> 31);
+                }
+                k->last = k->d - 8; k->pre = 3; k->nput += nv; k->ntri += 2 * cnt;
+                {
+                    uint32_t *const f = dc_vu1n_fb_last;          /* the last vertex, for the batch's end */
+                    const uint32_t *const z = k->d - 8, rgba = of[cnt - 1][16];
+                    f[0] = z[4]; f[1] = z[5]; f[2] = z[3]; f[3] = 0; f[4] = rgba & 255; f[5] = rgba >> 8 & 255; f[6] = rgba >> 16 & 255; f[7] = rgba >> 24;
+                    f[8] = f[9] = f[10] = 0; f[11] = (255u - (z[7] >> 24)) << 4;
+                    dc_vu1n_fb_g = f; dc_vu1n_fb_n = 1;
+                    dc_vu1_ta_sopen = 1;
+                }
+                dc_quad_stats.drawn += cnt;
+            }
+        }
+        i = j;
+        if (alone) {
+            static uint32_t o[88] __attribute__((aligned(16)));
+            dc_quads_one(w, i, o);
+            if (!quad_one(v, o + 28, (const float *)o + 4)) return i;
+            i++;
+        }
+    }
+    return n;
 }
 void dc_quad_report(void) {                                       /* (counted in NOSTATS builds too) */
     const dc_quad_stats_t *const s = &dc_quad_stats;

@@ -27,6 +27,12 @@ neg "cut: fog" dc_quad.c 's/clampf(lo < v->w ? fg\[0\] + fg\[4\]/clampf(lo < v->
 neg "cut: back faces" dc_quad.c 's/(h ? -side : side)/side/'
 neg "cut: the window" dc_quad.c 's/k < 5 \&\& n/k < 1 \&\& n/'
 neg "cut: colour" dc_quad.c 's/e->c\[l\] = f->c\[l\] + (g->c\[l\] - f->c\[l\]) \* u/e->c[l] = f->c[l]/'
+neg "node packet: facing" dc_quad.c 's/if (bad | (uint32_t)(c2 >= __FLT_MIN__) | (uint32_t)(c3 >= __FLT_MIN__))/if (bad)/'
+neg "node packet: chunk end" dc_quad.c 's/const int over = .*;/const int over = 0;/'
+neg "node packet: texture offset" dc_quad.c 's/(uv\[4 + h\] + d\[1\])/uv[4 + h]/'
+neg "node packet: outside" dc_quad.c 's/if (o) { dc_quad_stats.out++; continue; }/if (o || j % 9 == 4) { dc_quad_stats.out++; continue; }/'
+neg "node packet: the last matrix" dc_vu1.c 's/put_const(508, last, 4);/put_const(508, w + DC_QUADS_HEAD, 4);/'
+neg "node packet: a quad cut" dc_quad.c 's/if (!quad_one(v, o + 28, (const float \*)o + 4)) return i;$/;/'
 neg "TPC" dc_quad.c 's/v->tpc = 96;/v->tpc = 24;/'
 neg "TOP" dc_vu1.c '/dc_quad_draw(&dc_vu1/,/^}/s/dc_vu1.tops = vif.tops_cur; //'
 exit $N

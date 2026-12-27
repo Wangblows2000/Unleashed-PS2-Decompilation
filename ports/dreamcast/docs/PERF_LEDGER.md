@@ -1467,3 +1467,9 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - 0x238880 (enemies that follow a path; four classes, up to 100 units before and behind in steps of 1): late in stage 0x07 two searches an update with 65 steps each, 0.22 ms (table), 54,000 instructions an update; at the start none.
 - The path is straight between two nodes, so a step's distance to the enemy is known from below; the step at the cursor is worked out first, others only when they can beat it. Same result bits; closed paths, other path classes and the first 64 points (debug list 0x885630) go the old way.
 - Estimate: -0.17 ms late in 0x07.
+
+## hw-quads (2026-12-27): one packet an effect node, its quads drawn in groups. NOT run in the game yet, ms NOT measured
+- Stage 0x4E at 4 s / 9 s (statistics build c21c, cache model): 114 / 38 particle quads an update in 29 / 19 nodes cost 5.0 / 1.8 ms, about 44 us (8,800 cycles) each: every quad was a packet of its own (22 quadwords) and paid for its constants (3.4 us), the program's note (2.1), the packet (1.7), room (5.0, a part of it the list's own work), batch test (4.3), window (1.9) and depth range (0.7) before and after its four vertices.
+- Now `func_00101890` writes the quads of a node into one tag (DC_QUADS, dc_quad.h: the model's corners once, then matrix, colour and offset: 5 quadwords a quad), and dc_quads_draw asks state, room, window and depth range once for up to 15 quads. Same entries for the TA, bit for bit, same VU1 state afterwards; a quad that has to be cut, or one the direct way refuses, goes the old way alone.
+- Estimate: -1.5..-2.5 ms at 4 s, -0.4..-0.6 at 9 s; in every scene with effects in proportion to the quads a node (3.9 / 2.0 here). Not in the estimate: the list's own work (`pool_short`), which stays.
+- Host: tests/vu1/quad_eq.sh (one packet a node against one a quad), tests/asm_c/test_particle.sh (the packet against the original's codes).

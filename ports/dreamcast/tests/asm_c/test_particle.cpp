@@ -187,18 +187,32 @@ static int run(int argc, char **argv) {
         for (u8 *r : { s1, e1 }) { memset(r + (SBUF - RLO) + 0x40 * (cnt + 1), 0, 0x40); memset(r + (ARR - RLO), 0, 0xC0 * 8); memset(r + (NODE - RLO) + 0x128, 0, 4); }
         /* layout 4: the native's one DMA tag a quad against the original's three: the same codes in a row, then the rest of memory without tags, packets and their counters */
         if (!handed && M32(MODEL + 0x14) == 4) {
-            static u8 q[2][0x2000]; u32 qn[2] = { 0, 0 }, tn[2] = { 0, 0 }, fl[2], mx[2];   /* fl: the last tag's VIF code; mx: ctx+0x14, the last matrix in its packet */
+            static u8 q[2][0x2000]; u32 qn[2] = { 0, 0 }, tn[2] = { 0, 0 }, fl[2], mx[2], less = 0, nodes = 0;   /* fl: the last tag's VIF code; mx: ctx+0x14, the last matrix in its packet */
             for (int k = 0; k < 2; k++) {
                 u8 *const r = k ? e1 : s1; fl[k] = 0; mx[k] = *(u32 *)(r + (GCTX - RLO) + 0x14); *(u32 *)(r + (GCTX - RLO) + 0x14) = 0;
                 if (mx[k] >> 28 == 3) { const u32 at = (mx[k] & 0x0FFFFFFFu) - RLO; mx[k] = 0; for (int j = 0; j < 16; j++) mx[k] = mx[k] * 31 + *(u32 *)(r + at + 4 * j); }
                 for (u8 *t = r + (TAGS - RLO); t < r + (TAGS - RLO) + 0x800 && *(u32 *)t != 0x5A5A5A5Au; t += 16, tn[k]++) {
                     const u32 n = 16 * (*(u32 *)t & 0xFFFF), at = (((u32 *)t)[1] & 0x0FFFFFFFu) - RLO;
                     if (qn[k] + n > sizeof q[0] || at + n > RSZ) { printf("test_particle: tag\n"); return 2; }
+                    const u32 *const s = (u32 *)(r + at);
+                    if (k && s[0] == 0x00005155u) {   /* a node's quads (dc_quad.h): each as the original's codes */
+                        const u32 c = s[1]; nodes++; less += 3 * c - 1; fl[k] = ((u32 *)t)[2];
+                        if (!c || n != 96 + 80 * c || s[2] | s[3] || qn[k] + 352 * c > sizeof q[0]) { printf("test_particle: a node's packet\n"); return 2; }
+                        for (u32 i = 0; i < c; i++, qn[k] += 352) {
+                            u32 *const o = (u32 *)(q[k] + qn[k]); const u32 *const e = s + 24 + 20 * i; f32 of[2]; memset(o, 0, 352); memcpy(of, e + 17, 8);
+                            o[0] = o[24] = 0x01000404u; o[3] = 0x6C0401FCu; memcpy(o + 4, e, 64); o[20] = 0x03000000u; o[21] = 0x02000200u; o[22] = 0x14000000u; o[27] = 0x6C0E0200u;
+                            o[28] = 4; o[31] = 832; o[32] = 0x8004; o[33] = 0x30024000u; o[34] = 0x412; o[84] = 0x17000000u; if (e[19]) o[87] = 1;
+                            for (int j = 0; j < 4; j++) { u32 *const v = o + 36 + 12 * j; memcpy(v, s + 4 + 3 * j, 12); v[3] = v[10] = v[11] = 0xA5A5A5A5u;   /* (never written) */ for (int l = 0; l < 4; l++) v[4 + l] = e[16] >> 8 * l & 255;
+                                f32 uv[2]; memcpy(uv, s + 16 + j, 4); memcpy(uv + 1, s + 20 + j, 4); uv[0] = of[0] + uv[0]; uv[1] = uv[1] + of[1]; memcpy(v + 8, uv, 8); }
+                        }
+                        continue;
+                    }
+                    if (k && n == 352) less += 2;
                     memcpy(q[k] + qn[k], r + at, n); qn[k] += n; fl[k] = ((u32 *)t)[2];
                 }
             }
-            if (qn[0] != qn[1] || memcmp(q[0], q[1], qn[0]) || fl[0] != fl[1] || mx[0] != mx[1] || (tn[0] != tn[1] && !(tn[0] > tn[1] && (tn[0] - tn[1]) % 2 == 0))) { if (bad++ < 5) printf("seed %u: packets of layout 4: %u %u bytes, %u %u tags\n", seed, qn[0], qn[1], tn[0], tn[1]); continue; }
-            joined += (tn[0] - tn[1]) / 2;
+            if (qn[0] != qn[1] || memcmp(q[0], q[1], qn[0]) || fl[0] != fl[1] || mx[0] != mx[1] || tn[0] - tn[1] != less || nodes > 1) { if (bad++ < 5) printf("seed %u: packets of layout 4: %u %u bytes, %u %u tags\n", seed, qn[0], qn[1], tn[0], tn[1]); for (u32 j = 0; j < qn[0]; j += 4) if (*(u32 *)(q[0] + j) != *(u32 *)(q[1] + j)) { printf("  word %u of a quad: %08x %08x\n", j % 352 / 4, *(u32 *)(q[0] + j), *(u32 *)(q[1] + j)); break; } continue; }
+            joined += (less + nodes) / 3;
             for (u8 *r : { s1, e1 }) {
                 memset(r + (TAGS - RLO), 0, 0x800); memset(r + (PKT - RLO), 0, 0x2000);
                 for (u32 o : { 0x24u, 0x2Cu, 0x30u, 0x3Cu, 0x40u }) *(u32 *)(r + (ch - RLO) + o) = 0;

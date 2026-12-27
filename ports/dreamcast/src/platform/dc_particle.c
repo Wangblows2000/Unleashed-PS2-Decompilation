@@ -5,7 +5,8 @@
  *   camera: M = push (top) * e's matrix, moved by node+0x20, the camera's rotation 0x87F750 * that, its 3x3 then replaced by
  *   scale (lengths of the top's rows 0 and 1) * rotation z (node+0x74 -> +8, e+0x60) * scale (e+0x50 + [node+0x64] * e+0x40); colour e+0x80
  *   + node+0x90 * e+0x70, texture offset e+0xA0 + node+0xC0 * e+0x90; then func_00101120; pop.  Of the two products only row 3 and the
- *   w column are left, so only those are computed: the same products and sums in the same order.
+ *   w column are left, so only those are computed: the same products and sums in the same order.  The quads of a node (layout 4) go in one
+ *   DMA tag (DC_QUADS, dc_quad.h): the model's corners once, then a matrix, a colour and an offset each.
  * func_00101120 (ctx, model, material, colour, offset, int, flag): colour clamped to 0..1, then the model's draw with a copy of the top.
  *   A quad model (func_000FFD20 -> func_000FF6E0 (NeParticle_Model vfunc05): model+0x10 0, +0x18 vertices, +0x14 layout 1..4 = position and
  *   texture / position and colour / position, texture, offset / position, colour, offset) is done here: matrix packet (func_00525F00),
@@ -23,6 +24,7 @@
  * Anything else (mesh model, another class, full stack, lit drawing 0x873DC0 1 / 3) goes to the original. */
 #include <stdint.h>
 #include <string.h>
+#include "dc_quad.h"
 
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define H(a) (*(volatile uint16_t *)(uintptr_t)(a))
@@ -110,6 +112,36 @@ static void pt_draw(uint32_t model, const float *col, float du, float dv, const 
     __wrap_func_00537B60(g, d + 16);
 }
 
+/* the node's packet, open while its quads are written */
+typedef struct { uint32_t head, at, n; } pt_many_t;
+enum { MANY = 48 };                                  /* quads a tag at most (the buffer's unit is the original's: three packets a quad) */
+static void pt_many_open(pt_many_t *q, uint32_t model) {
+    const uint32_t g = W(CTX), c = g + ((uint32_t)H(g + 4) << 6), d = pt_open(c, g, 1), s = W(model + 0x18), uv = W(model + 0x1C);
+    q->head = d; q->at = d + 4 * DC_QUADS_HEAD; q->n = 0;
+    W(d) = DC_QUADS; W(d + 8) = 0; W(d + 0xC) = 0;
+    for (uint32_t i = 0; i < 4; i++) {
+        for (uint32_t k = 0; k < 12; k += 4) W(d + 16 + 12 * i + k) = W(s + 0x18 * i + k);
+        W(d + 64 + 4 * i) = W(uv + 4 * i); W(d + 80 + 4 * i) = W(uv + 16 + 4 * i);
+    }
+}
+static void pt_many_close(pt_many_t *q) {
+    if (!q->n) return;
+    const uint32_t g = W(CTX), c = g + ((uint32_t)H(g + 4) << 6);
+    W(q->head + 4) = q->n; q->n = 0;
+    W(c + 0x44) = 0; W(c + 0x48) = 0x11000000u;
+    __wrap_func_00537B60(g, q->at);
+}
+static void pt_many_add(pt_many_t *q, uint32_t model, const float *col, float du, float dv, const float *m) {
+    if (!q->n) pt_many_open(q, model);
+    const uint32_t d = q->at;
+    W(W(CTX) + 0x14) = d;                            /* the matrix sent last */
+    Matrix4_Multiply(d, PROJ, (uint32_t)(uintptr_t)m);
+    W(d + 0x40) = (uint32_t)(int32_t)(128.0f * col[0]) | (uint32_t)(int32_t)(128.0f * col[1]) << 8 | (uint32_t)(int32_t)(128.0f * col[2]) << 16 | (uint32_t)(int32_t)(128.0f * col[3]) << 24;
+    F(d + 0x44) = du; F(d + 0x48) = dv; W(d + 0x4C) = 0;
+    q->at = d + 4 * DC_QUADS_EACH;
+    if (++q->n == MANY) pt_many_close(q);
+}
+
 uint32_t __wrap_func_00101120(uint32_t a0, uint32_t model, uint32_t mat, uint32_t col, uint32_t ofs, uint32_t t1, uint32_t t2, uint32_t t3) {
     if (!pt_quad(model)) return __real_func_00101120(a0, model, mat, col, ofs, t1, t2, t3);
     float c[4];
@@ -145,11 +177,12 @@ uint32_t __wrap_func_00101890(uint32_t a0, uint32_t node, uint32_t model, uint32
     const float turn = F(W(node + 0x74) + 8), zero = 0.0f;
     const uint32_t type = W(model + 0x14);
     float room[19], *const m = (float *)(((uintptr_t)room + 15) & ~(uintptr_t)15);   /* Matrix4_Multiply rounds its addresses down to 16, the SH-4 stack is less aligned */
+    pt_many_t many = { 0, 0, 0 };
     m[8] = m[9] = 0.0f; m[10] = 1.0f;
     for (int32_t i = 0; i < n; i++, e += 0xC0) {
         const float *E = (const float *)(uintptr_t)e;
         const float s = (zero + E[0x14]) + size * E[0x10];
-        if (s == 0.0f) { pt_begin(); continue; }
+        if (s == 0.0f) { if (!many.n) pt_begin(); continue; }
         __builtin_prefetch(E + 0x30); __builtin_prefetch(E + 0x38); __builtin_prefetch(E + 0x40); __builtin_prefetch(E + 0x48);
         float r3[3], w0 = 0.0f, w1 = 0.0f, w2 = 0.0f;
         for (int l = 0; l < 4; l++) {   /* column l of top * e's matrix, row 3 moved; w column of K * that */
@@ -168,7 +201,7 @@ uint32_t __wrap_func_00101890(uint32_t a0, uint32_t node, uint32_t model, uint32
             m[0] = (sx * co + zy * si) * s; m[1] = (zx * co + sy * si) * s; m[2] = (zx * co + zy * si) * s;
             m[4] = (zy * co - sx * si) * s; m[5] = (sy * co - zx * si) * s; m[6] = (zy * co - zx * si) * s;
         }
-        if (pt_behind(model, m)) { pt_begin(); continue; }
+        if (pt_behind(model, m)) { if (!many.n) pt_begin(); continue; }
         float c[4], du = 0.0f, dv = 0.0f;
         if (!(type & 1)) {
             for (int k = 0; k < 4; k++) c[k] = (zero + E[0x20 + k]) + P[0x24 + k] * E[0x1C + k];
@@ -176,8 +209,10 @@ uint32_t __wrap_func_00101890(uint32_t a0, uint32_t node, uint32_t model, uint32
             for (int k = 0; k < 4; k++) c[k] = pt_unit(c[k]);
         }
         if (type >= 3) { du = (zero + E[0x28]) + P[0x30] * E[0x24]; dv = (zero + E[0x29]) + P[0x31] * E[0x25]; }
-        pt_draw(model, c, du, dv, m);
+        if (type == 4) { if (!many.n) pt_begin(); pt_many_add(&many, model, c, du, dv, m); }
+        else pt_draw(model, c, du, dv, m);
     }
+    pt_many_close(&many);
     return 0;
 }
 

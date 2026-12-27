@@ -1001,6 +1001,7 @@ static __attribute__((noinline)) uint32_t vif1_one(const uint32_t *w, const uint
 #include "dc_strip.h"
 #include "dc_quad.h"
 extern __typeof__(dc_quad_draw) dc_quad_draw __attribute__((weak));
+extern __typeof__(dc_quads_draw) dc_quads_draw __attribute__((weak));
 int gs_pvr_prmode(uint32_t v) __attribute__((weak));     /* gs_pvr.c */
 static uint32_t nm_tmp[13 + 12 * DC_NM1_VMAX] __attribute__((aligned(32)));   /* a strip record batch in the old path's form: codes or streams */
 /* dc_vu1_progs index -> SD handler, looked up on the program's first match (sd_idx 1 once looked up) */
@@ -1780,6 +1781,37 @@ static __attribute__((noinline)) uint32_t quad_packet(const uint32_t *w, uint32_
     dc_vu1_vif1_run(w + 24, 64, c, &ub, &mb, cl, wl);
     return DC_PKT_QUAD;
 }
+/* DC_QUADS (dc_quad.h): what is left behind is what the last quad's own packet leaves.  A quad dc_quads_draw does not take: its own packet */
+static __attribute__((noinline)) uint32_t quads_packet(const uint32_t *w, uint32_t *cl, uint32_t *wl) {
+    static uint32_t o[88] __attribute__((aligned(16)));
+    const uint32_t n = w[1], *const last = w + DC_QUADS_HEAD + DC_QUADS_EACH * (n - 1);
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t s = prog_at(0), fp = sd_fpscr();
+        if (s < DC_VU1_MAXPROG && dc_vu1_progs[s].key == 0xd8dd38e2u && fp == (fp | 1u | (1u << 18)) && !(vif.mode | vif.mask)) {
+            TAIL_SYNC();
+            vif.cl = vif.wl = 4; vif.fast = 1; vif.st = 1; *cl = *wl = 4;
+            put_const(508, last, 4);
+            vif.base = vif.tops_cur = 0; vif.offset = 0x200; vif.dbf = 0;
+            if (note_init() && dc_vu1_noted == 1 && vif.tops_cur == 0x200) {
+                const uint32_t k = dc_quads_draw(&dc_vu1, w, i);
+                dc_vu1_prog_calls[s] += k - i;
+                DC_STAT(dc_vu1_stats.mscal += k - i; dc_vu1_stats.runs += k - i; dc_vu1_stats.native += k - i; dc_vu1_stats.unpack += k - i);
+                if (k == n) {
+                    dc_vu1.tops = vif.tops_cur; dc_vu1.itop = vif.itops;      /* start_program */
+                    vif.dbf ^= 1; vif.tops_cur = 0;
+                    break;
+                }
+                i = k;
+            }
+        }
+        dc_quads_one(w, i, o);
+        if (quad_packet(o, cl, wl) == DC_PKT_NO) {
+            unsigned c[128] = { 0 }, ub = 0, mb = 0;
+            dc_vu1_vif1_run(o, 88, c, &ub, &mb, cl, wl);
+        }
+    }
+    return DC_PKT_QUADS;
+}
 #endif
 #ifndef DC_NOSTATS
 static uint32_t same_n, same_bad, ref_n, ref_same, ref_bad, ref_new;
@@ -1825,6 +1857,9 @@ uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint
         put_const(ad, w + 4, n);
         return DC_PKT_CONST;
     }
+#if DC_VU1_NATIVE
+    if (a == DC_QUADS && dc_quads_draw) return quads_packet(w, cl, wl);
+#endif
     if (qwc != 1 || d) return DC_PKT_NO;
     if ((((a ^ 0x03000000u) | (b ^ 0x02000000u) | (c ^ 0x14000000u)) & 0xFF000000u) == 0) {   /* BASE, OFFSET, MSCAL, NOP */
         TAIL_SYNC();
