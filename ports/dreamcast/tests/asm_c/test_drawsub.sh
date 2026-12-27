@@ -13,8 +13,8 @@ TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_drawsub.XXXXXX); [ -n "$KE
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['00518B00', '005189D0', '00518750', '00518650', '005186D0', '00518450', '00518310', '0051D6D0', '005182E0', '005188A0', '00518850', '00518590', '0051CD00', '0051CD20', '0051CD90']
-stub = {'0051DE70', '0051E0E0', '00518AB0', '0051A470', '00516C70', '005165D0'}   # recording stubs in the harness
+todo = ['00527500', '00518B00', '005189D0', '00518750', '00518650', '005186D0', '00518450', '00518310', '0051D6D0', '005182E0', '005188A0', '00518850', '00518590', '0051CD00', '0051CD20', '0051CD90']
+stub = {'0051DE70', '0051E0E0', '00518AB0', '0051A470', '00516C70', '005165D0', '00520C30', '005182D0', '00518230', '00518910', '005294F0', '00529650'}   # recording stubs in the harness
 # VU0 macro code from the matched decomp sources: bin2asm (rabbitizer) prints VU0 ops without their dest masks
 dsrc = {'00518750': 't60_func_00518750', '00518650': 't45_func_00518650', '005186D0': 't60_func_005186D0', '00518450': 't43_func_00518450',
         '00518310': 't87_func_00518310', '005188A0': 's171_func_005188A0', '00518850': 's171_func_00518850', '00518590': 't65_func_00518590',
@@ -39,7 +39,7 @@ for f in $T/a_*.cpp; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Isrc/platform -Wl,-Ttext-segment=0x58000000"
+CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Isrc/platform -Wl,-Ttext-segment=0x58000000 -Wl,--defsym=__real_func_00527500=func_00527500"
 H=""; for f in tests/asm_c/test_drawsub.cpp $T/m_*.cpp; do o=$T/${f##*/}.o; $CXX -c -o $o $f; H="$H $o"; done   # once; a mutant compiles only the native and links
 H="$H -x c"
 $CXX -o $T/t $H src/platform/dc_drawsub.c
@@ -79,3 +79,7 @@ neg "order of the angles 0x100" 's/} else if (o == 0x100) {/} else if (o == 0x20
 neg "node position from the base" 's/f \& 0x2000 ?/f \& 0x2001 \&\& 0 ?/'
 neg "node scale w" 's/M\[7\] = 0.0f;/;/'
 neg "node flags not read again" 's/^            f = DS_W32(nd);$/            ;/'
+neg "one node: parents from the base matrix" 's/s = DS_W32(NM_BASE) \& ~15u;/s = d;/'
+neg "one node: more than 16 above it" 's/if (k == 16) { __wrap_func_00527500(m, obj, n, trs); break; }/if (k == 16) break;/'
+neg "one node: bent arm or leg" 's/if (DS_W32(nd) \& 0x1E000u) { __real/if (DS_W32(nd) \& 0x1C000u) { __real/'
+neg "one node: flags not read again" 's/if (DS_W32(nd) \& 0x100000u) func_0051A470(m, 2);/if (f \& 0x100000u) func_0051A470(m, 2);/'

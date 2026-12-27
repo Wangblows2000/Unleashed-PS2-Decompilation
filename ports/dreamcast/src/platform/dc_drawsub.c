@@ -21,6 +21,7 @@
  * func_00518B00 (node): the node tree of an object without motion: as
  *   0051D6D0, but translate, three angles (+0x18, their order from flags & 0xF00) and scale stand in the node; flags 1 / 2 / 4 leave
  *   them out, 0x2000 takes the position from the base matrix. Inlined: 0x51A0B0, 0x518040, 0x5188F0, 0x519A10, 0x519BD0, 0x519D90, 0x51A290.
+ * func_00527500 (m, object, node, trs): one node's matrix through the nodes above it (called by 0x527A30, which sets the base matrix).
  * b105 DR PROF (windows 10-12): 0051D6D0 0.14 ms/frame self, 00518590 0.08, 0051CD20 0.07, 005182E0 0.03. */
 #include <stdint.h>
 #include <string.h>
@@ -327,6 +328,42 @@ static void ds_tree(uint32_t n) {
     }
 }
 uint32_t __wrap_func_0051D6D0(uint32_t a0) { ds_tree(a0); return 0; }
+
+/* func_00527500 (m, object, n, trs): the matrix of one node: those above it (node +6, s16; -1: the base matrix) from the top down, each as in the
+ * walk above.  A node of an arm or leg that is bent to a target (flags 0x1E000): the original, for it and what is above it. */
+#define NM_BASE 0x00873E20u    /* gp - 0x4150: base matrix */
+uint32_t __real_func_00527500(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_00527500(uint32_t m, uint32_t obj, uint32_t n, uint32_t trs) {   /* argmask: 4 0 0 - */
+    const uint32_t tab = DS_W32(obj + 0x30), d = m & ~15u;
+    uint32_t up[16], k = 0, s = d;
+    for (;;) {
+        const uint32_t nd = tab + n * 0x90u;
+        if (DS_W32(nd) & 0x1E000u) { __real_func_00527500(m, obj, n, trs); break; }
+        up[k++] = n;
+        n = (uint32_t)(int32_t)DS_S16(nd + 6);
+        if (n == ~0u) {
+            s = DS_W32(NM_BASE) & ~15u;             /* (it may overlap m: every step reads its source before it writes) */
+            break;
+        }
+        if (k == 16) { __wrap_func_00527500(m, obj, n, trs); break; }
+    }
+    while (k) {
+        const uint32_t i = up[--k], nd = tab + i * 0x90u, t = trs + i * 0x30u, f = DS_W32(nd);
+        if (f & 0x1C1000u) {
+            ds_trans(d, s, DS_F32(t), DS_F32(t + 4), DS_F32(t + 8));
+            if (f & 0x1000) func_00518AB0(m, DS_W32(NM_BASE));
+            else {
+                if (f & 0x40000u) func_0051A470(m, 0);
+                if (DS_W32(nd) & 0x80000u) func_0051A470(m, 1);
+                if (DS_W32(nd) & 0x100000u) func_0051A470(m, 2);
+            }
+            ds_quat(d, d, t + 0x10);
+            ds_scale(d, d, DS_F32(t + 0x20), DS_F32(t + 0x24), DS_F32(t + 0x28));
+        } else ds_node(d, s, t);
+        s = d;
+    }
+    return 0;
+}
 
 /* ---- objects without motion: func_00518B00 with the angles' sine and cosine ---- */
 #define NB_BASE  0x00873C20u   /* gp - 0x4350: base matrix */

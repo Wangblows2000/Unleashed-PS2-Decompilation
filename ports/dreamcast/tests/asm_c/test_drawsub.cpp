@@ -48,6 +48,7 @@ u32 func_00518850(u32, u32, f32, f32, f32); u32 __wrap_func_00518850(u32, u32, f
 /* the translation's full signature (no argmask masks here): a3 / t0-t3 get poison, so a read of an old register (the
  * ldl / ldr pair loads t0 / t1) is a deterministic mismatch, not whatever the host left in those argument registers */
 u32 func_00518590(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 __wrap_func_00518590(u32, u32, u32);
+u32 func_00527500(u32, u32, u32, u32); u32 __wrap_func_00527500(u32, u32, u32, u32);
 u32 func_00518B00(u32); u32 __wrap_func_00518B00(u32); u32 func_005189D0(u32, u32, u32); u32 __wrap_func_005189D0(int, u32, u32);
 u32 func_00518650(u32, u32, u32); u32 __wrap_func_00518650(u32, u32, int); u32 func_005186D0(u32, u32, u32); u32 __wrap_func_005186D0(u32, u32, int);
 u32 func_00518450(u32, u32); u32 __wrap_func_00518450(u32, u32); u32 func_00518310(u32, u32); u32 func_005364D0(u32, u32, u32); u32 __wrap_func_00518310(u32, u32);
@@ -120,13 +121,24 @@ static void perturb(u32 mat, u32 deleg = 0x4000u) {   /* deleg: node flags of th
 extern "C" {
 u32 func_0051DE70(u32 a0) { logc(1, a0, 0, 0, 0, 0, M32(M32(0x00873C84u) + 0xC)); perturb(M32(M32(0x00873C84u) + 0xC)); return 0x11; }
 u32 func_0051E0E0(u32 a0) { logc(2, a0, 0, 0, 0, 0, M32(M32(0x00873C84u) + 0xC)); perturb(M32(M32(0x00873C84u) + 0xC)); return 0x12; }
-u32 func_00518AB0(u32 a0, u32 a1) { logc(3, a0, a1, 0, 0, 0, a0); perturb(a0, 0); return 0x13; }
-u32 func_0051A470(u32 a0, u32 a1) { logc(4, a0, a1, 0, 0, 0, a0); perturb(a0, 0); return 0x14; }
+/* a matrix in a frame of the original: its address depends on the depth of the calls (one frame a node there, a loop here); its contents are logged */
+static u32 onstack(u32 a) { const u32 b = (u32)(uintptr_t)h_stack; return a - b < sizeof h_stack ? 0x57AC0000u | (a & 15) : a; }
+u32 func_00518AB0(u32 a0, u32 a1) { logc(3, onstack(a0), a1, 0, 0, 0, a0); perturb(a0, 0); return 0x13; }
+u32 func_0051A470(u32 a0, u32 a1) { logc(4, onstack(a0), a1, 0, 0, 0, a0); perturb(a0, 0); return 0x14; }
 f32 func_00516C70(u32 a0) { logc(5, a0, 0, 0, 0, 0, a0); perturb(a0, 0); return fbits(0x3F000000u + (prnd() & 0xFFFFF)); }
 u32 func_005165D0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, f32 f12) {
     u32 fb; memcpy(&fb, &f12, 4);
     logc(6, a0, a1, a2, a3, t0 ^ fb * 31u, a3); perturb(a3, 0); return 0x16;
 }
+/* what 0x527500 calls for a bent arm or leg: matrices on its stack, so no addresses in the log */
+static void fill(u32 a, u32 n) { for (u32 k = 0; k < n; k += 4) MF((a & ~15u) + k) = (f32)(int)(prnd() % 2001) / 1000.0f - 1.0f; }
+u32 func_00520C30(u32 a0) { logc(7, 1, 0, 0, 0, 0, 0); fill(a0, 64); return 0; }
+u32 func_005182D0(u32 a0, u32 a1) { logc(7, 2, 0, 0, 0, 0, a1); fill(a0, 16); return 0; }
+u32 func_00518230(u32 a0, u32 a1, u32 a2) { logc(7, 3, a1, 0, 0, 0, 0); fill(a0, 16); return 0; }
+u32 func_00518910(u32 a0, u32 a1) { logc(7, 4, 0, 0, 0, 0, 0); fill(a0, 64); return 0; }
+u32 func_005294F0(u32 a0, u32 a1, u32 a2, f32 f12) { u32 b; memcpy(&b, &f12, 4); logc(7, 5, b, 0, 0, 0, a1); fill(a0, 64); fill(a2, 64); return 0; }
+u32 func_00529650(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, f32 f12, f32 f13) {
+    u32 b, c; memcpy(&b, &f12, 4); memcpy(&c, &f13, 4); logc(7, 6, b, c, t1, 0, a1); fill(a0, 64); fill(a2, 64); fill(a3, 64); fill(t0, 64); return 0; }
 }
 
 static long fails, cases;
@@ -264,6 +276,42 @@ static void test_walk(const int nb) {   /* nb: func_00518B00, objects without mo
         if (dd || dl) { report(nb ? dl ? "00518B00 calls" : "00518B00" : dl ? "0051D6D0 calls" : "0051D6D0", seed, dd, rv[0], rv[1]); }
     }
 }
+/* func_00527500: the matrix of one node (parent +6); bent arms and legs only in a plain chain: 0x4000 0x2000, or 0x8000 0x10000 0x2000 from the top */
+static long nbent;
+static void test_one(void) {
+    gcb = 0x00873C74u; garg = 0x00873C78u; gsc = 0x00872880u;
+    for (u32 seed = 1; seed <= 40000; seed++) {
+        rs = seed * 0xA0761D6478BD642Full + 5;
+        memset((void *)(uintptr_t)HEAP, 0, HSZ);
+        const u32 n = 1 + rnd() % 24, chain = rnd() % 2; nnodes = n;
+        rmem(NODES, 0x90 * 24); rmem(TRS, 0x30 * 24); rmem(SCR, 0x400); rmem(BB, 0x40);
+        for (u32 k = 0; k < n; k++) {
+            u32 f = rnd() & 0x00E00007u;
+            if (rnd() % 5 == 0) f |= 0x1000;
+            if (rnd() % 5 == 0) f |= 0x40000u << (rnd() % 3);
+            M32(NODES + 0x90 * k) = f;
+            M16(NODES + 0x90 * k + 6) = !k ? -1 : chain ? (s16)(k - 1) : rnd() % 8 ? (s16)(rnd() % k) : -1;
+            M16(NODES + 0x90 * k + 8) = k + 1 < n ? (s16)(k + 1) : -1;
+        }
+        if (chain && n > 4 && rnd() % 3 == 0) {
+            const u32 j = 1 + rnd() % (n - 3), a = NODES + 0x90 * j; nbent++;
+            if (rnd() % 2) { M32(a) |= 0x4000u; M32(a + 0x90) |= 0x2000u; }
+            else { M32(a) |= 0x8000u; M32(a + 0x90) |= 0x10000u; M32(a + 0x120) |= 0x2000u; }
+        }
+        const u32 obj = SCR + 0x200, m = SCR + 0x80 + (rnd() % 4 == 0 ? 4 : 0), i = rnd() % 3 ? rnd() % n : n - 1;
+        M32(obj + 0x30) = NODES; M32(0x00873C7Cu) = NODES;
+        M32(0x00873E20u) = rnd() % 8 ? BB : (m & ~15u) + 16 * (rnd() % 7) - 48;
+        rvu(); save(s0);
+        for (int p = 0; p < 2; p++) {
+            load(s0); h_sp = 0; pass_ = p; nlg[p] = 0; ps = seed * 0x2545F4914F6CDD1Dull + 1;
+            (p ? __wrap_func_00527500 : func_00527500)(m, obj, i, TRS);
+            save(p ? s1 : sref);
+        }
+        cases++;
+        const int dd = differ(sref, s1), dl = nlg[0] != nlg[1] || memcmp(lg[0], lg[1], sizeof lg[0][0] * nlg[0]);
+        if (dd || dl) report(dl ? "00527500 calls" : "00527500", seed, dd, 0, 0);
+    }
+}
 int main(void) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0)
         != (void *)(uintptr_t)WLO) { printf("test_drawsub: cannot map the PS2 window\n"); return 2; }
@@ -273,6 +321,7 @@ int main(void) {
     test_helpers();
     const long hc = cases; cases = 0;
     test_walk(0); test_walk(1);
+    const long wc = cases; test_one(); printf("test_drawsub: %ld single nodes, %ld trees with a bent arm or leg\n", cases - wc, nbent); cases = wc;
     printf("test_drawsub: %ld helper calls, %ld node walks (stub calls: 51DE70 %ld, 51E0E0 %ld, 518AB0 %ld, 51A470 %ld, "
            "516C70 %ld, 5165D0 %ld; %ld walks end with another stack depth), %s (%ld mismatches)\n", hc, cases, ncall[1],
            ncall[2], ncall[3], ncall[4], ncall[5], ncall[6], npush, fails ? "FAIL" : "PASS", fails);
