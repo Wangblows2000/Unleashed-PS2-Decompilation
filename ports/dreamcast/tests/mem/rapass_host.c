@@ -124,6 +124,25 @@ int main(void) {
     room = 8; for (int t = 0; t < 10; t++) ra_pass();
     if (nread != n) FAIL("a slot again: %d reads", nread);
     end("room");
+    /* after the game's own re-read of page 7 or 2 (its two frames left): the list first; with nothing of it left, on in the entry, RA_MORE pages at most */
+#define REREAD(p) do { ra.r = reg; ra.pg = (p); ra.t1 = afree[--nafree] & 0x7FFFFFFFu; ra.t2 = afree[--nafree] & 0x7FFFFFFFu; ra_pass(); } while (0)
+    start(); REREAD(8);
+    if (reads[9] || nread != n) FAIL("list first: %d reads, page 9 %d", nread, reads[9]);
+    end("list first");
+    REREAD(8);
+    if (reads[9] != 1 || reads[10] != 1 || reads[11] != 1 || nread != n + 3 || !held[11]) FAIL("on: %d reads", nread);
+    end("on");
+    REREAD(8); REREAD(2);                                /* 9 is in VRAM; 3 is not, 4 is the list's and done */
+    if (reads[9] != 1 || reads[3] != 1 || reads[4] != 1 || nread != n + 4) FAIL("on, held: %d reads", nread);
+    end("on, held");
+    start(); room = 4; REREAD(8); REREAD(8);
+    if (nread != n) FAIL("on, no slot: %d reads", nread);
+    end("on, no slot");
+    start(); for (int t = 0; t < 4; t++) ra_pass();
+    v_sa[6] = v_sa[7] = v_sa[8] = v_sa[9] = v_sa[10] = v_sa[11] = 300; for (uint32_t p = 6; p < NPG; p++) v_eo[p] = (p - 6) * DC_VM_FRAME, held[p] = 0;
+    nread = 0; REREAD(6);
+    if (nread != RA_MORE || reads[11]) FAIL("on, the limit: %d reads", nread);
+    end("on, the limit");
     printf("rapass_host: %d failures\n", fails);
     return fails != 0;
 }

@@ -3157,7 +3157,8 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
  * (dc_disc_read_on), page after page while the next one is dropped too. A fault that comes first takes the frames back; one on
  * the page being read waits for it.
  * A stage with a list of the pages its plays ask for (dc_fileorder.h): in the entry only pages of the list, then the list in its order, from the
- * page asked for last on, with seeks. That needs no re-read before it: from the play start (the countdown) on, whenever pages of the list are
+ * page asked for last on, with seeks. The lists know only the first half minute of a stage: when nothing of the list is left to read, a run goes
+ * on in the entry after the game's own re-read all the same, RA_MORE pages at most. That needs no re-read before it: from the play start (the countdown) on, whenever pages of the list are
  * neither in RAM nor in VRAM, the evictor's reserve of free frames is whole and a VRAM slot costs nothing. */
 extern int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2, int seek) __attribute__((weak));   /* src/platform/cri_adxf_dc.c */
 extern int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* src/mem/dc_cold.c */
@@ -3222,10 +3223,11 @@ int dc_vm_ahead_pause(void) {
         thd_sleep(2);
     }
 }
+#define RA_MORE 4                       /* 42 plays of 24 Dec, first 35 s: of 137 pages first asked for after 5 s the one, two, four after an earlier ask were 23, 33, 39 */
 static void ra_pass(void) {                              /* anon thread */
     region_t *lr = 0;
     uint32_t lp = 0;
-    int i = fl_due() ? fl_next(&lr, &lp) : -1, fresh = 0;
+    int i = fl_due() ? fl_next(&lr, &lp) : -1, fresh = 0, more = RA_MORE;
     thd_set_prio(ra_thd, PRIO_MAX);
     int o = irq_disable();
     dc_vm_ahead_stop = 0;                                /* what was asked before these frames were left does not count */
@@ -3241,13 +3243,16 @@ static void ra_pass(void) {                              /* anon thread */
     while (t1 && !dc_vm_ahead_stop) {
         int seek = 0;
         i = -1;
-        if (r && ra_next(r, pg) && (!fo_count() || (dc_fo_left(i = fo_find(r->fsa[pg + 1], r->feo[pg + 1])) && !back_held(r, pg + 1)))) pg++;
+        const int next = r && ra_next(r, pg);
+        if (next && (!fo_count() || (dc_fo_left(i = fo_find(r->fsa[pg + 1], r->feo[pg + 1])) && !back_held(r, pg + 1)))) pg++;
         else {
+            const int on = next && more && i < 0 && !back_held(r, pg + 1);   /* not a page of the list */
             irq_restore(o);
             i = dc_cold_playing() ? fl_next(&lr, &lp) : -1;
             o = irq_disable();
-            if (i < 0 || !fdropped(lr, lp)) break;
-            r = lr; pg = lp; seek = fresh ? 2 : 1;
+            if (i >= 0 && fdropped(lr, lp)) { r = lr; pg = lp; seek = fresh ? 2 : 1; more = 0; }
+            else if (i < 0 && on && dc_cold_playing() && ra_next(r, pg)) { pg++; more--; }   /* nothing of the list is left to read */
+            else break;
         }
         const uint32_t sa = r->fsa[pg], sb = r->fsb[pg], eo = r->feo[pg], h = r->fhs[pg];
         if (!f && frames_free() > 1) f = anon_frame_raw();   /* no page leaves its frame for this */
@@ -3563,6 +3568,9 @@ void dc_vm_note_file(uint32_t va, uint32_t len, uint32_t sa, uint32_t sb, uint32
         irq_restore(o);
     }
     if (n) { dc_vm_flush(); dc_vm_clean_notes += n; }
+#ifndef DC_NOSTATS
+    if (sa && lo < hi) printf("anon: file %lu at %08lx+%lx page offset %lu\n", (unsigned long)sa, (unsigned long)va, (unsigned long)len, (unsigned long)((eoff + lo - (va - r->va)) & 0xFFFFu));   /* for the chunk grid of tools / assets */
+#endif
 }
 /* dc_vm_note_write(va, len): a writer that raises no TLB exception (GD-ROM DMA to physical pages) or a file read will
  * store into [va, va+len). Every page it touches stops being file-backed: a DROPPED page wholly inside is forgotten (its
