@@ -1400,3 +1400,14 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Counts an update (c21b statistics build, stage 0x06; start / h4 / h5 / h6 / standing): trees posed 6.8 / 6.8 / 7.4 / 12.4 / 7.0, nodes 65 / 86 / 79 / 134 / 82, about 5 us a node; three of the trees are Chip's while he talks.
 - Estimate: -0.08 ms while Chip talks, 0 otherwise. Posed and then culled: none, every caller tests the object first.
 - Object tests 18 / 33 / 31 / 53 / 50 an update, about 30 of the 53 answer "outside". The sphere is tested first; the box only for nodes marked for it, without a sphere before it. While the camera moves no answer can be kept.
+
+## hw-event (2026-12-27): play code that runs only on an event is read ahead (tier event). NOT run in the game yet, ms NOT measured
+- What costs: a code page from the disc in play is 0.12-0.2 s. In 18 c21b serials 98 such reads were of tier rare: springs, dash rings, quick step, homing attack. Apotos 0x06 at x 722 (dash ring): five in a row.
+- `tools/cold_event.py` writes `#tier event` (between warm and rare) of src/mem/cold_order.txt from the program itself: the functions of those moves, the player's classes, the object types the stages' set files name,
+  three calls deep; `--learn` puts what runs named in front. 4,639 names, 651 KiB. One list for all stages: every stage with a set file has something on every page of it. The other tiers did not change.
+- Held out (no run learned from): 75 of the 98 reads lie in the tier; for the two newest runs, 31 of 40, but that dash rings and quick step go first was decided after seeing them. With --learn all 98, which proves nothing.
+- Layout with the objects of c22 (coldsplit.py, no link): event 40.49-50.67. The first 32 KiB, all learned functions, lie on page 40, which warm_load reads anyway; ten pages are left for the read-ahead.
+- Pager (dc_cold.c next_keep): after the next and warm tiers and the enemy overlay, one page at a time, 500 ms apart, only while the drive is idle, over slots of file pages nobody asked for; two tries a page and play.
+  Demanded pages, the stage list's read-ahead and the raw tier take the slots back at once. A stream that asks just after such a read began waits for that one read.
+- The order file and the pager go together: without the pager change warm_load reads the ten pages in the load too (estimate +0.6 s).
+- Open: page-ins of 0x4E with and without the tier, load time, a run through x 722.
