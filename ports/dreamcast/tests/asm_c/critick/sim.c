@@ -140,9 +140,29 @@ void *mips_resolve_w(uint32_t a, uint32_t h1, uint32_t h2, uint32_t h3) { uc = a
 #undef ARGS
 #undef WAIT
 #undef A
+/* create functions of the handle tables: dc_critick.c notes that slots may have been taken. NOHOOK=1 leaves them all out (control) */
+#define CREATES(X) X(006AAE38) X(006A7298) X(006C0430) X(006B88E0) X(006B8D78) X(006C46B8) X(006B0C70) X(006B3738) X(006B4F18) X(006B9850) X(006A8E60)
 #include CRITICK_SRC
+#define C1(n) uint32_t __real_func_##n(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { return real(0x##n, a0, a1, a2, a3); } \
+    static void hc_##n(void) { ret(__wrap_func_##n((u32)E.r[4], (u32)E.r[5], (u32)E.r[6], (u32)E.r[7])); }
+CREATES(C1)
+/* every store that takes a slot falls inside a create function: any vblank then finds the note; ntook: per table */
+static int slot(u32 h, int t) { return t == T_DEV ? *(u32 *)P(h) != 0 : *(int8_t *)P(h) == 1; }
+static long ntook[T_N]; static u32 tk_h; static int tk_t, tk_in;
+static void took(void) { if (tk_h && slot(tk_h, tk_t)) { ntook[tk_t]++; if (!tk_in) { fprintf(stderr, "table %d slot %x taken outside a create function\n", tk_t, tk_h); exit(7); } } tk_h = 0; }
+static void onslot(u32 a, u32 n) {     /* before or after the store: judged at the next one */
+    took(); a &= 0x1fffffff; if (a < 0x780000 || a >= 0x8BA0B0) return;
+    for (int t = 0; t < T_N; t++) { u32 o = a - tab[t].base; if (o < (u32)tab[t].stride * tab[t].n && o % tab[t].stride == 0) { if (!slot(a, t)) tk_h = a, tk_t = t, tk_in = making; return; } }
+}
+/* a slot in use has its bit, or the next tick looks again */
+static void marked(void) {
+    took();
+    if (making_stale) return;
+    for (int t = 0; t < T_N; t++) for (u32 i = 0; i < tab[t].n; i++) { u32 h = tab[t].base + i * tab[t].stride;
+        if (slot(h, t) && !(used[t] >> i & 1)) { fprintf(stderr, "table %d slot %u in use without its bit\n", t, i); exit(7); } }
+}
 #define A(i) ((u32)E.r[4 + (i)])
-static void hk_waker(void) { nticks++; nquiet++; ret(__wrap_func_006A61B8(A(0), A(1), A(2), A(3), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)); }
+static void hk_waker(void) { marked(); nticks++; nquiet++; ret(__wrap_func_006A61B8(A(0), A(1), A(2), A(3), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)); }
 static void hk_wakesrv(void) { nsrv++; nskipsrv++; ret(__wrap_func_006A6310(A(0), A(1), A(2), A(3), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)); }
 static int mode;   /* 0: the original vblank waker, 1: src/platform/dc_critick.c */
 static void loadelf(const char *f) {
@@ -159,7 +179,11 @@ static void hooks(void) {
     for (unsigned i = 0; i < sizeof h / sizeof *h; i++) ee_sethook(h[i].a, h[i].f);
 #define W2(n) ee_sethook(0x##n, hk_##n);
     WRAPS(W2)
-    if (mode) { ee_sethook(0x6A61B8, hk_waker); ee_sethook(0x6A6310, hk_wakesrv); }
+    if (mode) {
+        const int no = getenv("NOHOOK") != NULL; ee_onstore = onslot;
+#define C2(n) if (!no) ee_sethook(0x##n, hc_##n);
+        CREATES(C2)
+        ee_sethook(0x6A61B8, hk_waker); ee_sethook(0x6A6310, hk_wakesrv); }
 }
 static long inj_at = -1, mainsteps;      /* vblank inside a call, after that many main-thread steps */
 static int noworker;                     /* 1: the vblank alone (the stream worker is another thread) */

@@ -79,6 +79,7 @@ build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkachunk.o build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_island.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_cast.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_msgmap.o: KOS_CFLAGS += -Os -fno-strict-aliasing
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
@@ -161,7 +162,7 @@ GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
 GAME_WRAPS += $(if $(filter 1,$(HEAPLOG)),$(if $(filter 1,$(DIAG)),,func_000D54F0))   # heap owner log (DIAG wraps it already)
 GAME_WRAPS += memcpy memset   # exact SH4ZAM block copy/fill dispatch: src/platform/dc_memfast.c (WATCH= builds: dc_watchsw.c)
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
-GAME_WRAPS += func_0047DB50 func_0047DB40 func_00453DA0   # options 'Frame Skip' (vibration byte 0/1/N -> dc_fskip_mode, Left/Right cycle): src/platform/dc_fskip_menu.c
+GAME_WRAPS += func_0047DB50 func_00453DA0   # options 'Frame Skip' (vibration byte 0/1/N -> dc_fskip_mode, Left/Right cycle): src/platform/dc_fskip_menu.c
 GAME_WRAPS += func_0040E680 CPadInfo_SqDispatch0031C860   # cutscene skip on Start (movie first viewing; talk fast-forward): src/platform/dc_cutskip.c
 GAME_WRAPS += func_0066E500   # scePadRead: tells the pad server what the game has seen (button latch): src/platform/dc_padread.c, dc_padlatch.h
 GAME_WRAPS += func_001F5A30 SquirrelObject_CompileScript   # script object left unwritten by a failed script: null object (func_001F5920 is a link-script alias): src/platform/dc_sqresult.c
@@ -171,7 +172,7 @@ GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr mess
 # stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
 GAME_WRAPS += arch_abort arch_reboot
 GAME_WRAPS += printf puts   # from an exception, an interrupt or with interrupts masked: to the console writer without newlib's stdout lock (dc_dbgio.c)
-GAME_WRAPS += mmu_set_sq_addr   # store-queue retarget from P2 with the MMU on (src/platform/dc_sqmmu.c: KOS writes the UTLB from P1)
+GAME_WRAPS += mmu_set_sq_addr mmu_init_basic   # store-queue retarget from P2 with the MMU on (src/platform/dc_sqmmu.c: KOS writes the UTLB from P1)
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
 GAME_WRAPS += DisplayerBase_vfunc01 func_000D2E10   # and the displayer list walk around it (host test th-displist)
@@ -243,6 +244,11 @@ GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8
 # CRI server ticks only when they have work (src/platform/dc_critick.c, host test th-critick): vblank waker 0x6A61B8,
 # main-side server wake 0x6A6310
 GAME_WRAPS += func_006A61B8 func_006A6310
+# the create functions of its handle tables (a slot was taken): ADXT, SJD, PS2RNA, DTR, DTX, SJX, AIXP, AIXT, CVFS device, disc file, ADXSTM
+GAME_WRAPS += func_006AAE38 func_006A7298 func_006C0430 func_006B88E0 func_006B8D78 func_006C46B8 func_006B0C70 func_006B3738 func_006B4F18 func_006B9850 func_006A8E60
+# message dispatch by type (src/platform/dc_msgmap.c, host test th-msgmap): lookup and call 0x10C1A0 with a memo that every map clear
+# (0xFAF80) drops, ProcessMessage of the player's classes
+GAME_WRAPS += func_000FAF80 func_0010C1A0 func_001BC3A0 func_00178AA0 func_00169BE0
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30 func_005246B0
@@ -649,6 +655,10 @@ test-host: th-nncull
 # chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
 th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
 test-host: th-chipdraw
+# creation of particle emitters (src/game/asm_c/emit_new_00106E70.cpp) == the translated originals
+th-emitnew:
+	sh tests/asm_c/test_emitnew.sh
+test-host: th-emitnew
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param
@@ -680,6 +690,10 @@ test-host: th-cridtr
 th-critick:
 	sh tests/asm_c/test_critick.sh
 test-host: th-critick
+# message dispatch by type (src/platform/dc_msgmap.c) == the translated originals
+th-msgmap:
+	sh tests/asm_c/test_msgmap.sh
+test-host: th-msgmap
 # NN material setup native exact replacement (src/platform/dc_nnmat.c) == the translated original
 th-nnmat:
 	sh tests/asm_c/test_nnmat.sh

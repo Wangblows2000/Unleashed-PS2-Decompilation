@@ -682,8 +682,6 @@ bss:thread.o:run_queue @5e60
 +bss:dc_csdmemo.o:pk
 +bss:dc_csdmemo.o:cm_state
 bss:gs_pvr.o:fd_scr @5e80
-+bss:gs_pvr.o:lserial
-+bss:gs_pvr.o:vu_fser
 bss:pvr_ta.o:ta_farn @5ea0
 +bss:pvr_ta.o:ta_opb_draw
 +bss:pvr_ta.o:zk_n
@@ -701,9 +699,8 @@ bss:pvr_ta.o:ta_pass @6260
 +bss:pvr_ta.o:ta_tails
 +bss:pvr_ta.o:ta_lead
 +bss:gs_pvr.o:gs_pvr_vu_fgen
-+bss:gs_pvr.o:strip_open
-+bss:gs_pvr.o:strip_last
-+bss:gs_pvr.o:vn
++bss:dc_vu1_native.o:dc_vu1_ta_sopen
++bss:dc_ps2hw.o:dc_dma_chain_serial
 bss:dc_vu1n_fb_k @6280
 bss:dc_rna.o:obj @6360
 bss:iop_env.o:cur_tid @6780
@@ -796,12 +793,7 @@ bss:dc_strip.o:win.1 @8aa0
 +bss:sndfi_gen.o:G_130c0
 +bss:sndfi_gen.o:G_130c8
 bss:gs_pvr.o:pt_lock @8ac0
-+bss:gs_pvr.o:vq_end
-+bss:gs_pvr.o:frame_prims
-+bss:gs_pvr.o:strm_done
 +bss:gs_pvr.o:gs_pvr_vu_froom
-+bss:gs_pvr.o:vq_list
-+bss:gs_pvr.o:rs_n
 +bss:gs_pvr.o:far_e
 bss:dc_meshcull.o:mc @8ae0
 +bss:dc_ps2k_intc.o:dmac_pend
@@ -867,8 +859,7 @@ bss:gs_pvr.o:upl @47680
 bss:dc_csdmemo.o:cs @4d400
 bss:dc_dma.o:eng @4d460
 bss:pvr_ta.o:zk_e @4e4a0
-bss:dc_ps2hw.o:dc_dma_chain_serial @4f0a0
-+bss:dc_nncull.o:dc_nncull_own
+bss:dc_nncull.o:dc_nncull_own @4f0a0
 +bss:dc_nncull.o:dc_nncull_chip
 +bss:dc_nncull.o:nc_scope
 +bss:dc_nncull.o:dc_nncull_pic
@@ -939,7 +930,7 @@ bss:dc_dma_stats @6b540
 bss:dc_heapshadow.o:hp @6b5c0
 data:dc_ps2hw.o:vifs @280
 data:dc_zram.o:lz_dec_lut @22e0
-data:fs_null.o:vh @2500
+data:gs_pvr.o:gs_pvr_hot @2500
 data:dc_vu1_native.o:kc @26c0
 data:dc_ps2hw.o:blk10 @2860
 data:dc_meshcull.o:mc_cam @2980
@@ -980,9 +971,7 @@ data:pvr_ta.o:list_id @3ee0
 +data:dc_vmem.o:bg_v
 data:dc_vmem.o:dc_vm_fast @3f00
 data:dc_ps2k_thread.o:db.1 @3f80
-data:gs_pvr.o:cur_seg @3fa0
-+data:gs_pvr.o:rs_z
-+data:gs_pvr.o:strm
+data:gs_pvr.o:strm @3fa0
 +data:gs_pvr.o:last_key.5
 +data:gs_pvr.o:strm_l
 +data:dc_dbgio.o:rsize

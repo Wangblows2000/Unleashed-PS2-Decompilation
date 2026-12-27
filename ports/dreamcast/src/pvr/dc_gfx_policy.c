@@ -174,6 +174,21 @@ static int fs_pend;                      /* the last counted frame was skipped: 
 static uint32_t fs_calls, fs_phase, fs_n = 1, fs_td, fs_ts;   /* fs_td/fs_ts: mean drawn / skipped frame time, us */
 static uint64_t fs_t0;
 static uint32_t fs_held;                 /* us of this window spent in the game's vblank wait */
+/* A drawn / skipped update's time -> its running mean, by the median of the last five of its kind: a single stall (a disc read, page-ins)
+ * is not what an update costs. In the mean itself one of 1 s held N at up to 8 for 3.4 s after it, one of 300 ms every seventh update
+ * for good (tests/pvr/test_fskip_auto.sh): one picture in 8 where the scene had time for every second one. */
+static uint32_t fs_last[2][5], fs_ln[2];
+static uint32_t fs_mean(uint32_t mean, int k, uint32_t w) {
+    uint32_t v[5], c = fs_ln[k]++, n = c < 4 ? c + 1 : 5;
+    fs_last[k][c % 5] = w;
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t x = fs_last[k][i]; uint32_t j = i;
+        for (; j && v[j - 1] > x; j--) v[j] = v[j - 1];
+        v[j] = x;
+    }
+    w = v[(n - 1) / 2];
+    return n < 5 ? w : (mean * 7 + w) / 8;
+}
 static uint32_t fs_auto_n(void) {
     uint32_t td = fs_td, ts = fs_ts ? fs_ts : fs_td / 3;
     for (uint32_t n = 1; n < FS_AUTO_MAX; n++) if (td + (n - 1) * ts <= n * FS_AUTO_TARGET_US) return n;
@@ -189,6 +204,7 @@ void __wrap_func_00500E10(uint32_t self) {
     fs_held += (uint32_t)(dc_perf_clock() - t);
 }
 extern void dc_perf_slow(uint64_t t) __attribute__((weak));   /* src/prof/dc_hud.c: what a slow update waited for (dev builds) */
+extern void dc_fskip_sync(void) __attribute__((weak));   /* the game's setting -> dc_fskip_mode (src/platform/dc_fskip_menu.c) */
 int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its GS work is a skipped frame's (dropped) */
     if (!fs_calls) {                     /* no displayer calls: the pending frame's packets, if this window ran any */
         if (!busy) return 0;
@@ -202,7 +218,7 @@ int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its
     if (fs_t0) {
         uint32_t dt = (uint32_t)(t - fs_t0); if (dt > 1000000u) dt = 1000000u;
         const uint32_t w = dt > fs_held ? dt - fs_held : 1;   /* its work */
-        if (r) fs_ts = fs_ts ? (fs_ts * 7 + w) / 8 : w; else fs_td = fs_td ? (fs_td * 7 + w) / 8 : w;
+        if (r) fs_ts = fs_mean(fs_ts, 1, w); else fs_td = fs_mean(fs_td, 0, w);
         dc_perf_update(dt);                  /* perf line: ms per game update (src/prof/dc_hud.c) */
     }
     fs_t0 = t; fs_held = 0;
@@ -211,10 +227,12 @@ int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its
         static uint32_t bu;
         if (++bu % 60 == 0) printf("BENCH u=%u t=%u fs=%u\n", (unsigned)bu, (unsigned)(t / 1000), (unsigned)fs_n);
     }
-    if (++fs_phase >= fs_n) {            /* new cycle: draw this frame, pick N for the cycle */
+    if (dc_fskip_sync) dc_fskip_sync();
+    const int m = dc_fskip_mode;
+    if (!m || ++fs_phase >= fs_n) {      /* new cycle: draw this frame, pick N for the cycle; Off: every frame, at once */
         fs_phase = 0;
-        const int m = dc_fskip_mode;
         fs_n = m < 0 ? fs_auto_n() : m >= 2 && m <= 16 ? (uint32_t)m : 1u;
+        dc_perf_skip = fs_n;
     }
     fs_now = fs_phase != 0;
     return r;

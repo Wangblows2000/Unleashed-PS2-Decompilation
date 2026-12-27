@@ -3,7 +3,8 @@
  * store are stand-ins that count.  Each thd_sleep is one wake (3 ms).  Cases: a pool in use all over (every page picked is touched while
  * it is compressed), pages the codec refuses: with 2 frames free and nobody asking for one, no more than BG_WASTE picks in BG_WAIT_MS; a
  * thread that is READY again during every compress says nothing about the page: no wait, and the last free frame is used.  Then every page
- * goes cold with the number of free frames unchanged: the reserve is filled all the same (read-ahead needs it). */
+ * goes cold with the number of free frames unchanged: the reserve is filled all the same (read-ahead needs it).  Lent head slots waiting for
+ * room raise the goal out of play only (bg_goal). */
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -49,7 +50,8 @@ static int thd_each(int (*cb)(kthread_t *, void *), void *d) { return cb(&me, d)
 static uint32_t frames_free(void) { return nafree; }
 static uint32_t anon_frame_raw(void) { return nafree ? afree[--nafree] : 0; }
 static int kept_frame(void) { return 0; }
-static int play_raw(void) { return 1; }
+static int in_play = 1;
+static int play_raw(void) { return in_play; }
 static uint32_t zr_reclaim(void) { squeezed++; return 0x100000u; }
 static uint32_t zr_reclaim_(unsigned *v, uint32_t *h) { if (mode == INUSE) { picks++; return 0; } *v = picks++ % ZN; *h = 1; fref[*v] = 0; return 0; }
 static uint16_t use64(void) { return 0; }
@@ -98,6 +100,13 @@ int main(void) {
     upd_ms = 1; me.prio = PRIO_MAX; game.prio = 10;
     start(COLD, 1); run(100);
     CHECK(nafree == BG_RESERVE && bg.ev == 2 && !bg.held, "cold: free %u, stored %u, waits %u", nafree, bg.ev, bg.held);
+    bg_lent = 1; start(COLD, 1); run(100);                /* lent slots wait for room: only out of play is more set free */
+    CHECK(nafree == BG_RESERVE, "lent, in play: free %u", nafree);
+    in_play = 0; run(100);
+    CHECK(nafree == BG_RESERVE + BG_LENT, "lent, out of play: free %u", nafree);
+    bg_lent = 0; nafree = 2; run(100);
+    CHECK(nafree == BG_RESERVE, "none lent, out of play: free %u", nafree);
+    in_play = 1;
     for (int m = HOT; m <= REFUSED; m++) {
         start(m, 2); run(1000);                           /* 3 s */
         const uint32_t max = (3000 / BG_WAIT_MS + 1) * BG_WASTE;

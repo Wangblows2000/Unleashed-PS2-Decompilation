@@ -51,6 +51,7 @@
  *  - Scene: finished when DISPFB1/2.FBP changes (double buffer flip) or dc_gs_pvr_flip(). */
 #include "platform/dc_crumb.h"
 #include "platform/dc_hwwatch.h"   /* dc_perf_lost */
+#include "platform/dc_gspacket.h"
 #include "../mem/dc_vmem.h"
 #include "../mem/dc_cold.h"
 #include "../mem/dc_pvrmem.h"   /* the VRAM allocator (weak: harnesses keep KOS's) */
@@ -110,7 +111,6 @@ __attribute__((weak)) void dc_vu1_ta_close(void) { }
  * the value 0, and no nonzero value comes twice. */
 uint32_t gs_pvr_vu_fgen;
 uint32_t gs_pvr_vu_froom;   /* dc_vu1_ta.h: ta_free_chunks() * TA_CHUNK as fuse / fuse2 saw it */
-static uint32_t vu_fser;
 #define vb_gate (gs_pvr_vu_fgen & 7u)
 #define VU_FGEN(g) (gs_pvr_vu_fgen = (++vu_fser << 3) | (g))
 static void vu_close(void);
@@ -225,7 +225,10 @@ static struct {
     union { struct { uint8_t tgr_chg_, dtm_any_, dtm_chg_; }; uint32_t odd; };   /* odd 0: no DT binding, the targets' span is right */
     uint32_t dirty_, tgr_lo_, tgr_hi_, serial_ctr_, pd_n_, frame_no_; const struct kst *kl;
     int tv_ci_, nus_, view_t4baked_; uint32_t us_gen_, park_tick_;
-} gs_pvr_hot __attribute__((aligned(32))) = { .tgr_chg_ = 1, .dtm_chg_ = 1, .dirty_ = 1u /* D_ALL */, .tgr_lo_ = 0xFFFFFFFFu, .serial_ctr_ = 1, .frame_no_ = 1, .tv_ci_ = -1 };
+    /* a strip run's begin and end (gs_pvr_vu_run .. gs_pvr_tp_flush), two lines */
+    int cur_seg_ __attribute__((aligned(32))); float rs_z_; uint32_t strm_done_, rs_n_, vu_fser_, lserial_[TA_NLISTS];
+    uint32_t *strip_last_; int strip_open_, vn_, vq_list_; uint32_t vq_end_, frame_prims_;
+} gs_pvr_hot __attribute__((aligned(32))) = { .tgr_chg_ = 1, .dtm_chg_ = 1, .dirty_ = 1u /* D_ALL */, .tgr_lo_ = 0xFFFFFFFFu, .serial_ctr_ = 1, .frame_no_ = 1, .tv_ci_ = -1, .cur_seg_ = -1, .rs_z_ = 1.0f };
 #define tgr_chg gs_pvr_hot.tgr_chg_
 #define dtm_any gs_pvr_hot.dtm_any_
 #define dtm_chg gs_pvr_hot.dtm_chg_
@@ -240,6 +243,18 @@ static struct {
 #define view_t4baked gs_pvr_hot.view_t4baked_
 #define us_gen gs_pvr_hot.us_gen_
 #define park_tick gs_pvr_hot.park_tick_
+#define cur_seg gs_pvr_hot.cur_seg_
+#define rs_z gs_pvr_hot.rs_z_
+#define strm_done gs_pvr_hot.strm_done_
+#define rs_n gs_pvr_hot.rs_n_
+#define vu_fser gs_pvr_hot.vu_fser_
+#define lserial gs_pvr_hot.lserial_
+#define strip_last gs_pvr_hot.strip_last_
+#define strip_open gs_pvr_hot.strip_open_
+#define vn gs_pvr_hot.vn_
+#define vq_list gs_pvr_hot.vq_list_
+#define vq_end gs_pvr_hot.vq_end_
+#define frame_prims gs_pvr_hot.frame_prims_
 static uint32_t ret_frames, fc_snap[8];
 static uint32_t pvr_flips(void) { pvr_stats_t st; pvr_get_stats(&st); return (uint32_t)st.frame_count; }
 static uint32_t retired(void) {
@@ -309,6 +324,7 @@ typedef struct {
     uint32_t fogmask, rgbor; const uint8_t *alut, *c8; uint32_t mode; int zok;   /* zok: depth fit (zsub, zmul = a, 1 / b) */
     float uf, vf, zscale;
     uint32_t zmax;                  /* largest Z the Z buffer format stores (ZBUF.PSM): the GS clamps vertex Z to it */
+    uint32_t geo;                   /* kx .. ofy or the target's size are others than, bit 0: gs_pvr_vu_run_open's last, bit 1: gs_pvr_vu_run's */
 } fk_t;
 static fk_t fk;
 /* draw state to rebuild, and why: bit 1 + n for the n-th 64-bit word of gs (gw_reg's index), D_UPL: textures were sent, D_ALL: anything */
@@ -319,7 +335,6 @@ static fk_t fk;
 #define D_LOOK (D_BIT(prim) | D_BIT(prmode) | D_BIT(prmodecont) | D_BIT(c[0].tex1) | D_BIT(c[1].tex1) | D_BIT(c[0].clamp) | D_BIT(c[1].clamp) | D_BIT(c[0].alpha) | D_BIT(c[1].alpha) | D_BIT(c[0].test) | D_BIT(c[1].test))   /* what state_key compares, besides the texture */
 #define D_GEO (D_ALL | D_BIT(c[0].frame) | D_BIT(c[1].frame) | D_BIT(c[0].zbuf) | D_BIT(c[1].zbuf) | D_BIT(c[0].scissor) | D_BIT(c[1].scissor) | D_BIT(c[0].xyoff) | D_BIT(c[1].xyoff))
 static int pt_lock;                 /* a vertex below cur.avmin: the state stays PT until a draw register changes */
-static uint32_t frame_prims;
 
 /* ---------------- textures ---------------- */
 /* id: pvr_hash of the completed transfer (native
@@ -1840,8 +1855,7 @@ static scn_t scn[SCN_MAX];
 static int nscn, seal_ctr, draw_ctr;
 static ta_seg_t segs[SEG_MAX];
 static uint8_t seg_scn[SEG_MAX];
-static int nseg, cur_seg = -1;
-static uint32_t lserial[TA_NLISTS];
+static int nseg;
 
 static uint32_t pow2_at_least(uint32_t v) { uint32_t p = 8; while (p < v) p <<= 1; return p; }
 /* Screen-class targets share the capture buffers scr_buf: a capture is rarely needed past the frame that made it (the
@@ -1876,6 +1890,7 @@ static void tgt_geometry(tgt_t *T) {
         T->pw = T->gw > 640 ? 640 : T->gw; T->ph = T->gh > 480 ? 480 : T->gh;
         if (T->gw > 640 || T->gh > 480) warn_once(20, "offscreen target larger than 640x480: clipped");
     }
+    fk.geo |= 2;
     uint32_t tw = pow2_at_least(T->pw), th = pow2_at_least(T->ph);
     if (tw != T->tw || th != T->th) {      /* size change: buffers re-created, content lost */
         if (!T->screen) for (int i = 0; i < 2; i++) if (T->buf[i]) { vfree(T->buf[i], T->tw * T->th * 2, T->stamp[i]); vram_rtt -= T->tw * T->th * 2; T->buf[i] = NULL; }
@@ -2086,7 +2101,7 @@ static uint32_t scn_entries(int si) {
 }
 static uint32_t strm_draw;               /* its entries sent that draw something: counted by ta_pack, of unread ones the sample's (ta_opb_draw) */
 static uint32_t strm_bytes, strm_vram;   /* streamed scene: TA input bytes sent, parameter bytes the TA stored for them */
-static uint32_t strm_done, strm_ended;   /* its lists that take no more entries (bit = list); those of them that have ended at the TA (the others wait in the pool: strm_shut) */
+static uint32_t strm_ended;       /* strm_done: its lists that take no more entries (bit = list); strm_ended: those of them that have ended at the TA (the others wait in the pool: strm_shut) */
 #ifndef DC_NOSTATS
 static uint32_t strm_less;               /* this frame: input less stored bytes of its streamed scenes */
 static void cut_stat(void) {             /* end of a frame, before ta_frame_end */
@@ -2154,8 +2169,7 @@ static void batch_flush(int pool);
 static void pool_short(uint32_t need, int all);
 static void late_tr(void), late_end(void), strm_flush(void);
 static __attribute__((noinline)) void strm_order(void);
-static uint32_t rs_n;                    /* depth steps in the streamed scene (strm_order) */
-static float rs_z = 1.0f;                /* what they make of the current state's depths: every writer of vertices multiplies by it */
+/* rs_n: depth steps in the streamed scene (strm_order); rs_z: what they make of the current state's depths: every writer of vertices multiplies by it */
 static int pass_next(void);
 /* The picture is rendered while the game computes the next one (dc_gs_pvr_chain_end, below strm_close) */
 #define CE_WARY 600
@@ -2480,7 +2494,7 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
     tgt_geometry(T);
     geo.none = x1 <= x0 || y1 <= y0;
     cur.tgt = ti; T->dxy = xy; T->dsc = sc;
-    fk.kx = T->sx / 16.0f; fk.ky = T->sy / 16.0f;
+    fk.kx = T->sx / 16.0f; fk.ky = T->sy / 16.0f; fk.geo = 3;
     fk.ofx = (float)(xy & 0xFFFF);
     /* Interlace field offset: the game alternates OFY by 8 (half a GS line: 1824.0 / 1824.5) every frame for the PS2's
      * interlaced output. The PVR shows each frame whole and progressive, so on screen targets that half line is a
@@ -2850,7 +2864,7 @@ static void conv_vertex(pv_t *o, uint32_t X, uint32_t Y, uint32_t Z, uint32_t F)
 /* Vertices go straight into the arena; the last vertex of a strip gets its end-of-strip flag patched in strip_end()
  * (the line is still in the operand cache). strip_begin() reserves room for a complete small primitive so an arena
  * overflow can never leave a strip with fewer than 3 vertices. */
-static uint32_t *strip_last; static int strip_open;
+/* strip_last, strip_open: gs_pvr_hot */
 static inline uint32_t *put_vertex(int l, const pv_t *v) {
     uint32_t *d = ta_alloc(l);
     if (!d) return NULL;
@@ -2968,11 +2982,11 @@ static void emit_point(const pv_t *a) {
     strip_push(&p0); strip_push(&p1); strip_push(&p2); strip_push(&p3); strip_end(); S.prims++; frame_prims++;
 }
 
-static pv_t vq[3]; static int vn;
+static pv_t vq[3];
 /* After the fast path the GS strip history is the last three vertices of the open strip in its list (entries
  * vq_end-3 .. vq_end-1 of list vq_list, possibly in two pool chunks): copied into vq only when the generic path needs
  * it, without the depth steps. 0 = none. */
-static uint32_t vq_end; static int vq_list;
+/* vq_end, vq_list: gs_pvr_hot */
 static inline void vq_sync(void) {
     if (!vq_end) return;
     for (int k = 0; k < 3; k++) memcpy(&vq[k], ta_entry(vq_list, vq_end - 3 + k) + 1, sizeof(pv_t));
@@ -3446,7 +3460,7 @@ static uint32_t packed_fast(const uint64_t *p, uint32_t ngroups) {
  * Q = 1, one depth): the quad at w and those that follow it in the packet under the same tag, each with what the tag
  * (gs_prim, same PRIM: the strip ends, a new one starts), fast_ready and packed_fast do for it.  tag: the one before w;
  * called after fast_ready said 1 for the first.  Stops before a quad that is not the plain case, which goes the general
- * way: ADC, Q other than 1, a depth that counts as a sample of the depth fit, fewer than 8 entries left in the chunk
+ * way: ADC, Q other than 1, a depth that would move the depth fit, fewer than 8 entries left in the chunk
  * (a new strip's checks in fast_ready).  Returns the number of quads: 13 n - 1 qwords. */
 #define QUAD_KEY (0x12u | 3u << 12 | 1u << 16)
 static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t qwc) {
@@ -3465,8 +3479,10 @@ static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t q
         if (w[10] != zw) {
             const uint32_t zr = (w[10] >> 4) & 0xFFFFFF;
             const float zq = ((float)(int32_t)((zr > fk.zmax ? fk.zmax : zr) >> 1) * 2.0f - fk.zsub) * fk.zmul;
-            if (zq > 0.99f && zq < 1.01f) break;
-            z = (zq > ZMIN ? zq : ZMIN) * rs_z;
+            if (zq > 0.99f && zq < 1.01f) {     /* Q is its depth, and a sample of the fit: one inside the range known changes nothing there */
+                if (fk.mode == 2 && !(zc.n && zc.qlo <= 1.0f && zc.qhi >= 1.0f)) break;
+                z = rs_z;
+            } else z = (zq > ZMIN ? zq : ZMIN) * rs_z;
             zw = w[10];
         }
         for (const uint32_t *e = w + 48; w != e; w += 12, d += 8) {
@@ -3484,7 +3500,7 @@ static __attribute__((noinline)) uint32_t quad_run(const uint32_t *w, uint32_t q
         }
         n++;
         qwc -= 12;
-        if (qwc < 13 || ((w[0] ^ t0) | (w[1] ^ t1) | (w[2] ^ t2) | (w[3] ^ t3))) { w += 4; break; }
+        if (qwc < 13 || (((w[0] ^ t0) & ~0x8000u) | (w[1] ^ t1) | (w[2] ^ t2) | (w[3] ^ t3))) { w += 4; break; }      /* (EOP, the last quad's, means nothing here) */
         qwc--; w += 4;
         d[-8] = PVR_CMD_VERTEX_EOL;     /* the next tag's PRIM ends this strip; taken back below when that quad is not taken */
     }
@@ -3699,29 +3715,35 @@ __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *c
     const tgt_t *const T = &tg[cur.tgt];
     const int seg = cur_seg, fr = (int)(ta_lim - ta_used + ta_nfree) * (int)TA_CHUNK;
     if ((cur.ok == 0) | (strm_done | rs_n) | (seg < 0) | ((fk.mode | !cur.textured) == 0) | (fr < need + 16 + 2 * (int)TA_CHUNK) | (seg_scn[seg] != T->open)) return 0;
-    const float x = fk.ofx * (1.0f / 16.0f), y = fk.ofy * (1.0f / 16.0f);
-    float *const w = s->nw;
-    w[0] = x - 2.0f; w[1] = x + (float)T->pw / T->sx + 2.0f; w[2] = y - 2.0f; w[3] = y + (float)T->ph / T->sy + 2.0f;
+    if (fk.geo & 2) {
+        const float x = fk.ofx * (1.0f / 16.0f), y = fk.ofy * (1.0f / 16.0f);
+        float *const w = s->nw;
+        w[0] = x - 2.0f; w[1] = x + (float)T->pw / T->sx + 2.0f; w[2] = y - 2.0f; w[3] = y + (float)T->ph / T->sy + 2.0f;
+        s->wgen++; fk.geo &= ~2u;
+    }
     s->qlo = 3.0e38f; s->qhi = -3.0e38f;
     if (zc.n) { s->qlo = zc.qlo; s->qhi = zc.qhi; }
     return fr - 2 * (int)TA_CHUNK;                  /* (the clip, the header and a full chunk behind it take two at most) */
 }
 typedef uint32_t __attribute__((may_alias)) u32a;
 static __attribute__((noinline)) void run_rare(const dc_vu1_ta_t *const k, dc_strip_s_t *const s) {   /* a turned second layer; orthographic: the depth from Z */
-    s->yu = s->xu * k->ua; s->yv = s->xv * k->va;
-    if (s->orth) { s->zs = k->zsub; s->zm = k->zmul; s->za = k->zadd; s->oq = (k->mode != 0) & (k->flat ^ 1); s->od = (s->oq ^ 1) | (uint32_t)(k->zadd == 0.0f); }
+    s->yu = s->r->xu * k->ua; s->yv = s->r->xv * k->va;
+    if (s->r->orth) { s->zs = k->zsub; s->zm = k->zmul; s->za = k->zadd; s->oq = (k->mode != 0) & (k->flat ^ 1); s->od = (s->oq ^ 1) | (uint32_t)(k->zadd == 0.0f); }
 }
+static const dc_tp_t *tp_go PVR_HOT = NULL;          /* the kept mesh whose strips are being made (gs_pvr_tp_flush) */
 __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
     const int l = cur.list;
+    const dc_rows_t *const r = s->r;
     uint32_t *d = ta_wp[l];
-    const uint32_t cu = s->cull << PVR_TA_PM1_CULLING_SHIFT;       /* (culling: a batch and a header of its own) */
-    if (lserial[l] != cur.serial || s->cull != PVR_CULLING_SMALL) {
+    const dc_tp_t *const q = tp_go;                  /* a kept mesh's: read where it lies */
+    const uint32_t *h = q ? q->hdr : (const uint32_t *)&cur.hdr, c0 = h[0];
+    const uint32_t cu = r->cull << PVR_TA_PM1_CULLING_SHIFT;       /* (culling: a batch and a header of its own) */
+    if (lserial[l] != cur.serial || r->cull != PVR_CULLING_SMALL) {
         scn_t *const sn = &scn[seg_scn[cur_seg]];
-        lserial[l] = s->cull != PVR_CULLING_SMALL ? 0 : cur.serial;
+        lserial[l] = r->cull != PVR_CULLING_SMALL ? 0 : cur.serial;
         if (cur.clip_en ? (sn->cm[l] ^ 2) | (cur.cr ^ sn->cr[l]) : sn->cm[l] ^ 1) { clip_to(sn, l, cur.clip, cur.clip_en); d = ta_wp[l]; }
         if (d == ta_we[l]) d = ta_grow(l);
-        const uint32_t *h = (const uint32_t *)&cur.hdr;
-        ta_movca(d, h[0]);
+        ta_movca(d, c0);
         for (int i = 7; i; i--) { const uint32_t x = *++h; *++d = x; }
         d[-6] = (d[-6] & ~(uint32_t)PVR_TA_PM1_CULLING_MASK) | cu;
         d++; ta_wp[l] = d; ta_cnt[l]++; ta_less[l] += TA_ENTRY_VRAM;
@@ -3730,26 +3752,33 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     }
     if (d == ta_we[l]) d = ta_grow(l);
     k->d = d; k->dend = ta_we[l]; k->less = &ta_less[l];
-    { const uint32_t c = cur.hdr.cmd; k->vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4); }   /* as vu_consts */
-    fk_copy(k);
+    k->vs = 16 + (c0 >> 3 & 1 ? (c0 & 1 ? 4 : 8) : 0) + (c0 & 4);     /* as vu_consts */
+    const float *f = &fk.ua;
+    if (q) { f = &q->ua; k->fogmask = q->fogmask; k->rgbor = q->rgbor; k->alut = q->alut; k->mode = q->mode; }   /* (the rest of k: gs_pvr_tp_flush; k's own ua .. vb are not a kept mesh's: nobody asks) */
+    else fk_copy(k);
     const uint32_t flat = !cur.textured, fog = k->fogmask, tl = k->rgbor;
     k->flat = flat; if (zc.ok) k->mode |= flat;
     k->nput = k->fan = k->ntri = k->pre = 0; k->last = NULL;
-    const float *f = &fk.kx, *r = s->R[0];
-    const float fx = *f++, fy = *f++, kx = 16.0f * fx, ox = -(*f++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*f++ + 0.5f) * fy;
-    float *m = s->M;
-    int j = 4;
-    do { const float w = r[12]; *m++ = r[0] * kx + ox * w; *m++ = r[4] * ky + oy * w; *m++ = r[8]; *m++ = w; r++; } while (--j);
+    if ((s->mr != r) | (fk.geo & 1)) {                           /* (a third to half of the meshes have the rows of the one before) */
+        const float *g = &fk.kx, *w4 = r->R[0];
+        const float fx = *g++, fy = *g++, kx = 16.0f * fx, ox = -(*g++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*g + 0.5f) * fy;
+        float *m = s->M;
+        int j = 4;
+        do { const float w = w4[12]; *m++ = w4[0] * kx + ox * w; *m++ = w4[4] * ky + oy * w; *m++ = w4[8]; *m++ = w; w4++; } while (--j);
+        s->mr = r; fk.geo &= ~1u;
+    }
+    const float *u4 = r->uv;
     const float ua = *f++, ub = *f++, va = *f++, vb_ = *f;
-    r += 12; m++;                                    /* uv; k.fb */
-    *m++ = s->fb; *m++ = *r++ * ua; *m++ = *r++ * ua + ub; *m++ = *r++ * va; *m = *r * va + vb_;
+    float u = *u4++ * ua, v = *u4++ * ua + ub, x = *u4++ * va, y = *u4++ * va + vb_;
     dc_strip_k_t *const c = &s->k;
+    c->ua = u; c->ub = v; c->va = x; c->vb = y;
+    c->fb = *u4++; c->fa = *u4;
     const uint8_t *const at = k->alut;
     c->cm = ~0u; c->co = tl; c->fogmask = fog; s->fn = s->fns[fog != 0]; s->at = NULL;
-    if (at != c8lut) { if (at[0] != at[255]) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)at[0] << 24; } }
+    if (at != c8lut) { if (at != alut_k) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)alut_kv << 24; } }   /* (fk_alut: alut_p rises from under 128 to over 127, alut_k is alut_kv) */
     s->od = 0; s->av = cur.avmin | (cur.avmin == 0);       /* (1: alpha 0 is told by a batch, dc_strip.c far_to) */
-    k->zf = s->zi = s->zf = 1.0f; s->ln = s->lo;
-    if (__builtin_expect(s->orth | (*(const u32a *)&s->xu | *(const u32a *)&s->xv), 0)) run_rare(k, s);
+    k->zf = s->zi = s->zf = 1.0f; s->ln = r->lo;
+    if (__builtin_expect(r->orth | (*(const u32a *)&r->xu | *(const u32a *)&r->xv), 0)) run_rare(k, s);
     vb.on = vb.drawn = 1; vb.fan = vb.nv = vb.npos = 0;
     vb.t0 = 0x8000u; vb.t1 = 0x300E4000u; vb.t2 = 0x412u; vb.t3 = 0;    /* dc_strip.c rt */
     VU_FGEN(7u);
@@ -3757,21 +3786,19 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     dc_vu1_ta_sopen = 1;
 }
 /* the kept meshes: dc_strip_s.h */
-static dc_tp_t tpq[DC_TP_MAX] __attribute__((aligned(32)));
+static dc_tp_t tpq[DC_TP_MAX];
 uint32_t dc_tp_n PVR_HOT = 0;
 static uint32_t tp_need;                             /* entries they may take */
-extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
+extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak)); extern __typeof__(dc_strip_regs) dc_strip_regs __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
 static void tp_get(dc_tp_t *const q) {
     const uint32_t *h = (const uint32_t *)&cur.hdr;
     for (int i = 0; i < 8; i++) q->hdr[i] = h[i];
     q->ua = fk.ua; q->ub = fk.ub; q->va = fk.va; q->vb = fk.vb; q->fogmask = fk.fogmask; q->rgbor = fk.rgbor; q->alut = fk.alut; q->mode = fk.mode;
     q->list = (uint32_t)cur.list; q->serial = cur.serial; q->textured = (uint32_t)cur.textured; q->avmin = cur.avmin;
 }
-static void tp_set(const dc_tp_t *const q) {
-    uint32_t *h = (uint32_t *)&cur.hdr;
-    for (int i = 0; i < 8; i++) h[i] = q->hdr[i];
-    fk.ua = q->ua; fk.ub = q->ub; fk.va = q->va; fk.vb = q->vb; fk.fogmask = q->fogmask; fk.rgbor = q->rgbor; fk.alut = q->alut; fk.mode = q->mode;
-    cur.list = (int)q->list; cur.serial = q->serial; cur.textured = (int)q->textured; cur.avmin = q->avmin;
+/* what the strips' calls ask of cur and fk; the header, uv, fog, colour and alpha table are gs_pvr_vu_run_open's alone and stay in the record (tp_go) */
+static inline void tp_set(const uint32_t list, const uint32_t serial, const uint32_t textured, const uint32_t avmin, const uint32_t mode) {
+    cur.list = (int)list; cur.serial = serial; cur.textured = (int)textured; cur.avmin = avmin; fk.mode = mode;
 }
 /* Kept: only a state whose own list needs nothing of the scene that an earlier kept mesh would still change.  ord_bits asks whether the scene has translucent or punch-through
  * entries, so the first mesh of such a list, and one that reads the screen, are drawn at once.  Room: the unused chunks, less what the kept ones may take and what a run asks for
@@ -3796,10 +3823,23 @@ __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint
     tp_get(q);
     return q;
 }
+/* an open batch's end in parts: may it end here; its entries are the list's; the GS vertex registers behind its last vertex */
+static inline uint32_t vu_plain(const dc_vu1_ta_t *const k) { return !((dc_vu1n_fb_g != dc_vu1n_fb_last) | (k->pre != 3) | (vb.npos != 0) | (rs_n != 0) | (dc_vu1n_fb_pfx != 0)); }
+static inline void vu_take(const dc_vu1_ta_t *const k, const uint32_t l) {
+    uint32_t *const d = k->d;
+    ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5; ta_wp[l] = d;
+    dc_vu1_ta_sopen = 0; vb.on = 0; gs_pvr_vu_fgen = 0;
+    const uint32_t nt = k->ntri;
+    DC_STAT(S.verts += k->nput; S.fastv += vb.nv; S.prims += nt); frame_prims += nt;
+}
+static __attribute__((noinline)) void vu_regs(void) {
+    const uint32_t *const f = dc_vu1n_fb_last;
+    gs.s = u2f(f[0]); gs.t = u2f(f[1]); gs.q = u2f(f[2]);
+    gs.r = f[4] & 255; gs.g = f[5] & 255; gs.b = f[6] & 255; gs.a = f[7] & 255; gs.fog = f[11] >> 4 & 255;
+}
 __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     const dc_tp_t *q = tpq, *const e = q + dc_tp_n;
-    dc_tp_t live;
-    const uint32_t reads = cur.reads;                /* (a build under way may have set it: the kept ones read nothing) */
+    const uint32_t list = (uint32_t)cur.list, serial = cur.serial, textured = (uint32_t)cur.textured, avmin = cur.avmin, mode = fk.mode, reads = cur.reads;                /* (a build under way may have set it: the kept ones read nothing) */
 #ifndef DC_NOSTATS
     {
         dc_tp_stats_t *const t = &dc_tp_stats;
@@ -3810,29 +3850,40 @@ __attribute__((noinline)) void gs_pvr_tp_flush(void) {
     }
 #endif
     dc_tp_n = 0; gs_pvr_vu_fgen = 0;
-    tp_get(&live); cur.reads = 0;
+    cur.reads = 0;
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    fk_copy(k);                                      /* what all of them have */
+    uint32_t *lp = NULL, regs = 0, l = 0;            /* lp: the last mesh's open strip; regs: the vertex registers are still to be written.  Nothing reads either between two meshes */
+    prim_reset();                                    /* the first one's tag's PRIM */
     do {
-        tp_set(q);
-        prim_reset();                                /* its tag's PRIM */
+        if (lp) { lp[0] = PVR_CMD_VERTEX_EOL; lp = NULL; }       /* the next one's */
+        tp_go = q;
+        tp_set(q->list, q->serial, q->textured, q->avmin, q->mode);
         dc_strip_go(q);
-        if (dc_vu1_ta_sopen) vu_close();
-    } while (++q != e);
-    tp_set(&live); cur.reads = reads;
+        if (++q != e) { __builtin_prefetch(q->h); __builtin_prefetch(q->K); __builtin_prefetch((const char *)q->K + 32); }     /* (while this one's end is written) */
+        if (!dc_vu1_ta_sopen) { if (q != e && vn) prim_reset(); continue; }      /* (vn: a batch with a culling of its own, closed by gs_pvr_vu_cull_end) */
+        if (vu_plain(k)) { l = (uint32_t)cur.list; vu_take(k, l); lp = k->last; regs = 1; }
+        else {
+            dc_strip_regs();
+            if (regs) { vu_regs(); regs = 0; }
+            dc_vu1_ta_close();
+            fk_copy(k);                              /* (the close may have moved the depth fit) */
+            if (q != e) prim_reset();
+        }
+    } while (q != e);
+    tp_go = NULL;
+    if (regs) { dc_strip_regs(); vu_regs(); }
+    if (lp) { vn = 3; vq_list = (int)l; strip_open = 1; strip_last = lp; vq_end = ta_cnt[l]; }
+    tp_set(list, serial, textured, avmin, mode); cur.reads = reads;
 }
 /* The batch such a run left open ends (dc_vu1_ta.h gs_pvr_vu_end), no new depth sample in it; else dc_vu1_ta_close */
 __attribute__((noinline)) static void vu_close(void) {
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
-    const uint32_t *const f = dc_vu1n_fb_last;
-    if ((dc_vu1n_fb_g != f) | (k->pre != 3) | (vb.npos != 0) | (rs_n != 0) | (dc_vu1n_fb_pfx != 0)) { dc_vu1_ta_close(); return; }
-    const int l = cur.list;
-    uint32_t *const d = k->d;
-    ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5; ta_wp[l] = d;
-    dc_vu1_ta_sopen = 0; vb.on = 0; gs_pvr_vu_fgen = 0;
-    gs.s = u2f(f[0]); gs.t = u2f(f[1]); gs.q = u2f(f[2]);
-    gs.r = f[4] & 255; gs.g = f[5] & 255; gs.b = f[6] & 255; gs.a = f[7] & 255; gs.fog = f[11] >> 4 & 255;
-    const uint32_t nt = k->ntri;
-    S.verts += k->nput; S.fastv += vb.nv; S.prims += nt; frame_prims += nt;
-    vn = 3; vq_list = l; strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l];
+    if (!vu_plain(k)) { dc_vu1_ta_close(); return; }
+    const uint32_t l = (uint32_t)cur.list;
+    vu_take(k, l);
+    vu_regs();
+    vn = 3; vq_list = (int)l; strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l];
 }
 #pragma GCC pop_options
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen = 0; vb.on = 0; }
@@ -3849,7 +3900,7 @@ void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other
     strip_end();
     *w = m; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
 }
-void gs_pvr_vu_cull_end(void) { if (dc_vu1_ta_sopen) vu_close(); if (!lserial[cur.list]) strip_end(); gs_pvr_vu_cull(PVR_CULLING_SMALL); }   /* (run_open: a strip under the culling's header is not gone on with) */
+void gs_pvr_vu_cull_end(void) { if (dc_vu1_ta_sopen) vu_close(); if (!lserial[cur.list]) strip_end(); if (!tp_go) gs_pvr_vu_cull(PVR_CULLING_SMALL); }   /* (run_open: a strip under the culling's header is not gone on with) */
 /* dc_vu1_ta.h: two states at once */
 int gs_pvr_vu_mark(dc_vu1_mark_t *const m, const uint32_t a) {
     const int l = cur.list;
@@ -4280,9 +4331,8 @@ int gs_pvr_prmode(const uint32_t v) {
 }
 /* A register record (dc_gspacket.c gp_rec): value lo | bits 32-39 of it in rec << 32 to register rec & 0xFF, with bit 8 to the next one too: what the
  * packet of these A+D writes does.  Values that are there already change nothing, and an open strip batch goes on (as gs_pvr_prmode): most of them */
-static __attribute__((noinline)) void regs_new(const uint32_t lo, const uint32_t rec) {
-    const uint64_t v = (uint64_t)(rec >> 16 & 0xFF) << 32 | lo;
-    const uint32_t r = rec & 0xFF, n = 1 + (rec >> 8 & 1);
+static __attribute__((noinline)) void regs_new(const uint32_t lo, const uint32_t hi, const uint32_t r, const uint32_t n) {
+    const uint64_t v = (uint64_t)hi << 32 | lo;
     if (gif.left) {                                     /* inside a GIF tag: the packet */
         const uint64_t p[6] = { 0x1000000000008000ull | n, 0xE, v, r, v, r + 1 };
         dc_gs_gif_stream(p, n + 1);
@@ -4306,8 +4356,24 @@ void gs_pvr_regs(const uint32_t lo, const uint32_t rec) {
             if (g1 - 1 < GW_NOP - 1 && w1[0] == lo && w1[1] == hi) return;
         }
     }
-    regs_new(lo, rec);
+    regs_new(lo, hi, rec & 0xFF, 1 + (rec >> 8 & 1));
 }
+/* the same for one register and all 64 bits (TEX0: the commonest change) */
+void gs_pvr_reg(const uint32_t lo, const uint32_t hi, const uint32_t r) { regs_new(lo, hi, r, 1); }
+#ifndef DC_NOSTATS
+/* Test builds: the registers `which` as dc_gspacket.c believes they are, summed; they are what left-out packets counted on */
+void gs_pvr_kept(const uint32_t sum, const uint32_t which) {
+    static const uint8_t at[0x50] = GP_REG_AT;
+    static uint32_t bad;
+    uint8_t reg[GP_REGS]; uint32_t x = 0;
+    for (uint32_t r = 0; r < 0x50; r++) if (at[r]) reg[at[r] - 1] = (uint8_t)r;
+    for (uint32_t i = 0; i < GP_REGS; i++) if (which >> i & 1) {
+        const uint64_t v = ((const uint64_t *)&gs)[(gw_reg[reg[i]] & (GW_CALL - 1)) - 1];
+        x = GP_SUM(x, (uint32_t)v, (uint32_t)(v >> 32));
+    }
+    if (x != sum && bad++ < 8) printf("GS-GUARD register left out: kept %06x sum %08x, GS %08x\n", (unsigned)which, (unsigned)sum, (unsigned)x);
+}
+#endif
 /* p: a tag, none open.  A quad's (quad_run) in the last tag's layout: what gif_stream_full does for it, without its frame.  Returns the qwords
  * taken; 0: nothing is written, and the parser may do it all again (the same PRIM only ends the strip, the state is built). */
 static __attribute__((noinline)) uint32_t quad_tag(const uint64_t *p, uint32_t qwc) {

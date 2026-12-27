@@ -1848,6 +1848,9 @@ once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run
     D_0089C890), no repeat pass, no primitive list, vertex flags exactly 0x11 / 0x31, render state D_0089C934 |
     D_0089C938 == 0 and no 0x2000 (D_0089C900 && D_0089C940): key 0x820 / 0x860, no environment matrix upload; in
     0x52C2E0 also D_0089C924 & 0xFE == 0 (0x52CD10's other programs / 0x529FC0). Anything else: the original result.
+  - Since hw-skcull (2026-12-27) also with render state 1 and 3 (a second layer over the same positions) and, with one bone, 0x10 (environment
+    map). There the loop would still do D_0089C934 |= D_0089C938 and upload the environment matrix (0x536A60, slot 3 or 2) before the leaf: the wrap
+    does both, so the result is the original's without the leaf for these states too. th-meshcull compares it: 1,889 / 1,853 / 960 sets culled.
   - Test `dc_meshcull_skin_test`: the rigid sphere test per bone palette[mtxpal[i]], i < nmtx, as a plane mask; cull
     when one plane has the sphere outside under EVERY bone. Radius x Gershgorin stretch bound per bone (>= the largest
     axis scale) x 1.02 + 1e-4 L1. Kept: nmtx outside 1..28, palette index >= obj + 0x34, any non-finite value.
@@ -2164,9 +2167,10 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   the batch's entry for an original vertex; the sphere planes are one loop (`dc_near_p`: FIPR lengths, FMAC,
   the divisions only when the drawn area changes) with a slack up to 6.6 times the old one. x y, 1/w, colours: the same bits; u v of an
   original vertex in a cut triangle up to 3 float steps, fog up to one step.
-- Far entries (`far_to`, pvr_ta.h `ta_far`): a run records which of its entries lie behind depth 1 (sphere: w > `TA_FAR_W`), so that `tz_pass` need not read them.
-  hw-opb2 (2026-12-24): a batch that may reach depth 1 or nearer takes only itself out; before, one such batch took out its whole run. Only `tz_pass` reads the ranges;
-  entries, room and cuts are the same. Test: `tests/vu1/far_eq.sh` (every range against the entries written). `runs` fills its slot of text_order.txt to the byte (0xD80).
+- Entries `tz_pass` need not read (`far_to`, pvr_ta.h `ta_far`): a run records all it wrote. Behind depth 1 (sphere: w > `TA_FAR_W`) they need no more; for batches that may be
+  nearer `S.nq` keeps the largest depth they can have (1 / the sphere's nearest w, the near plane's at most; skins: the batch's own largest), and the list one bound for all
+  (`ta_farz`), up to which `tz_pass` counts depth as written. The bound may only be too large: then a 2D run keeps a depth test it did not need. 2D meshes (`S.orth`) are not recorded.
+  Tests: `tests/vu1/far_eq.sh` (every range and bound against the entries written; on the host, tests/sh4/sh4run.c), `tests/pvr/test_ta_pass.c` (the pictures).
 - Cuts (`near_batch`, `cut`): as the game's clipper (dc_vu1_native.c c_near_isect, c_xy_isect).  First the near plane, uv and colour linear in
   space; then its window (2048 +- 2040 GS pixels) with s/w, t/w, 1/w and the colour linear on the screen; sent as its fan.  Both parts are needed:
   the GS shades linearly on the screen, the PVR in perspective, so without the window cut a ramp towards a vertex at the near plane covers the

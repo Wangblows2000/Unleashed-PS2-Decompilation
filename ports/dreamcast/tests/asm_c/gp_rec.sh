@@ -5,25 +5,45 @@
 set -e
 cd "$(dirname "$0")/../.."
 mkdir -p build; T=$(mktemp -d build/gp_rec.XXXXXX); trap 'rm -rf $T' EXIT
-{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at;'
+{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at; void dc_gp_gs_off(void);'
   sed -n '/^uint32_t __wrap_func_00537B60/,/^}/p' src/platform/dc_gamefast.c; } > $T/gf.c
 CC="gcc -O1 -w -Isrc/platform -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 $CC -DGP_NO_REC -o $T/a tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/a > $T/a.out
 $CC -o $T/b tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/b > $T/b.out
-cmp $T/a.out $T/b.out; echo "gp_rec: chains equal"
-neg() {
-  sed "$2" src/platform/dc_gspacket.c > $T/mut.c
-  if cmp -s src/platform/dc_gspacket.c $T/mut.c; then echo "gp_rec: negative control ($1) did not apply"; exit 1; fi
-  $CC -o $T/m tests/asm_c/gp_rec.c $T/mut.c $T/gf.c
-  if $T/m > $T/m.out 2>/dev/null && cmp -s $T/a.out $T/m.out; then echo "gp_rec: negative control passed: $1"; exit 1; fi; echo "gp_rec: control ($1) differs, as it must"
+cmp $T/a.out $T/b.out
+$CC -DGP_NO_REC -DDC_NOSTATS -o $T/d tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/d > $T/d.out   # (it leaves out VU1 constants, with or without records)
+$CC -DDC_NOSTATS -o $T/c tests/asm_c/gp_rec.c src/platform/dc_gspacket.c $T/gf.c; $T/c > $T/c.out   # the console's build: no comparison tags
+cmp $T/d.out $T/c.out; echo "gp_rec: chains equal"
+neg() {   # NAME SED-EXPR [FILE]
+  F=${3:-src/platform/dc_gspacket.c}; sed "$2" $F > $T/mut.c
+  if cmp -s $F $T/mut.c; then echo "gp_rec: negative control ($1) did not apply"; exit 1; fi
+  if [ -n "$3" ]; then S="src/platform/dc_gspacket.c $T/mut.c"; else S="$T/mut.c $T/gf.c"; fi
+  R=$T/a.out; [ -z "$4" ] || R=$T/d.out
+  $CC $4 -o $T/m tests/asm_c/gp_rec.c $S
+  if $T/m > $T/m.out 2>/dev/null && cmp -s $R $T/m.out; then echo "gp_rec: negative control passed: $1"; exit 1; fi; echo "gp_rec: control ($1) differs, as it must"
 }
-neg "the pair's second value" 's/ || GP_W(s + 32) != v//'
-neg "a value of more than 40 bits" 's/ || hi > 0xFF//'
-neg "a pair's second register" 's/(GP_W(s + 40) & 0xFF) != r + 1/0/'
-neg "registers with effects" 's/ || !gp_rec_ok(r)) return 0;/) return 0;/'
-neg "PRE" 's/if (GP_W(s + 4) != 0x10000000u ||/if (/'
-neg "the record's tag as a known one (constants sent already)" '/^static.*gp_rec(/,/^}/s/^    gp_seen(.*//'
-neg "another end packet" 's/q == 2 \&\& GP_W(e + 24) == 0x3F/q == 2/'
+neg "a value's upper half" 's/ && w\[0\] == lo && w\[1\] == hi)/ \&\& w[0] == lo)/'
+neg "a register nothing was sent to yet" 's/if ((gp_gs.ok & b) && w/if (w/'
+neg "a new chain, tags of others" 's/gp_vu.ok = 0; gp_gs_off(); }/gp_vu.ok = 0; }/'
+neg "a pair of two values" 's/ && GP_W(e\[i + 1\]) == lo//'
+neg "a pair's second register" 's/(GP_W(e\[i + 1\] + 8) & 0xFF) == r + 1 && //'
+neg "a value of more than 40 bits" 's/if (hi <= 0xFF) {/if (1) {/'
+neg "its top byte" 's/| r << 8 | hi >> 24;/| r << 8;/'
+neg "registers with effects" 's/if (r != 0x3F) all |= r - 0x16 < 2 ? 3 : 1; continue;/continue;/'
+neg "TEX2, which writes a part of TEX0" 's/if (all \& 2) gp_gs_off();//'
+neg "too many for records" 's/if (all | (k > GP_RECS)) return 0;/if (all) return 0; if (k > GP_RECS) k = GP_RECS;/'
+neg "PRMODE" 's/ else if (r != 0x1B) {/ else if (r == 0x1B) continue; else {/'
+neg "PRE" 's/GP_W(s + 4) == 0x10000000u && (GP_W(s + 8)/(GP_W(s + 8)/'
+neg "a packet nobody has read" 's/if (!(fl & 1)) gp_gs_off();//'
+neg "the records as known tags (constants sent already)" 's/^    gp_seen(t0, t - t0);//'
+neg "a waiting code with nothing to send" 's/if (!v || v == 0x11000000u) return 1;/return 1;/' "" -DDC_NOSTATS
+neg "a waiting code at the textures' end packet" 's/q == 2 \&\& (!v || v == 0x11000000u)/q == 2/'
+neg "the marks of a shadow set" 's/ GP_W(s + 12) = 0;$/ ;/; s/GP_W(s + 8) = 0; //'
+neg "a program start taken for a mask" 's/return gp_call(g, 9, 0);/return gp_call(g, 9, 1);/'
+neg "a mesh without its program start" 's/GP_W(s + 4), 1, GP_CALL_CODE << 24);/GP_W(s + 4), 1, 0);/'
+neg "a waiting code sent once for start and mesh" 's/if (__builtin_expect(!v || v == 0x11000000u, 1)) {/{/'
+neg "another end packet" 's/ \&\& GP_W(e + 24) == 0x3F//'
+neg "the registers in a packet of the game" 's/if (dc_gp_gs_off) dc_gp_gs_off();//' $T/gf.c
 python3 - $T <<'EOF'
 import sys, re
 s = open('src/pvr/gs_pvr.c').read()
@@ -37,6 +57,7 @@ open(sys.argv[1] + '/r.c', 'w').write('''#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "dc_gspacket.h"
 static uint32_t dirty; static int pt_lock, closed; static struct { uint32_t left; uint8_t ri; } gif;
 #define DC_TP_SYNC() ((void)0)
 #define VU_SCLOSE1() (closed = 1)
@@ -47,9 +68,9 @@ static void gs_prim(uint32_t v) { abort(); }
  for (int i = 0; i < 2000000; i++) { const uint32_t r = R[rand() % sizeof R], p = (r == 0x40 || r == 0x42 || r == 0x47 || r == 0x4C || r == 0x4E || r == 0x3F) && rand() % 2, hi = rand() % 3 ? 0 : rand() % 3, lo = rand() % 3;
   __typeof__(gs) g0, g1; uint32_t d0; int l0; dirty = rand() % 4; pt_lock = rand() % 2; gif.left = rand() % 8 == 0; const uint32_t d = dirty; const int l = pt_lock; g0 = gs;
   gs_write_ad(r, (uint64_t)hi << 32 | lo); if (p) gs_write_ad(r + 1, (uint64_t)hi << 32 | lo); g1 = gs; d0 = dirty; l0 = pt_lock; gs = g0; dirty = d; pt_lock = l; closed = 0;
-  gs_pvr_regs(lo, 8u << 24 | hi << 16 | p << 8 | r); const int ch = memcmp(&g0, &g1, sizeof g0) != 0;
+  if (!p && rand() % 2) gs_pvr_reg(lo, hi, r); else gs_pvr_regs(lo, 8u << 24 | hi << 16 | p << 8 | r); const int ch = memcmp(&g0, &g1, sizeof g0) != 0;
   bad += memcmp(&g1, &gs, sizeof g1) || d0 != dirty || l0 != pt_lock || (ch && !closed && !gif.left); }
  printf("gs_pvr_regs: %d of 2000000 differ\\n", bad); return bad != 0; }
 ''')
 EOF
-gcc -O1 -w -o $T/r $T/r.c && $T/r
+gcc -O1 -w -Isrc/platform -o $T/r $T/r.c && $T/r

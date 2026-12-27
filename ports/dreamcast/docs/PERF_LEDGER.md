@@ -1327,6 +1327,8 @@ Next: block logs of all stages (functions per 100 ms), kept with their ELF in MA
 - Result pass after the solver 0x5B71C8 (`hk_export_005B71C8.cpp`): the model gives the original 0.17 / 0.09 ms, about half should go.
 Tests: th-hkcontact, th-hkagents, th-hkdepth, th-hkexport: random calls against the translations. Not done: an SH-4 run, the game, recorded calls.
 
+## hw-inittag (2026-12-27): program starts and masks in the tags. NOT run in the game, ms NOT measured
+- Count in RAM dumps of Dragon Road (c20 disc): about 136 program starts and 26 masks an update, each a packet of one quadword: a cache line written, a tag, both read again. Now a code in the mesh's own tag, or a tag alone. Estimate -0.08 to -0.12 ms at Dragon Road.
 ## hw-solver (2026-12-25): MOPP tree walks rewritten. ms NOT measured yet
 Box walk 0x630FE0 and ray walk 0x62F5E0 (`src/game/asm_c/mopp_*.cpp`): the model gave the literal versions 0.48 / 0.53 ms at PTR, 0.23 / 0.35 at EUC, 0.09 / 0.36 at SEA. Expected: a third to a half of that gone.
 Box bounds 0x594AF0, box-box set-up 0x5F4700, island walk 0x6372C0 (`hk_boxaabb_*`, `hk_boxbox_*`, `hk_island_*`): the model gave the originals 0.42 / 0.25 ms at PTR / EUC; expected 0.25 / 0.15 less (the island walk ran an empty constructor over 256 points, 35 times an update). Not converted: box-box 0x605750 with 0x603330 (3,800 + 800 instructions, 0.22 / 0.15 ms).
@@ -1338,9 +1340,29 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 ## hw-iopq (2026-12-27): register records in the DMA tags. NOT run in the game yet, ms NOT measured
 - Count in a RAM dump of Dragon Road (older build): about 260 of some 400 register packets an update are one register or an equal pair: TEXFLUSH 78, FOGCOL 61, TEST_1/2 58, PRMODECONT 39, ZBUF_1/2 23, nearly all of a value that is set already.
 - They cost a packet each: built (gp_words / gp_fill + gp_shut, estimated 0.5-1 us), read again and parsed (dc_gs_gif_stream 0.74 ms for 390 packets in the t18 profile, 1.9 us each). Now a tag only. Estimate -0.35 to -0.4 ms.
-- Left: about 150 material packets of 6-8 registers, of which mostly only TEX0 changes.
+- Then the material packets (gp_regs): 171 packets of three registers and more, 1,058 registers, 206 of them new. By the rule of the code on two RAM dumps: 28 send nothing, 126 one to four records, 17 stay packets; of the 279 smaller ones 233 send nothing (before: a record each).
+  Three later Dragon Road frames (ad0f): 138-156 packets of six registers and more, 22 change nothing, 85-100 change one; 294-350 cache lines written before, 117-135 with changes only.
+  Estimate: 2-2.5 us for each of the 154 packets that go and 0.3 us for each of the 233 records: 0.35-0.45 ms at Dragon Road. Builds with statistics add a comparison tag for each packet that left something out, so they show less.
 
 ## hw-wave (2026-12-27): a block of a Havok wavelet animation decoded in one go (0x53FA20). NOT run in the game yet, ms NOT measured
 - Only at night (the werehog's animations). Traces of 24 Dec, three updates each: 0.33 / 0.7 decodes an update of about 130 tracks = 0.62 ms (n3) / 1.26 ms (m60) by the cost model, about 1,960 instructions a track of 8 values (0x5465C0 270, 0x5469F0 395, 0x547380 1,164, 0x53FA20 130).
 - Now counted from the code: about 400 instructions a track with 8-bit codes, 510 with others. No temporary buffers, the output's lines are taken with MOVCA.L. Estimate -0.4 / -0.9 ms an update in those two traces, most of it in the updates that decode (about 1.9 -> 0.5 ms each).
 - Values bit-equal to the original's but for the sign of a zero (th-hkachunk, random blocks). Not converted: vector / matrix / quaternion leaves 0x516E00-0x519000: 0.2-0.39 ms together, mostly minimal code already, at most 0.1 ms to gain.
+
+## hw-tabatch (2026-12-27): kept meshes read from their record. ms NOT measured
+- Two passes: header, uv, fog, colour and alpha table of a kept mesh come from its record, not through the present state and back; the GS vertex registers once behind the last mesh. Estimate -0.05 to -0.1 ms an update.
+- VU1 program change (`pm_map`): the resident list is no longer moved up by one entry. The model gave dc_vu1_prog with it 0.11-0.17 ms in five places, 0.38-0.61 in the other five; the part saved is not known.
+- TA lists equal on 48 frames of four corpora (tests/pvr/run_eq.sh, 1,608 lines). Both sides must run on one machine: one ELF gives 1,314 different lines between the Deck and the laptop.
+
+## hw-sys3 (2026-12-27): sound, IOP, PS2 kernel, what is left of table-c19's 1.8-3.2 ms. ms NOT measured
+- c20 by function (cache model x 1.22, one window each, 0x2E / 0x06): 0.94 / 0.60 ms an update for the whole layer. The vblank check of dc_critick.c 0.33 / 0.15 (with dc_rna_quiet), threads and mutex wrap 0.17 / 0.10, FlushCache and its
+  purge 0.09 / 0.06 (gone in c21), INTC thread 0.09 / 0.06, sound driver with its IOP side 0.05 / 0.10, the rest below 0.05 each. Switches: about 47 sleep / wake pairs a second, one a main loop.
+- The vblank check read 319 cache lines a tick, about 190 of them slots nobody uses. Now the slots in use are known by a bit; the 11 create functions say when to look again. Estimate from the line counts: -0.2 / -0.09 ms an update.
+- Test: th-critick; new in it: every store that takes a slot falls inside a create function, every used slot has its bit; without the notes it fails. The disc file's create function (0x6B9850) runs in none of the sessions.
+
+## hw-quad2d (2026-12-27, base hw-kernm dbe10778a): 2D quads at depth 1 stay in quad_run
+c20's cache trace of 0x06 (aa48), start -> x 1654: the drawing side grows by ~2.8 ms because of 2D quads in GIF packets (quad_run 56 -> 251 calls an update), at the same us a call. 88 quads were drawn
+one a call; 142 calls ended at the depth test (Q = 1, depth ~1: a sample of the depth fit) and ~128 quads went one by one through fast_ready / packed_fast.
+- quad_run takes such a quad when Q = 1 lies inside the fit's known range (or the state takes no samples): the sample changes nothing there. Outside it, the general way as before.
+- The tag comparison ignores EOP, so a packet's last quad stays in the run.
+Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the general way, controls fail as they must. Estimate ~-1 ms at x 1493-1889 of 0x06, ~0 at its start; NOT measured.
