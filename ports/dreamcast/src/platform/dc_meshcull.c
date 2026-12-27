@@ -566,6 +566,7 @@ static __attribute__((noinline)) uint32_t mc_loop(uint32_t obj, uint32_t sub, ui
         const uint32_t st = nst ? MC_W(nst + (nd << 2)) : 0;
         __builtin_prefetch((const void *)(uintptr_t)(MC_W(obj + 0x14) + (MC_W(ms + 0x18) << 3)));   /* mc_draw's material and vertex entries */
         __builtin_prefetch((const void *)(uintptr_t)(MC_W(obj + 0x1C) + (MC_W(ms + 0x1C) << 3)));
+        __builtin_prefetch((const void *)(uintptr_t)(ms + 0x24)); __builtin_prefetch((const void *)(uintptr_t)(ms + 0x24 + 0x20));   /* the next set (past the last: harmless) */
         MC_W(D_MSIDX) = k; MC_W(D_NODE) = nd;
         if (how & MC_FLAGS) mc_reset_b(st, fl); else mc_reset_a(st, fl);
         v = mc_draw(obj, ms, mtx, how);

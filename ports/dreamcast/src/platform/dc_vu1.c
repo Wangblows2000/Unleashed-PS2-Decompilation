@@ -227,12 +227,15 @@ static uint32_t hash_chunk(uint32_t addr, const uint32_t *w, uint32_t nwords) {
 }
 /* program idx (-1: words without a translation) at [a, a + n): whatever the range touches goes */
 static void pm_map(const int idx, const uint32_t a, const uint32_t n) {
-    uint32_t k = 0;
-    for (uint32_t i = 0; i < pm_n; i++) if (((pm[i].a - a) & 0x7FF) >= n && ((a - pm[i].a) & 0x7FF) >= pm[i].n) pm[k++] = pm[i];
-    pm_n = k;
-    if (idx < 0) { if (!k) pm[0].n = 0; return; }
+    /* no two entries overlap and only pm[0] has a meaning by its place, so the last entry fills a gap: nothing is moved up or down */
+    uint32_t k = pm_n;
+    for (uint32_t i = 0; i < k; ) {
+        if (((pm[i].a - a) & 0x7FF) >= n && ((a - pm[i].a) & 0x7FF) >= pm[i].n) i++;
+        else pm[i] = pm[--k];
+    }
+    if (idx < 0) { pm_n = k; if (!k) pm[0].n = 0; return; }
     if (k == PM_MAX) k = PM_MAX - 1;                              /* (not reached: docs/DIRECT_DRAW.md) */
-    memmove(&pm[1], &pm[0], k * sizeof pm[0]);
+    pm[k] = pm[0];
     pm[0].a = (uint16_t)(a & 0x7FF); pm[0].n = (uint16_t)n; pm[0].idx = (uint16_t)idx;
     pm_n = k + 1;
 }

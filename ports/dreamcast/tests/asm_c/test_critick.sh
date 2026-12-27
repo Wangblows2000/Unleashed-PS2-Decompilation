@@ -20,9 +20,11 @@ one() {   # BIN SEED FRAMES ORIGINAL: 0 = both modes equal and complete
   $T/$1 1 $2 $3 $T/l1 $4 > $T/o1 2>&1; [ -e $T/ref.$2.$4 ] || $T/ses 0 $2 $3 $T/ref.$2.$4 $4 > $T/o0 2>&1
   cmp -s $T/ref.$2.$4 $T/l1 && tail -1 $T/l1 | grep -q '^end'; }
 for x in 0:0 $(for s in ${SEEDS:-1 2 3 4 5 6}; do echo $s:0 $s:1; done); do
-  if one ses ${x%:*} 400 ${x#*:}; then echo "session $x equal:$(cut -d: -f2- $T/o1)"; else echo "session $x DIFFERS: $(tail -1 $T/o1)"; r=1; fi
+  if one ses ${x%:*} 400 ${x#*:}; then echo "session $x equal:$(tail -1 $T/o1 | cut -d: -f2-);$(grep "^slots" $T/o1)"; else echo "session $x DIFFERS: $(tail -1 $T/o1)"; r=1; fi
 done
 $T/st ${CASES:-3000} $STATES || r=1
+# control: slots taken without the notes of the create functions must be seen (sim.c onslot())
+if NOHOOK=1 $T/ses 1 1 60 $T/l1 1 > $T/o1 2>&1; then echo "creates without their notes: NOT SEEN"; r=1; else echo "creates without their notes: $(tail -1 $T/o1)"; fi
 if [ "$MUTANTS" != 0 ]; then
   python3 $D/mutants.py $T/all.c src/platform/dc_critick.c || exit 1
   bld stm states.c $T/all.c; bld sesm sessions.c $T/all.c

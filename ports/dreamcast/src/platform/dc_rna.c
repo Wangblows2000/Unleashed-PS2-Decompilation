@@ -73,6 +73,7 @@ typedef struct { int used; uint32_t id, eewk, iopwk, wklen, ext; } dtx_t;   /* e
 static rmt_t rmt[MAXRMT];
 static sjx_t sjx[MAXSJX];
 static obj_t obj[MAXOBJ];
+static uint32_t obj_live;             /* bit i: obj[i] may be in use (set before, cleared after obj[i].used): dc_rna_quiet looks at 1 or 2 objects of 16 */
 static dtx_t dtx[MAXDTX];
 static int inited;
 
@@ -274,12 +275,12 @@ int dc_rna_rpc(uint32_t fno, const uint32_t *s, uint32_t ssize, uint32_t *r, uin
         for (int i = 0; i < MAXOBJ; i++) if (!obj[i].used) {
             obj_t *O = &obj[i];
             memset(O, 0, sizeof *O);
-            O->used = 1; O->nch = ns >= 1 && s[0] == 2 ? 2 : 1; O->sfreq = 48000; O->vol = 256; O->chn[0] = O->chn[1] = -1;
+            obj_live |= 1u << i; O->used = 1; O->nch = ns >= 1 && s[0] == 2 ? 2 : 1; O->sfreq = 48000; O->vol = 256; O->chn[0] = O->chn[1] = -1;
             for (int c = 0; c < 2; c++) {
                 uint32_t h = ns >= 3u + c ? s[2 + c] : 0;
                 O->rmt[c] = h && h <= MAXRMT && rmt[h - 1].used ? (int)h - 1 : -1;
             }
-            if (O->rmt[0] < 0 || (O->nch == 2 && O->rmt[1] < 0)) { once("PS2RNA_Create: bad rings", ns >= 3 ? s[2] : 0, ns >= 4 ? s[3] : 0); O->used = 0; return 1; }
+            if (O->rmt[0] < 0 || (O->nch == 2 && O->rmt[1] < 0)) { once("PS2RNA_Create: bad rings", ns >= 3 ? s[2] : 0, ns >= 4 ? s[3] : 0); O->used = 0; obj_live &= ~(1u << i); return 1; }
             if (O->nch == 1) O->rmt[1] = O->rmt[0];
             if (rsize >= 4) r[0] = (uint32_t)i + 1;
             return 1;
@@ -294,7 +295,7 @@ int dc_rna_rpc(uint32_t fno, const uint32_t *s, uint32_t ssize, uint32_t *r, uin
                 if (DIRECT) aica_stream_free(O->chn[c]); else snd_sfx_chn_free(O->chn[c]);
                 if (O->chn[1] == O->chn[0]) break;
             }
-            O->used = 0;
+            O->used = 0; obj_live &= ~(1u << (s[0] - 1));
         }
         return 1;
     case 0x0A: case 0x0B: return 1;                    /* IOP work area registration (purpose unknown; no state) */
@@ -391,7 +392,8 @@ static int dma_one(uint32_t src, uint32_t dst, uint32_t size) {
 }
 /* 1: a DTX exchange without entries would neither change anything here nor get a reply entry (obj_tick has nothing to do) */
 int dc_rna_quiet(void) {
-    for (int i = 0; i < MAXOBJ; i++) if (obj[i].used) {
+    uint32_t m = obj_live;
+    for (int i = 0; m; m >>= 1, i++) if ((m & 1) && obj[i].used) {
         const obj_t *O = &obj[i];
         if (O->playing) return 0;
         if (O->flush) for (int c = 0; c < O->nch; c++) if (rmt[O->rmt[c]].qn || !rmt[O->rmt[c]].idle) return 0;

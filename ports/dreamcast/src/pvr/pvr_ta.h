@@ -128,13 +128,14 @@ extern uint32_t ta_cnt[TA_NLISTS];                       /* entries of each list
 /* Parameter bytes the entries of list l in the pool certainly store less than TA_VRAM_NUM / TA_VRAM_DEN of their input: added by
  * the writers that know (headers and clips store nothing; dc_strip.c: its strips' lengths), never too much. */
 extern uint32_t ta_less[TA_NLISTS];
-/* Entries of list l whose writer knows that they are vertices of whole strips with a depth below TA_FAR_Q, as ascending ranges [s, e) (ta_pass.h
+/* Entries of list l whose writer knows that they are vertices of whole strips with a depth below TA_FAR_Q, or at most ta_farz[l], as ascending ranges [s, e) (ta_pass.h
  * tz_pass need not read them), in the translucent list also with an alpha above 0. Below 1 also after gs_pvr.c rs_z (8 steps of 2^-15). Full: the rest is read. */
 #define TA_FAR_MAX 128u
 #define TA_FAR_W 1.002f                                  /* w above it: depth certainly below TA_FAR_Q */
 #define TA_FAR_Q 0.9985f
 extern uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2];
 extern uint32_t ta_farn[TA_NLISTS];
+extern int32_t ta_farz[TA_NLISTS];                      /* no depth in the list's ranges is above it (float bits; to within TZ_ULP steps); below 1: they are below TA_FAR_Q */
 /* a / b for a + b < 2^24, b > 0: exact in both rounding modes (a quotient below n is at least 1 / b away from it, half a step of the float at n is less), one FDIV instead of __udivsi3 */
 static inline __attribute__((always_inline)) uint32_t ta_udiv(const uint32_t a, const uint32_t b) { return (uint32_t)(int32_t)((float)(int32_t)a / (float)(int32_t)b); }
 /* The n entries before d (where the next one goes; the same chunk as ta_wp, not committed yet) of the list whose ta_less that is. */
@@ -148,6 +149,11 @@ static inline void ta_far(const uint32_t *less, const uint32_t *d, uint32_t n, u
     if (!a && less == &ta_less[TA_TR]) return;
     const uint32_t l = (uint32_t)(less - ta_less), e = ta_cnt[l] + (uint32_t)((d - ta_wp[l]) >> 3);
     ta_far_add(l, e - n, e);
+}
+static inline void ta_far_z(const uint32_t *less, float q) {   /* ... whose depths are at most q (to within ta_pass.h TZ_ULP steps) */
+    int32_t *const z = &ta_farz[less - ta_less], b;
+    __builtin_memcpy(&b, &q, 4);
+    if (b > *z) *z = b;
 }
 extern uint32_t ta_used, ta_peak;                        /* chunks handed out this frame / most in one frame */
 extern uint32_t ta_nfree;                                /* released chunks (ta_release) available for reuse */

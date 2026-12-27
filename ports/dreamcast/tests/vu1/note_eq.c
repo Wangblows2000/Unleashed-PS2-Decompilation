@@ -18,7 +18,7 @@ static void hw(const void *p, size_t n) { const uint32_t *w = p; for (n /= 4; n;
 int gs_pvr_prmode(uint32_t v) { prm = v & 0x7FF; return 1; }
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) { if (qwc == 2 && (uint8_t)p[3] == 0x1B) prm = p[2] & 0x7FF; else hw(p, qwc * 16); }
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *a, const struct dc_nnmesh_pk *t, uint32_t n, const uint32_t **p, const uint32_t o[2]) { return 0; }
-uint32_t dc_skin_run(dc_vu1_t *v, uint32_t f, const uint32_t *a, uint32_t n, uint32_t b, const struct dc_nm1_sk *r, const uint32_t t[2]) { return 0; }
+uint32_t dc_skin_run(dc_vu1_t *v, uint32_t f, const uint32_t *a, uint32_t n, uint32_t b, const struct dc_nm1_ev *r, const uint32_t t[2], const struct dc_nm1_part *p) { return 0; }
 static uint32_t rs; static uint32_t rn(void) { rs = rs * 1664525u + 1013904223u; return rs >> 8; }
 static float rf(void) { const uint32_t r = rn(); return r % 9 == 0 ? 0.0f : r % 9 == 1 ? -0.0f : ((int)(r & 0xFFFF) - 32768) * 0.013f; }
 static const uint32_t *pr[512]; static uint32_t np;
