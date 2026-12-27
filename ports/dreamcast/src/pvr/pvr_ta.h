@@ -75,7 +75,9 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 #define TA_PASS_MAX 4u
 /* Passes a scene of the game may have. 1: none is continued, a scene that needs more is cut (gs_pvr.c strm_flush). A console stopped in the only
  * picture of 415 s that had a second pass (disc 1fd5a3342: "L1/0", render never over), and none has confirmed yet that it draws such scenes.
- * TA_PASS_MAX again once the last row of a bench disc, which always tries 1 to 4 passes (ta_passtest.h), says "PASS2 ok" on a console. */
+ * 27 Dec 2026: the bench disc a99b0f7dd hung in the test as well (20 render timeouts, 2 passes); hw-ollimit is the likely cure, not proven.
+ * TA_PASS_MAX again once the last row of a bench disc, which always tries 1 to 4 passes (ta_passtest.h), says "PASS2 ok" on a console AND the bins
+ * of the passes have a hard guard: now only opb_ok's estimate keeps a pass's overflow blocks off bins written before (pvr_ta.c ta_pass_begin). */
 #ifndef TA_GAME_PASSES   /* (tests/pvr try both) */
 #define TA_GAME_PASSES 1u
 #endif
@@ -86,7 +88,7 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
     ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 896u + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
 #define TA_TILES 300u                                    /* 640 x 480 */
 #define TA_OPB_CAP ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * TA_OPB_OVF)   /* words of set 0's overflow area */
-#define TA_OPB_GAP (4u * TA_OPB_OP)                       /* between a pass's limit and the bins behind it: the largest overflow block (OP, TR), should the TA store one at the limit (not known) */
+#define TA_OPB_GAP (4u * TA_OPB_OP)                       /* between the overflow words a pass may use, by the count, and the bins behind them: the largest overflow block (OP, TR). TA_OL_LIMIT is not there but behind all bins (ta_pass_begin) */
 #define TA_OPB_CAPP(p) (TA_OPB_CAP - (p) * ((TA_BINS_BYTES + TA_OPB_GAP) / 4u))   /* the same after p further passes */
 /* Strip length of a polygon header (PCW bits 19-18, group enable bit 23): the TA cuts a strip into objects of at most
  * 1 / 2 / 4 / 6 triangles; each object costs one pointer per tile of its box, 12 bytes and its own copy of the shared
@@ -128,13 +130,14 @@ extern uint32_t ta_cnt[TA_NLISTS];                       /* entries of each list
 /* Parameter bytes the entries of list l in the pool certainly store less than TA_VRAM_NUM / TA_VRAM_DEN of their input: added by
  * the writers that know (headers and clips store nothing; dc_strip.c: its strips' lengths), never too much. */
 extern uint32_t ta_less[TA_NLISTS];
-/* Entries of list l whose writer knows that they are vertices of whole strips with a depth below TA_FAR_Q, as ascending ranges [s, e) (ta_pass.h
+/* Entries of list l whose writer knows that they are vertices of whole strips with a depth below TA_FAR_Q, or at most ta_farz[l], as ascending ranges [s, e) (ta_pass.h
  * tz_pass need not read them), in the translucent list also with an alpha above 0. Below 1 also after gs_pvr.c rs_z (8 steps of 2^-15). Full: the rest is read. */
 #define TA_FAR_MAX 128u
 #define TA_FAR_W 1.002f                                  /* w above it: depth certainly below TA_FAR_Q */
 #define TA_FAR_Q 0.9985f
 extern uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2];
 extern uint32_t ta_farn[TA_NLISTS];
+extern int32_t ta_farz[TA_NLISTS];                      /* no depth in the list's ranges is above it (float bits; to within TZ_ULP steps); below 1: they are below TA_FAR_Q */
 /* a / b for a + b < 2^24, b > 0: exact in both rounding modes (a quotient below n is at least 1 / b away from it, half a step of the float at n is less), one FDIV instead of __udivsi3 */
 static inline __attribute__((always_inline)) uint32_t ta_udiv(const uint32_t a, const uint32_t b) { return (uint32_t)(int32_t)((float)(int32_t)a / (float)(int32_t)b); }
 /* The n entries before d (where the next one goes; the same chunk as ta_wp, not committed yet) of the list whose ta_less that is. */
@@ -148,6 +151,11 @@ static inline void ta_far(const uint32_t *less, const uint32_t *d, uint32_t n, u
     if (!a && less == &ta_less[TA_TR]) return;
     const uint32_t l = (uint32_t)(less - ta_less), e = ta_cnt[l] + (uint32_t)((d - ta_wp[l]) >> 3);
     ta_far_add(l, e - n, e);
+}
+static inline void ta_far_z(const uint32_t *less, float q) {   /* ... whose depths are at most q (to within ta_pass.h TZ_ULP steps) */
+    int32_t *const z = &ta_farz[less - ta_less], b;
+    __builtin_memcpy(&b, &q, 4);
+    if (b > *z) *z = b;
 }
 extern uint32_t ta_used, ta_peak;                        /* chunks handed out this frame / most in one frame */
 extern uint32_t ta_nfree;                                /* released chunks (ta_release) available for reuse */

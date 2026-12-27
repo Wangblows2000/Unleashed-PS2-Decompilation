@@ -12,7 +12,7 @@ typedef struct { uint8_t *m, *x; __typeof__(th) t; __typeof__(rmt) r; __typeof__
 static struct { u32 a, v; } ulog[1 << 16]; static int nu;
 static void onst(u32 a, u32 n) { a &= 0x1fffffff; if ((a >= W0 && a < W1_) || (a >= X0 && a < X1)) return; for (u32 b = a & ~3u; b < a + n; b += 4) { if (nu == 1 << 16) { fprintf(stderr, "ulog\n"); exit(7); } ulog[nu].a = b; ulog[nu++].v = *(u32 *)P(b); } }
 static void save(snap_t *s) { if (!s->x) s->x = malloc(X1 - X0); memcpy(s->x, P(X0), X1 - X0); if (!s->m) s->m = malloc(W1_ - W0); memcpy(s->m, P(W0), W1_ - W0); memcpy(s->t, th, sizeof th); memcpy(s->r, rmt, sizeof rmt); memcpy(s->o, obj, sizeof obj); memcpy(s->s, sjx, sizeof sjx); memcpy(s->d, dtx, sizeof dtx); memcpy(s->c, chn, sizeof chn); s->e = E; s->cur = cur; s->live = rmt_live; memcpy(s->sl, g_slot, sizeof g_slot); s->f = fields; s->cd = cdend; s->rd = cdrd; s->er = cderr; }
-static void load(const snap_t *s) { memcpy(P(X0), s->x, X1 - X0); memcpy(P(W0), s->m, W1_ - W0); memcpy(th, s->t, sizeof th); memcpy(rmt, s->r, sizeof rmt); memcpy(obj, s->o, sizeof obj); memcpy(sjx, s->s, sizeof sjx); memcpy(dtx, s->d, sizeof dtx); memcpy(chn, s->c, sizeof chn); E = s->e; cur = s->cur; rmt_live = s->live; memcpy(g_slot, s->sl, sizeof g_slot); fields = s->f; cdend = s->cd; cdrd = s->rd; cderr = s->er; }
+static void load(const snap_t *s) { making_stale = 1; obj_live = (1u << MAXOBJ) - 1; memcpy(P(X0), s->x, X1 - X0); memcpy(P(W0), s->m, W1_ - W0); memcpy(th, s->t, sizeof th); memcpy(rmt, s->r, sizeof rmt); memcpy(obj, s->o, sizeof obj); memcpy(sjx, s->s, sizeof sjx); memcpy(dtx, s->d, sizeof dtx); memcpy(chn, s->c, sizeof chn); E = s->e; cur = s->cur; rmt_live = s->live; memcpy(g_slot, s->sl, sizeof g_slot); fields = s->f; cdend = s->cd; cdrd = s->rd; cderr = s->er; }
 static int stackw(u32 a) { for (int i = 2; i <= nth; i++) if (a >= th[i].stk && a < th[i].stk + th[i].ssz) return 1; return 0; }
 /* words with no reader outside the skipped servers */
 static int ignored(u32 a) {
@@ -37,6 +37,7 @@ static int isptr(u32 v) { v &= 0x1fffffff; return v >= 0xD0000 && v < 0x4000000;
 static const struct { u32 base; uint8_t n; uint16_t off[16]; } hot[] = { { 0x784040, 2, { 1, 2 } }, { 0x78C648, 3, { 1, 0xA8, 0xAC } }, { 0x79AD40, 14, { 0x50, 0x51, 0x52, 0x53, 0x54, 0x56, 0x58, 0x5A, 0x5B, 0x30, 0x38, 0x40, 0x44, 0x5C } }, { 0x78FE30, 1, { 1 } }, { 0x790650, 2, { 1, 2 } },
     { 0x7A17C0, 1, { 0xC } }, { 0x78E6A0, 1, { 1 } }, { 0x78F0A8, 3, { 1, 3, 0x320 } }, { 0x78D1B0, 6, { 1, 2, 0x49, 0x4A, 0x4B, 0x4C } }, { 0x7912E0, 1, { 0x1C } }, { 0x78FD98, 3, { 1, 2, 4 } } };
 static void mutate(void) {
+    making_stale = 1;
     int k = rnd(20);
     if (k == 0) { u32 c = cbs[rnd(sizeof cbs / 4)]; *(u32 *)P(c) = 0x6c4ad8; if (c != 0x784E00) *(u32 *)P(c + 4) = 0x784d00; sprintf(mdesc + strlen(mdesc), " cb %x", c); return; }
     if (k == 1 || k == 6) { u32 c = locks[rnd(sizeof locks / 4)]; *(u32 *)P(c) = 1; sprintf(mdesc + strlen(mdesc), " lock %x", c); return; }

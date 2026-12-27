@@ -18,7 +18,7 @@ static void hw(const void *p, size_t n) { const uint32_t *w = p; for (n /= 4; n;
 int gs_pvr_prmode(uint32_t v) { prm = v & 0x7FF; return 1; }
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) { if (qwc == 2 && (uint8_t)p[3] == 0x1B) prm = p[2] & 0x7FF; else hw(p, qwc * 16); }
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *a, const struct dc_nnmesh_pk *t, uint32_t n, const uint32_t **p, const uint32_t o[2]) { return 0; }
-uint32_t dc_skin_run(dc_vu1_t *v, uint32_t f, const uint32_t *a, uint32_t n, uint32_t b, const struct dc_nm1_sk *r, const uint32_t t[2]) { return 0; }
+uint32_t dc_skin_run(dc_vu1_t *v, uint32_t f, const uint32_t *a, uint32_t n, uint32_t b, const struct dc_nm1_ev *r, const uint32_t t[2], const struct dc_nm1_part *p) { return 0; }
 static uint32_t rs; static uint32_t rn(void) { rs = rs * 1664525u + 1013904223u; return rs >> 8; }
 static float rf(void) { const uint32_t r = rn(); return r % 9 == 0 ? 0.0f : r % 9 == 1 ? -0.0f : ((int)(r & 0xFFFF) - 32768) * 0.013f; }
 static const uint32_t *pr[512]; static uint32_t np;
@@ -73,17 +73,18 @@ static void rows_check(const uint32_t key) {
     if ((fam & 7) >= DC_STRIP_SKIN2) fam &= ~(uint32_t)DC_STRIP_LIT;
     if (!STALE(&dc_vu1, fam)) { dc_vu1_sync(); return; }                       /* (as dc_strip_run: the rows there are taken) */
     const int r = rows(&dc_vu1, fam);
-    memcpy(&S1, &S, sizeof S); memcpy(&SL1, &SL, sizeof SL);
+    memcpy(&S1, &S, sizeof S); R1 = *S.r; memcpy(&SL1, &SL, sizeof SL);
     dc_vu1_sync();
     const int o = ref_rows(&dc_vu1, fam);
     if (!r) { n_rowno += (uint32_t)o; return; }
     n_rows++;
-    int ok = o && EQ(S.R, S1.R) && EQ(S.uv, S1.uv) && EQ(S.k.fa, S1.k.fa) && EQ(S.fb, S1.fb) && S.lo == S1.lo && S.hi == S1.hi && S.cull == S1.cull && S.orth == S1.orth;
+    const dc_rows_t *const r_ = S.r;
+    int ok = o && EQ(r_->R, R1.R) && EQ(r_->uv, R1.uv) && EQ(r_->fa, R1.fa) && EQ(r_->fb, R1.fb) && r_->lo == R1.lo && r_->hi == R1.hi && r_->cull == R1.cull && r_->orth == R1.orth;
     if (fam & DC_STRIP_ENV) ok = ok && EQ(S.E, S1.E);
     if ((fam & DC_STRIP_LIT) || (fam & 7) == DC_STRIP_SKIN2 || (fam & 7) == DC_STRIP_SKIN1) ok = ok && EQ(SL.L, SL1.L) && EQ(SL.C, SL1.C) && SL.a == SL1.a;
     if (fam & DC_STRIP_LIT) ok = ok && EQ(SL.N, SL1.N);
     n_rowbad += (uint32_t)!ok;
-    memcpy(&S, &S1, sizeof S); memcpy(&SL, &SL1, sizeof SL);
+    memcpy(&S, &S1, sizeof S); *S.r = R1; memcpy(&SL, &SL1, sizeof SL);
 }
 static const struct { uint32_t key, cont; } conts[] = { { 0x9e9caa29u, 146 }, { 0xa653623fu, 124 }, { 0x45490daeu, 136 }, { 0x6d14ad84u, 115 }, { 0xc7a466dau, 96 }, { 0xd8dd38e2u, 96 }, { 0x41493c4eu, 110 }, { 0x5914e443u, 112 }, { 0x51e3322au, 196 }, { 0x3c86d23cu, 170 },
     { 0x6acba9e3u, 93 }, { 0xc515657bu, 93 }, { 0xdb955cfau, 96 }, { 0xfa46111fu, 98 }, { 0x3948d9adu, 107 }, { 0x45920168u, 110 }, { 0x95a108bbu, 187 }, { 0xbca5ca92u, 187 }, { 0x03863a48u, 191 }, { 0x1ff34e24u, 191 }, { 0x7b747471u, 120 }, { 0x61ab6261u, 120 } };

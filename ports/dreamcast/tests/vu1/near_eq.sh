@@ -24,7 +24,7 @@ x bk_left $C 's/if (__builtin_expect(c > left, 0)) return d;//'; b bk_left $O/bk
 x bk_max $C 's/CUT_PTS = 19/CUT_PTS = 9/'; b bk_max $O/bk_max.c $K                                                       # no more than 9 points
 x bk_edge $K 's/	or	r7,r3/	mov	r7,r3/'; b bk_edge $PWD/$C $O/bk_edge.c                                          # one edge's mask lost
 sed 's/shld	r9,r2/shld	r10,r2/' src/platform/dc_skin_sh4.c > $O/bk_skin.c; kos-cc $F -c $O/bk_skin.c -o $O/b.o; b bk_skin $PWD/$C $K; kos-cc $F -c src/platform/dc_skin_sh4.c -o $O/b.o   # green
-sed 's/@(10,r4),r0/@(8,r4),r0/' src/platform/dc_skin_sh4.c > $O/bk_blend.c; kos-cc $F -c $O/bk_blend.c -o $O/b.o; b bk_blend $PWD/$C $K; kos-cc $F -c src/platform/dc_skin_sh4.c -o $O/b.o   # the weight of two bones
+sed 's/fmul	fr15,fr7/fmul	fr12,fr7/' src/platform/dc_skin_sh4.c > $O/bk_blend.c; kos-cc $F -c $O/bk_blend.c -o $O/b.o; b bk_blend $PWD/$C $K; kos-cc $F -c src/platform/dc_skin_sh4.c -o $O/b.o   # the weight of two bones
 x bk_test $C 's/P("8", "11", "4", "5", "6", "7", R) P("4", "7", "8", "9", "10", "11", R) P/P("8", "11", "4", "5", "6", "7", "") P("4", "7", "8", "9", "10", "11", R) P/'; b bk_test $O/bk_test.c $K   # a sphere test's bit
 sed 's/shll16	r0/shll8	r0/; s/fadd	fr15,fr5/fadd	fr13,fr5/' src/platform/dc_strip_sh4.c > $O/bk_loop.c; kos-cc $F -c $O/bk_loop.c -o $O/a.o; b bk_loop $PWD/$C $K; kos-cc $F -c src/platform/dc_strip_sh4.c -o $O/a.o   # command word, v
 # MOVCA.L behind two stores to its line: runs the same in Flycast, tools/movca_order.py must refuse it

@@ -37,7 +37,7 @@ part) e dc_strip.c 's/^    if (!two_ok(v, env == 0)) return 0;$/    if ((v->tpc 
       e dc_strip.c 's/^    } while (c == nb \&\& done < nt);$/    } while (0);/' ;;
 depth) e dc_vu1_ta.h 's/~(uint32_t)(zbuf\[0\] >> 32)/~(uint32_t)((zbuf[0] | zbuf[1]) >> 32)/' ;;
 slice) e dc_strip.c 's/SLICE_V = (8 \* 128 - 16 - SLICE_X) \/ 2/SLICE_V = 60/'
-       e dc_strip.c 's/enum { MOST = 184 };/enum { MOST = 60 };/' ;;
+       e dc_strip.c 's/enum { MOST = 304 };/enum { MOST = 60 };/' ;;
 early) e dc_strip.c '/^NI uint32_t skin_two/,/^}/s/^        const uint32_t n = ns\[i\] >> 26, x1 = /        if (i == 2) break;\n&/' ;;
 vcol) e dc_strip.c 's/\*q = (dc_nm1_sk_col(s) & cm) | cc;/*q = ((dc_nm1_sk_col(s) \& cm) | cc) ^ 0x800;/' ;;
 nlayer) e dc_strip.c 's/m = skin_keep(o2, dr, /m = skin_keep(o2, dr \& (dr - 1) ? dr \& (dr - 1) : dr, /' ;;

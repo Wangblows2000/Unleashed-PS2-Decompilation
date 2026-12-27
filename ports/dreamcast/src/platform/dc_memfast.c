@@ -89,4 +89,51 @@ __asm__(".section .text.__wrap_memcpy,\"ax\",@progbits\n"
 "6:	.long	_dc_memfast_cpy\n"
 "	.size ___wrap_memcpy,.-___wrap_memcpy\n"
 "	.previous\n");
-void *__wrap_memset(void *dst, int c, size_t n) __attribute__((weak, alias("dc_memfast_set")));
+/* memset entry (0x2E: 357 calls an update, 220 of them under 64 B, 110 cycles each through the dispatch and newlib, which stores bytes one by
+ * one below 12 B): n < 64 with dst and n 4-aligned is filled here in words, from the end down; other small ones go to newlib at once
+ * (dc_memfast_set_ok wants 64), the rest to dc_memfast_set. */
+__asm__(".section .text.__wrap_memset,\"ax\",@progbits\n"
+"	.align 5\n"
+"	.weak ___wrap_memset\n"
+"	.type ___wrap_memset,@function\n"
+"___wrap_memset:\n"
+"	mov	#63,r1\n"
+"	mov	r4,r0\n"
+"	cmp/hi	r1,r6\n"
+"	or	r6,r0\n"
+"	bt.s	5f\n"
+"	tst	#3,r0\n"
+"	bf.s	4f\n"
+"	extu.b	r5,r1\n"
+"	swap.b	r1,r2\n"
+"	mov	r4,r0\n"            /* the result */
+"	or	r2,r1\n"
+"	shlr2	r6\n"
+"	mov	r1,r2\n"
+"	shll16	r2\n"
+"	mov	r6,r3\n"
+"	or	r2,r1\n"            /* r1: the byte four times */
+"	shll2	r3\n"
+"	shlr	r6\n"            /* one word */
+"	bf.s	1f\n"
+"	add	r3,r4\n"
+"	mov.l	r1,@-r4\n"
+"1:	tst	r6,r6\n"
+"	bt	3f\n"
+"2:	dt	r6\n"               /* two words a pass */
+"	mov.l	r1,@-r4\n"
+"	bf.s	2b\n"
+"	mov.l	r1,@-r4\n"
+"3:	rts\n"
+"	nop\n"
+"4:	mov.l	7f,r0\n"
+"	jmp	@r0\n"
+"	nop\n"
+"5:	mov.l	6f,r0\n"
+"	jmp	@r0\n"
+"	nop\n"
+"	.align 2\n"
+"6:	.long	_dc_memfast_set\n"
+"7:	.long	___real_memset\n"
+"	.size ___wrap_memset,.-___wrap_memset\n"
+"	.previous\n");

@@ -14,11 +14,11 @@ S=${1:-src/platform/dc_strip.c}; T=$(mktemp -d); trap 'rm -r "${T:?}"' EXIT
 #define DC_STRIP_ENV 0x10u
 #define DC_STRIP_TWO 0x100u
 #define PVR_CULLING_SMALL 1
-typedef struct { int x; } dc_vu1_t; typedef struct { int x; } dc_nm1_sk_t;
+typedef struct { int x; } dc_vu1_t; typedef struct { int x; } dc_nm1_ev_t;
 static struct { uint32_t cull; } S; static int again; static uint32_t closed, small;
 static void dc_vu1_ta_close(void) { closed++; } static void gs_pvr_vu_cull(uint32_t m) { small += m == PVR_CULLING_SMALL; }
-static uint32_t plan[64][2], calls, bad; static const uint32_t *ns0; static const dc_nm1_sk_t *r0;
-static uint32_t skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb, uint32_t set, const dc_nm1_sk_t *r) {
+static uint32_t plan[64][2], calls, bad; static const uint32_t *ns0; static const dc_nm1_ev_t *r0;
+static uint32_t skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb, uint32_t set, const dc_nm1_ev_t *r) {
     (void)v; (void)fam; (void)set;
     uint32_t e = 0; for (const uint32_t *p = ns0; p < ns; p++) e += *p >> 26;
     bad += r != r0 + e || again;
@@ -30,7 +30,7 @@ C
 sed -n '/^NI uint32_t skin_all(/,/^}/p' $S
 cat <<'C'
 int main(void) {
-    static uint32_t ns[40]; static dc_nm1_sk_t rec[40 * 26]; dc_vu1_t v = { 0 };
+    static uint32_t ns[40]; static dc_nm1_ev_t rec[40 * 26]; dc_vu1_t v = { 0 };
     alarm(5); srand(1); ns0 = ns; r0 = rec;
     for (int t = 0; t < 20000; t++) {
         const uint32_t nb = 1 + (uint32_t)rand() % 40; uint32_t want = 0, wc = 0;

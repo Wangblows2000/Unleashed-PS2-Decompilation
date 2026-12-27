@@ -79,6 +79,7 @@ build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkachunk.o build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_island.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_cast.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_msgmap.o: KOS_CFLAGS += -Os -fno-strict-aliasing
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
@@ -171,7 +172,7 @@ GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr mess
 # stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
 GAME_WRAPS += arch_abort arch_reboot
 GAME_WRAPS += printf puts   # from an exception, an interrupt or with interrupts masked: to the console writer without newlib's stdout lock (dc_dbgio.c)
-GAME_WRAPS += mmu_set_sq_addr   # store-queue retarget from P2 with the MMU on (src/platform/dc_sqmmu.c: KOS writes the UTLB from P1)
+GAME_WRAPS += mmu_set_sq_addr mmu_init_basic   # store-queue retarget from P2 with the MMU on (src/platform/dc_sqmmu.c: KOS writes the UTLB from P1)
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
 GAME_WRAPS += DisplayerBase_vfunc01 func_000D2E10   # and the displayer list walk around it (host test th-displist)
@@ -243,6 +244,11 @@ GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078 func_006B8
 # CRI server ticks only when they have work (src/platform/dc_critick.c, host test th-critick): vblank waker 0x6A61B8,
 # main-side server wake 0x6A6310
 GAME_WRAPS += func_006A61B8 func_006A6310
+# the create functions of its handle tables (a slot was taken): ADXT, SJD, PS2RNA, DTR, DTX, SJX, AIXP, AIXT, CVFS device, disc file, ADXSTM
+GAME_WRAPS += func_006AAE38 func_006A7298 func_006C0430 func_006B88E0 func_006B8D78 func_006C46B8 func_006B0C70 func_006B3738 func_006B4F18 func_006B9850 func_006A8E60
+# message dispatch by type (src/platform/dc_msgmap.c, host test th-msgmap): lookup and call 0x10C1A0 with a memo that every map clear
+# (0xFAF80) drops, ProcessMessage of the player's classes
+GAME_WRAPS += func_000FAF80 func_0010C1A0 func_001BC3A0 func_00178AA0 func_00169BE0
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30 func_005246B0
@@ -473,7 +479,7 @@ build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list buil
 COLD_LD  = build/cold.ld
 comma := ,
 # highest _end of a release game ELF: a merge that passes it fails here instead of in play (docs/MEMORY_FIT.md "KOS heap"); a build with a dev option (below) only prints it
-END_LIMIT = 8c257000
+END_LIMIT = 8c237000
 PLACECHECK = python3 tools/place.py check $@ build/cold.placed $(1) $(if $(filter 1,$(PROF) $(DIAG) $(BENCH) $(HEAPLOG) $(VU1PROF) $(DEVHEAP) $(DBGRING) $(SQCHECK) $(FPUDETECT)),,$(END_LIMIT))
 # cold.hot.ld (.hotdata: the placed .data / .rodata objects) as the script in front, the KOS script with .cold as the default one
 COLD_LDF = KOS_LDFLAGS="$(subst -T$(KOS_BASE)/utils/ldscripts/shlelf.xc,-Wl$(comma)-dT$(comma)$(abspath build/cold.ld) -Wl$(comma)-T$(comma)$(abspath build/cold.hot.ld),$(KOS_LDFLAGS))"
@@ -484,13 +490,14 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/cold_head_check.py tools/movca_order.py | build/coldlz   # GAME_WRAPS
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/litpack.py tools/lit/elf_lit.py src/mem/lit_reads.xz tools/cold_head_check.py tools/movca_order.py | build/coldlz build/litopt   # GAME_WRAPS
 	python3 tools/native_names.py
 	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not)
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	$(call PLACECHECK,build/hole.txt) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(call PLACECHECK,-); } || { rm -f $@; false; }   # the listed functions and objects lie at their cache indexes; the padding of .bss is used; _end below END_LIMIT
+	python3 tools/litpack.py $@ src/mem/lit_reads.xz build/litopt || { rm -f $@; false; }   # the pool words a run reads side by side, near calls without a literal
 	python3 tools/cold_head_check.py $@ || { rm -f $@; false; }   # play..load tiers inside the pinned VRAM head (dc_cold.c L2_HEAD)
 	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \
 	  [ ! -s build/wraps.miss ] || { echo "GAME_WRAPS nothing calls (vtable-only functions are named func_XXXXXXXX in fnptr.c):" `cat build/wraps.miss`; rm -f $@; false; }
@@ -499,6 +506,9 @@ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list buil
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
 	if [ -f build/COLD.plain ]; then mkdir -p $(DISC) && build/coldlz build/COLD.plain $(DISC)/COLD.BIN && python3 tools/coldsum.py build/COLD.plain $(DISC)/COLDSUM.BIN; else rm -f $(DISC)/COLD.BIN $(DISC)/COLDSUM.BIN; fi || { rm -f $@; false; }
+build/litopt: tools/lit/litopt.c
+	@mkdir -p build
+	cc -O2 -Wall -Wextra -o $@ $< -lm
 # the COLD.BIN packer (host); a new packer repacks the current image (the GDI depends on it)
 build/coldlz: src/mem/tools/coldlz.c src/mem/dc_lzp.c src/mem/dc_lzp.h
 	@mkdir -p build
@@ -645,6 +655,13 @@ test-host: th-nncull
 # chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
 th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
 test-host: th-chipdraw
+# creation of particle emitters (src/game/asm_c/emit_new_00106E70.cpp) == the translated originals
+th-emitnew:
+	sh tests/asm_c/test_emitnew.sh
+test-host: th-emitnew
+# parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
+th-param: ; sh tests/asm_c/test_param.sh
+test-host: th-param
 # GS / VIF packet builder native exact replacements (src/platform/dc_gspacket.c) == the translated originals
 th-gspacket:
 	sh tests/asm_c/test_gspacket.sh
@@ -673,6 +690,10 @@ test-host: th-cridtr
 th-critick:
 	sh tests/asm_c/test_critick.sh
 test-host: th-critick
+# message dispatch by type (src/platform/dc_msgmap.c) == the translated originals
+th-msgmap:
+	sh tests/asm_c/test_msgmap.sh
+test-host: th-msgmap
 # NN material setup native exact replacement (src/platform/dc_nnmat.c) == the translated original
 th-nnmat:
 	sh tests/asm_c/test_nnmat.sh
@@ -737,6 +758,9 @@ test-host: th-csdplace
 # CSD cast draw 0028C2D0 / 0028C400 / 0028CA20 / 00525760 (src/platform/dc_csddraw.c) == the translated walk 0028C0A0
 th-csddraw: ; sh tests/asm_c/test_csddraw.sh
 test-host: th-csddraw
+# GD-ROM commands (src/platform/dc_gdread.h) with a fake BIOS: failed, half, short, late, endless reads, disc change
+th-gdread: ; sh tests/gdrom/gdread_host.sh
+test-host: th-gdread
 # 2D quads of the GIF parser (src/pvr/gs_pvr.c quad_run) == packed_fast, quad by quad
 th-quadrun: ; sh tests/pvr/quad_run.sh
 test-host: th-quadrun

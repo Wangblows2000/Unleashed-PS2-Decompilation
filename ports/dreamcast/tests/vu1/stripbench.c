@@ -73,8 +73,8 @@ __typeof__(dc_strip_run) __real_dc_strip_run, __wrap_dc_strip_run; __typeof__(dc
 uint32_t __wrap_dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
     const uint32_t c = __real_dc_strip_run(v, fam, h, t, nt, pp, top); took += c; return c;
 }
-uint32_t __wrap_dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {
-    const uint32_t c = __real_dc_skin_run(v, fam, ns, nb, set, rec, top); took += c; return c;
+uint32_t __wrap_dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_ev_t *rec, const uint32_t top[2], const dc_nm1_part_t *p) {
+    const uint32_t c = __real_dc_skin_run(v, fam, ns, nb, set, rec, top, p); took += c; return c;
 }
 static struct { uint32_t key, nb, took, left; } pr[24];           /* left: meshes the converter leaves alone */
 static void count(vmc_t *v, const uint32_t i) {

@@ -15,7 +15,7 @@
 uint8_t ta_pool[TA_NCHUNKS << (TA_CHUNK_SHIFT + 5)] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS];
-uint32_t ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS];
+uint32_t ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS]; int32_t ta_farz[TA_NLISTS];
 uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2];
 uint32_t ta_used, ta_peak;
 uint32_t ta_nfree;
@@ -29,7 +29,7 @@ static const pvr_list_t list_id[TA_NLISTS] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POL
 
 static void pool_reset(void) {
     if (ta_used > ta_cur.chunks) ta_cur.chunks = ta_used;
-    memset(ta_cnt, 0, sizeof ta_cnt); memset(ta_less, 0, sizeof ta_less); memset(ta_opb_i, 0, sizeof ta_opb_i); memset(ta_farn, 0, sizeof ta_farn);
+    memset(ta_cnt, 0, sizeof ta_cnt); memset(ta_less, 0, sizeof ta_less); memset(ta_opb_i, 0, sizeof ta_opb_i); memset(ta_farn, 0, sizeof ta_farn); memset(ta_farz, 0, sizeof ta_farz);
     for (int l = 0; l < TA_NLISTS; l++) ta_wp[l] = ta_we[l] = NULL;
     if (ta_used > ta_peak) ta_peak = ta_used;
     ta_used = 0; ta_nfree = 0;
@@ -785,7 +785,9 @@ void ta_strm_begin(void) { pvr_state.lists_enabled |= TA_HOLD; }
  * come when it has worked them off (some microseconds: not worth a thread switch, which may take a time slice). It waits however
  * long that takes, every 100 ms reported like any other wait for the PVR (render_tmo). TA_LIST_CONT leaves its positions
  * (TA_NEXT_OPB, TA_ITP_CURRENT) and writes the new bins at TA_OL_BASE; the read makes sure the writes are done before data comes
- * on the other path. Now that the TA is idle its pointer position is exact: 0, and nothing changed, if it has passed the limit
+ * on the other path. TA_OL_LIMIT stays at the end of the whole area, behind the bins of every pass: the TA compares each address it stores an object
+ * pointer at with it and stores nothing beyond (System Architecture 8.4.3). Until hw-ollimit it was moved below the new bins, so these were never
+ * written, and the PVR followed what lay there: see docs/PVR.md. So only the pointer count (opb_ok, and the test here) keeps overflow blocks off the bins. Now that the TA is idle its pointer position is exact: 0, and nothing changed, if it has passed the limit
  * the next pass would have (opb_ok's bound was wrong: reported). The scene can only be closed then. The same for the vertices, whose limit
  * moves down to the tile matrix for several passes (128 bytes before it: the TA may store at the limit, KOS puts the background plane at the end). */
 static uint32_t g_over;
@@ -805,7 +807,6 @@ int ta_pass_begin(void) {
     bus_free("TA registers written beside its DMA");
     ta_pass++; ta_cur.passes++;
     pvr_state.lists_transferred = 0; pvr_state.lists_closed = 0;
-    PVR_SET(PVR_TA_OPB_END, lim);
     PVR_SET(PVR_TA_VERTBUF_END, vlim);
     PVR_SET(PVR_TA_OPB_START, pass_bins(ta_pass));
     PVR_SET(PVR_TA_LIST_CONT, 0x80000000u);
@@ -953,7 +954,7 @@ void ta_release(int l) {
             ta_freec[j] = c;
         }
     }
-    ta_cnt[l] = ta_less[l] = ta_opb_i[l] = ta_farn[l] = 0; ta_wp[l] = ta_we[l] = NULL;
+    ta_cnt[l] = ta_less[l] = ta_opb_i[l] = ta_farn[l] = 0; ta_farz[l] = 0; ta_wp[l] = ta_we[l] = NULL;
 }
 
 void ta_frame_end(void) {

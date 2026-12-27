@@ -1848,6 +1848,9 @@ once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run
     D_0089C890), no repeat pass, no primitive list, vertex flags exactly 0x11 / 0x31, render state D_0089C934 |
     D_0089C938 == 0 and no 0x2000 (D_0089C900 && D_0089C940): key 0x820 / 0x860, no environment matrix upload; in
     0x52C2E0 also D_0089C924 & 0xFE == 0 (0x52CD10's other programs / 0x529FC0). Anything else: the original result.
+  - Since hw-skcull (2026-12-27) also with render state 1 and 3 (a second layer over the same positions) and, with one bone, 0x10 (environment
+    map). There the loop would still do D_0089C934 |= D_0089C938 and upload the environment matrix (0x536A60, slot 3 or 2) before the leaf: the wrap
+    does both, so the result is the original's without the leaf for these states too. th-meshcull compares it: 1,889 / 1,853 / 960 sets culled.
   - Test `dc_meshcull_skin_test`: the rigid sphere test per bone palette[mtxpal[i]], i < nmtx, as a plane mask; cull
     when one plane has the sphere outside under EVERY bone. Radius x Gershgorin stretch bound per bone (>= the largest
     axis scale) x 1.02 + 1e-4 L1. Kept: nmtx outside 1..28, palette index >= obj + 0x34, any non-finite value.
@@ -1986,7 +1989,9 @@ The chain-time path of the design above with its tables built on the disc. It re
 dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks), which parsed every packet it met.
 - Converter: the AFS build plugin for `.sno` leaves. A rigid vertex list {flags 5 6 9 0xA, qwc, packet} gets, in place
   of the VIF1 codes, {magic, words, batches | format, vertices, sphere grid}, 16 bytes per batch {vertices << 26 | strip
-  starts, sphere centre on a 16-bit grid, radius, largest strip radius} and the batches' position / colour or normal / uv
+  starts, sphere centre on a 16-bit grid, radius, largest strip radius}, before them (since sno-nm1-v14) one such entry for the
+  whole mesh {smallest alpha, centre, radius / 2 of a sphere around the batches' spheres, smallest strip radius, largest batch
+  radius} (`dc_nm1_all_t`; batches: `dc_nm1_batches`), and the batches' position / colour or normal / uv
   words, copied bit for bit. Dropped: per batch 17 words of codes, header and GIF tag plus alignment NOPs (the header and
   tag are functions of n: checked per batch, a packet with any other word stays VIF codes). The file is compacted: NOF0
   lists every pointer, no pointer reaches into a packet (checked), packets stay 16-aligned. Skinned lists: "Native strips".
@@ -2074,11 +2079,17 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   (`short_uv`), so the game's own program table picks c7a466da / 6acba9e3; no runtime code.  Error <= 1/8192 uv, 0.0616 texel at most (512 x 256 textures of stg174_o_S01);
   a strip beyond +-8 moves by whole textures if the texture repeats.  Four sets of stg174_o_S01 (1,253 vertices, a strip over 16 textures long) stay with the kernels.
   Tests: `nm1_check.py`, `uv16_test.py` (the programs' output before and after).
-- Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
-  vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
-  bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.
-  A set with a bone that scales unevenly (no light table): unit normals of the whole batch first, one load of the bone's matrix a run of vertices, then the light
-  matrix over all of them (same bits as before, `near_eq.sh` "normals").
+- Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31; hw-skin2 2026-12-24): a vertex that several strips have (position, normal, bones, weight; the uv is not asked) is in
+  the packet once: 39 % of the strips' vertices on five models (Sonic, Sonic the Werehog, Chip, Dark Gaia, a boy), 40-44 % with the parts below. `dc_nnmesh.h` DC_NM1_SKIN: parts of
+  up to 128 vertices (256 kept 6 % fewer, but their entries, lights and records then push each other out of the cache), those of one bone together, then those of two; the strips are 6 bytes a vertex {24 x number, s16 uv / 2048}. The converter (`afs_plugin.py parts`) puts a mesh's
+  strips in the order that reuses most (in the file's order a part of 256 has 60 %); a mesh whose material blends keeps its order. Those five models' packets: 859 -> 484 KB.
+  `skin_run` / `skin_two`: `u_pos`, `u_nrm`, `dc_skin_cu` work the part out into U (24 bytes a vertex), one matrix load a run (two for two bones), `dc_skin_e` copies the strips' entries from it.
+  U, U2 and the lights `nl` are allocated with MOVCA.L (written whole each time). With nothing left to ask (`u_look` 0) all batches after the first go out in one row, cut only where a chunk ends;
+  `ends` marks the ends of the strips behind it and sums `less` (`two_rest.sh`, host).
+  Range tests are in `dc_skin_p1` / `_p2` (one FIPR a vertex); a part with a vertex that may lie outside gets the test batch by batch. 1 / w is FSRRA(w) ^ 2 as in `dc_strip_f`.
+  The loops' orders: `tests/vu1/looporder.py`. Tests: `near_eq.sh` "skin" (each loop against 5b081e326's), `nm1_check.py`, `skinc_test.py`,
+  `stripbench.sh` with SBCMP: a corpus through `vmc_nm1.py --keep` against the same through `--rigid` (the file's packets). SBCMP with two converted ones compares the strips with themselves.
+  A set with a bone that scales unevenly (no light table): unit normals of the whole part first, then the light matrix over all of them.
 - Rigid, lit (hw-lit 2026-12-23): db955cfa / fa46111f no clip, 41493c4e / 5914e443 near clip, 7b747471 / 61ab6261 environment map, 3948d9ad / 45920168 the same without clip (render state 0x10;
   each pair: float / ITOF12 normals, flags 5 / 9). DC_NM1_LIT records of 24 bytes {s16 uv / 4096 (DC_NM1_UV11: / 2048), x y z, s16 normal, 0}; every
   packet of the disc with flags 5 or 9 (762 distinct, 154,916 vertices) takes the form: the float normals are unit vectors (/ 32767), |uv| < 16.
@@ -2097,9 +2108,9 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   (XGKICK) and those `gs_pvr_vu_begin` refuses (no room, orthographic, depth-fit samples that cannot be merged as a batch: `r_zhaz`), and all before the first fit.
   Textured with GS UV registers stays refused.
 - Skinned with vertex colours (hw-vc 2026-12-24; 1a472631 flags 0x12 two bones, eb12b6d1 flags 0x32 one bone; the 15 mesh sets of the three Dark Gaia bodies, the
-  eve heads and the tentacle).  Neither program has a light: colour and uv go through, only the position is blended.  Same 28-byte records with DC_NM1_TA set:
-  in the normal's place the colour as in DC_NM1_TA records and the smallest GS alpha of the batch (the alpha test's question, asked again when a batch goes under the last one).
-  `skin_run` does `dc_skin_p` and a colour store, no `dc_skin_n` / `dc_skin_c`, no light set-up.  Tests: `nm1_check.py`, `skinc_test.py` (host: programs before / after, random bones, four controls),
+  eve heads and the tentacle).  Neither program has a light: colour and uv go through, only the position is blended.  Same parts with DC_NM1_TA set:
+  in the normal's place the colour as in DC_NM1_TA records, and a table of the batches' smallest GS alpha (the alpha test's question, asked again when a batch goes under the last one).
+  `skin_run` does `u_pos` and a colour store, no light set-up.  Tests: `nm1_check.py`, `skinc_test.py` (host: programs before / after, random bones, four controls),
   `stripbench.sh` on `mesh_corpus.py --flags 0x12,0x32 --bones-seed 7` (control: `stripbreak.sh vcol`).
 - Skinned at the near plane (hw-nearskin 2026-12-24): the skinned programs' init stores 0 in mem[221].x, which turns the clip library's clipping off: a batch with a vertex behind the
   near plane or beyond the window keeps its triangles that are wholly inside, every other one is dropped, none is cut (meshrun: no clipped polygon in any skinned corpus; a version
@@ -2119,9 +2130,9 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 - Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
   (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_two` (hw-zam 2026-12-24) goes over the batches once and writes both layers' entries, the
-  second one's from the first one's while they are in the cache (`dc_skin_2`, then its own uv and colours); position and lights are made once.  In the lists all batches of the first layer come before
+  second one's from the same vertices with its own colours (in U's command words' place) and uv (one FTRV); position and lights are made once.  In the lists all batches of the first layer come before
   those of the second, as two runs: `gs_pvr_vu_two` keeps the first one's place before the second one's header, or in its own list; a run that ends early is closed up
-  (at most 184 vertices of a layer at a time: room for both, 8 chunks, is asked first; tests/pvr/pvrtest_two.c: the same entries as one state after the other).  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
+  (at most 304 vertices of a layer at a time: room for both, 8 chunks, is asked first; tests/pvr/pvrtest_two.c: the same entries as one state after the other).  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
   only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
   test or a first layer that does not write the depth (the second may not: Dark Gaia's; `gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  All that is asked before the first layer is drawn (hw-sil; a second layer refused
   later had its first one drawn twice; "first layers without a second" on the strips: line must stay 0; `stripbreak.sh q` / `late`).  A batch of which only the first
@@ -2156,9 +2167,10 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   the batch's entry for an original vertex; the sphere planes are one loop (`dc_near_p`: FIPR lengths, FMAC,
   the divisions only when the drawn area changes) with a slack up to 6.6 times the old one. x y, 1/w, colours: the same bits; u v of an
   original vertex in a cut triangle up to 3 float steps, fog up to one step.
-- Far entries (`far_to`, pvr_ta.h `ta_far`): a run records which of its entries lie behind depth 1 (sphere: w > `TA_FAR_W`), so that `tz_pass` need not read them.
-  hw-opb2 (2026-12-24): a batch that may reach depth 1 or nearer takes only itself out; before, one such batch took out its whole run. Only `tz_pass` reads the ranges;
-  entries, room and cuts are the same. Test: `tests/vu1/far_eq.sh` (every range against the entries written). `runs` fills its slot of text_order.txt to the byte (0xD80).
+- Entries `tz_pass` need not read (`far_to`, pvr_ta.h `ta_far`): a run records all it wrote. Behind depth 1 (sphere: w > `TA_FAR_W`) they need no more; for batches that may be
+  nearer `S.nq` keeps the largest depth they can have (1 / the sphere's nearest w, the near plane's at most; skins: the batch's own largest), and the list one bound for all
+  (`ta_farz`), up to which `tz_pass` counts depth as written. The bound may only be too large: then a 2D run keeps a depth test it did not need. 2D meshes (`S.orth`) are not recorded.
+  Tests: `tests/vu1/far_eq.sh` (every range and bound against the entries written; on the host, tests/sh4/sh4run.c), `tests/pvr/test_ta_pass.c` (the pictures).
 - Cuts (`near_batch`, `cut`): as the game's clipper (dc_vu1_native.c c_near_isect, c_xy_isect).  First the near plane, uv and colour linear in
   space; then its window (2048 +- 2040 GS pixels) with s/w, t/w, 1/w and the colour linear on the screen; sent as its fan.  Both parts are needed:
   the GS shades linearly on the screen, the PVR in perspective, so without the window cut a ramp towards a vertex at the near plane covers the

@@ -3,9 +3,9 @@
 /* Raw GD-ROM access to the high-density data track (ISO9660 with absolute extents; KOS /cd only mounts the
  * low-density track of a GD-ROM). Thread-safe: every drive command is issued under one lock, either by the
  * caller (synchronous calls) or by the reader thread (asynchronous requests). Reads use G1 ATA DMA
- * (KOS cdrom_read_sectors_ex, dma = true) into 32-byte aligned SH-4 RAM (P1); any other destination (PS2 heap
+ * (dc_gdread.h) into 32-byte aligned SH-4 RAM (P1); any other destination (PS2 heap
  * addresses mapped by the TLB, unaligned buffers) goes through a DMA bounce buffer + memcpy. Failed reads are
- * retried (drive reinit on disc-change/no-disc status). See docs/GDROM.md. */
+ * repeated, with a restart of the drive; one that stays bad stops the game with the drive's error. See docs/GDROM.md. */
 #include <stdint.h>
 typedef struct { uint32_t lba; uint32_t size; } dc_disc_file;
 int dc_disc_init(void);                                       /* 0 ok */
@@ -27,6 +27,7 @@ long dc_disc_read_file_z(const dc_disc_file *f, void *dst, uint32_t cap);
  * small reads: file headers, audio streaming). */
 enum { DC_DISC_REQ_IDLE = 0, DC_DISC_REQ_QUEUED, DC_DISC_REQ_BUSY, DC_DISC_REQ_OK, DC_DISC_REQ_ERR };
 typedef struct dc_disc_req dc_disc_req;
+#define DC_DISC_TRY 2
 struct dc_disc_req {
     uint32_t lba, nsct;
     void *buf;
@@ -34,6 +35,8 @@ struct dc_disc_req {
     void *user;
     volatile int32_t state;
     dc_disc_req *next;
+    uint8_t opt;          /* 0: a read that stays bad (about 30 s of tries) stops the game on the hang screen. 1: may fail (a read-ahead), two
+                           * tries at once. DC_DISC_TRY + k: may fail, one try, the caller's k-th: it pauses, others read meanwhile (music) */
 };
 int  dc_disc_submit(dc_disc_req *r, int front);   /* 0 queued, -1 no reader thread */
 int  dc_disc_wait(dc_disc_req *r);                /* blocks (not for IRQ context) until OK/ERR; 0 = OK */
@@ -47,6 +50,7 @@ typedef struct {
 } dc_disc_stats_t;
 extern dc_disc_stats_t dc_disc_stats;
 void dc_disc_stats_print(const char *tag);
+int dc_disc_on_reader(void);     /* on the reader thread: nothing here may wait for a lock whose holder can fault (dc_dbgio.c) */
 /* Benchmark model of a slower drive (0 = off): each transfer takes at least seek_us + bytes / kbps. Test ELFs
  * only (emulator drive reads are near-instant); never set in game builds. */
 extern uint32_t dc_disc_sim_kbps, dc_disc_sim_seek_us;

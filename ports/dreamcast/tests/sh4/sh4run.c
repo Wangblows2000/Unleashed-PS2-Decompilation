@@ -1,6 +1,6 @@
-/* sh4run ELF: runs a static little-endian SH-4 program without an emulator, for host tests of assembly kernels. Integer and single-precision instructions as GCC -m4-single writes them; FMOV pairs (SZ), denormals as zero (DN, as KOS
+/* sh4run [-a] ELF: runs a static little-endian SH-4 program without an emulator, for host tests of assembly kernels. Integer and single-precision instructions as GCC -m4-single writes them; FMOV pairs (SZ), denormals as zero (DN, as KOS
  * sets it). Memory: 16 MB at 0x8C000000 and 16 MB at 0 (the game's fixed addresses). No MMU, cache, interrupts, double precision, FTRV / FIPR / FSRRA / FSCA (approximations the hardware does not specify): an unknown
- * opcode stops with its address. trapa #0: r4 = character out; trapa #1: exit r4; trapa #2: r0 = instructions run so far.
+ * opcode stops with its address; with -a FTRV, FIPR and FSRRA are the rounded exact values: for tests that ask for no particular last bits. trapa #0: r4 = character out; trapa #1: exit r4; trapa #2: r0 = instructions run so far.
  * An instruction behind a delayed branch that is a branch itself stops too. */
 #include <stdint.h>
 #include <stdio.h>
@@ -22,6 +22,7 @@ static void fput(int i, float f) { union { float f; uint32_t u; } v = { dn(f) };
 static uint32_t *fr(int i) { return &F.u[i]; }
 static void ld(int d, uint32_t a) { if (S) { uint32_t *p = d & 1 ? &X.u[d - 1] : &F.u[d]; at(a, 8); p[0] = R32(a); p[1] = R32(a + 4); } else *fr(d) = R32(a); }
 static void st(int s, uint32_t a) { if (S) { uint32_t *p = s & 1 ? &X.u[s - 1] : &F.u[s]; at(a, 8); R32(a) = p[0]; R32(a + 4) = p[1]; } else R32(a) = *fr(s); }
+static int approx; static uint32_t dq, dm;
 static void step(int slot);
 static void delay(uint32_t to) { pc += 2; step(1); pc = to; }
 static void step(int slot) {
@@ -40,7 +41,7 @@ static void step(int slot) {
         case 4: R8(r[a] + r[0]) = r[b]; break; case 5: R16(r[a] + r[0]) = r[b]; break; case 6: R32(r[a] + r[0]) = r[b]; break;
         case 7: macl = r[a] * r[b]; break;
         case 8: if (o == 0x0008) T = 0; else if (o == 0x0018) T = 1; else if (o == 0x0028) mach = macl = 0; else die("0x8"); break;
-        case 9: if (o == 0x0009) break; if (o == 0x0019) die("div0u"); if (b == 2) { r[a] = T; break; } die("0x9");
+        case 9: if (o == 0x0009) break; if (o == 0x0019) { dq = dm = T = 0; break; } if (b == 2) { r[a] = T; break; } die("0x9");
         case 10: if (b == 0) r[a] = mach; else if (b == 1) r[a] = macl; else if (b == 2) r[a] = pr; else if (b == 5) r[a] = fpul; else if (b == 6) r[a] = fpscr; else die("sts"); break;
         case 11: if (o == 0x000B) { BR; delay(pr); return; } die("0xB");
         case 12: r[a] = (int8_t)R8(r[b] + r[0]); break; case 13: r[a] = (int16_t)R16(r[b] + r[0]); break; case 14: r[a] = R32(r[b] + r[0]); break;
@@ -51,6 +52,7 @@ static void step(int slot) {
         switch (d4) {
         case 0: R8(r[a]) = r[b]; break; case 1: R16(r[a]) = r[b]; break; case 2: R32(r[a]) = r[b]; break;
         case 4: { const uint32_t v = r[b]; r[a] -= 1; R8(r[a]) = v; break; } case 5: { const uint32_t v = r[b]; r[a] -= 2; R16(r[a]) = v; break; } case 6: { const uint32_t v = r[b]; r[a] -= 4; R32(r[a]) = v; break; }
+        case 7: dq = r[a] >> 31; dm = r[b] >> 31; T = dq ^ dm; break;
         case 8: T = !(r[a] & r[b]); break; case 9: r[a] &= r[b]; break; case 10: r[a] ^= r[b]; break; case 11: r[a] |= r[b]; break;
         case 13: r[a] = r[a] >> 16 | r[b] << 16; break; case 14: macl = (r[a] & 0xFFFF) * (r[b] & 0xFFFF); break; case 15: macl = (int16_t)r[a] * (int16_t)r[b]; break;
         default: die("opcode 2");
@@ -58,6 +60,8 @@ static void step(int slot) {
     case 3:
         switch (d4) {
         case 0: T = r[a] == r[b]; break; case 2: T = r[a] >= r[b]; break; case 3: T = (int32_t)r[a] >= (int32_t)r[b]; break;
+        case 4: { const uint32_t q = dq, m = r[b]; dq = r[a] >> 31; r[a] = r[a] << 1 | T; uint32_t c; if (q == dm) { c = r[a] < m; r[a] -= m; } else { const uint32_t t = r[a]; r[a] += m; c = r[a] < t; }
+                  dq = dq ^ dm ^ c; T = dq == dm; break; }
         case 5: { const uint64_t m = (uint64_t)r[a] * r[b]; mach = m >> 32; macl = m; break; } case 6: T = r[a] > r[b]; break; case 7: T = (int32_t)r[a] > (int32_t)r[b]; break;
         case 8: r[a] -= r[b]; break; case 10: { const uint64_t v = (uint64_t)r[a] - r[b] - T; r[a] = v; T = v >> 32 & 1; break; } case 12: r[a] += r[b]; break;
         case 13: { const int64_t m = (int64_t)(int32_t)r[a] * (int32_t)r[b]; mach = m >> 32; macl = m; break; } case 14: { const uint64_t v = (uint64_t)r[a] + r[b] + T; r[a] = v; T = v >> 32; break; }
@@ -124,8 +128,10 @@ static void step(int slot) {
             case 0: F.u[a] = fpul; break; case 1: fpul = F.u[a]; break; case 2: fput(a, (float)(int32_t)fpul); break;
             case 3: fpul = x != x ? 0x80000000u : x >= 2147483648.0f ? 0x7FFFFFFFu : x <= -2147483648.0f ? 0x80000000u : (uint32_t)(int32_t)x; break;
             case 4: F.u[a] ^= 0x80000000u; break; case 5: F.u[a] &= 0x7FFFFFFFu; break; case 6: fput(a, sqrtf(x)); break;
+            case 7: if (!approx) die("fsrra"); fput(a, (float)(1.0 / sqrt((double)x))); break;
+            case 14: { if (!approx) die("fipr"); const int d = a & 12, s = (a & 3) * 4; double v = 0; for (int k = 0; k < 4; k++) v += (double)dn(F.f[d + k]) * dn(F.f[s + k]); fput(d + 3, (float)v); break; }
             case 8: F.u[a] = 0; break; case 9: F.u[a] = 0x3F800000u; break;
-            case 15: if (o == 0xF3FD) { fpscr ^= 0x100000; break; } if (o == 0xFBFD) { const uint32_t c = fpscr ^ 0x200000; fpscr = c; typeof(F) t; memcpy(&t, &F, 64); memcpy(&F, &X, 64); memcpy(&X, &t, 64); break; } die("opcode FxFD");
+            case 15: if (o == 0xF3FD) { fpscr ^= 0x100000; break; } if (o == 0xFBFD) { const uint32_t c = fpscr ^ 0x200000; fpscr = c; typeof(F) t; memcpy(&t, &F, 64); memcpy(&F, &X, 64); memcpy(&X, &t, 64); break; } if (approx && (a & 3) == 1) { const int d = a & 12; float w[4]; for (int k = 0; k < 4; k++) { double v = 0; for (int j = 0; j < 4; j++) v += (double)dn(X.f[4 * j + k]) * dn(F.f[d + j]); w[k] = (float)v; } for (int k = 0; k < 4; k++) fput(d + k, w[k]); break; } die("opcode FxFD");
             default: die("opcode FD");
             } break;
         default: die("opcode F");
@@ -134,6 +140,7 @@ static void step(int slot) {
     pc = p + 2;
 }
 int main(int ac, char **av) {
+    if (ac > 2 && !strcmp(av[1], "-a")) { approx = 1; av++; ac--; }
     if (ac < 2) return 2;
     FILE *f = fopen(av[1], "rb"); if (!f) { perror(av[1]); return 2; }
     static uint8_t e[1 << 24]; const size_t z = fread(e, 1, sizeof e, f); fclose(f);

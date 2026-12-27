@@ -1,9 +1,9 @@
 /* See dc_disc.h. One reader thread owns the drive: synchronous reads are queued at the front and waited for,
- * asynchronous requests are queued FIFO. KOS facts used (kernel/arch/dreamcast/hardware/cdrom.c):
- *  - cdrom_read_sectors_ex(buf, fad, n, true): CD_CMD_DMAREAD into (buf & 0x1FFFFFFF); needs 32-byte alignment;
- *    invalidates the operand cache over n * 2048 bytes for cacheable addresses; the calling thread sleeps on a
- *    semaphore signalled by the G1 DMA-end IRQ (or the vblank check), so other threads keep the CPU.
- *  - cdrom_read_sectors(buf, fad, n): PIO (2-byte alignment); the BIOS copies the data (CPU time).
+ * asynchronous requests are queued FIFO. The commands themselves: dc_gdread.h (BIOS calls, not KOS's cdrom_read_sectors_ex,
+ * which takes a failed DMA read for a good one).
+ *  - DMA: CD_CMD_DMAREAD into (buf & 0x1FFFFFFF); needs 32-byte alignment; the calling thread sleeps on a semaphore
+ *    signalled by the G1 DMA-end IRQ (or the vblank check), so other threads keep the CPU.
+ *  - PIO (2-byte alignment): the BIOS copies the data (CPU time).
  *  - every command holds KOS's own G1 ATA semaphore; all commands here additionally come from one thread.
  * DMA targets must be physical RAM addresses. P1/P2 pointers (SH-4 0x8C000000.. / 0xAC000000..) are used directly.
  * PS2 heap/window pointers (TLB-mapped P0, < 0x80000000) are translated with the DMA module's dc_dma_phys
@@ -27,8 +27,13 @@
 #include <kos/sem.h>
 #include <kos/timer.h>
 #include <arch/cache.h>
+#include <arch/arch.h>
 #include <arch/irq.h>
+#include <dc/asic.h>
+#include <dc/syscalls.h>
+#include <dc/vblank.h>
 #include "dc_hwwatch.h"
+#include "dc_gdread.h"
 
 dc_disc_stats_t dc_disc_stats;
 uint32_t dc_disc_sim_kbps, dc_disc_sim_seek_us;
@@ -44,7 +49,6 @@ int dc_disc_p0_direct = DC_DISC_P0_DEFAULT;
 #define BOUNCE_SCT 8                     /* 16 KiB DMA bounce (reader thread only). Used for one sector at a physical page
                                           * break (P0-direct DMA) or, without src/dma, in BOUNCE_SCT chunks: same data,
                                           * smaller chunks (bss_trim, docs/MEMORY_FIT.md section 10) */
-#define RETRIES    3
 #define CACHE_N    5                     /* sector cache: byte-read head/tail sectors */
 
 static uint8_t  g_bounce[BOUNCE_SCT * 2048] __attribute__((aligned(32)));
@@ -187,31 +191,44 @@ static void io_account(uint32_t lba, uint32_t n, uint64_t emu_us) {
 
 static volatile uint32_t g_at = ~0u;        /* the sector after the last command: where the drive stands (~0 unknown) */
 static volatile uint32_t g_cmd_t0, g_cmd_lba, g_cmd_n;   /* hang report: running drive command, start us | 1 (0 = none) */
+static uint32_t g_nfile;                    /* files known (files_load): the disc is up */
+static int g_opt;                           /* dc_disc_req.opt of the reader's request */
+static void where(char *b, size_t n, uint32_t lba);
+static void bad_note(int rc, int k, uint32_t lba, uint32_t n) {
+    char w[32];
+    where(w, sizeof w, lba);
+    dc_disc_stats.retries++; dc_perf_gd[0]++;
+    printf("DISC: read lba %u x%u (%s) failed: %s %ld/%ld, try %d\n", (unsigned)lba, (unsigned)n, w, gd_name[-rc], (long)gd_cs.err1, (long)gd_cs.err2, k);
+    dc_perf_gd[1] = gd_st.inits;
+}
 static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
-    int r = -1, tries;
-    for (tries = 0; tries <= RETRIES; tries++) {
-        uint64_t t0 = timer_us_gettime64();
-        DC_CRUMB(CR_DISC, lba, (uint32_t)(uintptr_t)buf | (dma ? 1u : 0u));
-        g_cmd_lba = lba; g_cmd_n = n; g_cmd_t0 = (uint32_t)t0 | 1u;
-        r = dma ? cdrom_read_sectors_ex(buf, lba + 150, n, true) : cdrom_read_sectors(buf, lba + 150, n);  /* FAD = LBA + 150 */
-        g_cmd_t0 = 0;
-        g_at = r == ERR_OK ? lba + n : ~0u;
-        io_account(lba, n, timer_us_gettime64() - t0);
+    const uint64_t t0 = timer_us_gettime64();
+    DC_CRUMB(CR_DISC, lba, (uint32_t)(uintptr_t)buf | (dma ? 1u : 0u));
+    g_cmd_lba = lba; g_cmd_n = n; g_cmd_t0 = (uint32_t)t0 | 1u;
+    const int k = g_opt >= DC_DISC_TRY ? g_opt - DC_DISC_TRY : 0;
+    const int r = gd_read_sure(lba, n, buf, dma, bad_note, k, g_opt >= DC_DISC_TRY ? k + 1 : g_opt ? 2 : GD_TRIES);
+    g_cmd_t0 = 0;
+    g_at = !r ? lba + n : ~0u;
+    io_account(lba, n, timer_us_gettime64() - t0);
 #ifdef DC_ADXF_TRACE   /* ADXFTRACE=1: every drive command (tests/gdrom/load_phases.py) */
-        printf("DISC C %u %u %u %u\n", (unsigned)(t0 / 1000), (unsigned)(timer_us_gettime64() - t0), (unsigned)lba, (unsigned)n);
+    printf("DISC C %u %u %u %u\n", (unsigned)(t0 / 1000), (unsigned)(timer_us_gettime64() - t0), (unsigned)lba, (unsigned)n);
 #endif
-        DC_CRUMB(CR_DISC_END, lba, (uint32_t)r);
-        if (r == ERR_OK) {
-            /* KOS drops a P1 buffer's lines before the DMA only: one that a prefetch past the end of the memory before it loaded
-             * while the DMA ran would stay, with the old bytes (raw_read does it for P0 destinations) */
-            if (dma && (uintptr_t)buf >> 29 == 4 && dc_dma_purge) dc_dma_purge(buf, n * 2048u);
-            return 0;
-        }
-        dc_disc_stats.retries++;
-        printf("DISC: read lba %u x%u %s failed (%d), try %d\n", (unsigned)lba, (unsigned)n, dma ? "dma" : "pio", r, tries + 1);
-        if (r == ERR_DISC_CHG || r == ERR_NO_DISC || r == ERR_TIMEOUT) cdrom_reinit();
+    DC_CRUMB(CR_DISC_END, lba, (uint32_t)r);
+    if (!r) {
+        /* a P1 buffer's lines were dropped before the DMA only: one that a prefetch past the end of the memory before it loaded
+         * while the DMA ran would stay, with the old bytes (raw_read does it for P0 destinations) */
+        if (dma && (uintptr_t)buf >> 29 == 4 && dc_dma_purge) dc_dma_purge(buf, n * 2048u);
+        return 0;
     }
     dc_disc_stats.errors++;
+    if (!g_opt && g_nfile) {                /* nobody can go on without these bytes: say what the drive said, and stop */
+        static char why[56];
+        char w[32];
+        where(w, sizeof w, lba);
+        snprintf(why, sizeof why, "disc: %s %ld/%ld %s lba", gd_name[-r], (long)gd_cs.err1, (long)gd_cs.err2, w);
+        if (dc_hw_fatal) dc_hw_fatal(why, lba);
+        arch_abort();
+    }
     return -1;
 }
 
@@ -280,6 +297,7 @@ static mutex_t     g_q;                     /* sync objects: initialised in star
 static condvar_t   g_cv;
 static semaphore_t g_qsem;
 static dc_disc_req *g_head, *g_tail;
+int dc_disc_on_reader(void) { return g_reader && thd_get_current() == g_reader; }
 static volatile uint32_t g_done_seq;
 /* reader progress, for the stuck-wait report: 0 waiting for work, 1 dequeued, 2 in raw_read, 3 in done(), 4 done */
 static volatile int g_phase;
@@ -299,7 +317,7 @@ static void *reader(void *arg) {
         if (r) { g_head = r->next; if (!g_head) g_tail = 0; r->next = 0; g_run = 1; }
         mutex_unlock(&g_q);
         if (!r) continue;
-        g_cur = r; g_cur_lba = r->lba; g_cur_n = r->nsct; g_phase = 2;
+        g_cur = r; g_cur_lba = r->lba; g_cur_n = r->nsct; g_phase = 2; g_opt = r->opt;
         st = raw_read(r->lba, r->nsct, r->buf) ? DC_DISC_REQ_ERR : DC_DISC_REQ_OK;
         g_phase = 3;
         if (r->done) {
@@ -329,6 +347,19 @@ int dc_disc_diag(char *b, int n) {
                     (unsigned long)(t0 ? ((uint32_t)timer_us_gettime64() - t0) / 1000u : 0), (unsigned long)g_cmd_lba,
                     (unsigned long)g_cmd_n, q, (unsigned long)g_done_seq);
 }
+
+/* Second line, always there: what the drive did wrong since boot (all 0: nothing). rt repeated reads, fail / lost / short / tmo by kind
+ * (f and l without rt: "recovered error", no answer, but the data was there),
+ * rst BIOS resets, init drive starts, pg pages wrong after a good read; the last failure's codes and sector. */
+int dc_disc_diag2(char *b, int n) {
+    return snprintf(b, (size_t)n, "gd rt%lu f%lu l%lu s%lu t%lu r%lu i%lu pg%lu e%ld/%ld @%lu", (unsigned long)dc_disc_stats.retries,
+                    (unsigned long)gd_st.failed, (unsigned long)gd_st.lost, (unsigned long)gd_st.shrt, (unsigned long)(gd_st.tmo + gd_st.nosend),
+                    (unsigned long)gd_st.resets, (unsigned long)gd_st.inits, (unsigned long)dc_perf_gd[2], (long)gd_st.err1, (long)gd_st.err2,
+                    (unsigned long)gd_st.lba);
+}
+
+/* The drive holds the game up: a read (with its repeats) runs for more than 2 s. Bounded (dc_gdread.h), so no hang yet. */
+int dc_disc_slow(void) { const uint32_t t0 = g_cmd_t0; return t0 && (uint32_t)timer_us_gettime64() - t0 > 2000000u; }
 
 static mutex_t g_cm;
 static void start_reader(void) {
@@ -403,7 +434,7 @@ void dc_disc_wait_any(void) {
 int dc_disc_read_lba(uint32_t lba, uint32_t nsct, void *buf) {
     dc_disc_req r;
     if (!nsct) return 0;
-    if (thd_get_current() == g_reader && g_reader) return raw_read(lba, nsct, buf);   /* from a done() handler */
+    if (dc_disc_on_reader()) { g_opt = 0; return raw_read(lba, nsct, buf); }   /* from a done() handler */
     memset(&r, 0, sizeof r);
     r.lba = lba; r.nsct = nsct; r.buf = buf;
     if (dc_disc_submit(&r, 1)) return -1;
@@ -416,7 +447,7 @@ int dc_disc_read_on(uint32_t lba, uint32_t nsct, void *buf, int seek) {
     dc_disc_req r;
     if (!g_reader || thd_get_current() == g_reader) return -1;
     memset(&r, 0, sizeof r);
-    r.lba = lba; r.nsct = nsct; r.buf = buf;
+    r.lba = lba; r.nsct = nsct; r.buf = buf; r.opt = 1;
     mutex_lock(&g_q);
     if (g_head || g_run || (!seek && g_at != lba)) { mutex_unlock(&g_q); return 1; }
     r.state = DC_DISC_REQ_QUEUED;
@@ -539,8 +570,17 @@ static uint32_t le32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | 
  * the disc cost 0.17-0.4 s of seeks per stage load, and a long seek under the music stream in play. */
 #define FNV0 2166136261u
 static struct { uint32_t h, lba, size; } *g_file;
-static uint32_t g_nfile;
 static uint32_t fnv(uint32_t h, int c) { return (h ^ (uint8_t)c) * 16777619u; }
+/* "cold+12": class of the file (its number in the table if it has none) and the sector in it */
+static void where(char *b, size_t n, uint32_t lba) {
+    for (uint32_t i = 0; i < g_nfile; i++) if (lba - g_file[i].lba < (g_file[i].size + 2047) / 2048) {
+        const int c = io_class(lba);
+        if (c != IOC_OTHER) snprintf(b, n, "%s+%lu", ioc_name[c], (unsigned long)(lba - g_file[i].lba));
+        else snprintf(b, n, "file %lu+%lu", (unsigned long)i, (unsigned long)(lba - g_file[i].lba));
+        return;
+    }
+    snprintf(b, n, "-");
+}
 static int files_load(uint32_t root_lba, uint32_t root_size) {
     enum { WIN = 16, DIRS = 96 };
     free(g_file); g_file = NULL; g_nfile = 0;
@@ -586,11 +626,13 @@ int dc_disc_init(void) {
     uint32_t lba = 45000;
     static uint8_t pvd[2048] __attribute__((aligned(32)));
     int i, hd, found = 0;
-    cdrom_reinit();
+    gd_setup();
+    gd_reinit();
     /* GD-ROM: high-density TOC, track 3 at LBA 45000. CD-R (multisession self-boot, tools/make_cdi.py): the drive has no
      * high-density area, so use the low-density TOC; its last CTRL=4 track is session 2 (data, LBA 11702). */
     for (hd = 1; hd >= 0 && !found; hd--) {
-        if (cdrom_read_toc(&toc, hd) != 0) continue;
+        cd_cmd_toc_params_t tp = { .area = hd ? CD_AREA_HIGH : CD_AREA_LOW, .buffer = &toc };
+        if (gd_cmd(CD_CMD_GETTOC2, &tp, 0, 15000)) continue;
         if (TOC_TRACK(toc.first) < 1 || TOC_TRACK(toc.last) > 99 || TOC_TRACK(toc.first) > TOC_TRACK(toc.last)) continue;
         for (i = TOC_TRACK(toc.last); i >= TOC_TRACK(toc.first); i--)
             if (TOC_CTRL(toc.entry[i - 1]) == 4) { lba = TOC_LBA(toc.entry[i - 1]) - 150; found = 1; break; }
