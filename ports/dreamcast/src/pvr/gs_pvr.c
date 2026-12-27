@@ -2965,10 +2965,12 @@ static inline void strip_push(const pv_t *v) {
     uint32_t *d = put_vertex(cur.list, v);
     if (d) strip_last = d;
 }
-static void strip_end(void) {
-    if (strip_open && strip_last) strip_last[0] = PVR_CMD_VERTEX_EOL;
+/* (nearly always none is open: that test in place, 250 calls an update less in 0x43 by day) */
+static __attribute__((noinline)) void strip_end1(void) {
+    if (strip_last) strip_last[0] = PVR_CMD_VERTEX_EOL;
     strip_last = NULL; strip_open = 0;
 }
+static inline __attribute__((always_inline)) void strip_end(void) { if (strip_open) strip_end1(); }
 
 static void emit_tri(const pv_t *a, const pv_t *b, const pv_t *c) {
     if (!strip_begin(0)) return;
@@ -3036,7 +3038,7 @@ static inline void vq_sync(void) {
     if (__builtin_expect(rs_z != 1.0f, 0)) for (int k = 0; k < 3; k++) vq[k].z /= rs_z;
     vq_end = 0;
 }
-static void prim_reset(void) { strip_end(); vn = 0; vq_end = 0; }
+static inline __attribute__((always_inline)) void prim_reset(void) { strip_end(); vn = 0; vq_end = 0; }
 /* vertex_kick for k off-target vertices (cur.ok 0, cur.avmin 0: nothing drawn, nv all zero): the GS history only */
 static const pv_t pv_zero;
 static __attribute__((noinline)) void off_run(uint32_t type, uint32_t k) {
@@ -3332,7 +3334,7 @@ static int fast_ready(const uint64_t *p, uint32_t avail) {
         if ((TYPE) == 3 && ++k3 == 3) k3 = 0;                                                                      \
     }
 
-static inline float u2f(uint32_t x) { union { uint32_t u; float f; } c; c.u = x; return c.f; }
+static inline __attribute__((always_inline)) float u2f(uint32_t x) { union { uint32_t u; float f; } c; c.u = x; return c.f; }
 
 static uint32_t fix_a(uint32_t a) {   /* vertex alpha with FIX / forced-opaque / DECAL+TCC overrides */
     uint32_t ca = c8lut[a & 255];
@@ -3503,7 +3505,7 @@ static uint32_t packed_fast(const uint64_t *p, uint32_t ngroups) {
             if (pend) { strip_open = 0; strip_last = NULL; } else strip_last = io.last;
         }
         if (type == 6 && io.ntri) scn[tg[cur.tgt].open].cov_bad = 1;   /* emit_sprite: not a clear piece */
-    } else if (type == 4 && vn == 0) strip_open = 0;   /* new strip not started after all (header stays, harmless) */
+    } else if (type == 4 && vn == 0) { strip_open = 0; strip_last = NULL; }   /* new strip not started after all (header stays, harmless) */
     return done;
 }
 
@@ -3670,7 +3672,7 @@ static __attribute__((noinline)) void vu_consts(dc_vu1_ta_t *k) {   /* the state
 /* The batch's entries so far are the list's.  Those of the kernels take the depth steps' factor here, still in the cache (a vertex that a packet writes twice is
  * converted twice: none has it already); dc_strip.c's matrix has it (k->own). */
 static __attribute__((noinline)) void vu_steps(uint32_t *d, const uint32_t *const e, const float f) { for (; d != e; d += 8) ((float *)d)[3] *= f; }
-static inline void vu_commit(const dc_vu1_ta_t *k, const int l) {
+static inline __attribute__((always_inline)) void vu_commit(const dc_vu1_ta_t *k, const int l) {
     if (__builtin_expect(k->zf != 1.0f, 0) && !k->own) vu_steps(ta_wp[l], k->d, k->zf);
     ta_commit(l, (uint32_t)((uintptr_t)k->d - (uintptr_t)ta_wp[l]) >> 5);   /* 32-byte entries */
 }
@@ -3918,8 +3920,8 @@ __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint
     return q;
 }
 /* an open batch's end in parts: may it end here; its entries are the list's; the GS vertex registers behind its last vertex */
-static inline uint32_t vu_plain(const dc_vu1_ta_t *const k) { return !((dc_vu1n_fb_g != dc_vu1n_fb_last) | (k->pre != 3) | (vb.npos != 0) | (rs_n != 0) | (dc_vu1n_fb_pfx != 0)); }
-static inline void vu_take(const dc_vu1_ta_t *const k, const uint32_t l) {
+static inline __attribute__((always_inline)) uint32_t vu_plain(const dc_vu1_ta_t *const k) { return !((dc_vu1n_fb_g != dc_vu1n_fb_last) | (k->pre != 3) | (vb.npos != 0) | (rs_n != 0) | (dc_vu1n_fb_pfx != 0)); }
+static inline __attribute__((always_inline)) void vu_take(const dc_vu1_ta_t *const k, const uint32_t l) {
     uint32_t *const d = k->d;
     ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5; ta_wp[l] = d;
     dc_vu1_ta_sopen = 0; vb.on = 0; gs_pvr_vu_fgen = 0;

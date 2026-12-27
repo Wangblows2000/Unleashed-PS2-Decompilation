@@ -51,7 +51,13 @@ dc_strip_s_t dc_strip_s = { .r = rk, .k.x80 = 0x80000000u, .tgen = ~0u, .wgen = 
 #define aside dc_vu1n_ivb                 /* the kernels' record buffer: idle here */
 
 AI uint32_t fu(const float f) { union { float f; uint32_t u; } c; c.f = f; return c.u; }
+#ifdef __sh__                             /* (as __wrap_sqrtf; a call of it for each normal: 360 an update in 0x43 by day) */
+AI float root(float x) { __asm__("fabs %0\n\tfsqrt %0" : "+f"(x)); return x; }
+AI float iroot(float x) { __asm__("fsrra %0" : "+f"(x)); return x; }      /* 1 / root(x), x > 0 */
+#else
 AI float root(const float x) { return __builtin_sqrtf(x); }
+AI float iroot(const float x) { return 1.0f / root(x); }
+#endif
 
 /* the lit programs' light matrix (columns, lane 3: 0 0 0 1) and colour matrix, as dc_skin_n / dc_skin_c want them; 0 = other ones.
  * N, V: a rigid mesh's (dc_lit_l, dc_lit_e): L for the records' normals, the environment map's u in lane 3 and v */
@@ -1644,7 +1650,7 @@ NI void u_nrm(const dc_nm1_sk_t *r, const float *const m, const float *const rb,
             if (!from) from = l;
             u_xm(rb + 16 * q->a, one ? y : rb + 16 * q->b); dc_skin_na(r->n, l, n);
             if (!one) { u_xm(rb + 16 * q->b, y); dc_skin_nb(r->n, l, n, &w1); }
-            else for (float *x = l; x < l + 3 * n; x += 3) { const float s = 1.0f / root(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]); x[0] *= s; x[1] *= s; x[2] *= s; }
+            else for (float *x = l; x < l + 3 * n; x += 3) { const float s = iroot(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]); x[0] *= s; x[1] *= s; x[2] *= s; }
         }
         r += n; l += 3 * n;
     }

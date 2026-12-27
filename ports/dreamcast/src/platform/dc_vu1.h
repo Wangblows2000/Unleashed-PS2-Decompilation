@@ -235,7 +235,7 @@ void dc_vu1_sync(void);
 extern int dc_vu1_ta_on;
 int dc_vu1_caller_fp(int (*fn)(void *), void *arg);
 extern uint32_t dc_vu1_run_fpscr, dc_vu1_in_run;   /* dc_vu1.c: the caller's FPSCR while a VU1 program / handler runs */
-static inline int dc_vu1_fp_same(void) {   /* 1: the caller's FPSCR is the VU mode (dc_vu1_caller_fp would switch nothing) */
+static inline __attribute__((always_inline)) int dc_vu1_fp_same(void) {   /* 1: the caller's FPSCR is the VU mode (dc_vu1_caller_fp would switch nothing) */
 #ifdef DC_VU_SH4
     const uint32_t f = dc_vu1_run_fpscr;
     return (int)((dc_vu1_in_run == 0) | ((f | 1u | (1u << 18)) == f));   /* (no branch) */
