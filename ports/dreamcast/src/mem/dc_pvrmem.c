@@ -146,6 +146,23 @@ uint32_t dc_pvrmem_other_peak(uint32_t *now) {
 #ifndef DC_NOSTATS
 extern void dc_texchk_free(uint32_t blk) __attribute__((weak));   /* src/pvr/ta_texchk.h */
 #endif
+/* block p keeps its first bytes, the rest becomes a hole; 1: done, 0: not a block, or no larger than that */
+int dc_pvrmem_trim(void *p, uint32_t bytes) {
+    const uint32_t a = (uint32_t)(uintptr_t)p, n = (bytes + PM_AL - 1) & ~(PM_AL - 1);
+    const int o = irq_disable();
+    unsigned i = h_slot(a);
+    while (ha[i] && ha[i] != a) i = (i + 1) & (PM_NA - 1);
+    const uint32_t v = a && n && ha[i] ? hn[i] : 0, was = v & ~PM_FL;
+    if (was > n) {
+        const uint32_t d = was - n;
+        hn[i] = n | (v & PM_FL);
+        pm.used -= d; if (v & PM_HI) pm.used_hi -= d;
+        if (v & PM_CODE) pm.used_code -= d;
+        give(a + n, d);
+    }
+    irq_restore(o);
+    return was > n;
+}
 void pvr_mem_free(pvr_ptr_t p) {
     const uint32_t a = (uint32_t)(uintptr_t)p;
     if (!a) return;

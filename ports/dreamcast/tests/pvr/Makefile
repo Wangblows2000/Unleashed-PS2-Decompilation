@@ -139,7 +139,10 @@ $(B)/obj/strm_t.o: $(ROOT)/tests/pvr/pvrtest_strm.c $(ROOT)/tests/pvr/Makefile
 $(B)/obj/strm_quad.o: $(ROOT)/src/platform/dc_quad.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) -MMD -c $< -o $@
-$(B)/pvrtest_strm.elf: $(B)/obj/strm_t.o $(B)/obj/strm_quad.o $(B)/obj/pass/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
+$(B)/obj/pvrmem.o: $(ROOT)/src/mem/dc_pvrmem.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) -MMD -c $< -o $@
+$(B)/pvrtest_strm.elf: $(B)/obj/strm_t.o $(B)/obj/strm_quad.o $(B)/obj/pass/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/pvrmem.o
 	kos-cc -o $@ $^ -lm -Wl,--wrap=pvr_begin_queued_render
 
 # ---- present rule (pvrtest_disp.c): DISPFB rewritten with the same FBP every frame (front buffer, offscreen + copy)
