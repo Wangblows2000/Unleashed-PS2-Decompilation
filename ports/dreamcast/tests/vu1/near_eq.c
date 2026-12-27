@@ -10,6 +10,7 @@
 #ifndef STRIP_C
 #define STRIP_C "../../src/platform/dc_strip.c"
 #endif
+uint32_t dc_skin_mesh;                  /* (dc_vu1.c's) */
 #include STRIP_C
 #include "near_ref.h"
 #define CH 128
@@ -215,50 +216,62 @@ static void spheres(void) {             /* the seven sphere tests: the same bits
     }
     printf("NEAR_EQ spheres: 40000 cases, %lu bits set, %lu differ; ns %lu -> %lu\n", (unsigned long)set, (unsigned long)diff, (unsigned long)(to / 40000), (unsigned long)(tm / 40000));
 }
-/* dc_skin_p, dc_skin_c against the loops before their reordering (near_eq.sh renames them): every word the same, nothing else written */
-uint32_t ref_dc_skin_p(const dc_skin_k_t *k, const dc_nm1_sk_t *rec, uint32_t *d, uint32_t n, uint32_t eol);
+/* the skinned vertices' loops against the ones a strip vertex had at 5b081e326 (near_eq.sh renames them): x, y, 1 / w within 6 float steps (FSRRA), the fog byte
+ * within 1, normals and colours every bit; the count of dc_skin_p1 / _p2: none that lies outside; dc_skin_e: the uv every bit, the rest copied, nothing else written */
+typedef struct { uint16_t b, a; float p[3]; int16_t uv[2], n[3]; uint16_t w; } orec_t;
+typedef struct { float fa, fb, ua, ub, va, vb, qm, qh; uint32_t fogmask, x80; const float *mb; float w1; const float *lb, *rb, *L; } ok_t;
+uint32_t ref_dc_skin_p(const ok_t *k, const orec_t *rec, uint32_t *d, uint32_t n, uint32_t eol);
 void ref_dc_skin_c(const float *C, const float *l, uint32_t *d, uint32_t n, uint32_t or_);
-void ref_dc_skin_n(const dc_skin_k_t *k, const dc_nm1_sk_t *rec, float *l, uint32_t n);
+void ref_dc_skin_n(const ok_t *k, const orec_t *rec, float *l, uint32_t n);
+static uint32_t steps(const uint32_t a, const uint32_t b) { const int32_t d = (int32_t)((a ^ (uint32_t)((int32_t)a >> 31 & 0x7FFFFFFF)) - (b ^ (uint32_t)((int32_t)b >> 31 & 0x7FFFFFFF))); return (uint32_t)(d < 0 ? -d : d); }
 static void skin(void) {
-    static float la[3 * (DC_NM1_VMAX + 4)] __attribute__((aligned(32))), lb_[3 * (DC_NM1_VMAX + 4)] __attribute__((aligned(32))), LM[16] __attribute__((aligned(32))); uint32_t nd = 0; uint64_t tn[2][2] = { { 0, 0 }, { 0, 0 } }, vn[2] = { 0, 0 };
-    static float mb[8 * 16] __attribute__((aligned(32))), l[3 * (DC_NM1_VMAX + 4)]; static dc_nm1_sk_t rc[DC_NM1_VMAX + 2];
-    static uint32_t A[8 * (DC_NM1_VMAX + 3)] __attribute__((aligned(32))), B[8 * (DC_NM1_VMAX + 3)] __attribute__((aligned(32)));
-    uint32_t diff = 0, blend = 0, vs = 0; uint64_t tp[2] = { 0, 0 }, tc[2] = { 0, 0 };
+    enum { N = DC_NM1_VMAX };
+    static float mm[8 * 16] __attribute__((aligned(32))), la[3 * (N + 4)] __attribute__((aligned(32))), LM[16] __attribute__((aligned(32))), one[16] __attribute__((aligned(32)));
+    static orec_t r[N + 2]; static dc_nm1_sk_t q[N + 4]; static dc_nm1_ev_t e[N + 2];
+    static uint32_t A[8 * (N + 3)] __attribute__((aligned(32))), B[8 * (N + 3)] __attribute__((aligned(32))), V[6 * (N + 4)] __attribute__((aligned(32)));
+    uint32_t dp = 0, dn = 0, dc = 0, de = 0, dk = 0, far = 0, most[2] = { 0, 0 }, vs = 0, good = 0;
+    static const float w1 = 1.0f / 65535.0f;
     for (int c = 0; c < 8000; c++) {
-        const uint32_t n = 1 + rnd() % DC_NM1_VMAX, eol = rnd() & 0x3FFFFFF, o = rnd(), chg = rnd() & 7;
-        dc_skin_k_t K; f32a *const kf = (f32a *)&K;
-        for (uint32_t i = 0; i < sizeof K / 4; i++) kf[i] = rf(-3, 3);
-        kf[0] = rf(-1e9f, 1e9f); kf[1] = rf(-1e9f, 1e9f); kf[6] = rf(0, 0.1f); kf[7] = rf(0, 0.1f); K.mb = mb; ((uint32_t *)&K)[8] = 0xFF000000u; ((uint32_t *)&K)[9] = 0x80000000u; kf[11] = 0x1p-16f;
-        if (!(c & 15)) for (int i = 0; i < 128; i++) mb[i] = rf(-2, 2) * (i % 4 == 3 ? 0.1f : 100.0f) + (i % 16 == 15 ? 20.0f : 0.0f);
-        uint16_t b = 0;
+        const uint32_t n = 1 + rnd() % N, two = rnd() & 1, a = rnd() & 7, b = two ? (a + 1 + rnd() % 7) & 7 : a, o = rnd() & 0xFF000000u;
+        ok_t K = { rf(-1e9f, 1e9f), rf(-1e9f, 1e9f), rf(-3, 3), rf(-3, 3), rf(-3, 3), rf(-3, 3), rf(0, 0.1f), rf(0.001f, 0.1f), 0xFF000000u, 0x80000000u, mm, w1, NULL, mm, LM };
+        const dc_skin_k_t k = { K.fa, K.fb, K.qm, 2000.0f / K.qh, 4.0e6f, w1, K.fogmask, K.x80 };
+        const float uv[4] = { K.ua, K.ub, K.va, K.vb };
+        if (!(c & 15)) {
+            for (int i = 0; i < 128; i++) mm[i] = rf(-2, 2) * (i % 4 == 3 ? 0.1f : 100.0f) + (i % 16 == 15 ? 20.0f : 0.0f);
+            for (int i = 0; i < 16; i++) LM[i] = i % 4 == 3 ? (float)(i == 15) : rf(-1, 1);
+        }
         for (uint32_t i = 0; i < n + 1; i++) {
-            if (!i || (rnd() & 7) < chg) b = (uint16_t)(64 * (rnd() & 7));
-            rc[i].b = b; rc[i].a = rnd() % 5 ? b : (uint16_t)(64 * (rnd() & 7)); blend += rc[i].a != b;
-            for (int j = 0; j < 3; j++) { rc[i].p[j] = rf(-10, 10); rc[i].n[j] = (int16_t)rnd(); }
-            rc[i].uv[0] = (int16_t)rnd(); rc[i].uv[1] = (int16_t)rnd(); rc[i].w = (uint16_t)rnd();
+            r[i].b = (uint16_t)(64 * b); r[i].a = (uint16_t)(64 * a); r[i].w = q[i].w = two ? (uint16_t)rnd() : 0;
+            for (int j = 0; j < 3; j++) { r[i].p[j] = q[i].p[j] = rf(-10, 10); r[i].n[j] = q[i].n[j] = (int16_t)rnd(); }
+            r[i].uv[0] = e[i].uv[0] = (int16_t)rnd(); r[i].uv[1] = e[i].uv[1] = (int16_t)rnd(); e[i].o = (uint16_t)(24 * i);
         }
-        for (uint32_t i = 0; i < 3 * (n + 3); i++) l[i] = rnd() & 31 ? rf(0, 4) : rf(-1e6f, 1e6f);
-        for (uint32_t i = 0; i < 8 * (DC_NM1_VMAX + 3); i++) A[i] = B[i] = rnd();
-        const uint64_t t0 = timer_ns_gettime64(); const uint32_t x = ref_dc_skin_p(&K, rc, A + 8, n, eol); const uint64_t t1 = timer_ns_gettime64(); const uint32_t y = dc_skin_p(&K, rc, B + 8, n, eol);
-        const uint64_t t2 = timer_ns_gettime64(); ref_dc_skin_c(SL.C, l, A + 8, n, o & 0xFF000000u); const uint64_t t3 = timer_ns_gettime64(); dc_skin_c(SL.C, l, B + 8, n, o & 0xFF000000u); const uint64_t t4 = timer_ns_gettime64();
-        tp[0] += t1 - t0; tp[1] += t2 - t1; tc[0] += t3 - t2; tc[1] += t4 - t3; vs += n;
-        if (!(c & 15)) for (int i = 0; i < 16; i++) LM[i] = i % 4 == 3 ? (float)(i == 15) : rf(-1, 1);
-        K.lb = c & 16 ? mb : NULL; K.rb = mb; K.L = LM; K.w1 = 1.0f / 65535.0f;
-        for (uint32_t i = 0; i < 3 * (DC_NM1_VMAX + 4); i++) la[i] = lb_[i] = rf(-1, 1);
-        const uint64_t t5 = timer_ns_gettime64(); ref_dc_skin_n(&K, rc, la, n); const uint64_t t6 = timer_ns_gettime64(); dc_skin_n(&K, rc, lb_, n); const uint64_t t7 = timer_ns_gettime64();
-        tn[!K.lb][0] += t6 - t5; tn[!K.lb][1] += t7 - t6; vn[!K.lb] += n;
-        if (memcmp(la, lb_, sizeof la) && nd++ < 5) {
-            uint32_t w = 0; while (((uint32_t *)la)[w] == ((uint32_t *)lb_)[w]) w++;
-            printf("NEAR_EQ normals case %d n %lu table %d: float %lu: %08lx, reference %08lx\n", c, (unsigned long)n, K.lb != NULL, (unsigned long)w, (unsigned long)((uint32_t *)lb_)[w], (unsigned long)((uint32_t *)la)[w]);
+        for (uint32_t i = 0; i < 6 * (N + 4); i++) V[i] = i % 6 ? rnd() : 0xE0000000u;
+        for (uint32_t i = 0; i < 8 * (N + 3); i++) A[i] = B[i] = rnd();
+        ref_dc_skin_p(&K, r, A + 8, n, 0);
+        uint32_t ok;
+        dc_strip_xm(mm + 16 * a);
+        if (two) { dc_skin_h(q, V, n); dc_strip_xm(mm + 16 * b); ok = dc_skin_p2(&k, q, V, n); } else ok = dc_skin_p1(&k, q, V, n);
+        K.lb = two ? NULL : mm; ref_dc_skin_n(&K, r, la, n);
+        if (two) { dc_strip_xm(mm + 16 * a); dc_skin_na(q->n, nl, n); dc_strip_xm(mm + 16 * b); dc_skin_nb(q->n, nl, n, &w1); dc_strip_xm(LM); dc_skin_nl(nl, n); }
+        else { dc_strip_xm(mm + 16 * a); dc_skin_n1(q->n, nl, n); }
+        dn += memcmp(la, nl, 12 * n) != 0;
+        ref_dc_skin_c(one, la, A + 8, n, o); for (int i = 0; i < 16; i++) one[i] = SL.C[i];
+        ref_dc_skin_c(one, la, A + 8, n, o); dc_skin_cu(one, nl, V, n, o);
+        dc_skin_e(e, V, B + 8, n, uv);
+        uint32_t out = 0;
+        for (uint32_t i = 0; i < n; i++) {
+            const uint32_t *const x = A + 8 + 8 * i, *const y = B + 8 + 8 * i; const float *const f = (const float *)y;
+            uint32_t m = 0; for (int j = 1; j < 4; j++) { const uint32_t t = steps(x[j], y[j]); if (t > m) m = t; }
+            const float w = 1.0f / ((const float *)x)[3];
+            if (w > 1.0f) { if (m > most[two]) most[two] = m; dp += m > 6u; const int32_t g = (int32_t)(x[7] >> 24) - (int32_t)(y[7] >> 24); dp += g > 1 || g < -1; } else far++;
+            dc += x[6] != y[6]; de += x[4] != y[4] || x[5] != y[5] || y[0] != 0xE0000000u;
+            out += !(fabsf(f[1]) <= 2048.0f && fabsf(f[2]) <= 2048.0f && fabsf(f[3] - k.qm) <= K.qh * 1.0001f);
         }
-        if ((x != y || memcmp(A, B, sizeof A)) && diff++ < 5) {
-            uint32_t w = 0; while (w < sizeof A / 4 - 1 && A[w] == B[w]) w++;
-            printf("NEAR_EQ skin case %d n %lu: masks %lx %lx, first word %ld: %08lx, reference %08lx\n", c, (unsigned long)n, (unsigned long)y, (unsigned long)x, (long)w - 8, (unsigned long)B[w], (unsigned long)A[w]);
-        }
+        de += memcmp(A, B, 32) != 0 || memcmp(A + 8 + 8 * n, B + 8 + 8 * n, sizeof A - 32 - 32 * n) != 0;
+        dk += ok > n - out; good += ok; vs += n;
     }
-    printf("NEAR_EQ normals: %lu differ; ns a vertex %lu -> %lu, no table %lu -> %lu\n", (unsigned long)nd, (unsigned long)(tn[0][0] / vn[0]), (unsigned long)(tn[0][1] / vn[0]), (unsigned long)(tn[1][0] / vn[1]), (unsigned long)(tn[1][1] / vn[1]));
-    printf("NEAR_EQ skin: 8000 batches, %lu vertices, %lu of two bones, %lu differ; ns a vertex p %lu -> %lu, c %lu -> %lu\n", (unsigned long)vs, (unsigned long)blend, (unsigned long)diff,
-           (unsigned long)(tp[0] / vs), (unsigned long)(tp[1] / vs), (unsigned long)(tc[0] / vs), (unsigned long)(tc[1] / vs));
+    printf("NEAR_EQ skin: 8000 runs, %lu vertices, %lu inside, %lu behind or near; position / fog %lu wrong (at most %lu, two bones %lu steps), inside %lu, normals %lu, colours %lu, entries %lu differ\n", (unsigned long)vs, (unsigned long)good, (unsigned long)far,
+           (unsigned long)dp, (unsigned long)most[0], (unsigned long)most[1], (unsigned long)dk, (unsigned long)dn, (unsigned long)dc, (unsigned long)de);
 }
 /* dc_strip_f / _n, dc_lit_f / _n against the loops with a divide: x, y, 1 / w within 4 float steps (FSRRA), the fog byte within 1, the rest equal */
 typedef void (*vloop_t)(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);

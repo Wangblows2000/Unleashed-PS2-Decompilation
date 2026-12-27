@@ -279,6 +279,8 @@ static void vfree(pvr_ptr_t p, uint32_t bytes, uint32_t stamp) {
 static kthread_t *draw_thd;                 /* the free queue and the batch belong to it (dc_gs_pvr_flip) */
 static void vthd(void) { static uint32_t n; if (draw_thd && thd_get_current() != draw_thd && n++ < 8) { ta_guard_n++; printf("PVR-GUARD: VRAM freed by thread %s, which does not draw\n", thd_get_label(thd_get_current())); } }
 #endif
+uint32_t gs_pvr_frame_no(void);
+uint32_t gs_pvr_frame_no(void) { return frame_no; }             /* the picture being built (dc_strip.c kept_light) */
 void gs_pvr_vfree(pvr_ptr_t p, uint32_t bytes) { DC_STAT(vthd()); vfree(p, bytes, frame_no); }   /* another module's block, drawn up to now (movie) */
 
 /* ---------------- prepared vertex / draw state ---------------- */

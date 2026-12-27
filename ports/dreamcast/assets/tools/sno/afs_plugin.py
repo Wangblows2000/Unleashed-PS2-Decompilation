@@ -5,6 +5,7 @@ vertices) 17 words of VIF codes, header and GIF tag, the three vertex streams, M
 used to parse those codes into a table (nm_parse) and walk them again whenever the table was full.  Here the table is
 built once, at build time, and takes the place of the codes:
     w0 magic, w1 words in the packet, w2 batches | format << 16, w3 vertices, w4-7 sphere grid {origin xyz, step}
+    one 16-byte entry for the whole mesh (dc_nm1_all_t: u32 smallest alpha, u16 centre x y z, u16 radius / 2, u16 smallest strip radius, u16 largest batch radius)
     one 16-byte entry per batch (struct dc_nnmesh_pk in src/platform/dc_nnmesh.h):
         u32 vertices << 26 | strip starts (bit i: vertex i starts a new strip; the first strip's bit is not set)
         u16 centre x y z on the grid, u16 radius, u16 largest radius of one of its strips, u16 smallest alpha
@@ -124,11 +125,61 @@ def lit(p, c, t, fmt):
         o += [u, p[12 * i:12 * i + 12], n, bytes(2)]
     return b''.join(o)
 
-def skin(data, bone1, color=0):
-    """skinned mesh packet (vertex list flags 0x11: two bones, 0x31: one) -> packet of DC_NM1_SKIN records, None = not one:
-    header (the grid's first word: the bones used, bit by bit), a word per batch (vertices, strip starts), 28 bytes a vertex: u16 byte offsets
-    64 b of bones B and A (the same: one bone), position, s16 uv / 2048, s16 unit normal / 32767, u16 weight of B / 65535
-    color (flags 0x12, 0x32; format + TA): in the normal's place the colour as in DC_NM1_TA records and a u16, the smallest GS alpha of the batch"""
+UMAX = 128                                         # vertices worked out per part (dc_nnmesh.h DC_NM1_UMAX)
+def parts(st, free):
+    """strips (lists of (what is worked out, uv)) -> [batches] a part: strips stitched while they fit, a part's different vertices at most UMAX.
+    free: the strips in another order, each next one the strip that brings the fewest new vertices (0.5: and finishes the most)"""
+    if not free:
+        g = [[]]
+        for r in st:
+            if sum(map(len, g[-1])) + len(r) > VMAX: g.append([])
+            g[-1].append(r)
+        out, cur = [[]], set()
+        for x in g:
+            k = {v[0] for r in x for v in r}
+            if len(cur | k) > UMAX: out.append([]); cur = set()
+            cur |= k; out[-1].append(x)
+        return out
+    S = [{v[0] for v in r} for r in st]; at = {}
+    for i, s in enumerate(S):
+        for k in s: at.setdefault(k, []).append(i)
+    use = {k: len(v) for k, v in at.items()}; left = dict.fromkeys(range(len(S))); out = []
+    while left:
+        cur, shared, seq = set(), {}, []
+        while left:
+            best = None
+            for i in shared or [next(iter(left))]:
+                new = len(S[i]) - shared.get(i, 0)
+                if len(cur) + new > UMAX: continue
+                c = (new - 0.5 * sum(use[k] == 1 for k in S[i]), i)
+                if best is None or c < best: best = c
+            if best is None:
+                i = next((i for i in left if len(cur) + len(S[i]) <= UMAX), None)      # (nothing near it fits: any)
+                if shared or i is None: break
+            else: i = best[1]
+            seq.append(i); del left[i]; shared.pop(i, None)
+            for k in S[i]:
+                use[k] -= 1
+                if k not in cur:
+                    cur.add(k)
+                    for j in at[k]:
+                        if j in left: shared[j] = shared.get(j, 0) + 1
+        g = []                                             # batches: the fullest one with room
+        for i in seq:
+            r = st[i]; f = max((x for x in g[-8:] if sum(map(len, x)) + len(r) <= VMAX), key=lambda x: sum(map(len, x)), default=None)
+            if f is None: g.append([r])
+            else: f.append(r)
+        out.append(g)
+    return out
+
+def skin(data, bone1, color=0, free=True):
+    """skinned mesh packet (vertex list flags 0x11: two bones, 0x31: one) -> native packet (dc_nnmesh.h DC_NM1_SKIN), None = not one: a vertex that several
+    strips have is there once, all of one bone (or of one pair) together, and the strips say which one, with their uv.
+    header (the grid's first word: the bones used, bit by bit), then the parts: u16 batches, vertices, runs, words of the part; a word per batch (vertices, strip starts);
+    a word per run: u8 bones A, B (the same: one bone), u16 vertices; color: a u16 per batch, its smallest GS alpha; 20 bytes a vertex: position, s16 unit
+    normal / 32767, u16 weight of B / 65535; 6 bytes a strip vertex: u16 24 x its number, s16 uv / 2048; one more of zeros (dc_skin_e reads one ahead)
+    color (flags 0x12, 0x32; format + TA): in the normal's place the colour as in DC_NM1_TA records, 0
+    free: the strips may be drawn in another order (parts)"""
     w = struct.unpack('<%dI' % (len(data) // 4), data); p, st, bones, top = 0, [], 0, 0x200
     while any(w[p:]):
         while w[p] == 0: p += 1
@@ -145,45 +196,53 @@ def skin(data, bone1, color=0):
             wt, b, a = (1.0, w[q + 3], w[q + 3]) if bone1 else (f[3], w[q + 10], w[q + 11])
             if (a | b) & 3 or max(a, b) > 108 or not 0 <= wt <= 1 or not all(map(math.isfinite, f[:3] + f[8:])): return None
             wt = int(wt * 65535 + 0.5); a = b if wt == 65535 else a; b = a if wt == 0 else b
+            if a == b: wt = 0
             uv = [int(math.floor(x * 2048 + 0.5)) for x in f[8:10]]
             if max(map(abs, uv)) > 32767: return None
+            z = 0
             if color:
                 c = w[q + 4:q + 8]                          # integers R G B A, the GIF packet's: a byte of each
                 if max(c) > 255 or c[3] > 0x80: return None
-                n6 = bytes(min(255, 2 * c[k]) for k in (2, 1, 0, 3)) + bytes((c[3], 0))
+                n6 = bytes(min(255, 2 * c[k]) for k in (2, 1, 0, 3)) + bytes(2); z = c[3]
             else:
                 if not all(map(math.isfinite, f[4:7])): return None
                 l = math.sqrt(sum(x * x for x in f[4:7]))
                 if l < 1e-6: return None
                 n6 = struct.pack('<3h', *[int(math.floor(x / l * 32767 + 0.5)) for x in f[4:7]])
             bones |= 1 << a // 4 | 1 << b // 4
-            r.append(struct.pack('<2H3f2h', 16 * b, 16 * a, *f[:3], *uv) + n6 + struct.pack('<H', wt))
+            r.append(((a != b, a // 4, b // 4, struct.pack('<3f', *f[:3]) + n6 + struct.pack('<H', wt)), struct.pack('<2h', *uv), z))
         p += 12 * n; top ^= 0x200
         while w[p] == 0: p += 1
         if w[p] != 0x17000000: return None
         p += 1; st.append(r)
     if not st: return None
-    g = [[]]
-    for r in st:                                           # strips stitched while they fit
-        if sum(map(len, g[-1])) + len(r) > VMAX: g.append([])
-        g[-1].append(r)
-    out = []
-    for x in g:
-        n = starts = 0
-        if color:
-            z = bytes((min(v[24] for r in x for v in r), 0))
-            for r in x: r[:] = [v[:24] + z + v[26:] for v in r]
-        for r in x: starts |= (1 << n) if n else 0; n += len(r)
-        out.append(struct.pack('<I', n << 26 | starts))
-    b = bytearray(struct.pack('<8I', MAGIC, 0, len(g) | (SKIN | (BONE1 if bone1 else 0) | (TA if color else 0)) << 16, sum(map(len, st)), bones, 0, 0, 0))
-    b += b''.join(out) + b''.join(v for r in st for v in r); b += bytes(-len(b) % 16)
-    struct.pack_into('<I', b, 4, len(b) // 4)
+    out, nb = [], 0
+    for g in parts(st, free):
+        ns, zs, ev, at = [], [], [], {}
+        for x in g:
+            n = starts = 0; zs.append(min(v[2] for r in x for v in r))
+            for r in x:
+                starts |= (1 << n) if n else 0; n += len(r)
+                for v in r: at.setdefault(v[0], len(at))
+            ns.append(n << 26 | starts)
+        U = sorted(at, key=lambda k: (k[:3], at[k])); no = {k: 24 * i for i, k in enumerate(U)}; run = []
+        for k in U:
+            if run and run[-1][0] == k[1:3]: run[-1][1] += 1
+            else: run.append([k[1:3], 1])
+        ev = b''.join(struct.pack('<H', no[v[0]]) + v[1] for x in g for r in x for v in r) + bytes(6)
+        b = struct.pack('<%dI' % len(ns), *ns) + b''.join(struct.pack('<2BH', *k, n) for k, n in run)
+        if color: b += struct.pack('<%dH' % len(zs), *zs); b += bytes(-len(b) % 4)
+        b += b''.join(k[3] for k in U) + ev; b += bytes(-len(b) % 4)
+        if len(b) // 4 + 2 > 0xFFFF: return None
+        out.append(struct.pack('<4H', len(ns), len(U), len(run), len(b) // 4 + 2) + b); nb += len(ns)
+    b = struct.pack('<8I', MAGIC, 0, nb | (SKIN | (BONE1 if bone1 else 0) | (TA if color else 0)) << 16, sum(map(len, st)), bones, len(out), 0, 0) + b''.join(out)
+    b = bytearray(b + bytes(-len(b) % 16)); struct.pack_into('<I', b, 4, len(b) // 4)
     return bytes(b)
 
-def packet(data, flags=0, repeat=False):
+def packet(data, flags=0, repeat=False, free=True):
     """VIF1 mesh packet of a vertex list with these flags -> NM1 packet (bytes), None = not one.  A flags 6 list whose packet comes back with DC_NM1_TA
-    is a flags 0xA list from then on"""
-    if flags in (0x11, 0x31, 0x12, 0x32): return skin(data, flags & 0x20, flags & 2)
+    is a flags 0xA list from then on.  free: a skinned mesh's strips may change places"""
+    if flags in (0x11, 0x31, 0x12, 0x32): return skin(data, flags & 0x20, flags & 2, free)
     w = struct.unpack('<%dI' % (len(data) // 4), data)
     r = parse(w)
     if r is None: return None
@@ -212,7 +271,7 @@ def packet(data, flags=0, repeat=False):
     step = f32(max(max(ext, rmax) / 65535.0 * 1.0002, 1.0e-20))
     mag = max([ext] + [abs(x) + ext for x in org])         # the largest coordinate a decoded centre can have
     slop = mag * 2.0 ** -18                                # the decode's rounding in either FP mode
-    out = [struct.pack('<4I4f', MAGIC, 0, len(gs) | fmt << 16, sum(s[0] for s in strips), *org, step)]
+    out = [struct.pack('<4I4f', MAGIC, 0, len(gs) | fmt << 16, sum(s[0] for s in strips), *org, step), b'']; T = []
     for g, ps, q, (c, _) in zip(gs, P, Q, C):
         qc = [min(max(int((c[j] - org[j]) / step + 0.5), 0), 65535) for j in range(3)]
         r = int((dist(q, [org[j] + qc[j] * step for j in range(3)]) * 1.0001 + slop) / step) + 2
@@ -222,7 +281,11 @@ def packet(data, flags=0, repeat=False):
         for s in g: starts |= (1 << n) if n else 0; n += s[0]
         u = sum((s[0] + 3) // 6 for s in g); ub = u - len(g)   # pieces of <= 6 triangles
         if u > 15: raise ValueError('nm1: strip units')
-        out.append(struct.pack('<I6H', n << 26 | starts, *qc, r, rs, (min(b''.join(col(s) for s in g)[3::4]) if fmt & COL_USN else 0) | (u | ub << 4) << 8))
+        al = min(b''.join(col(s) for s in g)[3::4]) if fmt & COL_USN else 0
+        T.append((qc, r, rs, al)); out.append(struct.pack('<I6H', n << 26 | starts, *qc, r, rs, al | (u | ub << 4) << 8))
+    # the whole mesh: a sphere on the grid around the batches' spheres, its radius in two steps
+    qm = [min(max((min(q[j] - r for q, r, _, _ in T) + max(q[j] + r for q, r, _, _ in T)) // 2, 0), 65535) for j in range(3)]
+    out[1] = struct.pack('<I6H', min(t[3] for t in T), *qm, int((max(math.dist(q, qm) + r for q, r, _, _ in T) + 1) / 2) + 1, min(t[2] for t in T), max(t[1] for t in T))
     for g in gs:
         st = [b''.join(x) for x in zip(*((data[4 * s[1]:4 * (s[2] - 1)], col(s), data[4 * s[3]:4 * (s[3] + s[0] * (1 if fmt & UV16 else 2))]) for s in g))]
         out += [records(*st)] if fmt & TA else [lit(*st, fmt)] if fmt & LIT else st
@@ -246,17 +309,19 @@ def convert(b, name=''):
     op, on = ch[b'NSOB']; np_, nn = ch[b'NOF0']
     obj = u(op + 8) + B
     nvtx, pvtx = u(obj + 24), u(obj + 28)
+    blended = set()                                       # vertex lists drawn with a material that blends (PRMODE's ABE): their strips stay in order
     clamped = set()                                       # vertex lists drawn with a texture that does not repeat (material + 0x54), or with two
     for i in range(u(obj + 56)):
         ss = u(obj + 60) + B + 20 * i
         for k in range(u(ss + 4)):
             ms = u(ss + 8) + B + 36 * k; mt = u(obj + 20) + B + 8 * u(ms + 24)
             if u(mt) & 0x800 or u(u(mt + 4) + B + 0x54) & 0xFFFF: clamped.add(u(ms + 28))
+            if u(u(mt + 4) + B + 68) & 0x40: blended.add(u(ms + 28))
     rep = []                                              # (file offset, old bytes, new packet, vertex list)
     for i in range(nvtx):
         vl = u(pvtx + B + 8 * i + 4) + B
         qwc, pk = u(vl + 4), u(vl + 8) + B
-        r = packet(b[pk:pk + 16 * qwc], u(vl), i not in clamped)
+        r = packet(b[pk:pk + 16 * qwc], u(vl), i not in clamped, i not in blended)
         if r is None: continue
         if pk < op + 8 or pk + 16 * qwc > op + 8 + on or pk & 15: raise ValueError('nm1: %s: packet %d' % (name, i))
         rep.append((pk, 16 * qwc, r, vl))
@@ -289,4 +354,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v11', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v14', convert)}
