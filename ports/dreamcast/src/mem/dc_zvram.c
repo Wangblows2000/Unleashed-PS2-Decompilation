@@ -139,6 +139,26 @@ static int zv_wanted(void) {
 /* Back once per flip: from the free VRAM, else from the code slots. These grow into the boot range while the calm time runs: then every
  * block the heap gave lay outside it, and the store stayed without its 832 KiB until power-off (bench29b: 9 zframes in main RAM in
  * night SNW, the pool short by as many frames). One code slot a call (its page may have to move, 1 ms). */
+/* One empty zframe to the code slots (dc_cold_l2_grow: they lack exactly one block), while ZV_IDLE of them are empty: 1 MiB of the store stood
+ * unused at a play start (0x18: 720 of 1728 KiB) beside a code cache short of slots, once the title's textures no longer pushed the boot zframes
+ * out. Those given away (zv_given) come back, unlike those the textures took, only when fewer than ZV_IDLE - 2 are empty. 1 = one block freed */
+#define ZV_IDLE 5u
+#define ZV_OWN 4u                             /* never fewer: in play the head slots of pinned code pages are lent to the store, and go back at its end */
+static uint32_t zv_given;
+static uint32_t zv_idle(void) {                         /* empty zframes' worth of blocks */
+    uint32_t vt = 0, vu = dc_zr_vblocks ? dc_zr_vblocks(&vt) : 0;
+    return (vt - vu) / (DC_ZV_FRAME / 2048u);
+}
+static int zv_rest(void) { return zv_given && zv_have + zv_given >= zv_n && zv_idle() >= ZV_IDLE - 2u; }
+unsigned dc_zvram_trim(void) {
+    if (zv_have <= ZV_OWN || !dc_vm_zv_yield || zv_idle() < ZV_IDLE || (dc_zr_frames && dc_zr_frames())) return 0;
+    const uint32_t a = dc_vm_zv_yield();                 /* the emptiest */
+    if (!a) return 0;
+    for (uint32_t k = 0; k < zv_n; k++) if (zv_a[k] == a) zv_a[k] = 0;
+    zv_have--; zv_given++;
+    pvr_mem_free((void *)(uintptr_t)a);
+    return 1;
+}
 unsigned dc_zvram_grow(uint32_t vram_free) {
     unsigned n = 0;
     int heap = 1;
@@ -151,6 +171,7 @@ unsigned dc_zvram_grow(uint32_t vram_free) {
     if (zv_dry) zv_dry--;
     for (uint32_t k = 0; k < zv_n && n < DC_ZV_STEP; k++) {
         if (zv_a[k]) continue;
+        if (zv_rest()) break;
         void *p = NULL;
         int given = 0;
         if (heap && vram_free >= DC_ZV_KEEP + DC_ZV_BLK) {
@@ -169,6 +190,7 @@ unsigned dc_zvram_grow(uint32_t vram_free) {
         irq_restore(old);
         if (!ok) { pvr_mem_free(p); break; }
         zv_a[k] = (uint32_t)(uintptr_t)p; zv_have++; n++;
+        if (zv_given > zv_n - zv_have) zv_given = zv_n - zv_have;
         if (given) break;
         vram_free -= DC_ZV_BLK;
     }

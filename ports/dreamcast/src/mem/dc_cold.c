@@ -837,6 +837,7 @@ static uint32_t l2_window(void) {                         /* once per flip: sets
     }
     return cap;
 }
+extern unsigned dc_zvram_trim(void) __attribute__((weak));   /* src/mem/dc_zvram.c */
 unsigned dc_cold_l2_grow(uint32_t vram_free) {
     unsigned n = 0;
     l2_flip++;                                            /* the idle clock of dc_cold_l2_release_idle */
@@ -858,6 +859,11 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
         l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)p; l2_nv++;
         irq_restore(old);
         vram_free -= L2_BLK; n++;
+    }
+    if (!n && l2_nv < cap && l2_nv < L2_MAX - L2_HEAD && vram_free >= l2_keep && vram_free < l2_keep + L2_BLK && dc_zvram_trim) {   /* one block short: an empty one of the store */
+        uint32_t e = L2_HEAD;
+        while (e < L2_MAX && !(l2s[e] && l2_page[e] == 0xFFFF)) e++;
+        if (e == L2_MAX && dc_zvram_trim()) return 1;     /* the next flip takes it */
     }
     l2_grown += n; l2_count();
     return n;

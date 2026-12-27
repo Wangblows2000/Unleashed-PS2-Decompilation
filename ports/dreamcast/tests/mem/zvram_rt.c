@@ -135,6 +135,7 @@ uint32_t dc_vm_zv_yield(void) {
     return a;
 }
 static uint32_t inuse(void) { uint32_t vt; dc_zr_vblocks(&vt); return dc_zr_frames() * 32 + vt - dc_zr_free_blocks(); }
+static uint16_t put_fit(uint32_t len);
 static void test_yield(void) {
     uint16_t v[32];
     uint32_t vt, vu;
@@ -169,6 +170,23 @@ static void test_yield(void) {
     for (unsigned k = 0; k < 32; k++) { CHECK(check_ref(v[k]), "yield: entry %u back in VRAM", k); free_ref(v[k]); }
     reap_all();
     CHECK(inuse() == 0 && dc_zr_frames() == 0, "yield: store not empty after");
+    /* empty zframes to the code slots: down to 4 empty ones, none back before fewer than 3 are, then all as the store fills */
+    unsigned t = 0;
+    while (t < 99 && dc_zvram_trim()) t++;
+    dc_zr_vblocks(&vt);
+    CHECK(t == NVF - 4 && vt == 4 * 32, "trim: %u zframes went, %u blocks left", t, vt);
+    zv_host_ms += DC_ZV_CALM_MS;
+    for (int k = 0; k < 80; k++) CHECK(!dc_zvram_grow(8u << 20), "trim: taken back at once");
+    static uint16_t w[64]; unsigned nw = 0, back = 0;
+    for (; nw < 64 && back < NVF - 4; nw++) {
+        w[nw] = put_fit(30000);
+        CHECK(!dc_zr_frames(), "trim: a pool frame although VRAM is free (entry %u)", nw);
+        back += dc_zvram_grow(8u << 20);
+    }
+    dc_zr_vblocks(&vt);
+    CHECK(back == NVF - 4 && vt == NVF * 32, "trim: %u zframes back", back);
+    for (unsigned k = 0; k < nw; k++) { CHECK(check_ref(w[k]), "trim: entry %u", k); free_ref(w[k]); }
+    reap_all();
 }
 /* plan item A: lent VRAM zframes (src/mem/dc_cold.c head slots; here plain 64 KiB frames) */
 static uint16_t put_fit(uint32_t len) {          /* as dc_vmem: a pool frame only when the store cannot hold the entry */
@@ -229,6 +247,39 @@ static void test_lend(void) {
     for (int k = 0; k < 64 && dc_zr_compact(); k++) reap_all();
     printf("zvram_rt: lent VRAM: %u zframes lent, %u pool zframes migrated, %u takes refused for room, %u entries\n", NL, fm - (fm > dc_zr_frames() ? dc_zr_frames() : fm), needs, nv);
     CHECK(needs == NL && inuse() == 0 && dc_zr_frames() == 0, "lend: refused takes %u, store after: %u blocks in use, %u pool frames", needs, inuse(), dc_zr_frames());
+}
+/* zframes given to the code slots while head slots are lent (a play), then the store fills at once and the lent ones go home (an area change, the play's
+ * end) with nothing free but pool frames: nothing lost, never more than one step a call, and all back in VRAM later */
+static void test_trim_lent(void) {
+    enum { NL = 14, NE = 60 };
+    uint8_t *lent[NL]; uint16_t v[NE]; uint32_t vt; unsigned t = 0, most = 0, g = 0;
+    for (unsigned k = 0; k < NL; k++) { lent[k] = frame32(); CHECK(dc_zr_vlend((uint32_t)(uintptr_t)lent[k]), "trim lent: vlend %u", k); }
+    while (t < 99 && dc_zvram_trim()) t++;
+    dc_zr_vblocks(&vt);
+    CHECK(t == NVF - 4 && vt == (NL + 4) * 32, "trim lent: %u went, %u blocks (4 own ones stay)", t, vt);
+    zv_host_ms += DC_ZV_CALM_MS;
+    for (unsigned k = 0; k < NE; k++) {          /* more than all the VRAM holds, no flip in between */
+        v[k] = put_fit(16 * 2048 - 4 * k);
+        CHECK(v[k], "trim lent: entry %u refused", k);
+    }
+    const uint32_t u0 = inuse();
+    for (unsigned k = 0; k < NL; k++) {
+        uint32_t need = 0, a = 0;
+        for (int j = 0; j < 4 && !(a = dc_zr_vtake((uint32_t)(uintptr_t)lent[k], &need)) && need && npool; j++) { dc_zr_addframe((uint32_t)(uintptr_t)pool[--npool]); added++; }
+        if (!a) dc_zr_vabort();
+        reap_all();
+        CHECK(a == (uint32_t)(uintptr_t)lent[k], "trim lent: take %u", k);
+        memset(lent[k], 0xDB, DC_ZV_FRAME);
+    }
+    CHECK(inuse() == u0, "trim lent: %u blocks -> %u", u0, inuse());
+    for (unsigned k = 0; k < NE; k++) CHECK(check_ref(v[k]), "trim lent: entry %u after the takes", k);
+    const uint32_t f0 = dc_zr_frames();
+    for (int k = 0; k < 80; k++) { const unsigned n = dc_zvram_grow(8u << 20); g += n; if (n > most) most = n; while (dc_zr_compact()) reap_all(); }
+    dc_zr_vblocks(&vt);
+    CHECK(g == t && most <= DC_ZV_STEP && vt == NVF * 32 && dc_zr_frames() < f0, "trim lent: %u back, %u at once, pool frames %u -> %u", g, most, f0, dc_zr_frames());
+    for (unsigned k = 0; k < NE; k++) { CHECK(check_ref(v[k]), "trim lent: entry %u at the end", k); free_ref(v[k]); }
+    reap_all();
+    printf("zvram_rt: given to the code slots: %u zframes, back %u, at most %u a call; pool frames %u -> 0 at the end\n", t, g, most, f0);
 }
 /* a large VRAM request refused for fragmentation (gs_pvr.c: a 600 KiB screen capture buffer): dc_zvram_release_run
  * through a dc_vm_zv_yield_at stand-in (src/mem/dc_vmem.c's loop over the test's pool frames) */
@@ -480,6 +531,7 @@ int main(void) {
     printf("zvram_rt: injected faults: %s\n", fails == chain_fails ? "ok" : "FAIL");
     test_yield();
     test_lend();
+    test_trim_lent();
     test_run();
     test_probe();
     test_code_slots();
