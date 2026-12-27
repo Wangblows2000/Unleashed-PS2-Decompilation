@@ -60,6 +60,7 @@ Delete this file when the batch is through.
 | c7b7cc8e6 | tests/pvr/quad_run.sh compiles again (hw-iopq 67dd68a42; tests only) | 0 | - |
 | 8bd9e9a25 | body out of the broadphase 0x60CA10 + 0x60CCC0 native (hw-solver; read by a246) | -0.05 EGB | NOT in the c21 discs, from c21b on |
 | 99aa10f24 | lights 0x5202F0 + reset 0x51F240 native (hw-solver; read by a246) | -0.04 DR / TUT, -0.1 EGB, -0.05 CHN | NOT in the c21 discs; differs only for a light kind over 3 |
+| 3ae0e09a9 | comment: the range of light kinds (hw-solver) | 0 | - |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
