@@ -74,6 +74,7 @@ Delete this file when the batch is through.
 | bbe4490a1 | textures out of view stay in VRAM up to 64 KiB (hw-tex2; read by a666, taken by a28a's word) | stalls of 172 and 274 seen in DR | can cost one code slot; __end + 840 B |
 | d54ffddc9 | native_names.py: a build stops at once when native code uses a function name the link will not define | 0 (build check) | the two Makefile lines in a real make; read by a88c43bcc92aad9a1 |
 | 14dcfec96 | GS packets of one register or an equal pair as a record in their DMA tag (hw-regrec) | 0.35-0.4 (estimate) | in the game, console; TEXFLUSH + SCISSOR_1 with equal values would lose the SCISSOR_1 write (follow-up asked) |
+| 9eb598500 | hot.txt: the collision tree walks 0x62F5E0, 0x630FE0 and the motion step 0x5D46C0 are resident again (they were on the last rare page, read again and again in play) | late-stage; not measured | link (_end + 13.4 KiB), game, console |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
