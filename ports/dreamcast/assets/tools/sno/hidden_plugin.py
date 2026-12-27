@@ -13,4 +13,4 @@ def convert(b, name=''):
 
 _h = hashlib.sha1(open(os.path.abspath(__file__), 'rb').read())
 for _f in _FILES: _h.update(os.path.basename(_f).encode() + open(_f, 'rb').read())
-CONVERTERS = {'.wcb': ('hid1-' + _h.hexdigest()[:8], convert)}
+CONVERTERS = {'.wcb': ('hid1-' + _h.hexdigest()[:8], convert)} if _FILES else {}   # no lists in the tree: no converter (build_dc_afs stops at one that converts nothing)
