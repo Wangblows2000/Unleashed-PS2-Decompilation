@@ -624,8 +624,8 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
             open = whole >> (i + c) & 1;
         } else {
             left &= left - 1;
-            /* the batch's room is 12 entries a triangle (NEAR_MAX: the convex most); more, from rounding, only out of what others left */
-            x = cut(d, dend, 12 * (DC_NM1_VMAX - n + i + 1) - ne, e, r + sw * i, sw, ft >> i & 7, swp);
+            /* the batch's room is 12 entries a triangle (the convex most) and 24, at most NEAR_MAX (keep() asks NEAR_ENT of it); more, from rounding, only out of what others left */
+            x = cut(d, dend, 12 * (i + 1 + (n > DC_NM1_VMAX - 2 ? DC_NM1_VMAX - n : 2)) - ne, e, r + sw * i, sw, ft >> i & 7, swp);
             if (__builtin_expect((uint32_t)x - (uint32_t)aside <= 32 * CUT_MAX, 0)) w = aside;
             if (x == w) continue;
         }
@@ -1085,6 +1085,9 @@ NI uint32_t zends(float *const o, const float b, const float f) {
     o[0] = A + B * S.qlo; o[1] = A + B * S.qhi;
     return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 16.0f * f) & (uint32_t)(A * b + B <= 16777200.0f * b);   /* (16: zf rounds another way) */
 }
+/* what a batch of n vertices may take if it is cut: 12 entries a triangle (the convex most) and 24 for rounding's; more of those only out of the chunks TP_LEFT leaves.
+ * Not NEAR_MAX and a chunk each: a list fills its chunks without a gap, and eight such batches asked for more than the pool holds, so meshes near the edge were never kept */
+#define NEAR_ENT(n) (12 * (n))
 static uint32_t kin;                    /* keep's other answer, kept or not: tests() would be 1 for every batch, asked of the whole mesh's sphere without planes and range: inside the drawn
                                          * area (so inside the clipper's window), between the near plane, the far limit and the depth range known, none small.  Holds for the rows' wok.  (The edges'
                                          * rounding decides only whether a batch just outside is drawn) */
@@ -1095,7 +1098,7 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     if (K->wok != S.wgen) lengths();
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
     const float lo = K->lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
-    uint32_t need = h->nv + 8 + TA_CHUNK, am, wide = 0;           /* (a header, a clip rectangle and the strip before it; the chunk's rest).  wide: some depth beyond the range known (0.1 % before its ends) */
+    uint32_t need = h->nv + 8, am, wide = 0;           /* (a header, a clip rectangle and the strip before it).  wide: some depth beyond the range known (0.1 % before its ends) */
     float bm = 3.0e38f, fm = 0.0f, zl[2];                         /* the nearest and the farthest w drawn */
     {                                                             /* the whole mesh first: most have no batch near the near plane or the window's edge */
         const dc_nm1_all_t *const m = dc_nm1_all(h);
@@ -1128,10 +1131,10 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
             if (nc) { TP_NO(2); return 0; }
             if (f < lo) continue;                                 /* behind: not drawn */
             bm = lo;                                              /* (the nearest there is) */
-            need += NEAR_MAX + TA_CHUNK;
+            need += NEAR_ENT(t->ns >> 26);
         } else {
             if (b < bm) bm = b;
-            if (!(b > gb * r)) need += NEAR_MAX + TA_CHUNK;
+            if (!(b > gb * r)) need += NEAR_ENT(t->ns >> 26);
         }
         if (f > fm) fm = f;
     } while (++t < te);
@@ -1989,8 +1992,8 @@ void dc_strip_report(void) {
     printf("skinned: two-layer slices %lu (over 184 entries: %lu), entries in one row %lu, parts with kept light %lu, parts outside %lu (vertices %lu)\n", (unsigned long)dc_skin_stats.sktwo, (unsigned long)dc_skin_stats.skbig, (unsigned long)dc_skin_stats.skrow, (unsigned long)dc_skin_stats.skkept, (unsigned long)dc_skin_stats.skoff, (unsigned long)dc_skin_stats.skoffv);
 #ifndef DC_NOSTATS
     printf("two passes: queues of 1 to %u:", DC_TP_MAX); for (uint32_t i = 1; i <= DC_TP_MAX; i++) printf(" %lu", (unsigned long)dc_tp_stats.len[i]);
-    static const char *const why[8] = { "no depth range", "far limit", "near plane", "depth line", "room / alpha / reads", "first of its list", "depth fit", "state / rows / orthographic" };
-    printf("; not kept:"); for (int i = 0; i < 8; i++) printf(" %s %lu%s", why[i], (unsigned long)dc_tp_stats.no[i], i < 7 ? "," : "\n");
+    static const char *const why[10] = { "no depth range", "far limit", "near plane", "depth line", "room", "first of its list", "depth fit", "state / rows / orthographic", "alpha", "reads" };
+    printf("; not kept:"); for (int i = 0; i < 10; i++) printf(" %s %lu%s", why[i], (unsigned long)dc_tp_stats.no[i], i < 9 ? "," : "\n");
     printf("two passes: run by (address runs meshes):"); for (int i = 0; i < 16 && dc_tp_stats.by[i].n; i++) printf(" %lx %lu %lu", (unsigned long)dc_tp_stats.by[i].pc, (unsigned long)dc_tp_stats.by[i].n, (unsigned long)dc_tp_stats.by[i].m);
     printf("\n");
 #endif

@@ -73,7 +73,7 @@ dc_tp_t *gs_pvr_tp_new(uint32_t need, uint32_t a, const float *zl);
 void gs_pvr_tp_flush(void);
 #ifndef DC_NOSTATS
 /* report only (dc_strip_report "two passes"): lengths of the queues run, meshes not kept by reason, who ran the queue (return address: sh-elf-addr2line) */
-typedef struct { uint32_t len[DC_TP_MAX + 1], no[8]; struct { uint32_t pc, n, m; } by[16]; } dc_tp_stats_t;
+typedef struct { uint32_t len[DC_TP_MAX + 1], no[10]; struct { uint32_t pc, n, m; } by[16]; } dc_tp_stats_t;
 __attribute__((weak)) dc_tp_stats_t dc_tp_stats;
 #define TP_NO(i) (dc_tp_stats.no[i]++)
 #else
