@@ -18,7 +18,7 @@ Values cover the last second (longer, up to 5 s, if no game update landed in it)
 | A | ms per second on AICA / G2 (sound RAM copies and DMA waits) |
 | C | ms per second in code page-ins (includes their disc reads, also counted in D) |
 | T | PVR render timeouts since boot; only shown once there was one |
-| K | n/m: n scenes not rendered because the TA ran out of room; the last picture stayed. m, a sum over all of them: 8 object pointers past their limit (SB_ISTERR bit 3), 4 vertices (bit 2), 1 / 2 the TA's position of the pointers / vertices behind the limit, 16: 32 scenes had a bit although the positions said there was room, the bits are not heeded any more. Only shown once there was one |
+| K | n/m: n scenes not rendered because the TA ran out of room; the last picture stayed. m, a sum over all of them: 8 object pointers past their limit (SB_ISTERR bit 3), 4 vertices (bit 2), 1 / 2 the TA's position of the pointers / vertices behind the limit, 16: 32 scenes had a bit although the positions said there was room, the bits are not heeded any more, 32: large objects were left out of later scenes so that they fit. Only shown once there was one |
 | R | revision of the console's system bus chip (Holly), always the same on one console: 8 = 2.2, 9 = 2.3, 10 = 2.4 / 2.41, 11 = 2.42. **8 or 9 (10 in part): the chip itself can show and even store wrong texture data** (its maker's bug list, no. 28; VQ textures most), no program can prevent it. 11: ruled out |
 | X | faults in video memory (VRAM) since boot, see below |
 | Q | store-queue bursts to the graphics chip that found its FIFO not empty and waited, since boot; only shown once there was one. Not a fault |
