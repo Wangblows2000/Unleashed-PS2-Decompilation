@@ -1707,8 +1707,9 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
                      && rt_store(i)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }   /* unused for a pass: raw tier */
             zs.nzskip++; continue;
         }
-        if (fprot && fprot[i] == 1 && pown[i] == fown[i] && k < zn * 4) {   /* protected: its uses are noted, it is not a victim */
-            if (fref[i] & FR_REF) { fref[i] &= ~FR_REF; flr[i] = zs.stored; cleared = 1; continue; }
+        if (fprot && fprot[i] == 1 && pown[i] == fown[i] && (bgv || k < zn * 4)) {   /* protected: its uses are noted, it is not a victim (for the
+                                                                 * evictor's reserve never: it took 1-14 pages in use an update) */
+            if (fref[i] & FR_REF) { fref[i] &= ~FR_REF; flr[i] = zs.stored; fseen[i] = n64; cleared = 1; continue; }
             if (zs.stored - flr[i] < PROT_COLD) continue;
             fprot[i] = 0; prs.cold++;                            /* unused for PROT_COLD stores: probation */
         }
