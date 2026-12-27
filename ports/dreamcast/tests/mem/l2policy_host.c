@@ -45,6 +45,11 @@ static int l2_move(uint32_t s, const uint8_t *skip) { (void)s; (void)skip; retur
 #define FT_PART 0x8000u
 static void l2_whole(uint32_t s) { (void)s; }
 static int l2_partly(uint32_t s) { (void)s; return 0; }            /* frames filled in parts: l2file_host.c */
+enum { PK_PG = 1, PK_HOT = 3 };                        /* no packed pages here: l2file_host.c */
+static uint32_t pk_n, pk_short;
+static struct { uint16_t pg; uint8_t n, dead, hits; } pk_e[PK_PG];
+static uint8_t *pk_shrink(uint32_t lo, uint32_t hi) { (void)lo; (void)hi; return NULL; }
+static void pk_grow(void) { }
 #include "l2policy_body.inc"
 static int fails;
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)

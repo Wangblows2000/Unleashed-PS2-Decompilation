@@ -39,6 +39,11 @@ int dc_lzp_read_page(const dc_disc_file *f, uint32_t page, void *frame, int urge
  * DC_DISC_REQ_OK, decode it in place (sectors read, or -1). */
 int dc_lzp_page_submit(const dc_disc_file *f, uint32_t page, void *frame, dc_disc_req *r);
 int dc_lzp_page_finish(uint32_t page, void *frame);
+/* a page's sectors on the disc, 0 when it is stored plain; who wants them as they are (called by page_finish before it decodes); and the decode
+ * alone, for sectors that somebody put back at the frame's end */
+uint32_t dc_lzp_packed(uint32_t page);
+extern void (*dc_lzp_got)(uint32_t page, const uint8_t *data, uint32_t bytes);
+int dc_lzp_page_unpack(uint32_t page, void *frame);
 /* Pages [first, first + n) for a bulk fill (L2 head at boot): their sectors in as few reads as fit in `stage`
  * (stage_size bytes, 32-byte aligned), each page decoded into `frame` (a full plain page is passed in the stage) and
  * handed to put(page, data, u). Returns the pages delivered (fewer than n after a read or decode error). */
