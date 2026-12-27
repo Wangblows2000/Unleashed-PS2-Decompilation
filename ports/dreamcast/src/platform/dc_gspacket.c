@@ -97,22 +97,29 @@ static __attribute__((noinline)) uint32_t gp_same(uint32_t k, uint32_t s, uint32
     uint32_t *q = gp_vu.w[k], j = n;
     const uint32_t bit = 1u << k;
     if (gp_vu.ok & bit) {
-        uint32_t x = 0, a = s;
+        uint32_t x = 0;
         do {
-            const uint32_t c = GP_W(a), d = GP_W(a + 4), e = GP_W(a + 8), f = GP_W(a + 12);
+            const uint32_t c = GP_W(s), d = GP_W(s + 4), e = GP_W(s + 8), f = GP_W(s + 12);
             x = (q[0] ^ c) | (q[1] ^ d) | (q[2] ^ e) | (q[3] ^ f);
-            q += 4; a += 16;
+            q += 4; s += 16;
         } while (!x && --j);
         if (!x) return 1;
-        q = gp_vu.w[k]; j = n;
+        q -= 4; s -= 16;   /* those before it are there */
     }
     if (k == GP_MTX) gp_vu.ok &= ~(uint32_t)GP_IN;
     gp_vu.ok |= bit;
+#ifdef __sh__
+    __asm__ __volatile__(
+        "fschg\n"
+        "1: fmov @%0+,dr0\n   add #16,%1\n   fmov @%0+,dr2\n   dt %2\n   fmov dr2,@-%1\n   fmov dr0,@-%1\n   bf.s 1b\n   add #16,%1\n"
+        "fschg" : "+r"(s), "+r"(q), "+r"(j) : : "fr0", "fr1", "fr2", "fr3", "t", "memory");
+#else
     do {
         const uint32_t c = GP_W(s), d = GP_W(s + 4), e = GP_W(s + 8), f = GP_W(s + 12);
         q[0] = c; q[1] = d; q[2] = e; q[3] = f;
         q += 4; s += 16;
     } while (--j);
+#endif
     return 0;
 }
 
