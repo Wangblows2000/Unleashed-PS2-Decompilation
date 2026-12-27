@@ -645,6 +645,9 @@ test-host: th-nncull
 # chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
 th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
 test-host: th-chipdraw
+# parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
+th-param: ; sh tests/asm_c/test_param.sh
+test-host: th-param
 # GS / VIF packet builder native exact replacements (src/platform/dc_gspacket.c) == the translated originals
 th-gspacket:
 	sh tests/asm_c/test_gspacket.sh
