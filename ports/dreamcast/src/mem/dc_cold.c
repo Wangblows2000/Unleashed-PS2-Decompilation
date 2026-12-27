@@ -718,17 +718,29 @@ void dc_cold_frame_put(void *dst, uint32_t key) {
 static struct { uint32_t sa, eo; } fkey[FK_N];
 static uint8_t fk_busy[FK_N];
 static uint32_t fk_hand, fk_hits, fk_miss, fk_puts, fk_ref, fk_nah, fk_uah, fk_nan, fk_uan;   /* .. read ahead, of these asked for later; the same of pages not in the stage's list */
+/* keys by hash: chain heads and links are index + 1, 0 = the end; in it: the keys fk_key gave out. (All 96 were compared, 146 times a reclaim pass, 700 instructions each) */
+#define FK_H 64u
+static uint8_t fk_head[FK_H], fk_next[FK_N];
+static inline uint8_t *fk_chain(uint32_t sa, uint32_t eo) { const uint32_t h = sa ^ eo ^ eo >> 6 ^ eo >> 12; return &fk_head[(h ^ h >> 16) % FK_H]; }
 static uint32_t fk_find(uint32_t sa, uint32_t eo) {      /* key index or FK_N; IRQs off */
-    uint32_t k = 0;
-    while (k < FK_N && !(fkey[k].sa == sa && fkey[k].eo == eo)) k++;
-    return k;
+    uint32_t k = *fk_chain(sa, eo);
+    while (k && !(fkey[k - 1].sa == sa && fkey[k - 1].eo == eo)) k = fk_next[k - 1];
+    return k ? k - 1 : FK_N;
+}
+static void fk_name(uint32_t k, uint32_t sa, uint32_t eo) {   /* key k names this page from now on; IRQs off */
+    uint8_t *p = fk_chain(fkey[k].sa, fkey[k].eo);
+    while (*p && *p != k + 1) p = &fk_next[*p - 1];
+    if (*p) *p = fk_next[k];                             /* (else its first name) */
+    p = fk_chain(sa, eo);
+    fkey[k].sa = sa; fkey[k].eo = eo;
+    fk_next[k] = *p; *p = (uint8_t)(k + 1);
 }
 static uint32_t fk_key(uint32_t sa, uint32_t eo) {        /* the page's key, else one no slot holds, oldest first (<= L2_MAX - L2_HEAD are held); IRQs off */
     uint32_t k = fk_find(sa, eo);
     for (uint32_t n = 0; k == FK_N && n < FK_N; n++) {
         uint32_t c = fk_hand; fk_hand = fk_hand + 1 == FK_N ? 0 : fk_hand + 1;
         if (l2_of[FK_BASE + c] || fk_busy[c]) continue;
-        k = c; fkey[k].sa = sa; fkey[k].eo = eo; fk_pl[k] = fk_ah[k] = 0; fk_ls[k] = fo_find(sa, eo) >= 0; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
+        k = c; fk_name(k, sa, eo); fk_pl[k] = fk_ah[k] = 0; fk_ls[k] = fo_find(sa, eo) >= 0; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
     }
     return k;
 }
