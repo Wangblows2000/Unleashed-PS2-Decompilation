@@ -1019,7 +1019,7 @@ void dc_strip_regs(void) {
     f[8] = f[9] = f[10] = f[11] = 0;
 }
 /* batches side by side in the records and in one chunk go to the vertex loop together: there the next one costs some 6 cycles, a call of its own about 100 */
-typedef struct { const uint32_t *r; uint32_t *d, *e, *c, o, ends[TA_CHUNK / 3 + 3]; } chain_t;       /* first record, first entry, the end of the entries and of the words so far, tests() of the batch that is no more in it; dc_strip_sh4.c's words (a batch has 3 entries or more, but for the rest of one at the chunk's start) */
+typedef struct { const uint32_t *r; uint32_t *d, *e, *c, o, ends[TA_CHUNK / 3 + 3]; } chain_t;       /* first record, first entry, the end of the entries and of the words so far, tests() of the batch that is no more in it; dc_strip_sh4.c's words (a batch has 3 entries or more, afs_plugin.py's unit count fails with fewer; the rest of one at the chunk's start may have 1: 1 + 42 + 1 words and the 0) */
 /* the batches from t on that need no look (in: tests() is 1) and end in this chunk go into q; returns the first that does not, or te */
 NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const dc_nnmesh_pk_t *t, const dc_nnmesh_pk_t *const te, const uint32_t in) {
     uint32_t *d = q->e, *c = q->c, *const dend = L->dend;
