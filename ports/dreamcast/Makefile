@@ -19,7 +19,7 @@ SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics tra
 SRCS   += $(wildcard src/aica/*.c)   # AICA audio (docs/AICA.md)
 SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI Sofdec replacement (docs/MOVIE.md; sdk_map.txt MWSFD block)
 # BENCH=1 (dev only): on-console autoplay benchmark over act 1 of every area (src/platform/dc_bench.c, docs/HW_DIAG.md).
-# BENCH_STAGES=0x06,0x12: subset (stage ids).
+# BENCH_STAGES=0x06,0x12: subset (stage ids); BENCH_STAGES=boss: the nine bosses.
 BENCH  ?= 0
 # PROF=1 (dev only): SH-4 sampling profiler, src/prof/dc_prof.c (TMU1 interrupt, started by a constructor; prints a
 #   PROF window to serial every PROF_PERIOD ms, or every PROF_FRAMES rendered frames when set; host side
@@ -230,7 +230,7 @@ GAME_WRAPS += func_0051D590 func_0051D470 func_00518EE0 func_00517A20 func_00517
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
 GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0 func_000F60E0
 # effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, model draw 0x101120, particle update 0x1054A0
-GAME_WRAPS += func_00101890 func_00101120 func_001054A0
+GAME_WRAPS += func_00101890 func_00101120 func_001054A0 func_00101E20
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
@@ -350,7 +350,7 @@ GAME_WRAPS += func_005F3840 func_005CABB0
 GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
 # scale, sphere and box against the view volume, per-node cull word; seven leaves inlined
-GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0
+GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0 func_005169E0 func_005325B0 func_00516B50 func_005339B0 func_0041C2F0 func_0041D8B0
 # course / scenery model draw: displayer to object draw, empty passes left at once (src/platform/dc_chipdraw.c, host test th-chipdraw)
 GAME_WRAPS += func_00113570 func_00113790 func_00113A20 func_000D9580
 # model file bind: resident copy of the object's sphere, for the tests of both files above (src/platform/dc_nnsphere.c)
@@ -371,6 +371,15 @@ GAME_WRAPS += func_00540010 func_0053FE40 func_0053FA20
 GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_0052C660 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_00533680 func_00533220   # dc_meshcull.c: NN rigid mesh-set loops with their cull (docs/VU1.md "Mesh-set cull")
 GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
+# Stats discs: stubs in front of the functions pinned.py lets go to .cold, which look whether one is entered with interrupts masked or on the
+# interrupt thread (src/platform/dc_maskwatch.c). Functions a native file wraps are left out: their callers come to the native one.
+MASKWATCH := $(if $(filter 1,$(NOSTATS)),,$(filter-out $(GAME_WRAPS),$(shell grep -v '^\#' src/mem/unpinned.txt)))
+OBJS += $(if $(MASKWATCH),build/obj/maskwatch.o)
+build/maskwatch.S: src/mem/unpinned.txt tools/maskwatch.py Makefile build/game/objs.list   # (gamelink.py writes closure.txt with it: only names of this link)
+	python3 tools/maskwatch.py $@ build/maskwatch.wraps build/game/closure.txt $(MASKWATCH)
+build/obj/maskwatch.o: build/maskwatch.S
+	@mkdir -p $(dir $@)
+	kos-cc -c $< -o $@
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
 # line (GAME_WRAPS), never the game objects (docs/BUILD_PERF.md).
@@ -489,15 +498,17 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # GAMETEXT: markers around the game objects: every resident game object's text lies between them (input-file order),
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
-GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/litpack.py tools/lit/elf_lit.py src/mem/lit_reads.xz tools/cold_head_check.py tools/movca_order.py | build/coldlz build/litopt   # GAME_WRAPS
+GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(if $(MASKWATCH),@build/maskwatch.wraps) $(EMIT_RELOCS)
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/litpack.py tools/lit/elf_lit.py tools/lit/paste.py src/mem/lit_reads.xz tools/cold_head_check.py tools/movca_order.py | build/coldlz build/litopt   # GAME_WRAPS
 	python3 tools/native_names.py
-	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
+	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS) $(if $(MASKWATCH),$$(sed s/.*=// build/maskwatch.wraps))" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not)
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	$(call PLACECHECK,build/hole.txt) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(call PLACECHECK,-); } || { rm -f $@; false; }   # the listed functions and objects lie at their cache indexes; the padding of .bss is used; _end below END_LIMIT
+	cp -f $@ build/prelit.elf   # for make litcheck: one file, overwritten by every link
 	python3 tools/litpack.py $@ src/mem/lit_reads.xz build/litopt || { rm -f $@; false; }   # the pool words a run reads side by side, near calls without a literal
+	-python3 tools/prof/blkmiss.py $@   # names the hot functions without the block layout of src/mem/blocks.txt; ends no build
 	python3 tools/cold_head_check.py $@ || { rm -f $@; false; }   # play..load tiers inside the pinned VRAM head (dc_cold.c L2_HEAD)
 	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \
 	  [ ! -s build/wraps.miss ] || { echo "GAME_WRAPS nothing calls (vtable-only functions are named func_XXXXXXXX in fnptr.c):" `cat build/wraps.miss`; rm -f $@; false; }
@@ -506,6 +517,10 @@ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list buil
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
 	if [ -f build/COLD.plain ]; then mkdir -p $(DISC) && build/coldlz build/COLD.plain $(DISC)/COLD.BIN && python3 tools/coldsum.py build/COLD.plain $(DISC)/COLDSUM.BIN; else rm -f $(DISC)/COLD.BIN $(DISC)/COLDSUM.BIN; fi || { rm -f $@; false; }
+# the linked game before and after tools/litpack.py is the same program (once a batch; about 1 GB of memory): ends with an error at any
+# difference that tools/prof/blkcheck.py does not name as harmless
+.PHONY: litcheck
+litcheck: ; python3 tools/prof/blkcheck.py --litpack $(TARGET) build/prelit.elf
 build/litopt: tools/lit/litopt.c
 	@mkdir -p build
 	cc -O2 -Wall -Wextra -o $@ $< -lm
@@ -643,7 +658,7 @@ th-motion:
 	sh tests/asm_c/test_motion.sh
 test-host: th-motion
 # particle draw preparation and update (src/platform/dc_particle.c) == the translated originals
-th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh
+th-particle: ; sh tests/asm_c/test_particle.sh && sh tests/asm_c/test_partupd.sh && sh tests/asm_c/test_fxlate.sh
 test-host: th-particle
 # its quad packet drawn without the VU1 kernels (src/platform/dc_quad.c) == the kernels' TA entries; needs the host objects of tests/vu1/Makefile
 th-quad: ; if ls build-vu1/obj/vu1_gen_*.o >/dev/null 2>&1; then sh tests/vu1/quad_eq.sh; else echo "quad_eq: SKIP (no build-vu1/obj)"; fi
@@ -652,6 +667,9 @@ test-host: th-quad
 th-nncull:
 	sh tests/asm_c/test_nncull.sh
 test-host: th-nncull
+# rings: their draws in the same file == the translated originals
+th-rings: ; sh tests/asm_c/test_rings.sh
+test-host: th-rings
 # chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
 th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
 test-host: th-chipdraw
@@ -764,6 +782,8 @@ test-host: th-gdread
 # text lines 0034CDA0 / 0034DA10 (src/platform/dc_csddraw.c): the same quads and registers as the originals, one packet a line
 th-textline: ; sh tests/asm_c/test_textline.sh
 test-host: th-textline
+th-cardpage: ; bash tests/vmu/cardpage.sh
+test-host: th-cardpage
 # 2D quads of the GIF parser (src/pvr/gs_pvr.c quad_run) == packed_fast, quad by quad
 th-quadrun: ; sh tests/pvr/quad_run.sh
 test-host: th-quadrun
@@ -782,6 +802,7 @@ th-meshcull:
 # assembly kernels (dc_xfpoint.h, dc_drawsub.c, dc_meshcull.c) on a small SH-4 interpreter, no emulator
 th-sh4kern:
 	sh tests/sh4/kern.sh
+	sh tests/sh4/maskwatch.sh
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
 # BENCH=1 disc: ms per update averaging (src/platform/dc_bench_stat.h) on made-up update times
@@ -872,7 +893,7 @@ $(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
 # The AICA plugin also splits every SE bank: its wave data (SPU part) goes to $(DISC)/SEBANK.BIN, written by the same run
 # (plugin PACK); the AFS leaf keeps a stub and DCZ2 SKIP segments the reader never writes (docs/AICA.md "SE bank pack").
-$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/afs_order.txt $(A)/afs_grid.txt $(A)/tools/sno/afs_plugin.py | $(A)/manifest.csv
+$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/sno/strips.c $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/afs_order.txt $(A)/afs_grid.txt $(A)/tools/sno/afs_plugin.py | $(A)/manifest.csv
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) --tags $@ && touch $@
 # The stamp holds the converter tags the AFS was built with; AFS_TAGCHECK fails when they differ from the tree's (a seeded or

@@ -34,6 +34,7 @@ typedef struct { const char *name; uint8_t id, area; uint16_t no; uint8_t night,
  * day act 1 where the console hung (user 2026-12-25). Mark '?': a wait ran out, the place was not reached. */
 
 extern int dc_fskip_mode;
+extern uint32_t dc_disc_bench[3];   /* dc_disc.c */
 
 static bstat_t upd;
 static volatile int measuring;
@@ -190,6 +191,8 @@ static void add_row(const char *fmt, ...) {
     printf("BENCH| %s\n", rows[nrows]);
     nrows++;
 }
+/* A test run plays only some rows: the first one and how many (0: to the end), poked by its pad before the title (tests/input/bench/rows.pad); a console plays all */
+volatile uint32_t dc_bench_first, dc_bench_count;
 void dc_bench_tick(void) {
     static int st = ST_BOOT, k;
     static run_t run;
@@ -210,6 +213,7 @@ void dc_bench_tick(void) {
     switch (st) {
     case ST_BOOT:
         if (!run_steps(&run, bench_boot, NELEM(bench_boot), now)) return;
+        if (dc_bench_first < NSTAGE) k = (int)dc_bench_first;
         st = ST_POKE;
         return;
     case ST_POKE:
@@ -310,8 +314,9 @@ void dc_bench_tick(void) {
         if (pass_st == 1) { pass_st = 0; snprintf(pass_row, sizeof pass_row, "PASS2 not run: no frame in 20 s"); }
         printf("BENCH| %s\n", pass_row);
         st = ST_DONE;
-        snprintf(note, sizeof note, "DONE %d st, %lu s. c=countdown !=left ?=lost", NSTAGE,
-                 (unsigned long)((now - t_start) / 1000));
+        /* gd: longest good read, ms; good read after the drive's longest pause, ms / s of the pause */
+        snprintf(note, sizeof note, "DONE %lus c cap ! left ? lost gd %lu, %lu/%lus", (unsigned long)upto((now - t_start) / 1000, 9999),
+                 (unsigned long)upto(dc_disc_bench[0], 99999), (unsigned long)upto(dc_disc_bench[1], 99999), (unsigned long)upto(dc_disc_bench[2], 999));
         printf("BENCH| %s\n", note);
         dc_bench_final = 1;                         /* the watcher thread takes the screen */
         return;
@@ -321,7 +326,7 @@ next:
     measuring = 0;
     p_btn = 0; p_lx = p_ly = 0;
     memset(&run, 0, sizeof run);
-    if (++k < NSTAGE) { st = ST_POKE; return; }
+    if (++k < NSTAGE && (!dc_bench_count || (uint32_t)k < dc_bench_first + dc_bench_count)) { st = ST_POKE; return; }
     k = 0;
     note[0] = 0;
     snprintf(pass_row, sizeof pass_row, "PASS2 running: 1 to 4 passes, errors before: %lx", (unsigned long)dc_holly_err);   /* the hang report's S is the test's */

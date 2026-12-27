@@ -53,9 +53,10 @@ extern void dc_sifrpc_complete(uint32_t token) __attribute__((weak));
 /* src/mem/dc_vmem.c (weak: the tests/vmu ELFs link without it) */
 extern void *dc_vm_anon_carve(uint32_t bytes) __attribute__((weak));
 extern int dc_vm_anon_uncarve(void *p) __attribute__((weak));
+extern int dc_vm_add_anon(uint32_t va, uint32_t size) __attribute__((weak));
 
 typedef struct {
-    mcc_t *card;             /* port 0: static; port 1: allocated when its card first attaches (docs/MEMORY_FIT.md #8) */
+    mcc_t *card;             /* card_new(); port 0: at init, port 1: when its card first attaches (docs/MEMORY_FIT.md #8) */
     int mport, munit;        /* bound maple device, -1 none */
     uint32_t gen;            /* attach/detach generation the session belongs to */
     int fresh;               /* next GetInfo reports "new card" */
@@ -63,7 +64,18 @@ typedef struct {
     uint32_t lcd_commits;    /* commits of this card when the LCD was last drawn (redrawn after each save) */
 } port_t;
 static port_t P[NPORT];
-static mcc_t card0;
+/* The cards' state (22 KiB each) is used by memory card calls only: it lies in a pageable page of its own (dc_vmem ANON, thread
+ * context: the game's calls and the worker), which takes a frame at a save or load and leaves it like any unused page. busy[p]:
+ * a call has used card p since the worker last found nothing to write: the 500 ms check touches the page only then.
+ * 0x52000000: after the IOP's blocks (src/aica/iop_env.c SYSMEM_END). No ANON pool (test ELFs): KOS heap. */
+#define CARD_VA 0x52000000u
+_Static_assert(NPORT * ((sizeof(mcc_t) + 31) & ~31u) <= 0x10000u, "the cards' page");
+static uint8_t busy[NPORT];
+static mcc_t *card_new(int p) {
+    static int8_t anon;
+    if (!anon) anon = dc_vm_add_anon && dc_vm_add_anon(CARD_VA, 0x10000u) >= 0 ? 1 : -1;
+    return anon > 0 ? (mcc_t *)(uintptr_t)(CARD_VA + (uint32_t)p * ((sizeof(mcc_t) + 31) & ~31u)) : malloc(sizeof(mcc_t));
+}
 static volatile uint32_t maple_gen[4][3];   /* per Maple slot, bumped by memory-card attach/detach (IRQ context) */
 static mutex_t lock = MUTEX_INITIALIZER;
 static semaphore_t work;
@@ -192,7 +204,7 @@ static int session(int p) {
         return MC_NOCARD;
     }
     if (!s->card) {   /* first card for this port: its state is allocated now and kept (not in IRQ context) */
-        mcc_t *c = malloc(sizeof *c);
+        mcc_t *c = card_new(p);
         if (!c) return MC_NOCARD;
         card_init(p, c);
     }
@@ -217,6 +229,7 @@ static int exec(job_t *j, int io) {
         uint32_t fd = j->w[0];
         if (fd >= NPORT * MC_MAXFD) return MC_DENIED;
         port = FD_PORT(fd);
+        busy[port] = 1;
         rc = session(port); c = P[port].card;
         if (!c) return MC_NOCARD;   /* port never had a card: no fd can be open on it */
         if (rc || c->fd[FD_LOCAL(fd)].used == 2) {   /* card gone or replaced under an open file */
@@ -243,6 +256,7 @@ static int exec(job_t *j, int io) {
     }
     if (fno == 0x10 || fno == 0x11 || fno == 1) { port = (int)j->w[1]; if (j->w[2] != 0 || port < 0 || port >= NPORT) return MC_NOCARD; }
     else { port = (int)j->w[0]; if (j->w[1] != 0 || port < 0 || port >= NPORT) return MC_NOCARD; }
+    busy[port] = 1;
     if (session(port)) {
         if (fno == 1) { uint32_t *sc = ptr(j->w[7]); if (sc) { sc[0] = 0; sc[1] = 0; sc[0x90 / 4] = 0; } }
         return MC_NOCARD;
@@ -325,7 +339,7 @@ static void *worker(void *a) {
             continue;
         }
         for (int p = 0; p < NPORT; p++)   /* abandoned changes (no icon.sys close) reach the VMU after 3 s idle */
-            if (P[p].card && P[p].card->mounted && mcc_dirty(P[p].card) && !session(p)) {
+            if (busy[p] && (busy[p] = P[p].card && P[p].card->mounted && mcc_dirty(P[p].card)) && !session(p)) {
                 int rc = mcc_idle_commit(P[p].card, 1, (uint32_t)timer_ms_gettime64(), IDLE_COMMIT_MS);
                 work_release();
                 if (rc) printf("VMU: idle commit port %d -> %d\n", p, rc);
@@ -393,7 +407,7 @@ void dc_rpc_mc_stats(void) {
 
 void dc_rpc_mc_init(void) {
     for (int p = 0; p < NPORT; p++) { P[p].card = 0; P[p].mport = -1; P[p].fresh = 1; }
-    card_init(0, &card0);
+    { mcc_t *c = card_new(0); if (!c) { printf("VMU: no memory for the card state\n"); return; } card_init(0, c); }
     sem_init(&work, 0);
     maple_attach_callback(MAPLE_FUNC_MEMCARD, maple_cb, 0);
     maple_detach_callback(MAPLE_FUNC_MEMCARD, maple_cb, 0);

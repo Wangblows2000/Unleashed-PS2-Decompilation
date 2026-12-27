@@ -66,7 +66,7 @@ typedef struct {
     uint32_t fogmask, rgbor; const uint8_t *alut; uint32_t mode;
     uint32_t list, serial, textured, avmin;
     const struct dc_nm1 *h; const dc_rows_t *K;
-    uint32_t in;                        /* dc_strip.c kin: every batch is inside the drawn area it was kept with (K->wok) */
+    uint32_t in;                        /* dc_strip.c kin: whole()'s answer for the drawn area it was kept with (K->wok) */
 } __attribute__((aligned(32))) dc_tp_t;
 extern uint32_t dc_tp_n;                          /* records waiting */
 dc_tp_t *gs_pvr_tp_new(uint32_t need, uint32_t a, const float *zl);

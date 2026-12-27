@@ -155,7 +155,6 @@ class Replay:
     def play(s, seg, night):
         at = s.at; q = list(s.pages(seg)); ovl = sorted({p for _, p in q if p >= 256})
         want = [w for w in (next((p for p in ovl if p < 288), None), next((p for p in ovl if p >= 288), None)) if w]   # hot prefix of each window: about a page
-        want += list(range(at['vu1_play'] // PG, (at['vu1_play_end'] - 1) // PG + 1))[:3]
         for a, b in ((at['play'], at['day']), (at['night'], at['pt']) if night else (at['day'], at['night']), (at['pt'], at['menu'])):
             want += [p for p in range(a // PG, (b + PG - 1) // PG) if p not in want]
         for p in dict.fromkeys(want):

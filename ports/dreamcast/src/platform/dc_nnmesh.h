@@ -33,8 +33,8 @@ typedef struct dc_nm1 {
  * DC_NM1_TA: instead 5 words a vertex: uv, position (3), colour as PVR ARGB, every byte min(255, 2 x).  z: the smallest GS alpha byte of a colour batch;
  * its upper byte (every format): u | (u - strips) << 4, u = the batch's strips cut into pieces of <= 6 triangles as the TA stores them (dc_strip.c less). */
 /* A rigid mesh's first entry is the whole mesh's (not counted in nb): a sphere holding every batch's sphere, centre q, radius 2 r2; the smallest and the largest batch rs / r;
- * am: the smallest of the batches' alphas */
-typedef struct { uint32_t am; uint16_t q[3], r2, rsmin, rmax; } dc_nm1_all_t;
+ * am: the smallest of the batches' alphas; umax, vmax: the largest |u| and |v|, uv's units x 256, rounded up (4095: that or more; 0: not said, format v16 and older) */
+typedef struct { uint32_t am : 8, umax : 12, vmax : 12; uint16_t q[3], r2, rsmin, rmax; } dc_nm1_all_t;
 /* DC_NM1_LIT: 6 words a vertex: s16 uv[2], position (3), s16 normal[3] (x 4096 with N16: the exporter's bits, else x 32767), 0 */
 #define DC_NM1_SKIN  0x40u                  /* fmt: a skinned mesh, below; DC_NM1_BONE1: its vertex list's flags are 0x31, not 0x11 */
 #define DC_NM1_BONE1 0x04u

@@ -65,6 +65,11 @@
 #define TIE  0x80u
 
 #ifndef DC_DBGIO_RING
+#ifdef DC_NOSTATS
+#define DC_DBGIO_RING 8192u          /* game disc: no census lines, the static ring only; 64 KiB more for the game's pages */
+#endif
+#endif
+#ifndef DC_DBGIO_RING
 #define DC_DBGIO_RING 65536u         /* power of two, KOS heap: g55 DR census peak ~110 KB / 10 s, PROF window <= 100 KB */
 #endif
 #define RING0 (DC_DBGIO_RING < 8192u ? DC_DBGIO_RING : 8192u)   /* static: before init, and if the heap has no room */

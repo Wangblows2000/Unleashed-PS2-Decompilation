@@ -9,8 +9,9 @@
  * Planted faults it must catch: tex_view without nz, without khi, without the DT test, with a note for a banded view or for a CLUT outside the set;
  * pal_bind without the CLUT format bit of ub_t.pu or CSA in its test; pal_bind_new that leaves pu of units it writes; upl_release or rs_free that leave pu; rs_wake without its test
  * of the order; pd_sync_run that takes a set with a gap as one span; pd_live that takes a set asleep for a live one;
+ * pd_leave (-DCALM=2) without the test for a gap, for the newer packet's begin or end, or for a live set, or that leaves PD_BIT;
  * view_get_new without klo = 0; a page away whose snapshot keeps its number when the asset is written (snap_new out of mk).
- * Exit 0: all as expected. Run it also with -DCALM=1, -DVIEW_MAX=32 and 64 (view table full), -DGS_PVR_RUN_CHECK=1 (the self-check of
+ * Exit 0: all as expected. Run it also with -DCALM=1 and 2, -DVIEW_MAX=32 and 64 (view table full), -DGS_PVR_RUN_CHECK=1 (the self-check of
  * gs_pvr_runchk.h must agree with the oracle). */
 #define _GNU_SOURCE
 #include <stdint.h>
@@ -23,7 +24,7 @@
 #define UPL_MAX 352
 #endif
 #ifndef VIEW_MAX
-#define VIEW_MAX 384
+#define VIEW_MAX 256
 #endif
 #ifndef VRAMSZ
 #define VRAMSZ (512u<<10)
@@ -178,7 +179,7 @@ static void patch(int a,int p){ asset*X=&A[a]; int d=0x1000+(int)rnd(10)*24+(int
 static void packet(int a,int p){ asset*X=&A[a]; if(!(X->built>>p&1)) build(X,a,p);
   const int xp=(a+p)&1, np=SPLIT(X)?2:1;
   for(int h=0;h<np;h++){ uint32_t *q=X->pkt[p]+36*h; npk_++;
-  uint32_t n=rnd(12)?gs_pvr_upl_run(q):0; nrun+=n!=0;
+  uint32_t n=rnd(CALM>1?400:12)?gs_pvr_upl_run(q):0; nrun+=n!=0;
   if(!n) for(int i=h;i<(np==2?h+1:X->ntr);i++){ uint32_t x=xp&&!i; dc_gs_gif_stream((uint64_t*)(q+4),5+x); q+=24+4*x; dc_gs_gif_stream((uint64_t*)(uintptr_t)q[1],X->nl[i]); q+=4; } }
   for(int i=0;i<X->ntr;i++){ uint32_t b=X->pd[p][i]; if(dt_on&&b<dt_at+40&&dt_at<b+X->blocks[i]) dt_on=0; m_cut(b,b+X->blocks[i],0); M[nm].b0=b;M[nm].b1=b+X->blocks[i];M[nm].a=a;M[nm].k=i;M[nm].snap=*X;if(i&&X->other>>p&1)M[nm].snap.kind=K_T8NC;nm++; } }
 static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp,unsigned csa){
@@ -220,11 +221,12 @@ int main(int c,char**v){ tgr_chg=0; tg0=tg1=0; rng=c>1?atoi(v[1]):1; long ops=c>
   for(int a=0;a<NA;a++){ A[a].leaf=lo+a*16384; for(int i=0;i<8192;i++) A[a].leaf[8192+i]=(uint8_t)(i*7+(i>>8)*31+a*13+0x55); mk(a,1+rnd(ids)); for(int p=0;p<8;p++) A[a].pkt[p]=pb_[a][p]; }
   uint32_t base[32]; for(int i=0;i<32;i++) base[i]=0x1000+i*24;
   #define SETP(a) for(int p=0;p<8;p++){ asset*X=&A[a]; uint32_t b=base[rnd(nbase)]+(rnd(6)?0:rnd(9)); X->pd[p][0]=b; X->pd[p][1]=X->kind==K_BAND||rnd(4)?b+X->blocks[0]:base[rnd(nbase)]+12; if(X->pd[p][1]<X->pd[p][0]+(int)X->blocks[0]&&X->pd[p][0]<X->pd[p][1]+(int)X->blocks[1]) X->pd[p][1]=b+X->blocks[0]; \
-    if(X->ntr==2&&X->kind!=K_BAND&&!rnd(4)){ X->pd[p][1]=b; X->pd[p][0]=b+X->blocks[1]+(rnd(3)?0:rnd(9)); } }   /* the game's layout: the CLUT first and lowest, its texture right behind it; one in four the other way round */
+    if(X->ntr==2&&X->kind!=K_BAND&&!rnd(4)){ X->pd[p][1]=b; X->pd[p][0]=b+X->blocks[1]+(rnd(3)?0:rnd(9)); } \
+    if(CALM>1&&p) X->pd[p][1]=X->pd[p][0]+X->pd[0][1]-X->pd[0][0]; }   /* the game's layout: the CLUT first and lowest, its texture right behind it; one in four the other way round */
   for(int a=0;a<NA;a++) SETP(a)
   int win=0; static dc_tex dt={(void*)64,3u<<27,512,256,0,0}; int bound=0;
   for(long o=0;o<ops;o++){ uint32_t w=rnd(100);
-    if(w<45){ int a=(win+rnd(CALM?12:24))%NA; packet(a,rnd(rnd(3)?2:8)); if(CALM&&rnd(2)) for(int r=rnd(24);r--;) packet((win+rnd(6))%NA,0);   /* more textures than draws: put off (pd) */
+    if(w<45){ int a=(win+rnd(CALM?12:24))%NA; packet(a,rnd(rnd(3)?2:8)); if(CALM&&rnd(2)) for(int r=rnd(CALM>1?60:24);r--;) packet((win+rnd(CALM>1?16:6))%NA,CALM>1?rnd(3):0);   /* more textures than draws: put off (pd); 2: an asset's packets for several addresses, its uploads always as far apart, as the game's (pd_leave) */
       if(rnd(3)){ int m=nm-1; if(m>=0){ asset*X=&M[m].snap; int t=X->ntr==2&&X->kind!=K_BAND; uint32_t tb=M[m].b0, cb=tb; if(X->kind==K_BAND) tb=M[m-1].b0; else if(t) cb=M[m-1].b0; draw(tb,X->psmt,X->tw,X->th,cb,X->kind==K_PAL8&&!rnd(4)?rnd(3):0); } } }
     else if(w<85){ if(nm){ int m=rnd(nm),k=rnd(nm); asset*X=&M[m].snap; draw(rnd(20)?M[m].b0:M[m].b0+rnd(4),rnd(20)?X->psmt:0x13,X->tw-(rnd(20)==0),X->th,M[k].b0,rnd(8)?0:rnd(4)); } }
     else if(w<92) dc_dma_chain_serial++;
@@ -237,7 +239,7 @@ int main(int c,char**v){ tgr_chg=0; tg0=tg1=0; rng=c>1?atoi(v[1]):1; long ops=c>
       for(int m=0;m<nm;m++) if(M[m].k==1&&M[m].snap.kind==K_BAND&&rnd(2)) bm=m;               /* the second band of a texture just drawn goes */
       if(bm>=0){ B=M[bm].snap; b0=M[bm].b0; b1=b0+1; bt=b0-B.blocks[0]; draw(bt,0,B.tw,B.th,bt,0); pd_sync(); }
       for(int k=us_lt(b0),e=us_lt(b1);k<e;k++) no=us_put(uo,no,us[k]); for(int k=0;k<no;k++) if(ub[uo[k]].set) upl_sleep(uo[k]); else upl_release(uo[k]); CM(cm_cut(b0,b1)); m_cut(b0,b1,1); if(bm>=0) draw(bt,0,B.tw,B.th,bt,0); }
-    else { if(bound){ dc_gs_pvr_unbind(bound); bound=dt_on=0; } else if(!rnd(3)){ bound=0x1000+24*rnd(nbase); if(dc_gs_pvr_bind_dt(bound,40,&dt)) bound=0;
+    else { if(bound){ dc_gs_pvr_unbind(bound); bound=dt_on=0; } else if(!rnd(CALM>1?40:3)){ bound=0x1000+24*rnd(nbase); if(dc_gs_pvr_bind_dt(bound,40,&dt)) bound=0;
            else { dt_at=bound; dt_on=1; int m=m_at(bound); asset*X=m>=0?&M[m].snap:NULL; draw(bound,X&&X->psmt!=0x13?X->psmt:0,X?X->tw:9,X?X->th:9,bound,0); } } if(rnd(3)==0){ tg0=0x1000+rnd(200); tg1=tg0+rnd(30);} else tg0=tg1=0; }
     if(!(o&15)) inv(); }
 #ifdef GS_PVR_RUN_CHECK

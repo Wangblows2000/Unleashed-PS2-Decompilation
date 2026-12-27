@@ -176,7 +176,8 @@ another target, offset or scissor (`geo_build`); another alpha table (`fk_alut`)
 
 **The whole mesh first (hw-mesh22, NOT MEASURED).** The packet has one sphere around all batches (docs/VU1.md, `dc_nm1_all_t`). `keep`: that sphere between near plane and far limit, inside the
 known depth range and away from the clipper's window = every batch is, so the loop over the batches is skipped; wholly behind the near plane = nothing is kept or drawn. Any other mesh: the loop, as before.
-`plain_go` (`whole`): the sphere inside the drawn area, between the depth limits, no small batch possible = every batch would get `tests() == 1`: no `planes`, no `range`, no test per batch. It works in the
+Since hw-whole this is a function, `whole`, that `strip_run` asks too. Its answers: W_OUT (nothing to draw), W_DEEP (only the edges can say anything: `edge_planes`), W_IN.
+`plain_go`: the sphere inside the drawn area, between the depth limits, no small batch possible = every batch would get `tests() == 1`: no `planes`, no `range`, no test per batch. It works in the
 model's units with lengths made once for the rows and the drawn area (`WM`, invalid with `S.grid = NULL`). A drawn area not inside the clipper's window never counts as whole.
 Compared (`run_eq.sh`, hw-c21 9556c5865 with v11 packets against this with v14 ones, 48 frames, 3,624 meshes): all 694 lists sent are the same word for word, so are each mesh's entries, depth fit and scene;
 727 meshes kept (737 before: 10 wholly behind the near plane). Two `vq` lines differ (frames 20 and 21, mesh 24), so the script says FAIL: a mesh behind the near plane no longer ends the strip of the drawn

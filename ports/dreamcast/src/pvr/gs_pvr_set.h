@@ -186,7 +186,7 @@ gen:
  *  - whoever reads or changes us[], ub[].st, rset_t.nz or uploads as live calls pd_sync first: every way into them does (xfer_begin,
  *    run_new, tv_find, clut_upl, seg_ensure, tex_evict, rs_evict, rs_steal, detach, flip, report);
  *  - tex_view answers without that when no later packet touched the span of its set (pd_live), the usual case: the texture sent last;
- *  - a set written down has PD_BIT in nz: it is neither live nor asleep for anybody else, does not move and does not end before pd_sync.
+ *  - a set written down has PD_BIT in nz: it is neither live nor asleep for anybody else, does not end before pd_sync and does not move, but by pd_leave.
  * What pd_sync leaves = the packets one after the other: from the newest back, an upload is live if no newer one touches its blocks; its
  * blocks lose what lay there in any case. */
 #define PD_N 64u
@@ -263,6 +263,24 @@ static inline __attribute__((always_inline)) uint32_t pd_live(uint32_t s, uint32
         if (lo < pd[k].hi && pd[k].lo < hi) return 0;
     }
     return 1;
+}
+/* Set S1, written down but asleep before (nz: all its uploads and PD_BIT), and one newer packet without a gap lies over all of its span: what
+ * pd_sync would leave of it is a set asleep, and the newer packet stands for its blocks.  It is asleep as a whole again: 1.  (Its notes stay:
+ * without PD_BIT pd_sync passes them by; sent again, its new note comes first.)  Else 0, nothing done.  The game sends an asset to another
+ * address nearly every time: 171 of 354 packets an update late in the first stage, 135 of them from under such a packet. */
+static __attribute__((noinline)) uint32_t pd_leave(rset_t *S1) {
+    const uint32_t s = (uint32_t)(S1 - rs), lo = S1->lo, hi = S1->hi;
+    if (S1->nz != (S1->n | PD_BIT)) return 0;
+    for (uint32_t k = pd_n; k--; ) {
+        if (pd[k].s == s) return 0;
+        if (pd[k].lo > lo || pd[k].hi < hi) continue;
+        const rset_t *const T = &rs[pd[k].s];
+        const uint32_t a = UB_R(T->slot[0]), b = UB_R(T->slot[T->n - 1]);
+        if (T->n != 1 && a >> 16 != (b & 0xFFFF) && b >> 16 != (a & 0xFFFF)) continue;      /* (a set moves as a whole: as it was when it was sent) */
+        S1->nz = S1->n; rs_tick[s] = (uint8_t)park_tick;
+        return 1;
+    }
+    return 0;
 }
 static void rs_span(rset_t *S1) {
     const ub_t *const A = &ub[S1->slot[0]], *const B = &ub[S1->slot[S1->n - 1]];

@@ -192,7 +192,7 @@ static void io_account(uint32_t lba, uint32_t n, uint64_t emu_us) {
 static volatile uint32_t g_at = ~0u;        /* the sector after the last command: where the drive stands (~0 unknown) */
 static volatile uint32_t g_cmd_t0, g_cmd_lba, g_cmd_n;   /* hang report: running drive command, start us | 1 (0 = none) */
 static uint32_t g_nfile;                    /* files known (files_load): the disc is up */
-static int g_opt;                           /* the reader's request is optional: a read that stays bad is its caller's to drop */
+static int g_opt;                           /* dc_disc_req.opt of the reader's request */
 static void where(char *b, size_t n, uint32_t lba);
 static void bad_note(int rc, int k, uint32_t lba, uint32_t n) {
     char w[32];
@@ -201,12 +201,32 @@ static void bad_note(int rc, int k, uint32_t lba, uint32_t n) {
     printf("DISC: read lba %u x%u (%s) failed: %s %ld/%ld, try %d\n", (unsigned)lba, (unsigned)n, w, gd_name[-rc], (long)gd_cs.err1, (long)gd_cs.err2, k);
     dc_perf_gd[1] = gd_st.inits;
 }
+#ifdef DC_BENCH
+/* Bench disc, last line: the longest read that was good at once; the drive's longest pause and the good read after it (ms, ms, s). */
+uint32_t dc_disc_bench[3];
+static void bench_read(uint64_t t0, uint32_t bad0, int r) {
+    static uint64_t end;
+    const uint64_t t = timer_us_gettime64();
+    const uint32_t ms = (uint32_t)(t - t0) / 1000u, idle = end ? (uint32_t)((t0 - end) / 1000000u) : 0;
+    end = t;
+    if (r || dc_disc_stats.retries != bad0) return;
+    if (ms > dc_disc_bench[0]) dc_disc_bench[0] = ms;
+    if (idle > dc_disc_bench[2]) { dc_disc_bench[2] = idle; dc_disc_bench[1] = ms; }
+}
+#endif
 static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
     const uint64_t t0 = timer_us_gettime64();
     DC_CRUMB(CR_DISC, lba, (uint32_t)(uintptr_t)buf | (dma ? 1u : 0u));
     g_cmd_lba = lba; g_cmd_n = n; g_cmd_t0 = (uint32_t)t0 | 1u;
-    const int r = gd_read_sure(lba, n, buf, dma, bad_note);
+    const int k = g_opt >= DC_DISC_TRY ? g_opt - DC_DISC_TRY : 0;
+#ifdef DC_BENCH
+    const uint32_t bad0 = dc_disc_stats.retries;
+#endif
+    const int r = gd_read_sure(lba, n, buf, dma, bad_note, k, g_opt >= DC_DISC_TRY ? k + 1 : g_opt ? 2 : GD_TRIES);
     g_cmd_t0 = 0;
+#ifdef DC_BENCH
+    bench_read(t0, bad0, r);
+#endif
     g_at = !r ? lba + n : ~0u;
     io_account(lba, n, timer_us_gettime64() - t0);
 #ifdef DC_ADXF_TRACE   /* ADXFTRACE=1: every drive command (tests/gdrom/load_phases.py) */
@@ -347,7 +367,8 @@ int dc_disc_diag(char *b, int n) {
                     (unsigned long)g_cmd_n, q, (unsigned long)g_done_seq);
 }
 
-/* Second line, always there: what the drive did wrong since boot (all 0: nothing). rt repeated reads, fail / lost / short / tmo by kind,
+/* Second line, always there: what the drive did wrong since boot (all 0: nothing). rt repeated reads, fail / lost / short / tmo by kind
+ * (f and l without rt: "recovered error", no answer, but the data was there),
  * rst BIOS resets, init drive starts, pg pages wrong after a good read; the last failure's codes and sector. */
 int dc_disc_diag2(char *b, int n) {
     return snprintf(b, (size_t)n, "gd rt%lu f%lu l%lu s%lu t%lu r%lu i%lu pg%lu e%ld/%ld @%lu", (unsigned long)dc_disc_stats.retries,
@@ -373,6 +394,7 @@ static void start_reader(void) {
 }
 
 extern void dc_vm_note_write(uint32_t va, uint32_t len) __attribute__((weak));   /* src/mem/dc_vmem.c */
+extern void dc_vm_disc_asked(void) __attribute__((weak));   /* same file: its optional reads in a load give way */
 int dc_disc_submit(dc_disc_req *r, int front) {
     if (!g_reader) start_reader();
     if (!g_reader) return -1;
@@ -381,6 +403,7 @@ int dc_disc_submit(dc_disc_req *r, int front) {
      * their first submit / the ADXF read start) */
     if (dc_vm_note_write && (uintptr_t)r->buf < 0x80000000u && thd_get_current() != g_reader)
         dc_vm_note_write((uint32_t)(uintptr_t)r->buf, r->nsct * 2048u);
+    if (dc_vm_disc_asked) dc_vm_disc_asked();
     mutex_lock(&g_q);
     r->state = DC_DISC_REQ_QUEUED;
     r->next = 0;

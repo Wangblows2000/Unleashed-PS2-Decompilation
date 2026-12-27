@@ -14,7 +14,12 @@
  * 20 / 24 bytes; any bits do no harm).  The first half round has no vertex before it: its fog word goes to entry 0, which gets its own a half later (r12: r14's first step).
  * r0 0xE0000000  r1 uv  r2 fog  r3 colour  r4 records  r5 0xF0000000  r6 ends  r8 cm  r9 x80  r10 co  r11 fogmask  r13 prefetch  fr4 fr5 uv  fr6 fr7 fa fb  fr12-fr15 ua ub va vb */
 #if defined(__sh__)
+/* every loop in a section of its own, with a size: so tools/prof/order_text.py can give it a fixed place in the instruction cache. In plain .text each link
+ * put them elsewhere, for whole discs into the lines of the function that calls them (dc_strip.c runs) */
+#define SEC(n) "	.section .text." #n ",\"ax\",@progbits\n	.type _" #n ",@function\n"
+#define END(n) "	.size _" #n ",.-_" #n "\n"
 __asm__(
+    "	.pushsection .text\n"
     ".macro HALF10 a, b, c, q, na, nb, nc, nq, nv, d, e, end, next, two=0\n"
     ".if \\two\n	add	r12,\\d\n.else\n	add	#60,\\d\n.endif\n"
     ".if \\two\n	mov	#60,r12\n.endif\n"
@@ -106,11 +111,19 @@ __asm__(
     "	mov.l	@r15,r1\n	mov.l	@r1+,r6\n	tst	r6,r6\n	bf/s	2b\n	mov.l	r1,@r15\n"
     ".if \\fog\n	fmov	fr3,fr11\n	bra	4b\n	mov	r7,r14\n.else\n	bra	4b\n	nop\n.endif\n"
     ".endm\n"
-    "	.text\n"
+    SEC(dc_strip_f)
     "	STRIP _dc_strip_f, 1\n"
+    END(dc_strip_f)
+    SEC(dc_strip_n)
     "	STRIP _dc_strip_n, 0\n"
+    END(dc_strip_n)
+    SEC(dc_lit_f)
     "	STRIP _dc_lit_f, 1, 1\n"
+    END(dc_lit_f)
+    SEC(dc_lit_n)
     "	STRIP _dc_lit_n, 0, 1\n"
+    END(dc_lit_n)
+    SEC(dc_strip_xm)
     "	.align 2\n"
     "	.global _dc_strip_xm\n"
     "_dc_strip_xm:\n"                                         /* XMTRX = m[16] (columns; 8-byte aligned) */
@@ -119,5 +132,7 @@ __asm__(
     "	fmov	@r4+,xd8\n	fmov	@r4+,xd10\n	fmov	@r4+,xd12\n	fmov	@r4+,xd14\n"
     "	rts\n"
     "	fschg\n"
+    END(dc_strip_xm)
+    "	.popsection\n"
 );
 #endif

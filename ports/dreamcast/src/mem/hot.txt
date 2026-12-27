@@ -376,3 +376,5 @@ _func_003F9040
 _func_000FFD70
 _func_0056D9D0
 _func_0010F7B0
+_func_00677F48
+_func_006815D0

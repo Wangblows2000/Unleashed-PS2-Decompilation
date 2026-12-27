@@ -8,6 +8,7 @@
 #include <arch/timer.h>
 #include <dc/pvr.h>
 #include "pvr_ta.h"
+#include "ta_fog.h"
 #include "../dma/dc_dma.h"
 #include "../platform/dc_hwwatch.h"
 #include <../hardware/pvr/pvr_internal.h>   /* KOS pvr_state: ta_sets (relative to its kernel/arch/dreamcast/include) */
@@ -82,6 +83,19 @@ extern void __real_pvr_begin_queued_render(void) __attribute__((weak));   /* tes
  * colour as the scene's last list ended (ta_send_list); no scene is opened before the one before has started, so one word is enough. */
 uint32_t ta_fogcol = 0xFF000000u;
 static uint32_t fog_q = 0xFF000000u;
+/* The fog table (ta_fog.h), as the colours: made as a list ends, written as the render starts, none running: a changed line can touch neither the picture before nor half of
+ * this one.  Unchanged: only its scale and colour are written (pvr_init sets those) */
+float ta_fogl[2];
+static float fog_l[2];
+static uint16_t fog_t[128];
+static uint32_t fog_d;
+static uint8_t fog_new;
+static void fog_next(void) {
+    fog_q = ta_fogcol;
+    if (ta_fogl[1] == 0.0f || (ta_fogl[0] == fog_l[0] && ta_fogl[1] == fog_l[1])) return;
+    fog_l[0] = ta_fogl[0]; fog_l[1] = ta_fogl[1];
+    fog_d = ta_fog_make(fog_t, fog_l[0], fog_l[1]); fog_new = 1;
+}
 #define PAL_Q 32u                           /* palette units (16 colours) that wait for the next render */
 static uint32_t pal_q[PAL_Q][16], pal_n;
 static uint8_t pal_u[PAL_Q];
@@ -91,6 +105,9 @@ static void render_regs(void) {             /* interrupts off */
     memcpy(&u, &cv, 4);
     PVR_SET(PVR_OBJECT_CLIP, u);
     PVR_SET(PVR_FOG_VERTEX_COLOR, fog_q);
+    PVR_SET(PVR_FOG_TABLE_COLOR, fog_q);
+    if (fog_d) PVR_SET(PVR_FOG_DENSITY, fog_d);
+    if (fog_new) { for (uint32_t i = 0; i < 128; i++) PVR_SET(PVR_FOG_TABLE_BASE + 4 * i, fog_t[i]); fog_new = 0; }
     for (uint32_t i = 0; i < pal_n; i++) pal_put(pal_u[i], pal_q[i]);
     pal_n = 0;
 }
@@ -318,8 +335,24 @@ uint32_t ta_opb_sent(void) {
  * is not applied (too high there). */
 uint16_t ta_opb_tile[TA_NLISTS][TA_TILES] __attribute__((aligned(32))), ta_opb_pool[TA_NLISTS][TA_TILES] __attribute__((aligned(32)));
 uint32_t ta_opb_draw[TA_NLISTS];
+/* The larger boxes of one ta_opb_est as differences: + k at the first tile and behind the last one, - k behind each side; summed over
+ * rows and columns they are the k's of every tile (modulo 2^16, as the counts). All 0 between two calls. */
+#define OPB_BOX_MIN 9u
+static uint16_t opb_box[TA_TILES / 20 + 1][20 + 1] __attribute__((aligned(32)));
+#pragma GCC push_options
+#pragma GCC optimize("O2")
+static __attribute__((noinline)) void opb_boxes(uint16_t *h) {
+    uint32_t col[20 + 1] = { 0 };
+    for (uint32_t r = 0; r < TA_TILES / 20; r++) {
+        uint16_t *d = opb_box[r]; uint32_t *c = col, k = 0;
+        for (uint32_t x = 20; x; x--) { const uint32_t v = *c + *d; *d++ = 0; *c++ = v; k += v; *h = (uint16_t)(*h + k); h++; }
+        *d = 0;
+    }
+    memset(opb_box[TA_TILES / 20], 0, sizeof opb_box[0]);
+}
 #define TA_OPB_FAR 3.0e38f
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
+    int boxes = 0;
     uint32_t sum = 0, qn = 0, qm = 0, q = 256, span = TA_CHUNK;       /* q: n / m, 1/256, rounded up; divided again only for others (most chunks are full) */
     if (run < TA_OPB_RUN) { run *= 4; span *= 4; }                   /* the coarse scan: the same runs, one in four chunks */
     while (s < e) {
@@ -375,14 +408,21 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 dv += nv - rep;
                 const uint32_t a = x0 > 0 ? (uint32_t)x0 - 1 : 0, c = (x1 < 20 ? (uint32_t)x1 : 20) - a;
                 uint32_t r = y0 > 0 ? (uint32_t)y0 - 1 : 0;
-                uint16_t *h = &ta_opb_pool[l][20 * r + a];
-                r = (y1 < 15 ? (uint32_t)y1 : 15) - r;
-                do {
-                    uint32_t u = c;
-                    t += c;
-                    do *h++ += k; while (--u);
-                    h += 20 - c;
-                } while (--r);
+                const uint32_t nr = (y1 < 15 ? (uint32_t)y1 : 15) - r, nt = nr * c;
+                t += nt;
+                if (nt >= OPB_BOX_MIN) {
+                    uint16_t *const h = &opb_box[r][a], *const g = h + 21 * nr;
+                    boxes = 1;
+                    h[0] += k; h[c] -= k; g[0] -= k; g[c] += k;
+                } else {
+                    uint16_t *h = &ta_opb_pool[l][20 * r + a];
+                    r = nr;
+                    do {
+                        uint32_t u = c;
+                        do *h++ += k; while (--u);
+                        h += 20 - c;
+                    } while (--r);
+                }
             }
             if (nv == 8 && w - 0xE0000000u < 0x10000000u) {         /* the next object repeats the last two vertices */
                 rep = 2; most = 8 * 6;
@@ -393,36 +433,41 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
         ta_opb_draw[l] += dv * q >> 8;
         s += n;
     }
+    if (boxes) opb_boxes(ta_opb_pool[l]);
     return sum;
 }
+#pragma GCC pop_options
 void ta_opb_add(int l) {                    /* ta_opb_tile += ta_opb_pool, two tiles at a time (no carry: 16,383 pointers fit a tile) */
     typedef uint32_t __attribute__((may_alias)) u32a_t;
     u32a_t *d = (u32a_t *)(void *)ta_opb_tile[l]; const u32a_t *p = (const u32a_t *)(const void *)ta_opb_pool[l];
     for (uint32_t t = TA_TILES / 2u; t; t--) { const uint32_t v = *p++; if (v) *d += v; d++; }
 }
-/* A tile's list of n pointers and its end mark: the first block holds B - 1 of them and the link, every further block of
- * B words B - 1 more (chk_close counts the same way). */
-static inline uint32_t opb_tile_words(uint32_t q, uint32_t B) {
-    const uint32_t n = (q + 3) / 4;
-    return n < B ? 0 : (n - 1) / (B - 1) * B;
-}
+/* Blocks behind the first one of a tile's list of q quarter pointers (1 or more) and its end mark: the first block holds B - 1 of them and the link,
+ * every further one B - 1 more (chk_close counts the same way). (n - 1) / (B - 1) with n = (q + 3) / 4 is (q - 1) / (4 (B - 1)); c is 2^32 / that, rounded up. */
+#define OPB_INV(B) ((uint32_t)((1ull << 32) / (4u * ((B) - 1u)) + 1u))
+static inline uint32_t opb_blocks(uint32_t q, uint32_t c) { return (uint32_t)((uint64_t)(q - 1u) * c >> 32); }
+#pragma GCC push_options
+#pragma GCC optimize("O2")
 uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent) {
     uint32_t a = 0, v = 0, w = 0;
     const uint32_t m = k > kp ? k : kp;                             /* (both 256 or more) */
     for (int l = 0; l < TA_NLISTS; l++) {
-        const uint32_t lim = ((4u * (l == TA_PT ? TA_OPB_PT : TA_OPB_OP) - 3u) * 256u + m - 1u) / m;   /* below it the first block holds the pointers of all three: no words */
-        const uint16_t *const ts = ta_opb_tile[l], *const tp = ta_opb_pool[l];
-        for (uint32_t t = 0; t < TA_TILES; t++) {
-            const uint32_t s = ts[t], p = tp[t];
+        const uint32_t B = l == TA_PT ? TA_OPB_PT : TA_OPB_OP, c = l == TA_PT ? OPB_INV(TA_OPB_PT) : OPB_INV(TA_OPB_OP);
+        const uint32_t lim = ((4u * B - 3u) * 256u + m - 1u) / m;   /* below it the first block holds the pointers of all three: no words */
+        const uint16_t *ts = ta_opb_tile[l], *tp = ta_opb_pool[l];
+        uint32_t la = 0, lv = 0, lw = 0;
+        for (uint32_t t = TA_TILES; t; t--) {
+            const uint32_t s = *ts++, p = *tp++;
             if (s + p < lim) continue;
-            const uint32_t x = (s + p) * k >> 8, y = s + (p * kp >> 8);
-            if (l == TA_PT) { a += opb_tile_words(s, TA_OPB_PT); v += opb_tile_words(x, TA_OPB_PT); w += opb_tile_words(y, TA_OPB_PT); }
-            else { a += opb_tile_words(s, TA_OPB_OP); v += opb_tile_words(x, TA_OPB_OP); w += opb_tile_words(y, TA_OPB_OP); }
+            if (s) la += opb_blocks(s, c);
+            lv += opb_blocks((s + p) * k >> 8, c); lw += opb_blocks(s + (p * kp >> 8), c);
         }
+        a += la * B; v += lv * B; w += lw * B;
     }
     *sent = a;
     return v > w ? v : w;
 }
+#pragma GCC pop_options
 _Static_assert(TA_OPB_OP == TA_OPB_TR, "ta_opb_words");
 
 /* ---------------- TA stream check (dev builds; compiled out with DC_NOSTATS, the dist profile) ----------------
@@ -905,7 +950,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     } else if (!keep_open && ta_end_clip[l]) send_none(l, ta_end_clip[l]);
     if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
-    if (!keep_open) { fog_q = ta_fogcol; if (!__real_pvr_begin_queued_render) render_regs(); }   /* before the list's end: the last one starts the render */
+    if (!keep_open) { fog_next(); if (!__real_pvr_begin_queued_render) render_regs(); }   /* before the list's end: the last one starts the render */
     if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */
     else pvr_list_finish();                 /* blank header if empty + end-of-list */
     if (keep_open) ta_cur.submit_ns += DC_STAT_NS() - t0;   /* outside ta_open..ta_close timing */
@@ -948,11 +993,20 @@ void ta_release(int l) {
     if (ta_wp[l]) {
         uint32_t incur = (uint32_t)(ta_wp[l] - (ta_we[l] - 8 * TA_CHUNK)) >> 3;   /* entries in the current chunk */
         uint32_t nch = (ta_cnt[l] - incur) / TA_CHUNK + 1;
+#if TA_NCHUNKS <= 32                        /* (a bit a chunk: sorting them in took 280 steps a call) */
+        uint32_t m = 0, nf = 0;
+        for (uint32_t k = 0; k < ta_nfree; k++) m |= 1u << ta_freec[k];
+        for (uint32_t k = 0; k < nch; k++) m |= 1u << ta_chunk[l][k];
+        m <<= 32 - TA_NCHUNKS;
+        for (uint32_t c = TA_NCHUNKS - 1; m; c--, m <<= 1) if ((int32_t)m < 0) ta_freec[nf++] = (uint16_t)c;
+        ta_nfree = nf;
+#else
         for (uint32_t k = 0; k < nch; k++) {
             uint16_t c = ta_chunk[l][k]; uint32_t j = ta_nfree++;
             while (j && ta_freec[j - 1] < c) { ta_freec[j] = ta_freec[j - 1]; j--; }
             ta_freec[j] = c;
         }
+#endif
     }
     ta_cnt[l] = ta_less[l] = ta_opb_i[l] = ta_farn[l] = 0; ta_farz[l] = 0; ta_wp[l] = ta_we[l] = NULL;
 }

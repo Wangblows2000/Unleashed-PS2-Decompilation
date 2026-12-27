@@ -55,7 +55,7 @@ func_00688FB8 2 0 0 a0,a1
 func_0067B4D0 0 2 0 -
 Vec3_Normalize 1 0 0 -
 M
-SRC=
+SRC=; OBJ=
 for f in $(sed -n 's/^func_\([0-9A-F]*\) .*/\1/p' $T/masks.txt | grep -v "00688688\|00688FB8\|0067B4D0\|00516E00"); do
   $PY tools/bin2asm.py $f > $T/a.cpp
   MIPS2C_TRACE=0 MIPS2C_MASKS=$T/masks.txt python3 tools/mips2c.py $T/a.cpp $T/m$f.cpp func_002276F0   # returns a float (decomp source in the game)
@@ -65,5 +65,21 @@ done
 echo 'typedef unsigned u32; typedef int s32; typedef unsigned long long u64; typedef float f32;' > $T/common.h
 # stacks below 4 GiB: the originals pass addresses of locals in 32 bits
 CXX="g++ -I$T -Isrc/game/asm_c -ffp-contract=off -O1 -w -fno-pie -no-pie -fno-strict-aliasing -frounding-math -pthread -Wl,-Ttext-segment=0x58000000"
-$CXX -o $T/x tests/asm_c/test_pathwalk.cpp $SRC $(ls src/game/asm_c/*.cpp | grep -E "_($NEW|00688688|00688FB8)\.cpp")
-timeout 60 $T/x
+for f in $SRC tests/asm_c/test_pathwalk.cpp; do o=$T/$(basename $f).o; $CXX -c -o $o $f; OBJ="$OBJ $o"; done
+N=src/game/asm_c/walker_nearest_00238880.cpp; NAT=$(ls src/game/asm_c/*.cpp | grep -E "_($NEW|00688688|00688FB8)\.cpp" | grep -v $N)
+$CXX -o $T/x $OBJ $NAT $N
+timeout 100 $T/x
+neg() {   # neg NAME SED-EXPR: a wrong nearest point must be seen
+  sed "$2" $N > $T/mut.cpp
+  if cmp -s $N $T/mut.cpp; then echo "test_pathwalk: negative control ($1) did not apply"; exit 1; fi
+  $CXX -o $T/m $OBJ $NAT $T/mut.cpp
+  if ! timeout 100 $T/m > $T/mut.out; then echo "test_pathwalk: negative control ($1) FAILs as required"
+  else echo "test_pathwalk: negative control passed: the test cannot see a wrong $1"; exit 1; fi
+}
+neg "limit" 's/d = d \* 1.002f + 0.06f;/d = d * 0.5f;/'
+neg "step over a node" 's/if (l < low) low = l; }/}/'
+neg "end of the path" 's/ || !(raw <= sure)//; s/len < raw ? len : raw;/raw;/'
+neg "foot beyond the step" 's/t = s.foot < a ? a - s.foot : b < s.foot ? s.foot - b : 0.0f/t = a - s.foot/'
+neg "first of two equal ones" 's/if (d < near_) {/if (d <= near_) {/'
+neg "closed path" 's/ \&\& W(p + 8) == 1 \&\&/ \&\&/'
+neg "debug list" 's/(s32)W(0x0087325Cu) >= 0x40 \&\& step/step/'

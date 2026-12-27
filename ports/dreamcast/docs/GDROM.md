@@ -35,7 +35,9 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
       contiguous length; the range is purged from the operand cache through its own virtual address, and the
       DMA goes to the uncached P2 alias, split at physical page breaks. Needs `src/dma/dc_dma.c` in the link (weak
       symbols); without it, or for unaligned buffers, the transfer uses the 32 KiB bounce buffer plus memcpy.
-  - Errors are retried 3 times, with `cdrom_reinit` on DISC_CHG/NO_DISC/TIMEOUT.
+  - A failed read is repeated (`dc_gdread.h`): nine tries with growing pauses, about 30 s, the drive started again from the third failure on; then the FATAL screen
+    (a drive that never answers: four tries of 15 s and the starts between them, 1 to 2 minutes).
+    A read-ahead gets two tries at once. Music (`rd_piece`, cri_adxt_dc.c) pauses on its own thread and plays silence for a piece that stays bad.
   - A 5-sector LRU cache serves partial head/tail sectors (`dc_disc_read_bytes`).
   - File table: `dc_disc_init` reads every directory once (one pass, breadth first as `make_gdi.py` lays them out) into a
     table path hash -> lba, size (345 files, ~4 KiB); `dc_disc_open` never reads the disc. The directories lie at the
@@ -49,7 +51,11 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
   - `OpenAfs` reads the header sector asynchronously. It also prefetches the first 32 sectors of the entry into a
     shared buffer (parsed there in place, no header copy), so a small file is fully read by the time the game calls `ReadNw`. No sector is read twice.
   - `IsOpenDone` is 1 at once for a valid handle (CRI: an AFS open needs no disc access, the partition table is
-    resident). GetFsize*/ReadNw/Close wait for the header (synchronous results, as in CRI).
+    resident). So are the inflated sizes: ONEPS2.AFS has a size list behind its table (from the next sector: 'USZ1', entry
+    count, inflated bytes / 32 of each entry, 0 = not listed; `build_dc_afs.py` `write_table`), packed into the resident
+    table's free bits (no RAM). GetFsize* answers from it while the header is on its way, and the game's `ReadNw` returns at
+    once: the job waits for the header on the `adxf` worker; a header that cannot be read ends it with ERROR. Entries
+    without a listed size, platform reads (music) and Close wait for the header. Once the header is there, its size counts.
   - Boot read-ahead: when a file's read ends (READEND of its inflate job, else Close) and after each partition
     load, the head (up to 32 sectors, 64 KiB) of the file the measured boot order says comes next is read into the
     shared buffer, queued behind other work, as one request. A matching OpenAfs (same absolute LBA) takes it over:

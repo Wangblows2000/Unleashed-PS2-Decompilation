@@ -31,12 +31,17 @@ static int refill(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, 
 static int c_play, c_held, c_in = -2, c_slots;
 static unsigned c_gets;
 int dc_cold_in_play(void) { return c_play; }
+static int c_keep; static int c_spare = 0x7FFF; int dc_cold_l2_spare(uint32_t vram_free) { (void)vram_free; return c_spare; }
+uint32_t dc_cold_file_far(void) { return c_keep ? 0 : ~0u; } int dc_cold_file_keep(uint32_t sa, uint32_t eo, uint32_t far) { (void)eo; return !far && sa == 7; }   /* no slot for a dropped page */
 static volatile uint32_t a_mask;         /* pages of entry 7 read ahead, in "VRAM" */
 static int o_on, o_puts; static uint32_t o_eo = ~0u, o_pg[PGB / 4];   /* the slot of a changed page (odd offsets) */
 int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { if (eo & 1u) return o_on && sa == 7 && o_eo == eo; if (in >= 0) c_in = in; return sa == 7 && (c_held || (a_mask >> (eo / PGB) & 1u)); }
 /* .. and cri_adxf_dc.c for the read-on (ra_pass): off unless a_on. The drive gives 8 KiB every a_ms ms, a look at the other threads before each */
 static volatile int a_on, a_slots, a_ms = 5, a_bad, a_calls, a_hog;
 int dc_cold_playing(void) { return a_on; }
+static int c_restart, c_due; int dc_cold_restarting(void) { return c_restart; }
+int dc_cold_code_due(void) { return c_due && !--c_due; }   /* n: true at the n-th look */
+static uint32_t a_xor;                   /* the disc holds other bytes than the record says */
 int dc_cold_file_ahead(uint32_t sa, uint32_t eo, const void *src) {
     if (!a_on || sa != 7 || eo + PGB > FPG * PGB || a_slots <= 0 || (a_mask >> (eo / PGB) & 1u)) return 0;
     if (!src) return 1;
@@ -61,6 +66,7 @@ int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *
         if (dc_vm_ahead_pause()) return -1;
         thd_sleep(a_ms);
         memcpy((uint8_t *)dst + k * 8192, file + eoff + k * 8192, 8192);
+        if (!k) *(uint32_t *)dst ^= a_xor;
     }
     for (uint32_t k = 0; k < PGB; k += 4096) if (((uint8_t *)t1)[k] != 0x55 || ((uint8_t *)t2)[k] != 0x55) a_bad++;
     return 0;
@@ -1105,9 +1111,71 @@ play:;
         o = irq_disable();
         i0 = fidx(reg[qid].apt[0]);
         c_held = 0;
-        int d2 = fdrop(i0, 1), q2 = adq[sl], h2 = adh[sl] != 0;    /* the base left VRAM: not dropped, queued again */
+        int d2 = fdrop(i0, 1), q2 = adq[sl], h2 = adh[sl] != 0;    /* the base left VRAM: not dropped, the AD stays */
         irq_restore(o);
-        CHECK("play_ad_base_gone", !d2 && q2 == 1 && !h2 && reg[qid].apt[0], "drop %d adq %d adh %d", d2, q2, h2);
+        CHECK("play_ad_base_gone", !d2 && q2 == 1 && h2 && reg[qid].apt[0], "drop %d adq %d adh %d", d2, q2, h2);
+        {   /* no raw slot to be had and pages going round: a page out of use leaves as its AD alone, its return reads the disc */
+#define OLD0() (i0 = fidx(reg[qid].apt[0]), fref[i0] = FR_NZ, fseen[i0] = (uint16_t)(use64() - FCOLD64), play64 = (uint16_t)(use64() - FCOLD64), tlb_flush_dyn())
+#define DRY(on) (dry = (on), dry64 = use64())
+            a_on = 1; a_slots = 0;
+            o = irq_disable(); OLD0(); DRY(1); play64 = use64();
+            int g0 = fdrop(i0, 1);                       /* the play has just begun: stays */
+            OLD0(); DRY(0);
+            g0 |= fdrop(i0, 1) || !adh[sl];              /* the code cache may still give a slot: stays */
+            OLD0(); DRY(1);
+            const uint32_t rf2 = nrefill;
+            int g3 = fdrop(i0, 1) && !reg[qid].apt[0] && (sdm[sl] & SDM_AD);
+            irq_restore(o);
+            const int g4 = QCHECK(0) && nrefill == rf2 + 1 && adh[sl];
+            CHECK("play_list_drop", !g0 && g3 && g4, "early %d drop %d back %d refills %u", g0, g3, g4, (unsigned)(nrefill - rf2));
+            o = irq_disable(); OLD0(); DRY(1);
+            const int k0 = !fdrop(i0, 1) && adh[sl];     /* asked for again in this play: stays */
+            a_on = 0; play_edge(); a_on = 1; play_edge();   /* a death and the next play: play_raw() was 1 all the time */
+            const int k1 = !dry && !cold_use(i0);        /* its clock starts again */
+            OLD0(); DRY(1);
+            const int k2 = fdrop(i0, 1) && !reg[qid].apt[0];
+            irq_restore(o);
+            CHECK("play_list_used_again", k0 && k1 && k2 && QCHECK(0), "kept %d new play %d goes %d", k0, k1, k2);
+            wrw(VA11 + 20, QF(0, 5) ^ 1u);               /* stored to since: the list is stale, the page stays */
+            o = irq_disable(); OLD0(); DRY(1);
+            const int g5 = !fdrop(i0, 1) && !adh[sl] && adq[sl] == 1 && reg[qid].apt[0];
+            irq_restore(o);
+            CHECK("play_list_stale", g5 && rdw(VA11 + 20) == (QF(0, 5) ^ 1u), "%d", g5);
+            wrw(VA11 + 20, QF(0, 5));
+            kthread_t *const rt0 = ra_thd;
+            ra_thd = thd_current;
+            int c0 = a_calls;
+            a_xor = 1;                                   /* not the file's bytes: two tries, then never again */
+            for (int k = 0; k < 6; k++) { o = irq_disable(); OLD0(); irq_restore(o); ad_ahead(); }
+            const int nt = a_calls - c0;
+            CHECK("play_list_gives_up", !adh[sl] && nt == 2, "adh %u reads %d", adh[sl], nt);
+            a_xor = 0; adt[sl] = 0; c0 = a_calls;
+            o = irq_disable(); OLD0(); irq_restore(o);
+            c_due = 3; ad_ahead();                       /* the sweep for code pages asks between this reader's look and its mark */
+            CHECK("play_list_code_first", !adh[sl] && a_calls == c0 && !c_due && !ra.on, "adh %u reads %d due %d", adh[sl], a_calls - c0, c_due);
+            c_play = 0; ad_quiet = 0;
+            o = irq_disable(); OLD0(); irq_restore(o); ad_ahead();
+            CHECK("load_list_gives_way", !adh[sl] && !ad_load, "adh %u", adh[sl]);   /* the drive was asked for since the look */
+            c_play = 1; ad_quiet = 3; c0 = a_calls;
+            for (int k = 0; k < 3; k++) { o = irq_disable(); OLD0(); irq_restore(o); ad_ahead(); }
+            thd_set_prio(thd_current, PRIO_DEFAULT); ra_thd = rt0;
+            const int g6 = adh[sl] != 0;
+            CHECK("play_list_made", g6 && a_calls == c0 + 1, "adh %d reads %d starved %lu cut %lu free %lu", g6, a_calls - c0, (unsigned long)ad.starved, (unsigned long)ad.cut, (unsigned long)frames_free());
+            o = irq_disable(); a_on = 0; play_edge(); a_on = 1; play_edge(); OLD0(); DRY(1);
+            const int g7 = fdrop(i0, 1);
+            irq_restore(o);
+            a_on = 0; ad_back();                         /* left through the goal: stays away */
+            const int g7b = reg[qid].apt[0] == 0;
+            c_restart = 1; ad_back(); c_restart = 0; ad_back();   /* a death */
+            const int g8 = g7b && reg[qid].apt[0] != 0;
+            CHECK("play_list_back", g7 && g8 && QCHECK(0) && adh[sl], "drop %d back %d", g7, g8);
+            c_play = 0;
+            o = irq_disable(); OLD0(); fseen[i0] = use64();
+            const int g9 = fdrop(i0, 1);                 /* a load, the page just used: stays */
+            irq_restore(o);
+            c_play = 1; dry = 0;
+            CHECK("load_list_stays", !g9 && adh[sl] && reg[qid].apt[0], "%d", g9);
+        }
         c_held = 1;
         for (int k = 0; k < 3 && !adh[sl]; k++) ad_pass();
         o = irq_disable();
@@ -1218,6 +1286,47 @@ play:;
             irq_restore(o);
             CHECK("raw_grow_full", !gn && n1 == RT_MAX && v1 == v0, "added %u slots %u VRAM %lu -> %lu", gn, n1, (unsigned long)v0, (unsigned long)v1);
         }
+        /* the clock at an old clean file page in play. A slot may take it: dropped. None (dc_cold_file_keep): refused = kept, or into the raw tier when that has room; compressible = compressed */
+        uint32_t *soft = memalign(32, PGB);                  /* a compressible page; its neighbour in each case: the victim when page 0 stays */
+        for (uint32_t w = 0; w < 16384; w++) soft[w] = (w & 63u) < 6u ? xr() : 0;
+        for (int c = 0; c < 4; c++) {
+            const uint32_t *src = c == 3 ? soft : (uint32_t *)file; int bad = 0;
+            dc_vm_anon_release(VA11, NQ * PGB);
+            for (uint32_t w = 0; w < 16384; w++) wrw(VA11 + 4 * w, src[w]);
+            for (uint32_t w = 0; w < 16384; w++) wrw(VA11 + PGB + 4 * w, soft[w] ^ 1u);
+            dc_vm_note_file(VA11, PGB, 7, 0, 0);
+            c_keep = c != 0; c_slots = 0; memset(fhot, 0, sizeof fhot);   /* (case 0 reads the entry again: hot, none of its pages is dropped) */
+            if (c == 2) { void *vp = DC_PVRMEM_TOP(DC_VM_FRAME); if (!vp || !rt_add(vp)) bad |= 8; }
+            const uint32_t fk0 = fs.keep, rh0 = rts.held; const unsigned nr0 = nrt;
+            o = irq_disable();
+            i0 = fidx(reg[qid].apt[0]); fref[i0] = (c == 3 ? 0 : FR_NZ) | FAGE_DROP; fseen[i0] = (uint16_t)(use64() - FCOLD64); tlb_flush_dyn();
+            for (unsigned q = 0; q < zn; q++) if (q != i0 && fown[q] != NOWN) fref[q] |= FR_REF;   /* nothing else goes in the first look .. */
+            fref[fidx(reg[qid].apt[1])] = 0;                 /* .. but this one */
+            zhand = i0;
+            uint32_t fr = zr_reclaim();
+            if (fr) afree[nafree++] = fr | 0x80000000u;
+            const int dr = fdropped(&reg[qid], 0), res = reg[qid].apt[0] != 0;
+            irq_restore(o);
+            if (c == 0) bad = !dr || fs.keep != fk0;
+            if (c == 1) bad = dr || !res || reg[qid].apt[1];
+            if (c == 2) bad = dr || res || rts.held != rh0 + 1;
+            if (c == 3) bad = dr || res || rts.held != rh0 || fs.keep != fk0 + 1;
+            rf1 = nrefill;
+            for (uint32_t w = 0; w < 16384; w++) if (rdw(VA11 + 4 * w) != src[w] || rdw(VA11 + PGB + 4 * w) != (soft[w] ^ 1u)) { bad |= 2; break; }
+            bad |= (nrefill != rf1 + (c == 0)) << 2;
+            if (c == 2 && !bad) {                        /* the code wants its slot: the page goes back into a frame, no slot is added meanwhile */
+                FRESH(0u); COLD0();
+                o = irq_disable(); fforget(&reg[qid], 0); const int st = rt_store(i0); irq_restore(o);
+                const unsigned n1 = nrt; const uint32_t bk = rts.back;
+                c_spare = 0; dc_vm_vraw_grow(8u << 20); const unsigned n2 = nrt;
+                c_spare = -1; for (int q = 0; q < 40; q++) dc_vm_vraw_grow(8u << 20);
+                c_spare = 0x7FFF;
+                const int back = nrt == 0 && !rts.held && rts.back == bk + n1, frame = reg[qid].apt[0] != 0;
+                CHECK("play_raw_back", st && n2 == n1 && back && frame && FCHECK(0u), "stored %d slots %u -> %u -> %u in a frame %d", st, n1, n2, nrt, frame);
+            }
+            CHECK("play_keep", !bad, "case %d: bad %d drop %d resident %d kept %lu raw %lu slots %u -> %u refills %u", c, bad, dr, res, (unsigned long)(fs.keep - fk0), (unsigned long)(rts.held - rh0), nr0, nrt, (unsigned)(nrefill - rf1));
+        }
+        c_keep = 0; free(soft);
         c_play = 0; c_held = 0;
         /* reading on: page 0 comes from the disc, the pages dropped with it follow by themselves; every frame comes back each time */
         {
