@@ -1380,6 +1380,21 @@ NI void u_pos(const dc_skin_k_t *const K, const dc_nm1_sk_t *r, const uint32_t k
     ubad = part->nu - good; ur2k = ubad | (known ^ 1);
     if (ubad) uout = u_range(); else if (!known) u_depth();
 }
+/* 1: nothing of the part can be seen and leaving it out changes nothing else: every vertex in front and beyond the same edge of the drawn area w (gs_pvr_vu_window's, known), the depths
+ * inside the depth fit's range ql .. qh (dc_vu1_ta.h gs_pvr_vu_skip: the window rule).  Mostly the first vertex says no */
+AI uint32_t u_off(const float *const w, const dc_vu1_ta_t *const k, const float ql, const float qh) {
+    const f32a *u = (const f32a *)U + 1, *const e = u + UW * part->nu;
+    const float kx = 16.0f * k->kx, ox = -(k->ofx + 0.5f) * k->kx, ky = 16.0f * k->ky, oy = -(k->ofy + 0.5f) * k->ky;   /* as consts */
+    const float x0 = w[0] * kx + ox, x1 = w[1] * kx + ox, y0 = w[2] * ky + oy, y1 = w[3] * ky + oy;
+    uint32_t o = 15;
+    do {
+        const float x = u[0], y = u[1];
+        o &= (uint32_t)(x < x0) | (uint32_t)(x > x1) << 1 | (uint32_t)(y < y0) << 2 | (uint32_t)(y > y1) << 3;
+        if (__builtin_expect(o == 0, 1)) return 0;
+        u += UW;
+    } while (u < e);
+    return ubad == 0 || (!uout && ur2[0] * S.zi > ql && ur2[1] * S.zi < qh);   /* (0: u_pos has found all of them inside u_window's range) */
+}
 /* nl = 2 max(L (N, 1), 0) of the unit normals N: one matrix m of a bone does it all; two bones (or m == NULL: a bone that scales unevenly): blended by the bones rb, made a unit vector, then L */
 NI void u_nrm(const dc_nm1_sk_t *r, const float *const m, const float *const rb, const float *const L) {
     static const float w1 = 1.0f / 65535.0f;
@@ -1559,10 +1574,8 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     const uint32_t uvs = uvw && (env ? uv_set_env(&v->mem[1008], nc ? 8.0f : 1.01f) : uv_set_own());
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
     float ql = 3.0e38f, qh = -3.0e38f;
-    {
-        float w[6] __attribute__((aligned(8)));
-        if (gs_pvr_vu_window(rt, w)) { ql = w[4]; qh = w[5]; }
-    }
+    float w[6] __attribute__((aligned(8)));
+    if (gs_pvr_vu_window(rt, w)) { ql = w[4]; qh = w[5]; }
     if (st && !dc_vu1n_run_open(ro, st)) { if (gs_pvr_vu_low(ROOM)) ST(dc_strip_stats.r_room++); else ST(dc_strip_stats.r_state++); return 0; }
     if ((S.tgen != dc_vu1n_fb_gen) | (uint32_t)(S.zf != k->zf)) consts(k);
     dc_skin_k_t K = { S.k.fa, S.k.fb, 0.0f, 0.0f, 4.0e6f, 1.0f / 65535.0f, S.k.fogmask, S.k.x80 };
@@ -1586,6 +1599,14 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             for (int i = 0; i < 16; i++) d |= fu(mbM[i]) ^ fu(S.M[i]);
             if (d) { bones(S.M, rb, mb, set, 0); memcpy(mbM, S.M, sizeof mbM); }
             u_pos(&K, ur, known);
+            if (__builtin_expect(known && u_off(w, k, ql > lo ? ql : lo, qh < hi ? qh : hi), 0)) {   /* no lights, no entries: as the end of a run of which nothing is in sight */
+                uset = 0; dc_skin_mesh = 1;
+                if (!old) lbf = ~0u;                              /* (lb is not made) */
+                if (st) gs_pvr_vu_cancel();
+                v->tpc = cont;
+                ST(dc_skin_stats.skoff++; dc_skin_stats.skoffv += part->nu);
+                return nb;
+            }
             if (col) for (uint32_t i = 0, cm = S.k.cm, cc = S.k.co; i < part->nu; i++) U[UW * i + 4] = (dc_nm1_sk_col(ur + i) & cm) | cc;
             else {
                 uint32_t *to = NULL;
@@ -1738,6 +1759,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         }
         if (!rows(v, fam)) { ST(dc_strip_stats.r_rows++); return 0; }
     }
+    const uint32_t nall = nb;
     uint32_t nv = 0;
     for (uint32_t i = 0; i < nb; i++) {
         if (nv + (ns[i] >> 26) > MOST) { nb = i; again = 1; break; }
@@ -1801,10 +1823,9 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     const uint32_t c1 = k1.rgbor | (uint32_t)k1.alut[SL.a] << 24, c2 = k->rgbor | (uint32_t)k->alut[a2] << 24;
     float ql = 3.0e38f, qh = -3.0e38f;
     const float far = hi < TA_FAR_Q ? hi : TA_FAR_Q;              /* (as skin_run's) */
-    {
-        float w[6] __attribute__((aligned(8)));
-        if (gs_pvr_vu_window(rt, w)) { ql = w[4]; qh = w[5]; }
-    }
+    float w[6] __attribute__((aligned(8)));
+    if (gs_pvr_vu_window(rt, w)) { ql = w[4]; qh = w[5]; }
+    uint32_t i = 0;
     const uint32_t known = qh > 0.0f;
     {
         const dc_nm1_sk_t *const ur = dc_nm1_verts(part, 0);
@@ -1814,15 +1835,20 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         y.k = S.k; y.qm = K.qm; y.qc = K.qc; y.two = 1; y.co = c1 ^ c2 << 1;
         if (!(u_same(&y) & had)) {
             u_pos(&K, ur, known);
-            if (env) u_env(ur, even & 2 ? SE.b : NULL, rb, k);
-            u_nrm(ur, even & 1 ? lb : NULL, rb, SL.L);
-            if (env) dc_skin_cu(C2, nl, U2, part->nu, c2); else dc_skin_cu(C2, nl, U - 4, part->nu, c2);
-            if (s1 > 0) dc_skin_cu(SL.C, nl, U, part->nu, c1);
+            if (__builtin_expect(known && nb && u_off(w, k, ql > lo ? ql : lo, qh < hi ? qh : hi), 0)) {   /* the whole part, not only this slice: no lights, no entries */
+                i = nb = nall; again = uset = 0;
+                ST(dc_skin_stats.skoff++; dc_skin_stats.skoffv += part->nu);
+            } else {
+                if (env) u_env(ur, even & 2 ? SE.b : NULL, rb, k);
+                u_nrm(ur, even & 1 ? lb : NULL, rb, SL.L);
+                if (env) dc_skin_cu(C2, nl, U2, part->nu, c2); else dc_skin_cu(C2, nl, U - 4, part->nu, c2);
+                if (s1 > 0) dc_skin_cu(SL.C, nl, U, part->nu, c1);
+            }
         }
     }
     uint32_t all;
     const uint32_t chk = u_look(known, lo, hi, &all);
-    uint32_t i = 0, ne = 0, nt = 0, ask = 1;
+    uint32_t ne = 0, nt = 0, ask = 1;
     for (; i < nb; i++) {
         const uint32_t n = ns[i] >> 26, x1 = s1 < 0 || A.d + 8 * n > A.dend, x2 = k->d + 8 * n > k->dend;
         uint32_t *const o1 = x1 ? aside : A.d, *const o2 = x2 ? aside + 8 * (DC_NM1_VMAX + 2) : k->d;
@@ -1960,7 +1986,7 @@ void dc_strip_report(void) {
            (unsigned long)s->r_near, (unsigned long)s->r_far, (unsigned long)s->half, (unsigned long)s->undrawn);
     printf("lit strips: runs %lu, batches %lu, vertices %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts);
     printf("skinned: runs %lu, batches %lu, vertices %lu, near plane / window %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts, (unsigned long)dc_skin_stats.sksome);
-    printf("skinned: two-layer slices %lu (over 184 entries: %lu), entries in one row %lu, parts with kept light %lu\n", (unsigned long)dc_skin_stats.sktwo, (unsigned long)dc_skin_stats.skbig, (unsigned long)dc_skin_stats.skrow, (unsigned long)dc_skin_stats.skkept);
+    printf("skinned: two-layer slices %lu (over 184 entries: %lu), entries in one row %lu, parts with kept light %lu, parts outside %lu (vertices %lu)\n", (unsigned long)dc_skin_stats.sktwo, (unsigned long)dc_skin_stats.skbig, (unsigned long)dc_skin_stats.skrow, (unsigned long)dc_skin_stats.skkept, (unsigned long)dc_skin_stats.skoff, (unsigned long)dc_skin_stats.skoffv);
 #ifndef DC_NOSTATS
     printf("two passes: queues of 1 to %u:", DC_TP_MAX); for (uint32_t i = 1; i <= DC_TP_MAX; i++) printf(" %lu", (unsigned long)dc_tp_stats.len[i]);
     static const char *const why[8] = { "no depth range", "far limit", "near plane", "depth line", "room / alpha / reads", "first of its list", "depth fit", "state / rows / orthographic" };
