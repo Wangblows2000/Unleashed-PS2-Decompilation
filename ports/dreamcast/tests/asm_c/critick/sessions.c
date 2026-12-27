@@ -72,6 +72,9 @@ int main(int c, char **v) {
     boot(); mkign(); memlen[0] = mkadx(0x1500000, 2, 24000, 0); memlen[1] = mkadx(0x1540000, 1, 9000, 0); mkobjs();
     cderr_every = seed % 3 ? 0 : 7;
     long s0 = ee_steps; if (atoi(v[2]) == 0) recorded(); else for (int f = 0; f < nf; f++) { while (!rnd(3)) op(); if (!rnd(40)) for (int k = rnd(4); k > 0; k--) vblank(); frame(); status(); }
+    /* one stream more than ever before, after quiet ticks: a slot no look has seen (all others are taken before the first tick and used again) */
+    for (int f = 0; f < 20; f++) frame();
+    { const u32 h = api("create", 0x6aade0, 1, 0x1300000, 0x581e4, 0); if (origs) { frame(); api("startmem", 0x6ae980, h, 0x1540000, memlen[1], 0); } for (int f = 0; f < 60; f++) { frame(); status(); } }
     if (mode) { fprintf(stderr, "slots taken inside create functions:"); for (int i = 0; i < T_N; i++) fprintf(stderr, " %ld", ntook[i]); fprintf(stderr, "\n"); }
     fprintf(lg, "end\n"); fclose(lg); printf("mode %d seed %s: fields %ld, quiet %ld of %ld ticks, main-side %ld of %ld, steps a field %ld, packets %ld with entries of %ld\n", mode, v[2], fields, nquiet, nticks, nskipsrv, nsrv, (ee_steps - s0) / fields, ndma - nempty, ndma);
 }
