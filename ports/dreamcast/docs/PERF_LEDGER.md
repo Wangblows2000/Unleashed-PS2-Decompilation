@@ -1291,3 +1291,8 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
 - Count in a RAM dump of Dragon Road (older build): about 260 of some 400 register packets an update are one register or an equal pair: TEXFLUSH 78, FOGCOL 61, TEST_1/2 58, PRMODECONT 39, ZBUF_1/2 23, nearly all of a value that is set already.
 - They cost a packet each: built (gp_words / gp_fill + gp_shut, estimated 0.5-1 us), read again and parsed (dc_gs_gif_stream 0.74 ms for 390 packets in the t18 profile, 1.9 us each). Now a tag only. Estimate -0.35 to -0.4 ms.
 - Left: about 150 material packets of 6-8 registers, of which mostly only TEX0 changes.
+
+## hw-tabatch (2026-12-27): kept meshes read from their record. ms NOT measured
+- Two passes: header, uv, fog, colour and alpha table of a kept mesh come from its record, not through the present state and back; the GS vertex registers once behind the last mesh. Estimate -0.05 to -0.1 ms an update.
+- VU1 program change (`pm_map`): the resident list is no longer moved up by one entry. The model gave dc_vu1_prog with it 0.11-0.17 ms in five places, 0.38-0.61 in the other five; the part saved is not known.
+- TA lists equal on 48 frames of four corpora (tests/pvr/run_eq.sh, 1,608 lines). Both sides must run on one machine: one ELF gives 1,314 different lines between the Deck and the laptop.
