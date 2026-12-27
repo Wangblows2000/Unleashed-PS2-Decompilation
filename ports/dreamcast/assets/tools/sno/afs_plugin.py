@@ -5,24 +5,25 @@ vertices) 17 words of VIF codes, header and GIF tag, the three vertex streams, M
 used to parse those codes into a table (nm_parse) and walk them again whenever the table was full.  Here the table is
 built once, at build time, and takes the place of the codes:
     w0 magic, w1 words in the packet, w2 batches | format << 16, w3 vertices, w4-7 sphere grid {origin xyz, step}
-    one 16-byte entry for the whole mesh (dc_nm1_all_t: u32 smallest alpha, u16 centre x y z, u16 radius / 2, u16 smallest strip radius, u16 largest batch radius)
+    one 16-byte entry for the whole mesh (dc_nm1_all_t: u32 smallest alpha | largest |u| << 8 | |v| << 20, u16 centre x y z, u16 radius / 2, u16 smallest strip radius, u16 largest batch radius)
     one 16-byte entry per batch (struct dc_nnmesh_pk in src/platform/dc_nnmesh.h):
         u32 vertices << 26 | strip starts (bit i: vertex i starts a new strip; the first strip's bit is not set)
         u16 centre x y z on the grid, u16 radius, u16 largest radius of one of its strips, u16 smallest alpha
     the batches' streams, one batch after another: positions, colours (or normals), uvs, copied bit for bit; in the format most
     stage meshes have (V2-16 uvs, no alpha above 0x80; a brighter colour is 255 on the PVR either way) one 20-byte record a vertex instead, in the order the TA loop reads
     it, the colour as the PVR's (records); a lit or environment-mapped mesh (normals, no colours) 24 bytes a vertex (lit)
+The strips are not the exporter's (new_strips): the same triangles, each with its winding and its vertices' words, in strips with fewer entries.  A mesh that blends keeps its triangles'
+order as well: its strips are only cut where the exporter's join costs more than a start (recode).  Triangles that cover each other on one plane keep their order in every rigid mesh (layers).
 Strips are stitched into batches of up to 26 vertices (groups; tiny strips apart from large ones): the strips' vertices one after another, none added,
-none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC bit on its first two vertices), so the
-same triangles are drawn in the same order.
+none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC bit on its first two vertices).
 Prelit vertex lists with float uvs (flags 6) become flags 0xA lists, the form of all other stage meshes, where every strip fits s16 uv / 4096 (short_uv): the
 game's own table then picks c7a466da / 6acba9e3, the same programs but for that division, in place of d8dd38e2 / c515657b.
 A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  A rigid mesh's vertex list gets its box (box_word) in a word the game leaves 0.  The model file is
 compacted (packets are 16-byte aligned, nothing else moves relative to its neighbours) and every pointer in its NOF0
 list, the chunk sizes and the header offsets follow, so the original loader and draw code read it unchanged.
-tests/vu1/nm1_check.py proves every model: the same strips with the same vertex words in the same order.
+tests/vu1/nm1_check.py proves every model: the same triangles with the same vertex words, in the same order where the mesh blends.
 """
-import hashlib, math, os, struct
+import ctypes, hashlib, math, os, struct, subprocess
 
 MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
 TA, SKIN, BONE1, LIT, UV11 = 0x80, 0x40, 4, 0x100, 0x200   # src/platform/dc_nnmesh.h DC_NM1_TA, _SKIN, _BONE1, _LIT, _UV11
@@ -65,6 +66,76 @@ def box(P):
     lo = [min(p[j] for p in P) for j in range(3)]; hi = [max(p[j] for p in P) for j in range(3)]
     return [(lo[j] + hi[j]) * 0.5 for j in range(3)], sum(hi[j] - lo[j] for j in range(3))
 def dist(P, c): return math.sqrt(max((p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2 for p in P))
+
+_SRC = (os.path.abspath(__file__), os.path.join(os.path.dirname(os.path.abspath(__file__)), 'strips.c'))
+_lib = None
+def lib():
+    """strips.c, built once for each text of it"""
+    global _lib
+    if _lib is None:
+        d = os.path.join(os.path.dirname(_SRC[1]), '..', '..', 'converted'); so = os.path.join(d, 'libstrips-%s.so' % hashlib.sha1(open(_SRC[1], 'rb').read()).hexdigest()[:8])
+        if not os.path.exists(so):
+            os.makedirs(d, exist_ok=True); tmp = '%s.%d.tmp' % (so, os.getpid())       # (AFS workers may build it at once)
+            subprocess.check_call(['cc', '-O2', '-shared', '-fPIC', '-o', tmp, _SRC[1]]); os.replace(tmp, so)
+        _lib = ctypes.CDLL(so); _lib.strips.argtypes = [ctypes.c_int, ctypes.c_void_p] + [ctypes.c_int] * 3 + [ctypes.c_uint64, ctypes.c_void_p, ctypes.c_void_p]; _lib.layers.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_void_p]
+    return _lib
+
+def recode(T):
+    """triangles in their order -> strips of them in that order with the fewest entries: a next triangle on the last edge costs one, on the edge before it two (the corner), a new strip three"""
+    lay = []                                               # a triangle: {(last two vertices, 1: an odd one follows): (entries, state before, entries written, 1: a new strip)}
+    for t in T:
+        cur = {}
+        def put(st, c, *b):
+            if st not in cur or c < cur[st][0]: cur[st] = (c, *b)
+        bs, bc = min(((k, v[0]) for k, v in lay[-1].items()), key=lambda x: x[1]) if lay else (None, 0)
+        for a, b, c in (t, t[1:] + t[:1], t[2:] + t[:2]):
+            put((b, c, 1), bc + 3, bs, (a, b, c), 1)
+            if lay:
+                for (x, y, p), v in lay[-1].items():
+                    if (a, b) == ((y, x) if p else (x, y)): put((y, c, 1 - p), v[0] + 1, (x, y, p), (c,), 0); put((x, c, p), v[0] + 2, (x, y, p), (x, c), 0)
+        lay.append(cur)
+    out, cur, st = [], [], min(lay[-1], key=lambda k: lay[-1][k][0]) if lay else None
+    for l in reversed(lay):
+        _, bs, e, new = l[st]; cur = list(e) + cur; st = bs
+        if new: out.append(cur); cur = []
+    return out[::-1]
+
+NEW = True                                                 # (tests that compare with the exporter's packets strip by strip: False)
+MOVES, TRIES = 60, 3                                       # strips.c: more finds under 0.1 % (docs/VU1.md "New strips")
+def new_strips(strips, key, place, free, pos=None):
+    """strips (lists of vertices) -> strips of at most VMAX vertices with the same triangles.  key(vertex): equal ones are the same vertex; place(vertex): its position (a triangle with
+    less than three places is none).  free: the triangles may be drawn in another order; pos(vertex): its position's bytes, so that triangles which cover each other on one plane keep theirs.  None: no fewer entries than now"""
+    if not NEW: return None
+    num, V, T = {}, [], []
+    for r in strips:
+        n = []
+        for v in r:
+            k = key(v)
+            if k not in num: num[k] = len(V); V.append(v)
+            n.append(num[k])
+        for i in range(len(n) - 2):
+            t = (n[i + 1], n[i], n[i + 2]) if i & 1 else (n[i], n[i + 1], n[i + 2])
+            if len({place(V[k]) for k in t}) == 3: T.append(t)
+    if not T: return None
+    def cut(S):                                            # (at an even place: the winding stays; a corner at the cut goes)
+        o = []
+        for r in S:
+            if len(r) <= VMAX: o.append(r); continue
+            for i in range(0, len(r) - 2, VMAX - 2): o += recode(area(r[i:i + VMAX]))
+        return o
+    def area(r): return [t for t in ((r[i + 1], r[i], r[i + 2]) if i & 1 else (r[i], r[i + 1], r[i + 2]) for i in range(len(r) - 2)) if len(set(t)) == 3]
+    S = cut(recode(T)) if not free or len(T) < 3 else None
+    if S is None:
+        S = []; level = (ctypes.c_int * len(T))()
+        for g in range(lib().layers(len(T), b''.join(pos(V[k]) for t in T for k in t), level) if pos else 1):
+            L = [i for i, x in enumerate(level) if x == g]; m = len(L)
+            a = (ctypes.c_int * (3 * m))(*(k for i in L for k in T[i])); o = (ctypes.c_int * (3 * m))(); l = (ctypes.c_int * m)()
+            n = lib().strips(m, a, VMAX, MOVES, TRIES, 1, o, l); R, p = [], 0
+            for k in l[:n]: R.append(o[p:p + k]); p += k
+            first = {}                                     # near the exporter's order: neighbours share a batch
+            for i in L: first.setdefault(tuple(sorted(T[i])), i)
+            S += sorted(cut(R), key=lambda r: min(first[tuple(sorted(t))] for t in area(r)))
+    return [[V[k] for k in r] for r in S] if sum(map(len, S)) < sum(map(len, strips)) else None
 
 GROUP = int(os.environ.get('NM1_GROUP', VMAX))         # (tests: 0 = one strip per batch)
 BATCH, SEEN = 4.0, 0.25                                # groups: a batch's fixed cost in vertices; 1 / the radius always drawn
@@ -172,7 +243,7 @@ def parts(st, free):
         out.append(g)
     return out
 
-def skin(data, bone1, color=0, free=True):
+def skin(data, bone1, color=0, free=True, new=True):
     """skinned mesh packet (vertex list flags 0x11: two bones, 0x31: one) -> native packet (dc_nnmesh.h DC_NM1_SKIN), None = not one: a vertex that several
     strips have is there once, all of one bone (or of one pair) together, and the strips say which one, with their uv.
     header (the grid's words: the bones used, bit by bit; the parts' number; floats, the largest |u| and |v| in the strips' units), then the parts: u16 batches, vertices, runs, words of the part; a word per batch (vertices, strip starts);
@@ -217,6 +288,8 @@ def skin(data, bone1, color=0, free=True):
         if w[p] != 0x17000000: return None
         p += 1; st.append(r)
     if not st: return None
+    fresh = new_strips(st, lambda v: v[:2], lambda v: v[0][:3] + (v[0][3][:12], v[0][3][18:]), free) if new else None
+    st = fresh or st
     out, nb = [], 0
     for g in parts(st, free):
         ns, zs, ev, at = [], [], [], {}
@@ -238,11 +311,14 @@ def skin(data, bone1, color=0, free=True):
         out.append(struct.pack('<4H', len(ns), len(U), len(run), len(b) // 4 + 2) + b); nb += len(ns)
     b = struct.pack('<6I2f', MAGIC, 0, nb | (SKIN | (BONE1 if bone1 else 0) | (TA if color else 0)) << 16, sum(map(len, st)), bones, len(out), *big) + b''.join(out)
     b = bytearray(b + bytes(-len(b) % 16)); struct.pack_into('<I', b, 4, len(b) // 4)
+    if fresh:                                                # (other parts can hold a vertex once more: then the exporter's strips)
+        o = skin(data, bone1, color, free, False)
+        if len(o) < len(b): return o
     return bytes(b)
 
 def packet(data, flags=0, repeat=False, free=True):
     """VIF1 mesh packet of a vertex list with these flags -> NM1 packet (bytes), None = not one.  A flags 6 list whose packet comes back with DC_NM1_TA
-    is a flags 0xA list from then on.  free: a skinned mesh's strips may change places"""
+    is a flags 0xA list from then on.  free: the mesh's triangles may change places"""
     if flags in (0x11, 0x31, 0x12, 0x32): return skin(data, flags & 0x20, flags & 2, free)
     w = struct.unpack('<%dI' % (len(data) // 4), data)
     r = parse(w)
@@ -252,6 +328,16 @@ def packet(data, flags=0, repeat=False, free=True):
     if flags == 6 and fmt == COL_USN and max(max(col(s)[3::4]) for s in strips) <= 0x80:
         r = short_uv(data, strips, repeat)
         if r: (data, strips), fmt = r, COL_USN | UV16
+    cs = 6 if fmt & N16 else 4 if fmt & COL_USN else 12; us = 4 if fmt & UV16 else 8
+    V = [[(data[4 * p + 12 * i:4 * p + 12 * i + 12], data[4 * c + cs * i:4 * c + cs * i + cs], data[4 * t + us * i:4 * t + us * i + us]) for i in range(n)] for n, p, c, t in strips]
+    bright = fmt == COL_USN | UV16 and all(v[1][3] <= 0x80 for r in V for v in r)       # (records: a colour above 0x80 is the PVR's 255 like 0x80)
+    V = new_strips(V, (lambda v: (v[0], bytes(min(0x80, x) for x in v[1]), v[2])) if bright else lambda v: v, lambda v: v[0], free, lambda v: v[0])
+    if V:
+        o, strips, e = [], [], 0                           # the strips' streams as a packet has them (a word between positions and colours)
+        for r in V:
+            n = len(r); x = [b''.join(v[0] for v in r) + bytes(4), b''.join(v[1] for v in r), b''.join(v[2] for v in r)]; x[1] += bytes(-len(x[1]) % 4)
+            strips.append((n, e, e + 3 * n + 1, e + 3 * n + 1 + len(x[1]) // 4)); o += x; e += sum(map(len, x)) // 4
+        data = b''.join(o)
     pos = lambda s: [struct.unpack_from('<3f', data, 4 * (s[1] + 3 * i)) for i in range(s[0])]
     if not all(math.isfinite(x) for s in strips for p in pos(s) for x in p): return None
     gs = groups(strips, fmt, [dist(p, box(p)[0]) for p in map(pos, strips)])
@@ -287,9 +373,15 @@ def packet(data, flags=0, repeat=False, free=True):
     # the whole mesh: a sphere on the grid around the batches' spheres, its radius in two steps
     qm = [min(max((min(q[j] - r for q, r, _, _ in T) + max(q[j] + r for q, r, _, _ in T)) // 2, 0), 65535) for j in range(3)]
     out[1] = struct.pack('<I6H', min(t[3] for t in T), *qm, int((max(math.dist(q, qm) + r for q, r, _, _ in T) + 1) / 2) + 1, min(t[2] for t in T), max(t[1] for t in T))
+    big = [0, 0]
     for g in gs:
         st = [b''.join(x) for x in zip(*((data[4 * s[1]:4 * (s[2] - 1)], col(s), data[4 * s[3]:4 * (s[3] + s[0] * (1 if fmt & UV16 else 2))]) for s in g))]
         out += [records(*st)] if fmt & TA else [lit(*st, fmt)] if fmt & LIT else st
+        if fmt & (TA | LIT):
+            uv = [struct.unpack_from('<2h', out[-1], k) for k in range(0, len(out[-1]), 20 if fmt & TA else 24)]; big = [max(big[j], *(abs(x[j]) for x in uv)) for j in (0, 1)]
+    if fmt & (TA | LIT):                                   # largest |u|, |v| in 1/256, rounded up; 4095: that or more; 0: not said
+        k = 8 if fmt & UV11 else 16; u, v = (min(4095, max(1, (x + k - 1) // k)) for x in big)
+        out[1] = struct.pack('<I', struct.unpack_from('<I', out[1])[0] | u << 8 | v << 20) + out[1][4:]
     b = bytearray(b''.join(out)); b += bytes(-len(b) % 16)
     struct.pack_into('<I', b, 4, len(b) // 4)
     return bytes(b)
@@ -371,6 +463,6 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-# The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest this file's hash: two branches that both
-# changed the converter can not take each other's models, whatever number they gave
-CONVERTERS = {'.sno': ('sno-nm1-v16-' + hashlib.sha1(open(os.path.abspath(__file__), 'rb').read()).hexdigest()[:8], convert)}
+# The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest the hash of this file and strips.c: two branches
+# that both changed the converter can not take each other's models, whatever number they gave
+CONVERTERS = {'.sno': ('sno-nm1-v17-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}

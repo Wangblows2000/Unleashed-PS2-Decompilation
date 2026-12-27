@@ -23,10 +23,14 @@ $(B)/host_inflate: tests/gdrom/host_inflate.c src/platform/dc_inflate.c src/plat
 	@mkdir -p $(B)
 	cc -O2 -Wall -Isrc/platform $< src/platform/dc_inflate.c -lz -o $@
 # LZ codec ('DCZ3' / 'DCZ4', src/platform/dc_lzs.c): codec self-test, then the ADXF reader over a synthetic AFS (no game data)
-lzafs: $(B)/host_lzafs
+lzafs: $(B)/host_lzafs adxfasync
 	python3 assets/tools/dczcodec.py
 	python3 tests/gdrom/mk_lz_afs.py $(B)/lzafs
 	$(B)/host_lzafs $(B)/lzafs
+# opens and reads with the header still on its way (the Dreamcast half of the reader, on threads), with controls; ~5 min
+adxfasync:
+	sh tests/gdrom/adxf_async_host.sh
+.PHONY: adxfasync
 $(B)/host_lzafs: tests/gdrom/host_lzafs.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c src/platform/cri_adxf_dc.h
 	@mkdir -p $(B)
 	cc -O2 -Wall -Isrc/platform $< src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c -o $@

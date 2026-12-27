@@ -44,7 +44,7 @@ static dc_tex dtx; static view_t vw; static float dt_uv[4];
 static int dtv;                                          /* DT bindings exist */
 static int t4b(void) { return view_t4baked; }
 static int clut_upl(uint32_t cbp, uint32_t cpsm) { return cbp % 9 == 8 ? -1 : (int)(cbp & 63); }
-static void late_end(void);
+static void late_end(void); static __attribute__((unused)) void late_off(void);
 static void flush(void);
 static view_t *view_get(uint32_t b, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq) {
     const uint32_t r = h32((uint64_t)b << 32 ^ gen << 20 ^ psm << 8 ^ cbp * 77 ^ csa), q = h32(r + 1u);

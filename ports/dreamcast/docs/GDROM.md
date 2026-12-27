@@ -51,7 +51,11 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
   - `OpenAfs` reads the header sector asynchronously. It also prefetches the first 32 sectors of the entry into a
     shared buffer (parsed there in place, no header copy), so a small file is fully read by the time the game calls `ReadNw`. No sector is read twice.
   - `IsOpenDone` is 1 at once for a valid handle (CRI: an AFS open needs no disc access, the partition table is
-    resident). GetFsize*/ReadNw/Close wait for the header (synchronous results, as in CRI).
+    resident). So are the inflated sizes: ONEPS2.AFS has a size list behind its table (from the next sector: 'USZ1', entry
+    count, inflated bytes / 32 of each entry, 0 = not listed; `build_dc_afs.py` `write_table`), packed into the resident
+    table's free bits (no RAM). GetFsize* answers from it while the header is on its way, and the game's `ReadNw` returns at
+    once: the job waits for the header on the `adxf` worker; a header that cannot be read ends it with ERROR. Entries
+    without a listed size, platform reads (music) and Close wait for the header. Once the header is there, its size counts.
   - Boot read-ahead: when a file's read ends (READEND of its inflate job, else Close) and after each partition
     load, the head (up to 32 sectors, 64 KiB) of the file the measured boot order says comes next is read into the
     shared buffer, queued behind other work, as one request. A matching OpenAfs (same absolute LBA) takes it over:

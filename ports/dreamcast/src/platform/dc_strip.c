@@ -424,7 +424,7 @@ NI int inwin(const dc_nnmesh_pk_t *const t, const float *const grid) {
 AI uint32_t tests(const dc_nnmesh_pk_t *const t) {
     const float *p = S.p[0];
     register float x __asm__("fr0") = (float)t->q[0], y __asm__("fr1") = (float)t->q[1], z __asm__("fr2") = (float)t->q[2], R_ __asm__("fr3") = (float)t->r;
-    const float rs = (float)t->rs;
+    register float rs __asm__("fr13") = (float)t->rs;            /* (named: the asm leaves three, and values kept across it may hold them all) */
     uint32_t o = 0;
     /* a test's plane is loaded while the FIPR before it runs: 5 cycles a test instead of 15; T of a test goes into o under the next one's loads */
 #define P(x, w, a, b, c, d, r) "fipr fv0,fv" x "\n\tfmov.s @%[p]+,fr" a "\n\t" r "fmov.s @%[p]+,fr" b "\n\tfmov.s @%[p]+,fr" c "\n\tfmov.s @%[p]+,fr" d "\n\t" \
@@ -790,6 +790,15 @@ static __attribute__((noinline, noclone)) void far_to(const uint32_t *const d, c
     ta_far(k->less, d, ne, k->less != &ta_less[TA_TR] || (a && k->alut[1]));   /* (asked for that list only: the table is a line of its own; it rises, or is one value) */
     if (q > 0.0f) ta_far_z(k->less, q * k->zf);
 }
+/* A batch's depths, w0 to w1, against the range known: beyond it they go into k (the two ends, on the same line as the vertices' samples) and 1 comes back.  The divisions
+ * only where the products (rounded: well under 2^-20 off) do not say that they are inside */
+AI uint32_t beyond_q(dc_vu1_ta_t *const k, const float w0, const float w1) {
+    if (__builtin_expect((uint32_t)(w1 * S.qlo < 0.999999f) & (uint32_t)(w0 * S.qhi > 1.000001f), 1)) return 0;
+    const float lo = 1.0f / w1, hi = 1.0f / w0;
+    if (!((lo < S.qlo) | (hi > S.qhi))) return 0;
+    k->qlo = lo; k->qhi = hi; k->zlo = zf(lo); k->zhi = zf(hi);
+    return 1;
+}
 /* a batch whose nearest w is w: a depth of 1 or nearer? */
 AI void near_q(const float w) { if (!(w > TA_FAR_W)) { const float q = 1.0f / w; if (q > S.nq) S.nq = q; } }
 AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2], const uint32_t c0) {
@@ -894,19 +903,16 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
             }
             if (S.tgen != dc_vu1n_fb_gen) consts(k);
         }
-        if (__builtin_expect(a | (uint32_t)(z < am), 0)) {     /* a new alpha minimum, a depth outside the known range: gs_pvr's answer */
-            k->npos = 0; k->ndraw = n - 2; k->amin = z;
-            if (a) {                                              /* the sphere's two ends: on the same line as the vertices' samples */
-                const float lo = 1.0f / w1, hi = 1.0f / (behind ? S.r->lo : w0);
-                if ((lo < S.qlo) | (hi > S.qhi)) { k->npos = n; k->qlo = lo; k->qhi = hi; k->zlo = zf(lo); k->zhi = zf(hi); }
-            }
-            const uint32_t np = k->npos;
+        const float wn = behind ? S.r->lo : w0;
+        const uint32_t np = a && beyond_q(k, wn, w1);
+        if (__builtin_expect(np | (uint32_t)(z < am), 0)) {    /* a new alpha minimum, a depth outside the known range: gs_pvr's answer */
+            k->npos = np ? n : 0; k->ndraw = n - 2; k->amin = z;
             if (last) { k->pre = 3; k->last = last; }
             if (!gs_pvr_vu_fuse_done(k, n)) { if (st) { gs_pvr_vu_cancel(); dc_vu1_ta_sopen = 0; } ST(dc_strip_stats.r_done++); break; }
             if (z < am) am = z;
-            if (a) near_q(behind ? S.r->lo : w0);
             if (np) { S.qlo = k->qlo; S.qhi = k->qhi; range(); }
         }
+        if (a) near_q(wn);
         if (st == 3) st = 0;
         if (last) last[0] = EOL;                                  /* (the strip the old path left open) */
         last = NULL;
@@ -1092,21 +1098,18 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
     if (a) near = behind || (w0 < S.gk * (float)t->r && !inwin(t, grid));
     if (!(o & 1) && !near && small(t, grid)) return 1;
     if (!L->d) plain_open(L);
-    if (a | (uint32_t)(z < L->am)) {                              /* (as strip_run) */
-        k->npos = 0; k->ndraw = n - 2; k->amin = z;
-        if (a) {
-            const float lo = 1.0f / w1, hi = 1.0f / (behind ? S.r->lo : w0);
-            if ((lo < S.qlo) | (hi > S.qhi)) { k->npos = n; k->qlo = lo; k->qhi = hi; k->zlo = zf(lo); k->zhi = zf(hi); }
-        }
-        const uint32_t np = k->npos;
+    const float wn = behind ? S.r->lo : w0;                       /* (as strip_run) */
+    const uint32_t np = a && beyond_q(k, wn, w1);
+    if (np | (uint32_t)(z < L->am)) {
+        k->npos = np ? n : 0; k->ndraw = n - 2; k->amin = z;
         if (!gs_pvr_vu_fuse_done(k, n)) {
             if (!L->nd) { gs_pvr_vu_cancel(); dc_vu1_ta_sopen = 0; L->d = NULL; }
             return 0;
         }
         if (z < L->am) L->am = z;
-        if (a) near_q(behind ? S.r->lo : w0);
         if (np) { S.qlo = k->qlo; S.qhi = k->qhi; range(); }
     }
+    if (a) near_q(wn);
     uint32_t *d = L->d;
     L->nd++; L->nv += n;
     if (near) {
