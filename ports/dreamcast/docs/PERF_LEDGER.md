@@ -1355,3 +1355,10 @@ A page of a stage file that is dropped and read again: 31.7 -> 17.6 sectors, 1.1
   purge 0.09 / 0.06 (gone in c21), INTC thread 0.09 / 0.06, sound driver with its IOP side 0.05 / 0.10, the rest below 0.05 each. Switches: about 47 sleep / wake pairs a second, one a main loop.
 - The vblank check read 319 cache lines a tick, about 190 of them slots nobody uses. Now the slots in use are known by a bit; the 11 create functions say when to look again. Estimate from the line counts: -0.2 / -0.09 ms an update.
 - Test: th-critick; new in it: every store that takes a slot falls inside a create function, every used slot has its bit; without the notes it fails. The disc file's create function (0x6B9850) runs in none of the sessions.
+
+## hw-quad2d (2026-12-27, base hw-kernm dbe10778a): 2D quads at depth 1 stay in quad_run
+c20's cache trace of 0x06 (aa48), start -> x 1654: the drawing side grows by ~2.8 ms because of 2D quads in GIF packets (quad_run 56 -> 251 calls an update), at the same us a call. 88 quads were drawn
+one a call; 142 calls ended at the depth test (Q = 1, depth ~1: a sample of the depth fit) and ~128 quads went one by one through fast_ready / packed_fast.
+- quad_run takes such a quad when Q = 1 lies inside the fit's known range (or the state takes no samples): the sample changes nothing there. Outside it, the general way as before.
+- The tag comparison ignores EOP, so a packet's last quad stays in the run.
+Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the general way, controls fail as they must. Estimate ~-1 ms at x 1493-1889 of 0x06, ~0 at its start; NOT measured.

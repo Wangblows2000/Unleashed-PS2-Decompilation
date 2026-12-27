@@ -27,7 +27,9 @@ neg() {
 }
 neg "a missing strip end" 's/^        d\[-8\] = PVR_CMD_VERTEX_EOL;.*/ /'
 neg "ADC" 's/!((w\[11\] | w\[23\]/!((w[11] | w[11]/'
-neg "a sample of the depth fit" 's/if (zq > 0.99f \&\& zq < 1.01f) break;/ /'
+neg "a sample that moves the depth fit" 's/if (fk.mode == 2 \&\& !(zc.n \&\& zc.qlo <= 1.0f \&\& zc.qhi >= 1.0f)) break;/ /'
+neg "a depth that is Q's" 's/^                z = rs_z;/                z = zq * rs_z;/'
+neg "another NLOOP or PRIM" 's/(w\[1\] ^ t1)/0/'
 neg "the room rule" 's/(ta_room(l) - 4) \/ 4 : 0/ta_room(l) \/ 4 : 0/'
 neg "two depths" 's/| (w\[10\] ^ w\[46\])/ /'
 neg "the last vertex's registers" 's/const uint32_t \*v = w - 16;/const uint32_t *v = w - 28;/'
