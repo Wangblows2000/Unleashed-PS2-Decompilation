@@ -290,6 +290,10 @@ static void test_trim_run(void) {
     while (t < 99 && dc_zvram_trim()) t++;
     dc_zr_vblocks(&vt);
     CHECK(t == 3 && vt == (NVF - t) * 32 && NVF - t >= 10, "trim run: %u went, %u blocks", t, vt);
+    {   uint32_t a[DC_ZV_MAX], lo = ~0u, hi = 0; const uint32_t m = dc_zvram_frames(a);
+        for (uint32_t k = 0; k < m; k++) { if (a[k] < lo) lo = a[k]; if (a[k] > hi) hi = a[k]; }
+        CHECK(m == NVF - t && hi - lo <= (m - 1) * DC_ZV_BLK, "trim run: the %u held lie over %u KiB", m, (hi - lo) >> 10);
+    }
     CHECK(dc_zvram_release_run(600u << 10) >= 600u << 10, "trim run: no run of 600 KiB after %u trims", t);
     for (unsigned k = 0; k < 2 * NVF; k++) CHECK(!v[k] || check_ref(v[k]), "trim run: entry %u", k);
     zv_host_ms += DC_ZV_CALM_MS;
