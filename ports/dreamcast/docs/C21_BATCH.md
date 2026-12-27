@@ -93,6 +93,7 @@ Delete this file when the batch is through.
 | 4392683a3 | crash fix: 0x615610 hands the plane to the triangle's call (TLB miss in 0x59E800; c20 and c21 have the fault, every stage) (hw-tri; read by ac11 against the original code) | 0 (crash, wrong contact normals) | IN c21b. Game, console |
 | 763a3de3f | 45 small functions that run all the time are resident (hot.txt, hw-kos21; list checked by ac11) | late-stage; page copies in a replay 1,496 -> 1,269 (0x11), 877 -> 785 (0x2E) | NOT in c21b; link (5-12 KB), game, console |
 | 1d7dc09b8 | parameter lookup 0x167510 / 0x167660 as natives with both walks inline (hw-param; read by a666) | 0.03-0.05 in day stages, nothing at night (estimate) | NOT in c21b; link, game, console |
+| 21de40187 | skinned meshes with every vertex once, rigid meshes with one entry a mesh, depth test on the whole mesh first (hw-bake14 with hw-skin4, hw-mesh22; read by a666) | with the next row | NOT in c21b; NEEDS the sno-nm1-v14 bake; link, game (0x2E and DR against c21bs = its gate), console |
 
 ## If a run is red: what comes out first
 Newest first; the suspect of each merge stands in its row.
