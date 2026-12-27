@@ -58,7 +58,7 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   else echo "test_meshcull: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 [ "$NEG" = 0 ] && exit 0
-neg "object draw: reset words" 's/if (o != 0x158) D_(o)/if (o != 0x15C) D_(o)/'
+neg "object draw: reset words" 's/if (o != 0x158) MC_W/if (o != 0x15C) MC_W/'
 neg "object draw: flag word" 's/D_(0xC0) = flags >> 1 \& 1;/D_(0xC0) = flags \& 1;/'
 neg "object draw: end words" 's/D_(0x118) = 0; D_(0x124) = 0; }/D_(0x118) = 0; }/'
 neg "kept palette matrix: another matrix" 's/if (mc_pal.mvp != m) {/if (!mc_pal.mvp) {/'

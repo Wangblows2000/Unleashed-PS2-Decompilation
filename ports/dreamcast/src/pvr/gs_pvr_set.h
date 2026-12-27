@@ -139,18 +139,17 @@ static __attribute__((noinline)) void rs_wake_gen(rset_t *S1) {
     }
     S1->nz = 0;
 }
-/* The same for nearly every packet: a CLUT and its texture, both asleep, over uploads of sets.  The CLUT is sent first and lies below its texture
- * (all 386 packets of two transfers in memory images of the first stage and of Dragon Road); what leaves
- * begins where the last search for that base ended (ubh.pos), and an upload that starts at the base itself needs no look at the one before
+/* The same for nearly every packet: a CLUT and its texture, both asleep, over uploads of sets.  Which of the two lies lower differs from
+ * model to model (c22, 0x43 by day: the second one in all 207 packets an update); what leaves begins where the last search for that base ended (ubh.pos), and an upload that starts at the base itself needs no look at the one before
  * it; one that reaches past the woken ones ends the run without a look at the next.  Anything else: rs_wake_gen. */
 typedef uint32_t __attribute__((may_alias)) ub_w;
 #define UB_R(i) (*(const ub_w *)&ub[i])         /* an upload's block range: b0 | b1 << 16 */
 static __attribute__((noinline)) void rs_wake(rset_t *S1) {
     _Static_assert(sizeof(ub_t) == 8, "UB_R");
-    const uint32_t s0 = S1->slot[0], s1 = S1->slot[1];
-    if (__builtin_expect(S1->n != 2 || S1->nz != 2, 0)) goto gen;
-    const uint32_t r0 = UB_R(s0), r1 = UB_R(s1), b0 = r0 & 0xFFFF, m1 = r1 & 0xFFFF, m0 = r0 >> 16, e = r1 >> 16;
-    if (__builtin_expect(m1 < b0, 0)) goto gen;              /* the other way round */
+    if (__builtin_expect(S1->n != 2 || S1->nz != 2, 0)) { rs_wake_gen(S1); return; }
+    uint32_t s0 = S1->slot[0], s1 = S1->slot[1], r0 = UB_R(s0), r1 = UB_R(s1);
+    if ((r1 & 0xFFFF) < (r0 & 0xFFFF)) { uint32_t x = s0; s0 = s1; s1 = x; x = r0; r0 = r1; r1 = x; }   /* by address */
+    const uint32_t b0 = r0 & 0xFFFF, m1 = r1 & 0xFFFF, m0 = r0 >> 16, e = r1 >> 16;
     __typeof__(&ubh[0]) const h = &ubh[DBH(b0)];
     uint16_t *p = &us[h->pos], *const pe = &us[nus];
     if (__builtin_expect(p >= pe || (UB_R(*p) & 0xFFFF) != b0, 0)) p = &us[us_from(b0)];

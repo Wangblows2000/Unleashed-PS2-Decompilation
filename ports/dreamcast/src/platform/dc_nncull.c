@@ -365,7 +365,7 @@ uint32_t __wrap_func_005165D0(uint32_t flags, uint32_t nodes, uint32_t n, uint32
     return 0;
 }
 
-uint32_t func_005184C0(uint32_t d, uint32_t a, uint32_t b);
+#include "dc_mat4.h"
 uint32_t func_0051A0B0(uint32_t m, float x, float y, float z);
 uint32_t func_00519A10(uint32_t m, uint32_t x, uint32_t y, uint32_t z), func_00519BD0(uint32_t m, uint32_t x, uint32_t y, uint32_t z);
 uint32_t func_00519D90(uint32_t m, uint32_t x, uint32_t y, uint32_t z);
@@ -393,7 +393,7 @@ uint32_t __wrap_func_005169E0(uint32_t a0, uint32_t a1) {
             else if (k == 0x400) func_00519D90(m, x, y, z);
             else func_00519A10(m, x, y, z);
         }
-        if (!(NC_W(t) & 8)) func_005184C0(m, m, t + 0x30);
+        if (!(NC_W(t) & 8)) dc_mat4_x(m, m, t + 0x30);
     }
     const float sc = sph[3];
     if (0.0f == sc) return 0;
@@ -424,7 +424,7 @@ uint32_t __wrap_func_005325B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
             buf[3] = 0.0f; buf[7] = 0.0f; buf[11] = 0.0f; buf[15] = 1.0f;
         } else {
             if (f & 0x80) func_00518450(b, nd + 0x30); else func_00518310(b, nd + 0x30);
-            func_005184C0(b, a2, b);
+            dc_mat4_x(b, a2, b);
         }
         if (!i && a3) scale = __wrap_func_00516C70(m);
         __wrap_func_005165D0(a0, nodes, (uint32_t)i, m, a3, scale);

@@ -97,22 +97,29 @@ static __attribute__((noinline)) uint32_t gp_same(uint32_t k, uint32_t s, uint32
     uint32_t *q = gp_vu.w[k], j = n;
     const uint32_t bit = 1u << k;
     if (gp_vu.ok & bit) {
-        uint32_t x = 0, a = s;
+        uint32_t x = 0;
         do {
-            const uint32_t c = GP_W(a), d = GP_W(a + 4), e = GP_W(a + 8), f = GP_W(a + 12);
+            const uint32_t c = GP_W(s), d = GP_W(s + 4), e = GP_W(s + 8), f = GP_W(s + 12);
             x = (q[0] ^ c) | (q[1] ^ d) | (q[2] ^ e) | (q[3] ^ f);
-            q += 4; a += 16;
+            q += 4; s += 16;
         } while (!x && --j);
         if (!x) return 1;
-        q = gp_vu.w[k]; j = n;
+        q -= 4; s -= 16;   /* those before it are there */
     }
     if (k == GP_MTX) gp_vu.ok &= ~(uint32_t)GP_IN;
     gp_vu.ok |= bit;
+#ifdef __sh__
+    __asm__ __volatile__(
+        "fschg\n"
+        "1: fmov @%0+,dr0\n   add #16,%1\n   fmov @%0+,dr2\n   dt %2\n   fmov dr2,@-%1\n   fmov dr0,@-%1\n   bf.s 1b\n   add #16,%1\n"
+        "fschg" : "+r"(s), "+r"(q), "+r"(j) : : "fr0", "fr1", "fr2", "fr3", "t", "memory");
+#else
     do {
         const uint32_t c = GP_W(s), d = GP_W(s + 4), e = GP_W(s + 8), f = GP_W(s + 12);
         q[0] = c; q[1] = d; q[2] = e; q[3] = f;
         q += 4; s += 16;
     } while (--j);
+#endif
     return 0;
 }
 
@@ -327,7 +334,7 @@ uint32_t __wrap_func_00536A60(uint32_t kind, uint32_t m) {
     return 0;
 }
 /* camera or projection product a * b straight into the packet of func_00536B00 (dc_meshcull.c) */
-uint32_t func_005184C0(uint32_t, uint32_t, uint32_t);   /* dc_mat4.c */
+#include "dc_mat4.h"
 static __attribute__((noinline)) uint32_t gp_in(uint32_t a, uint32_t b) {   /* the last product's inputs? else they are now (b's last row differs first) */
     const volatile uint32_t *const p = (const volatile uint32_t *)(uintptr_t)(b & ~15u), *const q = (const volatile uint32_t *)(uintptr_t)(a & ~15u);
     uint32_t *const w = gp_vu.in, y = !(gp_vu.ok & GP_IN);
@@ -345,7 +352,7 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
         GP_W(l) = 0; GP_W(l + 4) = 0; GP_W(l + 8) = 0; GP_W(l + 0xC) = 0;
         GP_W(q) = 0x01000404u; GP_W(q + 0xC) = 0x6C0401FCu;
         GP_W(g + 0x14) = q + 16;
-        func_005184C0(l + 16, a, b);
+        dc_mat4_x(l + 16, a, b);
         return __wrap_func_00537B60(g, q + 80);
     }
     uint32_t same = 0;
@@ -362,7 +369,7 @@ uint32_t dc_gp_mvp(uint32_t a, uint32_t b) {
 #endif
     GP_W(d) = 0x01000404u; GP_W(d + 4) = same; GP_W(d + 8) = 0; GP_W(d + 0xC) = 0x6C0401FCu;
     GP_W(g + 0x14) = d + 16;
-    func_005184C0(d + 16, a, b);
+    dc_mat4_x(d + 16, a, b);
     return gp_shut(g, c, v, 5 | 1 << 20);
 }
 GP_INLINE uint32_t gp_reg(uint32_t v, uint32_t reg) {   /* a register gp_gs keeps */

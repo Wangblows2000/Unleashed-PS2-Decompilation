@@ -59,10 +59,15 @@ uint32_t func_0052A450(uint32_t, uint32_t, float, float, float, float, float, fl
 #define N914   0x0089C914u
 #define N938   0x0089C938u
 #define N930   0x0089C930u
+#define N958   0x0089C958u
 #define N97C   0x0089C97Cu
 #define N980   0x0089C980u
 #define TAB64  0x00768C88u   /* u64 [2]: the 0x4E entry values */
 
+/* The words above by a base register each (a load of an address constant less a word): g = 0x873D10, n = 0x89C910, l = 0x89C958 */
+typedef uint32_t __attribute__((may_alias)) nm_u;
+#define NM_BASE(v, a) nm_u *v = (nm_u *)(uintptr_t)(a); __asm__("" : "+r"(v))
+enum { gT, gM, gO, g1C, g24 = 5, gP = 12, gI, n910 = 0, n914, n91C = 3, n920, n924, n930 = 8, n938 = 10, n940 = 12, l958 = 0, l97C = 9, l980 };
 /* The lines read later in a material's set-up, asked for early. The material: colours 0x00-0x2F, words 0x3C-0x48 and the texture block at 0x50
  * (0x5242A0 / 0x52AAC0, dc_nntex.c); then the texture's entry (80 bytes: registers at 0x10, flags at 0x4C). */
 #define NM_PREF(a) __builtin_prefetch((const void *)(uintptr_t)(a))
@@ -84,14 +89,16 @@ static inline __attribute__((always_inline)) void nm_pk(uint32_t reg, uint32_t l
 #define NM_PK64(reg, addr) nm_pk(reg, NM_W(addr), NM_W((addr) + 4))
 /* func_005381A0 (PKT, 0x100, index) + func_00538210 (the result) */
 static __attribute__((noinline)) void nm_send_to(uint32_t pkt) {   /* out of line: one per draw */
-    const uint32_t n = NM_W(G_I);
+    NM_BASE(g, G_T);
+    const uint32_t n = g[gI];
     uint32_t p = 0;
     if (!(0x100u < (n << 4) + 16u)) {
-        NM_W(pkt) = n | 0x8000u; NM_W(pkt + 4) = (uint32_t)((int32_t)n >> 31) | 0x10000000u;
-        NM_W(pkt + 8) = 0xE; NM_W(pkt + 0xC) = 0;
+        nm_u *const t = (nm_u *)(uintptr_t)pkt;
+        t[0] = n | 0x8000u; t[1] = (uint32_t)((int32_t)n >> 31) | 0x10000000u;
+        t[2] = 0xE; t[3] = 0;
         p = pkt;
     }
-    NM_W(G_P) = p;
+    g[gP] = p;
     func_00538210(p);
 }
 #define nm_send() nm_send_to(PKT)
@@ -102,19 +109,103 @@ static __attribute__((noinline)) void nm_gs(uint32_t *b, uint32_t x, uint32_t y)
     func_00536410(NM_A(b));
 }
 static inline __attribute__((always_inline)) void nm_lit(uint32_t v) {   /* the translation moved to +0x10 */
-    NM_W(v + 0x10) = NM_W(v); NM_W(v + 0x14) = NM_W(v + 4); NM_W(v + 0x18) = NM_W(v + 8);
-    NM_W(v) = 0; NM_W(v + 4) = 0; NM_W(v + 8) = 0;
+    nm_u *const t = (nm_u *)(uintptr_t)v;
+    const uint32_t x = t[0], y = t[1], z = t[2];
+    t[4] = x; t[5] = y; t[6] = z;
+    t[0] = 0; t[1] = 0; t[2] = 0;
 }
 #define NM_BLEND1(x) { const uint32_t m_ = (x) & 0x7F00;                                                         \
         if (m_ == 0x2000) { NM_W(N938) = NM_W(N938) | 8; NM_W(G_C90) = NM_W(G_T); }                                \
         else if (m_ == 0x400) { NM_W(N938) = NM_W(N938) | 0x10; NM_W(G_C90) = NM_W(G_T); } }
+/* a material's three packet entries {0x42 alpha, 0x47 m+0x3C, 0x4E table}, the index moved on once; returns the table's low word */
+static inline __attribute__((always_inline)) uint32_t nm_three(nm_u *const g, const uint32_t m, const uint32_t i) {
+    nm_u *const e = (nm_u *)(uintptr_t)(g[gP] + (i << 4) + 0x10);
+    const nm_u *const t = (const nm_u *)(uintptr_t)m;
+    const uint32_t x = t[18], y = t[15];
+    const nm_u *const q = (const nm_u *)(uintptr_t)(TAB64 + ((uint32_t)!(t[16] & 0x10000u) << 3));
+    const uint32_t lo = q[0], hi = q[1];
+    e[0] = x & 0xFF; e[1] = (x >> 16) & 0xFF; e[2] = 0x42; e[3] = 0;
+    e[4] = y; e[5] = 0; e[6] = 0x47; e[7] = 0;
+    e[8] = lo; e[9] = hi; e[10] = 0x4E; e[11] = 0;
+    g[gI] = i + 3;
+    return lo;
+}
+/* The two rare parts of 0x52AF30, out of the usual path's code lines.
+ * The mode byte: 0 draw, 1 done (returns 1), 2 draw and a 0-state GS write behind it, 3 draw the default material */
+static __attribute__((noinline, cold)) int nm_mode(const uint32_t mode, const uint32_t s1, const uint32_t s2, const uint32_t s4) {
+    uint32_t b[8] __attribute__((aligned(16)));
+    switch (mode) {
+    case 0x80:
+        if (!(s1 & 0x400)) func_00529C50(0.0f, 1.0f, 1.0f, *(volatile float *)(uintptr_t)0x00873E94u);
+        else if (NM_W(s2 + 0x44) & 0x10)
+            func_00529C50(0.0f, 0.0f, 1.0f, *(volatile float *)(uintptr_t)0x00873E94u);
+        else func_00529C50(0.0f, 0.0f, 0.0f, *(volatile float *)(uintptr_t)0x00873E94u);
+        break;
+    case 0x10: func_00529DB0(NM_W(s4)); break;
+    case 0x08: case 0x40: case 0x04: break;
+    case 0x20: return 2;
+    case 0x02: return 1;
+    case 0x01: return NM_W(0x00873E88u) ? 0 : 3;
+    default: return 0;
+    }
+    nm_gs(b, NM_W(N930), 0);
+    NM_PK64(0x47, 0x00768CA8u);
+    {   const uint32_t i = NM_W(G_I), p = NM_W(G_P);   /* the index word is read before the table */
+        NM_W(G_I) = i + 1;
+        const uint32_t q = TAB64 + (NM_W(0x00768C84u) << 3), e = p + (i << 4);
+        NM_W(e + 0x18) = 0x4E; NM_W(e + 0x1C) = 0; NM_W(e + 0x10) = NM_W(q); NM_W(e + 0x14) = NM_W(q + 4);
+    }
+    nm_send();
+    return 1;
+}
+/* flags 0x800: the two-layer material s3 */
+static __attribute__((noinline, cold)) void nm_two(const uint32_t s3, const uint32_t s5, const uint32_t s0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19) {
+    uint32_t b[8] __attribute__((aligned(16)));
+    const uint32_t e24 = NM_W(0x00873E24u), n30 = NM_W(N930), m = NM_W(G_M), o = NM_W(G_O);
+    const uint32_t x = ((e24 & ~(NM_W(s3 + 0x40) & 0x20)) | NM_W(s3 + 0x44) | n30) & m;
+    const uint32_t y = ((NM_W(s3 + 0xB4) | (e24 & ~(NM_W(s3 + 0xB0) & 0x20))) | 0x200) & m;
+    const uint32_t s2 = o | x, s1 = o | y;
+    nm_gs(b, s2, s1);
+    NM_W(N97C) = s2; NM_W(N980) = s1;
+    if (s5) {
+        func_00536390(s3);
+        nm_lit(func_005363B0());
+        func_005363A0(s3 + 0x70);
+        nm_lit(func_005363B0());
+    } else if (s0 == 1) { func_00536390(s3); func_005363A0(s3 + 0x70); }
+    else { func_005363C0(s3); func_005363D0(s3 + 0x70); }
+    const uint32_t m1 = NM_W(s3 + 0x50), m2 = NM_W(s3 + 0xC0);
+    NM_BLEND1(m1)
+    switch (m2 & 0x7F00) {
+    case 0x4000: case 0x1000: case 0x800: break;
+    case 0x200: NM_W(N938) = NM_W(N938) | 5; break;
+    case 0x2000: NM_W(N938) = NM_W(N938) | 2; NM_W(G_C90) = NM_W(G_T); break;
+    case 0x400: NM_W(N938) = NM_W(N938) | 3; NM_W(G_C90) = NM_W(G_T); break;
+    default: NM_W(N938) = NM_W(N938) | 1; break;
+    }
+    for (uint32_t k = 0, e = s3; k < 2; k++, e += 0x70) {
+        const uint32_t w = NM_W(e + 0x48);
+        nm_pk(0x42 + k, w & 0xFF, (w >> 16) & 0xFF);
+        nm_pk(0x47 + k, NM_W(e + 0x3C), 0);
+        NM_PK64(0x4E + k, TAB64 + ((uint32_t)!(NM_W(e + 0x40) & 0x10000u) << 3));
+    }
+    func_0052A450(s3 + 0x50, s3 + 0xC0, NM_F);
+    nm_send();
+}
+/* 0x89C940 at the end of a material */
+static inline __attribute__((always_inline)) void nm_end(const nm_u *const g, nm_u *const n) {
+    uint32_t v = 0;
+    if (!g[g24]) v = NM_W(0x0089C8F0u) || (!n[n920] && g[g1C]);
+    n[n940] = v;
+}
 
 uint32_t __wrap_func_0052AF30(NM_ARGS) {
     uint32_t b[8] __attribute__((aligned(16)));   /* the original's sp+0x80 */
     const uint32_t s4 = a0;
     uint32_t s0, s1, s2, s3, s5 = 0, s6 = 0;
-    NM_W(G_P) = PKT; NM_W(G_M) = 0xFFFFFFFFu; NM_W(G_I) = 0; NM_W(G_O) = 0; NM_W(G_T) = 0x0076B990u;
-    if (NM_W(a0 + 0x34) & 0x1FF00000u) {
+    NM_BASE(g, G_T); NM_BASE(n, 0x0089C910u);
+    g[gP] = PKT; g[gM] = 0xFFFFFFFFu; g[gI] = 0; g[gO] = 0; g[gT] = 0x0076B990u;
+    if (__builtin_expect((NM_W(a0 + 0x34) & 0x1FF00000u) != 0, 0)) {
         func_00531770(a0, a1, a2, a3, t0, t1, t2, t3);
         s3 = 0x008728C0u; s0 = 1;
     } else { s3 = NM_W(s4 + 0x1C); s0 = NM_W(s4 + 0x38); }
@@ -123,114 +214,46 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
     {   const uint32_t v1 = NM_W(s2 + 0x40);
         s1 = NM_W(s3);
         if (v1 & 0x10) return 0;
-        if (v1 & 8) NM_W(N914) = 1; else s5 = NM_W(N914);
+        if (v1 & 8) n[n914] = 1; else s5 = n[n914];
+        if (v1 & 0x40000000u) s0 = 1;
+        if (!s0 && NM_W(s4) == NM_W(s4 + 4)) return 1;
+        if (NM_W(s2 + 0x44) & 0x40) n[n920] = 1;
+        if (v1 & 1) NM_W(0x0089C8F0u) = 1;
+        if ((v1 & 0x1000000u) && !n[n914] && !n[n910]) n[n91C] = 1;
     }
-    if (NM_W(s2 + 0x40) & 0x40000000u) s0 = 1;
-    if (!s0 && NM_W(s4) == NM_W(s4 + 4)) return 1;
-    NM_W(N938) = 0;
-    if (NM_W(s2 + 0x44) & 0x40) NM_W(0x0089C920u) = 1;
-    if (NM_W(s2 + 0x40) & 1) NM_W(0x0089C8F0u) = 1;
-    if ((NM_W(s2 + 0x40) & 0x1000000u) && !NM_W(N914) && !NM_W(0x0089C910u)) NM_W(0x0089C91Cu) = 1;
-    {   const uint32_t k = NM_W(0x0089C91Cu), o = NM_W(N938), mode = NM_U8(0x0089C924u);
-        NM_W(N938) = o | NM_W(0x0089C6A0u + (k << 5)) << 8;
-        if (mode) {
-            int fl = 0;
-            switch (mode) {
-            case 0x80:
-                if (!(s1 & 0x400)) func_00529C50(0.0f, 1.0f, 1.0f, *(volatile float *)(uintptr_t)0x00873E94u);
-                else if (NM_W(s2 + 0x44) & 0x10)
-                    func_00529C50(0.0f, 0.0f, 1.0f, *(volatile float *)(uintptr_t)0x00873E94u);
-                else func_00529C50(0.0f, 0.0f, 0.0f, *(volatile float *)(uintptr_t)0x00873E94u);
-                fl = 1; break;
-            case 0x10: func_00529DB0(NM_W(s4)); fl = 1; break;
-            case 0x08: case 0x40: case 0x04: fl = 1; break;
-            case 0x20: s6 = 1; break;
-            case 0x02: return 1;
-            case 0x01:
-                if (!NM_W(0x00873E88u)) { NM_W(N914) = 1; s2 = 0x0076B650u; s1 = 0x400; s0 = 1; }
-                break;
-            default: break;
-            }
-            if (fl) {
-                nm_gs(b, NM_W(N930), 0);
-                NM_PK64(0x47, 0x00768CA8u);
-                {   const uint32_t i = NM_W(G_I), p = NM_W(G_P);   /* the index word is read before the table */
-                    NM_W(G_I) = i + 1;
-                    const uint32_t q = TAB64 + (NM_W(0x00768C84u) << 3), e = p + (i << 4);
-                    NM_W(e + 0x18) = 0x4E; NM_W(e + 0x1C) = 0; NM_W(e + 0x10) = NM_W(q); NM_W(e + 0x14) = NM_W(q + 4);
-                }
-                nm_send();
-                return 1;
-            }
+    n[n938] = NM_W(0x0089C6A0u + (n[n91C] << 5)) << 8;
+    {   const uint32_t mode = (uint8_t)n[n924];
+        if (__builtin_expect(mode != 0, 0)) {
+            const int k = nm_mode(mode, s1, s2, s4);
+            if (k == 1) return 1;
+            if (k == 2) s6 = 1;
+            if (k == 3) { n[n914] = 1; s2 = 0x0076B650u; s1 = 0x400; s0 = 1; }
         }
     }
     if (s1 & 0x400) nm_tex_ahead(s2);
     func_0052C090();
     func_00523BC0();
-    if (s1 & 0x400) {
-        {   const uint32_t c = ((NM_W(0x00873E24u) & ~(NM_W(s2 + 0x40) & 0x20)) | NM_W(s2 + 0x44) | NM_W(N930)) & NM_W(G_M);
-            const uint32_t old = NM_W(N97C);
-            s1 = NM_W(G_O) | c;
-            if (s1 != old) { nm_gs(b, s1, 0); NM_W(N97C) = s1; NM_W(N980) = 0; }
+    if (__builtin_expect(s1 & 0x400, 1)) {
+        {   NM_BASE(l, N958);
+            const uint32_t c = ((NM_W(0x00873E24u) & ~(NM_W(s2 + 0x40) & 0x20)) | NM_W(s2 + 0x44) | n[n930]) & g[gM];
+            s1 = g[gO] | c;
+            if (s1 != l[l97C]) { nm_gs(b, s1, 0); l[l97C] = s1; l[l980] = 0; }
         }
         if (s5 || s0) {
             func_00536390(s2);
             const uint32_t v = func_005363B0();
             if (s5) nm_lit(v);
         } else func_005363C0(s2);
-        const uint32_t i0 = NM_W(G_I);
-        {   const uint32_t x = NM_W(s2 + 0x48); nm_pk(0x42, x & 0xFF, (x >> 16) & 0xFF); }
-        nm_pk(0x47, NM_W(s2 + 0x3C), 0);
-        const uint32_t sel = !(NM_W(s2 + 0x40) & 0x10000u), i2 = NM_W(G_I);
-        NM_PK64(0x4E, TAB64 + (sel << 3));
+        const uint32_t i = g[gI], lo = nm_three(g, s2, i);
         if (s1 & 0x10) {
             const uint32_t m = NM_W(s2 + 0x50) & 0x7F00;
             NM_BLEND1(m)
-            func_0052AAC0(s2 + 0x50, i2, 0x4E, NM_W(TAB64 + (sel << 3)), i0 + 1, t1, t2, t3, NM_F);
+            func_0052AAC0(s2 + 0x50, i + 2, 0x4E, lo, i + 1, t1, t2, t3, NM_F);
         }
         nm_send();
-    } else if (s1 & 0x800) {
-        s3 = NM_W(s3 + 4);
-        const uint32_t e24 = NM_W(0x00873E24u), n930 = NM_W(N930), m = NM_W(G_M), o = NM_W(G_O);
-        const uint32_t x = ((e24 & ~(NM_W(s3 + 0x40) & 0x20)) | NM_W(s3 + 0x44) | n930) & m;
-        const uint32_t y = ((NM_W(s3 + 0xB4) | (e24 & ~(NM_W(s3 + 0xB0) & 0x20))) | 0x200) & m;
-        s2 = o | x; s1 = o | y;
-        nm_gs(b, s2, s1);
-        NM_W(N97C) = s2; NM_W(N980) = s1;
-        if (s5) {
-            func_00536390(s3);
-            nm_lit(func_005363B0());
-            func_005363A0(s3 + 0x70);
-            nm_lit(func_005363B0());
-        } else if (s0 == 1) { func_00536390(s3); func_005363A0(s3 + 0x70); }
-        else { func_005363C0(s3); func_005363D0(s3 + 0x70); }
-        const uint32_t m1 = NM_W(s3 + 0x50);
-        s0 = NM_W(s3 + 0xC0);
-        NM_BLEND1(m1)
-        switch (s0 & 0x7F00) {
-        case 0x4000: case 0x1000: case 0x800: break;
-        case 0x200: NM_W(N938) = NM_W(N938) | 5; break;
-        case 0x2000: NM_W(N938) = NM_W(N938) | 2; NM_W(G_C90) = NM_W(G_T); break;
-        case 0x400: NM_W(N938) = NM_W(N938) | 3; NM_W(G_C90) = NM_W(G_T); break;
-        default: NM_W(N938) = NM_W(N938) | 1; break;
-        }
-        for (uint32_t k = 0, e = s3; k < 2; k++, e += 0x70) {
-            const uint32_t w = NM_W(e + 0x48);
-            nm_pk(0x42 + k, w & 0xFF, (w >> 16) & 0xFF);
-            nm_pk(0x47 + k, NM_W(e + 0x3C), 0);
-            NM_PK64(0x4E + k, TAB64 + ((uint32_t)!(NM_W(e + 0x40) & 0x10000u) << 3));
-        }
-        func_0052A450(s3 + 0x50, s3 + 0xC0, NM_F);
-        nm_send();
-    }
-    {   const uint32_t d24 = NM_W(0x00873D24u);
-        NM_W(0x0089C940u) = 0;
-        if (!d24) {
-            if (NM_W(0x0089C8F0u)) NM_W(0x0089C940u) = 1;
-            else if (!NM_W(0x0089C920u) && NM_W(0x00873D1Cu)) NM_W(0x0089C940u) = 1;
-        }
-    }
-    if (s6) nm_gs(b, 0, 0);
+    } else if (s1 & 0x800) nm_two(NM_W(s3 + 4), s5, s0, NM_F);
+    nm_end(g, n);
+    if (__builtin_expect(s6, 0)) nm_gs(b, 0, 0);
     return 1;
 }
 
@@ -239,46 +262,37 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
  * 0x5363C0), packet {0x42, 0x47, 0x4E} at 0x89C9C0, with state bit 0x10 the texture func_005242A0 and the blend mode; sent.
  * Inlined besides the above: func_00523C60 (0x536420 (0 / 1) when the Z write state 0x89C958 changes). */
 #define PKT2   0x0089C9C0u
-#define N958   0x0089C958u
 uint32_t __wrap_func_005246B0(NM_ARGS) {
     uint32_t b[8] __attribute__((aligned(16)));   /* the original's sp+0x50 */
     (void)a1; (void)a2; (void)a3; (void)t0; (void)t1; (void)t2; (void)t3;
-    NM_W(G_I) = 0; NM_W(G_P) = PKT2;
+    NM_BASE(g, G_T); NM_BASE(n, 0x0089C910u); NM_BASE(l, N958);
+    g[gI] = 0; g[gP] = PKT2;
     const uint32_t bl = NM_W(a0 + 0x1C), m = NM_W(bl + 4);
     nm_ahead(m);
     const uint32_t fl = NM_W(bl), m40 = NM_W(m + 0x40);
     if (m40 & 0x10) return 0;
-    if (m40 & 8) NM_W(N914) = 1;
+    if (m40 & 8) n[n914] = 1;
     const uint32_t forced = NM_W(a0 + 0x38) | (m40 & 0x40000000u);
     if (!forced && NM_W(a0) == NM_W(a0 + 4)) return 1;
     if (!(fl & 0x800)) nm_tex_ahead(m);
-    if (NM_W(m + 0x44) & 0x40) NM_W(0x0089C920u) = 1;
+    if (NM_W(m + 0x44) & 0x40) n[n920] = 1;
     if (m40 & 1) NM_W(0x0089C8F0u) = 1;
-    if (m40 & 0x1000000u) NM_W(0x0089C91Cu) = 1;
-    NM_W(N938) = NM_W(0x0089C6A0u + (NM_W(0x0089C91Cu) << 5)) << 8;
-    if (NM_W(0x0089C8F0u)) { if (NM_W(N958)) { func_00536420(0); NM_W(N958) = 0; } }
-    else if (NM_W(N958) != 1) { func_00536420(1); NM_W(N958) = 1; }
+    if (m40 & 0x1000000u) n[n91C] = 1;
+    n[n938] = NM_W(0x0089C6A0u + (n[n91C] << 5)) << 8;
+    if (NM_W(0x0089C8F0u)) { if (l[l958]) { func_00536420(0); l[l958] = 0; } }
+    else if (l[l958] != 1) { func_00536420(1); l[l958] = 1; }
     func_00523BC0();
-    if (fl & 0x800) { func_00524A50(a0, NM_F); return 1; }
-    const uint32_t c = (NM_W(0x00873E24u) & ~(NM_W(m + 0x40) & 0x20)) | NM_W(m + 0x44) | NM_W(N930);
-    if (c != NM_W(N97C)) { nm_gs(b, c, 0); NM_W(N97C) = c; NM_W(N980) = 0; }
+    if (__builtin_expect(fl & 0x800, 0)) { func_00524A50(a0, NM_F); return 1; }
+    const uint32_t c = (NM_W(0x00873E24u) & ~(m40 & 0x20)) | NM_W(m + 0x44) | n[n930];
+    if (c != l[l97C]) { nm_gs(b, c, 0); l[l97C] = c; l[l980] = 0; }
     if (forced) func_00536390(m); else func_005363C0(m);
-    {   const uint32_t i = NM_W(G_I), e = NM_W(G_P) + (i << 4), x = NM_W(m + 0x48), y = NM_W(m + 0x3C);
-        const uint32_t q = TAB64 + ((uint32_t)!(NM_W(m + 0x40) & 0x10000u) << 3);
-        NM_W(e + 0x10) = x & 0xFF; NM_W(e + 0x14) = (x >> 16) & 0xFF; NM_W(e + 0x18) = 0x42; NM_W(e + 0x1C) = 0;
-        NM_W(e + 0x20) = y; NM_W(e + 0x24) = 0; NM_W(e + 0x28) = 0x47; NM_W(e + 0x2C) = 0;
-        NM_W(e + 0x30) = NM_W(q); NM_W(e + 0x34) = NM_W(q + 4); NM_W(e + 0x38) = 0x4E; NM_W(e + 0x3C) = 0;
-        NM_W(G_I) = i + 3;
-    }
+    nm_three(g, m, g[gI]);
     if (c & 0x10) {
         func_005242A0(m + 0x50);
         const uint32_t k = NM_W(m + 0x50) & 0x7F00, bit = k == 0x2000 ? 8 : k == 0x400 ? 0x10 : 0;
-        if (bit) { NM_W(N938) = NM_W(N938) | bit; NM_W(G_C90) = 0x0076B530u; }
+        if (bit) { n[n938] |= bit; NM_W(G_C90) = 0x0076B530u; }
     }
-    {   uint32_t v = 0;
-        if (!NM_W(0x00873D24u)) v = NM_W(0x0089C8F0u) || (!NM_W(0x0089C920u) && NM_W(0x00873D1Cu));
-        NM_W(0x0089C940u) = v;
-    }
+    nm_end(g, n);
     nm_send_to(PKT2);
     return 1;
 }

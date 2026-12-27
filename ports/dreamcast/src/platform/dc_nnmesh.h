@@ -57,7 +57,8 @@ typedef char dc_nm1_sizes[sizeof(dc_nm1_sk_t) == 20 && sizeof(dc_nm1_ev_t) == 6 
 static inline const dc_nm1_all_t *dc_nm1_all(const dc_nm1_t *const h) { return (const dc_nm1_all_t *)(h + 1); }
 static inline const dc_nnmesh_pk_t *dc_nm1_batches(const dc_nm1_t *const h) { return (const dc_nnmesh_pk_t *)(h + 1) + 1; }
 
-static inline int dc_nnmesh_is(const uint32_t *w, const uint32_t nwords) {
+static inline __attribute__((always_inline)) int dc_nnmesh_is(   /* asked for every packet: no call */
+    const uint32_t *w, const uint32_t nwords) {
     return w[0] == DC_NM1_MAGIC && nwords >= 12 && w[1] == nwords;
 }
 /* the packet run with dc_vu1_vif1_run's contract; always takes all of it (returns nwords) */

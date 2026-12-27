@@ -142,9 +142,18 @@ static __attribute__((noinline)) void mc_cam_build(void) {
     mc_cam.ok = 1;
 }
 
-static inline int mc_cam_get(void) {
+static inline int mc_cam_get(void) {   /* mc_key_word(0..23), written out: 16 words in a row, then the words' own places */
+    const uint32_t *k = mc_cam.key;
+    const volatile uint32_t *p = (const volatile uint32_t *)(uintptr_t)D_PROJ;
     uint32_t d = 0;
-    for (int i = 0; i < MC_NKEY; i++) d |= mc_cam.key[i] ^ mc_key_word(i);
+    __asm__("" : "+r"(p));
+    for (int i = 0; i < 4; i++) { d |= *k++ ^ *p++; d |= *k++ ^ *p++; d |= *k++ ^ *p++; d |= *k++ ^ *p++; }
+    p += (D_NEAR - (D_PROJ + 0x40u)) / 4u;
+#define MC_K(j, a) d |= k[j] ^ p[((int32_t)(a) - (int32_t)D_NEAR) / 4]
+    MC_K(7, D_NEAR); MC_K(6, D_FAR); MC_K(2, D_RX1); MC_K(3, D_RX0); MC_K(4, D_RY1); MC_K(5, D_RY0);
+    p -= (D_NEAR - D_CX) / 4u;
+    d |= k[0] ^ p[0]; d |= k[1] ^ p[1];
+#undef MC_K
     if (d) mc_cam_build();
     return mc_cam.ok && MC_W(D_ORTHO) != 1u;
 }
@@ -433,7 +442,11 @@ uint32_t __wrap_func_00522D90(MC_ARGS) {
 #define MC_PAL   1u   /* the matrix is palette[mesh set + 0x14] and its products are made per mesh set */
 #define MC_FLAGS 2u   /* 0x532C40 / 0x52C660: the draws with flags */
 #define MC_CULL  4u   /* the camera is usable and the loop state is the enclosing draw's */
-#define D_(o)    MC_W(0x0089C800u + (o))
+/* the draw state's words at 0x89C800 + o, o a constant, by two base registers: an address constant for each was a literal to load */
+#define D_(o)    (*((o) < 0xB0 ? dw_ + ((int)(o) - 0x70) / 4 : dx_ + ((int)(o) - 0x100) / 4))
+#define MC_D     volatile uint32_t *dw_ = (volatile uint32_t *)(uintptr_t)0x0089C870u, *dx_ = (volatile uint32_t *)(uintptr_t)0x0089C900u; \
+                 __asm__("" : "+r"(dw_)); __asm__("" : "+r"(dx_))
+#define MC_DX    volatile uint32_t *const dw_ = 0, *dx_ = (volatile uint32_t *)(uintptr_t)0x0089C900u; __asm__("" : "+r"(dx_)); (void)dw_
 
 /* first mesh set >= k of the sub-object that is neither hidden by its node nor culled; n when none is left */
 static __attribute__((noinline)) uint32_t mc_walk(uint32_t obj, uint32_t sub, uint32_t mtx, uint32_t nst, uint32_t how, uint32_t k) {
@@ -473,6 +486,7 @@ static inline __attribute__((always_inline)) uint32_t mc_next(uint32_t obj, uint
 
 /* func_00523900 (st, fl) for st bit 0 clear */
 static inline void mc_reset_a(uint32_t st, uint32_t fl) {
+    MC_DX;
     D_(0xF0) = 0; D_(0x114) = 0;
     D_(0x100) = st & 0x22u ? 1u : D_(0xC0);
     D_(0x11C) = 0; D_(0x108) = 0; D_(0x134) = 0;
@@ -480,6 +494,7 @@ static inline void mc_reset_a(uint32_t st, uint32_t fl) {
 }
 /* func_0052BEB0 (st, fl) */
 static __attribute__((noinline)) void mc_reset_b(uint32_t st, uint32_t fl) {
+    MC_DX;
 #ifdef __sh__   /* the words 0xB0..0xE4 but 0xC8, 0xCC, each to + 0x40: six pairs */
     uint32_t s = 0x0089C800u + 0xB0u;
     __asm__ __volatile__(
@@ -487,7 +502,7 @@ static __attribute__((noinline)) void mc_reset_b(uint32_t st, uint32_t fl) {
         "fmov dr10,@-%0\n fmov dr8,@-%0\n fmov dr6,@-%0\n add #-8,%0\n fmov dr4,@-%0\n fmov dr2,@-%0\n fmov dr0,@-%0\n fschg"
         : "+r"(s) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11", "memory");
 #else
-    for (uint32_t o = 0xB0; o <= 0xE4; o += 4) if (o != 0xC8 && o != 0xCC) D_(o + 0x40) = D_(o);
+    for (uint32_t o = 0xB0; o <= 0xE4; o += 4) if (o != 0xC8 && o != 0xCC) MC_W(0x0089C840u + o) = MC_W(0x0089C800u + o);
 #endif
     D_(0x108) = 0; D_(0x134) = 0;
     if (st & 1u) return;
@@ -506,7 +521,7 @@ static __attribute__((noinline)) void mc_reset_b(uint32_t st, uint32_t fl) {
 }
 
 typedef uint32_t (*mc_fn)(MC_ARGS);
-uint32_t func_005184C0(uint32_t d, uint32_t a, uint32_t b);
+#include "dc_mat4.h"
 uint32_t func_00516560(uint32_t ms, uint32_t m, float r);
 uint32_t func_0052C270(uint32_t ms, uint32_t m);
 uint32_t func_0052C090(void);
@@ -532,6 +547,7 @@ void *mips_resolve_w(uint32_t, uint32_t, uint32_t, uint32_t);
 /* the rest of an iteration behind the reset; returns the v0 the translation leaves */
 static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uint32_t mtx, uint32_t how) {
     MC_AUTO uint32_t buf[16] __attribute__((aligned(16)));
+    MC_D;
     const uint32_t m = how & MC_PAL ? mtx + (MC_W(ms + 0x14) << 6) : mtx;
     if ((how & MC_FLAGS) && D_(0x104) && !D_(0x100)) {   /* the draw's own mesh-set test (flag 0x10) */
         if (how & MC_PAL) {
@@ -564,7 +580,7 @@ static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uin
     if (how & MC_PAL ? !D_(0x114) && (mc_pal.light != m || MC_W(D_LIGHT)) : MC_W(D_LIGHT) != 0) {
         mc_pal.light = m;
         uint32_t l = how & MC_FLAGS ? 0x0089EDD0u : 0x0089ED90u;
-        if (how & MC_PAL) { l = MC_BUF(buf); func_005184C0(l, 0x00768BF0u, m); }
+        if (how & MC_PAL) { l = MC_BUF(buf); dc_mat4_x(l, 0x00768BF0u, m); }
         if (how & MC_FLAGS) func_0052BAA0(l); else func_00523300(l);
     }
     if (how & MC_PAL) {
@@ -594,7 +610,7 @@ static __attribute__((noinline)) uint32_t mc_loop(uint32_t obj, uint32_t sub, ui
     if (!(how & MC_FLAGS)) MC_W(D_REPEAT) = 0;
     MC_W(D_MSIDX) = 0;
     if ((int32_t)n <= 0) return 0;
-    if (D_(0x70) == 0xFFFFFFFFu || mc_pal.obj != obj || mc_pal.mtx != mtx || mc_pal.how != (how & (MC_PAL | MC_FLAGS))) {
+    if (MC_W(0x0089C870u) == 0xFFFFFFFFu || mc_pal.obj != obj || mc_pal.mtx != mtx || mc_pal.how != (how & (MC_PAL | MC_FLAGS))) {
         mc_pal.mvp = mc_pal.light = 0; mc_pal.obj = obj; mc_pal.mtx = mtx; mc_pal.how = how;
     }
     uint32_t known = MC_W(D_REPEAT);   /* set k is drawn without a test: again (repeat pass), or it has passed already */
@@ -666,6 +682,7 @@ static __attribute__((noinline)) uint32_t mc_object(uint32_t obj, uint32_t mtx, 
     if (!nsub) return 0;
     if (mc_object_skipped(obj, mtx, nst, mask, flags, how & MC_PAL)) { DC_STAT(dc_meshcull_st.objskip++); return 0; }
     DC_STAT(dc_meshcull_st.objdraw++);
+    MC_D;
     if (how == (MC_PAL | MC_FLAGS) && func_0052BC00(flags)) return 1;
     D_(0x94) = obj; D_(0x98) = mtx; D_(0x9C) = nst; D_(0xA0) = mask; D_(0xA4) = flags;
     D_(0x70) = 0xFFFFFFFFu; D_(0x78) = 0xFFFFFFFFu;
@@ -674,15 +691,15 @@ static __attribute__((noinline)) uint32_t mc_object(uint32_t obj, uint32_t mtx, 
     dc_gp_reg0(0x1A);
     MC_W(0x00873D20u) = 0;
     if (D_(0x150)) {   /* what the last draw left set: unknown now */
-        for (uint32_t o = 0x154; o <= 0x170; o += 4) if (o != 0x158) D_(o) = 0xFFFFFFFFu;
+        for (uint32_t o = 0x154; o <= 0x170; o += 4) if (o != 0x158) MC_W(0x0089C800u + o) = 0xFFFFFFFFu;
         D_(0x17C) = 0xFFFFFFFFu; D_(0x180) = 0xFFFFFFFFu; D_(0x184) = 0;
     }
     if (how & MC_FLAGS) {
         if (flags & 0x100u) func_0051E9E0(); else if (flags & 0x1000u) func_0051E810();
     }
     if (!(how & MC_PAL)) {
-        if (!(how & MC_FLAGS)) { func_005184C0(0x0089ED90u, D_LIGHTM, mtx); func_00523300(0x0089ED90u); }
-        else if (!D_(0x114)) { func_005184C0(0x0089EDD0u, D_LIGHTM, mtx); func_0052BAA0(0x0089EDD0u); }
+        if (!(how & MC_FLAGS)) { dc_mat4_x(0x0089ED90u, D_LIGHTM, mtx); func_00523300(0x0089ED90u); }
+        else if (!D_(0x114)) { dc_mat4_x(0x0089EDD0u, D_LIGHTM, mtx); func_0052BAA0(0x0089EDD0u); }
         dc_gp_mvp(D_PROJ, mtx);
     }
     uint32_t sub = MC_W(obj + 0x3C);
