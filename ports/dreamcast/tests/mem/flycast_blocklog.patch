@@ -1,33 +1,46 @@
 --- a/core/hw/sh4/dyna/driver.cpp
 +++ b/core/hw/sh4/dyna/driver.cpp
-@@ -12,6 +12,9 @@
+@@ -12,6 +12,11 @@
  #include "ngen.h"
  #include "decoder.h"
  #include "oslib/virtmem.h"
 +#include "hw/sh4/sh4_sched.h"
 +#include <cstdio>
 +#include <cstdlib>
++#include <algorithm>
++#include <vector>
  
  #if FEAT_SHREC != DYNAREC_NONE
  
-@@ -158,6 +161,21 @@
+@@ -158,6 +163,32 @@
  {
  	const u32 pc = Sh4cntx.pc;
  
 +	/* FLYCAST_BLOCKLOG=FILE: every block compiled as two u32 (virtual address, emulated ms); the block cache is emptied every
-+	 * FLYCAST_BLOCKLOG_MS (default 1000) emulated ms, so each interval lists all code that ran in it */
-+	static FILE *blog; static int binit; static u64 bnext, bstep;
++	 * FLYCAST_BLOCKLOG_MS (default 1000) emulated ms, so each interval lists all code that ran in it.
++	 * FLYCAST_BLOCKLOG_FN=TABLE (u32 function starts, ascending; tests/mem/blockfn.py): instead one record a function and interval, its start
++	 * and the interval's first ms, in the order they first ran; code before the first start of the table is left out. A few MB a run.
++	 * FLYCAST_BLOCKLOG_FROM=MS: nothing before this emulated ms */
++	static FILE *blog; static int binit; static u64 bnext, bstep, bfrom; static std::vector<u32> bfn, bseen; static u32 bepoch, bms;
 +	if (!binit) {
 +		binit = 1;
-+		const char *e = getenv("FLYCAST_BLOCKLOG"), *m = getenv("FLYCAST_BLOCKLOG_MS");
++		const char *e = getenv("FLYCAST_BLOCKLOG"), *m = getenv("FLYCAST_BLOCKLOG_MS"), *t = getenv("FLYCAST_BLOCKLOG_FN"), *f = getenv("FLYCAST_BLOCKLOG_FROM");
 +		if (e && *e) blog = fopen(e, "wb");
 +		bstep = m ? strtoul(m, nullptr, 0) : 1000;
++		if (f) bnext = bfrom = strtoul(f, nullptr, 0);
++		if (FILE *g = t && *t ? fopen(t, "rb") : nullptr) { u32 v; while (fread(&v, 4, 1, g) == 1) bfn.push_back(v); fclose(g); bseen.resize(bfn.size()); }
++		if (blog && t && *t && bfn.empty()) { fprintf(stderr, "FLYCAST_BLOCKLOG_FN: no table %s\n", t); exit(1); }
 +	}
 +	if (blog) {
-+		u64 ms = sh4_sched_now64() / (SH4_MAIN_CLOCK / 1000);
-+		if (ms >= bnext) { if (bnext) Sh4Recompiler::Instance->ResetCache(); bnext = ms + bstep; }
++		const u64 ms = sh4_sched_now64() / (SH4_MAIN_CLOCK / 1000);
++		if (ms >= bnext) { if (bnext) Sh4Recompiler::Instance->ResetCache(); bnext = ms + bstep; bms = (u32)ms; bepoch++; }
 +		u32 r[2] = { pc, (u32)ms };
-+		fwrite(r, 4, 2, blog);
++		if (ms < bfrom) ;
++		else if (bfn.empty()) fwrite(r, 4, 2, blog);
++		else {
++			const size_t k = std::upper_bound(bfn.begin(), bfn.end(), pc) - bfn.begin();
++			if (k && pc < 0x80000000 && bseen[k - 1] != bepoch) { bseen[k - 1] = bepoch; r[0] = bfn[k - 1]; r[1] = bms; fwrite(r, 4, 2, blog); }
++		}
 +	}
  	if (codeBuffer.getFreeSpace() < 32_KB || pc == 0x8c0000e0 || pc == 0xac010000 || pc == 0xac008300)
  		Sh4Recompiler::Instance->ResetCache();

@@ -603,6 +603,11 @@ empties the block cache every emulated second (`FLYCAST_BLOCKLOG_MS=N`: every N 
 u32 emulated ms).
 
     FLYCAST_DIR=<patched core> FLYCAST_BLOCKLOG=$PWD/OUT.blk python3 tools/input/run_script.py PAD GDI --out OUT
+
+    # a hundredth of the size: one record a function and interval (first ms of the interval, the function's start) instead of every block
+    python3 tests/mem/blockfn.py OUT.fn ELF build/overlays/img/*.elf      # function starts of .cold and the overlay images
+    FLYCAST_BLOCKLOG_FN=$PWD/OUT.fn FLYCAST_BLOCKLOG_MS=100 FLYCAST_BLOCKLOG_FROM=94000 (nothing before this ms: the boot) ...
+
     python3 tests/mem/coldexec.py ELF OLD_ORDER NEW_ORDER --day 18=W0.txt,OTHER.elf:OUT.blk ... --night 4E=... --head 20.2 --fault SERIAL...
 
 `OTHER.elf:` matches a dump of another build by function name. `--head` is below the 22 pages of dc_cold.c L2_HEAD because
