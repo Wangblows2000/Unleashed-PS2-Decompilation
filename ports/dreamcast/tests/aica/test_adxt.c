@@ -94,6 +94,8 @@ ADXF ADXF_Open(const char *fname, void *atr) {
 }
 ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) { return ptid == 0 && flid >= 0 && flid < 4 ? fopen_idx(flid) : NULL; }
 void ADXF_Close(ADXF f) { if (f) f->used = 0; }
+ADXF ADXF_DcOpenAfsSoft(int32_t ptid, int32_t flid) { return ADXF_OpenAfs(ptid, flid); }
+int32_t ADXF_DcReadTry(ADXF f, int32_t n, void *buf, int k) { (void)k; return ADXF_DcReadSync(f, n, buf); }
 static int32_t nsct(ADXF f) { return (int32_t)((disc[f->file].e - disc[f->file].b + 2047) / 2048); }
 int32_t ADXF_Seek(ADXF f, int32_t pos, int32_t type) { if (pos > nsct(f)) pos = nsct(f); f->pos = pos; return pos; }
 int32_t ADXF_DcReadSync(ADXF f, int32_t n, void *buf) {     /* + 4 ms per read: GD-ROM-like latency, worker blocks */

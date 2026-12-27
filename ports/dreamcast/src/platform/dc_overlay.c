@@ -23,6 +23,7 @@
 #include <arch/timer.h>
 #include "dc_overlay.h"
 #include "dc_disc.h"
+#include "dc_hwwatch.h"          /* dc_perf_gd */
 #include "../mem/dc_vmem.h"   /* PAGED region (the images), dc_vm_anon_carve (tables), dc_vm_anon_release (MIPS text) */
 #include "../mem/dc_cold.h"   /* dc_cold_frame_get / put: the PAGED frame pool and the VRAM L2 are shared with .cold */
 
@@ -172,6 +173,8 @@ static int ovl_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         if (len == DC_VM_FRAME && (rc = dc_cold_frame_get(dst, key, dc_vm_fault_va - va)) >= 0) { l2ins++; rep_l2++; report(); return rc; }
         uint32_t n = h->code - off < len ? h->code - off : len, nsct = (n + 2047) / 2048, s = 0;
         uint64_t t0 = timer_ns_gettime64();
+        int tries = 0;
+again:
         if (disc_read(res[r].f.lba + (h->code_off + off) / 2048, nsct, dst)) {
             fill_err++; printf("OVL: %s page %lu: read error\n", h->name, (unsigned long)pg); return -1;
         }
@@ -180,7 +183,9 @@ static int ovl_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         for (const uint32_t *w = dst, *e = w + n / 4; w < e; w++) s += *w;
         if (s != h->sum[pg]) {
             fill_err++;
-            printf("OVL: %s page %lu: checksum %08lx != %08lx\n", h->name, (unsigned long)pg, (unsigned long)s, (unsigned long)h->sum[pg]);
+            dc_perf_gd[2]++;
+            printf("OVL: %s page %lu: checksum %08lx != %08lx, read %d\n", h->name, (unsigned long)pg, (unsigned long)s, (unsigned long)h->sum[pg], tries + 1);
+            if (++tries < 6) { s = 0; goto again; }
             return -1;
         }
         if (len == DC_VM_FRAME) dc_cold_frame_put(dst, key);
@@ -212,7 +217,7 @@ int dc_overlay_page_submit(uint32_t key, void *dst, dc_disc_req *q) {
     const uint32_t len = ahead_len(key, &pg);
     if (!len) return -1;
     memset(q, 0, sizeof *q);
-    q->lba = res[0].f.lba + (res[0].h.code_off + pg * DC_VM_FRAME) / 2048; q->nsct = (len + 2047) / 2048; q->buf = dst;
+    q->lba = res[0].f.lba + (res[0].h.code_off + pg * DC_VM_FRAME) / 2048; q->nsct = (len + 2047) / 2048; q->buf = dst; q->opt = 1;   /* (a read-ahead) */
     return dc_disc_submit(q, 0);
 }
 int dc_overlay_page_ok(uint32_t key, void *dst) {
@@ -303,6 +308,7 @@ static int load_image(const char *mwo3, uint32_t id, uint32_t load, int r) {
     return 0;
 }
 
+extern void dc_nncull_classes_new(void) __attribute__((weak));   /* dc_nncull.c: class answers kept by vtable address */
 static int attach(char *buf) {
     uint32_t *hd = (uint32_t *)buf, id = hd[1], load = hd[2];
     if (hd[0] != 0x336F574Du || load != (uint32_t)(uintptr_t)buf || load < DC_OVL_LO || load >= DC_OVL_HI) {
@@ -314,6 +320,7 @@ static int attach(char *buf) {
      * attach would make them, so only the words of its own data, which the read just rewrote, are set again. */
     const int same = res[r].on && h->id == id && h->load == load;
     if (!same) {
+        if (dc_nncull_classes_new) dc_nncull_classes_new();   /* other classes at the same addresses */
         keep = 0;
         detach(r);   /* the region's previous overlay: its PS2 image is being overwritten (as on the PS2) */
         if (load_image(buf + 0x20, id, load, r)) return -1;

@@ -1834,3 +1834,39 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
   kind (dc_mwdt, dc_mwct; 122,876 -> 33,520 bytes); static constructors of cold objects (.text.startup, 15 KB) in .cold; the operand
   cache purge without KOS's 16 KiB buffer; movie tables with the movie (13 KB), 1,024 wave records (8 KB), 16-bit ring chunks (8 KB).
   END_LIMIT 8c257000 -> 8c237000, five frames under late1's. Computed for late1: _end about 8c22a700, 50 KB below the limit; no link yet.
+- 2026-12-27 (hw-frame), about 109 KiB on the game disc: the console ring is its static 8 KiB there, not 64 KiB of heap taken before the pool
+  is sized (dc_dbgio.c; a full ring drops text and says so, it never waits); the memory cards' state is pageable (docs/VMU.md); `views` 384 ->
+  256 (peak of live views in the logs of c20 to c22: 142; ghosts give way when the places run out); one driver of 0.1 KiB in place of KOS's
+  five for Maple devices the game does not use (dc_maple_none.c); no RPC histogram with NOSTATS. Computed for c22's game disc ("free before"
+  12367 KiB, 184 frames): about 12476, 186 frames with 12 KiB over. 186 needs 12464; the next is at 12528. No link yet.
+  Not the IOP's block for the cards: SNDFI fills its first page (62,260 bytes seen), the 7.9 KiB of one log line were an early state.
+
+## Order of cold code by what runs all the time, and by structure (tools/cold_order.py, 2026-12-27)
+- Class: a function of 12-300 bytes that runs every update stands on a .cold page with nothing else of the kind. The page is
+  thrown out and comes back update after update. In 0x18 area C 24 such functions, about 4 KB, made 85 % of the page returns.
+- Rule: such functions of next, warm, rare or no list go on one common page in front of the last page of next, those that run
+  most (over all runs) first. Those of the other tiers stay, because another kind of stage has them in a pinned page; the
+  small ones of these are in hot.txt (45, 4,888 bytes at -Os).
+- Code that no run touched is laid out by structure. Weights: a call 1 / sqrt(callers); two functions called by the same one
+  3 / what it calls; neighbours in a table of methods 0.3; neighbours by PS2 address 0.1 and less. Eight sets of weights were
+  tried with runs held out: with the 0x06 jumps held out, disc page-ins in play 14 -> 13 by address alone, 10-11 by structure.
+  2D mode (gate_ap7) gained nothing: 16 -> 14-16.
+- Held out (page copies in play, replay, mean of 6 settings): stage 0x11 section 2 7,367 -> 6,943, boss 0x2E 14,846 -> 20,666.
+  **A stage without a log can lose up to 40 %.** A block log or a serial with "cold: pl" lines of each kind of stage is what helps.
+- Page borders follow the function sizes. Run the tool on an ELF of the present sources, older logs with "OTHER.elf:" in front.
+- 2026-12-27 (hw-frame), never-paged game code 163 -> 46 KB, 75 KiB of it leaves RAM (tests/mem/pinned.py). 148 KB were held as "called by an interrupt
+  handler", nearly all below three handlers the link does not contain (0065B7B0, 00663350, 006893E0: CRI / SDK vertical blank servers, their start is
+  native). Now nothing outside the link gives a seed, and a computed call ends at such a function; direct calls through natively replaced functions are
+  still followed. The CRI servers that dc_critick.c only compares addresses with are no edge either (`COMPARED`). Checked in c22's game disc: the three
+  callback pointers the analysis cannot resolve (873C04, 873F54, 77FEDC) have no setter in the link; no native interrupt handler reaches a game function
+  through its relocations. Of the 535 game functions 78 ran in the 20 play traces of c21b; those and 80 more stay resident by hot.txt. The others now lie together at the end
+  of .cold. Computed for c22's game disc with the above and the reports out: about 12556 KiB, 187 frames with 28 KiB over. No link yet, not run.
+  Rule after a second reading: direct calls made with interrupts masked are followed through native replacements as well; computed calls that end at a
+  natively replaced function are logged and followed (c22: none). No linked PS2 function calls through a pointer while interrupts are masked.
+  Watch on the stats discs: `src/mem/unpinned.txt` (396 functions; those of them the link has), stubs of 8 bytes in front of them (tools/maskwatch.py, 5 KB, not on the game disc),
+  src/platform/dc_maskwatch.c. "maskwatch: .. entered inside an interrupt / with interrupts masked / on the interrupt thread" must never come, whether the page is there or not;
+  "maskwatch: ran (play): .." names the ones that ran in play (candidates for hot.txt). Not seen: functions a native file wraps, and what
+  hot.txt keeps resident anyway. Stub test: tests/sh4/maskwatch.sh.
+  Sound: streams are read by the native worker (cri_adxt_dc.c), which calls no game function while it plays and shares no lock with game code held over a
+  page read; the disc reader runs no game code, so no read waits for itself. A page read is one more command in front of a refill, against a ring of 1.0-1.5 s.
+  The CRI server threads can wait for a page at the start or end of a track: the game waits with them, the sound does not.

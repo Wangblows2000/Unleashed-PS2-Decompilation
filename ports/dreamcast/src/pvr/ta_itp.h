@@ -1,8 +1,9 @@
 /* Did all of a scene arrive at the TA? (stats and bench builds; part of pvr_ta.c) KOS notes where the TA's parameter position stands when a
  * scene's last list has ended (pvr_state.vtx_buf_used: TA_ITP_CURRENT - the set's start). The entries sent say how much it stores
  * at least: per object (<= the header's strip length in triangles) 12 bytes and its vertices, two of them repeated after the first
- * object of a strip. Only objects count of which a triangle's box lies on the target and inside the user clip; the TA drops others,
- * their bytes are `maybe`. Less stored than that: data was lost on its way, or the vertex memory was full (perf line, X letter j).
+ * object of a strip. Only objects count of which a triangle with an area reaches the target and the user clip (its box alone may, past
+ * a corner: a real picture has such objects, and one the TA drops made the scene look short); the others' bytes are `maybe`.
+ * Less stored than that: data was lost on its way, or the vertex memory was full (perf line, X letter j).
  * Reads every entry of the scene (about 5 ms on a console, estimate): one large scene (buffer set 0) in ITP_EVERY, its time left out of the
  * update's (dc_perf_clock). Flycast's position never
  * moves: no reading there, nothing is counted. */
@@ -24,6 +25,20 @@ static void itp_unit(void) {
     if (ip.tri > 0) { if (ip.vis) ip.min += b; else ip.maybe += b; }
     ip.tri = 0; ip.vis = 0;
 }
+/* the triangle (px, py, x, y) has an area, and no edge of it has the whole rectangle r on its outer side */
+static int itp_reach(float x, float y, const float *r) {
+    const float vx[3] = { ip.px[0], ip.px[1], x }, vy[3] = { ip.py[0], ip.py[1], y };
+    const float a = (vx[1] - vx[0]) * (vy[2] - vy[0]) - (vx[2] - vx[0]) * (vy[1] - vy[0]);
+    if (!(a > 0.01f || a < -0.01f)) return 0;
+    for (int i = 0; i < 3; i++) {
+        const int j = i == 2 ? 0 : i + 1;
+        float ex = vx[j] - vx[i], ey = vy[j] - vy[i];
+        if (a < 0) { ex = -ex; ey = -ey; }
+        /* the rectangle's corner farthest to the inner side */
+        if (ex * ((ex > 0 ? r[3] : r[1]) - vy[i]) - ey * ((ey > 0 ? r[0] : r[2]) - vx[i]) <= 0) return 0;
+    }
+    return 1;
+}
 static void itp_entries(const uint32_t *e, uint32_t n) {
     for (; n; n--, e += 8) {
         const uint32_t w = e[0], type = w >> 29;
@@ -42,8 +57,14 @@ static void itp_entries(const uint32_t *e, uint32_t n) {
                         if (ip.py[k] > by) by = ip.py[k];
                     }
                     const int c = ip.clip == 2;     /* a pixel inside: no argument about edges */
-                    ip.vis = bx > 1.0f && by > 1.0f && ax < ip.w - 1.0f && ay < ip.h - 1.0f &&
-                             (!c || (bx > ip.x0 + 1.0f && by > ip.y0 + 1.0f && ax < ip.x1 - 1.0f && ay < ip.y1 - 1.0f));
+                    float r[4] = { 1.0f, 1.0f, ip.w - 1.0f, ip.h - 1.0f };
+                    if (c) {
+                        if (r[0] < ip.x0 + 1.0f) r[0] = ip.x0 + 1.0f;
+                        if (r[1] < ip.y0 + 1.0f) r[1] = ip.y0 + 1.0f;
+                        if (r[2] > ip.x1 - 1.0f) r[2] = ip.x1 - 1.0f;
+                        if (r[3] > ip.y1 - 1.0f) r[3] = ip.y1 - 1.0f;
+                    }
+                    ip.vis = bx > r[0] && by > r[1] && ax < r[2] && ay < r[3] && itp_reach(x, y, r);
                 }
             }
             ip.px[0] = ip.px[1]; ip.py[0] = ip.py[1]; ip.px[1] = x; ip.py[1] = y;

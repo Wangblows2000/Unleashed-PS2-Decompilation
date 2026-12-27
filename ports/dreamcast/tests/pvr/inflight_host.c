@@ -30,11 +30,15 @@ static uint32_t unit_last[64], used_by[64];
 static struct { uint64_t id; uint32_t csa, ncol; int valid; uint16_t ge1, ge80; } pb[64];
 static uint8_t pbm[4096];
 static uint32_t pal_calls;
+#define PU(f, cpsm) ((uint8_t)((f) + 1 + ((cpsm) != 0) * 128))
+enum { upl_hi = 96 }; static struct { uint8_t pu; } ub[upl_hi]; static uint64_t ub_id[upl_hi];   /* the uploads' notes of their palette, and the palette each stands for */
 static void ta_pal(uint32_t u, const uint32_t *e) { (void)e; pal_calls++; CHECK(used_by[u] <= drawn, "palette unit %u written, frame %u of %u not drawn", u, used_by[u], frame_no); }
 static int pal_new(uint64_t id, unsigned ncol) {
-    static const struct { uint32_t fmt; } C_ = { 256 }, *C = &C_; static const uint32_t cd[256]; const uint32_t csa = 0; const int nunit = ncol == 256 ? 16 : 1; const unsigned ms = (unsigned)id & 4095;
+    static const struct { uint32_t fmt; } C_ = { 256 }, *C = &C_; static const uint32_t cd[256]; const uint32_t csa = 0, cpsm = (uint32_t)id & 1; const int ui = (int)(id % upl_hi), nunit = ncol == 256 ? 16 : 1; const unsigned ms = (unsigned)id & 4095;
     const uint32_t r = retired();
 #include "pal.h"
+    ub_id[ui] = id; CHECK(ub[ui].pu, "palette of upload %d not noted", ui);
+    for (int i = 0; i < upl_hi; i++) if (ub[i].pu) { const int u = (ub[i].pu & 127) - 1; CHECK(pb[u].valid && pb[u].id == ub_id[i], "upload %d: its note names unit %d of another palette", i, u); }
     return best;
 }
 /* ---- DMA source pages ---- */
@@ -53,9 +57,11 @@ static uint32_t dc_dma_phys(const void *p, size_t *c) {
     const size_t o = (size_t)((const uint8_t *)p - src_); other_thread(); pg[o / PG].pinned = 1; *c = PG - o % PG; return (uint32_t)o;
 }
 static void dc_dma_wback(const void *p, size_t n) { for (size_t o = (size_t)((const uint8_t *)p - src_), e = o + n; o < e; o += 32) pg[o / PG].dirty = 0; }
-static void enqueue(int e, uint32_t pa, uint32_t dst, uint32_t n, int kind, int last, uint32_t seq, dc_dma_cb cb, void *arg, void *fr) {
+static uint32_t tickets;
+static dc_dma_ticket enqueue(int e, uint32_t pa, uint32_t dst, uint32_t n, int kind, int last, dc_dma_cb cb, void *arg, void *fr) {   /* draws the ticket with the last piece */
     for (uint32_t o = pa; o < pa + n; o += 32) CHECK(!pg[o / PG].dirty, "page %u sent with dirty lines", o / PG);
     sent += n;
+    return last ? ++tickets : 0;
 }
 #include "submit.h"
 /* ---- movie ---- */
@@ -79,7 +85,8 @@ int main(void) {
     for (int i = 0; i < 200; i++) {
         memset(pg, 0, sizeof pg); for (int k = 0; k < 8; k++) pg[k].dirty = 1;
         const size_t o = (size_t)(rand() % 0x2000) * 32, n = (size_t)(1 + rand() % 0x1FFF) * 32; sent = 0;
-        CHECK(submit(DC_DMA_PVR, src_ + o, 0, n, DC_DMA_VRAM64, 0, NULL, NULL) && sent == n, "submit %zu: %u sent", n, sent);
+        const uint32_t t0 = tickets, t = submit(DC_DMA_PVR, src_ + o, 0, n, DC_DMA_VRAM64, 0, NULL, NULL);
+        CHECK(t == t0 + 1 && tickets == t && sent == n, "submit %zu: %u sent, ticket %u after %u (drawn %u)", n, sent, t, t0, tickets);
     }
     /* a quad of the frame being built (in the pool, or sent to a scene that streams) reads the movie's textures: freed later, and freed */
     movie = (int)frame_no; drawn = frame_no - 3;

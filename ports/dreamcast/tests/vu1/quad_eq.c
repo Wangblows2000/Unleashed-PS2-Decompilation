@@ -65,18 +65,24 @@ static void streams(const uint32_t *q) {
     *d++ = 0x17000000u;
     dc_vu1_vif1_run(c + 3, (uint32_t)(d - (c + 3)), vc, &ub, &mb, &cl, &wl);
 }
+/* the codes of a quad from an address that is no multiple of 16: no stream-direct match, one by one through the kernels */
+static void codes(const uint32_t *q) {
+    static uint32_t c[70] __attribute__((aligned(16))); memcpy(c + 2, q + 24, 256);
+    dc_vu1_vif1_run(c + 2, 64, vc, &ub, &mb, &cl, &wl);
+}
 static uint32_t A[8 * 4096], B[8 * 4096], C[8 * 4096];
 static uint32_t run(const uint32_t *q, int n, int one, uint32_t *out, uint32_t *state) {
     ta_stub_reset(); gifs = 0;
     for (int i = 0; i < n; i++, q += 88) {
-        if (one == 2) {
+        if (one >= 2) {
             if (dc_vu1_packet(q, 5, &cl, &wl) != DC_PKT_CONST || dc_vu1_packet(q + 20, 1, &cl, &wl) != DC_PKT_INIT) abort();
-            streams(q); cl = wl = 4;
+            if (one == 2) streams(q); else { static uint32_t c[64] __attribute__((aligned(16))); memcpy(c, q + 24, 256); dc_vu1_vif1_run(c, 64, vc, &ub, &mb, &cl, &wl); }   /* 3: one V4-32 UNPACK */
+            cl = wl = 4;
         } else if (one) { if (dc_vu1_packet(q, 22, &cl, &wl) != DC_PKT_QUAD) { printf("quad_eq: packet not recognised\n"); exit(1); }
             if (dc_vu1_ta_sopen && dc_vu1n_fb_k.d > dc_vu1n_fb_k.dend) { printf("quad_eq: beyond the chunk\n"); exit(1); } }
         else {
             if (dc_vu1_packet(q, 5, &cl, &wl) != DC_PKT_CONST || dc_vu1_packet(q + 20, 1, &cl, &wl) != DC_PKT_INIT) abort();
-            dc_vu1_vif1_run(q + 24, 64, vc, &ub, &mb, &cl, &wl);
+            codes(q);
         }
     }
     if (dc_vu1_ta_sopen) dc_vu1_ta_close();
@@ -99,7 +105,7 @@ static uint32_t seen(uint32_t *p, uint32_t n) {
     return o + (n - a) * 100000;                                  /* (an open strip at the end: an error) */
 }
 int main(int c, char **v) {
-    static uint32_t q[88 * 60], S0[64], S1[64]; const int N = c > 1 ? atoi(v[1]) : 3000; long quads = 0, bad = 0, ent = 0, stepbad = 0, sbad = 0, sdrawn = 0; float du = 0;
+    static uint32_t q[88 * 60], S0[64], S1[64]; const int N = c > 1 ? atoi(v[1]) : 3000; long quads = 0, bad = 0, ent = 0, stepbad = 0, sbad = 0, sdrawn = 0, ubad = 0, udrawn = 0; float du = 0;
     dc_vu1_init(); dc_vu1.vf[0][3] = 1.0f; dc_vu1_ta_on = 1;
     for (unsigned i = 0; i < dc_vu1_nprogs; i++) if (dc_vu1_progs[i].key == 0xd8dd38e2u) {
         pm[0].a = (uint16_t)dc_vu1_progs[i].addr; pm[0].n = (uint16_t)dc_vu1_progs[i].num; pm[0].idx = (uint16_t)i; pm_n = 1; dc_vu1_prog_calls[i] = 1;
@@ -120,6 +126,10 @@ int main(int c, char **v) {
         material(r, cull); const uint32_t dn = seen(D, run(q, n, 2, D, S2)); sdrawn += dc_quad_stats.drawn - dr;
         if (kind == 2) S2[4] = S0[4];                              /* (near plane: the streams' handler sends its pieces in fewer GIF packets) */
         if (dn != b || memcmp(D, B, 32 * b) || memcmp(S0, S2, sizeof S0)) { if (sbad++ < 3) printf("round %d: as streams: entries %u %u, state %d\n", r, b, dn, memcmp(S0, S2, sizeof S0)); }
+        const uint32_t dr3 = dc_quad_stats.drawn;
+        material(r, cull); const uint32_t un = seen(D, run(q, n, 3, D, S2)); udrawn += dc_quad_stats.drawn - dr3;
+        if (kind == 2) S2[4] = S0[4];
+        if (un != b || memcmp(D, B, 32 * b) || memcmp(S0, S2, sizeof S0)) { if (ubad++ < 3) printf("round %d: as one UNPACK: entries %u %u, state %d\n", r, b, un, memcmp(S0, S2, sizeof S0)); }
         for (uint32_t i = 0; !es && i < 8 * b; i++) { float y; memcpy(&y, &B[i], 4); y *= 1.0f + 8.0f / 32768.0f; es = (i & 7) == 3 ? memcmp(&C[i], &y, 4) : C[i] != B[i]; }
         if (es && stepbad++ < 3) printf("round %d: entries %u %u behind the steps differ\n", r, b, c);
         for (uint32_t i = 0; !e && i < a; i++) for (int j = 0; j < 8; j++) {
@@ -135,5 +145,6 @@ int main(int c, char **v) {
            s->drawn, s->out, s->undrawn, s->near, s->state, s->other);
     printf("quad_eq: behind depth steps: %ld rounds differ\n", stepbad);
     printf("quad_eq: as streams: %ld rounds differ, %ld quads direct\n", sbad, sdrawn);
-    return bad != 0 || stepbad || sbad || !sdrawn || !s->drawn || !s->out || !s->near;
+    printf("quad_eq: as one UNPACK: %ld rounds differ, %ld quads direct\n", ubad, udrawn);
+    return bad != 0 || stepbad || sbad || !sdrawn || ubad || udrawn != sdrawn || !s->drawn || !s->out || !s->near;
 }

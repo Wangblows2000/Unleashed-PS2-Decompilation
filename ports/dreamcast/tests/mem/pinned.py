@@ -30,6 +30,10 @@ Edges (each indirect site resolved by its load shape; set worklists, no per-site
        module, or initialised in data, is missed (such sites are reported as unresolved).
 The dc_disc reader / adxf worker / sound RPC threads run no game code (no mips_resolve calls in dc_disc.c,
 cri_adxf_dc.c, dc_rpc_sound.c, dc_adx.c), so they add no roots.
+What is not linked does not run: a handler root or a masked function outside the link gives no seed (dc_ps2k_intc.c skips
+such a handler; the CRI / SDK vertical blank servers whose start is native are not in the link), and a computed call that
+resolves to such a function ends there, unless src/game/sdk_map.txt names a native function for it. A DIRECT call from linked code to one means native code took its place: its PS2
+edges are still followed, with all direct calls below it, because the native code may call the same functions.
 Mapping to the link: game_funcs[] (PS2 address -> SH-4 entry) and nm -S of the linked ELF; functions replaced by
 native platform code (src/game/sdk_map.txt dc_*) are not in game_funcs and are resident anyway.
 SH-4 level supplement: every function a pinned linked function references in its SH-4 code (R_SH_DIR32 relocations
@@ -481,6 +485,9 @@ def elf_info(elf):
 
 # ---------------------------------------------------------------- main
 COLD_LO, COLD_HI = 0x40000000, 0x80000000    # .cold VMA (src/mem/dc_cold.c)
+# native function -> functions whose address it only compares with a pointer in PS2 memory, never calls: no edge of the
+# SH-4 supplement. __wrap_func_006A61B8: dc_critick.c cri_quiet, CRI_FN(): the CRI servers run in their threads.
+COMPARED = {'___wrap_func_006A61B8': {'_func_006B0878', '_func_006A3F70', '_func_006A3F90', '_func_006BDF60', '_func_006B95A8'}}
 
 def elf_relocs(elf):
     """sorted (r_offset, target) of the R_SH_DIR32 relocations kept by --emit-relocs (target = symbol + addend), or
@@ -537,7 +544,7 @@ def ps2_closure(ps2map, ovls=()):
     abs0 = absstore
     def fresh(): return defaultdict(set, {k: set(v) for k, v in abs0.items()})
     absstore = fresh()
-    out = {None: _close(funcs, D, set(funcs))}
+    out = {None: _close(funcs, D, set(funcs), ps2map)}
     for name, load, img, ext in ovls:
         OVL = (load, load + len(img), img)
         fk = dict(funcs); Dk = dict(D)
@@ -545,7 +552,7 @@ def ps2_closure(ps2map, ovls=()):
         fs = set(fk); absstore = fresh()
         for x in ext: Dk[x] = decode(x, fk[x][0], fs, None, set())
         log('%s: decoded %d overlay functions' % (name, len(ext)))
-        out[name] = _close(fk, Dk, fs)
+        out[name] = _close(fk, Dk, fs, set(ps2map) | set(ext))
     OVL = None
     return out if ovls else out[None]
 
@@ -575,8 +582,9 @@ def overlay_pins(ps2map, ovls, cache=None):
         os.replace(cache + '.tmp', cache)
     return res
 
-def _close(funcs, D, fstarts):
-    """roots, interrupt-mask summaries and the closure over decoded functions D (absstore: the decode's stores)"""
+def _close(funcs, D, fstarts, linked):
+    """linked: the functions in the link (an overlay's own included).
+    roots, interrupt-mask summaries and the closure over decoded functions D (absstore: the decode's stores)"""
     # module of each function (inventory category; functions only the linked ELF knows inherit the preceding one)
     cat = {}; last = 'UNKNOWN'
     for x in sorted(D):
@@ -758,11 +766,16 @@ def _close(funcs, D, fstarts):
     unres_sites = defaultdict(set)
     via = {}                                       # ps2 addr -> edge kind it was first reached by (BFS)
     parent = {}                                    # ps2 addr -> the function whose call first reached it
-    def close(seeds, why):
-        q = deque((x, 'root', None) for x in seeds)
+    native = {int(l.split()[0], 16) for l in open(os.path.join(HERE, '..', '..', 'src', 'game', 'sdk_map.txt')) if l.startswith('0x')}
+    ended = defaultdict(set)                       # function outside the link with a native one in its place -> who gets to it by a computed call
+    def close(seeds, why):                         # seeds: (function, 'root' or 'd': called directly)
+        q = deque((x, k, None) for x, k in seeds)
         while q:
             x, k, frm = q.popleft()
             if x in pinned or x not in fstarts: continue
+            if x not in linked and k != 'd':
+                if x not in native: continue
+                ended[x].add(frm)
             pinned[x] = why; via[x] = k; parent[x] = frm
             es, un = edges(x)
             for u in un: unres_sites[x].add(u)
@@ -771,13 +784,14 @@ def _close(funcs, D, fstarts):
         ts = [x for x in resolve(k, [], cat.get(fa)) if x in fstarts]
         for x in ts: roots[x].add(cls)
         if not ts: unresolved_reg.append((fa, 4 * i, cls, 'loaded %s (%s %s) unresolved' % (rn, k[0], k[1] if isinstance(k[1], str) else '%X' % k[1])))
-    close(sorted(roots), 'intc')
-    mseeds = set(masked_funcs)
+    close([(x, 'root') for x in sorted(roots)], 'intc')
+    mseeds = {(x, 'root') for x in masked_funcs if x in linked}
     for fa, ts in masked_calls.items():
         for t in ts:
-            if t[0] == 'd': mseeds.add(t[1])
-            else: mseeds |= set(resolve(t[1:], [], cat.get(fa)))
+            if t[0] == 'd': mseeds.add((t[1], 'd' if fa in linked else 'root'))
+            else: mseeds |= {(x, 'root') for x in resolve(t[1:], [], cat.get(fa))}
     close(sorted(mseeds), 'masked')
+    log('computed calls to natively replaced functions: %d %s' % (len(ended), ' '.join('%08X<-%s' % (x, '/'.join('%08X' % y if y else 'seed' for y in sorted(ended[x], key=str))) for x in sorted(ended))))
     vk = defaultdict(int); vkey = defaultdict(int)
     for x, k in via.items():
         vk[k if k in ('d', 'root') else k[0]] += 1
@@ -835,14 +849,19 @@ def main():
         if p2 in entry_of: lp[entry_of[p2]] = why
     # --wrap (Makefile GAME_WRAPS): game_funcs maps the PS2 address to the platform's __wrap_X, which calls the
     # translated original through __real_X = X. X is no game_funcs entry, so neither the mapping nor the literal
-    # supplement below reaches it: pin X with its wrapper (its PS2 callees are already in the closure).
+    # supplement below reaches it: pin X with its wrapper (its PS2 callees are already in the closure); the same for a
+    # wrapper the supplement finds (a stats disc's maskwatch stub has no literal of its own to its original).
     byname = {v[0]: k for k, v in syms.items() if isinstance(k, int) and isinstance(v, tuple)}
     nwrap = 0
-    for e in list(lp):
+    def original(e):
         nm = syms[e][0]
         if nm.startswith('___wrap_') and '_' + nm[len('___wrap_'):] in byname:
             r = byname['_' + nm[len('___wrap_'):]]
-            if r not in lp: lp[r] = 'wrapped'; nwrap += 1
+            if r not in lp: return r
+        return None
+    for e in list(lp):
+        r = original(e)
+        if r is not None: lp[r] = 'wrapped'; nwrap += 1
     if nwrap: log('wrapped originals of pinned __wrap_ functions: %d' % nwrap)
     # SH-4 supplement (fixed point): functions a pinned function references in its SH-4 code (translated direct
     # calls and function pointers go through literal-pool words). With relocations in the ELF (link with
@@ -857,15 +876,19 @@ def main():
         while work:
             e = work.pop()
             nm, sz = syms[e]
+            r = original(e)
+            if r is not None: lp[r] = 'wrapped'; work.append(r); nsup += 1
             for k in range(bisect.bisect_left(roff, e), bisect.bisect_left(roff, e + sz)):
                 x = rel[k][1]
-                if (x in shset or COLD_LO <= x < COLD_HI) and x in fstart_sh and x not in lp:
+                if (x in shset or COLD_LO <= x < COLD_HI) and x in fstart_sh and x not in lp and syms[x][0] not in COMPARED.get(nm, ()):
                     lp[x] = 'literal'; work.append(x); nsup += 1
     else:
         log('WARNING: %s has no relocations (link with -Wl,--emit-relocs): word scan, link-dependent' % elf)
         while work:
             e = work.pop()
             nm, sz = syms[e]
+            r = original(e)
+            if r is not None: lp[r] = 'wrapped'; work.append(r); nsup += 1
             b = rd(e, (sz + 3) & ~3) or b''
             for k in range(0, len(b) - 3, 4):
                 x = struct.unpack_from('<I', b, k)[0]

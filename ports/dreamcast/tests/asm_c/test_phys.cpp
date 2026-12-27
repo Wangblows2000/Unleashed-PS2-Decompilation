@@ -40,7 +40,7 @@ static u32 fw(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 int main() {
     if (mmap(PT(HEAP), 0x100000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) return 2;
     if (mmap(PT(0x772000), 0x1000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) == MAP_FAILED) return 2;
-    M32(0x772348) = 0x402BFE8Du; M32(0x772350) = 0x3EBE8495u; M32(0x772358) = 0xBF800000u;   /* the binary's constants at these places */
+    M32(0x772348) = 0x402BFE8Du; M32(0x772350) = 0x3EBE8495u;   /* the binary's constants at these places */
     fesetround(FE_TOWARDZERO);
     long bad[5] = {0, 0, 0, 0, 0}, null = 0, ends = 0; for (u32 k = 0; k < 0x80; k += 4) M32(HEAP + 0x3100 + k) = k;
     for (int i = 0; i < 1500000; i++) {
@@ -60,6 +60,7 @@ int main() {
             for (u32 &x : vs) x = fw(((int)(rnd() % 2000001) - 1000000) * 1e-4f); vs[7] = rnd(); ans = (int)(rnd() % 8) - 1;
             M32(B) = HEAP + 0x3100; *(unsigned char *)PT(C + 0x17) = rnd() % 8 == 0;
         }
+        if (k == 3) M32(0x772358) = rnd() % 4 ? 0xBC23D300u : 0xBF800000u;   /* a variable: as the first capsule's constructor leaves it (every RAM dump), or the file's start value */
         memcpy(q[0], PT(A), 0x400);
         for (int p = 0; p < 2; p++) {
             memcpy(PT(A), q[0], 0x400); nl = 0; memset(lg, 0, sizeof lg);
