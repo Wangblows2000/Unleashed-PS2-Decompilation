@@ -655,6 +655,10 @@ test-host: th-nncull
 # chip draw (src/platform/dc_chipdraw.c) == the translated originals, but for passes with nothing to draw
 th-chipdraw: ; sh tests/asm_c/test_chipdraw.sh
 test-host: th-chipdraw
+# creation of particle emitters (src/game/asm_c/emit_new_00106E70.cpp) == the translated originals
+th-emitnew:
+	sh tests/asm_c/test_emitnew.sh
+test-host: th-emitnew
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param
