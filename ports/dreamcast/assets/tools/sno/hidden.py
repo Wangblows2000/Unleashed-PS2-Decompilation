@@ -3,7 +3,7 @@
 clip boxes and src/platform/dc_hidden.c reads.  Made once a stage and kept in the repository (10 to 60 minutes on four cores).
   hidden.py scene STAGE OUT.pkl [UNPACKED]    STAGE: a name in STAGES; UNPACKED: assets/extracted/oneps2/unpacked
   hidden.py lists SCENE.pkl OUT_DIR           PROCS: processes, ROOM: bytes an area
-The route is the shortest tree over the game's own numbered boxes (id_cube.wic).  Near it and inside the clip boxes a camera place counts if it is 0.5 to 12 units
+The route is taken from the game's own numbered boxes (id_cube.wic) and the shortest tree over them.  Near it and inside the clip boxes a camera place counts if it is 0.5 to 12 units
 over solid ground and not in the ground or a wall.  For each box of 20 units: up to three groups of 5-unit cells with the course meshes that no eye in them sees,
 found with the corners, the middles and random eyes until four rounds find nothing more.  Hiders: solid parts that every clip box there switches on, not animated,
 within the draw distance, drawn one pixel smaller.  The records worth most are kept and looked at by 600 other eyes; a record in which they see 2 pixels or more is left out."""
@@ -55,13 +55,14 @@ def model(b):
     return struct.unpack_from('<4f', b, obj), nv, S, {v for v in S if good.get(v)}
 
 u8 = lambda b, o: struct.unpack_from('<I', b, o)[0]
+def numbered(b): return [(f[4:7], f[8:].reshape(4, 4)) for f in (np.frombuffer(b, '<f4', 24, 0x20 + 104 * i + 8).astype(float) for i in range(u8(b, 8)))]      # id_cube.wic: half sizes, world to box
 def scene(st, out, un):
     info, a0, a1, *alt = STAGES[st]; files = lambda a, b: [p for k in range(a, b + 1) for p in sorted(glob.glob(f'{un}/{k:04d}_*/**/{st}_o*.sno', recursive=True))]; info = f'{un}/{info}_stage_model.one/information.one.d/'
     b = open(info + 'area_points.wap', 'rb').read(); AREA = [np.frombuffer(b, '<f4', 16, 0x20 + 64 * i).reshape(4, 4).astype(float) for i in range(u8(b, 8))]; CUBE = []; ALT = {}
     b = open(info + 'clip_cube.wcb', 'rb').read(); WCB = hashlib.md5(b).hexdigest()
     for i in range(u8(b, 8)):
         o = 0x20 + 0xA0 * i; n = struct.unpack_from('<H', b, o + 2)[0]; f = np.frombuffer(b, '<f4', 24, o + 0x40).astype(float); CUBE.append((set(struct.unpack_from(f'<{n}h', b, o + 4)), f[:3], f[4:7], f[8:].reshape(4, 4)))
-    b = open(info + 'id_cube.wic', 'rb').read(); ROUTE = [AREA[0][3, :3]] + [np.frombuffer(b, '<f4', 3, 0x20 + 104 * i + 8).astype(float) for i in range(u8(b, 8))]
+    b = open(info + 'id_cube.wic', 'rb').read(); ROUTE = [AREA[0][3, :3]] + [np.frombuffer(b, '<f4', 3, 0x20 + 104 * i + 8).astype(float) for i in range(u8(b, 8))]; IDB = numbered(b)
     for p in files(*alt) if alt else []: ALT[os.path.basename(p)] = open(p, 'rb').read()
     M, T, ID, FL, MESH, seen = [], [], [], [], [], set()          # MESH: (model, vertex list, vertices); T: triangles, ID their mesh, FL 1: of a solid list
     for p in files(a0, a1):
@@ -76,26 +77,32 @@ def scene(st, out, un):
             ID += [len(MESH)] * (len(T) - n0); FL += [1 if k in good and not mov else 2] * (len(T) - n0); MESH.append((len(M), k, sum(map(len, S[k]))))
         M.append(dict(key=(ord(m[2]) - 65) * 100 + int(m[3]), nm=nm, c=w(np.array(sp[:3])), r=sp[3], mov=mov, nv=nv, code=(ord(m[2]) - 65) << 10 | (1 if m[1] == 'og' else 2) << 7 | int(m[3])))
     print(st, len(M), 'models', len(MESH), 'meshes', len(T), 'triangles', len(CUBE), 'clip boxes', flush=True)
-    pickle.dump(dict(st=st, WCB=WCB, NAREA=len(AREA), ROUTE=np.array(ROUTE), M=M, T=np.array(T, np.float32).reshape(-1, 9), ID=np.array(ID, np.int32), FL=np.array(FL, np.uint8), MESH=MESH, CUBE=CUBE), open(out, 'wb'))
+    pickle.dump(dict(st=st, WCB=WCB, NAREA=len(AREA), ROUTE=np.array(ROUTE), M=M, T=np.array(T, np.float32).reshape(-1, 9), ID=np.array(ID, np.int32), FL=np.array(FL, np.uint8), MESH=MESH, CUBE=CUBE, IDB=IDB), open(out, 'wb'))
 
 JOB = {}
 def job(a): return a[1], JOB[a[0]](a[1])
-def spread(name, n, part):              # (i, JOB[name](i)) for i in 0 .. n - 1, in processes that see what is there now; results are kept in PART as they come, a new start goes on from them
+def saved(part):
+    with open(part, 'ab+') as f:
+        f.seek(0)
+        while True:
+            try: k, i, _ = pickle.load(f); yield k, i
+            except (EOFError, pickle.UnpicklingError, ValueError): return
+def spread(name, ids, part):            # (i, JOB[name](i)) for i in ids, in processes that see what is there now; results are kept in PART as they come, a new start goes on from them
     import multiprocessing as mp
-    done = set()
+    done = set(); want = set(ids)
     with open(part, 'ab+') as f:
         f.seek(0); end = 0
         while True:
             try: k, i, r = pickle.load(f)
             except (EOFError, pickle.UnpicklingError, ValueError): break
             end = f.tell()
-            if k == name and i not in done: done.add(i); yield i, r
+            if k == name and i in want and i not in done: done.add(i); yield i, r
         f.truncate(end)                                         # a result cut off by the stop
     with open(part, 'ab') as f, mp.get_context('fork').Pool(int(os.environ.get('PROCS', 4))) as P:
-        for i, r in P.imap_unordered(job, [(name, i) for i in range(n) if i not in done], 1): pickle.dump((name, i, r), f); f.flush(); yield i, r
+        for i, r in P.imap_unordered(job, [(name, i) for i in ids if i not in done], 1): pickle.dump((name, i, r), f); f.flush(); yield i, r
 
-def lists(path, out):
-    b = open(path, 'rb').read(); s = pickle.loads(b); part = f'{out}/{hashlib.md5(b + open(__file__, "rb").read()).hexdigest()[:12]}.part'; st, M, T, ID, FL, MESH, CUBE, ROUTE = (s[k] for k in ('st', 'M', 'T', 'ID', 'FL', 'MESH', 'CUBE', 'ROUTE')); t0 = time.time(); say = lambda *a: print(st, *a, f'| {time.time() - t0:.0f} s', flush=True)
+def lists(path, out):                   # OUT_DIR/STAGE.v1.part keeps what is done: another number after a change of the scene, solve or prove
+    b = open(path, 'rb').read(); s = pickle.loads(b); part = f'{out}/{s["st"]}.v1.part'; st, M, T, ID, FL, MESH, CUBE, ROUTE = (s[k] for k in ('st', 'M', 'T', 'ID', 'FL', 'MESH', 'CUBE', 'ROUTE')); t0 = time.time(); say = lambda *a: print(st, *a, f'| {time.time() - t0:.0f} s', flush=True)
     S, Q, QUIET, LEAST, BEHIND, FPX = 20., 5., 60, .7, 20, (2 / 1024 * 240 * 1.74) ** 2       # box, cell, eyes a round, ms a record must save, 1/1000 of directions met from behind, a proof picture's pixel in game pixels
     MM = np.array([x[0] for x in MESH]); NV = np.array([x[2] for x in MESH]); nm = len(MESH); mov = np.array([m['mov'] for m in M]); KEY = [m['key'] for m in M]; LIM = [200 + 3 * m['r'] for m in M]     # LIM: dc_nncull.c nc_past
     T = np.ascontiguousarray(T, np.float32); TN = np.searchsorted(ID, np.arange(nm + 1)).astype(np.int32); FULL = np.array([TN[i] < TN[i + 1] and FL[TN[i]] == 1 for i in range(nm)])
@@ -163,10 +170,10 @@ def lists(path, out):
     C = ROUTE; n = len(C); inn = np.zeros(n, bool); inn[0] = True; d = np.linalg.norm(C - C[0], axis=1); par = np.zeros(n, int); E = []
     for _ in range(n - 1): d2 = np.where(inn, 1e18, d); j = int(d2.argmin()); E.append((par[j], j)); inn[j] = True; q = np.linalg.norm(C - C[j], axis=1); m = q < d; d[m] = q[m]; par[m] = j
     A = C[[a for a, _ in E]]; D = C[[b for _, b in E]] - A; D2 = np.maximum((D[:, [0, 2]] ** 2).sum(1), 1e-9)
-    def off(b):                         # weight of a box by its distance from the route; 0: away from it
-        p = (np.array(b) + .5) * S; t = np.clip(((p - A) * D)[:, [0, 2]].sum(1) / D2, 0, 1); q = p - A - D * t[:, None]; k = np.hypot(q[:, 0], q[:, 2]); m = (q[:, 1] > -30) & (q[:, 1] < 40); k = k[m].min() if m.any() else 1e9
-        return 1 if k < 18 else .5 if k < 34 else .2 if k < 50 else 0
-    NEAR = {b: off(b) for b in W}; BOX = sorted(b for b in W if NEAR[b] and cubes(np.array(b) * S, np.array(b) * S + S, 0.)); say(len(BOX), 'boxes near the route of', len(W))
+    VOL = [x for x in s['IDB'] if np.linalg.norm(x[0]) < 150]      # the numbered boxes themselves, without those round half the stage
+    def off(b):                         # how far a box is from the numbered boxes or, 10 more, from the tree; and from the tree alone, height counted a little less
+        p = (np.array(b) + .5) * S; t = np.clip(((p - A) * D)[:, [0, 2]].sum(1) / D2, 0, 1); q = p - A - D * t[:, None]; a = float(np.sqrt(q[:, 0] ** 2 + q[:, 2] ** 2 + (.7 * q[:, 1]) ** 2).min()); return min([a + 10] + [float(np.linalg.norm(np.maximum(0, abs(p @ inv[:3, :3] + inv[3, :3]) - half))) for half, inv in VOL]), a
+    OFF = {b: off(b) for b in W}; BOX = sorted((b for b in W if OFF[b][0] < 50 and cubes(np.array(b) * S, np.array(b) * S + S, 0.)), key=lambda b: (OFF[b], b)); NEAR = {b: 1 / (1 + (OFF[b][0] / 15) ** 2) for b in W}; say(len(BOX), 'boxes near the route of', len(W))
     codes = sorted(range(len(M)), key=lambda i: M[i]['code']); rank = {i: k for k, i in enumerate(codes)}; ofm = [np.nonzero(MM == i)[0] for i in range(len(M))]; VL = np.array([x[1] for x in MESH]); some_ = np.array([FULL[k].any() for k in ofm])
     def bits(h):                        # {model: bits, None: every list the model has}
         o = {}
@@ -183,27 +190,32 @@ def lists(path, out):
             rec.append((r['box'], sum(1 << int(i) for i in np.nonzero(r['mask'])[0]), best[2], [rank[i] for i in codes if r['on'][i] and some_[i]]))
         return table(int(st[3:]), [(M[i]['code'], M[i]['nv']) for i in codes], rec)
     def prove(i):                       # 600 other eyes: meshes they see are taken out; a record with a fault of 2 game pixels or more is left out
-        r = kept[i]; rng = np.random.default_rng(10 ** 6 + i); hide = (r['on'][MM] & FULL).astype(np.uint8); worst = 0
+        r = rec[i]; rng = np.random.default_rng([10 ** 6, *(x + 512 for x in i[0]), i[1]]); hide = (r['on'][MM] & FULL).astype(np.uint8); worst = 0
         e = f32(some(rng, r['box'], np.nonzero(r['mask'])[0], 600, hide)); v = looks(e, hide, r['hid'].astype(np.uint8))
         for q in np.nonzero(v.any(1))[0]: n = np.zeros(nm, np.int32); FINE.count(PT(e[q:q + 1], Fl), U8(hide), U8(v[q].astype(np.uint8)), U8(n)); worst = max(worst, float(n.max()) * FPX)
         hid = r['hid'] & ~v.any(0); return hid, float((GAIN * hid).sum()), [worst]
-    JOB['solve'] = lambda i: solve(BOX[i], np.maximum(W[BOX[i]], .02), i); res = []
-    for k, (i, r) in enumerate(spread('solve', len(BOX), part)):
-        res += [dict(x, i=(i, j)) for j, x in enumerate(r)]
-        if k % 100 == 99: say(k + 1, 'boxes', len(res), 'records')
-    for r in res: r['score'] = r['ms'] * NEAR[r['box']] * float((np.maximum(W[r['box']], .02) * r['mask']).sum())
-    res.sort(key=lambda r: (-r['score'], r['i'])); room = int(os.environ.get('ROOM', 8192)) * s['NAREA']; lo, hi = 0, len(res)
-    while lo < hi:
-        m = (lo + hi + 1) // 2; b = pack(res[:m])
-        if b is not None and len(b) <= room: lo = m
-        else: hi = m - 1
-    kept = res[:lo]; good, first = [], []; JOB['prove'] = prove; say(lo, 'of', len(res), 'records fit into', room, 'bytes')
-    for i, (h, ms, big) in spread('prove', len(kept), part):
-        kept[i]['hid'] = h; kept[i]['ms'] = ms; first.append(big[0])
-        if big[0] < 2 and ms >= LEAST * .7: good.append(kept[i])
-    b = pack(good); open(f'{out}/{s["WCB"]}.hid', 'wb').write(b); os.unlink(part); f = np.array(first or [0]); low = {x: W[x] == 1 for x in BOX if NEAR[x] == 1}
-    say(f'{len(good)} records proved, {len(kept) - len(good)} left out; largest fault, game pixels: none {(f == 0).sum()}, under 2 {((f > 0) & (f < 2)).sum()}, more {(f >= 2).sum()}; {len(b)} bytes; cells low over the route covered: '
-        f'{sum(int((low[r["box"]] & r["mask"]).sum()) for r in good if r["box"] in low)} of {sum(int(x.sum()) for x in low.values())}; about {np.mean([r["ms"] for r in good] or [0]):.1f} ms a record')
+    JOB['solve'] = lambda b: solve(b, np.maximum(W[b], .02), [x + 512 for x in b]); JOB['prove'] = prove; good, first, rec = [], [], {}; room = int(os.environ.get('ROOM', 8192)) * s['NAREA']; low = {x: W[x] == 1 for x in BOX if OFF[x][0] < 5}
+    ROUND = 250; rounds = int(os.environ.get('ROUNDS', 99)); full = False
+    old = {k[1] for k in saved(part) if k[0] == 'solve'}; a = 0; new_ = [b for b in BOX if b not in old]
+    for z, ids in enumerate([[b for b in BOX if b in old]] + [new_[k:k + ROUND] for k in range(0, len(new_), ROUND)]):   # those of an earlier start, then the nearest boxes first; a table is written after every round, until one is full
+        if full or z > rounds: break
+        if not ids: continue
+        new = []; a += len(ids)
+        for i, r in spread('solve', ids, part):
+            for j, x in enumerate(r): x['score'] = x['ms'] * NEAR[x['box']] * float((np.maximum(W[x['box']], .02) * x['mask']).sum()); rec[i, j] = x; new.append((i, j))
+        say(a, 'boxes', len(rec), 'records')
+        for i, (h, ms, big) in spread('prove', sorted(new), part):
+            r = rec[i]; r['hid'] = h; r['ms'] = ms; first.append(big[0])
+            if big[0] < 2 and ms >= LEAST * .7: good.append(r)
+        good.sort(key=lambda r: (-r['score'], r['box'])); lo, hi = 0, len(good)
+        while lo < hi:
+            m = (lo + hi + 1) // 2; b = pack(good[:m])
+            if b is not None and len(b) <= room: lo = m
+            else: hi = m - 1
+        b = pack(good[:lo]); open(f'{out}/{s["WCB"]}.tmp', 'wb').write(b); os.replace(f'{out}/{s["WCB"]}.tmp', f'{out}/{s["WCB"]}.hid'); f = np.array(first or [0])
+        full = lo < len(good); say(f'{lo} of {len(good)} good records fit into {room} bytes, {len(rec) - len(good)} left out; largest fault, game pixels: none {(f == 0).sum()}, under 2 {((f > 0) & (f < 2)).sum()}, more {(f >= 2).sum()}; {len(b)} bytes; '
+            f'cells low over the route covered: {sum(int((low[r["box"]] & r["mask"]).sum()) for r in good[:lo] if r["box"] in low)} of {sum(int(x.sum()) for x in low.values())}; about {np.mean([r["ms"] for r in good[:lo]] or [0]):.1f} ms a record')
+    if full or rounds == 99: os.unlink(part); say('complete')
 
 if __name__ == '__main__':
     if sys.argv[1] == 'scene': scene(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else ASSETS + '/extracted/oneps2/unpacked')
