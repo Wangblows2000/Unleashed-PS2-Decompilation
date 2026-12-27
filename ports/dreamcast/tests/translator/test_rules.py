@@ -1301,7 +1301,7 @@ try:
                            + '    ld s0, 0x8(sp)\n    ld ra, 0x10(sp)\n    jr ra\n    addiu sp, sp, 0x20\n}\n')
         mips2c.E1X.clear(); mips2c.translate_file(s, d)
         key = 'mips_resolve' if callee == 'slot' else f'&func_{callee})'
-        ls = [l for l in open(d).read().splitlines() if key in l and not l.lstrip().startswith(('extern', '#', '/*', '*', 'static'))]
+        ls = [l for l in open(d).read().split(f'{name}(', 1)[-1].splitlines() if key in l and not l.lstrip().startswith(('extern', '#', '/*', '*', 'static'))]   # behind the prelude (mips_rs)
         return ls[0] if ls else '', name in mips2c.E1X
     XI, XF = mips2c.XGI, mips2c.XGF
     def rg(l, r): return re.search(rf'\b(r_{r}|{r}_)\b' if r[0] != 'f' else rf'\b{r}\b', l) is not None   # passed (LAZYP: t0_)
