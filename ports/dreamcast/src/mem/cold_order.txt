@@ -11260,6 +11260,9 @@ __ZN15CEventCollisionC1EPvS0_iii
 _func_003F02F0
 _func_0041FB60
 _func_003F0440
+_func_0041FF40
+_func_00420310
+_func_0024F100
 #tier warm
 _func_005D7A40
 _func_001F9500
@@ -20768,8 +20771,6 @@ _func_0041FB80
 _func_004201B0
 _func_004200E0
 _func_00420010
-_func_00420310
-_func_0041FF40
 _func_004B5820
 _func_0041FD50
 _func_0041FCE0
@@ -24018,7 +24019,6 @@ _func_00234A60
 _func_00234AB0
 _func_002345D0
 __ZN13CD_CVector_54D1Ev
-_func_0024F100
 _func_0024F0D0
 _func_003D3BC0
 _func_004E3820
