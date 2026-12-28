@@ -31,6 +31,9 @@ static void l2_pressed(uint32_t got) { pressed += got; }
 static int l2_move(uint32_t s, const uint8_t *skip) { (void)s; (void)skip; return 0; }   /* tests/mem/l2file_host.c tests the moves */
 #define FT_PART 0x8000u
 static void l2_whole(uint32_t s) { (void)s; }
+static uint32_t pk_n; enum { PK_PG = 1, PK_HOT = 1 }; static struct { uint8_t n, dead, hits; uint16_t pg; } pk_e[PK_PG];
+                                     /* no packed blocks here */
+static uint32_t pk_release(uint32_t lo, uint32_t hi) { (void)lo; (void)hi; return 0; }
 static int l2_partly(uint32_t s) { (void)s; return 0; }            /* frames filled in parts: l2file_host.c */
 #include "l2span_body.inc"
 #define P 65536u

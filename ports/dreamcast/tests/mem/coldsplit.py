@@ -143,7 +143,9 @@ def text_order(src, order_f, gametext, resident, defs, q, secs_f, hot_ld, placed
             print('coldsplit: %s: %s is in no object (renamed or gone?): left out, correct or drop its line' % (order_f, n))
             last = last if fill else [None, n, '', None, [], '']; continue          # its "+" lines go with it
         name = (o + ':' if o else '') + next(sec[len(p):] for p in KIND[k] if sec.startswith(p))   # as found: the compiler numbers statics anew
-        if fill: last[4].append((st,) + (z or (28, 4)) + (name,)); continue
+        if fill:                                                                      # a static its object does not have takes no room: the next ones follow at once
+            if z or not (size and o): last[4].append((st,) + (z or (28, 4)) + (name,))
+            continue
         # listed behind the first game object and none itself: a translated function since replaced by a native one. Its
         # offset lies among the game objects; kept, it would leave everything in between empty (17 KiB in one case)
         last = [int(off, 16) if off else None, n, st, z[0] if z else None, [], name]

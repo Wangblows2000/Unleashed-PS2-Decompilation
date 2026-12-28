@@ -920,6 +920,29 @@ AI uint32_t close_by(const dc_nnmesh_pk_t *const t) {
 static const uint8_t PC[16][2] = { { 24, 96 }, { 34, 110 }, { 0, 0 }, { 34, 120 }, { 0, 0 }, { 34, 112 }, { 0, 0 }, { 34, 120 },
                                    { 47, 93 }, { 47, 96 }, { 0, 0 }, { 47, 107 }, { 0, 0 }, { 47, 98 }, { 0, 0 }, { 47, 110 } };
 enum { KEPT = 1 << 28 };                                          /* fr of a kept mesh: its room is kept free (gs_pvr_tp_new) */
+#pragma GCC push_options
+#pragma GCC optimize("Os")
+/* a batch near the eye, records of sw words at pos, tests() without the far limit's bit, in an open run of a program that cuts: 1 nothing of it can be seen; 2 it goes like any other, every vertex in front and
+ * inside the drawn area, its depths in the range known; 0 plain_rare's (near_batch: with this answer).  Leaves XMTRX to the caller: *xm 1 = NQ.E's */
+NI uint32_t near_look(const dc_nnmesh_pk_t *const t, const uint32_t *const pos, const float *const grid, const uint32_t sw, uint32_t *const xm) {
+    const uint32_t ns = t->ns, n = ns >> 26, all = (1u << n) - 1u;
+    const float w = ((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3], e = (float)t->r * S.n + S.e, w1 = w + e;
+    float w0 = w - e;
+    if (w1 < S.r->lo) return 1;
+    if (!(w0 > S.r->lo)) w0 = S.r->lo;
+    else if (!(w0 < S.gk * (float)t->r) || inwin(t, grid)) return 0;
+    if (n < 3) return 0;
+    if (!NQ.ok | (uint32_t)(NQ.tgen != S.tgen)) { near_win(&dc_vu1n_fb_k); near_edges(); *xm = 0; }
+    if (NQ.r != pos) {                                            /* (asked in strip_run's join already) */
+        if (!*xm) { *xm = 1; dc_strip_xm(NQ.E); }
+        dc_near_m(NQ.c, pos + 1, NQ.o, n, 4 * sw - 12);
+        NQ.r = pos;
+    }
+    if (!near_tri(NQ.o, n, ns & 0x3FFFFFFu)) return 1;
+    if (!(NQ.all | NQ.o[2] | (NQ.o[0] ^ all)) && !beyond_q(&dc_vu1n_fb_k, w0, w1)) { near_q(w0); return 2; }
+    return 0;
+}
+#pragma GCC pop_options
 static struct { dc_face_t f; float E[3]; uint32_t gen, cull, ok; } FB __attribute__((aligned(32))) = { .cull = ~0u };   /* E, ok: the eye for the rows of gen and cull */
 /* the batches from t on turned away, 1 a byte; NULL: not to be asked */
 #pragma GCC push_options
@@ -1022,7 +1045,8 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         uint32_t near = 0, behind = 0;                            /* near: to be cut (near plane, clipper's window) */
         if (fb && fb[t - t0]) { p = pn; ST(dc_strip_stats.away++); continue; }
         float w0 = 0.0f, w1 = 0.0f;                               /* (a: the sphere's nearest and farthest w) */
-        const uint32_t o = in ? 1 : t == tk ? ok : pe ? over(t, pe) : tests(t), a = o & 6;
+        const uint32_t o = in ? 1 : t == tk ? ok : pe ? over(t, pe) : tests(t);
+        uint32_t a = o & 6;
         if (__builtin_expect(o != 1, 0)) {
             if ((uint32_t)(o > 7) & (uint32_t)!(o & (nc ? 6 : 2))) { p = pn; ST(dc_strip_stats.out++); continue; }     /* beyond an edge, and neither the far limit nor the near one ends the run (scan's stop) */
             if (a) {
@@ -1038,6 +1062,13 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 near = behind || (w0 < S.gk * (float)t->r && !inwin(t, grid));
             }
             if (__builtin_expect(near & S.r->orth, 0)) { ST(dc_strip_stats.r_near++); break; }   /* (cut has the depth from w only) */
+            if (near & (uint32_t)((o & 6) == 4) & (uint32_t)((nc | (uint32_t)st | (S.tgen ^ dc_vu1n_fb_gen)) == 0)) {     /* (scan's: in an open run) */
+                uint32_t e = 0;
+                const uint32_t l = near_look(t, pos, grid, sw, &e);
+                if (e) xm = 0;
+                if (l == 1) { p = pn; ST(dc_strip_stats.out++); continue; }
+                if (l) near = a = 0;                              /* like any other */
+            }
             if (!(o & 1) && !near && small(t, grid)) { p = pn; ST(dc_strip_stats.small++); continue; }
         }
         if (__builtin_expect(st | (int)(S.tgen ^ dc_vu1n_fb_gen), 0)) {
@@ -1091,7 +1122,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 if (S.od) zdep(pos + sw * m, d, n - m, sw);
                 d += 8 * (n - m); fr -= (int32_t)TA_CHUNK;
             } else {                                              /* the batches behind it that need nothing else go with it, in this chunk: one call of each loop */
-                uint32_t ends[TA_CHUNK / 3 + 3], *cp = ends, m = n;
+                uint32_t ends[TA_CHUNK / 3 + 3], *cp = ends, m = n, xe = 0;
                 *cp++ = ss >> 1;
                 while (t + 1 < te) {
                     const dc_nnmesh_pk_t *const u = t + 1;
@@ -1099,13 +1130,15 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                     if (d + 8 * (m + un) > dend) break;
                     if (((uint8_t)u->z | la) < am) break;
                     if (fb && fb[u - t0]) break;
-                    if (!in && (tk = u, ok = pe ? over(u, pe) : tests(u)) != 1 && !(ok == 5 && close_by(u))) break;
+                    if (!in && (tk = u, ok = pe ? over(u, pe) : tests(u)) != 1 && !(ok == 5 && close_by(u))
+                        && !(((ok | 1) == 5) & (uint32_t)((nc | S.r->orth) == 0) && near_look(u, pos + sw * m, grid, sw, &xe) == 2)) break;
                     __builtin_prefetch(u + 3);
                     *cp++ = ((us & 0x3FFFFFFu) | 1u << un) >> 1;
                     lu += t->z >> 8 & 15; lb += t->z >> 12;
                     m += un; nd++; t = u;
                 }
                 *cp = 0;
+                if (__builtin_expect(xe != 0, 0)) dc_strip_xm(S.M);
                 nv += m - n; ne += m - n; p = pos + sw * m;
                 if (!lit) lc = p - 1;
                 const int own = !lit && S.u16 == 2;
@@ -1131,6 +1164,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
             d = k->d; dend = k->dend;
         }
     }
+    NQ.r = NULL;                                                  /* (as plain_go) */
     const uint32_t c = (uint32_t)(t - t0);
     drew |= nd;
     if (nd) k->d = d;
@@ -1321,24 +1355,6 @@ void dc_strip_regs(void) {
 }
 /* batches side by side in the records and in one chunk go to the vertex loop together: there the next one costs some 6 cycles, a call of its own about 100 */
 typedef struct { const uint32_t *r; uint32_t *d, *e, *c, o, ends[TA_CHUNK / 3 + 3]; } chain_t;       /* first record, first entry, the end of the entries and of the words so far, tests() of the batch that is no more in it; dc_strip_sh4.c's words (a batch has 3 entries or more, afs_plugin.py's unit count fails with fewer; the rest of one at the chunk's start may have 1: 1 + 42 + 1 words and the 0) */
-/* a batch near the eye, records at pos, tests() without the far limit's bit, in an open run of a program that cuts: 1 nothing of it can be seen; 2 it goes like any other, every vertex in front and
- * inside the drawn area, its depths in the range known; 0 plain_rare's (near_batch: with this answer).  Leaves XMTRX to the caller: *xm 1 = NQ.E's */
-NI uint32_t near_look(const dc_nnmesh_pk_t *const t, const uint32_t *const pos, const float *const grid, uint32_t *const xm) {
-    const uint32_t ns = t->ns, n = ns >> 26, all = (1u << n) - 1u;
-    const float w = ((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3], e = (float)t->r * S.n + S.e, w1 = w + e;
-    float w0 = w - e;
-    if (w1 < S.r->lo) return 1;
-    if (!(w0 > S.r->lo)) w0 = S.r->lo;
-    else if (!(w0 < S.gk * (float)t->r) || inwin(t, grid)) return 0;
-    if (n < 3) return 0;
-    if (!NQ.ok | (uint32_t)(NQ.tgen != S.tgen)) { near_win(&dc_vu1n_fb_k); near_edges(); *xm = 0; }
-    if (!*xm) { *xm = 1; dc_strip_xm(NQ.E); }
-    dc_near_m(NQ.c, pos + 1, NQ.o, n, 8);
-    if (!near_tri(NQ.o, n, ns & 0x3FFFFFFu)) return 1;
-    if (!(NQ.all | NQ.o[2] | (NQ.o[0] ^ all)) && !beyond_q(&dc_vu1n_fb_k, w0, w1)) { near_q(w0); return 2; }
-    NQ.r = pos;
-    return 0;
-}
 /* the batches from t on that need no look (pe: edge_planes' end, S.p[0]: no edge crossed, tests() is 1; NULL: all of tests()) and end in this chunk go into q; returns the first that does not, or te.  f: faces()' answers from t on */
 NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const uint8_t *f, const dc_nnmesh_pk_t *t, const dc_nnmesh_pk_t *const te, const float *const pe, const float *const grid) {
     uint32_t *d = q->e, *c = q->c, *const dend = L->dend;
@@ -1360,7 +1376,7 @@ NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const uint8_t 
             if (o != 1 && !(o == 5 && close_by(t))) {
                 if (!((uint32_t)(o > 7) & (uint32_t)!(o & stop))) {
                     if ((o & 6) != 4 || stop != 2 || !d) break;
-                    const uint32_t l = near_look(t, q->r + 5 * ((uint32_t)(d - q->d) >> 3), grid, &xm);
+                    const uint32_t l = near_look(t, q->r + 5 * ((uint32_t)(d - q->d) >> 3), grid, 5, &xm);
                     if (l == 2) goto take;
                     if (!l) break;
                 }
