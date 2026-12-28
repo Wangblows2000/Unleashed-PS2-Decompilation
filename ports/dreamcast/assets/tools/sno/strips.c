@@ -126,3 +126,87 @@ void before(int n, tri_t P, const int *set, int ns, unsigned char *m) {
     for (int j = 0; j < n; j++) for (int i = 0; i < j && set[i] < set[j]; i++) { unsigned char *const x = &m[set[i] * ns + set[j]]; if (!*x) *x = (unsigned char)cover(Q[i], Q[j], P[i], P[j]); }
     free(Q);
 }
+/* ---- strips that face one way together (docs/VU1.md "Batches turned away") ---- */
+typedef struct { double c[3], m[3], s, sa; int n, t0, t1; } sd_t;       /* a strip: its box's centre, the sum of its triangles' normals, the share of the views that draw it, its cone's sine, entries, normals */
+/* the cone about the unit normals N (nn of them): the axis into a, its sine; 1: none under a right angle */
+static double cone(const double (*N)[3], int nn, double *a) {
+    double l = 0; a[0] = a[1] = a[2] = 0;
+    for (int i = 0; i < nn; i++) for (int k = 0; k < 3; k++) a[k] += N[i][k];
+    for (int j = 0;; j++) {
+        l = a[0] * a[0] + a[1] * a[1] + a[2] * a[2]; if (!(l > 1e-12)) return 1;
+        l = 1 / __builtin_sqrt(l); int w = 0; double d = 2; for (int k = 0; k < 3; k++) a[k] *= l;
+        for (int i = 0; i < nn; i++) { const double x = N[i][0] * a[0] + N[i][1] * a[1] + N[i][2] * a[2]; if (x < d) { d = x; w = i; } }
+        if (j == 24) return d > 0 ? d < 1 ? __builtin_sqrt(1 - d * d) : 0 : 1;
+        for (int k = 0; k < 3; k++) a[k] += N[w][k] / (j + 2);
+    }
+}
+static int normals(int n, const float (*v)[3], double (*N)[3]) {      /* of a strip's triangles, as wound */
+    int c = 0;
+    for (int i = 0; i + 2 < n; i++) {
+        double a[3], b[3], q[3], l = 0;
+        for (int k = 0; k < 3; k++) { a[k] = (double)v[i + 1][k] - v[i][k]; b[k] = (double)v[i + 2][k] - v[i][k]; }
+        for (int k = 0; k < 3; k++) { const int x = (k + 1) % 3, y = (k + 2) % 3; q[k] = a[x] * b[y] - a[y] * b[x]; l += q[k] * q[k]; }
+        if (!(l > 0)) continue;
+        l = (i & 1 ? -1 : 1) / __builtin_sqrt(l); for (int k = 0; k < 3; k++) N[c][k] = q[k] * l;
+        c++;
+    }
+    return c;
+}
+/* ns strips (len entries each, their positions v one after another) -> order, and size[]: the strips of each batch of at most vmax entries; -> batches.  A batch is what costs least: `fixed` and its
+ * entries by the share of the views in which it is drawn (seen x the largest strip's radius, 1 at most: afs_plugin.py groups) and in which not all of it is turned away, (1 + the cone's sine) / 2 */
+int turn(int ns, const int *len, const float (*v)[3], int vmax, double fixed, double seen, double place, double fill, int *order, int *size) {
+    int e = 0, nt = 0, nb = 0, out = 0; if (ns <= 0) return 0;
+    for (int i = 0; i < ns; i++) e += len[i];
+    double (*N)[3] = malloc(sizeof *N * (size_t)e), (*G)[3] = malloc(sizeof *G * (size_t)(e + 1)); sd_t *D = malloc(sizeof *D * (size_t)ns); uint8_t *done = calloc((size_t)ns, 1);
+    double lo[3] = { 1e300, 1e300, 1e300 }, hi[3] = { -1e300, -1e300, -1e300 }, last[3] = { 0, 0, 0 }, R = 0;
+    for (int i = 0, p = 0; i < ns; p += len[i++]) {
+        sd_t *d = &D[i]; double a[3], r = 0; d->n = len[i]; d->t0 = nt; nt += normals(len[i], v + p, N + nt); d->t1 = nt;
+        for (int k = 0; k < 3; k++) { double x = 1e300, y = -1e300; for (int j = 0; j < len[i]; j++) { const double z = v[p + j][k]; if (z < x) x = z; if (z > y) y = z; }
+            d->c[k] = (x + y) / 2; if (x < lo[k]) lo[k] = x; if (y > hi[k]) hi[k] = y; d->m[k] = 0; for (int j = d->t0; j < nt; j++) d->m[k] += N[j][k]; }
+        for (int j = 0; j < len[i]; j++) { double l = 0; for (int k = 0; k < 3; k++) l += (v[p + j][k] - d->c[k]) * (v[p + j][k] - d->c[k]); if (l > r) r = l; }
+        d->s = seen * __builtin_sqrt(r); if (d->s > 1) d->s = 1;
+        d->sa = cone((const double (*)[3])N + d->t0, d->t1 - d->t0, a);
+    }
+    for (int k = 0; k < 3; k++) R += (hi[k] - lo[k]) * (hi[k] - lo[k]);
+    R = R > 0 ? 2 / __builtin_sqrt(R) : 0;
+    while (out < ns) {
+        int b = -1, n, g, first = out; double x = -1e300, A[3], s, cost;
+        for (int i = 0; i < ns; i++) if (!done[i]) { const double *m = D[i].m, l = m[0] * m[0] + m[1] * m[1] + m[2] * m[2], y = l > 0 ? (m[0] * last[0] + m[1] * last[1] + m[2] * last[2]) / __builtin_sqrt(l) : 0; if (y > x) { x = y; b = i; } }
+        done[b] = 1; order[out++] = b; n = D[b].n; s = D[b].s; g = D[b].t1 - D[b].t0; memcpy(G, N + D[b].t0, sizeof *G * (size_t)g); memcpy(A, D[b].m, sizeof A); cost = n * s * (1 + D[b].sa) / 2;
+        const double *const c = D[b].c;
+        for (;;) {
+            double l = A[0] * A[0] + A[1] * A[1] + A[2] * A[2], best = -1e300, a[3]; int w = -1; l = l > 0 ? 1 / __builtin_sqrt(l) : 0;
+            for (int i = 0; i < ns; i++) {
+                if (done[i] || n + D[i].n > vmax) continue;
+                double z = 1, q = 0, f = D[i].s - s; for (int j = D[i].t0; j < D[i].t1; j++) { const double y = (N[j][0] * A[0] + N[j][1] * A[1] + N[j][2] * A[2]) * l; if (y < z) z = y; }
+                for (int k = 0; k < 3; k++) q += (D[i].c[k] - c[k]) * (D[i].c[k] - c[k]);
+                z -= place * __builtin_sqrt(q) * R + (f < 0 ? -f : f); if (z > best) { best = z; w = i; }
+            }
+            if (w < 0) break;
+            const int t = D[w].t1 - D[w].t0; memcpy(G + g, N + D[w].t0, sizeof *G * (size_t)t);
+            const double s1 = D[w].s > s ? D[w].s : s, c1 = (n + D[w].n) * s1 * (1 + cone((const double (*)[3])G, g + t, a)) / 2;
+            if (c1 - cost > D[w].n * (D[w].s * (1 + D[w].sa) / 2 + fixed / vmax * fill)) break;
+            g += t; s = s1; cost = c1; n += D[w].n; done[w] = 1; order[out++] = w; for (int k = 0; k < 3; k++) A[k] += D[w].m[k];
+        }
+        size[nb++] = out - first; memcpy(last, A, sizeof last);
+    }
+    free(N); free(G); free(D); free(done); return nb;
+}
+/* the direction word's numbers for the n positions of a batch's strips (first[i]: i starts one), about the centre c: the cone of the triangles' normals, as bytes: axis, |axis| sine, |axis| offset / r, rounded up; 0 0 0 127 127: never */
+void away(int n, const float (*v)[3], const unsigned char *first, const double *c, double r, signed char *o) {
+    double N[64][3], P[64], A[3]; int m = 0;
+    for (int i = 0, e; i < n; i = e) { for (e = i + 1; e < n && !first[e]; e++) {}
+        for (int j = i; j + 2 < e; j++) { double q[1][3]; float t[3][3]; memcpy(t, v + j, sizeof t); if (!normals(3, (const float (*)[3])t, q)) continue;
+            const double s = (j - i) & 1 ? -1 : 1; P[m] = 0; for (int k = 0; k < 3; k++) { N[m][k] = q[0][k] * s; P[m] += N[m][k] * (c[k] - v[j][k]); } m++; } }
+    o[0] = o[1] = o[2] = 0; o[3] = o[4] = 127;
+    if (!m || cone((const double (*)[3])N, m, A) >= 1) return;
+    double l = 0, d = 2, h = 0; int q[3];
+    for (int k = 0; k < 3; k++) { q[k] = (int)__builtin_floor(A[k] * 127 + .5); l += q[k] * q[k]; }
+    l = __builtin_sqrt(l);
+    for (int i = 0; i < m; i++) { const double x = (N[i][0] * q[0] + N[i][1] * q[1] + N[i][2] * q[2]) / l; if (x < d) d = x; if (P[i] > h) h = P[i]; }
+    if (!(d > 0)) return;
+    const double s = __builtin_ceil(l * __builtin_sqrt(d < 1 ? 1 - d * d : 0) + .01), f = __builtin_ceil(l * h / r + .01);
+    if (s > 126 || f > 126) return;
+    for (int k = 0; k < 3; k++) o[k] = (signed char)q[k];
+    o[3] = (signed char)s; o[4] = (signed char)f;
+}
