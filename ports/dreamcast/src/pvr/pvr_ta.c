@@ -209,13 +209,24 @@ static dc_dma_ticket ta_tks[TA_NCHUNKS + 1] __attribute__((aligned(32)));
 #define ta_tk (ta_tks + 1)
 #define ta_tkd ta_tks[0]                     /* a transfer known to be over, and all before it: one question a transfer, not one a chunk */
 #ifndef DC_NOSTATS
-static uint32_t ck_sum[TA_NCHUNKS], ck_n;   /* a few lines of each chunk of a spill as sent: until it is handed out again nobody may write it */
-static uint8_t ck_on[TA_NCHUNKS];
+static uint32_t ck_sum[TA_NCHUNKS], ck_n;   /* four lines of each chunk, those a DMA took: until it is handed out again nobody may write them */
+static uint8_t ck_lo[TA_NCHUNKS], ck_hi[TA_NCHUNKS];    /* the chunk's entries it took: others may be another scene's, still being written */
 static uint32_t ck_lines(uint32_t c) {
-    const uint32_t *p = (const uint32_t *)(const void *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5))) + 8u * (c * 7u % (TA_CHUNK / 4));
-    uint32_t h = 0;
-    for (uint32_t i = 0; i < 4; i++, p += 8 * (TA_CHUNK / 4)) for (int k = 0; k < 8; k++) h = (h << 5 | h >> 27) + p[k];
+    uint32_t h = 0, e = c * 7u % (TA_CHUNK / 4);
+    for (uint32_t i = 0; i < 4; i++, e += TA_CHUNK / 4) {
+        const uint32_t *p = (const uint32_t *)(const void *)(ta_pool + (((c << TA_CHUNK_SHIFT) + e) << 5));
+        if (e >= ck_lo[c] && e < ck_hi[c]) for (int k = 0; k < 8; k++) h = (h << 5 | h >> 27) + p[k];
+    }
     return h;
+}
+/* Entries a to b - 1 of the pool sent; not the run's last one, `end` (ta_pass.h tz_rest writes a clip over it, after its transfer) */
+static void ck_take(uint32_t a, uint32_t b, uint32_t end) {
+    if (b == end) b--;
+    for (uint32_t c = a >> TA_CHUNK_SHIFT; c <= (b - 1) >> TA_CHUNK_SHIFT && b > a; c++) {
+        const uint32_t o = c << TA_CHUNK_SHIFT;
+        ck_lo[c] = (uint8_t)(a > o ? a - o : 0); ck_hi[c] = (uint8_t)(b - o < TA_CHUNK ? b - o : TA_CHUNK);
+        ck_sum[c] = ck_lines(c);
+    }
 }
 #endif
 static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c);
@@ -248,7 +259,8 @@ uint32_t *ta_grow(int l) {
 #ifndef DC_NOSTATS
     if (t) {
         dc_dma_wait(DC_DMA_PVR, t);
-        if (ck_on[c] && ck_lines(c) != ck_sum[c]) guard_line(++ck_n, "pool chunk written while the DMA reads it", c, (uint32_t)l, t);
+        if (ck_lines(c) != ck_sum[c]) guard_line(++ck_n, "pool chunk written while the DMA reads it", c, (uint32_t)l, t);
+        ck_sum[c] = ck_hi[c] = 0;
         ta_tk[c] = 0;                                       /* (its sum is compared once; for the wait an old number does no harm) */
     }
 #endif
@@ -835,7 +847,7 @@ static void ta_sync(void) {
 static int ta_behind(void) { return ta_pending || dc_dma_busy(DC_DMA_PVR); }
 static void sq_send(const void *p, uint32_t n) {
     ta_sync();
-    sq_lock((void *)PVR_TA_INPUT);          /* (waits for the uploads: dc_dma_sq) */
+    sq_lock((void *)PVR_TA_INPUT);          /* (waits for the uploads: dc_dma_sq). pvr_prim: KOS's pvr_list_dma must be off (dc_platform.c) */
     pvr_prim(p, n);
     sq_unlock();
 }
@@ -869,7 +881,8 @@ static void send_run(uint32_t c, uint32_t off, uint32_t n, int open) {
             if (e > n || part > 5 * TA_PART) e = n;
             const dc_dma_ticket t = dc_dma_pvr(src + 32 * a, 0, 32 * (e - a), DC_DMA_TA, DC_DMA_CLEAN, NULL, NULL);
             if (!t) break;                  /* rejected: store queues keep the frame complete */
-            for (uint32_t k = (off + a) >> TA_CHUNK_SHIFT; k <= (off + e - 1) >> TA_CHUNK_SHIFT; k++) { ta_tk[c + k] = t; DC_STAT(if ((ck_on[c + k] = (uint8_t)open)) ck_sum[c + k] = ck_lines(c + k)); }
+            for (uint32_t k = (off + a) >> TA_CHUNK_SHIFT; k <= (off + e - 1) >> TA_CHUNK_SHIFT; k++) ta_tk[c + k] = t;
+            DC_STAT(ck_take((c << TA_CHUNK_SHIFT) + off + a, (c << TA_CHUNK_SHIFT) + off + e, (c << TA_CHUNK_SHIFT) + off + n));
             ta_pending = t; ta_cur.dma_xfers++;
             a = e; part *= 5;
         }
