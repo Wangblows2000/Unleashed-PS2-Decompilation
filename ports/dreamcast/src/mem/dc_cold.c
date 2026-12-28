@@ -894,7 +894,7 @@ int dc_cold_l2_take(uint32_t a) {
     if (!a || !l2s[0] || s == L2_MAX) return 0;
     if (dc_pvrmem_is_code) dc_pvrmem_is_code((void *)(uintptr_t)a);
     const int old = irq_disable();
-    l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)(uintptr_t)a; l2_nv++;
+    l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)(uintptr_t)a; l2_nv++; l2_hurt[s] = 0;
     irq_restore(old);
     l2_want = 0; l2_grown++; l2_count();
     return 1;
