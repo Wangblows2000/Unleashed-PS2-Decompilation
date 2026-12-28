@@ -1,4 +1,5 @@
-/* dc_hud: the always-on perf line (diagnostics disc; replaces the old L+R+Y toggled HUD). Top left of the picture:
+/* dc_hud: the perf line. BENCH=1 discs draw it, top left of the picture. All others only write its text, once a second, for the hang and crash
+ * report (dc_hwwatch.c): no texture, no quad.
  *   U33.4/61 29.9/s F4.1/8 P120 D15 A3 C40
  * What has nothing to say is not drawn: D, A, C, M at 0, R (system bus revision) at 11, X when the boot self-test passed and there was no
  * fault, H on discs with NOSTATS=1.
@@ -46,9 +47,12 @@ extern uint16_t dc_hw_gly[95][16];
 #define TXB  (2048 + 1024 * 16 / 4)             /* 1024 x 16 texels: codebook, indices */
 
 static char txt[160];                            /* NCH columns drawn */
+#ifdef DC_BENCH
 static char shown[NCH];                          /* the characters in the texture (0: blank) */
 static volatile uint16_t *tex;
-static uint32_t t0_ms, n0, s0, p0[DCP_N], bw;    /* bw: the line's width in px, 0: no text yet */
+static uint32_t bw;                              /* the line's width in px, 0: no text yet */
+#endif
+static uint32_t t0_ms, n0, s0, p0[DCP_N];
 static uint64_t busy0;
 extern void dc_vm_slow_us(uint32_t v[3]) __attribute__((weak));   /* src/mem/dc_vmem.c, us in all: ANON codec, file re-reads with their lock wait, AD pass */
 static uint32_t pics;                       /* F: pictures, this window */
@@ -70,6 +74,7 @@ static char *put_x(char *p, uint32_t v) {
 }
 static char *put_d1(char *p, uint32_t v10) { p = put_u(p, v10 / 10); *p++ = '.'; return put_u(p, v10 % 10); }   /* x.y */
 
+#ifdef DC_BENCH
 /* Character c (0: blank) at column i: 6 x 7 codes of 2 x 2 px, two rows of them in one 16-bit word (the texture is twiddled, y first).
  * Two bits a pixel: 2 lit, 1 shadow, 0 nothing; a code's bits from the lowest: upper left, lower left, upper right, lower right. */
 static void glyph(uint32_t i, int c) {
@@ -88,6 +93,7 @@ static void glyph(uint32_t i, int c) {
         }
     }
 }
+#endif
 static void build(uint32_t now) {
     uint32_t dt = now - t0_ms, n = dc_perf_upd_n - n0, s = dc_perf_upd_us - s0, mx = dc_perf_upd_max;
     if (!dt || (!n && dt < 5000)) return;       /* stretch the window until it holds a game update */
@@ -136,6 +142,7 @@ static void build(uint32_t now) {
     *p = 0;
     t0_ms = now; n0 += n; s0 += s; busy0 = busy;
     for (int k = 0; k < DCP_N; k++) p0[k] = pv[k];
+#ifdef DC_BENCH
     uint32_t nc = (uint32_t)(p - txt);
     if (nc > NCH) nc = NCH;
     for (uint32_t i = 0; i < NCH; i++) {
@@ -143,11 +150,16 @@ static void build(uint32_t now) {
         if (c != shown[i]) { shown[i] = c; glyph(i, c); }
     }
     bw = nc * 12 + 2 * MX;
+#endif
 }
 
-/* The line for the picture that is being finished: its width in px (0: none), *t the texture (1024 x 16, VQ, ARGB1555). Called once for each. */
+/* The line for the picture that is being finished: its width in px (0: none, always so without BENCH=1), *t the texture (1024 x 16, VQ, ARGB1555).
+ * Called once for each picture. */
 uint32_t dc_hud_line(void **t) {
-    if (dc_hw_reported || !tex) return 0;       /* the hang report owns the screen */
+    if (dc_hw_reported) return 0;               /* the hang report owns the screen */
+#ifdef DC_BENCH
+    if (!tex) return 0;
+#endif
 #ifndef DC_NOSTATS
     const uint32_t us = (uint32_t)timer_us_gettime64();  /* H: own cost, measured where it runs */
 #endif
@@ -157,8 +169,13 @@ uint32_t dc_hud_line(void **t) {
 #ifndef DC_NOSTATS
     self_us += (uint32_t)timer_us_gettime64() - us; self_n++;
 #endif
+#ifdef DC_BENCH
     *t = (void *)(uintptr_t)tex;
     return bw;
+#else
+    (void)t;
+    return 0;
+#endif
 }
 
 #ifndef DC_NOSTATS
@@ -185,9 +202,11 @@ void dc_perf_slow(uint64_t t) {
 }
 #endif
 void dc_hud_start(void) {
+#ifdef DC_BENCH
     static const uint16_t col[4] = { 0x0000, 0x8000, 0xFFFF, 0xFFFF };
     if (tex || !(tex = pvr_mem_malloc(TXB))) return;
     for (uint32_t c = 0; c < 256; c++) for (uint32_t k = 0; k < 4; k++) tex[4 * c + k] = col[c >> 2 * k & 3];
     for (uint32_t i = 1024; i < TXB / 2; i++) tex[i] = 0;
+#endif
     t0_ms = (uint32_t)timer_ms_gettime64();
 }

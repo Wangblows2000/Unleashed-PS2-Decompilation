@@ -59,7 +59,7 @@ typedef struct {
     uint16_t *pev;                      /* ANON 64 KiB: the page's last PEV_N transitions (pev_add), printed at a FATAL */
 } region_t;
 typedef struct { int16_t region; uint8_t ref, busy; uint16_t page, have; uint32_t ld; } frame_t;   /* have: its valid 4 KiB parts; ld: tlb_gen of its last UTLB load */
-typedef struct { irq_context_t ctx; uint32_t va; int16_t region; volatile uint8_t used; } fault_t;
+typedef struct { irq_context_t ctx; uint32_t va; void (*fn)(irq_context_t *, uint32_t); int16_t region; volatile uint8_t used; } fault_t;   /* fn: dc_vm_defer */
 
 static region_t reg[NREG];
 static int nreg;
@@ -3867,6 +3867,28 @@ static void anon_pager_entry(fault_t *f) {
     register fault_t *a4 __asm__("r4") = f;
     __asm__ volatile("trapa %1" :: "r"(a4), "i"(VM_RESUME_TRAP) : "memory");
     for (;;) ;
+}
+/* dc_vmem.h: an access that an exception hook answers in software. fn may load and store any address, block, and change the saved context (step
+ * over the access); the thread goes on from that context. */
+static void defer_entry(fault_t *f) {
+    tcg_t tg; tcg_save(&tg);
+    f->fn(&f->ctx, f->va);
+    tcg_restore(&tg);
+    register fault_t *a4 __asm__("r4") = f;
+    __asm__ volatile("trapa %1" :: "r"(a4), "i"(VM_RESUME_TRAP) : "memory");
+    for (;;) ;
+}
+void dc_vm_defer(irq_context_t *ctx, uint32_t va, void (*fn)(irq_context_t *, uint32_t)) {
+    fault_t *f = NULL;
+    for (int k = 0; k < NFAULT; k++) if (!faults[k].used) { f = &faults[k]; break; }
+    if (!f) { fatal_r(DC_VM_F_NFAULT, "too many concurrent page faults", va, ctx); return; }
+    memcpy(&f->ctx, ctx, sizeof *ctx);
+    f->va = va; f->fn = fn; f->used = 1;
+    ctx->pc = (uint32_t)(uintptr_t)defer_entry;
+    ctx->r[4] = (uint32_t)(uintptr_t)f;
+    ctx->pr = 0;
+    ctx->r[15] = (ctx->r[15] - 32) & ~7u;
+    ctx->fpscr = pager_fpscr;
 }
 static void resume_trap(irq_t code, irq_context_t *ctx, void *data) {
     (void)code; (void)data;

@@ -6,7 +6,7 @@ B     := $(PORT)/build-mem
 CFLAGS_T := $(KOS_CFLAGS) -O2 -Wall -I$(PORT)/src -I$(PORT)/src/platform
 
 # Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt
-all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/eitest_old.elf $(B)/deltatest.elf $(B)/vramtest.elf
+all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/hwtraptest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/eitest_old.elf $(B)/deltatest.elf $(B)/vramtest.elf
 
 $(B)/obj/%.o: %.c
 	@mkdir -p $(B)/obj
@@ -30,6 +30,13 @@ $(B)/obj/dc_zram.o: $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h
 	kos-cc $(CFLAGS_T) -I$(PORT)/src/mem -c $< -o $@
 $(B)/vmtest.elf: $(B)/obj/vmtest.o $(B)/obj/dc_vmem.o $(B)/obj/dc_zram.o
 	kos-cc -o $@ $^
+# PS2 hardware register accesses from paged code (dc_mips_rt.c's hook) with the code's UTLB entry gone. RT_SRC: the hook under test
+RT_SRC ?= $(PORT)/src/platform/dc_mips_rt.c
+$(B)/obj/dc_mips_rt.o: $(RT_SRC) $(PORT)/src/mem/dc_vmem.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -DDC_RELEASE -ffunction-sections -fdata-sections -c $< -o $@
+$(B)/hwtraptest.elf: $(B)/obj/hwtraptest.o $(B)/obj/dc_mips_rt.o $(B)/obj/dc_vmem.o $(B)/obj/dc_zram.o
+	kos-cc -o $@ $^ -Wl,--gc-sections
 # file-backed ANON pages: drops, delta drops, FCOLD (deltatest.c includes src/mem/dc_vmem.c)
 $(B)/obj/deltatest.o: deltatest.c $(PORT)/src/mem/dc_vmem.c $(PORT)/src/mem/dc_vmem.h $(PORT)/src/mem/dc_vmpeek.h $(PORT)/src/mem/dc_zram.h
 	@mkdir -p $(B)/obj

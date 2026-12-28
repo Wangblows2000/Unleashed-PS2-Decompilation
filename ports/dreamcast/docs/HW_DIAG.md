@@ -1,8 +1,10 @@
 # Console diagnostics disc: reading a photo
 
-Written for disc cc29e8dd (2026-12-21); the perf line and the hang report are in every later disc, also in `NOSTATS=1` builds. Console discs are built with `NOSTATS=1` (discs without it cost 8 to 20 ms an update). Photograph the whole screen, sharp and straight.
+Written for disc cc29e8dd (2026-12-21); the hang report is in every later disc, also in `NOSTATS=1` builds; the perf line is drawn on `BENCH=1` discs only (since hw-c30, 2026-12-28). Console discs are built with `NOSTATS=1` (discs without it cost 8 to 20 ms an update). Photograph the whole screen, sharp and straight.
 
-## Perf line (top left, always on)
+## Perf line (top left, `BENCH=1` discs)
+
+Other discs draw nothing and take no texture for it; they make the text once a second, and the hang and crash report shows the last one (`perf ...`).
 
     U33.4/61 29.9/s F4.1/8 P120 D15 A3 C40 R11 X0 H250
 
