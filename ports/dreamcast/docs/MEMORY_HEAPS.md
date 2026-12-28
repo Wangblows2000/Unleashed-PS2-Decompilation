@@ -49,6 +49,18 @@ size<0x35 and `D5570(desc+0x18)` (pool has free) -> `D5630` pool alloc, else `D5
 Block header: 0x40 bytes (heap 10: 0x20), +0x08 prev, +0x0C next, +0x10 = (size<<1)|used, +0x3C (heap10: +0x1C) = descriptor backpointer.
 Stats helpers: `D63B0` size(i)=desc+4, `D63D8` largest free(i) (`D5310`), `D6428` total free(i) (`D5360`).
 
+### Mode change and open files (2026-12-28)
+`func_000D8640(id)` destroys the old mode, empties heaps 2-11 (`func_000D6500(2..11)`), then builds the new mode, whose
+vfunc00 lays them out (`func_000D61D0`). So "0 allocated blocks" in the heaprel line of a mode change is normal.
+The game does not wait for open files here. What waits is each way out: the title menu runs on only when its file is
+loaded (0x3DF790), a movie waits for its subtitle file, the soft reset (`func_000D06B0`) for open-request count 0
+(`*(0x872C6C)+0x30`). These are translated code; native loading does not shorten them. A write to the request word
+0x87F874 (test scripts, the bench disc) goes past all of them, and loads during play have no such wait.
+The loader's cancel (`func_000D4F80`) does nothing in request states 2 and 3. On the PS2 the file object's bytes stayed
+and the read ended; here its page is given back and reads as zero: 151 polls, then a fault in `func_000D57A0`.
+`dc_heaprel_empty` therefore finishes the file being read before the heap that holds its object or buffer is emptied
+(serial: "heaprel: heap N emptied with a file open"). Test: `make -C tests/mem heaprel_host` (empty_with_file_state1-4).
+
 ## 3. Configuration source: table in .rodata (no file/INI)
 
 `func_000D61D0(cfg)` (called by each mode's init) selects `cfgptr = [0x753F90 + cfg*4]` (12 entries; arrays of 12 s32 at 0x7A65E0 + 0x30*cfg).

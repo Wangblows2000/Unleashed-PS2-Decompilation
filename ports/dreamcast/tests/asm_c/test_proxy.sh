@@ -13,7 +13,7 @@ FNS="005DAE10 005DAD30 005D9080 005DA130 005D95D0 005D97D0 005D9420 005838C0 005
  005497C0 00686360 00611EC0 00587280 00587470 001F3360 001F3260 001F32E0 001F30B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060D270 0060D610 0060D930
  0060C890 0060CB60 0060CDF0 0060CA10 0060CCC0
  001FAF80 001FBF60 001EFD40 005EE5C0 005EE930 005EE440 0060D030 005D9570 005D99C0 005D8460 005A9130 0060F360
- 001F2890 001F1180 0016F6D0 001F9670 001F11E0 001F12D0 000DB420 005F37A0 00587E00 00592BF0 00592350 00630DD0 00630BB0 00631CE0 00630FE0 0062F5E0 0059FF00 0059F660 001F9760 00517FD0 005A87D0"
+ 001F2890 001F1180 0016F6D0 001F9670 001F11E0 001F12D0 000DB420 005F37A0 005DA530 005DA5A0 00587E00 00592BF0 00592350 00630DD0 00630BB0 00631CE0 00630FE0 0062F5E0 0059FF00 0059F660 001F9760 00517FD0 005A87D0"
 : > $T/proxy_fns.h
 # the pair hash of func_005838C0 passes 64-bit keys (tools/argmask.py columns 5 and 6)
 printf '%s\n' 'func_005495C0 2 0 0 a1' 'func_005496A0 8 8 0 a1,a2' 'func_00686360 2 0 0 a0,a1 w' > $T/masks.txt; export MIPS2C_MASKS=$PWD/$T/masks.txt; case $T in /*) export MIPS2C_MASKS=$T/masks.txt;; esac
@@ -28,7 +28,7 @@ for a in $FNS; do
 done
 $CXX -I$T -c -o $T/h.o tests/asm_c/test_proxy.cpp
 $CXX -o $T/ref $T/h.o $T/m_*.o
-W=""; for f in $(grep -oE "PX_(ANY|EDIT|BODY)\(func_\w+\)" src/platform/dc_proxy.c | grep -oE "func_\w+") func_005DA130 func_005DAE10 func_005DAD30 \
+W=""; for f in $(grep -oE "PX_(ANY|EDIT|BODY|HEAR)\(func_\w+\)" src/platform/dc_proxy.c | grep -oE "func_\w+") func_005DA130 func_005DAE10 func_005DAD30 \
   func_006093C0 func_0060A860 func_00611EC0 func_00587280 func_001EF830 func_001FF1D0 func_001F3260 func_001F2890 func_00630FE0 func_0062F5E0 func_0060C890 func_0060CB60; do W="$W -Wl,--wrap=$f"; done
 $CXX -x c -ffunction-sections -fdata-sections -c -o $T/gf.o src/platform/dc_gamefast.c
 # the native tree walks stand in for the translated ones, like the rest, through --wrap
@@ -82,5 +82,7 @@ THRU='#define PX_THRU(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_AR
 neg "layer set between move and cast" "s/^PX_ANY(func_001FAF80)\$/${THRU}PX_THRU(func_001FAF80)/; s/^PX_BODY(func_001FBF60) PX_BODY(func_001EFD40)\$/PX_THRU(func_001FBF60) PX_THRU(func_001EFD40)/"
 neg "layer set by func_001EFD40 alone" "s/^PX_BODY(func_001FBF60) PX_BODY(func_001EFD40)\$/${THRU}PX_BODY(func_001FBF60) PX_THRU(func_001EFD40)/"
 neg "world gone under the noted moves" 's/^    if (S32(ph) != PX_VT .*$//'
-neg "marks kept over an added or removed handle" 's/{ dc_sw_key = 0; if (dc_px_on)/{ if (dc_px_on)/'
+neg "marks kept over an added or removed handle" 's/^#define PX_EDIT(f) .*/#define PX_EDIT(f) PX_ZERO(f, dc_px_sap2)/; s/^uint32_t dc_px_lw;/uint32_t dc_px_sap2, dc_px_lw;/'
+neg "phantom that gets a listener later" 's/^PX_HEAR(func_005DA530)$/PX_ANY(func_005DA530)/'
+neg "phantom that lost its listener" 's/if (S32(px.ls\[i\] + 0x84)) px.ls/if (i) px.ls/'
 neg "marks kept over a moved handle" 's/^    dc_sw_key = 0;   .*$//' dc_gamefast

@@ -1750,6 +1750,8 @@ nor dual issue.
 `dma_chain1` took about 75 instructions for a ref tag before its consumer. "Nothing owed" is asked after the consumers that can leave something (a DIRECT longer than its packet, `vif_stream`, `tag1_slow`), VU1 set up
 once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run`; -Os, 0x32C bytes in a slot of 0x3A0. `tests/dma/walk_eq.c` on corpus, dr_n3 and dr_nc: 63 lines identical to ab2626a68's walker
 (no upload calls and no native mesh packets in it).
+Since hw-hdr (2026-12-28) the walk goes by rows: `row_read` decodes up to 12 simple tags, `row_run` hands them to their consumers in the same order; any other tag ends the row and goes through `tag1_slow`.
+A tag form is added in both: `R_x` in `row_read`, its call in `row_run`, and its form behind a first code with an effect in `tag1_slow`.
 
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
@@ -2147,7 +2149,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   the packet once: 39 % of the strips' vertices on five models (Sonic, Sonic the Werehog, Chip, Dark Gaia, a boy), 40-44 % with the parts below. `dc_nnmesh.h` DC_NM1_SKIN: parts of
   up to 128 vertices (256 kept 6 % fewer, but their entries, lights and records then push each other out of the cache), those of one bone together, then those of two; the strips are 6 bytes a vertex {24 x number, s16 uv / 2048}. The converter (`afs_plugin.py parts`) puts a mesh's
   strips in the order that reuses most (in the file's order a part of 256 has 60 %); a mesh whose material blends keeps its order. Those five models' packets: 859 -> 484 KB.
-  `skin_run` / `skin_two`: `u_pos`, `u_nrm`, `dc_skin_cu` work the part out into U (24 bytes a vertex), one matrix load a run (two for two bones), `dc_skin_e` copies the strips' entries from it.
+  `skin_run` / `skin_two`: `u_pos`, `u_nrm`, `dc_skin_cu` work the part out into U (24 bytes a vertex), by loops that go through the part's runs themselves (`dc_skin_p1`, `_p2`, `_n1`, `_n2`: 4 to 13 vertices a run; of two-bone runs all first bones go before all second ones), `dc_skin_e` copies the strips' entries from it.
   U, U2 and the lights `nl` are allocated with MOVCA.L (written whole each time). With nothing left to ask (`u_look` 0) all batches after the first go out in one row, cut only where a chunk ends;
   `ends` marks the ends of the strips behind it and sums `less` (`two_rest.sh`, host).
   A part whose vertices all lie beyond one edge of the drawn area, with depths inside the depth fit's range, ends after its positions (`u_off`; `u_off.sh`, host).
@@ -2296,7 +2298,8 @@ near the eye in `dc_near_k` (dc_strip_sh4.c; `tests/sh4/near_k.sh`): the nearest
 Why batches come to `near_batch` and show nothing (late 0x06, c21b's image, without the meshes that their box drops): 181 of 293, 158 of them with every vertex beyond one edge. The bounds in the packet
 do not tell: the least sphere a batch can have rejects 13 of 206, sphere and mesh box together 4 of 181; a box a batch would reject 113 (another converter format).
 In an open run of a program that cuts, `scan` looks at such a batch itself (`near_look`, with `dc_near_m`): one that shows nothing is left out, one wholly in front and inside the drawn area joins the chain,
-only the others go to `plain_rare` and `near_batch`, which takes the masks from there (`NQ.o`, `NQ.r`). Egg Keeper (c23): 781 batches an update came to `near_batch`, 335 of them showed nothing.
+only the others go to `plain_rare` and `near_batch`, which takes the masks from there (`NQ.o`, `NQ.r`). Before the run's first drawn
+batch it only leaves out those wholly behind the eye (Phoenix c23b: 468 of 1,064 `plain_rare` calls an update found nothing but that, before and after the first one together). Egg Keeper (c23): 781 batches an update came to `near_batch`, 335 of them showed nothing.
 `tests/vu1/far_eq.c` compares by the triangles that can be seen: the entries differ where `near_batch` trims a strip.
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)

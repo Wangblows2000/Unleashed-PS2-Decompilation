@@ -47,7 +47,7 @@ static struct {
     uint32_t box[PX_TRIPS][8];          /* their AABBs */
     px_key k[PX_TRIPS];
     uint32_t last, lbox[8];             /* the phantom of the last real move and its AABB there (W) */
-    uint32_t nl, ls[PX_LIST];           /* the world's phantoms with listeners (the six at its borders) */
+    uint32_t nl, ls[PX_LIST], ln;       /* the world's phantoms with listeners (the six at its borders); all its phantoms */
 } px;
 static uint32_t px_set;      /* inside func_005DAE10 / func_005DAD30: the move may be noted */
 
@@ -90,7 +90,12 @@ static int px_meets(const px_ent *e, const px_key *k) {
 static int px_layers(uint32_t lay) { return (int)__wrap_func_001EF830(0, lay, px.lay); }
 
 /* phantoms with listeners: they hear of every trip that touches them, whatever the filter (func_005DAAB0, func_005E0730:
- * ended pairs are not filtered). Collected when noting starts; none can come or go without a broadphase call. */
+ * ended pairs are not filtered). Collected when noting starts; none can come or go without a broadphase call.
+ * The list is kept from one start to the next: reading a word of each of the world's ~150 phantoms (Dragon Road night) took
+ * 29 us a start, 29 starts an update. A phantom gets a listener through func_005DA530 alone, and the world's phantom list
+ * is changed by func_005F0A80 / 5F0BC0 (added) and func_005F1070 / 5F11D0 (removed) alone (all stores and growth calls of
+ * the executable looked at): PX_HEAR ends the list with them. One that lost its listeners is left out here. */
+uint32_t dc_px_lw;           /* the world px.ls is of, 0: none */
 static int px_heard(uint32_t sap, const px_key *k) {
     for (uint32_t i = 0; i < px.nl; i++) {
         px_ent e;
@@ -102,7 +107,13 @@ static int px_heard(uint32_t sap, const px_key *k) {
 }
 static int px_listeners(uint32_t w) {
     const uint32_t n = S32(w + 0xE4);
-    px.nl = 0;
+    if (dc_px_lw == w && px.ln == n) {
+        uint32_t m = 0;
+        for (uint32_t i = 0; i < px.nl; i++) if (S32(px.ls[i] + 0x84)) px.ls[m++] = px.ls[i];
+        px.nl = m;
+        return 1;
+    }
+    dc_px_lw = 0; px.nl = 0;
     for (uint32_t i = 0, l = S32(w + 0xE0); i < n; i++, l += 4) {
         const uint32_t p = S32(l);
         if (i + 2 < n) __builtin_prefetch((const void *)(uintptr_t)(S32(l + 8) + 0x84));   /* (each object's word lies in a line of its own) */
@@ -110,6 +121,7 @@ static int px_listeners(uint32_t w) {
         if (px.nl == PX_LIST) return 0;
         px.ls[px.nl++] = p;
     }
+    dc_px_lw = w; px.ln = n;
     return 1;
 }
 /* may the moves of ph be noted: the class, broadphase and filter are the ones read here; no listener of its own; its
@@ -418,14 +430,16 @@ __asm__(".text\n.align 2\npx_first:\n"   /* r0: the function */
 #define PX_ANY(f) __asm__(".text\n.align 2\n.globl ___wrap_" #f "\n.type ___wrap_" #f ",@function\n___wrap_" #f ":\n" \
         "mov.l 1f,r1\nmov.l 2f,r0\nmov.l @r1,r1\ntst r1,r1\nbf 3f\njmp @r0\nnop\n3: bra px_first\nnop\n" \
         ".align 2\n1: .long _dc_px_on\n2: .long ___real_" #f "\n");
-#define PX_EDIT(f) __asm__(".text\n.align 2\n.globl ___wrap_" #f "\n.type ___wrap_" #f ",@function\n___wrap_" #f ":\n" \
+#define PX_ZERO(f, v) __asm__(".text\n.align 2\n.globl ___wrap_" #f "\n.type ___wrap_" #f ",@function\n___wrap_" #f ":\n" \
         "mov.l 4f,r1\nmov #0,r0\nmov.l r0,@r1\n" \
         "mov.l 1f,r1\nmov.l 2f,r0\nmov.l @r1,r1\ntst r1,r1\nbf 3f\njmp @r0\nnop\n3: bra px_first\nnop\n" \
-        ".align 2\n1: .long _dc_px_on\n2: .long ___real_" #f "\n4: .long _dc_sw_key\n");
+        ".align 2\n1: .long _dc_px_on\n2: .long ___real_" #f "\n4: .long _" #v "\n");
 #else
 #define PX_ANY(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { if (dc_px_on) dc_px_flush(); return __real_##f(GF_PASS); }
-#define PX_EDIT(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { dc_sw_key = 0; if (dc_px_on) dc_px_flush(); return __real_##f(GF_PASS); }
+#define PX_ZERO(f, v) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { v = 0; if (dc_px_on) dc_px_flush(); return __real_##f(GF_PASS); }
 #endif
+#define PX_EDIT(f) PX_ZERO(f, dc_sw_key)
+#define PX_HEAR(f) PX_ZERO(f, dc_px_lw)
 /* the other functions of the broadphase's vtable (PX_EDIT: they may change the endpoint lists, so the marks that the ray
  * cast keeps, dc_gamefast.c dc_sw_key, end with them) */
 extern uint32_t dc_sw_key;
@@ -437,31 +451,43 @@ PX_EDIT(func_0060C290) PX_EDIT(func_006146E0) PX_EDIT(func_00609090)
 /* the phantom's: destructor, statistics, setShape, casts of the pairs, order / type calls */
 PX_ANY(func_005D9570) PX_ANY(func_005D8A50) PX_ANY(func_005D9AC0) PX_ANY(func_005DAF10) PX_ANY(func_005DAEA0) PX_ANY(func_005D9420)
 PX_ANY(func_005D94C0) PX_ANY(func_005D8B90) PX_ANY(func_005D99C0) PX_ANY(func_005D9BE0)
-/* its world: add / remove */
-PX_ANY(func_005F0A80) PX_ANY(func_005F1070) PX_ANY(func_005F0BC0) PX_ANY(func_005F11D0)
+/* its world: add / remove; a phantom gets a listener (px_listeners) */
+PX_HEAR(func_005F0A80) PX_HEAR(func_005F1070) PX_HEAR(func_005F0BC0) PX_HEAR(func_005F11D0)
+PX_HEAR(func_005DA530)
 /* the game's layer setters: a phantom's, a body's (two; +0x20: the body, which may stand somewhere else than the broadphase has it, dc_island.c 0x5D1490) */
 PX_ANY(func_001FAF80)
 void dc_body_place(uint32_t b);
 #define PX_BODY(f) uint32_t __real_##f(uint32_t, uint32_t); uint32_t __wrap_##f(uint32_t a0, uint32_t a1) { if (dc_px_on) dc_px_flush(); dc_body_place(S32(a0 + 0x20)); return __real_##f(a0, a1); }
 PX_BODY(func_001FBF60) PX_BODY(func_001EFD40)
-/* func_005D1680 (hkpRigidBody::setTransform) of a fixed body (motion type 7) with the pose it already has: the game sends
- * it to resting platforms every update, and each call goes through the contact, box, broadphase and listener passes to
- * write what is there (DR: 2 of 7 calls, ~80 us each). A call is left out when it is a call made before, input for input,
- * that changed nothing: the same matrix, the body's 0x1D0 bytes, its shape's first words and its six broadphase keys as
- * they were before and after that call; and nothing in it that reaches further: world not locked and nothing pending
- * (+0x84, +0x88, +0x80), no contact entry (body +0x60), no boxes of its own parts (+0x50), no contact event waiting
- * (simulation +0x34), no world listener (+0x138: func_005E3A30). */
-#define ST_N 4
-#define ST_W (0x1D0 / 4)
-#define ST_MOTION 0x00860BB0u   /* hkpFixedRigidMotion */
-extern uint32_t func_00636310(GF_ARGS); uint32_t __real_func_005D1680(GF_ARGS);
-static struct { uint32_t e, still, m[16], s[ST_W], sh[8]; px_key k; } st_c[ST_N];
-static uint32_t st_next;
-static int st_same(const uint32_t *p, uint32_t a, uint32_t n) {
-    for (uint32_t i = 0; i < n; i++) if (p[i] != S32(a + 4 * i)) return 0;
-    return 1;
+/* func_005D1680 (hkpRigidBody::setTransform) of a body that the game places (motion type 7 fixed, 6 keyframed) with the pose it already has: the game sends
+ * it to resting platforms, traps and gates every update, and each call goes through the contact, box, broadphase and listener passes to write what is
+ * there. A call is left out when it is a call made before, input for input, that changed nothing: the same matrix, the body's words up to 0x1E0, its shape's
+ * first words (each as two sums) and its six broadphase keys as they were before and after that call; and nothing in it that reaches further: world not locked
+ * and nothing pending (+0x84, +0x88, +0x80), no contact entry (body +0x60), no boxes of its own parts (+0x50), no contact event waiting (simulation +0x34), no
+ * world listener (+0x138: func_005E3A30), and a keyframed body's island awake (func_005CF460 would wake it).
+ * Not in the sum, since the step of a body at rest writes them every update: the counts for falling asleep (+0xD9..+0xDF: the call does not look at them)
+ * and the time in the old centre's fourth word (+0x12C: the call keeps it). Test: tests/asm_c/test_setpose.sh. */
+#define ST_N 32
+extern uint32_t func_00636310(GF_ARGS), func_005D7AD0(GF_ARGS); uint32_t __real_func_005D1680(GF_ARGS);
+typedef struct { uint32_t a, b; } st_sum;
+static struct { uint32_t e, still; st_sum m, s, sh; px_key k; } st_c[ST_N];
+static __attribute__((noinline, optimize("O2"))) st_sum st_add(st_sum s, uint32_t p_, int n8) {   /* one word changed always shows in a */
+    const px_u32 *p = (const px_u32 *)(uintptr_t)p_;
+    uint32_t a = s.a, b = s.b;
+#define ST_1 a = (a << 1 | a >> 31) ^ *p++; b += a;
+    do { __builtin_prefetch(p + 8); ST_1 ST_1 ST_1 ST_1 ST_1 ST_1 ST_1 ST_1 } while (--n8);
+#undef ST_1
+    s.a = a; s.b = b;
+    return s;
 }
-static void st_copy(uint32_t *p, uint32_t a, uint32_t n) { for (uint32_t i = 0; i < n; i++) p[i] = S32(a + 4 * i); }
+static st_sum st_body(uint32_t e) {
+    const uint32_t c = S32(e + 0xD8), d = S32(e + 0xDC), t = S32(e + 0x12C);
+    st_sum s = { e, 0 };
+    S32(e + 0xD8) = c & 0xFFu; S32(e + 0xDC) = 0; S32(e + 0x12C) = 0;
+    s = st_add(s, e, 0x1E0 / 32);
+    S32(e + 0xD8) = c; S32(e + 0xDC) = d; S32(e + 0x12C) = t;
+    return s;
+}
 static int st_keys(uint32_t sap, uint32_t e, px_key *k) {   /* 1: the keys are the ones in k, which gets them */
     px_ent p; uint32_t d = 0;
     p.c = e + 0x10;
@@ -470,28 +496,29 @@ static int st_keys(uint32_t sap, uint32_t e, px_key *k) {   /* 1: the keys are t
     *k = p.k;
     return !d;
 }
+#define ST_EQ(p, q) ((p).a == (q).a && (p).b == (q).b)
 uint32_t __wrap_func_005D1680(GF_ARGS) {
-    const uint32_t w = S32(a0 + 8), sh = S32(a0 + 0x10);
-    if ((S32(a0 + 0xD8) & 0xFFu) != 7 || S32(a0 + 0xD0) != ST_MOTION || !w || !sh) return __real_func_005D1680(GF_PASS);
-    uint32_t i = 0;
-    while (i < ST_N && st_c[i].e != a0) i++;
-    if (i == ST_N || !st_same(st_c[i].m, a1, 16)) {   /* another pose */
-        if (i == ST_N) { i = st_next; st_next = (st_next + 1) % ST_N; st_c[i].e = a0; }
-        st_copy(st_c[i].m, a1, 16);
-        st_c[i].still = 0;
+    const uint32_t w = S32(a0 + 8), sh = S32(a0 + 0x10), ty = S32(a0 + 0xD8) & 0xFFu;
+    if (ty - 6u > 1u || !w || !sh) return __real_func_005D1680(GF_PASS);
+    __typeof__(&st_c[0]) const c = &st_c[a0 * 2654435761u >> 27];
+    const st_sum none = { sh, ty }, m = st_add(none, a1, 2);
+    if (c->e != a0 || !ST_EQ(c->m, m)) {   /* another pose */
+        c->e = a0; c->m = m; c->still = 0;
         return __real_func_005D1680(GF_PASS);
     }
-    const uint32_t sim = S32(w + 8), sap = S32(w + 0x54);
+    const uint32_t sim = S32(w + 8), sap = S32(w + 0x54), is = S32(a0 + 0xB8);
     if (S32(w + 0x84) | S32(w + 0x88) | S32(w + 0x80) | S32(w + 0x138) | S32(a0 + 0x60) | S16(a0 + 0x50) | S32(sim + 0x34)
-        || S32(sap) != PX_SVT || !PX_IS(S32(S32(sim) + 0x28), func_00636310, 0x00636310u)) {
-        st_c[i].still = 0;
+        || (ty == 6 && !(is && S32(is + 0x28) & 12u))
+        || S32(sap) != PX_SVT || !PX_IS(S32(S32(sim) + 0x28), func_00636310, 0x00636310u) || !PX_IS(S32(S32(a0 + 0xD0) + 0x44), func_005D7AD0, 0x005D7AD0u)) {
+        c->still = 0;
         return __real_func_005D1680(GF_PASS);
     }
-    const int k = st_keys(sap, a0, &st_c[i].k);
-    if (st_c[i].still && k && st_same(st_c[i].s, a0, ST_W) && st_same(st_c[i].sh, sh, 8)) return 0;
-    st_copy(st_c[i].s, a0, ST_W);
-    st_copy(st_c[i].sh, sh, 8);
+    const st_sum s = st_body(a0), h = st_add(none, sh, 1);
+    const int same = st_keys(sap, a0, &c->k) & ST_EQ(c->s, s) & ST_EQ(c->sh, h);
+    if (c->still && same) return 0;
+    c->s = s; c->sh = h;
     __real_func_005D1680(GF_PASS);
-    st_c[i].still = st_keys(sap, a0, &st_c[i].k) && st_same(st_c[i].s, a0, ST_W);
+    const st_sum r = st_body(a0);
+    c->still = st_keys(sap, a0, &c->k) && ST_EQ(r, s);
     return 0;
 }

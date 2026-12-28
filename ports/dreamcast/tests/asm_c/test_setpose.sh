@@ -1,5 +1,5 @@
 #!/bin/sh
-# Host check of the repeated pose of a fixed body (src/platform/dc_proxy.c func_005D1680): random poses on the translated
+# Host check of the repeated pose of a fixed or keyframed body (src/platform/dc_proxy.c func_005D1680): random poses on the translated
 # originals of SLUS_218.46 and on the native under ld --wrap, all memory of the world equal after every call
 # (tests/asm_c/test_setpose.cpp). Negative controls: each condition taken out must give another output.
 # Also 0x5DF450 and 0x5D1490 (src/platform/dc_island.c), which every such call goes through.
@@ -31,10 +31,13 @@ $T/ref ../../orig/SLUS_218.46 $N $ST > $T/ref.txt
 $T/nat ../../orig/SLUS_218.46 $N $ST > $T/nat.txt
 cmp $T/ref.txt $T/nat.txt || { diff $T/ref.txt $T/nat.txt | head -8; echo "test_setpose: FAILED"; exit 1; }
 echo "test_setpose: $(wc -l < $T/ref.txt) calls equal"
-sed 's/ st_same(st_c\[i\].sh, sh, 8)) return 0;/ st_same(st_c[i].sh, sh, 8)) { static int c; extern int dprintf(int, const char *, ...); dprintf(2, "%d\\n", ++c); return 0; }/' src/platform/dc_proxy.c > $T/cov.c
+sed 's/ if (c->still && same) return 0;/ if (c->still \&\& same) { static int n[8]; extern int dprintf(int, const char *, ...); dprintf(2, "%u %d\\n", ty, ++n[ty]); return 0; }/' src/platform/dc_proxy.c > $T/cov.c
 nat $T/cov $T/cov.c
-$T/cov ../../orig/SLUS_218.46 $N $ST 2> $T/cov.txt > /dev/null; C=$(tail -1 $T/cov.txt); echo "test_setpose: $C calls left out"
-[ "${C:-0}" -gt $((N * ST / 6)) ] || { echo "test_setpose: the short way is not tested"; exit 1; }
+$T/cov ../../orig/SLUS_218.46 $N $ST 2> $T/cov.txt > /dev/null
+for k in 7 6; do
+  C=$(grep "^$k " $T/cov.txt | tail -1 | cut -d' ' -f2); echo "test_setpose: ${C:-0} calls of motion type $k left out"
+  [ "${C:-0}" -gt $((N * ST / 64)) ] || { echo "test_setpose: the short way is not tested"; exit 1; }
+done
 # 0x5DF450 without a map when no body has a contact entry (src/platform/dc_island.c): the same calls, then one with an entry
 isl() { $CXX -x c -c -o $1.o $2 && $CXX -Wl,--unresolved-symbols=ignore-all -Wl,--wrap=func_005DF450 -o $1 $T/h.o $T/m_*.o $1.o; }
 isl $T/isl src/platform/dc_island.c
@@ -66,9 +69,11 @@ neg() {   # neg NAME SED-EXPR
   if timeout 300 $T/mut ../../orig/SLUS_218.46 $N $ST > $T/mut.txt && cmp -s $T/ref.txt $T/mut.txt; then echo "test_setpose: negative control passed: the test cannot see a wrong $1"; exit 1; fi
   echo "test_setpose: negative control ($1) FAILs as required"
 }
-neg "pose" 's/ || !st_same(st_c\[i\].m, a1, 16)//'
-neg "state of the body" 's/ \&\& st_same(st_c\[i\].s, a0, ST_W) \&\& / \&\& /'
-neg "shape" 's/ \&\& st_same(st_c\[i\].sh, sh, 8)) return 0;/) return 0;/'
-neg "place in the broadphase" 's/^    if (st_c\[i\].still \&\& k \&\& /    if (st_c[i].still \&\& /'
+neg "pose" 's/ || !ST_EQ(c->m, m)) {/) {/'
+neg "state of the body" 's/ & ST_EQ(c->s, s) & / \& /'
+neg "shape" 's/ & ST_EQ(c->sh, h);/;/'
+neg "place in the broadphase" 's/const int same = st_keys(sap, a0, &c->k) & /const int same = /'
 neg "world listener" 's/ | S32(w + 0x138)//'
 neg "contact event" 's/ | S32(sim + 0x34)$//'
+neg "island asleep" 's/^        || (ty == 6 && .*$//'
+neg "type of motion" 's/if (ty - 6u > 1u || /if (/'

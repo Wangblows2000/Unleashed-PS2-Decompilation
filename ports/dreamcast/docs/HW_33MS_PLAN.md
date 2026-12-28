@@ -117,7 +117,7 @@ counters, timer reads and prints 6 +- 1.5 % of the update, from the pairs hi3 / 
 | Cool Edge 5.1 / 10.9 / 15.0 s | 50.3 / 43.7 / 41.5 | 43 / 34 / 34 * |
 | Windmill Isle 10.7 s / Chip's text | 67.4 / 78.6 | 54 / 64 * |
 
-\* no window of its own: the mean share, 18 %.  The check is bursty: every third update pays all of it (raw busy at Eggmanland about 69, 80, 94 in turn), so p90 on the photos is too high by more than the mean.
+\* no window of its own: the mean share, 18 %.  The check is bursty: every third update pays all of it (up to c25; since then one large scene in 31; raw busy at Eggmanland about 69, 80, 94 in turn), so p90 on the photos is too high by more than the mean.
 
 ### Cache model against these photos (hw-calib, 2026-12-24)
 

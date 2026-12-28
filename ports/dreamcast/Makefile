@@ -212,6 +212,8 @@ GAME_WRAPS += maple_pcaps
 GAME_WRAPS += func_00222D40
 # the end of a stage (MActionSonic_vfunc02, called through its vtable): the code pages of the teardown and the next load, read in disc order first (src/mem/dc_cold.c)
 GAME_WRAPS += func_000E7DC0
+# the last step of a stage's load: the pages the play runs first (src/mem/dc_cold.c)
+GAME_WRAPS += func_000EBE40
 # game behaviour policy (src/platform/dc_gamecut.c, host test th-gamecut; not exact, docs/ROADMAP_30FPS.md): HUD update
 # CsdDisp_vfunc03 0x3B5FA0 every 2nd steady-play frame with the dt carried (HUD still drawn every frame; vfunc02 starts
 # the full-rate run-in, an outside node rebuild 0x28E420 / 0x28E300 forces the next update); Havok pool GC 0x1F0DB0 1 in 16
@@ -310,7 +312,7 @@ GAME_WRAPS += func_0060C120 func_0060D270 func_0060D610 func_0060DED0 func_0060D
 GAME_WRAPS += func_0060F460 func_0060F490 func_0060FD70 func_0060D030 func_00614930 func_00614C00 func_00614E50 func_00610930 func_00610960
 GAME_WRAPS += func_00611570 func_00612FA0 func_0060C290 func_006146E0 func_00609090 func_005D9570 func_005D8A50 func_005D9AC0 func_005DAF10
 GAME_WRAPS += func_005DAEA0 func_005D9420 func_005D94C0 func_005D8B90 func_005D99C0 func_005D9BE0 func_005F0A80 func_005F1070 func_005F0BC0
-GAME_WRAPS += func_005F11D0 func_001FAF80 func_001FBF60 func_001EFD40
+GAME_WRAPS += func_005F11D0 func_005DA530 func_001FAF80 func_001FBF60 func_001EFD40
 # 0x289BA0 CSD cast tree draw walk (native recursion, no per-node stack-argument copy), 0x289F10 its per-cast step
 GAME_WRAPS += func_00289BA0 func_00289F10
 # 0x28D560 / 0x28D5D0 CSD node stack push / pop (the push's vector insert 0xD71D0 fast path native)
@@ -344,13 +346,15 @@ GAME_WRAPS += func_0054F760 func_0054F7E0 func_001F9C50 func_0054EDA0 func_0059E
 # drivers of the physics step (src/platform/dc_island.c, host test tests/asm_c/test_cast.sh)
 GAME_WRAPS += func_005DE980 func_005DDC30 func_005DF450 func_005D1490
 GAME_WRAPS += func_00549030 func_005489D0   # the hash map of 0x5DF450 (tests/asm_c/test_ddmap.sh)
-GAME_WRAPS += func_00636540 func_005838C0 func_00583840 func_00583770 func_00592E30 func_00592A40 func_005999E0
+GAME_WRAPS += func_00636540 func_005838C0 func_006461B0 func_00583840 func_00583770 func_00592E30 func_00592A40 func_005999E0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
 GAME_WRAPS += func_00611EC0 func_00587470 func_005F37A0
 # 0x1F2890 the game's closest-hit ray: misses proven from one box around the player's rays
 GAME_WRAPS += func_001F2890
+# 0xFE040 an animation by its name, without a regular expression (src/platform/dc_namefind.c, tests/asm_c/test_namefind.sh)
+GAME_WRAPS += func_000FE040
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
 # poses nobody reads: 0x39C150 marks its sample, the readers 0x51D960 / 0x529110 / 0x39C9E0 ask for it (dc_gamefast.c)
@@ -720,6 +724,10 @@ th-places: ; sh tests/asm_c/test_places.sh
 test-host: th-places
 th-modeldraw: ; sh tests/asm_c/test_modeldraw.sh
 test-host: th-modeldraw
+th-bossshots: ; sh tests/asm_c/test_bossshots.sh
+test-host: th-bossshots
+th-ringmakers: ; sh tests/asm_c/test_ringmakers.sh
+test-host: th-ringmakers
 th-bvcast: ; sh tests/asm_c/test_bvcast.sh
 test-host: th-bvcast
 th-matanim: ; sh tests/asm_c/test_matanim.sh
@@ -728,6 +736,9 @@ th-mstate: ; sh tests/asm_c/test_mstate.sh
 test-host: th-mstate
 th-effectstep: ; sh tests/asm_c/test_effectstep.sh
 test-host: th-effectstep
+th-freeid: ; sh tests/asm_c/test_freeid.sh
+th-hull: ; sh tests/asm_c/test_hull.sh build/game/argmask_eff.txt
+test-host: th-freeid th-hull
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param
@@ -1019,7 +1030,7 @@ OVL = build/overlays
 # overlays.py imports rabbitizer (venv)
 VPY ?= $(HOME)/src/venv/bin/python
 $(OVL)/stamp: tools/overlays.py tools/mips2c.py build/game/objs.list build/game.stamp
-	$(VPY) tools/overlays.py build --out $(OVL) --funcs build/game/funcaddrs.txt --masks build/game/argmask_eff.txt --jobs 2 && touch $@
+	$(VPY) tools/overlays.py build --out $(OVL) --funcs build/game/funcaddrs.txt --masks build/game/argmask_eff.txt --jobs 4 && touch $@
 $(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h src/platform/dc_overlay_hot.txt src/platform/dc_overlay_order.txt tests/mem/pinned.py
 	@mkdir -p $(ST)
 	$(VPY) tools/overlays.py image --out $(OVL) --elf $(TARGET) --disc $(DISC) && touch $@

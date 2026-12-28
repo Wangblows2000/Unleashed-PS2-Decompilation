@@ -15,7 +15,7 @@ Positions are MW argument registers a0..t3 (ints, `long` = 32-bit after tools/ga
 takes a0); floats use f12.. and are skipped. A parameter or return type that is not a known scalar ends the comparison
 (unknown), so only provable mismatches are reported.
 usage (audit of a linked tree): abiwidth.py UNITS_LIST   -> one line per mismatching declaration, exit 1 if any."""
-import os, re, sys
+import hashlib, os, re, sys
 
 ARGI = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3']
 INT = {'s8', 'u8', 's16', 'u16', 's32', 'u32', 'int', 'char', 'short', 'long', 'bool', 'size_t', 'uint', 'u_int', 'unsigned',
@@ -68,6 +68,35 @@ def regs(ret, params):
         if len(out) >= 8: break
         out.append((ARGI[len(out)], c))
     return out
+
+# What a source file says, kept from link to link: gamelink asks some 20,000 files the same questions, one after the other, and
+# hardly any of them has changed. FACTS: path -> ((mtime_ns, size), {question: answer}); a question names everything the answer
+# depends on besides the file
+FACTS = {}; _SEEN = {}; _DIRTY = [False]
+def fact(path, key, fn):
+    if path not in _SEEN:
+        try: st = os.stat(path); k = (st.st_mtime_ns, st.st_size)
+        except OSError: return fn()
+        e = FACTS.get(path); _SEEN[path] = (k, {}, e[1] if e and e[0] == k else {})
+    _, now, old = _SEEN[path]
+    if key not in now:
+        if key in old: now[key] = old[key]
+        else: now[key] = fn(); _DIRTY[0] = True
+    return now[key]
+def facts_load(p, version, respell=lambda d: d):
+    """answers of the last link, if the code that gave them (version) is the same; respell: the paths of a copied tree"""
+    import pickle
+    try: v, d = pickle.load(open(p, 'rb'))
+    except Exception: v = None
+    FACTS.clear(); _SEEN.clear(); _DIRTY[0] = False
+    if v == version: FACTS.update(respell(d))
+def facts_save(p, version, all_asked=False):
+    """all_asked: at the end of a link, only what this link asked is kept"""
+    import pickle
+    if not _DIRTY[0]: return
+    d = {} if all_asked else dict(FACTS)
+    for f, (k, now, old) in _SEEN.items(): d[f] = (k, now if all_asked else {**old, **now})
+    pickle.dump((version, d), open(p + '.tmp', 'wb'), 4); os.replace(p + '.tmp', p); _DIRTY[0] = False
 
 _FILES = {}
 def _file(path):
@@ -147,30 +176,24 @@ def wrap_mismatches(rows, wraps, files):
 def decl_def_mismatches(units, natives):
     """units: [(path, inst)] linked decomp C/C++ units; natives: {name: (path, inst)} = the unit linked for name.
     -> [(decl unit, name, reg, decl class, def class)] for names whose declaration or definition has a 64-bit int arg"""
-    texts = {}
-    def tx(u):
-        if u not in texts: texts[u] = unit_text(*u)
-        return texts[u]
-    lsig = {}   # pass 1: units naming a 64-bit type -> their declarations / definitions with a 64-bit int argument
-    for u in units:
-        t = tx(u)
-        if not has_wide(t): texts[u] = None; continue
-        for n, ret, ps, k in sigs(t, natives):
-            if has_wide(ret + ' ' + ps): lsig.setdefault(n, []).append((u, k, ret, ps))
-    defs = {}
-    for n in lsig:   # the linked definition of every such name
-        u = natives[n]; t = tx(u) if texts.get(u) is not None else unit_text(*u)
-        for n2, ret, ps, k in sigs(t, {n}):
-            if k == 'def': defs[n] = regs(ret, ps); break
-    ldef = {n for n, r in defs.items() if r and any(c == 'L' for _, c in r)}
-    rx = re.compile(r'\b(?:' + '|'.join(map(re.escape, sorted(ldef))) + r')\s*\(') if ldef else None
+    def wide(u):   # the unit's declarations / definitions with a 64-bit integer; None: it names no 64-bit type
+        def f():
+            t = unit_text(*u)
+            return [x for x in sigs(t) if has_wide(x[1] + ' ' + x[2])] if has_wide(t) else None
+        return fact(u[0], ('wide', u[1]), f)
+    def defn(u, n): return next((regs(ret, ps) for _, ret, ps, k in sigs(unit_text(*u), {n}) if k == 'def'), 0)
+    lsig = {n for u in units for n, _, _, _ in wide(u) or () if n in natives}   # pass 1
+    defs = {n: r for n in lsig if (r := fact(natives[n][0], ('def', natives[n][1], n), lambda: defn(natives[n], n))) != 0}   # the linked definition of every such name
+    ldef = sorted(n for n, r in defs.items() if r and any(c == 'L' for _, c in r)); names = set(defs)
+    rx = re.compile(r'\b(?:' + '|'.join(map(re.escape, ldef)) + r')\s*\(') if ldef else None
+    asked = hashlib.sha1(repr((ldef, sorted(names))).encode()).hexdigest()
+    def decls(u):
+        w = wide(u) is not None; t = unit_text(*u)
+        return [(n, ret, ps) for n, ret, ps, k in sigs(t, names) if k == 'decl'] if w or rx and rx.search(t) else ()
     out = []
     for u in units:   # pass 2: every declaration of those names (also in units without 64-bit types)
-        t = texts.get(u, '')
-        if t is None: t = unit_text(*u)
-        if not (has_wide(t) or (rx and rx.search(t))): continue
-        for n, ret, ps, k in sigs(t, set(defs)):
-            if k != 'decl' or u == natives.get(n): continue
+        for n, ret, ps in fact(u[0], ('decls', u[1], asked), lambda: decls(u)):
+            if u == natives.get(n): continue
             dr = regs(ret, ps); fr = defs[n]
             if not (dr and fr) or not (any(c == 'L' for _, c in dr) or any(c == 'L' for _, c in fr)): continue
             mm = mismatch(dr, fr)

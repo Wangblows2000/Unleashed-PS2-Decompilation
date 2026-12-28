@@ -56,7 +56,8 @@ if not a or not a[-1].startswith('PVRRUN: done') or not b[-1].startswith('PVRRUN
 d = [i for i in range(min(len(a), len(b))) if a[i] != b[i]]
 F = [{l.split()[1]: l.split() for l in open(f, errors='replace').read().split('\n') if l.startswith('RF ')} for f in sys.argv[1:3]]
 fd = [k for k in F[0] if F[0][k] != F[1].get(k)]
-print('run_eq: %d frames as shown (vertices in order in each list, headers and clips over them, cuts left out): %d differ%s' % (len(F[0]), len(fd), ': ' + ', '.join(k + (' (the same but for list, order or depth)' if F[0][k][-2:] == F[1].get(k, [0, 0])[-2:] else ' (other vertices)') for k in fd) if fd else ''))
+G = [{l.split()[1]: l.split() for l in open(f, errors='replace').read().split('\n') if l.startswith('RG ')} for f in sys.argv[1:3]]
+print('run_eq: %d frames as shown (vertices in order in each list, headers and clips over them, cuts left out): %d differ%s' % (len(F[0]), len(fd), ': ' + ', '.join(k + (' (the same but for list, order or depth)' if F[0][k][-2:] == F[1].get(k, [0, 0])[-2:] else ' (the same but for the fog, table or vertices)' if G[0].get(k) and G[0][k] == G[1].get(k) else ' (other vertices)') for k in fd) if fd else ''))
 print('run_eq: %d and %d lines, %d differ: %s' % (len(a), len(b), len(d), 'FAIL' if d or len(a) != len(b) else 'PASS'))
 for i in d[:int(3)]: print(' <', a[i]); print(' >', b[i])
 sys.exit(1 if d or len(a) != len(b) else 0)

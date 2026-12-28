@@ -21,7 +21,8 @@ static uint32_t U[UW * 130]; static const dc_nm1_part_t *part; static dc_nm1_run
 static const dc_nm1_run_t *dc_nm1_runs(const dc_nm1_part_t *p) { (void)p; return &run0; }
 static uint32_t bones(const float *m, const float *b, float *o, uint32_t set, int unit) { (void)m; (void)set; (void)unit; memcpy(o, b, 64); return 1; }
 C
-sed -n '/^extern uint32_t gs_pvr_frame_no/,/^} KP;/p; /^NI uint32_t kept_light(/,/^}/p' $S
+echo 'extern uint32_t gs_pvr_frame_no(void) __attribute__((weak));'
+sed -n '/^enum { KEEP_N/,/^} KP;/p; /^NI uint32_t kept_light(/,/^}/p' $S
 cat <<'C'
 uint32_t gs_pvr_frame_no(void) { return pic; }
 int main(void) {

@@ -334,6 +334,15 @@ def fwd_decls(txt):
     i = txt.index(defs[0] + ' {')
     return txt[:i] + ''.join(d + ';\n' for d in defs) + txt[i:]
 
+_FN = [None]
+def m2c_chunk(m2c, funcs, src, dst):
+    """in a worker process: mips2c with this overlay's function set -> error text or ''. (A Python process for each of the 218
+    chunks spent most of its time loading the tables.)"""
+    if _FN[0] is None: sys.path.insert(0, os.path.dirname(os.path.abspath(m2c)))
+    import mips2c
+    if _FN[0] != funcs: os.environ['MIPS2C_FUNCS'] = _FN[0] = funcs; mips2c.load_tables()
+    rc, msg = mips2c.pool_job(src, dst); return msg or 'failed' if rc else ''
+
 def run_build(args):
     man, tab = run_gen(args)
     out = args.out; os.makedirs(os.path.join(out, 'obj'), exist_ok=True); os.makedirs(os.path.join(out, 'c'), exist_ok=True)
@@ -345,13 +354,14 @@ def run_build(args):
     env.setdefault('MIPS2C_TRACE', '1'); env.setdefault('MIPS2C_ARGSP', 'sel')   # gamelink's defaults (Makefile TRACE / ARGSP)
     if args.masks: env['MIPS2C_MASKS'] = os.path.abspath(args.masks)
     m2c = args.mips2c or os.path.join(HERE, 'mips2c.py')
-    from concurrent.futures import ThreadPoolExecutor
+    from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+    import multiprocessing
+    os.environ.update(env)   # mips2c reads it in the workers
+    m2p = ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context('spawn'))
     jobs = [(n, fn) for n, m in sorted(man['overlays'].items()) for fn in m['chunks']]
     def one(job):
         n, fn = job; src = os.path.join(out, 'asm', fn); c = os.path.join(out, 'c', fn); obj = os.path.join(out, 'obj', fn[:-4] + '.o')
-        e = dict(env); e['MIPS2C_FUNCS'] = os.path.abspath(os.path.join(out, f'funcs_{n}.txt'))
-        r = subprocess.run([sys.executable, m2c, src, c + '.new'], capture_output=True, text=True, env=e)
-        if r.returncode: return job, 'mips2c: ' + r.stderr.strip()[-200:]
+        if err := m2p.submit(m2c_chunk, m2c, os.path.abspath(os.path.join(out, f'funcs_{n}.txt')), src, c + '.new').result(): return job, 'mips2c: ' + err[-200:]
         t = open(c + '.new').read(); t2 = fwd_decls(t)
         if t2 != t: open(c + '.new', 'w').write(t2)
         cmd = [CXX] + FLAGS + ['-ffunction-sections', c, '-o', obj]   # one section per function: image link order (HOT)
@@ -369,6 +379,7 @@ def run_build(args):
     res = {}
     with ThreadPoolExecutor(args.jobs) as ex:
         for job, err in ex.map(one, jobs): res[job] = err
+    m2p.shutdown()
     fails = {j: e for j, e in res.items() if e}
     for n in sorted(man['overlays']):
         objs = [os.path.join(out, 'obj', fn[:-4] + '.o') for (n2, fn) in jobs if n2 == n and not res[(n2, fn)]]

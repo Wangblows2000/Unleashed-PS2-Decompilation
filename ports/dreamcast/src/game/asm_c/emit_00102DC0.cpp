@@ -3,7 +3,7 @@
  * whole (curve4), angles per stage, texture position. Called for ~0.6 emissions an update; the original is 2,000 instructions
  * of straight code, mostly cache misses, so this one is written for size: the repeated sections are loops over tables.
  * The two calls through the sine table pointers (gp - 0x7554 / - 0x7550) are pure and made once per argument, like the
- * tangent. The result is not used. Test: tests/asm_c/test_other.sh. */
+ * tangent; tangent and cosine of the tracks' angles are kept (bend). The result is not used. Test: tests/asm_c/test_other.sh. */
 #include "vec3.h"
 #include "ic.h"
 typedef uint8_t u8;
@@ -22,8 +22,9 @@ u32 func_00108500(u32 n), func_000FF060(void), func_000FF050(void), func_000FEE1
 f32 func_0067B358(f32 x), func_0067B090(f32 x);
 }
 
+#define STATE ((uint64_t *)(uintptr_t)(W(0x0077F760u) + 0xA8))
 static NOI u32 rnd(void) {   /* 0x680488 & 0x7FFF */
-    uint64_t *s = (uint64_t *)(uintptr_t)(W(0x0077F760u) + 0xA8);
+    uint64_t *s = STATE;
     const uint64_t v = *s * 0x5851F42D4C957F2Dull + 1;
     *s = v;
     return (u32)(v >> 32) & 0x7FFFu;
@@ -36,8 +37,17 @@ typedef f32 (*trig_t)(u32);
 static NOI f32 trig(u32 slot, u32 a) { static dc_ic_t ic[2]; return ((trig_t)mips_ic(&ic[slot == 0x00870A20u], W(slot)))(a); }
 #define COS(a) trig(0x00870A1Cu, a)
 #define SIN(a) trig(0x00870A20u, a)
-static NOI f32 slope(u32 a) { return func_0067B358(K_ANG * I(a)); }
-static NOI f32 per_acc(f32 a, f32 x) { return ee_div(a, 0.5f * (x * (1.0f + x))); }
+/* Tangent and cosine of a track's angle (whole numbers, the emitters' parameters: most are 0, all come again at every emission). Both are pure, so the last
+ * values are kept. */
+struct Bend { u32 a, made; f32 tan, cos; };
+static NOI const Bend &bend(u32 at) {
+    static Bend kept[32];
+    const u32 a = W(at);
+    Bend &b = kept[(a ^ a >> 5 ^ a >> 10) & 31];
+    if (b.a != a || !b.made) { b.tan = func_0067B358(K_ANG * (f32)(s32)a); b.cos = COS(a); b.a = a; b.made = 1; }
+    return b;
+}
+V_INL f32 per_acc(f32 a, f32 x) { return ee_div(a, 0.5f * (x * (1.0f + x))); }
 
 /* the time of the next key over n channels: the smallest of time[c][idx[c]], 1 at most */
 static NOI f32 next_key(const s32 *idx, u32 count, u32 time, int n) {
@@ -49,7 +59,8 @@ static NOI f32 next_key(const s32 *idx, u32 count, u32 time, int n) {
 
 struct Chan { f32 v, slope_f, acc_f, slope_s, acc_s; };   /* value; slope and acceleration per frame and per 1/60 s */
 static NOI void load_key(Chan *c, u32 k, f32 frames) {   /* k: start speed; + 0xA0 angle, + 0x140 distance */
-    const f32 t = slope(k + 0xA0), v = F(k) * COS(W(k + 0xA0)), a = F(k + 0x140);
+    const Bend &b = bend(k + 0xA0);
+    const f32 t = b.tan, v = F(k) * b.cos, a = F(k + 0x140);
     c->slope_f = ee_div(t, frames);
     c->slope_s = ee_div(t, 60.0f);
     c->acc_f = per_acc(a, frames * v);
@@ -85,7 +96,7 @@ static NOI void curve4(u32 k, u32 range, u32 out_v, u32 out_s, u32 tab, f32 fram
         }
     }
 }
-static NOI f32 turn(u32 a, f32 frames) { return ee_div(65536.0f * K_30TH * slope(a), frames); }
+static NOI f32 turn(u32 a, f32 frames) { return ee_div(65536.0f * K_30TH * bend(a).tan, frames); }
 static NOI void curve_angle(u32 s, u32 p, u32 k, f32 frames) {   /* three angles of stage k */
     const f32 on = W(p + 0x8C0) ? 1.0f : 0.0f;
     const u32 out_a = W(s + 0x74) + 16 * k, out_v = W(s + 0x78) + 16 * k;
@@ -131,22 +142,31 @@ static NOI u32 particles(u32 s, u32 p, u32 a2, u32 a3) {   /* the start values o
         func_000FEE10(q);
         func_000FF050();
         if (i == 0) first = turn0;
-        rnd();
+        u32 r[21], j = 1;                                         /* a particle's numbers in their order; the first one is not used */
+        {
+            uint64_t v = *STATE;
+            for (int k = 0; k < 21; k++) { v = v * 0x5851F42D4C957F2Dull + 1; r[k] = (u32)(v >> 32) & 0x7FFFu; }
+            *STATE = v;
+        }
+#define UNIT (0x1p-15f * (f32)(s32)r[j++])
         for (int k = 0; k < 8; k++) {
             const u32 a = p + R[k].src, d = q + R[k].dst;
             if (k == 6) {
-                const u32 r = rnd(), lo = (u32)(s32)deg(I(p + 0x210)), hi = (u32)(s32)deg(I(p + 0x214));
-                W(q + 0x60) = lo + (((u32)((s32)(hi - lo) >> 4) * r) >> 11);
+                const u32 lo = (u32)(s32)deg(I(p + 0x210)), hi = (u32)(s32)deg(I(p + 0x214));
+                W(q + 0x60) = lo + (((u32)((s32)(hi - lo) >> 4) * r[j++]) >> 11);
             }
-            F(d) = between(a, a + 4);
-            if (k == 4) F(q + 0x44) = F(d);
+            const f32 lo = F(a), wide = F(a + 4) - lo, start = (0.0f + lo) + wide * UNIT;
+            F(d) = start;
+            if (k == 4) F(q + 0x44) = start;
             const f32 w = F(a + 12) - F(a + 8);   /* the lower limit is not added here: so in the original */
-            F(d + 0x10) = w * unit();
-            if (k == 4) F(q + 0x54) = F(d + 0x10);
+            const f32 step = w * UNIT;
+            F(d + 0x10) = step;
+            if (k == 4) F(q + 0x54) = step;
         }
-        W(q + 0xB0) = ((W(p + 0x244) - W(p + 0x240)) * rnd()) >> 15;
-        const u32 e = ((W(p + 0x24C) - W(p + 0x248)) * rnd()) >> 15;
-        W(q + 0x64) = ee_mod(e + rnd(), W(s + 0x11C));
+#undef UNIT
+        W(q + 0xB0) = ((W(p + 0x244) - W(p + 0x240)) * r[18]) >> 15;
+        const u32 e = ((W(p + 0x24C) - W(p + 0x248)) * r[19]) >> 15;
+        W(q + 0x64) = ee_mod(e + r[20], W(s + 0x11C));
     }
     return first;
 }
@@ -237,7 +257,6 @@ extern "C" u32 func_00102DC0(u32 s, u32 p, u32 a2, u32 a3) { head(s, p); rest(s,
  * dc_emit_late: what the update needs (kind, number, memory, lifetime) and the random numbers of the whole set-up taken from the
  * generator, whose state is moved on by their count; what the rest reads is kept in the still empty memory of the particles. 0: all is
  * done at once (no particle, so no memory to keep it in). dc_emit_now: the rest, with that generator state, matrix and rate. */
-#define STATE ((uint64_t *)(uintptr_t)(W(0x0077F760u) + 0xA8))
 #define TOP W(W(0x00872D78u) + 0xC)   /* top of the effects' matrix stack */
 struct Kept { u32 m[16]; f32 a2[3], a3[3]; uint64_t rnd; u32 rate[3]; };   /* <= 0xC0 */
 static uint64_t skip(uint64_t v, u32 n) {   /* n steps of rnd's generator: v = v * a + c for 1, 2, 4, .. steps */

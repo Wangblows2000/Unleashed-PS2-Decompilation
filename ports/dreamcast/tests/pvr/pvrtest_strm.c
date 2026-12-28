@@ -70,7 +70,7 @@
  * Case 43: a picture that was cut, its copy, then its clear in columns (frame43).
  * Case 36: the segment table is full while an opaque state draws in the translucent list (case36).
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
- *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
+ *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 9000 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
 #include <kos.h>
 #include <stdio.h>
@@ -842,7 +842,8 @@ static void frame43(uint32_t col) {
     strip(4, 0, 1, 0, 0, 200, 448, 60000);
     fill(TA_TR, 0, 1);
     target(0, 8);
-    strip(4, 0x80008000, 1, 0, 100, 512, 300, 50000);
+    for (int i = 0; i < 8; i++) strip(100, 0x80008000, 1, 0, 100, 512, 300, 50000);           /* (large enough to be closed at the chain's end) */
+    dc_gs_pvr_chain_end();                                                                    /* the masks are its capture's now */
     target(0x70, 10); ad1(TEST_1, (1ull << 16) | (1ull << 17));
     ad1(TEX0_1, (8ull << 14) | (10ull << 26) | (9ull << 30));
     giftag(2, 6 | (1 << 4) | (1 << 8), 3, 0x531);
@@ -858,7 +859,9 @@ static void frame43(uint32_t col) {
     gspriv[0x70 >> 3] = 0x70 | (10ull << 9); dc_gs_pvr_priv_write(0x12000070, gspriv);
 }
 static int case43(void) {
+    extern int gs_pvr_ce_wary;
     const uint32_t g0 = ta_guard_n; uint32_t v0 = 0, clr = 0, bg = 0;
+    gs_pvr_ce_wary = 0;
     for (int i = 0; i < 16; i++) {
         frame43(i & 1 ? 0x80800000 : 0x80000080); vid_waitvbl();
         if (i == 3) v0 = pvr_mem_available();

@@ -24,6 +24,7 @@ struct dc_nnmesh_pk; struct dc_nm1_sk; struct dc_nm1;
  * registers the program keeps from batch to batch; not the last batch's data in VU memory nor its scratch registers. */
 /* the same for a mesh of DC_STRIP_CLIP or _NC, no batch open: from its first batch; what it leaves goes to dc_strip_run */
 uint32_t dc_strip_plain(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const uint32_t **pp, const uint32_t top[2]);
+uint32_t dc_strip_rec(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const uint32_t **pp, const uint32_t top[2]);
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const struct dc_nnmesh_pk *t, uint32_t nt, const uint32_t **pp, const uint32_t top[2]);
 /* the same for a DC_NM1_SKIN packet: nb batches from the word ns on, their records at rec, bones: the set of bones used */
 struct dc_nm1_ev; struct dc_nm1_part;
@@ -31,9 +32,9 @@ uint32_t dc_skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb,
 extern float dc_skin_uvmax[2];          /* dc_vu1.c: the mesh's largest |u|, |v| in dc_nm1_ev_t's units (0 0: not known, a packet of an older converter) */
 extern uint32_t dc_skin_more;           /* dc_vu1.c: how many parts of the same mesh follow this one; dc_skin_run may take their batches too and counts them in its answer */
 extern uint32_t dc_skin_mesh;           /* dc_vu1.c: 0 = the next part is another mesh's or the program ran in between; dc_skin_run's note of what it keeps for the next one */
-typedef struct { uint32_t skruns, skbatches, skverts, sksome, sktwo, skbig, skrow, skkept, skoff, skoffv; } dc_skin_stats_t;   /* two-layer slices, those over 184 entries a layer; entries in one row; parts with kept light; parts outside the drawn area, their vertices */
+typedef struct { uint32_t skruns, skbatches, skverts, sksome, sktwo, skbig, skrow, skkept, skflat, skoff, skoffv; } dc_skin_stats_t;   /* two-layer slices, those over 184 entries a layer; entries in one row; parts with kept light; parts outside the drawn area, their vertices */
 extern dc_skin_stats_t dc_skin_stats;
-typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, half, lruns, lbatches, lverts, undrawn, away; }   /* half: first layers without a second; undrawn: batches of a state that can write no pixel; l*: the lit programs' part */ dc_strip_stats_t;
+typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, half, lruns, lbatches, lverts, lflat, undrawn, away; }   /* half: first layers without a second; undrawn: batches of a state that can write no pixel; l*: the lit programs' part */ dc_strip_stats_t;
 extern dc_strip_stats_t dc_strip_stats;
 void dc_strip_report(void) __attribute__((weak));
 #endif

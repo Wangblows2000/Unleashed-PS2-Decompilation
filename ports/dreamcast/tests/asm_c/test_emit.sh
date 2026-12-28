@@ -15,3 +15,8 @@ echo 'typedef unsigned u32; typedef int s32; typedef unsigned long long u64; typ
 CXX="g++ -I$T -Isrc/game/asm_c -ffp-contract=off -O1 -w -fno-pie -no-pie -fno-strict-aliasing -frounding-math -Wl,-Ttext-segment=0x58000000"
 $CXX -o $T/x tests/asm_c/test_emit.cpp $T/m.cpp src/game/asm_c/emit_00102DC0.cpp -lm
 timeout 60 $T/x
+sed 's/if (b.a != a || !b.made)/if (!b.made)/' src/game/asm_c/emit_00102DC0.cpp > $T/bad.cpp   # an angle taken for another one: must fail
+if cmp -s $T/bad.cpp src/game/asm_c/emit_00102DC0.cpp; then echo "test_emit: the negative control did not apply"; exit 1; fi
+$CXX -o $T/y tests/asm_c/test_emit.cpp $T/m.cpp $T/bad.cpp -lm
+if timeout 60 $T/y > $T/bad.out; then echo "test_emit: negative control passed: the test cannot see a wrong angle"; exit 1; fi
+echo "test_emit: negative control (kept angle) FAILs as required"

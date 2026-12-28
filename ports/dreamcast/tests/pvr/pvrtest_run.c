@@ -9,6 +9,14 @@ static int brk;
 #define READS (brk == 10 ? 3 : 0)
 #define RUN_FRAMES (16 * RUN_BREAK)
 #endif
+#ifdef RUN_FLIPS
+static unsigned run_flips;
+#endif
+#ifdef RUN_VFOG          /* the fog always in the vertices: which mesh opens a scene or a batch makes no difference then */
+#include "ta_fog.h"
+#undef TA_FOG_OK
+#define TA_FOG_OK(a, b) 0
+#endif
 #include "gs_pvr.c"
 #include "vmc.h"
 #include "dc_vu1.h"
@@ -47,8 +55,8 @@ static int again(uint32_t *o, const uint32_t *p) {
     const int e = !memcmp(o, p, 16); memcpy(o, p, 16); return e;
 }
 /* what a frame shows, wherever its lists and scenes were cut: a list's vertices in the order sent, each with the header and the clip it lies under (a header twice, one that draws
- * nothing and ta_none's strips do not count), fr_[l]; and all of them without order, list and depth, fall */
-static struct { uint32_t n, h, hd[4], cl[4]; } fr_[TA_NLISTS]; static uint32_t fall, fn_; static int curf;
+ * nothing and ta_none's strips do not count), fr_[l]; g: the same but for where the fog comes from (vertices or table: which one hangs on the first mesh of a scene and on an open batch); and all of them without order, list and depth, fall */
+static struct { uint32_t n, h, hd[4], cl[4], g; } fr_[TA_NLISTS]; static uint32_t fall, fn_; static int curf;
 static void shown(int l, const uint32_t *p) {
     const uint32_t c = p[0] >> 29;
     if (c == 4) { memcpy(fr_[l].hd, p, 16); return; }
@@ -57,10 +65,20 @@ static void shown(int l, const uint32_t *p) {
     const int in = (fr_[l].hd[0] >> 16 & 3) != 0; uint32_t h = 2166136261u, a = h;
     for (int j = 0; j < 4; j++) { h = FNV(h, fr_[l].hd[j]); a = FNV(a, j ? fr_[l].hd[j] : fr_[l].hd[0] & ~(7u << 24)); if (in) { h = FNV(h, fr_[l].cl[j]); a = FNV(a, fr_[l].cl[j]); } }
     for (int j = 0; j < 8; j++) { h = FNV(h, p[j]); if (j && j != 3) a = FNV(a, p[j]); }
-#ifdef RUN_SHOWN         /* a frame: list 2's vertices, one line each (place, header, clip word, vertex) */
-    if (curf == RUN_SHOWN && l == TA_TR) printf("RV %lu %08lx %08lx %08lx %08lx %lx,%lx,%lx,%lx %08lx %08lx %08lx %08lx %08lx %08lx %08lx %08lx\n", (unsigned long)fr_[l].n, (unsigned long)fr_[l].hd[0], (unsigned long)fr_[l].hd[1], (unsigned long)fr_[l].hd[2], (unsigned long)fr_[l].hd[3],
-        in ? (unsigned long)fr_[l].cl[0] : 0ul, in ? (unsigned long)fr_[l].cl[1] : 0ul, in ? (unsigned long)fr_[l].cl[2] : 0ul, in ? (unsigned long)fr_[l].cl[3] : 0ul, (unsigned long)p[0], (unsigned long)p[1], (unsigned long)p[2], (unsigned long)p[3], (unsigned long)p[4], (unsigned long)p[5], (unsigned long)p[6], (unsigned long)p[7]);
+#ifdef RUN_SHOWN         /* a frame: its headers and clips with the vertex they start at, and a sum of every 8 vertices (their command words apart) */
+    if (curf == RUN_SHOWN) {
+        static struct { uint32_t hd[4], cl[4], a, b; } o[TA_NLISTS]; const uint32_t n = fr_[l].n, x = in ? ~0u : 0;
+        if (memcmp(o[l].hd, fr_[l].hd, 16) || (in && memcmp(o[l].cl, fr_[l].cl, 16))) { memcpy(o[l].hd, fr_[l].hd, 32);
+            printf("RV %d %lu hd %08lx %08lx %08lx %08lx cl %lx,%lx,%lx,%lx\n", l, (unsigned long)n, (unsigned long)fr_[l].hd[0], (unsigned long)fr_[l].hd[1], (unsigned long)fr_[l].hd[2], (unsigned long)fr_[l].hd[3],
+                (unsigned long)(fr_[l].cl[0] & x), (unsigned long)(fr_[l].cl[1] & x), (unsigned long)(fr_[l].cl[2] & x), (unsigned long)(fr_[l].cl[3] & x)); }
+        for (int j = 0; j < 8; j++) o[l].b = FNV(o[l].b, p[j] * (uint32_t)(j != 0));
+        o[l].a = FNV(o[l].a, p[0]);
+        if ((n & 7) == 7) { printf("RV %d %lu %08lx %08lx\n", l, (unsigned long)n, (unsigned long)o[l].a, (unsigned long)o[l].b); o[l].a = o[l].b = 0; }
+    }
 #endif
+    uint32_t g = FNV(FNV(FNV(2166136261u, fr_[l].hd[0] & ~4u), fr_[l].hd[1]), FNV(fr_[l].hd[2] & ~0xC00000u, fr_[l].hd[3]));
+    for (int j = 0; j < 7; j++) g = FNV(g, j < 4 && in ? FNV(p[j], fr_[l].cl[j]) : p[j]);
+    fr_[l].g = FNV(fr_[l].g, g);
     fr_[l].h = FNV(fr_[l].h, h); fr_[l].n++; fall += a ^ a >> 15; fn_++;
 }
 static void sent(const char *w, int l, const ta_seg_t *s, int n) {
@@ -113,20 +131,24 @@ static void textures(void) {
         flush();
     }
 }
+/* a register of context 1 and its pair of context 2 (a second layer's: PRMODE.CTXT) */
+static void ad2(uint32_t reg, uint64_t v) { ad1(reg, v); ad1(reg + 1, v); }
 static void target(uint32_t t) {
-    ad1(0x4C, (t ? 140u : 0u) | (10ull << 16)); ad1(0x4E, 280 | (1ull << 24)); ad1(0x18, (1728 * 16) | ((uint64_t)(1824 * 16) << 32)); ad1(0x40, (639ull << 16) | (447ull << 48));
+    ad2(0x4C, (t ? 140u : 0u) | (10ull << 16)); ad2(0x4E, 280 | (1ull << 24)); ad2(0x18, (1728 * 16) | ((uint64_t)(1824 * 16) << 32)); ad2(0x40, (639ull << 16) | (447ull << 48));
 }
 static uint32_t cfix;                                                                /* PRMODE bits the frame changes */
+#define ad3(r, v) do { const uint64_t v_ = (v); if (both == 2) ad2(r, v_); else ad1((r) + x2, v_); } while (0)
 static void state(void) {
+    const uint32_t both = rn(3), x2 = both == 1;                 /* of one context or of both */
     switch (rn(8)) {
-    case 0: { static const uint64_t A[4] = { 0x44, 0x48, 0x64 | 0x60ull << 32, 0x68 | 0x20ull << 32 }; ad1(0x42, A[rn(4)]); } break;
+    case 0: { static const uint64_t A[4] = { 0x44, 0x48, 0x64 | 0x60ull << 32, 0x68 | 0x20ull << 32 }; ad3(0x42, A[rn(4)]); } break;
     case 1: { static const uint8_t R[5] = { 0, 1, 64, 128, 200 }; const uint32_t zt = 1 + rn(3), a = rn(3);       /* off, GEQUAL (its reference), GREATER */
-              ad1(0x47, (a ? 1u | (4u + a) << 1 | (uint32_t)R[rn(5)] << 4 : 0u) | 1ull << 16 | (uint64_t)zt << 17); } break;
-    case 2: if (rn(5 - READS) == 0) { ad1(0x06, (rn(3) ? 4480ull : 0ull) | (10ull << 14) | (10ull << 26) | (9ull << 30) | (uint64_t)rn(2) << 34); break; }   /* the other target's picture, or its own */
-            ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | (uint64_t)(rn(4) != 0) << 34 | (uint64_t)(rn(4) == 0) << 35); break;
-    case 3: { const uint32_t x = 32 * rn(10), y = 32 * rn(7), f = rn(2); ad1(0x40, f ? (639ull << 16) | (447ull << 48) : x | (uint64_t)(x + 200) << 16 | (uint64_t)y << 32 | (uint64_t)(y + 150) << 48); } break;
-    case 4: ad1(0x4E, 280 | (1ull << 24) | (uint64_t)(rn(3) == 0) << 32); break;
-    case 5: cfix = rn(4) << 5 | (uint32_t)(rn(4) == 0) << 4; break;                   /* FGE, ABE; TME */
+              ad3(0x47, (a ? 1u | (4u + a) << 1 | (uint32_t)R[rn(5)] << 4 : 0u) | 1ull << 16 | (uint64_t)zt << 17); } break;
+    case 2: if (rn(5 - READS) == 0) { ad3(0x06, (rn(3) ? 4480ull : 0ull) | (10ull << 14) | (10ull << 26) | (9ull << 30) | (uint64_t)rn(2) << 34); break; }   /* the other target's picture, or its own */
+            ad3(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | (uint64_t)(rn(4) != 0) << 34 | (uint64_t)(rn(4) == 0) << 35); break;
+    case 3: { const uint32_t x = 32 * rn(10), y = 32 * rn(7), f = rn(2); ad3(0x40, f ? (639ull << 16) | (447ull << 48) : x | (uint64_t)(x + 200) << 16 | (uint64_t)y << 32 | (uint64_t)(y + 150) << 48); } break;
+    case 4: ad3(0x4E, 280 | (1ull << 24) | (uint64_t)(rn(3) == 0) << 32); break;
+    case 5: cfix = rn(4) << 5 | (uint32_t)(rn(4) == 0) << 4 | (uint32_t)(rn(3) == 0) << 9; break;                   /* FGE, ABE; TME; CTXT */
     default: break;
     }
 }
@@ -152,6 +174,26 @@ static void camera(vmc_t *v, uint32_t i, uint32_t how) {
     else if (how == 3 && w > 0.0f) { for (int c = 0; c < 4; c++) { for (int r = 0; r < 3; r++) m[4 * c + r] /= w; m[4 * c + 3] = c == 3 ? 1.0f : 0.0f; } m[-6] = 0.999f; }   /* (qword 506 w: the near limit, below the 1) */
     else if (how == 4) m[15] += w * (float)(1 + rn(30));                               /* far: small strips */
 }
+#include "dc_nnmesh.h"
+#ifdef RUN_REC
+static uint32_t nrec, nrec2, nold, nlit, nlitd, nlits;      /* nlit: lit ones behind an init call (new constants); nlitd: of these drawn, nlits: in the same program as the mesh before */
+static int rec(const uint32_t *w, uint32_t n, int anew_) {
+    static uint32_t lastp; const uint32_t c0 = ta_cnt[0] + ta_cnt[1] + ta_cnt[2];
+    static unsigned vc[0x80], ub, mb; uint32_t cl = 4, wl = 4;
+    if (!dc_nnmesh_is(w, n) || (dirty & ~(D_TEX | D_LOOK | D_ZB))) return 0;      /* the walk's mark: the target is the same */
+    if (!dc_nnmesh_next(w, n, vc, &ub, &mb, &cl, &wl)) { nold++; return 0; }
+    nrec++;
+    const uint32_t same = lastp == dc_vu1_cur_prog; lastp = dc_vu1_cur_prog;
+    if (anew_ && (((const dc_nm1_t *)w)->fmt & DC_NM1_LIT)) { nlit++; nlits += same; nlitd += dc_vu1_ta_sopen || ta_cnt[0] + ta_cnt[1] + ta_cnt[2] != c0; }
+    return 1;
+}
+#endif
+#ifdef RUN_DUMP          /* that frame's meshes one by one */
+#define KT(w, i) do { if (curf == RUN_DUMP / 1000) printf("RT %s %lu vn %d so %d last %08lx tri %lu dirty %lx open %lu fgen %lu kept %lu list %d avmin %lu cnt %lu %lu %lu tpc %lu tops %lx rs2 %lx\n", w, (unsigned long)(i), vn, strip_open, (unsigned long)strip_last[0], (unsigned long)frame_prims, (unsigned long)dirty, (unsigned long)dc_vu1_ta_sopen, \
+    (unsigned long)gs_pvr_vu_fgen, (unsigned long)dc_tp_n, (int)cur.list, (unsigned long)cur.avmin, (unsigned long)ta_cnt[0], (unsigned long)ta_cnt[1], (unsigned long)ta_cnt[2], (unsigned long)dc_vu1.tpc, (unsigned long)dc_vu1.tops, (unsigned long)rs2 >> 30); } while (0)
+#else
+#define KT(w, i) ((void)0)
+#endif
 /* a mesh as the chain walker has it: its init call through dc_vu1_packet (noted, not run: only then dc_strip_plain is asked) */
 static void kick(vmc_t *v, uint32_t i) {
     const vmc_mesh_t *const m = &v->m[i];
@@ -163,7 +205,49 @@ static void kick(vmc_t *v, uint32_t i) {
     vmc_feed_vif(w, k);
     const uint32_t c[4] __attribute__((aligned(16))) = { w[k], w[k + 1], w[k + 2], 0 };
     if (!dc_vu1_packet(c, 1, &cl, &wl)) printf("PVRRUN: init call refused\n");
-    w = vmc_stream(v, m->s_mesh, &n); vmc_feed_vif(w, n);
+    w = vmc_stream(v, m->s_mesh, &n);
+#ifdef RUN_REC           /* as the walk does it at a marked mesh: dc_nnmesh_next first */
+    if (rec(w, n, 1)) return;
+#endif
+    vmc_feed_vif(w, n);
+}
+/* the same mesh again, at most another texture: no constants, no init call */
+static void kick2(vmc_t *v, uint32_t i) {
+#ifdef RUN_REC
+    uint32_t n; const uint32_t *w = vmc_stream(v, v->m[i].s_mesh, &n);
+    if (rec(w, n, 0)) { nrec2++; return; }
+#endif
+    kick(v, i);
+}
+/* a lit mesh again and again as the rings are drawn: the same rotation, another place.  Only the matrix (0x1FC) and the init call go before each */
+static uint32_t nring;
+static void rings(vmc_t *v, uint32_t i, uint32_t j) {
+    uint32_t n; const uint32_t *const w = vmc_stream(v, v->m[i].s_mesh, &n);
+    if (!dc_nnmesh_is(w, n) || !(((const dc_nm1_t *)w)->fmt & DC_NM1_LIT)) return;
+    for (; j; j--) {
+        uint32_t a[24] __attribute__((aligned(16))) = { 0, 0, 0x01000404u, 0x6C0401FCu }, cl = 4, wl = 4;
+        float *const m = (float *)(void *)(cs + mw); m[12] += m[15] * (0.1f * (float)rn(5) - 0.2f); m[13] += m[15] * (0.1f * (float)rn(5) - 0.2f); m[15] *= 1.0f + 0.05f * (float)rn(4);
+        memcpy(a + 4, m, 64); vmc_feed_vif(a, 20);
+        uint32_t x, k; const uint32_t *const s = vmc_stream(v, v->m[i].s_const, &x);
+        for (k = x - 3; k && !(s[k] == 0x03000000u && s[k + 1] >> 24 == 2 && s[k + 2] == 0x14000000u); k--) { }
+        if (!k) return;
+        const uint32_t c[4] __attribute__((aligned(16))) = { s[k], s[k + 1], s[k + 2], 0 };
+        if (!dc_vu1_packet(c, 1, &cl, &wl)) printf("PVRRUN: init call refused\n");
+        nring++;
+#ifdef RUN_REC
+        if (rec(w, n, 1)) continue;
+#endif
+        vmc_feed_vif(w, n);
+    }
+}
+static void uncamera(void);
+/* n meshes of one corpus in a row, at most another texture or place before each and nothing between them: only these fill the queue of kept meshes (DC_TP_MAX) */
+static void row(vmc_t *const c, uint32_t n) {
+    for (uint32_t i = 0, m = rn(c->h->nmesh); n; n--, i++) {
+        if (rn(3) == 0) { ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); flush(); }
+        camera(c, m, rn(3) ? 1 : 0); kick(c, m); uncamera();
+        if (++m == c->h->nmesh) m = 0;
+    }
 }
 static void uncamera(void) { memcpy(cs + mw, keep, 64); cs[pw_] = keep[16]; cs[mw - 6] = keep[17]; }
 
@@ -171,6 +255,7 @@ static uint32_t was[TA_NLISTS], wsent, hd[TA_NLISTS][4], twice[TA_NLISTS], ntwic
 /* entry i of list l, those headers not counted */
 static uint32_t at_(int l, uint32_t i) { uint32_t n = 0; while (n < twice[l] && twl[l][n] < i) n++; return i - n; }
 static void line(int f, uint32_t i, uint32_t key) {
+    if (dirty) { build_state(); prim_reset(); }                                                      /* (a mesh that does not show may leave it unbuilt) */
     uint32_t h = 2166136261u, s = h, e = 0;
     for (int l = 0; l < TA_NLISTS; l++) {
 #ifdef RUN_DUMP          /* frame * 1000 + mesh: its entries */
@@ -206,7 +291,7 @@ static void line(int f, uint32_t i, uint32_t key) {
 volatile uint32_t run_upd;
 #endif
 #ifndef RUN_FRAMES
-#define RUN_FRAMES 48
+#define RUN_FRAMES 52         /* the last four: static meshes in rows (row) */
 #endif
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
@@ -225,7 +310,7 @@ int main(int argc, char **argv) {
     extern volatile uint32_t run_upd;
     for (;;) {
         run_upd++;
-        target(0); ad1(0x1A, 0); ad1(0x42, 0x44); ad1(0x47, 5ull << 16); ad1(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad1(0x14, 0); ad1(0x08, 0); flush();
+        target(0); ad1(0x1A, 0); ad2(0x42, 0x44); ad2(0x47, 5ull << 16); ad2(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad2(0x14, 0); ad2(0x08, 0); flush();
         for (uint32_t c = 0; c < nc; c++) {
             for (uint32_t j = 0; j < 4; j++) if (j != c) v[j].cur_prog = ~0u;
             for (uint32_t m = 0; m < v[c].h->nmesh; m++) { if (m % 5 == 4) { ad1(0x42, m % 10 == 4 ? 0x48 : 0x44); flush(); } kick(&v[c], m); }
@@ -239,18 +324,25 @@ int main(int argc, char **argv) {
 #endif
         rr = 77u + (uint32_t)(f / 2) * 7919u; mix = f & 1; rs2 = (uint32_t)f;
         curf = f; target(0); cfix = 0;
-        ad1(0x1A, 0); ad1(0x42, 0x44); ad1(0x47, 5ull << 16); ad1(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad1(0x14, 0); ad1(0x08, 0); flush();
+        ad1(0x1A, 0); ad2(0x42, 0x44); ad2(0x47, 5ull << 16); ad2(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad2(0x14, 0); ad2(0x08, 0); flush();
         for (int l = 0; l < TA_NLISTS; l++) { was[l] = ta_cnt[l]; twice[l] = 0; memset(hd[l], 0, 16); }
         wsent = fsent = nsent;
         const uint32_t n = f % 8 < 2 ? 12 : f % 8 < 4 ? 40 : f % 8 < 6 ? 90 : 160, ch = f % 8 < 2 ? 1 : 2 + rn(3), tg2 = rn(3) == 0;
         for (uint32_t i = 0; i < n; i++, meshes++) {
+            if (f >= 48) {
+                for (uint32_t j = 0; j < 4; j++) if (j != (uint32_t)f % 2) v[j].cur_prog = ~0u;
+                row(&v[f % 2], 5 + rn(30)); VU_SCLOSE(); line(f, i, 0); continue;
+            }
             vmc_t *const c = &v[rn(nc)]; const uint32_t m = rn(c->h->nmesh), h = rn(12);
             if (rn(ch) == 0) { state(); if (rn(2)) state(); flush(); }
             if (tg2 && rn(12) == 0) { target(rn(2)); flush(); }
             if (rn(10) == 0) { strip(3 + rn(12), 0); if (rn(2)) { state(); flush(); } if (rn(2)) strip(1 + rn(4), 1); }
             for (uint32_t j = 0; j < 4; j++) if (&v[j] != c) v[j].cur_prog = ~0u;       /* (another corpus' program is in the VU) */
             camera(c, m, h < 5 ? h : 0); rs2 = rs2 * 1664525u + 1013904223u;
-            kick(c, m); uncamera();
+            KT("one", i); kick(c, m); KT("two", i);
+            for (uint32_t j = rn(4) == 0 ? 1 + rn(3) : 0; j; j--) { if (rn(3)) { ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); flush(); } kick2(c, m); KT("again", i); }
+            rings(c, m, 1 + rn(6)); KT("rings", i);
+            uncamera();
             streams += strm >= 0;
             if ((f & 2) && rn(8)) continue;                                           /* many meshes in a row: the queue fills */
             if (rn(3) == 0) { VU_SCLOSE(); }                                         /* the batch ends: as a register write does it, */
@@ -263,15 +355,23 @@ int main(int argc, char **argv) {
         VU_SCLOSE(); line(f, 999, 0);
         dc_gs_pvr_flip();
         printf("RF %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %lu %08lx", (unsigned long)fr_[l].n, (unsigned long)fr_[l].h);
-        printf(" all %lu %08lx\n", (unsigned long)fn_, (unsigned long)fall); memset(fr_, 0, sizeof fr_); fall = fn_ = 0;
+        printf(" all %lu %08lx\n", (unsigned long)fn_, (unsigned long)fall);
+        printf("RG %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %08lx", (unsigned long)fr_[l].g); printf("\n"); memset(fr_, 0, sizeof fr_); fall = fn_ = 0;
     }
+    printf("PVRNEW: lit meshes again at another place %lu\n", (unsigned long)nring);
     printf("PVRRUN: frames %d meshes %lu hash %08lx lists sent %lu\n", RUN_FRAMES, (unsigned long)meshes, (unsigned long)hsent, (unsigned long)nsent);
     printf("PVRNEW: runs %lu, left to the old calls %lu, opened %lu: culled %lu, clipped %lu, alpha table %lu, lowest alpha %lu, streaming %lu, orthographic %lu, untextured %lu, the screen's copy %lu; meshes behind a stream %lu, flushes %lu, headers twice %lu\n", (unsigned long)took,
            (unsigned long)left_, (unsigned long)copen, (unsigned long)ccull, (unsigned long)cclip, (unsigned long)ctab, (unsigned long)cavm, (unsigned long)cgone, (unsigned long)corth, (unsigned long)cflat, (unsigned long)cread, (unsigned long)streams, (unsigned long)(S.flush_scn + S.flush_pool + S.flush_opb + S.flush_vb + S.flush_vram), (unsigned long)ntwice);
 #ifdef DC_TP_MAX
-    klen[krun]++; printf("PVRNEW: kept %lu, queues of 1 to 8:", (unsigned long)nkept); for (int i = 1; i <= (int)DC_TP_MAX; i++) printf(" %lu", (unsigned long)klen[i]); printf("\n");
+    klen[krun]++; printf("PVRNEW: kept %lu, queues of 1 to %u:", (unsigned long)nkept, (unsigned)DC_TP_MAX); for (int i = 1; i <= (int)DC_TP_MAX; i++) printf(" %lu", (unsigned long)klen[i]); printf("\n");
 #endif
     printf("PVRNEW: opened with a list ended %lu, of these in the translucent list instead of their own %lu; with a depth step %lu; room given, at the least %d\n", (unsigned long)cend, (unsigned long)clate, (unsigned long)cstep, rmin);
+#ifdef RUN_FLIPS         /* build_state's changes of context without state_full (the count is put into a copy of gs_pvr.c) */
+    printf("PVRNEW: contexts changed on the short way %lu\n", (unsigned long)run_flips);
+#endif
+#ifdef RUN_REC
+    printf("PVRNEW: by dc_nnmesh_next %lu, of these without an init call %lu, refused %lu; lit behind an init call %lu, drawn %lu, program of the mesh taken before %lu\n", (unsigned long)nrec, (unsigned long)nrec2, (unsigned long)nold, (unsigned long)nlit, (unsigned long)nlitd, (unsigned long)nlits);
+#endif
     dc_strip_report();
     printf("PVRRUN: done\n");
     for (;;) thd_sleep(100);

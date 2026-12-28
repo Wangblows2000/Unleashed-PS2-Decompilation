@@ -71,7 +71,8 @@ static void tz_both(int l, const ta_seg_t *seg, int nseg, int keep) {
     tz_pass(l, seg, nseg, keep); SAVE(c); far_n++; if (c.hold < b.hold) { far_hold++; b.hold = c.hold; tz_hold = c.hold; }   /* (a far TR strip of one depth is 3D, no 2D layer to hold for) */
     far_skip += tz_sk - s1; far_read += tz_rd - r1; (void)r0;
     int ok = !memcmp(b1, base, z);
-    if (k && a.max < 0x3F800000) { ok = far_only(l, b0, b1, base, hi); if (b.max < c.max && c.max == 0x3F800000) { far_one++; b.max = c.max; } }
+    if (k && a.max < 0x3F800000) { ok = far_only(l, b0, b1, base, hi); if (ok && memcmp(b1, base, z)) memcpy(b.tv, c.tv, sizeof b.tv);   /* (a run that keeps GEQUAL is no covering rectangle: fewer runs dropped, nothing else) */
+        if (b.max < c.max && c.max == 0x3F800000) { far_one++; b.max = c.max; } }
     if ((!ok || memcmp(&b, &c, sizeof b)) && !far_bad++) printf("first difference with far entries: list %d, %u ranges, max %08x / %08x\n", l, (unsigned)k, (unsigned)b.max, (unsigned)c.max);
     ta_farn[l] = 0;
 }

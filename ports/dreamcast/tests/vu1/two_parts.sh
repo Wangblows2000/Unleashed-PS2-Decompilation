@@ -81,11 +81,13 @@ static void put(const dc_nm1_ev_t *r, const uint32_t *u, uint32_t *d, uint32_t n
 #define dc_skin_e3(r, u, d, n, m) put(r, u, d, n, 9)
 #define U_ENV2(r, u, a, b, n, uv) (put(r, u, a, n, 0), put(r, u, b, n, 9))
 #define dc_skin_e13(r, u, a, b, n, uv, m) (put(r, u, a, n, 0), put(r, u, b, n, 9))
+#define dc_skin_e13p(r, u, a, b, n, uv, m) dc_skin_e13(r, u, a, b, n, uv, m)
 static void uv_pack(uint32_t *d, uint32_t n) { (void)d; (void)n; } static void ta_far_z(uint32_t *l, float z) { (void)l; (void)z; }
 static void eols(uint32_t *d, uint32_t n, uint32_t s) { for (; s; s &= s - 1) d[8 * (__builtin_ctz(s) - 1)] = EOL; d[8 * (n - 1)] = EOL; }
 static void far_to(uint32_t *d, uint32_t n, uint32_t a) { (void)d; (void)n; (void)a; out(1, d, 100); }
 C
 grep -m1 '^AI uint32_t top1(' $S
+sed -n '/^AI uint32_t flat(/,/^}/p; /^AI uint32_t flat_lane(/p; /^AI uint32_t flat_word(/,/^}/p; /^AI void fill(/p; /^AI uint32_t same_c(/,/^}/p; /^AI void cu(/,/^}/p; /^NI void cu_two(/,/^}/p' $S
 sed -n '/^AI uint32_t less(/,/^}/p; /^typedef struct .* ends_t;/p; /^AI uint32_t ends_of(/p; /^AI void ends(/,/^}/p; /^NI uint32_t skin_two(/,/^}/p' $S
 cat <<'C'
 static uint32_t slow, slow_at[64], most;

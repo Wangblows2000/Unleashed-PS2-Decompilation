@@ -44,6 +44,26 @@ static u64 rs = 0x9E3779B97F4A7C15ull;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
 static f32 rf(f32 s) { return ((int)(rnd() % 2000001) - 1000000) * 1e-6f * s; }
 #define FA(a) (*(f32 *)(uintptr_t)(a))
+/* the answers that 0x568BE0 keeps (capsule, triangle): asked again it does not search; with any one word changed that they depend on it does */
+static int kept_keys(void) {
+    if (mmap(PT(0x85F000), 0x1000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) == MAP_FAILED) return 1;
+    const u32 sa = C, sb = C + 0x80, ma = A + 0x100, mb = A + 0x180; int wrong = 0, n = 0;
+    M32(0x85F94C) = 0x100; memset(PT(A), 0, 0x1000);
+    M32(A) = sa; M32(A + 8) = ma; M32(A + 0x20) = sb; M32(A + 0x28) = mb; M32(sa) = 0x85F910; M32(sb) = D; M32(D + 0x3C) = 0x100; M32(sb + 0xC) = 5; M32(C + 0x100) = D + 0x100; M32(D + 0x10C) = 0x200;
+    for (int j = 0; j < 64; j += 4) M32(ma + j) = fw(rf(1)), M32(mb + j) = fw(rf(1)), M32(sa + 0x20 + j) = fw(rf(1)), M32(sb + 0x20 + j) = fw(rf(1));
+    FA(sa + 0x10) = FA(sa + 0x14) = FA(sb + 0x10) = 0.1f; FA(B + 4) = 1000.0f;
+    u32 at[64], k = 0;
+    for (int j = 0; j < 16; j++) if (j % 4 != 3) at[k++] = ma + 4 * j, at[k++] = mb + 4 * j, at[k++] = sa + 0x20 + 4 * j;
+    for (int j = 0; j < 12; j++) if (j % 4 != 3) at[k++] = sb + 0x20 + 4 * j;
+    at[k++] = sa + 0x10; at[k++] = sa + 0x14; at[k++] = sb + 0x10;
+    auto search = [&] { nl = 0; func_00568BE0(A, A + 0x20, B, C + 0x100); return nl > 0 && lg[0] == ma; };   /* 0x54D210 logs the matrix first */
+    for (u32 j = 0; j < k; j++, n++) {
+        cs = 1; search(); wrong += search();
+        M32(at[j]) ^= 1; if (!search()) { wrong++; printf("  kept in spite of a change at %x\n", at[j] - A); } M32(at[j]) ^= 1;
+    }
+    printf("test_phys3: %d words of the kept answers' keys, %d wrong\n", n, wrong);
+    return wrong;
+}
 int main() {
     if (mmap(PT(HEAP), 0x100000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) return 2;
     if (mmap(PT(0x872000), 0x1000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) == MAP_FAILED) return 2;
@@ -77,5 +97,5 @@ int main() {
         }
     }
     printf("test_phys3: 150000 each; mismatches 568BE0 %ld (%ld contacts), 5D9080 %ld (%ld log words)\n", bad[0], contacts, bad[1], words);
-    return bad[0] || bad[1];
+    return bad[0] || bad[1] || kept_keys();
 }

@@ -27,12 +27,12 @@ uint8_t ta_whole[TA_NCHUNKS];                    /* pvr_ta.c: chunks ta_opb_est 
 uint8_t ta_pool[32] __attribute__((aligned(32)));                              /* its address only: ta_look */
 uint32_t dc_vu1_kgen; volatile uint32_t dc_vu1_ta_sopen; int dc_vu1_ta_on; uint32_t dc_vu1n_fb_gen, dc_vu1n_fb_last[12]; const uint32_t *dc_vu1n_fb_g; uint32_t dc_vu1n_fb_n; dc_vu1_ta_t dc_vu1n_fb_k;
 int dc_vu1n_run_open(const uint32_t *t, int s) { (void)t; (void)s; return 0; } uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; return 0; }
-void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_ta_close(void) {} void gs_pvr_vu_cancel(void) {} void gs_pvr_vu_cull(uint32_t c) { (void)c; } uint32_t gs_pvr_uv_next; uint32_t gs_pvr_vu_uv16(float s, float t) { (void)s; (void)t; return 0; } float dc_skin_uvmax[2];
+void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t a) { (void)v; (void)a; } void dc_vu1_ta_close(void) {} void gs_pvr_vu_shut(void) {} void gs_pvr_vu_cancel(void) {} void gs_pvr_vu_cull(uint32_t c) { (void)c; } uint32_t gs_pvr_uv_next; uint32_t gs_pvr_vu_uv16(float s, float t) { (void)s; (void)t; return 0; } float dc_skin_uvmax[2];
 int gs_pvr_vu_depth(void) { return 0; } int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)k; (void)n; return 0; } int gs_pvr_vu_low(uint32_t n) { (void)n; return 0; }
 int gs_pvr_vu_mark(dc_vu1_mark_t *m, uint32_t a) { (void)m; (void)a; return 0; } int gs_pvr_vu_two(dc_vu1_out_t *o, const dc_vu1_mark_t *m, dc_vu1_ta_t *k, uint32_t a, uint32_t n) { (void)o; (void)m; (void)k; (void)a; (void)n; return 0; }
 void gs_pvr_vu_two_grow(dc_vu1_out_t *o) { (void)o; } void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int f) { (void)o; (void)k; (void)f; }
 int gs_pvr_vu_run(uint32_t p, dc_strip_s_t *s, int n) { (void)p; (void)s; (void)n; return 0; } void gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) { (void)k; (void)s; } void gs_pvr_vu_cull_end(void) {}
-uint32_t dc_tp_n; dc_tp_t *gs_pvr_tp_new(uint32_t n, uint32_t a, const float *z) { (void)n; (void)a; (void)z; return 0; } void gs_pvr_tp_flush(void) { }
+uint32_t dc_tp_n; dc_tp_t *gs_pvr_tp_new(uint32_t n, uint32_t a, const float *z) { (void)n; (void)a; (void)z; return 0; } void gs_pvr_tp_flush(void) { } void gs_pvr_vu_unseen(uint32_t p) { (void)p; } int gs_pvr_vu_area(void) { return 1; }
 void gs_pvr_vu_steps(const dc_vu1_ta_t *k) { (void)k; } int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; } int gs_pvr_vu_state(const uint32_t *t) { (void)t; return 0; } int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; (void)r; return 0; }
 static uint32_t sd = 0x1234567;
 static uint32_t rnd(void) { sd ^= sd << 13; sd ^= sd >> 17; sd ^= sd << 5; return sd; }
@@ -136,6 +136,7 @@ static void one(const uint32_t *const corner) {
     S.r->cull = rnd() & 1 ? PVR_CULLING_SMALL : PVR_CULLING_CW;
     for (int i = 0; i < 16; i++) { SL.N[i] = rf(-1, 1) * (i < 12 ? 1.0f / 32767 : 1.0f); SL.C[i] = rf(0, 40) * 0x1p23f; }
     SL.N[3] = rf(-1, 1) * 1e-4f; SL.N[7] = rf(-1, 1) * 1e-4f; SL.N[11] = rf(-1, 1) * 1e-4f; SL.N[15] = rf(-1, 1);
+    if (!env) { SL.N[3] = SL.N[7] = SL.N[11] = 0.0f; SL.N[15] = 1.0f; }      /* (dc_lit_c: lane 3 is 0 0 0 1, as rows() makes it) */
     for (int i = 0; i < 4; i++) SL.V[i] = rf(-1, 1) * (i < 3 ? 1e-4f : 1.0f);
     const float sz = rf(0.5f, 60);
     float p[3] = { rf(-30, 30), rf(-30, 30), rf(-30, 30) };
@@ -251,11 +252,11 @@ static void skin(void) {
         for (uint32_t i = 0; i < 8 * (N + 3); i++) A[i] = B[i] = rnd();
         ref_dc_skin_p(&K, r, A + 8, n, 0);
         uint32_t ok;
-        dc_strip_xm(mm + 16 * a);
-        if (two) { dc_skin_h(q, V, n); dc_strip_xm(mm + 16 * b); ok = dc_skin_p2(&k, q, V, n); } else ok = dc_skin_p1(&k, q, V, n);
+        const dc_nm1_run_t run[2] = { { (uint8_t)a, (uint8_t)b, (uint16_t)n } };   /* (several runs: tests/sh4/skin_runs.sh) */
+        ok = (two ? dc_skin_p2 : dc_skin_p1)(&k, q, V, run, 1, mm);
         K.lb = two ? NULL : mm; ref_dc_skin_n(&K, r, la, n);
-        if (two) { dc_strip_xm(mm + 16 * a); dc_skin_na(q->n, nl, n); dc_strip_xm(mm + 16 * b); dc_skin_nb(q->n, nl, n, &w1); dc_strip_xm(LM); dc_skin_nl(nl, n); }
-        else { dc_strip_xm(mm + 16 * a); dc_skin_n1(q->n, nl, n); }
+        if (two) { dc_skin_n2(q->n, nl, run, 1, mm, &w1); dc_strip_xm(LM); dc_skin_nl(nl, n); }
+        else dc_skin_n1(q->n, nl, run, 1, mm);
         dn += memcmp(la, nl, 12 * n) != 0;
         ref_dc_skin_c(one, la, A + 8, n, o); for (int i = 0; i < 16; i++) one[i] = SL.C[i];
         ref_dc_skin_c(one, la, A + 8, n, o); dc_skin_cu(one, nl, V, n, o);

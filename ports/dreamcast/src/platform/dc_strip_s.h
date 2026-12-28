@@ -34,7 +34,7 @@ typedef struct {
     float nq;                           /* far_to: more than any depth of the open run's batches that may reach 1, 0: none does */
     int wk;
     void (*fns[2])(const dc_strip_k_t *, const uint32_t *, uint32_t *, const uint32_t *);   /* fn without / with fog */
-    const dc_rows_t *mr;                /* M is these rows' with gs_pvr.c's present scale and offset, undivided; NULL: not known */
+    const dc_rows_t *mr;                /* M is these rows' with gs_pvr.c's present scale and offset, by zi; NULL: not known */
     uint32_t wgen;                      /* counts the changes of nw, from 1 */
     uint32_t u16;                       /* the open run's header says 16-bit texture coordinates (gs_pvr_vu_run_open); 2: no offset colour, no fog, no alpha table: dc_strip_h may write its entries */
     float um, vm;                       /* the mesh's largest |u|, |v| in its records' units; 3e38: not known, or not from its records */
@@ -58,10 +58,11 @@ extern dc_strip_s_t dc_strip_s;
 /* Meshes kept (docs/DIRECT_DRAW.md "Two passes"): the DMA chain and the GS state of up to DC_TP_MAX meshes first, their strips after, so that the two sets of code do not
  * push each other out of the 8 KB code cache at every mesh.  A record: what the state build left in cur and fk (everything else of them is the same for all records:
  * a change of target, offset or scissor runs the queue first) and the mesh; K: the constants rows() made for it, where it made them, shared by meshes that have the same.
- *   gs_pvr_tp_new(need, a, zl)   behind a gs_pvr_vu_run that gave room: a record for the state as it stands, need entries at most, a: its smallest vertex alpha, zl: gs_pvr.c, for a mesh with depths beyond the range known, else NULL; the caller fills h, K, in and counts it (dc_tp_n).  NULL: not this one
+ *   gs_pvr_tp_new(need, a, zl)   behind a gs_pvr_vu_run that gave room: a record for the state as it stands, need entries at most, a: its smallest vertex alpha, zl: gs_pvr.c, for a mesh with depths beyond the range known, else NULL; the caller fills h, K, in and counts it (dc_tp_n).  NULL: not this one;
+ *                                DC_TP_FULL: no room behind the ones waiting, but perhaps once they are drawn.  need | DC_TP_CUT: with triangles cut at the near plane or the window
  *   gs_pvr_tp_flush()        the records' strips, in order; before anything that draws, cuts or ends a scene, writes a vertex register, starts a list or runs a VU program (its kernel's
  *                            records and batch constants lie in the same buffers: before it starts, not when it draws) */
-#define DC_TP_MAX 8u
+#define DC_TP_MAX 16u
 typedef struct {
     uint32_t hdr[8];
     float ua, ub, va, vb;
@@ -72,6 +73,8 @@ typedef struct {
     uint32_t in;                        /* dc_strip.c kin: whole()'s answer for the drawn area it was kept with (K->wok) */
 } __attribute__((aligned(32))) dc_tp_t;
 extern uint32_t dc_tp_n;                          /* records waiting */
+#define DC_TP_FULL ((dc_tp_t *)(uintptr_t)1)
+#define DC_TP_CUT 0x80000000u
 dc_tp_t *gs_pvr_tp_new(uint32_t need, uint32_t a, const float *zl);
 void gs_pvr_tp_flush(void);
 #ifndef DC_NOSTATS
@@ -87,6 +90,9 @@ void dc_strip_regs(void);                         /* dc_strip.c: dc_vu1n_fb_last
 #define DC_TP_SYNC() do { if (__builtin_expect(dc_tp_n != 0, 0)) gs_pvr_tp_flush(); } while (0)
 struct dc_vu1_ta;
 int gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need);
+void gs_pvr_vu_shut(void);                        /* a batch is open: ends as dc_vu1_ta_close ends it, without the kernels' part where it is a run's (gs_pvr.c vu_plain) */
+void gs_pvr_vu_unseen(uint32_t prim);             /* a mesh of which nothing shows, its state not built: its packets' PRIM ends the strip before it (gs_pvr_vu_run does that for the others) */
+int gs_pvr_vu_area(void);                         /* s->nw, that of the last gs_pvr_vu_run, is still the target's: nothing of it was built anew since */
 void gs_pvr_vu_cull_end(void);                    /* the run's batch is closed, the culling back to SMALL */
 void gs_pvr_vu_run_open(struct dc_vu1_ta *k, dc_strip_s_t *s);
 #endif

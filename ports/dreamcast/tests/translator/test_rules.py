@@ -1676,6 +1676,15 @@ try:
     mm27 = abiwidth.decl_def_mismatches(us, {'func_001FF660': us[0]})
     check('abiwidth decl_def_mismatches: the s32 declaration of a u64 definition is reported, the u64 one is not',
           [(os.path.basename(u[0]), n, g, a, b) for u, n, g, a, b in mm27] == [('bad.cpp', 'func_001FF660', 'a1', 'i', 'L')], mm27)
+    # the answers kept from link to link (facts.pickle): asked again only when the file or the code that answers changed
+    fp27 = os.path.join(tmp, 'facts'); n27 = []; q27 = lambda f=us[0][0]: abiwidth.fact(f, 'q', lambda: (n27.append(f), open(f).read())[1])
+    a27 = q27(); abiwidth.facts_save(fp27, 'v1', True); abiwidth.facts_load(fp27, 'v1')
+    check('abiwidth facts: kept for the next link', q27() == a27 and len(n27) == 1, n27)
+    check('abiwidth facts: the same mismatches from the kept answers', abiwidth.decl_def_mismatches(us, {'func_001FF660': us[0]}) == mm27)
+    abiwidth.facts_load(fp27, 'v1'); open(us[0][0], 'a').write('// x\n')
+    check('abiwidth facts: a changed file is read again', q27() != a27 and len(n27) == 2, n27)
+    abiwidth.facts_load(fp27, 'v2'); q27(us[0][0]); check('abiwidth facts: another version of the code asks again', len(n27) == 3, n27)
+    abiwidth.facts_load('', '')
 finally:
     shutil.rmtree(tmp)
 fb27 = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
@@ -1815,7 +1824,7 @@ n31b, bad31b = native_closure.check(os.path.join(d31, 'closure.txt'), [os.path.j
 check('native_closure: without --wrap the wrapped name must be in the closure itself', 'func_00100050 (not in the game link)' in bad31b, bad31b)
 shutil.rmtree(d31, ignore_errors=True)
 mk31 = open(os.path.join(PORT, 'Makefile')).read()
-check('native_closure runs before the final link (Makefile)', 'python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)"' in mk31
+check('native_closure runs before the final link (Makefile)', 'python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)' in mk31
       and mk31.index('tools/native_closure.py') < mk31.index('\t$(GAME_LINK)\n'))
 
 # 34. weak_undef (tools/weak_undef.py, run after the final link): every weak-undefined symbol in the game ELF is

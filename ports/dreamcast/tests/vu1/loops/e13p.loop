@@ -1,0 +1,63 @@
+! e13 with both layers' u v packed in the same pass (as dc_skin_uv: read back from the entry, r13 = 0x8000) and the vertex two strips' words ahead prefetched
+! fr6 is 1 and fr7 is 0 before the loop, and they stay it: the matrix has the rows 0 0 1 0 and 0 0 0 0
+! `mov.l r8,@r4 !L !W44` and `@r7 !W45` before the others stand for movca.l r0 (whose r0 is any value)
+.sz 1
+.free fr6 fr7
+.ptr r6 6
+.ptr r4 32
+.ptr r7 32
+.ptr r3 6
+	mov.w	@(12,r6),r0
+	add	r5,r0
+	pref	@r0
+	mov.w	@r6+,r14
+	mov.w	@r6+,r1
+	mov.w	@r6+,r2
+	add	r5,r14
+	pref	@r3
+	add	#6,r3
+	lds	r1,fpul
+	float	fpul,fr4
+	lds	r2,fpul
+	float	fpul,fr5
+	fmov	fr4,fr0
+	ftrv	xmtrx,fv4
+	fmul	fr8,fr0
+	fmul	fr10,fr1
+	fadd	fr9,fr0
+	fadd	fr11,fr1
+	mov.l	@r14,r9
+	fmov	@r14+,fr2
+	fmov	@r14+,fr12
+	fmov	@r14+,fr14
+	mov.l	r8,@r4	!L !W44
+	add	#32,r4
+	fmov	fr14,@-r4	!L !R44
+	fmov	fr0,@-r4	!L !R44 !W40
+	mov.l	@r4,r11	!R40
+	mov.l	@(4,r4),r12	!R40
+	add	r13,r11
+	add	r13,r12
+	swap.w	r11,r11
+	xtrct	r11,r12
+	mov.l	r12,@r4	!L
+	fmov	fr12,@-r4	!L !R44
+	fmov	fr2,@-r4	!L !R44 !W41
+	mov.l	r8,@r4	!L !R41
+	add	#32,r4
+	mov.l	r8,@r7	!L !W45
+	add	#32,r7
+	fmov	fr14,@-r7	!L !R45 !W42
+	mov.l	r9,@r7	!L !R42
+	fmov	fr4,@-r7	!L !R45 !W43
+	mov.l	@r7,r1	!R43
+	mov.l	@(4,r7),r2	!R43
+	add	r13,r1
+	add	r13,r2
+	swap.w	r1,r1
+	xtrct	r1,r2
+	mov.l	r2,@r7	!L
+	fmov	fr12,@-r7	!L !R45
+	fmov	fr2,@-r7	!L !R45 !W46
+	mov.l	r8,@r7	!L !R46
+	add	#32,r7

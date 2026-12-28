@@ -39,7 +39,6 @@ uint32_t func_00636AB0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_006372C0(uint32_t, uint32_t, uint32_t);
 uint32_t func_005E36B0(uint32_t, uint32_t, uint32_t);
 uint32_t func_005483E0(uint32_t, uint32_t, uint32_t);
-uint32_t __real_func_005838C0(uint32_t, uint32_t);
 #define A32(p) ((uint32_t)(uintptr_t)(p))
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define F(a) (*(volatile float *)(uintptr_t)(a))
@@ -449,14 +448,53 @@ uint32_t __wrap_func_00636540(uint32_t sim, uint32_t step) {
     return 0;
 }
 
-/* The original compares every lost pair with every made one while one list has less than 32 (Lancer 0x28: about 154 x 170 an update, 4.3 ms); with 32
- * and more in both it has its hash table.  Here the shorter list goes into a small table and the longer one is read once.  A pair takes the first equal one that is
- * left, so in lists with equal pairs the same ones stay, in the same order; what lies behind the new ends is not the original's. */
+/* The original compares every lost pair with every made one while one list has less than 32 (Lancer 0x28: about 154 x 170 an update, 4.3 ms).  Here the shorter
+ * list goes into a small table and the longer one is read once.  A pair takes the first equal one that is left, so in lists with equal pairs the same ones stay, in
+ * the same order; what lies behind the new ends is not the original's. */
 static inline __attribute__((always_inline)) uint32_t ki_pkey(uint32_t x, uint32_t y) { const uint32_t h = x + y; return (h >> 4 ^ h >> 10) & 63; }   /* the same for (y, x) */
+/* 32 and more in both lists: another rule (the original's hash table, 0x5495C0 / 0x5496A0 / 0x549380).  Of equal made pairs the first stays with their number; a lost
+ * pair takes one from it and goes, and with the last one the made pair goes too.  The number: index of the first << 8 | how many, as there; 0 = used up.
+ * A made pair with 0 as its first body is dropped, as there. */
+static __attribute__((noinline)) void ki_many(const uint32_t made, const uint32_t lost, const uint32_t nm, const uint32_t nl) {
+    uint32_t m = 64;
+    while (m < nm && m < 1024) m *= 2;
+    uint32_t *const num = (uint32_t *)(uintptr_t)ki_get(6 * nm + 2 * m);
+    uint16_t *const next = (uint16_t *)(num + nm), *const at = next + nm;
+    uint32_t *const a = (uint32_t *)(uintptr_t)W(made), *const b = (uint32_t *)(uintptr_t)W(lost);
+    for (uint32_t i = 0; i < m; i++) at[i] = 0xFFFF;
+    for (uint32_t i = 0; i < nm; i++) {
+        const uint32_t x = a[2 * i], y = a[2 * i + 1], h = x + y;
+        uint16_t *const l = &at[(h >> 4 ^ h >> 10) & (m - 1)];
+        uint32_t c = *l;
+        for (; c != 0xFFFF; c = next[c]) if (a[2 * c] + a[2 * c + 1] == h && (a[2 * c] == x || a[2 * c] == y)) break;
+        if (c != 0xFFFF) { num[c]++; a[2 * i] = 0; continue; }
+        num[i] = i << 8 | 1; next[i] = *l; *l = (uint16_t)i;
+    }
+    uint32_t keep = 0;
+    for (uint32_t i = 0; i < nl; i++) {
+        const uint32_t x = b[2 * i], y = b[2 * i + 1], h = x + y;
+        uint32_t c = at[(h >> 4 ^ h >> 10) & (m - 1)];
+        for (; c != 0xFFFF; c = next[c]) if (num[c] && a[2 * c] + a[2 * c + 1] == h && (a[2 * c] == x || a[2 * c] == y)) break;
+        if (c != 0xFFFF) {
+            const uint32_t v = num[c];
+            if ((v & 0xFF) < 2) { num[c] = 0; a[2 * (v >> 8)] = 0; } else num[c] = v - 1;
+            continue;
+        }
+        b[2 * keep] = x; b[2 * keep + 1] = y; keep++;
+    }
+    const uint32_t cl = W(lost + 8) & 0x3FFFFFFFu, cm = W(made + 8) & 0x3FFFFFFFu;
+    if ((int32_t)cl < (int32_t)keep) func_005483E0(lost, keep < 2 * cl ? 2 * cl : keep, 8);
+    W(lost + 4) = keep;
+    uint32_t k = 0;
+    for (uint32_t i = 0; i < nm; i++) { const uint32_t x = a[2 * i], y = a[2 * i + 1]; if (x) { a[2 * k] = x; a[2 * k + 1] = y; k++; } }
+    if ((int32_t)cm < (int32_t)k) func_005483E0(made, k < 2 * cm ? 2 * cm : k, 8);
+    ki_put((uint32_t)(uintptr_t)num);
+    W(made + 4) = k;
+}
 uint32_t __wrap_func_005838C0(uint32_t made, uint32_t lost) {
     const uint32_t nl = W(lost + 4), nm = W(made + 4), swap = nl > nm, ns = swap ? nm : nl, nb = swap ? nl : nm;
     uint32_t keep = nl;
-    if ((int32_t)ns >= 32) return __real_func_005838C0(made, lost);
+    if ((int32_t)ns >= 32) { ki_many(made, lost, nm, nl); return 0; }
     if ((int32_t)ns > 0) {
         uint32_t *const s = (uint32_t *)(uintptr_t)W(swap ? made : lost), *const b = (uint32_t *)(uintptr_t)W(swap ? lost : made);
         uint32_t head[16], left = 0xFFFFFFFFu >> (32 - ns), k = 0;
@@ -520,4 +558,65 @@ void __wrap_func_005999E0(uint32_t s_, uint32_t m_, uint32_t out_, float margin)
         out[4] = e + p;
         out[0] = -e + p;
     }
+}
+
+/* ---- convex hull of eight points (0x6461B0, hkGeometryUtility) ----
+ * A change of Sonic's parameters (0x1D7330: a boost begins or ends) builds his three attack volumes again, each the hull of eight corners made from four
+ * parameters, 2-3 ms apiece and always the same few.  The result depends on the points alone (test_hull.sh; but for the corners' fourth word, which the original leaves as it finds it), so the last ones are kept: the three arrays word by
+ * word, in blocks as large as the original's.  More points, or a hull with more faces than these: the original each time. */
+enum { HU_N = 4, HU_PT = 8, HU_F = 12 };
+static struct { uint32_t key[3 * HU_PT], n[3], cap[3], v[4 * HU_PT + 3 * HU_F + 4 * HU_F]; } hu_e[HU_N];   /* n[0] = 0: empty */
+static uint8_t hu_next;
+extern uint32_t __real_func_006461B0(uint32_t, uint32_t, uint32_t, uint32_t);
+#if defined(__sh__) && !defined(DC_NOSTATS)
+extern int printf(const char *, ...);
+/* 0: given back, 1: built and kept, 2: not of eight points or not kept.  A line at the 1st, 2nd, 4th .. 64th and every 64th */
+static void hu_count(const int k) {
+    static uint32_t c[3];
+    c[k]++;
+    const uint32_t n = c[0] + c[1] + c[2];
+    if (!(n & (n < 64 ? n - 1 : 63))) printf("hulls: %lu, given back %lu, built %lu, others %lu\n", (unsigned long)n, (unsigned long)c[0], (unsigned long)c[1], (unsigned long)c[2]);
+}
+#else
+#define hu_count(k) ((void)0)
+#endif
+uint32_t __wrap_func_006461B0(uint32_t in, uint32_t geom, uint32_t planes, uint32_t how) {
+    static const uint8_t max[3] = { HU_PT, HU_F, HU_F }, words[3] = { 4, 3, 4 };
+    const uint32_t out[3] = { geom, geom + 12, planes };
+    uint32_t key[3 * HU_PT], fresh = W(in + 4) == HU_PT && W(in + 8) == 12 && how == 1;
+    for (int k = 0; k < 3; k++) fresh &= W(out[k] + 4) == 0 && W(out[k] + 8) == 0x80000000u;
+    if (!fresh) { hu_count(2); return __real_func_006461B0(in, geom, planes, how); }
+    const uint32_t p = W(in);
+    for (uint32_t i = 0; i < 3 * HU_PT; i++) key[i] = W(p + 4 * i);
+    for (uint32_t e = 0; e < HU_N; e++) {
+        uint32_t i = 0;
+        if (!hu_e[e].n[0]) continue;
+        while (i < 3 * HU_PT && hu_e[e].key[i] == key[i]) i++;
+        if (i < 3 * HU_PT) continue;
+        const uint32_t *v = hu_e[e].v;
+        for (int k = 0; k < 3; k++) {
+            const uint32_t n = hu_e[e].n[k] * words[k];
+            func_005483E0(out[k], hu_e[e].cap[k] & 0x3FFFFFFFu, 4 * words[k]);
+            uint32_t *const d = (uint32_t *)(uintptr_t)W(out[k]);
+            for (uint32_t j = 0; j < n; j++) d[j] = v[j];
+            W(out[k] + 4) = hu_e[e].n[k];
+            v += max[k] * words[k];
+        }
+        hu_count(0);
+        return 0;
+    }
+    __real_func_006461B0(in, geom, planes, how);
+    for (int k = 0; k < 3; k++) if (!W(out[k] + 4) || W(out[k] + 4) > max[k] || W(out[k] + 8) >> 31) { hu_count(2); return 0; }   /* nothing, too much, or a block that is not the array's own */
+    hu_count(1);
+    const uint32_t e = hu_next;
+    hu_next = (uint8_t)((e + 1) % HU_N);
+    uint32_t *v = hu_e[e].v;
+    for (uint32_t i = 0; i < 3 * HU_PT; i++) hu_e[e].key[i] = key[i];
+    for (int k = 0; k < 3; k++) {
+        const uint32_t *const s = (const uint32_t *)(uintptr_t)W(out[k]);
+        hu_e[e].n[k] = W(out[k] + 4); hu_e[e].cap[k] = W(out[k] + 8);
+        for (uint32_t j = 0; j < hu_e[e].n[k] * words[k]; j++) v[j] = s[j];
+        v += max[k] * words[k];
+    }
+    return 0;
 }

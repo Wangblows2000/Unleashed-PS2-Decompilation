@@ -562,7 +562,7 @@ _Static_assert(TA_OPB_OP == TA_OPB_TR, "ta_opb_words");
  * pointers and the renderer's estimate, vertex buffer, streamed scenes checked, scenes ended by the pointer bound. */
 #ifndef DC_NOSTATS
 #define TA_CHK_EVERY 7u
-#define TA_CHK_STRM 3u
+#define TA_CHK_STRM 31u   /* about 30 ms a scene: at 3 every third update of a statistics disc took 100 ms */
 #define TA_TW 20
 #define TA_TH 15
 static const uint8_t chk_bin[TA_NLISTS] = { TA_OPB_OP, TA_OPB_PT, TA_OPB_TR };     /* words per tile block */
@@ -775,7 +775,7 @@ static void chk_frame(void) {
         ck.scenes = ck.verts = ck.degen = ck.opb_peak = ck.vb_peak = ck.tmax = ck.tmax_at = ck.ptrs_peak = 0; ck.xmax = ck.ymax = ck.zmax = 0;
     }
 }
-#define CHK_ENTRIES(l, p, n) do { if (ck.on) chk_entries((l), (const uint32_t *)(const void *)(p), (n)); } while (0)
+#define CHK_ENTRIES(l, p, n) do { if (ck.on) { const uint64_t t_ = timer_us_gettime64(); chk_entries((l), (const uint32_t *)(const void *)(p), (n)); dc_perf_chk_us += (uint32_t)(timer_us_gettime64() - t_); } } while (0)   /* not the update's time */
 #else
 #define CHK_ENTRIES(l, p, n) ((void)0)
 #define chk_open(a, n, p) ((void)0)

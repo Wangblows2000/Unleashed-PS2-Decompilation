@@ -1531,4 +1531,81 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Cause: the game copies FBP 0 to the display, then clears it in 32-pixel columns for the next picture, before the DISPFB write. After a cut the scene took the kept depth masks along (`ta_zkeep`), so the clear went behind them into
   the translucent list and was rendered as a scene. `emit_sprite` now drops the masks at the first column when the picture has been sampled since it was drawn.
 - Standing still evicts nothing play needs (0-2 stores a second); the first long update after it (367 ms) is six pages of entry 3059 asked for the first time there: in file_order.txt since 2a9b7d2a0.
-- Test: pvrtest_strm case 43. Late 0x07 has no such updates (one of 305 ms: code pages and drive).
+- Test: pvrtest_strm case 43, with the end of the DMA chain before the copy as in the game (without it the case passed with the old source too): old 0 of 12 clears are no scene, 5 background copies a picture, `promoted` +1; now 12 of 12, 3, 0. Late 0x07 has no such updates (one of 305 ms: code pages and drive).
+## hw-palbank (2026-12-28): a 256-colour palette finds its bank. NOT run in the game yet
+- Overlay N rose in Moray, Keeper and Dragoon (c24 game disc). In the statistics run of Moray (boss23b) it is `pal full` 0 -> 100 in 364 frames and `no-tex` +100; no-tex, `zq force` and VRAM failures of all other logs looked at are 0.
+  A 16-colour palette took any never-used unit before an old one, so after 49 of them since the boot all four banks held some; a stage that draws with 30 to 40 kept every bank busy and the PAL8 button prompts were not drawn, one draw lost a frame.
+- Now one bank is left to the 256-colour ones, and emptied within a frame if the stage has filled it. Host: tests/pvr/inflight.sh, nine palette loads: at most 1 to 4 draws lost, 300 to 600 with the old source in five of them. No ms.
+
+## hw-env3 (2026-12-28): environment-mapped skinned parts. NOT run in the game yet, gain estimated
+- Two-bone normals are blended once, u v come straight from the normal, both layers' entries are written in one pass (dc_strip.c, dc_skin_sh4.c). Estimate: -2 ms in Egg Moray (0x3A), whose skinning was 12 ms on c23ks.
+- Host: skin_env 20,254 vertices, 0 entries off; two_rest, two_parts (6,000 meshes) and skin_all pass.
+## hw-hdr (2026-12-28): the VIF1 chain read by rows, registers that change together in one tag. NOT run in the game yet, gain estimated
+- c24, cache model, 5 updates: `dma_chain1` 0.8-1.6 ms an update (0x06 by day 1.34 for 973 tags), a third of it instruction cache misses, because every consumer threw its code out. `row_read` / `row_run` (VU1.md). Estimate: -0.3 to -0.6 ms.
+- `GP_REGS_CODE`: one cnt tag for two registers and more (dc_gspacket.c dc_gp_flush_now, gs_pvr.c gs_pvr_regset). The register writes cost only about 0.2 ms before: estimate -0.05 to -0.1 ms.
+- Not worth more work: in c24 half of `gp_regs` is the comparison sum of test builds; `build_state`, `state_key` and `gs_pvr_vu_run_open` have no single hot spot. In Gaia 1 (0x2E) `state_full` and `geo_build` ran 107 times an update on c24, 1.4 ms;
+  a4f10078a (ZMSK alone is no new target) came after it: to be looked at on a c25 trace.
+- Host: walk_eq, 6d49c196e against 0048b086e: GIF data and VU1 state equal on corpus_nc, tue3 and skb converted anew by vmc_nm1.py, and the chain with records equal to the one with packets. Convert again before use: *_n4.vmc files left from an older
+  packet form are read as garbage and give another hash for every memory layout. `dc_nnmesh_call` always declines in this test (dc_strip_run is not linked): its inside is covered by call_eq.sh only. gp_rec.sh equal, gs_pvr_regset 0 of 1,000,000 differ.
+## hw-tproom (2026-12-28): more meshes are kept for the second pass. NOT run in the game yet, gain estimated
+- Kept only with 6 chunks left behind it, a mesh was refused between 9 unused chunks of the pool's 32 and the 4 at which the pool is sent. Now 2 chunks, 6 only with a mesh in the queue that is cut at the near plane or the window; and a mesh
+  without room behind the waiting ones begins the next queue instead of being drawn at once (`DC_TP_FULL`). Estimate: -0.2..-0.4 ms a stage.
+- `run_eq.sh`, hw-c26 6d49c196e against this: kept 1,068 -> 1,372 of 3,624 meshes, lists sent 694 = 694; 47 of 48 frames equal as shown. The script says FAIL for frame 2: one mesh (51 vertices) the old build left to the old calls near the
+  pool's end is now kept, so its fog comes from the PVR's table and not from its vertices (gs_pvr.c `fog_other`); position, depth, texture, colour equal. Room as the cause is read from the code, not traced.
+  A GIF strip without PRIM right behind such a mesh gets its last two vertices without fog, kept or not; only the test makes one.
+- N in the bosses (hw-palbank): a RAM dump after Dragoon (c24 game disc) has `dc_perf_lost` 184 = `pal_full` 184, with units of the last picture in all four banks.
+## hw-upl26 (2026-12-28): what is left of the list block, and the pages of a pause. NOT linked, NOT run in the game yet
+- Late 0x07 (c24, cache model, 5 updates, checks out): 12.4 ms "GS state, TA lists" is flat. Largest: `ta_opb_est` 1.6 (not on the console since c25), `gp_regs` 0.8, `gs_pvr_vu_run_open` 0.7, `build_state` 0.6, the display list walk 0.5, `tz_pass` 0.5, `ta_grow` with its callers 0.4;
+  texture packets 2.0 in seven functions. On c25's trial disc (boss Raybird) the packets are at 0.8 for 253 of them, `rs_wake` 0.1. No single cause of 0.5 ms is left there.
+- `tz_pass` read the header and the last vertex of every far run also in the opaque and punch-through lists, 1.9 us a run in instructions alone (139 runs an update late in 0x07; 0.9 ms at the start of 0x4E). Once the written depth is at the ranges' bound,
+  header and range are passed over with one word read. Estimate: -0.15 ms late in 0x07, -0.3 at the start of 0x4E.
+- test_ta_pass self: old and new source give the same result, 215,595 entries fewer read. With both it ended with rc 1: in 2 of 1,094,332 lists a run that may keep GEQUAL was not noted as a covering rectangle; the test allows that now.
+- Pause: opening or closing it read three code pages from the disc one after the other in 9 of 9 pauses (ad175, c24: 0.4 s, 1.1 s in 0x4E), at 00367720, 00368010, 002C2140, all in the tier rare. The 24 functions (7.3 KB) of a pause that lay in rare or warm
+  now stand behind the restart's at the head of warm. 27 others stay in next and menu: one of them was read once. From two stages, "Restart Stage" is not in it.
+## hw-occl (2026-12-27): mesh sets behind the course are not drawn. NOT run in the game yet, ms NOT measured
+- RAM images of c20, the C kernel and the patches of faces.py on the drawn meshes, back faces culled; hidden mesh sets / vertices with the best 8 patches: 0x06 d2 51 / 4,103 of 22,150, d6 43 / 2,587 of 22,183, d4 13 / 1,388 of 20,211, d5 3 / 24, d0 0; Dragon Road b0 10 / 412, c0 0, c1 0 (5 / 281 with 16). No set with a visible pixel was hidden.
+- The rule that picks 12 of them by looks finds 48-51, 42 and 13-16 sets in d2, d6 and d4, none in b0 and c1.
+- Upper bound (aa48e675184142b14, TA data of 0x06): 9-73 % of the vertices belong to draws without a visible pixel.
+- Value: table-c19 gives 0.08-0.17 ms a mesh and 0.33-0.69 us a vertex, so an estimated 6 / 5 / 2 ms in d2 / d6 / d4 less about 0.4 ms for the test (estimate too), nothing elsewhere.
+- Flat convex faces alone, the first idea, hide 0-20 sets in 0x06; patches may be uneven, concave and holed.
+
+## How much is skinned (2026-12-27): counted, nothing worth code found
+- Count build of c22, 0x2E (116 pictures) / 0x4E (315): 7,656 / 5,965 parts, 796,224 / 636,809 vertices, 1,451,392 / 1,304,752 entries.
+- Wholly out of the picture 0 / 35 parts (0.7 % of the vertices; the early-out of hw-skin4 takes them), turned away as a whole 0 / 0.
+- Drawn in two layers 3,828 / 0 parts: position, depth and light are made once, only the entries twice (dc_skin_e3, 28 cycles each).
+- All vertices on one bone 14 % / 40 %: one matrix a part already, 36 cycles a vertex against 92 with two bones (cache model).
+- Bone and light as in the last picture 7 % / 4 % of the vertices: kept colours would give an estimated 0.1-0.15 ms and cost RAM. Not done.
+- m60 not counted. An update that is not drawn skins nothing (by code).
+
+### hw-skinl (901e1da8d) and hw-stopen: skinned loops by runs, a batch's end (28 Dec 2026)
+- hw-skinl: `dc_skin_p1 / p2 / n1 / n2` go through a part's bone runs themselves (Gaia 1: runs of 13 and 4.3 vertices, a call each before). `tests/sh4/skin_runs.sh`: 34,524 vertices in 6,252 runs bit-equal, four planted faults seen.
+  Estimate from a c24 trace: -1.0..-1.2 ms in Gaia 1 and Moray, -0.1 in stages; not traced since.
+- hw-stopen: `dc_strip.c` ends an open batch with gs_pvr.c's own `vu_close` (`gs_pvr_vu_shut`) instead of the kernels' way (`dc_vu1_caller_fp`, `fb_end`, `gs_pvr_vu_end`), which stays for a batch with a new depth sample, unfinished entries or a
+  depth step still to apply. On Lancer's c25 trace 57 of 125 batches an update ended there. `late_tr` and `run_ended` are called only when the state's own list has ended, their first question (Lancer: 117 and 131 calls an update that did nothing).
+  Estimate -0.2..-0.3 ms where a list ends early, less elsewhere; not traced.
+- hw-stopen, second patch (1ebdde84a, `build_state`'s short way for the other GS context, `geo.same`): taken out of hw-c26 again. `run_eq.sh` 41cdcc5f9 against 3f10c51b5 with two-layer meshes and culling: 5 of 48 frames differ; cause open.
+- hw-stopen2: it is back with the remembered headers (`lh`) dropped at a change of context, as `state_full` does. That was the whole difference: without it a layer's
+  header could be left out as the list's last one, so lists were cut elsewhere. `run_eq.sh` on the same corpora against 41cdcc5f9: 48 frames, 2,596 lines, 0 differ.
+  Estimate -0.3 ms in Gaia 1 and Moray (63 to 76 `state_full` calls an update on c25), not traced. Whether leaving the header out is right too: open.
+## hw-dgn (2026-12-28): Egg Dragoon (0x57) split. NOT run in the game yet, gain estimated
+- c23b, two windows, cache model x 1.14: 68.5 / 71.3 ms without the checks. Against five other bosses of the same disc its own part was the effect models through the VU1 kernels (~3.5), the pointer bound
+  (~2.5: `ta_opb_words`, `ta_opb_est`), single particle quads (~0.9), key frame poses (0.7). All but the last are changed since (hw-nep, `opb_near`, `dc_quads_draw`). No window of c24 or later exists yet.
+- Poses (`dc_motion.c`; 80 nodes, 318 played tracks an update): tracks read once and walked by a pointer, the "once" range without a call, a key's search and its reading in one loop, 16-bit angles out of line,
+  no walk over the last node's tracks for the nodes behind it. Estimate from the instructions -0.25 ms there; `th-motion` 0 differences in 200,000 calls, 9 controls fail as required.
+
+## hw-pho (2026-12-28): Egg Phoenix (0x46) split. NOT run in the game yet, gain estimated
+- c23b, two windows, cache model x 1.14: 69.7 ms without the checks; about 55 when every function is scaled by what the bee, kee and lan windows gained from c23b to c25b.
+  Its own part against five other bosses: the two-layer skin (`skin_two` 1.3, `dc_skin_e3` 0.7, `dc_skin_e1` 0.5: changed since, hw-e13p), 19 effect nodes born and gone an update, more strips in the arena.
+- Effect set-up (0x102DC0), about 1.9 ms with its callees: tangent and cosine of the key angles were made 254 times an update out of the emitters' own fixed angles, and every random number was a call.
+  Now the last 32 angles' values are kept (512 bytes) and a particle's 21 numbers are made in one loop; an emitter without a birth no longer counts the effect's nodes. Estimate -0.45 ms.
+  `test_emit` 40,000 and `test_partupd` 100,000 cases, 0 differ.
+## hw-queue16 (2026-12-28): up to 16 kept meshes wait instead of 8. NOT run in the game, gain estimated
+- c24, 0x4E's start (f4E): strip start and list open cost 3,400 cycles of instruction and 2,300 of data misses a run, for only 15 % of the meshes were kept: 132 of 179 refused as a list had ended (cured by 42010bd95, in c25), not for room.
+  `gs_pvr_vu_run_open` loads 460 cycles of code a mesh there, 243 at 0x07 with 76 % kept in queues of 4.2. No single line is worth a patch; a shorter open for a mesh that differs in its texture only would save about 50 of its 350 cycles: not written.
+- Estimate for 16: -0.1..-0.3 ms where many static meshes follow each other. About 2 KB of .bss.
+## hw-chkrate (2026-12-28): a statistics disc checks one large scene in 31, not every third
+- Stage 0x18 on c25's statistics disc: 24 % of the updates in play took 100 ms or more, in a strict rhythm: each third one, about 97 ms between two of 43. In the traces the checked update has 11.52 M instructions against
+  5.77 M, and the whole difference is `chk_entries`, `chk_unit_close` (pvr_ta.c, TA_CHK_STRM) and `itp_entries` (ta_itp.h, ITP_EVERY): no work of the game. 0x4E has them too.
+- Now 1 in 31 for both, and the stream check's time is left out of the update's (dc_perf_clock), as ta_itp.h's was. Statistics builds only: NOSTATS and bench discs are the same program as before.
+- Taken off, 0x18 in play is about 52 ms an update, not 63.9 (estimate: each third update set to the mean of its neighbours). Figures of whole runs of statistics discs up to c25 contain the check; a disc after it looks better by that alone.
+- The guards (PVR-GUARD, peaks of PVR-PEAK) see a tenth of the scenes they saw.
