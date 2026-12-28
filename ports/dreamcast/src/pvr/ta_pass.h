@@ -39,7 +39,7 @@ static __attribute__((noinline)) void tz_far_chk(int l, uint32_t s, uint32_t e) 
     const int32_t m = ta_farz[l] > 0x3F800000 ? ta_farz[l] + TZ_ULP : 0x3F800000;
     for (; s < e; s++) {
         const uint32_t *const p = ta_entry(l, s);
-        if ((p[0] >> 29 != 7 || (int32_t)p[3] >= m) && ++tz_bad <= 4)
+        if (p[0] >> 29 != 4 && (p[0] >> 29 != 7 || (int32_t)p[3] >= m) && ++tz_bad <= 4)   /* (4: ta_pack's copies of the header) */
             printf("PVR-GUARD far entry is none #%lu: list %d entry %lu: %08lx depth %08lx\n", (unsigned long)tz_bad, l, (unsigned long)s, (unsigned long)p[0], (unsigned long)p[3]);
     }
 }
@@ -230,6 +230,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                         if (in && n > 1 && TZ_FAR) { s -= n - 1; DC_STAT(tz_rd -= n - 1); break; }
                     }
                 } else if (c >> 29 == 4) {
+                    if (l != TA_TR) while (n > 1 && p[8] >> 29 == 4) { p += 8; n--; }   /* (the last of several counts: ta_pack's copies) */
                     tz_run(h, q, ties);
                     if (l == TA_TR) { if (th) tv_run(th, aor, xy, nv, rz, rd); th = p; aor = nv = 0; rd = 0; }
                     const uint32_t f = p[1] >> 29;
