@@ -14,7 +14,7 @@
  *   A quad model (func_000FFD20 -> func_000FF6E0 (NeParticle_Model vfunc05): model+0x10 0, +0x18 vertices, +0x14 layout 1..4 = position and
  *   texture / position and colour / position, texture, offset / position, colour, offset) is done here: matrix packet (func_00525F00),
  *   program start (func_005371F0), vertex packet (func_00537F00).
- * Matrices given to Matrix4_Multiply are 16 byte aligned.
+ * Matrices given to dc_mat4_x are 16 byte aligned.
  * Left out: the matrix stack's memory above its top (a push writes it whole before anything reads it) and the VU0
  * registers (each macro routine of the game loads what it reads: tools/vu0_live.py).
  * No packet for a quad of size 0 (its corners fall on one line) and for one with all corners at or behind the eye's plane (w <= 0: the
@@ -58,7 +58,6 @@ uint32_t dc_emit_late(uint32_t, uint32_t, uint32_t, uint32_t);   /* func_00102DC
 void dc_emit_now(uint32_t, uint32_t);
 uint32_t __real_func_00101E20(uint32_t);
 #define REST 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0   /* a2.. of the 16 argument call */
-uint32_t Matrix4_Multiply(uint32_t d, uint32_t a, uint32_t b);   /* dc_mat4.c */
 
 static inline uint32_t pt_open(uint32_t c, uint32_t g, uint32_t kind) {   /* func_00537960 */
     const uint32_t v = W(c + 0x2C);
@@ -68,6 +67,10 @@ static inline uint32_t pt_open(uint32_t c, uint32_t g, uint32_t kind) {   /* fun
 static inline float pt_unit(float v) { return !(v <= 1.0f) ? 1.0f : v < 0.0f ? 0.0f : v; }
 static inline int pt_quad(uint32_t model) {   /* a model whose draw is ours */
     if (!model || W(model + 0x10) || !W(model + 0x18) || W(model + 0x14) - 1u > 3u) return 0;
+static inline float pt_floor(float v) {
+    union { float f; int32_t i; } u = { v };
+    return (uint32_t)u.i < 0x4B000000u ? (float)(int32_t)v : func_0067B090(v);   /* 0 .. 2^23: the whole part */
+}
     const uint32_t light = W(LIGHT), vt = W(model + 0x24);
     return light != 1 && light != 3 && IS(W(vt + 0x28), func_000FFD20, 0x000FFD20u) && IS(W(vt + 0x1C), func_000FF6E0, 0x000FF6E0u);
 }
@@ -85,7 +88,7 @@ static inline void pt_begin(void) {
     W(SENT) = 1;
 }
 static inline __attribute__((always_inline)) void pt_mat(uint32_t d, const float *m, const int whole) {   /* whole: m has PROJ in it */
-    if (!whole) { Matrix4_Multiply(d, PROJ, (uint32_t)(uintptr_t)m); return; }
+    if (!whole) { dc_mat4_x(d, PROJ, (uint32_t)(uintptr_t)m); return; }
     const uint32_t *s = (const uint32_t *)(const void *)m;
     for (uint32_t i = 0; i < 64; i += 16, s += 4) { W(d + i) = s[0]; W(d + i + 4) = s[1]; W(d + i + 8) = s[2]; W(d + i + 12) = s[3]; }
 }
@@ -324,8 +327,8 @@ static void pt_step(uint32_t n, const int32_t age) {
     else { W(n + 0xB0) = W(n + 0xB0) + 1; k += 16; for (int c = 0; c < 4; c++) { p[0x24 + c] = k[4 + c]; p[0x28 + c] = k[8 + c]; } }
     if (W(n + 0x114)) {   /* texture frames: floor of a running phase */
         for (int c = 0; c < 3; c++) p[0x40 + c] += p[0x34 + c];
-        p[0x30] = p[0x3C] * func_0067B090(p[0x40] * p[0x38]);
-        p[0x31] = p[0x3D] * func_0067B090(p[0x41] * p[0x39]);
+        p[0x30] = p[0x3C] * pt_floor(p[0x40] * p[0x38]);
+        p[0x31] = p[0x3D] * pt_floor(p[0x41] * p[0x39]);
     } else {
         k = pt_key(W(n + 0x110), W(n + 0x118));
         if (!(age < *(const int32_t *)k)) { W(n + 0x118) = W(n + 0x118) + 1; k += 16; p[0x34] = k[8]; p[0x35] = k[9]; }
