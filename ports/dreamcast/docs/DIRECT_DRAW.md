@@ -149,14 +149,14 @@ skip (PRMODE and tag at 504), `skin_two` (504, 505, 1012-1015), `gs_pvr_upl_run`
 **Risks.** An init that never runs is only correct if the next draw brings its own (every leaf above does: 0x5371F0 before the ref). Counted, not assumed: a program state asked for after its
 constants were replaced prints in the report. Not bit-exact at vertex level in (c); game state is untouched (nothing here is read by the game).
 
-## Two passes: state of up to 8 meshes, then their strips (branch hw-twopass, TA lists compared, NOT MEASURED, not run in the game)
+## Two passes: state of up to 16 meshes, then their strips (branch hw-twopass, TA lists compared, NOT MEASURED, not run in the game)
 
 Why: the chain walk with the GS state build and the strip loop do not fit the 8 KB code cache together, so both are fetched again for every mesh. A replay of the calls gave 0.9-1.1 ms
 an update at Dragon Road and Eggmanland, up to 2.0 with an ideal order of the code (ad175709a0a27d540). Expected, not measured with this code.
 
 **How.** `dc_strip_plain` (families CLIP and NC, one layer, vertex colours) builds the state (`gs_pvr_vu_run`) and makes the rows as before; then `keep` looks at every batch's sphere and
 writes a record (`dc_tp_t`, 88 bytes: header, texture scale, tables, list, mesh) and points at the constants (`dc_rows_t`, 160 bytes, shared by neighbours of equal constants). The mesh then counts as done.
-`rows` writes them once, into five cache lines of their own (MOVCA.L, no read), and everything reads them there: `S.r`. While the last block belongs to a kept mesh, `rows` takes the next of nine; nothing is copied into a record or back.
+`rows` writes them once, into five cache lines of their own (MOVCA.L, no read), and everything reads them there: `S.r`. While the last block belongs to a kept mesh, `rows` takes the next of seventeen; nothing is copied into a record or back.
 `S.M` is kept while the rows and the target's scale and offset stay (`S.mr`, `fk.geo`): a mesh with the rows of the one before does not compute it again.
 `gs_pvr_tp_flush` runs the records in order: `tp_set` puts a record's state into `cur` and `fk`, `dc_strip_go` points `S.r` at its rows, `plain_go` draws as before; then the live state again.
 
@@ -194,7 +194,9 @@ same word for word, 528 lists with the pool of 4,096 entries, 718 with 2,560; so
 with `DC_TP_MAX` 2 the queue ran full 125 times, same lists. Control: without the sync in `geo_build` 53 lines differ, 11 of them lists sent.
 One difference stays, so the script says FAIL (2 lines, frames 4 and 5, mesh 39): a mesh that draws nothing right behind a drawn one, no register write between. The old path leaves the first mesh's strip open in the
 parser, the queue ends it at the second's PRIM (as the old path does too when a register write lies between). Only a GIF strip without a PRIM of its own directly behind would show it.
-Not reached: a queue of 7 or 8.
+A full queue comes only from the frames 48 to 51 (`row`: static meshes in a row): with `DC_TP_MAX` 16 and 8 every frame and line the same (hw-c26 53da2da60), 41 queues longer than 8, full ones 65 -> 12. Control: rows (`rk`) for 9 meshes only,
+two of these frames differ. Look at the entries a frame before believing a PASS: with the corpora lit_close_ml, lit_em_ml and lit_nc_ml whole frames draw nothing in both builds (mesh data read as GIF
+registers, with hw-c25 too; cause not found).
 
 **Open**: the game, ms. `src/gametext/text_order.txt` is from an older trace: the gain needs a new order with the first pass's functions (`dc_nnmesh_run`,
 `dc_strip_plain`, `keep`, `gs_pvr_vu_run`, `build_state`, `put_const`) apart from each other and the second pass's (`plain_go`, `gs_pvr_vu_run_open`, `dc_strip_f`, `vu_close`) likewise; between the two it does not matter.

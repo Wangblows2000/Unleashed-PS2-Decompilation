@@ -1596,3 +1596,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Effect set-up (0x102DC0), about 1.9 ms with its callees: tangent and cosine of the key angles were made 254 times an update out of the emitters' own fixed angles, and every random number was a call.
   Now the last 32 angles' values are kept (512 bytes) and a particle's 21 numbers are made in one loop; an emitter without a birth no longer counts the effect's nodes. Estimate -0.45 ms.
   `test_emit` 40,000 and `test_partupd` 100,000 cases, 0 differ.
+## hw-queue16 (2026-12-28): up to 16 kept meshes wait instead of 8. NOT run in the game, gain estimated
+- c24, 0x4E's start (f4E): strip start and list open cost 3,400 cycles of instruction and 2,300 of data misses a run, for only 15 % of the meshes were kept: 132 of 179 refused as a list had ended (cured by 42010bd95, in c25), not for room.
+  `gs_pvr_vu_run_open` loads 460 cycles of code a mesh there, 243 at 0x07 with 76 % kept in queues of 4.2. No single line is worth a patch; a shorter open for a mesh that differs in its texture only would save about 50 of its 350 cycles: not written.
+- Estimate for 16: -0.1..-0.3 ms where many static meshes follow each other. About 2 KB of .bss.
