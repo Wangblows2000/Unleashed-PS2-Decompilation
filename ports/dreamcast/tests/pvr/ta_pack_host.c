@@ -490,7 +490,7 @@ int main(int argc, char **argv) {
     if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); if (*argv[1] == '6') case6(); else if (*argv[1] == '9') case9(); else { masks(); case7(); } return 0; }
     if (argc > 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); case5(atoi(argv[1]), atoi(argv[2])); return 0; }
     masks();
-    uint64_t tin = 0, tout = 0, nfar = 0;
+    uint64_t tin = 0, tout = 0, nfar = 0, nfill = 0;
     static uint32_t a[8 * TA_POOL_ENTRIES];
     for (int it = 0; it < 3000; it++) {
         srand((unsigned)it); shorts = 1;
@@ -521,7 +521,7 @@ int main(int argc, char **argv) {
         img_t g[2]; uint32_t c[2], r = 0;
         for (int k = 0; k < 2; k++) {
             shorts = !k;
-            uv_want = it & 1;
+            uv_want = it & 1; pk_fill = it >> 1 & 1;
             if (k) r = ta_pack(0, sg, 3, W, H);
             c[k] = 0;
             for (int j = 0; j < 3; j++) for (uint32_t i = sg[j].s[0]; i < sg[j].e[0]; i++) memcpy(a + 8 * c[k]++, ta_at(0, i), 32);
@@ -533,6 +533,7 @@ int main(int argc, char **argv) {
             const uint32_t *const e = ta_at(0, i);
             while (fr < ta_farn[0] && ta_farr[0][fr][1] <= i) fr++;
             const int in = fr < ta_farn[0] && ta_farr[0][fr][0] <= i, v = e[0] >> 29 == 7;
+            if (in && !v && pk_fill && e[0] >> 29 == 4 && ta_farr[0][fr][1] != i + 1) { if (!s) DIE("it %d entry %u: a copy inside a strip", it, i); continue; }   /* a gap filled */
             if (in != (v && e[7] == 1)) DIE("it %d entry %u: far %d, in a range %d", it, i, v && e[7] == 1, in);
             if (in && ta_farr[0][fr][0] == i && !s) DIE("it %d entry %u: a range begins inside a strip", it, i);
             s = !v || (e[0] >> 28 & 1);
@@ -540,10 +541,13 @@ int main(int argc, char **argv) {
             nfar += in;
         }
         for (uint32_t k = 0; k < ta_farn[0]; k++) if (ta_farr[0][k][0] >= ta_farr[0][k][1] || (k && ta_farr[0][k][0] < ta_farr[0][k - 1][1])) DIE("it %d: range %u", it, k);
-        tin += c[0]; tout += c[1];
+        tin += c[0]; tout += c[1]; if (pk_fill) nfill += pk_n; else if (pk_n) DIE("it %d: filled unasked", it);
     }
     printf("ta_pack: 3000 streams, entries %llu -> %llu, %llu far\n", (unsigned long long)tin, (unsigned long long)tout, (unsigned long long)nfar);
     if (!nfar) DIE("no far entries");
+    printf("gaps filled with headers: %llu entries\n", (unsigned long long)nfill);
+    if (!nfill) DIE("no gap filled");
+    pk_fill = 0;
     printf("texture coordinates: %llu vertices as floats, %llu in 16 bits\n", (unsigned long long)n_uv[0], (unsigned long long)n_uv[1]);
     if (!n_uv[1]) DIE("none in 16 bits");
     ta_farn[0] = 0;

@@ -5065,15 +5065,37 @@ static __attribute__((noinline)) uint32_t uv16(int l, uint32_t i, uint32_t e, ui
     DC_STAT(S.uv16++);
     return h[0] |= 1u;
 }
+/* What ta_pack takes out leaves a gap. The entries behind it stay where they are and copies of the current header fill it (a polygon header stores nothing, and
+ * equal ones change nothing), up to an eighth of a segment; past that, where the list stays in the pool, and in the translucent list (tz_pass has a place for
+ * only so many runs of it), they are moved down (MOVE). */
+static int pk_fill;                      /* in: 1 = gaps may be filled */
+static uint32_t pk_n;                    /* out: entries that are such copies */
+static inline void ta_fill(uint32_t *d, const uint32_t *h, uint32_t n) {   /* n entries of one chunk, n > 0 */
+#if defined(__sh__)
+    __asm__ __volatile__(
+        "fschg\n\t"
+        "fmov.d @%1+,dr0\n\tfmov.d @%1+,dr2\n\tfmov.d @%1+,dr4\n\tfmov.d @%1+,dr6\n"
+        "1: movca.l r0,@%0\n\tadd #32,%0\n\tdt %2\n\t"
+        "fmov.d dr6,@-%0\n\tfmov.d dr4,@-%0\n\tfmov.d dr2,@-%0\n\tfmov.d dr0,@-%0\n\t"
+        "bf.s 1b\n\tadd #32,%0\n\t"
+        "fschg"
+        : "+r"(d), "+r"(h), "+r"(n) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "t", "memory");
+#else
+    for (; n; n--, d += 8) memcpy(d, h, 32);
+#endif
+}
 static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t ph) {
     const float fw = (float)pw, fh = (float)ph;
     const int hx = (int)(pw << 16 | 1), hy = (int)(ph << 16 | 1);
 #define MOVE(to) do { const uint32_t t_ = (to); if (t_ > a) { if (w != a) ta_shift(l, w, a, t_ - a); if (ta_farn[l]) far_move(l, w, a, t_); w += t_ - a; } } while (0)
-    far_r = far_w = far_e = 0;
+/* entries [i + o, i + o + c) of p's chunk go: 1 = filled (nothing of the segment has been moved yet, w == a) */
+#define FILL(o, c) (w == a && hp && (c) <= room && (ta_fill(p + 8 * (o), hp, (c)), room -= (c), pk_n += (c), 1))
+    far_r = far_w = far_e = pk_n = 0;
     uint32_t b = 0, vs = 28, un = 0, sv = 0, cu = 0;                     /* units, stored vertices under the header */
     for (uint32_t j = 0; j < ns; j++) {
         const uint32_t e = sg[j].e[l];
         uint32_t i = sg[j].s[l], w = i, hdr = 0, a = i;          /* read / write index; the last entry kept is a header; */
+        uint32_t room = pk_fill && l != TA_TR && e > i ? (e - i) >> 3 : 0; const uint32_t *hp = NULL;   /* entries that may still be filled; the current header */
         while (i < e) {                                          /* [a, i): kept, still to move to w */
             uint32_t *p = ta_at(l, i);
             uint32_t m = TA_CHUNK - (i & (TA_CHUNK - 1));
@@ -5098,8 +5120,8 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
                         }
                         if (k < f + 3) drop = 1;                 /* one end's vertices and the other's: nothing between */
                         else {
-                            if (f) { MOVE(i); a = i + f; }
-                            if (k < n) { p[8 * k - 8] |= 1u << 28; MOVE(i + k); a = i + n; }
+                            if (f && !FILL(0, f)) { MOVE(i); a = i + f; }
+                            if (k < n) { p[8 * k - 8] |= 1u << 28; if (!FILL(k, n - k)) { MOVE(i + k); a = i + n; } }
                             k -= f;
                             const uint32_t u = (k + 3) / 6;
                             hdr = 0; un += u; sv += k + 2 * (u - 1);
@@ -5109,13 +5131,15 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
                     b += vs * sv; sv = 0;
                     const uint32_t h = uv_want & ((c & 9) == 8) ? uv16(l, i, e, p) : c;
                     vs = 16 + (h >> 3 & 1 ? (h & 1 ? 4 : 8) : 0) + (h & 4); cu = p[1] >> 27 & 3;
-                    if (hdr) {                                   /* every strip of the header before was undrawn */
+                    hp = p;
+                    if (hdr && w == a && room) { room--; pk_n++; }   /* (stays, with the copies behind it) */
+                    else if (hdr) {                              /* every strip of the header before was undrawn */
                         MOVE(i); a = i;
                         w--;
                     }
                     hdr = 1;
-                } else hdr = 0;
-                if (drop > 0) {
+                } else { hdr = 0; hp = NULL; }
+                if (drop > 0 && !(n <= m && FILL(0, n))) {
                     MOVE(i); a = i + n;
                 }
                 i += n; p += 8 * n;
@@ -5127,6 +5151,16 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
         sg[j].e[l] = w;
     }
 #undef MOVE
+#undef FILL
+    if (pk_n && far_w) {                                         /* a far range ends with a strip's last vertex (tz_pass), not with a copy */
+        uint16_t (*const r)[2] = ta_farr[l]; uint32_t q = 0;
+        for (uint32_t k = 0; k < far_w; k++) {
+            uint32_t t = r[k][1]; const uint32_t f = r[k][0];
+            while (t > f && ta_at(l, t - 1)[0] >> 29 != 7) t--;
+            if (t > f) { r[q][0] = (uint16_t)f; r[q++][1] = (uint16_t)t; }
+        }
+        far_w = q;
+    }
     ta_farn[l] = far_w;
     return b + vs * sv + 12 * un;
 }
@@ -5313,9 +5347,12 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_NOW) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
     else {
         uv_want = gs_pvr_uv_next || strm_vram > VB_ROOM / 4 * 3;
+        pk_fill = 1;
         const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
+        pk_fill = 0;
         strm_vram += r; rd_b += r; rd_n += n; DC_STAT(S.pack_n += n);
         for (uint32_t j = 0; j < ns; j++) strm_draw += sg[j].e[l] - sg[j].s[l];
+        strm_draw -= pk_n;
     }
     DC_STAT(S.pack_ns += DC_STAT_NS() - t0);
     const uint32_t op = opb_p[l];
