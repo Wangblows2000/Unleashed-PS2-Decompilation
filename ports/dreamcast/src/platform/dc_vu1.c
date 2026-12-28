@@ -2092,23 +2092,36 @@ static int find_prog0(uint32_t key) {
     for (unsigned k = 0; k < dc_vu0_nprogs; k++) if (dc_vu0_progs[k].key == key) return (int)k;
     return -1;
 }
+/* The game uploads its two programs (256 and 45 instructions) again and again, each to a place of its own.  An upload from the image is hashed the first time its address is met (as pk above); a
+ * program that is there already stays: its marks in seg_at0 are written all at once and go all at once, so the first one tells */
+static struct { const uint32_t *w; uint32_t at; int idx; } pk0[2];
 static void mpg0(uint32_t imm, const uint32_t *w, uint32_t nwords) {
-    uint32_t n = nwords / 2, addr = imm & 0x1FF;
+    const uint32_t n = nwords / 2, addr = imm & 0x1FF, at = (imm & 0xFFFF) | nwords << 16, j = imm >> 8 & 1;
+    int idx;
     DC_STAT(dc_vu0_stats.mpg++);
+    if (!n) return;
+    if ((pk0[j].w == w) & (pk0[j].at == at)) {
+        idx = pk0[j].idx;
+        DC_STAT(pk_bad += hash_chunk(imm & 0xFFFF, w, nwords) != dc_vu0_progs[idx].key);
+        if (seg_at0[addr] == idx) return;
+    } else {
+        const uint32_t key = hash_chunk(imm & 0xFFFF, w, nwords);
+        idx = find_prog0(key);
+        if (idx >= 0) {
+            if (pk_image(w)) { pk0[j].w = w; pk0[j].at = at; pk0[j].idx = idx; }
+            if (seg_at0[addr] == idx) return;
+        } else {
+            dc_vu0_stats.mpg_unknown++; dc_vu0_stats.last_unknown_key = key;
+            printf("VU0: MPG addr %u x%u has no translation (key %08lx)\n", (unsigned)addr, (unsigned)n, (unsigned long)key);
+        }
+    }
     for (uint32_t k = 0; k < n; k++) {
         uint16_t s = seg_at0[(addr + k) & 0x1FF];
         if (s == SEG_NONE) continue;
         const dc_vu1_prog_t *p = &dc_vu0_progs[s];
-        for (uint32_t j = 0; j < p->num; j++) if (seg_at0[(p->addr + j) & 0x1FF] == s) seg_at0[(p->addr + j) & 0x1FF] = SEG_NONE;
+        for (uint32_t i = 0; i < p->num; i++) if (seg_at0[(p->addr + i) & 0x1FF] == s) seg_at0[(p->addr + i) & 0x1FF] = SEG_NONE;
     }
-    uint32_t key = hash_chunk(imm & 0xFFFF, w, nwords);
-    int idx = find_prog0(key);
-    if (idx < 0) {
-        dc_vu0_stats.mpg_unknown++; dc_vu0_stats.last_unknown_key = key;
-        printf("VU0: MPG addr %u x%u has no translation (key %08lx)\n", (unsigned)addr, (unsigned)n, (unsigned long)key);
-        return;
-    }
-    for (uint32_t k = 0; k < n; k++) seg_at0[(addr + k) & 0x1FF] = (uint16_t)idx;
+    if (idx >= 0) for (uint32_t k = 0; k < n; k++) seg_at0[(addr + k) & 0x1FF] = (uint16_t)idx;
 }
 #pragma GCC diagnostic ignored "-Warray-bounds"   /* rest of file (VU0): VU0C is the register prefix of dc_vu1_t only, ->mem never touched */
 static void vu0_run(uint32_t pc) {
