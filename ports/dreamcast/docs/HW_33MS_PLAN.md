@@ -82,4 +82,4 @@ The budget at the end of this file uses x 1.22.
 
 **Error:** one photo is one second, played by hand, not paired: single photos -6 to +4 % after the fit; the factor 1.19 +-0.03 (2 standard errors of 7 photos), +-0.05 with the scene match. Clock to update number is good to about 4 updates; shifting the window by up to a second moves the model by 0-3 ms, at Arid Sands GO by up to 8.
 **To settle which group:** a console timing of its own (a loop of RAM line fills, one of cached FPU code, one of cached integer code, each against the model); more play photos will not do it.
-For next photos: frame skip off in the model run too (a game disc boots with Auto: the first set of windows here showed 33 ms everywhere and was thrown away), and separate `mark=` entries of FLYCAST_CACHESIM with `;`, not `,` as the header of cachesim.cpp says.
+For next photos: separate `mark=` entries of FLYCAST_CACHESIM with `;`, not `,` as the header of cachesim.cpp says.

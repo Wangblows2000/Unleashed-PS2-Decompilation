@@ -143,104 +143,34 @@ static inline uint32_t disp_base(uint32_t d) {
 }
 static uint32_t tdep; static uint64_t tsub[8];   /* nested draws: elapsed time of the children per open level */
 
-/* ---- frame skip (options menu "Frame Skip") ----
- * dc_fskip_mode: -1 Auto (default), 0 Off, N (2..16) = draw one game frame of every N. A skipped frame runs the whole
- * game update but no displayer draw (no draw packets, VU1 or TA work) and presents nothing: the PVR keeps showing the
- * last drawn picture; the backend treats the frame as never drawn (gs_pvr.c skip_flip: target content state back to the
- * last rendered flip, no presentation, no per-presented-frame ageing or VRAM tenant growth). Frames without displayer
- * draws (boot, movies, plain loading screens) are never skipped.
- * Game frame end = the first flip (DISPFB change, gs_pvr.c dc_gs_pvr_flip) after displayer calls; the second DISPFB
- * write of the same frame finds no calls and is ignored.
- * Packet latency: the displayer calls of game frame k only build DMA packets; the game kicks them in frame k+1, so the
- * VU1 / GS / TA work of frame k (its picture) arrives in the flip window that ENDS frame k+1 (measured 2026-12-21 on the
- * release build, DR memtrace: the drawn frame's displayer calls in fields 6561..6563, its ~16000 primitives in
- * 6563..6573). So the window that ends frame k+1 is dropped iff frame k was skipped (fs_pend), not iff frame k+1 is:
- * dropping by the frame's own flag (b151..b57) dropped every drawn picture and presented the skipped frames' clears (a
- * flat clear colour, frozen). A window without displayer calls that has GS work carries the pending frame's packets
- * once (fs_pend cleared); an empty one (the second DISPFB write) changes nothing.
- * Auto: every picture while a drawn update stays within FS_AUTO_TARGET_US, else every second one, if a skipped update is at least a quarter
- * shorter than a drawn one. Never fewer: up to one in 8 (until 28 Dec 2026) meant 4-5 pictures a second where skipped updates alone were
- * near the target (the tutorials), for a few ms of game speed. From running means of the window times by the content they carry (one window per cycle runs the
- * drawn frame's GS work: fs_td; the others fs_ts), less the time in the game's vblank wait. */
-#define FS_AUTO_TARGET_US 33000u    /* 30 updates a second */
-int dc_fskip_mode = -1;
-/* Every build runs the release default (Auto). The perf metric (ms per game update with frame skip off: tools/prof,
- * tests/stage/bench.py) is an explicit setting of the run, not of the build: the bench pad pokes dc_fskip_mode = 0
- * (tests/stage/dragon_road_a1.pad, `poke &dc_fskip_mode 0`). PROF builds (src/prof/dc_prof.c linked: the link-time
- * presence of its export is the test) print the BENCH update counter. */
+/* ---- end of a game update ----
+ * Every update is drawn. The first flip (DISPFB change, gs_pvr.c dc_gs_pvr_flip) after displayer calls ends the update; the second DISPFB
+ * write of the same update finds no calls and is ignored, as are flips of boot, movies and plain loading screens (no displayer draws).
+ * Feeds the perf line and the bench table (dc_hwwatch.h dc_perf_update); PROF builds (src/prof/dc_prof.c linked: the link-time presence of
+ * its export is the test) print the BENCH update counter. */
 extern void dc_prof_stk_report(const char *) __attribute__((weak));
-static int fs_now;                       /* the frame being built is skipped */
-static int fs_pend;                      /* the last counted frame was skipped: its packets run in the next window */
-static uint32_t fs_calls, fs_phase, fs_n = 1, fs_td, fs_ts;   /* fs_td/fs_ts: mean drawn / skipped frame time, us */
-static uint64_t fs_t0;
-static uint32_t fs_held;                 /* us of this window spent in the game's vblank wait */
-/* A drawn / skipped update's time -> its running mean, by the median of the last five of its kind: a single stall (a disc read, page-ins)
- * is not what an update costs. In the mean itself one of 1 s held N at up to 8 for 3.4 s after it, one of 300 ms every seventh update
- * for good (tests/pvr/test_fskip_auto.sh): one picture in 8 where the scene had time for every second one. */
-static uint32_t fs_last[2][5], fs_ln[2];
-static uint32_t fs_mean(uint32_t mean, int k, uint32_t w) {
-    uint32_t v[5], c = fs_ln[k]++, n = c < 4 ? c + 1 : 5;
-    fs_last[k][c % 5] = w;
-    for (uint32_t i = 0; i < n; i++) {
-        const uint32_t x = fs_last[k][i]; uint32_t j = i;
-        for (; j && v[j - 1] > x; j--) v[j] = v[j - 1];
-        v[j] = x;
-    }
-    w = v[(n - 1) / 2];
-    return n < 5 ? w : (mean * 7 + w) / 8;
-}
-static uint32_t fs_auto_n(void) {
-    const uint32_t td = fs_td, ts = fs_ts ? fs_ts : fs_td / 3;   /* (fs_ts stays known once an update was skipped) */
-    return td > FS_AUTO_TARGET_US && ts <= td - td / 4 ? 2 : 1;
-}
-/* The game's own vblank wait (once an update, before the flip): until 60 / hz fields have passed since the last update, two in play
- * (hz 30), one on the title and in menus. Not work: with it in the means an update held to two fields (33.4 ms) missed the 33.0 ms
- * target however short it was, and so did every skipped one: Auto skipped where all of them fit. */
-extern void __real_func_00500E10(uint32_t self);
-void __wrap_func_00500E10(uint32_t self) {
-    const uint64_t t = dc_perf_clock();
-    __real_func_00500E10(self);
-    fs_held += (uint32_t)(dc_perf_clock() - t);
-}
 extern void dc_perf_slow(uint64_t t) __attribute__((weak));   /* src/prof/dc_hud.c: what a slow update waited for (dev builds) */
-extern void dc_fskip_sync(void) __attribute__((weak));   /* the game's setting -> dc_fskip_mode (src/platform/dc_fskip_menu.c) */
-int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its GS work is a skipped frame's (dropped) */
-    if (!fs_calls) {                     /* no displayer calls: the pending frame's packets, if this window ran any */
-        if (!busy) return 0;
-        const int r = fs_pend; fs_pend = 0;
-        return r;
-    }
-    fs_calls = 0;
-    const int was = fs_now, r = fs_pend;
-    fs_pend = was;
+static uint32_t upd_calls;               /* displayer calls of this update */
+static uint64_t upd_t0;
+void dc_gfx_update_end(void) {
+    if (!upd_calls) return;
+    upd_calls = 0;
     const uint64_t t = dc_perf_clock();
-    if (fs_t0) {
-        uint32_t dt = (uint32_t)(t - fs_t0); if (dt > 1000000u) dt = 1000000u;
-        const uint32_t w = dt > fs_held ? dt - fs_held : 1;   /* its work */
-        if (r) fs_ts = fs_mean(fs_ts, 1, w); else fs_td = fs_mean(fs_td, 0, w);
-        dc_perf_update(dt);                  /* perf line: ms per game update (src/prof/dc_hud.c) */
+    if (upd_t0) {
+        const uint64_t dt = t - upd_t0;
+        dc_perf_update(dt > 1000000u ? 1000000u : (uint32_t)dt);   /* perf line: ms per game update (src/prof/dc_hud.c) */
     }
-    fs_t0 = t; fs_held = 0;
+    upd_t0 = t;
     if (dc_perf_slow) dc_perf_slow(t);
     if (dc_prof_stk_report) {            /* PROF builds: update counter for tools/prof/bench.py (u = game updates since boot; the tool rebases to the countdown end) */
         static uint32_t bu;
-        if (++bu % 60 == 0) printf("BENCH u=%u t=%u fs=%u\n", (unsigned)bu, (unsigned)(t / 1000), (unsigned)fs_n);
+        if (++bu % 60 == 0) printf("BENCH u=%u t=%u\n", (unsigned)bu, (unsigned)(t / 1000));
     }
-    if (dc_fskip_sync) dc_fskip_sync();
-    const int m = dc_fskip_mode;
-    if (!m || ++fs_phase >= fs_n) {      /* new cycle: draw this frame, pick N for the cycle; Off: every frame, at once */
-        fs_phase = 0;
-        fs_n = m < 0 ? fs_auto_n() : m >= 2 && m <= 16 ? (uint32_t)m : 1u;
-        dc_perf_skip = fs_n;
-    }
-    fs_now = fs_phase != 0;
-    return r;
 }
 
 static inline __attribute__((always_inline)) uint32_t disp_draw(uint32_t a0) {
     int hi;
-    fs_calls++;
-    if (fs_now) return 0;
+    upd_calls++;
     const uint32_t outer = dc_nncull_chip, oown = dc_nncull_own;
     dc_nncull_own = 0;
     if (skip_owner(a0, &hi)) { dc_nncull_chip = outer; dc_nncull_own = oown; return 0; }
@@ -297,10 +227,10 @@ uint32_t __wrap_func_000D2E10(uint32_t a0) {
         if (f != (uint32_t)(uintptr_t)DisplayerBase_vfunc01 && f != DISP_BASE_V1) { v0 = DISP_CALL(disp_resolve(f), n, 0); continue; }
         /* disp_draw for the usual owner: no effect, no decoration, nothing timed; one that draws nothing costs its owner's first two lines */
         const uint32_t own = rd32(n + 0x28);
-        if (fs_now || timing || dc_gfx_stats.frames != last_frame || !ps2_ptr(own)) { v0 = disp_draw(n); continue; }
+        if (timing || dc_gfx_stats.frames != last_frame || !ps2_ptr(own)) { v0 = disp_draw(n); continue; }
         const uint32_t vt = rd32(own + 0x1C);
         if (vt == DC_GFX_VT_NEPSTASK || vt == decor_vt[0]) { v0 = disp_draw(n); continue; }
-        fs_calls++;
+        upd_calls++;
         DC_STAT(dc_gfx_stats.disp++; hist_add(vt));
         v0 = 0;
         __builtin_prefetch((const void *)(uintptr_t)nx);

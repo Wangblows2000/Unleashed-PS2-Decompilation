@@ -168,11 +168,10 @@ GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
 GAME_WRAPS += $(if $(filter 1,$(HEAPLOG)),$(if $(filter 1,$(DIAG)),,func_000D54F0))   # heap owner log (DIAG wraps it already)
 GAME_WRAPS += memcpy memset   # exact SH4ZAM block copy/fill dispatch: src/platform/dc_memfast.c (WATCH= builds: dc_watchsw.c)
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
-GAME_WRAPS += func_0047DB50 func_00453DA0   # options 'Frame Skip' (vibration byte 0/1/N -> dc_fskip_mode, Left/Right cycle): src/platform/dc_fskip_menu.c
+GAME_WRAPS += func_0047DB40   # vibration setting: a save's old frame skip value (2..16) is On: src/platform/dc_rpc_pad.c
 GAME_WRAPS += func_0040E680 CPadInfo_SqDispatch0031C860   # cutscene skip on Start (movie first viewing; talk fast-forward): src/platform/dc_cutskip.c
 GAME_WRAPS += func_0066E500   # scePadRead: tells the pad server what the game has seen (button latch): src/platform/dc_padread.c, dc_padlatch.h
 GAME_WRAPS += func_001F5A30 SquirrelObject_CompileScript   # script object left unwritten by a failed script: null object (func_001F5920 is a link-script alias): src/platform/dc_sqresult.c
-GAME_WRAPS += func_00500E10   # the game's vblank wait, unchanged: timed for Auto frame skip (src/pvr/dc_gfx_policy.c)
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
 # stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
@@ -642,12 +641,6 @@ test-host: th-proxy th-setpose
 th-padlatch:
 	sh tests/input/test_padlatch.sh
 test-host: th-padlatch
-# Options 'Frame Skip' row (src/platform/dc_fskip_menu.c): one step per Left / Right tap, however short
-th-fskiptap: ; sh tests/input/test_fskip_tap.sh
-test-host: th-fskiptap
-# Auto frame skip (src/pvr/dc_gfx_policy.c): the game's vblank wait is not work
-th-fskipauto: ; sh tests/pvr/test_fskip_auto.sh
-test-host: th-fskipauto
 # CRI ring chunk queue (src/platform/dc_rna.c): full queue, no chunk lost
 th-rnafull: ; sh tests/aica/host_rna_full.sh
 test-host: th-rnafull
@@ -931,7 +924,7 @@ $(ST)/buttons: $(ST)/svrindex $(BTN)/gen_buttons.py $(BTN)/prompts.csv $(BTN)/dc
 # VMU blocks from src/vmu/vmu_card.h's capacity mapping), substituted by the plugin below. Its leaves are disjoint from
 # the buttons leaves (asserted against converted/buttons/map.csv, hence the dependency).
 VMT = $(A)/tools/vmutext
-$(ST)/vmutext: $(ST)/extract $(ST)/buttons $(VMT)/vmutext.py $(VMT)/fskip_menu.py $(VMT)/wording.csv $(VMT)/glyphs.csv $(BTN)/fcofte.py $(BTN)/fcorender.py $(BTN)/svrio.py src/vmu/vmu_card.h
+$(ST)/vmutext: $(ST)/extract $(ST)/buttons $(VMT)/vmutext.py $(VMT)/wording.csv $(VMT)/glyphs.csv $(BTN)/fcofte.py $(BTN)/fcorender.py $(BTN)/svrio.py src/vmu/vmu_card.h
 	$(PY) $(VMT)/vmutext.py $(A) && touch $@
 # Build-time PVR textures (assets/tools/pvrtex/afs_plugin.py, docs/PVR.md "Native leaves"): every .svr leaf and every
 # SVR embedded in a .nep is stored in its PowerVR2-native form (PVN1: original GBIX/PVRT header, stub, native records);

@@ -849,9 +849,7 @@ Build f88a662d (7 commits after the disc's 623e9018). ms per game update at 200 
 
 The console ran with Frame Skip off (or drew every update for another reason): the tutorial's 5.9-10.9 is the model's 5-11 with
 the skip off, and neither 25.5 updates nor 3.2 pictures per second with Auto. With the skip off "updates" and "pictures" are the same number.
-Why it was off is not known: Auto is the default, but the setting lives in the save's old vibration byte (dc_fskip_menu.c), so a save
-with vibration off, or the menu, turns it off.
-Auto cannot find a fit where an update takes two fields (33.37 ms > its 33.0 ms limit, `fs_auto_n`): it always ends at 1 of 8.
+(Frame skip was removed on 28 Dec 2026: every update is drawn.)
 Chip talk: the 46 ms of page copies are the largest single cause in any window (hw-adstall2).
 
 Where the model is short: the title. 55.7 ms measured against 44.5 estimated: the PVR needs about 1.25 times pvr_fill's estimate there.

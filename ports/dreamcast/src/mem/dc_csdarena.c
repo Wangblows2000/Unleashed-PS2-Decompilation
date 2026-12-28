@@ -82,7 +82,6 @@ static void ca_init(void) {
     __real_func_000D5F50((uint32_t)(uintptr_t)ca_desc, CA_VA, CA_SIZE);   /* one free block, 0x40-byte headers */
     ca_on = 1;
 }
-int dc_csdarena_on(void) { return ca_on > 0; }   /* arena mapped (src/platform/dc_fskip_menu.c scans it) */
 
 static uint32_t ca_used(void) {   /* arena bytes in blocks not on its free list (walk bounded) */
     uint32_t f = 0, b = ca_desc[5], k = 0;

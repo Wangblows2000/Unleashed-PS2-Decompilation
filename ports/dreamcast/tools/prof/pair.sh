@@ -1,7 +1,7 @@
 #!/bin/bash
 # pair.sh NEW BASEREF BASE [SCENE...]: timing pair on the Deck (docs/SH4_PERF.md "Before / after of the same updates"), from the port root on the laptop.
 # Builds this worktree as NEW and commit BASEREF as BASE in this tree's Deck copy (PROF=1 NOSTATS=1; a build whose build-snap/TAG is there is not made again),
-# runs both in the cache simulator over 300 updates of each SCENE (dr egb: tests/input/order, frame skip off) and compares them with ab.py.
+# runs both in the cache simulator over 300 updates of each SCENE (dr egb: tests/input/order) and compares them with ab.py.
 # Takes two discs of 1 GB in build-snap/. e.g. tools/prof/pair.sh p4n hw-c19 p4b > build/pair.log 2>&1
 set -e
 N=${1:?NEW}; REF=${2:?BASEREF}; B=${3:?BASE}; shift 3; [ $# -gt 0 ] || set -- dr egb

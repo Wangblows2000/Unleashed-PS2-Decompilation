@@ -16,7 +16,7 @@ instruction TLB after the page's data entry was replaced, so this read could mis
 (`dc_vm_defer`, `src/mem/dc_vmem.h`). Flycast never shows the fault in the game; `tests/mem/hwtraptest.c` forces it: red with the old hook, green with the new. No run on a console yet.
 The counter line at the top of the picture is drawn on `BENCH=1` discs only; the crash report still shows its last figures.
 
-## Speed on the console (ms per game update, frame skip off)
+## Speed on the console (ms per game update; every update is drawn)
 | Stage or boss | console 27 Dec | expected now (estimate) |
 |---|---|---|
 | Adabat night (0x4E) | 89 | 52 to 53 |

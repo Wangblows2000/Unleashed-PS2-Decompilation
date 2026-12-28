@@ -8,7 +8,7 @@ COMPATIBILITY.md cutscene rows).
 
 Pads: `tests/input/game/story_*.pad` (+ `common/new_game_to_stage1.pad`). Run:
 `python3 tools/input/run_script.py tests/input/game/<pad> <GDI> --out build-story/run_X --wall 7200 --png-every 1200`.
-All numbers are Flycast emulated time on PROF builds (frame skip off; since fix-fskip PROF builds run Auto unless the pad pokes `&dc_fskip_mode 0`); ms/update = delta t / delta u of the `BENCH u= t=`
+All numbers are Flycast emulated time on PROF builds (every update drawn); ms/update = delta t / delta u of the `BENCH u= t=`
 serial lines inside the stage window.
 
 Classes: PASS, FAULT (symbolized), softlock, black screen, wrong behaviour (versus the original).

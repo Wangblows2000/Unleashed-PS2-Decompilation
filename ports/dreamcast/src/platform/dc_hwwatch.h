@@ -26,7 +26,6 @@ enum { DCP_PVR,     /* pvr_wait_ready / render done (pvr_ta.c) + dc_dma_wait on 
        DCP_N };   /* disc: dc_disc_stats.busy_us (dc_disc.c raw_read, already timed: drive busy incl. page-in reads) */
 __attribute__((weak)) volatile uint32_t dc_perf_us[DCP_N];
 __attribute__((weak)) volatile uint32_t dc_perf_upd_n, dc_perf_upd_us, dc_perf_upd_max;   /* game updates, sum / worst us */
-__attribute__((weak)) volatile uint32_t dc_perf_skip;   /* frame skip: one picture in so many updates now (dc_gfx_policy.c), 0: no update yet */
 __attribute__((weak)) volatile uint32_t dc_perf_rtmo;                                      /* PVR render timeouts since boot */
 __attribute__((weak)) volatile uint32_t dc_perf_held, dc_perf_held_why;                 /* scenes not rendered because the TA ran out of room (pvr_ta.c scene_over), and its bits of all of them */
 __attribute__((weak)) volatile uint32_t dc_perf_passes, dc_perf_pass_waits, dc_perf_pass_us;   /* scenes gone on with new TA lists (pvr_ta.c ta_pass_begin), those that had to wait for the TA, the longest wait */
@@ -60,7 +59,7 @@ static inline void dc_perf_pvr(int w, uint32_t us) { dc_perf_us[DCP_PVR] += us; 
 #ifdef DC_BENCH
 void dc_bench_upd(uint32_t us);   /* BENCH=1: dc_bench.c */
 #endif
-static inline void dc_perf_update(uint32_t us) {   /* one game update took us (dc_gfx_policy.c dc_fskip_flip) */
+static inline void dc_perf_update(uint32_t us) {   /* one game update took us (dc_gfx_policy.c dc_gfx_update_end) */
     dc_perf_upd_n++; dc_perf_upd_us += us;
     if (us > dc_perf_upd_max) dc_perf_upd_max = us;
 #ifdef DC_BENCH

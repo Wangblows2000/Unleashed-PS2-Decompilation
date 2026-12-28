@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Picture liveness of a stage run (tools/gates.sh n3c, frame skip Auto): between the pad marks bench:run_start and
+"""Picture liveness of a stage run (tools/gates.sh n3c): between the pad marks bench:run_start and
 bench:run_end the presented picture must change (frames.csv 'changed'), every run_*.png must be a rendered scene, not
-a flat fill, and they must not all be the same picture (b57 dist bug: frame skip presented only the skipped frames'
-clears, a frozen flat clear colour: 12 colours per PNG). The change count alone does not separate the two (a heavy
-stage at N = 8 presents ~1 picture per 1-2 s; the broken run still had ~15 changes per 1800 fields), so it is a floor
+a flat fill, and they must not all be the same picture (b57 dist bug: only clears were
+presented, a frozen flat clear colour: 12 colours per PNG). The change count alone does not separate the two (a heavy
+stage may present ~1 picture per 1-2 s; the broken run still had ~15 changes per 1800 fields), so it is a floor
 on the pictures that are surely the game's, with a limit on how long it may stand still (bench.picture_life).
-GS-PVR reports (non-NOSTATS builds) give the skipped-frame count, printed so a gate shows that skip was exercised.
 usage: render_live.py RUN_DIR [--min-changed N] [--min-colours N] [--window F0 F1]   exit 0 = live
   --window: these fields in place of the marks (a run without them, e.g. tests/input/game/vis_chip_tut.pad)"""
 import os, re, sys
@@ -39,9 +38,8 @@ def main(a):
             if len(c) < mcol: bad.append('%s %d colours' % (n, len(c)))
         if len(pics) == 1 and len([x for x in os.listdir(d) if re.fullmatch(r'run_\d+s\.png', x)]) > 1: bad.append('all run PNGs the same picture')
     except ImportError: print('render_live: no PIL, PNG check skipped')
-    sk = [int(x) for x in re.findall(r'empty flips \d+, skipped (\d+)', open(os.path.join(d, 'serial.txt'), errors='replace').read())]
-    print('fields %d..%d: %d changed pictures, %d surely the game\'s, longest stand-still %d fields; skipped game frames %s' % (
-        f0, f1, ch, life['game_pictures'], life['still_fields'], sk[-1] if sk else 'n/a (NOSTATS)'))
+    print('fields %d..%d: %d changed pictures, %d surely the game\'s, longest stand-still %d fields' % (
+        f0, f1, ch, life['game_pictures'], life['still_fields']))
     if life['frozen'] or bad:
         print('RENDER FAIL: ' + '; '.join((['FROZEN: ' + life['frozen']] if life['frozen'] else []) + (['flat / same PNGs: ' + ', '.join(bad)] if bad else []))); return 1
     print('RENDER OK'); return 0

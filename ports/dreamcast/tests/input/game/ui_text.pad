@@ -1,6 +1,6 @@
-# UI text legibility (build-time substituted UI textures): options-menu labels (fskip_menu label images) and the VMU
-# caution message of the options auto-save (vmutext wording atlas). Both were stored at 1/8 per side before pvrtex
-# gave substituted atlases their original's class (docs/BUTTONS.md). Check the PNGs: labels and message readable.
+# UI text legibility: options-menu labels and the VMU caution message of the options auto-save (vmutext wording atlas,
+# substituted at build time; stored at 1/8 per side before pvrtex gave substituted atlases their original's class,
+# docs/BUTTONS.md). Check the PNGs: labels and message readable.
 #   python3 tools/input/run_script.py tests/input/game/ui_text.pad GDI --out build/run_uitext --wall 3600
 include common/boot_to_title.pad
 press DOWN

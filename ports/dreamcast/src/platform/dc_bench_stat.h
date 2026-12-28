@@ -2,7 +2,7 @@
  * tests/bench/stat_host.c runs the same code. Times are wall clock in us; a "flip" is the end of a game update.
  * The update already running when the window opens is not counted (the first flip only starts the clock). Average = the
  * time from the first to the last flip over the updates between them. Worst also takes the update still running when the
- * window closes. Nothing is clamped to 1 s (dc_fskip_flip's own times are). */
+ * window closes. Nothing is clamped to 1 s (dc_gfx_update_end's own times are). */
 #pragma once
 #include <stdint.h>
 #include <string.h>

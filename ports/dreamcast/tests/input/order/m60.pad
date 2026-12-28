@@ -44,7 +44,6 @@ press_until START mode title every 60 timeout 9000
 mark title: entered
 wait_serial /AICA-ADXT: ADXT .*TITLE\.ADX go/ 900
 wait 1500
-poke &dc_fskip_mode 0
 mark bench:poke q060 mission 60: stg122 (id 0x37) StageType 1 MissionId 4 MissionType 100 limit 240 s areas A-A + mode request 4
 poke 0x0087F878 60
 poke 0x0087F7BC 0

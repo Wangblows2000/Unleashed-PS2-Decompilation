@@ -67,9 +67,6 @@ wait_serial /AICA-ADXT: ADXT .*TITLE\.ADX go/ 900
 # MTitle menu loop (state 3) is up ~25-30 s after entry; the idle timeout (~56 s) is not reached
 wait 1500
 png title_menu
-# The bench metric is ms per game update with frame skip Off: an explicit setting of this run (every build, PROF or not,
-# boots with the release default Auto; the settings byte read at the title does not change again before the stage)
-poke &dc_fskip_mode 0
 mark bench:poke stage 0x18 (Dragon Road Act 1) + mode request 4
 poke 0x0087F7B0 0x18
 poke 0x0087F7B4 3

@@ -6,7 +6,7 @@ Written for disc cc29e8dd (2026-12-21); the hang report is in every later disc, 
 
 Other discs draw nothing and take no texture for it; they make the text once a second, and the hang and crash report shows the last one (`perf ...`).
 
-    U33.4/61 29.9/s F4.1/8 P120 D15 A3 C40 R11 X0 H250
+    U33.4/61 29.9/s F29.9 P120 D15 A3 C40 R11 X0 H250
 
 Values cover the last second (longer, up to 5 s, if no game update landed in it).
 
@@ -14,7 +14,7 @@ Values cover the last second (longer, up to 5 s, if no game update landed in it)
 |---|---|
 | U a/w | ms per game update: average / worst (`-`: no update, e.g. a movie) |
 | /s | game updates per second |
-| F | new pictures shown per second, then after `/` the frame skip at that moment: one picture in so many updates (`/1`: every update is drawn; discs before 27 Dec 2026 do not show it). With Frame Skip Auto (default) it is far below the updates per second; the drawn frame's own time is near U's worst value |
+| F | new pictures shown per second; every update is drawn (discs of 27 and 28 Dec 2026: `/n` after it = one picture in n updates, the frame skip of that time) |
 | P | ms per second waiting on the PVR (render wait, TA / texture DMA) |
 | D | ms per second the GD-ROM drive was busy |
 | A | ms per second on AICA / G2 (sound RAM copies and DMA waits) |
@@ -102,7 +102,7 @@ each), then shows the table and stops. Photograph it. About 20 minutes if loads 
 | wst | the longest update, including the one still running when the 30 s ended |
 | P D A C | ms per second waiting, as on the perf line (capped at 999 = the whole second) |
 | `P ms` (block under the finished table, two stages a line) | the P column by cause, in ms per game update: **TA** = the lists' DMA and the TA working them off, **rend** = the picture before is still drawn, **flip** = it waits for the vertical blank, **upl** = texture uploads. Also on serial after each stage |
-| skip | frame skip the measured updates really ran with: must read `off` (every update drawn); `auto` / N / `mix` = numbers not comparable |
+| skip | only on discs up to 28 Dec 2026: the frame skip the updates ran with, must read `off` |
 
 `no update` in place of avg / p90: no update completed in the run; wst is how long it had been open. `NOLOAD`: not in the
 stage 5 minutes after the request. Serial has, per stage, the countdown (updates, seconds) and the run (updates, ms), and

@@ -151,7 +151,7 @@ lettered buttons in ui_option_key; cp_evil_aa04 (Wii remote B); generic arrows/r
 - DC prompts seen correct: options and SELECT FILE footers (D-pad Select, red A Accept, blue B Back), Chip talk
   advance (red A disc), tutorial text glyph ("You can press the Ⓐ button to jump!", circled A), title menu.
 - Text legibility bug, fixed as a class: every build-time substituted UI atlas (vmutext: VMU caution / save messages;
-  fskip_menu: options labels) reached the PVR converter as an unknown sha1, so class 'world', stored at 1/8 per side
+  options labels, reworded until 28 Dec 2026) reached the PVR converter as an unknown sha1, so class 'world', stored at 1/8 per side
   (256x256 -> 32x32): the "Now saving... Do not remove the VMU in Controller A ..." box and the options row labels were
   unreadable blur. pvrtex/afs_plugin.py now gives a substitute its original's class (docs/PVR.md); check_btn_pvn.py
   fails on a reduced substitute. A census of every texture a .sncp names: all class 'ui' except 8 of the unused

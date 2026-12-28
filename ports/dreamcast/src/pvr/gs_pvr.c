@@ -175,7 +175,6 @@ static struct {
              spills, strm_scenes, strm_kib, present, late, again /* headers not sent again (state_again) */, late_pt /* of them punch-through with holes */, shut /* strm_shut */, raise, clip_n /* strips before a clip change (clip_to) */, passes /* streamed scenes gone on with new lists (pass_next) */, uv16 /* headers (uv16) */, flush_vb,   /* list streaming (list_spill); opaque states drawn after their list's end (late_tr), punch-through ones behind those (strm_order); of flush_pool: the scene's vertex buffer full */
              zq_wait, zq_force,   /* deferred-free queue full: waited for the PVR / freed the oldest early */
              flush_vram,          /* VRAM short, deferred frees of this frame: everything rendered mid-frame (vram_drain) */
-             fskip,               /* skipped game frames (skip_flip: nothing rendered, presented or aged) */
              vram_short, vram_kos; /* allocations given up (not enough VRAM in all after every release) / allocator refusals */
     unsigned cut_kib;     /* frames cut by the TA pool: most KiB of one (stored for its streamed scenes, input of the rest) */
     uint64_t build_ns, fast_ns, pack_ns, opb_ns; uint32_t pack_n, opb_near, opb_look;
@@ -671,7 +670,7 @@ enum { PF_FULL = 0, PF_AGE, PF_VRAM, PF_N, PF_PARK = -1 };   /* park_free: table
 #ifndef DC_NOSTATS
 #define PL_N 128u
 static struct { uint32_t k; uint8_t why; } pl[PL_N];
-static struct { uint32_t drop[PF_N], load[PF_N + 1], load_b[PF_N + 1], ld_us, swap, same, clut, npk, cswap, ccopy, ccopy_b, mark, skup, dsp, dsp_n, dsp_max, dsp_old; uint32_t pkb; } uc;   /* load[PF_N]: first use (or key gone from pl) */
+static struct { uint32_t drop[PF_N], load[PF_N + 1], load_b[PF_N + 1], ld_us, swap, same, clut, npk, cswap, ccopy, ccopy_b, dsp, dsp_n, dsp_max, dsp_old; uint32_t pkb; } uc;   /* load[PF_N]: first use (or key gone from pl) */
 static inline unsigned pl_slot(uint32_t k) { return (k ^ k >> 9 ^ k >> 18) & (PL_N - 1); }
 #endif
 static void park_free(int j, int why) {
@@ -1891,12 +1890,6 @@ typedef struct {
  * scene starts with (emit_none), background copy / flat quad, cov_bad = anything else drawn (sprites; other primitives show up as extra entries at the seal) */
 typedef struct { int8_t tgt, src, dst; uint8_t self, tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; uint16_t reads; int order; uint16_t w; uint32_t clr_n, bg_n, clr_col; float cov_x; uint32_t cr[TA_NLISTS]; uint8_t cm[TA_NLISTS]; float fl[2]; } scn_t;   /* fl: fog_tab; cr, cm: clip_to; sent: at the TA already (streamed); reads: screen capture buffers it samples (bits) */
 static tgt_t tg[TGT_MAX];
-/* Committed content state per target: where its content lives (latest capture / flat colour) as of the last rendered
- * flip. A skipped game frame (frame skip, src/pvr/dc_gfx_policy.c) builds scenes that are dropped, so the latest /
- * flat / flat_col values its seals and clear-only scenes set describe renders that never happen; skip_flip() puts the
- * committed values back. Real GS memory changes keep both in step: an upload over a target (tgt_invalidate_range) and
- * a slot made anew (tgt_get). */
-static struct { int8_t latest; uint8_t flat; uint16_t w; uint32_t flat_col; } tk[TGT_MAX];   /* w: scr_w of latest */
 /* tgr0 / tgr1: tgt_range of every used target (unused: empty), for the two range tests each IMAGE upload makes over the
  * table (b190p Dragon Road: 0.47 ms per frame walking the 92-byte entries); recomputed after used / fbp / fbw / psm /
  * gh of a target changed (tgt_get, tgt_geometry, build_full: every store to them sets tgr_chg) */
@@ -1989,7 +1982,6 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
     tgt_t *T = &tg[i];
     memset(T, 0, sizeof *T);
     T->used = 1; T->fbp = fbp; T->fbw = fbw; T->psm = psm; T->latest = -1; T->open = -1; tgr_chg = 1;
-    tk[i].latest = -1; tk[i].flat = 0;
     T->screen = fbw * 64 >= 512 || fbp == gs.disp_fbp || fbp == gs.last_fbp[0] || fbp == gs.last_fbp[1];
     T->gw = T->screen ? 0 : fbw * 64;
     return i;
@@ -2085,7 +2077,7 @@ static int scn_dst(int si) {
         if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if ((small & ~busy) >> j & 1 && scr_stamp[j] != frame_no) k = j;
         if (k >= 0 && small >> k & 1) {
             scr_free(k);
-            for (int i = 0; i < TGT_MAX; i++) if (tg[i].screen) { if (tg[i].latest == k) tg[i].latest = -1; if (tk[i].latest == k) tk[i].latest = -1; }
+            for (int i = 0; i < TGT_MAX; i++) if (tg[i].screen && tg[i].latest == k) tg[i].latest = -1;
         }
         if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!(busy >> j & 1) && !scr_buf[j]) k = j;
 #ifndef DC_NOSTATS
@@ -2108,10 +2100,7 @@ static int scn_dst(int si) {
         if (w > SCR_NARROW) scr_tail[k] = frame_no;
         else if (scr_w[k] > SCR_NARROW) scr_tail[k] = scr_stamp[k];
         scr_w[k] = s->w = (uint16_t)w;
-        for (int i = 0; i < TGT_MAX; i++) if (i != s->tgt && tg[i].screen) {
-            if (tg[i].latest == k) tg[i].latest = -1;
-            if (tk[i].latest == k) tk[i].latest = -1;
-        }
+        for (int i = 0; i < TGT_MAX; i++) if (i != s->tgt && tg[i].screen && tg[i].latest == k) tg[i].latest = -1;
         s->dst = (int8_t)k;
     } else if (!tgt_buf(T, k, 0)) return 0;
     ta_zdrop(*tgt_bufp(T, k));   /* what the kept masks hid there is drawn anew (a scene that goes on has its own already) */
@@ -2140,10 +2129,10 @@ static void tgt_invalidate_range(uint32_t b0, uint32_t b1) {
     for (int i = 0; i < TGT_MAX; i++) {
         if (!(b0 < tgr1[i] && tgr0[i] < b1)) continue;   /* the range test first: same targets pass both */
         tgt_t *T = &tg[i];
-        const int live = T->latest >= 0 || T->flat || tk[i].latest >= 0 || tk[i].flat;
+        const int live = T->latest >= 0 || T->flat;
         if (!T->used || !(T->gpend || live)) continue;
         T->gpend = 0;
-        if (live) { T->latest = -1; T->flat = 0; tk[i].latest = -1; tk[i].flat = 0; }
+        if (live) { T->latest = -1; T->flat = 0; }
     }
 }
 static int tgt_overlaps_range(uint32_t b0, uint32_t b1) {   /* 1: tgt_invalidate_range(b0, b1) would change a target */
@@ -2151,7 +2140,7 @@ static int tgt_overlaps_range(uint32_t b0, uint32_t b1) {   /* 1: tgt_invalidate
     if (!(b0 < tgr_hi && tgr_lo < b1)) return 0;
     for (int i = 0; i < TGT_MAX; i++) {
         if (!(b0 < tgr1[i] && tgr0[i] < b1)) continue;
-        if (!tg[i].used || (!tg[i].gpend && tg[i].latest < 0 && !tg[i].flat && tk[i].latest < 0 && !tk[i].flat)) continue;
+        if (!tg[i].used || (!tg[i].gpend && tg[i].latest < 0 && !tg[i].flat)) continue;
         return 1;
     }
     return 0;
@@ -4862,7 +4851,7 @@ void dc_gs_pvr_report(void) {
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
            "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (and %u between scenes; split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, captures in place (own source) %u, no VRAM: into one it samples / another target's %u, scenes lost %u, largest cut frame %u KiB, pack %u us (%u entries), pointers %u us (looked %u, near chunks alone %u), opaque after its list's end %u states (punch-through behind them %u times), strips before a clip change %u, new lists in the scene %u times, cuts for the vertex buffer %u, other lists into the translucent one from a point on %u (%u punch-through states), headers with 16-bit texture coordinates %u | "
-           "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, skipped %u, local->local %u | "
+           "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, local->local %u | "
            "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u us repl %u fp memo %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
            S.scenes, S.rtt_scenes, S.bgcopy, S.flat_bg, S.clear_only, S.promoted, S.zfit, S.off_target, S.no_tex,
@@ -4876,14 +4865,14 @@ void dc_gs_pvr_report(void) {
            U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
            S.flush_scn, S.flush_pool, S.flush_done, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, U_(gs_pvr_stats.cap_own), U_(gs_pvr_stats.cap_other), U_(gs_pvr_stats.cap_lost), S.cut_kib, U_(S.pack_ns / 1000), U_(S.pack_n), U_(S.opb_ns / 1000), U_(S.opb_look), U_(S.opb_near), S.late, S.raise, S.clip_n, S.passes, S.flush_vb, S.shut, S.late_pt, S.uv16,
-           S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.fskip, S.l2l,
+           S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.l2l,
            U_(nus), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
            U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
     printf("GS-PVR UPL: texture uploads kept in place %u, swapped with a parked copy %u, loaded %u = first %u (%u B) + dropped: table full %u (%u B) "
-           "age %u (%u B) vram %u (%u B), %u us | CLUT kept %u, swapped with a kept copy %u, copied %u (%u B) | parked copies given back: full %u age %u vram %u, peak %u of %u (%u B) | %u of the uploads in skipped frames | display scenes %u, mean %u max %u TA entries, copies of an earlier frame's picture %u\n",
+           "age %u (%u B) vram %u (%u B), %u us | CLUT kept %u, swapped with a kept copy %u, copied %u (%u B) | parked copies given back: full %u age %u vram %u, peak %u of %u (%u B) | display scenes %u, mean %u max %u TA entries, copies of an earlier frame's picture %u\n",
            U_(uc.same), U_(uc.swap), U_(uc.load[0] + uc.load[1] + uc.load[2] + uc.load[3]), U_(uc.load[PF_N]), U_(uc.load_b[PF_N]),
            U_(uc.load[PF_FULL]), U_(uc.load_b[PF_FULL]), U_(uc.load[PF_AGE]), U_(uc.load_b[PF_AGE]), U_(uc.load[PF_VRAM]), U_(uc.load_b[PF_VRAM]),
-           U_(uc.ld_us), U_(uc.clut), U_(uc.cswap), U_(uc.ccopy), U_(uc.ccopy_b), U_(uc.drop[PF_FULL]), U_(uc.drop[PF_AGE]), U_(uc.drop[PF_VRAM]), U_(uc.npk), U_(PARK_MAX), U_(uc.pkb), U_(uc.skup), U_(uc.dsp),
+           U_(uc.ld_us), U_(uc.clut), U_(uc.cswap), U_(uc.ccopy), U_(uc.ccopy_b), U_(uc.drop[PF_FULL]), U_(uc.drop[PF_AGE]), U_(uc.drop[PF_VRAM]), U_(uc.npk), U_(PARK_MAX), U_(uc.pkb), U_(uc.dsp),
            U_(uc.dsp ? uc.dsp_n / uc.dsp : 0), U_(uc.dsp_max), U_(uc.dsp_old));
     printf("GS-PVR FOG: runs with the table's %u, with the vertices' %u\n", S.fog_t, S.fog_v);
     printf("GS-PVR SET: upload packets taken whole %u (%u transfers, %u put back), by transfer %u, other form %u, sets made %u ended %u (record wanted elsewhere %u) moved %u, known %u (%u compared, known packets differ %u), views by note %u, packets put off %u, looks %u, uploads asleep %u peak %u, slots %u, CLUT bytes asleep %u\n",
@@ -5867,7 +5856,7 @@ static void pool_short(uint32_t need, int all) {
     strm_flush();
 }
 
-extern int dc_fskip_flip(int busy) __attribute__((weak));
+extern void dc_gfx_update_end(void) __attribute__((weak));
 /* The perf line in front of the picture (src/prof/dc_hud.c): the last strip of the scene that goes to the screen. */
 extern uint32_t dc_hud_line(void **t) __attribute__((weak));
 static __attribute__((noinline)) void line_put(int ti) {
@@ -5887,47 +5876,6 @@ static __attribute__((noinline)) void line_put(int ti) {
         }
     }
     seg_close();
-}
-/* End of a flip window whose GS work is a skipped game frame's (dc_fskip_flip; the game's packets run one frame after
- * its displayer calls, dc_gfx_policy.c): nothing is rendered or presented (the PVR keeps showing the last
- * rendered picture) and no state may act as if the frame's scenes were drawn or its display were seen:
- *  - every scene is dropped; the targets' content state goes back to the committed values (tk[]), so the next rendered
- *    frame copies / samples the captures that really hold content, and the displayed target is not re-presented as a
- *    flat colour or an old capture (the clear-only scenes of a skipped frame left flat = 1);
- *  - the per-presented-frame clocks do not tick: texture park ageing (park_age), screen-capture idle release
- *    (scr_idle_free) and the VRAM tenants that grow into free VRAM (zvram, raw ANON tier, L2 code cache) wait for a
- *    rendered frame, whose VRAM demand is the real one;
- *  - uploads, CLUT loads and GS memory overwrites of the frame stay (GS memory state, not rendering).
- * A scene already streaming to the TA (list_spill) is rendering into its capture: it is sealed as usual and commits. */
-static void skip_flip(void) {
-    seg_close();
-    int keep = -1;
-    if (strm >= 0) { keep = scn[strm].tgt; scene_seal(strm, 0, 0); }
-    else keep = ce_tgt;                                     /* rendered already */
-    ce_tgt = -1;
-    for (int si = 0; si < nscn; si++) {
-        if (!scn[si].drop && !scn[si].sent) { if (scn[si].bg_kind == 1) S.bgcopy--; else if (scn[si].bg_kind == 2) S.flat_bg--; }   /* counters: backgrounds rendered */
-        scn[si].drop = 1;
-    }
-    for (int i = 0; i < TGT_MAX; i++) {
-        if (i == keep) { tk[i].latest = tg[i].latest; tk[i].flat = tg[i].flat; tk[i].flat_col = tg[i].flat_col; if (tg[i].latest >= 0) tk[i].w = scr_w[tg[i].latest]; continue; }
-        tg[i].latest = tk[i].latest; tg[i].flat = tk[i].flat; tg[i].flat_col = tk[i].flat_col;
-        if (tg[i].screen && tk[i].latest >= 0) scr_w[tk[i].latest] = tk[i].w;
-        if (tg[i].latest >= 0 && !*tgt_bufp(&tg[i], tg[i].latest)) tg[i].latest = tk[i].latest = -1;   /* buffer gone */
-    }
-    gs_pvr_stats.scenes = 0; S.frame_scenes = 0; S.fskip++;
-#ifndef DC_NOSTATS
-    uc.skup += S.uploads - uc.mark; uc.mark = S.uploads;
-#endif
-    DC_STAT(cut_stat());
-    ta_frame_end();
-    batch_reset();
-    for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; }
-    frame_prims = 0; dirty = 1; geo.ok = 0; pt_lock = 0; vn = 0; vq_end = 0; zc.n = 0;
-    zq_reap();
-    vram_snap();
-    S.frames++;
-    if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
 }
 #ifndef DC_NOSTATS
 static int copy_no(int line) {            /* why the title's copy stays: each new reason, the first 12 */
@@ -6002,13 +5950,9 @@ void dc_gs_pvr_flip(void) {
 #endif
     strip_end();
     ce_n = 0;
-    const int fskip = dc_fskip_flip ? dc_fskip_flip(frame_prims || nscn) : 0;   /* frame skip (dc_gfx_policy.c; weak: backend-only harnesses) */
+    if (dc_gfx_update_end) dc_gfx_update_end();   /* times the game update (dc_gfx_policy.c; weak: backend-only harnesses) */
     if (!frame_prims && !nscn) { S.flip_empty++; return; }
     zcarry = 0;
-    if (fskip) { skip_flip(); return; }   /* skipped game frame: nothing rendered, presented or aged */
-#ifndef DC_NOSTATS
-    uc.mark = S.uploads;
-#endif
     ce_tgt = -1;
     pd_sync(); park_age();   /* per presented frame: the game writes DISPFB more than once per frame (DISPFB2 + DISPFB1); an empty
                    * write must not age parked textures, or a texture released in frame N is freed before its
@@ -6040,7 +5984,7 @@ void dc_gs_pvr_flip(void) {
     DC_STAT(cut_stat());
     ta_frame_end();
     batch_reset();
-    for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; tk[i].latest = tg[i].latest; tk[i].flat = tg[i].flat; tk[i].flat_col = tg[i].flat_col; if (tg[i].latest >= 0) tk[i].w = scr_w[tg[i].latest]; }
+    for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; }
     frame_prims = 0; dirty = 1; geo.ok = 0; pt_lock = 0; vn = 0; vq_end = 0; zc.n = 0;
     if (__builtin_expect((dc_game_title && dc_game_title()) != full, 0)) {
         static uint8_t wait;                /* off after 4 pictures in any case: no other mode is drawn this way */

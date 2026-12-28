@@ -287,7 +287,6 @@ dc_strip.o:kept_light.constprop.0 @15da0
 +dc_console.o:con_close
 dc_gspacket.o:gp_in @160c0
 dc_psmem_kos_sample @161a0
-+dc_csdarena_on
 dc_dma_phys @16260
 +fs_dcload.o:never_detected
 dc_csddraw.o:cd_depth @16380
@@ -1376,10 +1375,8 @@ bss:sndfi_gen.o:n_voice @59ec0
 bss:thread.o:thd_sched_ms @59f00
 +bss:thread.o:thd_idle_thd
 +bss:thread.o:thd_list
-+bss:dc_gfx_policy.o:fs_calls
-+bss:dc_gfx_policy.o:fs_now
-+bss:dc_gfx_policy.o:fs_held
-+bss:dc_gfx_policy.o:fs_t0
++bss:dc_gfx_policy.o:upd_calls
++bss:dc_gfx_policy.o:upd_t0
 bss:gs_pvr.o:scn @59f20
 bss:gs_pvr.o:vb @5a520
 bss:dc_strip.o:U2 @5a560

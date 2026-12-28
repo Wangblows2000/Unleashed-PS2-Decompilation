@@ -100,9 +100,6 @@ def segment(u, first, fields):
     """one unit: poke, load, play. Not first: the previous unit is torn down by the same mode-change request."""
     tag = 'q%03d' % int(u[4:], 0) if u.startswith('mis:') else u.replace('mode:', 'm').replace('town:', 't').replace('0x', 'u')
     L = []; o = L.append
-    # the metric is ms per game update with frame skip Off: every build boots the release default Auto and the title
-    # reads the settings byte once, so the chain sets Off explicitly before its first unit (as dragon_road_a1.pad does)
-    if first: o('poke &dc_fskip_mode 0')
     if u.startswith('town:'):
         # save object func_00420340() = 0x008922F0; +0x3EA0 = default start (CScenarioManager::GetDefaultStart
         # func_0036F600, read by world.nut CheckDefaultStart); then mode 6 MAdventure

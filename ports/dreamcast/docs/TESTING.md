@@ -13,7 +13,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 |---|---|---|
 | host | `tools/check_cache_maint.py` (cache maintenance around DMA, a fault only a console shows); `tools/check_assets.py` (converted AFS leaf coverage per class, SEBANK.BIN banks: a broken conversion stops the gate before any emulator run); compile check of every gate pad; `make -k test-host` (host bundle, Makefile) | asset sanity; host unit tests |
 | dr | tests/stage/dragon_road_a1.pad (FULLMMU=1, blank VMU) -> `bench.py --elf --base` (+ `symbolize.py` -> dr_prof.txt on PROF=1 builds) + `analyze_game_audio.py --mark "title: entered"` | boot, `MMU check ok`, AUTO_LOAD SYS create (`VMU: close -> 0`), title BGM key-on, no fault / missing / AICA MISS line, stage load, 30 s run; `bench.py --base` verdict (frozen picture, regressions vs the newest earlier `dr_bench.json`); `analyze_game_audio.py --mark "title: entered"` verdict (TITLE stream key-on, rate within 0.5 %, every checkable second >= 30 dB SNR, no silent second in the gameplay run window) |
-| n3c | `stage_pad.py 0x3C` (generated per run; stage entry + run) | a third stage loads and runs with frame skip Auto, no fault / heap / ANON failure; `render_live.py`: the picture changes, no flat PNG |
+| n3c | `stage_pad.py 0x3C` (generated per run; stage entry + run) | a third stage loads and runs, no fault / heap / ANON failure; `render_live.py`: the picture changes, no flat PNG |
 | s12 | `stage_pad.py 0x12 --load-only` (generated per run) | a second stage area loads, no fault / heap / ANON failure |
 | save -> reload | `b19_save.pad` -> `b19_reload.pad` on one card (FULLMMU=1) | SYS + DATA:1 saved, found after a reboot, story resumed |
 | bgm | `tests/aica/title_bgm.pad` (FULLMMU=1, no VMU) -> `analyze_game_audio.py --mark "title: entered" --to end` | no-card AUTO_LOAD dialog path, MMU check, TITLE.ADX key-on + 30 s SNR, every loop seam followed by 3 s >= 30 dB |
@@ -47,7 +47,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 |---|---|
 | translator, VU0, MMI, scheduler | test_vu0 test_mmi th-rules th-eesched |
 | disc, archive, code pages, memory | test th-gdrom th-gdread th-lzp th-mem th-vram th-bits th-ps2mem |
-| sound, movies, saves, pad | test_sebank th-rnafull th-cridtr th-critick th-movie th-vmu th-cardpage th-padlatch th-padclear th-fskiptap th-fskipauto |
+| sound, movies, saves, pad | test_sebank th-rnafull th-cridtr th-critick th-movie th-vmu th-cardpage th-padlatch th-padclear |
 | VU1 and packets | th-vu1rt th-vif1 th-quad th-quadrun th-gspacket th-stripput th-sh4kern |
 | natives in place of game functions (`src/platform/dc_*.c`, `src/game/asm_c/`): each against the translated original | th-gamefast th-gamefast-gc th-libmfast th-sprintf th-drawsub th-motion th-particle th-orb th-trail th-rings th-chipdraw th-hidden th-nncull th-meshcull th-nnmat th-nntex th-modeldraw th-matanim th-matobj th-emitnew th-emitpos th-param th-msgmap th-msgfind th-csd-node th-csdfast th-csdscene th-csdtrack th-csdplace th-csddraw th-textline th-displist th-pips th-hudname; Havok: th-hk* th-mopp th-simplex th-gsktri th-ddmap th-hull th-sapout th-bvcast th-proxy th-setpose; and the rest of the list |
 | policies and discs | th-gamecut th-proxyrest th-bench th-easybuild |

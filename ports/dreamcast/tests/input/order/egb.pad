@@ -45,7 +45,6 @@ press_until START mode title every 60 timeout 9000
 mark title: entered
 wait_serial /AICA-ADXT: ADXT .*TITLE\.ADX go/ 900
 wait 1500
-poke &dc_fskip_mode 0
 mark bench:poke stage 0x2A stg071 (id 0x2A, area 6 EGB, day, type 0) + mode request 4
 poke 0x0087F7B0 42
 poke 0x0087F7B4 6

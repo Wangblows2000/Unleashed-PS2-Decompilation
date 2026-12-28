@@ -183,12 +183,9 @@ void dc_rpc_pad_seen(uint32_t port, uint16_t pressed) {
     irq_restore(irq);
 }
 
-/* pressed buttons (PS2 bits) the game's last read got, first port with a controller: for port code that reads the pad beside
- * the game (dc_fskip_menu.c), so a tap the game sees is seen there too, in the same update */
-uint16_t dc_rpc_pad_told(void) {
-    for (int p = 0; p < NPORT; p++) if (pad[p].buf && pad[p].connected) return pad[p].latch.told;
-    return 0;
-}
+/* The game's vibration setting (options row, settings +3; the options screen and the three rumble starts read it): 0 off, 1 on. Discs up to
+ * 28 Dec 2026 kept a frame skip value in that byte, so a save can hold 2..16: the options screen shows ON for it, the rumble wants 1. */
+uint32_t __wrap_func_0047DB40(uint32_t settings) { return *(volatile int8_t *)(uintptr_t)(settings + 3) != 0; }
 
 /* Actuators: align[i] picks the motor for data byte i (0 small, 1 large, 0xFF none). Small -> max power. */
 static void apply_rumble(int p, const uint8_t *data) {

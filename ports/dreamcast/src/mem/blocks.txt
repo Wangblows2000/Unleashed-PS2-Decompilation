@@ -330,7 +330,6 @@ ___wrap_func_0041C2F0 51 0f9eb852 7fffffffffffc
 ___wrap_func_0041D8B0 12 8b5ac1ff ffc
 ___wrap_func_004E4930 5 61cbf2ae 1c
 ___wrap_func_004E5E40 5 1435ab8e 1c
-___wrap_func_00500E10 3 661f7274 4
 ___wrap_func_00508660 5 2bd05544 1c
 ___wrap_func_00509500 12 ab0643c9 dfc
 ___wrap_func_005096A0 7 7f838816 74
@@ -666,8 +665,6 @@ _dc_dma_wait 18 53247df9 3f7bc 3d7a0
 _dc_dma_wait.part.0 19 1b107932 237bc
 _dc_dma_wback 13 09a70512 1ffc 20
 _dc_fault_hook 70 64d95116 10007c007faff7fc 17a0
-_dc_fskip_flip 38 2ff6df76 1c17efdfec
-_dc_fskip_sync 9 d226d956 c
 _dc_game_section 3 661f7274 4
 _dc_game_stage 3 661f7274 4
 _dc_gamecut_report 5 61cbf2ae 1c

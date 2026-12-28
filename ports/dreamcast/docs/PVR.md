@@ -225,7 +225,7 @@ pack. Residency, identity, disc and RAM follow from that.
   `buttons-<map>-svr-pvn1-svr-<pvrtex tag>`).
 - Substituted SVRs inherit their original's class (2026-12-21): the converter sees only substituted bytes, whose sha1
   is in no inventory, so the vmutext atlases (VMU caution / save messages) and the options-menu label images
-  (fskip_menu) fell to 'world' and were stored at 1/8 per side (256x256 -> 32x32: unreadable text). `afs_plugin.SUBST`
+  (reworded until 28 Dec 2026) fell to 'world' and were stored at 1/8 per side (256x256 -> 32x32: unreadable text). `afs_plugin.SUBST`
   maps every `.svr` out_sha1 of converted/vmutext/map.csv and converted/buttons/map.csv to its original's class (then
   `btn` overrides); it is part of the leaf cache tag. tests/pvr/check_btn_pvn.py fails on any reduced vmutext
   substitute in a built AFS.
@@ -328,7 +328,7 @@ glow has another texture function (0x122): not joined. To be shown in the game: 
 Test: `tests/vu1/layer_check.py` (readers of its own, texel by texel; 3 faults found), `nm1_check.py` behind it. Gain: an estimate (0.2 to 0.6 ms in Raybird and Dragoon), not measured.
 
 ## Graphics policy (fixed decisions, `src/pvr/dc_gfx_policy.h`)
-Central, fixed draw decisions (no run-time or build switches; the original paths are gone). One decision point per category; nothing touches collision, physics, gameplay logic or hit detection. Active: blob shadows, no post-processing, particle cap 64 with thinning, decoration draw cull, draw distance x0.75 (far clip, NN object cull, fog), and frame skip (`dc_fskip_mode`: Auto default / Off / 2..16; a skipped frame runs the update and drops its draws and scenes; options-menu row, src/platform/dc_fskip_menu.c). Report: `GFX:` lines after each `GS-PVR:` report (decisions; displayer draws; owner-class histogram `vptr:draws`).
+Central, fixed draw decisions (no run-time or build switches; the original paths are gone). One decision point per category; nothing touches collision, physics, gameplay logic or hit detection. Active: blob shadows, no post-processing, particle cap 64 with thinning, decoration draw cull, draw distance x0.75 (far clip, NN object cull, fog). Every game update is drawn. Report: `GFX:` lines after each `GS-PVR:` report (decisions; displayer draws; owner-class histogram `vptr:draws`).
 
 | Category | Decision point | Rule | Mode |
 |---|---|---|---|
