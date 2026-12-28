@@ -106,6 +106,7 @@ pack. Residency, identity, disc and RAM follow from that.
   16-byte stub {'PVN1', check, block offset, original payload span} and the block {nrec, data offset, svr id} +
   records (the same 32-byte records as the pack, data offsets from the block) + the original payload offset of each
   record's transfer + 32-byte aligned native data. `.svr` leaves end after the block (smaller game buffer).
+- The models in `.nep` leaves (type 1) get native mesh packets too (`assets/tools/sno/nep_plugin.py`, docs/VU1.md "Models in particle leaves").
 - `.nep` leaves (`pvrtex.leaf_nep`, 2026-12-08): a .nep is a chunk list {u32 type (0 texture SVR, 1 model, 2 particle,
   3 end), u32 header bytes, u32 data bytes, u32 total bytes} + 48-byte name, then the data; every chunk starts
   32-aligned (all 44 distinct .nep). Its only reader is `func_000DD850` (the one code reference to the ".nep" string

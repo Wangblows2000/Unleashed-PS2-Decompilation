@@ -2084,6 +2084,9 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   Cost with the cycles of skin_two's timing model (a vertex 85 / 155, a run 250 / 400, a part 4,000, an entry 36; not hardware): Moray -33 %, recb -37 %, titn -39 %, nmag -29 %, Keeper -12 %; the seven other enemies of the 15 -14 to +15 % (a few thousand cycles). The players and Gaia 1 have no such material.
   - A weight for new bone pairs in `parts` (0 to 5 vertices a run) gave under 1.5 % and made some models worse: not kept.
   - Skinned triangles that cover each other on one plane (a thin sheet's two sides; 14 models, the Phoenix's wings 129) go into later parts (`levels`), as the rigid ones' strips do; since v17 their order was open. Phoenix +5 % cycles for it.
+- Models in particle leaves (hw-nep 2026-12-28; `assets/tools/sno/nep_plugin.py`): the 99 models (60 different ones, 28 of the 44 `.nep`) of effects - the bosses' barrier and shield, waves - kept the
+  exporter's codes, so they went strip by strip through the kernels: 40 batches an update in the Egg Dragoon's fight, about 2.5 ms by the cache model.  Now they are converted like `.sno`; the chunk's data and
+  total sizes follow.  A scan of all distinct leaves for the exporter's GIF tag finds such strips in `.sno` and `.nep` only.  Models 316,272 -> 242,160 bytes.  `nm1_check.py` on the 60: 0 differ.
 - What a stitched batch does not keep is the per-strip granularity of the drops: a batch goes only when all of it is
   outside the drawn area; the screen-size cull needs every strip under its size (largest strip radius rs, bounded over the
   batch's sphere). So a few strips that were dropped are sent, none of them visible.
