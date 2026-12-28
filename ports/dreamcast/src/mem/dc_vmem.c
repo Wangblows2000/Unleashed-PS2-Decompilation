@@ -1417,7 +1417,7 @@ static int rt_store(unsigned i) {
     uint32_t own = fown[i], page = own & 0xFFFFu, f = (uint32_t)(uintptr_t)apool + (i << 16);
     region_t *r = &reg[own >> 16];
     unsigned s = 0;
-    if (!r->rti || rt_hold || !nrt) return 0;
+    if (!r->rti || rt_hold || rts.held >= nrt) return 0;
     uint64_t t0 = DC_STAT_NS();
     while (s < RT_MAX && !(rta[s] && rto[s] == NOWN && !rtbad[s] && rt_put(s, f))) s++;
     if (s == RT_MAX) return 0;
@@ -1439,7 +1439,7 @@ static int rt_store(unsigned i) {
     return 1;
 }
 static int rt_room(void) {                              /* rt_store has an empty slot */
-    if (rt_hold) return 0;
+    if (rt_hold || rts.held >= nrt) return 0;            /* all slots hold a page (a reclaim pass asks for up to 123 pages) */
     for (unsigned q = 0; q < RT_MAX; q++) if (rta[q] && rto[q] == NOWN && !rtbad[q]) return 1;
     return 0;
 }
@@ -4238,7 +4238,9 @@ static void *anon_rate(void *a) {
             if (!sem_wait_timed(&ra_sem, (int)w) || fl_due()) ra_pass();
         }
         ad_pass();
-        if (play_raw()) ad_ahead();
+        /* in play a page leaves as its list only after a raw slot was refused (list_ok): else the list is no use, and its read keeps the game's own
+         * waiting (Apotos, late: cut after 406 ms, an update of 438 ms) */
+        if (play_raw() && dry && (uint16_t)(use64() - dry64) < FWARM64 && ad_quiet > 3) ad_ahead();
 #ifndef DC_NOSTATS
         {   /* every 20 s: does the game's free list, and the walk an allocation makes over it, grow over a stage? */
             extern void dc_heapshadow_report(void) __attribute__((weak));
