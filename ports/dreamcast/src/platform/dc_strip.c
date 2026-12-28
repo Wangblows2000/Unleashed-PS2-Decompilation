@@ -1003,6 +1003,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         ran(v, fam, nc, pc, first, cont, top[(c0 + nt - 1) & 1]);
         ST(dc_strip_stats.undrawn += nt);
         drew = 1;                                                 /* (strip_two: the second layer may) */
+        L1.lo = -3.0e38f;                                         /* (and asks whole() itself: L1 is an earlier mesh's) */
         return nt;
     }
     __builtin_prefetch(t);                                        /* (the first batches, read behind the rows and the planes) */
