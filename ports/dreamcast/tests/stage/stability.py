@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Stability set of a game disc: 18 acts (day and night) with real play, a pause and a death each, and the nine bosses, in four chains from one title state.
 
-usage (ports/dreamcast, after env.sh): stability.py DISC_DIR OUT [--short] [--places N] [--only 0x06,0x4E,...] [--read]
+usage (ports/dreamcast, after env.sh): stability.py DISC_DIR OUT [--short] [--full 0x4E,...] [--places N] [--only 0x06,0x4E,...] [--read]
   DISC_DIR  holds gdi/disc.gdi and unleashed.elf          OUT  wiped first: a run a chain, table.txt, sheet*.png
   --short   20 s of play an act and a boss (else 50 and 45), pause and death in every second act (about half the fields)
+  --full    these in the long form all the same       --only a,b/c,d: chains of one's own
   --read    only the table again, from the runs in OUT
 Each stage is started from the one before (sweep_pad.py's request), so every change of stage counts too. A chain that stops goes on behind the stage that
 stopped it, from the title state; a stage that did not even load is tried once more from there (then the change was at fault, not the stage).
@@ -50,7 +51,7 @@ def boss(tag, fields):
     return L + ['release', 'mark bench:run_end ' + tag, 'wait 30']
 
 
-def pad(units, short, syms):
+def pad(units, short, syms, full=()):
     L = ['set timeout 3600', 'expect "MMU check ok"'] + ['trace ' + t for t in TRACES]
     L += ['trace 0x%08X %s' % (syms[k], n) for k, n in COUNTS.items() if k in syms]
     assert sum(x.startswith('trace ') for x in L) <= 16
@@ -61,7 +62,8 @@ def pad(units, short, syms):
         # nor while the game's file loader has a request open (its count; the game's own ways out wait for that, the request word does not)
         if i: L += ['press_until B mem 0x00872CAC,0x1C == 8 every 120 timeout 2400 soft'] + ['press_until B mem 0x00872C6C,0x30 == 0 every 60 timeout 600 soft', 'wait 4'] * 2
         L += [x for x in s if x != 'wait 600' and not (x.startswith('png') and not x.endswith('_loaded'))]
-        L += boss(tag, 1080 if short else 2700) if sid in BOSS else act(tag, stage(sid)[2], 1200 if short else 3000, not short or (sid // 6 + stage(sid)[2]) % 2 == 0)
+        sh = short and sid not in full
+        L += boss(tag, 1080 if sh else 2700) if sid in BOSS else act(tag, stage(sid)[2], 1200 if sh else 3000, not sh or (sid // 6 + stage(sid)[2]) % 2 == 0)
     return '\n'.join(L + ['end']) + '\n'
 
 
@@ -78,7 +80,7 @@ def chain(a, k, units, state, out):
     """runs the units; False back: stopped"""
     n = 0; again = set()
     while units:
-        d = '%s/lane%d_%d' % (a.out, k, n); open(d + '.pad', 'w').write(pad(units, a.short, a.syms)); st = ['--save-state', state + '@title_ready'] if k == 0 and n == 0 else ['--load-state', state]
+        d = '%s/lane%d_%d' % (a.out, k, n); open(d + '.pad', 'w').write(pad(units, a.short, a.syms, a.full)); st = ['--save-state', state + '@title_ready'] if k == 0 and n == 0 else ['--load-state', state]
         with open(d + '.log', 'w') as f:
             rc = subprocess.run([sys.executable, 'tools/input/run_script.py', d + '.pad', a.disc + '/gdi/disc.gdi', '--out', d, '--wall', '3600', '--png-every', '0'] + st, stdout=f, stderr=f, stdin=subprocess.DEVNULL, cwd=PORT).returncode
         if os.path.exists(d + '/audio.wav'): os.remove(d + '/audio.wav')
@@ -181,11 +183,13 @@ def sheets(runs, out):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('disc'); ap.add_argument('out'); ap.add_argument('--short', action='store_true'); ap.add_argument('--places', type=int, default=4); ap.add_argument('--only'); ap.add_argument('--read', action='store_true')
+    ap = argparse.ArgumentParser(); ap.add_argument('disc'); ap.add_argument('out'); ap.add_argument('--short', action='store_true'); ap.add_argument('--places', type=int, default=4); ap.add_argument('--only'); ap.add_argument('--full', default=''); ap.add_argument('--read', action='store_true')
     a = ap.parse_args(); a.disc = os.path.abspath(a.disc); a.out = os.path.abspath(a.out); elf = a.disc + '/unleashed.elf'; t0 = time.time()
     a.syms = {p[2].lstrip('_'): int(p[0], 16) for p in (l.split() for l in subprocess.run(['sh-elf-nm', elf], stdout=subprocess.PIPE, text=True).stdout.splitlines()) if len(p) == 3 and p[2][1:] in COUNTS}
     lanes = [list(x) for x in LANES]
-    if a.only: only = [int(x, 0) for x in a.only.split(',')]; lanes = [only[i::a.places] for i in range(a.places)]
+    a.full = {int(x, 0) for x in a.full.split(',') if x}
+    if a.only and '/' in a.only: lanes = [[int(x, 0) for x in l.split(',')] for l in a.only.split('/')]
+    elif a.only: only = [int(x, 0) for x in a.only.split(',')]; lanes = [only[i::a.places] for i in range(a.places)]
     elif a.places != 4: every = [u for l in lanes for u in l]; lanes = [every[i::a.places] for i in range(a.places)]
     lanes = [l for l in lanes if l]
     if a.read:
