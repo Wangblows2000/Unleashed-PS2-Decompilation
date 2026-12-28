@@ -53,7 +53,7 @@ NI int ref_rows(const dc_vu1_t *v, const uint32_t key) {
         S.r->fa = (128.0f - f24[3]) * 16777216.0f - 4096.0f; S.r->fb = f25[3] * -16777216.0f;
         S.r->lo = m[506].f[3]; S.r->hi = v->vf[17][3];
         if (!((S.r->lo > 1.0e-6f) & (S.r->hi > S.r->lo))) return 0;
-        if (skin && !ref_lights(v)) return 0;
+        if (skin && (fam & 7) < DC_STRIP_SKINC2 && !ref_lights(v)) return 0;   /* (vertex colours: no light) */
     }
     if (lit) {
         if (!ref_lights(v)) return 0;

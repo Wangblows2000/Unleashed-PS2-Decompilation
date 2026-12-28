@@ -1749,7 +1749,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     dc_vu1_kgen += step; dc_vu1_cnew |= g;
 }
 #if DC_VU1_NATIVE
-static const uint8_t note_pc[6] = { 24, 34, 33, 47, 34, 36 };  /* the kinds' batch entries (TPC after the init) */
+static const uint8_t note_pc[7] = { 24, 34, 33, 47, 34, 36, 23 };  /* the kinds' batch entries (TPC after the init) */
 static uint8_t note_k[DC_VU1_MAXPROG];                /* 0: not looked up; 1: its init runs; kind + 2 */
 static __attribute__((noinline)) uint32_t note_find(const uint32_t s) {   /* another program than the last one's.  0: none, or one that has not run yet */
     if (s >= DC_VU1_MAXPROG || !dc_vu1_native_on || !dc_vu1_prog_calls[s]) return 0;
@@ -1770,7 +1770,7 @@ static uint32_t note_init(void) {
     DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.xgkick++);
     DC_STAT(dc_vu1_prog_calls[s]++);                              /* (not its first call: note_find) */
     dc_vu1_cur_prog = (uint16_t)s;
-    if ((kind != 3) & (kind != 5)) m[221].u[0] = kind != 2;
+    if ((kind != 3) & (kind != 5)) m[221].u[0] = (uint32_t)(kind != 2) & (uint32_t)(kind != 6);
     if (kind == 4) memcpy(dc_vu1.vf[28], &m[218], 32);            /* at once: other programs read VF28 / VF29 from before their init (note_eq.c live) */
     dc_vu1.tpc = note_pc[kind];          /* what is read of it without its registers */
     if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = dc_vu1_kgen += DC_KGEN_MAT; ng.kind = kind; }

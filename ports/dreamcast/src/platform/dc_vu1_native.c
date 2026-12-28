@@ -2768,7 +2768,8 @@ int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const ui
  * VI3-9, the PRIM packet at 504 kicked, TPC = the batch entry.  0: c7a466da / d8dd38e2 (prelit); 1: 41493c4e /
  * 5914e443 (lit: the light colours VF9-12 times VF16 / VF17 as loaded from 496 / 497, then VF16 / VF17 from 506 /
  * 507); 2: 51e3322a / 3c86d23c (skinned: as 1 with VI1 kept and 221.x = VI0); 4: 61ab6261 / 7b747471 (environment
- * map: as 1 with the fog in VF28 / VF29, not VF24 / VF25).  The constant cache is rebuilt after it
+ * map: as 1 with the fog in VF28 / VF29, not VF24 / VF25); 6: 1a472631 / eb12b6d1 (skinned, vertex colours: as 0 with VI1
+ * kept and 221.x = VI0).  The constant cache is rebuilt after it
  * (dc_vu1_kgen, as after a translated run). */
 /* The registers an init sets are still there when it ran last with these inputs and nothing changed them since: the generation
  * covers translated runs, the other inits, dc_strip.c layer() (whoever writes VF1-12 or 16-18 moves it) and the constants at 218-219, 730-731, 1008-1023; the rest is compared here.  Then
@@ -2798,12 +2799,12 @@ static __attribute__((noinline)) int init_k(dc_vu1_t *v, const int kind, const u
     vi[5] = IA(1016); vi[6] = IA(506); vi[7] = IA(730); vi[8] = IA(218); vi[9] = IA(221);
     if (same) {                                                   /* (the batches change these) */
         LQ(18, vi[3] + 3); LQ(16, vi[6]); LQ(17, vi[6] + 1); LQ(fog, vi[8]); LQ(fog + 1, vi[8] + 1); LQ(26, vi[7]); LQ(27, vi[7] + 1);
-        if (kind != 2) vi[1] = 1;
-    } else if (kind == 0) {
+        if ((kind != 2) & (kind != 6)) vi[1] = 1;
+    } else if (kind == 0 || kind == 6) {
         LQ(18, vi[3] + 3);
         LQ(1, vi[4]); LQ(2, vi[4] + 1); LQ(3, vi[4] + 2); LQ(4, vi[4] + 3);
         LQ(16, vi[6]); LQ(17, vi[6] + 1); LQ(24, vi[8]); LQ(25, vi[8] + 1);
-        LQ(26, vi[7]); vi[1] = IA(1); LQ(27, vi[7] + 1);
+        LQ(26, vi[7]); if (kind == 0) vi[1] = IA(1); LQ(27, vi[7] + 1);
     } else {
         LQ(16, vi[3]); LQ(17, vi[3] + 1); LQ(18, vi[3] + 3);
         LQ(1, vi[4]); LQ(2, vi[4] + 1); LQ(3, vi[4] + 2); LQ(4, vi[4] + 3);
@@ -2820,7 +2821,7 @@ static __attribute__((noinline)) int init_k(dc_vu1_t *v, const int kind, const u
 #undef IA
 #undef LQ
     vi[3] = (z + 504) & 0xFFFF;
-    m[vi[9] & 0x3FF].u[0] = kind == 2 ? z : vi[1];
+    m[vi[9] & 0x3FF].u[0] = kind == 2 || kind == 6 ? z : vi[1];
     if (!same) dc_vu1n_init_new();
     if (!dc_vu1n_nokick) dc_vu1_xgkick(v, vi[3] & 0x3FF);
     v->tpc = tpc;
@@ -2835,12 +2836,13 @@ int dc_vu1n_init_kind(const uint32_t key) {
     case 0x9e9caa29u: case 0xa653623fu: case 0x45490daeu: case 0x6d14ad84u: return dc_vu1n_nc_init ? 3 : -1;
     case 0x61ab6261u: case 0x7b747471u: return 4;
     case 0x95a108bbu: case 0xbca5ca92u: case 0x03863a48u: case 0x1ff34e24u: return 5;
+    case 0x1a472631u: case 0xeb12b6d1u: return 6;
     default: return -1;
     }
 }
 int dc_vu1n_em_init(dc_vu1_t *v) { return init_k(v, 4, 34); }
 void dc_vu1n_init_regs(dc_vu1_t *v, const int kind) {
-    static const uint8_t pc[5] = { 24, 34, 33, 0, 34 };
+    static const uint8_t pc[7] = { 24, 34, 33, 0, 34, 0, 23 };
     if (kind == 5) {                                              /* the four have one init; seldom asked for: the translated one */
         for (unsigned i = 0; i < dc_vu1_nprogs; i++) if (dc_vu1_progs[i].key == 0x95a108bbu) dc_vu1_progs[i].fn(v, 0);
         dc_vu1_kgen++;                                            /* (its registers are not the last native init's) */
