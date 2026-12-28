@@ -428,6 +428,12 @@ int main(int argc, char **argv) {
         }
         VU_SCLOSE(); line(f, 999, 0);
         dc_gs_pvr_flip();
+#ifdef RUN_PICT          /* the picture on the screen, as the PVR drew it */
+        ta_wait_idle(); vid_waitvbl(); vid_waitvbl(); vid_waitvbl();
+        { const volatile uint32_t *const fb = (const volatile uint32_t *)(0xA5000000u + (PVR_GET(PVR_FB_ADDR) & 0x7FFFFFu)); uint32_t ph = 2166136261u, lit = 0;
+          for (uint32_t i = 0; i < 640u * 480u / 2u; i++) { const uint32_t w = fb[i]; ph = FNV(ph, w); lit += w != fb[0]; }
+          printf("RP %d %08lx %lu\n", f, (unsigned long)ph, (unsigned long)lit); }
+#endif
         printf("RF %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %lu %08lx", (unsigned long)fr_[l].n, (unsigned long)fr_[l].h);
         printf(" all %lu %08lx\n", (unsigned long)fn_, (unsigned long)fall);
 #ifdef RUN_SEEN
