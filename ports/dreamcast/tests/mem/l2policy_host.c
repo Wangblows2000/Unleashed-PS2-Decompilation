@@ -33,6 +33,8 @@ static pvr_ptr_t dc_top(uint32_t n) { vram_used += n; top_next -= L2_BLK; return
 #define DC_PVRMEM_CODE(n) dc_top(n)
 #pragma GCC diagnostic ignored "-Waddress"
 static void pvr_mem_free(void *p) { (void)p; vram_used -= DC_VM_FRAME; }
+static uint32_t l2_short, l2_want;
+static void dc_pvrmem_is_code(void *p) { (void)p; }
 static uint32_t other, opeak, fms;                    /* bytes of everything else: now, peak since the last look; 500 ms a frame */
 static void use(uint32_t n) { other = n; if (n > opeak) opeak = n; }
 static uint32_t dc_pvrmem_other_peak(uint32_t *now) { uint32_t p = opeak > other ? opeak : other; opeak = *now = other; return p; }
