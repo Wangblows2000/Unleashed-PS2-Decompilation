@@ -1801,6 +1801,12 @@ A tag form is added in both: `R_x` in `row_read`, its call in `row_run`, and its
   path and the sky are neither hiders nor hidden.  The record's eyes: corners, middles and random places of its cells, then 600 others; a record
   in which they still see 2 pixels or more is left out.  At exact places of play 24-54 of 44-83 meshes in view are hidden (3.8-10.4 ms, estimated from the
   vertices), over a whole cell about half of that.  Test: tests/asm_c/test_hidden.sh (th-hidden), 10 controls.  Not measured on the console.
+- Rings behind course (hw-hidring, 2026-12-28; `dc_hid_ring` in src/platform/dc_hidden.c): the rings of the stage's set files that no camera place in the 5-unit
+  cell sees, worked out like the hidden lists (assets/tools/sno/hidden_rings.py -> assets/hidden/MD5.rng, one bit a ring) and put behind their table; both together
+  at most 8 KB.  Asked in the ring's draw 0x41D8B0 before its matrix.  A ring is known by its place (0.125 units), so one that was collected, dropped, is drawn to
+  the player or belongs to a mission is always drawn.  Same condition as above: every hider is on, asked before the first part of the picture changes its switch.
+  Price of a drawn ring 0.124 ms (0x4E, trace; estimate about 0.085 with the row loop).  Rings hidden at logged cameras: see the tables' check
+  (`hidden_rings.py check`).  Not measured in a game run.  Host tests: test_hidden, test_rings.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
   frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,

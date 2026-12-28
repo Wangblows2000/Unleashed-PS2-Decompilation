@@ -106,6 +106,7 @@ def spread(name, ids, part):            # (i, JOB[name](i)) for i in ids, in pro
 
 def lists(path, out):                   # OUT_DIR/STAGE.v2.part keeps what is done: another number after a change of the scene, solve or prove
     b = open(path, 'rb').read(); s = pickle.loads(b); part = f'{out}/{s["st"]}.v2.part'; st, M, T, ID, FL, MESH, CUBE, ROUTE = (s[k] for k in ('st', 'M', 'T', 'ID', 'FL', 'MESH', 'CUBE', 'ROUTE')); t0 = time.time(); say = lambda *a: print(st, *a, f'| {time.time() - t0:.0f} s', flush=True)
+    RG = s.get('RINGS')                     # hidden_rings.py: the rings stand behind the models as meshes of their own, nothing else is looked for
     S, Q, QUIET, LEAST, BEHIND, FPX = 20., 5., 60, .7, 300, (2 / 1024 * 240 * 1.74) ** 2       # box, cell, eyes a round, ms a record must save, 1/1000 of directions met from behind (real cameras of 0x07: up to 85), a proof picture's pixel in game pixels
     MM = np.array([x[0] for x in MESH]); NV = np.array([x[2] for x in MESH]); nm = len(MESH); mov = np.array([m['mov'] for m in M]); KEY = [m['key'] for m in M]; LIM = [200 + 3 * m['r'] for m in M]     # LIM: dc_nncull.c nc_past
     T = np.ascontiguousarray(T, np.float32); TN = np.searchsorted(ID, np.arange(nm + 1)).astype(np.int32); FULL = np.array([TN[i] < TN[i + 1] and FL[TN[i]] == 1 for i in range(nm)])
@@ -113,6 +114,7 @@ def lists(path, out):                   # OUT_DIR/STAGE.v2.part keeps what is do
         with tempfile.TemporaryDirectory() as d: subprocess.check_call(['gcc', f'-DR={r}', '-O3', '-march=native', '-ffast-math', '-w', '-shared', '-fPIC', '-o', d + '/v.so', HERE + '/hidden_vis.c', '-lm']); l = ctypes.CDLL(d + '/v.so'); l.setup(PT(T, Fl), U8(TN), nm); return l
     L, LOW, FINE = lib(256), lib(64), lib(1024)
     GAIN = .5e-3 * .4 * NV + .08 * .5   # ms a hidden mesh saves on average, rough: 0.5 a 1,000 vertices sent, 0.08 a run; shares in view and sent assumed
+    if RG: GAIN = np.where(NV == RG['nv'], .1, 0.); LEAST = .15; LIM = [x if m['key'] >= 0 else RG['far'] - m['r'] for x, m in zip(LIM, M)]
     X = T.reshape(-1, 3, 3).astype(float); n = np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]); l = np.linalg.norm(n, axis=1); fl = X[(n[:, 1] > .5 * l) & (l > 1e-6) & (FL == 1)]; flo, fhi = fl.min(1), fl.max(1)      # solid ground
     def cubes(lo, hi, pad=10.):         # clip boxes that touch a box
         c = np.array([[(lo - pad, hi + pad)[z >> q & 1][q] for q in range(3)] for z in range(8)]); r = []
@@ -140,19 +142,24 @@ def lists(path, out):                   # OUT_DIR/STAGE.v2.part keeps what is do
     def looks(e, hide, cand): e = f32(e); v = np.zeros((len(e), nm), np.uint8); L.looks(PT(e, Fl), len(e), U8(hide), U8(cand), U8(v)); return v.astype(bool)
     def some(rng, box, cells, n, hide):                           # random eyes in the cells, half of them on a cell's side
         e = rng.uniform(0, Q, (n, 3)); q = rng.random(n) < .5; ax = rng.integers(3, size=n); e[q, ax[q]] = np.round(e[q, ax[q]] / Q) * Q; e += MID[np.array(cells)[rng.integers(len(cells), size=n)]] - 2.5 + np.array(box) * S; return e[outside(e, hide)]
-    def solve(box, w, seed):
-        o = np.array(box) * S; lo, hi = o, o + S; cs = cubes(lo, hi, float(os.environ.get('PAD', 10)))
+    def solve_rings(box, w, seed):          # the cells for themselves that have the same clip boxes: whole boxes leave hardly a hider that is always on
+        G, o = {}, np.array(box) * S
+        for i in np.nonzero(w > 0)[0]: a = o + MID[i] - 2.5; G.setdefault(tuple(cubes(a, a + Q, 0.)), []).append(i)
+        return [r for k, (cs, i) in enumerate(sorted(G.items())) if cs for r in solve(box, np.where(np.isin(np.arange(64), i), w, 0), seed + [k], cs, 6)]
+    def solve(box, w, seed, cs=None, most=3):
+        o = np.array(box) * S; lo, hi = o, o + S; cs = cs or cubes(lo, hi, float(os.environ.get('PAD', 10)))
         if not cs: return []
         on = set.intersection(*(CUBE[i][0] for i in cs)); may = set.union(*(CUBE[i][0] for i in cs)); f = [np.linalg.norm(np.maximum(np.abs(lo - m['c']), np.abs(hi - m['c']))) for m in M]; g = [np.linalg.norm(np.maximum(0, np.maximum(lo - m['c'], m['c'] - hi))) for m in M]
         hm = np.array([KEY[i] in on and not mov[i] and f[i] < .9 * LIM[i] for i in range(len(M))]); cm = np.array([KEY[i] in may and not mov[i] and g[i] < 1.1 * LIM[i] for i in range(len(M))])
-        hide = (hm[MM] & FULL).astype(np.uint8); cand = cm[MM].astype(np.uint8); c = cand.astype(bool)
+        hide = (hm[MM] & FULL).astype(np.uint8); cand = (cm[MM] if not RG else np.array([m['key'] < 0 and g[i] < LIM[i] for i, m in enumerate(M)])[MM]).astype(np.uint8); c = cand.astype(bool)
+        if not c.any(): return []
         use = w > 0; near = np.zeros(125, bool); near[CI[use].ravel()] = True; near[near] = outside(CORN[near] + o, hide); mid = use.copy(); mid[mid] = outside(MID[mid] + o, hide); use &= mid | (near[CI].sum(1) >= 3)
         if not use.any(): return []
         vc = np.zeros((125, nm), bool); vm = np.zeros((64, nm), bool)
         if near.any(): vc[near] = looks(CORN[near] + o, hide, cand)
         if mid.any(): vm[mid] = looks(MID[mid] + o, hide, cand)
         see = vc[CI].any(1) | vm; rng = np.random.default_rng(seed); free = use.copy(); r = []
-        while free.any() and len(r) < 3:
+        while free.any() and len(r) < most:
             val = np.where(free, ((~see & c) * GAIN).sum(1), 0); best = (0, None, None)
             for s in np.argsort(-val * w)[:4]:                    # grow the group while the sum of weight x saving rises
                 if not val[s] > 0: continue
@@ -202,6 +209,7 @@ def lists(path, out):                   # OUT_DIR/STAGE.v2.part keeps what is do
             if best is None: best = (r['ms'], r['hid'], bits(r['hid'])); have.append(best)
             rec.append((r['box'], sum(1 << int(i) for i in np.nonzero(r['mask'])[0]), best[2], [rank[i] for i in codes if r['on'][i] and some_[i]]))
         return table(int(st[3:]), [(M[i]['code'], M[i]['nv']) for i in codes], rec)
+    if RG: import hidden_rings; pack = lambda rs: hidden_rings.pack(rs, M, MM, some_)
     def fault(r, e):                    # what the eyes e see of the hidden meshes: which, and the pixels of each eye
         hide = (r['on'][MM] & FULL).astype(np.uint8); v = looks(e, hide, r['hid'].astype(np.uint8)); px = np.zeros(len(e))
         for q in np.nonzero(v.any(1))[0]: n = np.zeros(nm, np.int32); FINE.count(PT(e[q:q + 1], Fl), U8(hide), U8(v[q].astype(np.uint8)), U8(n)); px[q] = float(n.max()) * FPX
@@ -217,8 +225,8 @@ def lists(path, out):                   # OUT_DIR/STAGE.v2.part keeps what is do
             c = bad[rng.integers(len(bad), size=400)] + rng.uniform(-2.5, 2.5, (400, 3)); k = np.floor((c - np.array(r['box']) * S) / Q).astype(int); ok = ((k >= 0) & (k < 4)).all(1); ok[ok] = r['mask'][k[ok] @ [1, 4, 16]]; c = c[ok]; near = np.concatenate([near, c[outside(c, hide)] if len(c) else c])[:400]
             if len(near) == 400: break
         v, px = fault(r, np.concatenate([other(i, 1200, 1), f32(near), seen(i)])); hid = r['hid'] & ~v; return hid, float((GAIN * hid).sum()), [px.max(initial=0), len(near)]
-    JOB['solve'] = lambda b: solve(b, np.maximum(W[b], .02), [x + 512 for x in b]); JOB['prove'] = prove; JOB['mend'] = mend; good, first, rec, again, out_ = [], [], {}, [], [0, 0]; room = int(os.environ.get('ROOM', 8192)); low = {x: W[x] == 1 for x in BOX if OFF[x][0] < 5}
-    ROUND = 250; rounds = int(os.environ.get('ROUNDS', 99)); full = False
+    JOB['solve'] = lambda b: (solve if not RG else solve_rings)(b, np.maximum(W[b], .02), [x + 512 for x in b]); JOB['prove'] = prove; JOB['mend'] = mend; good, first, rec, again, out_ = [], [], {}, [], [0, 0]; room = int(os.environ.get('ROOM', 8192)); low = {x: W[x] == 1 for x in BOX if OFF[x][0] < 5}
+    ROUND = 250 if not RG else 60; rounds = int(os.environ.get('ROUNDS', 99)); full = False
     old = {k[1] for k in saved(part) if k[0] == 'solve'}; a = 0; new_ = [b for b in BOX if b not in old]
     for z, ids in enumerate([[b for b in BOX if b in old]] + [new_[k:k + ROUND] for k in range(0, len(new_), ROUND)]):   # those of an earlier start, then the nearest boxes first; a table is written after every round, until one is full
         if full or z and a >= rounds * ROUND: break
@@ -232,13 +240,13 @@ def lists(path, out):                   # OUT_DIR/STAGE.v2.part keeps what is do
         for i, (h, ms, big) in spread('mend', [key(i) for i in sorted(new, key=lambda i: -rec[i]['score']) if not rec[i]['ok'] and rec[i]['ms'] >= LEAST * .7], part):
             r = rec[i[:2]]; r['hid'] = h; r['ms'] = ms; r['ok'] = big[0] < 2 and big[1] >= 300 and ms >= LEAST * .7; again.append((big[0], r['ok']))
         good += [rec[i] for i in new if rec[i]['ok']]
-        for r in good: r['worth'] = r['score'] / (16 + sum(2 + (0 if v is None else (v.bit_length() + 7) // 8) for v in bits(r['hid']).values()))      # its own bytes, a list not shared
+        for r in good: r['worth'] = r['score'] / (16 + (sum(2 + (0 if v is None else (v.bit_length() + 7) // 8) for v in bits(r['hid']).values()) if not RG else 2 * hidden_rings.runs(r['hid'][nm - RG['n']:])[0]))      # its own bytes, a list not shared
         good.sort(key=lambda r: (-r['worth'], r['box'])); lo, hi = 0, len(good)
         while lo < hi:
             m = (lo + hi + 1) // 2; b = pack(good[:m])
             if b is not None and len(b) <= room: lo = m
             else: hi = m - 1
-        b = pack(good[:lo]); open(f'{out}/{s["WCB"]}.tmp', 'wb').write(b); os.replace(f'{out}/{s["WCB"]}.tmp', f'{out}/{s["WCB"]}.hid'); f = np.array(first or [0])
+        b = pack(good[:lo]); open(f'{out}/{s["WCB"]}.tmp', 'wb').write(b); os.replace(f'{out}/{s["WCB"]}.tmp', f'{out}/{s["WCB"]}' + ('.rng' if RG else '.hid')); f = np.array(first or [0])
         full = lo < len(good) and z >= 4; say(f'eyes left out as in a wall {out_[0]} of {600 * len(rec)} random, 0 of {out_[1]} at real camera places; {lo} of {len(good)} good records fit into {room} bytes, {len(rec) - len(good)} left out; largest fault, game pixels: none {(f == 0).sum()}, under 2 {((f > 0) & (f < 2)).sum()}, more {(f >= 2).sum()}; proved anew {len(again)}, of them good {sum(x[1] for x in again)}, largest fault left out {max([x[0] for x in again if not x[1]] or [0]):.0f}; {len(b)} bytes; '
             f'cells low over the route covered: {sum(int((low[r["box"]] & r["mask"]).sum()) for r in good[:lo] if r["box"] in low)} of {sum(int(x.sum()) for x in low.values())}; about {np.mean([r["ms"] for r in good[:lo]] or [0]):.1f} ms a record')
     say('complete' if not full else 'full')
