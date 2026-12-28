@@ -324,6 +324,7 @@ static volatile uint32_t g_cur_lba, g_cur_n;
 static dc_disc_req *volatile g_cur;
 static int g_run;                           /* a request is with the reader (g_q) */
 static int g_hold;                          /* dc_disc_hold calls that are on (g_q) */
+static volatile uint32_t g_mus_n, g_mus_t;  /* pieces of music asked for and not in yet; when the last one ended, ms (g_q) */
 /* What stays in the queue while the drive is held: read-aheads, and a piece of music (opt DC_DISC_TRY and up: only the music thread waits for it, with
  * 0.7 s and more in the ring; between two commands of a file page it costs the game a seek there and one back) */
 #define Q_HELD(r) ((r)->ahead || (r)->opt >= DC_DISC_TRY)
@@ -358,7 +359,7 @@ static void *reader(void *arg) {
         soon = g_head && !g_hold;           /* (or one behind r, whose count may be gone too) */
         mutex_unlock(&g_q);
         if (!r) continue;
-        const int urgent = r->urgent;       /* (done() may send r off again) */
+        const int urgent = r->urgent, music = r->opt >= DC_DISC_TRY;       /* (done() may send r off again) */
         g_cur = r; g_cur_lba = r->lba; g_cur_n = r->nsct; g_phase = 2; g_opt = r->opt;
         st = raw_read(r->lba, r->nsct, r->buf) ? DC_DISC_REQ_ERR : DC_DISC_REQ_OK;
         g_phase = 3;
@@ -371,6 +372,7 @@ static void *reader(void *arg) {
             mutex_lock(&g_q);
             r->state = st;
         }
+        if (music) { g_mus_t = (uint32_t)timer_ms_gettime64(); g_mus_n--; }
         if (urgent) { g_urg = (uint32_t)timer_ms_gettime64(); g_urg += !g_urg; }
         g_run = 0;
         g_done_seq++;
@@ -431,6 +433,7 @@ int dc_disc_submit(dc_disc_req *r, int front) {
     mutex_lock(&g_q);
     r->state = DC_DISC_REQ_QUEUED;
     r->next = 0; r->ahead = front < 0; r->urgent = front > 0 && !r->opt;   /* (a piece of music comes with front 1 too) */ r->t0 = (uint32_t)timer_ms_gettime64();
+    if (r->opt >= DC_DISC_TRY) g_mus_n++;
     if (front > 0) { r->next = g_head; g_head = r; if (!g_tail) g_tail = r; }
     else { if (g_tail) g_tail->next = r; else g_head = r; g_tail = r; }
     mutex_unlock(&g_q);
@@ -514,6 +517,10 @@ int dc_disc_read_on(uint32_t lba, uint32_t nsct, void *buf, int seek) {
     sem_signal(&g_qsem);
     return dc_disc_wait(&r);
 }
+
+/* The music thread reads piece after piece: a stream is being opened (some twelve pieces), and nobody fills the other streams meanwhile. A code page read
+ * ahead between two pieces doubles the time of each (150 to 310 ms), and the stream that plays has 1.5 s in its ring */
+int dc_disc_music(void) { return g_mus_n || (g_mus_t && (uint32_t)timer_ms_gettime64() - g_mus_t < DC_DISC_ROW); }
 
 int dc_disc_idle(void) {
     mutex_lock(&g_q);

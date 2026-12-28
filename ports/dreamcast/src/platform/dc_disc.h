@@ -49,6 +49,8 @@ struct dc_disc_req {
  * In play they also wait DC_DISC_NEXT ms after a read the game stood still for (often it needs the next page at once), but not once they are DC_DISC_LATE ms old. */
 #define DC_DISC_NEXT 60u
 #define DC_DISC_LATE 250u
+#define DC_DISC_ROW 150u     /* a piece of music that ended this long ago has no next one waiting behind it */
+int  dc_disc_music(void);                         /* 1: pieces of music follow each other: no code page is read ahead now (dc_cold.c) */
 void dc_disc_hold(int on);
 int  dc_disc_submit(dc_disc_req *r, int front);   /* 0 queued, -1 no reader thread */
 int  dc_disc_wait(dc_disc_req *r);                /* blocks (not for IRQ context) until OK/ERR; 0 = OK */
