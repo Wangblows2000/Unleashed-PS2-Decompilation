@@ -19,6 +19,7 @@
 #define DC_NM1_LIT   0x100u                 /* fmt, with SHAPE_L: records of a lit or environment-mapped mesh, below */
 #define DC_NM1_UV11  0x200u                 /* their uv / 2048, else / 4096 */
 #define DC_NM1_DIR   0x400u                 /* fmt, with records: which way each batch faces, 5 bytes a batch at the packet's end (dc_face.h) */
+#define DC_NM1_BOX   0x800u                 /* fmt, with records and two batches or more: each batch's box, 3 bytes a batch in front of the directions: dc_nm1_boxes */
 #define DC_NM1_FMT   0x3Fu                  /* the DC_SD_* bits: the exporter's streams */
 typedef struct dc_nm1 {
     uint32_t magic, nwords;                 /* words in the packet, header included (= the REF's) */
@@ -56,6 +57,8 @@ static inline const dc_nm1_sk_t *dc_nm1_verts(const dc_nm1_part_t *const p, cons
 static inline uint32_t dc_nm1_sk_col(const dc_nm1_sk_t *const r) { return (uint16_t)r->n[0] | (uint32_t)(uint16_t)r->n[1] << 16; }
 typedef char dc_nm1_sizes[sizeof(dc_nm1_sk_t) == 20 && sizeof(dc_nm1_ev_t) == 6 && sizeof(dc_nm1_t) == 32 && sizeof(dc_nnmesh_pk_t) == 16 && sizeof(dc_nm1_all_t) == 16 ? 1 : -1];
 static inline const dc_nm1_all_t *dc_nm1_all(const dc_nm1_t *const h) { return (const dc_nm1_all_t *)(h + 1); }
+/* half a batch's size along the model's x y z about its sphere's centre, in 1/255 of its radius, rounded up */
+static inline const uint8_t *dc_nm1_boxes(const dc_nm1_t *const h) { return (const uint8_t *)h + 4 * h->nwords - (h->fmt & DC_NM1_DIR ? 8 : 3) * h->nb; }
 static inline const dc_nnmesh_pk_t *dc_nm1_batches(const dc_nm1_t *const h) { return (const dc_nnmesh_pk_t *)(h + 1) + 1; }
 
 static inline __attribute__((always_inline)) int dc_nnmesh_is(   /* asked for every packet: no call */
