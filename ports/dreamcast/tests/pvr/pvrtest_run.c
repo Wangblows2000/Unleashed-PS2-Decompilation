@@ -22,6 +22,7 @@ static unsigned run_flips;
 #undef TA_FOG_OK
 #define TA_FOG_OK(a, b) 0
 #endif
+#include <malloc.h>
 #include "gs_pvr.c"
 #include "vmc.h"
 #include "dc_vu1.h"
@@ -293,9 +294,30 @@ static void kick2(vmc_t *v, uint32_t i) {
 }
 /* a lit mesh again and again as the rings are drawn: the same rotation, another place.  Only the matrix (0x1FC) and the init call go before each */
 static uint32_t nring;
+/* A copy of a mesh that says which way its batches face (the corpora are older than DC_NM1_DIR): narrow cones along the axes in turn, not the triangles' own.  So whole batches go that could be seen: it is for
+ * comparing two builds, that have to leave out the same ones for every ring.  It stays, the kept meshes point to it */
+static const uint32_t *faced(const uint32_t *const w, uint32_t *const n) {
+    static struct { const uint32_t *w; uint32_t *c; } t[256]; static uint32_t nt;
+    const dc_nm1_t *const h = (const dc_nm1_t *)w; const uint32_t nb = h->nb, box = h->fmt & DC_NM1_BOX ? 3 * nb : 0;
+    if (h->fmt & DC_NM1_DIR) return w;
+    uint32_t k = 0; while (k < nt && t[k].w != w) k++;
+    const uint32_t m = *n + (5 * nb + box + 3) / 4;
+    if (k == nt) {
+        uint32_t *const c = nt < 256 ? memalign(32, 4 * m + 32) : NULL;
+        if (!c) { printf("PVRRUN: no room for a mesh with directions\n"); return w; }
+        memset(c, 0, 4 * m); memcpy(c, w, 4 * *n);
+        dc_nm1_t *const g = (dc_nm1_t *)c; g->nwords = m; g->fmt |= DC_NM1_DIR;
+        int8_t *const d = (int8_t *)c + 4 * m - 5 * nb;
+        memcpy(d - box, (const uint8_t *)w + 4 * *n - box, box);
+        for (uint32_t j = 0; j < nb; j++) { d[5 * j + j % 3] = j / 3 & 1 ? -126 : 126; d[5 * j + 3] = 12; }
+        t[nt].w = w; t[nt++].c = c;
+    }
+    *n = m; return t[k].c;
+}
 static void rings(vmc_t *v, uint32_t i, uint32_t j) {
-    uint32_t n; const uint32_t *const w = vmc_stream(v, v->m[i].s_mesh, &n);
+    uint32_t n; const uint32_t *w = vmc_stream(v, v->m[i].s_mesh, &n);
     if (!dc_nnmesh_is(w, n) || !(((const dc_nm1_t *)w)->fmt & DC_NM1_LIT)) return;
+    if (rn(2)) w = faced(w, &n);
     for (; j; j--) {
         uint32_t a[24] __attribute__((aligned(16))) = { 0, 0, 0x01000404u, 0x6C0401FCu }, cl = 4, wl = 4;
         float *const m = (float *)(void *)(cs + mw); m[12] += m[15] * (0.1f * (float)rn(5) - 0.2f); m[13] += m[15] * (0.1f * (float)rn(5) - 0.2f); m[15] *= 1.0f + 0.05f * (float)rn(4);
