@@ -707,6 +707,8 @@ th-hudname: ; sh tests/asm_c/test_hudname.sh
 test-host: th-hudname
 th-stripput: ; sh tests/asm_c/test_stripput.sh
 test-host: th-stripput
+th-places: ; sh tests/asm_c/test_places.sh
+test-host: th-places
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param
