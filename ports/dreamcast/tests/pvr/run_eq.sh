@@ -5,6 +5,8 @@
 #   run NAME                       in Flycast (tools/run_flycast.sh)
 #   brk OLD BROKEN                 run_break.sh's: every part's frames must differ, and the last two after them must not
 #   cmp A B                        the same RS / RM lines, or the first other one and exit 1
+#   seen A B                       both built with RUNFL="-DRUN_SEEN -DRUN_VFOG" and the same corpora: exit 1 where a frame has another number of triangles that could be seen.  Frames with the
+#                                  same number and another sum are named: look what differs there (known: untextured strips' depth, 1e-6 to 1e-5 of it, the depth fit's extremes)
 # The sources before gs_pvr_vu_run: git archive 377071e4d ports/dreamcast/src | tar -x -C DIR.
 # Broken parts: tests/pvr/run_break.sh.
 # KEEP=1 leaves the objects, REUSE=DIR takes all but gs_pvr.c's from there.
@@ -62,6 +64,17 @@ print('run_eq: %d frames as shown (vertices in order in each list, headers and c
 print('run_eq: %d and %d lines, %d differ: %s' % (len(a), len(b), len(d), 'FAIL' if d or len(a) != len(b) else 'PASS'))
 for i in d[:int(3)]: print(' <', a[i]); print(' >', b[i])
 sys.exit(1 if d or len(a) != len(b) else 0)
+P
+  ;;
+seen)
+  python3 -I - $O/serial.txt $B/$3/serial.txt <<'P'
+import sys
+a, b = [{l.split()[1]: l.split('|')[0].split()[2:] for l in open(f, errors='replace').read().split('\n') if l.startswith('RW ')} for f in sys.argv[1:3]]
+e = [any(l.startswith('PVRRUN: ') for l in open(f, errors='replace')) for f in sys.argv[1:3]]
+if not a or a.keys() != b.keys() or not all(e): print('run_eq: no RW lines (RUNFL=-DRUN_SEEN), or a run did not end: %d and %d frames' % (len(a), len(b))); sys.exit(1)
+n = [k for k in a if a[k][0] != b[k][0] or a[k][2] != b[k][2]]; s = [k for k in a if k not in n and a[k] != b[k]]
+print('run_eq: %d frames, triangles that could be seen: another number in %d%s; the same number, another sum in %d%s: %s' % (len(a), len(n), ''.join(' %s (%s, %s)' % (k, a[k][0], b[k][0]) for k in n), len(s), ''.join(' ' + k for k in s), 'FAIL' if n else 'look at them' if s else 'PASS'))
+sys.exit(1 if n else 0)
 P
   ;;
 esac
