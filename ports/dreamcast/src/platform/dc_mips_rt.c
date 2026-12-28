@@ -392,7 +392,6 @@ static int hw_ls(irq_context_t *ctx, uint32_t pc, uint32_t tea) {   /* 1 = emula
     return 1;
 }
 static int hw_emulate(irq_context_t *ctx, uint32_t tea) {
-    if (tea < 0x10000000u || tea >= 0x12010000u) return 0;
     uint32_t pc = ctx->pc; uint16_t op = *(const uint16_t *)pc; uint32_t *R = ctx->r, tgt;
     int t = ctx->sr & 1;
     /* fault in a delay slot: SPC = the branch. Compute the branch from the pre-slot state, emulate the slot. */
@@ -408,6 +407,12 @@ static int hw_emulate(irq_context_t *ctx, uint32_t tea) {
     if ((op & 0xF000) == 0xB000 || (op & 0xF0FF) == 0x400B || (op & 0xF0FF) == 0x0003) ctx->pr = pc + 4;
     ctx->pc = tgt;
     return 1;
+}
+/* In the thread (dc_vm_defer), as the calls the build puts in for the other hardware accesses: the opcode lies in a paged page, and a register
+ * write can start a transfer that reads PS2 memory. Not decodable: the access faults again and dc_fault_hook reports it. */
+static volatile uint32_t hw_undecoded = 1;   /* pc of such an access; 1: none (odd) */
+static void hw_access(irq_context_t *ctx, uint32_t tea) {
+    if (!hw_emulate(ctx, tea)) hw_undecoded = ctx->pc;
 }
 #ifdef DC_WATCH_ADDR
 /* Dev tool (make WATCH=0xADDR): dc_psmem.c maps the view-0 1 MiB page holding the watched word read-only; every store
@@ -463,19 +468,30 @@ static int slot_emulate(irq_context_t *ctx, uint32_t tea, int (*ls)(irq_context_
     ctx->pc = tgt;
     return 1;
 }
+#ifdef DC_WATCH_ADDR
+static void wp_access(irq_context_t *ctx, uint32_t tea) {
+    if (!slot_emulate(ctx, tea, wp_ls)) hw_undecoded = ctx->pc;
+}
+#endif
 extern void dc_hw_fatal(const char *why, uint32_t addr) __attribute__((weak));   /* dc_hwwatch.c */
 extern void dc_cold_verify(char *b, int n) __attribute__((weak));                /* dc_cold.c */
 static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
-    if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) &&
-        hw_emulate(ctx, *(volatile uint32_t *)0xFF00000Cu)) return;
+    if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) && ctx->pc != hw_undecoded) {
+        const uint32_t tea = *(volatile uint32_t *)0xFF00000Cu;
+        if (tea >= 0x10000000u && tea < 0x12010000u) { dc_vm_defer(ctx, tea, hw_access); return; }
+    }
     if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) && dc_vm_owns(*(volatile uint32_t *)0xFF00000Cu)) {
         irq_cb_t p = dc_prev_fault[code / 0x20];   /* dc_vmem DIRECT refill / cold page-in: serviced there, no dump */
         if (p.hdl) { p.hdl(code, ctx, p.data); return; }
     }
 #ifdef DC_WATCH_ADDR
-    if ((code == EXC_DTLB_PV_WRITE || code == EXC_INITIAL_PAGE_WRITE) && slot_emulate(ctx, *(volatile uint32_t *)0xFF00000Cu, wp_ls)) return;
+    if ((code == EXC_DTLB_PV_WRITE || code == EXC_INITIAL_PAGE_WRITE) && ctx->pc != hw_undecoded) {
+        const uint32_t tea = *(volatile uint32_t *)0xFF00000Cu;
+        if (tea >= dc_wp_lo && tea < dc_wp_hi) { dc_vm_defer(ctx, tea, wp_access); return; }
+    }
 #endif
+    const int sp_ok = !(ctx->r[15] & 3u) && ctx->r[15] >= 0x8C010000u && ctx->r[15] < 0x8D000000u - 8192u;   /* else reading it faults here */
     if (dc_hw_fatal) dc_hw_fatal("CPU fault", 0);   /* on screen first: the dump below may fault or block */
     {   char b[96];
         snprintf(b, sizeof b, "FAULT: evt %04x pc %08lx pr %08lx tea %08lx\n", (unsigned)code, (unsigned long)ctx->pc,
@@ -497,7 +513,7 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     {   char b[200]; int m = snprintf(b, sizeof b, "REGS:");
         for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)ctx->r[k]);
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
-        const uint32_t *sp = (const uint32_t *)ctx->r[15];
+        const uint32_t *sp = sp_ok ? (const uint32_t *)ctx->r[15] : (const uint32_t *)0x8C010000u;
         m = snprintf(b, sizeof b, "SPRAW:");
         for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)sp[k]);
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
@@ -516,7 +532,7 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
             for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)cp[k]);
             snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
         } }
-    {   /* candidate return addresses on the SH-4 stack (symbolise with sh-elf-addr2line / nm) */
+    if (sp_ok) {   /* candidate return addresses on the SH-4 stack (symbolise with sh-elf-addr2line / nm) */
         const uint32_t *sp = (const uint32_t *)ctx->r[15];
         char b[24 * 9 + 16]; int m = snprintf(b, sizeof b, "STACK:");
         for (int k = 0, n = 0; k < 2048 && n < 24; k++) {

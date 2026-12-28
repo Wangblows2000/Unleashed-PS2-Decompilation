@@ -31,7 +31,7 @@
  *  - PAGED regions are read-only (writes raise a protection-violation exception = bug).
  *  - Frames are 64 KiB and 64 KiB aligned: P1 and P0 views of a frame share operand/instruction cache index bits, so
  *    no cache synonyms; the I-cache is invalidated after every page-in.
- *  - Game code never runs in a KOS IRQ, so misses never nest inside other exceptions. */
+ *  - Game code never runs in a KOS IRQ, so misses never nest inside other exceptions. Hooks that emulate an access: dc_vm_defer. */
 #ifndef DC_VMEM_H
 #define DC_VMEM_H
 #include <stdint.h>
@@ -129,6 +129,12 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run);       /* DMA: physical address 
 int dc_vm_owns(uint32_t va);                           /* va lies in a DIRECT or PAGED region (its misses are serviced) */
 void dc_vm_hold(uint32_t pa, uint32_t n, int on);      /* the frames of a transfer that can outlast the DMA pin (disc reads) */
 const void *dc_vm_code_at(uint32_t va);                /* where the 4 KiB at va of a PAGED page lie (P1), NULL: in no frame */
+/* For an exception hook that answers the faulting access itself: when the exception returns, the thread runs fn(its saved context, va) and then
+ * goes on from that context. A hook must not load from a paged address, the instruction at the saved pc included: the SH-4 goes on running code
+ * from its ITLB after the UTLB entry of the page was replaced, so the load misses inside the exception = KOS "double fault" (console, 28 Dec
+ * 2026). Flycast's fast MMU keeps replaced entries and never shows it (tests/mem/hwtraptest.c does). */
+struct irq_context;
+void dc_vm_defer(struct irq_context *ctx, uint32_t va, void (*fn)(struct irq_context *, uint32_t));
 int dc_vm_resident(uint32_t va);                       /* the 4 KiB at va of a PAGED page are in a frame (diagnostics/tests) */
 /* Pin (on) / unpin (off) the frames of the resident PAGED pages in [va, va+size): the clock never takes a pinned frame.
  * Returns the pages pinned / released; a page that is not resident is skipped (touch it, then pin again), a partly filled one is
