@@ -42,7 +42,8 @@ void mips_bad_jump(const char *fn, u32 t) { printf("bad jump %s %08x\n", fn, t);
 void mips_trap_insn(const char *i, const char *fn) { printf("trap %s %s\n", i, fn); abort(); }
 void dc_mips_cache_line(u32) {}
 u32 dc_nncull_pic;
-void dc_pose_read(u32) {}   /* test_poselazy.sh */
+static u32 pose_asked;
+void dc_pose_read(u32 p) { pose_asked = p; }   /* what it does: test_poselazy.sh */
 u32 func_0051D960(u32, u32, u32, u32, u32, u32, u32); u32 __wrap_func_0051D960(u32, u32, u32, u32, u32, u32, u32);
 u32 func_0051D6D0(u32); u32 __wrap_func_0051D6D0(u32);
 u32 func_005182E0(u32, u32); u32 __wrap_func_005182E0(u32, u32);
@@ -381,6 +382,8 @@ static void test_one(void) {
         cases++;
         const int dd = differ(sref, s1), dl = nlg[0] != nlg[1] || memcmp(lg[0], lg[1], sizeof lg[0][0] * nlg[0]);
         if (dd || dl) report(dl ? "00527500 calls" : "00527500", seed, dd, 0, 0);
+        if (pose_asked != TRS) report("00527500: the pose was not asked for", seed, 1, 0, 0);
+        pose_asked = 0;
     }
 }
 /* node after node of one or two poses, with every input changed now and then between two of them (0x527500 keeps the last way down) */
