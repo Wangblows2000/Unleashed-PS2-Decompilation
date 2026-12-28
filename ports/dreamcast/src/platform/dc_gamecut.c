@@ -1,5 +1,5 @@
 /* Game behaviour policy (ld --wrap, Makefile GAME_WRAPS): user-approved cuts that change WHEN game work runs, never
- * what gameplay computes (docs/ROADMAP_30FPS.md "Game behaviour policy"). Unlike src/platform/dc_gamefast.c these are
+ * what gameplay computes (docs/GAME_POLICY.md "Game behaviour policy"). Unlike src/platform/dc_gamefast.c these are
  * not exact replacements: the HUD animates at half rate and the Havok pool is collected less often. Plain C, no KOS
  * headers: tests/asm_c/test_gamecut.sh links this file with stub originals.
  *

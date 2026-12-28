@@ -1,5 +1,7 @@
 # PS2 -> Dreamcast hardware/service map
 
+**Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
+
 Built from code (read-only survey). Ledger of retained/replaced systems: see `COMPATIBILITY.md`.
 Status: **impl** = real behaviour; **partial** = works with listed gap; **stub** = accepts + no effect (TEMP-STUB if affects game); **missing** = traps/unmapped.
 Verification: **T:x** = automated test x; **R** = flycast run observed; **-** = untested.
@@ -8,7 +10,7 @@ Paths are under `src/platform/` unless noted. Boot of original `main` 0x004FF610
 > **Status (updated 2026-12-10).** This ledger was written 2026-12-07; rows and flags below are historical where they say
 > "nothing renders", "silent", "no movie player" or "memory budget blocker". Since then: GS->PVR backend (src/pvr), native VU1
 > path, AICA audio + ADX/AIX shim, Sofdec movie player, VMU save/load and stock 16 MiB (code + ANON paging) all work in the
-> game (boot, title, attract, file select, stage loads). Current blocker: speed (33 ms an update not reached); plan docs/HW_33MS_PLAN.md, state HANDOFF.md.
+> game (boot, title, attract, file select, stage loads). Speed: see the status line above and HANDOFF.md.
 
 ## Red flags (SH-4 doing DC-hardware work, or stubs that change behaviour)
 | # | Flag | Where | Effect |

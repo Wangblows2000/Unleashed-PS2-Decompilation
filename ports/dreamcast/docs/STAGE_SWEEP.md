@@ -1,5 +1,7 @@
 # Stage sweep: every playable unit, crash / hang / black-screen classification (owner: SWEEP)
 
+**Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
+
 Goal (user, 2026-12-20): the whole game crash-free and stable, and 33 ms per game update in every stage (not only DR).
 This file is the unit list, the method and the result table. Fixes go to the owners (root cause, whole bug class).
 

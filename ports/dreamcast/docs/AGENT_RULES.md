@@ -54,15 +54,3 @@ No state-changing git commands (no commit/add/checkout/stash/reset/branch). The 
 What works end-to-end (files, how verified), measured numbers (baseline -> result, conditions), screenshots/audio/logs
 checked, exact integration steps for the lead (patches, Makefile lines, call sites), open issues, and items that need
 physical-hardware verification. Also append your measurements to `<your docs file>` so they survive.
-
-## Code-first sprint mode (user directive 2026-12-13; overrides per-change A/B above while active)
-Goal unchanged: original game at a stable 30 FPS with audio on stock 16 MiB, with headroom toward 60 (master prompt).
-1. Code first. Write optimisations continuously; hand the lead a patch (`build-<stream>/integration*.patch`, reasons in
-   its header) as soon as it builds and its existing host check passes. No per-change A/B builds, no micro-benchmarks,
-   no exhaustive proofs.
-2. Big batches. Every integration build carries all ready changes from all streams (aim for 5+ substantive changes).
-   Prefer larger cuts (remove whole layers of cost) over small tweaks; risky changes are welcome.
-3. Validation is the regression gate on the batch only: DR (PASS, 0 FAULT; bench.py + symbolize.py from the same run),
-   stage 0x12, VMU save->reload, title_bgm. A regression is bisected by stream and the offending change dropped.
-4. Unchanged hard rules: stock 16 MiB, no feature/perf switches (the new path is the default; old paths deleted),
-   level-agnostic fixes, all conversion at build time, original game behaviour/gameplay/audio preserved.

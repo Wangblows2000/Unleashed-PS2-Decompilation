@@ -129,7 +129,7 @@ Savings below are the estimates of the survey; results under the table.
 | # | place | now | estimate | exact? |
 |---|---|---|---|---|
 | 1 | dc_strip.c near_batch + cut: masks in one asm loop, entries straight into the TA chunk (shz_memcpy32_1, shz_dcache_alloc_line) | 4.2 / 6.9 / 4.6 / 4.8 | -1.0 / -1.6 / -1.1 / -1.1 | drawing only, bounds in tests/vu1/near_eq.c |
-| 2 | src/pvr ta_pass.h tz_pass, pvr_ta.c ta_opb_est (src/pvr owner: measured, no gain, not taken, PERF_LEDGER.md) | | -0.9 / -1.6 / -0.9 / -0.4 | |
+| 2 | src/pvr ta_pass.h tz_pass, pvr_ta.c ta_opb_est (src/pvr owner: measured, no gain, not taken, PERF_STUDIES.md) | | -0.9 / -1.6 / -0.9 / -0.4 | |
 | 3 | (dropped) dc_strip.c planes: FSRRA for 8-10 FSQRT a packet, only with a proof that no strip drawn today is dropped | 1.3 / 1.1 / 1.0 / 0.5 | -0.3 / -0.3 / -0.25 / -0.1 | culling |
 | 4 | dc_skin_sh4.c dc_skin_p, dc_skin_c: order | | -0.3 each | yes |
 | 5 | dc_strip.c tests(): next plane loaded under the FIPR | | -0.25 / -0.3 / -0.25 / -0.15 | yes |
@@ -219,5 +219,5 @@ In a scene (Deck, 780beb498 against ac97e71be, tools/prof/ab.py --state, timing 
 
 Rejected: Matrix4_Multiply 0.1 (game state, exact only); mc_planes 0.15; memcpy size floors 0.05; the P0 guard of dc_memfast.h stays (PREF
 on a UTLB miss does nothing, so the copy would only lose its prefetch, but MOVCA.L does fault); FIPR / FTRV / FSRRA / FSCA in physics,
-collision, scripts and animation the game reads: not exact.  Left out because the direct draw path (docs/DIRECT_DRAW.md) removes them:
+collision, scripts and animation the game reads: not exact.  Left out because the direct draw path (docs/PVR.md "Direct mesh draw") removes them:
 nm_skin, mpg, VIF, nc_init, the packet builders.

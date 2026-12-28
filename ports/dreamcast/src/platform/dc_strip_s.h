@@ -56,7 +56,7 @@ extern dc_strip_s_t dc_strip_s;
 /* Instead of gs_pvr_vu_state, room, window, open and consts (dc_vu1_ta.h), no batch open, for an ordinary run.
  *   gs_pvr_vu_run(prim, s, need)   the state, room for need entries, the drawn area (nw), the depth range (qlo, qhi).  Entries left in unused chunks, at least; 0: the calls it stands for decide
  *   gs_pvr_vu_run_open(k, s)       before the first batch drawn: header, k, s; the batch is open */
-/* Meshes kept (docs/DIRECT_DRAW.md "Two passes"): the DMA chain and the GS state of up to DC_TP_MAX meshes first, their strips after, so that the two sets of code do not
+/* Meshes kept (docs/PVR.md "Direct mesh draw" "Two passes"): the DMA chain and the GS state of up to DC_TP_MAX meshes first, their strips after, so that the two sets of code do not
  * push each other out of the 8 KB code cache at every mesh.  A record: what the state build left in cur and fk (everything else of them is the same for all records:
  * a change of target, offset or scissor runs the queue first) and the mesh; K: the constants rows() made for it, where it made them, shared by meshes that have the same.
  *   gs_pvr_tp_new(need, a, zl)   behind a gs_pvr_vu_run that gave room: a record for the state as it stands, need entries at most, a: its smallest vertex alpha, zl: gs_pvr.c, for a mesh with depths beyond the range known, else NULL; the caller fills h, K, in and counts it (dc_tp_n).  NULL: not this one;

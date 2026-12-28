@@ -1,4 +1,6 @@
-# Testing: the per-build gate and on-demand tests (current at b169)
+# Testing: the per-build gate and on-demand tests
+
+**Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
 
 One gate per build, six emulator runs (DR, stage 0x3C, stage 0x12, VMU
 save->reload, title BGM seam, stock Flycast title idle), all started at once (save->reload ordered; the slot queue

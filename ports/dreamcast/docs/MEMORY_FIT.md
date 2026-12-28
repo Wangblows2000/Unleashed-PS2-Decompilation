@@ -339,7 +339,7 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
 - Lines that don't fit the pool ("no room") and pages without a want set ("full") page in on their next read, as before. Until 2026-12-23 that was
   nearly every miss: a want set had 12 line ranges and closed the smallest gap when full, so a page of small leaves and CLUTs asked for up to 1353 of the
   576 lines and never had a snapshot. A full set now goes on in unused sets, without gaps, and each part has its own run of pool lines
-  (src/mem/dc_vmpeek.h; host test peekwant_host; numbers: PERF_LEDGER.md, hw-peek).
+  (src/mem/dc_vmpeek.h; host test peekwant_host; numbers: PERF_STUDIES.md, hw-peek).
 - Lines first read while the page is evicted are registered only after that read pages it in.
 - The TA pool at 128 KiB flushes mid-frame ("flush scn / pool" counters) on scenes over 128 KiB of waiting lists; stress stg061 had 229 KB per frame.
 
@@ -874,12 +874,12 @@ Load freeze with 25 (th11): 3484 / 3705 / 4256 ms on 0x3C / 0x54 / 0x4E, 25-52 c
 (not seen that clearly in runs: 0x4E 445-2500 against 439-2038). Largest free hole smaller than before hw-thrash (0x4E 233 -> 69 KiB, tutorial 160 ->
 76). Sound RAM as a further store: not tried. HANG margin: a freeze part of 1.0-2.3 s is not drive time; a console that needs 1.6 x that passes the
 6 s of the report on Rooftop Run (2.3 x Dragon Road); the stage-end update of the chain took 5700 ms
-(emulator, stage end forced by the pad; no console figure). hw-rays shortens it: docs/PERF_LEDGER.md.
+(emulator, stage end forced by the pad; no console figure). hw-rays shortens it: docs/PERF_STUDIES.md.
 
 **Two crashes met on the way** (fixed in 2e2bff317): dc_vm_anon_carve stored an ownerless frame when the clock, making room in a full store,
 took the frame being carved (the stage music's open: tutorial and Chip talk pads faulted, pass since; no unit test); SNDFI key on of a slot no sound had used (irx2c.py KEYON).
 
-Results: docs/PERF_LEDGER.md "hw-thrash".
+Results: docs/PERF_STUDIES.md "hw-thrash".
 
 ### 20.8 Code pages still read from the disc in stage play: the next tier (2026-12-23, hw-playcode)
 
@@ -930,7 +930,7 @@ in the logs so far), and 49 of the 69 overlay functions outside the hot block of
 - `tools/overlays.py`: the hot block has the functions a log saw run first, then their direct callees no log saw.
 
 **Result** (updates 4954-4973 of the same fight): 21 pages, 15 of them in every update (.cold 0-6, 10-16, 20-22, 81, 83; ENM_NIGH 0 and 1),
-no copy to or from VRAM; docs/PERF_LEDGER.md "hw-l2night".
+no copy to or from VRAM; docs/PERF_STUDIES.md "hw-l2night".
 
 **All night stages (second round).** Each stage's fight ran code the 0x4E dumps do not hold: at 0x37 (mission 60) 98 ms per update went into page copies.
 Input now: block logs (tests/mem/flycast_blocklog.patch, 500 ms) of the fights below, each function by the share of 1.5 s windows with >= 26 ENM_NIGH functions in
@@ -1356,7 +1356,7 @@ through `tools/overlays.py hot`. The tiers hardly grow, so no order per stage gr
 What a play ran at all but lay in warm / rare (360 functions, 71 KiB on ~40 pages) lies at the end of the next tier: a new phase in mission 102 had begun with 8 pages from
 the disc, one update of 1.6 s.
 
-**What it cannot do.** A stage that no log holds gains less (leave-one-out table in docs/PERF_LEDGER.md "hw-l2all"): its own code stays where it was. Enemy classes no input
+**What it cannot do.** A stage that no log holds gains less (leave-one-out table in docs/PERF_STUDIES.md "hw-l2all"): its own code stays where it was. Enemy classes no input
 reached (KillerBee, DarkFloatNormal, ThunderFloat, BigMother, Titan, the masters): their object updates did run (the objects exist, asleep) and are in the
 hot block. Their state code was not added from the call graph: of the 95 functions the static closure gives for the four classes that did fight, only 36 ran and 29 ran every
 update, and 120 functions that ran are not in any closure (virtual calls); all classes together are 121 KiB of MIPS code, 4-5 pages pinned for states of which one runs at a
@@ -1445,7 +1445,7 @@ does the same for ANON pages). Pages from the disc, overlay pages and builds wit
 - COLDSUM.BIN: a 16-bit sum per part (32 bytes a page, 3,872 for 121 pages; the buffer grows from 2 to 4 KiB). Every part is checked before it runs. The file and the ELF
   must be of one build: with a file of another size the port runs without sums.
 
-**Expected** (bus model, same logs): time of all page copies in play to 31-37 %. Not measured yet (PERF_LEDGER.md "hw-preplay").
+**Expected** (bus model, same logs): time of all page copies in play to 31-37 %. Not measured yet (PERF_STUDIES.md "hw-preplay").
 **Tests.** tests/mem/parts_host.sh (UTLB, write-back and I-cache modelled; 5 mutations detected), l2policy_host.sh (parts under random preemption, damaged slots),
 coldsum_host; on the emulator tests/mem vmtest ("part_*") and coldtest.
 **Log.** "cold: rate ... l2 hits N (.. us each, +M parts)": N page-ins, M further parts; "us each" is the time of both by N.

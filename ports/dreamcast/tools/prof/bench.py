@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 r"""ms per game update by fixed update range, from the `BENCH u=<updates since boot> t=<emulated ms> fs=<N>` serial lines
-that PROF builds print every 60 game updates (src/pvr/dc_gfx_policy.c; docs/PERF_RESCUE.md metric).
+that PROF builds print every 60 game updates (src/pvr/dc_gfx_policy.c; docs/STAGE_BENCH.md metric).
 usage: bench.py SERIAL [SERIAL2] [--input-log input.log] [--origin-field F | --origin-t MS | --origin-u U] [--step 300] [--countdown-fields 300]
 Origin (u = 0): the first sample at or after emulated time T0, where T0 = --origin-t, or (default) the serial line
 `AICA-ADXT: AIXP ADX\STG_S/<stage>.AIX go t=<ms> ms` (stage music start = stage loaded) + --countdown-ms (5000), or with

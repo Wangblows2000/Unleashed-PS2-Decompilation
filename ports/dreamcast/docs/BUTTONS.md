@@ -1,6 +1,6 @@
 # Dreamcast controller prompts (build time)
 
-Owner: buttons workstream. Code: `assets/tools/buttons/`, tests `tests/buttons/`, scratch `build-buttons/` (git-ignored).
+Code: `assets/tools/buttons/`, tests `tests/buttons/`, scratch `build-buttons/` (git-ignored).
 No game data is tracked: `prompts.csv` holds only original-file sha1s, rectangles, glyph cells and button names.
 
 ## How the game draws prompts (found by content, not by name)

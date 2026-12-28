@@ -1,4 +1,4 @@
-# Completeness audit (docs/PERF_RESCUE.md: untested is not unused)
+# Completeness audit (untested is not unused)
 
 Audit of 2026-12-20. Static only: no emulator run. Tool: `tests/mem/completeness.py BUILD_GAME_DIR SLUS_ELF PSDATA_BIN`.
 

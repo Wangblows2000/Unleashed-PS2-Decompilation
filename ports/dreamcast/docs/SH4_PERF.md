@@ -1,5 +1,7 @@
 # SH-4 hot paths: profiler, measurements, optimisations
 
+**Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
+
 *Note 2026-12-24: console estimates written as "x 1.14" below are low; the calibration factor is now x 1.22 (traces of `NOSTATS=1` builds, docs/HW_33MS_PLAN.md).*
 
 All timings below are **flycast emulator numbers** (flycast-headless, `reicast_emulate_framebuffer=enabled`, 2026-12-08 runs used the since-removed RAM32 dev
@@ -749,7 +751,7 @@ with this order file, all 444 items at their offsets). Code changes between the 
 | tutorial, run forward, 3 updates | 407,558 -> 323,095 (-21 %) | 377,808 -> 334,546 (-11 %) |
 
 Refreshed for hw-direct 22a39ad6 (457 items; Dragon Road, night and tutorial, two windows each, 2 updates a window): I-misses 3,457,514 -> 3,085,491,
-D cost 2,917,126 -> 2,723,686; the order before it still listed four removed functions, which shifted the items behind them. Paired: docs/PERF_LEDGER.md, hw-direct.
+D cost 2,917,126 -> 2,723,686; the order before it still listed four removed functions, which shifted the items behind them. Paired: docs/PERF_STUDIES.md, hw-direct.
 
 Refresh on the final sources, no emulator run needed: the traces of an older ELF are moved by symbol name (`OLD_ELF:PREFIX`).
 A new item set repacks the unlisted functions behind it, which costs about a third of the predicted gain; `--keep` then rearranges
@@ -801,7 +803,7 @@ Used once: hw-direct 535e2415d against its base f88a662d, Dragon Road, `FLYCAST_
 | before the run, 3,400 TA vertices | 96 | 68.6 -> 69.5: +1.2 +-0.2 | +1.0 +-0.1 (all of it cache misses, no instructions) |
 
 (median of the pairs; the first two columns' figures are means.) In the full scene issue is -5.2 and I-cache -3.2. Night, tutorial and
-the final build: docs/PERF_LEDGER.md, hw-direct.
+the final build: docs/PERF_STUDIES.md, hw-direct.
 
 ### Upload sets (hw-uplid 2026-12-22)
 Base 81a57a1af against 9e77acba2 (docs/PVR.md "Upload sets"), both PROF=0 NOSTATS=1, laptop simulator, frame skip off, ab.py; ms per drawn update:
@@ -951,3 +953,26 @@ texture upload identification 11 / 5 / 5 / 8 / 8. CE's countdown also waits 22 o
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,
 PR switching) for the soft-float fast path; all timings and ratios above (emulator); serial busy-wait cost.
+
+## Translator code size and float returns (from src/prof/patches/*.md)
+
+Patch and note files named in this document that are no longer in the tree are in git history (9a988fe64).
+
+**Code-size wins in the build (proposals for the lead; build-snap 93fa61db)** (mips2c_codesize.md)
+
+.text is 12.21 MiB (tools/prof/codesize.py). mips2c translations are 7.87 MiB of it (64.5 %, 12,326 functions);
+VU code 2.50 MiB; decomp 1.41 MiB.
+
+**P0: float returns (f0) of binary-translated functions are dropped; make_dp loses the double fraction** (float_return.md)
+
+Patches (against the current tree incl. the lead's uncommitted soft-float edits; apply in this order):
+1. `float_return.patch` — tools/argmask.py column 6 `f` + tools/mips2c.py FRET.
+2. `argmask_struct_spill.patch` — tools/argmask.py local-spill rule (on-stack struct).
+Then `mips2c_trace_argsp.patch` (size/speed, mips2c_codesize.md) and `softfp_asm_c.patch` (ASM_C=1 soft-float
+replacements, softfp_abi.md). All four apply in sequence with `patch -p1` from ports/dreamcast (checked).
+
+**Diagnostic overhead in the measured windows (proposals, owner: lead/platform)** (diagnostics.md)
+
+Boot window of build-snap 93fa61db (docs/SH4_PERF.md, flycast RAM32, 7635 non-idle samples): 21.8 % of non-idle
+CPU goes to diagnostics. These numbers are emulator-measured. Both costs also exist on hardware, because
+scif_write busy-waits on the FIFO at the programmed baud whether or not a cable is attached.

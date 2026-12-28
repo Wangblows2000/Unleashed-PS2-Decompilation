@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Linkage gate (docs/PERF_RESCUE.md): gamelink unresolved symbols / trap stubs + `GAME: MISSING` lines of a serial log.
+"""Linkage gate (docs/TESTING.md): gamelink unresolved symbols / trap stubs + `GAME: MISSING` lines of a serial log.
 usage: trapgate.py TAG [--build DIR | --log DECK_BUILD_LOG] [--serial SERIAL_LOG] [--out build-gate]
   --build DIR  port root (or its build/ dir); reads build/game/report.txt (`missing`, `fail` rows) and stubs.c (trap("X") stubs)
   --log FILE   a Deck/laptop build log: `missing X` / `fail X` rows and gamelink's `missing N` summary

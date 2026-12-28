@@ -1,6 +1,8 @@
-# DMA / memory transfer / cache workstream
+# DMA, memory transfer and cache
 
-Owner files: `src/platform/dc_ps2hw.c`, `src/dma/**`, `tests/dma/**`, this file, `build-dma/`.
+**Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
+
+Files: `src/platform/dc_ps2hw.c`, `src/dma/**`, `tests/dma/**`, this file, `build-dma/`.
 All timings are **flycast emulator numbers** (dynarec, `reicast_emulate_framebuffer=enabled`, MMU on as in the game)
 unless marked otherwise. They are not Dreamcast hardware timings; see "Emulator model" and "Needs real hardware".
 

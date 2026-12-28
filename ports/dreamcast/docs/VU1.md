@@ -373,7 +373,7 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
   goes to `dc_vu1_vif1_run` as before. A whole A+D packet is written at the head of `dc_gs_gif_stream`, before the GIF parser's frame is built.
 - `put_const` changes `dc_vu1_kgen` only when a value changed (218-221, 730-731, 1008-1023: since hw-lit the environment map at 1008-1011 counts, an init no longer renews what `dc_strip.c` keeps of it). MSCAL 0 with the inputs of the last init (496-499, 506-511, 220.x; `dc_vu1n_init_same`)
   keeps the generation, and with it what the kernels and strips derived from the constants. VF16-18 and VF24-27 are loaded every time.
-- Uploads and inits (hw-top 2026-12-23, step 1a / 1b of docs/DIRECT_DRAW.md). An upload packet inside the game's image is known by its address (`dc_vu1_prog`): its words
+- Uploads and inits (hw-top 2026-12-23, step 1a / 1b of docs/PVR.md "Direct mesh draw"). An upload packet inside the game's image is known by its address (`dc_vu1_prog`): its words
   are hashed once, later neither they nor its header are read (program data of the image is never written; stats builds hash every time and print "program words changed",
   must stay 0). The loaded chunks are a list of at most 32 (`pm`), an upload takes out whole every chunk it touches. The 16 KiB word cache and the 2048-entry map are gone.
 - Programs in two parts (over 256 instructions: the skinned ones with a second layer or an environment map) are known by address as well (hw-prog2 2026-12-27). Before, their

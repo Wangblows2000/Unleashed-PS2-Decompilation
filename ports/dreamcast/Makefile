@@ -49,7 +49,7 @@ KOS_CFLAGS += -Isrc -Wall -fno-ipa-reference $(if $(filter 1,$(DIAG)),-DDC_DIAG=
 # Build-variable stamp: changing DIAG/WATCH/SQCHECK/TRACE/... rebuilds what they affect (platform objects, game link).
 # TRACE=0: translated functions skip the per-entry dc_trace store (dc_trace_dump in fault reports then shows nothing
 # useful); default 0 since 2026-12-09 (the shipped setting; TRACE=1 is a debugging instrument). dc_mips_argsp is published
-# only before calls whose callee may read incoming stack args (MIPS2C_ARGSP=sel; src/prof/patches/mips2c_codesize.md).
+# only before calls whose callee may read incoming stack args (MIPS2C_ARGSP=sel; docs/SH4_PERF.md).
 # .cold paging (always on since 2026-12-09; default since b10): the PS2 heap keeps its original extent (EndOfHeap 0x01F30000, DIRECT dc_vmem regions)
 # and every heap config gets its PS2 TEMP size; boots need real TLB misses (flycast: FLYCAST_FULLMMU=1, as `make run`).
 TRACE  ?= 0
@@ -217,7 +217,7 @@ GAME_WRAPS += func_00222D40
 GAME_WRAPS += func_000E7DC0
 # the last step of a stage's load: the pages the play runs first (src/mem/dc_cold.c)
 GAME_WRAPS += func_000EBE40
-# game behaviour policy (src/platform/dc_gamecut.c, host test th-gamecut; not exact, docs/ROADMAP_30FPS.md): HUD update
+# game behaviour policy (src/platform/dc_gamecut.c, host test th-gamecut; not exact, docs/GAME_POLICY.md): HUD update
 # CsdDisp_vfunc03 0x3B5FA0 every 2nd steady-play frame with the dt carried (HUD still drawn every frame; vfunc02 starts
 # the full-rate run-in, an outside node rebuild 0x28E420 / 0x28E300 forces the next update); Havok pool GC 0x1F0DB0 1 in 16
 # steady-play frames (page growth >= 2 forces a run)

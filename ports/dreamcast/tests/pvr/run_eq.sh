@@ -11,7 +11,7 @@
 # The sources before gs_pvr_vu_run: git archive 377071e4d ports/dreamcast/src | tar -x -C DIR.
 # Broken parts: tests/pvr/run_break.sh.
 # KEEP=1 leaves the objects, REUSE=DIR takes all but gs_pvr.c's from there.
-# hw-twopass against hw-c20 4a1f3f470: two RM lines differ (vq, frames 4 and 5), no RS line: docs/DIRECT_DRAW.md "Two passes".
+# hw-twopass against hw-c20 4a1f3f470: two RM lines differ (vq, frames 4 and 5), no RS line: docs/PVR.md "Direct mesh draw" "Two passes".
 # hw-ringrow 7bc69c0e4 against hw-c28 (rings() with directions, whole batches turned away): 2 triangles more or less where a scene is cut once more or less: the full-screen quad a scene begins with.
 # Flags as in Makefile (dc_strip.c -Os; fused multiply-adds allowed).
 # Needs env.sh, OBJ= a directory with vu1_gen_*.o (tests/vu1/sh4.mk, build-vu1/sh4/O2).

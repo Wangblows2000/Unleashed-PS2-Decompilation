@@ -1,4 +1,4 @@
-# AICA audio (workstream: src/aica, tests/aica, build-aica)
+# AICA audio (src/aica, tests/aica)
 
 The game's sound calls are unchanged: the EE side (game code + CRI libraries) still issues SNDF / SFSV / libsd-remote /
 DTX RPCs and opens ADX/AIX files by name. The IOP side is replaced: the original sound driver SNDFI.IRX (Sega SNDF
@@ -406,7 +406,7 @@ that is not proven to miss the block; `iop_mark()` does it for the platform's wr
 there), `n_status_clear` is the three byte-clear loops of 0xA900. The channel loop runs directly before the copy with no
 blocking call between them, so no mark is lost. A different SNDFI.IRX stops the build.
 Since hw-critick2 (2026-12-24) the marks also cover the 48 voice records, and the thread's loops over notes, voices and flag bytes
-visit only records in use (`n_used`, docs/PERF_LEDGER.md).
+visit only records in use (`n_used`, docs/PERF_STUDIES.md).
 - Proof: `tests/aica/host_sndf.sh OLD NEW`: the whole driver on a deterministic host IOP with real SE banks: libsd calls
   and the EE mirror after every copy identical; `--check` (`IRX2C-DMISS`: changed without a mark) clean; mutants differ.
 - The lock's busy-time counter (two timer reads per lock pair, read by one test) is gone.

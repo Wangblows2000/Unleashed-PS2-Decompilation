@@ -626,7 +626,7 @@ def native_ret64(src, a, names):
         if inst < len(ms): t = t[ms[inst].start():ms[inst + 1].start() if inst + 1 < len(ms) else len(t)]
     nm = {f'func_{a:08X}'} | {n for n, v in names.items() if v == a}
     return any(re.search(RET64_RX + r'(?:\w+::)*' + re.escape(n) + r'\s*\(', t) for n in nm)
-# Native-prototype argument masks (src/prof/patches/mips2c_codesize.md). argmask rows come from MIPS liveness of the
+# Native-prototype argument masks (docs/SH4_PERF.md). argmask rows come from MIPS liveness of the
 # ORIGINAL binary, so a decomp callee whose MIPS body reaches a computed jalr gets the full 8+8 row although the GCC
 # definition linked for it reads only its declared parameters. The SH-4 ABI puts the k-th int / k-th float parameter
 # of ANY declared order where the universal (u32 x8, f32 x8) list puts them (tests/asm_c/abi_prefix_check.py), so a

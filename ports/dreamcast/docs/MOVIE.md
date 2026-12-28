@@ -1,6 +1,6 @@
 # Movies: native Dreamcast player behind the game's CRI Sofdec (MWSFD) API
 
-Owner: movie workstream (`src/movie/**`, `tests/movie/**`, this file, `build-movie/`). Integration: `src/movie/integration.patch`. The lead applies it.
+Files: (`src/movie/**`, `tests/movie/**`, this file, `build-movie/`). Integration: `src/movie/integration.patch`. The lead applies it.
 
 ## Status (2026-12-08; updated 2026-12-10: dev GDIs use stub movies (MOVIES=0 default), the final GDI is `make MOVIES=1 gdi`; real movies play in the master GDI)
 - MPEG-1 decoder, player, and MWSFD shim are linked into the game (b19). Dev GDIs (MOVIES=0) carry the video-only dummies; a private MOVIES=1 GDI plays SEGALOGO and the full opening M0_01 in game to `MOVIE END ... (end)` (measurements below).

@@ -3,7 +3,7 @@
  * (round toward zero), exponents below -126 flush to +-0, exponent 128 still packs (e = 255: a PS2 float), larger
  * exponents, infinities and NaNs give sign | 0x7FFFFFFF (the PS2 maximum).
  * Replacement: the same mapping on the bits (exact, no FPU).
- * Returns f32 (the original returns in f0). Needs the float-return translation (src/prof/patches/float_return.md):
+ * Returns f32 (the original returns in f0). Needs the float-return translation (docs/SH4_PERF.md):
  * without it mips2c defines 0x00689188 with a u32 return and callers that read f0 get a stale register.
  * Verification: tests/asm_c/run_softfp.sh (host differential test vs the mips2c translation). */
 #include "softfp.h"

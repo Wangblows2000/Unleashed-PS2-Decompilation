@@ -234,7 +234,7 @@ static void pm_map(const int idx, const uint32_t a, const uint32_t n) {
         else pm[i] = pm[--k];
     }
     if (idx < 0) { pm_n = k; if (!k) pm[0].n = 0; return; }
-    if (k == PM_MAX) k = PM_MAX - 1;                              /* (not reached: docs/DIRECT_DRAW.md) */
+    if (k == PM_MAX) k = PM_MAX - 1;                              /* (not reached: docs/PVR.md "Direct mesh draw") */
     pm[k] = pm[0];
     pm[0].a = (uint16_t)(a & 0x7FF); pm[0].n = (uint16_t)n; pm[0].idx = (uint16_t)idx;
     pm_n = k + 1;

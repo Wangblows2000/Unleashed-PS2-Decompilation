@@ -1,5 +1,5 @@
 /* Two pieces of KOS that every update passes hundreds of times, with the same results: the Holly interrupt dispatcher (asic.c
- * handler_irq9) and the uptime clock (timer.c __dreamcast_get_ticks, ld --wrap). docs/PERF_LEDGER.md "hw-sys3". */
+ * handler_irq9) and the uptime clock (timer.c __dreamcast_get_ticks, ld --wrap). docs/PERF_STUDIES.md "hw-sys3". */
 #include <stdint.h>
 #include <kos/irq.h>
 #include <arch/irq.h>

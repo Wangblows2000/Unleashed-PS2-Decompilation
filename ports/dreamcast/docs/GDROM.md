@@ -1,6 +1,6 @@
 # GD-ROM asynchronous I/O and asset loading
 
-Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`, `dc_inflate.[ch]`, `dc_rpc_cdvd.c`,
+Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`, `dc_inflate.[ch]`, `dc_rpc_cdvd.c`,
 `dc_rpc_iop.c`, `tests/gdrom/**`, build output `build-gdrom/`.
 
 ## How the game loads (traced)

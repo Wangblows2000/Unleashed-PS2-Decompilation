@@ -1,4 +1,4 @@
-# VMU saves and Maple peripherals (workstream doc)
+# VMU saves and Maple peripherals
 
 The game's libmc + CMemoryCard code (save, overwrite, load, delete, format, and check state machines) stays unchanged.
 `src/platform/dc_rpc_mc.c` serves its mcserv RPCs (0x80000400) on the VMU. The libmc structure layouts were

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Completeness audit of a game link (docs/COMPLETENESS.md, docs/PERF_RESCUE.md "untested is not unused").
+"""Completeness audit of a game link (docs/COMPLETENESS.md, "untested is not unused").
 
 usage: completeness.py BUILD_GAME_DIR SLUS_ELF PSDATA_BIN [--tsv OUT.tsv]
   BUILD_GAME_DIR  build/game of the link (report.txt, stubs.c, funcaddrs.txt, fnptr.c)
