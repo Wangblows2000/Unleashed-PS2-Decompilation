@@ -3,7 +3,7 @@
 clip boxes and src/platform/dc_hidden.c reads.  Made once a stage and kept in the repository (10 to 60 minutes on four cores).
   hidden.py scene STAGE OUT.pkl [UNPACKED]    STAGE: a name in STAGES; UNPACKED: assets/extracted/oneps2/unpacked
   hidden.py lists SCENE.pkl OUT_DIR           PROCS: processes, ROOM: bytes a table (8192), CAMS: a text of real camera places, x y z a line
-                                              NEARCAM: only boxes with such a place in them or this near; PAD: margin round a box when its clip boxes are asked (10)
+                                              NEARCAM: only boxes with such a place in them or this near; rings: 5, and without CAMS there is no table; PAD: margin round a box when its clip boxes are asked (10)
 OUT_DIR keeps STAGE.v2.part, the records and their proofs: hidden_pick.py chooses a table from them by where the camera really was.
 The route is taken from the game's own numbered boxes (id_cube.wic) and the shortest tree over them.  Near it and inside the clip boxes a camera place counts if it is 0.5 to 12 units
 over solid ground and not in the ground or a wall.  For each box of 20 units: up to three groups of 5-unit cells with the course meshes that no eye in them sees,
@@ -210,6 +210,8 @@ def lists(path, out):                   # OUT_DIR/STAGE.v2.part keeps what is do
             rec.append((r['box'], sum(1 << int(i) for i in np.nonzero(r['mask'])[0]), best[2], [rank[i] for i in codes if r['on'][i] and some_[i]]))
         return table(int(st[3:]), [(M[i]['code'], M[i]['nv']) for i in codes], rec)
     if RG: import hidden_rings; pack = lambda rs: hidden_rings.pack(rs, M, MM, some_, RG['size'])
+    CELLS = {(x + i, y + j, z + k) for x, y, z in np.floor(CAM / Q).astype(int).tolist() for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)}      # rings: hidden only in cells with a real camera place in them or beside them, as hidden_pick.py does
+    def seen_cells(r): r['mask'] = r['mask'] & np.array([(r['box'][0] * 4 + (m & 3), r['box'][1] * 4 + (m >> 2 & 3), r['box'][2] * 4 + (m >> 4)) in CELLS for m in range(64)]); return bool(r['mask'].any())
     def fault(r, e):                    # what the eyes e see of the hidden meshes: which, and the pixels of each eye
         hide = (r['on'][MM] & FULL).astype(np.uint8); v = looks(e, hide, r['hid'].astype(np.uint8)); px = np.zeros(len(e))
         for q in np.nonzero(v.any(1))[0]: n = np.zeros(nm, np.int32); FINE.count(PT(e[q:q + 1], Fl), U8(hide), U8(v[q].astype(np.uint8)), U8(n)); px[q] = float(n.max()) * FPX
@@ -239,7 +241,9 @@ def lists(path, out):                   # OUT_DIR/STAGE.v2.part keeps what is do
             r = rec[i[:2]]; r['all'] = r['hid']; r['hid'] = h; r['ms'] = ms; first.append(big[0]); out_[0] += big[1]; out_[1] += big[2]; r['ok'] = big[0] < 2 and ms >= LEAST * .7
         for i, (h, ms, big) in spread('mend', [key(i) for i in sorted(new, key=lambda i: -rec[i]['score']) if not rec[i]['ok'] and rec[i]['ms'] >= LEAST * .7], part):
             r = rec[i[:2]]; r['hid'] = h; r['ms'] = ms; r['ok'] = big[0] < 2 and big[1] >= 300 and ms >= LEAST * .7; again.append((big[0], r['ok']))
-        good += [rec[i] for i in new if rec[i]['ok']]
+        good += [rec[i] for i in new if rec[i]['ok'] and (not RG or seen_cells(rec[i]))]      # fewer cells than were proved
+        if RG:
+            for r in good: r['score'] = r['ms'] * NEAR[r['box']] * float((np.maximum(W[r['box']], .02) * r['mask']).sum())
         for r in good: r['worth'] = r['score'] / (16 + (sum(2 + (0 if v is None else (v.bit_length() + 7) // 8) for v in bits(r['hid']).values()) if not RG else 2 * hidden_rings.runs(r['hid'][nm - RG['n']:])[0]))      # its own bytes, a list not shared
         good.sort(key=lambda r: (-r['worth'], r['box'])); lo, hi = 0, len(good)
         while lo < hi:
