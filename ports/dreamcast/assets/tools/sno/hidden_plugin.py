@@ -14,7 +14,7 @@ def convert(b, name=''):
     g = f[:-4] + '.rng'
     if not os.path.exists(g): return b + t
     r = open(g, 'rb').read(); n = struct.unpack_from('<H', t, 8)[0]
-    if r[:4] != b'RNG1' or struct.unpack_from('<I', r, 12)[0] != len(r) or struct.unpack_from('<I', r, 4)[0] != zlib.crc32(t[16:16 + 4 * n]): raise ValueError('rings behind course: ' + g)
+    if r[:4] != b'RNG1' or struct.unpack_from('<I', r, 12)[0] & 0xFFFFF != len(r) or struct.unpack_from('<I', r, 4)[0] != zlib.crc32(t[16:16 + 4 * n]): raise ValueError('rings behind course: ' + g)
     if len(t) + len(r) > ROOM: raise ValueError(f'hidden lists and rings: {len(t)} + {len(r)} bytes, room for {ROOM}: ' + g)
     return b + t + r
 

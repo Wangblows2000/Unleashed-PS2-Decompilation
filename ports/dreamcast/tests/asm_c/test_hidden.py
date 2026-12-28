@@ -25,7 +25,7 @@ for t in range(int(sys.argv[2]) if len(sys.argv) > 2 else 60):
             k = max((x for x in have if x.sum() >= .85 * r['hid'].sum() and not (x & ~r['hid']).any()), key=lambda x: x.sum(), default=None)
             if k is None: k = r['hid']; have.append(k)
             r['ans'] = k
-        rtab = hidden_rings.pack(rr, M, np.arange(nm + nr), np.ones(nm + nr, bool)) or b''; rr = rr if rtab else []
+        rtab = hidden_rings.pack(rr, M, np.arange(nm + nr), np.ones(nm + nr, bool), 23) or b''; rr = rr if rtab else []
     out.append(u(R.randrange(1, 60), len(tab) + len(rtab), nm, stg) + tab + rtab + b''.join(u(l, ty, n) for l, ty, n in codes) + u(nr) + pl.astype('<f4').tobytes())
     for q in range(120):
         r = R.choice(recs) if recs and (R.random() < .8 or q == 119) else None; r = (z['box'], sum(1 << int(i) for i in np.nonzero(z['mask'])[0])) if rr and q % 3 == 1 and (z := R.choice(rr)) else r; cell = R.choice([i for i in range(64) if r[1] >> i & 1]) if r else R.randrange(64); box = r[0] if r else tuple(c + R.randrange(-5, 6) for c in ctr)

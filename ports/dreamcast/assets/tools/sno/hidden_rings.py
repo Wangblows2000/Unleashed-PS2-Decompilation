@@ -5,11 +5,13 @@
   hidden_rings.py check OUT.pkl TABLE.rng CAMS.txt     the table's own bytes against the picture: from every camera place of CAMS and 12 beside it, how many pixels (1024 across 90 degrees) of the rings
                                                        left out there are to be seen behind the course that is switched on; then again with one ring in view left out more: that must be found
   hidden_rings.py models OUT.pkl OUT_DIR               MD5.hid with the models and no lists, for a stage that has none: the rings' hiders are named by it
-A ring stands as the eight-sided body round the sphere the game tests it with (0x7F8264: radius 0.5, the larger kinds 1).  Only rings that stand still are here: single ones (GIM_RING)
+A ring stands as the eight-sided body round the sphere the game tests it with (0x7F8264: radius 0.5, the larger kinds 1; at day all rings are 1.4 times as
+large, + 0x1A4 of the ring; the table says up to which size it holds).  Only rings that stand still are here: single ones (GIM_RING)
 and the rows of GIM_RING_GENERATOR (func_0041BDC0: the ring numbered i, k is i x spacing across and k x spacing along the maker's z).  The game knows a ring by its place."""
 import glob, os, pickle, re, struct, sys, zlib
 import numpy as np
 FAR = 139.          # dc_nncull.c NC_RING_PX: a ring of 0.5 is under 1.5 pixels beyond
+def size16(st): return 16 if st[3] == '1' else 23       # the rings' size in 1/16: stg1xx: night
 
 def quat(q): x, y, z, w = q; return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)], [2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)], [2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)]])
 def rings(sets, wap):
@@ -32,13 +34,13 @@ def scene(path, out, un):
     sets = {p[-5]: open(p, 'rb').read() for p in glob.glob(f'{un}/*/set_stage{st[3:]}.one.d/stage{st[3:]}.one.d/area_?.set')}
     R = rings(sets, open(f'{un}/{info}_stage_model.one/information.one.d/area_points.wap', 'rb').read()); print(st, len(R), 'rings')
     if not R: return 1
-    F = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]; O = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float); T, n0, m0 = [], len(s['MESH']), len(s['M'])
+    F = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]; O = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float) * size16(st) / 16; T, n0, m0 = [], len(s['MESH']), len(s['M'])
     for kind, p in R:           # both sides of every face: the tests drop those turned away
         v = p + O * (1. if kind else .5) * 3 ** .5
         for f in F: T += [v[list(f)].ravel(), v[list(f[::-1])].ravel()]
     s['T'] = np.concatenate([s['T'].reshape(-1, 9), np.array(T, np.float32)]); s['ID'] = np.concatenate([s['ID'], np.repeat(np.arange(n0, n0 + len(R), dtype=np.int32), 16)]); s['FL'] = np.concatenate([s['FL'], np.full(16 * len(R), 2, np.uint8)])
-    s['MESH'] = list(s['MESH']) + [(m0 + i, 0, -1) for i in range(len(R))]; s['M'] = list(s['M']) + [dict(key=-1, nm='ring', c=p, r=1. if k else .5, mov=False, nv=1, code=1 << 20) for k, p in R]
-    s['RINGS'] = dict(n=len(R), nv=-1, far=FAR); pickle.dump(s, open(out, 'wb')); return 0
+    s['MESH'] = list(s['MESH']) + [(m0 + i, 0, -1) for i in range(len(R))]; s['M'] = list(s['M']) + [dict(key=-1, nm='ring', c=p, r=(1. if k else .5) * size16(st) / 16, mov=False, nv=1, code=1 << 20) for k, p in R]
+    s['RINGS'] = dict(n=len(R), nv=-1, far=FAR * size16(st) / 16, size=size16(st)); pickle.dump(s, open(out, 'wb')); return 0
 
 def models(path, out):
     from hidtab import table
@@ -54,8 +56,8 @@ def runs(h):                    # bits -> [(rings to skip, rings hidden)], each 
         r.append((i - at, j - i)); at = i = j
     return len(r), r
 
-def pack(rs, M, MM, some):
-    """the block behind the hidden lists' table: "RNG1", u32 check of the models in HID1's table, u16 rings, u16 records, u32 size;
+def pack(rs, M, MM, some, size=16):
+    """the block behind the hidden lists' table: "RNG1", u32 check of the models in HID1's table, u16 rings, u16 records, u32 bytes | largest size of a ring in 1/16 << 20;
     places s16 x 3 in 1/8 unit (padded to 4 bytes); records as those of HID1; lists: hidden: n, n x (skip,
     hidden) over the rings; hiders: n, n models by their number in HID1's table.  Rings no record hides are not in it."""
     m0 = next(i for i, m in enumerate(M) if m['key'] < 0); n0 = int(np.searchsorted(MM, m0)); codes = sorted(range(m0), key=lambda i: M[i]['code']); rank = {i: k for k, i in enumerate(codes)}
@@ -77,14 +79,14 @@ def pack(rs, M, MM, some):
         x, y, z = (v + 512 for v in r['box']); out.append((x << 20 | y << 10 | z, sum(1 << int(i) for i in np.nonzero(r['mask'])[0]), put(bytes([n]) + b''.join(bytes(v) for v in q)), put(bytes([len(on)] + on))))
     if len(blob) > 0xFFFF: return None
     b = P.astype('<i2').tobytes(); b += bytes(-len(b) % 4) + b''.join(struct.pack('<IQ2H', *r) for r in sorted(out)) + blob; b += bytes(-len(b) % 16)
-    return struct.pack('<4sI2HI', b'RNG1', zlib.crc32(b''.join(struct.pack('<2H', M[i]['code'], M[i].get('nv', 0)) for i in codes)), len(ids), len(out), 16 + len(b)) + b
+    return struct.pack('<4sI2HI', b'RNG1', zlib.crc32(b''.join(struct.pack('<2H', M[i]['code'], M[i].get('nv', 0)) for i in codes)), len(ids), len(out), 16 + len(b) | size << 20) + b
 
 def check(path, table, cams):
     import ctypes, subprocess, tempfile
     s = pickle.load(open(path, 'rb')); t = open(table, 'rb').read(); C = np.loadtxt(cams, ndmin=2)[:, :3]; C = C[abs(C).sum(1) > 1]; M, MESH, FL, ID = s['M'], s['MESH'], s['FL'], s['ID']; nm = len(MESH); n0 = nm - s['RINGS']['n']; MM = np.array([m[0] for m in MESH])
     T = np.ascontiguousarray(s['T'], np.float32); TN = np.searchsorted(ID, np.arange(nm + 1)).astype(np.int32); FULL = np.array([TN[i] < TN[i + 1] and FL[TN[i]] == 1 for i in range(nm)]); P = lambda a: a.ctypes.data_as(ctypes.c_void_p)
     with tempfile.TemporaryDirectory() as d: subprocess.check_call(['gcc', '-DR=1024', '-O3', '-march=native', '-ffast-math', '-w', '-shared', '-fPIC', '-o', d + '/v.so', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hidden_vis.c'), '-lm']); L = ctypes.CDLL(d + '/v.so')
-    L.setup(P(T), P(TN), nm); _, _, n, k, size = struct.unpack_from('<4sI2HI', t); at = np.frombuffer(t, '<i2', 3 * n, 16).reshape(-1, 3) / 8; o = 16 + (6 * n + 3 & ~3); REC = [struct.unpack_from('<IQ2H', t, o + 16 * i) for i in range(k)]; lst = o + 16 * k
+    L.setup(P(T), P(TN), nm); _, _, n, k, size = struct.unpack_from('<4sI2HI', t); size &= 0xFFFFF; at = np.frombuffer(t, '<i2', 3 * n, 16).reshape(-1, 3) / 8; o = 16 + (6 * n + 3 & ~3); REC = [struct.unpack_from('<IQ2H', t, o + 16 * i) for i in range(k)]; lst = o + 16 * k
     pos = np.array([m['c'] for m in M if m['key'] < 0]); num = [int(np.argmin(abs(pos - a).max(1))) for a in at]; assert size == len(t) and all(abs(pos[i] - a).max() < .125 for i, a in zip(num, at)); near = np.array([[m['key'] >= 0, m['r'], *m['c']] for m in M], float)
     def left(e):                    # rings the table leaves out at e, read as dc_hidden.c does
         c = np.floor(e / 5).astype(int); b = (c >> 2) + 512; key = int(b[0]) << 20 | int(b[1]) << 10 | int(b[2]); q = int((c[0] & 3) + 4 * (c[1] & 3) + 16 * (c[2] & 3))

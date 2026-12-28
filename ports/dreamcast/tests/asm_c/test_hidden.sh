@@ -28,3 +28,4 @@ neg "rings' hiders not asked" 's/rg.live = rg.now \&\& hd_live(.*;/rg.live = rg.
 neg "rings asked late" 's/if (rg.n \&\& !rg_seen()) rg_look(e);//'
 neg "rings to skip" 's/i += p\[0\];/i += p[0] + 1u;/'
 neg "rings of another view" 's/rg.pic == dc_nncull_pic \&\& W(HD_VIEW + 48) == .*; }/rg.pic == dc_nncull_pic; }/'
+neg "larger ring" 's/!(FL(ring + 0x1A4) <= rg.large)/0/'

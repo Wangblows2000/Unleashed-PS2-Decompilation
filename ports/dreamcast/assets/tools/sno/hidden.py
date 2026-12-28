@@ -209,7 +209,7 @@ def lists(path, out):                   # OUT_DIR/STAGE.v2.part keeps what is do
             if best is None: best = (r['ms'], r['hid'], bits(r['hid'])); have.append(best)
             rec.append((r['box'], sum(1 << int(i) for i in np.nonzero(r['mask'])[0]), best[2], [rank[i] for i in codes if r['on'][i] and some_[i]]))
         return table(int(st[3:]), [(M[i]['code'], M[i]['nv']) for i in codes], rec)
-    if RG: import hidden_rings; pack = lambda rs: hidden_rings.pack(rs, M, MM, some_)
+    if RG: import hidden_rings; pack = lambda rs: hidden_rings.pack(rs, M, MM, some_, RG['size'])
     def fault(r, e):                    # what the eyes e see of the hidden meshes: which, and the pixels of each eye
         hide = (r['on'][MM] & FULL).astype(np.uint8); v = looks(e, hide, r['hid'].astype(np.uint8)); px = np.zeros(len(e))
         for q in np.nonzero(v.any(1))[0]: n = np.zeros(nm, np.int32); FINE.count(PT(e[q:q + 1], Fl), U8(hide), U8(v[q].astype(np.uint8)), U8(n)); px[q] = float(n.max()) * FPX

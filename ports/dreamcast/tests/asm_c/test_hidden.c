@@ -26,7 +26,7 @@ int main(int c, char **v) {
         const uint32_t nr = rd(f);
         for (uint32_t i = 0; i < nr; i++) {
             const uint32_t p = RINGS + 0x200 * i;
-            memset((void *)(uintptr_t)p, 0xFF, 0x200); W(p + 0x1C) = 0x858980; F(p + 0x1A4) = 1.0f; W(p + 0x170) = (uint32_t)rand() % 700 << 16;
+            memset((void *)(uintptr_t)p, 0xFF, 0x200); W(p + 0x1C) = 0x858980; F(p + 0x1A4) = i % 3 ? 1.4f : 1.0f; W(p + 0x170) = (uint32_t)rand() % 700 << 16;
             if (fread((void *)(uintptr_t)(p + 0xF0), 4, 3, f) != 3) return 2;
         }
         dc_nncull_pic++;
@@ -49,8 +49,9 @@ int main(int c, char **v) {
                     const uint32_t p = RINGS + 0x200 * i;
                     rq[0][i] = (uint8_t)dc_hid_ring(p);
                     const float x = F(p + 0xF0); const uint32_t vt = W(p + 0x1C), num = W(p + 0x170);
-                    if (i & 1) F(p + 0xF0) = x + 0.5f; else W(p + 0x1C) = 0x8588F0;      /* moved; of another class: always drawn */
-                    rq[1][i] = (uint8_t)dc_hid_ring(p); F(p + 0xF0) = x; W(p + 0x1C) = vt; W(p + 0x170) = num;
+                    const float s = F(p + 0x1A4);
+                    if (i % 3 == 1) F(p + 0xF0) = x + 0.5f; else if (i % 3) F(p + 0x1A4) = 1.5f; else W(p + 0x1C) = 0x8588F0;      /* moved; larger; of another class: always drawn */
+                    rq[1][i] = (uint8_t)dc_hid_ring(p); F(p + 0xF0) = x; F(p + 0x1A4) = s; W(p + 0x1C) = vt; W(p + 0x170) = num;
                 }
                 if (!first) for (uint32_t i = 0; i < nm; i++) B(CHIPS + 0x200 * i + 0x28) = sw[i];
                 continue;

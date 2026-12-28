@@ -14,7 +14,7 @@
  *     hiders: n, then n models
  *
  * Rings: behind that table (at its size), from assets/tools/sno/hidden_rings.py: the rings of the stage's set files that course hides from some cell.
- *   u32 "RNG1", u32 check of the models above, u16 rings, u16 records, u32 size
+ *   u32 "RNG1", u32 check of the models above, u16 rings, u16 records, u32 size | largest ring it holds for, 1/16 << 20
  *   places: s16 x 3 a ring, 1/8 unit (padded to 4 bytes); records as above; lists: hidden: n, then n x (rings to skip, rings hidden); hiders as above
  * A ring is known by where it stands: one that was dropped, is drawn to the player or belongs to a mission is no entry and is drawn.
  * Host test: tests/asm_c/test_hidden.sh. */
@@ -51,6 +51,7 @@ static struct {
     uint32_t pic, view[3];       /* as hd.pic, hd.eye: of the last look-up */
     uint32_t cx, cy, cz, live;
     const hd_rec_t *now;
+    float large;                 /* the size of a ring (+ 0x1A4) the table was made for */
     uint32_t bits[RG_MAX / 32u];
 } rg;
 static uint32_t hd_chip[HD_MODELS];      /* the part last drawn as this model */
@@ -86,10 +87,10 @@ static int hd_table(void) {
     hd.now = 0; hd.cx = ~0u; hd.pic = ~dc_nncull_pic;
     memset(hd_chip, 0, sizeof hd_chip);
     hd.file = f;
-    const uint32_t r = t + size, n = W(r + 8) & 0xFFFFu, k = W(r + 8) >> 16, rs = W(r + 12), recs = (n * 6u + 3u) & ~3u;
+    const uint32_t r = t + size, n = W(r + 8) & 0xFFFFu, k = W(r + 8) >> 16, rs = W(r + 12) & 0xFFFFFu, recs = (n * 6u + 3u) & ~3u;
     if (W(r) == RG_MAGIC && n - 1u < RG_MAX && rs <= 0x8000u && 16u + recs + k * 16u <= rs) {
         rg.at = (const int16_t *)(uintptr_t)(r + 16); rg.rec = (const hd_rec_t *)(uintptr_t)(r + 16 + recs); rg.lst = (const uint8_t *)(rg.rec + k);
-        rg.nrec = k; rg.cx = ~0u; rg.now = 0; rg.live = 0; rg.pic = ~dc_nncull_pic; rg.n = n;
+        rg.nrec = k; rg.cx = ~0u; rg.now = 0; rg.live = 0; rg.pic = ~dc_nncull_pic; rg.n = n; rg.large = (float)(W(r + 12) >> 20) * 0.0625f;
     }
     return 1;
 }
@@ -175,7 +176,7 @@ int dc_hid_ring(uint32_t ring) {
     volatile uint16_t *const num = (volatile uint16_t *)(uintptr_t)(ring + 0x172);
     const float *const p = (const float *)(uintptr_t)(ring + 0xF0);
     uint32_t i = *num;
-    if (W(ring + 0x1C) != RG_VT || i == 0xFFFFu || FL(ring + 0x1A4) != 1.0f) return 0;
+    if (W(ring + 0x1C) != RG_VT || i == 0xFFFFu || !(FL(ring + 0x1A4) <= rg.large)) return 0;
     if (i >= rg.n || !rg_at(p, i)) {
         for (i = 0; i < rg.n && !rg_at(p, i); i++) ;
         if (i == rg.n) i = 0xFFFFu;
