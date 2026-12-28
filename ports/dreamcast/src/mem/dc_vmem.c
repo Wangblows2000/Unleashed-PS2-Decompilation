@@ -2193,7 +2193,7 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     }
     if (!fown || !zn || (rt_rel_ms && !dc_vm_quiet(rt_rel_ms, rt_rel_u, RT_CALM_MS))) return 0;
     unsigned now, want = rt_demand(&now), empty = 0, n = 0;
-    for (unsigned q = 0; q < RT_MAX; q++) empty += rta[q] && rto[q] == NOWN;
+    for (unsigned q = 0; q < RT_MAX; q++) empty += rta[q] && rto[q] == NOWN && !rtbad[q];   /* (one that took no page is none: counted, it kept others from coming for the rest of the stage) */
     if (rtb.on) {                                        /* backoff after a failed malloc */
         if (vram_free < rtb.low) rtb.low = vram_free;
         if (vram_free >= rtb.low + DC_VM_FRAME || ++rtb.calls >= RT_BACKOFF) rtb.on = 0;
