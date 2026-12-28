@@ -984,7 +984,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     const uint32_t cull = S.r->cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
     if (dc_vu1_ta_sopen && (cull || (fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM)) {   /* no room, the chunk just full, another state's batch: a new one below, never the kernels (layers share a path) */
         if ((fr = gs_pvr_vu_run(0x1C, &S, (int)(pair > ROOM ? pair : ROOM)))) { st = 3; pair = 0; }
-        else if (dc_vu1_ta_sopen) dc_vu1_ta_close();
+        else if (dc_vu1_ta_sopen) gs_pvr_vu_shut();
     }
     if (!dc_vu1_ta_sopen && st != 3) {
         if (!st && (st = gs_pvr_vu_state(rt)) <= 0) { ST(dc_strip_stats.r_state++); return 0; }   /* (a batch was open) */
@@ -1252,7 +1252,7 @@ AI void mine(const uint32_t on) {
 }
 uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
     DC_TP_SYNC();
-    if (dc_vu1_ta_sopen && (gs_pvr_vu_fgen & 7) == 4) dc_vu1_ta_close();   /* (a run with the table's fog, gs_pvr_vu_run_open: a new one asks again, under the same header if it may) */
+    if (dc_vu1_ta_sopen && (gs_pvr_vu_fgen & 7) == 4) gs_pvr_vu_shut();   /* (a run with the table's fog, gs_pvr_vu_run_open: a new one asks again, under the same header if it may) */
     mine(1);
     const uint32_t c = fam & DC_STRIP_TWO ? strip_two(v, fam, h, t, nt, pp, top) : runs(v, fam, h, t, nt, pp, top);
     mine(0);
@@ -1973,9 +1973,9 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     }
     if ((two || STALE(v, fam)) && !rows(v, fam)) { ST(dc_strip_stats.r_rows++); return 0; }   /* (two layers: skin_two's constants) */
     const uint32_t cull = S.r->cull != PVR_CULLING_SMALL, uvw = gs_pvr_uv_next | uv_on;   /* (uv_on: skin_two's; the header may still say so.  Making room may change the first) */
-    if ((cull | uvw) & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
+    if ((cull | uvw) & (uint32_t)(dc_vu1_ta_sopen != 0)) gs_pvr_vu_shut();
     int32_t fr = 0;                                               /* entries left in unused chunks, at least (0: not known) */
-    if (dc_vu1_ta_sopen && (fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM) { dc_vu1_ta_close(); fr = 0; }   /* no room, the chunk just full, another tag's batch: a new one
+    if (dc_vu1_ta_sopen && (fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM) { gs_pvr_vu_shut(); fr = 0; }   /* no room, the chunk just full, another tag's batch: a new one
                                                                    * below, never the kernels (layers share a path) */
     if (!dc_vu1_ta_sopen) {
         if (!st && (st = gs_pvr_vu_state(rt)) <= 0) { ST(dc_strip_stats.r_state++); return 0; }
@@ -2383,7 +2383,8 @@ NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     do {
         const uint32_t n = (again = 0, (fam & (DC_STRIP_ENV | DC_STRIP_TWO) ? skin_two : skin_run)(v, fam, ns + c, nb - c, set, rec));
         if ((S.r->cull != PVR_CULLING_SMALL) | uv_on) {
-            dc_vu1_ta_close(); gs_pvr_vu_cull(PVR_CULLING_SMALL);
+            if (dc_vu1_ta_sopen) gs_pvr_vu_shut();
+            gs_pvr_vu_cull(PVR_CULLING_SMALL);
             if (uv_on) { gs_pvr_vu_uv16(3.0e38f, 0.0f); uv_on = 0; }
         }
         for (uint32_t i = 0; i < n && c + i < nb; i++) rec += ns[c + i] >> 26;   /* (n may count the next parts': skin_two) */

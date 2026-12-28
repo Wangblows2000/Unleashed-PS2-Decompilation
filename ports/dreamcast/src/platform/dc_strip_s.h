@@ -90,6 +90,7 @@ void dc_strip_regs(void);                         /* dc_strip.c: dc_vu1n_fb_last
 #define DC_TP_SYNC() do { if (__builtin_expect(dc_tp_n != 0, 0)) gs_pvr_tp_flush(); } while (0)
 struct dc_vu1_ta;
 int gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need);
+void gs_pvr_vu_shut(void);                        /* a batch is open: ends as dc_vu1_ta_close ends it, without the kernels' part where it is a run's (gs_pvr.c vu_plain) */
 void gs_pvr_vu_cull_end(void);                    /* the run's batch is closed, the culling back to SMALL */
 void gs_pvr_vu_run_open(struct dc_vu1_ta *k, dc_strip_s_t *s);
 #endif
