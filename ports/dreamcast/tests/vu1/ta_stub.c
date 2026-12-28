@@ -13,7 +13,7 @@
 #ifndef TA_STUB_CH
 #define TA_STUB_CH 8
 #endif
-struct { uint32_t *wp[3], cnt[3], nfree, used, *we[3], less[3], lim, pass; } ta_hot;   /* pvr_ta.h ta_hot_t */
+struct { uint32_t *wp[3], cnt[3], free, used, *we[3], less[3], lim, pass; } ta_hot;   /* pvr_ta.h ta_hot_t */
 #define ta_less ta_hot.less
 uint32_t ta_farn[3]; uint16_t ta_farr[3][128][2];   /* dc_strip.c ta_far (pvr_ta.h) */
 uint8_t ta_whole[1024];                    /* pvr_ta.c: chunks ta_opb_est reads whole (ta_look) */

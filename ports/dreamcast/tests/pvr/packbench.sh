@@ -15,7 +15,7 @@ for f in sys.argv[3:]:
     while n and b[32 * n - 29] >> 4 != 15: n -= 1                      # up to the last closed strip
     if n > 500: o.write(struct.pack('<8I', n, *[0] * 7) + b[:32 * n])
 P
-{ sed -n '/^static uint16_t ta_freec\[/p; /^static void pool_reset(/,/^}/p; /^ta_hot_t ta_hot /p' $S/pvr_ta.c
+{ sed -n '/^static void pool_reset(/,/^}/p; /^ta_hot_t ta_hot /p' $S/pvr_ta.c
   sed -n '/^uint32_t \*ta_grow(/,/^}/p' $S/pvr_ta.c | sed '/^    const dc_dma_ticket t = /,/return grow_wait/d'   # (no DMA here: ta_dma.sh)
   sed -n '/^uint16_t ta_opb_tile/,/^_Static_assert(TA_OPB_OP/p; /^void ta_release(/,/^}/p' $S/pvr_ta.c; } > $O/pool.inc
 sed -n '/^static inline uint32_t \*ta_at(/,/^static void strm_lim(/p' $S/gs_pvr.c | sed '$d' > $O/pack.inc
