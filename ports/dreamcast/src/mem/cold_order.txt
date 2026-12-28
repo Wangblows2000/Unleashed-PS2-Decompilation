@@ -2515,6 +2515,7 @@ __ZN11CC_0010C390C2EP6UnkObj
 __ZN11CD_0010C2B0D2Ev
 __ZN26NeParticle_CEffectPlayDataD2Ev
 __Z4Instv
+_func_00242EC0
 #tier day
 _func_00391880
 _func_00357DD0
@@ -11184,6 +11185,10 @@ __ZN22Message_MsgGetVelocityD2Ev
 __ZN34Message_MsgGetSonicGearMinVelicityD2Ev
 __ZN25Message_MsgGetMaxVelocityD2Ev
 __ZN13CD_CVector_85D2Ev
+_func_002B0400
+_func_002B0610
+_func_0023FAD0
+_func_006C1398
 #tier warm
 _func_005D7A40
 _func_001F9500
@@ -11226,6 +11231,23 @@ _func_00445B30
 _PauseMenu_PlayCloseAnims
 _func_002C20A0
 _func_002C3EF0
+_func_003B9E40
+_func_003B9930
+_func_003B94B0
+_PauseMenu_UpdateControlInfoSelection
+_func_003B9100
+_func_00348F60
+_func_00217F80
+_func_00282660
+_func_002826C0
+_func_00281290
+_func_00280DC0
+_func_002826D0
+_func_0028F7F0
+_func_00288E60
+_func_00288EF0
+_func_00288DB0
+_func_000EF670
 __ZN17GimCommonGoalRingD1Ev
 _boost_detail_sp_counted_impl_p_CNutsBraveHeart_vfunc01
 _func_004D6920
@@ -18666,7 +18688,6 @@ _func_004FC510
 _func_004FD3E0
 _func_00539510
 _func_00462790
-_func_00288EF0
 _func_00462950
 _func_0028C810
 _func_005033C0
@@ -19775,11 +19796,7 @@ _func_0068F940
 _func_002DA6C0
 _func_00460B80
 _func_00442CF0
-_func_003B9E40
 _func_003B87D0
-_func_003B94B0
-_func_003B9930
-_PauseMenu_UpdateControlInfoSelection
 _func_004C4790
 _func_003FF320
 _func_003CEFA0
@@ -20789,9 +20806,6 @@ _func_004AC590
 _func_004ACF20
 _func_004AC990
 _func_004ACC10
-_func_00282660
-_func_002826C0
-_func_00281290
 _func_00282600
 _func_002826B0
 _func_00422150
@@ -21142,7 +21156,6 @@ _func_00467FB0
 _func_00467F20
 _func_003B3050
 _func_0036D030
-_func_00348F60
 _func_00348CD0
 _func_003B0E40
 _func_003493E0
@@ -22512,10 +22525,7 @@ _func_00281C80
 _func_00282F30
 _func_00282F70
 _func_00281BC0
-_func_002826D0
-_func_0028F7F0
 _func_002815B0
-_func_00280DC0
 _func_00281D40
 _func_00281E00
 _func_00282770
@@ -22580,9 +22590,7 @@ __ZN2BsC2EPvPKcS2_
 _func_00457D10
 _func_0045A0B0
 _func_0045A140
-_func_00217F80
 _func_002180B0
-_func_003B9100
 _func_0045C3E0
 _func_0045C180
 _func_003B9660
@@ -22612,8 +22620,6 @@ _func_0045E190
 _func_000D17F0
 _func_00288D90
 _func_0028A0A0
-_func_00288E60
-_func_00288DB0
 _func_00289450
 _func_002893C0
 _func_002892F0
@@ -23564,7 +23570,6 @@ __ZN32CSDLIB_CResourceBase_CSDLIB_NodeD1Ev
 _func_001D9450
 _func_000EF610
 _func_000EF620
-_func_000EF670
 _func_000EF630
 _func_00250F30
 _func_003B4630
@@ -25149,7 +25154,6 @@ _func_002FF9B0
 _func_002B7140
 _func_002B88E0
 _func_001F40E0
-_func_0023FAD0
 _func_002CB7B0
 _func_003045D0
 _func_00304570
@@ -25158,8 +25162,6 @@ _func_00304C40
 _sq_getinstanceup_Wrapper16
 _sq_getinstanceup_Wrapper15
 _func_00304870
-_func_002B0400
-_func_002B0610
 _func_002AFCB0
 _func_002B1560
 _func_002B21D0

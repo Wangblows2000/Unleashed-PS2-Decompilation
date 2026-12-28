@@ -324,9 +324,12 @@ static volatile uint32_t g_cur_lba, g_cur_n;
 static dc_disc_req *volatile g_cur;
 static int g_run;                           /* a request is with the reader (g_q) */
 static int g_hold;                          /* dc_disc_hold calls that are on (g_q) */
+/* What stays in the queue while the drive is held: read-aheads, and a piece of music (opt DC_DISC_TRY and up: only the music thread waits for it, with
+ * 0.7 s and more in the ring; between two commands of a file page it costs the game a seek there and one back) */
+#define Q_HELD(r) ((r)->ahead || (r)->opt >= DC_DISC_TRY)
 static dc_disc_req *q_take(void) {          /* the first request that may run now, out of the queue; g_q held */
     dc_disc_req *p = 0, *r = g_head;
-    while (r && r->ahead && g_hold) { p = r; r = r->next; }
+    while (r && g_hold && Q_HELD(r)) { p = r; r = r->next; }
     if (!r) return 0;
     if (p) p->next = r->next; else g_head = r->next;
     if (g_tail == r) g_tail = p;
@@ -429,7 +432,7 @@ void dc_disc_hold(int on) {
     if (!g_reader) return;
     mutex_lock(&g_q);
     g_hold += on ? 1 : -1;
-    if (!g_hold) for (const dc_disc_req *r = g_head; r; r = r->next) n += r->ahead;
+    if (!g_hold) for (const dc_disc_req *r = g_head; r; r = r->next) n += Q_HELD(r);
     mutex_unlock(&g_q);
     while (n--) sem_signal(&g_qsem);        /* the reader may have passed them over: once more for each (it takes nothing from an empty queue) */
 }

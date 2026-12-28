@@ -41,7 +41,8 @@ struct dc_disc_req {
     uint8_t ahead;        /* set by dc_disc_submit: DC_DISC_AHEAD */
 };
 #define DC_DISC_AHEAD (-1)   /* dc_disc_submit's `front`: at the end, and not begun while the drive is held (dc_disc_hold) */
-/* on: several commands follow each other, with work between them (a page of a game file read again); a read-ahead does not get in between.
+/* on: several commands follow each other, with work between them (a page of a game file read again); a read-ahead or a piece of music
+ * (opt >= DC_DISC_TRY) does not get in between.
  * Every other read goes on as usual. Calls may nest; each on needs its off. */
 void dc_disc_hold(int on);
 int  dc_disc_submit(dc_disc_req *r, int front);   /* 0 queued, -1 no reader thread */
