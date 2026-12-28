@@ -28,6 +28,7 @@
 #define REG (8u << 20)
 #endif
 #include "dc_vu1.h"
+#include "dc_nnmesh.h"
 #include "vmc.h"
 /* dc_quad.c is not linked: the chains here hold no DC_QUADS packet */
 void dc_quads_one(const uint32_t *w, uint32_t i, uint32_t *o);
@@ -177,6 +178,7 @@ static void bounds(const uint32_t *w, uint32_t nw) {
 }
 static void stream(const uint32_t *w, uint32_t q) {
     if (tte && rnd(3) == 0) gif_ref();
+    if (w[0] == DC_NM1_MAGIC) { piece(w, q); return; }     /* a native mesh packet is never cut: the parts would be read as VIF codes */
     bounds(w, 4 * q);
     if (dense || rnd(3) == 0) {
         uint32_t at = 0;
@@ -194,12 +196,12 @@ static void call_tag(uint32_t what, const uint32_t *w, uint32_t q) {
     static const uint32_t pk[2][4] = { { 0x03000000u, 0x02000200u, 0x14000000u, 0 }, { 0x20000000u, 0, 0, 0 } };
     const uint32_t p = put(&d, pk[what], 1), c = rnd(6) ? c0() : 0x01000404u;     /* a first code with an effect too: tag1_slow */
     if (q) put(&d, w, q);
-#ifdef WALK_PKT
-    tag(a, 3, q + 1, p, c, 0);
+#ifdef WALK_PKT                                              /* (two tags: a native mesh packet is one only at the start of its tag's data) */
+    tag(a, 3, 1, p, c, 0); tag(a + 16, 3, q, p + 16, 0, 0);
 #else
-    tag(a, 3, q, p + 16, c, 0x0B000000u | what);
+    tag(a, 3, q, p + 16, c, 0x0B000000u | what); tag(a + 16, 3, 0, p, 0, 0);
 #endif
-    a += 16;
+    a += 32;
 }
 #endif
 /* the next material of the mesh and its strips again, in the game's small packets: some constants as they were, some with a

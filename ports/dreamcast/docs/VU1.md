@@ -1750,6 +1750,8 @@ nor dual issue.
 `dma_chain1` took about 75 instructions for a ref tag before its consumer. "Nothing owed" is asked after the consumers that can leave something (a DIRECT longer than its packet, `vif_stream`, `tag1_slow`), VU1 set up
 once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run`; -Os, 0x32C bytes in a slot of 0x3A0. `tests/dma/walk_eq.c` on corpus, dr_n3 and dr_nc: 63 lines identical to ab2626a68's walker
 (no upload calls and no native mesh packets in it).
+Since hw-hdr (2026-12-28) the walk goes by rows: `row_read` decodes up to 12 simple tags, `row_run` hands them to their consumers in the same order; any other tag ends the row and goes through `tag1_slow`.
+A tag form is added in both: `R_x` in `row_read`, its call in `row_run`, and its form behind a first code with an effect in `tag1_slow`.
 
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
