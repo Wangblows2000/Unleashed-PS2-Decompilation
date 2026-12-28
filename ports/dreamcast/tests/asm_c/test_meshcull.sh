@@ -138,6 +138,8 @@ neg "environment matrix slot" 's/case 8: func_0051E640(m, 2)/case 8: func_0051E6
 neg "environment function" 's/, m, 2); break;$/, m, 3); break;/'
 neg "render state" 's/    D_(0x134) = D_(0x134) | D_(0x138);/    ;/'
 neg "material callback" 's/MC_W(D_MATCB) ? func_00522D90 : func_0052AF30/func_0052AF30/'
+neg "camera kept over a material callback" 's/^    if (MC_W(D_MATCB)) mc_cam_again();$/    ;/'
+neg "camera kept from object to object" 's/mc_part = 0.0f; mc_seen = 0;/mc_part = 0.0f;/;s/^    mc_seen = 1;$/    if (!mc_seen) mc_seen = 1;/'
 neg "instanced: the instance's matrix" 's/, mtx = MC_W(D_IMTX);/, mtx = mc.mtx;/'
 neg "instanced: status bit already set" 's/if (mc_kind == 3 \&\& !(st \& 1u) \&\& mc_decide()) st |= 1u;/if (mc_kind == 3 \&\& mc_decide()) st |= 1u;/'
 neg "instanced: another rotation" 's/ | (p\[9\] ^ q\[9\])//'

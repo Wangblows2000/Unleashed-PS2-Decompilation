@@ -143,7 +143,7 @@ static __attribute__((noinline)) void mc_cam_build(void) {
     mc_cam.ok = 1;
 }
 
-static inline int mc_cam_get(void) {   /* mc_key_word(0..23), written out: 16 words in a row, then the words' own places */
+static __attribute__((noinline)) int mc_cam_look(void) {   /* mc_key_word(0..23), written out: 16 words in a row, then the words' own places */
     const uint32_t *k = mc_cam.key;
     const volatile uint32_t *p = (const volatile uint32_t *)(uintptr_t)D_PROJ;
     uint32_t d = 0;
@@ -158,6 +158,18 @@ static inline int mc_cam_get(void) {   /* mc_key_word(0..23), written out: 16 wo
     if (d) mc_cam_build();
     return mc_cam.ok && MC_W(D_ORTHO) != 1u;
 }
+/* These words are looked at once per object draw: inside one nothing sets a camera but, for all we know, a function the game has hung in (the material callback,
+ * an environment function): behind one of those they are looked at again.  0: outside of an object draw, always looked at; 1: not looked at yet; 2 / 3: the answer */
+static uint32_t mc_seen;
+static inline int mc_cam_get(void) {
+    const uint32_t s = mc_seen;
+    if (s > 1) return (int)s - 2;
+    const int v = mc_cam_look();
+    if (s) mc_seen = 2u + (uint32_t)v;
+    return v;
+}
+static inline void mc_cam_again(void) { if (mc_seen) mc_seen = 1; }
+#define D_MATCB  0x00873D08u   /* gp-0x4268: material setup callback (0: 0x5246B0 / 0x52AF30) */
 
 /* The frustum planes the image of the mesh set's sphere under m lies wholly outside of: bit 0 near, 1 far, 2..5 the
  * side planes; 0 = it reaches inside every one of them; MC_UNUSABLE = a value is not finite (keep). ms = mesh set,
@@ -417,6 +429,7 @@ static void mc_skin_env(void) {
 }
 uint32_t __wrap_func_00522D50(MC_ARGS) {
     const uint32_t v = __real_func_00522D50(MC_PASS);
+    if (MC_W(D_MATCB)) mc_cam_again();
     if (v && mc_kind == 4 && mc_skin_decide()) {
         if (MC_W(D_LIGHT)) func_00523300(D_LIGHTM);
         mc_skin_env();
@@ -426,6 +439,7 @@ uint32_t __wrap_func_00522D50(MC_ARGS) {
 }
 uint32_t __wrap_func_00522D90(MC_ARGS) {
     const uint32_t v = __real_func_00522D90(MC_PASS);
+    if (MC_W(D_MATCB)) mc_cam_again();
     if (v && mc_kind == 5 && mc_skin_decide()) {
         if (MC_W(D_LIGHT)) func_0052BAA0(D_LIGHTM);
         mc_skin_env();
@@ -544,7 +558,6 @@ uint32_t func_0051E640(uint32_t, uint32_t);
 uint32_t func_0052F940(uint32_t, uint32_t);
 uint32_t func_00523060(uint32_t), func_0052CF60(uint32_t);
 void *mips_resolve_w(uint32_t, uint32_t, uint32_t, uint32_t);
-#define D_MATCB  0x00873D08u   /* gp-0x4268: material setup callback (0: 0x5246B0 / 0x52AF30) */
 #define D_ENVFN  0x00872884u   /* gp-0x56EC: environment matrix function */
 #define MC_BUF(b) ((uint32_t)(uintptr_t)(b))
 #ifdef __sh__
@@ -628,8 +641,8 @@ static __attribute__((noinline)) uint32_t mc_draw(uint32_t obj, uint32_t ms, uin
     switch (D_(0x138) & 0x1Fu) {
     case 2: func_0051E640(m, 3); break;
     case 8: func_0051E640(m, 2); break;
-    case 3: MC_CALL2(mips_resolve_w(MC_W(D_ENVFN), 0, 0, 0), m, 3); break;
-    case 0x10: MC_CALL2(mips_resolve_w(MC_W(D_ENVFN), 0, 0, 0), m, 2); break;
+    case 3: MC_CALL2(mips_resolve_w(MC_W(D_ENVFN), 0, 0, 0), m, 3); mc_cam_again(); break;
+    case 0x10: MC_CALL2(mips_resolve_w(MC_W(D_ENVFN), 0, 0, 0), m, 2); mc_cam_again(); break;
     default: break;
     }
     const uint32_t ve = D_(0x90);
@@ -736,8 +749,8 @@ static __attribute__((noinline)) void mc_inst(uint32_t obj, uint32_t sub, uint32
             switch (env) {
             case 2: func_0051E640(m, 3); break;
             case 8: func_0051E640(m, 2); break;
-            case 3: MC_CALL2(mips_resolve_w(MC_W(D_ENVFN), 0, 0, 0), m, 3); break;
-            case 0x10: MC_CALL2(mips_resolve_w(MC_W(D_ENVFN), 0, 0, 0), m, 2); break;
+            case 3: MC_CALL2(mips_resolve_w(MC_W(D_ENVFN), 0, 0, 0), m, 3); mc_cam_again(); break;
+            case 0x10: MC_CALL2(mips_resolve_w(MC_W(D_ENVFN), 0, 0, 0), m, 2); mc_cam_again(); break;
             default: break;
             }
             if (prim) { func_0052F940(ve, MC_W(obj + 0x24) + (MC_W(ms + 0x20) << 3)); continue; }
@@ -749,7 +762,9 @@ static __attribute__((noinline)) void mc_inst(uint32_t obj, uint32_t sub, uint32
 uint32_t __wrap_func_00533680(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1) {
     const struct mc_ctx prev = mc; const uint32_t pk = mc_kind;
     mc.obj = a0; mc.sub = a1; mc.mtx = a2; mc.pal = 0; mc_kind = 3;
+    mc_seen = 1;
     mc_inst(a0, a1, a2, a3, (int32_t)t0, t1);
+    mc_seen = 0;
     mc = prev; mc_kind = pk; mc_pal.obj = 0;
     return 0;
 }
@@ -791,14 +806,15 @@ uint32_t __wrap_func_005233A0(MC_ARGS), __wrap_func_0052C2E0(MC_ARGS);
 static __attribute__((noinline)) uint32_t mc_object(uint32_t obj, uint32_t mtx, uint32_t nst, uint32_t mask, uint32_t flags, uint32_t how) {
     const uint32_t nsub = MC_W(obj + 0x38);
     if (!nsub) return 0;
+    mc_seen = 1;
     mc_part = dc_nncull_part ? dc_nncull_part() : 0.0f;
-    if (mc_object_skipped(obj, mtx, nst, mask, flags, how & MC_PAL)) { DC_STAT(dc_meshcull_st.objskip++); mc_part = 0.0f; return 0; }
+    if (mc_object_skipped(obj, mtx, nst, mask, flags, how & MC_PAL)) { DC_STAT(dc_meshcull_st.objskip++); mc_part = 0.0f; mc_seen = 0; return 0; }
     DC_STAT(dc_meshcull_st.objdraw++);
     MC_D;
-    if (how == (MC_PAL | MC_FLAGS) && func_0052BC00(flags)) { mc_part = 0.0f; return 1; }
+    if (how == (MC_PAL | MC_FLAGS) && func_0052BC00(flags)) { mc_part = 0.0f; mc_seen = 0; return 1; }
     D_(0x94) = obj; D_(0x98) = mtx; D_(0x9C) = nst; D_(0xA0) = mask; D_(0xA4) = flags;
     D_(0x70) = 0xFFFFFFFFu; D_(0x78) = 0xFFFFFFFFu;
-    if (how == MC_FLAGS && func_0052BC00(flags)) { mc_part = 0.0f; return 1; }
+    if (how == MC_FLAGS && func_0052BC00(flags)) { mc_part = 0.0f; mc_seen = 0; return 1; }
     if (!(how & MC_FLAGS)) D_(0xC0) = flags >> 1 & 1;
     dc_gp_reg0(0x1A);
     MC_W(0x00873D20u) = 0;
@@ -825,7 +841,7 @@ static __attribute__((noinline)) uint32_t mc_object(uint32_t obj, uint32_t mtx, 
     if (how & MC_FLAGS) { D_(0x118) = 0; D_(0x124) = 0; }
     const uint32_t v = func_00523B80();
     mc_first.sub = 0;
-    mc_part = 0.0f;
+    mc_part = 0.0f; mc_seen = 0;
     return v;
 }
 uint32_t __wrap_func_00532A40(MC_ARGS5) { return mc_object(a0, a1, a2, a3, t0, 0); }

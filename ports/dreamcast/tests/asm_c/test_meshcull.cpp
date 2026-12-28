@@ -355,7 +355,8 @@ static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks th
     return v;
 }
 u32 func_00522D50(FA) { not_next = 1; return material(1); }
-u32 func_00522D90(u32 a0) { return material(2) + 0 * a0; }
+static u32 cb_ortho;   /* a material callback that sets another camera */
+u32 func_00522D90(u32 a0) { if (cb_ortho) M32(0x00873CD0u) = 1; return material(2) + 0 * a0; }
 u32 func_005246B0(u32 a0) { not_next = 1; if (M32(0x00873D08u)) { printf("material callback bypassed\n"); abort(); } return material(1) + 0 * a0; }
 u32 func_0052AF30(u32 a0) { if (M32(0x00873D08u)) { printf("material callback bypassed\n"); abort(); } return material(2) + 0 * a0; }
 static u32 menv(u32 a) { u32 h = 2166136261u; for (u32 k = 0; k < 11; k++) if (k % 4 < 2) h = (h ^ M32(a + 4 * k)) * 16777619u; return h; }   /* what 0x51E560 reads */
@@ -650,6 +651,24 @@ static void object_tests(void) {
     M32(NSTAT) = 1; func_00532A40(OBJ, PAL, NSTAT, 0x80000000u, 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     if (dc_meshcull_st.objskip != k0 + 1) FAIL("object skipped with a repeat pass pending");
     M32(D_REPEAT) = 0;
+    /* two sub-objects, one set each: the first in the middle of the picture, the second behind the camera.  A material callback that sets another camera
+     * in the first: the second is asked with that one; and the next object with the one of its own time */
+    Cam cc = cam_rand(); cc.zn = 1.0; cc.zf = 1000.0; cam_set(cc, 1.0, 1000.0);
+    M32(OBJ + 0x38) = 2; M32(SUBS + 0x14) = 0x101; M32(SUBS + 0x18) = 1; M32(SUBS + 0x1C) = MSETS + 0x24;
+    for (u32 k = 0; k < 0x24; k += 4) M32(MSETS + k) = 0;
+    MF(MSETS + 8) = -50.0f; MF(MSETS + 12) = 1.0f;
+    for (u32 k = 0; k < 0x24; k += 4) M32(MSETS + 0x24 + k) = M32(MSETS + k);
+    MF(MSETS + 0x24 + 8) = 900.0f;
+    const u32 mcb = M32(0x00873D08u);
+    for (u32 k = 0; k < 4; k++) {   /* 0: callback, camera left; 1: camera changed in it; 2: by somebody else between two objects; 3: back again */
+        if (k == 2) M32(0x00873CD0u) = 1; else M32(0x00873CD0u) = 0;
+        M32(0x00873D08u) = 0x00123460u; cb_ortho = k == 1;
+        nlg[0] = 0; pass_ = 0; h_sp = 0; rep_done[0] = 1; M32(D_REPEAT) = 0;
+        func_00532F30(OBJ, PAL, 0, 0x80000000u, 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        u32 n = 0; for (u32 i = 0; i < nlg[0]; i++) n += lg[0][i][0] == 2;
+        if (n != (k == 1 || k == 2 ? 2u : 1u)) FAIL("camera of an object, case %u: %u materials", k, n);
+    }
+    cb_ortho = 0; M32(0x00873CD0u) = 0; M32(0x00873D08u) = mcb; M32(D_REPEAT) = 0;
     printf("meshcull objects: %ld cases: %ld skipped whole, %ld drawn, %ld all-skipped but kept for their flags\n", c_cases, c_skip, c_keep, c_flagkeep);
     if (c_box < 1000) FAIL("box coverage of the objects too thin (%ld)", c_box);
     if (c_skip < 3000 || c_keep < 3000 || c_flagkeep < 500) FAIL("object coverage too thin");
