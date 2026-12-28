@@ -575,6 +575,7 @@ NI uint32_t *putp(uint32_t *const d, const pv_t *const a) {
     shz_dcache_alloc_line(d);
     d[0] = 0xE0000000u; f[1] = a->x; f[2] = a->y; f[3] = q; f[4] = a->s * w; f[5] = a->t * w;
     d[6] = (a->c & S.k.cm) | S.k.co; d[7] = g;
+    ((pv_t *)a)->e = d;                                           /* (the fan asks for most points twice: the next time a copy) */
     return d + 8;
 }
 AI uint32_t mixc(const uint32_t a, const uint32_t b, const float u) {
@@ -597,6 +598,29 @@ AI void lerp5(pv_t *const o, const pv_t *A, const pv_t *B, const float u) {
     o->x = A->x + (B->x - A->x) * u; o->y = A->y + (B->y - A->y) * u; o->q = A->q + (B->q - A->q) * u; o->s = A->s + (B->s - A->s) * u; o->t = A->t + (B->t - A->t) * u;
 #endif
 }
+/* o = the point at w = ln (il = 1 / ln) between the vertex at ra, u v at ea, in front of the near plane and the one at rb, eb behind it, but its colour; XMTRX = S.M.  Returns how far it is from the first */
+AI float near_pt(pv_t *const o, const f32a *ra, const f32a *rb, const f32a *ea, const f32a *eb, const float ln, const float il) {
+#ifdef __sh__
+    float *d = &o->x;
+    float u;
+    __asm__ volatile("fmov.s @%[ra]+,fr0\n fldi1 fr3\n fmov.s @%[ra]+,fr1\n fldi1 fr7\n fmov.s @%[ra],fr2\n fmov.s @%[rb]+,fr4\n ftrv xmtrx,fv0\n fmov.s @%[rb]+,fr5\n fmov.s @%[rb],fr6\n"
+            " fmov.s @%[ea]+,fr8\n ftrv xmtrx,fv4\n fmov.s @%[eb]+,fr10\n fmov.s @%[ea],fr9\n fmov.s @%[eb],fr11\n fsub fr8,fr10\n fmov fr3,fr2\n fsub %[ln],fr2\n fsub fr9,fr11\n"
+            " fsub fr7,fr3\n fsub fr0,fr4\n fsub fr1,fr5\n fdiv fr3,fr2\n fmov fr0,fr3\n add #20,%[d]\n fmov fr2,fr0\n fmac fr0,fr4,fr3\n fmac fr0,fr5,fr1\n fmac fr0,fr10,fr8\n fmac fr0,fr11,fr9\n"
+            " fmul %[il],fr3\n fmul %[il],fr1\n fmul %[il],fr8\n fmul %[il],fr9\n fmov.s fr9,@-%[d]\n fmov.s fr8,@-%[d]\n fmov.s %[il],@-%[d]\n fmov.s fr1,@-%[d]\n fmov.s fr3,@-%[d]\n fmov fr0,%[u]"
+            : [ra] "+r"(ra), [rb] "+r"(rb), [ea] "+r"(ea), [eb] "+r"(eb), [d] "+r"(d), [u] "=f"(u) : [ln] "f"(ln), [il] "f"(il)
+            : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11", "memory");
+    return u;
+#else
+    const float *const M = S.M;
+    const float ax = M[0] * ra[0] + M[4] * ra[1] + M[8] * ra[2] + M[12], ay = M[1] * ra[0] + M[5] * ra[1] + M[9] * ra[2] + M[13], aw = M[3] * ra[0] + M[7] * ra[1] + M[11] * ra[2] + M[15];
+    const float bx = M[0] * rb[0] + M[4] * rb[1] + M[8] * rb[2] + M[12], by = M[1] * rb[0] + M[5] * rb[1] + M[9] * rb[2] + M[13], bw = M[3] * rb[0] + M[7] * rb[1] + M[11] * rb[2] + M[15];
+    const float u = (aw - ln) / (aw - bw);
+    o->x = (ax + (bx - ax) * u) * il; o->y = (ay + (by - ay) * u) * il; o->q = il; o->s = (ea[0] + (eb[0] - ea[0]) * u) * il; o->t = (ea[1] + (eb[1] - ea[1]) * u) * il;
+    return u;
+#endif
+}
+/* The near plane's point on the edge between vertices 1 and 2 of the triangle cut last: a strip's next triangle, its first entry e, has it between 0 and 1.  Two places by turns.  near_batch clears e */
+static struct { pv_t p[2]; const uint32_t *e; uint32_t i, w; } CK;
 enum { CUT_PTS = 19, CUT_NEW = 3 + 2 + 4 + 6 + 8 + 12, CUT_MAX = 2 * (CUT_PTS - 2) + 1 };           /* points of one triangle, cut, at most; entries of their fan */
 /* the triangle of entries e, records r (sw words each); rev: drawn the other way round; f: its vertices in front.  To d, or to `aside` when it does
  * not fit before dend; returns the end.  More than `left` entries: none.  No bound on the points is assumed here but the array's: a plane
@@ -605,29 +629,32 @@ NI uint32_t *cut(uint32_t *d, const uint32_t *const dend, const uint32_t left, c
     pv_t P[CUT_NEW], *o = P;                                      /* the points made: the vertices, then each plane's (one a sign change: an even number <= n) */
     const pv_t *L[2][CUT_PTS + 1], **a = L[0], **b = L[1];            /* the polygon.  3 -> 4, 6, 9, 13, 19 (a convex one: 8; rounding makes 9 and 10) */
     uint32_t n = 0, any = 0, all = 15;
-    for (int i = 0; i < 3; i++) {
-        const int j = i == 2 ? 0 : i + 1;
-        if (f >> i & 1) {
-            const f32a *const v = (const f32a *)e + 8 * i;
+    const uint32_t *ea = e, *ra = r;
+    for (uint32_t i = 0, g = f | f << 3; i < 3; i++, g >>= 1) {
+        const uint32_t *const eb = i == 2 ? e : ea + 8, *const rb = i == 2 ? r : ra + sw;
+        if (g & 1) {
+            const f32a *const v = (const f32a *)ea;
             const float q = v[3];
-            o->x = v[1]; o->y = v[2]; o->q = q; o->s = v[4] * q; o->t = v[5] * q; o->c = e[8 * i + 6]; o->e = e + 8 * i;
+            o->x = v[1]; o->y = v[2]; o->q = q; o->s = v[4] * q; o->t = v[5] * q; o->c = ea[6]; o->e = ea;
             const uint32_t w = beyond(o->x, o->y);
             any |= w; all &= w; a[n++] = o++;
         }
-        if ((f >> i ^ f >> j) & 1) {
-            const int A = f >> i & 1 ? i : j, B = i + j - A;      /* (A in front: the same point for both triangles of an edge) */
-            const f32a *const ea = (const f32a *)e + 8 * A, *const eb = (const f32a *)e + 8 * B, *const ra = (const f32a *)r + sw * A, *const rb = (const f32a *)r + sw * B;
-            register float x __asm__("fr0") = ra[1], y __asm__("fr1") = ra[2], z __asm__("fr2") = ra[3], w __asm__("fr3") = 1.0f;
-            __asm__ __volatile__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
-            const float ax = x, ay = y, aw = w;
-            x = rb[1]; y = rb[2]; z = rb[3]; w = 1.0f;
-            __asm__ __volatile__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
-            const float bx = x, by = y, bw = w, u = (aw - S.ln) / (aw - bw), q = NQ.iln;
-            o->x = (ax + (bx - ax) * u) * q; o->y = (ay + (by - ay) * u) * q; o->q = q;
-            o->s = (ea[4] + (eb[4] - ea[4]) * u) * q; o->t = (ea[5] + (eb[5] - ea[5]) * u) * q; o->c = mixc(e[8 * A + 6], e[8 * B + 6], u); o->e = NULL;
-            const uint32_t v = beyond(o->x, o->y);
-            any |= v; all &= v; a[n++] = o++;
+        if ((g ^ g >> 1) & 1) {
+            uint32_t w; pv_t *p;
+            if (i == 0 && CK.e == e) { p = &CK.p[CK.i]; w = CK.w; }
+            else {
+                const uint32_t in = g & 1;                        /* (from the vertex in front: the same point for both triangles of an edge) */
+                const uint32_t *const eA = in ? ea : eb, *const eB = in ? eb : ea;
+                if (i == 1) p = &CK.p[CK.i ^= 1]; else p = o++;
+                const float u = near_pt(p, (const f32a *)(in ? ra : rb) + 1, (const f32a *)(in ? rb : ra) + 1, (const f32a *)eA + 4, (const f32a *)eB + 4, S.ln, NQ.iln);
+                p->c = mixc(eA[6], eB[6], u);
+                w = beyond(p->x, p->y);
+                if (i == 1) { CK.e = e + 8; CK.w = w; }
+            }
+            p->e = NULL;
+            any |= w; all &= w; a[n++] = p;
         }
+        ea = eb; ra = rb;
     }
     if (all) return d;                                            /* beyond one edge */
     for (int k = 0; k < 4 && n >= 3; k++) {
@@ -783,6 +810,7 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
     uint32_t *d = *dd, *s = d, *dend = k->dend;                   /* s: from here on post is due */
     uint32_t open = 0, ne = 0, left = dr & ((2u << (v1 - 2)) - 1u);   /* left: triangles to go; open: vertices i, i + 1 are the open strip's last two */
     const uint32_t whole = left & in & in >> 1 & in >> 2;
+    CK.e = NULL;
     do {
         const uint32_t i = top1(left & -left);
         uint32_t swp = 0, *w = d, *x;
