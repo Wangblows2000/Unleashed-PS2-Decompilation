@@ -110,6 +110,7 @@ typedef struct {
     int ended;                  /* envx_of saw the envelope end since the last key-on: ENVX is 0 until the next one */
     uint32_t t0, min_us;        /* a one-shot is still inside its wave for min_us after t0 (0: not known): key-on, moved by a pitch change */
     int fell;                   /* the envelope was falling (D2R) when ADSR was written after the key-on: it may have ended */
+    uint16_t w18, w24, w28;     /* registers 0x18, 0x24, 0x28 (pitch, pan, level) as last written */
     uint32_t d2;                /* D2R of the envelope while on (0: it holds) */
     uint32_t kt, eg_us;         /* key-on time; a falling envelope (D2R) is above its end for eg_us after it (0: not known) */
 } voice_t;
@@ -319,11 +320,11 @@ static void voice_keyon_prog(int v) {
     wr(CH(v, 0x0C), lea);
     wr(CH(v, 0x10), r10);
     wr(CH(v, 0x14), r14);
-    wr(CH(v, 0x18), aica_pitch(V->pitch));
+    wr(CH(v, 0x18), V->w18 = (uint16_t)aica_pitch(V->pitch));
     wr(CH(v, 0x1C), 0);
     wr(CH(v, 0x20), 0);
-    wr(CH(v, 0x24), 0xF00u | pan);
-    wr(CH(v, 0x28), tl << 8 | 0x24);
+    wr(CH(v, 0x24), V->w24 = (uint16_t)(0xF00u | pan));
+    wr(CH(v, 0x28), V->w28 = (uint16_t)(tl << 8 | 0x24));
     if (aica_sd_trace)
         printf("AICA-SD: kon v%d ssa=%#lx pitch=%#x(%u Hz) aica=%#lx lea=%lu lsa=%lu lp=%lu adsr=%04x/%04x eg=%03lx/%04lx vol=%04x/%04x tl=%lu pan=%#lx\n", v,
                (unsigned long)V->ssa, V->pitch, (unsigned)(V->pitch * 48000u / 4096u), (unsigned long)aica_pitch(V->pitch), (unsigned long)lea, (unsigned long)lsa,
@@ -335,9 +336,10 @@ static void voice_keyon_prog(int v) {
  * master volume over and over: 77 register writes an update in Dark Dragoon, each with interrupts masked and the G2 bus waited for). */
 static void voice_update_level(int v) {
     uint32_t tl, pan;
-    voice_level(v, &tl, &pan);
-    wr(CH(v, 0x24), 0xF00u | pan);
-    wr(CH(v, 0x28), tl << 8 | 0x24);
+    voice_level(v, &tl, &pan);                           /* a small step, or one of one side, mostly changes one of the two or neither */
+    const uint16_t w24 = (uint16_t)(0xF00u | pan), w28 = (uint16_t)(tl << 8 | 0x24);
+    if (w24 != vc[v].w24) wr(CH(v, 0x24), vc[v].w24 = w24);
+    if (w28 != vc[v].w28) wr(CH(v, 0x28), vc[v].w28 = w28);
 }
 
 /* ---------------- init ---------------- */
@@ -384,7 +386,7 @@ int aica_sd_set_param(uint32_t e, uint32_t val) {
             vc[v].t0 = now; vc[v].min_us = rest > 0x3FFFFFFFu ? 0x3FFFFFFFu : (uint32_t)rest;
         }
         vc[v].pitch = (uint16_t)val;
-        if (vc[v].on) wr(CH(v, 0x18), aica_pitch(val));
+        if (vc[v].on) { const uint16_t w = (uint16_t)aica_pitch(val); if (w != vc[v].w18) wr(CH(v, 0x18), vc[v].w18 = w); }
         break;
     case 0x03: case 0x04:                        /* ADSR1 / ADSR2 */
         if (v >= NV) break;
