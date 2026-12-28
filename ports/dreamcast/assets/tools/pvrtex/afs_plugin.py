@@ -105,7 +105,7 @@ _classes()   # once, in build_dc_afs's main process (the worker processes are fo
 # The tag also covers the converter's sources (Makefile PVRTEX_DEPS): a code change without a CLASS_VERSION bump must
 # not leave an incremental tree serving older leaves from converted/leaf_cache while a fresh tree converts anew.
 _SRC = b''.join(open(os.path.join(HERE, f), 'rb').read() for f in (
-    'afs_plugin.py', 'pvrtex.py', 'pvrhash.c', '../svr.py', '../../../src/pvr/pvr_hash.h'))
+    'afs_plugin.py', 'pvrtex.py', 'join.py', 'join.tsv', 'pvrhash.c', '../svr.py', '../../../src/pvr/pvr_hash.h'))
 _TAG = hashlib.sha1(_SRC + repr((sorted(pvrtex.VQ_GATE.items()), pvrtex.CLASS_VERSION, sorted(btn_shas()),
                           sorted(pvrtex.FORCE_VQ), sorted(pvrtex.FORCE_T4BAKE), sorted(SUBST.items()))).encode() + b'pvn1-v1'
                    + repr((sorted(pvrtex.DIET.items()), pvrtex.DIET_MIN)).encode() + b'diet-v5').hexdigest()[:8]

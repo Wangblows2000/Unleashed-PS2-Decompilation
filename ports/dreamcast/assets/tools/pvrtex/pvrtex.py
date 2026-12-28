@@ -39,7 +39,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-import svr  # noqa: E402  (map8 / map4 swizzle maps, header parser)
+import join, svr  # noqa: E402  (map8 / map4 swizzle maps, header parser)
 
 MAGIC, VERSION = 0x58545650, 1            # 'PVTX'
 K_TEX, K_CLUT, K_KNOWN = 1, 2, 3
@@ -262,12 +262,15 @@ def t4_indices(raw, dpsm, rrw, rrh, w, h):
     p = np.frombuffer(nat, np.uint8); t = np.empty(w * h, np.uint8); t[0::2] = p & 15; t[1::2] = p >> 4
     return t[twid(w, h)]                                      # raster order
 
-def t8_baked(raw, dpsm, rrw, rrh, w, h, clut_raw, clut_dpsm, vq_cache, vq_psnr, bits=8, sh=(0, 0)):
+def t8_baked(raw, dpsm, rrw, rrh, w, h, clut_raw, clut_dpsm, vq_cache, vq_psnr, bits=8, sh=(0, 0), sha=None):
     """(fmt, flags, data, note) of a T8 view (bits 4: T4) with its CLUT applied at build time (sh: texture diet)."""
     idx = (t8_indices if bits == 8 else t4_indices)(raw, dpsm, rrw, rrh, w, h)
     if idx is None: return None, 0, None, 'unsupported upload/TEX0 PSM'
     pal = np.frombuffer(clut_entries(clut_raw, clut_dpsm, 256 if bits == 8 else 16), '<u4').astype(np.uint32)
     argb = pal[idx]
+    if sha:                                                   # join.py's texels, always at their own size
+        argb, sh = join.stored(sha, w, h)
+        return _direct(argb, w, h, sh, vq_cache, vq_psnr, True)
     red = diet_direct(argb, w, h, sh, vq_cache, vq_psnr, True) if any(sh) else None
     al = argb >> 24
     kind = 0 if (al == 255).all() else 2 if ((al > 0) & (al < 255)).any() else 1
@@ -496,7 +499,7 @@ def diet_pal4(nat, w, h, s, clut_raw, clut_dpsm):
     out = np.zeros(nw * nh, np.uint8); out[twid(nw, nh)] = ni
     return s, (out[0::2] | (out[1::2] << 4)).astype(np.uint8).tobytes()
 
-def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=False, cls=None):
+def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=False, cls=None, sha=None):
     """[(role, bytes, dpsm, rrw, rrh, view[, clut transfer index])] -> records
     (h, usize, kind, psm, tw, th, flags, fmt, data, aux) + notes. A T8 view is baked with the CLUT given by index
     (default: the last CLUT transfer before it, the SVR pairing); t8_pal: kept as PAL8 instead (exact, 1 B/texel like
@@ -506,7 +509,7 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=
     view_load), never reading the entries (1 KiB less per T8 leaf in RAM).
     t4_bake: T4 views are baked like T8 (palette RAM overflow plan, FORCE_T4BAKE); else PAL4 (aux = PAL4_MASK | used
     index mask). Every view record carries its lowest texel alpha level in flags bits 6-7 (FL_AMIN_SHIFT).
-    cls: texture class for the diet (DIET, diet_shift; None = full size); a reduced record has fmt & FMT_NS = shifts."""
+    sha: a texture of join.py. cls: texture class for the diet (DIET, diet_shift; None = full size); a reduced record has fmt & FMT_NS = shifts."""
     recs, notes, first, last_clut = [], [], None, None
     paired, t4 = set(), not t4_bake and any(t[5] and t[5][0] == 0x14 for t in xf)
     for n, t in enumerate(xf):
@@ -527,7 +530,7 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=
                 else:
                     c = xf[ci]
                     fmt, flags, nat, note = t8_baked(raw, dpsm, rrw, rrh, w, hh, c[1], c[2], vq_cache, vq_psnr,
-                                                     8 if psm == 0x13 else 4, sh)
+                                                     8 if psm == 0x13 else 4, sh, sha)
                     aux = phash(c[1]) & 0xFFFFFFFF
                     if fmt is not None: paired.add(ci)
                     if note.startswith(('vq ', 'diet')) and 'rejected' not in note: notes.append('%s: %s' % (role, note))
@@ -642,7 +645,8 @@ def native_block(b, vq_cache, vq_psnr, blk_pos, t8_pal=False, t4_bake=False, cls
     offs = []
     xf = svr_transfers(b, offs)
     pf, df, w, h, o, ln = svr.header(b)
-    recs, notes = convert_transfers(xf, vq_cache, vq_psnr, t8_pal, t4_bake, cls)
+    sha = hashlib.sha1(b).hexdigest(); sha = sha if sha in join.OF else None
+    recs, notes = convert_transfers(xf, vq_cache, vq_psnr, t8_pal, t4_bake or sha is not None, cls, sha)
     if not any(r[2] == K_TEX for r in recs): raise ValueError('no texture record: ' + '; '.join(notes))
     n = len(recs)
     hdr_len = 16 + 36 * n

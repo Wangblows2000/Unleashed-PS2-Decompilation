@@ -55,7 +55,21 @@ def tex(n):
     if not T:
         for r in csv.DictReader(open(os.path.join(A, 'manifest.csv'))):
             if r['format'] == 'svr_texture': T[os.path.basename(r['extracted_path']).lower()].append(r['extracted_path'])
-    return [(x, pvrtex.diet_shift(pvrtex.path_class(p), x.shape[1], x.shape[0])) for p in T[n.lower()] for x in [np.asarray(svr.decode(os.path.join(A, p)).convert('RGBA')).astype(int)]]
+    pic = lambda p: np.asarray(svr.decode(os.path.join(A, p)).convert('RGBA')).astype(int); o = []
+    q = [p for p in T[n.lower()] if os.path.dirname(os.path.dirname(p)) == HOME[0] and hashlib.sha1(open(os.path.join(A, p), 'rb').read()).hexdigest() in JOIN]
+    for p in q or T[n.lower()]:
+        x = pic(p); sh = pvrtex.diet_shift(pvrtex.path_class(p), x.shape[1], x.shape[0]); h = hashlib.sha1(open(os.path.join(A, p), 'rb').read()).hexdigest()
+        if h in JOIN and JOIN[h] != h:            # a glow of join.tsv: what is over 255 in the sum of both averages, at the first texture's size on the disc
+            q = [r for r in T[GLOW[os.path.basename(p)]] if os.path.dirname(r) == os.path.dirname(p)][0]; y = pic(q); assert hashlib.sha1(open(os.path.join(A, q), 'rb').read()).hexdigest() == JOIN[h]
+            k = 1 << pvrtex.diet_shift(pvrtex.path_class(q), y.shape[1], y.shape[0])[0]; H, W = y.shape[0] // k, y.shape[1] // k; z = np.zeros((H, W, 4), int); z[:, :, 3] = 255
+            for i in range(H):
+                for j in range(W): z[i, j, :3] = [max(0, int(round(c)) - 255) for c in sum(np.mean(m[i * m.shape[0] // H:(i + 1) * m.shape[0] // H, j * m.shape[1] // W:(j + 1) * m.shape[1] // W, :3], (0, 1)) for m in (x, y))]
+            x, sh = z, (0, 0)
+        o.append((x, sh))
+    return o
+HOME = ['']                                        # the archive of the model at hand
+JOIN = {s: r['first'] for r in csv.DictReader(open(HERE + '/../../assets/tools/pvrtex/join.tsv'), delimiter='\t') for s in (r['first'], r['glow'])}
+GLOW = {r['glow_name']: r['first_name'] for r in csv.DictReader(open(HERE + '/../../assets/tools/pvrtex/join.tsv'), delimiter='\t')}
 
 def check(a, C):
     b = pl.layers.split(a, pl.parse, pl.lib)
@@ -115,6 +129,7 @@ def main():
     C = collections.Counter(); bad = 0
     for f in a:
         C['files'] += 1
+        HOME[0] = os.path.dirname(os.path.dirname(os.path.relpath(f, A)))
         try: check(open(f, 'rb').read(), C)
         except AssertionError as e:
             import traceback; bad += 1; print('FAIL', os.path.basename(f), e or traceback.format_exc().splitlines()[-2].strip()[:200])

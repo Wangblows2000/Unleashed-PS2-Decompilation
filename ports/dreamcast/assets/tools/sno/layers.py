@@ -15,23 +15,35 @@ B = 0x20
 LEAST = 200                                        # triangles: a mesh of its own costs about 0.05-0.1 ms, a triangle's layer about 0.4 us
 u32 = lambda b, o: struct.unpack_from('<I', b, o)[0]
 
-_tex = None
-def textures(name):
-    """every distinct texture of the disc with this file name: (array h, w, RGBA; the shifts (u, v) of its size on the disc)"""
-    global _tex
-    import numpy as np, pvrtex, svr
-    A = os.environ.get('PVRTEX_ASSETS', os.path.normpath(os.path.join(HERE, '..', '..')))
-    if _tex is None:
-        _tex = {}
+_tex, _sno, _got = {}, {}, {}
+def _list(A):
+    if not _tex:
         with open(os.path.join(A, 'manifest.csv')) as f:
             for r in csv.DictReader(f):
-                if r['format'] == 'svr_texture': _tex.setdefault(os.path.basename(r['extracted_path']).lower(), []).append(r['extracted_path'])
-    x = _tex.get(name.lower(), [])
-    if x and isinstance(x[0], str):
-        d = {hashlib.sha1(open(os.path.join(A, p), 'rb').read()).digest(): p for p in x}
-        x = _tex[name.lower()] = [(np.asarray(svr.decode(os.path.join(A, p)).convert('RGBA')).astype(int), pvrtex.path_class(p)) for p in d.values()]
-        x = _tex[name.lower()] = [(t, pvrtex.diet_shift(c, t.shape[1], t.shape[0])) for t, c in x]
-    return x
+                p = r['extracted_path']
+                if r['format'] == 'svr_texture': _tex.setdefault(os.path.basename(p).lower(), []).append(p)
+                elif p.lower().endswith('.sno'): _sno.setdefault(int(r['size']), []).append(p)
+_root = lambda: os.environ.get('PVRTEX_ASSETS', os.path.normpath(os.path.join(HERE, '..', '..')))
+_up = lambda p: os.path.dirname(os.path.dirname(p))
+
+def homes(b):
+    """the archives that have this model"""
+    A = _root(); _list(A); return {_up(p) for p in _sno.get(len(b), []) if open(os.path.join(A, p), 'rb').read() == b}
+
+def textures(name, home=()):
+    """every distinct texture of the disc with this file name: (array h, w, RGBA; the shifts (u, v) of its size on the disc).  home (homes()): where each of these archives has one of join.tsv by this
+    name, those alone, as join.py stores them"""
+    import numpy as np, join, pvrtex, svr
+    A = _root(); _list(A); o = {}
+    for p in _tex.get(name.lower(), []):
+        if p not in _got:
+            q = os.path.join(A, p); h = hashlib.sha1(open(q, 'rb').read()).hexdigest()
+            if h in join.OF: t, s = join.pair(h)[join.OF[h].index(h)], (0, 0); t = np.pad(t, ((0, 0), (0, 0), (0, 1)), constant_values=255)      # (at the disc's size already)
+            else: t = np.asarray(svr.decode(q).convert('RGBA')).astype(int); s = pvrtex.diet_shift(pvrtex.path_class(p), t.shape[1], t.shape[0])
+            _got[p] = h, t, s
+        o[p] = _got[p]
+    own = {_up(p): x for p, x in o.items() if _up(p) in home and x[0] in join.OF}
+    return [(t, s) for t, s in {h: (t, s) for h, t, s in (own if home and len(own) == len(home) else o).values()}.values()]
 
 def reach(m, sh):
     """map of the texels that count -> at the size on the disc, widened by one texel each way (the texture repeats)"""
@@ -51,10 +63,10 @@ def clear(m, uv):
     p = np.floor(a[0] + s[k][:, None] * e + t[k][:, None] * f).astype(int)
     return not m[p[:, 1] % h, p[:, 0] % w].any()
 
-def kind(w, names):
+def kind(w, names, home):
     """material words (two layers of 28) -> (kept layer, maps of the texels of the first u v that count: none in the triangle: the other layer goes), None: neither"""
     if len(w) != 56 or w[21] & 0xFFFF or w[49] & 0xFFFF or max(w[21], w[49]) >> 16 >= len(names): return None      # (textures that repeat)
-    t = [textures(names[w[k] >> 16]) for k in (21, 49)]
+    t = [textures(names[w[k] >> 16], home) for k in (21, 49)]
     if not t[0] or not t[1]: return None
     if w[46] == 0x48 and w[45] & 0x60 == 0x40 and w[20] & 0xFF00 == w[48] & 0xFF00 == 0x100:                       # no fog; both by the vertices' u v
         return 0, [reach(x[:, :, :3].max(2) > 0, sh) for x, sh in t[1]]
@@ -129,7 +141,7 @@ def split(b, parse, lib):
     op, on = ch[b'NSOB']; n0, nn = ch[b'NOF0']; end = op + 8 + on; obj = u32(b, op + 8) + B
     nmat, pmat, nvtx, pvtx, nsub, psub = (u32(b, obj + k) for k in (16, 20, 24, 28, 56, 60))
     if not any(u32(b, pmat + B + 8 * i) & 0x800 for i in range(nmat)): return None
-    names = []
+    names, home = [], homes(b)
     if b'NSTL' in ch:
         q = u32(b, ch[b'NSTL'][0] + 8) + B; n, q = u32(b, q), u32(b, q + 4) + B
         for i in range(n): x = u32(b, q + 20 * i + 4); names.append(b[x + B:b.index(b'\0', x + B)].decode('latin1') if x else '')
@@ -139,7 +151,7 @@ def split(b, parse, lib):
     for s, k, m in MS:
         mt, vl = u32(b, m + 24), u32(b, m + 28)
         if not u32(b, pmat + B + 8 * mt) & 0x800 or uses.count(vl) != 1: continue
-        if mt not in kinds: kinds[mt] = kind(struct.unpack_from('<56I', b, u32(b, pmat + B + 8 * mt + 4) + B), names)
+        if mt not in kinds: kinds[mt] = kind(struct.unpack_from('<56I', b, u32(b, pmat + B + 8 * mt + 4) + B), names, home)
         if kinds[mt] is None: continue
         keep, maps = kinds[mt]; v = u32(b, pvtx + B + 8 * vl + 4) + B; qwc, pk = u32(b, v + 4), u32(b, v + 8) + B
         r = batches(struct.unpack_from('<%dI' % (4 * qwc), b, pk), u32(b, v), parse)
