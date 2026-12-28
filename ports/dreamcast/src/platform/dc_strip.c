@@ -991,6 +991,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         float w0 = 0.0f, w1 = 0.0f;                               /* (a: the sphere's nearest and farthest w) */
         const uint32_t o = in ? 1 : t == tk ? ok : pe ? over(t, pe) : tests(t), a = o & 6;
         if (__builtin_expect(o != 1, 0)) {
+            if ((uint32_t)(o > 7) & (uint32_t)!(o & (nc ? 6 : 2))) { p = pn; ST(dc_strip_stats.out++); continue; }     /* beyond an edge, and neither the far limit nor the near one ends the run (scan's stop) */
             if (a) {
                 const float w = ((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3], e = (float)t->r * S.n + S.e;
                 w0 = w - e; w1 = w + e;
@@ -1002,7 +1003,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 }
                 if (o >> 3) { p = pn; ST(dc_strip_stats.out++); continue; }
                 near = behind || (w0 < S.gk * (float)t->r && !inwin(t, grid));
-            } else if (o >> 3) { p = pn; ST(dc_strip_stats.out++); continue; }
+            }
             if (__builtin_expect(near & S.r->orth, 0)) { ST(dc_strip_stats.r_near++); break; }   /* (cut has the depth from w only) */
             if (!(o & 1) && !near && small(t, grid)) { p = pn; ST(dc_strip_stats.small++); continue; }
         }
@@ -1291,12 +1292,22 @@ typedef struct { const uint32_t *r; uint32_t *d, *e, *c, o, ends[TA_CHUNK / 3 + 
 NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const dc_nnmesh_pk_t *t, const dc_nnmesh_pk_t *const te, const float *const pe) {
     uint32_t *d = q->e, *c = q->c, *const dend = L->dend;
     const uint32_t am = L->am;
+    const uint32_t stop = (S.r->fam & 7) == DC_STRIP_NC ? 6 : 2;   /* (a batch at the far limit ends the run; at the near plane too where the program does not cut) */
     uint32_t o = 1, a = 0, b = 0;
     for (; t < te; t++) {
         const uint32_t ns = t->ns, n = ns >> 26, z = t->z;
         uint32_t *const e = d + 8 * n;
         __builtin_prefetch(t + 4);                                /* (two batches a line) */
-        if (pe != S.p[0]) { o = pe ? over(t, pe) : tests(t); if (o != 1 && !(o == 5 && close_by(t))) break; o = 1; }
+        if (pe != S.p[0]) {
+            o = pe ? over(t, pe) : tests(t);
+            if (o != 1 && !(o == 5 && close_by(t))) {
+                if (!((uint32_t)(o > 7) & (uint32_t)!(o & stop))) break;
+                if (c != q->ends) { o = 8; break; }               /* beyond an edge.  The entries so far go first, their records lie side by side */
+                q->r += 5 * n;
+                continue;
+            }
+            o = 1;
+        }
         if (e > dend) break;
         if ((uint8_t)z < am) break;
         *c++ = ((ns & 0x3FFFFFFu) | 1u << n) >> 1;
@@ -1342,6 +1353,7 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
         q.r = p; q.d = q.e = L.d; q.c = q.ends;
         if (rest) { *q.c++ = rest; q.e += 8 * rn; rest = 0; }
         t = scan(&q, &L, t, te, pe);
+        p = q.r;
         uint32_t ns = 0, n = 0, m = 0, cut = 0;
         const uint32_t o = q.o;
         if (t < te) {
@@ -1411,6 +1423,7 @@ NI uint32_t zends(float *const o, const float b, const float f) {
 /* what a batch of n vertices may take if it is cut: 12 entries a triangle (the convex most) and 24 for rounding's; more of those only out of the chunks TP_LEFT leaves.
  * Not NEAR_MAX and a chunk each: a list fills its chunks without a gap, and eight such batches asked for more than the pool holds, so meshes near the edge were never kept */
 #define NEAR_ENT(n) (12 * (n))
+uint32_t dc_near_k(const float *c, const uint16_t *q, uint32_t n, float *o);      /* dc_strip_sh4.c */
 static uint32_t kin;                    /* keep's other answer, kept or not: whole()'s */
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     dc_rows_t *const K = S.r;
@@ -1421,31 +1434,22 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     if (in & W_OUT) return 1;                                     /* nothing to draw later either */
     const float lo = K->lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
     uint32_t need = h->nv + 8, am, wide = 0;           /* (a header, a clip rectangle and the strip before it).  wide: some depth beyond the range known (0.1 % before its ends) */
-    float bm = 3.0e38f, fm = 0.0f, zl[2];                         /* the nearest and the farthest w drawn */
+    float bm, fm, zl[2];                                          /* the nearest and the farthest w drawn */
     if (in) { kin = in; am = dc_nm1_all(h)->am; goto kept; }
     __builtin_prefetch(dc_nm1_batches(h));
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * KSLACK, n = len3(w0, w1, w2) * 1.001f;
-    am = 255;
-    const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const te = t + h->nb;
-    do {
-        __builtin_prefetch(t + 4);
-        const float r = (float)t->r, c = ((w0 * (float)t->q[0] + w1 * (float)t->q[1]) + w2 * (float)t->q[2]) + wc, d = r * n + e, b = c - d, f = c + d;
-        const uint32_t z = (uint8_t)t->z;
-        if (z < am) am = z;
-        if (!(f < S.r->hi)) { TP_NO(1); return 0; }
-        if (!(b > lo)) {
-            if (nc) { TP_NO(2); return 0; }
-            if (f < lo) continue;                                 /* behind: not drawn */
-            bm = lo;                                              /* (the nearest there is) */
-            need += NEAR_ENT(t->ns >> 26);
-        } else {
-            if (b < bm) bm = b;
-            if (!(b > gb * r)) need += NEAR_ENT(t->ns >> 26);
-        }
-        if (f > fm) fm = f;
-    } while (++t < te);
-    if (!(fm > 0.0f)) return 1;                                   /* every one behind */
+    am = dc_nm1_all(h)->am;
+    {   /* the batches' w in lengths of n from lo: nearest a radius before the centre's, farthest a radius behind it.  b > lo and b > gb r: not to be cut */
+        const float i = 1.0f / n, c[7] = { w0 * i, w1 * i, w2 * i, (wc - e - lo) * i, gb * i, nc ? -3.0e38f : -2.0f * e * i, lo * i };
+        float o[2] = { 3.0e38f, -3.0e38f };                       /* the nearest, but of those behind; the farthest */
+        need += NEAR_ENT(dc_near_k(c, dc_nm1_batches(h)->q, h->nb, o));
+        fm = o[1] * n + 2.0f * e + lo;
+        if (!(fm < S.r->hi)) { TP_NO(1); return 0; }
+        if (nc && !(o[0] > 0.0f)) { TP_NO(2); return 0; }
+        if (o[1] < c[5]) return 1;                                /* every one behind */
+        bm = o[0] > 0.0f ? o[0] * n + lo : lo;                    /* (lo: the nearest there is) */
+    }
     wide = (uint32_t)(!(fm * qlo < 0.999f)) | (uint32_t)(!(bm * qhi > 1.001f));
     if (wide && !zends(zl, bm, fm)) { TP_NO(3); return 0; }
 kept:;
