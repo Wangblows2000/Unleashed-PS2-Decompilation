@@ -20,6 +20,7 @@ static void dc_vm_disc_asked(void) {}
 static void mutex_lock(mutex_t *m) { if ((*m)++) { puts("FAIL: locked twice"); exit(1); } }
 static void mutex_unlock(mutex_t *m) { if (--*m) { puts("FAIL: not locked"); exit(1); } }
 static void sem_signal(semaphore_t *s) { s->n++; }
+static int npass; static void thd_pass(void) { npass++; }    /* dc_disc_hold(0) with music waiting and no request running: the reader's turn */
 #include "dischold_body.inc"
 #define N 12
 static dc_disc_req q[N], *m[N]; static int mn, hold; static unsigned ran, passed;
@@ -46,7 +47,9 @@ int main(void) {
                 if (dc_disc_submit(r, f) || r->ahead != (f < 0)) return bad("submit", s);
                 if (f > 0) { memmove(m + 1, m, (size_t)mn * sizeof *m); m[0] = r; } else m[mn] = r;
                 mn++; break; }
-            case 2: if (hold && rand() % 2) { hold--; dc_disc_hold(0); } else if (hold < 2) { hold++; dc_disc_hold(1); } break;
+            case 2: if (hold && rand() % 2) { hold--; int want = 0; npass = 0;
+                    if (!hold && !g_run) for (int k = 0; k < mn; k++) want |= m[k]->opt >= 2;
+                    dc_disc_hold(0); if (npass != want) return bad("music waits and the reader gets no turn, or a turn for nothing", s); } else if (hold < 2) { hold++; dc_disc_hold(1); } break;
             default: if (g_qsem.n && (e = turn())) return bad(e, s);
         }
         while (g_qsem.n) if ((e = turn())) return bad(e, s);

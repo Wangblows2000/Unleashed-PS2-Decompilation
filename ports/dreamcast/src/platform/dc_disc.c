@@ -432,9 +432,11 @@ void dc_disc_hold(int on) {
     if (!g_reader) return;
     mutex_lock(&g_q);
     g_hold += on ? 1 : -1;
-    if (!g_hold) for (const dc_disc_req *r = g_head; r; r = r->next) n += Q_HELD(r);
+    int music = 0;
+    if (!g_hold) for (const dc_disc_req *r = g_head; r; r = r->next) { n += Q_HELD(r); music |= !g_run & (r->opt >= DC_DISC_TRY); }
     mutex_unlock(&g_q);
     while (n--) sem_signal(&g_qsem);        /* the reader may have passed them over: once more for each (it takes nothing from an empty queue) */
+    if (music) thd_pass();                  /* the reader takes it now: KOS switches at a wait or a tick only, and the next page of a row of them would hold the drive again before (the ring lasts 0.7 s) */
 }
 
 static int pending(const dc_disc_req *r) {
