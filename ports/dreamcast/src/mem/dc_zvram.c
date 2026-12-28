@@ -149,17 +149,11 @@ static uint32_t zv_idle(void) {                         /* empty zframes' worth 
     uint32_t vt = 0, vu = dc_zr_vblocks ? dc_zr_vblocks(&vt) : 0;
     return (vt - vu) / (DC_ZV_FRAME / 2048u);
 }
-/* also while the textures hold others of them: the block just given was the first free one here, so the next flip took it back and the one
- * after gave it again (f4E: yielded 13 -> 21, back 7 -> 14 in 1300 fields), its blocks copied each time: 487 of 547 VRAM writes */
-static int zv_rest(void) { return zv_given && zv_idle() >= ZV_IDLE - 2u; }
+static int zv_rest(void) { return zv_given && zv_have + zv_given >= zv_n && zv_idle() >= ZV_IDLE - 2u; }
 unsigned dc_zvram_trim(void) {
-    uint32_t lo = ~0u, hi = ~0u;                         /* the lowest or the highest, the one with fewer blocks to move: those held stay one run (dc_zvram_release_run), no code slot among them */
+    uint32_t lo = ~0u;                                   /* the lowest: those held stay one run (dc_zvram_release_run), and no code slot stands among them */
     if (zv_have <= ZV_OWN || !dc_vm_zv_yield_at || zv_idle() < ZV_IDLE || (dc_zr_frames && dc_zr_frames())) return 0;
-    for (uint32_t k = 0; k < zv_n; k++) if (zv_a[k]) {
-        if (lo == ~0u || zv_a[k] < zv_a[lo]) lo = k;
-        if (hi == ~0u || zv_a[k] > zv_a[hi]) hi = k;
-    }
-    if (dc_zr_vused && dc_zr_vused(zv_a[hi]) < dc_zr_vused(zv_a[lo])) lo = hi;
+    for (uint32_t k = 0; k < zv_n; k++) if (zv_a[k] && (lo == ~0u || zv_a[k] < zv_a[lo])) lo = k;
     const uint32_t a = zv_a[lo];
     if (dc_vm_zv_yield_at(a) != a) return 0;             /* its blocks go to the empty ones */
     zv_a[lo] = 0; zv_have--; zv_given++;

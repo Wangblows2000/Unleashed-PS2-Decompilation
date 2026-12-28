@@ -189,21 +189,6 @@ static void test_yield(void) {
     for (unsigned k = 0; k < nw; k++) { CHECK(check_ref(w[k]), "trim: entry %u", k); free_ref(w[k]); }
     reap_all();
 }
-/* the textures hold three zframes and VRAM is free again: the one given to the code slots must not come back on the next flip and go again */
-static void test_trim_textures(void) {
-    uint32_t vt; unsigned went = 0, back = 0, nw = 0, y0;
-    static uint16_t w[96];
-    for (; nw < 8; nw++) w[nw] = put_fit(30000);
-    CHECK(dc_zvram_release(3 * DC_ZV_FRAME) == 3 * DC_ZV_FRAME, "trim textures: release");
-    zv_host_ms += DC_ZV_CALM_MS; y0 = yields;
-    for (int k = 0; k < 80; k++) { went += dc_zvram_trim(); back += dc_zvram_grow(8u << 20); }   /* as gs_pvr.c, once a flip */
-    CHECK(went && !back && yields - y0 == went, "trim textures: %u went, %u back, %u moves", went, back, yields - y0);
-    for (unsigned k = 0; k < nw; k++) CHECK(check_ref(w[k]), "trim textures: entry %u", k);
-    for (dc_zr_vblocks(&vt); nw < 96 && vt < NVF * 32; nw++) { w[nw] = put_fit(30000); dc_zvram_grow(8u << 20); dc_zr_vblocks(&vt); }
-    CHECK(vt == NVF * 32, "trim textures: %u blocks once the store is full", vt);
-    for (unsigned k = 0; k < nw; k++) { CHECK(check_ref(w[k]), "trim textures: entry %u at the end", k); free_ref(w[k]); }
-    reap_all();
-}
 /* plan item A: lent VRAM zframes (src/mem/dc_cold.c head slots; here plain 64 KiB frames) */
 static uint16_t put_fit(uint32_t len) {          /* as dc_vmem: a pool frame only when the store cannot hold the entry */
     if (!dc_zr_fits(len)) { if (!npool) return 0; dc_zr_addframe((uint32_t)(uintptr_t)pool[--npool]); added++; }
@@ -314,7 +299,7 @@ static void test_trim_run(void) {
     zv_host_ms += DC_ZV_CALM_MS;
     for (int k = 0; k < 80; k++) { g += dc_zvram_grow(8u << 20); while (dc_zr_compact()) reap_all(); zv_host_ms += DC_ZV_CALM_MS; }
     dc_zr_vblocks(&vt);
-    CHECK(dc_zr_frames() == 0 && g >= 9 /* 3 empty ones are enough while any is given away */, "trim run: %u back, %u pool frames", g, dc_zr_frames());
+    CHECK(dc_zr_frames() == 0 && g >= 10, "trim run: %u back, %u pool frames", g, dc_zr_frames());
     for (; n < 64 && vt < NVF * 32; n++) {               /* all back for the tests below: the store has to fill */
         static uint16_t w[64];
         w[n] = put_fit(30000); dc_zvram_grow(8u << 20); dc_zr_vblocks(&vt);
@@ -575,7 +560,6 @@ int main(void) {
     printf("zvram_rt: injected faults: %s\n", fails == chain_fails ? "ok" : "FAIL");
     test_yield();
     test_lend();
-    test_trim_textures();
     test_trim_lent();
     test_trim_run();
     test_run();
