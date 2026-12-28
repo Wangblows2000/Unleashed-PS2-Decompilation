@@ -275,9 +275,36 @@ uint32_t __wrap_func_005DDC30(uint32_t bodies, uint32_t n, uint32_t w) {
 }
 
 uint32_t __real_func_005DF450(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+/* Its hash map { table, count (bit 31: the table is not the map's own), mask } made and dropped: the original takes 128 bytes from the
+ * pool, fills them, asks for room for n bodies, takes a second table (32 bytes for the one body of most calls), fills that, moves the
+ * entries, gives the first back, and the second at the end. Here the table of up to five bodies lies on the stack from the start, as
+ * large as the original's second one: the same places in it. */
+static uint32_t ki_map_at, ki_map_mask;
+uint32_t __real_func_00549030(uint32_t), __real_func_005489D0(uint32_t, uint32_t);
+uint32_t __wrap_func_00549030(uint32_t m) {
+    const uint32_t t = ki_map_at;
+    if (!t) return __real_func_00549030(m);
+    ki_map_at = 0;   /* a map made further down is another one */
+    W(m) = t;
+    W(m + 4) = 0x80000000u;
+    W(m + 8) = ki_map_mask;
+    for (uint32_t i = 0; i <= ki_map_mask; i++) W(t + 4 * i) = 0xFFFFFFFFu;   /* the keys; a value is read behind its key only */
+    return m;
+}
+uint32_t __wrap_func_005489D0(uint32_t m, uint32_t n) {
+    return W(m + 4) == 0x80000000u ? 0 : __real_func_005489D0(m, n);   /* has its room already */
+}
+static __attribute__((noinline)) uint32_t ki_mapped(uint32_t d, uint32_t bodies, uint32_t n, uint32_t in, uint32_t filter, uint32_t mode) {
+    KI_BUF uint32_t t[32];
+    ki_map_at = n > 5 ? 0 : A32(t);
+    ki_map_mask = n < 2 ? 3 : n < 3 ? 7 : 15;
+    __real_func_005DF450(d, bodies, n, in, filter, mode);
+    ki_map_at = 0;
+    return 0;
+}
 uint32_t __wrap_func_005DF450(uint32_t d, uint32_t bodies, uint32_t n, uint32_t in, uint32_t filter, uint32_t mode) {
     for (uint32_t i = 0; (int32_t)i < (int32_t)n; i++)
-        if ((int32_t)W(W(bodies + 4 * i) + 0x60) > 0) return __real_func_005DF450(d, bodies, n, in, filter, mode);
+        if ((int32_t)W(W(bodies + 4 * i) + 0x60) > 0) return ki_mapped(d, bodies, n, in, filter, mode);
     return 0;
 }
 
