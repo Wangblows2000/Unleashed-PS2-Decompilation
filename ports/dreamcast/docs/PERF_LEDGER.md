@@ -1653,3 +1653,11 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   What differs, and why: fewer entries, so the pool runs full elsewhere. ta_zkeep's depth masks (alpha 0) are drawn again after other cuts (28 in frame 14; counted apart now, `mask`), and other slices go to the translated
   program, whose positions are 0.0002 to 0.04 pixels off the native ones: frame 30 has one triangle fewer above 0.5 pixel, frame 34 another sum. The build without the patch differs from itself in the same way (frames 30 and 31, one input:
   74,988 and 74,993 above 0.5 pixel). Other sums come from headers: list, depth test and culling are part of them.
+
+## hw-restpose (2026-12-28): keyframed bodies with an unchanged pose are now really left alone (0x5D1680). NOT run in the game, ms ESTIMATED
+- The short way of dc_proxy.c never applied to a keyframed body whose island is awake: the step writes 1 / its time into the fourth words of its place (+0x11C) and of its new centre (+0x13C), the call writes the matrix's and 0,
+  so "changed nothing" was never true. 0x4E at 14 s (c27, block trace): 13 calls an update, 8 of them with the pose of the update before, all 8 in full; RAM dumps show 30.0005 in both words and nothing else that changes.
+- Now both words are outside the sum and a call left out sets them itself: the memory is the call's, bit for bit.
+- Estimate: 8 x 0.023 = 0.18 ms an update in 0x4E (emulator model), 0.24 on the console; elsewhere by the number of resting platforms, switches and traps that are awake.
+- Host: tests/asm_c/test_setpose.sh; the world's step in it writes the two words now, two new controls.
+- Effects in 0x4E, same trace: 12 to 33 effect objects stepped, a third of them drawn; one outside the view costs its counters only (births and steps wait for the drawing). What is left is spread out: about 5 nodes born and 5 ended an update 0.4 ms, drawing 0.5, stepping 0.2.

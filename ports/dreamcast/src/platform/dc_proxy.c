@@ -466,7 +466,10 @@ PX_BODY(func_001FBF60) PX_BODY(func_001EFD40)
  * and nothing pending (+0x84, +0x88, +0x80), no contact entry (body +0x60), no boxes of its own parts (+0x50), no contact event waiting (simulation +0x34), no
  * world listener (+0x138: func_005E3A30), and a keyframed body's island awake (func_005CF460 would wake it).
  * Not in the sum, since the step of a body at rest writes them every update: the counts for falling asleep (+0xD9..+0xDF: the call does not look at them)
- * and the time in the old centre's fourth word (+0x12C: the call keeps it). Test: tests/asm_c/test_setpose.sh. */
+ * and the time in the old centre's fourth word (+0x12C: the call keeps it).
+ * The step writes 1 / its time into the fourth words of the place (+0x11C) and of the new centre (+0x13C) of every keyframed body that is awake; the call
+ * sets them to the matrix's and to 0 and reads neither. They are not in the sum, and a call left out sets them, too: the memory is the call's, bit for bit.
+ * (With them in the sum no keyframed body was ever left alone: 0x4E, 8 of 8 calls with an unchanged pose ran in full.) Test: tests/asm_c/test_setpose.sh. */
 #define ST_N 32
 extern uint32_t func_00636310(GF_ARGS), func_005D7AD0(GF_ARGS); uint32_t __real_func_005D1680(GF_ARGS);
 typedef struct { uint32_t a, b; } st_sum;
@@ -481,11 +484,11 @@ static __attribute__((noinline, optimize("O2"))) st_sum st_add(st_sum s, uint32_
     return s;
 }
 static st_sum st_body(uint32_t e) {
-    const uint32_t c = S32(e + 0xD8), d = S32(e + 0xDC), t = S32(e + 0x12C);
+    const uint32_t c = S32(e + 0xD8), d = S32(e + 0xDC), t = S32(e + 0x12C), p = S32(e + 0x11C), q = S32(e + 0x13C);
     st_sum s = { e, 0 };
-    S32(e + 0xD8) = c & 0xFFu; S32(e + 0xDC) = 0; S32(e + 0x12C) = 0;
+    S32(e + 0xD8) = c & 0xFFu; S32(e + 0xDC) = 0; S32(e + 0x12C) = 0; S32(e + 0x11C) = 0; S32(e + 0x13C) = 0;
     s = st_add(s, e, 0x1E0 / 32);
-    S32(e + 0xD8) = c; S32(e + 0xDC) = d; S32(e + 0x12C) = t;
+    S32(e + 0xD8) = c; S32(e + 0xDC) = d; S32(e + 0x12C) = t; S32(e + 0x11C) = p; S32(e + 0x13C) = q;
     return s;
 }
 static int st_keys(uint32_t sap, uint32_t e, px_key *k) {   /* 1: the keys are the ones in k, which gets them */
@@ -515,7 +518,7 @@ uint32_t __wrap_func_005D1680(GF_ARGS) {
     }
     const st_sum s = st_body(a0), h = st_add(none, sh, 1);
     const int same = st_keys(sap, a0, &c->k) & ST_EQ(c->s, s) & ST_EQ(c->sh, h);
-    if (c->still && same) return 0;
+    if (c->still && same) { S32(a0 + 0x11C) = S32(a1 + 0x3C); S32(a0 + 0x13C) = 0; return 0; }
     c->s = s; c->sh = h;
     __real_func_005D1680(GF_PASS);
     const st_sum r = st_body(a0);
