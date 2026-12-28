@@ -168,7 +168,8 @@ Compared with hw-c20 2b8591240 (694 lists sent, 3,624 meshes, 737 kept, 692 with
 joined the open batch and took the fit from before that batch's sample (frame 38: solved at mesh 9, now at mesh 7); now it takes the new one, as every later draw does. Plus the two `vq` lines below. Not kept: orthographic, a state that reads the screen,
 the first translucent or punch-through mesh of a scene (`ord_bits` asks for them), no scene open. Such a mesh runs the queue and is drawn as before.
 
-**Room**: vertices + 8 + a chunk a mesh, 288 + a chunk for each batch that may be cut, 6 chunks left over for the next run. No room: queue run, mesh drawn as before, so cuts fall as before.
+**Room**: vertices + 8 a mesh, a chunk a list, 12 entries for each triangle that may be cut; left over: 2 chunks, 6 with a mesh in the queue that is cut (what rounding's triangles take beyond their count).
+The next run asks for its own room behind the kept ones. No room behind the ones waiting (`DC_TP_FULL`): the queue is run and the mesh begins the next one (hw-tproom); no room even then: drawn as before.
 
 **What runs the queue** (`DC_TP_SYNC`): every entry of the backend with `VU_SCLOSE` but three that only change registers (A+D writes, PRMODE, a known upload packet); PRIM, vertex and transfer registers;
 another target, offset or scissor (`geo_build`); another alpha table (`fk_alut`); the end of a segment (`seg_close`: all cuts, VRAM drains, seals); the end of the chain; `dc_strip_run`, `dc_skin_run`,
