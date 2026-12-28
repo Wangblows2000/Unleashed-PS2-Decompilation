@@ -524,6 +524,16 @@ AI uint32_t tests(const dc_nnmesh_pk_t *const t) {
 #undef P
     return o;
 }
+/* tests() of all n batches from t on at once, n up to DC_FACE_MAX (else NULL); xmtrx is lost.  The range may grow while they are drawn (range()): an answer from before then sends a batch to the full look, no more */
+void dc_ball_m(const float *p, const uint16_t *q, uint32_t n, uint8_t *o, const float *k);        /* dc_strip_sh4.c */
+NI const uint8_t *balls(const dc_nnmesh_pk_t *const t, const uint32_t n) {
+    static uint8_t o[DC_FACE_MAX] __attribute__((aligned(32)));
+    if (n > DC_FACE_MAX) return NULL;
+    const float *const a = S.p[4], *const f = S.p[5], *const s = S.p[6];
+    const float k[7] = { a[3], f[3], a[4], f[4], s[3], s[3] != 0.0f ? -SD_SMALL_PX : 0.0f, s[4] };
+    dc_ball_m(S.p[0], t->q, n, o, k);
+    return o;
+}
 /* The rows' lengths by a unit of the model, once for the rows and the drawn area (S.wgen): across the area's edges (x0 x1 y0 y1), of w, planes' P; gb: planes' gk or more: the
  * edges' lengths at most, over the way from there to the clipper's window's edge at least */
 NI void lengths(void) {
@@ -1467,7 +1477,7 @@ void dc_strip_regs(void) {
     f[8] = f[9] = f[10] = f[11] = 0;
 }
 /* batches side by side in the records and in one chunk go to the vertex loop together: there the next one costs some 6 cycles, a call of its own about 100 */
-typedef struct { const uint32_t *r, *lc; uint32_t *d, *e, *c, o, ends[TA_CHUNK / 3 + 3]; } chain_t;       /* first record, the last one's colour of those scan has drawn or NULL, first entry, the end of the entries and of the words so far, tests() of the batch that is no more in it; dc_strip_sh4.c's words (a batch has 3 entries or more, afs_plugin.py's unit count fails with fewer; the rest of one at the chunk's start may have 1: 1 + 42 + 1 words and the 0) */
+typedef struct { const uint32_t *r, *lc; uint32_t *d, *e, *c, o; const uint8_t *tb; const dc_nnmesh_pk_t *t0; uint32_t ends[TA_CHUNK / 3 + 3]; } chain_t;       /* first record, the last one's colour of those scan has drawn or NULL, first entry, the end of the entries and of the words so far, tests() of the batch that is no more in it; dc_strip_sh4.c's words (a batch has 3 entries or more, afs_plugin.py's unit count fails with fewer; the rest of one at the chunk's start may have 1: 1 + 42 + 1 words and the 0) */
 /* drawn, what q holds; returns the record behind it */
 NI const uint32_t *chain(chain_t *const q, plain_t *const L) {
     uint32_t *const d = q->e, *const c = q->c;
@@ -1490,6 +1500,8 @@ NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const uint8_t 
     const uint32_t am = L->am;
     const uint32_t stop = (S.r->fam & 7) == DC_STRIP_NC ? 6 : 2;   /* (a batch at the far limit ends the run; at the near plane too where the program does not cut) */
     uint32_t o = 1, a = 0, b = 0, xm = 0;
+    const uint8_t *const tb = q->tb;                              /* balls()' answers, or NULL */
+    const dc_nnmesh_pk_t *const tq = q->t0;
     for (; t < te; t++) {
         const uint32_t ns = t->ns, n = ns >> 26, z = t->z;
         uint32_t *const e = d + 8 * n;
@@ -1499,7 +1511,7 @@ NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const uint8_t 
             goto skip;                                            /* (as beyond an edge) */
         }
         if (pe != S.p[0]) {
-            o = pe ? over(t, pe) : tests(t);
+            o = pe ? over(t, pe) : tb ? tb[t - tq] : tests(t);
             if (o != 1 && !(o == 5 && close_by(t))) {
                 if (!((uint32_t)(o > 7) & (uint32_t)!(o & stop))) {
                     if ((o & 6) != 4 || stop != 2) break;
@@ -1572,6 +1584,7 @@ NI uint32_t plain_rest(const dc_nm1_t *const h, const uint32_t **const pp, const
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
     if (!in) fb = faces(h, t0, h->nb);
     chain_t q;
+    q.t0 = t0; q.tb = in | (uint32_t)(pe != NULL) ? NULL : balls(t0, h->nb);        /* (no batch is open yet: plain_open loads xmtrx) */
     uint32_t rest = 0, rn = 0;                                    /* the part behind the chunk's end of the batch before t: its strips' ends, its entries */
     do {
         uint32_t *const dend = L.dend;

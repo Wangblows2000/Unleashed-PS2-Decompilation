@@ -14,6 +14,9 @@
  * fills the line from memory, and is lost if the line leaves the cache in between.  The loop has read one record more than the batch has when it ends (as DC_NM1_TA / _LIT:
  * 20 / 24 bytes; any bits do no harm).  The first half round has no vertex before it: its fog word goes to entry 0, which gets its own a half later (r12: r14's first step).
  * r0 0xE0000000  r1 uv  r2 fog  r3 colour  r4 records  r5 0xF0000000  r6 ends  r8 cm  r9 x80  r10 co  r11 fogmask  r13 prefetch  fr4 fr5 uv  fr6 fr7 fa fb  fr12-fr15 ua ub va vb */
+/* void dc_ball_m(const float *p, const uint16_t *q, uint32_t n, uint8_t *o, const float *k): n >= 1 batches' spheres (dc_nnmesh_pk_t from q on) against dc_strip.c's S.p, a byte each:
+ * tests()' bits.  p: four edges (three of the normal, the radius', the constant), the near plane, the far limit; k: the radius' factors of near and far, their constants, then the
+ * smallness test's: the inner radius' factor, w's and the constant.  Near and small are w's plane too, times -1 and k[5]. */
 /* uint32_t dc_near_k(const float *c, const uint16_t *q, uint32_t n, float *o): n >= 1 batches' spheres (dc_nnmesh_pk_t from q on, 16 bytes each) against the near plane, for dc_strip.c
  * keep.  c[0..3]: the plane, in lengths of the w row: v = c . (q, 1), the centre's way in front of it; cut unless v - r > c[4] r - c[6] and > 0; c[5]: the slack.
  * o[1] = max(o[1], v + r); o[0] = min(o[0], v - r) of those not behind (v + r < c[5]); returns the vertices of those to be cut, not behind.
@@ -267,6 +270,63 @@ __asm__(
     "	bra	5b\n"
     "	add	r2,r4\n"
     END(dc_near_k)
+    SEC(dc_ball_m)                                               /* xmtrx: the four edges at once, then lost; fv12: the w row, r left out */
+    "	.align 5\n"
+    "	.global _dc_ball_m\n"
+    "_dc_ball_m:\n"
+    "	mov.l	r8,@-r15\n"
+    "	fmov.s	fr12,@-r15\n	fmov.s	fr13,@-r15\n	fmov.s	fr14,@-r15\n	fmov.s	fr15,@-r15\n"
+    "	mov	r4,r0\n	frchg\n"
+    "	fmov.s	@r0+,fr0\n	fmov.s	@r0+,fr4\n	fmov.s	@r0+,fr8\n	fmov.s	@r0+,fr12\n	add	#4,r0\n"
+    "	fmov.s	@r0+,fr1\n	fmov.s	@r0+,fr5\n	fmov.s	@r0+,fr9\n	fmov.s	@r0+,fr13\n	add	#4,r0\n"
+    "	fmov.s	@r0+,fr2\n	fmov.s	@r0+,fr6\n	fmov.s	@r0+,fr10\n	fmov.s	@r0+,fr14\n	add	#4,r0\n"
+    "	fmov.s	@r0+,fr3\n	fmov.s	@r0+,fr7\n	fmov.s	@r0+,fr11\n	fmov.s	@r0+,fr15\n"
+    "	frchg\n"
+    "	mov	#16,r0\n	fmov.s	@(r0,r4),fr8\n	mov	#36,r0\n	fmov.s	@(r0,r4),fr9\n"
+    "	mov	#56,r0\n	fmov.s	@(r0,r4),fr10\n	mov	#76,r0\n	fmov.s	@(r0,r4),fr11\n"
+    "	mov	#100,r0\n	add	r0,r4\n"                        /* the far limit's plane: the w row itself */
+    "	fmov.s	@r4+,fr12\n	fmov.s	@r4+,fr13\n	fmov.s	@r4+,fr14\n	fldi0	fr15\n"
+    "	mov.l	@(20,r15),r4\n	fldi0	fr3\n"                                /* k: seven floats a round */
+    "	.align	2\n"
+    "1:	mov.l	@r5+,r1\n	mov	#0,r0\n"
+    "	mov.l	@r5+,r3\n	extu.w	r1,r2\n"
+    "	lds	r2,fpul\n	shlr16	r1\n"
+    "	float	fpul,fr4\n	mov.w	@r5,r8\n"
+    "	lds	r1,fpul\n	extu.w	r3,r2\n"
+    "	float	fpul,fr5\n	add	#8,r5\n"
+    "	lds	r2,fpul\n	shlr16	r3\n"
+    "	float	fpul,fr6\n	extu.w	r8,r8\n"
+    "	lds	r3,fpul\n	mov	r5,r2\n"
+    "	float	fpul,fr7\n	add	#28,r2\n"
+    "	fmov	fr4,fr0\n	pref	@r2\n"
+    "	fmov	fr5,fr1\n	mov	#0,r1\n"
+    "	fmov	fr6,fr2\n	lds	r8,fpul\n"
+    "	fipr	fv12,fv0\n	fmov.s	@r4+,fr0\n"             /* fr3: w's part of the centre (fr3 before: the last batch's, times 0); near's factor */
+    "	fmov.s	@r4+,fr1\n	fmul	fr7,fr0\n"            /* far's */
+    "	fmov.s	@r4+,fr2\n	fmul	fr7,fr1\n"            /* near's constant */
+    "	ftrv	xmtrx,fv4\n"
+    "	fsub	fr3,fr0\n"
+    "	fadd	fr3,fr1\n"
+    "	fcmp/gt	fr2,fr0\n	fmov.s	@r4+,fr2\n"          /* far's */
+    "	rotcl	r0\n	fmov.s	@r4+,fr0\n"                /* P */
+    "	fcmp/gt	fr2,fr1\n	fmov.s	@r4+,fr1\n"          /* -S */
+    "	rotcl	r0\n	float	fpul,fr2\n"                  /* rs */
+    "	fmul	fr3,fr1\n"
+    "	fcmp/gt	fr8,fr4\n"
+    "	rotcl	r1\n	fmul	fr0,fr2\n"
+    "	fcmp/gt	fr9,fr5\n	fmov.s	@r4+,fr0\n"          /* c6 */
+    "	rotcl	r1\n	add	#-28,r4\n"
+    "	fcmp/gt	fr10,fr6\n"
+    "	rotcl	r1\n	fadd	fr1,fr2\n"
+    "	fcmp/gt	fr11,fr7\n"
+    "	rotcl	r1\n"
+    "	shll2	r1\n"
+    "	fcmp/gt	fr0,fr2\n"
+    "	rotcl	r0\n	add	r1,r1\n"
+    "	or	r1,r0\n	dt	r6\n"
+    "	mov.b	r0,@r7\n	bf/s	1b\n	add	#1,r7\n"
+    "	fmov.s	@r15+,fr15\n	fmov.s	@r15+,fr14\n	fmov.s	@r15+,fr13\n	fmov.s	@r15+,fr12\n	rts\n	mov.l	@r15+,r8\n"
+    END(dc_ball_m)
     SEC(dc_face_m)                                               /* dc_face.h: v = q - eye, a = n . v - h r - e, a |a| > (k + 1/8)^2 v . v; what the next batch needs first is loaded in the present one's round */
     "	.align 5\n"
     "	.global _dc_face_m\n"
