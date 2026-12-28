@@ -248,7 +248,7 @@ int dc_overlay_page_submit(uint32_t key, void *dst, dc_disc_req *q) {
     if (h != &res[0].h || !(n = pg_sct(h, pg, &sct, &plain))) return -1;
     memset(q, 0, sizeof *q);
     q->lba = res[0].f.lba + h->code_off / 2048 + sct; q->nsct = n; q->buf = pg_dst(dst, n, plain); q->opt = 1;   /* (a read-ahead) */
-    return dc_disc_submit(q, 0);
+    return dc_disc_submit(q, DC_DISC_AHEAD);
 }
 int dc_overlay_page_ok(uint32_t key, void *dst) {
     uint32_t pg, sct, n; int plain;
