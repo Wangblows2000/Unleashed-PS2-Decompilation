@@ -1,4 +1,4 @@
-/* Skipping dc_mips_argsp before native callees (src/prof/patches/argsp_native.patch), executed on the host: the real
+/* Skipping dc_mips_argsp before native callees (argsp_native.patch, git history), executed on the host: the real
  * translated caller func_008424B0 (args 1-8 in registers, 9-13 on its stack) calls func_00553B30, linked here as a
  * native unit (tests/asm_c/argsp_native/). run_argsp_native.sh derives the callee's mask row with the patched
  * gamelink's argsp_reader() on the callee SOURCE, translates the caller with MIPS2C_ARGSP=sel and links:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""abi_prefix_check.py -- SH-4 GCC ABI property behind native-prototype argument masks (src/prof/patches/
+"""abi_prefix_check.py -- SH-4 GCC ABI property behind native-prototype argument masks (git history:
 argmask_proto.patch): a translated caller passes the class-wise prefix (ni u32, nf f32) of the universal 8+8 list,
 in "all ints, then all floats" order; a native callee declares its scalar parameters in any interleaved order.
 The narrowing is exact iff the k-th int / k-th float parameter of ANY declared order sits in the same place (register

@@ -1,7 +1,7 @@
 # Rules for workstream agents (Dreamcast port)
 
-Read once: `/home/wobbles/Desktop/unleashedps2/repo/CLAUDE.md` (root rules), `ports/dreamcast/CLAUDE.md` (architecture),
-`docs/HW_MAP.md` (hardware ledger), this file, and your own area's docs. Invoke the skills `caveman:caveman` and
+Read once: `CLAUDE.md` of the repository (root rules), `ports/dreamcast/CLAUDE.md` (architecture),
+`docs/COMPATIBILITY.md` (what replaces what), this file, and your own area's docs. Invoke the skills `caveman:caveman` and
 `forward-implementation-first:forward-implementation-first` at start (root CLAUDE.md requirement).
 
 ## Objective
@@ -18,7 +18,7 @@ layouts keep working. A runtime miss is a build-coverage bug (dev builds log `<A
 - Edit only the files your brief assigns. Read anything.
 - The lead agent is the single integration owner of `Makefile`, `tools/gamelink.py`, `tools/mips2c.py`, `tools/mwabi.py`,
   `tools/gccplugin/*`, `src/game/*` (except `src/game/asm_c/` when assigned), `src/platform/dc_mips_rt.c`,
-  `src/platform/dc_psmem.c`, `HANDOFF.md`, `PROGRESS.md`, `docs/COMPATIBILITY.md`, `docs/HW_MAP.md`,
+  `src/platform/dc_psmem.c`, `HANDOFF.md`, `PROGRESS.md`, `docs/COMPATIBILITY.md`,
   `.gitignore`. Changes needed there: write them as a patch file in your own area
   (`<your dir>/integration.patch`) plus the reason. The lead applies it.
 - `src/*.c`, `src/platform/*.c` and every wired module (`src/pvr`, `src/mem`, `src/aica`, `src/movie`, `src/dma`, ...) are

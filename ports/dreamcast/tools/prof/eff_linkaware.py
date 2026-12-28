@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Approximate gamelink's link-aware argmask_eff column 4 (src/prof/patches/mips2c_trace_argsp.patch) from an existing
+"""Approximate gamelink's link-aware argmask_eff column 4 (mips2c_trace_argsp.patch, git history) from an existing
 build, read only: a row keeps 0 (callee reads no incoming stack args -> callers may skip dc_mips_argsp) only when the
 function is linked as a translation (its unit's mips2c output is in build/game/mips2c and its object in objs.list) and
 is not an SDK alias. Used for measurements and tests without running gamelink (which writes build/).

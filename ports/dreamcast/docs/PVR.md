@@ -5,14 +5,15 @@ Game meshes that take the direct strip path are in the last section ("Direct mes
 
 Release `52676467f` (28 December 2026; diagnostic disc `a83a79dfd`), tested in the emulator only. Frame times per stage and boss are estimates and stand in `../HANDOFF.md`; 40 ms is not reached everywhere.
 
-Drop-in replacement for `src/platform/dc_gs_pvr.c` with the same API (`dc_gs_pvr.h`). The PS2 GIF stream (any path) is
-parsed on the SH-4 and written as TA parameters into RAM arenas. At the GS flip each PVR scene goes to the Tile
+The API is `src/platform/dc_gs_pvr.h` (the first backend, `dc_gs_pvr.c`, is gone). Game meshes mostly go straight from the draw call to TA strips
+("Direct mesh draw"); everything else comes as a PS2 GIF stream, which is
+parsed on the SH-4 (any path) and written as TA parameters into RAM arenas. At the GS flip each PVR scene goes to the Tile
 Accelerator by one DMA per list range. The PVR2 does all rasterising, texturing, blending, depth and render-to-texture.
 
 | File | Role |
 |---|---|
 | `src/pvr/gs_pvr.c` | GIF parser, GS state, vertex fast path, render targets and scenes, texture/CLUT cache, VRAM accounting, depth fit |
-| `src/pvr/pvr_ta.[ch]` | TA parameter pool shared by OP/PT/TR (4 KiB chunks, 176 KiB), scene submission by the shared DMA queue (`src/dma`, ranges >= 4 KiB) or store queues, timing stats |
+| `src/pvr/pvr_ta.[ch]` | TA parameter pool shared by OP/PT/TR (4 KiB chunks, 128 KiB), scene submission by the shared DMA queue (`src/dma`, ranges >= 4 KiB) or store queues, timing stats |
 | `src/pvr/pvrtex.h`, `pvr_hash.h` | build-time texture pack format + transfer identity hash (shared with the host converter) |
 | `assets/tools/pvrtex/` | build-time converter `pvrtex.py` (+ `pvrhash.c`, host build of `pvr_hash.h`); `afs_plugin.py`: `build_dc_afs.py --plugin` that stores the textures as native leaves (PVN1) in ONEPS2.AFS; `svr_index.py`: `converted/svr_index.tsv` without the .DT conversion |
 | `src/pvr/gs_pvr_ext.h` | extra interface: per-frame stats, `gs_pvr_set_tex_budget`, `gs_pvr_vram_usage`, `gs_pvr_zfit` |
@@ -401,60 +402,11 @@ PVR ISP compares a float 1/w per vertex: larger means nearer, with GEQUAL/GREATE
   checker cells, and the fix brought them back to 12/12.
 - Cost: resources live up to two frames longer.
 
-## Measurements
+## Measurements and design notes
+State builds: a table `kt[]` of 16 states (comment above it in `gs_pvr.c`), keyed by all that a state without its texture depends on. Code that gives `state_make` another input
+must put it into the key, or clear `kl` (geo_build, late_tr, cur_new do). Host test: `tests/pvr/state_eq.py REF.c`.
+
 Older emulator measurements (build-time textures, native leaves, RAM rule, real-asset stress, stress bottlenecks, 2026-12-08/09) were removed 2026-12-14; see git history. All timings below are emulator numbers.
-
-### VU1 direct path: batched fans and the PRIM build memo (2026-12-09, emulator)
-- Batch (`DC_VU1_TA_BATCH`, in b23): `gs_pvr_vu_begin` opens a batch, `gs_pvr_vu_next(tag, k)` joins the next fan
-  packet of the same tag words (`vb`: tag words, merged depth extremes, vertex count), `gs_pvr_vu_end` closes it with
-  the gif state of the last joined packet that has vertices. The depth hazard is checked against the merged extremes;
-  `list_ready` runs once, at the first drawn packet. n = 0 is the parser's NLOOP 0 case (tag skipped before the PRIM
-  write, no state change): a no-op that returns 1. n = 1-2 returns 0 (parser). Exact: VU1 meshview 0cd 0 differing
-  TA words, meshcheck 0 / 114. Terrain stage 20: 14.4 -> 9.6 ms; vstress terrain 64.6 -> 60.1 ms, counters identical.
-  The 403 tag refusals per frame were the clipper's empty NLOOP 0 polygons, now dropped by the kernel.
-- `GS_PVR_PRIMSW` (dropping the repeated header on a PRIM 4 <-> 5 switch) is removed: vstress counters differed (PT
-  entries in phase 3 420 -> 7,164).
-- Build memo (`dirty = 2`): replaced on 2026-12-25 by the state table `kt[]` in `gs_pvr.c` (comment above it): 16 states of a cache line each,
-  keyed by all that a state without its texture depends on; a build with a known key adds the texture's words only.
-  `state_make` computes what is new. Host test `tests/pvr/state_eq.py REF.c [steps [controls]]` compares every build with an older `gs_pvr.c`.
-  Code that gives `state_make` another input must put it into the key, or clear `kl` (geo_build, late_tr, cur_new do).
-- `vu_trim.patch` (on top of the memo): strip `gs_pvr_vu_begin` skips the fan batch bookkeeping and inlines
-  `vu_zmerge`. The fan end is out of line (`vu_fan_end`), so the strip end saves 3 registers instead of 8 (375 -> 267
-  SH-4 instructions).
-- A/B, VU1 agent (`build-vu1/pv7`, emulator): memo + trim vs `GS_PVR_MEMO=0`.
-  - Exact: meshview 0cd / 0cdx with all meshes, raw pool hash equal in all 228 cases, 0 differing pixels, meshcheck
-    0 / 114. vstress b23 vs memo + trim: counts and GS-PVR lines identical in every phase.
-  - vstress terrain 60.1 -> 54.5 ms, objects 93.1 -> 91.5 ms, 1x 153.6 -> 146.1 ms, 4x 639.7 -> 610.3 ms.
-  - SPROF: terrain fan begin 17.1 -> 5.6 us; phase 0 strip begin 3,048 -> 2,760 ns, strip end 1,264 -> 1,117 ns.
-
-### GS parser fast paths (i14, package D, 2026-12-14, emulator)
-- Dirty state at a fast-layout group (`fast_pre` / `fast_build`): vertex_kick's vq_sync + strip_end + build_state done
-  at the group. The run then opens its primitive (list_ready / strip_begin) before its vertices, which the generic path
-  does at the first drawn primitive, so only when that is the run's first primitive: vn 0, closing vertex (strip /
-  list: third, sprite: second) without ADC, no avmin. Before, every packet that set PRIM in its tag sent its first
-  vertices (a strip's three) through vertex_kick.
-- Depth fit (`zfit_run`): zfit_batch from a fast run's merged extremes equals the per-vertex fit except when it would
-  solve and fail on b (an intermediate per-vertex solve may succeed: vu_zmerge's hazard). That case now replays the
-  run's samples through zfit_sample (Q of the group's last ST, Z of its XYZ), so fast mode-2 runs are exact, clean or
-  dirty. Only the `zfit` counter (solves) can differ.
-- A+D: an A+D-only tag (PACKED, NREG 1, REGS 0xE) is written in the tag loop and leaves `gif`'s layout alone (the
-  stream alternates state and vertex tags: each vertex tag decoded its layout again). `gs_write_ad` (A+D and REGLIST):
-  `gw_reg` gives the gs word of a SETR-only register (equal value: no call) or GW_NOP (no case in gs_write).
-- Off-target (`off_run`): cur.ok 0, no avmin: k = groups - 1 vertices only shift zero vertices through the GS history
-  and count S.off_target; the last group goes generic (its register writes).
-- view_get / view_free / bind_dt clear the view with `ZCLEAR` (memset + compiler barrier): GCC trimmed the memset head
-  the field stores overwrite, and the unaligned remainder became an SH-4 byte loop (g97 DR: view_get 36 of its 71
-  samples on that line).
-- vstress (laptop, `build-zam/t14_local.sh`, vs b105's gs_pvr.c, same tree): 0 differing pixels in all 7 phases of
-  the huge-pool and stock builds; prims, verts, flushes and scene peaks equal; fast vertices +10,798 (phase 6). Phase 6
-  (1x through the GS parser) 147.95 -> 146.75 ms, stock 148.09 -> 146.89; phases 0-5 -0.02 to -0.2 ms.
-- Test variants (not in the tree): replay and batch both computed on every mode-2 fast run, 38,473 runs: replayed zc
-  = batched zc on every non-hazard run, 0 hazard runs. Every packet split into 3-quadword pieces (tags, A+D tags and
-  groups across packet ends): i14 = b105 under the same split, 0 px, all counters equal.
-- Under that split (b105 and i14 alike) the vertex counts equal the unsplit run's in phases 0-2 (no mid-frame flush)
-  and differ only in the flushing phases (phase 3 1,920,032 -> 1,920,002; stock pool: flush points move, pixels
-  differ). The fast and generic paths fill pool chunks differently (chunk tails), so a flush lands in another strip,
-  and a strip cut by a flush is restarted with its last two vertices again.
 
 ### PVR render time per picture (hw-fill, 2026-12-22, estimate, not a console measurement)
 Flycast reports the PVR as free. `tools/prof/pvr_fill.c` rasterises the captured TA data of one picture (Flycast core with
@@ -1019,7 +971,7 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   queue throughput decides whether DMA is worth it there.
 - PS2 mipmaps (11 df 0x61 files) are covered but not used: the backend samples level 0. PVR mipmaps need square
   textures.
-- All timings are emulator numbers. Physical-DC verification is still pending.
+- Timings in this file are emulator numbers unless a line says otherwise; the backend runs on the console, whose frame times are in HANDOFF.md.
 
 ## Direct mesh draw: game draw call to TA strips (hw-top, 2026-12-23)
 
@@ -1077,11 +1029,11 @@ searched anew -1.3 to -1.6 (Dragon Road), before the queue's own code. 2D, effec
 
 So the GS state part alone stays below 1 ms even if perfect; the parts pay only together.
 
-**State of hw-tight (2026-12-25, in hw-c20; not run in the game yet)**
+**State of hw-tight (2026-12-25; merged, the figures are estimates of that day)**
 1. 30 native files at -Os (Makefile), gs_pvr.c with its loops at -O2: pvrtest_adc gives the same lists as at -O2 in all 24 frames. Estimate -1.2 to -1.4 ms.
 2. Rare blocks behind the hot ones for every native function the traces run: `tools/prof/newblocks.sh` after the last merge (docs/BUILD_PERF.md "Rare blocks"), then the function order. Estimate -1.1 / -0.3 ms over hw-pgo2; overlaps with 1.
 3. Next: one trace run of that build (Dragon Road, Egg Base): the replay below again, one `ab.py` pair.
-4. Two passes, not built: chain and GS state of 8 to 16 meshes first, their strip loops after. Replay of the fr traces (code before dc_strip_plain): I-misses -0.9 ms with 8 meshes, -1.0 / -1.1 with 16 in that layout, -1.8 / -2.0 in an ideal one. The often-run blocks of the present code by size: chain 76 lines, GS state up to 230 (about 120 when its table hits), set-up, loop and near plane 206: more than the cache's 256 together, each pass under it.
+4. Two passes (built since, "Two passes" below): chain and GS state of 8 to 16 meshes first, their strip loops after. Replay of the fr traces (code before dc_strip_plain): I-misses -0.9 ms with 8 meshes, -1.0 / -1.1 with 16 in that layout, -1.8 / -2.0 in an ideal one. The often-run blocks of the present code by size: chain 76 lines, GS state up to 230 (about 120 when its table hits), set-up, loop and near plane 206: more than the cache's 256 together, each pass under it.
    What it takes: per mesh the 32 bytes of header, `dc_strip_s`' rows and the fk constants kept; header, list room, `lserial` and the depth range (zc) in the second pass; room for the worst case asked for in the first one, because a mesh cannot fall back to `dc_strip_run` once the GS state is a later mesh's. The queue is drawn at once before: a state without depth order (`ord` in build_state reads tr_seen / pt_seen), any other draw (the vertex registers), a new target, scene or streamed list, a mesh that is not dc_strip_plain's, the end of the chain. First a trace of hw-c20 in the replay.
 5. Closed: hand-made cold splits, the plugin does them block by block; packing small functions without the 32-byte steps, about ten lines of ~450.
 
@@ -1172,7 +1124,7 @@ skip (PRMODE and tag at 504), `skin_two` (504, 505, 1012-1015), `gs_pvr_upl_run`
 **Risks.** An init that never runs is only correct if the next draw brings its own (every leaf above does: 0x5371F0 before the ref). Counted, not assumed: a program state asked for after its
 constants were replaced prints in the report. Not bit-exact at vertex level in (c); game state is untouched (nothing here is read by the game).
 
-### Two passes: state of up to 16 meshes, then their strips (branch hw-twopass, TA lists compared, NOT MEASURED, not run in the game)
+### Two passes: state of up to 16 meshes, then their strips (in the release; TA lists compared, gain not measured on its own)
 
 Why: the chain walk with the GS state build and the strip loop do not fit the 8 KB code cache together, so both are fetched again for every mesh. A replay of the calls gave 0.9-1.1 ms
 an update at Dragon Road and Eggmanland, up to 2.0 with an ideal order of the code (ad175709a0a27d540). Expected, not measured with this code.
@@ -1198,13 +1150,13 @@ The next run asks for its own room behind the kept ones. No room behind the ones
 another target, offset or scissor (`geo_build`); another alpha table (`fk_alut`); the end of a segment (`seg_close`: all cuts, VRAM drains, seals); the end of the chain; `dc_strip_run`, `dc_skin_run`,
 `dc_quad_draw`; before any VU1 program or kernel starts (`dc_vu1_run`, `sd_run_fp`: they use the same record buffer and batch constants).
 
-**The whole mesh first (hw-mesh22, NOT MEASURED).** The packet has one sphere around all batches (docs/VU1.md, `dc_nm1_all_t`). `keep`: that sphere between near plane and far limit, inside the
+**The whole mesh first (hw-mesh22, gain not measured on its own).** The packet has one sphere around all batches (docs/VU1.md, `dc_nm1_all_t`). `keep`: that sphere between near plane and far limit, inside the
 known depth range and away from the clipper's window = every batch is, so the loop over the batches is skipped; wholly behind the near plane = nothing is kept or drawn. Any other mesh: the loop, as before.
 Since hw-whole this is a function, `whole`, that `strip_run` asks too. Its answers: W_OUT (nothing to draw), W_DEEP (only the edges can say anything: `edge_planes`), W_IN.
 `plain_go`: the sphere inside the drawn area, between the depth limits, no small batch possible = every batch would get `tests() == 1`: no `planes`, no `range`, no test per batch. It works in the
 model's units with lengths made once for the rows and the drawn area (`WM`, invalid with `S.grid = NULL`). A drawn area not inside the clipper's window never counts as whole.
 Since hw-plain such a mesh with every batch drawn (`faces` turns none away) and room in one chunk is one call of the vertex loop, in `plain_go` itself; any other one goes to `plain_rest` (chunks, batches left out, `scan`,
-`plain_rare`), whose code the first kind does not touch. Compared with run_eq and far_eq: no difference. NOT MEASURED in the game.
+`plain_rare`), whose code the first kind does not touch. Compared with run_eq and far_eq: no difference. Gain not measured on its own.
 Compared (`run_eq.sh`, hw-c21 9556c5865 with v11 packets against this with v14 ones, 48 frames, 3,624 meshes): all 694 lists sent are the same word for word, so are each mesh's entries, depth fit and scene;
 727 meshes kept (737 before: 10 wholly behind the near plane). Two `vq` lines differ (frames 20 and 21, mesh 24), so the script says FAIL: a mesh behind the near plane no longer ends the strip of the drawn
 one before it, as without the queue (see "One difference stays" below).
@@ -1223,7 +1175,7 @@ A full queue comes only from the frames 48 to 51 (`row`: static meshes in a row)
 two of these frames differ. Look at the entries a frame before believing a PASS: with the corpora lit_close_ml, lit_em_ml and lit_nc_ml whole frames draw nothing in both builds (mesh data read as GIF
 registers, with hw-c25 too; cause not found).
 
-**Lit meshes of one layer too (hw-keepall, NOT MEASURED)**, environment maps among them: `dc_strip_lit`, their lights in a record beside the rows, `lit_go` draws. Against hw-c27 cee422d38 (`run_eq.sh`, `-DRUN_VFOG -DRUN_REC -DRUN_SEEN`, the game's pool, dr
+**Lit meshes of one layer too (hw-keepall, gain not measured on its own)**, environment maps among them: `dc_strip_lit`, their lights in a record beside the rows, `lit_go` draws. Against hw-c27 cee422d38 (`run_eq.sh`, `-DRUN_VFOG -DRUN_REC -DRUN_SEEN`, the game's pool, dr
 and three lit corpora, 52 frames): 4,872 meshes kept instead of 2,492; 49 frames equal, 3 differ. Frame 4: two triangles more, the harness's strip without a PRIM behind a mesh that does not show (it goes on
 with the kept mesh before it; no packet of the game does that). Frames 6 and 7: 194 vertices of one mesh with constant w 4.3e-7 nearer. Control: without the lights brought back 4 frames differ.
 The harness needs one z row for all meshes of a frame (2b4a69849, `RUN_MIX` = the old way): the corpora were recorded with near planes of 5 to 84, and which batch may move the depth fit then depends on how they are grouped.

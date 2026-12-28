@@ -258,7 +258,7 @@ Kernel = batch(), parameterised per program:
 - Pass 3 (SH-4 asm `vu1n_p3_*`, lit only): clamp(C * max(L * (n, 1), 0)), the cap, then FTOI0. `vu1n_p3k_*` when the
   constants prove lane 3 (kc_build `kc.k3`; every lit batch of the game): L lane 3 = (+-0, +-0, +-0, 1) gives l3 = 1
   for any finite normal, so C3 * l3 = C3 (C3 normal or zero), and C lane 3 = (+-0, +-0, +-0, c) makes alpha the
-  per-batch constant FTOI0(clamp(c)) (`kc.a3`). Same values, ~37 fewer instructions per vertex ("Per-vertex cost").
+  per-batch constant FTOI0(clamp(c)) (`kc.a3`). Same values, ~37 fewer instructions per vertex.
   The k3 forms keep C and L lane 2 in the XF bank and L3 in fr8 / fr11 for the whole call, so the loop head is the
   only block that loads ("Flycast block layout" below).
 - With the direct TA path (DC_VU1_TA), the SH-4 asm passes 2 / 3 write compact records (`ta_ivb`, 8 words per vertex),
@@ -781,7 +781,7 @@ counter; V4-32 with stride 1 is a block copy up to the wrap (SH-4: FMOV.D pairs 
 destination are 8-byte aligned, else 4 x mov.l; VIF data may be only 4-byte aligned). Same VU memory as before
 (`tests/vu1/unpack_eq.c`, 400,000 random VIF commands, VU0 + VU1 memory identical after every command). vstress UNPACK
 per frame (flycast profile build): objects 15.2 -> 12.5 ms, terrain 6.3 -> 5.8, 1x 21.4 -> 18.4, 4x 92.9 -> 80.8.
-Mesh entry (2026-12-08, "Per-vertex cost"): `dc_vu1_vifcode` stores V2 / V3 / V4-32 UNPACKs with STMOD 0, no write mask
+Mesh entry (2026-12-08): `dc_vu1_vifcode` stores V2 / V3 / V4-32 UNPACKs with STMOD 0, no write mask
 in effect (unmasked, or masked with MASK 0: every masked mesh UNPACK of the scene, 0 of 980,000 with MASK != 0),
 STCYCL n/n or n/1, full data and no wrap past qword 1023 itself, without `unpack()`'s setup (same stores, stats and
 constant-cache test; `unpack_eq` also compares the UNPACK count and dc_vu1_kgen: 9,081 of 400,000 commands take it).
@@ -1098,38 +1098,6 @@ Exactness evidence (flycast):
 - last.png direct vs parser (`_` vs `u`, `x` vs `xu`): 0 differing pixels for Sonic and stg174, untextured and textured
   (`x`: 64x64 RGB565 checker bound at TEX0, MV_TBP). Also 0 against HEAD's phase-1 build.
 
-### Passes 2-4 fused: measured, not done (2026-12-08)
-- The local part, ta_run's scan before `gs_pvr_vu_begin` (smallest A byte, the first vertex with the smallest /
-  largest Q > 0, the drawn count) in assembly, was built and checked (vstress check build: 0 of 147,366 scans
-  differing over phases 0-3) and measured: every vstress phase within 0.1 ms of the C scan (build-vu1/pv/run_vs_cl2
-  vs build-vu1/pv2/run_vs_t; the compiled C loop is as short: 3 loads and ~20 ALU / branch instructions per vertex).
-  Not kept.
-- Moving the scan into pass 2 has no registers to work with (the non-library pass 2 uses r0-r14 and fr0-fr15 except
-  fr10) and would move its loads, not remove them.
-- Fusing the TA entry writes into the last pass that writes a vertex (pass 2 prelit, pass 3 lit), so that pass 4
-  does not read the packet back, needs `gs_pvr_vu_begin` before that pass: begin fills the conversion constants.
-  But begin also decides from the scan: the depth-fit refusal (Q / Z extremes), the `amin` PT -> OP refusal and
-  `ndraw` for `list_ready` depend on every vertex of the packet (only the room test, 2n + 16, needs n alone), and
-  begin is the last point where the parser path is still possible (it returns 0 before any state change). Pass 2 can
-  also still leave for the library path. So a fused pass needs begin split in two (src/pvr owner): a reservation
-  before the pass (constants, room) and a commit after it that can still refuse, with the entries already in the
-  pool dropped and no state changed on a refusal or a library-path exit.
-
-### 2-bone blend reuse: measured, not kept (2026-12-08; code in build-vu1/pv3_s2)
-- Tried: after pass 1, runs of two or more consecutive 2-bone vertices with the same bone row pointers and the same
-  weight bits share one blend M = A * (1 - w) + B * w (12 elements, each two MULs and one ADD as skin_c and the
-  assembly SKB, same FPSCR), computed once in C; the run's records point at it with B = NULL, and pass 2 takes the
-  1-bone transform for them (exact: the same values; no reuse when the packet's GIF qwords cover a bone row, since
-  the assembly reads the rows after the earlier vertices' writes).
-- Checked: host meshrun -N scene (375,040 runs) 0 mismatching, corpus / corpus_close GIF identical; vstress counts and
-  GS-PVR identical. 77.4 % of the scene's 2-bone vertices are on such runs (1,389,280 of 1,795,840).
-- Measured (flycast vstress, build-vu1/pv2/run_vs_t vs build-vu1/pv3_s2/run_vs_t): slower in every phase with
-  skinned meshes: objects 91.6 -> 94.5 ms (+3.2 %), 1x 159.0 -> 161.9 ms (+1.8 %), 4x 660.7 -> 672.5 ms (+1.8 %).
-  The per-vertex blend in pass 2 costs one extra load and two FP operations per element (~13 ns on flycast, ~0.17 us
-  per vertex); the run search, the bone-row overlap test, the record rewrites and the per-run blend in C cost more
-  than that. An in-assembly cache (compare A, B, w with the previous vertex; store each computed blend) has no free
-  registers in the S2 pass and comes out about even on the cost model at the scene's run lengths. Not kept.
-
 ### In-game profile (`make VU1PROF=1`)
 - `-DDC_VU1_PROF` on dc_vu1.c, dc_vu1_native.c and dc_mips_rt.c. The watchdog thread calls `dc_vu1_prof_report()`
   once per second, and keeps calling it after its own 120 s of lines.
@@ -1157,126 +1125,6 @@ in sh4.mk. Phase-2 flycast logs: build-vu1/run_td{0,0d,0u,0x,0xu,5,5u,5x,5xu,0c}
 build-vu1/run_h{0,0x,5,5x,0c}. Flycast logs are in build-vu1/run_fin{0,0t,0f,5,5t,5f}/serial.txt and
 build-vu1/run_nat0p, run_nat0c.
 
-### Stress with real content (tests/vu1/vstress.c, vstress.mk; 2026-12-08, flycast)
-The stg174 Egg Dragoon scene through the game's path: 12 models, 164 mesh sets, 51,144 vertices, PVN1 textures.
-- Content: terrain stg174_o_S01 + stg174_a_S01, the boss with 2 drills, 4 ice walls, 21 rings, Sonic with his shadow,
-  the werehog and an NPC.
-- Camera: third person behind Sonic running round the tower base. Each mesh set has a sphere frustum test before its
-  kick. Scale N submits the whole set N times.
-- Logs: build-vu1/run_vs (176 KiB TA pool, as the game), run_vs_p (profile build), run_vs_big (2 MiB pool, no
-  mid-frame flushes). Screenshots: ram_00P012.png, where P is the phase.
-
-Before the library path (b17 tree with vu1_vstress.patch):
-
-| Phase (flycast) | Frame | VU1 | GS->PVR | Vertices | Vertices/s | TA data | Flushes per frame |
-|---|---|---|---|---|---|---|---|
-| Objects + characters | 99 ms | 72 ms | 22 ms | 25.5 k | 257 k/s | 0.8 MB | 4 |
-| Terrain only | 352 ms | 320 ms | 27 ms | 10.6 k | 30 k/s | 0.3 MB | 1 |
-| 1x | 451 ms | 393 ms | 49 ms | 36.1 k | 80 k/s | 1.09 MB | 6 |
-| 2x | 889 ms | 772 ms | 100 ms | 73.8 k | 82 k/s | 2.2 MB | 12 |
-| 4x | 1852 ms | 1613 ms | 203 ms | 150.8 k | 81 k/s | 4.5 MB | 26 |
-
-How to read the table:
-- The VU1 and GS->PVR columns come from the profile build. VU1 = kernels + translated + UNPACK - GIF/TA; GS->PVR is
-  GIF/TA.
-- TA wait is 0 to 13 us and flip submit 0.2 to 2.4 ms.
-- Uploads are 0 B per frame after warm-up. VRAM tex peaks at 1.0 MB with no evictions.
-- PVR render time is not modelled by flycast (a constant 7.5 ms).
-
-After the library path and constant-stride UNPACK (build-vu1/vu1_clip.patch; logs build-vu1/run_vs_cu2, profile
-build run_vs_cu_p3). Same scene, same TA pool, same vertex / TA / flush counts; nothing is handed back in any phase:
-
-| Phase (flycast) | Frame before | Frame after | x | Vertices/s before / after | Library batches per frame | After, profile build: kernels incl. library path / UNPACK / GIF-TA |
-|---|---|---|---|---|---|---|
-| Objects + characters | 99.2 ms | 97.0 ms | 1.02 | 257 / 263 k/s | 0 | 78.8 / 12.5 / 22.3 ms |
-| Terrain only | 352.0 ms | 83.9 ms | 4.2 | 30 / 126 k/s | 360 | 79.7 / 5.8 / 25.1 ms |
-| 1x | 451.2 ms | 181.0 ms | 2.5 | 80 / 199 k/s | 360 | 158.6 / 18.4 / 47.5 ms |
-| 2x | 889.2 ms | 366.2 ms | 2.4 | 82 / 201 k/s | 714 | 318.5 / 38.8 / 95.8 ms |
-| 4x | 1852.2 ms | 754.1 ms | 2.5 | 81 / 199 k/s | 1,498 | 655.6 / 80.8 / 195.8 ms |
-| 1x high camera | 457.0 ms | 191.3 ms | 2.4 | 82 / 196 k/s | 338 | 166.1 / 20.4 / 51.6 ms |
-| 1x GS parser | 457.4 ms | 189.1 ms | 2.4 | 78 / 191 k/s | 360 | 167.6 / 18.4 / 55.5 ms |
-
-- GIF/TA is inside the kernels' time (their XGKICK / direct TA). Translated VU1 time is 0.2-6.1 ms per frame: the MSCAL 0
-  init runs.
-- Terrain after: the library path is 71.8 of the 79.7 ms kernel time (pass 2 + 3 12.3, lib_emit 59.5, of which the
-  clipper 47.6 and the piece kicks 6.6). The 1,186 clipped triangles per frame are now the largest single item.
-- Evictions 0 and kick errors 0 in every phase, before and after.
-
-Findings (before the library path):
-- Every terrain batch with a vertex outside the guard band goes back to the translated program and its clipper
-  library (translated, micro 1024). That is 72 % of the visible terrain batches, and 68 % from a camera 30 back and
-  25 up.
-  - Cost: about 0.93 ms per batch, i.e. 46 us per vertex against 2.7 to 3.4 us per vertex in the native kernels.
-  - Share: 333 of the 451 ms of a 1x frame.
-- Host classification of one frame (guard band VF16 (0, 0, -, 1) / VF17 (4095, 4095, -, 1e7)) for the triangles of
-  the batches that go back:
-  - 27 % are inside, 63 % lie wholly outside one plane, and 11 % actually cross a plane (6 % the w = 1 plane).
-  - 146 of the 333 batches that go back have no crossing triangle.
-- The native kernels cost 2.7 to 3.4 us per GS vertex including direct TA, plus UNPACK at 0.6 us per vertex. At 33 ms
-  that leaves room for about 8.5 k vertices per frame on flycast.
-- Resolved by the library path ("Library path" above): terrain 352 -> 84 ms, 1x 451 -> 181 ms.
-- Still open for a 30 fps 1x frame (181 ms on flycast): the clipper (asm), fans and pieces through the parser (a direct
-  TA fan path needs the src/pvr interface), library-mode pass 2 in C, and for objects the kernels' own cost plus
-  GIF/TA. Flycast does not model SH-4 pipelining or PVR render time, so hardware will rank these differently.
-
-### Per-vertex cost (2026-12-08; vstress objects phase, flycast)
-Target from the lead: 1 us per vertex in the objects phase (was ~3.8 us: 97 ms for 25.5 k vertices), bit-exact.
-
-Method:
-- Stage profile: `make -f tests/vu1/vstress.mk ROOT=$PWD SRC=$PWD/src/platform V=_sp OV=_sp XFLAGS=-DDC_VU1N_SPROF
-  QF=-DSTRESS_PHASES=1 build-vu1/stress/vstress_sp.elf`. dc_vu1.h `SP_T` / `SP_ACC` read TMU2's raw count (Pck / 4,
-  80.2 ns per tick) around each stage of `batch`, `ta_run`, `dc_vu1_run`, the UNPACK and `vmc_kick`; vstress prints
-  us per frame, ns per call and ns per native-batch vertex per stage. An empty timer pair reads 0 ticks.
-- flycast cost model (tests/vu1/calib.c; build-vu1/pv/run_calib3, run_calib4): every ALU / FPU instruction 5 ns
-  (fdiv, fsqrt, fsrra, ftrv, fipr included; no latency, so dependent chains cost nothing extra), mov / nop 2.5 ns, a
-  load or store 8.77 ns (an FPU or ALU op right after it is free: ld + fmul 8.77, fmul + fadd 10, ld + ld 13.77),
-  FMOV.D pair load or store = one load, a taken branch free (fcmp + bt over one instruction: 5 ns), bsr / rts no
-  measurable cost in pass 4. Time is close to 5 ns x instructions + ~3.8 ns x memory operations.
-
-Profile, objects phase (25,524 native-batch vertices, 1,856 batches, 13.75 vertices per batch; ns per vertex; b19:
-build-vu1/pv/run_sp0 with the tick fixed, after: run_sp2):
-
-| Stage | b19 | After |
-|---|---|---|
-| UNPACK | 448 | 294 |
-| Prechecks + pass 1 (bone rows, last vertex's skin in C) + epilogue | 232 | 248 |
-| Pass 2 (+ skin in the XF bank) | 1,104 | 1,120 |
-| Pass 3 (lighting) | 740 | 590 |
-| Pass 4 kick: TA scan / gs_pvr_vu_begin / convert / gs_pvr_vu_end / rest | 112 / 180 / 428 / 72 / 124 | 115 / 182 / 421 / 74 / 160 |
-| VIF codes and DIRECT GIF state outside dc_vu1_run | ~270 | ~270 |
-| Whole mesh kick (vmc_kick) | 3,904 | 3,688 |
-
-Instruction level (loop bodies from the assembler listing, per vertex):
-- Pass 2: L ~176 instructions (78 FP arithmetic, ~46 loads of which 40 constants, 8 stores, ~14 branches); S1 ~258;
-  S2 ~312 (151 FP: the 12-element two-bone blend is 60 of them).
-- Pass 3: ~143 (61 FP, 35 loads); the k3 variant ~110 (43 FP).
-- Pass 4: ~93 per drawn vertex (TA_COL 33, x / y / z / uv ~35, strip state 13, 8 stores, the first through movca.l).
-  From compact records (2026-12-14): ~52 per entry (below).
-
-The four suggested cuts, against the kernels:
-- VU flag liveness: the native kernels compute no MAC, status or clip flags; only the translated code and the library
-  path have them (the clipper's are the next step).
-- Dead clamps: none left. There is no MAXF clamp in passes 2-4 (RZ overflow already gives MAXF; exponent-255 inputs
-  are the documented difference). Every remaining clamp is the program's (lighting max 0, colour / alpha cap, fog
-  0-255, Z saturation, the guard band) and changes results.
-- Vertices in registers: within a pass every vertex stays in registers. Between passes it goes through the GIF packet,
-  which is the program's output and is written anyway. The constants are reloaded (40 + 35 loads per vertex); a load
-  beside an FP op costs ~3.8 ns on flycast, so keeping them in the XF bank or loading FMOV.D pairs saves < 0.1 us (pairs: done, exact cut 3).
-- Store queues: pass 4 fills the TA pool with movca.l (no read before the write). Store queues straight to the TA FIFO
-  replace the PVR side's pool-to-FIFO step, so they belong with the gs_pvr_vu interface. Store queues into the RAM
-  pool (2026-12-14, not done): with the MMU on, the SQ target is KOS's wired UTLB entry (`sq_lock`: SQ mutex +
-  `mmu_set_sq_addr` per lock, shared with pvr_prim / pvr_txr_load / spu_memload_sq), and pool lines left in the
-  operand cache by the parser's movca.l path would need OCBI first (a stale dirty line written back later
-  overwrites the SQ data). On flycast (no cache model) that is ~7 instructions per entry more than movca.l; the
-  hardware gain (no allocation / eviction in the 16 KiB operand cache, no write-back before the TA DMA) needs a
-  private wired SQ window for the pool and a measurement on real hardware.
-
-Exact cuts:
-1. UNPACK mesh entry (dc_vu1.c `dc_vu1_vifcode`, "UNPACK fast path" above): 448 -> 294 ns/v. What is left is the copy
-   itself, 7 memory operations per V3 element.
-2. Pass 3 k3 variants (`vu1n_p3k_*`, "Native kernels"): no l3 lane, no C3 * l3 multiplies, alpha a stored constant:
-   740 -> 590 ns/v. Every lit batch of the scene qualifies (host count: 280,000 of 280,000).
-Tried and dropped: pass 4's entry conversion inlined in the open-strip loop (421 -> 418 ns/v, +340 bytes).
 ### Pass 4 from compact records (integration15, 2026-12-14)
 - One strip converter for every producer. A record is 8 words per GS vertex: T Q S Z X Y C F (dc_vu1_ta.h `DC_IV_*`).
   - ta_run's scan writes it into `ta_ivb`: the first word by MOVCA.L, the colour as 4 byte stores.
@@ -1434,7 +1282,7 @@ costs. The rest of the gap needs structural or non-exact changes:
 - passes 2-4 fused, TA entries built without re-reading the GIF words (~0.2): needs a gs_pvr_vu_begin split ("Passes
   2-4 fused" above);
 - S2 bone blend reuse: 65 % of S2 vertices repeat the previous vertex's bones and weight (~0.1 per S2 vertex):
-  measured slower ("2-bone blend reuse" above);
+  measured slower (2-bone blend reuse);
 - PVR side: gs_pvr_vu_begin 2.6 us and gs_pvr_vu_end 1.06 us per batch (0.26 us/v); DIRECT GIF state per mesh;
 - FTRV (off: not exact) would turn pass 2's 24 transform operations into one.
 On hardware the order may differ: flycast models neither FPU latency (3-4 cycles, the passes' dependent chains stall)
@@ -1608,20 +1456,6 @@ nor dual issue.
 - Measured (tabench ns/packet): dr 8361 -> 7915, dr_bf 8730 -> 8176, corpus_bf 16033 -> 15875. Dropped packets cost
   a join each now (not in tabench: drops happen before dc_vu1n_ta_iv); in-game not measured.
 
-### TA output stage: cost of dropped packets (2026-12-20, ws-ta)
-- tabench drops (sdviewta "SDVIEW: tabench drops"): the stub's window narrowed on the right with a wide depth fit, so
-  batches beyond that edge or all back-facing are dropped; dropped packets are recorded too (`dc_vu1n_ta_dcap`) and
-  the stream is replayed with and without their joins. dr_bf: 3,914 of 7,783 packets dropped; dr: 1,191.
-- Per dropped packet (stub's cost included; before 0858d61d a drop cost nothing here): 3534 ns (dr_bf) / 3778 ns (dr)
-  as wired first. 45 % of the drops follow a drop of the same batch.
-- A drop after a drop (same tag words, `gs_pvr_vu_fgen` unmoved, the batch's pre / fb_pfx still the drop's): no join,
-  only the last two vertices are replaced (gs_pvr.c's vertex statistic misses those packets). The first drop's fuse2
-  goes through `ta_fuse_d`. Now 2551 / 2723 ns per drop; dr_bf's 3,914 = 1,231 fused joins, 20 next joins, 906
-  skips (no batch open or another tag), 1,757 after a drop.
-- Checks: host sdtest_ta 11 corpora, ta_iv_eq; meshview_0d real gs_pvr.c corpus / corpus_bf 0 differing words (mesh
-  40's two consecutive drops included). The stub's call-sequence hash changes with the coalescing (fewer joins);
-  tabench without drops is unchanged (dr ca971218, dr_bf 1ab20f98).
-
 ### All-behind batches: no empty XGKICK (2026-12-20, ws-render; same TA entries)
 - dc_sd.c `sd_behind` (every vertex behind the w plane, direct TA path on) no longer XGKICKs the library's empty packet
   (tag NLOOP 0), as `sd_near` already did not: the GS parser skips an NLOOP 0 tag before PRE / PRIM, so the kick only
@@ -1674,28 +1508,6 @@ nor dual issue.
   build -> registers), vu1_ready tested once per chain, the DIRECT-owed store only when n != QWC. Exact (walkeq, vifbench
   hash / HW lines), but 2415 -> 2488 ns/tag: the extra live values cost more spills than the counters did.
 
-### dc_vu1_vif1_run front loop: measured, not kept (2026-12-20, ws-mem)
-- Tried: NOPs and stream-direct batches in a small loop of their own (`vif1_front`: tail peek, sd_try, counters summed,
-  the snooped CL / WL of the last batch), every other code in the general loop (`vif1_gen`, a declined STCYCL 4/4 not
-  attempted twice). Exact both ways (host sdtest / sdtest_ta / sdtest_batch, walkeq identical on host and SH-4, sdviewta
-  hashes d6959ea7 / d2698325).
-- Variant 1 (the front is the entry and calls the general loop): sdviewta dr asm 4043 -> 4001 ns/v, corpus 2533 -> 2512;
-  walkbench dr 215.5 / 214.6 -> 220.4 / 221.9 ms per round (spans that are not batches pay a second frame).
-- Variant 2 (entry = an assembly jump on the first code word to either loop, arguments in place): dr 4082, corpus 2522,
-  walkbench 219.4 / 218.5. Between builds the same code moves by ~40 ns/v (dr asm 4043 / 4049 / 4066 for the same loop),
-  so neither variant is a measurable gain and the dense chains get slower. The per-batch cost left in this function
-  is the sd_try call and its memo compare, not the loop around it.
-
-### Constant uploads in dc_vu1_vif1_run: measured, not kept (2026-12-20, ws-mem)
-- Unchanged uploads skipped: a V4-32 UNPACK over the cached constants whose qwords already hold the same words left
-  unwritten and dc_vu1_kgen not bumped. Exact (host sdtest / sdtest_ta / sdtest_batch, walkeq, sdviewta hashes), and
-  99.6 % of those uploads are unchanged in the corpora (dr 10,224 of 10,260), but no gain: sdviewta dr asm 4043 -> 4056
-  ns/v, corpus 2533 -> 2587, walkbench dr 215.0 -> 217.8 ms per round. The compare costs what the copy costs, and a
-  kgen bump is cheap for the kernels (their constant checks already compare).
-- qcopy without the FPSCR.SZ switch for uploads under 8 qwords (integer loop): dr 4047, corpus 2535, walkbench 215.1:
-  no difference.
-- Not tried: MOVCA.L / PREF block copies (no cache model in flycast: a hardware-only measurement).
-
 ### sd_try hit path and the per-batch calls of sd_prelit (2026-12-20, ws-mem; exact)
 - Cycle model: tests/vu1/fcost.py over the P memo hit path of `sd_try` (handler excluded): 322 cycles, 262
   instructions, 13 blocks -> 291 cycles, 8 blocks: `sd_memo_p` one branch (a short packet and the second stage after a
@@ -1710,19 +1522,6 @@ nor dual issue.
   the tree before both changes: dr 05aaa055, corpus 3676f8f6, corpus_nc 63b5b7a5, corpus_turn af814e9d.
 - Measured (sdviewta asm ns/v, before -> sd_try -> both): dr 3845 -> 3796 -> 3736 (-0.60 us per batch); corpus 2264 ->
   2243, corpus_nc 2511 -> 2497, corpus_turn 1781 -> 1754 (both changes).
-
-### sd_c7a466da: where its time is, and a behind-loop variant not kept (2026-12-20, ws-mem)
-- b190p per-PC samples of sd_c7a466da (214 in the 10 s window, sd_prelit inlined; attribution is one block late): the w
-  pass of every vertex 26 %, the all-behind test and near-plane decisions on those w 13 %, the entry (counters, shape
-  checks, guesses, VF16 select, sk generation, guard-band constants) about 30 %, the rest spread over the tag copy, the
-  pass-2 argument block, the decision code and the tail. The per-batch calls (guess / offc / done) are inline since
-  dec045be; what dominates is per-vertex arithmetic done twice for a drawn batch (w here, then the pass's own clip w).
-- Tried: the all-behind test two vertices per iteration without the per-vertex branch (same predicate on the same
-  values). Exact (sdtest / sdtest_ta, nntest, sdviewta hashes) and no gain: dr 3736 -> 3730 ns/v, corpus_turn 1754 ->
-  1752. Not kept.
-- Not done: one pass that computes w and the clip-space values once and writes the packet only when every w is inside
-  (the w pass folded into dc_sd_p2_*): that is the kernels' assembly, outside this workstream's files.
-- Done since (next entry): the w test inside dc_sd_p2_PIv / Pv.
 
 ### The w pass inside the compact prelit pass (2026-12-20, ws-mem; exact)
 - dc_sd_p2_PIv / Pv (sd_sh4.s SD_P2V iv 1) return `every w inside`: X(k) multiplies its clip.w by K[28] and ANDs
@@ -1994,32 +1793,6 @@ A tag form is added in both: `R_x` in `row_read`, its call in `row_run`, and its
   (round, a tube about one circle, all the way round), once a model. What it does not draw (near or far limit, no room, another program, not a ring) is drawn ring by ring as the mesh.
 - Test of the small rings: tests/vu1/ringflat.sh (shape against the mesh's picture, places, run; negative controls), tests/asm_c/test_rings.sh (which ones), test_meshcull.sh (the tag stands for the same draws).
 - Test: tests/asm_c/test_nncull.sh (classes, modes, both limits, the hold, several models, gaps, rings that change slots; negative controls).
-
-### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
-- A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain
-  of the display list at gp-0x4028: the mesh is a REF to its prebuilt VIF packet (0x523060 / 0x52CF60 -> 0x537220 ->
-  0x537A30), and the material (0x52AF30: GS register packets), PRMODECONT (0x5371C0 = GIF A+D 0x1A), light matrix and
-  MVP uploads (0x52BAA0, 0x536A60) are chain entries too. The GS / VU1 state a mesh draws with exists only when the
-  chain runs (dma_run -> dc_vu1_vif1_run -> gs_pvr.c), in chain order. So no gs_pvr.c "state clean / strip open" query
-  helps at draw time; a draw-time path would need its own material -> PVR state translation (a second renderer).
-- The transform is not skippable either: the kernel (dc_sd_nc / fused 6acba9e3 loop) is the per-vertex work.
-- What a native path can drop is the per-batch decode at chain time. b190p DR (106.1 ms/frame, before the fused
-  kernel), self time per frame: dc_vu1_vif1_run 3.84, dc_sd_match_p 2.17, sd_try 1.70, sd_c7a466da 2.28 (part),
-  dma_run 2.12 (part): about 8 ms of 106 is VIF code walking and stream matching for packets that never change.
-- Design (chain time, two hooks in ws-mem's files, nothing in gs_pvr.c):
-  1. Registry (ws-render, new file): at the draw leaf (wrap of 0x52CF60 / 0x523060, vertex flags 0xA only: 94 % of
-     stage quadwords) the packet {address, qwc} is entered once with a batch table parsed from its VIF codes: per
-     batch {nvert, V3-32 / V4-8 / V2-32 stream addresses, the VIF state it leaves}. Table storage is bounded and
-     dropped when the model's memory is freed (hook the NN object release) or the header words differ.
-  2. Hook A, dma_run: a REF whose address is registered calls `dc_nnmesh_run(entry)` instead of feeding
-     dc_vu1_vif1_run. Hook B, dc_sd.c: `dc_sd_batch(kind, nvert, pos, col, uv)` = the body of the matched handler
-     without the match, so the runner calls exactly the code a matched batch runs today (kernel, cull decisions,
-     counters, lazy tail). Preconditions checked per packet (else the interpreter runs it): VIF1 idle at a packet
-     boundary, STCYCL / MASK / MODE as the packet expects, the loaded program one of the prelit family.
-  3. Then per-batch bounds in the table (computed from the registered, immutable streams) give the all-behind / side
-     reject before the w pass that the stream path could not have (no content check needed).
-- Exactness gate: meshview_0d against the real gs_pvr.c (TA entries, depth fit, VU1 / VIF state equal to the
-  per-code chain) plus sdviewta hashes, as for the fused kernel.
 
 ### Native mesh packets (NM1; 2026-12-21, hw-batch; assets/tools/sno/afs_plugin.py, src/platform/dc_nnmesh.h, exact)
 The chain-time path of the design above with its tables built on the disc. It replaces the runtime registry (rn1 - g34:

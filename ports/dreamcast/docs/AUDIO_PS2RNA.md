@@ -1,12 +1,9 @@
 # CRI PS2RNA / DTX / DTR / SJX / remote-SJ: what the IOP side must do
 
-> Status 2026-12-08: `src/platform/dc_rna.c` implements this IOP side on the AICA (16-bit PCM rings, channels
-> 48..63, direct register path when src/aica is linked, uploads via `aica_xfer` = G2 DMA / store queues). It carries
-> PCM that the EE-side ADXT decodes at runtime, which the build-time-conversion directive retires: game streams are
-> AST1 files played by `src/aica/aica_ast.c` through the ADXT/AIXP shim `src/aica/cri_adxt_dc.c` (docs/AICA.md);
-> with the shim linked this path only carries non-AST1 starts (logged AICA MISS). Movie audio is converted at build
-> time too (`<NAME>.AST`) and played by `src/aica/aica_movie.c` from the movie player (docs/AICA.md "Movie audio"),
-> so no runtime ADX decode remains in the shipped path once the movie player uses it.
+`src/platform/dc_rna.c` does this IOP side on the AICA: 16-bit PCM rings, channels 48..63 programmed from the SH-4, uploads through `aica_xfer`. The game's streams do
+not use it: music and voices are AST1 files (AICA ADPCM made at build time) played by `src/aica/aica_ast.c` through `src/aica/cri_adxt_dc.c`, movie sound by
+`src/aica/aica_movie.c` (docs/AICA.md). It carries only a stream without a converted file (logged `AICA MISS`), but the rings and the protocol stay, because the CRI
+servers run. A full chunk queue keeps the packet and loses no chunk (host test `make th-rnafull`).
 
 Source: EE client code in `orig/SLUS_218.46` (CRI "PS2RNA Ver.1.35", "DTX Ver.1.11", "SJRMT Ver.1.03",
 ADXT/PS2EE 10.39, all built Nov 14 2007). Tags: **V** = VERIFIED by disassembly (addresses given),
@@ -218,7 +215,7 @@ match. Exact caller U: log $ra on the first SetDma. 0x6B8B68 (EE copy of the DTX
   (VAG-style ADPCM = H; file format/magic and which AFS entries are banks: U; loader called from game code
   0x2C4C60 -> 0x6971E8).
 
-## 10. Recommended DC mapping
+## 10. Mapping on the Dreamcast (the design dc_rna.c follows)
 
 1. **Fake IOP heap = AICA RAM allocator** (64-byte aligned, IOP address = fixed base + AICA offset). The 16
    PSJ rings (16 x 0x4000 at heap+0x100+i*0x4100) become AICA PCM ring buffers. DTX iopwk blocks may live in a
@@ -237,8 +234,7 @@ match. Exact caller U: log $ra on the first SetDma. 0x6B8B68 (EE copy of the DTX
    all held chunks (otherwise the EE never restarts). Mute on underrun (cursor reaching unfilled data, H).
 5. Replies: fno 2 / op 0x00 / 0x08 / 0x22 non-zero handles; op 0x0C r0 = 0 (mode, U), r1 = r2 = 0;
    op 0x10 -> 1, op 0x11 -> 0 (H).
-6. SE path (SNDF/SFSV/sdr) is separate: needs SPU2-voice -> AICA-channel emulation and the 0x8B4F00 state
-   mirror; formats still U.
+6. Sound effects (SNDF / SFSV / libsd) go another way: the original driver, translated, on `src/aica/aica_sd.c` (docs/AICA.md).
 
 ## 11. Server ticks only with work (2026-12-24)
 `src/platform/dc_critick.c`: a vblank wakes the CRI server threads only if the state they act on (ADXT, SJD, PS2RNA, DTR, DTX, SJX, AIXP / AIXT, files, the sound side) has something to do; conditions, limits and test in docs/PERF_STUDIES.md, hw-critick. Any new server, callback or hand-off to the original decoder must show in `cri_quiet()`.

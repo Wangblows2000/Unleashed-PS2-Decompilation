@@ -11,8 +11,8 @@ Release `52676467f` (28 December 2026; diagnostic disc `a83a79dfd`), tested in t
 | Controller prompts (UI art, font glyphs, text) | Modified (assets, build time) | assets/tools/buttons: PS2 Cross/Circle/Square/Triangle/L1/R1/START/D-pad/left-stick art and font symbols -> DC A/B/X/Y/L/R/Start/D-pad/analogue stick inside copies of the original SVR/FCO (same ids, names, rects, glyph codes); "L1"/"R1" -> "L"/"R", "left analog stick" -> "analog stick". Mapping = inverse of dc_rpc_pad.c, checked against the game's 4 CPadAttach tables. docs/BUTTONS.md; tests: check_buttons.py, audit_afs.py (whole DC AFS through the PVN1 path: 0 remaining PS2 prompts, 201 reviewed false positives). In game (2026-12-21): menus, file select, Chip talk and tutorial prompts show the DC buttons; build-time substituted UI atlases (VMU caution/save text, options labels) now keep their original's texture class (they were stored at 1/8 per side, unreadable). Pause items, QTE, boss, world map and result prompts not yet seen in game (docs/BUTTONS.md). |
 | File system (game side) | Retained | `PS2Skeleton_vfunc08` callback table + request queue (`func_000D4AE0/BE0`, worker `func_000D4810`) stay original. |
 | CRI ADXF (library) | Replaced | `src/platform/cri_adxf_dc.c`. CRI is excluded from the decomp; same API, sector units, status codes, AFS ids. |
-| Audio (ADX) | Replaced (platform) | `dc_adx.c` streaming decoder, v3/v4 loops; music resampled 48->32 kHz (loop points rescaled). |
-| Textures (asset) | Converted | SVR (PS2 swizzle/CLUT) -> VQ; lossy, alpha preserved. Originals kept. Texture diet (build time, docs/PVR.md): non-UI textures stored at 1/2 (32-64 px), 1/4 (128 px) or 1/8 (larger side >= 256, the heaviest ~14% of converted bytes; 1/6 is no PVR size) per side; UI and button prompts exact. |
+| Audio (ADX / AIX streams) | Replaced (platform) + converted (build time) | AICA ADPCM streams (AST1, 48 -> 32 kHz, sample-exact loops), played by `src/aica/aica_ast.c` through `src/aica/cri_adxt_dc.c` (docs/AICA.md). `dc_adx.c` is a test player and not linked. |
+| Textures (asset) | Converted | SVR (PS2 swizzle/CLUT) -> PowerVR forms: PAL4, VQ or 16 bit (docs/PVR.md "Native leaves"); VQ is lossy, alpha preserved. Originals kept. Texture diet (build time, docs/PVR.md): non-UI textures stored at 1/2 (32-64 px), 1/4 (128 px) or 1/8 (larger side >= 256, the heaviest ~14% of converted bytes; 1/6 is no PVR size) per side; UI and button prompts exact. |
 | Video: sub-pixel mesh batches | Modified (visual simplification) | `dc_vu1_native2.c` nc_small: a no-clip prelit Ninja batch (6acba9e3 / c515657b, native mesh packet) whose bounding sphere projects within 1 GS pixel of its centre is dropped as a culled packet (TA strip history, GS registers, VU memory and registers as the kernel leaves them; `tests/vu1/sd.mk` sdviewchk: skip state = kernel state). Objects under ~2 px across vanish; approved under the aggressive-optimisation rule (2026-12-21). |
 | Video: mesh batches outside the drawn area (dc_vu1_native.c dc_vu1n_sph_out; hw-batch) | Modified (platform, same picture) | A prelit rigid batch of a native mesh packet whose build-time bounding sphere is in front and wholly beyond one edge of the drawn area (2 px margin), with its depths inside the frame's depth fit, is dropped before its vertices are transformed. c7a466da / d8dd38e2: the batches the drop after the transform took, same registers, VU memory and TA entries. 6acba9e3 / c515657b: these were sent and clipped by the PVR; no triangle touching the drawn area changes. Verified: tests/vu1 sdviewsph on 6 corpora (SH-4), nntest.sh. Unverified: hardware. |
 | Languages | Reduced | DC AFS aliases language ids 1,3-6 to English base entries (size). |
@@ -32,13 +32,13 @@ Release `52676467f` (28 December 2026; diagnostic disc `a83a79dfd`), tested in t
 | Decomp sources not layout-faithful | Replaced by binary translation (per function) | `src/game/force_bin.txt` lists functions whose matched source hides a frame-layout bug under GCC (e.g. 0x00504B80: memset 0x18 over a 0x14-byte local zeroed the saved PR -> return to 0). They are translated from the original binary (bin2asm + mips2c), which keeps the original frame. |
 | Code pointers built in code (lui/addiu) | Retained | gamelink links every function whose address a linked function materialises with lui+addiu/ori (leaf functions after `j`/`jr` terminators included), so runtime calls through mips_resolve find them (e.g. 0x006BDDB0 passed to 0x006B4F18). |
 | VU0 macro mode | Translated (build-time) | mips2c: vector ops on CPU-global VU0 state; IEEE floats (EE VU clamps, no inf/NaN). |
-| All gameplay | Not yet integrated | — |
+| Gameplay | Retained | Original code, AOT-translated or from the matched sources; hot functions have native replacements checked against the translated originals (rows below, docs/TESTING.md). |
 
 ## Temporary stubs (remove when the real implementation is needed)
 | Entry | Current behaviour | Real implementation needed |
 |---|---|---|
-| Sound RPC servers (TEMP-STUB fnos logged by `dc_rpc_sound.c`) | protocol-correct replies, no audio for unrouted commands | AICA playback per command |
-| PS2 timer interrupts (cause 9-12) | `dc_ps2k_raise_intc()` exists; check dc_ps2timer.c before relying on delivery | raise from timer compare/overflow model if the game relies on them |
+| Sound RPC servers (`dc_rpc_sound.c`) | routed to the translated SNDF driver, `aica_sd.c` and `dc_rna.c`; `TEMP-STUB` lines only come if those are not linked | none |
+| PS2 timer interrupts (cause 9-12) | never raised (`dc_ps2k_raise_intc()` has no caller) | raise from the timers if a caller that needs them turns up; none known |
 | VIF chain walker (dc_ps2hw.c) | Modified (platform) | VIF state persists across DMA packets: a VIFcode whose payload continues in the next packet (TTE ref + UNPACK/DIRECT, split UNPACK/MPG/DIRECT, FIFO) is completed, not dropped. Old walker: game snapshot showed 27 DIRECTs delivering 0 qwords, 322 "bad" VIFcodes; tests/dma/viftest.c old 7/10 FAIL, new 0/10. TTE on ch0+ch1. VIF1 tag fast path (integration16): a TTE tag's count-only codes (NOP, MSKPATH3, MARK, FLUSH*) and DIRECT/DIRECTHL are taken in place and owed DIRECT qwords go straight to the GIF, without the dc_vu1_vif1_run / vif_stream calls; same consumer calls and counters (tests/dma/vifbench.c old/new hash equal; walker 5769 -> 3522 ns/tag on a game-shaped 3,400-tag chain). |
 | trap stubs (`GAME: MISSING ...`) | halt with trace | compile failures / unsupported ops to fix |
 
@@ -223,8 +223,6 @@ GCC destructors lack the flag/delete/vptr stores, so slot-called destructors nee
 | NN view culling as native C (ld --wrap; src/platform/dc_nncull.c: matrix scale 0x516C70, sphere 0x5160C0 and box 0x5157C0 against the view volume, node cull word 0x5165D0, flag subtree 0x516800; hw-native 2026-12-22) | Replaced (exact) | Same results, memory writes and float operation order as the translated originals; seven leaves inlined. Behaviour: none. Host test th-nncull: 9.6 M checks against bin2asm + mips2c of SLUS_218.46, both projection modes, every return value, exact ties, 17 negative controls. |
 
 ## Outstanding
-- Standalone syntax passing does not validate struct layouts; shared headers still needed before linking.
-- ~1,714 MIPS `asm` fallbacks need C translation (only those on the first-milestone path).
 - 64-bit libgcc2 / libm results mistranslated (found 2026-12-14 by test_sprintf.sh; fixed by integration22):
   argmask missed the udivmoddi4 tail entry 0x687798, every 64-bit v0 used through 64-bit arithmetic, and v0 returned
   through `j` tail calls. So __udivdi3 / __umoddi3 / __fixunsdfdi / __floatdisf ran on 32 bits: vfprintf %u >= 2^31,
@@ -333,3 +331,56 @@ GCC destructors lack the flag/delete/vptr stores, so slot-called destructors nee
 | CPU writes to VRAM and the PVR DMA (src/platform/dc_sqmmu.c, src/dma/dc_dma.c dc_dma_sq / dc_dma_fifo / enqueue / submit, src/mem/dc_vramrd.h dc_vram_wr_lines, src/mem/dc_zvram.c, dc_zram.c dc_zr_data, dc_vmem.c rt_get / sp_decode, dc_cold.c, check src/pvr/ta_texchk.h, tests/mem/vramtest.c; hw-texfix 2026-12-23) | Candidate, unproven until the counters are read on the console (platform) | Console photos: HUD digits, leaves and walls in stripes / blocks for a few seconds; cause not found. Changed to the documented rules: store-queue bursts to the texture / TA port wait for the ch2 DMA and for an empty FIFO, and a DMA waits for another thread's burst; the CPU writes VRAM in 32-byte bursts, not 8-byte stores; a refused DMA ends its queued part first. Game memory pages kept in VRAM had no check: now every line written is read back and rewritten where it differs, and every page or part has a sum checked when it comes back (read again; damaged for good = counted, the game gets the bytes as they are). The console damages or misreads L2 pages: 44 in one session. No game behaviour changed. Perf line fields X and Q (docs/HW_DIAG.md), PVR-GUARD and TEXCHK lines |
 | CPU goes on during a spill's TA DMA (src/pvr/pvr_ta.c ta_grow / send_run / ta_opb_sent, src/pvr/ta_itp.h, src/dma/dc_dma.c ta_err, tests/pvr/ta_dma.sh; hw-pwait 2026-12-23) | Optimised (platform, same TA input), unproven until run on the console | Waited for: a pool chunk handed out again, the next store-queue burst to the TA, the read of the TA's pointer position. Rules for every access beside channel 2: docs/DMA.md. Lost data is counted, never acted on: field X `e` and `j`. Host model with a slow DMA PASS, pvrtest_strm 36 ok; Flycast cannot show the gain (its DMA takes no time) |
 | Particle quads and their update (src/platform/dc_particle.c, dc_drawsub.c dc_ds_mul; hw-gif 2026-12-24) | Optimised (native exact) | 0x101890 / 0x101120 (quad draw) and 0x1054A0 (update) in C. A quad with all four corners at w <= 0 gets no packet; meshes, lit drawing, other classes and a full matrix stack go to the original. th-particle, th-partupd: 0 differ; TA vertices bit-equal in 145 EGB and 147 night (0x3C) updates. Matrices passed to dc_ds_mul must be 16-byte aligned (the routine masks the address): an earlier version was not and put quads behind the eye. |
+
+## PS2 kernel calls (survey of 7 December, merged from HW_MAP.md on 28 December)
+`ps2_syscall(num)` in `dc_ps2kernel.c`, files `_intc`, `_thread`, `_sys`. An unknown number stops the game (`dc_ps2k_fatal`). Negative numbers are the interrupt variants.
+impl = real behaviour, partial = with the gap named, stub = accepted without effect. R = seen in a run.
+
+| PS2 op (num) | DC replacement | DC hardware | Status | Verify |
+|---|---|---|---|---|
+| ResetEE 0x01 | `dc_ps2k_sys.c` | none (units not owned) | stub (no-op) | - |
+| SetGsCrt 0x02 | `dc_ps2k_sys.c` records request | PVR video mode set by KOS elsewhere (not driven by game setting) | partial | - |
+| KExit/Exit 0x04, LoadExecPS2 0x06, ExecPS2 0x07, ExecOSD 0x7B, PSMode 0x7D | `dc_ps2k_sys.c` -> halt/arch_exit | n/a (no DC equivalent: process replacement) | impl (halts) | - |
+| Entry trampoline end (-8) 0x08 | `dc_ps2k_sys.c` | CPU | impl | R |
+| AddIntcHandler 0x10, RemoveIntcHandler 0x11, Enable/DisableIntc 0x14/0x15/0x1A/0x1B, Enable/DisableIntcHandler 0x5C/0x5D | `dc_ps2k_intc.c` handler tables, delivered by top-prio KOS thread | SH-4 + KOS vblank IRQ | partial (VBLANK 2/3 only; causes 9-12 timers never raised, GS/SBUS/VIF/VU never raised) | R (vblank) |
+| AddDmacHandler 0x12, RemoveDmacHandler 0x13, Enable/DisableDmac 0x16/0x17/0x1C/0x1D, 0x5E/0x5F | `dc_ps2k_intc.c`; `dc_ps2k_dmac_complete(ch)` raised by `dc_ps2hw.c` for ch1 (VIF1), ch2 (GIF) only | SH-4 (sync DMA model) | partial (SIF0/1/2, IPU, SPR channels never complete) | - |
+| SetAlarm 0x18/0x1E/0xFC-FE, ReleaseAlarm 0x19/0x1F/0xFF | `dc_ps2k_intc.c` alarms in HSYNC units | KOS timer | impl | - |
+| SetCPUTimer 0x6D, SetCPUTimerHandler 0x6C | `dc_ps2k_intc.c` COP0 compare model | KOS ns timer | impl | - |
+| Set/GetVTLBRefill 0x0D, SetVCommon 0x0E, SetVInterrupt 0x0F | vector table store | none | stub (stored, never invoked) | - |
+| AddSbus/RemoveSbusIntc 0x0A/0x0B, Interrupt2Iop 0x0C | register OK, never raised | none (no IOP) | stub | - |
+| GsGetIMR 0x70, GsPutIMR 0x71 | shadow GS IMR (`dc_hw_*`) | none | stub | - |
+| SetVSyncFlag 0x73 | `dc_ps2k_intc.c` writes flag+CSR each vblank | PVR/KOS vblank | impl | R |
+| SetPgifHandler 0x72 | stored | none (PS1 mode) | stub | - |
+| CreateThread 0x20 .. TerminateThread 0x25/0x26, DeleteThread 0x21, Start 0x22, Exit 0x23/0x24, ChangePriority 0x29/0x2A, Rotate 0x2B/0x2C, ReleaseWait 0x2D/0x2E, GetThreadId 0x2F, ReferStatus 0x30/0x31, Sleep 0x32, Wakeup 0x33/0x34, CancelWakeup 0x35/0x36, Suspend 0x37/0x38, Resume 0x39/0x3A, Enable/DisableDispatch 0x27/0x28, SetupThread 0x3C | `dc_ps2k_thread.c` | KOS threads, one CPU token | impl (no equal-prio time slice) | R (boot threads) |
+| CreateSema 0x40, DeleteSema 0x41/0x49, Signal 0x42/0x43, Wait 0x44, Poll 0x45/0x46, ReferSema 0x47/0x48 | `dc_ps2k_thread.c` | KOS semaphores | impl | R |
+| Event flags 0x50-0x53 | not implemented | - | missing (game does not use; fatal if hit) | - |
+| SetupHeap 0x3D, EndOfHeap 0x3E, GetMemorySize 0x7F | `dc_ps2k_sys.c` -> `dc_psmem.c` | DC RAM (16 MiB) | impl (docs/MEMORY_FIT.md) | R |
+| Get/SetOsdConfigParam 0x4A/0x4B/0x6E/0x6F | `dc_ps2k_sys.c` fixed English/4:3/NTSC | none (VMU/flash settings not read) | stub (consts) | - |
+| Get/SetGsHParam 0x4C/0x4E, Get/SetGsVParam 0x4D/0x4F, _GetGsDxDyOffset 0x80 | `dc_ps2k_sys.c` records values | none | stub | - |
+| TLB: PutTLB 0x55, SetTLB 0x56, GetTLB 0x57, ProbeTLB 0x58, InitTLB 0x82, SetSyscall 0x74, xlaunch 0x54, FindAddress 0x83, GetEntryAddress 0x5B | `dc_ps2k_sys.c` recorded, not applied | SH-4 MMU owned by `dc_psmem` | stub | - |
+| ExpandScratchPad 0x59 | scratchpad pre-mapped 16 KiB at 0x70000000 | SH-4 RAM page (not a real SPR; no 1-cycle) | impl | - |
+| Copy 0x5A | memcpy | SH-4 | impl | - |
+| KSeg0 0x60, Enable/DisableCache 0x61/0x62, FlushCache 0x64/0x68, CpuConfig 0x66/0x6A | `dc_ps2k_sys.c` (dcache writeback only) | SH-4 caches | partial | - |
+| Get/iGetCop0 0x63/0x67 | Count/Status/PRId synthesized | KOS ns timer | impl | - |
+| sceSifSetDma 0x77, DmaStat 0x76, SetDChain 0x78, StopDma 0x6B, Set/GetReg 0x79/0x7A | `dc_ps2k_sys.c` (SetDma hands sound data and DTX packets to `dc_rna.c` / the SNDF path and pad motor commands to `dc_rpc_pad.c`, at once; other targets are logged) | none (no IOP) | impl for sound | - |
+| _print 0x75, Deci2Call 0x7C (KPuts 0x10) | serial printf | SCIF/dcload | impl | R |
+| MachineType 0x7E | const 0 | - | impl | - |
+| COP0 Status DI/EI | `dc_ps2kernel.c ps2_di/ps2_ei` | KOS irq_disable | impl | R |
+
+## SDK functions replaced at entry
+The list is `src/game/sdk_map.txt` (each row with its evidence); it has grown since this survey. First rows:
+
+| PS2 addr | Replacement | DC hw | Status | Verify |
+|---|---|---|---|---|
+| strcmp 0x681890, memset 0x67ECC8, memchr 0x67E998, memcmp 0x67EA78, strchr 0x681700, strcpy 0x6819D8, strlen 0x681AF0, strncat 0x681C28, strncmp 0x681DD8, strncpy 0x681F90 | newlib | SH-4 | impl (disasm-identified) | - |
+| asinf 0x6767D0, atan2f 0x676B68, log10f 0x6772D8, powf 0x6773B0 | newlib libm | SH-4 FPU | impl (precision may differ) | - |
+| dc_ps2_sbrk 0x658960 | `dc_ps2libc.c` same semantics + logging | DC RAM | impl | R |
+| GetTimerSystemTime 0x68A3B8, TimerBusClock2USec 0x68A170, InitTimer 0x689280 | `dc_ps2timer.c` (147.456 MHz units) | KOS ns timer | impl | - |
+| sceSifInitRpc 0x65B9A8, CdInit 0x670698, RebootIop 0x661B18, SyncIop 0x661AC8, InitIopHeap 0x660D78, LoadFileInit 0x65D508, CdMmode 0x671270, FsReset 0x660698, LoadModule 0x6615E8 | `dc_ps2iop.c` report success | none (no IOP) | impl | R |
+| kputs 0x659750 | `dc_kputs` -> stdout | serial | impl | R |
+| sceGsResetPath 0x671E10, sceDmaReset 0x6715A8, sceGsResetGraph 0x671C70 | `dc_ps2gs.c` no-op / GParam bookkeeping | none (video mode not set from game) | stub-by-design | - |
+| sceSifBindRpc 0x65C150, CallRpc 0x65C330, CheckStatRpc 0x65C530 | `dc_sifrpc.c` table of native servers; sync completion | SH-4 (dispatch) | impl | R |
+| ADXF_LoadPartitionNw 0x6A03A8, GetPtStat 0x6A0D90, Open 0x6A15C8, OpenAfs 0x6A1BF0, Close 0x6A1D38, ReadNw 0x6A2370, GetFsizeSct 0x6A29F8, GetStat 0x6A2D00 | `cri_adxf_dc.c` over the async GD-ROM reader thread (`dc_disc.c`) + inflate worker (`dc_inflate.c`), boot read-ahead | GD-ROM (G1 DMA via KOS cdrom; PS2-mapped destinations by physical address via src/dma) | impl (async Nw, docs/GDROM.md) | T:test_adxf, tests/gdrom host_adxf/host_inflate 4783 files, gdbench verify + P0 on DC |
+
+Not provided, and not known to be asked for: event flags, timer interrupts, DMA channels other than VIF1 and GIF (SIF, IPU, scratchpad), IPU decoding (movies are replaced at the
+Sofdec level, docs/MOVIE.md), USB, network and hard disk modules. The EE's FPU rounds toward zero and has no infinity or NaN: docs/ABI_AUDIT.md section 17.

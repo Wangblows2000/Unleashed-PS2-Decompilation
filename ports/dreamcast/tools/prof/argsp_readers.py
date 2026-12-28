@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Who can read dc_mips_argsp? Proof input for skipping the store before decomp C/C++ callees
-(src/prof/patches/argsp_native.patch). Read only.
+(argsp_native.patch, git history). Read only.
 
 dc_mips_argsp is the caller sp a translated call publishes so that the callee can find EE stack args 9+. Skipping the
 store before a callee is safe when the code linked for that callee cannot read it. This script checks two things.

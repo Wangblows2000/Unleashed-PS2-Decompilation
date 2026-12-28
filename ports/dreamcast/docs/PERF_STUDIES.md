@@ -118,7 +118,7 @@ Stats build: vis_chip_tut, Dragon Road, night PASS; PVR-GUARD, FAULT, HANG, stri
 By cause in Dragon Road (median): issue -1.2, latency -0.5, I-cache -0.8, D-cache -1.3. Before the new text_order.txt (be5ee776e and earlier) the natives alone gave
 -2.8 +- 0.2 (Dragon Road) and -1.6 +- 0.7 (night, mean -2.7) against 788b608b6: they moved the hot functions onto each other's cache lines.
 Functions (Dragon Road, self ms): texture-swap list 0.63 -> 0.09, CSD tint / walk / cast draw 1.50 -> 0.32, memcpy entry 0.58 -> 0.37, Matrix4_Multiply 0.74 -> 0.47,
-CSD memo free scans 0.23 -> 0.06; night: wavelet decode and transform 1.10 -> 0.03. Split of the game code: docs/HOT_GAME_FUNCS.md.
+CSD memo free scans 0.23 -> 0.06; night: wavelet decode and transform 1.10 -> 0.03. 
 Memory: KOS low water 95 -> 93 KiB. Flycast itself grows past 1400 MiB in the tutorial pad (field ~8800, any build): FLYCAST_MEM=2000 for that run.
 Not in these numbers: the shortcuts of the task walk, the displayer walk and the ray filter, which never ran on this disc (next section). ...
 
@@ -210,7 +210,7 @@ of it one 124 ms miss; 186 of 12588 ms in those over 150 ms), night 0x3C nothing
 
 ## hw-logic (2026-12-23): sound + kernel layer and list walks, Dragon Road only
 
-f18ff530f against 106d1decc, both PROF=0 NOSTATS=1, cache simulator, 150 updates from bench:run_start, one run each. Items: docs/HOT_GAME_FUNCS.md A-D.
+f18ff530f against 106d1decc, both PROF=0 NOSTATS=1, cache simulator, 150 updates from bench:run_start, one run each. The items A-D: git history (HOT_GAME_FUNCS.md).
 
 ## hw-ad (2026-12-24): second layers and destination alpha (3016272b9 against its base 478dced87)
 
@@ -530,7 +530,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Estimate: half of 0x521160, 0x521B10, 0x528C40 and 0x29DA80 of these calls goes, and most of the view and planes by the kept ones: -0.3 ms moving, -0.07 standing.
 - Model draw preparation otherwise: about 45 functions, none above 0.5 ms. Families (start / standing / highest): mesh set loops .66 / .96 / 1.07, materials .56 / .94 / .99, object tests .47 / .78 / .94, posed trees .48 / .58 / .90.
 
-## hw-ringlit (2026-12-27): rings share their light. ms NOT measured, not run in the game yet
+## hw-ringlit (2026-12-27): rings share their light. In the release; gain not measured on its own
 
 - Every ring has the same rotation in an update, only the position differs, but each drawn ring had its colours and its environment map's u v worked out anew. Now dc_strip.c light() keeps them (LK, 128 vertices) when a lit,
 - hw-samelit (2026-12-28): the light and colour matrices of a lit rigid mesh (lights(), rows_more) are kept too while only the matrix at 508-511 changes: such a change and the noted init after it move the upper half of dc_vu1_kgen (DC_KGEN_MAT), everything else the lower. c24 trace, EGBd running: 40 calls an update, lights 0.15 + rows_more 0.11 ms of the model; expected gain about 0.2 ms there, 0.05 in SEAd and CHNn. ESTIMATE, not timed.
@@ -539,7 +539,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - The kept values are bit for bit those worked out anew. Key: normal, uv and colour matrices, alpha word, picture number; per vertex by the record's address. A mesh with a second uv matrix is left out.
 - Estimate from the cache model of 0x06's start (about 20 rings drawn, 2,203 vertices): dc_lit_e 0.34 + dc_skin_c 0.21 + light 0.04 ms, copying about 0.13: -0.45 ms an update, 0.024 a ring. Nothing where no ring is in view. ...
 
-## hw-ringrow (2026-12-28): rings one behind the other are drawn in one go. ms NOT measured, not run in the game yet
+## hw-ringrow (2026-12-28): rings one behind the other are drawn in one go. In the release; gain not measured on its own
 
 - Kept lit meshes (dc_tp_t) whose records differ in the matrix alone (dc_strip.c in_row: mesh, state, lights by content, every batch wholly inside) are marked DC_TP_MORE and drawn by lit_row: one header and one run;
   each ring has its matrix (gs_pvr_vu_run_mat) and its batches turned away. dc_lit_m writes positions and light()'s kept words in one pass, 16 cycles a vertex by count.
@@ -817,7 +817,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - 0x57 alone, idle: `cp_ev_aa_ps202` (128x64, beside `cp_ev_aa_ps201`) was not drawn in 101 pictures in a row on c26, 100 on c25: about 37 palettes of 16 colours + 2 of 256 need 69 of the 64 units. No two palettes of 16 have the same colours, all are in use.
 - The 37 T8 prompts: 128 colours are 42 to 61 dB and at most 7 of 255 off; ARGB4444 would be 33 to 45 dB and 22 off. Host model with this load: 300 of 300 draws lost -> 0.
 
-## hw-quadrun (2026-12-28): effect quads in larger packets, a shorter loop. ESTIMATE, not run in the emulator or on a console
+## hw-quadrun (2026-12-28): effect quads in larger packets, a shorter loop. In the release; the gain is an estimate
 
 - Counted (c26/c27 traces, an update): 0x4E 47 nodes of 12 emitters, 44 packets for 89 quads, dc_quads_draw 0.81 ms, all effects about 2.4 ms; Moray 36 nodes of 5, 0.51 ms; late 0x18 25 of 3. Beetle, Keeper, Lancer, Gaia 2 not counted.
 - One DC_QUADS packet an emitter instead of one a node (dc_particle.c pt_from / pt_to): the game sends nothing between two nodes of an emitter. About 900 cycles a packet saved: 0.15 ms in 0x4E and Moray.

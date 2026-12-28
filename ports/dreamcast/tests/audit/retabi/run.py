@@ -116,7 +116,7 @@ def main():
             if r1.returncode or r2.returncode: return 1
             base_ok = True
         else:
-            # integrated (b6, merged by hand with src/prof/patches/mips2c_trace_argsp.patch): the current files are the
+            # integrated (b6, merged by hand with mips2c_trace_argsp.patch, git history): the current files are the
             # patched view; the baseline = current mips2c with each ret_abi hunk inverted (ret_patch.py replacement pairs)
             print('     ret_abi.patch already integrated: functional checks run on the current mips2c.py / gamelink.py / fret.txt')
             if os.path.exists(pa) and open(os.path.join(PORT, 'src', 'game', 'fret.txt')).read() != open(os.path.join(ABI, 'fret.txt')).read():

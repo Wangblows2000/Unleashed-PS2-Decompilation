@@ -1,5 +1,5 @@
 #!/bin/sh
-# Focused test of selective dc_mips_argsp publication (src/prof/patches/mips2c_trace_argsp.patch).
+# Focused test of selective dc_mips_argsp publication (mips2c_trace_argsp.patch, git history).
 # usage (from ports/dreamcast): tools/memguard.sh 1000 sh tests/asm_c/run_argsp.sh
 #   MASKS=<link-aware argmask_eff> (default build-sh4/am/argmask_eff_fsl.txt: tools/prof/eff_linkaware.py output)
 #   MIPS2C=<patched mips2c.py>     (default build-sh4/tp/all/mips2c.py: tree + float_return + struct_spill + trace_argsp)

@@ -1,4 +1,4 @@
-/* Host equivalence test: src/platform/dc_ps2timer.c (no 64-bit division, src/prof/patches/dc_ps2timer.patch applied)
+/* Host equivalence test: src/platform/dc_ps2timer.c (no 64-bit division; dc_ps2timer.patch, git history)
  * vs the original u64 formulas (old_*, the patch's removed lines, inlined here as the oracle).
  * usage (from ports/dreamcast): tools/memguard.sh 300 sh -c 'cc -O2 -Itests/asm_c/kosstub tests/asm_c/test_ps2timer.c -o build-sh4/test_ps2timer && build-sh4/test_ps2timer' */
 #include <stdint.h>

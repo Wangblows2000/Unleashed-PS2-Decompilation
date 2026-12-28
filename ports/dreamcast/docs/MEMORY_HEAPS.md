@@ -2,8 +2,7 @@
 
 All addresses are PS2 VAs. Decoded from the MIPS binary (disassembly), not from the decomp C++ (the
 `src/gameplay/Heap_Alloc_000D6550.cpp` etc. match the binary; symbol names in `symbols.txt` near 0xD46D0 are wrong
-(`FileIoSyncManager_CreateInstance` covers 0xD46D0-0xD6BD0, which is really the heap manager)). Sizes marked
-"UNMEASURED" are estimates until `dc_heap_report` (below) is run on device.
+(`FileIoSyncManager_CreateInstance` covers 0xD46D0-0xD6BD0, which is really the heap manager)).
 
 ## 1. Boot chain: who creates the main block
 
@@ -96,68 +95,13 @@ PS2 expected block A: `24 MiB - 0x80` (arena ~23-24 MiB after 0x8000-step retry)
 (cfg0), ~15.9 MiB in stage cfg3, ~13.3 MiB in town (cfg6): TEMP is where the bulk (stage geometry/scripts, Havok, loaded files via
 default `new`) lives. Stage-resource heaps proper (PS2): AREA1..4 (cfg3: 2.4 MiB + 1.1 MiB + 10 KiB + 1 KiB; town: 4.7 MiB + 3 MiB) + PLAYER (0.68 MiB) + PARTICLE (1.6 MiB) + TEMP_SMALL (1.5 MiB).
 
-## 4. Failure with a small block (measured symptom: block 1.3-2.4 MiB, `new` returns 1)
-
-1. MemInit sets block A = arena largest-free - 0x80 (~2.3 MiB on DC). No comparison with the config total.
-2. cfg0 needs 6.61 MiB fixed (STATIC alone 4.3 MiB). `D61D0` lays out heaps sequentially from the block base: STATIC (heap 1) region
-   already extends past the block end, and every following heap descriptor (+0/+4) points beyond the block into other DC memory.
-3. `s1` goes negative; heap 11 (`-2`) calls `D5F50(desc, s0, s1)` with `size = s1 & ~0x3F` (negative/huge u32) and writes
-   its first block header at `(s0+0x3F)&~0x3F` (beyond the block) = silent memory corruption of whatever follows.
-   Heap 10: `size/3` pool carve + header init write into foreign memory also.
-4. `new`: `Heap_Alloc` goes `D53D0`/`D5460`. For size<0x35 `D5570`/`D5630` read pool fields in the garbage descriptor; `D5BE0` walks a free list
-   whose head/headers were overwritten by other data. A result of `1` is a corrupt pool/free-list value (not a real pointer; Heap_Alloc returns `r` unchecked,
-   `operator new` has no OOM handler in this path). `D5BE0` returns 0 only if the list is empty.
-5. Also `Heap_Alloc` byte stack `D_00872C90` lives in the PSDATA window; a stray write into that window corrupts the heap id (not observed, noted).
-Conclusion: not a bug in the allocator; the configuration (sum of fixed heaps) must fit the block. No code checks it.
-
-## 5. DC memory plan (historical, 2026-12-07: an early plan with 2.4 MiB arena targets; superseded by MEMORY_FIT.md §11 and §16-19, stock 16 MiB with code + ANON paging)
-
-### Current RAM budget (measured: `build/unleashed.elf`)
-| item | MiB |
-|---|---|
-| .text (translated MIPS->SH-4, u64 GPR model) | 6.68 |
-| .data+.bss | 0.75 |
-| PSDATA window (SLUS [0x600000,0x9A6980), 4 TLB pages) | ~4.0 (3.65 data+bss image rounded to 1 MiB pages) |
-| scratchpad/vu mem/KOS/stack | ~0.5 |
-| **free for the arena** | **~2.4** (matches measured) |
-
-Moving content out of main RAM:
-* Sound banks / ADX: on PS2 they sit in IOP/SPU2 memory, **not in EE heaps** -> no main-heap saving; AICA RAM (2 MiB) is for the port's own audio buffers only.
-* Textures: on PS2 the CPU-side copies are loaded by the area/PLAYER/CSD loaders into heaps and uploaded to GS by DMA. The port's converted `.DT` (pvrtex VQ) go straight to VRAM (8 MiB, `dc_tex.c`); frees the texture share of CSD (UI), PLAYER, AREA1..4 and PARTICLE after upload. UNMEASURED; textures are the largest share of AREA heaps (estimate 50-70 percent).
-* Main-RAM blockers: .text 6.7 MiB (u64 registers double SH-4 code; `-Os`/32-bit register model/overlay of cold code could free 2-3 MiB) and PSDATA 4 MiB (data/bss image; the zero-fill bss part need not be backed twice).
-
-### Which heaps must stay in main RAM
-All (descriptors, block headers, objects hold pointers/vtables). Only the **bulk payload** of textures (-> VRAM) and streamable stage data can leave; stage geometry (VU1 data in the port goes through `dc_ps2hw`), Havok and scripts stay in TEMP/AREA.
-
-### Proposed DC configuration (main-RAM bytes, targets until measured). Tier A = current 2.4 MiB arena, Tier B = after .text/PSDATA reduction frees ~3 MiB (arena ~5.5 MiB)
-| heap | PS2 cfg1 title | DC title A | DC title B | PS2 stage cfg3 | DC stage B (min viable, UNMEASURED) |
-|---|---|---|---|---|---|
-| HSM | 0.4 KiB | 1 KiB | 1 KiB | same | 1 KiB |
-| STATIC | 4.3 MiB | 0.55 MiB | 1.2 MiB | same | 1.2 MiB (persistent) |
-| MESSAGE | 64 KiB | 48 KiB | 64 KiB | 64 KiB | 64 KiB |
-| PLAYER | 700 KiB | 64 KiB | 128 KiB | 700 KiB | 350 KiB |
-| CSD | 200 KiB | 200 KiB | 200 KiB | 300 KiB | 128 KiB |
-| PARTICLE | 1000 KiB | 32 KiB | 64 KiB | 1.6 MiB | 400 KiB |
-| AREA1 | 820 KiB | 160 KiB | 256 KiB | 2.4 MiB | 1.0 MiB |
-| AREA2 | 820 KiB | 64 KiB | 128 KiB | 1.1 MiB | 0.5 MiB |
-| AREA3 | 820 KiB | 32 KiB | 64 KiB | 10 KiB | 10 KiB |
-| AREA4 | 1 KiB | 1 KiB | 1 KiB | 1 KiB | 1 KiB |
-| TEMP_SMALL | 1.8 MiB | 128 KiB | 256 KiB | 1.5 MiB | 384 KiB |
-| TEMP (remainder) | ~17 MiB | ~0.5 MiB | ~1.5 MiB | ~16 MiB | ~1.5 MiB |
-| total | ~24 MiB | ~2.3 MiB | ~5.3 MiB | ~24 MiB | ~5.5 MiB |
-
-Stage minimum depends on actual usage; stage heaps cannot be validated at <= 5.5 MiB without streaming. Treat these as the starting point and tune from measured high-water marks.
-
-### Patch points (no game-logic change; platform data/hook only)
-1. **Arena size**: replace `lui v0,0x180` at **0x4FE70C** (`skeleton+0x18 = 0x1800000`) by a DC budget (build-time constant, e.g. 0x520000), or better leave the code and make the `func_00501260`-based callback `0x5017F0` (+0x10 in table copied by `E4220`; registered at **0x4FF4B4**) clamp to DC size. This removes the 64 KiB retry loop.
-2. **Per-mode sizes (main fix)**: overwrite the **config arrays at 0x7A65E0..0x7A6750 (12 x 0x30 bytes)** inside the PSDATA window before MemInit runs (i.e. in `dc_psmem` data setup, or a hook in front of `D6080` at the call site **0x4FE75C**). Same layout (12 s32 per cfg, -1/-2 sentinels), so `D61D0` is unchanged. Keep cfg0 (boot) and the F/R sentinels semantics; table 0x753F90 stays.
-3. **Safety check** (new platform code, not in the game): after MemInit, assert `sum(fixed(cfg_k) w/ F substituted by cfg0) < block A size` for all k; log and halt otherwise (the original never checks). The check must also verify heap 11 `size > 0`.
-4. **Measurement hook** in the DC platform (`dc_heap_report`): after each `D61D0` return (call sites 0xE7B... in modes) and at stage loaded, call `D63B0/D63D8/D6428` for i=0..11 (size, largest free, total free); log high-water to size the table in step 2.
-5. **Texture upload free**: intercept in the DC texture path (the loader that fills area/PLAYER/CSD heaps) to free the CPU texture buffer after VRAM upload (`dc_tex.c`), never altering pointer lifetime assumptions of the original (verify the original does not re-read texture bytes; most GS-uploaded textures are freed by their loaders after DMA).
-6. **Block B** (`gp-0x52EC`) is unused: ignore (hook +0x20 can return NULL).
-7. Do not re-patch `Heap_Alloc`/`D61D0`; keep descriptor semantics (STATIC persists, heaps 2..11 are wiped at each mode switch = zero objects may survive a switch, so lifetime of nothing outside STATIC changes).
-
-## 6. Open items (cheap to verify next)
-* Run measurement hook with a minimal config (title = cfg1 at Tier A sizes) to confirm title fits and fix high-water marks.
-* Identify the file-request heap-id field (+0xA0) setters per resource type to map loaders to AREA1..4 (only 6 direct pushes identified; the dynamic pushes at 0xD4914, 0xFD3A4, 0x218EC4, 0x21DAEC, 0x2407F4, 0x4FE7B4 take the id from objects).
-* Confirm MClearResult uses cfg 8 (inferred from instruction before the `D61D0` call at 0x4ADFD8) and the exact stage-id to cfg mapping of Message_/MActionSonic selectors.
+## 4. On the Dreamcast
+- `func_000D61D0` never checks that the fixed sizes fit the block: on a smaller block the later heaps lie past its end and `new` returns garbage. So the port keeps
+  the PS2 layout: the heap runs at PS2 size in demand-backed memory (`EndOfHeap` 0x01F30000, docs/MEMORY_FIT.md "Current layout"), on stock 16 MiB.
+- `src/platform/dc_heapcfg.c` wraps `func_000D61D0`: heaps 0-10 keep their PS2 size and place in every configuration, because the game reads objects across a
+  switch (a STATIC object holds an array of config 0's TEMP_SMALL); only TEMP, the last heap, may differ. It scales sizes only if the block were too small.
+- An allocation that fails stops the game with heap, size and descriptors on the serial line (`HEAP EXHAUSTED`); the original has no check.
+- Free pages of emptied heaps go back to the pool (`src/mem/dc_heaprel.c`), the free lists have a native shadow (`src/mem/dc_heapshadow.c`).
+- Textures leave main RAM: they are stored in PowerVR form and loaded to VRAM (docs/PVR.md).
+- `HEAPLOG=1` logs the owners of allocations, `tests/mem/heapws.py` which pages they keep in use.
+- Not confirmed: that MClearResult uses config 8 (inferred from the instruction before the call at 0x4ADFD8).

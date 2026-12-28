@@ -1,4 +1,4 @@
-/* Selective dc_mips_argsp publication (src/prof/patches/mips2c_trace_argsp.patch), executed on the host with real game
+/* Selective dc_mips_argsp publication (mips2c_trace_argsp.patch, git history), executed on the host with real game
  * code translated by mips2c: caller func_008424B0 (static init) passes args 9-13 on its stack and calls
  * func_00553B30, which reads arg 9 at its incoming sp+0 (`lw v1, 0x0(sp)`, no own frame) and stores it to obj+0x18
  * (arg 10 at +8 -> obj+0x1C). run_argsp.sh links the variants:

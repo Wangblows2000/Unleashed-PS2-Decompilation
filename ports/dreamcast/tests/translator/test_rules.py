@@ -563,7 +563,7 @@ try:
 finally:
     shutil.rmtree(tmp)
 
-# 12. MIPS2C_NAMED (src/prof/patches/mips2c_named.patch): config/symbols.txt names take the argmask row of their address
+# 12. MIPS2C_NAMED (mips2c_named.patch, git history): config/symbols.txt names take the argmask row of their address
 # at call sites (masked cast, selective dc_mips_argsp) and in their own definition; MIPS2C_NAMED=0 keeps the universal
 # 8+8 call / definition for names.
 ASMN = """#include "common.h"
@@ -621,7 +621,7 @@ finally:
         else: os.environ[k] = v
     mips2c.load_tables(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
 
-# 13. native-prototype argument masks (src/prof/patches/argmask_proto.patch): gamelink.native_proto() reads the
+# 13. native-prototype argument masks (argmask_proto.patch, git history): gamelink.native_proto() reads the
 # extern "C" definition of the native callee and accepts only 32-bit scalar parameter / return types.
 tmp = tempfile.mkdtemp()
 try:
@@ -649,7 +649,7 @@ try:
 finally:
     shutil.rmtree(tmp)
 
-# --- 14. argmask: MI secondary vtables in the slot unions; ARGMASK_CLOBBER=1 (src/prof/patches/argmask_clobber.patch):
+# --- 14. argmask: MI secondary vtables in the slot unions; ARGMASK_CLOBBER=1 (argmask_clobber.patch, git history):
 # MIPS calling-convention liveness (a return edge drops the caller-saved argument registers the callee may write unless
 # the function's own code reads them after the call), exact delay slots, syscall a0-a3 t0, ldl/ldr pairs. A synthetic
 # image runs through the real argmask.main() (rabbitizer: ~/src/venv python); ARGMASK_PY= selects the file under test ---
@@ -790,7 +790,7 @@ if os.path.exists(vpy):
               (d.get('001000C8'), d.get('001002B0')) == ((2, 0), (2, 0)), str((d.get('001000C8'), d.get('001002B0'))))
         check('argmask tail: a j target that stays a label gets its node row too (unused name; self loop reads nothing)', d.get('001002B8') == (0, 0), str(d.get('001002B8')))
     else: print('info argmask: tail-call entries not in the file under test')
-    # 64-bit ABI scans cover the whole function extent (src/prof/patches/argmask_w2k.patch): newlib _strtod_r reads
+    # 64-bit ABI scans cover the whole function extent (argmask_w2k.patch, git history): newlib _strtod_r reads
     # ratio()'s double v0 at +0x950 and hung in its correction loop while the scans stopped at +0x800
     check('argmask 64-bit: a v0 read wide after a call past +0x800 of the caller marks the callee w',
           rawL.get('00100980', [])[-1:] == ['w'], str(rawL.get('00100980')))

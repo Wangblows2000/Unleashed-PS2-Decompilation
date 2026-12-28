@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """run_patched.py PATCHED.py REAL.py [args...] -- run a patched copy of a tools/ script as if it were REAL.py
 (__file__, sys.path[0] and sys.argv[0] point at the real script, so its relative paths and sibling imports resolve
-in the real tree). Used to test translator patches (src/prof/patches/) without editing lead-owned files.
+in the real tree). Used to test translator patches without editing lead-owned files.
 Sibling imports of the patched script itself (e.g. argmask.py's `import mips2c`) can be redirected with
 RUN_PATCHED_MODULES=name=path[,name=path]."""
 import importlib.util, os, sys

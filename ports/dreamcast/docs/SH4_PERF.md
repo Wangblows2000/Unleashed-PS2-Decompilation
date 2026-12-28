@@ -236,7 +236,7 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
 - Negative control FAIL as required (3,369). Indirect (jalr) sites stay 8+8: per-site receiver classes would be
   needed.
 
-## Patches / proposals (src/prof/patches/)
+## Patches / proposals (applied or dropped; the patch files are in git history)
 - softfp_abi.md: P0 correctness, translated soft-float loses the high word of every double (fixed by the lead for b5;
   b5 follow-up section: prototypes, RZ, SH-4 numbers, move conditions).
 - float_return.patch + argmask_struct_spill.patch (float_return.md): P0, f0 returns of binary-translated functions
@@ -673,7 +673,7 @@ An ordinary mesh runs ~330 lines of code (32 bytes each) against 256 in the inst
     python3 tools/prof/meshlines.py ELF OUT/cachesim_0.trc [--only build_state,view_get --lines]     # ~25 s, trace=3, sh-elf tools in PATH
 
 Per function: lines and bytes run in a mesh, misses, lines run in at least half of its meshes; `--lines` lists every line with its share of the meshes, the bytes run and the source line. Bytes per line far
-below 32 = rare code between hot code. Traces (laptop): `/media/wobbles/MAINSTORAGE/dcport/runs/hw-top/{drt,egbt}_hs5/cachesim_0.{trc,dtr}` (Dragon Road, Egg Base, f1745fb99, 3 updates), ELF `../hs5.unleashed.elf`.
+below 32 = rare code between hot code. Traces (laptop): `runs/hw-top/{drt,egbt}_hs5/cachesim_0.{trc,dtr}` (Dragon Road, Egg Base, f1745fb99, 3 updates), ELF `../hs5.unleashed.elf`.
 Judge a change by a replay with the function order searched anew on both sides (`order_text.py --keep`, `-o` to a copy), then by one `ab.py` pair.
 
 ### Size of the native code (hw-tight 2026-12-25; estimates, nothing measured in a run yet)

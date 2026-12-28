@@ -1,5 +1,7 @@
 # P0: translated PS2 soft-float (libgcc fp-bit) loses the high word of every double
 
+Patch files named here that are not in this directory are in git history (9a988fe64).
+
 Owner of the fix: lead (tools/argmask.py, tools/mips2c.py, tools/gamelink.py, src/game/force_bin.txt).
 Replacements: src/game/asm_c/softfp_*.cpp + softfp.h (moved there 2026-12-08, linked with ASM_C=1; was asm_c/softfp/)
 plus tests/asm_c/run_softfp.sh (host differential test), tests/asm_c/sh4_bench_softfp.sh (SH-4 benchmark).

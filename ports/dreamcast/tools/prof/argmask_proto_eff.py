@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """argmask_proto_eff.py GAMELINK_PY ARGMASK_IN ARGMASK_OUT -- offline application of the native-prototype mask rule
-(src/prof/patches/argmask_proto.patch: decomp callees and SDK alias rows) to an argmask file, against the LAST link (build/game/objs.list, read only):
+(argmask_proto.patch, git history: decomp callees and SDK alias rows) to an argmask file, against the LAST link (build/game/objs.list, read only):
   * the rule itself is GAMELINK_PY's native_proto() (the patched tools/gamelink.py copy), loaded as a module;
   * a row is narrowed only where the link used the native decomp unit for the address: its object is in objs.list and
     holds the first strong definition of func_<addr> (and of every symbols.txt name of the address), i.e. what

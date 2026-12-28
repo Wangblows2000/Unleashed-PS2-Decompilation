@@ -4,7 +4,7 @@
 # sites the translator generates.
 # usage (from ports/dreamcast):  tools/memguard.sh 1500 sh tests/asm_c/run_softfp.sh
 #   MASKS=<argmask file>  default build/game/argmask_eff.txt, else build-sh4/am/argmask_f.txt (tools/argmask.py of the
-#                         current tree + src/prof/patches/float_return.patch)
+#                         current tree + float_return.patch, git history)
 #   MIPS2C=<mips2c.py>    default: the patched copy build-sh4/tp/mips2c.py when present, else tools/mips2c.py
 #   SOFTFP_N=<pairs>      random operand pairs (default 2000000)
 #   SOFTFP_RM=rn          run under round to nearest instead of round toward zero (the game's FPSCR.RM, src/main.c, which the

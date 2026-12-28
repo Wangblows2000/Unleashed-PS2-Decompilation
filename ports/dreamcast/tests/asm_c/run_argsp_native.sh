@@ -1,5 +1,5 @@
 #!/bin/sh
-# Test of skipping dc_mips_argsp before decomp C/C++ callees (src/prof/patches/argsp_native.patch, on the merged tree).
+# Test of skipping dc_mips_argsp before decomp C/C++ callees (argsp_native.patch, git history, on the merged tree).
 # usage (from ports/dreamcast): tools/memguard.sh 1000 sh tests/asm_c/run_argsp_native.sh
 #   GAMELINK=<patched gamelink.py> (default build-sh4/tp/an/gamelink.py = tools/gamelink.py + argsp_native.patch)
 #   SCAN=1  also run tools/prof/argsp_readers.py (every linked object; slow)

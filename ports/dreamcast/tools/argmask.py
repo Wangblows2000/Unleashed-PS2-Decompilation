@@ -21,7 +21,7 @@ an overlay region, overlay classes' vtable entries and overlay code pointers rea
 missed (vtables / pointers) or read as FULL (calls). Without the BINs the default mode skips them (sound only while
 the unions stay FULL); ARGMASK_CLOBBER=1 requires them.
 
-ARGMASK_CLOBBER=1 (src/prof/patches/argmask_clobber.patch): MIPS calling-convention liveness instead of "calls keep
+ARGMASK_CLOBBER=1 (argmask_clobber.patch, git history): MIPS calling-convention liveness instead of "calls keep
 every register". A call's return edge drops the caller-saved argument registers (a0-a3, t0-t3, f12-f19: undefined
 after a call under the EE ABI) that the callee may write (transitive may-def summary; a register it provably preserves
 keeps its pre-call value in the original too, e.g. hand-written asm relying on a leaf), EXCEPT those the function's

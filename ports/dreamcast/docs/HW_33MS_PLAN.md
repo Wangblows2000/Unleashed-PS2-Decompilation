@@ -3,7 +3,7 @@
 **Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
 
 The plan of 21 Dec 2026 is closed. State and what is left: HANDOFF.md; finished studies: docs/PERF_STUDIES.md. Full text of the plan: git history (9a988fe64).
-The console factor below is the one the estimates use.
+The console factor below (x 1.22) is the one of this plan; the "expected" values of the release in HANDOFF.md use x 1.34.
 
 ## Console figures of 2026-12-24 (user's photos, bench disc f8850b7ef by its figures; frame skip off)
 

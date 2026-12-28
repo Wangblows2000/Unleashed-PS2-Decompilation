@@ -96,7 +96,7 @@ Fix: translate the owners from the binary (force_bin), which keeps the original 
 
 ### 2. FPU rounding mode (`fpscr_round_zero.patch`)
 KOS `startup.S` loads FPSCR 0x00040000 (DN=1, RM=nearest). New threads copy the creator's FPSCR (KOS irq.c thread context init).
-The EE COP1 rounds toward zero (docs/HW_MAP.md "known diff"). dc_vu1 already switches to RM=zero for VU code.
+The EE COP1 rounds toward zero (known difference). dc_vu1 already switches to RM=zero for VU code.
 The patch sets RM=01 at the top of main(), before any thread exists. Codegen checked: FR/SZ/PR are preserved (`and 0x380000`).
 Needs a reference-trace comparison (player movement) to quantify the drift that is removed.
 

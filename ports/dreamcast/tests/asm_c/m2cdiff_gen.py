@@ -33,9 +33,9 @@ U8F8 = ', '.join(['u32'] * 8 + ['f32'] * 8)
 stubs = {}     # stub name -> (rt, [arg types], callee)
 dummies = set()
 # callee view (M2CDIFF_VIEW=file of `callee ni nf [argsp]`): such a callee's stubs record only its first ni int / nf
-# float arguments, the ones it reads (native prototype or mask row: src/prof/patches/argmask_proto.patch,
+# float arguments, the ones it reads (native prototype or mask row: argmask_proto.patch, git history,
 # mips2c_named.patch), and dc_mips_argsp only when argsp = 1 (mask column 4; default 1)
-# M2CDIFF_S1=1 (src/prof/patches/argmask_clobber.patch): both variants get `S1_CLOBBER;` after every call line (direct
+# M2CDIFF_S1=1 (argmask_clobber.patch, git history): both variants get `S1_CLOBBER;` after every call line (direct
 # stub, h_resolve, typed computed call), which sets the caller-saved argument registers (a0-a3, t0-t3, f12-f19) to
 # poison values: the MIPS calling convention leaves them undefined after a call, so the comparison then proves a mask
 # narrowing exact under that convention (values the translation carries over a call are the same poison in both

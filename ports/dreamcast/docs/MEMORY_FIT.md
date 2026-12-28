@@ -1,6 +1,28 @@
 # Fitting the game into the stock 16 MiB Dreamcast
 
-Owner: memory-fit workstream (src/mem/**, tests/mem/**). Heap config tables: docs/MEMORY_HEAPS.md. Stock 16 MiB is the only target (`RAM32=1` / `--ram32` are hard errors). Condensed 2026-12-14: the RAM32-era census, heap-layout and budget sections (old 1-11, 13, 14, 16, 17.1-17.2) were removed; `git log -- ports/dreamcast/docs/MEMORY_FIT.md` has them. Kept: CLZ1 cold pages (12b), ANON demand-backed memory (15), the 16 MiB design (17.3), the VRAM L2 (18), zram/ANON paging (19), VRAM store (20), and the DR main-RAM map (21). All timings are emulator numbers (Flycast, framebuffer emulation on); the real-hardware list is at the end.
+Files: src/mem/**, src/platform/dc_psmem.c, tests/mem/**. The game's own heaps: docs/MEMORY_HEAPS.md. Stock 16 MiB only (`RAM32=1` / `--ram32` are hard errors).
+
+## Current layout (release `52676467f`; from the code and its serial log)
+
+| Region | Size | Where it is set |
+|---|---|---|
+| Image (`_end` 8c2230a0 game, 8c22a7a0 diagnostic) | about 2.1 MiB from 8c010000 | limit `END_LIMIT` 8c237000 (Makefile, checked by tools/place.py after each release link) |
+| Code frames: pages of `.cold` and of the overlays | 25 x 64 KiB | `DC_COLD_FRAMES` (dc_cold.h) |
+| ANON pool: PS2 data window from 0x700000 and the whole PS2 heap up to 0x01F30000, frames only for touched pages | 11,904 KiB = 186 x 64 KiB | what is left above the reserve (dc_psmem.c) |
+| KOS heap reserve | 560 KiB release, 1,152 KiB dev | `PSHEAP_RESERVE_ANON`; when it is full, dc_kosspill.c takes frames of the pool |
+
+The game's heaps keep their PS2 addresses and sizes. What does not fit goes, in this order of cost:
+
+1. **Code** (`.cold`): CLZ1 pages on the disc (12b), read into a code frame; `L2_HEAD` 22 pages lie in VRAM for good, other pages that lose their frame go to
+   free VRAM (the adaptive L2; never fewer than `L2_FLOOR` 8 slots). Order of the pages: `src/mem/cold_order.txt`. Code comes in by 4 KiB parts (20.12).
+2. **Unchanged file pages** (ANON): dropped, read again from the disc or from the VRAM L2 (19.2, docs/GDROM.md "Stage play without the disc").
+3. **Changed pages**: compressed (dc_zram.c) into 2 KiB blocks, first in VRAM (13 frames of 64 KiB, `DC_GS_PVR_ZVRAM`, given up under texture pressure; at most `DC_ZV_MAX` 32), then in pool frames.
+4. **Pages the codec refuses**: uncompressed in VRAM slots (raw tier, 19.20).
+
+VRAM (8 MiB): PVR buffers (vertices 1,043 KiB and 32 KiB, docs/PVR.md "Two buffer sets of unequal size"), two framebuffers, captures and textures; the stores above take the rest and give it back when textures need it.
+
+**The sections below are the record of how this was built** (10 to 27 December, emulator figures). Each says what held at its date; sizes and counts in them
+(slots, zframes, reserve, pool) are not today's. Where they differ, this section and the code hold.
 
 ## 12b. COLD.BIN as CLZ1 pages (integration17, 2026-12-14)
 
@@ -106,7 +128,7 @@ Tests:
    refill measured for `.cold`: 33 ms emulator, hardware unmeasured.
 5. **Refill needs random access, and the disc has none.** Every ONEPS2.AFS entry on the DC disc is a DCZ1 deflate stream (583 DCZ2
    segment lists, `cri_adxf_dc.c`); re-inflating one 64 KiB page would mean inflating the entry from its start (up to several MB).
-   Build-time fix, same idea as `.cold` DCC1: a new entry type (DCZ3) of independently deflated blocks of 64 KiB inflated size plus a
+   (Built differently: DCZ2 / DCZ4 entries, streams cut at 64 KiB.) Plan then, same idea as `.cold` DCC1: a new entry type (named DCZ3 here, not today's DCZ3) of independently deflated blocks of 64 KiB inflated size plus a
    block index, written by `build_dc_afs.py`; the reader inflates sequential reads exactly as today and refills a single page with one
    chained GD-ROM read plus one block inflate (21.7 ms in the emulator for 64 KiB). The loader records `{va, len, entry id, inflated offset}`
    in the extent list, so frames are refilled from the entry's inflated offsets. Entries read stored (not deflated) refill directly.
@@ -184,23 +206,9 @@ What is left for the working set is about 10 frames; that is the thrash.
 - Refused frames touched per clock pass (z2 `touched` counter: a pass clears the reference bit of refused frames too):
   3,487 touches in about 1,350 passes = 2.6 of the 59 refused frames per pass. **About 56 refused frames are cold.**
 
-### 19.2 Next (roadmap)
-
-1. **The cold incompressible frames** (about 55-56; 41 in TEMP, 37 of them CLEAN file reads in 0x1700000-0x19FFFFF held
-   from the load through gameplay; also STATIC 3, AREA1 3, PLAYER 2, AREA2 1). They hold 3.5 MiB while the working set
-   gets about 10 frames: that is the 830 ms/s.
-2. **Free ARAM/VRAM budget**: sound RAM none in DR (2 MiB = 4 KiB ARM stub + 1,680 KiB SPU2 mirror + stream rings; z1/z2
-   log `AICA MISS stream CHN.AIX: no AICA channel / sound RAM`). VRAM: 594 KB minimum free in the DR load (textures 1.1-1.2
-   MB, RTT 1 MB, cold L2 1,792 KiB), so at most 9 raw pages, and a texture spike would then evict. Raw eviction to
-   ARAM/VRAM over DMA can hold at most about 9 of the 55 frames: not the fix.
-3. **Fix: drop CLEAN file-backed pages, re-read on touch** (17.2 item 6, 17.3). A refused CLEAN page is dropped at no CPU
-   cost (no compress); `dc_vm_note_file` records {va, AFS entry, offset}; a touch re-reads it through a thread-context
-   ANON page-in (the `dc_cold` pager path; raw-stored entries with one read, DCZ1 entries need DCZ3 blocks). Measured
-   touch rate of these frames: 2.6 per pass (rare), so re-reads happen mostly at the next load. Expected: about 55 more
-   frames for the working set (10 -> 65); with the demand of 235 pages the compressed remainder falls from 163 pages to
-   about 50, and gameplay zram CPU from 830 ms/s to an expected under 100 ms/s (estimate, unmeasured). Dirty refused pages
-   (STATIC/AREA/PLAYER, about 15) stay resident.
-4. Cold frames stay at 16 (SH-4: 8 frames = 170 L2 hits/s, about 10% CPU).
+### 19.2 Clean file pages: dropped and re-read
+The fix for frames that hold file reads the codec refuses: a page still equal to its file is dropped without compression, `dc_vm_note_file` keeps {va, AFS entry,
+offset}, a touch reads it again in thread context. The reader needs entries cut into independent streams of at most 64 KiB (DCZ2 / DCZ4). Built in 19.3.
 
 ### 19.3 Done (2026-12-10, b47): clean file pages dropped, faster codec, chunked AFS
 
@@ -780,7 +788,7 @@ runs holding code pages before any texture was evicted.
   `sh tests/mem/l2policy_host.sh` (idle / keep stop at the floor, the movie release does not; churn model: 6 MiB,
   textures 2 MiB + a 640 KiB burst per frame -> the margin settles, no regrow after frame 100 until the quiet probe).
 
-### 20.5 Lent head slots at play end: head pages back from the disc (2026-12-21, ws-page; plan, not implemented)
+### 20.5 Lent head slots at play end: head pages back from the disc (2026-12-21, ws-page; done)
 
 **Evidence (laptop DR XL runs lap2b59dr / lap4519dr, 2b59475e / 4519c504).** After each play end the game runs
 ~20 s of result / reload code at ~170 disc page-ins per 10 s window. Of the 1,309 disc page-ins after the first
@@ -796,7 +804,7 @@ does here because of the lend (section 20.1, PH_LEND):
   pressure, refused when the incoming page is due later. A refused page is dropped, and its next use reads the disc
   (~34 ms).
 
-**Plan (src/mem/dc_cold.c play_watch / l2_reclaim; broad: every stage end, day and night).** At play end, keep a
+**Rule (src/mem/dc_cold.c play_watch / l2_reclaim; broad: every stage end, day and night).** At play end, keep a
 page pinned while its head slot is still lent. Unpin it in the tick where l2_reclaim copies it back
 (l2_unlend(p, 1)), not before. A head page then always has a copy, in its frame or in its slot. The frames stay
 pinned for the ~6 s the store takes to give the slots back. That is <= 18 of 29 frames, the same set as in play,
@@ -805,39 +813,6 @@ out-of-play disc page-ins on head-tier names (407 above) should go to ~0 in a DR
 ms/update and KOS low-water against lap4519dr.
 **Done** (0ddabf19, laphdr): DR XL disc reads 314 -> 227, 32.96 ms/update; 19 / 12 / 12 pages held at the three
 play ends, released over 1-8 ticks.
-
-### 20.6 Night round: night-tier promotion and a day pin trade (2026-12-21, ws-page; measured, not committed)
-
-**Tried** (on e476beb9; patch kept off-tree at dcport/tmp/ws-page/night_round.patch):
-- Night tier: coldpromote --night laph3c added 20 functions (13,802 bytes, 1,661 night play page-ins; 15 from rare).
-  Tiers: night 8.00-9.37, load ends at 21.54.
-- Day stage list: pages wholly inside the night tier were skipped by day, so that pin goes to the cluster tail /
-  play_hot.
-
-**Result** (laptop, laphdr / laph3c baselines):
-
-| Run | Change | ms/update | Updates ≤33.3 ms | Peak 240-update window | L2 copies in play | Disc reads |
-|---|---|---|---|---|---|---|
-| DR XL (lapndr) | regressed | 32.96 -> 33.73 | 86.2% -> 85.9% | 162.9 -> 164.4 | 28-30/s -> 38-42/s | 227 -> 275 |
-| Night 0x3C (lapn3c) | no gain | 104.27 -> 105.00 | — | — | 62.4/s -> 74.8/s | — |
-
-- DR XL: the skipped page 8 took 68 L2 copies by day (1 when pinned). play_hot pinned page 22 with the freed pin.
-- Night 0x3C: page 21 dropped from 171 to 32 L2 copies, but total L2 copies rose (the cluster shifted).
-
-**Findings.**
-- The night tier is not night-only. 11 of its 286 functions (2,164 bytes) take 209 page-ins in DR XL day play.
-  coldpromote keeps a name where it already is when it is in play or night, so code seen first at night stayed
-  in the night tier after day evidence.
-- Night 0x3C is CPU-bound, not paging-bound. Play window (fields 6055-8645): 102.6 ms/frame, 101.2 ms non-idle,
-  platform class 69% (71 ms/frame: VU1 VIF1 run, xfer_feed, vu1n_p2_S2, dma_chain1, ta_iv_fuse). Paging is
-  ~5%: l2_get 3.3 ms/frame and dc_vm_peek 1.9 ms/frame. The night gap to 33 ms is the render / VU1 path, not code
-  placement.
-
-**Plan.**
-- (a) coldpromote: day play evidence moves a night-tier name into play. play is pinned by day and by night, so
-  nothing is lost at night.
-- (b) Then retry the day skip of pages wholly inside the night tier: 1-2 day pins freed for play_hot.
-- (c) Night speed belongs to the render / VU1 workstreams.
 
 ### 20.7 Code pages in stage play: why a page was in neither RAM nor VRAM (2026-12-22, hw-thrash)
 
@@ -1455,7 +1430,7 @@ that L2 holds, 16 places a frame, 4 per cache colour (`mx_miss`, src/mem/dc_vmem
 parts copied 76 -> 54 (sums over the plays). Overlay pages, pages from the disc and pinned pages still take whole frames, so two free frames are
 left for them; when both are busy the four go back to the clock (`pick_victim`).
 
-## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
+## 21. Main RAM map of b53, ranked reductions, i12 (2026-12-13; history: today's map is at the top)
 
 **Sources.**
 - build-run/b53_dr/serial.txt: release build, stock 16 MiB, DR act 1 gameplay; census windows w19-w22.
