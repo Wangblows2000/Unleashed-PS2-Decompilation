@@ -710,7 +710,8 @@ c20: 4,188 calls replaced, 2,107 sent on. **Estimate, not measured in a run** (r
 an update less, 0.037-0.051 ms in every stage. `__vfprintf_r` is left out: too many ways to prove.
 The link rule keeps the ELF from before the step (build/prelit.elf); `make litcheck` runs `blkcheck.py --litpack` on the pair and fails on every difference that is not a known kind. Whole c20: 7,712 changed functions
 the same program, none left over (1,127 of them leave the address of a function called before in r0 / r1 at a return, counted and allowed). 120 functions damaged on purpose: 107 refused, the other 13 read by hand: the
-damaged instruction's register is not read again, no result changes. About 25 minutes with two processes on the busy laptop, so it is run before a merge and not in every link.
+damaged instruction's register is not read again, no result changes. Stretches that differ only in where equal constants are read are compared word by word, the others on symbols: `JOBS=5 make litcheck`, 1.5 minutes on the busy Deck
+(up to 350 MB a process). It also compares symbols, sections, data and every byte outside the functions, and plants 15 faults (instruction, constant, branch or call) that it must refuse. c25: 5,377 changed functions the same program, the rest equal byte for byte.
 Three refusals since: a word that code outside the functions taking part may load stays (c20: 5), a function some table enters in the middle stays (2), and only words that were free to move may change.
 
 Looked at and left: filling the empty delay slots (0.6 % of the instructions run are nops, about 0.02 ms could be had); Matrix4_Multiply for matrices whose last column is 0 0 0 1 (~30 of its

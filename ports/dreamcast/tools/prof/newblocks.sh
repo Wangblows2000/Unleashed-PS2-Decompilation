@@ -26,10 +26,10 @@ shift; shift; for M in "$@"; do [ -n "$D" ] && [ -s "$M/SOURCE" ] && continue   
   Q=(); for s in ${SCENES:-$(cd "$M" && ls *.trc | sed 's/\.trc$//')}; do [ -s "$M/$s.trc" ] && Q+=("$M/$s"); done; [ ${#Q[@]} -gt 0 ] || Q=($(ls "$M"/*.trc | sed 's/\.trc$//'))
   echo "newblocks: $(date +%T) and $M, ${#Q[@]} traces"; nice -n 15 python3 -B tools/prof/blkalign.py "$M/sym.elf" "$E" "${Q[@]}" --add -o "$T" && cp "$T" $L || cp $L "$T"
 done; rm -f "$T"
-# functions that ran and have no line: open ones, so that the next link says where their blocks lie
-T=$(mktemp) && cp $L "$T" && python3 -B tools/prof/blocks.py --open "$R/sym.elf" "${P[@]}" -o "$T" && awk '/^#/ { next } FILENAME == ARGV[1] { have[$1] = 1; next } !($1 in have)' $L "$T" > "$T.new" \
+# functions that ran and have no line: open ones, so that the next link says where their blocks lie (first way only: 2,000 lines, and as many units to compile again)
+[ -n "$D" ] || { T=$(mktemp) && cp $L "$T" && python3 -B tools/prof/blocks.py --open "$R/sym.elf" "${P[@]}" -o "$T" && awk '/^#/ { next } FILENAME == ARGV[1] { have[$1] = 1; next } !($1 in have)' $L "$T" > "$T.new" \
   && { cat $L "$T.new" | LC_ALL=C sort -s -k1,1 > "$T.all"; grep '^#' $L > "$T"; grep -v '^#' "$T.all" >> "$T"; cp "$T" $L; echo "newblocks: $(date +%T) $(grep -vc '^#' $L) lines, $(wc -l < "$T.new") of them open"; }
-rm -f "$T" "$T.new" "$T.all"
+rm -f "$T" "$T.new" "$T.all"; }
 [ -n "$D" ] || exit 0
 back() { echo "newblocks: $*: the list stays as it was"; cp "$D/before.txt" $L; exit 1; }
 nice -n 15 python3 -B tools/prof/blklines.py --pack $L --tmp "$D" --jobs "${JOBS:-2}" && [ -s "$D/new.elf" ] || back "no packed link"
