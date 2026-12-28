@@ -69,13 +69,43 @@ static uint32_t seen(const uint32_t *const p, uint32_t at, const uint32_t e, uin
                 o &= (uint32_t)(v[1] < win[0] - 2) | (uint32_t)(v[1] > win[1] + 2) << 1 | (uint32_t)(v[2] < win[2] - 2) << 2 | (uint32_t)(v[2] > win[3] + 2) << 3;
                 for (int j = 1; j < 7; j++) y = (y ^ p[8 * i + j]) * 0x9E3779B1u, y ^= y >> 15;
                 x += y; }
+            for (int j = 0; j < 3; j++) { const uint32_t *const a = p + 8 * (at - (uint32_t)j), *const b = p + 8 * (at - (uint32_t)((j + 1) % 3)); if (a[1] == b[1] && a[2] == b[2] && a[3] == b[3]) o = 1; }   /* (no area: near_batch's, to keep the winding) */
             if (!o) { n++; x ^= x >> 13; *h += x * 0x85EBCA6Bu; }
         }
         if (p[8 * at] >> 28 & 1) s = at + 1;
     }
     return n;
 }
-static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; } H; static dc_nnmesh_pk_t *const pk = H.pk; static uint32_t rec[40 * 5 * DC_NM1_VMAX + 32] __attribute__((aligned(32)));
+static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; int8_t dir[204]; } H; static dc_nnmesh_pk_t *const pk = H.pk; static uint32_t rec[40 * 5 * DC_NM1_VMAX + 32] __attribute__((aligned(32)));
+/* a culled mesh with random directions (dc_face.h), by strip_run and by plain_go: the triangles of the mesh without the batches faces() names, all records passed over */
+static uint32_t dmesh, daway, dboth, dbad;
+static void dirs(dc_vu1_t *const v, const int c, const uint32_t nt, const uint32_t at0, const float l0, const float h0, const uint32_t *const end) {
+    static uint32_t rk[40 * 5 * DC_NM1_VMAX + 32]; static dc_nnmesh_pk_t all[40]; const dc_nm1_t h = H.h; const uint32_t sg = sd, top[2] = { 0, 0 }, off = (uint32_t)(H.dir - (int8_t *)&H), e4 = (off + 5 * nt + 3) & ~3u; uint8_t m[40]; uint32_t na = 0, nn = 0;
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k; dc_rows_t *const r = S.r;
+    for (uint32_t i = 0; i < 5 * nt; i++) ((int8_t *)&H)[e4 - 5 * nt + i] = i % 5 < 3 ? (int8_t)(rnd() % 255 - 127) : (int8_t)(rnd() % (i % 5 == 3 ? 90 : 20));
+    memcpy(all, pk, sizeof all); r->cull = PVR_CULLING_CW; H.h.fmt |= DC_NM1_DIR; H.h.nwords = e4 / 4; FB.cull = ~0u;
+    const uint8_t *const f = faces(&H.h, pk, nt);
+    if (f) {
+        memcpy(m, f, nt); dmesh++;
+        for (uint32_t i = 0; i < nt; i++) { na += m[i]; const float *const W = r->R[3], *const g = h.grid; float w = W[3]; for (int j = 0; j < 3; j++) w += W[j] * (g[j] + (float)pk[i].q[j] * g[3]); nn += !m[i] && w - (float)pk[i].r * g[3] < r->lo && w > 0; }
+        daway += na; dboth += na && nn;
+        for (int j = 0; j < 2; j++) {
+            const uint32_t *pp = rec; uint32_t w1, w2;
+            kl = l0; kh = h0; anew(at0); v->tpc = 24; r->wok = 0; FB.cull = ~0u;
+            const uint32_t c1 = j ? plain_go(&H.h, gs_pvr_vu_run(0x1C, &S, 0), &pp, 0) : strip_run(v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0), e1 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3), n1 = seen(pool, at0, e1, &w1);
+            memset(pool + 8 * at0, 0xA5, 32 * (e1 - at0));
+            const uint32_t *q = rec, *pr = rk; uint32_t *o = rk, nk = 0;
+            for (uint32_t i = 0; i < c1; i++) { const uint32_t w = 5 * (all[i].ns >> 26); if (!m[i]) { pk[nk++] = all[i]; memcpy(o, q, 4 * w); o += w; } q += w; }
+            H.h.fmt = h.fmt; H.h.nb = (__typeof__(h.nb))nk; kl = l0; kh = h0; anew(at0); v->tpc = 24; r->wok = 0;
+            const uint32_t c2 = nk ? strip_run(v, DC_STRIP_CLIP, &H.h, pk, nk, &pr, top, 0) : 0, e2 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3), n2 = seen(pool, at0, e2, &w2);
+            memset(pool + 8 * at0, 0xA5, 32 * (e2 - at0));
+            if ((!j && c1 != nt) || c2 != nk || pp != q || (c1 == nt && q != end) || n1 != n2 || w1 != w2) if (dbad++ < 6) printf("FAR_EQ case %d: %s with directions: %lu of %lu batches, %lu away, %lu triangles, without them %lu\n", c, j ? "plain_go" : "strip_run",
+                (unsigned long)c1, (unsigned long)nt, (unsigned long)na, (unsigned long)n1, (unsigned long)n2);
+            memcpy(pk, all, sizeof all); H.h = h; H.h.fmt |= DC_NM1_DIR; H.h.nwords = e4 / 4;
+        }
+    }
+    H.h = h; r->cull = PVR_CULLING_SMALL; r->wok = 0; sd = sg;
+}
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | 1u | 1u << 18);
@@ -179,7 +209,7 @@ int main(int argc, char **argv) {
                     if (cc > c2 || (cc == c2 && ee != e2) || !eq16(pool, pool2, at0, ee - at0)) if (lbad++ < 6) printf("FAR_EQ case %d: %s, 16-bit u v (%lu): %lu batches, %lu entries, else %lu, %lu\n", c, i ? "plain_go" : "strip_run", (unsigned long)t16, (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)c2, (unsigned long)(e2 - at0));
                     memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
                 }
-                t16 = 0; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
+                t16 = 0; kl = l0; kh = h0; dirs(&v, c, nt, at0, l0, h0, p); kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
             }
             S.r->wok = 0; sd = sg; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0); inside += (kin & W_IN) != 0; deep += (kin & (W_DEEP | W_IN)) == W_DEEP; got = plain_go(&H.h, fr, &pp, kin); plain += got;
             const uint32_t e3 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); uint32_t w = 8 * at0; while (w < 8 * e3 && pool[w] == pool2[w]) w++;
@@ -204,6 +234,7 @@ int main(int argc, char **argv) {
     printf("FAR_EQ second layer: %lu meshes, %lu whole or only across an edge, %lu of them with a depth beyond the range of its scene; other entries or range than else %lu\n", (unsigned long)two, (unsigned long)tdeep, (unsigned long)tgrew, (unsigned long)tbad);
     printf("FAR_EQ lit: %lu entries batch by batch; %lu meshes without some triangles beyond an edge; meshes with other ones in one call %lu\n", (unsigned long)lits, (unsigned long)lout, (unsigned long)lbad);
     printf("FAR_EQ plain_go: %lu meshes with other entries than strip_run, %lu triangles seen in them; meshes with other triangles %lu\n", (unsigned long)gdif, (unsigned long)gtri, (unsigned long)gbad);
+    printf("FAR_EQ directions: %lu meshes, %lu batches turned away, %lu meshes with some and with batches at the near plane; runs with other triangles %lu\n", (unsigned long)dmesh, (unsigned long)daway, (unsigned long)dboth, (unsigned long)dbad);
     printf("FAR_EQ DONE\n");
     for (;;) thd_sleep(100);
 }
