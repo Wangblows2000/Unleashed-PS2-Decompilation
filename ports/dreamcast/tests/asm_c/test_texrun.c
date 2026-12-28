@@ -40,7 +40,8 @@ u32 func_00516560(u32 a, u32 b, float r) { const u32 t[4] = { 0x20, 0, 4, 0x10 }
 static u32 mark(u32 k) { __wrap_func_00527CE0((float)(k & 255) / 255.0f, (float)(k >> 8 & 255) / 255.0f, 0.5f); return 1; }
 u32 func_0051E640(u32 a, u32 b) { return mark(a / 64 + b); } u32 func_0051E810(void) { return 0; } u32 func_0051E9E0(void) { return 0; } u32 func_0052BC00(u32 a) { return 0; }
 u32 func_00522D50(u32 a) { return mark(W(a) + 77); } u32 func_00522D90(u32 a) { return mark(W(a) + 99); } u32 func_00531770(u32 a) { return 0; }
-u32 func_00524A50(u32 a) { return mark(W(a) + 1000); } u32 func_00529C50(float a, float b, float c, float d) { return 0; } u32 func_00529DB0(u32 a) { return 0; }
+u32 __wrap_func_00536390(u32);
+u32 func_00524A50(u32 a) { __wrap_func_00536390(W(W(a + 0x1C) + 4)); return mark(W(a) + 1000); } u32 func_00529C50(float a, float b, float c, float d) { return 0; } u32 func_00529DB0(u32 a) { return 0; }
 u32 func_0052A450(u32 a, u32 b) { return mark(H(a + 6) * 3 + H(b + 6)); } u32 func_0052C140(u32 a, u32 b, u32 c, u32 d) { return mark(a / 8); } u32 func_0052F940(u32 a, u32 b) { return mark(a / 8 + 500); }
 u32 func_0052C090(void) { const u32 w = W(0x0089C8F4u) ? 2 : W(0x0089C8F0u) ? 0 : 1; if (W(0x0089C958u) != w) { __wrap_func_00536420(w); W(0x0089C958u) = w; } return 0; }
 u32 func_00520B00(u32 a) { return mark(3000 + a); }
@@ -57,7 +58,12 @@ static u32 sum(u32 h, u32 v) { return (h ^ v) * 0x01000193u ^ h >> 13; }
 static void mat(u32 a) { for (int k = 0; k < 16; k++) F(a + 4 * k) = ((int)(rnd() % 2001) - 1000) * 1e-3f; }
 extern u32 texrun_n;
 /* what the chain leaves in the GS registers and in VU1's memory, summed at each mesh; the uploads in their order */
-static u64 gsr[128]; static u32 vu[1024 * 4], prog, chain_h, chain_n; static int chain_show; static u32 marks, badmarks, marks4;
+static u64 gsr[128]; static u32 vu[1024 * 4], prog, chain_h, chain_n, chain_pre; static int chain_show; static u32 marks, badmarks, marks4;
+/* microprograms: a number for the bits above 7 of the key and for the environment kinds, those of the rigid table behind; the prelit ones (bits 0x1800: 0x1000, none above but 0x2000, no
+ * environment map) read no colours of a material: what the chain has at 0x1F0-0x1F2 for them is not looked at */
+#define PGMS 0x00A20000u
+static u32 pre(void) { const u32 id = (prog - PGMS) / 32; return id == 16 || id == 48 || id == 816 || id == 848; }
+static void vu_seen(u32 *d) { memcpy(d, vu, sizeof vu); if (pre()) memset(d + 4 * 0x1F0, 0, 48); }
 static void gs(u32 r, u32 lo, u32 hi) { if (r != 0x3F) gsr[r & 127] = (u64)hi << 32 | lo; }
 static void chain(u32 t) {
     const u32 a = W(t), q = a & 0xFFFF, ad = W(t + 4), x = W(t + 12);
@@ -76,13 +82,14 @@ static void chain(u32 t) {
             static u64 g0[128]; static u32 v0[1024 * 4], p0;                                     /* a mesh marked as the one before but for its texture */
             if (x & 6) {
                 if (x & 4) { memcpy(v0 + 4 * 0x1FC, vu + 4 * 0x1FC, 64); memcpy(v0 + 4 * 0x3F8, vu + 4 * 0x3F8, 64); marks4++; }
-                int bad = !chain_n || p0 != prog || memcmp(v0, vu, sizeof vu);
+                static u32 v1[1024 * 4]; vu_seen(v1);
+                int bad = !chain_n || p0 != prog || memcmp(v0, v1, sizeof vu);
                 for (u32 k = 0; k < 128; k++) if (gsr[k] != g0[k] && k != 0x06 && k != 0x08 && k != 0x14 && k != 0x34 && k != 0x36 && k != 0x3B) bad = 1;
                 marks++; badmarks += bad;
                 if (bad && getenv("BAD")) { printf("BAD prog %d:", p0 != prog); for (u32 k = 0; k < 128; k++) if (gsr[k] != g0[k]) printf(" %x", k); for (u32 k = 0; k < 4096; k += 4) if (memcmp(v0 + k, vu + k, 16)) printf(" v%x", k / 4); puts(""); }
             }
-            memcpy(g0, gsr, sizeof g0); memcpy(v0, vu, sizeof v0); p0 = prog;
-            chain_n++; chain_h = sum(sum(chain_h, ad), prog); for (u32 k = 0; k < 256; k++) chain_h = sum(chain_h, ((u32 *)gsr)[k]); for (u32 k = 0; k < sizeof vu / 4; k++) if (vu[k]) chain_h = sum(chain_h, vu[k] + k); }
+            memcpy(g0, gsr, sizeof g0); vu_seen(v0); p0 = prog;
+            chain_n++; chain_h = sum(sum(chain_h, ad), prog); for (u32 k = 0; k < 256; k++) chain_h = sum(chain_h, ((u32 *)gsr)[k]); for (u32 k = 0; k < sizeof vu / 4; k++) if (v0[k]) chain_h = sum(chain_h, v0[k] + k); if (pre()) chain_pre++; }
         if (chain_show) printf("MESH %u %08x\n", chain_n, chain_h);
         return;
     }
@@ -107,12 +114,17 @@ static int run(int c, char **v) {
         rs = seed * 0x9E3779B97F4A7C15ull;
         memset((void *)(uintptr_t)0x00872000u, 0, 0x2000); memset((void *)(uintptr_t)0x0089C000u, 0, 0x3000); memset((void *)(uintptr_t)OBJ, 0, 0x10000);
         for (u32 a = 0x0076A000u; a < 0x0076D000u; a += 4) W(a) = 0x00A0E000u;                      /* program tables */
-        for (u32 k = 0; k < 256; k += 4) W(0x00A0E000u + k) = 0x00A0E100u + 16 * (k / 4 % 60);
-        for (u32 k = 0; k < 64; k++) W(0x00A0E100u + 16 * k) = k;
+        for (u32 rg = 0; rg < 2; rg++) for (u32 hi = 0; hi < (rg ? 0x100u : 0x320u); hi += 8) {
+            const u32 t = 0x00A30000u + 0x200 * (hi / 8 + 100 * rg), id = hi + 800 * rg;
+            for (u32 j = 0; j < 8; j++) W((rg ? 0x0076AF30u : 0x0076A2B0u) + 4 * (hi + j)) = t;
+            for (u32 lo = 0; lo < 128; lo++) W(t + 4 * lo) = id + (lo ? 1 + (lo - 1) % 7 : 0);
+        }
+        for (u32 id = 0; id < 1056; id++) { W(0x0076BC80u + 4 * id) = PGMS - 16 + 32 * id; W(PGMS - 16 + 32 * id) = 0x8000; }
+        for (u32 k = 0; k < 4; k++) W(0x0076BA30u + 4 * k) = k + 1;                                  /* the sides' constants */
         W(0x00768C88u) = 1; W(0x00768C8Cu) = 2; W(0x00768C90u) = 3; W(0x00768C94u) = 4; for (u32 k = 0; k < 64; k++) W(0x0089C6A0u + 4 * k) = k % 24; mat(0x00768BF0u);
         W(0x00873F48u) = CTX; W(CTX) = 0; H(CTX + 4) = 0; W(CTX + 0x24) = TAG; W(CTX + 0x2C) = W(CTX + 0x30) = BUF; W(CTX + 0x3C) = W(CTX + 0x40) = W(CTX + 0x44) = W(CTX + 0x48) = 0;
         dc_gp_at = 0;
-        const u32 n = 1 + rnd() % 14, nm = n + 4, how = rnd() & 3, calm = rnd() % 4;
+        const u32 n = 1 + rnd() % 14, nm = n + 4, how = rnd() & 3, calm = rnd() % 4, off = rnd() & 1, vf = rnd() & 1 ? 1 : rnd() & 1 ? 2 : 10;
         W(0x00873CC8u) = TEXN; W(TEXN + 4) = TEXE; for (u32 k = 0; k < 80 * 24; k += 4) W(TEXE + k) = rnd() & 0x1FFFFFFF;
         W(0x00873D48u) = rnd() & 3 ? 1 : 0; W(0x0089C964u) = ~0u; W(0x00872884u) = 2; W(0x00872894u) = W(0x00872898u) = 1;
         for (u32 k = 0; k < 4; k++) mat(MTX + 64 * k);
@@ -126,16 +138,20 @@ static int run(int c, char **v) {
             else { for (u32 k = 0; k < 0x100; k += 4) W(m + k) = rnd() & 0x3F00FFFF; W(m + 0x40) = rnd() % 5 ? 0 : 1u << (rnd() % 31); W(m + 0x44) = rnd() % 8 ? 0x10 : rnd() & 0x70; W(m + 0x50) = calm && rnd() % 4 ? 0x211 : rnd() & 0x20007FFF; }
             H(m + 0x56) = rnd() % 24; if (rnd() & 1) W(m + 0x60) = rnd(); if (rnd() & 1) W(m + 0x64) = rnd();
             if (!(rnd() % 5)) W(m + 4 * (rnd() % 28)) ^= 1u << (rnd() % 24);                         /* one bit of any word */
+            if (!(rnd() % 4)) W(m + 0x40) ^= 1;                                                      /* the other side */
+            if (!(rnd() % 4)) W(m + 4 * (rnd() % 12)) ^= 1u << (rnd() % 24);                         /* another colour */
+            if (off) W(m + 0x40) |= 8;                                                               /* no light: the course models */
+            if (!(rnd() % 12)) W(m + 0x50) = (W(m + 0x50) & 0xFF) | 0x2000;                          /* an environment map */
             H(m + 0x56) %= 24;
         }
-        for (u32 i = 0; i < 64; i++) { W(VENT + 8 * i) = rnd() % 24 ? 1 : 0x10000; W(VENT + 8 * i + 4) = VLST + 32 * i; W(VLST + 32 * i) = rnd() % 6 ? 1 : rnd() & 15; W(VLST + 32 * i + 4) = 3; W(VLST + 32 * i + 8) = MESH + 64 * i;
+        for (u32 i = 0; i < 64; i++) { W(VENT + 8 * i) = rnd() % 24 ? 1 : 0x10000; W(VENT + 8 * i + 4) = VLST + 32 * i; W(VLST + 32 * i) = rnd() % 6 ? vf : rnd() & 15; W(VLST + 32 * i + 4) = 3; W(VLST + 32 * i + 8) = MESH + 64 * i;
             W(MESH + 64 * i) = 0x004E4D31u; W(MESH + 64 * i + 4) = 12; }                             /* (a native mesh packet: leaves the constants alone) */
         static u32 nd, mx;
         for (u32 i = 0; i < n; i++) {
             const u32 s = SETS + 0x24 * i;
             if (!i || !(rnd() % 5)) nd = rnd() % 6;
             if (!i || !(rnd() % 4)) mx = rnd() & 3;
-            F(s) = F(s + 4) = F(s + 8) = 0.1f * i; F(s + 0xC) = 1.0f; W(s + 0x10) = nd; W(s + 0x14) = mx; W(s + 0x18) = rnd() % 6 ? i : rnd() % nm; W(s + 0x1C) = rnd() % 64; W(s + 0x20) = i;
+            F(s) = F(s + 4) = F(s + 8) = 0.1f * i; F(s + 0xC) = 1.0f; W(s + 0x10) = nd; W(s + 0x14) = mx; W(s + 0x18) = rnd() % 6 ? i : i && rnd() & 1 ? W(s - 0xC) : rnd() % nm; W(s + 0x1C) = rnd() % 64; W(s + 0x20) = i;
         }
         for (u32 i = 0; i < 6; i++) W(NST + 4 * i) = rnd() % 3 ? 0 : (rnd() & 0x423);
         W(0x0089C870u) = W(0x0089C878u) = 0xFFFFFFFFu; W(0x0089C894u) = OBJ; W(0x0089C898u) = MTX; W(0x0089C8A4u) = rnd() % 8 ? 0 : rnd() & 0x1FF00000;
@@ -154,7 +170,7 @@ static int run(int c, char **v) {
         for (u32 a = 0x0089C840u; a < 0x0089C9C0u; a += 4) { if (seed == (u32)show) printf("S %x %x\n", a, W(a)); g = sum(g, W(a)); }
         printf("%u %u %08x %08x %08x\n", seed, tags, h, g, sum(sum(1, W(0x00873D24u)), W(0x00873C90u)));
     }
-    fprintf(stderr, "test_texrun: %u cases, %u sets the short way, %u marked (%u: with another matrix), %u of them wrongly\n", N, texrun_n, marks, marks4, badmarks);
+    fprintf(stderr, "test_texrun: %u cases, %u sets the short way, %u marked (%u: with another matrix), %u of them wrongly; %u prelit\n", N, texrun_n, marks, marks4, badmarks, chain_pre);
     printf("%u\n", badmarks);
     return 0;
 }

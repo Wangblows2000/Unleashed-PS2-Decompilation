@@ -143,10 +143,15 @@ static inline __attribute__((always_inline)) uint32_t nm_three(nm_u *const g, co
     return lo;
 }
 #endif
+/* A mesh set that went the short way under a prelit program (dc_nm_alike) left the material's colours (0x1F0-0x1F2) unsent: whose they are, 0: none.  They go out where the
+ * original would draw on with them and send none: a set of the same material behind it, a mode that draws without a material. */
+static uint32_t nm_lag;
+static __attribute__((noinline, cold)) void nm_late(void) { const uint32_t m = nm_lag; nm_lag = 0; func_00536390(m); }
 /* The two rare parts of 0x52AF30, out of the usual path's code lines.
  * The mode byte: 0 draw, 1 done (returns 1), 2 draw and a 0-state GS write behind it, 3 draw the default material */
 static __attribute__((noinline, cold)) int nm_mode(const uint32_t mode, const uint32_t s1, const uint32_t s2, const uint32_t s4) {
     uint32_t b[8] __attribute__((aligned(16)));
+    if (nm_lag) nm_late();
     switch (mode) {
     case 0x80:
         if (!(s1 & 0x400)) func_00529C50(0.0f, 1.0f, 1.0f, *(volatile float *)(uintptr_t)0x00873E94u);
@@ -243,7 +248,7 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
         if (v1 & 0x10) return 0;
         if (v1 & 8) n[n914] = 1; else s5 = n[n914];
         if (v1 & 0x40000000u) s0 = 1;
-        if (!s0 && NM_W(s4) == NM_W(s4 + 4)) return 1;
+        if (!s0 && NM_W(s4) == NM_W(s4 + 4)) { if (__builtin_expect(nm_lag != 0, 0)) nm_late(); return 1; }
         if (NM_W(s2 + 0x44) & 0x40) n[n920] = 1;
         if (v1 & 1) NM_W(0x0089C8F0u) = 1;
         if ((v1 & 0x1000000u) && !n[n914] && !n[n910]) n[n91C] = 1;
@@ -263,6 +268,7 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
         if (l[l958] != w) { func_00536420(w); l[l958] = w; }
     }
     nm_state(n);
+    nm_lag = 0;                                                   /* this material's colours go out */
     if (__builtin_expect(s1 & 0x400, 1)) {
         {   NM_BASE(l, N958);
             const uint32_t c = ((NM_W(0x00873E24u) & ~(NM_W(s2 + 0x40) & 0x20)) | NM_W(s2 + 0x44) | n[n930]) & g[gM];
@@ -310,7 +316,7 @@ uint32_t __wrap_func_005246B0(NM_ARGS) {
     if (m40 & 0x10) return 0;
     if (m40 & 8) n[n914] = 1;
     const uint32_t forced = NM_W(a0 + 0x38) | (m40 & 0x40000000u);
-    if (!forced && NM_W(a0) == NM_W(a0 + 4)) return 1;
+    if (!forced && NM_W(a0) == NM_W(a0 + 4)) { if (__builtin_expect(nm_lag != 0, 0)) nm_late(); return 1; }
     if (!(fl & 0x800)) nm_tex_ahead(m);
     if (NM_W(m + 0x44) & 0x40) n[n920] = 1;
     if (m40 & 1) NM_W(0x0089C8F0u) = 1;
@@ -319,6 +325,7 @@ uint32_t __wrap_func_005246B0(NM_ARGS) {
     if (NM_W(0x0089C8F0u)) { if (l[l958]) { func_00536420(0); l[l958] = 0; } }
     else if (l[l958] != 1) { func_00536420(1); l[l958] = 1; }
     nm_state(n);
+    nm_lag = 0;                                                   /* (two layers: both layers' too) */
     if (__builtin_expect(fl & 0x800, 0)) { func_00524A50(a0, NM_F); return 1; }
     const uint32_t c = (NM_W(0x00873E24u) & ~(m40 & 0x20)) | NM_W(m + 0x44) | n[n930];
     if (c != l[l97C]) { nm_gs(b, c, 0); l[l97C] = c; l[l980] = 0; }
@@ -380,28 +387,42 @@ uint32_t __wrap_func_00527EB0(uint32_t a0) {
 }
 
 /* ---- the next mesh set of a list whose material is that of the last drawn one but for the texture (dc_meshcull.c mc_again) ----
- * About half of a stage's mesh sets.  Everything 0x52AF30 / 0x5246B0 works out and sends for it is there already (state words, colours, registers): only the
+ * More than half of a stage's mesh sets.  Everything 0x52AF30 / 0x5246B0 works out and sends for it is there already (state words, colours, registers): only the
  * texture's part is made.  alike: m, q: material blocks (0x70 bytes) of table entries with 0x400.  Compared at run time, a material may move: all words but the wrap mode, the
- * texture's number, its u v offset, LOD words and clamp region (+0x54..0x6F), which 0x5242A0 / 0x52AAC0 read again. */
-uint32_t dc_nm_alike(uint32_t m, uint32_t q) {
+ * texture's number, its u v offset, LOD words and clamp region (+0x54..0x6F), which 0x5242A0 / 0x52AAC0 read again, and but for bit 0 of +0x40 (both sides), which dc_nm_texture
+ * sets again.  prelit: the program takes its colours from the vertices (d8dd38e2, c7a466da, 6acba9e3, c515657b: none reads 0x1F0-0x1F2 for a batch): the material's own
+ * (+0x00..0x2F) may differ too,
+ * where the light is off (+0x40 bit 3, all course models': with it 0x52AF30 may send them in the other form, dc_gp_lit). */
+uint32_t dc_nm_alike(uint32_t m, uint32_t q, uint32_t prelit) {
     const nm_u *a = (const nm_u *)(uintptr_t)m, *b = (const nm_u *)(uintptr_t)q;
     if (m == q) return 1;
-    __builtin_prefetch(b + 8); __builtin_prefetch(b);
-    if ((a[16] ^ b[16]) | (a[17] ^ b[17]) | (a[18] ^ b[18]) | (a[19] ^ b[19]) | (a[20] ^ b[20])) return 0;
-    for (uint32_t i = 4; i; i--, a += 4, b += 4) if ((a[0] ^ b[0]) | (a[1] ^ b[1]) | (a[2] ^ b[2]) | (a[3] ^ b[3])) return 0;
+    __builtin_prefetch(b + 8); if (!prelit) __builtin_prefetch(b);
+    if (((a[16] ^ b[16]) & ~1u) | (a[17] ^ b[17]) | (a[18] ^ b[18]) | (a[19] ^ b[19]) | (a[20] ^ b[20])) return 0;
+    if ((a[12] ^ b[12]) | (a[13] ^ b[13]) | (a[14] ^ b[14]) | (a[15] ^ b[15])) return 0;
+    if (prelit && (b[16] & 8)) { nm_lag = q; return 1; }
+    for (uint32_t i = 3; i; i--, a += 4, b += 4) if ((a[0] ^ b[0]) | (a[1] ^ b[1]) | (a[2] ^ b[2]) | (a[3] ^ b[3])) return 0;
     return 1;
 }
 #ifndef GP_NO_REC
-/* flags: 0x52AF30's, else 0x5246B0's.  1: nothing but registers went out; 0: the u v offset too (the texture of the set before was not to be had) */
+/* flags: 0x52AF30's, else 0x5246B0's.  1: nothing but registers went out; 0: the u v offset or the side too (the texture of the set before was not to be had) */
 uint32_t dc_nm_texture(uint32_t q, uint32_t flags) {
-    if (!(NM_W(N97C) & 0x10)) return 1;                             /* the state word: no texture */
+    uint32_t turn = 0;
+    {   const uint32_t s = NM_W(q + 0x40) & 1 ? 1u : flags ? NM_W(0x0089C8B0u) : 0u;   /* 0x89C8F0: the reset's (dc_meshcull.c), or both sides */
+        if (NM_W(0x0089C8F0u) != s) {
+            NM_BASE(l, N958);
+            const uint32_t w = flags && NM_W(0x0089C8F4u) ? 2u : s ? 0u : 1u;
+            NM_W(0x0089C8F0u) = s; turn = 1;
+            if (l[l958] != w) { func_00536420(w); l[l958] = w; }
+        }
+    }
+    const uint32_t tex = NM_W(N97C) & 0x10;                         /* the state word: a texture */
+    if (!(tex | turn)) return 1;
     const uint32_t u = NM_W(0x0089C974u), v = NM_W(0x0089C978u);
-    dc_gp_begin();
-    nx_tex(q + 0x50, flags != 0);
+    if (tex) { dc_gp_begin(); nx_tex(q + 0x50, flags != 0); }
     {   NM_BASE(g, G_T); NM_BASE(n, 0x0089C910u);                 /* 0x873D24 is the texture part's: 0x89C940 with it, and the program's bit that the kick adds for it */
         nm_end(g, n);
         if (!n[n940]) NM_W(0x0089C934u) &= ~0x2000u;
     }
-    return !((NM_W(0x0089C974u) ^ u) | (NM_W(0x0089C978u) ^ v));
+    return !((NM_W(0x0089C974u) ^ u) | (NM_W(0x0089C978u) ^ v) | turn);
 }
 #endif

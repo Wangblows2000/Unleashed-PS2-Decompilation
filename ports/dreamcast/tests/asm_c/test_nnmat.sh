@@ -64,7 +64,7 @@ neg "layer-2 blend default" 's/default: NM_W(N938) = NM_W(N938) | 1; break;/defa
 neg "0x52AAC0 t0" 's/lo, i + 1, t1, t2, t3, NM_F);/lo, i, t1, t2, t3, NM_F);/'
 neg "mode 1 default material forced" 's/s2 = 0x0076B650u; s1 = 0x400; s0 = 1;/s2 = 0x0076B650u; s1 = 0x400;/'
 neg "mode 0x80 colour args" 's/func_00529C50(0.0f, 0.0f, 1.0f,/func_00529C50(0.0f, 0.0f, 0.0f,/'
-neg "unchanged-object return value" 's/if (!s0 \&\& NM_W(s4) == NM_W(s4 + 4)) return 1;/if (!s0 \&\& NM_W(s4) == NM_W(s4 + 4)) return 0;/'
+neg "unchanged-object return value" '/if (!s0 \&\& NM_W(s4) == NM_W(s4 + 4))/s/return 1;/return 0;/'
 neg "0x89C940 condition" 's/(!n\[n920\] \&\& g\[g1C\])/g[g1C]/'
 neg "mode 0x20 trailing GS write" 's/    if (__builtin_expect(s6, 0)) nm_gs(b, 0, 0);/    ;/'
 neg "two-layer state 0x200" 's/| 0x200) \& m;/) \& m;/'

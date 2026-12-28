@@ -2078,6 +2078,9 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   Order in a sub-object: the same material block but for the texture (+ 0x56, + 0x60-0x67), the same vertex-list flags & 0xB; among those the same texture. Not touched: skinned sub-objects, those with a
   set that blends, has two layers or does not write or test depth in the usual way. No set passes one of another node, nor one it covers on one plane. Hidden lists name vertex lists, not sets: no change.
   Sets that follow one of the same state, whole models: 0x4E 495 -> 587 of 817, 0x06 155 -> 171 of 275, 0x18 470 -> 506 of 687. `nm1_check.py` proves it for every model.
+  Since hw-alike `dc_nm_alike` also takes a set whose material differs in its own colours (+0-0x2F; 0x1F0-0x1F2 in VU1) under the four prelit programs, which read none of them for a batch (their init at
+  most multiplies them into VF9-12, which the batches do not read), and one with the other side (+0x40 bit 0: sent again, a kick with a new state). The colours left out are sent where a later set of the same material counts on
+  them (`nm_lag`). test_texrun.sh compares the chains. The converter's order (`sort_sets`) by this comparison would save nearly nothing: 0x24 112 -> 106 runs, 0x18 225 -> 225.
   - `tests/vu1/nm1_check.py` (every model: the triangles, in the same order where a mesh blends; `nm1_neg.sh`: its controls). `vmc_nm1.py` sets `NEW = False`: the corpora are compared with the exporter's packets.
 - Order is free where the blend only copies (hw-replace 2026-12-27; sno-nm1-v19; afs_plugin.py `reads_back`). ABE on kept the triangles' order, but ALPHA 0xA8 with FIX 0x80 is Cs x 1.0 + 0: nothing behind is
   read, and with depth GEQUAL, written, no alpha test, the nearest triangle is seen in any order. 24 skinned lists and a rigid one of 15 models: Moray, Gaia Keeper, the night enemies. Fewer parts, so fewer vertices worked out twice:
