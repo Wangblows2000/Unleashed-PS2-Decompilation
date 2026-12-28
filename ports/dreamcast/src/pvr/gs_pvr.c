@@ -327,7 +327,7 @@ typedef struct {
     uint32_t fogmask, rgbor; const uint8_t *alut, *c8; uint32_t mode; int zok;   /* zok: depth fit (zsub, zmul = a, 1 / b) */
     float uf, vf, zscale;
     uint32_t zmax;                  /* largest Z the Z buffer format stores (ZBUF.PSM): the GS clamps vertex Z to it */
-    uint32_t geo;                   /* kx .. ofy or the target's size are others than, bit 0: gs_pvr_vu_run_open's last, bit 1: gs_pvr_vu_run's */
+    uint32_t geo;                   /* kx .. ofy or the target's size are others than, bit 0: gs_pvr_vu_run_open's last, bit 1: gs_pvr_vu_run's, bit 2: gs_pvr_vu_window's */
 } fk_t;
 static fk_t fk;
 /* draw state to rebuild, and why: bit 1 + n for the n-th 64-bit word of gs (gw_reg's index), D_UPL: textures were sent, D_ALL: anything */
@@ -1928,7 +1928,7 @@ static void tgt_geometry(tgt_t *T) {
         T->pw = T->gw > 640 ? 640 : T->gw; T->ph = T->gh > 480 ? 480 : T->gh;
         if (T->gw > 640 || T->gh > 480) warn_once(20, "offscreen target larger than 640x480: clipped");
     }
-    fk.geo |= 2;
+    fk.geo |= 6;
     uint32_t tw = pow2_at_least(T->pw), th = pow2_at_least(T->ph);
     if (tw != T->tw || th != T->th) {      /* size change: buffers re-created, content lost */
         if (!T->screen) for (int i = 0; i < 2; i++) if (T->buf[i]) { vfree(T->buf[i], T->tw * T->th * 2, T->stamp[i]); vram_rtt -= T->tw * T->th * 2; T->buf[i] = NULL; }
@@ -2556,7 +2556,7 @@ static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t
     if (T->wide && strm >= 0 && T->open == strm && T->screen && scn[strm].w == SCR_NARROW) scene_seal(strm, 0, 0);   /* streams into a narrow capture: goes on in a wide one */
     geo.none = x1 <= x0 || y1 <= y0;
     cur.tgt = ti; T->dxy = xy; T->dsc = sc;
-    fk.kx = T->sx / 16.0f; fk.ky = T->sy / 16.0f; fk.geo = 3;
+    fk.kx = T->sx / 16.0f; fk.ky = T->sy / 16.0f; fk.geo = 7;
     fk.ofx = (float)(xy & 0xFFFF);
     /* Interlace field offset: the game alternates OFY by 8 (half a GS line: 1824.0 / 1824.5) every frame for the PS2's
      * interlaced output. The PVR shows each frame whole and progressive, so on screen targets that half line is a
@@ -3682,9 +3682,14 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
     if (vb.on && vb.npos) { r[4] = vb.qlo; r[5] = vb.qhi; }   /* the open batch's extremes, merged with zc */
     else if (zc.n) { r[4] = zc.qlo; r[5] = zc.qhi; }
     else { r[4] = 3.0e38f; r[5] = -3.0e38f; }
-    const float x0 = fk.ofx * (1.0f / 16.0f), y0 = fk.ofy * (1.0f / 16.0f);   /* PVR (0, 0); drawn: pw x ph */
-    r[0] = x0 - 2.0f; r[1] = x0 + (float)T->pw / T->sx + 2.0f;
-    r[2] = y0 - 2.0f; r[3] = y0 + (float)T->ph / T->sy + 2.0f;
+    static float win[4];
+    if (__builtin_expect(fk.geo & 4, 0)) {
+        const float x0 = fk.ofx * (1.0f / 16.0f), y0 = fk.ofy * (1.0f / 16.0f);   /* PVR (0, 0); drawn: pw x ph */
+        win[0] = x0 - 2.0f; win[1] = x0 + (float)T->pw / T->sx + 2.0f;
+        win[2] = y0 - 2.0f; win[3] = y0 + (float)T->ph / T->sy + 2.0f;
+        fk.geo &= ~4u;
+    }
+    r[0] = win[0]; r[1] = win[1]; r[2] = win[2]; r[3] = win[3];
     return 1;
 }
 /* a kernel's packet carries Q = 1 / w: textured by STQ, or no texture (u v then unused).  The depth of both is Q: layers over the same triangles, textured or
@@ -3703,12 +3708,12 @@ static inline __attribute__((always_inline)) void fk_copy(dc_vu1_ta_t *const k) 
 }
 _Static_assert(offsetof(dc_vu1_ta_t, mode) - offsetof(dc_vu1_ta_t, kx) == offsetof(fk_t, mode) && offsetof(dc_vu1_ta_t, fogmask) - offsetof(dc_vu1_ta_t, kx) == offsetof(fk_t, fogmask) && offsetof(dc_vu1_ta_t, zsub) - offsetof(dc_vu1_ta_t, kx) == offsetof(fk_t, zsub), "fk_t");
 static __attribute__((noinline)) void vu_consts(dc_vu1_ta_t *k) {   /* the state's conversion constants */
-    k->kx = fk.kx; k->ky = fk.ky; k->ofx = fk.ofx; k->ofy = fk.ofy;
-    k->ua = fk.ua; k->ub = fk.ub; k->va = fk.va; k->vb = fk.vb;
-    { const float ua = fk.ua, ub = fk.ub, va = fk.va, vb = fk.vb, uf = fk.uf, vf = fk.vf; const uint32_t u = gs.u, v = gs.v;
-      k->fu0 = ua * ((float)(int32_t)u * uf) + ub; k->fv0 = va * ((float)(int32_t)v * vf) + vb; }   /* as PF_BODY mode 0 */
-    k->zsub = fk.zsub; k->zmul = fk.zmul; k->zadd = fk.zadd; k->zf = rs_z;
-    k->fogmask = fk.fogmask; k->rgbor = fk.rgbor; k->alut = fk.alut; k->c8 = c8lut; k->flat = !cur.textured; k->mode = (uint32_t)fk.mode | (k->flat & (uint32_t)(zc.ok != 0));
+    const uint32_t flat = !cur.textured;
+    fk_copy(k);                                     /* (fu0, fv0: 0) */
+    if (__builtin_expect(!k->mode, 0)) {            /* u, v of the registers, as PF_BODY mode 0 */
+        k->fu0 = k->ua * ((float)(int32_t)gs.u * fk.uf) + k->ub; k->fv0 = k->va * ((float)(int32_t)gs.v * fk.vf) + k->vb;
+    }
+    k->zf = rs_z; k->flat = flat; k->mode |= flat & (uint32_t)(zc.ok != 0);
     k->less = &ta_less[cur.list]; { const uint32_t c = cur.hdr.cmd; k->vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4); }   /* as ta_pack */
 }
 /* The batch's entries so far are the list's.  Those of the kernels take the depth steps' factor here, still in the cache (a vertex that a packet writes twice is
