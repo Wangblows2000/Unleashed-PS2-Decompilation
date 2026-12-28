@@ -736,6 +736,9 @@ def rest(new, old):
                 b = min(b, a + len(d)); u, v = d[at - a:b - a], f[at - a:b - a]
                 if u != v: k = next(i for i in range(len(u)) if u[i] != v[i]); e.append(('%s at %#x' % (s, at + k), 'differs outside every function'))
             at = max(at, c)
+    def other(q, m):
+        try: return new.bytes(q, m) != old.bytes(q, m)
+        except Bad: return True                                          # between two sections
     for n, p in new.fn.items():
         for a, z in p:
             if (a, z) not in old.fn.get(n, []): continue
@@ -745,7 +748,7 @@ def rest(new, old):
                 h = w[k + 1] >> 4
                 if h in (9, 13):
                     q = (a + k & ~3) + 4 + w[k] * 4 if h == 13 else a + k + 4 + w[k] * 2; m = 4 if h == 13 else 2
-                    if q >= a + z and new.bytes(q, m) != old.bytes(q, m):
+                    if q >= a + z and other(q, m):                      # (a word of its pool can look like such a load: the walk tells)
                         r = one((n, a, z, a, z))
                         if r[2] or r[3]: e.append((n, 'unchanged, but reads another constant behind its end: %s' % '; '.join([*r[2], r[3]])))
                         break

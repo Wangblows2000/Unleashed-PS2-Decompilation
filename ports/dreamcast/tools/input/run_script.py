@@ -12,7 +12,7 @@ usage: run_script.py SCRIPT CONTENT(.gdi|.elf) [--out DIR] [--fields N] [--wall 
                  begin with the same steps, start there. Several pads in a row: tools/input/fastpads.sh.
   --save-state FILE@LABEL, --load-state FILE   the same by hand; LABEL may be field:N; --save-only stops there
 Exit status: 0 pass, 1 fail, 2 usage / infrastructure error. Output in OUT: serial.txt, input.log, input.steps,
-harness.txt, frames.csv, audio.wav, PNGs, result.txt.
+harness.txt, frames.csv, audio.wav, PNGs, result.txt; fault.ram (all of main RAM) at the first line `FAULT:`.
 
 Emulator: one instance per call, through tools/memguard.sh (FLYCAST_MEM MiB, default 1400) and the same machine-wide
 emulator slots as tools/run_flycast.sh (FLYCAST_SLOTS, default 4); framebuffer emulation always on; analogue stick and

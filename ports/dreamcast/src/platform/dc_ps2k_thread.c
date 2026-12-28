@@ -96,7 +96,7 @@ static uint32_t async_fpscr;                      /* C-level FPSCR (thread conte
 extern volatile uint32_t dc_wide_hi[4] __attribute__((weak));   /* wide_ind.c (game link only) */
 extern uint32_t dc_ee_sa __attribute__((weak));                 /* dc_mips_rt.c: EE SA register */
 
-#define MAX_THR  64
+#define MAX_THR  32         /* 144 bytes each and a word in every bit loop; the game starts five (ids 2 to 6, 39 runs of c24 and c25) */
 #define MAX_SEMA 128
 #define TH_RUN 0x01
 #define TH_READY 0x02
@@ -996,8 +996,8 @@ extern int __real_genwait_wait(void *obj, const char *mesg, unsigned int timeout
  * too low. A waker changes its object first and asks then (mutex holder, semaphore count); a waiter tests the object and gets here with
  * interrupts off all along: so it is counted before the waker looks, or it has seen the change. A thread destroyed asleep stays counted: that
  * hash is searched from then on. */
-static volatile uint8_t gw_n[32] __attribute__((aligned(32)));
-static inline volatile uint8_t *gw_of(const void *obj) { const uint32_t a = (uint32_t)(uintptr_t)obj; return &gw_n[(a >> 2 ^ a >> 7 ^ a >> 12) & 31]; }
+static volatile uint8_t gw_n[256] __attribute__((aligned(32)));      /* with 32, some ten sleepers shared theirs with KOS's store queue mutex and the IOP lock: 27 needless searches an update */
+static inline volatile uint8_t *gw_of(const void *obj) { const uint32_t a = (uint32_t)(uintptr_t)obj; return &gw_n[(a >> 2 ^ a >> 10) & 255]; }
 static inline void gw_add(const void *obj, int d) { const int old = irq_disable(); *gw_of(obj) += (uint8_t)d; irq_restore(old); }
 extern void __real_genwait_wake_one(const void *obj) __attribute__((weak));
 void __wrap_genwait_wake_one(const void *obj) { if (*gw_of(obj)) __real_genwait_wake_one(obj); }

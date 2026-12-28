@@ -180,6 +180,8 @@ known depth range and away from the clipper's window = every batch is, so the lo
 Since hw-whole this is a function, `whole`, that `strip_run` asks too. Its answers: W_OUT (nothing to draw), W_DEEP (only the edges can say anything: `edge_planes`), W_IN.
 `plain_go`: the sphere inside the drawn area, between the depth limits, no small batch possible = every batch would get `tests() == 1`: no `planes`, no `range`, no test per batch. It works in the
 model's units with lengths made once for the rows and the drawn area (`WM`, invalid with `S.grid = NULL`). A drawn area not inside the clipper's window never counts as whole.
+Since hw-plain such a mesh with every batch drawn (`faces` turns none away) and room in one chunk is one call of the vertex loop, in `plain_go` itself; any other one goes to `plain_rest` (chunks, batches left out, `scan`,
+`plain_rare`), whose code the first kind does not touch. Compared with run_eq and far_eq: no difference. NOT MEASURED in the game.
 Compared (`run_eq.sh`, hw-c21 9556c5865 with v11 packets against this with v14 ones, 48 frames, 3,624 meshes): all 694 lists sent are the same word for word, so are each mesh's entries, depth fit and scene;
 727 meshes kept (737 before: 10 wholly behind the near plane). Two `vq` lines differ (frames 20 and 21, mesh 24), so the script says FAIL: a mesh behind the near plane no longer ends the strip of the drawn
 one before it, as without the queue (see "One difference stays" below).

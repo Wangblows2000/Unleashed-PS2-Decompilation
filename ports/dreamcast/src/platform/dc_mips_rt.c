@@ -464,6 +464,7 @@ static int slot_emulate(irq_context_t *ctx, uint32_t tea, int (*ls)(irq_context_
     return 1;
 }
 extern void dc_hw_fatal(const char *why, uint32_t addr) __attribute__((weak));   /* dc_hwwatch.c */
+extern void dc_cold_verify(char *b, int n) __attribute__((weak));                /* dc_cold.c */
 static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
     if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) &&
@@ -500,6 +501,13 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
         m = snprintf(b, sizeof b, "SPRAW:");
         for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)sp[k]);
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
+        /* the words around sp, below it too: what a function's end took its registers and pr from (0x4E, c25s) */
+        for (int k = -64; k < 192; k += 8) {
+            if ((uintptr_t)(sp + k) < 0x8C010000u || (uintptr_t)(sp + k) >= 0x8D000000u - 32u) continue;
+            m = snprintf(b, sizeof b, "SPMEM %08lx:", (unsigned long)(uintptr_t)(sp + k));
+            for (int j = 0; j < 8; j++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)sp[k + j]);
+            snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
+        }
         snprintf(b, sizeof b, "THD: %s\n", thd_get_current() ? thd_get_current()->label : "?"); dbgio_write_str(b);
         /* code bytes before/at the fault pc (compare with the ELF: corrupted .text?) */
         const uint32_t *cp = (const uint32_t *)((ctx->pc & ~3u) - 32);
@@ -517,6 +525,7 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
         }
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
     }
+    if (dc_cold_verify) { char b[240]; dc_cold_verify(b, sizeof b); dbgio_write_str(b); }
     if (dc_hw_fatal) dc_hw_fatal(0, 0);         /* this dump stays on screen */
     { extern void dc_ps2k_stack_report(void); dc_ps2k_stack_report(); }
     irq_cb_t p = dc_prev_fault[code / 0x20];

@@ -1715,7 +1715,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     x = addr + n - 1;
 #define HIT(lo, hi) ((uint32_t)(x - (lo) < n + ((hi) - (lo))))
     const uint32_t g = HIT(218, 221) | HIT(496, 503) | HIT(506, 511) | HIT(730, 731) | HIT(1008, 1023);
-    const uint32_t m508 = HIT(508, 511);
+    const uint32_t m508 = HIT(508, 511), step = (uint32_t)(addr >= 508) & (uint32_t)(x <= 511) ? DC_KGEN_MAT : g;   /* (g is 1 there) */
     dc_vq_t *o = NULL;
     if ((dc_vu1_noted != 0) & g) {
         if (dc_vu1_glue.undo_n + n > NOTE_UNDO) note_run();
@@ -1746,7 +1746,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
 #endif
     }
     if (m508) mvp_check(&dc_vu1.mem[508]);
-    dc_vu1_kgen += g; dc_vu1_cnew |= g;
+    dc_vu1_kgen += step; dc_vu1_cnew |= g;
 }
 #if DC_VU1_NATIVE
 static const uint8_t note_pc[6] = { 24, 34, 33, 47, 34, 36 };  /* the kinds' batch entries (TPC after the init) */
@@ -1773,7 +1773,7 @@ static uint32_t note_init(void) {
     if ((kind != 3) & (kind != 5)) m[221].u[0] = kind != 2;
     if (kind == 4) memcpy(dc_vu1.vf[28], &m[218], 32);            /* at once: other programs read VF28 / VF29 from before their init (note_eq.c live) */
     dc_vu1.tpc = note_pc[kind];          /* what is read of it without its registers */
-    if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
+    if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = dc_vu1_kgen += DC_KGEN_MAT; ng.kind = kind; }
     dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; dc_vu1_glue.undo_n = 0;
     return 1;
 }
@@ -1804,8 +1804,9 @@ static void note_run(void) { dc_vu1_noted = 0; }
 #endif
 #if DC_VU1_NATIVE
 /* dc_vu1_call(0) and dc_nnmesh_run of the mesh in the same tag as one piece: BASE, OFFSET, DBF, TOP and the program are known behind the call.  0: nothing done (skinned, another program than the
- * last mesh's, a tail, MODE or MASK set, a kind that is not the common ones ...): the two calls.  Leaves what they leave (tests/vu1/call_eq.sh) */
-uint32_t dc_nnmesh_call(const uint32_t *w, const uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
+ * last mesh's, a tail, MODE or MASK set, a kind that is not the common ones ...): the two calls.  rec: only the matrices are others than the last mesh's
+ * (GP_CALL_NEXTM), dc_strip_rec as in dc_nnmesh_next.  Leaves what they leave (tests/vu1/call_eq.sh) */
+uint32_t dc_nnmesh_call(const uint32_t *w, const uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl, const uint32_t rec) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     const uint32_t fmt = h->fmt, nb = h->nb, s = dc_vu1_glue.ls, rn = dc_vu1_glue.lr, kind = dc_vu1_glue.lk - 2u, fp = sd_fpscr();
     dc_vq_t *const q = &dc_vu1.mem[504];
@@ -1820,7 +1821,7 @@ uint32_t dc_nnmesh_call(const uint32_t *w, const uint32_t nwords, unsigned *vifc
     dc_vu1_cur_prog = (uint16_t)s;
     if (kind != 3) dc_vu1.mem[221].u[0] = kind != 2;
     dc_vu1.tops = 0; dc_vu1.itop = it; dc_vu1.tpc = note_pc[kind];
-    if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
+    if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = dc_vu1_kgen += DC_KGEN_MAT; ng.kind = kind; }
     dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; dc_vu1_glue.undo_n = 0;
     vif.dbf = 1; vif.tops_cur = 0x200;
     DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.xgkick++; dc_vu1_prog_calls[s]++; dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb);
@@ -1829,9 +1830,10 @@ uint32_t dc_nnmesh_call(const uint32_t *w, const uint32_t nwords, unsigned *vifc
     const dc_nnmesh_pk_t *const t = dc_nm1_batches(h);
     const uint32_t *p = (const uint32_t *)(t + nb);
     uint32_t c = 0;
-    if ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC)) c = dc_strip_plain(&dc_vu1, rn, h, &p, tb);
-    if (c < nb) c += dc_strip_run(&dc_vu1, rn, h, t + c, nb - c, &p, &tb[c & 1]);
-    if (c) {
+    if (rec) c = dc_strip_rec(&dc_vu1, rn, h, &p, tb);
+    else if ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC)) c = dc_strip_plain(&dc_vu1, rn, h, &p, tb);
+    if ((c < nb) & (uint32_t)((rec == 0) | (fam == 0))) c += dc_strip_run(&dc_vu1, rn, h, t + c, nb - c, &p, &tb[c & 1]);
+    if (c | rec) {
         dc_vu1.itop = it;
         vif.dbf = ~c & 1; vif.tops_cur = tb[c & 1];
         vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;
@@ -2093,23 +2095,36 @@ static int find_prog0(uint32_t key) {
     for (unsigned k = 0; k < dc_vu0_nprogs; k++) if (dc_vu0_progs[k].key == key) return (int)k;
     return -1;
 }
+/* The game uploads its two programs (256 and 45 instructions) again and again, each to a place of its own.  An upload from the image is hashed the first time its address is met (as pk above); a
+ * program that is there already stays: its marks in seg_at0 are written all at once and go all at once, so the first one tells */
+static struct { const uint32_t *w; uint32_t at; int idx; } pk0[2];
 static void mpg0(uint32_t imm, const uint32_t *w, uint32_t nwords) {
-    uint32_t n = nwords / 2, addr = imm & 0x1FF;
+    const uint32_t n = nwords / 2, addr = imm & 0x1FF, at = (imm & 0xFFFF) | nwords << 16, j = imm >> 8 & 1;
+    int idx;
     DC_STAT(dc_vu0_stats.mpg++);
+    if (!n) return;
+    if ((pk0[j].w == w) & (pk0[j].at == at)) {
+        idx = pk0[j].idx;
+        DC_STAT(pk_bad += hash_chunk(imm & 0xFFFF, w, nwords) != dc_vu0_progs[idx].key);
+        if (seg_at0[addr] == idx) return;
+    } else {
+        const uint32_t key = hash_chunk(imm & 0xFFFF, w, nwords);
+        idx = find_prog0(key);
+        if (idx >= 0) {
+            if (pk_image(w)) { pk0[j].w = w; pk0[j].at = at; pk0[j].idx = idx; }
+            if (seg_at0[addr] == idx) return;
+        } else {
+            dc_vu0_stats.mpg_unknown++; dc_vu0_stats.last_unknown_key = key;
+            printf("VU0: MPG addr %u x%u has no translation (key %08lx)\n", (unsigned)addr, (unsigned)n, (unsigned long)key);
+        }
+    }
     for (uint32_t k = 0; k < n; k++) {
         uint16_t s = seg_at0[(addr + k) & 0x1FF];
         if (s == SEG_NONE) continue;
         const dc_vu1_prog_t *p = &dc_vu0_progs[s];
-        for (uint32_t j = 0; j < p->num; j++) if (seg_at0[(p->addr + j) & 0x1FF] == s) seg_at0[(p->addr + j) & 0x1FF] = SEG_NONE;
+        for (uint32_t i = 0; i < p->num; i++) if (seg_at0[(p->addr + i) & 0x1FF] == s) seg_at0[(p->addr + i) & 0x1FF] = SEG_NONE;
     }
-    uint32_t key = hash_chunk(imm & 0xFFFF, w, nwords);
-    int idx = find_prog0(key);
-    if (idx < 0) {
-        dc_vu0_stats.mpg_unknown++; dc_vu0_stats.last_unknown_key = key;
-        printf("VU0: MPG addr %u x%u has no translation (key %08lx)\n", (unsigned)addr, (unsigned)n, (unsigned long)key);
-        return;
-    }
-    for (uint32_t k = 0; k < n; k++) seg_at0[(addr + k) & 0x1FF] = (uint16_t)idx;
+    if (idx >= 0) for (uint32_t k = 0; k < n; k++) seg_at0[(addr + k) & 0x1FF] = (uint16_t)idx;
 }
 #pragma GCC diagnostic ignored "-Warray-bounds"   /* rest of file (VU0): VU0C is the register prefix of dc_vu1_t only, ->mem never touched */
 static void vu0_run(uint32_t pc) {

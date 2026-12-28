@@ -20,7 +20,7 @@ Every overlay function is translated from the BIN (MIPS -> mips2c -> SH-4, as ga
 name func_XXXXXXXX; each overlay links into its own image against the main ELF's symbols (absolute), so the main image
 holds no overlay code. Each image is linked at its own fixed window (WIN, inside src/platform/dc_overlay.h DC_OVL_VA) and
 is read-only code + constants, demand-paged by dc_overlay.c through dc_vmem: no run-time relocation, no resident image.
-Image 'DCO3' (little endian; struct dc_ovl_hdr): sector 0 = header {magic, MWo3 id, load, window va, code size, pages,
+Image 'DCO4' (little endian; struct dc_ovl_hdr): sector 0 = header {magic, MWo3 id, load, window va, code size, pages,
 cstart, cend, fend, function count + offset, own / main code-pointer counts + offsets, unresolved, main ELF stamp
 (&dc_ovl_missing, game_funcs_count), hot block bytes, code offset, name[16], sum32 per 64 KiB page}; then the tables, every value fixed here: functions
 {PS2, SH-4} sorted, own-data words {at, SH-4 value}, main-data words {at, SH-4 value, PS2 value}; then the code (page k at
@@ -475,7 +475,23 @@ OVL_VA, OVL_VSIZE, OVL_MAXPG, PAGE = 0x60000000, 0x01000000, 32, 0x10000
 WIN = {'ENM_DAY': (0x60000000, 0x200000), 'ENM_NIGH': (0x60200000, 0x200000)}
 WIN.update({n: (0x60400000 + k * 0x80000, 0x80000) for k, n in enumerate(NAMES[2:])})
 TAB_CAP = {0x008CEA00: 0xC000, 0x00983B00: 0x3000}   # resident function-table bytes per region (DC_OVL_TAB1, DC_OVL_TABBUF)
-DCO3 = 0x334F4344
+DCO4 = 0x344F4344
+def page_sum(b):
+    """dc_ovl_hdr.sum of a page (src/platform/dc_overlay.c pg_unpack)"""
+    s = 0
+    for w in struct.unpack_from(f'<{len(b) // 4}I', b): s = ((s << 5 & 0xFFFFFFFF | s >> 27) ^ w) * 0x9E3779B1 & 0xFFFFFFFF
+    return s
+def pack_pages(plain, coldlz):
+    """The image's 64 KiB pages packed as COLD.BIN's (src/mem/tools/coldlz.c, CLZ1: read into the end of the frame, decoded in place) ->
+    (dc_ovl_hdr.pk, the sectors behind code_off: the pages one behind the other)"""
+    subprocess.run([coldlz, plain, plain + '.clz'], check=True, stdout=subprocess.DEVNULL)
+    z = open(plain + '.clz', 'rb').read(); size = os.path.getsize(plain)
+    magic, zsize, n, hs = struct.unpack_from('<4I', z)
+    if (magic, zsize, n) != (0x315A4C43, size, (size + PAGE - 1) // PAGE): raise SystemExit(f'overlays: {plain}.clz: not the pages of this image')
+    info = [struct.unpack_from('<2I', z, 16 + 8 * k)[1] for k in range(n)]
+    code = z[2048 * hs:]; code += bytes(-len(code) % 2048)
+    if len(code) != 2048 * sum(((i & 0x7FFFFFFF) + 2047) // 2048 for i in info): raise SystemExit(f'overlays: {plain}.clz: page sizes')
+    return info, code
 
 def nm_syms(path, flag=None):
     r = subprocess.run(['sh-elf-nm'] + ([flag] if flag else []) + [path], capture_output=True, text=True, check=True).stdout
@@ -627,7 +643,7 @@ def text_never_read(ovls):
     return bad, rep
 
 def run_image(args):
-    """per overlay: objects + libgcc linked at its window (main symbols absolute from --elf) -> DCO3 image + tables"""
+    """per overlay: objects + libgcc linked at its window (main symbols absolute from --elf) -> DCO4 image + tables"""
     out = args.out; img = os.path.join(out, 'img'); os.makedirs(img, exist_ok=True)
     man = json.load(open(os.path.join(out, 'manifest.json')))['overlays']
     only = set(args.only.split(',')) if args.only else None
@@ -738,16 +754,16 @@ def run_image(args):
             own.append((at, v or 0)); unres += not v
         mainp = [(at, sy[f'_{o.sym(w)}'], w) for at, w in p['main']]
         if len(fn) * 8 > TAB_CAP[o.region]: raise SystemExit(f'overlays: {n}: function table {len(fn) * 8} B > {TAB_CAP[o.region]} B (dc_overlay.h)')
-        sums = [sum(struct.unpack_from(f'<{min(PAGE, len(b) - k * PAGE) // 4}I', b, k * PAGE)) & 0xFFFFFFFF for k in range(npg)]
-        code = b + bytes(-len(b) % 2048)
+        sums = [page_sum(b[k * PAGE:(k + 1) * PAGE]) for k in range(npg)]
+        info, code = pack_pages(elf + '.bin', args.coldlz)
         fn_off = DCO_HDR; own_off = fn_off + 8 * len(fn); main_off = own_off + 8 * len(own)
         code_off = (main_off + 12 * len(mainp) + 2047) & ~2047   # the tables lie before the code: an attach reads one run of sectors
         # hot block end (checked below): the last function that runs all the time; those behind it are not worth a pinned frame
         end = lambda least: max((sy[f'_{o.sym(a)}'] + fsz[f'_{o.sym(a)}'] for a in hot if hotl[n].get(a, least - 1) >= least), default=va)
         he = end(1)
-        hdr = struct.pack('<20I16s', DCO3, m['id'], m['load'], va, len(b), npg, o.cstart, o.cend, o.fend, len(fn), fn_off,
+        hdr = struct.pack('<20I16s', DCO4, m['id'], m['load'], va, len(b), npg, o.cstart, o.cend, o.fend, len(fn), fn_off,
                           len(own), own_off, len(mainp), main_off, unres, main['_dc_ovl_missing'], gcount, he - va, code_off, n.encode())
-        hdr += struct.pack(f'<{OVL_MAXPG}I', *(sums + [0] * (OVL_MAXPG - npg)))
+        for t in (sums, info): hdr += struct.pack(f'<{OVL_MAXPG}I', *(t + [0] * (OVL_MAXPG - npg)))
         data = (hdr.ljust(DCO_HDR, b'\0') + b''.join(struct.pack('<2I', *x) for x in fn)
                 + b''.join(struct.pack('<2I', *x) for x in own) + b''.join(struct.pack('<3I', *x) for x in mainp)).ljust(code_off, b'\0') + code
         dst = os.path.join(img, n + '.SH4')
@@ -841,7 +857,7 @@ def main():
     ap.add_argument('--bin', default=os.environ.get('UNLEASHED_GAME', '~/Desktop/game') + '/PS2ROOT/BIN')
     ap.add_argument('--out', default=os.path.join(PORT, 'build', 'overlays')); ap.add_argument('--funcs'); ap.add_argument('--masks')
     ap.add_argument('--only'); ap.add_argument('--mips2c'); ap.add_argument('--jobs', type=int, default=1)
-    ap.add_argument('--elf'); ap.add_argument('--disc'); ap.add_argument('--allow-traps', action='store_true')
+    ap.add_argument('--elf'); ap.add_argument('--disc'); ap.add_argument('--coldlz', default='build/coldlz'); ap.add_argument('--allow-traps', action='store_true')
     ap.add_argument('serial', nargs='*', help='hot: PROF serial logs')
     a = ap.parse_args()
     {'gen': run_gen, 'build': run_build, 'image': run_image, 'roots': run_roots, 'hot': run_hot}[a.cmd](a)

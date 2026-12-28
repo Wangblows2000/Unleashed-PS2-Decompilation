@@ -400,7 +400,9 @@ static int adxf_refill(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void
     dc_vm_ahead_stop = 1;                                /* a read-on that holds the mutex ends */
     mutex_lock(&g_rtc_mtx);
     rf_last.n = 0;
+    dc_disc_hold(1);                                     /* (with the mutex: a read-on that has it must be able to end) */
     int rc = refill_page(dstv, sa, sb, eoff, t1v, t2v);
+    dc_disc_hold(0);
     mutex_unlock(&g_rtc_mtx);
     rf_note(sa, sb >> 30, eoff, (uint32_t)(now_us() - t0));
     return rc;

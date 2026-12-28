@@ -11,7 +11,9 @@ static int fails;
 #define CHECK(c, ...) do { if (!(c) && fails++ < 20) { printf("FAIL line %d: ", __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
 #define DC_VM_FRAME 65536u
 #define NOWN 0xFFFFFFFFu
+#ifndef ZN
 #define ZN 160u
+#endif
 #define NPG 260u
 #define PIN_MS 100u
 #define PF_TTL64 8u
@@ -24,14 +26,14 @@ static int fails;
 #define SDM_AD 0x80000000u
 #define DC_STAT_NS() 0ull
 enum { PST_NONE, PST_CLEAN, PST_DIRTIED, PST_TEX };
-typedef struct { uint32_t va, *fsa, *fsb, *feo, *fhs, *apt; uint8_t *pst, *rti; uint16_t *fsi, *czh, *ars; uint32_t *apc; } region_t;
+typedef struct { uint32_t va, *fsa, *fsb, *feo, *fhs, *apt; uint8_t *pst, *rti; uint16_t *fsi, *czh, *ars; uint32_t *apc; int kind, ashift; uint8_t *spi, *spx; } region_t;
 typedef struct { int tid; } kthread_t; typedef int mutex_t, condvar_t, semaphore_t, tcg_t;
 static uint32_t v_sa[NPG], v_sb[NPG], v_eo[NPG], v_hs[NPG], v_apt[NPG]; static uint8_t v_pst[NPG]; static uint16_t v_fsi[NPG], v_czh[NPG];
 static region_t reg[1] = { { 0, v_sa, v_sb, v_eo, v_hs, v_apt, v_pst, NULL, v_fsi, v_czh, NULL, NULL } };
 static uint32_t fown[ZN], fpin[ZN], flr_[ZN], pown_[ZN], *flr = flr_, *pown = pown_, afree[512], nafree, zn = ZN, zhand; static uint8_t fref[ZN], fprot_[ZN], *fprot = fprot_, *fnzw; static uint16_t fseen[ZN];
 static uint8_t zscratch[16];
 static uint32_t f_word[ZN + 1], clk = 100000, play = 1, sdm[4], sdh[4], adv[4]; static uint16_t adh[4]; static uint8_t adq[4]; static uint32_t fhot[FHOT_N], fhotn;
-static struct { uint32_t stored, nzref, nzskip, full, pcur, zcur, bytes, refused, squeeze, squeezed, dcur, dbytes; uint64_t max_recl; } zs;
+static struct { uint32_t stored, restored, nzref, nzskip, full, pcur, zcur, bytes, refused, squeeze, squeezed, dcur, dbytes; uint64_t max_recl; } zs;
 static struct { uint32_t kept, add; } fh; static struct { uint32_t adm, swap, rej, cold, np, ret; } prs; static struct { uint32_t cur, bytes; } ad;
 static struct { uint32_t drops, keep, rereads, rr_bad, rr_fail, rr_wait, rr_retry, vrr, drr, own, warm; uint64_t rr_ns, rr_max; } fs;
 static struct { uint32_t anon_pages; } dc_vm_stats;
@@ -83,6 +85,8 @@ static void rd_note(region_t *r, uint32_t p, uint32_t n) { (void)r; (void)p; (vo
 #define FEV(r, p, k) ((void)0)
 #define pev_add(r, p, e, x) ((void)0)
 #define dbglog(l, ...) printf(__VA_ARGS__)
+#ifndef LK_ZN
+static int lk_take(uint32_t now) { (void)now; return 0; }   /* (sparse_host.c) */
 #include "victim_body.inc"
 #include <stdlib.h>
 enum { ANON, FILEV, FILED, NZ };                       /* compressed / file in VRAM / file from disc / refused without record */
@@ -142,3 +146,4 @@ int main(void) {
     printf("victim_host: %d failures\n", fails);
     return fails != 0;
 }
+#endif

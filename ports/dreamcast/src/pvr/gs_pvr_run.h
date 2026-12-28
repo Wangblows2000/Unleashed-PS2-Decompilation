@@ -74,11 +74,15 @@ static __attribute__((noinline)) uint32_t rs_move(rset_t *S1, const uint32_t *q)
 }
 /* the same for a known packet: all its uploads by d blocks; 0: not inside the 14 bits of an address (nothing done) */
 static inline __attribute__((always_inline)) uint32_t rs_shift(rset_t *S1, const int32_t d) {
-    ub_t *const A = &ub[S1->slot[0]], *const B = &ub[S1->slot[S1->n - 1]];
-    if ((uint32_t)(A->b0 + d) > 0x3FFF || (uint32_t)(B->b0 + d) > 0x3FFF) return 0;
-    A->b0 = (uint16_t)(A->b0 + d); A->b1 = (uint16_t)(A->b1 + d); S1->bb0 += (uint32_t)d;
-    S1->lo = (uint16_t)(S1->lo + d); S1->hi = (uint16_t)(S1->hi + d);
-    if (B != A) { B->b0 = (uint16_t)(B->b0 + d); B->b1 = (uint16_t)(B->b1 + d); S1->bb1 += (uint32_t)d; }
+    typedef uint32_t __attribute__((may_alias)) two_t;   /* two block numbers in one word: both stay inside their 16 bits, so one addition does both */
+    _Static_assert(offsetof(ub_t, b0) == 0 && offsetof(ub_t, b1) == 2 && !(offsetof(rset_t, lo) & 3) && offsetof(rset_t, hi) == offsetof(rset_t, lo) + 2, "rs_shift: pairs");
+    two_t *A = (two_t *)(void *)&ub[S1->slot[0]], *B = (two_t *)(void *)&ub[S1->slot[S1->n - 1]];
+    HIDE(A); HIDE(B);
+    const uint32_t a = *A, b = *B, dd = ((uint32_t)d << 16) + (uint32_t)d;
+    if ((a & 0xFFFF) + (uint32_t)d > 0x3FFF || (b & 0xFFFF) + (uint32_t)d > 0x3FFF) return 0;
+    *A = a + dd; S1->bb0 += (uint32_t)d;
+    *(two_t *)(void *)&S1->lo += dd;
+    if (B != A) { *B = b + dd; S1->bb1 += (uint32_t)d; }
     DC_STAT(rc_s.move++);
     return 1;
 }
@@ -284,7 +288,9 @@ static inline __attribute__((always_inline)) uint32_t run_take(rset_t *S1, const
     const uint32_t s = (uint32_t)(S1 - rs);
     if (pd_n ? pd[pd_n - 1].s != s : S1->nz) {               /* else what it writes lies there already */
         if (__builtin_expect(pd_n == PD_N, 0)) pd_pack();
-        pd[pd_n].lo = (uint16_t)lo; pd[pd_n].hi = (uint16_t)hi; pd[pd_n++].s = (uint16_t)s;
+        __typeof__(&pd[0]) P = &pd[pd_n++];
+        HIDE(P);
+        P->lo = (uint16_t)lo; P->hi = (uint16_t)hi; P->s = (uint16_t)s;
         S1->nz |= PD_BIT;
         const uint32_t t = S1->slot[n - 1];                      /* its texture, sent last: tex_view looks under its block (and asks its b0) */
         ubh[DBH(ub[t].b0)].slot = (uint16_t)(t + 1);
@@ -337,8 +343,10 @@ uint32_t gs_pvr_upl_run(const uint32_t *pic, const uint32_t n) {
         if (q[0] - 0x10000005u > 1 || (q[3] ^ q[0]) != 0x41000000u) break;
         if (!i) VU_SCLOSE1();            /* (a known set: bookkeeping.  An upload that leaves frees its VRAM under its views' last frame, this one for a kept mesh's: vfree puts it off) */
         const uint32_t uid = q[1], s = uid & 255;
-        rset_t *const S1 = &rs[s];
+        rset_t *S1 = &rs[s];
+        HIDE(S1);
         if (uid && s < RS_N && S1->uid == uid && !(dtm_chg | dtm_any)) {   /* known: its first address is read */
+            if (i + 1 < n) __builtin_prefetch(&rs[UP_AT(pic[i + 1])[1] & 255]);   /* the next one's set (its packet has come in the meantime; not a set's number: a prefetch does no harm) */
             const uint32_t d = q[9] ^ S1->bb0;
             if (!(d & ~0x3FFFu) && (!d || ((S1->nz == S1->n || pd_off(S1)) && rs_shift(S1, (int32_t)(q[9] - S1->bb0)))) && PK_OK(q, S1) && run_take(S1, q)) continue;
         }

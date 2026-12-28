@@ -66,7 +66,7 @@
 
 #ifndef DC_DBGIO_RING
 #ifdef DC_NOSTATS
-#define DC_DBGIO_RING 8192u          /* game disc: no census lines, the static ring only; 64 KiB more for the game's pages */
+#define DC_DBGIO_RING 4096u          /* game disc: no census lines, a small static ring only: resident memory is the game's pages */
 #endif
 #endif
 #ifndef DC_DBGIO_RING
@@ -267,6 +267,24 @@ static int no_wait(void) {
  * the pager waits for this reader. */
 extern int dc_disc_on_reader(void) __attribute__((weak));
 static inline int on_reader(void) { return dc_disc_on_reader && dc_disc_on_reader(); }
+/* A thread's text: vsnprintf, then one fwrite. vprintf / fprintf would keep newlib's second formatter resident (_vfprintf_r, 12.6 KB) for the same
+ * bytes, and format with stdout's lock held. A line of 256 bytes or more: from the heap, cut at 255 if there is no room */
+static __attribute__((noinline)) int put_text(const char *fmt, va_list ap) {
+    char b[256], *p = b;
+    va_list a2;
+    va_copy(a2, ap);
+    int n = vsnprintf(b, sizeof b, fmt, ap);
+    if (n >= (int)sizeof b) {
+        p = malloc((size_t)n + 1u);
+        if (p) n = vsnprintf(p, (size_t)n + 1u, fmt, a2);
+        else { p = b; n = (int)sizeof b - 1; b[n - 1] = '\n'; }
+    }
+    va_end(a2);
+    if (n > 0) fwrite(p, 1, (size_t)n, stdout);
+    if (p != b) free(p);
+    return n;
+}
+static int put_line(const char *fmt, ...) { va_list ap; va_start(ap, fmt); const int n = put_text(fmt, ap); va_end(ap); return n; }
 int __wrap_printf(const char *fmt, ...) {
     static char line[512];   /* not on the 4 KiB exception stack; one user at a time: interrupts are masked here */
     va_list ap;
@@ -281,12 +299,12 @@ int __wrap_printf(const char *fmt, ...) {
         n = vsnprintf(rline, sizeof rline, fmt, ap);
         if (n >= (int)sizeof rline) rline[sizeof rline - 2] = '\n';
         if (n > 0) dbgio_write_str(rline);
-    } else n = vprintf(fmt, ap);
+    } else n = put_text(fmt, ap);
     va_end(ap);
     return n;
 }
 int __wrap_puts(const char *s) {
-    if (!no_wait() && !on_reader()) return fprintf(stdout, "%s\n", s);   /* not __real_puts: with every puts wrapped nothing takes the real one out of libc.a */
+    if (!no_wait() && !on_reader()) return put_line("%s\n", s);   /* not __real_puts: with every puts wrapped nothing takes the real one out of libc.a */
     dbgio_write_str(s); dbgio_write_str("\n");
     return 1;
 }

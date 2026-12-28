@@ -274,11 +274,16 @@ static uint32_t rs_idle(const rset_t *S1) {
 /* set S1, not asleep as a whole, is wanted at another address: 1: it is asleep now; 0: its texture is live */
 static __attribute__((noinline)) uint32_t pd_off(rset_t *S1) {
     if (!(S1->nz & PD_BIT) && rs_idle(S1)) { pd_down(S1); return 1; }   /* (written over before the list began) */
-    if (pd_n && rs_pic(S1)) {
-        const uint32_t s = (uint32_t)(S1 - rs), r = UB_R(S1->slot[S1->n - 1]), lo = r & 0xFFFF, hi = r >> 16;
+    if (pd_n) {
+        const uint32_t s = (uint32_t)(S1 - rs), is = S1->nz & PD_BIT, r0 = UB_R(S1->slot[0]), r1 = UB_R(S1->slot[S1->n - 1]);
+        /* what must have been written over (rs_idle): the texture (bit 1), without a CLUT of its own, or with one that another packet uses, both uploads (0x4E: 14 of 17
+         * such moves an update asked pd_sync for them, and all were free) */
+        uint32_t left = rs_pic(S1) && (is || S1->n == 1 || !(rs_mix[s / 32] >> s % 32 & 1)) ? 2 : 3;
+        if (!is && S1->nz) left &= ~((uint32_t)upl_asleep(S1->slot[0]) | (uint32_t)upl_asleep(S1->slot[S1->n - 1]) << 1);
         for (uint32_t k = pd_n; k--; ) {
             if (pd[k].s == s) break;
-            if (lo < pd[k].hi && pd[k].lo < hi && rs_full(&rs[pd[k].s])) { pd_down(S1); return 1; }
+            const uint32_t lo = pd[k].lo, hi = pd[k].hi, hit = (uint32_t)((r0 & 0xFFFF) < hi && lo < r0 >> 16) | (uint32_t)((r1 & 0xFFFF) < hi && lo < r1 >> 16) << 1;
+            if (hit & left && rs_full(&rs[pd[k].s]) && !(left &= ~hit)) { pd_down(S1); return 1; }
         }
     }
     pd_sync_run();

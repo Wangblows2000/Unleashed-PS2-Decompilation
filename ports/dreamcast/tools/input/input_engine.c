@@ -103,6 +103,10 @@ static void in_serial_line(const char *s) {
     g_lines[g_nlines++] = strdup(s);
     if (!g_sflog) { char p[1024]; snprintf(p, sizeof p, "%s/serial_fields.txt", g_out); g_sflog = fopen(p, "w"); }
     if (g_sflog) fprintf(g_sflog, "%ld\t%s\n", g_field, s);
+    if (!strncmp(s, "FAULT:", 6)) {                         /* the first CPU fault: the whole RAM as it stands -> OUT/fault.ram */
+        static int done; char p[1024]; FILE *f; snprintf(p, sizeof p, "%s/fault.ram", g_out);
+        if (!done++ && g_ram && (f = fopen(p, "wb"))) { fwrite(g_ram, 1, g_ram_n, f); fclose(f); }
+    }
     if (sscanf(s, "UTLB %u va %x pa %x %7s", &n, &va, &pa, unit) == 4) {
         uint32_t sz = !strcmp(unit, "1M") ? 1u << 20 : !strcmp(unit, "64K") ? 1u << 16 : !strcmp(unit, "4K") ? 1u << 12 : 1u << 10;
         in_map_add((int)n, va, pa, sz);

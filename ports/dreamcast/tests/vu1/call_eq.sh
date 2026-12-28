@@ -23,5 +23,8 @@ kind != 2;@1;
 vif.base = 0;@
 (uint32_t)(kind > 3)@0
 | vif.mode | vif.mask@| vif.mode
+if (rec) c@if (rec & 1) c
+if (c | rec)@if (c)
+(rec == 0) | (fam == 0)@1
 X
 echo "CALL_EQ PASS"

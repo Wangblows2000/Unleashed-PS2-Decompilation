@@ -1,15 +1,16 @@
-/* Packed code pages in VRAM (included by dc_cold.c; tests/mem/coldpk_host.c). A page of COLD.BIN comes from the disc as an LZ block
+/* Packed code pages in VRAM (included by dc_cold.c; tests/mem/l2file_host.c). A page of COLD.BIN or of a code overlay (BIN/NAME.SH4) comes from the disc as an LZ block
  * of ~41 KiB; its sectors are kept as they are in units of 4 KiB, spread over 64 KiB blocks that were victim slots: 3 pages where two slots hold 2.
  * A page-in from here is a VRAM read and a decode (~3 ms, estimated) instead of a disc read of 130-200 ms. Pages the play runs all the time go on to
  * a victim slot at their next eviction (0.1 ms a part): after PK_HOT page-ins the packed copy no longer counts as one (pk_cold).
  * Entries change with IRQs masked; a copy in either direction runs with them on and holds the entry busy. The unit map belongs to the
- * entries: a unit is free, or of exactly one entry (or of a put or a move under way). Every page out of here is checked against COLDSUM.BIN. */
+ * entries: a unit is free, or of exactly one entry (or of a put or a move under way). Every page out of here is checked: against COLDSUM.BIN
+ * (dc_cold.c cold_fill), an overlay's against its own header (dc_overlay_unpack: ov_sum is of the pages in slots, a row for several overlays). */
 #define PK_BLK   16u                         /* blocks at most */
 #define PK_UNIT  4096u
 #define PK_UPB   (DC_VM_FRAME / PK_UNIT)     /* units a block */
 #define PK_PG    40u                         /* pages at most */
 #define PK_HOT   3u
-typedef struct { uint16_t pg; uint8_t n, busy, hits, dead; uint32_t use; uint8_t u[PK_UPB]; } pk_ent;   /* n 0: free entry; dead: goes when it is no longer busy */
+typedef struct { uint16_t pg; uint8_t n, busy, hits, dead, sct; uint32_t use; uint8_t u[PK_UPB]; } pk_ent;   /* n 0: free entry; dead: goes when it is no longer busy */
 static pk_ent pk_e[PK_PG];
 static uint8_t *pk_b[PK_BLK];                /* block -> VRAM, NULL none */
 static uint16_t pk_fr[PK_BLK];               /* its free units */
@@ -57,10 +58,11 @@ static void pk_take(uint8_t *u, uint32_t n, uint32_t not) {
         for (; k < n && pk_fr[b]; k++) { const uint32_t t = (uint32_t)__builtin_ctz(pk_fr[b]); pk_fr[b] &= (uint16_t)(pk_fr[b] - 1u); u[k] = (uint8_t)(b * PK_UPB + t); }
     }
 }
-static uint32_t pk_units(uint32_t pg) { return (dc_lzp_packed(pg) * 2048u + PK_UNIT - 1) / PK_UNIT; }   /* 0 = stored plain: not here */
+static uint32_t pk_sct(uint32_t pg) { return pg < DC_OVL_L2KEY ? dc_lzp_packed(pg) : dc_overlay_packed ? dc_overlay_packed(pg) : 0; }
+static uint32_t pk_units(uint32_t pg) { return (pk_sct(pg) * 2048u + PK_UNIT - 1) / PK_UNIT; }   /* 0 = stored plain: not here */
 /* would the page get room: free units, or those of entries worth less; spare: only of such as cost nothing */
 static int pk_room(uint32_t pg, int spare) {
-    const uint32_t n = pg >= L2_HEAD && pg < DC_OVL_L2KEY ? pk_units(pg) : 0;
+    const uint32_t n = pg >= L2_HEAD && pg < FK_BASE ? pk_units(pg) : 0;
     if (!n) return 0;
     if (!pk_n) { pk_short = 1; return 0; }
     const int old = irq_disable();
@@ -93,7 +95,7 @@ static void pk_put(uint32_t pg, const uint8_t *src, uint32_t bytes) {
         pk_drop(w); pk_drops++;
     }
     pk_take(e->u, n, PK_BLK);
-    e->pg = (uint16_t)pg; e->n = (uint8_t)n; e->hits = 0; e->use = ++pk_use; e->busy = 1; e->dead = 1;   /* not found before it is written */
+    e->pg = (uint16_t)pg; e->n = (uint8_t)n; e->sct = (uint8_t)(bytes / 2048); e->hits = 0; e->use = ++pk_use; e->busy = 1; e->dead = 1;   /* not found before it is written */
     irq_restore(old);
     for (uint32_t k = 0; k < n; k++) vram_put_n(pk_at(e->u[k]), src + k * PK_UNIT, ((bytes - k * PK_UNIT < PK_UNIT ? bytes - k * PK_UNIT : PK_UNIT) + 255) / 256);
     old = irq_disable();
@@ -101,7 +103,7 @@ static void pk_put(uint32_t pg, const uint8_t *src, uint32_t bytes) {
     irq_restore(old);
     pk_puts++;
 }
-/* page pg out of its packed copy into the frame: 0, -1 = not here. The caller checks the sum (and calls pk_lose when it is wrong) */
+/* page pg out of its packed copy into the frame: 0, -1 = not here. The caller checks a .cold page's sum (and calls pk_lose when it is wrong); an overlay page is checked */
 static int pk_get(uint32_t pg, uint8_t *frame) {
     if (!pk_n) return -1;
     int old = irq_disable();
@@ -110,7 +112,7 @@ static int pk_get(uint32_t pg, uint8_t *frame) {
     irq_restore(old);
     if (!e) return -1;
     const uint64_t t0 = DC_STAT_NS();
-    const uint32_t bytes = dc_lzp_packed(pg) * 2048u;
+    const uint32_t bytes = e->sct * 2048u;            /* (busy: it stays as it is) */
     uint8_t *d = frame + DC_VM_FRAME - bytes;
     for (uint32_t o = 0; o < bytes; o += 256) {
         old = irq_disable();
@@ -118,7 +120,7 @@ static int pk_get(uint32_t pg, uint8_t *frame) {
         irq_restore(old);
     }
     old = irq_disable(); pk_done(e); irq_restore(old);
-    if (dc_lzp_page_unpack(pg, frame) < 0) { pk_lose(pg); return -1; }
+    if (pg < DC_OVL_L2KEY ? dc_lzp_page_unpack(pg, frame) < 0 : !dc_overlay_unpack || dc_overlay_unpack(pg, frame) != 0) { pk_lose(pg); return -1; }
     pk_hits++; pk_ns += DC_STAT_NS() - t0;
     return 0;
 }

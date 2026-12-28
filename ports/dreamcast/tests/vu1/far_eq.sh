@@ -38,5 +38,6 @@ if (fb && fb[t - t0]) {|if (fb && fb[0]) {
 if (l) near = a = 0;|if (1) near = a = 0;
 grid, sw, &xe) == 2|grid, sw, &xe) != 9
 if (!nc && f < K->lo) return W_OUT;|if (!nc && b < K->lo) return W_OUT;
+L.ne = L.nv = n;|L.ne = L.nv = n - 1;
 X
 echo "FAR_EQ PASS, $n faults seen"

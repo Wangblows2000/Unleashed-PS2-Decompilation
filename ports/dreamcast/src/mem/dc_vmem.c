@@ -369,6 +369,13 @@ static uint32_t *ftrk;                  /* per frame: (own + 1) << 16 | touched-
 static uint16_t *ftrt;                  /* per frame: now64() at the restore */
 static uint32_t ftrh[17], ftrn;
 #define TRK64 3u
+/* A look at the pages in use (lk_step below): which 4 KiB parts of a few resident pages the game touches in LK_UPD updates (2: twice the ms until the circle ends, sparse_host.sh), with the census above. */
+#define LK_N     8u                     /* pages at a time: about 50 parts, each a UTLB miss through C */
+#define LK_UPD   1u
+#define LK_PARTS 4u                     /* a page touched in no more parts than this is held by parts (SP) */
+#define LK_HEAT  8u                     /* settles at 16 x the pages that come back per update: at or over it (one in two updates) the pool is too small */
+static struct { uint32_t rs, heat, hand, n, u, looks, sparse, dense, taken, refused; uint8_t on; uint16_t f[LK_N]; } lk;
+static uint32_t *lkm;                   /* per frame: owner + 1 of a page found sparse, 0 = none */
 static void trk_end(unsigned fi, region_t *r, uint32_t page) {
     ftrh[__builtin_popcount(ftrk[fi] & 0xFFFFu)]++; ftrn++;
     if (r->atm) r->atm[page] |= (uint16_t)ftrk[fi];
@@ -1734,6 +1741,70 @@ static int file_keep(unsigned i, uint32_t *far) {
     if (*far == 1u) *far = dc_cold_file_far();
     return dc_cold_file_keep(r->fsa[fown[i] & 0xFFFFu], r->feo[fown[i] & 0xFFFFu], *far);
 }
+/* ---- sparse pages leave by parts before any page leaves whole ----
+ * 0x4E, the first 9 s: 5 updates touch 156 pages and the pool holds about 163, some of them idle, so pages went round (40 stores + 26 returns per 2 s).
+ * 43 of the 156 are touched in 4 parts of 16 or fewer: by parts they need 7 frames.  A page became SP only at its second eviction, and unseen: 22 of 38 were
+ * dense, 8 part restores and a rebuild each, while the sparse ones in use in every update were protected and never left.  So while pages come back
+ * (LK_HEAT), once per update: end the last look, count the parts of its pages, begin the next.  Sparse: noted in lkm, and the next frame a fault needs
+ * comes from it (lk_take).  Dense: whole for its next SP_DENSE evictions, as a page that sp_flat had to make whole again. */
+static int lk_may(unsigned i, uint32_t now) {            /* frame i holds a page that can become SP */
+    if (fown[i] == NOWN || (fref[i] & (FR_NZ | FR_PF)) || frec(i) || fpinned(i, now)) return 0;
+    const region_t *r = &reg[fown[i] >> 16];
+    const uint32_t pg = fown[i] & 0xFFFFu;
+    return r->kind == K_ANON && r->ashift == 16 && r->spi && !r->spi[pg] && !r->spx[pg] && r->apt[pg];
+}
+static void lk_step(void) {                              /* once per flip, thread context */
+    if (!lkm || !ftrk) return;
+    int o = irq_disable();
+    const uint32_t rs = zs.restored + rts.rs, now = now_ms();
+    const uint32_t d = rs - lk.rs;
+    lk.rs = rs;
+    lk.heat += 4u * (d > 64u ? 64u : d) - (lk.heat + 3u) / 4u;
+    if (lk.on && upd_n - lk.u >= LK_UPD) {
+        for (unsigned q = 0; q < lk.n; q++) {
+            const unsigned i = lk.f[q];
+            const uint32_t t = ftrk[i];
+            if (!t || fown[i] == NOWN || (t >> 16) != ((fown[i] + 1u) & 0xFFFFu)) continue;   /* it left meanwhile */
+            const unsigned n = (unsigned)__builtin_popcount(t & 0xFFFFu);
+            ftrk[i] = 0;
+            if (!n || !lk_may(i, now)) continue;         /* idle: the clock's; read through P1 (dc_vm_phys pins it): parts unknown */
+            if (n <= LK_PARTS) { lkm[i] = fown[i] + 1u; lk.sparse++; }
+            else if (n >= SP_PROMOTE) { reg[fown[i] >> 16].spx[fown[i] & 0xFFFFu] = SP_DENSE; lk.dense++; }
+        }
+        lk.on = 0;
+        tlb_flush_dyn();                                 /* 4 KiB entries under the 64 KiB one that comes next */
+    }
+    if (!lk.on && lk.heat >= LK_HEAT && play_raw()) {
+        lk.n = 0;
+        for (unsigned k = 0; k < zn && lk.n < LK_N; k++) {
+            const unsigned i = lk.hand;
+            lk.hand = lk.hand + 1u >= zn ? 0 : lk.hand + 1u;
+            if (!lk_may(i, now) || lkm[i] == fown[i] + 1u) continue;
+            if (ftrk[i] && (ftrk[i] >> 16) == ((fown[i] + 1u) & 0xFFFFu)) trk_end(i, &reg[fown[i] >> 16], fown[i] & 0xFFFFu);   /* (PROF: every restored page is under its census) */
+            ftrk[i] = (fown[i] + 1u) << 16; ftrt[i] = now64();
+            lk.f[lk.n++] = (uint16_t)i;
+        }
+        if (lk.n) { lk.on = 1; lk.u = upd_n; lk.looks++; tlb_flush_dyn(); }
+    }
+    irq_restore(o);
+}
+static int lk_take(uint32_t now) {                       /* a sparse page out by parts: 1 = done (a frame is free, or the store grew by it). IRQs off */
+    if (!lkm) return 0;
+    for (unsigned i = 0; i < zn; i++) {
+        if (!lkm[i]) continue;
+        const int ok = lkm[i] == fown[i] + 1u && lk_may(i, now);
+        lkm[i] = 0;
+        if (!ok) continue;
+        const uint32_t pg = fown[i] & 0xFFFFu;
+        region_t *r = &reg[fown[i] >> 16];
+        uint32_t ab[2 * NSUBB], len;
+        zr_unkeep(r, pg);                                /* a kept copy is of the whole page */
+        len = pt_make_to((uint32_t)(uintptr_t)apool + (i << 16), 0xFFFFu, ab, zscratch, DC_ZR_MAXLEN, 1);
+        if (len && zr_store_p(i, 1, zscratch, len, ab, 1) > 0) { lk.taken++; return 1; }
+        r->spx[pg] = SP_DENSE; lk.refused++;             /* too big by parts, or no handle: whole */
+    }
+    return 0;
+}
 static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh);
 static uint32_t zr_reclaim(void) { return zr_reclaim_(NULL, NULL); }
 static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
@@ -1746,6 +1817,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
     play_edge();
     uint32_t far = 1;                                     /* file_keep: not asked yet */
     int room = -1;                                        /* rt_room() for refused pages the hand passes; -1: to be asked (again) */
+    while (!bgv && play && !out && lk_take(now)) { changed = 1; if (nafree) out = afree[--nafree]; }
     for (unsigned k = 0; k < zn * 6 && !out; k++) {   /* file pages need up to 4 visits */
         unsigned i = zhand;
         zhand = zhand + 1 == zn ? 0 : zhand + 1;
@@ -2110,6 +2182,7 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     const int cycle = rs != rs0;
     rs0 = rs;
     use_update();
+    lk_step();
     const int spare = dc_cold_l2_spare && play_raw() ? dc_cold_l2_spare(vram_free) : 0x7FFF;   /* slots the code can do without */
     if (spare < 0 && nrt) {                              /* the play has asked for more pages since: one back a flip, an empty one first */
         const uint32_t ms = rt_rel_ms, u = rt_rel_u;
@@ -2278,7 +2351,7 @@ static void anon_load(region_t *r, uint32_t off) {
         fref[fi] |= FR_REF;
         bg_mark(fi);
         if (ftrk && ftrk[fi] && (ftrk[fi] >> 16) == (((((uint32_t)(r - reg) << 16) | (off >> 16)) + 1u) & 0xFFFFu)) {   /* touch census */
-            if ((uint16_t)(now64() - ftrt[fi]) >= TRK64) {
+            if (!lk.on && (uint16_t)(now64() - ftrt[fi]) >= TRK64) {   /* (a look, lk_step, ends all of its own) */
                 trk_end(fi, r, off >> 16);
                 tlb_flush_dyn();                         /* its 4 KiB entries would overlap the 64 KiB one (UTLB multiple hit) */
             }
@@ -2665,7 +2738,8 @@ int dc_vm_anon_pool(void *p, uint32_t bytes, int grain) {
         zn = bytes >> 16;
         fref = calloc(zn, 1); fpin = calloc(zn, 4); fkh = calloc(zn, 4); fseen = calloc(zn, 2); fks = calloc(zn, 4 * NSUBB); fkt = calloc(zn, 2);
         { uint8_t *pb = calloc(zn, 10); if (pb) { pown = (uint32_t *)(uintptr_t)pb; flr = pown + zn; fprot = (uint8_t *)(flr + zn); fnzw = fprot + zn; } }
-        if (dc_prof_dump) { ftrk = calloc(zn, 4); ftrt = calloc(zn, 2); }
+        ftrk = calloc(zn, 4); ftrt = calloc(zn, 2); lkm = calloc(zn, 4);
+        if (!ftrk || !ftrt || !lkm) { free(ftrk); free(ftrt); free(lkm); ftrk = NULL; ftrt = NULL; lkm = NULL; }
         if (!fref || !fpin || !fkh || !fseen) { free(fown); free(fref); free(fpin); free(fkh); free(fseen); fown = NULL; fref = NULL; fpin = NULL; fkh = NULL; fseen = NULL; }
         else {
             memset(fown, 0xFF, zn * 4);
@@ -3206,6 +3280,15 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
 int dc_vm_resident(uint32_t va) {
     region_t *r = find(va);
     return r && r->kind == K_PAGED && pg_has(r, (va - r->va) / DC_VM_FRAME, va);
+}
+const void *dc_vm_code_at(uint32_t va) {                  /* dc_vmem.h; looks only, so it can run in a fault's report */
+    region_t *const r = find(va);
+    if (!r || r->kind != K_PAGED) return NULL;
+    const uint32_t page = (va - r->va) / DC_VM_FRAME, p = r->pt[page];
+    uint32_t m;
+    if (p == NONE) return mx_at(va, &m);
+    if ((p & PT_PART) && !(fr[p & ~PT_PART].have >> (va >> 12 & 15u) & 1u)) return NULL;
+    return pool + (p & ~PT_PART) * DC_VM_FRAME + (va % DC_VM_FRAME & ~(DC_VM_PART - 1u));
 }
 static void pg_touch(uint32_t va) { (void)*(volatile uint32_t *)(uintptr_t)va; }
 /* pinned frame: busy 2 (pick_victim skips busy frames; a thread fill marks its frame busy 1 until frame_publish) */
@@ -4320,11 +4403,12 @@ static void *anon_rate(void *a) {
                 for (unsigned d = 0; d < NSPD; d++) if (spd[d].res) { nd++; nparts += (unsigned)__builtin_popcount(spd[d].res); }
                 printf("anon: sp pages %u (%u with %u parts resident in %u slabs) | demoted %lu, part restores %lu (%lu us avg) hits %lu,"
                        " slot evictions %lu (written back %lu, failed %lu), promoted %lu fallback %lu released %lu, slabs packed %lu shrunk %lu grown %lu, clock flushes %lu"
-                       " | parts prefetched %lu (%lu ms) hit %lu wasted %lu\n",
+                       " | parts prefetched %lu (%lu ms) hit %lu wasted %lu | looks %lu: sparse %lu dense %lu, by parts %lu refused %lu, heat %lu\n",
                        np, nd, nparts, nslab, (unsigned long)sps.dm, (unsigned long)sps.pr, (unsigned long)(sps.pr ? sps.ns / 1000u / sps.pr : 0),
                        (unsigned long)sps.hit, (unsigned long)sps.ev, (unsigned long)sps.wb, (unsigned long)sps.wfail, (unsigned long)sps.pm,
                        (unsigned long)sps.fb, (unsigned long)sps.rel, (unsigned long)sps.mv, (unsigned long)sps.shrink,
-                       (unsigned long)sps.grow, (unsigned long)sps.gfl, (unsigned long)sps.pf, (unsigned long)(sps.pfns / 1000000u), (unsigned long)sps.pfhit, (unsigned long)sps.pfwaste);
+                       (unsigned long)sps.grow, (unsigned long)sps.gfl, (unsigned long)sps.pf, (unsigned long)(sps.pfns / 1000000u), (unsigned long)sps.pfhit, (unsigned long)sps.pfwaste,
+                       (unsigned long)lk.looks, (unsigned long)lk.sparse, (unsigned long)lk.dense, (unsigned long)lk.taken, (unsigned long)lk.refused, (unsigned long)lk.heat);
             }
             if (pfs.pf) printf("anon: prefetch %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)pfs.pf, (unsigned long)(pfs.ns / 1000000u),
                                (unsigned long)pfs.hit, (unsigned long)pfs.waste);

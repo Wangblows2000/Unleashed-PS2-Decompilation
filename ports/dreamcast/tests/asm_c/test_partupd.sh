@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_partupd: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_partupd.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT
+mkdir -p build; T=$(mktemp -d ${TEST_TMP:-build}/test_partupd.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set(); todo = ['001054A0']

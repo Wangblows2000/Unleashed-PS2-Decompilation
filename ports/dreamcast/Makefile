@@ -236,8 +236,8 @@ GAME_WRAPS += func_0051D590 func_0051D470 func_00518EE0 func_00517A20 func_00517
 # the game's matrix object wrappers over them: built in place, not in a frame and copied (src/platform/dc_matobj.c, host test th-matobj)
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
 GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0 func_000F60E0
-# effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, quads in space 0x101AB0, model draw 0x101120, particle update 0x1054A0
-GAME_WRAPS += func_00101890 func_00101AB0 func_00101120 func_001054A0 func_00101E20
+# effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890 / 0x101610, quads in space 0x101AB0, model draw 0x101120, particle update 0x1054A0
+GAME_WRAPS += func_00101890 func_00101610 func_00101AB0 func_00101120 func_001054A0 func_00101E20
 # the experience orbs: draw 0x3D32F0 (the quads of all orbs in one tag), update 0x3D2BD0 (src/platform/dc_orb.c, host test th-orb)
 GAME_WRAPS += func_003D32F0 func_003D2BD0
 # the ribbon behind something that moves 0x3F96B0 (src/platform/dc_trail.c, host test th-trail)
@@ -473,7 +473,7 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 # objects, so the second link converges; a second miss fails the build and removes the ELF.
 build/pinned.txt: src/mem/pinned.txt
 	cp src/mem/pinned.txt $@
-COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt --textorder src/gametext/text_order.txt --gametext $(GAMETEXT) --sections build/native_secs.txt --hole build/hole.txt
+COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --objdir build/obj/vu0 --pinned build/pinned.txt --order src/mem/cold_order.txt --textorder src/gametext/text_order.txt --gametext $(GAMETEXT) --sections build/native_secs.txt --hole build/hole.txt
 PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned_ps2.pkl --report build/pinned.tsv --verify
 # hot set actually used: src/mem/hot.txt minus src/mem/demote.txt (boot-only resident code, docs/MEMORY_FIT.md section 17)
 build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
@@ -499,7 +499,7 @@ listcheck: $(OBJS)
 	python3 tools/place.py names src/gametext/text_order.txt $(filter build/obj/%.o,$(OBJS))
 build/native_secs.txt: $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/wide_ind.o build/game/stubs.o tools/place.py Makefile
 	python3 tools/place.py secs $@ $(filter %.o %.a,$^) $(KOS_BASE)/lib/dreamcast/libkallisti.a $(wildcard $(shell sh-elf-gcc -m4-single -ml -print-file-name=libc.a))
-build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
+build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS) $(VU0_OBJS)
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
 comma := ,
@@ -610,6 +610,7 @@ th-vmu:
 th-gdrom:
 	$(MAKE) -f tests/gdrom/Makefile host
 	sh tests/gdrom/ovlstream_host.sh
+	sh tests/gdrom/dischold_host.sh
 # the M1V decoder check needs a real converted movie (MOVIES=1 conversion); MOVIES=0-only trees print SKIP
 th-movie:
 	@if [ -f assets/converted/movie/MOVIE1/M3_04.M1V ]; then $(MAKE) -C tests/movie hostcheck; \
@@ -732,6 +733,10 @@ th-bvcast: ; sh tests/asm_c/test_bvcast.sh
 test-host: th-bvcast
 th-matanim: ; sh tests/asm_c/test_matanim.sh
 test-host: th-matanim
+th-mstate: ; sh tests/asm_c/test_mstate.sh
+test-host: th-mstate
+th-effectstep: ; sh tests/asm_c/test_effectstep.sh
+test-host: th-effectstep
 th-freeid: ; sh tests/asm_c/test_freeid.sh
 th-hull: ; sh tests/asm_c/test_hull.sh build/game/argmask_eff.txt
 test-host: th-freeid th-hull
@@ -1027,7 +1032,7 @@ OVL = build/overlays
 VPY ?= $(HOME)/src/venv/bin/python
 $(OVL)/stamp: tools/overlays.py tools/mips2c.py build/game/objs.list build/game.stamp
 	$(VPY) tools/overlays.py build --out $(OVL) --funcs build/game/funcaddrs.txt --masks build/game/argmask_eff.txt --jobs 4 && touch $@
-$(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h src/platform/dc_overlay_hot.txt src/platform/dc_overlay_order.txt tests/mem/pinned.py
+$(ST)/ovl: $(TARGET) $(OVL)/stamp build/coldlz src/platform/dc_overlay.h src/platform/dc_overlay_hot.txt src/platform/dc_overlay_order.txt tests/mem/pinned.py
 	@mkdir -p $(ST)
 	$(VPY) tools/overlays.py image --out $(OVL) --elf $(TARGET) --disc $(DISC) && touch $@
 build/gdi/disc.gdi: $(TARGET) build/coldlz $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/validate_gdi.py

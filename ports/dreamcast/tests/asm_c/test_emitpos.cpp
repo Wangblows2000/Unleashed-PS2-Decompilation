@@ -12,15 +12,13 @@ typedef uint32_t u32; typedef int32_t s32; typedef uint64_t u64; typedef float f
 #define W(a) (*(volatile u32 *)(uintptr_t)(a))
 #define F(a) (*(volatile f32 *)(uintptr_t)(a))
 #define H 0x30000000u
-static f32 f_cos(u32 a) { return cosf((a & 0xFFFF) * 9.58738e-05f); }
-static f32 f_sin(u32 a) { return sinf((a & 0xFFFF) * 9.58738e-05f); }
 extern "C" {
 u32 dc_mips_argsp; float dc_vu0_vf[32][4] = {{0, 0, 0, 1}}, dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4]; u32 dc_vu0_vi[32];
 f32 func_0067B4B8(f32 y, f32 x) { return atan2f(y, x); }
 u32 func_00680488(void) { u64 *s = (u64 *)PT(W(0x77F760) + 0xA8); *s = *s * 0x5851F42D4C957F2Dull + 1; return (u32)(*s >> 32) & 0x7FFFFFFFu; }
 u32 func_00680FD0(u32, u32) { abort(); }
-f32 func_00518920(u32 a) { return f_sin(a); }
-static void *trg(u32 a) { if (a != 0x5189C0 && a != 0x518920) { printf("target %x\n", a); abort(); } return a == 0x5189C0 ? (void *)f_cos : (void *)f_sin; }
+f32 func_00518920(u32), func_005189C0(u32);
+static void *trg(u32 a) { if ((s32)(a << 1 | a) < 0) return PT(a); if (a != 0x5189C0 && a != 0x518920) { printf("target %x\n", a); abort(); } return a == 0x5189C0 ? (void *)func_005189C0 : (void *)func_00518920; }
 void *mips_resolve(u32 a) { return trg(a); } void *mips_resolve_w(u32 a, u32, u32, u32) { return trg(a); }
 void *dc_ic_miss(void *, u32 a) { return trg(a); } void *dc_ic_miss_w(void *, u32 a, u32, u32, u32) { return trg(a); }
 void mips_trap_insn(const char *, const char *) { abort(); } void mips_bad_jump(const char *, u32) { abort(); }
@@ -43,7 +41,7 @@ int main(int c, char **v) {
     for (int i = 0; i <= 0x400; i++) F(0x816C10 + 4 * i) = sinf(i * (float)M_PI / 2048);   /* the sine table and the 16 steps between */
     for (int i = 0; i < 16; i++) { F(0x768BB0 + 4 * i) = i / 16.0f; W(0x759E40 + 4 * i) = i % 5 ? 0 : 0x3F800000; }
     fesetround(FE_TOWARDZERO);
-    W(0x870078) = 0x3DCCCCCD; W(0x8700B4) = 0x4622F983; W(0x870A1C) = 0x5189C0; W(0x870A20) = 0x518920; W(0x77F760) = H; 
+    W(0x870078) = 0x3DCCCCCD; W(0x8700B4) = 0x4622F983; W(0x870A1C) = (u32)(uintptr_t)func_005189C0; W(0x870A20) = (u32)(uintptr_t)func_00518920; W(0x77F760) = H; 
     const u32 K = H + 0x200, M = H + 0x1000, P = H + 0x400, A = H + 0x300, B = H + 0x310; W(0x872D78) = K;
     const long N = c > 1 ? atol(v[1]) : 20000; long bad = 0, nan = 0; static uint8_t m0[0x3000], m1[0x3000];
     for (long i = 0; i < N && bad < 5; i++) {

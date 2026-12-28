@@ -18,6 +18,9 @@ uint32_t dc_strip_plain(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *h, const u
     plains++; state(); hw(&f, 4); hw(&h, 8); hw(p, 8); hw(t, 8); const uint32_t c = took(h->nb); *p += 7 * c; if (c) { v->tops = t[(c - 1) & 1]; v->tpc = 99; } return c; }
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *h, const struct dc_nnmesh_pk *b, uint32_t n, const uint32_t **p, const uint32_t t[2]) {
     runs_++; state(); hw(&f, 4); hw(&h, 8); hw(&b, 8); hw(p, 8); hw(t, 8); const uint32_t c = took(n); *p += 5 * c; if (c) { v->tops = t[(c - 1) & 1]; v->tpc = 98; } return c; }
+static uint32_t recs;
+uint32_t dc_strip_rec(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *h, const uint32_t **p, const uint32_t t[2]) {
+    recs++; state(); hw(&f, 4); hw(&h, 8); hw(p, 8); hw(t, 8); const uint32_t c = took(h->nb); *p += 3 * c; if (c) { v->tops = t[(c - 1) & 1]; v->tpc = 97; } return c; }
 static struct { dc_vu1_t v; struct dc_vu1_glue g; uint32_t H, cl, wl, vc[128], ub, mb; dc_nnmesh_stats_t ns; uint32_t calls[DC_VU1_MAXPROG]; } A, B, C;
 static uint32_t cl, wl, vc[128], ub, mb;
 #define GET(X) do { X.v = dc_vu1; X.g = dc_vu1_glue; X.H = H; X.cl = cl; X.wl = wl; memcpy(X.vc, vc, sizeof vc); X.ub = ub; X.mb = mb; X.ns = dc_nnmesh_stats; for (int i_ = 0; i_ < DC_VU1_MAXPROG; i_++) X.calls[i_] = dc_vu1_prog_calls[i_]; } while (0)
@@ -46,12 +49,13 @@ int main(void) {
         case 5: g->v.mode = 1; break; case 6: g->v.mask = 5; break; case 7: A.v.mem[504].u[rn() % 3] ^= 1u << (rn() & 14); break; case 8: A.v.mem[505].u[2] ^= 1; break; case 9: pr_ok = 0; break;
         case 10: h->fmt ^= DC_NM1_LIT | DC_NM1_TA; break; case 11: g->lr = sd_rn[s] = 0; break; case 12: g->pm[0].a = 2; break; case 13: g->pm[0].idx = (s + 1) & 7; break; case 14: h->fmt = 0; break; case 15: g->tail = tail_; break; }
         A.H = 2166136261u; A.cl = rn() % 5; A.wl = rn() % 5;
-        PUT(A); seed = c; const uint32_t r = dc_nnmesh_call(w, 200, vc, &ub, &mb, &cl, &wl); GET(B);
+        const uint32_t rec = rn() & 4;                           /* GP_CALL_NEXTM: then dc_nnmesh_next is asked behind the call */
+        PUT(A); seed = c; const uint32_t r = dc_nnmesh_call(w, 200, vc, &ub, &mb, &cl, &wl, rec); GET(B);
         if (!r) { no++; B.H = A.H; if (memcmp(&A, &B, sizeof A)) { if (bad++ < 5) printf("case %u (%u): answered 0 and changed something\n", c, what); } continue; }
         yes++; if (what < 16 && what != 10 && what != 7) { if (bad++ < 5) printf("case %u: %u taken\n", c, what); }
-        PUT(A); seed = c; rest_n = 0; dc_vu1_call(0); dc_nnmesh_run(w, 200, vc, &ub, &mb, &cl, &wl); rest += rest_n; GET(C);
+        PUT(A); seed = c; rest_n = 0; dc_vu1_call(0); if (!rec || !dc_nnmesh_next(w, 200, vc, &ub, &mb, &cl, &wl)) dc_nnmesh_run(w, 200, vc, &ub, &mb, &cl, &wl); rest += rest_n; GET(C);
         if (memcmp(&B, &C, sizeof B)) { if (bad++ < 5) { const uint32_t *x = (void *)&B, *y = (void *)&C; for (uint32_t i = 0; i < sizeof B / 4; i++) if (x[i] != y[i]) { printf("case %u kind %u: word %u: %x, %x\n", c, k, i, x[i], y[i]); break; } } }
     }
-    printf("call_eq: %u cases, taken %u (rest %u), refused %u, plain %u, runs %u, bad %u\n", CASES, yes, rest, no, plains, runs_, bad);
-    return bad || yes < CASES / 3 || !rest || no < CASES / 20;
+    printf("call_eq: %u cases, taken %u (rest %u), refused %u, plain %u, runs %u, marked %u, bad %u\n", CASES, yes, rest, no, plains, runs_, recs, bad);
+    return bad || yes < CASES / 3 || !rest || no < CASES / 20 || recs < CASES / 4;
 }

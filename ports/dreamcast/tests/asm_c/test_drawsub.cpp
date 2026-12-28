@@ -25,14 +25,14 @@ typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f3
 #define GLO 0x00872000u   /* globals page compared: 0x872000-0x874000 */
 #define GSZ 0x2000u
 #define HEAP 0x00900000u
-#define HSZ 0x00008000u   /* every region below lies in it */
+#define HSZ 0x0000A000u   /* every region below lies in it */
 #define NODES (HEAP + 0x00000u)
-#define TRS   (HEAP + 0x02000u)
-#define STK   (HEAP + 0x03000u)   /* stack object */
-#define SBUF  (HEAP + 0x03100u)   /* stack buffer: up to 64 entries */
-#define PAL   (HEAP + 0x04200u)
-#define BB    (HEAP + 0x05000u)
-#define SCR   (HEAP + 0x06000u)   /* helper scratch */
+#define TRS   (HEAP + 0x03800u)
+#define STK   (HEAP + 0x04A00u)   /* stack object */
+#define SBUF  (HEAP + 0x04B00u)   /* stack buffer: up to 64 entries */
+#define PAL   (HEAP + 0x05C00u)
+#define BB    (HEAP + 0x07400u)
+#define SCR   (HEAP + 0x07800u)   /* helper scratch */
 extern "C" {
 volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i; u32 dc_ee_sa;
 f32 dc_vu0_vf[32][4] __attribute__((aligned(16))), dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4]; u32 dc_vu0_vi[32];
@@ -222,10 +222,11 @@ static void test_helpers(void) {
 }
 
 /* ---- the node walk ---- */
+static u32 tmax = 24, tslot = 32;   /* the kept poses are tested with up to 96 nodes too */
 static void build_tree(void) {
-    const u32 n = 1 + rnd() % 24; nnodes = n;
-    rmem(NODES, 0x90 * 24); rmem(TRS, 0x30 * 24);
-    int parent[24], first[24], last[24];
+    const u32 n = 1 + rnd() % tmax; nnodes = n;
+    rmem(NODES, 0x90 * tmax); rmem(TRS, 0x30 * tmax);
+    int parent[96], first[96], last[96];
     for (u32 k = 0; k < n; k++) { first[k] = last[k] = -1; parent[k] = k ? (int)(rnd() % k) : -1; }
     int top_last = 0;
     for (u32 k = 0; k < n; k++) { M16(NODES + 0x90 * k + 8) = -1; M16(NODES + 0x90 * k + 0xA) = -1; }
@@ -244,7 +245,7 @@ static void build_tree(void) {
         if (rnd() % 20 == 0) f |= 0x4000;
         if (rnd() % 20 == 0) f |= 0x8000;
         M32(NODES + 0x90 * k) = f;
-        M16(NODES + 0x90 * k + 4) = rnd() % 3 == 0 ? -1 : (s16)(rnd() % 32);
+        M16(NODES + 0x90 * k + 4) = rnd() % 3 == 0 ? -1 : (s16)(rnd() % tslot);
     }
 }
 static long ncall[8], npush;
@@ -294,15 +295,16 @@ static void test_walk(const int nb) {   /* nb: func_00518B00, objects without mo
 static u32 fnvw(const void *p, u32 n, u32 h) { const u32 *w = (const u32 *)p; for (n /= 4; n--; w++) { h = (h ^ *w) * 16777619u; h ^= h >> 15; } return h; }
 static void test_kept(void) {
     const u32 N = getenv("KEPT") ? atoi(getenv("KEPT")) : 8000;
-    static u32 sum[2][16]; long kept = 0, all = 0;
+    static u32 sum[2][16]; long kept = 0, all = 0, nbig = 0, kbig = 0;
     const u32 OBJ = SCR + 0x200, ST = SCR + 0x240;
     calm = 1; pass_ = 0; tame = 1; rvu();
     for (u32 seed = 1; seed <= N; seed++) {
         rs = seed * 0xA0761D6478BD642Full + 5;
         memset((void *)(uintptr_t)HEAP, 0, HSZ);
-        build_tree();
+        tmax = seed % 3 ? 24 : 96; tslot = seed % 3 ? 32 : 96;
+        build_tree(); nbig += nnodes > 48;
         for (u32 k = 0; k < nnodes; k++) if (seed % 8) M32(NODES + 0x90 * k) &= ~0xC000u;
-        rmem(PAL, 0x40 * 32); rmem(BB, 0x40); rmem(0x0089C0A0u, 64); rmem(0x0089C790u, 8); M32(0x00873CD0u) = rnd() % 2;
+        rmem(PAL, 0x40 * tslot); rmem(BB, 0x40); rmem(0x0089C0A0u, 64); rmem(0x0089C790u, 8); M32(0x00873CD0u) = rnd() % 2;
         M32(STK) = 64; M32(STK + 4) = 0; M32(STK + 0xC) = SBUF; M32(OBJ + 0x28) = nnodes; M32(OBJ + 0x30) = NODES;
         const u32 base = rnd() % 8 ? BB : 0, st = rnd() % 8 ? ST : 0; u32 opts = rnd() % 4 ? 1 + rnd() % 3 : 0;
         const u64 seq = rs; const u32 opt0 = opts;
@@ -332,7 +334,7 @@ static void test_kept(void) {
                 if (st) for (u32 i = 0; i < nnodes; i++) M32(st + 4 * i) = i % 3 ? 0 : init;
                 const long before = ncalm[p];
                 (p ? __wrap_func_0051D960 : func_0051D960)(PAL, st, OBJ, TRS, base, STK, opts);
-                if (p && st) { all++; kept += ncalm[1] == before; }
+                if (p && st) { all++; kept += ncalm[1] == before; kbig += nnodes > 48 && ncalm[1] == before; }
                 memset((void *)(uintptr_t)(SBUF + 64), 0, 0x40 * 65);
                 save(s1); sum[p][c] = fnvw(s1.glob, GSZ, fnvw(s1.heap, HSZ, 2166136261u));
             }
@@ -340,8 +342,9 @@ static void test_kept(void) {
         cases++;
         for (int c = 0; c < 12; c++) if (sum[0][c] != sum[1][c]) { if (fails++ < 12) printf("test_drawsub: 0051D960 MISMATCH seed %u call %d\n", seed, c); break; }
     }
-    printf("test_drawsub: 0051D960: %ld calls with status words, %ld kept, %ld delegated subtrees\n", all, kept, ndeleg);
-    if (kept < all / 4 || !ndeleg) { printf("test_drawsub: too few kept poses\n"); fails++; }
+    tmax = 24; tslot = 32;
+    printf("test_drawsub: 0051D960: %ld calls with status words, %ld kept (%ld of more than 48 nodes, %ld such trees), %ld delegated subtrees\n", all, kept, kbig, nbig, ndeleg);
+    if (kept < all / 4 || kbig < nbig || !ndeleg) { printf("test_drawsub: too few kept poses\n"); fails++; }
     calm = 0; tame = 0;
 }
 /* func_00527500: the matrix of one node (parent +6); bent arms and legs only in a plain chain: 0x4000 0x2000, or 0x8000 0x10000 0x2000 from the top */

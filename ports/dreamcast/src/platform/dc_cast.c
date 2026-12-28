@@ -245,16 +245,34 @@ uint32_t __wrap_func_001F9C50(uint32_t out, uint32_t m, uint32_t i) {
     d[0] = x; d[1] = y; d[2] = z; d[3] = 0x0084A2C0u;
     return 0;
 }
-uint32_t func_0054DAB0(uint32_t, uint32_t);
+/* 0x54DAB0: the quaternion of a rotation (columns at 0, 16, 32), by the trace or else by the largest number on the diagonal */
+static __attribute__((noinline)) void kc_quat(float *q, const float *m) {
+    const float a = m[0], b = m[5], c = m[10], tr = c + (a + b);
+    if (!(tr <= 0.0f)) {
+        const float s = sqrtf(fabsf(1.0f + tr)), k = kc_div(0.5f, s);
+        q[0] = k * (m[6] - m[9]);
+        q[1] = k * (m[8] - m[2]);
+        q[2] = k * (m[1] - m[4]);
+        q[3] = 0.5f * s;
+        return;
+    }
+    int i = b <= a ? 0 : 1;
+    if (!(c <= m[5 * i])) i = 2;
+    const int j = i == 2 ? 0 : i + 1, k = j == 2 ? 0 : j + 1;
+    const float s = sqrtf(fabsf(1.0f + (m[5 * i] - (m[5 * j] + m[5 * k])))), d = kc_div(0.5f, s);
+    q[i] = 0.5f * s;
+    q[3] = d * (m[4 * j + k] - m[4 * k + j]);
+    q[j] = d * (m[4 * i + j] + m[4 * j + i]);
+    q[k] = d * (m[4 * i + k] + m[4 * k + i]);
+}
 uint32_t __wrap_func_0054EDA0(uint32_t m_, uint32_t st) {
     KC_BUF float q[4] __attribute__((aligned(16)));
     const float *m = PF(m_);
     float *s = (float *)(uintptr_t)st;
     s[36] = 0.0f; s[37] = 0.0f; s[38] = 0.0f; s[39] = 0.0f;
-    func_0054DAB0(A32(q), m_);
+    kc_quat(q, m);
     kc_words(s, m_, 16);
-    kc_words(s + 24, A32(q), 4);
-    kc_words(s + 28, A32(q), 4);
+    for (int i = 0; i < 4; i++) { const float x = q[i]; s[24 + i] = x; s[28 + i] = x; }
     const float x = s[32], y = s[33], z = s[34];
     for (int i = 0; i < 3; i++) {
         const float c = m[12 + i] + ((x * m[i] + y * m[4 + i]) + z * m[8 + i]);

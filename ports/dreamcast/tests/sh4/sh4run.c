@@ -1,6 +1,6 @@
-/* sh4run [-a] ELF: runs a static little-endian SH-4 program without an emulator, for host tests of assembly kernels. Integer and single-precision instructions as GCC -m4-single writes them; FMOV pairs (SZ), denormals as zero (DN, as KOS
+/* sh4run [-a] [-m] ELF: runs a static little-endian SH-4 program without an emulator, for host tests of assembly kernels. Integer and single-precision instructions as GCC -m4-single writes them; FMOV pairs (SZ), denormals as zero (DN, as KOS
  * sets it). Memory: 16 MB at 0x8C000000 and 16 MB at 0 (the game's fixed addresses). No MMU, cache, interrupts, double precision, FTRV / FIPR / FSRRA / FSCA (approximations the hardware does not specify): an unknown
- * opcode stops with its address; with -a FTRV, FIPR and FSRRA are the rounded exact values: for tests that ask for no particular last bits. trapa #0: r4 = character out; trapa #1: exit r4; trapa #2: r0 = instructions run so far; trapa #3: what stc sr gives = r4.
+ * opcode stops with its address; with -a FTRV, FIPR and FSRRA are the rounded exact values: for tests that ask for no particular last bits. with -m MOVCA.L fills the other seven words of its line with garbage, as a miss may. trapa #0: r4 = character out; trapa #1: exit r4; trapa #2: r0 = instructions run so far; trapa #3: what stc sr gives = r4.
  * An instruction behind a delayed branch that is a branch itself stops too. */
 #include <stdint.h>
 #include <stdio.h>
@@ -22,7 +22,7 @@ static void fput(int i, float f) { union { float f; uint32_t u; } v = { dn(f) };
 static uint32_t *fr(int i) { return &F.u[i]; }
 static void ld(int d, uint32_t a) { if (S) { uint32_t *p = d & 1 ? &X.u[d - 1] : &F.u[d]; at(a, 8); p[0] = R32(a); p[1] = R32(a + 4); } else *fr(d) = R32(a); }
 static void st(int s, uint32_t a) { if (S) { uint32_t *p = s & 1 ? &X.u[s - 1] : &F.u[s]; at(a, 8); R32(a) = p[0]; R32(a + 4) = p[1]; } else R32(a) = *fr(s); }
-static int approx; static uint32_t dq, dm;
+static int approx, poison; static uint32_t dq, dm;
 static void step(int slot);
 static void delay(uint32_t to) { pc += 2; step(1); pc = to; }
 static void step(int slot) {
@@ -35,7 +35,7 @@ static void step(int slot) {
         case 2: if ((o & 0xF0) == 0x00) r[a] = sr; else if (b == 1) r[a] = gbr; else die("stc"); break;
         case 3: if (b == 0) { BR; const uint32_t t = p + 4 + r[a]; pr = p + 4; delay(t); return; } if (b == 2) { BR; delay(p + 4 + r[a]); return; }
                 if (b == 8) break;
-                if (b == 12) { R32(r[a]) = r[0]; break; }
+                if (b == 12) { if (poison) for (int k = 0; k < 8; k++) R32((r[a] & ~31u) + 4 * k) = 0xDEAD0000u + n % 65521; R32(r[a]) = r[0]; break; }
                 if (b >= 9 && b <= 11) break;
                 die("0x3");
         case 4: R8(r[a] + r[0]) = r[b]; break; case 5: R16(r[a] + r[0]) = r[b]; break; case 6: R32(r[a] + r[0]) = r[b]; break;
@@ -141,6 +141,7 @@ static void step(int slot) {
 }
 int main(int ac, char **av) {
     if (ac > 2 && !strcmp(av[1], "-a")) { approx = 1; av++; ac--; }
+    if (ac > 2 && !strcmp(av[1], "-m")) { poison = 1; av++; ac--; }
     if (ac < 2) return 2;
     FILE *f = fopen(av[1], "rb"); if (!f) { perror(av[1]); return 2; }
     static uint8_t e[1 << 24]; const size_t z = fread(e, 1, sizeof e, f); fclose(f);

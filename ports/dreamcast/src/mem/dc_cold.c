@@ -54,6 +54,8 @@ static struct { uint32_t va, n; } flog[1024];
 #endif
 /* page pg into the frame: its CLZ1 sectors (or the plain image's) at the front of the dc_disc queue, decoded in place
  * (src/mem/dc_lzp.c); sectors read or -1 */
+extern uint32_t dc_overlay_packed(uint32_t key) __attribute__((weak));   /* src/platform/dc_overlay.c */
+extern int dc_overlay_unpack(uint32_t key, void *dst) __attribute__((weak));
 extern volatile uint32_t dc_vm_ahead_stop;               /* src/mem/dc_vmem.c */
 static volatile uint32_t play_on;                        /* below */
 static int cold_read(uint32_t pg, void *buf) {
@@ -378,6 +380,7 @@ static uint32_t vram_move(void *dst, const void *src) {   /* slot -> slot, throu
     return s;
 }
 #include "dc_coldpk.h"
+void dc_cold_packed_bad(uint32_t key) { pk_lose(key); }   /* its bytes came damaged from the disc */
 static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv > l2_nv_max) l2_nv_max = l2_nv; }
 #define FT_PART 0x8000u                       /* ftag: the frame holds only parts of its page (dc_vm_whole fills it up) */
 static int l2_partly(uint32_t s) {            /* slot s has what a frame still lacks of its page */
@@ -699,7 +702,8 @@ int dc_cold_frame_get(void *dst, uint32_t key, uint32_t foff) {   /* foff: the b
     l2_victim(dst);
     if (!ftag || key < (cold_hi - cold_lo) / DC_VM_FRAME || key >= sizeof l2_of) return -1;
     l2_note(key); play_count(key);
-    const int rc = l2_page_in(key, foff, dst);
+    int rc = l2_page_in(key, foff, dst);
+    if (rc < 0 && pk_get(key, dst) == 0) { dc_cold_frame_put(dst, key); rc = 0; }   /* packed in VRAM */
     if (rc >= 0) pl_add(key, key_va(key) + foff);
     return rc;
 }
@@ -1910,6 +1914,25 @@ int dc_cold_prealloc(unsigned nframes) {
     return pre_pool ? 0 : -1;
 }
 
+/* Fault report (interrupts off): the paged code that lies in frames now, 4 KiB at a time, against its sums.  One line in b: parts looked at, wrong ones, the
+ * first of these with where they lie.  Wrong code and a fault of the game's or the emulator's own look alike in a register dump (0x4E, c25s: a day's search) */
+static uint32_t verify_part(uint32_t va, uint32_t pg, uint32_t k, char *b, int n, int *m, uint32_t *bad) {
+    const void *const p = dc_vm_code_at(va);
+    const uint16_t *const sums = p ? part_sums(pg) : NULL;
+    if (!sums) return 0;
+    const uint32_t s = sum_part(p);
+    if (s != sums[k] && ++*bad <= 6 && *m < n)
+        *m += snprintf(b + *m, (size_t)(n - *m), " %08lx@%08lx", (unsigned long)va, (unsigned long)(uintptr_t)p);
+    return 1;
+}
+void dc_cold_verify(char *b, int n) {
+    uint32_t seen = 0, bad = 0;
+    int m = 0;
+    char w[160]; w[0] = 0;
+    for (uint32_t pg = 0; pg < pg_nsum; pg++) for (uint32_t k = 0; k < 16; k++) seen += verify_part(cold_lo + pg * DC_VM_FRAME + k * DC_VM_PART, pg, k, w, sizeof w, &m, &bad);
+    for (uint32_t o = 0; o < DC_OVL_VSIZE; o += DC_VM_PART) seen += verify_part(DC_OVL_VA + o, DC_OVL_L2KEY + o / DC_VM_FRAME, o / DC_VM_PART & 15u, w, sizeof w, &m, &bad);
+    snprintf(b, (size_t)n, "CODESUM: %lu parts in RAM, %lu wrong%s\n", (unsigned long)seen, (unsigned long)bad, w);
+}
 int dc_cold_contains(uint32_t addr) { return addr - cold_lo < cold_hi - cold_lo; }
 
 int dc_cold_init(const char *path, unsigned nframes) {

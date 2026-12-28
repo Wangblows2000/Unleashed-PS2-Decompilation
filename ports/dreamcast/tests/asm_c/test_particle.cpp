@@ -40,6 +40,8 @@ u32 __real_func_00101890(u32 a, u32 b, u32 c, u32 d) { back++; return func_00101
 u32 __real_func_00101120(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h) { back++; return func_00101120(a, b, c, d, e, f, g, h, 0, 0, 0, 0, 0, 0, 0, 0); }
 u32 NeParticle_Model_vfunc05(u32 a, u32 b, u32 c, u32 d) { return func_000FF6E0(a, b, c, d); }
 u32 __wrap_func_00537B60(u32 a, u32 b) { return func_00537B60(a, b); }
+u32 func_00101610(u32, u32, u32, u32); u32 __wrap_func_00101610(u32, u32, u32, u32);
+u32 __real_func_00101610(u32 a, u32 b, u32 c, u32 d) { back++; return func_00101610(a, b, c, d); }
 u32 func_00101AB0(u32, u32, u32, u32); u32 __wrap_func_00101AB0(u32, u32, u32, u32);
 u32 __real_func_00101AB0(u32 a, u32 b, u32 c, u32 d) { back++; return func_00101AB0(a, b, c, d); }
 #define ST(n) u32 n(u32 a, u32 b) { other++; M32(0x00C17000u + 4 * (other & 63)) = 1; return 0; }
@@ -91,7 +93,7 @@ static void mat(u32 a) { for (int k = 0; k < 16; k++) MF(a + 4 * k) = rf(); if (
 struct cap { u32 n, type; u8 node[0x140]; f32 size, turn; f32 vert[32], uv[8]; u8 e[8 * 0xC0]; f32 k[16], proj[16], top[16]; };
 #define PARTM 0x00C0D000u
 /* 0x101AB0 (one case in 3): its matrices are products by FTRV and in another order: equal within 2e-5 of the largest element; then the native's take the original's bits */
-static long spaces, off;
+static long spaces, flats, off;
 static void smat(u32 a) { for (int k = 0; k < 16; k++) MF(a + 4 * k) = (k & 3) == 3 ? (k == 15 ? 1.0f : 0.0f) : ((int)(rnd() % 40001) - 20000) * (k > 11 ? 1e-3f : 1e-4f); }
 static void near_mats(const u8 *a, u8 *b, u32 n) {
     static const u32 h[4] = { 0x01000404u, 0, 0, 0x6C0401FCu };
@@ -105,7 +107,7 @@ static void near_mats(const u8 *a, u8 *b, u32 n) {
 }
 static __attribute__((noinline)) void native(u32 seed, int one, const int sp, u32 col, u32 ofs) {   /* at every stack alignment */
     volatile u8 *room = (volatile u8 *)__builtin_alloca(4 + 4 * (seed & 15)); room[0] = 0;
-    if (one) __wrap_func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0); else if (sp) __wrap_func_00101AB0(1, NODE, MODEL, 0); else __wrap_func_00101890(1, NODE, MODEL, 0);
+    if (one) __wrap_func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0); else if (sp == 2) __wrap_func_00101610(1, NODE, MODEL, 0); else if (sp) __wrap_func_00101AB0(1, NODE, MODEL, 0); else __wrap_func_00101890(1, NODE, MODEL, 0);
 }
 static u8 s0[RSZ], s1[RSZ], g0[0x2000], g1[0x2000];
 static void save(u8 *r, u8 *g) { memcpy(r, (void *)(uintptr_t)RLO, RSZ); memcpy(g, (void *)(uintptr_t)0x00872000u, 0x2000); }
@@ -171,8 +173,17 @@ static int run(int argc, char **argv) {
         const int one = !cc && !(rnd() & 3); const u32 col = NODE + 0x400, ofs = NODE + 0x420;
         if (one) for (u32 k = 0; k < 0x40; k += 4) MF(col + k) = rnd() & 1 ? r01() : rf();
         const int handed = !cc && odd >= 1 && odd <= 5;
-        const int sp = !cc && !one && seed % 3 == 0;
-        const auto draw = [&]() { if (sp) func_00101AB0(1, NODE, MODEL, 0); else func_00101890(1, NODE, MODEL, 0); };
+        const int kind = !cc && !one ? seed % 4 : 3, flat = kind == 1, sp = kind == 0;
+        const auto draw = [&]() { if (flat) func_00101610(1, NODE, MODEL, 0); else if (sp) func_00101AB0(1, NODE, MODEL, 0); else func_00101890(1, NODE, MODEL, 0); };
+        if (flat) {   /* 0x101610: two sizes, no turn */
+            flats++; z = 0; M32(NODE + 0x60) = rnd() & 7; MF(SIZEV + 4) = rf(); MF(SIZEV + 8) = rf();
+            for (u32 i = 0; i < n; i++) {
+                const u32 e = ARR + 0xC0 * i, q = rnd() % 8;
+                if (zeros) { if (q & 1) MF(e + 0x44) = MF(e + 0x54) = 0.0f; if (q & 2) MF(e + 0x48) = MF(e + 0x58) = 0.0f; if (q & 4) MF(e + 0x40) = MF(e + 0x50) = 0.0f; }
+                const f32 s = MF(e + 0x50) + MF(SIZEV) * MF(e + 0x40), x = M32(NODE + 0x60) & 1 ? s : MF(e + 0x54) + MF(SIZEV + 4) * MF(e + 0x44), y = M32(NODE + 0x60) & 2 ? s : MF(e + 0x58) + MF(SIZEV + 8) * MF(e + 0x48);
+                if (x == 0.0f && y == 0.0f) z |= 1u << i;
+            }
+        }
         if (sp) {
             spaces++; z = 0; M32(NODE + 0x124) = PARTM; for (int k = 0; k < 3; k++) smat(PARTM + 64 * k);
             for (u32 i = 0; i < n; i++) { smat(ARR + 0xC0 * i); M32(ARR + 0xC0 * i + 0x64) = rnd() % 3; }
@@ -205,7 +216,7 @@ static int run(int argc, char **argv) {
             if (M32(0x00873DCCu)) { func_00537B60(GCTX, M32(0x00873DCCu)); M32(0x00873DCCu) = 0; } M32(0x00873DC8u) = 1; single++;
         } else if (one) func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), single++; else draw(), parts += np;
         save(s1, g1); load(s0, g0); other = 0;
-        native(seed, one, sp, col, ofs);
+        native(seed, one, flat ? 2 : sp, col, ofs);
         save(e1, eg);
         /* not compared: the stack above the top, the particle list (closed up above) */
         for (u8 *r : { s1, e1 }) { memset(r + (SBUF - RLO) + 0x40 * (cnt + 1), 0, 0x40); memset(r + (ARR - RLO), 0, 0xC0 * 8); memset(r + (NODE - RLO) + 0x128, 0, 4); }
@@ -249,7 +260,7 @@ static int run(int argc, char **argv) {
         }
     }
     printf("test_particle: %s, %u cases (%ld particles, %ld single draws, %ld lists shortened, %ld quads behind the eye, %ld captured nodes, %ld quads in one packet), %ld handed to the original, %ld differ\n", bad ? "FAIL" : "OK", N, parts, single, zero, behind, caps, joined, back, bad);
-    printf("test_particle: %ld lists of particles in space, %ld matrices off\n", spaces, off);
+    printf("test_particle: %ld lists of particles in space, %ld matrices off; %ld lists without a turn\n", spaces, off, flats);
     return bad != 0;
 }
 #ifdef __sh__
