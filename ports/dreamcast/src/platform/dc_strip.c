@@ -1633,24 +1633,12 @@ NI uint32_t zends(float *const o, const float b, const float f) {
  * Not NEAR_MAX and a chunk each: a list fills its chunks without a gap, and eight such batches asked for more than the pool holds, so meshes near the edge were never kept */
 #define NEAR_ENT(n) (12 * (n))
 uint32_t dc_near_k(const float *c, const uint16_t *q, uint32_t n, float *o);      /* dc_strip_sh4.c */
-static uint32_t kin, kfull;             /* keep's other answers, kept or not: whole()'s; not kept, a lit one: it had no room behind the others (DC_TP_FULL) */
-static int32_t kfr;                     /* the state's room (gs_pvr_vu_run): the caller's, and keep's own when it had the others drawn */
-/* No room behind the others: they are drawn and the state is asked again (clean, but the strip is theirs, and so are the rows); then this one is the first of the next.  Its
- * planes, range and room (keep) are asked again only if theirs moved the scene's area or the depths known.  Not a lit one: its lights are the last drawn one's then (dc_strip_lit) */
-NI uint32_t behind(dc_rows_t *const r) {     /* 0: no state; 1: nothing it was asked with has changed; 2: ask again */
-    const uint32_t g = S.wgen; const float a = S.qlo, b = S.qhi;
-    gs_pvr_tp_flush();
-    S.r = r; S.tgen = ~0u; S.grid = NULL;
-    if (!(kfr = gs_pvr_vu_run(0x1C, &S, ROOM))) return 0;
-    return 1 + ((uint32_t)(g != S.wgen) | (uint32_t)(a != S.qlo) | (uint32_t)(b != S.qhi));
-}
-NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc, uint32_t in) {   /* in: whole()'s answer */
+static uint32_t kin, kfull;             /* keep's other answers, kept or not: whole()'s; not kept: it had no room behind the others (DC_TP_FULL) */
+NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc, const uint32_t in) {   /* in: whole()'s answer */
     dc_rows_t *const K = S.r;
     const float *const W = K->R[3], *const g = h->grid, s = g[3];
     const uint32_t am = K->fam & DC_STRIP_LIT ? SL.a : dc_nm1_all(h)->am;      /* (lit: one alpha for the mesh, an entry's z is 0) */
-    kfull = 0;
-again:
-    kin = 0;
+    kin = kfull = 0;
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
     if (in & W_OUT) return 1;                                     /* nothing to draw later either */
     const float lo = K->lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
@@ -1674,15 +1662,8 @@ again:
     wide = (uint32_t)(!(fm * qlo < 0.999f)) | (uint32_t)(!(bm * qhi > 1.001f));
     if (wide && !zends(zl, bm, fm)) { TP_NO(3); return 0; }
 kept:;
-    dc_tp_t *q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
-    if ((uintptr_t)q <= (uintptr_t)DC_TP_FULL) {
-        kfull = q != NULL;
-        if (!q || (K->fam & DC_STRIP_LIT)) return 0;
-        const uint32_t t = behind(K);
-        if (!t) return 0;
-        if (t == 2) { in = whole(h, nc); goto again; }            /* (none is kept now: not DC_TP_FULL a second time) */
-        if (!(q = gs_pvr_tp_new(need, am, wide ? zl : NULL))) return 0;
-    }
+    dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
+    if ((uintptr_t)q <= (uintptr_t)DC_TP_FULL) { kfull = q != NULL; return 0; }
     q->h = h; q->K = rkept = K;
     q->in = kin;                                                  /* (the range known only grows until it is drawn) */
     __asm__("" : : : "memory");
@@ -1694,18 +1675,20 @@ uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h
     const uint32_t pc = v->tpc & 0x7FF, nc = fam == DC_STRIP_NC, cont = nc ? 93 : 96;
     if (((pc != (nc ? 47u : 24u)) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0)) return 0;       /* (dc_strip_run runs the queue) */
     if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
-    kfr = gs_pvr_vu_run(0x1C, &S, ROOM);
-    if (!kfr || (STALE(v, fam) && !rows(v, fam)) || S.r->orth) { TP_NO(7); return 0; }   /* (strip_run asks again: the state is clean, nothing is open) */
+    int32_t fr = gs_pvr_vu_run(0x1C, &S, ROOM);
+    if (!fr || (STALE(v, fam) && !rows(v, fam)) || S.r->orth) { TP_NO(7); return 0; }   /* (strip_run asks again: the state is clean, nothing is open) */
     uint32_t c = h->nb;
     if (!keep(h, nc, whole(h, nc))) {                             /* (most have no batch near the near plane or the window's edge) */
         if (dc_tp_n) {                                            /* the kept ones first, then its state again: clean, but the strip is theirs, and so are the rows */
             dc_rows_t *const r = S.r;
             gs_pvr_tp_flush();
             S.r = r; S.tgen = ~0u; S.grid = NULL;                 /* (no kept mesh's place) */
-            kfr = gs_pvr_vu_run(0x1C, &S, ROOM);
-            if (!kfr || (STALE(v, fam) && !rows(v, fam))) return 0;
-        } else if (!kfr) return 0;
-        c = plain_go(h, kfr, pp, S.r->wok == S.wgen ? kin : 0);
+            fr = gs_pvr_vu_run(0x1C, &S, ROOM);
+            if (!fr || (STALE(v, fam) && !rows(v, fam))) return 0;
+            if (kfull && keep(h, nc, whole(h, nc))) goto kept;    /* the first of the next ones */
+        }
+        c = plain_go(h, fr, pp, S.r->wok == S.wgen ? kin : 0);
+    kept:;
     }
     if (c) { v->tops = top[(c - 1) & 1]; v->tpc = cont; }         /* ran */
     return c;
@@ -1771,17 +1754,19 @@ uint32_t dc_strip_rec(dc_vu1_t *const v, const uint32_t fam, const dc_nm1_t *con
             return c;
         }
         if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
-        kfr = gs_pvr_vu_run(0x1C, &S, ROOM);
+        int32_t fr = gs_pvr_vu_run(0x1C, &S, ROOM);
         rows_are(r);
-        if (!kfr) return 0;
+        if (!fr) return 0;
         if ((uint32_t)(g != S.wgen) | (uint32_t)(S.qlo > a) | (uint32_t)(S.qhi < b)) in = whole(h, nc);   /* (another scene) */
         if (!keep(h, nc, in)) {
             if (dc_tp_n) {
                 gs_pvr_tp_flush();
                 rows_are(r); S.tgen = ~0u; S.grid = NULL;
-                if (!(kfr = gs_pvr_vu_run(0x1C, &S, ROOM))) return 0;
-            } else if (!kfr) return 0;
-            c = plain_go(h, kfr, pp, r->wok == S.wgen ? kin : 0);
+                if (!(fr = gs_pvr_vu_run(0x1C, &S, ROOM))) return 0;
+                if (kfull && keep(h, nc, whole(h, nc))) goto kept;    /* (as dc_strip_plain) */
+            }
+            c = plain_go(h, fr, pp, r->wok == S.wgen ? kin : 0);
+        kept:;
         }
     } else gs_pvr_vu_unseen(0x1C);
     if (c) { v->tops = top[(c - 1) & 1]; v->tpc = pcs[1]; }
