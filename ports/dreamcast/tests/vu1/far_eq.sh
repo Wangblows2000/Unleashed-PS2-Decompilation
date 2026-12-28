@@ -17,7 +17,7 @@ while IFS='|' read -r a b; do
 s=open(sys.argv[1]).read(); a,b=os.environ["A"],os.environ["B"]
 assert a in s, a
 open(sys.argv[2],"w").write(s.replace(a,b))' $C $O/f.c
-    run $O/f.c > $O/r; ! { grep -q 'bad 0$' $O/r && grep -q 'than strip_run 0$' $O/r && grep -q 'second layer.* else 0$' $O/r && grep -q 'directions.* triangles 0$' $O/r && grep -q 'boxes:.* wrongly 0; .* ones 0$' $O/r; } || { echo "FAR_EQ FAIL: fault not seen: $a"; exit 1; }
+    run $O/f.c > $O/r; ! { grep -q 'bad 0$' $O/r && grep -q 'than strip_run 0$' $O/r && grep -q 'second layer.* else 0$' $O/r && grep -q 'in one call 0$' $O/r && grep -q 'directions.* triangles 0$' $O/r && grep -q 'boxes:.* wrongly 0; .* ones 0$' $O/r; } || { echo "FAR_EQ FAIL: fault not seen: $a"; exit 1; }
     n=$((n + 1))
 done <<'X'
 if (q > S.nq) S.nq = q;|
@@ -43,5 +43,9 @@ bx = (float)b[0] * s,|bx = (float)b[0] * s * 0.6f,
 grid, sw, &xe) == 2|grid, sw, &xe) != 9
 if (!nc && f < K->lo) return W_OUT;|if (!nc && b < K->lo) return W_OUT;
 L.ne = L.nv = n;|L.ne = L.nv = n - 1;
+if (f && !(ss & 1)) d[-8]|if (0) d[-8]
+m += f; ss >>= f;|m += f;
+if (lit) dc_strip_xm(S.M);                        /* (light|if (0) dc_strip_xm(S.M);                        /* (light
+near_look(u, q + sw * m,|near_look(u, q,
 X
 echo "FAR_EQ PASS, $n faults seen"
