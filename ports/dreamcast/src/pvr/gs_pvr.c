@@ -5507,10 +5507,11 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif
     strm_done = strm_ended = strm_wc = strm_wb = 0; rs_n = 0; rs_z = 1.0f;
-    if (strm_cut || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in; strm_bdl[1] = strm_bdl[0]; strm_bdl[0] = strm_cut ? ~0u : strm_bd; }
+    const int full = strm_cut | strm_rg;                    /* (saved by the register: as near to a cut, the next two are read as after one) */
+    if (full || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = full ? ~0u : strm_in; strm_bdl[1] = strm_bdl[0]; strm_bdl[0] = full ? ~0u : strm_bd; }
     const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
     strm_small = !strm_cut && strm_in <= VB_ROOM / TA_ENTRY_VRAM / 2 ? strm_small + 1 : 0;
-    if (stg != strm_stg || strm_small >= STRM_SMALL) { strm_pk = strm_bk = 0; for (int i = 0; i < 2 && !strm_cut; i++) if (strm_last[i] == ~0u) strm_last[i] = 0; }   /* (a cut long ago) */
+    if (stg != strm_stg || strm_small >= STRM_SMALL) { strm_pk = strm_bk = 0; for (int i = 0; i < 2 && !full; i++) if (strm_last[i] == ~0u) strm_last[i] = 0; }   /* (a cut long ago) */
     {
         const uint32_t was = gs_pvr_uv_next;
         gs_pvr_uv_next = (strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1]) > VB_ROOM / 8 * 7 / (VB_PACKED + strm_pk);   /* (uv16) */
@@ -5528,6 +5529,13 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
 }
 /* Room for `need` entries of the current state's list, or in unused chunks alone (all). */
 static int pool_has(uint32_t need, int all) { return all ? ta_free_chunks() * TA_CHUNK >= need : ta_avail(cur.list, need); }
+static void strm_more_rest(void) {   /* strm_rest was too little */
+    const uint32_t r = rd_n ? rd_b / rd_n + 1 : 0; uint32_t p = VB_PACKED + strm_pk;
+    p = r > p ? r : p + 1;
+    if (p > TA_ENTRY_VRAM) p = TA_ENTRY_VRAM;
+    if (p > VB_PACKED) strm_pk = p - VB_PACKED;
+    if (strm_bdl[0] != ~0u && strm_bdl[1] != ~0u && strm_bk < 15) strm_bk++;
+}
 /* None of it helped: the scene is cut. opb_short: for its object pointers. */
 static void strm_flush(void) {
     if (opb_short) {
@@ -5537,13 +5545,7 @@ static void strm_flush(void) {
 #endif
     }
     strm_cut = strm >= 0 && strm_vram + POOL_VRAM > VB_NOW;
-    if (strm_cut) {
-        const uint32_t r = rd_n ? rd_b / rd_n + 1 : 0; uint32_t p = VB_PACKED + strm_pk;
-        p = r > p ? r : p + 1;
-        if (p > TA_ENTRY_VRAM) p = TA_ENTRY_VRAM;
-        if (p > VB_PACKED) strm_pk = p - VB_PACKED;
-        if (strm_bdl[0] != ~0u && strm_bdl[1] != ~0u && strm_bk < 15) strm_bk++;
-    }
+    if (strm_cut && !strm_rg) strm_more_rest();
     DC_STAT(S.flush_vb += (unsigned)strm_cut);
     batch_flush(1);
     opb_short = 0;
@@ -5596,6 +5598,7 @@ static int strm_reg(void) {
     if (strm < 0) return 0;
     const uint32_t v = ta_vb_sent();
     if (!v || v + 2u * VB_REG > strm_vram) return 0;
+    if (!strm_rg) strm_more_rest();
     strm_vram = v + VB_REG; strm_rg = 1;
     strm_lim();
     return 1;
