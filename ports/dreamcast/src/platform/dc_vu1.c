@@ -1510,7 +1510,7 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
     const dc_nm1_ev_t *r = (const dc_nm1_ev_t *)(dc_nm1_verts(p, color) + p->nu);
     if (over >= nb) { over -= nb; continue; }
     uint32_t i = 0;
-    ask = !over | dc_skin_mesh >> 2; dc_skin_mesh &= 3;           /* (0: a run ended before its part did, and not for want of room) */
+    ask = (uint32_t)!over | dc_skin_mesh >> 2; dc_skin_mesh &= 3;           /* (0: a run ended before its part did, and not for want of room) */
     for (; over; over--) r += ns[i++] >> 26;
     while (i < nb) {
         sd_m_t m;
