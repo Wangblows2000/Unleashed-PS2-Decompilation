@@ -531,7 +531,14 @@ next:
             NEXT();
         }
         if (m1 != 0) {
-            if (m1 == GP_CALL_CODE) vu_call(c1);                      /* a program start, mostly in its mesh's tag, or a mask */
+            if (m1 == GP_CALL_CODE) {                                 /* a program start, mostly in its mesh's tag, or a mask */
+                if (!(c1 & 1) && qwc && dc_nnmesh_is(w, qwc * 4) && dc_nnmesh_call(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl)) {
+                    DC_STAT(st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++; st.bytes[1] += qwc * 16);
+                    tadr = to;
+                    NEXT();
+                }
+                vu_call(c1);
+            }
             else if (m1 == GP_TEX_CODE) {
                 if (id != 1) goto other;
                 DC_STAT(st.vif[m0]++);
