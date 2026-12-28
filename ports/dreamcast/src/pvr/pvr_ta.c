@@ -953,6 +953,7 @@ int dc_pvr_diag2(char *b, int n) {
                     (unsigned long)rnd.vm, (unsigned long)((rnd.o << sh) - rnd.o0), (unsigned long)(rnd.o1 - rnd.o0), (unsigned long)rnd.est);
 }
 #include "ta_pass.h"   /* tz_pass: edits of a list before it is sent (depth ties, invisible translucent layers); ta_zkeep: depth kept over a flush */
+#include "title_cells.h"
 /* ---------------- passes (pvr_ta.h TA_PASS_MAX) ----------------
  * KOS starts the render when all enabled lists have ended (pvr_irq.c pvr_render_lists). TA_HOLD, a list that never ends, keeps it
  * from doing so between two passes. */
@@ -1112,17 +1113,29 @@ void ta_close(void) {
     if (ta_cur.bytes - open_b0 > ta_cur.scene_peak) ta_cur.scene_peak = ta_cur.bytes - open_b0;
     tz_scene_end();
 }
+/* ta_scene while the title's mode runs: its background layers, which test GEQUAL, over an opaque list that wrote no depth; then its layers by cells */
+static __attribute__((noinline)) void title_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, ta_seg_t *seg, int nseg) {
+    uint32_t n = 0;
+    ta_depths(TA_OP, seg, nseg, 0);
+    const int flat = tz_max == 0;
+    ta_lead = tz_lead(seg, nseg, flat) != 0;
+    if (flat && ta_lead) { tc_views(); title_cells(seg, nseg); }
+    for (int i = 0; i < nseg; i++) for (int l = 0; l < TA_NLISTS; l++) n += seg[i].e[l] - seg[i].s[l];
+    open_n = n;
+    if (!ta_open(rtt, rw, rh, stride, n <= TA_SET1_MAX)) { ta_lead = 0; tz_scene_end(); return; }   /* not kicked (guard line printed) */
+    for (int l = 0; l < TA_NLISTS; l++) {
+        ta_send_list(l, seg, nseg, 0);
+        if (l == TA_OP && tl.n) tz_rest(seg);
+    }
+    ta_close();
+}
 void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, ta_seg_t *seg, int nseg) {
+    if (__builtin_expect(dc_title_shown && dc_title_shown(), 0)) { title_scene(rtt, rw, rh, stride, seg, nseg); return; }
     uint32_t n = 0;
     for (int i = 0; i < nseg; i++) for (int l = 0; l < TA_NLISTS; l++) n += seg[i].e[l] - seg[i].s[l];
     open_n = n;
-    int flat = 0;
-    if (dc_title_shown && dc_title_shown()) {   /* the title's screen: its background layers, which test GEQUAL, over an opaque list that wrote no depth */
-        ta_depths(TA_OP, seg, nseg, 0);
-        flat = tz_max == 0;
-    }
-    if (!ta_open(rtt, rw, rh, stride, n <= TA_SET1_MAX)) { if (tz_done) tz_scene_end(); return; }   /* not kicked (guard line printed) */
-    ta_lead = tz_lead(seg, nseg, flat) != 0;
+    if (!ta_open(rtt, rw, rh, stride, n <= TA_SET1_MAX)) return;   /* not kicked (guard line printed) */
+    ta_lead = tz_lead(seg, nseg, 0) != 0;
     for (int l = 0; l < TA_NLISTS; l++) {
         ta_send_list(l, seg, nseg, 0);
         if (l == TA_OP && tl.n) tz_rest(seg);

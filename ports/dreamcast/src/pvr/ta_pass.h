@@ -293,7 +293,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
  * makes it that, but only when the TR list is sent: until 2026-12-28 no layer of the title was moved, all came with GEQUAL); a vertex alpha of
  * 254 (the GS's 0x7F) counts as 255: at most one step of 255 in a colour. */
 static struct { uint32_t s, n, end, clip[8]; int si, clipped; } tl;
-static int tz_copies(const uint32_t *h, int flat) {   /* 2: this header's strips copy their pixels or draw nothing, 1: if all vertex alphas are 255, 0: neither */
+static inline __attribute__((always_inline)) int tz_copies(const uint32_t *h, const int flat) {   /* 2: this header's strips copy their pixels or draw nothing, 1: if all vertex alphas are 255, 0: neither */
     const uint32_t t = h[2], b = t >> 26, f = h[1] >> 29;
     if (f == PVR_DEPTHCMP_NEVER) return 2;
     if ((f != PVR_DEPTHCMP_ALWAYS && !(flat && f == PVR_DEPTHCMP_GEQUAL)) || !(h[1] >> 26 & 1)) return 0;
@@ -301,7 +301,7 @@ static int tz_copies(const uint32_t *h, int flat) {   /* 2: this header's strips
     if (b != (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA)) return 0;
     return !(h[0] & 8) || ((t >> 19 & 1) && (t >> 6 & 1));     /* textured: MODULATE or MODULATEALPHA, texture alpha off */
 }
-static uint32_t tz_lead(const ta_seg_t *seg, int nseg, int flat) {
+static inline __attribute__((always_inline)) uint32_t tz_lead(const ta_seg_t *seg, int nseg, const int flat) {
     int k = -1;
     tl.n = tl.end = 0; tl.clipped = 0;
     for (int i = 0; i < nseg; i++) {

@@ -4903,6 +4903,16 @@ void dc_gs_pvr_report(void) {
 #endif /* !DC_NOSTATS */
 }
 
+/* Textures in VRAM: their address as a TCW has it, the low word of the record hash of their upload (title_cells.h). */
+int gs_pvr_tex_keys(uint32_t (*out)[2], int max) {
+    int n = 0;
+    for (int i = 0; i < npv && n < max; i++) {
+        const view_t *const V = &views[i];
+        if (V->state != 1 || V->upl < 0 || !V->vram) continue;
+        out[n][0] = ((uint32_t)(uintptr_t)((uint8_t *)V->vram + V->toff) & 0x7FFFFF) >> 3; out[n++][1] = (uint32_t)upl[V->upl].id;
+    }
+    return n;
+}
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }
 /* Submit the sealed scenes of the batch in seal order. Returns 1 when one went to the framebuffer. */
 static int batch_submit(void) {
