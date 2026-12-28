@@ -1576,3 +1576,9 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - All vertices on one bone 14 % / 40 %: one matrix a part already, 36 cycles a vertex against 92 with two bones (cache model).
 - Bone and light as in the last picture 7 % / 4 % of the vertices: kept colours would give an estimated 0.1-0.15 ms and cost RAM. Not done.
 - m60 not counted. An update that is not drawn skins nothing (by code).
+
+## hw-dgn (2026-12-28): Egg Dragoon (0x57) split. NOT run in the game yet, gain estimated
+- c23b, two windows, cache model x 1.14: 68.5 / 71.3 ms without the checks. Against five other bosses of the same disc its own part was the effect models through the VU1 kernels (~3.5), the pointer bound
+  (~2.5: `ta_opb_words`, `ta_opb_est`), single particle quads (~0.9), key frame poses (0.7). All but the last are changed since (hw-nep, `opb_near`, `dc_quads_draw`). No window of c24 or later exists yet.
+- Poses (`dc_motion.c`; 80 nodes, 318 played tracks an update): tracks read once and walked by a pointer, the "once" range without a call, a key's search and its reading in one loop, 16-bit angles out of line,
+  no walk over the last node's tracks for the nodes behind it. Estimate from the instructions -0.25 ms there; `th-motion` 0 differences in 200,000 calls, 9 controls fail as required.
