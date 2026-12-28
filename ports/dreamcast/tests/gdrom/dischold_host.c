@@ -29,6 +29,12 @@ static int npass; static void thd_pass(void) { npass++; }    /* dc_disc_hold(0) 
 static dc_disc_req q[N], *m[N]; static uint32_t at[N]; static int mn, hold, soon; static unsigned ran, passed, stayed;   /* at: q's time of asking */
 static int stays(const dc_disc_req *r) { return play && urg && T - urg < 60 && T - at[r - q] < 250; }
 static int bad(const char *t, int s) { printf("dischold_host: seed %d: %s: FAIL\n", s, t); return 1; }
+static uint32_t mus;                                      /* the model: when the last piece of music ended */
+static const char *music_ok(void) {
+    int want = mus && T - mus < 150;
+    for (int k = 0; k < mn; k++) want |= m[k]->opt >= 2;
+    return dc_disc_music() == want ? NULL : "music in a row or not";
+}
 static const char *turn(void) {                          /* reader() */
     if (g_qsem.n) g_qsem.n--;                             /* (none left: the timed wait ran out, soon) */
     mutex_lock(&g_q); dc_disc_req *r = q_take(); soon = g_head && !g_hold; mutex_unlock(&g_q);
@@ -36,14 +42,15 @@ static const char *turn(void) {                          /* reader() */
     if (r != (k < mn ? m[k] : NULL)) return "not the first request that may run";
     if (!r) { g_run = 0; return NULL; }
     if (k) passed++;
+    if (r->opt >= 2) { T += (uint32_t)rand() % 200; mus = g_mus_t = T; g_mus_n--; }
     if (r->urgent) { T += (uint32_t)rand() % 200; urg = g_urg = T; }
     memmove(m + k, m + k + 1, (size_t)(--mn - k) * sizeof *m); r->state = 0; g_run = 0; ran++;
-    return NULL;
+    return music_ok();
 }
 int main(void) {
     for (int s = 1; s <= 2000; s++) {
         const char *e;
-        srand((unsigned)s); play = s & 1; urg = g_urg = 0; soon = 0;
+        srand((unsigned)s); play = s & 1; urg = g_urg = 0; soon = 0; mus = g_mus_t = 0;
         for (int i = 0; i < 400; i++) switch (T += (uint32_t)rand() % 20, rand() % 5) {
             case 0: case 1: {
                 dc_disc_req *r = &q[rand() % N]; if (r->state) break;
@@ -57,7 +64,7 @@ int main(void) {
             case 2: if (hold && rand() % 2) { hold--; int want = 0; npass = 0;
                     if (!hold && !g_run) for (int k = 0; k < mn; k++) want |= m[k]->opt >= 2;
                     dc_disc_hold(0); if (npass != want) return bad("music waits and the reader gets no turn, or a turn for nothing", s); } else if (hold < 2) { hold++; dc_disc_hold(1); } break;
-            default: if ((g_qsem.n || soon) && (e = turn())) return bad(e, s);
+            default: if ((e = music_ok()) || ((g_qsem.n || soon) && (e = turn()))) return bad(e, s);
         }
         for (int t = 0; t < 100 && (g_qsem.n || soon); t++, T += 10) if ((e = turn())) return bad(e, s);
         for (int k = 0; k < mn; k++) if (!hold || !HELD(m[k])) return bad("a request is left behind", s);
