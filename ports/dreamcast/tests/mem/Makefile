@@ -207,7 +207,7 @@ zvram_rt: $(B)/zvram_rt
 VT_SRC := vramtest.c $(PORT)/src/mem/dc_zvram.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_pvrmem.c $(PORT)/src/dma/dc_dma.c $(PORT)/src/platform/dc_sqmmu.c
 $(B)/vramtest.elf: $(VT_SRC) $(wildcard $(PORT)/src/mem/*.h) $(PORT)/src/dma/dc_dma.h $(PORT)/src/platform/dc_hwwatch.h
 	@mkdir -p $(B)
-	kos-cc $(CFLAGS_T) -I$(PORT)/src/mem $(VT_SRC) -Wl,--wrap=mmu_set_sq_addr -o $@
+	kos-cc $(CFLAGS_T) -I$(PORT)/src/mem $(VT_SRC) -Wl,--wrap=mmu_set_sq_addr,--wrap=mmu_init_basic -o $@
 # host: hit rate of the dc_vm_peek memo, old direct-mapped form against the 4-way sets (src/mem/dc_vmem.c xm)
 $(B)/peekmemo_host: peekmemo_host.c
 	@mkdir -p $(dir $@)

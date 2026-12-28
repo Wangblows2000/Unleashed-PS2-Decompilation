@@ -12,6 +12,7 @@
 #endif
 uint32_t dc_skin_mesh, dc_skin_more;                  /* (dc_vu1.c's) */
 #include STRIP_C
+dc_sqs_t dc_sqs;                                        /* no store-queue window: the cached loops (tests/sh4/sq_strip.sh has the others) */
 #include "near_ref.h"
 #define CH 128
 static uint32_t pool[64 * CH * 8] __attribute__((aligned(32)));
