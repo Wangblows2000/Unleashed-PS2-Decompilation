@@ -1017,15 +1017,17 @@ NI uint32_t near_look(const dc_nnmesh_pk_t *const t, const uint32_t *const pos, 
 }
 #pragma GCC pop_options
 static struct { dc_face_t f; float E[3]; uint32_t gen, cull, ok; } FB __attribute__((aligned(32))) = { .cull = ~0u };   /* E, ok: the eye for the rows of gen and cull */
-/* the batches from t on turned away, 1 a byte; NULL: not to be asked */
+/* the batches from t on turned away, 1 a byte; NULL: not to be asked.  The side comes from the material (mem[506].z: 0 two-sided, -1, +1 reversed), which the game writes before it chooses the
+ * program: one without the clip library has no test of its own (r->cull stays as it is: no header, no TA batch for it), but shows the same side of a mesh as the clipping one does nearer to the edge */
 #pragma GCC push_options
 #pragma GCC optimize("Os")
 NI const uint8_t *faces(const dc_nm1_t *const h, const dc_nnmesh_pk_t *const t, const uint32_t nt) {
     const dc_rows_t *const r = S.r;
-    if (((h->fmt & DC_NM1_DIR) == 0) | (r->cull == PVR_CULLING_SMALL) | r->orth | (nt > DC_FACE_MAX)) return NULL;
+    const uint32_t cw = r->gz >> 31;
+    if (((h->fmt & DC_NM1_DIR) == 0) | ((r->gz << 1) == 0) | r->orth | (nt > DC_FACE_MAX)) return NULL;
     const int8_t *const d = dc_face_dirs(h) + 5 * (t - dc_nm1_batches(h));
     __builtin_prefetch(d);
-    if ((FB.gen ^ r->gen) | (FB.cull ^ r->cull)) { FB.gen = r->gen; FB.cull = r->cull; FB.ok = (uint32_t)dc_face_eye(FB.E, r->R, r->cull == PVR_CULLING_CW, GSC); }
+    if ((FB.gen ^ r->gen) | (FB.cull ^ cw)) { FB.gen = r->gen; FB.cull = cw; FB.ok = (uint32_t)dc_face_eye(FB.E, r->R, cw, GSC); }
     if (!FB.ok) return NULL;
     const float i = iroot(h->grid[3]);
     dc_face_grid(&FB.f, FB.E, h->grid, i * i);

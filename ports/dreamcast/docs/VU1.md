@@ -2093,6 +2093,9 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   - Pictures of 0x06 and 0x07 (c21b's RAM images, culled rigid meshes in sight, simulated on the host): 2,919 of 12,292 and 1,482 of 8,387 entries left out, batches as before (636 for 633, 454 for 425); with the old
     order it would be 404 and 462. None of the triangles nearest to the eye is among them. The ms (0.3 to 0.6 an update) are an estimate.
   - Models +1.1 % (30 models). Not for skinned meshes, two-sided ones, mirrored matrices (their other side is culled) and orthographic ones.
+  - Also with the programs without the clip library (hw-ncface 2026-12-28). They have no culling of their own, but the game writes the material's side (mem[506].z: 0 two-sided, -1, +1 reversed) before it chooses the
+    program, so the same mesh is one-sided near the window's edge and was drawn from both sides inside it. Only whole batches are left out: no header with the culling, no TA batch of its own, a strip that is not
+    turned away as a whole still shows both sides. (Culling set in these meshes' headers costs a batch each and saves the CPU nothing.)
   - Checks: `tests/vu1/face_eq.c` (host: 200,000 random batches, matrices, eyes, the culling in double precision: 0 wrongly left out, 4 faults found), `tests/sh4/face_m.sh` (the SH-4 loop against the C one), `nm1_check.py`
     (every normal in its cone; four controls in `nm1_neg.sh`).
   - Skinned triangles that cover each other on one plane (a thin sheet's two sides; 14 models, the Phoenix's wings 129) go into later parts (`levels`), as the rigid ones' strips do; since v17 their order was open. Phoenix +5 % cycles for it.
