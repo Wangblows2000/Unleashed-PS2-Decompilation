@@ -1672,7 +1672,7 @@ uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h
 }
 /* dc_strip_plain for a lit mesh of one layer, environment maps too: kept (h's batches come back) or 0, nothing done but the state: dc_strip_run.  Its lights go into a record beside its rows */
 uint32_t dc_strip_lit(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const uint32_t top[2]) {
-    const uint32_t nc = (fam & 7) == DC_STRIP_NC, key = fam | (h->fmt & ~DC_NM1_DIR) << 8, pc = v->tpc & 0x7FF;
+    const uint32_t nc = (fam & 7) == DC_STRIP_NC, key = fam | FMT_KEY(h) << 8, pc = v->tpc & 0x7FF;
     const uint8_t *const pcs = PC[(fam >> 3 & 7) | nc << 3];
     if (((pc != pcs[0]) & (pc != pcs[1])) | (uint32_t)(dc_vu1_ta_on == 0)) return 0;
     if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
