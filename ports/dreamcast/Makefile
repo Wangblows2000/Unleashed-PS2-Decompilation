@@ -698,6 +698,9 @@ test-host: th-emitnew
 # marks of the night gauges (src/game/asm_c/pips*) == the translated originals
 th-pips: ; sh tests/asm_c/test_pips.sh
 test-host: th-pips
+# places of new particles (src/game/asm_c/emit_*) == the translated originals
+th-emitpos: ; sh tests/asm_c/test_emitpos.sh
+test-host: th-emitpos
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param
