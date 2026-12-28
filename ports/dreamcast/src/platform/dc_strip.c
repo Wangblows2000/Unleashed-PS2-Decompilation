@@ -391,6 +391,7 @@ NI void put_strips(const uint32_t *r, uint32_t *d, const uint32_t *ends, uint32_
             if (!ok) break;
             r += 5 * m; d += 8 * m; ends = c;
             if (!(n -= m)) return;
+            if (n < DC_SQ_MIN) break;                             /* (dc_sq_run throws out two lines a round: never 1) */
         }
     }
     if (h) { dc_strip_h(&S.k, r, d, ends); return; }

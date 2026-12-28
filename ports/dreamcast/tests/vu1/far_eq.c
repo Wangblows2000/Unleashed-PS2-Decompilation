@@ -165,6 +165,18 @@ int main(int argc, char **argv) {
     __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | 1u | 1u << 18);
     uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0, two = 0, teye = 0, tdeep = 0, tgrew = 0, tbad = 0, lits = 0, lbad = 0, lout = 0, gdif = 0, gtri = 0, gbad = 0;
     for (int i = 0; i < 256; i++) al[i] = c8[i] = (uint8_t)i;
+    /* put_strips alone: runs of 8 to 400 entries, a rest of any length behind the pieces */
+    for (uint32_t n = 8; n <= 400; n++) {
+        static uint32_t rec[5 * 402]; uint32_t ends[140], *e = ends, i = 0;
+        for (uint32_t j = 0; j < 5 * 402; j++) { union { float f; uint32_t u; } v = { rf(1, 50) }; rec[j] = j % 5 == 0 || j % 5 == 4 ? rnd() : v.u; }
+        while (i < n) { uint32_t b = n % 5 ? 3 + rnd() % 24 : i ? 1 + rnd() % 8 : 26; if (n > 128 && n < 136) b = i == 78 ? 24 : 26;      /* the first piece 128, the rest 1 to 7 */
+            if (b > n - i) b = n - i; *e++ = ((rnd() & ((1u << b) - 1)) | 1u << b) >> 1; i += b; }
+        *e = 0; dc_vu1_ta_sopen = 0; S.k = (dc_strip_k_t){ 100, -9, 1, 0, 1, 0, ~0u, 0, n & 1 ? 0xFF000000u : 0, 0x80000000u }; S.at = NULL; S.u16 = 0; S.fn = n & 1 ? dc_strip_f : dc_strip_n;
+        static const float m[16] __attribute__((aligned(8))) = { 1, 0, 0, 0.01f, 0, 1, 0, 0.01f, 0, 0, 1, 0.01f, 0, 0, 0, 3 };
+        dc_strip_xm(m); dc_sqs.k = 0; memset(pool2, 0, 32 * 402); put_strips(rec, pool2, ends, n);
+        dc_sqs.k = sqk; memset(pool, 0, 32 * 402); put_strips(rec, pool, ends, n); dc_sqs.k = 0;
+        if (memcmp(pool, pool2, 32 * 402)) { printf("FAR_EQ put_strips: %lu entries: other ones\n", (unsigned long)n); fault++; }
+    }
     for (int c = 0; c < CASES; c++) {
         static dc_vu1_t v; dc_nm1_t h; memset(&h, 0, sizeof h);
         v.tpc = 24; dc_vu1_ta_on = 1; dc_vu1_ta_sopen = 0; S.nq = 0; step = rnd() & 1 ? 1.0f : 1.0f + (float)(rnd() % 9) / 32768;
