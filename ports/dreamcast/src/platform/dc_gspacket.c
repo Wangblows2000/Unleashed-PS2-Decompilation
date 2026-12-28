@@ -183,16 +183,18 @@ GP_INLINE void gp_late(void) { if (dc_gp_late) dc_gp_flush_now(); }
 __attribute__((noinline)) void dc_gp_flush_now(void) {
     const uint32_t c = gp_l.c, t0 = GP_W(c + 0x24);
     uint32_t t = t0, p = dc_gp_late, k = 0;
-    while (!(p >> k & 1)) k++;
+    for (uint32_t q = p; !(q & 1); q >>= 1) k++;
     const uint32_t r = gp_reg_of[k], lo = gp_gs.v[k][0], hi = gp_gs.v[k][1], k2 = gp_pair[k], more = p & (p - 1);
     const uint32_t two = (more != 0) & (more == 1u << k2) & (gp_gs.v[k2][0] == lo) & (gp_gs.v[k2][1] == hi) & (hi <= 0xFF);   /* both contexts in one (place 0 is no pair's second) */
     GP_W(t + 8) = 0;                                              /* (a waiting VIFcode stays with the tag that draws) */
     if (more && !two) {
         uint32_t d = t + 16;
         GP_W(t + 4) = 0; GP_W(t + 0xC) = GP_REGS_CODE << 24 | p;
-        for (;; k++) {
-            if (p & 1u << k) { GP_W(d) = gp_gs.v[k][0]; GP_W(d + 4) = gp_gs.v[k][1]; d += 8; }
-            if (!(p >> k >> 1)) break;
+        const uint32_t *w = gp_gs.v[k];
+        for (uint32_t q = p >> k;; ) {                            /* 2-4 of 21 places wait: a shift by one a place left out */
+            GP_W(d) = w[0]; GP_W(d + 4) = w[1]; d += 8;
+            if (!(q >>= 1)) break;
+            for (w += 2; !(q & 1); q >>= 1) w += 2;
         }
         if (d & 8) { GP_W(d) = 0; GP_W(d + 4) = 0; d += 8; }
         GP_W(t) = 0x10000000u | (d - t - 16) >> 4;
