@@ -2165,6 +2165,8 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   U, U2 and the lights `nl` are allocated with MOVCA.L (written whole each time). With nothing left to ask (`u_look` 0) all batches after the first go out in one row, cut only where a chunk ends;
   `ends` marks the ends of the strips behind it and sums `less` (`two_rest.sh`, host).
   A part whose vertices all lie beyond one edge of the drawn area, with depths inside the depth fit's range, ends after its positions (`u_off`; `u_off.sh`, host).
+  `skin_run` goes on with the mesh's next parts itself (hw-skin28 2026-12-28, as `skin_two`): state, constants, bones, lights once a mesh.  Room is asked again before a next part if the
+  row before it used the known chunks up; without any in the midst of one `dc_skin_mesh` bit 2 tells `nm_skin` to ask again instead of handing a batch to the program.  Test: `one_parts.sh` (host).
   Range tests are in `dc_skin_p1` / `_p2` (one FIPR a vertex); a part with a vertex that may lie outside gets the test batch by batch. 1 / w is FSRRA(w) ^ 2 as in `dc_strip_f`.
   The loops' orders: `tests/vu1/looporder.py`. Tests: `near_eq.sh` "skin" (each loop against 5b081e326's), `nm1_check.py`, `skinc_test.py`,
   `stripbench.sh` with SBCMP: a corpus through `vmc_nm1.py --keep` against the same through `--rigid` (the file's packets). SBCMP with two converted ones compares the strips with themselves.

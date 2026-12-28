@@ -2356,6 +2356,12 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         }
     }
 next:
+    if (more && i == nb && ne && fr < ROOM) {                     /* (the batches in one row used it up: a next part's first one may need a chunk) */
+        k->d = d; dc_vu1_ta_sopen = 1;
+        fr = (int32_t)dc_vu1n_run_room(rt);
+        d = k->d; dend = k->dend;
+        if (fr < ROOM) more = 0;                                  /* nm_skin asks for the next part */
+    }
     if (more && i == nb) {
         done += nb; more--; i = 0; uset = 0;                      /* (uset: U is the part's before) */
         part = (const dc_nm1_part_t *)((const uint32_t *)part + part->words);
