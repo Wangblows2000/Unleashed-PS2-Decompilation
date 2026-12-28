@@ -1078,10 +1078,11 @@ uint32_t __wrap_func_00547380(GF_ARGS) {
 }
 
 /* CSD scene update walk (decomp src/gameplay/s70_func_0028C0A0.cpp, s70_func_0028C150.cpp, m02_func_0028C200.cpp; all
- * paged code), fused: func_0028C0A0 (scene, b, c, d): func_0028CC20 (texlist ()); per layer i < scene+0x24 (re-read):
+ * paged code), fused: func_0028C0A0 (scene, b, c, d): begin 0028CC20 (texlist ()); per layer i < scene+0x24 (re-read):
  * l = scene+0x28 word + 16 i, m = d+4 word + 16 i; per cast j < l+0 (re-read): cast = (l+4 word)[j], node = m+4 word
  * + 0x144 j: when cast+8 (on) and !node+0x20 (busy) and node+0x140 (ready): kind cast+4 == 1 -> func_0028C2D0 (scene,
- * cast, b, node), 2 -> func_0028C400 (scene, cast, b, c, node); then func_0028CC60 (texlist ()), whose result is v0.
+ * cast, b, node), 2 -> func_0028C400 (scene, cast, b, c, node); then the end 0028CC60 (texlist ()), v0 = texlist (); begin and
+ * end count their nesting in its first word, only the outermost do something (0028CC90 / 0028CCD0).
  * texlist () is func_0028C810, a function-local static getter (w4_local_static_getter instance 6): guard byte
  * D_00873160 set -> D_00881350, else its first-use construction (the decomp). Its other callers (28C620 / 28C2D0 /
  * 28C400, 0.18 ms/frame in the getter) take the same resident fast path through the wrap. g67 DR PROF: 0028C200 0.23
@@ -1091,8 +1092,8 @@ static inline uint32_t gf_csd_texlist(void) {
     return *(volatile int8_t *)(uintptr_t)0x00873160u ? 0x00881350u : __real_func_0028C810();
 }
 uint32_t __wrap_func_0028C810(void) { return gf_csd_texlist(); }
-uint32_t func_0028CC20(uint32_t);
-uint32_t func_0028CC60(uint32_t);
+uint32_t func_0028CC90(uint32_t);
+uint32_t func_0028CCD0(uint32_t);
 uint32_t func_0028C2D0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_0028C400(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 static inline void gf_csd_show(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t l, uint32_t node, uint32_t j) {
@@ -1103,7 +1104,9 @@ static inline void gf_csd_show(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t l
     else if (kind == 1) func_0028C2D0(a0, cast, a1, node);
 }
 uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
-    func_0028CC20(gf_csd_texlist());
+    uint32_t o = gf_csd_texlist();
+    if (!S32(o)) func_0028CC90(o);
+    S32(o)++;
     for (int32_t i = 0; i < (int32_t)S32(a0 + 0x24); i++) {
         const uint32_t l = S32(a0 + 0x28) + 16 * i, base = S32(S32(a3 + 4) + 16 * i + 4);
         const int32_t n = (int32_t)S32(l);
@@ -1125,7 +1128,9 @@ uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
         }
         if (k <= sizeof e->j && n <= 256) { e->n = (uint16_t)n; e->k = (uint8_t)k; e->base = base; }
     }
-    return func_0028CC60(gf_csd_texlist());
+    o = gf_csd_texlist();
+    if (!--S32(o)) func_0028CCD0(o);
+    return o;
 }
 
 /* func_00537B60 (ctx, p): packet close of the current DMA chain (bin2asm unit; called per packet by the draw code). p
