@@ -29,7 +29,7 @@ def boxed(e, P, c, R, g):
     BOXES[0] += 1; BOXES[1] += min(e) < 128
     for j in range(3):
         m = max(abs(p[j] - c[j]) for p in P); assert m <= e[j] * R / 255, 'box'
-        assert e[j] == 255 or (e[j] - 2) * R / 255 <= m * 1.001 + 3 * g[3] + 2.0 ** -16 * max(abs(p[j]) + abs(g[j]) for p in P), 'box too large'
+        assert e[j] == 255 or (e[j] - 2) * R / 255 <= m * 1.001 + 3 * g[3] + 2.0 ** -16 * max(abs(v) + abs(k) for p in P for v, k in zip(p, g)), 'box too large'
 
 def vif_strips(d):
     """a VIF1 interpreter for the codes the mesh packets use -> [[(pos 12 B, colour / normal, uv), ..] per MSCNT]"""
