@@ -1,3 +1,4 @@
+# p1 p2 h n1 na nb: the loops alone; since hw-skinl dc_skin_sh4.c has them inside loops over runs (dc_skin_p1, _p2, _n1, _n2), dc_skin_p2 with its 1 / w stored at the top
 # looporder.py's results (DIR/NAME.out of tests/vu1/loops/NAME.loop) -> the text of dc_skin_sh4.c's loops: gen.py DIR > text
 import re,sys
 S=sys.argv[1]+'/'
