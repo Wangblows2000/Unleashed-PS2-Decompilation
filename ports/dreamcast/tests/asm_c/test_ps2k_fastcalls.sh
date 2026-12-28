@@ -83,5 +83,16 @@ for m in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do
   done
   if [ -z "$d" ]; then echo "mutant $m IDENTICAL: test too weak"; r=1; else echo "mutant $m differs as required: $d"; fi
 done
+# the interrupt between the test of lz.on and the mask (test_ps2k_lzirq.c): right as it is, wrong without the barriers and lz_apply's own test
+lzirq() { cc -O2 -w -fno-stack-protector -DDC_EESCHED_HOST -DPS2KT_ROUTE=2 -DPS2KT_IRQ_HOOK -I$T/ps2kt_stub -I$PORT/src/platform -DPS2KT_SRC="\"$1\"" $T/test_ps2k_lzirq.c -o $O/tl && $O/tl; }
+lzirq "$SRC" || { echo "lzirq: FAIL"; r=1; }
+python3 - "$SRC" $O/nobar.c <<'EOF'
+import re, sys
+s = open(sys.argv[1]).read(); n = len(s)
+s = re.sub(r'#define (irq_disable|irq_restore|ee_lock)\(.*\n', '', s).replace('    if (!on) return;   /* applied already */\n', '')
+assert len(s) < n
+open(sys.argv[2], 'w').write(s)
+EOF
+if lzirq $O/nobar.c 2>/dev/null; then echo "lzirq without the barriers: NOT caught, test too weak"; r=1; else echo "lzirq without the barriers: wrong, as required"; fi
 [ $r = 0 ] && echo "test_ps2k_fastcalls: PASS" || echo "test_ps2k_fastcalls: FAIL"
 exit $r
