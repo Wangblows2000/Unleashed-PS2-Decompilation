@@ -876,7 +876,7 @@ Now it goes on; three things wait, each in one place:
 - the next store-queue burst to the TA (`dc_dma_sq`): the next part, a list's end. A part's rest under 4 KB therefore goes by DMA too (4 a part at most);
 - the read of the TA's pointer position (`ta_opb_sent`): it lags while data is on its way, and the bound would be too low.
 
-The ends of the three lists are still waited for (the end-of-list goes by store queue). What may run beside the transfer, and why: docs/DMA.md, "What the CPU may
+The ends of the three lists were still waited for (the end-of-list went by store queue); since hw-tailq (2026-12-28) they go through the same queue: docs/DMA.md, "A list ends without the CPU". What may run beside the transfer, and why: docs/DMA.md, "What the CPU may
 do while channel 2 runs". Threads that used to run in those waits (background eviction, sound) now get that time elsewhere.
 Checks: `sh tests/pvr/ta_dma.sh`, a DMA of 10 to 530 MB/s that reads RAM behind the cache: 200 MB/s, 2.49 ms of transfers a scene, 0.77 waited (four spills a scene);
 seven broken copies fail. Stats builds: `PVR-GUARD: pool chunk written while the DMA reads it`, `TA written / registers written beside its DMA`, and in the TEXCHK

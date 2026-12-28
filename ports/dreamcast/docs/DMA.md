@@ -53,9 +53,9 @@ Dreamcast/Dev.Box System Architecture, 99/09/03. The same prohibitions stand aft
 
 | Access | Where | Rule | Source, how it is kept |
 |---|---|---|---|
-| CPU burst (store queue) to 0x10000000-0x13FFFFE0: TA, YUV, texture port | `pvr_prim`, `pvr_list_begin / finish`, `pvr_sq_set32` (KOS pvr_scene.c, pvr_dma.c), `pvr_txr_load` (gs_pvr.c `rec_vram`, blob texture; dc_tex.c), `sq_set32` / `dc_sq_copy` (dc_movie.c) | **forbidden**, waits | SA 2.2 TA FIFO; "could result in the loss of some data". One place: `__wrap_mmu_set_sq_addr` -> `dc_dma_sq` (queue and FIFO empty). Inside one `sq_lock`: `ta_sync` before the only burst (`send_run`) and before a list ends |
+| CPU burst (store queue) to 0x10000000-0x13FFFFE0: TA, YUV, texture port | `pvr_prim`, `pvr_list_begin / finish`, `pvr_sq_set32` (KOS pvr_scene.c, pvr_dma.c), `pvr_txr_load` (gs_pvr.c `rec_vram`, blob texture; dc_tex.c), `sq_set32` / `dc_sq_copy` (dc_movie.c) | **forbidden**, waits | SA 2.2 TA FIFO; "could result in the loss of some data". One place: `__wrap_mmu_set_sq_addr` -> `dc_dma_sq` (queue and FIFO empty). The lists' only bursts are `sq_send` (`ta_sync`, then the lock) and `ends_again`; a list's end goes by DMA if one is on its way (below) |
 | Another ch2 transfer; writes to SAR2, DMATCR2, CHCR2, SB_C2DSTAT / LEN / ST, SB_LMMODE | dc_dma.c `engine_start` | **forbidden**, waits | SA, same list. One queue, started by the end interrupt; no other user of the channel in the link; LMMODE written at init only |
-| TA registers (TA_LIST_INIT / CONT, OL_BASE, limits) during a TA transfer | pvr_ta.c `ta_pass_begin`, `ta_set0`; KOS `pvr_sync_reg_buffer` (render start in the list interrupt) | **forbidden**, waits | used by the transfer. All come after the lists have ended, and a list ends only after `ta_sync`. Dev builds check (`bus_free`) |
+| TA registers (TA_LIST_INIT / CONT, OL_BASE, limits) during a TA transfer | pvr_ta.c `ta_pass_begin`, `ta_set0`; KOS `pvr_sync_reg_buffer` (render start in the list interrupt) | **forbidden**, waits | used by the transfer. All come after the lists have ended, and the end is the last thing in their transfers. Dev builds check (`bus_free`) |
 | YUV converter registers (TA_YUV_TEX_BASE, TA_YUV_TEX_CTRL) | dc_movie.c `row_cb` | **forbidden** during a YUV transfer, waits | used by the transfer. `ta_yuv_begin` waits for the last render and then for everything in the channel 2 queue |
 | *Reading* the TA's position (TA_NEXT_OPB) in an open list | pvr_ta.c `ta_opb_sent` | waits | not forbidden, but it lags behind what was sent, and the pointer bound (`opb_ok`) would come out too low: lost triangles. `ta_sync` first; by then the transfer is long over |
 | RAM the transfer reads: TA pool chunks | every writer of the pool, `movca.l` ones too | **forbidden**, waits | DMA does not see the cache. `ta_grow` alone hands out chunks and waits for the chunk's ticket. A line belongs to one entry, a chunk is 4 KiB: none is shared. Written back before the first transfer of the run starts. A `movca.l` in a chunk not handed out is an error even if nothing is stored: the line is dirty and will be written back |
@@ -81,6 +81,65 @@ SB_ISTERR 0x04 / 0x08 (vertex or pointer memory full) are not the transfer's and
 
 **Bus.** SB_C2DMAXL stays at its default (bursts of 128 bytes, the CPU goes between them). 800 KB are 6,400 bursts of about 28 bus clocks: 1.8 ms of a
 33 ms update in which a cache miss waits its turn. Estimate: 0.7 to 1.8 ms of the 3 to 8 ms no longer waited come back as a slower CPU.
+
+## A list ends without the CPU (hw-tailq, 2026-12-28)
+Before: at a list's end the CPU waited until the DMA has sent the rest of the list (`ta_sync`), because the end went by store queue. Three times a scene, and once
+more for the uploads (`ta_close`). Column TA of the bench table: 0.5 to 1.1 ms an update, 2.1 in 0x4E (how much of it is these waits, a full pool or the pointer
+register is not measured). Now the end is a request in the same queue (pvr_ta.c `list_end`). The CPU goes on; KOS starts the render from the list interrupts, as it does already.
+
+**Order of one scene.** T = thread, Q = channel 2 queue (first in, first out), I = interrupt.
+1. T `ta_open`: waits until the scene before is handed over (`ta_busy` 0; the queue first, rule 4), then writes what KOS's `pvr_start_ta_rendering` writes: `curr_*` =
+   `next_*`, `ta_checked_ready`, `ta_busy` = 1. No register. TA registers are KOS's `pvr_sync_reg_buffer` (I, at the last render start) and `ta_set0` (T, TA idle).
+2. T per list: edits of its entries (`ta_depths`), then write-back, then Q: the entries. No edit after that: `tz_rest` writes a clip line over an entry
+   already sent, so `ta_scene` waits before it, if there is such a line (`ta_sync`).
+3. T `fog_next`, then Q: the end piece = clip strip if one is due, KOS's blank header (0x80840012 | list type), 32 zero bytes. Then `lists_closed` |= the list,
+   `list_reg_open` = none. After the last end piece is queued the render may start at any instruction: nothing it reads is written behind it.
+4. T `ta_close`: no wait. The scene's uploads were queued before its last end piece. `pvr_scene_finish` finds all lists closed and sends nothing.
+5. I list end: `lists_transferred`; with the last one `render_regs`, `scene_over`, STARTRENDER, TA_LIST_INIT for the other set, `ta_busy` = 0.
+
+**What must hold**
+| # | Rule | Kept by |
+|---|---|---|
+| 1 | No store queue burst to 0x10-0x13 while the queue holds anything | `dc_dma_sq`, as now. The list path takes no `sq_lock` any more, but for a small piece with an empty queue |
+| 2 | A piece goes by store queue only if the queue is empty and nothing of ours is pending, else by DMA, however small | one function for all small pieces. A refused DMA: `ta_sync`, lock, store queue |
+| 3 | A piece's memory is not written before its ticket is over: pool chunks as now, small pieces from a ring of 8 | `ta_grow`; the ring waits for the ticket of the slot it takes |
+| 4 | Every wait for the TA or a render waits for the queue first | KOS's wait sleeps 100 ms and does not look at our queue; `dc_dma_wait` looks every 10 ms and starts a queue that stands (`stalled`) |
+| 5 | TA registers by T only with `ta_busy` 0 or all three lists in (`ta_set0`, `ta_pass_begin`) | as now, `bus_free` checks |
+| 6 | Position registers (`ta_opb_sent`, `ta_vb_sent`) only after `ta_sync` | as now: this wait stays in the first step |
+| 7 | YUV: `ta_yuv_begin` waits for `ta_busy`, the render, then the queue | as now, with rule 4 |
+
+**If something goes wrong**
+| Case | What happens | Bound |
+|---|---|---|
+| DMA end interrupt late | the next request starts later, nothing overtakes | - |
+| lost | the event stays in SB_ISTNRM; every Holly interrupt and every wait finds it | a vblank; 10 ms in a wait |
+| twice | dropped: an end counts only when C2DST has fallen (`c2d_irq`, 16 reads; `end_early`). Before, a second one that met the next request running stopped the DMAC in the middle with C2DST left on, and no transfer could start again. The reads also catch a C2DST that falls a little after the event, which would refuse the next start (`start_fail`) | a few us |
+| gone, SB_ISTNRM bit too | `c2d_wait`: channel off for 5 ms and the request not taken = over; `irq_done` sees by SAR2 / TCR2 what was sent (`end_lost`). Before, every wait went round for ever | 10 to 20 ms in a wait; with nobody waiting, until the next one |
+| end piece lost (FIFO overflow, a transfer cut short) | **new**: before, an end by store queue came behind every loss. The list never ends, no render, `ta_open` waits. After KOS's 100 ms, `ends_again`: queue and FIFO empty, interrupts off, no list event pending, no list open: the first closed list that is not in `lists_transferred` gets header and zero line by store queue; the next one, if one lacks, 100 ms later. If list k's end was lost, the entries of k+1 probably went into k, k ended with k+1's end, and k+1 is the one missing: one picture is wrong | 100 ms a list, reported as `render_tmo` and `list end sent again` |
+| list event late | the scene is drawn later. Later than 100 ms: a second end goes to a list that has ended; what the TA does then is **not known** (before: only the wait). The look and the burst are one, interrupts off, so a second end cannot reach the next scene | - |
+| Holly error (pointer or vertex memory full, illegal parameter) | `scene_over` in the render start reads bits and positions, with all lists in: exact as now. The scene is held | - |
+| queue full (64) | `enqueue` waits for one request, as now | one request |
+| draw thread switched off between two pieces | the TA waits inside a list; it has no time limit | - |
+
+**Pause, stage change:** nothing of their own: both draw through `ta_open`. VRAM given back at a stage change is reused by scenes *closed*, and a closed scene
+could be waiting for its render before, too. **Movie:** rule 7. **Video mode:** set at boot only (dc_mmucheck.c, before `ta_init`); nobody else calls `vid_set_mode`
+or `pvr_shutdown`. **Exit** stops the machine.
+
+**Assumed, no console has shown it here**
+- A1: when the TA reports a list's end, the transfer that brought the end is over, so TA_LIST_INIT in that interrupt is not beside a TA transfer. KOS's own DMA mode
+  relies on the same (zero line at the end of the buffer, the render started by the list interrupt). In that interrupt the queue may still count the transfer as
+  running (the handlers go from the low bit up, the DMA's is behind the lists'): nothing in the render start may ask it.
+- A1b: *texture* transfers of the next picture may run while that interrupt writes TA_LIST_INIT. Possible before, more often now.
+- A2: the TA takes the next list's header right after the zero line, without a pause. KOS's store queue mode does that today, DMA has not.
+- A3: single transfers of 32 to 192 bytes are as good as long ones. (Tails under 4 KB of open lists go so since hw-pwait.)
+- A4: a list may be ended by hand after a loss (header and zero line).
+
+**What it cannot give:** the wait on a full pool stays (the pool is what is being read), so does the time the TA needs: where the next scene opens at once, the wait
+moves to `ta_open`. Each end piece costs an interrupt, about 6 us, 3 to 5 a scene.
+
+**Checks.** `sh tests/pvr/ta_tail.sh`: the whole channel 2 queue, the send, open and close side of pvr_ta.c and KOS's PVR interrupt against a model of DMAC, Holly and TA that
+moves on at every basic block, so interrupts fall at each of them; then transfer ends lost, reported twice, late, end-of-lists lost, list events 3 ms late. Every scene must be drawn
+once, with all its entries in order, its textures and its fog. Flycast ends a DMA in its start write and shows none of this.
 
 ## Emulator model (why some numbers below are not hardware numbers)
 flycast (`~/src/flycast`, core/hw/sh4/sh4_cycles.cpp, sh4/modules/dmac.cpp, aica/aica_if.cpp):
