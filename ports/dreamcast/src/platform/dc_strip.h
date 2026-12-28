@@ -24,6 +24,7 @@ struct dc_nnmesh_pk; struct dc_nm1_sk; struct dc_nm1;
  * registers the program keeps from batch to batch; not the last batch's data in VU memory nor its scratch registers. */
 /* the same for a mesh of DC_STRIP_CLIP or _NC, no batch open: from its first batch; what it leaves goes to dc_strip_run */
 uint32_t dc_strip_plain(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const uint32_t **pp, const uint32_t top[2]);
+uint32_t dc_strip_rec(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const uint32_t **pp, const uint32_t top[2]);
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const struct dc_nnmesh_pk *t, uint32_t nt, const uint32_t **pp, const uint32_t top[2]);
 /* the same for a DC_NM1_SKIN packet: nb batches from the word ns on, their records at rec, bones: the set of bones used */
 struct dc_nm1_ev; struct dc_nm1_part;

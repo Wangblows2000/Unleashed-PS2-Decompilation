@@ -32,7 +32,7 @@ int gs_pvr_vu_depth(void) { return 0; } int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, 
 int gs_pvr_vu_mark(dc_vu1_mark_t *m, uint32_t a) { (void)m; (void)a; return 0; } int gs_pvr_vu_two(dc_vu1_out_t *o, const dc_vu1_mark_t *m, dc_vu1_ta_t *k, uint32_t a, uint32_t n) { (void)o; (void)m; (void)k; (void)a; (void)n; return 0; }
 void gs_pvr_vu_two_grow(dc_vu1_out_t *o) { (void)o; } void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int f) { (void)o; (void)k; (void)f; }
 int gs_pvr_vu_run(uint32_t p, dc_strip_s_t *s, int n) { (void)p; (void)s; (void)n; return 0; } void gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) { (void)k; (void)s; } void gs_pvr_vu_cull_end(void) {}
-uint32_t dc_tp_n; dc_tp_t *gs_pvr_tp_new(uint32_t n, uint32_t a, const float *z) { (void)n; (void)a; (void)z; return 0; } void gs_pvr_tp_flush(void) { }
+uint32_t dc_tp_n; dc_tp_t *gs_pvr_tp_new(uint32_t n, uint32_t a, const float *z) { (void)n; (void)a; (void)z; return 0; } void gs_pvr_tp_flush(void) { } void gs_pvr_vu_unseen(uint32_t p) { (void)p; } int gs_pvr_vu_area(void) { return 1; }
 void gs_pvr_vu_steps(const dc_vu1_ta_t *k) { (void)k; } int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; } int gs_pvr_vu_state(const uint32_t *t) { (void)t; return 0; } int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; (void)r; return 0; }
 static uint32_t sd = 0x1234567;
 static uint32_t rnd(void) { sd ^= sd << 13; sd ^= sd >> 17; sd ^= sd << 5; return sd; }

@@ -40,7 +40,7 @@ uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
 uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; dc_vu1_ta_t *const k = &dc_vu1n_fb_k; if (k->d == k->dend) gs_pvr_vu_grow(k); else commit(k->d); return 420 + rnd() % 600; }
 static float kl, kh, step;                                        /* the depth range known, the batch's depth step */
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)n; if (k->npos) { if (k->qlo < kl) kl = k->qlo; if (k->qhi > kh) kh = k->qhi; k->qlo = kl; k->qhi = kh; } return 1; }
-dc_tp_t *gs_pvr_tp_new(uint32_t n, uint32_t a, const float *z) { (void)n; (void)a; (void)z; return NULL; } void gs_pvr_tp_flush(void) {} uint32_t dc_tp_n; void gs_pvr_vu_cull_end(void) {}
+dc_tp_t *gs_pvr_tp_new(uint32_t n, uint32_t a, const float *z) { (void)n; (void)a; (void)z; return NULL; } void gs_pvr_tp_flush(void) {} void gs_pvr_vu_unseen(uint32_t p) { (void)p; } int gs_pvr_vu_area(void) { return 1; } uint32_t dc_tp_n; void gs_pvr_vu_cull_end(void) {}
 int gs_pvr_vu_window(const uint32_t *t, float *r) { (void)t; memcpy(r, win, sizeof win); return 1; }
 int gs_pvr_vu_run(uint32_t p, dc_strip_s_t *s, int need) { (void)p; (void)need; memcpy(s->nw, win, 16); s->qlo = kl; s->qhi = kh; return 420 + rnd() % 600; }
 static uint8_t al[256], c8[256];
@@ -211,7 +211,7 @@ int main(int argc, char **argv) {
                 }
                 t16 = 0; kl = l0; kh = h0; dirs(&v, c, nt, at0, l0, h0, p); kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
             }
-            S.r->wok = 0; sd = sg; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0); inside += (kin & W_IN) != 0; deep += (kin & (W_DEEP | W_IN)) == W_DEEP; got = plain_go(&H.h, fr, &pp, kin); plain += got;
+            S.r->wok = 0; sd = sg; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0, whole(&H.h, 0)); inside += (kin & W_IN) != 0; deep += (kin & (W_DEEP | W_IN)) == W_DEEP; got = plain_go(&H.h, fr, &pp, kin); plain += got;
             const uint32_t e3 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); uint32_t w = 8 * at0; while (w < 8 * e3 && pool[w] == pool2[w]) w++;
             if (w < 8 * e3 || got > c2 || (got == c2 && e3 != e2)) { if (other++ < 6) printf("FAR_EQ case %d: plain_go %lu batches, %lu entries, strip_run %lu, %lu; first other word %lu\n", c, (unsigned long)got, (unsigned long)(e3 - at0), (unsigned long)c2, (unsigned long)(e2 - at0), (unsigned long)w); } } else got = strip_run(&v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0);
         taken += got; runs_++;
