@@ -16,6 +16,8 @@ void ta_stub_reset(void); const uint32_t *ta_stub_pool(uint32_t *n); void ta_stu
 extern float ta_stub_win[6], ta_stub_zf; extern int ta_stub_off;
 /* dc_strip.c's part of the init note: only its presence is asked */
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *h, const struct dc_nnmesh_pk *t, uint32_t n, const uint32_t **p, const uint32_t top[2]) { abort(); }
+uint32_t dc_strip_rec(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *h, const uint32_t **p, const uint32_t t[2]) { abort(); }
+uint32_t dc_strip_lit(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *h, const uint32_t t[2]) { abort(); }
 /* the kernels' run helpers are SH-4 only: the same over the stub */
 uint32_t dc_vu1n_run_room(const uint32_t *tag) { return dc_vu1_ta_sopen && gs_pvr_vu_fuse2(tag, &dc_vu1n_fb_k, 1) ? 1000 : 0; }
 int dc_vu1n_run_open(const uint32_t *tag, int st) {
