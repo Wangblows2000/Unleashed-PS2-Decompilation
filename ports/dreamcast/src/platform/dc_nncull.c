@@ -36,6 +36,7 @@
 #include <string.h>
 #include "dc_xfpoint.h"
 #include "dc_nnsphere.h"
+#include "dc_hidden.h"
 
 #define NC_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define NC_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
@@ -538,7 +539,7 @@ uint32_t __wrap_func_0041D8B0(uint32_t ring) {
     const uint32_t kind = NC_W(ring + 0x1A0);
     const float rad = NC_F(0x007F8264u + 12 * kind);
     if (!(rad == 0.0f) && nc_test(ring + 0xF0, pos, NC_VIEW, rad * __wrap_func_00516C70(NC_VIEW)) == 0x10) return 0;
-    if (kind >= 7) return 0;
+    if (kind >= 7 || dc_hid_ring(ring)) return 0;
     const uint32_t o = NC_W(NC_RINGS), c = o + nc_kind[kind].cnt;
     const int32_t n = NC_S16(c);
     if (n >= NC_S16(c + 2)) return 0;

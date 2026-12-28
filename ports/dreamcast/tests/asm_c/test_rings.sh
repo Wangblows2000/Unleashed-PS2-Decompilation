@@ -54,3 +54,4 @@ neg "last ring's set-up" 's/^        func_00518E40(NC_W(ptr + 4 \* (n - 1))/    
 neg "material of the kind" 's/func_000D9530(o + 0x12C + 24 \* k)/func_000D9530(o + 0x12C + 32 * k)/'
 neg "view on the matrix stack" 's/ \&\& top - NC_VIEW + 0x7F > 0xBE//'
 neg "full matrix stack" 's/ \&\& NC_W(NC_STACK + 4) < NC_W(NC_STACK)//'
+neg "ring behind the course" 's/ || dc_hid_ring(ring)//'

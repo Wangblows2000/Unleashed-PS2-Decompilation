@@ -88,8 +88,11 @@ static int box_covered(const float *b, const float *e, int f) {
 void look(const float *e, const unsigned char *hide, const unsigned char *cand, unsigned char *vis) {
     pg_t g;
     for (int f = 0; f < 6; f++) {
+        const int a = f < 2 ? 2 : f < 4 ? 0 : 1; float far_ = 0;     /* the far side of what is asked for in this picture: a hider beyond it hides nothing of it */
+        for (int i = 0; i < nm; i++) if (cand[i] && !vis[i] && !beside(bb[i], e, f)) far_ = fmaxf(far_, f & 1 ? e[a] - bb[i][a] : bb[i][3 + a] - e[a]);
+        if (!(far_ > 0)) continue;
         memset(Z, 0, sizeof Z);
-        for (int i = 0; i < nm; i++) if (hide[i] && !beside(bb[i], e, f)) for (int t = Tn[i]; t < Tn[i + 1]; t++) if (tri(V + 9 * t, e, f, &g)) ras(&g, 0);
+        for (int i = 0; i < nm; i++) if (hide[i] && !beside(bb[i], e, f) && (f & 1 ? e[a] - bb[i][3 + a] : bb[i][a] - e[a]) < far_) for (int t = Tn[i]; t < Tn[i + 1]; t++) if (tri(V + 9 * t, e, f, &g)) ras(&g, 0);
         for (int y = 0; y < R; y++) { const float *z = Z + y * R; float *o = H + y * R; o[0] = fminf(z[0], z[1]); o[R - 1] = fminf(z[R - 1], z[R - 2]); for (int x = 1; x < R - 1; x++) { const float m = z[x - 1] < z[x + 1] ? z[x - 1] : z[x + 1]; o[x] = m < z[x] ? m : z[x]; } }
         for (int y = 0; y < R; y++) { const float *z = H + y * R, *a = y ? z - R : z, *b = y < R - 1 ? z + R : z; float *o = E + y * R; for (int x = 0; x < R; x++) { const float m = a[x] < b[x] ? a[x] : b[x]; o[x] = m < z[x] ? m : z[x]; } }
         for (int y = 0; y < R / TL; y++) for (int x = 0; x < R / TL; x++) { float m = 1e9f; for (int v = 0; v < TL; v++) for (int u = 0; u < TL; u++) m = fminf(m, E[(y * TL + v) * R + x * TL + u]); TM[y][x] = m; }

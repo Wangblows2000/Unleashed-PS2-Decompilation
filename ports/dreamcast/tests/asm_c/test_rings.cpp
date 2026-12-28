@@ -40,6 +40,7 @@ u32 Matrix4_Multiply(IA, FA); u32 func_005184C0(u32 d, u32 a, u32 b) { return Ma
 void __real_func_0029E220(u32, u32, u32) {} void __real_func_00108680(u32, u32, u32) {}
 u32 func_0041D8B0(IA, FA), func_0041C2F0(IA, FA), __wrap_func_0041D8B0(u32), __wrap_func_0041C2F0(u32), __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
 extern u32 dc_nncull_small;
+int dc_hid_ring(u32 r) { return M32(r + 0x1FC); }   /* behind the course (dc_hidden.c): the original is not asked to draw it */
 static u32 lg[2][1 << 14], ln[2], who;
 static void rec(u32 v) { if (ln[who] < 1 << 14) lg[who][ln[who]] = v; ln[who]++; }
 u32 func_000D9530(u32 a) { rec(0xD9530); rec(a); return 0; }
@@ -95,11 +96,11 @@ int main(int argc, char **argv) {
         for (int k = 0; k < 7; k++) MF(0x007F8264u + 12 * k) = rnd() % 6 ? 0.3f + fabsf(un()) * 2 : 0.0f;
         for (int k = 0; k < 7; k++) M32(0x007F82C0u + 4 * k) = 0x0041CE0Cu + 0x54 * k;   /* 0x41CD90's jump table */
         const int n = rnd() % 8 ? rnd() % 40 : 60 + rnd() % 200; const int one = rnd() & 1; const f32 far_ = rnd() & 1 ? 150 : 400;
-        for (int i = 0; i < n; i++) { const u32 r = RING + 0x200 * i; M32(r + 4) = rnd() % 10 ? rnd() & ~8u : rnd(); M32(r + 0x1A0) = rnd() % 3 ? 0 : rnd() % 9; MF(r + 0x1A4) = one ? 1.0f : 0.5f + fabsf(un());
+        for (int i = 0; i < n; i++) { const u32 r = RING + 0x200 * i; M32(r + 4) = rnd() % 10 ? rnd() & ~8u : rnd(); M32(r + 0x1A0) = rnd() % 3 ? 0 : rnd() % 9; M32(r + 0x1FC) = !(rnd() % 8); MF(r + 0x1A4) = one ? 1.0f : 0.5f + fabsf(un());
             for (int k = 0; k < 16; k++) MF(r + 0xC0 + 4 * k) = un() * far_; }
         rings += n; memcpy(in, P(SR), SRSZ); memcpy(s0, P(STK), 0x400); memcpy(v0, P(0x0087C190u), 0x60); static u8 vi[0x90], si[0x400]; memcpy(vi, P(0x0087C190u), 0x90); memcpy(si, P(STK), 0x400); ln[0] = ln[1] = 0;
         static u8 gi[0x100]; memcpy(gi, P(0x00873C00u), 0x100); const u32 small0 = dc_nncull_small; u32 small1;
-        who = 0; for (int i = 0; i < n; i++) { h_sp = 0; func_0041D8B0(RING + 0x200 * i, Z6, ZF); } for (int k = 0; k < 7; k++) { listed += M16(SR + CNT[k]); full += M16(SR + CNT[k]) == M16(SR + CNT[k] + 2); }
+        who = 0; for (int i = 0; i < n; i++) if (!M32(RING + 0x200 * i + 0x1FC)) { h_sp = 0; func_0041D8B0(RING + 0x200 * i, Z6, ZF); } for (int k = 0; k < 7; k++) { listed += M16(SR + CNT[k]); full += M16(SR + CNT[k]) == M16(SR + CNT[k] + 2); }
         h_sp = 0; func_0041C2F0(SR, Z6, ZF); small1 = dc_nncull_small - small0;
         M32(0x00873C20u) = 0; memcpy(o0, P(SR), SRSZ); memcpy(g0, P(0x00873C00u), 0x100); static u8 v2[0x90], v3[0x90]; memcpy(v2, P(0x0087C190u), 0x90); memcpy(s0, P(STK), 0x400);
         memcpy(P(SR), in, SRSZ); memcpy(P(STK), si, 0x400); memcpy(P(0x0087C190u), vi, 0x90); memcpy(P(0x00873C00u), gi, 0x100); dc_nncull_small = small0;

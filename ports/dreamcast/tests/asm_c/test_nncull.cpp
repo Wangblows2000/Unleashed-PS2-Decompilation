@@ -61,6 +61,7 @@ u32 func_000D9530(u32) { return 0; } u32 func_00518E40(u32, u32, u32, u32, u32, 
 extern u32 dc_nncull_chip, dc_nncull_dist;
 u32 func_0029E220(IA, FA), func_00108680(IA, FA);
 void __wrap_func_0029E220(u32, u32, u32); void __wrap_func_00108680(u32, u32, u32);
+int dc_hid_ring(u32) { return 0; }
 void __real_func_0029E220(u32 a, u32 b, u32 c) { h_sp = 0; func_0029E220(a, b, c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 void __real_func_00108680(u32 a, u32 b, u32 c) { h_sp = 0; func_00108680(a, b, c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 u32 dc_ns_root(u32); extern u32 dc_ns_key[64][8];
