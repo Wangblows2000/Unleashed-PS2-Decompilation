@@ -4,21 +4,21 @@ An NN material with flag 0x800 draws its mesh twice.  split() finds, triangle by
   added      second layer Cs As + Cd (ALPHA 0x48) with a texture that is black all over the triangle: the first layer alone
 They leave the mesh for one of their own behind it, with a material of 28 words made of the kept layer's.  -> the model file in the original format, or None.
 
-All over the triangle: each texel that a filtered look-up inside it can read, at the size on the disc or half of it a side (pvrtex.py DIET 'chr'): the map is reduced by two (a texel counts if
-one of its four does) and widened by one, the triangle looked at every half texel of that.  Texture coordinates are taken as they stand in the file: both layers use the same.
+All over the triangle: each texel that a filtered look-up inside it can read, at the size the texture has on the disc (pvrtex.py diet_shift, 1/2 to 1/8 a side): the map is reduced to that (a
+texel counts if one of its own does) and widened by one, the triangle looked at every half texel.  Texture coordinates are taken as they stand in the file: the first layer's in both cases (a reflection's come from the normal).
 Triangles that lie on one plane with one of the other kind and cover it stay as they were, where the order says which is seen."""
 import ctypes, csv, hashlib, math, os, struct, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..'))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, '..', 'pvrtex')]
 B = 0x20
 LEAST = 200                                        # triangles: a mesh of its own costs about 0.05-0.1 ms, a triangle's layer about 0.4 us
 u32 = lambda b, o: struct.unpack_from('<I', b, o)[0]
 
 _tex = None
 def textures(name):
-    """every distinct texture of the disc with this file name, as arrays (h, w, RGBA)"""
+    """every distinct texture of the disc with this file name: (array h, w, RGBA; the shifts (u, v) of its size on the disc)"""
     global _tex
-    import numpy as np, svr
+    import numpy as np, pvrtex, svr
     A = os.environ.get('PVRTEX_ASSETS', os.path.normpath(os.path.join(HERE, '..', '..')))
     if _tex is None:
         _tex = {}
@@ -28,13 +28,14 @@ def textures(name):
     x = _tex.get(name.lower(), [])
     if x and isinstance(x[0], str):
         d = {hashlib.sha1(open(os.path.join(A, p), 'rb').read()).digest(): p for p in x}
-        x = _tex[name.lower()] = [np.asarray(svr.decode(os.path.join(A, p)).convert('RGBA')).astype(int) for p in d.values()]
+        x = _tex[name.lower()] = [(np.asarray(svr.decode(os.path.join(A, p)).convert('RGBA')).astype(int), pvrtex.path_class(p)) for p in d.values()]
+        x = _tex[name.lower()] = [(t, pvrtex.diet_shift(c, t.shape[1], t.shape[0])) for t, c in x]
     return x
 
-def reach(m):
-    """map of the texels that count -> at half the size, widened by one texel each way (the texture repeats)"""
+def reach(m, sh):
+    """map of the texels that count -> at the size on the disc, widened by one texel each way (the texture repeats)"""
     import numpy as np
-    m = np.asarray(m, bool); m = m[0::2, 0::2] | m[1::2, 0::2] | m[0::2, 1::2] | m[1::2, 1::2]
+    m = np.asarray(m, bool); h, w = m.shape; m = m.reshape(h >> sh[1], 1 << sh[1], w >> sh[0], 1 << sh[0]).any((1, 3))
     for a in (0, 1): m = m | np.roll(m, 1, a) | np.roll(m, -1, a)
     return m
 
@@ -50,12 +51,12 @@ def clear(m, uv):
     return not m[p[:, 1] % h, p[:, 0] % w].any()
 
 def kind(w, names):
-    """material words (two layers of 28) -> (kept layer, maps of the texels that count: none in the triangle: the other layer goes), None: neither"""
+    """material words (two layers of 28) -> (kept layer, maps of the texels of the first u v that count: none in the triangle: the other layer goes), None: neither"""
     if len(w) != 56 or w[21] & 0xFFFF or w[49] & 0xFFFF or max(w[21], w[49]) >> 16 >= len(names): return None      # (textures that repeat)
     t = [textures(names[w[k] >> 16]) for k in (21, 49)]
-    if not t[0] or not t[1] or any(min(x.shape[:2]) < 4 for x in t[0] + t[1]): return None
+    if not t[0] or not t[1]: return None
     if w[46] == 0x48 and w[45] & 0x60 == 0x40 and w[20] & 0xFF00 == w[48] & 0xFF00 == 0x100:                       # no fog; both by the vertices' u v
-        return 0, [reach(x[:, :, :3].max(2) > 0) for x in t[1]]
+        return 0, [reach(x[:, :, :3].max(2) > 0, sh) for x, sh in t[1]]
 
 def batches(w, flags, parse):
     """mesh packet -> strips of vertices (words that move together, position, u v), and how to write strips again; None: not such a packet"""

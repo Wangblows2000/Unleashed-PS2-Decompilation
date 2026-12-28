@@ -313,8 +313,8 @@ in 760 pairs without it, because list streaming makes the room first (cuts at al
 
 **One layer where one is enough** (hw-onelayer 2026-12-28; build time, `assets/tools/sno/layers.py`). 32 of the 2,906 distinct models have two-layer meshes (96). Where the second layer adds a
 texture that is black all over a triangle, the triangle is moved to a mesh of its own behind the old one, with a one-layer material (the first layer's words); a mesh of such triangles only just
-changes its material. Raybird 1,341 of 2,851 two-layer strip vertices, Dragoon 1,363 of 2,714, Raybird A and Lancer A 76 of 414 each; a mesh is split from 200 such triangles on (a mesh of its own costs
-time as well). Black means every texel that a filtered look-up at half the size reads, for the file's u v: no motion file moves these materials (`.snv` of Dragoon: material 4). Dark Gaia 1, 2 and Phoenix:
+changes its material. Two-layer strip vertices: Raybird 2,851 -> 1,707, Dragoon 2,714 -> 1,694, Lancer A 414 -> 338; a mesh is split from 200 such triangles on (a mesh of its own costs
+time as well). Black means every texel that a filtered look-up at the size on the disc reads (`diet_shift`: 1/4 a side here), for the file's u v: no motion file moves these materials (`.snv` of Dragoon: material 4). Dark Gaia 1, 2 and Phoenix:
 the glow covers nearly everything, nothing is taken. Test: `tests/vu1/layer_check.py` (readers of its own, texel by texel; 3 faults found), `nm1_check.py` behind it. Gain: an estimate (0.2 to 0.6 ms in Raybird and Dragoon), not measured.
 
 ## Graphics policy (fixed decisions, `src/pvr/dc_gfx_policy.h`)

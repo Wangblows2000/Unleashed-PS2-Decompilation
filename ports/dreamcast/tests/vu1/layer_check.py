@@ -2,13 +2,13 @@
 """assets/tools/sno/layers.py against the disc's models: what left a two-layer mesh needed one layer, and nothing else changed.
 
 usage (port root; PVRTEX_ASSETS=the assets folder with manifest.csv): layer_check.py [--fault N] [MODEL.sno...]      without a model: every distinct one of the manifest
-Its own readers: the packets by their VIF codes, and instead of samples in the triangle every texel that counts is taken by itself: the square from which a filtered look-up at half the size
+Its own readers: the packets by their VIF codes, and instead of samples in the triangle every texel that counts is taken by itself: the square from which a filtered look-up at the disc's size
 reads it, and every repetition of it near the triangle, must not touch the triangle (separating axes).
 --fault 1: the converter's margin left out; 2: a run's odd start without its extra corner; 3: the other layer kept; each has to be found."""
 import collections, csv, hashlib, importlib.util, os, struct, sys
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/../../assets/tools']
-import svr
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/../../assets/tools', HERE + '/../../assets/tools/pvrtex']
+import pvrtex, svr
 from mesh_corpus import Sno, B
 sp = importlib.util.spec_from_file_location('sno_plugin', HERE + '/../../assets/tools/sno/afs_plugin.py'); pl = importlib.util.module_from_spec(sp); sp.loader.exec_module(pl)
 A = os.environ.get('PVRTEX_ASSETS', HERE + '/../../assets')
@@ -36,14 +36,14 @@ def tris(S):
             t = (r[i + 1], r[i], r[i + 2]) if i & 1 else (r[i], r[i + 1], r[i + 2])
             if len({v[0] for v in t}) == 3: k = min(range(3), key=lambda j: t[j][:2]); o.append(t[k:] + t[:k])
     return o
-def touched(m, uv):
+def touched(m, uv, sh):
     """does a texel of m (h, w: it counts) reach the triangle"""
-    h, w = m.shape; P = np.array(uv, float) * (w, h); ys, xs = np.nonzero(m)
+    h, w = m.shape; K = np.array([1 << sh[0], 1 << sh[1]]); e = 2 * int(K.max()) + 2; P = np.array(uv, float) * (w, h); ys, xs = np.nonzero(m)
     if not len(xs): return False
     lo, hi = P.min(0), P.max(0); C = []
-    for kx in range(int(np.floor((lo[0] - 6) / w)), int(np.floor((hi[0] + 6) / w)) + 1):
-        for ky in range(int(np.floor((lo[1] - 6) / h)), int(np.floor((hi[1] + 6) / h)) + 1): C.append(np.stack([xs + kx * w, ys + ky * h], 1))
-    C = np.concatenate(C).astype(float); a = (C // 2) * 2 - 1; b = a + 4      # half-size texel [2x, 2x + 2), read from half a texel (one here) round it
+    for kx in range(int(np.floor((lo[0] - e) / w)), int(np.floor((hi[0] + e) / w)) + 1):
+        for ky in range(int(np.floor((lo[1] - e) / h)), int(np.floor((hi[1] + e) / h)) + 1): C.append(np.stack([xs + kx * w, ys + ky * h], 1))
+    C = np.concatenate(C).astype(float); a = (C // K - .5) * K; b = a + 2 * K      # the disc's texel, read from half of one round it
     k = (a[:, 0] < hi[0]) & (b[:, 0] > lo[0]) & (a[:, 1] < hi[1]) & (b[:, 1] > lo[1]); a, b = a[k], b[k]
     for i in range(3):
         e = P[(i + 1) % 3] - P[i]; n = np.array([-e[1], e[0]]); d = P @ n; c = np.stack([np.stack([x[:, 0], y[:, 1]], 1) @ n for x in (a, b) for y in (a, b)])
@@ -55,7 +55,7 @@ def tex(n):
     if not T:
         for r in csv.DictReader(open(os.path.join(A, 'manifest.csv'))):
             if r['format'] == 'svr_texture': T[os.path.basename(r['extracted_path']).lower()].append(r['extracted_path'])
-    return [np.asarray(svr.decode(os.path.join(A, p)).convert('RGBA')).astype(int) for p in T[n.lower()]]
+    return [(x, pvrtex.diet_shift(pvrtex.path_class(p), x.shape[1], x.shape[0])) for p in T[n.lower()] for x in [np.asarray(svr.decode(os.path.join(A, p)).convert('RGBA')).astype(int)]]
 
 def check(a, C):
     b = pl.layers.split(a, pl.parse, pl.lib)
@@ -92,10 +92,10 @@ def check(a, C):
             assert not +W and (left == list(map(c, Q[0])) if len(G) == 2 else not left), 'triangles'
             keep = 0 if w[46] == 0x48 else 1; e = list(w[28 * keep:28 * keep + 28]); e[15:19] = w[15:19]; e[25] = w[25]
             assert list(y.material(G[-1][0])) == e and u(y, y.pmat + B + 8 * G[-1][0]) == 0x400, 'material'
-            for t in tex(names[w[49 if keep == 0 else 21] >> 16]):
+            for t, sh in tex(names[w[49 if keep == 0 else 21] >> 16]):
                 m = t[:, :, :3].max(2) > 0 if keep == 0 else t[:, :, 3] > 0
-                assert not any(touched(m, [v[2] for v in t_]) for t_ in Q[-1]), 'a texel that counts'
-            if keep: assert all((t[:, :, 3] > 0).all() for t in tex(names[w[49] >> 16])), 'reflection'
+                assert not any(touched(m, [v[2] for v in t_], sh) for t_ in Q[-1]), 'a texel that counts'
+            if keep: assert all((t[:, :, 3] > 0).all() for t, _ in tex(names[w[49] >> 16])), 'reflection'
             C['tris'] += len(R); C['tris_one'] += len(Q[-1]); C['kept_%d' % keep] += len(Q[-1])
         assert j == sy[1], 'a mesh set too many'
     C['models'] += 1; C['bytes'] += len(b) - len(a)
@@ -103,7 +103,7 @@ def check(a, C):
 
 def main():
     a = sys.argv[1:]; fault = int(a.pop(a.index('--fault') + 1)) if '--fault' in a else 0; a = [x for x in a if x != '--fault']; L = pl.layers
-    if fault == 1: L.reach = lambda m: np.asarray(m, bool)[0::2, 0::2]
+    if fault == 1: L.reach = lambda m, sh: np.asarray(m, bool)[::1 << sh[1], ::1 << sh[0]]
     if fault == 2: r0 = L.runs; L.runs = lambda S, k: [x[1:] if x[0] is x[1] or len(x) > 3 and x[0] == x[1] else x for x in r0(S, k)]
     if fault == 3: k0 = L.kind; L.kind = lambda *q: (lambda r: r and (1 - r[0], r[1]))(k0(*q))
     if not a:
