@@ -629,8 +629,8 @@ Timing model, FPU stages corrected (2026-12-23; second plugin ~/src/flycast-cach
 SH-4 core architecture manual (ADCS 7182230F) table 76: no. 186 FDIV.S holds stage F3 for 10 cycles and F1 for one at its end, no. 191 FSQRT.S 9 and one, no. 187
 FLOAT FPUL,FRn F1 for 2; the old model stopped every FPU instruction for the 10 / 9 cycles and had no lock for FLOAT. The recorded instruction traces of hw-top's ht0
 runs (2-3 updates a scene) through both models, i.e. the same instructions; ms an update at 200 MHz, issue + latency, old -> new: DR 49.33 -> 49.18, EGB 47.76 -> 47.81,
-CHN 46.87 -> 46.82, TUT 32.35 -> 32.31. By function: dc_skin_p -0.03..-0.09, cut -0.02..-0.03, dc_strip_n / _f +0.04..+0.17 (two FLOATs a vertex). Not on a console yet:
-the bench disc's line `fpu/10` (docs/HW_DIAG.md) tests the FDIV / FSQRT half.
+CHN 46.87 -> 46.82, TUT 32.35 -> 32.31. By function: dc_skin_p -0.03..-0.09, cut -0.02..-0.03, dc_strip_n / _f +0.04..+0.17 (two FLOATs a vertex). On a console:
+the FDIV / FSQRT half was confirmed by the bench disc of 2026-12-27 (docs/HW_DIAG.md).
 
 Not taken: SH-4 assembly for the inner loop of tz_pass (ta_pass.h) and the tile box of ta_opb_est (pvr_ta.c), 204 bytes smaller together, output bit-equal
 on the host and in Flycast. Dragon Road, both loops written over the old ones in one linked disc (same layout), simulator, 150 updates, ab.py --state, 146 pairs:
