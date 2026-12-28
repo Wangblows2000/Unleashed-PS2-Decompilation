@@ -29,6 +29,7 @@ uint32_t ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS], ta_peak, ta_ovf;
 uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2]; int32_t ta_farz[TA_NLISTS];
 ta_frame_stats_t ta_last, ta_cur;
 uint32_t ta_strm_open, ta_strm_est, ta_strm_ref, ta_end_clip[TA_NLISTS]; float ta_fogl[2];
+#define DC_STAT(...) __VA_ARGS__
 #include "pool.inc"
 /* ---- the parts of gs_pvr.c around the streaming code */
 #define SCN_MAX 4
@@ -46,7 +47,6 @@ static struct { const uint8_t *alut; } fk; static const uint8_t c8lut[1], alut_p
 static uint32_t serial_ctr, gs_pvr_vu_fgen;
 static uint64_t t_ns; static uint32_t strm_less;
 #define DC_STAT_NS() t_ns
-#define DC_STAT(...) __VA_ARGS__
 static uint32_t gs_pvr_uv_next;
 static int strm = -1, strm_l = -1; static uint32_t strm_bytes, strm_draw, strm_vram, strm_done, strm_ended;
 static void fk_alut(void) { if (cur.pt_need && cur.list == TA_PT && !(strm_done >> TA_PT & 1 && tg[cur.tgt].open == strm && ta_pass + 1 >= TA_GAME_PASSES)) fk.alut = alut_p; }
