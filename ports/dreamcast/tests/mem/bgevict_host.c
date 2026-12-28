@@ -47,6 +47,8 @@ static int irq_disable(void) { return 0; }
 static void irq_restore(int o) { (void)o; }
 static void thd_sleep(int ms) { clk += (uint32_t)ms; if (upd_ms) upd_n = clk / upd_ms; game.state = 0; if (!wakes--) longjmp(out, 1); }
 static int thd_each(int (*cb)(kthread_t *, void *), void *d) { return cb(&me, d) || cb(&game, d); }
+static uint8_t clean[ZN]; static uint16_t *fjd; static int jref, jswap; static uint32_t comps;   /* bg_judge: a file page; the codec refuses; the page goes meanwhile */
+static int ffile(unsigned i) { return fown[i] != NOWN && clean[i]; }
 static uint32_t frames_free(void) { return nafree; }
 static uint32_t anon_frame_raw(void) { return nafree ? afree[--nafree] : 0; }
 static int kept_frame(void) { return 0; }
@@ -76,14 +78,15 @@ static void pev_add(region_t *r, uint32_t p, int e, int x) { (void)r; (void)p; (
 static void tlb_flush_dyn(void) {}
 static uint32_t polls;                                    /* of one compress: 8 pieces */
 static uint32_t dc_lz_compress(const uint8_t *s, uint8_t *d, uint32_t n) {
-    (void)s; (void)d; (void)n;
+    (void)s; (void)d; (void)n; comps++;
     for (int k = 0; k < 8; k++) {
+        if (k == 2 && jswap) { jswap = 0; fown[0] += 100; }
         if (k == 2 && mode == HOT) bg_touched = 1;
         if (k == 2 && mode == READY) game.state = STATE_READY;
         polls++;
         if (dc_lz_yield && dc_lz_yield()) { dc_lz_aborted = 1; return 0; }
     }
-    return 1000;
+    return jref ? 0 : 1000;
 }
 static int zr_store_p(unsigned v, int k, uint8_t *b, uint32_t len, const uint32_t *ab, int sp) {
     (void)k; (void)b; (void)len; (void)ab; (void)sp;
@@ -131,6 +134,28 @@ int main(void) {
     upd_ms = 1;
     start(HOT, 0); run(10);
     CHECK(squeezed > 0, "no frame at all: nothing stored");
+    {   /* verdicts ahead: out of play, reserve full */
+        static uint16_t jd[ZN]; static uint8_t why[ZN];
+        fjd = jd; fnzw = why; memset(clean, 1, ZN); clean[5] = 0; dc_lz_est = 40;
+#define JSTART(r) do { start(COLD, BG_RESERVE); memset(jd, 0, sizeof jd); memset(fref, 0, ZN); for (unsigned q = 0; q < ZN; q++) fown[q] = q; jref = r; comps = 0; jd_hand = 0; } while (0)
+        unsigned nz = 0;
+        JSTART(1); in_play = 1; run(50);
+        CHECK(!comps, "in play: %u judged", comps);
+        in_play = 0; run(50);
+        for (unsigned q = 0; q < ZN; q++) nz += (fref[q] & FR_NZ) != 0;
+        CHECK(nz == ZN - 1 && !(fref[5] & FR_NZ) && comps == ZN - 1 && nafree == BG_RESERVE && why[0] == 42, "refused: %u marked, %u compressed, free %u", nz, comps, nafree);
+        JSTART(0); run(50);
+        for (unsigned q = nz = 0; q < ZN; q++) nz += (fref[q] & FR_NZ) != 0;
+        CHECK(!nz && comps == ZN - 1 && nafree == BG_RESERVE && !picks, "fits: %u marked, %u compressed (want each once), free %u", nz, comps, nafree);
+        fown[3] = 77; run(50);
+        CHECK(comps == ZN, "a new page in a frame: %u compressed", comps);
+        JSTART(1); jswap = 1; run(1);
+        CHECK(comps > 1 && jd[0] == 101 && nafree == BG_RESERVE, "page gone meanwhile: judged as %u", jd[0]);
+        JSTART(1); mode = READY; run(50);
+        for (unsigned q = nz = 0; q < ZN; q++) nz += (fref[q] & FR_NZ) != 0;
+        CHECK(!nz && nafree == BG_RESERVE, "aborted: %u marked, free %u", nz, nafree);
+        in_play = 1; fjd = NULL;
+    }
     printf("bgevict_host: %u failures\n", fails);
     return fails != 0;
 }
