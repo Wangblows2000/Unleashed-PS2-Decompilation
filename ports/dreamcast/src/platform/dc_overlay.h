@@ -26,17 +26,19 @@
 typedef struct { uint32_t ps2, sh4; } dc_ovl_fn;            /* sorted by ps2 */
 typedef struct { uint32_t at, val; } dc_ovl_own;            /* word in the overlay's PS2 data: val at attach (0 = none) */
 typedef struct { uint32_t at, val, ps2; } dc_ovl_main;      /* word in main data: val at attach, ps2 back at detach */
-/* 'DCO3' image file header (sector 0). Sectors 1..: the tables (fn, own, main), then at code_off (whole sectors) the code
- * (page k = bytes [code_off + 64 KiB k, ...), linked at va). sum[k] = sum32 of page k's code words (checked at every page-in). main_sig /
+/* 'DCO4' image file header (sector 0). Sectors 1..: the tables (fn, own, main), then at code_off (whole sectors) the code
+ * (linked at va; its 64 KiB pages one behind the other, each packed on its own as in COLD.BIN: src/mem/dc_lzp.h). pk[k] = page k's bytes there,
+ * | DC_LZP_RAW when it is stored plain. sum[k]: page k's code words, s = (rotl(s, 5) ^ word) * 0x9E3779B1 (checked
+ * at every page-in; one damaged match offset of a packed page changes many words, and their errors cancel out in a sum). main_sig /
  * main_nfn: &dc_ovl_missing and game_funcs_count of the main ELF the image is linked against. hot: bytes of the hot
  * block at the window start (the PROF-sampled functions and their callees, tools/overlays.py; 0 = none). */
 typedef struct {
     uint32_t magic, id, load, va, code, npages, cstart, cend, fend;
     uint32_t nfn, fn_off, nown, own_off, nmain, main_off, unres, main_sig, main_nfn, hot, code_off;
     char name[16];
-    uint32_t sum[DC_OVL_MAXPG];
+    uint32_t sum[DC_OVL_MAXPG], pk[DC_OVL_MAXPG];
 } dc_ovl_hdr;
-#define DC_OVL_MAGIC 0x334F4344u
+#define DC_OVL_MAGIC 0x344F4344u
 /* PS2 address in an overlay region -> SH-4 function of the resident overlay, or 0. */
 void *dc_overlay_resolve(uint32_t ps2addr);
 /* 1 when addr lies in a resident overlay's SH-4 code (a patched code pointer). */
@@ -53,6 +55,10 @@ unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max);
 unsigned dc_overlay_pages(uint32_t *key);
 int dc_overlay_page_submit(uint32_t key, void *dst, dc_disc_req *q);
 int dc_overlay_page_ok(uint32_t key, void *dst);
+/* Packed pages kept in VRAM (dc_coldpk.h): the sectors of a page of a resident overlay (0 = stored plain, or not resident), and the decode of
+ * those sectors, put back at the frame's end: 0 = the page is there and its sum is right. */
+uint32_t dc_overlay_packed(uint32_t key);
+int dc_overlay_unpack(uint32_t key, void *dst);
 /* image trap stub target (main function the overlay calls that the main link does not hold): reports and halts. */
 void dc_ovl_missing(const char *name);
 #endif

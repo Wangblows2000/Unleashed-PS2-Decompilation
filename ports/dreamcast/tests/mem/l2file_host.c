@@ -25,6 +25,7 @@ typedef void *pvr_ptr_t;
 #define timer_us_gettime64() 0ull
 #define DC_STAT_NS() 0ull
 #define DC_CRUMB(a, b, c) ((void)0)
+void dc_cold_frame_put(void *dst, uint32_t key);          /* dc_cold.h */
 enum { DCV_L2, DCV_L2RD, DCV_N };                         /* src/platform/dc_hwwatch.h */
 static uint32_t dc_perf_vf[DCV_N];
 #define DC_PVRMEM_TOP(n) vm_alloc()
@@ -51,6 +52,9 @@ static void irq_restore(int o) { irq_off = o; if (!o && on_unmask) { void (*f)(v
 #define PINMAX 11u
 static uint32_t cold_lo = 0x20000000u, cold_hi = 0x20000000u + 60u * DC_VM_FRAME;
 #define NPG 60u
+#define NOV 12u                                           /* pages of the enemy overlay: keys DC_OVL_L2KEY .. */
+static uint32_t pva(uint32_t pg) { return pg < DC_OVL_L2KEY ? cold_lo + pg * DC_VM_FRAME : DC_OVL_VA + (pg - DC_OVL_L2KEY) * DC_VM_FRAME; }
+static uint32_t vpg(uint32_t va) { return va - DC_OVL_VA < DC_OVL_VSIZE ? DC_OVL_L2KEY + (va - DC_OVL_VA) / DC_VM_FRAME : (va - cold_lo) / DC_VM_FRAME; }
 static uint16_t fhave[NFR];                               /* the frame's valid 4 KiB parts; ftg counts once it is whole */
 static uint32_t vtag[NBLK], ftg[NFR], fpg[NFR];          /* contents; frame -> page (as the pager knows it) */
 static uint8_t vused[NBLK], vlent[NBLK], fpinned[NFR];
@@ -124,14 +128,14 @@ static int cold_part(void *frame, uint32_t va, int last);
 static uint32_t n_part, n_fillup, n_orphan, n_gone;
 static int fpart(uint32_t k, uint32_t j) {                /* dc_vmem.c part_fill */
     if (fhave[k] >> j & 1u) return 1;
-    if (cold_part((void *)(uintptr_t)(FBASE + k * DC_VM_FRAME), cold_lo + fpg[k] * DC_VM_FRAME + j * DC_VM_PART, (fhave[k] | 1u << j) == 0xFFFF)) return 0;
+    if (cold_part((void *)(uintptr_t)(FBASE + k * DC_VM_FRAME), pva(fpg[k]) + j * DC_VM_PART, (fhave[k] | 1u << j) == 0xFFFF)) return 0;
     if (ftg[k] != PTAG(fpg[k])) FAIL("part %u of page %u delivered %08x", j, fpg[k], ftg[k]);
     fhave[k] |= (uint16_t)(1u << j); n_part++;
     return 1;
 }
 static void dc_vm_whole(uint32_t va) {
-    for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == (va - cold_lo) / DC_VM_FRAME && fhave[k] != 0xFFFF) {
-        for (uint32_t j = 0; j < 16; j++) { int o = irq_disable(), ok = fpg[k] == (va - cold_lo) / DC_VM_FRAME && fpart(k, j); irq_restore(o); if (!ok) return; }
+    for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == vpg(va) && fhave[k] != 0xFFFF) {
+        for (uint32_t j = 0; j < 16; j++) { int o = irq_disable(), ok = fpg[k] == vpg(va) && fpart(k, j); irq_restore(o); if (!ok) return; }
         n_fillup++;
         return;
     }
@@ -154,14 +158,14 @@ static void dc_vm_flush(void) {}
 static uint32_t dc_vm_tlb_gen(void) { return 1; }
 static uint32_t cool_rot;
 static uint32_t dc_vm_pin_cool(unsigned cool, unsigned skip) {
-    for (uint32_t k = 0, n = 0; k < NFR; k++) { uint32_t f = (k + cool_rot) % NFR; if (fpinned[f] && fpg[f] != 0xFFFFFFFFu && n++ == skip) return cold_lo + fpg[f] * DC_VM_FRAME; }
+    for (uint32_t k = 0, n = 0; k < NFR; k++) { uint32_t f = (k + cool_rot) % NFR; if (fpinned[f] && fpg[f] != 0xFFFFFFFFu && n++ == skip) return pva(fpg[f]); }
     return 0;
 }
 static uint32_t dc_vm_pin_old(uint32_t gen, unsigned skip) { return gen ? dc_vm_pin_cool(0, skip) : 0; }
 static unsigned npin(void) { unsigned n = 0; for (uint32_t k = 0; k < NFR; k++) n += fpinned[k]; return n; }
 static uint32_t n_vu;                                     /* trades that gave up a page of VU1 microcode */
 static int dc_vm_pin(uint32_t va, uint32_t size, int on) {
-    uint32_t pg = (va - cold_lo) / DC_VM_FRAME;
+    uint32_t pg = vpg(va);
     (void)size;
     if (on) dc_vm_whole(va);
     for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == pg) {
@@ -191,21 +195,25 @@ static void *dc_vm_frame_take(void (*out)(void *)) {
     return f;
 }
 static void dc_vm_frame_give(void *f) { fpinned[((uintptr_t)f - FBASE) / DC_VM_FRAME] = 0; }
-static int dc_vm_resident(uint32_t va) { for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == (va - cold_lo) / DC_VM_FRAME) return 1; return 0; }
+static int dc_vm_resident(uint32_t va) { for (uint32_t k = 0; k < NFR; k++) if (fpg[k] == vpg(va)) return 1; return 0; }
 static int dc_lzp_page_submit(const int *f, uint32_t pg, void *fr, dc_disc_req *r) { (void)f; (void)pg; (void)fr; r->state = DC_DISC_REQ_QUEUED; n_read++; return 0; }
 static void disc_put(uint32_t pg, void *f);
 static int dc_lzp_page_finish(uint32_t pg, void *fr) { ftg[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0x1000u + pg; disc_put(pg, fr); fhave[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0xFFFF; ftg[((uintptr_t)fr - FBASE) / DC_VM_FRAME] = 0x1000u + pg; return 1; }
-static unsigned dc_overlay_pages(uint32_t *key) { *key = DC_OVL_L2KEY; return 0; }   /* no overlay loaded: the sweep of its pages is not tested here (events() sets their rank itself) */
-static int dc_overlay_page_submit(uint32_t k, void *d, dc_disc_req *r) { (void)k; (void)d; (void)r; return -1; }
-static int dc_overlay_page_ok(uint32_t k, void *d) { (void)k; (void)d; return 0; }
+static uint32_t ov_on, n_ovread, n_ovpk;                  /* the overlay's pages are swept too (run); its reads ahead; page-ins from its packed copies */
+static unsigned dc_overlay_pages(uint32_t *key) { *key = DC_OVL_L2KEY; return ov_on; }
+static uint32_t dc_overlay_packed(uint32_t k) { const uint32_t p = k - DC_OVL_L2KEY; return p >= NOV || p % 7 == 5 ? 0 : 15 + p * 5 % 15; }
+static int dc_overlay_page_submit(uint32_t k, void *d, dc_disc_req *r) { (void)d; if (k - DC_OVL_L2KEY >= NOV) return -1; r->state = DC_DISC_REQ_QUEUED; n_read++; n_ovread++; return 0; }
+static int dc_overlay_page_ok(uint32_t k, void *d) { return dc_lzp_page_finish(k, d); }
+static int dc_overlay_unpack(uint32_t k, void *d);
 static uint32_t listed;                                   /* src/mem/dc_fileorder.c: this entry is in the stage's list */
 static int fo_find(uint32_t sa, uint32_t eo) { (void)eo; return sa && sa == listed ? 0 : -1; }
 /* packed pages (dc_coldpk.h): every 4 KiB unit of VRAM carries (page, unit of the page) */
 static uint32_t utag[NBLK][16], c_tag, n_pkget, n_pkbad;
 static uint8_t fbadu[NFR];
 static uint32_t dc_lzp_packed(uint32_t pg) { return pg >= NPG || pg % 13 == 5 ? 0 : 15 + pg * 7 % 15; }
+static uint32_t psct(uint32_t pg) { return pg < DC_OVL_L2KEY ? dc_lzp_packed(pg) : dc_overlay_packed(pg); }
 static uint32_t uat(const void *p, uint32_t *u) { const uint32_t a = (uint32_t)(uintptr_t)p - VBASE; *u = a / 4096 % 16; if (a / VPITCH >= NBLK) { FAIL("bad unit %p", p); return 0; } return a / VPITCH; }
-static uint32_t fru(const void *p, uint32_t pg) { return ((uint32_t)((uintptr_t)p - FBASE) % DC_VM_FRAME - (DC_VM_FRAME - dc_lzp_packed(pg) * 2048)) / 4096; }
+static uint32_t fru(const void *p, uint32_t pg) { return ((uint32_t)((uintptr_t)p - FBASE) % DC_VM_FRAME - (DC_VM_FRAME - psct(pg) * 2048)) / 4096; }
 static void vram_put_n(uint8_t *d, const uint8_t *s, uint32_t n) {
     uint32_t u; const uint32_t b = uat(d, &u); const uintptr_t a = (uintptr_t)s;
     (void)n;
@@ -226,10 +234,11 @@ static void dc_vram_rd_lines(void *d, const void *s, uint32_t lines) {
     else c_tag = utag[b][u];
 }
 static int dc_lzp_page_unpack(uint32_t pg, void *f) { const uint32_t k = (uint32_t)((uintptr_t)f - FBASE) / DC_VM_FRAME; ftg[k] = fbadu[k] ? 0xBADu : 0x1000u + pg; return 1; }
+static int dc_overlay_unpack(uint32_t k, void *f) { const uint32_t b = fbadu[((uintptr_t)f - FBASE) / DC_VM_FRAME]; dc_lzp_page_unpack(k, f); n_pkbad += b; n_ovpk += !b; return b ? -1 : 0; }
 static int dc_vm_resident(uint32_t va);
 #include "l2file_body.inc"
 static void fk_zero(void) { memset(fkey, 0, sizeof fkey); memset(fk_head, 0, sizeof fk_head); memset(fk_next, 0, sizeof fk_next); }   /* no key has a name (the game never does this) */
-static void disc_put(uint32_t pg, void *f) { if (pg < pg_nsum && dc_lzp_packed(pg)) pk_put(pg, (uint8_t *)f + DC_VM_FRAME - dc_lzp_packed(pg) * 2048, dc_lzp_packed(pg) * 2048); }
+static void disc_put(uint32_t pg, void *f) { if ((pg < pg_nsum || pg >= DC_OVL_L2KEY) && pg_nsum && psct(pg)) pk_put(pg, (uint8_t *)f + DC_VM_FRAME - psct(pg) * 2048, psct(pg) * 2048); }
 #undef printf
 static uint16_t ftag_s[NFR];
 static int in_rep, in_tex, in_file, in_next, playing, corrupt_on;
@@ -288,12 +297,13 @@ static int page_in(uint32_t pg) {
     uint32_t out = fpg[k];
     fpg[k] = 0xFFFFFFFFu;                                 /* unmapped: nobody can pin it any more */
     void *dst = (void *)(uintptr_t)(FBASE + k * DC_VM_FRAME);
-    l2_note(pg);
-    l2_victim(dst);
+    int rc;
+    if (pg >= DC_OVL_L2KEY) { fbadu[k] = 0; rd_pg = pg; rc = dc_cold_frame_get(dst, pg, j * DC_VM_PART + 8); }   /* dc_overlay.c ovl_fill */
+    else { l2_note(pg); l2_victim(dst); rc = -1; }
     if (out < L2_HEAD && l2_of[out] == out + 1) n_home++;
-    int rc = l2_page_in(pg, j * DC_VM_PART + 8, dst);
+    if (pg < DC_OVL_L2KEY) rc = l2_page_in(pg, j * DC_VM_PART + 8, dst);
     preempt();
-    if (rc == DC_VM_FILL_PART && cold_part(NULL, cold_lo + pg * DC_VM_FRAME, 0)) { l2_victim(dst); rc = -1; n_gone++; }   /* pager_entry: L2 lost it before the frame was mapped */
+    if (rc == DC_VM_FILL_PART && cold_part(NULL, pva(pg), 0)) { l2_victim(dst); rc = -1; n_gone++; }   /* pager_entry: L2 lost it before the frame was mapped */
     if (rc < 0) {
         fbadu[k] = 0; rd_pg = pg;
         if (pg < pg_nsum && pk_get(pg, dst) == 0) { n_pkget++; if (ftg[k] != PTAG(pg)) { n_pkbad++; if (!corrupt_on) FAIL("packed page %u came out wrong", pg); pk_lose(pg); rc = -2; } }
@@ -415,7 +425,7 @@ static void one(void) {
     case 2: case 3: tex_op(); break;
     case 4: case 5: file_op(); break;
     case 6: if (corrupt_on && rnd(20) == 0) corrupt(); break;
-    default: page_in(rnd(3) ? rnd(NPG) : rnd(L2_HEAD));
+    default: page_in(rnd(3) ? (ov_on && rnd(4) == 0 ? DC_OVL_L2KEY + rnd(NOV) : rnd(NPG)) : rnd(L2_HEAD));
     }
 }
 static int started;
@@ -439,11 +449,12 @@ static void run(uint32_t seed) {
     l2_head = L2_HEAD; ftag = ftag_s; fpool = (uint8_t *)(uintptr_t)FBASE; nfpool = NFR;
     for (uint32_t k = 0; k < NFR; k++) { fpg[k] = 30 + k; ftag[k] = (uint16_t)(30 + k); ftg[k] = PTAG(30 + k); fhave[k] = 0xFFFF; }
     pg_nsum = seed % 5 ? NPG : 0; for (uint32_t i = 0; i < NPG * 16; i++) pg_sum[i] = (uint16_t)PTAG(i / 16);
+    memset(ov_key, 0, sizeof ov_key); ov_on = seed % 3 ? NOV : 0;
     next_f = NULL; memset(next_try, 0, sizeof next_try); misread = 0; const uint32_t bad0 = l2_bad_r, vf0 = dc_perf_vf[DCV_L2RD];
     started = 1;
     for (int i = 0; i < 4000 && !fails; i++) { one(); check("step"); n_step++; }
     /* all threads idle */
-    started = 0; misread = 0;
+    started = 0; misread = 0; ov_on = 0;
     if (!corrupt_on && (l2_bad_r != bad0 || dc_perf_vf[DCV_L2RD] != vf0)) FAIL("seed %u: %u copies thrown away, no VRAM word was damaged", seed, l2_bad_r - bad0);
     if (next_f) { next_rq.state = DC_DISC_REQ_OK; next_poll(); }
     for (uint32_t s = 0; s < L2_MAX; s++) if (l2_busy[s]) FAIL("seed %u: slot %u left busy %u", seed, s, l2_busy[s]);
@@ -866,7 +877,8 @@ int main(int argc, char **argv) {
     if (!n_part || !n_fillup) FAIL("no part was copied");
     if (n_orphan > n_part / 1000) FAIL("%u parts lost: a slot went before its frame was filled up", n_orphan);   /* damaged slots, a drop during the page-in */
     printf("l2file_host: packed pages: %u put, %u refused, %u gone, %u read (%u of them damaged), %u blocks taken, %u given back\n", pk_puts, pk_ref, pk_drops, pk_hits, n_pkbad, pk_ins, pk_outs);
-    if (!pk_puts || !pk_drops || !pk_hits || !n_pkbad || !pk_outs) FAIL("a way of the packed pages was not taken");
+    if (!pk_puts || !pk_drops || !pk_hits || !n_pkbad || !pk_outs || !n_ovread || !n_ovpk) FAIL("a way of the packed pages was not taken");
+    printf("l2file_host: overlay pages: %u read ahead, %u from their packed copy\n", n_ovread, n_ovpk);
     printf("l2file_host: %u steps, %u stages, %u trades (%u of microcode pages), %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, given %u, moved %u, read ahead %u of %u (%u not kept): %s\n",
            n_step, stage_n, n_trade, n_vu, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, n_give, l2_moved, n_next, n_read, n_lost, fails || !n_vu || !n_give ? "FAILED" : "all pass");
     return fails != 0;
