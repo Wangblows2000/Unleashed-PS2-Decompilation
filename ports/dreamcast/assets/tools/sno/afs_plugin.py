@@ -190,18 +190,26 @@ def records(p, c, t):
     return b''.join(o)
 
 def short_uv(data, strips, repeat):
-    """V2-32 uvs -> (data with their V2-16 form behind it, strips that point there); None: a strip that does not fit.  Error <= 1 / 8192.
-    repeat: the texture repeats both ways, so a strip may move by whole textures"""
-    o = []; e = len(data) // 4; r = []
-    for n, p, c, t in strips:
-        uv = struct.unpack_from('<%df' % (2 * n), data, 4 * t); q = [0] * (2 * n)
+    """V2-32 uvs -> (data with their V2-16 form behind it, strips that point there); None: triangles that do not fit.  Error <= 1 / 8192.
+    repeat: the texture repeats both ways, so a strip may move by whole textures; one that is too long for that is cut, each part moves by its own (between two
+    pieces that the exporter joined with triangles without an area the uvs may jump: such triangles go)"""
+    def short(uv):
+        q = [0] * len(uv)
         for k in (0, 1):
             x = uv[k::2]
-            if not all(map(math.isfinite, x)): return None
             d = math.floor((min(x) + max(x)) / 2 + 0.5) if max(map(abs, x)) > 7.99 and repeat else 0
             q[k::2] = [int(math.floor((y - d) * 4096 + 0.5)) for y in x]
-        if min(q) < -32768 or max(q) > 32767: return None
-        o.append(struct.pack('<%dh' % (2 * n), *q)); r.append((n, p, c, e)); e += n
+        return q if min(q) >= -32768 and max(q) <= 32767 else None
+    o = []; e = len(data) // 4; r = []
+    for n, p, c, t in strips:
+        uv = struct.unpack_from('<%df' % (2 * n), data, 4 * t); i = 0
+        if not all(map(math.isfinite, uv)): return None
+        while i < n - 2:                                  # part i .. m: the next one starts with its last two vertices, at an even place (the winding stays)
+            m = n; q = short(uv[2 * i:])
+            while q is None and m > i + 4: m = (m - 1) & ~1; q = short(uv[2 * i:2 * m])
+            if q: o.append(struct.pack('<%dh' % len(q), *q)); r.append((m - i, p + 3 * i, c + i, e)); e += m - i; i = m - 2; continue
+            if any(len({data[4 * p + 12 * k:4 * p + 12 * k + 12] for k in range(j, j + 3)}) == 3 for j in range(i, min(i + 2, n - 2))): return None
+            i += 2
     return data + b''.join(o), r
 
 def lit(p, c, t, fmt):

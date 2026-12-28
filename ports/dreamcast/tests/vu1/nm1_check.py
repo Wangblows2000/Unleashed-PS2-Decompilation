@@ -307,7 +307,9 @@ def check(fn):
                         return max(abs(k - l) for v in d for k, l in zip(v, m)) <= 1 / 8192
                     C['covering'] += match(X, Y, k0 in mixed, lambda t: tuple(v[:2] for v in t), uv)
                 else: C['covering'] += match(X, Y, k0 in mixed, lambda t: t, lambda t, r: True)
-                assert sum(map(len, y)) <= sum(map(len, x)), 'more strip vertices'
+                far = 0                                      # (a strip whose float uvs reach over more than 14.9 textures is cut, two vertices a cut)
+                if fa != fb: far = sum(int(max(max(k) - min(k) for k in zip(*(struct.unpack('<2f', v[2]) for v in q))) / 14.9) for q in x)
+                assert sum(map(len, y)) <= sum(map(len, x)) + 2 * far, 'more strip vertices'
                 w = U(b, vb + 16)
                 if w != U(a, va + 16):
                     assert w >> 30 == 1 and U(a, va + 16) == U(a, va + 12) == U(b, vb + 12) == 0 and va + 16 not in na, 'box word'
