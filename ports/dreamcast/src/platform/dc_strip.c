@@ -231,6 +231,19 @@ NI void range(void) {                   /* planes 4, 5: from the depth range kno
  * vertex, by the record's place from base on (a mesh's records lie one behind the other; another mesh with these constants moves base). */
 #define LK_N 128u
 static struct { uint32_t key[38], on, ok[LK_N / 32]; const uint32_t *base; uint32_t v[LK_N][3]; } LK __attribute__((aligned(32)));
+/* the bits i to i + n - 1 (n > 0, i + n <= LK_N) by words, not one by one: all set?; set them */
+#define LK_LO(i) (~0u << ((i) & 31))
+#define LK_HI(i, n) (~0u >> (31 - (((i) + (n) - 1) & 31)))
+AI uint32_t lk_has(const uint32_t i, const uint32_t n) {
+    uint32_t a = i >> 5, x = LK_LO(i); const uint32_t b = (i + n - 1) >> 5;
+    for (; a != b; a++, x = ~0u) if (x & ~LK.ok[a]) return 0;
+    return !(x & LK_HI(i, n) & ~LK.ok[b]);
+}
+AI void lk_set(const uint32_t i, const uint32_t n) {
+    uint32_t a = i >> 5, x = LK_LO(i); const uint32_t b = (i + n - 1) >> 5;
+    for (; a != b; a++, x = ~0u) LK.ok[a] |= x;
+    LK.ok[b] |= x & LK_HI(i, n);
+}
 NI void lk_key(void) {
     uint32_t x = LK.key[36] ^ S.k.co, f = gs_pvr_frame_no ? gs_pvr_frame_no() : 0;
     x |= LK.key[37] ^ f;
@@ -316,9 +329,7 @@ NI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
         i = (uint32_t)((uintptr_t)rec - (uintptr_t)LK.base) / 24;
         if (!LK.base || i + n > LK_N || LK.base + 6 * i != rec) { LK.base = rec; i = 0; memset(LK.ok, 0, sizeof LK.ok); }
         q = LK.v[i];
-        uint32_t v = i;
-        while (v != i + n && LK.ok[v >> 5] >> (v & 31) & 1) v++;
-        if (v == i + n) {
+        if (lk_has(i, n)) {
             uint32_t *e = d, m = n;
             do { const uint32_t a = q[0], b = q[1], c = q[2]; q += 3; e[4] = a; e[5] = b; e[6] = c; e += 8; } while (--m);
             return;
@@ -334,7 +345,8 @@ NI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
     if (S.r->fam & DC_STRIP_ENV) { dc_lit_e(rec + 4, l, n, d, SL.V); dc_skin_c(SL.C, l, d, n, S.k.co); }
     else dc_lit_c(SL.C, rec + 4, d, n, S.k.co);
     if (__builtin_expect((S.yu != 0.0f) | (S.yv != 0.0f), 0)) turn(rec, 6, d, n);
-    if (q) for (uint32_t v = i, *e = d; v != i + n; v++, q += 3, e += 8) { q[0] = e[4]; q[1] = e[5]; q[2] = e[6]; LK.ok[v >> 5] |= 1u << (v & 31); }
+    if (q) for (uint32_t v = i, *e = d; v != i + n; v++, q += 3, e += 8) { q[0] = e[4]; q[1] = e[5]; q[2] = e[6]; }
+    if (q) lk_set(i, n);
 }
 /* ta_less of a batch: n entries, bit v of ss: a strip starts at vertex v (v > 0; bit n: the end).  Strip of k: (k + 3) / 6 units of <= 6
  * triangles, 12 bytes each, the vertices, two again per further unit */
