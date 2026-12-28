@@ -1591,3 +1591,9 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   (~2.5: `ta_opb_words`, `ta_opb_est`), single particle quads (~0.9), key frame poses (0.7). All but the last are changed since (hw-nep, `opb_near`, `dc_quads_draw`). No window of c24 or later exists yet.
 - Poses (`dc_motion.c`; 80 nodes, 318 played tracks an update): tracks read once and walked by a pointer, the "once" range without a call, a key's search and its reading in one loop, 16-bit angles out of line,
   no walk over the last node's tracks for the nodes behind it. Estimate from the instructions -0.25 ms there; `th-motion` 0 differences in 200,000 calls, 9 controls fail as required.
+## hw-chkrate (2026-12-28): a statistics disc checks one large scene in 31, not every third
+- Stage 0x18 on c25's statistics disc: 24 % of the updates in play took 100 ms or more, in a strict rhythm: each third one, about 97 ms between two of 43. In the traces the checked update has 11.52 M instructions against
+  5.77 M, and the whole difference is `chk_entries`, `chk_unit_close` (pvr_ta.c, TA_CHK_STRM) and `itp_entries` (ta_itp.h, ITP_EVERY): no work of the game. 0x4E has them too.
+- Now 1 in 31 for both, and the stream check's time is left out of the update's (dc_perf_clock), as ta_itp.h's was. Statistics builds only: NOSTATS and bench discs are the same program as before.
+- Taken off, 0x18 in play is about 52 ms an update, not 63.9 (estimate: each third update set to the mean of its neighbours). Figures of whole runs of statistics discs up to c25 contain the check; a disc after it looks better by that alone.
+- The guards (PVR-GUARD, peaks of PVR-PEAK) see a tenth of the scenes they saw.
