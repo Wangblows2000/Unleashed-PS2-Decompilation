@@ -73,6 +73,8 @@ uint32_t dc_nnmesh_call(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, un
 /* A mesh behind one of the same program and target: since then only texture registers were written (no init call: this stands for it too), or constants and then the init call.
  * 1: done, the state is dc_nnmesh_run's behind that call; 0: nothing drawn: that call (again) and dc_nnmesh_run */
 uint32_t dc_nnmesh_next(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl);
+/* n such meshes behind one another, with their texture registers: a GP_MESHES_CODE tag's entries (dc_gspacket.h) */
+void dc_nnmesh_many(const uint32_t *e, uint32_t n, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl);
 typedef struct { uint32_t packets, batches, strips, split, codes; } dc_nnmesh_stats_t;   /* split: batches run strip by strip;
                                                                                             * codes: strips run as VIF codes */
 extern dc_nnmesh_stats_t dc_nnmesh_stats;

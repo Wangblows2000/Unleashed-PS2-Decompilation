@@ -1020,6 +1020,8 @@ static uint8_t sd_tb[DC_VU1_MAXPROG];                  /* 1: the handler is tail
 static uint8_t sd_ms[DC_VU1_MAXPROG];                  /* the handler takes batches of several strips */
 static uint8_t sd_rn[DC_VU1_MAXPROG];                  /* DC_STRIP_*: dc_strip_run runs the program's batches of a native mesh packet */
 extern __typeof__(dc_strip_run) dc_strip_run __attribute__((weak));
+extern __typeof__(dc_strip_recs) dc_strip_recs __attribute__((weak));
+extern __typeof__(gs_pvr_mesh_regs) gs_pvr_mesh_regs __attribute__((weak));   /* gs_pvr.c */
 extern __typeof__(dc_strip_plain) dc_strip_plain __attribute__((weak));
 extern __typeof__(dc_skin_run) dc_skin_run __attribute__((weak));
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
@@ -1675,6 +1677,51 @@ uint32_t dc_nnmesh_next(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, un
             vifcnt[0x01] += 2 * c; vifcnt[0x60] += 4 * c; vifcnt[0x17] += c; if (c == nb) *ubytes += 4 * nwords);
     if (__builtin_expect(c < nb, 0)) nm_rest(w, nwords, t + c, p, vifcnt, ubytes, mbytes, cl, wl);
     return 1;
+}
+/* n meshes of a GP_MESHES_CODE tag, their entries at e */
+void dc_nnmesh_many(const uint32_t *e, uint32_t n, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
+    static const uint32_t tb[2] = { 0x200, 0 };
+    while (n) {
+        const uint32_t s = dc_vu1_glue.cur_prog, rn = dc_vu1_glue.lr, fp = sd_fpscr();
+        if (((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC)) & !((uint32_t)(dc_vu1_glue.rs != s) | (uint32_t)(dc_vu1_noted == 0) | dc_vu1_cnew | (uint32_t)(dc_vu1_tail != 0)
+            | vif.mode | vif.mask | vif.base | (vif.offset ^ 0x200) | (uint32_t)(fp != (fp | 1u | (1u << 18))))) {      /* as dc_nnmesh_next */
+            const uint32_t *q = e, *p; uint32_t c, d;
+            const dc_nm1_t *h = NULL;
+            d = dc_strip_recs(&dc_vu1, rn, &e, n, tb, &c, &h, &p);
+            uint32_t last = 0, t = c == ~0u ? 0 : c;
+            for (uint32_t i = 0; i < d; i++) {
+                const dc_nm1_t *const g = (const dc_nm1_t *)(uintptr_t)q[1];
+                last = g->nb; q = gp_mesh_next(q);
+                DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += last; *ubytes += 4 * g->nwords; t += last);
+            }
+            if (c != ~0u) {
+                const dc_nnmesh_pk_t *const b = dc_nm1_batches(h);
+                const uint32_t tc[2] = { tb[c & 1], tb[~c & 1] }, x = dc_strip_run(&dc_vu1, rn, h, b + c, h->nb - c, &p, tc);
+                last = c += x;
+                DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb; t += x; if (c == h->nb) *ubytes += 4 * h->nwords);
+            }
+            if (d | (uint32_t)(c != ~0u)) {
+                dc_vu1.itop = vif.itops;
+                vif.dbf = ~last & 1; vif.tops_cur = tb[last & 1];
+                vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1; *cl = 4; *wl = 4;
+                DC_STAT(dc_vu1_prog_calls[s] += t; dc_vu1_stats.mscal += t; dc_vu1_stats.runs += t; dc_vu1_stats.native += t; dc_vu1_stats.unpack += 4 * t; vifcnt[0x01] += 2 * t; vifcnt[0x60] += 4 * t; vifcnt[0x17] += t);
+                (void)t;
+                if (c != ~0u) {
+                    d++;
+                    if (c < h->nb) nm_rest((const uint32_t *)h, h->nwords, dc_nm1_batches(h) + c, p, vifcnt, ubytes, mbytes, cl, wl);
+                }
+                n -= d;
+                continue;
+            }
+        }
+        const uint32_t *const w = (const uint32_t *)(uintptr_t)e[1], nw = w[1];      /* one by one: a lit mesh, another program than before, another target */
+        e = gs_pvr_mesh_regs(e); n--;
+        if (dc_nnmesh_next(w, nw, vifcnt, ubytes, mbytes, cl, wl)) continue;
+        DC_STAT(vifcnt[0x03]++; vifcnt[0x02]++; vifcnt[0x14]++);
+        if (dc_nnmesh_call(w, nw, vifcnt, ubytes, mbytes, cl, wl, 0)) continue;
+        dc_vu1_call(0);
+        dc_nnmesh_run(w, nw, vifcnt, ubytes, mbytes, cl, wl);
+    }
 }
 void dc_nnmesh_report(void) {
     const dc_nnmesh_stats_t *const s = &dc_nnmesh_stats;

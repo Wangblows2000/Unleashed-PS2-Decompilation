@@ -58,7 +58,7 @@ static u32 sum(u32 h, u32 v) { return (h ^ v) * 0x01000193u ^ h >> 13; }
 static void mat(u32 a) { for (int k = 0; k < 16; k++) F(a + 4 * k) = ((int)(rnd() % 2001) - 1000) * 1e-3f; }
 extern u32 texrun_n;
 /* what the chain leaves in the GS registers and in VU1's memory, summed at each mesh; the uploads in their order */
-static u64 gsr[128]; static u32 vu[1024 * 4], prog, chain_h, chain_n, chain_pre; static int chain_show; static u32 marks, badmarks, marks4;
+static u64 gsr[128]; static u32 vu[1024 * 4], prog, chain_h, chain_n, chain_pre; static int chain_show; static u32 marks, badmarks, marks4, runs, runm;
 /* microprograms: a number for the bits above 7 of the key and for the environment kinds, those of the rigid table behind; the prelit ones (bits 0x1800: 0x1000, none above but 0x2000, no
  * environment map) read no colours of a material: what the chain has at 0x1F0-0x1F2 for them is not looked at */
 #define PGMS 0x00A20000u
@@ -74,6 +74,16 @@ static void chain(u32 t) {
     if (x >> 24 == GP_REGS_CODE) {                                                       /* registers together, by place: their values behind the tag */
         static const uint8_t at[0x50] = GP_REG_AT; u32 v = t + 16;
         for (u32 k = 0; k <= GP_REGS; k++) if (x >> k & 1) { u32 r = 0x1B; for (u32 i = 0; i < 0x50; i++) if (at[i] == k + 1) r = i; gs(r, W(v), W(v + 4)); v += 8; }
+        return;
+    }
+    if (x >> 24 == GP_MESHES_CODE) {                                                     /* a run of meshes: each one's registers, then as a mesh's tag with the mark */
+        static const uint8_t at[0x50] = GP_REG_AT; u32 v = t + 16;
+        for (u32 n = x & 0xFFFF; n; n--) {
+            const u32 p = W(v), h = W(v + 4), c = 0x00A0F800u; v += 8;
+            for (u32 k = 0; k <= GP_REGS; k++) if (p >> k & 1) { u32 r = 0x1B; for (u32 i = 0; i < 0x50; i++) if (at[i] == k + 1) r = i; gs(r, W(v), W(v + 4)); v += 8; }
+            W(c) = 0x30000000u | W(h + 4) / 4; W(c + 4) = h; W(c + 8) = W(t + 8); W(c + 12) = GP_CALL_CODE << 24 | GP_CALL_NEXT; chain(c); runm++;
+        }
+        runs++; if ((v + 15 & ~15u) != t + 16 + 16 * q) abort();
         return;
     }
     if (x >> 24 == 0x0C) { for (u32 k = 0; k < 4 * q; k++) vu[((x & 0x3FF) * 4 + k) & 4095] = W(ad + 4 * k); return; }
@@ -170,7 +180,7 @@ static int run(int c, char **v) {
         for (u32 a = 0x0089C840u; a < 0x0089C9C0u; a += 4) { if (seed == (u32)show) printf("S %x %x\n", a, W(a)); g = sum(g, W(a)); }
         printf("%u %u %08x %08x %08x\n", seed, tags, h, g, sum(sum(1, W(0x00873D24u)), W(0x00873C90u)));
     }
-    fprintf(stderr, "test_texrun: %u cases, %u sets the short way, %u marked (%u: with another matrix), %u of them wrongly; %u prelit\n", N, texrun_n, marks, marks4, badmarks, chain_pre);
+    fprintf(stderr, "test_texrun: %u cases, %u sets the short way, %u marked (%u: with another matrix), %u of them wrongly; %u prelit; %u in %u tags of several\n", N, texrun_n, marks, marks4, badmarks, chain_pre, runm, runs);
     printf("%u\n", badmarks);
     return 0;
 }

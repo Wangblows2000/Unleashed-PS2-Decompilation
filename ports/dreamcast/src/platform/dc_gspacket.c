@@ -82,7 +82,7 @@ enum { GP_MTX = 3, GP_IN = 1 << 9, GP_PROG = 1 << 10, GP_MASK0 = 1 << 11 };
 GP_INLINE void gp_seen(uint32_t t, uint32_t n) { if (dc_gp_at == t) dc_gp_at = t + n; }        /* n bytes of harmless tags at t */
 GP_INLINE void gp_gs_off(void);
 GP_INLINE void gp_late(void);
-GP_INLINE void gp_known(uint32_t t) { if (dc_gp_at != t) { dc_gp_at = t; gp_vu.ok = 0; gp_gs_off(); } }
+GP_INLINE void gp_known(uint32_t t) { if (dc_gp_at != t) { dc_gp_at = t; gp_vu.ok = 0; gp_gs_off(); } }   /* (gp_gs_off: gp_run ends, too) */
 GP_INLINE int gp_slot(uint32_t adr, uint32_t n) {
     if (n == 4) {
         if (adr - 0x1F0u < 16 && !(adr & 3) && adr != 0x1F8) return (int)(adr >> 2 & 3);          /* 0, 1, 3 */
@@ -179,7 +179,8 @@ uint32_t dc_gp_late;                                              /* bit = place
 static struct { uint32_t sent, c, was[GP_REGS + 1][2]; } gp_l;   /* sent: was = the value the chain has; c: the channel they wait for */
 static const uint8_t gp_reg_of[GP_REGS + 1] = { 0x06, 0x08, 0x14, 0x3B, 0x42, 0x47, 0x4E, 0x3D, 0x1A, 0x48, 0x4F, 0x07, 0x09, 0x15, 0x43, 0x18, 0x19, 0x40, 0x41, 0x4C, 0x4D, 0x1B };
 static const uint8_t gp_pair[GP_REGS + 1] = { 11, 12, 13, 0, 14, 9, 10, [15] = 16, [17] = 18, [19] = 20 };   /* place of the same register of the second context, always a later one */
-GP_INLINE void gp_gs_off(void) { gp_gs.ok = 0; gp_l.sent = 0; }
+static struct { uint32_t at, tag, end, n; } gp_run;                /* the last such tag; at: the chain's end behind it (0: none in this chain) */
+GP_INLINE void gp_gs_off(void) { gp_gs.ok = 0; gp_l.sent = 0; gp_run.at = 0; }
 GP_INLINE void gp_late(void) { if (dc_gp_late) dc_gp_flush_now(); }
 __attribute__((noinline)) void dc_gp_flush_now(void) {
     const uint32_t c = gp_l.c, t0 = GP_W(c + 0x24);
@@ -220,6 +221,40 @@ __attribute__((noinline)) void dc_gp_flush_now(void) {
     GP_W(c + 0x44) = 1;
     if (__builtin_expect(c != gp_chan(GP_CTX), 0)) gp_gs_off();    /* the channel changed since: another chain, nothing is known of it */
     __builtin_prefetch((const void *)(uintptr_t)(t + 32));
+}
+/* ---- a mesh that differs from the one before it in its texture alone: an entry of a GP_MESHES_CODE tag ----
+ * The registers that wait and the mesh, in one; the next one goes into the same tag while nothing else has been added to the chain. */
+static __attribute__((noinline)) uint32_t gp_mesh_add(uint32_t c, uint32_t a) {
+    const uint32_t t0 = GP_W(c + 0x24);
+    uint32_t p = dc_gp_late, d = gp_run.end, n = gp_run.n + 1;
+    if (gp_run.at != t0) {
+        gp_run.tag = t0; d = t0 + 16; n = 1;
+        GP_W(t0 + 4) = 0; GP_W(t0 + 8) = GP_W(c + 0x48);
+    }
+    __builtin_prefetch((const void *)(uintptr_t)(d + 32));
+    dc_gp_late = 0;
+    gp_gs.ok = (gp_gs.ok | p) & ~(1u << GP_REGS);                 /* (as dc_gp_flush_now) */
+#ifndef DC_NOSTATS
+    GP_W(d) = p | 0x80000000u;
+#else
+    GP_W(d) = p;
+#endif
+    GP_W(d + 4) = a; d += 8;
+    for (const uint32_t *w = gp_gs.v[0]; p; p >>= 1, w += 2) if (p & 1) { GP_W(d) = w[0]; GP_W(d + 4) = w[1]; d += 8; }
+#ifndef DC_NOSTATS
+    {   uint32_t x = 0;
+        for (uint32_t i = 0; i < GP_REGS; i++) if (gp_gs.ok >> i & 1) x = GP_SUM(x, gp_gs.v[i][0], gp_gs.v[i][1]);
+        GP_W(d) = gp_gs.ok; GP_W(d + 4) = x; d += 8;
+    }
+#endif
+    gp_run.end = d; gp_run.n = n;
+    if (d & 8) { GP_W(d) = 0; GP_W(d + 4) = 0; d += 8; }
+    GP_W(gp_run.tag) = 0x10000000u | (d - gp_run.tag - 16) >> 4;
+    GP_W(gp_run.tag + 0xC) = GP_MESHES_CODE << 24 | n;
+    dc_gp_at = gp_run.at = d;
+    GP_W(c + 0x24) = d; GP_W(c + 0x3C) = GP_W(c + 0x3C) + ((d - t0) >> 4);
+    GP_W(c + 0x48) = 0x11000000u;
+    return 0;
 }
 /* a value other than the last one given */
 __attribute__((noinline)) void dc_gp_new(uint32_t what, uint32_t lo, uint32_t hi) {
@@ -838,7 +873,12 @@ static __attribute__((noinline)) uint32_t gp_kick(uint32_t a, uint32_t next) {
 #ifndef GP_NO_REC
     {   /* the program's start in the mesh's own tag; a waiting code other than FLUSH went out in front of both */
         const uint32_t g = GP_CTX, c = gp_chan(g), v = GP_W(c + 0x48);
-        if (__builtin_expect(!v || v == 0x11000000u, 1)) { gp_called(g, c, 9); return gp_ref(c, GP_W(s + 8), GP_W(s + 4), 1, GP_CALL_CODE << 24 | next); }
+        if (__builtin_expect(!v || v == 0x11000000u, 1)) {
+            const uint32_t p = GP_W(s + 8), q = GP_W(s + 4);
+            gp_called(g, c, 9);
+            if (next == GP_CALL_NEXT && dc_gp_at == GP_W(c + 0x24) && !(dc_gp_late && gp_l.c != c) && dc_nnmesh_is((const uint32_t *)(uintptr_t)p, (q & 0xFFFF) * 4)) return gp_mesh_add(c, p);
+            return gp_ref(c, p, q, 1, GP_CALL_CODE << 24 | next);
+        }
     }
 #endif
     __wrap_func_00537EA0(GP_CTX);
