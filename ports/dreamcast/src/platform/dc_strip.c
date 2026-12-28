@@ -1020,14 +1020,15 @@ NI uint32_t boxed(const dc_nnmesh_pk_t *const t, const float *const grid, const 
 /* a batch near the eye, records of sw words at pos, tests() without the far limit's bit, in an open run of a program that cuts: 1 nothing of it can be seen; 2 it goes like any other, every vertex in front and
  * inside the drawn area, its depths in the range known; 0 plain_rare's (near_batch: with this answer).  Leaves XMTRX to the caller: *xm 1 = NQ.E's.
  * xm NULL: no run open yet, only 1 for a sphere wholly behind or by the box */
+static struct { const dc_nnmesh_pk_t *t; float w0; uint32_t behind; } NL;      /* near_look's last batch to be cut (t; NQ.r: its records, in this run), in front of the far limit, inside the depth range known; its nearest w */
 NI uint32_t near_look(const dc_nnmesh_pk_t *const t, const uint32_t *const pos, const float *const grid, const uint32_t sw, uint32_t *const xm) {
     const uint32_t ns = t->ns, n = ns >> 26, all = (1u << n) - 1u;
     const float w = ((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3], e = (float)t->r * S.n + S.e, w1 = w + e;
     float w0 = w - e;
     if (w1 < S.r->lo) return 1;
-    const uint32_t b = boxed(t, grid, xm != NULL);
+    const uint32_t b = boxed(t, grid, xm != NULL), behind = !(w0 > S.r->lo);
     if (b) return b;
-    if (!(w0 > S.r->lo)) w0 = S.r->lo;
+    if (behind) w0 = S.r->lo;
     else if (!(w0 < S.gk * (float)t->r) || inwin(t, grid)) return 0;
     if ((n < 3) | (uint32_t)(xm == NULL)) return 0;
     if (!NQ.ok | (uint32_t)(NQ.tgen != S.tgen)) { near_win(&dc_vu1n_fb_k); near_edges(); *xm = 0; }
@@ -1037,7 +1038,10 @@ NI uint32_t near_look(const dc_nnmesh_pk_t *const t, const uint32_t *const pos, 
         NQ.r = pos;
     }
     if (!near_tri(NQ.o, n, ns & 0x3FFFFFFu)) return 1;
-    if (!(NQ.all | NQ.o[2] | (NQ.o[0] ^ all)) && !beyond_q(&dc_vu1n_fb_k, w0, w1)) { near_q(w0); return 2; }
+    NL.t = NULL;
+    if (beyond_q(&dc_vu1n_fb_k, w0, w1)) return 0;
+    if (!(NQ.all | NQ.o[2] | (NQ.o[0] ^ all))) { near_q(w0); return 2; }
+    if (w1 < S.r->hi) { NL.t = t; NL.w0 = w0; NL.behind = behind; }
     return 0;
 }
 /* The programs that do not cut (DC_STRIP_NC) are given models that are in front of the eye.  A batch that is wide for its distance (backdrops) has a sphere that reaches behind it
@@ -1402,6 +1406,17 @@ NI void plain_open(plain_t *const L) {
     L->d = k->d; L->dend = k->dend; L->am = S.av;
     dc_strip_xm(S.M);
 }
+/* a batch to be cut (ns: its word), its nearest w w0 */
+NI void near_put(plain_t *const L, const uint32_t *const pos, const uint32_t ns, const float w0, const uint32_t behind) {
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    const uint32_t n = ns >> 26;
+    near_q(w0);
+    ta_look(k->dend);
+    const uint32_t e = near_batch(k, &L->d, pos, n, ns & 0x3FFFFFFu, behind);
+    if (e) ta_look(k->dend);
+    L->nd++; L->nv += n; L->ncut += n; L->ne += e;
+    if (L->dend != k->dend) { L->fr -= (int32_t)((e / TA_CHUNK + 1) * TA_CHUNK); L->dend = k->dend; }
+}
 /* 0: the run ends before this batch; 1: done, not drawn or cut; 2: drawn whole */
 NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const uint32_t *const pos, const uint32_t o, const float *const grid) {
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
@@ -1434,16 +1449,11 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
         if (z < L->am) L->am = z;
         if (np) { S.qlo = k->qlo; S.qhi = k->qhi; range(); }
     }
+    if (near) { near_put(L, pos, ns, wn, behind); return 1; }
     if (a) near_q(wn);
     uint32_t *d = L->d;
     L->nd++; L->nv += n;
-    if (near) {
-        ta_look(k->dend);
-        const uint32_t e = near_batch(k, &d, pos, n, ns & 0x3FFFFFFu, behind);
-        if (e) ta_look(k->dend);
-        L->ncut += n; L->ne += e;
-        if (L->dend != k->dend) { L->fr -= (int32_t)((e / TA_CHUNK + 1) * TA_CHUNK); L->dend = k->dend; }
-    } else {
+    {
         const uint32_t ss = (ns & 0x3FFFFFFu) | 1u << n;
         uint32_t m = (uint32_t)(L->dend - d) >> 3, i = 0;
         if (m < n) {                                              /* across the chunk's end: m entries, the rest in the next one */
@@ -1462,7 +1472,7 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
         L->ne += n; L->lu += t->z >> 8 & 15; L->lb += t->z >> 12;
     }
     L->d = d;
-    return 2 - near;
+    return 2;
 }
 enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };                       /* strip_run's */
 /* the GS vertex registers at the end of plain_go's batch, from its last vertex: the entry, its colour before the state's */
@@ -1511,8 +1521,13 @@ NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const uint8_t 
             ST(dc_strip_stats.away++);
             goto skip;                                            /* (as beyond an edge) */
         }
+        if (tb) {                                                 /* (most: no number of the batch is read) */
+            o = tb[t - tq];
+            if (o == 1) goto take;
+            if ((uint32_t)(o > 7) & (uint32_t)!(o & stop)) goto skip;
+        }
         if (pe != S.p[0]) {
-            o = pe ? over(t, pe) : tb ? tb[t - tq] : tests(t);
+            if (!tb) o = pe ? over(t, pe) : tests(t);
             if (o != 1 && !(o == 5 && close_by(t))) {
                 if (!((uint32_t)(o > 7) & (uint32_t)!(o & stop))) {
                     if ((o & 6) != 4 || stop != 2) break;
@@ -1586,6 +1601,15 @@ NI uint32_t plain_rest(const dc_nm1_t *const h, const uint32_t **const pp, const
     if (!in) fb = faces(h, t0, h->nb);
     chain_t q;
     q.t0 = t0; q.tb = in | (uint32_t)(pe != NULL) ? NULL : balls(t0, h->nb);        /* (no batch is open yet: plain_open loads xmtrx) */
+    if (q.tb && !L.d) {                                           /* one is sure to be drawn, and none before it ends the run: opened here, not after a scan() up to it */
+        const uint32_t stop = (S.r->fam & 7) == DC_STRIP_NC ? 6 : 2;
+        for (uint32_t i = 0; i < h->nb; i++) {
+            const uint32_t o = q.tb[i];
+            if (fb && fb[i]) continue;
+            if (o == 1) { plain_open(L_); break; }
+            if (o & stop) break;
+        }
+    }
     uint32_t rest = 0, rn = 0;                                    /* the part behind the chunk's end of the batch before t: its strips' ends, its entries */
     do {
         uint32_t *dend = L.dend;
@@ -1621,9 +1645,15 @@ NI uint32_t plain_rest(const dc_nm1_t *const h, const uint32_t **const pp, const
             if (m && !(ss >> m & 1)) dend[-8] = 0xE0000000u;      /* (the strip goes on) */
             k->d = dend; L.d = gs_pvr_vu_grow(k); L.dend = k->dend; L.fr -= (int32_t)TA_CHUNK;
             rest = ss >> m >> 1; rn = n - m;
+        } else if ((uint32_t)(NQ.r == p) & (uint32_t)(NL.t == t - 1) & (uint32_t)((uint8_t)t[-1].z >= L.am)) {      /* near_look has asked it all */
+            near_put(L_, p, ns, NL.w0, NL.behind);
+            p += 5 * n;
         } else {
             const uint32_t r = plain_rare(L_, t - 1, p, o, grid);
-            if (!r) { t--; break; }
+            if (!r) {
+                if (L.d && !L.nd) { gs_pvr_vu_cancel(); dc_vu1_ta_sopen = 0; L.d = NULL; }      /* (opened for a batch behind this one) */
+                t--; break;
+            }
             p += 5 * n;
             if (r == 2) lc = p - 1;
         }
