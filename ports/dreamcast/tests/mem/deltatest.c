@@ -188,6 +188,9 @@ int main(int argc, char **argv) {
     pvr_init_defaults();
     goto play;
 #endif
+#ifdef LOOK_ONLY                                        /* only the pages that leave by parts */
+    goto look;
+#endif
 #ifdef RAW_ONLY                                         /* from the raw tier on */
     goto raw;
 #endif
@@ -654,6 +657,7 @@ int main(int argc, char **argv) {
         } else CHECK("sp_release", 0, "no SP page with parts resident");
         CHECK("sp_contents2", pverify(), "-");
     }
+look:
     /* pages in use leave by parts (lk_step, lk_take): 14 pages in turn through the 9 frames in every "update", 8 of them read and written in 2 parts, 4 in
      * all 16, 2 now one and now the other, at random; every word read is compared with the model, at the end every part of every page (whole again) */
     {
@@ -668,7 +672,10 @@ int main(int argc, char **argv) {
         for (uint32_t p = 16; p < NPG; p++) reg[id].spx[p] = 0;
         c_play = 1;
         for (uint32_t n = 0; n < 400; n++) {
-            for (uint32_t p = 0; p < LP; p++) {
+            const uint32_t turn = LX() % LP;             /* another page first in every round: what is resident at its end changes */
+            for (uint32_t i = 0; i < LP; i++) {
+                const uint32_t p = (i + turn) % LP;
+                if (!reg[id].spi[16 + p]) { reg[id].aes[16 + p] = 0; reg[id].spx[16 + p] = 0; }   /* by parts only after a look, not at the second eviction */
                 const int dense = p >= 12 ? (int)((n / 40 + p) & 1u) : p >= 8;
                 for (uint32_t k = 0; k < 16; k++) {
                     if (!dense && k != p % 5 && k != 7 + p % 9) continue;
@@ -678,7 +685,13 @@ int main(int argc, char **argv) {
                 }
             }
             use_update(); lk_step();
-            if (n % 16 == 5) { uint32_t run; (void)dc_vm_phys(VA + (16 + LX() % LP) * PGB, &run); }   /* DMA wants one whole */
+            if (n % 16 == 5) {                           /* DMA wants one whole (and is done at once: a pin of PIN_MS holds a ninth of this pool) */
+                uint32_t run, pa = dc_vm_phys(VA + (16 + LX() % LP) * PGB, &run);
+#ifndef LOOK_PINS
+                fpin[fidx(pa)] = 0;
+#endif
+                (void)pa;
+            }
             if (n % 32 == 9) thd_sleep(5);
         }
         CHECK("look_contents", !bad, "%lu words, first page %lu part %lu round %lu", (unsigned long)bad, (unsigned long)bp, (unsigned long)bk, (unsigned long)br);
@@ -687,7 +700,7 @@ int main(int argc, char **argv) {
             bad += v != (w % 125u || w >= 1000u ? 0u : LV(p, k, w / 125u));
         }
         CHECK("look_whole", !bad, "%lu words", (unsigned long)bad);
-        CHECK("look_taken", lk.taken - tk0 >= 6 && lk.dense > de0 && sps.pm > pm0, "looks %lu sparse %lu dense %lu by parts %lu refused %lu made whole %lu", (unsigned long)(lk.looks - lo0),
+        CHECK("look_taken", lk.taken - tk0 >= 20 && lk.dense > de0 && sps.pm > pm0, "looks %lu sparse %lu dense %lu by parts %lu refused %lu made whole %lu", (unsigned long)(lk.looks - lo0),
               (unsigned long)(lk.sparse - sp0), (unsigned long)(lk.dense - de0), (unsigned long)(lk.taken - tk0), (unsigned long)lk.refused, (unsigned long)(sps.pm - pm0));
         printf("INFO look: looks %lu sparse %lu dense %lu by parts %lu refused %lu made whole %lu\n", (unsigned long)(lk.looks - lo0), (unsigned long)(lk.sparse - sp0),
                (unsigned long)(lk.dense - de0), (unsigned long)(lk.taken - tk0), (unsigned long)lk.refused, (unsigned long)(sps.pm - pm0));
@@ -695,6 +708,10 @@ int main(int argc, char **argv) {
         #undef LX
         #undef LV
     }
+#ifdef LOOK_ONLY
+    printf("DELTATEST DONE %d\n", fails);
+    return 0;
+#endif
     /* prefetch: 4 fresh pages restored in the same order every cycle, evicted after it (as the clock would); while this
      * thread sleeps between cycles anon_evict restores them ahead, so the next cycle's touches are TLB loads */
     {

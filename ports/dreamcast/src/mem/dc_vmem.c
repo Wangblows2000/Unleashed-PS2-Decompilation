@@ -373,7 +373,7 @@ static uint32_t ftrh[17], ftrn;
 #define LK_N     8u                     /* pages at a time: about 50 parts, each a UTLB miss through C */
 #define LK_UPD   1u
 #define LK_PARTS 4u                     /* a page touched in no more parts than this is held by parts (SP) */
-#define LK_HEAT  8u                     /* 4 x the pages that come back per update, averaged over about 4: at or over it the pool is too small */
+#define LK_HEAT  8u                     /* settles at 16 x the pages that come back per update: at or over it (one in two updates) the pool is too small */
 static struct { uint32_t rs, heat, hand, n, u, looks, sparse, dense, taken, refused; uint8_t on; uint16_t f[LK_N]; } lk;
 static uint32_t *lkm;                   /* per frame: owner + 1 of a page found sparse, 0 = none */
 static void trk_end(unsigned fi, region_t *r, uint32_t page) {
@@ -1767,7 +1767,7 @@ static void lk_step(void) {                              /* once per flip, threa
             if (!t || fown[i] == NOWN || (t >> 16) != ((fown[i] + 1u) & 0xFFFFu)) continue;   /* it left meanwhile */
             const unsigned n = (unsigned)__builtin_popcount(t & 0xFFFFu);
             ftrk[i] = 0;
-            if (!n || !lk_may(i, now) || (fpin[i] && now - fpin[i] < 1000u)) continue;   /* idle: the clock's; read through P1 (dc_vm_phys): parts unknown */
+            if (!n || !lk_may(i, now)) continue;         /* idle: the clock's; read through P1 (dc_vm_phys pins it): parts unknown */
             if (n <= LK_PARTS) { lkm[i] = fown[i] + 1u; lk.sparse++; }
             else if (n >= SP_PROMOTE) { reg[fown[i] >> 16].spx[fown[i] & 0xFFFFu] = SP_DENSE; lk.dense++; }
         }
@@ -1779,7 +1779,8 @@ static void lk_step(void) {                              /* once per flip, threa
         for (unsigned k = 0; k < zn && lk.n < LK_N; k++) {
             const unsigned i = lk.hand;
             lk.hand = lk.hand + 1u >= zn ? 0 : lk.hand + 1u;
-            if (!lk_may(i, now) || ftrk[i] || lkm[i] == fown[i] + 1u) continue;
+            if (!lk_may(i, now) || lkm[i] == fown[i] + 1u) continue;
+            if (ftrk[i] && (ftrk[i] >> 16) == ((fown[i] + 1u) & 0xFFFFu)) trk_end(i, &reg[fown[i] >> 16], fown[i] & 0xFFFFu);   /* (PROF: every restored page is under its census) */
             ftrk[i] = (fown[i] + 1u) << 16; ftrt[i] = now64();
             lk.f[lk.n++] = (uint16_t)i;
         }
