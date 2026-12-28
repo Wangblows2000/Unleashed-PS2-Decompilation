@@ -589,7 +589,19 @@ static void ranks(void) {
     if (l2_due(ov) != ~0u) FAIL("ranks: overlay page in the load");
     left = 1;
     if (l2_due(ov) != l2_due(warm) || l2_due(ovo) != ~0u || l2_due(old) != ~0u) FAIL("ranks: stage left");
-    left = 0; cd_gen[ov] = cd_gen[old] = 0;
+    /* a miss is part of the play: the same order as in play, but the plays' microcode, which the restart wants, first of all; then back in play
+     * without a load: the code that ran keeps its rank, after a load it does not */
+    miss = 1; fk_pl[1] = 2; play_pi[play] = 1; cd_gen[ov] = cd_gen[old] = 0;
+    for (uint32_t i = 0; i + 1 < sizeof p / sizeof *p; i++) if (l2_due(p[i]) >= l2_due(p[i + 1])) FAIL("ranks: in a miss page %u not before %u", p[i], p[i + 1]);
+    if (l2_due(warm) != l2_due(next)) FAIL("ranks: in a miss the warm tier is not kept like the next one");
+    fk_ls[2] = 1; if (l2_due(play) >= l2_due(fl)) FAIL("ranks: in a miss a page of the list before the play's code");
+    fk_ls[2] = 0; vu_n = 1; if (l2_due(vu_pg) != 0) FAIL("ranks: in a miss the microcode is not first");
+    vu_n = 0; left = miss = 0; play_on = 1;
+    fk_now = 9; l2_play_start();                          /* a load, then its first play: all forgotten */
+    if (play_pi[play] || fk_pl[1]) FAIL("ranks: a play after a load knows pages of the one before");
+    play_pi[play] = 1; fk_pl[1] = 2; l2_per[play] = 400; l2_play_start();   /* the same load again: a restart */
+    if (!play_pi[play] || fk_pl[1] != 2 || l2_per[play] != 400) FAIL("ranks: a restart forgets the play");
+    l2_per[play] = 0; fk_now = 7; play_on = 0; play_pi[play] = 0; fk_pl[1] = 0;
 }
 /* pages read ahead: 6 victim slots, 4 hold pages the game asked for or ran (file page, code, next tier, head), one a spare copy, one is empty */
 static void readahead(void) {
