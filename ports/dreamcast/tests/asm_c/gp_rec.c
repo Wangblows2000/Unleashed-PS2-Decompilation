@@ -47,8 +47,9 @@ static void packet(uint32_t p, uint32_t q) {
 }
 static void code0(uint32_t c) { if (c && c >> 24 != 0x11) printf("code %08x\n", c); }
 uint32_t __wrap_func_0052AF30(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float), __wrap_func_005246B0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float);
-uint32_t func_00531770(uint32_t a) { abort(); } uint32_t func_00529DB0(uint32_t a) { return 0; } uint32_t func_00529C50(float a, float b, float c, float d) { return 0; } uint32_t func_0052C090(void) { return 0; }
-uint32_t func_00523BC0(void) { return 0; } uint32_t func_00524A50(uint32_t a) { return 0; }
+uint32_t func_00531770(uint32_t a) { abort(); } uint32_t func_00529DB0(uint32_t a) { return 0; } uint32_t func_00529C50(float a, float b, float c, float d) { return 0; } uint32_t func_00520B00(uint32_t a) { return 0; }
+uint32_t __wrap_func_00528130(uint32_t), __wrap_func_00527F50(uint32_t, uint32_t, uint32_t, uint32_t), __wrap_func_00527EB0(uint32_t);
+uint32_t func_00524A50(uint32_t a) { return 0; }
 uint32_t func_0052A450(uint32_t a, uint32_t b) { const uint32_t i = W(0x00873D44u), e = W(0x00873D40u) + 16 * i; W(e + 0x10) = W(a); W(e + 0x14) = 0; W(e + 0x18) = 6; W(e + 0x1C) = 0; W(0x00873D44u) = i + 1; return 0; }
 /* the upload callback: a call tag for the picture, sometimes another slot, a failure, a TEXFLUSH, or a tag nobody has announced */
 static uint32_t up(uint32_t slot) {
@@ -75,6 +76,11 @@ static void material(uint32_t s) {   /* object s, its block, the material: eight
     if (!rnd(6)) W(0x0089C914u) = rnd(2);
     if (!rnd(6)) W(0x0089EE10u) = 0;
     (rnd(2) ? __wrap_func_0052AF30 : __wrap_func_005246B0)(o, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (!rnd(3)) switch (rnd(3)) {     /* a draw mode */
+    case 0: __wrap_func_00528130(rnd(4)); break;
+    case 1: __wrap_func_00527F50(rnd(2), rnd(8), rnd(3), rnd(4)); break;
+    default: __wrap_func_00527EB0(rnd(2)); break;
+    }
 }
 int main(int argc, char **argv);
 static int run_all(void);
