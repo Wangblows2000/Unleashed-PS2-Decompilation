@@ -1083,6 +1083,7 @@ NI const uint8_t *faces(const dc_nm1_t *const h, const dc_nnmesh_pk_t *const t, 
  * mesh; the range only grows, but in another scene (no room between the layers) it is that one's), dc_strip_rec's for dc_strip_run */
 static struct { uint32_t in; float lo, hi; const dc_rows_t *r; uint32_t gen, wgen; } L1;
 AI uint32_t whole_l1(const dc_nm1_t *const h, const uint32_t nc) { return L1.r == S.r && !((L1.gen ^ S.r->gen) | (L1.wgen ^ S.wgen)) && S.qlo <= L1.lo && S.qhi >= L1.hi ? L1.in : whole(h, nc); }
+NI uint32_t lit_in(const dc_nm1_t *h, uint32_t fam, const dc_nnmesh_pk_t *t, uint32_t nt, const uint32_t **pp, int st);
 /* q: a kept lit mesh (dc_strip_lit): state, rows, room and whole()'s answer are there, v's registers are not touched */
 AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2], const uint32_t c0, const dc_tp_t *const q) {
     const float *const grid = h->grid;
@@ -1145,6 +1146,11 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
             ran(v, fam, nc, pc, first, cont, top[(c0 + nt - 1) & 1]);
             ST(dc_strip_stats.runs++; dc_strip_stats.batches += nt; dc_strip_stats.out += nt);
             return nt;
+        }
+        if ((in >> 3 & (uint32_t)(lit != 0) & (S.r->orth ^ 1) & (uint32_t)((st == 0) | (st == 3))) && fr >= (int32_t)(ROOM + TA_CHUNK + h->nv)) {
+            const uint32_t c = lit_in(h, fam, t, nt, pp, st);
+            if (c && !q) ran(v, fam, nc, pc, first, cont, top[(c0 + c - 1) & 1]);
+            return c;
         }
         const uint32_t deep = in & W_DEEP, cut = in >> 4;
         in &= W_IN;
@@ -1852,6 +1858,82 @@ NI void lit_n(const uint32_t *const pos, uint32_t *const d, const uint32_t n, co
     }
     if (POST) post(d, n);
 }
+#pragma GCC push_options
+#pragma GCC optimize("Os")
+/* strip_run's batches of a lit mesh that is wholly inside, with room for all of them: none is looked at but for its side.  The same entries and calls of light(), to the bit; the other
+ * loop's code is not touched then.  st: 3 or 0, strip_run's.  Returns the batches done; *pp behind them */
+NI uint32_t lit_in(const dc_nm1_t *const h, const uint32_t fam, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const int st) {
+    const dc_nnmesh_pk_t *const t0 = t, *const te = t + nt;
+    const uint32_t *q = *pp, la = SL.a;
+    if (st) uv_max(h, fam);
+    const uint8_t *fb = faces(h, t, nt);
+    if (fb) while (t < te && *fb) { q += 6 * (t->ns >> 26); t++; fb++; ST(dc_strip_stats.away++); }
+    NQ.r = NULL;                                                  /* (as plain_go) */
+    if (t < te) {
+        dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+        uint32_t *last = !st && k->pre == 3 ? k->last : NULL, am = 256;
+        if (st) { gs_pvr_vu_run_open(k, &S); if (S.av < am) am = S.av; lit_k(k); }
+        if ((S.tgen != dc_vu1n_fb_gen) | (uint32_t)(S.zf != k->zf)) consts(k);      /* (zf: a batch cut into two scenes) */
+        if (la < am) {                                            /* a new alpha minimum: gs_pvr's answer, the same for every batch */
+            const uint32_t n = t->ns >> 26;
+            k->npos = 0; k->ndraw = n - 2; k->amin = la;
+            if (last) { k->pre = 3; k->last = last; }
+            if (!gs_pvr_vu_fuse_done(k, n)) { if (st) { gs_pvr_vu_cancel(); dc_vu1_ta_sopen = 0; } ST(dc_strip_stats.r_done++); goto end; }
+            am = la;
+        }
+        if (last) last[0] = EOL;                                  /* (the strip the old path left open) */
+        uint32_t *d = k->d, *dend = k->dend;
+        uint32_t nd = 0, ne = 0, a = 0, b = 0, ss = 0, un = 0;    /* the batch at hand: its strips, entries left of it */
+        for (;;) {
+            uint32_t ends[TA_CHUNK / 3 + 4], *c = ends, m = 0, gap = 0, f = 0;
+            const uint32_t left = (uint32_t)(dend - d) >> 3;
+            for (;;) {
+                if (!un) {
+                    if (t == te) break;
+                    const uint32_t ns = t->ns, z = t->z;
+                    __builtin_prefetch(t + 4);
+                    t++; un = ns >> 26;
+                    if (fb && *fb++) { gap = 6 * un; un = 0; ST(dc_strip_stats.away++); break; }
+                    ss = (ns & 0x3FFFFFFu) | 1u << un; a += z >> 8; b += z >> 12; nd++;
+                }
+                if (un > left - m) { f = left - m; break; }
+                *c++ = ss >> 1; m += un; un = 0;
+            }
+            if (f) { *c++ = ((ss & ((1u << f) - 1u)) | 1u << f) >> 1; m += f; ss >>= f; un -= f; }     /* across the chunk's end: the rest in the next one */
+            if (m) {
+                *c = 0;
+                dc_strip_xm(S.M);                                 /* (light has its own) */
+                lit_n(q, d, m, ends);
+                d += 8 * m; q += 6 * m; ne += m;
+            }
+            q += gap;
+            if (un) {
+                if (f && !(ss & 1)) d[-8] = 0xE0000000u;          /* (the strip goes on) */
+                k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend;
+            } else if (t == te) break;
+        }
+        const uint32_t *const e = d - 8;
+        uint32_t *const g = dc_vu1n_fb_last;                      /* the GS vertex registers at the batch's end */
+        const uint32_t lu = a - 16 * b, cl = e[6];
+        drew |= nd;
+        k->d = d; k->last = d - 8; k->pre = 3; k->nput += ne; k->ntri += ne - 2 * nd;
+        far_to(d, ne, am);
+        if (lu) *k->less += 40 * ne - (k->vs * (ne + 2 * b) + 12 * lu);
+        g[0] = S.u16 ? e[4] & 0xFFFF0000u : e[4]; g[1] = S.u16 ? e[4] << 16 : e[5]; g[2] = fu(((const f32a *)e)[3] * S.zi); g[3] = 0; g[4] = cl >> 17 & 127; g[5] = cl >> 9 & 127; g[6] = cl >> 1 & 127; g[7] = la;
+        g[8] = g[9] = g[10] = g[11] = 0;
+        dc_vu1n_fb_g = g; dc_vu1n_fb_n = 1;
+        ST(dc_strip_stats.verts += ne; dc_strip_stats.lverts += ne; dc_strip_stats.entries += ne);
+#ifndef DC_NOSTATS
+        if (dc_vu1n_bfp.prog != dc_vu1_cur_prog) dc_vu1n_bf_flush();
+        dc_vu1n_bfp.np += nd; dc_vu1n_bfp.tri += ne - 2 * nd;
+#endif
+    }
+end:
+    *pp = q;
+    ST(if (t != t0) { dc_strip_stats.runs++; dc_strip_stats.lruns++; dc_strip_stats.batches += t - t0; dc_strip_stats.lbatches += t - t0; });
+    return (uint32_t)(t - t0);
+}
+#pragma GCC pop_options
 /* Kept lit meshes one behind the other that differ in the matrix alone (in_row: rings), q and those behind it up to the first without DC_TP_MORE: one header, one run; each has its matrix and its
  * batches turned away, nothing else is asked again.  The entries are strip_run's for each of them */
 NI void lit_row(const dc_tp_t *q) {
@@ -1937,7 +2019,14 @@ NI uint32_t lit_go(const dc_tp_t *const q, const uint32_t **const pp) {
     lights_back();
     mine(1);
     dc_strip_regs();                                              /* (a kept mesh before it: this one writes them itself, if it draws anything) */
-    const uint32_t c = runs(NULL, S.r->fam & 0xFF, q->h, dc_nm1_batches(q->h), q->h->nb, pp, no, q);
+    const uint32_t f = S.r->fam & 0xFF;
+    const dc_nm1_t *const h = q->h;
+    uint32_t c;
+    if ((q->in & W_IN) && S.r->wok == S.wgen) {                   /* (never orthographic, dc_strip_lit; its room is there) */
+        L1.r = NULL; L1.lo = -3.0e38f;                            /* (an earlier mesh's) */
+        c = lit_in(h, f, dc_nm1_batches(h), h->nb, pp, 3);
+        if (S.r->cull != PVR_CULLING_SMALL) gs_pvr_vu_cull_end();
+    } else c = runs(NULL, f, h, dc_nm1_batches(h), h->nb, pp, no, q);
     mine(0);
     return c;
 }
