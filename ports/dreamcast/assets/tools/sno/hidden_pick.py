@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """A stage's hidden table chosen by where the camera really was, from the records hidden.py has worked out.
-  hidden_pick.py SCENE.pkl OUT.hid SECONDS PART[,PART...] TRACE.csv...    ROOM: bytes (8192), PROCS: processes
+  hidden_pick.py SCENE.pkl OUT.hid SECONDS PART[,PART...] TRACE.csv...    ROOM: bytes (8192), PROCS: processes, BESIDE=0: no cells beside logged ones, RAW=1: ends after step 3, for hidden_cut.py
 PART: the .part files of hidden.py runs of the same scene (records and their proof).  TRACE: as for hidden_turn.py.
 1. Records whose proof found no fault; only cells with a logged place in them or beside them stay (5 units each way); a cell counts by the places in it and a quarter of those beside it.
 2. Eyes of hidden_turn.py's kind (logged, and turned round the point looked at), up to EYES a cell, 1024 across: a mesh one of them sees is taken out of the list, the cell stays.  Cells where
    that would cost a list more than SPLIT of its worth get a list of their own.
 3. What brings most for its bytes, until ROOM is full; a list that is there already and hides nearly as much is taken again.
 4. The same for what was chosen with other eyes: all logged ones, circles between those of step 2 (yaw + 15, other pitches and radius), random ones in the cells; again until nothing new is chosen.
-5. The check, with eyes nothing was chosen by (other circles, other random ones): what they still see is printed and taken out, then new eyes, until such a round sees less than 2 pixels of a mesh.  OUT.part keeps steps 2 and 4, a new start goes on from there."""
+5. The check, with eyes nothing was chosen by (other circles, other random ones): what they still see is printed and taken out, then new eyes, until such a round sees less than 2 pixels of a mesh.  OUT.part keeps steps 2 and 4, a new start goes on from there.
+Whatever comes out goes through hidden_cut.py before it is used."""
 import sys, os, pickle, time, hashlib, ctypes, multiprocessing as mp, numpy as np
 import hidden_turn as HT
 from hidtab import table
@@ -35,7 +36,7 @@ def main():
     for c in np.floor(logged / 5).astype(int).tolist(): vis[tuple(c)] = vis.get(tuple(c), 0) + 1
     near = {}
     for c, n in vis.items():
-        for d in np.ndindex(3, 3, 3): q = (c[0] + d[0] - 1, c[1] + d[1] - 1, c[2] + d[2] - 1); near[q] = near.get(q, 0) + (n if d == (1, 1, 1) else .25 * n)
+        for d in np.ndindex(3, 3, 3) if os.environ.get('BESIDE') != '0' else [(1, 1, 1)]: q = (c[0] + d[0] - 1, c[1] + d[1] - 1, c[2] + d[2] - 1); near[q] = near.get(q, 0) + (n if d == (1, 1, 1) else .25 * n)
     cells = lambda r: [(r['box'][0] * 4 + (m & 3), r['box'][1] * 4 + (m >> 2 & 3), r['box'][2] * 4 + (m >> 4)) for m in map(int, np.flatnonzero(r['mask']))]
     bit = lambda c: (c[0] & 3) + 4 * (c[1] & 3) + 16 * (c[2] & 3); weight = lambda r: sum(near.get(c, 0) + .02 for c in cells(r)); worth = lambda h: float(GAIN[h].sum())
     for r in R:                           # nothing is hidden where no run has been
@@ -132,6 +133,7 @@ def main():
     turn = last = 0; good = False
     while True:
         pk = choose(); b = pack(pk); n, v = cover(pk); say('table', turn, len(pk), 'records', len(b), 'bytes; logged places with a list', n, 'of', len(logged), 'mean vertices', round(v))
+        if os.environ.get('RAW'): good, a = True, (0, 0, 0); break
         if time.time() - t0 > limit: break
         a = test(pk, X, 1, 24, 6, 1); say('other eyes: %d in %d cells, a mesh shows in %d, at most %d vertices of it, %.1f pixels' % a); turn += 1
         if a[2]: continue
