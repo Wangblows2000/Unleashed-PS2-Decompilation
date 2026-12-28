@@ -84,6 +84,7 @@ static void rd_note(region_t *r, uint32_t p, uint32_t n) { (void)r; (void)p; (vo
 #define FEV(r, p, k) ((void)0)
 #define pev_add(r, p, e, x) ((void)0)
 #define dbglog(l, ...) printf(__VA_ARGS__)
+static int lk_take(uint32_t now) { (void)now; return 0; }   /* (sparse_host.c) */
 #include "filedrop_body.inc"
 static void reset(uint32_t nfile, uint32_t nanon) {      /* pages 0.. with a file, then ANON ones, all resident */
     memset(v_apt, 0, sizeof v_apt); memset(fref, 0, sizeof fref); memset(dropped, 0, sizeof dropped); memset(stored, 0, sizeof stored); memset(v_czh, 0, sizeof v_czh);
