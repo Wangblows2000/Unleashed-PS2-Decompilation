@@ -226,7 +226,10 @@ static int lead(void) {
         for (uint32_t i = 0; i < n; i++) if (L[8 * i] >> 29 == 7 && !(L[8 * i] >> 28 & 1)) { uint32_t j = i; while (!(L[8 * j] >> 28 & 1)) j++; L[8 * i + 6] = L[8 * j + 6]; }   /* one alpha a strip */
         static uint32_t A[8 * 512]; memcpy(A, L, 32 * n);
         ta_seg_t g; memset(&g, 0, sizeof g); g.e[TA_TR] = n;
-        const uint32_t m = tz_lead(&g, 1);
+        const int flat = (int)(c & 1);          /* the title's rule: GEQUAL and alpha 254 count too */
+        if (flat) for (uint32_t i = 0; i < n; i++) if (L[8 * i] >> 29 == 7 && L[8 * i + 6] >> 24 == 255 && (c & 2)) L[8 * i + 6] -= 1u << 24;
+        const uint32_t m = tz_lead(&g, 1, flat);
+        if (flat && (c & 2)) for (uint32_t i = 0; i < n; i++) if (L[8 * i] >> 29 == 7 && L[8 * i + 6] >> 24 == 254) L[8 * i + 6] += 1u << 24;
         some += m != 0; all += m == n;
         /* what the opaque list leaves of a pixel under all of the lead: its last strip */
         uint64_t pic = 7; uint32_t a = 0, b = 0; (void)pic;
@@ -234,7 +237,7 @@ static int lead(void) {
         for (uint32_t i = m; i < n; i++) a |= memcmp(A + 8 * i, L + 8 * i, 32) != 0;      /* the rest is untouched */
         for (uint32_t i = 0; i < m; i++) if (A[8 * i] >> 29 == 4) {                         /* every strip of the lead covers what is below it */
             uint32_t e = i + 1; while (e < m && A[8 * e] >> 29 == 7) e++;
-            for (uint32_t j = i + 1; j + 4 <= e; j += 4) { uint32_t q[8 * 5]; memcpy(q, A + 8 * i, 32); memcpy(q + 8, A + 8 * j, 128); b |= lead_pic(q, 5, 7, 0) != lead_pic(q, 5, 99, 0) || A[8 * i + 1] >> 29 != 7 || !(A[8 * i + 1] >> 26 & 1); }
+            for (uint32_t j = i + 1; j + 4 <= e; j += 4) { uint32_t q[8 * 5]; memcpy(q, A + 8 * i, 32); memcpy(q + 8, A + 8 * j, 128); b |= lead_pic(q, 5, 7, 0) != lead_pic(q, 5, 99, 0) || (A[8 * i + 1] >> 29 != 7 && !(flat && A[8 * i + 1] >> 29 == 6)) || !(A[8 * i + 1] >> 26 & 1); }
         }
         if (m) {                                                                            /* clip: as in the one list */
             uint32_t w[32], g2[32], r = 0, r2 = 0; const int nw = lead_clips(A, 0, n, &r, w, 0); int k = lead_clips(L, 0, m, &r2, g2, 0);
@@ -278,7 +281,8 @@ static long nearer(int low) {
 #define tz_pass tz_both
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "self")) return self() | lead() | far() | (tz_bad = 0, nearer(0) != 0 || tz_bad) | (nearer(1) == 0);
-    if (argc != 3) { fprintf(stderr, "usage: test_ta_pass IN.tad OUT.tad\n"); return 2; }
+    const int title = argc == 4 && !strcmp(argv[3], "title");   /* a title picture: tests GEQUAL as before tz_pass, tz_lead's title rule */
+    if (argc != 3 + title) { fprintf(stderr, "usage: test_ta_pass IN.tad OUT.tad\n"); return 2; }
     FILE *f = fopen(argv[1], "rb"); if (!f) { perror(argv[1]); return 1; }
     fseek(f, 0, SEEK_END); long n = ftell(f), o = 0; rewind(f); uint8_t *b = malloc((size_t)n + 32); if (fread(b, 1, (size_t)n, f) != (size_t)n) return 1; fclose(f);
     int sc = 0; uint32_t lead = 0;
@@ -295,7 +299,8 @@ int main(int argc, char **argv) {
                 if (c >> 29 == 7 && t == 4) pv = 1;
                 if (c >> 29 == 0) { if (t == 0 || t == 2) { g.s[t] = b0; g.e[t] = i; } b0 = i + 1; t = -1; }
             }
-            const uint32_t m = more || ta_keepz || pv ? 0 : tz_lead(&g, 1);
+            if (title) for (uint32_t i = g.s[TA_TR]; i < g.e[TA_TR]; i++) if (base[8 * i] >> 29 == 4 && base[8 * i + 1] >> 29 == 7 && base[8 * i + 1] >> 26 & 1) base[8 * i + 1] ^= 1u << 29;   /* as the game's headers come */
+            const uint32_t m = more || ta_keepz || pv ? 0 : tz_lead(&g, 1, title);
             if (m) {
                 /* (without ta_none's strips and tz_rest's clip entry: pvr_fill has no bug 18, and the rectangle stays in force) */
                 uint32_t *q = malloc(32 * m); memcpy(q, base + 8 * g.s[TA_TR], 32 * m);
