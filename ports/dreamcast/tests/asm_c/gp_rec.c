@@ -199,7 +199,7 @@ static int run_all(void) {
                 for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", W(a + 4 * i)); puts(""); }
             else {
                    if (c1 >> 24 == 0x0B) {                               /* a program start or a mask, then the data: as the packet and a tag of the data */
-                       if (id != 3 || c1 & 0xFFFFFE) return 1;
+                       if (id != 3 || c1 & (c1 & 1 ? 0xFFFFF6 : 0xFFFFFE)) return 1;
                        if (!(c1 & 1)) draw(); puts(c1 & 1 ? "ref 1 code 00000000 20000000 00000000 00000000 00000000" : "ref 1 code 00000000 03000000 02000200 14000000 00000000"); if (!(c1 & 1)) gk[0x1B] = sk[0x1B] = 0;   /* (the program sends PRMODE) */
                        nr++; if (!q) continue; c1 = 0; }
                    if (mrun && q && W(a) == 0x01000404u && W(a + 12) >> 24 == 0x6C && (W(a + 12) >> 16 & 0xFF) == q - 1) { vu(W(a + 12) & 0x3FF, a + 16, q - 1); continue; }   /* the packet of constants */

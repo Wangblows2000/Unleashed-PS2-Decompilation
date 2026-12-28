@@ -103,11 +103,15 @@ static __attribute__((noinline)) void nm_send_to(uint32_t pkt) {   /* out of lin
 }
 #define nm_send() nm_send_to(PKT)
 /* func_005363E0 (b, x, y) + func_00536410 (b) */
+#ifndef GP_NO_REC
+#define nm_gs(b, x, y) ((void)(b), dc_gp_state(x, y))
+#else
 static __attribute__((noinline)) void nm_gs(uint32_t *b, uint32_t x, uint32_t y) {
     b[0] = 0x8001u; b[1] = 0x10000000u; b[2] = 0xE; b[3] = 0;
     b[5] = y; b[4] = x; b[6] = 0x1B; b[7] = 0;
     func_00536410(NM_A(b));
 }
+#endif
 #define NM_BLEND1(x) { const uint32_t m_ = (x) & 0x7F00;                                                         \
         if (m_ == 0x2000) { NM_W(N938) = NM_W(N938) | 8; NM_W(G_C90) = NM_W(G_T); }                                \
         else if (m_ == 0x400) { NM_W(N938) = NM_W(N938) | 0x10; NM_W(G_C90) = NM_W(G_T); } }

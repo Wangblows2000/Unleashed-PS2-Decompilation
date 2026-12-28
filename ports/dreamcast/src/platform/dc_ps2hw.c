@@ -348,6 +348,7 @@ static inline __attribute__((always_inline)) void gs_rec(uint32_t t0, uint32_t v
 }
 static inline __attribute__((always_inline)) void vu_call(uint32_t c1) {   /* GP_CALL_CODE */
     DC_STAT(if (c1 & 1) st.vif[0x20]++; else { st.vif[3]++; st.vif[2]++; st.vif[0x14]++; });
+    DC_STAT(if (c1 & GP_CALL_SAME) dc_vu1_mask_check());
     dc_vu1_call(c1 & 1);
 }
 static __attribute__((noinline)) void vu_const_codes(uint32_t c1, const uint32_t *w) {   /* the codes it stands for, then its data */
@@ -532,6 +533,7 @@ static __attribute__((noinline)) uint32_t row_run(const row_t *e, const uint32_t
                     continue;
                 }
             }
+            DC_STAT(if (c1 == GP_SAME) dc_vu1_prog_check(w));                         /* said to be there */
             const uint32_t pn = dc_vu1_prog(w, qwc);
             if (pn) { DC_STAT(st.vif[0] += 3; st.vif[0x4A] += 1 + (pn > 256); st.mpg_bytes += pn * 8); continue; }
             vif_stream(1, w, qwc * 4, 0);
