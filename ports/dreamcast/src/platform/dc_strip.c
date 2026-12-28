@@ -1235,9 +1235,10 @@ NI int two_ok(const dc_vu1_t *v, const uint32_t plain) {
  * them (no destination alpha, no depth of the first layer).  8 chunks with gs_pvr_vu_room's 16 entries, as the largest packet: the streamed scene's budget (ta_lim) can be under the 25 that
  * three quarters of the pool ask for, and then no spill and no new lists make the room: a cut in every update (stage 0x2E) */
 enum { SLICE_X = 2 * 128 + NEAR_MAX + 3 * DC_NM1_VMAX, SLICE_V = (8 * 128 - 16 - SLICE_X) / 2 };       /* entries: what may stay unused in chunks, strip_run's ROOM (or its second layer asks again); vertices */
-NI uint32_t slice(const uint32_t *ns, const uint32_t step, const uint32_t nb) {
+NI uint32_t slice(const uint32_t *ns, const uint32_t step, const uint32_t nb, const uint32_t blend) {
+    const uint32_t f = ta_free_chunks(), v = (f > 10) & !blend ? ((f < 18 ? f - 2 : 16) * TA_CHUNK - 16 - SLICE_X) / 2 : SLICE_V;   /* more where the pool has it free (but the chunk of the list and that of gs_pvr_vu_room): two runs, states and headers less a slice.  Not where the first layer blends: behind its translucent texels the second one's order shows */
     uint32_t n = 0, c = 0;
-    for (; c < nb && n + (*ns >> 26) <= SLICE_V; c++, ns += step) n += *ns >> 26;
+    for (; c < nb && n + (*ns >> 26) <= v; c++, ns += step) n += *ns >> 26;
     pair = 2 * n + SLICE_X;
     return c;
 }
@@ -1251,7 +1252,7 @@ NI uint32_t strip_two(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     do {
         const uint32_t *const p = *pp, pc = v->tpc, tops = v->tops, tb[2] = { top[done & 1], top[~done & 1] };
         const dc_nnmesh_pk_t *const b = t + done;
-        nb = slice(&b->ns, sizeof *b / 4, nt - done); drew = 0;
+        nb = slice(&b->ns, sizeof *b / 4, nt - done, v->mem[505].u[0] & 64); drew = 0;
         layer(v, 0);
         c = runs(v, one, h, b, nb, pp, tb);
         pair = 0;
