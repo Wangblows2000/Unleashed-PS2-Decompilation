@@ -66,7 +66,7 @@ static uint32_t run1(const uint32_t *ns, const uint32_t nb, const uint32_t env, 
             r += n; ne += n; nt += n - 2;
         }
 C
-sed -n '/^        for (uint32_t go = !(chk | ask | col);; go = 0) {/,/^full:/p' $S
+sed -n '/^        for (uint32_t go = !(chk | ask | col);; go = 0) {/,/^next:/p' $S | sed 's/^next:/full:/'
 cat <<'C'
     k->d = d; *pne = ne; *pnt = nt;
     return i;
