@@ -121,9 +121,16 @@ static void shown(int l, const uint32_t *p) {
 #endif
     fr_[l].h = FNV(fr_[l].h, h); fr_[l].n++; fall += a ^ a >> 15; fn_++;
 }
+/* entry p without what the TA does not read and the loops do not write: words 5 and 7 of a vertex with 16-bit u v and no offset colour (dc_strip_h: what lay there before) */
+static const uint32_t *unread(uint32_t hd, const uint32_t *p) {
+    static uint32_t z[8];
+    if (p[0] >> 29 != 7 || (hd & 5) != 1) return p;
+    memcpy(z, p, 32); z[5] = z[7] = 0;
+    return z;
+}
 static void sent(const char *w, int l, const ta_seg_t *s, int n) {
     uint32_t h = 2166136261u, c = 0, o[4] = { 0 };
-    for (int i = 0; i < n; i++) for (uint32_t e = s[i].s[l]; e < s[i].e[l]; e++) { const uint32_t *p = ta_entry(l, e); shown(l, p); if (again(o, p)) continue; c++; for (int j = 0; j < N_(p); j++) h = FNV(h, p[j]); }
+    for (int i = 0; i < n; i++) for (uint32_t e = s[i].s[l]; e < s[i].e[l]; e++) { const uint32_t *p = unread(fr_[l].hd[0], ta_entry(l, e)); shown(l, p); if (again(o, p)) continue; c++; for (int j = 0; j < N_(p); j++) h = FNV(h, p[j]); }
     nsent++; hsent = FNV(FNV(hsent, h), c);
     if (c) printf("RS %s %d %lu %08lx\n", w, l, (unsigned long)c, (unsigned long)h);
 }
@@ -151,6 +158,13 @@ void __wrap_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s) {
 static uint32_t nkept, klen[DC_TP_MAX + 1], krun;
 void __real_dc_strip_go(const dc_tp_t *q);
 void __wrap_dc_strip_go(const dc_tp_t *q) { if (q == tpq) { klen[krun]++; krun = 0; } krun++; nkept++; __real_dc_strip_go(q); }
+#endif
+/* strips through the store queues: how many of each loop */
+#if __has_include("dc_sqrun.h")
+#include "dc_sqrun.h"
+static uint32_t nsq[3];
+#define SQL(i, f) dc_sqloop_t __real_##f, __wrap_##f; void __wrap_##f(const dc_strip_k_t *k, const uint32_t *r, uint32_t *d, const uint32_t *e) { nsq[i]++; __real_##f(k, r, d, e); }
+SQL(0, dc_strip_fq) SQL(1, dc_strip_nq) SQL(2, dc_strip_hq)
 #endif
 /* ---- a white texture: with alpha 0x80 (its state's alpha test cannot fail), another with none known (punch-through) */
 static void textures(void) {
@@ -343,7 +357,7 @@ static void line(int f, uint32_t i, uint32_t key) {
         if (l == 0 && f * 1000 + (int)i <= RUN_DUMP) printf("RD vn %d open %d last %08lx on %d end %lu list %d\n", vn, strip_open, strip_open ? (unsigned long)strip_last[0] : 0ul, vb.on, (unsigned long)vq_end, vq_list);
 #endif
         const int now = wsent == nsent, on = ta_cnt[l] >= was[l] && (now || (!anew && l != strm_l && was[l]));   /* on: the list only grew, though another one may have been sent */
-        if (on) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = ta_entry(l, j); if (again(hd[l], p)) { if (twice[l] < 2048) twl[l][twice[l]++] = (uint16_t)j; ntwice++; continue; } if (now) { e++; for (int x = 0; x < N_(p); x++) h = FNV(h, p[x]); } }
+        if (on) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = unread(hd[l][0], ta_entry(l, j)); if (again(hd[l], p)) { if (twice[l] < 2048) twl[l][twice[l]++] = (uint16_t)j; ntwice++; continue; } if (now) { e++; for (int x = 0; x < N_(p); x++) h = FNV(h, p[x]); } }
         else { memset(hd[l], 0, 16); if (anew || ta_cnt[l] < was[l]) twice[l] = 0; }   /* (a new list) */
         was[l] = ta_cnt[l]; s = FNV(FNV(s, ta_cnt[l] - twice[l]), ta_less[l] - twice[l] * TA_ENTRY_VRAM);
         uint32_t to = ~0u;
@@ -373,6 +387,9 @@ volatile uint32_t run_upd;
 #endif
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
+#ifdef DC_SQ_MIN
+    mmu_init_basic(); if (!dc_sqs.k) printf("PVRRUN: no store-queue window\n");
+#endif
     dc_gs_pvr_init();
     static uint64_t priv[0x400];
     priv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);
@@ -446,6 +463,9 @@ int main(int argc, char **argv) {
         printf("RG %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %08lx", (unsigned long)fr_[l].g); printf("\n"); memset(fr_, 0, sizeof fr_); fall = fn_ = 0;
     }
     printf("PVRNEW: lit meshes again at another place %lu\n", (unsigned long)nring);
+#ifdef DC_SQ_MIN
+    printf("PVRNEW: runs through the store queues: fog %lu, none %lu, 16-bit u v %lu\n", (unsigned long)nsq[0], (unsigned long)nsq[1], (unsigned long)nsq[2]);
+#endif
     printf("PVRRUN: frames %d meshes %lu hash %08lx lists sent %lu\n", RUN_FRAMES, (unsigned long)meshes, (unsigned long)hsent, (unsigned long)nsent);
     printf("PVRNEW: runs %lu, left to the old calls %lu, opened %lu: culled %lu, clipped %lu, alpha table %lu, lowest alpha %lu, streaming %lu, orthographic %lu, untextured %lu, the screen's copy %lu; meshes behind a stream %lu, flushes %lu, headers twice %lu\n", (unsigned long)took,
            (unsigned long)left_, (unsigned long)copen, (unsigned long)ccull, (unsigned long)cclip, (unsigned long)ctab, (unsigned long)cavm, (unsigned long)cgone, (unsigned long)corth, (unsigned long)cflat, (unsigned long)cread, (unsigned long)streams, (unsigned long)(S.flush_scn + S.flush_pool + S.flush_opb + S.flush_vb + S.flush_vram), (unsigned long)ntwice);

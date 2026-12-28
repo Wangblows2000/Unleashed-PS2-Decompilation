@@ -13,6 +13,9 @@
  * at a strip's end (SHLR's T) the entry gets another, outside the loop.  MOVCA.L comes before every other store to its line: a store in front of it
  * fills the line from memory, and is lost if the line leaves the cache in between.  The loop has read one record more than the batch has when it ends (as DC_NM1_TA / _LIT:
  * 20 / 24 bytes; any bits do no harm).  The first half round has no vertex before it: its fog word goes to entry 0, which gets its own a half later (r12: r14's first step).
+ * dc_strip_fq / _nq / _hq: the same into the store queues, d in dc_sqmmu.c's window (docs/VU1.md "Strip entries through the store queues"): dc_strip.c put_strips.  An entry goes
+ * out (PREF) in the half round behind its own, when the strip's end has had its other command word.  The first half round has no entry before it: r14 is below the stack
+ * there (its fog word and its PREF do nothing), and steps from there (r12; r9 without fog).  At the end a store to the last entry's queue, which waits until it has left.
  * r0 0xE0000000  r1 uv  r2 fog  r3 colour  r4 records  r5 0xF0000000  r6 ends  r8 cm  r9 x80  r10 co  r11 fogmask  r13 prefetch  fr4 fr5 uv  fr6 fr7 fa fb  fr12-fr15 ua ub va vb */
 /* void dc_ball_m(const float *p, const uint16_t *q, uint32_t n, uint8_t *o, const float *k): n >= 1 batches' spheres (dc_nnmesh_pk_t from q on) against dc_strip.c's S.p, a byte each:
  * tests()' bits.  p: four edges (three of the normal, the radius', the constant), the near plane, the far limit; k: the radius' factors of near and far, their constants, then the
@@ -28,10 +31,13 @@
 #define END(n) "	.size _" #n ",.-_" #n "\n"
 __asm__(
     "	.pushsection .text\n"
+    ".macro CA d\n.if SQ\n	mov.l	r0,@\\d\n.else\n	movca.l	r0,@\\d\n.endif\n.endm\n"
+    ".macro STEP d, two\n.if SQ & \\two\n	add	r9,\\d\n.else\n	add	#60,\\d\n.endif\n.endm\n"
+    ".macro SENT e, two=0\n.if SQ\n	pref	@\\e\n.if \\two\n	mov	#60,r9\n.endif\n.endif\n.endm\n"
     ".macro HALF10 a, b, c, q, na, nb, nc, nq, nv, d, e, end, next, two=0\n"
     ".if \\two\n	add	r12,\\d\n.else\n	add	#60,\\d\n.endif\n"
     ".if \\two\n	mov	#60,r12\n.endif\n"
-    "	movca.l	r0,@\\d\n	add	#24,\\d\n	shlr	r6\n	fadd	fr15,fr5\n"
+    "	CA	\\d\n	add	#24,\\d\n	shlr	r6\n	fadd	fr15,fr5\n"
     "	mov.w	@r4+,r1\n	fadd	fr13,fr4\n	fmul	\\q,\\q\n	fmov.s	fr5,@-\\d\n"
     "	lds	r1,fpul\n	fadd	fr6,\\nq\n	fmov.s	fr4,@-\\d\n	float	fpul,fr4\n"
     "	mov.w	@r4+,r1\n	and	r8,r3\n	pref	@r13\n	fsrra	\\q\n"
@@ -40,12 +46,12 @@ __asm__(
     "	fmul	\\q,\\a\n	fmov.s	@r4+,\\nc\n	mov.l	r3,@(12,\\d)\n	fmul	\\q,\\b\n"
     "	sts	fpul,r2\n	fmul	fr12,fr4\n	fmov.s	\\b,@-\\d\n	fmul	fr7,\\q\n"
     "	fldi1	\\nq\n	fmul	fr14,fr5\n	xor	r9,r2\n	ftrv	xmtrx,\\nv\n"
-    "	and	r11,r2\n	mov.l	@r4+,r3\n	mov.l	r2,@(24,\\e)\n	\\end	\\next\n"
+    "	and	r11,r2\n	mov.l	@r4+,r3\n	mov.l	r2,@(24,\\e)\n	SENT	\\e\n	\\end	\\next\n"
     "	fmov.s	\\a,@-\\d\n"
     ".endm\n"
-    ".macro HALF00 a, b, c, q, na, nb, nc, nq, nv, d, e, end, next\n"
-    "	add	#60,\\d\n	mov.w	@r4+,r1\n	shlr	r6\n	movca.l	r0,@\\d\n"
-    "	add	#24,\\d\n	lds	r1,fpul\n	and	r8,r3\n	fadd	fr15,fr5\n"
+    ".macro HALF00 a, b, c, q, na, nb, nc, nq, nv, d, e, end, next, two=0\n"
+    "	STEP	\\d, \\two\n	mov.w	@r4+,r1\n	shlr	r6\n	CA	\\d\n"
+    "	SENT	\\e, \\two\n	add	#24,\\d\n	lds	r1,fpul\n	and	r8,r3\n	fadd	fr15,fr5\n"
     "	mov.w	@r4+,r1\n	fadd	fr13,fr4\n	pref	@r13\n	fmov.s	fr5,@-\\d\n"
     "	fmul	\\q,\\q\n	fmov.s	fr4,@-\\d\n	float	fpul,fr4\n	add	#20,r13\n"
     "	fmov.s	@r4+,\\na\n	lds	r1,fpul\n	fsrra	\\q\n	float	fpul,fr5\n"
@@ -80,9 +86,9 @@ __asm__(
     "	ftrv	xmtrx,\\nv\n	add	#8,r4\n	fmov.s	\\b,@-\\d\n	\\end	\\next\n"
     "	fmov.s	\\a,@-\\d\n"
     ".endm\n"
-    ".macro HALFUV a, b, c, q, na, nb, nc, nq, nv, d, e, end, next\n"
-    "	add	#60,\\d\n	shlr	r6\n	mov.w	@r4+,r1\n	fadd	fr13,fr4\n"
-    "	movca.l	r0,@\\d\n	fldi1	\\nq\n	add	#16,\\d\n	fadd	fr15,fr5\n"
+    ".macro HALFUV a, b, c, q, na, nb, nc, nq, nv, d, e, end, next, two=0\n"
+    "	STEP	\\d, \\two\n	shlr	r6\n	mov.w	@r4+,r1\n	fadd	fr13,fr4\n"
+    "	CA	\\d\n	SENT	\\e, \\two\n	fldi1	\\nq\n	add	#16,\\d\n	fadd	fr15,fr5\n"
     "	pref	@r13\n	flds	fr4,fpul\n	and	r8,r3\n	fmul	\\q,\\q\n"
     "	sts	fpul,r2\n	flds	fr5,fpul\n	or	r10,r3\n	sts	fpul,r12\n"
     "	add	#20,r13\n	mov.l	r3,@(8,\\d)\n	add	r11,r2\n	shlr16	r2\n"
@@ -96,7 +102,8 @@ __asm__(
     ".macro HALF fog, lit, uv, r:vararg\n"
     ".if \\uv\n	HALFUV \\r\n.elseif \\fog\n.if \\lit\n	HALF11 \\r\n.else\n	HALF10 \\r\n.endif\n.else\n.if \\lit\n	HALF01 \\r\n.else\n	HALF00 \\r\n.endif\n.endif\n"
     ".endm\n"
-    ".macro STRIP name, fog, lit=0, uv=0\n"
+    ".macro STRIP name, fog, lit=0, uv=0, sq=0\n"
+    "	.set	SQ,\\sq\n"
     "	.align 5\n"
     "	.global \\name\n"
     "\\name:\n"
@@ -112,12 +119,14 @@ __asm__(
     "	mov.l	@r3+,r11\n	fmov.s	@r4+,fr1\n	fmul	fr14,fr5\n	fmov.s	@r4+,fr2\n	mov.l	@r3+,r9\n"
     "	ftrv	xmtrx,fv0\n"
     ".if \\lit\n	add	#88,r13\n	add	#8,r4\n.else\n	add	#84,r13\n	mov.l	@r4+,r3\n.endif\n"
-    ".if \\fog\n	add	#4,r14\n	mov	#28,r12\n.else\n	add	#-28,r14\n.endif\n"
+    ".if \\sq\n	mov	r15,r14\n	add	#-28,r14\n"
+    ".if \\fog\n	mov	r7,r12\n	add	#92,r12\n	sub	r14,r12\n.else\n	mov	r7,r9\n	add	#92,r9\n	sub	r14,r9\n.endif\n"
+    ".elseif \\fog\n	add	#4,r14\n	mov	#28,r12\n.else\n	add	#-28,r14\n.endif\n"
     ".if \\uv\n	mov	#-128,r11\n	shll8	r11\n	extu.w	r11,r11\n.endif\n"
     "	.align	2\n"
     "1:	HALF \\fog, \\lit, \\uv, fr0, fr1, fr2, fr3, fr8, fr9, fr10, fr11, fv8, r7, r14, bt/s, 3f\n"
     "2:\n"
-    ".if \\fog\n	HALF \\fog, \\lit, \\uv, fr8, fr9, fr10, fr11, fr0, fr1, fr2, fr3, fv0, r14, r7, bf/s, 1b, 1\n"
+    ".if \\fog | \\sq\n	HALF \\fog, \\lit, \\uv, fr8, fr9, fr10, fr11, fr0, fr1, fr2, fr3, fv0, r14, r7, bf/s, 1b, 1\n"
     ".else\n	HALF \\fog, \\lit, \\uv, fr8, fr9, fr10, fr11, fr0, fr1, fr2, fr3, fv0, r14, r7, bf/s, 1b\n.endif\n"
     "	mov.l	r5,@-r14\n	tst	r6,r6\n	bf/s	1b\n	add	#4,r14\n"
     "	mov.l	@r15,r1\n	mov.l	@r1+,r6\n	tst	r6,r6\n	bf/s	1b\n	mov.l	r1,@r15\n"   /* the next batch */
@@ -125,13 +134,15 @@ __asm__(
     ".if \\fog\n"                                             /* the last one's fog word */
     "	fadd	fr6,fr11\n	mov	r14,r7\n	fmov.s	@r15+,fr15\n	fmov.s	@r15+,fr14\n	ftrc	fr11,fpul\n	fmov.s	@r15+,fr13\n	fmov.s	@r15+,fr12\n"
     "	mov.l	@r15+,r14\n	sts	fpul,r2\n	mov.l	@r15+,r13\n	xor	r9,r2\n	mov.l	@r15+,r12\n	and	r11,r2\n	mov.l	r2,@(24,r7)\n"
+    ".if \\sq\n	pref	@r7\n	mov.l	r2,@r7\n.endif\n"
     ".else\n"
+    ".if \\sq\n	pref	@r14\n	mov.l	r0,@r14\n.endif\n"
     "	fmov.s	@r15+,fr15\n	fmov.s	@r15+,fr14\n	fmov.s	@r15+,fr13\n	fmov.s	@r15+,fr12\n	mov.l	@r15+,r14\n	mov.l	@r15+,r13\n	mov.l	@r15+,r12\n"
     ".endif\n"
     "	mov.l	@r15+,r11\n	mov.l	@r15+,r10\n	mov.l	@r15+,r9\n	rts\n	mov.l	@r15+,r8\n"
     "3:	mov.l	r5,@-r7\n	tst	r6,r6\n	bf/s	2b\n	add	#4,r7\n"
     "	mov.l	@r15,r1\n	mov.l	@r1+,r6\n	tst	r6,r6\n	bf/s	2b\n	mov.l	r1,@r15\n"
-    ".if \\fog\n	fmov	fr3,fr11\n	bra	4b\n	mov	r7,r14\n.else\n	bra	4b\n	nop\n.endif\n"
+    ".if \\fog\n	fmov	fr3,fr11\n	bra	4b\n	mov	r7,r14\n.elseif \\sq\n	bra	4b\n	mov	r7,r14\n.else\n	bra	4b\n	nop\n.endif\n"
     ".endm\n"
     SEC(dc_strip_f)
     "	STRIP _dc_strip_f, 1\n"
@@ -142,6 +153,15 @@ __asm__(
     SEC(dc_strip_h)
     "	STRIP _dc_strip_h, 0, 0, 1\n"
     END(dc_strip_h)
+    SEC(dc_strip_fq)
+    "	STRIP _dc_strip_fq, 1, 0, 0, 1\n"
+    END(dc_strip_fq)
+    SEC(dc_strip_nq)
+    "	STRIP _dc_strip_nq, 0, 0, 0, 1\n"
+    END(dc_strip_nq)
+    SEC(dc_strip_hq)
+    "	STRIP _dc_strip_hq, 0, 0, 1, 1\n"
+    END(dc_strip_hq)
     SEC(dc_lit_f)
     "	STRIP _dc_lit_f, 1, 1\n"
     END(dc_lit_f)
