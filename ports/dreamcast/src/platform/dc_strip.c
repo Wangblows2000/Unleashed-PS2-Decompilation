@@ -62,6 +62,10 @@ AI float iroot(const float x) { return 1.0f / root(x); }
 /* the lit programs' light matrix (columns, lane 3: 0 0 0 1) and colour matrix, as dc_skin_n / dc_skin_c want them; 0 = other ones.
  * N, V: a rigid mesh's (dc_lit_l, dc_lit_e): L for the records' normals, the environment map's u in lane 3 and v */
 static struct { float L[16], C[16], N[16], V[4]; uint32_t a; } SL __attribute__((aligned(32)));
+/* a kept lit mesh's C, N, a and environment rows, by the place of its rows; SLr: the rows whose lights SL and S.E hold now (NULL: none's) */
+typedef struct { float C[16], N[16], E[8]; uint32_t a, r_[7]; } __attribute__((aligned(32))) dc_tpl_t;
+static dc_tpl_t lk[DC_TP_MAX + 1];
+static const dc_rows_t *SLr;
 NI int lights(const dc_vu1_t *v, const int two) {           /* two: the second layer's factors and caps */
     const dc_vq_t *const m = v->mem;
     const float *const L = m[1016].f, *const c0 = m[1020].f, *const fc = m[two ? 500 : 496].f, *const fa = m[two ? 501 : 497].f;
@@ -83,6 +87,7 @@ NI int lights(const dc_vu1_t *v, const int two) {           /* two: the second l
             }
         }
     }
+    SLr = NULL;
     float a = c0[15] * fa[3];
     SL.C[12] = c0[12] * fa[0] * 0x1p24f; SL.C[13] = c0[13] * fa[1] * 0x1p24f; SL.C[14] = c0[14] * fa[2] * 0x1p24f; SL.C[15] = a * 0x1p24f;
     const u32a *const c = (const u32a *)SL.C;
@@ -138,6 +143,7 @@ NI int rows_more(const dc_vu1_t *const v, dc_rows_t *const r, const uint32_t key
             if (((E[2] | E[6] | E[10]) << 1) | (E[14] ^ 0x3F800000u)) { ST(dc_strip_stats.r_env++); return 0; }
             for (int j = 0; j < 4; j++) { const float x = j < 3 ? ns : 1.0f; S.E[0][j] = e[4 * j] * x; S.E[1][j] = e[4 * j + 1] * x; }
         }
+        SLr = r;
     }
     if (r->orth) {
         if ((r->R[3][3] != 1.0f) | !(r->hi > 1.0f) | !(r->lo < 1.0f) | skin) return 0;
@@ -177,7 +183,7 @@ NI int rows(const dc_vu1_t *v, const uint32_t key) {
     dc_rows_t *const r = rows_at();
     S.tgen = ~0u; S.grid = NULL; S.mr = NULL;
     r->gen = dc_vu1_kgen; r->gz = m[506].u[2]; r->gw = m[506].u[3]; r->fam = 0; r->cull = PVR_CULLING_SMALL;
-    r->xu = r->xv = 0.0f; r->wok = 0;
+    r->xu = r->xv = 0.0f; r->wok = 0; r->r_[0] = 0;
     if (dc_vu1_cnew && !(skin && (fam & (DC_STRIP_ENV | DC_STRIP_TWO)))) return 0;   /* (two layers: the program loads them for each batch) */
     rows_mul(r->R, m[508].f, m[730].f, nc);
     const float *const f24 = m[218].f, *const f25 = m[219].f;
@@ -805,7 +811,7 @@ NI float zf(const float q) {
     return (float)(((int32_t)(A + (Z[3] - A * W[3]) * q) & 0xFFFFFF) >> 1) * 2.0f;
 }
 #ifndef DC_NOSTATS
-#define ROOM_CHK(fr) do { static uint32_t bad; if ((fr) > 0 && gs_pvr_vu_low((uint32_t)(fr)) && ++bad <= 4) printf("PVR-GUARD strip run: %ld entries free by its count, fewer in the pool #%lu\n", (long)(fr), (unsigned long)bad); } while (0)
+#define ROOM_CHK(fr) do { static uint32_t bad; if ((fr) > 0 && (fr) < 1 << 24 && gs_pvr_vu_low((uint32_t)(fr)) && ++bad <= 4) printf("PVR-GUARD strip run: %ld entries free by its count, fewer in the pool #%lu\n", (long)(fr), (unsigned long)bad); } while (0)
 #else
 #define ROOM_CHK(fr) ((void)0)
 #endif
@@ -850,23 +856,26 @@ AI uint32_t close_by(const dc_nnmesh_pk_t *const t) {
     near_q(w);
     return 1;
 }
-AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2], const uint32_t c0) {
+/* the programs' entries for the first batch and the later ones: [NC, ITOF, ENV, LIT] */
+static const uint8_t PC[16][2] = { { 24, 96 }, { 34, 110 }, { 0, 0 }, { 34, 120 }, { 0, 0 }, { 34, 112 }, { 0, 0 }, { 34, 120 },
+                                   { 47, 93 }, { 47, 96 }, { 0, 0 }, { 47, 107 }, { 0, 0 }, { 47, 98 }, { 0, 0 }, { 47, 110 } };
+enum { KEPT = 1 << 28 };                                          /* fr of a kept mesh: its room is kept free (gs_pvr_tp_new) */
+/* q: a kept lit mesh (dc_strip_lit): state, rows, room and whole()'s answer are there, v's registers are not touched */
+AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2], const uint32_t c0, const dc_tp_t *const q) {
     const float *const grid = h->grid;
     const uint32_t lit = fam & DC_STRIP_LIT, nc = (fam & 7) == DC_STRIP_NC, key = lit ? fam | (uint32_t)h->fmt << 8 : fam, sw = lit ? 6 : 5;
-    /* the programs' entries for the first batch and the later ones: [NC, ITOF, ENV, LIT] */
-    static const uint8_t PC[16][2] = { { 24, 96 }, { 34, 110 }, { 0, 0 }, { 34, 120 }, { 0, 0 }, { 34, 112 }, { 0, 0 }, { 34, 120 },
-                                       { 47, 93 }, { 47, 96 }, { 0, 0 }, { 47, 107 }, { 0, 0 }, { 47, 98 }, { 0, 0 }, { 47, 110 } };
     static const uint8_t P2[2][2] = { { 36, 187 }, { 36, 191 } };
     const uint8_t *const pcs = fam & DC_STRIP_TWO ? P2[fam >> 5 & 1] : PC[(fam >> 3 & 7) | nc << 3];
     const uint32_t first = pcs[0], cont = pcs[1];
     /* the packet's GIF tags (dc_vu1.c nm_ht); the opening one's NLOOP asks for ROOM entries */
     enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
-    const uint32_t pc = v->tpc & 0x7FF;
+    const uint32_t pc = q ? 0 : v->tpc & 0x7FF;
     int st = 0;                                                   /* != 0: no strip batch open yet */
-    if (__builtin_expect(((pc != first) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0), 0)) { ST(dc_strip_stats.r_state++); return 0; }
+    if (__builtin_expect((((pc != first) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0)) & (uint32_t)(q == NULL), 0)) { ST(dc_strip_stats.r_state++); return 0; }
     int32_t fr = 0;                                               /* entries left in unused chunks, at least (0: not known) */
-    if (!dc_vu1_ta_sopen && (fr = gs_pvr_vu_run(0x1C, &S, (int)(pair > ROOM ? pair : ROOM)))) { st = 3; pair = 0; }
+    if (q) { st = 3; fr = KEPT; }
+    else if (!dc_vu1_ta_sopen && (fr = gs_pvr_vu_run(0x1C, &S, (int)(pair > ROOM ? pair : ROOM)))) { st = 3; pair = 0; }
     else if (!dc_vu1_ta_sopen && (st = gs_pvr_vu_state(rt)) <= 0) {
         if (!st) { ST(dc_strip_stats.r_state++); return 0; }
         const uint32_t *p = *pp;                                  /* nothing of this state is drawn: all batches done, before matrices, strips, room */
@@ -878,7 +887,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         return nt;
     }
     __builtin_prefetch(t);                                        /* (the first batches, read behind the rows and the planes) */
-    if (STALE(v, key) && !rows(v, key)) { ST(dc_strip_stats.r_rows++); return 0; }
+    if (!q && (STALE(v, key) | (lit & (uint32_t)(SLr != S.r) << 3)) && !rows(v, key)) { ST(dc_strip_stats.r_rows++); return 0; }   /* (a kept mesh's lights may be the last made) */
     __builtin_prefetch(*pp);
     const uint32_t la = lit ? SL.a : 0;                           /* (an entry's z is 0 there) */
     const uint32_t cull = S.r->cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
@@ -903,10 +912,11 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         const u32a *const R = (const u32a *)r, *const Q = (const u32a *)S.win, *const N = (const u32a *)S.nw;
         static struct { uint32_t in; float lo, hi; } L1;          /* the first layer's, and the depth range it was given with: the same rows, area and mesh; the range only grows, but in another scene (no room between the layers) it is that one's */
         in = 0;
-        if ((fam & DC_STRIP_LAYER2) && S.qlo <= L1.lo && S.qhi >= L1.hi) in = L1.in;
+        if (q) in = S.r->wok == S.wgen ? q->in : 0;
+        else if ((fam & DC_STRIP_LAYER2) && S.qlo <= L1.lo && S.qhi >= L1.hi) in = L1.in;
         else if (((uint32_t)w & (S.r->orth ^ 1)) && !((R[0] ^ N[0]) | (R[1] ^ N[1]) | (R[2] ^ N[2]) | (R[3] ^ N[3]))) in = whole(h, nc);
         L1.in = in; L1.lo = S.qlo; L1.hi = S.qhi;
-        if ((in & W_OUT) && nt == h->nb) {                        /* (a part of it: batch by batch) */
+        if ((in & W_OUT) && nt == h->nb && !q) {                        /* (a part of it: batch by batch) */
             *pp += sw * h->nv;
             ran(v, fam, nc, pc, first, cont, top[(c0 + nt - 1) & 1]);
             ST(dc_strip_stats.runs++; dc_strip_stats.batches += nt; dc_strip_stats.out += nt);
@@ -1059,16 +1069,16 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     }
     if (!c) return 0;
     *pp = p;
-    ran(v, fam, nc, pc, first, cont, top[(c0 + c - 1) & 1]);
+    if (!q) ran(v, fam, nc, pc, first, cont, top[(c0 + c - 1) & 1]);
     ST(dc_strip_stats.runs++; dc_strip_stats.batches += c; dc_strip_stats.verts += nv; dc_strip_stats.entries += ne;
        if (lit) { dc_strip_stats.lruns++; dc_strip_stats.lbatches += c; dc_strip_stats.lverts += nv; });
     return c;
 }
-NI uint32_t runs(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
+NI uint32_t runs(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2], const dc_tp_t *const q) {
     uint32_t c = 0;
     do {
         again = 0;
-        c += strip_run(v, fam, h, t + c, nt - c, pp, top, c);
+        c += strip_run(v, fam, h, t + c, nt - c, pp, top, c, q);
         if (S.r->cull != PVR_CULLING_SMALL) gs_pvr_vu_cull_end();
     } while (__builtin_expect((again != 0) & (uint32_t)(c < nt), 0));
     return c;
@@ -1112,7 +1122,7 @@ NI uint32_t strip_two(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         const dc_nnmesh_pk_t *const b = t + done;
         nb = slice(&b->ns, sizeof *b / 4, nt - done); drew = 0;
         layer(v, 0);
-        c = runs(v, one, h, b, nb, pp, tb);
+        c = runs(v, one, h, b, nb, pp, tb, NULL);
         pair = 0;
         if (!c) break;
         if ((pc & 0x7FF) == 36) memcpy(v->vf[28], &v->mem[1012], 64);     /* (loaded by the first batch) */
@@ -1120,7 +1130,7 @@ NI uint32_t strip_two(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
             const uint32_t c1 = c;
             v->tpc = pc; *pp = p;
             layer(v, 1);
-            c = runs(v, fam | DC_STRIP_LAYER2, h, b, c1, pp, tb);
+            c = runs(v, fam | DC_STRIP_LAYER2, h, b, c1, pp, tb, NULL);
             ST(dc_strip_stats.half += c1 - c);
             if (!c) { v->tpc = pc; v->tops = tops; }              /* (a layer that draws nothing took all its batches) */
         }
@@ -1138,7 +1148,7 @@ uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     DC_TP_SYNC();
     if (dc_vu1_ta_sopen && (gs_pvr_vu_fgen & 7) == 4) dc_vu1_ta_close();   /* (a run with the table's fog, gs_pvr_vu_run_open: a new one asks again, under the same header if it may) */
     mine(1);
-    const uint32_t c = fam & DC_STRIP_TWO ? strip_two(v, fam, h, t, nt, pp, top) : runs(v, fam, h, t, nt, pp, top);
+    const uint32_t c = fam & DC_STRIP_TWO ? strip_two(v, fam, h, t, nt, pp, top) : runs(v, fam, h, t, nt, pp, top, NULL);
     mine(0);
     return c;
 }
@@ -1216,7 +1226,6 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
     return 2 - near;
 }
 enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };                       /* strip_run's */
-enum { KEPT = 1 << 28 };                                          /* fr of a kept mesh: its room is kept free (gs_pvr_tp_new) */
 /* the GS vertex registers at the end of plain_go's batch, from its last vertex: the entry, its colour before the state's */
 static struct { const uint32_t *e, *c; uint32_t m; } LR;       /* m: u's bits of the entry's word */
 void dc_strip_regs(void) {
@@ -1342,14 +1351,14 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
 /* A record instead of the strips, on dc_strip_plain's state.  Later nothing can be asked again (the registers and the constants are the next meshes'), so only a mesh whose
  * every batch plain_go is certain to take: no far plane in it, no alpha the state refuses, room for all of it, and with a depth beyond the range known (its sample then moves the fit
  * when the strips are made, before anything else reads it) only where gs_pvr's merge cannot refuse it (zends, gs_pvr_tp_new).  A batch
- * behind the near plane, across it or across the clipper's window is taken, but its room asked for.  0: not one to keep, nothing done */
+ * behind the near plane, across it or across the clipper's window is taken, but its room asked for.  0: not one to keep, nothing done; 1: nothing of it shows; 2: a record */
 /* the GS Z of the rows' line (zf's, not cut to 24 bits) at both ends of the range known; 0: it falls, or leaves the 24 bits between w = b and w = f */
 NI uint32_t zends(float *const o, const float b, const float f) {
     const float *const Z = S.r->R[2], *const W = S.r->R[3], a0 = fabsf(W[0]), a1 = fabsf(W[1]), a2 = fabsf(W[2]);
     const int j = a0 > a1 ? (a0 > a2 ? 0 : 2) : (a1 > a2 ? 1 : 2);
     const float A = Z[j] / W[j], B = Z[3] - A * W[3];
     o[0] = A + B * S.qlo; o[1] = A + B * S.qhi;
-    return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 16.0f * f) & (uint32_t)(A * b + B <= 16777200.0f * b);   /* (16: zf rounds another way) */
+    return (uint32_t)(B > 0.0f) & (uint32_t)(A * f + B >= 0.0f) & (uint32_t)(A * b + B <= 16777200.0f * b);   /* (zf cuts to 24 bits: below 0 it would come back at the top) */
 }
 /* what a batch of n vertices may take if it is cut: 12 entries a triangle (the convex most) and 24 for rounding's; more of those only out of the chunks TP_LEFT leaves.
  * Not NEAR_MAX and a chunk each: a list fills its chunks without a gap, and eight such batches asked for more than the pool holds, so meshes near the edge were never kept */
@@ -1358,6 +1367,7 @@ static uint32_t kin;                    /* keep's other answer, kept or not: who
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     dc_rows_t *const K = S.r;
     const float *const W = K->R[3], *const g = h->grid, s = g[3];
+    const uint32_t lit = K->fam & DC_STRIP_LIT, la = lit ? SL.a : 0;      /* (lit: one alpha for the mesh, an entry's z is 0) */
     kin = 0;
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
     const uint32_t in = whole(h, nc);                             /* most have no batch near the near plane or the window's edge */
@@ -1365,7 +1375,7 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     const float lo = K->lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
     uint32_t need = h->nv + 8, am, wide = 0;           /* (a header, a clip rectangle and the strip before it).  wide: some depth beyond the range known (0.1 % before its ends) */
     float bm = 3.0e38f, fm = 0.0f, zl[2];                         /* the nearest and the farthest w drawn */
-    if (in) { kin = in; am = dc_nm1_all(h)->am; goto kept; }
+    if (in) { kin = in; am = lit ? la : dc_nm1_all(h)->am; goto kept; }
     __builtin_prefetch(dc_nm1_batches(h));
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * KSLACK, n = len3(w0, w1, w2) * 1.001f;
@@ -1374,7 +1384,7 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     do {
         __builtin_prefetch(t + 4);
         const float r = (float)t->r, c = ((w0 * (float)t->q[0] + w1 * (float)t->q[1]) + w2 * (float)t->q[2]) + wc, d = r * n + e, b = c - d, f = c + d;
-        const uint32_t z = (uint8_t)t->z;
+        const uint32_t z = (uint8_t)t->z | la;
         if (z < am) am = z;
         if (!(f < S.r->hi)) { TP_NO(1); return 0; }
         if (!(b > lo)) {
@@ -1398,7 +1408,7 @@ kept:;
     q->in = kin;                                                  /* (the range known only grows until it is drawn) */
     __asm__("" : : : "memory");
     dc_tp_n++;                                                    /* (last: the record is whole) */
-    return 1;
+    return 2;
 }
 /* pp: plain_go's; top: strip_run's.  Returns the batches done, or kept: all (*pp is not moved then) */
 uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const uint32_t **const pp, const uint32_t top[2]) {
@@ -1421,11 +1431,45 @@ uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h
     if (c) { v->tops = top[(c - 1) & 1]; v->tpc = cont; }         /* ran */
     return c;
 }
+/* dc_strip_plain for a lit mesh of one layer, environment maps too: kept (h's batches come back) or 0, nothing done but the state: dc_strip_run.  Its lights go into a record beside its rows */
+uint32_t dc_strip_lit(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const uint32_t top[2]) {
+    const uint32_t nc = (fam & 7) == DC_STRIP_NC, key = fam | (uint32_t)h->fmt << 8, pc = v->tpc & 0x7FF;
+    const uint8_t *const pcs = PC[(fam >> 3 & 7) | nc << 3];
+    if (((pc != pcs[0]) & (pc != pcs[1])) | (uint32_t)(dc_vu1_ta_on == 0)) return 0;
+    if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
+    if (!gs_pvr_vu_run(0x1C, &S, ROOM) || ((STALE(v, key) | (uint32_t)(SLr != S.r)) && !rows(v, key)) || S.r->orth) { TP_NO(7); return 0; }
+    const uint32_t kept = keep(h, nc);
+    if (!kept) return 0;
+    dc_rows_t *const K = S.r;
+    if (kept == 2 && !K->r_[0]) {
+        dc_tpl_t *const l = &lk[K - rk];
+        K->r_[0] = 1; l->a = SL.a;
+        for (int i = 0; i < 16; i++) { l->C[i] = SL.C[i]; l->N[i] = SL.N[i]; }
+        if (fam & DC_STRIP_ENV) for (int i = 0; i < 4; i++) { l->E[i] = S.E[0][i]; l->E[4 + i] = S.E[1][i]; }
+    }
+    ran(v, fam, nc, pc, pcs[0], pcs[1], top[(h->nb - 1) & 1]);
+    return h->nb;
+}
+/* a kept lit mesh, on its rows */
+NI uint32_t lit_go(const dc_tp_t *const q, const uint32_t **const pp) {
+    static const uint32_t no[2];
+    if (SLr != S.r) {
+        const dc_tpl_t *const l = &lk[S.r - rk];
+        for (int i = 0; i < 16; i++) { SL.C[i] = l->C[i]; SL.N[i] = l->N[i]; }
+        SL.a = l->a; SLr = S.r;
+        if (S.r->fam & DC_STRIP_ENV) for (int i = 0; i < 4; i++) { S.E[0][i] = l->E[i]; S.E[1][i] = l->E[4 + i]; }
+    }
+    mine(1);
+    dc_strip_regs();                                              /* (a kept mesh before it: this one writes them itself, if it draws anything) */
+    const uint32_t c = runs(NULL, S.r->fam & 0xFF, q->h, dc_nm1_batches(q->h), q->h->nb, pp, no, q);
+    mine(0);
+    return c;
+}
 void dc_strip_go(const dc_tp_t *const q) {
     const dc_nm1_t *const h = q->h;
     if (S.r != q->K) { S.r = (dc_rows_t *)q->K; S.tgen = ~0u; S.grid = NULL; }
     const uint32_t *p = (const uint32_t *)(dc_nm1_batches(h) + h->nb);
-    const uint32_t c = plain_go(h, KEPT, &p, S.r->wok == S.wgen ? q->in : 0);
+    const uint32_t c = S.r->fam & DC_STRIP_LIT ? lit_go(q, &p) : plain_go(h, KEPT, &p, S.r->wok == S.wgen ? q->in : 0);
 #ifndef DC_NOSTATS
     static uint32_t bad;
     if (c != h->nb && ++bad <= 8) printf("VU1-GUARD kept mesh: %lu of %u batches drawn #%lu\n", (unsigned long)c, h->nb, (unsigned long)bad);

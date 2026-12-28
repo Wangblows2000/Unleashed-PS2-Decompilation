@@ -3384,7 +3384,7 @@ static uint32_t fix_a(uint32_t a) {   /* vertex alpha with FIX / forced-opaque /
     if (cur.textured && cur.decal && ((gs.c[cur.ctx].tex0 >> 34) & 1)) ca = 255;
     return ca;
 }
-static uint8_t alut_k[256]; static int alut_kv PVR_HOT = -1;   /* constant alpha table for the override cases of fix_a */
+static uint8_t alut_k[2][256]; static uint32_t alut_kl PVR_HOT = 0;   /* constant alpha tables for the override cases of fix_a: the last two values (a draw in two passes has one each), the last one's index */
 /* PT alpha table: the PVR keeps a punch-through fragment when its alpha >= PT_ALPHA_REF (0x80, one value per render),
  * the GS when its alpha >= need (TEST AREF: GEQUAL aref, GREATER / NOTEQUAL aref + 1).  Vertex alpha a -> a + 128 - need
  * (clamped): a vertex-alpha ramp over opaque texels is cut where the GS cuts it (the map is affine between the clamps,
@@ -3413,8 +3413,11 @@ static __attribute__((noinline)) void fk_alut(void) {   /* another alpha table t
     if (cur.use_fix || cur.force_a || (cur.textured && cur.decal)) {
         uint32_t k0 = fix_a(0), k1 = fix_a(255);
         if (k0 == k1) {   /* override active: alpha independent of the vertex */
-            if (alut_kv != (int)k0) { DC_TP_SYNC(); memset(alut_k, (int)k0, sizeof alut_k); alut_kv = (int)k0; }
-            fk.alut = alut_k;
+            if (alut_k[alut_kl][0] != k0) {
+                alut_kl ^= 1;
+                if (alut_k[alut_kl][0] != k0) { DC_TP_SYNC(); memset(alut_k[alut_kl], (int)k0, sizeof alut_k[0]); }   /* (.bss: both are 0's) */
+            }
+            fk.alut = alut_k[alut_kl];
         }
     }
 }
@@ -3887,7 +3890,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     if (d == ta_we[l]) d = ta_grow(l);
     k->d = d; k->dend = ta_we[l]; k->less = &ta_less[l];
     k->vs = 16 + (c0 >> 3 & 1 ? (c0 & 1 ? 4 : 8) : 0) + (c0 & 4);     /* as vu_consts */
-    if (q) { k->fogmask = q->fogmask; k->rgbor = q->rgbor; k->alut = q->alut; k->mode = q->mode; }   /* (the rest of k: gs_pvr_tp_flush; k's own ua .. vb are not a kept mesh's: nobody asks) */
+    if (q) { k->fogmask = q->fogmask; k->rgbor = q->rgbor; k->alut = q->alut; k->mode = q->mode; k->ua = ua; k->ub = ub; k->va = va; k->vb = vb_; }   /* (the rest of k: gs_pvr_tp_flush) */
     else fk_copy(k);
     if (tab) k->fogmask = 0;
     const uint32_t flat = !cur.textured, fog = k->fogmask, tl = k->rgbor;
@@ -3906,7 +3909,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     c->fb = *u4++; c->fa = *u4;
     const uint8_t *const at = k->alut;
     c->cm = ~0u; c->co = tl; c->fogmask = fog; s->fn = s->fns[fog != 0]; s->at = NULL;
-    if (at != c8lut) { if (at != alut_k) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)alut_kv << 24; } }   /* (fk_alut: alut_p rises from under 128 to over 127, alut_k is alut_kv) */
+    if (at != c8lut) { if (at == alut_p) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)*at << 24; } }   /* (fk_alut: alut_p rises from under 128 to over 127, alut_k's are one value) */
     s->od = 0; s->av = cur.avmin | (cur.avmin == 0);       /* (1: alpha 0 is told by a batch, dc_strip.c far_to) */
     k->zf = s->zi = s->zf = 1.0f; s->ln = r->lo;
     if (__builtin_expect(rs_z != 1.0f, 0)) {                     /* a depth step: as consts, the matrix by 1 / rs_z (not the next mesh's) */
