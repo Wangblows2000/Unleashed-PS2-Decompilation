@@ -315,8 +315,6 @@ _func_00516E20
 _func_00517F30
 _func_00517DF0
 _func_001ED7D0
-_vu1c_c7a466da
-_vu1c_d8dd38e2
 _func_001F9D00
 _func_00217440
 _func_00518310

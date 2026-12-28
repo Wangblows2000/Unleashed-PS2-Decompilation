@@ -473,7 +473,7 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 # objects, so the second link converges; a second miss fails the build and removes the ELF.
 build/pinned.txt: src/mem/pinned.txt
 	cp src/mem/pinned.txt $@
-COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt --textorder src/gametext/text_order.txt --gametext $(GAMETEXT) --sections build/native_secs.txt --hole build/hole.txt
+COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --objdir build/obj/vu0 --pinned build/pinned.txt --order src/mem/cold_order.txt --textorder src/gametext/text_order.txt --gametext $(GAMETEXT) --sections build/native_secs.txt --hole build/hole.txt
 PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned_ps2.pkl --report build/pinned.tsv --verify
 # hot set actually used: src/mem/hot.txt minus src/mem/demote.txt (boot-only resident code, docs/MEMORY_FIT.md section 17)
 build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
@@ -499,7 +499,7 @@ listcheck: $(OBJS)
 	python3 tools/place.py names src/gametext/text_order.txt $(filter build/obj/%.o,$(OBJS))
 build/native_secs.txt: $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/wide_ind.o build/game/stubs.o tools/place.py Makefile
 	python3 tools/place.py secs $@ $(filter %.o %.a,$^) $(KOS_BASE)/lib/dreamcast/libkallisti.a $(wildcard $(shell sh-elf-gcc -m4-single -ml -print-file-name=libc.a))
-build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
+build/cold.ld build/cold.objs &: build/native_secs.txt build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS) $(VU0_OBJS)
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
 comma := ,

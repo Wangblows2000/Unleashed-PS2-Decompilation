@@ -101,7 +101,7 @@ def native_sections(f):
         size[o, sec] = (int(z, 16), int(al)); lib.discard((o, sec)); where.setdefault(sec, []).append(o)
     return size, where, lib | twice                                              # lib: not for filling gaps
 
-def text_order(src, order_f, gametext, resident, defs, q, secs_f, hot_ld, placed_f, hole_f):
+def text_order(src, order_f, gametext, resident, defs, q, secs_f, hot_ld, placed_f, hole_f, paged=()):
     """the .text and .bss statements of the KOS script with the listed functions / objects in front, the script of the
     listed .data / .rodata objects (hot_ld) and the list tools/place.py check compares the link with (see --textorder)"""
     own = {}
@@ -134,6 +134,8 @@ def text_order(src, order_f, gametext, resident, defs, q, secs_f, hot_ld, placed
         if not n: continue
         k = 'b' if n.startswith('bss:') else 'd' if n.startswith('data:') else 't'
         o, _, base = n[{'b': 4, 'd': 5, 't': 0}[k]:].rpartition('.o:'); o = o + '.o' if o else ''
+        if k == 't' and '.text.' + base in paged:                                 # a VU program that is in .cold now: its slot is filled with others
+            print('coldsplit: %s: %s is in .cold: its line is left out' % (order_f, n)); continue
         if k == 't' and '_' + n in own and not fill:
             f = own['_' + n]
             if f not in done: done.add(f); last = [int(off, 16), n, '    %s(.text)' % q(f), f, [], n]; items['g'].append(last)
@@ -419,7 +421,7 @@ def main():
     anchor = '. = LOAD_OFFSET;\n'
     i = src.index(anchor) + len(anchor)
     if textorder:
-        src = text_order(src, textorder, gametext, [f for f in files if f not in link], defs, q, secs_f, out_ld[:-3] + '.hot.ld', out_ld[:-3] + '.placed', hole_f)
+        src = text_order(src, textorder, gametext, [f for f in files if f not in link], defs, q, secs_f, out_ld[:-3] + '.hot.ld', out_ld[:-3] + '.placed', hole_f, {sec for _, sec in cold_secs})
         i = src.index(anchor) + len(anchor)
     open(out_ld + '.tmp', 'w').write(src[:i] + '\n'.join(body) + '\n' + src[i:]); os.replace(out_ld + '.tmp', out_ld)
     print('coldsplit: hot %d bytes, cold %d bytes (%d objects in %d farm segments, %d sections) -> %s, %s (%d links rewritten)'
