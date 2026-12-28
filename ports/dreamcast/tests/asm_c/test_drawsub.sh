@@ -82,8 +82,20 @@ neg "node scale w" 's/M\[7\] = 0.0f;/;/'
 neg "node flags not read again" 's/^            f = DS_W32(nd);$/            ;/'
 neg "one node: parents from the base matrix" 's/s = DS_W32(NM_BASE) \& ~15u;/s = d;/'
 neg "one node: more than 16 above it" 's/if (k == 16) { __wrap_func_00527500(m, obj, n, trs); break; }/if (k == 16) break;/'
-neg "one node: bent arm or leg" 's/if (DS_W32(nd) \& 0x1E000u) { __real/if (DS_W32(nd) \& 0x1C000u) { __real/'
+neg "one node: bent arm or leg" 's/if (f \& 0x1E000u) { __real/if (f \& 0x1C000u) { __real/'
 neg "one node: flags not read again" 's/if (DS_W32(nd) \& 0x100000u) func_0051A470(m, 2);/if (f \& 0x100000u) func_0051A470(m, 2);/'
+export WAY=1     # only the test of the ways down to a node
+sed 's/^\( *\)ds_node((uint32_t)(uintptr_t)nm_way/\1extern long nm_steps; nm_steps++; &/' src/platform/dc_drawsub.c > $T/cnt.c; $CXX -o $T/c $H $T/cnt.c -x none && $T/c
+neg "way down: base matrix" 's/ | (nm_way.b\[j + 3\] ^ b\[j + 3\]);/;/'
+neg "way down: position" 's/ | (k\[2\] ^ t\[2\])//'
+neg "way down: turn" 's/ | (k\[6\] ^ t\[7\])//'
+neg "way down: scale" 's/ | (k\[9\] ^ t\[10\])//'
+neg "way down: word order" 's/q\[3\] = t\[4\];/q[3] = t[3];/; s/(k\[3\] ^ t\[4\])/(k[3] ^ t[3])/'
+neg "way down: length" 's/i < k \&\& i < nm_way.n/i < k/'
+neg "way down: levels left behind" 's/nm_way.n = k;/if (k > nm_way.n) nm_way.n = k;/'
+neg "way down: flagged nodes" 's/if (any \& 0x1C1000u) break;/;/'
+neg "way down: first level from the base" 's/i ? (uint32_t)(uintptr_t)nm_way.l\[i - 1\].m : /i > 1 ? (uint32_t)(uintptr_t)nm_way.l[i - 1].m : /'
+unset WAY
 export KEPT=1000   # only the test of the kept poses, so many seeds
 neg "kept pose: node positions" 's/s = dk_add(s, trs, n \* 12);/;/'
 neg "kept pose: last node" 's/s = dk_add(s, trs, n \* 12);/s = dk_add(s, trs, n * 12 - 12);/'

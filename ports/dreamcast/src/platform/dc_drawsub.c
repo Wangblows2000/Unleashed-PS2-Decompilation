@@ -380,20 +380,44 @@ uint32_t __wrap_func_0051D960(uint32_t pal, uint32_t st, uint32_t obj, uint32_t 
 }
 
 /* func_00527500 (m, object, n, trs): the matrix of one node: those above it (node +6, s16; -1: the base matrix) from the top down, each as in the
- * walk above.  A node of an arm or leg that is bent to a target (flags 0x1E000): the original, for it and what is above it. */
+ * walk above.  A node of an arm or leg that is bent to a target (flags 0x1E000): the original, for it and what is above it.
+ * Objects ask for node after node of one pose (Moray: 42 a update, 233 steps for 40 nodes), so the last way down is kept with a matrix per level.  A matrix is made of
+ * the base matrix and of the pose's words on the way to it, nothing else: as far as these are, bit for bit, those of the last way, its matrices are the answer.  All of
+ * them are read and compared each time, so a new pose, another object or memory used again needs no word from anybody. */
 #define NM_BASE 0x00873E20u    /* gp - 0x4150: base matrix */
+static struct { uint32_t b[16]; struct { float m[16]; uint32_t t[12]; } l[16]; uint32_t n; } nm_way __attribute__((aligned(16)));   /* (the matrix steps want 16) */
+/* the ten words ds_node reads: position, turn, scale */
+static inline __attribute__((always_inline)) uint32_t nm_other(const uint32_t *k, const uint32_t *t) {
+    return (k[0] ^ t[0]) | (k[1] ^ t[1]) | (k[2] ^ t[2]) | (k[3] ^ t[4]) | (k[4] ^ t[5]) | (k[5] ^ t[6]) | (k[6] ^ t[7]) | (k[7] ^ t[8]) | (k[8] ^ t[9]) | (k[9] ^ t[10]);
+}
 uint32_t __real_func_00527500(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t __wrap_func_00527500(uint32_t m, uint32_t obj, uint32_t n, uint32_t trs) {   /* argmask: 4 0 0 - */
     const uint32_t tab = DS_W32(obj + 0x30), d = m & ~15u;
-    uint32_t up[16], k = 0, s = d;
+    uint32_t up[16], k = 0, s = d, any = 0;
     for (;;) {
-        const uint32_t nd = tab + n * 0x90u;
-        if (DS_W32(nd) & 0x1E000u) { __real_func_00527500(m, obj, n, trs); break; }
-        up[k++] = n;
+        const uint32_t nd = tab + n * 0x90u, f = DS_W32(nd);
+        if (f & 0x1E000u) { __real_func_00527500(m, obj, n, trs); break; }
+        up[k++] = n; any |= f;
         n = (uint32_t)(int32_t)DS_S16(nd + 6);
         if (n == ~0u) {
             s = DS_W32(NM_BASE) & ~15u;             /* (it may overlap m: every step reads its source before it writes) */
-            break;
+            if (any & 0x1C1000u) break;
+            const uint32_t *const b = (const uint32_t *)(uintptr_t)s;
+            uint32_t i = 0, x = 0;
+            for (uint32_t j = 0; j < 16; j += 4) x |= (nm_way.b[j] ^ b[j]) | (nm_way.b[j + 1] ^ b[j + 1]) | (nm_way.b[j + 2] ^ b[j + 2]) | (nm_way.b[j + 3] ^ b[j + 3]);
+            if (x) for (uint32_t j = 0; j < 16; j++) nm_way.b[j] = b[j];
+            else while (i < k && i < nm_way.n && !nm_other(nm_way.l[i].t, (const uint32_t *)(uintptr_t)(trs + up[k - 1 - i] * 0x30u))) i++;
+            if (i < k) {
+                for (; i < k; i++) {
+                    const uint32_t *const t = (const uint32_t *)(uintptr_t)(trs + up[k - 1 - i] * 0x30u);
+                    uint32_t *const q = nm_way.l[i].t;
+                    q[0] = t[0]; q[1] = t[1]; q[2] = t[2]; q[3] = t[4]; q[4] = t[5]; q[5] = t[6]; q[6] = t[7]; q[7] = t[8]; q[8] = t[9]; q[9] = t[10];
+                    ds_node((uint32_t)(uintptr_t)nm_way.l[i].m, i ? (uint32_t)(uintptr_t)nm_way.l[i - 1].m : (uint32_t)(uintptr_t)nm_way.b, (uint32_t)(uintptr_t)t);
+                }
+                nm_way.n = k;
+            }
+            ds_copy(d, (uint32_t)(uintptr_t)nm_way.l[k - 1].m);
+            return 0;
         }
         if (k == 16) { __wrap_func_00527500(m, obj, n, trs); break; }
     }
