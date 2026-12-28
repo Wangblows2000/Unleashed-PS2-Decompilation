@@ -4,6 +4,8 @@ A work-in-progress **matching decompilation** of the PlayStation 2 version of *S
 (USA, `SLUS-21846`, executable `SLUS_218.46`). The goal is source code that the original compiler
 turns back into the original machine code, byte for byte.
 
+Do note, there's still around 1,000 ASM files in this repo, and the codebase is largely unorganized. While it does match, it's messy.
+
 ## Progress
 
 **100.00 % of in-scope functions matched** — 24,611 of 24,611 game functions (main executable + 11 code
