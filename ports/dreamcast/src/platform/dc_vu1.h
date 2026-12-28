@@ -61,6 +61,8 @@ void dc_vu1_call(uint32_t what);
 uint32_t dc_vu1_const(uint32_t code, const uint32_t *w, uint32_t *cl, uint32_t *wl);
 uint32_t dc_vu1_packet(const uint32_t *w, uint32_t qwc, uint32_t *cl, uint32_t *wl);
 /* The packet that is a program's upload: taken by its address once it is known; 0: another packet, nothing done */
+void dc_vu1_mask_check(void);
+void dc_vu1_prog_check(const uint32_t *w);                             /* statistics on: a program not to be sent again */
 uint32_t dc_vu1_prog(const uint32_t *w, uint32_t qwc);
 /* The data of an UNPACK V4-32 of qwc quadwords whose code ended the DMA tag; 0: not taken (MODE set, STCYCL, past the memory's end) */
 uint32_t dc_vu1_tag_unpack(uint32_t code, const uint32_t *w, uint32_t qwc);

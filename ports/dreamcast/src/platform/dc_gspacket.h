@@ -10,6 +10,7 @@ extern uint32_t dc_gp_at;
 #define GP_CALL_CODE 0x0Bu
 /* with 0, a mesh's tag: since the mesh before it in the chain nothing but registers of its texture has changed (same program, constants, state, target) */
 #define GP_CALL_NEXT 2u
+#define GP_CALL_SAME 8u    /* with 1, test builds: the mask is 0 already */
 #define GP_CALL_NEXTM 4u   /* the same, but its matrix (0x1FC) and light matrix (0x3F8) may be new too */
 /* Constants for VU1, the tag's data: code << 24 | qwords << 16 | VU address = STCYCL 4/4 and UNPACK V4-32, without a packet's first quadword to write, fetch and decode.
  * Bit 15 (test builds): GP_SAME */
@@ -37,6 +38,7 @@ void dc_gp_begin(void), dc_gp_new(uint32_t what, uint32_t lo, uint32_t hi);     
 static inline __attribute__((always_inline)) void dc_gp_put(uint32_t k, uint32_t reg, uint32_t lo, uint32_t hi) {
     if (!(dc_gp_gs.ok >> k & 1) || ((dc_gp_gs.v[k][0] ^ lo) | (dc_gp_gs.v[k][1] ^ hi))) dc_gp_new(k << 8 | reg, lo, hi);
 }
+void dc_gp_state(uint32_t x, uint32_t y);     /* PRMODE's constant (0x1F8), where VU1 has another one */
 void dc_gp_lit(uint32_t layer, uint32_t m);   /* a material's colours lit: its first row moved to the second, the first 0 */
 /* a material's reference in test builds, low half of its FLUSH: 15: same words as sent last, 14: marked, 0-13 the sum */
 static inline uint32_t gp_ref_sum(const uint32_t *w, uint32_t n) {

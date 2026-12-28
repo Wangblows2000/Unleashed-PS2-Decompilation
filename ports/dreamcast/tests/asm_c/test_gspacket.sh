@@ -31,7 +31,7 @@ done
 CXX="g++ -DGP_NO_REC -O1 -w -Isrc/platform -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 for f in $T/m_*.cpp tests/asm_c/test_gspacket.cpp; do o=${f##*/}; $CXX -c -o $T/${o%.cpp}.o $f; done
 # the native packet close, alone out of dc_gamefast.c
-{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at; extern void dc_gp_gs_off(void) __attribute__((weak));'
+{ sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at; extern void dc_gp_gs_off(void) __attribute__((weak)), dc_gp_flush(void) __attribute__((weak));'
   sed -n '/^uint32_t __wrap_func_00537B60/,/^}/p' src/platform/dc_gamefast.c; } > $T/gf.c
 gcc -O1 -w -fno-pie -fno-strict-aliasing -c -o $T/gf.o $T/gf.c
 H="$T/test_gspacket.o $T/m_*.o $T/gf.o -x c"
@@ -48,6 +48,9 @@ neg "constants: another cut of the addresses" 's/<= 0x3F8))) gp_vu.ok = 0;/<= 0x
 neg "constants: skin matrices over them" 's/if (n > 28) gp_vu.ok = 0;//'
 neg "constants: tags of others" 's/if (dc_gp_at != t) { dc_gp_at = t; gp_vu.ok = 0; gp_gs_off(); }/dc_gp_at = t;/'
 neg "constants: a mesh in VIF codes" 's/(!(fl \& 1) || dc_nnmesh_is([^;]*)) dc_gp_at/1) dc_gp_at/'
+neg "mask: tags of others" '/^uint32_t __wrap_func_00523B80/,/^}/s/gp_known(GP_W(c + 0x24));/;/'
+neg "programs: tags of others" '/^uint32_t __wrap_func_00536110/,/^}/s/gp_known(GP_W(c + 0x24));/;/'
+neg "programs: another one" 's/(gp_vu.ok \& GP_PROG) \&\& gp_vu.prog == p/gp_vu.ok \& GP_PROG/'
 neg "materials: tags of others" '/^static.*gp_material/,/^}/s/gp_known(GP_W(c + 0x24));/;/'
 neg "materials: address" 's/uint32_t __wrap_func_005363D0(uint32_t s) { return gp_material(1, s)/uint32_t __wrap_func_005363D0(uint32_t s) { return gp_material(0, s)/'
 neg "materials: pending VIFcode" 's/if (same) { GP_W(c + 0x48) = 0; return 0; }/if (same) return 0;/'

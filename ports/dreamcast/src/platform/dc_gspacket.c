@@ -76,8 +76,8 @@ GP_INLINE void gp_next(uint32_t c) {
  * the double buffer only and leave STCYCL 4/4, as the constants' own packets do; a mesh still in VIF codes does not count.  0x3F0-0x3F7 (environment map) is not kept: programs write there.
  * Test builds (statistics on) send the packet with GP_SAME in its first NOP: dc_vu1.c compares it with VU1 memory. */
 __attribute__((weak)) uint32_t dc_gp_at;
-static struct { uint32_t ok, w[9][16] __attribute__((aligned(8))), in[32]; } gp_vu __attribute__((aligned(32)));   /* ok: bit = slot, 9: the last product's inputs (in: b, a); w: gp_same's 8-byte moves (another address is an address error on the console, not in the emulator) */
-enum { GP_MTX = 3, GP_IN = 1 << 9 };
+static struct { uint32_t ok, prog, w[9][16] __attribute__((aligned(8))), in[32]; } gp_vu __attribute__((aligned(32)));   /* ok: bit = slot, 9: the last product's inputs (in: b, a); w: gp_same's 8-byte moves (another address is an address error on the console, not in the emulator) */
+enum { GP_MTX = 3, GP_IN = 1 << 9, GP_PROG = 1 << 10, GP_MASK0 = 1 << 11 };
 GP_INLINE void gp_seen(uint32_t t, uint32_t n) { if (dc_gp_at == t) dc_gp_at = t + n; }        /* n bytes of harmless tags at t */
 GP_INLINE void gp_gs_off(void);
 GP_INLINE void gp_late(void);
@@ -389,6 +389,17 @@ void dc_gp_lit(uint32_t layer, uint32_t m) {
     gp_unpack(GP_CTX, 0x1F0 + 4 * layer, (uint32_t)(uintptr_t)q, 4);
 }
 uint32_t __wrap_func_00536410(uint32_t s) { return gp_unpack(GP_CTX, 0x1F8, s, 2); }
+/* func_005363E0 (state words x, y) + func_00536410 (dc_nnmat.c nm_gs): the game sends it again for every model, mostly as it is there */
+void dc_gp_state(uint32_t x, uint32_t y) {
+    static uint32_t q[8] __attribute__((aligned(32))) = { 0x8001u, 0x10000000u, 0xE, 0, 0, 0, 0x1B, 0 };
+    q[4] = x; q[5] = y;
+#ifdef DC_NOSTATS
+    const uint32_t *const w = gp_vu.w[2];
+    gp_known(GP_W(gp_chan(GP_CTX) + 0x24));
+    if ((gp_vu.ok & 1u << 2) && !((w[4] ^ x) | (w[5] ^ y) | (w[0] ^ q[0]) | (w[1] ^ q[1]) | (w[2] ^ q[2]) | w[3] | (w[6] ^ q[6]) | w[7])) return;
+#endif
+    gp_unpack(GP_CTX, 0x1F8, (uint32_t)(uintptr_t)q, 2);
+}
 uint32_t __wrap_func_00536420(uint32_t i) {   /* the Z write state's constant into the row at 0x76BA10 */
     GP_W(0x0076BA18u) = GP_W(0x0076BA30u + 4 * (i & 0xFF));
     return gp_unpack(GP_CTX, 0x1FA, 0x0076BA10u, 2);
@@ -574,11 +585,21 @@ uint32_t __wrap_func_00537EA0(uint32_t g) { return gp_call(g, 9, 0); }
 uint32_t __wrap_func_00537EA0(uint32_t g) { return gp_words(g, 9, 1, 0x03000000u, 0x02000200u, 0x14000000u, 0, 0, 0, 0, 0); }
 #endif
 uint32_t __wrap_func_005371F0(void) { return __wrap_func_00537EA0(GP_CTX); }
-#ifndef GP_NO_REC
-uint32_t __wrap_func_00523B80(void) { return gp_call(GP_CTX, 1, 1); }
-#else
-uint32_t __wrap_func_00523B80(void) { return gp_words(GP_CTX, 1, 1, 0x20000000u, 0, 0, 0, 0, 0, 0, 0); }
+/* STMASK 0, behind every model: it is 0 since the last one while every tag is known (none of those sets a mask).  A waiting VIFcode stays for the next tag, as with this one */
+uint32_t __wrap_func_00523B80(void) {
+    const uint32_t g = GP_CTX, c = gp_chan(g);
+    gp_known(GP_W(c + 0x24));
+    const uint32_t same = gp_vu.ok & GP_MASK0;
+#ifdef DC_NOSTATS
+    if (same) { GP_W(c + 0x30) = GP_W(c + 0x2C); GP_W(c + 0x44) = 1; GP_W(g + 0x10) = 1; return 0; }
 #endif
+    gp_vu.ok |= GP_MASK0;
+#ifndef GP_NO_REC
+    return gp_call(g, 1, same ? 1 | GP_CALL_SAME : 1);
+#else
+    return gp_words(g, 1, 1, 0x20000000u, 0, 0, 0, 0, 0, 0, 0);
+#endif
+}
 uint32_t __wrap_func_00527CE0(float r, float g, float b) {
     const uint32_t x = (uint32_t)(int32_t)(r * 255.0f) & 0xFF, y = (uint32_t)(int32_t)(g * 255.0f) & 0xFF, z = (uint32_t)(int32_t)(b * 255.0f) & 0xFF;
     return gp_reg(x | y << 8 | z << 16, 0x3D);
@@ -621,7 +642,18 @@ uint32_t __wrap_func_00536110(uint32_t id) {
     case 0x50000u: t = hi ? 0x0076C540u : 0x0076C500u; break;
     }
     const uint32_t p = GP_W(t + 4 * (id & 0xFFF)), c = gp_chan(GP_CTX);
-    gp_tag(c, 0x3000, GP_H(p), p + 16, 0x11000000u, 0);
+    /* The game asks for its program again for every model (it forgets the number, 0x89C954).  VU1 has it if it is the last one uploaded in this chain and every tag since is
+     * known: such tags are no uploads (test builds send it with GP_SAME: dc_vu1.c dc_vu1_prog_check). */
+    uint32_t same = 0;
+    gp_known(GP_W(c + 0x24));
+    if ((gp_vu.ok & GP_PROG) && gp_vu.prog == p) {
+#ifdef DC_NOSTATS
+        return 0;
+#endif
+        same = GP_SAME;
+    }
+    gp_vu.prog = p; gp_vu.ok |= GP_PROG;
+    gp_tag(c, 0x3000, GP_H(p), p + 16, 0x11000000u, same);
     gp_seen(GP_W(c + 0x24), 16);
     gp_next(c);
     return 0;

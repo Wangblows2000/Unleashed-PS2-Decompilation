@@ -248,7 +248,7 @@ static struct { const uint32_t *w; uint16_t qwc, idx, a, n, idx2, n2; } pq[PK_N]
  * every upload of a two-layer skinned program was hashed whole) */
 #define PK_AT(w, addr) ((((uint32_t)(uintptr_t)(w) >> 4) + ((addr) >> 4)) & (PK_N - 1))
 #ifndef DC_NOSTATS
-static uint32_t pk_bad;                               /* words under a known address that were not the ones hashed there: must stay 0 */
+static uint32_t pk_bad;                               /* words under a known address that were not the ones hashed there, programs said to be there that were not: must stay 0 */
 #endif
 static inline int pk_image(const uint32_t *w) { return (uintptr_t)w - 0x000D0000u < 0x007A2C00u; }
 static __attribute__((noinline)) int pk_miss(const uint32_t addr, const uint32_t *w, const uint32_t n) {
@@ -300,6 +300,14 @@ static __attribute__((noinline)) uint32_t prog_first(const uint32_t *w, const ui
     }
     return n + n2;
 }
+#ifndef DC_NOSTATS
+/* the packet at w was marked as the program VU1 has already (dc_gspacket.c 0x536110), the last one uploaded: it must stand in front */
+void dc_vu1_prog_check(const uint32_t *w) {
+    const uint32_t j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1);
+    pk_bad += pq[j].w == w && ((pm_n == 0) | (pm[0].idx != pq[j].idx) | (pm[0].a != pq[j].a) | (pm[0].n != pq[j].n));
+}
+void dc_vu1_mask_check(void) { pk_bad += vif.mask != 0; }          /* the same for STMASK 0 */
+#endif
 uint32_t dc_vu1_prog(const uint32_t *w, const uint32_t qwc) {
     const uint32_t j = (uint32_t)(uintptr_t)w >> 4 & (PK_N - 1);
     if ((pq[j].w != w) | (pq[j].qwc != qwc)) return w[3] >> 24 == 0x4A ? prog_first(w, qwc) : 0;
