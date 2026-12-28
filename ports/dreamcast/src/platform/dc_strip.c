@@ -1418,7 +1418,23 @@ void dc_strip_regs(void) {
     f[8] = f[9] = f[10] = f[11] = 0;
 }
 /* batches side by side in the records and in one chunk go to the vertex loop together: there the next one costs some 6 cycles, a call of its own about 100 */
-typedef struct { const uint32_t *r; uint32_t *d, *e, *c, o, ends[TA_CHUNK / 3 + 3]; } chain_t;       /* first record, first entry, the end of the entries and of the words so far, tests() of the batch that is no more in it; dc_strip_sh4.c's words (a batch has 3 entries or more, afs_plugin.py's unit count fails with fewer; the rest of one at the chunk's start may have 1: 1 + 42 + 1 words and the 0) */
+typedef struct { const uint32_t *r, *lc; uint32_t *d, *e, *c, o, ends[TA_CHUNK / 3 + 3]; } chain_t;       /* first record, the last one's colour of those scan has drawn or NULL, first entry, the end of the entries and of the words so far, tests() of the batch that is no more in it; dc_strip_sh4.c's words (a batch has 3 entries or more, afs_plugin.py's unit count fails with fewer; the rest of one at the chunk's start may have 1: 1 + 42 + 1 words and the 0) */
+/* drawn, what q holds; returns the record behind it */
+NI const uint32_t *chain(chain_t *const q, plain_t *const L) {
+    uint32_t *const d = q->e, *const c = q->c;
+    const uint32_t n = (uint32_t)(d - q->d) >> 3;
+    *c = 0;
+    L->nd += (uint32_t)(c - q->ends); L->ne += n; L->nv += n; L->d = d;
+    if (__builtin_expect(S.u16 == 2, 0)) dc_strip_h(&S.k, q->r, q->d, q->ends);
+    else { S.fn(&S.k, q->r, q->d, q->ends); if (POST) post(q->d, n); }
+    return q->r + 5 * n;
+}
+/* a batch of n records that is not drawn, behind those in q: these go first, for their records lie side by side, and q begins again behind it */
+static __attribute__((noinline)) void chain_on(chain_t *const q, plain_t *const L, uint32_t *const d, uint32_t *const c, const uint32_t n) {
+    q->e = d; q->c = c;
+    const uint32_t *const p = chain(q, L);
+    q->lc = p - 1; q->r = p + 5 * n; q->d = d;
+}
 /* the batches from t on that need no look (pe: edge_planes' end, S.p[0]: no edge crossed, tests() is 1; NULL: all of tests()) and end in this chunk go into q; returns the first that does not, or te.  f: faces()' answers from t on */
 NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const uint8_t *f, const dc_nnmesh_pk_t *t, const dc_nnmesh_pk_t *const te, const float *const pe, const float *const grid) {
     uint32_t *d = q->e, *c = q->c, *const dend = L->dend;
@@ -1431,9 +1447,7 @@ NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const uint8_t 
         __builtin_prefetch(t + 4);                                /* (two batches a line) */
         if (f && *f++) {
             ST(dc_strip_stats.away++);
-            if (c != q->ends) { o = 8; break; }                   /* (as beyond an edge) */
-            q->r += 5 * n;
-            continue;
+            goto skip;                                            /* (as beyond an edge) */
         }
         if (pe != S.p[0]) {
             o = pe ? over(t, pe) : tests(t);
@@ -1444,9 +1458,7 @@ NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const uint8_t 
                     if (l == 2) goto take;
                     if (!l) break;
                 }
-                if (c != q->ends) { o = 8; break; }               /* beyond an edge.  The entries so far go first, their records lie side by side */
-                q->r += 5 * n;
-                continue;
+                goto skip;                                        /* beyond an edge */
             }
         take:
             o = 1;
@@ -1455,21 +1467,19 @@ NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const uint8_t 
         if ((uint8_t)z < am) break;
         *c++ = ((ns & 0x3FFFFFFu) | 1u << n) >> 1;
         d = e; a += z >> 8; b += z >> 12;
+        continue;
+    skip:
+        if (c == q->ends) q->r += 5 * n;
+        else {
+            if (xm) { xm = 0; dc_strip_xm(S.M); }
+            chain_on(q, L, d, c, n);
+            c = q->ends;
+        }
     }
     if (xm) dc_strip_xm(S.M);
     q->e = d; q->c = c; q->o = o;
     L->lu += a - 16 * b; L->lb += b;
     return t;
-}
-/* drawn, what q holds; returns the record behind it */
-NI const uint32_t *chain(chain_t *const q, plain_t *const L) {
-    uint32_t *const d = q->e, *const c = q->c;
-    const uint32_t n = (uint32_t)(d - q->d) >> 3;
-    *c = 0;
-    L->nd += (uint32_t)(c - q->ends); L->ne += n; L->nv += n; L->d = d;
-    if (__builtin_expect(S.u16 == 2, 0)) dc_strip_h(&S.k, q->r, q->d, q->ends);
-    else { S.fn(&S.k, q->r, q->d, q->ends); if (POST) post(q->d, n); }
-    return q->r + 5 * n;
 }
 /* the end of plain_go's run, c batches done; lc: the last drawn vertex's colour */
 NI void plain_end(const plain_t *const L, const uint32_t *const lc, const uint32_t c) {
@@ -1516,7 +1526,7 @@ NI uint32_t plain_rest(const dc_nm1_t *const h, const uint32_t **const pp, const
     uint32_t rest = 0, rn = 0;                                    /* the part behind the chunk's end of the batch before t: its strips' ends, its entries */
     do {
         uint32_t *const dend = L.dend;
-        q.r = p; q.d = q.e = L.d; q.c = q.ends;
+        q.r = p; q.lc = NULL; q.d = q.e = L.d; q.c = q.ends;
         if (rest) { *q.c++ = rest; q.e += 8 * rn; rest = 0; }
         t = scan(&q, L_, fb ? fb + (t - t0) : NULL, t, te, pe, grid);
         p = q.r;
@@ -1533,6 +1543,7 @@ NI uint32_t plain_rest(const dc_nm1_t *const h, const uint32_t **const pp, const
                 L.lu += z >> 8 & 15; L.lb += z >> 12;
             }
         }
+        if (q.lc) lc = q.lc;
         if (q.c != q.ends) { p = chain(&q, L_); lc = p - 1; }
         if (t >= te) break;
         t++;
@@ -1541,8 +1552,7 @@ NI uint32_t plain_rest(const dc_nm1_t *const h, const uint32_t **const pp, const
             if (m && !(ss >> m & 1)) dend[-8] = 0xE0000000u;      /* (the strip goes on) */
             k->d = dend; L.d = gs_pvr_vu_grow(k); L.dend = k->dend; L.fr -= (int32_t)TA_CHUNK;
             rest = ss >> m >> 1; rn = n - m;
-        } else if ((o & 6) == 0 && o >> 3) p += 5 * n;            /* beyond an edge */
-        else {
+        } else {
             const uint32_t r = plain_rare(L_, t - 1, p, o, grid);
             if (!r) { t--; break; }
             p += 5 * n;
