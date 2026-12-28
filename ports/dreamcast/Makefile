@@ -159,7 +159,7 @@ GAME_ROOTS += func_0053B900 $(shell cat src/game/overlay_roots.txt)   # + the or
 GAME_ROOTS += $(shell python3 tools/platform_roots.py)
 build/game/objs.list: src/game/overlay_roots.txt
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
-GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
+GAME_WRAPS = func_000D61D0 Heap_Alloc func_000D6550 func_000D6BD0 func_000D6BE0 $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
 WATCH_WRAPS = memmove strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
 GAME_WRAPS += $(if $(filter 1,$(HEAPLOG)),$(if $(filter 1,$(DIAG)),,func_000D54F0))   # heap owner log (DIAG wraps it already)
@@ -645,6 +645,7 @@ test-host: th-gamecut
 # VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin), code frames filled by 4 KiB parts
 th-vram:
 	sh tests/mem/pvrmem_host.sh
+	sh tests/mem/heaptake_host.sh
 	sh tests/mem/l2span_host.sh
 	sh tests/mem/l2policy_host.sh
 	sh tests/mem/parts_host.sh
