@@ -23,6 +23,8 @@
  * written ones count as depth 1. (Until 2026-12-27 only once something at 1 or nearer was written, as the clear is; stage 0x2E's scenes have no such clear,
  * every entry was read, 5.3 ms an update.) In the TR list the run's first strip (its first four vertices,
  * varying depth) is read only while invisible runs wait (tv.n: nothing else of tv_run asks for it; an ALWAYS run that writes depth has zk_on 2), and none is left out where the kept depth takes every strip; their alphas are above 0, all tv_run asks for; one that has a single depth by chance does not count as 2D (TZ_HOLD).
+ * In an OP / PT list a header with nothing but one range behind it is passed over as well, once the written depth is at the ranges' bound: neither its
+ * test nor its Z write can change anything (a 3D scene's lists are made of such pairs, about 100 an update).
  * Nearer ones are in the ranges too, with one bound for a list's (ta_farz): written depth counts up to it from the first range on. It may be too large, never
  * too small: a 2D run between the true depth and the bound keeps its test. */
 #ifndef TZ_SMALL
@@ -172,7 +174,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     int32_t gt = 0, w = l == TA_PT || tz_w[l], z0 = 0, zm = 0, dz = 0, max = tz_max;
     uint32_t col = 0, st = 0;               /* the strip: OR of its colours, first entry */
     const uint16_t (*const f0)[2] = ta_farr[l], (*const fe)[2] = f0 + ta_farn[l], (*fr)[2] = f0;   /* far entries: ascending ranges */
-    const int32_t fz = ta_farz[l] - TZ_ULP;
+    const int32_t fz = ta_farz[l] - TZ_ULP, fm = fz > 0x3F800000 ? fz : 0x3F800000;   /* fm: what a range may have written */
     uint32_t at = 0;
 #define TZ_FAR (l != TA_TR || (zk_on != 2 && (!tv.n || (rd && nv >= 4))))
     for (int i = 0; i < nseg; i++) {
@@ -182,13 +184,22 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
         while (s < e) {
             uint32_t lim = e, in = 0;
             while (fr < fe && (*fr)[1] <= s) fr++;
+            if (l != TA_TR && fr < fe && (*fr)[0] == s + 1 && first && max >= fm && ta_entry(l, s)[0] >> 29 == 4) {   /* header, far strips, header ..: nothing to learn from them */
+                tz_run(h, q, ties); h = NULL; q = 0; ties = 0;
+                do {
+                    const uint32_t t = (*fr)[1];
+                    if (t >= e || ta_entry(l, t)[0] >> 29 != 4) break;   /* (the last header and its range go the long way: more may follow them) */
+                    DC_STAT((tz_far_chk(l, s + 1, t), tz_sk += t - s - 1));
+                    s = t; fr++;
+                } while (fr < fe && (*fr)[0] == s + 1);
+            }
             if (fr < fe) {
                 in = (*fr)[0] <= s;
                 if ((*fr)[in] < lim) lim = (*fr)[in];
                 if (in && first && TZ_FAR && (ta_entry(l, lim - 1)[0] >> 28 & 1)) {   /* (a range holds vertices only; its last strip may have been left open) */
                     DC_STAT((tz_far_chk(l, s, lim), tz_sk += lim - s));
                     q = 0; s = lim; aor |= 1u << 24; nv |= 4;
-                    if (w && max < (fz > 0x3F800000 ? fz : 0x3F800000)) max = fz > 0x3F800000 ? fz : 0x3F800000;
+                    if (w && max < fm) max = fm;
                     continue;
                 }
             }

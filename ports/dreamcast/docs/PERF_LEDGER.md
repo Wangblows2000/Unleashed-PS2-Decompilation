@@ -1554,3 +1554,11 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   pool's end is now kept, so its fog comes from the PVR's table and not from its vertices (gs_pvr.c `fog_other`); position, depth, texture, colour equal. Room as the cause is read from the code, not traced.
   A GIF strip without PRIM right behind such a mesh gets its last two vertices without fog, kept or not; only the test makes one.
 - N in the bosses (hw-palbank): a RAM dump after Dragoon (c24 game disc) has `dc_perf_lost` 184 = `pal_full` 184, with units of the last picture in all four banks.
+## hw-upl26 (2026-12-28): what is left of the list block, and the pages of a pause. NOT linked, NOT run in the game yet
+- Late 0x07 (c24, cache model, 5 updates, checks out): 12.4 ms "GS state, TA lists" is flat. Largest: `ta_opb_est` 1.6 (not on the console since c25), `gp_regs` 0.8, `gs_pvr_vu_run_open` 0.7, `build_state` 0.6, the display list walk 0.5, `tz_pass` 0.5, `ta_grow` with its callers 0.4;
+  texture packets 2.0 in seven functions. On c25's trial disc (boss Raybird) the packets are at 0.8 for 253 of them, `rs_wake` 0.1. No single cause of 0.5 ms is left there.
+- `tz_pass` read the header and the last vertex of every far run also in the opaque and punch-through lists, 1.9 us a run in instructions alone (139 runs an update late in 0x07; 0.9 ms at the start of 0x4E). Once the written depth is at the ranges' bound,
+  header and range are passed over with one word read. Estimate: -0.15 ms late in 0x07, -0.3 at the start of 0x4E.
+- test_ta_pass self: old and new source give the same result, 215,595 entries fewer read. With both it ended with rc 1: in 2 of 1,094,332 lists a run that may keep GEQUAL was not noted as a covering rectangle; the test allows that now.
+- Pause: opening or closing it read three code pages from the disc one after the other in 9 of 9 pauses (ad175, c24: 0.4 s, 1.1 s in 0x4E), at 00367720, 00368010, 002C2140, all in the tier rare. The 24 functions (7.3 KB) of a pause that lay in rare or warm
+  now stand behind the restart's at the head of warm. 27 others stay in next and menu: one of them was read once. From two stages, "Restart Stage" is not in it.
