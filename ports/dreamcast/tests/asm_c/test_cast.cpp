@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <initializer_list>
 typedef uint32_t u32; typedef float f32; typedef uint8_t u8;
 #define PT(a) ((void *)(uintptr_t)(a))
 #define M32(a) (*(volatile u32 *)(uintptr_t)(a))
