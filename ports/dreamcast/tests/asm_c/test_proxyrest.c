@@ -61,6 +61,7 @@ int main(void) {
     SEEN("velocity", vx = 0.002f); SEEN("place", f[64] += 0.0002f); SEEN("height", f[65] -= 0.0002f); SEEN("body beside it", G.b[1].m[13] += 0.002f); SEEN("last body", G.b[2].m[12] -= 0.002f);
     SEEN("body turns", (G.b[0].m[0] = 0.99f, G.b[0].m[1] = 0.14f)); SEEN("new body", G.h.w[0x154 / 4] = 4); SEEN("body gone", G.h.w[0x154 / 4] = 2); SEEN("other body", G.list[1] = P(G.b[5].col));
     SEEN("listener", G.p.w[0xB4 / 4] = 1); SEEN("offset", f[0xF4 / 4] += 0.01f); SEEN("tilt", (f[0x140 / 4] = 0.1f)); SEEN("long update", dt = 3 * DT); SEEN("not an enemy", from_ov = 0); from_ov = 1;
+    SEEN("new proxy at the address", G.p.w[0xD4 / 4] = 0); SEEN("other contacts", G.p.w[0xD4 / 4] = 2);
     SEEN("lost body", G.b[0].col[2] = 0); SEEN("ten bodies", G.h.w[0x154 / 4] = 10);
     { static phantom h2 __attribute__((aligned(16))); SEEN("other phantom", (h2 = G.h, G.p.w[9] = P(&h2))); }
     /* turning on the spot: free for the upright capsule, not for another shape or a capsule beside the axis */

@@ -7,6 +7,7 @@
  *   (The enemies' code lifts a standing one by 2.2 mm each update and the step puts it down again, so the place before and after a step differ; the place
  *   after it is the same each time to 0.01 mm in 0x4E.  Taking the anchor's place, not its way, keeps rounding from growing.)
  *   Two steps in a row have to end within REST (0.02 mm) before one is left out, and every PERIOD-th runs: at most 7 * REST = 0.14 mm off.
+ *   The contact list must still have the anchor's count: a new proxy at the address of an old one (restart) starts with an empty one.
  *   Everything else runs the original: moving, falling, thrown or pushed enemies, a moving platform, the player walking beside one, a proxy with
  *   listeners, more than MAXPAIR bodies; and every caller outside the enemy and boss overlays (player, cameras).
  * Proxy: +0x24 phantom, +0xB4 listeners, +0xD4 contacts, +0xF0 capsule offset, +0x100 place, +0x110 velocity, +0x130 rotation (columns).
@@ -31,7 +32,7 @@
 
 typedef struct { uint32_t body; float at[3], turn[3]; } pr_pair;
 typedef struct { uint32_t self, phantom, n, used; float in[16]; pr_pair p[MAXPAIR]; } pr_in;   /* what a step reads */
-static struct { pr_in in; float out[3], vel[4], dt; uint8_t rests, left; } slot[SLOTS];
+static struct { pr_in in; float out[3], vel[4], dt; int32_t touch; uint8_t rests, left; } slot[SLOTS];
 static uint32_t clock_;
 
 void __real_func_0020F470(uint32_t self, float dt);
@@ -86,7 +87,8 @@ void __wrap_func_0020F470(uint32_t self, float dt) {
     const int still = k >= 0 && same(&slot[k].in, &now);
     if (k < 0) k = old;
     __typeof__(&slot[0]) s = &slot[k];
-    if (still && s->rests && s->left && dt <= 2.0f * s->dt) {
+    const int32_t touch = (int32_t)W(self + 0xD4);
+    if (still && s->rests && s->left && touch > 0 && touch == s->touch && dt <= 2.0f * s->dt) {
         s->left--; s->in.used = ++clock_;
         for (int i = 0; i < 3; i++) p[i] = s->out[i];
         for (int i = 0; i < 4; i++) p[4 + i] = s->vel[i];
@@ -95,7 +97,8 @@ void __wrap_func_0020F470(uint32_t self, float dt) {
     const uint8_t rested = still && s->rests;
     __real_func_0020F470(self, dt);
     s->in = now; s->in.used = ++clock_; s->dt = dt;
-    s->rests = still && near(p, s->out, 3, REST) && (int32_t)W(self + 0xD4) > 0;
+    s->rests = still && near(p, s->out, 3, REST);
+    s->touch = (int32_t)W(self + 0xD4);
     for (int i = 0; i < 3; i++) s->out[i] = p[i];
     for (int i = 0; i < 4; i++) s->vel[i] = p[4 + i];
     s->left = rested ? PERIOD - 1 : (uint8_t)(k % (PERIOD - 1)) + 1;   /* the first time shorter by slot: not all enemies in the same update */
