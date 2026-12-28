@@ -327,9 +327,17 @@ static int g_hold;                          /* dc_disc_hold calls that are on (g
 /* What stays in the queue while the drive is held: read-aheads, and a piece of music (opt DC_DISC_TRY and up: only the music thread waits for it, with
  * 0.7 s and more in the ring; between two commands of a file page it costs the game a seek there and one back) */
 #define Q_HELD(r) ((r)->ahead || (r)->opt >= DC_DISC_TRY)
+extern int dc_cold_playing(void) __attribute__((weak));   /* src/mem/dc_cold.c */
+static uint32_t g_urg;                      /* when the last urgent read ended, ms; 0: none (g_q) */
+/* The page a stage waits for is seldom the last: its code runs on into the next one, or into a file page. A piece of music begun in between
+ * costs that one the rest of the piece and a seek back (night battles: 300 ms for a file page that takes 150) */
+static int q_soon(const dc_disc_req *r) {   /* r of Q_HELD stays a little longer; g_q held */
+    const uint32_t now = (uint32_t)timer_ms_gettime64();
+    return g_urg && now - g_urg < DC_DISC_NEXT && now - r->t0 < DC_DISC_LATE && dc_cold_playing && dc_cold_playing();
+}
 static dc_disc_req *q_take(void) {          /* the first request that may run now, out of the queue; g_q held */
     dc_disc_req *p = 0, *r = g_head;
-    while (r && g_hold && Q_HELD(r)) { p = r; r = r->next; }
+    while (r && Q_HELD(r) && (g_hold || q_soon(r))) { p = r; r = r->next; }
     if (!r) return 0;
     if (p) p->next = r->next; else g_head = r->next;
     if (g_tail == r) g_tail = p;
@@ -339,15 +347,18 @@ static dc_disc_req *q_take(void) {          /* the first request that may run no
 
 static void *reader(void *arg) {
     (void)arg;
+    int soon = 0;                           /* a request waits by q_soon: its count is used up, so the queue is asked again without one */
     for (;;) {
         dc_disc_req *r;
         int32_t st;
         g_phase = 0;
-        if (sem_wait_timed(&g_qsem, 250) < 0) { io_tick(timer_ms_gettime64()); continue; }   /* idle: burst end, [io] */
+        if (sem_wait_timed(&g_qsem, soon ? 10 : 250) < 0 && !soon) { io_tick(timer_ms_gettime64()); continue; }   /* idle: burst end, [io] */
         mutex_lock(&g_q);
         r = q_take();
+        soon = g_head && !g_hold;           /* (or one behind r, whose count may be gone too) */
         mutex_unlock(&g_q);
         if (!r) continue;
+        const int urgent = r->urgent;       /* (done() may send r off again) */
         g_cur = r; g_cur_lba = r->lba; g_cur_n = r->nsct; g_phase = 2; g_opt = r->opt;
         st = raw_read(r->lba, r->nsct, r->buf) ? DC_DISC_REQ_ERR : DC_DISC_REQ_OK;
         g_phase = 3;
@@ -360,6 +371,7 @@ static void *reader(void *arg) {
             mutex_lock(&g_q);
             r->state = st;
         }
+        if (urgent) { g_urg = (uint32_t)timer_ms_gettime64(); g_urg += !g_urg; }
         g_run = 0;
         g_done_seq++;
         g_phase = 4;
@@ -418,7 +430,7 @@ int dc_disc_submit(dc_disc_req *r, int front) {
     if (dc_vm_disc_asked) dc_vm_disc_asked();
     mutex_lock(&g_q);
     r->state = DC_DISC_REQ_QUEUED;
-    r->next = 0; r->ahead = front < 0;
+    r->next = 0; r->ahead = front < 0; r->urgent = front > 0 && !r->opt;   /* (a piece of music comes with front 1 too) */ r->t0 = (uint32_t)timer_ms_gettime64();
     if (front > 0) { r->next = g_head; g_head = r; if (!g_tail) g_tail = r; }
     else { if (g_tail) g_tail->next = r; else g_head = r; g_tail = r; }
     mutex_unlock(&g_q);

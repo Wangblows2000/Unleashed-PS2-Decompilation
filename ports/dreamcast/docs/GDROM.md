@@ -528,7 +528,8 @@ What changed (same files, same order of requests, same data: `afs_equiv` 4,783 i
 - SEBANK.BIN parts in load order, bank reads rounded up to whole sectors (no extra command for the tail).
 - `BIN/*.SH4` (DCO4): header and tables first, then the code: one command instead of one per table. The code pages are packed as those of COLD.BIN (each on its own sectors, decoded in place; tests/mem/ovlpage_host.sh); their sectors may stay packed in VRAM (src/mem/dc_coldpk.h).
 - A dropped file page is read again with several commands and decoding between them. While that goes on, the read-ahead of code pages
-  (`DC_DISC_AHEAD`) and the music's next piece (`opt >= DC_DISC_TRY`) stay in the queue (`dc_disc_hold`, called by `adxf_refill`); every other read runs as usual. tests/gdrom/dischold_host.sh.
+  (`DC_DISC_AHEAD`) and the music's next piece (`opt >= DC_DISC_TRY`) stay in the queue (`dc_disc_hold`, called by `adxf_refill`); every other read runs as usual. In play both also stay
+  60 ms behind a read the game stood still for (it often needs the next page at once; 2026-12-28), at most 250 ms after they were asked for. tests/gdrom/dischold_host.sh.
 - File table and read-ahead: see Design.
 
 Tried, not kept: the drive waits up to 25 ms after a code page for the next one before it goes to another file. Four loads 0.5-1.5 s
