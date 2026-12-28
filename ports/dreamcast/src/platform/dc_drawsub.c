@@ -303,15 +303,18 @@ uint32_t __wrap_func_0051D6D0(uint32_t a0) { ds_tree(a0); return 0; }
  * before (or this one) posed its palette more than once, so other trees pay a table look-up.  Not rewritten: the stack above its top,
  * which every push fills before it is read. */
 extern uint32_t dc_nncull_pic;   /* counts pictures (dc_nncull.c) */
-#define DK_NODES 48u
+#define DK_NODES 96u   /* bosses and large stage models have 60-90 (Raybird, first Gaia, 0x2E: one of them drawn in two passes every update) */
 typedef struct { uint32_t a, b; } dk_sum;
 static struct { uint32_t pal, pic, n, before; } dk_seen[16];   /* poses into a palette in this picture and the one before */
 static struct { uint32_t pal, st, obj, trs, opts, pic, n, scale; dk_sum in, out; uint32_t w[DK_NODES]; } dk_kept[4];
 static uint32_t dk_next;
-static inline dk_sum dk_add(dk_sum s, uint32_t p, uint32_t n) {
+static __attribute__((noinline)) dk_sum dk_add(dk_sum s, uint32_t p, uint32_t n) {
     const uint32_t *w = (const uint32_t *)(uintptr_t)p;
     __asm__ __volatile__("" : : : "memory");
-    while (n--) { s.a = (s.a << 1 | s.a >> 31) + *w++; s.b += s.a; }
+#define DK_1 s.a = (s.a << 1 | s.a >> 31) + *w++; s.b += s.a;
+    for (; n >= 8; n -= 8) { __builtin_prefetch(w + 16); DK_1 DK_1 DK_1 DK_1 DK_1 DK_1 DK_1 DK_1 }
+    while (n--) { DK_1 }
+#undef DK_1
     return s;
 }
 /* everything the walk reads; *slots: palette slots up to the last one used, 0: this tree is not kept */
@@ -323,7 +326,7 @@ static dk_sum dk_input(uint32_t st, uint32_t nodes, uint32_t trs, uint32_t base,
         const int32_t p = DS_S16(nodes + 4);
         if (f & 0xC000u) { *slots = 0; return s; }
         if (p > top) top = p;
-        s = dk_add(s, nodes, 1);
+        s.a = (s.a << 1 | s.a >> 31) + f; s.b += s.a;
     }
     *slots = (uint32_t)(top + 1);
     s = dk_add(s, trs, n * 12);

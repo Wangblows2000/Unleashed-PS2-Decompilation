@@ -88,7 +88,7 @@ export KEPT=1000   # only the test of the kept poses, so many seeds
 neg "kept pose: node positions" 's/s = dk_add(s, trs, n \* 12);/;/'
 neg "kept pose: last node" 's/s = dk_add(s, trs, n \* 12);/s = dk_add(s, trs, n * 12 - 12);/'
 neg "kept pose: base matrix" 's/s = dk_add(s, base \& ~15u, 16);/;/'
-neg "kept pose: node flags" 's/s = dk_add(s, nodes, 1);/;/'
+neg "kept pose: node flags" 's/s.a = (s.a << 1 | s.a >> 31) + f; s.b += s.a;/;/'
 neg "kept pose: status words read" 's/s = dk_add(s, st, n);/;/'
 neg "kept pose: view planes" 's/s = dk_add(s, 0x0089C0A0u, 16);/;/'
 neg "kept pose: near and far" 's/s = dk_add(s, 0x0089C790u, 2);/;/'
