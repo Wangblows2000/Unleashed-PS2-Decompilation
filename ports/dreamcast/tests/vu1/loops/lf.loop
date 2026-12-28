@@ -1,0 +1,42 @@
+! a skinned part's two-bone normals (dc_skin_n2's, 3 floats): l = 2 max(L n, 0), colour = C l into the entry of 24 bytes (dc_skin_lf); the rest as lc.loop
+.ptr r4 12
+.ptr r5 0
+.ptr r6 24
+.free fr3
+.last r6
+	fmov.s	@r4+,fr0
+	fmov.s	@r4+,fr1
+	fmov.s	@r4+,fr2
+	ftrv	xmtrx,fv0
+	fmov	fr0,fr7
+	fabs	fr7
+	fadd	fr7,fr0
+	fmov	fr1,fr11
+	fabs	fr11
+	fadd	fr11,fr1
+	fmov	fr2,fr15
+	fabs	fr15
+	fadd	fr15,fr2
+	fmov.s	@r5+,fr7
+	fmov.s	@r5+,fr11
+	fmov.s	@r5+,fr15
+	add	#-12,r5
+	fipr	fv0,fv4
+	fipr	fv0,fv8
+	fipr	fv0,fv12
+	ftrc	fr7,fpul
+	sts	fpul,r1
+	ftrc	fr11,fpul
+	sts	fpul,r2
+	ftrc	fr15,fpul
+	sts	fpul,r3
+	shld	r10,r1
+	shld	r9,r2
+	shld	r8,r3
+	and	r12,r1
+	and	r11,r2
+	or	r13,r3
+	or	r1,r3
+	or	r2,r3
+	mov.l	r3,@r6
+	add	#24,r6

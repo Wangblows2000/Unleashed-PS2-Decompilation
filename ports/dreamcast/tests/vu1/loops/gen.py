@@ -1,4 +1,4 @@
-# p1 p2 h n1 na nb: the loops alone; since hw-skinl dc_skin_sh4.c has them inside loops over runs (dc_skin_p1, _p2, _n1, _n2), dc_skin_p2 with its 1 / w stored at the top
+# p1 p2 h na nb: the loops alone; since hw-skinl dc_skin_sh4.c has them inside loops over runs (dc_skin_p1, _p2, _n2), dc_skin_p2 with its 1 / w stored at the top
 # looporder.py's results (DIR/NAME.out of tests/vu1/loops/NAME.loop) -> the text of dc_skin_sh4.c's loops: gen.py DIR > text
 import re,sys
 S=sys.argv[1]+'/'
@@ -33,10 +33,8 @@ R={'r10':'r0','r11':'r8','r7':'r2','r8':'r3','r13':'r4'}
 A+=fn('dc_skin_p1')+['\tmov\tr7,r1']+save+consts+['\tmov\tr5,r4','\tadd\t#60,r4','\tadd\t#16,r6']+loop('p1.out',R,'r7')+['\tmov\tr3,r0']+rest
 A+=fn('dc_skin_p2')+save+consts+['\tmov\tr6,r4','\tadd\t#4,r4','\tadd\t#16,r6']+loop('p2.out',R,'r7')+['\tmov\tr3,r0']+rest
 A+=fn('dc_skin_h')+['\tadd\t#16,r5']+loop('h.out',{'r5':'r4','r6':'r5'},'r6')+['\trts','\tnop']
-A+=fn('dc_skin_n1')+['\tadd\t#12,r5']+loop('n1.out',{'r5':'r4','r6':'r5'},'r6')+['\trts','\tnop']
 A+=fn('dc_skin_na')+['\tadd\t#12,r5']+loop('na.out',{'r5':'r4','r6':'r5'},'r6')+['\trts','\tnop']
 A+=fn('dc_skin_nb')+['\tfmov.s\t@r7,fr9','\tmov\tr5,r7','\tadd\t#12,r5']+loop('nb.out',{'r5':'r4','r6':'r5','r4':'r7'},'r6')+['\trts','\tnop']
-A+=fn('dc_skin_nl')+['\tmov\tr5,r6','\tmov\tr4,r5','\tadd\t#12,r5']+loop('nl.out',{},'r6')+['\trts','\tnop']
 A+=fn('dc_skin_e')+['\tmov.l\t@r15,r0','\tfmov.s\t@r0+,fr8','\tfmov.s\t@r0+,fr9','\tfmov.s\t@r0+,fr10','\tfmov.s\t@r0+,fr11','\tfschg']+loop('e.out',{'r6':'r4','r4':'r6'},'r7')+['\trts','\tfschg']
 # (r3, the strips' words ahead: by hand in dc_skin_e)
 cmd=['\tmov\t#-32,r8','\tshll16\tr8','\tshll8\tr8']                  # 0xE0000000

@@ -255,11 +255,10 @@ static void skin(void) {
         const dc_nm1_run_t run[2] = { { (uint8_t)a, (uint8_t)b, (uint16_t)n } };   /* (several runs: tests/sh4/skin_runs.sh) */
         ok = (two ? dc_skin_p2 : dc_skin_p1)(&k, q, V, run, 1, mm);
         K.lb = two ? NULL : mm; ref_dc_skin_n(&K, r, la, n);
-        if (two) { dc_skin_n2(q->n, nl, run, 1, mm, &w1); dc_strip_xm(LM); dc_skin_nl(nl, n); }
-        else dc_skin_n1(q->n, nl, run, 1, mm);
-        dn += memcmp(la, nl, 12 * n) != 0;
+        if (two) { dc_skin_n2(q->n, nl, run, 1, mm, &w1); dc_strip_xm(LM); }
         ref_dc_skin_c(one, la, A + 8, n, o); for (int i = 0; i < 16; i++) one[i] = SL.C[i];
-        ref_dc_skin_c(one, la, A + 8, n, o); dc_skin_cu(one, nl, V, n, o);
+        ref_dc_skin_c(one, la, A + 8, n, o); if (two) dc_skin_lf(one, nl, V, n, o); else dc_skin_lc(one, q->n, V, run, 1, mm, o);
+        for (uint32_t i = 0; i < n; i++) dn += V[6 * i + 4] != A[8 + 8 * i + 6];   /* light and colour in one */
         dc_skin_e(e, V, B + 8, n, uv);
         {   /* dc_skin_e1, _e3: the colours of a second layer in the command words' place; e1 as e, e3's u v within FTRV's error of the products */
             static uint32_t D[8 * (N + 3)] __attribute__((aligned(32))); static uint32_t W[6 * (N + 4)] __attribute__((aligned(32)));

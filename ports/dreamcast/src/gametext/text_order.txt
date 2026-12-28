@@ -31,7 +31,7 @@ dc_mwsfd.o:report @3380
 +syscall_system_bios_menu
 dc_strip_plain @3500
 +syscall_dcload_detected
-dc_skin_n1 @3720
+dc_skin_lc @3720
 +vmu_fs_init
 dc_gp_mvp @3800
 +IMP_libsd_5
@@ -749,7 +749,6 @@ gs_pvr.o:look_ok @46ce0
 __wrap_func_00521160 @46d60
 memchr @46e60
 gs_pvr_vu_low @46f00
-dc_skin_nl @46f20
 dc_vm_apt @46f80
 dc_skin_e2 @46fc0
 __wrap_func_0061EFE0 @47040
@@ -815,7 +814,7 @@ dc_vu1.o:nm_skin @50000
 dc_drawsub.o:ds_pop @505e0
 dc_zvram_read @50600
 gs_pvr.o:quad_tag @508a0
-dc_skin_cu @50960
+dc_skin_lf @50960
 dc_gamefast.o:sap_minup_2.isra.0 @50a40
 dc_ps2_sbrk @50ae0
 sndfi_gen.o:SW @50ca0
