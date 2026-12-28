@@ -9,7 +9,7 @@
 #include <stddef.h>
 #define PRIO_DEFAULT 10
 enum { STATE_ZOMBIE = 0, STATE_RUNNING = 1, STATE_READY = 2, STATE_WAIT = 3 };
-typedef struct kthread { int tid; int prio, real_prio; int state; void *wait_obj; struct { uint32_t pc, pr; } context; } kthread_t;
+typedef struct kthread { int tid; int prio; int state; void *wait_obj; struct { uint32_t pc, pr; } context; } kthread_t;
 typedef struct { bool create_detached; size_t stack_size; void *stack_ptr; int prio; const char *label; } kthread_attr_t;
 typedef struct { int count; } semaphore_t;
 typedef struct kos_mutex { unsigned type; struct kthread *holder; int count; } mutex_t;
