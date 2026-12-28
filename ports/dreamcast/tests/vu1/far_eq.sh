@@ -36,7 +36,9 @@ if (f && *f++) {|if (f && *f) {
 fb ? fb + (t - t0) : NULL|fb
 if (fb && fb[t - t0]) {|if (fb && fb[0]) {
 if (l) near = a = 0;|if (1) near = a = 0;
-if (boxed(t, grid)) return 1;|if (boxed(t + 1, grid)) return 1;
+boxed(t, grid, xm != NULL);|boxed(t + 1, grid, xm != NULL);
+c = GSW * 0.999f - a * GSC;|c = 40.0f * GSW - a * GSC;
+(uint32_t)(w0 > S.r->lo) & (uint32_t)(w1 * S.qlo < 0.999999f) & (uint32_t)(w0 * S.qhi > 1.000001f)|1
 bx = (float)b[0] * s,|bx = (float)b[0] * s * 0.6f,
 grid, sw, &xe) == 2|grid, sw, &xe) != 9
 if (!nc && f < K->lo) return W_OUT;|if (!nc && b < K->lo) return W_OUT;

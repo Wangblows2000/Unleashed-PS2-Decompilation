@@ -2100,6 +2100,8 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   sphere's centre, in 1/255 of the radius (`dc_nm1_boxes`); + 0.6 % of the models' bytes. Half of the stages' batches are thinner than an eighth of their sphere in one direction (18 models, 2,358 batches), so
   close to the eye the sphere crosses nearly every plane: late 0x06 181 of 293 near batches an update showed nothing, 4 of them outside by their sphere, 113 by a box (af4b, c21b). `boxed` (dc_strip.c) asks it
   only for a batch that would be looked at vertex by vertex (`near_look`, else before `near_batch`); no other batch reads it. tests/vu1/far_eq.sh: flat batches, with boxes and without, the same triangles.
+  It also answers for a batch wholly in front of the near plane, inside the clipper's window and the depth range known (hw-near46 2026-12-28): that one joins the run like any other, without `dc_near_m` and its
+  change of XMTRX. far_eq: 56 % of the test's near batches, 10 % shown to be out of sight. Such a batch has all its entries where near_batch would have trimmed some, so a run's room can end a batch earlier.
 - Batches of neighbours (hw-compact 2026-12-28; sno-nm1-v22; strips.c `turn`, `settle`). `turn` weighed the distance between strips against the mesh's size, and two-sided meshes were cut in the
   strips' order, so batches of large meshes were spread out (Phoenix's arena: mean radius 26 units, of their largest strips 8) and their spheres crossed the near plane and the edges. Now `turn` weighs the growth of
   the batch's box in units, takes two-sided meshes too (without the normals), and `settle` moves strips to, or changes them with, the 8 nearest batches while both get cheaper together (each unit of the box's

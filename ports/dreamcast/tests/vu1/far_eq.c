@@ -107,7 +107,7 @@ static void dirs(dc_vu1_t *const v, const int c, const uint32_t nt, const uint32
     H.h = h; r->cull = PVR_CULLING_SMALL; r->wok = 0; sd = sg;
 }
 /* the batches' boxes (dc_nm1_boxes): a plain mesh by plain_go, a lit one and a second layer by strip_run, with them and without: the same triangles seen.  Each batch made flat along one axis first, as most of the game's are */
-static uint32_t bnear, bout, bbad, btri;
+static uint32_t bshort, bnear, bout, bin, bbad, btri;
 static void boxes(dc_vu1_t *const v, const int c, const uint32_t nt, const uint32_t at0, const float l0, const float h0, const uint32_t *const lit, const uint32_t FL) {
     const dc_nm1_t h = H.h; const uint32_t sg = sd, top[2] = { 0, 0 }, off = (uint32_t)(H.dir - (int8_t *)&H), e4 = (off + 3 * nt + 3) & ~3u; uint8_t *const b = (uint8_t *)&H + e4 - 3 * nt;
     static uint32_t fp[40 * 5 * DC_NM1_VMAX + 32], fl[40 * 6 * DC_NM1_VMAX + 32]; uint32_t o = 0;
@@ -132,12 +132,13 @@ static void boxes(dc_vu1_t *const v, const int c, const uint32_t nt, const uint3
             const uint32_t *pp = f == 1 ? fl : fp; sd = sg;
             H.h.fmt = j ? h.fmt | DC_NM1_BOX : h.fmt; kl = l0; kh = h0; anew(at0); v->tpc = f == 0 ? 24 : f == 1 ? 34 : 36; S.r->fam = F; S.r->wok = 0; LK.base = NULL;
             cc[j] = f ? strip_run(v, F, &H.h, pk, nt, &pp, top, 0) : plain_go(&H.h, gs_pvr_vu_run(0x1C, &S, 0), &pp, 0);
+            for (uint32_t m = 1; m && cc[j] < nt; cc[j] += m) m = strip_run(v, F, &H.h, pk + cc[j], nt - cc[j], &pp, top, 0);     /* (a batch taken whole has more entries than a trimmed one: the run's room ends earlier, the next run has the rest) */
             const uint32_t e = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); n[j] = seen(pool, at0, e, &w[j]);
             memset(pool + 8 * at0, 0xA5, 32 * (e - at0));
         }
-        btri += n[0];
-        if (cc[0] == cc[1] ? n[0] != n[1] || w[0] != w[1] : cc[1] < cc[0]) if (bbad++ < 6) printf("FAR_EQ case %d: boxes, %d: %lu of %lu batches, %lu triangles, without %lu, %lu\n", c, f, (unsigned long)cc[1], (unsigned long)nt, (unsigned long)n[1], (unsigned long)cc[0], (unsigned long)n[0]);
-        if (!f && S.wk == 1) for (uint32_t i = 0; i < nt; i++) { const uint32_t o = tests(pk + i); if ((o & 4) && !(o >> 3)) { bnear++; bout += boxed(pk + i, H.h.grid); } }
+        btri += n[0]; bshort += cc[0] < nt;
+        if (cc[0] != cc[1] || n[0] != n[1] || w[0] != w[1]) if (bbad++ < 6) printf("FAR_EQ case %d: boxes, %d: %lu of %lu batches, %lu triangles, without %lu, %lu\n", c, f, (unsigned long)cc[1], (unsigned long)nt, (unsigned long)n[1], (unsigned long)cc[0], (unsigned long)n[0]);
+        if (!f && S.wk == 1) for (uint32_t i = 0; i < nt; i++) { const uint32_t o = tests(pk + i); if ((o & 4) && !(o >> 3)) { const uint32_t l = boxed(pk + i, H.h.grid, 1); bnear++; bout += l == 1; bin += l == 2; } }
     }
     H.h = h; S.r->fam = DC_STRIP_CLIP; S.r->wok = 0; sd = sg;
 }
@@ -279,7 +280,7 @@ int main(int argc, char **argv) {
     printf("FAR_EQ lit: %lu entries batch by batch; %lu meshes without some triangles beyond an edge; meshes with other ones in one call %lu\n", (unsigned long)lits, (unsigned long)lout, (unsigned long)lbad);
     printf("FAR_EQ plain_go: %lu meshes with other entries than strip_run, %lu triangles seen in them; meshes with other triangles %lu\n", (unsigned long)gdif, (unsigned long)gtri, (unsigned long)gbad);
     printf("FAR_EQ directions: %lu meshes, %lu batches turned away, %lu meshes with some and with batches at the near plane; runs with other triangles %lu\n", (unsigned long)dmesh, (unsigned long)daway, (unsigned long)dboth, (unsigned long)dbad);
-    printf("FAR_EQ boxes: %lu of %lu batches at the near plane left out, %lu triangles; meshes with other ones %lu\n", (unsigned long)bout, (unsigned long)bnear, (unsigned long)btri, (unsigned long)bbad);
+    printf("FAR_EQ boxes: %lu of %lu batches at the near plane left out, %lu taken unseen, %lu triangles, %lu meshes not to their end; meshes with other ones %lu\n", (unsigned long)bout, (unsigned long)bnear, (unsigned long)bin, (unsigned long)btri, (unsigned long)bshort, (unsigned long)bbad);
     printf("FAR_EQ DONE\n");
     for (;;) thd_sleep(100);
 }

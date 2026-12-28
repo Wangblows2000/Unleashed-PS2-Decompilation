@@ -472,9 +472,9 @@ NI int small(const dc_nnmesh_pk_t *const t, const float *const grid) {
 NI int inwin(const dc_nnmesh_pk_t *const t, const float *const grid) {
     float C[4];
     dc_nnmesh_sphere(C, t, grid);
-    if (!S.gnok) {                      /* the window's planes' lengths */
+    if (!(S.gnok & 1)) {                /* the window's planes' lengths */
         const float *const V = S.r->R[3], l = GSW * len3(V[0], V[1], V[2]);
-        S.gnok = 1;
+        S.gnok |= 1;
         for (int i = 0; i < 2; i++) { const float *const X = S.r->R[i]; S.gn[i] = (len3(X[0] - GSC * V[0], X[1] - GSC * V[1], X[2] - GSC * V[2]) + l) * 1.001f; }
     }
     const float *const W = S.r->R[3], w = ((W[0] * C[0] + W[1] * C[1]) + W[2] * C[2]) + W[3];
@@ -936,18 +936,33 @@ AI uint32_t close_by(const dc_nnmesh_pk_t *const t) {
 }
 #pragma GCC push_options
 #pragma GCC optimize("Os")
-/* nothing of the batch can be seen, by its box: all of it behind the near plane or beyond one edge of the drawn area (tests()' planes, the box's reach in place of the radius).  A flat batch near the
- * eye reaches far less along most of the planes' normals than its sphere, which crosses nearly all of them there */
-NI uint32_t boxed(const dc_nnmesh_pk_t *const t, const float *const grid) {
+/* A batch by its box (dc_nm1_boxes; a mesh without them: 0).  1: nothing of it can be seen, all of it behind the near plane or beyond one edge of the drawn area (tests()' planes, the box's reach in place
+ * of the radius).  2, only in an open run: in front of the near plane, inside the clipper's window and the depth range known, no vertex looked at: it goes like any other.  A flat batch near the eye
+ * reaches far less along most of the planes' normals than its sphere, which crosses nearly all of them there */
+NI uint32_t boxed(const dc_nnmesh_pk_t *const t, const float *const grid, const uint32_t open) {
     const dc_nm1_t *const h = (const dc_nm1_t *)((const char *)grid - offsetof(dc_nm1_t, grid));
     if (!(h->fmt & DC_NM1_BOX)) return 0;
     const uint8_t *const b = dc_nm1_boxes(h) + 3 * (t - dc_nm1_batches(h));
     const float s = (float)t->r * (1.0001f / 255.0f), x = (float)t->q[0], y = (float)t->q[1], z = (float)t->q[2], bx = (float)b[0] * s, by = (float)b[1] * s, bz = (float)b[2] * s;
     const float *p = S.G[2];
-    if (((p[0] * x + p[1] * y) + p[2] * z) + p[3] + ((fabsf(p[0]) * bx + fabsf(p[1]) * by) + fabsf(p[2]) * bz) + S.e < S.r->lo) return 1;
+    const float w = ((p[0] * x + p[1] * y) + p[2] * z) + p[3], e = ((fabsf(p[0]) * bx + fabsf(p[1]) * by) + fabsf(p[2]) * bz) + S.e, w0 = w - e, w1 = w + e;
+    if (w1 < S.r->lo) return 1;
     p = S.p[0];
     for (int i = 0; i < 4; i++, p += 5) if (((p[0] * x + p[1] * y) + p[2] * z) - ((fabsf(p[0]) * bx + fabsf(p[1]) * by) + fabsf(p[2]) * bz) > p[4]) return 1;
-    return 0;
+    if (!(open & (uint32_t)(w0 > S.r->lo) & (uint32_t)(w1 * S.qlo < 0.999999f) & (uint32_t)(w0 * S.qhi > 1.000001f))) return 0;
+    static float I[4][4];                                         /* the way inside each of the clipper's window's edges, times w (inwin's), in grid units */
+    if (!(S.gnok & 2)) {
+        S.gnok |= 2;
+        for (int i = 0; i < 4; i++) {
+            const float *const X = S.G[i >> 1], *const W = S.G[2], a = i & 1 ? 1.0f : -1.0f, c = GSW * 0.999f - a * GSC;
+            for (int j = 0; j < 4; j++) I[i][j] = c * W[j] + a * X[j];
+            I[i][3] -= (S.mg[i >> 1] + 2.0f * GSC * S.mg[2]) * SLACK;
+        }
+    }
+    p = I[0];
+    for (int i = 0; i < 4; i++, p += 4) if (!((((p[0] * x + p[1] * y) + p[2] * z) + p[3]) - ((fabsf(p[0]) * bx + fabsf(p[1]) * by) + fabsf(p[2]) * bz) > 0.0f)) return 0;
+    near_q(w0);
+    return 2;
 }
 /* a batch near the eye, records of sw words at pos, tests() without the far limit's bit, in an open run of a program that cuts: 1 nothing of it can be seen; 2 it goes like any other, every vertex in front and
  * inside the drawn area, its depths in the range known; 0 plain_rare's (near_batch: with this answer).  Leaves XMTRX to the caller: *xm 1 = NQ.E's.
@@ -957,11 +972,11 @@ NI uint32_t near_look(const dc_nnmesh_pk_t *const t, const uint32_t *const pos, 
     const float w = ((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3], e = (float)t->r * S.n + S.e, w1 = w + e;
     float w0 = w - e;
     if (w1 < S.r->lo) return 1;
+    const uint32_t b = boxed(t, grid, xm != NULL);
+    if (b) return b;
     if (!(w0 > S.r->lo)) w0 = S.r->lo;
     else if (!(w0 < S.gk * (float)t->r) || inwin(t, grid)) return 0;
-    if (n < 3) return 0;
-    if (boxed(t, grid)) return 1;
-    if (!xm) return 0;
+    if ((n < 3) | (uint32_t)(xm == NULL)) return 0;
     if (!NQ.ok | (uint32_t)(NQ.tgen != S.tgen)) { near_win(&dc_vu1n_fb_k); near_edges(); *xm = 0; }
     if (NQ.r != pos) {                                            /* (asked in strip_run's join already) */
         if (!*xm) { *xm = 1; dc_strip_xm(NQ.E); }
@@ -1099,7 +1114,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
             if (__builtin_expect(near & S.r->orth, 0)) { ST(dc_strip_stats.r_near++); break; }   /* (cut has the depth from w only) */
             if (near) {                                           /* (scan's: in an open run) */
                 uint32_t e = 0;
-                const uint32_t l = (uint32_t)((o & 6) == 4) & (uint32_t)((nc | (uint32_t)st | (S.tgen ^ dc_vu1n_fb_gen)) == 0) ? near_look(t, pos, grid, sw, &e) : boxed(t, grid);
+                const uint32_t l = (uint32_t)((o & 6) == 4) & (uint32_t)((nc | (uint32_t)st | (S.tgen ^ dc_vu1n_fb_gen)) == 0) ? near_look(t, pos, grid, sw, &e) : boxed(t, grid, (st | (int)(S.tgen ^ dc_vu1n_fb_gen)) == 0);
                 if (e) xm = 0;
                 if (l == 1) { p = pn; ST(dc_strip_stats.out++); continue; }
                 if (l) near = a = 0;                              /* like any other */
@@ -1321,8 +1336,8 @@ NI void plain_open(plain_t *const L) {
 /* 0: the run ends before this batch; 1: done, not drawn or cut; 2: drawn whole */
 NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const uint32_t *const pos, const uint32_t o, const float *const grid) {
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
-    const uint32_t ns = t->ns, n = ns >> 26, a = o & 6, z = (uint8_t)t->z;
-    uint32_t near = 0, behind = 0;
+    const uint32_t ns = t->ns, n = ns >> 26, z = (uint8_t)t->z;
+    uint32_t a = o & 6, near = 0, behind = 0;
     float w0 = 0.0f, w1 = 0.0f;
     if (a) {
         const float w = ((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3], e = (float)t->r * S.n + S.e;
@@ -1334,7 +1349,10 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
     if (o >> 3) return 1;
     if (a) near = behind || (w0 < S.gk * (float)t->r && !inwin(t, grid));
     if (!(o & 1) && !near && small(t, grid)) return 1;
-    if (!L->d) plain_open(L);
+    if (!L->d) {
+        plain_open(L);
+        if (near && boxed(t, grid, 1) == 2) near = a = 0;         /* (scan asked before the run was open) */
+    }
     const float wn = behind ? S.r->lo : w0;                       /* (as strip_run) */
     const uint32_t np = a && beyond_q(k, wn, w1);
     if (np | (uint32_t)(z < L->am)) {
