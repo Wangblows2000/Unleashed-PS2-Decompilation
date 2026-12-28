@@ -1944,12 +1944,19 @@ static float tgt_wext(const tgt_t *T) { float w = T->fbw * 64.0f * T->sx; return
 static int full;
 extern uint32_t dc_game_title(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
 static inline int tgt_back(const tgt_t *T) { return T->used && T->screen && T->fbw == 8 && T->fbp != gs.disp_fbp; }
+static __attribute__((noinline)) void full_w(tgt_t *T) { if (gs.disp_w == 640 && tgt_back(T)) T->sx = 640.0f / 512.0f; }   /* (apart: tgt_geometry keeps its place in the order list) */
+static __attribute__((noinline)) void tgt_resize(tgt_t *T, uint32_t tw, uint32_t th) {   /* size change: buffers re-created, content lost */
+    if (!T->screen) for (int i = 0; i < 2; i++) if (T->buf[i]) { vfree(T->buf[i], T->tw * T->th * 2, T->stamp[i]); vram_rtt -= T->tw * T->th * 2; T->buf[i] = NULL; }
+    if (T->latest >= 0 && T->tw) warn_once(21, "render target resized: previous content dropped");
+    T->latest = -1; T->tw = tw; T->th = th;
+}
 static void tgt_geometry(tgt_t *T) {
     if (T->screen) {
-        float sw = full && gs.disp_w == 640 && tgt_back(T) ? 512 : gs.disp_w ? gs.disp_w : T->fbw * 64, sh = gs.disp_h ? gs.disp_h : 448;
+        float sw = gs.disp_w ? gs.disp_w : T->fbw * 64, sh = gs.disp_h ? gs.disp_h : 448;
         T->sx = 640.0f / sw; T->sy = 480.0f / sh; T->pw = 640; T->ph = 480;
         if (!T->gw) T->gw = (uint16_t)sw;
         if (!T->gh) { T->gh = (uint16_t)sh; tgr_chg = 1; }
+        if (__builtin_expect(full, 0)) full_w(T);
         T->wide |= tgt_wext(T) > (float)SCR_NARROW;
     } else {
         T->sx = T->sy = 1.0f;
@@ -1958,11 +1965,7 @@ static void tgt_geometry(tgt_t *T) {
     }
     fk.geo |= 6;
     uint32_t tw = pow2_at_least(T->pw), th = pow2_at_least(T->ph);
-    if (tw != T->tw || th != T->th) {      /* size change: buffers re-created, content lost */
-        if (!T->screen) for (int i = 0; i < 2; i++) if (T->buf[i]) { vfree(T->buf[i], T->tw * T->th * 2, T->stamp[i]); vram_rtt -= T->tw * T->th * 2; T->buf[i] = NULL; }
-        if (T->latest >= 0 && T->tw) warn_once(21, "render target resized: previous content dropped");
-        T->latest = -1; T->tw = tw; T->th = th;
-    }
+    if (tw != T->tw || th != T->th) tgt_resize(T, tw, th);
 }
 static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
     int fi = -1;
@@ -2656,6 +2659,7 @@ static __attribute__((noinline)) int tex_target(tgt_t *T, const int gk, const in
     if (TT->screen) cur.reads = 1u << TT->latest;
     H->ptr = *tgt_bufp(TT, TT->latest); H->w = tgt_tw(TT, TT->latest); H->h = TT->th; H->fmt = tgt_txfmt(TT, TT->latest);
     fk.ua = (float)(1u << tw) * TT->sx / H->w; fk.ub = ox * TT->sx / H->w;
+    if (full && tgt_back(TT)) fk.ub -= 0.5f * TT->sx / H->w;   /* the game's half texel, for a picture that is stretched: here pixel for pixel */
     fk.va = (float)(1u << th) * TT->sy / TT->th; fk.vb = oy * TT->sy / TT->th;
     return 1;
 }
@@ -5915,43 +5919,58 @@ static void skip_flip(void) {
     S.frames++;
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
 }
+#ifndef DC_NOSTATS
+static int copy_no(int line) {            /* why the title's copy stays: each new reason, the first 12 */
+    static int last, said;
+    if (line != last && said < 12) { last = line; said++; printf("GS-PVR: title: the copy to the display stays (gs_pvr.c:%d), picture %u\n", line, S.frames); }
+    return 0;
+}
+#define COPY_NO copy_no(__LINE__)
+#else
+#define COPY_NO 0
+#endif
 /* d: the displayed target's open scene.  1: it held nothing but the game's copy of a back buffer drawn at the display's size (tgt_geometry `full`), pixel for
  * pixel, all of it, in white, and that picture is not sent yet: it goes to the framebuffer in d's place.  Anything else in d (a fade, a second draw), a picture that
  * went on from a capture or that something else reads too: 0, the copy stays. */
 static __attribute__((noinline)) int copy_gone(const int d) {
     const scn_t *const s = &scn[d];
     int b = -1, tex = 0;
-    if (strm >= 0 || s->src >= 0 || nseg >= SEG_MAX) return 0;
+    if (strm >= 0 || s->src >= 0 || nseg >= SEG_MAX) return COPY_NO;
     for (int k = 0; k < nscn; k++) if (k != d && !scn[k].drop && tg[scn[k].tgt].screen) {
-        if (scn[k].reads & s->reads) return 0;
-        if (s->reads == 1u << (scn[k].dst & 31) && scn[k].dst >= 0) { if (b >= 0) return 0; b = k; }
+        if (scn[k].reads & s->reads) return COPY_NO;
+        if (s->reads == 1u << (scn[k].dst & 31) && scn[k].dst >= 0) { if (b >= 0) return COPY_NO; b = k; }
     }
-    if (b < 0 || scn[b].src >= 0 || scn[b].sent || scn[b].to_fb || scn[b].order <= 0 || !tgt_back(&tg[scn[b].tgt])) return 0;
+    if (b < 0 || scn[b].src >= 0 || scn[b].sent || scn[b].to_fb || scn[b].order <= 0 || !tgt_back(&tg[scn[b].tgt])) return COPY_NO;
     tgt_t *const B = &tg[scn[b].tgt];
-    if (B->open >= 0 || B->latest == scn[b].dst || tgt_wext(B) != 640.0f) return 0;
+    if (B->open >= 0 || B->latest == scn[b].dst || tgt_wext(B) != 640.0f) return COPY_NO;
     const uint32_t tcw = ((uint32_t)(uintptr_t)scr_buf[scn[b].dst] & 0x7FFFFF) >> 3;
-    float area = 0.0f, x[4], y[4]; uint32_t n = 0, skip = 1;
+    float area = 0.0f, x[4], y[4]; uint32_t n = 0, skip = 1, amin = 0;
     for (int j = 0; j < nseg; j++) if (seg_scn[j] == d) {
-        if ((segs[j].s[TA_PT] ^ segs[j].e[TA_PT]) | (segs[j].s[TA_TR] ^ segs[j].e[TA_TR])) return 0;
-        for (uint32_t i = segs[j].s[TA_OP]; i < segs[j].e[TA_OP]; i++) {
-            const uint32_t *const e = ta_entry(TA_OP, i); const float *const f = (const float *)(const void *)e;
+        if (segs[j].s[TA_PT] != segs[j].e[TA_PT]) return COPY_NO;
+        /* (the game blends its copy: it lies in the translucent list, ta_pass.h tz_lead moves it when the scene is sent) */
+        for (int l = 0; l < TA_NLISTS; l++) for (uint32_t i = segs[j].s[l]; i < segs[j].e[l]; i++) {
+            const uint32_t *const e = ta_entry(l, i); const float *const f = (const float *)(const void *)e;
             if (e[0] >> 29 == 4) {
                 skip = !(e[1] >> 29);                               /* emit_none's */
                 n = 0;
-                if (!skip && (!(e[0] & 8) || (e[3] & 0x1FFFFF) != tcw || tex++)) return 0;
-            } else if (e[0] >> 29 != 7) return 0;
+                if (skip) continue;
+                const uint32_t bl = e[2] >> 26;
+                if (!(e[0] & 8) || (e[3] & 0x1FFFFF) != tcw || tex++ || e[1] >> 29 != PVR_DEPTHCMP_ALWAYS) return COPY_NO;
+                if (bl == (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA) && (e[2] >> 19 & 1) && (e[2] >> 6 & 1)) amin = e[2] >> 20 & 1 ? 255 : 0;
+                else if (bl != (PVR_BLEND_ONE << 3 | PVR_BLEND_ZERO)) return COPY_NO;
+            } else if (e[0] >> 29 != 7) return COPY_NO;
             else if (!skip) {
                 const float u = f[4] * (float)tgt_tw(B, scn[b].dst) - f[1], v = f[5] * (float)B->th - f[2];
-                if (n > 3 || (e[6] & e[6] >> 8 & e[6] >> 16 & 255) != 255 || (e[7] & 0xFFFFFF) || !(fabsf(u) < 1.5f) || !(fabsf(v) < 1.5f)) return 0;
+                if (n > 3 || e[6] >> 24 < amin || (e[6] & e[6] >> 8 & e[6] >> 16 & 255) != 255 || (e[7] & 0xFFFFFF) || !(fabsf(u) < 1.5f) || !(fabsf(v) < 1.5f)) return COPY_NO;
                 x[n] = f[1]; y[n++] = f[2];
                 if (e[0] >> 28 & 1) {                                /* a strip's end: a rectangle */
-                    if (n != 4 || x[0] != x[2] || x[1] != x[3] || y[0] != y[1] || y[2] != y[3]) return 0;
+                    if (n != 4 || x[0] != x[2] || x[1] != x[3] || y[0] != y[1] || y[2] != y[3]) return COPY_NO;
                     area += fabsf((x[1] - x[0]) * (y[2] - y[0])); n = 0;
                 }
             }
         }
     }
-    if (tex != 1 || !(fabsf(area - 640.0f * 480.0f) < 1500.0f)) return 0;
+    if (tex != 1 || !(fabsf(area - 640.0f * 480.0f) < 1500.0f)) return COPY_NO;
     scn[d].order = ++seal_ctr; scn[d].drop = 1;
     tgt_t *const D = &tg[s->tgt]; D->open = -1; D->latest = -1; D->flat = 0;
     const tgt_t was = *B;                                         /* (cleared since, for the next picture) */
