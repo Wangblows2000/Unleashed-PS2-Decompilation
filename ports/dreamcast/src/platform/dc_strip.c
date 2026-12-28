@@ -2010,17 +2010,16 @@ AI uint32_t u_off(const float *const w, const dc_vu1_ta_t *const k, const float 
     } while (u < e);
     return ubad == 0 || (!uout && ur2[0] * S.zi > ql && ur2[1] * S.zi < qh);   /* (0: u_pos has found all of them inside u_window's range) */
 }
-/* the normals before the colours (cu): a run of one bone needs nothing here if its matrix does it all (one: those of the lights are there); two bones, or a bone that scales
- * unevenly, blended with itself: blended by the bones rb and made a unit vector, into nl.  Returns the first ones' number */
+/* the normals before the colours (cu): nothing to do here if the bones scale evenly (one: their matrices, those of the lights, are there): a vertex of two bones is lit by the one that has more
+ * of it, its run's A (afs_plugin.py), so all runs are of one bone for the lights; the blended normal took 87 cycles a vertex more.  A bone that scales unevenly: normals blended by the
+ * bones rb and made unit vectors, into nl.  Returns the first ones' number */
 NI uint32_t u_nrm(const dc_nm1_sk_t *r, const uint32_t one, const float *const rb) {
     static const float w1 = 1.0f / 65535.0f;
-    uint32_t n = 0;
-    const uint32_t k = one ? u_ones(&n) : 0;
-    ln.k = k; ln.n = n;
-    if (k == part->nr) return n;
-    fresh(nl + 3 * n, 12 * (part->nu - n));
-    dc_skin_n2(r[n].n, nl + 3 * n, dc_nm1_runs(part) + k, part->nr - k, rb, &w1);
-    return n;
+    ln.k = one ? part->nr : 0; ln.n = one ? part->nu : 0;
+    if (one) return part->nu;
+    fresh(nl, 12 * part->nu);
+    dc_skin_n2(r->n, nl, dc_nm1_runs(part), part->nr, rb, &w1);
+    return 0;
 }
 /* The second layer's colours are the first one's but for the alpha: the same colour matrix, and x (what is ORed to one, against the other's) in the alpha alone */
 AI uint32_t same_c(const float *const c2, const uint32_t x) {
@@ -2102,7 +2101,7 @@ NI uint32_t kept_light(const float *const rb, const uint32_t co, const int unit,
     return 0;
 }
 /* a part with an environment map: u_nrm, and u v (over k's texture) into U2, whose colours are the caller's.  me: SE.b or NULL.  A normal of two bones is blended and made a
- * unit vector once for both.  (A part's runs of one bone come first) */
+ * unit vector once for both, if u_nrm does it */
 NI void u_env(const dc_nm1_sk_t *r, const float *const me, const uint32_t one, const float *const rb, const dc_vu1_ta_t *const k) {
     const float ab[4] = { k->ua, k->ub - SE.up[0] * k->ua, k->va, k->vb - SE.up[1] * k->va };   /* (SE's rows are lifted by up) */
     const uint32_t nu = part->nu, n = u_nrm(r, me && one, rb);

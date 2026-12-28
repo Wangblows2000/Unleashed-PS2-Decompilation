@@ -276,7 +276,7 @@ def skin(data, bone1, color=0, free=True, new=True):
     """skinned mesh packet (vertex list flags 0x11: two bones, 0x31: one) -> native packet (dc_nnmesh.h DC_NM1_SKIN), None = not one: a vertex that several
     strips have is there once, all of one bone (or of one pair) together, and the strips say which one, with their uv.
     header (the grid's words: the bones used, bit by bit; the parts' number; floats, the largest |u| and |v| in the strips' units), then the parts: u16 batches, vertices, runs, words of the part; a word per batch (vertices, strip starts);
-    a word per run: u8 bones A, B (the same: one bone), u16 vertices; color: a u16 per batch, its smallest GS alpha; 20 bytes a vertex: position, s16 unit
+    a word per run: u8 bones A, B (the same: one bone; else A has at least half, colour lists as in the file), u16 vertices; color: a u16 per batch, its smallest GS alpha; 20 bytes a vertex: position, s16 unit
     normal / 32767, u16 weight of B / 65535; 6 bytes a strip vertex: u16 24 x its number, s16 uv / 2048; one more of zeros (dc_skin_e reads one ahead)
     color (flags 0x12, 0x32; format + TA): in the normal's place the colour as in DC_NM1_TA records, 0
     free: the strips may be drawn in another order (parts)"""
@@ -297,6 +297,7 @@ def skin(data, bone1, color=0, free=True, new=True):
             if (a | b) & 3 or max(a, b) > 108 or not 0 <= wt <= 1 or not all(map(math.isfinite, f[:3] + f[8:])): return None
             wt = int(wt * 65535 + 0.5); a = b if wt == 65535 else a; b = a if wt == 0 else b
             if a == b: wt = 0
+            elif not color and (wt > 32768 or wt > 32766 and b < a): a, b, wt = b, a, 65535 - wt   # A: the bone with more of it, whose normal the light takes (dc_strip.c u_nrm); halves: the lower one
             uv = [int(math.floor(x * 2048 + 0.5)) for x in f[8:10]]
             if max(map(abs, uv)) > 32767: return None
             big = [max(x, abs(y)) for x, y in zip(big, uv)]
@@ -566,4 +567,4 @@ def convert(b, name=''):
 
 # The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest the hash of this file and strips.c: two branches
 # that both changed the converter can not take each other's models, whatever number they gave
-CONVERTERS = {'.sno': ('sno-nm1-v22-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v23-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}
