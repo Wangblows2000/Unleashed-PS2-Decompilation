@@ -412,6 +412,18 @@ static void l2_done(uint32_t s, uint32_t pg) {
         if (!l2_busy[cur - 1]) l2_page[cur - 1] = 0xFFFF;    /* not l2_drop: s has the page, a partly filled frame goes on from there */
     }
     l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1);
+/* Slot s gave wrong bytes twice over (IRQs masked, its page dropped, the caller's busy count given back). The second page it spoils is its last: it
+ * stays busy for good, so nobody takes, moves or frees it, and the memory behind it is not handed to a texture either. It no longer counts as held, so
+ * L2 takes another block for it. L2_OUT slots at most: more than that is not bad memory but somebody writing there. (Before, it was an empty slot, the first one taken for the next page: a disc read of 200 ms each time.) */
+#define L2_OUT 4u
+static uint8_t l2_hurt[L2_MAX];
+static uint32_t l2_nout;
+static void l2_bad(uint32_t s) {
+    l2_bad_r++;
+    if (s < L2_HEAD || ++l2_hurt[s] < 2) return;
+    if (l2_nout >= L2_OUT || l2_busy[s] || !l2s[s] || l2_page[s] != 0xFFFF) { l2_hurt[s] = 1; return; }   /* another copy runs: next time */
+    l2_busy[s] = 1; l2_nv--; l2_nout++;
+}
 }
 /* Lent head slots (plan item A): during stage play the head slots of the code pages the stage list pinned in frames hold
  * copies nothing can use until the pins go (g84 DR and night: core 21/21 pinned, 'cold: play pages' only 11 and 16).
@@ -525,7 +537,7 @@ pick:
     old = irq_disable();
     l2_busy[s]--; l2_busy[t]--;
     ok = l2_page[s] == pg && l2_of[pg] == s + 1;          /* not dropped meanwhile (l2_get: a bad copy) */
-    if (ok && got != l2_sum[s]) { l2_bad_r++; l2_drop(s); ok = 0; }   /* damaged: the page comes from the disc */
+    if (ok && got != l2_sum[s]) { l2_drop(s); l2_bad(s); ok = 0; }   /* damaged: the page comes from the disc */
     else if (ok) {
         l2_page[s] = 0xFFFF; l2_page[t] = (uint16_t)pg; l2_of[pg] = (uint8_t)(t + 1);
         l2_sum[t] = l2_sum[s]; l2_use[t] = l2_use[s]; l2_fl[t] = l2_fl[s]; l2_moved++;
@@ -630,7 +642,6 @@ static int l2_part(uint32_t pg, uint32_t k, void *dst) {
     l2_busy[s]--;
     if (got == want) { if (s >= L2_HEAD) { l2_use[s] = ++l2_clock; l2_fl[s] = l2_flip; } }
     else {                                       /* damaged slot: not l2_drop, no part can be taken from it */
-        l2_bad_r++; DC_CRUMB(CR_L2R, 0x10000000u | s << 16 | pg, l2_bad_r);
         if (l2_page[s] == pg) { if (l2_of[pg] == s + 1) l2_of[pg] = 0; l2_page[s] = 0xFFFF; }
     }
     irq_restore(old);
@@ -643,6 +654,7 @@ static int l2_away(uint32_t pg) { return pg < l2_head && pg < 32 && l2_of[pg] !=
 static uint32_t l2_parts;
 static int cold_part(void *frame, uint32_t va, int last) {
     const uint32_t pg = va - DC_OVL_VA < DC_OVL_VSIZE ? DC_OVL_L2KEY + (va - DC_OVL_VA) / DC_VM_FRAME : (va - cold_lo) / DC_VM_FRAME, off = va % DC_VM_FRAME, pt0 = (uint32_t)timer_us_gettime64();
+        l2_bad(s); DC_CRUMB(CR_L2R, 0x10000000u | s << 16 | pg, l2_bad_r);
     if (!frame) return pg < sizeof l2_of && l2_of[pg] && part_sums(pg) && !(last && l2_away(pg)) ? 0 : -1;
     const int rc = l2_part(pg, off / DC_VM_PART, (uint8_t *)frame + off);
     dc_perf_add(DCP_COLD, (uint32_t)timer_us_gettime64() - pt0);
@@ -670,9 +682,9 @@ static int l2_get(uint32_t pg, void *dst) {
         dc_perf_vf[got == l2_sum[s] ? DCV_L2RD : DCV_L2]++;
     }
     if (got != l2_sum[s]) {                      /* damaged slot (row F): drop it, the page comes from the disc */
-        l2_bad_r++; DC_CRUMB(CR_L2R, 0x10000000u | s << 16 | pg, l2_bad_r);
         old = irq_disable();
-        l2_drop(s); l2_busy[s]--;
+        l2_drop(s); l2_busy[s]--; l2_bad(s);
+        DC_CRUMB(CR_L2R, 0x10000000u | s << 16 | pg, l2_bad_r);
         irq_restore(old);
         return -1;
     }
@@ -915,13 +927,13 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
         pvr_ptr_t p = DC_PVRMEM_CODE(DC_VM_FRAME);
         if (!p) { l2_gfail_free = vram_free; l2_gfail_flip = l2_flip; break; }
         int old = irq_disable();
-        l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)p; l2_nv++;
+        l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)p; l2_nv++; l2_hurt[s] = 0;
         irq_restore(old);
         vram_free -= L2_BLK; n++;
     }
     if (!n && l2_nv + pk_n < cap && l2_nv < L2_MAX - L2_HEAD && vram_free >= l2_keep && vram_free < l2_keep + L2_BLK && dc_zvram_trim) {   /* one block short: an empty one of the store */
         uint32_t e = L2_HEAD;
-        while (e < L2_MAX && !(l2s[e] && l2_page[e] == 0xFFFF)) e++;
+        while (e < L2_MAX && !(l2s[e] && l2_page[e] == 0xFFFF && !l2_busy[e])) e++;
         if (e == L2_MAX && dc_zvram_trim()) return 1;     /* the next flip takes it */
     }
     l2_grown += n; l2_count();

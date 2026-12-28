@@ -242,7 +242,7 @@ static void disc_put(uint32_t pg, void *f) { if ((pg < pg_nsum || pg >= DC_OVL_L
 #undef printf
 static uint16_t ftag_s[NFR];
 static int in_rep, in_tex, in_file, in_next, playing, corrupt_on;
-static uint32_t n_give, n_yield, n_step, n_home, n_trade, n_corrupt, n_spare, n_vic;
+static uint32_t n_out, n_give, n_yield, n_step, n_home, n_trade, n_corrupt, n_spare, n_vic;
 #define FTAG(sa) (0x700000u + (sa))
 static void check(const char *w) {
     uint32_t nv = 0, copies = 0;
@@ -258,6 +258,7 @@ static void check(const char *w) {
     }
     for (uint32_t s = 0; s < L2_MAX; s++) {
         copies += l2_busy[s];
+        if (l2_hurt[s] > 1) { if (l2_busy[s] != 1 || l2_page[s] != 0xFFFF) FAIL("%s: retired slot %u in use", w, s); continue; }
         if (l2_busy[s] > 5) FAIL("%s: slot %u busy %u", w, s, l2_busy[s]);
         if (s >= L2_HEAD) nv += l2s[s] != NULL;
         if (!l2s[s] && (l2_page[s] != 0xFFFF || l2_busy[s])) FAIL("%s: slot %u without a block holds %u busy %u", w, s, l2_page[s], l2_busy[s]);
@@ -440,7 +441,7 @@ static void run(uint32_t seed) {
     in_pager = in_rep = in_tex = in_file = in_next = playing = 0; next_pg = 24; next_n = 5; warm_pg = 24; warm_n = 15; ev_pg = 39; ev_n = 6; play_on = 0;
     memset(play_pi, 0, sizeof play_pi); memset(cd_gen, 0, sizeof cd_gen); for (uint32_t i = 0; i < 6; i++) play_pi[rnd(NPG)] = 1; corrupt_on = seed & 1;
     memset(pk_e, 0, sizeof pk_e); memset(pk_b, 0, sizeof pk_b); memset(pk_fr, 0, sizeof pk_fr); pk_n = pk_short = 0; pk_out = PK_BLK;
-    memset(l2s, 0, sizeof l2s); memset(l2_of, 0, sizeof l2_of); memset(l2_busy, 0, sizeof l2_busy); memset(l2_last, 0, sizeof l2_last);
+    memset(l2s, 0, sizeof l2s); memset(l2_of, 0, sizeof l2_of); memset(l2_busy, 0, sizeof l2_busy); memset(l2_hurt, 0, sizeof l2_hurt); l2_nout = 0; memset(l2_last, 0, sizeof l2_last);
     memset(fk_ah, 0, sizeof fk_ah); memset(l2_per, 0, sizeof l2_per); fk_zero(); memset(fk_busy, 0, sizeof fk_busy); memset(fk_in, 0, sizeof fk_in);
     memset(vused, 0, sizeof vused); memset(vlent, 0, sizeof vlent); memset(fpinned, 0, sizeof fpinned);
     nblk_used = 0; l2_nv = 0; l2_lent = lend_pg = held_pg = 0; l2_gfail_flip = 0; l2_flip = 1000; ph_k = 0; vram_cap = L2_HEAD + 4 + rnd(40);
@@ -457,10 +458,12 @@ static void run(uint32_t seed) {
     started = 0; misread = 0; ov_on = 0;
     if (!corrupt_on && (l2_bad_r != bad0 || dc_perf_vf[DCV_L2RD] != vf0)) FAIL("seed %u: %u copies thrown away, no VRAM word was damaged", seed, l2_bad_r - bad0);
     if (next_f) { next_rq.state = DC_DISC_REQ_OK; next_poll(); }
-    for (uint32_t s = 0; s < L2_MAX; s++) if (l2_busy[s]) FAIL("seed %u: slot %u left busy %u", seed, s, l2_busy[s]);
+    for (uint32_t s = 0; s < L2_MAX; s++) if (l2_busy[s] && l2_hurt[s] < 2) FAIL("seed %u: slot %u left busy %u", seed, s, l2_busy[s]);
     for (uint32_t i = 0; i < PK_PG; i++) if (pk_e[i].busy || pk_e[i].dead) FAIL("seed %u: packed entry %u left busy", seed, i);
     for (uint32_t k = 0; k < FK_N; k++) if (fk_busy[k]) FAIL("seed %u: key %u left busy", seed, k);
     for (int i = 0; i < 200 && (playing || l2_lent || held_pg); i++) { if (playing) { while (playing) rep_op(); } else { l2_reclaim(held_pg != 0); uint32_t keep = lend_pg & l2_lent; for (uint32_t p = 0; p < L2_HEAD; p++) if (!(keep >> p & 1u)) dc_vm_pin(cold_lo + p * DC_VM_FRAME, 1, 0); held_pg = lend_pg = keep; } }
+    for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2_hurt[s] > 1) { n_out++; l2_busy[s] = 0; pvr_mem_free(l2s[s]); l2s[s] = NULL; }   /* retired: the rest of the test has good memory */
+    memset(l2_hurt, 0, sizeof l2_hurt);
     if (l2_lent) FAIL("seed %u: slots still lent %x", seed, l2_lent);
     for (uint32_t k = 0; k < NFR; k++) fpinned[k] = 0;
     for (uint32_t p = 0; p < L2_HEAD; p++) page_in(p);
@@ -483,7 +486,7 @@ static void run(uint32_t seed) {
 /* six victim slots, the one at the lowest address (returned) holds page `keep`, the others `rest`.. */
 static uint32_t six(uint32_t keep, uint32_t rest) {
     uint32_t low = L2_HEAD;
-    for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) { if (!l2s[s]) { l2s[s] = vm_alloc(); l2_nv++; } l2_drop(s); l2_busy[s] = 0; }
+    for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) { if (!l2s[s]) { l2s[s] = vm_alloc(); l2_nv++; } l2_drop(s); l2_busy[s] = 0; l2_hurt[s] = 0; }
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) if (l2s[s] < l2s[low]) low = s;
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) { const uint32_t pg = s == low ? keep : rest++; vtag[blk(l2s[s])] = l2_sum[s] = PTAG(pg); l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); }
     return low;
@@ -517,6 +520,22 @@ static void moves(void) {                                 /* policy() has set pl
     hs = six(25, 50); vtag[blk(l2s[hs])] = 0xC0220000u;
     if (l2_move(hs, skip) || l2_of[25] || l2_page[hs] != 0xFFFF || l2_bad_r != bad + 1) FAIL("moves: a damaged page was handed on");
     /* release_span: the page to keep stands second in the run; the first slot is the cheapest of all, but goes too: not a place for it */
+    /* memory that stays wrong: the second page it spoils is its last. Nobody takes, frees or counts the slot any more, and L2 takes another block */
+    {
+        const uint32_t out0 = l2_nout; l2_nout = 0;
+        hs = six(25, 50); vtag[blk(l2s[hs])] = 0xC0220000u;
+        uint8_t *const at = l2s[hs]; const uint32_t nv = l2_nv; uint8_t sk[L2_MAX / 8] = { 0 };
+        const int g1 = l2_get(25, (void *)(uintptr_t)FBASE);
+        if (!g1 || l2_hurt[hs] != 1 || l2_busy[hs] || l2_nv != nv) FAIL("bad slot: gone after one wrong page");
+        l2_page[hs] = 25; l2_of[25] = (uint8_t)(hs + 1); l2_sum[hs] = PTAG(25); vtag[blk(at)] = 0xC0220000u;
+        if (!l2_get(25, (void *)(uintptr_t)FBASE) || l2_of[25] || l2_page[hs] != 0xFFFF || l2_nv != nv - 1) FAIL("bad slot: still counted, or its page given");
+        for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) if (s != hs) { l2_drop(s); }
+        uint8_t inf[sizeof l2_of / 8]; uint32_t far; int dup; l2_held(inf);
+        for (int k = 0; k < 5; k++) { const uint32_t t = l2_cheapest(inf, sk, &far, &dup); if (t == ~0u || t == hs) FAIL("bad slot: taken again"); else sk[t >> 3] |= (uint8_t)(1u << (t & 7)); }
+        dc_cold_l2_release(~0u);
+        if (l2s[hs] != at || l2_busy[hs] != 1) FAIL("bad slot: its memory given away");
+        l2_hurt[hs] = l2_busy[hs] = 0; l2_nv++; l2_nout = out0;
+    }
     uint32_t o[12], n = 0, pg = 45;
     six(50, 51);
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 12; s++) { if (!l2s[s]) { l2s[s] = vm_alloc(); l2_nv++; } l2_drop(s); o[n++] = s; }
@@ -885,3 +904,4 @@ int main(int argc, char **argv) {
            n_step, stage_n, n_trade, n_vu, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, n_give, l2_moved, n_next, n_read, n_lost, fails || !n_vu || !n_give ? "FAILED" : "all pass");
     return fails != 0;
 }
+    printf("l2file_host: %u slots with bad memory retired\n", n_out);
