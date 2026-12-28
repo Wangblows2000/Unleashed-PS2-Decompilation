@@ -3956,7 +3956,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
 /* the kept meshes: dc_strip_s.h */
 static dc_tp_t tpq[DC_TP_MAX];
 uint32_t dc_tp_n PVR_HOT = 0;
-static uint32_t tp_need, tp_lists;                   /* entries they may take; the lists they are in */
+static uint32_t tp_need, tp_cut, tp_lists;           /* entries they may take; DC_TP_CUT: one of them is cut; the lists they are in */
 extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak)); extern __typeof__(dc_strip_regs) dc_strip_regs __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
 static void tp_get(dc_tp_t *const q) {
     const uint32_t *h = (const uint32_t *)&cur.hdr;
@@ -3969,21 +3969,26 @@ static inline void tp_set(const uint32_t list, const uint32_t serial, const uint
     cur.list = (int)list; cur.serial = serial; cur.textured = (int)textured; cur.avmin = avmin; fk.mode = mode;
 }
 /* Kept: only a state whose own list needs nothing of the scene that an earlier kept mesh would still change.  ord_bits asks whether the scene has translucent or punch-through
- * entries, so the first mesh of such a list, and one that reads the screen, are drawn at once.  Room: the unused chunks, less what the kept ones may take and what a run asks for
- * (TP_LEFT chunks: dc_strip.c ROOM, a header, two part chunks), so that a cut falls where it falls without the queue */
-#define TP_LEFT 6u
+ * entries, so the first mesh of such a list, and one that reads the screen, are drawn at once.  Room: the unused chunks, less what the kept ones may take and TP_LEFT chunks;
+ * with a mesh among them that is cut at the near plane or the window (DC_TP_CUT) TP_LEFT_CUT, for what rounding's triangles take beyond their count.  The next run asks for its
+ * own room and has the lists sent for it (gs_pvr_vu_run: 0), behind the kept ones.  With the larger number for all of them no mesh was kept between 9 unused chunks and
+ * the 4 at which the pool is sent: 40 to 80 % of those that could be */
+#define TP_LEFT 2u
+#define TP_LEFT_CUT 6u
 /* zl: the mesh has depths beyond zc's range: its GS Z line at zc.qlo and zc.qhi.  Its samples are merged when it is drawn, and vu_zmerge must not refuse one then: the far
  * extreme is zc's own or lies on a kept mesh's line below its value at zc.qlo, the near one zc's or above a line's at zc.qhi, so every pair of them rises if these do */
 static float tp_za, tp_zb;                           /* over the kept ones: the largest at qlo, the smallest at qhi */
-__attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint32_t a, const float *const zl) {
+__attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need_, const uint32_t a, const float *const zl) {
     const scn_t *const sn = &scn[cur_scn];
     if (__builtin_expect(strm_done, 0)) {            /* as gs_pvr_vu_run_open; a punch-through state's alpha table would run the kept ones */
         if ((strm_done >> cur.list & 1) && cur.pt_need) { TP_NO(5); return NULL; }
         late_tr();
     }
     const uint32_t n = dc_tp_n, ls = n ? tp_lists : 0, lb = 1u << cur.list, fr = ta_free_chunks();
-    const uint32_t all = need + (n ? tp_need : 0) + (ls & lb ? 0 : TA_CHUNK);   /* (each list ends in a chunk of its own) */
-    if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin) | (fr < TP_LEFT) || all > (fr - TP_LEFT) * TA_CHUNK) { TP_NO(cur.reads ? 9 : a < cur.avmin ? 8 : 4); return NULL; }
+    const uint32_t cut = (need_ | (n ? tp_cut : 0)) & DC_TP_CUT, left = cut ? TP_LEFT_CUT : TP_LEFT;
+    const uint32_t all = (need_ & ~DC_TP_CUT) + (n ? tp_need : 0) + (ls & lb ? 0 : TA_CHUNK);   /* (each list ends in a chunk of its own) */
+    if ((n == DC_TP_MAX) | (cur.reads != 0) | (a < cur.avmin)) { TP_NO(cur.reads ? 9 : 8); return NULL; }
+    if (fr < left || all > (fr - left) * TA_CHUNK) { TP_NO(4); return n ? DC_TP_FULL : NULL; }
     if ((cur.list == TA_TR && !sn->tr_seen) || (cur.list == TA_PT && !sn->pt_seen)) { TP_NO(5); return NULL; }
     if (!n) { tp_za = -3.0e38f; tp_zb = 3.0e38f; }
     if (zl) {
@@ -3993,7 +3998,7 @@ __attribute__((noinline)) dc_tp_t *gs_pvr_tp_new(const uint32_t need, const uint
     }
     if (__builtin_expect(strm_done | rs_n, 0)) strm_order();   /* in the order of the draws, as with the header */
     dc_tp_t *const q = &tpq[n];
-    tp_need = all; tp_lists = ls | lb;
+    tp_need = all; tp_cut = cut; tp_lists = ls | lb;
     tp_get(q);
     return q;
 }

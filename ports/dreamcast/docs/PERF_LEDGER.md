@@ -1547,3 +1547,10 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   a4f10078a (ZMSK alone is no new target) came after it: to be looked at on a c25 trace.
 - Host: walk_eq, 6d49c196e against 0048b086e: GIF data and VU1 state equal on corpus_nc, tue3 and skb converted anew by vmc_nm1.py, and the chain with records equal to the one with packets. Convert again before use: *_n4.vmc files left from an older
   packet form are read as garbage and give another hash for every memory layout. `dc_nnmesh_call` always declines in this test (dc_strip_run is not linked): its inside is covered by call_eq.sh only. gp_rec.sh equal, gs_pvr_regset 0 of 1,000,000 differ.
+## hw-tproom (2026-12-28): more meshes are kept for the second pass. NOT run in the game yet, gain estimated
+- Kept only with 6 chunks left behind it, a mesh was refused between 9 unused chunks of the pool's 32 and the 4 at which the pool is sent. Now 2 chunks, 6 only with a mesh in the queue that is cut at the near plane or the window; and a mesh
+  without room behind the waiting ones begins the next queue instead of being drawn at once (`DC_TP_FULL`). Estimate: -0.2..-0.4 ms a stage.
+- `run_eq.sh`, hw-c26 6d49c196e against this: kept 1,068 -> 1,372 of 3,624 meshes, lists sent 694 = 694; 47 of 48 frames equal as shown. The script says FAIL for frame 2: one mesh (51 vertices) the old build left to the old calls near the
+  pool's end is now kept, so its fog comes from the PVR's table and not from its vertices (gs_pvr.c `fog_other`); position, depth, texture, colour equal. Room as the cause is read from the code, not traced.
+  A GIF strip without PRIM right behind such a mesh gets its last two vertices without fog, kept or not; only the test makes one.
+- N in the bosses (hw-palbank): a RAM dump after Dragoon (c24 game disc) has `dc_perf_lost` 184 = `pal_full` 184, with units of the last picture in all four banks.

@@ -1482,11 +1482,11 @@ NI uint32_t zends(float *const o, const float b, const float f) {
  * Not NEAR_MAX and a chunk each: a list fills its chunks without a gap, and eight such batches asked for more than the pool holds, so meshes near the edge were never kept */
 #define NEAR_ENT(n) (12 * (n))
 uint32_t dc_near_k(const float *c, const uint16_t *q, uint32_t n, float *o);      /* dc_strip_sh4.c */
-static uint32_t kin;                    /* keep's other answer, kept or not: whole()'s */
+static uint32_t kin, kfull;             /* keep's other answers, kept or not: whole()'s; not kept: it had no room behind the others (DC_TP_FULL) */
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     dc_rows_t *const K = S.r;
     const float *const W = K->R[3], *const g = h->grid, s = g[3];
-    kin = 0;
+    kin = kfull = 0;
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
     const uint32_t in = whole(h, nc);                             /* most have no batch near the near plane or the window's edge */
     if (in & W_OUT) return 1;                                     /* nothing to draw later either */
@@ -1501,7 +1501,8 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     {   /* the batches' w in lengths of n from lo: nearest a radius before the centre's, farthest a radius behind it.  b > lo and b > gb r: not to be cut */
         const float i = 1.0f / n, c[7] = { w0 * i, w1 * i, w2 * i, (wc - e - lo) * i, gb * i, nc ? -3.0e38f : -2.0f * e * i, lo * i };
         float o[2] = { 3.0e38f, -3.0e38f };                       /* the nearest, but of those behind; the farthest */
-        need += NEAR_ENT(dc_near_k(c, dc_nm1_batches(h)->q, h->nb, o));
+        const uint32_t nn = dc_near_k(c, dc_nm1_batches(h)->q, h->nb, o);
+        if (nn) need = (need + NEAR_ENT(nn)) | DC_TP_CUT;
         fm = o[1] * n + 2.0f * e + lo;
         if (!(fm < S.r->hi)) { TP_NO(1); return 0; }
         if (nc && !(o[0] > 0.0f)) { TP_NO(2); return 0; }
@@ -1512,7 +1513,7 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
     if (wide && !zends(zl, bm, fm)) { TP_NO(3); return 0; }
 kept:;
     dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
-    if (!q) return 0;
+    if ((uintptr_t)q <= (uintptr_t)DC_TP_FULL) { kfull = q != NULL; return 0; }
     q->h = h; q->K = rkept = K;
     q->in = kin;                                                  /* (the range known only grows until it is drawn) */
     __asm__("" : : : "memory");
@@ -1534,8 +1535,10 @@ uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h
             S.r = r; S.tgen = ~0u; S.grid = NULL;                 /* (no kept mesh's place) */
             fr = gs_pvr_vu_run(0x1C, &S, ROOM);
             if (!fr || (STALE(v, fam) && !rows(v, fam))) return 0;
+            if (kfull && keep(h, nc)) goto kept;                  /* the first of the next ones */
         }
         c = plain_go(h, fr, pp, S.r->wok == S.wgen ? kin : 0);
+    kept:;
     }
     if (c) { v->tops = top[(c - 1) & 1]; v->tpc = cont; }         /* ran */
     return c;
