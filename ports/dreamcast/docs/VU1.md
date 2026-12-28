@@ -1982,7 +1982,14 @@ A tag form is added in both: `R_x` in `row_read`, its call in `row_run`, and its
   (0xD9580, 0xD9650, 0xD9720, 0xD9740, 0xD9B00, 0xD98A0, 0xD9CF0, 0xD9DD0, 0x16B270), which return at once, as for an object beside the
   picture: node status, view palette, blend and mesh sets are not computed. Effects at a bone (a distant enemy's shot) do not need them: the bone's
   matrix comes from the pose (0xDBC90 / 0xDBCD0 -> 0x527A30, model + 0xF0), never from the view palette (model + 0x10). Rings are one instanced draw (0x5339B0, only caller 0x41C2F0): the small
-  ones leave its matrix list, the order stays; their matrices are still multiplied.
+  ones leave its matrix list; their matrices are still multiplied.
+- Small rings (hw-smallring, 2026-12-28; NC_FLAT_PX, dc_ringflat.h): rings under 10 px in radius go to the end of the list, `dc_nncull_flat` counts them. `mc_inst` (dc_meshcull.c)
+  sends them as one tag behind the last ring drawn as a mesh (`dc_gp_rings`: DC_QUADS / DC_RINGS of dc_quad.h, a place a ring in the axes of that ring's matrix, 32 a tag), if they have its rotation and the
+  mesh set has the game's environment map. The first ring of a kind is always the mesh. `dc_strip_rings` (dc_strip.c) draws each as one closed strip of 18 entries, 8 corners with an outer and an inner one each: the centre
+  circle of the tube +- the tube's half width across the outline on the screen (at least half a pixel), so the hole stays open and a ring seen from its edge stays a bar. Colour and place in the environment map are
+  the tube's own, by the lights and the map's program from 9 normals (8 round, one along the axis towards the eye), once a tag; one depth and one fog word a ring; no culling. `rf_model` takes a mesh for a ring by its vertices
+  (round, a tube about one circle, all the way round), once a model. What it does not draw (near or far limit, no room, another program, not a ring) is drawn ring by ring as the mesh.
+- Test of the small rings: tests/vu1/ringflat.sh (shape against the mesh's picture, places, run; negative controls), tests/asm_c/test_rings.sh (which ones), test_meshcull.sh (the tag stands for the same draws).
 - Test: tests/asm_c/test_nncull.sh (classes, modes, both limits, the hold, several models, gaps, rings that change slots; negative controls).
 
 ### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)

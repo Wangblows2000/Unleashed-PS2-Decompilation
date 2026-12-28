@@ -20,6 +20,7 @@
 #include <stdint.h>
 #include "dc_nnmesh.h"                    /* dc_nnmesh_is */
 #include "dc_gspacket.h"
+#include "dc_quad.h"
 #include <stddef.h>
 
 #define GP_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
@@ -845,6 +846,27 @@ static __attribute__((noinline)) uint32_t gp_kick(uint32_t a, uint32_t next) {
 }
 uint32_t __wrap_func_00523060(uint32_t a) { return gp_kick(a, 0); }
 uint32_t dc_gp_kick_next(uint32_t a, uint32_t mark) { return gp_kick(a, mark); }   /* 0x523060 / 0x52CF60 in the ordinary mode, for a mesh with the constants of the one before (dc_meshcull.c mc_again) */
+/* Small rings behind the ring drawn last with the matrix last: the n matrices of the list (pointers), the same but for their place, as one tag (dc_quad.h DC_RINGS).  a: as gp_kick's */
+void dc_gp_rings(uint32_t a, uint32_t last, uint32_t list, uint32_t n) {
+    const uint32_t g = GP_CTX, s = GP_W(a + 4);
+    const float *const m = (const float *)(uintptr_t)last;
+    float r[3];                                                   /* the way into the model's axes: along each row, over its square (a rotation and one scale) */
+    for (int i = 0; i < 3; i++) r[i] = 1.0f / (m[4 * i] * m[4 * i] + m[4 * i + 1] * m[4 * i + 1] + m[4 * i + 2] * m[4 * i + 2]);
+    while (n) {
+        const uint32_t k = n < DC_RINGS_MAX ? n : DC_RINGS_MAX, d = gp_open(g, 1), c = gp_chan(g);
+        uint32_t o = d + 16;
+        GP_W(d) = DC_QUADS; GP_W(d + 4) = k; GP_W(d + 8) = DC_RINGS; GP_W(d + 12) = GP_W(s + 8) & 0x0FFFFFF0u;
+        for (uint32_t i = 0; i < k; i++, o += 16, list += 4) {
+            const float *const p = (const float *)(uintptr_t)GP_W(list), x = p[12] - m[12], y = p[13] - m[13], z = p[14] - m[14];
+            volatile float *const f = (volatile float *)(uintptr_t)o;
+            for (int j = 0; j < 3; j++) f[j] = (x * m[4 * j] + y * m[4 * j + 1] + z * m[4 * j + 2]) * r[j];
+            f[3] = 0.0f;
+        }
+        GP_W(c + 0x44) = 0; GP_W(c + 0x48) = 0x11000000u;
+        __wrap_func_00537B60(g, o);
+        n -= k;
+    }
+}
 extern uint32_t __real_func_0052CF60(uint32_t);
 uint32_t __wrap_func_0052CF60(uint32_t a) {   /* the draw modes 0x89C924 & 0xFC (shadow, silhouette and others): the original */
     return __builtin_expect(GP_W(0x0089C924u) & 0xFC, 0) ? __real_func_0052CF60(a) : gp_kick(a, 0);

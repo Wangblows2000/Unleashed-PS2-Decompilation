@@ -55,3 +55,5 @@ neg "material of the kind" 's/func_000D9530(o + 0x12C + 24 \* k)/func_000D9530(o
 neg "view on the matrix stack" 's/ \&\& top - NC_VIEW + 0x7F > 0xBE//'
 neg "full matrix stack" 's/ \&\& NC_W(NC_STACK + 4) < NC_W(NC_STACK)//'
 neg "ring behind the course" 's/ || dc_hid_ring(ring)//'
+neg "size of a flat ring" 's/240.0f \/ NC_FLAT_PX/240.0f \/ 12.0f/'
+neg "flat rings lost" 's/for (; end < (uint32_t)n; end++) l\[seen++\] = l\[end\];/for (; end + 1 < (uint32_t)n; end++) l[seen++] = l[end];/'

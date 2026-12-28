@@ -39,7 +39,7 @@ NOT(func_00518450) NOT(func_00518310) NOT(mips_resolve_w)
 u32 Matrix4_Multiply(IA, FA); u32 func_005184C0(u32 d, u32 a, u32 b) { return Matrix4_Multiply(d, a, b, 0, 0, 0, 0, 0, ZF); }
 void __real_func_0029E220(u32, u32, u32) {} void __real_func_00108680(u32, u32, u32) {}
 u32 func_0041D8B0(IA, FA), func_0041C2F0(IA, FA), __wrap_func_0041D8B0(u32), __wrap_func_0041C2F0(u32), __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
-extern u32 dc_nncull_small;
+extern "C" f32 __wrap_func_00516C70(u32); extern u32 dc_nncull_small, dc_nncull_flat; static long flats, nears, sideless;
 int dc_hid_ring(u32 r) { return M32(r + 0x1FC); }   /* behind the course (dc_hidden.c): the original is not asked to draw it */
 static u32 lg[2][1 << 14], ln[2], who;
 static void rec(u32 v) { if (ln[who] < 1 << 14) lg[who][ln[who]] = v; ln[who]++; }
@@ -47,6 +47,17 @@ u32 func_000D9530(u32 a) { rec(0xD9530); rec(a); return 0; }
 u32 func_005339B0(u32 a, u32 b, u32 c, u32 d, u32 e, u32 n, u32 g) { return __wrap_func_005339B0(a, b, c, d, e, n, g); }
 u32 __real_func_005339B0(u32 a, u32 b, u32 c, u32 d, u32 e, u32 n, u32 g) {
     rec(0x5339B0); rec(a); rec(c); rec(d); rec(e); rec(n); rec(g);
+    if (who && dc_nncull_flat) {                       /* the small ones are behind the others: each on its side, then back in order */
+        const u32 v = 0x0089C6F4u;
+        for (u32 i = 0; i < n; i++) {
+            const u32 m = M32(b + 4 * i); f32 p[3]; const f32 k = __wrap_func_00516C70(m);
+            for (int j = 0; j < 3; j++) { p[j] = MF(a) * MF(m + 4 * j) + MF(a + 4) * MF(m + 16 + 4 * j) + MF(a + 8) * MF(m + 32 + 4 * j) + MF(m + 48 + 4 * j); }
+            const f32 px = MF(a + 0xC) * k * MF(v) * 240.0f / sqrtf(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]); const int flat = i >= n - dc_nncull_flat;
+            if (flat ? px > 10.3f : px < 9.7f) { sideless++; rec(0xBAD); }
+            flats += flat; nears += !flat;
+        }
+        for (u32 i = 1; i < n; i++) for (u32 j = i; j && M32(b + 4 * j) < M32(b + 4 * j - 4); j--) { const u32 x = M32(b + 4 * j); M32(b + 4 * j) = M32(b + 4 * j - 4); M32(b + 4 * j - 4) = x; }
+    }
     for (u32 i = 0; i < n; i++) { const u32 m = M32(b + 4 * i); rec(m); u32 h = 0; for (int k = 0; k < 16; k++) h = h * 31 + M32(m + 4 * k); rec(h); }
     return 1;
 }
@@ -111,7 +122,7 @@ int main(int argc, char **argv) {
         kept += small1;
         if (bad || bg || bv || bs || bc) { fails++; u32 at = 0; while (at < SRSZ && o0[at] == o1[at]) at++; printf("test_rings: case %d: log %u / %u%s, object +0x%x, words %d, view %d, stack %d, count %d\n", c, ln[0], ln[1], memcmp(lg[0], lg[1], 4 * (ln[0] < ln[1] ? ln[0] : ln[1])) ? " differ" : "", at, bg, bv, bs, bc); }
     }
-    printf("test_rings: %s, %d cases, %ld rings, %ld listed, %ld too small, %ld full lists, %ld models of another build\n", fails ? "FAIL" : "OK", cases, rings, listed, kept, full, odd);
-    if (!fails && cases >= 20000 && (kept < 1000 || full < 1000 || listed - kept < 1000)) { printf("test_rings: a class was not met\n"); return 1; }
+    printf("test_rings: %s, %d cases, %ld rings, %ld listed, %ld too small, %ld full lists, %ld models of another build; %ld flat, %ld beside them not, %ld on the wrong side\n", fails ? "FAIL" : "OK", cases, rings, listed, kept, full, odd, flats, nears, sideless);
+    if (!fails && cases >= 20000 && (kept < 1000 || full < 1000 || listed - kept < 1000 || flats < 1000 || nears < 100)) { printf("test_rings: a class was not met\n"); return 1; }
     return fails != 0;
 }

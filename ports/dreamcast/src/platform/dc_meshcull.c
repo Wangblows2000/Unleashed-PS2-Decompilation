@@ -713,9 +713,20 @@ static int mc_moved(uint32_t a, uint32_t b) {   /* two affine matrices with the 
     return !((p[0] ^ q[0]) | (p[1] ^ q[1]) | (p[2] ^ q[2]) | (p[4] ^ q[4]) | (p[5] ^ q[5]) | (p[6] ^ q[6]) | (p[8] ^ q[8]) | (p[9] ^ q[9]) | (p[10] ^ q[10])
         | (p[3] | p[7] | p[11] | q[3] | q[7] | q[11]) << 1 | (p[15] ^ 0x3F800000u) | (q[15] ^ 0x3F800000u));
 }
+/* Small rings (dc_nncull.c): the last dc_nncull_flat instances of the list, all of them in the last drawn one's rotation and none hidden, are drawn flat in one tag */
+extern uint32_t dc_nncull_flat __attribute__((weak));
+extern void dc_gp_rings(uint32_t, uint32_t, uint32_t, uint32_t) __attribute__((weak));
+static __attribute__((noinline)) int mc_flat(uint32_t last, uint32_t mats, uint32_t nsts, int32_t i, int32_t n) {
+    for (; i < n; i++) {
+        const uint32_t m = MC_W(mats + 4u * (uint32_t)i), l = nsts ? MC_W(nsts + 4u * (uint32_t)i) : 0;
+        if (!m || !mc_moved(last, m) || (l && MC_W(l + (MC_W(D_NODE) << 2)))) return 0;
+    }
+    return 1;
+}
 static __attribute__((noinline)) void mc_inst(uint32_t obj, uint32_t sub, uint32_t mats, uint32_t nsts, int32_t n, uint32_t mode) {
     MC_AUTO uint32_t buf[16] __attribute__((aligned(16)));
     const uint32_t fl0 = MC_W(sub);
+    const int32_t flat = !mode && dc_gp_rings && &dc_nncull_flat ? n - (int32_t)dc_nncull_flat : n;   /* the small ones, behind the others */
     MC_D;
     for (uint32_t k = 0, ms = MC_W(sub + 8); (int32_t)k < (int32_t)MC_W(sub + 4); k++, ms += 0x24u) {
         MC_W(D_MSIDX) = k;
@@ -731,6 +742,7 @@ static __attribute__((noinline)) void mc_inst(uint32_t obj, uint32_t sub, uint32
         D_(0x134) = D_(0x134) | D_(0x138);
         uint32_t last = 0;                                        /* the matrix of the instance drawn before, 0: the next one goes the whole way */
         for (int32_t i = 0; i < n; i++) {
+            if (last && i >= flat && (D_(0x138) & 0x1Fu) == 0x10u && mc_flat(last, mats, nsts, i, n)) { dc_gp_rings(D_(0x90), last, mats + 4u * (uint32_t)i, (uint32_t)(n - i)); break; }
             const uint32_t m = mode ? mats + 64u * (uint32_t)i : MC_W(mats + 4u * (uint32_t)i);
             if (!mode && !m) continue;
             D_(0x98) = m;

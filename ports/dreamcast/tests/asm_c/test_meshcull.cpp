@@ -344,7 +344,7 @@ static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks th
             u32 e = v && !M32(D_REPEAT) && M32(D_OBJ) == OBJ && i < 16;
             const u32 ms = MSETS + 0x24 * i, ve = VTXL + 8 * i, vd = VTXD + 0x20 * i;
             const u32 rs = M32(0x0089C934u) | M32(0x0089C938u);
-            e = e && (rs == 0 || rs == 1 || rs == 3 || (rs == 0x10 && M32(vd) == 0x31)) && !(M32(0x0089C900u) && M32(0x0089C940u));
+            e = e && (rs == 0 || rs == 1 || rs == 3 || rs == 0x10) && !(M32(0x0089C900u) && M32(0x0089C940u));
             e = e && !(skin_mode == 5 && (M32(0x0089C924u) & 0xFEu));
             e = e && !(M32(ve) & 0x00FF0000u) && (M32(vd) == 0x11 || M32(vd) == 0x31);
             f_elig += e;
@@ -372,7 +372,7 @@ u32 func_00536A60(u32 a0, u32 a1) { if (a0 == 1) vu_mvp = mh(a1); if (skin_mode 
 u32 func_0051E640(u32 a0, u32 a1) { not_next = 1; vu_env[a1 & 3] = mh(a0) * 11; if (!env_quiet) logc(6, mh(a0), a1); return 0; }
 u32 dc_gp_mvp(u32 a, u32 b) { static u32 t[16] __attribute__((aligned(16))); func_005184C0((u32)(uintptr_t)t, a, b); return func_00536A60(1, (u32)(uintptr_t)t); }
 u32 dc_gp_reg0(u32 a0) { logc(13, a0, 0); return 0; }
-static u32 next_ve;
+static u32 next_ve; static u32 flat_lists;
 static u32 draw(u32 id, u32 a0, u32 a1) {
     const u32 i = M32(D_MSIDX), h = hsh(id);
     not_next = 0;
@@ -392,6 +392,20 @@ u32 func_00523060(u32 a0) { return draw(7, a0, 0); }
 u32 dc_gp_kick_next(u32 a0, u32 mark) {   /* as 0x523060, for a mesh like the one before but for its matrix */
     if (mark != 4 || not_next || a0 != next_ve) FAIL("marked as the mesh before it, but is not (mark %u, sent %u)", mark, not_next);
     d_next++; d_env += (M32(0x0089C938u) & 0x1F) != 0; return draw(7, a0, 0);
+}
+/* the small rings' tag: each of them as the ordinary way draws it (its test too), so that the logs are the original's */
+u32 dc_nncull_flat; static long d_flat, d_flatn;
+u32 __wrap_func_00533220(u32);
+void dc_gp_rings(u32 ve, u32 last, u32 list, u32 n) {
+    if (not_next || ve != next_ve || !n || n > dc_nncull_flat || (M32(0x0089C938u) & 0x1F) != 0x10) FAIL("flat rings behind another mesh (%u of %u)", n, dc_nncull_flat);
+    d_flat++; d_flatn += n;
+    for (u32 i = 0; i < n; i++) {
+        const u32 m = M32(list + 4 * i);
+        for (u32 q = 0; m && q < 12; q++) if (q % 4 != 3 && M32(m + 4 * q) != M32(last + 4 * q)) FAIL("a flat ring with another rotation");
+        M32(0x0089C898u) = m; M32(0x0089C89Cu) = flat_lists ? flat_lists + 0x40 * ((m - PAL) / 0x40) : 0;
+        if (__wrap_func_00533220(0)) continue;
+        dc_gp_mvp(0x0089C6E0u, m); dc_gp_kick_next(ve, 4);
+    }
 }
 u32 func_0052F940(u32 a0, u32 a1) { return draw(8, a0, a1); }
 u32 func_0052CF60(u32 a0) { return draw(9, a0, 0); }
@@ -748,7 +762,9 @@ static void inst_tests(void) {
         const struct dc_meshcull_stats s0 = dc_meshcull_st;
         for (u32 k = 0; k < ninst; k++) for (u32 i = 0; i < 16; i++) M32(LISTS + 0x40 * k + 4 * i) = i < nset ? st[k][i] : 0;
         pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = vu_env[2] = vu_env[3] = 0;
+        dc_nncull_flat = it % 4 ? it / 4 % (ninst + 1) : 0; flat_lists = nolist ? 0 : LISTS;   /* so many small ones at the end */
         const u32 rw = func_00533680(OBJ, sub, a2, nolist ? 0 : LP, ninst, mode, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        dc_nncull_flat = 0;
         const u32 fw = foreign_ret;
         const struct dc_meshcull_stats s1 = dc_meshcull_st;
         snap(snapw);
@@ -773,9 +789,9 @@ static void inst_tests(void) {
         }
     }
     printf("meshcull instanced: %ld cases, %ld (mesh set, instance) pairs: %ld culled, %ld hidden by status, %ld instances "
-           "without a matrix, %ld cases without status lists, %ld meshes like the one before, %ld of them with an environment map\n", d_cases, d_pairs, d_culled, d_hidden, d_null, d_nolist, d_next, d_env);
+           "without a matrix, %ld cases without status lists, %ld meshes like the one before, %ld of them with an environment map, %ld flat in %ld tags\n", d_cases, d_pairs, d_culled, d_hidden, d_null, d_nolist, d_next, d_env, d_flatn, d_flat);
     rot_light = env_quiet = 0; M32(0x00872884u) = 0x00123450u;
-    if (d_culled < 5000 || d_hidden < 5000 || d_null < 1000 || d_nolist < 1000 || d_next < 1500 || d_env < 300) FAIL("instanced coverage too thin");
+    if (d_culled < 5000 || d_hidden < 5000 || d_null < 1000 || d_nolist < 1000 || d_next < 1500 || d_env < 300 || d_flat < 150) FAIL("instanced coverage too thin");
 }
 
 /* ---------------------------------------------------------------- E: skinned cull math */

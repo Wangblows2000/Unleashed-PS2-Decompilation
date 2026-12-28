@@ -1661,3 +1661,9 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Estimate: 8 x 0.023 = 0.18 ms an update in 0x4E (emulator model), 0.24 on the console; elsewhere by the number of resting platforms, switches and traps that are awake.
 - Host: tests/asm_c/test_setpose.sh; the world's step in it writes the two words now, two new controls.
 - Effects in 0x4E, same trace: 12 to 33 effect objects stepped, a third of them drawn; one outside the view costs its counters only (births and steps wait for the drawing). What is left is spread out: about 5 nodes born and 5 ended an update 0.4 ms, drawing 0.5, stepping 0.2.
+## hw-smallring (2026-12-28): rings under 20 pixels across as flat strips. ESTIMATE, not run in the game yet
+- A ring drawn as its mesh is 104 vertices and a matrix: about 110 us in the emulator's model (0x4E), 45 to 50 where kept rings go in a row (hw-ringrow), whatever its size on the screen. Under 10 pixels in radius
+  it is now one strip of 18 entries, up to 32 rings a tag: about 3 us a ring + 5 us a tag by the count of its instructions. 12 to 22 small rings in view: about -0.5 to -1 ms. Nothing where no small ring is in view.
+- Picture (host, 1,418 random rings of 12 to 20 pixels): 87 % of the pixels covered by either are covered by both, area 0.93 of the mesh's, middle 0.18 pixel off, the hole open in every ring seen from the front.
+- Small rings are drawn behind the near ones and without a culling header. No new buffer. pvrtest_run (-DRUN_FLAT=1, the real gs_pvr.c in Flycast): 2,055 rings put on vertices of the mesh before them; 1,856 of the 1,877 looked for lie on one, all with its depth and fog.
+  Tests: tests/vu1/ringflat.sh (16 controls), tests/asm_c/test_rings.sh, test_meshcull.sh.
