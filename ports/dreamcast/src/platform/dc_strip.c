@@ -2254,7 +2254,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         const uint32_t *const m = (const uint32_t *)(q + 1);
         uint32_t t = nv;
         for (uint32_t i = 0; i < q->nb; i++) t += m[i] >> 26;
-        if (t > WIDE || gs_pvr_vu_low(2 * t + 4 * TA_CHUNK)) break;   /* (more than gs_pvr_vu_room asks for below: 2 t + 3 chunks + 16) */
+        if (t > WIDE || gs_pvr_vu_low(2 * t + 4 * TA_CHUNK + 16)) break;   /* (the most gs_pvr_vu_room asks for below: room, 16 and a chunk for a scene not open yet) */
         nv = t; next = q; parts++;
     }
     const uint32_t room = 2 * nv + 3 * TA_CHUNK, ro[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
