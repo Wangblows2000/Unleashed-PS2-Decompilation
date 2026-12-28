@@ -414,6 +414,49 @@ uint32_t __wrap_func_005D1490(uint32_t b) {
     return 0;
 }
 
+/* 0x1FBDD0 (object, matrix of the game): its body gets that pose (0x1F1450, 0x5D1680).  Lancer and Raybird send each of their 64 stored shots to their own place every
+ * update (0x490450), always unturned, and nothing reads where a body in ki_left stands (73 of 82 calls an update).  For such a body with the unit rotation the call comes
+ * down to the words below: the motion's (0x54EDA0 with the unit matrix: quaternion 0 0 0 1), the stale box, and the world's listeners.  Any other case, and every body that is
+ * not in the list any more, goes the whole way.  Test: tests/asm_c/test_shot.sh. */
+uint32_t func_005D7AD0(uint32_t, uint32_t);
+void __real_func_001FBDD0(uint32_t, uint32_t);
+#ifdef __sh__
+#define KI_5D7AD0(a) ((a) == 0x005D7AD0u || (a) == A32(func_005D7AD0))
+#else
+#define KI_5D7AD0(a) ((a) == 0x005D7AD0u)
+#endif
+__attribute__((optimize("fp-contract=off")))
+void __wrap_func_001FBDD0(uint32_t t, uint32_t m) {
+    const uint32_t b = W(t + 0x20), w = b ? W(b + 8) : 0, one = 0x3F800000u;
+    if (!w || W(t + 0x28) || !ki_is_left(b) || !ki_off(w, b) || (W(w + 0x84) | W(w + 0x88) | W(w + 0x80))
+        || ((W(m) ^ one) | (W(m + 20) ^ one) | (W(m + 40) ^ one) | W(m + 4) | W(m + 8) | W(m + 16) | W(m + 24) | W(m + 32) | W(m + 36))) goto whole;
+    const uint32_t sim = W(w + 8);
+    if (!KI_636310(W(W(sim) + 0x28)) || (int32_t)W(sim + 0x34) > 0 || !KI_5D7AD0(W(W(b + 0xD0) + 0x44))) goto whole;
+    {   const uint32_t s = b + 0xE0;
+        const float x = F(s + 128), y = F(s + 132), z = F(s + 136), px = F(m + 48), py = F(m + 52), pz = F(m + 56);
+        const float cx = px + ((x * 1.0f + y * 0.0f) + z * 0.0f), cy = py + ((x * 0.0f + y * 1.0f) + z * 0.0f), cz = pz + ((x * 0.0f + y * 0.0f) + z * 1.0f);
+        W(b + 0x30) = 1; W(b + 0x40) = 0;
+        W(s) = one; W(s + 4) = 0; W(s + 8) = 0; W(s + 12) = 0;
+        W(s + 16) = 0; W(s + 20) = one; W(s + 24) = 0; W(s + 28) = 0;
+        W(s + 32) = 0; W(s + 36) = 0; W(s + 40) = one; W(s + 44) = 0;
+        W(s + 48) = W(m + 48); W(s + 52) = W(m + 52); W(s + 56) = W(m + 56); W(s + 60) = one;
+        F(s + 64) = cx; F(s + 68) = cy; F(s + 72) = cz;                                  /* (the time in +0x12C stays) */
+        F(s + 80) = cx; F(s + 84) = cy; F(s + 88) = cz; W(s + 92) = 0;
+        W(s + 96) = 0; W(s + 100) = 0; W(s + 104) = 0; W(s + 108) = one;
+        W(s + 112) = 0; W(s + 116) = 0; W(s + 120) = 0; W(s + 124) = one;
+        W(s + 144) = 0; W(s + 148) = 0; W(s + 152) = 0; W(s + 156) = 0;
+    }
+    const uint32_t is = W(b + 0xB8);
+    if ((int32_t)W(w + 0x138) > 0 && (!is || !(B(is + 0x28) & 12))) {
+        W(w + 0x84) = 1;
+        func_005E3A30(w, b);
+        ki_unlock(w);
+    }
+    return;
+whole:
+    __real_func_001FBDD0(t, m);
+}
+
 #define KI_FULL() (W(W(0x00872F64u) + 4) == 1)
 uint32_t __wrap_func_00636540(uint32_t sim, uint32_t step) {
     ki_mon("func_00636540");
