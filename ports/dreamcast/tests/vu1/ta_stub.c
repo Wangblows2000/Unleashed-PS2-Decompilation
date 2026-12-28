@@ -183,7 +183,7 @@ void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen++; open_ = 0; }
 /* dc_strip_s.h: every run by the calls above and below (gs_pvr_vu_run's own: tests/pvr/run_eq.sh, with the real backend) */
 int gs_pvr_vu_run(uint32_t prim, void *s, int need) { (void)prim; (void)s; (void)need; return 0; }
 void gs_pvr_vu_run_open(dc_vu1_ta_t *k, void *s) { (void)k; (void)s; }
-uint32_t dc_tp_n; void *gs_pvr_tp_new(uint32_t n, uint32_t a, const float *z) { (void)n; (void)a; (void)z; return 0; } void gs_pvr_tp_flush(void) { }
+uint32_t dc_tp_n; void *gs_pvr_tp_new(uint32_t n, uint32_t a, const float *z) { (void)n; (void)a; (void)z; return 0; } void gs_pvr_tp_flush(void) { } void gs_pvr_vu_unseen(uint32_t p) { (void)p; } int gs_pvr_vu_area(void) { return 1; }
 void gs_pvr_vu_shut(void) { extern volatile uint32_t dc_vu1_ta_sopen; extern void dc_vu1_ta_close(void); if (dc_vu1_ta_sopen) dc_vu1_ta_close(); }
 void gs_pvr_vu_cull_end(void) { extern volatile uint32_t dc_vu1_ta_sopen; extern void dc_vu1_ta_close(void); if (dc_vu1_ta_sopen) dc_vu1_ta_close(); gs_pvr_vu_cull(1); }
 int gs_pvr_vu_low(uint32_t n) { return used + n + 16 > POOL; }
