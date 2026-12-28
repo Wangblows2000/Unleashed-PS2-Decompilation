@@ -1910,6 +1910,25 @@ int dc_cold_prealloc(unsigned nframes) {
     return pre_pool ? 0 : -1;
 }
 
+/* Fault report (interrupts off): the paged code that lies in frames now, 4 KiB at a time, against its sums.  One line in b: parts looked at, wrong ones, the
+ * first of these with where they lie.  Wrong code and a fault of the game's or the emulator's own look alike in a register dump (0x4E, c25s: a day's search) */
+static uint32_t verify_part(uint32_t va, uint32_t pg, uint32_t k, char *b, int n, int *m, uint32_t *bad) {
+    const void *const p = dc_vm_code_at(va);
+    const uint16_t *const sums = p ? part_sums(pg) : NULL;
+    if (!sums) return 0;
+    const uint32_t s = sum_part(p);
+    if (s != sums[k] && ++*bad <= 6 && *m < n)
+        *m += snprintf(b + *m, (size_t)(n - *m), " %08lx@%08lx", (unsigned long)va, (unsigned long)(uintptr_t)p);
+    return 1;
+}
+void dc_cold_verify(char *b, int n) {
+    uint32_t seen = 0, bad = 0;
+    int m = 0;
+    char w[160]; w[0] = 0;
+    for (uint32_t pg = 0; pg < pg_nsum; pg++) for (uint32_t k = 0; k < 16; k++) seen += verify_part(cold_lo + pg * DC_VM_FRAME + k * DC_VM_PART, pg, k, w, sizeof w, &m, &bad);
+    for (uint32_t o = 0; o < DC_OVL_VSIZE; o += DC_VM_PART) seen += verify_part(DC_OVL_VA + o, DC_OVL_L2KEY + o / DC_VM_FRAME, o / DC_VM_PART & 15u, w, sizeof w, &m, &bad);
+    snprintf(b, (size_t)n, "CODESUM: %lu parts in RAM, %lu wrong%s\n", (unsigned long)seen, (unsigned long)bad, w);
+}
 int dc_cold_contains(uint32_t addr) { return addr - cold_lo < cold_hi - cold_lo; }
 
 int dc_cold_init(const char *path, unsigned nframes) {

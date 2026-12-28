@@ -128,6 +128,7 @@ int dc_vm_noblock_thread(const char *label);
 uint32_t dc_vm_phys(uint32_t va, uint32_t *run);       /* DMA: physical address (DIRECT; PAGED if resident), 0xFFFFFFFF none */
 int dc_vm_owns(uint32_t va);                           /* va lies in a DIRECT or PAGED region (its misses are serviced) */
 void dc_vm_hold(uint32_t pa, uint32_t n, int on);      /* the frames of a transfer that can outlast the DMA pin (disc reads) */
+const void *dc_vm_code_at(uint32_t va);                /* where the 4 KiB at va of a PAGED page lie (P1), NULL: in no frame */
 int dc_vm_resident(uint32_t va);                       /* the 4 KiB at va of a PAGED page are in a frame (diagnostics/tests) */
 /* Pin (on) / unpin (off) the frames of the resident PAGED pages in [va, va+size): the clock never takes a pinned frame.
  * Returns the pages pinned / released; a page that is not resident is skipped (touch it, then pin again), a partly filled one is

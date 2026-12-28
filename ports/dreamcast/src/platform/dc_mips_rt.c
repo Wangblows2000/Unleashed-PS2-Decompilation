@@ -464,6 +464,7 @@ static int slot_emulate(irq_context_t *ctx, uint32_t tea, int (*ls)(irq_context_
     return 1;
 }
 extern void dc_hw_fatal(const char *why, uint32_t addr) __attribute__((weak));   /* dc_hwwatch.c */
+extern void dc_cold_verify(char *b, int n) __attribute__((weak));                /* dc_cold.c */
 static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
     if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) &&
@@ -517,6 +518,7 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
         }
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
     }
+    if (dc_cold_verify) { char b[240]; dc_cold_verify(b, sizeof b); dbgio_write_str(b); }
     if (dc_hw_fatal) dc_hw_fatal(0, 0);         /* this dump stays on screen */
     { extern void dc_ps2k_stack_report(void); dc_ps2k_stack_report(); }
     irq_cb_t p = dc_prev_fault[code / 0x20];
