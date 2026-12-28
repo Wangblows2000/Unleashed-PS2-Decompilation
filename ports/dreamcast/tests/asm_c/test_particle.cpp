@@ -30,7 +30,7 @@ u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_sta
 void mips_bad_jump(const char *f, u32 t) { printf("bad jump %s %08x\n", f, t); abort(); }
 void mips_trap_insn(const char *i, const char *f) { printf("trap %s %s\n", i, f); abort(); }
 void dc_mips_cache_line(u32) {}
-u32 func_00101890(u32, u32, u32, u32); u32 __wrap_func_00101890(u32, u32, u32, u32);
+u32 func_00101890(u32, u32, u32, u32); u32 __wrap_func_00101890(u32, u32, u32, u32); u32 __wrap_func_00101E20(u32);
 u32 func_00101120(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 __wrap_func_00101120(u32, u32, u32, u32, u32, u32, u32, u32);
 u32 func_000FFD20(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 func_000FF6E0(u32, u32, u32, u32);
 u32 func_00537B60(u32, u32); u32 Matrix4_Multiply(u32, u32, u32);
@@ -63,7 +63,7 @@ NO(u32, __wrap_func_00518850, u32, u32, f32, f32, f32)
 #else   /* dc_drawsub.c is linked: what its node walk calls */
 NO(u32, func_0051DE70, u32) NO(u32, func_0051E0E0, u32) NO(u32, func_00518AB0, u32, u32) NO(u32, func_0051A470, u32, u32) NO(f32, func_00516C70, u32) NO(u32, func_005165D0, u32, u32, u32, u32, u32, f32)
 #endif
- NO(f32, func_0067B090, f32) NO(u32, dc_emit_late, u32, u32, u32, u32) void dc_emit_now(u32, u32) { abort(); } NO(u32, __real_func_00101E20, u32)
+ NO(f32, func_0067B090, f32) NO(u32, dc_emit_late, u32, u32, u32, u32) void dc_emit_now(u32, u32) { abort(); }
 NO(u32, func_001053F0, u32, u32) NO(u32, func_000D6BD0, u32) NO(u32, func_00104DB0, u32) NO(u32, func_00104E30, A16) NO(u32, func_000D6C10, u32)
 }
 static u64 rs;
@@ -105,9 +105,34 @@ static void near_mats(const u8 *a, u8 *b, u32 n) {
         i += 64;
     }
 }
+/* a chain: the node's particles shared out over up to 4 nodes of one emitter or more (node+0x130), drawn by the effect's own walk */
+#define FX 0x00C0E000u
+#define LINK(i) (0x00C0E100u + 0x200u * (i))
+static int chain, ends[4], ids[4];
+extern "C" u32 __real_func_00101E20(u32 fx) {
+    for (u32 n = M32(fx + 0x14); n; n = M32(n + 0x13C)) switch (M32(n + 4)) {
+        case 2: __wrap_func_00101AB0(1, n, MODEL, 0); break; case 3: __wrap_func_00101890(1, n, MODEL, 0); break; case 4: __wrap_func_00101610(1, n, MODEL, 0); }
+    return 0;
+}
+static void links(int kind) {   /* from NODE */
+    const u32 n = M32(NODE + 0x128); int at = 0;
+    M32(FX + 0x14) = LINK(0);
+    for (int i = 0; i < chain; i++) {
+        const u32 l = LINK(i); memcpy((void *)(uintptr_t)l, (void *)(uintptr_t)NODE, 0x140);
+        const int end = i + 1 == chain ? n : at + rnd() % (n - at + 1);
+        ids[i] = i ? ids[i - 1] + !(rnd() & 3) : 5;
+        M32(l + 4) = kind; M32(l + 0x5C) = 0; M32(l + 0x128) = end - at; M32(l + 0x12C) = ARR + 0xC0 * at; M32(l + 0x130) = ids[i];
+        M32(l + 0x13C) = i + 1 < chain ? LINK(i + 1) : 0; M32(l + 0x140) = i ? LINK(i - 1) : 0; ends[i] = at = end;
+    }
+}
+static u32 groups(u32 z) {   /* emitters with something to be seen: a tag each */
+    u32 g = 0; int at = 0, last = -1;
+    for (int i = 0; i < chain; i++) for (; at < ends[i]; at++) if (!(z >> at & 1) && ids[i] != last) { g++; last = ids[i]; }
+    return g;
+}
 static __attribute__((noinline)) void native(u32 seed, int one, const int sp, u32 col, u32 ofs) {   /* at every stack alignment */
     volatile u8 *room = (volatile u8 *)__builtin_alloca(4 + 4 * (seed & 15)); room[0] = 0;
-    if (one) __wrap_func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0); else if (sp == 2) __wrap_func_00101610(1, NODE, MODEL, 0); else if (sp) __wrap_func_00101AB0(1, NODE, MODEL, 0); else __wrap_func_00101890(1, NODE, MODEL, 0);
+    if (chain) __wrap_func_00101E20(FX); else if (one) __wrap_func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0); else if (sp == 2) __wrap_func_00101610(1, NODE, MODEL, 0); else if (sp) __wrap_func_00101AB0(1, NODE, MODEL, 0); else __wrap_func_00101890(1, NODE, MODEL, 0);
 }
 static u8 s0[RSZ], s1[RSZ], g0[0x2000], g1[0x2000];
 static void save(u8 *r, u8 *g) { memcpy(r, (void *)(uintptr_t)RLO, RSZ); memcpy(g, (void *)(uintptr_t)0x00872000u, 0x2000); }
@@ -129,7 +154,7 @@ static int run(int argc, char **argv) {
     for (int i = 0; i < 16; i++) MF(0x00768BB0u + 4 * i) = i / 16.0f;
     dc_vu0_vf[0][3] = 1.0f;
     long bad = 0, parts = 0, zero = 0, single = 0; static u8 e1[RSZ], eg[0x2000];
-    const u32 N = argc > 1 ? atoi(argv[1]) : 60000; long behind = 0, caps = 0, joined = 0;
+    const u32 N = argc > 1 ? atoi(argv[1]) : 60000; long behind = 0, caps = 0, joined = 0, chains = 0, tags = 0;
     static cap *cp = 0; u32 ncap = 0;
     if (argc > 2) { FILE *f = fopen(argv[2], "rb"); if (!f) { printf("no capture\n"); return 2; } cp = (cap *)malloc(1 << 20); ncap = fread(cp, sizeof(cap), (1 << 20) / sizeof(cap), f); fclose(f); }
     for (u32 seed = 1; seed <= N + ncap; seed++) {
@@ -190,6 +215,9 @@ static int run(int argc, char **argv) {
             smat(0x0087F750u); smat(SBUF + 0x40 * cnt); for (int k = 0; k < 16; k++) MF(0x0089C6E0u + 4 * k) = ((int)(rnd() % 40001) - 20000) * 1e-4f;
             for (u32 k = 0; k < 0x80; k += 4) MF(VERT + k) = ((int)(rnd() % 40001) - 20000) * 1e-4f;
         }
+        chain = !cc && !one && cnt < cap && seed % 5 < 3 ? 1 + rnd() % 4 : 0;   /* (a full stack loses a level at every call) */
+        if (chain) links(sp ? 2 : flat ? 4 : 3);
+        else { M32(NODE + 0x13C) = LINK(0); M32(LINK(0) + 4) = 3; M32(LINK(0) + 0x130) = M32(NODE + 0x130); M32(LINK(0) + 0x140) = NODE; }   /* a node drawn from elsewhere: by itself, whatever follows it */
         save(s0, g0);
         /* the matrix the original sends for each quad alone -> behind the eye? */
         const auto hid = [&]() {
@@ -214,7 +242,10 @@ static int run(int argc, char **argv) {
         if (one && gone1) {   /* only its clamped colour and the flush */
             func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0); u8 cl[16]; memcpy(cl, (void *)(uintptr_t)col, 16); load(s0, g0); memcpy((void *)(uintptr_t)col, cl, 16);
             if (M32(0x00873DCCu)) { func_00537B60(GCTX, M32(0x00873DCCu)); M32(0x00873DCCu) = 0; } M32(0x00873DC8u) = 1; single++;
-        } else if (one) func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), single++; else draw(), parts += np;
+        } else if (one) func_00101120(1, MODEL, 0, col, ofs, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), single++;
+        else if (chain && handed) {   /* handed back: the original node by node */
+            for (int i = 0; i < chain; i++) { const u32 l = LINK(i); if (flat) func_00101610(1, l, MODEL, 0); else if (sp) func_00101AB0(1, l, MODEL, 0); else func_00101890(1, l, MODEL, 0); } parts += np;
+        } else draw(), parts += np;
         save(s1, g1); load(s0, g0); other = 0;
         native(seed, one, flat ? 2 : sp, col, ofs);
         save(e1, eg);
@@ -248,8 +279,8 @@ static int run(int argc, char **argv) {
                 }
             }
             if (sp) { near_mats(q[0], q[1], qn[0]); mx[1] = mx[0]; }
-            if (qn[0] != qn[1] || memcmp(q[0], q[1], qn[0]) || fl[0] != fl[1] || mx[0] != mx[1] || tn[0] - tn[1] != less || nodes > 1) { if (bad++ < 5) printf("seed %u: packets of layout 4: %u %u bytes, %u %u tags\n", seed, qn[0], qn[1], tn[0], tn[1]); for (u32 j = 0; j < qn[0]; j += 4) if (*(u32 *)(q[0] + j) != *(u32 *)(q[1] + j)) { printf("  word %u of a quad: %08x %08x\n", j % 352 / 4, *(u32 *)(q[0] + j), *(u32 *)(q[1] + j)); break; } continue; }
-            joined += (less + nodes) / 3;
+            if (qn[0] != qn[1] || memcmp(q[0], q[1], qn[0]) || fl[0] != fl[1] || mx[0] != mx[1] || tn[0] - tn[1] != less || (chain ? nodes != groups(z) : nodes > 1)) { if (bad++ < 5) printf("seed %u: packets of layout 4: %u %u bytes, %u %u tags\n", seed, qn[0], qn[1], tn[0], tn[1]); for (u32 j = 0; j < qn[0]; j += 4) if (*(u32 *)(q[0] + j) != *(u32 *)(q[1] + j)) { printf("  word %u of a quad: %08x %08x\n", j % 352 / 4, *(u32 *)(q[0] + j), *(u32 *)(q[1] + j)); break; } continue; }
+            joined += (less + nodes) / 3; chains += chain > 1; if (chain > 1) tags += nodes;
             for (u8 *r : { s1, e1 }) {
                 memset(r + (TAGS - RLO), 0, 0x800); memset(r + (PKT - RLO), 0, 0x2000);
                 for (u32 o : { 0x24u, 0x2Cu, 0x30u, 0x3Cu, 0x40u }) *(u32 *)(r + (ch - RLO) + o) = 0;
@@ -261,6 +292,7 @@ static int run(int argc, char **argv) {
     }
     printf("test_particle: %s, %u cases (%ld particles, %ld single draws, %ld lists shortened, %ld quads behind the eye, %ld captured nodes, %ld quads in one packet), %ld handed to the original, %ld differ\n", bad ? "FAIL" : "OK", N, parts, single, zero, behind, caps, joined, back, bad);
     printf("test_particle: %ld lists of particles in space, %ld matrices off; %ld lists without a turn\n", spaces, off, flats);
+    printf("test_particle: %ld chains of nodes in %ld packets\n", chains, tags);
     return bad != 0;
 }
 #ifdef __sh__
