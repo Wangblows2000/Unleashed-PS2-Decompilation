@@ -40,6 +40,9 @@ volatile uint32_t dc_wide_hi[4];
 uint32_t dc_ee_sa;
 
 #include DC_THREAD_C
+#undef irq_disable   /* the file's barrier macros; the harness defines the functions */
+#undef irq_restore
+#undef ee_lock
 
 #ifdef ORIG
 #define WRAP_GENWAIT __real_genwait_wait
