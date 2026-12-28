@@ -1508,13 +1508,12 @@ NI uint32_t zends(float *const o, const float b, const float f) {
 #define NEAR_ENT(n) (12 * (n))
 uint32_t dc_near_k(const float *c, const uint16_t *q, uint32_t n, float *o);      /* dc_strip_sh4.c */
 static uint32_t kin, kfull;             /* keep's other answers, kept or not: whole()'s; not kept: it had no room behind the others (DC_TP_FULL) */
-NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc) {
+NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc, const uint32_t in) {   /* in: whole()'s answer */
     dc_rows_t *const K = S.r;
     const float *const W = K->R[3], *const g = h->grid, s = g[3];
     const uint32_t am = K->fam & DC_STRIP_LIT ? SL.a : dc_nm1_all(h)->am;      /* (lit: one alpha for the mesh, an entry's z is 0) */
     kin = kfull = 0;
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
-    const uint32_t in = whole(h, nc);                             /* most have no batch near the near plane or the window's edge */
     if (in & W_OUT) return 1;                                     /* nothing to draw later either */
     const float lo = K->lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
     uint32_t need = h->nv + 8, wide = 0;           /* (a header, a clip rectangle and the strip before it).  wide: some depth beyond the range known (0.1 % before its ends) */
@@ -1553,14 +1552,14 @@ uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h
     int32_t fr = gs_pvr_vu_run(0x1C, &S, ROOM);
     if (!fr || (STALE(v, fam) && !rows(v, fam)) || S.r->orth) { TP_NO(7); return 0; }   /* (strip_run asks again: the state is clean, nothing is open) */
     uint32_t c = h->nb;
-    if (!keep(h, nc)) {
+    if (!keep(h, nc, whole(h, nc))) {                             /* (most have no batch near the near plane or the window's edge) */
         if (dc_tp_n) {                                            /* the kept ones first, then its state again: clean, but the strip is theirs, and so are the rows */
             dc_rows_t *const r = S.r;
             gs_pvr_tp_flush();
             S.r = r; S.tgen = ~0u; S.grid = NULL;                 /* (no kept mesh's place) */
             fr = gs_pvr_vu_run(0x1C, &S, ROOM);
             if (!fr || (STALE(v, fam) && !rows(v, fam))) return 0;
-            if (kfull && keep(h, nc)) goto kept;                  /* the first of the next ones */
+            if (kfull && keep(h, nc, whole(h, nc))) goto kept;    /* the first of the next ones */
         }
         c = plain_go(h, fr, pp, S.r->wok == S.wgen ? kin : 0);
     kept:;
@@ -1575,13 +1574,13 @@ uint32_t dc_strip_lit(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     if (((pc != pcs[0]) & (pc != pcs[1])) | (uint32_t)(dc_vu1_ta_on == 0)) return 0;
     if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
     if (!gs_pvr_vu_run(0x1C, &S, ROOM) || ((STALE(v, key) | (uint32_t)(SLr != S.r)) && !rows(v, key)) || S.r->orth) { TP_NO(7); return 0; }
-    uint32_t kept = keep(h, nc);
+    uint32_t kept = keep(h, nc, whole(h, nc));
     if (!kept && kfull) {                                         /* as dc_strip_plain: the first of the next ones */
         dc_rows_t *const r = S.r;
         gs_pvr_tp_flush();
         S.r = r; S.tgen = ~0u; S.grid = NULL;
         if (!gs_pvr_vu_run(0x1C, &S, ROOM) || ((STALE(v, key) | (uint32_t)(SLr != S.r)) && !rows(v, key))) return 0;
-        kept = keep(h, nc);
+        kept = keep(h, nc, whole(h, nc));
     }
     if (!kept) return 0;
     dc_rows_t *const K = S.r;
@@ -1607,6 +1606,38 @@ NI uint32_t lit_go(const dc_tp_t *const q, const uint32_t **const pp) {
     dc_strip_regs();                                              /* (a kept mesh before it: this one writes them itself, if it draws anything) */
     const uint32_t c = runs(NULL, S.r->fam & 0xFF, q->h, dc_nm1_batches(q->h), q->h->nb, pp, no, q);
     mine(0);
+    return c;
+}
+AI void rows_are(dc_rows_t *const r) { if (S.r != r) { S.r = r; S.tgen = ~0u; S.grid = NULL; } }   /* (a queue run between left the kept mesh's) */
+/* dc_strip_plain for a mesh whose program and target are the last one's (dc_vu1.c dc_nnmesh_next): seen or not comes first, on the rows and the drawn area there are; the state
+ * is built only for one that shows (else its registers wait for the next one).  The batches done, 0: dc_strip_run is next, as after dc_strip_plain. */
+uint32_t dc_strip_rec(dc_vu1_t *const v, const uint32_t fam, const dc_nm1_t *const h, const uint32_t **const pp, const uint32_t top[2]) {
+    const uint32_t nc = (fam & 7) == DC_STRIP_NC, lit = fam & DC_STRIP_LIT, key = lit ? fam | (h->fmt & ~DC_NM1_DIR) << 8 : fam, pc = v->tpc & 0x7FF;
+    const uint8_t *const pcs = PC[(fam >> 3 & 7) | nc << 3];
+    if (((fam & DC_STRIP_TWO) != 0) | (uint32_t)(dc_vu1_ta_on == 0) | ((pc != pcs[0]) & (pc != pcs[1])) || (STALE(v, key) && !rows(v, key)) || S.r->orth || !gs_pvr_vu_area())
+        return lit ? dc_strip_run(v, fam, h, dc_nm1_batches(h), h->nb, pp, top) : (fam == DC_STRIP_CLIP) | (fam == DC_STRIP_NC) ? dc_strip_plain(v, fam, h, pp, top) : 0;   /* (another target: as behind a start) */
+    dc_rows_t *const r = S.r;
+    const uint32_t g = S.wgen; const float a = S.qlo, b = S.qhi;
+    uint32_t in = whole(h, nc), c = h->nb;
+    if (!(in & W_OUT)) {
+        if (lit) { const uint32_t n = fam & DC_STRIP_LAYER2 ? 0 : dc_strip_lit(v, fam, h, top); return n ? n : dc_strip_run(v, fam, h, dc_nm1_batches(h), h->nb, pp, top); }
+        if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
+        int32_t fr = gs_pvr_vu_run(0x1C, &S, ROOM);
+        rows_are(r);
+        if (!fr) return 0;
+        if ((uint32_t)(g != S.wgen) | (uint32_t)(S.qlo > a) | (uint32_t)(S.qhi < b)) in = whole(h, nc);   /* (another scene) */
+        if (!keep(h, nc, in)) {
+            if (dc_tp_n) {
+                gs_pvr_tp_flush();
+                rows_are(r); S.tgen = ~0u; S.grid = NULL;
+                if (!(fr = gs_pvr_vu_run(0x1C, &S, ROOM))) return 0;
+                if (kfull && keep(h, nc, whole(h, nc))) goto kept;    /* (as dc_strip_plain) */
+            }
+            c = plain_go(h, fr, pp, r->wok == S.wgen ? kin : 0);
+        kept:;
+        }
+    } else gs_pvr_vu_unseen(0x1C);
+    if (c) { v->tops = top[(c - 1) & 1]; v->tpc = pcs[1]; }
     return c;
 }
 void dc_strip_go(const dc_tp_t *const q) {

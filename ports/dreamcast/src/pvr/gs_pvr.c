@@ -3848,6 +3848,12 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
 #pragma GCC optimize("Os")
 /* The state's list has ended at the TA and the translucent one cannot take its draws (gs_pvr_vu_run_open: late_tr): new lists or a new scene, list_front's */
 static __attribute__((noinline)) int run_ended(const tgt_t *const T) { return T->open == strm && !late_ok(); }                /* (asked with strm_done's bit of the list set) */
+int gs_pvr_vu_area(void) { return !(fk.geo & 2); }
+__attribute__((noinline)) void gs_pvr_vu_unseen(const uint32_t prim) {
+    if (dc_vu1_ta_sopen) vu_close();
+    gs_pvr_vu_fgen = 0;
+    gs_prim(prim);
+}
 __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *const s, const int need) {
     if (gif_left) return 0;
     if (dc_vu1_ta_sopen) vu_close();                /* (the mesh before, in the same state: no header again, and this one can be kept) */

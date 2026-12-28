@@ -1002,6 +1002,7 @@ static __attribute__((noinline)) uint32_t vif1_one(const uint32_t *w, const uint
 #include "dc_quad.h"
 extern __typeof__(dc_quad_draw) dc_quad_draw __attribute__((weak));
 extern __typeof__(dc_quads_draw) dc_quads_draw __attribute__((weak));
+extern __typeof__(dc_quads_one) dc_quads_one __attribute__((weak));
 int gs_pvr_prmode(uint32_t v) __attribute__((weak));     /* gs_pvr.c */
 static uint32_t nm_tmp[13 + 12 * DC_NM1_VMAX] __attribute__((aligned(32)));   /* a strip record batch in the old path's form: codes or streams */
 /* dc_vu1_progs index -> SD handler, looked up on the program's first match (sd_idx 1 once looked up) */
@@ -1647,6 +1648,25 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         }
     }
     return nm_rest(w, nwords, t + c, p, vifcnt, ubytes, mbytes, cl, wl);
+}
+uint32_t dc_nnmesh_next(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
+    const dc_nm1_t *const h = (const dc_nm1_t *)w;
+    const uint32_t fmt = h->fmt, nb = h->nb, s = dc_vu1_glue.cur_prog, rn = dc_vu1_glue.lr, fp = sd_fpscr();
+    const uint32_t fam = !(fmt & DC_NM1_LIT) ? 0 : fmt & DC_SD_N16 ? DC_STRIP_LIT | DC_STRIP_ITOF : DC_STRIP_LIT;
+    if ((fmt & DC_NM1_SKIN) | (uint32_t)((fmt & (DC_NM1_LIT | DC_NM1_TA)) == 0) | (uint32_t)(dc_vu1_glue.rs != s) | (uint32_t)(rn == 0) | ((rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) ^ fam)
+        | (uint32_t)(dc_vu1_noted == 0) | dc_vu1_cnew | (uint32_t)(dc_vu1_tail != 0) | vif.mode | vif.mask | vif.base | (vif.offset ^ 0x200) | (uint32_t)(fp != (fp | 1u | (1u << 18)))) return 0;
+    const dc_nnmesh_pk_t *const t = dc_nm1_batches(h);
+    const uint32_t *p = (const uint32_t *)(t + nb);
+    static const uint32_t tb[2] = { 0x200, 0 };                   /* the init took the batch at 0 */
+    uint32_t c = dc_strip_rec(&dc_vu1, rn, h, &p, tb);
+    if (__builtin_expect((uint32_t)(c < nb) & (uint32_t)(fam == 0), 0)) { const uint32_t tc[2] = { tb[c & 1], tb[~c & 1] }; c += dc_strip_run(&dc_vu1, rn, h, t + c, nb - c, &p, tc); }
+    dc_vu1.itop = vif.itops;
+    vif.dbf = ~c & 1; vif.tops_cur = tb[c & 1];
+    vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1; *cl = 4; *wl = 4;
+    DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb; dc_vu1_prog_calls[s] += c; dc_vu1_stats.mscal += c; dc_vu1_stats.runs += c; dc_vu1_stats.native += c; dc_vu1_stats.unpack += 4 * c;
+            vifcnt[0x01] += 2 * c; vifcnt[0x60] += 4 * c; vifcnt[0x17] += c; if (c == nb) *ubytes += 4 * nwords);
+    if (__builtin_expect(c < nb, 0)) nm_rest(w, nwords, t + c, p, vifcnt, ubytes, mbytes, cl, wl);
+    return 1;
 }
 void dc_nnmesh_report(void) {
     const dc_nnmesh_stats_t *const s = &dc_nnmesh_stats;
