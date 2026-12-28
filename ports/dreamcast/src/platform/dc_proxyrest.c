@@ -8,6 +8,9 @@
  *   after it is the same each time to 0.01 mm in 0x4E.  Taking the anchor's place, not its way, keeps rounding from growing.)
  *   Two steps in a row have to end within REST (0.02 mm) before one is left out, and every PERIOD-th runs: at most 7 * REST = 0.14 mm off.
  *   The contact list must still have the anchor's count: a new proxy at the address of an old one (restart) starts with an empty one.
+ * One that walks takes every second step as a copy of the one before (place + the anchor's way): only at least FAR from the player, on the ground in both
+ *   anchors, at walking speed (ways under STRIDE, less than the 0.1 the capsule keeps from walls, so the next step in full finds every wall), its way,
+ *   its velocity and what its own code adds to the place between two steps steady from anchor to anchor, and no body in the list moving but its own.  The change of the velocity since the anchor is added (5 mm at most).
  *   Everything else runs the original: moving, falling, thrown or pushed enemies, a moving platform, the player walking beside one, a proxy with
  *   listeners, more than MAXPAIR bodies; and every caller outside the enemy and boss overlays (player, cameras).
  * Proxy: +0x24 phantom, +0xB4 listeners, +0xD4 contacts, +0xF0 capsule offset, +0x100 place, +0x110 velocity, +0x130 rotation (columns).
@@ -24,6 +27,14 @@
 #define NEARV 1e-3f
 #define NEAR 1e-3f          /* bodies; the capsule keeps 0.1 from the ground */
 #define TURN 1e-2f
+#define STEADY 5e-3f       /* way of one update, m */
+#define STEADYV 0.15f       /* m/s */
+#define STRIDE 0.095f
+#define FAR 8.0f
+#ifndef PLAYER
+#define PLAYER 0x00875DE4u  /* the player's object, place at +0x50 */
+#endif
+#define REST 2e-5f
 #define REST 2e-5f
 #define CAPSULE 0x0085F7D0u /* its table; end points at +0x20, +0x30 */
 #ifndef FROM_OVERLAY
@@ -32,7 +43,7 @@
 
 typedef struct { uint32_t body; float at[3], turn[3]; } pr_pair;
 typedef struct { uint32_t self, phantom, n, used; float in[16]; pr_pair p[MAXPAIR]; } pr_in;   /* what a step reads */
-static struct { pr_in in; float out[3], vel[4], dt; int32_t touch; uint8_t rests, left; } slot[SLOTS];
+static struct { pr_in in; float out[3], by[3], shift[3], vel[4], dt; int32_t touch; uint8_t rests, left, walks; } slot[SLOTS];
 static uint32_t clock_;
 
 void __real_func_0020F470(uint32_t self, float dt);
@@ -75,6 +86,24 @@ static int same(const pr_in *a, const pr_in *b) {
     return 1;
 }
 
+static inline __attribute__((always_inline)) float across(const float *a, const float *b) { const float x = a[0] - b[0], z = a[2] - b[2]; return x * x + z * z; }
+static int may_copy(const __typeof__(slot[0]) *s, const pr_in *now, float dt) {
+    if (!s->walks || s->in.phantom != now->phantom || s->in.n != now->n || !(dt <= 1.5f * s->dt)) return 0;
+    const float part = dt / s->dt, *b = s->by, add[3] = { now->in[0] - s->out[0], now->in[1] - s->out[1], now->in[2] - s->out[2] };
+    const float x = b[0] * part, z = b[2] * part, mx = x + add[0], mz = z + add[2];
+    if (!(x * x + z * z < STRIDE * STRIDE) || !(mx * mx + mz * mz < STRIDE * STRIDE)) return 0;
+    if (!near(add, s->shift, 3, STEADY) || !near(now->in + 3, s->in.in + 3, 3, STEADYV) || !near(now->in + 9, s->in.in + 9, 3, NEAR)) return 0;
+    const uint32_t pl = W(PLAYER);
+    if (!pl || !(across(PF(pl + 0x50), now->in) > FAR * FAR)) return 0;
+    for (uint32_t i = 0; i < now->n; i++) {
+        const pr_pair *p = &now->p[i], *q = &s->in.p[i];
+        if (p->body != q->body) return 0;
+        if (across(p->at, now->in) < 0.04f) continue;   /* the enemy's own body goes with it */
+        if (!near(p->at, q->at, 3, NEAR) || !near(p->turn, q->turn, 3, TURN)) return 0;
+    }
+    return 1;
+}
+
 void __wrap_func_0020F470(uint32_t self, float dt) {
     pr_in now;
     if (!FROM_OVERLAY() || !read_in(self, &now)) { __real_func_0020F470(self, dt); return; }
@@ -85,7 +114,8 @@ void __wrap_func_0020F470(uint32_t self, float dt) {
     }
     float *p = PF(self + 0x100);
     const int still = k >= 0 && same(&slot[k].in, &now);
-    if (k < 0) k = old;
+    const int known = k >= 0;
+    if (!known) k = old;
     __typeof__(&slot[0]) s = &slot[k];
     const int32_t touch = (int32_t)W(self + 0xD4);
     if (still && s->rests && s->left && touch > 0 && touch == s->touch && dt <= 2.0f * s->dt) {
@@ -94,12 +124,25 @@ void __wrap_func_0020F470(uint32_t self, float dt) {
         for (int i = 0; i < 4; i++) p[4 + i] = s->vel[i];
         return;
     }
+    if (known && touch > 0 && touch == s->touch && may_copy(s, &now, dt)) {
+        const float part = dt / s->dt;
+        s->walks = 0; s->in.used = ++clock_;
+        for (int i = 0; i < 3; i++) p[i] = now.in[i] + s->by[i] * part + (i == 1 ? 0.0f : (now.in[3 + i] - s->in.in[3 + i]) * dt);
+        for (int i = 0; i < 3; i++) s->out[i] = p[i];
+        for (int i = 0; i < 4; i++) p[4 + i] = s->vel[i];
+        return;
+    }
     const uint8_t rested = still && s->rests;
     __real_func_0020F470(self, dt);
+    s->touch = (int32_t)W(self + 0xD4);
+    float by[3], add[3];
+    for (int i = 0; i < 3; i++) { by[i] = p[i] - now.in[i]; add[i] = now.in[i] - s->out[i]; }
+    s->walks = known && s->touch > 0 && near(by, s->by, 3, STEADY) && near(add, s->shift, 3, STEADY) && near(now.in + 3, s->in.in + 3, 3, STEADYV)
+        && __builtin_fabsf(by[1]) < 0.02f && __builtin_fabsf(now.in[4]) < 0.5f;
+    for (int i = 0; i < 3; i++) { s->by[i] = by[i]; s->shift[i] = add[i]; }
     s->in = now; s->in.used = ++clock_; s->dt = dt;
     s->rests = still && near(p, s->out, 3, REST);
-    s->touch = (int32_t)W(self + 0xD4);
     for (int i = 0; i < 3; i++) s->out[i] = p[i];
     for (int i = 0; i < 4; i++) s->vel[i] = p[4 + i];
-    s->left = rested ? PERIOD - 1 : (uint8_t)(k % (PERIOD - 1)) + 1;   /* the first time shorter by slot: not all enemies in the same update */
+    s->left = rested ? PERIOD - 1 : (uint8_t)(k < PERIOD - 1 ? k + 1 : 1);   /* the first time shorter by slot: not all enemies in the same update */
 }
