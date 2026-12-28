@@ -132,6 +132,9 @@ static uint64_t l2_hit_ns, l2_vict_ns;
 static uint32_t l2_fc;                       /* fault clock: page-ins (.cold + overlays) */
 static uint16_t l2_last[FK_BASE + FK_N];                /* low 16 bits of the fault clock at the page's last page-in (0 = none) */
 static uint16_t l2_per[FK_BASE + FK_N];                 /* page-ins between its last two page-ins (0 = unknown) */
+static volatile uint32_t l2_short;            /* in play a code page found no slot, or took one from code that is more than a guess (the event tier): dc_cold_l2_grow looks for a block.
+                                              * Not only from pages that ran: replayed, 0x24's two parts then read 12 pages again instead of 24 (49 without more slots) */
+static uint32_t l2_want;                     /* .. and the compressed store had none: the raw tier is to give one (dc_cold_l2_spare) */
 static uint32_t l2_refused;                  /* evictions not filed: the slots hold pages due sooner */
 static uint8_t fk_gen[FK_N], fk_now;         /* stage / scene load (warm_load) a file page was last filed or asked for in */
 static uint8_t fk_pl[FK_N];                  /* the game's asks since the play start: 1 = one, no slot held it (it may never come back); 2 = a hit or a second one */
@@ -157,9 +160,11 @@ static uint32_t l2_ceded[FK_BASE / 32];       /* code pages whose slot went to t
 static uint32_t ev_pg, ev_n;                 /* pages of the event tier: play code that runs only when something happens (next_keep) */
 static uint32_t vm_pg, vm_n;                 /* pages behind the plays' microcode: ranked programs that some stages and bosses run (tier load); with the event tier, before it */
 static inline int ev_has(uint32_t pg) { return pg - ev_pg < ev_n || pg - vm_pg < vm_n; }
-static uint8_t play_pi[FK_BASE];             /* page-ins since the play start (play_count) */
+static uint8_t play_pi[FK_BASE];             /* page-ins in play since the load (play_count; a miss does not end the count) */
 static volatile uint32_t play_on;
 static volatile uint32_t left;                /* a stage was played and nothing is loaded since (its heaps are about to be freed) */
+static volatile uint32_t miss;                /* out of play by a fall or a death (state 10): back in the same play without a load. The ranks and sets of the play stay */
+static inline uint32_t in_play(void) { return play_on | miss; }
 /* a load or a play begins: the periods measured so far say nothing about it (load code comes back once a stage: a period of ~300 page-ins, and the
  * clock hardly moves in play, so it held its slot for the whole play in front of the file pages) */
 static void l2_phase(void) { memset(l2_last, 0, sizeof l2_last); memset(l2_per, 0, sizeof l2_per); }
@@ -167,32 +172,35 @@ static void pk_play(void);
 static void l2_play_start(void) {
     static uint32_t gen = ~0u;
     memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0; pk_play(); memset(l2_ceded, 0, sizeof l2_ceded);
-    if (gen != fk_now) { gen = fk_now; l2_phase(); }          /* not after a miss: back in play without a load, the stage's periods are still right */
+    if (gen == fk_now) return;                                /* after a miss: back in play without a load. The stage's periods are still right, and it runs the same code:
+                                                               * forgotten here and in the fade, pages the play had run came from the disc again (0x24: 12 of them after two restarts) */
+    gen = fk_now; l2_phase(); memset(play_pi, 0, sizeof play_pi);
 }
 /* page-ins until pg's expected next page-in; ~0 = unknown or overdue. The pages without a period, first the one whose loss costs most:
  * a page of the stage's list (dc_fileorder.h) the play has not asked for yet: in the load before all others, so that it is still in VRAM when
  * the play asks, in play after the code paged in since it began (one read ahead in play: after the next tier); a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play hit it or asked twice (night
- * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code paged in since the play began (play_pi; a page in use that never left its
+ * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code paged in in play since the load (play_pi; a page in use that never left its
  * frame does not count until it comes back once); the next tier (in the load
  * too: its last update runs some of it); in play, the other file pages of the load; then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
  * the rest of their class is on the same pages of the rare tier). Once a play has asked for FK_MANY file pages, the ones it has not asked for go before the next
  * tier: no stage is known to do both. A period counts within a load or a play only (l2_phase). The warm tier is the code of loads and talk scenes, but also what
- * builds the objects of the next part of a stage: outside play with those, in play with the next tier (behind the file pages it went first, and
+ * builds the objects of the next part of a stage: outside play with those, in play (a miss is part of it) with the next tier (behind the file pages it went first, and
  * came back one seek a page when the play moved on). Between a stage and the next load the enemy overlay's pages keep their rank: most stage changes load the
  * same overlay again. In play the event tier is only a guess, read ahead when the drive has nothing else: it goes before all of these but the file pages not
  * asked for, and the raw tier of the data pages takes its slots at once (dc_cold_l2_give). */
 enum { DUE_LIST_LOAD = 0x7FF7, DUE_FILE, DUE_RAN, DUE_LIST, DUE_NEXT, DUE_AHEAD, DUE_EVENT, DUE_FILE_IDLE, DUE_LAST };   /* ranks of pages without a period, first the one whose loss costs most */
 static uint32_t l2_due(uint32_t pg) {
+    const uint32_t in = in_play();
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
-        if (pg >= FK_BASE) { const uint32_t k = pg - FK_BASE; return fk_gen[k] != fk_now ? ~0u : fk_ls[k] && !fk_pl[k] ? (!play_on ? DUE_LIST_LOAD : fk_ah[k] ? DUE_AHEAD : DUE_LIST) : fk_ah[k] ? ~0u : !play_on || fk_pl[k] > 1 ? DUE_FILE : !fk_pl[k] && fk_npl >= FK_MANY ? DUE_LIST : DUE_FILE_IDLE; }
-        if (play_on && play_pi[pg]) return DUE_RAN;
-        if (pg - next_pg < next_n || (play_on && (pg - warm_pg < warm_n || pg - vu_pg < vu_n))) return DUE_NEXT;
+        if (pg >= FK_BASE) { const uint32_t k = pg - FK_BASE; return fk_gen[k] != fk_now ? ~0u : fk_ls[k] && !fk_pl[k] ? (!in ? DUE_LIST_LOAD : fk_ah[k] ? DUE_AHEAD : DUE_LIST) : fk_ah[k] ? ~0u : !in || fk_pl[k] > 1 ? DUE_FILE : !fk_pl[k] && fk_npl >= FK_MANY ? DUE_LIST : DUE_FILE_IDLE; }
         if (left && pg - vu_pg < vu_n) return 0;          /* the play's microcode after a play: a restart wants it at once (3 disc reads in its first updates, 0.13 s) */
+        if (in && play_pi[pg]) return DUE_RAN;
+        if (pg - next_pg < next_n || (in && (pg - warm_pg < warm_n || pg - vu_pg < vu_n))) return DUE_NEXT;
         if (pg < L2_HEAD || pg - vu_pg < vu_n || pg - warm_pg < warm_n) return DUE_LAST;
-        if (play_on && ev_has(pg)) return DUE_EVENT;
-        if (play_on && pg - ovl_k0 < ovl_n) return DUE_AHEAD;   /* enemies that did not appear yet: in one update up to three of these pages came from the disc */
-        return (play_on || (left && pg >= DC_OVL_L2KEY)) && cd_gen[pg] == fk_now ? DUE_LAST : ~0u;
+        if (in && ev_has(pg)) return DUE_EVENT;
+        if (in && pg - ovl_k0 < ovl_n) return DUE_AHEAD;   /* enemies that did not appear yet: in one update up to three of these pages came from the disc */
+        return (in || (left && pg >= DC_OVL_L2KEY)) && cd_gen[pg] == fk_now ? DUE_LAST : ~0u;
     }
     return per > age ? per - age : 0;
 }
@@ -602,6 +610,7 @@ pick:
         }
         if (s != ~0u && l2_page[s] != 0xFFFF && d >= far) { s = ~0u; l2_refused++; }   /* not sooner */
         else if (s != ~0u && l2_page[s] != 0xFFFF && dup) l2_dupt++;
+        if (play_on && pg < FK_BASE && !(s != ~0u && (dup || l2_page[s] == 0xFFFF || l2_page[s] >= FK_BASE || (ev_has(l2_page[s]) && !play_pi[l2_page[s]])))) l2_short = 1;
     }
     if (s == ~0u) { irq_restore(old); return 0; }
     if (!again++ && l2_partly(s)) { irq_restore(old); l2_whole(s); goto pick; }
@@ -876,6 +885,21 @@ static uint32_t l2_window(void) {                         /* once per flip: sets
     }
     return cap;
 }
+/* A 64 KiB block of another tenant becomes an empty victim slot (texture backend thread): what everything else holds sinks by as much, so neither the margin
+ * for the textures nor the cap has a say (they kept 0x24's second part at 22-29 slots for 35 pages in use, beside 780 KiB empty in the compressed store).
+ * 1 = taken, 0 = no entry free: the caller's still */
+int dc_cold_l2_take(uint32_t a) {
+    uint32_t s = L2_HEAD;
+    while (s < L2_MAX && l2s[s]) s++;
+    if (!a || !l2s[0] || s == L2_MAX) return 0;
+    if (dc_pvrmem_is_code) dc_pvrmem_is_code((void *)(uintptr_t)a);
+    const int old = irq_disable();
+    l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)(uintptr_t)a; l2_nv++;
+    irq_restore(old);
+    l2_want = 0; l2_grown++; l2_count();
+    return 1;
+}
+extern uint32_t dc_zvram_give(void) __attribute__((weak));   /* src/mem/dc_zvram.c */
 extern unsigned dc_zvram_trim(void) __attribute__((weak));   /* src/mem/dc_zvram.c */
 /* one victim slot becomes a block of packed pages: at most as many blocks as slots, and only for a page that costs little. The highest one: the
  * slots below keep their run to the textures (dc_cold_l2_release_span) */
@@ -919,6 +943,12 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
     }
     if (!l2s[0]) return 0;                                /* no L2 (no .cold or no head block) */
     const uint32_t cap = l2_window();
+    if (l2_short) {                                       /* one a flip, while pages in use find no slot: an idle frame of the store, else (l2_want) one of the raw tier */
+        l2_short = 0;
+        const uint32_t a = play_on && dc_zvram_give && l2_nv < L2_MAX - L2_HEAD ? dc_zvram_give() : 0;
+        if (a && !dc_cold_l2_take(a)) pvr_mem_free((void *)(uintptr_t)a);
+        if (!a) l2_want = play_on;
+    }
     if (pk_short && !(l2_flip & 3)) pk_grow();
     if (l2_gfail_flip && vram_free < l2_gfail_free + L2_BLK && l2_flip - l2_gfail_flip < 64) return 0;
     l2_gfail_flip = 0;
@@ -1046,7 +1076,8 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
     l2_count();
     return 1;
 }
-/* would page pg, not in L2, get a slot, and not that of a page worth as much; spare: only an empty slot or a spare copy's (2: nor that of a page
+/* would page pg, not in L2, get a slot, and not that of a page worth as much; spare: only an empty slot (a spare copy's goes back to its page at the next
+ * eviction: page 26 was read four times a play), 2 and 3 also a spare copy's (2: nor that of a page
  * read ahead; 3: for a page of the stage's list, as l2_file takes one) */
 static int l2_room(uint32_t pg, int spare) {
     uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8];
@@ -1055,7 +1086,7 @@ static int l2_room(uint32_t pg, int spare) {
     int old = irq_disable();
     if (spare >= 2) l2_ahead(inf, skip);
     const uint32_t s = l2_cheapest(inf, spare >= 2 ? skip : NULL, &far, &dup);
-    const int ok = s != ~0u && (spare == 3 ? far > DUE_AHEAD : spare ? far == ~0u : l2_due(pg) < far);
+    const int ok = s != ~0u && (spare == 3 ? far > DUE_AHEAD : spare ? far == ~0u && (spare == 2 || !dup) : l2_due(pg) < far);
     irq_restore(old);
     return ok;
 }
@@ -1090,7 +1121,8 @@ int dc_cold_l2_spare(uint32_t vram_free) {
     for (uint32_t k = 0; k < PK_PG; k++) n += pk_e[k].n && !pk_e[k].dead && pk_e[k].hits < PK_HOT && play_pi[pk_e[k].pg];   /* packed: needs no slot */
     for (uint32_t k = 0; k < FK_N; k++) n -= fk_pl[k] && !fk_in[k] && fk_gen[k] == fk_now;
     irq_restore(old);
-    if (n < 0 && (vram_free < l2_keep || l2_nv + pk_n >= l2_cap[0] || l2_nv + pk_n >= l2_cap[1])) n = 0;   /* dc_cold_l2_grow could not take a slot given back */
+    (void)vram_free;
+    if (n < 0 && !l2_want) n = 0;                         /* the count alone moves nothing (pages that ran once count for the whole play): a page has to have missed its slot, and the store none to give */
     return n;
 }
 /* The compressed ANON store wants a VRAM zframe back and code slots stand where it was (dc_zvram_grow: they grow into it as soon as a
@@ -1361,6 +1393,7 @@ extern int dc_overlay_page_ok(uint32_t key, void *dst) __attribute__((weak));
 #define MS_PLAY     8u
 #define MS_INIT     7u                         /* the last load state; its step word (+0x20) is 7 while the stage is set up (~2 s, code of all kinds goes round),
                                               * 8 from then to the play (0.4-1.2 s) */
+#define MS_MISS   10u
 #define MS_RESULT 9u                         /* the result screen (func_000EE6E0); 10 = miss or game over, 11 = leave */
 static uint32_t core_pinned, core_pages, core_night;
 /* Stage play pages the stage list does not name but that keep paging (g84 night: ENM_NIGH window pages 34 / 37, past
@@ -1639,7 +1672,7 @@ extern uint32_t __real_func_000E7DC0(uint32_t);
 uint32_t __wrap_func_000E7DC0(uint32_t self) {               /* MActionSonic_vfunc02 */
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
-    quit = 1; left = 1; play_on = 0;                          /* play_watch unpins at its next tick */
+    quit = 1; left = 1; miss = 0; play_on = 0;                          /* play_watch unpins at its next tick */
     for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) if (page_away(pg)) n += page_ahead(pg);
     printf("cold: stage left: %u of %lu pages read ahead in %lu ms, hang report after %d s\n", n, (unsigned long)warm_n, (unsigned long)(timer_ms_gettime64() - t0), dc_hw_limit ? dc_hw_limit() : 0);
     return __real_func_000E7DC0(self);
@@ -1775,6 +1808,7 @@ static void play_watch(void) {
         if (active) { fp_flush(); sl_print(); }               /* play left within the 10 s */
 #endif
         if (active) { left = 1; memset(next_try, 0, sizeof next_try); memset(ev_try, 0, sizeof ev_try); pl_flush(); play_pages(); printf("cold: play end (%u pinned head pages held: slots still lent)\n", (unsigned)__builtin_popcount(keep)); }   /* tests/mem/faultphase.py: stage play spans */
+        miss = left && !quit && m == MODE_ACTION && ms == MS_MISS;
         core_pinned = 0; core_pages = 0; active = 0; play_on = 0; next_go = next_due = 0; ps_ok = 0; lend_pg = keep; lend_tick = 0;
         /* The update that restarts a stage, a load's and a menu's run 40 pages, about 5 of 16 parts of each, more than there are frames: they went round
          * (0x18, restart after a fall: one update of 2 s, three pages in turn).  So parts here too, in more frames than the play leaves */
@@ -1788,7 +1822,7 @@ static void play_watch(void) {
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0; warm_key = 0;
         dc_vm_mix(NULL, 0);                                   /* the pins need the frames */
-        memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
+        memset(play_win, 0, sizeof play_win);
         list_stage();                                         /* the load's asks do not count */
         l2_play_start();
 #ifndef DC_NOSTATS
@@ -1796,7 +1830,7 @@ static void play_watch(void) {
         sl.u0 = game_word(SL_UPD_VA, &ok); sl.on = 1;
         sl_look(&sl.e[0], &sl.d[0], &sl.n[0]);
 #endif
-        ph_n = ph_tot = 0; ps_ok = 0; ps_n = 0; ps_gen = dc_vm_tlb_gen(); play_on = 1; left = 0; quit = 0;
+        ph_n = ph_tot = 0; ps_ok = 0; ps_n = 0; ps_gen = dc_vm_tlb_gen(); play_on = 1; miss = 0; left = 0; quit = 0;
         memset(ph_gone, 0, sizeof ph_gone);
         ph_unlent = 0; memset(next_try, 0, sizeof next_try); memset(ev_try, 0, sizeof ev_try);
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
