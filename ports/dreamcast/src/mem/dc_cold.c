@@ -1591,6 +1591,7 @@ static uint8_t next_try[32 + DC_OVL_MAXPG];                              /* fram
                                                            * slot and gave it back; at night the file pages have it, and keep it), 4 at most */
 static uint8_t ev_try[32];                                /* the same for the event tier: a second time only into a spare slot, then never again in this play */
 extern int dc_disc_idle(void) __attribute__((weak));       /* dc_disc.c: an event page is not queued behind anybody (music, voices, the game) */
+extern int dc_disc_music(void) __attribute__((weak));      /* same file: a stream is being opened, the sweep waits */
 #define EV_GAP_MS 500u                                    /* from one read of it to the next: the file read-ahead starts in between */
 static dc_disc_req next_rq;
 static void *next_f;                                      /* the frame being read into; NULL: no read under way */
@@ -1632,6 +1633,7 @@ static void next_keep(void) {
         if (!any_room(pg, spare)) continue;
         next_due = 1;                                     /* first the word, then the look: ra_pass does the same, so one of the two waits */
         if (dc_vm_ahead_on && dc_vm_ahead_on()) return;   /* the file page under way first; it is the last one */
+        if (dc_disc_music && dc_disc_music()) return;     /* the row of music pieces first; next_due keeps the file read-ahead away, too */
         const int r = next_read(pg, spare);
         if (!r) continue;
         if (r > 0) ++*t;
@@ -1645,7 +1647,7 @@ static void next_keep(void) {
         if (*t >= 2 || !page_away(pg)) continue;
         const int spare = *t > 0 || (l2_ceded[pg >> 5] >> (pg & 31) & 1u);
         if (!any_room(pg, spare)) continue;
-        if ((uint32_t)timer_ms_gettime64() - next_t0 < EV_GAP_MS || (dc_disc_idle && !dc_disc_idle())) return;
+        if ((uint32_t)timer_ms_gettime64() - next_t0 < EV_GAP_MS || (dc_disc_idle && !dc_disc_idle()) || (dc_disc_music && dc_disc_music())) return;
         next_due = 1;                                     /* as above */
         const int r = dc_vm_ahead_on && dc_vm_ahead_on() ? 0 : next_read(pg, spare);
         if (r > 0) ++*t;
