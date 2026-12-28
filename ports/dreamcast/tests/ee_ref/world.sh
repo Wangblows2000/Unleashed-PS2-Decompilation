@@ -15,6 +15,8 @@ if [ ! -x world ]; then
   cp $H/emu.h $H/micro.h .; sed -nE 's/^([0-9a-f]{8}) [Tt] _*(wrap_)?func_00([0-9A-F]{6})$/\1 \3/p' $NM | sort > nat.txt
   for f in $(ls $T/src/game/asm_c/*.cpp | grep -E "_00(5[5-9A-F]|6[0-3]|2[01])[0-9A-F]{4}\.cpp"); do g++ $F "-DRMEMO_LOCK()=" "-DRMEMO_UNLOCK()=" -c -o no/$(basename $f .cpp).o $f; done
   for f in dc_island dc_cast dc_gskfeat; do sed 's/__builtin_expect((int32_t)(a << 1 | a) < 0, 1)/0/' $T/src/platform/$f.c > no/$f.c; gcc $F -I$T/src/platform -c -o no/$f.o no/$f.c; done
+  # dc_island.c's words of dc_gamefast.c / dc_proxy.c: no noted player moves, no sift (it only leaves out pairs that come to nothing: test_sift, test_proxy)
+  echo 'unsigned dc_sap_w, dc_px_on; void dc_px_moved(unsigned a, unsigned b, unsigned c) {} void dc_px_tie(unsigned a, const unsigned *b) {}' > no/none.c; gcc $F -c -o no/none.o no/none.c
   : > defs.txt; for o in no/*.o; do nm $o | awk '$2=="T"{print $3}' | grep -E "^(__wrap_)?func_00[0-9A-F]{6}$" | sed -E 's/^(.*func_00)(.*)$/\1\2 nat_\2/' > r.tmp || true; sed 's/.* nat_//' r.tmp >> defs.txt; objcopy --redefine-syms=r.tmp $o; done
   nm no/*.o | awk '$1=="U"{print $2}' | grep -E "^(__real_|__wrap_)?func_00[0-9A-F]{6}$" | sort -u | while read s; do printf '.globl %s\n%s: movl $0x%s,%%r11d\n jmp shim\n' $s $s ${s##*func_}; done > stubs.s
   for s in "hkpAllCdPointCollector_Construct2 00211550" "hkpCdPointCollector_Construct3 001FDBB0"; do set -- $s "$@"; printf '.globl %s\n%s: movl $0x%s,%%r11d\n jmp shim\n' $1 $1 $2; shift 2; done >> stubs.s
