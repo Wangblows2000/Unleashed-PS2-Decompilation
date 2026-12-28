@@ -1805,6 +1805,7 @@ A tag form is added in both: `R_x` in `row_read`, its call in `row_run`, and its
   cell sees, worked out like the hidden lists (assets/tools/sno/hidden_rings.py -> assets/hidden/MD5.rng, one bit a ring) and put behind their table; both together
   at most 8 KB.  Asked in the ring's draw 0x41D8B0 before its matrix.  A ring is known by its place (0.125 units), so one that was collected, dropped, is drawn to
   the player or belongs to a mission is always drawn.  Same condition as above: every hider is on, asked before the first part of the picture changes its switch.
+  Only cells with a recorded camera place in them or right beside them hold rings (CAMS, NEARCAM=5); without camera logs a stage gets no ring table.
   Price of a drawn ring 0.124 ms (0x4E, trace; estimate about 0.085 with the row loop).  Rings hidden at logged cameras: see the tables' check
   (`hidden_rings.py check`).  Not measured in a game run.  Host tests: test_hidden, test_rings.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
