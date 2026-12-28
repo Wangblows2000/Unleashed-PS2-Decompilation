@@ -2262,9 +2262,11 @@ static __attribute__((noinline)) void strm_order(void);
 /* rs_n: depth steps in the streamed scene (strm_order); rs_z: what they make of the current state's depths: every writer of vertices multiplies by it */
 static int pass_next(void);
 /* The picture is rendered while the game computes the next one (dc_gs_pvr_chain_end, below strm_close) */
-#define CE_WARY 600
+#define CE_WARY 30
+#define CE_CALM 300u
 int gs_pvr_ce_wary;                      /* pictures for which the first chain's end does not close the scene (one was drawn into after it) */
 static uint32_t ce_n;                    /* VIF1 chains since the flip */
+static uint32_t ce_calm = CE_CALM;       /* pictures closed by the rule since it was last wrong */
 static int ce_tgt = -1;                  /* target whose scene the chain's end closed in this window (-1: none) */
 static int ce_disp = -1;                 /* target displayed at the last flip */
 static void ce_miss(void);
@@ -5618,17 +5620,20 @@ static int pass_next(void) {
  * its render (buffer set 0). Now it ends with that chain. (The copy packet also clears the back buffer, after its copy: the next
  * picture's.) Only a flush of the main packet by hand (PS2Skeleton_vfunc11) could draw into it
  * after that: the picture then goes on from its capture as after any cut (the colour, not the depth), is counted, and CE_WARY pictures (twice
- * as many after each further time) end at the copy again. */
+ * as many after each further time, 128 times at most) end at the copy again. After CE_CALM good ones the count starts anew. (It
+ * never did: a few such pictures anywhere could cost up to 76,800 later ones the PVR's time beside the logic. None was ever seen in a run.) */
 static void ce_miss(void) {
-    static uint32_t n;
+    static uint32_t n, lv;
+    lv = ce_calm >= CE_CALM ? 0 : lv < 7 ? lv + 1 : 7; ce_calm = 0;
     if (++n <= 4 || !(n & 63)) printf("PVR-NOTE: draw into the picture its chain had ended #%lu\n", (unsigned long)n);
     zcarry = 1;                                             /* it takes the depth masks along */
-    gs_pvr_ce_wary = CE_WARY << (n < 8 ? n - 1 : 7); ce_tgt = -1;   /* twice as long each time: a mode that does it in every picture loses few */
+    gs_pvr_ce_wary = CE_WARY << lv; ce_tgt = -1;   /* twice as long each time: a mode that does it in every picture loses few */
 }
 void dc_gs_pvr_chain_end(void) {         /* a VIF1 DMA chain has been worked off (dc_ps2hw.c) */
     DC_TP_SYNC();                        /* (the game may write the chain's memory again) */
     if (ce_n++ || !nscn) return;
     if (gs_pvr_ce_wary) { gs_pvr_ce_wary--; return; }
+    ce_calm++;
     VU_SCLOSE();
     strip_end(); vq_sync(); seg_close();
     int si = strm;

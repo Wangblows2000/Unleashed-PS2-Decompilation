@@ -819,7 +819,7 @@ static int case37(void) {
     const uint32_t c = px(300, L(316)), d = px(300, L(348)); const int k = gs_pvr_ce_wary, c2 = frame37(1); vid_waitvbl();
     pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
     const uint32_t e = px(300, L(348)), hid = px(300, L(306));
-    const int ok = n == 10 && !bad && near565(a, 0x80000080) && near565(b, 0x80400000) && c1 && near565(c, 0x80000080) && near565(d, 0x80008000) && k == 600 && !c2 && near565(e, 0x80008000) && near565(hid, 0x80000080)
+    const int ok = n == 10 && !bad && near565(a, 0x80000080) && near565(b, 0x80400000) && c1 && near565(c, 0x80000080) && near565(d, 0x80008000) && k == 30 && !c2 && near565(e, 0x80008000) && near565(hid, 0x80000080)
                    && ta_guard_n == g0;
     printf("PVRSTRM: case 37 closed early %d of 12 (%d wrong) red %04x ground %04x; drawn into: %04x %04x wary %d, then closed %d %04x, behind the red %04x guard %u: %s\n", n, bad, (unsigned)a, (unsigned)b,
            (unsigned)c, (unsigned)d, k, c2, (unsigned)e, (unsigned)hid, (unsigned)(ta_guard_n - g0), ok ? "ok" : "FAIL");

@@ -179,8 +179,21 @@ static void over(void) {
     for (unsigned i = 1; i < 99; i++) if ((scene_over(8) != 0) != (i < ODD_MAX)) BAD("bit 3 with room, scene %u", i);
     ta_tight = TIGHT_MAX; tight_n = 0;
     if (ta_tight != TIGHT_MAX) BAD("ta_tight %u", ta_tight);
-    for (unsigned i = 0; i < TIGHT_MAX * TIGHT_N; i++) { if (!ta_tight) BAD("ta_tight back too early"); scene_over(0); }
-    if (ta_tight) BAD("ta_tight %u after good scenes", ta_tight);
+    const uint32_t o0 = rg[PVR_TA_OPB_INIT] >> 2, half = ((rg[PVR_TA_OPB_END] >> 2) - o0) / 2, v0 = rg[PVR_TA_VERTBUF_START], vh = (rg[PVR_TA_VERTBUF_END] - v0) / 2;
+    /* one scene in 8 of o words / v bytes over the half: steps of TIGHT_N; else, and for vertices that were not what ran out: of TIGHT_Q */
+    static const struct { uint32_t why; int o, v; unsigned n; } T[] = { { 8, 64, 0, TIGHT_N }, { 8, -64, 64, TIGHT_Q }, { 4, -64, 64, TIGHT_N }, { 4, -64, -64, TIGHT_Q } };
+    for (unsigned k = 0; k < 4; k++) {
+        rg[PVR_TA_OPB_POS] = rg[PVR_TA_OPB_END] >> 2; rg[PVR_TA_VERTBUF_POS] = v0;
+        ta_tight = 0; for (int i = 0; i < 3; i++) if (scene_over(T[k].why) != T[k].why) BAD("held");
+        if (ta_tight != TIGHT_MAX) BAD("ta_tight %u", ta_tight);
+        unsigned i = 0;
+        for (; ta_tight && i < 9999; i++) {
+            rg[PVR_TA_OPB_POS] = i % 8 ? o0 : o0 + half + T[k].o; rg[PVR_TA_VERTBUF_POS] = i % 8 ? v0 : v0 + vh + T[k].v;
+            if (scene_over(0)) BAD("a good scene held");
+        }
+        printf("room taken off after held scenes, row %u: back after %u scenes\n", k, i);
+        if (i != TIGHT_MAX * T[k].n) BAD("expected %u", TIGHT_MAX * T[k].n);
+    }
 }
 /* ---- 4 */
 static int dma_on, dma_clean, dma_end;                         /* the channel's last transfer is a texture upload: ta_sync, which knows the TA's alone, does not wait for it */
