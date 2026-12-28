@@ -329,7 +329,7 @@ typedef struct {
     uint32_t zmax;                  /* largest Z the Z buffer format stores (ZBUF.PSM): the GS clamps vertex Z to it */
     uint32_t geo;                   /* kx .. ofy or the target's size are others than, bit 0: gs_pvr_vu_run_open's last, bit 1: gs_pvr_vu_run's, bit 2: gs_pvr_vu_window's */
 } fk_t;
-static fk_t fk;
+static fk_t fk __attribute__((aligned(8)));
 /* draw state to rebuild, and why: bit 1 + n for the n-th 64-bit word of gs (gw_reg's index), D_UPL: textures were sent, D_ALL: anything */
 #define D_ALL 1u
 #define D_UPL (1u << 31)
@@ -3741,13 +3741,14 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
                                                            | (!vb.fan && VU_STQ ? 4u : 0u))
 static inline __attribute__((always_inline)) void fk_copy(dc_vu1_ta_t *const k) {
 #if defined(__sh__)
-    const uint32_t *s = (const uint32_t *)&fk; uint32_t *d = (uint32_t *)&k->kx, n = offsetof(fk_t, zok) / 4, x;
-    __asm__ volatile("1: mov.l @%0+,%3\n\tdt %2\n\tmov.l %3,@%1\n\tbf.s 1b\n\tadd #4,%1" : "+r"(s), "+r"(d), "+r"(n), "=&r"(x) : : "memory", "t");
+    const uint32_t *s = (const uint32_t *)&fk; uint32_t *d = (uint32_t *)&k->kx, n = offsetof(fk_t, zok) / 8;      /* 9 pairs */
+    __asm__ volatile("fschg\n1: fmov @%0+,dr0\n\tdt %2\n\tfmov dr0,@%1\n\tbf.s 1b\n\tadd #8,%1\n\tfschg" : "+r"(s), "+r"(d), "+r"(n) : : "memory", "t", "fr0", "fr1");
 #else
     memcpy(&k->kx, &fk, offsetof(fk_t, mode)); k->mode = fk.mode;
 #endif
 }
 _Static_assert(offsetof(dc_vu1_ta_t, mode) - offsetof(dc_vu1_ta_t, kx) == offsetof(fk_t, mode) && offsetof(dc_vu1_ta_t, fogmask) - offsetof(dc_vu1_ta_t, kx) == offsetof(fk_t, fogmask) && offsetof(dc_vu1_ta_t, zsub) - offsetof(dc_vu1_ta_t, kx) == offsetof(fk_t, zsub), "fk_t");
+_Static_assert(offsetof(fk_t, zok) == 72 && offsetof(dc_vu1_ta_t, kx) % 8 == 0, "fk_copy: pairs of words");
 static __attribute__((noinline)) void vu_consts(dc_vu1_ta_t *k) {   /* the state's conversion constants */
     const uint32_t flat = !cur.textured;
     fk_copy(k);                                     /* (fu0, fv0: 0) */
