@@ -696,6 +696,8 @@ test-host: th-pips
 # places of new particles (src/game/asm_c/emit_*) == the translated originals
 th-emitpos: ; sh tests/asm_c/test_emitpos.sh
 test-host: th-emitpos
+th-padclear: ; sh tests/asm_c/test_padclear.sh
+test-host: th-padclear
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param
