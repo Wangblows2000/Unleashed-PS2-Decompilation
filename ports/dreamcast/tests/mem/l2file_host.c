@@ -331,8 +331,8 @@ static void tex_op(void) {
     switch (rnd(9)) {
     case 8: if (rnd(4) == 0) {                            /* a slot in the compressed store's range (dc_zvram.c), back to VRAM at once here */
             const uint32_t lo = VBASE + rnd(NBLK - 24) * VPITCH, hi = lo + 24 * VPITCH, nv = l2_nv, np = pk_n, a = dc_cold_l2_give(lo, hi);
-            if (!a) break;
-            if (a < lo || a >= hi || l2_nv < L2_FLOOR || (nv <= L2_FLOOR && pk_n == np)) FAIL("give: %x of %x..%x, slots %u -> %u", a, lo, hi, nv, l2_nv);
+            if (!a) break;                                /* a block of packed pages may go at any number of slots, a slot only above the floor */
+            if (a < lo || a >= hi || (pk_n == np && (nv <= L2_FLOOR || l2_nv < L2_FLOOR))) FAIL("give: %x of %x..%x, slots %u -> %u, packed blocks %u -> %u", a, lo, hi, nv, l2_nv, np, pk_n);
             n_give++; pvr_mem_free((void *)(uintptr_t)a); } break;
     case 0: dc_cold_l2_release_idle(rnd(4) * DC_VM_FRAME); break;
     case 1: dc_cold_l2_release_keep(rnd(4) * DC_VM_FRAME); break;
