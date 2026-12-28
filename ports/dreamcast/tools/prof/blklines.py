@@ -11,7 +11,7 @@ made it (DIR/open.elf) and, with --pack, packed (DIR/new.elf), for blkcheck.py. 
 --also FOLDER: another build's traces, with its sym.elf and SOURCE (newblocks.sh); a block gets the larger of its shares.
 OLD_COMMIT's objects stay in DIR/o for the next run (another commit or elf: another DIR).
 Only the layout depends on all this: a wrong guess costs time, never correctness."""
-import argparse, bisect, collections, difflib, json, os, re, subprocess, sys
+import argparse, bisect, collections, difflib, hashlib, json, os, pickle, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +27,16 @@ def run(c, **k): return subprocess.run(c, shell=isinstance(c, str), capture_outp
 
 
 def calls(elf, runs):
+    """counted once and kept in the --tmp folder: a minute or more a trace"""
+    k = hashlib.sha1(repr([o.weight] + [(os.path.basename(f), os.path.getsize(f), int(os.path.getmtime(f))) for f in [elf] + [r + '.trc' for r in runs]]).encode()).hexdigest()[:16]; f = '%s/calls.%s.pickle' % (o.tmp, k)
+    if not os.path.exists(f):
+        r = count(elf, runs)
+        with open(f + '.new', 'wb') as h: pickle.dump(r, h)
+        os.replace(f + '.new', f)
+    return pickle.load(open(f, 'rb'))
+
+
+def count(elf, runs):
     """trace -> {old function: (entries, {offset: calls that ran the instruction there})}; statics of one name by address"""
     F = blocks.functions(elf); A = [f[0] for f in F]; ent = collections.Counter(); ran = collections.Counter()
     for r in runs:
