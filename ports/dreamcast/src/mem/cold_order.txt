@@ -10724,6 +10724,10 @@ __ZN27CSonicStateSpinStartingDemoD1Ev
 _vu1c_4428160b
 _vu1c_e06fa48a
 _vu1c_dc3bcfb6
+_vu1c_c7a466da
+_vu1c_d8dd38e2
+_vu0c_aba2c459
+_vu0c_7a545381
 _boost_detail_sp_counted_impl_p_CSonicPostureDrift_vfunc01
 _boost_detail_sp_counted_impl_p_CSonicStateDrift_vfunc01
 __ZN18CSonicPostureDriftD2Ev
