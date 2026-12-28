@@ -32,6 +32,7 @@ void dc_strip_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const u
 void dc_strip_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
 void dc_lit_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);   /* DC_NM1_LIT records, no colour */
 void dc_lit_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);
+void dc_lit_m(const uint32_t *m, const uint32_t *rec, uint32_t *d, const uint32_t *ends);   /* dc_lit_n with LK.v's words in place of the uv and the colour's pass */
 void dc_strip_h(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, const uint32_t *ends);   /* dc_strip_n, 16-bit u v */
 void dc_strip_xm(const float *m);
 void dc_lit_c(const float *C, const uint32_t *nrm, uint32_t *d, uint32_t n, uint32_t or_); /* dc_skin_sh4.c */
@@ -71,6 +72,7 @@ static struct { float L[16], C[16], N[16], V[4]; uint32_t a; } SL __attribute__(
 typedef struct { float C[16], N[16], E[8]; uint32_t a, r_[7]; } __attribute__((aligned(32))) dc_tpl_t;
 static dc_tpl_t lk[DC_TP_MAX + 1];
 static const dc_rows_t *SLr;
+static uint16_t SLn;                                              /* the number of the lights rows_more made last, never 0 (65,535 others between two records of one queue: no) */
 /* SL.L, SL.C, SL.N, SL.a and S.E are rows_more's for the program with these records (key; 0: nobody's), from the constants of this generation but for the matrix at 508 (DC_KGEN_LIT), in this picture
  * (so that the 16 bits cannot come round): the next ring, or a mesh's next part under a new matrix, takes them as they are */
 static struct { uint32_t key, gen, pic; } LS;
@@ -155,6 +157,7 @@ NI int rows_more(const dc_vu1_t *const v, dc_rows_t *const r, const uint32_t key
             for (int j = 0; j < 4; j++) { const float x = j < 3 ? ns : 1.0f; S.E[0][j] = e[4 * j] * x; S.E[1][j] = e[4 * j + 1] * x; }
         }
         LS.key = key; LS.gen = dc_vu1_kgen; LS.pic = pic;
+        if (!++SLn) SLn = 1;
     }
     if (lit) SLr = r;                                             /* (made now, or the last made: they are this program's) */
     if (r->orth) {
@@ -195,7 +198,7 @@ NI int rows(const dc_vu1_t *v, const uint32_t key) {
     dc_rows_t *const r = rows_at();
     S.tgen = ~0u; S.grid = NULL; S.mr = NULL;
     r->gen = dc_vu1_kgen; r->gz = m[506].u[2]; r->gw = m[506].u[3]; r->fam = 0; r->cull = PVR_CULLING_SMALL;
-    r->xu = r->xv = 0.0f; r->wok = 0; r->r_[0] = 0;
+    r->xu = r->xv = 0.0f; r->wok = 0; r->lid = 0;
     if (dc_vu1_cnew && !(skin && (fam & (DC_STRIP_ENV | DC_STRIP_TWO)))) return 0;   /* (two layers: the program loads them for each batch) */
     rows_mul(r->R, m[508].f, m[730].f, nc);
     const float *const f24 = m[218].f, *const f25 = m[219].f;
@@ -1667,6 +1670,7 @@ NI uint32_t zends(float *const o, const float b, const float f) {
 #define NEAR_ENT(n) (12 * (n))
 uint32_t dc_near_k(const float *c, const uint16_t *q, uint32_t n, float *o);      /* dc_strip_sh4.c */
 static uint32_t kin, kfull;             /* keep's other answers, kept or not: whole()'s; not kept: it had no room behind the others (DC_TP_FULL) */
+static dc_tp_t *kq;                     /* the last record */
 NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc, const uint32_t in) {   /* in: whole()'s answer */
     dc_rows_t *const K = S.r;
     const float *const W = K->R[3], *const g = h->grid, s = g[3];
@@ -1697,7 +1701,7 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc, const uint32_t in) 
 kept:;
     dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
     if ((uintptr_t)q <= (uintptr_t)DC_TP_FULL) { kfull = q != NULL; return 0; }
-    q->h = h; q->K = rkept = K;
+    q->h = h; q->K = rkept = K; kq = q;
     q->in = kin;                                                  /* (the range known only grows until it is drawn) */
     __asm__("" : : : "memory");
     dc_tp_n++;                                                    /* (last: the record is whole) */
@@ -1726,6 +1730,20 @@ uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h
     if (c) { v->tops = top[(c - 1) & 1]; v->tpc = cont; }         /* ran */
     return c;
 }
+/* The records p and q, one behind the other: the same mesh in the same state under the same lights, every batch of both whole inside, no fuse to ask for the alpha: only the matrices differ (rings) */
+NI uint32_t in_row(const dc_tp_t *const p, const dc_tp_t *const q) {
+    const dc_rows_t *const a = p->K, *const b = q->K;
+    if ((uint32_t)(p->h != q->h) | (uint32_t)(p->serial != q->serial) | (a->wok ^ b->wok) | (a->fam ^ b->fam) | ((p->in & q->in & W_IN) ^ W_IN) | (uint32_t)(SL.a < q->avmin + (q->avmin == 0))) return 0;
+    const u32a *const x = (const u32a *)p, *const y = (const u32a *)q, *const f = (const u32a *)a->uv, *const g = (const u32a *)b->uv;
+    uint32_t o = (uint32_t)(a->cull ^ b->cull) | a->orth | b->orth | (*(const u32a *)&a->xu ^ *(const u32a *)&b->xu) | (*(const u32a *)&a->xv ^ *(const u32a *)&b->xv);
+    for (uint32_t i = 0; i < offsetof(dc_tp_t, h) / 4; i++) o |= x[i] ^ y[i];
+    for (uint32_t i = 0; i < 8; i++) o |= f[i] ^ g[i];            /* (uv, fb, fa, lo, hi) */
+    if ((a->lid != b->lid) & (o == 0)) {                          /* made again, perhaps the same ones */
+        const u32a *const l = (const u32a *)&lk[a - rk], *const m = (const u32a *)&lk[b - rk];
+        for (uint32_t i = 0; i < (a->fam & DC_STRIP_ENV ? sizeof lk[0] : offsetof(dc_tpl_t, E)) / 4; i++) o |= l[i] ^ m[i];
+    }
+    return o == 0;
+}
 /* dc_strip_plain for a lit mesh of one layer, environment maps too: kept (h's batches come back) or 0, nothing done but the state: dc_strip_run.  Its lights go into a record beside its rows */
 uint32_t dc_strip_lit(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const uint32_t top[2]) {
     const uint32_t nc = (fam & 7) == DC_STRIP_NC, key = fam | FMT_KEY(h) << 8, pc = v->tpc & 0x7FF;
@@ -1743,24 +1761,120 @@ uint32_t dc_strip_lit(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     }
     if (!kept) return 0;
     dc_rows_t *const K = S.r;
-    if (kept == 2 && !K->r_[0]) {
-        dc_tpl_t *const l = &lk[K - rk];
-        K->r_[0] = 1; l->a = SL.a;
-        for (int i = 0; i < 16; i++) { l->C[i] = SL.C[i]; l->N[i] = SL.N[i]; }
-        if (fam & DC_STRIP_ENV) for (int i = 0; i < 4; i++) { l->E[i] = S.E[0][i]; l->E[4 + i] = S.E[1][i]; }
+    if (kept == 2) {
+        if (!K->lid) {
+            dc_tpl_t *const l = &lk[K - rk];
+            K->lid = SLn; l->a = SL.a;
+            for (int i = 0; i < 16; i++) { l->C[i] = SL.C[i]; l->N[i] = SL.N[i]; }
+            if (fam & DC_STRIP_ENV) for (int i = 0; i < 4; i++) { l->E[i] = S.E[0][i]; l->E[4 + i] = S.E[1][i]; }
+        }
+        if (dc_tp_n > 1 && in_row(kq - 1, kq)) kq[-1].in |= DC_TP_MORE;
     }
     ran(v, fam, nc, pc, pcs[0], pcs[1], top[(h->nb - 1) & 1]);
     return h->nb;
 }
-/* a kept lit mesh, on its rows */
-NI uint32_t lit_go(const dc_tp_t *const q, const uint32_t **const pp) {
-    static const uint32_t no[2];
+/* the lights of a kept mesh's rows S.r */
+AI void lights_back(void) {
     if (SLr != S.r) {
         const dc_tpl_t *const l = &lk[S.r - rk];
         for (int i = 0; i < 16; i++) { SL.C[i] = l->C[i]; SL.N[i] = l->N[i]; }
         SL.a = l->a; SLr = S.r; LS.key = 0;
         if (S.r->fam & DC_STRIP_ENV) for (int i = 0; i < 4; i++) { S.E[0][i] = l->E[i]; S.E[1][i] = l->E[4 + i]; }
     }
+}
+/* n vertices under the matrix in XMTRX, in one chunk: strip_run's calls for a lit mesh */
+NI void lit_n(const uint32_t *const pos, uint32_t *const d, const uint32_t n, const uint32_t *const ends) {
+    const uint32_t a = (uint32_t)((uintptr_t)pos - (uintptr_t)LK.base) / 24;
+    if (LK.on && LK.base && S.fn == dc_lit_n && a + n <= LK_N && LK.base + 6 * a == pos && lk_has(a, n)) dc_lit_m(LK.v[a], pos, d, ends);
+    else {
+        S.fn(&S.k, pos, d, ends);
+        for (uint32_t i = 0, g = S.r->fam & DC_STRIP_ENV ? LIGHT_MAX : n; i < n; i += g) light(pos + 6 * i, d + 8 * i, n - i < g ? n - i : g);
+    }
+    if (POST) post(d, n);
+}
+/* Kept lit meshes one behind the other that differ in the matrix alone (in_row: rings), q and those behind it up to the first without DC_TP_MORE: one header, one run; each has its matrix and its
+ * batches turned away, nothing else is asked again.  The entries are strip_run's for each of them */
+NI void lit_row(const dc_tp_t *q) {
+    const dc_nm1_t *const h = q->h;
+    const dc_nnmesh_pk_t *const t0 = dc_nm1_batches(h), *const te = t0 + h->nb;
+    const uint32_t *const rec = (const uint32_t *)te;
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    lights_back();
+    mine(1);
+    dc_strip_regs();
+    uv_max(h, S.r->fam & 0xFF);
+    gs_pvr_vu_run_open(k, &S);
+    lit_k(k);
+    if (S.r->fam & DC_STRIP_ENV) LK.on = gs_pvr_frame_no && !((fu(S.yu) | fu(S.yv)) << 1);     /* (from the first one on: more of them follow) */
+    uint32_t *d = k->d, *dend = k->dend, ne = 0, nd = 0, lu = 0, lb = 0, nm = 0;
+    for (;;) {
+        const uint8_t *const fb = faces(h, t0, h->nb);
+        const uint32_t *p = rec;
+        nm++;
+        for (const dc_nnmesh_pk_t *t = t0; t < te;) {
+            uint32_t ends[TA_CHUNK / 3 + 3], *c = ends, m = 0;
+            const uint32_t n0 = t->ns >> 26;
+            if (fb && fb[t - t0]) { p += 6 * n0; t++; ST(dc_strip_stats.away++); continue; }
+            dc_strip_xm(S.M);
+            if (__builtin_expect(d + 8 * n0 > dend, 0)) {         /* across the chunk's end */
+                const uint32_t ss = (t->ns & 0x3FFFFFFu) | 1u << n0;
+                m = (uint32_t)(dend - d) >> 3;
+                if (m) {
+                    ends[0] = ((ss & ((1u << m) - 1u)) | 1u << m) >> 1; ends[1] = 0;
+                    lit_n(p, d, m, ends);
+                    d += 8 * m;
+                    if (!(ss >> m & 1)) d[-8] = 0xE0000000u;      /* (the strip goes on) */
+                    dc_strip_xm(S.M);
+                }
+                k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend;
+                ends[0] = ss >> m >> 1; ends[1] = 0;
+                lit_n(p + 6 * m, d, n0 - m, ends);
+                d += 8 * (n0 - m); m = n0;
+                lu += t->z >> 8 & 15; lb += t->z >> 12; nd++; t++;
+            } else {
+                do {
+                    const uint32_t ns = t->ns, n = ns >> 26;
+                    if (d + 8 * (m + n) > dend || (fb && fb[t - t0])) break;
+                    *c++ = ((ns & 0x3FFFFFFu) | 1u << n) >> 1;
+                    lu += t->z >> 8 & 15; lb += t->z >> 12; nd++; m += n; t++;
+                } while (t < te);
+                *c = 0;
+                lit_n(p, d, m, ends);
+                d += 8 * m;
+            }
+            p += 6 * m; ne += m;
+        }
+        if (!(q->in & DC_TP_MORE)) break;
+        S.r = (dc_rows_t *)(++q)->K;
+        SLr = S.r;                                                /* (the same lights) */
+        gs_pvr_vu_run_mat(&S);
+    }
+    S.grid = NULL; NQ.r = NULL;
+    drew |= nd;
+    k->d = d;
+    if (ne) {                                                     /* strip_run's end */
+        const uint32_t *const e = d - 8;
+        uint32_t *const f = dc_vu1n_fb_last, cl = e[6];
+        k->last = d - 8; k->pre = 3; k->nput += ne; k->ntri += ne - 2 * nd;
+        far_to(d, ne, S.av);
+        if (lu) *k->less += 40 * ne - (k->vs * (ne + 2 * lb) + 12 * lu);
+        f[0] = S.u16 ? e[4] & 0xFFFF0000u : e[4]; f[1] = S.u16 ? e[4] << 16 : e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = SL.a;
+        f[8] = f[9] = f[10] = f[11] = 0;
+        dc_vu1n_fb_g = f; dc_vu1n_fb_n = 1;
+#ifndef DC_NOSTATS
+        if (dc_vu1n_bfp.prog != dc_vu1_cur_prog) dc_vu1n_bf_flush();
+        dc_vu1n_bfp.np += nd; dc_vu1n_bfp.tri += ne - 2 * nd;
+#endif
+    } else { gs_pvr_vu_cancel(); dc_vu1_ta_sopen = 0; }
+    ST(dc_strip_stats.runs += nm; dc_strip_stats.lruns += nm; dc_strip_stats.batches += nm * h->nb; dc_strip_stats.lbatches += nm * h->nb; dc_strip_stats.verts += ne; dc_strip_stats.lverts += ne;
+       dc_strip_stats.entries += ne; dc_strip_stats.rowm += nm);
+    if (S.r->cull != PVR_CULLING_SMALL) gs_pvr_vu_cull_end();
+    mine(0);
+}
+/* a kept lit mesh, on its rows */
+NI uint32_t lit_go(const dc_tp_t *const q, const uint32_t **const pp) {
+    static const uint32_t no[2];
+    lights_back();
     mine(1);
     dc_strip_regs();                                              /* (a kept mesh before it: this one writes them itself, if it draws anything) */
     const uint32_t c = runs(NULL, S.r->fam & 0xFF, q->h, dc_nm1_batches(q->h), q->h->nb, pp, no, q);
@@ -1808,6 +1922,7 @@ uint32_t dc_strip_rec(dc_vu1_t *const v, const uint32_t fam, const dc_nm1_t *con
 void dc_strip_go(const dc_tp_t *const q) {
     const dc_nm1_t *const h = q->h;
     if (S.r != q->K) { S.r = (dc_rows_t *)q->K; S.tgen = ~0u; S.grid = NULL; }
+    if (q->in & DC_TP_MORE) { lit_row(q); return; }
     const uint32_t *p = (const uint32_t *)(dc_nm1_batches(h) + h->nb);
     const uint32_t c = S.r->fam & DC_STRIP_LIT ? lit_go(q, &p) : plain_go(h, KEPT, &p, S.r->wok == S.wgen ? q->in : 0);
 #ifndef DC_NOSTATS
@@ -2721,7 +2836,7 @@ void dc_strip_report(void) {
            (unsigned long)s->verts, (unsigned long)s->entries, (unsigned long)s->out, (unsigned long)s->small, (unsigned long)s->behind,
            (unsigned long)s->away, (unsigned long)s->near, (unsigned long)s->room, (unsigned long)s->r_room, (unsigned long)s->r_state, (unsigned long)s->r_rows, (unsigned long)s->r_cull, (unsigned long)s->r_env, (unsigned long)s->r_done,
            (unsigned long)s->r_near, (unsigned long)s->r_far, (unsigned long)s->half, (unsigned long)s->undrawn);
-    printf("lit strips: runs %lu, batches %lu, vertices %lu, of them coloured without lights %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts, (unsigned long)s->lflat);
+    printf("lit strips: runs %lu, batches %lu, vertices %lu, of them coloured without lights %lu; meshes drawn in rows %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts, (unsigned long)s->lflat, (unsigned long)s->rowm);
     printf("skinned: runs %lu, batches %lu, vertices %lu, near plane / window %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts, (unsigned long)dc_skin_stats.sksome);
     printf("skinned: two-layer slices %lu (over 184 entries: %lu), entries in one row %lu, parts with kept light %lu, without lights %lu, entries turned away %lu, parts outside %lu (vertices %lu)\n", (unsigned long)dc_skin_stats.sktwo, (unsigned long)dc_skin_stats.skbig, (unsigned long)dc_skin_stats.skrow, (unsigned long)dc_skin_stats.skkept, (unsigned long)dc_skin_stats.skflat, (unsigned long)dc_skin_stats.skaway, (unsigned long)dc_skin_stats.skoff, (unsigned long)dc_skin_stats.skoffv);
 #ifndef DC_NOSTATS

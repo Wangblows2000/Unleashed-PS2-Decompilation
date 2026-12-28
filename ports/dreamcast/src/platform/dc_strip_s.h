@@ -12,7 +12,8 @@ typedef struct {
     float R[4][4];                      /* rows: GS x, y, z numerators, w */
     float uv[4], fb, fa, lo, hi;        /* s = uv[0] raw + uv[1], t; fog = fa, fb / w; batches with lo < w < hi are drawn whole */
     uint32_t gen, fam, gz, gw;          /* made from these constants (dc_vu1_kgen, mem[506]) for this program (with the records' format); fam 0: for none */
-    uint8_t cull, orth, r_[2];          /* PVR_CULLING_*; w = 1 on every vertex */
+    uint8_t cull, orth;                 /* PVR_CULLING_*; w = 1 on every vertex */
+    uint16_t lid;                       /* a kept lit mesh's: which lights (dc_strip.c SLn); 0: they are not kept */
     float xu, xv, wa;                   /* a turned second layer (strip_two): s += xu raw t, t += xv raw s; wa: with wok, keep's slack a step of the grid */
     float en[4], wl, P, gb;             /* dc_strip.c lengths, for the drawn area of wok; gb: a sphere nearer than gb r may cross the clipper's window */
     uint32_t wok;                       /* S.wgen they were made at; 0: not made */
@@ -70,11 +71,12 @@ typedef struct {
     uint32_t list, serial, textured, avmin;
     float rz;                           /* gs_pvr.c rs_z: the depth steps before it */
     const struct dc_nm1 *h; const dc_rows_t *K;
-    uint32_t in;                        /* dc_strip.c kin: whole()'s answer for the drawn area it was kept with (K->wok) */
+    uint32_t in;                        /* dc_strip.c kin: whole()'s answer for the drawn area it was kept with (K->wok) | DC_TP_MORE: the next record differs in K->R alone, and is drawn with this one */
 } __attribute__((aligned(32))) dc_tp_t;
 extern uint32_t dc_tp_n;                          /* records waiting */
 #define DC_TP_FULL ((dc_tp_t *)(uintptr_t)1)
 #define DC_TP_CUT 0x80000000u
+#define DC_TP_MORE 0x80000000u
 dc_tp_t *gs_pvr_tp_new(uint32_t need, uint32_t a, const float *zl);
 void gs_pvr_tp_flush(void);
 #ifndef DC_NOSTATS
@@ -85,7 +87,7 @@ __attribute__((weak)) dc_tp_stats_t dc_tp_stats;
 #else
 #define TP_NO(i) ((void)0)
 #endif
-void dc_strip_go(const dc_tp_t *q);               /* dc_strip.c: one record's strips, its state in cur and fk */
+void dc_strip_go(const dc_tp_t *q);               /* dc_strip.c: one record's strips and those of the records that go with it (DC_TP_MORE), its state in cur and fk */
 void dc_strip_regs(void);                         /* dc_strip.c: dc_vu1n_fb_last is the last kept mesh's that was drawn */
 #define DC_TP_SYNC() do { if (__builtin_expect(dc_tp_n != 0, 0)) gs_pvr_tp_flush(); } while (0)
 struct dc_vu1_ta;
@@ -95,4 +97,5 @@ void gs_pvr_vu_unseen(uint32_t prim);             /* a mesh of which nothing sho
 int gs_pvr_vu_area(void);                         /* s->nw, that of the last gs_pvr_vu_run, is still the target's: nothing of it was built anew since */
 void gs_pvr_vu_cull_end(void);                    /* the run's batch is closed, the culling back to SMALL */
 void gs_pvr_vu_run_open(struct dc_vu1_ta *k, dc_strip_s_t *s);
+void gs_pvr_vu_run_mat(dc_strip_s_t *s);          /* the open run goes on under the rows s->r, that differ in R alone: M */
 #endif

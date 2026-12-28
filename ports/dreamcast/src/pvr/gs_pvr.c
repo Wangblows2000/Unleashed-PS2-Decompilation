@@ -3910,6 +3910,17 @@ static __attribute__((noinline)) uint32_t fog_other(scn_t *const s, const float 
 #define TAB_SER 0x80000000u                          /* lserial: the state's header with the table's fog in place of the vertices' */
 uint32_t gs_pvr_vu_fgen PVR_HOT = 0;                 /* (here for its place in memory: GCC puts what is defined last first) */
 static const dc_tp_t *tp_go PVR_HOT = NULL;          /* the kept mesh whose strips are being made (gs_pvr_tp_flush) */
+/* a run's matrix: the rows r in TA pixels, by the depth step rz */
+static inline __attribute__((always_inline)) void run_mat(dc_strip_s_t *const s, const dc_rows_t *const r, const float rz) {
+    const float *g = &fk.kx, *w4 = r->R[0];
+    const float fx = *g++, fy = *g++, kx = 16.0f * fx, ox = -(*g++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*g + 0.5f) * fy;
+    const float zi = 1.0f / rz;
+    float *m = s->M;
+    int j = 4;
+    do { const float w = w4[12]; *m++ = (w4[0] * kx + ox * w) * zi; *m++ = (w4[4] * ky + oy * w) * zi; *m++ = w4[8] * zi; *m++ = w * zi; w4++; } while (--j);
+    s->mr = r; s->zf = rz; s->zi = zi;
+}
+void gs_pvr_vu_run_mat(dc_strip_s_t *const s) { run_mat(s, s->r, s->zf); }
 __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
     if (__builtin_expect(strm_done >> cur.list & 1, 0)) late_tr();              /* (list_front's; a kept mesh's state has gone already: gs_pvr_tp_new, and no list ends while they wait) */
     const int l = cur.list;
@@ -3960,13 +3971,8 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     k->nput = k->fan = k->ntri = k->pre = 0; k->last = NULL;
     const float rz = rs_z;                           /* a depth step (strm_order): as consts, the matrix by 1 / rs_z; zf, zi are the last run's yet */
     if ((s->mr != r) | (fk.geo & 1) | (uint32_t)(s->zf != rz)) {  /* (a third to half of the meshes have the rows of the one before) */
-        const float *g = &fk.kx, *w4 = r->R[0];
-        const float fx = *g++, fy = *g++, kx = 16.0f * fx, ox = -(*g++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*g + 0.5f) * fy;
-        const float zi = 1.0f / rz;
-        float *m = s->M;
-        int j = 4;
-        do { const float w = w4[12]; *m++ = (w4[0] * kx + ox * w) * zi; *m++ = (w4[4] * ky + oy * w) * zi; *m++ = w4[8] * zi; *m++ = w * zi; w4++; } while (--j);
-        s->mr = r; s->zf = rz; s->zi = zi; fk.geo &= ~1u;
+        run_mat(s, r, rz);
+        fk.geo &= ~1u;
     }
     dc_strip_k_t *const c = &s->k;
     c->ua = u; c->ub = v; c->va = x; c->vb = y;
@@ -4070,6 +4076,7 @@ __attribute__((noinline)) void gs_pvr_tp_flush(void) {
         tp_go = q;
         tp_set(q->list, q->serial, q->textured, q->avmin, q->mode); rs_z = q->rz;
         dc_strip_go(q);
+        while (q->in & DC_TP_MORE) q++;              /* (drawn with it) */
         if (++q != e) { __builtin_prefetch(q->h); __builtin_prefetch(q->K); __builtin_prefetch((const char *)q->K + 32); }     /* (while this one's end is written) */
         if (!dc_vu1_ta_sopen) { if (q != e && vn) prim_reset(); continue; }      /* (vn: a batch with a culling of its own, closed by gs_pvr_vu_cull_end) */
         if (vu_plain(k)) { l = (uint32_t)cur.list; vu_take(k, l); lp = k->last; regs = 1; }

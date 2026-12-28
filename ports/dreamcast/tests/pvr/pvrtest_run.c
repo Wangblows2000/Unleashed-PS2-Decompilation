@@ -67,7 +67,11 @@ static struct { uint32_t n, s, n5, s5, out, back, turn, area, px, mask; } see;
 /* gs_pvr.c px_cell's rule: a triangle whose box holds no pixel centre's column or row draws nothing; ta_pack takes such ones off a strip's ends, which ones hangs on where chunks end */
 static int cell_(float v, int hi) { int a = v < 0 ? 0 : v > hi ? hi << 16 : (int)(v * 65536.0f + 32768.0f); if (a < 1) a = 1; if (a > hi << 16) a = hi << 16; return ((a - 1) >> 16) + (a >> 16); }
 #define SAME_(m, hi) (cell_(q[l][0].m, hi) == cell_(q[l][1].m, hi) && cell_(q[l][1].m, hi) == cell_(q[l][2].m, hi))
+/* (u v rounded to their 16-bit form, as ta_pack does it: which scenes it does that in hangs on how full the pool and the PVR's vertex memory were) */
 static void seen_tri(int l, const uint32_t *p) {
+    uint32_t uv_[8]; memcpy(uv_, p, 32);
+    if (fr_[l].hd[0] & 8) { const uint32_t s = fr_[l].hd[0] & 1; uv_[4] = s ? p[4] & 0xFFFF0000u : (p[4] + 0x8000u) & 0xFFFF0000u; uv_[5] = s ? p[4] << 16 : (p[5] + 0x8000u) & 0xFFFF0000u; }
+    p = uv_;
     static struct { float x, y, z; uint32_t h; } q[TA_NLISTS][3]; static uint32_t c[TA_NLISTS];
     uint32_t h = 2166136261u; for (int j = 1; j < 8; j++) h = FNV(h, p[j]);
     q[l][0] = q[l][1]; q[l][1] = q[l][2]; q[l][2].x = *(const float *)(p + 1); q[l][2].y = *(const float *)(p + 2); q[l][2].z = *(const float *)(p + 3); q[l][2].h = h;
