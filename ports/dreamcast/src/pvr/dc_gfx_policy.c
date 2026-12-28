@@ -288,8 +288,9 @@ uint32_t __wrap_func_000D2E10(uint32_t a0) {
     const uint32_t outer = dc_nncull_chip, oown = dc_nncull_own;   /* each draw puts them back */
     for (; n; n = rd32(n + 0x10)) {
         const uint32_t nx = rd32(n + 0x10);
-        __builtin_prefetch((const void *)(uintptr_t)nx); __builtin_prefetch((const void *)(uintptr_t)(nx + 0x20));
+        /* six in ten are switched off and are done after their first line: the second one is asked for only here (a second fill waits for the first) */
         if (rd32(n + 4) & 1) continue;
+        __builtin_prefetch((const void *)(uintptr_t)(n + 0x20));
         const uint32_t k = rd32(n + 8);
         *(volatile uint32_t *)(uintptr_t)D_LIST_RUN = k != last ? 0 : rd32(D_LIST_RUN) + 1;
         last = k;
@@ -303,6 +304,7 @@ uint32_t __wrap_func_000D2E10(uint32_t a0) {
         fs_calls++;
         DC_STAT(dc_gfx_stats.disp++; hist_add(vt));
         v0 = 0;
+        __builtin_prefetch((const void *)(uintptr_t)nx);
         if (*(volatile uint16_t *)(uintptr_t)(own + 4) & 0x11) continue;
         const uint32_t self = own + rd32(n + 0x1C), vo = rd32(n + 0x20);
         uint32_t g = rd32(n + 0x24);
