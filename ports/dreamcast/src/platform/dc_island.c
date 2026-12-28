@@ -110,16 +110,17 @@ static void ki_input(uint32_t w) {
     }
     if (d) for (int i = 0; i < KI_STILL; i++) ki_s[i].body = 0;
 }
-/* 0x60A860's broadphase, and the body's six end points have the keys of its box already: the update (0x636AB0) passes nobody and writes what is there.
- * Noted moves of the player are looked at as there (dc_px_moved, dc_px_tie) */
-extern uint32_t dc_px_on;
+/* 0x60A860's broadphase, and no end point of the body's box passes another one: the update (0x636AB0) makes and ends no pair, it only writes
+ * the keys (or writes what is there). The condition of an axis is that of sap_move (dc_gamefast.c); all three must hold before one key is written.
+ * Noted moves of the player are looked at first as there (dc_px_moved, dc_px_tie); when they are made now, the lists are looked at again */
+extern uint32_t dc_px_on, dc_sw_key;
 void dc_px_moved(uint32_t sap, uint32_t ids, uint32_t n);
 void dc_px_tie(uint32_t sap, const uint32_t *nk);
 #define H(a) (*(volatile uint16_t *)(uintptr_t)(a))
 static int ki_placed(uint32_t w, uint32_t b) {
     const uint32_t bp = W(w + 0x54);
     if (W(bp) != 0x00861130u || W(bp + 0x10)) return 0;
-    uint32_t nk[6];
+    uint32_t nk[6], at[6];
     const uint32_t sh = B(b + 0x3F) & 31u;
     for (uint32_t k = 0; k < 3; k++) {
         const uint32_t lo = W(b + 0x30 + 4 * k), hi = W(b + 0x40 + 4 * k);
@@ -127,14 +128,25 @@ static int ki_placed(uint32_t w, uint32_t b) {
         nk[k] = (lo - ((uint32_t)B(b + 0x3C + k) << sh)) >> 15 & 0xFFFEu;
         nk[3 + k] = (hi + ((uint32_t)B(b + 0x4C + k) << sh)) >> 15 | 1u;
     }
-    uint32_t h = W(bp + 0xA0) + (W(b + 0x24) << 4) + 8, L = bp + 0xAC;
-    for (uint32_t k = 0; k < 3; k++, L += 12) {
-        const uint32_t l = W(L), p = H(h), e = H(h + (k ? 4 : 2));
-        if (e <= p || H(l + 4 * p) != nk[k] || H(l + 4 * e) != nk[3 + k]) return 0;
-        h -= k ? -2 : 8;
+    for (;;) {
+        uint32_t h = W(bp + 0xA0) + (W(b + 0x24) << 4) + 8, L = bp + 0xAC, new = 0;
+        for (uint32_t k = 0; k < 3; k++, L += 12) {
+            const uint32_t l = W(L), p = l + 4 * (uint32_t)H(h), e = l + 4 * (uint32_t)H(h + (k ? 4 : 2)), lo = nk[k], hi = nk[3 + k];
+            if (e <= p) return 0;
+            const uint32_t d = (H(p) ^ lo) | (H(e) ^ hi);
+            if (d && !(lo >= H(p - 4) && H(e + 4) >= hi && (e - 4 == p ? lo <= hi : hi >= H(e - 4) && H(p + 4) >= lo))) return 0;
+            new |= d; at[k] = p; at[3 + k] = e;
+            h -= k ? -2 : 8;
+        }
+        if (dc_px_on) {
+            KI_BUF uint32_t id; id = b + 0x24;
+            dc_px_moved(bp, A32(&id), 1);
+            if (dc_px_on) dc_px_tie(bp, nk);
+            if (!dc_px_on) continue;
+        }
+        if (new) { dc_sw_key = 0; for (uint32_t k = 0; k < 6; k++) H(at[k]) = (uint16_t)nk[k]; }
+        return 1;
     }
-    if (dc_px_on) { KI_BUF uint32_t id; id = b + 0x24; dc_px_moved(bp, A32(&id), 1); if (dc_px_on) dc_px_tie(bp, nk); }
-    return 1;
 }
 
 static uint32_t ki_left_n;
