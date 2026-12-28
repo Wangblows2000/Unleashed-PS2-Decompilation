@@ -582,7 +582,7 @@ static __attribute__((noinline)) void mc_consts(uint32_t m, uint32_t how) {
 /* A set like the last drawn one but for its texture, its vertices and perhaps its matrix (dc_nnmat.c): neither the reset nor the material and its constants are made again, every word of
  * the draw state they write is as they would leave it.  m: the last drawn set's material block, 0: it was not drawn the ordinary way (an environment
  * map, two layers, a mode, a callback, a test of the draw's own, a primitive list, drawn again, the same material as before); fl: its vertex list's flags for the program */
-extern uint32_t dc_nm_alike(uint32_t, uint32_t) __attribute__((weak));   /* (not in the host test) */
+extern uint32_t dc_nm_alike(uint32_t, uint32_t, uint32_t) __attribute__((weak));   /* (not in the host test) */
 extern uint32_t dc_nm_texture(uint32_t, uint32_t) __attribute__((weak));
 extern uint32_t dc_gp_kick_next(uint32_t, uint32_t) __attribute__((weak));
 static struct { uint32_t m, fl, st, mx; } mc_run;
@@ -593,8 +593,8 @@ static __attribute__((noinline)) uint32_t mc_again(uint32_t obj, uint32_t ms, ui
     const uint32_t q = MC_W(e + 4);
     /* the same material: 0x52AF30 / 0x5246B0 leave at once, and the switches it would set (0x89C8F0, 914, 91C, 920) stay as the reset has them */
     if (mi == MC_W(0x0089C870u) && ((MC_W(q + 0x40) & 0x1000009u) | (MC_W(q + 0x44) & 0x40u))) return 0;
-    if (((MC_W(MC_W(ve + 4)) & MC_VF) ^ mc_run.fl) || !dc_nm_alike(mc_run.m, q)) return 0;
     MC_D;
+    if (((MC_W(MC_W(ve + 4)) & MC_VF) ^ mc_run.fl) || !dc_nm_alike(mc_run.m, q, (mc_run.fl & 3u) == 2 && !(D_(0x134) & ~0x2700u))) return 0;   /* (the programs of 0x76A2B0 / 0x76AF30) */
     D_(0x74) = D_(0x70); D_(0x7C) = D_(0x78);
     D_(0x70) = mi; D_(0x8C) = e; D_(0x78) = vi; D_(0x90) = ve;
     uint32_t only = GP_CALL_NEXT;
