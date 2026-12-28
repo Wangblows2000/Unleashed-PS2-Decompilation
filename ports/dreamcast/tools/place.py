@@ -56,12 +56,12 @@ def check(elf, placed, hole_f=None, limit=None):
     gone_l = []; slid = {}                                                      # kind: bytes the linker's garbage collection took out in front, in the same slot
     for l in open(placed):
         if l[:2] == 'x ': gone_l.append(l[2:].strip()); continue                 # outgrew its slot (size/room): coldsplit.py put it behind the list
-        k, name, off, size = l.split(); w = base[k] + int(off, 16); a = at.get(name) or glob.get(name.rpartition('.o:')[2])
-        if not a: gone += 1; slid[k] = slid.get(k, 0) + int(size) + 3; bad += ['data %s is not in the ELF' % name] if k == 'd' else []; continue      # collected by --gc-sections or a name of an assembler file
+        k, name, off, size = l.split(); size = 0 if size == '-' else int(size); w = base[k] + int(off, 16); a = at.get(name) or glob.get(name.rpartition('.o:')[2])
+        if not a: gone += 1; slid[k] = slid.get(k, 0) + size + 3 * (size > 0); bad += ['data %s is not in the ELF' % name] if k == 'd' else []; continue      # collected by --gc-sections or a name of an assembler file ('-': in no object, nothing stood there)
         n[k] = n.get(k, 0) + 1
         if w in a: slid[k] = 0
         elif k == 'b' and any(w - slid.get(k, 0) <= x < w for x in a): continue           # a small one behind collected ones: it moved up by at most their bytes
-        if w not in a and not (k in 'gd' and any(w < x < w + int(size) for x in a)):   # g: a function behind others of its group, d: behind small ones of the same section
+        if w not in a and not (k in 'gd' and any(w < x < w + size for x in a)):   # g: a function behind others of its group, d: behind small ones of the same section
             bad.append('%s (%s bytes) is at %s, its place is %x' % (name, size, ' '.join('%x' % x for x in sorted(a)[:3]), w))
     end = min(at['end']); used = [sec[x] for x in ('.data', '.got', '.holebss') if x in sec]; top = max(x + y for x, y in used); left = (hd[0] if hd else bss) - top
     print('order_check: %d items at their place%s, %d behind the list%s; %d bytes of .bss in the padding, %d left; _end %x: %d KiB of RAM behind it'
