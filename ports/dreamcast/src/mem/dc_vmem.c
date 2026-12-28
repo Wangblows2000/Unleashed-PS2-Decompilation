@@ -1417,7 +1417,7 @@ static int rt_store(unsigned i) {
     uint32_t own = fown[i], page = own & 0xFFFFu, f = (uint32_t)(uintptr_t)apool + (i << 16);
     region_t *r = &reg[own >> 16];
     unsigned s = 0;
-    if (!r->rti || rt_hold || !nrt) return 0;
+    if (!r->rti || rt_hold || rts.held >= nrt) return 0;
     uint64_t t0 = DC_STAT_NS();
     while (s < RT_MAX && !(rta[s] && rto[s] == NOWN && !rtbad[s] && rt_put(s, f))) s++;
     if (s == RT_MAX) return 0;
@@ -1439,7 +1439,7 @@ static int rt_store(unsigned i) {
     return 1;
 }
 static int rt_room(void) {                              /* rt_store has an empty slot */
-    if (rt_hold) return 0;
+    if (rt_hold || rts.held >= nrt) return 0;            /* all slots hold a page (a reclaim pass asks for up to 123 pages) */
     for (unsigned q = 0; q < RT_MAX; q++) if (rta[q] && rto[q] == NOWN && !rtbad[q]) return 1;
     return 0;
 }
