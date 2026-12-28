@@ -1591,3 +1591,10 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   (~2.5: `ta_opb_words`, `ta_opb_est`), single particle quads (~0.9), key frame poses (0.7). All but the last are changed since (hw-nep, `opb_near`, `dc_quads_draw`). No window of c24 or later exists yet.
 - Poses (`dc_motion.c`; 80 nodes, 318 played tracks an update): tracks read once and walked by a pointer, the "once" range without a call, a key's search and its reading in one loop, 16-bit angles out of line,
   no walk over the last node's tracks for the nodes behind it. Estimate from the instructions -0.25 ms there; `th-motion` 0 differences in 200,000 calls, 9 controls fail as required.
+
+## hw-pho (2026-12-28): Egg Phoenix (0x46) split. NOT run in the game yet, gain estimated
+- c23b, two windows, cache model x 1.14: 69.7 ms without the checks; about 55 when every function is scaled by what the bee, kee and lan windows gained from c23b to c25b.
+  Its own part against five other bosses: the two-layer skin (`skin_two` 1.3, `dc_skin_e3` 0.7, `dc_skin_e1` 0.5: changed since, hw-e13p), 19 effect nodes born and gone an update, more strips in the arena.
+- Effect set-up (0x102DC0), about 1.9 ms with its callees: tangent and cosine of the key angles were made 254 times an update out of the emitters' own fixed angles, and every random number was a call.
+  Now the last 32 angles' values are kept (512 bytes) and a particle's 21 numbers are made in one loop; an emitter without a birth no longer counts the effect's nodes. Estimate -0.45 ms.
+  `test_emit` 40,000 and `test_partupd` 100,000 cases, 0 differ.

@@ -412,6 +412,7 @@ uint32_t __wrap_func_001054A0(uint32_t fx, uint32_t a1, uint32_t a2, uint32_t ra
         int32_t born = (int32_t)pt_div(f, (float)(int32_t)rate);
         if (!born && whole > 0) { const int32_t q = (int32_t)rate / whole; if ((q ? t % q : t) == 0) born = 1; }
         if (!born && !(W(fx + 0x1C) & 0x80)) born = 1;
+        if (born <= 0) continue;                      /* (before the count below: it reads every node of the effect) */
         int32_t have = 0;
         for (uint32_t n = W(fx + 0x14), id = W(e); n; n = W(n + 0x13C)) have += W(n + 0x130) == id;
         int32_t left = SI(e + 0x274) - have;
