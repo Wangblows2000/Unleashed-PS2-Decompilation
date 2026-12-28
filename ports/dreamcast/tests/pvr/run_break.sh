@@ -25,7 +25,7 @@ g turn "$A s/s->yu = s->r->xu \* k->ua;/s->yu = s->r->xu * (brk == 15 ? 1.5f : k
 g prim "$T s/ frame_prims += nt;/ if (brk != 16) frame_prims += nt;/"
 g fog "$R s/s->fns\[fog != 0\]/s->fns[brk != 17 \&\& fog != 0]/"
 g scene "$Q s/ | (cur_sgt != cur.tgt)/ | (brk != 18 \&\& cur_sgt != cur.tgt)/"
-g late "$R s/if (__builtin_expect(strm_done, 0)) late_tr();/if (brk != 19 \&\& strm_done) late_tr();/"
+g late "$R s/if (__builtin_expect(strm_done >> cur.list \& 1, 0)) late_tr();/if (brk != 19 \&\& strm_done) late_tr();/"
 g order "$R s/0)) strm_order();/0) \&\& brk != 20) strm_order();/"
 g list "$Q s/ \&\& run_ended(T)) return 0;/ \&\& brk != 21 \&\& run_ended(T)) return 0;/"
 g step "$R s/const float rz = rs_z;/const float rz = brk == 22 ? 1.0f : rs_z;/"
