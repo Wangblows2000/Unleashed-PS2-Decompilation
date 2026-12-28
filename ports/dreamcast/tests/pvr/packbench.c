@@ -6,6 +6,7 @@
 uint8_t ta_pool[TA_POOL_ENTRIES * 32] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 uint32_t ta_peak, ta_ovf;
+#define DC_STAT(...) ((void)0)
 #include "pool.inc"
 #include "pack.inc"
 extern const uint32_t pb_data[], pb_end[];   /* per pool: entries, then 32 bytes each (first word: count, rest of the line 0) */
