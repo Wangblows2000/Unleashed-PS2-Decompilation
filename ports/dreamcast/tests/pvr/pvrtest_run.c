@@ -182,6 +182,7 @@ static void camera(vmc_t *v, uint32_t i, uint32_t how) {
 #include "dc_nnmesh.h"
 #ifdef RUN_REC
 static uint32_t nrec, nrec2, nold, nlit, nlitd, nlits;      /* nlit: lit ones behind an init call (new constants); nlitd: of these drawn, nlits: in the same program as the mesh before */
+static uint32_t nxtra;                                      /* extra ones of vmc_light.py taken */
 static int rec(const uint32_t *w, uint32_t n, int anew_) {
     static uint32_t lastp; const uint32_t c0 = ta_cnt[0] + ta_cnt[1] + ta_cnt[2];
     static unsigned vc[0x80], ub, mb; uint32_t cl = 4, wl = 4;
@@ -204,7 +205,15 @@ static void kick(vmc_t *v, uint32_t i) {
     const vmc_mesh_t *const m = &v->m[i];
     uint32_t n, k, cl = 4, wl = 4; const uint32_t *w = vmc_stream(v, m->s_const, &n);
     for (k = n - 3; k && !(w[k] == 0x03000000u && w[k + 1] >> 24 == 2 && w[k + 2] == 0x14000000u); k--) { }
-    if (!k) { vmc_kick(v, i, VMC_PATH_VIF); return; }
+    if (!k) {                /* vmc_light.py's: a qword of constants alone */
+#ifdef RUN_REC
+        vmc_feed_vif(w, n); w = vmc_stream(v, m->s_mesh, &n);
+        if (rec(w, n, 0)) nxtra++; else vmc_feed_vif(w, n);
+#else
+        vmc_kick(v, i, VMC_PATH_VIF);
+#endif
+        return;
+    }
     if (!v->lib_done) { uint32_t x; const uint32_t *l = vmc_stream(v, m->s_lib, &x); vmc_feed_vif(l, x); v->lib_done = 1; }
     if (v->cur_prog != m->s_prog) { uint32_t x; const uint32_t *l = vmc_stream(v, m->s_prog, &x); vmc_feed_vif(l, x); v->cur_prog = m->s_prog; }
     vmc_feed_vif(w, k);
@@ -246,11 +255,14 @@ static void rings(vmc_t *v, uint32_t i, uint32_t j) {
     }
 }
 static void uncamera(void);
+/* tests/vu1/vmc_light.py's extra meshes have no matrix and no init call (mvp_word 0): one qword of constants, then the mesh again.  They go only behind the mesh they were made from, under its camera
+ * (alone the camera was written over their VIF codes: garbage in VU memory, and nothing drawn for whole frames) */
+static uint32_t base(const vmc_t *const v, uint32_t i) { while (!v->m[i].mvp_word) i--; return i; }
 /* n meshes of one corpus in a row, at most another texture or place before each and nothing between them: only these fill the queue of kept meshes (DC_TP_MAX) */
 static void row(vmc_t *const c, uint32_t n) {
-    for (uint32_t i = 0, m = rn(c->h->nmesh); n; n--, i++) {
+    for (uint32_t i = 0, m = base(c, rn(c->h->nmesh)); n; n--, i++) {
         if (rn(3) == 0) { ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); flush(); }
-        camera(c, m, rn(3) ? 1 : 0); kick(c, m); uncamera();
+        camera(c, base(c, m), rn(3) ? 1 : 0); kick(c, m); uncamera();
         if (++m == c->h->nmesh) m = 0;
     }
 }
@@ -343,10 +355,10 @@ int main(int argc, char **argv) {
             if (tg2 && rn(12) == 0) { target(rn(2)); flush(); }
             if (rn(10) == 0) { strip(3 + rn(12), 0); if (rn(2)) { state(); flush(); } if (rn(2)) strip(1 + rn(4), 1); }
             for (uint32_t j = 0; j < 4; j++) if (&v[j] != c) v[j].cur_prog = ~0u;       /* (another corpus' program is in the VU) */
-            camera(c, m, h < 5 ? h : 0); rs2 = rs2 * 1664525u + 1013904223u;
-            KT("one", i); kick(c, m); KT("two", i);
+            uint32_t b = base(c, m); camera(c, b, h < 5 ? h : 0); rs2 = rs2 * 1664525u + 1013904223u;
+            KT("one", i); for (; b < m; b++) kick(c, b); kick(c, m); KT("two", i);
             for (uint32_t j = rn(4) == 0 ? 1 + rn(3) : 0; j; j--) { if (rn(3)) { ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); flush(); } kick2(c, m); KT("again", i); }
-            rings(c, m, 1 + rn(6)); KT("rings", i);
+            rings(c, base(c, m), 1 + rn(6)); KT("rings", i);
             uncamera();
             streams += strm >= 0;
             if ((f & 2) && rn(8)) continue;                                           /* many meshes in a row: the queue fills */
@@ -378,6 +390,7 @@ int main(int argc, char **argv) {
     printf("PVRNEW: contexts changed on the short way %lu\n", (unsigned long)run_flips);
 #endif
 #ifdef RUN_REC
+    printf("PVRNEW: extra lit ones by dc_nnmesh_next %lu\n", (unsigned long)nxtra);
     printf("PVRNEW: by dc_nnmesh_next %lu, of these without an init call %lu, refused %lu; lit behind an init call %lu, drawn %lu, program of the mesh taken before %lu\n", (unsigned long)nrec, (unsigned long)nrec2, (unsigned long)nold, (unsigned long)nlit, (unsigned long)nlitd, (unsigned long)nlits);
 #endif
     dc_strip_report();
