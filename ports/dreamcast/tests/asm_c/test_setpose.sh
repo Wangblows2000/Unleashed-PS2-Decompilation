@@ -31,7 +31,7 @@ $T/ref ../../orig/SLUS_218.46 $N $ST > $T/ref.txt
 $T/nat ../../orig/SLUS_218.46 $N $ST > $T/nat.txt
 cmp $T/ref.txt $T/nat.txt || { diff $T/ref.txt $T/nat.txt | head -8; echo "test_setpose: FAILED"; exit 1; }
 echo "test_setpose: $(wc -l < $T/ref.txt) calls equal"
-sed 's/ if (c->still && same) return 0;/ if (c->still \&\& same) { static int n[8]; extern int dprintf(int, const char *, ...); dprintf(2, "%u %d\\n", ty, ++n[ty]); return 0; }/' src/platform/dc_proxy.c > $T/cov.c
+sed 's/ if (c->still && same) {/ if (c->still \&\& same) { static int n[8]; extern int dprintf(int, const char *, ...); dprintf(2, "%u %d\\n", ty, ++n[ty]);/' src/platform/dc_proxy.c > $T/cov.c
 nat $T/cov $T/cov.c
 $T/cov ../../orig/SLUS_218.46 $N $ST 2> $T/cov.txt > /dev/null
 for k in 7 6; do
@@ -77,3 +77,5 @@ neg "world listener" 's/ | S32(w + 0x138)//'
 neg "contact event" 's/ | S32(sim + 0x34)$//'
 neg "island asleep" 's/^        || (ty == 6 && .*$//'
 neg "type of motion" 's/if (ty - 6u > 1u || /if (/'
+neg "place's fourth word" 's/ S32(a0 + 0x11C) = S32(a1 + 0x3C);//'
+neg "centre's fourth word" 's/ S32(a0 + 0x13C) = 0; return 0;/ return 0;/'

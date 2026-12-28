@@ -184,8 +184,8 @@ static void world(u32 seed, int steps) {
         else if (k == 9 && W32(e + 0xB8)) W8(W32(e + 0xB8) + 0x28) = rnd(), W8(W + 0xC6) = rnd() % 2;   /* the island's state; are bodies woken */
         else if (k == 10) W32(e + 0x10) = W32(e + 0x10) ? 0 : S[i];   /* no shape */
         else if (k == 11) W32(e + 0xB8) = W32(e + 0xB8) ? 0 : al(0x40);
-        if (W8(e + 0xD8) == 6 && rnd() % 4) {   /* the world's step in between: the time, the counts for falling asleep */
-            FL(e + 0x12C) = frnd(0, 100); W8(e + 0xD9) = rnd(); W16(e + 0xDA) = rnd(); W16(e + 0xDC) = rnd();
+        if (W8(e + 0xD8) == 6 && rnd() % 4) {   /* the world's step in between: the time, 1 / the step's time, the counts for falling asleep */
+            FL(e + 0x12C) = frnd(0, 100); FL(e + 0x11C) = FL(e + 0x13C) = rnd() % 4 ? 30.0005f : frnd(20, 60); W8(e + 0xD9) = rnd(); W16(e + 0xDA) = rnd(); W16(e + 0xDC) = rnd();
         }
         if (getenv("LOCKED")) W32(W + 0x84) = 1;
         if (getenv("QUEUE")) W32(W + 0x80) = 1, W8(W + 0x8C) = st == 0;
