@@ -10,7 +10,7 @@ for f in "$@"; do
   python3 - "$W" <<'P' || bad=1
 import sys, numpy as np
 r = lambda n: np.frombuffer(open(sys.argv[1] + '/' + n, 'rb').read()[15:], np.uint8).astype(int)
-d = abs(r('A0.ppm') - r('B0.ppm')); print('largest difference', d.max(), 'values', (d > 1).sum()); sys.exit(d.max() > 8)
+d = abs(r('A0.ppm') - r('B0.ppm')); print('largest difference', d.max(), 'values', (d > 1).sum()); sys.exit(int(d.max() > 8))
 P
 done
 exit $bad
