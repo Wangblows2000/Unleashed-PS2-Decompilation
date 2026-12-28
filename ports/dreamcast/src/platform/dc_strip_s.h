@@ -62,7 +62,7 @@ extern dc_strip_s_t dc_strip_s;
  *                                DC_TP_FULL: no room behind the ones waiting, but perhaps once they are drawn.  need | DC_TP_CUT: with triangles cut at the near plane or the window
  *   gs_pvr_tp_flush()        the records' strips, in order; before anything that draws, cuts or ends a scene, writes a vertex register, starts a list or runs a VU program (its kernel's
  *                            records and batch constants lie in the same buffers: before it starts, not when it draws) */
-#define DC_TP_MAX 8u
+#define DC_TP_MAX 16u
 typedef struct {
     uint32_t hdr[8];
     float ua, ub, va, vb;
