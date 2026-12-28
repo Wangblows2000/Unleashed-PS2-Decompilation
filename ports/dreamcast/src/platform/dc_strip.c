@@ -1638,7 +1638,16 @@ NI uint32_t plain_rest(const dc_nm1_t *const h, const uint32_t **const pp, const
 /* h's batches on the rows in S, fr entries in unused chunks at least; kn: keep's kin; *pp: its first record, then that of the first batch not done.  Returns the batches done.
  * Here: a mesh wholly inside, every batch of it to be drawn and in one chunk, in one call of the vertex loop; any other in plain_rest, whose code it does not touch then */
 NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t **const pp, const uint32_t kn) {
-    plain_t L = { .fr = fr, .kept = fr == KEPT };
+    plain_t L;
+#ifdef __sh__
+    _Static_assert(sizeof L == 44, "plain_go: eleven words");
+    {   void *e = &L + 1;                                         /* (no memset call a mesh) */
+        __asm__ __volatile__("fldi0 fr0\n\tfmov.s fr0,@-%0\n\tfmov.s fr0,@-%0\n\tfmov.s fr0,@-%0\n\tfmov.s fr0,@-%0\n\tfmov.s fr0,@-%0\n\tfmov.s fr0,@-%0\n\t"
+                             "fmov.s fr0,@-%0\n\tfmov.s fr0,@-%0\n\tfmov.s fr0,@-%0\n\tfmov.s fr0,@-%0\n\tfmov.s fr0,@-%0" : "+r"(e), "=m"(L) : : "fr0"); }
+#else
+    memset(&L, 0, sizeof L);
+#endif
+    L.fr = fr; L.kept = fr == KEPT;
     const dc_nnmesh_pk_t *t = dc_nm1_batches(h);
     const uint32_t nb = h->nb;
     const uint8_t *fb = NULL;

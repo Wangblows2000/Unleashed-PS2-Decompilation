@@ -17,9 +17,11 @@ enum { TA_OP = 0, TA_PT = 1, TA_TR = 2, TA_NLISTS = 3 };
 #define TX32 0
 typedef struct { const void *hdr_copy; } dc_tex;
 typedef struct { void *vram; int32_t toff; uint16_t w, h, amask; uint8_t nsu, nsv, alpha, pal, amin, ns, sz, kb, tw, th; uint32_t fmt; const dc_tex *dt; float dus, dvs; } view_t;
-typedef struct { int screen, open, latest, gcls; float sx, sy, pw, ph; uint32_t gw, gh, dstates, gpend; uint64_t dxy, dsc; } tgt_t;
-typedef struct { int tr_seen, pt_seen; } scn_t;
+typedef struct { int screen, open, latest, gcls, wide; float sx, sy, pw, ph; uint32_t gw, gh, dstates, gpend; uint64_t dxy, dsc; } tgt_t;
+typedef struct { int tr_seen, pt_seen, w; } scn_t;
 typedef struct { uint32_t seq; } upl_t;
+#define SCR_NARROW 512u
+#define scene_seal(...) ((void)0)
 static tgt_t tg[8]; static scn_t scn[4]; static upl_t upl[64]; static struct { uint16_t ge1, ge80; } pb[64];
 static struct { unsigned promoted, pt_op, pt_keep, hits, pal_hit, t4baked, no_tex, late, again, late_pt; } S;
 static uint32_t ta_pass;

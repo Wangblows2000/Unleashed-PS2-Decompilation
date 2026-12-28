@@ -2476,11 +2476,11 @@ static void zfit_batch(float qlo, float zlo, float qhi, float zhi) {
 #define KST_S 8
 typedef struct kst { uint32_t k, te, al, ah, h0, h1, h2, l; uint32_t s[KST_S]; } kst_t;
 _Static_assert(offsetof(__typeof__(cur), pt_need) - offsetof(__typeof__(cur), stq) == 4 * (KST_S - 1), "kst_t.s");
-#define KT_LG 5     /* (a night stage has some 30 states: in 16 places most of them put each other out) */
+#define KT_LG 6     /* (a night stage has some 30 states.  Two places each: with one, in 32, 15 of 61 looks an update at 0x4E made theirs anew) */
 /* The last state of each list: its serial, entry and header.  A build that ends in the same again (a material's two layers, one list each; a texture sent anew) takes
  * the serial back where that header is still the list's last one (lserial): it is not sent again.  Not once a list of the scene has ended: the state's depth step is found at its header (strm_order).  e: NULL: none; the clip and the constants change by state_full only. */
 static struct { const kst_t *e; uint32_t serial, h[4], rsv[2]; } lh[3] __attribute__((aligned(32)));
-static kst_t kt[1u << KT_LG] __attribute__((aligned(32)));
+static kst_t kt[1u << KT_LG] __attribute__((aligned(128)));       /* (pairs of places: 128 bytes) */
 /* ---------------- graphics policy (dc_gfx_policy.h): shadow / post-processing render targets ----------------
  * Offscreen (non screen-class) targets get a class at their first draw that is not a clear (untextured sprite):
  * sampling a render target -> POSTFX (SHADOW when the sampled target is a shadow: blur of a shadow map), untextured
@@ -2839,8 +2839,10 @@ static __attribute__((noinline)) void state_key(const view_t *const V, const uin
     if (pa & 0x40) { k |= ((uint32_t)gs.c[1].alpha & 0x30) << 12; a0 = (uint32_t)g->alpha; a1 = ah; }
     if (__builtin_expect((t2 & (5u << 16 | 1u << 20)) != 5u << 16, 0)) k |= ord_bits();      /* no depth test (ZTE, ZTST 2, 3), or no depth write */
     kst_t *e = &kt[((k ^ t2 << 3 ^ a0 << 11 ^ a1) * 0x9E3779B1u) >> (32 - KT_LG)];
+#define KT_NOT(e) (((e)->k ^ k) | ((e)->te ^ t2) | ((e)->al ^ a0) | ((e)->ah ^ a1))
     HIDE(e);
-    if (__builtin_expect((e->k ^ k) | (e->te ^ t2) | (e->al ^ a0) | (e->ah ^ a1), 0)) {
+    if (__builtin_expect(KT_NOT(e), 0) && (e = (kst_t *)((uintptr_t)e ^ sizeof *e), KT_NOT(e))) {
+        if (e == gs_pvr_hot.kl) e = (kst_t *)((uintptr_t)e ^ sizeof *e);        /* the state before stays: most go back to it */
         const uint32_t K[4] = { k, t2, a0, a1 };
         state_make(&tg[cur.tgt], V, GK_KEEP, -1, kb & 3, e, K);
         return;
@@ -4033,9 +4035,17 @@ uint32_t dc_tp_n PVR_HOT = 0;
 static uint32_t tp_need, tp_cut, tp_lists;           /* entries they may take; DC_TP_CUT: one of them is cut; the lists they are in */
 extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak)); extern __typeof__(dc_strip_regs) dc_strip_regs __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
 static void tp_get(dc_tp_t *const q) {
-    const uint32_t *h = (const uint32_t *)&cur.hdr;
-    for (int i = 0; i < 8; i++) q->hdr[i] = h[i];
-    q->ua = fk.ua; q->ub = fk.ub; q->va = fk.va; q->vb = fk.vb; q->fogmask = fk.fogmask; q->rgbor = fk.rgbor; q->alut = fk.alut; q->mode = fk.mode;
+#ifdef __sh__
+    const uint32_t *h = (const uint32_t *)&cur.hdr; const float *f = &fk.ua; uint32_t *d = (uint32_t *)q + 12;
+    _Static_assert(!(offsetof(fk_t, ua) & 7) && offsetof(dc_tp_t, ua) == 32, "tp_get: fmov pairs");
+    __asm__ __volatile__(                                         /* the header, and ua .. vb behind it */
+        "fschg\n\tfmov @%0+,dr0\n\tfmov @%0+,dr2\n\tfmov @%0+,dr4\n\tfmov @%0+,dr6\n\tfmov @%1+,dr8\n\tfmov @%1+,dr10\n\t"
+        "fmov dr10,@-%2\n\tfmov dr8,@-%2\n\tfmov dr6,@-%2\n\tfmov dr4,@-%2\n\tfmov dr2,@-%2\n\tfmov dr0,@-%2\n\tfschg"
+        : "+r"(h), "+r"(f), "+r"(d) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11", "memory");
+#else
+    memcpy(q->hdr, &cur.hdr, 32); memcpy(&q->ua, &fk.ua, 16);
+#endif
+    q->fogmask = fk.fogmask; q->rgbor = fk.rgbor; q->alut = fk.alut; q->mode = fk.mode;
     q->rz = rs_z; q->list = (uint32_t)cur.list; q->serial = cur.serial; q->textured = (uint32_t)cur.textured; q->avmin = cur.avmin;
 }
 /* what the strips' calls ask of cur and fk; the header, uv, fog, colour and alpha table are gs_pvr_vu_run_open's alone and stay in the record (tp_go) */

@@ -52,6 +52,14 @@ int main(void) {
         lserial[l] = rn(3) ? cur.serial | (rn(2) ? TAB_SER : 0) | (rn(4) ? 0 : UV_SER) : 7;
         const uint32_t kept = rn(2);
         if (kept) { w = (uint32_t *)&Q_; const uint32_t *h = (const uint32_t *)&cur.hdr; for (int i = 0; i < 8; i++) Q_.hdr[i] = h[i]; Q_.ua = rf(3.0f); Q_.ub = rf(3.0f); Q_.va = rf(3.0f); Q_.vb = rf(3.0f); Q_.fogmask = fk.fogmask; Q_.rgbor = fk.rgbor; Q_.alut = fk.alut; Q_.mode = 2; }
+        {   static dc_tp_t t;                            /* a record of the state (tp_get), word by word */
+            tp_get(&t);
+            const uint32_t *h = (const uint32_t *)&cur.hdr, *q = t.hdr, *g = (const uint32_t *)&fk.ua, *v = (const uint32_t *)&t.ua; uint32_t x = 0;
+            for (int i = 0; i < 8; i++) x |= q[i] ^ h[i];
+            for (int i = 0; i < 4; i++) x |= v[i] ^ g[i];
+            x |= (t.fogmask ^ fk.fogmask) | (t.rgbor ^ fk.rgbor) | (t.alut != fk.alut) | (t.mode ^ fk.mode) | (t.rz != rs_z) | (t.list ^ (uint32_t)cur.list) | (t.serial ^ cur.serial) | (t.textured ^ (uint32_t)cur.textured) | (t.avmin ^ cur.avmin);
+            if (x && bad++ < 5) printf("case %u: record %x\n", n, x);
+        }
         tp_go = kept ? &Q_ : NULL;
         uint32_t *const d0 = ta_wp[l]; const uint32_t room = ta_room(l), a = room < 16 ? room : 16;      /* what it may write: to the chunk's end, then the next free one (3) */
         A[na - 1].p = d0; A[na - 1].n = 32 * a;
