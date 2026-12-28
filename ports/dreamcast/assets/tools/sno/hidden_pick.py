@@ -2,7 +2,7 @@
 """A stage's hidden table chosen by where the camera really was, from the records hidden.py has worked out.
   hidden_pick.py SCENE.pkl OUT.hid SECONDS PART[,PART...] TRACE.csv...    ROOM: bytes (8192), PROCS: processes
 PART: the .part files of hidden.py runs of the same scene (records and their proof).  TRACE: as for hidden_turn.py.
-1. Records whose proof found no fault; a cell counts by the logged places in it, a quarter of those beside it, and a little without any.
+1. Records whose proof found no fault; only cells with a logged place in them or beside them stay (5 units each way); a cell counts by the places in it and a quarter of those beside it.
 2. Eyes of hidden_turn.py's kind (logged, and turned round the point looked at), up to EYES a cell, 1024 across: a mesh one of them sees is taken out of the list, the cell stays.  Cells where
    that would cost a list more than SPLIT of its worth get a list of their own.
 3. What brings most for its bytes, until ROOM is full; a list that is there already and hides nearly as much is taken again.
@@ -38,7 +38,9 @@ def main():
         for d in np.ndindex(3, 3, 3): q = (c[0] + d[0] - 1, c[1] + d[1] - 1, c[2] + d[2] - 1); near[q] = near.get(q, 0) + (n if d == (1, 1, 1) else .25 * n)
     cells = lambda r: [(r['box'][0] * 4 + (m & 3), r['box'][1] * 4 + (m >> 2 & 3), r['box'][2] * 4 + (m >> 4)) for m in map(int, np.flatnonzero(r['mask']))]
     bit = lambda c: (c[0] & 3) + 4 * (c[1] & 3) + 16 * (c[2] & 3); weight = lambda r: sum(near.get(c, 0) + .02 for c in cells(r)); worth = lambda h: float(GAIN[h].sum())
-    say(len(R), 'good records,', len(logged), 'logged places,', len(E), 'eyes with the turned ones')
+    for r in R:                           # nothing is hidden where no run has been
+        for c in cells(r): r['mask'][bit(c)] = c in near
+    R = [r for r in R if r['mask'].any()]; say(len(R), 'good records with a cell at a logged place or beside one,', len(logged), 'logged places,', len(E), 'eyes with the turned ones')
     l, low = ctypes.CDLL(build(1024)), ctypes.CDLL(build(64)); l.setup(P(T), P(TN), nm); low.setup(P(T), P(TN), nm); real = {x.tobytes() for x in logged.astype(np.float32)}
     cb = np.zeros(len(logged), np.int32); low.behinds(P(np.ascontiguousarray(logged, np.float32)), len(logged), P(FULL.astype(np.uint8)), P(cb)); wall = max(300, -int(-2 * np.percentile(cb, 99) // 50) * 50)      # hidden.py's
     main.look = lambda a: look(l, low, wall, real, MM, FULL, nm, *a); say('eyes with more than', wall, 'of 1000 directions met from behind are in a wall: not used, but for logged places')
@@ -57,7 +59,7 @@ def main():
         return [old[k] for k in key]
     by = {}
     for j, c in enumerate(np.floor(E / 5).astype(int).tolist()): by.setdefault(tuple(c), []).append(j)
-    rng = np.random.default_rng(11); R = [r for r in R if any(c in near for c in cells(r))] + [r for r in R if not any(c in near for c in cells(r))]
+    rng = np.random.default_rng(11)
     # 2.
     jobs, at = [], []
     for i, r in enumerate(R):
