@@ -21,7 +21,7 @@
 #define ADXF_SEEK_CUR      1
 #define ADXF_SEEK_END      2
 #define ADXF_PART_MAX      4
-#define ADXF_FILE_MAX      16
+#define ADXF_FILE_MAX      8       /* 236 bytes each; peak 3 open at once in every logged run of c24 and c25 */
 
 typedef struct ADXF_OBJ *ADXF;
 
