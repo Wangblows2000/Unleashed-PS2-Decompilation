@@ -12,18 +12,25 @@
                                   no section of its own any more (moved into a structure, an alias), a .data one that is gone or outgrew its slot.
                                   Names in no object at all are only told (another build option may have them)
 """
-import os, re, subprocess, sys
+import concurrent.futures, os, re, subprocess, sys
 RE = os.environ.get('SH_ELF_READELF', 'sh-elf-readelf')
+
+
+def lines(cmd, files, n=400, check=True):
+    """the lines cmd prints about the files, in their order; at most n files a process, a process per CPU (one alone waited two minutes for
+    the 13,000 game objects). Never one file alone behind others: readelf names a file only when it has several"""
+    k = -(-len(files) // n); cut = [len(files) * i // k for i in range(k + 1)] if k else []
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
+        for r in ex.map(lambda i: subprocess.run(cmd + files[cut[i]:cut[i + 1]], capture_output=True, text=True, check=check).stdout, range(k)): yield from r.splitlines()
 
 
 def secs(out, files):
     r = []; cur = None
-    for i in range(0, len(files), 400):
-        for l in subprocess.run([RE, '-SW'] + files[i:i + 400], capture_output=True, text=True, check=True).stdout.splitlines():
-            if l.startswith('File: '):
-                cur = l[6:].strip(); m = re.search(r'\(([^()]+)\)$', cur); cur = 'lib:' + m.group(1) if m else os.path.basename(cur); continue
-            p = l.replace('[ ', '[').split()
-            if len(p) > 7 and p[0][0] == '[' and re.match(r'\.(text|data|rodata|bss)\.', p[1]) and int(p[5], 16): r.append('%s\t%s\t%x\t%s' % (cur, p[1], int(p[5], 16), p[-1]))
+    for l in lines([RE, '-SW'], files, 50):
+        if l.startswith('File: '):
+            cur = l[6:].strip(); m = re.search(r'\(([^()]+)\)$', cur); cur = 'lib:' + m.group(1) if m else os.path.basename(cur); continue
+        p = l.replace('[ ', '[').split()
+        if len(p) > 7 and p[0][0] == '[' and re.match(r'\.(text|data|rodata|bss)\.', p[1]) and int(p[5], 16): r.append('%s\t%s\t%x\t%s' % (cur, p[1], int(p[5], 16), p[-1]))
     s = '\n'.join(r) + '\n'
     if not os.path.exists(out) or open(out).read() != s: open(out, 'w').write(s)
 
@@ -70,12 +77,11 @@ def names(order, files):
     KIND = {'b': ('.bss.',), 'd': ('.data.rel.ro.local.', '.data.rel.ro.', '.data.', '.rodata.')}
     base = lambda n: re.sub(r'\.\d+$', '', n)
     size = {}; sym = {}; cur = ''
-    for i in range(0, len(files), 400):
-        for l in subprocess.run([RE, '-sSW'] + files[i:i + 400], capture_output=True, text=True, check=True).stdout.splitlines():
-            if l.startswith('File: '): cur = os.path.basename(l[6:].strip()); continue
-            p = l.replace('[ ', '[').split()
-            if len(p) > 7 and p[0][0] == '[' and re.match(r'\.(data|rodata|bss)\.', p[1]): size[cur, p[1]] = int(p[5], 16)
-            elif len(p) == 8 and p[0].endswith(':') and p[6].isdigit(): sym.setdefault((cur, base(p[7].lstrip('_'))), p[7])
+    for l in lines([RE, '-sSW'], files, 50):
+        if l.startswith('File: '): cur = os.path.basename(l[6:].strip()); continue
+        p = l.replace('[ ', '[').split()
+        if len(p) > 7 and p[0][0] == '[' and re.match(r'\.(data|rodata|bss)\.', p[1]): size[cur, p[1]] = int(p[5], 16)
+        elif len(p) == 8 and p[0].endswith(':') and p[6].isdigit(): sym.setdefault((cur, base(p[7].lstrip('_'))), p[7])
     objs = {o for o, _ in size}; bad = []; gone = []; slots = []
     for l in open(order):
         n, _, off = l.split('#')[0].strip().lstrip('+').partition(' @'); k = {'bss': 'b', 'dat': 'd'}.get(n[:3])
