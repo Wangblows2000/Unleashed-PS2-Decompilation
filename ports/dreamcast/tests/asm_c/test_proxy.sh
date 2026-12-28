@@ -2,7 +2,7 @@
 # Host check of the noted proxy moves (src/platform/dc_proxy.c): the same random script on the translated originals of
 # SLUS_218.46 and on the natives under ld --wrap, equal output line by line (tests/asm_c/test_proxy.cpp). Negative
 # controls: each rule taken out must give another output.
-# usage (from ports/dreamcast): sh tests/asm_c/test_proxy.sh [SEEDS [STEPS]]
+# usage (from ports/dreamcast): sh tests/asm_c/test_proxy.sh [SEEDS [STEPS]]   (QUICK=1: one control only)
 set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}; N=${1:-600}; ST=${2:-60}
@@ -58,6 +58,8 @@ neg() {   # neg NAME SED-EXPR [FILE]
   done
   if [ $rc = 0 ]; then echo "test_proxy: negative control ($1) FAILs as required"; else echo "test_proxy: negative control ($1) FAILs as required (ends with rc $rc)"; fi
 }
+neg "triangle in the ray box" 's/ \&\& !rb_tri_miss(rb.t + rb.m\[m\].first + k, p, q)) return 0;/ \&\& 0) return 0;/' dc_gamefast
+[ -z "$QUICK" ] || { echo "test_proxy: QUICK: no more controls"; exit 0; }
 neg "ray that sees the proxy between move and cast" 's/^    dc_px_flush();$/    ;/'
 neg "moved body that collides with the proxy" 's/ px_layers(S32(c + 0x1C)) || / /'
 neg "order of the pairs made" 's/^        const uint32_t r = px_made(.*$/        const uint32_t r = 1;/'
