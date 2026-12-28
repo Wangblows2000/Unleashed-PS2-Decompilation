@@ -535,6 +535,7 @@ static uint16_t *fseen;                 /* per frame: when the clock last found 
  * start with no use count, so the cycle's excess passes through the unprotected frames and the protected part stays:
  * per cycle about (cycle - pool) misses instead of the whole cycle. pown: the owner the protection was given to. */
 static uint8_t *fprot;
+static uint16_t *fjd;                   /* page + 1 of the file page the codec has judged in this frame (bg_judge) */
 static uint8_t *fnzw;                   /* refused frame: 1 = no word repeats, else 2 + projected KiB over the cap (census) */
 static uint32_t *pown;
 static struct { uint32_t adm, swap, rej, cold, np, ret; } prs;
@@ -2044,6 +2045,42 @@ static void bg_wasted(void) { if (++bg_wn == BG_WASTE) { bg_wms = now_ms(); bg_w
 #define BG_LENT 4u
 static uint8_t bg_lent;
 static uint32_t bg_goal(void) { return BG_RESERVE + (bg_lent && !play_raw() ? BG_LENT : 0u); }
+/* Out of play, with nothing else to do: is the next file page one the codec refuses?  0x4E: 44 of them were compressed for nothing (2-5 ms each) in the
+ * first two seconds of play, while the load before had waited a second for the drive.  Only pages with the file's bytes (mapped D = 0: a store makes them
+ * DIRTIED, reads change nothing), each once a residency; the output is thrown away, the page stays where it is.  1 = one was looked at. */
+#define JD_SCAN 32u
+static unsigned jd_hand;
+static int bg_judge(void) {
+    int o = irq_disable();
+    unsigned v = ~0u;
+    uint32_t own = NOWN, sf = 0;
+    for (unsigned k = 0; k < JD_SCAN && k < zn; k++) {
+        const unsigned i = jd_hand;
+        jd_hand = i + 1u >= zn ? 0 : i + 1u;
+        if (!ffile(i) || (fref[i] & FR_NZ) || fjd[i] == (uint16_t)(fown[i] + 1u) || fpinned(i, now_ms())) continue;
+        v = i; own = fown[i];
+        break;
+    }
+    if (v != ~0u) sf = anon_frame_raw();
+    bg_touched = 0;                                      /* (bg_v is not set: a load of the page's entry says nothing here) */
+    irq_restore(o);
+    if (!sf) return 0;
+    dc_lz_aborted = 0; dc_lz_yield = bg_yield;
+    const uint32_t len = dc_lz_compress((const uint8_t *)(uintptr_t)apool + (v << 16), (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN - ZT_AB);
+    dc_lz_yield = NULL;
+    o = irq_disable();
+    const int ab = dc_lz_aborted;
+    if (!ab && fown[v] == own && ffile(v)) {
+        fjd[v] = (uint16_t)(own + 1u);
+        if (!len) {
+            fref[v] |= FR_NZ;
+            fnzw[v] = dc_lz_why == 1 ? 1u : (uint8_t)(dc_lz_est > 253u ? 255u : 2u + dc_lz_est);
+        }
+    } else jd_hand = v;                                  /* a thread woke, or another page by now: looked at again */
+    afree[nafree++] = sf | 0x80000000u;
+    irq_restore(o);
+    return !ab;
+}
 static void *anon_evict(void *a) {
     (void)a;
     for (;;) {
@@ -2080,7 +2117,7 @@ static void *anon_evict(void *a) {
                 }
                 if (!did && nslab > 1) did = sp_compact();       /* slabs freed by promotions / releases: one frame back */
                 irq_restore(o);
-                if (!did) break;
+                if (!did && !(fjd && !play_raw() && bg_judge())) break;
                 continue;
             }
             if (!ff) {                                   /* no frame for the compress output: one store with IRQs off */
@@ -2743,7 +2780,7 @@ int dc_vm_anon_pool(void *p, uint32_t bytes, int grain) {
     if (g == DC_VM_FRAME && bytes >= 4 * DC_VM_FRAME && (fown = malloc((bytes >> 16) * 4))) {
         zn = bytes >> 16;
         fref = calloc(zn, 1); fpin = calloc(zn, 4); fkh = calloc(zn, 4); fseen = calloc(zn, 2); fks = calloc(zn, 4 * NSUBB); fkt = calloc(zn, 2);
-        { uint8_t *pb = calloc(zn, 10); if (pb) { pown = (uint32_t *)(uintptr_t)pb; flr = pown + zn; fprot = (uint8_t *)(flr + zn); fnzw = fprot + zn; } }
+        { uint8_t *pb = calloc(zn, 12); if (pb) { pown = (uint32_t *)(uintptr_t)pb; flr = pown + zn; fjd = (uint16_t *)(uintptr_t)(flr + zn); fprot = (uint8_t *)(fjd + zn); fnzw = fprot + zn; } }
         ftrk = calloc(zn, 4); ftrt = calloc(zn, 2); lkm = calloc(zn, 4);
         if (!ftrk || !ftrt || !lkm) { free(ftrk); free(ftrt); free(lkm); ftrk = NULL; ftrt = NULL; lkm = NULL; }
         if (!fref || !fpin || !fkh || !fseen) { free(fown); free(fref); free(fpin); free(fkh); free(fseen); fown = NULL; fref = NULL; fpin = NULL; fkh = NULL; fseen = NULL; }
