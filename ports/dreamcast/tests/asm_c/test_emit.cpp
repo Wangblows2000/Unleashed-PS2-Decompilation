@@ -54,7 +54,8 @@ int main() {
         for (u32 a = P; a < P + 0xC00; a += 4) FA(a) = rnd() % 8 ? rf(4) : 0;
         /* whole numbers: angles, percentages, ranges */
         for (u32 o : {0x210u, 0x214u, 0x26Cu, 0x270u, 0x364u, 0x36Cu, 0x2E0u, 0x2E4u, 0x2E8u, 0x2ECu, 0x2F0u, 0x2F4u, 0x2F8u, 0x2FCu, 0x300u, 0x304u, 0x308u, 0x30Cu}) M32(P + o) = rnd() % 721 - 360;
-        for (int j = 0; j < 40; j++) { M32(P + 0x428 + 4 * j) = rnd() % 32000 - 16000; M32(P + 0x6D0 + 4 * j) = rnd() % 32000 - 16000; if (j < 30) M32(P + 0x94C + 4 * j) = rnd() % 32000 - 16000; }
+        auto angle = [] { return rnd() % 4 == 0 ? 0u : rnd() % 3 ? (rnd() % 40 - 20) * 91u : rnd() % 32000 - 16000; };   /* many come again: the native keeps their tangents */
+        for (int j = 0; j < 40; j++) { M32(P + 0x428 + 4 * j) = angle(); M32(P + 0x6D0 + 4 * j) = angle(); if (j < 30) M32(P + 0x94C + 4 * j) = angle(); }
         M32(P + 0x168) = rnd() % 4; M32(P + 0x16C) = M32(P + 0x168) + rnd() % 8; M32(P + 0x164) = rnd() % 3; M32(P + 0x278) = 1 + rnd() % 2; M32(P + 0x338) = 1 + rnd() % 3;
         for (u32 o : {0x240u, 0x248u, 0x324u}) { M32(P + o) = rnd() % 8; M32(P + o + 4) = M32(P + o) + rnd() % 32; }
         M32(P + 0x2B0) = rnd(); M32(P + 0x35C) = rnd() & 0xFFFF; FA(P + 0x268) = (rnd() % 200) * 0.02f; if (rnd() % 3 == 0) M32(P + 0x8C0) = 0;
