@@ -1562,3 +1562,27 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - test_ta_pass self: old and new source give the same result, 215,595 entries fewer read. With both it ended with rc 1: in 2 of 1,094,332 lists a run that may keep GEQUAL was not noted as a covering rectangle; the test allows that now.
 - Pause: opening or closing it read three code pages from the disc one after the other in 9 of 9 pauses (ad175, c24: 0.4 s, 1.1 s in 0x4E), at 00367720, 00368010, 002C2140, all in the tier rare. The 24 functions (7.3 KB) of a pause that lay in rare or warm
   now stand behind the restart's at the head of warm. 27 others stay in next and menu: one of them was read once. From two stages, "Restart Stage" is not in it.
+## hw-occl (2026-12-27): mesh sets behind the course are not drawn. NOT run in the game yet, ms NOT measured
+- RAM images of c20, the C kernel and the patches of faces.py on the drawn meshes, back faces culled; hidden mesh sets / vertices with the best 8 patches: 0x06 d2 51 / 4,103 of 22,150, d6 43 / 2,587 of 22,183, d4 13 / 1,388 of 20,211, d5 3 / 24, d0 0; Dragon Road b0 10 / 412, c0 0, c1 0 (5 / 281 with 16). No set with a visible pixel was hidden.
+- The rule that picks 12 of them by looks finds 48-51, 42 and 13-16 sets in d2, d6 and d4, none in b0 and c1.
+- Upper bound (aa48e675184142b14, TA data of 0x06): 9-73 % of the vertices belong to draws without a visible pixel.
+- Value: table-c19 gives 0.08-0.17 ms a mesh and 0.33-0.69 us a vertex, so an estimated 6 / 5 / 2 ms in d2 / d6 / d4 less about 0.4 ms for the test (estimate too), nothing elsewhere.
+- Flat convex faces alone, the first idea, hide 0-20 sets in 0x06; patches may be uneven, concave and holed.
+
+## How much is skinned (2026-12-27): counted, nothing worth code found
+- Count build of c22, 0x2E (116 pictures) / 0x4E (315): 7,656 / 5,965 parts, 796,224 / 636,809 vertices, 1,451,392 / 1,304,752 entries.
+- Wholly out of the picture 0 / 35 parts (0.7 % of the vertices; the early-out of hw-skin4 takes them), turned away as a whole 0 / 0.
+- Drawn in two layers 3,828 / 0 parts: position, depth and light are made once, only the entries twice (dc_skin_e3, 28 cycles each).
+- All vertices on one bone 14 % / 40 %: one matrix a part already, 36 cycles a vertex against 92 with two bones (cache model).
+- Bone and light as in the last picture 7 % / 4 % of the vertices: kept colours would give an estimated 0.1-0.15 ms and cost RAM. Not done.
+- m60 not counted. An update that is not drawn skins nothing (by code).
+
+### hw-skinl (901e1da8d) and hw-stopen: skinned loops by runs, a batch's end (28 Dec 2026)
+- hw-skinl: `dc_skin_p1 / p2 / n1 / n2` go through a part's bone runs themselves (Gaia 1: runs of 13 and 4.3 vertices, a call each before). `tests/sh4/skin_runs.sh`: 34,524 vertices in 6,252 runs bit-equal, four planted faults seen.
+  Estimate from a c24 trace: -1.0..-1.2 ms in Gaia 1 and Moray, -0.1 in stages; not traced since.
+- hw-stopen: `dc_strip.c` ends an open batch with gs_pvr.c's own `vu_close` (`gs_pvr_vu_shut`) instead of the kernels' way (`dc_vu1_caller_fp`, `fb_end`, `gs_pvr_vu_end`), which stays for a batch with a new depth sample, unfinished entries or a
+  depth step still to apply. On Lancer's c25 trace 57 of 125 batches an update ended there. `late_tr` and `run_ended` are called only when the state's own list has ended, their first question (Lancer: 117 and 131 calls an update that did nothing).
+  Estimate -0.2..-0.3 ms where a list ends early, less elsewhere; not traced.
+- hw-stopen, second patch: `build_state` goes to the table at once for the other GS context too (the second layer of a two-layer material), when its FRAME, SCISSOR and XYOFFSET are known to be the target's (`geo.same`). Gaia 1 on c25: 57 of 62
+  `state_full` calls an update were this change. Estimate -0.3 ms there. `pvrtest_run.c` now writes both contexts, the same or different values, and turns CTXT.
+- Both patches: `run_eq.sh` against hw-c26 66051e518 on corpus_nc, sk, skb, tue3: 48 frames and 1,813 lines equal. Thin spots: the short way for the other context was taken 11 times only, no run had a culling of its own and no two-layer skinned mesh (`skin_two`) was drawn; one-layer skinned runs: 2,540.

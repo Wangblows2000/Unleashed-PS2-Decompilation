@@ -31,7 +31,7 @@
 typedef uint32_t (*cd_fn)(A16);
 uint32_t func_000DAB50(A16), func_0051EDE0(A16), func_000DF3A0(A16), func_000D9650(A16), func_000D9740(A16), func_000D9B00(A16);   /* translated */
 uint32_t func_00532A40(A16), func_00532F30(A16);
-uint32_t func_005184C0(uint32_t, uint32_t, uint32_t), func_005169E0(uint32_t, uint32_t), func_005325B0(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_005169E0(uint32_t, uint32_t), func_005325B0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_005160C0(uint32_t, uint32_t, float);
 void *mips_resolve(uint32_t);
 

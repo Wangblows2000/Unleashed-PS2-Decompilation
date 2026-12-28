@@ -14,6 +14,9 @@ static int brk;
 #undef TA_FOG_OK
 #define TA_FOG_OK(a, b) 0
 #endif
+#ifdef RUN_FLIPS
+static unsigned run_flips;
+#endif
 #include "gs_pvr.c"
 #include "vmc.h"
 #include "dc_vu1.h"
@@ -128,20 +131,24 @@ static void textures(void) {
         flush();
     }
 }
+/* a register of context 1 and its pair of context 2 (a second layer's: PRMODE.CTXT) */
+static void ad2(uint32_t reg, uint64_t v) { ad1(reg, v); ad1(reg + 1, v); }
 static void target(uint32_t t) {
-    ad1(0x4C, (t ? 140u : 0u) | (10ull << 16)); ad1(0x4E, 280 | (1ull << 24)); ad1(0x18, (1728 * 16) | ((uint64_t)(1824 * 16) << 32)); ad1(0x40, (639ull << 16) | (447ull << 48));
+    ad2(0x4C, (t ? 140u : 0u) | (10ull << 16)); ad2(0x4E, 280 | (1ull << 24)); ad2(0x18, (1728 * 16) | ((uint64_t)(1824 * 16) << 32)); ad2(0x40, (639ull << 16) | (447ull << 48));
 }
 static uint32_t cfix;                                                                /* PRMODE bits the frame changes */
+#define ad3(r, v) do { const uint64_t v_ = (v); if (both == 2) ad2(r, v_); else ad1((r) + x2, v_); } while (0)
 static void state(void) {
+    const uint32_t both = rn(3), x2 = both == 1;                 /* of one context or of both */
     switch (rn(8)) {
-    case 0: { static const uint64_t A[4] = { 0x44, 0x48, 0x64 | 0x60ull << 32, 0x68 | 0x20ull << 32 }; ad1(0x42, A[rn(4)]); } break;
+    case 0: { static const uint64_t A[4] = { 0x44, 0x48, 0x64 | 0x60ull << 32, 0x68 | 0x20ull << 32 }; ad3(0x42, A[rn(4)]); } break;
     case 1: { static const uint8_t R[5] = { 0, 1, 64, 128, 200 }; const uint32_t zt = 1 + rn(3), a = rn(3);       /* off, GEQUAL (its reference), GREATER */
-              ad1(0x47, (a ? 1u | (4u + a) << 1 | (uint32_t)R[rn(5)] << 4 : 0u) | 1ull << 16 | (uint64_t)zt << 17); } break;
-    case 2: if (rn(5 - READS) == 0) { ad1(0x06, (rn(3) ? 4480ull : 0ull) | (10ull << 14) | (10ull << 26) | (9ull << 30) | (uint64_t)rn(2) << 34); break; }   /* the other target's picture, or its own */
-            ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | (uint64_t)(rn(4) != 0) << 34 | (uint64_t)(rn(4) == 0) << 35); break;
-    case 3: { const uint32_t x = 32 * rn(10), y = 32 * rn(7), f = rn(2); ad1(0x40, f ? (639ull << 16) | (447ull << 48) : x | (uint64_t)(x + 200) << 16 | (uint64_t)y << 32 | (uint64_t)(y + 150) << 48); } break;
-    case 4: ad1(0x4E, 280 | (1ull << 24) | (uint64_t)(rn(3) == 0) << 32); break;
-    case 5: cfix = rn(4) << 5 | (uint32_t)(rn(4) == 0) << 4; break;                   /* FGE, ABE; TME */
+              ad3(0x47, (a ? 1u | (4u + a) << 1 | (uint32_t)R[rn(5)] << 4 : 0u) | 1ull << 16 | (uint64_t)zt << 17); } break;
+    case 2: if (rn(5 - READS) == 0) { ad3(0x06, (rn(3) ? 4480ull : 0ull) | (10ull << 14) | (10ull << 26) | (9ull << 30) | (uint64_t)rn(2) << 34); break; }   /* the other target's picture, or its own */
+            ad3(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | (uint64_t)(rn(4) != 0) << 34 | (uint64_t)(rn(4) == 0) << 35); break;
+    case 3: { const uint32_t x = 32 * rn(10), y = 32 * rn(7), f = rn(2); ad3(0x40, f ? (639ull << 16) | (447ull << 48) : x | (uint64_t)(x + 200) << 16 | (uint64_t)y << 32 | (uint64_t)(y + 150) << 48); } break;
+    case 4: ad3(0x4E, 280 | (1ull << 24) | (uint64_t)(rn(3) == 0) << 32); break;
+    case 5: cfix = rn(4) << 5 | (uint32_t)(rn(4) == 0) << 4 | (uint32_t)(rn(3) == 0) << 9; break;                   /* FGE, ABE; TME; CTXT */
     default: break;
     }
 }
@@ -269,7 +276,7 @@ int main(int argc, char **argv) {
     extern volatile uint32_t run_upd;
     for (;;) {
         run_upd++;
-        target(0); ad1(0x1A, 0); ad1(0x42, 0x44); ad1(0x47, 5ull << 16); ad1(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad1(0x14, 0); ad1(0x08, 0); flush();
+        target(0); ad1(0x1A, 0); ad2(0x42, 0x44); ad2(0x47, 5ull << 16); ad2(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad2(0x14, 0); ad2(0x08, 0); flush();
         for (uint32_t c = 0; c < nc; c++) {
             for (uint32_t j = 0; j < 4; j++) if (j != c) v[j].cur_prog = ~0u;
             for (uint32_t m = 0; m < v[c].h->nmesh; m++) { if (m % 5 == 4) { ad1(0x42, m % 10 == 4 ? 0x48 : 0x44); flush(); } kick(&v[c], m); }
@@ -283,7 +290,7 @@ int main(int argc, char **argv) {
 #endif
         rr = 77u + (uint32_t)(f / 2) * 7919u; mix = f & 1; rs2 = (uint32_t)f;
         curf = f; target(0); cfix = 0;
-        ad1(0x1A, 0); ad1(0x42, 0x44); ad1(0x47, 5ull << 16); ad1(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad1(0x14, 0); ad1(0x08, 0); flush();
+        ad1(0x1A, 0); ad2(0x42, 0x44); ad2(0x47, 5ull << 16); ad2(0x06, 0x3800ull | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); ad2(0x14, 0); ad2(0x08, 0); flush();
         for (int l = 0; l < TA_NLISTS; l++) { was[l] = ta_cnt[l]; twice[l] = 0; memset(hd[l], 0, 16); }
         wsent = fsent = nsent;
         const uint32_t n = f % 8 < 2 ? 12 : f % 8 < 4 ? 40 : f % 8 < 6 ? 90 : 160, ch = f % 8 < 2 ? 1 : 2 + rn(3), tg2 = rn(3) == 0;
@@ -321,6 +328,9 @@ int main(int argc, char **argv) {
     printf("PVRNEW: opened with a list ended %lu, of these in the translucent list instead of their own %lu; with a depth step %lu; room given, at the least %d\n", (unsigned long)cend, (unsigned long)clate, (unsigned long)cstep, rmin);
 #ifdef RUN_REC
     printf("PVRNEW: by dc_nnmesh_next %lu, of these without an init call %lu, refused %lu\n", (unsigned long)nrec, (unsigned long)nrec2, (unsigned long)nold);
+#endif
+#ifdef RUN_FLIPS         /* build_state's changes of context without state_full (the count is put into a copy of gs_pvr.c) */
+    printf("PVRNEW: contexts changed on the short way %lu\n", (unsigned long)run_flips);
 #endif
     dc_strip_report();
     printf("PVRRUN: done\n");

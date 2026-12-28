@@ -777,6 +777,7 @@ _dc_skin_e 0 0 0
 _dc_skin_e1 0 0 0
 _dc_skin_e12 0 0 0
 _dc_skin_e13 0 0 0
+_dc_skin_e13p 0 0 0
 _dc_skin_e3 0 0 0
 _dc_skin_n1 0 0 0
 _dc_skin_n2 0 0 0

@@ -9,8 +9,9 @@
  *   products there; here the rotation's nine numbers times their scale. Of the original's sums only the sign of a zero is left to work out
  *   (mo_zero): every other term is a product with 0 (numbers must be finite, or the original gives NaN where this does not).
  *   func_002DADB0 (list): the 512 area flags 0x885BB0 from the areas (240 bytes each) the eye is in; nothing changes when it is in none.
- *   0xFEE90 (m): top = top m; 0xFF060: push; 0xFF040: push the unit matrix 0x759E40; func_0051CD10 (stack, s): top = s. */
+ *   0xFEE90 (m): top = top m (both only for the draws of the effect particles, so by dc_mat4_x); 0xFF060: push; 0xFF040: push the unit matrix 0x759E40; func_0051CD10 (stack, s): top = s. */
 #include <stdint.h>
+#include "dc_mat4.h"
 #define MO_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define MO_F(a) (*(volatile float *)(uintptr_t)(a))
 #define MO_TOP MO_W(MO_W(0x00872D78u) + 0xC)
@@ -103,8 +104,8 @@ uint32_t __wrap_func_002DADB0(uint32_t list) {
     return 0;
 }
 uint32_t __wrap_func_000FEE10(uint32_t d) { return func_005182E0(d, MO_TOP); }
-uint32_t __wrap_func_000FEE50(uint32_t m) { const uint32_t t = MO_TOP; return func_005184C0(t, m, t); }
-uint32_t __wrap_func_000FEE90(uint32_t m) { const uint32_t t = MO_TOP; return func_005184C0(t, t, m); }
+uint32_t __wrap_func_000FEE50(uint32_t m) { const uint32_t t = MO_TOP; dc_mat4_x(t, m, t); return 0; }
+uint32_t __wrap_func_000FEE90(uint32_t m) { const uint32_t t = MO_TOP; dc_mat4_x(t, t, m); return 0; }
 uint32_t __wrap_func_000FF060(void) { return func_0051CD20(MO_W(0x00872D78u), 0); }
 uint32_t __wrap_func_000FF040(void) { return func_0051CD20(MO_W(0x00872D78u), 0x00759E40u); }
 uint32_t __wrap_func_0051CD10(uint32_t st, uint32_t s) { return func_005182E0(MO_W(st + 0xC), s); }

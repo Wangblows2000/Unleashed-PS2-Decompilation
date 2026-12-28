@@ -993,7 +993,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
     const uint32_t cull = S.r->cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
     if (dc_vu1_ta_sopen && (cull || (fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM)) {   /* no room, the chunk just full, another state's batch: a new one below, never the kernels (layers share a path) */
         if ((fr = gs_pvr_vu_run(0x1C, &S, (int)(pair > ROOM ? pair : ROOM)))) { st = 3; pair = 0; }
-        else if (dc_vu1_ta_sopen) dc_vu1_ta_close();
+        else if (dc_vu1_ta_sopen) gs_pvr_vu_shut();
     }
     if (!dc_vu1_ta_sopen && st != 3) {
         if (!st && (st = gs_pvr_vu_state(rt)) <= 0) { ST(dc_strip_stats.r_state++); return 0; }   /* (a batch was open) */
@@ -1262,7 +1262,7 @@ AI void mine(const uint32_t on) {
 }
 uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
     DC_TP_SYNC();
-    if (dc_vu1_ta_sopen && (gs_pvr_vu_fgen & 7) == 4) dc_vu1_ta_close();   /* (a run with the table's fog, gs_pvr_vu_run_open: a new one asks again, under the same header if it may) */
+    if (dc_vu1_ta_sopen && (gs_pvr_vu_fgen & 7) == 4) gs_pvr_vu_shut();   /* (a run with the table's fog, gs_pvr_vu_run_open: a new one asks again, under the same header if it may) */
     mine(1);
     const uint32_t c = fam & DC_STRIP_TWO ? strip_two(v, fam, h, t, nt, pp, top) : runs(v, fam, h, t, nt, pp, top, NULL);
     mine(0);
@@ -1636,6 +1636,7 @@ void dc_skin_e(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n,
 void dc_skin_e1(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
 void dc_skin_e3(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *m);
 void dc_skin_e13(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t *d2, uint32_t n, const float *uv, const float *m);
+void dc_skin_e13p(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t *d2, uint32_t n, const float *uv, const float *m);
 void dc_skin_e2(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, int32_t w);
 void dc_skin_e12(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t n, uint32_t *d2, int32_t w, const float *uv);
 void dc_skin_v1(const int16_t *nrm, uint32_t *w, uint32_t n, const float *ab);
@@ -2022,9 +2023,9 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     }
     if ((two || STALE(v, fam)) && !rows(v, fam)) { ST(dc_strip_stats.r_rows++); return 0; }   /* (two layers: skin_two's constants) */
     const uint32_t cull = S.r->cull != PVR_CULLING_SMALL, uvw = gs_pvr_uv_next | uv_on;   /* (uv_on: skin_two's; the header may still say so.  Making room may change the first) */
-    if ((cull | uvw) & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
+    if ((cull | uvw) & (uint32_t)(dc_vu1_ta_sopen != 0)) gs_pvr_vu_shut();
     int32_t fr = 0;                                               /* entries left in unused chunks, at least (0: not known) */
-    if (dc_vu1_ta_sopen && (fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM) { dc_vu1_ta_close(); fr = 0; }   /* no room, the chunk just full, another tag's batch: a new one
+    if (dc_vu1_ta_sopen && (fr = (int32_t)dc_vu1n_run_room(rt)) < ROOM) { gs_pvr_vu_shut(); fr = 0; }   /* no room, the chunk just full, another tag's batch: a new one
                                                                    * below, never the kernels (layers share a path) */
     if (!dc_vu1_ta_sopen) {
         if (!st && (st = gs_pvr_vu_state(rt)) <= 0) { ST(dc_strip_stats.r_state++); return 0; }
@@ -2289,7 +2290,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         if (env) even |= env_rows(&v->mem[1012], rb, set, 1) << 1;
     }
     /* u, v = m2 (u, v, 1, 0): as consts, over the second state's texture */
-    const float m2[16] __attribute__((aligned(8))) = { M2[0] * (2.0f * k->ua), M2[5] * k->va, 0, 0, M2[4] * k->ua, M2[2] * (2.0f * k->va), 0, 0, M2[1] * k->ua + k->ub, M2[3] * k->va + k->vb };
+    const float m2[16] __attribute__((aligned(8))) = { M2[0] * (2.0f * k->ua), M2[5] * k->va, 0, 0, M2[4] * k->ua, M2[2] * (2.0f * k->va), 0, 0, M2[1] * k->ua + k->ub, M2[3] * k->va + k->vb, 1.0f };   /* (1: dc_skin_e13p's) */
     const float lo = 1.0f / S.r->hi, hi = 1.0f / S.r->lo;
     const uint32_t c1 = k1.rgbor | (uint32_t)k1.alut[SL.a] << 24, c2 = k->rgbor | (uint32_t)k->alut[a2] << 24;
     float ql = 3.0e38f, qh = -3.0e38f;
@@ -2370,6 +2371,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         r += n; nt += n - 2; ne += m;
         if (chk || i + 1 == nb) continue;
         /* nothing left to ask: the other batches in one go, both layers in pieces up to the next end of a chunk */
+        const uint32_t both = (uint32_t)(s1 > 0) & (uint32_t)(p1 != 0) & (uint32_t)(p2 != 0) & (uint32_t)(env == 0);
         uint32_t p = 0, t = 0;
         for (uint32_t j = i + 1; j < nb; j++) t += ns[j] >> 26;
         ends_t e = { i + 1, 0, ends_of(ns[i + 1]), 0, 0, 0 };
@@ -2382,11 +2384,12 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             if (c > w2) c = w2;
             if (c > w1) c = w1;
             if (env) { if (s1 > 0) U_ENV2(r, U, d1, d2, c, uv1); else U_ENV(r, U, d2, c); }
+            else if (both) dc_skin_e13p(r, U, d1, d2, c, uv1, m2);   /* (packs them too) */
             else if (s1 > 0) dc_skin_e13(r, U, d1, d2, c, uv1, m2);
             else dc_skin_e3(r, U, d2, c, m2);
-            if (p2) uv_pack(d2, c);
+            if ((p2 != 0) & (both ^ 1)) uv_pack(d2, c);
             k->d = d2 + 8 * c;
-            if (s1 > 0) { if (p1) uv_pack(d1, c); A.d = d1 + 8 * c; }
+            if (s1 > 0) { if ((p1 != 0) & (both ^ 1)) uv_pack(d1, c); A.d = d1 + 8 * c; }
             ends(&e, ns, nb, p, c, d2, d1);
         }
         *k->less += 40 * p - (k->vs * e.g + 12 * e.u);
@@ -2430,7 +2433,8 @@ NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     do {
         const uint32_t n = (again = 0, (fam & (DC_STRIP_ENV | DC_STRIP_TWO) ? skin_two : skin_run)(v, fam, ns + c, nb - c, set, rec));
         if ((S.r->cull != PVR_CULLING_SMALL) | uv_on) {
-            dc_vu1_ta_close(); gs_pvr_vu_cull(PVR_CULLING_SMALL);
+            if (dc_vu1_ta_sopen) gs_pvr_vu_shut();
+            gs_pvr_vu_cull(PVR_CULLING_SMALL);
             if (uv_on) { gs_pvr_vu_uv16(3.0e38f, 0.0f); uv_on = 0; }
         }
         for (uint32_t i = 0; i < n && c + i < nb; i++) rec += ns[c + i] >> 26;   /* (n may count the next parts': skin_two) */

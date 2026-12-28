@@ -109,16 +109,17 @@ static void ki_input(uint32_t w) {
     }
     if (d) for (int i = 0; i < KI_STILL; i++) ki_s[i].body = 0;
 }
-/* 0x60A860's broadphase, and the body's six end points have the keys of its box already: the update (0x636AB0) passes nobody and writes what is there.
- * Noted moves of the player are looked at as there (dc_px_moved, dc_px_tie) */
-extern uint32_t dc_px_on;
+/* 0x60A860's broadphase, and no end point of the body's box passes another one: the update (0x636AB0) makes and ends no pair, it only writes
+ * the keys (or writes what is there). The condition of an axis is that of sap_move (dc_gamefast.c); all three must hold before one key is written.
+ * Noted moves of the player are looked at first as there (dc_px_moved, dc_px_tie); when they are made now, the lists are looked at again */
+extern uint32_t dc_px_on, dc_sw_key;
 void dc_px_moved(uint32_t sap, uint32_t ids, uint32_t n);
 void dc_px_tie(uint32_t sap, const uint32_t *nk);
 #define H(a) (*(volatile uint16_t *)(uintptr_t)(a))
 static int ki_placed(uint32_t w, uint32_t b) {
     const uint32_t bp = W(w + 0x54);
     if (W(bp) != 0x00861130u || W(bp + 0x10)) return 0;
-    uint32_t nk[6];
+    uint32_t nk[6], at[6];
     const uint32_t sh = B(b + 0x3F) & 31u;
     for (uint32_t k = 0; k < 3; k++) {
         const uint32_t lo = W(b + 0x30 + 4 * k), hi = W(b + 0x40 + 4 * k);
@@ -126,14 +127,25 @@ static int ki_placed(uint32_t w, uint32_t b) {
         nk[k] = (lo - ((uint32_t)B(b + 0x3C + k) << sh)) >> 15 & 0xFFFEu;
         nk[3 + k] = (hi + ((uint32_t)B(b + 0x4C + k) << sh)) >> 15 | 1u;
     }
-    uint32_t h = W(bp + 0xA0) + (W(b + 0x24) << 4) + 8, L = bp + 0xAC;
-    for (uint32_t k = 0; k < 3; k++, L += 12) {
-        const uint32_t l = W(L), p = H(h), e = H(h + (k ? 4 : 2));
-        if (e <= p || H(l + 4 * p) != nk[k] || H(l + 4 * e) != nk[3 + k]) return 0;
-        h -= k ? -2 : 8;
+    for (;;) {
+        uint32_t h = W(bp + 0xA0) + (W(b + 0x24) << 4) + 8, L = bp + 0xAC, new = 0;
+        for (uint32_t k = 0; k < 3; k++, L += 12) {
+            const uint32_t l = W(L), p = l + 4 * (uint32_t)H(h), e = l + 4 * (uint32_t)H(h + (k ? 4 : 2)), lo = nk[k], hi = nk[3 + k];
+            if (e <= p) return 0;
+            const uint32_t d = (H(p) ^ lo) | (H(e) ^ hi);
+            if (d && !(lo >= H(p - 4) && H(e + 4) >= hi && (e - 4 == p ? lo <= hi : hi >= H(e - 4) && H(p + 4) >= lo))) return 0;
+            new |= d; at[k] = p; at[3 + k] = e;
+            h -= k ? -2 : 8;
+        }
+        if (dc_px_on) {
+            KI_BUF uint32_t id; id = b + 0x24;
+            dc_px_moved(bp, A32(&id), 1);
+            if (dc_px_on) dc_px_tie(bp, nk);
+            if (!dc_px_on) continue;
+        }
+        if (new) { dc_sw_key = 0; for (uint32_t k = 0; k < 6; k++) H(at[k]) = (uint16_t)nk[k]; }
+        return 1;
     }
-    if (dc_px_on) { KI_BUF uint32_t id; id = b + 0x24; dc_px_moved(bp, A32(&id), 1); if (dc_px_on) dc_px_tie(bp, nk); }
-    return 1;
 }
 
 static uint32_t ki_left_n;
@@ -556,12 +568,24 @@ enum { HU_N = 4, HU_PT = 8, HU_F = 12 };
 static struct { uint32_t key[3 * HU_PT], n[3], cap[3], v[4 * HU_PT + 3 * HU_F + 4 * HU_F]; } hu_e[HU_N];   /* n[0] = 0: empty */
 static uint8_t hu_next;
 extern uint32_t __real_func_006461B0(uint32_t, uint32_t, uint32_t, uint32_t);
+#if defined(__sh__) && !defined(DC_NOSTATS)
+extern int printf(const char *, ...);
+/* 0: given back, 1: built and kept, 2: not of eight points or not kept.  A line at the 1st, 2nd, 4th .. 64th and every 64th */
+static void hu_count(const int k) {
+    static uint32_t c[3];
+    c[k]++;
+    const uint32_t n = c[0] + c[1] + c[2];
+    if (!(n & (n < 64 ? n - 1 : 63))) printf("hulls: %lu, given back %lu, built %lu, others %lu\n", (unsigned long)n, (unsigned long)c[0], (unsigned long)c[1], (unsigned long)c[2]);
+}
+#else
+#define hu_count(k) ((void)0)
+#endif
 uint32_t __wrap_func_006461B0(uint32_t in, uint32_t geom, uint32_t planes, uint32_t how) {
     static const uint8_t max[3] = { HU_PT, HU_F, HU_F }, words[3] = { 4, 3, 4 };
     const uint32_t out[3] = { geom, geom + 12, planes };
     uint32_t key[3 * HU_PT], fresh = W(in + 4) == HU_PT && W(in + 8) == 12 && how == 1;
     for (int k = 0; k < 3; k++) fresh &= W(out[k] + 4) == 0 && W(out[k] + 8) == 0x80000000u;
-    if (!fresh) return __real_func_006461B0(in, geom, planes, how);
+    if (!fresh) { hu_count(2); return __real_func_006461B0(in, geom, planes, how); }
     const uint32_t p = W(in);
     for (uint32_t i = 0; i < 3 * HU_PT; i++) key[i] = W(p + 4 * i);
     for (uint32_t e = 0; e < HU_N; e++) {
@@ -578,10 +602,12 @@ uint32_t __wrap_func_006461B0(uint32_t in, uint32_t geom, uint32_t planes, uint3
             W(out[k] + 4) = hu_e[e].n[k];
             v += max[k] * words[k];
         }
+        hu_count(0);
         return 0;
     }
     __real_func_006461B0(in, geom, planes, how);
-    for (int k = 0; k < 3; k++) if (!W(out[k] + 4) || W(out[k] + 4) > max[k] || W(out[k] + 8) >> 31) return 0;   /* nothing, too much, or a block that is not the array's own */
+    for (int k = 0; k < 3; k++) if (!W(out[k] + 4) || W(out[k] + 4) > max[k] || W(out[k] + 8) >> 31) { hu_count(2); return 0; }   /* nothing, too much, or a block that is not the array's own */
+    hu_count(1);
     const uint32_t e = hu_next;
     hu_next = (uint8_t)((e + 1) % HU_N);
     uint32_t *v = hu_e[e].v;

@@ -2356,6 +2356,46 @@ def translate_file(src, dst, float_ret=frozenset()):
     open(dst, 'w').write('\n'.join(out))
 
 def pool_init(): load_tables()   # gamelink.py worker-pool initializer
+# What a translation read from the link's tables: gamelink.py keeps it per unit and translates again only when one of these
+# rows, the source or the translator changed (a new native changes the tables; hardly any unit reads a changed row).
+TABLES = ('MASKS', 'WIDE', 'WRET', 'KEEPV0', 'MAYDEF', 'OWNIN', 'GIVEN', 'NATNEW', 'NOSP', 'DEVIRT', 'INLINE', 'HOTIND', 'FUNCS')
+_READS = set()   # 'TABLE key' of every look-up since track_job cleared it; 'TABLE ' = whether the table is empty, 'TABLE *' = all of it
+def _whole(op):   # an operation that sees every row: 'TABLE *'
+    def f(self, *a): _READS.add(self.tag + ' *'); return getattr(self.__class__.__base__, op)(self, *a)
+    return f
+class _TDict(dict):
+    def get(self, k, d=None): _READS.add(f'{self.tag} {k}'); return dict.get(self, k, d)
+    def __getitem__(self, k): _READS.add(f'{self.tag} {k}'); return dict.__getitem__(self, k)
+    def __contains__(self, k): _READS.add(f'{self.tag} {k}'); return dict.__contains__(self, k)
+    def __len__(self): _READS.add(self.tag + ' '); return dict.__len__(self)
+    __iter__, keys, values, items, copy, __or__, __ror__, __eq__ = map(_whole, ('__iter__', 'keys', 'values', 'items', 'copy', '__or__', '__ror__', '__eq__'))
+class _TSet(set):
+    def __contains__(self, k): _READS.add(f'{self.tag} {k}'); return set.__contains__(self, k)
+    def __len__(self): _READS.add(self.tag + ' '); return set.__len__(self)
+    __iter__, copy, union, __or__, __ror__, __and__, __rand__, __sub__, __rsub__, __eq__ = map(_whole, (
+        '__iter__', 'copy', 'union', '__or__', '__ror__', '__and__', '__rand__', '__sub__', '__rsub__', '__eq__'))
+def plain_tables(): return {t: globals()[t] for t in TABLES}
+_TABS = {}        # the tables without the recording, for the values
+def track_begin():
+    g = globals(); _TABS.update(plain_tables())
+    for t in TABLES: g[t] = (_TDict if isinstance(g[t], dict) else _TSet)(g[t]); g[t].tag = t
+def row_text(tabs, r):
+    """the value behind one record of _READS, as text (a set by its sorted members)"""
+    t, k = r.split(' ', 1); T = tabs[t]
+    if not k: return '1' if len(T) else '0'
+    if k == '*': return repr(sorted(T.items() if isinstance(T, dict) else T))
+    if t == 'FUNCS': k = int(k)
+    if isinstance(T, set) or k not in T: return '1' if k in T else '-'
+    v = T[k]; return repr(sorted(v) if isinstance(v, set) else v)
+def reads_digest(reads, value):
+    """sha1 over the records (text, one a line) and value(record)"""
+    import hashlib
+    return hashlib.sha1('\n'.join(r + '=' + value(r) for r in reads.split('\n')).encode()).hexdigest() if reads else ''
+def track_job(src, dst):
+    """pool_job after track_begin() -> (rc, message, records as text, their digest)"""
+    _READS.clear(); _INL_OK.clear()   # _INL_OK: a value kept from another unit would hide its row
+    rc, msg = pool_job(src, dst); reads = '\n'.join(sorted(_READS))
+    return rc, msg, reads, reads_digest(reads, lambda r: row_text(_TABS, r))
 def pool_job(src, dst):          # gamelink.py worker-pool task: (rc, message) like the CLI's exit status / stderr
     try: translate_file(src, dst); return 0, ''
     except Unsupported as e: return 3, f'mips2c: unsupported {e}'

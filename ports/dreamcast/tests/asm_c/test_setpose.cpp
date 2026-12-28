@@ -161,10 +161,11 @@ static void world(u32 seed, int steps) {
     W32(lis) = V_LIS; W32(ev) = V_EV; W32(W + 0x134) = al(16); W32(W32(W + 0x134)) = lis; W32(SIM + 0x30) = al(0x70 * 4);
     u32 E[6], S[6]; std::vector<Han> H;
     for (u32 i = 0; i < n; i++) {
-        const u32 e = E[i] = al(0x200), s = S[i] = al(0x40), c = e + 0x10; const bool fixed = rnd() % 4 != 0;
+        const u32 e = E[i] = al(0x200), s = S[i] = al(0x40), c = e + 0x10; const u32 kind = rnd() % 4;   /* 7 fixed, 6 keyframed, 2 moving */
         W32(s) = V_SHAPE; for (int k = 0; k < 3; k++) FL(s + 0x20 + 4 * k) = frnd(1, 20);
         W32(e + 8) = W; W32(c) = s; W32(c + 8) = e + 0xE0; W8(c + 0x10) = 0xF0; W8(c + 0x18) = 1; W8(c + 0x19) = 0xEC;
-        W32(e + 0xD0) = 0x00860BB0u; W8(e + 0xD8) = fixed ? 7 : 2; W32(e + 0xB8) = al(0x40); FL(e + 0x17C) = 0; FL(e + 0x180) = frnd(1, 5);
+        W32(e + 0xD0) = kind == 1 ? 0x00860AD0u : 0x00860BB0u; W8(e + 0xD8) = kind > 1 ? 7 : kind ? 6 : 2; W32(e + 0xB8) = al(0x40);
+        if (kind == 1) W8(W32(e + 0xB8) + 0x28) = 4u << rnd() % 2;   /* its island is awake */ FL(e + 0x17C) = 0; FL(e + 0x180) = frnd(1, 5);
         pose(M + 64 * i, true); memcpy((void *)(uintptr_t)(e + 0xE0), (void *)(uintptr_t)(M + 64 * i), 64);
         Han h; h.h = e + 0x24; for (int k = 0; k < 3; k++) { h.lo[k] = 900 + i; h.hi[k] = 901 + i; } H.push_back(h);
     }
@@ -183,6 +184,9 @@ static void world(u32 seed, int steps) {
         else if (k == 9 && W32(e + 0xB8)) W8(W32(e + 0xB8) + 0x28) = rnd(), W8(W + 0xC6) = rnd() % 2;   /* the island's state; are bodies woken */
         else if (k == 10) W32(e + 0x10) = W32(e + 0x10) ? 0 : S[i];   /* no shape */
         else if (k == 11) W32(e + 0xB8) = W32(e + 0xB8) ? 0 : al(0x40);
+        if (W8(e + 0xD8) == 6 && rnd() % 4) {   /* the world's step in between: the time, the counts for falling asleep */
+            FL(e + 0x12C) = frnd(0, 100); W8(e + 0xD9) = rnd(); W16(e + 0xDA) = rnd(); W16(e + 0xDC) = rnd();
+        }
         if (getenv("LOCKED")) W32(W + 0x84) = 1;
         if (getenv("QUEUE")) W32(W + 0x80) = 1, W8(W + 0x8C) = st == 0;
         if (getenv("CONTACT")) {   /* an entry whose other body is not in the call */

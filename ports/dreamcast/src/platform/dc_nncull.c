@@ -524,7 +524,7 @@ uint32_t __wrap_func_0041C2F0(uint32_t o) {
             dc_mat4_x(m, NC_VIEW, mat + 64 * i);
             if (nc_ring_seen(&r, NC_P(m))) l[seen++] = m;
         }
-        func_005184C0(lm, NC_VIEW, mat + 64 * (n - 1));   /* the last one the game's way: it leaves the library's words and the stack as they were left */
+        dc_mat4_x(lm, NC_VIEW, mat + 64 * (n - 1));   /* the last one the game's way: it leaves the library's words and the stack as they were left */
         func_00518E40(NC_W(ptr + 4 * (n - 1)), 0, obj, lm, NC_STACK, 0);
         func_000D9530(o + 0x12C + 24 * k);
         if (seen) __real_func_005339B0(obj, (uint32_t)(uintptr_t)l, 0, 0x105, 0, seen, 0);

@@ -56,7 +56,7 @@ So the GS state part alone stays below 1 ms even if perfect; the parts pay only 
 
 **State of hw-tight (2026-12-25, in hw-c20; not run in the game yet)**
 1. 30 native files at -Os (Makefile), gs_pvr.c with its loops at -O2: pvrtest_adc gives the same lists as at -O2 in all 24 frames. Estimate -1.2 to -1.4 ms.
-2. Rare blocks behind the hot ones for every native function the traces run: `tools/prof/blocklist.sh` after the last merge (docs/BUILD_PERF.md "Rare blocks"), then the function order. Estimate -1.1 / -0.3 ms over hw-pgo2; overlaps with 1.
+2. Rare blocks behind the hot ones for every native function the traces run: `tools/prof/newblocks.sh` after the last merge (docs/BUILD_PERF.md "Rare blocks"), then the function order. Estimate -1.1 / -0.3 ms over hw-pgo2; overlaps with 1.
 3. Next: one trace run of that build (Dragon Road, Egg Base): the replay below again, one `ab.py` pair.
 4. Two passes, not built: chain and GS state of 8 to 16 meshes first, their strip loops after. Replay of the fr traces (code before dc_strip_plain): I-misses -0.9 ms with 8 meshes, -1.0 / -1.1 with 16 in that layout, -1.8 / -2.0 in an ideal one. The often-run blocks of the present code by size: chain 76 lines, GS state up to 230 (about 120 when its table hits), set-up, loop and near plane 206: more than the cache's 256 together, each pass under it.
    What it takes: per mesh the 32 bytes of header, `dc_strip_s`' rows and the fk constants kept; header, list room, `lserial` and the depth range (zc) in the second pass; room for the worst case asked for in the first one, because a mesh cannot fall back to `dc_strip_run` once the GS state is a later mesh's. The queue is drawn at once before: a state without depth order (`ord` in build_state reads tr_seen / pt_seen), any other draw (the vertex registers), a new target, scene or streamed list, a mesh that is not dc_strip_plain's, the end of the chain. First a trace of hw-c20 in the replay.
@@ -196,7 +196,7 @@ One difference stays, so the script says FAIL (2 lines, frames 4 and 5, mesh 39)
 parser, the queue ends it at the second's PRIM (as the old path does too when a register write lies between). Only a GIF strip without a PRIM of its own directly behind would show it.
 Not reached: a queue of 7 or 8.
 
-**Lit meshes of one layer too (hw-keepall, NOT MEASURED)**, environment maps among them: `dc_strip_lit`, their lights in a record beside the rows, `lit_go` draws. Against hw-c26 ac3c866f6 (`run_eq.sh` with `RUN_VFOG`, the game's pool, dr
+**Lit meshes of one layer too (hw-keepall, NOT MEASURED)**, environment maps among them: `dc_strip_lit`, their lights in a record beside the rows, `lit_go` draws. Against hw-c26 of 03:00 (`run_eq.sh` with `RUN_VFOG`, the game's pool, dr
 and three lit corpora, 48 frames): no frame differs, 650 of 3,624 meshes kept instead of 502, queues of 1 to 8; one `vq` line (frame 11, mesh 23: the strip is closed, the difference described above). Control: without the
 lights brought back 4 frames differ. In the game (0x18, c25) most queues end at a plain mesh that has no room, which hw-tproom (c26) changes.
 
