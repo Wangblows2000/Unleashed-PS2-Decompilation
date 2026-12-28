@@ -58,7 +58,8 @@ def pad(units, short, syms):
     for i, sid in enumerate(units):
         tag = 'u%02X' % sid; s = sw.segment('0x%02X' % sid, i == 0, 0); s = '\n'.join(s).split('\n'); s = s[:next(k for k, x in enumerate(s) if x.startswith('mark bench:run_start'))]
         # not into a fall, and not into the title's load after a game over (faulted there: a player cannot start a stage then): at once in play, else 40 s
-        if i: L.append('press_until B mem 0x00872CAC,0x1C == 8 every 120 timeout 2400 soft')
+        # nor while the game's file loader has a request open (its count; the game's own ways out wait for that, the request word does not)
+        if i: L += ['press_until B mem 0x00872CAC,0x1C == 8 every 120 timeout 2400 soft'] + ['press_until B mem 0x00872C6C,0x30 == 0 every 60 timeout 600 soft', 'wait 4'] * 2
         L += [x for x in s if x != 'wait 600' and not (x.startswith('png') and not x.endswith('_loaded'))]
         L += boss(tag, 1080 if short else 2700) if sid in BOSS else act(tag, stage(sid)[2], 1200 if short else 3000, not short or (sid // 6 + stage(sid)[2]) % 2 == 0)
     return '\n'.join(L + ['end']) + '\n'
