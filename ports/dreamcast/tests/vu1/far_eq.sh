@@ -35,8 +35,6 @@ S.qlo <= L1.lo && S.qhi >= L1.hi|1
 if (f && *f++) {|if (f && *f) {
 fb ? fb + (t - t0) : NULL|fb
 if (fb && fb[t - t0]) {|if (fb && fb[0]) {
-((r->gz << 1) == 0)|(r->cull == PVR_CULLING_SMALL)
-((r->gz << 1) == 0)|0
 if (l) near = a = 0;|if (1) near = a = 0;
 boxed(t, grid, xm != NULL);|boxed(t + 1, grid, xm != NULL);
 c = GSW * 0.999f - a * GSC;|c = 1.3f * GSW - a * GSC;
