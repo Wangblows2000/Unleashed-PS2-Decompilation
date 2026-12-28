@@ -1163,51 +1163,46 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
             ncut += n; ne += e;
             if (dend != k->dend) { fr -= (int32_t)((e / TA_CHUNK + 1) * TA_CHUNK); dend = k->dend; }
         } else {
-            uint32_t ss = (ns & 0x3FFFFFFu) | 1u << n;
-            ne += n; lc = lit ? NULL : p - 1;
-            if (__builtin_expect(d + 8 * n > dend, 0)) {          /* across the chunk's end: m entries, the rest in the next one */
-                const uint32_t m = (uint32_t)(dend - d) >> 3;
-                if (m) {
-                    strip1(pos, d, (ss & ((1u << m) - 1u)) | 1u << m);
-                    if (lit) { light(pos, d, m); dc_strip_xm(S.M); }
-                    if (POST) post(d, m);
-                    if (S.od) zdep(pos, d, m, sw);
-                    d += 8 * m;
-                    if (!(ss >> m & 1)) d[-8] = 0xE0000000u;      /* (the strip goes on) */
-                }
-                k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend;
-                strip1(pos + sw * m, d, ss >> m);
-                if (lit) light(pos + sw * m, d, n - m);
-                if (POST) post(d, n - m);
-                if (S.od) zdep(pos + sw * m, d, n - m, sw);
-                d += 8 * (n - m); fr -= (int32_t)TA_CHUNK;
-            } else {                                              /* the batches behind it that need nothing else go with it, in this chunk: one call of each loop */
-                uint32_t ends[TA_CHUNK / 3 + 3], *cp = ends, m = n, xe = 0;
-                *cp++ = ss >> 1;
-                while (t + 1 < te) {
+            /* the batches behind it that need nothing else go with it: one call of each loop a chunk.  A batch across the chunk's end is cut there, the rest first in the next one */
+            const uint32_t *q = pos;
+            uint32_t ss = (ns & 0x3FFFFFFu) | 1u << n, un = n, xe = 0, more = 1;   /* the batch at hand: its strips, entries left of it (0: none) */
+            for (;;) {
+                uint32_t ends[TA_CHUNK / 3 + 4], *cp = ends, m = 0;
+                const uint32_t left = (uint32_t)(dend - d) >> 3;
+                for (;;) {
+                    if (un > left - m) break;
+                    *cp++ = ss >> 1; m += un; un = 0;
+                    if (!more) break;
                     const dc_nnmesh_pk_t *const u = t + 1;
-                    const uint32_t us = u->ns, un = us >> 26;
-                    if (d + 8 * (m + un) > dend) break;
-                    if (((uint8_t)u->z | la) < am) break;
-                    if (fb && fb[u - t0]) break;
-                    if (!in && (tk = u, ok = pe ? over(u, pe) : tests(u)) != 1 && !(ok == 5 && close_by(u))
-                        && !(((ok | 1) == 5) & (uint32_t)((nc | S.r->orth) == 0) && near_look(u, pos + sw * m, grid, sw, &xe) == 2)) break;
+                    if (u >= te || ((uint8_t)u->z | la) < am || (fb && fb[u - t0]) || ((u->ns >> 26) > left - m && fr < ROOM)   /* (no new chunk before the room is asked for: behind this batch) */
+                        || (!in && (tk = u, ok = pe ? over(u, pe) : tests(u)) != 1 && !(ok == 5 && close_by(u))
+                            && !(((ok | 1) == 5) & (uint32_t)((nc | S.r->orth) == 0) && near_look(u, q + sw * m, grid, sw, &xe) == 2))) { more = 0; break; }
                     __builtin_prefetch(u + 3);
-                    *cp++ = ((us & 0x3FFFFFFu) | 1u << un) >> 1;
+                    const uint32_t us = u->ns;
                     lu += t->z >> 8 & 15; lb += t->z >> 12;
-                    m += un; nd++; t = u;
+                    un = us >> 26; ss = (us & 0x3FFFFFFu) | 1u << un;
+                    nv += un; nd++; t = u;
                 }
-                *cp = 0;
-                if (__builtin_expect(xe != 0, 0)) dc_strip_xm(S.M);
-                nv += m - n; ne += m - n; p = pos + sw * m;
-                if (!lit) lc = p - 1;
-                const int own = !lit && S.u16 == 2;
-                (own ? dc_strip_h : S.fn)(&S.k, pos, d, ends);
-                if (lit) for (uint32_t i = 0, g = fam & DC_STRIP_ENV ? LIGHT_MAX : m; i < m; i += g) light(pos + sw * i, d + 8 * i, m - i < g ? m - i : g);
-                if (!own && POST) post(d, m);
-                if (__builtin_expect(S.od, 0)) zdep(pos, d, m, sw);
-                d += 8 * m;
+                const uint32_t f = un ? left - m : 0;             /* of the batch at hand, still in this chunk */
+                if (f) { *cp++ = ((ss & ((1u << f) - 1u)) | 1u << f) >> 1; m += f; ss >>= f; un -= f; }
+                if (m) {
+                    *cp = 0;
+                    if (__builtin_expect(xe != 0, 0)) { dc_strip_xm(S.M); xe = 0; }
+                    const int own = !lit && S.u16 == 2;
+                    (own ? dc_strip_h : S.fn)(&S.k, q, d, ends);
+                    if (lit) for (uint32_t i = 0, g = fam & DC_STRIP_ENV ? LIGHT_MAX : m; i < m; i += g) light(q + sw * i, d + 8 * i, m - i < g ? m - i : g);
+                    if (!own && POST) post(d, m);
+                    if (__builtin_expect(S.od, 0)) zdep(q, d, m, sw);
+                    d += 8 * m; q += sw * m; ne += m;
+                }
+                if (!un) break;
+                if (f && !(ss & 1)) d[-8] = 0xE0000000u;          /* (the strip goes on) */
+                k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend;
+                fr -= (int32_t)TA_CHUNK;
+                if (fr < ROOM) more = 0;                          /* the room is asked for again behind this batch */
+                if (lit) dc_strip_xm(S.M);                        /* (light has its own) */
             }
+            p = q; lc = lit ? NULL : p - 1;
             lu += t->z >> 8 & 15; lb += t->z >> 12;
 #ifndef DC_NOSTATS
             {   /* the mesh packet's units are the strips' (assets/tools/sno/afs_plugin.py) */
