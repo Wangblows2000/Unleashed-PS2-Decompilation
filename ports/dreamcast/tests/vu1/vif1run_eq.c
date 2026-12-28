@@ -14,6 +14,9 @@
 #include <stdint.h>
 volatile uint32_t dc_vu1_ta_sopen;   /* dc_vu1_native.c (not linked here): no TA batch is ever open */
 __attribute__((weak)) volatile uint32_t dc_vu1_ta_sopen;   /* defined in dc_vu1_native.c, which this link may leave out */
+/* dc_strip.c (not linked here): no native mesh runs in this test, so nobody may ask it */
+uint32_t dc_strip_rec(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *h, const uint32_t **p, const uint32_t t[2]) { abort(); }
+uint32_t dc_strip_lit(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *h, const uint32_t t[2]) { abort(); }
 
 static uint32_t gif_h = 2166136261u, gif_qw;
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) {

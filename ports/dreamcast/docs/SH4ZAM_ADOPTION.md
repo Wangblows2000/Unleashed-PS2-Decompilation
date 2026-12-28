@@ -90,7 +90,7 @@ First run used a 128 B floor for both memcpy paths: 128 B (both) and 256 B (%8==
 (dc_memfast.h). Every call pays the wrap: about +55 ns for a call that ends in newlib (Flycast).
 
 ### A/B on the shared DR workload
-Not run: the code-first sprint (docs/AGENT_RULES.md, 2026-12-13 16:20) replaced per-change A/B with the batch gate.
+Not run: the code-first sprint (from 2026-12-13) replaced per-change A/B with the batch gate.
 The dispatch reaches the hot sites with no site edits (S1-S5); the batch DR profile (bench.py + symbolize.py) shows
 the copy-family split (memcpy/memset/fast_cpy/fast_set/shz_memcpy128_sh4_).
 
