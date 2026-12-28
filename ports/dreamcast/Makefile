@@ -968,7 +968,7 @@ $(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
 # The AICA plugin also splits every SE bank: its wave data (SPU part) goes to $(DISC)/SEBANK.BIN, written by the same run
 # (plugin PACK); the AFS leaf keeps a stub and DCZ2 SKIP segments the reader never writes (docs/AICA.md "SE bank pack").
-$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/sno/strips.c $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/afs_order.txt $(A)/afs_grid.txt $(A)/tools/sno/afs_plugin.py $(A)/tools/sno/nep_plugin.py $(A)/tools/sno/hidden_plugin.py $(wildcard $(A)/hidden/*.hid) | $(A)/manifest.csv
+$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/sno/strips.c $(A)/tools/sno/layers.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/afs_order.txt $(A)/afs_grid.txt $(A)/tools/sno/afs_plugin.py $(A)/tools/sno/nep_plugin.py $(A)/tools/sno/hidden_plugin.py $(wildcard $(A)/hidden/*.hid) | $(A)/manifest.csv
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) --tags $@ && touch $@
 # The stamp holds the converter tags the AFS was built with; AFS_TAGCHECK fails when they differ from the tree's (a seeded or

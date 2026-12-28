@@ -311,6 +311,12 @@ background has alpha 1: the diffuse shows): `dc_strip.c` `skin_two` asks for the
 the VU1 program instead can still be cut; asking there too was tried and left out: with the pool filled to 40 different levels before the pair (pvrtest_flush, 48 entries of pool) no cut fell between the layers
 in 760 pairs without it, because list streaming makes the room first (cuts at all: 2 in 1,800 fields of the 0x4E battle, 0 in the other stages measured). Console check pending: destination alpha blending (pvrtest, right edge of cell (1,1)).
 
+**One layer where one is enough** (hw-onelayer 2026-12-28; build time, `assets/tools/sno/layers.py`). 32 of the 2,906 distinct models have two-layer meshes (96). Where the second layer adds a
+texture that is black all over a triangle, the triangle is moved to a mesh of its own behind the old one, with a one-layer material (the first layer's words); a mesh of such triangles only just
+changes its material. Two-layer strip vertices: Raybird 2,851 -> 1,707, Dragoon 2,714 -> 1,694, Lancer A 414 -> 338; a mesh is split from 200 such triangles on (a mesh of its own costs
+time as well). Black means every texel that a filtered look-up at the size on the disc reads (`diet_shift`: 1/4 a side here), for the file's u v: no motion file moves these materials (`.snv` of Dragoon: material 4). Dark Gaia 1, 2 and Phoenix:
+the glow covers nearly everything, nothing is taken. Test: `tests/vu1/layer_check.py` (readers of its own, texel by texel; 3 faults found), `nm1_check.py` behind it. Gain: an estimate (0.2 to 0.6 ms in Raybird and Dragoon), not measured.
+
 ## Graphics policy (fixed decisions, `src/pvr/dc_gfx_policy.h`)
 Central, fixed draw decisions (no run-time or build switches; the original paths are gone). One decision point per category; nothing touches collision, physics, gameplay logic or hit detection. Active: blob shadows, no post-processing, particle cap 64 with thinning, decoration draw cull, draw distance x0.75 (far clip, NN object cull, fog), and frame skip (`dc_fskip_mode`: Auto default / Off / 2..16; a skipped frame runs the update and drops its draws and scenes; options-menu row, src/platform/dc_fskip_menu.c). Report: `GFX:` lines after each `GS-PVR:` report (decisions; displayer draws; owner-class histogram `vptr:draws`).
 
