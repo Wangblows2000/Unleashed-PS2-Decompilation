@@ -724,6 +724,8 @@ th-bvcast: ; sh tests/asm_c/test_bvcast.sh
 test-host: th-bvcast
 th-matanim: ; sh tests/asm_c/test_matanim.sh
 test-host: th-matanim
+th-mstate: ; sh tests/asm_c/test_mstate.sh
+test-host: th-mstate
 th-effectstep: ; sh tests/asm_c/test_effectstep.sh
 test-host: th-effectstep
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
