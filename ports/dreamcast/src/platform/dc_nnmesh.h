@@ -18,6 +18,7 @@
 #define DC_NM1_TA    0x80u                  /* fmt, with V4-8 colours and V2-16 uvs only: records, below */
 #define DC_NM1_LIT   0x100u                 /* fmt, with SHAPE_L: records of a lit or environment-mapped mesh, below */
 #define DC_NM1_UV11  0x200u                 /* their uv / 2048, else / 4096 */
+#define DC_NM1_DIR   0x400u                 /* fmt, with records: which way each batch faces, 5 bytes a batch at the packet's end (dc_face.h) */
 #define DC_NM1_FMT   0x3Fu                  /* the DC_SD_* bits: the exporter's streams */
 typedef struct dc_nm1 {
     uint32_t magic, nwords;                 /* words in the packet, header included (= the REF's) */

@@ -7,6 +7,7 @@ Per distinct file, with a decoder of its own (nothing shared with the converter)
    words (records undone); in the same order where the material blends, and wherever two cover each other on one plane; not more strip vertices than before; the entries' vertex counts and strip starts add up;
  - each batch's sphere, decoded as dc_nnmesh_sphere does, holds its vertices, and every strip is within the
    strip radius of its own centre (or that radius is the batch's);
+ - each batch's direction (dc_face.h): every triangle's normal lies in the cone, its plane within the offset, so that none of them shows its front where the runtime leaves the batch out;
  - each rigid list's box word (dc_meshcull.c mc_box): every vertex within the half sizes about the centre of every mesh set that draws the list, and
    none larger than needed by over 0.3 % of the radius;
  - the rest of the file: byte for byte the original once pointers, sizes and qwc are mapped (every NOF0 pointer reaches
@@ -17,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 sp = importlib.util.spec_from_file_location('sno_plugin', os.path.join(ROOT, 'assets/tools/sno/afs_plugin.py'))
 plug = importlib.util.module_from_spec(sp); sp.loader.exec_module(plug)
 B = 0x20
+DIRS = []                                          # (batches with a direction, all) of each mesh that has them
 UVMAX = []                                         # (largest |uv|, vertices) of each mesh of records, for the counts
 U = lambda b, o: struct.unpack_from('<I', b, o)[0]
 
@@ -86,11 +88,28 @@ def match(X, Y, order, key, same):
     assert all(to[i] < to[j] for i, j in P), 'triangles that cover each other changed places'
     return len(P)
 
+def away(o, P, cut, c, r):
+    """o: axis, its length x the cone's sine, its length x the offset / r.  The normals: (p1 - p0) x (p2 - p0), a strip's odd triangles the other way round"""
+    x, k, h = o[:3], o[3], o[4]; l = math.sqrt(sum(y * y for y in x))
+    if o == (0, 0, 0, 127, 127): return
+    assert 126 < l < 128 and 0 <= k < 127 and 0 <= h < 127, 'direction word'
+    for a, b in zip(cut, cut[1:]):
+        for i in range(a, b - 2):
+            p, q, s = P[i:i + 3]
+            if (i - a) & 1: q, s = s, q
+            u = [y - z for y, z in zip(q, p)]; v = [y - z for y, z in zip(s, p)]; n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; m = math.sqrt(sum(y * y for y in n))
+            if m == 0: continue
+            e = sum(y * z for y, z in zip(n, x)) / m           # |axis| x the cosine
+            assert e > 0 and l * l - e * e <= k * k * (1 + 1e-9), 'a normal outside its cone'
+            assert l * sum(y * (z - w) for y, z, w in zip(n, c, p)) / m <= h * r * (1 + 1e-9), 'a plane beyond its offset'
+
 def nm1_strips(d):
     """-> (strips, batches): the native packet, read from its documented layout"""
     mg, nw, nf, nv = struct.unpack_from('<4I', d, 0); g = struct.unpack_from('<4f', d, 16)
     assert mg == 0x004E4D31 and nw * 4 == len(d)
-    nb, fmt = nf & 0xFFFF, nf >> 16; q = 48 + 16 * nb; out = []; tv = 0; al = []; recs = []
+    nb, fmt = nf & 0xFFFF, nf >> 16; face = None
+    if fmt & 0x400: assert fmt & 0x180, 'directions without records'; fmt &= ~0x400; face = d[len(d) - 5 * nb:]; d = d[:len(d) - 5 * nb]; DIRS.append((sum(face[5 * i + 3] < 127 for i in range(nb)), nb))
+    q = 48 + 16 * nb; out = []; tv = 0; al = []; recs = []
     am, mx, my, mz, mr, mn, mm = struct.unpack_from('<I6H', d, 32)
     f32 = lambda x: struct.unpack('<f', struct.pack('<f', x))[0]
     for i in range(nb):
@@ -118,6 +137,7 @@ def nm1_strips(d):
         c = [f32(g[j] + f32((qx, qy, qz)[j] * g[3])) for j in range(3)]; R = r * g[3]
         assert max(math.dist(p, c) for p in P) <= R, 'sphere'
         cut = [0] + [k for k in range(n) if st >> k & 1] + [n]
+        if face: away(struct.unpack_from('<5b', face, 5 * i), P, cut, [g[j] + (qx, qy, qz)[j] * g[3] for j in range(3)], R)
         for a, b in zip(cut, cut[1:]):
             assert b - a >= 3
             bx = [(min(p[j] for p in P[a:b]) + max(p[j] for p in P[a:b])) / 2 for j in range(3)]
@@ -128,7 +148,7 @@ def nm1_strips(d):
         for x, m in zip(w, (am >> 8 & 0xFFF, am >> 20)): assert m == 4095 <= x * 256 / k or m == 1 > x or (m - 1) * k < x * 256 <= m * k, 'largest |u|, |v|'
         am &= 255; UVMAX.append((max(w) / k, nv))
     assert (am, mn, mm) == (min(a[0] for a in al), min(a[1] for a in al), max(a[2] for a in al)), 'whole mesh values'
-    assert tv == nv and (q + 15) & ~15 == len(d) and not any(d[q:])
+    assert tv == nv and (q + 15 + (5 * nb if face else 0)) & ~15 == len(d) + (5 * nb if face else 0) and not any(d[q:])
     return out, nb
 
 def skin_check(a, b, one, color=0, order=0):
@@ -250,7 +270,7 @@ def check(fn):
                 if U(a, m + 68) & 0x40 and not plain: mixed.add(U(a, ms + 28))
                 if not U(a, ss) & 0x200: balls.setdefault(U(a, ms + 28), []).append(struct.unpack_from('<4f', a, ms))
         for k0, ((va, fa, sa, pa), (vb, fb, sb, pb)) in enumerate(zip(la, lb)):
-            assert fa == fb or (fa, fb) == (6, 0xA) and U(b, pb) == 0x004E4D31 and U(b, pb + 8) >> 16 == 0x83, 'flags'
+            assert fa == fb or (fa, fb) == (6, 0xA) and U(b, pb) == 0x004E4D31 and U(b, pb + 8) >> 16 & ~0x400 == 0x83, 'flags'
             assert fa != 6 or fa != fb or U(b, pb) != 0x004E4D31 or not U(b, pb + 8) >> 16 & 0x80, 'flags 6 with s16 uvs'
             if U(b, pb) == 0x004E4D31 and fa & 0x10:
                 x, x2, k, y1, y = skin_check(a[pa:pa + sa], b[pb:pb + sb], fa & 0x20, fa & 2, k0 in mixed); f = 'f%x_' % fa; C[f + 'strips_new'] += x2; C[f + 'vertices_old'] += y1
@@ -259,6 +279,8 @@ def check(fn):
                 x = vif_strips(a[pa:pa + sa]); y, k = nm1_strips(b[pb:pb + sb])
                 for m, n in UVMAX: C['uv_le_%s' % next((l for l in (0.25, 0.5, 1, 2, 4) if m <= l), 'more')] += n
                 UVMAX.clear()
+                for m, n in DIRS: C['dir_lists'] += 1; C['dir_batches'] += n; C['dir_batches_set'] += m
+                DIRS.clear()
                 if U(b, pb + 8) >> 16 & 0x80:                # records: a colour above 0x80 is the PVR's 255 like 0x80
                     C['f%x_bright' % fa] += any(max(v[1][:3]) > 0x80 for q in x for v in q)
                     x = [[(v[0], bytes(min(0x80, k) for k in v[1][:3]) + v[1][3:], v[2]) for v in q] for q in x]
