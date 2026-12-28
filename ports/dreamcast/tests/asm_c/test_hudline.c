@@ -1,5 +1,5 @@
 /* Perf line (src/prof/dc_hud.c): its texture, read as the PVR does (VQ, twiddled, 1024 x 16), must show the current text after every
- * picture: each glyph's rows merged to 12, a shadow one row below, nothing else, whatever texts came before. */
+ * picture on a BENCH=1 disc; on any other the text is made, but no width, no texture. The line: each glyph's rows merged to 12, a shadow one row below, nothing else, whatever texts came before. */
 #include <stdint.h>
 #include <stdlib.h>
 #include <sys/mman.h>
@@ -7,8 +7,12 @@ static uint64_t now_us;
 #include HUD_C
 uint16_t dc_hw_gly[95][16];
 dc_disc_stats_t dc_disc_stats;
+#ifdef DC_BENCH
+void dc_bench_upd(uint32_t us) { (void)us; }
+#endif
 static uint16_t vram[TXB / 2 + 64];
-void *pvr_mem_malloc(size_t n) { return n == TXB ? vram + 32 : NULL; }
+static uint32_t allocs;
+void *pvr_mem_malloc(size_t n) { allocs++; return n == TXB ? vram + 32 : NULL; }
 static uint32_t rs = 7;
 static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 static uint32_t tw(uint32_t y, uint32_t x) { uint32_t r = 0; for (int i = 0; i < 3; i++) r |= (y >> i & 1) << (2 * i) | (x >> i & 1) << (2 * i + 1); return r; }
@@ -31,6 +35,11 @@ int main(void) {
         void *t; const uint32_t w = dc_hud_line(&t), n = strlen(txt) < NCH ? strlen(txt) : NCH;
         if (!strcmp(txt, last)) continue;
         strcpy(last, txt); texts++; lens |= 1ull << n;
+#ifndef DC_BENCH
+        if (w || allocs || txt[0] != 'U') { bad++; continue; }
+        for (uint32_t i = 0; i < sizeof vram / 2; i++) if (vram[i] != 0xAAAA) { bad++; break; }
+        continue;
+#endif
         uint32_t e = w != 12 * n + 2 * MX || t != (void *)(vram + 32);
         for (uint32_t x = 0; x < 1024; x++) {
             const uint32_t i = x < MX ? NCH : (x - MX) / 12, c = i < n ? (uint8_t)txt[i] : 32; uint32_t col = 0;
@@ -40,6 +49,12 @@ int main(void) {
         for (int i = 0; i < 32; i++) e |= vram[i] != 0xAAAA || vram[TXB / 2 + 32 + i] != 0xAAAA;
         if (e && bad++ < 5) printf("test_hudline: picture %u: wrong line '%s'\n", f, txt);
     }
-    printf("test_hudline: 60000 pictures, %u texts, %d lengths, %u bad: %s\n", texts, __builtin_popcountll(lens), bad, bad ? "FAIL" : "PASS");
+    printf("test_hudline: 60000 pictures%s, %u texts, %d lengths, %u bad: %s\n",
+#ifdef DC_BENCH
+           " (BENCH=1)",
+#else
+           " (game: nothing drawn)",
+#endif
+           texts, __builtin_popcountll(lens), bad, bad ? "FAIL" : "PASS");
     return bad != 0 || texts < 500;
 }
