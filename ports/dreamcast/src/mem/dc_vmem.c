@@ -2192,8 +2192,9 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
         return (unsigned)ok;
     }
     if (!fown || !zn || (rt_rel_ms && !dc_vm_quiet(rt_rel_ms, rt_rel_u, RT_CALM_MS))) return 0;
-    unsigned now, want = rt_demand(&now), empty = 0, n = 0;
-    for (unsigned q = 0; q < RT_MAX; q++) empty += rta[q] && rto[q] == NOWN;
+    unsigned now, want = rt_demand(&now), empty = 0, n = 0, nb = 0;
+    for (unsigned q = 0; q < RT_MAX; q++) empty += rta[q] && rto[q] == NOWN && (!rtbad[q] || ++nb > RT_STEP);   /* a slot that took no page is no empty one: counted, it
+                                                          * kept new ones from coming.  Past RT_STEP of them they count: if every write fails, the tier must not eat the VRAM */
     if (rtb.on) {                                        /* backoff after a failed malloc */
         if (vram_free < rtb.low) rtb.low = vram_free;
         if (vram_free >= rtb.low + DC_VM_FRAME || ++rtb.calls >= RT_BACKOFF) rtb.on = 0;
