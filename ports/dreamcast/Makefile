@@ -341,6 +341,7 @@ GAME_WRAPS += func_005D97D0 func_005DAAB0
 GAME_WRAPS += func_0054F760 func_0054F7E0 func_001F9C50 func_0054EDA0 func_0059E640 func_001EFF10
 # drivers of the physics step (src/platform/dc_island.c, host test tests/asm_c/test_cast.sh)
 GAME_WRAPS += func_005DE980 func_005DDC30 func_005DF450
+GAME_WRAPS += func_00549030 func_005489D0   # the hash map of 0x5DF450 (tests/asm_c/test_ddmap.sh)
 GAME_WRAPS += func_00636540 func_005838C0 func_00583840 func_00583770 func_00592E30 func_00592A40 func_005999E0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
@@ -699,6 +700,9 @@ th-emitpos: ; sh tests/asm_c/test_emitpos.sh
 test-host: th-emitpos
 th-padclear: ; sh tests/asm_c/test_padclear.sh
 test-host: th-padclear
+# the hash map of the body collision (src/platform/dc_island.c) finds what the original's finds
+th-ddmap: ; sh tests/asm_c/test_ddmap.sh
+test-host: th-ddmap
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param
