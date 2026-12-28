@@ -1027,6 +1027,23 @@ NI uint32_t near_look(const dc_nnmesh_pk_t *const t, const uint32_t *const pos, 
     if (!(NQ.all | NQ.o[2] | (NQ.o[0] ^ all)) && !beyond_q(&dc_vu1n_fb_k, w0, w1)) { near_q(w0); return 2; }
     return 0;
 }
+/* The programs that do not cut (DC_STRIP_NC) are given models that are in front of the eye.  A batch that is wide for its distance (backdrops) has a sphere that reaches behind it
+ * all the same: its vertices are asked, records of sw words at r.  1: every one is in front of the near limit, *w0 and *w1 are the nearest and the farthest; else the kernels' */
+NI uint32_t in_front(const uint32_t *r, uint32_t n, const uint32_t sw, float *const w0, float *const w1) {
+    const float *const W = S.r->R[3], a = W[0], b = W[1], c = W[2], d = W[3], e = S.e;
+    float lo = 3.0e38f, hi = -3.0e38f;
+    do {
+        const f32a *const p = (const f32a *)r;
+        const float w = dot3(a, b, c, p[1], p[2], p[3]) + d;
+        r += sw;
+        if (w < lo) lo = w;
+        if (w > hi) hi = w;
+    } while (--n);
+    lo -= e;
+    if (!(lo > S.r->lo)) return 0;
+    *w0 = lo; *w1 = hi + e;
+    return 1;
+}
 #pragma GCC pop_options
 static struct { dc_face_t f; float E[3]; uint32_t gen, cull, ok; } FB __attribute__((aligned(32))) = { .cull = ~0u };   /* E, ok: the eye for the rows of gen and cull */
 /* the batches from t on turned away, 1 a byte; NULL: not to be asked */
@@ -1144,8 +1161,11 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 w0 = w - e; w1 = w + e;
                 if (!(w1 < S.r->hi)) { ST(dc_strip_stats.r_far++); break; }
                 behind = !(w0 > S.r->lo);
+                if (behind & nc) {
+                    if (!in_front(pos, n, sw, &w0, &w1)) { ST(dc_strip_stats.r_near++); break; }
+                    behind = 0;
+                }
                 if (behind) {
-                    if (nc) { ST(dc_strip_stats.r_near++); break; }
                     if (w1 < S.r->lo) { p = pn; ST(dc_strip_stats.behind++); continue; }
                 }
                 if (o >> 3) { p = pn; ST(dc_strip_stats.out++); continue; }
@@ -1380,7 +1400,8 @@ NI uint32_t plain_rare(plain_t *const L, const dc_nnmesh_pk_t *const t, const ui
         w0 = w - e; w1 = w + e;
         if (!(w1 < S.r->hi)) return 0;
         behind = !(w0 > S.r->lo);
-        if (behind) { if (S.r->fam == DC_STRIP_NC) return 0; if (w1 < S.r->lo) return 1; }
+        if (behind & (uint32_t)(S.r->fam == DC_STRIP_NC)) { if (!in_front(pos, n, 5, &w0, &w1)) return 0; behind = 0; }
+        if (behind && w1 < S.r->lo) return 1;
     }
     if (o >> 3) return 1;
     if (a) near = behind || (w0 < S.gk * (float)t->r && !inwin(t, grid));
