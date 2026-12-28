@@ -53,7 +53,7 @@ for e in CONTACT LOCKED QUEUE; do
   env $e=1 $T/ref ../../orig/SLUS_218.46 1 2 > $T/c_ref.txt || true; grep -q TRAP $T/c_ref.txt || { echo "test_setpose: $e is not seen"; exit 1; }
   { env $e=1 $T/isl ../../orig/SLUS_218.46 1 2 || true; } | cmp - $T/c_ref.txt || { echo "test_setpose: 0x5D1490 $e FAILED"; exit 1; }
 done
-for m in 's/ \& 12)) {$/ \& 4)) {/' 's/B(w + 0xC6) \&\& //' 's/if ((int32_t)W(w + 0x138) > 0) func_005E3A30/if (0) func_005E3A30/' 's/if ((int32_t)W(sim + 0x34) > 0) func_00637C50/if (0) func_00637C50/' 's/    if (W(b + 0x10)) func_005DDC30/    func_005DDC30/'; do
+for m in 's/ \& 12)) {$/ \& 4)) {/' 's/B(w + 0xC6) \&\& //' 's/if ((int32_t)W(w + 0x138) > 0) func_005E3A30/if (0) func_005E3A30/' 's/if ((int32_t)W(sim + 0x34) > 0) func_00637C50/if (0) func_00637C50/' 's/    if (W(b + 0x10) && !left) {/    if (!left) {/'; do
   sed "$m" src/platform/dc_island.c > $T/imut.c; cmp -s $T/imut.c src/platform/dc_island.c && { echo "test_setpose: control changes nothing: $m"; exit 1; }
   isl $T/imut $T/imut.c
   if timeout 300 $T/imut ../../orig/SLUS_218.46 $N $ST 2> /dev/null | cmp -s - $T/ref.txt; then echo "test_setpose: 0x5D1490 negative control passed: $m"; exit 1; fi
