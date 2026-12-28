@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_matobj: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_matobj.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
+TD=${TD:-${TEST_TMP:-build}}; mkdir -p $TD; T=$(mktemp -d $TD/test_matobj.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
 $PY - $T <<'EOF'
 import glob, re, subprocess, sys
 T = sys.argv[1]; seen = {'0067EB10', '0067ECC8'}   # memcpy, memset: in the test
@@ -31,7 +31,7 @@ for f in $T/a_*.cpp; do
   $CXX -c -o ${o%.cpp}.o $o
 done
 $CXX -c -o $T/h.o tests/asm_c/test_matobj.cpp
-link() { $CXX -Wl,-Ttext-segment=0x58000000 -o $1 $T/h.o $T/m_*.o -x c $2; }
+link() { $CXX -Isrc/platform -Wl,--unresolved-symbols=ignore-all -Wl,-Ttext-segment=0x58000000 -o $1 $T/h.o $T/m_*.o -x c $2; }
 link $T/t src/platform/dc_matobj.c
 $T/t
 neg() {   # neg NAME SED-EXPR: the mutant must fail
@@ -45,7 +45,7 @@ neg "transform: sign of a zero" 's/__builtin_expect(v != 0.0f, 1)/1/'
 neg "transform: scale of a row" 's/r\[k\] \* s\[j\]/r[k] * s[k]/'
 neg "area sphere" 's/<= MO_F(a + 8)/<= MO_F(a + 0xC)/'
 neg "area: flags cleared" 's/if (!hit) {/if (0) {/'
-neg "order of a product" 's/return func_005184C0(t, m, t);/return func_005184C0(t, t, m);/'
+neg "order of a product" 's/dc_mat4_x(t, m, t);/dc_mat4_x(t, t, m);/'
 neg "order of a turn" 's/return func_005184C0(m, m, MO_A);/return func_005184C0(m, MO_A, m);/'
 neg "zero quaternion" 's/w \* w == 0.0f/w * w == 1.0f/'
 neg "stack top" 's/func_005182E0(MO_W(st + 0xC), s)/func_005182E0(MO_W(st + 0xC) + 0x40, s)/'

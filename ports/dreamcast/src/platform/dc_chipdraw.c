@@ -14,6 +14,7 @@
 #include <stdint.h>
 #include "dc_nnsphere.h"
 #include "dc_hidden.h"
+#include "dc_mat4.h"
 
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define B(a) (*(volatile uint8_t *)(uintptr_t)(a))
@@ -30,7 +31,7 @@
 typedef uint32_t (*cd_fn)(A16);
 uint32_t func_000DAB50(A16), func_0051EDE0(A16), func_000DF3A0(A16), func_000D9650(A16), func_000D9740(A16), func_000D9B00(A16);   /* translated */
 uint32_t func_00532A40(A16), func_00532F30(A16);
-uint32_t func_005184C0(uint32_t, uint32_t, uint32_t), func_005169E0(uint32_t, uint32_t), func_005325B0(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_005169E0(uint32_t, uint32_t), func_005325B0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_005160C0(uint32_t, uint32_t, float);
 void *mips_resolve(uint32_t);
 
@@ -64,7 +65,7 @@ uint32_t __wrap_func_000D9580(uint32_t mtx, uint32_t model, uint32_t mask, uint3
     CD_AUTO uint32_t buf[16] __attribute__((aligned(16)));
     const uint32_t obj = W(model + 4), m = (uint32_t)(uintptr_t)buf;
     if (!cd_any(obj, mask, flags)) return 0;
-    func_005184C0(m, CD_VIEW, mtx);
+    dc_mat4_x(m, CD_VIEW, mtx);
     if (func_005169E0(obj, m) == 1) return 1;
     const uint32_t st = W(model + 0x14);
     for (int32_t i = 0, n = (int32_t)W(obj + 0x28); i < n; i++) W(st + 4 * (uint32_t)i) = 0;
