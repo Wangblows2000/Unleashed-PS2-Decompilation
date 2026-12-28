@@ -1525,3 +1525,10 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - f53a58da7 lets a set move when its own texture is asleep and only its CLUT live. Two packets of one asset may have the CLUT at one address and the texture at two distances: the second is learned transfer by transfer, "identical re-upload"
   leaves the CLUT in the first set; when that set moved, the second picture had a texture and no CLUT and was not drawn. Now such a set is marked (rs_mix) and does not count as idle until its own packet comes again.
 - tests/pvr/upl_view.c, 40,000 steps: 3 of 16 seeds (-DCALM=1) failed with f53a58da7, 0 of 16 before it; hw-c25's own form of the test failed for 2 of 18. With the fix 31 runs in six forms pass. Never seen in the game; no cost on the path of a known packet.
+## hw-cutclear (2026-12-28): the clear at the end of a cut picture is a clear again. NOT run in the game yet
+- Late 0x18, c24 statistics disc (k18): two pictures cut for want of TA pool, then updates of 292, 757 ms and of 1,133, 350 ms. Each cut: `promoted` +1, `bgcopy` +3, a second capture of 600 KiB (given back 3 s later). For it all raw slots
+  went (16, then 7), and zvram zframes; the pages that came back into RAM pushed others out: 77 stores and 53 restores in 2 s against 0-2 a second while standing or running.
+- Cause: the game copies FBP 0 to the display, then clears it in 32-pixel columns for the next picture, before the DISPFB write. After a cut the scene took the kept depth masks along (`ta_zkeep`), so the clear went behind them into
+  the translucent list and was rendered as a scene. `emit_sprite` now drops the masks at the first column when the picture has been sampled since it was drawn.
+- Standing still evicts nothing play needs (0-2 stores a second); the first long update after it (367 ms) is six pages of entry 3059 asked for the first time there: in file_order.txt since 2a9b7d2a0.
+- Test: pvrtest_strm case 43. Late 0x07 has no such updates (one of 305 ms: code pages and drive).

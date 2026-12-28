@@ -915,11 +915,13 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   full of finished scenes, nothing is cut). Exception: depth-only strips of the TR list
   (alpha 0 or ZTST ALWAYS, with Z write: fade quads at the nearest Z, window masks) go along into the next scene
   (`ta_zkeep`, 96 entries, not when the pool is short). A full clear in one sprite that writes Z, the first draw after
-  the flush, drops them and is a clear in the OP list; a clear in columns is a partial reset to `emit_sprite`: it goes
-  behind the masks in the TR list, and opaque geometry drawn after it in the same frame would be covered. The game clears
-  FBP 0 in columns, for the next frame but before the DISPFB write, so still in the old one: after a flush in that frame
-  the clear can meet kept masks. It is then promoted: a background copy, a full-screen TR layer and a capture, and the next
-  frame starts from a copy of it. The picture stays right; it is rare (no pool or scene-table cut in the night and shards logs). Replaying the earlier geometry needs
+  the flush, drops them and is a clear in the OP list; so does the first column of a clear in columns once the picture
+  has been sampled (hw-cutclear, 2026-12-28): the game clears FBP 0 in columns for the next frame, after the copy to the
+  display but before the DISPFB write, so still in the old one. Until then a frame that had been cut turned that clear into a scene:
+  background copy, full-screen TR layer and a second 600 KiB capture, for which the pager's and the code cache's VRAM was emptied
+  (late 0x18: updates of 757 and 1,133 ms). A clear in columns of a picture nobody has read is a partial reset to
+  `emit_sprite`: it goes behind the masks in the TR list, and opaque geometry drawn after it in the same frame would be
+  covered. Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. Several passes ("Several passes in one scene") avoid the
   split where the pool or the list order is the cause; every pass still has to fit the vertex buffer.
 - TV flicker filter (hw-spike, 2026-12-24): on an interlaced cable KOS sets the vertical scaler to 0x401 (`pvr_init`), a 3-line filter on

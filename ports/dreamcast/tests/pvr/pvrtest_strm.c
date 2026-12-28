@@ -67,6 +67,7 @@
  * Case 38: behind a depth step every writer of vertices (strip, triangles, fan, sprite, strip with ADC restarts, VU1 packet, VU1 packet with the step in its entries, dc_quad.c's textured quads)
  * draws a column at the punch-through quad's depth, its lower half again by the next writer: all show, so all move by the same factor. Its line has a sum of the picture:
  * the same with another gs_pvr.c = the same picture.
+ * Case 43: a picture that was cut, its copy, then its clear in columns (frame43).
  * Case 36: the segment table is full while an opaque state draws in the translucent list (case36).
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
@@ -831,6 +832,46 @@ static int case37(void) {
     gs_pvr_ce_wary = 0;
     return !ok + !ok2;
 }
+/* 43: the game's order at the end of an update after a cut: masks, a flush, more of the picture, its copy to the display, then its clear in 32-pixel
+ * columns for the next picture, before the DISPFB write. The clear is one colour and no scene (clear-only), no second capture is taken for it, and the
+ * masks still hide in the picture they belong to. */
+static void frame43(uint32_t col) {
+    ad1(ZBUF_1, 400); ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(PRMODECONT, 1); ad1(TEST_1, (1ull << 16) | (2ull << 17)); ad1(ALPHA_1, 0x44); flush();
+    target(0, 8);
+    strip(4, 0x80800080, 0, 0, 0, 512, 64, 1000);
+    strip(4, 0, 1, 0, 0, 200, 448, 60000);
+    fill(TA_TR, 0, 1);
+    target(0, 8);
+    strip(4, 0x80008000, 1, 0, 100, 512, 300, 50000);
+    target(0x70, 10); ad1(TEST_1, (1ull << 16) | (1ull << 17));
+    ad1(TEX0_1, (8ull << 14) | (10ull << 26) | (9ull << 30));
+    giftag(2, 6 | (1 << 4) | (1 << 8), 3, 0x531);
+    for (int i = 0; i < 2; i++) {
+        qw(0x80ull | (0x80ull << 32), 0x80ull | (0x80ull << 32)); qw((uint64_t)(i * 512 * 16) | ((uint64_t)(i * 448 * 16) << 32), 0);
+        qw((uint64_t)(2048 + i * 640) * 16 | ((uint64_t)(2048 + i * 448) * 16 << 32), 0);
+    }
+    flush();
+    target(0, 8);
+    giftag(32, 6, 2, 0x51);
+    for (int i = 0; i < 32; i++) { qw((col & 255) | ((uint64_t)(col >> 8 & 255) << 32), (col >> 16 & 255) | (0x80ull << 32)); qw((uint64_t)(2048 + 32 * ((i + 1) >> 1)) * 16 | ((uint64_t)(2048 + (i & 1) * 448) * 16 << 32), 0); }
+    flush();
+    gspriv[0x70 >> 3] = 0x70 | (10ull << 9); dc_gs_pvr_priv_write(0x12000070, gspriv);
+}
+static int case43(void) {
+    const uint32_t g0 = ta_guard_n; uint32_t v0 = 0, clr = 0, bg = 0;
+    for (int i = 0; i < 16; i++) {
+        frame43(i & 1 ? 0x80800000 : 0x80000080); vid_waitvbl();
+        if (i == 3) v0 = pvr_mem_available();
+        if (i > 3) { clr += gs_pvr_stats.clear_only; bg += gs_pvr_stats.bgcopy; }
+    }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    const uint32_t v1 = pvr_mem_available(), top = px(400, L(32)), hid = px(100, L(200)), map = px(400, L(200)), low = px(400, L(400));   /* the 16th picture stands on the 15th's clear */
+    const int ok = near565(top, 0x80800080) && near565(hid, 0x80000080) && near565(map, 0x80008000) && near565(low, 0x80000080) && clr == 12 && v1 >= v0 && ta_guard_n == g0 && ta_last.flushes == 1;
+    printf("PVRSTRM: case 43 top %04x masked %04x map %04x ground %04x clears that are no scene %u of 12, copies %u, VRAM free %u -> %u guard %u flushes %u: %s\n", (unsigned)top, (unsigned)hid,
+           (unsigned)map, (unsigned)low, (unsigned)clr, (unsigned)bg, (unsigned)v0, (unsigned)v1, (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
 static pvr_ptr_t hog_vram(void) {   /* leaves 400 KiB: no room for one more capture (600 KiB) */
     pvr_wait_ready(); pvr_wait_render_done();
     const uint32_t n = pvr_mem_available();
@@ -880,6 +921,7 @@ int main(int argc, char **argv) {
     bad += case_trim();
     bad += case35();
     bad += case37();
+    bad += case43();
     printf("PVRSTRM: %s\nPVRSTRM: done\n", bad ? "FAIL" : "PASS");
     for (;;) thd_sleep(100);
     return 0;
