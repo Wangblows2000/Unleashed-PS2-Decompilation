@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Stability set of a game disc: 18 acts (day and night) with real play, a pause and a death each, and the nine bosses, in four chains from one title state.
+
+usage (ports/dreamcast, after env.sh): stability.py DISC_DIR OUT [--short] [--places N] [--only 0x06,0x4E,...] [--read]
+  DISC_DIR  holds gdi/disc.gdi and unleashed.elf          OUT  wiped first: a run a chain, table.txt, sheet*.png
+  --short   20 s of play an act and a boss (else 50 and 45), pause and death in every second act (about half the fields)
+  --read    only the table again, from the runs in OUT
+Each stage is started from the one before (sweep_pad.py's request), so every change of stage counts too. A chain that stops goes on behind the stage that
+stopped it, from the title state; a stage that did not even load is tried once more from there (then the change was at fault, not the stage).
+Core: FLYCAST_DIR (default ~/Downloads/saturncast-linux-x64/gate-keep: reports misaligned accesses). Exit status 0: nothing red. docs/TESTING.md."""
+import argparse, os, re, shutil, subprocess, sys, threading, time
+PORT = os.getcwd(); sys.path[:0] = [PORT + '/tests/stage', PORT + '/tools/input']   # (this file itself may lie elsewhere)
+import sweep_pad as sw
+from stage_pad import stage, AREAS
+
+BOSS = {0x0A: 'Beetle', 0x16: 'Raybird', 0x28: 'Lancer', 0x2E: 'Gaia 1', 0x3A: 'Moray', 0x46: 'Phoenix', 0x4C: 'Keeper', 0x57: 'Dragoon', 0x58: 'Gaia 2'}
+# act 1 of every area (the bench rows) and the second act of four; a boss between acts, day and night in turn
+LANES = [[0x06, 0x36, 0x0A, 0x4E, 0x12, 0x57, 0x07], [0x18, 0x3C, 0x28, 0x1E, 0x4F, 0x4C, 0x0C], [0x24, 0x30, 0x2E, 0x54, 0x16, 0x43, 0x19], [0x2A, 0x42, 0x46, 0x48, 0x3A, 0x58]]
+RED = re.compile(r'^FAULT|GUARD|^HANG|PVR HANG|HEAP EXHAUSTED|^GAME: (MISSING|raw PS2|null|PS2 instruction)|DISC: read .* failed|cold: page .* wrong|is wrong \(file|OVL: .* checksum|re-read MISMATCH|FATAL|exit -> halted|kernel panic')
+PLY = '0x00875DE4'                                          # -> the player's body; +0x54, +0xB4: its height
+TRACES = sw.TRACES + ['0x00873338 pauseflags', '0x00872F48,0x94,0x170,0xDF0 rings']
+
+
+def act(tag, night, fields, full):
+    """running, boosting, jumping, turning by day; combos too at night; then a pause and a death (at night a restart), and play goes on"""
+    fight = ['press X 6 20'] * 3 + ['press Y 6 40', 'press X 6 20', 'press A 6 20', 'press X 6 30', 'press B 6 30']
+    run = ['press A 6 30', 'hold X', 'wait 90', 'release X', 'stick -110 -90', 'wait 60', 'press A 6 10', 'press A 6 40']
+    blk = ['stick 0 -128', 'wait 90'] + (fight if night else run) + ['stick 110 -90', 'wait 60', 'stick 0 -128'] + (run if night else ['press B 6 30', 'press Y 6 30', 'wait 60']) + ['stick 0 127', 'wait 30', 'stick 0 -128', 'wait 40']
+    L = ['mark bench:run_start ' + tag]; n = max(1, fields // 600)
+    for i in range(n):
+        L += blk + (['png %s_p%d' % (tag, i)] if i in (0, n - 1) else [])
+        if full and i == (n - 1) // 2:
+            L += ['release', 'mark stab:pause ' + tag, 'press_until START mem 0x00873338 & 4 every 120 timeout 600 soft', 'wait 90', 'png %s_pause' % tag,
+                  'press_until A mem 0x00873338 !& 4 every 120 timeout 900 soft', 'wait 60', 'mark stab:death ' + tag]
+            # by day a fall; at night the Werehog falls for ever: the pause menu's restart (its answers: tests/input/game/story_pause.pad)
+            L += ['press_until START mem 0x00873338 & 4 every 120 timeout 600 soft', 'wait 120', 'press DOWN 20 60', 'press A 20 240', 'press RIGHT 20 60', 'press A 20 0', 'wait 300'] if night else \
+                 ['poke %s,0x%X 0xC53B8000' % (PLY, o) for o in (0x54, 0xB4)] + ['wait 300']
+            L += ['press_until A mem 0x00872CAC,0x1C == 8 every 120 timeout 3000 soft', 'wait 100', 'mark stab:again ' + tag]
+    return L + ['release', 'mark bench:run_end ' + tag, 'wait 30']
+
+
+def boss(tag, fields):
+    blk = ['stick 0 -128', 'wait 90', 'press A 6 30', 'hold X', 'wait 90', 'release X', 'stick -110 -90', 'wait 60', 'press A 6 40', 'stick 110 -90', 'wait 60', 'stick 0 -128',
+           'press B 6 30', 'press Y 6 30', 'press X 6 20', 'press X 6 20', 'wait 30']
+    L = ['mark bench:run_start ' + tag]; n = max(1, fields // 540)
+    for i in range(n): L += blk + (['png %s_p%d' % (tag, i)] if i in (0, n - 1) else [])
+    return L + ['release', 'mark bench:run_end ' + tag, 'wait 30']
+
+
+def pad(units, short, syms):
+    L = ['set timeout 3600', 'expect "MMU check ok"'] + ['trace ' + t for t in TRACES]
+    if 'dc_perf_held' in syms: L.append('trace 0x%08X held' % syms['dc_perf_held'])
+    L += [sw.BOOT, 'mark title_ready']
+    for i, sid in enumerate(units):
+        tag = 'u%02X' % sid; s = sw.segment('0x%02X' % sid, i == 0, 0); s = '\n'.join(s).split('\n'); s = s[:next(k for k, x in enumerate(s) if x.startswith('mark bench:run_start'))]
+        L += [x for x in s if x != 'wait 600' and not (x.startswith('png') and not x.endswith('_loaded'))]
+        L += boss(tag, 1080 if short else 2700) if sid in BOSS else act(tag, stage(sid)[2], 1200 if short else 3000, not short or (sid // 6 + stage(sid)[2]) % 2 == 0)
+    return '\n'.join(L + ['end']) + '\n'
+
+
+def marks(d):
+    """tag -> {mark: field} of a run, and its last field"""
+    m = {}; last = 0
+    for l in open(d + '/input.log', errors='replace'):
+        p = re.match(r'field (\d+) (?:mark (?:bench|stab):(\w+) (u[0-9A-F]{2})\b)?', l)
+        if p: last = int(p[1]); p[3] and m.setdefault(p[3], {}).setdefault(p[2], last)
+    return m, last
+
+
+def chain(a, k, units, state, out):
+    """runs the units; False back: stopped"""
+    n = 0; again = set()
+    while units:
+        d = '%s/lane%d_%d' % (a.out, k, n); open(d + '.pad', 'w').write(pad(units, a.short, a.syms)); st = ['--save-state', state + '@title_ready'] if k == 0 and n == 0 else ['--load-state', state]
+        with open(d + '.log', 'w') as f:
+            rc = subprocess.run([sys.executable, 'tools/input/run_script.py', d + '.pad', a.disc + '/gdi/disc.gdi', '--out', d, '--wall', '3600', '--png-every', '0'] + st, stdout=f, stderr=f, stdin=subprocess.DEVNULL, cwd=PORT).returncode
+        if os.path.exists(d + '/audio.wav'): os.remove(d + '/audio.wav')
+        out.append((d, list(units), rc)); n += 1
+        if rc == 0 or not os.path.exists(d + '/input.log'): return
+        m, _ = marks(d); seen = [u for u in units if 'poke' in m.get('u%02X' % u, {})]
+        if not seen: return                                  # not even the title: nothing to go on with
+        u = seen[-1]
+        if 'loaded' not in m['u%02X' % u] and u != units[0] and u not in again: again.add(u); units = units[units.index(u):]
+        elif 'run_end' in m['u%02X' % u] and u == units[-1]: return
+        else: units = units[units.index(u) + 1:]
+
+
+def judge(runs, elf):
+    rows = []; red = 0
+    for d, units, rc in runs:
+        if not os.path.exists(d + '/input.log'): rows.append('%s: no run (%s)' % (os.path.basename(d), open(d + '.log', errors='replace').read().strip().split('\n')[-1][:150])); red += 1; continue
+        m, last = marks(d); tr = {}
+        for l in open(d + '/memtrace.csv', errors='replace'):
+            p = l.strip().split(',')
+            if len(p) == 3 and p[0].isdigit(): tr.setdefault(p[1], []).append((int(p[0]), int(p[2])))
+        ser = [(int(p[0]), p[1]) for p in (l.rstrip('\n').split('\t', 1) for l in open(d + '/serial_fields.txt', errors='replace')) if len(p) == 2 and p[0].isdigit()]
+        got = [u for u in units if 'poke' in m.get('u%02X' % u, {})]
+        for i, u in enumerate(got):
+            t = m['u%02X' % u]; b = t['poke']; e = m['u%02X' % got[i + 1]]['poke'] if i + 1 < len(got) else last; no, area, night, typ = stage(u); bad = []
+            r0, r1 = t.get('run_start'), t.get('run_end', e); up = [f for f, _ in tr.get('updates', []) if r0 and r0 <= f <= r1]; wait = max((y - x for x, y in zip([r0] + up, up + [r1])), default=0) if r0 else 0
+            lines = [s for f, s in ser if b <= f < e]; miss = sum(s.startswith('PVRTEX MISS') for s in lines); sm = [v for f, v in tr.get('ms_state', []) if f >= t.get('death', 1 << 30) and f <= r1]
+            held = [v for f, v in tr.get('held', []) if f < e]; held0 = [v for f, v in tr.get('held', []) if f < b]; held = (held[-1] if held else 0) - (held0[-1] if held0 else 0)
+            paused = any(v & 4 for f, v in tr.get('pauseflags', []) if 'pause' in t and t['pause'] <= f <= t.get('death', e))
+            left = next((k for k, v in enumerate(sm) if v != 8), None); died = 'NO' if left is None else 'back' if 8 in sm[left:] else 'NOT BACK'   # MActionSonic's state: 8 play, 10 back after a fall, 11 and 0-7 the restart
+            if 'again' in t and died == 'NOT BACK': bad.append('no play after the death')
+            if 'loaded' not in t: bad.append('NOT LOADED')
+            elif 'run_end' not in t: bad.append('STOPPED at field %d' % last)
+            if wait > 300: bad.append('stood still %d fields' % wait)
+            bad += sorted({s[:110] for s in lines if RED.search(s) and 'no FATAL' not in s})[:3]
+            if held: bad.append('K %d' % held)
+            if miss: bad.append('%d textures missing' % miss)
+            for p in sorted(x for x in os.listdir(d) if re.match('u%02X_p[0-9]+[.]png' % u, x)):
+                from PIL import Image
+                try: c = max(Image.open(d + '/' + p).convert('RGB').resize((160, 120), 0).getcolors(20000))[0] / 192
+                except OSError: bad.append(p + ' unreadable'); continue
+                if c > 90: bad.append('%s: %d %% one colour' % (p, c))
+            red += bool(bad)
+            rows.append('%-3s 0x%02X %-10s %5s %5.0f %6d %6.2f %6d  %-5s %-8s %s' % ('RED' if bad else 'ok', u, BOSS.get(u) or '%s %d %s' % (AREAS[area], typ + 1, 'night' if night else 'day'), '%.0f' % ((t['loaded'] - b) / 60) if 'loaded' in t else '-',
+                        (r1 - r0) / 60 if r0 else 0, len(up), (r1 - r0) / max(1, len(up)) if r0 else 0, wait, 'yes' if paused else 'NO' if 'pause' in t else '-', died if 'death' in t else '-', '; '.join(bad)))
+        if rc and not any(r.startswith('RED') for r in rows[-len(got) or None:]): red += 1; rows.append('RED %s rc %d: %s' % (os.path.basename(d), rc, ' '.join(l.strip() for l in open(d + '.log', errors='replace') if 'RESULT' in l)[:250]))
+    tr = subprocess.run([sys.executable, 'tools/input/traps.py', elf, '--read'] + [d for d, _, _ in runs if os.path.exists(d + '/stderr.txt')], cwd=PORT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout.strip().split('\n')
+    red += any(re.match('MISALIGN|FPMODE', x) for x in tr)
+    return rows, red, tr
+
+
+def sheets(runs, out):
+    from PIL import Image, ImageDraw
+    P = sorted((os.path.join(d, x) for d, _, _ in runs if os.path.isdir(d) for x in os.listdir(d) if re.match(r'u[0-9A-F]{2}_(p\d+|pause)[.]png', x)), key=os.path.basename)
+    for k in range(0, len(P), 48):
+        s = Image.new('RGB', (8 * 240, 6 * 194)); w = ImageDraw.Draw(s)
+        for i, p in enumerate(P[k:k + 48]):
+            x, y = i % 8 * 240, i // 8 * 194; w.text((x + 3, y + 1), os.path.basename(p)[:-4], fill='white')
+            try: s.paste(Image.open(p).convert('RGB').resize((240, 180)), (x, y + 14))
+            except OSError: pass
+        s.save('%s/sheet%d.png' % (out, k // 48))
+    return (len(P) + 47) // 48
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('disc'); ap.add_argument('out'); ap.add_argument('--short', action='store_true'); ap.add_argument('--places', type=int, default=4); ap.add_argument('--only'); ap.add_argument('--read', action='store_true')
+    a = ap.parse_args(); a.disc = os.path.abspath(a.disc); a.out = os.path.abspath(a.out); elf = a.disc + '/unleashed.elf'; t0 = time.time()
+    a.syms = {p[2].lstrip('_'): int(p[0], 16) for p in (l.split() for l in subprocess.run(['sh-elf-nm', elf], stdout=subprocess.PIPE, text=True).stdout.splitlines()) if len(p) == 3 and p[2] == '_dc_perf_held'}
+    lanes = [list(x) for x in LANES]
+    if a.only: only = [int(x, 0) for x in a.only.split(',')]; lanes = [only[i::a.places] for i in range(a.places)]
+    elif a.places != 4: every = [u for l in lanes for u in l]; lanes = [every[i::a.places] for i in range(a.places)]
+    lanes = [l for l in lanes if l]
+    if a.read:
+        runs = []
+        for f in sorted(os.listdir(a.out)):
+            if f.endswith('.pad'):
+                d = a.out + '/' + f[:-4]; res = d + '/result.txt'; runs.append((d, [int(x, 16) for x in re.findall(r'mark bench:run_start u([0-9A-F]{2})', open(d + '.pad').read())], 0 if os.path.exists(res) and 'PASS' in open(res).read() else 1))
+    else:
+        shutil.rmtree(a.out, ignore_errors=True); os.makedirs(a.out)
+        e = os.environ; g = os.path.expanduser('~/Downloads/saturncast-linux-x64/gate-keep')
+        for k, v in (('FLYCAST_DIR', g), ('FLYCAST_PRIO', '1'), ('DCPORT_NICE', '0'), ('LP_NUM_THREADS', '2'), ('FLYCAST_MEM', '700')): e.setdefault(k, v)
+        state = a.out + '/title.state'; res = [[] for _ in lanes]; T = []
+        for k, l in enumerate(lanes):
+            if k == 1:
+                while T[0].is_alive() and not os.path.exists(state): time.sleep(2)
+                time.sleep(2)
+                if not os.path.exists(state): break          # the title was not reached: chain 0 says why
+            t = threading.Thread(target=chain, args=(a, k, l, state, res[k])); t.start(); T.append(t)
+        for t in T: t.join()
+        if os.path.exists(state): os.remove(state)
+        runs = [r for l in res for r in l]
+    rows, red, tr = judge(runs, elf); want = sum(map(len, lanes)); n = len({r.split()[1] for r in rows if ' 0x' in r}); red += n < want and not a.read
+    text = ['    stage          load s  play  updates f/upd  still  pause death         (still: longest time without a game update, in fields)'] + rows + tr + \
+           ['%d sheets; %d of %d stages, %d red, %.0f min' % (sheets(runs, a.out), n, want, red, (time.time() - t0) / 60), 'STABILITY ' + ('RED' if red else 'OK (pictures still to be looked at)')]
+    open(a.out + '/table.txt', 'w').write('\n'.join(text) + '\n'); print('\n'.join(text)); return 1 if red else 0
+
+
+if __name__ == '__main__': sys.exit(main())
