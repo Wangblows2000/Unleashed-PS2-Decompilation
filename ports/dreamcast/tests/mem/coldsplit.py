@@ -14,6 +14,7 @@ usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR .
              objects (src/mem/dc_cold.c: the gameplay core pages [__cold_tier_play, __cold_tier_play2) are pinned in stages);
              function sections (VU1) ranked before "#tier menu" come first after the game code, as
              [__cold_vu1_play, __cold_vu1_play_end) (pinned with the gameplay cluster too)
+             and the ranked ones behind them up to __cold_vu1_more_end (read ahead in play like the event tier)
   --textorder  placement of the resident functions of the frame loop for the 8 KiB direct-mapped I-cache (src/gametext/text_order.txt,
              written by tools/prof/order_text.py from a cache simulator trace): function names, one per line.
              Native functions (.text.<name>) come first in .text, then BEGIN.o, the listed resident game
@@ -369,7 +370,10 @@ def main():
     body += ['    __cold_vu1_play = .;']
     segment(vplay, body)
     body += ['    __cold_vu1_play_end = .;']
-    segment([fs for fs in cold_secs if srank(fs) >= menu_rank], body)
+    # up to __cold_vu1_more_end: the programs ranked behind "#tier menu" (stages and bosses that run them translated); dc_cold.c reads them ahead in play
+    segment([fs for fs in cold_secs if menu_rank <= srank(fs) < 1 << 30], body)
+    body += ['    __cold_vu1_more_end = .;']
+    segment([fs for fs in cold_secs if srank(fs) >= max(menu_rank, 1 << 30)], body)
     if tier_at: print('coldsplit: tiers start at .cold page ' + ', '.join('%s %.2f' % (t, (a - VMA) / 65536.0) for t, a in tier_at)
                       + '; game code ends at %.2f' % ((pos_game - VMA) / 65536.0))
     print('coldsplit: no unit straddles a 64 KiB page: %d units moved up to fill page ends (same tier), %d page starts '

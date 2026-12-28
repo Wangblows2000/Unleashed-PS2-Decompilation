@@ -28,3 +28,4 @@ build-mem/l2policy_host
 awk '/^unsigned dc_pvrmem_span\(/{f=1} f{print} f&&/^}/{exit}' src/mem/dc_pvrmem.c > build-mem/pvrspan_body.inc
 gcc -O1 -g -Wall -Wno-address -Wno-unused -Wno-misleading-indentation -fsanitize=address,undefined -Ibuild-mem tests/mem/l2file_host.c -o build-mem/l2file_host
 build-mem/l2file_host ${L2SEEDS:-300}
+build-mem/l2file_host 7                                                          # an odd number: with microcode pages in the event sweep

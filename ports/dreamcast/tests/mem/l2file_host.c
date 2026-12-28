@@ -730,10 +730,12 @@ static int d_busy; int dc_disc_idle(void) { return !d_busy; }
 /* the event tier: read last, over file pages nobody asked for only; the raw tier takes its slots back at once, and then the drive comes to rest */
 static void ev_slot(uint32_t s, uint32_t pg) { if (l2_page[s] != 0xFFFF) l2_drop(s); l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); vtag[blk(l2s[s])] = l2_sum[s] = PTAG(pg); l2_fl[s] = l2_flip; }
 static void ev_poll(uint32_t n) { while (n--) { if (!next_f) { fpg[0] = 47; ftag[0] = 0xFFFF; } next_keep();   /* a frame to read into */ if (next_f) { next_rq.state = DC_DISC_REQ_OK; next_poll(); } } }
-static void events(void) {
+/* vm: the first two of the four pages are microcode behind the plays' (vm_pg), the sweep and the ranks treat them alike */
+#define EVS(on) (vm_n = (on) && vm ? 2 : 0, vm_pg = 52, ev_pg = 52 + 2 * vm, ev_n = (on) ? 4 - 2 * vm : 0)
+static void events(uint32_t vm) {
     fk_zero(); for (uint32_t i = 1; i < 6; i++) { fk_name(i, 700 + i, 0); }
     const uint32_t ep = ev_pg, en = ev_n, wn = warm_n, nn = next_n, L = L2_HEAD, F = FK_BASE + 1;
-    play_on = 1; six(26, 51); next_n = 0; warm_n = 0; ev_pg = 52; ev_n = 4; vu_n = 0; next_f = NULL;
+    play_on = 1; six(26, 51); next_n = 0; warm_n = 0; EVS(1); vu_n = 0; next_f = NULL;
     memset(l2_of, 0, sizeof l2_of); memset(play_pi, 0, sizeof play_pi); memset(ev_try, 0, sizeof ev_try); memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last);
     memset(fk_pl, 0, sizeof fk_pl); memset(fk_ls, 0, sizeof fk_ls); memset(fk_ah, 0, sizeof fk_ah); memset(fk_in, 0, sizeof fk_in); fk_npl = 0;
     for (uint32_t k = 0; k < NFR; k++) { fpg[k] = 0xFFFFFFFFu; ftag[k] = 0xFFFF; fpinned[k] = 0; }
@@ -762,7 +764,7 @@ static void events(void) {
     }
     if (n_read == r0 || n_read - r0 > 5) FAIL("events: %u reads after the first three (four pages, two each)", n_read - r0);
     /* the raw tier takes a next page's idle slot, not a file page nobody asked for; the sweep does not fetch the next page back over a file page */
-    { const uint32_t np = next_pg, wp = warm_pg; next_pg = warm_pg = 40; next_n = warm_n = 1; ev_n = 0;
+    { const uint32_t np = next_pg, wp = warm_pg; next_pg = warm_pg = 40; next_n = warm_n = 1; EVS(0);
       for (uint32_t i = 0; i < 2; i++) { uint32_t s = L; while (l2s[s]) s++; l2s[s] = vm_alloc(); l2_page[s] = 0xFFFF; l2_nv++; ev_slot(s, i ? 40 : F + 3); l2_fl[s] = l2_flip - 100u; }
       const uint32_t a = dc_cold_l2_give(0, ~0u); if (!a || l2_of[40] || !l2_of[F + 3]) FAIL("raw: a file page went, or nothing"); if (a) pvr_mem_free((void *)(uintptr_t)a);
       if (dc_cold_l2_give(0, ~0u)) FAIL("raw: a file page given");
@@ -770,14 +772,14 @@ static void events(void) {
       /* a file page dropped in play takes the slot of one nobody asked for */
       play_pi[52] = 1; PUT(777); if (!HELD(777) || l2_of[F + 3] || !l2_of[F]) FAIL("raw: a page dropped now was refused");
       { const uint32_t s = l2_of[FK_BASE + fk_find(777, 0)] - 1u; l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
-      play_pi[52] = 0; next_pg = np; warm_pg = wp; next_n = warm_n = 0; ev_n = 4; }
+      play_pi[52] = 0; next_pg = np; warm_pg = wp; next_n = warm_n = 0; EVS(1); }
     /* the game's own code, paged in this play, takes an event page's slot */
     { uint32_t s = L; while (l2s[s]) s++; l2s[s] = vm_alloc(); l2_page[s] = 0xFFFF; l2_nv++; ev_slot(s, 52); play_pi[51] = 1; ftg[0] = PTAG(51);
       if (!l2_file(51, (const void *)(uintptr_t)FBASE) || l2_of[52]) FAIL("events: the play's code found no slot"); }
     l2_nv -= L2_FLOOR;
     for (uint32_t s = L; s < L2_MAX; s++) if (l2s[s]) { if (l2_page[s] != 0xFFFF) l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     memset(fk_pl, 0, sizeof fk_pl); memset(fk_ls, 0, sizeof fk_ls); memset(fk_ah, 0, sizeof fk_ah); memset(play_pi, 0, sizeof play_pi); memset(ev_try, 0, sizeof ev_try);
-    ev_pg = ep; ev_n = en; warm_n = wn; next_n = nn;
+    vm_n = 0; ev_pg = ep; ev_n = en; warm_n = wn; next_n = nn;
 }
 /* a play counts every file page the game asks for once: the ones no slot holds too, not the bases of deltas, not a page twice whose key was given away */
 static void asked(void) {
@@ -819,7 +821,7 @@ static void oneshot(void) {
     play_on = 0; memset(play_pi, 0, sizeof play_pi);
 }
 /* which slot l2_file takes: 6 victim slots, the frames hold pages 30..45 */
-static void policy(void) {
+static void policy(uint32_t vm) {
     run(1); started = 0; memset(pk_e, 0, sizeof pk_e); memset(pk_b, 0, sizeof pk_b); memset(pk_fr, 0, sizeof pk_fr); pk_n = pk_short = 0;   /* these cases are about slots */
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); fk_zero(); memset(fk_in, 0, sizeof fk_in); memset(fk_ah, 0, sizeof fk_ah); memset(l2_of, 0, sizeof l2_of);
@@ -862,7 +864,7 @@ static void policy(void) {
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) if (l2s[s] && l2_page[s] != 0xFFFF && l2_page[s] != 25) { l2_drop(s); l2_page[s] = (uint16_t)(24 + s - L2_HEAD + (24 + s - L2_HEAD >= 25)); l2_of[l2_page[s]] = (uint8_t)(s + 1); }
     next_n = 8;
     if (l2_room(31, 0)) FAIL("policy: a next page asks for the slot of another one");
-    next_n = 5; moves(); ranks(); asked(); ahead(); rawslots(); events(); six(50, 51);
+    next_n = 5; moves(); ranks(); asked(); ahead(); rawslots(); events(vm); six(50, 51);
     play_on = 0; next_n = 5;
     uint32_t n = 0;
     while (dc_cold_l2_yield()) n++;
@@ -871,7 +873,7 @@ static void policy(void) {
 int main(int argc, char **argv) {
     uint32_t n = argc > 1 ? (uint32_t)atoi(argv[1]) : 300;
     for (uint32_t s = 1; s <= n && !fails; s++) run(s);
-    if (!fails) { readahead(); oneshot(); policy(); }
+    if (!fails) { readahead(); oneshot(); policy(n & 1); }
     if (!fails && !n_ahead) FAIL("no page was read ahead");
     printf("l2file_host: %u further parts by their own miss, %u frames filled up, %u parts L2 had lost, %u pages lost before their frame was mapped\n", n_part, n_fillup, n_orphan, n_gone);
     if (!n_part || !n_fillup) FAIL("no part was copied");
