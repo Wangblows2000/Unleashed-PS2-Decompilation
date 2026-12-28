@@ -23,14 +23,12 @@ build)
   F="$KOS_CFLAGS -g0 -O2 -DDC_VU1_NO_TRACE -I$P -I$S/src -I$S/src/pvr -Itests/vu1 -isystem third_party/sh4zam/include $RUNFL"
   if [ -n "$REUSE" ]; then cp $REUSE/*.o $O/; shift $#; else
   for f in dc_vu1 dc_vu1_native dc_vu1_native2 dc_vu1_native_sh4 dc_sd dc_sd_sh4 $(ls $P/dc_strip*.c $P/dc_skin*.c | xargs -rn1 basename -s .c); do kos-cc $F $([ $f != dc_strip ] || echo -Os) -c $P/$f.c -o $O/$f.o & [ $(jobs -r | wc -l) -lt ${J:-3} ] || wait -n; done
-  [ ! -f $P/dc_sqrun.h ] || kos-cc $F -c $P/dc_sqmmu.c -o $O/dc_sqmmu.o
   kos-cc $F -c $S/src/pvr/pvr_ta.c -o $O/pvr_ta.o; kos-cc $F -c $S/src/dma/dc_dma.c -o $O/dma.o; kos-cc $F -DVMC_VIF1RUN -c tests/vu1/vmc.c -o $O/vmc.o
   fi
   kos-cc $F -c tests/pvr/pvrtest_run.c -o $O/t.o; wait
   [ -n "$REUSE" ] || { echo '.section .data'; for i in 0 1 2 3 4; do echo ".balign 32"; echo ".global _run_c$i"; echo "_run_c$i:"; c=${1:-}; [ $# = 0 ] || shift; [ -z "$c" ] || echo ".incbin \"$c\""; done; } > $O/c.S; [ -n "$REUSE" ] || kos-cc -c $O/c.S -o $O/c.o
   X=; grep -q gs_pvr_vu_run_open $P/dc_strip.c && X=,--wrap=gs_pvr_vu_run,--wrap=gs_pvr_vu_run_open
   ! grep -q dc_strip_go $P/dc_strip.c || X=$X,--wrap=dc_strip_go
-  [ ! -f $P/dc_sqrun.h ] || X=$X,--wrap=mmu_set_sq_addr,--wrap=mmu_init_basic,--wrap=dc_strip_fq,--wrap=dc_strip_nq,--wrap=dc_strip_hq   # strips through the store queues
   kos-cc -o $O/t.elf -Wl,--wrap=ta_scene,--wrap=ta_send_list,--wrap=pvr_begin_queued_render$X $O/*.o ${OBJ:-build-vu1/sh4/O2}/vu1_gen_*.o -lm; [ -n "$KEEP" ] || rm -f $O/*.o $O/c.S ;;
 run)
   OUT=$O/run WALL=${WALL:-600} TMO=${TMO:-660} ionice -c3 tools/run_flycast.sh $O/t.elf ${FIELDS:-9000} 'PVRRUN: done' > $O/run.txt 2>&1 || true

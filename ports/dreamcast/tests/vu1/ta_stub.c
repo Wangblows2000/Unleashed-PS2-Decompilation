@@ -9,10 +9,6 @@
 #include <stdint.h>
 #include <string.h>
 #include "dc_vu1_ta.h"
-#if defined(__sh__) && __has_include("dc_sqrun.h")
-#include "dc_sqrun.h"
-dc_sqs_t dc_sqs;                                        /* no store-queue window: the cached loops */
-#endif
 
 #ifndef TA_STUB_CH
 #define TA_STUB_CH 8

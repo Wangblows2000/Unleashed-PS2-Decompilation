@@ -14,9 +14,6 @@
 #include <dc/pvr.h>
 #include <sh4zam/shz_mem.h>
 #include "../pvr/pvr_ta.h"
-#ifdef DC_VU_SH4
-#include "dc_sqrun.h"
-#endif
 #endif
 #ifdef DC_NOSTATS
 #define ST(x) ((void)0)
@@ -383,36 +380,6 @@ AI void uv_pack(uint32_t *d, uint32_t n) {
 /* what n entries still in the cache get behind the loops: the punch-through list's alpha, 16-bit u v */
 #define POST __builtin_expect((uint32_t)(S.at != NULL) | S.u16, 0)
 NI void post(uint32_t *const d, const uint32_t n) { if (S.at) ptab(d, n); if (S.u16) uv_pack(d, n); }
-/* n entries that need no colours of the lights, whole: by the store queues where nothing has to touch them again (dc_sqrun.h), else in the cache, and what comes behind */
-NI void put_strips(const uint32_t *r, uint32_t *d, const uint32_t *ends, uint32_t n) {
-    const uint32_t h = S.u16 == 2;
-    if ((n >= DC_SQ_MIN) & (h | !POST)) {
-        dc_sqloop_t *const f = h ? dc_strip_hq : S.k.fogmask ? dc_strip_fq : dc_strip_nq;
-        for (;;) {
-            uint32_t m = n, w = 0, *c = NULL;
-            if (n > DC_SQ_MAX) {                                  /* (over a pool chunk's end: interrupts are off no longer than for a chunk) */
-                m = 0; c = (uint32_t *)ends;
-                do {
-                    const uint32_t e = *c++;
-                    m += (fu((float)(int32_t)(e & ~(e >> 1))) >> 23) - 126;       /* its highest bit is its last entry's (the bit below cleared: not rounded up) */
-                } while (m <= DC_SQ_MAX - 26);
-                w = *c; *c = 0;
-            }
-            const uint32_t ok = dc_sq_run(f, &S.k, r, d, ends, m, 0);
-#ifdef DC_BENCH
-            if (ok) dc_sq_check(h ? dc_strip_h : S.fn, &S.k, r, d, ends, m, h);
-#endif
-            if (c) *c = w;
-            if (!ok) break;
-            r += 5 * m; d += 8 * m; ends = c;
-            if (!(n -= m)) return;
-            if (n < DC_SQ_MIN) break;                             /* (dc_sq_run throws out two lines a round: never 1) */
-        }
-    }
-    if (h) { dc_strip_h(&S.k, r, d, ends); return; }
-    S.fn(&S.k, r, d, ends);
-    if (POST) post(d, n);
-}
 /* before a run on h is opened: what gs_pvr_vu_run_open asks of its u v (4095 is that or more, 0 an older converter's: not known) */
 AI void uv_max(const dc_nm1_t *const h, const uint32_t fam) {
     S.um = 3.0e38f;
@@ -1284,11 +1251,10 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
                 if (m) {
                     *cp = 0;
                     if (__builtin_expect(xe != 0, 0)) { dc_strip_xm(S.M); xe = 0; }
-                    if (lit) {
-                        S.fn(&S.k, q, d, ends);
-                        for (uint32_t i = 0, g = fam & DC_STRIP_ENV ? LIGHT_MAX : m; i < m; i += g) light(q + sw * i, d + 8 * i, m - i < g ? m - i : g);
-                        if (POST) post(d, m);
-                    } else put_strips(q, d, ends, m);
+                    const int own = !lit && S.u16 == 2;
+                    (own ? dc_strip_h : S.fn)(&S.k, q, d, ends);
+                    if (lit) for (uint32_t i = 0, g = fam & DC_STRIP_ENV ? LIGHT_MAX : m; i < m; i += g) light(q + sw * i, d + 8 * i, m - i < g ? m - i : g);
+                    if (!own && POST) post(d, m);
                     if (__builtin_expect(S.od, 0)) zdep(q, d, m, sw);
                     d += 8 * m; q += sw * m; ne += m;
                 }
@@ -1519,7 +1485,8 @@ NI const uint32_t *chain(chain_t *const q, plain_t *const L) {
     const uint32_t n = (uint32_t)(d - q->d) >> 3;
     *c = 0;
     L->nd += (uint32_t)(c - q->ends); L->ne += n; L->nv += n; L->d = d;
-    put_strips(q->r, q->d, q->ends, n);
+    if (__builtin_expect(S.u16 == 2, 0)) dc_strip_h(&S.k, q->r, q->d, q->ends);
+    else { S.fn(&S.k, q->r, q->d, q->ends); if (POST) post(q->d, n); }
     return q->r + 5 * n;
 }
 /* a batch of n records that is not drawn, behind those in q: these go first, for their records lie side by side, and q begins again behind it */
@@ -1696,7 +1663,8 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
                 const uint32_t *const p = *pp;
                 uint32_t *const d = L.d;
                 L.nd = nb; L.ne = L.nv = n; L.lu = a - 16 * b; L.lb = b; L.d = d + 8 * n;
-                put_strips(p, d, ends, n);
+                if (__builtin_expect(S.u16 == 2, 0)) dc_strip_h(&S.k, p, d, ends);
+                else { S.fn(&S.k, p, d, ends); if (POST) post(d, n); }
                 *pp = p + 5 * n;
                 plain_end(&L, p + 5 * n - 1, nb);
                 return nb;

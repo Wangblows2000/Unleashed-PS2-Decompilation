@@ -11,7 +11,7 @@ WATCH  ?=
 #   once per second from the watchdog thread (runs, native / handed-back batches, direct TA share, ns per GS vertex; docs/VU1.md)
 # GS->PVR backend (src/pvr, docs/PVR.md; API src/platform/dc_gs_pvr.h; the v1 src/platform/dc_gs_pvr.c is deleted); its TA and
 # texture DMA use the shared queue of src/dma/dc_dma.c (already in SRCS below).
-SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(BENCH)),,src/platform/dc_bench.c src/platform/dc_sqbench.c) $(if $(filter 1,$(NOSTATS) $(BENCH)),src/platform/dc_crumb.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
+SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(BENCH)),,src/platform/dc_bench.c) $(if $(filter 1,$(NOSTATS) $(BENCH)),src/platform/dc_crumb.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
           src/pvr/gs_pvr.c src/pvr/pvr_ta.c src/pvr/dc_gfx_policy.c
 SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
 SRCS   += src/prof/dc_hud.c   # always-on perf line (src/prof/dc_hud.c; legend there)

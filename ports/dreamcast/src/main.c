@@ -57,9 +57,6 @@ int main(int argc, char **argv) {
     { extern void dc_kosfast_init(void); dc_kosfast_init(); }   /* Holly interrupt dispatcher and uptime clock (dc_kosfast.c) */
     { extern void dc_mmu_check(void); dc_mmu_check(); }
     { extern void dc_hw_watch_start(void); dc_hw_watch_start(); }   /* on-screen hang report (dc_hwwatch.c) */   /* SH-4 TLB-miss exceptions present, else message + halt (dc_mmucheck.c) */
-#ifdef DC_BENCH
-    { extern void dc_sq_selftest(void); dc_sq_selftest(); }     /* strips by the store queues: dc_sqbench.c */
-#endif
 #ifdef DC_RELEASE
     /* release (make dist): no self-tests or boot diagnostics. dc_disc_init starts the GD-ROM reader; the original game
      * loads the ONEPS2.AFS partition itself. */

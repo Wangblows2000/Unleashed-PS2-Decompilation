@@ -1262,31 +1262,12 @@ The four suggested cuts, against the kernels:
   beside an FP op costs ~3.8 ns on flycast, so keeping them in the XF bank or loading FMOV.D pairs saves < 0.1 us (pairs: done, exact cut 3).
 - Store queues: pass 4 fills the TA pool with movca.l (no read before the write). Store queues straight to the TA FIFO
   replace the PVR side's pool-to-FIFO step, so they belong with the gs_pvr_vu interface. Store queues into the RAM
-  pool: "Strip entries through the store queues" below.
-
-### Strip entries through the store queues (2026-12-28; host tests only so far, no console yet)
-**Why.** The strip loops write their 32-byte entries with MOVCA.L into `ta_pool` (128 KiB). Each entry takes a line of the direct mapped operand cache from other data and is written back later. Replay of the
-c25 data traces (eight windows): pool lines are 24-44 % of all misses; without them the other data would miss 5-17 % less, about 0.7-0.9 ms an update in most scenes, 1.7 in Gaia 1 (0x2E). An estimate and an
-upper bound: it takes every access to the pool out, and only part of the entries move.
-
-**What moves.** `dc_strip_n` / `_f` / `_h` have twins `dc_strip_nq` / `_fq` / `_hq` (dc_strip_sh4.c, macros CA, STEP, SENT) for runs of `DC_SQ_MIN` (8) entries and more that nobody has to finish afterwards: `put_strips` in dc_strip.c, called
-by strip_run (not lit), chain and plain_go. Not: lit meshes (`light()` writes colours into finished entries), near batches, `post()`, headers. Later: the skin loops `dc_skin_e*`. An entry is sent (PREF) one entry late, when its
-last word is there; the last one at the end, and a store to its queue waits until it has left. From then on the entries are memory like any other (`zdep`, `d[-8]`, the flush before the DMA).
-
-**Address.** With the MMU on the queues' addresses go through the UTLB. KOS wires 62 / 63 for `sq_lock`'s users. `__wrap_mmu_init_basic` (dc_sqmmu.c) wires one more for the pool (two if it crosses a megabyte) with KOS's `mmu_page_map_static`:
-0xE0200000 -> the pool's megabyte, never turned again. It lowers MMUCR.URB, and dc_vmem.c's flush keeps every entry from URB on. `dc_sqs.k` is the distance from a pool address to its window, 0: no window, cached loops.
-
-**Who has the queues.** There is one pair and no thread switch saves it. `dc_sq_run` (dc_sqrun.h) turns interrupts off for the run (13-30 us, 128 entries at most) and looks at the holder of KOS's store queue mutex: somebody else stopped
-in the middle of a burst holds it, then the cached loop runs. No waiting. KOS's mutex is static in its sq.c, so dc_sqmmu.c has all of that file's functions. Second net: every `sq_lock` and `sq_wait` counts `dc_sqs.gen`; has it moved over
-a run (a page fault in the loop that let another thread run), the cached loop makes the run again. The first and last words of the records are read before, so that a fault comes before the queues hold anything,
-and holder and count only behind that: the pager may wait there, and another thread may stop in its burst meanwhile. Loops and `put_strips` must lie in RAM, not in .cold (native code does; check a link with `nm`). More than 128 entries (a run over joined pool chunks) go in pieces of whole batches, 103 to 128 each: interrupts stay off for some 15 us.
-
-**Stale lines.** A dirty line of the pool written back later would lie over the new entry in RAM; a clean one would give old data to a reader. OCBI of the run's lines before the loop removes both; only lines written whole.
-
-**Proof.** `tests/sh4/sq_strip.sh`: twins against the MOVCA.L loops on the interpreter with cache, queues and interrupts (`sh4run -q`): 3,000 runs, 225,951 entries and 153,566 other bursts right; seven planted faults seen. tests/pvr/run_eq.sh links the real path. No emulator shows a
-stale line, so BENCH=1 discs carry `dc_sqbench.c`: one row under the bench table, `sq wrong/looked whole part | own their | planted x3 | cycles cached>queues` (the file's head explains it): the first five numbers must be 0 and the
-three planted ones must not be, or the row proves nothing.
-Way back: `dc_sqs.k` stays 0.
+  pool (2026-12-14, not done): with the MMU on, the SQ target is KOS's wired UTLB entry (`sq_lock`: SQ mutex +
+  `mmu_set_sq_addr` per lock, shared with pvr_prim / pvr_txr_load / spu_memload_sq), and pool lines left in the
+  operand cache by the parser's movca.l path would need OCBI first (a stale dirty line written back later
+  overwrites the SQ data). On flycast (no cache model) that is ~7 instructions per entry more than movca.l; the
+  hardware gain (no allocation / eviction in the 16 KiB operand cache, no write-back before the TA DMA) needs a
+  private wired SQ window for the pool and a measurement on real hardware.
 
 Exact cuts:
 1. UNPACK mesh entry (dc_vu1.c `dc_vu1_vifcode`, "UNPACK fast path" above): 448 -> 294 ns/v. What is left is the copy

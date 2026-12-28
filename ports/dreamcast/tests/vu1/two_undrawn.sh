@@ -70,12 +70,5 @@ int main(void) {
 C
 mkdir -p $T/dc $T/sh4zam; : > $T/dc/pvr.h; : > $T/sh4zam/shz_mem.h
 { echo '#include <stdint.h>'; echo 'typedef void *pvr_ptr_t;'; cat src/pvr/pvr_ta.h $T/s.c | grep -o '\bPVR_[A-Z0-9_]*' | sort -u | grep -v '^PVR_TA_H' | awk '{ print "#ifndef " $1 "\n#define " $1 " " NR "\n#endif" }'; } > $T/kos.h   # any values
-cat > $T/dc_sqrun.h <<'E'
-#define DC_SQ_MIN ~0u
-#define DC_SQ_MAX 128u
-typedef void dc_sqloop_t();
-dc_sqloop_t dc_strip_fq, dc_strip_nq, dc_strip_hq;
-#define dc_sq_run(...) 0
-E
 gcc -O1 -w -fpermissive -include $T/kos.h -DDC_VU_SH4 -ffp-contract=off -I$T -Isrc/platform -Isrc -Isrc/pvr $T/t.c -Wl,--unresolved-symbols=ignore-all -no-pie -lm -o $T/t
 $T/t && echo "TWO_UNDRAWN PASS" || { echo "TWO_UNDRAWN FAIL"; exit 1; }

@@ -97,8 +97,7 @@ const char *dc_bench_row(int i) {
         if (i < nholly) return holly[i];
         i -= nholly;
     }
-    extern char dc_sq_row[];                        /* dc_sqbench.c; a whole table leaves no line for it: BENCH_STAGES */
-    return !i && note[0] ? note : i == (note[0] != 0) && dc_sq_row[0] ? dc_sq_row : NULL;
+    return !i && note[0] ? note : NULL;
 }
 
 /* ---------------- FPU overlap: does another FPU instruction run beside FDIV / FSQRT? ----------------
