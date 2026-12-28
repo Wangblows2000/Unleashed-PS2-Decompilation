@@ -311,7 +311,6 @@ static int mc_decide(void) {
 }
 
 /* weak: without the GAME_WRAPS line this file links and stays inert (the "meshcull:" line then shows 0 tested) */
-uint32_t __real_func_00533680(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_00533220(uint32_t st) __attribute__((weak));
 uint32_t __real_func_005233A0(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_0052C2E0(MC_ARGS) __attribute__((weak));
@@ -336,7 +335,7 @@ uint32_t __wrap_##name(MC_ARGS) { \
  * non-zero skips that instance of the set (before its matrix upload and packet). The cull is per (mesh set,
  * instance): the mesh set's sphere through the instance's matrix; a culled pair gets func_00533220 with status | 1,
  * which returns 1 and writes nothing. */
-MC_LOOP(func_00533680, 3, 0)
+/* (the loop itself: mc_inst, below) */
 MC_LOOP(func_005233A0, 4, 1)   /* skinned sub-objects of func_005239A0 */
 MC_LOOP(func_0052C2E0, 5, 1)   /* skinned sub-objects of func_0052CA90 */
 
@@ -691,6 +690,67 @@ static __attribute__((noinline)) uint32_t mc_loop(uint32_t obj, uint32_t sub, ui
     MC_W(D_MSIDX) = n;
     if (how & MC_FLAGS) mc_reset_b(1, fl);
     return 1;
+}
+/* 0x533680 (obj, sub-object, matrices, node status lists, count, mode): every mesh set once per instance.  Mode 0: the matrices through a list of pointers (0: that
+ * instance is left out), else 64 bytes apart.  Instances whose matrix differs in the position only (all rings of a kind turn as one): the light matrix is of the
+ * rotation alone (dc_gp_light3), so it is in VU1 already, and the mesh goes as one like the mesh before it but for its matrix (GP_CALL_NEXTM). */
+static int mc_moved(uint32_t a, uint32_t b) {   /* two affine matrices with the same rotation, bit for bit */
+    const uint32_t *const p = (const uint32_t *)(uintptr_t)a, *const q = (const uint32_t *)(uintptr_t)b;
+    return !((p[0] ^ q[0]) | (p[1] ^ q[1]) | (p[2] ^ q[2]) | (p[4] ^ q[4]) | (p[5] ^ q[5]) | (p[6] ^ q[6]) | (p[8] ^ q[8]) | (p[9] ^ q[9]) | (p[10] ^ q[10])
+        | (p[3] | p[7] | p[11] | q[3] | q[7] | q[11]) << 1 | (p[15] ^ 0x3F800000u) | (q[15] ^ 0x3F800000u));
+}
+static __attribute__((noinline)) void mc_inst(uint32_t obj, uint32_t sub, uint32_t mats, uint32_t nsts, int32_t n, uint32_t mode) {
+    MC_AUTO uint32_t buf[16] __attribute__((aligned(16)));
+    const uint32_t fl0 = MC_W(sub);
+    MC_D;
+    for (uint32_t k = 0, ms = MC_W(sub + 8); (int32_t)k < (int32_t)MC_W(sub + 4); k++, ms += 0x24u) {
+        MC_W(D_MSIDX) = k;
+        MC_W(D_NODE) = MC_W(ms + 0x10);
+        mc_reset_a(0, fl0);
+        const uint32_t mi = MC_W(ms + 0x18), vi = MC_W(ms + 0x1C);
+        D_(0x74) = D_(0x70); D_(0x7C) = D_(0x78);
+        D_(0x70) = mi; D_(0x8C) = MC_W(obj + 0x14) + (mi << 3);
+        D_(0x78) = vi; D_(0x90) = MC_W(obj + 0x1C) + (vi << 3);
+        D_(0xA8) = 0;
+        const mc_fn mat = MC_W(D_MATCB) ? func_00522D50 : func_005246B0;
+        if (!MC_CALL1(mat, 0x0089C870u)) continue;
+        D_(0x134) = D_(0x134) | D_(0x138);
+        uint32_t last = 0;                                        /* the matrix of the instance drawn before, 0: the next one goes the whole way */
+        for (int32_t i = 0; i < n; i++) {
+            const uint32_t m = mode ? mats + 64u * (uint32_t)i : MC_W(mats + 4u * (uint32_t)i);
+            if (!mode && !m) continue;
+            D_(0x98) = m;
+            const uint32_t l = nsts ? MC_W(nsts + 4u * (uint32_t)i) : 0;
+            D_(0x9C) = l;
+            if (__wrap_func_00533220(l ? MC_W(l + (MC_W(D_NODE) << 2)) : 0)) continue;
+            const uint32_t ve = D_(0x90), env = D_(0x138) & 0x1Fu, prim = MC_W(ve) & 0x00FF0000u;
+            if (last && mc_moved(last, m)) {
+                dc_gp_mvp(D_PROJ, m);
+                dc_gp_kick_next(ve, GP_CALL_NEXTM);
+                last = m;
+                continue;
+            }
+            if (!D_(0x114)) { dc_mat4_x(MC_BUF(buf), 0x00768BF0u, m); func_00523300(MC_BUF(buf)); }
+            dc_gp_mvp(D_PROJ, m);
+            switch (env) {
+            case 2: func_0051E640(m, 3); break;
+            case 8: func_0051E640(m, 2); break;
+            case 3: MC_CALL2(mips_resolve_w(MC_W(D_ENVFN), 0, 0, 0), m, 3); break;
+            case 0x10: MC_CALL2(mips_resolve_w(MC_W(D_ENVFN), 0, 0, 0), m, 2); break;
+            default: break;
+            }
+            if (prim) { func_0052F940(ve, MC_W(obj + 0x24) + (MC_W(ms + 0x20) << 3)); continue; }
+            func_00523060(ve);
+            last = dc_gp_kick_next && !env ? m : 0;   /* (an environment map has a matrix of its own) */
+        }
+    }
+}
+uint32_t __wrap_func_00533680(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1) {
+    const struct mc_ctx prev = mc; const uint32_t pk = mc_kind;
+    mc.obj = a0; mc.sub = a1; mc.mtx = a2; mc.pal = 0; mc_kind = 3;
+    mc_inst(a0, a1, a2, a3, (int32_t)t0, t1);
+    mc = prev; mc_kind = pk; mc_pal.obj = 0;
+    return 0;
 }
 /* four arguments, not MC_ARGS: the game's callers store no stack arguments, so the word a fifth argument (or the `how` of a
  * tail call) would sit in is theirs: 0x532F30 keeps its node status pointer there (tools/audit/argslots.py) */

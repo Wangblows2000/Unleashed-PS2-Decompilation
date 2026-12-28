@@ -1525,3 +1525,32 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - f53a58da7 lets a set move when its own texture is asleep and only its CLUT live. Two packets of one asset may have the CLUT at one address and the texture at two distances: the second is learned transfer by transfer, "identical re-upload"
   leaves the CLUT in the first set; when that set moved, the second picture had a texture and no CLUT and was not drawn. Now such a set is marked (rs_mix) and does not count as idle until its own packet comes again.
 - tests/pvr/upl_view.c, 40,000 steps: 3 of 16 seeds (-DCALM=1) failed with f53a58da7, 0 of 16 before it; hw-c25's own form of the test failed for 2 of 18. With the fix 31 runs in six forms pass. Never seen in the game; no cost on the path of a known packet.
+## hw-cutclear (2026-12-28): the clear at the end of a cut picture is a clear again. NOT run in the game yet
+- Late 0x18, c24 statistics disc (k18): two pictures cut for want of TA pool, then updates of 292, 757 ms and of 1,133, 350 ms. Each cut: `promoted` +1, `bgcopy` +3, a second capture of 600 KiB (given back 3 s later). For it all raw slots
+  went (16, then 7), and zvram zframes; the pages that came back into RAM pushed others out: 77 stores and 53 restores in 2 s against 0-2 a second while standing or running.
+- Cause: the game copies FBP 0 to the display, then clears it in 32-pixel columns for the next picture, before the DISPFB write. After a cut the scene took the kept depth masks along (`ta_zkeep`), so the clear went behind them into
+  the translucent list and was rendered as a scene. `emit_sprite` now drops the masks at the first column when the picture has been sampled since it was drawn.
+- Standing still evicts nothing play needs (0-2 stores a second); the first long update after it (367 ms) is six pages of entry 3059 asked for the first time there: in file_order.txt since 2a9b7d2a0.
+- Test: pvrtest_strm case 43. Late 0x07 has no such updates (one of 305 ms: code pages and drive).
+## hw-palbank (2026-12-28): a 256-colour palette finds its bank. NOT run in the game yet
+- Overlay N rose in Moray, Keeper and Dragoon (c24 game disc). In the statistics run of Moray (boss23b) it is `pal full` 0 -> 100 in 364 frames and `no-tex` +100; no-tex, `zq force` and VRAM failures of all other logs looked at are 0.
+  A 16-colour palette took any never-used unit before an old one, so after 49 of them since the boot all four banks held some; a stage that draws with 30 to 40 kept every bank busy and the PAL8 button prompts were not drawn, one draw lost a frame.
+- Now one bank is left to the 256-colour ones, and emptied within a frame if the stage has filled it. Host: tests/pvr/inflight.sh, nine palette loads: at most 1 to 4 draws lost, 300 to 600 with the old source in five of them. No ms.
+
+## hw-env3 (2026-12-28): environment-mapped skinned parts. NOT run in the game yet, gain estimated
+- Two-bone normals are blended once, u v come straight from the normal, both layers' entries are written in one pass (dc_strip.c, dc_skin_sh4.c). Estimate: -2 ms in Egg Moray (0x3A), whose skinning was 12 ms on c23ks.
+- Host: skin_env 20,254 vertices, 0 entries off; two_rest, two_parts (6,000 meshes) and skin_all pass.
+## hw-hdr (2026-12-28): the VIF1 chain read by rows, registers that change together in one tag. NOT run in the game yet, gain estimated
+- c24, cache model, 5 updates: `dma_chain1` 0.8-1.6 ms an update (0x06 by day 1.34 for 973 tags), a third of it instruction cache misses, because every consumer threw its code out. `row_read` / `row_run` (VU1.md). Estimate: -0.3 to -0.6 ms.
+- `GP_REGS_CODE`: one cnt tag for two registers and more (dc_gspacket.c dc_gp_flush_now, gs_pvr.c gs_pvr_regset). The register writes cost only about 0.2 ms before: estimate -0.05 to -0.1 ms.
+- Not worth more work: in c24 half of `gp_regs` is the comparison sum of test builds; `build_state`, `state_key` and `gs_pvr_vu_run_open` have no single hot spot. In Gaia 1 (0x2E) `state_full` and `geo_build` ran 107 times an update on c24, 1.4 ms;
+  a4f10078a (ZMSK alone is no new target) came after it: to be looked at on a c25 trace.
+- Host: walk_eq, 6d49c196e against 0048b086e: GIF data and VU1 state equal on corpus_nc, tue3 and skb converted anew by vmc_nm1.py, and the chain with records equal to the one with packets. Convert again before use: *_n4.vmc files left from an older
+  packet form are read as garbage and give another hash for every memory layout. `dc_nnmesh_call` always declines in this test (dc_strip_run is not linked): its inside is covered by call_eq.sh only. gp_rec.sh equal, gs_pvr_regset 0 of 1,000,000 differ.
+## hw-tproom (2026-12-28): more meshes are kept for the second pass. NOT run in the game yet, gain estimated
+- Kept only with 6 chunks left behind it, a mesh was refused between 9 unused chunks of the pool's 32 and the 4 at which the pool is sent. Now 2 chunks, 6 only with a mesh in the queue that is cut at the near plane or the window; and a mesh
+  without room behind the waiting ones begins the next queue instead of being drawn at once (`DC_TP_FULL`). Estimate: -0.2..-0.4 ms a stage.
+- `run_eq.sh`, hw-c26 6d49c196e against this: kept 1,068 -> 1,372 of 3,624 meshes, lists sent 694 = 694; 47 of 48 frames equal as shown. The script says FAIL for frame 2: one mesh (51 vertices) the old build left to the old calls near the
+  pool's end is now kept, so its fog comes from the PVR's table and not from its vertices (gs_pvr.c `fog_other`); position, depth, texture, colour equal. Room as the cause is read from the code, not traced.
+  A GIF strip without PRIM right behind such a mesh gets its last two vertices without fog, kept or not; only the test makes one.
+- N in the bosses (hw-palbank): a RAM dump after Dragoon (c24 game disc) has `dc_perf_lost` 184 = `pal_full` 184, with units of the last picture in all four banks.

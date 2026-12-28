@@ -69,17 +69,47 @@ static uint32_t seen(const uint32_t *const p, uint32_t at, const uint32_t e, uin
                 o &= (uint32_t)(v[1] < win[0] - 2) | (uint32_t)(v[1] > win[1] + 2) << 1 | (uint32_t)(v[2] < win[2] - 2) << 2 | (uint32_t)(v[2] > win[3] + 2) << 3;
                 for (int j = 1; j < 7; j++) y = (y ^ p[8 * i + j]) * 0x9E3779B1u, y ^= y >> 15;
                 x += y; }
+            for (int j = 0; j < 3; j++) { const uint32_t *const a = p + 8 * (at - (uint32_t)j), *const b = p + 8 * (at - (uint32_t)((j + 1) % 3)); if (a[1] == b[1] && a[2] == b[2] && a[3] == b[3]) o = 1; }   /* (no area: near_batch's, to keep the winding) */
             if (!o) { n++; x ^= x >> 13; *h += x * 0x85EBCA6Bu; }
         }
         if (p[8 * at] >> 28 & 1) s = at + 1;
     }
     return n;
 }
-static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; } H; static dc_nnmesh_pk_t *const pk = H.pk; static uint32_t rec[40 * 5 * DC_NM1_VMAX + 32] __attribute__((aligned(32)));
+static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; int8_t dir[204]; } H; static dc_nnmesh_pk_t *const pk = H.pk; static uint32_t rec[40 * 5 * DC_NM1_VMAX + 32] __attribute__((aligned(32)));
+/* a culled mesh with random directions (dc_face.h), by strip_run and by plain_go: the triangles of the mesh without the batches faces() names, all records passed over */
+static uint32_t dmesh, daway, dboth, dbad;
+static void dirs(dc_vu1_t *const v, const int c, const uint32_t nt, const uint32_t at0, const float l0, const float h0, const uint32_t *const end) {
+    static uint32_t rk[40 * 5 * DC_NM1_VMAX + 32]; static dc_nnmesh_pk_t all[40]; const dc_nm1_t h = H.h; const uint32_t sg = sd, top[2] = { 0, 0 }, off = (uint32_t)(H.dir - (int8_t *)&H), e4 = (off + 5 * nt + 3) & ~3u; uint8_t m[40]; uint32_t na = 0, nn = 0;
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k; dc_rows_t *const r = S.r;
+    for (uint32_t i = 0; i < 5 * nt; i++) ((int8_t *)&H)[e4 - 5 * nt + i] = i % 5 < 3 ? (int8_t)(rnd() % 255 - 127) : (int8_t)(rnd() % (i % 5 == 3 ? 90 : 20));
+    memcpy(all, pk, sizeof all); r->cull = PVR_CULLING_CW; H.h.fmt |= DC_NM1_DIR; H.h.nwords = e4 / 4; FB.cull = ~0u;
+    const uint8_t *const f = faces(&H.h, pk, nt);
+    if (f) {
+        memcpy(m, f, nt); dmesh++;
+        for (uint32_t i = 0; i < nt; i++) { na += m[i]; const float *const W = r->R[3], *const g = h.grid; float w = W[3]; for (int j = 0; j < 3; j++) w += W[j] * (g[j] + (float)pk[i].q[j] * g[3]); nn += !m[i] && w - (float)pk[i].r * g[3] < r->lo && w > 0; }
+        daway += na; dboth += na && nn;
+        for (int j = 0; j < 2; j++) {
+            const uint32_t *pp = rec; uint32_t w1, w2;
+            kl = l0; kh = h0; anew(at0); v->tpc = 24; r->wok = 0; FB.cull = ~0u;
+            const uint32_t c1 = j ? plain_go(&H.h, gs_pvr_vu_run(0x1C, &S, 0), &pp, 0) : strip_run(v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0), e1 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3), n1 = seen(pool, at0, e1, &w1);
+            memset(pool + 8 * at0, 0xA5, 32 * (e1 - at0));
+            const uint32_t *q = rec, *pr = rk; uint32_t *o = rk, nk = 0;
+            for (uint32_t i = 0; i < c1; i++) { const uint32_t w = 5 * (all[i].ns >> 26); if (!m[i]) { pk[nk++] = all[i]; memcpy(o, q, 4 * w); o += w; } q += w; }
+            H.h.fmt = h.fmt; H.h.nb = (__typeof__(h.nb))nk; kl = l0; kh = h0; anew(at0); v->tpc = 24; r->wok = 0;
+            const uint32_t c2 = nk ? strip_run(v, DC_STRIP_CLIP, &H.h, pk, nk, &pr, top, 0) : 0, e2 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3), n2 = seen(pool, at0, e2, &w2);
+            memset(pool + 8 * at0, 0xA5, 32 * (e2 - at0));
+            if ((!j && c1 != nt) || c2 != nk || pp != q || (c1 == nt && q != end) || n1 != n2 || w1 != w2) if (dbad++ < 6) printf("FAR_EQ case %d: %s with directions: %lu of %lu batches, %lu away, %lu triangles, without them %lu\n", c, j ? "plain_go" : "strip_run",
+                (unsigned long)c1, (unsigned long)nt, (unsigned long)na, (unsigned long)n1, (unsigned long)n2);
+            memcpy(pk, all, sizeof all); H.h = h; H.h.fmt |= DC_NM1_DIR; H.h.nwords = e4 / 4;
+        }
+    }
+    H.h = h; r->cull = PVR_CULLING_SMALL; r->wok = 0; sd = sg;
+}
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | 1u | 1u << 18);
-    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0, two = 0, tdeep = 0, tgrew = 0, tbad = 0, lits = 0, lbad = 0, lout = 0;
+    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0, two = 0, tdeep = 0, tgrew = 0, tbad = 0, lits = 0, lbad = 0, lout = 0, gdif = 0, gtri = 0, gbad = 0;
     for (int i = 0; i < 256; i++) al[i] = c8[i] = (uint8_t)i;
     for (int c = 0; c < CASES; c++) {
         static dc_vu1_t v; dc_nm1_t h; memset(&h, 0, sizeof h);
@@ -87,19 +117,20 @@ int main(int argc, char **argv) {
         S.r->gen = dc_vu1_kgen; S.r->fam = DC_STRIP_CLIP; S.r->gz = S.r->gw = 0; S.r->cull = PVR_CULLING_SMALL; S.r->orth = 0; S.grid = NULL; S.tgen = ~0u; S.at = NULL;
         S.r->lo = rf(0.3f, 0.9f); S.r->hi = 1e5f; S.r->fa = 100; S.r->fb = 10; S.r->uv[0] = S.r->uv[2] = 1.0f / 4096; S.r->uv[1] = S.r->uv[3] = S.r->xu = S.r->xv = 0;
         float R[3][3]; for (int i = 0; i < 3; i++) { float l = 0; for (int j = 0; j < 3; j++) { R[i][j] = rf(-1, 1); l += R[i][j] * R[i][j]; } l = 1 / __builtin_sqrtf(l + 1e-6f); for (int j = 0; j < 3; j++) R[i][j] *= l; }
-        const uint32_t tiny = (rnd() & 3) == 0;                       /* a small mesh close in front, in the depth range known: whole, or across an edge */
-        const float fx = rf(200, 700), fy = rf(200, 700), T[3] = { rf(-2, 2), rf(-2, 2), tiny ? rf(0.8f, 2) : rf(0.5f, 6) };
+        const uint32_t eye = c % 4 == 1, tiny = !eye && (rnd() & 3) == 0;   /* eye: the eye in a mesh of small batches, every depth from the near plane on known */
+                            /* a small mesh close in front, in the depth range known: whole, or across an edge */
+        const float fx = rf(200, 700), fy = rf(200, 700), T[3] = { rf(-2, 2), rf(-2, 2), tiny ? rf(0.8f, 2) : eye ? rf(-1, 2) : rf(0.5f, 6) };
         for (int j = 0; j < 4; j++) { const float a = j < 3 ? R[0][j] : T[0], b = j < 3 ? R[1][j] : T[1], w = j < 3 ? R[2][j] : T[2];
             S.r->R[0][j] = a * fx + 2048 * w; S.r->R[1][j] = b * fy + 2048 * w; S.r->R[2][j] = w * 1000.0f; S.r->R[3][j] = w; }
-        win[0] = 1728; win[1] = 2368; win[2] = 1824; win[3] = 2272; win[4] = rf(0.01f, 0.5f); win[5] = tiny ? 1.5f : rf(0.3f, 1.5f); kl = win[4]; kh = win[5];
+        win[0] = 1728; win[1] = 2368; win[2] = 1824; win[3] = 2272; win[4] = rf(0.01f, 0.5f); win[5] = tiny ? 1.5f : rf(0.3f, 1.5f); if (eye) { win[4] = 0.01f; win[5] = 1.01f / S.r->lo; } kl = win[4]; kh = win[5];
         dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
         const uint32_t at0 = rnd() % CH;
         anew(at0);
         h.grid[0] = h.grid[1] = h.grid[2] = -8; h.grid[3] = 16.0f / 65535;
-        const float sp = tiny ? 400 : rnd() & 1 ? 16000 : 1500;                    /* a compact mesh: often whole (kin) */
+        const float sp = tiny ? 400 : eye ? 12000 : rnd() & 1 ? 16000 : 1500;                    /* a compact mesh: often whole (kin) */
         const uint32_t nt = 1 + rnd() % 40; uint32_t *p = rec;
         for (uint32_t i = 0; i < nt; i++) {
-            const uint32_t n = 3 + rnd() % (DC_NM1_VMAX - 2), r = (uint32_t)(int32_t)rf(200, tiny ? 500 : 6000); uint32_t s = rnd() & rnd() & rnd() & ((1u << n) - 1) & ~7u;
+            const uint32_t n = 3 + rnd() % (DC_NM1_VMAX - 2), r = (uint32_t)(int32_t)rf(200, tiny ? 500 : eye ? 2500 : 6000); uint32_t s = rnd() & rnd() & rnd() & ((1u << n) - 1) & ~7u;
             for (uint32_t b = 3; b < n; b++) if (s >> b & 1) s &= ~(6u << b);
             s &= (1u << (n - 2)) - 1;
             h.nv += n; pk[i].ns = n << 26 | s; pk[i].r = pk[i].rs = (uint16_t)r; pk[i].z = 255; for (int j = 0; j < 3; j++) pk[i].q[j] = (uint16_t)(32768 + (int)rf(-sp, sp));
@@ -110,10 +141,10 @@ int main(int argc, char **argv) {
         uint32_t got;
         h.nb = nt; H.h = h; H.all.am = 255; H.all.q[0] = H.all.q[1] = H.all.q[2] = 32768; H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0;      /* a sphere of which nothing is known: batch by batch */
         if (c & 1) {
-            float m = 0; uint32_t rm = 0;
+            float m = 0; uint32_t rm = 0, sg = 0;
             for (uint32_t i = 0; i < nt; i++) { float l = 0; for (int j = 0; j < 3; j++) { const float x = (float)(int32_t)pk[i].q[j] - 32768; l += x * x; } l = __builtin_sqrtf(l) + (float)(int32_t)pk[i].r; if (l > m) m = l; if (pk[i].r > rm) rm = pk[i].r; }
-            const float l0 = kl, h0 = kh; const uint32_t c2 = strip_run(&v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0);      /* the same mesh by strip_run first: the same entries, as far as plain_go goes */
-            const uint32_t e2 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3), *const p2 = pp, l2 = ta_less[0];
+            const float l0 = kl, h0 = kh; uint32_t c2 = strip_run(&v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0);      /* the same mesh by strip_run first: the same entries, as far as plain_go goes */
+            uint32_t e2 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); const uint32_t *const p2 = pp, l2 = ta_less[0];
             memcpy(pool2, pool, 32 * e2); memset(pool + 8 * at0, 0xA5, 32 * (e2 - at0)); kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
             H.all.r2 = (uint16_t)(int32_t)(m * 0.501f + 2); H.all.rsmin = 200; H.all.rmax = (uint16_t)rm;
             {   /* again with the whole mesh's sphere: the same entries, records read, bytes.  Wholly outside: none (batch by batch the rounding may draw one just beyond an edge) */
@@ -157,16 +188,30 @@ int main(int argc, char **argv) {
                     memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
                 }
                 S.r->fam = DC_STRIP_CLIP;
-                for (int j = 0; j < 4; j++) { const int i = j & 1; t16 = 1 + (j >> 1);                      /* a plain mesh with them, by strip_run and by plain_go: pool2's words */
+                for (int j = 0; j < 4; j++) { const int i = j >> 1;                                            /* a plain mesh with them, by strip_run and by plain_go: pool2's words */
+                    if (j == 2) {   /* plain_go against strip_run of as many batches: the same triangles but for those beyond an edge (scan leaves out batches near the eye that show nothing, and draws whole ones that near_batch trims).  pool2 from here on: plain_go's */
+                        t16 = 0; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec; S.r->wok = 0; H.all = A; sg = sd;
+                        const uint32_t cg = plain_go(&H.h, gs_pvr_vu_run(0x1C, &S, 0), &pp, 0), eg = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3), *const pg = pp; uint32_t w = 8 * at0, w1, w2, n1, n2;
+                        while (w < 8 * eg && pool[w] == pool2[w]) w++;
+                        if (cg > c2 || w < 8 * eg || (cg == c2 && eg != e2)) {
+                            memcpy(pool3, pool, 32 * eg); memset(pool + 8 * at0, 0xA5, 32 * (eg - at0)); kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec; S.r->wok = 0;
+                            const uint32_t cs = cg ? strip_run(&v, DC_STRIP_CLIP, &H.h, pk, cg, &pp, top, 0) : 0, es = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3);
+                            n1 = seen(pool3, at0, eg, &w1); n2 = seen(pool, at0, es, &w2); gdif++; gtri += n1;
+                            if (cs != cg || pp != pg || n1 != n2 || w1 != w2) if (gbad++ < 6) printf("FAR_EQ case %d: plain_go %lu batches, %lu entries, %lu triangles seen, strip_run %lu, %lu, %lu\n", c, (unsigned long)cg, (unsigned long)(eg - at0), (unsigned long)n1, (unsigned long)cs, (unsigned long)(es - at0), (unsigned long)n2);
+                            memset(pool + 8 * at0, 0xA5, 32 * (es - at0)); memcpy(pool2, pool3, 32 * eg);
+                        } else memset(pool + 8 * at0, 0xA5, 32 * (eg - at0));
+                        c2 = cg; e2 = eg;
+                    }
+                    t16 = 1 + (j & 1); if (i) sd = sg;                         /* (plain_go again: the same rooms, so the same entries) */
                     kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec; S.r->wok = 0;
                     if (!i) { H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0; } else H.all = A;
                     const uint32_t cc = i ? plain_go(&H.h, gs_pvr_vu_run(0x1C, &S, 0), &pp, 0) : strip_run(&v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0), ee = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3);
                     if (cc > c2 || (cc == c2 && ee != e2) || !eq16(pool, pool2, at0, ee - at0)) if (lbad++ < 6) printf("FAR_EQ case %d: %s, 16-bit u v (%lu): %lu batches, %lu entries, else %lu, %lu\n", c, i ? "plain_go" : "strip_run", (unsigned long)t16, (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)c2, (unsigned long)(e2 - at0));
                     memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
                 }
-                t16 = 0; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
+                t16 = 0; kl = l0; kh = h0; dirs(&v, c, nt, at0, l0, h0, p); kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
             }
-            S.r->wok = 0; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0); inside += (kin & W_IN) != 0; deep += (kin & (W_DEEP | W_IN)) == W_DEEP; got = plain_go(&H.h, fr, &pp, kin); plain += got;
+            S.r->wok = 0; sd = sg; const int fr = gs_pvr_vu_run(0x1C, &S, 0); keep(&H.h, 0); inside += (kin & W_IN) != 0; deep += (kin & (W_DEEP | W_IN)) == W_DEEP; got = plain_go(&H.h, fr, &pp, kin); plain += got;
             const uint32_t e3 = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); uint32_t w = 8 * at0; while (w < 8 * e3 && pool[w] == pool2[w]) w++;
             if (w < 8 * e3 || got > c2 || (got == c2 && e3 != e2)) { if (other++ < 6) printf("FAR_EQ case %d: plain_go %lu batches, %lu entries, strip_run %lu, %lu; first other word %lu\n", c, (unsigned long)got, (unsigned long)(e3 - at0), (unsigned long)c2, (unsigned long)(e2 - at0), (unsigned long)w); } } else got = strip_run(&v, DC_STRIP_CLIP, &H.h, pk, nt, &pp, top, 0);
         taken += got; runs_++;
@@ -188,6 +233,8 @@ int main(int argc, char **argv) {
     printf("FAR_EQ strip_run: %lu meshes whole, %lu only across an edge, %lu wholly outside (%lu of them drew something batch by batch)\n", (unsigned long)in_, (unsigned long)deep, (unsigned long)out_, (unsigned long)outd);
     printf("FAR_EQ second layer: %lu meshes, %lu whole or only across an edge, %lu of them with a depth beyond the range of its scene; other entries or range than else %lu\n", (unsigned long)two, (unsigned long)tdeep, (unsigned long)tgrew, (unsigned long)tbad);
     printf("FAR_EQ lit: %lu entries batch by batch; %lu meshes without some triangles beyond an edge; meshes with other ones in one call %lu\n", (unsigned long)lits, (unsigned long)lout, (unsigned long)lbad);
+    printf("FAR_EQ plain_go: %lu meshes with other entries than strip_run, %lu triangles seen in them; meshes with other triangles %lu\n", (unsigned long)gdif, (unsigned long)gtri, (unsigned long)gbad);
+    printf("FAR_EQ directions: %lu meshes, %lu batches turned away, %lu meshes with some and with batches at the near plane; runs with other triangles %lu\n", (unsigned long)dmesh, (unsigned long)daway, (unsigned long)dboth, (unsigned long)dbad);
     printf("FAR_EQ DONE\n");
     for (;;) thd_sleep(100);
 }

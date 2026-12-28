@@ -27,7 +27,7 @@ tests/vu1/nm1_check.py proves every model: the same triangles with the same vert
 import ctypes, hashlib, math, os, struct, subprocess
 
 MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
-TA, SKIN, BONE1, LIT, UV11 = 0x80, 0x40, 4, 0x100, 0x200   # src/platform/dc_nnmesh.h DC_NM1_TA, _SKIN, _BONE1, _LIT, _UV11
+TA, SKIN, BONE1, LIT, UV11, DIR = 0x80, 0x40, 4, 0x100, 0x200, 0x400   # src/platform/dc_nnmesh.h DC_NM1_TA, _SKIN, _BONE1, _LIT, _UV11, _DIR
 VMAX = 26                                          # vertices of a VU1 batch (the kernels' limit)
 B = 0x20                                           # NSIF data base
 COL_USN, UV16, SHAPE_L, N16 = 1, 2, 16, 32         # src/platform/dc_sd.h DC_SD_*
@@ -80,6 +80,8 @@ def lib():
             subprocess.check_call(['cc', '-O2', '-shared', '-fPIC', '-o', tmp, _SRC[1]]); os.replace(tmp, so)
         _lib = ctypes.CDLL(so); _lib.strips.argtypes = [ctypes.c_int, ctypes.c_void_p] + [ctypes.c_int] * 3 + [ctypes.c_uint64, ctypes.c_void_p, ctypes.c_void_p]; _lib.layers.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_void_p]
         _lib.before.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p]; _lib.before.restype = None
+        _lib.turn.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int] + [ctypes.c_double] * 4 + [ctypes.c_void_p] * 2
+        _lib.away.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_double, ctypes.c_void_p]; _lib.away.restype = None
     return _lib
 
 def recode(T):
@@ -105,9 +107,16 @@ def recode(T):
 SORT = True                                                # (nm1_check.py's count without: False)
 NEW = True                                                 # (tests that compare with the exporter's packets strip by strip: False)
 MOVES, TRIES = 60, 3                                       # strips.c: more finds under 0.1 % (docs/VU1.md "New strips")
-def new_strips(strips, key, place, free, pos=None):
+BATCH, SEEN = 4.0, 0.25                                # groups, strips.c turn: a batch's fixed cost in vertices; 1 / the radius always drawn
+def turn(S, V, pos):
+    """strips (of vertices' numbers) of a mesh drawn from one side -> [the strips of a batch], those that face one way together: the runtime leaves out a batch that is wholly turned away"""
+    n = len(S); o = (ctypes.c_int * n)(); z = (ctypes.c_int * n)()
+    m = lib().turn(n, (ctypes.c_int * n)(*map(len, S)), b''.join(pos(V[k]) for r in S for k in r), VMAX, BATCH, SEEN, 0.5, 3.0, o, z); out, i = [], 0
+    for k in z[:m]: out.append([S[j] for j in o[i:i + k]]); i += k
+    return out
+def new_strips(strips, key, place, free, pos=None, sizes=None):
     """strips (lists of vertices) -> strips of at most VMAX vertices with the same triangles.  key(vertex): equal ones are the same vertex; place(vertex): its position (a triangle with
-    less than three places is none).  free: the triangles may be drawn in another order; pos(vertex): its position's bytes, so that triangles which cover each other on one plane keep theirs.  None: no fewer entries than now"""
+    less than three places is none).  sizes: a list for the number of strips of each batch, if the mesh is drawn from one side and its strips may change places.  free: the triangles may be drawn in another order; pos(vertex): its position's bytes, so that triangles which cover each other on one plane keep theirs.  None: no fewer entries than now"""
     if not NEW: return None
     num, V, T = {}, [], []
     for r in strips:
@@ -137,8 +146,11 @@ def new_strips(strips, key, place, free, pos=None):
             for k in l[:n]: R.append(o[p:p + k]); p += k
             first = {}                                     # near the exporter's order: neighbours share a batch
             for i in L: first.setdefault(tuple(sorted(T[i])), i)
-            S += sorted(cut(R), key=lambda r: min(first[tuple(sorted(t))] for t in area(r)))
-    return [[V[k] for k in r] for r in S] if sum(map(len, S)) < sum(map(len, strips)) else None
+            R = sorted(cut(R), key=lambda r: min(first[tuple(sorted(t))] for t in area(r)))
+            if sizes is not None: R = turn(R, V, pos); sizes += map(len, R); R = [r for g in R for r in g]
+            S += R
+    if sum(map(len, S)) < sum(map(len, strips)) + (1 if sizes else 0): return [[V[k] for k in r] for r in S]
+    if sizes: sizes.clear()
 
 def levels(st, place):
     """skinned strips -> [strips] whose triangles do not cover each other on one plane as the model stands: such a pair (a thin sheet's two sides) has one depth, the later one is seen"""
@@ -147,7 +159,6 @@ def levels(st, place):
     return [[t for t, x in zip(T, level) if x == k] for k in range(n)] if n > 1 else [st]
 
 GROUP = int(os.environ.get('NM1_GROUP', VMAX))         # (tests: 0 = one strip per batch)
-BATCH, SEEN = 4.0, 0.25                                # groups: a batch's fixed cost in vertices; 1 / the radius always drawn
 def groups(strips, fmt, radius):
     """strips -> batches: consecutive strips together, at most VMAX vertices.  The packet is one
     material, format, program and draw order, and the strips stay in it.  The runtime drops a batch when each of its
@@ -327,9 +338,9 @@ def skin(data, bone1, color=0, free=True, new=True):
         if len(o) < len(b): return o
     return bytes(b)
 
-def packet(data, flags=0, repeat=False, free=True):
+def packet(data, flags=0, repeat=False, free=True, one=False):
     """VIF1 mesh packet of a vertex list with these flags -> NM1 packet (bytes), None = not one.  A flags 6 list whose packet comes back with DC_NM1_TA
-    is a flags 0xA list from then on.  free: the mesh's triangles may change places"""
+    is a flags 0xA list from then on.  free: the mesh's triangles may change places.  one: a material that draws it shows one side of the triangles"""
     if flags in (0x11, 0x31, 0x12, 0x32): return skin(data, flags & 0x20, flags & 2, free)
     w = struct.unpack('<%dI' % (len(data) // 4), data)
     r = parse(w)
@@ -341,8 +352,9 @@ def packet(data, flags=0, repeat=False, free=True):
         if r: (data, strips), fmt = r, COL_USN | UV16
     cs = 6 if fmt & N16 else 4 if fmt & COL_USN else 12; us = 4 if fmt & UV16 else 8
     V = [[(data[4 * p + 12 * i:4 * p + 12 * i + 12], data[4 * c + cs * i:4 * c + cs * i + cs], data[4 * t + us * i:4 * t + us * i + us]) for i in range(n)] for n, p, c, t in strips]
+    sizes = [] if one and free and GROUP == VMAX else None
     bright = fmt == COL_USN | UV16 and all(v[1][3] <= 0x80 for r in V for v in r)       # (records: a colour above 0x80 is the PVR's 255 like 0x80)
-    V = new_strips(V, (lambda v: (v[0], bytes(min(0x80, x) for x in v[1]), v[2])) if bright else lambda v: v, lambda v: v[0], free, lambda v: v[0])
+    V = new_strips(V, (lambda v: (v[0], bytes(min(0x80, x) for x in v[1]), v[2])) if bright else lambda v: v, lambda v: v[0], free, lambda v: v[0], sizes)
     if V:
         o, strips, e = [], [], 0                           # the strips' streams as a packet has them (a word between positions and colours)
         for r in V:
@@ -351,7 +363,8 @@ def packet(data, flags=0, repeat=False, free=True):
         data = b''.join(o)
     pos = lambda s: [struct.unpack_from('<3f', data, 4 * (s[1] + 3 * i)) for i in range(s[0])]
     if not all(math.isfinite(x) for s in strips for p in pos(s) for x in p): return None
-    gs = groups(strips, fmt, [dist(p, box(p)[0]) for p in map(pos, strips)])
+    if sizes: it = iter(strips); gs = [[next(it) for _ in range(k)] for k in sizes]
+    else: gs = groups(strips, fmt, [dist(p, box(p)[0]) for p in map(pos, strips)])
     if len(gs) > 0xFFFF: return None
     if fmt == COL_USN | UV16 and max(max(col(s)[3::4]) for s in strips) <= 0x80: fmt |= TA
     if fmt == SHAPE_L | N16 | UV16: fmt |= LIT
@@ -384,7 +397,13 @@ def packet(data, flags=0, repeat=False, free=True):
     # the whole mesh: a sphere on the grid around the batches' spheres, its radius in two steps
     qm = [min(max((min(q[j] - r for q, r, _, _ in T) + max(q[j] + r for q, r, _, _ in T)) // 2, 0), 65535) for j in range(3)]
     out[1] = struct.pack('<I6H', min(t[3] for t in T), *qm, int((max(math.dist(q, qm) + r for q, r, _, _ in T) + 1) / 2) + 1, min(t[2] for t in T), max(t[1] for t in T))
-    big = [0, 0]
+    big = [0, 0]; face = b''
+    if one and fmt & (TA | LIT):                           # which way each batch faces, about its sphere's centre as decoded
+        o = (ctypes.c_byte * 5)(); far = 1
+        for g, q, (qc, r, _, _) in zip(gs, Q, T):
+            first = b''.join(b'\1' + bytes(s[0] - 1) for s in g)
+            lib().away(len(q), struct.pack('<%df' % (3 * len(q)), *(x for p in q for x in p)), first, (ctypes.c_double * 3)(*(org[j] + qc[j] * step for j in range(3))), r * step, o); face += bytes(o); far &= o[3] == 127
+        if far: face = b''
     for g in gs:
         st = [b''.join(x) for x in zip(*((data[4 * s[1]:4 * (s[2] - 1)], col(s), data[4 * s[3]:4 * (s[3] + s[0] * (1 if fmt & UV16 else 2))]) for s in g))]
         out += [records(*st)] if fmt & TA else [lit(*st, fmt)] if fmt & LIT else st
@@ -393,8 +412,9 @@ def packet(data, flags=0, repeat=False, free=True):
     if fmt & (TA | LIT):                                   # largest |u|, |v| in 1/256, rounded up; 4095: that or more; 0: not said
         k = 8 if fmt & UV11 else 16; u, v = (min(4095, max(1, (x + k - 1) // k)) for x in big)
         out[1] = struct.pack('<I', struct.unpack_from('<I', out[1])[0] | u << 8 | v << 20) + out[1][4:]
-    b = bytearray(b''.join(out)); b += bytes(-len(b) % 16)
+    b = bytearray(b''.join(out)); b += bytes(-(len(b) + len(face)) % 16) + face       # (at the packet's end)
     struct.pack_into('<I', b, 4, len(b) // 4)
+    if face: struct.pack_into('<H', b, 10, fmt | DIR)
     return bytes(b)
 
 def box_word(P, S):
@@ -473,6 +493,7 @@ def convert(b, name=''):
     nvtx, pvtx = u(obj + 24), u(obj + 28)
     blended = set()                                       # vertex lists drawn with a material that blends (reads_back): their strips stay in order
     balls = {}                                            # vertex list -> the spheres of the rigid mesh sets that draw it
+    single = set()                                        # vertex lists drawn with a material that shows one side (+ 0x40 bit 0 clear: 0x5246B0 sets 0x89C8F0, no cullsign)
     clamped = set()                                       # vertex lists drawn with a texture that does not repeat (material + 0x54), or with two
     for i in range(u(obj + 56)):
         ss = u(obj + 60) + B + 20 * i
@@ -480,6 +501,7 @@ def convert(b, name=''):
             ms = u(ss + 8) + B + 36 * k; mt = u(obj + 20) + B + 8 * u(ms + 24)
             if u(mt) & 0x800 or u(u(mt + 4) + B + 0x54) & 0xFFFF: clamped.add(u(ms + 28))
             if reads_back(b, u(mt + 4) + B, u(mt) & 0x800): blended.add(u(ms + 28))
+            if not u(u(mt + 4) + B + 0x40) & 1 and not u(ss) & 0x200: single.add(u(ms + 28))
             if not u(ss) & 0x200: balls.setdefault(u(ms + 28), []).append(struct.unpack_from('<4f', b, ms))
     cnt = u(np_ + 8); ofs = struct.unpack_from('<%dI' % cnt, b, np_ + 16); moved = set(ofs)
     boxes = []                                            # (file offset of the word, box)
@@ -487,7 +509,7 @@ def convert(b, name=''):
     for i in range(nvtx):
         vl = u(pvtx + B + 8 * i + 4) + B
         qwc, pk = u(vl + 4), u(vl + 8) + B
-        r = packet(b[pk:pk + 16 * qwc], u(vl), i not in clamped, i not in blended)
+        r = packet(b[pk:pk + 16 * qwc], u(vl), i not in clamped, i not in blended, i in single)
         if r is None: continue
         if pk < op + 8 or pk + 16 * qwc > op + 8 + on or pk & 15: raise ValueError('nm1: %s: packet %d' % (name, i))
         rep.append((pk, 16 * qwc, r, vl))
@@ -531,4 +553,4 @@ def convert(b, name=''):
 
 # The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest the hash of this file and strips.c: two branches
 # that both changed the converter can not take each other's models, whatever number they gave
-CONVERTERS = {'.sno': ('sno-nm1-v19-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v20-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}

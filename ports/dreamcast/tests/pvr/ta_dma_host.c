@@ -20,11 +20,11 @@ enum { TA_SUBMIT_DMA, TA_SUBMIT_SQ };
 typedef struct { uint32_t s[3], e[3], ls[3], le[3]; } ta_seg_t;
 static uint8_t ta_pool[TA_NCHUNKS * TA_CHUNK * 32] __attribute__((aligned(4096)));   /* as the CPU sees it: through its cache */
 static uint8_t ram[sizeof ta_pool];                                                  /* what the DMA reads */
-static uint8_t ta_whole[TA_NCHUNKS]; static uint16_t ta_chunk[3][TA_NCHUNKS], ta_freec[TA_NCHUNKS];
-static uint32_t *ta_wp[3], *ta_we[3], ta_cnt[3], ta_less[3], ta_opb_i[3], ta_farn[3], ta_used, ta_nfree, ta_lim = TA_NCHUNKS;
+static uint8_t ta_whole[TA_NCHUNKS]; static uint16_t ta_chunk[3][TA_NCHUNKS];
+static uint32_t *ta_wp[3], *ta_we[3], ta_cnt[3], ta_less[3], ta_opb_i[3], ta_farn[3], ta_used, ta_free = ~0u, ta_lim = TA_NCHUNKS;
 static int32_t ta_farz[3];
 static int ta_mode = TA_SUBMIT_DMA;
-static struct { uint32_t bytes, xfers, dma_xfers, lbytes[3]; uint64_t dmawait_ns, submit_ns; } ta_cur;
+static struct { uint32_t bytes, xfers, dma_xfers, chunks, lbytes[3]; uint64_t dmawait_ns, submit_ns; } ta_cur;
 static const int list_id[3] = { 0, 4, 2 };
 static uint32_t *ta_entry(int l, uint32_t i) { return (uint32_t *)(void *)(ta_pool + ta_chunk[l][i >> 7] * 4096u + (i & 127) * 32); }
 /* ---- the TA's input as it arrives, and as it should ---- */
@@ -104,18 +104,18 @@ static void send(int l, int open) {
     ta_release(l);
 }
 static void scenes(int n, const char *what) {
-    ngot = nwant = 0; now = waited = 0; qh = qt = qi = 0; val = 1; memset(ta_tk, 0, sizeof ta_tk); ta_tkd = 0; ta_pending = 0; guards = 0;
+    ngot = nwant = 0; now = waited = 0; qh = qt = qi = 0; val = 1; memset(ta_tks, 0, sizeof ta_tks); ta_pending = 0; guards = 0;
     double all = 0;
     for (int s = 0; s < n; s++) {
         const int st = rand() % 3; uint32_t left = 2000 + (uint32_t)rand() % 26000;
         for (; left; left--) {
             const int l = rand() % 16 ? st : rand() % 3;
-            if (ta_wp[l] == ta_we[l] && ta_used - ta_nfree >= ta_lim) { all += ta_cnt[st] * ns; send(st, 1); }
+            if (ta_wp[l] == ta_we[l] && ta_used >= ta_lim) { all += ta_cnt[st] * ns; send(st, 1); }
             entry(l);
         }
         for (int k = 0; k < 3; k++) { const int l = (st + k) % 3; if (l == st) { all += ta_cnt[l] * ns; } send(l, 0); }
         idle("scene end");
-        ta_used = ta_nfree = 0;
+        ta_used = 0; ta_free = ~0u;
     }
     until(qt);
     CHECK(ngot == nwant && !memcmp(got, want, 4u * nwant), "%s: the TA got %u lines, not %u, or others", what, ngot, nwant);
@@ -214,7 +214,7 @@ int main(void) {
     ta_mode = TA_SUBMIT_SQ; scenes(4, "store queues"); ta_mode = TA_SUBMIT_DMA;
 #ifndef DC_NOSTATS
     {   /* a stray write into a chunk that is on its way: the guard says so */
-        guards = 0; ta_used = ta_nfree = 0; pvr_list_begin(0);
+        guards = 0; ta_used = 0; ta_free = ~0u; pvr_list_begin(0);
         while (ta_used < 3) entry(TA_OP);
         const ta_seg_t sg = { { 0 }, { ta_cnt[0] } }; ta_send_list(TA_OP, &sg, 1, 1); ta_release(TA_OP);
         memset(ta_pool, 1, 4096); entry(TA_OP); CHECK(guards == 1, "stray write: %d guard lines", guards);

@@ -18,6 +18,7 @@
 #define DC_NM1_TA    0x80u                  /* fmt, with V4-8 colours and V2-16 uvs only: records, below */
 #define DC_NM1_LIT   0x100u                 /* fmt, with SHAPE_L: records of a lit or environment-mapped mesh, below */
 #define DC_NM1_UV11  0x200u                 /* their uv / 2048, else / 4096 */
+#define DC_NM1_DIR   0x400u                 /* fmt, with records: which way each batch faces, 5 bytes a batch at the packet's end (dc_face.h) */
 #define DC_NM1_FMT   0x3Fu                  /* the DC_SD_* bits: the exporter's streams */
 typedef struct dc_nm1 {
     uint32_t magic, nwords;                 /* words in the packet, header included (= the REF's) */
@@ -64,6 +65,8 @@ static inline __attribute__((always_inline)) int dc_nnmesh_is(   /* asked for ev
 /* the packet run with dc_vu1_vif1_run's contract; always takes all of it (returns nwords) */
 uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
                        uint32_t *cl, uint32_t *wl);
+/* dc_vu1_call(0), then that; 0: nothing done, both are to be called */
+uint32_t dc_nnmesh_call(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl);
 typedef struct { uint32_t packets, batches, strips, split, codes; } dc_nnmesh_stats_t;   /* split: batches run strip by strip;
                                                                                             * codes: strips run as VIF codes */
 extern dc_nnmesh_stats_t dc_nnmesh_stats;

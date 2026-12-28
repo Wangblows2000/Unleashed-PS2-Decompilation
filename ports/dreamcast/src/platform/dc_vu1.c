@@ -1783,6 +1783,46 @@ static inline uint32_t note_init(void) { return 0; }
 static void note_run(void) { dc_vu1_noted = 0; }
 #endif
 #if DC_VU1_NATIVE
+/* dc_vu1_call(0) and dc_nnmesh_run of the mesh in the same tag as one piece: BASE, OFFSET, DBF, TOP and the program are known behind the call.  0: nothing done (skinned, another program than the
+ * last mesh's, a tail, MODE or MASK set, a kind that is not the common ones ...): the two calls.  Leaves what they leave (tests/vu1/call_eq.sh) */
+uint32_t dc_nnmesh_call(const uint32_t *w, const uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
+    const dc_nm1_t *const h = (const dc_nm1_t *)w;
+    const uint32_t fmt = h->fmt, nb = h->nb, s = dc_vu1_glue.ls, rn = dc_vu1_glue.lr, kind = dc_vu1_glue.lk - 2u, fp = sd_fpscr();
+    dc_vq_t *const q = &dc_vu1.mem[504];
+    const uint32_t fam = (fmt & DC_NM1_LIT) ? (fmt & DC_SD_N16 ? DC_STRIP_LIT | DC_STRIP_ITOF : DC_STRIP_LIT) : 0;
+    if ((uint32_t)(((0u - pm[0].a) & 0x7FF) >= pm[0].n) | (pm[0].idx ^ s) | (dc_vu1_glue.rs ^ s) | (uint32_t)(s >= DC_VU1_MAXPROG) | (uint32_t)(kind > 3) | (uint32_t)(rn == 0) | ((rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) ^ fam)
+        | (fmt & DC_NM1_SKIN) | (uint32_t)((fmt & (DC_NM1_TA | DC_NM1_LIT)) == 0) | (uint32_t)(dc_vu1_tail != 0) | (uint32_t)(dc_vu1_native_on == 0) | vif.mode | vif.mask
+        | ((q[0].u[0] ^ 0x8001u) & 0xFFFFu) | ((q[0].u[1] ^ 0x10000000u) & 0xFC004000u) | (q[0].u[2] ^ 0xEu) | ((q[1].u[2] ^ 0x1Bu) & 0xFFu) | (uint32_t)(fp != (fp | 1u | (1u << 18)))) return 0;
+    if (!gs_pvr_prmode(q[1].u[0])) return 0;
+    /* the call: note_init's, BASE 0, OFFSET 0x200 */
+    const uint32_t it = vif.itops;
+    vif.base = 0; vif.offset = 0x200;
+    dc_vu1_cur_prog = (uint16_t)s;
+    if (kind != 3) dc_vu1.mem[221].u[0] = kind != 2;
+    dc_vu1.tops = 0; dc_vu1.itop = it; dc_vu1.tpc = note_pc[kind];
+    if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
+    dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; dc_vu1_glue.undo_n = 0;
+    vif.dbf = 1; vif.tops_cur = 0x200;
+    DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.xgkick++; dc_vu1_prog_calls[s]++; dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb);
+    /* the mesh: dc_nnmesh_run's */
+    static const uint32_t tb[3] = { 0x200, 0, 0x200 };
+    const dc_nnmesh_pk_t *const t = dc_nm1_batches(h);
+    const uint32_t *p = (const uint32_t *)(t + nb);
+    uint32_t c = 0;
+    if ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC)) c = dc_strip_plain(&dc_vu1, rn, h, &p, tb);
+    if (c < nb) c += dc_strip_run(&dc_vu1, rn, h, t + c, nb - c, &p, &tb[c & 1]);
+    if (c) {
+        dc_vu1.itop = it;
+        vif.dbf = ~c & 1; vif.tops_cur = tb[c & 1];
+        vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;
+        *cl = 4; *wl = 4;
+        DC_STAT(dc_vu1_prog_calls[s] += c; dc_vu1_stats.mscal += c; dc_vu1_stats.runs += c; dc_vu1_stats.native += c; dc_vu1_stats.unpack += 4 * c;
+                vifcnt[0x01] += 2 * c; vifcnt[0x60] += 4 * c; vifcnt[0x17] += c; if (c == nb) *ubytes += 4 * nwords);
+        if (c == nb) return 1;
+    }
+    nm_rest(w, nwords, t + c, p, vifcnt, ubytes, mbytes, cl, wl);
+    return 1;
+}
 /* dc_particle.c's packet: matrix to 508, program start, 4 vertices to TOP, MSCNT.  A quad dc_quad_draw does not take: its codes one by one */
 static __attribute__((noinline)) uint32_t quad_packet(const uint32_t *w, uint32_t *cl, uint32_t *wl) {
     if ((w[1] | w[2] | w[23] | w[25] | w[26] | w[85] | w[86] | w[87]) | (w[3] ^ 0x6C0401FCu) | (w[20] ^ 0x03000000u) | (w[21] ^ 0x02000200u) | (w[22] ^ 0x14000000u)

@@ -228,6 +228,7 @@ static void dc_vram_rd_lines(void *d, const void *s, uint32_t lines) {
 static int dc_lzp_page_unpack(uint32_t pg, void *f) { const uint32_t k = (uint32_t)((uintptr_t)f - FBASE) / DC_VM_FRAME; ftg[k] = fbadu[k] ? 0xBADu : 0x1000u + pg; return 1; }
 static int dc_vm_resident(uint32_t va);
 #include "l2file_body.inc"
+static void fk_zero(void) { memset(fkey, 0, sizeof fkey); memset(fk_head, 0, sizeof fk_head); memset(fk_next, 0, sizeof fk_next); }   /* no key has a name (the game never does this) */
 static void disc_put(uint32_t pg, void *f) { if (pg < pg_nsum && dc_lzp_packed(pg)) pk_put(pg, (uint8_t *)f + DC_VM_FRAME - dc_lzp_packed(pg) * 2048, dc_lzp_packed(pg) * 2048); }
 #undef printf
 static uint16_t ftag_s[NFR];
@@ -430,7 +431,7 @@ static void run(uint32_t seed) {
     memset(play_pi, 0, sizeof play_pi); memset(cd_gen, 0, sizeof cd_gen); for (uint32_t i = 0; i < 6; i++) play_pi[rnd(NPG)] = 1; corrupt_on = seed & 1;
     memset(pk_e, 0, sizeof pk_e); memset(pk_b, 0, sizeof pk_b); memset(pk_fr, 0, sizeof pk_fr); pk_n = pk_short = 0; pk_out = PK_BLK;
     memset(l2s, 0, sizeof l2s); memset(l2_of, 0, sizeof l2_of); memset(l2_busy, 0, sizeof l2_busy); memset(l2_last, 0, sizeof l2_last);
-    memset(fk_ah, 0, sizeof fk_ah); memset(l2_per, 0, sizeof l2_per); memset(fkey, 0, sizeof fkey); memset(fk_busy, 0, sizeof fk_busy); memset(fk_in, 0, sizeof fk_in);
+    memset(fk_ah, 0, sizeof fk_ah); memset(l2_per, 0, sizeof l2_per); fk_zero(); memset(fk_busy, 0, sizeof fk_busy); memset(fk_in, 0, sizeof fk_in);
     memset(vused, 0, sizeof vused); memset(vlent, 0, sizeof vlent); memset(fpinned, 0, sizeof fpinned);
     nblk_used = 0; l2_nv = 0; l2_lent = lend_pg = held_pg = 0; l2_gfail_flip = 0; l2_flip = 1000; ph_k = 0; vram_cap = L2_HEAD + 4 + rnd(40);
     for (uint32_t i = 0; i < L2_MAX; i++) l2_page[i] = 0xFFFF;
@@ -562,7 +563,7 @@ static void ranks(void) {
     play_on = 0; fk_pl[1] = 0;
     if (l2_due(fl) >= l2_due(fa)) FAIL("ranks: a page of the list in the load");
     play_on = 1; fk_pl[1] = 2; fk_ls[2] = 0;
-    { listed = 301; const uint32_t k = fk_key(301, 0), k2 = fk_key(302, 0); if (!fk_ls[k] || fk_ls[k2]) FAIL("ranks: the key of a page of the list"); listed = 0; memset(fk_ls, 0, sizeof fk_ls); memset(fkey, 0, sizeof fkey); }
+    { listed = 301; const uint32_t k = fk_key(301, 0), k2 = fk_key(302, 0); if (!fk_ls[k] || fk_ls[k2]) FAIL("ranks: the key of a page of the list"); listed = 0; memset(fk_ls, 0, sizeof fk_ls); fk_zero(); }
     fk_npl = 0; l2_per[warm] = 400; l2_last[warm] = (uint16_t)(l2_fc - 1u);
     if (l2_due(warm) >= DUE_LIST_LOAD) FAIL("ranks: a known period does not count");
     l2_phase();
@@ -580,7 +581,7 @@ static void ranks(void) {
 static void readahead(void) {
     run(1); started = 0; memset(pk_e, 0, sizeof pk_e); memset(pk_b, 0, sizeof pk_b); memset(pk_fr, 0, sizeof pk_fr); pk_n = pk_short = 0;   /* these cases are about slots */
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
-    memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(fkey, 0, sizeof fkey); memset(fk_in, 0, sizeof fk_in); memset(fk_ah, 0, sizeof fk_ah);
+    memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); fk_zero(); memset(fk_in, 0, sizeof fk_in); memset(fk_ah, 0, sizeof fk_ah);
     memset(fk_pl, 0, sizeof fk_pl); memset(l2_of, 0, sizeof l2_of); memset(play_pi, 0, sizeof play_pi); vu_n = 0; play_on = 1; l2_play_start();
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) { l2s[s] = vm_alloc(); l2_page[s] = 0xFFFF; l2_nv++; }
     for (uint32_t k = 0; k < NFR; k++) ftag[k] = 0xFFFF;
@@ -620,7 +621,7 @@ static void readahead(void) {
     if (dc_cold_file_ahead(206, 0, NULL)) FAIL("ahead: the slot of a dropped page offered");
     /* pages of the stage's list, no slot empty or spare: they take those of code not paged in and file pages not asked for since the play began, not the play's code, the next tier or each other's */
     for (uint32_t s = L2_HEAD, n = 0; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); if (++n > 5) { pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; } }
-    memset(fkey, 0, sizeof fkey); memset(fk_ah, 0, sizeof fk_ah); memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0;
+    fk_zero(); memset(fk_ah, 0, sizeof fk_ah); memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0;
     { const uint32_t np = next_pg, nn = next_n;
     next_pg = 60; next_n = 1;
     ftg[0] = PTAG(50); l2_file(50, cp); ftg[0] = PTAG(60); l2_file(60, cp); ftg[0] = PTAG(58); l2_file(58, cp); PUT(100); ftg[0] = PTAG(51); l2_file(51, cp);
@@ -635,7 +636,7 @@ static void readahead(void) {
     listed = HELD(400) ? 400 : 401; if (!GET(listed) || fk_ah[fk_find(listed, 0)]) FAIL("list: the ask"); listed = 0;
     /* .. and a move (the slot goes to the textures): its page may take that of rare code, not that of the only copy of a microcode or head page */
     for (uint32_t s = L2_HEAD, n = 0; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); if (++n > 2) { pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; } }
-    memset(fkey, 0, sizeof fkey); memset(fk_ah, 0, sizeof fk_ah); memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0; next_n = 0;
+    fk_zero(); memset(fk_ah, 0, sizeof fk_ah); memset(fk_pl, 0, sizeof fk_pl); fk_npl = 0; next_n = 0;
     { const uint32_t vp = vu_pg, vn = vu_n;
     static const uint32_t in[3] = { 70, 3, 58 };          /* microcode, a head page (its own slot is lent: the copy is in a victim slot), rare code */
     vu_pg = 70; vu_n = 2;
@@ -669,8 +670,8 @@ static void rawslots(void) {
     ev_n = 0;                                             /* 39..44 in the random part: a link's tiers do not overlap */
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
     memset(l2_of, 0, sizeof l2_of); memset(play_pi, 0, sizeof play_pi); memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(next_try, 0, sizeof next_try);
-    memset(fk_pl, 0, sizeof fk_pl); memset(fk_ls, 0, sizeof fk_ls); memset(fk_ah, 0, sizeof fk_ah); memset(fk_in, 0, sizeof fk_in); memset(fkey, 0, sizeof fkey); fk_npl = 0; vu_n = 0;
-    for (uint32_t i = 1; i < 6; i++) { fkey[i].sa = 700 + i; fk_gen[i] = (uint8_t)fk_now; }
+    memset(fk_pl, 0, sizeof fk_pl); memset(fk_ls, 0, sizeof fk_ls); memset(fk_ah, 0, sizeof fk_ah); memset(fk_in, 0, sizeof fk_in); fk_zero(); fk_npl = 0; vu_n = 0;
+    for (uint32_t i = 1; i < 6; i++) { fk_name(i, 700 + i, 0); fk_gen[i] = (uint8_t)fk_now; }
     for (uint32_t k = 0; k < NFR; k++) { fpg[k] = 0xFFFFFFFFu; ftag[k] = 0xFFFF; fpinned[k] = 0; }
     next_pg = warm_pg = 40; next_n = warm_n = 2; next_f = NULL; play_on = 1; l2_flip += 1000; l2_nv += L2_FLOOR; l2_play_start();
     play_pi[50] = 1; fk_pl[1] = 2;
@@ -711,7 +712,7 @@ static void rawslots(void) {
     }
     l2_nv -= L2_FLOOR;
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
-    memset(fk_pl, 0, sizeof fk_pl); memset(play_pi, 0, sizeof play_pi); memset(next_try, 0, sizeof next_try); memset(fkey, 0, sizeof fkey); fk_npl = 0;
+    memset(fk_pl, 0, sizeof fk_pl); memset(play_pi, 0, sizeof play_pi); memset(next_try, 0, sizeof next_try); fk_zero(); fk_npl = 0;
     next_pg = np; next_n = nn; warm_pg = wp; warm_n = wn; ev_n = en;
 }
 static int d_busy; int dc_disc_idle(void) { return !d_busy; }
@@ -719,7 +720,7 @@ static int d_busy; int dc_disc_idle(void) { return !d_busy; }
 static void ev_slot(uint32_t s, uint32_t pg) { if (l2_page[s] != 0xFFFF) l2_drop(s); l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); vtag[blk(l2s[s])] = l2_sum[s] = PTAG(pg); l2_fl[s] = l2_flip; }
 static void ev_poll(uint32_t n) { while (n--) { if (!next_f) { fpg[0] = 47; ftag[0] = 0xFFFF; } next_keep();   /* a frame to read into */ if (next_f) { next_rq.state = DC_DISC_REQ_OK; next_poll(); } } }
 static void events(void) {
-    memset(fkey, 0, sizeof fkey); for (uint32_t i = 1; i < 6; i++) { fkey[i].sa = 700 + i; fkey[i].eo = 0; }
+    fk_zero(); for (uint32_t i = 1; i < 6; i++) { fk_name(i, 700 + i, 0); }
     const uint32_t ep = ev_pg, en = ev_n, wn = warm_n, nn = next_n, L = L2_HEAD, F = FK_BASE + 1;
     play_on = 1; six(26, 51); next_n = 0; warm_n = 0; ev_pg = 52; ev_n = 4; vu_n = 0; next_f = NULL;
     memset(l2_of, 0, sizeof l2_of); memset(play_pi, 0, sizeof play_pi); memset(ev_try, 0, sizeof ev_try); memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last);
@@ -769,12 +770,12 @@ static void events(void) {
 }
 /* a play counts every file page the game asks for once: the ones no slot holds too, not the bases of deltas, not a page twice whose key was given away */
 static void asked(void) {
-    play_on = 1; fk_npl = 0; memset(fkey, 0, sizeof fkey); memset(fk_pl, 0, sizeof fk_pl);
+    play_on = 1; fk_npl = 0; fk_zero(); memset(fk_pl, 0, sizeof fk_pl);
     for (uint32_t i = 0; i < 6; i++) { file_src = 0; dc_cold_file_get(900 + i, 0, &file_src, 0); }
     if (fk_npl || fk_find(900, 0) != FK_N) FAIL("asked: the base of a delta counts (%u)", fk_npl);
     for (uint32_t i = 0; i < 6; i++) { file_src = 0; dc_cold_file_get(900 + i % 3, 0, &file_src, 1); }
     if (fk_npl != 3) FAIL("asked: %u pages counted for 3", fk_npl);
-    memset(fkey, 0, sizeof fkey); memset(fk_pl, 0, sizeof fk_pl); file_src = 0; dc_cold_file_get(901, 0, &file_src, 1);
+    fk_zero(); memset(fk_pl, 0, sizeof fk_pl); file_src = 0; dc_cold_file_get(901, 0, &file_src, 1);
     if (fk_npl != 3) FAIL("asked: a page counted again after its key was given away");
 }
 /* 12 victim slots hold the next tier and code this play ran once; 24 file pages of the load are asked for once each: none of those goes, before or
@@ -782,7 +783,7 @@ static void asked(void) {
 static void oneshot(void) {
     run(1); started = 0; memset(pk_e, 0, sizeof pk_e); memset(pk_b, 0, sizeof pk_b); memset(pk_fr, 0, sizeof pk_fr); pk_n = pk_short = 0;   /* these cases are about slots */
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
-    memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(fkey, 0, sizeof fkey); memset(fk_in, 0, sizeof fk_in); memset(fk_ah, 0, sizeof fk_ah); memset(l2_of, 0, sizeof l2_of);
+    memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); fk_zero(); memset(fk_in, 0, sizeof fk_in); memset(fk_ah, 0, sizeof fk_ah); memset(l2_of, 0, sizeof l2_of);
     memset(play_pi, 0, sizeof play_pi); vu_n = 0; play_on = 1; l2_play_start();
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 12; s++) { l2s[s] = vm_alloc(); l2_page[s] = 0xFFFF; l2_nv++; }
     for (uint32_t k = 0; k < NFR; k++) ftag[k] = 0xFFFF;
@@ -810,7 +811,7 @@ static void oneshot(void) {
 static void policy(void) {
     run(1); started = 0; memset(pk_e, 0, sizeof pk_e); memset(pk_b, 0, sizeof pk_b); memset(pk_fr, 0, sizeof pk_fr); pk_n = pk_short = 0;   /* these cases are about slots */
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
-    memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); memset(fkey, 0, sizeof fkey); memset(fk_in, 0, sizeof fk_in); memset(fk_ah, 0, sizeof fk_ah); memset(l2_of, 0, sizeof l2_of);
+    memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last); fk_zero(); memset(fk_in, 0, sizeof fk_in); memset(fk_ah, 0, sizeof fk_ah); memset(l2_of, 0, sizeof l2_of);
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) { l2s[s] = vm_alloc(); l2_page[s] = 0xFFFF; l2_nv++; }
     for (uint32_t k = 0; k < NFR; k++) ftag[k] = (uint16_t)(30 + k);
     const void *cp = (const void *)(uintptr_t)(cold_lo + 50 * DC_VM_FRAME);

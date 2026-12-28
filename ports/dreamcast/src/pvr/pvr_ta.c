@@ -15,11 +15,10 @@
 
 uint8_t ta_pool[TA_NCHUNKS << (TA_CHUNK_SHIFT + 5)] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
-ta_hot_t ta_hot __attribute__((aligned(32))) = { .lim = TA_NCHUNKS };
+ta_hot_t ta_hot __attribute__((aligned(32))) = { .free = TA_FREE_ALL, .lim = TA_NCHUNKS };
 uint32_t ta_opb_i[TA_NLISTS], ta_farn[TA_NLISTS]; int32_t ta_farz[TA_NLISTS];
 uint16_t ta_farr[TA_NLISTS][TA_FAR_MAX][2];
 uint32_t ta_peak;
-static uint16_t ta_freec[TA_NCHUNKS];
 uint32_t ta_ovf;
 int ta_mode = TA_SUBMIT_DMA;
 int ta_is_open;
@@ -28,11 +27,10 @@ ta_frame_stats_t ta_last, ta_cur;
 static const pvr_list_t list_id[TA_NLISTS] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POLY, PVR_LIST_TR_POLY };
 
 static void pool_reset(void) {
-    if (ta_used > ta_cur.chunks) ta_cur.chunks = ta_used;
     memset(ta_cnt, 0, sizeof ta_cnt); memset(ta_less, 0, sizeof ta_less); memset(ta_opb_i, 0, sizeof ta_opb_i); memset(ta_farn, 0, sizeof ta_farn); memset(ta_farz, 0, sizeof ta_farz);
     for (int l = 0; l < TA_NLISTS; l++) ta_wp[l] = ta_we[l] = NULL;
-    if (ta_used > ta_peak) ta_peak = ta_used;
-    ta_used = 0; ta_nfree = 0;
+    if (ta_cur.chunks > ta_peak) ta_peak = ta_cur.chunks;
+    ta_used = 0; ta_free = TA_FREE_ALL;
 }
 /* The two buffer sets (pvr_ta.h TA_OPB_OVF) in the memory pvr_init gave KOS's two equal ones: the first H bytes of each 4 MiB
  * bank, H = texture_base / 2; texture memory starts behind them as before.
@@ -200,7 +198,9 @@ void ta_init(void) {
 /* The CPU goes on while the TA DMA of a spill runs; a released chunk may still be its source. ta_grow, the only place that hands out a
  * chunk, waits for the last transfer that reads it: ta_tk[] (0: none). Whose turn a chunk is, is decided as if the transfer were over
  * (ta_release), so the pictures do not depend on its speed. */
-static dc_dma_ticket ta_tk[TA_NCHUNKS];
+static dc_dma_ticket ta_tks[TA_NCHUNKS + 1] __attribute__((aligned(32)));
+#define ta_tk (ta_tks + 1)
+#define ta_tkd ta_tks[0]                     /* a transfer known to be over, and all before it: one question a transfer, not one a chunk */
 #ifndef DC_NOSTATS
 static uint32_t ck_sum[TA_NCHUNKS], ck_n;   /* a few lines of each chunk of a spill as sent: until it is handed out again nobody may write it */
 static uint8_t ck_on[TA_NCHUNKS];
@@ -214,19 +214,19 @@ static uint32_t ck_lines(uint32_t c) {
 static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c);
 static void bus_free(const char *what);
 static void ta_sync(void);
-static dc_dma_ticket ta_tkd;                 /* a transfer known to be over, and all before it: one question a transfer, not one a chunk */
 static __attribute__((noinline)) uint32_t *grow_wait(uint32_t *const p, const dc_dma_ticket t) {
     dc_dma_wait(DC_DMA_PVR, t);
     ta_tkd = t;
     return p;
 }
 uint32_t *ta_grow(int l) {
-    const uint32_t nf = ta_nfree, us = ta_used;
+    const uint32_t us = ta_used, fr = ta_free, low = fr & -fr;
+    if (us >= ta_lim) return NULL;                          /* the streamed scene's budget (ta_free_chunks), TA_NCHUNKS at most */
+    const float f = (float)(int32_t)low;                    /* the bit's number is the exponent (-2^31 for the last) */
     uint32_t c;
-    if (us - nf >= ta_lim) return NULL;                     /* the streamed scene's budget (ta_free_chunks) */
-    if (nf) { ta_nfree = nf - 1; c = ta_freec[nf - 1]; }
-    else if (us < TA_NCHUNKS) { ta_used = us + 1; c = us; }
-    else return NULL;
+    memcpy(&c, &f, 4); c = (c >> 23 & 255) - 127;
+    ta_used = us + 1; ta_free = fr ^ low;
+    DC_STAT(if (c >= ta_cur.chunks) ta_cur.chunks = c + 1);
     uint32_t *const p = (uint32_t *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5)));
     ta_we[l] = p + 8 * TA_CHUNK; ta_wp[l] = p;
     ta_chunk[l][ta_cnt[l] >> TA_CHUNK_SHIFT] = (uint16_t)c;     /* ta_cnt[l] is a multiple of TA_CHUNK here */
@@ -244,7 +244,7 @@ uint32_t *ta_grow(int l) {
 }
 void ta_cut(int l, uint32_t n) {
     const uint32_t have = (ta_cnt[l] + ta_room(l)) >> TA_CHUNK_SHIFT, c = (n - 1) >> TA_CHUNK_SHIFT;
-    for (uint32_t i = have; i-- > c + 1;) ta_freec[ta_nfree++] = ta_chunk[l][i];   /* (the lowest on top, as ta_release) */
+    for (uint32_t i = have; i-- > c + 1;) { ta_free |= 1u << ta_chunk[l][i]; ta_used--; }
     ta_we[l] = ta_entry(l, c << TA_CHUNK_SHIFT) + 8 * TA_CHUNK;
     ta_wp[l] = ta_we[l] - 8 * (((c + 1) << TA_CHUNK_SHIFT) - n); ta_cnt[l] = n;
 }
@@ -388,6 +388,7 @@ int ta_opb_quiet(uint32_t sent, uint32_t wait) {
     const uint32_t w = ta_opb_sent();
     return w <= TA_OPB_QUIET && w + w / 16u * (32u * wait / sent) <= TA_OPB_QUIET;
 }
+uint32_t ta_opb_mid(uint32_t sent) { return (opb_sh < 0) | (ta_tight != 0) | (opb_last > TA_OPB_MID) | (sent < TA_POOL_ENTRIES / 2) ? 0 : ta_opb_sent(); }
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
  * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
  * is not applied (too high there).
@@ -1110,20 +1111,9 @@ void ta_release(int l) {
     if (ta_wp[l]) {
         uint32_t incur = (uint32_t)(ta_wp[l] - (ta_we[l] - 8 * TA_CHUNK)) >> 3;   /* entries in the current chunk */
         uint32_t nch = (ta_cnt[l] - incur) / TA_CHUNK + 1;
-#if TA_NCHUNKS <= 32                        /* (a bit a chunk: sorting them in took 280 steps a call) */
-        uint32_t m = 0, nf = 0;
-        for (uint32_t k = 0; k < ta_nfree; k++) m |= 1u << ta_freec[k];
+        uint32_t m = 0;
         for (uint32_t k = 0; k < nch; k++) m |= 1u << ta_chunk[l][k];
-        m <<= 32 - TA_NCHUNKS;
-        for (uint32_t c = TA_NCHUNKS - 1; m; c--, m <<= 1) if ((int32_t)m < 0) ta_freec[nf++] = (uint16_t)c;
-        ta_nfree = nf;
-#else
-        for (uint32_t k = 0; k < nch; k++) {
-            uint16_t c = ta_chunk[l][k]; uint32_t j = ta_nfree++;
-            while (j && ta_freec[j - 1] < c) { ta_freec[j] = ta_freec[j - 1]; j--; }
-            ta_freec[j] = c;
-        }
-#endif
+        ta_free |= m; ta_used -= nch;
     }
     ta_cnt[l] = ta_less[l] = ta_opb_i[l] = ta_farn[l] = 0; ta_farz[l] = 0; ta_wp[l] = ta_we[l] = NULL;
 }

@@ -50,7 +50,9 @@ objects); the sorted patterns take seconds (its file sort is an insertion sort: 
 with each cold object replaced, in place, by its link: the link line keeps the command-line order (.text, .rodata,
 .data placement and weak-symbol winners unchanged).
 """
-import sys, os, re, subprocess
+import sys, os, re
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools'))
+from place import lines
 
 NM = 'sh-elf-nm'
 READELF = 'sh-elf-readelf'
@@ -62,17 +64,14 @@ def nm_defs(files, weak=None):
     _CAnalysisPad_vfunc01 = _func_005028E0, which hot.txt may name; b67 put 5 such hot objects in .cold, one of them
     holding the linked operator new). weak: dict filled with name -> [objects defining it weak, link order]"""
     out = {}
-    for i in range(0, len(files), 400):
-        chunk = files[i:i + 400]
-        r = subprocess.run([NM, '-S', '--defined-only', '-A'] + chunk, capture_output=True, text=True).stdout
-        for l in r.splitlines():
-            f, _, rest = l.partition(':')
-            p = rest.split()
-            if len(p) == 3: p = [p[0], '0'] + p[1:]
-            if len(p) == 4 and p[2] in 'Tt':
-                out.setdefault(f, []).append((p[3], int(p[1], 16)))
-            elif len(p) == 4 and p[2] in 'Ww' and weak is not None:
-                weak.setdefault(p[3], []).append(f)
+    for l in lines([NM, '-S', '--defined-only', '-A'], files, check=False):
+        f, _, rest = l.partition(':')
+        p = rest.split()
+        if len(p) == 3: p = [p[0], '0'] + p[1:]
+        if len(p) == 4 and p[2] in 'Tt':
+            out.setdefault(f, []).append((p[3], int(p[1], 16)))
+        elif len(p) == 4 and p[2] in 'Ww' and weak is not None:
+            weak.setdefault(p[3], []).append(f)
     return out
 
 # C++ runtime entry points the game's own objects define weak (no libstdc++ definition is linked): the link takes the
@@ -82,25 +81,13 @@ RESIDENT_WEAK = ('__Znwj', '__Znaj', '__ZdlPv', '__ZdaPv', '__ZdlPvj', '__ZdaPvj
 
 def text_info(files):
     """object -> {section name: (size, alignment)} of its .text* sections (readelf, batched)"""
-    out = {}
-    for i in range(0, len(files), 400):
-        cur = None
-        for l in subprocess.run([READELF, '-SW'] + files[i:i + 400], capture_output=True, text=True).stdout.splitlines():
-            if l.startswith('File: '): cur = out.setdefault(l[6:].strip(), {}); continue
-            p = l.replace('[ ', '[').split()
-            if cur is not None and len(p) > 7 and p[0].startswith('[') and p[1].startswith('.text') and p[2] == 'PROGBITS':
-                cur[p[1]] = (int(p[5], 16), int(p[-1]))
+    out = {}; cur = out.setdefault(files[0], {}) if len(files) == 1 else None
+    for l in lines([READELF, '-SW'], files, check=False):
+        if l.startswith('File: '): cur = out.setdefault(l[6:].strip(), {}); continue
+        p = l.replace('[ ', '[').split()
+        if cur is not None and len(p) > 7 and p[0].startswith('[') and p[1].startswith('.text') and p[2] == 'PROGBITS':
+            cur[p[1]] = (int(p[5], 16), int(p[-1]))
     return out
-
-def text_sections(f):
-    r = subprocess.run([READELF, '-SW', f], capture_output=True, text=True).stdout
-    secs = []
-    for l in r.splitlines():
-        l = l.replace('[ ', '[')
-        p = l.split()
-        if len(p) > 6 and p[0].startswith('[') and p[1].startswith('.text'):
-            secs.append((p[1], int(p[5], 16)))
-    return secs
 
 def native_sections(f):
     """(object, section) -> (size, alignment) and section -> [object] of tools/place.py secs"""
@@ -301,9 +288,9 @@ def main():
         key = {f: min((rank[n] for n, _ in defs.get(f, []) if n in rank), default=big) for f in cold_files}
         cold_files.sort(key=lambda f: key[f])      # stable: unlisted objects keep the objs.list order
         print('coldsplit: --order %s: %d of %d cold objects placed by co-access order' % (order_f, sum(1 for f in cold_files if key[f] != big), len(cold_files)))
-    cold_secs = []
+    cold_secs = []; info = text_info(cold_files + fs_files)
     for f in fs_files:
-        for sec, sz in text_sections(f):
+        for sec, (sz, _) in info.get(f, {}).items():
             name = sec[len('.text.'):] if sec.startswith('.text.') else None
             if name is None or name in hot or ('_' + name) in hot or sz == 0: hot_b += sz   # nm names carry the SH '_' prefix
             else: cold_secs.append((f, sec)); cold_b += sz
@@ -315,7 +302,6 @@ def main():
         stale = [n for n in rank if n not in have]     # an order made from another tree: its functions are placed nowhere
         if stale: print('coldsplit: --order %s: %d of %d names are in no object (link aliases, functions now native, or an old list): %s%s' % (order_f, len(stale), len(rank), ' '.join(stale[:5]), ' ..' if len(stale) > 5 else ''))
     q = lambda s: '"' + s + '"'
-    info = text_info(cold_files + sorted({f for f, _ in cold_secs}))
     pos, pads, pad_b, moved = VMA, 0, 0, 0
     LOOK = 512                                   # units looked ahead (same tier) to fill the end of a page
     def segment(units, out):

@@ -1750,6 +1750,8 @@ nor dual issue.
 `dma_chain1` took about 75 instructions for a ref tag before its consumer. "Nothing owed" is asked after the consumers that can leave something (a DIRECT longer than its packet, `vif_stream`, `tag1_slow`), VU1 set up
 once at the start, DIRECT first, a native mesh packet straight to `dc_nnmesh_run`; -Os, 0x32C bytes in a slot of 0x3A0. `tests/dma/walk_eq.c` on corpus, dr_n3 and dr_nc: 63 lines identical to ab2626a68's walker
 (no upload calls and no native mesh packets in it).
+Since hw-hdr (2026-12-28) the walk goes by rows: `row_read` decodes up to 12 simple tags, `row_run` hands them to their consumers in the same order; any other tag ends the row and goes through `tag1_slow`.
+A tag form is added in both: `R_x` in `row_read`, its call in `row_run`, and its form behind a first code with an effect in `tag1_slow`.
 
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
@@ -2083,6 +2085,16 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   | msts_m | 612 -> 409 | 106 -> 59 | 7 -> 5 | 935 -> 871 | 24928 -> 20240 |
   Cost with the cycles of skin_two's timing model (a vertex 85 / 155, a run 250 / 400, a part 4,000, an entry 36; not hardware): Moray -33 %, recb -37 %, titn -39 %, nmag -29 %, Keeper -12 %; the seven other enemies of the 15 -14 to +15 % (a few thousand cycles). The players and Gaia 1 have no such material.
   - A weight for new bone pairs in `parts` (0 to 5 vertices a run) gave under 1.5 % and made some models worse: not kept.
+- Batches turned away (hw-farskin 2026-12-28; sno-nm1-v20; strips.c `turn`, `away`, src/platform/dc_face.h). Materials without the double-sided bit (+ 0x40 bit 0) are drawn with the PVR's culling: two fifths
+  of a picture's rigid vertices, half of their triangles face away. The strips of such a mesh that face one way now share a batch (greedy; what a batch costs by the cone of its normals, `groups`' costs
+  otherwise; inside a `layers` level only, blending meshes keep their order), and the packet ends with 5 bytes a batch (DC_NM1_DIR in fmt): the cone's axis, its sine, the planes' offset. `faces` (dc_strip.c)
+  finds the eye in the model from the rows, once a matrix, `dc_face_m` (some 35 cycles a batch) the batches of which no triangle can be seen: skipped like those beyond an edge, near ones too. The picture is
+  the same: the PVR draws none of those triangles.
+  - Pictures of 0x06 and 0x07 (c21b's RAM images, culled rigid meshes in sight, simulated on the host): 2,919 of 12,292 and 1,482 of 8,387 entries left out, batches as before (636 for 633, 454 for 425); with the old
+    order it would be 404 and 462. None of the triangles nearest to the eye is among them. The ms (0.3 to 0.6 an update) are an estimate.
+  - Models +1.1 % (30 models). Not for skinned meshes, two-sided ones, mirrored matrices (their other side is culled) and orthographic ones.
+  - Checks: `tests/vu1/face_eq.c` (host: 200,000 random batches, matrices, eyes, the culling in double precision: 0 wrongly left out, 4 faults found), `tests/sh4/face_m.sh` (the SH-4 loop against the C one), `nm1_check.py`
+    (every normal in its cone; four controls in `nm1_neg.sh`).
   - Skinned triangles that cover each other on one plane (a thin sheet's two sides; 14 models, the Phoenix's wings 129) go into later parts (`levels`), as the rigid ones' strips do; since v17 their order was open. Phoenix +5 % cycles for it.
 - Models in particle leaves (hw-nep 2026-12-28; `assets/tools/sno/nep_plugin.py`): the 99 models (60 different ones, 28 of the 44 `.nep`) of effects - the bosses' barrier and shield, waves - kept the
   exporter's codes, so they went strip by strip through the kernels: 40 batches an update in the Egg Dragoon's fight, about 2.5 ms by the cache model.  Now they are converted like `.sno`; the chunk's data and
@@ -2285,6 +2297,9 @@ A batch beyond an edge that is also near the eye is left out in `scan` (it went 
 near the eye in `dc_near_k` (dc_strip_sh4.c; `tests/sh4/near_k.sh`): the nearest and the farthest depth, and the vertices of the batches that may be cut.
 Why batches come to `near_batch` and show nothing (late 0x06, c21b's image, without the meshes that their box drops): 181 of 293, 158 of them with every vertex beyond one edge. The bounds in the packet
 do not tell: the least sphere a batch can have rejects 13 of 206, sphere and mesh box together 4 of 181; a box a batch would reject 113 (another converter format).
+In an open run of a program that cuts, `scan` looks at such a batch itself (`near_look`, with `dc_near_m`): one that shows nothing is left out, one wholly in front and inside the drawn area joins the chain,
+only the others go to `plain_rare` and `near_batch`, which takes the masks from there (`NQ.o`, `NQ.r`). Egg Keeper (c23): 781 batches an update came to `near_batch`, 335 of them showed nothing.
+`tests/vu1/far_eq.c` compares by the triangles that can be seen: the entries differ where `near_batch` trims a strip.
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free

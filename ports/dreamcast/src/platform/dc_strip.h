@@ -34,7 +34,7 @@ extern uint32_t dc_skin_more;           /* dc_vu1.c: how many parts of the same 
 extern uint32_t dc_skin_mesh;           /* dc_vu1.c: 0 = the next part is another mesh's or the program ran in between; dc_skin_run's note of what it keeps for the next one */
 typedef struct { uint32_t skruns, skbatches, skverts, sksome, sktwo, skbig, skrow, skkept, skoff, skoffv; } dc_skin_stats_t;   /* two-layer slices, those over 184 entries a layer; entries in one row; parts with kept light; parts outside the drawn area, their vertices */
 extern dc_skin_stats_t dc_skin_stats;
-typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, half, lruns, lbatches, lverts, undrawn; }   /* half: first layers without a second; undrawn: batches of a state that can write no pixel; l*: the lit programs' part */ dc_strip_stats_t;
+typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, half, lruns, lbatches, lverts, undrawn, away; }   /* half: first layers without a second; undrawn: batches of a state that can write no pixel; l*: the lit programs' part */ dc_strip_stats_t;
 extern dc_strip_stats_t dc_strip_stats;
 void dc_strip_report(void) __attribute__((weak));
 #endif

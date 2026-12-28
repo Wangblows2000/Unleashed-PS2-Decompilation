@@ -348,14 +348,14 @@ uint32_t __wrap_func_000D61D0(uint32_t cfg, uint32_t a1, uint32_t a2, uint32_t a
 /* ld --wrap=Heap_Alloc: the original allocator returns 0 when a game heap is exhausted and NO original caller
  * checks it (e.g. FileIoSyncManager ctor memsets 0x1580 bytes at the result). On PS2 the heaps were sized so this
  * never happens; on DC a failure must stop with the heap named, never continue into memory corruption. */
-extern uint32_t __real_Heap_Alloc(uint32_t size, int b, int c, int d);
+#include "dc_heaptake.h"   /* the allocator's front end itself, native */
 uint32_t __wrap_Heap_Alloc(uint32_t size, int b, int c, int d) {
     uint8_t idx = *(volatile uint8_t *)0x00872C98u, h = *(volatile uint8_t *)(uintptr_t)(0x00872C90u + idx);
 #ifdef DC_DIAG
     static uint32_t last[NHEAP][8], hist[16][3], hn;
     uint32_t prev5 = W32(HEAP_DESC + 1 * 0x30 + 5 * 4);
 #endif
-    uint32_t r = __real_Heap_Alloc(size, b, c, d);
+    uint32_t r = heap_take(size);
 #ifdef DC_HEAPLOG
     { uintptr_t sp; __asm__ volatile("mov r15, %0" : "=r"(sp));
       hl_alloc(r, size, h, (uint32_t)(uintptr_t)__builtin_return_address(0), sp); }
@@ -399,6 +399,10 @@ uint32_t __wrap_Heap_Alloc(uint32_t size, int b, int c, int d) {
     }
     return r;
 }
+/* operator new 0xD6BD0 / 0xD6BE0 (size alone; b is not used but in the message above) and the allocator under its address */
+uint32_t __wrap_func_000D6BD0(uint32_t, int, int, int) __attribute__((alias("__wrap_Heap_Alloc")));
+uint32_t __wrap_func_000D6BE0(uint32_t, int, int, int) __attribute__((alias("__wrap_Heap_Alloc")));
+uint32_t __wrap_func_000D6550(uint32_t, int, int, int) __attribute__((alias("__wrap_Heap_Alloc")));
 
 /* Game termination (src/game/sdk_map.txt; docs/ABI_AUDIT.md section 22). The PS2 game ends only through EE newlib
  * abort() 0x0067B560 (raise(SIGABRT) 0x680FD0 -> _raise_r -> _kill_r 0x681058 -> _kill 0x658A38 -> Exit; then

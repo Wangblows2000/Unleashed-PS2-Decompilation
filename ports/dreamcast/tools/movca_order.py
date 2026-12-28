@@ -11,7 +11,7 @@ Every MOVCA.L in the disassembly: the ways into it (up to DEPTH instructions bac
 registers; a store with the same base inside [address, address + 32) and no MOVCA.L of that line before it is an error.  Not seen: a
 store through a pointer that was reloaded from memory or worked out apart, one in a function called on the way, one further back than DEPTH.
 The control (a vertex loop in the right and in a wrong order) runs each time."""
-import hashlib, os, re, subprocess, sys
+import concurrent.futures, hashlib, os, re, subprocess, sys
 
 DEPTH, WAYS = 110, 20000
 STOPPED = []                                                      # MOVCA.L with more ways into it than that
@@ -211,6 +211,11 @@ def dump(f):
     return r.stdout
 
 
+def one(f):
+    del STOPPED[:]
+    k, b = check(dump(f)); return k, b, list(STOPPED)
+
+
 def main():
     if check(GOOD) != (1, []) or any(len(check(w)[1]) != 1 for w in WRONG): sys.exit('MOVCA-ORDER: the control failed: the check itself is broken')
     files, seen, state = sys.argv[1:], {}, None
@@ -219,11 +224,16 @@ def main():
     try: seen = {l.split()[0]: int(l.split()[1]) for l in open(state)} if state else {}
     except (OSError, ValueError, IndexError): pass
     good, bad, n, new = {}, 0, 0, 0
-    for f in files:
-        key = hashlib.sha1(me.encode() + open(f, 'rb').read()).hexdigest()   # by content: an object's age says nothing (snapshots, rsync -a)
+    keys = [hashlib.sha1(me.encode() + open(f, 'rb').read()).hexdigest() for f in files]   # by content: an object's age says nothing (snapshots, rsync -a)
+    todo = list({k: f for f, k in zip(files, keys) if k not in seen}.values()); res = {}
+    if todo:   # the ways of a large object take a minute: one process a file, the slowest (largest) first
+        todo.sort(key=os.path.getsize, reverse=True)
+        with concurrent.futures.ProcessPoolExecutor(min(len(todo), os.cpu_count() or 1)) as pool: res = dict(zip(todo, pool.map(one, todo)))   # (a multiprocessing.Pool waits for ever
+        # when dump() ends its process or the kernel does)
+    done = {k: res[f] for f, k in zip(files, keys) if f in res}
+    for f, key in zip(files, keys):
         if key in seen: good[key] = seen[key]; n += seen[key]; continue
-        del STOPPED[:]
-        k, b = check(dump(f)); n += k; bad += len(b); new += 1
+        k, b, STOPPED = done[key]; n += k; bad += len(b); new += 1
         for s, a, w in b: print('MOVCA-ORDER: %s: %s: the store at %x comes before the MOVCA.L of its line at %x' % (f, s, w, a))
         for s, a in STOPPED: print('MOVCA-ORDER: %s: %s: MOVCA.L at %x: stopped after %d ways into it, the others not seen' % (f, s, a, WAYS))
         if not b and not STOPPED: good[key] = k

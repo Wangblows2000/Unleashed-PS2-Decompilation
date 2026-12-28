@@ -85,7 +85,7 @@ static inline void pt_begin(void) {
     W(SENT) = 1;
 }
 static inline __attribute__((always_inline)) void pt_mat(uint32_t d, const float *m, const int whole) {   /* whole: m has PROJ in it */
-    if (!whole) { Matrix4_Multiply(d, PROJ, (uint32_t)(uintptr_t)m); return; }
+    if (!whole) { dc_mat4_x(d, PROJ, (uint32_t)(uintptr_t)m); return; }
     const uint32_t *s = (const uint32_t *)(const void *)m;
     for (uint32_t i = 0; i < 64; i += 16, s += 4) { W(d + i) = s[0]; W(d + i + 4) = s[1]; W(d + i + 8) = s[2]; W(d + i + 12) = s[3]; }
 }
@@ -285,12 +285,17 @@ static inline void pt_delete(uint32_t n) { ((pt_fn)mips_resolve(W(W(n) + 8)))(n,
 /* a track of keys {time, -, -, -, value V4, step V4, step of the step V4}; k = the current key */
 static inline const float *pt_key(uint32_t keys, uint32_t k) { return FP(keys + (k << 6)); }
 
+/* A node is 11 lines, its arrays and keys ~8 more, and most of them have left the cache since the last update: a step waited as long as it calculated (Phoenix: 241
+ * steps, 0.66 of 1.37 ms). So each line is asked for some work ahead of its use, the first ones of the next node of the list while this one is finished. */
+#define PT_AHEAD(a) __builtin_prefetch((const void *)(uintptr_t)(a))
 static void pt_step(uint32_t n, const int32_t age) {
     float *p = FP(n);
+    PT_AHEAD(n + 0x40);
     const int32_t parts = SI(n + 0x11C);
     p[8] += p[12]; p[9] += p[13]; p[10] += p[14];
     p[12] += p[16]; p[13] += p[17];
     const float vz = p[14] + p[18];
+    PT_AHEAD(n + 0x60);
     p[14] = vz;
     if (vz < 0.0f) { p[14] = 0.0f; p[16] = p[20]; p[17] = p[21]; p[18] = p[22]; }
     if (parts > 0) {
@@ -299,14 +304,17 @@ static void pt_step(uint32_t n, const int32_t age) {
         const uint32_t *sk = (const uint32_t *)(uintptr_t)W(n + 0x70), *rk = (const uint32_t *)(uintptr_t)W(n + 0x80);
         for (int32_t i = 0; i < parts; i++, size += 4, dsize += 4, rot += 4, drot += 4) {
             const float *k = pt_key(sk[i], si[i]);
+            PT_AHEAD(dsize);
             if (age < *(const int32_t *)k) for (int c = 0; c < 4; c++) { size[c] += dsize[c]; dsize[c] += k[12 + c]; }
             else { si[i]++; k += 16; for (int c = 0; c < 4; c++) { size[c] = k[4 + c]; dsize[c] = k[8 + c]; } }
             k = pt_key(rk[i], ri[i]);
+            PT_AHEAD(drot);
             if (!(age < *(const int32_t *)k)) { ri[i]++; k += 16; }
             for (int c = 0; c < 3; c++) { rot[c] += drot[c]; drot[c] += k[12 + c]; }
         }
     }
     const int two = W(n + 4) == 2;
+    PT_AHEAD(n + 0xA0);
     if (two || FP(W(n + 0x124))[0] != 1.0f) {
         for (int32_t i = 0; i < (two ? parts : 1); i++) {
             const uint32_t m = W(n + 0x124) + 64 * i;
@@ -320,17 +328,22 @@ static void pt_step(uint32_t n, const int32_t age) {
         }
     }
     const float *k = pt_key(W(n + 0xB4), W(n + 0xB0));
+    const uint32_t nx = W(n + 0x13C) ?: n;   /* (never address 0: that is the ROM, a slow read) */
+    PT_AHEAD(n + 0xC0);
     if (age < *(const int32_t *)k) for (int c = 0; c < 4; c++) { p[0x24 + c] += p[0x28 + c]; p[0x28 + c] += k[12 + c]; }
     else { W(n + 0xB0) = W(n + 0xB0) + 1; k += 16; for (int c = 0; c < 4; c++) { p[0x24 + c] = k[4 + c]; p[0x28 + c] = k[8 + c]; } }
+    PT_AHEAD(nx + 0x100);
     if (W(n + 0x114)) {   /* texture frames: floor of a running phase */
         for (int c = 0; c < 3; c++) p[0x40 + c] += p[0x34 + c];
         p[0x30] = p[0x3C] * func_0067B090(p[0x40] * p[0x38]);
         p[0x31] = p[0x3D] * func_0067B090(p[0x41] * p[0x39]);
     } else {
         k = pt_key(W(n + 0x110), W(n + 0x118));
+        PT_AHEAD(n + 0xE0);
         if (!(age < *(const int32_t *)k)) { W(n + 0x118) = W(n + 0x118) + 1; k += 16; p[0x34] = k[8]; p[0x35] = k[9]; }
         for (int c = 0; c < 3; c++) { p[0x30 + c] += p[0x34 + c]; p[0x34 + c] += k[12 + c]; }
     }
+    PT_AHEAD(nx + 0x20);
 }
 
 /* node+0x5C, a word the game does not use: the steps the node is behind; top bit: the rest of its set-up as well */
@@ -355,8 +368,9 @@ uint32_t __wrap_func_001054A0(uint32_t fx, uint32_t a1, uint32_t a2, uint32_t ra
     const float r = (float)(int32_t)rate;
     W(0x00870A24u) = rate; F(0x00870A28u) = r; F(0x00870A2Cu) = pt_div(1.0f, r);
     for (uint32_t n = W(fx + 0x14), next; n; n = next, count++) {
-        const int32_t life = SI(n + 0x10);
         next = W(n + 0x13C);
+        PT_AHEAD((next ?: n) + 0x120);
+        const int32_t life = SI(n + 0x10);
         if (life) LATE(n) = LATE(n) + 1;
         const int32_t age = SI(n + 0xC) + 1;
         SI(n + 0xC) = age;

@@ -75,7 +75,7 @@ static void graph_pass(vector<vector<int>>& ord, double secs) {
     double cost = 0; for (int k = 0; k < 2; k++) for (size_t a = 0; a < G[k].size(); a++) for (auto& e : G[k][a]) if (st[k][a] == st[k][e.o]) cost += e.w / 2;
     const double first = cost; vector<int> at(U.size()), mv; vector<u32> nl; auto index = [&](vector<int>& o, int a, int b) { for (int i = a; i < b; i++) at[o[i]] = i; }; for (auto& o : ord) index(o, 0, (int)o.size());
     vector<double> cum; double cs = 0; for (auto& u : U) { double w = 0; for (auto& p : u.ib) w += C[0].b[p.second].ref.size(); for (auto& p : u.db) w += C[1].b[p.second].ref.size(); cum.push_back(cs += sqrt(w) + 1); }
-    const double T0 = cost / 3000; double T = T0; const clock_t c0 = clock(); long it = 0, acc = 0;
+    const double T0 = cost / (getenv("ILAYOUT_WARM") ? 60000 : 3000); double T = T0;       /* warm: repairs a good order, does not melt it */ const clock_t c0 = clock(); long it = 0, acc = 0;
     while (true) { if (!(it++ & 1023)) { const double fr = double(clock() - c0) / CLOCKS_PER_SEC / max(secs, 0.01); if (fr >= 1) break; T = fr > .97 ? 1e-9 : T0 * pow(0.0005, fr); }
         const int pu = (int)(lower_bound(cum.begin(), cum.end(), drand48() * cum.back()) - cum.begin()), gi = U[pu].grp; auto& o = ord[gi]; const int n = (int)o.size(), r = at[pu]; if (n < 2) continue;
         int i = r, i2 = i + 1; u32 lx = U[o[i]].n; int kx = lrand48() % 3; while (kx-- && i2 < n) lx += U[o[i2++]].n;
@@ -119,7 +119,7 @@ int main(int c, char **v) {
     int secs = atoi(v[2]); srand48(atoi(v[3])); int ng = 0; for (auto& u : U) ng = max(ng, u.grp + 1);
     vector<vector<int>> ord(ng); for (int i = 0; i < (int)U.size(); i++) ord[U[i].grp].push_back(i);
     for (auto& o : ord) sort(o.begin(), o.end(), [](int x, int y) { return U[x].line < U[y].line; });
-    bool cooled = false;      // the exact pass only polishes what the graph pass found
+    bool cooled = getenv("ILAYOUT_WARM");      // the exact pass only polishes what the graph pass found
     if (secs > 1) { auto ord0 = ord; vector<u32> l0; for (auto& u : U) l0.push_back(u.line); double c0 = 0, c1 = 0; for (int k = 0; k < 2; k++) for (double x : C[k].cost) c0 += x;
       graph(); graph_pass(ord, secs * 2 / 3.0); auto t = rebuild(); for (int k = 0; k < 2; k++) for (double x : C[k].cost) c1 += x;
       fprintf(stderr, "ilayout: after the graph pass: I misses %.0f, D cost %.0f, together %.0f of %.0f\n", t.first, t.second, c1, c0);

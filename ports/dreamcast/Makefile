@@ -70,7 +70,7 @@ build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platfor
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
 # native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
 build/obj/platform/dc_drawsub.o build/obj/platform/dc_matobj.o build/obj/platform/dc_gspacket.o build/obj/platform/dc_motion.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
-build/obj/platform/dc_particle.o build/obj/platform/dc_orb.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_particle.o build/obj/platform/dc_orb.o build/obj/platform/dc_trail.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_csddraw.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_nncull.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee   # flags of the translated units
@@ -159,7 +159,7 @@ GAME_ROOTS += func_0053B900 $(shell cat src/game/overlay_roots.txt)   # + the or
 GAME_ROOTS += $(shell python3 tools/platform_roots.py)
 build/game/objs.list: src/game/overlay_roots.txt
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
-GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
+GAME_WRAPS = func_000D61D0 Heap_Alloc func_000D6550 func_000D6BD0 func_000D6BE0 $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
 WATCH_WRAPS = memmove strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
 GAME_WRAPS += $(if $(filter 1,$(HEAPLOG)),$(if $(filter 1,$(DIAG)),,func_000D54F0))   # heap owner log (DIAG wraps it already)
@@ -238,6 +238,8 @@ GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF
 GAME_WRAPS += func_00101890 func_00101AB0 func_00101120 func_001054A0 func_00101E20
 # the experience orbs: draw 0x3D32F0 (the quads of all orbs in one tag), update 0x3D2BD0 (src/platform/dc_orb.c, host test th-orb)
 GAME_WRAPS += func_003D32F0 func_003D2BD0
+# the ribbon behind something that moves 0x3F96B0 (src/platform/dc_trail.c, host test th-trail)
+GAME_WRAPS += func_003F96B0
 # CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
 # node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
 # and the pattern-node setters 0x287DA0 / E30 / EE0 / F60 (an unchanged value no longer redraws the scene)
@@ -341,6 +343,7 @@ GAME_WRAPS += func_005D97D0 func_005DAAB0
 GAME_WRAPS += func_0054F760 func_0054F7E0 func_001F9C50 func_0054EDA0 func_0059E640 func_001EFF10
 # drivers of the physics step (src/platform/dc_island.c, host test tests/asm_c/test_cast.sh)
 GAME_WRAPS += func_005DE980 func_005DDC30 func_005DF450 func_005D1490
+GAME_WRAPS += func_00549030 func_005489D0   # the hash map of 0x5DF450 (tests/asm_c/test_ddmap.sh)
 GAME_WRAPS += func_00636540 func_005838C0 func_00583840 func_00583770 func_00592E30 func_00592A40 func_005999E0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
@@ -348,6 +351,8 @@ GAME_WRAPS += func_00587280
 GAME_WRAPS += func_00611EC0 func_00587470 func_005F37A0
 # 0x1F2890 the game's closest-hit ray: misses proven from one box around the player's rays
 GAME_WRAPS += func_001F2890
+# 0xFE040 an animation by its name, without a regular expression (src/platform/dc_namefind.c, tests/asm_c/test_namefind.sh)
+GAME_WRAPS += func_000FE040
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
 # poses nobody reads: 0x39C150 marks its sample, the readers 0x51D960 / 0x529110 / 0x39C9E0 ask for it (dc_gamefast.c)
@@ -504,14 +509,18 @@ COLD_LDF = KOS_LDFLAGS="$(subst -T$(KOS_BASE)/utils/ldscripts/shlelf.xc,-Wl$(com
 # The link keeps the relocations in the ELF (--emit-relocs; not in 1ST_READ.BIN or COLD.BIN): PINCHECK follows the SH-4
 # references of pinned functions through them (a word scan would match float constants in the .cold range)
 EMIT_RELOCS = -Wl,--emit-relocs
+# MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not). A target of its own: it needs only the hand-written
+# objects and runs beside gamelink
+build/movca.stamp: $(OBJS) $(VU1_OBJS) tools/movca_order.py
+	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS) && touch $@
 # GAMETEXT: markers around the game objects: every resident game object's text lies between them (input-file order),
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(if $(MASKWATCH),@build/maskwatch.wraps) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/place.py tools/litpack.py tools/lit/elf_lit.py tools/lit/paste.py src/mem/lit_reads.xz tools/cold_head_check.py tools/movca_order.py | build/coldlz build/litopt   # GAME_WRAPS
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp build/movca.stamp $(COLD_LD) tools/place.py tools/litpack.py tools/lit/elf_lit.py tools/lit/paste.py src/mem/lit_reads.xz tools/cold_head_check.py | build/coldlz build/litopt   # GAME_WRAPS
 	python3 tools/native_names.py
 	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS) $(if $(MASKWATCH),$$(sed s/.*=// build/maskwatch.wraps))" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
-	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # MOVCA.L is the first store to its line (a console loses a store in front, Flycast does not)
+	python3 tools/movca_order.py --state build/movca.ok $(filter %.o,$(OBJS)) $(VU1_OBJS)   # by content once more, a second: an object brought in by rsync -a may be older than the stamp
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	$(call PLACECHECK,build/hole.txt) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(call PLACECHECK,-); } || { rm -f $@; false; }   # the listed functions and objects lie at their cache indexes; the padding of .bss is used; _end below END_LIMIT
@@ -639,6 +648,7 @@ test-host: th-gamecut
 # VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin), code frames filled by 4 KiB parts
 th-vram:
 	sh tests/mem/pvrmem_host.sh
+	sh tests/mem/heaptake_host.sh
 	sh tests/mem/l2span_host.sh
 	sh tests/mem/l2policy_host.sh
 	sh tests/mem/parts_host.sh
@@ -672,6 +682,9 @@ test-host: th-particle
 # the experience orbs (src/platform/dc_orb.c) == the translated originals
 th-orb: ; sh tests/asm_c/test_orb.sh
 test-host: th-orb
+# the trail ribbon (src/platform/dc_trail.c) == the translated original
+th-trail: ; sh tests/asm_c/test_trail.sh
+test-host: th-trail
 # its quad packet drawn without the VU1 kernels (src/platform/dc_quad.c) == the kernels' TA entries; needs the host objects of tests/vu1/Makefile
 th-quad: ; if ls build-vu1/obj/vu1_gen_*.o >/dev/null 2>&1; then sh tests/vu1/quad_eq.sh; else echo "quad_eq: SKIP (no build-vu1/obj)"; fi
 test-host: th-quad
@@ -690,6 +703,29 @@ test-host: th-chipdraw th-hidden
 th-emitnew:
 	sh tests/asm_c/test_emitnew.sh
 test-host: th-emitnew
+# marks of the night gauges (src/game/asm_c/pips*) == the translated originals
+th-pips: ; sh tests/asm_c/test_pips.sh
+test-host: th-pips
+# places of new particles (src/game/asm_c/emit_*) == the translated originals
+th-emitpos: ; sh tests/asm_c/test_emitpos.sh
+test-host: th-emitpos
+th-padclear: ; sh tests/asm_c/test_padclear.sh
+test-host: th-padclear
+# the hash map of the body collision (src/platform/dc_island.c) finds what the original's finds
+th-ddmap: ; sh tests/asm_c/test_ddmap.sh
+test-host: th-ddmap
+th-hudname: ; sh tests/asm_c/test_hudname.sh
+test-host: th-hudname
+th-stripput: ; sh tests/asm_c/test_stripput.sh
+test-host: th-stripput
+th-places: ; sh tests/asm_c/test_places.sh
+test-host: th-places
+th-modeldraw: ; sh tests/asm_c/test_modeldraw.sh
+test-host: th-modeldraw
+th-bvcast: ; sh tests/asm_c/test_bvcast.sh
+test-host: th-bvcast
+th-matanim: ; sh tests/asm_c/test_matanim.sh
+test-host: th-matanim
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param

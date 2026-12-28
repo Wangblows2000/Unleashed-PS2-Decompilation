@@ -509,7 +509,7 @@ uint32_t __wrap_func_0041C2F0(uint32_t o) {
             && NC_W(NC_STACK + 4) < NC_W(NC_STACK) && top - NC_VIEW + 0x7F > 0xBE;
         if (!plain) {
             for (int32_t i = 0; i < n; i++) {
-                func_005184C0(lm, NC_VIEW, mat + 64 * i);
+                dc_mat4_x(lm, NC_VIEW, mat + 64 * i);
                 func_00518E40(NC_W(ptr + 4 * i), 0, obj, lm, NC_STACK, 0);
             }
             func_000D9530(o + 0x12C + 24 * k);
@@ -521,7 +521,7 @@ uint32_t __wrap_func_0041C2F0(uint32_t o) {
         nc_ring_t r = nc_ring_of(obj);
         for (int32_t i = 0; i < n; i++) {
             const uint32_t m = NC_W(ptr + 4 * i);
-            func_005184C0(m, NC_VIEW, mat + 64 * i);
+            dc_mat4_x(m, NC_VIEW, mat + 64 * i);
             if (nc_ring_seen(&r, NC_P(m))) l[seen++] = m;
         }
         func_005184C0(lm, NC_VIEW, mat + 64 * (n - 1));   /* the last one the game's way: it leaves the library's words and the stack as they were left */

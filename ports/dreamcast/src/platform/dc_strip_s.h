@@ -58,7 +58,8 @@ extern dc_strip_s_t dc_strip_s;
 /* Meshes kept (docs/DIRECT_DRAW.md "Two passes"): the DMA chain and the GS state of up to DC_TP_MAX meshes first, their strips after, so that the two sets of code do not
  * push each other out of the 8 KB code cache at every mesh.  A record: what the state build left in cur and fk (everything else of them is the same for all records:
  * a change of target, offset or scissor runs the queue first) and the mesh; K: the constants rows() made for it, where it made them, shared by meshes that have the same.
- *   gs_pvr_tp_new(need, a, zl)   behind a gs_pvr_vu_run that gave room: a record for the state as it stands, need entries at most, a: its smallest vertex alpha, zl: gs_pvr.c, for a mesh with depths beyond the range known, else NULL; the caller fills h, K, in and counts it (dc_tp_n).  NULL: not this one
+ *   gs_pvr_tp_new(need, a, zl)   behind a gs_pvr_vu_run that gave room: a record for the state as it stands, need entries at most, a: its smallest vertex alpha, zl: gs_pvr.c, for a mesh with depths beyond the range known, else NULL; the caller fills h, K, in and counts it (dc_tp_n).  NULL: not this one;
+ *                                DC_TP_FULL: no room behind the ones waiting, but perhaps once they are drawn.  need | DC_TP_CUT: with triangles cut at the near plane or the window
  *   gs_pvr_tp_flush()        the records' strips, in order; before anything that draws, cuts or ends a scene, writes a vertex register, starts a list or runs a VU program (its kernel's
  *                            records and batch constants lie in the same buffers: before it starts, not when it draws) */
 #define DC_TP_MAX 8u
@@ -72,6 +73,8 @@ typedef struct {
     uint32_t in;                        /* dc_strip.c kin: whole()'s answer for the drawn area it was kept with (K->wok) */
 } __attribute__((aligned(32))) dc_tp_t;
 extern uint32_t dc_tp_n;                          /* records waiting */
+#define DC_TP_FULL ((dc_tp_t *)(uintptr_t)1)
+#define DC_TP_CUT 0x80000000u
 dc_tp_t *gs_pvr_tp_new(uint32_t need, uint32_t a, const float *zl);
 void gs_pvr_tp_flush(void);
 #ifndef DC_NOSTATS

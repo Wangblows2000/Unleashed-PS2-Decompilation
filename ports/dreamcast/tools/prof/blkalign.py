@@ -82,17 +82,24 @@ class Code:
         return out
 
 
-def carry(old, new, fo, ran, w, fresh=1.0):
-    """{block of NEW's function w: share of the calls that ran it}, part of its instructions that OLD's function at fo has"""
-    a = old.tokens(fo, [(0, 0)]); b = new.tokens(w[0], w[3]); c = [None] * len(b); calls, at = ran
+def align(a, b):
+    """for each token of b the index of its like in a, or None"""
+    c = [None] * len(b)
     x, y = list(range(len(a))), list(range(len(b)))
     for turn in range(3):
         used = set(); done = set()
         for i, j, n in difflib.SequenceMatcher(None, [a[k][0] for k in x], [b[k][0] for k in y], autojunk=False).get_matching_blocks():
             if n < (3 if not turn else 4) and n != len(b): continue
-            for k in range(n): c[y[j + k]] = min(at.get(a[x[i + k]][2], 0) / calls, 1.0); used.add(i + k); done.add(j + k)
+            for k in range(n): c[y[j + k]] = x[i + k]; used.add(i + k); done.add(j + k)
         if not done: break
         x = [v for k, v in enumerate(x) if k not in used]; y = [v for k, v in enumerate(y) if k not in done]
+    return c
+
+
+def carry(old, new, fo, ran, w, fresh=1.0):
+    """{block of NEW's function w: share of the calls that ran it}, part of its instructions that OLD's function at fo has"""
+    a = old.tokens(fo, [(0, 0)]); b = new.tokens(w[0], w[3]); calls, at = ran
+    c = [None if i is None else min(at.get(a[i][2], 0) / calls, 1.0) for i in align(a, b)]
     by = collections.defaultdict(list); share = {}
     for (_, k, _), v in zip(b, c): by[k].append(v)
     for k in by:

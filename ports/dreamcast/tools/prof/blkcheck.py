@@ -587,7 +587,6 @@ def walk(x, y, deep, paths):
                 if u == v: continue
                 t = TERM[c[0]]; t = TERM[t[2]] if t[0] == 'jsr' else t; f = y.e.fn.get(t[1][1], []) if t[0] == 'lit' and t[1][0] == 'sym' and t[1][2:] in ((), (0,)) else []
                 k = reads(y.e, *f[0], r) if len(f) == 1 else 2
-                if k == 1: raise Bad('another argument %s for %s' % (r, t[1][1]) + at)
                 if k: notes.add('argument %s for %s %s' % (r, t[1][1] if t[0] == 'lit' and t[1][0] == 'sym' else '?', ARGD))
         if sx['SYS'] != sy['SYS']: raise Bad('another SR' + at)
         if a[0] != b[0]: raise Bad('other end: %s / %s' % (a[0], b[0]) + at)

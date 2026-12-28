@@ -63,7 +63,9 @@ transfer of the inventory once, at build time, into the PVR-native form; the bac
   keeps the old converter as a development fallback for misses (and the palette-full bake); `-DGS_PVR_VERIFY`
   compares every record with it.
 - Palette RAM: units reused once no frame in flight uses them; failing that, a unit not used by the frame being built, after a wait
-  for the PVR (counted `pal_steal`); none: the primitive is dropped (`pal_full`, release).
+  for the PVR (counted `pal_steal`); none: the primitive is dropped (`pal_full`, field N of the overlay). 16-colour palettes keep out of one
+  bank of 16 while the other 48 units have one unused for 64 frames, so that a 256-colour one finds a whole bank; if it finds none, the bank with
+  the fewest units in use is emptied for the next frame (one draw lost). Test: tests/pvr/inflight.sh.
 - Test pack: `dump_xfers` (host) writes the test's transfers, `pvrtex.py xfers` converts them, the ELF embeds the pack.
   Inventory pack: `pvrtex.py svr ASSETS OUT --jobs 2` -> `OUT/PVRTEX.BIN`, `coverage.csv` (per manifest row:
   converted / partial / failed + note), `stats.txt`; VQ results cached in `OUT/vq/` (incremental reruns).
@@ -523,7 +525,9 @@ and set 0's scenes go out in pieces with a look at the register before each: wha
 The bound itself: no coarse first look any more (one run in 512 entries missed walls close by; console only, the emulator has no register), the fifth for strips cut short also
 with the register, a position past the limit counts as full, and chunks written by the near-plane path are read whole. While the register can be read, the last picture's
 largest scene took less than 3/8 of the area and so does this one (what was sent, by the register once it has arrived, plus twice that share for the entries that wait), the entries are
-not looked at at all (`ta_opb_quiet`); an emulator without the register always looks.
+not looked at at all (`ta_opb_quiet`); an emulator without the register always looks. Up to 5/8 in the last picture (`opb_near`, a scene of one pass
+that streams): only the chunks of the near-plane path are read, each once; the register, twice the scene's share for a whole pool and twice those chunks' pointers must stay
+under 3/4 of the area. Test: `tests/pvr/ta_pack.sh 10` (walls that come close, 1,920 pictures).
 
 Object pointers (`opb_fits`): the forecast for the next pool was the scene's mean density, which entries sent unread and undrawn
 lower. Now twice the larger of mean and pool density; if a whole pool does not fit that way, the next decision comes after a
@@ -915,11 +919,13 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   full of finished scenes, nothing is cut). Exception: depth-only strips of the TR list
   (alpha 0 or ZTST ALWAYS, with Z write: fade quads at the nearest Z, window masks) go along into the next scene
   (`ta_zkeep`, 96 entries, not when the pool is short). A full clear in one sprite that writes Z, the first draw after
-  the flush, drops them and is a clear in the OP list; a clear in columns is a partial reset to `emit_sprite`: it goes
-  behind the masks in the TR list, and opaque geometry drawn after it in the same frame would be covered. The game clears
-  FBP 0 in columns, for the next frame but before the DISPFB write, so still in the old one: after a flush in that frame
-  the clear can meet kept masks. It is then promoted: a background copy, a full-screen TR layer and a capture, and the next
-  frame starts from a copy of it. The picture stays right; it is rare (no pool or scene-table cut in the night and shards logs). Replaying the earlier geometry needs
+  the flush, drops them and is a clear in the OP list; so does the first column of a clear in columns once the picture
+  has been sampled (hw-cutclear, 2026-12-28): the game clears FBP 0 in columns for the next frame, after the copy to the
+  display but before the DISPFB write, so still in the old one. Until then a frame that had been cut turned that clear into a scene:
+  background copy, full-screen TR layer and a second 600 KiB capture, for which the pager's and the code cache's VRAM was emptied
+  (late 0x18: updates of 757 and 1,133 ms). A clear in columns of a picture nobody has read is a partial reset to
+  `emit_sprite`: it goes behind the masks in the TR list, and opaque geometry drawn after it in the same frame would be
+  covered. Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. Several passes ("Several passes in one scene") avoid the
   split where the pool or the list order is the cause; every pass still has to fit the vertex buffer.
 - TV flicker filter (hw-spike, 2026-12-24): on an interlaced cable KOS sets the vertical scaler to 0x401 (`pvr_init`), a 3-line filter on
@@ -969,8 +975,8 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
 - Button prompt textures (class `btn`, never VQ): the 34 T8 ones are PAL8 (exact colours, 1 B/texel = the PS2 size;
   baked 16-bit doubled `ui_key_00` 33,824 -> 65,696 B and kept 4236 / 4328 / 4712 larger than PS2); the 2 CT32 ones
   are ARGB4444. Each PAL8 needs one of the four 256-entry palette banks while drawn (`ui_mainframe`: ui_key_00 +
-  ui_key_01 = 2 banks; PAL4 units fill from the top). In game: `pal full` must stay 0 (a full bank table leaves the
-  texture undrawn in release builds).
+  ui_key_01 = 2 banks; PAL4 units fill from the top and leave one bank free, see Palette RAM). In game: `pal full` at most 1 for each
+  new prompt (a texture without its palette is not drawn).
 - Live native-leaf VRAM (the GS copy of a texture still in GS memory) is not evictable: it is the only copy once the
   source buffer is reused, and the game never says it is done with it. It is freed when the game overwrites the GS
   blocks, so it is bounded by what the game keeps in GS memory (4 MiB minus frame buffers), x2 for T8 textures

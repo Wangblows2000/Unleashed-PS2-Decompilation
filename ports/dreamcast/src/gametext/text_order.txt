@@ -955,7 +955,6 @@ data:dmac.o:dma_unit_size @32c0
 data:vu1_gen_tab.o:dc_vu1_progs @32e0
 data:dc_vu1_native.o:dc_vu1n_fzc @3ea0
 +data:dc_vu1_native.o:fb_fgen
-data:dc_hud.o:lut.0 @3ec0
 +data:pvr_ta.o:opb_sh
 +data:dc_vu1.o:dc_vu1_ta_on
 data:pvr_ta.o:list_id @3ee0
