@@ -136,6 +136,7 @@ static void one(const uint32_t *const corner) {
     S.r->cull = rnd() & 1 ? PVR_CULLING_SMALL : PVR_CULLING_CW;
     for (int i = 0; i < 16; i++) { SL.N[i] = rf(-1, 1) * (i < 12 ? 1.0f / 32767 : 1.0f); SL.C[i] = rf(0, 40) * 0x1p23f; }
     SL.N[3] = rf(-1, 1) * 1e-4f; SL.N[7] = rf(-1, 1) * 1e-4f; SL.N[11] = rf(-1, 1) * 1e-4f; SL.N[15] = rf(-1, 1);
+    if (!env) { SL.N[3] = SL.N[7] = SL.N[11] = 0.0f; SL.N[15] = 1.0f; }      /* (dc_lit_c: lane 3 is 0 0 0 1, as rows() makes it) */
     for (int i = 0; i < 4; i++) SL.V[i] = rf(-1, 1) * (i < 3 ? 1e-4f : 1.0f);
     const float sz = rf(0.5f, 60);
     float p[3] = { rf(-30, 30), rf(-30, 30), rf(-30, 30) };
