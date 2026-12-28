@@ -68,7 +68,7 @@ def box(P):
     return [(lo[j] + hi[j]) * 0.5 for j in range(3)], sum(hi[j] - lo[j] for j in range(3))
 def dist(P, c): return math.sqrt(max((p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2 for p in P))
 
-_SRC = tuple(os.path.join(os.path.dirname(os.path.abspath(__file__)), f) for f in ('afs_plugin.py', 'strips.c', 'layers.py', '../svr.py', '../pvrtex/pvrtex.py'))
+_SRC = tuple(os.path.join(os.path.dirname(os.path.abspath(__file__)), f) for f in ('afs_plugin.py', 'strips.c', 'layers.py', '../svr.py', '../pvrtex/pvrtex.py', '../pvrtex/join.py', '../pvrtex/join.tsv'))
 _lib = None
 def lib():
     """strips.c, built once for each text of it"""

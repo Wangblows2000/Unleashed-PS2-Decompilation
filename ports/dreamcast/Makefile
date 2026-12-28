@@ -933,7 +933,7 @@ $(ST)/vmutext: $(ST)/extract $(ST)/buttons $(VMT)/vmutext.py $(VMT)/fskip_menu.p
 # outputs (no longer an AFS input). PVRTEX_OUT: VQ encode cache + inventory index (a cold build encodes ~3,300 T8
 # textures, ~0.45 s each; seed it from build-pvr/pvrtex/vq to skip that).
 PVRTEX_OUT ?= $(A)/converted/pvrtex
-PVRTEX_DEPS = $(A)/tools/pvrtex/afs_plugin.py $(A)/tools/pvrtex/pvrtex.py $(A)/tools/pvrtex/pvrhash.c src/pvr/pvr_hash.h $(A)/tools/svr.py
+PVRTEX_DEPS = $(A)/tools/pvrtex/afs_plugin.py $(A)/tools/pvrtex/join.py $(A)/tools/pvrtex/join.tsv $(A)/tools/pvrtex/pvrtex.py $(A)/tools/pvrtex/pvrhash.c src/pvr/pvr_hash.h $(A)/tools/svr.py
 # Plugin chain (fixed order, not in AFS_FLAGS): pvrtex first, vmutext just before buttons, buttons LAST. The buttons
 # plugin substitutes the DC prompt leaf, then hands the substituted .svr to the pvrtex converter (through vmutext,
 # which passes every leaf it does not reword unchanged), so its PVN1 records and identity come from the
