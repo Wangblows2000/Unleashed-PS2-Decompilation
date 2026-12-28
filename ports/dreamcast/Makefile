@@ -42,7 +42,9 @@ OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build
 # snapshots carry it; its members stay hot .text (coldsplit pages game and vu1 objects only). docs/SH4ZAM_ADOPTION.md.
 SHZ_LIB = build/obj/third_party/libsh4zam.a
 OBJS   += $(SHZ_LIB)
-KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(filter 1,$(BENCH)),-DDC_BENCH=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) -DDC_RELEASE $(if $(NOSTATS),-DDC_NOSTATS) $(if $(filter 1,$(EXPDISC)),-DDC_EXPDISC) $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
+# -fno-ipa-reference: GCC keeps irq_disable as a function of its own in some files, finds that it writes no static variable, and uses values read before
+# the mask after it (the 0x4E hang: LZ() in dc_ps2k_thread.c lost its second test)
+KOS_CFLAGS += -Isrc -Wall -fno-ipa-reference $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(filter 1,$(BENCH)),-DDC_BENCH=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) -DDC_RELEASE $(if $(NOSTATS),-DDC_NOSTATS) $(if $(filter 1,$(EXPDISC)),-DDC_EXPDISC) $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
 
 # Build-variable stamp: changing DIAG/WATCH/SQCHECK/TRACE/... rebuilds what they affect (platform objects, game link).
 # TRACE=0: translated functions skip the per-entry dc_trace store (dc_trace_dump in fault reports then shows nothing

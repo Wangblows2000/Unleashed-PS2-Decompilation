@@ -70,6 +70,7 @@ static void intc_kick(void) {
     if (waiting && irq_inside_int()) thd_schedule(true);
 }
 #include "dc_ps2k_time.h"   /* the conversions below without 64-bit division */
+#include "dc_irqbar.h"   /* last: irq_disable with a barrier here */
 static uint64_t hsync_ticks_to_ns(uint32_t t) { return dc_hsync_ticks_ns(t); }   /* NTSC HSYNC 15.734264 kHz; t = u16 */
 
 static void *resolve(struct hnd *h) {

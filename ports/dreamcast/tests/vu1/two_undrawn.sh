@@ -10,6 +10,7 @@ for f in ('whole', 'rows', 'two_ok', 'layer', 'ran'):          # the definition 
     s, n = re.subn(r'^((?:NI|AI|static)[^\n;=]*?\b)' + f + r'\((?=[^\n]*\{)', r'\1' + f + '_x(', s, flags=re.M); assert n == 1, (f, n)
 a = '        const uint32_t deep = in & W_DEEP, cut = in >> 4;\n'; assert s.count(a) == 1
 s = s.replace(a, '        seen(fam, h, in); drew = 1; *pp += sw * h->nv; return nt;\n' + a)
+s = s.replace('ta_free_chunks()', '4u')                       # (no pool here: slice()'s small slices)
 if sys.argv[3]:
     s, n = re.subn(r'\n        L1\.lo = -3\.0e38f;[^\n]*', '', s); assert n == 1
 while True:                                                    # the SH-4's instructions: out (nothing of them is on the way tested)
