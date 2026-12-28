@@ -1,6 +1,6 @@
 #!/bin/bash
 # tests/vu1/skin_env.sh [dc_strip.c [dc_skin_sh4.c]]: host test of the environment-mapped part's lights (dc_strip.c u_env) and entries (dc_skin_e2, dc_skin_e12): the C text cut out of
-# the source, the SH-4 loops run instruction by instruction, random parts of one-bone and two-bone vertices with and without matrices a bone.  nl and the map's u v against the sums in
+# the source, the SH-4 loops run instruction by instruction, random parts of one-bone and two-bone vertices with and without matrices a bone.  nl (the unit normals of two bones) and the map's u v against the sums in
 # double, the entries against plain copies (bit for bit), nothing written past the end but what the loops may.  Controls (must FAIL): BREAK=blend, BREAK=lift, BREAK=fog, BREAK=step.
 set -e
 cd "$(dirname "$0")/../.."
@@ -8,7 +8,7 @@ S=${1:-src/platform/dc_strip.c}; K=${2:-src/platform/dc_skin_sh4.c}; T=$(mktemp 
 python3 - "$K" > $T/asm.h <<'P'
 import re, sys
 t = open(sys.argv[1]).read(); print('static const char *const ASM[] = {')
-for f in 'dc_skin_nl dc_skin_v1 dc_skin_v2 dc_skin_e dc_skin_e2 dc_skin_e12'.split():
+for f in 'dc_skin_v1 dc_skin_v2 dc_skin_e dc_skin_e2 dc_skin_e12'.split():
     b = t[t.index('"_%s:\\n"' % f):]; b = b[:b.index('END(' + f + ')')]
     print('"!%s",' % f); [print('"%s",' % x.replace('\\t', ' ')) for x in re.findall(r'"\s*([^"]*?)\\n"', b)[1:] if x.strip() and '.align' not in x]
 print('0 };')
@@ -101,12 +101,9 @@ static void go(const char *f, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
 static void dc_strip_xm(const float *m) { memcpy(XM, m, 64); }
 /* (the loops over runs: tests/sh4/skin_runs.sh proves them; here their sums) */
 static void xf(const float *m, const int16_t *n, float w, float *o) { for (int j = 0; j < 3; j++) o[j] = m[j] * n[0] + m[4 + j] * n[1] + m[8 + j] * n[2] + m[12 + j] * w; }
-static void dc_skin_n1(const int16_t *r, float *l, const dc_nm1_run_t *q, uint32_t nr, const float *m) {
-    for (; nr--; q++) for (int i = 0; i < q->n; i++, r += 10, l += 3) { xf(m + 16 * q->a, r, 1, l); for (int j = 0; j < 3; j++) l[j] += fabsf(l[j]); } }
 static void dc_skin_n2(const int16_t *r, float *l, const dc_nm1_run_t *q, uint32_t nr, const float *m, const float *w1) {
     for (; nr--; q++) for (int i = 0; i < q->n; i++, r += 10, l += 3) { float a[3], b[3]; xf(m + 16 * q->a, r, 0, a); xf(m + 16 * q->b, r, 0, b); const float w = (uint16_t)r[3] * *w1;
         for (int j = 0; j < 3; j++) l[j] = a[j] + (b[j] - a[j]) * w; const float s = 1.0f / sqrtf(l[0] * l[0] + l[1] * l[1] + l[2] * l[2]); for (int j = 0; j < 3; j++) l[j] *= s; } }
-static void dc_skin_nl(float *l, uint32_t n) { go("dc_skin_nl", P_(l), n, 0, 0); }
 static void dc_skin_v1(const int16_t *r, uint32_t *w, uint32_t n, const float *ab) { go("dc_skin_v1", P_(r), P_(w), n, P_(ab)); }
 static void dc_skin_v2(const float *l, uint32_t *w, uint32_t n, const float *ab) { go("dc_skin_v2", P_(l), P_(w), n, P_(ab)); }
 static void ta_movca(uint32_t *d, uint32_t v) { for (int i = 0; i < 8; i++) d[i] = v ^ 0x5A5A5A5Au; }
@@ -116,7 +113,7 @@ static uint32_t U_[8 + UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32))), U2[
 #define U (U_ + 8)
 static const dc_nm1_part_t *part;
 C
-sed -n '/^AI void fresh(/,/^}/p; /^AI uint32_t u_ones(/,/^}/p; /^NI void u_env(/,/^}/p' $S
+sed -n '/^AI void fresh(/,/^}/p; /^AI uint32_t u_ones(/,/^}/p; /^static struct .* ln;/p; /^NI uint32_t u_nrm(/,/^}/p; /^NI void u_env(/,/^}/p' $S
 cat <<'C'
 static double rnd(double a, double b) { return a + (b - a) * (rand() / (double)RAND_MAX); }
 static void rot(float *m) { double q[4], s = 0; for (int i = 0; i < 4; i++) { q[i] = rnd(-1, 1); s += q[i] * q[i]; } s = 1 / sqrt(s + 1e-9); for (int i = 0; i < 4; i++) q[i] *= s;
@@ -139,13 +136,13 @@ int main(void) {
         for (uint32_t i = 0; i < DC_NM1_UMAX + 8; i++) { float o[16]; rot(o); for (int j = 0; j < 3; j++) { rec[i].n[j] = (int16_t)(o[j] * 32767); rec[i].p[j] = 1e9f; } rec[i].w = (uint16_t)rand(); }
         dc_vu1_ta_t k = { (float)rnd(.2, 1), (float)rnd(-1, 1), (float)rnd(.2, 1), (float)rnd(-1, 1) };
         for (uint32_t i = 0; i < UW * (DC_NM1_UMAX + 2); i++) { U[i] = (uint32_t)rand() * 5u; if (i / UW > p->nu) U2[i] = 0xABCD0000u + i; }
-        u_env(rec, m ? SE.b : NULL, m ? lb : NULL, rb, L, &k);
+        u_env(rec, m ? SE.b : NULL, m, rb, &k);
         uint32_t v = 0;
         for (int i = 0; i < n1 + n2; i++) for (int j = 0; j < q[i].n; j++, v++) {
             double n[3], w = rec[v].w / 65535.0; const float *a = rb + 16 * q[i].a, *b = rb + 16 * q[i].b; if (i < n1) w = 0; else two++;
             for (int c = 0; c < 3; c++) { double x = 0, y = 0; for (int e = 0; e < 3; e++) { x += (double)a[4 * e + c] * rec[v].n[e]; y += (double)b[4 * e + c] * rec[v].n[e]; } n[c] = x + (y - x) * w; }
             double s = i < n1 && m ? 1 / 32767.0 : 1 / sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); if (i >= n1 && s > 1 / 3000.0) continue;   /* (two bones that all but cancel each other: rounding) */
-            for (int c = 0; c < 3; c++) { double x = L[12 + c]; for (int e = 0; e < 3; e++) x += L[4 * e + c] * n[e] * s; x = x > 0 ? 2 * x : 0; const double d = fabs(x - nl[3 * v + c]); wl = d > wl ? d : wl; }
+            if (i >= n1 || !m) for (int c = 0; c < 3; c++) { const double d = fabs(n[c] * s - nl[3 * v + c]); wl = d > wl ? d : wl; }
             for (int c = 0; c < 2; c++) { double x = SE.L[12 + c] - 2.0; for (int e = 0; e < 3; e++) x += SE.L[4 * e + c] * n[e] * s; x = c ? x * k.va + k.vb : x * k.ua + k.ub; float g; memcpy(&g, U2 + UW * v + 2 + c, 4); const double d = fabs(x - g); wu = d > wu ? d : wu; }
         }
         nv += v; for (uint32_t i = UW * (p->nu + 2); i < UW * (DC_NM1_UMAX + 2); i++) bad += U2[i] != 0xABCD0000u + i;
@@ -163,7 +160,7 @@ int main(void) {
         }
     }
     const int ok = !bad && wl < 4e-5 && wu < 4e-5 && two > 1000;
-    printf("skin_env: %ld vertices (%ld of two bones), lights within %.1e, u v within %.1e, %ld entries off: %s\n", nv, two, wl, wu, bad, ok ? "PASS" : "FAIL"); return !ok;
+    printf("skin_env: %ld vertices (%ld of two bones), normals within %.1e, u v within %.1e, %ld entries off: %s\n", nv, two, wl, wu, bad, ok ? "PASS" : "FAIL"); return !ok;
 }
 C
 } > $T/t.cpp

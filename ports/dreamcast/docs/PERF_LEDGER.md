@@ -1582,6 +1582,9 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 ### hw-skinl (901e1da8d) and hw-stopen: skinned loops by runs, a batch's end (28 Dec 2026)
 - hw-skinl: `dc_skin_p1 / p2 / n1 / n2` go through a part's bone runs themselves (Gaia 1: runs of 13 and 4.3 vertices, a call each before). `tests/sh4/skin_runs.sh`: 34,524 vertices in 6,252 runs bit-equal, four planted faults seen.
   Estimate from a c24 trace: -1.0..-1.2 ms in Gaia 1 and Moray, -0.1 in stages; not traced since.
+- hw-sklit: a skinned part's light and colour are one loop (`dc_skin_lc` for runs of one bone, straight from the packed normals; `dc_skin_lf` for the unit normals of two bones), as `dc_lit_c` is for rigid meshes; `dc_skin_n1 / nl / cu`
+  are gone. By the timing model 25 and 22 cycles a vertex against 45 and 44. Estimate from c25 traces (Phoenix 0.28 / 0.16 ms, 0x4E 0.13 / 0.10, Moray about 0.2); not traced since.
+  `tests/sh4/skin_runs.sh`: 35,125 vertices in 6,302 runs, every colour word as `dc_skin_c` makes it from the lights, 7 planted faults seen.
 - hw-stopen: `dc_strip.c` ends an open batch with gs_pvr.c's own `vu_close` (`gs_pvr_vu_shut`) instead of the kernels' way (`dc_vu1_caller_fp`, `fb_end`, `gs_pvr_vu_end`), which stays for a batch with a new depth sample, unfinished entries or a
   depth step still to apply. On Lancer's c25 trace 57 of 125 batches an update ended there. `late_tr` and `run_ended` are called only when the state's own list has ended, their first question (Lancer: 117 and 131 calls an update that did nothing).
   Estimate -0.2..-0.3 ms where a list ends early, less elsewhere; not traced.

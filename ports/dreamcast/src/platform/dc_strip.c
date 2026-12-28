@@ -295,7 +295,7 @@ NI void turn(const uint32_t *r, const uint32_t sw, uint32_t *const d, uint32_t n
     const float a = S.yu, b = S.yv;
     for (; n; n--, r += sw, q += 8) { const int32_t w = (int32_t)*r; q[0] += a * (float)(w >> 16); q[1] += b * (float)(int16_t)w; }
 }
-/* A colour matrix without light columns (a model the scene does not light: Gaia 1): every normal has the colour of its constant column.  flat_word: that one, as dc_skin_cu and dc_lit_c make it */
+/* A colour matrix without light columns (a model the scene does not light: Gaia 1): every normal has the colour of its constant column.  flat_word: that one, as dc_skin_lc and dc_lit_c make it */
 AI uint32_t flat(const float *const C) {
     const u32a *const c = (const u32a *)C;
     return ((c[0] | c[1] | c[2] | c[4] | c[5] | c[6] | c[8] | c[9] | c[10]) << 1) == 0;
@@ -1736,9 +1736,9 @@ typedef struct {                        /* dc_skin_sh4.c: this order */
 } dc_skin_k_t;
 uint32_t dc_skin_p1(const dc_skin_k_t *k, const dc_nm1_sk_t *r, uint32_t *u, const dc_nm1_run_t *q, uint32_t nr, const float *m);
 uint32_t dc_skin_p2(const dc_skin_k_t *k, const dc_nm1_sk_t *r, uint32_t *u, const dc_nm1_run_t *q, uint32_t nr, const float *m);
-void dc_skin_n1(const int16_t *nrm, float *l, const dc_nm1_run_t *q, uint32_t nr, const float *m);
+void dc_skin_lc(const float *C, const int16_t *nrm, uint32_t *u, const dc_nm1_run_t *q, uint32_t nr, const float *m, uint32_t or_);
+void dc_skin_lf(const float *C, const float *nrm, uint32_t *u, uint32_t n, uint32_t or_);
 void dc_skin_n2(const int16_t *nrm, float *l, const dc_nm1_run_t *q, uint32_t nr, const float *m, const float *w1);
-void dc_skin_nl(float *l, uint32_t n);
 void dc_skin_e(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
 void dc_skin_e1(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
 void dc_skin_e3(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *m);
@@ -1749,7 +1749,6 @@ void dc_skin_e12(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t
 void dc_skin_e12p(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t n, uint32_t *d2, int32_t w, const float *uv);
 void dc_skin_v1(const int16_t *nrm, uint32_t *w, uint32_t n, const float *ab);
 void dc_skin_v2(const float *l, uint32_t *w, uint32_t n, const float *ab);
-void dc_skin_cu(const float *C, const float *l, uint32_t *u, uint32_t n, uint32_t or_);
 /* bone matrices (VU columns, lane 3 free): out[b] = m bone[b], 64 bytes each at a line's start (all written: MOVCA.L); unit = 1: its 3 x 3 part without its scale, the fourth
  * column m's; 2: with it (the programs without the clip library take the normal as it comes).  0 = a bone that scales unevenly */
 #define COL3(a, b, c, w, one, sc) "fmov.s @%0+," a "\n fmov.s @%0+," b "\n fmov.s @%0+," c "\n add #4,%0\n " sc "fldi" one " " w "\n"
@@ -1815,6 +1814,7 @@ NI uint32_t env_rows(const dc_vq_t *const E, const float *const rb, const uint32
 /* scratch of skin_run and skin_two: bone matrices for positions and normals, lights.  skin_two finds its own there when `kept` says so */
 static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), nl[3 * (DC_NM1_UMAX + 2)] __attribute__((aligned(32)));
 static uint32_t kept;
+static struct { uint32_t k, n; } ln;                               /* u_nrm's: the part's first k runs, n vertices, are of one bone each; the others' unit normals are in nl */
 static float mbM[16]; static uint32_t lbok, lbf;                    /* skin_run's: the matrix mb was made with; what bones said of lb (1) and SE.b (2), the program's kind they are for, ~0: none made (dc_skin_mesh = 1: all the open mesh's) */
 /* A skinned batch across the near plane or with a vertex past the GS range.  The programs' init turns the library's clipping off (mem[221].x = 0): it draws the
  * triangles with all three vertices in front of the near plane and inside its window whole and drops every other one; so do these.  Not inline: the loops share the code cache */
@@ -1867,7 +1867,7 @@ COLD uint32_t skin_keep(uint32_t *const o, uint32_t dr, const uint32_t starts, u
  * A second layer without one has its colours in the command words' place (dc_skin_e1, _e3).
  * Slices of one skin_all find them there when they are of the same part and state (uk) */
 #define UW 6u
-static uint32_t U_[8 + UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32))), U2[UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32)));   /* (8: skin_two's dc_skin_cu starts 4 words before U) */
+static uint32_t U_[8 + UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32))), U2[UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32)));   /* (8: skin_two's cu starts 4 words before U) */
 #define U (U_ + 8)
 static const dc_nm1_part_t *part;
 typedef struct { float M[16]; dc_strip_k_t k; float qm, qc; uint32_t two, co; } ukey_t;
@@ -1954,17 +1954,17 @@ AI uint32_t u_off(const float *const w, const dc_vu1_ta_t *const k, const float 
     } while (u < e);
     return ubad == 0 || (!uout && ur2[0] * S.zi > ql && ur2[1] * S.zi < qh);   /* (0: u_pos has found all of them inside u_window's range) */
 }
-/* nl = 2 max(L (N, 1), 0) of the unit normals N: one matrix m of a bone does it all; two bones (or m == NULL: a bone that scales unevenly, blended with itself): blended by the bones rb, made a unit vector, then L */
-NI void u_nrm(const dc_nm1_sk_t *r, const float *const m, const float *const rb, const float *const L) {
+/* the normals before the colours (cu): a run of one bone needs nothing here if its matrix does it all (one: those of the lights are there); two bones, or a bone that scales
+ * unevenly, blended with itself: blended by the bones rb and made a unit vector, into nl.  Returns the first ones' number */
+NI uint32_t u_nrm(const dc_nm1_sk_t *r, const uint32_t one, const float *const rb) {
     static const float w1 = 1.0f / 65535.0f;
-    const dc_nm1_run_t *const q = dc_nm1_runs(part);
     uint32_t n = 0;
-    const uint32_t k = m ? u_ones(&n) : 0;
-    fresh(nl, 12 * part->nu);
-    if (k) dc_skin_n1(r->n, nl, q, k, m);
-    if (k == part->nr) return;
-    dc_skin_n2(r[n].n, nl + 3 * n, q + k, part->nr - k, rb, &w1);
-    dc_strip_xm(L); dc_skin_nl(nl + 3 * n, part->nu - n);
+    const uint32_t k = one ? u_ones(&n) : 0;
+    ln.k = k; ln.n = n;
+    if (k == part->nr) return n;
+    fresh(nl + 3 * n, 12 * (part->nu - n));
+    dc_skin_n2(r[n].n, nl + 3 * n, dc_nm1_runs(part) + k, part->nr - k, rb, &w1);
+    return n;
 }
 /* The second layer's colours are the first one's but for the alpha: the same colour matrix, and x (what is ORed to one, against the other's) in the alpha alone */
 AI uint32_t same_c(const float *const c2, const uint32_t x) {
@@ -1972,14 +1972,16 @@ AI uint32_t same_c(const float *const c2, const uint32_t x) {
     for (uint32_t i = 0; i < 16; i++) d |= fu(c2[i]) ^ fu(SL.C[i]);
     return d == 0;
 }
-/* the colour words of the part's entries at u (from nl, if C has lights) */
-AI void cu(const float *const C, uint32_t *const u, const uint32_t co) {
-    if (flat(C)) fill(u + 4, part->nu, UW, flat_word(C, co)); else dc_skin_cu(C, nl, u, part->nu, co);
+/* the colour words of the part's entries at u, behind u_nrm: C l + co, l = 2 max(L n, 0): r's normals by the bones' matrices m (those of L), nl's by L */
+AI void cu(const float *const C, uint32_t *const u, const uint32_t co, const dc_nm1_sk_t *const r, const float *const m, const float *const L) {
+    if (flat(C)) { fill(u + 4, part->nu, UW, flat_word(C, co)); return; }
+    if (ln.k) dc_skin_lc(C, r->n, u, dc_nm1_runs(part), ln.k, m, co);
+    if (ln.k != part->nr) { dc_strip_xm(L); dc_skin_lf(C, nl + 3 * ln.n, u + UW * ln.n, part->nu - ln.n, co); }
 }
 /* both layers' (s1 <= 0: the second one's alone, v: its entries) */
-NI void cu_two(const float *const c2, uint32_t *v, const int s1, const uint32_t co1, const uint32_t co2) {
-    if (s1 > 0) cu(SL.C, U, co1);
-    if (s1 <= 0 || !same_c(c2, co1 ^ co2)) { cu(c2, v, co2); return; }
+NI void cu_two(const float *const c2, uint32_t *v, const int s1, const uint32_t co1, const uint32_t co2, const dc_nm1_sk_t *const r, const float *const m, const float *const L) {
+    if (s1 > 0) cu(SL.C, U, co1, r, m, L);
+    if (s1 <= 0 || !same_c(c2, co1 ^ co2)) { cu(c2, v, co2, r, m, L); return; }
     const uint32_t *u = U + 4, x = co1 ^ co2;
     uint32_t n = part->nu;
     v += 4;
@@ -2043,31 +2045,19 @@ NI uint32_t kept_light(const float *const rb, const uint32_t co, const int unit,
     *to = c;
     return 0;
 }
-/* the lights of a part with an environment map: nl as u_nrm(r, m, rb, L) makes it, and u v (over k's texture) into U2, whose colours are the caller's.  me: SE.b or NULL.  A normal of two
- * bones is blended and made a unit vector once for both.  (A part's runs of one bone come first) */
-NI void u_env(const dc_nm1_sk_t *r, const float *const me, const float *const m, const float *const rb, const float *const L, const dc_vu1_ta_t *const k) {
-    static const float w1 = 1.0f / 65535.0f;
+/* a part with an environment map: u_nrm, and u v (over k's texture) into U2, whose colours are the caller's.  me: SE.b or NULL.  A normal of two bones is blended and made a
+ * unit vector once for both.  (A part's runs of one bone come first) */
+NI void u_env(const dc_nm1_sk_t *r, const float *const me, const uint32_t one, const float *const rb, const dc_vu1_ta_t *const k) {
     const float ab[4] = { k->ua, k->ub - SE.up[0] * k->ua, k->va, k->vb - SE.up[1] * k->va };   /* (SE's rows are lifted by up) */
-    const uint32_t nu = part->nu;
+    const uint32_t nu = part->nu, n = u_nrm(r, me && one, rb);
     const dc_nm1_run_t *const q = dc_nm1_runs(part);
-    uint32_t n = 0;
-    const uint32_t ones = me && m ? u_ones(&n) : 0;
     uint32_t *w = U2 + 2;
-    fresh(nl, 12 * nu);
     fresh(U2, 24 * nu);
-    if (ones) {
-        const dc_nm1_sk_t *x = r;
-        for (uint32_t i = 0; i < ones; x += q[i].n, w += UW * q[i].n, i++) {
-            __builtin_prefetch(me + 16 * q[i + 1 < ones ? i + 1 : i].a);
-            dc_strip_xm(me + 16 * q[i].a); dc_skin_v1(x->n, w, q[i].n, ab);
-        }
-        dc_skin_n1(r->n, nl, q, ones, m);
+    for (uint32_t i = 0; i < ln.k; r += q[i].n, w += UW * q[i].n, i++) {
+        __builtin_prefetch(me + 16 * q[i + 1 < ln.k ? i + 1 : i].a);
+        dc_strip_xm(me + 16 * q[i].a); dc_skin_v1(r->n, w, q[i].n, ab);
     }
-    if (n == nu) return;
-    float *const from = nl + 3 * n;
-    dc_skin_n2(r[n].n, from, q + ones, part->nr - ones, rb, &w1);
-    dc_strip_xm(SE.L); dc_skin_v2(from, w, nu - n, ab);
-    dc_strip_xm(L); dc_skin_nl(from, nu - n);
+    if (n != nu) { dc_strip_xm(SE.L); dc_skin_v2(nl + 3 * n, w, nu - n, ab); }
 }
 #define U_ENV(r, u, d, n) dc_skin_e2(r, u, d, n, (int32_t)((const char *)U2 - (const char *)U))
 #define U_ENV2(r, u, d1, d2, n, uv) dc_skin_e12(r, u, d1, n, d2, (int32_t)((const char *)U2 - (const char *)U), uv)   /* and the first layer's */
@@ -2199,7 +2189,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             if (col) for (uint32_t i = 0, cm = S.k.cm, cc = S.k.co; i < part->nu; i++) U[UW * i + 4] = (dc_nm1_sk_col(ur + i) & cm) | cc;
             else {
                 uint32_t *to = NULL;
-                if (!env && flat(SL.C)) { cu(SL.C, U, co); lbf = ~0u; ST(dc_skin_stats.skflat++); }   /* (lb is not made) */
+                if (!env && flat(SL.C)) { fill(U + 4, part->nu, UW, flat_word(SL.C, co)); lbf = ~0u; ST(dc_skin_stats.skflat++); }   /* (lb is not made) */
                 else if (!env && kept_light(rb, co, nc ? 2 : 1, &to)) lbf = ~0u;   /* (lb is not made) */
                 else {
                     const uint32_t kind = fam & (DC_STRIP_SKNC | DC_STRIP_SKENV);
@@ -2210,9 +2200,9 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
                         if (env) lbok |= env_rows(&v->mem[1008], rb, set, nc ? 2 : 1) << 1;
                         lbf = kind;
                     }
-                    if (__builtin_expect(env != 0, 0)) u_env(ur, lbok & 2 ? SE.b : NULL, lbok & 1 ? lb : NULL, rb, SL.L, k);
-                    else u_nrm(ur, lbok & 1 ? lb : NULL, rb, SL.L);
-                    cu(SL.C, env ? U2 : U, co);
+                    if (__builtin_expect(env != 0, 0)) u_env(ur, lbok & 2 ? SE.b : NULL, lbok & 1, rb, k);
+                    else u_nrm(ur, lbok & 1, rb);
+                    cu(SL.C, env ? U2 : U, co, ur, lb, SL.L);
                     if (to) for (uint32_t i = 0; i < part->nu; i++) to[i] = U[UW * i + 4];
                 }
             }
@@ -2451,10 +2441,10 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
                 i = nb = nall; again = uset = 0;
                 ST(dc_skin_stats.skoff++; dc_skin_stats.skoffv += part->nu);
             } else {
-                if (env) u_env(ur, even & 2 ? SE.b : NULL, even & 1 ? lb : NULL, rb, SL.L, k);
-                else if (!(flat(SL.C) & flat(C2))) u_nrm(ur, even & 1 ? lb : NULL, rb, SL.L);
+                if (env) u_env(ur, even & 2 ? SE.b : NULL, even & 1, rb, k);
+                else if (!(flat(SL.C) & flat(C2))) u_nrm(ur, even & 1, rb);
                 else ST(dc_skin_stats.skflat++);
-                cu_two(C2, env ? U2 : U - 4, s1, c1, c2);
+                cu_two(C2, env ? U2 : U - 4, s1, c1, c2, ur, lb, SL.L);
             }
         }
     }
