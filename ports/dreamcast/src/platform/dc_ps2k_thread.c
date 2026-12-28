@@ -96,7 +96,7 @@ static uint32_t async_fpscr;                      /* C-level FPSCR (thread conte
 extern volatile uint32_t dc_wide_hi[4] __attribute__((weak));   /* wide_ind.c (game link only) */
 extern uint32_t dc_ee_sa __attribute__((weak));                 /* dc_mips_rt.c: EE SA register */
 
-#define MAX_THR  64
+#define MAX_THR  32         /* 144 bytes each and a word in every bit loop; the game starts five (ids 2 to 6, 39 runs of c24 and c25) */
 #define MAX_SEMA 128
 #define TH_RUN 0x01
 #define TH_READY 0x02
