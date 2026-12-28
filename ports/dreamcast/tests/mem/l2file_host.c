@@ -705,9 +705,11 @@ static void rawslots(void) {
         fk_pl[1] = 1; const int d = dc_cold_l2_spare(~0u); fk_in[1] = 1; const int e = dc_cold_l2_spare(~0u); fk_in[1] = 0; fk_pl[1] = 2;
         if (a != (int)l2_nv - L2_SPARE || b != a || c != a - 1 || d != a - 2 || e != a - 1) FAIL("spare: %d %d %d %d %d of %u", a, b, c, d, e, l2_nv);
         {   const uint32_t c0 = l2_cap[0], c1 = l2_cap[1];                                /* short, but the code cache could not take one: none comes back */
-            memset(play_pi, 1, sizeof play_pi); l2_cap[0] = l2_cap[1] = ~0u;
+            memset(play_pi, 1, sizeof play_pi); l2_cap[0] = l2_cap[1] = ~0u; l2_want = 0;
+            if (dc_cold_l2_spare(~0u) != 0) FAIL("spare: the count alone asks for raw slots");
+            l2_want = 1;
             const int f = dc_cold_l2_spare(l2_keep), g = dc_cold_l2_spare(l2_keep - 1u); l2_cap[1] = l2_nv; const int h = dc_cold_l2_spare(~0u);
-            l2_cap[0] = c0; l2_cap[1] = c1;
+            l2_cap[0] = c0; l2_cap[1] = c1; l2_want = 0;
             if (f >= 0 || g != f || h != f) FAIL("spare: %d, VRAM short %d, at the cap %d", f, g, h);   /* the raw tier's block comes over as it is */
         }
         memcpy(play_pi, sp, sizeof sp);
@@ -892,7 +894,9 @@ static void shortage(void) {
     if (!l2_file(53, cp) || l2_short) FAIL("shortage: told although a slot was empty");
     { const uint32_t ep = ev_pg, en = ev_n; ev_pg = 46; ev_n = 1; play_pi[46] = 0; play_pi[54] = 1; ftg[0] = PTAG(54); if (!l2_file(54, cp) || l2_of[46] || l2_short) FAIL("shortage: told although a guess went"); ev_pg = ep; ev_n = en; }
     play_pi[55] = 1; ftg[0] = PTAG(55); (void)l2_file(55, cp); play_on = 0; dc_cold_l2_grow(0);
-    if (l2_nv != nv + 1) FAIL("shortage: a frame taken outside play");
+    if (l2_nv != nv + 1 || l2_want) FAIL("shortage: a frame taken or asked for outside play");
+    play_on = 1; l2_short = 1; zgive = 0; dc_cold_l2_grow(0); if (!l2_want) FAIL("shortage: the store had none, and the raw tier is not asked");
+    { const uint32_t a = (uint32_t)(uintptr_t)vm_alloc(); if (!dc_cold_l2_take(a) || l2_want || l2_nv != nv + 2) FAIL("shortage: a raw slot's block"); }
     /* a second read ahead: an empty slot, not a spare copy's */
     play_on = 1; ftag[0] = 47; fpg[0] = 47;
     if (l2_room(31, 1)) FAIL("shortage: a spare read without a slot");

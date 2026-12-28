@@ -1104,7 +1104,8 @@ int dc_cold_l2_spare(uint32_t vram_free) {
     for (uint32_t k = 0; k < PK_PG; k++) n += pk_e[k].n && !pk_e[k].dead && pk_e[k].hits < PK_HOT && play_pi[pk_e[k].pg];   /* packed: needs no slot */
     for (uint32_t k = 0; k < FK_N; k++) n -= fk_pl[k] && !fk_in[k] && fk_gen[k] == fk_now;
     irq_restore(old);
-    (void)vram_free;                                      /* (< 0 with little VRAM free too: the block comes over by dc_cold_l2_take) */
+    (void)vram_free;
+    if (n < 0 && !l2_want) n = 0;                         /* the count alone moves nothing (pages that ran once count for the whole play): a page has to have missed its slot, and the store none to give */
     return n;
 }
 /* The compressed ANON store wants a VRAM zframe back and code slots stand where it was (dc_zvram_grow: they grow into it as soon as a
