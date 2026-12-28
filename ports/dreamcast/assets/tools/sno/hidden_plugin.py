@@ -16,7 +16,7 @@ def convert(b, name=''):
     r = open(g, 'rb').read(); n = struct.unpack_from('<H', t, 8)[0]
     if r[:4] != b'RNG1' or struct.unpack_from('<I', r, 12)[0] & 0xFFFFF != len(r) or struct.unpack_from('<I', r, 4)[0] != zlib.crc32(t[16:16 + 4 * n]): raise ValueError('rings behind course: ' + g)
     if len(t) + len(r) > ROOM: raise ValueError(f'hidden lists and rings: {len(t)} + {len(r)} bytes, room for {ROOM}: ' + g)
-    return b + t + r
+    return b + t + r[:4] + t[4:8] + r[8:]      # in the game the block names the table before it: what an older file left in the heap behind a table without rings is not taken
 
 _h = hashlib.sha1(open(os.path.abspath(__file__), 'rb').read())
 for _f in _FILES: _h.update(os.path.basename(_f).encode() + open(_f, 'rb').read())

@@ -88,7 +88,7 @@ static int hd_table(void) {
     memset(hd_chip, 0, sizeof hd_chip);
     hd.file = f;
     const uint32_t r = t + size, n = W(r + 8) & 0xFFFFu, k = W(r + 8) >> 16, rs = W(r + 12) & 0xFFFFFu, recs = (n * 6u + 3u) & ~3u;
-    if (W(r) == RG_MAGIC && n - 1u < RG_MAX && rs <= 0x8000u && 16u + recs + k * 16u <= rs) {
+    if (W(r) == RG_MAGIC && W(r + 4) == hd.check && n - 1u < RG_MAX && rs <= 0x8000u && 16u + recs + k * 16u <= rs) {
         rg.at = (const int16_t *)(uintptr_t)(r + 16); rg.rec = (const hd_rec_t *)(uintptr_t)(r + 16 + recs); rg.lst = (const uint8_t *)(rg.rec + k);
         rg.nrec = k; rg.cx = ~0u; rg.now = 0; rg.live = 0; rg.pic = ~dc_nncull_pic; rg.n = n; rg.large = (float)(W(r + 12) >> 20) * 0.0625f;
     }
