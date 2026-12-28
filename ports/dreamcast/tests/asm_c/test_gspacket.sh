@@ -59,7 +59,7 @@ neg "constants: a product over a matrix" 's/if (k == GP_MTX) gp_vu.ok \&= ~(uint
 neg "skin matrices: row" 's/GP_QW(d + 16, s + 32);/GP_QW(d + 16, s + 48);/'
 neg "tag: room" 's/if (room < (n << 4) + 16)/if (room <= (n << 4) + 16)/'
 neg "fog: kept too long" 's/d |= x ^ gp_fog.k\[i\]; //'
-neg "textures: number of tags" 's/GP_W(c + 0x3C) + n + 1;/GP_W(c + 0x3C) + n;/'
+neg "textures: number of tags" 's/((t - t0) >> 4) + 1;/((t - t0) >> 4);/'
 neg "textures: buffer met" 's/hi >= GP_W(0x0089CAC4u)/hi > GP_W(0x0089CAC4u)/'
 neg "product packet: length" 's/gp_shut(g, c, v, 5 | 1 << 20);/gp_shut(g, c, v, 6 | 1 << 20);/'
 neg "light matrix: reload word" 's/    GP_W(0x0089C698u) = 0;/    ;/'

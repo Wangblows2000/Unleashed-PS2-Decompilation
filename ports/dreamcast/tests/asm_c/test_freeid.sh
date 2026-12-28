@@ -31,5 +31,5 @@ int main() {
 C
 sed -i "s|SRC|$PWD/src/game/asm_c/free_id_00509850.cpp|" $T/t.cpp
 g++ -O1 -w -fno-pie -no-pie -o $T/t $T/t.cpp && $T/t
-sed 's/u32 base = 1;/u32 base = 2;/' src/game/asm_c/free_id_00509850.cpp > $T/m.cpp; sed "s|$PWD/src/game/asm_c/free_id_00509850.cpp|$T/m.cpp|" $T/t.cpp > $T/x.cpp
+sed 's/u32 base = 1;/u32 base = 2;/' src/game/asm_c/free_id_00509850.cpp > $T/m.cpp; sed "s|$PWD/src/game/asm_c/free_id_00509850.cpp|m.cpp|" $T/t.cpp > $T/x.cpp
 g++ -O1 -w -fno-pie -no-pie -o $T/x $T/x.cpp; if $T/x > /dev/null; then echo "test_freeid: negative control passed"; exit 1; fi; echo "test_freeid: negative control FAILs as required"
