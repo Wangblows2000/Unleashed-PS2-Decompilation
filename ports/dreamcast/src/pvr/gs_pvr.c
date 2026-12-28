@@ -5245,6 +5245,7 @@ static uint32_t strm_pk, rd_n, rd_b;     /* bytes an entry is reckoned at over V
  * large even when read, always. Another stage sets it back, or STRM_SMALL scenes in a row of half the buffer by the bound (not one: a frame may stream a large scene and
  * a small one).  Nor more than the bound says of what is to come, if it is as in those two scenes: with exact counts from the writers (ta_less) and 16-bit texture
  * coordinates that is often less, and the entries need not be read. A cut all the same raises what is added to it (strm_bk), as strm_pk. */
+static int strm_rg;                      /* the register has taken the count's place in this scene (strm_reg): the rest of it is read */
 static uint32_t strm_rest(void) {
     uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
     if (m == ~0u) return VB_ROOM;
@@ -5286,7 +5287,7 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     }
     if (strm < 0) strm_ended |= 1u << l;
     strm_in += n; strm_bd += b;
-    if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_NOW) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
+    if (strm_vram + (strm < 0 ? a : b + (strm_rg ? VB_ROOM : strm_rest())) <= VB_NOW) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
     else {
         uv_want = gs_pvr_uv_next || strm_vram > VB_ROOM / 4 * 3;
         const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
@@ -5349,7 +5350,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
         ta_strm_open = 1;
 #endif
         if (!ta_open(*tgt_bufp(T, s->dst), scn_w(s), T->ph, scn_pitch(s), 0)) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_bytes = strm_vram = strm_in = strm_bd = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
+        strm = si; strm_rg = 0; strm_bytes = strm_vram = strm_in = strm_bd = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
         ta_strm_begin();
     }
     strm_l = l;
@@ -5579,6 +5580,17 @@ static int strm_known(void) {
     strm_lim();
     return strm_wc != 0;
 }
+/* The vertex buffer's end by the count: entries sent unread are in it at the bound, up to all that strm_rest left over, and a picture a little larger than the last
+ * two was cut with room to spare. The TA's register says what is stored: it takes the count's place. 1: room was gained. (VB_REG: strips on their way through the TA.) */
+#define VB_REG 1024u
+static int strm_reg(void) {
+    if (strm < 0) return 0;
+    const uint32_t v = ta_vb_sent();
+    if (!v || v + 2u * VB_REG > strm_vram) return 0;
+    strm_vram = v + VB_REG; strm_rg = 1;
+    strm_lim();
+    return 1;
+}
 /* The pool has not: stream a list if that makes room (cur.list may change: strm_next), else go on with new lists, else flush the batch. */
 static void pool_short(uint32_t need, int all) {
     opb_short = 0;
@@ -5596,6 +5608,7 @@ static void pool_short(uint32_t need, int all) {
         if (pool_has(need, all)) return;
     }
     while (!opb_short && strm_next()) if (pool_has(need, all)) return;
+    if (!opb_short && strm_reg() && pool_has(need, all)) return;
     if (!opb_short && pass_next() && pool_has(need, all)) return;
     if (!opb_short && strm_known() && pool_has(need, all)) return;
     strm_flush();
