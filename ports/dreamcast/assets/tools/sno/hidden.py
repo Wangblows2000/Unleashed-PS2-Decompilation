@@ -5,7 +5,7 @@ clip boxes and src/platform/dc_hidden.c reads.  Made once a stage and kept in th
   hidden.py lists SCENE.pkl OUT_DIR           PROCS: processes, ROOM: bytes an area
 The route is taken from the game's own numbered boxes (id_cube.wic) and the shortest tree over them.  Near it and inside the clip boxes a camera place counts if it is 0.5 to 12 units
 over solid ground and not in the ground or a wall.  For each box of 20 units: up to three groups of 5-unit cells with the course meshes that no eye in them sees,
-found with the corners, the middles and random eyes until four rounds find nothing more.  Hiders: solid parts that every clip box there switches on, not animated,
+found with the corners, the middles and random eyes until four rounds of 60 find nothing more, twelve for a record worth over 3 ms.  Hiders: solid parts that every clip box there switches on, not animated,
 within the draw distance, drawn one pixel smaller.  The records worth most are kept and looked at by 600 other eyes; a record in which they see 2 pixels or more is left out."""
 import sys, os, re, glob, hashlib, ctypes, pickle, struct, subprocess, tempfile, time
 import numpy as np
@@ -159,7 +159,7 @@ def lists(path, out):                   # OUT_DIR/STAGE.v1.part keeps what is do
             S_, V = best[1], best[2]; free[S_] = False
             if w[S_].sum() < .5 or best[0] / w[S_].sum() < LEAST: continue
             quiet = n = 0
-            while quiet < 4 and n < 4000: v = looks(some(rng, box, S_, QUIET, hide), hide, cand) & c; n += max(len(v), 1); new = v.any(0) & ~V; V = V | new; quiet = 0 if new.any() else quiet + 1
+            while quiet < (12 if (GAIN * (c & ~V)).sum() > 3 else 4) and n < 4000: v = looks(some(rng, box, S_, QUIET, hide), hide, cand) & c; n += max(len(v), 1); new = v.any(0) & ~V; V = V | new; quiet = 0 if new.any() else quiet + 1
             hid = c & ~V; ms = float((GAIN * hid).sum())
             if ms >= LEAST: mask = np.zeros(64, bool); mask[S_] = True; r.append(dict(box=box, mask=mask, hid=hid, on=hm, ms=ms))
         return r
