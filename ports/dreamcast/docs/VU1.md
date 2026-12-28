@@ -2096,6 +2096,18 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   - Checks: `tests/vu1/face_eq.c` (host: 200,000 random batches, matrices, eyes, the culling in double precision: 0 wrongly left out, 4 faults found), `tests/sh4/face_m.sh` (the SH-4 loop against the C one), `nm1_check.py`
     (every normal in its cone; four controls in `nm1_neg.sh`).
   - Skinned triangles that cover each other on one plane (a thin sheet's two sides; 14 models, the Phoenix's wings 129) go into later parts (`levels`), as the rigid ones' strips do; since v17 their order was open. Phoenix +5 % cycles for it.
+- Each batch's box (hw-v21 2026-12-28; sno-nm1-v21; DC_NM1_BOX in fmt). Meshes of two batches or more end with 3 bytes a batch in front of the directions: half its size in the model's x y z about its
+  sphere's centre, in 1/255 of the radius (`dc_nm1_boxes`); + 0.6 % of the models' bytes. Half of the stages' batches are thinner than an eighth of their sphere in one direction (18 models, 2,358 batches), so
+  close to the eye the sphere crosses nearly every plane: late 0x06 181 of 293 near batches an update showed nothing, 4 of them outside by their sphere, 113 by a box (af4b, c21b). `boxed` (dc_strip.c) asks it
+  only for a batch that would be looked at vertex by vertex (`near_look`, else before `near_batch`); no other batch reads it. tests/vu1/far_eq.sh: flat batches, with boxes and without, the same triangles.
+  It also answers for a batch wholly in front of the near plane, inside the clipper's window and the depth range known (hw-near46 2026-12-28): that one joins the run like any other, without `dc_near_m` and its
+  change of XMTRX. far_eq: 56 % of the test's near batches, 10 % shown to be out of sight. Such a batch has all its entries where near_batch would have trimmed some, so a run's room can end a batch earlier.
+- Batches of neighbours (hw-compact 2026-12-28; sno-nm1-v22; strips.c `turn`, `settle`). `turn` weighed the distance between strips against the mesh's size, and two-sided meshes were cut in the
+  strips' order, so batches of large meshes were spread out (Phoenix's arena: mean radius 26 units, of their largest strips 8) and their spheres crossed the near plane and the edges. Now `turn` weighs the growth of
+  the batch's box in units, takes two-sided meshes too (without the normals), and `settle` moves strips to, or changes them with, the 8 nearest batches while both get cheaper together (each unit of the box's
+  half diagonal: 0.25 vertices). Batches 1 to 5 % fewer in most stages (0x18 + 0.7 %); blending meshes and `layers` levels as before.
+  Simulated (every model of the stage loaded, 30 camera places, 4 directions each; batches an update near the plane or the clipper's window, before / after): Phoenix 526 / 201, 0x18 337 / 211, 0x19 281 / 155,
+  CHN day 304 / 176, 0x4E 764 / 480, 0x07 162 / 79. Recorded near_batch calls are 0.25 to 0.6 of the first number in stages, 1.0 in Phoenix. By that Phoenix -1.2 ms, stages -0.1 to -0.4 ms, beyond the boxes: an estimate.
 - Models in particle leaves (hw-nep 2026-12-28; `assets/tools/sno/nep_plugin.py`): the 99 models (60 different ones, 28 of the 44 `.nep`) of effects - the bosses' barrier and shield, waves - kept the
   exporter's codes, so they went strip by strip through the kernels: 40 batches an update in the Egg Dragoon's fight, about 2.5 ms by the cache model.  Now they are converted like `.sno`; the chunk's data and
   total sizes follow.  A scan of all distinct leaves for the exporter's GIF tag finds such strips in `.sno` and `.nep` only.  Models 316,272 -> 242,160 bytes.  `nm1_check.py` on the 60: 0 differ.

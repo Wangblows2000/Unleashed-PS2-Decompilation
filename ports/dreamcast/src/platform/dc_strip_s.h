@@ -45,7 +45,7 @@ typedef struct {
     float p[7][5];                      /* sphere tests in grid units, plane . centre and radius > [4]: beyond the edge x0 x1 y0 y1 of the drawn area; its
                                          * nearest / farthest w outside the known depth range; its largest strip over a pixel */
     float n, e;                         /* W = G[2]: w in grid units, its length, the float slack */
-    int gnok;
+    int gnok;                           /* 1: gn made; 2: boxed()'s planes */
     float gk, gn[2];                    /* w0 > gk r: a sphere on the screen is inside the clipper's window; that window's planes' lengths */
     float g[4];                         /* near_batch: the clipper's window in TA pixels x0 x1 y0 y1 */
     float E[2][4];                      /* environment map: s, t of a record's normal */

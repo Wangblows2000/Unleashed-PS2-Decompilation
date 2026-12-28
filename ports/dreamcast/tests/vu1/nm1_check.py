@@ -7,6 +7,7 @@ Per distinct file, with a decoder of its own (nothing shared with the converter)
    words (records undone); in the same order where the material blends, and wherever two cover each other on one plane; not more strip vertices than before; the entries' vertex counts and strip starts add up;
  - each batch's sphere, decoded as dc_nnmesh_sphere does, holds its vertices, and every strip is within the
    strip radius of its own centre (or that radius is the batch's);
+ - each batch's box (dc_nm1_boxes) holds its vertices, and is no larger than needed by over 2/255 of the radius and three steps of the grid;
  - each batch's direction (dc_face.h): every triangle's normal lies in the cone, its plane within the offset, so that none of them shows its front where the runtime leaves the batch out;
  - each rigid list's box word (dc_meshcull.c mc_box): every vertex within the half sizes about the centre of every mesh set that draws the list, and
    none larger than needed by over 0.3 % of the radius;
@@ -21,6 +22,14 @@ B = 0x20
 DIRS = []                                          # (batches with a direction, all) of each mesh that has them
 UVMAX = []                                         # (largest |uv|, vertices) of each mesh of records, for the counts
 U = lambda b, o: struct.unpack_from('<I', b, o)[0]
+
+BOXES = [0, 0]                                     # (batches with a box, those half as thick as their sphere in one direction)
+def boxed(e, P, c, R, g):
+    """half sizes e in 1/255 of the radius R about c: every vertex of P within them"""
+    BOXES[0] += 1; BOXES[1] += min(e) < 128
+    for j in range(3):
+        m = max(abs(p[j] - c[j]) for p in P); assert m <= e[j] * R / 255, 'box'
+        assert e[j] == 255 or (e[j] - 2) * R / 255 <= m * 1.001 + 3 * g[3] + 2.0 ** -16 * max(abs(v) + abs(k) for p in P for v, k in zip(p, g)), 'box too large'
 
 def vif_strips(d):
     """a VIF1 interpreter for the codes the mesh packets use -> [[(pos 12 B, colour / normal, uv), ..] per MSCNT]"""
@@ -107,7 +116,9 @@ def nm1_strips(d):
     """-> (strips, batches): the native packet, read from its documented layout"""
     mg, nw, nf, nv = struct.unpack_from('<4I', d, 0); g = struct.unpack_from('<4f', d, 16)
     assert mg == 0x004E4D31 and nw * 4 == len(d)
-    nb, fmt = nf & 0xFFFF, nf >> 16; face = None
+    nb, fmt = nf & 0xFFFF, nf >> 16; face = bxs = None
+    if fmt & 0x800:
+        assert fmt & 0x180 and nb > 1, 'boxes without records'; fmt &= ~0x800; t = 5 * nb if fmt & 0x400 else 0; bxs = d[len(d) - t - 3 * nb:len(d) - t]; d = d[:len(d) - t - 3 * nb] + d[len(d) - t:]
     if fmt & 0x400: assert fmt & 0x180, 'directions without records'; fmt &= ~0x400; face = d[len(d) - 5 * nb:]; d = d[:len(d) - 5 * nb]; DIRS.append((sum(face[5 * i + 3] < 127 for i in range(nb)), nb))
     q = 48 + 16 * nb; out = []; tv = 0; al = []; recs = []
     am, mx, my, mz, mr, mn, mm = struct.unpack_from('<I6H', d, 32)
@@ -137,6 +148,7 @@ def nm1_strips(d):
         c = [f32(g[j] + f32((qx, qy, qz)[j] * g[3])) for j in range(3)]; R = r * g[3]
         assert max(math.dist(p, c) for p in P) <= R, 'sphere'
         cut = [0] + [k for k in range(n) if st >> k & 1] + [n]
+        if bxs: boxed(bxs[3 * i:3 * i + 3], P, [g[j] + (qx, qy, qz)[j] * g[3] for j in range(3)], R, g)
         if face: away(struct.unpack_from('<5b', face, 5 * i), P, cut, [g[j] + (qx, qy, qz)[j] * g[3] for j in range(3)], R)
         for a, b in zip(cut, cut[1:]):
             assert b - a >= 3
@@ -148,7 +160,8 @@ def nm1_strips(d):
         for x, m in zip(w, (am >> 8 & 0xFFF, am >> 20)): assert m == 4095 <= x * 256 / k or m == 1 > x or (m - 1) * k < x * 256 <= m * k, 'largest |u|, |v|'
         am &= 255; UVMAX.append((max(w) / k, nv))
     assert (am, mn, mm) == (min(a[0] for a in al), min(a[1] for a in al), max(a[2] for a in al)), 'whole mesh values'
-    assert tv == nv and (q + 15 + (5 * nb if face else 0)) & ~15 == len(d) + (5 * nb if face else 0) and not any(d[q:])
+    t = (5 * nb if face else 0) + (3 * nb if bxs else 0)
+    assert tv == nv and (q + 15 + t) & ~15 == len(d) + t and not any(d[q:])
     return out, nb
 
 def skin_check(a, b, one, color=0, order=0):
@@ -270,7 +283,7 @@ def check(fn):
                 if U(a, m + 68) & 0x40 and not plain: mixed.add(U(a, ms + 28))
                 if not U(a, ss) & 0x200: balls.setdefault(U(a, ms + 28), []).append(struct.unpack_from('<4f', a, ms))
         for k0, ((va, fa, sa, pa), (vb, fb, sb, pb)) in enumerate(zip(la, lb)):
-            assert fa == fb or (fa, fb) == (6, 0xA) and U(b, pb) == 0x004E4D31 and U(b, pb + 8) >> 16 & ~0x400 == 0x83, 'flags'
+            assert fa == fb or (fa, fb) == (6, 0xA) and U(b, pb) == 0x004E4D31 and U(b, pb + 8) >> 16 & ~0xC00 == 0x83, 'flags'
             assert fa != 6 or fa != fb or U(b, pb) != 0x004E4D31 or not U(b, pb + 8) >> 16 & 0x80, 'flags 6 with s16 uvs'
             if U(b, pb) == 0x004E4D31 and fa & 0x10:
                 x, x2, k, y1, y = skin_check(a[pa:pa + sa], b[pb:pb + sb], fa & 0x20, fa & 2, k0 in mixed); f = 'f%x_' % fa; C[f + 'strips_new'] += x2; C[f + 'vertices_old'] += y1

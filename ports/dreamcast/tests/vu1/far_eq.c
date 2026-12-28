@@ -76,7 +76,7 @@ static uint32_t seen(const uint32_t *const p, uint32_t at, const uint32_t e, uin
     }
     return n;
 }
-static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; int8_t dir[204]; } H; static dc_nnmesh_pk_t *const pk = H.pk; static uint32_t rec[40 * 5 * DC_NM1_VMAX + 32] __attribute__((aligned(32)));
+static struct { dc_nm1_t h; dc_nm1_all_t all; dc_nnmesh_pk_t pk[40]; int8_t dir[204]; uint8_t bx[4]; } H; static dc_nnmesh_pk_t *const pk = H.pk; static uint32_t rec[40 * 5 * DC_NM1_VMAX + 32] __attribute__((aligned(32)));
 /* a culled mesh with random directions (dc_face.h), by strip_run and by plain_go: the triangles of the mesh without the batches faces() names, all records passed over */
 static uint32_t dmesh, daway, dboth, dbad;
 static void dirs(dc_vu1_t *const v, const int c, const uint32_t nt, const uint32_t at0, const float l0, const float h0, const uint32_t *const end) {
@@ -106,10 +106,59 @@ static void dirs(dc_vu1_t *const v, const int c, const uint32_t nt, const uint32
     }
     H.h = h; r->cull = PVR_CULLING_SMALL; r->wok = 0; sd = sg;
 }
+/* the batches' boxes (dc_nm1_boxes): a plain mesh by plain_go, a lit one and a second layer by strip_run, with them and without: the same triangles seen.  Each batch made flat along one axis first, as most of the game's are */
+static uint32_t bany, bwrong, bshort, bnear, bout, bin, bbad, btri;
+static void boxes(dc_vu1_t *const v, const int c, const uint32_t nt, const uint32_t at0, const float l0, const float h0, const uint32_t *const lit, const uint32_t FL) {
+    const dc_nm1_t h = H.h; const uint32_t sg = sd, top[2] = { 0, 0 }, off = (uint32_t)(H.dir - (int8_t *)&H), e4 = (off + 3 * nt + 3) & ~3u; uint8_t *const b = (uint8_t *)&H + e4 - 3 * nt;
+    static uint32_t fp[40 * 5 * DC_NM1_VMAX + 32], fl[40 * 6 * DC_NM1_VMAX + 32]; uint32_t o = 0;
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    for (uint32_t i = 0; i < nt; i++) {                           /* fp, fl: rec, lit */
+        const uint32_t n = pk[i].ns >> 26, a = rnd() % 4;
+        for (uint32_t q = o; q < o + n; q++) { memcpy(fp + 5 * q, rec + 5 * q, 20); memcpy(fl + 6 * q, lit + 6 * q, 24);
+            if (a < 3) { const float c = h.grid[a] + (float)pk[i].q[a] * h.grid[3]; f32a *const x = (f32a *)fp + 5 * q + 1 + a; *x = c + (*x - c) * 0.05f; ((f32a *)fl)[6 * q + 1 + a] = *x; } }
+        o += n;
+    }
+    const uint32_t *r = fp;
+    for (uint32_t i = 0; i < nt; i++) for (uint32_t j = 0; j < 3; j++) {
+        const uint32_t n = pk[i].ns >> 26; float m = 0;
+        for (uint32_t q = 0; q < n; q++) { const float x = __builtin_fabsf((((const f32a *)r)[5 * q + 1 + j] - h.grid[j]) / h.grid[3] - (float)pk[i].q[j]); if (x > m) m = x; }
+        const float e = (m + 2) * 255 / (float)pk[i].r + 1; b[3 * i + j] = e > 255 ? 255 : (uint8_t)(int32_t)e;
+        if (j == 2) r += 5 * n;
+    }
+    H.h.nwords = e4 / 4;
+    for (int f = 0; f < 3; f++) {
+        const uint32_t F = f == 0 ? DC_STRIP_CLIP : f == 1 ? FL : DC_STRIP_CLIP | DC_STRIP_TWO | DC_STRIP_LAYER2; uint32_t cc[2], n[2], w[2];
+        for (int j = 0; j < 2; j++) {
+            const uint32_t *pp = f == 1 ? fl : fp; sd = sg;
+            H.h.fmt = j ? h.fmt | DC_NM1_BOX : h.fmt; kl = l0; kh = h0; anew(at0); v->tpc = f == 0 ? 24 : f == 1 ? 34 : 36; S.r->fam = F; S.r->wok = 0; LK.base = NULL;
+            cc[j] = f ? strip_run(v, F, &H.h, pk, nt, &pp, top, 0) : plain_go(&H.h, gs_pvr_vu_run(0x1C, &S, 0), &pp, 0);
+            for (uint32_t m = 1; m && cc[j] < nt; cc[j] += m) m = strip_run(v, F, &H.h, pk + cc[j], nt - cc[j], &pp, top, 0);     /* (a batch taken whole has more entries than a trimmed one: the run's room ends earlier, the next run has the rest) */
+            const uint32_t e = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); n[j] = seen(pool, at0, e, &w[j]);
+            memset(pool + 8 * at0, 0xA5, 32 * (e - at0));
+        }
+        btri += n[0]; bshort += cc[0] < nt;
+        if (cc[0] != cc[1] || n[0] != n[1] || w[0] != w[1]) if (bbad++ < 6) printf("FAR_EQ case %d: boxes, %d: %lu of %lu batches, %lu triangles, without %lu, %lu\n", c, f, (unsigned long)cc[1], (unsigned long)nt, (unsigned long)n[1], (unsigned long)cc[0], (unsigned long)n[0]);
+        if (!f && S.wk == 1) for (uint32_t i = 0, q = 0; i < nt; q += pk[i++].ns >> 26) { const uint32_t o = tests(pk + i); if ((o & 4) && !(o >> 3)) { const uint32_t l = boxed(pk + i, H.h.grid, 1); bnear++; bout += l == 1; bin += l == 2; } }
+        if (!f && S.wk == 1) {                                    /* 2: each corner of the box in front, inside the clipper's window and the depth range; on boxes of any size, most batches are too small to reach that window */
+            const dc_nnmesh_pk_t t0 = pk[0]; const uint8_t b0[3] = { b[0], b[1], b[2] };
+            for (int i = 0; i < 16; i++) {
+                for (int j = 0; j < 3; j++) { pk[0].q[j] = (uint16_t)(32768 + (int)rf(-20000, 20000)); b[j] = (uint8_t)(1 + rnd() % 255); }
+                pk[0].r = (uint16_t)(int)rf(1000, 60000); b[rnd() % 3] = (uint8_t)(1 + rnd() % 12); b[rnd() % 3] = (uint8_t)(1 + rnd() % 60);
+                if (boxed(pk, H.h.grid, 1) != 2) continue;
+                uint32_t x = 0; bany++;
+                for (int m = 0; m < 8; m++) { float g[4]; for (int j = 0; j < 4; j++) { const float *const R = S.r->R[j]; g[j] = R[3]; for (int l = 0; l < 3; l++) g[j] += R[l] * (h.grid[l] + ((float)pk[0].q[l] + (m >> l & 1 ? 1.0f : -1.0f) * (float)pk[0].r * (float)b[l] / 255.0f) * h.grid[3]); }
+                    x |= !(g[3] > S.r->lo) | !(__builtin_fabsf(g[0] - GSC * g[3]) < GSW * g[3]) | !(__builtin_fabsf(g[1] - GSC * g[3]) < GSW * g[3]) | !(g[3] * S.qlo < 1) | !(g[3] * S.qhi > 1); }
+                if (x) bwrong++;
+            }
+            pk[0] = t0; b[0] = b0[0]; b[1] = b0[1]; b[2] = b0[2];
+        }
+    }
+    H.h = h; S.r->fam = DC_STRIP_CLIP; S.r->wok = 0; sd = sg;
+}
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     __builtin_sh_set_fpscr((__builtin_sh_get_fpscr() & ~3u) | 1u | 1u << 18);
-    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0, two = 0, tdeep = 0, tgrew = 0, tbad = 0, lits = 0, lbad = 0, lout = 0, gdif = 0, gtri = 0, gbad = 0;
+    uint32_t bad = 0, ents = 0, marked = 0, far = 0, runs_ = 0, taken = 0, most = 0, mixed = 0, near_ = 0, plain = 0, inside = 0, other = 0, in_ = 0, deep = 0, out_ = 0, outd = 0, two = 0, teye = 0, tdeep = 0, tgrew = 0, tbad = 0, lits = 0, lbad = 0, lout = 0, gdif = 0, gtri = 0, gbad = 0;
     for (int i = 0; i < 256; i++) al[i] = c8[i] = (uint8_t)i;
     for (int c = 0; c < CASES; c++) {
         static dc_vu1_t v; dc_nm1_t h; memset(&h, 0, sizeof h);
@@ -168,6 +217,14 @@ int main(int argc, char **argv) {
                         if (o & W_OUT ? cc != nt || ee != at0 : cc != cr || ee != er || w < 8 * ee || kl != lr || kh != hr) if (tbad++ < 6) printf("FAR_EQ case %d: second layer, whole %lu: %lu batches, %lu entries, else %lu, %lu\n", c, (unsigned long)o, (unsigned long)cc, (unsigned long)(ee - at0), (unsigned long)cr, (unsigned long)(er - at0)); }
                     memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
                 }
+                {   /* batch by batch, a call each: none is looked at (near_look asks for an open run), so near_batch has all those near the eye: the same triangles, word for word */
+                    H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0; kl = l1; kh = h1; anew(at0); v.tpc = 36; pp = rec; S.r->fam = F2; S.r->wok = 0;
+                    uint32_t cc = 0, w1, w2; while (cc < nt && strip_run(&v, F2, &H.h, pk + cc, 1, &pp, top, cc)) cc++;
+                    const uint32_t ee = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3), n1 = seen(pool, at0, ee, &w1), n2 = seen(pool3, at0, er, &w2);
+                    if (eye && cc == cr) teye += n1;
+                    if (cc == cr && (n1 != n2 || w1 != w2)) if (tbad++ < 6) printf("FAR_EQ case %d: second layer batch by batch: %lu triangles, in one call %lu\n", c, (unsigned long)n1, (unsigned long)n2);
+                    memset(pool + 8 * at0, 0xA5, 32 * (ee - at0)); H.all = A;
+                }
                 S.r->fam = DC_STRIP_CLIP; kl = l0; kh = h0; anew(at0); v.tpc = 24; pp = rec;
             }
             {   /* a lit mesh, half of them with an environment map: batch by batch, a call each, then in one call (batches that need no look go together): the same entries */
@@ -187,6 +244,7 @@ int main(int argc, char **argv) {
                         c6 = cc; e6 = ee; memcpy(pool3, pool, 32 * ee); }
                     memset(pool + 8 * at0, 0xA5, 32 * (ee - at0));
                 }
+                t16 = 0; H.all = A; boxes(&v, c, nt, at0, l0, h0, rl, FL);
                 S.r->fam = DC_STRIP_CLIP;
                 for (int j = 0; j < 4; j++) { const int i = j >> 1;                                            /* a plain mesh with them, by strip_run and by plain_go: pool2's words */
                     if (j == 2) {   /* plain_go against strip_run of as many batches: the same triangles but for those beyond an edge (scan leaves out batches near the eye that show nothing, and draws whole ones that near_batch trims).  pool2 from here on: plain_go's */
@@ -231,10 +289,11 @@ int main(int argc, char **argv) {
            (unsigned long)ents, (unsigned long)far, (int)(TA_FAR_Q * 10000), (unsigned long)marked, (unsigned long)most, (unsigned long)fault, (unsigned long)bad);
     printf("FAR_EQ %lu runs with a bound, %lu batches by plain_go, %lu meshes whole; other entries than strip_run %lu\n", (unsigned long)near_, (unsigned long)plain, (unsigned long)inside, (unsigned long)other);
     printf("FAR_EQ strip_run: %lu meshes whole, %lu only across an edge, %lu wholly outside (%lu of them drew something batch by batch)\n", (unsigned long)in_, (unsigned long)deep, (unsigned long)out_, (unsigned long)outd);
-    printf("FAR_EQ second layer: %lu meshes, %lu whole or only across an edge, %lu of them with a depth beyond the range of its scene; other entries or range than else %lu\n", (unsigned long)two, (unsigned long)tdeep, (unsigned long)tgrew, (unsigned long)tbad);
+    printf("FAR_EQ second layer: %lu meshes, %lu whole or only across an edge, %lu of them with a depth beyond the range of its scene; %lu triangles with the eye inside, batch by batch; other entries, triangles or range than else %lu\n", (unsigned long)two, (unsigned long)tdeep, (unsigned long)tgrew, (unsigned long)teye, (unsigned long)tbad);
     printf("FAR_EQ lit: %lu entries batch by batch; %lu meshes without some triangles beyond an edge; meshes with other ones in one call %lu\n", (unsigned long)lits, (unsigned long)lout, (unsigned long)lbad);
     printf("FAR_EQ plain_go: %lu meshes with other entries than strip_run, %lu triangles seen in them; meshes with other triangles %lu\n", (unsigned long)gdif, (unsigned long)gtri, (unsigned long)gbad);
     printf("FAR_EQ directions: %lu meshes, %lu batches turned away, %lu meshes with some and with batches at the near plane; runs with other triangles %lu\n", (unsigned long)dmesh, (unsigned long)daway, (unsigned long)dboth, (unsigned long)dbad);
+    printf("FAR_EQ boxes: %lu of %lu batches at the near plane left out, %lu taken unseen, %lu triangles, %lu meshes not to their end; %lu any boxes taken, wrongly %lu; meshes with other ones %lu\n", (unsigned long)bout, (unsigned long)bnear, (unsigned long)bin, (unsigned long)btri, (unsigned long)bshort, (unsigned long)bany, (unsigned long)bwrong, (unsigned long)bbad);
     printf("FAR_EQ DONE\n");
     for (;;) thd_sleep(100);
 }

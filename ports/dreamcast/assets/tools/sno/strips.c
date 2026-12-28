@@ -127,7 +127,7 @@ void before(int n, tri_t P, const int *set, int ns, unsigned char *m) {
     free(Q);
 }
 /* ---- strips that face one way together (docs/VU1.md "Batches turned away") ---- */
-typedef struct { double c[3], m[3], s, sa; int n, t0, t1; } sd_t;       /* a strip: its box's centre, the sum of its triangles' normals, the share of the views that draw it, its cone's sine, entries, normals */
+typedef struct { double c[3], m[3], lo[3], hi[3], s, sa; int n, t0, t1; } sd_t;       /* a strip: its box's centre, the sum of its triangles' normals, the share of the views that draw it, its cone's sine, entries, normals */
 /* the cone about the unit normals N (nn of them): the axis into a, its sine; 1: none under a right angle */
 static double cone(const double (*N)[3], int nn, double *a) {
     double l = 0; a[0] = a[1] = a[2] = 0;
@@ -152,44 +152,103 @@ static int normals(int n, const float (*v)[3], double (*N)[3]) {      /* of a st
     }
     return c;
 }
-/* ns strips (len entries each, their positions v one after another) -> order, and size[]: the strips of each batch of at most vmax entries; -> batches.  A batch is what costs least: `fixed` and its
- * entries by the share of the views in which it is drawn (seen x the largest strip's radius, 1 at most: afs_plugin.py groups) and in which not all of it is turned away, (1 + the cone's sine) / 2 */
-int turn(int ns, const int *len, const float (*v)[3], int vmax, double fixed, double seen, double place, double fill, int *order, int *size) {
+/* half the diagonal of the box about two boxes */
+static double half(const double *a, const double *b, const double *c, const double *d) {
+    double q = 0;
+    for (int k = 0; k < 3; k++) { const double x = (b[k] > d[k] ? b[k] : d[k]) - (a[k] < c[k] ? a[k] : c[k]); q += x * x; }
+    return __builtin_sqrt(q) / 2;
+}
+/* what a batch of the k strips at t costs (turn), without `fixed`; its entries into n */
+typedef struct { const sd_t *D; const double (*N)[3]; double (*G)[3], fixed, wide; int vmax, one; } bt_t;
+static double batch(const bt_t *z, const int *t, int k, int *n) {
+    double lo[3] = { 1e300, 1e300, 1e300 }, hi[3] = { -1e300, -1e300, -1e300 }, s = 0, a[3]; int g = 0; *n = 0;
+    for (int i = 0; i < k; i++) {
+        const sd_t *d = &z->D[t[i]]; *n += d->n; if (d->s > s) s = d->s;
+        for (int j = 0; j < 3; j++) { if (d->lo[j] < lo[j]) lo[j] = d->lo[j]; if (d->hi[j] > hi[j]) hi[j] = d->hi[j]; }
+        if (z->one) { memcpy(z->G + g, z->N + d->t0, sizeof *z->G * (size_t)(d->t1 - d->t0)); g += d->t1 - d->t0; }
+    }
+    if (!k) return 0;
+    return *n * s * (1 + (z->one ? cone((const double (*)[3])z->G, g, a) : 1)) / 2 + z->wide * half(lo, hi, lo, hi);
+}
+/* the batches (order, size: turn's) with strips moved to, or changed for one of, a batch near by as long as that makes both cheaper together; none is added.  -> batches */
+static int settle(const bt_t *z, int nb, int *order, int *size) {
+    enum { M = 16, NEAR = 8 };
+    int (*T)[M] = malloc(sizeof *T * (size_t)nb), *K = malloc(sizeof *K * (size_t)nb), *V = malloc(sizeof *V * (size_t)nb), p = 0, out = 0, moved = 1; double *C = malloc(sizeof *C * (size_t)nb), (*c)[3] = malloc(sizeof *c * (size_t)nb);
+    for (int b = 0; b < nb; b++) { K[b] = size[b]; memcpy(T[b], order + p, sizeof(int) * (size_t)size[b]); p += size[b]; C[b] = batch(z, T[b], K[b], &V[b]); }
+#define MID(b) for (int k = 0; k < 3; k++) { double x = 1e300, y = -1e300; for (int j = 0; j < K[b]; j++) { const sd_t *d = &z->D[T[b][j]]; if (d->lo[k] < x) x = d->lo[k]; if (d->hi[k] > y) y = d->hi[k]; } c[b][k] = K[b] ? (x + y) / 2 : 1e150; }
+    for (int b = 0; b < nb; b++) { MID(b) }
+    for (int pass = 0; pass < 6 && moved; pass++) {
+        moved = 0;
+        for (int a = 0; a < nb; a++) for (int i = 0; i < K[a]; i++) {
+            const sd_t *d = &z->D[T[a][i]]; int near[NEAR], nn = 0; double q[NEAR];
+            for (int b = 0; b < nb; b++) if (b != a && K[b]) {
+                double x = 0; for (int k = 0; k < 3; k++) x += (c[b][k] - d->c[k]) * (c[b][k] - d->c[k]);
+                if (nn == NEAR && x >= q[nn - 1]) continue;
+                int j = nn < NEAR ? nn++ : nn - 1; for (; j && q[j - 1] > x; j--) { q[j] = q[j - 1]; near[j] = near[j - 1]; }
+                q[j] = x; near[j] = b; }
+            double best = 1e-6; int to = -1, for_ = -1;
+            for (int m = 0; m < nn; m++) {
+                const int b = near[m]; int A[M + 1], B[M + 1], n0, n1;
+                for (int j = -1; j < K[b]; j++) {                 /* -1: moved; else: changed for b's j */
+                    int x = 0, y = 0; const int na = V[a] - d->n + (j < 0 ? 0 : z->D[T[b][j]].n), nv = V[b] + d->n - (j < 0 ? 0 : z->D[T[b][j]].n);
+                    if (na > z->vmax || nv > z->vmax || (j < 0 && K[b] == M)) continue;
+                    for (int k = 0; k < K[a]; k++) if (k != i) A[x++] = T[a][k];
+                    for (int k = 0; k < K[b]; k++) if (k != j) B[y++] = T[b][k];
+                    B[y++] = T[a][i]; if (j >= 0) A[x++] = T[b][j];
+                    const double g = C[a] + C[b] + (x ? 0 : z->fixed) - batch(z, A, x, &n0) - batch(z, B, y, &n1);
+                    if (g > best) { best = g; to = b; for_ = j; }
+                }
+            }
+            if (to < 0) continue;
+            const int t = T[a][i];
+            if (for_ < 0) { memmove(&T[a][i], &T[a][i + 1], sizeof(int) * (size_t)(--K[a] - i)); T[to][K[to]++] = t; i--; } else { T[a][i] = T[to][for_]; T[to][for_] = t; }
+            C[a] = batch(z, T[a], K[a], &V[a]); C[to] = batch(z, T[to], K[to], &V[to]); MID(a) MID(to) moved++;
+        }
+    }
+#undef MID
+    p = 0; for (int b = 0; b < nb; b++) if (K[b]) { memcpy(order + p, T[b], sizeof(int) * (size_t)K[b]); p += K[b]; size[out++] = K[b]; }
+    free(T); free(K); free(V); free(C); free(c); return out;
+}
+/* ns strips (len entries each, their positions v one after another) -> order, and size[]: the strips of each batch of at most vmax entries; -> batches.  one: the strips are drawn from one side.  A batch is what costs least: `fixed` and its
+ * entries by the share of the views in which it is drawn (seen x the largest strip's radius, 1 at most: afs_plugin.py groups) and in which not all of it is turned away, (1 + the cone's sine) / 2 (1 if not `one`).
+ * Put together from the strips that face one way, `far` less good for each unit they add to half the diagonal of its box, then settle() with `wide` for each unit of that: a wide batch crosses the
+ * near plane and the drawn area's edges, and there it is looked at vertex by vertex */
+int turn(int ns, const int *len, const float (*v)[3], int vmax, double fixed, double seen, double far, double fill, double wide, int one, int *order, int *size) {
     int e = 0, nt = 0, nb = 0, out = 0; if (ns <= 0) return 0;
     for (int i = 0; i < ns; i++) e += len[i];
     double (*N)[3] = malloc(sizeof *N * (size_t)e), (*G)[3] = malloc(sizeof *G * (size_t)(e + 1)); sd_t *D = malloc(sizeof *D * (size_t)ns); uint8_t *done = calloc((size_t)ns, 1);
-    double lo[3] = { 1e300, 1e300, 1e300 }, hi[3] = { -1e300, -1e300, -1e300 }, last[3] = { 0, 0, 0 }, R = 0;
+    double last[3] = { 0, 0, 0 };
     for (int i = 0, p = 0; i < ns; p += len[i++]) {
         sd_t *d = &D[i]; double a[3], r = 0; d->n = len[i]; d->t0 = nt; nt += normals(len[i], v + p, N + nt); d->t1 = nt;
         for (int k = 0; k < 3; k++) { double x = 1e300, y = -1e300; for (int j = 0; j < len[i]; j++) { const double z = v[p + j][k]; if (z < x) x = z; if (z > y) y = z; }
-            d->c[k] = (x + y) / 2; if (x < lo[k]) lo[k] = x; if (y > hi[k]) hi[k] = y; d->m[k] = 0; for (int j = d->t0; j < nt; j++) d->m[k] += N[j][k]; }
+            d->c[k] = (x + y) / 2; d->lo[k] = x; d->hi[k] = y; d->m[k] = 0; for (int j = d->t0; j < nt; j++) d->m[k] += N[j][k]; }
         for (int j = 0; j < len[i]; j++) { double l = 0; for (int k = 0; k < 3; k++) l += (v[p + j][k] - d->c[k]) * (v[p + j][k] - d->c[k]); if (l > r) r = l; }
         d->s = seen * __builtin_sqrt(r); if (d->s > 1) d->s = 1;
-        d->sa = cone((const double (*)[3])N + d->t0, d->t1 - d->t0, a);
+        if (!one) { nt = d->t0; d->t1 = nt; d->m[0] = d->m[1] = d->m[2] = 0; }
+        d->sa = one ? cone((const double (*)[3])N + d->t0, d->t1 - d->t0, a) : 1;
     }
-    for (int k = 0; k < 3; k++) R += (hi[k] - lo[k]) * (hi[k] - lo[k]);
-    R = R > 0 ? 2 / __builtin_sqrt(R) : 0;
     while (out < ns) {
         int b = -1, n, g, first = out; double x = -1e300, A[3], s, cost;
         for (int i = 0; i < ns; i++) if (!done[i]) { const double *m = D[i].m, l = m[0] * m[0] + m[1] * m[1] + m[2] * m[2], y = l > 0 ? (m[0] * last[0] + m[1] * last[1] + m[2] * last[2]) / __builtin_sqrt(l) : 0; if (y > x) { x = y; b = i; } }
         done[b] = 1; order[out++] = b; n = D[b].n; s = D[b].s; g = D[b].t1 - D[b].t0; memcpy(G, N + D[b].t0, sizeof *G * (size_t)g); memcpy(A, D[b].m, sizeof A); cost = n * s * (1 + D[b].sa) / 2;
-        const double *const c = D[b].c;
+        double L[3], H[3]; memcpy(L, D[b].lo, sizeof L); memcpy(H, D[b].hi, sizeof H);
         for (;;) {
             double l = A[0] * A[0] + A[1] * A[1] + A[2] * A[2], best = -1e300, a[3]; int w = -1; l = l > 0 ? 1 / __builtin_sqrt(l) : 0;
             for (int i = 0; i < ns; i++) {
                 if (done[i] || n + D[i].n > vmax) continue;
-                double z = 1, q = 0, f = D[i].s - s; for (int j = D[i].t0; j < D[i].t1; j++) { const double y = (N[j][0] * A[0] + N[j][1] * A[1] + N[j][2] * A[2]) * l; if (y < z) z = y; }
-                for (int k = 0; k < 3; k++) q += (D[i].c[k] - c[k]) * (D[i].c[k] - c[k]);
-                z -= place * __builtin_sqrt(q) * R + (f < 0 ? -f : f); if (z > best) { best = z; w = i; }
+                double z = 1, f = D[i].s - s; const double q = half(L, H, D[i].lo, D[i].hi) - half(L, H, L, H); for (int j = D[i].t0; j < D[i].t1; j++) { const double y = (N[j][0] * A[0] + N[j][1] * A[1] + N[j][2] * A[2]) * l; if (y < z) z = y; }
+                z -= far * q + (f < 0 ? -f : f); if (z > best) { best = z; w = i; }
             }
             if (w < 0) break;
             const int t = D[w].t1 - D[w].t0; memcpy(G + g, N + D[w].t0, sizeof *G * (size_t)t);
-            const double s1 = D[w].s > s ? D[w].s : s, c1 = (n + D[w].n) * s1 * (1 + cone((const double (*)[3])G, g + t, a)) / 2;
+            const double s1 = D[w].s > s ? D[w].s : s, c1 = (n + D[w].n) * s1 * (1 + (one ? cone((const double (*)[3])G, g + t, a) : 1)) / 2;
             if (c1 - cost > D[w].n * (D[w].s * (1 + D[w].sa) / 2 + fixed / vmax * fill)) break;
-            g += t; s = s1; cost = c1; n += D[w].n; done[w] = 1; order[out++] = w; for (int k = 0; k < 3; k++) A[k] += D[w].m[k];
+            g += t; s = s1; cost = c1; n += D[w].n; done[w] = 1; order[out++] = w; for (int k = 0; k < 3; k++) { A[k] += D[w].m[k]; if (D[w].lo[k] < L[k]) L[k] = D[w].lo[k]; if (D[w].hi[k] > H[k]) H[k] = D[w].hi[k]; }
         }
         size[nb++] = out - first; memcpy(last, A, sizeof last);
     }
+    const bt_t z = { D, (const double (*)[3])N, G, fixed, wide, vmax, one };
+    nb = settle(&z, nb, order, size);
     free(N); free(G); free(D); free(done); return nb;
 }
 /* the direction word's numbers for the n positions of a batch's strips (first[i]: i starts one), about the centre c: the cone of the triangles' normals, as bytes: axis, |axis| sine, |axis| offset / r, rounded up; 0 0 0 127 127: never */
