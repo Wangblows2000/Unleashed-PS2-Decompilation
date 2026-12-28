@@ -772,29 +772,11 @@ NI uint32_t plain(const dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_
     *dd = d + 8 * n;
     return n;
 }
-/* the batch's entries at *dd (and in the chunks after it: k->dend); returns their number.  behind: not all of it is known to be in front of the near plane.  The
- * sphere's tests take a wide margin: mostly every vertex wanted is in front and inside the window, and the batch is drawn as any other (plain) */
-NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t *const r, const uint32_t n, const uint32_t starts, const uint32_t behind) {
-    const uint32_t lit = S.r->fam & DC_STRIP_LIT, sw = lit ? 6 : 5;
-    if (n < 3) return 0;
-    if (!NQ.ok | (uint32_t)(NQ.tgen != S.tgen)) { near_win(k); near_edges(); }
-    if (!behind && plain(k, dd, r, n, starts, 1)) return n;
-    uint32_t o[3];
-    dc_strip_xm(NQ.E);
-    dc_near_m(NQ.c, r + 1, o, n, 4 * sw - 12);
-    dc_strip_xm(S.M);
-    const uint32_t ft = o[0];
-    uint32_t dr = ~o[1] & (ft | ft >> 1 | ft >> 2) & ((1u << (n - 2)) - 1u) & ~(starts >> 1 | starts >> 2);   /* the triangles to draw, by first vertex (over a strip start: none) */
-    if (!dr) return 0;
-    const uint32_t m = dr | dr << 1 | dr << 2, v0 = top1(m & -m), v1 = top1(m & ~(m >> 1));   /* the vertices needed; first, last */
-    const uint32_t odd = S.r->cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
-    const uint32_t out = NQ.all ? ~0u : o[2];                     /* vertices that may be beyond the clipper's window */
-    if (behind) {
-        uint32_t v = v0;
-        if (odd) { const uint32_t b = starts & ((2u << v) - 1u); v -= (v - (b ? top1(b & ~(b >> 1)) : 0)) & 1; }
-        const uint32_t c = v1 - v + 1, all = ((1u << c) - 1u) << v;
-        if (!(all & ~ft) && plain(k, dd, r + sw * v, c, starts >> v & ((1u << c) - 1u), out & all)) return c;
-    }
+/* near_batch's batches with a triangle to cut or to leave out, a third of them: a function of its own, the others' way is short in the instruction cache.  dr: the triangles to draw by first
+ * vertex, not 0; o: dc_near_m's masks */
+NI uint32_t near_rest(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t *const r, const uint32_t n, const uint32_t starts, uint32_t dr, const uint32_t *const o) {
+    const uint32_t lit = S.r->fam & DC_STRIP_LIT, sw = lit ? 6 : 5, ft = o[0], odd = S.r->cull != PVR_CULLING_SMALL, out = NQ.all ? ~0u : o[2];
+    const uint32_t m = dr | dr << 1 | dr << 2, v0 = top1(m & -m), v1 = top1(m & ~(m >> 1));
     strip1(r + sw * v0, NE + 8 * v0, 2u << (v1 - v0));
     NE[8 * v1] = 0xE0000000u;
     uint32_t in = ft;                                             /* in front and inside the clipper's window */
@@ -845,6 +827,31 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
     if (POST && d != s) post(s, (uint32_t)(d - s) >> 3);
     *dd = d;
     return ne;
+}
+/* the batch's entries at *dd (and in the chunks after it: k->dend); returns their number.  behind: not all of it is known to be in front of the near plane.  The
+ * sphere's tests take a wide margin: mostly every vertex wanted is in front and inside the window, and the batch is drawn as any other (plain) */
+NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t *const r, const uint32_t n, const uint32_t starts, const uint32_t behind) {
+    const uint32_t lit = S.r->fam & DC_STRIP_LIT, sw = lit ? 6 : 5;
+    if (n < 3) return 0;
+    if (!NQ.ok | (uint32_t)(NQ.tgen != S.tgen)) { near_win(k); near_edges(); }
+    if (!behind && plain(k, dd, r, n, starts, 1)) return n;
+    uint32_t o[3];
+    dc_strip_xm(NQ.E);
+    dc_near_m(NQ.c, r + 1, o, n, 4 * sw - 12);
+    dc_strip_xm(S.M);
+    const uint32_t ft = o[0];
+    const uint32_t dr = ~o[1] & (ft | ft >> 1 | ft >> 2) & ((1u << (n - 2)) - 1u) & ~(starts >> 1 | starts >> 2);   /* the triangles to draw, by first vertex (over a strip start: none) */
+    if (!dr) return 0;
+    const uint32_t m = dr | dr << 1 | dr << 2, v0 = top1(m & -m), v1 = top1(m & ~(m >> 1));   /* the vertices needed; first, last */
+    const uint32_t odd = S.r->cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
+    const uint32_t out = NQ.all ? ~0u : o[2];                     /* vertices that may be beyond the clipper's window */
+    if (behind) {
+        uint32_t v = v0;
+        if (odd) { const uint32_t b = starts & ((2u << v) - 1u); v -= (v - (b ? top1(b & ~(b >> 1)) : 0)) & 1; }
+        const uint32_t c = v1 - v + 1, all = ((1u << c) - 1u) << v;
+        if (!(all & ~ft) && plain(k, dd, r + sw * v, c, starts >> v & ((1u << c) - 1u), out & all)) return c;
+    }
+    return near_rest(k, dd, r, n, starts, dr, o);
 }
 /* gs_pvr's zf (dc_vu1_ta.h) at depth word q: the GS z is A + B q on every vertex (the z row is A times the w row but for its last) */
 NI float zf(const float q) {
