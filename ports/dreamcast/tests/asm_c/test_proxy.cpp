@@ -21,6 +21,7 @@ typedef u32 (*fn_t)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, 
 #define ARGS u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19
 #define F8 0, 0, 0, 0, 0, 0, 0, 0
 extern "C" {
+void dc_body_place(uint32_t) {}   /* dc_island.c */
 volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i;
 static u8 h_stack[16 << 20] __attribute__((aligned(16))); u32 h_sp;
 u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_stack) abort(); return h_stack + sizeof h_stack - h_sp; }
@@ -30,6 +31,7 @@ dc_ic_t dc_rmemo[1024];
 #include "proxy_fns.h"
 #undef X
 }
+extern "C" __attribute__((weak)) void dc_px_flush(void);   /* the natives only */
 static u32 rs;
 static u32 rnd(void) { rs = rs * 1664525u + 1013904223u; return (rs >> 8) ^ (rs >> 20); }
 static f32 frnd(f32 a, f32 b) { return a + (b - a) * (f32)(rnd() & 0xFFFF) / 65535.0f; }
@@ -258,6 +260,7 @@ static void cast(u32 ph, const f32 *from, const f32 *to, f32 tol, char tag) {
     OUT(" |"); const u32 l = W32(ph + 0x150);
     for (u32 i = 0; i < W32(ph + 0x154); i++) OUT(" %u", idof(W32(l + 8 * i + 4)));
     if (ph == PX) {   /* the broadphase after the proxy's move: every edge in its slot, every handle's slots */
+        if (dc_px_flush) dc_px_flush();   /* (the other phantom's noted moves) */
         u32 x = 2166136261u;
         for (int k = 0; k < 3; k++) for (u32 i = 0; i < W32(SAP + 0xB0 + 12 * k); i++) x = (x ^ W32(W32(SAP + 0xAC + 12 * k) + 4 * i)) * 16777619u;
         for (u32 i = 0; i < 4 * W32(SAP + 0xA4); i++) if (i % 4 != 3) x = (x ^ W32(W32(SAP + 0xA0) + 4 * i)) * 16777619u;
@@ -408,6 +411,14 @@ static void world(u32 seed, int steps) {
                 for (u32 i : ix) { const u32 w = rnd() % 4; if (w == 0) near3(pos, 4, B[i].c); else if (w == 1) near3((const f32[3]){ 0, 0, 0 }, 4, B[i].c); else near3(B[i].c, 1.0f, B[i].c); setpos(B[i].e, B[i]); }
                 if (!ix.empty()) movebodies(ix, rnd() % 2);
             } else if (k == 30 && rnd() % 2) { h_sp = 0; OUT("N"); func_005D9420(PX, 0x3000, 0, 0, 0, 0, 0, 0, F8); OUT("\n"); }
+            else if (k == 30) {   /* a sensor set to its place every update: position, then transform; now and then a step aside */
+                const u32 p = rnd() % 3 ? QX : PX; memset((void *)(uintptr_t)v, 0, 64);
+                for (int j = 0; j < 3; j++) { FL(v + 20 * j) = 1.0f; FL(v + 0x30 + 4 * j) = first[j]; }
+                for (u32 n = 2 + rnd() % 3; n; n--) {
+                    if (rnd() % 4 == 0) FL(v + 0x30 + 4 * (rnd() % 3)) += frnd(-3.0f, 3.0f);
+                    h_sp = 0; if (n & 1) func_005DAE10(p, v + 0x30, 0, 0, 0, 0, 0, 0, F8); else func_005DAD30(p, v, 0, 0, 0, 0, 0, 0, F8);
+                }
+            }
             else if (k == 31 && rnd() % 2) {   /* the game sets a layer: func_001FAF80 a phantom's, func_001FBF60 and func_001EFD40 a body's */
                 static const u8 bl[6] = { L_HIT, L_HIT, L_HIT2, L_MISS, L_NEVER, L_HIT }, pl[4] = { L_PROXY, L_PROXY, L_MISS2, L_NEVER };
                 const u32 t = al(0x30), i = rnd() % (u32)B.size(), wh = rnd() % 8;

@@ -31,6 +31,8 @@ u32 func_0054F760(u32, u32, u32), func_0054F7E0(u32, u32, u32), func_001F9C50(u3
 u32 __wrap_func_0054F760(u32, u32, u32), __wrap_func_0054F7E0(u32, u32, u32), __wrap_func_001F9C50(u32, u32, u32), __wrap_func_0054EDA0(u32, u32), __wrap_func_0059E640(u32, u32, u32, u32), __wrap_func_001EFF10(u32, u32);
 u32 func_005DE980(G16), func_005DDC30(G16), __wrap_func_005DE980(u32, u32), __wrap_func_005DDC30(u32, u32, u32);
 /* the step's callees: the motions write a log of their own (their order against the rest is free inside a run) */
+u32 __real_func_005D1490(u32) { abort(); } u32 func_005DF450(u32, u32, u32, u32, u32, u32) { abort(); } u32 func_00637C50(u32, u32) { abort(); } u32 func_005CF460(u32) { abort(); } u32 func_005E3A30(u32, u32) { abort(); }   /* 0x5D1490: test_setpose.sh */
+u32 dc_sap_w, dc_px_on; void dc_px_moved(u32, u32, u32) {} void dc_px_tie(u32, const u32 *) {} int hk_motion_rest(u32, u32, int) { abort(); } u32 __real_func_005DF450(u32, u32, u32, u32, u32, u32) { abort(); }   /* bodies that stand still: test_still.sh */
 static u32 mg[2][512]; static int mn_; static u32 hash_(u32 a) { a *= 2654435761u; return a ^ a >> 13; }
 u32 func_005D46C0(u32 a, u32 b, u32 c, u32 d, u32 n, u32 o) { u32 v[] = {a, b, c, d, n, o, M32(a + 293) & 0xFFFFFF, M32(a + 16), M32(c)}; for (u32 x : v) if (mn_ < 512) mg[cur][mn_++] = x; return hash_(d) % 12; }
 u32 func_005CABB0(u32 a, u32 l, u32 n) { L(20); L(a); L(M32(l)); L(n); return 0; }
@@ -182,7 +184,8 @@ int main(int ac, char **av) {
                 case 0: DO(005DE980, (S, ST), S, ST, 0, 0, 0, 0, 0, 0, Z8); L(mn_); break;
                 case 1: DO(005DDC30, (LO + 0x1000, np, WD), LO + 0x1000, np, WD, 0, 0, 0, 0, 0, Z8); break;
                 case 2: DO(00636540, (S, ST), S, ST, 0, 0, 0, 0, 0, 0, Z8); break;
-                case 3: DO(005838C0, (P, Q), P, Q, 0, 0, 0, 0, 0, 0, Z8); break;
+                case 3: DO(005838C0, (P, Q), P, Q, 0, 0, 0, 0, 0, 0, Z8);
+                        for (u32 v : { P, Q }) for (u32 a = M32(v) + 8 * M32(v + 4); a < (M32(v) & ~0xFFu) + 0x100; a += 4) M32(a) = 0; break;   /* behind the ends: anything */
                 case 4: DO(00583840, (LO + 0x3400, LO + 0x2F00, np), LO + 0x3400, LO + 0x2F00, np, 0, 0, 0, 0, 0, Z8);
                         DO(00583770, (LO + 0x3400, LO + 0x2F00, np, LO + 0x90), LO + 0x3400, LO + 0x2F00, np, LO + 0x90, 0, 0, 0, 0, Z8); break;
                 case 5: L(DO(00592E30, (LO + 0x2C00, 5, 6, 7), LO + 0x2C00, 5, 6, 7, 0, 0, 0, 0, Z8));

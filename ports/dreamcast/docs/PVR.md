@@ -106,6 +106,7 @@ pack. Residency, identity, disc and RAM follow from that.
   16-byte stub {'PVN1', check, block offset, original payload span} and the block {nrec, data offset, svr id} +
   records (the same 32-byte records as the pack, data offsets from the block) + the original payload offset of each
   record's transfer + 32-byte aligned native data. `.svr` leaves end after the block (smaller game buffer).
+- The models in `.nep` leaves (type 1) get native mesh packets too (`assets/tools/sno/nep_plugin.py`, docs/VU1.md "Models in particle leaves").
 - `.nep` leaves (`pvrtex.leaf_nep`, 2026-12-08): a .nep is a chunk list {u32 type (0 texture SVR, 1 model, 2 particle,
   3 end), u32 header bytes, u32 data bytes, u32 total bytes} + 48-byte name, then the data; every chunk starts
   32-aligned (all 44 distinct .nep). Its only reader is `func_000DD850` (the one code reference to the ".nep" string
@@ -151,7 +152,7 @@ pack. Residency, identity, disc and RAM follow from that.
   PVR waits caused none. `PARK_MAX` 128, per drawn update: night 29.9 loads / 67 KB / 2.95 ms -> 0.1 / 0.1 KB / 0.03 ms,
   Dragon Road 14.5 / 76 KB / 1.62 ms -> 0 (Flycast times; DMA is instant there). Watch `peak N of 128`.
 - Upload sets (hw-uplid 2026-12-22; `gs_pvr_run.h`, `gs_pvr_set.h`): the game writes one called sub-chain per texture (one or
-  two transfers: CLUT, image) and calls it again for every use. The VIF1 walker offers each call to `gs_pvr_upl_run`; a packet
+  two transfers: CLUT, image) and calls it again for every use. The VIF1 walker offers each call, and each row of them (a model's texture list in one tag, dc_gspacket.h `GP_TEX_CODE`), to `gs_pvr_upl_run`; a packet
   whose uploads are held by a set is taken in one step, without GIF parsing or identification of its transfers.
   - Taken only if: every word of the packet with a meaning equals the set's (addresses, formats, sizes, sources); the
     asset's stub (magic, check, block offset, span), read once per DMA chain (`dc_dma_chain_serial`), is the one the set was
@@ -182,7 +183,7 @@ pack. Residency, identity, disc and RAM follow from that.
     one touches its blocks, so a texture covered before anything was drawn with it costs no wake. `tex_view` answers without that when no later packet touched the span of the set. New code that
     reads `us[]`, `ub[].st` or `rset_t.nz` must call `pd_sync` first. Stats: `packets put off`, `looks` (runs of `pd_sync`).
     A set sent to another address (190 of 322 packets of a picture of 0x4E) moves without that when a later packet lies over its texture (`pd_off`, 2026-12-27), also if its CLUT is still
-    live: no TEX0 names a CLUT without its texture. A full list first loses what later packets cover (`pd_pack`). Replayed over a RAM image of 0x4E: 23 -> 5 looks, 235 -> 126 wakes a picture.
+    live: no TEX0 names a CLUT without its texture. Not if a single transfer found that CLUT in place and left it (`rs_mix`, 2026-12-28): another packet of the asset, its texture elsewhere, is drawn with it. A full list first loses what later packets cover (`pd_pack`). Replayed over a RAM image of 0x4E: 23 -> 5 looks, 235 -> 126 wakes a picture.
     Host tests: `tests/pvr/pd_move.c` (the list against the plain rule), `upl_view.c`.
   - `tex_view` (hw-tex2 2026-12-24) finds the view of a TEX0 by one note per set: `rset_t.mv`, the view it was last drawn with, and in that view the TEX0 (`klo`, `khi`; CBP as distance
     from TBP0, sets move as a whole). It holds while every upload of the set is live; a new set and a set with another distance start without one, a view freed or bound to another CLUT loses
@@ -520,7 +521,9 @@ and the PVR follows whatever lies there. So such a scene is not rendered (`pvr_t
 and both positions of the TA): the last picture stays, overlay `K`. For some seconds after one, the bound leaves two eighths of the room free and decides twice as often (`ta_tight`),
 and set 0's scenes go out in pieces with a look at the register before each: what does not fit loses its large objects (`send_tight`), the HUD and the lists' ends always go.
 The bound itself: no coarse first look any more (one run in 512 entries missed walls close by; console only, the emulator has no register), the fifth for strips cut short also
-with the register, a position past the limit counts as full, and chunks written by the near-plane path are read whole.
+with the register, a position past the limit counts as full, and chunks written by the near-plane path are read whole. While the register can be read, the last picture's
+largest scene took less than 3/8 of the area and so does this one (what was sent, by the register once it has arrived, plus twice that share for the entries that wait), the entries are
+not looked at at all (`ta_opb_quiet`); an emulator without the register always looks.
 
 Object pointers (`opb_fits`): the forecast for the next pool was the scene's mean density, which entries sent unread and undrawn
 lower. Now twice the larger of mean and pool density; if a whole pool does not fit that way, the next decision comes after a
@@ -731,6 +734,8 @@ the largest |u| and |v| of a mesh into its packet (words 6 and 7, since sno-nm1-
 by their formula's bound. The writers then tell the exact size (`ta_less`), and the room kept for the rest of a scene (`strm_rest`) is at most what the bound said of the last two scenes,
 a sixteenth more, one sixteenth more again for each cut that did not prevent (`strm_bk`): entries are read by `ta_pack` only if that does not fit. In the battle of 0x2E (c20,
 cache model) reading them was 17.3 of 89 ms an update (`uv16` 8.3, `ta_pack` 7.0, `ta_shift` 2.1), the other stages of the c21b runs read almost none. Estimate: -11 to -14 ms there; not run yet.
+Rigid meshes too; their far batches by a vertex loop of their own (`dc_strip_h`, 21 cycles a vertex in place of 18 and a second pass over the entries), where the header has no offset colour and
+the run no alpha table. It leaves words 5 and 7 of an entry as they are: the TA does not read them.
 
 Rigid meshes (dc_strip.c, 2026-12-27) do the same: `gs_pvr_vu_run_open` asks the rule of the mesh's largest |u| and |v| (its whole-mesh entry, sno-nm1-v17) and says so in the header it writes (`UV_SER`, as
 `TAB_SER` for the table's fog: the state itself stays with floats, no packet joins such a batch); `post` packs the entries behind the vertex loop, while they are in the cache. Not environment maps, not

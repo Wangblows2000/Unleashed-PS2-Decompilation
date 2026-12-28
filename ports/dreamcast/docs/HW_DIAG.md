@@ -111,7 +111,7 @@ FSQRT, both. C about B and E about D: other FPU instructions run beside FDIV / F
 B + 60: they wait for it. Emulators count neither; only a console's line means anything.
 
 Row under the table, `holly errors: 8 CHNd EGBd c SEAn` or `holly errors: none`: Holly's error interrupts (SB_ISTERR, hex) of each stage with its load, a
-value stands for all names up to the next value. 4 vertices past TA_ISP_LIMIT, 8 object pointers past TA_OL_LIMIT; `boot` before the first stage; ` +` more
+value stands for all names up to the next value. 4 vertices past TA_ISP_LIMIT, 8 object pointers past TA_OL_LIMIT; `(start: 8)` before the first scene (dc_holly_start), `boot` from there to the first stage; ` +` more
 stages than fit in two rows (serial has them all, `BENCH: holly <stage> <bits>`). In a bench disc the `S` of a HANG report is that of the stage it hung in. The
 test of scenes with several passes (src/pvr/ta_passtest.h) is no longer on the disc, only in tests/pvr: a console hung in it.
 

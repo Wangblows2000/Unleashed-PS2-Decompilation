@@ -124,21 +124,72 @@ static int px_can(uint32_t ph, uint32_t w, uint32_t sap) {
     return 1;
 }
 /* the AABB of the last real move is where the phantom is (setShape, removal and a new phantom at the address move it too) */
-static int px_known(uint32_t ph, uint32_t sap) {
-    px_ent e; px_key k;
-    if (px.last != ph) return 0;
+static int px_at(uint32_t ph, uint32_t sap, const px_key *k) {   /* the phantom's six edges have these keys */
+    px_ent e;
     e.c = ph + 0x10;
     px_place(sap, &e);
-    px_keys(sap, (uint32_t)(uintptr_t)px.lbox, &k);
     uint32_t d = 0;
-    for (uint32_t i = 0; i < 3; i++) d |= (uint32_t)(e.k.lo[i] ^ k.lo[i]) | (uint32_t)(e.k.hi[i] ^ k.hi[i]);
-    return !d && !px_heard(sap, &k);
+    for (uint32_t i = 0; i < 3; i++) d |= (uint32_t)(e.k.lo[i] ^ k->lo[i]) | (uint32_t)(e.k.hi[i] ^ k->hi[i]);
+    return !d;
 }
-static uint32_t px_move(uint32_t ph, const uint32_t *box) {   /* the original move */
+static int px_known(uint32_t ph, uint32_t sap, px_key *k) {
+    if (px.last != ph) return 0;
+    px_keys(sap, (uint32_t)(uintptr_t)px.lbox, k);
+    return px_at(ph, sap, k);
+}
+static void px_was(uint32_t ph, const uint32_t *box) {
     if (S32(ph) == PX_VT && !dc_px_on) {   /* (another phantom's move, trips noted: the place asked for is the proxy's) */
         px.last = ph; for (uint32_t i = 0; i < 8; i++) px.lbox[i] = box[i];
     }
+}
+/* A move to the six keys the phantom's edges already have: no edge leaves its slot, no pair is made or ended, nothing is
+ * told to anybody (px_at below). Sensors of resting things are set to the same place every update (position, then
+ * transform). Not with trips of its own noted, in a locked world or with calls queued (the original runs those at the end). */
+static uint32_t px_open(uint32_t ph) {   /* the broadphase of a world where the phantom can be moved at once, or 0 */
+    const uint32_t w = S32(ph + 8);
+    if (!w || dc_px_on == ph || (S32(w + 0x84) | S32(w + 0x88) | S32(w + 0x80))) return 0;
+    const uint32_t sap = S32(w + 0x54);
+    return S32(sap) == PX_SVT && !S32(sap + 0x10) ? sap : 0;
+}
+static uint32_t px_move(uint32_t ph, const uint32_t *box) {   /* the original move */
+    px_was(ph, box);
     return __real_func_005DA130(ph, (uint32_t)(uintptr_t)box, PX_Z);
+}
+/* The move itself with the keys known, no trips noted: func_005DA130 with the broadphase's update of one handle in place
+ * (the two pair lists on the stack allocator, as there). */
+#define PX_STK 0x00872F58u   /* the stack allocator: +0xC its top, +0x14 its start, +0x18 its end */
+extern uint32_t func_005838C0(uint32_t, uint32_t), func_00583840(uint32_t, uint32_t, uint32_t), func_005F3800(uint32_t);
+extern uint32_t func_00583770(uint32_t, uint32_t, uint32_t, uint32_t), func_00552AF0(uint32_t, uint32_t, uint32_t, uint32_t);
+extern void dc_sap_one(uint32_t sap, uint32_t id, const uint32_t *nk, uint32_t add, uint32_t rem);
+static uint32_t px_walk(uint32_t ph, uint32_t sap, const uint32_t *box, const px_key *k) {
+    const uint32_t w = S32(ph + 8), a = S32(PX_STK), n = S32(w + 0x2FC), top = S32(a + 0xC), size = (n * 8 + 16) & ~15u;
+    if (S32(a + 0x18) < top + 2 * size || top == S32(a + 0x14)) return px_move(ph, box);
+    static volatile px_u32 l[2][4] __attribute__((aligned(16)));   /* made, ended: {data, size, capacity} (the world is locked: no second walk inside) */
+    const uint32_t nk[6] = { k->lo[0], k->lo[1], k->lo[2], k->hi[0], k->hi[1], k->hi[2] };
+    px_was(ph, box);
+    S32(w + 0x84) = S32(w + 0x84) + 1;
+    for (uint32_t i = 0; i < 2; i++) { l[i][0] = top + i * size; l[i][1] = 0; l[i][2] = n | 0x80000000u; }
+    S32(a + 0xC) = top + 2 * size;
+    dc_sap_one(sap, S32(ph + 0x24), nk, (uint32_t)(uintptr_t)l[0], (uint32_t)(uintptr_t)l[1]);
+    if (l[0][1] | l[1][1]) {
+        func_005838C0((uint32_t)(uintptr_t)l[0], (uint32_t)(uintptr_t)l[1]);
+        func_00583840(S32(w + 0x58), l[1][0], l[1][1]);
+        const uint32_t f = S32(w + 0x70);
+        func_00583770(S32(w + 0x58), l[0][0], l[0][1], f ? f + 8 : 0);
+        for (int32_t i = (int32_t)S32(ph + 0x84) - 1; i >= 0; i--) {   /* listeners that left meanwhile */
+            if (S32(S32(ph + 0x80) + 4 * i)) continue;
+            S32(ph + 0x84) = S32(ph + 0x84) - 1;
+            for (int32_t j = i; j < (int32_t)S32(ph + 0x84); j++) { const uint32_t e = S32(ph + 0x80) + 4 * j; S32(e) = S32(e + 4); }
+        }
+    }
+    const uint32_t locks = S32(w + 0x84) - 1;
+    S32(w + 0x84) = locks;
+    if (!locks && S32(w + 0x80) && !*(const uint8_t *)(uintptr_t)(w + 0x8C)) func_005F3800(w);
+    for (uint32_t i = 2; i-- > 0;) {
+        S32(S32(PX_STK) + 0xC) = top + i * size;
+        if (!(l[i][2] & 0x80000000u)) func_00552AF0(S32(PX_STK), l[i][0], (l[i][2] & 0x3FFFFFFFu) << 3, 0x16);
+    }
+    return 0;
 }
 /* make the noted moves, one after the other as the original did. The world may be locked by now (it was not when they
  * were noted): its counters are put aside, so that the moves are made and not queued, and what is queued stays queued */
@@ -168,7 +219,8 @@ static int px_note(uint32_t ph, uint32_t box) {
     px_keys(sap, box, &k);
     if (dc_px_on && (dc_px_on != ph || px.n == PX_TRIPS || px_heard(sap, &k))) dc_px_flush();
     if (!dc_px_on) {
-        if (!px_can(ph, w, sap) || !px_listeners(w) || !px_known(ph, sap) || px_heard(sap, &k)) return 0;
+        px_key o;   /* (px_listeners reads every phantom of the world: last) */
+        if (!px_known(ph, sap, &o) || !px_can(ph, w, sap) || !px_listeners(w) || px_heard(sap, &o) || px_heard(sap, &k)) return 0;
         dc_px_on = ph; dc_px_sap = sap; px.n = 0; px.lay = S32(ph + 0x2C);
     }
     for (uint32_t k = 0; k < 8; k++) px.box[px.n][k] = S32(box + 4 * k);
@@ -303,7 +355,14 @@ uint32_t __wrap_func_005DA130(GF_ARGS) {
     (void)f12; (void)f13; (void)f14; (void)f15; (void)f16; (void)f17; (void)f18; (void)f19;
     const uint32_t set = px_set;
     px_set = 0;
+    const uint32_t *const box = (const uint32_t *)(uintptr_t)a1, sap = px_open(a0);
+    px_key k;
+    if (sap) {
+        px_keys(sap, a1, &k);
+        if (px_at(a0, sap, &k)) { px_was(a0, box); return 0; }
+    }
     if (set && px_note(a0, a1)) return 0;
+    if (sap && !dc_px_on) return px_walk(a0, sap, box, &k);
     if (dc_px_on == a0 && a0) {
         const uint32_t w = S32(a0 + 8);
         if (w && !(S32(w + 0x84) + S32(w + 0x88))) return px_go(a0, a1);
@@ -380,8 +439,11 @@ PX_ANY(func_005D9570) PX_ANY(func_005D8A50) PX_ANY(func_005D9AC0) PX_ANY(func_00
 PX_ANY(func_005D94C0) PX_ANY(func_005D8B90) PX_ANY(func_005D99C0) PX_ANY(func_005D9BE0)
 /* its world: add / remove */
 PX_ANY(func_005F0A80) PX_ANY(func_005F1070) PX_ANY(func_005F0BC0) PX_ANY(func_005F11D0)
-/* the game's layer setters: a phantom's, a body's (two) */
-PX_ANY(func_001FAF80) PX_ANY(func_001FBF60) PX_ANY(func_001EFD40)
+/* the game's layer setters: a phantom's, a body's (two; +0x20: the body, which may stand somewhere else than the broadphase has it, dc_island.c 0x5D1490) */
+PX_ANY(func_001FAF80)
+void dc_body_place(uint32_t b);
+#define PX_BODY(f) uint32_t __real_##f(uint32_t, uint32_t); uint32_t __wrap_##f(uint32_t a0, uint32_t a1) { if (dc_px_on) dc_px_flush(); dc_body_place(S32(a0 + 0x20)); return __real_##f(a0, a1); }
+PX_BODY(func_001FBF60) PX_BODY(func_001EFD40)
 /* func_005D1680 (hkpRigidBody::setTransform) of a fixed body (motion type 7) with the pose it already has: the game sends
  * it to resting platforms every update, and each call goes through the contact, box, broadphase and listener passes to
  * write what is there (DR: 2 of 7 calls, ~80 us each). A call is left out when it is a call made before, input for input,

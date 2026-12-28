@@ -1417,7 +1417,7 @@ static int rt_store(unsigned i) {
     uint32_t own = fown[i], page = own & 0xFFFFu, f = (uint32_t)(uintptr_t)apool + (i << 16);
     region_t *r = &reg[own >> 16];
     unsigned s = 0;
-    if (!r->rti || rt_hold || !nrt) return 0;
+    if (!r->rti || rt_hold || rts.held >= nrt) return 0;
     uint64_t t0 = DC_STAT_NS();
     while (s < RT_MAX && !(rta[s] && rto[s] == NOWN && !rtbad[s] && rt_put(s, f))) s++;
     if (s == RT_MAX) return 0;
@@ -1439,7 +1439,7 @@ static int rt_store(unsigned i) {
     return 1;
 }
 static int rt_room(void) {                              /* rt_store has an empty slot */
-    if (rt_hold) return 0;
+    if (rt_hold || rts.held >= nrt) return 0;            /* all slots hold a page (a reclaim pass asks for up to 123 pages) */
     for (unsigned q = 0; q < RT_MAX; q++) if (rta[q] && rto[q] == NOWN && !rtbad[q]) return 1;
     return 0;
 }
@@ -4061,7 +4061,7 @@ static int32_t ad_work(const region_t *r, uint32_t pg, unsigned slot, uint32_t s
     if (ad_mid) ad_mid();
     return (int32_t)len;
 }
-static int ad_store(region_t *r, uint32_t pg, unsigned slot, uint32_t sa, uint32_t eo, uint32_t cp, uint32_t h, uint32_t out, uint32_t len, uint32_t *t2) {   /* 0: the page changed meanwhile (IRQs off) */
+static int ad_store(region_t *r, uint32_t pg, unsigned slot, uint32_t sa, uint32_t eo, uint32_t cp, uint32_t h, uint32_t out, uint32_t len, uint32_t *t2) {   /* 0: the page changed meanwhile (IRQs off). *t2: a frame for a full store, not `out` */
     if (!ad_same(r, pg, slot, sa, eo) || (r->apt[pg] | 0x80000000u) != cp || fhash(cp) != h) return 0;
     r->pst[pg] = PST_DIRTIED;
     if (!len) { adq[slot] = 2; ad.refused++; return 1; }
@@ -4159,9 +4159,11 @@ static void ad_ahead(void) {                            /* anon thread */
     if (ad_load && !ad_quiet) dc_vm_ahead_stop = 1;      /* asked for since the look */
     irq_restore(o);
     if (!t2) ad.starved++;
+    /* t1 holds the sectors of the page before for the next read (seek 1), so the list is packed into t2, which each read builds anew, and a full
+     * store gets t1: then this is the last page */
     uint64_t t0 = timer_ns_gettime64();
     thd_set_prio(ra_thd, PRIO_MAX);
-    for (int seek = 2; t2 && !dc_vm_ahead_stop && !code_due(); seek = 1) {
+    for (int seek = 2; t1 && t2 && !dc_vm_ahead_stop && !code_due(); seek = 1) {
         region_t *r = &reg[rg];
         o = irq_disable();
         const uint32_t sa = r->fsa[pg], sb = r->fsb[pg], eo = r->feo[pg], slot = r->fsi[pg] - 1u;
@@ -4174,11 +4176,11 @@ static void ad_ahead(void) {                            /* anon thread */
             ra_set(0, 0, 0);
             if (rc || dc_vm_ahead_pause()) { ad.cut++; break; }
             uint32_t cp, h;
-            const int32_t len = ad_work(r, pg, slot, sa, eo, f, t1, &cp, &h);
+            const int32_t len = ad_work(r, pg, slot, sa, eo, f, t2, &cp, &h);
             o = irq_disable();
             const uint8_t q0 = adq[slot];
             adq[slot] = 1;
-            if (len < 0 || !ad_store(r, pg, slot, sa, eo, cp, h, t1, (uint32_t)len, &t2)) { adq[slot] = q0; ad.raced++; }
+            if (len < 0 || !ad_store(r, pg, slot, sa, eo, cp, h, t2, (uint32_t)len, &t1)) { adq[slot] = q0; ad.raced++; }
             if (r->fsi[pg] == slot + 1u && !adh[slot]) adt[slot]++;
             irq_restore(o);
         }
@@ -4236,7 +4238,9 @@ static void *anon_rate(void *a) {
             if (!sem_wait_timed(&ra_sem, (int)w) || fl_due()) ra_pass();
         }
         ad_pass();
-        if (play_raw()) ad_ahead();
+        /* in play a page leaves as its list only after a raw slot was refused (list_ok): else the list is no use, and its read keeps the game's own
+         * waiting (Apotos, late: cut after 406 ms, an update of 438 ms) */
+        if (play_raw() && dry && (uint16_t)(use64() - dry64) < FWARM64 && ad_quiet > 3) ad_ahead();
 #ifndef DC_NOSTATS
         {   /* every 20 s: does the game's free list, and the walk an allocation makes over it, grow over a stage? */
             extern void dc_heapshadow_report(void) __attribute__((weak));

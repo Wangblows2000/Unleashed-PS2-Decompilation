@@ -1,0 +1,46 @@
+! both layers' entries at once: e1's at r4, e3's at r7 (its colour is the entry's first word, u v = XMTRX (u, v, 1, 0))
+! fr7 is 0 before the loop, and stays it: the matrix has a last row of zeros
+.sz 1
+.free fr7
+.ptr r6 6
+.ptr r4 32
+.ptr r7 32
+.ptr r3 6
+	mov.w	@r6+,r0
+	mov.w	@r6+,r1
+	mov.w	@r6+,r2
+	add	r5,r0
+	pref	@r3
+	add	#6,r3
+	lds	r1,fpul
+	float	fpul,fr4
+	lds	r2,fpul
+	float	fpul,fr5
+	fmov	fr4,fr0
+	fldi1	fr6
+	ftrv	xmtrx,fv4
+	fmul	fr8,fr0
+	fmul	fr10,fr1
+	fadd	fr9,fr0
+	fadd	fr11,fr1
+	mov.l	@r0,r9
+	fmov	@r0+,fr2
+	fmov	@r0+,fr12
+	fmov	@r0+,fr14
+	movca.l	r0,@r4	!L
+	add	#32,r4
+	fmov	fr14,@-r4	!L
+	fmov	fr0,@-r4	!L
+	fmov	fr12,@-r4	!L
+	fmov	fr2,@-r4	!L !W50
+	mov.l	r8,@r4	!L !R50
+	add	#32,r4
+	movca.l	r0,@r7	!L
+	add	#32,r7
+	fmov	fr14,@-r7	!L !W51
+	mov.l	r9,@r7	!L !R51
+	fmov	fr4,@-r7	!L
+	fmov	fr12,@-r7	!L
+	fmov	fr2,@-r7	!L !W52
+	mov.l	r8,@r7	!L !R52
+	add	#32,r7

@@ -57,10 +57,14 @@ void dc_fo_asked(uint32_t sa, uint32_t eo) { const int i = dc_fo_find(sa, eo); i
 int dc_fo_next(uint32_t k, uint32_t *sa, uint32_t *off) { for (uint32_t i = 0; i < l_n; i++) if (!l_gone[i] && !k--) { *sa = 7; *off = l_pg[i] * PGB + 640; return (int)i; } return -1; }
 void dc_fo_tried(int i, int ok) { if (!ok) l_gone[i] = 2; }
 int dc_fo_left(int i) { return i >= 0 && !l_gone[i]; }
+static int a_t1bad;
 int adxf_dc_refill_on(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2, int seek) {
     (void)sa; (void)sb;
     a_seek = seek; if (a_nlog < 16) a_log[a_nlog++] = (int)(eoff / PGB) * 10 + seek;
     a_calls++;
+    static void *t1_was; static uint32_t t1_x;           /* seek 1: the sectors of the page before are taken from t1 */
+    if (seek == 1 && t1 == t1_was) for (uint32_t k = 0; k < PGB / 4; k++) if (((uint32_t *)t1)[k] != t1_x) { a_t1bad++; break; }
+    t1_was = t1; t1_x = 0x55555555u;
     memset(t1, 0x55, PGB); memset(t2, 0x55, PGB);        /* both are this thread's alone */
     for (uint32_t k = 0; k < 8; k++) {
         if (dc_vm_ahead_pause()) return -1;
@@ -564,7 +568,7 @@ int main(int argc, char **argv) {
         for (unsigned k = 0; k < 8; k++) reg[id].spx[fpg[k]] = 255;   /* full pages: the evictor's frame commits are what is tested */
         for (unsigned k = 0; k < 8; k++) for (uint32_t w = 0; w < 16384; w++) { fe[k][w] = (w & 15) == 0 ? xr() & 0xFFFFu : (w >> 6) * 5u + fpg[k]; wrw(VA + fpg[k] * PGB + 4 * w, fe[k][w]); }
         uint32_t e0 = bg.ev, c0 = bg.cheap, s0 = bg.sync, ff0 = frames_free();
-        thd_sleep(300);
+        thd_sleep(300 + PF_TTL64 * 64u);                 /* a full reserve is lent to pages restored ahead; untouched they go back after PF_TTL64 */
         printf("INFO bg: free %lu -> %lu, compressed %lu cheap %lu sync %lu raced %lu refused %lu, %lu ms\n", (unsigned long)ff0, (unsigned long)frames_free(),
                (unsigned long)(bg.ev - e0), (unsigned long)(bg.cheap - c0), (unsigned long)(bg.sync - s0), (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)(bg.ns / 1000000u));
         CHECK("bg_reserve", frames_free() >= BG_RESERVE && bg.ev > e0, "free %lu ev %lu", (unsigned long)frames_free(), (unsigned long)(bg.ev - e0));
@@ -604,7 +608,11 @@ int main(int argc, char **argv) {
         {   /* SP prefetch: pressure() touches the pages in the same order every round; while this thread sleeps,
              * anon_evict restores the parts the next pages touched last time (into free or already unloaded slots) */
             uint32_t pf0 = sps.pf, ph0 = sps.pfhit, pw0 = sps.pfwaste;
-            for (unsigned c = 0; c < 12; c++) { pressure(1); thd_sleep(30); }
+            for (unsigned c = 0; c < 12; c++) {          /* it takes only slots the clock has found unused and that lost their translation: whether */
+                pressure(1);                             /* there was one hung on the timing (8 parts, or 1 after the page hash got faster) */
+                int o = irq_disable(); memset(sref, 0, sizeof sref[0] * NSLOT); tlb_flush_dyn(); irq_restore(o);
+                thd_sleep(30);
+            }
             printf("INFO sp prefetch: parts %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)(sps.pf - pf0), (unsigned long)(sps.pfns / 1000000u),
                    (unsigned long)(sps.pfhit - ph0), (unsigned long)(sps.pfwaste - pw0));
             CHECK("sp_prefetch", sps.pf > pf0 && sps.pfhit > ph0, "parts %lu hit %lu", (unsigned long)(sps.pf - pf0), (unsigned long)(sps.pfhit - ph0));
@@ -993,8 +1001,8 @@ raw:
         irq_restore(o);
         CHECK("raw_refused", okr && !st[0] && !st[1] && !st[2] && dm >= NR && !nrt, "rid %d store rc %d %d %d demand %u slots %u", rid, st[0], st[1], st[2], dm, nrt);
         {   /* stage play, no free VRAM: a slot of the code cache, only while pages come back, and no more than there are pages for */
+            dc_vm_vraw_grow(0);                          /* before the play: the pages that came back in the earlier parts do not count */
             c_play = 1; c_give = 8;
-            dc_vm_vraw_grow(0);
             const unsigned g0 = dc_vm_vraw_grow(0), n0 = nrt;
             zs.restored++;
             const unsigned g1 = dc_vm_vraw_grow(0), n1 = nrt;
@@ -1199,6 +1207,66 @@ play:;
             dc_vm_note_file(VA11, PGB, 7, 0, 0); for (uint32_t w_ = 5; w_ < (n_) * 1024u; w_ += 512) wrw(VA11 + 4 * w_, QF(0, w_)); sl = QSLOT(0); } while (0)
         #define FCHECK(n_) ({ int ok_ = 1; for (uint32_t w_ = 0; w_ < 16384 && ok_; w_++) ok_ = rdw(VA11 + 4 * w_) == (w_ < (n_) * 1024u ? QF(0, w_) : ((uint32_t *)file)[w_]); ok_; })
         #define COLD0() do { i0 = fidx(reg[qid].apt[0]); fref[i0] = FR_NZ; fseen[i0] = (uint16_t)(use64() - FCOLD64); tlb_flush_dyn(); } while (0)
+        {   /* two changed pages of a file one behind the other in a load: t1 is left alone between the reads; with the store full it is t1 that
+             * goes there, and the list in t2 is copied whole */
+            static uint32_t dd[16384]; static uint16_t hh[512]; unsigned nh = 0, made1 = 0, bad = 0;
+            #define DCHK(s_) do { int zb_; const uint8_t *zp_ = dc_zr_data(adh[s_], zscratch, &zb_); if (!zp_ || zb_) { bad++; break; } dc_lz_decompress(zp_, zr_len(adh[s_]), (uint8_t *)dd); \
+                for (uint32_t w_ = 0; w_ < 16384; w_++) if (dd[w_] != (w_ % 512u == 5u ? 0x00100000u : 0u)) { bad++; break; } } while (0)
+            /* refused by the compressor, just used: a load makes lists of such pages too, and the evictor leaves them (a cold one goes at once and
+             * its list becomes the page's copy, adh 0) */
+            #define NZ1(q_) do { const unsigned i_ = fidx(reg[qid].apt[q_]); fref[i_] = FR_NZ; fseen[i_] = use64(); } while (0)
+            kthread_t *const rt1 = ra_thd;
+            c_held = 0; c_play = 0; ra_thd = thd_current;
+            FRESH(16u);
+            for (uint32_t w = 0; w < 16384; w++) wrw(VA11 + PGB + 4 * w, ((uint32_t *)file)[16384 + w]);
+            dc_vm_note_file(VA11 + PGB, PGB, 7, 0, PGB);
+            for (uint32_t w = 5; w < 16384; w += 512) wrw(VA11 + PGB + 4 * w, QF(1, w));
+            const unsigned s0 = QSLOT(0), s1 = QSLOT(1);
+            const uint32_t st0 = ad.starved;
+            a_nlog = 0;
+            const int bad0 = a_t1bad, r1 = reg[qid].fsi[0] && reg[qid].fsi[1] && s0 != s1;
+            for (int full = 0; r1 && full < 2; full++) {
+                for (int k = 0; k < 4 && !(adh[s0] && adh[s1]); k++) {
+                    for (;;) {                           /* both in frames */
+                        (void)rdw(VA11); (void)rdw(VA11 + PGB);
+                        o = irq_disable();
+                        if (reg[qid].apt[0] && reg[qid].apt[1]) break;
+                        irq_restore(o);
+                    }
+                    if (!full && !nh) {                  /* room for both lists, or the first one ends the run (t1 to the store); a block in it keeps the frame there */
+                        const uint32_t zf = anon_frame_raw();
+                        if (zf) { dc_zr_addframe(zf); hh[nh++] = dc_zr_put((const uint8_t *)file, 2048); }
+                    }
+                    if (full && !made1) while (nh < 512 && dc_zr_fits(2048) && (hh[nh] = dc_zr_put((const uint8_t *)file, 2048))) nh++;
+                    if (reg[qid].apt[0]) NZ1(0);
+                    if (reg[qid].apt[1]) NZ1(1);
+                    adt[s0] = adt[s1] = 0;
+                    adv[s0] = fhash(reg[qid].apt[0] | 0x80000000u); adv[s1] = fhash(reg[qid].apt[1] | 0x80000000u);   /* as after an earlier look */
+                    tlb_flush_dyn(); irq_restore(o);
+                    ad_quiet = 3; ad_ahead();
+                    o = irq_disable();
+                    if (full && nh && adh[s0]) { DCHK(s0); while (nh) dc_zr_free(hh[--nh]); made1 = 1; for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u; anon_used_update(); }
+                    irq_restore(o);
+                }
+                o = irq_disable();
+                if (adh[s0] && adh[s1]) { DCHK(s0); DCHK(s1); } else bad += 100;
+                while (nh) dc_zr_free(hh[--nh]);
+                irq_restore(o);
+                while (!full && (adh[s0] || adh[s1])) {  /* the second round makes them again; a list is freed only while its page is in a frame */
+                    (void)rdw(VA11); (void)rdw(VA11 + PGB);
+                    o = irq_disable();
+                    if (reg[qid].apt[0] && reg[qid].apt[1]) { if (adh[s0]) ad_free(s0); if (adh[s1]) ad_free(s1); }
+                    irq_restore(o);
+                }
+            }
+            thd_set_prio(thd_current, PRIO_DEFAULT); ra_thd = rt1;
+            int pair = 0;                                /* page 1 right behind page 0 in one run, or the case says nothing about t1 */
+            for (int q = 1; q < a_nlog; q++) pair |= a_log[q] == 11 && a_log[q - 1] / 10 == 0;
+            printf("INFO load_list_pair: reads (page, seek)"); for (int q = 0; q < a_nlog; q++) printf(" %d", a_log[q]); printf("\n");
+            const int same = QCHECK(0) && QCHECK(1);
+            CHECK("load_list_pair", r1 && pair && !bad && made1 && same && a_t1bad == bad0, "same %d pair %d slots %u %u bad %u store full %u t1 overwritten %d starved %lu", same, pair, s0, s1, bad, made1, a_t1bad - bad0, (unsigned long)(ad.starved - st0));
+            c_held = 1; c_play = 1;
+        }
         {   /* an AD made with interrupts on: a store meanwhile, or the page released, refuses it; else it is stored */
             c_held = 1; c_play = 0;
             FRESH(16u);

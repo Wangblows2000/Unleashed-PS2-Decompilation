@@ -205,6 +205,8 @@ GAME_WRAPS += func_002173B0 func_00217440 func_002178B0 func_002191E0
 GAME_WRAPS += malloc free calloc realloc memalign
 # KOS mm_sbrk prints on every refused increment: the same refusal, silent and counted (i24, src/mem/dc_kosspill.c)
 GAME_WRAPS += mm_sbrk
+# KOS maple_pcaps writes its name list into 64 bytes without a bound: in hex instead (src/platform/dc_maple_none.c)
+GAME_WRAPS += maple_pcaps
 # CSD library blocks bound for TEMP -> a never-paged 576 KiB arena (DIRECT, carved from the ANON pool) on a 13th heap
 # descriptor with TEMP's lifetime: the HUD's per-frame project / scene / cast reads stop faulting (src/mem/dc_csdarena.c)
 GAME_WRAPS += func_00222D40
@@ -338,7 +340,7 @@ GAME_WRAPS += func_00631CE0 func_00592350
 GAME_WRAPS += func_005D97D0 func_005DAAB0
 GAME_WRAPS += func_0054F760 func_0054F7E0 func_001F9C50 func_0054EDA0 func_0059E640 func_001EFF10
 # drivers of the physics step (src/platform/dc_island.c, host test tests/asm_c/test_cast.sh)
-GAME_WRAPS += func_005DE980 func_005DDC30 func_005DF450
+GAME_WRAPS += func_005DE980 func_005DDC30 func_005DF450 func_005D1490
 GAME_WRAPS += func_00636540 func_005838C0 func_00583840 func_00583770 func_00592E30 func_00592A40 func_005999E0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
@@ -348,6 +350,8 @@ GAME_WRAPS += func_00611EC0 func_00587470 func_005F37A0
 GAME_WRAPS += func_001F2890
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
+# poses nobody reads: 0x39C150 marks its sample, the readers 0x51D960 / 0x529110 / 0x39C9E0 ask for it (dc_gamefast.c)
+GAME_WRAPS += func_0039C150 func_0039C9E0 func_00529110
 # 0x5F3840 TtSimulate per-element buffer maximum; 0x5CABB0 batch entity AABB update (bin2asm units, MW -O0 Havok)
 GAME_WRAPS += func_005F3840 func_005CABB0
 # 0x636AB0 broadphase update of an entity batch (bin2asm unit, MW -O0 Havok; timer entries up to the mfc0 trap)
@@ -880,7 +884,7 @@ PVRTEX_DEPS = $(A)/tools/pvrtex/afs_plugin.py $(A)/tools/pvrtex/pvrtex.py $(A)/t
 # substituted pixels; prompt textures are never VQ (pvrtex class 'btn'). .nep: pvrtex only; .fco: buttons only.
 # .dat SE banks: src/aica/tools/afs_plugin_aica.py (AICA ADPCM, docs/AICA.md). vmutext: memory-card message .fco/.fte
 # and their glyph-atlas .svr (handed on to pvrtex like a prompt .svr); buttons passes them through unchanged.
-AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/afs_plugin_aica.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py --plugin $(A)/tools/sno/afs_plugin.py --plugin $(A)/tools/sno/hidden_plugin.py
+AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/afs_plugin_aica.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py --plugin $(A)/tools/sno/afs_plugin.py --plugin $(A)/tools/sno/nep_plugin.py --plugin $(A)/tools/sno/hidden_plugin.py
 # AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache,
 # converted leaves in converted/leaf_cache). --leaf-share writes DCZ2 entries (reader in src/platform/cri_adxf_dc.c).
 # Leaves are shared by their bytes AFTER the plugins (PVN1 / substituted prompts), so a prompt never shares with a PS2
@@ -908,7 +912,7 @@ $(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
 # The AICA plugin also splits every SE bank: its wave data (SPU part) goes to $(DISC)/SEBANK.BIN, written by the same run
 # (plugin PACK); the AFS leaf keeps a stub and DCZ2 SKIP segments the reader never writes (docs/AICA.md "SE bank pack").
-$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/sno/strips.c $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/afs_order.txt $(A)/afs_grid.txt $(A)/tools/sno/afs_plugin.py $(A)/tools/sno/hidden_plugin.py $(wildcard $(A)/hidden/*.hid) | $(A)/manifest.csv
+$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/sno/strips.c $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/afs_order.txt $(A)/afs_grid.txt $(A)/tools/sno/afs_plugin.py $(A)/tools/sno/nep_plugin.py $(A)/tools/sno/hidden_plugin.py $(wildcard $(A)/hidden/*.hid) | $(A)/manifest.csv
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) --tags $@ && touch $@
 # The stamp holds the converter tags the AFS was built with; AFS_TAGCHECK fails when they differ from the tree's (a seeded or

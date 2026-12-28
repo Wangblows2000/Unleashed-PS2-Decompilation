@@ -151,12 +151,17 @@ void dc_holly_new(uint32_t bits) {          /* interrupts off */
         .o = opb_sh < 0 ? ~0u : ((PVR_GET(PVR_TA_OPB_POS) << opb_sh) - PVR_GET(PVR_TA_OPB_INIT)) >> 2, .v = PVR_GET(PVR_TA_VERTBUF_POS) - v0, .draws = pvr_state.render_busy ? rnd.scn : 0 };
     dc_holly_recs++;
 }
+static uint32_t opb_last = ~0u;              /* overflow words of the last picture's largest scene, by the register (ta_opb_quiet) */
 static uint32_t scene_over(uint32_t err) {
     const uint32_t v = PVR_GET(PVR_TA_VERTBUF_POS), pos = opb_sh < 0 ? 0 : PVR_GET(PVR_TA_OPB_POS) << opb_sh, lim = PVR_GET(ta_pass ? PVR_TA_OPB_START : PVR_TA_OPB_END);   /* (a further pass's bins lie at the end of the area) */
     const uint32_t vlim = PVR_GET(PVR_TA_VERTBUF_END), room = opb_sh >= 0 && pos + 4096u < lim && v + 4096u < vlim;
     if (room && (err & TA_ERR) && odd < ODD_MAX && ++odd == ODD_MAX) dc_perf_held_why |= 16;
     if (room && odd == ODD_MAX) err = 0;
     const uint32_t why = (err & TA_ERR) | (uint32_t)(pos > lim) | (uint32_t)(v > vlim) << 1;
+    static uint32_t most;                                       /* of the scenes since the last one for the screen */
+    const uint32_t words = why | (uint32_t)(opb_sh < 0) ? ~0u : (pos - PVR_GET(PVR_TA_OPB_INIT)) >> 2;
+    if (words > most) most = words;
+    if (!pvr_state.curr_to_texture) { opb_last = most; most = 0; }
     if (!why) { if (ta_tight && ++tight_n >= TIGHT_N) { tight_n = 0; ta_tight--; } return 0; }
     tight_n = 0; ta_tight = ta_tight + 2 < TIGHT_MAX ? ta_tight + 2 : TIGHT_MAX;
     held.n++; held.why |= why; held.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0;
@@ -376,6 +381,12 @@ uint32_t ta_opb_sent(void) {
     const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << opb_sh;
     if (pos > PVR_GET(PVR_TA_OPB_END)) return 2u * TA_OPB_CAP;      /* full: nothing more fits (the scene will not be rendered: scene_over) */
     return pos > init ? (pos - init) >> 2 : 0;
+}
+int ta_opb_quiet(uint32_t sent, uint32_t wait) {
+    if ((opb_sh < 0) | (ta_tight != 0) | (opb_last > TA_OPB_QUIET)) return 0;
+    if (!sent) return 1;
+    const uint32_t w = ta_opb_sent();
+    return w <= TA_OPB_QUIET && w + w / 16u * (32u * wait / sent) <= TA_OPB_QUIET;
 }
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
  * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip

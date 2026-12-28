@@ -59,6 +59,8 @@ static void seg_close(void) { if (cur_seg >= 0) for (int l = 0; l < TA_NLISTS; l
 static int dread[TA_NLISTS];          /* ta_depths ran for the complete list */
 void ta_depths(int l, const ta_seg_t *g, int n, int keep) { (void)g; (void)n; if (!keep) dread[l] = 1; }
 static int scn_dst(int si) { (void)si; return 1; }
+static uint32_t scn_w(const void *s) { (void)s; return (uint32_t)W; }
+static uint32_t scn_pitch(const void *s) { (void)s; return (uint32_t)W; }
 static pvr_ptr_t *tgt_bufp(tgt_t *T, int b) { (void)T; (void)b; return &bufp; }
 static uint32_t tgt_pitch(const tgt_t *T) { return (uint32_t)T->pw; }
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }
@@ -207,6 +209,14 @@ uint32_t ta_opb_sent(void) {                                    /* the register:
     }
     return reg_words;
 }
+static uint32_t q_last = ~0u, n_quiet, n_loud;                          /* words of the last scene */
+int ta_opb_quiet(uint32_t sent, uint32_t wait) {                        /* pvr_ta.c's, on the model's register */
+    if (!reg_on || q_last > TA_OPB_QUIET) return 0;
+    const uint32_t w = sent ? ta_opb_sent() : 0;
+    if (sent && (w > TA_OPB_QUIET || w + w / 16u * (32u * wait / sent) > TA_OPB_QUIET)) { n_loud++; return 0; }
+    n_quiet++;
+    return 1;
+}
 #define CLIP_OF(e) ((e)[4] << 15 | (e)[5] << 10 | (e)[6] << 5 | (e)[7] | 1u << 31)
 static uint32_t n_chg, n_endc;                                          /* header word 5 in this test: the clip wanted (0: none, 1: not said) */
 static void clips(const char *what, const uint32_t *e, uint32_t n, int l) {   /* a list as the TA gets it */
@@ -263,6 +273,7 @@ void ta_close(void) {
     if (strm_vram > vmax) vmax = strm_vram;
     if (words > wmax) wmax = words;
     est += ta_strm_est;
+    q_last = words;
     o_n = 0; sto = words = sent = reg_past = ta_pass = 0;
 }
 static void scene_end(void) {                                   /* scene_seal of the open scene, batch_submit, batch_reset */
@@ -594,6 +605,7 @@ int main(int argc, char **argv) {
             scene_end();
         }
         printf("nothing, then dense, %s: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
+        if (reg_on) { printf("  the register shows room: %u times no look, %u times it did no longer\n", n_quiet, n_loud); if (!n_quiet || !n_loud) DIE("not exercised"); }
     }
     case5(16, 0); case5(7, 60); case6(); case7(); case8(); case9();
     printf("clips: %u rectangles sent, %u strips before a change, %u at the end of a list\n", n_chg, S.clip_n, n_endc);

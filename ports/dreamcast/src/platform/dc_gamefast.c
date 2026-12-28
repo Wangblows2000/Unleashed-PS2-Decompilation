@@ -285,9 +285,44 @@ typedef uint32_t __attribute__((may_alias)) gf_u32a;
  * the vector grow func_005484A0). Flycast's cost model (first 3 memory accesses of a block 5 cycles each with the MMU,
  * the rest their issue cycles) then charges one block a step instead of 2-3 (b196p DR: 0x6093C0 2.4 ms/frame). */
 #define SAP_PEND 64u
+/* Pairs that come to nothing do not enter the lists. Bodies that hang on something fast (Lancer 0x28: 64) are placed one after another, each out of the boxes of
+ * those that wait and into those of the ones before it: ~780 pairs lost and ~790 made an update, all of them refused by the filter. The two callers whose lists end
+ * in func_005838C0, func_00583840 (lost) and func_00583770 (made) set dc_sap_w to their world for the call; a pair of two bodies that the world's filter
+ * (0x1F32E0: func_001EF830 of the two layers) refuses, one of them without any contact entry (so 0x5E0A90 has nothing to end), has no effect there: left
+ * out on both sides, the others stay in their order. Not the original: the memory asked for ahead (640 or 1024 bytes a pair made) is less by the
+ * refused ones. Test: tests/asm_c/test_sift.sh. */
+uint32_t dc_sap_w;
+#ifdef __sh__
+uint32_t func_001F32E0(GF_ARGS), func_005E0A90(GF_ARGS);
+#define SAP_IS(word, fn, ps2) ((word) == (uint32_t)(uintptr_t)(fn) || (word) == (ps2))
+#else
+#define SAP_IS(word, fn, ps2) ((word) == (ps2))
+#endif
+#define SAP_S8(a) ((int32_t)*(const int8_t *)(uintptr_t)(a))
+static __attribute__((noinline)) uint32_t sap_no(uint32_t la, uint32_t lb) { return lb < S32(S32(KT_TABLE) + 4) && !(uint8_t)__wrap_func_001EF830(0, la, lb); }
+static __attribute__((noinline)) uint32_t sap_sift(const uint32_t h, uint32_t *const q, const uint32_t n) {
+    const uint32_t f = S32(dc_sap_w + 0x70), c = S32(h + 0xC);
+    if (!f || (c & 1u) || SAP_S8(c + 4) != 1) return n;
+    if (!SAP_IS(S32(S32(f + 8) + 0xC), func_001F32E0, 0x001F32E0u)) return n;
+    if (!SAP_IS(S32(S32(S32(S32(dc_sap_w + 0x58) + 36)) + 16), func_005E0A90, 0x005E0A90u)) return n;
+    const uint32_t a = c + (uint32_t)SAP_S8(c + 5), la = S32(a + 0x1C);
+    const int32_t na = (int32_t)S32(a + 0x50);
+    if (la >= S32(S32(KT_TABLE) + 4)) return n;
+    uint32_t last = 1, no = 1, *k = q;   /* layer 1 meets nothing */
+    for (const uint32_t *p = q, *const z = q + n; p < z;) {
+        const uint32_t o = *p++, b = S32(o + 0xC);
+        *k++ = o;
+        if ((b & 1u) || SAP_S8(b + 4) != 1) continue;
+        const uint32_t e = b + (uint32_t)SAP_S8(b + 5), lb = S32(e + 0x1C);
+        if (lb != last) no = sap_no(la, last = lb);
+        if (no && (na <= 0 || (int32_t)S32(e + 0x50) <= 0)) k--;
+    }
+    return (uint32_t)(k - q);
+}
 static inline __attribute__((always_inline)) uint32_t sap_calls(const int ax, const int rem, const uint32_t a0, const uint32_t h,
                                                                 const uint32_t id, const uint32_t t0, const uint32_t t1,
-                                                                const uint32_t *q, const uint32_t n, uint32_t v0) {
+                                                                uint32_t *q, uint32_t n, uint32_t v0) {
+    if (dc_sap_w) n = sap_sift(h, q, n);
     for (uint32_t i = 0; i < n; i++) {
         if (ax == 0) v0 = rem ? func_00609290(S32(a0 + 0xD8), h, id, q[i], t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
                               : func_006091A0(S32(a0 + 0xD8), h, id, q[i], t0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -454,6 +489,11 @@ static inline uint32_t sap_q(uint32_t bound, uint32_t off, uint32_t sc, uint32_t
     v = v + *(const float *)(uintptr_t)(0x00826ED0u + i);
     union { float f; uint32_t u; } w; w.f = v;
     return (w.u >> 7) & 0xFFFFu;
+}
+/* one handle's update with its keys known and no trips noted (dc_proxy.c px_walk) */
+void dc_sap_one(uint32_t sap, uint32_t id, const uint32_t *nk, uint32_t add, uint32_t rem) {
+    dc_sw_key = 0;
+    sap_move(sap, id, nk, add, rem, 0);
 }
 uint32_t __wrap_func_006093C0(GF_ARGS) {
     uint32_t v0 = 0;
@@ -1917,7 +1957,7 @@ static NN_O2 uint32_t gf_nn_rots(uint32_t o, uint32_t ch, int32_t n, float t) {
     } while (--n);
     return v0;
 }
-uint32_t __wrap_func_0039BAD0(GF_ARGS) {
+static uint32_t gf_pose_sample(GF_ARGS) {
 #ifdef __sh__
     float kf_;   /* 0x518EE0's key-frame output: a stack slot, as the original's */
     const uint32_t kfa = (uint32_t)(uintptr_t)&kf_;
@@ -1939,6 +1979,53 @@ uint32_t __wrap_func_0039BAD0(GF_ARGS) {
     NF(mo + 8) = fr;
     return v0;
 }
+
+/* ---- Poses nobody reads.  func_0039C150 moves an enemy's (or object's) motion on by one update and samples the pose at its new frame, drawn
+ * or not.  Every reader hands the pose's address to func_0051D960 (the node walk) or func_00529110 (matrices from a pose), and both ask
+ * dc_pose_read first, as does func_0039C9E0 (a new motion: the blend starts from a copy of the pose).  So: a pose that was not read since its last
+ * sample is left for later and made when it is read, at the frame it was asked for: what is drawn is the same as before.  The motion itself (frame, loops, end, the root's own numbers) moves in every update.  Every
+ * fourth sample in a row is made all the same, for a reader that takes the numbers straight from the buffer.
+ * At once, as before: blending motions; a motion that takes the root's way out of a node of the pose (+0x24; in play it is -1).
+ * The owner's fields are asked again before a late sample: another pose, model or motion by then, and nothing is written.
+ * NNOptMotionObject: model +4, root on +0x20, node +0x24, pose +0xF0, frame +0x110, motion +0x118 (last frame +8), blending +0x12C. */
+static struct { uint32_t pose, own, mo, obj, last, n; float fr; } gf_ps[32];   /* n: 0 read since the sample, 1 not yet, 2.. samples left out + 1 */
+static uint32_t gf_ps_own;   /* the object func_0039C150 is at work on */
+#define GF_PS(p) (&gf_ps[(p) * 2654435761u >> 27])
+uint32_t __real_func_0039C150(GF_ARGS);
+uint32_t __wrap_func_0039C150(GF_ARGS) {
+    if (S32(a0 + 0x12C)) {   /* blending writes the pose itself */
+        const uint32_t p = S32(a0 + 0xF0);
+        if (GF_PS(p)->pose == p) GF_PS(p)->pose = 0;
+    } else if (!U8M(a0 + 0x20) || S32(a0 + 0x24) == 0xFFFFFFFFu) gf_ps_own = a0;
+    const uint32_t v0 = __real_func_0039C150(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+    gf_ps_own = 0;
+    return v0;
+}
+uint32_t __wrap_func_0039BAD0(GF_ARGS) {
+    __typeof__(&gf_ps[0]) const e = GF_PS(a0);
+    const uint32_t own = gf_ps_own;
+    if (own && a0) {
+        if (e->pose == a0 && e->own == own && e->mo == a2 && e->obj == a1 && e->last == S32(a2 + 8) && e->n - 1u < 3u) { e->n++; e->fr = f12; return 0; }
+        const uint32_t v0 = gf_pose_sample(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        e->pose = a0; e->own = own; e->mo = a2; e->obj = a1; e->last = S32(a2 + 8); e->n = 1;
+        return v0;
+    }
+    if (e->pose == a0) e->pose = 0;
+    return gf_pose_sample(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
+void dc_pose_read(uint32_t pose) {
+    __typeof__(&gf_ps[0]) const e = GF_PS(pose);
+    if (e->pose != pose || !pose) return;
+    const uint32_t n = e->n, o = e->own, mo = e->mo;
+    e->n = 0;
+    if (n < 2 || S32(o + 0xF0) != pose || S32(o + 4) != e->obj || S32(o + 0x118) != mo || S32(o + 0x12C)) return;
+    gf_pose_sample(pose, e->obj, mo, 0, 0, 0, 0, 0, e->fr, 0, 0, 0, 0, 0, 0, 0);
+    e->last = S32(mo + 8);
+}
+uint32_t __real_func_0039C9E0(GF_ARGS);
+uint32_t __wrap_func_0039C9E0(GF_ARGS) { dc_pose_read(S32(a0 + 0xF0)); return __real_func_0039C9E0(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19); }
+uint32_t __real_func_00529110(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_00529110(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { dc_pose_read(a2); return __real_func_00529110(a0, a1, a2, a3); }
 
 #define GF_MQ_FIXED 0x40000000u   /* in a capacity word: rb_mopp's array, which does not grow (word +0xC: it was full); src/game/asm_c/mopp_box_00630FE0.cpp */
 /* ---- 0x5F3840 (called from the TtSimulate step 0x5DD240): the largest per-element buffer size over this+0x28[0..n)
@@ -2276,7 +2363,9 @@ uint32_t __wrap_func_00636AB0(GF_ARGS) {
     ra0 = S32(s3 + 0x54);
     if ((v0 = S32(ra0 + 0x10)) != 0) v0 = func_006153C0(ra0, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F);
     ra0 = S32(s3 + 0x54); ra1 = s5; ra2 = s2; ra3 = s4; rt0 = ad; rt1 = rm;
+    dc_sap_w = s3;   /* sap_sift */
     v0 = gf_rm(S32(S32(ra0) + 0x34))(ra0, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F);
+    dc_sap_w = 0;
     ra0 = S32(s3 + 0x54);
     if (S32(ra0 + 0x10)) v0 = func_006153D0(ra0, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F);
     BU_FREE(s5);

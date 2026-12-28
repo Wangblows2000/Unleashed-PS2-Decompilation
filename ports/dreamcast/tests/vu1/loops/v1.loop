@@ -1,0 +1,24 @@
+! an environment map's u v of vertices of one bone: u = a (row 0 of XMTRX (n, 1)) + b, v = c (row 1) + d
+.ptr r5 20
+.ptr r6 24
+.last r6
+	mov.w	@r5+,r1
+	mov.w	@r5+,r2
+	mov.w	@r5+,r3
+	add	#14,r5
+	lds	r1,fpul
+	float	fpul,fr0
+	lds	r2,fpul
+	float	fpul,fr1
+	lds	r3,fpul
+	float	fpul,fr2
+	fldi1	fr3
+	ftrv	xmtrx,fv0
+	fmov	fr9,fr4
+	fmac	fr0,fr8,fr4
+	fmov	fr1,fr5
+	fmul	fr10,fr5
+	fadd	fr11,fr5
+	fmov.s	fr5,@-r6
+	fmov.s	fr4,@-r6
+	add	#32,r6

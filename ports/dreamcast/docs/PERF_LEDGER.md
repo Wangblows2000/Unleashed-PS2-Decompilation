@@ -1497,9 +1497,31 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Estimate: about 1 ms an orb -> 0.2..0.3; the fill of 17 overlapping translucent quads stays. The other effects (sparks, hits, glows) are particle nodes: hw-quads.
 - Many orbs: the trail is light added to light, so points that nearly coincide in the picture are one quad at their weighted middle with the sum of their light (as far as a quad carries it); past 6 orbs in the picture the farther ones get a quad for every two points; points under 1 pixel and quads beyond the picture go. Host test, light at every quad's place against the original's: 34,378 quads -> 8,594, off by 0.04 of full at most (up to 5 orbs); 77,340 -> 19,278, 0.23 at most, 0.0007 on average (up to 20). Estimate for 20 orbs: about 90 to 200 quads, 0.8 to 1.5 ms with the update (6.5 us a quad, read off the code).
 - Host: tests/asm_c/test_orb.sh.
+
+## hw-pairs (2026-12-27): pairs lost and made at once (0x5838C0) through a table. NOT run in the game yet, ms NOT measured
+- Boss stage 0x28 (Egg Lancer, c23ks, cache model, 5 updates): 4.31 ms an update in the original's loop, 26,215 comparisons for 154 lost pairs. The native version of dc_island.c gave way as soon as one list had 32 pairs; the original has its hash table only when both have.
+- Now the shorter list (under 32) goes into 64 chains and the longer one is read once. Estimate: 4.3 -> about 0.1 ms there; nothing where the lists are short.
+- Host: tests/asm_c/test_pairs.sh, 20,000 cases against the translated original, 4 controls fail as required.
 ## hw-ended, hw-tamem, hw-anon, hw-keeplate2 (2026-12-27): TA memory, ends of lists, pager. ms NOT measured on a console
 - hw-ended: rigid batches keep the fast path after a list has ended, behind depth steps and without two spare chunks. Known difference: with a pool of 1,536 entries (the game has 4,096) 20 of 26,194 vertices of one test frame differ (18 untextured ones in depth, one strip end moved); seen in the lists only.
 - hw-tamem: a packet of several vertex tags leaves the GS registers known (night 0x4E: 137 of 205 eight-register material packets equalled the one before); a register that is back at its last built value builds no state; free chunks ordered by a word of bits (0x4E: 11 calls an update of 285 steps each before).
 - hw-anon: zr_reclaim_ asks once a call for an empty raw slot and passes re-read files by a bit (0x18's burst: 26,900 and 14,600 looks an update before; same victims, host model, 161,232 decisions); a page stored in parts is read from RAM once.
 - hw-keeplate2: rigid meshes are kept (two passes) also after a list has ended and behind depth steps. Guess, not measured: 0.3-1 ms in 0x4E.
 - 0x18's bursts (c23): a picture cut for want of TA pool -> second 600 KiB capture -> 10 zframes from VRAM into main RAM -> pages compressed, 153 and 240 ms in the two updates after it. 76 pages stored in parts, 45 made whole again in the run up to there: keeping their old blobs would save little on average. The cut is the cause.
+## hw-texlist (2026-12-27): a model's texture list is one tag of the chain, not one call tag a texture. NOT run in the game yet, ms NOT measured
+- Night 0x42 (c21b, cache model, 5 updates each): 41.8 ms at 15 s, 49.4 at 25 s, 0x30 beside it 45.6. What grows is drawing: meshes 93 -> 138, texture packets 255 -> 403 an update (0x30: 201), about 100 textures drawn with. Skins,
+  enemies, physics, effects do not grow. The game uploads a model's whole texture list before it draws the model (`func_00528A10`), whichever meshes are then in view.
+- A packet cost 2.4 us in `gs_pvr_upl_run` and 0.6 us for its tag in `dma_chain1`, of 0.67 ms (raw) for all 1,192 tags. Now `func_00528A10` writes one cnt tag with the packets' addresses (dc_gspacket.h GP_TEX_CODE) for lists of
+  two and more, and `gs_pvr_upl_run` takes the row in one loop and fetches the next packet's two lines while it works on one. Same packets, same order, same tests for each; what it does not know goes tag by tag up to its ret, then the row goes on.
+- Not done: to put a list off as a whole and look at it when a draw asks. Lists overlap in part, packets are moved without notice (`func_00539180`), and unknown packets must be learned in order.
+- Estimate, from instructions and misses in that trace: -0.3..-0.5 ms late in 0x42, -0.15..-0.3 elsewhere.
+- Host: tests/pvr/upl_view.c sends rows: results equal to the byte with and without them (-DONE=1); tests/asm_c/gp_rec.sh: the chain with the record does what the call tags do.
+  upl_view.c ends with "FAIL table size" for some seeds, in hw-c25's own form of the test too (2 of 18 runs of 40,000 steps); with -DCALM=1 one seed in three ends with a wrong texture, the same with single packets: open.
+
+## hw-nep (2026-12-28): effect models as native mesh packets. NOT run in the game yet, gain estimated
+- Egg Dragoon (0x57, c23ks, cache model, 5 updates): 28 lit and 12 unlit batches an update ran from VIF codes, about 2.5 ms; their addresses in the data trace lead to `efct_mdl_eggboss_barrier*` in `ef_boss_common_ps2.nep`. Estimate: -1.5 to -2 ms there, less wherever effects draw models.
+  The denser rows of the test found a fault of f53a58da7 (sets that move): see hw-mix.
+## hw-mix (2026-12-28): a moved texture set no longer takes along a CLUT that another picture is drawn with. NOT run in the game yet
+- f53a58da7 lets a set move when its own texture is asleep and only its CLUT live. Two packets of one asset may have the CLUT at one address and the texture at two distances: the second is learned transfer by transfer, "identical re-upload"
+  leaves the CLUT in the first set; when that set moved, the second picture had a texture and no CLUT and was not drawn. Now such a set is marked (rs_mix) and does not count as idle until its own packet comes again.
+- tests/pvr/upl_view.c, 40,000 steps: 3 of 16 seeds (-DCALM=1) failed with f53a58da7, 0 of 16 before it; hw-c25's own form of the test failed for 2 of 18. With the fix 31 runs in six forms pass. Never seen in the game; no cost on the path of a known packet.

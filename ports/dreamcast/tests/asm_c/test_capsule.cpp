@@ -58,7 +58,7 @@ int main(int ac, char **av) {
     memcpy(PT(0x827950), "\2\0\1\2\0", 5);   /* the edges' corners */
     fesetround(FE_TOWARDZERO);
     const u32 A = H + 0x1000, B = A + 0x20, SA = A + 0x40, SB = A + 0x100, MA = A + 0x200, MB = A + 0x240, IN = A + 0x280, C = A + 0x2C0, V = A + 0x300, O = A + 0x400, K = A + 0x500;
-    const long N = ac > 1 ? atol(av[1]) : 400000; long bad = 0, hit[4] = {}, got[3] = {};
+    const long N = ac > 1 ? atol(av[1]) : 400000; long bad = 0, hit[4] = {}, got[3] = {}, again = 0;
     static u32 q[0x200], r[2][0x200]; static u32 l0[64]; u32 n0 = 0;
     for (long i = 0; i < N; i++) {
         const int f = i % 4; memset(PT(A), 0, 0x600);
@@ -71,6 +71,18 @@ int main(int ac, char **av) {
         const u32 two = rnd() & 1; const f32 ra = FA(SA + 0x10), rb = FA(SB + 0x10), tol = FA(IN + 4);
         if (f == 1) preps(SB + 0x20, K);
         for (int k = 0; k < 24; k++) M32(O + 4 * k) = 0x7FFF0000 + k;
+        if (f == 0) {   /* the same pair again, as it was or with one thing changed: 0x566950 keeps its answers */
+            static u32 q0[0x200];
+            if (i && rnd() % 4) {
+                memcpy(PT(A), q0, 0x600); again++;
+                const u32 w = rnd() % 8, j = rnd() % 3, k = rnd() % 3;
+                if (w < 4) FA(IN + 4) = rnd() % 2 ? (rnd() % 200) * 1e-3f : FA(IN + 4) + rf(1e-3f);
+                else if (w == 4) M32((rnd() & 1 ? SA + 0x20 + 16 * (j & 1) : SB + 0x20 + 16 * j) + 4 * k) ^= 1u << rnd() % 24;
+                else if (w == 5) M32((rnd() & 1 ? MA : MB) + 16 * (rnd() % 4) + 4 * k) ^= 1u << rnd() % 22;
+                else if (w == 6) M32((rnd() & 1 ? SA : SB) + 0x10) ^= 1u << rnd() % 22;
+            }
+            memcpy(q0, PT(A), 0x600);
+        }
         memcpy(q, PT(A), 0x600); u32 v[2] = {0, 0};
         for (int s = 0; s < 2; s++) {
             who = s; memcpy(PT(A), q, 0x600); nl = 0;
@@ -89,5 +101,6 @@ int main(int ac, char **av) {
         if (at >= 0 && bad++ < 8) printf("DIFFERS case %ld function %d two %u grid %g at %#x: %08x %08x, calls %u %u\n", i, f, two, grid, 4 * at, at < 0x180 ? r[0][at] : l0[1], at < 0x180 ? r[1][at] : lg[1], n0, nl);
     }
     printf("test_capsule: %ld cases, contacts %ld / %ld / %ld / %ld (triangle: second %ld, both %ld, inside %ld), %ld differ\n", N, hit[0], hit[1], hit[2], hit[3], got[0], got[1], got[2], bad);
+    printf("test_capsule: %ld pairs again\n", again);
     return bad != 0;
 }

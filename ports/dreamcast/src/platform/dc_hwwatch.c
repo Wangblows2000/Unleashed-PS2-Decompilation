@@ -295,6 +295,7 @@ static int build(const char *const *pre, int npre, uint32_t beat) {
       if (&dc_cri_seen) line("%s vs%lu w%lx", d, (unsigned long)dc_cri_seen[0], (unsigned long)dc_cri_seen[1]); else line("%s", d);
       line("%s", c); if (dc_disc_diag2) { dc_disc_diag2(c, sizeof c); line("%s", c); } }
     { char p[64] = "pvr -"; if (dc_pvr_diag) dc_pvr_diag(p, sizeof p); line("%s", p); if (dc_pvr_diag2) { dc_pvr_diag2(p, sizeof p); line("%s", p); } }
+    { extern uint32_t dc_holly_start __attribute__((weak)); if (&dc_holly_start && dc_holly_start) line("E%lx before the first scene", (unsigned long)dc_holly_start); }
     for (uint32_t i = 0; &dc_holly_recs && i < dc_holly_recs; i++) {   /* first of each error bit */
         const dc_holly_rec_t *const r = &dc_holly_rec[i];
         line("E%lx st%lx.%lx n%lu/%lu s%lup%lu t%lx o%lx v%lx", (unsigned long)r->bits, (unsigned long)r->stage, (unsigned long)r->section, (unsigned long)r->scene,
@@ -514,5 +515,5 @@ void dc_hw_watch_start(void) {
     static const kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = 1, .label = "hwwatch" };
     watch_thd = dc_thd_create(&at, watch, NULL);   /* above every port thread: a spinning thread cannot starve it */
     extern void dc_hud_start(void) __attribute__((weak));
-    if (dc_hud_start) dc_hud_start();           /* perf line: its vblank handler after KOS PVR's (sees each flip at once) */
+    if (dc_hud_start) dc_hud_start();           /* perf line: its texture */
 }

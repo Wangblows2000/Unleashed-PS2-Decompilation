@@ -336,7 +336,9 @@ static dk_sum dk_input(uint32_t st, uint32_t nodes, uint32_t trs, uint32_t base,
     }
     return s;
 }
+void dc_pose_read(uint32_t);
 uint32_t __wrap_func_0051D960(uint32_t pal, uint32_t st, uint32_t obj, uint32_t trs, uint32_t base, uint32_t stack, uint32_t opts) {
+    dc_pose_read(trs);   /* a pose left for later is made now (dc_gamefast.c) */
     const uint32_t nodes = DS_W32(obj + 0x30), n = DS_W32(obj + 0x28), pic = dc_nncull_pic;
     if (!base) base = 0x00816B60u;   /* unit matrix */
     DS_W32(NN_BBOARD) = base;

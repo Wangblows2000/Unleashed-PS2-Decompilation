@@ -340,6 +340,21 @@ cover the per-unit Python and I/O gaps. Before the work queue, the setting did n
   stubs.c and syms.ld varied with the Python hash seed. It now iterates `sorted(dd)`.
 - Main-thread nm_all cost: fixed by the follow-up patch below.
 
+### Follow-up: per-unit work in worker processes (2026-12-27)
+
+c24 on the Deck: 3,168 s for 24,700 units, 13 units/s at best, 1-2.5 for 15 minutes with idle compilers. compile_one's
+text rewrites ran in this process's threads, one unit at a time (Python's lock), and over the whole family file for
+every instance: 726 MB of text for 6,817 family units (boost_function0_from_fnptr.cpp alone 1.6 MB x 214), about 1 s per MB.
+
+- `in_worker(fn, *a)`: the rewrites and the content key (unit_input), the compiler, nm and objcopy (finish_obj), the
+  symbols and vtable words (obj_info), mwabi.py and bin2asm.py run in the mips2c worker processes. The JOBS threads wait.
+- A family file that mwabi does not touch keeps its rewritten text in the worker (shared_text): 477 of the 726 MB.
+  mwabi's output differs per instance.
+- Laptop, 195 units, 36 of them from the three largest family files, 3 jobs: main process 219 -> 11 ms per unit
+  (compiled), 217 -> 5 ms (object store); wall with every object in the store 269 -> 107 s. Generated sources, objects,
+  keys, symbols and vtable words equal. mwabi.py's own output varies with Python's hash seed (order of inserted
+  members): compare with PYTHONHASHSEED=0.
+
 ### Follow-up: nm memo (assets/tools/gamelink_nm_memo.patch)
 
 **Problem.** After the cache patch, nm_all still ran os.stat and took the nm-cache lock on every call: 171,303 calls
@@ -621,7 +636,7 @@ On b8 it passes:
 - **List:** `src/mem/blocks.txt`, one line per function: name, number of blocks, checksum of its flow graph, bitmap of the blocks that run, and (optional) bitmap of those that few of its calls run: they lie between the others and the ones that never ran (docs/SH4_PERF.md "Size of the native code"). A function whose checksum no longer fits keeps GCC's order, so an old list is safe. A run of rare blocks under 8 bytes stays where it is.
 - **Make the list:** build with the list of `tools/prof/blocks.py --open ELF` (order unchanged, block addresses kept in a section that is never loaded), record play, then `blocks.py ELF RUN... -o src/mem/blocks.txt`. A block seen in any run counts as warm. Then `blocks.py ELF --few 0.25 [OLD.elf:]PREFIX...` for the blocks few calls run and the functions without a line. Every build has the block addresses of the functions on the list, moved or not (original numbers), so a trace of a packed build does as well.
 - **Without a new trace (native C files):** `tools/prof/blocklist.sh OLD OLD.elf PREFIX...` as the last step before a build. `blklines.py` compiles the sources of the trace's build again (591 of 593 traced functions come out at their old size, so an address is a source line and column), gives every block of the present code the share of the calls that ran its lines (new lines count as run), and links the native files alone, in GCC's order and packed, for `blkcheck.py`. Functions it does not prove go off the list by themselves. Game functions keep their lines. Any change of a function's flow graph or flags (`-Os`) takes it off an old list, so run this after the last merge.
-- **Once a batch:** after the merge stop and a first link, before the order search (sizes change with the list): `tools/prof/newblocks.sh TRACES LAST.elf`, one to three minutes, then link again: only the units of the changed functions compile. LAST.elf is that first link; every function it names as changed, native or translated, gets its line from `tools/prof/blkalign.py`: the machine code of the traced program beside the new one's, registers and distances left out, moved blocks found in a second round. Functions that ran often and have no line get an open one ("name 0 0 0", GCC's order), so that the next link gives their blocks.
+- **Once a batch:** after the merge stop and a first link, before the order search (sizes change with the list): `tools/prof/newblocks.sh TRACES LAST.elf [MORE...]`, one to three minutes a folder (MORE: other trace folders, the bosses among them; blocks that run only there join the lines), then link again: only the units of the changed functions compile. LAST.elf is that first link; every function it names as changed, native or translated, gets its line from `tools/prof/blkalign.py`: the machine code of the traced program beside the new one's, registers and distances left out, moved blocks found in a second round. Functions that ran often and have no line get an open one ("name 0 0 0", GCC's order), so that the next link gives their blocks.
   - Checked on functions whose line is known (c21b's traces, a later link, 27 Dec): 355,442 bytes, 90 % in the same class; of the 216,000 bytes that run often by the list 9 % count as never run (the list also knows other traces than the nine used). A wrong guess costs time only.
   - TRACES has `sym.elf`, the `.trc` files and, only for a run without LAST.elf, `SOURCE` (commit or .tgz, then the make variables of the traced build): then the native files go by source line (above), a quarter of an hour on the Deck, and translated functions keep their old lines.
 - **Lost layouts:** a changed function silently falls back to GCC's order. Every link says so (`blkmiss:` lines, tools/prof/blkmiss.py): c21c still had c20's list, 120 functions changed, 40 of them hot (gs_pvr_upl_run, mc_draw, dma_chain1, build_state, skin_run).

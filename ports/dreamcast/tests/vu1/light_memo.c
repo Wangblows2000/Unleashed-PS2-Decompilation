@@ -25,6 +25,9 @@ static void dc_lit_e(const uint32_t *nrm, float *l, uint32_t n, uint32_t *d, con
 static void dc_skin_c(const float *C, const float *l, uint32_t *d, uint32_t n, uint32_t co) {
     for (uint32_t i = 0; i < n; i++, d += 8) { uint32_t h = co; for (int k = 0; k < 16; k++) h = mix(h, fu(C[k])); for (int k = 0; k < 3; k++) h = mix(h, fu(l[3 * i + k])); d[6] = h; }
 }
+static void dc_lit_c(const float *C, const uint32_t *nrm, uint32_t *d, uint32_t n, uint32_t co) {
+    float l[3 * 66]; dc_lit_l(nrm, l, n); dc_skin_c(C, l, d, n, co);
+}
 static void turn(const uint32_t *r, uint32_t sw, uint32_t *d, uint32_t n) { for (; n; n--, r += sw, d += 8) { d[4] ^= mix(*r, fu(S.yu)); d[5] ^= mix(*r, fu(S.yv)); } }
 #include "cut.h"
 static uint32_t rnd(void) { static uint64_t x = 88172645463325252ull; x ^= x << 13; x ^= x >> 7; x ^= x << 17; return (uint32_t)(x >> 16); }

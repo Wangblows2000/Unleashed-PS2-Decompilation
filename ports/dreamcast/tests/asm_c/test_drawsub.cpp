@@ -42,6 +42,7 @@ void mips_bad_jump(const char *fn, u32 t) { printf("bad jump %s %08x\n", fn, t);
 void mips_trap_insn(const char *i, const char *fn) { printf("trap %s %s\n", i, fn); abort(); }
 void dc_mips_cache_line(u32) {}
 u32 dc_nncull_pic;
+void dc_pose_read(u32) {}   /* test_poselazy.sh */
 u32 func_0051D960(u32, u32, u32, u32, u32, u32, u32); u32 __wrap_func_0051D960(u32, u32, u32, u32, u32, u32, u32);
 u32 func_0051D6D0(u32); u32 __wrap_func_0051D6D0(u32);
 u32 func_005182E0(u32, u32); u32 __wrap_func_005182E0(u32, u32);

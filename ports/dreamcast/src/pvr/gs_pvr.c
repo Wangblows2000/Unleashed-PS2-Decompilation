@@ -1422,6 +1422,7 @@ static void xfer_feed(const void *p, uint32_t n) {
                 if (O->vram) uc.same++; else uc.clut++;
 #endif
                 if (O->vram) { TS.inl_reuse++; TS.inl_reuse_bytes += O->vbytes; }
+                {   const uint32_t s = ub[xfer.u].set; if (s) rs_mix[(s - 1) / 32] |= 1u << (s - 1) % 32; }
                 xfer.u = -1; xfer.same = 0;
                 done = 1;
             } else {
@@ -3910,6 +3911,7 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     const uint8_t *const at = k->alut;
     c->cm = ~0u; c->co = tl; c->fogmask = fog; s->fn = s->fns[fog != 0]; s->at = NULL;
     if (at != c8lut) { if (at == alut_p) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)*at << 24; } }   /* (fk_alut: alut_p rises from under 128 to over 127, alut_k's are one value) */
+    if (uv && !(fog | (c0 & 4)) && !s->at) s->u16 = 2;
     s->od = 0; s->av = cur.avmin | (cur.avmin == 0);       /* (1: alpha 0 is told by a batch, dc_strip.c far_to) */
     k->zf = s->zi = s->zf = 1.0f; s->ln = r->lo;
     if (__builtin_expect(rs_z != 1.0f, 0)) {                     /* a depth step: as consts, the matrix by 1 / rs_z (not the next mesh's) */
@@ -5160,6 +5162,8 @@ static uint32_t strm_ow, strm_ptrs;   /* overflow words and pointers of the stre
 static int strm_more;   /* opb_fits: for one pass more */
 static int opb_scn = -1;   /* scene and run of what ta_opb_i, ta_opb_pool and opb_p hold */
 static uint32_t opb_run;
+static int opb_off;   /* the last opb_fits did not look (ta_opb_quiet) */
+static uint32_t strm_in;                 /* (below) */
 /* reads run entries of each chunk (TA_OPB_RUN: of what came since the last scan) -> pool entries of the scene */
 static uint32_t opb_scan(int si, uint32_t run) {
     uint32_t n = 0;
@@ -5182,6 +5186,7 @@ static uint32_t opb_scan(int si, uint32_t run) {
     return n;
 }
 static int opb_fits(int si) {
+    if ((opb_off = ta_opb_quiet(strm >= 0 ? strm_in : 0, (ta_used - ta_nfree) * TA_CHUNK)) != 0) { opb_lim = TA_NCHUNKS; if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile); return 1; }
     if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile);
     const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, ow = strm >= 0 ? strm_ow : 0;
     uint32_t cap = TA_OPB_CAPP(strm >= 0 ? ta_pass + (uint32_t)strm_more : 0) - TA_OPB_OP * TA_TILES;
@@ -5292,8 +5297,9 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
         for (uint32_t j = 0; j < ns; j++) strm_draw += sg[j].e[l] - sg[j].s[l];
     }
     DC_STAT(S.pack_ns += DC_STAT_NS() - t0);
-    strm_ptr += opb_p[l]; opb_p[l] = ta_opb_draw[l] = 0; ta_opb_i[l] = 0;
-    if (strm >= 0) ta_opb_add(l);   /* < 0: closing */
+    const uint32_t op = opb_p[l];
+    strm_ptr += op; opb_p[l] = ta_opb_draw[l] = 0; ta_opb_i[l] = 0;
+    if (strm >= 0 && op) ta_opb_add(l);   /* < 0: closing */
     end_clips(&scn[si]);
     strm_bytes += ta_send_list(l, sg, ns, keep_open);
 }
@@ -5558,7 +5564,7 @@ static int strm_known(void) {
     if (strm < 0 || strm_l != TA_TR || ta_pass + 1 < TA_GAME_PASSES || strm_wc) return 0;
     strm_shut(1);
     strip_end(); vq_sync(); seg_close();
-    opb_scan(strm, TA_OPB_RUN);                             /* to the lists' ends: what came since the last one is moved below ta_opb_i, and would never be counted */
+    if (!opb_off) opb_scan(strm, TA_OPB_RUN);                             /* to the lists' ends: what came since the last one is moved below ta_opb_i, and would never be counted */
     const tgt_t *const T = &tg[scn[strm].tgt];
     for (int l = 0; l < TA_TR; l++) {
         ta_seg_t sg[SEG_MAX]; const uint32_t ns = seg_ranges(strm, sg); uint32_t n0 = 0, n = 0, k = 0;
@@ -5599,6 +5605,26 @@ static void pool_short(uint32_t need, int all) {
 }
 
 extern int dc_fskip_flip(int busy) __attribute__((weak));
+/* The perf line in front of the picture (src/prof/dc_hud.c): the last strip of the scene that goes to the screen. */
+extern uint32_t dc_hud_line(void **t) __attribute__((weak));
+static __attribute__((noinline)) void line_put(int ti) {
+    void *t;
+    const uint32_t w = dc_hud_line ? dc_hud_line(&t) : 0;
+    if (!w || !seg_ensure(ti, 0)) return;
+    if (ta_avail(TA_TR, 5 + CLIP_ROOM)) {
+        clip_to(&scn[cur_scn], TA_TR, NULL, 0);
+        const hdr_in_t H = { .list = TA_TR, .src = PVR_BLEND_SRCALPHA, .dst = PVR_BLEND_INVSRCALPHA, .zcmp = PVR_DEPTHCMP_ALWAYS, .znowr = 1,
+                             .tex = 1, .fmt = PVR_TXRFMT_ARGB1555 | PVR_TXRFMT_VQ_ENABLE | PVR_TXRFMT_TWIDDLED, .w = 1024, .h = 16, .ptr = t };
+        uint32_t d[8] = { 0 };
+        hdr_words(d, &H); ta_put32(TA_TR, d);
+        for (uint32_t i = 0; i < 4; i++) {
+            const float v[5] = { 32.0f + (float)(int)(i & 1 ? w : 0), i & 2 ? 24.0f + 16.0f : 24.0f, 1.0f, i & 1 ? (float)(int)w * (1.0f / 1024.0f) : 0.0f, i & 2 ? 1.0f : 0.0f };
+            d[0] = i == 3 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX; memcpy(d + 1, v, sizeof v); d[6] = 0xFFFFFFFFu; d[7] = 0;
+            ta_put32(TA_TR, d);
+        }
+    }
+    seg_close();
+}
 /* End of a flip window whose GS work is a skipped game frame's (dc_fskip_flip; the game's packets run one frame after
  * its displayer calls, dc_gfx_policy.c): nothing is rendered or presented (the PVR keeps showing the last
  * rendered picture) and no state may act as if the frame's scenes were drawn or its display were seen:
@@ -5678,7 +5704,7 @@ void dc_gs_pvr_flip(void) {
 #ifndef DC_NOSTATS
         if (D->open >= 0) { const uint32_t n = scn_entries(D->open); uc.dsp++; uc.dsp_n += n; if (n > uc.dsp_max) uc.dsp_max = n; }
 #endif
-        if (D->open >= 0) scene_seal(D->open, 1, 0);
+        if (D->open >= 0) { line_put(disp); scene_seal(D->open, 1, 0); }
     }
     gs_pvr_stats.entries[0] = ta_cnt[0]; gs_pvr_stats.entries[1] = ta_cnt[1]; gs_pvr_stats.entries[2] = ta_cnt[2];
     int on_screen = batch_submit();
