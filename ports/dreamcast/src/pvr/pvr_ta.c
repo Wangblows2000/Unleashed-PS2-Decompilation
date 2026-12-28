@@ -130,11 +130,12 @@ void ta_pal(uint32_t unit, const uint32_t *e) {
 #define HOLLY_ERR (*(volatile uint32_t *)0xA05F6908u)
 extern uint32_t dc_holly_err __attribute__((weak)), dc_ta_err __attribute__((weak)), dc_holly_own __attribute__((weak));   /* src/platform/dc_kosfast.c */
 extern void (*dc_holly_end)(void) __attribute__((weak));
-uint32_t ta_tight;                          /* gs_pvr.c opb_fits: eighths of the pointer room taken off: 2 more for each scene held, 1 less after TIGHT_N good ones. Not 0: scenes go in pieces (send_tight) */
+uint32_t ta_tight;                          /* gs_pvr.c opb_fits: eighths of the pointer room taken off: 2 more for each scene held, 1 less after TIGHT_N good ones, or TIGHT_Q far from the limit. Not 0: scenes go in pieces (send_tight) */
 #define TIGHT_MAX 5u
 #define TIGHT_N 256u
+#define TIGHT_Q 32u                         /* scenes in a row (some ten pictures) that used less than half of what the last one held ran out of: what made that one large is gone */
 #define ODD_MAX 32u                         /* so many scenes with a bit although both positions say that there was plenty of room: then the positions alone count, or no picture would ever come */
-static uint32_t tight_n, odd;
+static uint32_t tight_n, tight_full, tight_v, odd;   /* good scenes since the last step, one of them past the half, the last one held had too many vertices */
 static struct { uint32_t n, why, tgt, o, v; } held;          /* the last one: words behind the start of the overflow area, bytes of vertices */
 static int opb_sh = -1;                     /* PVR_TA_OPB_POS << opb_sh = bytes; -1: not usable (opb_unit) */
 extern uint32_t dc_game_stage(void) __attribute__((weak)), dc_game_section(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
@@ -160,8 +161,13 @@ static uint32_t scene_over(uint32_t err) {
     const uint32_t words = why | (uint32_t)(opb_sh < 0) ? ~0u : (pos - PVR_GET(PVR_TA_OPB_INIT)) >> 2;
     if (words > most) most = words;
     if (!pvr_state.curr_to_texture) { opb_last = most; most = 0; }
-    if (!why) { if (ta_tight && ++tight_n >= TIGHT_N) { tight_n = 0; ta_tight--; } return 0; }
-    tight_n = 0; ta_tight = ta_tight + 2 < TIGHT_MAX ? ta_tight + 2 : TIGHT_MAX;
+    if (!why) {
+        if (!ta_tight) return 0;
+        tight_full |= opb_sh < 0 || pos - PVR_GET(PVR_TA_OPB_INIT) > (lim - PVR_GET(PVR_TA_OPB_INIT)) / 2 || (tight_v && v - PVR_GET(PVR_TA_VERTBUF_START) > (vlim - PVR_GET(PVR_TA_VERTBUF_START)) / 2);
+        if (++tight_n >= (tight_full ? TIGHT_N : TIGHT_Q)) { tight_n = tight_full = 0; ta_tight--; }
+        return 0;
+    }
+    tight_n = tight_full = 0; tight_v = why & 6; ta_tight = ta_tight + 2 < TIGHT_MAX ? ta_tight + 2 : TIGHT_MAX;
     held.n++; held.why |= why; held.tgt = pvr_state.curr_to_texture ? (uint32_t)pvr_state.to_txr_addr & 0xFFFFFFu : 0;
     held.o = (pos - PVR_GET(PVR_TA_OPB_INIT)) >> 2; held.v = v - PVR_GET(PVR_TA_VERTBUF_START);
     dc_perf_held++; dc_perf_held_why |= why;

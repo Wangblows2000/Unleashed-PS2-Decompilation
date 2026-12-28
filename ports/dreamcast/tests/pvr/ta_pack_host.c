@@ -549,8 +549,30 @@ static void case11(void) {
     /* (one cut more: a picture that strm_known, run earlier, saves without the register; so before this case was written, and not looked into) */
     if (!regs || cuts[1] > cuts[0] + 1 || (TA_GAME_PASSES == 1 && rd[1] > rd[0] + rd[0] / 8)) DIE("a picture saved by the register makes the later ones dearer, or none was");
 }
+static void case12(void) {
+    /* four pictures far too large, all cut, then smaller ones of the same stage: what the cuts taught has worn off after 30 pictures */
+    uint32_t rd[2] = { 0, 0 }, cuts[2] = { 0, 0 };
+    tg[0].pw = W = 640; tg[0].ph = H = 448; big = 3; raster = reg_on = vreg_on = 0; calm = 1; vb_packed = VB_PACKED_SRC; known = 100;
+    for (int ev = 0; ev < 2; ev++) for (uint32_t kib = 800; kib <= 1000; kib += 100) {
+        strm_last[0] = strm_last[1] = strm_pk = strm_bk = strm_small = 0; strm_bdl[0] = strm_bdl[1] = ~0u;
+        for (int f = 0; f < 72; f++) {
+            const int e = ev && f >= 8 && f < 12;
+            srand((unsigned)f); n_cut = 0; const uint32_t p0 = S.pack_n, want = (e ? 1700u : kib) * 1024u / 31u * (97u + (uint32_t)rand() % 7u) / 100u;
+            srand((unsigned)(f & 3)); const uint32_t a0 = serial;
+            for (uint32_t w = 0; serial - a0 < want;) {
+                beside = rand() % 8 == 0; vu_need = 379; put(TA_OP); vu_need = 0;
+                if (!w && serial - a0 > want / 2) { w = 1; for (int l = TA_PT; l <= TA_TR; l++) for (uint32_t a = serial; serial - a < TA_POOL_ENTRIES / 16;) put(l); }
+            }
+            beside = 0; scene_end();
+            if (e) cuts[0] += n_cut; else if (f >= 42) { rd[ev] += S.pack_n - p0; cuts[1] += n_cut; }
+        }
+    }
+    known = 50;
+    printf("after %u cut scenes: read %u a picture, without them %u, %u cut\n", cuts[0], rd[1] / 90, rd[0] / 90, cuts[1]);
+    if (cuts[0] < 12 || cuts[1] || (TA_GAME_PASSES == 1 && rd[1] > rd[0])) DIE("what the cuts taught lasts");
+}
 int main(int argc, char **argv) {
-    if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); if (*argv[1] == '6') { case6(); vreg_on = 1; case6(); } else if (*argv[1] == '9') case9(); else if (*argv[1] == '1') case10(); else if (*argv[1] == 'b') case11(); else { masks(); case7(); } return 0; }
+    if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); if (*argv[1] == '6') { case6(); vreg_on = 1; case6(); } else if (*argv[1] == '9') case9(); else if (*argv[1] == '1') case10(); else if (*argv[1] == 'b') case11(); else if (*argv[1] == 'c') case12(); else { masks(); case7(); } return 0; }
     if (argc > 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); case5(atoi(argv[1]), atoi(argv[2])); return 0; }
     masks();
     uint64_t tin = 0, tout = 0, nfar = 0, nfill = 0;
@@ -674,7 +696,7 @@ int main(int argc, char **argv) {
         printf("nothing, then dense, %s: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
         if (reg_on) { printf("  the register shows room: %u times no look, %u times it did no longer; asked beyond that %u times\n", n_quiet, n_loud, n_mid2); if (!n_quiet || !n_loud) DIE("not exercised"); }
     }
-    case5(16, 0); case5(7, 60); case6(); vreg_on = 1; case5(16, 0); case5(7, 60); case6(); vreg_on = 0; case7(); case8(); case9(); case10(); case11();
+    case5(16, 0); case5(7, 60); case6(); vreg_on = 1; case5(16, 0); case5(7, 60); case6(); vreg_on = 0; case7(); case8(); case9(); case10(); case11(); case12();
     printf("clips: %u rectangles sent, %u strips before a change, %u at the end of a list\n", n_chg, S.clip_n, n_endc);
     if (n_chg < 1000) DIE("few clip changes");
     puts("PASS");
